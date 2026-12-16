@@ -2,7 +2,8 @@
 
 TikZ-Pakete für Mathematik, Physik und Astronomie im Unterricht, viele als
 Nachbau von PSTricks-Paketen, aber als eigenständige Neufassung ohne
-PSTricks-Code und meist ohne PSTricks-Befehlsnamen. Die Rechnung läuft bei den
+PSTricks-Code und meist ohne PSTricks-Befehlsnamen. Die Pakete wurden mit
+Hilfe von [Claude](https://claude.ai) (KI-Assistent von Anthropic) entwickelt. Die Rechnung läuft bei den
 meisten Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 
 ## Pakete
