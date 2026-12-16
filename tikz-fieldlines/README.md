@@ -13,8 +13,8 @@ Version 0.2, 2026-12-13. Lizenz: LPPL 1.3c oder neuer.
 |------------------------------|------------------------------------------|
 | `tikz-fieldlines.sty`        | LaTeX-Paket                              |
 | `tikz-fieldlines.lua`        | Rechenkern (auch als Lua-Modul nutzbar)  |
-| `tikz-fieldlines-doc.tex`    | Dokumentation mit Beispielen (deutsch)   |
-| `tikz-fieldlines-doc.pdf`    | übersetzte Dokumentation                 |
+| `tikz-fieldlines-doc-de.tex`    | Dokumentation mit Beispielen (deutsch)   |
+| `tikz-fieldlines-doc-de.pdf`    | übersetzte Dokumentation                 |
 
 Beide Paketdateien ins Dokumentverzeichnis oder nach
 `~/texmf/tex/latex/tikz-fieldlines/` legen.

@@ -24,7 +24,7 @@ meisten Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [hhgym-doc](hhgym-doc/) | 1.1 | Gemeinsames Layout aller Dokumentationen (Klasse tkz-doc) | – |
 
 Jeder Ordner enthält das Paket (`.sty`, ggf. `.lua` und Datendateien), die
-Dokumentation als PDF (teils auch auf Englisch, `-doc-en.pdf`) mit ihren
+Dokumentation als PDF (deutsch `-doc-de.pdf`, teils auch englisch `-doc-en.pdf`) mit ihren
 Quellen und eine README.
 
 ## Installation

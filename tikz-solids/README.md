@@ -33,7 +33,7 @@ Kleine Szenen zeichnet luadraw exakt, große (über 400 Flächen) ein schneller
 eigener Maleralgorithmus.
 
 Dateien: tikz-solids.sty, tikz-solids.lua, Doku deutsch
-(tikz-solids-doc.tex/.pdf) und englisch (tikz-solids-doc-en.tex/.pdf) mit
+(tikz-solids-doc-de.tex/.pdf) und englisch (tikz-solids-doc-en.tex/.pdf) mit
 gemeinsamem Inhalt tikz-solids-doc-body.tex, Titelseite
 tikz-solids-doc-title.tex und Titelbild tikz-solids-doc-titlepic.tex,
 hhgym-doc.sty (nur für die Doku).

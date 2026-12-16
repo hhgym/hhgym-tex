@@ -23,7 +23,7 @@ wird in `\jobname-map<n>.tex` zwischengespeichert; danach reicht auch
 begrenzt (etwa 100 000 Kartenpunkte).
 
 Dateien: tikz-geo.sty, tikz-geo.lua, tikz-geo-data-{110m,50m,places,states,plates}.lua,
-tikz-geo-doc.tex/.pdf, hhgym-doc.sty (nur für die Doku).
+tikz-geo-doc-de.tex/.pdf, hhgym-doc.sty (nur für die Doku).
 
 Daten: Natural Earth (gemeinfrei); Plattengrenzen aus pst-geo (LPPL).
 Lizenz: LPPL 1.3c oder später.

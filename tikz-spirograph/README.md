@@ -13,6 +13,6 @@ ohne PSTricks-Code und -Namen.
 rechnet tikz-spirograph.lua (etwa 20-mal schneller). Benötigt nur TikZ.
 
 Dateien: tikz-spirograph.sty, tikz-spirograph.lua,
-tikz-spirograph-doc.tex/.pdf (deutsch), tikz-spirograph-doc-en.tex/.pdf
+tikz-spirograph-doc-de.tex/.pdf (deutsch), tikz-spirograph-doc-en.tex/.pdf
 (englisch), hhgym-doc.sty (nur für die Doku).
 Lizenz: LPPL 1.3c oder später.

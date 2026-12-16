@@ -9,5 +9,5 @@ Dreiecksauflösung (Sinus-/Kosinussatz).
 Übersetzen: lualatex oder pdflatex -shell-escape (Ergebnisse werden in
 \jobname-geo<n>.tex zwischengespeichert).
 
-Dateien: tikz-sphere.sty, tikz-sphere.lua, tikz-sphere-doc.tex/.pdf.
+Dateien: tikz-sphere.sty, tikz-sphere.lua, tikz-sphere-doc-de.tex/.pdf.
 Lizenz: LPPL 1.3c oder später.

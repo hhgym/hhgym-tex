@@ -33,7 +33,7 @@ tikz-hhgym; nutzt auf Wunsch alle Körper von tikz-solids.
 zwischengespeichert (MD5-Prüfung); Paketoption `recompute` rechnet alles neu.
 
 Dateien: tikz-descriptive.sty, tikz-descriptive.lua, Doku deutsch
-(tikz-descriptive-doc.tex/.pdf) und englisch (tikz-descriptive-doc-en.tex/.pdf)
+(tikz-descriptive-doc-de.tex/.pdf) und englisch (tikz-descriptive-doc-en.tex/.pdf)
 mit gemeinsamem Inhalt tikz-descriptive-doc-body.tex, Titelseite
 tikz-descriptive-doc-title.tex, Titelbild tikz-descriptive-doc-titlepic.tex,
 hhgym-doc.sty (nur für die Doku). Die Doku lädt zusätzlich tikz-solids

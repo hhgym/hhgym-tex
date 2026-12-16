@@ -24,7 +24,7 @@ wird in `\jobname-cn<n>.tex` zwischengespeichert; danach reicht auch
 `pdflatex` ohne `-shell-escape`.
 
 Dateien: tikz-conics.sty, tikz-conics.lua, Doku deutsch
-(tikz-conics-doc.tex/.pdf) und englisch (tikz-conics-doc-en.tex/.pdf) mit
+(tikz-conics-doc-de.tex/.pdf) und englisch (tikz-conics-doc-en.tex/.pdf) mit
 gemeinsamem Inhalt tikz-conics-doc-body.tex, Titelbild
 tikz-conics-doc-titlepic.tex, hhgym-doc.sty v1.1 (nur für die Doku).
 

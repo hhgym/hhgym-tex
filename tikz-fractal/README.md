@@ -23,7 +23,7 @@ wird in `\jobname-fr<n>.tex` (ggf. mit PNG) zwischengespeichert; danach reicht
 auch `pdflatex` ohne `-shell-escape`.
 
 Dateien: tikz-fractal.sty, tikz-fractal.lua, Doku deutsch
-(tikz-fractal-doc.tex/.pdf) und englisch (tikz-fractal-doc-en.tex/.pdf) mit
+(tikz-fractal-doc-de.tex/.pdf) und englisch (tikz-fractal-doc-en.tex/.pdf) mit
 gemeinsamem Inhalt tikz-fractal-doc-body.tex, Titelbild
 tikz-fractal-doc-titlepic.tex, hhgym-doc.sty v1.1 (nur für die Doku).
 

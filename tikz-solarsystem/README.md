@@ -14,5 +14,5 @@ Bahnelemente: E. M. Standish (JPL), Tabelle 1800–2050, meist besser als 0,1°.
 Benötigt nur TikZ.
 
 Dateien: tikz-solarsystem.sty, tikz-solarsystem.lua,
-tikz-solarsystem-doc.tex/.pdf, hhgym-doc.sty (nur für die Doku).
+tikz-solarsystem-doc-de.tex/.pdf, hhgym-doc.sty (nur für die Doku).
 Lizenz: LPPL 1.3c oder später.

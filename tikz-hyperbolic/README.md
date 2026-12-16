@@ -20,5 +20,5 @@ Spiegelung oder Punktspiegelung, Motive A/B, Füllfarben), in allen Modellen.
 \jobname-hyp<n>.tex zwischengespeichert). Voraussetzung: nur TikZ.
 
 Dateien: tikz-hyperbolic.sty, tikz-hyperbolic.lua,
-tikz-hyperbolic-doc.tex/.pdf (braucht hhgym-doc.sty und tkz-doc).
+tikz-hyperbolic-doc-de.tex/.pdf (braucht hhgym-doc.sty und tkz-doc).
 Lizenz: LPPL 1.3c oder später.
