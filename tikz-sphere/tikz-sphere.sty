@@ -1,0 +1,464 @@
+%% tikz-sphere.sty -- Spaerische Geometrie mit TikZ
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Die Rechnung erledigt tikz-sphere.lua:
+%%   * LuaLaTeX: direkt ueber \directlua,
+%%   * pdfLaTeX: ueber texlua (braucht -shell-escape) oder aus dem Cache
+%%     \jobname-geo<n>.tex eines frueheren Laufs.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tikz-sphere}[2026/12/13 v0.1 Spaerische Geometrie mit TikZ]
+\RequirePackage{tikz}
+\RequirePackage{iftex}
+\RequirePackage{pdftexcmds}
+
+\def\geo@version{0.1}
+
+%--------------------------------------------------------------------------
+% Stile
+%--------------------------------------------------------------------------
+\tikzset{
+  geo line/.style={line width=0.6pt},
+  geo back/.style={dashed, opacity=0.5},
+  geo back fill/.style={opacity=0.35},
+  geo back label/.style={opacity=0.55},
+  geo back dot/.style={opacity=0.5},
+  geo sphere/.style={fill=white, fill opacity=0.45},
+  geo outline/.style={line width=0.8pt},
+  geo grid/.style={gray!60, line width=0.3pt},
+  geo dot/.style={circle, fill=black, inner sep=0pt, minimum size=3.2pt},
+  geo label/.style={font=\geo@labelfont, inner sep=1pt},
+  geo angle/.style={line width=0.5pt},
+  geo angle label/.style={font=\footnotesize},
+}
+
+%--------------------------------------------------------------------------
+% Szenen-Optionen
+%--------------------------------------------------------------------------
+\newif\ifgeo@hidden   \geo@hiddentrue
+\newif\ifgeo@shade    \geo@shadetrue
+\newif\ifgeo@outline  \geo@outlinetrue
+\newif\ifgeo@cache    \geo@cachetrue
+\newif\ifgeo@valid
+\newif\ifgeo@ownpic
+
+\def\geo@radius{3}
+\def\geo@vaz{30}
+\def\geo@vel{20}
+\def\geo@projection{orthographic}
+\def\geo@distance{5}
+\def\geo@digits{2}
+\def\geo@labelfont{\small}
+\def\geo@prefix{\jobname-geo}
+\def\geo@scenestyle{}
+
+\pgfkeys{/geo/scene/.is family, /geo/scene,
+  radius/.store in=\geo@radius,
+  view/.code 2 args={\def\geo@vaz{#1}\def\geo@vel{#2}},
+  view azimuth/.store in=\geo@vaz,
+  view elevation/.store in=\geo@vel,
+  projection/.is choice,
+  projection/orthographic/.code={\def\geo@projection{orthographic}},
+  projection/central/.code={\def\geo@projection{central}},
+  orthographic/.code={\def\geo@projection{orthographic}},
+  central/.code={\def\geo@projection{central}},
+  distance/.code={\def\geo@distance{#1}\def\geo@projection{central}},
+  hidden/.is if=geo@hidden,
+  shade/.is if=geo@shade,
+  outline/.is if=geo@outline,
+  cache/.is if=geo@cache,
+  digits/.store in=\geo@digits,
+  label font/.store in=\geo@labelfont,
+  cache prefix/.store in=\geo@prefix,
+  .unknown/.code={%
+    \ifx\pgfkeysnovalue#1\relax
+      \edef\geo@scenestyle{\unexpanded\expandafter{\geo@scenestyle}\pgfkeyscurrentname,}%
+    \else
+      \edef\geo@scenestyle{\unexpanded\expandafter{\geo@scenestyle}%
+        \pgfkeyscurrentname={\unexpanded{#1}},}%
+    \fi},
+}
+\newcommand\geoset[1]{\pgfkeys{/geo/scene,#1}}
+
+%--------------------------------------------------------------------------
+% Befehlsoptionen: bekannte Schluessel -> Lua, Rest -> TikZ-Stil
+%--------------------------------------------------------------------------
+\def\geo@o@reset{%
+  \def\geo@o@style{}\def\geo@o@frame{}\def\geo@o@cut{}\def\geo@o@cutstyle{}%
+  \def\geo@o@back{}\def\geo@o@layer{}\def\geo@o@flags{}\def\geo@o@fill{}%
+  \def\geo@o@radius{}\def\geo@o@label{}\def\geo@o@pos{}\def\geo@o@pref{}%
+  \def\geo@o@scale{}\def\geo@o@lonstep{}\def\geo@o@latstep{}\def\geo@o@gap{}%
+  \def\geo@o@labelstyle{}}
+\def\geo@flag#1{\edef\geo@o@flags{\geo@o@flags,#1}}
+\pgfkeys{/geo/o/.is family, /geo/o,
+  frame/.store in=\geo@o@frame,
+  cut/.store in=\geo@o@cut,
+  cut style/.store in=\geo@o@cutstyle,
+  back/.code={\def\geo@o@back{#1}}, back/.default=true,
+  layer/.store in=\geo@o@layer,
+  major/.code={\geo@flag{major=true}},
+  cw/.code={\geo@flag{cw=true}},
+  short/.code={\geo@flag{short=true}},
+  clockwise/.code={\geo@flag{cw=true}},
+  left/.code={\geo@flag{left=true}},
+  xyz/.code={\def\geo@o@xyz{1}},
+  equator/.code={\geo@flag{equator=true}},
+  skip zero/.code={\geo@flag{skipzero=true}},
+  no line/.code={\geo@flag{draw=false}},
+  fill/.store in=\geo@o@fill,
+  radius/.store in=\geo@o@radius,
+  label/.store in=\geo@o@label,
+  label style/.store in=\geo@o@labelstyle,
+  pos/.store in=\geo@o@pos,
+  prefer/.store in=\geo@o@pref,
+  distance/.store in=\geo@o@gap,
+  scale/.store in=\geo@o@scale,
+  weight/.code={\geo@flag{weight='#1'}},
+  step/.code={\def\geo@o@lonstep{#1}\def\geo@o@latstep{#1}},
+  lon step/.store in=\geo@o@lonstep,
+  lat step/.store in=\geo@o@latstep,
+  .unknown/.code={%
+    \ifx\pgfkeysnovalue#1\relax
+      \edef\geo@o@style{\unexpanded\expandafter{\geo@o@style}\pgfkeyscurrentname,}%
+    \else
+      \edef\geo@o@style{\unexpanded\expandafter{\geo@o@style}%
+        \pgfkeyscurrentname={\unexpanded{#1}},}%
+    \fi},
+}
+\def\geo@opts#1{\geo@o@reset\def\geo@o@xyz{}\pgfkeys{/geo/o,#1}}
+
+% Stil registrieren -> Nummer in \geo@sn
+\newcount\geo@nstyle
+\newcount\geo@ntext
+\newcount\geo@ntikz
+\newcount\geo@count
+\def\geo@regstyle#1#2{% #1 Grundstil, #2 Benutzerstil
+  \global\advance\geo@nstyle\@ne
+  \edef\geo@sn{\the\geo@nstyle}%
+  \expandafter\xdef\csname geo@st@\geo@sn\endcsname{%
+    \unexpanded{#1},\unexpanded\expandafter{#2}}}
+% Text registrieren und messen -> \geo@tn, \geo@tw, \geo@th
+\def\geo@regtext#1{%
+  \global\advance\geo@ntext\@ne
+  \xdef\geo@tn{\the\geo@ntext}%
+  \expandafter\gdef\csname geo@t@\geo@tn\endcsname{#1}%
+  \begingroup
+    \let\geoValue\geo@placeholder\let\geoRawValue\geo@placeholder
+    \ifpgfpicture\let\geo@endint\endpgfinterruptpicture\pgfinterruptpicture
+    \else\let\geo@endint\relax\fi
+    \setbox\z@\hbox{\geo@labelfont #1}%
+    \xdef\geo@tw{\strip@pt\wd\z@/28.45276}%
+    \xdef\geo@th{(\strip@pt\ht\z@+\strip@pt\dp\z@)/28.45276}%
+    \geo@endint
+  \endgroup}
+\def\geo@placeholder#1{00.00}
+\def\geo@T#1{\csname geo@t@#1\endcsname}
+\def\geo@K#1{\csname geo@k@#1\endcsname}
+
+% Operation anhaengen (Inhalt wird expandiert)
+\def\geo@ops{}
+\def\geo@add#1{\xdef\geo@ops{\unexpanded\expandafter{\geo@ops}{#1},^^J}}
+\def\geo@s#1{[[\detokenize\expandafter{#1}]]}   % Name als Lua-String
+\def\geo@n#1{'#1'}                            % Ausdruck als Lua-String (expandiert)
+\def\geo@pair#1,#2\@nil{\def\geo@pa{#1}\def\geo@pb{#2}}
+\def\geo@triple#1,#2,#3\@nil{\def\geo@pa{#1}\def\geo@pb{#2}\def\geo@pc{#3}}
+\def\geo@zap#1{\edef\geo@item{\zap@space#1 \@empty}}
+% Liste A,B,C -> {'A','B','C'}
+\def\geo@list#1{%
+  \def\geo@lst{}%
+  \@for\geo@item:=#1\do{%
+    \expandafter\geo@zap\expandafter{\geo@item}%
+    \edef\geo@lst{\geo@lst[[\geo@item]],}}%
+  \edef\geo@lst{{\geo@lst}}}
+
+% \edef-sichere Variante: Stile vorher registrieren
+\def\geo@commonfields#1{%
+  \geo@regstyle{#1}\geo@o@style
+  \let\geo@mainstyle\geo@sn
+  \ifx\geo@o@cutstyle\@empty\def\geo@cs{}\else
+    \def\geo@tmp{none}%
+    \ifx\geo@o@cutstyle\geo@tmp\def\geo@cs{,cutstyle='none'}\else
+      \geo@regstyle{#1}\geo@o@cutstyle
+      \edef\geo@cs{,cutstyle='geo@s\geo@sn'}\fi\fi
+  \edef\geo@f{style=\geo@mainstyle\geo@o@flags\geo@cs
+    \ifx\geo@o@cut\@empty\else,cut=[[\geo@o@cut]]\fi
+    \ifx\geo@o@back\@empty\else,back=\geo@o@back\fi
+    \ifx\geo@o@layer\@empty\else,layer='\geo@o@layer'\fi}}
+
+%--------------------------------------------------------------------------
+% Konstruktionen
+%--------------------------------------------------------------------------
+\newcommand\geo@frame[4][]{\geo@opts{#1}%
+  \geo@add{'frame',name=\geo@s{#2},pole=\geo@s{#3},zero=\geo@s{#4}\geo@o@flags}}
+\newcommand\geo@point[3][]{\geo@opts{#1}%
+  \ifx\geo@o@xyz\@empty
+    \geo@pair#3\@nil
+    \geo@add{'point',name=\geo@s{#2},lon=\geo@n{\geo@pa},lat=\geo@n{\geo@pb}%
+      \ifx\geo@o@frame\@empty\else,frame='\geo@o@frame'\fi}%
+  \else
+    \geo@triple#3\@nil
+    \geo@add{'point',name=\geo@s{#2},xyz={\geo@n{\geo@pa},\geo@n{\geo@pb},\geo@n{\geo@pc}}}%
+  \fi}
+\newcommand\geo@antipode[2]{\geo@add{'antipode',name=\geo@s{#1},a=\geo@s{#2}}}
+\newcommand\geo@midpoint[3]{\geo@add{'midpoint',name=\geo@s{#1},a=\geo@s{#2},b=\geo@s{#3}}}
+\newcommand\geo@pole[3]{\geo@add{'pole',name=\geo@s{#1},a=\geo@s{#2},b=\geo@s{#3}}}
+\newcommand\geo@inter[6]{\geo@add{'inter',name=\geo@s{#1},name2=\geo@s{#2},%
+  a=\geo@s{#3},b=\geo@s{#4},c=\geo@s{#5},d=\geo@s{#6}}}
+\newcommand\geo@cinter[6]{\geo@add{'cinter',name=\geo@s{#1},name2=\geo@s{#2},%
+  c1=\geo@s{#3},r1=\geo@n{#4},c2=\geo@s{#5},r2=\geo@n{#6}}}
+\newcommand\geo@onarc[4]{\geo@add{'onarc',name=\geo@s{#1},a=\geo@s{#2},b=\geo@s{#3},t=\geo@n{#4}}}
+\newcommand\geo@dest[5][]{\geo@opts{#1}\geo@add{'dest',name=\geo@s{#2},a=\geo@s{#3},%
+  bearing=\geo@n{#4},dist=\geo@n{#5}\ifx\geo@o@frame\@empty\else,frame='\geo@o@frame'\fi}}
+\newcommand\geo@rotate[4]{\geo@add{'rotate',name=\geo@s{#1},a=\geo@s{#2},axis=\geo@s{#3},angle=\geo@n{#4}}}
+\newcommand\geo@foot[3]{\geo@add{'foot',name=\geo@s{#1},a=\geo@s{#2},pole=\geo@s{#3}}}
+\newcommand\geo@polar[6]{\geo@add{'polar',n1=\geo@s{#1},n2=\geo@s{#2},n3=\geo@s{#3},%
+  a=\geo@s{#4},b=\geo@s{#5},c=\geo@s{#6}}}
+
+%--------------------------------------------------------------------------
+% Zeichnen
+%--------------------------------------------------------------------------
+\newcommand\geo@great[3][]{\geo@opts{#1}\geo@commonfields{geo line}%
+  \geo@add{'great',a=\geo@s{#2},b=\geo@s{#3},\geo@f}}
+\newcommand\geo@polarcircle[2][]{\geo@opts{#1}\geo@commonfields{geo line}%
+  \geo@add{'great',pole=\geo@s{#2},\geo@f}}
+\newcommand\geo@arc[3][]{\geo@opts{#1}\geo@commonfields{geo line}%
+  \geo@add{'arc',a=\geo@s{#2},b=\geo@s{#3},\geo@f}\geo@maybelabel{#2}{#3}}
+\newcommand\geo@circle[3][]{\geo@opts{#1}\geo@commonfields{geo line}%
+  \geo@add{'circle',c=\geo@s{#2},r=\geo@n{#3},\geo@f}}
+\newcommand\geo@carc[4][]{\geo@opts{#1}\geo@commonfields{geo line}%
+  \geo@add{'carc',c=\geo@s{#2},a=\geo@s{#3},b=\geo@s{#4},\geo@f}}
+\newcommand\geo@meridian[4][]{\geo@opts{#1}\geo@commonfields{geo line}%
+  \geo@add{'meridian',lon=\geo@n{#2},lat1=\geo@n{#3},lat2=\geo@n{#4},\geo@f
+    \ifx\geo@o@frame\@empty\else,frame='\geo@o@frame'\fi}}
+\newcommand\geo@parallel[4][]{\geo@opts{#1}\geo@commonfields{geo line}%
+  \geo@add{'parallel',lat=\geo@n{#2},lon1=\geo@n{#3},lon2=\geo@n{#4},\geo@f
+    \ifx\geo@o@frame\@empty\else,frame='\geo@o@frame'\fi}}
+\newcommand\geo@grid[1][]{\geo@opts{#1}\geo@commonfields{geo grid}%
+  \ifx\geo@o@lonstep\@empty\def\geo@o@lonstep{15}\fi
+  \ifx\geo@o@latstep\@empty\def\geo@o@latstep{15}\fi
+  \geo@add{'grid',lonstep=\geo@n{\geo@o@lonstep},latstep=\geo@n{\geo@o@latstep},\geo@f
+    \ifx\geo@o@frame\@empty\else,frame='\geo@o@frame'\fi}}
+\def\geo@fillfield{%
+  \ifx\geo@o@fill\@empty\def\geo@ff{}\else
+    \edef\geo@tmp{fill=\unexpanded\expandafter{\geo@o@fill}}%
+    \geo@regstyle{}\geo@tmp\edef\geo@ff{,fill=\geo@sn}\fi}
+\newcommand\geo@disc[3][]{\geo@opts{#1}%
+  \ifx\geo@o@fill\@empty\else
+    \edef\geo@o@style{fill=\unexpanded\expandafter{\geo@o@fill},\unexpanded\expandafter{\geo@o@style}}\fi
+  \geo@regstyle{fill=gray!30}\geo@o@style
+  \geo@add{'disc',c=\geo@s{#2},r=\geo@n{#3},style=\geo@sn
+    \ifx\geo@o@layer\@empty\else,layer='\geo@o@layer'\fi}}
+\newcommand\geo@polygon[2][]{\geo@opts{#1}\geo@commonfields{geo line}\geo@fillfield
+  \geo@list{#2}%
+  \geo@add{'polygon',pts=\geo@lst,closed=true,\geo@f\geo@ff}}
+\newcommand\geo@polyline[2][]{\geo@opts{#1}\geo@commonfields{geo line}%
+  \geo@list{#2}%
+  \geo@add{'polygon',pts=\geo@lst,closed=false,\geo@f}}
+\newcommand\geo@triangle[4][]{\geo@polygon[#1]{#2,#3,#4}}
+\newcommand\geo@angle[4][]{\geo@opts{#1}\geo@commonfields{geo angle}\geo@fillfield
+  \ifx\geo@o@label\@empty\def\geo@lf{}\else
+    \begingroup\let\geo@labelfont\geo@anglefont
+    \expandafter\geo@regtext\expandafter{\geo@o@label}\endgroup
+    \geo@regstyle{geo angle label}\geo@o@labelstyle
+    \edef\geo@lf{,text='\geo@tn',w='\geo@tw',h='\geo@th',lstyle=\geo@sn}\fi
+  \geo@add{'angle',a=\geo@s{#2},b=\geo@s{#3},c=\geo@s{#4},\geo@f\geo@ff\geo@lf
+    \ifx\geo@o@radius\@empty\else,r=\geo@n{\geo@o@radius}\fi}}
+\def\geo@anglefont{\footnotesize}
+\newcommand\geo@dot[2][]{\geo@opts{#1}\geo@regstyle{}\geo@o@style
+  \geo@list{#2}\geo@add{'dot',pts=\geo@lst,style=\geo@sn}}
+\def\geo@labelfields{%
+  \ifx\geo@o@pos\@empty\else,pos=\geo@n{\geo@o@pos}\fi
+  \ifx\geo@o@pref\@empty\else,pref=\geo@n{\geo@o@pref}\fi
+  \ifx\geo@o@gap\@empty\else,gap=\geo@n{\geo@o@gap/28.45276}\fi}
+\newcommand\geo@label[3][]{\geo@opts{#1}\geo@regtext{#3}\geo@regstyle{}\geo@o@style
+  \geo@add{'label',a=\geo@s{#2},text='\geo@tn',w='\geo@tw',h='\geo@th',style=\geo@sn
+    \geo@labelfields\ifx\geo@o@scale\@empty\else,scale=\geo@n{\geo@o@scale}\fi}}
+\newcommand\geo@arclabel[4][]{\geo@opts{#1}\geo@regtext{#4}\geo@regstyle{}\geo@o@style
+  \geo@add{'label',a=\geo@s{#2},b=\geo@s{#3},text='\geo@tn',w='\geo@tw',h='\geo@th',
+    style=\geo@sn\geo@labelfields}}
+% label=... bei \geoArc
+\def\geo@maybelabel#1#2{%
+  \ifx\geo@o@label\@empty\else
+    \expandafter\geo@regtext\expandafter{\geo@o@label}%
+    \geo@regstyle{}\geo@o@labelstyle
+    \geo@add{'label',a=\geo@s{#1},b=\geo@s{#2},text='\geo@tn',w='\geo@tw',h='\geo@th',
+      style=\geo@sn\geo@labelfields}\fi}
+\newcommand\geo@coordinate[3][]{\geo@opts{#1}%
+  \geo@add{'coord',name=\geo@s{#2},a=\geo@s{#3}\ifx\geo@o@scale\@empty\else,scale=\geo@n{\geo@o@scale}\fi}}
+\newcommand\geo@tikz[2][]{\geo@opts{#1}%
+  \global\advance\geo@ntikz\@ne
+  \expandafter\gdef\csname geo@k@\the\geo@ntikz\endcsname{#2}%
+  \geo@add{'tikz',id='\the\geo@ntikz'\ifx\geo@o@layer\@empty\else,layer='\geo@o@layer'\fi}}
+
+%--------------------------------------------------------------------------
+% Messen
+%--------------------------------------------------------------------------
+\newcommand\geo@mdist[3]{\geo@add{'dist',name=\geo@s{#1},a=\geo@s{#2},b=\geo@s{#3}}}
+\newcommand\geo@angleval[4]{\geo@add{'angleval',name=\geo@s{#1},a=\geo@s{#2},b=\geo@s{#3},c=\geo@s{#4}}}
+\newcommand\geo@area[2]{\geo@list{#2}\geo@add{'area',name=\geo@s{#1},pts=\geo@lst}}
+\newcommand\geo@coords[3][]{\geo@opts{#1}\geo@add{'coords',name=\geo@s{#2},a=\geo@s{#3}%
+  \ifx\geo@o@frame\@empty\else,frame='\geo@o@frame'\fi}}
+\newcommand\geo@tridata[4]{\geo@add{'tridata',name=\geo@s{#1},a=\geo@s{#2},b=\geo@s{#3},c=\geo@s{#4}}}
+
+\newcommand\geoValue[1]{\ifcsname geo@val@#1\endcsname\csname geo@val@#1\endcsname
+  \else\textbf{??}\fi}
+\newcommand\geoRawValue[1]{\ifcsname geo@raw@#1\endcsname\csname geo@raw@#1\endcsname
+  \else 0\fi}
+
+%--------------------------------------------------------------------------
+% Befehle in der Szene binden (eine spaetere Szene fuer die hyperbolische
+% Geometrie bindet dieselben Namen an eigene Implementierungen)
+%--------------------------------------------------------------------------
+\def\geo@bind{%
+  \let\geoFrame\geo@frame
+  \let\geoPoint\geo@point
+  \let\geoAntipode\geo@antipode
+  \let\geoMidpoint\geo@midpoint
+  \let\geoPole\geo@pole
+  \let\geoIntersection\geo@inter
+  \let\geoCircleIntersection\geo@cinter
+  \let\geoPointOnArc\geo@onarc
+  \let\geoDestination\geo@dest
+  \let\geoRotate\geo@rotate
+  \let\geoFoot\geo@foot
+  \let\geoPolarTriangle\geo@polar
+  \let\geoLine\geo@great
+  \let\geoGreatCircle\geo@great
+  \let\geoPolarCircle\geo@polarcircle
+  \let\geoArc\geo@arc
+  \let\geoSegment\geo@arc
+  \let\geoCircle\geo@circle
+  \let\geoCircleArc\geo@carc
+  \let\geoDisc\geo@disc
+  \let\geoMeridian\geo@meridian
+  \let\geoParallel\geo@parallel
+  \let\geoGrid\geo@grid
+  \let\geoPolygon\geo@polygon
+  \let\geoPolyline\geo@polyline
+  \let\geoTriangle\geo@triangle
+  \let\geoAngle\geo@angle
+  \let\geoDot\geo@dot
+  \let\geoLabel\geo@label
+  \let\geoArcLabel\geo@arclabel
+  \let\geoCoordinate\geo@coordinate
+  \let\geoTikz\geo@tikz
+  \let\geoDistance\geo@mdist
+  \let\geoMeasureAngle\geo@angleval
+  \let\geoArea\geo@area
+  \let\geoCoordinates\geo@coords
+  \let\geoTriangleData\geo@tridata
+}
+
+%--------------------------------------------------------------------------
+% Umgebung
+%--------------------------------------------------------------------------
+\newenvironment{spherescene}[1][]{%
+  \pgfkeys{/geo/scene,#1}%
+  \ifpgfpicture\geo@ownpicfalse\else\geo@ownpictrue\tikzpicture\fi
+  \gdef\geo@ops{}%
+  \geo@bind
+  \ignorespaces
+}{%
+  \geo@finish
+  \ifgeo@ownpic\endtikzpicture\fi
+}
+
+\def\geo@finish{%
+  \edef\geo@params{radius='\geo@radius', view={'\geo@vaz','\geo@vel'},
+    projection='\geo@projection', distance='\geo@distance',
+    hidden=\ifgeo@hidden true\else false\fi, digits='\geo@digits',
+    version='\geo@version',^^J
+    ops={^^J{'sphere',shade=\ifgeo@shade true\else false\fi,
+      outline=\ifgeo@outline true\else false\fi},^^J\unexpanded\expandafter{\geo@ops}}}%
+  \edef\geo@hash{\pdf@mdfivesum{\detokenize\expandafter{\geo@params}}}%
+  \geo@compute{S.run}%
+  \expandafter\scope\expandafter[\geo@scenestyle]%
+  \ifgeo@valid
+    \begingroup
+      \geo@count@i=0
+      \loop\ifnum\geo@count@i<\geo@nstyle
+        \advance\geo@count@i\@ne
+        \edef\geo@tmp{\noexpand\tikzset{geo@s\the\geo@count@i/.style={%
+          \unexpanded\expandafter\expandafter\expandafter{%
+            \csname geo@st@\the\geo@count@i\endcsname}}}}%
+        \geo@tmp
+      \repeat
+      \def\geocachedhash##1{}%
+      \makeatletter\input{\geo@texfile}%
+    \endgroup
+  \else
+    \node[red,align=center,font=\small] at (0,0)
+      {Kugel fehlt:\\ lualatex oder pdflatex -shell-escape};
+  \fi
+  \endscope}
+\newcount\geo@count@i
+
+%--------------------------------------------------------------------------
+% Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache
+%--------------------------------------------------------------------------
+\newwrite\geo@out
+\def\geo@luaheader{%
+  if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
+  local S=dofile(kpse.find_file('tikz-sphere.lua','lua') or 'tikz-sphere.lua')^^J}
+
+% #1 = Lua-Funktion (S.run oder S.runsolve); nutzt \geo@params, \geo@hash
+\def\geo@compute#1{%
+  \global\advance\geo@count\@ne
+  \edef\geo@base{\geo@prefix\the\geo@count}%
+  \edef\geo@texfile{\geo@base.tex}%
+  \global\geo@validfalse
+  \ifgeo@cache
+    \IfFileExists{\geo@texfile}{\geo@readcache}{}%
+  \fi
+  \ifgeo@valid\else
+    \immediate\openout\geo@out=\geo@base.lua\relax
+    \begingroup
+      \newlinechar=`\^^J
+      \immediate\write\geo@out{\geo@luaheader
+        #1{\unexpanded\expandafter{\geo@params},^^J
+          hash='\geo@hash', outfile='\geo@texfile'}}%
+    \endgroup
+    \immediate\closeout\geo@out
+    \ifluatex
+      \directlua{dofile('\geo@base.lua')}%
+    \else
+      \ifnum\pdf@shellescape=\@ne
+        \immediate\write18{texlua '\geo@base.lua'}%
+      \else
+        \PackageWarning{tikz-sphere}{%
+          Kugel kann nicht berechnet werden: LuaLaTeX oder\MessageBreak
+          pdfLaTeX mit -shell-escape benutzen (Cache \geo@texfile\MessageBreak
+          fehlt oder ist veraltet)}%
+      \fi
+    \fi
+    \IfFileExists{\geo@texfile}{\geo@readcache}{}%
+    \ifgeo@valid\else
+      \PackageWarning{tikz-sphere}{Keine Daten in \geo@texfile}%
+    \fi
+  \fi}
+\def\geo@readcache{%
+  \begingroup
+    \def\geocachedhash##1{\gdef\geo@filehash{##1}\endinput}%
+    \input{\geo@texfile}%
+  \endgroup
+  \ifnum\pdf@strcmp{\geo@filehash}{\geo@hash}=0 \global\geo@validtrue\fi}
+\def\geo@filehash{}
+
+%--------------------------------------------------------------------------
+% Dreiecksaufloesung (Sinus-/Kosinussatz), unabhaengig von einer Szene
+%--------------------------------------------------------------------------
+\newcommand\geoSolveTriangle[3][]{%
+  \begingroup
+    \pgfkeys{/geo/scene,#1}%
+    \def\geo@sv{}%
+    \pgfkeys{/geo/solve/.cd,#3}%
+    \edef\geo@params{name='\detokenize{#2}', digits='\geo@digits'\geo@sv}%
+    \edef\geo@hash{\pdf@mdfivesum{\detokenize\expandafter{\geo@params}}}%
+    \geo@compute{S.runsolve}%
+    \ifgeo@valid
+      \def\geocachedhash##1{}\makeatletter\input{\geo@texfile}%
+    \fi
+  \endgroup}
+\pgfkeys{/geo/solve/.is family,
+  /geo/solve/.unknown/.code={\edef\geo@sv{\geo@sv,\pgfkeyscurrentname='#1'}}}
+
+\endinput

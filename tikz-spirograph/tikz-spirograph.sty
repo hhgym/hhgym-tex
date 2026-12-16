@@ -1,0 +1,870 @@
+%% tikz-spirograph.sty -- Spirograph-Kurven (Hypo-/Epitrochoiden) mit TikZ
+%% Copyright (C) 2026
+%% This work may be distributed and/or modified under the conditions of the
+%% LaTeX Project Public License, version 1.3c or later.
+%%
+%% Befehle:
+%%   \spirograph[<Optionen>]            Zahnkranz + Zahnrad + Kurve
+%%   \trochoid[<Optionen>]{R}{r}{d}     reine Mathematik (Radien statt Zaehne)
+%%   \spirogear[<Optionen>]             ein einzelnes Zahnrad / ein Zahnkranz
+%%   \spirographset{<Optionen>}         Voreinstellungen
+%%   \spirographvalue{<Name>}           Kennzahlen der letzten Kurve
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{tikz-spirograph}{2026/12/14}{0.1}
+  {Spirograph curves (hypotrochoids, epitrochoids, rack trochoids) with TikZ}
+\RequirePackage{tikz}
+
+% ------------------------------------------------------------------ Lua
+\bool_new:N \l__spiro_lua_bool
+\sys_if_engine_luatex:T
+  {
+    \lua_now:e { require('tikz-spirograph') }
+    \bool_set_true:N \l__spiro_lua_bool
+  }
+\NewDocumentCommand \spirographluaoff { } { \bool_set_false:N \l__spiro_lua_bool }
+\NewDocumentCommand \spirographluaon { }
+  { \sys_if_engine_luatex:T { \bool_set_true:N \l__spiro_lua_bool } }
+
+% ------------------------------------------------------------------ Schluessel
+\cs_new:Npn \__spiro_store:nn #1#2
+  { \tl_new:c { l__spiro_#1_tl } \tl_set:cn { l__spiro_#1_tl } {#2} }
+\__spiro_store:nn {ringteeth}  {96}
+\__spiro_store:nn {wheelteeth} {36}
+\__spiro_store:nn {module}     {0.1}
+\__spiro_store:nn {mode}       {inside}
+\__spiro_store:nn {hole}       {0}
+\__spiro_store:nn {pen}        {}
+\__spiro_store:nn {penangle}   {0}
+\__spiro_store:nn {start}      {0}
+\__spiro_store:nn {turns}      {auto}
+\__spiro_store:nn {samples}    {4}
+\__spiro_store:nn {copies}     {1}
+\__spiro_store:nn {copyangle}  {auto}
+\__spiro_store:nn {colors}     {}
+\__spiro_store:nn {rainbow}    {0}
+\__spiro_store:nn {rainbowsat} {0.85}
+\__spiro_store:nn {rainbowbri} {0.8}
+\__spiro_store:nn {pressure}   {20}
+\__spiro_store:nn {holecount}  {9}
+\__spiro_store:nn {at}         {(0,0)}
+\__spiro_store:nn {rotate}     {0}
+\__spiro_store:nn {racklength} {}
+\__spiro_store:nn {internal}   {false}
+\__spiro_store:nn {teeth}      {24}
+\__spiro_store:nn {gearangle}  {0}
+\bool_new:N \l__spiro_show_ring_bool
+\bool_new:N \l__spiro_show_wheel_bool
+\bool_new:N \l__spiro_show_holes_bool
+\bool_new:N \l__spiro_show_circles_bool
+\bool_new:N \l__spiro_show_pen_bool
+\bool_new:N \l__spiro_show_curve_bool
+\bool_new:N \l__spiro_show_teeth_bool
+\bool_set_true:N \l__spiro_show_curve_bool
+\bool_set_true:N \l__spiro_show_teeth_bool
+\bool_set_true:N \l__spiro_show_holes_bool
+
+
+\pgfkeys{
+  /spirograph/.is~family,
+  /spirograph/.cd,
+  ring~teeth/.code      = \tl_set:Nn \l__spiro_ringteeth_tl {#1},
+  wheel~teeth/.code     = \tl_set:Nn \l__spiro_wheelteeth_tl {#1},
+  teeth/.code           = \tl_set:Nn \l__spiro_teeth_tl {#1},
+  module/.code          = \tl_set:Nn \l__spiro_module_tl {#1},
+  inside/.code          = \tl_set:Nn \l__spiro_mode_tl {inside},
+  outside/.code         = \tl_set:Nn \l__spiro_mode_tl {outside},
+  rack/.code            = \tl_set:Nn \l__spiro_mode_tl {rack},
+  mode/.code            = \tl_set:Nn \l__spiro_mode_tl {#1},
+  hole/.code            = \tl_set:Nn \l__spiro_hole_tl {#1}
+                          \tl_set:Nn \l__spiro_pen_tl {},
+  holes/.code           = \tl_set:Nn \l__spiro_hole_tl {#1}
+                          \tl_set:Nn \l__spiro_pen_tl {},
+  hole~count/.code      = \tl_set:Nn \l__spiro_holecount_tl {#1},
+  pen/.code             = \tl_set:Nn \l__spiro_pen_tl {#1},
+  pen~angle/.code       = \tl_set:Nn \l__spiro_penangle_tl {#1},
+  start/.code           = \tl_set:Nn \l__spiro_start_tl {#1},
+  turns/.code           = \tl_set:Nn \l__spiro_turns_tl {#1},
+  samples/.code         = \tl_set:Nn \l__spiro_samples_tl {#1},
+  copies/.code          = \tl_set:Nn \l__spiro_copies_tl {#1},
+  copy~angle/.code      = \tl_set:Nn \l__spiro_copyangle_tl {#1},
+  colors/.code          = \tl_set:Nn \l__spiro_colors_tl {#1},
+  rainbow/.code         = \tl_set:Nn \l__spiro_rainbow_tl {#1},
+  rainbow/.default      = 90,
+  rainbow~saturation/.code = \tl_set:Nn \l__spiro_rainbowsat_tl {#1},
+  rainbow~brightness/.code = \tl_set:Nn \l__spiro_rainbowbri_tl {#1},
+  pressure~angle/.code  = \tl_set:Nn \l__spiro_pressure_tl {#1},
+  at/.code              = \tl_set:Nn \l__spiro_at_tl {#1},
+  rotate/.code          = \tl_set:Nn \l__spiro_rotate_tl {#1},
+  rack~length/.code     = \tl_set:Nn \l__spiro_racklength_tl {#1},
+  internal/.code        = \tl_set:Nn \l__spiro_internal_tl {#1},
+  internal/.default     = true,
+  gear~angle/.code      = \tl_set:Nn \l__spiro_gearangle_tl {#1},
+  show~ring/.code       = \bool_set:Nn \l__spiro_show_ring_bool {\cs:w c_#1_bool\cs_end:},
+  show~ring/.default    = true,
+  show~wheel/.code      = \bool_set:Nn \l__spiro_show_wheel_bool {\cs:w c_#1_bool\cs_end:},
+  show~wheel/.default   = true,
+  show~holes/.code      = \bool_set:Nn \l__spiro_show_holes_bool {\cs:w c_#1_bool\cs_end:},
+  show~holes/.default   = true,
+  show~circles/.code    = \bool_set:Nn \l__spiro_show_circles_bool {\cs:w c_#1_bool\cs_end:},
+  show~circles/.default = true,
+  show~pen/.code        = \bool_set:Nn \l__spiro_show_pen_bool {\cs:w c_#1_bool\cs_end:},
+  show~pen/.default     = true,
+  show~curve/.code      = \bool_set:Nn \l__spiro_show_curve_bool {\cs:w c_#1_bool\cs_end:},
+  show~curve/.default   = true,
+  show~teeth/.code      = \bool_set:Nn \l__spiro_show_teeth_bool {\cs:w c_#1_bool\cs_end:},
+  show~teeth/.default   = true,
+  show~all/.style       = {show~ring, show~wheel, show~pen},
+  snapshot/.style       = {turns=#1, show~ring, show~wheel, show~pen},
+  curve/.style          = {},
+  ring/.style           = {},
+  wheel/.style          = {},
+  holes~style/.style    = {},
+  pen~hole/.style       = {},
+  pen~arm/.style        = {},
+  circles/.style        = {},
+  gear/.style           = {},
+  every~curve/.style    = {draw, line~width=0.6pt, red, line~join=round},
+  every~ring/.style     = {draw=black!60, fill=black!8, line~width=0.4pt, even~odd~rule},
+  every~wheel/.style    = {draw=black!60, fill=cyan!25, fill~opacity=0.6,
+                           line~width=0.4pt, even~odd~rule},
+  every~holes/.style    = {draw=black!50, fill=white, line~width=0.3pt},
+  every~pen~hole/.style = {fill=red!80!black, draw=black!70, line~width=0.3pt},
+  every~pen~arm/.style  = {draw=black!70, line~width=0.5pt},
+  every~circles/.style  = {draw=black!45, dashed, line~width=0.4pt},
+  every~gear/.style     = {draw=black!60, fill=orange!25, line~width=0.4pt, even~odd~rule},
+  .unknown/.code        = {
+    \tl_set_eq:NN \l__spiro_tmpa_tl \pgfkeyscurrentname
+    \tl_if_eq:nnTF {#1} { \pgfkeysnovalue }
+      { \tl_put_right:Nx \l__spiro_extra_tl { \exp_not:o \l__spiro_tmpa_tl , } }
+      { \tl_put_right:Nx \l__spiro_extra_tl
+          { \exp_not:o \l__spiro_tmpa_tl = \exp_not:n {#1}, } }
+  },
+}
+\tl_new:N \l__spiro_tmpa_tl
+\tl_new:N \l__spiro_extra_tl  % unbekannte Schluessel gehen an die Kurve
+
+\NewDocumentCommand \spirographset { m }
+  { \tl_clear:N \l__spiro_extra_tl \pgfqkeys{/spirograph}{#1} }
+
+% ------------------------------------------------------------------ Variablen
+\fp_new:N \l__spiro_R_fp     % Teilkreisradius Kranz
+\fp_new:N \l__spiro_r_fp     % Teilkreisradius Rad
+\fp_new:N \l__spiro_m_fp     % Modul
+\fp_new:N \l__spiro_d_fp     % Abstand des Stifts vom Radmittelpunkt
+\fp_new:N \l__spiro_alpha_fp % Winkel des Stiftlochs im Rad (rad)
+\fp_new:N \l__spiro_phi_fp
+\fp_new:N \l__spiro_Phi_fp   % Laenge des Parameterbereichs
+\fp_new:N \l__spiro_rot_fp   % Drehung der ganzen Figur (rad)
+\fp_new:N \l__spiro_cr_fp \fp_new:N \l__spiro_sr_fp
+\fp_new:N \l__spiro_cx_fp \fp_new:N \l__spiro_cy_fp
+\fp_new:N \l__spiro_vx_fp \fp_new:N \l__spiro_vy_fp
+\fp_new:N \l__spiro_ca_fp \fp_new:N \l__spiro_sa_fp
+\fp_new:N \l__spiro_cb_fp \fp_new:N \l__spiro_sb_fp
+\fp_new:N \l__spiro_t_fp  \fp_new:N \l__spiro_step_fp
+\fp_new:N \l__spiro_x_fp  \fp_new:N \l__spiro_y_fp
+\int_new:N \l__spiro_n_int
+\int_new:N \l__spiro_i_int
+\int_new:N \l__spiro_seg_int
+\int_new:N \l__spiro_curve_int
+\int_new:N \l__spiro_lobes_int
+\int_new:N \l__spiro_rounds_int
+\int_new:N \l__spiro_Z_int
+\int_new:N \l__spiro_z_int
+\tl_new:N \l__spiro_path_tl
+\tl_new:N \l__spiro_mode_now_tl
+\bool_new:N \l__spiro_gears_bool   % Zaehne (\spirograph) oder glatte Kreise (\trochoid)
+\prop_new:N \g__spiro_values_prop
+\clist_new:N \l__spiro_colors_clist
+\clist_new:N \l__spiro_holes_clist
+
+\cs_generate_variant:Nn \prop_gput:Nnn { Nnx }
+
+% Zahl fuer pgf (4 Nachkommastellen)
+\cs_new:Npn \__spiro_num:n #1 { \fp_eval:n { round(#1, 4) } }
+\cs_new:Npn \__spiro_pt:nn #1#2
+  { \exp_not:N \pgfqpointxy { \__spiro_num:n {#1} } { \__spiro_num:n {#2} } }
+
+% ------------------------------------------------------------------ Geometrie
+% Mittelpunkt und Koerperwinkel des Rades in Abhaengigkeit vom Parameter t
+%   inside : C = (R-r) e^{it},  psi = -(R-r)/r t,        Basis 0
+%   outside: C = (R+r) e^{it},  psi =  (R+r)/r t,        Basis pi
+%   rack   : C = (t, r),        psi = -t/r,              Basis -pi/2
+\cs_new:Npn \__spiro_center_x:n #1
+  {
+    \str_case:Vn \l__spiro_mode_now_tl
+      {
+        {inside}  { (\l__spiro_R_fp - \l__spiro_r_fp) * cos(#1) }
+        {outside} { (\l__spiro_R_fp + \l__spiro_r_fp) * cos(#1) }
+        {rack}    { (#1) }
+      }
+  }
+\cs_new:Npn \__spiro_center_y:n #1
+  {
+    \str_case:Vn \l__spiro_mode_now_tl
+      {
+        {inside}  { (\l__spiro_R_fp - \l__spiro_r_fp) * sin(#1) }
+        {outside} { (\l__spiro_R_fp + \l__spiro_r_fp) * sin(#1) }
+        {rack}    { \l__spiro_r_fp }
+      }
+  }
+\cs_new:Npn \__spiro_psi_rate:
+  {
+    \str_case:Vn \l__spiro_mode_now_tl
+      {
+        {inside}  { (-(\l__spiro_R_fp - \l__spiro_r_fp) / \l__spiro_r_fp) }
+        {outside} { ((\l__spiro_R_fp + \l__spiro_r_fp) / \l__spiro_r_fp) }
+        {rack}    { (-1 / \l__spiro_r_fp) }
+      }
+  }
+\cs_new:Npn \__spiro_base:
+  {
+    \str_case:Vn \l__spiro_mode_now_tl
+      { {inside} {0} {outside} {pi} {rack} {-pi/2} }
+  }
+\cs_generate_variant:Nn \str_case:nn { V }
+
+% Stiftloch k (0 = aussen ... n-1 = innen): Abstand und Winkel im Rad
+\cs_new:Npn \__spiro_hole_d:n #1
+  {
+    0.85 * (\l__spiro_r_fp - 1.25 * \l__spiro_m_fp)
+      * (1 - (#1) / (\tl_use:N \l__spiro_holecount_tl + 0.5))
+  }
+\cs_new:Npn \__spiro_hole_a:n #1 { - (#1) * 40 deg }
+
+% ------------------------------------------------------------------ Kurve
+% \__spiro_curve:nn {t0} {Laenge}  -- berechnet Punkte, zeichnet die Kurve
+\cs_new_protected:Npn \__spiro_curve:nnn #1#2#3 % t0, Laenge, Drehung
+  {
+    \fp_set:Nn \l__spiro_rot_fp {#3}
+    \fp_set:Nn \l__spiro_t_fp {#1}
+    \bool_if:NTF \l__spiro_lua_bool
+      { \__spiro_curve_lua:nn {#1} {#2} }
+      { \__spiro_curve_tex:nn {#1} {#2} }
+  }
+\cs_new_protected:Npn \__spiro_curve_lua:nn #1#2
+  {
+    \int_set:Nn \l__spiro_seg_int
+      {
+        \lua_now:e
+          {
+            tex.sprint(tikzspiro.curve('\l__spiro_mode_now_tl',
+              \fp_use:N \l__spiro_R_fp, \fp_use:N \l__spiro_r_fp,
+              \fp_use:N \l__spiro_d_fp, \fp_use:N \l__spiro_alpha_fp,
+              \fp_eval:n {#1}, \fp_eval:n {#2}, \fp_use:N \l__spiro_rot_fp,
+              \tl_use:N \l__spiro_samples_tl,
+              \int_compare:nNnTF { \tl_use:N \l__spiro_rainbow_tl } > { 0 }
+                { \tl_use:N \l__spiro_rainbow_tl } { 1 } ))
+          }
+      }
+    \int_step_inline:nn { \l__spiro_seg_int }
+      {
+        \lua_now:e { tikzspiro.segment(##1, 'l__spiro_path_tl') }
+        \__spiro_curve_style:
+        \int_compare:nNnT { \tl_use:N \l__spiro_rainbow_tl } > { 0 }
+          {
+            \tl_set:Nx \l__spiro_tmpb_tl
+              {
+                \fp_eval:n { round(((##1 - 0.5) / \l__spiro_seg_int), 4) },
+                \tl_use:N \l__spiro_rainbowsat_tl,
+                \tl_use:N \l__spiro_rainbowbri_tl
+              }
+            \tl_set_eq:NN \l__spiro_tmpc_tl \l__spiro_tmpa_tl
+            \exp_after:wN \__spiro_hsb_to_rgb:w \l__spiro_tmpb_tl \q_stop
+            \tl_set_eq:NN \l__spiro_tmpa_tl \l__spiro_tmpc_tl
+            \tl_put_right:Nn \l__spiro_tmpa_tl { , color=spiro@hue }
+          }
+        \__spiro_use_path:oo { \l__spiro_tmpa_tl } { \l__spiro_path_tl }
+      }
+  }
+\tl_new:N \l__spiro_tmpc_tl
+\cs_new_protected:Npn \__spiro_curve_tex:nn #1#2
+  {
+    \fp_set:Nn \l__spiro_cr_fp { cos(\l__spiro_rot_fp) }
+    \fp_set:Nn \l__spiro_sr_fp { sin(\l__spiro_rot_fp) }
+    % Anzahl der Schritte: schnellster Drehwinkel ~ 360/(samples*?)
+    \fp_set:Nn \l__spiro_x_fp
+      {
+        abs(#2) * (1 + abs(\__spiro_psi_rate:))
+      }
+    \int_set:Nn \l__spiro_n_int
+      {
+        \fp_to_int:n
+          {
+            max(24, ceil( \l__spiro_x_fp * 180 / pi
+              * \tl_use:N \l__spiro_samples_tl / 8 ))
+          }
+      }
+    \fp_set:Nn \l__spiro_step_fp { (#2) / \l__spiro_n_int }
+    % Anfangswerte
+    \fp_set:Nn \l__spiro_cx_fp { \__spiro_center_x:n { \l__spiro_t_fp } }
+    \fp_set:Nn \l__spiro_cy_fp { \__spiro_center_y:n { \l__spiro_t_fp } }
+    \fp_set:Nn \l__spiro_phi_fp
+      { \__spiro_psi_rate: * \l__spiro_t_fp + \__spiro_base: + \l__spiro_alpha_fp }
+    \fp_set:Nn \l__spiro_vx_fp { \l__spiro_d_fp * cos(\l__spiro_phi_fp) }
+    \fp_set:Nn \l__spiro_vy_fp { \l__spiro_d_fp * sin(\l__spiro_phi_fp) }
+    % Drehungen pro Schritt
+    \fp_set:Nn \l__spiro_ca_fp { cos(\l__spiro_step_fp) }
+    \fp_set:Nn \l__spiro_sa_fp { sin(\l__spiro_step_fp) }
+    \fp_set:Nn \l__spiro_cb_fp { cos(\__spiro_psi_rate: * \l__spiro_step_fp) }
+    \fp_set:Nn \l__spiro_sb_fp { sin(\__spiro_psi_rate: * \l__spiro_step_fp) }
+    % Regenbogen: Abschnitte
+    \int_set:Nn \l__spiro_seg_int
+      { \int_max:nn {1} { \int_min:nn { \tl_use:N \l__spiro_rainbow_tl } { \l__spiro_n_int } } }
+    \int_compare:nNnTF { \tl_use:N \l__spiro_rainbow_tl } > { 0 }
+      { \__spiro_rainbow_curve: }
+      { \__spiro_plain_curve: }
+  }
+\cs_generate_variant:Nn \str_if_eq:nnT { VnT }
+
+\cs_new_protected:Npn \__spiro_add_point:N #1
+  {
+    \fp_set:Nn \l__spiro_x_fp
+      { \l__spiro_cr_fp * (\l__spiro_cx_fp + \l__spiro_vx_fp)
+        - \l__spiro_sr_fp * (\l__spiro_cy_fp + \l__spiro_vy_fp) }
+    \fp_set:Nn \l__spiro_y_fp
+      { \l__spiro_sr_fp * (\l__spiro_cx_fp + \l__spiro_vx_fp)
+        + \l__spiro_cr_fp * (\l__spiro_cy_fp + \l__spiro_vy_fp) }
+    \tl_put_right:Nx \l__spiro_path_tl
+      { \exp_not:N #1 { \__spiro_pt:nn { \l__spiro_x_fp } { \l__spiro_y_fp } } }
+  }
+\cs_new_protected:Npn \__spiro_step:
+  {
+    \str_if_eq:VnTF \l__spiro_mode_now_tl {rack}
+      { \fp_add:Nn \l__spiro_cx_fp { \l__spiro_step_fp } }
+      {
+        \fp_set:Nn \l__spiro_x_fp
+          { \l__spiro_ca_fp * \l__spiro_cx_fp - \l__spiro_sa_fp * \l__spiro_cy_fp }
+        \fp_set:Nn \l__spiro_cy_fp
+          { \l__spiro_sa_fp * \l__spiro_cx_fp + \l__spiro_ca_fp * \l__spiro_cy_fp }
+        \fp_set_eq:NN \l__spiro_cx_fp \l__spiro_x_fp
+      }
+    \fp_set:Nn \l__spiro_x_fp
+      { \l__spiro_cb_fp * \l__spiro_vx_fp - \l__spiro_sb_fp * \l__spiro_vy_fp }
+    \fp_set:Nn \l__spiro_vy_fp
+      { \l__spiro_sb_fp * \l__spiro_vx_fp + \l__spiro_cb_fp * \l__spiro_vy_fp }
+    \fp_set_eq:NN \l__spiro_vx_fp \l__spiro_x_fp
+  }
+\cs_generate_variant:Nn \str_if_eq:nnTF { VnTF }
+
+\cs_new_protected:Npn \__spiro_curve_style:
+  {
+    \tl_set:Nx \l__spiro_tmpa_tl
+      {
+        /spirograph/every~curve,
+        \clist_if_empty:NF \l__spiro_colors_clist
+          {
+            \clist_item:Nn \l__spiro_colors_clist
+              { \int_mod:nn { \l__spiro_curve_int } { \clist_count:N \l__spiro_colors_clist } + 1 }
+          },
+        /spirograph/curve,
+        \exp_not:o \l__spiro_extra_tl
+      }
+  }
+\cs_new_protected:Npn \__spiro_plain_curve:
+  {
+    \tl_clear:N \l__spiro_path_tl
+    \__spiro_add_point:N \pgfpathmoveto
+    \int_step_inline:nn { \l__spiro_n_int }
+      { \__spiro_step: \__spiro_add_point:N \pgfpathlineto }
+    \__spiro_curve_style:
+    \__spiro_use_path:oo { \l__spiro_tmpa_tl } { \l__spiro_path_tl }
+  }
+\cs_new_protected:Npn \__spiro_use_path:nn #1#2
+  { \path[#1] \pgfextra{#2} ; }
+\cs_generate_variant:Nn \__spiro_use_path:nn { oo, xo }
+
+\cs_new_protected:Npn \__spiro_rainbow_curve:
+  {
+    \int_zero:N \l__spiro_i_int
+    \int_step_inline:nn { \l__spiro_seg_int }
+      {
+        \tl_clear:N \l__spiro_path_tl
+        \__spiro_add_point:N \pgfpathmoveto
+        \int_step_inline:nn
+          {
+            \int_div_truncate:nn { ##1 * \l__spiro_n_int } { \l__spiro_seg_int }
+            - \int_div_truncate:nn { (##1 - 1) * \l__spiro_n_int } { \l__spiro_seg_int }
+          }
+          { \__spiro_step: \__spiro_add_point:N \pgfpathlineto }
+        \tl_set:Nx \l__spiro_tmpa_tl
+          {
+            \fp_eval:n { round(((##1 - 0.5) / \l__spiro_seg_int), 4) },
+            \tl_use:N \l__spiro_rainbowsat_tl,
+            \tl_use:N \l__spiro_rainbowbri_tl
+          }
+        \exp_after:wN \__spiro_hsb_to_rgb:w \l__spiro_tmpa_tl \q_stop
+        \__spiro_curve_style:
+        \tl_put_right:Nn \l__spiro_tmpa_tl { , color=spiro@hue }
+        \__spiro_use_path:oo { \l__spiro_tmpa_tl } { \l__spiro_path_tl }
+      }
+  }
+
+% Farbton -> RGB (ohne xcolor-Modell hsb)
+\fp_new:N \l__spiro_h_fp \fp_new:N \l__spiro_f_fp
+\fp_new:N \l__spiro_p_fp \fp_new:N \l__spiro_q_fp \fp_new:N \l__spiro_u_fp
+\cs_new_protected:Npn \__spiro_hsb_to_rgb:w #1,#2,#3 \q_stop
+  {
+    \fp_set:Nn \l__spiro_h_fp { 6 * (#1) }
+    \fp_set:Nn \l__spiro_f_fp { \l__spiro_h_fp - floor(\l__spiro_h_fp) }
+    \fp_set:Nn \l__spiro_p_fp { (#3) * (1 - (#2)) }
+    \fp_set:Nn \l__spiro_q_fp { (#3) * (1 - (#2) * \l__spiro_f_fp) }
+    \fp_set:Nn \l__spiro_u_fp { (#3) * (1 - (#2) * (1 - \l__spiro_f_fp)) }
+    \tl_set:Nx \l__spiro_tmpb_tl
+      {
+        \int_case:nn { \fp_to_int:n { floor(\l__spiro_h_fp) } }
+          {
+            {0} { #3, \fp_use:N \l__spiro_u_fp, \fp_use:N \l__spiro_p_fp }
+            {1} { \fp_use:N \l__spiro_q_fp, #3, \fp_use:N \l__spiro_p_fp }
+            {2} { \fp_use:N \l__spiro_p_fp, #3, \fp_use:N \l__spiro_u_fp }
+            {3} { \fp_use:N \l__spiro_p_fp, \fp_use:N \l__spiro_q_fp, #3 }
+            {4} { \fp_use:N \l__spiro_u_fp, \fp_use:N \l__spiro_p_fp, #3 }
+            {5} { #3, \fp_use:N \l__spiro_p_fp, \fp_use:N \l__spiro_q_fp }
+            {6} { #3, \fp_use:N \l__spiro_u_fp, \fp_use:N \l__spiro_p_fp }
+          }
+      }
+    \exp_args:Nnno \definecolor {spiro@hue} {rgb} { \l__spiro_tmpb_tl }
+  }
+\tl_new:N \l__spiro_tmpb_tl
+
+% ------------------------------------------------------------------ Zahnraeder
+% \__spiro_gear:nnnnnnn {Z} {Teilkreisradius} {cx} {cy} {Drehung (rad)}
+%                       {innen?: true/false} {Zusatzkranz aussen}
+% erzeugt die Kontur in \l__spiro_path_tl
+\fp_new:N \l__spiro_ga_fp \fp_new:N \l__spiro_gb_fp
+\fp_new:N \l__spiro_gc_fp \fp_new:N \l__spiro_gd_fp
+\fp_new:N \l__spiro_rp_fp \fp_new:N \l__spiro_ra_fp \fp_new:N \l__spiro_rf_fp
+\cs_new_protected:Npn \__spiro_gear_path:nnnnnn #1#2#3#4#5#6
+  {
+    \fp_set:Nn \l__spiro_rp_fp {#2}
+    \bool_if:NTF \l__spiro_show_teeth_bool
+      {
+        \str_if_eq:nnTF {#6} {true}
+          {
+            \fp_set:Nn \l__spiro_ra_fp { \l__spiro_rp_fp - \l__spiro_m_fp }
+            \fp_set:Nn \l__spiro_rf_fp { \l__spiro_rp_fp + 1.25 * \l__spiro_m_fp }
+          }
+          {
+            \fp_set:Nn \l__spiro_ra_fp { \l__spiro_rp_fp + \l__spiro_m_fp }
+            \fp_set:Nn \l__spiro_rf_fp { \l__spiro_rp_fp - 1.25 * \l__spiro_m_fp }
+          }
+        % halbe Winkelbreiten am Fuss (gb) und am Kopf (ga)
+        \fp_set:Nn \l__spiro_ga_fp
+          {
+            max(0.08 * \l__spiro_m_fp,
+              pi * \l__spiro_m_fp / 4 - \l__spiro_m_fp * tand(\tl_use:N \l__spiro_pressure_tl))
+            / \l__spiro_ra_fp
+          }
+        \fp_set:Nn \l__spiro_gb_fp
+          {
+            min(pi * \l__spiro_m_fp / 2 * 0.98,
+              pi * \l__spiro_m_fp / 4 + 1.25 * \l__spiro_m_fp * tand(\tl_use:N \l__spiro_pressure_tl))
+            / \l__spiro_rf_fp
+          }
+        \bool_if:NTF \l__spiro_lua_bool
+          {
+            \lua_now:e
+              {
+                tikzspiro.gear(\int_eval:n {#1}, \fp_use:N \l__spiro_rp_fp,
+                  \fp_eval:n {#3}, \fp_eval:n {#4}, \fp_eval:n {#5},
+                  \str_if_eq:nnTF {#6} {true} {true} {false},
+                  \fp_use:N \l__spiro_m_fp, \fp_eval:n { \tl_use:N \l__spiro_pressure_tl },
+                  'l__spiro_path_tl')
+              }
+          }
+          { \__spiro_gear_tex:nnnnn {#1} {#2} {#3} {#4} {#5} }
+      }
+      {
+        \tl_set:Nx \l__spiro_path_tl
+          {
+            \exp_not:N \pgfpathellipse { \__spiro_pt:nn {#3} {#4} }
+              { \exp_not:N \pgfqpointxy { \__spiro_num:n { \l__spiro_rp_fp } } {0} }
+              { \exp_not:N \pgfqpointxy {0} { \__spiro_num:n { \l__spiro_rp_fp } } }
+          }
+      }
+  }
+\cs_new_protected:Npn \__spiro_gear_tex:nnnnn #1#2#3#4#5
+  {
+        \tl_clear:N \l__spiro_path_tl
+        \int_step_inline:nnn {0} { #1 - 1 }
+          {
+            \fp_set:Nn \l__spiro_gc_fp { #5 + 2 * pi * ##1 / (#1) }
+            \tl_put_right:Nx \l__spiro_path_tl
+              {
+                \int_compare:nNnTF {##1} = {0} { \exp_not:N \pgfpathmoveto } { \exp_not:N \pgfpathlineto }
+                  { \__spiro_pt:nn
+                      { #3 + \l__spiro_rf_fp * cos(\l__spiro_gc_fp - \l__spiro_gb_fp) }
+                      { #4 + \l__spiro_rf_fp * sin(\l__spiro_gc_fp - \l__spiro_gb_fp) } }
+                \exp_not:N \pgfpathlineto
+                  { \__spiro_pt:nn
+                      { #3 + \l__spiro_ra_fp * cos(\l__spiro_gc_fp - \l__spiro_ga_fp) }
+                      { #4 + \l__spiro_ra_fp * sin(\l__spiro_gc_fp - \l__spiro_ga_fp) } }
+                \exp_not:N \pgfpathlineto
+                  { \__spiro_pt:nn
+                      { #3 + \l__spiro_ra_fp * cos(\l__spiro_gc_fp + \l__spiro_ga_fp) }
+                      { #4 + \l__spiro_ra_fp * sin(\l__spiro_gc_fp + \l__spiro_ga_fp) } }
+                \exp_not:N \pgfpathlineto
+                  { \__spiro_pt:nn
+                      { #3 + \l__spiro_rf_fp * cos(\l__spiro_gc_fp + \l__spiro_gb_fp) }
+                      { #4 + \l__spiro_rf_fp * sin(\l__spiro_gc_fp + \l__spiro_gb_fp) } }
+              }
+          }
+        \tl_put_right:Nn \l__spiro_path_tl { \pgfpathclose }
+  }
+\cs_new_protected:Npn \__spiro_circle:nnn #1#2#3 % cx cy radius -> path_tl (angehaengt)
+  {
+    \tl_put_right:Nx \l__spiro_path_tl
+      {
+        \exp_not:N \pgfpathellipse { \__spiro_pt:nn {#1} {#2} }
+          { \exp_not:N \pgfqpointxy { \__spiro_num:n {#3} } {0} }
+          { \exp_not:N \pgfqpointxy {0} { \__spiro_num:n {#3} } }
+      }
+  }
+
+% Zahnkranz bzw. Grundrad bzw. Zahnstange zeichnen
+\cs_new_protected:Npn \__spiro_draw_ring:
+  {
+    \str_case:Vn \l__spiro_mode_now_tl
+      {
+        {inside}
+          {
+            \__spiro_gear_path:nnnnnn { \l__spiro_Z_int } { \l__spiro_R_fp } {0} {0} {0} {true}
+            \__spiro_circle:nnn {0} {0}
+              { \l__spiro_R_fp + max(4 * \l__spiro_m_fp, 0.12 * \l__spiro_R_fp) }
+          }
+        {outside}
+          {
+            \__spiro_gear_path:nnnnnn { \l__spiro_Z_int } { \l__spiro_R_fp } {0} {0} {0} {false}
+            \__spiro_circle:nnn {0} {0} { 0.12 * \l__spiro_R_fp }
+          }
+        {rack}
+          { \__spiro_rack_path: }
+      }
+    \__spiro_use_path:xo
+      { /spirograph/every~ring, /spirograph/ring }
+      { \l__spiro_path_tl }
+  }
+
+% Zahnstange: Teilgerade y = 0, Zaehne nach oben, Zahn bei x = 0
+\fp_new:N \l__spiro_xa_fp \fp_new:N \l__spiro_xb_fp
+\int_new:N \l__spiro_ja_int \int_new:N \l__spiro_jb_int
+\cs_new_protected:Npn \__spiro_rack_path:
+  {
+    \fp_set:Nn \l__spiro_gc_fp { pi * \l__spiro_m_fp }              % Teilung
+    \fp_set:Nn \l__spiro_ga_fp
+      { max(0.08 * \l__spiro_m_fp, \l__spiro_gc_fp / 4 - \l__spiro_m_fp * tand(\tl_use:N \l__spiro_pressure_tl)) }
+    \fp_set:Nn \l__spiro_gb_fp
+      { min(0.49 * \l__spiro_gc_fp, \l__spiro_gc_fp / 4 + 1.25 * \l__spiro_m_fp * tand(\tl_use:N \l__spiro_pressure_tl)) }
+    \int_set:Nn \l__spiro_ja_int
+      { \fp_to_int:n { floor(\l__spiro_xa_fp / \l__spiro_gc_fp) } }
+    \int_set:Nn \l__spiro_jb_int
+      { \fp_to_int:n { ceil(\l__spiro_xb_fp / \l__spiro_gc_fp) } }
+    \fp_set:Nn \l__spiro_gd_fp { max(4 * \l__spiro_m_fp, 0.4 * \l__spiro_r_fp) } % Dicke
+    \tl_set:Nx \l__spiro_path_tl
+      {
+        \exp_not:N \pgfpathmoveto
+          { \__spiro_pt:nn { (\l__spiro_ja_int - 0.5) * \l__spiro_gc_fp } { -1.25 * \l__spiro_m_fp - \l__spiro_gd_fp } }
+      }
+    \int_step_inline:nnn { \l__spiro_ja_int } { \l__spiro_jb_int }
+      {
+        \tl_put_right:Nx \l__spiro_path_tl
+          {
+            \exp_not:N \pgfpathlineto
+              { \__spiro_pt:nn { ##1 * \l__spiro_gc_fp - \l__spiro_gc_fp / 2 } { -1.25 * \l__spiro_m_fp } }
+            \exp_not:N \pgfpathlineto
+              { \__spiro_pt:nn { ##1 * \l__spiro_gc_fp - \l__spiro_gb_fp } { -1.25 * \l__spiro_m_fp } }
+            \exp_not:N \pgfpathlineto
+              { \__spiro_pt:nn { ##1 * \l__spiro_gc_fp - \l__spiro_ga_fp } { \l__spiro_m_fp } }
+            \exp_not:N \pgfpathlineto
+              { \__spiro_pt:nn { ##1 * \l__spiro_gc_fp + \l__spiro_ga_fp } { \l__spiro_m_fp } }
+            \exp_not:N \pgfpathlineto
+              { \__spiro_pt:nn { ##1 * \l__spiro_gc_fp + \l__spiro_gb_fp } { -1.25 * \l__spiro_m_fp } }
+          }
+      }
+    \tl_put_right:Nx \l__spiro_path_tl
+      {
+        \exp_not:N \pgfpathlineto
+          { \__spiro_pt:nn { (\l__spiro_jb_int + 0.5) * \l__spiro_gc_fp } { -1.25 * \l__spiro_m_fp } }
+        \exp_not:N \pgfpathlineto
+          { \__spiro_pt:nn { (\l__spiro_jb_int + 0.5) * \l__spiro_gc_fp } { -1.25 * \l__spiro_m_fp - \l__spiro_gd_fp } }
+        \exp_not:N \pgfpathclose
+      }
+  }
+
+% Rad an der Stelle t (Ende der Kurve), mit Loechern, Stift und Arm
+\cs_new_protected:Npn \__spiro_draw_wheel:n #1
+  {
+    \fp_set:Nn \l__spiro_cx_fp { \__spiro_center_x:n {#1} }
+    \fp_set:Nn \l__spiro_cy_fp { \__spiro_center_y:n {#1} }
+    \fp_set:Nn \l__spiro_phi_fp { \__spiro_psi_rate: * (#1) + \__spiro_base: }
+    \bool_if:NT \l__spiro_show_wheel_bool
+      {
+        \__spiro_gear_path:nnnnnn { \l__spiro_z_int } { \l__spiro_r_fp }
+          { \l__spiro_cx_fp } { \l__spiro_cy_fp }
+          { \l__spiro_phi_fp + pi / \l__spiro_z_int } {false}
+        \bool_if:NT \l__spiro_show_holes_bool
+          {
+            \int_step_inline:nnn {0} { \tl_use:N \l__spiro_holecount_tl - 1 }
+              {
+                \__spiro_circle:nnn
+                  { \l__spiro_cx_fp + \__spiro_hole_d:n {##1} * cos(\l__spiro_phi_fp + \__spiro_hole_a:n {##1}) }
+                  { \l__spiro_cy_fp + \__spiro_hole_d:n {##1} * sin(\l__spiro_phi_fp + \__spiro_hole_a:n {##1}) }
+                  { \__spiro_hole_r: }
+              }
+          }
+        \__spiro_use_path:xo
+          { /spirograph/every~wheel, /spirograph/wheel }
+          { \l__spiro_path_tl }
+      }
+  }
+\cs_new_protected:Npn \__spiro_draw_pen:n #1
+  {
+    \fp_set:Nn \l__spiro_cx_fp { \__spiro_center_x:n {#1} }
+    \fp_set:Nn \l__spiro_cy_fp { \__spiro_center_y:n {#1} }
+    \fp_set:Nn \l__spiro_phi_fp { \__spiro_psi_rate: * (#1) + \__spiro_base: }
+    \bool_if:NT \l__spiro_show_pen_bool
+      {
+        \fp_set:Nn \l__spiro_x_fp { \l__spiro_cx_fp + \l__spiro_d_fp * cos(\l__spiro_phi_fp + \l__spiro_alpha_fp) }
+        \fp_set:Nn \l__spiro_y_fp { \l__spiro_cy_fp + \l__spiro_d_fp * sin(\l__spiro_phi_fp + \l__spiro_alpha_fp) }
+        \tl_set:Nx \l__spiro_path_tl
+          {
+            \exp_not:N \pgfpathmoveto { \__spiro_pt:nn { \l__spiro_cx_fp } { \l__spiro_cy_fp } }
+            \exp_not:N \pgfpathlineto { \__spiro_pt:nn { \l__spiro_x_fp } { \l__spiro_y_fp } }
+          }
+        \__spiro_use_path:xo { /spirograph/every~pen~arm, /spirograph/pen~arm } { \l__spiro_path_tl }
+        \tl_clear:N \l__spiro_path_tl
+        \__spiro_circle:nnn { \l__spiro_x_fp } { \l__spiro_y_fp } { \__spiro_hole_r: * 1.15 }
+        \__spiro_use_path:xo { /spirograph/every~pen~hole, /spirograph/pen~hole } { \l__spiro_path_tl }
+      }
+  }
+\cs_new:Npn \__spiro_hole_r:
+  { min(0.05 * \l__spiro_r_fp, 0.4 * \__spiro_hole_d:n {0} / \tl_use:N \l__spiro_holecount_tl + 0.02) }
+
+% Hilfskreise: Teilkreise und Bahn des Radmittelpunkts
+\cs_new_protected:Npn \__spiro_draw_circles:n #1
+  {
+    \tl_clear:N \l__spiro_path_tl
+    \str_case:VnF \l__spiro_mode_now_tl
+      {
+        {rack}
+          {
+            \tl_set:Nx \l__spiro_path_tl
+              {
+                \exp_not:N \pgfpathmoveto { \__spiro_pt:nn { \l__spiro_xa_fp } {0} }
+                \exp_not:N \pgfpathlineto { \__spiro_pt:nn { \l__spiro_xb_fp } {0} }
+                \exp_not:N \pgfpathmoveto { \__spiro_pt:nn { \l__spiro_xa_fp } { \l__spiro_r_fp } }
+                \exp_not:N \pgfpathlineto { \__spiro_pt:nn { \l__spiro_xb_fp } { \l__spiro_r_fp } }
+              }
+          }
+      }
+      {
+        \__spiro_circle:nnn {0} {0} { \l__spiro_R_fp }
+        \__spiro_circle:nnn {0} {0} { abs(\__spiro_center_x:n {0}) }
+      }
+    \__spiro_circle:nnn { \__spiro_center_x:n {#1} } { \__spiro_center_y:n {#1} } { \l__spiro_r_fp }
+    \__spiro_use_path:xo { /spirograph/every~circles, /spirograph/circles } { \l__spiro_path_tl }
+  }
+\cs_generate_variant:Nn \str_case:nnF { V }
+
+% ------------------------------------------------------------------ Hauptablauf
+\int_new:N \l__spiro_gcd_int
+\cs_new:Npn \__spiro_gcd:nn #1#2
+  { \int_compare:nNnTF {#2} = {0} { #1 } { \__spiro_gcd:nn {#2} { \int_mod:nn {#1} {#2} } } }
+\fp_new:N \l__spiro_tstart_fp
+\fp_new:N \l__spiro_len_fp
+\fp_new:N \l__spiro_copyrot_fp
+
+\cs_new_protected:Npn \__spiro_main:
+  {
+    \tl_set_eq:NN \l__spiro_mode_now_tl \l__spiro_mode_tl
+    \clist_set:NV \l__spiro_colors_clist \l__spiro_colors_tl
+    \clist_set:NV \l__spiro_holes_clist \l__spiro_hole_tl
+    % Umlaeufe bis zum Schliessen, Zahl der Boegen
+    \int_set:Nn \l__spiro_gcd_int { \__spiro_gcd:nn { \l__spiro_Z_int } { \l__spiro_z_int } }
+    \int_set:Nn \l__spiro_lobes_int { \int_div_truncate:nn { \l__spiro_Z_int } { \l__spiro_gcd_int } }
+    \int_set:Nn \l__spiro_rounds_int { \int_div_truncate:nn { \l__spiro_z_int } { \l__spiro_gcd_int } }
+    % Parameterbereich
+    \str_if_eq:VnTF \l__spiro_mode_now_tl {rack}
+      {
+        \fp_set:Nn \l__spiro_tstart_fp { \l__spiro_start_tl }
+        \tl_if_empty:NTF \l__spiro_racklength_tl
+          {
+            \fp_set:Nn \l__spiro_len_fp
+              {
+                2 * pi * \l__spiro_r_fp *
+                \str_if_eq:VnTF \l__spiro_turns_tl {auto} {3} { (\l__spiro_turns_tl) }
+              }
+          }
+          { \fp_set:Nn \l__spiro_len_fp { \l__spiro_racklength_tl } }
+        \fp_set:Nn \l__spiro_xa_fp { \l__spiro_tstart_fp - 1.3 * \l__spiro_r_fp }
+        \fp_set:Nn \l__spiro_xb_fp { \l__spiro_tstart_fp + \l__spiro_len_fp + 1.3 * \l__spiro_r_fp }
+      }
+      {
+        \fp_set:Nn \l__spiro_tstart_fp { (\l__spiro_start_tl) * pi / 180 }
+        \fp_set:Nn \l__spiro_len_fp
+          {
+            2 * pi *
+            \str_if_eq:VnTF \l__spiro_turns_tl {auto}
+              { \l__spiro_rounds_int } { (\l__spiro_turns_tl) }
+          }
+      }
+    \prop_gput:Nnx \g__spiro_values_prop {lobes}  { \int_use:N \l__spiro_lobes_int }
+    \prop_gput:Nnx \g__spiro_values_prop {turns}  { \int_use:N \l__spiro_rounds_int }
+    \prop_gput:Nnx \g__spiro_values_prop {spins}
+      {
+        \str_case:VnF \l__spiro_mode_now_tl
+          {
+            {inside}  { \int_eval:n { (\l__spiro_Z_int - \l__spiro_z_int) / \l__spiro_gcd_int } }
+            {outside} { \int_eval:n { (\l__spiro_Z_int + \l__spiro_z_int) / \l__spiro_gcd_int } }
+          }
+          { \__spiro_num:n { \l__spiro_len_fp / (2 * pi * \l__spiro_r_fp) } }
+      }
+    \prop_gput:Nnx \g__spiro_values_prop {gcd}    { \int_use:N \l__spiro_gcd_int }
+    \prop_gput:Nnx \g__spiro_values_prop {R}      { \__spiro_num:n { \l__spiro_R_fp } }
+    \prop_gput:Nnx \g__spiro_values_prop {r}      { \__spiro_num:n { \l__spiro_r_fp } }
+    \prop_gput:Nnx \g__spiro_values_prop {ratio}  { \__spiro_num:n { \l__spiro_R_fp / \l__spiro_r_fp } }
+    \__spiro_begin_scope:
+    \bool_if:NT \l__spiro_show_ring_bool { \__spiro_draw_ring: }
+    \bool_if:NT \l__spiro_show_circles_bool
+      { \__spiro_draw_circles:n { \l__spiro_tstart_fp + \l__spiro_len_fp } }
+    \bool_if:NT \l__spiro_show_wheel_bool
+      { \__spiro_draw_wheel:n { \l__spiro_tstart_fp + \l__spiro_len_fp } }
+    \bool_if:NT \l__spiro_show_curve_bool
+      {
+        \int_zero:N \l__spiro_curve_int
+        \fp_set:Nn \l__spiro_copyrot_fp
+          {
+            \str_if_eq:VnTF \l__spiro_copyangle_tl {auto}
+              { 2 * pi / (max(1, \l__spiro_lobes_int) * (\l__spiro_copies_tl)) }
+              { (\l__spiro_copyangle_tl) * pi / 180 }
+          }
+        \clist_map_inline:Nn \l__spiro_holes_clist
+          {
+            \__spiro_set_pen:n {##1}
+            \int_step_inline:nn { \l__spiro_copies_tl }
+              {
+                \__spiro_curve:nnn { \l__spiro_tstart_fp } { \l__spiro_len_fp }
+                  { (####1 - 1) * \l__spiro_copyrot_fp }
+                \int_incr:N \l__spiro_curve_int
+              }
+          }
+      }
+    \bool_if:NT \l__spiro_show_pen_bool
+      {
+        \__spiro_set_pen:x { \clist_item:Nn \l__spiro_holes_clist { -1 } }
+        \__spiro_draw_pen:n { \l__spiro_tstart_fp + \l__spiro_len_fp }
+      }
+    \end{scope}
+  }
+\cs_new_protected:Npn \__spiro_begin_scope:
+  {
+    \use:x
+      {
+        \exp_not:N \begin{scope}
+          [shift={\l__spiro_at_tl}, rotate=\l__spiro_rotate_tl]
+      }
+  }
+\cs_new_protected:Npn \__spiro_set_pen:n #1
+  {
+    \tl_if_empty:NTF \l__spiro_pen_tl
+      {
+        \fp_set:Nn \l__spiro_d_fp { \__spiro_hole_d:n {#1} }
+        \fp_set:Nn \l__spiro_alpha_fp { \__spiro_hole_a:n {#1} + (\l__spiro_penangle_tl) * pi / 180 }
+      }
+      {
+        \fp_set:Nn \l__spiro_d_fp { (\l__spiro_pen_tl) * \l__spiro_r_fp }
+        \fp_set:Nn \l__spiro_alpha_fp { (\l__spiro_penangle_tl) * pi / 180 }
+      }
+    \prop_gput:Nnx \g__spiro_values_prop {d} { \__spiro_num:n { \l__spiro_d_fp } }
+  }
+\cs_generate_variant:Nn \__spiro_set_pen:n { x }
+
+% ------------------------------------------------------------------ Benutzer
+\NewDocumentCommand \spirograph { O{} }
+  {
+    \group_begin:
+      \tl_clear:N \l__spiro_extra_tl
+      \pgfqkeys{/spirograph}{#1}
+      \bool_set_true:N \l__spiro_gears_bool
+      \int_set:Nn \l__spiro_Z_int { \l__spiro_ringteeth_tl }
+      \int_set:Nn \l__spiro_z_int { \l__spiro_wheelteeth_tl }
+      \fp_set:Nn \l__spiro_m_fp { \l__spiro_module_tl }
+      \fp_set:Nn \l__spiro_R_fp { \l__spiro_m_fp * \l__spiro_Z_int / 2 }
+      \fp_set:Nn \l__spiro_r_fp { \l__spiro_m_fp * \l__spiro_z_int / 2 }
+      \str_if_eq:VnT \l__spiro_mode_tl {inside}
+        {
+          \int_compare:nNnF { \l__spiro_z_int } < { \l__spiro_Z_int }
+            { \msg_error:nnnn {tikz-spirograph} {too-big} { \int_use:N \l__spiro_z_int } { \int_use:N \l__spiro_Z_int } }
+        }
+      \__spiro_main:
+    \group_end:
+  }
+
+% \trochoid[Optionen]{R}{r}{d}: Radien direkt, Rad ohne Zaehne
+\NewDocumentCommand \trochoid { O{} m m m }
+  {
+    \group_begin:
+      \tl_clear:N \l__spiro_extra_tl
+      \bool_set_false:N \l__spiro_show_teeth_bool
+      \bool_set_false:N \l__spiro_show_holes_bool
+      \pgfqkeys{/spirograph}{#1}
+      \bool_set_false:N \l__spiro_show_teeth_bool
+      \bool_set_false:N \l__spiro_show_holes_bool
+      \fp_set:Nn \l__spiro_R_fp {#2}
+      \fp_set:Nn \l__spiro_r_fp {#3}
+      \fp_set:Nn \l__spiro_m_fp { 0.05 * \l__spiro_r_fp }
+      % Umlaeufe: R/r als Bruch mit Nenner <= 1000 schreiben
+      \int_set:Nn \l__spiro_Z_int { \fp_to_int:n { round(1000 * \l__spiro_R_fp) } }
+      \int_set:Nn \l__spiro_z_int { \fp_to_int:n { round(1000 * \l__spiro_r_fp) } }
+      \tl_set:Nn \l__spiro_pen_tl { (#4) / \l__spiro_r_fp }
+      \tl_set:Nn \l__spiro_hole_tl {0}
+      \__spiro_main:
+    \group_end:
+  }
+
+% \spirogear[Optionen]: einzelnes Zahnrad (teeth, module, internal, at, gear angle)
+\NewDocumentCommand \spirogear { O{} }
+  {
+    \group_begin:
+      \tl_clear:N \l__spiro_extra_tl
+      \pgfqkeys{/spirograph}{#1}
+      \fp_set:Nn \l__spiro_m_fp { \l__spiro_module_tl }
+      \int_set:Nn \l__spiro_z_int { \l__spiro_teeth_tl }
+      \fp_set:Nn \l__spiro_r_fp { \l__spiro_m_fp * \l__spiro_z_int / 2 }
+      \__spiro_begin_scope:
+      \__spiro_gear_path:nnnnnn { \l__spiro_z_int } { \l__spiro_r_fp } {0} {0}
+        { (\l__spiro_gearangle_tl) * pi / 180 } { \l__spiro_internal_tl }
+      \str_if_eq:VnTF \l__spiro_internal_tl {true}
+        { \__spiro_circle:nnn {0} {0} { \l__spiro_r_fp + max(4 * \l__spiro_m_fp, 0.12 * \l__spiro_r_fp) } }
+        {
+          \bool_if:NT \l__spiro_show_holes_bool
+            {
+              \fp_set:Nn \l__spiro_phi_fp { (\l__spiro_gearangle_tl) * pi / 180 }
+              \int_step_inline:nnn {0} { \tl_use:N \l__spiro_holecount_tl - 1 }
+                {
+                  \__spiro_circle:nnn
+                    { \__spiro_hole_d:n {##1} * cos(\l__spiro_phi_fp + \__spiro_hole_a:n {##1}) }
+                    { \__spiro_hole_d:n {##1} * sin(\l__spiro_phi_fp + \__spiro_hole_a:n {##1}) }
+                    { \__spiro_hole_r: }
+                }
+            }
+        }
+      \__spiro_use_path:xo
+        { /spirograph/every~gear, /spirograph/gear, \exp_not:o \l__spiro_extra_tl }
+        { \l__spiro_path_tl }
+      \bool_if:NT \l__spiro_show_circles_bool
+        {
+          \tl_clear:N \l__spiro_path_tl
+          \__spiro_circle:nnn {0} {0} { \l__spiro_r_fp }
+          \__spiro_use_path:xo { /spirograph/every~circles, /spirograph/circles } { \l__spiro_path_tl }
+        }
+      \end{scope}
+    \group_end:
+  }
+
+\NewExpandableDocumentCommand \spirographvalue { m }
+  { \prop_item:Nn \g__spiro_values_prop {#1} }
+
+\msg_new:nnn {tikz-spirograph} {too-big}
+  { The~wheel~(#1~teeth)~must~be~smaller~than~the~ring~(#2~teeth)~for~'inside'. }
+
+\endinput

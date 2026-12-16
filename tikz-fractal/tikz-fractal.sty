@@ -1,0 +1,341 @@
+%% tikz-fractal.sty -- Fraktale mit TikZ
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Neufassung der Ideen von pst-fractal fuer TikZ (ohne PSTricks-Code und
+%% -Namen). Die Rechnung erledigt tikz-fractal.lua:
+%%   * LuaLaTeX: direkt ueber \directlua,
+%%   * pdfLaTeX: ueber texlua (braucht -shell-escape) oder aus dem Cache
+%%     \jobname-fr<n>.tex (+ .png) eines frueheren Laufs.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tikz-fractal}[2026/12/14 v0.1 Fraktale mit TikZ]
+\RequirePackage{tikz}
+\RequirePackage{iftex}
+\RequirePackage{pdftexcmds}
+
+\def\tf@version{0.1}
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{fractal-blue}{RGB}{20,120,160}
+\colorlet{fractalcolor}{fractal-blue}
+
+\tikzset{
+  fractal fill/.style={fill=fractalcolor},
+  fractal line/.style={draw=fractalcolor, line join=round, line cap=round},
+  fractal dot/.style={draw=fractalcolor, line cap=round},
+  fractal circle/.style={draw=fractalcolor},
+  fractal orbit/.style={draw=fractalcolor, line join=round},
+  fractal orbit point/.style={draw=fractalcolor, line cap=round},
+  fractal point/.style={draw=red!80!black, line cap=round},
+  fractal branch/.style={draw=fractalcolor, line cap=round},
+  fractal leaf/.style={fill=fractalcolor, fill opacity=0.5},
+  fractal triangle/.style={fill=fractalcolor!50!white},
+  fractal seed/.style={fill=fractalcolor},
+  fractal ifs copy/.style={fill=fractalcolor, draw=white, line width=0.1pt},
+  fractal cobweb graph/.style={draw=black, thick},
+  fractal cobweb diagonal/.style={draw=black!50},
+  fractal cobweb path/.style={draw=fractalcolor},
+  fractal image/.style={},
+  fractal landscape/.style={line width=0.15pt, line join=round},
+  fractal mesh/.style={draw=black!60, line width=0.15pt},
+}
+
+%--------------------------------------------------------------------------
+% Schluessel
+%--------------------------------------------------------------------------
+\newif\iftf@cache  \tf@cachetrue
+\newif\iftf@valid
+\newif\iftf@mesh
+\def\tf@prefix{\jobname-fr}
+\def\tf@dot{0.25pt}
+\def\tf@params{}
+\def\tf@scope{}
+\def\tf@user{}
+\def\tf@defaults{}
+
+\def\tf@addparam#1#2{\edef\tf@params{\unexpanded\expandafter{\tf@params}#1=[==[#2]==],}}
+% Schluessel, die an Lua gehen: TeX-Name, Lua-Name
+\def\tf@key#1#2{\pgfkeys{/fractal/#1/.code={\tf@addparam{#2}{##1}}}}
+\def\tf@bool#1#2{\pgfkeys{/fractal/#1/.code={\tf@addparam{#2}{##1}},
+  /fractal/#1/.default=true}}
+\@for\tf@tmp:={depth,iterations,bailout,power,c,type,pixels,antialias,cycle,%
+  coloring,shade,formula,steps,points,transient,samples,start,intensity,r,domain,%
+  maps,preset,mode,seed,shape,a,b,angle,starts,gap,bar,mask,radius,axiom,rules,%
+  step,first,angles,ratio,ratios,length,direction,random,curvatures,spacing,%
+  roughness,amplitude,base,size,height,view,n,variant,i,k,morphism,at,width}\do{%
+  \edef\tf@tmpb{\noexpand\tf@key{\tf@tmp}{\tf@tmp}}\tf@tmpb}
+\tf@key{order}{depth}
+\tf@key{function}{func}
+\tf@key{color by}{colorby}
+\tf@key{draw symbols}{draw}
+\tf@key{trunk width}{trunk}
+\tf@key{width ratio}{widthratio}
+\tf@key{min radius}{minradius}
+\tf@key{dot radius}{dotradius}
+\tf@key{sea level}{sealevel}
+\tf@key{vertical pixels}{vpixels}
+\@for\tf@tmp:={julia,flip,levels,anti,closed,triangles,grow,leaves}\do{%
+  \edef\tf@tmpb{\noexpand\tf@bool{\tf@tmp}{\tf@tmp}}\tf@tmpb}
+\tf@bool{show points}{showpoints}
+\tf@bool{mandelbrot}{mandelbrot}
+
+% Farben -> RGB fuer Lua
+\def\tf@zap#1{\zap@space#1 \@empty}
+\def\tf@rgbof#1{%
+  \edef\tf@tmpc{#1}%
+  \edef\tf@tmpc{\expandafter\tf@zap\expandafter{\tf@tmpc}}%
+  \extractcolorspecs{\tf@tmpc}\tf@model\tf@spec
+  \convertcolorspec{\tf@model}{\tf@spec}{rgb}\tf@rgb}
+\def\tf@setcolors#1{%
+  \def\tf@clist{}%
+  \@for\tf@c:=#1\do{%
+    \ifx\tf@c\@empty\else
+      \tf@rgbof{\tf@c}%
+      \edef\tf@clist{\tf@clist{\tf@rgb},}%
+    \fi}%
+  \edef\tf@params{\unexpanded\expandafter{\tf@params}colors={\tf@clist},}}
+
+\pgfkeys{/fractal/.is family, /fractal,
+  colors/.code={\tf@setcolors{#1}},
+  color/.code={\tf@setcolors{#1}},
+  inside color/.code={\tf@rgbof{#1}%
+    \edef\tf@params{\unexpanded\expandafter{\tf@params}inside={\tf@rgb},}},
+  palette/.code={\pgfkeysalso{/fractal/palette/#1}},
+  palette/hhgym/.style={colors={fractal-blue!15!black,fractal-blue,fractal-blue!15!white,
+    orange,red!50!black}},
+  palette/fire/.style={colors={black,red!80!black,orange,yellow,white}},
+  palette/ocean/.style={colors={black,blue!50!black,fractal-blue,cyan!40,white}},
+  palette/ice/.style={colors={white,cyan!25,fractal-blue,blue!40!black}},
+  palette/gray/.style={colors={black,white}},
+  palette/rainbow/.style={colors={red,orange,yellow,green!70!black,cyan,blue,violet}},
+  palette/forest/.style={colors={brown!60!black,green!40!black,green!60!black,
+    yellow!60!green}},
+  palette/sunset/.style={colors={blue!30!black,violet!70!black,red!70,orange,yellow!80}},
+  palette/autumn/.style={colors={brown!70!black,red!70!black,orange,yellow!90!orange}},
+  dot size/.code={\pgfmathsetlengthmacro\tf@dot{#1}\tf@addparam{dotsize}{\tf@dot}},
+  mesh/.code={\csname tf@mesh#1\endcsname\tf@addparam{mesh}{#1}},
+  mesh/.default=true,
+  cache/.is if=tf@cache,
+  cache prefix/.store in=\tf@prefix,
+  % alles andere: Transformationen an den Bereich, sonst an die Pfade
+  .unknown/.code={%
+    \let\tf@kname\pgfkeyscurrentname
+    \ifx\pgfkeysnovalue#1%
+      \edef\tf@kv{\expandafter\unexpanded\expandafter{\tf@kname}}%
+    \else
+      \edef\tf@kv{\expandafter\unexpanded\expandafter{\tf@kname}={\unexpanded{#1}}}%
+    \fi
+    \tf@istransform
+    \iftf@tr
+      \edef\tf@scope{\unexpanded\expandafter{\tf@scope}\unexpanded\expandafter{\tf@kv},}%
+    \else
+      \edef\tf@user{\unexpanded\expandafter{\tf@user}\unexpanded\expandafter{\tf@kv},}%
+    \fi},
+}
+\newif\iftf@tr
+\def\tf@trlist{,shift,xshift,yshift,scale,xscale,yscale,rotate,rotate around,x,y,%
+  xslant,yslant,cm,shift only,reset cm,}
+\def\tf@istransform{%
+  \tf@trfalse
+  \edef\tf@tmp{\noexpand\in@{,\tf@kname,}{\tf@trlist}}\tf@tmp
+  \ifin@\tf@trtrue\fi}
+
+\newcommand\fractalset[1]{\edef\tf@defaults{\unexpanded\expandafter{\tf@defaults}#1,}}
+
+%--------------------------------------------------------------------------
+% Befehle
+%--------------------------------------------------------------------------
+\newcount\tf@count
+\newcommand\tf@define[3]{% Name, Lua-Befehl, feste Parameter
+  \expandafter\newcommand\csname #1\endcsname{\tf@start{#1}{#2}{#3}}}
+\def\tf@start#1#2#3{%
+  \begingroup
+  \def\tf@name{#1}\def\tf@cmd{#2}\def\tf@fixed{#3}%
+  \@ifnextchar[\tf@opt{\tf@opt[]}}
+\def\tf@opt[#1]{\def\tf@useropts{#1}\def\tf@pts{}\tf@collect}
+\def\tf@collect{\@ifnextchar(\tf@pt\tf@go}
+\def\tf@pt(#1){\tf@splitpt#1,,\@nil\tf@collect}
+\def\tf@splitpt#1,#2,#3\@nil{\edef\tf@pts{\tf@pts{[==[#1]==],[==[#2]==]},}}
+\def\tf@go{%
+  \def\tf@params{}\def\tf@scope{}\def\tf@user{}%
+  \edef\tf@tmp{\noexpand\pgfqkeys{/fractal}{\unexpanded\expandafter{\tf@defaults}}}\tf@tmp
+  \pgfkeysifdefined{/fractal/every \tf@name/.@cmd}
+    {\pgfqkeys{/fractal}{every \tf@name}}{}%
+  \expandafter\pgfqkeys\expandafter{\expandafter/\expandafter f\expandafter r\expandafter a%
+    \expandafter c\expandafter t\expandafter a\expandafter l\expandafter}%
+    \expandafter{\tf@fixed}%
+  \tf@applyuser
+  \expandafter\scope\expandafter[\tf@scope]%
+    \pgfgettransformentries\tf@ta\tf@tb\tf@tc\tf@td\tf@te\tf@tf
+    \edef\tf@all{cmd='\tf@cmd', version='\tf@version', pts={\tf@pts},
+      tr={'\tf@ta','\tf@tb','\tf@tc','\tf@td','\tf@te','\tf@tf'},
+      units={'\the\pgf@xx','\the\pgf@xy','\the\pgf@yx','\the\pgf@yy'},
+      \unexpanded\expandafter{\tf@params}}%
+    \tf@compute
+    \iftf@valid
+      \expandafter\tf@setuser\expandafter{\tf@user}%
+      \tf@readbody
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {Fraktal fehlt:\\ lualatex oder pdflatex -shell-escape};
+    \fi
+  \endscope
+  \endgroup}
+\def\tf@applyuser{\expandafter\tf@applyuser@\expandafter{\tf@useropts}}
+\def\tf@applyuser@#1{\pgfqkeys{/fractal}{#1}}
+\def\tf@setuser#1{\tikzset{tf@user/.style={#1}}}
+
+\tf@define{mandelbrot}{escape}{julia=false}
+\tf@define{juliaset}{escape}{julia=true}
+\tf@define{escapefractal}{escape}{}
+\tf@define{fractalorbit}{orbit}{}
+\tf@define{bifurcationdiagram}{bifurcation}{}
+\tf@define{cobwebdiagram}{cobweb}{}
+\tf@define{ifsfractal}{ifs}{}
+\tf@define{henonmap}{henon}{}
+\tf@define{cantorset}{cantor}{}
+\tf@define{sierpinskitriangle}{sierpinski}{}
+\tf@define{sierpinskicarpet}{carpet}{}
+\tf@define{kochcurve}{koch}{}
+\tf@define{kochsnowflake}{snowflake}{}
+\tf@define{lsystem}{lsystem}{}
+\tf@define{pythagorastree}{pythagoras}{}
+\tf@define{fractaltree}{tree}{}
+\tf@define{apolloniangasket}{apollonius}{}
+\tf@define{phyllotaxis}{phyllotaxis}{}
+\tf@define{fractalprofile}{profile}{}
+\tf@define{fractallandscape}{landscape}{}
+\tf@define{fibonacciword}{fibword}{}
+\tf@define{fibonaccisnowflake}{fibsnowflake}{}
+
+% Fibonacci-Wort als Text (ausserhalb von tikzpicture)
+\newcommand\fibonacciwordtext[1][]{%
+  \begingroup
+    \def\tf@params{}\def\tf@scope{}\def\tf@user{}%
+    \edef\tf@tmp{\noexpand\pgfqkeys{/fractal}{\unexpanded\expandafter{\tf@defaults}}}\tf@tmp
+    \pgfqkeys{/fractal}{#1}%
+    \edef\tf@all{cmd='fibword', textonly=true, version='\tf@version', pts={},
+      \unexpanded\expandafter{\tf@params}}%
+    \tf@compute
+    \iftf@valid\tf@readbody\fi
+  \endgroup
+  \fractalRawValue{text}}
+
+%--------------------------------------------------------------------------
+% Bausteine im Cache
+%--------------------------------------------------------------------------
+\def\tfM#1 #2 {\pgfsyssoftpath@moveto{#1pt}{#2pt}}
+\def\tfL#1 #2 {\pgfsyssoftpath@lineto{#1pt}{#2pt}}
+\def\tfZ{\pgfpathclose}
+\def\tfO#1 #2 #3 #4 #5 #6 {\pgfpathellipse{\pgfqpoint{#1pt}{#2pt}}%
+  {\pgfqpoint{#3pt}{#4pt}}{\pgfqpoint{#5pt}{#6pt}}}
+\def\tfP#1 #2 {\pgfsyssoftpath@moveto{#1pt}{#2pt}\pgfsyssoftpath@lineto{#1pt}{#2pt}}
+\def\tfB#1 #2 #3 #4 {\pgf@protocolsizes{#1pt}{#2pt}\pgf@protocolsizes{#3pt}{#4pt}}
+\def\tfG#1#2#3#4{%
+  \begingroup
+    \definecolor{fractalcolor}{rgb}{#1}%
+    \pgftransformreset
+    \def\tf@tmp{#2}%
+    \ifx\tf@tmp\@empty
+      \path[#3] \pgfextra{#4};%
+    \else
+      \path[line width=#2pt,#3] \pgfextra{#4};%
+    \fi
+  \endgroup}
+\def\tf@meshcolor{black!60}
+\pgfkeys{/fractal/mesh color/.code={\def\tf@meshcolor{#1}}}
+\def\tfLandBegin{\begin{scope}[fractal landscape, tf@user]%
+  \iftf@mesh\pgfsetstrokecolor{\tf@meshcolor}\fi}
+\def\tfLandEnd{\end{scope}}
+\def\tfQ#1#2 #3 #4 #5 #6 #7 #8 #9 {%
+  \definecolor{fractalcolor}{rgb}{#1}%
+  \pgfsetfillcolor{fractalcolor}%
+  \iftf@mesh\else\pgfsetstrokecolor{fractalcolor}\fi
+  \pgfsyssoftpath@moveto{#2pt}{#3pt}\pgfsyssoftpath@lineto{#4pt}{#5pt}%
+  \pgfsyssoftpath@lineto{#6pt}{#7pt}\pgfsyssoftpath@lineto{#8pt}{#9pt}%
+  \pgfsyssoftpath@closepath\pgfusepath{fill,stroke}}
+\def\tfImage#1#2#3#4#5{%
+  \pgfpointdiff{\pgfqpointxy{#2}{#3}}{\pgfqpointxy{#4}{#5}}%
+  \edef\tf@iw{\the\pgf@x}\edef\tf@ih{\the\pgf@y}%
+  \node[inner sep=0pt, outer sep=0pt, anchor=south west, transform shape,
+    fractal image, tf@user] at (#2,#3)
+    {\includegraphics[width=\tf@iw, height=\tf@ih]{#1}};}
+
+% Werte
+\def\tf@setvalue#1#2{\expandafter\gdef\csname tf@val@#1\endcsname{#2}}
+\def\tf@warn#1{\PackageWarning{tikz-fractal}{#1}}
+\newcommand\fractalRawValue[1]{\ifcsname tf@val@#1\endcsname
+  \csname tf@val@#1\endcsname\else\textbf{??}\fi}
+\newcommand\fractalValue[2][]{\ifcsname tf@val@#2\endcsname
+  \begingroup\pgfkeys{/pgf/number format/.cd,#1}%
+  \pgfmathprintnumber{\csname tf@val@#2\endcsname}\endgroup
+  \else\textbf{??}\fi}
+
+%--------------------------------------------------------------------------
+% Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache
+%--------------------------------------------------------------------------
+\newwrite\tf@out
+\def\tf@luaheader{%
+  if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
+  local F=dofile(kpse.find_file('tikz-fractal.lua','lua') or 'tikz-fractal.lua')^^J}
+\def\tf@compute{%
+  \global\advance\tf@count\@ne
+  \edef\tf@base{\tf@prefix\the\tf@count}%
+  \edef\tf@texfile{\tf@base.tex}%
+  \edef\tf@hash{\pdf@mdfivesum{\detokenize\expandafter{\tf@all}}}%
+  \global\tf@validfalse
+  \iftf@cache
+    \IfFileExists{\tf@texfile}{\tf@readcache}{}%
+  \fi
+  \iftf@valid\else
+    \immediate\openout\tf@out=\tf@base.lua\relax
+    \begingroup
+      \newlinechar=`\^^J
+      \immediate\write\tf@out{\tf@luaheader
+        F.run{\unexpanded\expandafter{\tf@all}^^J
+          hash='\tf@hash', outfile='\tf@texfile'}}%
+    \endgroup
+    \immediate\closeout\tf@out
+    \ifluatex
+      \directlua{dofile('\tf@base.lua')}%
+    \else
+      \ifnum\pdf@shellescape=\@ne
+        \immediate\write18{texlua '\tf@base.lua'}%
+      \else
+        \PackageWarning{tikz-fractal}{%
+          Fraktal kann nicht berechnet werden: LuaLaTeX oder\MessageBreak
+          pdfLaTeX mit -shell-escape benutzen (Cache \tf@texfile\MessageBreak
+          fehlt oder ist veraltet)}%
+      \fi
+    \fi
+    \IfFileExists{\tf@texfile}{\tf@readcache}{}%
+    \iftf@valid\else
+      \PackageWarning{tikz-fractal}{Keine Daten in \tf@texfile}%
+    \fi
+  \fi}
+\def\tf@readcache{%
+  \begingroup
+    \def\fractalcachedhash##1{\gdef\tf@filehash{##1}\endinput}%
+    \tf@stdcatcodes\input{\tf@texfile}%
+  \endgroup
+  \ifnum\pdf@strcmp{\tf@filehash}{\tf@hash}=0 \global\tf@validtrue\fi}
+\def\tf@filehash{}
+\def\tf@readbody{%
+  \begingroup
+    \def\fractalcachedhash##1{}%
+    \tf@stdcatcodes\input{\tf@texfile}%
+  \endgroup}
+% Cache immer mit normalen Kategoriecodes lesen (z. B. in Beispielumgebungen)
+\def\tf@stdcatcodes{%
+  \makeatletter
+  \catcode`\ =10 \catcode`\^^M=5 \catcode`\^^I=10 \catcode`\%=14
+  \catcode`\{=1 \catcode`\}=2 \catcode`\\=0 \catcode`\$=3 \catcode`\&=4
+  \catcode`\#=6 \catcode`\^=7 \catcode`\_=8 \catcode`\~=13
+  \catcode`\,=12 \catcode`\.=12 \catcode`\-=12 \catcode`\(=12 \catcode`\)=12
+  \catcode`\[=12 \catcode`\]=12 \catcode`\;=12 \catcode`\:=12 \catcode`\'=12
+  \catcode`\==12 \catcode`\!=12 \catcode`\/=12 \catcode`\*=12 \catcode`\+=12
+  \catcode`\"=12 \catcode`\|=12 \catcode`\<=12 \catcode`\>=12
+  \endlinechar=13 }
+
+\endinput

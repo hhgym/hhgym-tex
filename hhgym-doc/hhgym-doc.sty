@@ -1,0 +1,175 @@
+%% hhgym-doc.sty -- gemeinsames Aussehen der Paketdokumentationen
+%% (Klasse tkz-doc, Grundfarbe hhgym-blau RGB 20,120,160, eigene Titelseite)
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Benutzung:
+%%   \documentclass{tkz-doc}
+%%   \usepackage{hhgym-doc}
+%%   \hhgymDocSetup{name=tikz-sphere, version=0.1, date=13.12.2026,
+%%     subtitle={Sphaerische Geometrie mit TikZ}, author={...},
+%%     language=de}   % oder en: englische Kopfzeilen in den Tabellen
+%%   \hhgymTitleImage{<TikZ-Code oder anderes Material>}
+%%   \begin{document} \hhgymTitlePage ...
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-doc}[2026/12/14 v1.1 Titelseite und Farben fuer tkz-doc]
+\RequirePackage{tikz}
+\RequirePackage{iftex}
+\RequirePackage{tkzexample}
+
+%--------------------------------------------------------------- Farben
+\definecolor{hhgymblau}{RGB}{20,120,160}
+\colorlet{myblue}{hhgymblau}
+\colorlet{MidnightBlue}{hhgymblau!80!black}
+\colorlet{sectioncolor}{hhgymblau}
+\colorlet{titlecolorbox}{hhgymblau!8}
+\colorlet{framecolor}{hhgymblau}
+\colorlet{pdflinkcolor}{hhgymblau}
+\colorlet{pdfurlcolor}{hhgymblau!80!black}
+\colorlet{stringcolor}{hhgymblau!50!black}
+\colorlet{codebackground}{hhgymblau!5}
+\colorlet{codeonlybackground}{hhgymblau!5}
+\colorlet{graphicbackground}{white}
+\colorlet{textcodecolor}{black!85}
+
+\AtBeginDocument{%
+  \@ifpackageloaded{hyperref}{%
+    \hypersetup{colorlinks=true, linkcolor=hhgymblau!80!black,
+      urlcolor=hhgymblau!80!black, citecolor=hhgymblau!80!black}}{}}
+
+% Beispiele: Code oben, Ergebnis darunter
+\pgfkeys{/tkzexample/.cd,
+  every tkzexample/.style={vbox, small, code=hhgymblau!5,
+    frame code=hhgymblau!40, frame tex=white}}
+\pgfkeys{/tkzltxexample/.cd,
+  every tkzltxexample/.style={vbox, small, code=hhgymblau!5, frame code=hhgymblau!40}}
+
+% tkz-doc setzt in den Kaesten eine Textfarbe, die sonst nachwirkt
+\setlength\emergencystretch{3em}
+\AddToHook{env/NewEnvBox/after}{\normalcolor}
+\AddToHook{env/NewMacroBox/after}{\normalcolor}
+
+% lange Befehlssignaturen in Tabellen umbrechen lassen
+\AtBeginDocument{%
+  \let\hhgym@marg\marg\renewcommand\marg[1]{\hhgym@marg{#1}\allowbreak}%
+  \let\hhgym@oarg\oarg\renewcommand\oarg[1]{\hhgym@oarg{#1}\allowbreak}}
+
+%--------------------------------------------------------------- Angaben
+\def\hhgym@name{Paket}
+\def\hhgym@version{}
+\def\hhgym@date{\today}
+\def\hhgym@subtitle{}
+\def\hhgym@author{}
+\def\hhgym@collection{tikz-hhgym}
+\def\hhgym@license{LaTeX Project Public License 1.3c}
+\def\hhgym@engine{}
+\def\hhgym@image{}
+\def\hhgym@lang{de}
+\pgfkeys{/hhgymdoc/.cd,
+  language/.store in=\hhgym@lang,
+  name/.store in=\hhgym@name,
+  version/.store in=\hhgym@version,
+  date/.store in=\hhgym@date,
+  subtitle/.store in=\hhgym@subtitle,
+  author/.store in=\hhgym@author,
+  collection/.store in=\hhgym@collection,
+  license/.store in=\hhgym@license,
+  engine/.store in=\hhgym@engine}
+\newcommand\hhgymDocSetup[1]{%
+  \pgfqkeys{/hhgymdoc}{#1}%
+  \edef\tkznameofpack{\hhgym@name}%
+  \edef\tkzversionofpack{\hhgym@version}%
+  \edef\tkzversionofdoc{\hhgym@version}%
+  \let\tkznamecollection\hhgym@collection
+  \let\tkzauthorofpack\hhgym@author
+  \def\tkzurlauthorcom{}%
+  \title{\hhgym@name}\author{\hhgym@author}\date{\hhgym@date}}
+\newcommand\hhgymTitleImage[1]{\def\hhgym@image{#1}}
+\providecommand\tkznameofpack{}
+\gdef\tkznamecollection{tikz-hhgym}
+
+%------------------------------------------- Tabellen in NewMacroBox/NewEnvBox
+% Muster wie in den Dokus von tkz-euclide/tkz-elements:
+%   \begin{NewMacroBox}{befehl}{\oarg{Optionen}\marg{A}}
+%   Beschreibung
+%   \begin{hhgymTable}
+%   \ArgHead  \TAline{A}{P}{Name des Punktes}
+%   \midrule
+%   \OptHead  \TOline{frame}{world}{Bezugssystem}
+%   \end{hhgymTable}
+%   \end{NewMacroBox}
+% In NewEnvBox statt \TOline \TOenvline verwenden.
+\RequirePackage{array,booktabs}
+% Jede Zeile ist eine eigene Tabelle mit festen Spaltenbreiten; so kann der
+% Kasten (framed) auch innerhalb der Tabelle auf die naechste Seite umbrechen.
+\newdimen\hhgym@wa \newdimen\hhgym@wb \newdimen\hhgym@wc
+\newcommand\hhgym@row[3]{\par\noindent
+  \begin{tabular}{@{}>{\small\raggedright\arraybackslash}p{\hhgym@wa}%
+    >{\small\raggedright\arraybackslash}p{\hhgym@wb}%
+    >{\small\raggedright\arraybackslash}p{\hhgym@wc}@{}}#1&#2&#3\end{tabular}\par}
+\newcommand\hhgym@rule[1]{\par\vskip2pt\hrule height #1\vskip2pt}
+\newenvironment{hhgymTable}
+  {\par\smallskip
+   \hhgym@wa=0.25\linewidth \hhgym@wb=0.17\linewidth
+   \hhgym@wc=\dimexpr\linewidth-\hhgym@wa-\hhgym@wb-4\tabcolsep\relax
+   \baselineskip=0pt \lineskip=1pt \lineskiplimit=0pt \parskip=0pt
+   \renewcommand*\TOline[3]{\hhgym@row{\IoptName{\ActivBoxName}{##1}}{\tkzdft{##2}}{##3}}%
+   \renewcommand*\TOenvline[3]{\hhgym@row{\IoptNameEnv{\ActivBoxName}{##1}}{\tkzdft{##2}}{##3}}%
+   \renewcommand*\TAline[3]{\hhgym@row{\IargName{\ActivBoxName}{##1}}{\tkzdft{##2}}{##3}}%
+   \def\midrule{\hhgym@rule{0.4pt}}%
+   \hhgym@rule{0.8pt}}
+  {\hhgym@rule{0.8pt}\par}
+\newcommand\hhgymHead[3]{\hhgym@row{\bfseries #1}{\bfseries #2}{\bfseries #3}\midrule}
+% Sprache der Kopfzeilen: \hhgymDocSetup{language=en} fuer Englisch
+\def\hhgym@en{en}
+\newcommand\hhgym@ifen[2]{\ifx\hhgym@lang\hhgym@en#1\else#2\fi}
+\newcommand\ArgHead{\hhgym@ifen{\hhgymHead{Argument}{Example}{Meaning}}%
+  {\hhgymHead{Argument}{Beispiel}{Bedeutung}}}
+\newcommand\OptHead{\hhgym@ifen{\hhgymHead{Option}{Default}{Meaning}}%
+  {\hhgymHead{Option}{Vorgabe}{Bedeutung}}}
+\newcommand\ValHead{\hhgym@ifen{\hhgymHead{Value}{Unit}{Meaning}}%
+  {\hhgymHead{Wert}{Einheit}{Bedeutung}}}
+% Abschnittstitel mit Befehlsnamen (ohne Probleme in Lesezeichen)
+\newcommand\hhgymMacroSection[2][subsection]{%
+  \csname #1\endcsname{\texorpdfstring{\tkzcname{#2}}{\textbackslash #2}}}
+\newcommand\hhgymEnvSection[2][subsection]{%
+  \csname #1\endcsname{\hhgym@ifen{\texorpdfstring{Environment \texttt{#2}}{Environment #2}}%
+    {\texorpdfstring{Umgebung \texttt{#2}}{Umgebung #2}}}}
+
+%--------------------------------------------------------------- Titelseite
+\newcommand\hhgymTitlePage{%
+  \begin{titlepage}
+  \thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Hintergrund und Band
+    \fill[hhgymblau!7] (current page.south west) rectangle (current page.north east);
+    \fill[hhgymblau] (current page.south west) rectangle
+      ([xshift=32mm]current page.north west);
+    \fill[hhgymblau!55] ([xshift=32mm]current page.south west) rectangle
+      ([xshift=34mm]current page.north west);
+    % Sammlungsname senkrecht im Band
+    \node[rotate=90, anchor=east, text=white, font=\bfseries\fontsize{28}{28}\selectfont]
+      at ([xshift=16mm, yshift=-25mm]current page.north west) {\hhgym@collection};
+    % Paketname
+    \node[anchor=north west, text=hhgymblau, font=\bfseries\ttfamily\fontsize{40}{44}\selectfont]
+      (name) at ([xshift=48mm, yshift=-38mm]current page.north west) {\hhgym@name};
+    \draw[hhgymblau, line width=1.2pt] ([yshift=-3mm]name.south west) -- ++(130mm,0);
+    \node[anchor=north west, text width=130mm, text=black!80,
+      font=\fontsize{17}{21}\selectfont] (sub) at ([yshift=-7mm]name.south west)
+      {\raggedright\hhgym@subtitle};
+    % Bild
+    \node[anchor=center] at ([xshift=17mm, yshift=-12mm]current page.center)
+      {\hhgym@image};
+    % Fussblock
+    \node[anchor=south west, text=hhgymblau, font=\large, align=left]
+      at ([xshift=48mm, yshift=28mm]current page.south west)
+      {\ifx\hhgym@version\@empty\else\textbf{Version \hhgym@version}\\\fi
+       \hhgym@date
+       \ifx\hhgym@author\@empty\else\\\hhgym@author\fi};
+    \node[anchor=south east, text=black!60, font=\small, align=right]
+      at ([xshift=-15mm, yshift=28mm]current page.south east)
+      {\ifx\hhgym@engine\@empty\else\hhgym@engine\\\fi\hhgym@license};
+  \end{tikzpicture}
+  \end{titlepage}%
+  \setcounter{page}{1}}
+
+\endinput

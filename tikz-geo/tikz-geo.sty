@@ -1,0 +1,562 @@
+%% tikz-geo.sty -- Kartennetzentwuerfe, Weltkarten und Globen mit TikZ
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Neufassung der Ideen von pst-geo fuer TikZ (ohne PSTricks-Code und -Namen).
+%% Die Rechnung erledigt tikz-geo.lua:
+%%   * LuaLaTeX: direkt ueber \directlua,
+%%   * pdfLaTeX: ueber texlua (braucht -shell-escape) oder aus dem Cache
+%%     \jobname-map<n>.tex eines frueheren Laufs.
+%% Kartendaten: Natural Earth (gemeinfrei), Plattengrenzen aus pst-geo (LPPL).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tikz-geo}[2026/12/14 v0.1 Karten und Globen mit TikZ]
+\RequirePackage{tikz}
+\RequirePackage{iftex}
+\RequirePackage{pdftexcmds}
+
+\def\map@version{0.1}
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{map-ocean}{RGB}{198,226,240}
+\definecolor{map-land}{RGB}{246,238,206}
+\definecolor{map-coast}{RGB}{60,90,110}
+\definecolor{map-lake}{RGB}{170,210,232}
+\definecolor{map-river}{RGB}{70,130,200}
+\definecolor{map-border}{RGB}{150,110,110}
+\definecolor{map-1}{RGB}{243,197,148}
+\definecolor{map-2}{RGB}{200,224,160}
+\definecolor{map-3}{RGB}{250,226,140}
+\definecolor{map-4}{RGB}{214,190,226}
+\definecolor{map-5}{RGB}{240,170,170}
+\definecolor{map-6}{RGB}{170,214,200}
+\definecolor{map-7}{RGB}{226,214,176}
+
+\tikzset{
+  map ocean/.style={fill=map-ocean},
+  map outline/.style={draw=black!70, line width=0.6pt},
+  map shade/.style={inner color=white, outer color=black, opacity=0.22},
+  map land/.style={fill=map-land},
+  map lakes/.style={fill=map-lake},
+  map coast/.style={draw=map-coast, line width=0.3pt, line join=round},
+  map rivers/.style={draw=map-river, line width=0.3pt, line join=round},
+  map borders/.style={draw=map-border, line width=0.25pt, line join=round},
+  map country/.style={fill=orange!60},
+  map country outline/.style={draw=black!60, line width=0.3pt, line join=round},
+  map country label/.style={font=\scriptsize\sffamily, inner sep=1pt, align=center},
+  map states/.style={fill=map-land},
+  map color 1/.style={fill=map-1}, map color 2/.style={fill=map-2},
+  map color 3/.style={fill=map-3}, map color 4/.style={fill=map-4},
+  map color 5/.style={fill=map-5}, map color 6/.style={fill=map-6},
+  map color 7/.style={fill=map-7},
+  map grid/.style={draw=gray!70, line width=0.25pt},
+  map grid label/.style={font=\tiny\sffamily, inner sep=2pt, text=black!75},
+  map meridian/.style={draw=red!80!black, line width=0.6pt},
+  map parallel/.style={draw=red!80!black, line width=0.6pt},
+  map equator/.style={draw=red!70!black, line width=0.5pt},
+  map tropic/.style={draw=orange!80!black, line width=0.4pt, dashed},
+  map polar circle/.style={draw=blue!70!black, line width=0.4pt, dashed},
+  map dot/.style={circle, fill=black, inner sep=0pt, minimum size=2.6pt},
+  map city dot/.style={circle, fill=red!75!black, draw=white, line width=0.3pt,
+    inner sep=0pt, minimum size=3pt},
+  map capital dot/.style={rectangle, fill=red!75!black, draw=white, line width=0.3pt,
+    inner sep=0pt, minimum size=3.4pt},
+  map city label/.style={font=\scriptsize\sffamily, inner sep=1.5pt},
+  map label/.style={font=\footnotesize\sffamily, inner sep=1pt},
+  map route/.style={draw=red!80!black, line width=0.8pt},
+  map rhumb/.style={draw=blue!70!black, line width=0.8pt, densely dashed},
+  map circle/.style={draw=red!70!black, line width=0.5pt},
+  map cap/.style={fill=red!40, fill opacity=0.5},
+  map polygon/.style={draw=black, line width=0.6pt},
+  map tissot/.style={fill=red!60, fill opacity=0.6},
+  map night/.style={fill=black, fill opacity=0.28},
+  map terminator/.style={draw=black!70, line width=0.4pt},
+  map sun/.style={circle, fill=yellow!90!orange, draw=orange!70!black,
+    inner sep=0pt, minimum size=5pt},
+  map ridge/.style={draw=red!80!black, line width=0.6pt},
+  map trench/.style={draw=green!40!black, line width=0.6pt},
+  map transform/.style={draw=orange!90!black, line width=0.5pt},
+  map back/.style={dashed, opacity=0.4},
+  map back dot/.style={opacity=0.4},
+  map scalebar/.style={draw=black, line width=0.3pt},
+  map scalebar dark/.style={fill=black},
+  map scalebar light/.style={fill=white},
+  map scalebar label/.style={font=\tiny\sffamily, inner sep=1.5pt},
+}
+
+%--------------------------------------------------------------------------
+% Kartenoptionen
+%--------------------------------------------------------------------------
+\newif\ifmap@cache  \map@cachetrue
+\newif\ifmap@back
+\newif\ifmap@valid
+\newif\ifmap@ownpic
+
+\def\map@projection{equirectangular}
+\def\map@lonzero{}\def\map@latzero{}
+\def\map@pone{}\def\map@ptwo{}
+\def\map@width{}\def\map@height{}\def\map@radius{}
+\def\map@region{}\def\map@latrange{}
+\def\map@resolution{low}
+\def\map@tilt{0}
+\def\map@dist{3}
+\def\map@capr{}
+\def\map@language{de}
+\def\map@step{1}
+\def\map@mindist{}
+\def\map@prefix{\jobname-map}
+\def\map@scenestyle{}
+
+% Laenge in cm (Zahl ohne Einheit = cm)
+\def\map@tocm#1#2{%
+  \pgfmathparse{#2}%
+  \ifpgfmathunitsdeclared
+    \pgfmathparse{\pgfmathresult/28.452755}%
+  \fi
+  \edef#1{\pgfmathresult}}
+
+\pgfkeys{/map/scene/.is family, /map/scene,
+  projection/.store in=\map@projection,
+  center/.code 2 args={\edef\map@lonzero{#1}\edef\map@latzero{#2}},
+  center lon/.code={\edef\map@lonzero{#1}},
+  center lat/.code={\edef\map@latzero{#1}},
+  parallels/.code 2 args={\edef\map@pone{#1}\edef\map@ptwo{#2}},
+  standard parallel/.code={\edef\map@pone{#1}\edef\map@ptwo{#1}},
+  width/.code={\map@tocm\map@width{#1}},
+  height/.code={\map@tocm\map@height{#1}},
+  radius/.code={\map@tocm\map@radius{#1}},
+  region/.code={\map@setregion#1\@nil},
+  lat range/.code 2 args={\edef\map@latrange{{'#1','#2'}}},
+  resolution/.is choice,
+  resolution/low/.code={\def\map@resolution{low}},
+  resolution/medium/.code={\def\map@resolution{medium}},
+  tilt/.store in=\map@tilt,
+  distance/.code={\edef\map@dist{#1}\def\map@projection{perspective}},
+  clip radius/.store in=\map@capr,
+  back/.is if=map@back,
+  back/.default=true,
+  language/.store in=\map@language,
+  step/.store in=\map@step,
+  min distance/.code={\map@tocm\map@mindist{#1}},
+  cache/.is if=map@cache,
+  cache prefix/.store in=\map@prefix,
+  .unknown/.code={%
+    \ifx\pgfkeysnovalue#1\relax
+      \edef\map@scenestyle{\unexpanded\expandafter{\map@scenestyle}\pgfkeyscurrentname,}%
+    \else
+      \edef\map@scenestyle{\unexpanded\expandafter{\map@scenestyle}%
+        \pgfkeyscurrentname={\unexpanded{#1}},}%
+    \fi},
+}
+\def\map@setregion#1#2#3#4\@nil{\edef\map@region{{'#1','#3','#2','#4'}}}
+\newcommand\mapset[1]{\pgfkeys{/map/scene,#1}}
+
+%--------------------------------------------------------------------------
+% Befehlsoptionen: bekannte Schluessel -> Lua, Rest -> TikZ-Stil
+%--------------------------------------------------------------------------
+\def\map@o@reset{%
+  \def\map@o@style{}\def\map@o@f{}%
+  \def\map@o@labelstyle{}\def\map@o@dotstyle{}\def\map@o@outline{}%
+  \def\map@o@fill{}\def\map@o@terminator{}\def\map@o@sun{}%
+  \def\map@o@ridge{}\def\map@o@trench{}\def\map@o@transform{}%
+  \def\map@o@labels{}\def\map@o@dot{}\def\map@o@text{}%
+  \def\map@o@at{}}
+\def\map@f#1{\edef\map@o@f{\map@o@f,#1}}
+\pgfkeys{/map/o/.is family, /map/o,
+  labels/.code={\def\map@o@labels{#1}}, labels/.default=true,
+  label style/.store in=\map@o@labelstyle,
+  pos/.code={\map@f{pos=[[#1]]}},
+  dot/.code={\def\map@o@dot{#1}}, dot/.default=true,
+  dot style/.code={\def\map@o@dot{true}\def\map@o@dotstyle{#1}},
+  political/.code={\map@f{political=true}},
+  outline/.code={\def\map@o@outline{#1}}, outline/.default=true,
+  fill/.code={\def\map@o@fill{#1}},
+  back/.code={\map@f{back=true}},
+  step/.code={\map@f{lonstep='#1',latstep='#1'}},
+  lon step/.code={\map@f{lonstep='#1'}},
+  lat step/.code={\map@f{latstep='#1'}},
+  lon labels at/.code={\map@f{lonat='#1'}},
+  lat labels at/.code={\map@f{latat='#1'}},
+  no lines/.code={\map@f{nolines=true}},
+  waves/.code={\map@f{waves='#1'}},
+  extend/.code={\map@f{extend=true}},
+  edges/.code={\map@f{edges='#1'}},
+  name/.code={\map@f{name=[[#1]]}},
+  text/.code={\def\map@o@text{#1}},
+  twilight/.code={\map@f{twilight=true}},
+  terminator/.code={\def\map@o@terminator{#1}}, terminator/.default=true,
+  sun/.code={\def\map@o@sun{#1}}, sun/.default=true,
+  date/.code={\map@f{date='#1'}},
+  time/.code={\map@f{time='#1'}},
+  min population/.code={\map@f{minpop='#1'}},
+  max/.code={\map@f{max='#1'}},
+  rank/.code={\map@f{rank='#1'}},
+  capitals/.code={\map@f{capitals=true}},
+  country/.code={\map@list{#1}\map@f{country=\map@lst}},
+  length/.code={\map@f{length='#1'}},
+  segments/.code={\map@f{segments='#1'}},
+  at/.code={\def\map@o@at{#1}},
+  radius/.code={\map@f{r=[[#1]]}},
+  digits/.code={\map@f{digits='#1'}},
+  from/.code={\map@f{from='#1'}},
+  to/.code={\map@f{to='#1'}},
+  equator/.code={\map@f{equator=#1}},
+  ridge/.code={\def\map@o@ridge{#1}},
+  trench/.code={\def\map@o@trench{#1}},
+  transform/.code={\def\map@o@transform{#1}},
+  .unknown/.code={%
+    \ifx\pgfkeysnovalue#1\relax
+      \edef\map@o@style{\unexpanded\expandafter{\map@o@style}\pgfkeyscurrentname,}%
+    \else
+      \edef\map@o@style{\unexpanded\expandafter{\map@o@style}%
+        \pgfkeyscurrentname={\unexpanded{#1}},}%
+    \fi},
+}
+\def\map@opts#1{\map@o@reset\pgfkeys{/map/o,#1}}
+
+% Stil registrieren -> Nummer in \map@sn
+\newcount\map@nstyle
+\newcount\map@ntext
+\newcount\map@ntikz
+\newcount\map@count
+\def\map@regstyle#1#2{% #1 Grundstil, #2 Benutzerstil (Makro)
+  \global\advance\map@nstyle\@ne
+  \edef\map@sn{\the\map@nstyle}%
+  \expandafter\xdef\csname map@st@\map@sn\endcsname{%
+    \unexpanded{#1},\unexpanded\expandafter{#2}}}
+\def\map@regtext#1{%
+  \global\advance\map@ntext\@ne
+  \xdef\map@tn{\the\map@ntext}%
+  \expandafter\gdef\csname map@t@\map@tn\endcsname{#1}}
+\def\map@T#1{\csname map@t@#1\endcsname}
+\def\map@K#1{\csname map@k@#1\endcsname}
+
+\def\map@ops{}
+\def\map@add#1{\xdef\map@ops{\unexpanded\expandafter{\map@ops}{#1},^^J}}
+\def\map@s#1{[[\detokenize\expandafter{#1}]]}
+% Listen werden roh an Lua uebergeben und dort zerlegt
+\def\map@list#1{\edef\map@lst{\map@s{#1}}}
+\def\map@plist#1{\edef\map@lst{\map@s{#1}}}
+
+% Stilfelder: style=<n>
+\def\map@style#1{%
+  \ifx\map@o@fill\@empty\else
+    \edef\map@o@style{\unexpanded\expandafter{\map@o@style},fill={\unexpanded\expandafter{\map@o@fill}}}\fi
+  \map@regstyle{#1}\map@o@style\edef\map@fs{style=\map@sn}}
+% ohne fill (Befehle mit eigener Fuellflaeche)
+\def\map@stylenf#1{\map@regstyle{#1}\map@o@style\edef\map@fs{style=\map@sn}}
+% Beschriftungsstil
+\def\map@lstyle#1{\map@regstyle{#1}\map@o@labelstyle\edef\map@ls{lstyle=\map@sn}}
+% Nebenstil (z. B. fill=..., outline=...) -> ,key=<n> oder leer
+\def\map@side#1#2#3{% #1 Lua-Feld, #2 Grundstil, #3 Makro mit Wert
+  \ifx#3\@empty\def\map@sd{}\else
+    \def\map@tmp{true}%
+    \ifx#3\map@tmp\map@regstyle{#2}\@empty\else\map@regstyle{#2}#3\fi
+    \edef\map@sd{,#1=\map@sn}\fi}
+
+%--------------------------------------------------------------------------
+% Befehle in der Karte
+%--------------------------------------------------------------------------
+\def\map@simple#1#2#3{% #1 Op, #2 Grundstil, #3 Optionen
+  \map@opts{#3}\map@style{#2}\map@add{'#1',\map@fs\map@o@f}}
+\newcommand\map@ocean[1][]{\map@simple{ocean}{map ocean}{#1}}
+\newcommand\map@outline[1][]{\map@simple{outline}{map outline}{#1}}
+\newcommand\map@shade[1][]{\map@opts{#1}\map@style{map shade}%
+  \map@add{'shade',\map@fs}}
+\newcommand\map@land[1][]{\map@simple{land}{map land}{#1}}
+\newcommand\map@lakes[1][]{\map@simple{lakes}{map lakes}{#1}}
+\newcommand\map@coast[1][]{\map@simple{coast}{map coast}{#1}}
+\newcommand\map@rivers[1][]{\map@simple{rivers}{map rivers}{#1}}
+\newcommand\map@borders[1][]{\map@simple{borders}{map borders}{#1}}
+\newcommand\map@country[2][]{\map@opts{#1}\map@style{map country}%
+  \map@side{outline}{map country outline}\map@o@outline\let\map@sdo\map@sd
+  \map@lstyle{map country label}%
+  \map@list{#2}%
+  \map@add{'countries',list=\map@lst,\map@fs,\map@ls\map@sdo
+    \map@labelsfield\map@o@f}}
+\def\map@labelsfield{\ifx\map@o@labels\@empty\else\ifx\map@o@labels\map@false\else
+  ,labels='\map@o@labels'\fi\fi}
+\newcommand\map@states[2][]{\map@opts{#1}\map@style{map states}%
+  \map@side{outline}{map country outline}\map@o@outline\let\map@sdo\map@sd
+  \map@lstyle{map country label}%
+  \map@list{#2}%
+  \map@add{'states',list=\map@lst,\map@fs,\map@ls\map@sdo
+    \map@labelsfield\map@o@f}}
+\newcommand\map@plates[1][]{\map@opts{#1}%
+  \map@regstyle{map ridge}\map@o@style
+  \ifx\map@o@ridge\@empty\else\edef\map@o@style{\unexpanded\expandafter{\map@o@style},\unexpanded\expandafter{\map@o@ridge}}\fi
+  \map@regstyle{map ridge}\map@o@style\let\map@a\map@sn
+  \map@opts{#1}\ifx\map@o@trench\@empty\else\edef\map@o@style{\unexpanded\expandafter{\map@o@style},\unexpanded\expandafter{\map@o@trench}}\fi
+  \map@regstyle{map trench}\map@o@style\let\map@b\map@sn
+  \map@opts{#1}\ifx\map@o@transform\@empty\else\edef\map@o@style{\unexpanded\expandafter{\map@o@style},\unexpanded\expandafter{\map@o@transform}}\fi
+  \map@regstyle{map transform}\map@o@style\let\map@c\map@sn
+  \map@add{'plates',ridge=\map@a,trench=\map@b,transform=\map@c}}
+\newcommand\map@grid[1][]{\map@opts{#1}\map@style{map grid}\map@lstyle{map grid label}%
+  \map@add{'grid',\map@fs,\map@ls\map@labelsfield\map@o@f}}
+\def\map@false{false}
+\newcommand\map@meridian[2][]{\map@opts{#1}\map@style{map meridian}%
+  \map@add{'meridian',lon='#2',\map@fs\map@o@f}}
+\newcommand\map@parallel[2][]{\map@opts{#1}\map@style{map parallel}%
+  \map@add{'parallel',lat='#2',\map@fs\map@o@f}}
+\newcommand\map@tropics[1][]{\map@opts{#1}%
+  \map@regstyle{map equator}\map@o@style\let\map@a\map@sn
+  \map@regstyle{map tropic}\map@o@style\let\map@b\map@sn
+  \map@regstyle{map polar circle}\map@o@style\let\map@c\map@sn
+  \map@add{'circles',eq=\map@a,tropic=\map@b,polar=\map@c}}
+\newcommand\map@point[3][]{\map@opts{#1}%
+  \map@add{'point',name=\map@s{#2},at=\map@s{#3}}}
+\newcommand\map@coordinate[3][]{\map@opts{#1}%
+  \map@add{'coord',name=\map@s{#2},at=\map@s{#3}}}
+% Ort mit Punkt und Beschriftung
+\def\map@placefields#1{% #1 Grundstil Punkt
+  \ifx\map@o@fill\@empty\else
+    \edef\map@o@style{\unexpanded\expandafter{\map@o@style},fill={\unexpanded\expandafter{\map@o@fill}}}\fi
+  \map@regstyle{#1}\map@o@dotstyle\let\map@dsn\map@sn
+  \map@regstyle{map city label}\map@o@labelstyle\let\map@lsn\map@sn
+  \ifx\map@o@style\@empty\else
+    \map@regstyle{#1}\map@o@style\let\map@dsn\map@sn\fi
+  \map@regstyle{map capital dot}\map@o@dotstyle\let\map@csn\map@sn
+  \ifx\map@o@style\@empty\else
+    \map@regstyle{map capital dot}\map@o@style\let\map@csn\map@sn\fi
+  \edef\map@pf{\ifx\map@o@dot\map@false nodot=true\else dot=\map@dsn,capdot=\map@csn\fi
+    \ifx\map@o@labels\map@false\else,lstyle=\map@lsn\fi}}
+\newcommand\map@city[2][]{\map@opts{#1}\map@placefields{map city dot}%
+  \ifx\map@o@text\@empty\def\map@tf{}\else
+    \expandafter\map@regtext\expandafter{\map@o@text}\edef\map@tf{,text=[[\detokenize{\map@T}{\map@tn}]]}\fi
+  \map@plist{#2}%
+  \map@add{'city',list=\map@lst,\map@pf\map@tf\map@o@f}}
+\newcommand\map@cities[1][]{\map@opts{#1}\map@placefields{map city dot}%
+  \map@add{'cities',\map@pf\ifx\map@o@labels\map@false\else,labels=true\fi\map@o@f}}
+\newcommand\map@label[3][]{\map@opts{#1}\map@regtext{#3}\map@style{map label}%
+  \map@add{'label',at=\map@s{#2},text=[[\detokenize{\map@T}{\map@tn}]],\map@fs}}
+\newcommand\map@dot[2][]{\map@opts{#1}\map@style{map dot}\map@plist{#2}%
+  \map@add{'dot',list=\map@lst,\map@fs\map@o@f}}
+\newcommand\map@route[3][]{\map@opts{#1}\map@style{map route}%
+  \map@add{'route',a=\map@s{#2},b=\map@s{#3},\map@fs\map@o@f}}
+\newcommand\map@rhumbline[3][]{\map@opts{#1}\map@style{map rhumb}%
+  \map@add{'route',kind='rhumb',a=\map@s{#2},b=\map@s{#3},\map@fs\map@o@f}}
+\newcommand\map@greatcircle[3][]{\map@opts{#1}\map@style{map route}%
+  \map@add{'route',extend=true,a=\map@s{#2},b=\map@s{#3},\map@fs\map@o@f}}
+\newcommand\map@circle[3][]{\map@opts{#1}\map@stylenf{map circle}%
+  \ifx\map@o@fill\@empty\def\map@sd{}\else
+    \edef\map@tmp{fill=\unexpanded\expandafter{\map@o@fill}}%
+    \map@regstyle{map cap}\map@tmp\edef\map@sd{,fill=\map@sn}\fi
+  \map@add{'circle',c=\map@s{#2},r=\map@s{#3},\map@fs\map@sd\map@o@f}}
+\newcommand\map@cap[3][]{\map@opts{#1}\map@style{map cap}%
+  \map@add{'cap',c=\map@s{#2},r=\map@s{#3},\map@fs\map@o@f}}
+\def\map@polyfill{%
+  \ifx\map@o@fill\@empty\def\map@sd{}\else
+    \edef\map@tmp{fill=\unexpanded\expandafter{\map@o@fill}}%
+    \map@regstyle{}\map@tmp\edef\map@sd{,fill=\map@sn}\fi}
+\newcommand\map@polygon[2][]{\map@opts{#1}\map@stylenf{map polygon}\map@polyfill
+  \map@plist{#2}%
+  \map@add{'polygon',closed=true,pts=\map@lst,\map@fs\map@sd\map@o@f}}
+\newcommand\map@polyline[2][]{\map@opts{#1}\map@style{map polygon}%
+  \map@plist{#2}%
+  \map@add{'polygon',closed=false,pts=\map@lst,\map@fs\map@o@f}}
+\newcommand\map@tissot[1][]{\map@opts{#1}\map@style{map tissot}%
+  \map@add{'tissot',\map@fs\map@o@f}}
+\newcommand\map@night[1][]{\map@opts{#1}\map@style{map night}%
+  \map@side{terminator}{map terminator}\map@o@terminator\let\map@sda\map@sd
+  \map@side{sun}{map sun}\map@o@sun\let\map@sdb\map@sd
+  \map@add{'night',\map@fs\map@sda\map@sdb\map@o@f}}
+\edef\map@defdate{\the\year-\the\month-\the\day}
+\newcommand\map@distance[4][]{\map@opts{#1}%
+  \map@add{'distance',name=\map@s{#2},a=\map@s{#3},b=\map@s{#4}\map@o@f}}
+\newcommand\map@rhumbdistance[4][]{\map@opts{#1}%
+  \map@add{'distance',kind='rhumb',name=\map@s{#2},a=\map@s{#3},b=\map@s{#4}\map@o@f}}
+\newcommand\map@scalebar[1][]{\map@opts{#1}\map@style{map scalebar}%
+  \map@regstyle{map scalebar label}\map@o@labelstyle\let\map@lsn\map@sn
+  \map@add{'scalebar',\map@fs,lstyle=\map@lsn
+    \ifx\map@o@at\@empty\else,at=\map@s{\map@o@at}\fi\map@o@f}}
+\newcommand\map@tikz[1]{%
+  \global\advance\map@ntikz\@ne
+  \expandafter\gdef\csname map@k@\the\map@ntikz\endcsname{#1}%
+  \map@add{'tikz',id='\the\map@ntikz'}}
+\newcommand\map@basemap[1][]{%
+  \map@ocean\map@land\map@lakes\map@borders\map@coast
+  \map@grid[#1]\map@outline}
+
+% Lua-Feldwerte (text='..') duerfen \map@T enthalten: im Lua-String als
+% '\\map@T{n}' -> in der Ausgabe \map@T{n}
+\def\map@bind{%
+  \let\mapOcean\map@ocean
+  \let\mapOutline\map@outline
+  \let\mapShade\map@shade
+  \let\mapLand\map@land
+  \let\mapLakes\map@lakes
+  \let\mapCoast\map@coast
+  \let\mapRivers\map@rivers
+  \let\mapBorders\map@borders
+  \let\mapCountry\map@country
+  \let\mapCountries\map@country
+  \let\mapStates\map@states
+  \let\mapPlates\map@plates
+  \let\mapGrid\map@grid
+  \let\mapMeridian\map@meridian
+  \let\mapParallel\map@parallel
+  \let\mapTropics\map@tropics
+  \let\mapPoint\map@point
+  \let\mapCoordinate\map@coordinate
+  \let\mapCity\map@city
+  \let\mapCities\map@cities
+  \let\mapLabel\map@label
+  \let\mapDot\map@dot
+  \let\mapRoute\map@route
+  \let\mapRhumbLine\map@rhumbline
+  \let\mapGreatCircle\map@greatcircle
+  \let\mapCircle\map@circle
+  \let\mapCap\map@cap
+  \let\mapPolygon\map@polygon
+  \let\mapPolyline\map@polyline
+  \let\mapTissot\map@tissot
+  \let\mapNight\map@night
+  \let\mapDistance\map@distance
+  \let\mapRhumbDistance\map@rhumbdistance
+  \let\mapScalebar\map@scalebar
+  \let\mapTikz\map@tikz
+  \let\mapBasemap\map@basemap
+}
+
+%--------------------------------------------------------------------------
+% Umgebung
+%--------------------------------------------------------------------------
+\newenvironment{worldmap}[1][]{%
+  \pgfkeys{/map/scene,#1}%
+  \ifpgfpicture\map@ownpicfalse\else\map@ownpictrue\tikzpicture\fi
+  \gdef\map@ops{}%
+  \map@bind
+  \ignorespaces
+}{%
+  \map@finish
+  \ifmap@ownpic\endtikzpicture\fi
+}
+\newcommand\basicWorldMap[1][]{\begin{worldmap}[#1]\mapBasemap\end{worldmap}}
+
+\def\map@opt#1#2{\ifx#2\@empty\else,#1='#2'\fi}
+\def\map@finish{%
+  \edef\map@params{projection='\map@projection'
+    \map@opt{lon0}\map@lonzero\map@opt{lat0}\map@latzero
+    \map@opt{p1}\map@pone\map@opt{p2}\map@ptwo
+    \map@opt{width}\map@width\map@opt{height}\map@height\map@opt{radius}\map@radius
+    \ifx\map@region\@empty\else,region=\map@region\fi
+    \ifx\map@latrange\@empty\else,latrange=\map@latrange\fi
+    ,resolution='\map@resolution', tilt='\map@tilt', distance='\map@dist'
+    \map@opt{cap}\map@capr, back=\ifmap@back true\else false\fi,
+    language='\map@language', step='\map@step', version='\map@version'
+    \ifx\map@mindist\@empty\else,mindist='\map@mindist'\fi,
+    today='\map@defdate',^^J
+    ops={^^J\unexpanded\expandafter{\map@ops}}}%
+  \edef\map@hash{\pdf@mdfivesum{\detokenize\expandafter{\map@params}}}%
+  \map@compute{G.run}%
+  \expandafter\scope\expandafter[\map@scenestyle]%
+  \ifmap@valid
+    \begingroup
+      \map@count@i=0
+      \loop\ifnum\map@count@i<\map@nstyle
+        \advance\map@count@i\@ne
+        \edef\map@tmp{\noexpand\tikzset{map@s\the\map@count@i/.style={%
+          \unexpanded\expandafter\expandafter\expandafter{%
+            \csname map@st@\the\map@count@i\endcsname}}}}%
+        \map@tmp
+      \repeat
+      \map@readbody
+    \endgroup
+  \else
+    \node[red,align=center,font=\small] at (0,0)
+      {Karte fehlt:\\ lualatex oder pdflatex -shell-escape};
+  \fi
+  \endscope}
+\newcount\map@count@i
+\def\map@readbody{%
+  \def\mapcachedhash##1{}%
+  \map@stdcatcodes\input{\map@texfile}}
+% Cache immer mit normalen Kategoriecodes lesen (z. B. in Beispielumgebungen)
+\def\map@stdcatcodes{%
+  \makeatletter
+  \catcode`\ =10 \catcode`\^^M=5 \catcode`\^^I=10 \catcode`\%=14
+  \catcode`\{=1 \catcode`\}=2 \catcode`\\=0 \catcode`\$=3 \catcode`\&=4
+  \catcode`\#=6 \catcode`\^=7 \catcode`\_=8 \catcode`\~=13
+  \catcode`\,=12 \catcode`\.=12 \catcode`\-=12 \catcode`\(=12 \catcode`\)=12
+  \catcode`\[=12 \catcode`\]=12 \catcode`\;=12 \catcode`\:=12 \catcode`\'=12
+  \catcode`\==12 \catcode`\!=12 \catcode`\/=12 \catcode`\*=12 \catcode`\+=12
+  \endlinechar=13 }
+
+% Pfadbausteine im Cache
+\def\tgM#1 #2 {\pgfpathmoveto{\pgfqpoint{#1pt}{#2pt}}}
+\def\tgL#1 #2 {\pgfpathlineto{\pgfqpoint{#1pt}{#2pt}}}
+\def\tgZ{\pgfpathclose}
+
+% Werte
+\def\map@setvalue#1#2#3{%
+  \expandafter\gdef\csname map@val@#1\endcsname{#2}%
+  \expandafter\xdef\csname map@raw@#1\endcsname{#3}}
+\def\map@warn#1{\PackageWarning{tikz-geo}{#1}}
+\newcommand\mapValue[1]{\ifcsname map@val@#1\endcsname\csname map@val@#1\endcsname
+  \else\textbf{??}\fi}
+\newcommand\mapRawValue[1]{\ifcsname map@raw@#1\endcsname\csname map@raw@#1\endcsname
+  \else 0\fi}
+
+%--------------------------------------------------------------------------
+% Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache
+%--------------------------------------------------------------------------
+\newwrite\map@out
+\def\map@luaheader{%
+  if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
+  local G=dofile(kpse.find_file('tikz-geo.lua','lua') or 'tikz-geo.lua')^^J}
+\def\map@compute#1{%
+  \global\advance\map@count\@ne
+  \edef\map@base{\map@prefix\the\map@count}%
+  \edef\map@texfile{\map@base.tex}%
+  \global\map@validfalse
+  \ifmap@cache
+    \IfFileExists{\map@texfile}{\map@readcache}{}%
+  \fi
+  \ifmap@valid\else
+    \immediate\openout\map@out=\map@base.lua\relax
+    \begingroup
+      \newlinechar=`\^^J
+      \immediate\write\map@out{\map@luaheader
+        #1{\unexpanded\expandafter{\map@params},^^J
+          hash='\map@hash', outfile='\map@texfile'}}%
+    \endgroup
+    \immediate\closeout\map@out
+    \ifluatex
+      \directlua{dofile('\map@base.lua')}%
+    \else
+      \ifnum\pdf@shellescape=\@ne
+        \immediate\write18{texlua '\map@base.lua'}%
+      \else
+        \PackageWarning{tikz-geo}{%
+          Karte kann nicht berechnet werden: LuaLaTeX oder\MessageBreak
+          pdfLaTeX mit -shell-escape benutzen (Cache \map@texfile\MessageBreak
+          fehlt oder ist veraltet)}%
+      \fi
+    \fi
+    \IfFileExists{\map@texfile}{\map@readcache}{}%
+    \ifmap@valid\else
+      \PackageWarning{tikz-geo}{Keine Daten in \map@texfile}%
+    \fi
+  \fi}
+\def\map@readcache{%
+  \begingroup
+    \def\mapcachedhash##1{\gdef\map@filehash{##1}\endinput}%
+    \map@stdcatcodes\input{\map@texfile}%
+  \endgroup
+  \ifnum\pdf@strcmp{\map@filehash}{\map@hash}=0 \global\map@validtrue\fi}
+\def\map@filehash{}
+
+%--------------------------------------------------------------------------
+% Entfernungen ausserhalb einer Karte
+%--------------------------------------------------------------------------
+\newcommand\mapMeasure[4][]{%
+  \begingroup
+    \map@opts{#1}%
+    \edef\map@params{language='\map@language', ops={{'distance',name=\map@s{#2},
+      a=\map@s{#3},b=\map@s{#4}\map@o@f}}}%
+    \edef\map@hash{\pdf@mdfivesum{\detokenize\expandafter{\map@params}}}%
+    \map@compute{G.runvalues}%
+    \ifmap@valid\def\mapcachedhash##1{}\map@stdcatcodes\input{\map@texfile}\fi
+  \endgroup}
+
+\endinput

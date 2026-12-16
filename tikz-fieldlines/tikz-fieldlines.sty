@@ -1,0 +1,774 @@
+%% tikz-fieldlines.sty
+%%
+%% Feldlinien, Aequipotentiallinien und Vektorfelder elektrischer Ladungen,
+%% Massen (Gravitation), Spulen, Ringstroeme, Stabmagnete und Leiter mit TikZ,
+%% in 2D und 3D (Projektion ueber tikz-3dplot).
+%%
+%% Copyright (C) 2026 Marcel
+%%
+%% This work may be distributed and/or modified under the conditions of
+%% the LaTeX Project Public License, either version 1.3c of this license
+%% or (at your option) any later version.
+%%
+%% Die Rechnung erledigt tikz-fieldlines.lua:
+%%   * LuaLaTeX: direkt ueber \directlua,
+%%   * pdfLaTeX: ueber texlua (braucht -shell-escape) oder aus den
+%%     Cache-Dateien eines frueheren Laufs.
+%% Unter LuaLaTeX kann der Rechenkern ausserdem direkt aus Lua heraus
+%% (z. B. in einer luadraw-Umgebung) benutzt werden.
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tikz-fieldlines}[2026/12/13 v0.2 Feldlinien mit TikZ und Lua]
+\RequirePackage{tikz}
+\RequirePackage{tikz-3dplot}
+\RequirePackage{pdftexcmds}
+\RequirePackage{iftex}
+\usetikzlibrary{arrows.meta}
+
+\def\fl@version{0.2}
+
+%--------------------------------------------------------------------------
+% TikZ-Stile
+%--------------------------------------------------------------------------
+\tikzset{
+  fl field line/.style={draw,line width=0.6pt,line join=round,line cap=round},
+  fl arrow/.style={-{Stealth[length=5pt,width=3.6pt,inset=1.2pt]}},
+  fl equipotential/.style={draw,line width=0.5pt,blue!70!black,line join=round},
+  fl vector/.style={draw,line width=0.5pt,-{Stealth[length=3pt,width=2.4pt]}},
+  fl positive charge/.style={ball color=red!85!black},
+  fl negative charge/.style={ball color=blue!85!black},
+  fl neutral charge/.style={ball color=gray},
+  fl mass/.style={ball color=brown!60!black},
+  fl sign/.style={text=white,font=\bfseries\footnotesize,inner sep=0pt},
+  fl label/.style={text=white,font=\footnotesize,inner sep=0pt},
+  fl wire/.style={draw=black,fill=white,line width=0.6pt},
+  fl wire mark/.style={black},
+  fl wire 3d/.style={draw=orange!80!black,line width=1.6pt,line cap=round},
+  fl coil/.style={draw=red!75!black,fill=white,line width=0.5pt},
+  fl coil mark/.style={red!75!black},
+  fl coil body/.style={draw=gray,dashed,line width=0.4pt},
+  fl coil 3d/.style={draw=red!75!black,line width=1.2pt,line cap=round},
+  fl current/.style={-{Stealth[length=6pt,width=5pt]}},
+  fl magnet north/.style={fill=red!75!black,draw=black,line width=0.4pt,line join=round},
+  fl magnet south/.style={fill=green!45!black,draw=black,line width=0.4pt,line join=round},
+  fl pole label/.style={text=white,font=\bfseries\sffamily\small},
+  fl axis/.style={->,line width=0.5pt},
+  fl box/.style={draw=gray,line width=0.3pt},
+  fl positive rod/.style={fill=red!80!black,draw=black,line width=0.3pt},
+  fl negative rod/.style={fill=blue!80!black,draw=black,line width=0.3pt},
+  fl neutral rod/.style={fill=gray,draw=black,line width=0.3pt},
+  fl positive rod 3d/.style={draw=red!80!black,line width=2.4pt,line cap=round},
+  fl negative rod 3d/.style={draw=blue!80!black,line width=2.4pt,line cap=round},
+  fl neutral rod 3d/.style={draw=gray,line width=2.4pt,line cap=round},
+  fl positive plate/.style={fill=red!80!black,draw=black,line width=0.3pt},
+  fl negative plate/.style={fill=blue!80!black,draw=black,line width=0.3pt},
+  fl neutral plate/.style={fill=gray,draw=black,line width=0.3pt},
+  fl positive plate 3d/.style={fill=red!70,fill opacity=0.6,draw=red!50!black,line width=0.4pt},
+  fl negative plate 3d/.style={fill=blue!70,fill opacity=0.6,draw=blue!50!black,line width=0.4pt},
+  fl neutral plate 3d/.style={fill=gray!60,fill opacity=0.6,draw=black,line width=0.4pt},
+  fl positive ring 3d/.style={draw=red!80!black,line width=2pt},
+  fl negative ring 3d/.style={draw=blue!80!black,line width=2pt},
+  fl neutral ring 3d/.style={draw=gray,line width=2pt},
+  fl hollow/.style={},
+  fl earth/.style={ball color=blue!55!cyan},
+  fl moon/.style={ball color=gray!35},
+  fl field mark/.style={draw=gray!70,fill=white,line width=0.4pt},
+  fl field mark sym/.style={gray!70},
+  fl conductor/.style={fill=gray!25,draw=none},
+  fl conductor edge/.style={draw=gray!50!black,line width=1.2pt},
+  fl conductor 3d/.style={fill=gray!40,fill opacity=0.7,draw=gray!50!black},
+  fl conductor sphere/.style={ball color=gray!35},
+  fl induced positive/.style={text=red!80!black,font=\scriptsize\bfseries,inner sep=0pt},
+  fl induced negative/.style={text=blue!80!black,font=\scriptsize\bfseries,inner sep=0pt},
+  fl trajectory/.style={draw,line width=0.9pt,orange!85!black,line join=round},
+  fl start mark/.style={fill=black},
+  fl particle/.style={},
+  fl map/.style={},
+  fl surface/.style={draw=black!40,line width=0.15pt,line join=round},
+  fl hertz/.style={draw,line width=0.5pt,red!70!black,line join=round},
+  fl dipole/.style={draw,line width=1.5pt,gray!40!black},
+  fl wave/.style={},
+  fl wave axis/.style={draw,line width=0.5pt,->},
+  fl wave E/.style={draw,line width=0.9pt,red!80!black},
+  fl wave B/.style={draw,line width=0.9pt,blue!80!black},
+  fl wave vector/.style={line width=0.5pt,-{Stealth[length=3pt,width=2.4pt]}},
+  fl probe/.style={draw,line width=0.9pt,-{Stealth[length=5pt,width=4pt]},green!40!black},
+  fl probe point/.style={fill=black},
+  fl probe label/.style={font=\footnotesize,inner sep=2pt,green!30!black},
+  fl balance field/.style={fill=gray!12,draw=gray,dashed},
+  fl balance wire/.style={draw,line width=1.4pt,orange!80!black},
+  fl balance force/.style={draw,line width=1.2pt,-{Stealth[length=6pt,width=5pt]},green!40!black},
+  fl balance label/.style={font=\small},
+}
+\newcommand\flplus{$+$}
+\newcommand\flminus{$-$}
+
+%--------------------------------------------------------------------------
+% Befehle, die in den erzeugten Daten vorkommen
+%--------------------------------------------------------------------------
+\def\flpath#1#2{\path[#1]#2;}
+\def\flnode#1#2#3{\node[#1] at #2 {#3};}
+\def\flball#1#2#3#4{%
+  \shade[#1]#2 circle[radius=#3];%
+  \if\relax\detokenize{#4}\relax\else
+    \node[fl sign] at #2 {#4};\fi}
+\def\flwire#1#2#3#4#5{%
+  \path[#1]#3 circle[radius=#4];%
+  \ifnum#5>0
+    \fill[#2]#3 circle[radius=0.3*#4];%
+  \else
+    \draw[#2,line width=0.5pt]#3 ++(-0.62*#4,-0.62*#4)--++(1.24*#4,1.24*#4)
+      #3 ++(-0.62*#4,0.62*#4)--++(1.24*#4,-1.24*#4);%
+  \fi}
+\def\flcachedhash#1{}
+
+%--------------------------------------------------------------------------
+% Schluessel
+%--------------------------------------------------------------------------
+\newif\iffl@three
+\newif\iffl@clip
+\newif\iffl@drawsources
+\newif\iffl@axes
+\newif\iffl@cache
+\newif\iffl@prop
+\newif\iffl@outline
+\newif\iffl@polelabels
+\newif\iffl@ownpic
+\newif\iffl@valid
+\newif\iffl@viewset
+
+\def\fl@bool#1#2{%
+  \pgfkeys{/fieldlines/#1/.is choice,
+    /fieldlines/#1/true/.code=\csname fl@#2true\endcsname,
+    /fieldlines/#1/false/.code=\csname fl@#2false\endcsname,
+    /fieldlines/#1/.default=true}}
+\def\fl@num#1#2{\pgfkeys{/fieldlines/#1/.code={\pgfmathsetmacro#2{##1}}}}
+
+% Bereich a:b
+\def\fl@range#1:#2\@nil#3#4{\pgfmathsetmacro#3{#1}\pgfmathsetmacro#4{#2}}
+
+\fl@bool{3d}{three}
+\fl@bool{clip}{clip}
+\fl@bool{sources}{drawsources}
+\fl@bool{axes}{axes}
+\fl@bool{cache}{cache}
+\fl@bool{proportional}{prop}
+\fl@bool{outline}{outline}
+\fl@bool{pole labels}{polelabels}
+
+% Zahlen
+\fl@num{q}\fl@q
+\fl@num{m}\fl@m
+\fl@num{I}\fl@I
+\fl@num{strength}\fl@strength
+\fl@num{radius}\fl@r
+\fl@num{length}\fl@len
+\fl@num{turns}\fl@turns
+\fl@num{width}\fl@width
+\fl@num{wire radius}\fl@wr
+\fl@num{lines}\fl@lines
+\fl@num{start angle}\fl@startangle
+\fl@num{step}\fl@step
+\fl@num{max steps}\fl@maxsteps
+\fl@num{max length}\fl@maxlength
+\fl@num{spread}\fl@spread
+\fl@num{spacing}\fl@spacing
+\fl@num{factor}\fl@factor
+\fl@num{resolution}\fl@res
+\fl@num{at}\fl@at
+\fl@num{grid}\fl@grid
+\fl@num{arrow length}\fl@alen
+\fl@num{min distance}\fl@mindist
+\fl@num{margin}\fl@margin
+\fl@num{tolerance}\fl@tol
+
+\pgfkeys{
+  /fieldlines/.is family,
+  /fieldlines/xrange/.code={\fl@range#1\@nil\fl@xa\fl@xb},
+  /fieldlines/yrange/.code={\fl@range#1\@nil\fl@ya\fl@yb},
+  /fieldlines/zrange/.code={\fl@range#1\@nil\fl@za\fl@zb},
+  /fieldlines/view/.code 2 args={\fl@viewsettrue
+    \pgfmathsetmacro\fl@vtheta{#1}\pgfmathsetmacro\fl@vphi{#2}},
+  /fieldlines/cache prefix/.store in=\fl@prefix,
+  /fieldlines/angle/.code={\pgfmathsetmacro\fl@ax{cos(#1)}%
+    \pgfmathsetmacro\fl@ay{sin(#1)}\def\fl@az{0}},
+  /fieldlines/axis/.code={\fl@coordto{#1}\fl@ax\fl@ay\fl@az},
+  /fieldlines/label/.code={\def\fl@label{#1}},
+  /fieldlines/start points/.code={\def\fl@starts{#1}},
+  /fieldlines/arrows/.code={\def\fl@arrows{#1}},
+  /fieldlines/no arrows/.code={\def\fl@arrows{}},
+  /fieldlines/values/.code={\def\fl@values{#1}},
+  /fieldlines/plane/.is choice,
+  /fieldlines/plane/xy/.code={\def\fl@plane{xy}},
+  /fieldlines/plane/xz/.code={\def\fl@plane{xz}},
+  /fieldlines/plane/yz/.code={\def\fl@plane{yz}},
+  /fieldlines/scaling/.is choice,
+  /fieldlines/scaling/log/.code={\def\fl@scaling{log}},
+  /fieldlines/scaling/linear/.code={\def\fl@scaling{linear}},
+  /fieldlines/scaling/none/.code={\def\fl@scaling{none}},
+  /fieldlines/style/.code={\fl@addstyle{#1}},
+  % alles andere ist eine TikZ-Option
+  /fieldlines/.unknown/.code={%
+    \let\fl@key\pgfkeyscurrentname
+    \ifx\pgfkeyscurrentvalue\pgfkeysnovalue@text
+      \edef\fl@tmp{\noexpand\fl@addstyle{\unexpanded\expandafter{\fl@key}}}%
+    \else
+      \edef\fl@tmp{\noexpand\fl@addstyle{\unexpanded\expandafter{\fl@key}=%
+        {\unexpanded\expandafter{\pgfkeyscurrentvalue}}}}%
+    \fi
+    \fl@tmp},
+}
+\def\fl@style{}
+\def\fl@addstyle#1{%
+  \ifx\fl@style\@empty\def\fl@style{#1}%
+  \else\expandafter\def\expandafter\fl@style\expandafter{\fl@style,#1}\fi}
+
+\newcommand\fieldlinesset[1]{\pgfqkeys{/fieldlines}{#1}}
+
+\fieldlinesset{
+  3d=false, clip, sources, axes=false, cache, proportional,
+  xrange=-5:5, yrange=-4:4, zrange=-4:4,
+  cache prefix=\jobname-fl, margin=0.1, tolerance=0.0005,
+  lines=8, start angle=0, step=0, max steps=6000, max length=0,
+  spread=0.9, spacing=0.4, arrows={0.5}, start points=,
+  values=, factor=1, resolution=0, plane=xy, at=0,
+  grid=0.5, arrow length=0.4, scaling=log, min distance=0,
+}
+
+%--------------------------------------------------------------------------
+% Koordinaten (a,b) oder (a,b,c)
+%--------------------------------------------------------------------------
+\def\fl@coordto#1#2#3#4{\fl@coord@#1,,,\@nil#2#3#4}
+\def\fl@coord@#1,#2,#3,#4\@nil#5#6#7{%
+  \pgfmathsetmacro#5{#1}\pgfmathsetmacro#6{#2}%
+  \def\fl@tmp{#3}%
+  \ifx\fl@tmp\@empty\def#7{0}\else\pgfmathsetmacro#7{#3}\fi}
+
+%--------------------------------------------------------------------------
+% Quellen sammeln (global, damit \foreach funktioniert)
+%--------------------------------------------------------------------------
+\def\fl@sources{}
+\def\fl@requests{}
+\newcount\fl@reqcount
+\newcount\fl@count
+
+\def\fl@addsource#1{\xdef\fl@sources{\unexpanded\expandafter{\fl@sources}#1,^^J}}
+\def\fl@luastr#1{[[\unexpanded\expandafter{#1}]]}
+\def\fl@labelpart{%
+  \ifx\fl@label\fl@nolabel\else ,label=\fl@luastr\fl@label\fi}
+\def\fl@nolabel{\fl@nolabel}
+\def\fl@rpart{\ifx\fl@r\fl@nil\else ,r=\fl@r\fi}
+\def\fl@nil{nil}
+
+\def\fl@sourcereset{%
+  \def\fl@style{}\let\fl@label\fl@nolabel\let\fl@r\fl@nil
+  \def\fl@q{1}\def\fl@m{1}\def\fl@I{1}\def\fl@strength{1}%
+  \def\fl@ax{1}\def\fl@ay{0}\def\fl@az{0}\fl@outlinefalse\fl@polelabelstrue}
+
+% \charge[Optionen](x,y[,z])
+\newcommand\fl@charge[1][]{\fl@charge@i{#1}}
+\def\fl@charge@i#1(#2){\begingroup
+  \fl@sourcereset\pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addsource{{kind='charge',q=\fl@q,p={\fl@px,\fl@py,\fl@pz}\fl@rpart
+    \fl@labelpart,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% \mass[Optionen](x,y[,z])
+\newcommand\fl@mass[1][]{\fl@mass@i{#1}}
+\def\fl@mass@i#1(#2){\begingroup
+  \fl@sourcereset\pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addsource{{kind='mass',m=\fl@m,p={\fl@px,\fl@py,\fl@pz}\fl@rpart
+    \fl@labelpart,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% \coil[Optionen](x,y[,z])
+\newcommand\fl@coil[1][]{\fl@coil@i{#1}}
+\def\fl@coil@i#1(#2){\begingroup
+  \fl@sourcereset\def\fl@r{1}\def\fl@len{2}\def\fl@turns{6}\def\fl@wr{0.08}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addsource{{kind='coil',p={\fl@px,\fl@py,\fl@pz},axis={\fl@ax,\fl@ay,\fl@az},
+    R=\fl@r,L=\fl@len,N=\fl@turns,I=\fl@I,wr=\fl@wr,
+    outline=\iffl@outline true\else false\fi,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% \currentloop[Optionen](x,y[,z])
+\newcommand\fl@loop[1][]{\fl@loop@i{#1}}
+\def\fl@loop@i#1(#2){\begingroup
+  \fl@sourcereset\def\fl@r{1}\def\fl@wr{0.08}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addsource{{kind='coil',p={\fl@px,\fl@py,\fl@pz},axis={\fl@ax,\fl@ay,\fl@az},
+    R=\fl@r,L=0,N=1,I=\fl@I,wr=\fl@wr,outline=false,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% \magnet[Optionen](x,y[,z])
+\newcommand\fl@magnet[1][]{\fl@magnet@i{#1}}
+\def\fl@magnet@i#1(#2){\begingroup
+  \fl@sourcereset\def\fl@len{2}\def\fl@width{0.6}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addsource{{kind='magnet',p={\fl@px,\fl@py,\fl@pz},axis={\fl@ax,\fl@ay,\fl@az},
+    L=\fl@len,w=\fl@width,strength=\fl@strength,
+    labels=\iffl@polelabels true\else false\fi,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% \wire[Optionen](x,y)  bzw. in 3D  \wire[Optionen](P1)(P2)
+\newcommand\fl@wire[1][]{\fl@wire@i{#1}}
+\def\fl@wire@i#1(#2){\begingroup
+  \fl@sourcereset\pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \@ifnextchar(\fl@wire@two{\fl@wire@go{}}}
+\def\fl@wire@two(#1){\fl@wire@go{#1}}
+\def\fl@wire@go#1{%
+  \def\fl@tmp{#1}%
+  \ifx\fl@tmp\@empty\def\fl@second{}%
+  \else\fl@coordto{#1}\fl@qx\fl@qy\fl@qz\edef\fl@second{,q={\fl@qx,\fl@qy,\fl@qz}}\fi
+  \fl@addsource{{kind='wire',I=\fl@I,p={\fl@px,\fl@py,\fl@pz}\fl@second\fl@rpart,
+    style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+
+%--------------------------------------------------------------------------
+% Anforderungen
+%--------------------------------------------------------------------------
+\def\fl@addrequest#1#2{% #1 Grundstil, #2 Lua-Felder
+  \global\advance\fl@reqcount\@ne
+  \expandafter\xdef\csname fl@st@\the\fl@reqcount\endcsname{#1%
+    \ifx\fl@style\@empty\else,\unexpanded\expandafter{\fl@style}\fi}%
+  \xdef\fl@requests{\unexpanded\expandafter{\fl@requests}{id=\the\fl@reqcount,#2},^^J}}
+
+\newcommand\fl@fieldlines[1][]{\begingroup
+  \def\fl@style{}\pgfqkeys{/fieldlines}{#1}%
+  \fl@addrequest{fl field line}{kind='lines',field='\fl@field',lines=\fl@lines,
+    proportional=\iffl@prop true\else false\fi,startangle=\fl@startangle,
+    starts=\fl@luastr\fl@starts,arrowpos={\fl@arrows},step=\fl@step,
+    maxsteps=\fl@maxsteps,maxlength=\fl@maxlength,spread=\fl@spread,
+    spacing=\fl@spacing,onsurface=\fl@bstr{onsurface}}%
+  \endgroup\ignorespaces}
+\newcommand\fl@equipotentials[1][]{\begingroup
+  \def\fl@style{}\pgfqkeys{/fieldlines}{#1}%
+  \fl@addrequest{fl equipotential}{kind='equipotentials',field='\fl@field',count=\fl@lcount,onsurface=\fl@bstr{onsurface},values={\fl@values},
+    factor=\fl@factor,res=\fl@res,plane='\fl@plane',at=\fl@at}%
+  \endgroup\ignorespaces}
+\newcommand\fl@fieldvectors[1][]{\begingroup
+  \def\fl@style{}\pgfqkeys{/fieldlines}{#1}%
+  \fl@addrequest{fl vector}{kind='vectors',field='\fl@field',spacing=\fl@grid,length=\fl@alen,
+    scaling='\fl@scaling',minsep=\fl@mindist,plane='\fl@plane',at=\fl@at}%
+  \endgroup\ignorespaces}
+
+
+%--------------------------------------------------------------------------
+% weitere Quellen
+%--------------------------------------------------------------------------
+% Vektor-Schluessel
+\pgfkeys{
+  /fieldlines/E/.code={\def\fl@ufield{E}\fl@coordto{#1}\fl@ux\fl@uy\fl@uz},
+  /fieldlines/B/.code={\def\fl@ufield{B}\fl@coordto{#1}\fl@ux\fl@uy\fl@uz},
+  /fieldlines/g/.code={\def\fl@ufield{G}\fl@coordto{#1}\fl@ux\fl@uy\fl@uz},
+  /fieldlines/v/.code={\fl@coordto{#1}\fl@vx\fl@vy\fl@vz},
+  /fieldlines/direction/.code={\fl@coordto{#1}\fl@dx\fl@dy\fl@dz},
+  /fieldlines/polarization/.code={\fl@coordto{#1}\fl@ex\fl@ey\fl@ez},
+  /fieldlines/field/.is choice,
+  /fieldlines/field/auto/.code={\def\fl@field{auto}},
+  /fieldlines/field/electric/.code={\def\fl@field{E}},
+  /fieldlines/field/magnetic/.code={\def\fl@field{B}},
+  /fieldlines/field/gravity/.code={\def\fl@field{G}},
+  /fieldlines/colormap/.code={\def\fl@cmap{#1}},
+  /fieldlines/min/.code={\pgfmathsetmacro\fl@vmin{#1}},
+  /fieldlines/max/.code={\pgfmathsetmacro\fl@vmax{#1}},
+  /fieldlines/total charge/.code={\def\fl@smode{charged}\pgfmathsetmacro\fl@Q{#1}},
+  /fieldlines/grounded/.code={\def\fl@smode{grounded}},
+  /fieldlines/neutral/.code={\def\fl@smode{neutral}},
+  /fieldlines/grounded/.value forbidden,
+  /fieldlines/neutral/.value forbidden,
+}
+\fl@bool{hollow}{hollow}
+\fl@bool{on surface}{onsurface}
+\fl@bool{mark start}{markstart}
+\fl@bool{particle}{particle}
+\fl@bool{value label}{valuelabel}
+\fl@bool{comma}{comma}
+\fl@bool{induced}{induced}
+\fl@bool{marks}{marks}
+\fl@bool{show B}{showB}
+\fl@bool{anti}{anti}
+\fl@num{thickness}\fl@thick
+\fl@num{depth}\fl@depth
+\fl@num{time}\fl@time
+\fl@num{time step}\fl@dt
+\fl@num{particle radius}\fl@pr
+\fl@num{gamma}\fl@gamma
+\fl@num{samples}\fl@samples
+\fl@num{height scale}\fl@hscale
+\fl@num{wavelength}\fl@lambda
+\fl@num{amplitude}\fl@amp
+\fl@num{phase}\fl@phase
+\fl@num{digits}\fl@digits
+\fl@num{vector scale}\fl@vscale
+\fl@num{induced spacing}\fl@ispacing
+\fl@num{count}\fl@lcount
+\fl@num{gap}\fl@gap
+\fl@num{distance}\fl@dist
+\fl@num{vectors per wavelength}\fl@nvec
+\newif\iffl@hollow \newif\iffl@onsurface \newif\iffl@markstart \newif\iffl@particle
+\newif\iffl@valuelabel \newif\iffl@comma \newif\iffl@induced \newif\iffl@marks
+\newif\iffl@showB \newif\iffl@anti
+\fieldlinesset{field=auto, colormap=auto, gamma=0.6, samples=40, height scale=1,
+  on surface=false, comma, value label, digits=2, vector scale=1, count=12,
+  mark start=false, particle=false, time=10, time step=0, particle radius=0.1,
+  show B, wavelength=2, amplitude=1, phase=0, vectors per wavelength=8}
+\def\fl@bstr#1{\csname iffl@#1\endcsname true\else false\fi}
+
+% Stabladung: \rod[q=..](A)(B), in 2D auch \rod[q=..](P) (senkrecht zur Ebene)
+\newcommand\fl@rod[1][]{\fl@rod@i{#1}}
+\def\fl@rod@i#1(#2){\begingroup
+  \fl@sourcereset\pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \@ifnextchar(\fl@rod@two{\fl@rod@go{}}}
+\def\fl@rod@two(#1){\fl@rod@go{#1}}
+\def\fl@rod@go#1{%
+  \def\fl@tmp{#1}%
+  \ifx\fl@tmp\@empty\def\fl@second{}%
+  \else\fl@coordto{#1}\fl@qx\fl@qy\fl@qz\edef\fl@second{,q2={\fl@qx,\fl@qy,\fl@qz}}\fi
+  \fl@addsource{{kind='rod',q=\fl@q,p={\fl@px,\fl@py,\fl@pz}\fl@second\fl@rpart,
+    style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% Platte: \plate[q,width,depth,thickness,angle|axis](Mitte); angle/axis = Normale
+\newcommand\fl@plate[1][]{\fl@plate@i{#1}}
+\def\fl@plate@i#1(#2){\begingroup
+  \fl@sourcereset\def\fl@ax{0}\def\fl@ay{1}\def\fl@width{4}\def\fl@depth{nil}%
+  \def\fl@thick{0.1}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addsource{{kind='plate',q=\fl@q,p={\fl@px,\fl@py,\fl@pz},axis={\fl@ax,\fl@ay,\fl@az},
+    w=\fl@width,h=\fl@depth,th=\fl@thick,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% Ringladung
+\newcommand\fl@ring[1][]{\fl@ring@i{#1}}
+\def\fl@ring@i#1(#2){\begingroup
+  \fl@sourcereset\def\fl@r{1}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addsource{{kind='ring',q=\fl@q,p={\fl@px,\fl@py,\fl@pz},axis={\fl@ax,\fl@ay,\fl@az},
+    R=\fl@r,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% homogenes Feld: \uniformfield[E={1,0}] bzw. B=.. oder g=..
+\newcommand\fl@uniform[1][]{\begingroup
+  \fl@sourcereset\def\fl@ufield{E}\def\fl@ux{1}\def\fl@uy{0}\def\fl@uz{0}%
+  \def\fl@lines{-1}\def\fl@grid{0.8}\fl@markstrue
+  \pgfqkeys{/fieldlines}{#1}%
+  \fl@addsource{{kind='uniform',field='\fl@ufield',vec={\fl@ux,\fl@uy,\fl@uz},
+    lines=\fl@lines,marks=\fl@bstr{marks},grid=\fl@grid,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% geerdete leitende Ebene: Punkt auf der Ebene, angle/axis = Normale zur Feldseite
+\newcommand\fl@gplane[1][]{\fl@gplane@i{#1}}
+\def\fl@gplane@i#1(#2){\begingroup
+  \fl@sourcereset\def\fl@ax{0}\def\fl@ay{1}\fl@inducedtrue\def\fl@ispacing{nil}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addsource{{kind='plane',p={\fl@px,\fl@py,\fl@pz},axis={\fl@ax,\fl@ay,\fl@az},
+    induced=\fl@bstr{induced},spacing=\fl@ispacing,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% leitende Kugel: geerdet (Vorgabe), neutral oder mit total charge
+\newcommand\fl@csphere[1][]{\fl@csphere@i{#1}}
+\def\fl@csphere@i#1(#2){\begingroup
+  \fl@sourcereset\def\fl@r{1}\def\fl@smode{grounded}\def\fl@Q{0}\fl@inducedtrue
+  \def\fl@ispacing{nil}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addsource{{kind='sphere',p={\fl@px,\fl@py,\fl@pz},R=\fl@r,mode='\fl@smode',
+    Q=\fl@Q,induced=\fl@bstr{induced},spacing=\fl@ispacing,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+
+% fertige Anordnungen
+\newcommand\fl@capacitor[1][]{\fl@capacitor@i{#1}}
+\def\fl@capacitor@i#1(#2){\begingroup
+  \def\fl@q{1}\def\fl@width{4}\def\fl@gap{1.6}\def\fl@cang{0}\def\fl@depth{nil}%
+  \def\fl@thick{0.1}%
+  \pgfqkeys{/fieldlines}{q/.code={\pgfmathsetmacro\fl@q{##1}},
+    angle/.code={\pgfmathsetmacro\fl@cang{##1}},#1}%
+  \fl@coordto{#2}\fl@cx\fl@cy\fl@cz
+  \pgfmathsetmacro\fl@nx{-sin(\fl@cang)}\pgfmathsetmacro\fl@ny{cos(\fl@cang)}%
+  \pgfmathsetmacro\fl@nang{\fl@cang+90}%
+  \pgfmathsetmacro\fl@ax{\fl@cx+\fl@gap/2*\fl@nx}\pgfmathsetmacro\fl@ay{\fl@cy+\fl@gap/2*\fl@ny}%
+  \pgfmathsetmacro\fl@bx{\fl@cx-\fl@gap/2*\fl@nx}\pgfmathsetmacro\fl@by{\fl@cy-\fl@gap/2*\fl@ny}%
+  \pgfmathsetmacro\fl@mq{-\fl@q}%
+  \edef\fl@tmp{\noexpand\fl@plate@i{q=\fl@q,width=\fl@width,thickness=\fl@thick,
+      angle=\fl@nang\ifx\fl@depth\fl@nil\else,depth=\fl@depth\fi}(\fl@ax,\fl@ay,\fl@cz)%
+    \noexpand\fl@plate@i{q=\fl@mq,width=\fl@width,thickness=\fl@thick,
+      angle=\fl@nang\ifx\fl@depth\fl@nil\else,depth=\fl@depth\fi}(\fl@bx,\fl@by,\fl@cz)}%
+  \fl@tmp
+  \endgroup\ignorespaces}
+\newcommand\fl@helmholtz[1][]{\fl@helmholtz@i{#1}}
+\def\fl@helmholtz@i#1(#2){\begingroup
+  \def\fl@r{1.5}\def\fl@I{1}\def\fl@cang{0}\fl@antifalse
+  \pgfqkeys{/fieldlines}{angle/.code={\pgfmathsetmacro\fl@cang{##1}},#1}%
+  \fl@coordto{#2}\fl@cx\fl@cy\fl@cz
+  \pgfmathsetmacro\fl@ax{\fl@cx+\fl@r/2*cos(\fl@cang)}\pgfmathsetmacro\fl@ay{\fl@cy+\fl@r/2*sin(\fl@cang)}%
+  \pgfmathsetmacro\fl@bx{\fl@cx-\fl@r/2*cos(\fl@cang)}\pgfmathsetmacro\fl@by{\fl@cy-\fl@r/2*sin(\fl@cang)}%
+  \iffl@anti\pgfmathsetmacro\fl@mI{-\fl@I}\else\let\fl@mI\fl@I\fi
+  \edef\fl@tmp{\noexpand\fl@loop@i{radius=\fl@r,I=\fl@I,angle=\fl@cang}(\fl@ax,\fl@ay,\fl@cz)%
+    \noexpand\fl@loop@i{radius=\fl@r,I=\fl@mI,angle=\fl@cang}(\fl@bx,\fl@by,\fl@cz)}%
+  \fl@tmp
+  \endgroup\ignorespaces}
+\newcommand\fl@earthmoon[1][]{\fl@earthmoon@i{#1}}
+\def\fl@earthmoon@i#1(#2){\begingroup
+  \def\fl@dist{5}\def\fl@cang{0}%
+  \pgfqkeys{/fieldlines}{angle/.code={\pgfmathsetmacro\fl@cang{##1}},#1}%
+  \fl@coordto{#2}\fl@cx\fl@cy\fl@cz
+  \pgfmathsetmacro\fl@bx{\fl@cx+\fl@dist*cos(\fl@cang)}\pgfmathsetmacro\fl@by{\fl@cy+\fl@dist*sin(\fl@cang)}%
+  \edef\fl@tmp{\noexpand\fl@mass@i{m=8.1,radius=0.5,label=,fl earth}(\fl@cx,\fl@cy,\fl@cz)%
+    \noexpand\fl@mass@i{m=0.1,radius=0.14,label=,fl moon}(\fl@bx,\fl@by,\fl@cz)}%
+  \fl@tmp
+  \endgroup\ignorespaces}
+
+%--------------------------------------------------------------------------
+% weitere Darstellungen
+%--------------------------------------------------------------------------
+\newcommand\fl@trajectory[1][]{\fl@trajectory@i{#1}}
+\def\fl@trajectory@i#1(#2){\begingroup
+  \def\fl@style{}\def\fl@q{1}\def\fl@m{1}\def\fl@vx{1}\def\fl@vy{0}\def\fl@vz{0}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addrequest{fl trajectory}{kind='trajectory',q=\fl@q,m=\fl@m,
+    p={\fl@px,\fl@py,\fl@pz},v={\fl@vx,\fl@vy,\fl@vz},time=\fl@time,dt=\fl@dt,
+    arrowpos={\fl@arrows},markstart=\fl@bstr{markstart},particle=\fl@bstr{particle},
+    pr=\fl@pr}%
+  \endgroup\ignorespaces}
+\newcommand\fl@potentialmap[1][]{\begingroup
+  \def\fl@style{}\def\fl@vmin{'auto'}\def\fl@vmax{'auto'}%
+  \pgfqkeys{/fieldlines}{#1}%
+  \fl@addrequest{fl map}{kind='map',field='\fl@field',colormap='\fl@cmap',
+    gamma=\fl@gamma,res=\fl@res,vmin=\fl@vmin,vmax=\fl@vmax}%
+  \endgroup\ignorespaces}
+\newcommand\fl@potentialsurface[1][]{\begingroup
+  \def\fl@style{}\def\fl@vmin{'auto'}\def\fl@vmax{'auto'}\def\fl@cmap{terrain}%
+  \pgfqkeys{/fieldlines}{#1}%
+  \fl@addrequest{fl surface}{kind='surface',field='\fl@field',colormap='\fl@cmap',
+    scale=\fl@hscale,samples=\fl@samples,vmin=\fl@vmin,vmax=\fl@vmax}%
+  \endgroup\ignorespaces}
+\newcommand\fl@hertz[1][]{\fl@hertz@i{#1}}
+\def\fl@hertz@i#1(#2){\begingroup
+  \def\fl@style{}\def\fl@cang{90}\def\fl@len{0.4}%
+  \pgfqkeys{/fieldlines}{angle/.code={\pgfmathsetmacro\fl@cang{##1}},#1}%
+  \fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addrequest{fl hertz}{kind='hertz',p={\fl@px,\fl@py,\fl@pz},angle=\fl@cang,
+    wavelength=\fl@lambda,phase=\fl@phase,values={\fl@values},res=\fl@res,len=\fl@len}%
+  \endgroup\ignorespaces}
+\newcommand\fl@emwave[1][]{\fl@emwave@i{#1}}
+\def\fl@emwave@i#1(#2){\begingroup
+  \def\fl@style{}\def\fl@len{6}\def\fl@dx{1}\def\fl@dy{0}\def\fl@dz{0}%
+  \def\fl@ex{0}\def\fl@ey{0}\def\fl@ez{1}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addrequest{fl wave}{kind='wave',p={\fl@px,\fl@py,\fl@pz},dir={\fl@dx,\fl@dy,\fl@dz},
+    pol={\fl@ex,\fl@ey,\fl@ez},len=\fl@len,wavelength=\fl@lambda,amplitude=\fl@amp,
+    phase=\fl@phase,vectors=\fl@nvec,showB=\fl@bstr{showB}}%
+  \endgroup\ignorespaces}
+\newcommand\fl@fieldstrength[1][]{\fl@fieldstrength@i{#1}}
+\def\fl@fieldstrength@i#1(#2){\begingroup
+  \def\fl@style{}\def\fl@len{0}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addrequest{fl probe}{kind='probe',field='\fl@field',p={\fl@px,\fl@py,\fl@pz},
+    scale=\fl@vscale,len=\fl@len,digits=\fl@digits,comma=\fl@bstr{comma},
+    showlabel=\fl@bstr{valuelabel}}%
+  \endgroup\ignorespaces}
+
+% Stromwaage (reine TikZ-Zeichnung, auch ausserhalb von fieldscene)
+\newcommand\currentbalance[1][]{\fl@cb@i{#1}}
+\def\fl@cb@i#1(#2){\begingroup
+  \def\fl@I{1}\def\fl@Bz{1}\def\fl@len{3}\def\fl@cbh{2}\def\fl@cbs{0.5}\def\fl@grid{0.5}%
+  \pgfqkeys{/fieldlines}{B/.code={\pgfmathsetmacro\fl@Bz{##1}},
+    height/.code={\pgfmathsetmacro\fl@cbh{##1}},
+    force scale/.code={\pgfmathsetmacro\fl@cbs{##1}},#1}%
+  \fl@coordto{#2}\fl@cx\fl@cy\fl@cz
+  \pgfmathsetmacro\fl@hw{\fl@len/2}\pgfmathsetmacro\fl@hh{\fl@cbh/2}%
+  \path[fl balance field] (\fl@cx-\fl@hw,\fl@cy-\fl@hh) rectangle (\fl@cx+\fl@hw,\fl@cy+\fl@hh);
+  \pgfmathtruncatemacro\fl@nx{floor(\fl@len/\fl@grid)}%
+  \pgfmathtruncatemacro\fl@ny{floor(\fl@cbh/\fl@grid)}%
+  \pgfmathsetmacro\fl@ox{\fl@cx-\fl@nx*\fl@grid/2}\pgfmathsetmacro\fl@oy{\fl@cy-\fl@ny*\fl@grid/2}%
+  \pgfmathsetmacro\fl@mr{0.09*\fl@grid}%
+  \foreach \fl@i in {0,...,\fl@nx}{\foreach \fl@j in {0,...,\fl@ny}{%
+    \pgfmathsetmacro\fl@mx{\fl@ox+\fl@i*\fl@grid}\pgfmathsetmacro\fl@my{\fl@oy+\fl@j*\fl@grid}%
+    \pgfmathparse{abs(\fl@my-\fl@cy)>0.6*\fl@grid?1:0}%
+    \ifnum\pgfmathresult=1
+      \ifdim\fl@Bz pt>0pt
+        \flwire{fl field mark}{fl field mark sym}{(\fl@mx,\fl@my)}{\fl@mr}{1}%
+      \else
+        \flwire{fl field mark}{fl field mark sym}{(\fl@mx,\fl@my)}{\fl@mr}{-1}%
+      \fi
+    \fi}}%
+  \draw[fl balance wire] (\fl@cx-\fl@hw-0.6,\fl@cy)--(\fl@cx+\fl@hw+0.6,\fl@cy);
+  \ifdim\fl@I pt>0pt
+    \draw[fl balance wire,fl current] (\fl@cx-\fl@hw-0.4,\fl@cy)--(\fl@cx-\fl@hw-0.1,\fl@cy)
+      node[above,fl balance label]{$I$};
+  \else
+    \draw[fl balance wire,fl current] (\fl@cx-\fl@hw-0.1,\fl@cy)--(\fl@cx-\fl@hw-0.4,\fl@cy)
+      node[above,fl balance label]{$I$};
+  \fi
+  \pgfmathsetmacro\fl@Fy{-\fl@I*\fl@Bz*\fl@len*\fl@cbs}%
+  \draw[fl balance force] (\fl@cx,\fl@cy)--++(0,\fl@Fy)
+    node[pos=1,anchor={\ifdim\fl@Fy pt>0pt south\else north\fi},fl balance label]{$\vec F$};
+  \node[fl balance label,anchor=north east] at (\fl@cx+\fl@hw,\fl@cy+\fl@hh) {$\vec B$};
+  \endgroup\ignorespaces}
+
+% Farbbild eines Potentials (Datei, Kasten, Stil)
+\def\flimage#1#2#3#4#5#6{%
+  \begin{scope}[#6]
+  \pgfmathsetmacro\fl@iw{(#4)-(#2)}\pgfmathsetmacro\fl@ih{(#5)-(#3)}%
+  \begin{pgfscope}
+    \pgfpointxy{1}{0}\pgf@xa=\pgf@x\pgf@ya=\pgf@y
+    \pgfpointxy{0}{1}\pgf@xb=\pgf@x\pgf@yb=\pgf@y
+    \pgftransformshift{\pgfpointxy{#2}{#3}}%
+    \pgftransformcm{\strip@pt\pgf@xa}{\strip@pt\pgf@ya}%
+                   {\strip@pt\pgf@xb}{\strip@pt\pgf@yb}{\pgfpointorigin}%
+    \pgftext[left,bottom]{\includegraphics[interpolate=true,width=\fl@iw pt,height=\fl@ih pt]{#1}}%
+  \end{pgfscope}
+  \end{scope}}
+\newcommand\flvalue[2]{$#1$}
+
+%--------------------------------------------------------------------------
+% Umgebung fieldscene
+%--------------------------------------------------------------------------
+\newenvironment{fieldscene}[1][]{%
+  \ifpgfpicture\fl@ownpicfalse\else\fl@ownpictrue\tikzpicture\fi
+  \fl@viewsetfalse
+  \def\fl@style{}%
+  \pgfqkeys{/fieldlines}{#1}%
+  \let\fl@scenestyle\fl@style
+  \gdef\fl@sources{}\gdef\fl@requests{}\global\fl@reqcount=0
+  \let\charge\fl@charge
+  \let\mass\fl@mass
+  \let\coil\fl@coil
+  \let\currentloop\fl@loop
+  \let\magnet\fl@magnet
+  \let\wire\fl@wire
+  \let\fieldlines\fl@fieldlines
+  \let\equipotentials\fl@equipotentials
+  \let\fieldvectors\fl@fieldvectors
+  \let\rod\fl@rod
+  \let\plate\fl@plate
+  \let\ringcharge\fl@ring
+  \let\uniformfield\fl@uniform
+  \let\groundplane\fl@gplane
+  \let\conductingsphere\fl@csphere
+  \let\capacitor\fl@capacitor
+  \let\helmholtz\fl@helmholtz
+  \let\earthmoon\fl@earthmoon
+  \let\trajectory\fl@trajectory
+  \let\potentialmap\fl@potentialmap
+  \let\potentialsurface\fl@potentialsurface
+  \let\hertzdipole\fl@hertz
+  \let\emwave\fl@emwave
+  \let\fieldstrength\fl@fieldstrength
+  \ignorespaces
+}{%
+  \fl@finish
+  \iffl@ownpic\endtikzpicture\fi
+}
+
+% Projektion (3D) aus tikz-3dplot
+\def\fl@setview{%
+  \iffl@viewset
+    \tdplotsetmaincoords{\fl@vtheta}{\fl@vphi}%
+  \else
+    \@ifundefined{raarot}{\tdplotsetmaincoords{70}{110}}{}%
+  \fi
+  \edef\fl@proj{\raarot,\rabrot,\racrot,\rbarot,\rbbrot,\rbcrot,%
+    \rcarot,\rcbrot,\rccrot,0,0,0}}
+
+\def\fl@finish{%
+  \iffl@three\fl@setview\def\fl@dim{3}\else\def\fl@dim{2}\def\fl@proj{nil}\fi
+  \ifx\fl@requests\@empty
+    \ifx\fl@sources\@empty\else
+      \gdef\fl@requests{}\fl@fieldlines\fi
+  \fi
+  \edef\fl@params{dim=\fl@dim,
+    box={\fl@xa,\fl@xb,\fl@ya,\fl@yb,\fl@za,\fl@zb},
+    proj=\iffl@three{\fl@proj}\else nil\fi, unit='\iffl@three cm\fi',
+    margin=\fl@margin, tolerance=\fl@tol,
+    drawsources=\iffl@drawsources true\else false\fi,
+    version='\fl@version',^^J
+    sources={^^J\unexpanded\expandafter{\fl@sources}},^^J
+    requests={^^J\unexpanded\expandafter{\fl@requests}}}%
+  \edef\fl@hash{\pdf@mdfivesum{\detokenize\expandafter{\fl@params}}}%
+  \fl@compute
+  \expandafter\scope\expandafter[\fl@scenestyle]%
+  \iffl@three\iffl@axes\fl@drawaxes\fi\fi
+  \ifx\fl@requests\@empty
+    \PackageWarning{tikz-fieldlines}{Szene ohne Quellen und Darstellungen}%
+  \else
+  \iffl@valid
+    \begingroup
+      \fl@count@i=0
+      \loop\ifnum\fl@count@i<\fl@reqcount
+        \advance\fl@count@i\@ne
+        \edef\fl@tmp{\noexpand\tikzset{fl@req\the\fl@count@i/.style={%
+          \unexpanded\expandafter\expandafter\expandafter{%
+            \csname fl@st@\the\fl@count@i\endcsname}}}}%
+        \fl@tmp
+      \repeat
+      \iffl@three\else\iffl@clip
+        \clip (\fl@xa,\fl@ya) rectangle (\fl@xb,\fl@yb);\fi\fi
+      \def\flcachedhash##1{}%
+      \input{\fl@texfile}%
+    \endgroup
+  \else
+    \iffl@three
+      \node[red,align=center,font=\small] at (0,0)
+        {Feldlinien fehlen:\\ lualatex oder pdflatex -shell-escape};
+    \else
+      \draw[red,dashed] (\fl@xa,\fl@ya) rectangle (\fl@xb,\fl@yb);
+      \node[red,align=center,font=\small] at ({(\fl@xa+\fl@xb)/2},{(\fl@ya+\fl@yb)/2})
+        {Feldlinien fehlen:\\ lualatex oder pdflatex -shell-escape};
+    \fi
+  \fi\fi
+  \endscope}
+\newcount\fl@count@i
+
+% Achsen in 3D
+\def\fl@drawaxes{%
+  \begin{scope}[tdplot_main_coords]
+    \draw[fl axis] (\fl@xa,0,0)--(\fl@xb,0,0) node[pos=1,anchor=north east]{$x$};
+    \draw[fl axis] (0,\fl@ya,0)--(0,\fl@yb,0) node[pos=1,anchor=north west]{$y$};
+    \draw[fl axis] (0,0,\fl@za)--(0,0,\fl@zb) node[pos=1,anchor=south]{$z$};
+  \end{scope}}
+
+%--------------------------------------------------------------------------
+% Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache
+%--------------------------------------------------------------------------
+\newwrite\fl@out
+
+\def\fl@luaheader{%
+  if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
+  local fl=dofile(kpse.find_file('tikz-fieldlines.lua','lua') or 'tikz-fieldlines.lua')^^J}
+
+\def\fl@compute{%
+  \global\advance\fl@count\@ne
+  \edef\fl@base{\fl@prefix\the\fl@count}%
+  \edef\fl@texfile{\fl@base.tex}%
+  \global\fl@validfalse
+  \ifx\fl@requests\@empty\else
+  \iffl@cache
+    \IfFileExists{\fl@texfile}{\fl@readcache}{}%
+  \fi
+  \iffl@valid\else
+    \immediate\openout\fl@out=\fl@base.lua\relax
+    \begingroup
+      \newlinechar=`\^^J
+      \immediate\write\fl@out{\fl@luaheader
+        fl.run{\unexpanded\expandafter{\fl@params},^^J
+          hash='\fl@hash', outfile='\fl@texfile'}}%
+    \endgroup
+    \immediate\closeout\fl@out
+    \ifluatex
+      \directlua{dofile('\fl@base.lua')}%
+    \else
+      \ifnum\pdf@shellescape=\@ne
+        \immediate\write18{texlua '\fl@base.lua'}%
+      \else
+        \PackageWarning{tikz-fieldlines}{%
+          Feldlinien koennen nicht berechnet werden: LuaLaTeX oder\MessageBreak
+          pdfLaTeX mit -shell-escape benutzen (Cache \fl@texfile\MessageBreak
+          fehlt oder ist veraltet)}%
+      \fi
+    \fi
+    \IfFileExists{\fl@texfile}{\fl@readcache}{}%
+    \iffl@valid\else
+      \PackageWarning{tikz-fieldlines}{Keine Felddaten in \fl@texfile}%
+    \fi
+  \fi\fi}
+
+\def\fl@readcache{%
+  \begingroup
+    \def\flcachedhash##1{\gdef\fl@filehash{##1}\endinput}%
+    \input{\fl@texfile}%
+  \endgroup
+  \ifnum\pdf@strcmp{\fl@filehash}{\fl@hash}=0 \global\fl@validtrue\fi}
+\def\fl@filehash{}
+
+\endinput

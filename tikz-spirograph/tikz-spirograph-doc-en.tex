@@ -1,0 +1,510 @@
+\documentclass{tkz-doc}
+\usepackage{iftex}
+\ifPDFTeX\usepackage[T1]{fontenc}\usepackage{lmodern}\fi
+\usepackage[english]{babel}
+\usepackage{amsmath,array}
+\usepackage{hhgym-doc}
+\usepackage{tikz-spirograph}
+\usepackage{hyperref}
+% English table heads
+\renewcommand\ArgHead{\hhgymHead{Argument}{Example}{Meaning}}
+\renewcommand\OptHead{\hhgymHead{Option}{Default}{Meaning}}
+\renewcommand\ValHead{\hhgymHead{Value}{Unit}{Meaning}}
+
+\hhgymDocSetup{name=tikz-spirograph, version=0.1, date=2026-12-14,
+  subtitle={Spirograph curves with Ti\emph{k}Z: ring, wheel and pen,
+    hypo- and epitrochoids, rack and rosettes},
+  engine={pdflatex or lualatex}, license={LaTeX Project Public License 1.3c}}
+\newcommand\TitlePicture{%
+\begin{tikzpicture}[scale=0.9]
+\spirograph[ring teeth=105, wheel teeth=40, hole=2, start=-30,
+  rainbow=150, line width=0.5pt, show ring, show wheel, show pen,
+  ring/.style={fill=hhgymblau!12, draw=hhgymblau!70},
+  wheel/.style={fill=hhgymblau!25, draw=hhgymblau}]
+\spirograph[ring teeth=105, wheel teeth=40, hole=7, start=-30,
+  hhgymblau, line width=0.4pt]
+\spirograph[outside, ring teeth=30, wheel teeth=18, holes={0,3},
+  at={(5.2,-6.1)}, colors={hhgymblau, orange!80!black},
+  show ring, ring/.style={fill=hhgymblau!15, draw=hhgymblau!70}]
+\end{tikzpicture}}
+\hhgymTitleImage{\TitlePicture}
+
+\begin{document}
+\hhgymTitlePage
+\tableofcontents
+
+\section{Overview}
+A spirograph is a drawing toy: a small toothed wheel with holes rolls
+inside a ring (or outside another wheel, or along a straight rack). A pen
+in one of the holes draws a roulette: a \emph{hypotrochoid} (inside), an
+\emph{epitrochoid} (outside) or a \emph{trochoid} (rack).
+
+\textsf{tikz-spirograph} draws these curves with Ti\emph{k}Z, optionally
+together with the gears themselves: teeth, holes, pen and helper circles,
+also as a snapshot in the middle of drawing. As with the toy, you give the
+numbers of teeth and the hole; the package works out how many turns are
+needed until the curve closes. For the mathematics there is \cs{trochoid}
+with arbitrary radii.
+
+The package is a re-implementation of the ideas of \textsf{pst-spirograph}
+(Manuel Luque, Herbert Voß) for Ti\emph{k}Z. It uses no PSTricks code and
+no PSTricks names, and it goes beyond it in several ways (epitrochoids with
+gears, rack, automatic closing, snapshots, several holes and copies,
+rainbow colours, characteristic numbers).
+
+\paragraph{Requirements:} only Ti\emph{k}Z. Computations use
+\textsf{l3fp}; the package works with \texttt{pdflatex} and
+\texttt{lualatex}, without \texttt{-shell-escape}. Under \texttt{lualatex}
+the file \texttt{tikz-spirograph.lua} computes the points (about twenty
+times faster, same formulas); under \texttt{pdflatex} a curve with a few
+thousand points takes a few seconds. \cs{spirographluaoff} switches the Lua
+path off. This manual was compiled with \texttt{lualatex}.
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+  \spirograph[ring teeth=96, wheel teeth=36, hole=2, show all]
+\end{tikzpicture}
+\end{tkzexample}
+
+\section{Commands}
+All commands are used inside a \texttt{tikzpicture}. Lengths are
+Ti\emph{k}Z units (cm by default); \texttt{scale} works as usual. Unknown
+options are Ti\emph{k}Z options and apply to the curve
+(e.\,g.~\texttt{blue}, \texttt{thick}, \texttt{fill=…}).
+
+\hhgymMacroSection{spirograph}
+\begin{NewMacroBox}{spirograph}{\oarg{options}}
+Draws the curve traced by a pen in a hole of a wheel that rolls inside a
+ring (\texttt{inside}), outside a fixed wheel (\texttt{outside}) or along a
+rack (\texttt{rack}). The pitch radii are $R=\tfrac12 m Z_1$ and
+$r=\tfrac12 m Z_2$ (module $m$, numbers of teeth $Z_1$, $Z_2$).
+\begin{hhgymTable}
+\hhgymHead{Gears}{Default}{Meaning}
+\TOline{ring teeth}{96}{teeth $Z_1$ of the fixed ring or wheel}
+\TOline{wheel teeth}{36}{teeth $Z_2$ of the rolling wheel}
+\TOline{module}{0.1}{module $m$: pitch diameter per tooth (in Ti\emph{k}Z units)}
+\TOline{inside}{set}{wheel rolls inside the ring (hypotrochoid)}
+\TOline{outside}{}{wheel rolls outside the fixed wheel (epitrochoid)}
+\TOline{rack}{}{wheel rolls along a rack (trochoid)}
+\TOline{mode}{inside}{the same as a value: \texttt{inside}, \texttt{outside}, \texttt{rack}}
+\TOline{pressure angle}{20}{pressure angle in degrees; sets the slope of the tooth flanks}
+\midrule
+\hhgymHead{Pen}{Default}{Meaning}
+\TOline{hole}{0}{hole $0$ (outer) to $8$ (inner); the holes lie on a spiral}
+\TOline{holes}{---}{list of holes, e.\,g. \texttt{\{0,4,8\}}: one curve each}
+\TOline{hole count}{9}{number of holes in the wheel}
+\TOline{pen}{---}{instead of a hole: distance $d$ of the pen from the centre as a multiple of $r$}
+\TOline{pen angle}{0}{extra rotation of the hole in the wheel (degrees)}
+\midrule
+\hhgymHead{Range}{Default}{Meaning}
+\TOline{start}{0}{angle (degrees) at which the wheel centre starts; for \texttt{rack} the start position}
+\TOline{turns}{auto}{turns of the wheel centre; \texttt{auto} closes the curve. For \texttt{rack}: revolutions of the wheel (default 3)}
+\TOline{rack length}{---}{length of the path along the rack (instead of \texttt{turns})}
+\TOline{samples}{4}{point density (points per $2^\circ$ of the fastest rotation $\times$ \texttt{samples}/4)}
+\midrule
+\hhgymHead{Display}{Default}{Meaning}
+\TOline{show ring}{false}{draw the ring, fixed wheel or rack}
+\TOline{show wheel}{false}{draw the rolling wheel with its holes at the end position}
+\TOline{show pen}{false}{pen (dot) with an arm to the wheel centre}
+\TOline{show holes}{true}{draw the holes in the wheel}
+\TOline{show teeth}{true}{draw teeth; \texttt{false} gives plain circles}
+\TOline{show circles}{false}{pitch circles, path of the wheel centre}
+\TOline{show curve}{true}{draw the curve}
+\TOline{show all}{}{\texttt{show ring, show wheel, show pen}}
+\TOline{snapshot}{---}{\texttt{snapshot=$t$}: \texttt{turns=$t$} and \texttt{show all}}
+\TOline{copies}{1}{number of rotated copies of the curve}
+\TOline{copy angle}{auto}{rotation between copies; \texttt{auto} puts the copies between the lobes}
+\TOline{colors}{---}{list of colours, used in turn for the curves (holes, copies)}
+\TOline{rainbow}{0}{curve in that many pieces with rainbow colours (without value: 90)}
+\TOline{rainbow saturation}{0.85}{saturation of the rainbow colours}
+\TOline{rainbow brightness}{0.8}{brightness of the rainbow colours}
+\TOline{at}{(0,0)}{centre of the ring, e.\,g. \texttt{at=\{(3,0)\}}}
+\TOline{rotate}{0}{rotation of the whole figure (degrees)}
+\TOline{\meta{TikZ}}{every curve}{every other option applies to the curve}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\subsection{Teeth and holes}
+Without options a wheel with 36 teeth rolls in a ring with 96 teeth, with
+the pen in the outermost hole. The curve closes after three turns and has
+eight lobes.
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spirograph
+  \spirograph[at={(11,0)}, hole=5, blue, show ring]
+\end{tikzpicture}
+\end{tkzexample}
+
+\texttt{holes} draws several holes at once, \texttt{colors} gives each its
+own colour.
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \spirograph[ring teeth=120, wheel teeth=48, holes={0,2,4,6,8},
+    colors={red,orange,green!60!black,blue,violet}]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{Snapshots}
+\texttt{turns} limits the curve; with \texttt{snapshot} you see the wheel
+and the pen where the pen is at that moment. The teeth always mesh.
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.3]
+  \foreach \t [count=\i from 0] in {0.15,0.6,1.4,3} {
+    \spirograph[at={(\i*11.2,0)}, snapshot=\t, hole=3, show circles]
+  }
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{Rolling outside: epitrochoids}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \spirograph[outside, ring teeth=40, wheel teeth=24, hole=1,
+    snapshot=1.7, thick, blue]
+  \spirograph[outside, ring teeth=40, wheel teeth=24, hole=1,
+    at={(9.5,0)}, blue, fill=blue!10, even odd rule]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{Rack}
+The pitch line of the rack is the $x$ axis; \texttt{start} is the initial
+position of the wheel centre.
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.65]
+  \spirograph[rack, wheel teeth=24, hole=0, turns=2.3,
+    show all, show circles]
+  \spirograph[rack, wheel teeth=24, hole=6, turns=2.3, blue]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{Copies and colours}
+With the toy you turn the wheel on by a few teeth after a finished curve.
+\texttt{copies} does this: the copies are rotated by \texttt{copy angle},
+by default exactly between the lobes.
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+  \spirograph[ring teeth=96, wheel teeth=60, hole=1, copies=4,
+    colors={red!80!black, orange, teal, blue}]
+  \spirograph[ring teeth=96, wheel teeth=60, hole=1, copies=12,
+    copy angle=5, at={(10.5,0)}, line width=0.3pt, violet]
+\end{tikzpicture}
+\end{tkzexample}
+
+\texttt{rainbow} splits the curve into pieces with changing hue, which
+shows the order in which the pen draws.
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+  \spirograph[ring teeth=105, wheel teeth=45, hole=1, rainbow]
+  \spirograph[outside, ring teeth=48, wheel teeth=30, hole=0,
+    rainbow=60, rainbow saturation=0.6, at={(11,0)}, line width=1pt]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{Pressure angle and module}
+The pressure angle changes only the look of the teeth, not the curve. A
+larger module gives larger teeth and, for the same numbers of teeth, a
+larger picture.
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \foreach \a [count=\i from 0] in {0,20,30} {
+    \spirograph[ring teeth=24, wheel teeth=10, module=0.25, hole=4,
+      pressure angle=\a, snapshot=0.3, at={(\i*7.4,0)}]
+    \node at (\i*7.4,-3.8) {\a$^\circ$};
+  }
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{Styles}
+The look of the parts is set with styles (see section~\ref{sec:styles}).
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \spirograph[ring teeth=64, wheel teeth=24, module=0.15, hole=2,
+    snapshot=1.6, show circles, line width=1.2pt, orange!90!black,
+    ring/.style={fill=gray!25, draw=gray},
+    wheel/.style={fill=green!30, draw=green!40!black},
+    pen hole/.style={fill=orange}, circles/.style={densely dotted, blue}]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{trochoid}
+\begin{NewMacroBox}{trochoid}{\oarg{options}\marg{R}\marg{r}\marg{d}}
+Roulette with arbitrary radii: a circle of radius $r$ rolls inside
+(\texttt{inside}) or outside (\texttt{outside}) a circle of radius $R$ or
+along a line (\texttt{rack}); the pen is at distance $d$ from the centre of
+the rolling circle. Circles without teeth and holes. \texttt{turns=auto}
+closes the curve if $R/r$ is a fraction with denominator at most 1000.
+\begin{hhgymTable}
+\ArgHead
+\TAline{R}{4}{radius of the fixed circle}
+\TAline{r}{1}{radius of the rolling circle}
+\TAline{d}{1}{distance of the pen from the centre; $d=r$ gives cycloids with cusps}
+\midrule
+\OptHead
+\TOline{inside, outside, rack}{inside}{as for \cs{spirograph}}
+\TOline{pen angle, start, turns}{}{as for \cs{spirograph}}
+\TOline{show \dots, copies, colors, rainbow, at, rotate}{}{as for \cs{spirograph}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+  \trochoid[show circles, show wheel, show pen, turns=0.85, thick]{4}{1}{1}
+  \trochoid[at={(9,0)}, blue, thick]{3}{1}{1}
+  \trochoid[at={(16,0)}, outside, red, thick]{1}{1}{1}
+  \node at (0,-5) {astroid}; \node at (9,-5) {deltoid};
+  \node at (16,-5) {cardioid};
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \trochoid[show ring, show wheel, show pen, show circles, turns=0.6,
+    thick, teal]{4}{2}{1.5}
+  \trochoid[rack, show all, show circles, turns=1.6, thick,
+    at={(-4,-6.5)}]{0}{1}{1}
+\end{tikzpicture}
+\end{tkzexample}
+In the first picture $R=2r$: the curve is an ellipse with semi-axes $r+d$
+and $r-d$. The second picture ($d=r$, line) shows the common cycloid; with
+\texttt{rack}, $R$ is not used.
+
+\hhgymMacroSection{spirogear}
+\begin{NewMacroBox}{spirogear}{\oarg{options}}
+Draws a single gear wheel (with holes) or, with \texttt{internal}, a ring.
+Centre at \texttt{at}; the pitch radius is $\tfrac12 m Z$.
+\begin{hhgymTable}
+\OptHead
+\TOline{teeth}{24}{number of teeth $Z$}
+\TOline{module}{0.1}{module $m$}
+\TOline{internal}{false}{internal teeth (ring)}
+\TOline{gear angle}{0}{rotation of the gear in degrees}
+\TOline{pressure angle}{20}{pressure angle}
+\TOline{show holes, hole count}{true, 9}{holes}
+\TOline{show teeth}{true}{teeth or plain circle}
+\TOline{show circles}{false}{dashed pitch circle}
+\TOline{at, rotate}{(0,0), 0}{position}
+\TOline{\meta{TikZ}}{every gear}{every other option applies to the gear}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+Two gears mesh when their distance is the sum of the pitch radii and one
+of them is turned by half a tooth pitch.
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \spirogear[teeth=30, module=0.15, show circles]
+  \spirogear[teeth=18, module=0.15, at={(3.6,0)}, gear angle=10,
+    fill=green!25, show circles]
+  \spirogear[teeth=40, module=0.15, internal, at={(8.5,0)},
+    fill=gray!20, show circles]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{spirographset}
+\begin{NewMacroBox}{spirographset}{\marg{options}}
+Sets defaults for all following commands (local to the group). Ti\emph{k}Z
+options for the curve are set here through the style \texttt{curve}.
+\begin{hhgymTable}
+\ArgHead
+\TAline{options}{module=0.08}{all options of \cs{spirograph}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \spirographset{ring teeth=80, wheel teeth=30, module=0.12,
+    curve/.style={blue!70!black, line width=0.4pt}, show ring}
+  \spirograph[hole=1]
+  \spirograph[hole=6, at={(11,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{spirographluaoff}
+\begin{NewMacroBox}{spirographluaoff}{}
+Switches off the fast Lua path under \texttt{lualatex}; afterwards the
+computation uses \textsf{l3fp} as under \texttt{pdflatex} (for comparison
+or debugging). No arguments; valid until the end of the group,
+\cs{spirographluaon} switches it on again.
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spirographluaoff
+  \spirograph[ring teeth=60, wheel teeth=25, hole=3, teal]
+\end{tikzpicture}
+\end{tkzexample}
+The picture is the same as with Lua, only computed more slowly.
+
+\hhgymMacroSection{spirographvalue}
+\begin{NewMacroBox}{spirographvalue}{\marg{name}}
+Returns a characteristic number of the last curve drawn (expandable).
+\begin{hhgymTable}
+\hhgymHead{Name}{Example}{Meaning}
+\TAline{lobes}{8}{number of lobes $Z_1/g$, $g=\gcd(Z_1,Z_2)$}
+\TAline{turns}{3}{turns of the wheel centre until the curve closes, $Z_2/g$}
+\TAline{spins}{5}{revolutions of the wheel about itself, $(Z_1\mp Z_2)/g$}
+\TAline{gcd}{12}{$g=\gcd(Z_1,Z_2)$}
+\TAline{R, r, d}{4.8}{radii and pen distance}
+\TAline{ratio}{2.6667}{$R/r$}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spirograph[ring teeth=84, wheel teeth=36, hole=2, show ring]
+  \node[align=left, anchor=west] at (5,0) {%
+    $Z_1=84$, $Z_2=36$\\
+    lobes: \spirographvalue{lobes}\\
+    turns: \spirographvalue{turns}\\
+    revolutions of the wheel: \spirographvalue{spins}\\
+    $R=\spirographvalue{R}$, $r=\spirographvalue{r}$,
+    $d=\spirographvalue{d}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\section{Styles}\label{sec:styles}
+Every part has a style \texttt{every …} with the default and an empty style
+for changes. Both live under \texttt{/spirograph/} and are set in the
+options without the path, e.\,g.~\texttt{wheel/.style=\{fill=red!20\}}.
+
+\begin{tabular}{@{}lll@{}}
+\toprule
+Part & Style & Default (\texttt{every …})\\
+\midrule
+curve & \texttt{curve} & \texttt{draw, line width=0.6pt, red, line join=round}\\
+ring & \texttt{ring} & \texttt{draw=black!60, fill=black!8, even odd rule}\\
+wheel & \texttt{wheel} & \texttt{draw=black!60, fill=cyan!25, fill opacity=0.6}\\
+holes & \texttt{holes style} & \texttt{draw=black!50, fill=white}\\
+pen & \texttt{pen hole} & \texttt{fill=red!80!black, draw=black!70}\\
+arm & \texttt{pen arm} & \texttt{draw=black!70, line width=0.5pt}\\
+helper circles & \texttt{circles} & \texttt{draw=black!45, dashed}\\
+gear & \texttt{gear} & \texttt{draw=black!60, fill=orange!25, even odd rule}\\
+\bottomrule
+\end{tabular}
+
+\section{Mathematical background}
+\subsection{The curves}
+A circle of radius $r$ rolls without slipping inside a circle of radius
+$R$. If $t$ is the polar angle of its centre $M$, then
+$M=(R-r)\,e^{\mathrm{i}t}$. Because the rolled-off arcs have equal length,
+the small circle turns by the angle $-\frac{R-r}{r}t$ (against the
+direction of motion). A point at distance $d$ from the centre traces the
+\emph{hypotrochoid}
+\[
+  z(t)=(R-r)\,e^{\mathrm{i}t}+d\,e^{-\mathrm{i}\frac{R-r}{r}t},\qquad
+  \begin{aligned}x(t)&=(R-r)\cos t+d\cos\tfrac{R-r}{r}t,\\
+                 y(t)&=(R-r)\sin t-d\sin\tfrac{R-r}{r}t.\end{aligned}
+\]
+If the circle rolls outside, $M=(R+r)e^{\mathrm{i}t}$ and the point traces
+the \emph{epitrochoid}
+$z(t)=(R+r)\,e^{\mathrm{i}t}-d\,e^{\mathrm{i}\frac{R+r}{r}t}$. On a line
+one gets the \emph{trochoid} $x=s-d\sin\frac{s}{r}$, $y=r-d\cos\frac{s}{r}$.
+
+\subsection{When does the curve close?}
+For a spirograph $R/r=Z_1/Z_2$. After $k$ turns of the centre, $kZ_1$
+teeth of the ring have been rolled off; the wheel is back in the same
+position when this is a multiple of $Z_2$. With $g=\gcd(Z_1,Z_2)$ the
+smallest such $k$ is
+\[
+  k=\frac{Z_2}{g}\quad\text{turns},\qquad
+  n=\frac{Z_1}{g}\quad\text{lobes},\qquad
+  \frac{Z_1\mp Z_2}{g}\quad\text{revolutions of the wheel}.
+\]
+Example: $Z_1=96$, $Z_2=36$, $g=12$: three turns, eight lobes. The curve
+has rotational symmetry with angle $360^\circ/n$. If $R/r$ is irrational,
+the curve never closes; it fills an annulus densely. That is why
+\texttt{copies} offsets the copies by exactly
+$360^\circ/(n\cdot\text{copies})$.
+
+\subsection{Special cases}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.38]
+  \trochoid[thick]{3}{1}{1}            \node at (0,-4.6) {$R=3r$, $d=r$};
+  \trochoid[thick, at={(8,0)}]{2}{1}{0.5}  \node at (8,-4.6) {$R=2r$};
+  \trochoid[thick, at={(17,0)}, outside]{2}{1}{1}
+                                       \node at (17,-4.6) {nephroid};
+  \trochoid[thick, at={(27,0)}, outside]{1}{1}{1.6}
+                                       \node at (27,-4.6) {limaçon};
+\end{tikzpicture}
+\end{tkzexample}
+\begin{itemize}
+\item $d=r$: the pen sits on the rim; the curves have cusps (hypo- and
+  epicycloids). $R=3r$ gives the deltoid (Steiner curve), $R=4r$ the
+  astroid; outside, $R=r$ gives the cardioid and $R=2r$ the nephroid.
+\item $R=2r$ (inside): the wheel centre and a pen on the rim move to and
+  fro on a line through the centre, every other point traces an ellipse
+  with semi-axes $r+d$ and $|r-d|$ (Cardano circles, ellipsograph).
+\item $R=r$ (outside): limaçons of Pascal, for $d=r$ the cardioid.
+\item $d=0$: a circle of radius $R\mp r$.
+\item Double generation: the hypotrochoid with $(R,r,d)$ has the same
+  shape as the one with $\bigl(R,\,R-r,\,\frac{r(R-r)}{d}\bigr)$, scaled by
+  the factor $d/r$. For $d=r$ (hypocycloids) the wheels with $r$ and $R-r$
+  therefore produce the same curve.
+\end{itemize}
+
+\subsection{The gears}
+The teeth are drawn in a simplified way as trapezoids: addendum $m$,
+dedendum $1.25\,m$, tooth thickness on the pitch circle half a pitch
+$\frac{\pi m}{2}$, flanks inclined by the pressure angle $\alpha$. The
+wheel is turned so that at the point of contact a gap of the wheel always
+faces a tooth of the ring; because the pitch circles roll without slipping,
+this stays so while rolling. The holes lie on a spiral: hole $k$ has the
+distance $d_k=0.85\,(r-1.25\,m)\bigl(1-\frac{k}{9.5}\bigr)$ and is turned
+by $-40^\circ\cdot k$.
+
+\section{The title picture}
+The title picture consists of three calls of \cs{spirograph}: the rainbow
+curve with ring, wheel and pen (hole~2), the same pair of gears with
+hole~7 in blue, and an epitrochoid with two holes at the bottom right. The
+ring has $Z_1=105$ teeth, the wheel $Z_2=40$; their gcd is~5, so the curve
+needs $8$ turns and has $21$ lobes.
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+\spirograph[ring teeth=105, wheel teeth=40, hole=2, start=-30,
+  rainbow=150, line width=0.5pt, show ring, show wheel, show pen,
+  ring/.style={fill=hhgymblau!12, draw=hhgymblau!70},
+  wheel/.style={fill=hhgymblau!25, draw=hhgymblau}]
+\spirograph[ring teeth=105, wheel teeth=40, hole=7, start=-30,
+  hhgymblau, line width=0.4pt]
+\spirograph[outside, ring teeth=30, wheel teeth=18, holes={0,3},
+  at={(5.2,-6.1)}, colors={hhgymblau, orange!80!black},
+  show ring, ring/.style={fill=hhgymblau!15, draw=hhgymblau!70}]
+\end{tikzpicture}
+\end{tkzexample}
+The title page shows the same picture with \texttt{scale=0.9}. The colour
+\texttt{hhgymblau} (RGB 20,120,160) is the base colour of the
+\textsf{tikz-hhgym} collection.
+
+\section{Gallery}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spirograph[ring teeth=150, wheel teeth=52, hole=0, copies=3,
+    colors={red!70!black, orange, yellow!70!black}, line width=0.3pt]
+  \spirograph[ring teeth=144, wheel teeth=63, hole=3, at={(15.5,0)},
+    rainbow=200, line width=0.35pt]
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spirograph[outside, ring teeth=56, wheel teeth=21, hole=0,
+    fill=teal!20, teal!60!black, even odd rule]
+  \spirograph[ring teeth=105, wheel teeth=30, hole=4, copies=6,
+    copy angle=10, at={(13,0)}, line width=0.3pt, blue!70!black]
+\end{tikzpicture}
+\end{tkzexample}
+
+\section{Comparison with pst-spirograph}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}@{}}
+\toprule
+\textsf{pst-spirograph} & \textsf{tikz-spirograph}\\
+\midrule
+numbers of teeth, module, pressure angle & \texttt{ring teeth}, \texttt{wheel teeth}, \texttt{module}, \texttt{pressure angle}\\
+hole 0 to 8 & \texttt{hole}, \texttt{holes=\{…\}}, \texttt{pen}, \texttt{pen angle}\\
+start angle, end angle of the wheel & \texttt{start}, \texttt{turns} (\texttt{auto} closes the curve)\\
+inside/outside & \texttt{inside}, \texttt{outside}, also \texttt{rack}\\
+contact circles & \texttt{show circles}\\
+--- & \texttt{snapshot}, \texttt{copies}, \texttt{colors}, \texttt{rainbow}, \cs{trochoid}, \cs{spirogear}, \cs{spirographvalue}\\
+\bottomrule
+\end{tabular}
+
+\section{License}
+LaTeX Project Public License, version~1.3c or later.
+\end{document}

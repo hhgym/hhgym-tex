@@ -1,0 +1,41 @@
+# tikz-solids 0.1
+
+Räumliche Körper mit TikZ und luadraw, in der Art von pst-solides3d, aber
+ohne PSTricks-Code und ohne PSTricks-Namen.
+
+- Umgebung `solidscene` (Blickrichtung, Zentralprojektion, Licht mit
+  Lambert-Schattierung und Glanzlicht, verdeckte Kanten gestrichelt/aus).
+- `\solid{typ}`: Würfel, Quader, Spat, Keil, platonische und archimedische
+  Körper, Prismen, Antiprismen, Pyramiden, Doppelpyramiden,
+  Pyramidenstümpfe, Zylinder, Kegel, Kegelstumpf, Rohr, Kugel, Halbkugel,
+  Kugelkappe, Torus, geodätische Kugel, Rotationskörper (r(z) oder Profil),
+  Flächen z=f(x,y), Parameterflächen, Sattel, eigene Ecken/Flächen,
+  OBJ/OFF-Dateien. Eckennamen, Färbung nach Flächentyp/-nummer.
+- Abwandlungen: Dual, Ecken abschneiden, Kanten brechen, Pyramiden
+  aufsetzen, Gerüst (Rahmen), Flächen entfernen, Aufklappen.
+- `\solidCut`: ebene Schnitte (Ebene als Gleichung, drei Punkte oder Punkt +
+  Normale), Teil behalten/abheben, Schnittfläche gefärbt und benannt,
+  Werte (Schnittfläche, Volumen beider Teile).
+- Weitere Objekte: `\solidPlane`, `\solidPoint`, `\solidPath`,
+  `\solidCurve`, `\solidCircle`, `\solidRightAngle`, `\solidLabel`,
+  `\solidFaceText`, `\solidAxes`, `\solidTikz`; Verdeckung beachtet.
+- `\solidNet`: Netze mit Klebelaschen, Faltlinien, Nummern.
+- `\solidValue`/`\solidNumber`: Ecken, Kanten, Flächen, Euler, Oberfläche,
+  Volumen.
+- Lua-Schnittstelle `require('tikz-solids')` für eigene luadraw-Grafiken.
+
+Übersetzen: nur `lualatex`. Benötigt luadraw ab Version 3.8
+(https://github.com/pfradin/luadraw; falls nicht in der TeX-Distribution:
+Inhalt von `files/` nach `~/texmf/tex/lualatex/luadraw/` kopieren).
+Jede Szene wird in `\jobname-sol<n>.tkz` zwischengespeichert (MD5-Prüfung)
+und nur bei Änderungen neu berechnet; Paketoption `recompute` erzwingt das.
+Kleine Szenen zeichnet luadraw exakt, große (über 400 Flächen) ein schneller
+eigener Maleralgorithmus.
+
+Dateien: tikz-solids.sty, tikz-solids.lua, Doku deutsch
+(tikz-solids-doc.tex/.pdf) und englisch (tikz-solids-doc-en.tex/.pdf) mit
+gemeinsamem Inhalt tikz-solids-doc-body.tex, Titelseite
+tikz-solids-doc-title.tex und Titelbild tikz-solids-doc-titlepic.tex,
+hhgym-doc.sty (nur für die Doku).
+
+Lizenz: LPPL 1.3c oder später.
