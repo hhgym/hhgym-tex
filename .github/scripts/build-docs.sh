@@ -21,7 +21,7 @@ for tex in "$pkg"-doc-[a-z][a-z].tex; do
   base="${tex%.tex}"
   echo "::group::$pkg/$tex"
   if latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error \
-       -max_repeat=8 "$tex" 2>&1 | tee "$base.latexmk.txt"; then
+       -e '$max_repeat=8' "$tex" 2>&1 | tee "$base.latexmk.txt"; then
     echo "::endgroup::"
     continue
   fi
