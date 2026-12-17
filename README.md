@@ -27,6 +27,13 @@ Jeder Ordner enthält das Paket (`.sty`, ggf. `.lua` und Datendateien), die
 Dokumentation als PDF (deutsch `-doc-de.pdf`, teils auch englisch `-doc-en.pdf`) mit ihren
 Quellen und eine README.
 
+Die Dokumentations-PDFs baut GitHub Actions bei jedem Push auf `main`
+automatisch mit LuaLaTeX (Workflow [`docs.yml`](.github/workflows/docs.yml)):
+neu gebaut werden die geänderten Pakete und alle Pakete, die sie laden; die
+fertigen PDFs committet der Workflow ins Repository. Über „Run workflow“ im
+Reiter *Actions* lassen sich alle (oder ausgewählte) Dokumentationen von Hand
+neu bauen.
+
 ## Installation
 
 Das Repository (oder einzelne Paketordner) in den persönlichen TeX-Baum legen,

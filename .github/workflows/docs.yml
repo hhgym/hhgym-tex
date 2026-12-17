@@ -1,0 +1,119 @@
+# Baut die Dokumentations-PDFs mit LuaLaTeX und legt sie ins Repository.
+# Bei einem Push auf main werden nur die Pakete gebaut, deren Quellen sich
+# geaendert haben, sowie Pakete, die diese laden (z. B. hhgym-doc -> alle,
+# tikz-sphere -> tikz-eqhz). Von Hand gestartet werden alle gebaut.
+name: Dokumentation bauen
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.pdf', '**.md', 'LICENSE', '.gitignore']
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Paketordner, durch Leerzeichen getrennt (leer = alle)'
+        required: false
+        default: ''
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+      epoch: ${{ steps.plan.outputs.epoch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          INPUT: ${{ github.event.inputs.packages }}
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            if [ -n "$INPUT" ]; then
+              pk=$(printf '%s\n' $INPUT | jq -R . | jq -cs .)
+            else
+              pk=$(.github/scripts/plan-docs.sh all)
+            fi
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            pk=$(.github/scripts/plan-docs.sh "$BEFORE" "$AFTER")
+          else
+            pk=$(.github/scripts/plan-docs.sh all)
+          fi
+          echo "Zu bauen: $pk"
+          echo "packages=$pk" >> "$GITHUB_OUTPUT"
+          echo "epoch=$(git log -1 --format=%ct)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.packages != '[]'
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.plan.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: LuaLaTeX
+        env:
+          SOURCE_DATE_EPOCH: ${{ needs.plan.outputs.epoch }}
+        run: |
+          lualatex --version | head -1
+          .github/scripts/build-docs.sh "${{ matrix.package }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: doc-${{ matrix.package }}
+          path: |
+            ${{ matrix.package }}/${{ matrix.package }}-doc-??.pdf
+            ${{ matrix.package }}/${{ matrix.package }}-doc-??.log
+          if-no-files-found: warn
+
+  commit:
+    needs: [plan, build]
+    # auch wenn einzelne Pakete scheitern: die gelungenen PDFs uebernehmen
+    if: always() && needs.plan.outputs.packages != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: _docs
+          pattern: doc-*
+      - name: PDFs uebernehmen und committen
+        run: |
+          shopt -s nullglob
+          for dir in _docs/doc-*; do
+            pkg=${dir#_docs/doc-}
+            for pdf in "$dir"/*.pdf; do cp "$pdf" "$pkg/"; done
+          done
+          rm -rf _docs
+          git config user.name hhgym-berlin
+          git config user.email 50577548+hhgym-berlin@users.noreply.github.com
+          git add -- '*/*-doc-??.pdf'
+          if git diff --cached --quiet; then
+            echo "Keine geaenderten PDFs."
+            exit 0
+          fi
+          git commit -m "Dokumentations-PDFs neu gebaut [skip ci]"
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
+      - name: Fehlgeschlagene Pakete melden
+        if: needs.build.result == 'failure'
+        run: |
+          echo "::error::Mindestens eine Dokumentation liess sich nicht bauen (Log im Artefakt doc-<paket>)."
+          exit 1
