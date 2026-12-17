@@ -3,6 +3,9 @@
 # Aufruf aus der Wurzel des Repositorys: build-docs.sh <paketordner>
 # Scheitert eine Doku, wird ihr PDF geloescht (damit kein halbes PDF committet wird)
 # und das Ende von Log und latexmk-Ausgabe als Annotation gemeldet.
+# luadraw schreibt seine Bilder (_luadraw/*.tkz) im selben Lauf, der sie
+# einbindet, teils bei jedem Lauf neu; latexmk soll deshalb ihretwegen nicht
+# erneut uebersetzen (sonst wird die Doku nie stabil).
 set -uo pipefail
 pkg="$1"
 root="$(pwd)"
@@ -21,7 +24,7 @@ for tex in "$pkg"-doc-[a-z][a-z].tex; do
   base="${tex%.tex}"
   echo "::group::$pkg/$tex"
   if latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error \
-       -e '$max_repeat=8' "$tex" 2>&1 | tee "$base.latexmk.txt"; then
+       -e '$max_repeat=8' -e '$hash_calc_ignore_pattern{"tkz"} = ".";' "$tex" 2>&1 | tee "$base.latexmk.txt"; then
     echo "::endgroup::"
     continue
   fi
