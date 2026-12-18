@@ -21,6 +21,7 @@ meisten Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [tikz-solids](tikz-solids/) | 0.1 | Räumliche Körper mit Licht und Schattierung auf Basis von luadraw (nur LuaLaTeX) | pst-solides3d |
 | [tikz-sphere](tikz-sphere/) | 0.1 | Sphärische Geometrie: Groß- und Kleinkreise, Dreiecke, Gradnetze | – |
 | [tikz-spirograph](tikz-spirograph/) | 0.1 | Spirograph-Kurven (Hypo-, Epi-, Trochoiden) mit Zahnrädern | pst-spirograph |
+| [hhgym-base](hhgym-base/) | 0.1 | Gemeinsame Basis: TeX-Lua-Brücke mit Cache, Lua-Module für Optionen, Vektoren, komplexe Zahlen, PNG | – |
 | [hhgym-doc](hhgym-doc/) | 1.1 | Gemeinsames Layout aller Dokumentationen (Klasse tkz-doc) | – |
 
 Jeder Ordner enthält das Paket (`.sty`, ggf. `.lua` und Datendateien), die
@@ -43,8 +44,8 @@ z. B.
 git clone https://github.com/hhgym/tikz-hhgym.git "$(kpsewhich -var-value TEXMFHOME)/tex/latex/tikz-hhgym"
 ```
 
-TeX findet dort alle Dateien, auch über Ordnergrenzen hinweg (tikz-eqhz lädt
-tikz-sphere, die Dokumentationen laden `hhgym-doc.sty`). Bei MiKTeX den Ordner
+TeX findet dort alle Dateien, auch über Ordnergrenzen hinweg (die Pakete laden
+`hhgym-base`, tikz-eqhz lädt tikz-sphere, die Dokumentationen laden `hhgym-doc.sty`). Bei MiKTeX den Ordner
 als eigene Wurzel eintragen und die Dateinamen-Datenbank aktualisieren.
 
 Ohne Installation geht es auch mit Suchpfaden:
@@ -56,6 +57,9 @@ TEXINPUTS=/pfad/zu/tikz-hhgym//: LUAINPUTS=/pfad/zu/tikz-hhgym//: lualatex datei
 ## Voraussetzungen
 
 - TikZ/pgf; tikz-fieldlines zusätzlich tikz-3dplot.
+- Der Ordner `hhgym-base` (in diesem Repository): Alle Pakete außer
+  tikz-solarsystem und tikz-spirograph bauen darauf auf; wer ein Paket
+  einzeln weitergibt, gibt `hhgym-base` mit.
 - tikz-solids und tikz-descriptive brauchen
   [luadraw](https://github.com/pfradin/luadraw) und LuaLaTeX.
 - Dokumentationen: Klasse `tkz-doc` und `hhgym-doc` (in diesem Repository).

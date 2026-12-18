@@ -31,21 +31,11 @@ end
 local INF = math.huge
 
 -- ---------------------------------------------------------------- komplexe Zahlen
-local function C(x, y) return { x, y or 0 } end
-local function cadd(a, b) return { a[1] + b[1], a[2] + b[2] } end
-local function csub(a, b) return { a[1] - b[1], a[2] - b[2] } end
-local function cmul(a, b) return { a[1] * b[1] - a[2] * b[2], a[1] * b[2] + a[2] * b[1] } end
-local function cdiv(a, b)
-  local d = b[1] * b[1] + b[2] * b[2]
-  if d == 0 then return nil end
-  return { (a[1] * b[1] + a[2] * b[2]) / d, (a[2] * b[1] - a[1] * b[2]) / d }
-end
-local function cconj(a) return { a[1], -a[2] } end
-local function cscale(s, a) return { s * a[1], s * a[2] } end
-local function cabs2(a) return a[1] * a[1] + a[2] * a[2] end
-local function cabs(a) return sqrt(a[1] * a[1] + a[2] * a[2]) end
-local function carg(a) return atan2(a[2], a[1]) end
-local function cexpi(t) return { cos(t), sin(t) } end
+local K = require("hhgym-base")
+local Z = require("hhgym-complex")
+local Vec = require("hhgym-vec")
+local C, cadd, csub, cmul, cdiv = Z.new, Z.add, Z.sub, Z.mul, Z.div
+local cconj, cscale, cabs2, cabs, carg, cexpi = Z.conj, Z.scale, Z.abs2, Z.abs, Z.arg, Z.expi
 local ONE, ZERO = C(1, 0), C(0, 0)
 
 -- ---------------------------------------------------------------- Modelle
@@ -73,11 +63,7 @@ local function u2d(w) return cdiv(csub(w, I), cadd(w, I)) end
 
 -- Minkowski-Raum
 local function mdot(a, b) return a[1] * b[1] + a[2] * b[2] - a[3] * b[3] end
-local function cross(a, b)
-  return { a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1] }
-end
-local function vdot(a, b) return a[1] * b[1] + a[2] * b[2] + a[3] * b[3] end
-local function vlin(s, a, t, b) return { s * a[1] + t * b[1], s * a[2] + t * b[2], s * a[3] + t * b[3] } end
+local cross, vdot, vlin = Vec.cross, Vec.dot, Vec.lin
 local function J(a) return { a[1], a[2], -a[3] } end
 
 -- ---------------------------------------------------------------- Isometrien
@@ -219,27 +205,14 @@ local function circleplane(c, r) return J(hv(c)), -cosh(r) end
 local function horoplane(xi, p) local n = hv(xi); return J(n), mdot(hv(p), n) end
 
 -- ---------------------------------------------------------------- Zahlen
-local numenv = {
-  sin = function(x) return sin(x * rad) end, cos = function(x) return cos(x * rad) end,
-  tan = function(x) return math.tan(x * rad) end,
-  asin = function(x) return math.asin(clamp(x)) * deg end,
-  acos = function(x) return math.acos(clamp(x)) * deg end,
-  atan = function(y, x) return x and atan2(y, x) * deg or math.atan(y) * deg end,
-  sinh = sinh, cosh = cosh, tanh = tanh, asinh = asinh, acosh = acosh, atanh = atanh,
-  sqrt = sqrt, abs = abs, exp = exp, ln = log, log = log,
-  pi = pi, e = exp(1), floor = floor, ceil = ceil, min = min, max = max,
-  rad = function(x) return x * rad end, deg = function(x) return x * deg end,
-  inf = INF, infinity = INF,
-}
+-- Ausdruecke werden in Lua ausgewertet, Winkelfunktionen in Grad.
+local numenv = K.mathenv("deg", { sinh = sinh, cosh = cosh, tanh = tanh,
+  asinh = asinh, acosh = acosh, atanh = atanh, inf = INF, infinity = INF })
 local function num(s)
   if type(s) == "number" then return s end
   if s == nil or s == "" then return nil end
-  local f, err = load("return " .. s, "Zahl", "t", numenv)
-  if not f then error("tikz-hyperbolic: Ausdruck '" .. s .. "' nicht lesbar: " .. tostring(err)) end
-  local ok, v = pcall(f)
-  if not ok or type(v) ~= "number" then
-    error("tikz-hyperbolic: Ausdruck '" .. s .. "' ergibt keine Zahl")
-  end
+  local v, err = K.eval(s, numenv)
+  if v == nil then error("tikz-hyperbolic: " .. err) end
   return v
 end
 H.num = num
@@ -247,14 +220,9 @@ H.num = num
 local function fmt(v)
   if v ~= v then v = 0 end
   if v > 1e4 then v = 1e4 elseif v < -1e4 then v = -1e4 end
-  local s = string.format("%.4f", v):gsub("0+$", ""):gsub("%.$", "")
-  if s == "-0" then s = "0" end
-  return s
+  return K.fmt(v)
 end
-local function warn(msg)
-  if texio and texio.write_nl then texio.write_nl("tikz-hyperbolic Warnung: " .. msg)
-  else io.stderr:write("tikz-hyperbolic Warnung: " .. msg .. "\n") end
-end
+local warn = K.warner("tikz-hyperbolic")
 
 -- ---------------------------------------------------------------- Ansicht
 -- V.map(p) -> x, y (cm) oder nil; V.depthok(p) fuer 3D (sichtbar?)

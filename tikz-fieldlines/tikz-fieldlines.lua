@@ -1607,32 +1607,10 @@ local function rgbstyle(r, g, b)
   return string.format("{rgb,1:red,%.3f;green,%.3f;blue,%.3f}", r, g, b)
 end
 
-local crctable
-local function crc32(s)
-  if not crctable then
-    crctable = {}
-    for i = 0, 255 do
-      local c = i
-      for _ = 1, 8 do
-        if c & 1 == 1 then c = 0xEDB88320 ~ (c >> 1) else c = c >> 1 end
-      end
-      crctable[i] = c
-    end
-  end
-  local c = 0xFFFFFFFF
-  for i = 1, #s do c = crctable[(c ~ s:byte(i)) & 0xFF] ~ (c >> 8) end
-  return c ~ 0xFFFFFFFF
-end
-local function pngchunk(typ, data)
-  return string.pack(">I4", #data) .. typ .. data .. string.pack(">I4", crc32(typ .. data))
-end
+-- Zeilen beginnen schon mit dem Filterbyte
+local PNG = require("hhgym-png")
 local function writepng(fname, w, h, rows)
-  local f = assert(io.open(fname, "wb"))
-  f:write("\137PNG\r\n\26\n")
-  f:write(pngchunk("IHDR", string.pack(">I4I4BBBBB", w, h, 8, 6, 0, 0, 0)))
-  f:write(pngchunk("IDAT", zlib.compress(table.concat(rows), 9)))
-  f:write(pngchunk("IEND", ""))
-  f:close()
+  PNG.write(fname, w, h, rows, { alpha = true, filtered = true })
 end
 
 -- Wertebereich fuer Farben

@@ -9,6 +9,8 @@
 --   Z.env: Umgebung fuer Formeln wie 'z^2 + c' (i, exp, log, sin, ...)
 local Z = {}
 local sqrt, exp, log, sin, cos, atan, floor = math.sqrt, math.exp, math.log, math.sin, math.cos, math.atan, math.floor
+local function cosh(x) return (exp(x) + exp(-x)) / 2 end
+local function sinh(x) return (exp(x) - exp(-x)) / 2 end
 
 function Z.new(a, b) return { a, b or 0 } end
 function Z.add(a, b) return { a[1] + b[1], a[2] + b[2] } end
@@ -69,11 +71,17 @@ Cx.__pow = function(p, q)
 end
 Z.cexp, Z.clog = cexp, clog
 
--- Umgebung fuer Formeln
+-- Umgebung fuer Formeln: z^2 + c, exp(i*z), sqrt(z), conj(z), abs(z), re(z), im(z)
 Z.env = setmetatable({
   i = num(0, 1), exp = cexp, log = clog,
-  sin = function(z) z = to(z) return num(sin(z[1]) * math.cosh(z[2]), cos(z[1]) * math.sinh(z[2])) end,
-  cos = function(z) z = to(z) return num(cos(z[1]) * math.cosh(z[2]), -sin(z[1]) * math.sinh(z[2])) end,
+  sin = function(z) z = to(z) return num(sin(z[1]) * cosh(z[2]), cos(z[1]) * sinh(z[2])) end,
+  cos = function(z) z = to(z) return num(cos(z[1]) * cosh(z[2]), -sin(z[1]) * sinh(z[2])) end,
+  sqrt = function(z) return to(z) ^ 0.5 end,
+  conj = function(z) z = to(z) return num(z[1], -z[2]) end,
+  abs = function(z) z = to(z) return num(sqrt(z[1] * z[1] + z[2] * z[2]), 0) end,
+  re = function(z) return num(to(z)[1], 0) end,
+  im = function(z) return num(to(z)[2], 0) end,
+  pi = math.pi,
 }, { __index = math })
 
 return Z

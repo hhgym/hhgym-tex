@@ -19,45 +19,15 @@ DG.values = {}      -- Werte der letzten Szene
 DG.solutions = false
 DG.lang = 'de'
 
-local function warn(msg)
-  texio.write_nl("term and log", "tikz-descriptive warning: " .. msg)
-end
+local warn = require("hhgym-base").warner("tikz-descriptive", "warning")
 DG.warn = warn
 
 ----------------------------------------------------------------------------
 -- Vektoren (Tabellen {x,y,z} bzw. {x,y})
 ----------------------------------------------------------------------------
-local function vadd(a, b) return {a[1] + b[1], a[2] + b[2], a[3] + b[3]} end
-local function vsub(a, b) return {a[1] - b[1], a[2] - b[2], a[3] - b[3]} end
-local function vmul(k, a) return {k * a[1], k * a[2], k * a[3]} end
-local function vdot(a, b) return a[1] * b[1] + a[2] * b[2] + a[3] * b[3] end
-local function vcross(a, b)
-  return {a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1]}
-end
-local function vnorm(a) return sqrt(vdot(a, a)) end
-local function vunit(a)
-  local n = vnorm(a)
-  if n < 1e-15 then return {0, 0, 0} end
-  return {a[1] / n, a[2] / n, a[3] / n}
-end
-local function vcopy(a) return {a[1], a[2], a[3]} end
-local function vlerp(a, b, t) return {a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2]), a[3] + t * (b[3] - a[3])} end
-local function newell(L)
-  local n = {0, 0, 0}
-  for i = 1, #L do
-    local a, b = L[i], L[i % #L + 1]
-    n[1] = n[1] + (a[2] - b[2]) * (a[3] + b[3])
-    n[2] = n[2] + (a[3] - b[3]) * (a[1] + b[1])
-    n[3] = n[3] + (a[1] - b[1]) * (a[2] + b[2])
-  end
-  return n
-end
-local function centroid3(L)
-  local c = {0, 0, 0}
-  for _, p in ipairs(L) do c[1] = c[1] + p[1]; c[2] = c[2] + p[2]; c[3] = c[3] + p[3] end
-  local n = #L
-  return {c[1] / n, c[2] / n, c[3] / n}
-end
+local Vec = require("hhgym-vec")
+local vadd, vsub, vmul, vdot, vcross, vnorm = Vec.add, Vec.sub, Vec.scale, Vec.dot, Vec.cross, Vec.norm
+local vunit, vcopy, vlerp, newell, centroid3 = Vec.unit0, Vec.copy, Vec.lerp, Vec.newell, Vec.centroid
 DG.vec = {add = vadd, sub = vsub, mul = vmul, dot = vdot, cross = vcross, norm = vnorm, unit = vunit}
 
 -- 2D
@@ -198,35 +168,8 @@ end
 ----------------------------------------------------------------------------
 -- Zeichenketten, Schluessel, Zahlen
 ----------------------------------------------------------------------------
-local function trim(s) return (tostring(s):gsub("^%s+", ""):gsub("%s+$", "")) end
-local function splittop(s, sep)
-  local out, depth, start = {}, 0, 1
-  for i = 1, #s do
-    local c = s:sub(i, i)
-    if c == '{' or c == '(' or c == '[' then depth = depth + 1
-    elseif c == '}' or c == ')' or c == ']' then depth = depth - 1
-    elseif c == sep and depth == 0 then
-      out[#out + 1] = s:sub(start, i - 1); start = i + 1
-    end
-  end
-  out[#out + 1] = s:sub(start)
-  return out
-end
-local function stripbraces(s)
-  s = trim(s or "")
-  while s:sub(1, 1) == '{' and s:sub(-1) == '}' do
-    local depth = 0
-    local whole = true
-    for i = 1, #s do
-      local c = s:sub(i, i)
-      if c == '{' then depth = depth + 1 elseif c == '}' then depth = depth - 1 end
-      if depth == 0 and i < #s then whole = false; break end
-    end
-    if not whole then break end
-    s = trim(s:sub(2, -2))
-  end
-  return s
-end
+local K = require("hhgym-base")
+local trim, splittop, stripbraces = K.trim, K.splittop, K.stripbraces
 DG.stripbraces = stripbraces
 local function normkey(k) return (trim(k):gsub("%s+", " ")) end
 local function parsekeys(s, o)
@@ -265,15 +208,8 @@ mathenv.e = math.exp(1)
 
 local function num(v, default)
   if v == nil or v == true then return default end
-  if type(v) == "number" then return v end
-  v = stripbraces(v)
-  local n = tonumber(v)
-  if n then return n end
-  local f = load("return " .. v, "expr", "t", mathenv)
-  if f then
-    local ok, r = pcall(f)
-    if ok and type(r) == "number" then return r end
-  end
+  local r = K.eval(v, mathenv)
+  if r then return r end
   warn("cannot read number '" .. tostring(v) .. "'")
   return default
 end
@@ -305,13 +241,7 @@ local function namelist(s)
   end
   return L
 end
-local function fmt(x)
-  if x ~= x then x = 0 end
-  local s = string.format("%.4f", x)
-  s = s:gsub("0+$", ""):gsub("%.$", "")
-  if s == "-0" then s = "0" end
-  return s
-end
+local fmt = K.fmt
 DG.fmt = fmt
 
 -- Punktlisten: "(1,2) (3,4)" oder "1,2; 3,4" oder "{1,2},{3,4}"

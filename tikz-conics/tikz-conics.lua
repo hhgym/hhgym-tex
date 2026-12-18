@@ -25,95 +25,18 @@ local huge = math.huge
 local warnings = {}
 local function warn(s) warnings[#warnings+1] = s end
 
-local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
-
--- an Kommas der obersten Ebene trennen ({}, (), [] werden beachtet)
-local function split_top(s, sep)
-  sep = sep or ","
-  local out, depth, cur = {}, 0, {}
-  for i = 1, #s do
-    local ch = s:sub(i, i)
-    if ch == "{" or ch == "(" or ch == "[" then depth = depth + 1
-    elseif ch == "}" or ch == ")" or ch == "]" then depth = depth - 1 end
-    if ch == sep and depth == 0 then
-      out[#out+1] = table.concat(cur); cur = {}
-    else cur[#cur+1] = ch end
-  end
-  out[#out+1] = table.concat(cur)
-  return out
-end
-
-local function strip_braces(s)
-  s = trim(s)
-  while s:sub(1,1) == "{" and s:sub(-1) == "}" do
-    -- nur entfernen, wenn die Klammern zusammengehoeren
-    local depth, ok = 0, true
-    for i = 1, #s do
-      local ch = s:sub(i,i)
-      if ch == "{" then depth = depth + 1 elseif ch == "}" then depth = depth - 1 end
-      if depth == 0 and i < #s then ok = false; break end
-    end
-    if not ok then break end
-    s = trim(s:sub(2, -2))
-  end
-  return s
-end
-
--- Optionen "a=1, b={x,y}, flag" -> Objekt mit map (letzter Wert gilt) und order
-local function parse_opts(str)
-  local O = { map = {}, order = {} }
-  if not str then return O end
-  for _, item in ipairs(split_top(str)) do
-    item = trim(item)
-    if item ~= "" then
-      local depth, eq = 0, nil
-      for i = 1, #item do
-        local ch = item:sub(i,i)
-        if ch == "{" or ch == "(" or ch == "[" then depth = depth + 1
-        elseif ch == "}" or ch == ")" or ch == "]" then depth = depth - 1
-        elseif ch == "=" and depth == 0 then eq = i; break end
-      end
-      local k, v
-      if eq then k = trim(item:sub(1, eq-1)); v = strip_braces(item:sub(eq+1))
-      else k = item; v = nil end
-      k = k:gsub("%s+", " ")
-      O.map[k] = v == nil and true or v
-      O.order[#O.order+1] = { k = k, v = v, raw = item }
-    end
-  end
-  return O
-end
+local K = require("hhgym-base")
+local Vec = require("hhgym-vec")
+local trim, split_top, strip_braces, parse_opts = K.trim, K.splittop, K.stripbraces, K.parse
 
 -- Rechnen mit Ausdruecken (Winkel in Grad wie in TikZ)
-local mathenv = {
-  sqrt = math.sqrt, abs = math.abs, exp = math.exp, ln = math.log,
-  log = math.log, pi = math.pi, e = math.exp(1),
-  sin = function(x) return math.sin(math.rad(x)) end,
-  cos = function(x) return math.cos(math.rad(x)) end,
-  tan = function(x) return math.tan(math.rad(x)) end,
-  asin = function(x) return math.deg(math.asin(x)) end,
-  acos = function(x) return math.deg(math.acos(x)) end,
-  atan = function(x) return math.deg(math.atan(x)) end,
-  atan2 = function(y, x) return math.deg(math.atan(y, x)) end,
-  sinh = function(x) return (math.exp(x) - math.exp(-x)) / 2 end,
-  cosh = function(x) return (math.exp(x) + math.exp(-x)) / 2 end,
-  tanh = function(x) local a, b = math.exp(x), math.exp(-x) return (a-b)/(a+b) end,
-  rad = math.rad, deg = math.deg, floor = math.floor, ceil = math.ceil,
-  min = math.min, max = math.max, mod = math.fmod,
-  pow = function(a, b) return a ^ b end,
-  sign = function(x) return x > 0 and 1 or (x < 0 and -1 or 0) end,
-}
+local mathenv = K.degenv
 local function num(v, default)
   if v == nil or v == true then return default end
   v = trim(tostring(v))
   if v == "" then return default end
-  local x = tonumber(v)
+  local x, err = K.eval(v, mathenv)
   if x then return x end
-  local f = load("return " .. v, "expr", "t", mathenv)
-  if f then
-    local ok, r = pcall(f)
-    if ok and type(r) == "number" then return r end
-  end
   warn("Ausdruck '" .. v .. "' nicht auswertbar")
   return default
 end
@@ -144,13 +67,7 @@ local function pointlist(v)
   return out
 end
 
-local function bool(v, default)
-  if v == nil then return default end
-  if v == true then return true end
-  local s = trim(tostring(v))
-  if s == "false" or s == "none" or s == "no" or s == "0" then return false end
-  return true
-end
+local bool = K.bool
 
 -- Wert einer Anzeige-Option: nil/false -> aus; true -> an; sonst Stil
 local function showopt(v)
@@ -162,13 +79,7 @@ local function showopt(v)
   return s
 end
 
-local function fmt(x)
-  if x ~= x then x = 0 end
-  local s = string.format("%.4f", x)
-  s = s:gsub("0+$", ""):gsub("%.$", "")
-  if s == "-0" then s = "0" end
-  return s
-end
+local fmt = K.fmt
 local function fmt3(x)
   if x ~= x then x = 0 end
   local s = string.format("%.3f", x)
@@ -178,44 +89,14 @@ end
 
 -- Vektoren (3D)
 local function v3(x, y, z) return { x or 0, y or 0, z or 0 } end
-local function add(a, b) return { a[1]+b[1], a[2]+b[2], (a[3] or 0)+(b[3] or 0) } end
-local function sub(a, b) return { a[1]-b[1], a[2]-b[2], (a[3] or 0)-(b[3] or 0) } end
-local function mul(a, s) return { a[1]*s, a[2]*s, (a[3] or 0)*s } end
-local function dot(a, b) return a[1]*b[1] + a[2]*b[2] + (a[3] or 0)*(b[3] or 0) end
-local function cross(a, b)
-  return { a[2]*b[3]-a[3]*b[2], a[3]*b[1]-a[1]*b[3], a[1]*b[2]-a[2]*b[1] }
-end
-local function norm(a) return sqrt(dot(a, a)) end
+local add, sub, dot, cross, norm = Vec.add, Vec.sub, Vec.dot, Vec.cross, Vec.norm
+local function mul(a, s) return Vec.scale(s, a) end
 local function unit(a) local n = norm(a) if n < 1e-15 then return v3(0,0,0) end return mul(a, 1/n) end
 local function lerp(a, b, s) return add(a, mul(sub(b, a), s)) end
 
 -- 3x3-Matrizen
-local function matmul(A, B)
-  local R = {}
-  for i = 1, 3 do R[i] = {} for j = 1, 3 do
-    local s = 0 for k = 1, 3 do s = s + A[i][k]*B[k][j] end R[i][j] = s end end
-  return R
-end
-local function transpose(A)
-  return { {A[1][1],A[2][1],A[3][1]}, {A[1][2],A[2][2],A[3][2]}, {A[1][3],A[2][3],A[3][3]} }
-end
-local function matvec(A, v)
-  return { A[1][1]*v[1]+A[1][2]*v[2]+A[1][3]*v[3],
-           A[2][1]*v[1]+A[2][2]*v[2]+A[2][3]*v[3],
-           A[3][1]*v[1]+A[3][2]*v[2]+A[3][3]*v[3] }
-end
-local function det3(A)
-  return A[1][1]*(A[2][2]*A[3][3]-A[2][3]*A[3][2])
-       - A[1][2]*(A[2][1]*A[3][3]-A[2][3]*A[3][1])
-       + A[1][3]*(A[2][1]*A[3][2]-A[2][2]*A[3][1])
-end
-local function rotmatrix(rx, ry, rz)
-  local cx, sx, cy, sy, cz, sz = cos(rad(rx)), sin(rad(rx)), cos(rad(ry)), sin(rad(ry)), cos(rad(rz)), sin(rad(rz))
-  local Rx = { {1,0,0}, {0,cx,-sx}, {0,sx,cx} }
-  local Ry = { {cy,0,sy}, {0,1,0}, {-sy,0,cy} }
-  local Rz = { {cz,-sz,0}, {sz,cz,0}, {0,0,1} }
-  return matmul(Rz, matmul(Ry, Rx))
-end
+local matmul, transpose, matvec, det3 = Vec.matmul, Vec.transpose, Vec.matvec, Vec.det
+local rotmatrix = Vec.rotxyz
 
 -- Ausgabe
 local out = {}

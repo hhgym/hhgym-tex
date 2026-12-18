@@ -27,9 +27,7 @@ S.registry = {}    -- benannte Koerper (fuer Netze ausserhalb der Szene)
 local floor, sqrt, abs, cos, sin, pi = math.floor, math.sqrt, math.abs, math.cos, math.sin, math.pi
 local unpack = table.unpack or unpack
 
-local function warn(msg)
-  texio.write_nl("term and log", "tikz-solids warning: " .. msg)
-end
+local warn = require("hhgym-base").warner("tikz-solids", "warning")
 S.warn = warn
 
 ----------------------------------------------------------------------------
@@ -74,45 +72,22 @@ S.vec = {add = add, sub = sub, mul = mul, dot = dot, cross = cross, norm = norm,
 ----------------------------------------------------------------------------
 -- Zerlegen der Optionen
 ----------------------------------------------------------------------------
-local function trim(s) return (tostring(s):gsub("^%s+", ""):gsub("%s+$", "")) end
+local K = require("hhgym-base")
+local trim = K.trim
 
--- teilt an Kommas der obersten Ebene ({}, (), [] werden respektiert)
+-- teilt an Kommas der obersten Ebene ({}, (), [] werden respektiert);
+-- Teile ohne Leerraum am Rand, leere Teile entfallen
 local function splitlist(s, sep)
-  sep = sep or ","
-  local out, depth, cur = {}, 0, {}
-  s = s or ""
-  for ch in s:gmatch(".") do
-    if ch == "{" or ch == "(" or ch == "[" then depth = depth + 1
-    elseif ch == "}" or ch == ")" or ch == "]" then depth = depth - 1 end
-    if ch == sep and depth == 0 then
-      out[#out + 1] = trim(table.concat(cur)); cur = {}
-    else
-      cur[#cur + 1] = ch
-    end
-  end
-  local last = trim(table.concat(cur))
-  if last ~= "" or #out > 0 then out[#out + 1] = last end
   local res = {}
-  for _, v in ipairs(out) do if v ~= "" then res[#res + 1] = v end end
+  for _, v in ipairs(K.splittop(s or "", sep or ",")) do
+    v = trim(v)
+    if v ~= "" then res[#res + 1] = v end
+  end
   return res
 end
 S.splitlist = splitlist
 
-local function stripbraces(s)
-  s = trim(s)
-  while s:sub(1, 1) == "{" and s:sub(-1) == "}" do
-    -- nur entfernen, wenn die Klammern zusammengehoeren
-    local depth, ok = 0, true
-    for i = 1, #s do
-      local c = s:sub(i, i)
-      if c == "{" then depth = depth + 1 elseif c == "}" then depth = depth - 1 end
-      if depth == 0 and i < #s then ok = false; break end
-    end
-    if not ok then break end
-    s = trim(s:sub(2, -2))
-  end
-  return s
-end
+local stripbraces = K.stripbraces
 S.stripbraces = stripbraces
 
 local function normkey(k)

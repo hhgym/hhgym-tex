@@ -20,19 +20,16 @@ local rad = pi / 180
 local warnings = {}
 local function warn(s) warnings[#warnings + 1] = s end
 
-local mathenv = setmetatable({phi = (1 + sqrt(5)) / 2, e = exp(1)}, {__index = math})
+local K = require('hhgym-base')
+local Z = require('hhgym-complex')
+local PNG = require('hhgym-png')
+local mathenv = setmetatable(K.mathenv('rad'), {__index = math})
 
 -- Zahl oder einfacher Ausdruck ('360/7', 'sqrt(2)/2')
 local function num(v, d)
   if v == nil or v == '' then return d end
-  if type(v) == 'number' then return v end
-  local n = tonumber(v)
-  if n then return n end
-  local f = load('return ' .. v, 'expr', 't', mathenv)
-  if f then
-    local ok, r = pcall(f)
-    if ok and type(r) == 'number' then return r end
-  end
+  local r = K.eval(v, mathenv)
+  if r then return r end
   warn('Zahl erwartet: ' .. tostring(v))
   return d
 end
@@ -264,37 +261,10 @@ end
 ---------------------------------------------------------------------------
 -- PNG
 ---------------------------------------------------------------------------
-local crctable
-local function crc32(s)
-  if not crctable then
-    crctable = {}
-    for i = 0, 255 do
-      local c = i
-      for _ = 1, 8 do
-        if c & 1 == 1 then c = 0xEDB88320 ~ (c >> 1) else c = c >> 1 end
-      end
-      crctable[i] = c
-    end
-  end
-  local c = 0xFFFFFFFF
-  for i = 1, #s do c = crctable[(c ~ s:byte(i)) & 0xFF] ~ (c >> 8) end
-  return c ~ 0xFFFFFFFF
-end
-local function pngchunk(typ, data)
-  return string.pack('>I4', #data) .. typ .. data .. string.pack('>I4', crc32(typ .. data))
-end
--- rows: Zeilen ohne Filterbyte; alpha: RGBA statt RGB
 local function writepng(fname, wd, ht, rows, alpha)
-  local f = assert(io.open(fname, 'wb'))
-  f:write('\137PNG\r\n\26\n')
-  f:write(pngchunk('IHDR', string.pack('>I4I4BBBBB', wd, ht, 8, alpha and 6 or 2, 0, 0, 0)))
-  local raw = {}
-  for i = 1, #rows do raw[i] = '\0' .. rows[i] end
-  f:write(pngchunk('IDAT', zlib.compress(concat(raw), 9)))
-  f:write(pngchunk('IEND', ''))
-  f:close()
+  PNG.write(fname, wd, ht, rows, {alpha = alpha})
 end
-local function to255(x) x = floor(x * 255 + 0.5); return x < 0 and 0 or (x > 255 and 255 or x) end
+local to255 = PNG.byte
 
 local function image(P, file, x0, y0, x1, y1)
   if P.at and P.at ~= '' then
@@ -310,50 +280,7 @@ end
 ---------------------------------------------------------------------------
 -- Komplexe Zahlen fuer eigene Formeln
 ---------------------------------------------------------------------------
-local Cx = {}
-Cx.__index = Cx
-local function cx(a, b) return setmetatable({a, b or 0}, Cx) end
-local function tocx(v) if type(v) == 'number' then return cx(v, 0) end return v end
-Cx.__add = function(p, q) p, q = tocx(p), tocx(q) return cx(p[1] + q[1], p[2] + q[2]) end
-Cx.__sub = function(p, q) p, q = tocx(p), tocx(q) return cx(p[1] - q[1], p[2] - q[2]) end
-Cx.__unm = function(p) return cx(-p[1], -p[2]) end
-Cx.__mul = function(p, q)
-  p, q = tocx(p), tocx(q)
-  return cx(p[1] * q[1] - p[2] * q[2], p[1] * q[2] + p[2] * q[1])
-end
-Cx.__div = function(p, q)
-  p, q = tocx(p), tocx(q)
-  local d = q[1] * q[1] + q[2] * q[2]
-  if d == 0 then return cx(1e300, 0) end
-  return cx((p[1] * q[1] + p[2] * q[2]) / d, (p[2] * q[1] - p[1] * q[2]) / d)
-end
-local function cexp(z) z = tocx(z) local e = exp(z[1]) return cx(e * cos(z[2]), e * sin(z[2])) end
-local function clog(z) z = tocx(z) return cx(0.5 * log(z[1] * z[1] + z[2] * z[2]), atan(z[2], z[1])) end
-Cx.__pow = function(p, q)
-  p = tocx(p)
-  if type(q) == 'number' and q == floor(q) and q >= 0 and q <= 64 then
-    local r = cx(1, 0)
-    for _ = 1, q do r = r * p end
-    return r
-  end
-  if p[1] == 0 and p[2] == 0 then return cx(0, 0) end
-  return cexp(clog(p) * q)
-end
-local cxenv = setmetatable({
-  i = cx(0, 1), exp = cexp, log = clog,
-  sin = function(z) z = tocx(z) return cx(sin(z[1]) * math.cosh(z[2]), cos(z[1]) * math.sinh(z[2])) end,
-  cos = function(z) z = tocx(z) return cx(cos(z[1]) * math.cosh(z[2]), -sin(z[1]) * math.sinh(z[2])) end,
-  sqrt = function(z) return tocx(z) ^ 0.5 end,
-  conj = function(z) z = tocx(z) return cx(z[1], -z[2]) end,
-  abs = function(z) z = tocx(z) return cx(sqrt(z[1] * z[1] + z[2] * z[2]), 0) end,
-  re = function(z) return cx(tocx(z)[1], 0) end,
-  im = function(z) return cx(tocx(z)[2], 0) end,
-  pi = pi,
-}, {__index = math})
-if not math.cosh then
-  math.cosh = function(x) return (exp(x) + exp(-x)) / 2 end
-  math.sinh = function(x) return (exp(x) - exp(-x)) / 2 end
-end
+local cx, tocx, cxenv = Z.num, Z.tonum, Z.env
 
 ---------------------------------------------------------------------------
 -- Fluchtzeit-Fraktale (Mandelbrot, Julia, ...)

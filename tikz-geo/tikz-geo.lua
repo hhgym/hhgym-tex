@@ -953,7 +953,7 @@ local function parseangle(s)
   local val = (parts[1] or 0) + (parts[2] or 0) / 60 + (parts[3] or 0) / 3600
   return sign * neg * val
 end
-local function trim(s) return (s:gsub('^%s+', ''):gsub('%s+$', '')) end
+local trim = require('hhgym-base').trim
 -- Liste von Namen: Trenner ';' oder ','
 local function splitnames(s)
   if type(s) == 'table' then return s end

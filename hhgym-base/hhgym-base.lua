@@ -147,13 +147,14 @@ function K.fmt(x, digits)
   return s
 end
 
--- Warnungen ins Log (unter texlua auf stderr)
-function K.warner(pkg)
+-- Warnungen ins Log (unter texlua auf stderr); label Vorgabe "Warnung"
+function K.warner(pkg, label)
+  local head = pkg .. " " .. (label or "Warnung") .. ": "
   return function(msg)
     if texio and texio.write_nl then
-      texio.write_nl("term and log", pkg .. " Warnung: " .. msg)
+      texio.write_nl("term and log", head .. msg)
     else
-      io.stderr:write(pkg .. " Warnung: " .. msg .. "\n")
+      io.stderr:write(head .. msg .. "\n")
     end
   end
 end
