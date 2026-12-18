@@ -5,7 +5,7 @@ tikz-sphere (benötigt tikz-sphere.sty und tikz-sphere.lua aus dem Ordner
 `../tikz-sphere`).
 Neu: automatische Beschriftung, Lua-Rechnung, mehrere Sterne, Tagesbahnen mit
 Auf-/Untergang und Kulmination, Bögen für Höhe/Azimut/Stundenwinkel, Ekliptik,
-Zentralprojektion, halb durchsichtige Rückseite, Umgebung celestialsphere.
+Zentralprojektion, halb durchsichtige Rückseite, Umgebung celestialscene.
 Keine PSTricks-Namen mehr.
 
 Übersetzen: lualatex oder pdflatex -shell-escape.

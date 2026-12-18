@@ -20,7 +20,7 @@ ohne PSTricks-Code und ohne PSTricks-Namen.
   `\solidCurve`, `\solidCircle`, `\solidRightAngle`, `\solidLabel`,
   `\solidFaceText`, `\solidAxes`, `\solidTikz`; Verdeckung beachtet.
 - `\solidNet`: Netze mit Klebelaschen, Faltlinien, Nummern.
-- `\solidValue`/`\solidNumber`: Ecken, Kanten, Flächen, Euler, Oberfläche,
+- `\solidRawValue`/`\solidValue`: Ecken, Kanten, Flächen, Euler, Oberfläche,
   Volumen.
 - Lua-Schnittstelle `require('tikz-solids')` für eigene luadraw-Grafiken.
 

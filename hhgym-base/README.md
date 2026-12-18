@@ -3,6 +3,15 @@
 Wird von den Paketen selbst geladen; Nutzerinnen und Nutzer brauchen nur den
 Ordner im TeX-Suchpfad (wie die übrigen Paketordner).
 
+Gemeinsame Einstellungen für alle Pakete (in der Präambel oder im Dokument,
+wirken bis zum Ende der Gruppe):
+
+```latex
+\hhgymset{language=auto}   % auto (folgt babel), de oder en
+\hhgymset{solutions=true}  % Lösungen zeigen; \hhgymIfSolutions{mit}{ohne}
+\hhgymset{print=bw}        % alle Farben als Graustufen (xcolor), print=color zurück
+```
+
 | Datei | Inhalt |
 |---|---|
 | `hhgym-base.sty` | Brücke zwischen TeX und den Lua-Rechenkernen: LuaLaTeX rechnet direkt, pdfLaTeX über `texlua` (mit `-shell-escape`), sonst aus dem Cache eines früheren Laufs (MD5-Prüfung, Kopfzeile `\hhgymcachedhash{…}`) |

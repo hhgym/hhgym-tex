@@ -129,7 +129,7 @@
   { Unbekannter~Himmelskoerper~'#1'.~Erlaubt:~Sonne,~Merkur,~Venus,~Erde,~
     Mars,~Jupiter,~Saturn,~Uranus,~Neptun,~Pluto~(auch~englisch). }
 \msg_new:nnn { tikz-solarsystem } { unknown-quantity }
-  { Unbekannte~Groesse~'#1'~in~\token_to_str:N \planetdata. }
+  { Unbekannte~Groesse~'#1'~in~\token_to_str:N \solarValue. }
 
 %--------------------------------------------------------------------------
 % Variablen
@@ -167,7 +167,7 @@
 \tl_new:N \l__solar_scalefn_tl
 \tl_new:N \l__solar_center_tl   \tl_set:Nn \l__solar_center_tl { sun }
 \tl_new:N \l__solar_equinox_tl  \tl_set:Nn \l__solar_equinox_tl { date }
-\tl_new:N \l__solar_lang_tl     \tl_set:Nn \l__solar_lang_tl { de }
+\tl_new:N \l__solar_lang_tl     \tl_set:Nn \l__solar_lang_tl { auto }
 \tl_new:N \l__solar_digits_tl   \tl_set:Nn \l__solar_digits_tl { 2 }
 \tl_new:N \l__solar_samples_tl  \tl_set:Nn \l__solar_samples_tl { 120 }
 \bool_new:N \l__solar_labels_bool \bool_set_true:N \l__solar_labels_bool
@@ -248,6 +248,12 @@
 \bool_new:N \l__solar_o_table_bool
 \bool_new:N \l__solar_o_lines_bool
 
+% Sprache: auto folgt \hhgymset{language=...} bzw. babel
+\cs_new_protected:Npn \__solar_lang:
+  {
+    \str_if_eq:VnT \l__solar_lang_tl { auto }
+      { \hhgym@setlang \tl_set_eq:NN \l__solar_lang_tl \hhgym@lg }
+  }
 \cs_new_protected:Npn \__solar_opts:n #1
   {
     \tl_clear:N \l__solar_o_style_tl
@@ -273,6 +279,7 @@
     \bool_set_true:N  \l__solar_o_table_bool
     \bool_set_true:N  \l__solar_o_lines_bool
     \pgfkeys { /solar/o, #1 }
+    \__solar_lang:
   }
 \pgfkeys
   {
@@ -792,6 +799,7 @@
   {
     \tl_clear:N \l__solar_scenestyle_tl
     \pgfkeys { /solar/scene, #1 }
+    \__solar_lang:
     \legacy_if:nTF { pgfpicture }
       { \bool_set_false:N \l__solar_ownpic_bool
         \use:x { \exp_not:N \begin{scope} [ \exp_not:V \l__solar_scenestyle_tl ] } }
@@ -1033,7 +1041,12 @@
   }
 \tl_new:N \g__solar_result_tl
 \tl_new:N \g__solar_store_tl
-\NewDocumentCommand \planetdata { O{} m m }
+\bool_new:N \l__solar_raw_bool
+\NewDocumentCommand \solarValue { O{} m m }
+  { \bool_set_false:N \l__solar_raw_bool \__solar_valuecmd:nnn {#1} {#2} {#3} }
+\NewDocumentCommand \solarRawValue { O{} m m }
+  { \bool_set_true:N \l__solar_raw_bool \__solar_valuecmd:nnn {#1} {#2} {#3} }
+\cs_new_protected:Npn \__solar_valuecmd:nnn #1#2#3
   {
     \group_begin:
       \__solar_opts:n {#1}
@@ -1041,7 +1054,11 @@
       \__solar_date_jd:NV \l__solar_jd_fp \l__solar_o_date_tl
       \__solar_value:Vn \l__solar_key_tl {#3}
       \tl_if_empty:NT \l__solar_tmp_tl
-        { \tl_set:Nx \l__solar_tmp_tl { \__solar_num:n { \l__solar_val_fp } } }
+        {
+          \bool_if:NTF \l__solar_raw_bool
+            { \tl_set:Nx \l__solar_tmp_tl { \fp_to_decimal:N \l__solar_val_fp } }
+            { \tl_set:Nx \l__solar_tmp_tl { \__solar_num:n { \l__solar_val_fp } } }
+        }
       \tl_gset_eq:NN \g__solar_result_tl \l__solar_tmp_tl
       \tl_gset_eq:NN \g__solar_store_tl \l__solar_o_store_tl
     \group_end:

@@ -50,12 +50,11 @@ PSTricks-Code und keine PSTricks-Namen und geht in einigem darüber hinaus
 (Epitrochoiden mit Zahnrad, Zahnstange, automatisches Schließen,
 Momentaufnahmen, mehrere Löcher und Kopien, Regenbogenfarben, Kennzahlen).
 
-\paragraph{Benötigt} wird nur Ti\emph{k}Z. Gerechnet wird mit
-\textsf{l3fp}; das Paket läuft mit \texttt{pdflatex} und \texttt{lualatex}
-ohne \texttt{-shell-escape}. Unter \texttt{lualatex} rechnet
-\texttt{tikz-spirograph.lua} die Punkte (etwa zwanzigmal schneller, dieselben
-Formeln); unter \texttt{pdflatex} braucht eine Kurve mit einigen tausend
-Punkten einige Sekunden. \cs{spirographluaoff} schaltet den Lua-Weg ab.
+\paragraph{Benötigt} werden Ti\emph{k}Z und \textsf{hhgym-base}. Gerechnet wird
+in Lua (\texttt{tikz-spirograph.lua}): mit \texttt{lualatex} direkt, mit
+\texttt{pdflatex} über \texttt{-shell-escape}; danach stehen die Ergebnisse
+im Cache \texttt{\textbackslash jobname.hhlc}, und weitere Läufe ohne
+Änderungen gehen auch ohne \texttt{-shell-escape}.
 Diese Anleitung wurde mit \texttt{lualatex} übersetzt.
 
 \begin{tkzexample}[]
@@ -320,23 +319,8 @@ Ti\emph{k}Z-Optionen für die Kurve setzt man hier über den Stil
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{spirographluaoff}
-\begin{NewMacroBox}{spirographluaoff}{}
-Schaltet unter \texttt{lualatex} den schnellen Lua-Weg ab; danach wird wie
-unter \texttt{pdflatex} mit \textsf{l3fp} gerechnet (zum Vergleich oder zur
-Fehlersuche). Ohne Argumente; gilt bis zum Ende der Gruppe, \cs{spirographluaon} schaltet ihn wieder ein.
-\end{NewMacroBox}
-
-\begin{tkzexample}[]
-\begin{tikzpicture}[scale=0.5]
-  \spirographluaoff
-  \spirograph[ring teeth=60, wheel teeth=25, hole=3, teal]
-\end{tikzpicture}
-\end{tkzexample}
-Das Bild ist dasselbe wie mit Lua, nur langsamer berechnet.
-
-\hhgymMacroSection{spirographvalue}
-\begin{NewMacroBox}{spirographvalue}{\marg{Name}}
+\hhgymMacroSection{spirographRawValue}
+\begin{NewMacroBox}{spirographRawValue}{\marg{Name}}
 Gibt eine Kennzahl der zuletzt gezeichneten Kurve aus (expandierbar).
 \begin{hhgymTable}
 \hhgymHead{Name}{Beispiel}{Bedeutung}
@@ -354,11 +338,11 @@ Gibt eine Kennzahl der zuletzt gezeichneten Kurve aus (expandierbar).
   \spirograph[ring teeth=84, wheel teeth=36, hole=2, show ring]
   \node[align=left, anchor=west] at (5,0) {%
     $Z_1=84$, $Z_2=36$\\
-    Bögen: \spirographvalue{lobes}\\
-    Umläufe: \spirographvalue{turns}\\
-    Umdrehungen des Rads: \spirographvalue{spins}\\
-    $R=\spirographvalue{R}$, $r=\spirographvalue{r}$,
-    $d=\spirographvalue{d}$};
+    Bögen: \spirographRawValue{lobes}\\
+    Umläufe: \spirographRawValue{turns}\\
+    Umdrehungen des Rads: \spirographRawValue{spins}\\
+    $R=\spirographRawValue{R}$, $r=\spirographRawValue{r}$,
+    $d=\spirographRawValue{d}$};
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -506,7 +490,7 @@ Loch 0 bis 8 & \texttt{hole}, \texttt{holes=\{…\}}, \texttt{pen}, \texttt{pen 
 Startwinkel, Endwinkel des Rads & \texttt{start}, \texttt{turns} (\texttt{auto} schließt die Kurve)\\
 innen/außen & \texttt{inside}, \texttt{outside}, zusätzlich \texttt{rack}\\
 Kontaktkreise & \texttt{show circles}\\
---- & \texttt{snapshot}, \texttt{copies}, \texttt{colors}, \texttt{rainbow}, \cs{trochoid}, \cs{spirogear}, \cs{spirographvalue}\\
+--- & \texttt{snapshot}, \texttt{copies}, \texttt{colors}, \texttt{rainbow}, \cs{trochoid}, \cs{spirogear}, \cs{spirographRawValue}\\
 \bottomrule
 \end{tabular}
 

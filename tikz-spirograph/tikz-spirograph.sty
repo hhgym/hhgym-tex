@@ -8,7 +8,8 @@
 %%   \trochoid[<Optionen>]{R}{r}{d}     reine Mathematik (Radien statt Zaehne)
 %%   \spirogear[<Optionen>]             ein einzelnes Zahnrad / ein Zahnkranz
 %%   \spirographset{<Optionen>}         Voreinstellungen
-%%   \spirographvalue{<Name>}           Kennzahlen der letzten Kurve
+%%   \spirographValue[<Zahlformat>]{<Name>}, \spirographRawValue{<Name>}
+%%                                      Kennzahlen der letzten Kurve
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage{tikz-spirograph}{2026/12/18}{0.1}
   {Spirograph curves (hypotrochoids, epitrochoids, rack trochoids) with TikZ}
@@ -22,9 +23,6 @@
 \tl_new:N \l__spiro_res_tl
 \cs_new_protected:Npn \__spiro_call:n #1
   { \hhgym@luacall { tikz-spirograph } {#1} \tl_set_eq:NN \l__spiro_res_tl \hhgym@result }
-% Uebergang: ohne Wirkung, bis die Dokumentation angepasst ist
-\NewDocumentCommand \spirographluaoff { } { }
-\NewDocumentCommand \spirographluaon { } { }
 \cs_new:Npn \__spiro_lbool:N #1 { \bool_if:NTF #1 { true } { false } }
 % gemeinsame Argumente: Art, R, r
 \cs_new:Npn \__spiro_mrr: { '\l__spiro_mode_now_tl', \fp_use:N \l__spiro_R_fp, \fp_use:N \l__spiro_r_fp }
@@ -546,8 +544,15 @@
     \group_end:
   }
 
-\NewExpandableDocumentCommand \spirographvalue { m }
+\NewExpandableDocumentCommand \spirographRawValue { m }
   { \prop_item:Nn \g__spiro_values_prop {#1} }
+\NewDocumentCommand \spirographValue { O{} m }
+  {
+    \group_begin:
+      \pgfkeys { /pgf/number~format/.cd, #1 }
+      \exp_args:Ne \pgfmathprintnumber { \prop_item:Nn \g__spiro_values_prop {#2} }
+    \group_end:
+  }
 
 \msg_new:nnn {tikz-spirograph} {too-big}
   { The~wheel~(#1~teeth)~must~be~smaller~than~the~ring~(#2~teeth)~for~'inside'. }

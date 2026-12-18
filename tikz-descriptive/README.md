@@ -26,7 +26,7 @@ tikz-hhgym; nutzt auf Wunsch alle Körper von tikz-solids.
 - Unterricht: `\dgStep` + `step=k` (Konstruktion Schritt für Schritt),
   Lösungsschalter (`solution`, `solution views`, `\dgSolutions`,
   `\dgIfSolutions`, Paketoption `solutions`), Papier `grid`/`iso`/`isodots`.
-- Werte: `\dgValue`/`\dgNumber` (Länge, Neigung, Winkel, Fläche, Volumen,
+- Werte: `\dgRawValue`/`\dgValue` (Länge, Neigung, Winkel, Fläche, Volumen,
   Achsenwinkel/-verkürzung, Intervall, Firsthöhe).
 
 Übersetzen: nur `lualatex`. Jede Szene wird in `\jobname-dg<n>.tex`

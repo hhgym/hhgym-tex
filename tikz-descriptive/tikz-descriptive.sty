@@ -20,13 +20,11 @@
 \usetikzlibrary{arrows.meta}
 
 \newif\iftdg@force \tdg@forcefalse
-\newif\iftdg@solutions \tdg@solutionsfalse
 \DeclareOption{recompute}{\tdg@forcetrue}
-\DeclareOption{solutions}{\tdg@solutionstrue}
+\DeclareOption{solutions}{\AtEndOfPackage{\hhgymset{solutions=true}}}
 \ProcessOptions\relax
 
 \directlua{tdg = require('tikz-descriptive')}
-\iftdg@solutions\directlua{tdg.solutions = true}\fi
 
 %--------------------------------------------------------------------------
 % Stile
@@ -93,7 +91,8 @@
   \renewcommand\dgNameSide{side view}%
   \renewcommand\dgNameAux[1]{auxiliary view ##1}}
 \AtBeginDocument{%
-  \directlua{tdg.setlang([==[\languagename]==])}}
+  \hhgym@setlang
+  \directlua{tdg.setlang('\hhgym@lg')}}
 
 %--------------------------------------------------------------------------
 % Voreinstellungen
@@ -103,9 +102,7 @@
 \def\tdg@soliddefaults{}
 \newcommand\dgset[1]{\edef\tdg@defaults{\unexpanded\expandafter{\tdg@defaults}#1,}}
 \newcommand\dgsolidset[1]{\edef\tdg@soliddefaults{\unexpanded\expandafter{\tdg@soliddefaults}#1,}}
-\newcommand\dgSolutions[1]{\csname tdg@solutions#1\endcsname
-  \directlua{tdg.solutions = ('#1' == 'true')}}
-\newcommand\dgIfSolutions[2]{\iftdg@solutions#1\else#2\fi}
+% Loesungen: \hhgymset{solutions=true|false}, \hhgymIfSolutions (hhgym-base)
 \newcounter{tdg@scene}
 \def\tdg@prefix{\jobname-dg}
 
@@ -143,6 +140,7 @@
   \begingroup
   \stepcounter{tdg@scene}%
   \protected@edef\tdg@sceneopts{\tdg@defaults#1}%
+  \directlua{tdg.solutions = \ifhhgym@solutions true\else false\fi}%
   \directlua{tdg.begin_scene([==[\unexpanded\expandafter{\tdg@sceneopts}]==])}%
   \let\dgSolid\tdg@solid
   \let\dgRoof\tdg@roof
@@ -170,9 +168,9 @@
 }
 
 % Werte (nach der Szene)
-\newcommand\dgValue[2]{\directlua{tex.sprint(tdg.value([==[#1]==], [==[#2]==]))}}
-\newcommand\dgNumber[3][]{\begingroup
-  \edef\tdg@v{\dgValue{#2}{#3}}%
+\newcommand\dgRawValue[2]{\directlua{tex.sprint(tdg.value([==[#1]==], [==[#2]==]))}}
+\newcommand\dgValue[3][]{\begingroup
+  \edef\tdg@v{\dgRawValue{#2}{#3}}%
   \pgfkeys{/pgf/number format/.cd,fixed,precision=2,#1}%
   \pgfmathprintnumber{\tdg@v}\endgroup}
 

@@ -50,7 +50,7 @@ die Bahnen der Planeten mit dem Teil oberhalb und unterhalb der Ekliptik,
 die Planeten an ihrem Ort, Wege über eine Zeitspanne (auch von der Erde aus
 gesehen, mit Planetenschleifen und dem „Venus-Pentagramm“), Flächen zum
 zweiten Keplerschen Gesetz, Sichtlinien und eine Himmelskarte der Ekliptik
-mit den Tierkreissternbildern. \cs{planetdata} und \cs{planettable} geben
+mit den Tierkreissternbildern. \cs{solarValue} und \cs{planettable} geben
 die Zahlen aus: helio- und geozentrische Länge und Breite, Abstände,
 Rektaszension, Deklination, Elongation, Phase, Umlaufzeiten und Bahnelemente.
 
@@ -59,11 +59,12 @@ Das Paket ist eine Neufassung der Ideen von \textsf{pst-solarsystem}
 PSTricks-Code und keine PSTricks-Namen und geht in vielem darüber hinaus
 (alle acht Planeten und Pluto, beliebige Blickrichtung, Wege, Himmelskarte).
 
-\paragraph{Benötigt} wird nur Ti\emph{k}Z. Gerechnet wird mit \textsf{l3fp},
-das Paket läuft also mit \texttt{pdflatex} und \texttt{lualatex}, ohne
-\texttt{-shell-escape}. Unter \texttt{lualatex} übernimmt
-\texttt{tikz-solarsystem.lua} die vielen Bahnrechnungen; das ist etwa
-zehnmal schneller und liefert dieselben Zahlen.
+\paragraph{Benötigt} werden Ti\emph{k}Z und \textsf{hhgym-base}. Gerechnet wird
+in Lua (\texttt{tikz-solarsystem.lua} auf dem gemeinsamen Astronomiekern
+\texttt{hhgym-astro.lua}): mit \texttt{lualatex} direkt, mit
+\texttt{pdflatex} über \texttt{-shell-escape}; danach stehen die Ergebnisse
+im Cache \texttt{\textbackslash jobname.hhlc}, und weitere Läufe ohne
+Änderungen gehen auch ohne \texttt{-shell-escape}.
 
 \paragraph{Genauigkeit.} Die Bahnen beruhen auf den Kepler-Elementen mit
 linearen Änderungen von E.\,M.~Standish (JPL, „Approximate Positions of the
@@ -121,10 +122,10 @@ Enthält eine Zeichnung des Sonnensystems. Steht sie nicht in einer
 \TOenvline{elevation}{90}{nur $h$}
 \TOenvline{unit}{1}{cm je Astronomischer Einheit (AE) bzw. Grundlänge der Skala}
 \TOenvline{scale}{linear}{Entfernungen \texttt{linear}, als \texttt{sqrt} (Wurzel) oder \texttt{log} ($\log_2(1+r)$) abbilden; Richtungen bleiben richtig}
-\TOenvline{distance function}{---}{eigene Abbildung als l3fp-Ausdruck in \texttt{r}, z.\,B.\ \texttt{\{r\textasciicircum0.4\}}}
+\TOenvline{distance function}{---}{eigene Abbildung als Ausdruck in \texttt{r}, z.\,B.\ \texttt{\{r\textasciicircum0.4\}}}
 \TOenvline{center}{Sonne}{Ursprung: Sonne oder ein Planet, z.\,B.\ \texttt{center=Erde} (geozentrisch)}
 \TOenvline{equinox}{date}{\texttt{date}: Längen auf das Äquinoktium des Datums bezogen (wie im Jahrbuch); \texttt{J2000}: auf 2000.0}
-\TOenvline{language}{de}{\texttt{de} oder \texttt{en}: Namen und Zahlen (Komma/Punkt)}
+\TOenvline{language}{auto}{\texttt{de} oder \texttt{en}: Namen und Zahlen (Komma/Punkt); \texttt{auto} folgt babel bzw. \cs{hhgymset}}
 \TOenvline{labels}{true}{Planeten beschriften}
 \TOenvline{digits}{2}{Nachkommastellen der Zahlen}
 \TOenvline{samples}{120}{Punkte je Bahn}
@@ -379,7 +380,7 @@ verlängert -- etwa die Blickrichtung von der Erde zu einem Planeten.
   \sightline[->, extend=1, label=zur Venus,
              label pos=right]{Erde}{Venus}
   \node[font=\footnotesize] at (0,-2.6)
-    {Elongation der Venus: \planetdata{Venus}{elongation}$^\circ$};
+    {Elongation der Venus: \solarValue{Venus}{elongation}$^\circ$};
 \end{solarsystem}
 \end{tkzexample}
 
@@ -550,8 +551,8 @@ Liegt er außerhalb von \texttt{range}, wird nichts gezeichnet.
 \end{tkzexample}
 
 \section{Zahlen}
-\hhgymMacroSection{planetdata}
-\begin{NewMacroBox}{planetdata}{\oarg{Optionen}\marg{Körper}\marg{Größe}}
+\hhgymMacroSection{solarValue}
+\begin{NewMacroBox}{solarValue}{\oarg{Optionen}\marg{Körper}\marg{Größe}}
 Schreibt eine Größe zum Datum (Vorgabe: Datum der Voreinstellung). Winkel in
 Grad, Entfernungen in AE. Steht nicht in einer Szene.
 \begin{hhgymTable}
@@ -585,21 +586,21 @@ Grad, Entfernungen in AE. Steht nicht in einer Szene.
 \end{NewMacroBox}
 
 \begin{tkzltxexample}[]
-Mars steht am \planetdata{Mars}{date} in Rektaszension
-\planetdata{Mars}{ra hms} und Deklination \planetdata{Mars}{dec dm},
-\planetdata{Mars}{geo distance}\,AE von der Erde entfernt.
-Venus: Elongation \planetdata{Venus}{elongation}$^\circ$,
-beleuchtet zu \planetdata{Venus}{phase}.
-\planetdata[store=\T]{Jupiter}{period}%
+Mars steht am \solarValue{Mars}{date} in Rektaszension
+\solarValue{Mars}{ra hms} und Deklination \solarValue{Mars}{dec dm},
+\solarValue{Mars}{geo distance}\,AE von der Erde entfernt.
+Venus: Elongation \solarValue{Venus}{elongation}$^\circ$,
+beleuchtet zu \solarValue{Venus}{phase}.
+\solarValue[store=\T]{Jupiter}{period}%
 Jupiter braucht \T\ Jahre für einen Umlauf.
 \end{tkzltxexample}
 \begin{center}\begin{minipage}{\linewidth}
-Mars steht am \planetdata{Mars}{date} in Rektaszension
-\planetdata{Mars}{ra hms} und Deklination \planetdata{Mars}{dec dm},
-\planetdata{Mars}{geo distance}\,AE von der Erde entfernt.
-Venus: Elongation \planetdata{Venus}{elongation}$^\circ$,
-beleuchtet zu \planetdata{Venus}{phase}.
-\planetdata[store=\T]{Jupiter}{period}%
+Mars steht am \solarValue{Mars}{date} in Rektaszension
+\solarValue{Mars}{ra hms} und Deklination \solarValue{Mars}{dec dm},
+\solarValue{Mars}{geo distance}\,AE von der Erde entfernt.
+Venus: Elongation \solarValue{Venus}{elongation}$^\circ$,
+beleuchtet zu \solarValue{Venus}{phase}.
+\solarValue[store=\T]{Jupiter}{period}%
 Jupiter braucht \T\ Jahre für einen Umlauf.
 \end{minipage}\end{center}
 
@@ -611,8 +612,8 @@ Tabelle (\texttt{tabular}) mit einer Zeile je Körper.
 \TAline{Liste}{Venus,Mars}{Körper, durch Kommas getrennt}
 \midrule
 \OptHead
-\TOline{columns}{longitude, latitude, distance}{Spalten: Größen wie bei \cs{planetdata}}
-\TOline{date, time, digits, language, equinox}{}{wie bei \cs{planetdata}}
+\TOline{columns}{longitude, latitude, distance}{Spalten: Größen wie bei \cs{solarValue}}
+\TOline{date, time, digits, language, equinox}{}{wie bei \cs{solarValue}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
@@ -638,7 +639,7 @@ Planeten in Wurzelskala, darunter die Tabelle der heliozentrischen Werte.
 \TOline{table}{true}{Tabelle darunter}
 \TOline{columns}{longitude, …}{Spalten der Tabelle}
 \TOline{grid radius}{7}{Radius des Ekliptikkreises in cm}
-\TOline{language, digits, equinox}{}{wie bei \cs{planetdata}}
+\TOline{language, digits, equinox}{}{wie bei \cs{solarValue}}
 \TOline{\meta{andere}}{}{Optionen der Umgebung \texttt{solarsystem}, z.\,B.\ \texttt{view}, \texttt{unit}, \texttt{scale}}
 \end{hhgymTable}
 \end{NewMacroBox}
@@ -694,7 +695,7 @@ Dieselben Bilder gibt es als Ti\emph{k}Z-\texttt{pic}s
   \sun[size=0.12]
   \planets{Venus,Erde,Mars}
   \sightline[extend=0.4, ->]{Erde}{Venus}
-  \node[font=\small] at (0,-2.8) {Venus: \planetdata[date=2027-03-23]{Venus}{elongation}$^\circ$ westl., \solardate};
+  \node[font=\small] at (0,-2.8) {Venus: \solarValue[date=2027-03-23]{Venus}{elongation}$^\circ$ westl., \solardate};
 \end{solarsystem}
 \end{center}
 \end{tkzexample}
@@ -728,8 +729,6 @@ Beispiel:
 \begin{verbatim}
 \tikzset{solar orbit below/.style={densely dotted, red}}
 \end{verbatim}
-\cs{solarsystemluaoff} schaltet den Lua-Kern unter \texttt{lualatex} ab
-(zum Vergleich der beiden Rechenwege).
 
 \section{Vergleich mit pst-solarsystem}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}@{}}
@@ -739,7 +738,7 @@ Beispiel:
 \texttt{Day, Month, Year, Hour, Minute, Second} & \texttt{date=JJJJ-MM-TT, time=hh:mm:ss}\\
 \texttt{viewpoint} & \texttt{view=\{$A$\}\{$h$\}}\\
 Merkur bis Saturn, Maßstäbe fest & alle Planeten und Pluto, \texttt{scale}, \texttt{unit}\\
-Wertetabelle (\texttt{solarValues}) & \cs{planettable}, \cs{planetdata}\\
+Wertetabelle (\texttt{solarValues}) & \cs{planettable}, \cs{solarValue}\\
 Bilder von Jupiter und Saturn & \cs{planetimage}, \texttt{pic}s\\
 \texttt{language=EN|DE|FR} & \texttt{language=de|en}\\
 --- & Wege, Schleifen, Flächensatz, Sichtlinien, Himmelskarte, Knoten, Apsiden\\

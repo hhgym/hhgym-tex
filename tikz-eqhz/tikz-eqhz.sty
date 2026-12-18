@@ -98,8 +98,7 @@
   stars/.store in=\eqhz@stars,
   zenith length/.store in=\eqhz@zlen,
   pole length/.store in=\eqhz@plen,
-  english/.code={\eqhz@english},
-  german/.code={\eqhz@german},
+  language/.store in=\eqhz@language,
   .unknown/.code={%
     \ifx\pgfkeysnovalue#1\relax
       \edef\eqhz@scene{\unexpanded\expandafter{\eqhz@scene}\pgfkeyscurrentname,}%
@@ -146,6 +145,13 @@
   \def\eqhzTextCulmination{Kulmination}%
   \def\eqhzTextN{N}\def\eqhzTextE{O}\def\eqhzTextS{S}\def\eqhzTextW{W}}
 \eqhz@english
+% Sprache der Texte: language=auto|de|en (auto: \hhgymset bzw. babel)
+\def\eqhz@language{auto}
+\def\eqhz@setlang{%
+  \def\eqhz@tmp{auto}%
+  \ifx\eqhz@language\eqhz@tmp\hhgym@setlang\else\let\hhgym@lg\eqhz@language\fi
+  \def\eqhz@tmp{de}%
+  \ifx\hhgym@lg\eqhz@tmp\eqhz@german\else\eqhz@english\fi}
 
 % Beschriftung nur bei names=true
 \newcommand\eqhz@label[3][]{\ifeqhz@names\geoLabel[#1]{#2}{#3}\fi}
@@ -153,8 +159,9 @@
 %--------------------------------------------------------------------------
 % Umgebung: Himmelskugel mit vordefinierten Systemen und Punkten
 %--------------------------------------------------------------------------
-\newenvironment{celestialsphere}[1][]{%
+\newenvironment{celestialscene}[1][]{%
   \pgfkeys{/eqhz,#1}%
+  \eqhz@setlang
   \edef\eqhz@tmp{\noexpand\spherescene[\unexpanded\expandafter{\eqhz@scene}]}%
   \eqhz@tmp
   \eqhz@bind
@@ -332,7 +339,7 @@
 %--------------------------------------------------------------------------
 \newcommand\tikzEquatorialHorizontal[1][]{%
   \begingroup
-  \begin{celestialsphere}[#1]%
+  \begin{celestialscene}[#1]%
     \ifeqhz@eqgrid\celestialGrid\fi
     \ifeqhz@hzgrid\celestialHorizontalGrid\fi
     \celestialHorizon
@@ -347,7 +354,7 @@
     \ifx\eqhz@stars\@empty\else
       \@for\eqhz@item:=\eqhz@stars\do{\expandafter\eqhz@liststar\eqhz@item}%
     \fi
-  \end{celestialsphere}%
+  \end{celestialscene}%
   \endgroup}
 \def\eqhz@onestar#1#2{%
   \celestialStar[label=\eqhzTextStar]{star}{#1}{#2}%

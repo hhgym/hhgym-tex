@@ -2142,7 +2142,7 @@ function H.probe(o, C, P, R)
       local an = floor(atan2(Y1 - Y0, X1 - X0) * 180 / pi + 180.5) % 360
       local val = numtex(fl, R.digits or 2, R.comma ~= false)
       o:add(d + 3e-5, "\\flnode{fl probe label,anchor=" .. an .. "}{" .. o:coord(qx, qy, qz) ..
-        "}{\\flvalue{" .. val .. "}{" .. f .. "}}")
+        "}{\\flProbeFormat{" .. val .. "}{" .. f .. "}}")
     end
   end
   return fl

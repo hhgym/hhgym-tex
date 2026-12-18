@@ -9,7 +9,7 @@ PSTricks-Namen.
   Scheiteln, Achsen, Leitlinien, Asymptoten, Haupt-/Nebenkreis,
   Brennpunktsehne, Tangenten, Normalen, Brennstrahlen, Gärtnerkonstruktion,
   Schmiegkreisen, Evolute, Tangenten von einem Punkt, Polare; Werte mit
-  `\conicValue`/`\conicNumber` (Art, a, b, c, e, p, Normalform, Gleichung …).
+  `\conicRawValue`/`\conicValue` (Art, a, b, c, e, p, Normalform, Gleichung …).
 - Räumliche Szenen: Umgebung `quadricscene` mit `\quadric` (Ellipsoid, Kugel,
   ein-/zweischaliges Hyperboloid, Kegel, Paraboloid, Sattel, Zylinder;
   schattiert, Schachbrett, Schnitte, Ausschnitte, Erzeugende, Fadenmodell,

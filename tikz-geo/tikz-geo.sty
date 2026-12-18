@@ -100,7 +100,9 @@
 \def\map@tilt{0}
 \def\map@dist{3}
 \def\map@capr{}
-\def\map@language{de}
+\def\map@language{auto}% auto: \hhgymset{language=...} bzw. babel
+\def\map@auto{auto}
+\def\map@setlang{\ifx\map@language\map@auto\hhgym@setlang\let\map@language\hhgym@lg\fi}
 \def\map@step{1}
 \def\map@mindist{}
 \def\map@prefix{\jobname-map}
@@ -419,7 +421,7 @@
 %--------------------------------------------------------------------------
 % Umgebung
 %--------------------------------------------------------------------------
-\newenvironment{worldmap}[1][]{%
+\newenvironment{mapscene}[1][]{%
   \pgfkeys{/map/scene,#1}%
   \ifpgfpicture\map@ownpicfalse\else\map@ownpictrue\tikzpicture\fi
   \gdef\map@ops{}%
@@ -429,10 +431,11 @@
   \map@finish
   \ifmap@ownpic\endtikzpicture\fi
 }
-\newcommand\basicWorldMap[1][]{\begin{worldmap}[#1]\mapBasemap\end{worldmap}}
+\newcommand\basicWorldMap[1][]{\begin{mapscene}[#1]\mapBasemap\end{mapscene}}
 
 \def\map@opt#1#2{\ifx#2\@empty\else,#1='#2'\fi}
 \def\map@finish{%
+  \map@setlang
   \edef\map@params{projection='\map@projection'
     \map@opt{lon0}\map@lonzero\map@opt{lat0}\map@latzero
     \map@opt{p1}\map@pone\map@opt{p2}\map@ptwo
@@ -500,6 +503,7 @@
 \newcommand\mapMeasure[4][]{%
   \begingroup
     \map@opts{#1}%
+    \map@setlang
     \edef\map@params{language='\map@language', ops={{'distance',name=\map@s{#2},
       a=\map@s{#3},b=\map@s{#4}\map@o@f}}}%
     \edef\map@hash{\hhgym@mdfive\map@params}%

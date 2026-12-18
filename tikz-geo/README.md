@@ -3,7 +3,7 @@
 Weltkarten, Kartennetzentwürfe und Globen mit TikZ. Neufassung der Ideen von
 pst-geo, ohne PSTricks-Code und ohne PSTricks-Namen.
 
-- Umgebung `worldmap` mit 26 Entwürfen (Mercator, Robinson, Mollweide, Equal
+- Umgebung `mapscene` mit 26 Entwürfen (Mercator, Robinson, Mollweide, Equal
   Earth, Winkel-Tripel, Kegel- und Azimutalentwürfe, Globus, Perspektive …),
   freiem Mittelmeridian, Ausschnitten (`region`) und zwei Auflösungen.
 - Land, Meer, Seen, Flüsse, Küsten, Grenzen; Länder (deutsche/englische Namen,

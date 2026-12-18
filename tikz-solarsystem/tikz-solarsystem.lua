@@ -131,7 +131,7 @@ function M.skypath(key, jda, step, n, eq)
   return concat(t, ";")
 end
 
--- Zahlenwerte fuer \planetdata
+-- Zahlenwerte fuer \solarValue
 function M.value(key, q, jd, eq)
   jd = tonumber(jd)
   local v

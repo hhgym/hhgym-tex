@@ -9,12 +9,49 @@
 %% \hhgymcachedhash{<MD5 der Eingaben>} lautet; stimmt der Hash, wird nicht
 %% neu gerechnet.
 %%
-%% Die Lua-Module (hhgym-base.lua, hhgym-vec, hhgym-complex, hhgym-png) liegen im
+%% Dazu gemeinsame Einstellungen (\hhgymset: Sprache, Loesungen, Druckstil).
+%% Die Lua-Module (hhgym-base.lua, -vec, -complex, -png, -astro, -view) liegen im
 %% selben Ordner und werden in den Rechenkernen mit require geladen.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{hhgym-base}[2026/12/18 v0.1 Gemeinsame Basis der tikz-hhgym-Pakete]
 \RequirePackage{iftex}
 \RequirePackage{pdftexcmds}
+\RequirePackage{pgfkeys}
+
+%--------------------------------------------------------------------------
+% Gemeinsame Einstellungen aller Pakete: \hhgymset{<Schluessel>}
+%--------------------------------------------------------------------------
+%   language = auto|de|en   Beschriftungen; auto folgt babel (\languagename)
+%   solutions = true|false  Loesungen zeigen (Vorgabe false; \hhgymIfSolutions{ja}{nein})
+%   print = color|bw        bw: alle Farben als Graustufen (xcolor)
+% Wirken bis zum Ende der Gruppe; die Pakete lesen sie bei jeder Szene.
+\def\hhgym@language{auto}
+\newif\ifhhgym@solutions
+\newif\ifhhgym@bw
+\pgfqkeys{/hhgym}{
+  language/.code={\edef\hhgym@language{#1}},
+  solutions/.is if=hhgym@solutions,
+  solutions/.default=true,
+  print/.is choice,
+  print/bw/.code={\hhgym@bwtrue\hhgym@colormodel{gray}},
+  print/color/.code={\hhgym@bwfalse\hhgym@colormodel{natural}},
+}
+\newcommand\hhgymset[1]{\pgfqkeys{/hhgym}{#1}}
+\newcommand\hhgymIfSolutions[2]{\ifhhgym@solutions#1\else#2\fi}
+\def\hhgym@colormodel#1{\@ifundefined{selectcolormodel}{}{\selectcolormodel{#1}}}
+% \hhgym@setlang: \hhgym@lg = de oder en (aus language bzw. babel)
+\def\hhgym@germannames{,german,ngerman,austrian,naustrian,swissgerman,nswissgerman,}
+\def\hhgym@setlang{%
+  \def\hhgym@tmp{auto}%
+  \ifx\hhgym@language\hhgym@tmp
+    \@ifundefined{languagename}{\def\hhgym@lg{en}}{%
+      \edef\hhgym@tmp{\noexpand\in@{,\detokenize\expandafter{\languagename},}%
+        {\detokenize\expandafter{\hhgym@germannames}}}\hhgym@tmp
+      \ifin@\def\hhgym@lg{de}\else\def\hhgym@lg{en}\fi}%
+  \else
+    \let\hhgym@lg\hhgym@language
+  \fi}
+\def\hhgym@lg{de}
 
 %--------------------------------------------------------------------------
 % Lua-Rechnung mit Cache

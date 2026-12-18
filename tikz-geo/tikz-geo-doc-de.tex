@@ -15,7 +15,7 @@
   engine={lualatex (empfohlen) oder pdflatex -shell-escape}}
 \hhgymTitleImage{%
 \begin{tikzpicture}[font=\sffamily]
-\begin{worldmap}[projection=orthographic, center={25}{38}, radius=4.3cm]
+\begin{mapscene}[projection=orthographic, center={25}{38}, radius=4.3cm]
   \mapOcean[ball color=map-ocean!80!white]
   \mapCountry[political]{all}
   \mapBorders[draw=white, line width=0.3pt]
@@ -32,22 +32,22 @@
   \mapCity[pos=left]{Tokio}
   \mapShade[opacity=0.15]
   \mapOutline[draw=hhgymblau!70!black, line width=0.9pt]
-\end{worldmap}
-\begin{worldmap}[projection=robinson, width=7.2cm, shift={(-4.9,-6.9)}]
+\end{mapscene}
+\begin{mapscene}[projection=robinson, width=7.2cm, shift={(-4.9,-6.9)}]
   \mapOcean[fill=hhgymblau!12]
   \mapLand[fill=white]
   \mapPlates
   \mapTissot[fill=hhgymblau, fill opacity=0.45, step=30, radius=4]
   \mapOutline[draw=hhgymblau!70!black]
-\end{worldmap}
-\begin{worldmap}[projection=lambert conic, region={5.6}{47.2}{15.2}{55.1},
+\end{mapscene}
+\begin{mapscene}[projection=lambert conic, region={5.6}{47.2}{15.2}{55.1},
                  width=3.3cm, resolution=medium, shift={(4.7,-6.9)}]
   \mapOcean[fill=hhgymblau!12]
   \mapLand[fill=white]
   \mapStates[political, outline={draw=white, line width=0.3pt}]{DEU}
   \mapCity[labels=false]{Berlin}
   \mapOutline[draw=hhgymblau!70!black]
-\end{worldmap}
+\end{mapscene}
 \end{tikzpicture}}
 
 \begin{document}
@@ -93,20 +93,20 @@ Lua-Tabellen bei (\texttt{tikz-geo-data-*.lua}).
 \tableofcontents
 
 \section{Grundidee}
-Eine Karte steht in der Umgebung \texttt{worldmap}. Sie legt Entwurf,
+Eine Karte steht in der Umgebung \texttt{mapscene}. Sie legt Entwurf,
 Mittelpunkt, Ausschnitt und Größe fest; die Befehle darin (\cs{mapLand},
 \cs{mapCoast}, \cs{mapCity}, …) zeichnen Schicht für Schicht in der Reihenfolge,
 in der sie stehen, und gelten nur innerhalb der Umgebung.
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=robinson, width=9cm]
+\begin{mapscene}[projection=robinson, width=9cm]
   \mapOcean
   \mapLand
   \mapCoast
   \mapGrid
   \mapCity{Berlin, Kairo, Peking, Rio de Janeiro}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 Orte werden als Name (deutsch oder englisch, aus der Städteliste), als
@@ -115,8 +115,8 @@ Paar \meta{Länge}\texttt{,}\meta{Breite} in Grad oder als vorher mit
 Östliche Länge und nördliche Breite sind positiv.
 
 \section{Die Karte}
-\hhgymEnvSection{worldmap}
-\begin{NewEnvBox}{worldmap}
+\hhgymEnvSection{mapscene}
+\begin{NewEnvBox}{mapscene}
 Enthält eine Karte. Steht sie nicht in einer \texttt{tikzpicture}, öffnet sie
 selbst eine; sonst ist sie ein \texttt{scope}. Andere Optionen gehen an diesen
 Ti\emph{k}Z-\texttt{scope} (z.\,B.\ \texttt{shift}, \texttt{rotate}).
@@ -139,7 +139,7 @@ Rahmens.
 \TOenvline{distance}{3}{Abstand des Auges vom Erdmittelpunkt in Erdradien; setzt \texttt{projection=perspective}}
 \TOenvline{clip radius}{je nach Entwurf}{Winkelradius (Grad) des gezeigten Gebiets der Azimutalentwürfe}
 \TOenvline{back}{false}{Globus: verdeckte Linien gestrichelt durchscheinend zeigen}
-\TOenvline{language}{de}{\texttt{de} oder \texttt{en}: Länder- und Städtenamen, Gradbeschriftung (O/E)}
+\TOenvline{language}{auto}{\texttt{de} oder \texttt{en}: Länder- und Städtenamen, Gradbeschriftung (O/E); \texttt{auto} folgt babel bzw. \cs{hhgymset}}
 \TOenvline{step}{1}{Schrittweite (Grad) beim Verdichten von Linien}
 \TOenvline{min distance}{0.4pt}{kleinster Punktabstand in der Ausgabe}
 \TOenvline{cache}{true}{Zwischenspeicher benutzen}
@@ -147,22 +147,22 @@ Rahmens.
 \end{NewEnvBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=mollweide, center={150}{0}, width=9cm]
+\begin{mapscene}[projection=mollweide, center={150}{0}, width=9cm]
   \mapOcean \mapLand \mapCoast \mapGrid[step=30]
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 Mit \texttt{region} entsteht ein Ausschnitt mit Rahmen; alles wird am Rahmen
 abgeschnitten.
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=lambert conic, width=8cm,
+\begin{mapscene}[projection=lambert conic, width=8cm,
                  region={-12}{34}{35}{62}, resolution=medium]
   \mapOcean \mapLand \mapLakes \mapRivers \mapBorders \mapCoast
   \mapGrid[step=10, labels]
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \subsection{Die Entwürfe}\label{tab:proj}
@@ -202,9 +202,9 @@ azimuthal equidistant, lambert azimuthal & mittabstandstreu bzw. flächentreu\\
   perspective, stereographic, gnomonic, azimuthal equidistant,
   lambert azimuthal}{%
 \begin{tikzpicture}[baseline=(current bounding box.north)]
-\begin{worldmap}[projection=\p, width=4.6cm, center={15}{40}]
+\begin{mapscene}[projection=\p, width=4.6cm, center={15}{40}]
   \mapOcean\mapLand[fill=map-land!80!orange]\mapGrid[step=30]\mapOutline
-\end{worldmap}
+\end{mapscene}
 \node[font=\scriptsize\ttfamily, anchor=north] at (current bounding box.south) {\p};
 \end{tikzpicture}\hfill\allowbreak}
 
@@ -213,29 +213,29 @@ azimuthal equidistant, lambert azimuthal & mittabstandstreu bzw. flächentreu\\
 Setzt Voreinstellungen für alle folgenden Karten (lokal zur Gruppe).
 \begin{hhgymTable}
 \ArgHead
-\TAline{Optionen}{projection=robinson}{alle Optionen von \texttt{worldmap}}
+\TAline{Optionen}{projection=robinson}{alle Optionen von \texttt{mapscene}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{center}
 \mapset{projection=orthographic, radius=1.6cm}
-\begin{worldmap}[center={0}{90}]
+\begin{mapscene}[center={0}{90}]
   \mapOcean \mapLand \mapGrid \mapOutline
-\end{worldmap}\quad
-\begin{worldmap}[center={0}{-90}]
+\end{mapscene}\quad
+\begin{mapscene}[center={0}{-90}]
   \mapOcean \mapLand \mapGrid \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{center}
 \end{tkzexample}
 
 \hhgymMacroSection{basicWorldMap}
 \begin{NewMacroBox}{basicWorldMap}{\oarg{Optionen}}
 Eine fertige Karte in einem Befehl: Meer, Land, Seen, Grenzen, Küsten,
-Gradnetz und Umriss (entspricht \cs{mapBasemap} in einer \texttt{worldmap}).
+Gradnetz und Umriss (entspricht \cs{mapBasemap} in einer \texttt{mapscene}).
 \begin{hhgymTable}
 \ArgHead
-\TAline{Optionen}{---}{Optionen von \texttt{worldmap}}
+\TAline{Optionen}{---}{Optionen von \texttt{mapscene}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
@@ -259,14 +259,14 @@ Füllt die ganze Karte (das Bild der Erdkugel) mit der Meeresfarbe.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=orthographic, center={-60}{10}, radius=1.8cm]
+\begin{mapscene}[projection=orthographic, center={-60}{10}, radius=1.8cm]
   \mapOcean[ball color=map-ocean]
   \mapLand
-\end{worldmap}
-\begin{worldmap}[projection=hammer, width=5cm]
+\end{mapscene}
+\begin{mapscene}[projection=hammer, width=5cm]
   \mapOcean[top color=blue!25, bottom color=blue!5]
   \mapLand
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapOutline}
@@ -280,9 +280,9 @@ Ausschnitts.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=bonne, width=4cm]
+\begin{mapscene}[projection=bonne, width=4cm]
   \mapLand \mapOutline[draw=red, line width=1pt]
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapShade}
@@ -296,14 +296,14 @@ der Eindruck einer Kugel. Gehört ans Ende, nach allen Flächen.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=orthographic, center={20}{10}, radius=1.8cm]
+\begin{mapscene}[projection=orthographic, center={20}{10}, radius=1.8cm]
   \mapOcean \mapLand \mapCoast
   \mapShade
-\end{worldmap}
-\begin{worldmap}[projection=orthographic, center={20}{10}, radius=1.8cm]
+\end{mapscene}
+\begin{mapscene}[projection=orthographic, center={20}{10}, radius=1.8cm]
   \mapOcean \mapLand \mapCoast
   \mapShade[inner color=yellow, outer color=black, opacity=0.4]
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapLand}
@@ -316,10 +316,10 @@ Füllt alle Landflächen (Kontinente und Inseln).
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=equal earth, width=8cm]
+\begin{mapscene}[projection=equal earth, width=8cm]
   \mapOcean[fill=black!80]
   \mapLand[fill=green!50!black]
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapLakes}
@@ -332,10 +332,10 @@ Füllt die großen Seen.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[region={25}{-12}{40}{4}, projection=mercator,
+\begin{mapscene}[region={25}{-12}{40}{4}, projection=mercator,
                  width=4cm, resolution=medium]
   \mapOcean \mapLand \mapLakes[fill=blue!60] \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapCoast}
@@ -348,9 +348,9 @@ Zeichnet die Küstenlinien.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=gall stereographic, width=8cm]
+\begin{mapscene}[projection=gall stereographic, width=8cm]
   \mapCoast[draw=blue, line width=0.4pt]
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapRivers}
@@ -363,10 +363,10 @@ Zeichnet die großen Flüsse (bei \texttt{resolution=medium} deutlich mehr).
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[region={-80}{-35}{-34}{8}, projection=sinusoidal,
+\begin{mapscene}[region={-80}{-35}{-34}{8}, projection=sinusoidal,
                  width=4cm, resolution=medium]
   \mapOcean \mapLand \mapRivers[line width=0.5pt] \mapCoast \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapBorders}
@@ -379,10 +379,10 @@ Zeichnet die Grenzen zwischen den Ländern (nur Landgrenzen).
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[region={-20}{-36}{52}{38}, projection=lambert azimuthal,
+\begin{mapscene}[region={-20}{-36}{52}{38}, projection=lambert azimuthal,
                  width=4.5cm]
   \mapOcean \mapLand \mapBorders[draw=red, dashed] \mapCoast \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapBasemap}
@@ -396,9 +396,9 @@ Kurzform für \cs{mapOcean}, \cs{mapLand}, \cs{mapLakes}, \cs{mapBorders},
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=eckert iv, width=8cm]
+\begin{mapscene}[projection=eckert iv, width=8cm]
   \mapBasemap[step=30, labels]
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \section{Länder und Verwaltungsgebiete}
@@ -423,22 +423,22 @@ Länder, \texttt{all} alle Länder. \cs{mapCountries} ist derselbe Befehl.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[region={-11}{35}{30}{58}, projection=albers,
+\begin{mapscene}[region={-11}{35}{30}{58}, projection=albers,
                  width=8cm]
   \mapOcean \mapLand
   \mapCountry[fill=hhgymblau!50, outline, labels]
     {Deutschland, FRA, Polen, IT, Spanien}
   \mapCoast \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=robinson, width=9cm]
+\begin{mapscene}[projection=robinson, width=9cm]
   \mapOcean
   \mapCountry[political]{all}
   \mapCountry[fill=red!70]{Africa}
   \mapBorders[draw=white] \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapStates}
@@ -464,13 +464,13 @@ seinen Namen (z.\,B.\ \texttt{Bayern}) oder sein Kürzel (\texttt{BY}) gewählt.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=lambert conic, region={5.5}{47}{15.5}{55.2},
+\begin{mapscene}[projection=lambert conic, region={5.5}{47}{15.5}{55.2},
                  width=6cm, resolution=medium]
   \mapOcean \mapLand
   \mapStates[political, outline, labels=code]{DEU}
   \mapStates[fill=hhgymblau!60]{Berlin, Brandenburg}
   \mapCoast \mapGrid[step=2, labels] \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \section{Gradnetz}
@@ -493,11 +493,11 @@ Ausschnitten stehen die Zahlen am Rahmen, bei Weltkarten am Rand (bzw.\ am
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=mercator, width=8cm, lat range={-60}{80}]
+\begin{mapscene}[projection=mercator, width=8cm, lat range={-60}{80}]
   \mapOcean \mapLand
   \mapGrid[lon step=60, lat step=20, labels, draw=gray, dashed]
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapMeridian}
@@ -527,13 +527,13 @@ Zeichnet einen Breitenkreis.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=orthographic, center={13}{35}, radius=2cm]
+\begin{mapscene}[projection=orthographic, center={13}{35}, radius=2cm]
   \mapOcean \mapLand \mapGrid[step=15]
   \mapMeridian{13.4}
   \mapParallel{52.5}
   \mapParallel[from=-20, to=60, draw=blue, line width=1.5pt]{0}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapTropics}
@@ -548,9 +548,9 @@ Polarkreise ($\pm66{,}56^\circ$) in den Stilen \texttt{map equator},
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=kavrayskiy, width=8cm]
+\begin{mapscene}[projection=kavrayskiy, width=8cm]
   \mapOcean \mapLand \mapTropics \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapTissot}
@@ -568,12 +568,12 @@ Kreise).
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=mercator, width=4.2cm]
+\begin{mapscene}[projection=mercator, width=4.2cm]
   \mapOcean \mapLand[fill=white] \mapTissot \mapOutline
-\end{worldmap}\quad
-\begin{worldmap}[projection=mollweide, width=5cm]
+\end{mapscene}\quad
+\begin{mapscene}[projection=mollweide, width=5cm]
   \mapOcean \mapLand[fill=white] \mapTissot \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \section{Orte}\label{sec:orte}
@@ -606,14 +606,14 @@ Zeichnet nichts.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[region={3}{46}{17}{56}, projection=lambert conic,
+\begin{mapscene}[region={3}{46}{17}{56}, projection=lambert conic,
                  width=4cm]
   \mapOcean \mapLand \mapBorders \mapCoast
   \mapPoint{Mitte}{10:27E,51:10N}
   \mapDot{Mitte}
   \mapTikz{\draw[red,->] (map-Mitte) -- ++(1,1) node[right] {Mitte};}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapCoordinate}
@@ -628,12 +628,12 @@ einem Ort, z.\,B.\ für eigene Beschriftungen mit \cs{mapTikz}.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=orthographic, center={30}{20}, radius=1.6cm]
+\begin{mapscene}[projection=orthographic, center={30}{20}, radius=1.6cm]
   \mapOcean \mapLand
   \mapCoordinate{K}{Kairo}
   \mapTikz{\fill[red] (map-K) circle (2pt);
            \draw (map-K) -- (2.4,1) node[right] {Kairo};}
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapCity}
@@ -659,14 +659,14 @@ bereit.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[region={-10}{36}{30}{60}, projection=albers,
+\begin{mapscene}[region={-10}{36}{30}{60}, projection=albers,
                  width=8cm]
   \mapOcean \mapLand \mapBorders \mapCoast
   \mapCity{Berlin, Hamburg, München, Wien, Zürich}
   \mapCity[pos=left]{Paris, London}
   \mapCity[text=Hier, pos=above, fill=blue]{8.68,50.11}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapCities}
@@ -685,21 +685,21 @@ Setzt viele Städte aus der Liste auf einmal, die größten zuerst.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=robinson, width=9cm]
+\begin{mapscene}[projection=robinson, width=9cm]
   \mapOcean \mapLand
   \mapCities[min population=15000000, label style={font=\tiny}]
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \begin{tkzexample}[]
-\begin{worldmap}[region={5.5}{47}{15.5}{55.2}, projection=lambert conic,
+\begin{mapscene}[region={5.5}{47}{15.5}{55.2}, projection=lambert conic,
                  width=5cm]
   \mapOcean \mapLand \mapBorders \mapCoast
   \mapCities[country=DEU, min population=500000,
              label style={font=\tiny\sffamily}]
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapDot}
@@ -716,12 +716,12 @@ Setzt nur Punkte, ohne Namen.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=equal earth, width=6cm]
+\begin{mapscene}[projection=equal earth, width=6cm]
   \mapOcean \mapLand
   \mapDot{0,0; 90,0; 180,0; -90,0}
   \mapDot[star, star points=5, fill=red, minimum size=6pt]{0,51.48}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapLabel}
@@ -738,14 +738,14 @@ Schreibt einen Text an einen Ort (Ti\emph{k}Z-Knoten, mittig).
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=winkel tripel, width=8cm]
+\begin{mapscene}[projection=winkel tripel, width=8cm]
   \mapOcean \mapLand
   \mapLabel[font=\itshape\small, text=blue!60!black]{-35,25}{Atlantik}
   \mapLabel[font=\itshape\small, text=blue!60!black]{-150,10}{Pazifik}
   \mapLabel[font=\itshape\small, text=blue!60!black]{75,-15}{Indik}
   \mapLabel[font=\bfseries\small]{20,5}{Afrika}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \section{Wege, Kreise und Polygone}
@@ -775,20 +775,20 @@ in der Mercator-Karte ist sie eine Gerade.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=mercator, width=4.2cm, lat range={-60}{80}]
+\begin{mapscene}[projection=mercator, width=4.2cm, lat range={-60}{80}]
   \mapOcean \mapLand
   \mapRoute{Berlin}{San Francisco}
   \mapRhumbLine{Berlin}{San Francisco}
   \mapCity[labels=false]{Berlin; San Francisco}
   \mapOutline
-\end{worldmap}\quad
-\begin{worldmap}[projection=orthographic, center={-50}{60}, radius=2cm]
+\end{mapscene}\quad
+\begin{mapscene}[projection=orthographic, center={-50}{60}, radius=2cm]
   \mapOcean \mapLand \mapGrid[step=15]
   \mapRoute{Berlin}{San Francisco}
   \mapRhumbLine{Berlin}{San Francisco}
   \mapCity[labels=false]{Berlin; San Francisco}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapGreatCircle}
@@ -804,13 +804,13 @@ Zeichnet den ganzen Großkreis durch $A$ und $B$.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=sinusoidal, width=8cm]
+\begin{mapscene}[projection=sinusoidal, width=8cm]
   \mapOcean \mapLand
   \mapGreatCircle{Berlin}{Tokio}
   \mapGreatCircle[blue]{Kapstadt}{Lima}
   \mapCity{Berlin, Tokio, Kapstadt, Lima}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapCircle}
@@ -830,18 +830,18 @@ der Mitte), etwa für Reichweiten oder die Wellen eines Erdbebens.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=azimuthal equidistant, center={142.4}{38.3},
+\begin{mapscene}[projection=azimuthal equidistant, center={142.4}{38.3},
                  radius=1.2cm]
   \mapOcean \mapLand \mapGrid
   \mapCircle[waves=5]{142.4,38.3}{10000km}
   \mapDot[fill=red]{142.4,38.3}
   \mapOutline
-\end{worldmap}\quad
-\begin{worldmap}[projection=robinson, width=5cm]
+\end{mapscene}\quad
+\begin{mapscene}[projection=robinson, width=5cm]
   \mapOcean \mapLand
   \mapCircle[fill=red!30, fill opacity=0.6]{Berlin}{4000km}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapCap}
@@ -858,13 +858,13 @@ Füllt eine Kugelkappe (die Fläche innerhalb von \cs{mapCircle}).
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=miller, width=8cm]
+\begin{mapscene}[projection=miller, width=8cm]
   \mapOcean \mapLand
   \mapCap[fill=cyan, fill opacity=0.4]{0,90}{23.44}
   \mapCap[fill=cyan, fill opacity=0.4]{0,-90}{23.44}
   \mapCap[fill=orange, fill opacity=0.4]{-150,0}{40}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapPolygon}
@@ -883,19 +883,19 @@ Großkreisbögen (Vorgabe), Loxodromen oder in Länge und Breite gerade.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=orthographic, center={-60}{25}, radius=1.8cm]
+\begin{mapscene}[projection=orthographic, center={-60}{25}, radius=1.8cm]
   \mapOcean \mapLand
   \mapPolygon[fill=red!40, fill opacity=0.7]
     {-80.19,25.77; -66.1,18.47; -64.78,32.3}
   \mapOutline
-\end{worldmap}\quad
-\begin{worldmap}[projection=lambert azimuthal, center={0}{90},
+\end{mapscene}\quad
+\begin{mapscene}[projection=lambert azimuthal, center={0}{90},
                  radius=1cm]
   \mapOcean \mapLand
   \mapPolygon[edges=straight, fill=blue!30, fill opacity=0.6]
     {-180,70; -60,70; 60,70}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapPolyline}
@@ -913,13 +913,13 @@ Reiseroute.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=equal earth, width=8cm]
+\begin{mapscene}[projection=equal earth, width=8cm]
   \mapOcean \mapLand
   \mapPolyline[draw=red, line width=1pt, ->]
     {Lissabon, Kapstadt, Mumbai, Singapur, Sydney}
   \mapCity[labels=false]{Lissabon, Kapstadt, Mumbai, Singapur, Sydney}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \section{Erde und Sonne, Erdkruste}
@@ -943,26 +943,26 @@ schreibt ihn aus.
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=equirectangular, width=8cm]
+\begin{mapscene}[projection=equirectangular, width=8cm]
   \mapOcean \mapLand
   \mapNight[date=2026-06-21, time=06:00, twilight, sun, terminator]
   \mapGrid \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 Am 21.\,6.\,2026 um 6:00 Weltzeit steht die Sonne senkrecht über
 \mapValue{subsolar}.
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=orthographic, center={10}{50}, radius=1.6cm]
+\begin{mapscene}[projection=orthographic, center={10}{50}, radius=1.6cm]
   \mapOcean \mapLand \mapGrid[step=30]
   \mapNight[date=2026-12-21, time=15:00]
   \mapCity[labels=false]{Berlin}
-\end{worldmap}\quad
-\begin{worldmap}[projection=orthographic, center={10}{50}, radius=1.6cm]
+\end{mapscene}\quad
+\begin{mapscene}[projection=orthographic, center={10}{50}, radius=1.6cm]
   \mapOcean \mapLand \mapGrid[step=30]
   \mapNight[date=2026-06-21, time=19:30]
   \mapCity[labels=false]{Berlin}
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \hhgymMacroSection{mapPlates}
@@ -980,11 +980,11 @@ Transformstörungen (\texttt{map transform}).
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=robinson, center={150}{0}, width=9cm]
+\begin{mapscene}[projection=robinson, center={150}{0}, width=9cm]
   \mapOcean \mapLand[fill=white]
   \mapPlates[line width=0.8pt, trench={densely dashed}]
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \section{Messen}
@@ -1016,7 +1016,7 @@ Wie \cs{mapDistance}, aber längs der Loxodrome (der Kurs ist dann fest).
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[projection=mercator, region={-130}{20}{20}{65},
+\begin{mapscene}[projection=mercator, region={-130}{20}{20}{65},
                  width=7cm]
   \mapOcean \mapLand
   \mapRoute{Berlin}{San Francisco}
@@ -1025,7 +1025,7 @@ Wie \cs{mapDistance}, aber längs der Loxodrome (der Kurs ist dann fest).
   \mapRhumbDistance{l}{Berlin}{San Francisco}
   \mapCity{Berlin}\mapCity[pos=left]{San Francisco}
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 Ergebnis: Großkreis \mapValue{g}, Abflugkurs \mapValue{g-course};
 Loxodrome \mapValue{l}, fester Kurs \mapValue{l-course}. Geschrieben mit
@@ -1100,14 +1100,14 @@ Mitte der Karte bzw.\ des Ausschnitts (bei großen Gebieten ändert er sich
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\begin{worldmap}[region={5}{54}{16}{58.5}, projection=lambert conic,
+\begin{mapscene}[region={5}{54}{16}{58.5}, projection=lambert conic,
                  width=6cm, resolution=medium]
   \mapOcean \mapLand \mapBorders \mapCoast
   \mapCity{Kopenhagen}
   \mapScalebar
   \mapScalebar[length=100, segments=2, at={(0.5,0.8)}]
   \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \section{Eigene Zeichnungen}
@@ -1125,12 +1125,12 @@ in derselben \texttt{tikzpicture} steht, kann sie ebenfalls benutzen.
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-\begin{worldmap}[projection=orthographic, center={0}{30}, radius=1.6cm]
+\begin{mapscene}[projection=orthographic, center={0}{30}, radius=1.6cm]
   \mapOcean \mapLand
   \mapCoordinate{A}{Accra}
   \mapCoordinate{L}{London}
   \mapTikz{\draw[->, thick, red] (map-A) to[bend left] (map-L);}
-\end{worldmap}
+\end{mapscene}
 \draw[gray] (map-L) -- (2.6,1.4) node[right] {London};
 \end{tikzpicture}
 \end{tkzexample}
@@ -1166,9 +1166,9 @@ Beispiel:
 \colorlet{map-land}{white}
 \colorlet{map-ocean}{hhgymblau!25}
 \tikzset{map coast/.style={draw=hhgymblau!70!black, line width=0.4pt}}
-\begin{worldmap}[projection=equal earth, width=7cm]
+\begin{mapscene}[projection=equal earth, width=7cm]
   \mapOcean \mapLand \mapCoast \mapOutline
-\end{worldmap}
+\end{mapscene}
 \end{tkzexample}
 
 \section{Vergleich mit pst-geo}
@@ -1176,7 +1176,7 @@ Beispiel:
 \toprule
 \textsf{pst-geo} & \textsf{tikz-geo}\\
 \midrule
-Weltkarte, \texttt{type=1}…\texttt{8} & \texttt{worldmap}, \texttt{projection=…} (26 Entwürfe, auch \texttt{1}…\texttt{8})\\
+Weltkarte, \texttt{type=1}…\texttt{8} & \texttt{mapscene}, \texttt{projection=…} (26 Entwürfe, auch \texttt{1}…\texttt{8})\\
 \texttt{limiteL}, \texttt{longitude0}, \texttt{latitude0} & \texttt{center}, \texttt{parallels}, \texttt{region}\\
 Karten hoher Auflösung nach Kontinenten & \texttt{resolution=medium}, \texttt{region}\\
 Globus (\texttt{THETA}, \texttt{PHI}, \texttt{Dobs}, \texttt{Decran}) & \texttt{orthographic}, \texttt{perspective}, \texttt{distance}\\

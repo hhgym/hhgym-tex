@@ -2934,7 +2934,7 @@ end
 
 function DG.setlang(name)
   name = trim(name or "")
-  if name:find("german") or name:find("austrian") then DG.lang = 'de'
+  if name == "de" or name:find("german") or name:find("austrian") then DG.lang = 'de'
   else
     DG.lang = 'en'
     tex.sprint("\\csname tdg@english\\endcsname")

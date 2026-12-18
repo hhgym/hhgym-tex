@@ -52,13 +52,12 @@ no PSTricks names, and it goes beyond it in several ways (epitrochoids with
 gears, rack, automatic closing, snapshots, several holes and copies,
 rainbow colours, characteristic numbers).
 
-\paragraph{Requirements:} only Ti\emph{k}Z. Computations use
-\textsf{l3fp}; the package works with \texttt{pdflatex} and
-\texttt{lualatex}, without \texttt{-shell-escape}. Under \texttt{lualatex}
-the file \texttt{tikz-spirograph.lua} computes the points (about twenty
-times faster, same formulas); under \texttt{pdflatex} a curve with a few
-thousand points takes a few seconds. \cs{spirographluaoff} switches the Lua
-path off. This manual was compiled with \texttt{lualatex}.
+\paragraph{Requirements:} Ti\emph{k}Z and \textsf{hhgym-base}. Computations
+run in Lua (\texttt{tikz-spirograph.lua}): directly with \texttt{lualatex},
+with \texttt{pdflatex} via \texttt{-shell-escape}; afterwards the results
+are in the cache \texttt{\textbackslash jobname.hhlc}, and later runs
+without changes also work without \texttt{-shell-escape}.
+This manual was compiled with \texttt{lualatex}.
 
 \begin{tkzexample}[]
 \begin{tikzpicture}[scale=0.55]
@@ -317,24 +316,8 @@ options for the curve are set here through the style \texttt{curve}.
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{spirographluaoff}
-\begin{NewMacroBox}{spirographluaoff}{}
-Switches off the fast Lua path under \texttt{lualatex}; afterwards the
-computation uses \textsf{l3fp} as under \texttt{pdflatex} (for comparison
-or debugging). No arguments; valid until the end of the group,
-\cs{spirographluaon} switches it on again.
-\end{NewMacroBox}
-
-\begin{tkzexample}[]
-\begin{tikzpicture}[scale=0.5]
-  \spirographluaoff
-  \spirograph[ring teeth=60, wheel teeth=25, hole=3, teal]
-\end{tikzpicture}
-\end{tkzexample}
-The picture is the same as with Lua, only computed more slowly.
-
-\hhgymMacroSection{spirographvalue}
-\begin{NewMacroBox}{spirographvalue}{\marg{name}}
+\hhgymMacroSection{spirographRawValue}
+\begin{NewMacroBox}{spirographRawValue}{\marg{name}}
 Returns a characteristic number of the last curve drawn (expandable).
 \begin{hhgymTable}
 \hhgymHead{Name}{Example}{Meaning}
@@ -352,11 +335,11 @@ Returns a characteristic number of the last curve drawn (expandable).
   \spirograph[ring teeth=84, wheel teeth=36, hole=2, show ring]
   \node[align=left, anchor=west] at (5,0) {%
     $Z_1=84$, $Z_2=36$\\
-    lobes: \spirographvalue{lobes}\\
-    turns: \spirographvalue{turns}\\
-    revolutions of the wheel: \spirographvalue{spins}\\
-    $R=\spirographvalue{R}$, $r=\spirographvalue{r}$,
-    $d=\spirographvalue{d}$};
+    lobes: \spirographRawValue{lobes}\\
+    turns: \spirographRawValue{turns}\\
+    revolutions of the wheel: \spirographRawValue{spins}\\
+    $R=\spirographRawValue{R}$, $r=\spirographRawValue{r}$,
+    $d=\spirographRawValue{d}$};
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -501,7 +484,7 @@ hole 0 to 8 & \texttt{hole}, \texttt{holes=\{…\}}, \texttt{pen}, \texttt{pen a
 start angle, end angle of the wheel & \texttt{start}, \texttt{turns} (\texttt{auto} closes the curve)\\
 inside/outside & \texttt{inside}, \texttt{outside}, also \texttt{rack}\\
 contact circles & \texttt{show circles}\\
---- & \texttt{snapshot}, \texttt{copies}, \texttt{colors}, \texttt{rainbow}, \cs{trochoid}, \cs{spirogear}, \cs{spirographvalue}\\
+--- & \texttt{snapshot}, \texttt{copies}, \texttt{colors}, \texttt{rainbow}, \cs{trochoid}, \cs{spirogear}, \cs{spirographRawValue}\\
 \bottomrule
 \end{tabular}
 
