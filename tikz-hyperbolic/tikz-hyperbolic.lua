@@ -34,6 +34,7 @@ local INF = math.huge
 local K = require("hhgym-base")
 local Z = require("hhgym-complex")
 local Vec = require("hhgym-vec")
+local View = require("hhgym-view")
 local C, cadd, csub, cmul, cdiv = Z.new, Z.add, Z.sub, Z.mul, Z.div
 local cconj, cscale, cabs2, cabs, carg, cexpi = Z.conj, Z.scale, Z.abs2, Z.abs, Z.arg, Z.expi
 local ONE, ZERO = C(1, 0), C(0, 0)
@@ -248,9 +249,7 @@ local function newview(P)
     if V.tmax < 1.2 then V.tmax = 1.2 end
     V.rmax = sqrt((V.tmax - 1) / (V.tmax + 1)) -- Scheibenradius, der t = tmax entspricht
     local ca, sa, ce, se = cos(az * rad), sin(az * rad), cos(el * rad), sin(el * rad)
-    V.v = { ce * ca, ce * sa, se }
-    V.r = { -sa, ca, 0 }
-    V.u = { -se * ca, -se * sa, ce }
+    V.v, V.r, V.u = View.frame(az, el)
     V.ca, V.sa, V.ce, V.se = ca, sa, ce, se
     V.R = num(P.radius) or 1.2
     function V.proj3(x) return V.R * vdot(x, V.r), V.R * vdot(x, V.u) end

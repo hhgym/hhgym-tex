@@ -10,6 +10,7 @@ Ordner im TeX-Suchpfad (wie die übrigen Paketordner).
 | `hhgym-vec.lua` | Vektoren `{x,y,z}` und 3×3-Matrizen (Skalarprodukt, Kreuzprodukt, Drehungen, Newell-Normale, …) |
 | `hhgym-complex.lua` | komplexe Zahlen (Funktionen und Zahlen mit Rechenzeichen für Formeln) |
 | `hhgym-png.lua` | PNG-Dateien schreiben (Farbkarten, Fraktale) |
+| `hhgym-view.lua` | gemeinsame 3D-Ansicht: Blickrichtung aus Azimut und Höhe (Bildachsen rechts/oben/zum Betrachter), Parallel- und Zentralprojektion, Umrechnung der tikz-3dplot-Winkel |
 | `hhgym-astro.lua` | Astronomiekern: Julianisches Datum, Kalenderdatum, Sternzeit, Schiefe der Ekliptik, Präzession, Bahnelemente (Standish, JPL) und Planetenorte, Sonnenstand, Bildpunkt der Sonne, Koordinatenumrechnung |
 
 Lua-Module werden in den Rechenkernen mit `require('hhgym-…')` geladen und

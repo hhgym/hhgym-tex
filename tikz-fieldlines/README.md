@@ -21,7 +21,9 @@ Beide Paketdateien ins Dokumentverzeichnis oder nach
 
 ## Voraussetzungen
 
-TikZ und tikz-3dplot. Übersetzen mit `lualatex`, oder mit
+TikZ und hhgym-base (Blickrichtung in 3D über hhgym-view; tikz-3dplot wird
+nicht mehr gebraucht, eine mit `\tdplotsetmaincoords` gesetzte Richtung gilt
+aber weiter, wenn tikz-3dplot geladen ist). Übersetzen mit `lualatex`, oder mit
 `pdflatex -shell-escape` (Cache-Dateien `<jobname>-fl<n>.tex`; mit
 aktuellem Cache auch ohne `-shell-escape`). Optional: luadraw unter LuaLaTeX.
 

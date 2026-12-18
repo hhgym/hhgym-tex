@@ -19,6 +19,7 @@ local function asind(x) return math.asin(clamp(x)) * deg end
 -- ---------------------------------------------------------------- Vektoren
 local K = require("hhgym-base")
 local Vec = require("hhgym-vec")
+local View = require("hhgym-view")
 local function vec(x, y, z) return { x, y, z } end
 local dot, cross, add, sub, lin = Vec.dot, Vec.cross, Vec.add, Vec.sub, Vec.lin
 local mul, len, angle, perp, rotate = Vec.scale, Vec.norm, Vec.angle, Vec.perp, Vec.rotate
@@ -103,9 +104,7 @@ end
 local function newview(P)
   local az, el = num(P.view[1]), num(P.view[2])
   local V = {}
-  V.v = vec(cos(el * rad) * cos(az * rad), cos(el * rad) * sin(az * rad), sin(el * rad))
-  V.r = vec(-sin(az * rad), cos(az * rad), 0)
-  V.u = cross(V.v, V.r)
+  V.v, V.r, V.u = View.frame(az, el)
   V.R = num(P.radius) or 3
   V.central = (P.projection == "central")
   V.d = num(P.distance) or 5

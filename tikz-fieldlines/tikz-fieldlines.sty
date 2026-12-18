@@ -2,7 +2,7 @@
 %%
 %% Feldlinien, Aequipotentiallinien und Vektorfelder elektrischer Ladungen,
 %% Massen (Gravitation), Spulen, Ringstroeme, Stabmagnete und Leiter mit TikZ,
-%% in 2D und 3D (Projektion ueber tikz-3dplot).
+%% in 2D und 3D (Projektion ueber hhgym-view).
 %%
 %% Copyright (C) 2026 Marcel
 %%
@@ -18,10 +18,10 @@
 %% (z. B. in einer luadraw-Umgebung) benutzt werden.
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-fieldlines}[2026/12/13 v0.2 Feldlinien mit TikZ und Lua]
+\ProvidesPackage{tikz-fieldlines}[2026/12/18 v0.2 Feldlinien mit TikZ und Lua]
 \RequirePackage{tikz}
-\RequirePackage{tikz-3dplot}
 \RequirePackage{hhgym-base}
+\hhgym@useluacall
 \usetikzlibrary{arrows.meta}
 
 \def\fl@version{0.2}
@@ -648,15 +648,24 @@
   \iffl@ownpic\endtikzpicture\fi
 }
 
-% Projektion (3D) aus tikz-3dplot
+% Projektion (3D): Blickrichtung {theta}{phi} wie bei tikz-3dplot, gerechnet
+% in hhgym-view. Ohne view: eine mit \tdplotsetmaincoords gesetzte Richtung
+% (falls tikz-3dplot geladen ist), sonst {70}{110}.
 \def\fl@setview{%
   \iffl@viewset
-    \tdplotsetmaincoords{\fl@vtheta}{\fl@vphi}%
+    \hhgym@luacall{hhgym-view}{textdplot(\fl@vtheta,\fl@vphi)}%
+    \edef\fl@proj{\hhgym@result,0,0,0}%
   \else
-    \@ifundefined{raarot}{\tdplotsetmaincoords{70}{110}}{}%
+    \@ifundefined{raarot}{%
+      \hhgym@luacall{hhgym-view}{textdplot(70,110)}%
+      \edef\fl@proj{\hhgym@result,0,0,0}%
+    }{\edef\fl@proj{\raarot,\rabrot,\racrot,\rbarot,\rbbrot,\rbcrot,%
+        \rcarot,\rcbrot,\rccrot,0,0,0}}%
   \fi
-  \edef\fl@proj{\raarot,\rabrot,\racrot,\rbarot,\rbbrot,\rbcrot,%
-    \rcarot,\rcbrot,\rccrot,0,0,0}}
+  \expandafter\fl@setcoords\fl@proj\@nil}
+% TikZ-Achsenvektoren der Ansicht (wie tdplot_main_coords)
+\def\fl@setcoords#1,#2,#3,#4,#5,#6,#7\@nil{%
+  \edef\fl@viewcoords{x={(#1cm,#4cm)},y={(#2cm,#5cm)},z={(#3cm,#6cm)}}}
 
 \def\fl@finish{%
   \iffl@three\fl@setview\def\fl@dim{3}\else\def\fl@dim{2}\def\fl@proj{nil}\fi
@@ -708,11 +717,11 @@
 
 % Achsen in 3D
 \def\fl@drawaxes{%
-  \begin{scope}[tdplot_main_coords]
+  \expandafter\scope\expandafter[\fl@viewcoords]%
     \draw[fl axis] (\fl@xa,0,0)--(\fl@xb,0,0) node[pos=1,anchor=north east]{$x$};
     \draw[fl axis] (0,\fl@ya,0)--(0,\fl@yb,0) node[pos=1,anchor=north west]{$y$};
     \draw[fl axis] (0,0,\fl@za)--(0,0,\fl@zb) node[pos=1,anchor=south]{$z$};
-  \end{scope}}
+  \endscope}
 
 %--------------------------------------------------------------------------
 % Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache

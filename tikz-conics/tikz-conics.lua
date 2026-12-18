@@ -27,6 +27,7 @@ local function warn(s) warnings[#warnings+1] = s end
 
 local K = require("hhgym-base")
 local Vec = require("hhgym-vec")
+local View = require("hhgym-view")
 local trim, split_top, strip_braces, parse_opts = K.trim, K.splittop, K.stripbraces, K.parse
 
 -- Rechnen mit Ausdruecken (Winkel in Grad wie in TikZ)
@@ -1024,10 +1025,7 @@ function C.new_scene(sopts)
   local S = setmetatable({}, Scene)
   local view = numlist(m.view)
   S.az, S.el = view[1] or 30, view[2] or 20
-  local az, el = rad(S.az), rad(S.el)
-  S.d  = { cos(el)*cos(az), cos(el)*sin(az), sin(el) }       -- zum Betrachter
-  S.e1 = { -sin(az), cos(az), 0 }                             -- rechts
-  S.e2 = { -sin(el)*cos(az), -sin(el)*sin(az), cos(el) }       -- oben
+  S.d, S.e1, S.e2 = View.frame(S.az, S.el)                   -- zum Betrachter, rechts, oben
   S.unit = num(m.unit, 28.45274) * num(m.scale, 1)            -- pt je Einheit
   local L = numlist(m.light)
   if #L >= 2 then
