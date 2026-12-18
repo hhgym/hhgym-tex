@@ -9,8 +9,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{tikz-fractal}[2026/12/14 v0.1 Fraktale mit TikZ]
 \RequirePackage{tikz}
-\RequirePackage{iftex}
-\RequirePackage{pdftexcmds}
+\RequirePackage{hhgym-base}
 
 \def\tf@version{0.1}
 
@@ -146,7 +145,6 @@
 %--------------------------------------------------------------------------
 % Befehle
 %--------------------------------------------------------------------------
-\newcount\tf@count
 \newcommand\tf@define[3]{% Name, Lua-Befehl, feste Parameter
   \expandafter\newcommand\csname #1\endcsname{\tf@start{#1}{#2}{#3}}}
 \def\tf@start#1#2#3{%
@@ -275,67 +273,16 @@
 %--------------------------------------------------------------------------
 % Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache
 %--------------------------------------------------------------------------
-\newwrite\tf@out
-\def\tf@luaheader{%
-  if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
-  local F=dofile(kpse.find_file('tikz-fractal.lua','lua') or 'tikz-fractal.lua')^^J}
+% Bruecke und Cache: hhgym-base
 \def\tf@compute{%
-  \global\advance\tf@count\@ne
-  \edef\tf@base{\tf@prefix\the\tf@count}%
-  \edef\tf@texfile{\tf@base.tex}%
-  \edef\tf@hash{\pdf@mdfivesum{\detokenize\expandafter{\tf@all}}}%
-  \global\tf@validfalse
-  \iftf@cache
-    \IfFileExists{\tf@texfile}{\tf@readcache}{}%
-  \fi
-  \iftf@valid\else
-    \immediate\openout\tf@out=\tf@base.lua\relax
-    \begingroup
-      \newlinechar=`\^^J
-      \immediate\write\tf@out{\tf@luaheader
-        F.run{\unexpanded\expandafter{\tf@all}^^J
-          hash='\tf@hash', outfile='\tf@texfile'}}%
-    \endgroup
-    \immediate\closeout\tf@out
-    \ifluatex
-      \directlua{dofile('\tf@base.lua')}%
-    \else
-      \ifnum\pdf@shellescape=\@ne
-        \immediate\write18{texlua '\tf@base.lua'}%
-      \else
-        \PackageWarning{tikz-fractal}{%
-          Fraktal kann nicht berechnet werden: LuaLaTeX oder\MessageBreak
-          pdfLaTeX mit -shell-escape benutzen (Cache \tf@texfile\MessageBreak
-          fehlt oder ist veraltet)}%
-      \fi
-    \fi
-    \IfFileExists{\tf@texfile}{\tf@readcache}{}%
-    \iftf@valid\else
-      \PackageWarning{tikz-fractal}{Keine Daten in \tf@texfile}%
-    \fi
-  \fi}
-\def\tf@readcache{%
-  \begingroup
-    \def\fractalcachedhash##1{\gdef\tf@filehash{##1}\endinput}%
-    \tf@stdcatcodes\input{\tf@texfile}%
-  \endgroup
-  \ifnum\pdf@strcmp{\tf@filehash}{\tf@hash}=0 \global\tf@validtrue\fi}
-\def\tf@filehash{}
+  \edef\tf@hash{\hhgym@mdfive\tf@all}%
+  \hhgym@luacompute{tikz-fractal}{run}{\unexpanded\expandafter{\tf@all}}%
+    {\tf@hash}{\tf@prefix}{\iftf@cache}%
+  \let\tf@texfile\hhgym@texfile
+  \ifhhgym@valid\global\tf@validtrue\else\global\tf@validfalse\fi}
 \def\tf@readbody{%
   \begingroup
-    \def\fractalcachedhash##1{}%
-    \tf@stdcatcodes\input{\tf@texfile}%
+    \hhgym@inputhere{\tf@texfile}%
   \endgroup}
-% Cache immer mit normalen Kategoriecodes lesen (z. B. in Beispielumgebungen)
-\def\tf@stdcatcodes{%
-  \makeatletter
-  \catcode`\ =10 \catcode`\^^M=5 \catcode`\^^I=10 \catcode`\%=14
-  \catcode`\{=1 \catcode`\}=2 \catcode`\\=0 \catcode`\$=3 \catcode`\&=4
-  \catcode`\#=6 \catcode`\^=7 \catcode`\_=8 \catcode`\~=13
-  \catcode`\,=12 \catcode`\.=12 \catcode`\-=12 \catcode`\(=12 \catcode`\)=12
-  \catcode`\[=12 \catcode`\]=12 \catcode`\;=12 \catcode`\:=12 \catcode`\'=12
-  \catcode`\==12 \catcode`\!=12 \catcode`\/=12 \catcode`\*=12 \catcode`\+=12
-  \catcode`\"=12 \catcode`\|=12 \catcode`\<=12 \catcode`\>=12
-  \endlinechar=13 }
 
 \endinput

@@ -12,8 +12,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{tikz-hyperbolic}[2026/12/13 v0.1 Hyperbolische Geometrie mit TikZ]
 \RequirePackage{tikz}
-\RequirePackage{iftex}
-\RequirePackage{pdftexcmds}
+\RequirePackage{hhgym-base}
 
 \def\hyp@version{0.1}
 
@@ -167,7 +166,6 @@
 \newcount\hyp@nstyle
 \newcount\hyp@ntext
 \newcount\hyp@ntikz
-\newcount\hyp@count
 \def\hyp@regstyle#1#2{%
   \global\advance\hyp@nstyle\@ne
   \edef\hyp@sn{\the\hyp@nstyle}%
@@ -494,8 +492,8 @@
       \ifhyp@kleinplane{'modelplane',which='klein'},^^J\fi
       \ifhyp@axes{'axes'},^^J\fi
       \unexpanded\expandafter{\hyp@ops}}}%
-  \edef\hyp@hash{\pdf@mdfivesum{\detokenize\expandafter{\hyp@params}}}%
-  \hyp@compute{H.run}%
+  \edef\hyp@hash{\hhgym@mdfive\hyp@params}%
+  \hyp@compute{run}%
   \expandafter\scope\expandafter[\hyp@scenestyle]%
   \ifhyp@valid
     \begingroup
@@ -507,8 +505,7 @@
             \csname hyp@st@\the\hyp@count@i\endcsname}}}}%
         \hyp@tmp
       \repeat
-      \def\hypcachedhash##1{}%
-      \makeatletter\input{\hyp@texfile}%
+      \hhgym@inputhere{\hyp@texfile}%
     \endgroup
   \else
     \node[red,align=center,font=\small] at (0,0)
@@ -520,52 +517,12 @@
 %--------------------------------------------------------------------------
 % Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache
 %--------------------------------------------------------------------------
-\newwrite\hyp@out
-\def\hyp@luaheader{%
-  if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
-  local H=dofile(kpse.find_file('tikz-hyperbolic.lua','lua') or 'tikz-hyperbolic.lua')^^J}
-
+% Bruecke und Cache: hhgym-base
 \def\hyp@compute#1{%
-  \global\advance\hyp@count\@ne
-  \edef\hyp@base{\hyp@prefix\the\hyp@count}%
-  \edef\hyp@texfile{\hyp@base.tex}%
-  \global\hyp@validfalse
-  \ifhyp@cache
-    \IfFileExists{\hyp@texfile}{\hyp@readcache}{}%
-  \fi
-  \ifhyp@valid\else
-    \immediate\openout\hyp@out=\hyp@base.lua\relax
-    \begingroup
-      \newlinechar=`\^^J
-      \immediate\write\hyp@out{\hyp@luaheader
-        #1{\unexpanded\expandafter{\hyp@params},^^J
-          hash='\hyp@hash', outfile='\hyp@texfile'}}%
-    \endgroup
-    \immediate\closeout\hyp@out
-    \ifluatex
-      \directlua{dofile('\hyp@base.lua')}%
-    \else
-      \ifnum\pdf@shellescape=\@ne
-        \immediate\write18{texlua '\hyp@base.lua'}%
-      \else
-        \PackageWarning{tikz-hyperbolic}{%
-          Szene kann nicht berechnet werden: LuaLaTeX oder\MessageBreak
-          pdfLaTeX mit -shell-escape benutzen (Cache \hyp@texfile\MessageBreak
-          fehlt oder ist veraltet)}%
-      \fi
-    \fi
-    \IfFileExists{\hyp@texfile}{\hyp@readcache}{}%
-    \ifhyp@valid\else
-      \PackageWarning{tikz-hyperbolic}{Keine Daten in \hyp@texfile}%
-    \fi
-  \fi}
-\def\hyp@readcache{%
-  \begingroup
-    \def\hypcachedhash##1{\gdef\hyp@filehash{##1}\endinput}%
-    \input{\hyp@texfile}%
-  \endgroup
-  \ifnum\pdf@strcmp{\hyp@filehash}{\hyp@hash}=0 \global\hyp@validtrue\fi}
-\def\hyp@filehash{}
+  \hhgym@luacompute{tikz-hyperbolic}{#1}{\unexpanded\expandafter{\hyp@params},}%
+    {\hyp@hash}{\hyp@prefix}{\ifhyp@cache}%
+  \let\hyp@texfile\hhgym@texfile
+  \ifhhgym@valid\global\hyp@validtrue\else\global\hyp@validfalse\fi}
 
 %--------------------------------------------------------------------------
 % Dreiecksaufloesung (hyperbolischer Sinus-/Kosinussatz)
@@ -576,10 +533,10 @@
     \def\hyp@sv{}%
     \pgfkeys{/hyp/solve/.cd,#3}%
     \edef\hyp@params{name='\detokenize{#2}', digits='\hyp@digits'\hyp@sv}%
-    \edef\hyp@hash{\pdf@mdfivesum{\detokenize\expandafter{\hyp@params}}}%
-    \hyp@compute{H.runsolve}%
+    \edef\hyp@hash{\hhgym@mdfive\hyp@params}%
+    \hyp@compute{runsolve}%
     \ifhyp@valid
-      \def\hypcachedhash##1{}\makeatletter\input{\hyp@texfile}%
+      \hhgym@inputhere{\hyp@texfile}%
     \fi
   \endgroup}
 \pgfkeys{/hyp/solve/.is family,

@@ -1,0 +1,102 @@
+%% hhgym-base.sty -- gemeinsame Basis der Pakete der Sammlung tikz-hhgym
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Enthaelt die Bruecke zwischen TeX und den Lua-Rechenkernen:
+%%   * LuaLaTeX: die Rechnung laeuft direkt ueber \directlua,
+%%   * pdfLaTeX: ueber texlua (braucht -shell-escape),
+%%   * ohne beides: Ergebnis aus dem Cache eines frueheren Laufs.
+%% Jede Rechnung schreibt eine .tex-Datei, deren erste Zeile
+%% \hhgymcachedhash{<MD5 der Eingaben>} lautet; stimmt der Hash, wird nicht
+%% neu gerechnet.
+%%
+%% Die Lua-Module (hhgym-base.lua, hhgym-vec, hhgym-complex, hhgym-png) liegen im
+%% selben Ordner und werden in den Rechenkernen mit require geladen.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-base}[2026/12/18 v0.1 Gemeinsame Basis der tikz-hhgym-Pakete]
+\RequirePackage{iftex}
+\RequirePackage{pdftexcmds}
+
+%--------------------------------------------------------------------------
+% Lua-Rechnung mit Cache
+%--------------------------------------------------------------------------
+% \hhgym@luacompute{<Paket>}{<Lua-Aufruf>}{<Parameter>}{<Hash>}{<Praefix>}{<Cache?>}
+%   <Paket>      Name des Pakets, zugleich Name des Rechenkerns <Paket>.lua
+%   <Lua-Aufruf> Funktion des Rechenkerns, z. B. run; sie bekommt eine Tabelle
+%                mit den <Parametern> sowie hash und outfile
+%   <Parameter>  Lua-Tabelleninhalt (wird unveraendert geschrieben)
+%   <Hash>       MD5-Summe der Eingaben (siehe \hhgym@mdfive)
+%   <Praefix>    Dateinamen-Praefix, z. B. \jobname-geo; angehaengt wird eine
+%                laufende Nummer je Paket
+%   <Cache?>     ein \if-Schalter (\iftrue/\iffalse oder z. B. \ifgeo@cache)
+% Ergebnis: \hhgym@texfile (Name der Ergebnisdatei), \ifhhgym@valid
+\newif\ifhhgym@valid
+\newwrite\hhgym@out
+\def\hhgym@filehash{}
+\def\hhgym@mdfive#1{\pdf@mdfivesum{\detokenize\expandafter{#1}}}
+\def\hhgym@luacompute#1#2#3#4#5#6{%
+  \expandafter\ifx\csname hhgym@n@#1\endcsname\relax
+    \expandafter\gdef\csname hhgym@n@#1\endcsname{0}\fi
+  \expandafter\xdef\csname hhgym@n@#1\endcsname{%
+    \the\numexpr\csname hhgym@n@#1\endcsname+1\relax}%
+  \xdef\hhgym@base{#5\csname hhgym@n@#1\endcsname}%
+  \xdef\hhgym@texfile{\hhgym@base.tex}%
+  \xdef\hhgym@hash{#4}%
+  \global\hhgym@validfalse
+  #6\IfFileExists{\hhgym@texfile}{\hhgym@readcache}{}\fi
+  \ifhhgym@valid\else
+    \immediate\openout\hhgym@out=\hhgym@base.lua\relax
+    \begingroup
+      \newlinechar=`\^^J
+      \immediate\write\hhgym@out{%
+        if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
+        local M=dofile(kpse.find_file('#1.lua','lua') or '#1.lua')^^J%
+        M.#2{#3^^J  hash='\hhgym@hash', outfile='\hhgym@texfile'}}%
+    \endgroup
+    \immediate\closeout\hhgym@out
+    \ifluatex
+      \directlua{dofile('\hhgym@base.lua')}%
+    \else
+      \ifnum\pdf@shellescape=\@ne
+        \immediate\write18{texlua '\hhgym@base.lua'}%
+      \else
+        \PackageWarning{#1}{%
+          Bild kann nicht berechnet werden: LuaLaTeX oder\MessageBreak
+          pdfLaTeX mit -shell-escape benutzen (Cache \hhgym@texfile\MessageBreak
+          fehlt oder ist veraltet)}%
+      \fi
+    \fi
+    \IfFileExists{\hhgym@texfile}{\hhgym@readcache}{}%
+    \ifhhgym@valid\else
+      \PackageWarning{#1}{Keine Daten in \hhgym@texfile}%
+    \fi
+  \fi}
+\def\hhgym@readcache{%
+  \begingroup
+    \def\hhgymcachedhash##1{\gdef\hhgym@filehash{##1}\endinput}%
+    \hhgym@stdcatcodes\input{\hhgym@texfile}%
+  \endgroup
+  \ifnum\pdf@strcmp{\hhgym@filehash}{\hhgym@hash}=0 \global\hhgym@validtrue\fi}
+% Ergebnisdatei einlesen (die Hash-Zeile wird uebergangen)
+\def\hhgym@input#1{%
+  \begingroup
+    \def\hhgymcachedhash##1{}%
+    \hhgym@stdcatcodes\input{#1}%
+  \endgroup}
+\def\hhgym@inputhere#1{% ohne Gruppe (Definitionen bleiben lokal sichtbar)
+  \def\hhgymcachedhash##1{}%
+  \hhgym@stdcatcodes\input{#1}}
+
+% Cache immer mit normalen Kategoriecodes lesen (z. B. in Beispielumgebungen
+% oder wenn babel " aktiv gemacht hat); @ ist Buchstabe.
+\def\hhgym@stdcatcodes{%
+  \makeatletter
+  \catcode`\ =10 \catcode`\^^M=5 \catcode`\^^I=10 \catcode`\%=14
+  \catcode`\{=1 \catcode`\}=2 \catcode`\\=0 \catcode`\$=3 \catcode`\&=4
+  \catcode`\#=6 \catcode`\^=7 \catcode`\_=8 \catcode`\~=13
+  \catcode`\,=12 \catcode`\.=12 \catcode`\-=12 \catcode`\(=12 \catcode`\)=12
+  \catcode`\[=12 \catcode`\]=12 \catcode`\;=12 \catcode`\:=12 \catcode`\'=12
+  \catcode`\==12 \catcode`\!=12 \catcode`\/=12 \catcode`\*=12 \catcode`\+=12
+  \catcode`\"=12 \catcode`\|=12 \catcode`\<=12 \catcode`\>=12
+  \endlinechar=13 }
+
+\endinput

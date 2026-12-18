@@ -10,8 +10,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{tikz-conics}[2026/12/14 v0.1 Kegelschnitte und Quadriken mit TikZ]
 \RequirePackage{tikz}
-\RequirePackage{iftex}
-\RequirePackage{pdftexcmds}
+\RequirePackage{hhgym-base}
 
 \def\cq@version{0.1}
 
@@ -220,69 +219,17 @@
 %--------------------------------------------------------------------------
 % Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache
 %--------------------------------------------------------------------------
-\newcount\cq@count
 \newif\ifcq@valid
-\newwrite\cq@out
-\def\cq@luaheader{%
-  if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
-  local C=dofile(kpse.find_file('tikz-conics.lua','lua') or 'tikz-conics.lua')^^J}
+% Bruecke und Cache: hhgym-base
 \def\cq@compute{%
-  \global\advance\cq@count\@ne
-  \edef\cq@base{\cq@prefix\the\cq@count}%
-  \edef\cq@texfile{\cq@base.tex}%
-  \edef\cq@hash{\pdf@mdfivesum{\detokenize\expandafter{\cq@all}}}%
-  \global\cq@validfalse
-  \ifcq@cache
-    \IfFileExists{\cq@texfile}{\cq@readcache}{}%
-  \fi
-  \ifcq@valid\else
-    \immediate\openout\cq@out=\cq@base.lua\relax
-    \begingroup
-      \newlinechar=`\^^J
-      \immediate\write\cq@out{\cq@luaheader
-        C.run{\unexpanded\expandafter{\cq@all},^^J
-          hash='\cq@hash', outfile='\cq@texfile'}}%
-    \endgroup
-    \immediate\closeout\cq@out
-    \ifluatex
-      \directlua{dofile('\cq@base.lua')}%
-    \else
-      \ifnum\pdf@shellescape=\@ne
-        \immediate\write18{texlua '\cq@base.lua'}%
-      \else
-        \PackageWarning{tikz-conics}{%
-          Figur kann nicht berechnet werden: LuaLaTeX oder\MessageBreak
-          pdfLaTeX mit -shell-escape benutzen (Cache \cq@texfile\MessageBreak
-          fehlt oder ist veraltet)}%
-      \fi
-    \fi
-    \IfFileExists{\cq@texfile}{\cq@readcache}{}%
-    \ifcq@valid\else
-      \PackageWarning{tikz-conics}{Keine Daten in \cq@texfile}%
-    \fi
-  \fi}
-\def\cq@readcache{%
-  \begingroup
-    \def\conicscachedhash##1{\gdef\cq@filehash{##1}\endinput}%
-    \cq@stdcatcodes\input{\cq@texfile}%
-  \endgroup
-  \ifnum\pdf@strcmp{\cq@filehash}{\cq@hash}=0 \global\cq@validtrue\fi}
-\def\cq@filehash{}
+  \edef\cq@hash{\hhgym@mdfive\cq@all}%
+  \hhgym@luacompute{tikz-conics}{run}{\unexpanded\expandafter{\cq@all},}%
+    {\cq@hash}{\cq@prefix}{\ifcq@cache}%
+  \let\cq@texfile\hhgym@texfile
+  \ifhhgym@valid\global\cq@validtrue\else\global\cq@validfalse\fi}
 \def\cq@readbody{%
   \begingroup
-    \def\conicscachedhash##1{}%
-    \cq@stdcatcodes\input{\cq@texfile}%
+    \hhgym@inputhere{\cq@texfile}%
   \endgroup}
-% Cache immer mit normalen Kategoriecodes lesen (z. B. in Beispielumgebungen)
-\def\cq@stdcatcodes{%
-  \makeatletter
-  \catcode`\ =10 \catcode`\^^M=5 \catcode`\^^I=10 \catcode`\%=14
-  \catcode`\{=1 \catcode`\}=2 \catcode`\\=0 \catcode`\$=3 \catcode`\&=4
-  \catcode`\#=6 \catcode`\^=7 \catcode`\_=8 \catcode`\~=13
-  \catcode`\,=12 \catcode`\.=12 \catcode`\-=12 \catcode`\(=12 \catcode`\)=12
-  \catcode`\[=12 \catcode`\]=12 \catcode`\;=12 \catcode`\:=12 \catcode`\'=12
-  \catcode`\==12 \catcode`\!=12 \catcode`\/=12 \catcode`\*=12 \catcode`\+=12
-  \catcode`\"=12 \catcode`\|=12 \catcode`\<=12 \catcode`\>=12
-  \endlinechar=13 }
 
 \endinput

@@ -10,8 +10,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{tikz-geo}[2026/12/14 v0.1 Karten und Globen mit TikZ]
 \RequirePackage{tikz}
-\RequirePackage{iftex}
-\RequirePackage{pdftexcmds}
+\RequirePackage{hhgym-base}
 
 \def\map@version{0.1}
 
@@ -218,7 +217,6 @@
 \newcount\map@nstyle
 \newcount\map@ntext
 \newcount\map@ntikz
-\newcount\map@count
 \def\map@regstyle#1#2{% #1 Grundstil, #2 Benutzerstil (Makro)
   \global\advance\map@nstyle\@ne
   \edef\map@sn{\the\map@nstyle}%
@@ -447,8 +445,8 @@
     \ifx\map@mindist\@empty\else,mindist='\map@mindist'\fi,
     today='\map@defdate',^^J
     ops={^^J\unexpanded\expandafter{\map@ops}}}%
-  \edef\map@hash{\pdf@mdfivesum{\detokenize\expandafter{\map@params}}}%
-  \map@compute{G.run}%
+  \edef\map@hash{\hhgym@mdfive\map@params}%
+  \map@compute{run}%
   \expandafter\scope\expandafter[\map@scenestyle]%
   \ifmap@valid
     \begingroup
@@ -469,18 +467,7 @@
   \endscope}
 \newcount\map@count@i
 \def\map@readbody{%
-  \def\mapcachedhash##1{}%
-  \map@stdcatcodes\input{\map@texfile}}
-% Cache immer mit normalen Kategoriecodes lesen (z. B. in Beispielumgebungen)
-\def\map@stdcatcodes{%
-  \makeatletter
-  \catcode`\ =10 \catcode`\^^M=5 \catcode`\^^I=10 \catcode`\%=14
-  \catcode`\{=1 \catcode`\}=2 \catcode`\\=0 \catcode`\$=3 \catcode`\&=4
-  \catcode`\#=6 \catcode`\^=7 \catcode`\_=8 \catcode`\~=13
-  \catcode`\,=12 \catcode`\.=12 \catcode`\-=12 \catcode`\(=12 \catcode`\)=12
-  \catcode`\[=12 \catcode`\]=12 \catcode`\;=12 \catcode`\:=12 \catcode`\'=12
-  \catcode`\==12 \catcode`\!=12 \catcode`\/=12 \catcode`\*=12 \catcode`\+=12
-  \endlinechar=13 }
+  \hhgym@inputhere{\map@texfile}}
 
 % Pfadbausteine im Cache
 \def\tgM#1 #2 {\pgfpathmoveto{\pgfqpoint{#1pt}{#2pt}}}
@@ -500,51 +487,12 @@
 %--------------------------------------------------------------------------
 % Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache
 %--------------------------------------------------------------------------
-\newwrite\map@out
-\def\map@luaheader{%
-  if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
-  local G=dofile(kpse.find_file('tikz-geo.lua','lua') or 'tikz-geo.lua')^^J}
+% Bruecke und Cache: hhgym-base
 \def\map@compute#1{%
-  \global\advance\map@count\@ne
-  \edef\map@base{\map@prefix\the\map@count}%
-  \edef\map@texfile{\map@base.tex}%
-  \global\map@validfalse
-  \ifmap@cache
-    \IfFileExists{\map@texfile}{\map@readcache}{}%
-  \fi
-  \ifmap@valid\else
-    \immediate\openout\map@out=\map@base.lua\relax
-    \begingroup
-      \newlinechar=`\^^J
-      \immediate\write\map@out{\map@luaheader
-        #1{\unexpanded\expandafter{\map@params},^^J
-          hash='\map@hash', outfile='\map@texfile'}}%
-    \endgroup
-    \immediate\closeout\map@out
-    \ifluatex
-      \directlua{dofile('\map@base.lua')}%
-    \else
-      \ifnum\pdf@shellescape=\@ne
-        \immediate\write18{texlua '\map@base.lua'}%
-      \else
-        \PackageWarning{tikz-geo}{%
-          Karte kann nicht berechnet werden: LuaLaTeX oder\MessageBreak
-          pdfLaTeX mit -shell-escape benutzen (Cache \map@texfile\MessageBreak
-          fehlt oder ist veraltet)}%
-      \fi
-    \fi
-    \IfFileExists{\map@texfile}{\map@readcache}{}%
-    \ifmap@valid\else
-      \PackageWarning{tikz-geo}{Keine Daten in \map@texfile}%
-    \fi
-  \fi}
-\def\map@readcache{%
-  \begingroup
-    \def\mapcachedhash##1{\gdef\map@filehash{##1}\endinput}%
-    \map@stdcatcodes\input{\map@texfile}%
-  \endgroup
-  \ifnum\pdf@strcmp{\map@filehash}{\map@hash}=0 \global\map@validtrue\fi}
-\def\map@filehash{}
+  \hhgym@luacompute{tikz-geo}{#1}{\unexpanded\expandafter{\map@params},}%
+    {\map@hash}{\map@prefix}{\ifmap@cache}%
+  \let\map@texfile\hhgym@texfile
+  \ifhhgym@valid\global\map@validtrue\else\global\map@validfalse\fi}
 
 %--------------------------------------------------------------------------
 % Entfernungen ausserhalb einer Karte
@@ -554,9 +502,9 @@
     \map@opts{#1}%
     \edef\map@params{language='\map@language', ops={{'distance',name=\map@s{#2},
       a=\map@s{#3},b=\map@s{#4}\map@o@f}}}%
-    \edef\map@hash{\pdf@mdfivesum{\detokenize\expandafter{\map@params}}}%
-    \map@compute{G.runvalues}%
-    \ifmap@valid\def\mapcachedhash##1{}\map@stdcatcodes\input{\map@texfile}\fi
+    \edef\map@hash{\hhgym@mdfive\map@params}%
+    \map@compute{runvalues}%
+    \ifmap@valid\hhgym@inputhere{\map@texfile}\fi
   \endgroup}
 
 \endinput

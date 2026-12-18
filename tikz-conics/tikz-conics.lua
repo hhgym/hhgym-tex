@@ -2288,7 +2288,7 @@ end
 function C.run(spec)
   out = {}
   warnings = {}
-  emit("\\conicscachedhash{" .. (spec.hash or "") .. "}")
+  emit("\\hhgymcachedhash{" .. (spec.hash or "") .. "}")
   local ok, err = pcall(function()
     if spec.cmd == "conic" then cmd_conic(spec)
     elseif spec.cmd == "dandelinsection" then cmd_dandelinsection(spec)

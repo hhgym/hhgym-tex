@@ -665,7 +665,7 @@ end
 
 function Out:write(file, hash)
   local f = assert(io.open(file, "w"))
-  f:write("\\flcachedhash{", hash, "}%\n")
+  f:write("\\hhgymcachedhash{", hash, "}%\n")
   self:flush(function(t) f:write(t, "\n") end)
   f:close()
 end

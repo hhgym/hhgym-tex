@@ -680,7 +680,7 @@ end
 
 function Out:write(file, hash)
   local f = assert(io.open(file, "w"))
-  f:write("\\hypcachedhash{" .. hash .. "}%\n")
+  f:write("\\hhgymcachedhash{" .. hash .. "}%\n")
   for _, d in ipairs(self.defs) do f:write(d, "\n") end
   for _, c in ipairs(self.coords) do f:write(c, "\n") end
   for _, name in ipairs(LAYERS) do
@@ -1718,7 +1718,7 @@ end
 function H.runsolve(G)
   local ok, sols = pcall(H.solve, G)
   local f = assert(io.open(G.outfile, "w"))
-  f:write("\\hypcachedhash{" .. G.hash .. "}%\n")
+  f:write("\\hhgymcachedhash{" .. G.hash .. "}%\n")
   local digits = num(G.digits) or 2
   local function def(n, v, int)
     f:write("\\expandafter\\gdef\\csname geo@val@" .. n .. "\\endcsname{" ..

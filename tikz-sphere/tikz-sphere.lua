@@ -17,67 +17,30 @@ local function acosd(x) return math.acos(clamp(x)) * deg end
 local function asind(x) return math.asin(clamp(x)) * deg end
 
 -- ---------------------------------------------------------------- Vektoren
+local K = require("hhgym-base")
+local Vec = require("hhgym-vec")
 local function vec(x, y, z) return { x, y, z } end
-local function dot(a, b) return a[1] * b[1] + a[2] * b[2] + a[3] * b[3] end
-local function cross(a, b)
-  return { a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1] }
-end
-local function add(a, b) return { a[1] + b[1], a[2] + b[2], a[3] + b[3] } end
-local function sub(a, b) return { a[1] - b[1], a[2] - b[2], a[3] - b[3] } end
-local function mul(s, a) return { s * a[1], s * a[2], s * a[3] } end
-local function lin(s, a, t, b) return { s * a[1] + t * b[1], s * a[2] + t * b[2], s * a[3] + t * b[3] } end
-local function len(a) return sqrt(dot(a, a)) end
-local function unit(a)
-  local l = len(a)
-  if l < 1e-12 then return nil end
-  return { a[1] / l, a[2] / l, a[3] / l }
-end
-local function angle(a, b) return acosd(dot(a, b) / (len(a) * len(b))) end
--- ein beliebiger Einheitsvektor senkrecht zu a
-local function perp(a)
-  local t = abs(a[1]) < 0.9 and vec(1, 0, 0) or vec(0, 1, 0)
-  return unit(sub(t, mul(dot(t, a), a)))
-end
+local dot, cross, add, sub, lin = Vec.dot, Vec.cross, Vec.add, Vec.sub, Vec.lin
+local mul, len, angle, perp, rotate = Vec.scale, Vec.norm, Vec.angle, Vec.perp, Vec.rotate
+local function unit(a) return Vec.unit(a, 1e-12) end
 -- Tangentenrichtung in a zum Punkt b (Grosskreis)
 local function tangent(a, b)
   return unit(sub(b, mul(dot(a, b), a)))
 end
--- Drehung von a um die Einheitsachse k um t Grad (Rodrigues)
-local function rotate(a, k, t)
-  local c, s = cos(t * rad), sin(t * rad)
-  local kxa = cross(k, a)
-  return add(add(mul(c, a), mul(s, kxa)), mul(dot(k, a) * (1 - c), k))
-end
 
 -- ---------------------------------------------------------------- Zahlen
 -- Ausdruecke werden in Lua ausgewertet, Winkelfunktionen in Grad.
-local numenv = {
-  sin = function(x) return sin(x * rad) end, cos = function(x) return cos(x * rad) end,
-  tan = function(x) return math.tan(x * rad) end,
-  asin = function(x) return asind(x) end, acos = function(x) return acosd(x) end,
-  atan = function(y, x) return x and atan2(y, x) * deg or math.atan(y) * deg end,
-  sqrt = sqrt, abs = abs, exp = math.exp, ln = math.log, log = math.log,
-  pi = pi, e = math.exp(1), floor = floor, ceil = ceil, min = min, max = max,
-  rad = function(x) return x * rad end, deg = function(x) return x * deg end,
-}
 local function num(s)
   if type(s) == "number" then return s end
   if s == nil or s == "" then return nil end
-  local f, err = load("return " .. s, "Zahl", "t", numenv)
-  if not f then error("tikz-sphere: Ausdruck '" .. s .. "' nicht lesbar: " .. err) end
-  local ok, v = pcall(f)
-  if not ok or type(v) ~= "number" then
-    error("tikz-sphere: Ausdruck '" .. s .. "' ergibt keine Zahl")
-  end
+  local v, err = K.eval(s, K.degenv)
+  if v == nil then error("tikz-sphere: " .. err) end
   return v
 end
 S.num = num
 
-local function fmt(v) return string.format("%.4f", v):gsub("0+$", ""):gsub("%.$", "") end
-local function warn(msg)
-  if texio and texio.write_nl then texio.write_nl("tikz-sphere Warnung: " .. msg)
-  else io.stderr:write("tikz-sphere Warnung: " .. msg .. "\n") end
-end
+local fmt = K.fmt
+local warn = K.warner("tikz-sphere")
 
 -- ---------------------------------------------------------------- Bezugssysteme
 local function newframe(p, zero, left)
@@ -381,7 +344,7 @@ end
 
 function Out:write(file, hash)
   local f = assert(io.open(file, "w"))
-  f:write("\\geocachedhash{" .. hash .. "}%\n")
+  f:write(K.cachehead(hash), "\n")
   for _, d in ipairs(self.defs) do f:write(d, "\n") end
   f:write("\\coordinate (geo-O) at (0,0);\n")
   for _, c in ipairs(self.coords) do f:write(c, "\n") end
@@ -843,7 +806,7 @@ end
 function S.runsolve(G)
   local ok, sols, kind = pcall(S.solve, G)
   local f = assert(io.open(G.outfile, "w"))
-  f:write("\\geocachedhash{" .. G.hash .. "}%\n")
+  f:write(K.cachehead(G.hash), "\n")
   local digits = num(G.digits) or 2
   local function def(n, v, int)
     f:write("\\expandafter\\gdef\\csname geo@val@" .. n .. "\\endcsname{" ..

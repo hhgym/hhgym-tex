@@ -21,8 +21,7 @@
 \ProvidesPackage{tikz-fieldlines}[2026/12/13 v0.2 Feldlinien mit TikZ und Lua]
 \RequirePackage{tikz}
 \RequirePackage{tikz-3dplot}
-\RequirePackage{pdftexcmds}
-\RequirePackage{iftex}
+\RequirePackage{hhgym-base}
 \usetikzlibrary{arrows.meta}
 
 \def\fl@version{0.2}
@@ -120,7 +119,6 @@
     \draw[#2,line width=0.5pt]#3 ++(-0.62*#4,-0.62*#4)--++(1.24*#4,1.24*#4)
       #3 ++(-0.62*#4,0.62*#4)--++(1.24*#4,-1.24*#4);%
   \fi}
-\def\flcachedhash#1{}
 
 %--------------------------------------------------------------------------
 % Schluessel
@@ -250,7 +248,6 @@
 \def\fl@sources{}
 \def\fl@requests{}
 \newcount\fl@reqcount
-\newcount\fl@count
 
 \def\fl@addsource#1{\xdef\fl@sources{\unexpanded\expandafter{\fl@sources}#1,^^J}}
 \def\fl@luastr#1{[[\unexpanded\expandafter{#1}]]}
@@ -675,7 +672,7 @@
     version='\fl@version',^^J
     sources={^^J\unexpanded\expandafter{\fl@sources}},^^J
     requests={^^J\unexpanded\expandafter{\fl@requests}}}%
-  \edef\fl@hash{\pdf@mdfivesum{\detokenize\expandafter{\fl@params}}}%
+  \edef\fl@hash{\hhgym@mdfive\fl@params}%
   \fl@compute
   \expandafter\scope\expandafter[\fl@scenestyle]%
   \iffl@three\iffl@axes\fl@drawaxes\fi\fi
@@ -694,8 +691,7 @@
       \repeat
       \iffl@three\else\iffl@clip
         \clip (\fl@xa,\fl@ya) rectangle (\fl@xb,\fl@yb);\fi\fi
-      \def\flcachedhash##1{}%
-      \input{\fl@texfile}%
+      \hhgym@inputhere{\fl@texfile}%
     \endgroup
   \else
     \iffl@three
@@ -721,54 +717,12 @@
 %--------------------------------------------------------------------------
 % Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache
 %--------------------------------------------------------------------------
-\newwrite\fl@out
-
-\def\fl@luaheader{%
-  if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
-  local fl=dofile(kpse.find_file('tikz-fieldlines.lua','lua') or 'tikz-fieldlines.lua')^^J}
-
+% Bruecke und Cache: hhgym-base
 \def\fl@compute{%
-  \global\advance\fl@count\@ne
-  \edef\fl@base{\fl@prefix\the\fl@count}%
-  \edef\fl@texfile{\fl@base.tex}%
-  \global\fl@validfalse
-  \ifx\fl@requests\@empty\else
-  \iffl@cache
-    \IfFileExists{\fl@texfile}{\fl@readcache}{}%
-  \fi
-  \iffl@valid\else
-    \immediate\openout\fl@out=\fl@base.lua\relax
-    \begingroup
-      \newlinechar=`\^^J
-      \immediate\write\fl@out{\fl@luaheader
-        fl.run{\unexpanded\expandafter{\fl@params},^^J
-          hash='\fl@hash', outfile='\fl@texfile'}}%
-    \endgroup
-    \immediate\closeout\fl@out
-    \ifluatex
-      \directlua{dofile('\fl@base.lua')}%
-    \else
-      \ifnum\pdf@shellescape=\@ne
-        \immediate\write18{texlua '\fl@base.lua'}%
-      \else
-        \PackageWarning{tikz-fieldlines}{%
-          Feldlinien koennen nicht berechnet werden: LuaLaTeX oder\MessageBreak
-          pdfLaTeX mit -shell-escape benutzen (Cache \fl@texfile\MessageBreak
-          fehlt oder ist veraltet)}%
-      \fi
-    \fi
-    \IfFileExists{\fl@texfile}{\fl@readcache}{}%
-    \iffl@valid\else
-      \PackageWarning{tikz-fieldlines}{Keine Felddaten in \fl@texfile}%
-    \fi
-  \fi\fi}
-
-\def\fl@readcache{%
-  \begingroup
-    \def\flcachedhash##1{\gdef\fl@filehash{##1}\endinput}%
-    \input{\fl@texfile}%
-  \endgroup
-  \ifnum\pdf@strcmp{\fl@filehash}{\fl@hash}=0 \global\fl@validtrue\fi}
-\def\fl@filehash{}
+  \ifx\fl@requests\@empty\global\fl@validfalse\else
+  \hhgym@luacompute{tikz-fieldlines}{run}{\unexpanded\expandafter{\fl@params},}%
+    {\fl@hash}{\fl@prefix}{\iffl@cache}%
+  \let\fl@texfile\hhgym@texfile
+  \ifhhgym@valid\global\fl@validtrue\else\global\fl@validfalse\fi\fi}
 
 \endinput

@@ -1910,7 +1910,7 @@ function F.run(P)
     if not ok then warn('Fehler: ' .. tostring(err)) end
   end
   local fh = assert(io.open(P.outfile, 'w'))
-  fh:write('\\fractalcachedhash{', P.hash or '', '}\n')
+  fh:write('\\hhgymcachedhash{', P.hash or '', '}\n')
   for _, v in ipairs(values) do fh:write(v, '\n') end
   for _, s in ipairs(warnings) do fh:write('\\tf@warn{', (s:gsub('[\\{}%%#]', '')), '}\n') end
   fh:write(concat(out, '\n'), '\n')

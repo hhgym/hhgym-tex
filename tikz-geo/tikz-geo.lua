@@ -1768,7 +1768,7 @@ end
 ---------------------------------------------------------------------------
 local function writefile(p, body)
   local f = io.open(p.outfile, 'w')
-  f:write('\\mapcachedhash{' .. p.hash .. '}%\n')
+  f:write('\\hhgymcachedhash{' .. p.hash .. '}%\n')
   f:write(body)
   f:close()
 end

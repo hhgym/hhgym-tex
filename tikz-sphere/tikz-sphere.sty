@@ -4,12 +4,12 @@
 %% Die Rechnung erledigt tikz-sphere.lua:
 %%   * LuaLaTeX: direkt ueber \directlua,
 %%   * pdfLaTeX: ueber texlua (braucht -shell-escape) oder aus dem Cache
-%%     \jobname-geo<n>.tex eines frueheren Laufs.
+%%     \jobname-geo<n>.tex eines frueheren Laufs
+%% (Bruecke und Cache: hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{tikz-sphere}[2026/12/13 v0.1 Spaerische Geometrie mit TikZ]
 \RequirePackage{tikz}
-\RequirePackage{iftex}
-\RequirePackage{pdftexcmds}
+\RequirePackage{hhgym-base}
 
 \def\geo@version{0.1}
 
@@ -130,7 +130,6 @@
 \newcount\geo@nstyle
 \newcount\geo@ntext
 \newcount\geo@ntikz
-\newcount\geo@count
 \def\geo@regstyle#1#2{% #1 Grundstil, #2 Benutzerstil
   \global\advance\geo@nstyle\@ne
   \edef\geo@sn{\the\geo@nstyle}%
@@ -369,8 +368,8 @@
     version='\geo@version',^^J
     ops={^^J{'sphere',shade=\ifgeo@shade true\else false\fi,
       outline=\ifgeo@outline true\else false\fi},^^J\unexpanded\expandafter{\geo@ops}}}%
-  \edef\geo@hash{\pdf@mdfivesum{\detokenize\expandafter{\geo@params}}}%
-  \geo@compute{S.run}%
+  \edef\geo@hash{\hhgym@mdfive\geo@params}%
+  \geo@compute{run}%
   \expandafter\scope\expandafter[\geo@scenestyle]%
   \ifgeo@valid
     \begingroup
@@ -382,8 +381,7 @@
             \csname geo@st@\the\geo@count@i\endcsname}}}}%
         \geo@tmp
       \repeat
-      \def\geocachedhash##1{}%
-      \makeatletter\input{\geo@texfile}%
+      \hhgym@inputhere{\geo@texfile}%
     \endgroup
   \else
     \node[red,align=center,font=\small] at (0,0)
@@ -393,55 +391,14 @@
 \newcount\geo@count@i
 
 %--------------------------------------------------------------------------
-% Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache
+% Rechnen (LuaLaTeX direkt, pdfLaTeX ueber texlua) und Cache: hhgym-base
 %--------------------------------------------------------------------------
-\newwrite\geo@out
-\def\geo@luaheader{%
-  if not (tex and tex.sprint) then kpse.set_program_name('luatex') end^^J%
-  local S=dofile(kpse.find_file('tikz-sphere.lua','lua') or 'tikz-sphere.lua')^^J}
-
-% #1 = Lua-Funktion (S.run oder S.runsolve); nutzt \geo@params, \geo@hash
+% #1 = Lua-Funktion (run oder runsolve); nutzt \geo@params, \geo@hash
 \def\geo@compute#1{%
-  \global\advance\geo@count\@ne
-  \edef\geo@base{\geo@prefix\the\geo@count}%
-  \edef\geo@texfile{\geo@base.tex}%
-  \global\geo@validfalse
-  \ifgeo@cache
-    \IfFileExists{\geo@texfile}{\geo@readcache}{}%
-  \fi
-  \ifgeo@valid\else
-    \immediate\openout\geo@out=\geo@base.lua\relax
-    \begingroup
-      \newlinechar=`\^^J
-      \immediate\write\geo@out{\geo@luaheader
-        #1{\unexpanded\expandafter{\geo@params},^^J
-          hash='\geo@hash', outfile='\geo@texfile'}}%
-    \endgroup
-    \immediate\closeout\geo@out
-    \ifluatex
-      \directlua{dofile('\geo@base.lua')}%
-    \else
-      \ifnum\pdf@shellescape=\@ne
-        \immediate\write18{texlua '\geo@base.lua'}%
-      \else
-        \PackageWarning{tikz-sphere}{%
-          Kugel kann nicht berechnet werden: LuaLaTeX oder\MessageBreak
-          pdfLaTeX mit -shell-escape benutzen (Cache \geo@texfile\MessageBreak
-          fehlt oder ist veraltet)}%
-      \fi
-    \fi
-    \IfFileExists{\geo@texfile}{\geo@readcache}{}%
-    \ifgeo@valid\else
-      \PackageWarning{tikz-sphere}{Keine Daten in \geo@texfile}%
-    \fi
-  \fi}
-\def\geo@readcache{%
-  \begingroup
-    \def\geocachedhash##1{\gdef\geo@filehash{##1}\endinput}%
-    \input{\geo@texfile}%
-  \endgroup
-  \ifnum\pdf@strcmp{\geo@filehash}{\geo@hash}=0 \global\geo@validtrue\fi}
-\def\geo@filehash{}
+  \hhgym@luacompute{tikz-sphere}{#1}{\unexpanded\expandafter{\geo@params},}%
+    {\geo@hash}{\geo@prefix}{\ifgeo@cache}%
+  \let\geo@texfile\hhgym@texfile
+  \ifhhgym@valid\global\geo@validtrue\else\global\geo@validfalse\fi}
 
 %--------------------------------------------------------------------------
 % Dreiecksaufloesung (Sinus-/Kosinussatz), unabhaengig von einer Szene
@@ -452,10 +409,10 @@
     \def\geo@sv{}%
     \pgfkeys{/geo/solve/.cd,#3}%
     \edef\geo@params{name='\detokenize{#2}', digits='\geo@digits'\geo@sv}%
-    \edef\geo@hash{\pdf@mdfivesum{\detokenize\expandafter{\geo@params}}}%
-    \geo@compute{S.runsolve}%
+    \edef\geo@hash{\hhgym@mdfive\geo@params}%
+    \geo@compute{runsolve}%
     \ifgeo@valid
-      \def\geocachedhash##1{}\makeatletter\input{\geo@texfile}%
+      \hhgym@inputhere{\geo@texfile}%
     \fi
   \endgroup}
 \pgfkeys{/geo/solve/.is family,
