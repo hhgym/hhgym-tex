@@ -94,7 +94,9 @@
 %   ausgewertet; das Ergebnis (eine Zeile Text) steht danach in \hhgym@result.
 %   LuaLaTeX: direkt. pdfLaTeX: Ergebnisse stehen im Cache \jobname.hhlc
 %   (wird bei jedem Lauf neu geschrieben); fehlt ein Eintrag, rechnet texlua
-%   (braucht -shell-escape).
+%   (braucht -shell-escape). Eine Ergebniszeile darf nicht zu lang werden
+%   (pdfLaTeX liest sie als eine Zeile, Grenze ca. 100000 Zeichen); lange
+%   Pfade deshalb in Stuecken abholen.
 % \hhgym@useluacall muss ein Paket in der Praeambel einmal aufrufen.
 \def\hhgym@result{}
 \newread\hhgym@in
@@ -110,12 +112,16 @@
       \immediate\openout\hhgym@lcout=\jobname.hhlc\relax
       \global\hhgym@lcopentrue}%
   \fi}
+% LuaLaTeX: Ergebnis immer mit den LaTeX-Kategoriecodes lesen
+\ifluatex
+  \directlua{hhgym_cct = luatexbase.registernumber('catcodetable@latex')}
+\fi
 \def\hhgym@lcdef#1#2{\expandafter\gdef\csname hhgym@lc@#1\endcsname{#2}}
 \def\hhgym@luacall#1#2{%
   \begingroup
     \edef\hhgym@lcarg{#2}%
     \ifluatex
-      \directlua{token.set_macro('hhgym@result',
+      \directlua{token.set_macro(hhgym_cct, 'hhgym@result',
         tostring(require('#1').\hhgym@lcarg), 'global')}%
     \else
       \edef\hhgym@lckey{\pdf@mdfivesum{#1:\hhgym@lcarg}}%

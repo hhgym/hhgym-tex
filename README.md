@@ -3,8 +3,8 @@
 TikZ-Pakete für Mathematik, Physik und Astronomie im Unterricht, viele als
 Nachbau von PSTricks-Paketen, aber als eigenständige Neufassung ohne
 PSTricks-Code und meist ohne PSTricks-Befehlsnamen. Die Pakete wurden mit
-Hilfe von [Claude](https://claude.ai) (KI-Assistent von Anthropic) entwickelt. Die Rechnung läuft bei den
-meisten Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
+Hilfe von [Claude](https://claude.ai) (KI-Assistent von Anthropic) entwickelt. Die Rechnung läuft bei allen
+Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 
 ## Pakete
 
@@ -57,8 +57,7 @@ TEXINPUTS=/pfad/zu/tikz-hhgym//: LUAINPUTS=/pfad/zu/tikz-hhgym//: lualatex datei
 ## Voraussetzungen
 
 - TikZ/pgf; tikz-fieldlines zusätzlich tikz-3dplot.
-- Der Ordner `hhgym-base` (in diesem Repository): Alle Pakete außer
-  tikz-spirograph bauen darauf auf; wer ein Paket
+- Der Ordner `hhgym-base` (in diesem Repository): Alle Pakete bauen darauf auf; wer ein Paket
   einzeln weitergibt, gibt `hhgym-base` mit.
 - tikz-solids und tikz-descriptive brauchen
   [luadraw](https://github.com/pfradin/luadraw) und LuaLaTeX.
