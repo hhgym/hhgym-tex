@@ -9,9 +9,10 @@ und Tabellen. Neufassung der Ideen von pst-solarsystem, ohne PSTricks-Namen.
 
 Bahnelemente: E. M. Standish (JPL), Tabelle 1800–2050, meist besser als 0,1°.
 
-Übersetzen: lualatex (schnell, nutzt tikz-solarsystem.lua) oder pdflatex
-(reines l3fp, langsamer bei langen Wegen). Kein -shell-escape nötig.
-Benötigt nur TikZ.
+Übersetzen: lualatex, oder pdflatex -shell-escape (rechnet über texlua;
+die Ergebnisse stehen danach in \jobname.hhlc, spätere Läufe ohne
+Änderungen brauchen kein -shell-escape mehr).
+Benötigt TikZ und hhgym-base (Astronomiekern hhgym-astro.lua).
 
 Dateien: tikz-solarsystem.sty, tikz-solarsystem.lua,
 tikz-solarsystem-doc-de.tex/.pdf, hhgym-doc.sty (nur für die Doku).

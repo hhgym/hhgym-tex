@@ -86,6 +86,77 @@
   \def\hhgymcachedhash##1{}%
   \hhgym@stdcatcodes\input{#1}}
 
+%--------------------------------------------------------------------------
+% Einzelner Lua-Aufruf mit Ergebnis als Text
+%--------------------------------------------------------------------------
+% \hhgym@luacall{<Modul>}{<Aufruf>} -> \hhgym@result
+%   <Aufruf> wird vollstaendig expandiert und als require('<Modul>').<Aufruf>
+%   ausgewertet; das Ergebnis (eine Zeile Text) steht danach in \hhgym@result.
+%   LuaLaTeX: direkt. pdfLaTeX: Ergebnisse stehen im Cache \jobname.hhlc
+%   (wird bei jedem Lauf neu geschrieben); fehlt ein Eintrag, rechnet texlua
+%   (braucht -shell-escape).
+% \hhgym@useluacall muss ein Paket in der Praeambel einmal aufrufen.
+\def\hhgym@result{}
+\newread\hhgym@in
+\newwrite\hhgym@lcout
+\newif\ifhhgym@lcopen
+\def\hhgym@useluacall{%
+  \ifluatex\else
+    \global\let\hhgym@useluacall\relax
+    \AtBeginDocument{%
+      \begingroup\hhgym@stdcatcodes
+        \InputIfFileExists{\jobname.hhlc}{}{}%
+      \endgroup
+      \immediate\openout\hhgym@lcout=\jobname.hhlc\relax
+      \global\hhgym@lcopentrue}%
+  \fi}
+\def\hhgym@lcdef#1#2{\expandafter\gdef\csname hhgym@lc@#1\endcsname{#2}}
+\def\hhgym@luacall#1#2{%
+  \begingroup
+    \edef\hhgym@lcarg{#2}%
+    \ifluatex
+      \directlua{token.set_macro('hhgym@result',
+        tostring(require('#1').\hhgym@lcarg), 'global')}%
+    \else
+      \edef\hhgym@lckey{\pdf@mdfivesum{#1:\hhgym@lcarg}}%
+      \ifcsname hhgym@lc@\hhgym@lckey\endcsname
+        \expandafter\global\expandafter\let\expandafter\hhgym@result
+          \csname hhgym@lc@\hhgym@lckey\endcsname
+      \else
+        \ifnum\pdf@shellescape=\@ne
+          \immediate\openout\hhgym@out=\jobname-luacall.lua\relax
+          \newlinechar=`\^^J
+          \immediate\write\hhgym@out{%
+            kpse.set_program_name('luatex')^^J%
+            local r = tostring(require('#1').\hhgym@lcarg)^^J%
+            local f = io.open('\jobname-luacall.out', 'w')^^J%
+            f:write((r:gsub('\string\n', ' '))) f:close()}%
+          \immediate\closeout\hhgym@out
+          \immediate\write18{texlua \jobname-luacall.lua}%
+          \openin\hhgym@in=\jobname-luacall.out\relax
+          \ifeof\hhgym@in
+            \gdef\hhgym@result{0}%
+          \else
+            \endlinechar=-1 \hhgym@stdcatcodes\endlinechar=-1
+            \global\read\hhgym@in to\hhgym@result
+            \closein\hhgym@in
+          \fi
+        \else
+          \PackageWarning{#1}{%
+            Lua-Rechnung fehlt: LuaLaTeX oder pdfLaTeX mit\MessageBreak
+            -shell-escape benutzen}%
+          \gdef\hhgym@result{0}%
+        \fi
+        \expandafter\global\expandafter\let
+          \csname hhgym@lc@\hhgym@lckey\endcsname\hhgym@result
+      \fi
+      \ifhhgym@lcopen
+        \immediate\write\hhgym@lcout{\string\hhgym@lcdef{\hhgym@lckey}%
+          {\unexpanded\expandafter{\hhgym@result}}}%
+      \fi
+    \fi
+  \endgroup}
+
 % Cache immer mit normalen Kategoriecodes lesen (z. B. in Beispielumgebungen
 % oder wenn babel " aktiv gemacht hat); @ ist Buchstabe.
 \def\hhgym@stdcatcodes{%

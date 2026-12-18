@@ -10,6 +10,7 @@ Ordner im TeX-Suchpfad (wie die übrigen Paketordner).
 | `hhgym-vec.lua` | Vektoren `{x,y,z}` und 3×3-Matrizen (Skalarprodukt, Kreuzprodukt, Drehungen, Newell-Normale, …) |
 | `hhgym-complex.lua` | komplexe Zahlen (Funktionen und Zahlen mit Rechenzeichen für Formeln) |
 | `hhgym-png.lua` | PNG-Dateien schreiben (Farbkarten, Fraktale) |
+| `hhgym-astro.lua` | Astronomiekern: Julianisches Datum, Kalenderdatum, Sternzeit, Schiefe der Ekliptik, Präzession, Bahnelemente (Standish, JPL) und Planetenorte, Sonnenstand, Bildpunkt der Sonne, Koordinatenumrechnung |
 
 Lua-Module werden in den Rechenkernen mit `require('hhgym-…')` geladen und
 über kpathsea gefunden (unter LuaLaTeX und unter `texlua`).
@@ -23,5 +24,15 @@ Rechenkern eines Pakets aufrufen (TeX-Seite):
   {\xy@hash}{\jobname-xy}{\ifxy@cache}
 \ifhhgym@valid \hhgym@input{\hhgym@texfile} \fi
 ```
+
+Einzelne Lua-Rechnung mit Ergebnis als Text (z. B. für tikz-solarsystem):
+
+```latex
+\hhgym@useluacall        % einmal in der Präambel des Pakets
+\hhgym@luacall{tikz-xy}{place('mars','2460390.5')}  % -> \hhgym@result
+```
+
+Unter pdfLaTeX stehen die Ergebnisse im Cache `\jobname.hhlc`; fehlt ein
+Eintrag, rechnet `texlua` (braucht `-shell-escape`).
 
 Lizenz: LPPL 1.3c oder später.

@@ -2,8 +2,10 @@
 %% auf der Himmelskugel, aufgebaut auf tikz-sphere.
 %% Copyright (C) 2026. LPPL 1.3c oder spaeter.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-eqhz}[2026/12/13 v0.2 Himmelskugel mit tikz-sphere]
+\ProvidesPackage{tikz-eqhz}[2026/12/18 v0.2 Himmelskugel mit tikz-sphere]
 \RequirePackage{tikz-sphere}
+\RequirePackage{hhgym-base}
+\hhgym@useluacall
 \usetikzlibrary{arrows.meta,shapes.geometric}
 
 %--------------------------------------------------------------------------
@@ -224,20 +226,16 @@
   \ifx\eqhz@s@label\@empty\else
     \edef\eqhz@tmp{\noexpand\eqhz@label{#2}{\unexpanded\expandafter{\eqhz@s@label}}}\eqhz@tmp
   \fi}
-% Stundenwinkel, Hoehe, Azimut im TeX-Teil berechnen (l3fp)
+% Stundenwinkel, Hoehe, Azimut (hhgym-astro)
 \def\eqhz@astro#1{%
-  \edef\eqhz@H{\fpeval{\eqhz@lst-\eqhz@ra}}%
-  \edef\eqhz@H{\fpeval{\eqhz@H-360*floor((\eqhz@H+180)/360)}}%
-  \edef\eqhz@alt{\fpeval{asind(sind(\eqhz@lat)*sind(\eqhz@dec)
-    +cosd(\eqhz@lat)*cosd(\eqhz@dec)*cosd(\eqhz@H))}}%
-  \edef\eqhz@az{\fpeval{atand(-cosd(\eqhz@dec)*sind(\eqhz@H),
-    sind(\eqhz@dec)*cosd(\eqhz@lat)-cosd(\eqhz@dec)*cosd(\eqhz@H)*sind(\eqhz@lat))}}%
-  \edef\eqhz@az{\fpeval{\eqhz@az<0 ? \eqhz@az+360 : \eqhz@az}}%
+  \hhgym@luacall{hhgym-astro}{texhz(\fpeval{\eqhz@lst},\eqhz@ra,\eqhz@dec,\fpeval{\eqhz@lat})}%
+  \expandafter\eqhz@sethz\hhgym@result\@nil
   \eqhz@setval{#1-H}{\eqhz@H}\eqhz@setval{#1-alt}{\eqhz@alt}%
   \eqhz@setval{#1-az}{\eqhz@az}%
   \expandafter\xdef\csname eqhz@H@#1\endcsname{\eqhz@H}%
   \expandafter\xdef\csname eqhz@alt@#1\endcsname{\eqhz@alt}%
   \expandafter\xdef\csname eqhz@az@#1\endcsname{\eqhz@az}}
+\def\eqhz@sethz#1,#2,#3\@nil{\edef\eqhz@H{#1}\edef\eqhz@alt{#2}\edef\eqhz@az{#3}}
 \def\eqhz@setval#1#2{%
   \expandafter\xdef\csname geo@val@#1\endcsname{\fpeval{round(#2,\geo@digits)}}%
   \expandafter\xdef\csname geo@raw@#1\endcsname{\fpeval{round(#2,10)}}}
@@ -275,9 +273,10 @@
   \geoCircle[eqhz daily path,cut=Z,cut style={eqhz daily path,eqhz below horizon},#1]{P}{90-(\eqhz@dec)}%
   \geoPoint[frame=hourangle]{#2-culm}{0,\eqhz@dec}%
   \geoPoint[frame=hourangle]{#2-lculm}{180,\eqhz@dec}%
-  \edef\eqhz@x{\fpeval{-tand(\eqhz@lat)*tand(\eqhz@dec)}}%
-  \ifdim\fpeval{abs(\eqhz@x)}pt<1pt
-    \edef\eqhz@H{\fpeval{acosd(\eqhz@x)}}%
+  \hhgym@luacall{hhgym-astro}{texset(\eqhz@dec,\fpeval{\eqhz@lat})}%
+  \def\eqhz@x{none}%
+  \ifx\hhgym@result\eqhz@x\else
+    \let\eqhz@H\hhgym@result
     \geoPoint[frame=hourangle]{#2-set}{\eqhz@H,\eqhz@dec}%
     \geoPoint[frame=hourangle]{#2-rise}{-\eqhz@H,\eqhz@dec}%
     \geoDot[eqhz event]{#2-rise,#2-set}%

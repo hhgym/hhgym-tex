@@ -1065,31 +1065,10 @@ end
 ---------------------------------------------------------------------------
 -- Datum, Sonnenstand
 ---------------------------------------------------------------------------
-local function julian(y, m, d, hh)
-  if m <= 2 then y = y - 1 m = m + 12 end
-  local A = floor(y / 100)
-  local B = 2 - A + floor(A / 4)
-  return floor(365.25 * (y + 4716)) + floor(30.6001 * (m + 1)) + d + B - 1524.5 + hh / 24
-end
-local function parsedate(ds, ts)
-  local y, m, d = (ds or ''):match('(%-?%d+)%-(%d+)%-(%d+)')
-  y, m, d = tonumber(y) or 2000, tonumber(m) or 3, tonumber(d) or 20
-  local hh, mm = (ts or ''):match('(%d+):(%d+)')
-  local h = (tonumber(hh) or tonumber(ts) or 12) + (tonumber(mm) or 0) / 60
-  return julian(y, m, d, h)
-end
-local function subsolar(jd)
-  local n = jd - 2451545.0
-  local L = (280.460 + 0.9856474 * n) % 360
-  local g = rad((357.528 + 0.9856003 * n) % 360)
-  local lam = rad(L + 1.915 * sin(g) + 0.020 * sin(2 * g))
-  local eps = rad(23.439 - 0.0000004 * n)
-  local dec = asin(sin(eps) * sin(lam))
-  local ra = atan2(cos(eps) * sin(lam), cos(lam))
-  local gmst = (18.697374558 + 24.06570982441908 * n) % 24
-  local lon = wrap180(deg(ra) - gmst * 15)
-  return lon, deg(dec)
-end
+-- Zeit und Sonnenstand kommen aus dem Astronomiekern hhgym-astro
+local Astro = require('hhgym-astro')
+local function parsedate(ds, ts) return Astro.parsejd(ds, ts, 12) end
+local subsolar = Astro.subsolar
 G.subsolar = subsolar
 
 ---------------------------------------------------------------------------
