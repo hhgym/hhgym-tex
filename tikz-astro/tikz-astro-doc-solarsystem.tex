@@ -32,8 +32,10 @@ and goes beyond it in many respects.}
 linearen Änderungen von E.\,M.~Standish (JPL, „Approximate Positions of the
 Planets“, Tabelle für 1800--2050). Innerhalb dieses Zeitraums liegen die
 Orte meist besser als $0{,}1^\circ$ genau; außerhalb nimmt der Fehler langsam
-zu. Lichtlaufzeit, Aberration und Nutation werden nicht berücksichtigt, die
-Erde steht für den Schwerpunkt Erde--Mond. Für den Unterricht und für
+zu. Geozentrische Orte berücksichtigen die Lichtlaufzeit; Aberration und
+Nutation fehlen, die Erde steht für den Schwerpunkt Erde--Mond.
+Kleinkörper (Abschnitt~\ref{sec:smallbodies}) laufen auf ungestörten
+Kepler-Bahnen und sind einige Jahre um ihre Epoche genau. Für den Unterricht und für
 Abbildungen reicht das gut aus; für Beobachtungsplanung nimmt man ein
 Jahrbuch. Gerechnet wird in Lua (\texttt{tikz-astro-solarsystem.lua} auf dem
 gemeinsamen Astronomiekern \texttt{hhgym-astro.lua}). In dieser Anleitung
@@ -42,9 +44,11 @@ die Bilder unabhängig vom Übersetzungstag sind.}
 \en{\paragraph{Accuracy.} The orbits are based on the Keplerian elements
 with linear rates by E.\,M.~Standish (JPL, “Approximate Positions of the
 Planets”, table for 1800--2050). Within this period the positions are
-mostly better than $0.1^\circ$; outside it the error grows slowly. Light
-time, aberration and nutation are not taken into account, the Earth stands
-for the Earth--Moon barycentre. This is well sufficient for teaching and for
+mostly better than $0.1^\circ$; outside it the error grows slowly.
+Geocentric positions include the light time; aberration and nutation are
+missing, the Earth stands for the Earth--Moon barycentre. Small bodies
+(section~\ref{sec:smallbodies}) move on unperturbed Kepler orbits and are
+accurate for a few years around their epoch. This is well sufficient for teaching and for
 figures; for observation planning use an almanac. The computations run in
 Lua (\texttt{tikz-astro-solarsystem.lua} on the shared astronomy core
 \texttt{hhgym-astro.lua}). Throughout this manual
@@ -233,6 +237,7 @@ and Saturn as a small picture, and labels it. Afterwards the coordinate
 \TOline{label}{\de{Name}\en{name}}{\de{Beschriftung; \texttt{none} oder \texttt{no label}: keine}\en{label; \texttt{none} or \texttt{no label}: none}}
 \TOline{label pos, label style}{above}{\de{Lage und Ti\emph{k}Z-Optionen der Beschriftung}\en{position and Ti\emph{k}Z options of the label}}
 \TOline{name}{\meta{\de{Planet}\en{planet}}}{\de{anderer Name der Koordinate}\en{other name of the coordinate}}
+\TOline{tail, tail length}{auto, 0.6}{\de{Kometenschweif (bei Kometen innerhalb von \SI{5}{au}), Länge in au mal \SI{1}{au}$/r$}\en{comet tail (for comets within \SI{5}{au}), length in au times \SI{1}{au}$/r$}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
@@ -618,16 +623,27 @@ scale, below it the table of heliocentric values. Options: \texttt{date},
 \hhgymMacroSection[subsubsection]{planetimage}
 \begin{NewMacroBox}{planetimage}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{body}}\parg{\de{Ort}\en{position}}}
 \de{Zeichnet einen Himmelskörper in jeder \texttt{tikzpicture}: Jupiter mit
-Wolkenbändern und Großem Roten Fleck, Saturn mit Ringen, die anderen als
-schattierte Kugel. Ohne \parg{Ort} bei $(0,0)$. Dieselben Bilder gibt es
-als Ti\emph{k}Z-\texttt{pic}s \texttt{solar jupiter} und \texttt{solar
-saturn} (Radius~1). Optionen: \texttt{size} (0.5), \texttt{color},
+Wolkenbändern und Großem Roten Fleck, Saturn mit Ringen, den Mond mit seiner
+Phase, Kometen mit Koma und Schweif, die anderen (auch Sonne, Zwergplaneten,
+Asteroiden, Io, Europa, Ganymed, Kallisto, Titan) als schattierte Kugel.
+Ohne \parg{Ort} bei $(0,0)$. Dieselben Bilder von Jupiter und Saturn gibt
+es als Ti\emph{k}Z-\texttt{pic}s \texttt{solar jupiter} und \texttt{solar
+saturn} (Radius~1). Optionen: \texttt{size} (0.5), \texttt{color};
+beim Mond \texttt{phase} (beleuchteter Anteil, negativ: abnehmend),
+\texttt{elongation} oder \texttt{date}; bei Kometen \texttt{tail}
+(Richtung des Schweifs in Grad, Vorgabe 30, \texttt{false}: ohne);
 Ti\emph{k}Z.}
 \en{Draws a body in any \texttt{tikzpicture}: Jupiter with cloud belts and
 the Great Red Spot, Saturn with rings, the others as a shaded sphere.
-Without \parg{position} at $(0,0)$. The same pictures exist as Ti\emph{k}Z
-\texttt{pic}s \texttt{solar jupiter} and \texttt{solar saturn} (radius~1).
-Options: \texttt{size} (0.5), \texttt{color}, Ti\emph{k}Z.}
+The Moon is drawn with its phase, comets with coma and tail, the others
+(also Sun, dwarf planets, asteroids, Io, Europa, Ganymede, Callisto, Titan)
+as a shaded sphere. Without \parg{position} at $(0,0)$. The same pictures
+of Jupiter and Saturn exist as Ti\emph{k}Z \texttt{pic}s \texttt{solar
+jupiter} and \texttt{solar saturn} (radius~1). Options: \texttt{size}
+(0.5), \texttt{color}; for the Moon \texttt{phase} (illuminated fraction,
+negative: waning), \texttt{elongation} or \texttt{date}; for comets
+\texttt{tail} (direction of the tail in degrees, default 30,
+\texttt{false}: none); Ti\emph{k}Z.}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
@@ -639,6 +655,20 @@ Options: \texttt{size} (0.5), \texttt{color}, Ti\emph{k}Z.}
   \pic[scale=0.4] at (8,0) {solar saturn};
 \end{tikzpicture}
 \end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \planetimage[size=0.45]{Sun}
+  \planetimage[size=0.4, phase=0.3]{Moon}(1.2,0)
+  \planetimage[size=0.4, phase=-0.8]{Moon}(2.3,0)
+  \planetimage[size=0.4, date=2026-12-24]{Moon}(3.4,0)
+  \planetimage[size=0.25]{Io}(4.3,0)
+  \planetimage[size=0.25]{Ceres}(5,0)
+  \planetimage[size=0.15, tail=20]{Halley}(5.8,0)
+\end{tikzpicture}
+\end{tkzexample}
+
+\input{tikz-astro-doc-ephem}
 
 %----------------------------------------------------------------------
 \subsection{\de{Beispiele}\en{Examples}}
@@ -700,6 +730,7 @@ solar-sun, solar-mercury, … & \de{Farben (englische Namen), mit \cs{colorlet} 
 \de{Merkur bis Saturn, Maßstäbe fest}\en{Mercury to Saturn, fixed scales} & \de{alle Planeten und Pluto}\en{all planets and Pluto}, \texttt{scale}, \texttt{unit}\\
 \de{Wertetabelle}\en{table of values} (\texttt{solarValues}) & \cs{planettable}, \cs{solarValue}\\
 \de{Bilder von Jupiter und Saturn}\en{pictures of Jupiter and Saturn} & \cs{planetimage}, \texttt{pic}s\\
+--- & \de{Mond mit Phasen, Finsternisse, Ereignisse, Kleinkörper, Jupiter- und Saturnmonde, Jahreszeiten}\en{Moon with phases, eclipses, events, small bodies, moons of Jupiter and Saturn, seasons}\\
 \texttt{language=EN|DE|FR} & \texttt{language=de|en}\\
 --- & \de{Wege, Schleifen, Flächensatz, Sichtlinien, Ekliptikkarte, Knoten, Apsiden}\en{paths, loops, area law, sight lines, ecliptic chart, nodes, apsides}\\
 \bottomrule

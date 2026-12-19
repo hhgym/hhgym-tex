@@ -1,4 +1,4 @@
-# tikz-astro 0.5
+# tikz-astro 0.6
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -28,7 +28,15 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 - Bibliothek `solarsystem`: Sonnensystem zu einem beliebigen Datum mit
   Bahnen, Planetenorten, Sichtlinien und Ekliptikkarte (früher
   tikz-solarsystem; Umgebung `skychart` heißt jetzt `eclipticchart` mit
-  `\chartgrid`, `\zodiac`, `\chartpath`, `\chartplanet`)
+  `\chartgrid`, `\zodiac`, `\chartpath`, `\chartplanet`); dazu
+  Zwergplaneten, Asteroiden und Kometen (Elemente aus der JPL Small-Body
+  Database, Kometenschweif) und eigene Kleinkörper (`\solarbody`),
+  Lichtlaufzeit, Mond mit Phase (`\astromoon`, `\astroMoonValue`,
+  Phasentabellen), Finsternisse (Liste, nächste Finsternis, Schattenbild),
+  Oppositionen, Konjunktionen, größte Elongationen und Durchgänge,
+  Jupitermonde (Fernglasansicht und Kurvendiagramm), Saturn mit
+  Ringöffnung und Saturnmonde, Mondphasen auf der Bahn und Jahreszeiten als
+  didaktische Szenen mit `labels=solution` für Arbeitsblätter
 - Bibliothek `orbits`: Kepler-Bahnen (Ellipse, Parabel, Hyperbel) aus
   Bahnelementen oder Ort und Geschwindigkeit, Körper zu Zeit oder Phase mit
   Geschwindigkeitspfeil, Flächensatz, Vis-viva, effektives Potential,

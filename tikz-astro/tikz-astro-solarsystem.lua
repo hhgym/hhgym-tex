@@ -106,11 +106,17 @@ function M.path(key, jda, step, n, sc)
 end
 
 -- geozentrisch: x, y, z, Abstand, Laenge, Breite
+-- mit Lichtlaufzeit: der Koerper wird dort gesehen, wo er vor r/c war
+local LT = 0.0057755183   -- Tage je AE
 local function geo(key, jd, eq)
   local ex, ey, ez = A.helio("earth", jd, eq)
-  local bx, by, bz = A.helio(key, jd, eq)
-  local x, y, z = bx - ex, by - ey, bz - ez
-  local r = sqrt(x * x + y * y + z * z)
+  local bx, by, bz, x, y, z
+  local r = 0
+  for _ = 1, 3 do
+    bx, by, bz = A.helio(key, jd - r * LT, eq)
+    x, y, z = bx - ex, by - ey, bz - ez
+    r = sqrt(x * x + y * y + z * z)
+  end
   local lon = deg(math.atan(y, x))
   if lon < 0 then lon = lon + 360 end
   return x, y, z, r, lon, deg(math.asin(z / r)), ex, ey, ez, bx, by, bz
@@ -129,6 +135,36 @@ function M.skypath(key, jda, step, n, eq)
     t[#t + 1] = string.format("%.6f,%.6f", lon, lat)
   end
   return concat(t, ";")
+end
+
+-- Art eines Koerpers: planet, dwarf, asteroid, comet
+function M.kind(key)
+  local b = A.bodydata(key)
+  if b then return b.kind end
+  return A.standish[key] and "planet" or "unknown"
+end
+-- Kometenschweif: Dreieck von Kopf weg von der Sonne, Laenge len/r (AE), Breite w (cm)
+function M.tail(key, jd, sc, len, w)
+  jd, len, w = tonumber(jd), tonumber(len) or 0.6, tonumber(w) or 0.12
+  local x, y, z = A.helio(key, jd, sc.eq)
+  local r = sqrt(x * x + y * y + z * z)
+  local L = math.min(len / math.max(r, 0.05), 3 * r)
+  if r > 5 then return "" end
+  local cx, cy, cz = center(sc, jd)
+  local P = projector(sc)
+  local X0, Y0 = P(x - cx, y - cy, z - cz)
+  local f = 1 + L / r
+  local X1, Y1 = P(x * f - cx, y * f - cy, z * f - cz)
+  local dx, dy = X1 - X0, Y1 - Y0
+  local l = sqrt(dx * dx + dy * dy)
+  if l < 1e-6 then return "" end
+  local nx, ny = -dy / l * w / 2, dx / l * w / 2
+  return xy(X0 + nx * 0.3, Y0 + ny * 0.3) .. " -- " .. xy(X1 + nx, Y1 + ny) .. " to[bend left=12] " ..
+    xy(X1 - nx, Y1 - ny) .. " -- " .. xy(X0 - nx * 0.3, Y0 - ny * 0.3) .. " -- cycle"
+end
+-- eigene Elemente pruefen und vereinheitlichen
+function M.bodyspec(name, spec)
+  return name .. "|" .. (require("tikz-astro").bodyspec(spec))
 end
 
 -- Zahlenwerte fuer \solarValue

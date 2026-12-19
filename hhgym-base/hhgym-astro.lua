@@ -11,7 +11,9 @@
 --   A.obliquity(jd)                    Schiefe der Ekliptik (Grad)
 --   A.gmst(jd)                         mittlere Sternzeit Greenwich (Stunden)
 --   A.precession(jd)                   allgemeine Praezession in Laenge seit J2000 (Grad)
---   A.elements(key, jd, eqdate)        Bahnelemente nach Standish (JPL), 1800-2050
+--   A.elements(key, jd, eqdate)        Bahnelemente nach Standish (JPL), 1800-2050; Kleinkoerper
+--                                      aus A.smallbodies (JPL SBDB) oder "name|q=..;e=..;..."
+--   A.bodydata(key), A.parsebody(spec) Elemente eines Kleinkoerpers
 --   A.helio(key, jd, eqdate)           heliozentrischer Ort (Ekliptik) x, y, z
 --   A.orbitpos(el, u)                  Ort auf der Bahn beim Argument der Breite u
 --   A.sun(jd)                          Sonne geozentrisch: Laenge, Rekt. (Grad), Deklination
@@ -83,10 +85,75 @@ A.standish = {
   pluto   = {39.48211675,-0.00031596,0.24882730,0.00005170,17.14001206,0.00004818,
              238.92903833,145.20780515,224.06891629,-0.04062942,110.30393684,-0.01183482},
 }
+-- Kleinkoerper: oskulierende Elemente aus der JPL Small-Body Database (SBDB),
+-- Aequinoktium und Ekliptik J2000. q Periheldistanz (AE), e, i, om (Knoten),
+-- w (Argument des Perihels), tp Periheldurchgang (JD), n mittlere Bewegung
+-- (Grad/Tag), ep Epoche. Ohne Stoerungen: genau fuer einige Jahre um die Epoche
+-- (Kometen: um den Periheldurchgang).
+A.smallbodies = {
+  ceres    = { kind = "dwarf", q = 2.545159361382861, e = 0.07969229514816586, i = 10.58802780183462,
+               om = 80.24862682043221, w = 73.29421453021587, tp = 2461599.841466614, n = 0.21430445064843, ep = 2461200.5 },
+  pallas   = { kind = "asteroid", q = 2.130621471209779, e = 0.2307000995648547, i = 34.93279321851542,
+               om = 172.8866193357694, w = 310.9699161652136, tp = 2461695.031164383, n = 0.2138396029251949, ep = 2461200.5 },
+  vesta    = { kind = "asteroid", q = 2.148361914524259, e = 0.09020374382834395, i = 7.143925545058711,
+               om = 103.701293265032, w = 151.4686478221564, tp = 2460901.587379843, n = 0.2716183613599909, ep = 2461200.5 },
+  eros     = { kind = "asteroid", q = 1.133233327946397, e = 0.2228779627700761, i = 10.82854410314273,
+               om = 304.2679713350896, w = 178.9181319135911, tp = 2461088.81349404, n = 0.5597046347038453, ep = 2461200.5 },
+  eris     = { kind = "dwarf", q = 38.16267353549761, e = 0.4382385347971672, i = 43.9258279471791,
+               om = 36.00477044417249, w = 150.7949235840312, tp = 2545407.716847013, n = 0.001760247770619088, ep = 2461200.5 },
+  haumea   = { kind = "dwarf", q = 34.68751758088936, e = 0.1944430148898797, i = 28.20847393040364,
+               om = 121.7860561329425, w = 240.6905472508661, tp = 2500416.599615283, n = 0.003488097731816818, ep = 2461200.5 },
+  makemake = { kind = "dwarf", q = 38.33021338173601, e = 0.1588889953992523, i = 29.02785603743067,
+               om = 79.2948338209406, w = 297.0922733397207, tp = 2408158.694098616, n = 0.003203850120050116, ep = 2461200.5 },
+  halley   = { kind = "comet", q = 0.5748638313743413, e = 0.9679359956953211, i = 162.1905300439129,
+               om = 59.09894720612437, w = 112.2414314637764, tp = 2446469.973616147, n = 0.01298324443268444, ep = 2439875.5 },
+  encke    = { kind = "comet", q = 0.3394588840071771, e = 0.846979230409067, i = 11.33886832759377,
+               om = 334.01423065, w = 187.2845404331129, tp = 2460240.032679871, n = 0.2982969947368875, ep = 2460552.5 },
+  churyumov = { kind = "comet", q = 1.243265640702404, e = 0.6409081308996354, i = 7.040294937543767,
+               om = 50.13557377155012, w = 12.79824970228189, tp = 2457247.588657812, n = 0.1529912291873851, ep = 2457305.5 },
+  halebopp = { kind = "comet", q = 0.890537663547794, e = 0.9949810027633206, i = 89.28759424740302,
+               om = 282.7334213961641, w = 130.4146670659176, tp = 2450537.134907144, n = 0.0004170144183266921, ep = 2459837.5 },
+}
+-- eigene Elemente als Text "q=..;e=..;i=..;om=..;w=..;tp=.." (Grad, AE, JD);
+-- statt q geht a, statt tp die mittlere Anomalie M zur Epoche ep; n optional
+-- (sonst aus a nach Kepler)
+function A.parsebody(spec)
+  local t = {}
+  for k, v in tostring(spec):gmatch("([%a]+)%s*=%s*([^;]+)") do t[k] = tonumber(v) end
+  local e = t.e or 0
+  if not t.q and t.a then t.q = t.a * (1 - e) end
+  if not t.q then error("hhgym-astro: Bahnelemente brauchen q oder a", 0) end
+  local a = t.q / (1 - e)
+  t.n = t.n or 0.9856076686 / (a ^ 1.5)
+  if not t.tp then t.tp = (t.ep or 2451545) - (t.M or 0) / t.n end
+  t.e, t.i, t.om, t.w = e, t.i or 0, t.om or 0, t.w or 0
+  t.kind = t.kind or "asteroid"
+  return t
+end
+-- Schluessel: Name aus A.smallbodies oder "body|<Elemente>"
+function A.bodydata(key)
+  local b = A.smallbodies[key]
+  if b then return b end
+  local spec = tostring(key):match("^[^|]*|(.*)$")
+  if spec then return A.parsebody(spec) end
+  return nil
+end
+local function smallelements(b, jd, eqdate)
+  local a = b.q / (1 - b.e)
+  local varpi = b.om + b.w
+  local M = b.n * (jd - b.tp)
+  return { T = A.T(jd), a = a, e = b.e, I = b.i, O = b.om, w = varpi, L = M + varpi,
+           p = eqdate and A.precession(jd) or 0, om = b.w, small = true }
+end
+
 -- eqdate = true: Aequinoktium des Datums (Praezession), sonst J2000
 function A.elements(key, jd, eqdate)
   local e = A.standish[key]
-  if not e then error("hhgym-astro: unbekannter Koerper '" .. tostring(key) .. "'") end
+  if not e then
+    local b = A.bodydata(key)
+    if b then return smallelements(b, jd, eqdate) end
+    error("hhgym-astro: unbekannter Koerper '" .. tostring(key) .. "'")
+  end
   local T = A.T(jd)
   local el = {
     T = T,
@@ -112,8 +179,12 @@ function A.helio(key, jd, eqdate)
   local ec = el.e
   local M = el.L - el.w
   M = rad(M - 360 * floor(M / 360 + 0.5))
-  local E = M + ec * sin(M) * (1 + ec * cos(M))
-  for _ = 1, 6 do E = E - (E - ec * sin(E) - M) / (1 - ec * cos(E)) end
+  local E = ec < 0.8 and M + ec * sin(M) * (1 + ec * cos(M)) or (M >= 0 and math.pi or -math.pi)
+  for _ = 1, 60 do
+    local dE = (E - ec * sin(E) - M) / (1 - ec * cos(E))
+    E = E - dE
+    if math.abs(dE) < 1e-13 then break end
+  end
   return toecl(el, el.a * (cos(E) - ec), el.a * sqrt(1 - ec * ec) * sin(E))
 end
 -- Ort auf der Bahn beim Argument der Breite u (Grad, vom aufsteigenden Knoten)
