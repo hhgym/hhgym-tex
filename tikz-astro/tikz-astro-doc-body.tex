@@ -1,0 +1,1121 @@
+% Gemeinsamer Text der deutschen und englischen Dokumentation.
+% \de{...} erscheint nur deutsch, \en{...} nur englisch.
+\tableofcontents
+
+\section*{\de{Überblick}\en{Overview}}
+\de{\textsf{tikz-astro} ist das Astronomiepaket der Sammlung
+\textsf{tikz-hhgym}. Der Kern rechnet mit physikalischen Größen samt
+Einheiten, kennt Naturkonstanten und Himmelskörper, zeichnet Modellkurven mit
+pgfplots, liest Messdaten aus CSV-Dateien, erzeugt reproduzierbare
+synthetische Messwerte für Arbeitsblätter und passt Modellparameter an
+Messwerte an. Fachgebiete kommen als Bibliotheken dazu. Version~0.1 enthält
+den Kern und die Bibliothek \texttt{sky} (Himmelskugel mit Horizont- und
+Äquatorsystem, früher das Paket \textsf{tikz-eqhz}). Geplant sind
+\texttt{radiation} (Planck-Kurven, Spektren), \texttt{orbits} (Kepler-Bahnen,
+Potentiale, Roche, Lagrange), \texttt{stars} (HR-Diagramm, Sternbeziehungen),
+\texttt{lightcurves} (Transits, Bedeckungsveränderliche,
+Radialgeschwindigkeit), \texttt{galaxies}, \texttt{cosmology},
+\texttt{compact} (Linsen, Gravitationswellen, kompakte Objekte) und
+\texttt{solar}.}
+\en{\textsf{tikz-astro} is the astronomy package of the \textsf{tikz-hhgym}
+collection. Its core computes with physical quantities and their units, knows
+physical constants and celestial bodies, draws model curves with pgfplots,
+reads measured data from CSV files, creates reproducible synthetic
+measurements for worksheets and fits model parameters to data. Subject areas
+are added as libraries. Version~0.1 contains the core and the library
+\texttt{sky} (celestial sphere with horizontal and equatorial system,
+formerly the package \textsf{tikz-eqhz}). Planned are \texttt{radiation}
+(Planck curves, spectra), \texttt{orbits} (Kepler orbits, potentials, Roche,
+Lagrange), \texttt{stars} (HR diagram, stellar relations),
+\texttt{lightcurves} (transits, eclipsing binaries, radial velocity),
+\texttt{galaxies}, \texttt{cosmology}, \texttt{compact} (lensing,
+gravitational waves, compact objects) and \texttt{solar}.}
+
+\de{\textbf{Dateien:} \texttt{tikz-astro.sty}, \texttt{tikz-astro.lua},
+\texttt{tikzastrolibrarysky.code.tex}; die Rechnung liegt in den Modulen von
+\textsf{hhgym-base}. Lizenz: LPPL 1.3c oder später. Diese Dokumentation gibt
+es auf Deutsch (\texttt{tikz-astro-doc-de.pdf}) und auf Englisch
+(\texttt{tikz-astro-doc-en.pdf}).}
+\en{\textbf{Files:} \texttt{tikz-astro.sty}, \texttt{tikz-astro.lua},
+\texttt{tikzastrolibrarysky.code.tex}; the computations live in the modules of
+\textsf{hhgym-base}. License: LPPL 1.3c or later. This documentation exists in
+German (\texttt{tikz-astro-doc-de.pdf}) and in English
+(\texttt{tikz-astro-doc-en.pdf}).}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{tikz-astro}
+\usetikzastrolibrary{sky}     % \de{oder}\en{or} \usepackage[sky]{tikz-astro}
+\end{tkzltxexample}
+\de{Das Paket lädt Ti\emph{k}Z, pgfplots (\texttt{compat=1.18}) und siunitx.
+Gerechnet wird in Lua:}
+\en{The package loads Ti\emph{k}Z, pgfplots (\texttt{compat=1.18}) and
+siunitx. All computations are done in Lua:}
+\begin{itemize}
+\item \de{mit \textbf{LuaLaTeX} direkt (empfohlen),}
+  \en{with \textbf{LuaLaTeX} directly (recommended),}
+\item \de{mit \textbf{pdfLaTeX} über \texttt{texlua}; dazu muss mit
+  \texttt{pdflatex -shell-escape} übersetzt werden. Die Ergebnisse stehen
+  im Zwischenspeicher \texttt{\textbackslash jobname.hhlc}.}
+  \en{with \textbf{pdfLaTeX} via \texttt{texlua}; this needs
+  \texttt{pdflatex -shell-escape}. Results are cached in
+  \texttt{\textbackslash jobname.hhlc}.}
+\end{itemize}
+\de{Zahlen setzt siunitx; Dezimalkomma und Ziffernabstände stellt man wie
+gewohnt mit \cs{sisetup} ein (diese Doku: \texttt{locale=DE}).}
+\en{Numbers are typeset by siunitx; decimal marker and digit grouping are set
+with \cs{sisetup} as usual.}
+
+\hhgymMacroSection{astroset}
+\begin{NewMacroBox}{astroset}{\marg{Optionen}}
+\de{Voreinstellungen für alle Befehle; gelten bis zum Ende der Gruppe.
+Sprache, Lösungen und Schwarzweißdruck stellt man für alle Pakete der
+Sammlung gemeinsam mit \cs{hhgymset} ein.}
+\en{Defaults for all commands; they last until the end of the group.
+Language, solutions and black-and-white printing are set for all packages of
+the collection with \cs{hhgymset}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{3}{\de{signifikante Stellen bzw. Nachkommastellen}\en{significant figures or decimal places}}
+\TOline{round}{figures}{\texttt{figures}, \texttt{places} \de{oder}\en{or} \texttt{none}}
+\TOline{number options}{---}{\de{weitere siunitx-Optionen, z.\,B. \texttt{exponent-mode=scientific}}\en{further siunitx options, e.\,g. \texttt{exponent-mode=scientific}}}
+\TOline{uncertainty digits}{1}{\de{Stellen der Unsicherheit bei \cs{astroFitResult}}\en{digits of the uncertainty in \cs{astroFitResult}}}
+\TOline{language}{auto}{\texttt{de}, \texttt{en} \de{oder}\en{or} \texttt{auto} (\cs{hhgymset}, babel)}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+%----------------------------------------------------------------------
+\subsection{\de{Einheiten}\en{Units}}
+\de{Größen schreibt man als Zahl mit Einheit, etwa \texttt{1.2 Msun},
+\texttt{5772 K}, \texttt{70 km/(s Mpc)} oder \texttt{3e8 m/s}. Einheiten
+werden mit Leerzeichen, \texttt{*} oder \texttt{.} multipliziert, mit
+\texttt{/} geteilt, mit \texttt{\textasciicircum} potenziert (\texttt{m\textasciicircum-3}, \texttt{s\textasciicircum(1/2)});
+Klammern gruppieren. SI-Einheiten erlauben die üblichen Vorsilben
+(\texttt{km}, \texttt{nm}, \texttt{um} oder \texttt{µm}, \texttt{GHz},
+\texttt{kpc}, \texttt{Myr}). Gerechnet wird intern in SI; jede Umrechnung
+prüft die Dimension. Gesetzt werden Einheiten mit siunitx.}
+\en{Quantities are written as a number with a unit, e.\,g. \texttt{1.2 Msun},
+\texttt{5772 K}, \texttt{70 km/(s Mpc)} or \texttt{3e8 m/s}. Units are
+multiplied with a space, \texttt{*} or \texttt{.}, divided with \texttt{/} and
+raised to a power with \texttt{\textasciicircum} (\texttt{m\textasciicircum-3}, \texttt{s\textasciicircum(1/2)}); parentheses
+group. SI units accept the usual prefixes (\texttt{km}, \texttt{nm},
+\texttt{um} or \texttt{µm}, \texttt{GHz}, \texttt{kpc}, \texttt{Myr}).
+Internally everything is SI; every conversion checks the dimension. Units are
+typeset with siunitx.}
+
+\begin{center}\small
+\begin{longtable}{@{}>{\ttfamily}p{4.2cm}p{9.2cm}@{}}
+\toprule
+\de{Symbol}\en{symbol} & \de{Einheit}\en{unit}\\
+\midrule
+m, au \de{(auch AU, AE)}\en{(also AU, AE)}, pc, ly \de{(Lj)}\en{(Lj)}, AA & \de{Meter, Astronomische Einheit, Parsec, Lichtjahr, Ångström}\en{metre, astronomical unit, parsec, light-year, ångström}\\
+Rsun, Rearth, Rjup, Rmoon & \de{Radien von Sonne, Erde, Jupiter, Mond}\en{radii of Sun, Earth, Jupiter, Moon}\\
+g, t, Da, Msun, Mearth, Mjup, Mmoon & \de{Gramm, Tonne, Dalton, Massen von Sonne, Erde, Jupiter, Mond}\en{gram, tonne, dalton, masses of Sun, Earth, Jupiter, Moon}\\
+s, min, h, d, yr \de{(a)}\en{(a)} & \de{Sekunde, Minute, Stunde, Tag, julianisches Jahr}\en{second, minute, hour, day, Julian year}\\
+K, A, mol & Kelvin, Ampere, Mol\\
+Hz, N, Pa, J, W, C, V, T, eV & \de{abgeleitete SI-Einheiten, Elektronvolt}\en{derived SI units, electronvolt}\\
+erg, G \de{(gauss)}\en{(gauss)}, Jy, Lsun, c & \de{Erg, Gauß, Jansky, Sonnenleuchtkraft, Lichtgeschwindigkeit}\en{erg, gauss, jansky, solar luminosity, speed of light}\\
+rad, deg, arcmin, arcsec, mas, sr & \de{Winkel}\en{angles}\\
+\%, 1, 1000 & \de{Prozent, dimensionslos, Zahlfaktor (\texttt{1000 km/s})}\en{per cent, dimensionless, numerical factor (\texttt{1000 km/s})}\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\hhgymMacroSection{astroConvert}
+\begin{NewMacroBox}{astroConvert}{\oarg{Optionen}\marg{Größe}\marg{Einheit}}
+\de{Rechnet eine Größe in eine andere Einheit um und setzt das Ergebnis mit
+siunitx. \cs{astroConvertRaw}\marg{Größe}\marg{Einheit} gibt nur die Zahl
+aus (zum Weiterrechnen, z.\,B. in pgfmath). \cs{astroUnit}\marg{Einheit}
+setzt eine Einheit.}
+\en{Converts a quantity to another unit and typesets the result with
+siunitx. \cs{astroConvertRaw}\marg{quantity}\marg{unit} returns the bare
+number (for further computations, e.\,g. in pgfmath).
+\cs{astroUnit}\marg{unit} typesets a unit.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Größe}\en{quantity}}{1 pc}{\de{Zahl mit Einheit}\en{number with unit}}
+\TAline{\de{Einheit}\en{unit}}{ly}{\de{Zieleinheit}\en{target unit}}
+\midrule
+\OptHead
+\TOline{\meta{\de{wie}\en{as} \cs{astroset}}}{}{\de{z.\,B. \texttt{digits=5}}\en{e.\,g. \texttt{digits=5}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\astroConvert{1 pc}{ly}, \astroConvert[digits=6]{1 au}{km},
+\astroConvert{70 km/(s Mpc)}{1/Gyr},
+\astroUnit{W m^-2 nm^-1}
+\end{tkzltxexample}
+\de{ergibt}\en{gives}
+\astroConvert{1 pc}{ly}, \astroConvert[digits=6]{1 au}{km},
+\astroConvert{70 km/(s Mpc)}{1/Gyr}, \astroUnit{W m^-2 nm^-1}.
+\de{Passen die Dimensionen nicht zusammen (\texttt{\{1 kg\}\{m\}}), bricht
+\LaTeX\ mit einer Fehlermeldung ab.}
+\en{If the dimensions do not match (\texttt{\{1 kg\}\{m\}}), \LaTeX\ stops
+with an error message.}
+
+%----------------------------------------------------------------------
+\subsection{\de{Naturkonstanten}\en{Physical constants}}
+\hhgymMacroSection{astroConstant}
+\begin{NewMacroBox}{astroConstant}{\oarg{Optionen}\marg{Name}}
+\de{Setzt eine Konstante mit Einheit. Weitere Angaben liefern\\
+\cs{astroConstantRaw}\marg{Name}: die Zahl in SI,\\
+\cs{astroConstantSymbol}\marg{Name}: das Formelzeichen,\\
+\cs{astroConstantName}\marg{Name}: die Bezeichnung,\\
+\cs{astroConstantSource}\marg{Name}: die Quelle.}
+\en{Typesets a constant with its unit. More information comes from\\
+\cs{astroConstantRaw}\marg{name}: the number in SI,\\
+\cs{astroConstantSymbol}\marg{name}: the symbol,\\
+\cs{astroConstantName}\marg{name}: the name,\\
+\cs{astroConstantSource}\marg{name}: the source.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{G}{\de{siehe Tabelle}\en{see table}}
+\midrule
+\OptHead
+\TOline{unit}{\de{SI}\en{SI}}{\de{andere Einheit, z.\,B. \texttt{unit=km/s}}\en{another unit, e.\,g. \texttt{unit=km/s}}}
+\TOline{\meta{\de{wie}\en{as} \cs{astroset}}}{}{\texttt{digits}, \texttt{round}, \dots}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+$c = \astroConstant[unit=km/s, digits=6]{c}$,
+$\astroConstantSymbol{Msun} = \astroConstant{Msun}$
+\end{tkzltxexample}
+\de{ergibt}\en{gives}
+$c = \astroConstant[unit=km/s, digits=6]{c}$,
+$\astroConstantSymbol{Msun} = \astroConstant{Msun}$.
+
+\de{Die Tabelle ist mit \cs{astroConstantSymbol}, \cs{astroConstantName},
+\cs{astroConstant} und \cs{astroConstantSource} gesetzt. Exakt sind die
+Werte, die das SI seit 2019 festlegt; die übrigen stammen aus CODATA 2018,
+die nominellen Sonnen- und Planetenwerte aus der IAU-Resolution 2015 B3.}
+\en{The table is typeset with \cs{astroConstantSymbol},
+\cs{astroConstantName}, \cs{astroConstant} and \cs{astroConstantSource}.
+Values fixed by the SI since 2019 are exact; the others come from CODATA 2018,
+the nominal solar and planetary values from IAU Resolution 2015 B3.}
+\newcommand\constrow[1]{\texttt{#1} & $\astroConstantSymbol{#1}$ & \astroConstantName{#1} & \astroConstant[digits=6]{#1} & \astroConstantSource{#1}\\}
+\begin{center}\footnotesize
+\begin{longtable}{@{}ll>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}
+\toprule
+Name & & \de{Bedeutung}\en{meaning} & \de{Wert}\en{value} & \de{Quelle}\en{source}\\
+\midrule\endhead
+\constrow{c}\constrow{G}\constrow{h}\constrow{hbar}\constrow{kB}\constrow{e}
+\constrow{NA}\constrow{sigma}\constrow{wien}\constrow{arad}\constrow{Rgas}
+\constrow{me}\constrow{mp}\constrow{mn}\constrow{u}\constrow{eps0}\constrow{mu0}
+\constrow{au}\constrow{pc}\constrow{ly}\constrow{yr}
+\constrow{GMsun}\constrow{Msun}\constrow{Rsun}\constrow{Lsun}\constrow{Tsun}\constrow{Ssun}
+\constrow{GMearth}\constrow{Mearth}\constrow{Rearth}\constrow{GMjup}\constrow{Mjup}\constrow{Rjup}
+\constrow{Mmoon}\constrow{Rmoon}\constrow{Tcmb}
+\bottomrule
+\end{longtable}
+\end{center}
+
+%----------------------------------------------------------------------
+\subsection{\de{Himmelskörper}\en{Celestial bodies}}
+\hhgymMacroSection{astroobject}
+\begin{NewMacroBox}{astroobject}{\marg{Name}\marg{Eigenschaften}}
+\de{Legt ein Objekt an, das alle späteren Befehle kennen (auch als Wert eines
+Modellparameters, z.\,B. \texttt{M=Sirius}). Fertig vorhanden sind
+\texttt{Sun}, \texttt{Earth}, \texttt{Moon}, \texttt{Jupiter} (auch
+\texttt{Sonne}, \texttt{Erde}, \texttt{Mond}). Zahlen ohne Einheit gelten in
+der Vorgabeeinheit des Typs (Stern: $M_\odot$, $R_\odot$, $L_\odot$, K;
+Planet: $M_\oplus$, $R_\oplus$, AE, d; Galaxie: $M_\odot$, kpc, Mpc).
+Fehlt eine von Leuchtkraft, Radius und Temperatur, wird sie über das
+Stefan-Boltzmann-Gesetz $L=4\pi R^2\sigma T^4$ ergänzt.}
+\en{Defines an object known to all later commands (also as the value of a
+model parameter, e.\,g. \texttt{M=Sirius}). Predefined are \texttt{Sun},
+\texttt{Earth}, \texttt{Moon}, \texttt{Jupiter}. Numbers without a unit are
+taken in the default unit of the type (star: $M_\odot$, $R_\odot$,
+$L_\odot$, K; planet: $M_\oplus$, $R_\oplus$, au, d; galaxy: $M_\odot$, kpc,
+Mpc). If one of luminosity, radius and temperature is missing, it is
+completed with the Stefan-Boltzmann law $L=4\pi R^2\sigma T^4$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{---}{\texttt{star}, \texttt{planet}, \texttt{moon}, \texttt{galaxy}}
+\TOline{like}{---}{\de{Werte eines anderen Objekts übernehmen}\en{copy the values of another object}}
+\TOline{label}{\meta{Name}}{\de{Name für Beschriftungen}\en{name for labels}}
+\TOline{mass, radius}{---}{\de{Masse, Radius}\en{mass, radius}}
+\TOline{temperature, luminosity}{---}{\de{effektive Temperatur, Leuchtkraft}\en{effective temperature, luminosity}}
+\TOline{distance}{---}{\de{Entfernung vom Beobachter}\en{distance from the observer}}
+\TOline{semimajor, period}{---}{\de{große Halbachse, Umlaufzeit}\en{semi-major axis, orbital period}}
+\TOline{eccentricity, inclination, albedo}{---}{\de{Bahnform, Bahnneigung, Albedo}\en{orbit shape, inclination, albedo}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{astroObjectValue}
+\begin{NewMacroBox}{astroObjectValue}{\oarg{Optionen}\marg{Objekt}\marg{Größe}}
+\de{Setzt eine Größe eines Objekts. Neben den Eigenschaften oben gibt es
+die abgeleiteten Größen \texttt{gravity} (Fallbeschleunigung an der
+Oberfläche), \texttt{escape velocity}, \texttt{density} (mittlere Dichte)
+und \texttt{flux} (Strahlungsflussdichte beim Beobachter).
+\cs{astroObjectRawValue} gibt die Zahl aus, \cs{astroObjectName} den Namen.}
+\en{Typesets a quantity of an object. Besides the properties above there are
+the derived quantities \texttt{gravity} (surface gravity), \texttt{escape
+velocity}, \texttt{density} (mean density) and \texttt{flux} (flux at the
+observer). \cs{astroObjectRawValue} returns the number, \cs{astroObjectName}
+the name.}
+\begin{hhgymTable}
+\OptHead
+\TOline{unit}{\de{Vorgabe des Typs}\en{default of the type}}{\de{Einheit der Ausgabe}\en{unit of the output}}
+\TOline{\meta{\de{wie}\en{as} \cs{astroset}}}{}{\texttt{digits}, \dots}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\astroobject{Sirius}{type=star, mass=2.06, radius=1.71, temperature=9940}
+\de{Sirius A: $L = \astroObjectValue{Sirius}{luminosity}
+  = \astroObjectValue[unit=W]{Sirius}{luminosity}$,
+  $g = \astroObjectValue{Sirius}{gravity}$.
+  Erde: $\bar\rho = \astroObjectValue[unit=g/cm^3]{Earth}{density}$,
+  $v_\mathrm{esc} = \astroObjectValue{Earth}{escape velocity}$.}
+\en{Sirius A: $L = \astroObjectValue{Sirius}{luminosity}
+  = \astroObjectValue[unit=W]{Sirius}{luminosity}$,
+  $g = \astroObjectValue{Sirius}{gravity}$.
+  Earth: $\bar\rho = \astroObjectValue[unit=g/cm^3]{Earth}{density}$,
+  $v_\mathrm{esc} = \astroObjectValue{Earth}{escape velocity}$.}
+\end{tkzltxexample}
+\astroobject{Sirius}{type=star, mass=2.06, radius=1.71, temperature=9940}
+\de{Sirius A: $L = \astroObjectValue{Sirius}{luminosity}
+  = \astroObjectValue[unit=W]{Sirius}{luminosity}$,
+  $g = \astroObjectValue{Sirius}{gravity}$.
+  Erde: $\bar\rho = \astroObjectValue[unit=g/cm^3]{Earth}{density}$,
+  $v_\mathrm{esc} = \astroObjectValue{Earth}{escape velocity}$.}
+\en{Sirius A: $L = \astroObjectValue{Sirius}{luminosity}
+  = \astroObjectValue[unit=W]{Sirius}{luminosity}$,
+  $g = \astroObjectValue{Sirius}{gravity}$.
+  Earth: $\bar\rho = \astroObjectValue[unit=g/cm^3]{Earth}{density}$,
+  $v_\mathrm{esc} = \astroObjectValue{Earth}{escape velocity}$.}
+
+%======================================================================
+\section{\de{Diagramme mit pgfplots}\en{Diagrams with pgfplots}}
+\de{Funktionsdiagramme entstehen in einer gewöhnlichen
+\texttt{axis}-Umgebung von pgfplots. Achsen, logarithmische und umgekehrte
+Skalen, Legenden, Gitter und Teilabbildungen (\texttt{groupplots}) stellt man
+wie gewohnt mit pgfplots ein; \textsf{tikz-astro} liefert die Kurven und
+Messpunkte. Der Stil \texttt{astro axis} wählt eine Farbfolge nach Okabe und
+Ito, die auch bei Farbfehlsichtigkeit unterscheidbar bleibt, und wechselt
+zugleich die Strichart, damit die Kurven auch schwarzweiß
+(\cs{hhgymset}\{\texttt{print=bw}\}) zu unterscheiden sind.}
+\en{Function diagrams are made in an ordinary pgfplots \texttt{axis}
+environment. Axes, logarithmic and reversed scales, legends, grids and
+subplots (\texttt{groupplots}) are set up with pgfplots as usual;
+\textsf{tikz-astro} provides the curves and data points. The style
+\texttt{astro axis} selects a colour sequence after Okabe and Ito that stays
+distinguishable for colour-blind readers and changes the dash pattern at the
+same time, so that the curves are distinguishable in black and white too
+(\cs{hhgymset}\{\texttt{print=bw}\}).}
+
+\hhgymMacroSection{addastroplot}
+\begin{NewMacroBox}{addastroplot}{\oarg{pgfplots-Optionen}\marg{Modell und Parameter}}
+\de{Zeichnet eine Modellkurve (oder eine Schar) als \cs{addplot+}. Die
+Kurve wird in Lua mit $\ge 200$ Punkten abgetastet, an Knicken verfeinert und
+an Polstellen und nicht definierten Stellen unterbrochen; Werte werden nie
+durch plausibel aussehende Ersatzwerte gefüllt.}
+\en{Draws a model curve (or a family) as \cs{addplot+}. The curve is sampled
+in Lua with $\ge 200$ points, refined at kinks and interrupted at poles and
+undefined points; values are never replaced by plausible-looking
+substitutes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{model}{---}{\de{Name des Modells (Abschnitt~\ref{sec:models})}\en{name of the model (section~\ref{sec:models})}}
+\TOline{fit}{---}{\de{statt \texttt{model}: Kurve einer Anpassung}\en{instead of \texttt{model}: curve of a fit}}
+\TOline{from, to}{---}{\de{Bereich der unabhängigen Größe, Zahl in \texttt{x unit} oder mit Einheit}\en{range of the independent variable, number in \texttt{x unit} or with unit}}
+\TOline{x unit, y unit}{\de{des Modells}\en{of the model}}{\de{Einheiten der Achsen}\en{units of the axes}}
+\TOline{samples}{200}{\de{Anzahl der Stützstellen}\en{number of samples}}
+\TOline{xlog}{\de{auto}\en{auto}}{\de{logarithmisch abtasten (von selbst ab \texttt{to/from} $\ge 100$)}\en{sample logarithmically (automatic for \texttt{to/from} $\ge 100$)}}
+\TOline{ylog}{false}{\de{Werte $\le 0$ auslassen (für \texttt{ymode=log})}\en{omit values $\le 0$ (for \texttt{ymode=log})}}
+\TOline{\meta{Parameter}}{\de{Vorgabe}\en{default}}{\de{z.\,B. \texttt{M=2 Msun}, \texttt{M=Sirius}}\en{e.\,g. \texttt{M=2 Msun}, \texttt{M=Sirius}}}
+\TOline{vary, values}{---}{\de{Schar: Parameter und Liste seiner Werte}\en{family: parameter and list of its values}}
+\TOline{legend}{\de{bei Scharen}\en{for families}}{\de{\texttt{true}, \texttt{false} oder Text}\en{\texttt{true}, \texttt{false} or text}}
+\TOline{y scale}{1}{\de{Faktor für die Kurve}\en{factor for the curve}}
+\TOline{extrapolate}{true}{\de{Teil außerhalb des Gültigkeitsbereichs gepunktet zeichnen (\texttt{false}: weglassen)}\en{draw the part outside the range of validity dotted (\texttt{false}: omit)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{astroLabel}
+\begin{NewMacroBox}{astroLabel}{\oarg{Optionen}\marg{Modell}\marg{x \de{oder}\en{or} y}}
+\de{Achsenbeschriftung aus Name, Formelzeichen und Einheit des Modells.}
+\en{Axis label from the name, symbol and unit of the model.}
+\begin{hhgymTable}
+\OptHead
+\TOline{unit}{\de{des Modells}\en{of the model}}{\de{andere Einheit (wie \texttt{x unit})}\en{another unit (as \texttt{x unit})}}
+\TOline{short}{---}{\de{nur Formelzeichen und Einheit}\en{only symbol and unit}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=9cm, height=6cm, xmode=log, ymode=log,
+    xlabel={\astroLabel{kepler-period}{x}},
+    ylabel={\astroLabel{kepler-period}{y}},
+    legend pos=north west]
+  \addastroplot[astro curve]{model=kepler-period, from=0.1, to=40,
+    vary=M, values={0.5 Msun, 1 Msun, 2 Msun}}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Gültigkeitsbereiche: Das Hubble-Lemaître-Gesetz $v=H_0 d$ gilt nur für
+$v\ll c$. Der Teil der Kurve jenseits von $v=0{,}1\,c$ erscheint gepunktet,
+und das Log enthält eine Warnung.}
+\en{Ranges of validity: the Hubble-Lemaître law $v=H_0 d$ holds only for
+$v\ll c$. The part of the curve beyond $v=0.1\,c$ appears dotted, and the
+log contains a warning.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=9cm, height=5.5cm,
+    xlabel={\astroLabel{hubble-law}{x}},
+    ylabel={\astroLabel[short, unit=1000 km/s]{hubble-law}{y}},
+    legend pos=north west]
+  \addastroplot[astro curve]{model=hubble-law, from=0, to=1000,
+    y unit=1000 km/s, vary=H0, values={67 km/(s Mpc), 73 km/(s Mpc)}}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Modelle}\en{Models}}\label{sec:models}
+\de{Jedes Modell hat einen Namen, eine Art (exaktes Gesetz, Näherung oder
+empirische Beziehung), Parameter mit dokumentierten Vorgaben, die Formel, die
+Quelle und gegebenenfalls einen Gültigkeitsbereich. Version~0.1 enthält die
+Grundmodelle; die Bibliotheken bringen weitere mit. \cs{astroModels} nennt
+alle bekannten Modelle: \astroModels.}
+\en{Every model has a name, a type (exact law, approximation or empirical
+relation), parameters with documented defaults, the formula, the reference
+and, where needed, a range of validity. Version~0.1 contains the basic models;
+the libraries add more. \cs{astroModels} lists all known models:
+\astroModels.}
+\newcommand\modelrow[1]{\texttt{#1} & \astroModelInfo[name]{#1} & \astroModelInfo[formula]{#1} & \astroModelInfo[kind]{#1}\\}
+\begin{center}\footnotesize
+\begin{tabular}{@{}ll>{$}l<{$}>{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+\de{Modell}\en{model} & \de{Bedeutung}\en{meaning} & \multicolumn{1}{l}{\de{Formel}\en{formula}} & \de{Art}\en{type}\\
+\midrule
+\modelrow{kepler-period}\modelrow{circular-velocity}\modelrow{escape-velocity}
+\modelrow{gravity-force}\modelrow{gravity-potential}\modelrow{flux}
+\modelrow{hubble-law}\modelrow{power-law}\modelrow{linear}
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Die allgemeinen Modelle \texttt{power-law} und \texttt{linear} rechnen
+ohne Einheiten mit den Zahlen der Achsen bzw. des Datensatzes.}
+\en{The general models \texttt{power-law} and \texttt{linear} work without
+units on the numbers of the axes or of the data set.}
+
+\hhgymMacroSection{astroModelInfo}
+\begin{NewMacroBox}{astroModelInfo}{\oarg{Angabe}\marg{Modell}}
+\de{Gibt Angaben zu einem Modell aus: \texttt{all} (Vorgabe, als Tabelle),
+\texttt{name}, \texttt{formula}, \texttt{kind}, \texttt{parameters},
+\texttt{validity}, \texttt{reference}.}
+\en{Prints information about a model: \texttt{all} (default, as a table),
+\texttt{name}, \texttt{formula}, \texttt{kind}, \texttt{parameters},
+\texttt{validity}, \texttt{reference}.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\astroModelInfo{hubble-law}
+\end{tkzltxexample}
+\astroModelInfo{hubble-law}
+
+%----------------------------------------------------------------------
+\subsection{\de{Messdaten}\en{Measured data}}
+\hhgymMacroSection{astrodata}
+\begin{NewMacroBox}{astrodata}{\marg{Name}\marg{Angaben}}
+\de{Legt einen Datensatz an: aus einer Datei (\texttt{file}) oder
+synthetisch aus einem Modell (\texttt{model}, Abschnitt~\ref{sec:synth}).
+Dateien sind Tabellen mit Komma, Semikolon, Tabulator oder Leerzeichen als
+Trenner (wird erkannt), optional mit Kopfzeile; Zeilen mit \texttt{\#} am
+Anfang sind Kommentare. Spalten wählt man über den Namen der Kopfzeile oder
+die Nummer.}
+\en{Defines a data set: from a file (\texttt{file}) or synthetically from a
+model (\texttt{model}, section~\ref{sec:synth}). Files are tables separated
+by comma, semicolon, tab or space (detected automatically), optionally with
+a header line; lines starting with \texttt{\#} are comments. Columns are
+selected by their header name or number.}
+\begin{hhgymTable}
+\OptHead
+\TOline{file}{---}{\de{Datei (relativ zum Dokument oder im TeX-Suchpfad)}\en{file (relative to the document or in the TeX search path)}}
+\TOline{x, y}{1, 2}{\de{Spalten der Werte}\en{columns of the values}}
+\TOline{ex, ey}{---}{\de{Spalten symmetrischer Unsicherheiten}\en{columns of symmetric uncertainties}}
+\TOline{ex-, ex+, ey-, ey+}{---}{\de{Spalten unsymmetrischer Unsicherheiten}\en{columns of asymmetric uncertainties}}
+\TOline{x unit, y unit}{1}{\de{Einheiten in der Datei}\en{units in the file}}
+\TOline{sep}{auto}{\texttt{comma}, \texttt{semicolon}, \texttt{tab}, \texttt{space}}
+\TOline{decimal}{.}{\de{\texttt{,} für Dezimalkomma (mit \texttt{sep=semicolon})}\en{\texttt{,} for a decimal comma (with \texttt{sep=semicolon})}}
+\TOline{header}{auto}{\de{Kopfzeile vorhanden}\en{header line present}}
+\TOline{skip, comment}{0, \#}{\de{Zeilen am Anfang überspringen, Kommentarzeichen}\en{lines to skip at the start, comment character}}
+\TOline{label}{---}{\de{Text für die Legende}\en{text for the legend}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{addastrodata}
+\begin{NewMacroBox}{addastrodata}{\oarg{pgfplots-Optionen}\marg{Name}\marg{Optionen}}
+\de{Zeichnet einen Datensatz als Messpunkte mit Fehlerbalken (falls
+vorhanden), umgerechnet in die Einheiten der Achsen.}
+\en{Draws a data set as points with error bars (if present), converted to
+the units of the axes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{x unit, y unit}{\de{des Datensatzes}\en{of the data set}}{\de{Einheiten der Achsen}\en{units of the axes}}
+\TOline{errors}{true}{\de{Fehlerbalken zeichnen}\en{draw error bars}}
+\TOline{legend}{\de{auto}\en{auto}}{\de{\texttt{false} oder Text; synthetische Daten werden immer als solche bezeichnet}\en{\texttt{false} or text; synthetic data are always labelled as such}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Die Datei \texttt{tikz-astro-planets.csv} enthält große Halbachse (AE)
+und Umlaufzeit (Jahre) der acht Planeten:}
+\en{The file \texttt{tikz-astro-planets.csv} contains semi-major axis (au)
+and orbital period (years) of the eight planets:}
+\begin{tkzltxexample}[]
+\astrodata{planets}{file=tikz-astro-planets.csv, x=a, y=T,
+  x unit=au, y unit=yr, label=\de{Planeten}\en{planets}}
+\end{tkzltxexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=9cm, height=6cm, xmode=log, ymode=log,
+    xlabel={\astroLabel[short, unit=km]{kepler-period}{x}},
+    ylabel={\astroLabel[short, unit=d]{kepler-period}{y}},
+    legend pos=north west]
+  \addastroplot[astro curve]{model=kepler-period, from=0.3, to=40,
+    x unit=km, y unit=d, from=3e7 km, to=6e9 km, legend=true}
+  \addastrodata{planets}{x unit=km, y unit=d}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Synthetische Messwerte}\en{Synthetic data}}\label{sec:synth}
+\de{Für Arbeitsblätter und Regressionsaufgaben erzeugt \cs{astrodata} mit
+\texttt{model=\dots} künstliche Messwerte: Modellwerte an gleichmäßig
+verteilten Stellen plus normalverteiltes Rauschen. Der Zufallsgenerator ist
+in Lua selbst geschrieben; derselbe \texttt{seed} gibt deshalb in jeder
+TeX-Version dieselben Werte. Synthetische Daten tragen in der Legende immer
+den Zusatz „synthetische Daten“, damit sie nicht für echte
+Beobachtungen gehalten werden.}
+\en{For worksheets and regression exercises \cs{astrodata} with
+\texttt{model=\dots} creates artificial data: model values at evenly spaced
+points plus normally distributed noise. The random generator is written in
+Lua itself, so the same \texttt{seed} gives the same values in every TeX
+version. Synthetic data always carry the note “synthetic data” in the
+legend, so that they are not mistaken for real observations.}
+\begin{hhgymTable}
+\OptHead
+\TOline{model, \meta{Parameter}}{---}{\de{Modell und Parameter wie bei \cs{addastroplot}}\en{model and parameters as for \cs{addastroplot}}}
+\TOline{from, to, n}{1, 10, 10}{\de{Bereich und Anzahl der Punkte}\en{range and number of points}}
+\TOline{xlog}{false}{\de{Punkte logarithmisch verteilen}\en{distribute points logarithmically}}
+\TOline{noise}{5\textbackslash\%}{\de{Streuung: \texttt{3\textbackslash\%} relativ, \texttt{500 km/s} absolut, Zahl absolut in \texttt{y unit}}\en{scatter: \texttt{3\textbackslash\%} relative, \texttt{500 km/s} absolute, number absolute in \texttt{y unit}}}
+\TOline{relative noise}{---}{\de{relativ als Zahl, z.\,B. \texttt{0.03}}\en{relative as a number, e.\,g. \texttt{0.03}}}
+\TOline{x noise}{---}{\de{relative Streuung auch in $x$}\en{relative scatter in $x$ as well}}
+\TOline{seed}{1}{\de{Startwert des Zufallsgenerators}\en{seed of the random generator}}
+\TOline{errors}{true}{\de{Streuung als Fehlerbalken speichern}\en{store the scatter as error bars}}
+\TOline{x unit, y unit}{\de{des Modells}\en{of the model}}{\de{Einheiten der erzeugten Werte}\en{units of the generated values}}
+\end{hhgymTable}
+
+%----------------------------------------------------------------------
+\subsection{\de{Anpassung an Messwerte}\en{Fitting}}
+\hhgymMacroSection{astrofit}
+\begin{NewMacroBox}{astrofit}{\marg{Name}\marg{Angaben}}
+\de{Passt freie Parameter eines Modells nach der Methode der kleinsten
+Quadrate an einen Datensatz an (Levenberg-Marquardt). Haben die Daten
+Unsicherheiten in $y$, wird gewichtet ($\chi^2$); sonst werden die
+Parameterfehler aus der Streuung der Residuen geschätzt. Die Startwerte sind
+die angegebenen oder die Vorgaben des Modells.}
+\en{Fits free parameters of a model to a data set by least squares
+(Levenberg-Marquardt). If the data have uncertainties in $y$, the fit is
+weighted ($\chi^2$); otherwise the parameter errors are estimated from the
+scatter of the residuals. Start values are the given ones or the model
+defaults.}
+\begin{hhgymTable}
+\OptHead
+\TOline{data}{---}{\de{Datensatz}\en{data set}}
+\TOline{model}{---}{\de{Modell}\en{model}}
+\TOline{free}{\de{alle}\en{all}}{\de{freie Parameter, z.\,B. \texttt{free=\{A,k\}}}\en{free parameters, e.\,g. \texttt{free=\{A,k\}}}}
+\TOline{\meta{Parameter}}{\de{Vorgabe}\en{default}}{\de{feste Werte bzw. Startwerte}\en{fixed values or start values}}
+\TOline{weights}{true}{\de{Unsicherheiten als Gewichte benutzen}\en{use uncertainties as weights}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{astroFitValue}
+\begin{NewMacroBox}{astroFitValue}{\oarg{Optionen}\marg{Anpassung}\marg{Angabe}}
+\de{Ergebnis einer Anpassung: ein Parameter (\texttt{M}), sein Fehler
+(\texttt{error M}) oder eine Kennzahl: \texttt{chi2}, \texttt{redchi2}
+($\chi^2$ pro Freiheitsgrad), \texttt{dof}, \texttt{n}, \texttt{r2}
+(Bestimmtheitsmaß). \cs{astroFitResult} setzt Wert und Fehler als
+$(x\pm\Delta x)$, \cs{astroFitRawValue} gibt die Zahl aus.}
+\en{Result of a fit: a parameter (\texttt{M}), its error (\texttt{error M})
+or a figure of merit: \texttt{chi2}, \texttt{redchi2} ($\chi^2$ per degree of
+freedom), \texttt{dof}, \texttt{n}, \texttt{r2} (coefficient of
+determination). \cs{astroFitResult} typesets value and error as
+$(x\pm\Delta x)$, \cs{astroFitRawValue} returns the number.}
+\begin{hhgymTable}
+\OptHead
+\TOline{unit}{\de{des Parameters}\en{of the parameter}}{\de{Einheit der Ausgabe}\en{unit of the output}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{addastroresiduals}
+\begin{NewMacroBox}{addastroresiduals}{\oarg{pgfplots-Optionen}\marg{Anpassung}\marg{Optionen}}
+\de{Zeichnet die Residuen (Messwert minus angepasstes Modell) in den
+Einheiten des Datensatzes, z.\,B. in einem zweiten Diagramm darunter.}
+\en{Draws the residuals (measured value minus fitted model) in the units of
+the data set, e.\,g. in a second diagram below.}
+\end{NewMacroBox}
+
+\de{Beispiel: ein synthetisches Hubble-Diagramm mit Anpassung von $H_0$.}
+\en{Example: a synthetic Hubble diagram with a fit of $H_0$.}
+\begin{tkzexample}[]
+\astrodata{hub}{model=hubble-law, H0=72 km/(s Mpc), from=15 Mpc,
+  to=400 Mpc, n=14, noise=1500 km/s, seed=3}
+\astrofit{hubfit}{data=hub, model=hubble-law}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=9cm, height=5.5cm, name=main,
+    xticklabels={}, xmin=0, xmax=420,
+    ylabel={\astroLabel[short]{hubble-law}{y}}, legend pos=north west]
+  \addastrodata{hub}{}
+  \addastroplot[astro curve]{fit=hubfit, from=0, to=420}
+\end{axis}
+\begin{axis}[astro axis, width=9cm, height=3.2cm, xmin=0, xmax=420,
+    at={(main.south west)}, anchor=north west, yshift=-2pt,
+    xlabel={\astroLabel[short]{hubble-law}{x}}, ylabel={$\Delta v$}, ytick={-3000,0,3000}]
+  \addplot[gray, forget plot] coordinates {(0,0) (420,0)};
+  \addastroresiduals{hubfit}{}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzltxexample}[]
+$H_0 = \astroFitResult{hubfit}{H0}$,
+$\chi^2/\nu = \astroFitValue[digits=2]{hubfit}{redchi2}$
+\end{tkzltxexample}
+\de{ergibt}\en{gives}
+$H_0 = \astroFitResult{hubfit}{H0}$,
+$\chi^2/\nu = \astroFitValue[digits=2]{hubfit}{redchi2}$.
+
+\de{Mit dem allgemeinen Potenzgesetz lässt sich das dritte Keplersche Gesetz
+aus den Planetendaten bestimmen; die Lösung erscheint nur mit
+\cs{hhgymset}\{\texttt{solutions}\}.}
+\en{With the general power law Kepler's third law can be determined from the
+planetary data; the solution only appears with
+\cs{hhgymset}\{\texttt{solutions}\}.}
+\begin{tkzexample}[]
+\astrofit{kep}{data=planets, model=power-law, free={A,k}}
+\hhgymset{solutions}
+\de{Ansatz $T = A\,a^k$:
+  \hhgymIfSolutions{$k = \astroFitResult{kep}{k}$,
+  $A = \astroFitResult{kep}{A}$}{$k = \dots$}}
+\en{Ansatz $T = A\,a^k$:
+  \hhgymIfSolutions{$k = \astroFitResult{kep}{k}$,
+  $A = \astroFitResult{kep}{A}$}{$k = \dots$}}
+\end{tkzexample}
+
+\hhgymMacroSection{astroexport}
+\begin{NewMacroBox}{astroexport}{\marg{Datei}\marg{Modell und Parameter}}
+\de{Schreibt Kurvenpunkte als CSV-Datei (Kopfzeile mit Formelzeichen und
+Einheiten), etwa für eine Wertetabelle oder eine Tabellenkalkulation.
+Schlüssel wie bei \cs{addastroplot} (ohne Scharen).}
+\en{Writes curve points to a CSV file (header with symbols and units), e.\,g.
+for a table of values or a spreadsheet. Keys as for \cs{addastroplot}
+(without families).}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\astroexport{tikz-astro-kepler.csv}{model=kepler-period, M=1 Msun,
+  from=0.5 au, to=5 au, samples=4, x unit=au, y unit=d}
+\VerbatimInput{tikz-astro-kepler.csv}
+\end{tkzltxexample}
+\astroexport{tikz-astro-kepler.csv}{model=kepler-period, M=1 Msun,
+  from=0.5 au, to=5 au, samples=4, x unit=au, y unit=d}
+\VerbatimInput[fontsize=\small]{tikz-astro-kepler.csv}
+
+%======================================================================
+\section{\de{Bibliothek \texttt{sky}: Himmelskugel}\en{Library \texttt{sky}: celestial sphere}}
+\de{Die Bibliothek zeichnet die Himmelskugel eines Beobachters mit Horizont,
+Himmelsäquator, Polachse, Gradnetzen und Sternen samt Rektaszension,
+Deklination, Stundenwinkel, Höhe und Azimut, Tagesbahnen mit Auf- und
+Untergang sowie der Ekliptik. Sie baut auf \textsf{tikz-sphere} auf: Alle
+Befehle für sphärische Geometrie (Dreiecke, Winkel, Messungen) stehen in der
+Himmelskugel zur Verfügung, etwa für das nautische Dreieck. Bis Version~0.2
+hieß sie \textsf{tikz-eqhz}; die Befehlsnamen \cs{eqhz\dots} und die Stile
+\texttt{eqhz \dots} heißen jetzt \cs{sky\dots} und \texttt{sky \dots}.}
+\en{The library draws the celestial sphere of an observer with horizon,
+celestial equator, polar axis, grids and stars with right ascension,
+declination, hour angle, altitude and azimuth, diurnal paths with rising and
+setting, and the ecliptic. It builds on \textsf{tikz-sphere}: all commands
+for spherical geometry (triangles, angles, measurements) are available on the
+celestial sphere, e.\,g. for the navigational triangle. Up to version~0.2 it
+was the package \textsf{tikz-eqhz}; the command names \cs{eqhz\dots} and
+styles \texttt{eqhz \dots} are now \cs{sky\dots} and \texttt{sky \dots}.}
+
+\subsection{\de{Das fertige Bild}\en{The complete picture}}
+\hhgymMacroSection{tikzEquatorialHorizontal}
+\begin{NewMacroBox}{tikzEquatorialHorizontal}{\oarg{Optionen}}
+\de{Zeichnet die Standardansicht der Himmelskugel mit Horizont- und
+Äquatorsystem. Alle Optionen von \texttt{spherescene} gelten ebenfalls
+(\texttt{view}, \texttt{radius}, \texttt{central}, \texttt{distance},
+\texttt{shade}, \texttt{hidden}, \texttt{digits}, \dots); die Blickrichtung
+$A$ in \texttt{view=\{$A$\}\{$h$\}} wird von Süden über Osten gezählt.
+Voreinstellungen setzt man mit \cs{skyset}\marg{Optionen}.}
+\en{Draws the standard view of the celestial sphere with horizontal and
+equatorial system. All options of \texttt{spherescene} apply as well
+(\texttt{view}, \texttt{radius}, \texttt{central}, \texttt{distance},
+\texttt{shade}, \texttt{hidden}, \texttt{digits}, \dots); the viewing
+direction $A$ in \texttt{view=\{$A$\}\{$h$\}} is counted from south via east.
+Defaults are set with \cs{skyset}\marg{options}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{latitude}{45}{\de{geografische Breite $\varphi$}\en{geographic latitude $\varphi$}}
+\TOline{colatitude}{45}{$90^\circ-\varphi$}
+\TOline{LST}{0}{\de{lokale Sternzeit in Grad (legt fest, wo der Frühlingspunkt steht); auch \texttt{sidereal time}}\en{local sidereal time in degrees (fixes the position of the vernal equinox); also \texttt{sidereal time}}}
+\TOline{LST hours}{0}{\de{lokale Sternzeit in Stunden}\en{local sidereal time in hours}}
+\TOline{star=\{$\alpha$\}\{$\delta$\}}{\{45\}\{45\}}{\de{ein Stern mit dem Namen \texttt{star}}\en{one star named \texttt{star}}}
+\TOline{no star}{---}{\de{keinen Standardstern zeichnen}\en{no default star}}
+\TOline{stars}{---}{\de{mehrere Sterne}\en{several stars}: \texttt{\{\{N\}\{$\alpha$\}\{$\delta$\},\dots\}}}
+\TOline{hours}{false}{\de{Rektaszension in Stunden statt Grad}\en{right ascension in hours instead of degrees}}
+\TOline{right ascension}{true}{\de{Bogen für die Rektaszension $\alpha$}\en{arc for the right ascension $\alpha$}}
+\TOline{declination}{true}{\de{Bogen für die Deklination $\delta$}\en{arc for the declination $\delta$}}
+\TOline{hour angle}{false}{\de{Bogen für den Stundenwinkel $t$}\en{arc for the hour angle $t$}}
+\TOline{altaz}{false}{\de{Bögen für Höhe und Azimut}\en{arcs for altitude and azimuth}}
+\TOline{daily path}{false}{\de{Tagesbahn mit Auf- und Untergang und Kulmination}\en{diurnal path with rising, setting and culmination}}
+\TOline{ecliptic}{false}{\de{Ekliptik}\en{ecliptic}}
+\TOline{obliquity}{23.44}{\de{Schiefe der Ekliptik}\en{obliquity of the ecliptic}}
+\TOline{equatorial grid}{true}{\de{Stunden- und Parallelkreise über dem Horizont}\en{hour circles and parallels above the horizon}}
+\TOline{fullsphere}{false}{\de{äquatoriales Netz auch unter dem Horizont}\en{equatorial grid below the horizon too}}
+\TOline{horizontal grid}{false}{\de{Höhen- und Vertikalkreise}\en{altitude and vertical circles}}
+\TOline{grid step}{15}{\de{Abstand der Netzlinien in Grad}\en{grid spacing in degrees}}
+\TOline{prime meridian}{true}{\de{Stundenkreis durch den Frühlingspunkt}\en{hour circle through the vernal equinox}}
+\TOline{compass}{true}{\de{Himmelsrichtungen}\en{cardinal points}}
+\TOline{horizon fill}{true}{\de{Horizontebene füllen}\en{fill the horizon plane}}
+\TOline{names}{true}{\de{Beschriftungen}\en{labels}}
+\TOline{language}{auto}{\texttt{de}, \texttt{en} \de{oder}\en{or} \texttt{auto} (babel, \cs{hhgymset})}
+\TOline{zenith length}{1.25}{\de{Länge des Zenitpfeils in Kugelradien}\en{length of the zenith arrow in sphere radii}}
+\TOline{pole length}{1.35}{\de{Länge des Polpfeils in Kugelradien}\en{length of the pole arrow in sphere radii}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\tikzEquatorialHorizontal
+\end{tkzexample}
+
+\hhgymMacroSection{skyAltitude}
+\begin{NewMacroBox}{skyAltitude}{\oarg{Name}}
+\de{Höhe des Sterns in Grad (gerundet). Ebenso \cs{skyAzimuth}\oarg{Name}
+(Azimut ab Nord über Ost) und \cs{skyHourAngle}\oarg{Name}
+(Stundenwinkel). Ohne \meta{Name} gilt der Stern \texttt{star}.}
+\en{Altitude of the star in degrees (rounded). Likewise
+\cs{skyAzimuth}\oarg{name} (azimuth from north via east) and
+\cs{skyHourAngle}\oarg{name} (hour angle). Without \meta{name} the star
+\texttt{star} is used.}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\tikzEquatorialHorizontal[latitude=52.5, LST hours=4,
+  hours, star={5.5}{20}, hour angle, altaz, radius=3.5]
+
+\de{Höhe}\en{altitude} \skyAltitude$^\circ$,
+\de{Azimut}\en{azimuth} \skyAzimuth$^\circ$,
+\de{Stundenwinkel}\en{hour angle} \skyHourAngle$^\circ$.
+\end{tkzltxexample}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\tikzEquatorialHorizontal[latitude=52.5, LST hours=4,
+  hours, star={5.5}{20}, hour angle, altaz, radius=3.5]
+
+\de{Höhe}\en{altitude} \skyAltitude$^\circ$, \de{Azimut}\en{azimuth} \skyAzimuth$^\circ$,
+\de{Stundenwinkel}\en{hour angle} \skyHourAngle$^\circ$.
+\end{minipage}\end{center}
+
+\subsection{\de{Mehrere Sterne mit Tagesbahnen}\en{Several stars with diurnal paths}}
+\begin{tkzexample}[]
+\tikzEquatorialHorizontal[latitude=52.5, LST hours=5, hours,
+  no star, stars={{Capella}{5.28}{46},{Aldebaran}{4.6}{16.5},
+                  {Sirius}{6.75}{-16.7}},
+  daily path, right ascension=false, declination=false,
+  prime meridian=false, view={35}{25}]
+\end{tkzexample}
+\de{Capella ist in Berlin zirkumpolar: Ihre Tagesbahn schneidet den Horizont
+nicht, deshalb gibt es weder Auf- noch Untergang.}
+\en{Capella is circumpolar in Berlin: its diurnal path does not cross the
+horizon, so there is neither rising nor setting.}
+
+\subsection{\de{Ekliptik, Zentralprojektion}\en{Ecliptic, central projection}}
+\begin{tkzexample}[]
+\tikzEquatorialHorizontal[latitude=48, LST=60, no star,
+  ecliptic, horizontal grid, equatorial grid=false,
+  central, distance=4, view={20}{30}]
+\end{tkzexample}
+
+\subsection{\de{Die Umgebung \texttt{celestialscene}}\en{The environment \texttt{celestialscene}}}
+\hhgymEnvSection[subsubsection]{celestialscene}
+\begin{NewEnvBox}{celestialscene}
+\de{Himmelskugel für eigene Zeichnungen. Optionen:
+\cs{tikzEquatorialHorizontal} und \texttt{spherescene}. Sie legt die
+Bezugssysteme und Punkte an und zeichnet selbst nichts. Darin gibt es alle
+\cs{geo\dots}-Befehle von \textsf{tikz-sphere} und die folgenden
+\cs{celestial\dots}-Befehle.}
+\en{Celestial sphere for your own drawings. Options:
+\cs{tikzEquatorialHorizontal} and \texttt{spherescene}. It sets up the
+reference frames and points and draws nothing itself. Inside, all
+\cs{geo\dots} commands of \textsf{tikz-sphere} and the following
+\cs{celestial\dots} commands are available.}
+\begin{hhgymTable}
+\hhgymHead{\de{System}\en{frame}}{\de{Pol}\en{pole}}{\de{Koordinaten}\en{coordinates}}
+\TOenvline{horizontal}{Z}{\de{Azimut ab Nord über Ost, Höhe}\en{azimuth from north via east, altitude}}
+\TOenvline{hourangle}{P}{\de{Stundenwinkel (westwärts), Deklination}\en{hour angle (westwards), declination}}
+\TOenvline{equatorial}{P}{\de{Rektaszension ab \texttt{V}, Deklination}\en{right ascension from \texttt{V}, declination}}
+\TOenvline{ecliptic}{K}{\de{ekliptikale Länge ab \texttt{V}, Breite}\en{ecliptic longitude from \texttt{V}, latitude}}
+\midrule
+\hhgymHead{\de{Punkt}\en{point}}{}{\de{Bedeutung}\en{meaning}}
+\TOenvline{Z, Nadir}{}{\de{Zenit, Nadir}\en{zenith, nadir}}
+\TOenvline{N, E, S, W}{}{\de{Himmelsrichtungen auf dem Horizont}\en{cardinal points on the horizon}}
+\TOenvline{P, PS}{}{\de{Himmelsnord- und -südpol}\en{north and south celestial pole}}
+\TOenvline{Q}{}{\de{oberer Meridianpunkt des Äquators}\en{upper meridian point of the equator}}
+\TOenvline{V}{}{\de{Frühlingspunkt}\en{vernal equinox}}
+\TOenvline{K}{}{\de{Pol der Ekliptik}\en{pole of the ecliptic}}
+\end{hhgymTable}
+\end{NewEnvBox}
+
+\begin{tkzexample}[latex=6.4cm]
+\begin{celestialscene}[
+   radius=1.6, latitude=50]
+  \celestialHorizon
+  \celestialEquator
+  \celestialAxes
+  \celestialCompass
+\end{celestialscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{celestialStar}
+\begin{NewMacroBox}{celestialStar}{\oarg{Optionen}\marg{Name}\marg{$\alpha$}\marg{$\delta$}}
+\de{Setzt einen Stern (Stil \texttt{sky star}) und legt die Punkte
+\meta{Name}, \meta{Name}\texttt{-eq} (Fußpunkt auf dem Äquator) und
+\meta{Name}\texttt{-hz} (Fußpunkt auf dem Horizont) an, dazu die Werte
+\meta{Name}\texttt{-alt}, \texttt{-az} und \texttt{-H} für \cs{geoValue}.}
+\en{Places a star (style \texttt{sky star}) and defines the points
+\meta{name}, \meta{name}\texttt{-eq} (foot point on the equator) and
+\meta{name}\texttt{-hz} (foot point on the horizon), plus the values
+\meta{name}\texttt{-alt}, \texttt{-az} and \texttt{-H} for \cs{geoValue}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{Wega}{\de{Name des Punktes, zugleich Beschriftung}\en{name of the point, also the label}}
+\TAline{$\alpha$}{18.62}{\de{Rektaszension in Grad, mit \texttt{hours} in Stunden}\en{right ascension in degrees, with \texttt{hours} in hours}}
+\TAline{$\delta$}{38.8}{\de{Deklination in Grad}\en{declination in degrees}}
+\midrule
+\OptHead
+\TOline{hours}{\de{wie Szene}\en{as scene}}{\de{$\alpha$ in Stunden}\en{$\alpha$ in hours}}
+\TOline{degrees}{\de{wie Szene}\en{as scene}}{\de{$\alpha$ in Grad}\en{$\alpha$ in degrees}}
+\TOline{label}{\meta{Name}}{\de{andere Beschriftung}\en{other label}}
+\TOline{no label}{---}{\de{ohne Beschriftung}\en{no label}}
+\TOline{\meta{TikZ}}{sky star}{\de{Ti\emph{k}Z-Optionen des Sternsymbols}\en{Ti\emph{k}Z options of the star symbol}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[latex=6.4cm]
+\begin{celestialscene}[
+   radius=1.6,
+   latitude=50, LST hours=4]
+  \celestialHorizon
+  \celestialEquator
+  \celestialCompass
+  \celestialStar[hours]{Wega}
+     {18.62}{38.8}
+  \celestialStar[hours,
+     label={Sirius}, fill=cyan]
+     {sir}{6.75}{-16.7}
+\end{celestialscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{celestialRAArc}
+\begin{NewMacroBox}{celestialRAArc}{\oarg{Optionen}\marg{Name}}
+\de{Bogen der Rektaszension vom Frühlingspunkt zum Fußpunkt des Sterns auf
+dem Äquator, mit Beschriftung. Ebenso: \cs{celestialDecArc} (Deklination),
+\cs{celestialHourArc} (Stundenwinkel), \cs{celestialAltArc} (Höhe) und
+\cs{celestialAzArc} (Azimut).}
+\en{Arc of the right ascension from the vernal equinox to the foot point of
+the star on the equator, with label. Likewise: \cs{celestialDecArc}
+(declination), \cs{celestialHourArc} (hour angle), \cs{celestialAltArc}
+(altitude) and \cs{celestialAzArc} (azimuth).}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Zeichenoptionen}\en{drawing options}}}{sky right ascension}{\de{Optionen wie bei \cs{geoArc}; Grundstile \texttt{sky declination}, \texttt{sky hour angle}, \texttt{sky altitude}, \texttt{sky azimuth}}\en{options as for \cs{geoArc}; base styles \texttt{sky declination}, \texttt{sky hour angle}, \texttt{sky altitude}, \texttt{sky azimuth}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[latex=6.4cm]
+\begin{celestialscene}[
+   radius=1.6,
+   latitude=50, LST=100, names=false]
+  \celestialHorizon
+  \celestialEquator
+  \celestialAxes
+  \celestialStar{X}{60}{35}
+  \celestialRAArc{X}
+  \celestialDecArc{X}
+  \celestialAltArc{X}
+  \celestialAzArc{X}
+\end{celestialscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{celestialDailyPath}
+\begin{NewMacroBox}{celestialDailyPath}{\oarg{Optionen}\marg{Name}}
+\de{Tagesbahn des Sterns; der Teil unter dem Horizont erhält zusätzlich den
+Stil \texttt{sky below horizon}. Legt die Punkte \meta{Name}\texttt{-rise},
+\texttt{-set} (falls der Stern auf- und untergeht), \texttt{-culm} und
+\texttt{-lculm} (obere und untere Kulmination) an und markiert sie.}
+\en{Diurnal path of the star; the part below the horizon additionally gets
+the style \texttt{sky below horizon}. Defines the points
+\meta{name}\texttt{-rise}, \texttt{-set} (if the star rises and sets),
+\texttt{-culm} and \texttt{-lculm} (upper and lower culmination) and marks
+them.}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Zeichenoptionen}\en{drawing options}}}{sky daily path}{\de{Optionen wie bei \cs{geoCircle}}\en{options as for \cs{geoCircle}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[latex=6.4cm]
+\begin{celestialscene}[
+   radius=1.6,
+   latitude=50]
+  \celestialHorizon
+  \celestialEquator
+  \celestialCompass
+  \celestialStar{A}{0}{20}
+  \celestialDailyPath{A}
+  \celestialStar{B}{90}{70}
+  \celestialDailyPath[blue]{B}
+\end{celestialscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{celestialHorizon}
+\begin{NewMacroBox}{celestialHorizon}{\oarg{Optionen}}
+\de{Horizont mit Beschriftung, bei \texttt{horizon fill} mit Horizontebene
+(Stil \texttt{sky horizon fill}). Ebenso mit Teil unter dem Horizont im
+Stil \texttt{sky below horizon}: \cs{celestialEquator},
+\cs{celestialEcliptic} und \cs{celestialPrimeMeridian} (dort weggelassen).}
+\en{Horizon with label, with \texttt{horizon fill} with the horizon plane
+(style \texttt{sky horizon fill}). Likewise, with the part below the horizon
+in style \texttt{sky below horizon}: \cs{celestialEquator},
+\cs{celestialEcliptic} and \cs{celestialPrimeMeridian} (omitted there).}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Zeichenoptionen}\en{drawing options}}}{sky horizon}{\de{Optionen wie bei \cs{geoPolarCircle}; Grundstile \texttt{sky equator}, \texttt{sky ecliptic}, \texttt{sky prime meridian}}\en{options as for \cs{geoPolarCircle}; base styles \texttt{sky equator}, \texttt{sky ecliptic}, \texttt{sky prime meridian}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[latex=6.4cm]
+\begin{celestialscene}[
+   radius=1.4,
+   latitude=50, LST=60]
+  \celestialHorizon
+  \celestialEquator
+  \celestialEcliptic
+  \celestialPrimeMeridian
+  \celestialCompass
+\end{celestialscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{celestialGrid}
+\begin{NewMacroBox}{celestialGrid}{\oarg{Optionen}}
+\de{Äquatoriales Netz (über dem Horizont, mit \texttt{fullsphere} ganz).
+Das Netz des Horizontsystems zeichnet \cs{celestialHorizontalGrid}.}
+\en{Equatorial grid (above the horizon, with \texttt{fullsphere} complete).
+The grid of the horizontal system is drawn by \cs{celestialHorizontalGrid}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{step}{grid step}{\de{Abstand der Netzlinien}\en{grid spacing}}
+\TOline{\meta{\de{Zeichenoptionen}\en{drawing options}}}{sky grid}{\de{Optionen wie bei \cs{geoGrid}}\en{options as for \cs{geoGrid}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[latex=6.4cm]
+\begin{celestialscene}[
+   radius=1.6,
+   latitude=40, fullsphere]
+  \celestialHorizon
+  \celestialGrid[step=30]
+  \celestialHorizontalGrid[
+     step=30, red!50]
+  \celestialCompass
+\end{celestialscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{celestialAxes}
+\begin{NewMacroBox}{celestialAxes}{}
+\de{Pfeile zum Zenit und zum Himmelsnordpol (Stil \texttt{sky axis}, Längen
+\texttt{zenith length} und \texttt{pole length}) mit Beschriftung.
+\cs{celestialCompass} beschriftet die Himmelsrichtungen (Stil
+\texttt{sky compass}).}
+\en{Arrows to the zenith and the north celestial pole (style \texttt{sky
+axis}, lengths \texttt{zenith length} and \texttt{pole length}) with labels.
+\cs{celestialCompass} labels the cardinal points (style \texttt{sky
+compass}).}
+\end{NewMacroBox}
+
+\begin{tkzexample}[latex=6.4cm]
+\begin{celestialscene}[
+   radius=1.6,
+   latitude=30, view={20}{15}]
+  \celestialHorizon
+  \celestialAxes
+  \celestialCompass
+\end{celestialscene}
+\end{tkzexample}
+
+\subsection{\de{Das nautische Dreieck}\en{The navigational triangle}}
+\begin{tkzltxexample}[]
+\begin{tikzpicture}
+\begin{celestialscene}[latitude=50, LST hours=21,
+                        view={-100}{60}, radius=3.6]
+  \celestialHorizon \celestialEquator \celestialAxes \celestialCompass
+  \celestialStar[hours]{Wega}{18.62}{38.8}
+  \geoTriangle[red, thick, fill=red!15]{P}{Z}{Wega}
+  \geoAngle[label=$t$, radius=10]{Z}{P}{Wega}
+  \geoAngle[label=$360^\circ-A$, radius=10]{P}{Z}{Wega}
+  \geoArcLabel{P}{Z}{$90^\circ-\varphi$}
+  \geoArcLabel{Z}{Wega}{$90^\circ-h$}
+  \geoArcLabel{P}{Wega}{$90^\circ-\delta$}
+  \geoTriangleData{nd}{P}{Z}{Wega}
+\end{celestialscene}
+\end{tikzpicture}
+
+$t=\geoValue{nd-alpha}^\circ$, \de{Zenitdistanz}\en{zenith distance}
+$\geoValue{nd-a}^\circ$, \de{also}\en{so} $h=\skyAltitude[Wega]^\circ$.
+\end{tkzltxexample}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\begin{tikzpicture}
+\begin{celestialscene}[latitude=50, LST hours=21,
+                        view={-100}{60}, radius=3.6]
+  \celestialHorizon \celestialEquator \celestialAxes \celestialCompass
+  \celestialStar[hours]{Wega}{18.62}{38.8}
+  \geoTriangle[red, thick, fill=red!15]{P}{Z}{Wega}
+  \geoAngle[label=$t$, radius=10]{Z}{P}{Wega}
+  \geoAngle[label=$360^\circ-A$, radius=10]{P}{Z}{Wega}
+  \geoArcLabel{P}{Z}{$90^\circ-\varphi$}
+  \geoArcLabel{Z}{Wega}{$90^\circ-h$}
+  \geoArcLabel{P}{Wega}{$90^\circ-\delta$}
+  \geoTriangleData{nd}{P}{Z}{Wega}
+\end{celestialscene}
+\end{tikzpicture}
+
+$t=\geoValue{nd-alpha}^\circ$, \de{Zenitdistanz}\en{zenith distance}
+$\geoValue{nd-a}^\circ$, \de{also}\en{so} $h=\skyAltitude[Wega]^\circ$.
+\end{minipage}\end{center}
+
+\subsection{\de{Stile}\en{Styles}}
+{\small\noindent
+\begin{tabular}{@{}>{\ttfamily}l>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+sky grid, sky horizontal grid & \de{Netze}\en{grids}\\
+sky equator, sky horizon, sky horizon fill & \de{Äquator, Horizont}\en{equator, horizon}\\
+sky prime meridian, sky ecliptic & \de{Nullmeridian, Ekliptik}\en{prime meridian, ecliptic}\\
+sky declination, sky right ascension & \de{Bögen}\en{arcs}\\
+sky hour angle, sky altitude, sky azimuth & \de{Bögen}\en{arcs}\\
+sky daily path, sky below horizon & \de{Tagesbahn, Zusatz unter dem Horizont}\en{diurnal path, addition below the horizon}\\
+sky star, sky event & \de{Stern, Auf-/Untergangs- und Kulminationspunkte}\en{star, rising/setting and culmination points}\\
+sky axis, sky compass & \de{Pfeile, Himmelsrichtungen}\en{arrows, cardinal points}\\
+sky label, sky \dots\ label & \de{Beschriftungen}\en{labels}\\
+\bottomrule
+\end{tabular}}
+
+%======================================================================
+\section{\de{Datenquellen}\en{Data sources}}\label{sec:sources}
+\de{Woher man Messdaten für \cs{astrodata} bekommt. Die Dateien lädt man
+selbst herunter (Format CSV oder Text) und gibt Spalten und Einheiten an.
+Die Bedingungen der Anbieter gelten; bei Veröffentlichung sind die genannten
+Arbeiten zu zitieren. Stand: Dezember 2026.}
+\en{Where to get measured data for \cs{astrodata}. Download the files
+yourself (CSV or text) and give columns and units. The providers' terms
+apply; when publishing, cite the works named. As of December 2026.}
+\begin{center}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\de{Diagramm}\en{diagram} & \de{Quelle}\en{source} & \de{Format, Bedingungen}\en{format, terms}\\
+\midrule\endhead
+\de{Exoplaneten: Masse-Radius, Transitparameter}\en{exoplanets: mass-radius, transit parameters} &
+  NASA Exoplanet Archive, \de{Tabelle}\en{table} \texttt{pscomppars} \de{über}\en{via} TAP\newline
+  \url{https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html} &
+  \de{CSV direkt per URL (\texttt{format=csv}); Zitierhinweis des Archivs}\en{CSV directly by URL (\texttt{format=csv}); archive's acknowledgement}\\
+\de{Pulsar-$P$-$\dot P$-Diagramm}\en{pulsar $P$-$\dot P$ diagram} &
+  ATNF Pulsar Catalogue\newline\url{https://www.atnf.csiro.au/research/pulsar/psrcat/} &
+  \de{CSV (Semikolon) aus der Weboberfläche; Manchester et al.\ (2005), AJ 129, 1993 zitieren}\en{CSV (semicolon) from the web interface; cite Manchester et al.\ (2005), AJ 129, 1993}\\
+\de{Hubble-Diagramm, Entfernungsmodul}\en{Hubble diagram, distance modulus} &
+  Pantheon+ (\de{Ordner}\en{folder} \texttt{Pantheon+\_Data})\newline\url{https://github.com/PantheonPlusSH0ES/DataRelease} &
+  \de{Text mit $z$ und $\mu$; Scolnic et al.\ (2022), Brout et al.\ (2022)}\en{text with $z$ and $\mu$; Scolnic et al.\ (2022), Brout et al.\ (2022)}\\
+\de{CMB-Leistungsspektrum}\en{CMB power spectrum} &
+  Planck Legacy Archive, \texttt{COM\_PowerSpect\_CMB-TT-binned\_R3.01.txt}\newline\url{https://wiki.cosmos.esa.int/planck-legacy-archive/index.php/Likelihood_Code} &
+  \de{ASCII, $D_\ell$ in \si{\micro\kelvin\squared} mit 68-\%-Fehlern; Planck 2018 zitieren}\en{ASCII, $D_\ell$ in \si{\micro\kelvin\squared} with 68\,\% errors; cite Planck 2018}\\
+\de{Galaktische Rotationskurven}\en{galactic rotation curves} &
+  SPARC (175 \de{Scheibengalaxien}\en{disk galaxies})\newline\url{https://astroweb.case.edu/SPARC/} &
+  \de{MRT-Tabellen mit Komponenten; Lelli et al.\ (2016)}\en{MRT tables with components; Lelli et al.\ (2016)}\\
+\de{HR- und Farb-Helligkeits-Diagramm}\en{HR and colour-magnitude diagram} &
+  HYG/ATHYG\newline\url{https://github.com/astronexus/ATHYG-Database} &
+  \de{CSV; Lizenz der Datenbank beachten}\en{CSV; mind the database licence}\\
+\de{Entwicklungswege, Isochronen}\en{evolutionary tracks, isochrones} &
+  MIST\newline\url{https://mist.science} &
+  \de{Text, Web-Interpolator; Choi et al.\ (2016), Dotter (2016)}\en{text, web interpolator; Choi et al.\ (2016), Dotter (2016)}\\
+\de{Sonnenfleckenrelativzahl}\en{sunspot number} &
+  WDC-SILSO, \de{Königliche Sternwarte von Belgien}\en{Royal Observatory of Belgium}\newline\url{https://sidc.be/SILSO/datafiles} &
+  \de{CSV (täglich, monatlich, jährlich, Hemisphären); CC BY-NC 4.0}\en{CSV (daily, monthly, yearly, hemispheres); CC BY-NC 4.0}\\
+\de{Schmetterlingsdiagramm}\en{butterfly diagram} &
+  NASA MSFC, \texttt{bflydata.txt}\newline\url{https://solarscience.msfc.nasa.gov/greenwch.shtml} &
+  \de{ASCII, Fleckenfläche je Rotation in 50 Breitenbändern; Stand 2017}\en{ASCII, spot area per rotation in 50 latitude bands; up to 2017}\\
+\de{Sonnenspektrum}\en{solar spectrum} &
+  NREL, ASTM E-490 (\SIrange{119.5}{1e6}{\nano\metre})\newline\url{https://www.nrel.gov/grid/solar-resource/spectra-astm-e490} &
+  \de{Tabelle; Datenhinweis von NREL}\en{table; NREL data disclaimer}\\
+\de{Spektrallinien}\en{spectral lines} &
+  NIST, Reader und Corliss \de{über das Paket}\en{via the package} \textsf{pgf-spectra} &
+  \de{in TeX Live enthalten, LPPL}\en{included in TeX Live, LPPL}\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+%======================================================================
+\section{\de{Zusammenspiel mit anderen Paketen}\en{Interplay with other packages}}\label{sec:interplay}
+\de{\textsf{tikz-astro} baut wie alle Pakete der Sammlung auf
+\textsf{hhgym-base} auf (wird automatisch geladen). Dadurch gilt:}
+\en{Like all packages of the collection, \textsf{tikz-astro} builds on
+\textsf{hhgym-base} (loaded automatically). Therefore:}
+\begin{itemize}
+\item \de{\cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false,
+  print=color|bw}\} stellt Sprache, Lösungen und Schwarzweißdruck für alle
+  geladenen Pakete gemeinsam ein.}
+  \en{\cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false,
+  print=color|bw}\} sets language, solutions and black-and-white printing for
+  all loaded packages together.}
+\item \de{Verdeckte Linien (Stil \texttt{sky below horizon}) tragen
+  zusätzlich den gemeinsamen Stil \texttt{hhgym hidden}.}
+  \en{Hidden lines (style \texttt{sky below horizon}) also carry the common
+  style \texttt{hhgym hidden}.}
+\item \de{Gemeinsame Rechenkerne: \texttt{hhgym-astro} (Datum, Sternzeit,
+  Präzession, Sonnenstand, Koordinaten; auch in \textsf{tikz-solarsystem}
+  und \textsf{tikz-geo}), \texttt{hhgym-units} (Konstanten, Einheiten),
+  \texttt{hhgym-num} (Numerik: Nullstellen, Extrema, Integrale,
+  Differentialgleichungen, Spezialfunktionen, Zufallszahlen, Ausgleichsrechnung),
+  \texttt{hhgym-plot} (Brücke zu pgfplots, CSV), \texttt{hhgym-model}
+  (Modellregister) und \texttt{hhgym-astrophys} (Modelle).}
+  \en{Shared computing cores: \texttt{hhgym-astro} (date, sidereal time,
+  precession, solar position, coordinates; also used by
+  \textsf{tikz-solarsystem} and \textsf{tikz-geo}), \texttt{hhgym-units}
+  (constants, units), \texttt{hhgym-num} (numerics: roots, extrema,
+  integrals, differential equations, special functions, random numbers,
+  least squares), \texttt{hhgym-plot} (bridge to pgfplots, CSV),
+  \texttt{hhgym-model} (model registry) and \texttt{hhgym-astrophys}
+  (models).}
+\item \de{Die Bibliothek \texttt{sky} baut auf \textsf{tikz-sphere} auf;
+  alle \cs{geo}-Befehle stehen in \texttt{celestialscene} zur Verfügung.}
+  \en{The library \texttt{sky} builds on \textsf{tikz-sphere}; all
+  \cs{geo} commands are available in \texttt{celestialscene}.}
+\end{itemize}
+
+\section{\de{Herkunft}\en{Origin}}
+\de{Die Bibliothek \texttt{sky} geht auf das PSTricks-Paket
+\textsf{pst-eqhz} zurück (als Neufassung ohne PSTricks-Code), der Kern
+von \textsf{tikz-astro} ist neu. Das Paket wurde mit Hilfe von Claude
+(KI-Assistent von Anthropic) entwickelt.}
+\en{The library \texttt{sky} goes back to the PSTricks package
+\textsf{pst-eqhz} (re-implemented without PSTricks code); the core of
+\textsf{tikz-astro} is new. The package was developed with the help of
+Claude (AI assistant by Anthropic).}
+
+\section{\de{Lizenz}\en{License}}
+\de{LaTeX Project Public License, Version~1.3c oder später.}
+\en{LaTeX Project Public License, version~1.3c or later.}

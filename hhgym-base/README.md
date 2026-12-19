@@ -23,6 +23,11 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-view.lua` | gemeinsame 3D-Ansicht: Blickrichtung aus Azimut und Höhe (Bildachsen rechts/oben/zum Betrachter), Parallel- und Zentralprojektion, Umrechnung der tikz-3dplot-Winkel, `view={az}{el}` lesen (`View.angles`), Übergabe an luadraw (`View.luadraw` → `viewdir={az, 90-el}`) |
 | `hhgym-curves.lua` | Kurvenkern: ebene Parameterkurven abtasten, Ableitungen, Tangente, Krümmung und Krümmungsmittelpunkt, Evolute, Abschneiden am Rechteck, Rollkurven (Hypo-/Epitrochoiden, Zahnstange); genutzt von tikz-conics und tikz-spirograph, Grundlage für tikz-curves |
 | `hhgym-astro.lua` | Astronomiekern: Julianisches Datum, Kalenderdatum, Sternzeit, Schiefe der Ekliptik, Präzession, Bahnelemente (Standish, JPL) und Planetenorte, Sonnenstand, Bildpunkt der Sonne, Koordinatenumrechnung |
+| `hhgym-num.lua` | Numerik: Nullstellen (Brent), Integrale (Gauss-Kronrod), Differentialgleichungen (Dormand-Prince, Leapfrog), Splines, Spezialfunktionen (erf, Gamma, Bessel, elliptische Integrale nach Carlson, Voigt-Profil, Lambert W), reproduzierbare Zufallszahlen, lineare und nichtlineare Anpassung (Levenberg-Marquardt) |
+| `hhgym-units.lua` | Einheiten und Konstanten: Größen wie `1.2 Msun` oder `70 km/(s Mpc)` lesen, Dimensionsprüfung, Umrechnung, siunitx-Einheiten; Naturkonstanten (CODATA 2018, SI 2019) und Nominalwerte für Sonne, Erde, Jupiter (IAU 2015 B3); Referenzobjekte |
+| `hhgym-plot.lua` | Ausgabe für pgfplots: Funktionen abtasten (auch logarithmisch, mit Lücken an Polstellen), `\addplot`-Koordinaten, Messpunkte mit Fehlerbalken, CSV lesen und schreiben |
+| `hhgym-model.lua` | Modellregister: Modelle mit Parametern, Einheiten, Formel, Art (exakt, Näherung, empirisch), Gültigkeitsbereich und Quelle |
+| `hhgym-astrophys.lua` | Astrophysikalische Grundmodelle (Kepler, Kreisbahn- und Fluchtgeschwindigkeit, Gravitation, Strahlungsfluss, Hubble-Lemaître, Potenzgesetz, Gerade) und abgeleitete Größen von Himmelskörpern |
 
 Lua-Module werden in den Rechenkernen mit `require('hhgym-…')` geladen und
 über kpathsea gefunden (unter LuaLaTeX und unter `texlua`).

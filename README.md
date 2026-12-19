@@ -10,9 +10,9 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 
 | Paket | Version | Inhalt | Vorbild | Braucht |
 |---|---|---|---|---|
+| [tikz-astro](tikz-astro/) | 0.1 | Astronomie und Astrophysik: Konstanten und Einheiten, Modellkurven und Messdaten mit pgfplots, Anpassung an Messwerte, Bibliothek `sky` (Himmelskugel, früher tikz-eqhz) | pst-eqhz (Bibliothek sky) | hhgym-base, pgfplots, siunitx; sky: tikz-sphere |
 | [tikz-conics](tikz-conics/) | 0.1 | Kegelschnitte und Quadriken, ebene Schnitte, Dandelin-Kugeln | pst-hyperboloid, pst-ellipsoid | hhgym-base |
 | [tikz-descriptive](tikz-descriptive/) | 0.1 | Darstellende Geometrie: Zwei-/Dreitafelbild, Axonometrie, Schnitte (nur LuaLaTeX) | – | hhgym-base, luadraw, optional tikz-solids |
-| [tikz-eqhz](tikz-eqhz/) | 0.2 | Himmelskugel mit Horizont- und Äquatorsystem (baut auf tikz-sphere auf) | pst-eqhz | tikz-sphere, hhgym-base |
 | [tikz-fieldlines](tikz-fieldlines/) | 0.2 | Feldlinien, Äquipotentiallinien, Vektorpfeile für elektrische, magnetische und Gravitationsfelder in 2D und 3D | pst-electricfield, pst-magneticfield | hhgym-base, optional luadraw |
 | [tikz-fractal](tikz-fractal/) | 0.1 | Fraktale: Mandelbrot- und Julia-Mengen, IFS, L-Systeme u. a. | pst-fractal | hhgym-base |
 | [tikz-geo](tikz-geo/) | 0.1 | Weltkarten, Kartennetzentwürfe und Globen (Natural-Earth-Daten) | pst-geo | hhgym-base |
@@ -21,7 +21,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [tikz-solids](tikz-solids/) | 0.1 | Räumliche Körper mit Licht und Schattierung auf Basis von luadraw (nur LuaLaTeX) | pst-solides3d | hhgym-base, luadraw |
 | [tikz-sphere](tikz-sphere/) | 0.1 | Sphärische Geometrie: Groß- und Kleinkreise, Dreiecke, Gradnetze | – | hhgym-base |
 | [tikz-spirograph](tikz-spirograph/) | 0.1 | Spirograph-Kurven (Hypo-, Epi-, Trochoiden) mit Zahnrädern | pst-spirograph | hhgym-base |
-| [hhgym-base](hhgym-base/) | 0.1 | Gemeinsame Basis: TeX-Lua-Brücke mit Cache, gemeinsame Einstellungen (`\hhgymset`: Sprache, Lösungen, Druckstil), Lua-Module für Optionen, Vektoren, komplexe Zahlen, PNG, Astronomie, 3D-Ansicht, Kurven | – | – |
+| [hhgym-base](hhgym-base/) | 0.1 | Gemeinsame Basis: TeX-Lua-Brücke mit Cache, gemeinsame Einstellungen (`\hhgymset`: Sprache, Lösungen, Druckstil), Lua-Module für Optionen, Vektoren, komplexe Zahlen, PNG, Astronomie, 3D-Ansicht, Kurven, Numerik, Einheiten und Konstanten, pgfplots-Ausgabe, Modellregister, Astrophysik | – | – |
 | [hhgym-doc](hhgym-doc/) | 1.1 | Gemeinsames Layout aller Dokumentationen (Klasse tkz-doc) | – | tkz-doc |
 
 Jeder Ordner enthält das Paket (`.sty`, ggf. `.lua` und Datendateien), die
@@ -45,7 +45,7 @@ git clone https://github.com/hhgym/tikz-hhgym.git "$(kpsewhich -var-value TEXMFH
 ```
 
 TeX findet dort alle Dateien, auch über Ordnergrenzen hinweg (die Pakete laden
-`hhgym-base`, tikz-eqhz lädt tikz-sphere, die Dokumentationen laden `hhgym-doc.sty`). Bei MiKTeX den Ordner
+`hhgym-base`, die Bibliothek sky von tikz-astro lädt tikz-sphere, die Dokumentationen laden `hhgym-doc.sty`). Bei MiKTeX den Ordner
 als eigene Wurzel eintragen und die Dateinamen-Datenbank aktualisieren.
 
 Ohne Installation geht es auch mit Suchpfaden:
