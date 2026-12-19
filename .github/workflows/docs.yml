@@ -1,7 +1,8 @@
 # Baut die Dokumentations-PDFs mit LuaLaTeX und legt sie ins Repository.
-# Bei einem Push auf main werden nur die Pakete gebaut, deren Quellen sich
-# geaendert haben, sowie Pakete, die diese laden (z. B. hhgym-doc -> alle,
-# tikz-sphere -> tikz-eqhz). Von Hand gestartet werden alle gebaut.
+# Bei einem Push auf main werden nur die Pakete gebaut, in deren Ordner sich
+# eine Quelldatei (.tex/.sty/.lua/.cls) geaendert hat; Pakete, die ein
+# geaendertes Paket nur laden, nicht. "[docs all]" in einer Commit-Nachricht
+# oder ein Start von Hand (Run workflow) baut alle bzw. die angegebenen.
 name: Dokumentation bauen
 
 on:
@@ -47,7 +48,8 @@ jobs:
           elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             pk=$(.github/scripts/plan-docs.sh "$BEFORE" "$AFTER")
           else
-            pk=$(.github/scripts/plan-docs.sh all)
+            # alter Stand unbekannt (z. B. neuer Branch): nur der letzte Commit
+            pk=$(.github/scripts/plan-docs.sh "$AFTER~1" "$AFTER")
           fi
           echo "Zu bauen: $pk"
           echo "packages=$pk" >> "$GITHUB_OUTPUT"
