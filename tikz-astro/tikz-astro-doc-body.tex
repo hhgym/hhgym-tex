@@ -8,12 +8,15 @@
 Einheiten, kennt Naturkonstanten und Himmelskörper, zeichnet Modellkurven mit
 pgfplots, liest Messdaten aus CSV-Dateien, erzeugt reproduzierbare
 synthetische Messwerte für Arbeitsblätter und passt Modellparameter an
-Messwerte an. Fachgebiete kommen als Bibliotheken dazu. Version~0.4 enthält
+Messwerte an. Fachgebiete kommen als Bibliotheken dazu. Version~0.5 enthält
 den Kern, die Bibliothek \texttt{sky} (Himmelskugel mit Horizont- und
-Äquatorsystem, früher das Paket \textsf{tikz-eqhz}) und die Bibliothek
+Äquatorsystem, früher das Paket \textsf{tikz-eqhz}), die Bibliothek
 \texttt{radiation} (Planck-Kurven, Strahlungsgesetze, Linienprofile,
-Spektren einschließlich Quasarspektren, Absorptionssysteme mit Säulendichten und Farbbänder). Geplant sind \texttt{orbits} (Kepler-Bahnen,
-Potentiale, Roche, Lagrange), \texttt{stars} (HR-Diagramm, Sternbeziehungen),
+Spektren einschließlich Quasarspektren, Absorptionssysteme mit Säulendichten und Farbbänder), die Bibliothek \texttt{solarsystem}
+(Sonnensystem zu einem beliebigen Datum, früher das Paket
+\textsf{tikz-solarsystem}) und die Bibliothek \texttt{orbits}
+(Kepler-Bahnen, Flächensatz, Potentiale, Hohmann-Übergang, Roche-Potential,
+Lagrange-Punkte, Bahnintegration). Geplant sind \texttt{stars} (HR-Diagramm, Sternbeziehungen),
 \texttt{lightcurves} (Transits, Bedeckungsveränderliche,
 Radialgeschwindigkeit), \texttt{galaxies}, \texttt{cosmology},
 \texttt{compact} (Linsen, Gravitationswellen, kompakte Objekte) und
@@ -23,12 +26,14 @@ collection. Its core computes with physical quantities and their units, knows
 physical constants and celestial bodies, draws model curves with pgfplots,
 reads measured data from CSV files, creates reproducible synthetic
 measurements for worksheets and fits model parameters to data. Subject areas
-are added as libraries. Version~0.4 contains the core, the library
+are added as libraries. Version~0.5 contains the core, the library
 \texttt{sky} (celestial sphere with horizontal and equatorial system,
-formerly the package \textsf{tikz-eqhz}) and the library \texttt{radiation}
-(Planck curves, radiation laws, line profiles, spectra including quasar spectra, absorption systems with column densities, and colour bands).
-Planned are \texttt{orbits} (Kepler orbits, potentials, Roche,
-Lagrange), \texttt{stars} (HR diagram, stellar relations),
+formerly the package \textsf{tikz-eqhz}), the library \texttt{radiation}
+(Planck curves, radiation laws, line profiles, spectra including quasar spectra, absorption systems with column densities, and colour bands), the library
+\texttt{solarsystem} (solar system for any date, formerly the package
+\textsf{tikz-solarsystem}) and the library \texttt{orbits} (Kepler orbits,
+area law, potentials, Hohmann transfer, Roche potential, Lagrange points,
+orbit integration). Planned are \texttt{stars} (HR diagram, stellar relations),
 \texttt{lightcurves} (transits, eclipsing binaries, radial velocity),
 \texttt{galaxies}, \texttt{cosmology}, \texttt{compact} (lensing,
 gravitational waves, compact objects) and \texttt{solar}.}
@@ -1019,6 +1024,8 @@ sky label, sky \dots\ label & \de{Beschriftungen}\en{labels}\\
 \end{tabular}}
 
 \input{tikz-astro-doc-radiation}
+\input{tikz-astro-doc-solarsystem}
+\input{tikz-astro-doc-orbits}
 
 %======================================================================
 \section{\de{Datenquellen}\en{Data sources}}\label{sec:sources}
@@ -1102,15 +1109,15 @@ apply; when publishing, cite the works named. As of December 2026.}
   \en{Hidden lines (style \texttt{sky below horizon}) also carry the common
   style \texttt{hhgym hidden}.}
 \item \de{Gemeinsame Rechenkerne: \texttt{hhgym-astro} (Datum, Sternzeit,
-  Präzession, Sonnenstand, Koordinaten; auch in \textsf{tikz-solarsystem}
-  und \textsf{tikz-geo}), \texttt{hhgym-units} (Konstanten, Einheiten),
+  Präzession, Sonnenstand, Bahnelemente, Koordinaten; auch in
+  \textsf{tikz-geo}), \texttt{hhgym-units} (Konstanten, Einheiten),
   \texttt{hhgym-num} (Numerik: Nullstellen, Extrema, Integrale,
   Differentialgleichungen, Spezialfunktionen, Zufallszahlen, Ausgleichsrechnung),
   \texttt{hhgym-plot} (Brücke zu pgfplots, CSV), \texttt{hhgym-model}
   (Modellregister) und \texttt{hhgym-astrophys} (Modelle).}
   \en{Shared computing cores: \texttt{hhgym-astro} (date, sidereal time,
-  precession, solar position, coordinates; also used by
-  \textsf{tikz-solarsystem} and \textsf{tikz-geo}), \texttt{hhgym-units}
+  precession, solar position, orbital elements, coordinates; also used by
+  \textsf{tikz-geo}), \texttt{hhgym-units}
   (constants, units), \texttt{hhgym-num} (numerics: roots, extrema,
   integrals, differential equations, special functions, random numbers,
   least squares), \texttt{hhgym-plot} (bridge to pgfplots, CSV),
@@ -1130,11 +1137,13 @@ apply; when publishing, cite the works named. As of December 2026.}
 
 \section{\de{Herkunft}\en{Origin}}
 \de{Die Bibliothek \texttt{sky} geht auf das PSTricks-Paket
-\textsf{pst-eqhz} zurück (als Neufassung ohne PSTricks-Code), der Kern
+\textsf{pst-eqhz} zurück, die Bibliothek \texttt{solarsystem} auf
+\textsf{pst-solarsystem} (beide als Neufassung ohne PSTricks-Code), der Kern
 von \textsf{tikz-astro} ist neu. Das Paket wurde mit Hilfe von Claude
 (KI-Assistent von Anthropic) entwickelt.}
 \en{The library \texttt{sky} goes back to the PSTricks package
-\textsf{pst-eqhz} (re-implemented without PSTricks code); the core of
+\textsf{pst-eqhz}, the library \texttt{solarsystem} to
+\textsf{pst-solarsystem} (both re-implemented without PSTricks code); the core of
 \textsf{tikz-astro} is new. The package was developed with the help of
 Claude (AI assistant by Anthropic).}
 

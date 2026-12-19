@@ -1,4 +1,4 @@
-# tikz-astro 0.4
+# tikz-astro 0.5
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -25,12 +25,23 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   mit Säulendichte, DLA, BAL-Tröge; Atomdaten nach Morton 2003),
   Wachstumskurve, Farbbänder, Farben von
   Schwarzkörpern, zweite Achse in Frequenz, Energie oder Wellenzahl
+- Bibliothek `solarsystem`: Sonnensystem zu einem beliebigen Datum mit
+  Bahnen, Planetenorten, Sichtlinien und Ekliptikkarte (früher
+  tikz-solarsystem; Umgebung `skychart` heißt jetzt `eclipticchart` mit
+  `\chartgrid`, `\zodiac`, `\chartpath`, `\chartplanet`)
+- Bibliothek `orbits`: Kepler-Bahnen (Ellipse, Parabel, Hyperbel) aus
+  Bahnelementen oder Ort und Geschwindigkeit, Körper zu Zeit oder Phase mit
+  Geschwindigkeitspfeil, Flächensatz, Vis-viva, effektives Potential,
+  Kepler-Gleichung, Hohmann-Übergang, Roche-Potential mit Höhenlinien,
+  Lagrange-Punkte, Roche-Grenze (Eggleton), numerische Bahnen im Feld
+  mehrerer Massen (Kanonenkugel, Swing-by)
 
 ```latex
-\usepackage[sky,radiation]{tikz-astro}   % oder \usetikzastrolibrary{sky,radiation}
+\usepackage[sky,radiation,solarsystem,orbits]{tikz-astro}
+% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits}
 ```
 
-Geplant: Bibliotheken orbits, stars, lightcurves, galaxies, cosmology,
+Geplant: Bibliotheken stars, lightcurves, galaxies, cosmology,
 compact, solar.
 
 Braucht hhgym-base (Ordner `../hhgym-base`), pgfplots, siunitx; die

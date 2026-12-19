@@ -1,15 +1,14 @@
-%% tikz-solarsystem.sty -- Planetenpositionen und Sonnensystem mit TikZ
+%% tikzastrolibrarysolarsystem.code.tex -- Bibliothek solarsystem von tikz-astro
+%% (frueher das Paket tikz-solarsystem): Planetenbahnen und Planetenorte fuer ein
+%% beliebiges Datum, Wege, Flaechensatz, Sichtlinien, Ekliptikkarte, Werte und
+%% Tabellen. Laden: \usepackage[solarsystem]{tikz-astro} oder
+%% \usetikzastrolibrary{solarsystem}
 %% Copyright (C) 2026. LPPL 1.3c oder spaeter.
 %%
 %% Bahnelemente: E. M. Standish, "Keplerian Elements for Approximate
 %% Positions of the Major Planets" (JPL), Tabelle 1 (1800--2050).
-%% Gerechnet wird in Lua (tikz-solarsystem.lua auf hhgym-astro): LuaLaTeX,
+%% Gerechnet wird in Lua (tikz-astro-solarsystem.lua auf hhgym-astro): LuaLaTeX,
 %% oder pdfLaTeX mit -shell-escape (Ergebnisse im Cache \jobname.hhlc).
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-solarsystem}[2026/12/18 v0.1 Sonnensystem mit TikZ]
-\RequirePackage{tikz}
-\RequirePackage{hhgym-base}
-\hhgym@useluacall
 \usetikzlibrary{arrows.meta}
 
 %--------------------------------------------------------------------------
@@ -125,10 +124,10 @@
     {299.7}{Steinbock}{Capricornus}, {327.6}{Wassermann}{Aquarius}
   }
 
-\msg_new:nnn { tikz-solarsystem } { unknown-body }
+\msg_new:nnn { tikz-astro/solarsystem } { unknown-body }
   { Unbekannter~Himmelskoerper~'#1'.~Erlaubt:~Sonne,~Merkur,~Venus,~Erde,~
     Mars,~Jupiter,~Saturn,~Uranus,~Neptun,~Pluto~(auch~englisch). }
-\msg_new:nnn { tikz-solarsystem } { unknown-quantity }
+\msg_new:nnn { tikz-astro/solarsystem } { unknown-quantity }
   { Unbekannte~Groesse~'#1'~in~\token_to_str:N \solarValue. }
 
 %--------------------------------------------------------------------------
@@ -331,7 +330,7 @@
     \tl_set:Nx \l__solar_tmp_tl { \tl_trim_spaces:V \l__solar_tmp_tl }
     \prop_get:NVNF \c__solar_alias_prop \l__solar_tmp_tl \l__solar_key_tl
       {
-        \msg_error:nnn { tikz-solarsystem } { unknown-body } {#1}
+        \msg_error:nnn { tikz-astro/solarsystem } { unknown-body } {#1}
         \tl_set:Nn \l__solar_key_tl { earth }
       }
   }
@@ -384,11 +383,11 @@
   }
 
 %--------------------------------------------------------------------------
-% Rechnungen: tikz-solarsystem.lua (auf hhgym-astro) ueber \hhgym@luacall
+% Rechnungen: tikz-astro-solarsystem.lua (auf hhgym-astro) ueber \hhgym@luacall
 %--------------------------------------------------------------------------
 \tl_new:N \l__solar_res_tl
 \cs_new_protected:Npn \__solar_call:n #1
-  { \hhgym@luacall { tikz-solarsystem } {#1} \tl_set_eq:NN \l__solar_res_tl \hhgym@result }
+  { \hhgym@luacall { tikz-astro-solarsystem } {#1} \tl_set_eq:NN \l__solar_res_tl \hhgym@result }
 \cs_new:Npn \__solar_lua_eq: { \str_if_eq:VnTF \l__solar_equinox_tl { j2000 } { false } { true } }
 % Szene als Lua-Tabelle (Zentrum, Aequinoktium, Ansicht, Massstab)
 \cs_new:Npn \__solar_sc:
@@ -981,17 +980,17 @@
     \bool_set_true:N \l__solar_vis_bool
   }
 \cs_generate_variant:Nn \prop_item:Nn { NV }
-\NewDocumentCommand \solarSkyGrid { O{} } { \group_begin: \__solar_skygrid:n {#1} \group_end: }
-\NewDocumentCommand \solarSkyZodiac { O{} } { \group_begin: \__solar_zodiac:n {#1} \group_end: }
-\NewDocumentCommand \solarSkyPath { O{} m m m } { \group_begin: \__solar_skypath:nnnn {#1} {#2} {#3} {#4} \group_end: }
-\NewDocumentCommand \solarSkyPlanet { O{} m } { \group_begin: \__solar_skyplanet:nn {#1} {#2} \group_end: }
-\NewDocumentEnvironment { skychart } { O{} }
+\NewDocumentCommand \solarChartGrid { O{} } { \group_begin: \__solar_skygrid:n {#1} \group_end: }
+\NewDocumentCommand \solarChartZodiac { O{} } { \group_begin: \__solar_zodiac:n {#1} \group_end: }
+\NewDocumentCommand \solarChartPath { O{} m m m } { \group_begin: \__solar_skypath:nnnn {#1} {#2} {#3} {#4} \group_end: }
+\NewDocumentCommand \solarChartPlanet { O{} m } { \group_begin: \__solar_skyplanet:nn {#1} {#2} \group_end: }
+\NewDocumentEnvironment { eclipticchart } { O{} }
   {
     \__solar_begin:n {#1}
-    \cs_set_eq:NN \skygrid \solarSkyGrid
-    \cs_set_eq:NN \zodiac \solarSkyZodiac
-    \cs_set_eq:NN \skypath \solarSkyPath
-    \cs_set_eq:NN \skyplanet \solarSkyPlanet
+    \cs_set_eq:NN \chartgrid \solarChartGrid
+    \cs_set_eq:NN \zodiac \solarChartZodiac
+    \cs_set_eq:NN \chartpath \solarChartPath
+    \cs_set_eq:NN \chartplanet \solarChartPlanet
     \cs_set_eq:NN \solardate \solarDate
   }
   { \__solar_end: }
@@ -1034,7 +1033,7 @@
       { value('#1','\tl_to_str:n {#2}','\fp_to_decimal:N \l__solar_jd_fp',\__solar_lua_eq:) }
     \str_if_eq:VnTF \l__solar_res_tl { nan }
       {
-        \msg_error:nnn { tikz-solarsystem } { unknown-quantity } {#2}
+        \msg_error:nnn { tikz-astro/solarsystem } { unknown-quantity } {#2}
         \fp_zero:N \l__solar_val_fp
       }
       { \fp_set:Nn \l__solar_val_fp { \l__solar_res_tl } }
@@ -1200,4 +1199,3 @@
     \group_end:
   }
 \ExplSyntaxOff
-\endinput

@@ -28,7 +28,7 @@ local function tr(t, lang) return t and (t[lang] or t.en or t.de) or "" end
 -- Registry
 -----------------------------------------------------------------------------
 local function registry(s)
-  local R = { data = {}, fit = {}, obj = {}, spec = {} }
+  local R = { data = {}, fit = {}, obj = {}, spec = {}, orbit = {} }
   s = s or ""
   for entry in (s .. ";;"):gmatch("(.-);;") do
     local kind, name, spec = entry:match("^%s*(%a+):(.-)=(.*)$")
@@ -1064,6 +1064,9 @@ function A.ticks(from, to, list)
   end
   return "xtick={" .. table.concat(pos, ",") .. "},xticklabels={" .. table.concat(lab, ",") .. "}"
 end
+
+-- Bibliothek orbits (Bahnen, Hohmann, Lagrange, Probekoerper)
+require('tikz-astro-orbits')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 
 function A.models()
   return table.concat(Mo.names(), ", ")

@@ -28,6 +28,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-plot.lua` | Ausgabe für pgfplots: Funktionen abtasten (auch logarithmisch, mit Lücken an Polstellen), `\addplot`-Koordinaten, Messpunkte mit Fehlerbalken, CSV lesen und schreiben |
 | `hhgym-model.lua` | Modellregister: Modelle mit Parametern, Einheiten, Formel, Art (exakt, Näherung, empirisch, numerisch), Gültigkeitsbereich und Quelle |
 | `hhgym-astrophys.lua` | Astrophysikalische Grundmodelle (Kepler, Kreisbahn- und Fluchtgeschwindigkeit, Gravitation, Strahlungsfluss, Hubble-Lemaître, Potenzgesetz, Gerade) und abgeleitete Größen von Himmelskörpern |
+| `hhgym-orbits.lua` | Kepler-Bahnen (Ellipse, Parabel, Hyperbel), Kepler-Gleichung, Ort und Geschwindigkeit zur Zeit, Bahn aus Ort und Geschwindigkeit, Hohmann-Übergang, Roche-Potential, Lagrange-Punkte, Eggleton-Formel, Höhenlinien (Marching Squares), Bahnintegration im Feld mehrerer Massen |
 | `hhgym-atomic.lua` | Resonanzlinien (λ, f, Γ nach Morton 2003) für 23 Ionen, Optiktiefe aus Säulendichte (Voigt), Äquivalentbreite und Wachstumskurve, Lyman-Kante, diffuse interstellare Bänder, Staubrötung (Cardelli et al. 1989, SMC), mittlere IGM-Absorption |
 | `hhgym-radiation.lua` | Strahlung: Planck (Wellenlänge, Frequenz), Rayleigh-Jeans, Wien, Verschiebungsgesetz, Stefan-Boltzmann, Linienprofile (Gauß, Lorentz, Voigt), Doppler, Lambert-Beer; zusammengesetzte Spektren mit Liniendaten aus pgf-spectra (über kpse); Farben von Wellenlängen und Schwarzkörpern (CIE 1931); Umrechnung Wellenlänge/Frequenz/Energie/Wellenzahl |
 
@@ -44,7 +45,7 @@ Rechenkern eines Pakets aufrufen (TeX-Seite):
 \ifhhgym@valid \hhgym@input{\hhgym@texfile} \fi
 ```
 
-Einzelne Lua-Rechnung mit Ergebnis als Text (z. B. für tikz-solarsystem):
+Einzelne Lua-Rechnung mit Ergebnis als Text (z. B. für die Bibliothek solarsystem von tikz-astro):
 
 ```latex
 \hhgym@useluacall        % einmal in der Präambel des Pakets

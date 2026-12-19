@@ -10,19 +10,23 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 
 | Paket | Version | Inhalt | Vorbild | Braucht |
 |---|---|---|---|---|
-| [tikz-astro](tikz-astro/) | 0.4 | Astronomie und Astrophysik: Konstanten und Einheiten, Modellkurven und Messdaten mit pgfplots, Anpassung an Messwerte; Bibliotheken `sky` (Himmelskugel, früher tikz-eqhz) und `radiation` (Planck-Kurven, Linienprofile, Spektren mit Quasar-Vorlage und Absorptionssystemen, Farbbänder) | pst-eqhz (Bibliothek sky) | hhgym-base, pgfplots, siunitx; sky: tikz-sphere; radiation: pgf-spectra |
+| [tikz-astro](tikz-astro/) | 0.5 | Astronomie und Astrophysik: Konstanten und Einheiten, Modellkurven und Messdaten mit pgfplots, Anpassung an Messwerte; Bibliotheken `sky` (Himmelskugel, früher tikz-eqhz), `radiation` (Planck-Kurven, Linienprofile, Spektren mit Quasar-Vorlage und Absorptionssystemen, Farbbänder) `solarsystem` (Sonnensystem für ein beliebiges Datum, früher tikz-solarsystem) und `orbits` (Kepler-Bahnen, Potentiale, Hohmann, Roche, Lagrange) | pst-eqhz (sky), pst-solarsystem (solarsystem) | hhgym-base, pgfplots, siunitx; sky: tikz-sphere; radiation: pgf-spectra |
 | [tikz-conics](tikz-conics/) | 0.1 | Kegelschnitte und Quadriken, ebene Schnitte, Dandelin-Kugeln | pst-hyperboloid, pst-ellipsoid | hhgym-base |
 | [tikz-descriptive](tikz-descriptive/) | 0.1 | Darstellende Geometrie: Zwei-/Dreitafelbild, Axonometrie, Schnitte (nur LuaLaTeX) | – | hhgym-base, luadraw, optional tikz-solids |
 | [tikz-fieldlines](tikz-fieldlines/) | 0.2 | Feldlinien, Äquipotentiallinien, Vektorpfeile für elektrische, magnetische und Gravitationsfelder in 2D und 3D | pst-electricfield, pst-magneticfield | hhgym-base, optional luadraw |
 | [tikz-fractal](tikz-fractal/) | 0.1 | Fraktale: Mandelbrot- und Julia-Mengen, IFS, L-Systeme u. a. | pst-fractal | hhgym-base |
 | [tikz-geo](tikz-geo/) | 0.1 | Weltkarten, Kartennetzentwürfe und Globen (Natural-Earth-Daten) | pst-geo | hhgym-base |
 | [tikz-hyperbolic](tikz-hyperbolic/) | 0.1 | Hyperbolische Geometrie: Poincaré, Klein, Halbebene, Hyperboloid | – | hhgym-base |
-| [tikz-solarsystem](tikz-solarsystem/) | 0.1 | Sonnensystem für ein beliebiges Datum: Bahnen, Planetenorte, Schleifen | pst-solarsystem | hhgym-base |
 | [tikz-solids](tikz-solids/) | 0.1 | Räumliche Körper mit Licht und Schattierung auf Basis von luadraw (nur LuaLaTeX) | pst-solides3d | hhgym-base, luadraw |
 | [tikz-sphere](tikz-sphere/) | 0.1 | Sphärische Geometrie: Groß- und Kleinkreise, Dreiecke, Gradnetze | – | hhgym-base |
 | [tikz-spirograph](tikz-spirograph/) | 0.1 | Spirograph-Kurven (Hypo-, Epi-, Trochoiden) mit Zahnrädern | pst-spirograph | hhgym-base |
 | [hhgym-base](hhgym-base/) | 0.1 | Gemeinsame Basis: TeX-Lua-Brücke mit Cache, gemeinsame Einstellungen (`\hhgymset`: Sprache, Lösungen, Druckstil), Lua-Module für Optionen, Vektoren, komplexe Zahlen, PNG, Astronomie, 3D-Ansicht, Kurven, Numerik, Einheiten und Konstanten, pgfplots-Ausgabe, Modellregister, Astrophysik, Strahlung | – | – |
 | [hhgym-doc](hhgym-doc/) | 1.1 | Gemeinsames Layout aller Dokumentationen (Klasse tkz-doc) | – | tkz-doc |
+
+Frühere Pakete, die in tikz-astro aufgegangen sind: **tikz-eqhz** heißt jetzt
+`\usepackage[sky]{tikz-astro}`, **tikz-solarsystem** heißt jetzt
+`\usepackage[solarsystem]{tikz-astro}` (Umgebung `skychart` jetzt
+`eclipticchart` mit `\chartgrid`, `\chartpath`, `\chartplanet`).
 
 Jeder Ordner enthält das Paket (`.sty`, ggf. `.lua` und Datendateien), die
 Dokumentation als PDF (deutsch `-doc-de.pdf`, teils auch englisch `-doc-en.pdf`) mit ihren

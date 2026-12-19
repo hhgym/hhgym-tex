@@ -1,7 +1,7 @@
--- tikz-solarsystem.lua -- Rechenkern von tikz-solarsystem
+-- tikz-astro-solarsystem.lua -- Rechenkern der Bibliothek solarsystem von tikz-astro
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Wird von tikz-solarsystem.sty ueber \hhgym@luacall aufgerufen (LuaLaTeX
+-- Wird von tikzastrolibrarysolarsystem.code.tex ueber \hhgym@luacall aufgerufen (LuaLaTeX
 -- direkt, pdfLaTeX ueber texlua mit Cache). Jede Funktion bekommt alle
 -- Angaben als Argumente und liefert eine Zeile Text zurueck.
 -- Die Astronomie (Zeit, Bahnelemente, Orte) steckt in hhgym-astro.
