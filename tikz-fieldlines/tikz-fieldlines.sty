@@ -186,7 +186,7 @@
   /fieldlines/yrange/.code={\fl@range#1\@nil\fl@ya\fl@yb},
   /fieldlines/zrange/.code={\fl@range#1\@nil\fl@za\fl@zb},
   /fieldlines/view/.code 2 args={\fl@viewsettrue
-    \pgfmathsetmacro\fl@vtheta{#1}\pgfmathsetmacro\fl@vphi{#2}},
+    \pgfmathsetmacro\fl@vaz{#1}\pgfmathsetmacro\fl@vel{#2}},
   /fieldlines/cache prefix/.store in=\fl@prefix,
   /fieldlines/angle/.code={\pgfmathsetmacro\fl@ax{cos(#1)}%
     \pgfmathsetmacro\fl@ay{sin(#1)}\def\fl@az{0}},
@@ -649,16 +649,17 @@
   \iffl@ownpic\endtikzpicture\fi
 }
 
-% Projektion (3D): Blickrichtung {theta}{phi} wie bei tikz-3dplot, gerechnet
-% in hhgym-view. Ohne view: eine mit \tdplotsetmaincoords gesetzte Richtung
-% (falls tikz-3dplot geladen ist), sonst {70}{110}.
+% Projektion (3D): Blickrichtung view={az}{el} (Azimut, Hoehe) wie in allen
+% hhgym-Paketen, gerechnet in hhgym-view. Ohne view: eine mit
+% \tdplotsetmaincoords gesetzte Richtung (falls tikz-3dplot geladen ist),
+% sonst {20}{20}.
 \def\fl@setview{%
   \iffl@viewset
-    \hhgym@luacall{hhgym-view}{textdplot(\fl@vtheta,\fl@vphi)}%
+    \hhgym@luacall{hhgym-view}{texmatrix(\fl@vaz,\fl@vel)}%
     \edef\fl@proj{\hhgym@result,0,0,0}%
   \else
     \@ifundefined{raarot}{%
-      \hhgym@luacall{hhgym-view}{textdplot(70,110)}%
+      \hhgym@luacall{hhgym-view}{texmatrix(20,20)}%
       \edef\fl@proj{\hhgym@result,0,0,0}%
     }{\edef\fl@proj{\raarot,\rabrot,\racrot,\rbarot,\rbbrot,\rbcrot,%
         \rcarot,\rcbrot,\rccrot,0,0,0}}%

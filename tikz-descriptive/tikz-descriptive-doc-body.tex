@@ -312,7 +312,7 @@ the pitch \texttt{pitch}. The roof is the straight skeleton of the outline
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[]
-\begin{dgscene}[projection=trimetric, view={-40,30}, shading, scale=0.45]
+\begin{dgscene}[projection=trimetric, view={-40}{30}, shading, scale=0.45]
   \dgRoof[h=3, pitch=40, fill=orange!50]
     {(0,0)(10,0)(10,4)(7,4)(7,8)(3,8)(3,4)(0,4)}
 \end{dgscene}
@@ -664,7 +664,7 @@ unshortened as in the standard, i.\,e. enlarged by $1/0.816$ or $1/0.943$.}
 \OptHead
 \TOenvline{projection}{isometric}{\de{\texttt{isometric}, \texttt{dimetric}, \texttt{trimetric}, \texttt{orthographic}, \texttt{pohlke}}\en{\texttt{isometric}, \texttt{dimetric}, \texttt{trimetric}, \texttt{orthographic}, \texttt{pohlke}}}
 \TOenvline{normalized}{true}{\de{Norm-Maßstab bei isometrisch/dimetrisch}\en{standard scale for isometric/dimetric}}
-\TOenvline{view}{-30,25}{\de{Blickrichtung \{Azimut, Höhe\} in Grad bei \texttt{trimetric} und \texttt{orthographic} (Vorgabe dort $-60$,30)}\en{viewing direction \{azimuth, elevation\} in degrees for \texttt{trimetric} and \texttt{orthographic} (default there $-60$,30)}}
+\TOenvline{view}{\{-30\}\{25\}}{\de{Blickrichtung \{Azimut\}\{Höhe\} in Grad wie in allen hhgym-Paketen, bei \texttt{trimetric} und \texttt{orthographic} (Vorgabe dort \{-60\}\{30\})}\en{viewing direction \{azimuth\}\{elevation\} in degrees as in all hhgym packages, for \texttt{trimetric} and \texttt{orthographic} (default there \{-60\}\{30\})}}
 \TOenvline{axes}{(1,0) (0.5,0.4) (0,1)}{\de{bei \texttt{pohlke}: Bilder der Einheitsvektoren $e_x$, $e_y$, $e_z$}\en{for \texttt{pohlke}: images of the unit vectors $e_x$, $e_y$, $e_z$}}
 \TOenvline{from below}{false}{\de{bei \texttt{pohlke}: Sicht von unten}\en{for \texttt{pohlke}: view from below}}
 \end{hhgymTable}
@@ -678,7 +678,7 @@ unshortened as in the standard, i.\,e. enlarged by $1/0.816$ or $1/0.943$.}
   \dgSolid[names={A,B,C,D,E,F,G,H}, a=2, fill=hhgymblau!25]{cube}
   \dgAxes[length=3]
 \end{dgscene}
-\begin{dgscene}[projection=trimetric, view={-25,20}, scale=0.7]
+\begin{dgscene}[projection=trimetric, view={-25}{20}, scale=0.7]
   \dgSolid[names={A,B,C,D,E,F,G,H}, a=2, fill=hhgymblau!25]{cube}
   \dgAxes[length=3]
 \end{dgscene}
@@ -910,7 +910,7 @@ writes the heights of the nodes. Gables are made with the pitch 90°.}
   \dgRoof[pitch={45,90,45,45,90,45}, heights]
     {(0,0)(8,0)(8,5)(5,5)(5,9)(0,9)}
 \end{dgscene}
-\begin{dgscene}[projection=trimetric, view={-50,32}, scale=0.3, shading]
+\begin{dgscene}[projection=trimetric, view={-50}{32}, scale=0.3, shading]
   \dgRoof[h=2.5, pitch={45,90,45,45,90,45}, fill=red!35, name=R]
     {(0,0)(8,0)(8,5)(5,5)(5,9)(0,9)}
 \end{dgscene}
@@ -1268,6 +1268,26 @@ names (German or English depending on the \textsf{babel} language).}
 \end{tkzexample}
 
 %======================================================================
+\section{\de{Zusammenspiel mit anderen Paketen}\en{Interplay with other packages}}\label{sec:interplay}
+\de{\textsf{tikz-descriptive} baut wie alle Pakete der Sammlung auf \textsf{hhgym-base} auf (wird automatisch geladen). Dadurch gilt:
+\begin{itemize}
+\item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\} stellt Sprache, Lösungen und Schwarzweißdruck für alle geladenen Pakete gemeinsam ein (\texttt{print=bw} setzt alle Farben in Graustufen).
+\item Werte fragen alle Pakete gleich ab: \cs{dgValue} formatiert, \cs{dgRawValue} als rohe Zahl, ebenso \cs{conicValue}, \cs{solidValue}, \cs{dgValue} usw.
+\item Die Blickrichtung heißt in allen 3D-Paketen \texttt{view=\{\meta{az}\}\{\meta{el}\}} (Azimut und Höhe in Grad).
+\item Verdeckte Linien (hier Stil \texttt{dg hidden}) tragen zusätzlich den gemeinsamen Stil \texttt{hhgym hidden}; \cs{tikzset}\{\texttt{hhgym hidden/.style=\{densely dotted\}}\} ändert sie in allen Paketen.
+\item Gemeinsame Rechenkerne: hhgym-vec, hhgym-view.
+\end{itemize}
+\textsf{tikz-descriptive} nutzt luadraw und, wenn geladen, die Körper von \textsf{tikz-solids}; Quadriken mit Schnitten zeichnet \textsf{tikz-conics}.}
+\en{Like all packages of the collection, \textsf{tikz-descriptive} builds on \textsf{hhgym-base} (loaded automatically). Therefore:
+\begin{itemize}
+\item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\} sets language, solutions and black-and-white printing for all loaded packages at once (\texttt{print=bw} turns all colours into grey).
+\item All packages query values the same way: \cs{dgValue} formatted, \cs{dgRawValue} as a raw number, likewise \cs{conicValue}, \cs{solidValue}, \cs{dgValue} etc.
+\item The viewing direction is \texttt{view=\{\meta{az}\}\{\meta{el}\}} (azimuth and elevation in degrees) in all 3D packages.
+\item Hidden lines (here style \texttt{dg hidden}) also carry the common style \texttt{hhgym hidden}; \cs{tikzset}\{\texttt{hhgym hidden/.style=\{densely dotted\}}\} changes them in all packages.
+\item Shared computing cores: hhgym-vec, hhgym-view.
+\end{itemize}
+\textsf{tikz-descriptive} uses luadraw and, when loaded, the solids of \textsf{tikz-solids}; quadrics with sections are drawn by \textsf{tikz-conics}.}
+
 \section{\de{Mathematischer Hintergrund}\en{Mathematical background}}\label{sec:math}
 \subsection{\de{Parallel- und Zentralprojektion}\en{Parallel and central projection}}
 \de{Jede Parallelprojektion ist eine affine Abbildung

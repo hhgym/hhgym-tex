@@ -63,7 +63,7 @@
   \equipotentials[gray,line width=0.3pt]
   \fieldlines[lines=6]
 \end{fieldscene}\hfill
-\begin{fieldscene}[3d,view={70}{115},xrange=-3:3,yrange=-3:3,zrange=-3:3,scale=0.5]
+\begin{fieldscene}[3d,view={25}{20},xrange=-3:3,yrange=-3:3,zrange=-3:3,scale=0.5]
   \coil[axis={0,0,1},turns=4,length=1.5](0,0,0)
   \fieldlines[lines=10]
 \end{fieldscene}
@@ -180,9 +180,9 @@ xrange=\meta{a}:\meta{b} & -5:5 & Bereich in $x$ (Zeichen- und Rechenbereich)\\
 yrange=\meta{a}:\meta{b} & -4:4 & Bereich in $y$\\
 zrange=\meta{a}:\meta{b} & -4:4 & Bereich in $z$ (nur 3D)\\
 3d & false & räumliche Darstellung\\
-view=\{\meta{$\theta$}\}\{\meta{$\varphi$}\} & & Blickrichtung wie bei
-  \cs{tdplotsetmaincoords}; ohne \key{view} gilt die zuletzt mit
-  \cs{tdplotsetmaincoords} gesetzte Richtung, sonst \texttt{\{70\}\{110\}}\\
+view=\{\meta{az}\}\{\meta{el}\} & & Blickrichtung: Azimut und Höhe in Grad,
+  wie in allen hhgym-Paketen; ohne \key{view} gilt eine mit
+  \cs{tdplotsetmaincoords} gesetzte Richtung, sonst \texttt{\{20\}\{20\}}\\
 axes & false & Koordinatenachsen in 3D zeichnen (Stil \key{fl axis})\\
 clip & true & in 2D auf den Bereich beschneiden\\
 sources & true & Quellen zeichnen\\
@@ -459,7 +459,8 @@ spiralen. Die Länge begrenzt dann \key{max length}.
 \section{Beispiele in 3D}
 
 Mit der Option \key{3d} werden die Feldlinien räumlich verfolgt und mit der
-Blickrichtung von \textsf{tikz-3dplot} projiziert. Feldlinien, Kugeln,
+Blickrichtung \key{view} projiziert. Ohne \key{view} gilt die Richtung von
+\cs{tdplotsetmaincoords}, wenn \textsf{tikz-3dplot} geladen ist. Feldlinien, Kugeln,
 Windungen und Magnetflächen werden gemeinsam nach der Tiefe sortiert. So
 verdecken nahe Teile die fernen. Eigene Zeichnungen im Stil
 \key{tdplot\_main\_coords} passen genau dazu.
@@ -495,7 +496,7 @@ Gravitation zweier Massen im Raum mit Äquipotentiallinien in der
 $xz$-Ebene:
 
 \begin{beispiel}
-\begin{fieldscene}[3d,view={75}{110},
+\begin{fieldscene}[3d,view={20}{15},
     scale=0.8,xrange=-3:3,yrange=-3:3,
     zrange=-2.5:2.5]
   \mass[m=3,radius=0.35](-1,0,0)
@@ -508,7 +509,7 @@ $xz$-Ebene:
 Ein Stabmagnet mit beliebiger Achse und ein endliches Leiterstück:
 
 \begin{beispiel}
-\begin{fieldscene}[3d,view={70}{125},
+\begin{fieldscene}[3d,view={35}{20},
     scale=0.8,xrange=-3:3,yrange=-3:3,
     zrange=-3:3]
   \magnet[axis={1,1,0.5},length=2,
@@ -770,7 +771,7 @@ min, max & zrange & Höhenbereich\\
 \end{longtable}
 
 \begin{beispiel}
-\begin{fieldscene}[3d,view={55}{35},
+\begin{fieldscene}[3d,view={-55}{35},
     xrange=-4:4,yrange=-4:4,zrange=-3:0.2,
     scale=0.55]
   \mass[m=2](-1.4,0) \mass(1.8,0.6)
@@ -780,7 +781,7 @@ min, max & zrange & Höhenbereich\\
 \end{beispiel}
 
 \begin{beispiel}
-\begin{fieldscene}[3d,view={60}{40},
+\begin{fieldscene}[3d,view={-50}{30},
     xrange=-3:3,yrange=-3:3,zrange=-2:2,
     scale=0.6]
   \charge(-1.2,0) \charge[q=-1](1.2,0)
@@ -817,7 +818,7 @@ gezeichnet.
 \end{beispiel}
 
 \begin{beispiel}
-\begin{fieldscene}[3d,view={70}{120},
+\begin{fieldscene}[3d,view={30}{20},
     xrange=-1:7,yrange=-2:2,zrange=-2:2,
     scale=0.7]
   \emwave[length=6,wavelength=3](0,0,0)
@@ -1071,6 +1072,15 @@ g:Show()
 \emph{(Die luadraw-Beispiele erscheinen nur, wenn die Dokumentation mit
 LuaLaTeX übersetzt wird.)}
 \fi
+
+\section{Zusammenspiel mit anderen Paketen}\label{sec:interplay}
+\textsf{tikz-fieldlines} baut wie alle Pakete der Sammlung auf \textsf{hhgym-base} auf (wird automatisch geladen). Dadurch gilt:
+\begin{itemize}
+\item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\} stellt Sprache, Lösungen und Schwarzweißdruck für alle geladenen Pakete gemeinsam ein (\texttt{print=bw} setzt alle Farben in Graustufen).
+\item Die Blickrichtung heißt in allen 3D-Paketen \texttt{view=\{\meta{az}\}\{\meta{el}\}} (Azimut und Höhe in Grad).
+\item Gemeinsame Rechenkerne: hhgym-png, hhgym-view.
+\end{itemize}
+Die Blickrichtung rechnet derselbe Kern wie in \textsf{tikz-sphere}, \textsf{tikz-conics} und \textsf{tikz-solids}; Farbkarten schreibt derselbe PNG-Baustein wie in \textsf{tikz-fractal}.
 
 \section{Übersetzen und Cache}
 

@@ -13,6 +13,10 @@
 --   View.frame(az, el)          -> v, r, u
 --   View.tdplot(theta, phi)     -> az, el zu tikz-3dplot \tdplotsetmaincoords{theta}{phi}
 --   View.texmatrix(az, el), View.textdplot(theta, phi)  dasselbe als Text fuer TeX
+--   View.angles(s, az0, el0)    -> az, el aus "{az}{el}", "az,el" oder "{az,el}"
+--                                  (Ausdruecke erlaubt; nil/leer -> az0, el0)
+--   View.luadraw(az, el[, central, distance])
+--                               -> viewdir fuer luadraw (graph3d:new{viewdir = ...})
 local View = {}
 local sin, cos, rad = math.sin, math.cos, math.pi / 180
 
@@ -60,6 +64,30 @@ function View.texmatrix(az, el)
   end
   return table.concat(t, ",")
 end
+-- Ansicht als Text lesen: "{az}{el}" (wie view={az}{el} in TikZ-Schluesseln),
+-- "az,el" oder "{az,el}"; Zahlen oder Ausdruecke in Grad.
+function View.angles(s, az0, el0)
+  if s == nil or s == true then return az0, el0 end
+  local K = require('hhgym-base')
+  s = K.stripbraces(tostring(s))
+  if s == "" then return az0, el0 end
+  local a, b = s:match("^(%b{})%s*(%b{})$")
+  local parts
+  if a then parts = { a:sub(2, -2), b:sub(2, -2) }
+  else parts = K.splittop(s, ",") end
+  local env = K.mathenv('deg')
+  local az = K.eval(parts[1] or "", env)
+  local el = K.eval(parts[2] or "", env)
+  return az or az0, el or el0
+end
+
+-- Uebergabe an luadraw: viewdir = {theta, phi} mit theta = az, phi = 90 - el
+-- (luadraw misst phi von der z-Achse aus).
+function View.luadraw(az, el, central, distance)
+  if central then return { "central", az, 90 - el, distance or 15 } end
+  return { az, 90 - el }
+end
+
 function View.textdplot(theta, phi) return View.texmatrix(View.tdplot(theta, phi)) end
 
 return View

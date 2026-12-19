@@ -26,6 +26,7 @@ DG.warn = warn
 -- Vektoren (Tabellen {x,y,z} bzw. {x,y})
 ----------------------------------------------------------------------------
 local Vec = require("hhgym-vec")
+local View = require("hhgym-view")
 local vadd, vsub, vmul, vdot, vcross, vnorm = Vec.add, Vec.sub, Vec.scale, Vec.dot, Vec.cross, Vec.norm
 local vunit, vcopy, vlerp, newell, centroid3 = Vec.unit0, Vec.copy, Vec.lerp, Vec.newell, Vec.centroid
 DG.vec = {add = vadd, sub = vsub, mul = vmul, dot = vdot, cross = vcross, norm = vnorm, unit = vunit}
@@ -2089,8 +2090,8 @@ function Scene:make_projection()
     if normalized then local k = 1 / sqrt(8 / 9); M = {vmul(k, M[1]), vmul(k, M[2])} end
     P = parallel(M, {0, 0}, kernel(M))
   elseif pr == "trimetric" or pr == "orthographic" or pr == "view" then
-    local vw = numlist(o.view or (pr == "trimetric" and "-30,25" or "-60,30"))
-    local az, el = (vw[1] or -60) * pi / 180, (vw[2] or 30) * pi / 180
+    local az, el = View.angles(o.view, pr == "trimetric" and -30 or -60, pr == "trimetric" and 25 or 30)
+    az, el = az * pi / 180, el * pi / 180
     local M = orthoview({cos(el) * cos(az), cos(el) * sin(az), sin(el)})
     P = parallel(M, {0, 0}, kernel(M))
   elseif pr == "cavalier" or pr == "cabinet" or pr == "oblique" then

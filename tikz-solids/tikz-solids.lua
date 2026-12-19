@@ -73,6 +73,7 @@ S.vec = {add = add, sub = sub, mul = mul, dot = dot, cross = cross, norm = norm,
 -- Zerlegen der Optionen
 ----------------------------------------------------------------------------
 local K = require("hhgym-base")
+local View = require("hhgym-view")
 local trim = K.trim
 
 -- teilt an Kommas der obersten Ebene ({}, (), [] werden respektiert);
@@ -1301,17 +1302,19 @@ end
 
 -- Ansicht
 local function viewsetup(sc)
+  -- Ansicht wie in allen hhgym-Paketen: view={az}{el} (Azimut, Hoehe in Grad);
+  -- luadraw bekommt daraus viewdir = {az, 90 - el} (hhgym-view)
   local o = sc.opts
   local vd = {-60, 65}
   local view = o.view
   local central = false
   if view then
     local s = stripbraces(view)
-    local l = numlist(s)
-    if #l >= 2 then vd = {l[1], l[2]}
-    elseif s == "iso" or s == "xOy" or s == "xOz" or s == "yOz" or s == "front" or s == "top" or s == "side" then
-      if s == "front" then vd = {-90, 90} elseif s == "top" then vd = {-90, 0} elseif s == "side" then vd = {0, 90}
-      else vd = s end
+    if s == "front" then vd = {-90, 90} elseif s == "top" then vd = {-90, 0} elseif s == "side" then vd = {0, 90}
+    elseif s == "iso" or s == "xOy" or s == "xOz" or s == "yOz" then vd = s
+    else
+      local az, el = View.angles(view, -60, 25)
+      vd = View.luadraw(az, el)
     end
   end
   local proj = o.projection and trim(o.projection) or "parallel"

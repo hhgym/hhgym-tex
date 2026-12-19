@@ -64,6 +64,10 @@ TEXINPUTS=/pfad/zu/tikz-hhgym//: LUAINPUTS=/pfad/zu/tikz-hhgym//: lualatex datei
 - `\hhgymset{language=auto|de|en, solutions=true|false, print=color|bw}` gilt für alle Pakete:
   `language=auto` folgt babel, `solutions` schaltet Lösungen (`\hhgymIfSolutions{mit}{ohne}`),
   `print=bw` setzt alle Farben in Graustufen.
+- 3D-Blickrichtung in allen Paketen `view={az}{el}` (Azimut und Höhe in Grad); tikz-solids und
+  tikz-descriptive geben sie als `viewdir={az, 90-el}` an luadraw weiter.
+- Verdeckte Linien tragen zusätzlich den gemeinsamen Stil `hhgym hidden` (zunächst leer):
+  `\tikzset{hhgym hidden/.style={densely dotted}}` ändert sie in allen Paketen.
 
 ## Voraussetzungen
 
