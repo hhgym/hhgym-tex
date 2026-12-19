@@ -6,11 +6,9 @@
 -- Jede Funktion bekommt alle Angaben als Argumente und liefert eine Zeile
 -- Text (pgf-Pfadbefehle oder Zahlen). Winkel im Bogenmass.
 --
--- Geometrie des Rades in Abhaengigkeit vom Parameter t:
---   inside : C = (R-r) e^{it},  psi = -(R-r)/r t,  Basis 0
---   outside: C = (R+r) e^{it},  psi =  (R+r)/r t,  Basis pi
---   rack   : C = (t, r),        psi = -t/r,        Basis -pi/2
+-- Geometrie des Rades (Rollkurven): hhgym-curves (Cu.roll, Cu.rollrate).
 local M = {}
+local Cu = require("hhgym-curves")
 local cos, sin, tan, pi, abs, max, min, ceil, floor =
   math.cos, math.sin, math.tan, math.pi, math.abs, math.max, math.min, math.ceil, math.floor
 local fmt, concat = string.format, table.concat
@@ -32,20 +30,8 @@ end
 local function b(v) return v == true or v == "true" end
 
 -- --------------------------------------------------------------- Geometrie
-local function rate(mode, R, r)
-  if mode == "inside" then return -(R - r) / r, 0
-  elseif mode == "outside" then return (R + r) / r, pi
-  else return -1 / r, -pi / 2 end
-end
--- Mittelpunkt und Koerperwinkel des Rades
-local function wheel(mode, R, r, t)
-  local k, base = rate(mode, R, r)
-  local cx, cy
-  if mode == "inside" then cx, cy = (R - r) * cos(t), (R - r) * sin(t)
-  elseif mode == "outside" then cx, cy = (R + r) * cos(t), (R + r) * sin(t)
-  else cx, cy = t, r end
-  return cx, cy, k * t + base
-end
+-- Mittelpunkt und Koerperwinkel des Rades: Rollkurven aus dem Kurvenkern
+local rate, wheel = Cu.rollrate, Cu.roll
 -- Stiftloch k (0 = aussen ... n-1 = innen): Abstand, Winkel im Rad
 local function hole(r, m, n, k)
   return 0.85 * (r - 1.25 * m) * (1 - k / (n + 0.5)), -k * 40 * pi / 180

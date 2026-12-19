@@ -21,7 +21,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [tikz-solids](tikz-solids/) | 0.1 | Räumliche Körper mit Licht und Schattierung auf Basis von luadraw (nur LuaLaTeX) | pst-solides3d | hhgym-base, luadraw |
 | [tikz-sphere](tikz-sphere/) | 0.1 | Sphärische Geometrie: Groß- und Kleinkreise, Dreiecke, Gradnetze | – | hhgym-base |
 | [tikz-spirograph](tikz-spirograph/) | 0.1 | Spirograph-Kurven (Hypo-, Epi-, Trochoiden) mit Zahnrädern | pst-spirograph | hhgym-base |
-| [hhgym-base](hhgym-base/) | 0.1 | Gemeinsame Basis: TeX-Lua-Brücke mit Cache, gemeinsame Einstellungen (`\hhgymset`: Sprache, Lösungen, Druckstil), Lua-Module für Optionen, Vektoren, komplexe Zahlen, PNG, Astronomie, 3D-Ansicht | – | – |
+| [hhgym-base](hhgym-base/) | 0.1 | Gemeinsame Basis: TeX-Lua-Brücke mit Cache, gemeinsame Einstellungen (`\hhgymset`: Sprache, Lösungen, Druckstil), Lua-Module für Optionen, Vektoren, komplexe Zahlen, PNG, Astronomie, 3D-Ansicht, Kurven | – | – |
 | [hhgym-doc](hhgym-doc/) | 1.1 | Gemeinsames Layout aller Dokumentationen (Klasse tkz-doc) | – | tkz-doc |
 
 Jeder Ordner enthält das Paket (`.sty`, ggf. `.lua` und Datendateien), die

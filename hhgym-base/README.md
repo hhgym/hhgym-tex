@@ -20,6 +20,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-complex.lua` | komplexe Zahlen (Funktionen und Zahlen mit Rechenzeichen für Formeln) |
 | `hhgym-png.lua` | PNG-Dateien schreiben (Farbkarten, Fraktale) |
 | `hhgym-view.lua` | gemeinsame 3D-Ansicht: Blickrichtung aus Azimut und Höhe (Bildachsen rechts/oben/zum Betrachter), Parallel- und Zentralprojektion, Umrechnung der tikz-3dplot-Winkel |
+| `hhgym-curves.lua` | Kurvenkern: ebene Parameterkurven abtasten, Ableitungen, Tangente, Krümmung und Krümmungsmittelpunkt, Evolute, Abschneiden am Rechteck, Rollkurven (Hypo-/Epitrochoiden, Zahnstange); genutzt von tikz-conics und tikz-spirograph, Grundlage für tikz-curves |
 | `hhgym-astro.lua` | Astronomiekern: Julianisches Datum, Kalenderdatum, Sternzeit, Schiefe der Ekliptik, Präzession, Bahnelemente (Standish, JPL) und Planetenorte, Sonnenstand, Bildpunkt der Sonne, Koordinatenumrechnung |
 
 Lua-Module werden in den Rechenkernen mit `require('hhgym-…')` geladen und
