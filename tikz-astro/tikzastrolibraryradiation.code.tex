@@ -1,0 +1,81 @@
+%% tikzastrolibraryradiation.code.tex -- Bibliothek radiation von tikz-astro
+%% Strahlung und Spektroskopie: Planck-Kurven mit Naeherungen, Wien,
+%% Stefan-Boltzmann, Linienprofile, Doppler, Lambert-Beer, zusammengesetzte
+%% Spektren (Kontinuum, Absorptions- und Emissionslinien, SED), Farbbaender,
+%% Farben von Wellenlaengen und Schwarzkoerpern, zweite Achse (Wellenlaenge,
+%% Frequenz, Energie, Wellenzahl). Rechnung in hhgym-radiation.lua;
+%% Liniendaten aus pgf-spectra (NIST, Reader/Corliss).
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{pgf-spectra}
+
+% Argument vor dem Detokenisieren expandieren (z. B. \foreach-Variable)
+\def\astro@estr#1{[==[\detokenize\expandafter{\expanded{#1}}]==]}
+
+% Spektren
+\newcommand\astrospectrum[2]{\astro@register{spec}{#1}{#2}}
+
+% Farbband: \astrospectrumband[TikZ-Optionen]{Spektrum oder Element}{Optionen}
+\pgfqkeys{/astro/band}{
+  width/.store in=\astro@bandw, width=8cm,
+  height/.store in=\astro@bandh, height=0.8cm,
+}
+\newcommand\astrospectrumband[3][]{%
+  \begingroup
+  \def\astro@bandtikz{}%
+  \pgfqkeys{/astro/band}{.unknown/.code={%
+      \edef\astro@tmp{\noexpand\pgfkeyscurrentname=\unexpanded{##1}}%
+      \expandafter\expandafter\expandafter\def\expandafter\expandafter\expandafter\astro@bandtikz
+      \expandafter\expandafter\expandafter{\expandafter\astro@bandtikz\expandafter,\astro@tmp}},
+    #1}%
+  \edef\astro@tmp{\noexpand\begin{tikzpicture}[x=\astro@bandw,y=\astro@bandh,
+    baseline=(current bounding box.center)\unexpanded\expandafter{\astro@bandtikz}]}%
+  \astro@tmp
+  \astro@call{band(\astro@regstr,\astro@str{#2},\astro@str{#3})}%
+  \draw[astro band frame] (0,0) rectangle (1,1);
+  \end{tikzpicture}%
+  \endgroup}
+
+% Werte von Modellen und Spektren
+\newcommand\astroEval[3][]{\begingroup\astro@objopts{#1}%
+  \astro@call{eval(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@mstr\astro@ounit,'')}\endgroup}
+\newcommand\astroEvalRaw[3][]{\begingroup\astro@objopts{#1}%
+  \astro@call{eval(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@mstr\astro@ounit,'raw')}\endgroup}
+\newcommand\astroPeak[3][]{\begingroup\astro@objopts{#1}%
+  \astro@call{peak(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@mstr\astro@ounit,'')}\endgroup}
+\newcommand\astroPeakRaw[3][]{\begingroup\astro@objopts{#1}%
+  \astro@call{peak(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@mstr\astro@ounit,'raw')}\endgroup}
+
+% Liniendaten (pgf-spectra): \astroLineList[Optionen]{Element}
+\newcommand\astroLineEntry[2]{\astro@lsep\num{#1}\def\astro@lsep{, }}
+\newcommand\astroLineList[2][]{\begingroup\def\astro@lsep{}%
+  \astro@call{lines(\astro@str{#2},\astro@str{#1},'list')}\endgroup}
+\newcommand\astroLineCount[2][]{\astro@call{lines(\astro@str{#2},\astro@str{#1},'count')}}
+
+% Farben: \astroBlackbodyColor{T}{Name}, \astroWavelengthColor{lambda}{Name}
+\newcommand\astroBlackbodyColor[2]{%
+  \astro@setlang\hhgym@luacall{tikz-astro}{rgb('blackbody',\astro@estr{#1})}%
+  \edef\astro@tmp{\noexpand\definecolor{#2}{rgb}{\hhgym@result}}\astro@tmp}
+\newcommand\astroWavelengthColor[2]{%
+  \astro@setlang\hhgym@luacall{tikz-astro}{rgb('wavelength',\astro@estr{#1})}%
+  \edef\astro@tmp{\noexpand\definecolor{#2}{rgb}{\hhgym@result}}\astro@tmp}
+
+% zweite Achse: astro spectral ticks={Achseneinheit}{Einheit der Beschriftung}{Werte}
+\pgfplotsset{
+  astro spectral ticks/.code n args={3}{%
+    \astro@setlang
+    \hhgym@luacall{tikz-astro}{ticks(\astro@str{#1},\astro@str{#2},\astro@str{#3})}%
+    \expandafter\pgfkeysalso\expandafter{\hhgym@result}},
+  astro second x axis/.style={axis x line*=top, axis y line=none,
+    xtick pos=right, xticklabel pos=right, ytick=\empty},
+  astro max/.style={mark=*, every mark/.append style={solid, scale=1.1}},
+}
+\tikzset{
+  astro max label/.style={font=\footnotesize, anchor=west, xshift=2pt, inner sep=2pt},
+  astro max line/.style={densely dashed, thin, gray},
+  astro band frame/.style={draw=black, line width=0.4pt},
+  astro band tick/.style={line width=0.4pt},
+  astro band mark/.style={line width=0.4pt},
+  astro band line/.style={line width=1pt},
+  astro band label/.style={font=\scriptsize, inner sep=1.5pt},
+}
+\endinput

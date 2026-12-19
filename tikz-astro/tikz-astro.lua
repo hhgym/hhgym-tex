@@ -11,6 +11,7 @@ local N  = require('hhgym-num')
 local P  = require('hhgym-plot')
 local Mo = require('hhgym-model')
 local AP = require('hhgym-astrophys')
+local RA = require('hhgym-radiation')
 local A = {}
 
 local num = P.num
@@ -27,7 +28,7 @@ local function tr(t, lang) return t and (t[lang] or t.en or t.de) or "" end
 -- Registry
 -----------------------------------------------------------------------------
 local function registry(s)
-  local R = { data = {}, fit = {}, obj = {} }
+  local R = { data = {}, fit = {}, obj = {}, spec = {} }
   s = s or ""
   for entry in (s .. ";;"):gmatch("(.-);;") do
     local kind, name, spec = entry:match("^%s*(%a+):(.-)=(.*)$")
@@ -367,6 +368,21 @@ local function runfit(R, name, refs)
   return out
 end
 
+-- Modell aus model= oder spectrum= (mit part=continuum|transmission|<Nummer>)
+local function getmodel(R, O)
+  if O.map.spectrum then
+    local name = K.trim(O.map.spectrum)
+    local spec = R.spec[name]
+    if not spec then return nil, "Spektrum '" .. name .. "' ist nicht definiert" end
+    local S, e = RA.spectrum(spec)
+    if not S then return nil, "Spektrum " .. name .. ": " .. e end
+    return RA.model(S, name, O.map.part or O.map.component)
+  end
+  local m = Mo.get(K.trim(O.map.model or ""))
+  if not m then return nil, "Modell '" .. tostring(O.map.model) .. "' unbekannt" end
+  return m
+end
+
 -- legend=true|false|Text vereinheitlichen
 local function legopt(v)
   if v == nil or v == true then return v end
@@ -393,8 +409,9 @@ function A.plot(reg, spec, style, lang)
     fitres = res
     m = res.model
   else
-    m = Mo.get(K.trim(O.map.model or ""))
-    if not m then return err("Modell '" .. tostring(O.map.model) .. "' unbekannt") end
+    local e
+    m, e = getmodel(R, O)
+    if not m then return err(e) end
   end
   local xu, yu = units_for(m, O)
   if not xu then return err(yu) end
@@ -437,17 +454,86 @@ function A.plot(reg, spec, style, lang)
       if not Pv then return err(e) end
     end
     local f0 = displayfun(m, Pv, xu, yu)
-    local f = function(x) return scalefac * f0(x) end
+    local ycut = tonumber(O.map["y max"] or "")
+    local f = function(x)
+      local y = scalefac * f0(x)
+      if ycut and y > ycut then return 0 / 0 end
+      return y
+    end
     local leg
     if type(legend) == "string" then leg = legend
     elseif legend == true or (legend == nil and var.vary) then
       if var.vary then leg = legendvalue(m.params[m.pindex[var.vary]], Pv[var.vary], lang)
       elseif fitres then leg = L(lang, "Anpassung", "fit")
-      else leg = tr(m, lang) end
+      else leg = m.label or tr(m, lang) end
+    end
+    if legend == nil and not leg and m.label then leg = m.label end
+    if legend == nil and not leg and m.spectrum and #m.spectrum.comps > 1 and not m.label then
+      leg = L(lang, "Summe", "total")
     end
     if var.vary and type(legend) == "string" then
       leg = legend .. " " .. legendvalue(m.params[m.pindex[var.vary]], Pv[var.vary], lang)
     end
+    -- Zusatz: Farbe des Schwarzkoerpers, sichtbarer Bereich, Maximum
+    local vstyle = style
+    if O.map["blackbody color"] and Pv.T then
+      local col = RA.rgbspec(RA.blackbody_rgb(Pv.T))
+      vstyle = "color=" .. col .. ((style or "") ~= "" and "," .. style or "")
+    end
+    if O.map["visible fill"] then
+      local lf = xu.f / 1e-9            -- Anzeige-x -> nm
+      if not RA.spectral_kind(xu.d) or RA.spectral_kind(xu.d) ~= "length" then
+        return err("visible fill braucht eine Wellenlängenachse")
+      end
+      local op = tonumber(O.map["visible fill"]) or 1
+      local l1, l2 = math.max(380, a * lf), math.min(780, b * lf)
+      local step = 2
+      local l = l1
+      while l < l2 do
+        local lb = math.min(l + step, l2)
+        local xa, xb = l / lf, lb / lf
+        local col = RA.rgbspec(RA.wl_rgb(0.5 * (l + lb)))
+        out[#out + 1] = string.format(
+          "\\addplot[draw=none,fill=%s,fill opacity=%s,forget plot] coordinates {(%s,0) (%s,%s) (%s,%s) (%s,0)} \\closedcycle;",
+          col, num(op), num(xa), num(xa), num(f(xa)), num(xb), num(f(xb)), num(xb))
+        l = lb
+      end
+    end
+    local markmax = O.map["mark max"]
+    local mmark
+    if markmax then
+      local xm, ym
+      if xlog and a > 0 then
+        local t; t, ym = N.argmax(function(u) return f(math.exp(u)) end, math.log(a), math.log(b), 800)
+        xm = math.exp(t)
+      else xm, ym = N.argmax(f, a, b, 600) end
+      local lab = ""
+      if O.map["max label"] then
+        local ml = K.trim(O.map["max label"])
+        local mu = (ml == "true" or ml == "x") and xu.src or ml
+        local uu = U.parse(mu)
+        if not uu or not U.same(uu.d, xu.d) then
+          -- Umrechnung ueber Wellenlaenge/Frequenz/Energie
+          local v2, e2 = RA.spectral(xm, xu.src, mu)
+          if not v2 then return err(e2) end
+          local ks = ({ frequency = "\\nu", length = "\\lambda", energy = "E", wavenumber = "\\tilde\\nu" })[RA.spectral_kind(U.parse(mu).d)]
+          lab = string.format("node[astro max label]{$%s_\\mathrm{max} = \\astroQtyPlain{%s}{%s}$}",
+            ks or "x", string.format("%.4g", v2), U.texunit(mu))
+        else
+          lab = string.format("node[astro max label]{$%s_\\mathrm{max} = \\astroQtyPlain{%s}{%s}$}",
+            m.x.sym or "x", string.format("%.4g", xm * xu.f / uu.f), U.texunit(mu))
+        end
+      end
+      mmark = { x = xm, y = ym }
+      if lab ~= "" then
+        out[#out + 1] = string.format("\\path (axis cs:%s,%s) %s;", num(xm), num(ym), lab)
+      end
+      if O.map["max line"] then
+        out[#out + 1] = string.format("\\draw[astro max line] (axis cs:%s,%s) -- ({axis cs:%s,%s} |- {rel axis cs:0,0});",
+          num(xm), num(ym), num(xm), num(ym))
+      end
+    end
+    local style = vstyle
     if m.valid then
       -- gueltiger Teil normal, ausserhalb gestrichelt (oder weggelassen)
       local okf = function(x)
@@ -496,8 +582,19 @@ function A.plot(reg, spec, style, lang)
           L(lang, "Teil der Kurve ausserhalb des Gueltigkeitsbereichs", "part of the curve outside the range of validity"))
       end
       out[#out + 1] = P.addplot(style, good, leg)
+      if mmark then
+        out[#out + 1] = string.format("\\addplot[astro max,forget plot] coordinates {(%s,%s)};", num(mmark.x), num(mmark.y))
+      end
     else
-      out[#out + 1] = P.addplot(style, P.sample(f, a, b, { n = n, xlog = xlog, ylog = ylog }), leg)
+      local pts = P.sample(f, a, b, { n = n, xlog = xlog, ylog = ylog })
+      local st = style
+      if mmark then
+        local k = #pts + 1
+        for i, p in ipairs(pts) do if p and p[1] > mmark.x then k = i break end end
+        table.insert(pts, k, { mmark.x, mmark.y })
+        st = ((style or "") ~= "" and style .. "," or "") .. "astro max,mark indices={" .. k .. "}"
+      end
+      out[#out + 1] = P.addplot(st, pts, leg)
     end
   end
   return table.concat(out)
@@ -594,8 +691,8 @@ function A.export(reg, file, spec)
   local R = registry(reg)
   local O = K.parse(spec)
   local refs = objects(R)
-  local m = Mo.get(K.trim(O.map.model or ""))
-  if not m then return err("Modell '" .. tostring(O.map.model) .. "' unbekannt") end
+  local m, em = getmodel(R, O)
+  if not m then return err(em) end
   local xu, yu = units_for(m, O)
   if not xu then return err(yu) end
   local Pv, e = Mo.params(m, O.map, refs)
@@ -661,6 +758,233 @@ function A.info(model, what, lang)
     return "\\astroInfoBegin" .. table.concat(t) .. "\\astroInfoEnd"
   end
   return err("Angabe '" .. what .. "' unbekannt")
+end
+
+-----------------------------------------------------------------------------
+-- Strahlung: Werte, Farbband, Farben, zweite Achse
+-----------------------------------------------------------------------------
+-- y-Wert eines Modells/Spektrums an der Stelle x (Text mit Einheit)
+function A.eval(reg, spec, x, unit, raw)
+  local R = registry(reg)
+  local O = K.parse(spec)
+  local m, e = getmodel(R, O)
+  if not m then return err(e) end
+  local Pv, e2 = Mo.params(m, O.map, objects(R))
+  if not Pv then return err(e2) end
+  local xs, ex = U.quantity(x, m.generic and "" or m.x.unit)
+  if not xs then return err(ex) end
+  local y = m.f(xs, Pv)
+  unit = K.trim(unit or "")
+  if unit == "" then unit = m.y.unit or "1" end
+  if m.generic then return raw == "raw" and num(y) or qty(y, "") end
+  local uu, eu = U.parse(unit)
+  if not uu then return err(eu) end
+  if not U.same(uu.d, U.parse(m.y.unit).d) then return err("Einheit " .. unit .. " passt nicht zu " .. m.y.unit) end
+  if raw == "raw" then return num(y / uu.f) end
+  return qty(y / uu.f, uu.tex)
+end
+
+-- Lage (what=x) oder Hoehe (what=y) des Maximums im Bereich from..to
+function A.peak(reg, spec, what, unit, raw)
+  local R = registry(reg)
+  local O = K.parse(spec)
+  local m, e = getmodel(R, O)
+  if not m then return err(e) end
+  local Pv, e2 = Mo.params(m, O.map, objects(R))
+  if not Pv then return err(e2) end
+  local xm, ym
+  if m.peak and not O.map.from then
+    xm = m.peak(Pv); ym = m.f(xm, Pv)
+  else
+    local a = U.quantity(O.map.from or "", m.x.unit)
+    local b = U.quantity(O.map.to or "", m.x.unit)
+    if not (a and b) then return err("from= und to= fehlen") end
+    local f = function(x) return m.f(x, Pv) end
+    if a > 0 and b / a > 50 then
+      local g = function(t) return m.f(math.exp(t), Pv) end
+      local t; t, ym = N.argmax(g, math.log(a), math.log(b), 800)
+      xm = math.exp(t)
+    else xm, ym = N.argmax(f, a, b, 800) end
+  end
+  what = K.trim(what)
+  local v, base = xm, m.x.unit
+  if what == "y" then v, base = ym, m.y.unit end
+  unit = K.trim(unit or "")
+  if unit == "" then unit = base or "1" end
+  local uu, eu = U.parse(unit)
+  if not uu then return err(eu) end
+  local out
+  if U.same(uu.d, U.parse(base).d) then out = v / uu.f
+  else
+    local w, ew = RA.spectral(v, "m", unit)
+    if what ~= "x" or not w then return err(ew or ("Einheit " .. unit .. " passt nicht")) end
+    out = RA.spectral(v / U.parse(base).f, base, unit)
+  end
+  if raw == "raw" then return num(out) end
+  return qty(out, uu.tex)
+end
+
+-- Farbband eines Spektrums (Koordinaten 0..1 in x und y)
+function A.band(reg, name, spec)
+  local R = registry(reg)
+  local O = K.parse(spec)
+  local s = R.spec[K.trim(name)]
+  local S
+  if s then
+    local e
+    S, e = RA.spectrum(s)
+    if not S then return err(e) end
+  else
+    -- Element direkt: \astrospectrumband{H}{emission}
+    local mode = O.map.absorption and "absorption" or "emission"
+    local rest = {}
+    for _, it in ipairs(O.order) do
+      if not ((it.k == "absorption" or it.k == "emission") and it.v == nil) then rest[#rest + 1] = it.raw end
+    end
+    local e
+    S, e = RA.spectrum((mode == "emission" and "continuum=none, emission={" or "continuum=flat, absorption={") ..
+      K.trim(name) .. "}," .. table.concat(rest, ","))
+    if not S then return err(e) end
+  end
+  local a = U.quantity(O.map.from or "380 nm", "nm")
+  local b = U.quantity(O.map.to or "750 nm", "nm")
+  local n = tonumber(O.map.steps) or 600
+  local mode = O.map.brightness
+  if not mode then mode = (#S.absl > 0 and not S.nocont) and "transmission" or "intensity" end
+  local vals, vmax = {}, 0
+  for i = 0, n - 1 do
+    -- jeder Streifen: Extremwert aus 7 Stuetzstellen, damit schmale Linien nicht fehlen
+    local v
+    if mode == "flat" then v = 1
+    else
+      for j = 0, 6 do
+        local l = a + (i + j / 6) * (b - a) / n
+        local w = mode == "transmission" and S.transmission(l) or S.f(l)
+        if v == nil then v = w
+        elseif mode == "transmission" then v = math.min(v, w) else v = math.max(v, w) end
+      end
+    end
+    vals[i] = v
+    if v > vmax then vmax = v end
+  end
+  local g = K.eval(O.map.gamma or "1") or 1
+  local out = {}
+  for i = 0, n - 1 do
+    local l = a + (i + 0.5) * (b - a) / n
+    local r, gg, bb = RA.wl_rgb(l * 1e9)
+    local k = vmax > 0 and (vals[i] / vmax) ^ g or 0
+    if k > 1 then k = 1 end
+    out[#out + 1] = string.format("\\fill[color=%s] (%s,0) rectangle (%s,1);",
+      RA.rgbspec(r * k, gg * k, bb * k), num(i / n), num((i + 1.02) / n))
+  end
+  -- schmale Linien zusaetzlich als Striche (sonst schmaler als ein Streifen)
+  local lg = K.eval(O.map["line gamma"] or "0") or 0
+  if K.bool(O.map.lines, true) then
+    for _, l in ipairs(S.emil) do
+      if l[1] >= a and l[1] <= b then
+        local x = (l[1] - a) / (b - a)
+        local r, gg, bb = RA.wl_rgb(l[1] * 1e9)
+        local k = math.min(1, (l[2] or 1) ^ lg)
+        if S.nocont then
+          out[#out + 1] = string.format("\\draw[astro band line,color=%s] (%s,0) -- (%s,1);",
+            RA.rgbspec(r * k, gg * k, bb * k), num(x), num(x))
+        end
+      end
+    end
+    if mode == "transmission" then
+      for _, l in ipairs(S.absl) do
+        if l[1] >= a and l[1] <= b then
+          local x = (l[1] - a) / (b - a)
+          local d = 1 - S.transmission(l[1])
+          if O.map["line gamma"] then d = math.min(1, (l[2] or 1) ^ lg) end
+          out[#out + 1] = string.format("\\draw[astro band line,black,opacity=%s] (%s,0) -- (%s,1);",
+            num(d), num(x), num(x))
+        end
+      end
+    end
+  end
+  -- Skala
+  if O.map.ticks then
+    for _, t in ipairs(K.splittop(O.map.ticks)) do
+      local tv = tonumber(K.trim(t))
+      if tv then
+        local x = (tv * 1e-9 - a) / (b - a)
+        out[#out + 1] = string.format("\\draw[astro band tick] (%s,0) -- (%s,-0.12) node[below,astro band label]{%s};",
+          num(x), num(x), K.trim(t))
+      end
+    end
+  end
+  if O.map["mark lines"] then
+    for _, list in ipairs({ S.absl, S.emil }) do
+      for _, l in ipairs(list) do
+        if l[1] >= a and l[1] <= b and (l[3] or "") ~= "" then
+          local x = (l[1] - a) / (b - a)
+          out[#out + 1] = string.format("\\draw[astro band mark] (%s,1) -- (%s,1.12) node[above,astro band label]{%s};",
+            num(x), num(x), l[3])
+        end
+      end
+    end
+  end
+  return table.concat(out, "")
+end
+
+-- Liniendaten eines Elements als Text: Wellenlaengen (nm) mit relativer Intensitaet
+function A.lines(el, spec, what)
+  local O = K.parse(spec)
+  local L, e = RA.element_lines(K.trim(el), { data = O.map.data, charge = O.map.charge or "0",
+    imin = K.eval(O.map.Imin or "0") or 0,
+    from = O.map.from and U.quantity(O.map.from, "nm") * 1e9 or 380,
+    to = O.map.to and U.quantity(O.map.to, "nm") * 1e9 or 750 })
+  if not L then return err(e) end
+  if what == "count" then return tostring(#L) end
+  local t = {}
+  for _, l in ipairs(L) do t[#t + 1] = "\\astroLineEntry{" .. string.format("%.2f", l[1]) .. "}{" .. string.format("%.2f", l[2]) .. "}" end
+  return table.concat(t, "")
+end
+
+-- Farben als r,g,b (0..1) fuer \\definecolor
+function A.rgb(kind, v)
+  local r, g, b
+  if kind == "blackbody" then
+    local x, e = U.quantity(v, "K")
+    if not x then return err(e) end
+    r, g, b = RA.blackbody_rgb(x)
+  else
+    local x, e = U.quantity(v, "nm")
+    if not x then return err(e) end
+    r, g, b = RA.wl_rgb(x * 1e9)
+  end
+  return string.format("%.4f,%.4f,%.4f", r, g, b)
+end
+function A.bbcolor(T)
+  local x, e = U.quantity(T, "K")
+  if not x then return err(e) end
+  return RA.rgbspec(RA.blackbody_rgb(x))
+end
+function A.wlcolor(l)
+  local x, e = U.quantity(l, "nm")
+  if not x then return err(e) end
+  return RA.rgbspec(RA.wl_rgb(x * 1e9))
+end
+
+-- Teilstriche einer zweiten Achse: Werte in 'to' an Positionen in 'from'
+function A.ticks(from, to, list)
+  local pos, lab = {}, {}
+  for _, t in ipairs(K.splittop(list)) do
+    t = K.trim(t)
+    local v = tonumber(t)
+    if v then
+      local x, e = RA.spectral(v, to, from)
+      if not x then
+        local uf, ut = U.parse(from), U.parse(to)
+        if uf and ut and U.same(uf.d, ut.d) then x = v * ut.f / uf.f
+        else return err(e) end
+      end
+      pos[#pos + 1] = num(x)
+      lab[#lab + 1] = "\\num{" .. t .. "}"
+    end
+  end
+  return "xtick={" .. table.concat(pos, ",") .. "},xticklabels={" .. table.concat(lab, ",") .. "}"
 end
 
 function A.models()
