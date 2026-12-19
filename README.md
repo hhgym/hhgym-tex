@@ -30,10 +30,12 @@ Quellen und eine README.
 
 Die Dokumentations-PDFs baut GitHub Actions bei jedem Push auf `main`
 automatisch mit LuaLaTeX (Workflow [`docs.yml`](.github/workflows/docs.yml)):
-neu gebaut werden die geänderten Pakete und alle Pakete, die sie laden; die
-fertigen PDFs committet der Workflow ins Repository. Über „Run workflow“ im
-Reiter *Actions* lassen sich alle (oder ausgewählte) Dokumentationen von Hand
-neu bauen.
+neu gebaut werden nur die Pakete, in deren Ordner sich beim Commit etwas
+geändert hat; die fertigen PDFs committet der Workflow ins Repository.
+Pakete, die ein geändertes Paket (z. B. `hhgym-base`) nur laden, werden nicht
+mitgebaut. Steht `[docs all]` in der Commit-Nachricht, werden alle
+Dokumentationen gebaut; über „Run workflow“ im Reiter *Actions* lassen sich
+alle (oder ausgewählte) auch von Hand neu bauen.
 
 ## Installation
 
