@@ -26,8 +26,9 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-num.lua` | Numerik: Nullstellen (Brent), Integrale (Gauss-Kronrod), Differentialgleichungen (Dormand-Prince, Leapfrog), Splines, Spezialfunktionen (erf, Gamma, Bessel, elliptische Integrale nach Carlson, Voigt-Profil, Lambert W), reproduzierbare Zufallszahlen, lineare und nichtlineare Anpassung (Levenberg-Marquardt) |
 | `hhgym-units.lua` | Einheiten und Konstanten: Größen wie `1.2 Msun` oder `70 km/(s Mpc)` lesen, Dimensionsprüfung, Umrechnung, siunitx-Einheiten; Naturkonstanten (CODATA 2018, SI 2019) und Nominalwerte für Sonne, Erde, Jupiter (IAU 2015 B3); Referenzobjekte |
 | `hhgym-plot.lua` | Ausgabe für pgfplots: Funktionen abtasten (auch logarithmisch, mit Lücken an Polstellen), `\addplot`-Koordinaten, Messpunkte mit Fehlerbalken, CSV lesen und schreiben |
-| `hhgym-model.lua` | Modellregister: Modelle mit Parametern, Einheiten, Formel, Art (exakt, Näherung, empirisch), Gültigkeitsbereich und Quelle |
+| `hhgym-model.lua` | Modellregister: Modelle mit Parametern, Einheiten, Formel, Art (exakt, Näherung, empirisch, numerisch), Gültigkeitsbereich und Quelle |
 | `hhgym-astrophys.lua` | Astrophysikalische Grundmodelle (Kepler, Kreisbahn- und Fluchtgeschwindigkeit, Gravitation, Strahlungsfluss, Hubble-Lemaître, Potenzgesetz, Gerade) und abgeleitete Größen von Himmelskörpern |
+| `hhgym-atomic.lua` | Resonanzlinien (λ, f, Γ nach Morton 2003) für 23 Ionen, Optiktiefe aus Säulendichte (Voigt), Äquivalentbreite und Wachstumskurve, Lyman-Kante, diffuse interstellare Bänder, Staubrötung (Cardelli et al. 1989, SMC), mittlere IGM-Absorption |
 | `hhgym-radiation.lua` | Strahlung: Planck (Wellenlänge, Frequenz), Rayleigh-Jeans, Wien, Verschiebungsgesetz, Stefan-Boltzmann, Linienprofile (Gauß, Lorentz, Voigt), Doppler, Lambert-Beer; zusammengesetzte Spektren mit Liniendaten aus pgf-spectra (über kpse); Farben von Wellenlängen und Schwarzkörpern (CIE 1931); Umrechnung Wellenlänge/Frequenz/Energie/Wellenzahl |
 
 Lua-Module werden in den Rechenkernen mit `require('hhgym-…')` geladen und

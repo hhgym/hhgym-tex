@@ -40,7 +40,7 @@ wavenumber. The line data of the elements come from the package
 \radrow{planck-lambda}\radrow{planck-nu}\radrow{rayleigh-jeans-lambda}
 \radrow{rayleigh-jeans-nu}\radrow{wien-lambda}\radrow{wien-nu}
 \radrow{wien-displacement}\radrow{wien-frequency}\radrow{stefan-boltzmann}
-\radrow{luminosity}\radrow{gauss-line}\radrow{lorentz-line}\radrow{voigt-line}
+\radrow{luminosity}\radrow{gauss-line}\radrow{lorentz-line}\radrow{voigt-line}\radrow{curve-of-growth}
 \radrow{doppler-classical}\radrow{doppler-relativistic}\radrow{redshift}
 \radrow{lambert-beer}
 \bottomrule
@@ -517,6 +517,310 @@ the rest frame like this:}
 \end{axis}
 \end{tikzpicture}
 \end{tkzltxexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Absorptionssysteme}\en{Absorption systems}}\label{sec:absorbers}
+\de{Zwischen einer Lichtquelle und uns liegt Gas, das bei seinen
+Resonanzlinien absorbiert. \cs{astrospectrum} kennt drei Arten davon:
+\emph{interstellares} Gas der Milchstraße (bei $z = 0$, also ohne
+Rotverschiebung, auch vor jedem Sternspektrum), \emph{intergalaktisches} Gas
+(Lyman-$\alpha$- und Lyman-$\beta$-Wald, mittlere Absorption bis zum
+Gunn-Peterson-Trog) und \emph{intervenierende} Systeme, also einzelne
+Gaswolken oder Galaxien auf der Sichtlinie mit eigener Rotverschiebung
+$z_\mathrm{abs}$. Ein Absorber wird durch das Ion, die Säulendichte $N$
+(Teilchen pro Fläche entlang der Sichtlinie) und den Dopplerparameter $b$
+beschrieben. Daraus folgt die optische Tiefe jeder Linie
+\[
+  \tau(\lambda) = \tau_0\,H(a,x),\quad
+  \tau_0 = \frac{\sqrt{\pi}\,e^2}{m_e c}\,\frac{f\,\lambda_0\,N}{b}
+  = \num{1.497e-15}\,\frac{N}{\si{cm^{-2}}}\,f\,\frac{\lambda_0}{\si{\angstrom}}\,
+    \frac{\si{km/s}}{b},
+\]
+mit der Voigt-Funktion $H(a,x)$, $x = (\lambda/\lambda_0 - 1)\,c/b$ und dem
+Dämpfungsparameter $a = \Gamma\lambda_0/(4\pi b)$. Bei kleinem $N$ wächst
+die Äquivalentbreite linear mit $N$, dann sättigt die Linie, und ab etwa
+$N \approx \SI{e19}{cm^{-2}}$ (H\,\textsc{i}) bilden sich breite
+Dämpfungsflügel (DLA, gedämpfte Lyman-$\alpha$-Systeme).
+Die Liniendaten von \textsf{pgf-spectra} enthalten keine
+Oszillatorstärken. Für Absorber bringt das Paket deshalb eine eigene Tabelle
+der stärksten Resonanzlinien mit (Vakuumwellenlänge, $f$, $\Gamma$, gerundet
+nach Morton 2003, ApJS 149, 205). Für ein Ion, das dort fehlt, gibt man
+\texttt{lambda}, \texttt{f} und \texttt{gamma} selbst an.}
+\en{Between a light source and us lies gas that absorbs at its resonance
+lines. \cs{astrospectrum} knows three kinds: \emph{interstellar} gas of the
+Milky Way (at $z = 0$, i.\,e.\ not redshifted, also in front of any stellar
+spectrum), \emph{intergalactic} gas (Lyman-$\alpha$ and Lyman-$\beta$ forest,
+mean absorption up to the Gunn--Peterson trough) and \emph{intervening}
+systems, i.\,e.\ single gas clouds or galaxies on the line of sight with
+their own redshift $z_\mathrm{abs}$. An absorber is described by the ion,
+the column density $N$ (particles per area along the line of sight) and the
+Doppler parameter $b$. The optical depth of every line follows as
+\[
+  \tau(\lambda) = \tau_0\,H(a,x),\quad
+  \tau_0 = \frac{\sqrt{\pi}\,e^2}{m_e c}\,\frac{f\,\lambda_0\,N}{b}
+  = \num{1.497e-15}\,\frac{N}{\si{cm^{-2}}}\,f\,\frac{\lambda_0}{\si{\angstrom}}\,
+    \frac{\si{km/s}}{b},
+\]
+with the Voigt function $H(a,x)$, $x = (\lambda/\lambda_0 - 1)\,c/b$ and the
+damping parameter $a = \Gamma\lambda_0/(4\pi b)$. For small $N$ the
+equivalent width grows linearly with $N$, then the line saturates, and from
+about $N \approx \SI{e19}{cm^{-2}}$ (H\,\textsc{i}) broad damping wings
+appear (DLA, damped Lyman-$\alpha$ systems). The line data of
+\textsf{pgf-spectra} contain no oscillator strengths. For absorbers the
+package therefore has its own table of the strongest resonance lines (vacuum
+wavelength, $f$, $\Gamma$, rounded from Morton 2003, ApJS 149, 205). For an
+ion that is missing there, give \texttt{lambda}, \texttt{f} and
+\texttt{gamma} yourself.}
+
+\begin{NewMacroBox}{astrospectrum}{\marg{Name}\marg{absorbers=\{\dots\}, interstellar, \dots}}
+\de{Schlüssel für Absorption. Jeder Eintrag in \texttt{absorbers} steht in
+eigenen Klammern.}
+\en{Keys for absorption. Every entry of \texttt{absorbers} is in its own
+braces.}
+\begin{hhgymTable}
+\OptHead
+\TOline{absorbers}{---}{\de{Liste von Absorbern \texttt{\{\{ion=Mg II, logN=13.8, z=1.21\},\dots\}}}\en{list of absorbers \texttt{\{\{ion=Mg II, logN=13.8, z=1.21\},\dots\}}}}
+\TOline{\quad ion}{H I}{\de{Ion, auch \texttt{MgII}, \texttt{Mg 2}, \texttt{Mg+}}\en{ion, also \texttt{MgII}, \texttt{Mg 2}, \texttt{Mg+}}}
+\TOline{\quad logN}{---}{\de{$\log_{10}$ der Säulendichte in \si{cm^{-2}}}\en{$\log_{10}$ of the column density in \si{cm^{-2}}}}
+\TOline{\quad N}{---}{\de{Säulendichte, z.\,B. \texttt{3e13}, \texttt{3e17 1/m\textasciicircum2} oder als Stoffmenge \texttt{5e-11 mol/cm\textasciicircum2}}\en{column density, e.\,g. \texttt{3e13}, \texttt{3e17 1/m\textasciicircum2} or as amount of substance \texttt{5e-11 mol/cm\textasciicircum2}}}
+\TOline{\quad ew}{---}{\de{statt $N$: Äquivalentbreite der stärksten Linie im Ruhesystem, z.\,B. \texttt{0.5 AA}; $N$ folgt aus der Wachstumskurve}\en{instead of $N$: rest equivalent width of the strongest line, e.\,g. \texttt{0.5 AA}; $N$ follows from the curve of growth}}
+\TOline{\quad columns}{---}{\de{mehrere Ionen mit $\log N$: \texttt{columns=\{C IV=14.2, Si IV=13.5\}}}\en{several ions with $\log N$: \texttt{columns=\{C IV=14.2, Si IV=13.5\}}}}
+\TOline{\quad b}{20 km/s}{\de{Dopplerparameter $b = \sqrt{2kT/m + b_\mathrm{turb}^2}$}\en{Doppler parameter $b = \sqrt{2kT/m + b_\mathrm{turb}^2}$}}
+\TOline{\quad z, v}{\de{$z$ des Spektrums}\en{$z$ of the spectrum}}{\de{Rotverschiebung des Absorbers, \texttt{v} zusätzlich als Geschwindigkeit}\en{redshift of the absorber, \texttt{v} additionally as a velocity}}
+\TOline{\quad lambda, f, gamma}{---}{\de{eigene Linie (Ruhewellenlänge, Oszillatorstärke, $\Gamma$ in \si{s^{-1}})}\en{own line (rest wavelength, oscillator strength, $\Gamma$ in \si{s^{-1}})}}
+\TOline{\quad label}{\de{Ion}\en{ion}}{\de{Beschriftung für \cs{astroAbsorberLabels}}\en{label for \cs{astroAbsorberLabels}}}
+\TOline{interstellar}{---}{\de{\texttt{standard} (Na\,\textsc{i}, Ca\,\textsc{ii}, K\,\textsc{i} mit $N \propto E(B-V)$) oder Liste \texttt{\{Na I=12.5, Ca II=12.8\}}}\en{\texttt{standard} (Na\,\textsc{i}, Ca\,\textsc{ii}, K\,\textsc{i} with $N \propto E(B-V)$) or a list \texttt{\{Na I=12.5, Ca II=12.8\}}}}
+\TOline{interstellar b}{\de{je Ion}\en{per ion}}{\de{Dopplerparameter der interstellaren Linien}\en{Doppler parameter of the interstellar lines}}
+\TOline{dibs}{true}{\de{diffuse interstellare Bänder (4428, 5780, 5797, 6284, 6614\,Å) mit $W \propto E(B-V)$}\en{diffuse interstellar bands (4428, 5780, 5797, 6284, 6614\,Å) with $W \propto E(B-V)$}}
+\TOline{ebv}{---}{\de{Farbexzess $E(B-V)$ der Milchstraße; rötet das Spektrum (und skaliert \texttt{interstellar=standard}, sonst 0.1)}\en{colour excess $E(B-V)$ of the Milky Way; reddens the spectrum (and scales \texttt{interstellar=standard}, otherwise 0.1)}}
+\TOline{dust law, RV}{mw, 3.1}{\de{\texttt{mw} (Cardelli et~al.\ 1989) oder \texttt{smc} ($A_\lambda \propto \lambda^{-1{,}2}$)}\en{\texttt{mw} (Cardelli et~al.\ 1989) or \texttt{smc} ($A_\lambda \propto \lambda^{-1.2}$)}}
+\TOline{reddening}{true}{\de{\texttt{false}: \texttt{ebv} nur für die Linien, ohne Rötung}\en{\texttt{false}: \texttt{ebv} only for the lines, no reddening}}
+\TOline{host ebv, host dust law}{---, smc}{\de{Staub im Wirt bei $z$ des Spektrums}\en{dust in the host at $z$ of the spectrum}}
+\TOline{lyman beta}{true}{\de{Waldwolken absorbieren auch in Ly$\beta$}\en{forest clouds also absorb in Ly$\beta$}}
+\TOline{igm}{none}{\de{\texttt{mean}: mittlere Ly$\alpha$/Ly$\beta$-Absorption $\tau_\mathrm{eff} = 0{,}0018\,(1+z)^{3{,}92}$ (Gunn-Peterson-Trog bei $z \gtrsim 6$)}\en{\texttt{mean}: mean Ly$\alpha$/Ly$\beta$ absorption $\tau_\mathrm{eff} = 0.0018\,(1+z)^{3.92}$ (Gunn--Peterson trough at $z \gtrsim 6$)}}
+\TOline{bal}{---}{\de{BAL-Tröge \texttt{\{v min=3000 km/s, v max=15000 km/s, depth=0.7, ions=\{C IV, Si IV, N V\}\}}}\en{BAL troughs \texttt{\{v min=3000 km/s, v max=15000 km/s, depth=0.7, ions=\{C IV, Si IV, N V\}\}}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Jedes H\,\textsc{i}-System bringt seine Lyman-Serie bis Ly$\vartheta$
+und seine Lyman-Kante mit ($\sigma = \SI{6.3e-18}{cm^2}\,(\lambda/\SI{912}{\angstrom})^3$).
+Ein Quasar bei $z = 2{,}5$ mit einem DLA bei $z = 2{,}2$, einem
+C\,\textsc{iv}/Si\,\textsc{iv}-System bei $z = 2{,}3$, einer Galaxie mit
+Mg\,\textsc{ii} und Fe\,\textsc{ii} bei $z = 1{,}21$ und interstellarem Gas
+der Milchstraße:}
+\en{Every H\,\textsc{i} system comes with its Lyman series up to
+Ly$\vartheta$ and its Lyman limit ($\sigma = \SI{6.3e-18}{cm^2}\,(\lambda/\SI{912}{\angstrom})^3$).
+A quasar at $z = 2.5$ with a DLA at $z = 2.2$, a C\,\textsc{iv}/Si\,\textsc{iv}
+system at $z = 2.3$, a galaxy with Mg\,\textsc{ii} and Fe\,\textsc{ii} at
+$z = 1.21$ and interstellar gas of the Milky Way:}
+\begin{tkzexample}[]
+\astrospectrum{qsoabs}{template=quasar, z=2.5, forest, seed=4,
+  absorbers={{ion=H I, logN=20.6, b=30 km/s, z=2.2},
+    {columns={C IV=14.5, Si IV=13.9}, b=30 km/s, z=2.3},
+    {columns={Mg II=14, Fe II=13.8}, b=25 km/s, z=1.21}},
+  interstellar=standard, ebv=0.15}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=12cm, height=6.5cm, xmin=330, xmax=800,
+    ymin=0, ymax=8, xlabel={\de{beobachtete Wellenlänge}\en{observed
+    wavelength} $\lambda$ in \si{nm}},
+    ylabel={$f_\lambda$ (\de{relativ}\en{relative})}]
+  \addastroplot[astro curve]{spectrum=qsoabs, from=330, to=800,
+    samples=5000, legend=false}
+  \astroAbsorberLabels[which=intervening, show z, y=0.93,
+    min sep=90]{qsoabs}
+  \astroAbsorberLabels[which=ism, y=0.55, min sep=45]{qsoabs}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{astroAbsorberLabels}
+\begin{NewMacroBox}{astroAbsorberLabels}{\oarg{Optionen}\marg{Spektrum}}
+\de{Beschriftet in einer \texttt{axis}-Umgebung die Absorber eines Spektrums
+mit einem Strich und dem Namen des Ions (bei Dubletts an der stärksten
+Linie). Nahe Beschriftungen werden auf mehrere Höhen verteilt. Stile:
+\texttt{astro absorber tick}, \texttt{astro absorber label} und je Art
+\texttt{astro absorber ism}, \texttt{\dots\ dib}, \texttt{\dots\ intervening},
+\texttt{\dots\ bal}.}
+\en{Labels the absorbers of a spectrum inside an \texttt{axis} environment
+with a stroke and the name of the ion (for doublets at the strongest line).
+Labels close together are spread over several heights. Styles:
+\texttt{astro absorber tick}, \texttt{astro absorber label} and per kind
+\texttt{astro absorber ism}, \texttt{\dots\ dib}, \texttt{\dots\ intervening},
+\texttt{\dots\ bal}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{which}{all}{\de{\texttt{all}, \texttt{ism} (mit DIBs), \texttt{dib}, \texttt{intervening}, \texttt{bal}}\en{\texttt{all}, \texttt{ism} (with DIBs), \texttt{dib}, \texttt{intervening}, \texttt{bal}}}
+\TOline{y, length}{0.97, 0.05}{\de{Höhe und Strichlänge relativ zur Achse}\en{height and stroke length relative to the axis}}
+\TOline{min sep, levels}{4, 3}{\de{Abstand in nm, ab dem die nächste Höhe benutzt wird; Anzahl der Höhen}\en{distance in nm below which the next height is used; number of heights}}
+\TOline{show z}{false}{\de{$z$ der intervenierenden Systeme anfügen}\en{append $z$ of the intervening systems}}
+\TOline{frame}{---}{\de{\texttt{rest}: Orte im Ruhesystem des Quasars}\en{\texttt{rest}: positions in the rest frame of the quasar}}
+\TOline{from, to}{---}{\de{nur Absorber in diesem Bereich}\en{only absorbers in this range}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Sättigung des Mg\,\textsc{ii}-Dubletts: Bei kleinem $N$ ist die
+blaue Linie doppelt so tief wie die rote (Verhältnis der $f$-Werte), bei
+großem $N$ sind beide schwarz und werden nur noch breiter.}
+\en{Saturation of the Mg\,\textsc{ii} doublet: for small $N$ the blue line is
+twice as deep as the red one (ratio of the $f$ values), for large $N$ both
+are black and only grow wider.}
+\begin{tkzexample}[]
+\astrospectrum{mg12}{continuum=flat,
+  absorbers={{ion=Mg II, logN=12, b=15 km/s, z=0}}}
+\astrospectrum{mg13}{continuum=flat,
+  absorbers={{ion=Mg II, logN=13, b=15 km/s, z=0}}}
+\astrospectrum{mg14}{continuum=flat,
+  absorbers={{ion=Mg II, logN=14, b=15 km/s, z=0}}}
+\astrospectrum{mg15}{continuum=flat,
+  absorbers={{ion=Mg II, logN=15, b=15 km/s, z=0}}}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=279.4, xmax=280.6,
+    ymin=0, ymax=1.4, xlabel={$\lambda$ in \si{nm}}, ylabel={$I/I_0$},
+    legend pos=north west, legend columns=4]
+  \addastroplot[astro curve]{spectrum=mg12, from=279.4, to=280.6,
+    samples=800, legend=$\log N = 12$}
+  \addastroplot[astro curve]{spectrum=mg13, from=279.4, to=280.6,
+    samples=800, legend=$13$}
+  \addastroplot[astro curve]{spectrum=mg14, from=279.4, to=280.6,
+    samples=800, legend=$14$}
+  \addastroplot[astro curve]{spectrum=mg15, from=279.4, to=280.6,
+    samples=800, legend=$15$}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Gedämpfte Ly$\alpha$-Linien: ab $N \approx \SI{e19}{cm^{-2}}$ bestimmen
+die Dämpfungsflügel die Form.}
+\en{Damped Ly$\alpha$ lines: from $N \approx \SI{e19}{cm^{-2}}$ the damping
+wings determine the shape.}
+\begin{tkzexample}[]
+\astrospectrum{dla18}{continuum=flat, absorbers={{logN=18, b=20 km/s, z=0}}}
+\astrospectrum{dla20}{continuum=flat, absorbers={{logN=20, b=20 km/s, z=0}}}
+\astrospectrum{dla21}{continuum=flat, absorbers={{logN=21, b=20 km/s, z=0}}}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=5cm, xmin=118, xmax=125,
+    ymin=0, ymax=1.4, xlabel={$\lambda$ in \si{nm}}, ylabel={$I/I_0$},
+    legend pos=north west, legend columns=3]
+  \addastroplot[astro curve]{spectrum=dla18, from=118, to=125, samples=700,
+    legend=$10^{18}$}
+  \addastroplot[astro curve]{spectrum=dla20, from=118, to=125, samples=700,
+    legend=$10^{20}$}
+  \addastroplot[astro curve]{spectrum=dla21, from=118, to=125, samples=700,
+    legend=$10^{21}$~\si{cm^{-2}}}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Die Wachstumskurve ist das Modell \texttt{curve-of-growth} mit den
+Parametern \texttt{lambda0}, \texttt{f}, \texttt{gamma} (Vorgabe
+Ly$\alpha$) und \texttt{b}. Die Äquivalentbreite für
+$N = \SI{e14}{cm^{-2}}$ und $b = \SI{30}{km/s}$ ist
+\astroEval{model=curve-of-growth}{1e14 cm^-2}.}
+\en{The curve of growth is the model \texttt{curve-of-growth} with the
+parameters \texttt{lambda0}, \texttt{f}, \texttt{gamma} (default
+Ly$\alpha$) and \texttt{b}. The equivalent width for
+$N = \SI{e14}{cm^{-2}}$ and $b = \SI{30}{km/s}$ is
+\astroEval{model=curve-of-growth}{1e14 cm^-2}.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=10cm, height=6.5cm, xmode=log, ymode=log,
+    xlabel={\astroLabel{curve-of-growth}{x}},
+    ylabel={\astroLabel{curve-of-growth}{y}}, legend pos=north west]
+  \addastroplot[astro curve]{model=curve-of-growth, from=1e11, to=1e22,
+    xlog, samples=90, b=10 km/s, legend=$b = \SI{10}{km/s}$}
+  \addastroplot[astro curve]{model=curve-of-growth, from=1e11, to=1e22,
+    xlog, samples=90, b=40 km/s, legend=$b = \SI{40}{km/s}$}
+  \node[font=\small, rotate=38] at (axis cs:3e12,0.03) {linear};
+  \node[font=\small] at (axis cs:3e16,0.6) {\de{gesättigt}\en{saturated}};
+  \node[font=\small, rotate=30] at (axis cs:3e20,4)
+    {\de{gedämpft}\en{damped}};
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Intergalaktisches Gas bei hoher Rotverschiebung: Mit \texttt{igm=mean}
+verschluckt der Wald bei $z = 6{,}3$ fast alles Licht blauwärts von
+Ly$\alpha$ (Gunn-Peterson-Trog). Darunter ein BAL-Quasar mit breiten,
+blauverschobenen Trögen und Staub im Wirt:}
+\en{Intergalactic gas at high redshift: with \texttt{igm=mean} the forest at
+$z = 6.3$ swallows almost all light bluewards of Ly$\alpha$ (Gunn--Peterson
+trough). Below it a BAL quasar with broad, blueshifted troughs and dust in
+the host:}
+\begin{tkzexample}[]
+\astrospectrum{qso63}{template=quasar, z=6.3, igm=mean, forest, seed=2,
+  forest density=3}
+\astrospectrum{bal}{template=quasar, z=2.0,
+  bal={v min=4000 km/s, v max=16000 km/s, depth=0.85}, host ebv=0.05}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=12cm, height=4.5cm, xmin=700, xmax=1100,
+    ymin=0, xlabel={$\lambda$ in \si{nm}}, ylabel={$f_\lambda$}]
+  \addastroplot[astro curve]{spectrum=qso63, from=700, to=1100,
+    samples=3000, legend=false}
+\end{axis}
+\begin{axis}[astro axis, yshift=-5.5cm, width=12cm, height=4.5cm,
+    xmin=330, xmax=650,
+    ymin=0, xlabel={$\lambda$ in \si{nm}}, ylabel={$f_\lambda$}]
+  \addastroplot[astro curve]{spectrum=bal, from=330, to=650,
+    samples=2000, legend=false}
+  \astroAbsorberLabels[which=bal, y=0.9]{bal}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Interstellare Absorption vor einem Stern: Na\,\textsc{i}~D und
+DIBs werden mit $E(B-V)$ stärker, und der Staub rötet das ganze Spektrum.
+Die Linien bleiben fest stehen, wenn sich der Stern bewegt.}
+\en{Interstellar absorption in front of a star: Na\,\textsc{i}~D and the DIBs
+grow with $E(B-V)$, and the dust reddens the whole spectrum. The lines stay
+fixed when the star moves.}
+\begin{tkzexample}[]
+\astrospectrum{star0}{T=15000 K, absorption={He}, Imin=0.3, width=0.4 nm}
+\astrospectrum{star1}{T=15000 K, absorption={He}, Imin=0.3, width=0.4 nm,
+  v=60 km/s, interstellar=standard, ebv=0.5}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=12cm, height=5cm, xmin=560, xmax=680,
+    ymin=0, xlabel={$\lambda$ in \si{nm}},
+    ylabel={\astroLabel[short]{planck-lambda}{y}}, legend columns=2,
+    legend style={at={(0.5,1.03)}, anchor=south}]
+  \addastroplot[astro curve]{spectrum=star0, from=560, to=680,
+    samples=2500, legend=$E(B-V)=0$}
+  \addastroplot[astro curve]{spectrum=star1, from=560, to=680,
+    samples=2500, legend=\de{$E(B-V)=0{,}5$ und $v=\SI{60}{km/s}$}\en{$E(B-V)=0.5$ and $v=\SI{60}{km/s}$}}
+  \astroAbsorberLabels[which=ism, y=0.45, min sep=12]{star1}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{astroIonTableRows}
+\begin{NewMacroBox}{astroIonTableRows}{\oarg{Ionen}}
+\de{Gibt die Zeilen der Atomdatentabelle für eine \texttt{tabular} aus
+(Ion, $\lambda_0$ in Å, $f$, $\Gamma$ in \si{s^{-1}}); ohne Argument alle
+Ionen.}
+\en{Writes the rows of the atomic data table for a \texttt{tabular} (ion,
+$\lambda_0$ in Å, $f$, $\Gamma$ in \si{s^{-1}}); without argument all ions.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tabular}{lrrr}
+\toprule Ion & $\lambda_0$/Å & $f$ & $\Gamma$/\si{s^{-1}}\\ \midrule
+\astroIonTableRows[C IV, Mg II, Na I, Ca II]
+\bottomrule
+\end{tabular}
+\end{tkzexample}
+
+\de{Enthalten sind H\,\textsc{i} (Ly$\alpha$ bis Ly$\vartheta$),
+C\,\textsc{ii}, C\,\textsc{iii}, C\,\textsc{iv}, N\,\textsc{v},
+O\,\textsc{i}, O\,\textsc{vi}, Na\,\textsc{i}, Mg\,\textsc{i},
+Mg\,\textsc{ii}, Al\,\textsc{ii}, Al\,\textsc{iii}, Si\,\textsc{ii},
+Si\,\textsc{iii}, Si\,\textsc{iv}, S\,\textsc{ii}, K\,\textsc{i},
+Ca\,\textsc{ii}, Ti\,\textsc{ii}, Cr\,\textsc{ii}, Fe\,\textsc{ii},
+Ni\,\textsc{ii} und Zn\,\textsc{ii}.}
+\en{Included are H\,\textsc{i} (Ly$\alpha$ to Ly$\vartheta$),
+C\,\textsc{ii}, C\,\textsc{iii}, C\,\textsc{iv}, N\,\textsc{v},
+O\,\textsc{i}, O\,\textsc{vi}, Na\,\textsc{i}, Mg\,\textsc{i},
+Mg\,\textsc{ii}, Al\,\textsc{ii}, Al\,\textsc{iii}, Si\,\textsc{ii},
+Si\,\textsc{iii}, Si\,\textsc{iv}, S\,\textsc{ii}, K\,\textsc{i},
+Ca\,\textsc{ii}, Ti\,\textsc{ii}, Cr\,\textsc{ii}, Fe\,\textsc{ii},
+Ni\,\textsc{ii} and Zn\,\textsc{ii}.}
 
 %----------------------------------------------------------------------
 \subsection{\de{Farbbänder}\en{Colour bands}}

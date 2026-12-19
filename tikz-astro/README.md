@@ -1,4 +1,4 @@
-# tikz-astro 0.3
+# tikz-astro 0.4
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -19,7 +19,11 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   Gültigkeitsbereich, Wien, Stefan-Boltzmann, Linienprofile (Gauß, Lorentz,
   Voigt), Doppler, Lambert-Beer, zusammengesetzte Spektren mit Absorptions-
   und Emissionslinien (Daten aus pgf-spectra) und SED, Quasarspektren
-  (Vorlage nach dem SDSS-Komposit, Lyman-α-Wald, Ruhesystem-Achse), Farbbänder, Farben von
+  (Vorlage nach dem SDSS-Komposit, Lyman-α-Wald, Ruhesystem-Achse),
+  Absorptionssysteme (interstellar mit DIBs und Staubrötung, intergalaktisch
+  bis zum Gunn-Peterson-Trog, intervenierend mit eigenem z, beliebige Ionen
+  mit Säulendichte, DLA, BAL-Tröge; Atomdaten nach Morton 2003),
+  Wachstumskurve, Farbbänder, Farben von
   Schwarzkörpern, zweite Achse in Frequenz, Energie oder Wellenzahl
 
 ```latex

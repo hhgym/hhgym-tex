@@ -946,6 +946,68 @@ function A.lines(el, spec, what)
   return table.concat(t, "")
 end
 
+-- Beschriftung der Absorptionssysteme eines Spektrums in einem pgfplots-Achsensystem
+-- spec: which=all|ism|intervening|bal|dib, frame=rest, y=0.97, length=0.05,
+--       min sep=4 (nm), levels=3, show z, from=, to=
+local AT = require('hhgym-atomic')
+function A.abslabels(reg, name, spec)
+  local R = registry(reg)
+  local s = R.spec[K.trim(name)]
+  if not s then return err("Spektrum '" .. name .. "' unbekannt") end
+  local S, e = RA.spectrum(s)
+  if not S then return err(e) end
+  local O = K.parse(spec)
+  local mm = O.map
+  local which = mm.which and K.trim(mm.which) or "all"
+  local rest = mm.frame and K.trim(mm.frame) == "rest"
+  local y = K.eval(mm.y or "0.97") or 0.97
+  local len = K.eval(mm.length or "0.05") or 0.05
+  local sep = K.eval(mm["min sep"] or "4") or 4
+  local nlev = tonumber(mm.levels) or 3
+  local showz = K.bool(mm["show z"], false)
+  local a = mm.from and U.quantity(mm.from, "nm") * 1e9 or -1e99
+  local b = mm.to and U.quantity(mm.to, "nm") * 1e9 or 1e99
+  local L = {}
+  for _, l in ipairs(S.syslabels) do
+    local kind = l[4] == "DIB" and "dib" or (l[2]:match("^BAL") and "bal") or (l[3] == 0 and "ism") or "intervening"
+    if which == "all" or which == kind or (which == "ism" and kind == "dib") then
+      local x = l[1] * 1e9
+      if rest then x = x / (1 + S.z) end
+      if x >= a and x <= b then L[#L + 1] = { x, l[2], l[3], kind } end
+    end
+  end
+  table.sort(L, function(p, q) return p[1] < q[1] end)
+  local out, lev, last = {}, 0, -1e99
+  for _, l in ipairs(L) do
+    if l[1] - last < sep then lev = (lev + 1) % nlev else lev = 0 end
+    last = l[1]
+    local y1 = y - lev * 2.2 * len
+    local lab = l[2]
+    if showz and l[4] == "intervening" then lab = lab .. "\\,{\\scriptsize($z=" .. num(l[3]) .. "$)}" end
+    out[#out + 1] = string.format("\\draw[astro absorber tick,astro absorber %s] ({axis cs:%s,0}|-{rel axis cs:0,%s}) -- ({axis cs:%s,0}|-{rel axis cs:0,%s}) node[astro absorber label]{%s};",
+      l[4], num(l[1]), num(y1 - len), num(l[1]), num(y1), lab)
+  end
+  return table.concat(out, "")
+end
+-- Tabelle der Resonanzlinien (Zeilen fuer tabular): Ion & lambda & f & Gamma
+function A.iontable(list)
+  local names = AT.ion_order
+  if list and K.trim(list) ~= "" then
+    names = {}
+    for _, n in ipairs(K.splittop(list)) do names[#names + 1] = AT.ionname(n) end
+  end
+  local rows = {}
+  for _, n in ipairs(names) do
+    local Ls = AT.ions[n]
+    if not Ls then return err("Ion '" .. n .. "' unbekannt") end
+    for i, l in ipairs(Ls) do
+      rows[#rows + 1] = (i == 1 and AT.ionlabel(n) or "") .. " & \\num{" .. string.format("%.2f", l[1]) ..
+        "} & \\num{" .. string.format("%.4g", l[2]) .. "} & \\num{" .. string.format("%.3e", l[3]) .. "}\\\\"
+    end
+  end
+  return table.concat(rows, "")
+end
+
 -- Farben als r,g,b (0..1) fuer \\definecolor
 function A.rgb(kind, v)
   local r, g, b

@@ -25,6 +25,7 @@ local kinds = {
   exact = { de = "exaktes Gesetz", en = "exact law" },
   approx = { de = "Näherung", en = "approximation" },
   empirical = { de = "empirische Beziehung", en = "empirical relation" },
+  numeric = { de = "numerische Rechnung", en = "numerical computation" },
 }
 Mo.kinds = kinds
 

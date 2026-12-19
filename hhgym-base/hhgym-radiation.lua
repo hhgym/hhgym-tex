@@ -11,6 +11,7 @@ local U  = require('hhgym-units')
 local N  = require('hhgym-num')
 local K  = require('hhgym-base')
 local Mo = require('hhgym-model')
+local AT = require('hhgym-atomic')
 
 local exp, log, sqrt, pi, abs = math.exp, math.log, math.sqrt, math.pi, math.abs
 local c, h, kB = U.const.c.value, U.const.h.value, U.const.kB.value
@@ -438,6 +439,177 @@ function R.spectrum(spec)
         S.forest[#S.forest + 1] = { LYA * (1 + za), t0, fw }
       end
     end
+    -- Ly-beta-Wald: jeder Absorber des Waldes absorbiert auch in Ly beta
+    local LYB = 102.57223e-9
+    if forest and K.bool(m["lyman beta"], true) then
+      local n = #S.forest
+      for i = 1, n do
+        local a = S.forest[i]
+        S.forest[#S.forest + 1] = { a[1] / LYA * LYB, a[2] * 0.1602, a[3] }
+      end
+    end
+    -- Absorptionssysteme: Linien mit Saeulendichte (Voigt, Atomdaten nach Morton 2003)
+    S.sys, S.syslabels, S.smooth = {}, {}, {}
+    local function addion(ion, Ncm, b, zs, label, custom)
+      local lines = custom or AT.ions[ion]
+      if not lines then
+        error("Ion '" .. ion .. "' nicht in der Tabelle; lambda=, f= (und gamma=) angeben", 0)
+      end
+      local best, bl
+      for _, L in ipairs(lines) do
+        local lam0 = L[1] * 1e-10 * (1 + zs)
+        local t0 = AT.tau0(Ncm, L[2], L[1], b / 1e3)
+        local a = AT.a(L[3] or 0, L[1], b / 1e3)
+        S.sys[#S.sys + 1] = { lam0, t0, a, b, AT.reach(t0, a, 1e-4) }
+        if not best or L[2] * L[1] > best then best, bl = L[2] * L[1], lam0 end
+      end
+      S.syslabels[#S.syslabels + 1] = { bl, label or AT.ionlabel(ion), zs, ion, log(Ncm) / log(10) }
+      if ion == "H I" then
+        S.smooth[#S.smooth + 1] = function(lam)
+          return AT.tau_lyman_limit(Ncm, lam / (1 + zs) * 1e10)
+        end
+      end
+    end
+    local function colN(Om, ion, custom, b)
+      local mm = Om.map
+      if mm.logN then return 10 ^ (K.eval(mm.logN) or 0) end
+      if mm.N then
+        local sN = K.trim(mm.N)
+        local num, rest = sN:match("^(%S+)%s*(.*)$")
+        if rest == "" then return tonumber(num) end
+        return q(sN, "1/cm^2") * 1e-4
+      end
+      if mm.ew then
+        local lines = custom or AT.ions[ion]
+        if not lines then error("Ion '" .. ion .. "' unbekannt", 0) end
+        local L = lines[1]
+        for _, x in ipairs(lines) do if x[2] * x[1] > L[2] * L[1] then L = x end end
+        local W = q(mm.ew, "AA") * 1e10
+        local Nc = AT.column_from_ew(W / L[1], L[2], L[1], L[3] or 0, b / 1e3)
+        if not Nc then error("Aequivalentbreite " .. mm.ew .. " ist fuer " .. ion .. " nicht erreichbar", 0) end
+        return Nc
+      end
+      error("Absorber " .. ion .. ": logN=, N= oder ew= fehlt", 0)
+    end
+    if m.absorbers then
+      local alist = K.trim(m.absorbers)
+      -- ein einzelner Absorber verliert beim Einlesen seine Klammern
+      local items = alist:sub(1, 1) == "{" and K.splittop(alist) or { alist }
+      for _, as in ipairs(items) do
+        as = K.trim(K.stripbraces(K.trim(as)))
+        if as ~= "" then
+          local Oa = K.parse(as)
+          local ma = Oa.map
+          local zs = ma.z and (K.eval(ma.z) or 0) or z
+          if ma.v then zs = (1 + zs) * (1 + R.z_of_v(q(ma.v, "km/s"))) - 1 end
+          local b = q(ma.b or "20 km/s", "km/s")
+          if ma.columns then
+            local Oc = K.parse(K.stripbraces(K.trim(ma.columns)))
+            for _, it in ipairs(Oc.order) do
+              local ion = AT.ionname(it.k)
+              addion(ion, 10 ^ (K.eval(it.v or "0") or 0), b, zs)
+            end
+          else
+            local ion = AT.ionname(ma.ion or "H I")
+            local custom
+            if ma.lambda then
+              custom = { { q(ma.lambda, "nm") * 1e10, K.eval(ma.f or "0.5") or 0.5,
+                ma.gamma and q(ma.gamma, "1/s") or 0 } }
+            end
+            addion(ion, colN(Oa, ion, custom, b), b, zs, ma.label, custom)
+          end
+        end
+      end
+    end
+    -- interstellares Medium der Milchstrasse (z = 0)
+    local ebv = m.ebv and (K.eval(m.ebv) or 0) or nil
+    if m.interstellar then
+      local ism = K.trim(K.stripbraces(K.trim(m.interstellar)))
+      local e = ebv or 0.1
+      local bism = m["interstellar b"] and q(m["interstellar b"], "km/s") or nil
+      if ism == "standard" or ism == "true" or ism == "" then
+        for _, it in ipairs(AT.ism_standard) do
+          addion(it[1], 10 ^ (it[2] + log(math.max(e, 1e-6) / 0.1) / log(10)), bism or it[3] * 1e3, 0)
+        end
+      else
+        local Oc = K.parse(ism)
+        for _, it in ipairs(Oc.order) do
+          local ion = AT.ionname(it.k)
+          addion(ion, 10 ^ (K.eval(it.v or "0") or 0), bism or 5e3, 0)
+        end
+      end
+      if K.bool(m.dibs, true) then
+        for _, d in ipairs(AT.dibs) do
+          local l0, w = d[1] * 1e-10, d[2] * 1e-10
+          local W = d[3] * e * 1e-10
+          local t0 = W / (1.0645 * w)       -- schwache Baender: Tiefe ~ W/(1.06 FWHM)
+          S.smooth[#S.smooth + 1] = function(lam)
+            local dd = lam - l0
+            if abs(dd) > 6 * w then return 0 end
+            return t0 * R.gauss_profile(dd, w)
+          end
+          S.syslabels[#S.syslabels + 1] = { l0, "DIB " .. d[4], 0, "DIB", nil }
+        end
+      end
+    end
+    -- mittlere Absorption des IGM (Gunn-Peterson-Trog bei hohem z)
+    local igm = m.igm and K.trim(m.igm) or (K.bool(m["gunn peterson"], false) and "mean" or "none")
+    if igm == "mean" and z > 0 then
+      S.smooth[#S.smooth + 1] = function(lam)
+        local t = 0
+        local za = lam / LYA - 1
+        if za < z and za > 0 then t = t + AT.tau_eff_lya(za) end
+        local zb = lam / LYB - 1
+        if zb < z and zb > 0 then t = t + 0.1602 * AT.tau_eff_lya(zb) end
+        return t
+      end
+    end
+    -- BAL-Troege: breite, blauverschobene Absorption der Resonanzlinien
+    if m.bal then
+      local Ob = K.parse(K.stripbraces(K.trim(m.bal)))
+      local mb = Ob.map
+      local v1 = q(mb["v min"] or "3000 km/s", "km/s")
+      local v2 = q(mb["v max"] or "15000 km/s", "km/s")
+      local dep = K.eval(mb.depth or "0.7") or 0.7
+      if dep >= 1 then dep = 0.999 end
+      local tmax = -log(1 - dep)
+      local soft = 0.1 * (v2 - v1)
+      local ions = mb.ions and K.splittop(K.stripbraces(K.trim(mb.ions))) or { "C IV", "Si IV", "N V" }
+      for _, ion in ipairs(ions) do
+        ion = AT.ionname(ion)
+        local L = AT.ions[ion]
+        if not L then error("BAL: Ion '" .. ion .. "' unbekannt", 0) end
+        local l0 = 0
+        for _, x in ipairs(L) do l0 = l0 + x[1] end
+        l0 = l0 / #L * 1e-10 * (1 + z)
+        S.smooth[#S.smooth + 1] = function(lam)
+          local v = (1 - lam / l0) * c
+          if v < v1 - 3 * soft or v > v2 + 3 * soft then return 0 end
+          local s1 = 1 / (1 + exp(-(v - v1) / (0.3 * soft)))
+          local s2 = 1 / (1 + exp((v - v2) / (0.3 * soft)))
+          return tmax * s1 * s2
+        end
+        S.syslabels[#S.syslabels + 1] = { l0 * (1 - 0.5 * (v1 + v2) / c), "BAL " .. AT.ionlabel(ion), z, ion, nil }
+      end
+    end
+    -- Staubroetung: Milchstrasse (ebv, z = 0) und Wirt (host ebv, bei z)
+    local dust = {}
+    if ebv and ebv > 0 and K.bool(m.reddening, true) then
+      local law = m["dust law"] and K.trim(m["dust law"]) or "mw"
+      local RV = K.eval(m.RV or "3.1") or 3.1
+      dust[#dust + 1] = function(lam) return ebv * AT.extinction(lam, law, RV) end
+    end
+    if m["host ebv"] then
+      local he = K.eval(m["host ebv"]) or 0
+      local law = m["host dust law"] and K.trim(m["host dust law"]) or "smc"
+      dust[#dust + 1] = function(lam) return he * AT.extinction(lam / (1 + z), law, 3.1) end
+    end
+    S.dust = function(lam)
+      if #dust == 0 then return 1 end
+      local A = 0
+      for _, f in ipairs(dust) do A = A + f(lam) end
+      return 10 ^ (-0.4 * A)
+    end
     local tauLL = K.eval(m["lyman limit"] or (forest and "2" or "0")) or 0
     local lamLL = LYLIM * (1 + z)
     local tau = function(I) return -log(1 - depth * I) end
@@ -462,15 +634,25 @@ function R.spectrum(spec)
         if abs(d) < 8 * w then t = t + a[2] * R.gauss_profile(d, w) end
       end
       if tauLL > 0 and lam < lamLL then t = t + tauLL * (lam / lamLL) ^ 3 end
-      if t == 0 then return 1 end
-      return exp(-t)
+      for _, L in ipairs(S.sys) do
+        local x = (lam / L[1] - 1) * c / L[4]
+        if abs(x) < L[5] then t = t + L[2] * AT.H(L[3], x) end
+      end
+      for _, f in ipairs(S.smooth) do t = t + f(lam) end
+      local D = S.dust(lam)
+      if t == 0 then return D end
+      return exp(-t) * D
     end
     S.f = function(lam)
       local C = cont(lam)
-      local I = C * S.transmission(lam)
+      local T = S.transmission(lam)
+      local I = C * T
       if #S.emil > 0 then
         local ref = nocont and 1 or C
-        I = I + ref * strength * sumprof(S.emil, lam, function(x) return x end)
+        local D = S.dust(lam)
+        -- Emission liegt hinter den Absorbern: auch sie wird geschwaecht
+        local Tl = D > 0 and T / D or 0
+        I = I + ref * strength * sumprof(S.emil, lam, function(x) return x end) * (shiftcont and Tl or 1) * D
       end
       return I
     end
@@ -621,6 +803,25 @@ Mo.register{
     { "lorentz", "0.1 nm", sym = "\\Delta\\lambda_\\mathrm{L}", de = "Lorentz-Halbwertsbreite", en = "Lorentzian FWHM" } },
   f = function(l, P) return R.voigt_profile(l - P.lambda0, P.fwhm, P.lorentz) end,
   formula = "\\phi = (G * L)(\\lambda-\\lambda_0)", ref = "Voigt (1912), Humlíček (1982)",
+}
+-- Wachstumskurve: Aequivalentbreite einer Absorptionslinie ueber der Saeulendichte
+Mo.register{
+  name = "curve-of-growth", aliases = { "cog" }, kind = "numeric",
+  de = "Wachstumskurve einer Absorptionslinie (Voigt)", en = "curve of growth of an absorption line (Voigt)",
+  x = { sym = "N", unit = "1/cm^2", de = "Säulendichte", en = "column density" },
+  y = { sym = "W_\\lambda", unit = "AA", de = "Äquivalentbreite", en = "equivalent width" },
+  params = {
+    { "lambda0", "1215.67 AA", sym = "\\lambda_0", de = "Ruhewellenlänge", en = "rest wavelength" },
+    { "f", "0.4164", sym = "f", de = "Oszillatorstärke", en = "oscillator strength" },
+    { "gamma", "6.265e8 1/s", sym = "\\Gamma", de = "Dämpfungskonstante", en = "damping constant" },
+    { "b", "30 km/s", sym = "b", de = "Dopplerparameter", en = "Doppler parameter" },
+  },
+  f = function(Nsi, P)
+    local lamA = P.lambda0 * 1e10
+    return AT.ew_rel(Nsi * 1e-4, P.f, lamA, P.gamma, P.b / 1e3) * P.lambda0
+  end,
+  formula = "W_\\lambda = \\lambda_0\\,\\frac{b}{c}\\int\\bigl(1-e^{-\\tau_0 H(a,x)}\\bigr)\\,\\mathrm{d}x",
+  ref = "Spitzer (1978); Atomdaten Morton (2003)",
 }
 Mo.register{
   name = "doppler-classical", aliases = { "doppler" }, kind = "approx",
