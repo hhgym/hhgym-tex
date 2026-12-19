@@ -1,4 +1,4 @@
-# tikz-astro 0.2
+# tikz-astro 0.3
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -18,7 +18,8 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   Maximum und sichtbarem Bereich, Rayleigh-Jeans und Wien mit
   Gültigkeitsbereich, Wien, Stefan-Boltzmann, Linienprofile (Gauß, Lorentz,
   Voigt), Doppler, Lambert-Beer, zusammengesetzte Spektren mit Absorptions-
-  und Emissionslinien (Daten aus pgf-spectra) und SED, Farbbänder, Farben von
+  und Emissionslinien (Daten aus pgf-spectra) und SED, Quasarspektren
+  (Vorlage nach dem SDSS-Komposit, Lyman-α-Wald, Ruhesystem-Achse), Farbbänder, Farben von
   Schwarzkörpern, zweite Achse in Frequenz, Energie oder Wellenzahl
 
 ```latex

@@ -330,7 +330,9 @@ teaching, not a radiative transfer calculation. It is drawn with
 \TOline{data}{NIST}{\de{\texttt{NIST} oder \texttt{LSE} (Reader und Corliss)}\en{\texttt{NIST} or \texttt{LSE} (Reader and Corliss)}}
 \TOline{lines from, lines to}{300 nm, 1100 nm}{\de{Bereich für die Auswahl und Normierung der Linien}\en{range for selecting and normalising the lines}}
 \TOline{z, v}{0}{\de{Rotverschiebung oder Radialgeschwindigkeit (relativistisch) der Linien}\en{redshift or radial velocity (relativistic) of the lines}}
-\TOline{shift continuum}{false}{\de{auch das Kontinuum verschieben}\en{shift the continuum too}}
+\TOline{shift continuum}{false}{\de{auch das Kontinuum verschieben (bei \texttt{template=quasar} von selbst)}\en{shift the continuum too (automatic with \texttt{template=quasar})}}
+\TOline{velocity width}{---}{\de{Halbwertsbreite als Geschwindigkeit, z.\,B. \texttt{3000 km/s} (statt \texttt{width})}\en{full width as a velocity, e.\,g. \texttt{3000 km/s} (instead of \texttt{width})}}
+\TOline{template}{---}{\de{\texttt{quasar}: Vorlage für Quasarspektren (Abschnitt~\ref{sec:quasar})}\en{\texttt{quasar}: template for quasar spectra (section~\ref{sec:quasar})}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
@@ -375,6 +377,146 @@ total curve is called “total”.}
 \end{axis}
 \end{tikzpicture}
 \end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Quasarspektren}\en{Quasar spectra}}\label{sec:quasar}
+\de{Mit \texttt{template=quasar} entsteht ein typisches Quasarspektrum: ein
+Potenzgesetz-Kontinuum $f_\lambda \propto \lambda^{-1{,}56}$ (ab \SI{500}{nm}
+$\lambda^{0{,}45}$ durch die Wirtsgalaxie, normiert auf~1 bei
+\SI{145}{nm} im Ruhesystem) mit den breiten Emissionslinien Ly$\alpha$,
+N\,\textsc{v}, Si\,\textsc{iv}, C\,\textsc{iv}, C\,\textsc{iii}],
+Mg\,\textsc{ii}, H$\beta$, H$\alpha$ und den schmalen verbotenen Linien
+[O\,\textsc{ii}], [Ne\,\textsc{iii}], [O\,\textsc{iii}]. Ruhewellenlängen und
+Äquivalentbreiten sind Richtwerte, angelehnt an das SDSS-Komposit von
+Vanden Berk et~al.\ (2001). Die Breite der Linien gibt man als
+Geschwindigkeit an; sie wächst deshalb mit der Wellenlänge. Mit
+\texttt{forest} kommt der Lyman-$\alpha$-Wald dazu: zufällige, mit
+\texttt{seed} reproduzierbare Wasserstoffwolken zwischen Beobachter und
+Quasar, deren Anzahl pro Rotverschiebungsintervall wie $(1+z)^{2{,}47}$
+steigt, und die Lyman-Kante bei \SI{91.2}{nm}~$\cdot(1+z)$.
+Die Liniendaten von \textsf{pgf-spectra} reichen für Quasare nur zum Teil:
+NIST enthält nur neutrale und einfach ionisierte Atome (etwa
+\SIrange{23}{3600}{nm}), \texttt{data=LSE} auch höhere Ionisationsstufen
+wie C\,\textsc{iv} (etwa \SI{3.5}{nm} bis \SI{12}{\micro m}); verbotene Linien
+fehlen in beiden. Deshalb bringt die Vorlage eine eigene Linienliste mit.}
+\en{With \texttt{template=quasar} you get a typical quasar spectrum: a
+power-law continuum $f_\lambda \propto \lambda^{-1.56}$ (from \SI{500}{nm}
+$\lambda^{0.45}$ because of the host galaxy, normalised to~1 at
+\SI{145}{nm} in the rest frame) with the broad emission lines Ly$\alpha$,
+N\,\textsc{v}, Si\,\textsc{iv}, C\,\textsc{iv}, C\,\textsc{iii}],
+Mg\,\textsc{ii}, H$\beta$, H$\alpha$ and the narrow forbidden lines
+[O\,\textsc{ii}], [Ne\,\textsc{iii}], [O\,\textsc{iii}]. Rest wavelengths
+and equivalent widths are typical values based on the SDSS composite by
+Vanden Berk et~al.\ (2001). The line width is given as a velocity, so it
+grows with wavelength. With \texttt{forest} the Lyman-$\alpha$ forest is
+added: random hydrogen clouds between observer and quasar, reproducible
+with \texttt{seed}, whose number per redshift interval grows like
+$(1+z)^{2.47}$, and the Lyman limit at \SI{91.2}{nm}~$\cdot(1+z)$.
+The line data of \textsf{pgf-spectra} only partly suffice for quasars: NIST
+contains only neutral and singly ionised atoms (about
+\SIrange{23}{3600}{nm}), \texttt{data=LSE} also higher ionisation stages such
+as C\,\textsc{iv} (about \SI{3.5}{nm} to \SI{12}{\micro m}); forbidden lines
+are missing in both. This is why the template has its own line list.}
+
+\begin{NewMacroBox}{astrospectrum}{\marg{Name}\marg{template=quasar, \dots}}
+\de{Zusätzliche Schlüssel der Quasar-Vorlage. Zahlen sind direkt
+anzugeben; Makros werden in den Angaben nicht expandiert.}
+\en{Additional keys of the quasar template. Give numbers directly; macros
+are not expanded in the specification.}
+\begin{hhgymTable}
+\OptHead
+\TOline{z}{0}{\de{Rotverschiebung des Quasars}\en{redshift of the quasar}}
+\TOline{broad width}{4000 km/s}{\de{Halbwertsbreite der breiten Linien}\en{full width of the broad lines}}
+\TOline{narrow width}{500 km/s}{\de{Halbwertsbreite der schmalen Linien}\en{full width of the narrow lines}}
+\TOline{quasar lines}{\de{alle}\en{all}}{\de{Auswahl, z.\,B. \texttt{\{Lya, CIV, MgII\}} (Namen: Lya, NV, OI, CII, SiIV, CIV, HeII, CIII], MgII, [NeV], [OII], [NeIII], Hd, Hg, Hb, [OIII]4959, [OIII], HeI, Ha)}\en{selection, e.\,g. \texttt{\{Lya, CIV, MgII\}} (names: Lya, NV, OI, CII, SiIV, CIV, HeII, CIII], MgII, [NeV], [OII], [NeIII], Hd, Hg, Hb, [OIII]4959, [OIII], HeI, Ha)}}
+\TOline{strength}{1}{\de{Faktor für alle Emissionslinien}\en{factor for all emission lines}}
+\TOline{forest}{---}{\de{Lyman-$\alpha$-Wald einschalten}\en{switch on the Lyman-$\alpha$ forest}}
+\TOline{forest density}{1}{\de{Faktor für die Anzahl der Wolken}\en{factor for the number of clouds}}
+\TOline{forest width}{60 km/s}{\de{Halbwertsbreite der Waldlinien}\en{full width of the forest lines}}
+\TOline{seed}{1}{\de{Startwert des Zufallsgenerators}\en{seed of the random generator}}
+\TOline{lyman limit}{\de{2 mit \texttt{forest}}\en{2 with \texttt{forest}}}{\de{optische Tiefe an der Lyman-Kante}\en{optical depth at the Lyman limit}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Für die Darstellung gibt es außerdem \texttt{frame=rest} bei
+\cs{addastroplot} (Kurve über der Ruhewellenlänge), \texttt{z=} bei
+\cs{addastrodata} (Messdaten ins Ruhesystem umrechnen),
+\texttt{spectrum=} bei \cs{astrodata} (synthetische Messwerte aus einem
+Spektrum) und den pgfplots-Schlüssel \texttt{astro rest
+ticks=}\marg{z}\marg{Ruhewellenlängen} für eine zweite Achse im
+Ruhesystem.}
+\en{For display there are also \texttt{frame=rest} for \cs{addastroplot}
+(curve over the rest wavelength), \texttt{z=} for \cs{addastrodata} (convert
+measured data into the rest frame), \texttt{spectrum=} for \cs{astrodata}
+(synthetic measurements from a spectrum) and the pgfplots key \texttt{astro
+rest ticks=}\marg{z}\marg{rest wavelengths} for a second axis in the rest
+frame.}
+
+\de{Ein Quasar bei $z = 2{,}5$ mit Lyman-$\alpha$-Wald, darüber die Achse im
+Ruhesystem und dahinter verrauschte synthetische Messwerte wie aus einem
+Spektrografen:}
+\en{A quasar at $z = 2.5$ with Lyman-$\alpha$ forest, the rest-frame axis on
+top and noisy synthetic measurements as from a spectrograph behind it:}
+\begin{tkzexample}[]
+\astrospectrum{qso}{template=quasar, z=2.5, forest, seed=4}
+\astrodata{qsodata}{spectrum=qso, from=330 nm, to=920 nm, n=500,
+  noise=0.08, seed=5, errors=false}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=12cm, height=6cm, xmin=300, xmax=920,
+    ymin=0, xlabel={\de{beobachtete Wellenlänge}\en{observed wavelength}
+    $\lambda$ in \si{nm}}, ylabel={$f_\lambda$ (\de{relativ}\en{relative})}]
+  \addastrodata[sharp plot, mark=none, gray, thin]{qsodata}{legend=false}
+  \addastroplot[astro curve]{spectrum=qso, from=300, to=920,
+    samples=3000, legend=false}
+\end{axis}
+\begin{axis}[astro axis, astro second x axis, width=12cm, height=6cm,
+    xmin=300, xmax=920, astro rest ticks={2.5}{100,121.6,150,200,250},
+    xlabel={\de{Ruhewellenlänge}\en{rest wavelength} $\lambda_0$ in \si{nm}}]
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Dasselbe Spektrum im Ruhesystem und als Farbband mit beschrifteten
+Linien; ein naher Quasar bei $z = 0{,}2$ zum Vergleich:}
+\en{The same spectrum in the rest frame and as a colour band with labelled
+lines; a nearby quasar at $z = 0.2$ for comparison:}
+\begin{tkzexample}[]
+\astrospectrum{qsonear}{template=quasar, z=0.2}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=12cm, height=5.5cm, xmin=80, xmax=700,
+    ymode=log, ymin=0.05, ymax=20, xlabel={\de{Ruhewellenlänge}\en{rest wavelength}
+    $\lambda_0$ in \si{nm}}, ylabel={$f_\lambda$}, legend pos=north east]
+  \addastroplot[astro curve]{spectrum=qso, frame=rest, from=80, to=262,
+    samples=2500, legend=\de{$z = 2{,}5$}\en{$z = 2.5$}}
+  \addastroplot[astro curve]{spectrum=qsonear, frame=rest, from=80,
+    to=700, samples=2500, legend=\de{$z = 0{,}2$}\en{$z = 0.2$}}
+\end{axis}
+\end{tikzpicture}
+
+\vspace{5mm}
+\astrospectrumband[width=12cm]{qso}{from=300 nm, to=920 nm, mark lines,
+  brightness=intensity, gamma=0.6}
+\end{tkzexample}
+
+\de{Echte Spektren gibt es beim Sloan Digital Sky Survey (Abschnitt
+\ref{sec:sources}): Im SkyServer lässt sich jedes Spektrum als CSV-Datei
+laden (Spalten Wellenlänge in Å und Fluss in
+\SI{1e-17}{erg.s^{-1}.cm^{-2}.\angstrom^{-1}}). Eingelesen und ins
+Ruhesystem umgerechnet wird es so:}
+\en{Real spectra are available from the Sloan Digital Sky Survey (section
+\ref{sec:sources}): in the SkyServer every spectrum can be downloaded as a
+CSV file (columns wavelength in Å and flux in
+\SI{1e-17}{erg.s^{-1}.cm^{-2}.\angstrom^{-1}}). It is read and converted to
+the rest frame like this:}
+\begin{tkzltxexample}[]
+\astrodata{sdss}{file=spec-1234-56789-0123.csv, x=Wavelength, y=Flux,
+  x unit=AA, y unit=1e-17 erg/(s cm^2 AA)}
+\begin{tikzpicture}
+\begin{axis}[astro axis, xlabel={$\lambda_0$ in \si{\angstrom}}]
+  \addastrodata[sharp plot, mark=none, thin]{sdss}{z=2.31, legend=false}
+\end{axis}
+\end{tikzpicture}
+\end{tkzltxexample}
 
 %----------------------------------------------------------------------
 \subsection{\de{Farbbänder}\en{Colour bands}}

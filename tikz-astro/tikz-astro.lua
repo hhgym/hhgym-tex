@@ -206,6 +206,21 @@ local function legendvalue(p, v, lang)
   return "$" .. p.sym .. " = \\astroQtyPlain{" .. string.format("%.6g", disp) .. "}{" .. U.texunit(unit) .. "}$"
 end
 
+-- Modell aus model= oder spectrum= (mit part=continuum|transmission|<Nummer>)
+local function getmodel(R, O)
+  if O.map.spectrum then
+    local name = K.trim(O.map.spectrum)
+    local spec = R.spec[name]
+    if not spec then return nil, "Spektrum '" .. name .. "' ist nicht definiert" end
+    local S, e = RA.spectrum(spec)
+    if not S then return nil, "Spektrum " .. name .. ": " .. e end
+    return RA.model(S, name, O.map.part or O.map.component, O.map.frame and K.trim(O.map.frame))
+  end
+  local m = Mo.get(K.trim(O.map.model or ""))
+  if not m then return nil, "Modell '" .. tostring(O.map.model) .. "' unbekannt" end
+  return m
+end
+
 -- Daten eines Datensatzes in dessen Einheiten: rows {x,y,exm,exp,eym,eyp}, Einheiten, Art
 local function dataset(R, name, refs)
   local spec = R.data[name]
@@ -236,10 +251,10 @@ local function dataset(R, name, refs)
         rows[#rows + 1] = { x, y, g(cexm, cex), g(cexp, cex), g(ceym, cey), g(ceyp, cey) }
       end
     end
-  elseif O.map.model then
+  elseif O.map.model or O.map.spectrum then
     kind = "synthetic"
-    local m = Mo.get(K.trim(O.map.model))
-    if not m then return nil, "Modell '" .. O.map.model .. "' unbekannt" end
+    local m, em = getmodel(R, O)
+    if not m then return nil, em end
     xunit = O.map["x unit"] or m.x.unit
     yunit = O.map["y unit"] or m.y.unit
     local xu, yu = units_for(m, O)
@@ -290,7 +305,7 @@ local function dataset(R, name, refs)
     return nil, "Datensatz '" .. name .. "': file= oder model= fehlt"
   end
   return { rows = rows, xunit = xunit, yunit = yunit, kind = kind, label = O.map.label,
-    generic = O.map.model and Mo.get(K.trim(O.map.model)).generic }
+    generic = O.map.model and Mo.get(K.trim(O.map.model)) and Mo.get(K.trim(O.map.model)).generic }
 end
 
 -- Anpassung ausfuehren; Rueckgabe: Tabelle mit Modell, Parametern (SI) und Kennzahlen
@@ -366,21 +381,6 @@ local function runfit(R, name, refs)
   end
   out.r2 = sst > 0 and 1 - sse / sst or 1
   return out
-end
-
--- Modell aus model= oder spectrum= (mit part=continuum|transmission|<Nummer>)
-local function getmodel(R, O)
-  if O.map.spectrum then
-    local name = K.trim(O.map.spectrum)
-    local spec = R.spec[name]
-    if not spec then return nil, "Spektrum '" .. name .. "' ist nicht definiert" end
-    local S, e = RA.spectrum(spec)
-    if not S then return nil, "Spektrum " .. name .. ": " .. e end
-    return RA.model(S, name, O.map.part or O.map.component)
-  end
-  local m = Mo.get(K.trim(O.map.model or ""))
-  if not m then return nil, "Modell '" .. tostring(O.map.model) .. "' unbekannt" end
-  return m
 end
 
 -- legend=true|false|Text vereinheitlichen
@@ -626,6 +626,10 @@ function A.data(reg, name, spec, style, lang)
   end
   if K.bool(O.map.errors, true) == false then
     for _, r in ipairs(rows) do r[3], r[4], r[5], r[6] = 0, 0, 0, 0 end
+  end
+  if O.map.z then
+    local zf = 1 + (K.eval(O.map.z) or 0)
+    for _, r in ipairs(rows) do r[1], r[3], r[4] = r[1] / zf, r[3] / zf, r[4] / zf end
   end
   local leg = legopt(O.map.legend)
   if leg == true or leg == nil then
@@ -965,6 +969,18 @@ function A.wlcolor(l)
   local x, e = U.quantity(l, "nm")
   if not x then return err(e) end
   return RA.rgbspec(RA.wl_rgb(x * 1e9))
+end
+
+-- Teilstriche im Ruhesystem: Werte (Ruhewellenlaenge) an Positionen (1+z)*Wert
+function A.restticks(z, list)
+  local zf = 1 + (K.eval(z) or 0)
+  local pos, lab = {}, {}
+  for _, t in ipairs(K.splittop(list)) do
+    t = K.trim(t)
+    local v = tonumber(t)
+    if v then pos[#pos + 1] = num(v * zf); lab[#lab + 1] = "\\num{" .. t .. "}" end
+  end
+  return "xtick={" .. table.concat(pos, ",") .. "},xticklabels={" .. table.concat(lab, ",") .. "}"
 end
 
 -- Teilstriche einer zweiten Achse: Werte in 'to' an Positionen in 'from'

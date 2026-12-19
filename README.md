@@ -10,7 +10,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 
 | Paket | Version | Inhalt | Vorbild | Braucht |
 |---|---|---|---|---|
-| [tikz-astro](tikz-astro/) | 0.2 | Astronomie und Astrophysik: Konstanten und Einheiten, Modellkurven und Messdaten mit pgfplots, Anpassung an Messwerte; Bibliotheken `sky` (Himmelskugel, früher tikz-eqhz) und `radiation` (Planck-Kurven, Linienprofile, Spektren, Farbbänder) | pst-eqhz (Bibliothek sky) | hhgym-base, pgfplots, siunitx; sky: tikz-sphere; radiation: pgf-spectra |
+| [tikz-astro](tikz-astro/) | 0.3 | Astronomie und Astrophysik: Konstanten und Einheiten, Modellkurven und Messdaten mit pgfplots, Anpassung an Messwerte; Bibliotheken `sky` (Himmelskugel, früher tikz-eqhz) und `radiation` (Planck-Kurven, Linienprofile, Spektren mit Quasar-Vorlage, Farbbänder) | pst-eqhz (Bibliothek sky) | hhgym-base, pgfplots, siunitx; sky: tikz-sphere; radiation: pgf-spectra |
 | [tikz-conics](tikz-conics/) | 0.1 | Kegelschnitte und Quadriken, ebene Schnitte, Dandelin-Kugeln | pst-hyperboloid, pst-ellipsoid | hhgym-base |
 | [tikz-descriptive](tikz-descriptive/) | 0.1 | Darstellende Geometrie: Zwei-/Dreitafelbild, Axonometrie, Schnitte (nur LuaLaTeX) | – | hhgym-base, luadraw, optional tikz-solids |
 | [tikz-fieldlines](tikz-fieldlines/) | 0.2 | Feldlinien, Äquipotentiallinien, Vektorpfeile für elektrische, magnetische und Gravitationsfelder in 2D und 3D | pst-electricfield, pst-magneticfield | hhgym-base, optional luadraw |

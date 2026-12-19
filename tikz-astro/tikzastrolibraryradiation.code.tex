@@ -65,8 +65,15 @@
     \astro@setlang
     \hhgym@luacall{tikz-astro}{ticks(\astro@str{#1},\astro@str{#2},\astro@str{#3})}%
     \expandafter\pgfkeysalso\expandafter{\hhgym@result}},
+  astro rest ticks/.code 2 args={%
+    \hhgym@luacall{tikz-astro}{restticks(\astro@estr{#1},\astro@str{#2})}%
+    \expandafter\pgfkeysalso\expandafter{\hhgym@result}},
   astro second x axis/.style={axis x line*=top, axis y line=none,
-    xtick pos=right, xticklabel pos=right, ytick=\empty},
+    xtick pos=right, xticklabel pos=right, ytick=\empty,
+    % eine leere Achse ignoriert xtick: unsichtbare Linie ueber den Bereich
+    execute at begin axis={\addplot[draw=none, mark=none, forget plot]
+      coordinates {(\pgfkeysvalueof{/pgfplots/xmin},0)
+                   (\pgfkeysvalueof{/pgfplots/xmax},0)};}},
   astro max/.style={mark=*, every mark/.append style={solid, scale=1.1}},
 }
 \tikzset{
