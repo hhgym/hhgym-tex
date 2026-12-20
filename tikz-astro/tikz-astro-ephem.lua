@@ -302,6 +302,144 @@ return function(A, H)
   end)
 
   ---------------------------------------------------------------------------
+  -- Animation ueber eine Datumsfolge (Paket animate)
+  ---------------------------------------------------------------------------
+  local function stepdays(v)
+    v = K.trim(tostring(v or "1"))
+    local x, u = v:match("^([%-%d%.]+)%s*(%a*)$")
+    x = tonumber(x) or 1
+    if u == "h" then return x / 24 elseif u == "min" then return x / 1440
+    elseif u == "y" or u == "a" then return x * 365.25 end
+    return x
+  end
+  local function isotime(jd)
+    jd = jd + 0.5 / 1440
+    local y, mo, d = AS.caldate(jd)
+    local fr = (jd + 0.5) % 1
+    return string.format("%04d-%02d-%02d %02d:%02d", y, mo, floor(d), floor(fr * 24), floor((fr * 24 % 1) * 60))
+  end
+  A.animate = guard(function(date, code, spec)
+    local m = K.parse(spec).map
+    local jd0 = jdof(date)
+    local n = floor(K.eval(m.frames or "12") or 12)
+    local st = stepdays(m.step)
+    local fps = K.trim(tostring(m.fps or "4"))
+    local ao = K.stripbraces and K.stripbraces(K.trim(tostring(m.animate or "controls,loop"))) or tostring(m.animate or "controls,loop")
+    local out = { "\\begin{animateinline}[" .. ao .. "]{" .. fps .. "}" }
+    for i = 0, n - 1 do
+      local ds = isotime(jd0 + i * st)
+      if i > 0 then out[#out + 1] = "\\newframe" end
+      out[#out + 1] = (code:gsub("\\astrodate%s*", function() return ds end))
+    end
+    out[#out + 1] = "\\end{animateinline}"
+    return table.concat(out, "\n")
+  end)
+
+  ---------------------------------------------------------------------------
+  -- Finsterniskarten (in mapscene von tikz-geo)
+  ---------------------------------------------------------------------------
+  local OR = require('hhgym-orbits')
+  local function findeclipse(which, date)
+    which = K.trim(which or "")
+    if which ~= "solar" and which ~= "lunar" then which = nil end
+    local jd = jdof(date)
+    local list = E.eclipses(jd - 0.5, jd + 400, which)
+    if #list == 0 then error("keine Finsternis gefunden", 0) end
+    return list[1]
+  end
+  local function ll(p) return string.format("%.3f,%.3f", p[1], p[2]) end
+  local function plist(pts) local t = {}; for i, p in ipairs(pts) do t[i] = ll(p) end; return table.concat(t, ";") end
+  local function sty(base, v) if v and v ~= "" then return base .. "," .. v end return base end
+  A.eclipsemap = guard(function(date, spec, lang)
+    local m = K.parse(spec).map
+    local ev = findeclipse(m.type, date)
+    local out = {}
+    if ev.kind == "lunar" then
+      -- Sichtbarkeit: Halbkugel, ueber der der Mond steht
+      local c = E.lunarcontacts(ev.jd)
+      local at = K.trim(tostring(m.at or "mid"))
+      local tm = c[at:upper()] or c.mid
+      local lon, lat = E.sublunar(tm)
+      out[#out + 1] = "\\mapCap[astro eclipse visible]{" .. ll({ lon, lat }) .. "}{90}"
+      if K.bool(m.contacts, true) then
+        local a, b = c.U1 or c.P1, c.U2 or c.P2
+        for _, t in ipairs({ a, b }) do
+          if t then
+            local lo, la = E.sublunar(t)
+            out[#out + 1] = "\\mapCircle[astro eclipse contact]{" .. ll({ lo, la }) .. "}{90}"
+          end
+        end
+      end
+      if K.bool(m.point, true) then
+        out[#out + 1] = "\\mapDot[astro eclipse point]{" .. ll({ lon, lat }) .. "}"
+      end
+      return table.concat(out, "\n")
+    end
+    local step = K.eval(m.step or "2") or 2
+    local map = E.solareclipsemap(ev.jd, { step = step })
+    local G, nl, nb = map.grid, map.nlon, map.nlat
+    local function f(x, y)
+      local i, j = floor((x + 180) / step + 0.5), floor((y + 90) / step + 0.5)
+      local v = G[j] and G[j][i]
+      if v == nil then return nil end
+      return math.max(v, 0)
+    end
+    local levels = {}
+    for w in tostring(m.levels or "0.2/0.4/0.6/0.8"):gmatch("[^/]+") do levels[#levels + 1] = tonumber(w) end
+    if K.bool(m.limit, true) then table.insert(levels, 1, 1e-4) end
+    local lines = OR.contours(f, { -180, 180, -90, 90 }, nl, nb, levels)
+    local lm = labelmode(m.labels)
+    for k, lev in ipairs(levels) do
+      local best
+      for _, line in ipairs((lines[k] or {}).lines or {}) do
+        if #line > 1 then
+          local st = lev < 1e-3 and "astro eclipse limit" or "astro eclipse contour"
+          out[#out + 1] = "\\mapPolyline[edges=straight, " .. st .. "]{" .. plist(line) .. "}"
+          if not best or #line > #best then best = line end
+        end
+      end
+      if best and lev >= 1e-3 then
+        local t = lab(lm, fmtnum(lev, 1, lang))
+        if t ~= "" then
+          local fr = 0.2 + 0.6 * (k - 1) / math.max(#levels - 1, 1)
+          out[#out + 1] = "\\mapLabel[astro eclipse label]{" .. ll(best[floor((#best - 1) * fr) + 1]) .. "}{" .. t .. "}"
+        end
+      end
+    end
+    if #map.north > 1 and #map.south > 1 and K.bool(m.path, true) then
+      local ring = {}
+      for _, p in ipairs(map.north) do ring[#ring + 1] = p end
+      for i = #map.south, 1, -1 do ring[#ring + 1] = map.south[i] end
+      out[#out + 1] = "\\mapPolygon[edges=straight, astro eclipse path]{" .. plist(ring) .. "}"
+    end
+    if #map.central > 1 and K.bool(m.central, true) then
+      out[#out + 1] = "\\mapPolyline[edges=straight, astro eclipse central]{" .. plist(map.central) .. "}"
+    end
+    if map.greatest and K.bool(m.point, true) then
+      out[#out + 1] = "\\mapDot[astro eclipse point]{" .. ll(map.greatest) .. "}"
+    end
+    return table.concat(out, "\n")
+  end)
+  A.eclipseat = guard(function(which, date, place, field, lang)
+    local ev = findeclipse(which, date)
+    local lon, lat = tostring(place):match("^%s*%(?%s*([%-%d%.]+)%s*,%s*([%-%d%.]+)")
+    lon, lat = tonumber(lon), tonumber(lat)
+    if not lon then error("Ort als Laenge,Breite angeben", 0) end
+    local r = E.localeclipse(ev.jd, lon, lat)
+    field = K.trim(field or "magnitude")
+    if field == "kind" then
+      local names = { partial = { "partiell", "partial" }, total = { "total", "total" },
+        annular = { "ringförmig", "annular" } }
+      if r.magnitude <= 0 then return L(lang, "nicht sichtbar", "not visible") end
+      return L(lang, names[r.kind][1], names[r.kind][2])
+    elseif field == "time" then
+      if not r.jd then return "--" end
+      return datestr(r.jd, lang, "time")
+    end
+    return fmtnum(math.max(r.magnitude, 0), 3, lang)
+  end)
+
+  ---------------------------------------------------------------------------
   -- Ereignisse der Planeten
   ---------------------------------------------------------------------------
   local evnames = {
@@ -469,11 +607,30 @@ return function(A, H)
   ---------------------------------------------------------------------------
   -- Saturn mit Ringoeffnung
   ---------------------------------------------------------------------------
+  local SATDEF = "mimas/enceladus/tethys/dione/rhea/titan"
+  local function satsel(v)
+    v = K.trim(tostring(v or ""))
+    if v == "" or v == "true" then v = SATDEF end
+    if v == "all" then v = SATDEF .. "/iapetus" end
+    local sel = {}
+    for w in v:gmatch("[^/]+") do sel[K.trim(w):lower()] = true end
+    return sel
+  end
   A.saturnview = guard(function(date, spec, lang)
     local m = K.parse(spec).map
-    local B = m.B and (K.eval(m.B) or 0) or E.saturnrings(jdof(date))
-    local s = K.eval(m.scale or "1") or 1
-    local tilt = K.eval(m.tilt or "0") or 0
+    local jd = jdof(date)
+    local withmoons = m.moons ~= nil and K.trim(tostring(m.moons)) ~= "false"
+    local moons, Bs, P = E.saturnsystem(jd)
+    local B = m.B and (K.eval(m.B) or 0) or E.saturnrings(jd)
+    local s = K.eval(m.scale or (withmoons and "0.3" or "1")) or 1
+    local tv = K.trim(tostring(m.tilt or (withmoons and "auto" or "0")))
+    local tilt = tv == "auto" and P or (K.eval(tv) or 0)
+    local flip = K.trim(tostring(m.flip or "false"))
+    local fx, fy = 1, 1
+    if flip == "true" or flip == "both" then fx, fy = -1, -1
+    elseif flip == "x" or flip == "mirror" then fx = -1 end
+    if fx * fy < 0 then tilt = -tilt end
+    if fy < 0 then tilt = tilt + 180 end
     local out = {}
     local sb = sd(B)
     local function ring(r) return "(0,0) ellipse[x radius=" .. f4(r * s) .. ", y radius=" .. f4(math.max(abs(r * sb), 0.002) * s) .. "]" end
@@ -488,6 +645,88 @@ return function(A, H)
     out[#out + 1] = "\\draw[astro saturn cassini] " .. ring(1.99) .. ";"
     out[#out + 1] = "\\end{scope}"
     out[#out + 1] = "\\end{scope}"
+    if withmoons then
+      local sel = satsel(m.moons)
+      local lm = labelmode(m.labels)
+      local ms = K.eval(m["moon size"] or "1.2") or 1.2
+      local list = {}
+      for _, mo in ipairs(moons) do if sel[mo.name] then list[#list + 1] = mo end end
+      table.sort(list, function(a_, b_) return a_.x < b_.x end)
+      local xmax = 3
+      for j, mo in ipairs(list) do
+        local x, y = fx * mo.x * s, fy * mo.y * s
+        xmax = math.max(xmax, abs(mo.x))
+        local hidden = mo.z < 0 and mo.x * mo.x + (mo.y / 0.902) ^ 2 < 1
+        out[#out + 1] = "\\fill[astro satellite, astro saturn moon " .. mo.name ..
+          (hidden and ", astro galilean hidden" or "") .. "] " .. pt(x, y) .. " circle[radius=" .. ms .. "pt];"
+        out[#out + 1] = "\\coordinate (" .. mo.name .. ") at " .. pt(x, y) .. ";"
+        local t = lab(lm, bodyname(mo.name, lang))
+        if t ~= "" then
+          out[#out + 1] = "\\node[astro galilean label, " .. (j % 2 == 1 and "above" or "below") .. "] at " ..
+            pt(x, y) .. " {" .. t .. "};"
+        end
+      end
+      local W, Oo = "W", L(lang, "O", "E")
+      local xc = (xmax + 1.5) * s
+      out[#out + 1] = "\\node[astro compass, anchor=west] at (" .. f4(xc) .. ",0) {" .. (fx > 0 and W or Oo) .. "};"
+      out[#out + 1] = "\\node[astro compass, anchor=east] at (" .. f4(-xc) .. ",0) {" .. (fx > 0 and Oo or W) .. "};"
+    end
+    return table.concat(out, "\n")
+  end)
+  -- Kurvendiagramm der Saturnmonde: Zeit nach unten, Abstand nach rechts (Westen)
+  A.saturnchart = guard(function(date, spec, lang)
+    local m = K.parse(spec).map
+    local jd0 = jdof(date)
+    local days = K.eval(m.days or "16") or 16
+    local s = K.eval(m.scale or "0.16") or 0.16
+    local h = K.eval(m["day height"] or "0.5") or 0.5
+    local step = K.eval(m.step or "0.04") or 0.04
+    local lm = labelmode(m.labels)
+    local sel = satsel(m.moons or "tethys/dione/rhea/titan")
+    local out = {}
+    local n = floor(days / step + 0.5)
+    local tracks, names, xmax = {}, {}, 2.27
+    for j = 0, n do
+      local t = j * step
+      local moons = E.saturnsystem(jd0 + t)
+      for _, mo in ipairs(moons) do
+        if sel[mo.name] then
+          if not tracks[mo.name] then tracks[mo.name] = {}; names[#names + 1] = mo.name end
+          xmax = math.max(xmax, abs(mo.x))
+          local seg = tracks[mo.name]
+          if mo.z < 0 and abs(mo.x) < 1 then
+            if #seg > 0 and #seg[#seg] > 0 then seg[#seg + 1] = {} end
+          else
+            if #seg == 0 then seg[1] = {} end
+            table.insert(seg[#seg], pt(mo.x * s, -t * h))
+          end
+        end
+      end
+    end
+    out[#out + 1] = "\\fill[astro saturn band] (" .. f4(-s) .. ",0) rectangle (" .. f4(s) .. "," .. f4(-days * h) .. ");"
+    out[#out + 1] = "\\fill[astro saturn band, opacity=0.4] (" .. f4(-2.27 * s) .. ",0) rectangle (" .. f4(2.27 * s) .. "," .. f4(-days * h) .. ");"
+    local xg = (xmax + 1) * s
+    if K.bool(m.grid, true) then
+      local dstep = days > 20 and 2 or 1
+      for d = 0, floor(days), dstep do
+        out[#out + 1] = "\\draw[astro chart grid] (" .. f4(-xg) .. "," .. f4(-d * h) .. ") -- (" ..
+          f4(xg) .. "," .. f4(-d * h) .. ") node[right, astro chart day] {" ..
+          datestr(jd0 + d, lang, "date") .. "};"
+      end
+    end
+    for k, nm in ipairs(names) do
+      for _, seg in ipairs(tracks[nm]) do
+        if #seg > 1 then
+          out[#out + 1] = "\\draw[astro galilean track, astro saturn moon " .. nm .. "] " ..
+            table.concat(seg, " -- ") .. ";"
+        end
+      end
+      local first = tracks[nm][1] and tracks[nm][1][1]
+      local t = lab(lm, bodyname(nm, lang))
+      if first and t ~= "" then
+        out[#out + 1] = "\\node[astro galilean label, above=" .. (k % 2 == 0 and "8pt" or "1pt") .. "] at " .. first .. " {" .. t .. "};"
+      end
+    end
     return table.concat(out, "\n")
   end)
   A.saturnvalue = guard(function(date)

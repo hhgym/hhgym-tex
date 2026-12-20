@@ -1,4 +1,4 @@
-# tikz-astro 0.6
+# tikz-astro 0.7
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -32,11 +32,14 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   Zwergplaneten, Asteroiden und Kometen (Elemente aus der JPL Small-Body
   Database, Kometenschweif) und eigene Kleinkörper (`\solarbody`),
   Lichtlaufzeit, Mond mit Phase (`\astromoon`, `\astroMoonValue`,
-  Phasentabellen), Finsternisse (Liste, nächste Finsternis, Schattenbild),
+  Phasentabellen), Finsternisse (Liste, nächste Finsternis, Schattenbild,
+  Karte der Sichtbarkeit auf tikz-geo mit Totalitätszone und Linien gleicher
+  Bedeckung, Umstände an einem Ort mit `\astroEclipseAt`),
   Oppositionen, Konjunktionen, größte Elongationen und Durchgänge,
   Jupitermonde (Fernglasansicht und Kurvendiagramm), Saturn mit
-  Ringöffnung und Saturnmonde, Mondphasen auf der Bahn und Jahreszeiten als
-  didaktische Szenen mit `labels=solution` für Arbeitsblätter
+  Ringöffnung und den Saturnmonden zum Datum (Ansicht und Kurvendiagramm), Mondphasen auf der Bahn und Jahreszeiten als
+  didaktische Szenen mit `labels=solution` für Arbeitsblätter,
+  Animation über eine Datumsfolge (`\astroanimate`, Paket animate)
 - Bibliothek `orbits`: Kepler-Bahnen (Ellipse, Parabel, Hyperbel) aus
   Bahnelementen oder Ort und Geschwindigkeit, Körper zu Zeit oder Phase mit
   Geschwindigkeitspfeil, Flächensatz, Vis-viva, effektives Potential,
@@ -54,7 +57,8 @@ compact, solar.
 
 Braucht hhgym-base (Ordner `../hhgym-base`), pgfplots, siunitx; die
 Bibliothek sky zusätzlich tikz-sphere (`../tikz-sphere`), die Bibliothek
-radiation pgf-spectra (TeX Live, ab 3.0.1).
+radiation pgf-spectra (TeX Live, ab 3.0.1); Finsterniskarten brauchen
+tikz-geo (`../tikz-geo`), `\astroanimate` das Paket animate.
 Übersetzen: lualatex (empfohlen) oder pdflatex -shell-escape.
 Dokumentation: tikz-astro-doc-de.pdf, tikz-astro-doc-en.pdf.
 Lizenz: LPPL 1.3c oder später.

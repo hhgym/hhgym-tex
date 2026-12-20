@@ -221,15 +221,29 @@ Erdschattens (Schattenradien mit 2\,\% Vergrößerung durch die Atmosphäre),
 bei Sonnenfinsternissen der geozentrische Abstand Mond--Sonne. Die Art
 (total, partiell, ringförmig, Halbschatten) und die Größe stimmen für
 2023--2027 mit den Tabellen überein; die Zeit ist die der größten
-Annäherung, auf einige Minuten genau. Wo eine Sonnenfinsternis zu sehen ist,
-rechnet die Bibliothek nicht aus.}
+Annäherung, auf etwa eine Minute genau. Der Mond folgt den vollständigen
+Reihen aus Meeus (Kap.~47), die Sonne der Theorie VSOP87; Nutation und
+$\Delta T$ (Unterschied zwischen Erdzeit und Weltzeit) sind berücksichtigt,
+alle Zeiten sind Weltzeit (UT). Für Karten (\cs{astroeclipsemap}) und die
+Umstände an einem Ort (\cs{astroEclipseAt}) rechnet die Bibliothek mit der
+Erde als Ellipsoid (WGS~84). Zur Probe: Für die totale Sonnenfinsternis vom
+12.~August 2026 liegen A~Coruña, Oviedo, Bilbao, Zaragoza, Valencia und
+Palma in der Totalitätszone, Madrid und Barcelona knapp daneben, wie in den
+Karten von NASA und IGN.}
 \en{Eclipses are checked at every new and full moon: for lunar eclipses the
 smallest distance of the Moon from the axis of the Earth's shadow (shadow
 radii enlarged by 2\,\% for the atmosphere), for solar eclipses the
 geocentric distance Moon--Sun. Type (total, partial, annular, penumbral) and
 magnitude agree with the tables for 2023--2027; the time is that of the
-closest approach, to a few minutes. Where a solar eclipse is visible is not
-computed.}
+closest approach, to about a minute. The Moon follows the complete series of
+Meeus (ch.~47), the Sun the theory VSOP87; nutation and $\Delta T$ (difference
+between terrestrial time and universal time) are taken into account, all
+times are universal time (UT). For maps (\cs{astroeclipsemap}) and the
+circumstances at a place (\cs{astroEclipseAt}) the library treats the Earth
+as an ellipsoid (WGS~84). As a check: for the total solar eclipse of
+12~August 2026, A~Coruña, Oviedo, Bilbao, Zaragoza, Valencia and Palma lie in
+the path of totality, Madrid and Barcelona just outside, as in the maps of
+NASA and IGN.}
 
 \hhgymMacroSection[subsubsection]{astroEclipseRows}
 \begin{NewMacroBox}{astroEclipseRows}{\oarg{magnitude=true|false}\marg{\de{von}\en{from}}\marg{\de{bis}\en{to}}\marg{solar|lunar|all}}
@@ -365,14 +379,103 @@ configuration at the next opposition:}
 \end{solarsystem}
 \end{tkzexample}
 
+\hhgymMacroSection[subsubsection]{astroeclipsemap}
+\begin{NewMacroBox}{astroeclipsemap}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum}\en{date}}}
+\de{Zeichnet in einer \texttt{mapscene} von \textsf{tikz-geo}, wo die nächste
+Finsternis nach dem Datum zu sehen ist. Bei einer Sonnenfinsternis sind das
+die Grenze des Halbschattens, Linien gleicher größter Bedeckung, die Zone der
+Totalität bzw.\ Ringförmigkeit mit Zentrallinie und der Punkt der größten
+Finsternis. Die Linien enden dort, wo die Sonne während der Finsternis
+untergeht oder noch nicht aufgegangen ist. Bei einer Mondfinsternis wird die
+Halbkugel gefüllt, über der der Mond zur Mitte der Finsternis steht;
+gestrichelt die Grenzen zu Beginn und Ende der Kernschattenphase.}
+\en{Draws inside a \texttt{mapscene} of \textsf{tikz-geo} where the next
+eclipse after the date is visible. For a solar eclipse these are the limit
+of the penumbra, lines of equal greatest obscuration, the path of totality or
+annularity with the central line and the point of greatest eclipse. The lines
+end where the Sun sets during the eclipse or has not yet risen. For a lunar
+eclipse the hemisphere above which the Moon stands at mid-eclipse is filled;
+dashed are the limits at the beginning and end of the umbral phase.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{all}{\de{\texttt{solar}, \texttt{lunar} oder die nächste beliebige}\en{\texttt{solar}, \texttt{lunar} or the next of either kind}}
+\TOline{levels}{0.2/0.4/0.6/0.8}{\de{Linien gleicher Größe}\en{lines of equal magnitude}}
+\TOline{limit, path, central, point}{true}{\de{Teile ein- oder ausschalten}\en{switch parts on or off}}
+\TOline{labels}{true}{\de{Größen an den Linien; auch \texttt{solution}}\en{magnitudes at the lines; also \texttt{solution}}}
+\TOline{step}{2}{\de{Gitter in Grad (kleiner: glatter, langsamer)}\en{grid in degrees (smaller: smoother, slower)}}
+\TOline{at, contacts}{mid, true}{\de{Mondfinsternis: Zeitpunkt (\texttt{mid}, \texttt{u1}, \texttt{u2}, \ldots) und Grenzlinien}\en{lunar eclipse: instant (\texttt{mid}, \texttt{u1}, \texttt{u2}, \ldots) and limit lines}}
+\end{hhgymTable}
+\de{Stile: \texttt{astro eclipse limit}, \texttt{\ldots\ contour},
+\texttt{\ldots\ label}, \texttt{\ldots\ path}, \texttt{\ldots\ central},
+\texttt{\ldots\ point}, \texttt{\ldots\ visible}, \texttt{\ldots\ contact}.
+Eine Karte braucht mit LuaLaTeX etwa zwei Sekunden.}
+\en{Styles: \texttt{astro eclipse limit}, \texttt{\ldots\ contour},
+\texttt{\ldots\ label}, \texttt{\ldots\ path}, \texttt{\ldots\ central},
+\texttt{\ldots\ point}, \texttt{\ldots\ visible}, \texttt{\ldots\ contact}.
+A map takes about two seconds with LuaLaTeX.}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{mapscene}[projection=orthographic,
+    center={-10}{55}, radius=3.4cm]
+  \mapOcean \mapLand
+  \mapGrid[step=15, draw=gray!40]
+  \astroeclipsemap[type=solar]{2026-08-01}
+\end{mapscene}
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{mapscene}[projection=robinson, width=7.5cm]
+  \mapOcean \mapLand
+  \astroeclipsemap[type=lunar]{2026-03-01}
+\end{mapscene}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{astroEclipseAt}
+\begin{NewMacroBox}{astroEclipseAt}{\oarg{magnitude|kind|time}\marg{\de{Datum}\en{date}}\marg{\de{Länge,Breite}\en{lon,lat}}}
+\de{Umstände der nächsten Sonnenfinsternis an einem Ort (Länge östlich
+positiv): größte Bedeckung (Durchmesser), Art (partiell, total, ringförmig
+oder nicht sichtbar) und Uhrzeit des Maximums.}
+\en{Circumstances of the next solar eclipse at a place (longitude positive
+to the east): greatest magnitude (diameter), kind (partial, total, annular
+or not visible) and time of the maximum.}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+Valencia: \astroEclipseAt[kind]{2026-08-01}{-0.38,39.47},
+\astroEclipseAt{2026-08-01}{-0.38,39.47}
+\de{um}\en{at} \astroEclipseAt[time]{2026-08-01}{-0.38,39.47}.
+Barcelona: \astroEclipseAt[kind]{2026-08-01}{2.17,41.39},
+\astroEclipseAt{2026-08-01}{2.17,41.39}.
+Berlin: \astroEclipseAt{2026-08-01}{13.40,52.52}.
+\end{tkzltxexample}
+\begin{center}\begin{minipage}{\linewidth}
+Valencia: \astroEclipseAt[kind]{2026-08-01}{-0.38,39.47},
+\astroEclipseAt{2026-08-01}{-0.38,39.47}
+\de{um}\en{at} \astroEclipseAt[time]{2026-08-01}{-0.38,39.47}.
+Barcelona: \astroEclipseAt[kind]{2026-08-01}{2.17,41.39},
+\astroEclipseAt{2026-08-01}{2.17,41.39}.
+Berlin: \astroEclipseAt{2026-08-01}{13.40,52.52}.
+\end{minipage}\end{center}
+
 %----------------------------------------------------------------------
 \subsection{\de{Monde von Jupiter und Saturn}\en{Moons of Jupiter and Saturn}}
 \de{Die Orte der Galileischen Monde folgen der vereinfachten Theorie in
 Meeus (Kap.~44, etwa 0,1~Jupiterradien), die Öffnung der Saturnringe
-Kap.~45. Die Saturnmonde werden nur als Bahnskizze gezeichnet.}
+Kap.~45. Die Orte der Saturnmonde von Mimas bis Iapetus kommen aus
+oskulierenden Bahnelementen (JPL Horizons, Epoche 1.~1.~2027) mit den
+mittleren Umlaufbewegungen; über einige Jahre um 2027 liegen sie auf wenige
+Hundertstel Bahnradien genau, Titan etwa auf 0,1~Saturnradien.}
 \en{The positions of the Galilean moons follow the simplified theory in
 Meeus (ch.~44, about 0.1 Jupiter radii), the opening of Saturn's rings
-ch.~45. The moons of Saturn are only drawn as a sketch of their orbits.}
+ch.~45. The positions of Saturn's moons from Mimas to Iapetus come from
+osculating orbital elements (JPL Horizons, epoch 1~January 2027) with the
+mean motions; for some years around 2027 they are accurate to a few
+hundredths of the orbital radii, Titan to about 0.1 Saturn radii.}
 
 \hhgymMacroSection[subsubsection]{astrojupitermoons}
 \begin{NewMacroBox}{astrojupitermoons}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum}\en{date}}}
@@ -419,13 +522,26 @@ height} (0.8), \texttt{scale} (0.12), \texttt{step} (0.05~d),
 \hhgymMacroSection[subsubsection]{astrosaturn}
 \begin{NewMacroBox}{astrosaturn}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum}\en{date}}}
 \de{Saturn mit den Ringen in der Öffnung zum Datum; \texttt{B=} setzt den
-Winkel selbst, \texttt{scale} (1, Saturnradius in cm), \texttt{tilt}
-(Drehung). \cs{astroSaturnRingValue}\marg{\de{Datum}\en{date}} gibt
-den Winkel~$B$ aus (positiv: Nordseite sichtbar).}
+Winkel selbst. \cs{astroSaturnRingValue}\marg{\de{Datum}\en{date}} gibt
+den Winkel~$B$ aus (positiv: Nordseite sichtbar). Mit \texttt{moons}
+kommen die Monde zum Datum dazu, wie im Fernrohr: Norden oben, Westen rechts,
+die Ringe nach dem Positionswinkel des Saturnpols gedreht. Monde hinter der
+Kugel werden blass gezeichnet; die Koordinaten \texttt{(titan)},
+\texttt{(rhea)} usw.\ stehen danach bereit.}
 \en{Saturn with the rings opened as on the date; \texttt{B=} sets the angle
-itself, \texttt{scale} (1, radius of Saturn in cm), \texttt{tilt}
-(rotation). \cs{astroSaturnRingValue}\marg{date} writes the angle~$B$
-(positive: northern side visible).}
+itself. \cs{astroSaturnRingValue}\marg{date} writes the angle~$B$
+(positive: northern side visible). With \texttt{moons} the moons on the date
+are added as in a telescope: north up, west to the right, the rings turned by
+the position angle of Saturn's pole. Moons behind the globe are drawn faint;
+the coordinates \texttt{(titan)}, \texttt{(rhea)} etc.\ are available
+afterwards.}
+\begin{hhgymTable}
+\OptHead
+\TOline{scale}{\de{1, mit Monden 0.3}\en{1, with moons 0.3}}{\de{cm je Saturnradius}\en{cm per Saturn radius}}
+\TOline{tilt}{\de{0, mit Monden auto}\en{0, with moons auto}}{\de{Drehung in Grad; \texttt{auto}: Positionswinkel}\en{rotation in degrees; \texttt{auto}: position angle}}
+\TOline{moons}{\de{---}\en{---}}{\de{ohne Wert Mimas bis Titan, \texttt{all} mit Iapetus, oder \texttt{titan/rhea}}\en{without value Mimas to Titan, \texttt{all} with Iapetus, or \texttt{titan/rhea}}}
+\TOline{flip, moon size, labels}{false, 1.2, true}{\de{wie bei \cs{astrojupitermoons}}\en{as for \cs{astrojupitermoons}}}
+\end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
@@ -436,6 +552,31 @@ itself, \texttt{scale} (1, radius of Saturn in cm), \texttt{tilt}
   \node[font=\small] at (0,-1.2) {$B=\astroSaturnRingValue{2025-03-23}$};
   \node[font=\small] at (3.5,-1.2) {$B=\astroSaturnRingValue{2029-01-01}$};
   \node[font=\small] at (7,-1.2) {$B=\astroSaturnRingValue{2032-10-01}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosaturn[moons=tethys/dione/rhea/titan,
+    scale=0.4]{2027-03-15 21:00}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{astrosaturnchart}
+\begin{NewMacroBox}{astrosaturnchart}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum}\en{date}}}
+\de{Kurvendiagramm wie \cs{astrojupiterchart} für die Saturnmonde, Vorgabe
+Tethys, Dione, Rhea und Titan über 16~Tage. Optionen \texttt{moons},
+\texttt{days} (16), \texttt{day height} (0.5), \texttt{scale} (0.16),
+\texttt{step} (0.04~d), \texttt{grid}, \texttt{labels}.}
+\en{Chart like \cs{astrojupiterchart} for the moons of Saturn, by default
+Tethys, Dione, Rhea and Titan over 16~days. Options \texttt{moons},
+\texttt{days} (16), \texttt{day height} (0.5), \texttt{scale} (0.16),
+\texttt{step} (0.04~d), \texttt{grid}, \texttt{labels}.}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosaturnchart[days=16, day height=0.35, scale=0.12]{2027-03-01}
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -497,20 +638,37 @@ from the same file.}
 \end{tikzpicture}
 \end{tkzexample}
 
-\de{Für eine Animation im PDF setzt man die Bilder mit dem Paket
-\textsf{animate} zusammen, zum Beispiel den Mond über einen Monat oder die
-Jupitermonde über zwei Tage:}
-\en{For an animation in the PDF combine the pictures with the package
-\textsf{animate}, for example the Moon over a month or the moons of Jupiter
-over two days:}
-\begin{tkzltxexample}[]
-\usepackage{animate}
-...
-\begin{animateinline}[controls, loop]{4}
-  \multiframe{30}{iDay=1+1}{%
-    \begin{tikzpicture}
-      \useasboundingbox (-1.2,-1.2) rectangle (1.2,1.2);
-      \edef\x{\noexpand\astromoon[radius=1]{2027-01-\ifnum\iDay<10 0\fi\iDay}}\x
-    \end{tikzpicture}}
-\end{animateinline}
-\end{tkzltxexample}
+\hhgymMacroSection[subsubsection]{astroanimate}
+\begin{NewMacroBox}{astroanimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Startdatum}\en{start date}}\marg{\de{Code}\en{code}}}
+\de{Setzt den Code für eine Folge von Zeitpunkten mehrfach ein und fügt die
+Bilder mit dem Paket \textsf{animate} zu einer Animation im PDF zusammen
+(\cs{usepackage}\texttt{\{animate\}} in der Präambel). Im Code steht
+\cs{astrodate} für den jeweiligen Zeitpunkt (\texttt{JJJJ-MM-TT hh:mm}); er
+kann überall stehen, wo die Bibliothek ein Datum erwartet. Die Animation
+läuft in Acrobat Reader und anderen Programmen mit JavaScript.}
+\en{Inserts the code for a sequence of instants and combines the pictures
+with the package \textsf{animate} into an animation in the PDF
+(\cs{usepackage}\texttt{\{animate\}} in the preamble). In the code
+\cs{astrodate} stands for the instant (\texttt{YYYY-MM-DD hh:mm}); it can be
+used wherever the library expects a date. The animation plays in Acrobat
+Reader and other programs with JavaScript.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{12}{\de{Anzahl der Bilder}\en{number of frames}}
+\TOline{step}{1}{\de{Abstand in Tagen; auch \texttt{6h}, \texttt{30min}, \texttt{1y}}\en{interval in days; also \texttt{6h}, \texttt{30min}, \texttt{1y}}}
+\TOline{fps}{4}{\de{Bilder je Sekunde}\en{frames per second}}
+\TOline{animate}{\{controls,loop\}}{\de{Optionen für \texttt{animateinline}}\en{options for \texttt{animateinline}}}
+\end{hhgymTable}
+\de{Alle Bilder sollten gleich groß sein (\cs{useasboundingbox}).}
+\en{All frames should have the same size (\cs{useasboundingbox}).}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroanimate[frames=16, step=6h]{2027-03-15}{%
+  \begin{tikzpicture}
+    \useasboundingbox (-6.3,-1) rectangle (6.3,1);
+    \astrosaturn[moons=tethys/dione/rhea/titan,
+      scale=0.35, labels=false]{\astrodate}
+    \node[font=\scriptsize] at (0,-0.8) {\astrodate\,UT};
+  \end{tikzpicture}}
+\end{tkzexample}

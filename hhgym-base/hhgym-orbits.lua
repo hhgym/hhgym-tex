@@ -219,6 +219,8 @@ function O.contours(f, box, nx, ny, levels)
       for j = 0, ny - 1 do
         local xa, xb, ya, yb = x0 + i * dx, x0 + (i + 1) * dx, y0 + j * dy, y0 + (j + 1) * dy
         local f00, f10, f11, f01 = F[i][j], F[i + 1][j], F[i + 1][j + 1], F[i][j + 1]
+        -- Zellen mit undefinierten Werten (nil) auslassen
+        if f00 == nil or f10 == nil or f11 == nil or f01 == nil then goto continue end
         local pts = {}
         local function edge(xa_, ya_, fa, xb_, yb_, fb)
           if xb_ < xa_ or (xb_ == xa_ and yb_ < ya_) then
@@ -242,6 +244,7 @@ function O.contours(f, box, nx, ny, levels)
             segs[#segs + 1] = { pts[1], pts[4] }; segs[#segs + 1] = { pts[2], pts[3] }
           end
         end
+        ::continue::
       end
     end
     -- Segmente zu Linien verbinden
