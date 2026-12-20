@@ -1,4 +1,4 @@
-# tikz-astro 0.7
+# tikz-astro 0.8
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -13,7 +13,14 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   (`\astrodata`, `\addastrodata`)
 - Anpassung an Messwerte (Levenberg-Marquardt) mit Fehlern, χ², Residuen
 - Bibliothek `sky`: Himmelskugel mit Horizont- und Äquatorsystem (früher
-  tikz-eqhz; Befehle `\eqhz…` heißen jetzt `\sky…`)
+  tikz-eqhz; Befehle `\eqhz…` heißen jetzt `\sky…`) und
+  Beobachtungsplanung nach STARALT: Höhe über die Nacht mit Dämmerung, Mond
+  und Luftmasse (`\astrostaralt`), Bahn am Himmel (`\astrostartrack`),
+  Höhe um Mitternacht über das Jahr (`\astrostarobs`), beobachtbare Zeit je
+  Nacht (`\astroobservable`), Auf- und Untergänge, Kulmination, Dämmerung
+  (`\astroRiseSet`, `\astroTwilight`, `\astroAltAz`); Orte und Ziele mit
+  `\astrosite`, `\astrotarget`, helle Sterne und Messierobjekte eingebaut,
+  Ziellisten im STARALT-Format
 - Bibliothek `radiation`: Planck-Kurven (Wellenlänge, Frequenz) mit
   Maximum und sichtbarem Bereich, Rayleigh-Jeans und Wien mit
   Gültigkeitsbereich, Wien, Stefan-Boltzmann, Linienprofile (Gauß, Lorentz,

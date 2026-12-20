@@ -21,7 +21,8 @@ end
 local function xy(X, Y) return string.format("(%.4f,%.4f)", X, Y) end
 
 -- Projektion x, y, z (AE) -> X, Y (cm)
-local fnenv = K.mathenv("rad", {
+-- Abstandsfunktion: Winkelfunktionen in Grad wie in allen hhgym-Paketen (rad/deg rechnen um)
+local fnenv = K.mathenv("deg", {
   sind = function(x) return sin(rad(x)) end, cosd = function(x) return cos(rad(x)) end })
 local function projector(sc)
   local caz, saz = cos(rad(sc.az or 0)), sin(rad(sc.az or 0))

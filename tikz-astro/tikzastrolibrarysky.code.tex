@@ -365,4 +365,42 @@
   \ifsky@altaz\celestialAltArc{#1}\celestialAzArc{#1}\fi
   \ifsky@daily\celestialDailyPath{#1}\fi}
 
+%--------------------------------------------------------------------------
+% Beobachtungsplanung (nach STARALT): Orte, Ziele, Diagramme, Werte
+%--------------------------------------------------------------------------
+\colorlet{astro-day}{gray!45}
+\tikzset{
+  astro day/.style={fill=gray!40},
+  astro civil twilight/.style={fill=gray!30},
+  astro nautical twilight/.style={fill=gray!20},
+  astro astronomical twilight/.style={fill=gray!10},
+  astro altitude limit/.style={red!70!black, densely dashed, line width=0.5pt},
+  astro midnight/.style={gray, densely dotted},
+  astro target/.style={line width=1pt, mark=none},
+  astro moon curve/.style={gray!70!black, densely dashed, line width=0.8pt, mark=none},
+  astro target label/.style={font=\scriptsize, above, inner sep=1.5pt},
+  astro dark time/.style={gray!60, line width=2pt, mark=none},
+  astro track sky/.style={fill=astro-sky!8},
+  astro track grid/.style={gray!50, line width=0.3pt},
+  astro track grid label/.style={font=\tiny, gray, fill=white, inner sep=0.5pt},
+  astro track horizon/.style={black, line width=0.8pt},
+  astro track/.style={line width=1pt},
+  astro track hour/.style={font=\tiny, inner sep=1pt, above right},
+  astro track title/.style={font=\small},
+  astro track compass/.style={font=\scriptsize\sffamily},
+}
+% \astrosite{<Name>}{lon=..., lat=..., height=..., tz=..., name=...}
+\newcommand\astrosite[2]{\astro@register{site}{#1}{#2}}
+% \astrotarget{<Name>}{coords={hh:mm:ss +dd:mm:ss}} oder {ra=..., dec=...}
+\newcommand\astrotarget[2]{\astro@register{target}{#1}{#2}}
+% Diagramme (in einer tikzpicture; pgfplots-Achsen)
+\newcommand\astrostaralt[3][]{\astro@call{staralt(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrostartrack[3][]{\astro@call{startrack(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrostarobs[3][]{\astro@call{starobs(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroobservable[3][]{\astro@call{observable(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+% Werte
+\newcommand\astroRiseSet[3][rise]{\astro@call{riseset(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroTwilight[2][sunset]{\astro@call{twilight(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroAltAz[3][altitude]{\astro@call{altaz(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+
 \endinput

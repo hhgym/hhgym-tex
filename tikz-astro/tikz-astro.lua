@@ -1068,6 +1068,7 @@ end
 -- Bibliothek orbits (Bahnen, Hohmann, Lagrange, Probekoerper)
 require('tikz-astro-orbits')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 require('tikz-astro-ephem')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
+require('tikz-astro-observe')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 
 function A.models()
   return table.concat(Mo.names(), ", ")

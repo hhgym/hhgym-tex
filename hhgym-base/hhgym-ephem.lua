@@ -939,4 +939,7 @@ E.saturnmoons = {
   { "iapetus", 59.09, 79.33 },
 }
 
+-- Beobachter auf dem Ellipsoid: Ortsvektor (km) und Normale, aequatorial des Datums
+E.observer = observer
+
 return E
