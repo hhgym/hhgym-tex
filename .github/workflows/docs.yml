@@ -95,11 +95,13 @@ jobs:
           pattern: doc-*
       - name: PDFs uebernehmen und committen
         run: |
-          shopt -s nullglob
-          for dir in _docs/doc-*; do
-            pkg=${dir#_docs/doc-}
-            for pdf in "$dir"/*.pdf; do cp "$pdf" "$pkg/"; done
-          done
+          # download-artifact legt bei einem einzigen Artefakt die Dateien direkt
+          # nach _docs, bei mehreren in Unterordner: deshalb nach Dateinamen zuordnen
+          while IFS= read -r -d '' pdf; do
+            f=${pdf##*/}
+            pkg=${f%-doc-??.pdf}
+            if [ -d "$pkg" ]; then cp "$pdf" "$pkg/"; else echo "::warning::$f: Ordner $pkg fehlt"; fi
+          done < <(find _docs -name '*-doc-??.pdf' -print0)
           rm -rf _docs
           git config user.name hhgym-berlin
           git config user.email 50577548+hhgym-berlin@users.noreply.github.com
