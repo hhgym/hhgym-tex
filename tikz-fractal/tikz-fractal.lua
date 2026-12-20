@@ -23,7 +23,7 @@ local function warn(s) warnings[#warnings + 1] = s end
 local K = require('hhgym-base')
 local Z = require('hhgym-complex')
 local PNG = require('hhgym-png')
-local mathenv = setmetatable(K.mathenv('rad'), {__index = math})
+local mathenv = setmetatable(K.mathenv('deg'), {__index = math})  -- Winkel in Grad wie ueberall
 
 -- Zahl oder einfacher Ausdruck ('360/7', 'sqrt(2)/2')
 local function num(v, d)
@@ -1568,7 +1568,9 @@ local function landscape(P)
   local size = num(P.size, 4)
   local height = num(P.height, 1)
   local sea = num(P.sealevel, 0)
-  local az, el = pair(P.view, 30, 35)
+  local az, el
+  if type(P.view) == 'table' then az, el = pair(P.view, 30, 35)
+  else az, el = require('hhgym-view').angles(P.view, 30, 35) end  -- view={az}{el}
   local rnd = newrand(int(P.seed, 1))
   local cols = P.colors and #P.colors > 0 and P.colors or nil
   local mesh = bool(P.mesh, false)

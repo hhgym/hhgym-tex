@@ -931,8 +931,7 @@ function C.new_scene(sopts)
   local O = parse_opts(sopts)
   local m = O.map
   local S = setmetatable({}, Scene)
-  local view = numlist(m.view)
-  S.az, S.el = view[1] or 30, view[2] or 20
+  S.az, S.el = View.angles(m.view, 30, 20)                  -- view={az}{el}
   S.d, S.e1, S.e2 = View.frame(S.az, S.el)                   -- zum Betrachter, rechts, oben
   S.unit = num(m.unit, 28.45274) * num(m.scale, 1)            -- pt je Einheit
   local L = numlist(m.light)

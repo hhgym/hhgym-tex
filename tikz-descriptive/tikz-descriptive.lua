@@ -197,15 +197,8 @@ local function parsekeys(s, o)
 end
 DG.parsekeys = parsekeys
 
-local mathenv = {}
-for k, v in pairs(math) do mathenv[k] = v end
-mathenv.sind = function(x) return sin(x * pi / 180) end
-mathenv.cosd = function(x) return cos(x * pi / 180) end
-mathenv.tand = function(x) return math.tan(x * pi / 180) end
-mathenv.atand = function(y, x) if x then return atan2(y, x) * 180 / pi end return atan(y) * 180 / pi end
-mathenv.deg = function(x) return x * 180 / pi end
-mathenv.rad = function(x) return x * pi / 180 end
-mathenv.e = math.exp(1)
+-- Ausdruecke: Winkelfunktionen in Grad wie in allen hhgym-Paketen (rad/deg rechnen um)
+local mathenv = setmetatable(K.mathenv("deg"), { __index = math })
 
 local function num(v, default)
   if v == nil or v == true then return default end

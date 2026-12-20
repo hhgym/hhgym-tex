@@ -111,21 +111,9 @@ local function parsekeys(s)
 end
 S.parsekeys = parsekeys
 
--- Ausdruecke (Lua-Syntax, Winkel im Bogenmass; sind/cosd/tand in Grad)
-local mathenv = {}
-for k, v in pairs(math) do mathenv[k] = v end
-mathenv.pi = math.pi
-mathenv.e = math.exp(1)
-mathenv.sind = function(x) return math.sin(x * pi / 180) end
-mathenv.cosd = function(x) return math.cos(x * pi / 180) end
-mathenv.tand = function(x) return math.tan(x * pi / 180) end
-mathenv.sqrt = math.sqrt
-mathenv.ln = math.log
-mathenv.pow = function(a, b) return a ^ b end
-mathenv.sinh = function(x) return (math.exp(x) - math.exp(-x)) / 2 end
-mathenv.cosh = function(x) return (math.exp(x) + math.exp(-x)) / 2 end
-mathenv.tanh = function(x) local a, b = math.exp(x), math.exp(-x); return (a - b) / (a + b) end
-mathenv.sign = function(x) if x > 0 then return 1 elseif x < 0 then return -1 else return 0 end end
+-- Ausdruecke (Lua-Syntax): Winkelfunktionen in Grad wie in allen hhgym-Paketen
+-- (und in TikZ); rad(x)/deg(x) rechnen um, pi ist 3.14159...
+local mathenv = setmetatable(K.mathenv("deg", { huge = math.huge, fmod = math.fmod }), { __index = math })
 S.mathenv = mathenv
 
 local exprcache = {}

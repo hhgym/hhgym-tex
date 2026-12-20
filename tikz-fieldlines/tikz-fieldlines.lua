@@ -2128,6 +2128,16 @@ function H.probe(o, C, P, R)
   local fx, fy, fz = C.F[f](x, y, z)
   if P.dim == 2 then fz = 0 end
   local fl = sqrt(fx * fx + fy * fy + fz * fz)
+  if o and R.name and R.name ~= "" then
+    -- Werte fuer \flValue/\flRawValue (global, nach der Szene abrufbar)
+    local vals = { abs = fl, x = fx, y = fy, z = fz, angle = atan2(fy, fx) * 180 / pi }
+    for _, q in ipairs({ "abs", "x", "y", "z", "angle" }) do
+      local v = vals[q]
+      if math.abs(v) < 1e-12 then v = 0 end
+      o:add(-huge, "\\expandafter\\gdef\\csname fl@val@" .. R.name .. "@" .. q ..
+        "\\endcsname{" .. string.format("%.10g", v) .. "}")
+    end
+  end
   if o and fl > 0 then
     local l = (R.len and R.len > 0) and R.len or (R.scale or 1) * fl
     local ux, uy, uz = fx / fl, fy / fl, fz / fl

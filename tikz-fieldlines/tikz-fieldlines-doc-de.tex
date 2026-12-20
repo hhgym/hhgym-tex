@@ -852,6 +852,30 @@ Feldeinheit, Vorgabe~1), \key{length} (feste Länge), \key{digits} (2),
 Beschriftung setzt \cs{flProbeFormat}\marg{Zahl}\marg{E|B|G}; mit
 \verb|\renewcommand\flProbeFormat[2]{$|\verb+|\vec E|=#1$}+ lässt sie sich ändern.
 
+Mit \key{name}\texttt{=}\meta{n} merkt sich die Sonde ihre Werte. Nach der
+Szene gibt
+\cs{flValue}\oarg{f}\marg{n}\marg{q}
+sie formatiert aus (\meta{f}: Zahlformat wie bei \cs{pgfmathprintnumber}, etwa
+\texttt{precision=3}),
+\cs{flRawValue}\marg{n}\marg{q}
+als rohe Zahl. Der Schlüssel \meta{q} ist \texttt{abs} (Betrag), \texttt{x},
+\texttt{y}, \texttt{z} (Komponenten) oder \texttt{angle} (Richtung in der
+$xy$-Ebene in Grad).
+
+\begin{beispiel}
+\begin{fieldscene}[xrange=-3:3,yrange=-2:2,
+                   scale=0.75]
+  \charge(-1,0)
+  \charge[q=-1](1,0)
+  \fieldlines[lines=10]
+  \fieldstrength[name=P,vector scale=1.5](0,1)
+\end{fieldscene}
+\end{beispiel}
+
+\noindent Am Punkt $P=(0,1)$ ist $|\vec E|=\flValue[precision=3]{P}{abs}$, die
+Richtung ist $\flValue[precision=1]{P}{angle}^\circ$
+(\verb|\flValue[precision=3]{P}{abs}|, \verb|\flValue[precision=1]{P}{angle}|).
+
 \begin{beispiel}
 \begin{fieldscene}[xrange=-4:4,yrange=-3:3,
                    scale=0.75]
@@ -1077,6 +1101,7 @@ LuaLaTeX übersetzt wird.)}
 \textsf{tikz-fieldlines} baut wie alle Pakete der Sammlung auf \textsf{hhgym-base} auf (wird automatisch geladen). Dadurch gilt:
 \begin{itemize}
 \item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\} stellt Sprache, Lösungen und Schwarzweißdruck für alle geladenen Pakete gemeinsam ein (\texttt{print=bw} setzt alle Farben in Graustufen).
+\item Werte fragen alle Pakete gleich ab: \cs{flValue} formatiert, \cs{flRawValue} als rohe Zahl, ebenso \cs{conicValue}, \cs{solidValue}, \cs{dgValue} usw.
 \item Die Blickrichtung heißt in allen 3D-Paketen \texttt{view=\{\meta{az}\}\{\meta{el}\}} (Azimut und Höhe in Grad).
 \item Gemeinsame Rechenkerne: hhgym-png, hhgym-view.
 \end{itemize}

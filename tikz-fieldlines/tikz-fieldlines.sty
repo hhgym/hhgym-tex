@@ -548,9 +548,10 @@
   \endgroup\ignorespaces}
 \newcommand\fl@fieldstrength[1][]{\fl@fieldstrength@i{#1}}
 \def\fl@fieldstrength@i#1(#2){\begingroup
-  \def\fl@style{}\def\fl@len{0}%
-  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \def\fl@style{}\def\fl@len{0}\def\fl@pname{}%
+  \pgfqkeys{/fieldlines}{name/.store in=\fl@pname,#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
   \fl@addrequest{fl probe}{kind='probe',field='\fl@field',p={\fl@px,\fl@py,\fl@pz},
+    name='\fl@pname',
     scale=\fl@vscale,len=\fl@len,digits=\fl@digits,comma=\fl@bstr{comma},
     showlabel=\fl@bstr{valuelabel}}%
   \endgroup\ignorespaces}
@@ -608,6 +609,13 @@
   \end{scope}}
 % Beschriftung der Feldstaerke-Sonden: \flProbeFormat{Zahl}{E|B|G}
 \newcommand\flProbeFormat[2]{$#1$}
+% Werte benannter Sonden (\fieldstrength[name=P](..)): Groesse abs, x, y, z, angle
+\newcommand\flRawValue[2]{\ifcsname fl@val@#1@#2\endcsname
+  \csname fl@val@#1@#2\endcsname\else\textbf{??}\fi}
+\newcommand\flValue[3][]{\ifcsname fl@val@#2@#3\endcsname
+  \begingroup\pgfkeys{/pgf/number format/.cd,#1}%
+  \pgfmathprintnumber{\csname fl@val@#2@#3\endcsname}\endgroup
+  \else\textbf{??}\fi}
 
 %--------------------------------------------------------------------------
 % Umgebung fieldscene
