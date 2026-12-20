@@ -13,8 +13,10 @@ Version 0.2, 2026-12-13. Lizenz: LPPL 1.3c oder neuer.
 |------------------------------|------------------------------------------|
 | `tikz-fieldlines.sty`        | LaTeX-Paket                              |
 | `tikz-fieldlines.lua`        | Rechenkern (auch als Lua-Modul nutzbar)  |
-| `tikz-fieldlines-doc-de.tex`    | Dokumentation mit Beispielen (deutsch)   |
-| `tikz-fieldlines-doc-de.pdf`    | übersetzte Dokumentation                 |
+| `tikz-fieldlines-doc-de.tex`, `-doc-en.tex` | Dokumentation deutsch / englisch |
+| `tikz-fieldlines-doc-body.tex` | gemeinsamer Text beider Dokumentationen |
+| `tikz-fieldlines-doc-title.tex`, `-doc-titlepic.tex` | Titelseite und Titelbild |
+| `tikz-fieldlines-doc-de.pdf`, `-doc-en.pdf` | übersetzte Dokumentationen |
 
 Beide Paketdateien ins Dokumentverzeichnis oder nach
 `~/texmf/tex/latex/tikz-fieldlines/` legen.
@@ -59,6 +61,14 @@ Darstellungen: `\fieldlines`, `\equipotentials`, `\fieldvectors`,
 Fertige Anordnungen: `\capacitor`, `\helmholtz`, `\earthmoon`,
 `\currentbalance`. Animationen über das Paket `animate` (siehe Doku).
 Vorgaben: `\fieldlinesset`.
+
+## Dokumentation (2026-12-20)
+
+Neu im einheitlichen Stil der Sammlung (tkz-doc, hhgym-doc-Titelseite mit
+eigenem Titelbild), auf Deutsch und Englisch, mit Befehlskasten und
+mindestens einem Beispiel für jeden Befehl, Abschnitten zum mathematischen
+Hintergrund, zum Titelbild und zur Herkunft. Dabei behoben: `\capacitor[angle=..]`
+und `\helmholtz[angle=..]` drehten die Platten bzw. Ringe nicht mit.
 
 ## Neu in 0.2
 

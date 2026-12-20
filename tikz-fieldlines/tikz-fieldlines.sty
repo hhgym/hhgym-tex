@@ -18,7 +18,7 @@
 %% (z. B. in einer luadraw-Umgebung) benutzt werden.
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-fieldlines}[2026/12/18 v0.2 Feldlinien mit TikZ und Lua]
+\ProvidesPackage{tikz-fieldlines}[2026/12/20 v0.2 Feldlinien mit TikZ und Lua]
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}
 \hhgym@useluacall
@@ -472,14 +472,13 @@
     angle/.code={\pgfmathsetmacro\fl@cang{##1}},#1}%
   \fl@coordto{#2}\fl@cx\fl@cy\fl@cz
   \pgfmathsetmacro\fl@nx{-sin(\fl@cang)}\pgfmathsetmacro\fl@ny{cos(\fl@cang)}%
-  \pgfmathsetmacro\fl@nang{\fl@cang+90}%
   \pgfmathsetmacro\fl@ax{\fl@cx+\fl@gap/2*\fl@nx}\pgfmathsetmacro\fl@ay{\fl@cy+\fl@gap/2*\fl@ny}%
   \pgfmathsetmacro\fl@bx{\fl@cx-\fl@gap/2*\fl@nx}\pgfmathsetmacro\fl@by{\fl@cy-\fl@gap/2*\fl@ny}%
   \pgfmathsetmacro\fl@mq{-\fl@q}%
   \edef\fl@tmp{\noexpand\fl@plate@i{q=\fl@q,width=\fl@width,thickness=\fl@thick,
-      angle=\fl@nang\ifx\fl@depth\fl@nil\else,depth=\fl@depth\fi}(\fl@ax,\fl@ay,\fl@cz)%
+      axis={\fl@nx,\fl@ny,0}\ifx\fl@depth\fl@nil\else,depth=\fl@depth\fi}(\fl@ax,\fl@ay,\fl@cz)%
     \noexpand\fl@plate@i{q=\fl@mq,width=\fl@width,thickness=\fl@thick,
-      angle=\fl@nang\ifx\fl@depth\fl@nil\else,depth=\fl@depth\fi}(\fl@bx,\fl@by,\fl@cz)}%
+      axis={\fl@nx,\fl@ny,0}\ifx\fl@depth\fl@nil\else,depth=\fl@depth\fi}(\fl@bx,\fl@by,\fl@cz)}%
   \fl@tmp
   \endgroup\ignorespaces}
 \newcommand\fl@helmholtz[1][]{\fl@helmholtz@i{#1}}
@@ -490,8 +489,10 @@
   \pgfmathsetmacro\fl@ax{\fl@cx+\fl@r/2*cos(\fl@cang)}\pgfmathsetmacro\fl@ay{\fl@cy+\fl@r/2*sin(\fl@cang)}%
   \pgfmathsetmacro\fl@bx{\fl@cx-\fl@r/2*cos(\fl@cang)}\pgfmathsetmacro\fl@by{\fl@cy-\fl@r/2*sin(\fl@cang)}%
   \iffl@anti\pgfmathsetmacro\fl@mI{-\fl@I}\else\let\fl@mI\fl@I\fi
-  \edef\fl@tmp{\noexpand\fl@loop@i{radius=\fl@r,I=\fl@I,angle=\fl@cang}(\fl@ax,\fl@ay,\fl@cz)%
-    \noexpand\fl@loop@i{radius=\fl@r,I=\fl@mI,angle=\fl@cang}(\fl@bx,\fl@by,\fl@cz)}%
+  % Achse ueber axis=, denn angle ist hier umdefiniert
+  \pgfmathsetmacro\fl@nx{cos(\fl@cang)}\pgfmathsetmacro\fl@ny{sin(\fl@cang)}%
+  \edef\fl@tmp{\noexpand\fl@loop@i{radius=\fl@r,I=\fl@I,axis={\fl@nx,\fl@ny,0}}(\fl@ax,\fl@ay,\fl@cz)%
+    \noexpand\fl@loop@i{radius=\fl@r,I=\fl@mI,axis={\fl@nx,\fl@ny,0}}(\fl@bx,\fl@by,\fl@cz)}%
   \fl@tmp
   \endgroup\ignorespaces}
 \newcommand\fl@earthmoon[1][]{\fl@earthmoon@i{#1}}
