@@ -25,7 +25,7 @@ end
 -- Merkmale einer Flaeche: Ausgangskoerper, -flaeche, glatte Gruppe, Farbe
 local function attrof(S, f)
   if S.attr then return S.attr[f] end
-  return {root = S, rf = f, group = S.group[f] and (tostring(S):sub(8) .. ":" .. S.group[f]) or nil,
+  return {root = S, rf = f, tag = S.tag and S.tag[f], group = S.group[f] and (tostring(S):sub(8) .. ":" .. S.group[f]) or nil,
     fill = S.o and (S.o.fill or S.o.color)}
 end
 local function fromcsg(R, A, B, extra)

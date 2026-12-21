@@ -679,6 +679,7 @@ local function from_tsolids(kind, optstr)
     for j, k in ipairs(f) do g[j] = k end
     S.F[i] = g
   end
+  S.tag = P.tag   -- zusammengesetzte Koerper: Herkunft jeder Flaeche
   S.crease = 12
   return S
 end
@@ -1312,7 +1313,7 @@ function Scene:collect()
         N = vmul(1 / L, N)
         local F = {P = P, N = N, c = vdot(N, P[1]), solid = S, si = si, fi = fi, vidx = f,
           fill = (S.attr and S.attr[fi] and S.attr[fi].fill) or fillc, show = S.show, open = not S.closed,
-          group = S.group[fi], origin = S.attr and S.attr[fi] and S.attr[fi].root, pct = S.attr and S.attr[fi] and S.attr[fi].pct}
+          group = S.group[fi], origin = S.attr and S.attr[fi] and (S.attr[fi].tag or S.attr[fi].root) or S.tag and S.tag[fi], pct = S.attr and S.attr[fi] and S.attr[fi].pct}
         -- konvexe Teile (fuer das Malerverfahren und Schatten)
         local L2 = planecoords(P, N)
         if #P > 3 and not isconvex2(L2) then
@@ -3379,7 +3380,10 @@ function DG.finish(file, force)
     end
     DG.codehash = md5.sumhexa(table.concat(T))
   end
-  local parts = {DG.version, DG.codehash, DG.defaults or "", DG.soliddefaults or "", tostring(DG.solutions), DG.lang, sc.rawopts}
+  -- geladene Koerperarten von tikz-solids (Bibliotheken) gehoeren zum Stand
+  local nk = 0
+  for _ in pairs(tsolids and tsolids.kinds or {}) do nk = nk + 1 end
+  local parts = {tostring(nk), DG.version, DG.codehash, DG.defaults or "", DG.soliddefaults or "", tostring(DG.solutions), DG.lang, sc.rawopts}
   for _, obj in ipairs(sc.objs) do
     parts[#parts + 1] = obj.kind .. "\1" .. obj.opts .. "\1" .. table.concat(obj.args, "\2")
   end
