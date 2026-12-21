@@ -12,6 +12,13 @@
 --   3. conic: ebene Kegelschnitte (Normalform <-> allgemeine Gleichung)
 --   4. 2D-Befehle \conic und \dandelinsection
 --   5. 3D-Szene: Quadriken, Ebenen, Schnitte, Kurven, Punkte, Dandelin
+--   6. Bibliotheken: tikz-conics-<bib>.lua liefern function(C, H); H (C.h)
+--      sind die Hilfsfunktionen des Kerns.  Sie tragen 2D-Befehle in C.cmds
+--      und Szenenobjekte als Scene:obj_<art> ein.
+--
+-- Benannte Kegelschnitte: \conic[name=K,...] und die Bibliotheken melden mit
+-- \cq@reg ihre Gleichung an TeX; spaetere Befehle derselben Gruppe bekommen sie
+-- als spec.defs zurueck und duerfen sie mit ihrem Namen benutzen.
 
 local C = {}
 local sqrt, abs, floor = math.sqrt, math.abs, math.floor
@@ -220,6 +227,14 @@ function Conic:param_of(X, Y)
   else return y end
 end
 
+-- Hauptachse zwischen -90 (ausschliesslich) und 90 Grad, damit F1, S1 links liegen
+local function upright(K)
+  local w = K.ang
+  while w > pi/2 + 1e-12 do w = w - pi end
+  while w <= -pi/2 + 1e-12 do w = w + pi end
+  K.ang, K.ca, K.sa = w, cos(w), sin(w)
+  return K
+end
 -- Klassifikation der allgemeinen Gleichung
 function conic.classify(A, B, Cq, D, E, F)
   local s = math.max(abs(A), abs(B), abs(Cq), abs(D), abs(E), abs(F))
@@ -239,11 +254,11 @@ function conic.classify(A, B, Cq, D, E, F)
     if abs(Fp) < 1e-10 then return nil, (delta > 0) and "point" or "lines", { cx = cx, cy = cy } end
     if delta > 0 then
       if Fp * lp > 0 then return nil, "imaginary" end
-      return conic.new("ellipse", cx, cy, th, sqrt(-Fp/lp), sqrt(-Fp/lm))
+      return upright(conic.new("ellipse", cx, cy, th, sqrt(-Fp/lp), sqrt(-Fp/lm)))
     else
       local r1, r2 = -Fp/lp, -Fp/lm
-      if r1 > 0 then return conic.new("hyperbola", cx, cy, th, sqrt(r1), sqrt(-r2))
-      else return conic.new("hyperbola", cx, cy, th + pi/2, sqrt(r2), sqrt(-r1)) end
+      if r1 > 0 then return upright(conic.new("hyperbola", cx, cy, th, sqrt(r1), sqrt(-r2)))
+      else return upright(conic.new("hyperbola", cx, cy, th + pi/2, sqrt(r2), sqrt(-r1))) end
     end
   else
     if abs(Det) < 1e-12 then return nil, "parallel" end
@@ -263,45 +278,139 @@ function conic.classify(A, B, Cq, D, E, F)
   end
 end
 
+-- symmetrische Matrix <-> Koeffizienten A..F
+local function coeffs(Q) return { Q[1][1], 2*Q[1][2], Q[2][2], 2*Q[1][3], 2*Q[2][3], Q[3][3] } end
+local function matrix(c)
+  local m = 0
+  for i = 1, 6 do m = math.max(m, abs(c[i] or 0)) end
+  if m == 0 then m = 1 end
+  local A, B, Cq, D, E, F = (c[1] or 0)/m, (c[2] or 0)/m, (c[3] or 0)/m, (c[4] or 0)/m, (c[5] or 0)/m, (c[6] or 0)/m
+  return { {A, B/2, D/2}, {B/2, Cq, E/2}, {D/2, E/2, F} }
+end
+local function adjugate(M)
+  local function c(i, j, k, l) return M[i][k]*M[j][l] - M[i][l]*M[j][k] end
+  return { { c(2,3,2,3), -c(1,3,2,3), c(1,2,2,3) },
+           { -c(2,3,1,3), c(1,3,1,3), -c(1,2,1,3) },
+           { c(2,3,1,2), -c(1,3,1,2), c(1,2,1,2) } }
+end
+-- Gleichung durch fuenf Punkte (homogen): Nullraum der 5x6-Matrix ueber Minoren
+local function through5(P)
+  local rows = {}
+  for i = 1, 5 do local x, y, w = P[i][1], P[i][2], P[i][3] or 1
+    rows[i] = { x*x, x*y, y*y, x*w, y*w, w*w } end
+  local function det5(M)
+    local d = 1
+    for c = 1, 5 do
+      local piv, best = c, abs(M[c][c])
+      for r = c+1, 5 do if abs(M[r][c]) > best then piv, best = r, abs(M[r][c]) end end
+      if best < 1e-300 then return 0 end
+      if piv ~= c then M[piv], M[c] = M[c], M[piv]; d = -d end
+      d = d * M[c][c]
+      for r = c+1, 5 do
+        local f = M[r][c] / M[c][c]
+        for j = c, 5 do M[r][j] = M[r][j] - f*M[c][j] end
+      end
+    end
+    return d
+  end
+  local coef = {}
+  for k = 1, 6 do
+    local M = {}
+    for i = 1, 5 do M[i] = {} local jj = 0
+      for j = 1, 6 do if j ~= k then jj = jj + 1; M[i][jj] = rows[i][j] end end end
+    coef[k] = ((k % 2 == 1) and 1 or -1) * det5(M)
+  end
+  return coef
+end
+-- Gerade durch zwei Punkte, normiert (l1^2 + l2^2 = 1)
+local function normline(l)
+  local n = sqrt(l[1]^2 + l[2]^2)
+  if n < 1e-300 then return l end
+  return { l[1]/n, l[2]/n, l[3]/n }
+end
+local function joinline(P, Q)
+  return normline(cross({ P[1], P[2], P[3] or 1 }, { Q[1], Q[2], Q[3] or 1 }))
+end
+
+-- Registrierte Kegelschnitte (spec.defs): name -> { q = {A..F}, tr = {t1,t2}, br = 'both',
+--   k = {Art, cx, cy, Winkel, a, b, p} }
+-- Eintrag E: E.Q Matrix, E.K Kegelschnitt oder nil (entartet, E.why), E.tr, E.br
+local registry = {}
+local conic_from_opts
+local function entry(c, info)
+  local E = { Q = matrix(c), tr = info and info.tr or {}, br = info and info.br }
+  if info and info.k then                       -- Lage unveraendert (Parameter t bleibt gleich)
+    local k = info.k
+    E.K = conic.new(k[1], k[2], k[3], k[4], k[5], k[6], k[7])
+  else E.K, E.why = conic.classify(c[1], c[2], c[3], c[4], c[5], c[6]) end
+  return E
+end
+local function getconic(s)
+  s = trim(s or "")
+  if registry[s] then
+    local r = registry[s]
+    if not r.entry then r.entry = entry(r.q, r) end
+    return r.entry, s
+  end
+  if s:find("=") then
+    local m = parse_opts(strip_braces(s)).map
+    local K, why, c = conic_from_opts(m)
+    if K then return { Q = K:matrix(), K = K, tr = numlist(m["t range"] or m.range), br = m.branches and trim(m.branches) }, m.name end
+    if c then return entry(c), m.name end
+    warn("Kegelschnitt " .. s .. ": " .. tostring(why)); return nil
+  end
+  warn("Kegelschnitt '" .. s .. "' unbekannt (\\conic[name=...] in derselben Gruppe?)")
+  return nil
+end
+local function register(name, Q, tr, br)          -- Q: Matrix oder Kegelschnitt
+  local K = Q.kind and Q
+  local c = coeffs(K and K:matrix() or Q)
+  for i = 1, 6 do c[i] = string.format("%.15g", c[i]) end
+  local t = ""
+  if tr and tr[1] and tr[2] then t = t .. ",tr={" .. string.format("%.10g,%.10g", tr[1], tr[2]) .. "}" end
+  if br then t = t .. ",br='" .. br .. "'" end
+  if K then
+    t = t .. string.format(",k={'%s',%.15g,%.15g,%.15g,", K.kind, K.cx, K.cy, K.ang)
+      .. (K.kind == "parabola" and string.format("nil,nil,%.15g}", K.p) or string.format("%.15g,%.15g}", K.a, K.b))
+  end
+  emit("\\cq@reg{" .. name .. "}{q={" .. table.concat(c, ",") .. "}" .. t .. "}")
+end
+
 -- Kegelschnitt aus Optionen
-local function conic_from_opts(map)
+function conic_from_opts(map)
   local kind = map.type and trim(map.type) or nil
   local rot = rad(num(map.rotate, 0))
   if map.equation then
     local c = numlist(map.equation)
-    local K, why = conic.classify(c[1] or 0, c[2] or 0, c[3] or 0, c[4] or 0, c[5] or 0, c[6] or 0)
-    return K, why
+    for i = 1, 6 do c[i] = c[i] or 0 end
+    local K, why = conic.classify(c[1], c[2], c[3], c[4], c[5], c[6])
+    return K, why, c
+  elseif map.of then
+    local E = getconic(map.of)
+    if not E then return nil, "none" end
+    if not E.K then return nil, E.why, coeffs(E.Q) end
+    local K = E.K
+    if map["t range"] == nil and E.tr[1] then map["t range"] = E.tr[1] .. "," .. E.tr[2] end
+    if map.branches == nil and E.br then map.branches = E.br end
+    if bool(map.centered, false) then
+      return conic.new(K.kind, 0, 0, rot, K.a, K.b, K.p)
+    end
+    return K
   elseif map.through then
     local P = pointlist(map.through)
     if #P < 5 then return nil, "need 5 points" end
-    -- Kegelschnitt durch 5 Punkte: Nullraum der 5x6-Matrix ueber Minoren
-    local rows = {}
-    for i = 1, 5 do local x, y = P[i][1], P[i][2]; rows[i] = { x*x, x*y, y*y, x, y, 1 } end
-    local function det5(M)
-      local A = {}
-      for i = 1, 5 do A[i] = {} for j = 1, 5 do A[i][j] = M[i][j] end end
-      local d = 1
-      for c = 1, 5 do
-        local piv, best = c, abs(A[c][c])
-        for r = c+1, 5 do if abs(A[r][c]) > best then piv, best = r, abs(A[r][c]) end end
-        if best < 1e-300 then return 0 end
-        if piv ~= c then A[piv], A[c] = A[c], A[piv]; d = -d end
-        d = d * A[c][c]
-        for r = c+1, 5 do
-          local f = A[r][c] / A[c][c]
-          for j = c, 5 do A[r][j] = A[r][j] - f*A[c][j] end
-        end
-      end
-      return d
-    end
-    local coef = {}
-    for k = 1, 6 do
-      local M = {}
-      for i = 1, 5 do M[i] = {} local jj = 0
-        for j = 1, 6 do if j ~= k then jj = jj + 1; M[i][jj] = rows[i][j] end end end
-      coef[k] = ((k % 2 == 1) and 1 or -1) * det5(M)
-    end
-    return conic.classify(table.unpack(coef))
+    local c = through5(P)
+    local K, why = conic.classify(table.unpack(c))
+    return K, why, c
+  elseif map["tangent to"] then
+    -- fuenf Tangenten: duale Aufgabe (Geraden als Punkte), dann zurueck
+    local P = pointlist(map["tangent to"])
+    if #P < 10 then return nil, "need 5 lines (10 points)" end
+    local L = {}
+    for i = 1, 5 do L[i] = joinline(P[2*i-1], P[2*i]) end
+    local c = coeffs(adjugate(matrix(through5(L))))
+    local K, why = conic.classify(table.unpack(c))
+    return K, why, c
   elseif map.focus and map.directrix then
     local F = point(map.focus)
     local L = pointlist(map.directrix)
@@ -367,6 +476,7 @@ end
 C.conic_from_opts = conic_from_opts
 
 local typenames = {
+  secant = { "secant", "Sekante" }, tangent = { "tangent", "Tangente" }, passing = { "passing line", "Passante" },
   ellipse = { "ellipse", "Ellipse" }, circle = { "circle", "Kreis" },
   hyperbola = { "hyperbola", "Hyperbel" }, parabola = { "parabola", "Parabel" },
   lines = { "pair of lines", "Geradenpaar" }, parallel = { "parallel lines", "Parallelenpaar" },
@@ -439,6 +549,39 @@ C.set_conic_values = set_conic_values
 ------------------------------------------------------------------------
 -- 4. 2D-Befehle
 ------------------------------------------------------------------------
+-- Parameterbereiche der Aeste und lokale Ausdehnung
+function Conic:ranges(tr, which, box)
+  local branches, xmax = {}, nil
+  tr = tr or {}
+  if self.kind == "ellipse" then
+    local t1, t2 = tr[1] or 0, tr[2] or 360
+    branches[1] = { t1, t2, closed = (abs(t2 - t1 - 360) < 1e-9) }
+    xmax = self.a
+  elseif self.kind == "hyperbola" then
+    local dflt = box and 86 or 65
+    local t1, t2 = tr[1] or -dflt, tr[2] or dflt
+    which = which or "both"
+    if which == "both" or which == "right" then branches[#branches+1] = { t1, t2 } end
+    if which == "both" or which == "left" then branches[#branches+1] = { t1 + 180, t2 + 180 } end
+    xmax = self.a / cos(rad(math.max(abs(t1), abs(t2))))
+  else
+    local T = 2.5 * self.p
+    if box then T = 2*math.max(abs(box[1]-self.cx), abs(box[3]-self.cx), abs(box[2]-self.cy), abs(box[4]-self.cy)) + self.p end
+    local t1, t2 = tr[1] or -T, tr[2] or T
+    branches[1] = { t1, t2 }
+    xmax = math.max(t1*t1, t2*t2) / (2*self.p)
+  end
+  return branches, xmax
+end
+local curbox                              -- clip des laufenden Befehls: Punkte ausserhalb entfallen
+local function clipbox(v)
+  if not v then return nil end
+  local P = pointlist(v)
+  if #P < 2 then warn("clip: zwei Punkte noetig"); return nil end
+  curbox = { math.min(P[1][1],P[2][1]), math.min(P[1][2],P[2][2]), math.max(P[1][1],P[2][1]), math.max(P[1][2],P[2][2]) }
+  return curbox
+end
+
 local function xy(p) return "(" .. fmt(p[1]) .. "," .. fmt(p[2]) .. ")" end
 
 local function emit_path(style, pts, closed)
@@ -448,12 +591,16 @@ local function emit_path(style, pts, closed)
   emit("\\path[" .. style .. "] " .. table.concat(parts, "--") .. (closed and "--cycle" or "") .. ";")
 end
 local function emit_line(style, p, q) emit("\\path[" .. style .. "] " .. xy(p) .. "--" .. xy(q) .. ";") end
+local function toofar(p) return abs(p[1]) > 500 or abs(p[2]) > 500 end     -- TeX: Dimension too large
 local function emit_dot(style, p, label, pos)
+  if toofar(p) then return end
+  local B, eps = curbox, 1e-6
+  if B and (p[1] < B[1]-eps or p[1] > B[3]+eps or p[2] < B[2]-eps or p[2] > B[4]+eps) then return end
   local s = "\\path " .. xy(p) .. " node[conic dot," .. style .. "]{}"
   if label and label ~= "" then s = s .. " node[conic label," .. (pos or "below") .. "]{" .. label .. "}" end
   emit(s .. ";")
 end
-local function emit_coord(name, p) emit("\\coordinate (" .. name .. ") at " .. xy(p) .. ";") end
+local function emit_coord(name, p) if toofar(p) then return end emit("\\path[overlay] coordinate (" .. name .. ") at " .. xy(p) .. ";") end
 local function sty(base, extra) if extra and extra ~= "" then return base .. "," .. extra end return base end
 
 local conic_keys = {
@@ -467,6 +614,7 @@ local conic_keys = {
   ["tangents from"]=1, ["polar of"]=1, ["tangent length"]=1, ["line length"]=1,
   ["point names"]=1, ["focus labels"]=1, ["dot"]=1, ["curve"]=1, ["auxiliary"]=1,
   ["center label"]=1, ["vertex labels"]=1, ["evolute range"]=1,
+  of=1, centered=1, ["tangent to"]=1, solution=1,
 }
 
 local function passthrough(O, known)
@@ -487,44 +635,33 @@ local function cmd_conic(spec)
   local showcenter = m["show center"]
   if m.center == true or (m.center and not m.center:find("%(")) then showcenter = m.center; m.center = nil end
   local name = m.name and trim(m.name) or "conic"
-  local K, why = conic_from_opts(m)
+  local K, why, coef = conic_from_opts(m)
+  if m.name then
+    if K then register(name, K, numlist(m["t range"] or m.range), m.branches and trim(m.branches))
+    elseif coef then register(name, matrix(coef)) end
+  end
   if not K then
-    warn("Kegelschnitt " .. name .. ": " .. tostring(why))
+    if coef and (why == "lines" or why == "parallel" or why == "point") then
+      if not (m.solution and bool(m.solution, true) and not C.solutions) then
+        C.loadlib("algebra")
+        C.h.drawentry(sty("conic curve", passthrough(O, conic_keys)), { Q = matrix(coef) }, clipbox(m.clip))
+      end
+    else warn("Kegelschnitt " .. name .. ": " .. tostring(why)) end
     setvalue(name, "type", typenames[why] and typenames[why][1] or why)
     setvalue(name, "typ", typenames[why] and typenames[why][2] or why)
     return
   end
   set_conic_values(name, K)
+  if m.solution and bool(m.solution, true) and not C.solutions then return end
   local style = passthrough(O, conic_keys)
   local labels = bool(m.labels, false)
   local n = math.floor(num(m.samples, m.clip and 500 or 200))
-  local box
-  if m.clip then local P = pointlist(m.clip)
-    box = { math.min(P[1][1],P[2][1]), math.min(P[1][2],P[2][2]), math.max(P[1][1],P[2][1]), math.max(P[1][2],P[2][2]) } end
+  local box = clipbox(m.clip)
   local f = K:fn()
   local scale = K.kind == "parabola" and K.p or math.max(K.a, K.b)
   -- Kurve
   local tr = numlist(m["t range"] or m.range)
-  local branches = {}
-  local xmax -- lokale Ausdehnung (fuer Asymptoten/Achsen)
-  if K.kind == "ellipse" then
-    local t1, t2 = tr[1] or 0, tr[2] or 360
-    branches[1] = { t1, t2, closed = (abs(t2 - t1 - 360) < 1e-9) }
-    xmax = K.a
-  elseif K.kind == "hyperbola" then
-    local dflt = box and 86 or 65
-    local t1, t2 = tr[1] or -dflt, tr[2] or dflt
-    local which = m.branches and trim(m.branches) or "both"
-    if which == "both" or which == "right" then branches[#branches+1] = { t1, t2 } end
-    if which == "both" or which == "left" then branches[#branches+1] = { t1 + 180, t2 + 180 } end
-    xmax = K.a / cos(rad(math.max(abs(t1), abs(t2))))
-  else
-    local T = 2.5 * K.p
-    if box then T = 2*math.max(abs(box[1]-K.cx), abs(box[3]-K.cx), abs(box[2]-K.cy), abs(box[4]-K.cy)) + K.p end
-    local t1, t2 = tr[1] or -T, tr[2] or T
-    branches[1] = { t1, t2 }
-    xmax = math.max(t1*t1, t2*t2) / (2*K.p)
-  end
+  local branches, xmax = K:ranges(tr, m.branches and trim(m.branches) or nil, box)
   local LL = num(m["line length"], nil)
   local curvestyle = sty("conic curve", style)
   for _, br in ipairs(bool(m.curve, true) and branches or {}) do
@@ -535,6 +672,9 @@ local function cmd_conic(spec)
       emit_path(curvestyle, br.closed and { table.unpack(pts, 1, #pts-1) } or pts, br.closed)
     end
   end
+  -- mit clip entfallen Punkte ausserhalb des Rechtecks
+  local emit_dot = not box and emit_dot or function(st, p, ...)
+    if p[1] >= box[1] - 1e-6 and p[1] <= box[3] + 1e-6 and p[2] >= box[2] - 1e-6 and p[2] <= box[4] + 1e-6 then emit_dot(st, p, ...) end end
   local function seg(p, d, l1, l2) return { p[1]+d[1]*l1, p[2]+d[2]*l1 }, { p[1]+d[1]*l2, p[2]+d[2]*l2 } end
   local function line(stylename, extra, p, q)
     if box then
@@ -918,6 +1058,9 @@ local quadric_types = {
   paraboloid  = function(a,b,c) return { 1/a^2, 1/b^2, 0 }, -1/c, 0 end,
   saddle      = function(a,b,c) return { 1/a^2, -1/b^2, 0 }, -1/c, 0 end,
   cylinder    = function(a,b,c) return { 1/a^2, 1/b^2, 0 }, 0, -1 end,
+  -- x^2/a^2 - y^2/b^2 = 1 (Erzeugende parallel z), z = c x^2/a^2 (Erzeugende parallel y)
+  ["hyperbolic cylinder"] = function(a,b,c) return { 1/a^2, -1/b^2, 0 }, 0, -1 end,
+  ["parabolic cylinder"]  = function(a,b,c) return { 1/a^2, 0, 0 }, -1/c, 0 end,
 }
 local type_alias = {
   ["one-sheet hyperboloid"] = "hyperboloid", ["hyperboloid one sheet"] = "hyperboloid",
@@ -926,6 +1069,7 @@ local type_alias = {
   ["hyperbolic paraboloid"] = "saddle", ["elliptic paraboloid"] = "paraboloid",
   ["elliptic cone"] = "cone", ["elliptic cylinder"] = "cylinder",
 }
+C.quadric_types = quadric_types
 
 function C.new_scene(sopts)
   local O = parse_opts(sopts)
@@ -983,6 +1127,19 @@ end
 
 function Scene:make_quadric(m, defaults)
   local q = setmetatable({}, Quad)
+  local axes                                     -- Drehmatrix der Hauptachsentransformation
+  if m.equation then
+    C.loadlib("quadrics")
+    local P = C.h.principal(numlist(m.equation))
+    if P.type and quadric_types[P.type] then
+      for k, v in pairs(P.opts) do m[k] = v end
+      axes = P.R
+    else
+      if not P.planes then warn("Quadrik: Gleichung ergibt '" .. tostring(P.name[2]) .. "', nichts zu zeichnen") end
+      m.surface = "false"; m.type = "sphere"
+    end
+    q.principal = P
+  end
   local tp = trim(m.type or "ellipsoid")
   tp = type_alias[tp] or tp
   if not quadric_types[tp] then warn("unbekannter Typ " .. tp); tp = "ellipsoid" end
@@ -1009,7 +1166,7 @@ function Scene:make_quadric(m, defaults)
   if tp == "hyperboloid2" then q.flip = true end
   q.center = point(m.center) or { 0, 0, 0 }
   local r = numlist(m.rotate)
-  q.R = rotmatrix(r[1] or 0, r[2] or 0, r[3] or 0)
+  q.R = axes or rotmatrix(r[1] or 0, r[2] or 0, r[3] or 0)
   q.RT = transpose(q.R)
   -- Bereiche
   local ur = numlist(m["u range"])
@@ -1032,6 +1189,12 @@ function Scene:make_quadric(m, defaults)
     local zr = numlist(m["z range"]); q.zr = { zr[1] or 0, zr[2] or H }
   elseif tp == "saddle" then
     q.size = num(m.size, 1)
+  elseif tp == "hyperbolic cylinder" then
+    local zr = numlist(m["z range"]); q.zr = { zr[1] or -H, zr[2] or H }
+    q.size = num(m.size, 1.3)                       -- |t| <= size, x = a cosh t
+  elseif tp == "parabolic cylinder" then
+    local yr = numlist(m["y range"]); q.yr = { yr[1] or -H, yr[2] or H }
+    q.size = num(m.size, 1.3)                       -- |x/a| <= size
   end
   -- Schnittebenen: cut={a,b,c,d} behaelt a x + b y + c z <= d ; mehrere: cuts={{..},{..}}
   q.cuts = {}
@@ -1086,6 +1249,11 @@ function Quad:indomain(p, tol)
   if t == "saddle" then
     local s = self.size
     return abs(x[1]/self.a) <= s + tol and abs(x[2]/self.b) <= s + tol
+  elseif t == "hyperbolic cylinder" then
+    local sh = (math.exp(self.size) - math.exp(-self.size))/2
+    return abs(x[2]/self.b) <= sh + tol and x[3] >= self.zr[1] - tol and x[3] <= self.zr[2] + tol
+  elseif t == "parabolic cylinder" then
+    return abs(x[1]/self.a) <= self.size + tol and x[2] >= self.yr[1] - tol and x[2] <= self.yr[2] + tol
   end
   if not in_angle(ang, self.u1, self.u2) then return false end
   if t == "ellipsoid" or t == "sphere" then
@@ -1124,6 +1292,13 @@ function Quad:param(u, v)
   elseif t == "saddle" then
     -- u, v hier als Rechteckkoordinaten in [-size,size]
     p = { a*u, b*v, c*(u*u - v*v) }
+  elseif t == "hyperbolic cylinder" then
+    -- u in [-size,size]; Netz: zweiter Ast mit u -> u + 1000
+    local sg = 1
+    if u > 500 then sg = -1; u = u - 1000 end
+    p = { sg*a*(math.exp(u) + math.exp(-u))/2, b*(math.exp(u) - math.exp(-u))/2, v }
+  elseif t == "parabolic cylinder" then
+    p = { a*u, v, c*u*u }
   end
   return self:toworld(p)
 end
@@ -1135,7 +1310,8 @@ function Quad:mesh(nu, nv)
   local function grid(us, vs, flipij)
     for i = 1, #us - 1 do for j = 1, #vs - 1 do
       F[#F+1] = { self:param(us[i], vs[j]), self:param(us[i+1], vs[j]),
-                  self:param(us[i+1], vs[j+1]), self:param(us[i], vs[j+1]), i = i, j = j }
+                  self:param(us[i+1], vs[j+1]), self:param(us[i], vs[j+1]), i = i, j = j,
+                  uv = { us[i], vs[j], us[i+1], vs[j+1] } }
     end end
   end
   local function lin(a1, a2, n) local l = {} for i = 0, n do l[#l+1] = a1 + (a2-a1)*i/n end return l end
@@ -1167,6 +1343,11 @@ function Quad:mesh(nu, nv)
   elseif t == "saddle" then
     local s = self.size
     grid(lin(-s, s, nu), lin(-s, s, nv))
+  elseif t == "hyperbolic cylinder" then
+    local s, vs = self.size, lin(self.zr[1], self.zr[2], nv)
+    grid(lin(-s, s, nu), vs); grid(lin(1000 - s, 1000 + s, nu), vs)
+  elseif t == "parabolic cylinder" then
+    grid(lin(-self.size, self.size, nu), lin(self.yr[1], self.yr[2], nv))
   end
   return F
 end
@@ -1317,7 +1498,7 @@ function Scene:add_face(poly, info)
     for _, P in ipairs(poly) do local _, _, dz = self:proj(P); dmin = math.min(dmin, dz); dmax = math.max(dmax, dz) end
     depth = outside and dmax or dmin
   end
-  self.faces[#self.faces+1] = { poly = poly, depth = depth, color = col, fa = fa, fb = fb,
+  self.faces[#self.faces+1] = { poly = poly, depth = depth + (info.bias or 0), color = col, fa = fa, fb = fb,
     opacity = info.opacity, mesh = info.mesh, meshwidth = info.meshwidth }
 end
 
@@ -1372,7 +1553,7 @@ function Scene:add_plane(pl, m)
   pl.opacity = op
   local mesh = showopt(m["mesh lines"])
   local info = { outer = fillc, inner = fillc, opacity = op, flat = not bool(m.shade, false),
-    mesh = mesh and self:color(mesh ~= "" and mesh or "black!40") or nil, meshwidth = 0.2,
+    mesh = mesh and self:color(mesh ~= "" and mesh or "black!40") or nil, meshwidth = 0.2, bias = num(m.bias, 0),
     normal = function() return pl.n end }
   local cuts = {}
   if m.cut then local l = numlist(m.cut); cuts[1] = { n = { l[1], l[2], l[3] }, d = l[4], s = 1 } end
@@ -1559,13 +1740,24 @@ local quad_keys = { ["type"]=1, a=1, b=1, c=1, r=1, radius=1, height=1, twist=1,
   rotate=1, ["u range"]=1, ["v range"]=1, ["z range"]=1, nappe=1, sheets=1, size=1, cut=1,
   ["cut above"]=1, cuts=1, ["keep between"]=1, ["remove between"]=1, mesh=1, fill=1, color=1,
   ["inner color"]=1, checker=1, opacity=1, ["mesh lines"]=1, ["mesh width"]=1, flat=1, name=1,
-  rulings=1, ["ruling families"]=1, ["ruling style"]=1, umbilics=1, ["circular sections"]=1,
-  ["section style"]=1, surface=1, outline=1, labels=1 }
+  equation=1, ["principal axes"]=1, rulings=1, ["ruling families"]=1, ["ruling style"]=1, umbilics=1, ["circular sections"]=1,
+  ["section style"]=1, surface=1, outline=1, labels=1, ["axis length"]=1, ["y range"]=1 }
 
 function Scene:obj_quadric(m, O)
   local name = lname(m, "Q")
   local q = self:make_quadric(m)
   q.name = name
+  if q.principal and q.principal.planes then        -- zerfallende Quadrik: Ebenen zeichnen
+    for i, e in ipairs(q.principal.planes) do
+      local pl = make_plane(e[1], e[2])
+      self.named[name .. i] = pl
+      m.at = m.at or string.format("(%.12g,%.12g,%.12g)", table.unpack(q.principal.center))
+      m.fill = m.fill or m.color or "conicblue!45!white"
+      self:add_plane(pl, m)
+    end
+    C.h.principalvalues(name, q.principal)
+    return
+  end
   self.named[name] = q
   self:add_quadric(q, m)
   -- Erzeugende
@@ -1675,6 +1867,22 @@ function Scene:obj_quadric(m, O)
     end
   end
   setvalue(name, "a", fmt(q.a)); setvalue(name, "b", fmt(q.b)); setvalue(name, "c", fmt(q.c))
+  if q.principal then C.h.principalvalues(name, q.principal) end
+  -- Hauptachsen durch den Mittelpunkt bzw. Scheitel
+  local pa = showopt(m["principal axes"])
+  if pa then
+    local len = numlist(m["axis length"])
+    local h = q.h or 2
+    local ext = { len[1] or 1.35*q.a, len[2] or len[1] or 1.35*q.b,
+      len[3] or len[1] or 1.25*((q.type == "ellipsoid" or q.type == "sphere") and q.c or h) }
+    for i = 1, 3 do
+      local e = { 0, 0, 0 }; e[i] = ext[i]
+      self:add_curve({ q:toworld(mul(e, -1)), q:toworld(e) }, sty("quadric principal axis", pa), { arrow = "-latex" })
+      if bool(m.labels, true) then self:add_dot(q:toworld(e), "quadric label only", ({ "$\\xi$", "$\\eta$", "$\\zeta$" })[i], "above") end
+      self.coords[#self.coords+1] = { name .. "-axis" .. i, q:toworld(e) }
+    end
+    self.coords[#self.coords+1] = { name .. "-M", q.center }
+  end
 end
 
 function Scene:obj_plane(m, args)
@@ -1694,13 +1902,14 @@ end
 
 function Scene:obj_section(m, args, O)
   local q = self.named[trim(args[1] or "Q")]
+  if q and not q.D and q.section then return q:section(self, m, args, O) end
   if not q or not q.D then warn("Schnitt: Quadrik '" .. tostring(args[1]) .. "' unbekannt"); return end
   local pl = self:parse_plane(args[2] or "0,0,1,0")
   local lines, K, why = self:section_curves(q, pl, math.floor(num(m.samples, 360)))
   local st = sty("quadric section", passthrough(O, { name=1, samples=1, label=1, ["label at"]=1, ["label pos"]=1 }))
   for _, r in ipairs(lines) do self:add_curve(r, st) end
   local name = lname(m, "s")
-  if K then set_conic_values(name, K)
+  if K then set_conic_values(name, K); register(name, K)
   else
     local w = why or "none"
     if #lines == 0 then w = "none" end
@@ -2035,7 +2244,7 @@ function Scene:render()
       emit(s .. ";")
     end
   end
-  for _, c in ipairs(self.coords) do emit("\\coordinate (" .. c[1] .. ") at " .. self:pt(c[2]) .. ";") end
+  for _, c in ipairs(self.coords) do emit("\\path[overlay] coordinate (" .. c[1] .. ") at " .. self:pt(c[2]) .. ";") end
   -- Achsenvektoren fuer TikZ-Koordinaten (x,y,z)
   local u = self.unit
   emit("\\cq@setvectors{" .. fmt3(self.e1[1]*u) .. "pt}{" .. fmt3(self.e2[1]*u) .. "pt}{"
@@ -2044,6 +2253,7 @@ function Scene:render()
 end
 
 local function cmd_scene(spec)
+  for _, ob in ipairs(spec.objs or {}) do if ob.lib then C.loadlib(ob.lib) end end
   local S = C.new_scene(spec.scene)
   -- zuerst alle Flaechen/Objekte anlegen; Kurven brauchen spaeter die Groesse
   S.size = 10
@@ -2060,6 +2270,8 @@ local function cmd_scene(spec)
     elseif k == "curve" then S:obj_curve(m, ob.args or {}, O)
     elseif k == "axes" then S:obj_axes(m)
     elseif k == "dandelin" then S:obj_dandelin(m)
+    elseif S["obj_" .. k] then S["obj_" .. k](S, m, ob.args or {}, O)
+    else warn("unbekanntes Szenenobjekt " .. k)
     end
   end
   -- Kurven feiner unterteilen braucht die Szenengroesse: nachtraeglich
@@ -2069,17 +2281,44 @@ local function cmd_scene(spec)
 end
 
 ------------------------------------------------------------------------
+-- 6. Bibliotheken
+------------------------------------------------------------------------
+C.cmds = { conic = cmd_conic, dandelinsection = cmd_dandelinsection, scene = cmd_scene }
+C.h = {
+  warn = warn, num = num, numlist = numlist, point = point, pointlist = pointlist, bool = bool,
+  showopt = showopt, fmt = fmt, fmt3 = fmt3, trim = trim, splittop = split_top, strip = strip_braces,
+  parse = parse_opts, mathenv = mathenv, emit = emit, setvalue = setvalue, passthrough = passthrough,
+  add = add, sub = sub, mul = mul, dot = dot, cross = cross, norm = norm, unit = unit, lerp = lerp,
+  matmul = matmul, transpose = transpose, matvec = matvec, det3 = det3, v3 = v3,
+  conic = conic, coeffs = coeffs, matrix = matrix, adjugate = adjugate, through5 = through5,
+  joinline = joinline, normline = normline, getconic = getconic, register = register, entry = entry,
+  typenames = typenames, kindname = kindname, normalform = normalform, generalform = generalform,
+  setconic = set_conic_values, clipbox = clipbox, xy = xy, sty = sty, path = emit_path,
+  line = emit_line, dot2 = emit_dot, coord = emit_coord, curves = curves,
+  Scene = Scene, Quad = Quad, Plane = Plane, make_plane = make_plane, plane_frame = plane_frame,
+  clip_poly = clip_poly, section_conic = section_conic, clip_by = clip_by, simplify = simplify, dandelin = dandelin_geometry,
+}
+local loaded = {}
+function C.loadlib(name)
+  if loaded[name] then return end
+  loaded[name] = true
+  require("tikz-conics-" .. name)(C, C.h)
+end
+
+------------------------------------------------------------------------
 -- Einstieg
 ------------------------------------------------------------------------
 function C.run(spec)
-  out = {}
-  warnings = {}
+  out, curbox = {}, nil
+  for i = #warnings, 1, -1 do warnings[i] = nil end
+  registry = spec.defs or {}
+  C.solutions = spec.solutions
+  C.lang = spec.lang or "de"
   emit("\\hhgymcachedhash{" .. (spec.hash or "") .. "}")
   local ok, err = pcall(function()
-    if spec.cmd == "conic" then cmd_conic(spec)
-    elseif spec.cmd == "dandelinsection" then cmd_dandelinsection(spec)
-    elseif spec.cmd == "scene" then cmd_scene(spec)
-    end
+    if spec.lib then C.loadlib(spec.lib) end
+    local f = C.cmds[spec.cmd]
+    if f then f(spec) else warn("unbekannter Befehl " .. tostring(spec.cmd)) end
   end)
   if not ok then warn("Lua-Fehler: " .. tostring(err)) end
   for _, w in ipairs(warnings) do

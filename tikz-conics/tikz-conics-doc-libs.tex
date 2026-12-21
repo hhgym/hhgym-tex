@@ -1,0 +1,1353 @@
+% Bibliotheken von tikz-conics (deutsch und englisch, siehe tikz-conics-doc-body.tex)
+%======================================================================
+\section{\de{Bibliotheken}\en{Libraries}}\label{sec:libs}
+\de{Weitere Befehle stehen in Bibliotheken, die man einzeln als Paketoption oder in der
+Präambel lädt:}
+\en{Further commands live in libraries, loaded individually as package options or in the
+preamble:}
+\begin{tkzltxexample}[]
+\usepackage[intersections,physics]{tikz-conics}
+\usetikzconicslibrary{worksheet}
+\end{tkzltxexample}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}l>{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+\normalfont\de{Bibliothek}\en{library} & \de{Inhalt}\en{contents}\\
+\midrule
+intersections & \de{Gerade und Kegelschnitt, zwei Kegelschnitte, gemeinsame Tangenten, Kegelschnittbüschel}\en{line and conic, two conics, common tangents, pencils of conics}\\
+projective & \de{Pascal, Brianchon, Pol und Polare, Polardreieck, Steinersche Erzeugung, projektive Bilder, Zentralprojektion eines Kreises}\en{Pascal, Brianchon, pole and polar, polar triangle, Steiner generation, projective images, central projection of a circle}\\
+constructions & \de{Papierfalten, Fadenkonstruktionen, Ellipsenzirkel, Haupt- und Nebenkreis, Zirkelkonstruktion, Leitkreis}\en{paper folding, string constructions, trammel, two circles, compass construction, director circle}\\
+physics & \de{Keplerbahnen, Wurfparabeln, Newtons Kanone, Spiegel und Flüstergalerie}\en{Kepler orbits, projectile parabolas, Newton's cannon, mirrors and whispering gallery}\\
+quadrics & \de{Hauptachsentransformation, Schnittkurven zweier Quadriken, Tangentialebene, Polarebene}\en{principal axes, intersection curves of two quadrics, tangent plane, polar plane}\\
+ruled & \de{Regelflächen und Abwicklungen}\en{ruled surfaces and developments}\\
+worksheet & \de{Aufgaben mit Lösungsweg, Koordinatengitter, veränderlicher Kegelschnitt}\en{exercises with solutions, coordinate grid, varying section of the cone}\\
+links & \de{Übergabe an \textsf{tikz-curves}, sphärische Kegelschnitte mit \textsf{tikz-sphere}, Planetenbahnen}\en{transfer to \textsf{tikz-curves}, spherical conics with \textsf{tikz-sphere}, planetary orbits}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\de{Die wichtigsten Stile, änderbar mit \cs{tikzset}:}
+\en{The most important styles, changeable with \cs{tikzset}:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
+\toprule
+\de{Schnitte und Büschel}\en{intersections and pencils} & \texttt{conic intersection}, \texttt{conic chord}, \texttt{conic pencil}, \texttt{conic pencil member}, \texttt{conic pencil degenerate}\\
+\de{projektive Geometrie}\en{projective geometry} & \texttt{conic hexagon}, \texttt{conic pascal line}, \texttt{conic diagonal}, \texttt{conic secant}, \texttt{conic pole}, \texttt{conic polar triangle}, \texttt{conic pencil ray}\\
+\de{Konstruktionen}\en{constructions} & \texttt{conic crease}, \texttt{conic fold}, \texttt{conic paper}, \texttt{conic ghost}, \texttt{conic rod}, \texttt{conic slot}, \texttt{conic ruler}, \texttt{conic pencil tool}, \texttt{conic director}\\
+\de{Physik}\en{physics} & \texttt{conic orbit}, \texttt{conic sector}, \texttt{conic planet}, \texttt{conic velocity}, \texttt{conic trajectory}, \texttt{conic envelope}, \texttt{conic ray}, \texttt{conic virtual ray}, \texttt{conic wavefront}, \texttt{conic caustic}\\
+\de{Quadriken}\en{quadrics} & \texttt{quadric intersection}, \texttt{quadric normal}, \texttt{quadric contact curve}, \texttt{quadric tangent ray}, \texttt{quadric principal axis}\\
+\de{Regelflächen}\en{ruled surfaces} & \texttt{ruled directrix}, \texttt{ruled striction}, \texttt{ruled ruling}, \texttt{ruled development}, \texttt{ruled development ruling}\\
+\de{Arbeitsblätter, Planetenbahnen}\en{worksheets, planetary orbits} & \texttt{conic task grid}, \texttt{conic task axis}, \texttt{planet orbit}, \texttt{planet body}, \texttt{planet sector}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{\de{Benannte Kegelschnitte}\en{Named conics}}\label{sec:named}
+\de{Ein Kegelschnitt mit \texttt{name=K} ist bis zum Ende der Gruppe (Bild oder
+\texttt{scope}) unter diesem Namen bekannt. Alle Befehle der Bibliotheken nehmen
+als Argument \marg{K} einen solchen Namen oder unmittelbar eine Beschreibung wie
+\texttt{\{type=ellipse,a=2,b=1\}}. Auch Ergebnisse werden benannt: ebene Schnitte
+von Quadriken (\cs{quadricSection}), Bilder, Mitglieder eines Büschels, Bahnen.
+\cs{conic}\texttt{[of=K]} zeichnet einen benannten Kegelschnitt noch einmal, mit
+\texttt{centered} im Ursprung und mit waagerechter Hauptachse. So erhält man die
+wahre Gestalt eines Schnitts:}
+\en{A conic with \texttt{name=K} is known by that name up to the end of the group
+(picture or \texttt{scope}). All library commands accept as argument \marg{K} such a
+name or directly a description like \texttt{\{type=ellipse,a=2,b=1\}}. Results are
+named too: plane sections of quadrics (\cs{quadricSection}), images, members of a
+pencil, orbits. \cs{conic}\texttt{[of=K]} draws a named conic again, with
+\texttt{centered} at the origin and with horizontal main axis. This gives the true
+shape of a section:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={-125}{18}]
+    \quadric[type=cylinder, a=1, b=1, height=1.6, name=Z, opacity=0.6]
+    \quadricPlane[size={3,4}, fill=orange!50]{-1,0,1,0}
+    \quadricSection[name=s]{Z}{-1,0,1,0}
+  \end{quadricscene}
+  \begin{scope}[xshift=5cm]
+    \conic[of=s, centered, foci, axes, labels]
+    \node[font=\small] at (0,-1.7) {$\conicRawValue{s}{normalform}$};
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicanimation}
+\begin{NewMacroBox}{conicanimation}{\oarg{\de{Optionen}\en{options}}\marg{\cs{x}}\marg{\de{Bild}\en{picture}}}
+\de{Bildfolge: Das Bild wird mit wachsendem \cs{x} mehrfach gesetzt, als
+Animation im PDF (Paket \textsf{animate}, das Dokument lädt es) oder als
+Filmstreifen zum Drucken. (Gehört zum Kern, keine Bibliothek nötig.)}
+\en{Sequence of pictures: the picture is typeset repeatedly with growing \cs{x}, as an
+animation in the PDF (package \textsf{animate}, loaded by the document) or as a film
+strip for printing. (Part of the core, no library needed.)}
+\begin{hhgymTable}
+\OptHead
+\TOline{from, to, frames}{0, 1, 12}{\de{Bereich und Zahl der Bilder}\en{range and number of pictures}}
+\TOline{cyclic}{false}{\de{letztes Bild weglassen, weil es dem ersten gleicht}\en{omit the last picture because it equals the first}}
+\TOline{mode}{animate}{\de{\texttt{animate} oder \texttt{filmstrip}}\en{\texttt{animate} or \texttt{filmstrip}}}
+\TOline{fps, options}{8, controls,loop}{\de{Bilder je Sekunde, Optionen von \textsf{animate}}\en{pictures per second, options of \textsf{animate}}}
+\TOline{columns, sep, label}{4, 1em, ---}{\de{Filmstreifen: Spalten, Abstand, Unterschrift (\texttt{\#1} ist der Wert)}\en{film strip: columns, separation, caption (\texttt{\#1} is the value)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Die Gärtnerkonstruktion Schritt für Schritt (mit \cs{conicString} aus der
+Bibliothek \texttt{constructions}); ohne \texttt{mode=filmstrip} läuft sie als
+Animation:}
+\en{The gardener's construction step by step (with \cs{conicString} from the library
+\texttt{constructions}); without \texttt{mode=filmstrip} it runs as an animation:}
+\begin{tkzltxexample}[]
+\conicanimation[from=40, to=360, frames=6, columns=3, mode=filmstrip]{\t}{%
+  \begin{tikzpicture}[scale=0.85]
+    \path (-2.2,-1.5) rectangle (2.4,2);
+    \conicString[at=\t]{type=ellipse, a=2, b=1.3}
+  \end{tikzpicture}}
+\end{tkzltxexample}
+\conicanimation[from=40, to=360, frames=6, columns=3, mode=filmstrip]{\t}{%
+  \begin{tikzpicture}[scale=0.85]
+    \path (-2.2,-1.5) rectangle (2.4,2);
+    \conicString[at=\t]{type=ellipse, a=2, b=1.3}
+  \end{tikzpicture}}
+
+%======================================================================
+\section{\de{Schnitte und Büschel (intersections)}\en{Intersections and pencils (intersections)}}
+\hhgymMacroSection{conicLine}
+\begin{NewMacroBox}{conicLine}{\oarg{\de{Optionen}\en{options}}\marg{K}\marg{(A)(B)}}
+\de{Zeichnet die Gerade $AB$ und ihre Schnittpunkte mit \meta{K}. Der Wert
+\texttt{typ} sagt, ob sie Sekante, Tangente oder Passante ist.}
+\en{Draws the line $AB$ and its intersections with \meta{K}. The value
+\texttt{type} tells whether it is a secant, a tangent or a passing line.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{line}{\de{Koordinaten \meta{name}\texttt{-1}, \texttt{-2}, Sehnenmitte \texttt{-M}}\en{coordinates \meta{name}\texttt{-1}, \texttt{-2}, midpoint of the chord \texttt{-M}}}
+\TOline{chord}{---}{\de{Sehne hervorheben (Stil \texttt{conic chord})}\en{highlight the chord (style \texttt{conic chord})}}
+\TOline{labels, label pos}{---}{\de{Punkte beschriften, auch mit eigener Liste}\en{label the points, also with an own list}}
+\TOline{clip}{---}{\de{Rechteck, auf das gezeichnet wird, wie bei \cs{conic}}\en{rectangle to draw in, as with \cs{conic}}}
+\end{hhgymTable}
+\de{Werte: \texttt{type}, \texttt{typ}, \texttt{count}, \texttt{x1}, \texttt{y1}, \texttt{x2}, \texttt{y2}, \texttt{chord} (Sehnenlänge).}
+\en{Values: \texttt{type}, \texttt{typ}, \texttt{count}, \texttt{x1}, \texttt{y1}, \texttt{x2}, \texttt{y2}, \texttt{chord} (chord length).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=ellipse, a=2.4, b=1.3, name=K]
+  \conicLine[name=g, chord, labels]{K}{(-2.5,-1)(2.5,1)}
+  \conicLine[name=t]{K}{(-2,1.3)(2,1.3)}
+  \conicLine[name=p]{K}{(-2,1.9)(2,1.9)}
+  \foreach \n/\y in {g/0.95, t/1.3, p/1.9}
+    \node[right, font=\small] at (2.9,\y) {\conicRawValue{\n}{typ}};
+  \node[below, font=\small] at (0,-1.4)
+    {$|P_1P_2| = \conicValue[precision=2]{g}{chord}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicIntersection}
+\begin{NewMacroBox}{conicIntersection}{\oarg{\de{Optionen}\en{options}}\marg{K1}\marg{K2}}
+\de{Schnittpunkte zweier Kegelschnitte (höchstens vier), auf Wunsch mit den
+gemeinsamen Tangenten. Berührungen werden mit ihrer Vielfachheit erkannt.}
+\en{Intersections of two conics (at most four), on request with the common
+tangents. Points of contact are recognised with their multiplicity.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{S}{\de{Koordinaten \meta{name}\texttt{-1} …}\en{coordinates \meta{name}\texttt{-1} …}}
+\TOline{labels, label pos}{---}{\de{Punkte beschriften}\en{label the points}}
+\TOline{tangents}{---}{\de{gemeinsame Tangenten; Berührpunkte \meta{name}\texttt{-T1a}, \texttt{-T1b} …}\en{common tangents; points of contact \meta{name}\texttt{-T1a}, \texttt{-T1b} …}}
+\TOline{touch points}{---}{\de{Berührpunkte zeichnen}\en{draw the points of contact}}
+\TOline{chords}{---}{\de{Verbindungsgeraden der Schnittpunkte}\en{lines joining the intersections}}
+\TOline{diagonal triangle}{---}{\de{gemeinsames Polardreieck (bei vier Schnittpunkten), Ecken \texttt{-D1} …}\en{common polar triangle (four intersections), vertices \texttt{-D1} …}}
+\TOline{points, clip}{true, ---}{\de{Punkte zeichnen; Rechteck}\en{draw points; rectangle}}
+\end{hhgymTable}
+\de{Werte: \texttt{count}, \texttt{x1}, \texttt{y1} …, \texttt{multiplicities}, \texttt{complex} (nichtreelle), \texttt{infinite} (unendlich ferne Schnittpunkte), \texttt{tangents} (Zahl der gemeinsamen Tangenten).}
+\en{Values: \texttt{count}, \texttt{x1}, \texttt{y1} …, \texttt{multiplicities}, \texttt{complex} (non-real), \texttt{infinite} (intersections at infinity), \texttt{tangents} (number of common tangents).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=ellipse, a=2.3, b=1.1, name=A]
+  \conic[type=ellipse, a=2, b=1, rotate=75, center=(0.3,0.1),
+    red!70!black, name=B]
+  \conicIntersection[labels, tangents, touch points, chords,
+    clip={(-3,-2.6)(3,2.6)}]{A}{B}
+  \begin{scope}[xshift=6.5cm]
+    \conic[type=circle, radius=1.2, name=C]
+    \conic[type=parabola, p=0.6, rotate=90, vertex=(0,-1.2),
+      clip={(-2,-2)(2,2)}, red!70!black, name=P]
+    \conicIntersection[labels, name=T]{C}{P}
+    \node[font=\small] at (0,-2.3) {(\conicRawValue{T}{multiplicities})};
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicPencil}
+\begin{NewMacroBox}{conicPencil}{\oarg{\de{Optionen}\en{options}}\marg{K1}\marg{K2}}
+\de{Kegelschnittbüschel $\cos w\cdot K_1+\sin w\cdot K_2=0$: alle Kegelschnitte
+durch die vier Grundpunkte. Statt \meta{K1} dürfen auch vier Punkte stehen, das
+zweite Argument bleibt dann leer.}
+\en{Pencil of conics $\cos w\cdot K_1+\sin w\cdot K_2=0$: all conics through the four
+base points. Instead of \meta{K1} four points may be given; the second argument is
+then empty.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{12}{\de{Zahl gleichmäßig verteilter Mitglieder ($w$ von $0^\circ$ bis $180^\circ$)}\en{number of evenly distributed members ($w$ from $0^\circ$ to $180^\circ$)}}
+\TOline{angles, lambda}{---}{\de{eigene Werte für $w$ in Grad bzw. $\lambda=\tan w$}\en{own values of $w$ in degrees or $\lambda=\tan w$}}
+\TOline{members}{true}{\de{Mitglieder zeichnen}\en{draw the members}}
+\TOline{degenerate}{---}{\de{zerfallende Mitglieder (Geradenpaare)}\en{degenerate members (pairs of lines)}}
+\TOline{through}{---}{\de{Mitglied durch einen Punkt, benannt \meta{name}\texttt{-through1} …; \texttt{through style}}\en{member through a point, named \meta{name}\texttt{-through1} …; \texttt{through style}}}
+\TOline{base points}{true}{\de{Grundpunkte zeichnen, \meta{name}\texttt{-B1} …}\en{draw base points, \meta{name}\texttt{-B1} …}}
+\TOline{register}{---}{\de{Mitglieder als \meta{name}\texttt{-1} … benennen}\en{name the members \meta{name}\texttt{-1} …}}
+\TOline{name, clip}{pencil, \de{passend}\en{automatic}}{\de{Name, Rechteck}\en{name, rectangle}}
+\end{hhgymTable}
+\de{Werte: \texttt{base points}, \texttt{degenerate} (Zahl), \texttt{degenerate 1} … (Winkel $w$).}
+\en{Values: \texttt{base points}, \texttt{degenerate} (number), \texttt{degenerate 1} … (angle $w$).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicPencil[n=18, degenerate, through={(0,2.2)},
+    clip={(-2.8,-2.5)(2.8,2.5)}]{(-1,-1)(1.2,-1)(1,1)(-1,0.8)}{}
+  \begin{scope}[xshift=6.3cm]
+    \conicPencil[n=18, degenerate, clip={(-2.8,-2.5)(2.8,2.5)}]
+      {type=circle, radius=0.5, center={(-1,0)}}
+      {type=circle, radius=0.5, center={(1,0)}}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Rechts ein hyperbolisches Kreisbüschel: Die beiden Kreise schneiden sich
+nicht reell, das zerfallende Mitglied ist ihre Potenzgerade.}
+\en{On the right a hyperbolic pencil of circles: the circles have no real
+intersections, the degenerate member is their radical axis.}
+
+%======================================================================
+\section{\de{Projektive Geometrie (projective)}\en{Projective geometry (projective)}}
+\hhgymMacroSection{conicPascal}
+\begin{NewMacroBox}{conicPascal}{\oarg{\de{Optionen}\en{options}}\marg{K}}
+\de{Satz von Pascal: Die Gegenseiten eines Sechsecks auf einem Kegelschnitt
+schneiden sich in drei Punkten einer Geraden.}
+\en{Pascal's theorem: the opposite sides of a hexagon inscribed in a conic meet in
+three points on a line.}
+\begin{hhgymTable}
+\OptHead
+\TOline{params}{\de{passend}\en{automatic}}{\de{sechs Kurvenparameter in der Reihenfolge des Sechsecks}\en{six curve parameters in the order of the hexagon}}
+\TOline{labels}{$P_1$ \dots\ $Z$}{\de{neun eigene Beschriftungen oder \texttt{false}}\en{nine own labels or \texttt{false}}}
+\TOline{colors}{\de{drei Farben}\en{three colours}}{\de{Farben der Gegenseitenpaare}\en{colours of the pairs of opposite sides}}
+\TOline{sides, line, line style}{true, true}{\de{verlängerte Seiten, Pascalgerade}\en{extended sides, Pascal line}}
+\TOline{extend, clip}{0.3, ---}{\de{Überstand der Seiten, Rechteck}\en{overhang of the sides, rectangle}}
+\end{hhgymTable}
+\de{Koordinaten \meta{name}\texttt{-1} … \texttt{-6}, \texttt{-X1} … \texttt{-X3}; Wert \texttt{deviation}: Abstand der drei Punkte von der Geraden (Kontrolle).}
+\en{Coordinates \meta{name}\texttt{-1} … \texttt{-6}, \texttt{-X1} … \texttt{-X3}; value \texttt{deviation}: distance of the three points from the line (check).}
+\end{NewMacroBox}
+
+\hhgymMacroSection{conicBrianchon}
+\begin{NewMacroBox}{conicBrianchon}{\oarg{\de{Optionen}\en{options}}\marg{K}}
+\de{Satz von Brianchon, das duale Gegenstück: Die Hauptdiagonalen eines
+Tangentensechsecks gehen durch einen Punkt.}
+\en{Brianchon's theorem, the dual counterpart: the main diagonals of a circumscribed
+hexagon pass through one point.}
+\begin{hhgymTable}
+\OptHead
+\TOline{params}{\de{passend}\en{automatic}}{\de{sechs Parameter der Berührpunkte}\en{six parameters of the points of contact}}
+\TOline{touch points, tangents}{---}{\de{Berührpunkte, verlängerte Tangenten zeichnen}\en{draw the points of contact, the extended tangents}}
+\TOline{labels, colors, clip}{---}{\de{wie bei \cs{conicPascal}}\en{as with \cs{conicPascal}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=ellipse, a=2.2, b=1.5, name=K]
+  \conicPascal[clip={(-3,-2.4)(3,2.4)}]{K}
+  \begin{scope}[xshift=6.6cm]
+    \conic[type=ellipse, a=2.2, b=1.5, name=K]
+    \conicBrianchon[touch points]{K}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicPolar}
+\begin{NewMacroBox}{conicPolar}{\oarg{\de{Optionen}\en{options}}\marg{K}\marg{(P)}}
+\de{Polare des Punkts $P$, wahlweise mit ihrer Konstruktion.}
+\en{Polar of the point $P$, optionally with its construction.}
+\begin{hhgymTable}
+\OptHead
+\TOline{secants}{---}{\de{zwei Richtungswinkel: Sekanten durch $P$, das vollständige Viereck liefert zwei Punkte der Polare}\en{two direction angles: secants through $P$; the complete quadrangle yields two points of the polar}}
+\TOline{tangents}{---}{\de{Tangenten von $P$ (nur außerhalb), Berührpunkte \meta{name}\texttt{-T1}, \texttt{-T2}}\en{tangents from $P$ (only outside), points of contact \meta{name}\texttt{-T1}, \texttt{-T2}}}
+\TOline{labels, label pos}{---}{\de{Beschriftung von $P$}\en{label of $P$}}
+\TOline{name, clip}{Pol, ---}{\de{Name des Punkts, Rechteck}\en{name of the point, rectangle}}
+\end{hhgymTable}
+\de{Wert \texttt{line}: Gleichung der Polare.}
+\en{Value \texttt{line}: equation of the polar.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=ellipse, a=2, b=1.2, name=K]
+  \conicPolar[secants={190,212}, tangents, labels]{K}{(3.4,1.6)}
+  \begin{scope}[xshift=7.6cm]
+    \conic[type=ellipse, a=2, b=1.2, name=K]
+    \conicPolar[secants={20,100}, clip={(-2.8,-2.4)(2.8,2.6)}, labels,
+      name=P]{K}{(0.6,0.5)}
+    \node[font=\small] at (0,-2.7) {$\conicRawValue{P}{line}$};
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicPole}
+\begin{NewMacroBox}{conicPole}{\oarg{\de{Optionen}\en{options}}\marg{K}\marg{(A)(B)}}
+\de{Umgekehrt: Pol der Geraden $AB$. Optionen \texttt{name}, \texttt{labels},
+\texttt{label pos}, \texttt{tangents}, \texttt{clip}; Werte \texttt{x}, \texttt{y}.}
+\en{Conversely: pole of the line $AB$. Options \texttt{name}, \texttt{labels},
+\texttt{label pos}, \texttt{tangents}, \texttt{clip}; values \texttt{x}, \texttt{y}.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{conicPolarTriangle}
+\begin{NewMacroBox}{conicPolarTriangle}{\oarg{\de{Optionen}\en{options}}\marg{K}\marg{(P)(Q)}}
+\de{Polardreieck: Jede Ecke ist der Pol der Gegenseite. $P$ ist frei; \meta{(Q)}
+(darf fehlen) wird auf die Polare von $P$ gelotet und mit \texttt{position} längs
+der Polare verschoben. Ecken \meta{name}\texttt{-1} … \texttt{-3}.}
+\en{Polar triangle: every vertex is the pole of the opposite side. $P$ is free;
+\meta{(Q)} (may be omitted) is projected onto the polar of $P$ and shifted along it by
+\texttt{position}. Vertices \meta{name}\texttt{-1} … \texttt{-3}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=ellipse, a=2, b=1.2, name=K]
+  \conicPole[tangents, labels]{K}{(-2,0)(0.6,1.5)}
+  \begin{scope}[xshift=6cm]
+    \conic[type=ellipse, a=2, b=1.2, name=K]
+    \conicPolarTriangle{K}{(0.8,0.6)(-2,1)}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicSteiner}
+\begin{NewMacroBox}{conicSteiner}{\oarg{\de{Optionen}\en{options}}\marg{(S1)(S2)}\marg{(P1)(P2)(P3)}}
+\de{Steinersche Erzeugung: Zwei projektiv verwandte Strahlenbüschel mit den
+Trägern $S_1$, $S_2$ erzeugen einen Kegelschnitt durch $S_1$ und $S_2$. Die drei
+Punkte legen fest, welche Strahlen einander entsprechen.}
+\en{Steiner generation: two projectively related pencils of lines with centres $S_1$,
+$S_2$ generate a conic through $S_1$ and $S_2$. The three points determine which rays
+correspond.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n, start}{9, 5}{\de{Zahl der Strahlen, Winkel des ersten}\en{number of rays, angle of the first}}
+\TOline{curve, labels, clip}{true, $S_1,S_2$, ---}{\de{Kurve, Beschriftung, Rechteck}\en{curve, labels, rectangle}}
+\TOline{name}{Steiner}{\de{Name des erzeugten Kegelschnitts}\en{name of the generated conic}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicSteiner[n=11]{(-2,0)(2,0)}{(0,1.4)(1,-1.1)(-1,-1.1)}
+  \begin{scope}[xshift=6.3cm]
+    \conicSteiner[n=11, clip={(-3,-1.9)(3,1.9)}]{(-1,0)(1,0)}
+      {(2,1.2)(2,-1.2)(-2,1)}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicImage}
+\begin{NewMacroBox}{conicImage}{\oarg{\de{Optionen}\en{options}}\marg{K}\marg{\de{Name}\en{name}}}
+\de{Bild von \meta{K} unter einer projektiven Abbildung; das Bild ist wieder ein
+Kegelschnitt und heißt \meta{Name}.}
+\en{Image of \meta{K} under a projective map; the image is again a conic and is
+called \meta{name}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from, to}{---}{\de{je vier Punkte, Abbildung $A_i\mapsto B_i$}\en{four points each, map $A_i\mapsto B_i$}}
+\TOline{matrix}{---}{\de{stattdessen neun Zahlen der $3\times3$-Matrix (zeilenweise)}\en{instead nine numbers of the $3\times3$ matrix (row by row)}}
+\TOline{grid}{---}{\de{\texttt{\{x$_1$,y$_1$,x$_2$,y$_2$,Schritt\}}: Bild eines Gitters}\en{\texttt{\{x$_1$,y$_1$,x$_2$,y$_2$,step\}}: image of a grid}}
+\TOline{clip}{---}{\de{Rechteck}\en{rectangle}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Ein Kreis im perspektivischen Bild eines Quadrats:}
+\en{A circle in the perspective image of a square:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \draw[black!30, step=0.5] (-1.5,-1.5) grid (1.5,1.5);
+  \conic[type=circle, radius=1.5, center, name=c]
+  \begin{scope}[xshift=6cm]
+    \conicImage[from={(-1.5,-1.5)(1.5,-1.5)(1.5,1.5)(-1.5,1.5)},
+      to={(-2.5,-1.5)(2.5,-1.5)(1.1,0.8)(-1.1,0.8)},
+      grid={-1.5,-1.5,1.5,1.5,0.5}]{c}{d}
+    \conic[of=d, curve=false, show center, labels]
+    \node[font=\small] at (0,-1.9) {\conicRawValue{d}{typ},
+      $a=\conicValue[precision=2]{d}{a}$, $b=\conicValue[precision=2]{d}{b}$};
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicProjection}
+\begin{NewMacroBox}{conicProjection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ebene}\en{plane}}}
+\de{In \texttt{quadricscene}: Projektion eines Kreises auf eine Ebene, aus einem
+Augpunkt oder mit parallelen Strahlen. Das Paket erkennt die Art des Bildes.}
+\en{In \texttt{quadricscene}: projection of a circle onto a plane, from an eye point or
+with parallel rays. The package recognises the kind of the image.}
+\begin{hhgymTable}
+\OptHead
+\TOline{eye}{(0,0,4)}{\de{Augpunkt bzw. Lichtquelle}\en{eye point or light source}}
+\TOline{direction}{---}{\de{stattdessen Richtung paralleler Strahlen}\en{instead direction of parallel rays}}
+\TOline{center, radius, normal}{(0,0,2), 1, (0,0,1)}{\de{Kreis}\en{circle}}
+\TOline{rays, limit}{12, 6}{\de{Zahl der Strahlen, größter Abstand des Bildes von der Ebenenmitte}\en{number of rays, largest distance of the image from the centre of the plane}}
+\TOline{name, circle style}{projection, ---}{\de{Name des Bildes in Ebenenkoordinaten; Stil des Kreises}\en{name of the image in plane coordinates; style of the circle}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \h/\n [count=\i] in {2.6/a, 2/b, 1.7/c}{
+    \begin{scope}[xshift=4.6*\i cm]
+      \begin{quadricscene}[view={35}{22}, scale=0.62]
+        \quadricPlane[size={6,7}, name=E]{0,0,1,0}
+        \conicProjection[eye={(0,-1.8,\h)}, center={(0,-0.8,1.2)}, radius=0.8,
+          normal={(0,1,0)}, limit=3.4, name=\n]{E}
+      \end{quadricscene}
+      \node[font=\small] at (0,-2.2) {\conicRawValue{\n}{typ}};
+    \end{scope}}
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Die Lampe über dem senkrechten Ring wirft je nach Höhe eine Ellipse, eine
+Parabel oder eine Hyperbel auf den Boden.}
+\en{Depending on its height, the lamp above the vertical ring casts an ellipse, a
+parabola or a hyperbola onto the ground.}
+
+%======================================================================
+\section{\de{Konstruktionen (constructions)}\en{Constructions (constructions)}}
+\hhgymMacroSection{conicFolding}
+\begin{NewMacroBox}{conicFolding}{\oarg{\de{Optionen}\en{options}}\marg{K}}
+\de{Papierfalten: Faltet man die Punkte des Leitkreises (Mittelpunkt $F_1$, Radius
+$2a$) auf $F_2$, so hüllen die Faltlinien den Kegelschnitt ein; bei der Parabel
+faltet man die Punkte der Leitlinie auf $F$.}
+\en{Paper folding: folding the points of the leading circle (centre $F_1$, radius
+$2a$) onto $F_2$, the creases envelop the conic; for the parabola the points of the
+directrix are folded onto $F$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{36}{\de{Zahl der Faltlinien}\en{number of creases}}
+\TOline{fold}{---}{\de{hervorgehobene Faltungen: Winkel auf dem Leitkreis bzw. Stelle auf der Leitlinie}\en{highlighted folds: angle on the leading circle or position on the directrix}}
+\TOline{paper, curve}{true}{\de{Papier und Kurve zeichnen oder gestalten}\en{draw or style the paper and the curve}}
+\TOline{width, height}{\de{passend}\en{automatic}}{\de{Papiergröße bei der Parabel}\en{paper size for the parabola}}
+\TOline{labels, clip, name}{---, ---, folding}{\de{Beschriftung, Rechteck, Name; Koordinaten \texttt{-L1}, \texttt{-T1}, \texttt{-F1} …}\en{labels, rectangle, name; coordinates \texttt{-L1}, \texttt{-T1}, \texttt{-F1} …}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicFolding[fold=70, labels]{type=ellipse, a=1.1, c=0.6}
+  \begin{scope}[xshift=5cm]
+    \conicFolding[fold=40, labels, clip={(-2,-2.2)(2.2,2.2)}]
+      {type=hyperbola, a=0.6, c=1}
+  \end{scope}
+  \begin{scope}[xshift=9.6cm, yshift=-1.2cm]
+    \conicFolding[fold=1, labels]{type=parabola, p=0.6, rotate=90}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicString}
+\begin{NewMacroBox}{conicString}{\oarg{\de{Optionen}\en{options}}\marg{K}}
+\de{Fadenkonstruktionen mit Stift: Ellipse mit zwei Nadeln, Hyperbel mit einem
+Lineal, das sich um $F_1$ dreht, Parabel mit einem Zeichendreieck, das an der
+Leitlinie entlanggleitet. Der Faden bleibt gleich lang.}
+\en{String constructions with a pencil: ellipse with two pins, hyperbola with a ruler
+turning about $F_1$, parabola with a set square sliding along the directrix. The string
+keeps its length.}
+\begin{hhgymTable}
+\OptHead
+\TOline{at}{\de{passend}\en{automatic}}{\de{Parameter des Stifts}\en{parameter of the pencil}}
+\TOline{from}{0}{\de{Beginn des schon gezeichneten Bogens (Hyperbel, Parabel: $-$\texttt{at})}\en{start of the arc already drawn (hyperbola, parabola: $-$\texttt{at})}}
+\TOline{ghost}{true}{\de{ganze Kurve blass zeichnen}\en{draw the whole curve faintly}}
+\TOline{ruler}{\de{passend}\en{automatic}}{\de{Länge von Lineal bzw. Dreieck}\en{length of the ruler or set square}}
+\TOline{pencil, labels, name}{true, ---, string}{\de{Stift, Beschriftung, Name (\texttt{-P}, \texttt{-R}, \texttt{-F1} …)}\en{pencil, labels, name (\texttt{-P}, \texttt{-R}, \texttt{-F1} …)}}
+\end{hhgymTable}
+\de{Werte: \texttt{length} (Fadenlänge), \texttt{PF1}, \texttt{PF2}. Für eine
+Bildfolge bei Hyperbel und Parabel \texttt{ruler} fest wählen.}
+\en{Values: \texttt{length} (length of the string), \texttt{PF1}, \texttt{PF2}. For an
+animation with hyperbola and parabola choose a fixed \texttt{ruler}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicString[at=130, labels]{type=ellipse, a=1.8, b=1.2}
+  \begin{scope}[xshift=4.4cm]
+    \conicString[at=45, labels]{type=hyperbola, a=0.6, c=1}
+  \end{scope}
+  \begin{scope}[xshift=9.4cm, yshift=-1cm]
+    \conicString[at=1.4, labels]{type=parabola, p=0.7, rotate=90}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicTrammel}
+\begin{NewMacroBox}{conicTrammel}{\oarg{\de{Optionen}\en{options}}\marg{K}}
+\de{Ellipsenzirkel (Ellipsograph des Archimedes): Zwei Punkte $A$, $B$ einer Stange
+gleiten auf den Achsen, ein dritter Punkt $P$ beschreibt die Ellipse mit
+$|PB|=a$, $|PA|=b$.}
+\en{Trammel of Archimedes: two points $A$, $B$ of a rod slide along the axes, a third
+point $P$ describes the ellipse with $|PB|=a$, $|PA|=b$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{at, from}{40, 0}{\de{Parameter des Stifts, Beginn des Bogens}\en{parameter of the pencil, start of the arc}}
+\TOline{mode}{difference}{\de{\texttt{difference}: $P$ außerhalb von $AB$, $|AB|=a-b$; \texttt{sum}: $P$ zwischen $A$ und $B$, $|AB|=a+b$ (rutschende Leiter)}\en{\texttt{difference}: $P$ outside $AB$, $|AB|=a-b$; \texttt{sum}: $P$ between $A$ and $B$, $|AB|=a+b$ (sliding ladder)}}
+\TOline{slot, slots}{\de{passend}\en{automatic}, true}{\de{halbe Länge der Schienen, Schienen zeichnen}\en{half length of the slots, draw the slots}}
+\TOline{ghost, labels, name}{true, ---, trammel}{\de{blasse Ellipse, Beschriftung, Name (\texttt{-A}, \texttt{-B}, \texttt{-P})}\en{faint ellipse, labels, name (\texttt{-A}, \texttt{-B}, \texttt{-P})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{conicTwoCircles}
+\begin{NewMacroBox}{conicTwoCircles}{\oarg{\de{Optionen}\en{options}}\marg{K}}
+\de{Ellipse aus Haupt- und Nebenkreis (Konstruktion von de la Hire): Ein Strahl
+schneidet die Kreise in $Q$ und $R$; $P$ hat die $x$-Koordinate von $Q$ und die
+$y$-Koordinate von $R$. Optionen \texttt{at=\{\meta{Winkel}\}}, \texttt{curve},
+\texttt{labels}, \texttt{name}.}
+\en{Ellipse from the two auxiliary circles (de la Hire's construction): a ray meets the
+circles in $Q$ and $R$; $P$ has the $x$-coordinate of $Q$ and the $y$-coordinate of $R$.
+Options \texttt{at=\{\meta{angles}\}}, \texttt{curve}, \texttt{labels}, \texttt{name}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicTrammel[at=130, labels]{type=ellipse, a=1.8, b=1.1}
+  \begin{scope}[xshift=4.8cm]
+    \conicTrammel[at=50, mode=sum, labels]{type=ellipse, a=1.3, b=0.7}
+  \end{scope}
+  \begin{scope}[xshift=9.6cm]
+    \conicTwoCircles[at={40,100,200}, labels]{type=ellipse, a=1.8, b=1.1}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicPointwise}
+\begin{NewMacroBox}{conicPointwise}{\oarg{\de{Optionen}\en{options}}\marg{K}}
+\de{Punktweise Konstruktion mit dem Zirkel: Bögen um $F_1$ und $F_2$, deren Radien
+die Summe (Ellipse) bzw. Differenz (Hyperbel) $2a$ haben; bei der Parabel Parallelen
+zur Leitlinie und gleich große Radien um $F$. Optionen: \texttt{n} (5) oder eigene
+\texttt{radii} um $F_2$ (Parabel: um $F$), \texttt{arc} (halber Öffnungswinkel der
+Bögen, 9), \texttt{curve}, \texttt{clip}, \texttt{name}.}
+\en{Pointwise construction with compasses: arcs about $F_1$ and $F_2$ whose radii have
+the sum (ellipse) or difference (hyperbola) $2a$; for the parabola parallels to the
+directrix and equal radii about $F$. Options: \texttt{n} (5) or own \texttt{radii} about
+$F_2$ (parabola: about $F$), \texttt{arc} (half opening angle of the arcs, 9),
+\texttt{curve}, \texttt{clip}, \texttt{name}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.9]
+  \conicPointwise{type=ellipse, a=2, b=1.3}
+  \begin{scope}[xshift=5cm]
+    \conicPointwise[n=4, clip={(-1.6,-1.7)(1.6,1.7)}]
+      {type=hyperbola, a=0.6, c=0.9}
+  \end{scope}
+  \begin{scope}[xshift=10cm, yshift=-1cm]
+    \conicPointwise{type=parabola, p=0.8, rotate=90}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicDirector}
+\begin{NewMacroBox}{conicDirector}{\oarg{\de{Optionen}\en{options}}\marg{K}}
+\de{Leitkreis im Sinne von Monge (orthoptische Kurve): der Ort aller Punkte, von
+denen die beiden Tangenten senkrecht aufeinander stehen. Bei der Ellipse ein Kreis
+mit dem Radius $\sqrt{a^2+b^2}$, bei der Hyperbel $\sqrt{a^2-b^2}$ (nur für $a>b$),
+bei der Parabel die Leitlinie.}
+\en{Director circle (orthoptic curve): the locus of all points from which the two
+tangents are perpendicular. For the ellipse a circle of radius $\sqrt{a^2+b^2}$, for
+the hyperbola $\sqrt{a^2-b^2}$ (only for $a>b$), for the parabola the directrix.}
+\begin{hhgymTable}
+\OptHead
+\TOline{at}{50}{\de{Winkel auf dem Kreis (Parabel: Stelle auf der Leitlinie), auch mehrere}\en{angle on the circle (parabola: position on the directrix), also several}}
+\TOline{right angle}{0.25}{\de{Größe des rechten Winkels}\en{size of the right angle mark}}
+\TOline{labels, name}{---, director}{\de{Beschriftung, Name (\texttt{-Q1}, \texttt{-T1a}, \texttt{-T1b} …)}\en{labels, name (\texttt{-Q1}, \texttt{-T1a}, \texttt{-T1b} …)}}
+\end{hhgymTable}
+\de{Wert: \texttt{radius}.}\en{Value: \texttt{radius}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.9]
+  \conic[type=ellipse, a=1.7, b=1, name=K]
+  \conicDirector[at={50,170}, labels]{K}
+  \begin{scope}[xshift=5.3cm]
+    \conic[type=hyperbola, a=1.2, b=0.6, name=K, t range={-55,55}]
+    \conicDirector[at=70]{K}
+  \end{scope}
+  \begin{scope}[xshift=10.6cm, yshift=-1cm]
+    \conic[type=parabola, p=0.7, rotate=90, name=K]
+    \conicDirector{K}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Physik (physics)}\en{Physics (physics)}}
+\hhgymMacroSection{conicOrbit}
+\begin{NewMacroBox}{conicOrbit}{\oarg{\de{Optionen}\en{options}}}
+\de{Keplerbahn um einen Zentralkörper im Brennpunkt. Zeiten zählen ab dem Perihel, bei
+Ellipsen in Umlaufzeiten: \texttt{0.5} ist das Aphel.}
+\en{Kepler orbit about a central body in the focus. Times count from perihelion, for
+ellipses in orbital periods: \texttt{0.5} is the aphelion.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, e}{2.5, 0.5}{\de{große Halbachse, Exzentrizität; statt \texttt{a} auch \texttt{p} oder Perihelabstand \texttt{rp}. $e\ge1$ gibt Parabel und Hyperbel}\en{semi-major axis, eccentricity; instead of \texttt{a} also \texttt{p} or perihelion distance \texttt{rp}. $e\ge1$ gives parabola and hyperbola}}
+\TOline{center, rotate}{(0,0), 0}{\de{Ort des Zentralkörpers, Richtung zum Perihel}\en{position of the central body, direction to perihelion}}
+\TOline{sectors}{---}{\de{Zahl gleich großer Sektoren (zweites Keplersches Gesetz)}\en{number of sectors of equal area (Kepler's second law)}}
+\TOline{sectors at, sector time}{---, 1/12}{\de{einzelne Sektoren ab diesen Zeiten, Dauer}\en{single sectors from these times, duration}}
+\TOline{sector colors}{\de{zwei Farben}\en{two colours}}{\de{abwechselnde Füllfarben}\en{alternating fill colours}}
+\TOline{at, equal steps}{---}{\de{Planet zu diesen Zeiten; Orte in gleichen Zeitabständen}\en{planet at these times; positions at equal time intervals}}
+\TOline{velocity at, velocity scale}{---}{\de{Geschwindigkeitspfeile, Maßstab}\en{velocity arrows, scale}}
+\TOline{radius at, axis, apsides}{---}{\de{Fahrstrahlen, Apsidenlinie, Perihel und Aphel}\en{radius vectors, line of apsides, perihelion and aphelion}}
+\TOline{labels, body}{---, true}{\de{Namen von Zentralkörper, Perihel, Aphel; Zentralkörper zeichnen}\en{names of central body, perihelion, aphelion; draw the central body}}
+\TOline{mu, t max, nu max}{$4\pi^2$, ---}{\de{Gravitationsparameter; gezeichneter Bereich bei $e\ge1$ (Zeit bzw. Winkel)}\en{gravitational parameter; range drawn for $e\ge1$ (time or angle)}}
+\end{hhgymTable}
+\de{Mit $\mu=4\pi^2$ und $a$ in Astronomischen Einheiten ist \texttt{T} die
+Umlaufzeit in Jahren. Werte: \texttt{T}, \texttt{rp}, \texttt{ra}, \texttt{vp},
+\texttt{va}, \texttt{vinf}, \texttt{sector area}, \texttt{r1}, \texttt{nu1} … (zu
+\texttt{at}), \texttt{v1} … (zu \texttt{velocity at}). Die Bahn ist ein benannter
+Kegelschnitt (\texttt{name}, Vorgabe \texttt{orbit}); Koordinaten \texttt{-S},
+\texttt{-peri}, \texttt{-apo}, \texttt{-1} …}
+\en{With $\mu=4\pi^2$ and $a$ in astronomical units, \texttt{T} is the period in years.
+Values: \texttt{T}, \texttt{rp}, \texttt{ra}, \texttt{vp}, \texttt{va}, \texttt{vinf},
+\texttt{sector area}, \texttt{r1}, \texttt{nu1} … (for \texttt{at}), \texttt{v1} … (for
+\texttt{velocity at}). The orbit is a named conic (\texttt{name}, default
+\texttt{orbit}); coordinates \texttt{-S}, \texttt{-peri}, \texttt{-apo}, \texttt{-1} …}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicOrbit[a=2.2, e=0.6, sectors=12, labels, velocity at={0,0.2,0.5}]
+  \begin{scope}[xshift=7cm]
+    \foreach \e/\c in {0/black, 0.5/coniccolor, 1/orange!80!black,
+        1.6/red!70!black}
+      {\conicOrbit[rp=0.8, e=\e, nu max=105, draw=\c, name=k]}
+    \conicOrbit[rp=0.8, e=1.6, nu max=105, equal steps=9, draw=none]
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicProjectile}
+\begin{NewMacroBox}{conicProjectile}{\oarg{\de{Optionen}\en{options}}}
+\de{Wurfparabeln ohne Luftwiderstand, in Metern und Sekunden. Alle Bahnen gleicher
+Anfangsgeschwindigkeit haben dieselbe Leitlinie, ihre Brennpunkte liegen auf einem
+Kreis um den Abwurfpunkt, und dieser ist der Brennpunkt der Hüllparabel.}
+\en{Projectile parabolas without air resistance, in metres and seconds. All
+trajectories with equal initial speed share the directrix, their foci lie on a circle
+about the launch point, which is the focus of the enveloping parabola.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v, angles}{10, 45}{\de{Anfangsgeschwindigkeit, ein oder mehrere Wurfwinkel}\en{initial speed, one or several launch angles}}
+\TOline{height, g}{0, 9.81}{\de{Abwurfhöhe, Fallbeschleunigung}\en{launch height, gravitational acceleration}}
+\TOline{unit, start}{0.5, (0,0)}{\de{Zeichnung: Einheiten je Meter, Fußpunkt}\en{drawing: units per metre, base point}}
+\TOline{envelope, directrix}{---}{\de{Hüllparabel, gemeinsame Leitlinie}\en{enveloping parabola, common directrix}}
+\TOline{focus, foci, apex}{---}{\de{Brennpunkte, dazu ihr Kreis, Scheitel}\en{foci, also their circle, vertices}}
+\TOline{velocity, velocity scale}{---}{\de{Pfeil der Anfangsgeschwindigkeit}\en{arrow of the initial velocity}}
+\TOline{time marks, ground}{---, true}{\de{Orte im Zeitabstand, Boden}\en{positions at time intervals, ground}}
+\end{hhgymTable}
+\de{Werte je Bahn $i$: \texttt{range $i$}, \texttt{height $i$}, \texttt{time $i$}, \texttt{speed $i$} (Auftreffgeschwindigkeit); \texttt{R}$\;=v^2/g$. Koordinaten \meta{name}\texttt{-O}, \texttt{-A$i$} (Scheitel), \texttt{-E$i$} (Auftreffpunkt), \texttt{-F$i$}.}
+\en{Values per trajectory $i$: \texttt{range $i$}, \texttt{height $i$}, \texttt{time $i$}, \texttt{speed $i$} (impact speed); \texttt{R}$\;=v^2/g$. Coordinates \meta{name}\texttt{-O}, \texttt{-A$i$} (vertex), \texttt{-E$i$} (point of impact), \texttt{-F$i$}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicProjectile[v=10, angles={15,30,45,60,75}, envelope, directrix, foci,
+    unit=0.45]
+  \begin{scope}[xshift=7.4cm]
+    \conicProjectile[v=8, angles=50, height=3, unit=0.4, time marks=0.1,
+      velocity, name=w]
+    \node[below, font=\small] at (w-E1)
+      {\conicValue[precision=1]{w}{range 1}\,m};
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicCannon}
+\begin{NewMacroBox}{conicCannon}{\oarg{\de{Optionen}\en{options}}}
+\de{Newtons Kanone: waagerechter Schuss von einem hohen Berg. Die Geschwindigkeiten
+sind Vielfache der Kreisbahngeschwindigkeit; ab $\sqrt2$ entkommt das Geschoss.}
+\en{Newton's cannon: horizontal shot from a high mountain. The speeds are multiples of
+the circular orbit speed; from $\sqrt2$ on the projectile escapes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{radius, height}{1.2, 0.3}{\de{Planetenradius, Berghöhe}\en{radius of the planet, height of the mountain}}
+\TOline{speeds}{0.6 \dots\ 1.6}{\de{Liste der Geschwindigkeiten}\en{list of speeds}}
+\TOline{limit}{3.2 \texttt{radius}}{\de{nur bis zu diesem Abstand zeichnen}\en{draw only up to this distance}}
+\TOline{colors, planet, mountain, center}{---}{\de{Farben der Bahnen, Stil des Planeten, Berg, Mittelpunkt}\en{colours of the orbits, style of the planet, mountain, centre}}
+\end{hhgymTable}
+\de{Werte: \texttt{type $i$}, \texttt{typ $i$} (Einschlag, Umlauf, entkommt), \texttt{e $i$}.}
+\en{Values: \texttt{type $i$}, \texttt{typ $i$} (impact, orbit, escape), \texttt{e $i$}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicCannon[limit=3, speeds={0.7,0.85,0.93,1,1.12,1.4142136,1.7}, name=N]
+  \foreach \i [count=\y] in {1,...,7}
+    \node[right, font=\footnotesize] at (4,2-0.5*\y)
+      {$e=\conicValue[precision=2]{N}{e \i}$: \conicRawValue{N}{typ \i}};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicRays}
+\begin{NewMacroBox}{conicRays}{\oarg{\de{Optionen}\en{options}}\marg{K1,K2,…}}
+\de{Lichtstrahlen, die an Kegelschnitten gespiegelt werden. Bei mehreren Spiegeln
+trifft jeder Strahl sie der Reihe nach. Ein Spiegel reicht nur so weit, wie er
+gezeichnet ist (\texttt{t range}, \texttt{branches} von \cs{conic}).}
+\en{Light rays reflected by conics. With several mirrors each ray meets them in the
+given order. A mirror extends only as far as it is drawn (\texttt{t range},
+\texttt{branches} of \cs{conic}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{source}{F1}{\de{Lichtquelle: \texttt{F1}, \texttt{F2} oder ein Punkt}\en{light source: \texttt{F1}, \texttt{F2} or a point}}
+\TOline{n, angles}{9, \{0,360\}}{\de{Zahl der Strahlen, Winkelbereich; \texttt{angle=\{..\}} nennt einzelne Richtungen}\en{number of rays, range of angles; \texttt{angle=\{..\}} lists single directions}}
+\TOline{parallel}{---}{\de{stattdessen paralleles Licht in dieser Richtung, Breite \texttt{width=\{w$_1$,w$_2$\}}, Beginn auf der Höhe von \texttt{start}}\en{instead parallel light in this direction, width \texttt{width=\{w$_1$,w$_2$\}}, starting level with \texttt{start}}}
+\TOline{towards, distance}{---}{\de{stattdessen Strahlen, die auf einen Punkt oder Brennpunkt zielen, aus dieser Entfernung}\en{instead rays aiming at a point or focus, from this distance}}
+\TOline{bounces}{\de{Zahl der Spiegel}\en{number of mirrors}}{\de{Zahl der Reflexionen}\en{number of reflections}}
+\TOline{length}{\de{passend}\en{automatic}}{\de{Länge nach der letzten Reflexion}\en{length after the last reflection}}
+\TOline{travel, wavefront}{---}{\de{Strahlen nach dieser Gesamtlänge abbrechen; ihre Enden verbinden}\en{stop the rays after this total length; join their ends}}
+\TOline{virtual, virtual length}{---}{\de{rückwärtige Verlängerungen gestrichelt}\en{backward extensions dashed}}
+\TOline{caustic}{---}{\de{Ellipse: konfokale Einhüllende aller Sehnen}\en{ellipse: confocal envelope of all chords}}
+\TOline{arrows, points, clip}{---}{\de{Pfeile, Auftreffpunkte, Rechteck}\en{arrows, points of incidence, rectangle}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Parabolspiegel, Flüstergalerie (alle Strahlen von $F_1$ treffen sich in $F_2$)
+und die äußere Seite der Hyperbel (Licht, das auf $F_2$ zielt, wird nach $F_1$
+gespiegelt):}
+\en{Parabolic mirror, whispering gallery (all rays from $F_1$ meet in $F_2$) and the
+outer side of the hyperbola (light aiming at $F_2$ is reflected to $F_1$):}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=parabola, p=1, t range={-1.7,1.7}, very thick, foci, name=P]
+  \conicRays[parallel=180, start={(3.2,0)}, width={-1.5,1.5}, n=7, arrows,
+    length=0.9]{P}
+  \begin{scope}[xshift=5.6cm]
+    \conic[type=ellipse, a=1.9, b=1.3, very thick, foci, name=E]
+    \conicRays[n=14, length=0, arrows]{E}
+    \draw[conic ray] (E-F2) circle (1.5pt);
+  \end{scope}
+  \begin{scope}[xshift=9.6cm]
+    \conic[type=hyperbola, a=0.7, c=1.2, branches=right, very thick,
+      foci, t range={-60,60}, name=H]
+    \conicRays[towards=F2, angles={130,230}, n=5, distance=2.4, length=2,
+      virtual, virtual length=0.8, arrows]{H}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Schallfront in der Flüstergalerie nach gleichen Laufwegen; darunter
+Ellipsenbillard: Alle Sehnen einer Bahn berühren denselben konfokalen Kegelschnitt,
+eine Ellipse oder, wenn die Bahn zwischen den Brennpunkten hindurchgeht, eine Hyperbel:}
+\en{Sound front in the whispering gallery after equal path lengths; below, elliptic
+billiards: all chords of a path touch the same confocal conic, an ellipse or, if the path
+passes between the foci, a hyperbola:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \s [count=\i from 0] in {0.7, 1.9, 3.1}{
+    \begin{scope}[xshift=4.3*\i cm]
+      \conic[type=ellipse, a=1.9, b=1.4, foci, name=E]
+      \conicRays[n=90, travel=\s, wavefront, draw=orange!40]{E}
+    \end{scope}}
+  \begin{scope}[xshift=1.8cm, yshift=-3.3cm]
+    \conic[type=ellipse, a=2, b=1.4, foci, name=E]
+    \conicRays[source={(2,0)}, angle=125, bounces=40, caustic, length=0]{E}
+  \end{scope}
+  \begin{scope}[xshift=7cm, yshift=-3.3cm]
+    \conic[type=ellipse, a=2, b=1.4, foci, name=E]
+    \conicRays[source={(0.3,0)}, angle=65, bounces=40, caustic, length=0]{E}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Zwei Spiegel hintereinander: das Cassegrain-Teleskop. Der Brennpunkt des
+Hauptspiegels (Parabel) ist zugleich ein Brennpunkt des Fangspiegels (Hyperbel), das
+Licht sammelt sich im anderen:}
+\en{Two mirrors in sequence: the Cassegrain telescope. The focus of the primary mirror
+(parabola) is also a focus of the secondary (hyperbola); the light gathers in the
+other one:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=parabola, p=10, t range={-2,2}, very thick, name=A]
+  \conic[foci={(-0.8,0)(5,0)}, type=hyperbola, a=1.7, branches=right,
+    t range={-22,22}, very thick, name=B]
+  \foreach \s in {1,-1}
+    {\conicRays[parallel=180, start={(8,0)}, width={0.7*\s,1.9*\s}, n=4,
+      length=4.7]{A,B}}
+  \fill[red!70!black] (-0.8,0) circle (1.5pt) node[left, font=\small] {$F'$};
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Quadriken (quadrics)}\en{Quadrics (quadrics)}}
+\subsection{\de{Quadriken aus ihrer Gleichung}\en{Quadrics from their equation}}\label{sec:quadeq}
+\de{Mit \texttt{equation} zeichnet \cs{quadric} jede Fläche zweiten Grades
+$Ax^2+By^2+Cz^2+Dxy+Exz+Fyz+Gx+Hy+Iz+J=0$. Das Paket führt die
+Hauptachsentransformation durch und bestimmt Art, Mittelpunkt, Halbachsen und
+Hauptachsen. \texttt{principal axes} zeichnet die Achsen $\xi$, $\eta$, $\zeta$
+(Länge: \texttt{axis length}). \texttt{height} und \texttt{size} begrenzen die Fläche
+wie sonst. Zerfallende Quadriken erscheinen als Ebenen (\texttt{size=\{b,h\}}).}
+\en{With \texttt{equation}, \cs{quadric} draws every surface of second degree
+$Ax^2+By^2+Cz^2+Dxy+Exz+Fyz+Gx+Hy+Iz+J=0$. The package performs the principal axis
+transformation and determines kind, centre, semi-axes and principal axes.
+\texttt{principal axes} draws the axes $\xi$, $\eta$, $\zeta$ (length: \texttt{axis
+length}). \texttt{height} and \texttt{size} bound the surface as usual. Degenerate
+quadrics appear as planes (\texttt{size=\{w,h\}}).}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{25}, scale=0.8]
+    \quadric[equation={2,2,2,-1,-1,-1,0,0,-2,-1}, principal axes, opacity=0.6,
+      name=Q]
+  \end{quadricscene}
+  \node[right, align=left, font=\small] at (3,0.2)
+    {$\conicRawValue{Q}{equation}$\\[2pt] \conicRawValue{Q}{typ}:
+     $\conicRawValue{Q}{normalform}$\\[4pt]
+     $\lambda_1=\conicValue{Q}{lambda1}$, $\lambda_2=\conicValue{Q}{lambda2}$,
+     $\lambda_3=\conicValue{Q}{lambda3}$\\
+     $\zeta$: $\conicRawValue{Q}{axis3}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Alle Werte: \texttt{type}, \texttt{typ}, \texttt{normalform}, \texttt{equation},
+\texttt{lambda1} … \texttt{lambda3} (Eigenwerte, absteigend), \texttt{rank},
+\texttt{cx}, \texttt{cy}, \texttt{cz}, \texttt{axis1} … \texttt{axis3} (Richtungen von
+$\xi$, $\eta$, $\zeta$), \texttt{a}, \texttt{b}, \texttt{c}. Neu sind auch die Typen
+\texttt{hyperbolic cylinder} ($x^2/a^2-y^2/b^2=1$; \texttt{height}, \texttt{z range},
+\texttt{size}) und \texttt{parabolic cylinder} ($z=c\,x^2/a^2$; \texttt{height} oder
+\texttt{y range}, \texttt{size}).}
+\en{All values: \texttt{type}, \texttt{typ}, \texttt{normalform}, \texttt{equation},
+\texttt{lambda1} … \texttt{lambda3} (eigenvalues, descending), \texttt{rank},
+\texttt{cx}, \texttt{cy}, \texttt{cz}, \texttt{axis1} … \texttt{axis3} (directions of
+$\xi$, $\eta$, $\zeta$), \texttt{a}, \texttt{b}, \texttt{c}. Also new are the types
+\texttt{hyperbolic cylinder} ($x^2/a^2-y^2/b^2=1$; \texttt{height}, \texttt{z range},
+\texttt{size}) and \texttt{parabolic cylinder} ($z=c\,x^2/a^2$; \texttt{height} or
+\texttt{y range}, \texttt{size}).}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{25}, scale=0.7]
+    \quadric[equation={0,0,0,1,0,0,0,0,0,-0.4}, height=1.5, name=A]
+  \end{quadricscene}
+  \begin{scope}[xshift=5cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.7]
+      \quadric[type=parabolic cylinder, a=1.2, height=1.6, name=B]
+    \end{quadricscene}
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.7]
+      \quadric[equation={1,-1,0,0,0,0,0,0,0,0}, size={3,3}, name=C]
+    \end{quadricscene}
+  \end{scope}
+  \foreach \n/\x in {A/0, C/10}
+    \node[font=\footnotesize, align=center] at (\x,-2.2)
+      {$\conicRawValue{\n}{equation}$\\ \conicRawValue{\n}{typ}};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{quadricClassify}
+\begin{NewMacroBox}{quadricClassify}{\oarg{name=\meta{\de{Name}\en{name}}}\marg{A,B,\dots,J}}
+\de{Dieselbe Rechnung ohne Zeichnung, in \texttt{tikzpicture} oder im Text; die
+Werte stehen danach unter dem Namen (Vorgabe \texttt{Q}) bereit.}
+\en{The same computation without drawing, in \texttt{tikzpicture} or in the text; the
+values are then available under the name (default \texttt{Q}).}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\quadricClassify[name=q]{1,2,0,2,0,0,0,0,-1,0}%
+$\conicRawValue{q}{equation}$: \conicRawValue{q}{typ},
+$\conicRawValue{q}{normalform}$
+\end{tkzltxexample}
+\begin{center}
+\quadricClassify[name=q]{1,2,0,2,0,0,0,0,-1,0}%
+$\conicRawValue{q}{equation}$: \conicRawValue{q}{typ}, $\conicRawValue{q}{normalform}$
+\end{center}
+
+\hhgymMacroSection{quadricIntersection}
+\begin{NewMacroBox}{quadricIntersection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Fläche 1}\en{surface 1}}\marg{\de{Fläche 2}\en{surface 2}}}
+\de{In \texttt{quadricscene}: Schnittkurve zweier benannter Quadriken (im
+Allgemeinen eine Raumkurve vierter Ordnung). Eine der beiden Flächen darf auch eine
+Regelfläche oder eine Ebene sein. Die Kurve liegt auf dem gezeichneten Teil beider
+Flächen.}
+\en{In \texttt{quadricscene}: intersection curve of two named quadrics (in general a
+space curve of degree four). One of the surfaces may also be a ruled surface or a
+plane. The curve lies on the drawn part of both surfaces.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{s}{\de{Name für die Werte \texttt{length} (Länge) und \texttt{components} (zusammenhängende Teile)}\en{name for the values \texttt{length} and \texttt{components} (connected parts)}}
+\TOline{mesh}{\{160,80\}}{\de{Suchraster auf der ersten Fläche}\en{search grid on the first surface}}
+\TOline{\de{sonst}\en{others}}{---}{\de{Ti\emph{k}Z-Optionen der Kurve (Stil \texttt{quadric intersection})}\en{Ti\emph{k}Z options of the curve (style \texttt{quadric intersection})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Das Fenster von Viviani (Kugel und Zylinder berühren sich in einem Punkt), zwei
+Rohre und Kugel mit Kegel:}
+\en{Viviani's window (sphere and cylinder touch in one point), two pipes, and sphere
+with cone:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{25}, scale=0.85]
+    \quadric[type=sphere, r=2, opacity=0.55, name=A]
+    \quadric[type=cylinder, a=1, b=1, center={(1,0,0)}, height=2.2,
+      fill=orange!60, opacity=0.5, name=B]
+    \quadricIntersection[name=v]{A}{B}
+  \end{quadricscene}
+  \begin{scope}[xshift=5cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.85]
+      \quadric[type=cylinder, a=1.2, b=1.2, height=1.8, name=A]
+      \quadric[type=cylinder, a=0.8, b=0.8, rotate={0,90,0}, height=2,
+        fill=orange!60, name=B]
+      \quadricIntersection[name=w]{A}{B}
+    \end{quadricscene}
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.85]
+      \quadric[type=sphere, r=1.6, name=A]
+      \quadric[type=cone, angle=30, center={(0.4,0,-0.6)}, z range={0,2.8},
+        fill=orange!60, name=B]
+      \quadricIntersection{A}{B}
+    \end{quadricscene}
+  \end{scope}
+  \node[font=\small] at (0,-2.5) {$L=\conicValue{v}{length}$};
+  \node[font=\small] at (5,-2.5) {\conicRawValue{w}{components}};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{quadricTangentPlane}
+\begin{NewMacroBox}{quadricTangentPlane}{\oarg{\de{Optionen}\en{options}}\marg{\de{Quadrik}\en{quadric}}\marg{\de{Punkt}\en{point}}}
+\de{Tangentialebene in einem Punkt. Der Punkt wird durch zwei Flächenparameter
+\texttt{u,v} gegeben (Winkel $u$; bei Kugel und Ellipsoid Breite $v$, sonst Höhe) oder
+durch \texttt{(x,y,z)} und dann auf die Fläche verschoben.}
+\en{Tangent plane in a point. The point is given by two surface parameters \texttt{u,v}
+(angle $u$; latitude $v$ for sphere and ellipsoid, otherwise height) or by
+\texttt{(x,y,z)} and then moved onto the surface.}
+\begin{hhgymTable}
+\OptHead
+\TOline{size, fill, opacity}{\{2.4,2.4\}, orange!45, 0.5}{\de{wie bei \cs{quadricPlane}}\en{as with \cs{quadricPlane}}}
+\TOline{normal}{---}{\de{Normalenvektor (Länge)}\en{normal vector (length)}}
+\TOline{section}{---}{\de{Schnitt der Ebene mit der Fläche: beim einschaligen Hyperboloid und beim Sattel die beiden Erzeugenden}\en{section of the plane with the surface: for the one-sheet hyperboloid and the saddle the two rulings}}
+\TOline{label, label pos, name}{---, ---, T}{\de{Beschriftung und Name; Koordinaten \texttt{-P}, \texttt{-n}}\en{label and name; coordinates \texttt{-P}, \texttt{-n}}}
+\TOline{plane}{true}{\de{Ebene zeichnen}\en{draw the plane}}
+\end{hhgymTable}
+\de{Werte: \texttt{equation}, \texttt{normal}, \texttt{x}, \texttt{y}, \texttt{z}.}
+\en{Values: \texttt{equation}, \texttt{normal}, \texttt{x}, \texttt{y}, \texttt{z}.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{quadricPolarPlane}
+\begin{NewMacroBox}{quadricPolarPlane}{\oarg{\de{Optionen}\en{options}}\marg{\de{Quadrik}\en{quadric}}\marg{(x,y,z)}}
+\de{Polarebene eines Punkts. Liegt er außerhalb, schneidet sie die Quadrik in der
+Berührkurve des Tangentialkegels. Optionen: \texttt{rays} (16 Mantellinien),
+\texttt{plane}, \texttt{size}, \texttt{fill}, \texttt{opacity}, \texttt{label},
+\texttt{name} (\texttt{polar}); Wert \texttt{equation}.}
+\en{Polar plane of a point. If the point lies outside, the plane meets the quadric in the
+contact curve of the tangent cone. Options: \texttt{rays} (16 generators),
+\texttt{plane}, \texttt{size}, \texttt{fill}, \texttt{opacity}, \texttt{label},
+\texttt{name} (\texttt{polar}); value \texttt{equation}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={25}{20}, scale=0.8]
+    \quadric[type=hyperboloid, a=1, c=1, height=1.8, name=H]
+    \quadricTangentPlane[section, normal, label=$P$, size={3,3.4}]{H}{20,0.3}
+  \end{quadricscene}
+  \begin{scope}[xshift=4.8cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.9]
+      \quadric[type=ellipsoid, a=1.6, b=1.2, c=1, name=A]
+      \quadricTangentPlane[normal, name=T]{A}{(1,1,1)}
+    \end{quadricscene}
+    \node[font=\small] at (0,-2.1) {$\conicRawValue{T}{equation}$};
+  \end{scope}
+  \begin{scope}[xshift=9.8cm]
+    \begin{quadricscene}[view={-50}{15}, scale=0.9]
+      \quadric[type=ellipsoid, a=1.6, b=1.2, c=1, name=A]
+      \quadricPolarPlane[label=$P$, opacity=0.4]{A}{(1,-1,2.3)}
+    \end{quadricscene}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Regelflächen (ruled)}\en{Ruled surfaces (ruled)}}
+\hhgymMacroSection{ruledSurface}
+\begin{NewMacroBox}{ruledSurface}{\oarg{\de{Optionen}\en{options}}}
+\de{In \texttt{quadricscene}: Regelfläche $\vec x(u,v)=\vec c(u)+v\,\vec r(u)$ mit der
+Leitkurve $\vec c$ und den Erzeugenden in Richtung $\vec r$. Ausdrücke hängen von
+\texttt{u} (oder \texttt{t}) ab, Winkel in Grad. Verdeckte Linien werden wie bei
+Quadriken gestrichelt.}
+\en{In \texttt{quadricscene}: ruled surface $\vec x(u,v)=\vec c(u)+v\,\vec r(u)$ with
+directrix $\vec c$ and rulings in direction $\vec r$. Expressions depend on \texttt{u}
+(or \texttt{t}), angles in degrees. Hidden lines are dashed as with quadrics.}
+\begin{hhgymTable}
+\hhgymHead{type}{\de{Schlüssel}\en{keys}}{\de{Fläche}\en{surface}}
+\TOline{helicoid}{pitch=2, turns=1}{\de{Wendelfläche}\en{helicoid}}
+\TOline{moebius}{radius=1.6, twists=1}{\de{Möbiusband (halbe Drehungen)}\en{Möbius strip (half twists)}}
+\TOline{pluecker}{c=0.8, folds=2}{\de{Plückersches Konoid $z=c\sin(nu)$}\en{Plücker's conoid $z=c\sin(nu)$}}
+\TOline{conoid}{height function}{\de{gerades Konoid mit eigener Höhe $z(u)$}\en{right conoid with own height $z(u)$}}
+\TOline{circular conoid}{radius=1, distance=2.5, top=1.2}{\de{Konoid zwischen Kreis und Strecke}\en{conoid between a circle and a segment}}
+\TOline{whitney}{}{\de{Whitneyscher Regenschirm}\en{Whitney umbrella}}
+\TOline{quadrilateral}{corners=\{4 \de{Punkte}\en{points}\}}{\de{Sattelfläche im windschiefen Viereck}\en{hyperbolic paraboloid in a skew quadrilateral}}
+\TOline{tangent developable}{curve}{\de{Tangentenfläche einer Raumkurve}\en{tangent developable of a space curve}}
+\TOline{cone, cylinder}{curve, apex | direction}{\de{Kegel bzw. Zylinder über einer Kurve}\en{cone or cylinder over a curve}}
+\midrule
+\OptHead
+\TOline{directrix}{---}{\de{eigene Leitkurve \texttt{\{x,y,z\}}, dazu \texttt{direction} oder \texttt{second directrix}}\en{own directrix \texttt{\{x,y,z\}}, with \texttt{direction} or \texttt{second directrix}}}
+\TOline{curve}{\de{Schraubenlinie}\en{helix}}{\de{Raumkurve als \texttt{\{x(t),y(t),z(t)\}} oder Name aus dem Katalog von \textsf{tikz-curves} (\texttt{helix}, \texttt{viviani} …, mit dessen Parametern)}\en{space curve as \texttt{\{x(t),y(t),z(t)\}} or name from the catalogue of \textsf{tikz-curves} (\texttt{helix}, \texttt{viviani} …, with its parameters)}}
+\TOline{u range, v range}{\de{je Typ}\en{per type}}{\de{Bereiche; $v$ bei \texttt{second directrix} von 0 bis 1}\en{ranges; $v$ from 0 to 1 with \texttt{second directrix}}}
+\TOline{rulings, ruling style}{---}{\de{Zahl der Erzeugenden}\en{number of rulings}}
+\TOline{show directrix, striction}{---}{\de{Leitkurve, Striktionslinie}\en{directrix, line of striction}}
+\TOline{cut, cut above}{---}{\de{\texttt{\{a,b,c,d\}}: nur $ax+by+cz\le d$ bzw. $\ge d$}\en{\texttt{\{a,b,c,d\}}: only $ax+by+cz\le d$ or $\ge d$}}
+\TOline{scale, center}{1, (0,0,0)}{\de{Größe, Lage}\en{size, position}}
+\TOline{fill, inner color, opacity, mesh, checker, outline}{\dots}{\de{wie bei \cs{quadric}; \texttt{mesh=\{72,12\}}}\en{as with \cs{quadric}; \texttt{mesh=\{72,12\}}}}
+\end{hhgymTable}
+\de{Werte (\texttt{name}, Vorgabe \texttt{R}): \texttt{type}, \texttt{typ} (abwickelbar
+oder nicht), \texttt{K} (Gaußsche Krümmung in der Mitte). \cs{quadricSection}\marg{R}\marg{Ebene}
+und \cs{quadricIntersection} (Bibliothek \texttt{quadrics}) nehmen auch Regelflächen.}
+\en{Values (\texttt{name}, default \texttt{R}): \texttt{type}, \texttt{typ} (developable
+or not), \texttt{K} (Gaussian curvature in the middle). \cs{quadricSection}\marg{R}\marg{plane}
+and \cs{quadricIntersection} (library \texttt{quadrics}) also accept ruled surfaces.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \o [count=\i from 0] in {{type=helicoid, turns=1.5, rulings=36},
+      {type=moebius, rulings=40}, {type=pluecker, folds=2, rulings=48},
+      {type=pluecker, folds=3, rulings=60},
+      {type=circular conoid, rulings=30, show directrix, scale=0.85},
+      {type=whitney, rulings=16},
+      {type=quadrilateral, rulings=12, mesh={24,24}},
+      {type=tangent developable, rulings=36, show directrix, scale=0.8}}{
+    \pgfmathsetmacro\x{3.6*mod(\i,4)} \pgfmathsetmacro\y{-3.7*int(\i/4)}
+    \begin{scope}[shift={(\x,\y)}]
+      \begin{quadricscene}[view={35}{25}, scale=0.75]
+        \expandafter\ruledSurface\expanded{[\o, name=R]}
+      \end{quadricscene}
+      \node[font=\scriptsize] at (0,-1.8) {\conicRawValue{R}{typ}};
+    \end{scope}}
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Eigene Leitkurven: Verbindet man zwei Kreise mit einer Verdrehung, entsteht das
+einschalige Hyperboloid; seine Striktionslinie ist der Kehlkreis. Daneben ein Kegel
+über einer Wellenlinie, ein Konoid mit eigener Höhenfunktion und der Schnitt
+eines Plückerschen Konoids mit einer Ebene:}
+\en{Own directrices: joining two circles with a twist gives the one-sheet hyperboloid;
+its line of striction is the throat circle. Next to it a cone over a wavy line, a conoid
+with its own height function and the section of a Plücker conoid with a plane:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{25}, scale=0.8]
+    \ruledSurface[directrix={1.2*cos(u),1.2*sin(u),-1.3},
+      second directrix={1.2*cos(u+110),1.2*sin(u+110),1.3},
+      rulings=30, striction]
+  \end{quadricscene}
+  \begin{scope}[xshift=3.6cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.8]
+      \ruledSurface[type=cone, curve={1.2*cos(t),1.2*sin(t),0.3*sin(4*t)-1},
+        apex={(0,0,1.6)}, rulings=48, show directrix=false]
+    \end{quadricscene}
+  \end{scope}
+  \begin{scope}[xshift=7.2cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.8]
+      \ruledSurface[type=conoid, height function={u/180-1}, u range={0,360},
+        rulings=36]
+    \end{quadricscene}
+  \end{scope}
+  \begin{scope}[xshift=11cm]
+    \begin{quadricscene}[view={35}{35}, scale=0.8]
+      \ruledSurface[type=pluecker, name=P]
+      \quadricSection{P}{1,0,1,0.4}
+    \end{quadricscene}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{ruledPoint}
+\begin{NewMacroBox}{ruledPoint}{\oarg{\de{Optionen}\en{options}}\marg{\de{Fläche}\en{surface}}\marg{u,v}}
+\de{Flächenpunkt einer Regelfläche mit \texttt{plane} (Tangentialebene, \texttt{size},
+\texttt{fill}, \texttt{opacity}), \texttt{normal}, \texttt{ruling} (Erzeugende durch den
+Punkt), \texttt{label}, \texttt{label pos}, \texttt{name}. Wert \texttt{K}: Gaußsche
+Krümmung in diesem Punkt.}
+\en{Point on a ruled surface with \texttt{plane} (tangent plane, \texttt{size},
+\texttt{fill}, \texttt{opacity}), \texttt{normal}, \texttt{ruling} (the ruling through the
+point), \texttt{label}, \texttt{label pos}, \texttt{name}. Value \texttt{K}: Gaussian
+curvature at this point.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{35}]
+    \ruledSurface[type=helicoid, turns=1, name=W]
+    \ruledPoint[plane, normal, ruling, label=$P$, name=P]{W}{205,1}
+  \end{quadricscene}
+  \node[right, font=\small] at (3,0) {$K(P)=\conicValue[precision=3]{P}{K}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{ruledUnroll}
+\begin{NewMacroBox}{ruledUnroll}{\oarg{\de{Optionen}\en{options}}}
+\de{Abwicklung einer abwickelbaren Regelfläche (Zylinder, Kegel, Tangentenfläche) in
+die Zeichenebene, längentreu. Die Fläche wird mit denselben Schlüsseln beschrieben
+wie bei \cs{ruledSurface}, auch \texttt{cut}. Nicht abwickelbare Flächen meldet das
+Paket.}
+\en{Development of a developable ruled surface (cylinder, cone, tangent developable) into
+the drawing plane, preserving lengths. The surface is described with the same keys as in
+\cs{ruledSurface}, including \texttt{cut}. The package reports surfaces that are not
+developable.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rulings, ruling style}{---}{\de{Erzeugende einzeichnen}\en{draw rulings}}
+\TOline{base curve}{---}{\de{Bild der Leitkurve}\en{image of the directrix}}
+\TOline{start}{90}{\de{Richtung der ersten Erzeugenden}\en{direction of the first ruling}}
+\TOline{samples}{720}{\de{Rechenschritte}\en{number of steps}}
+\TOline{name}{U}{\de{Name; Ecken \texttt{-A}, \texttt{-B} (erste), \texttt{-D}, \texttt{-C} (letzte Erzeugende), \texttt{-O} Beginn der Leitkurve (Kegel: Spitze)}\en{name; corners \texttt{-A}, \texttt{-B} (first), \texttt{-D}, \texttt{-C} (last ruling), \texttt{-O} start of the directrix (cone: apex)}}
+\end{hhgymTable}
+\de{Werte: \texttt{area}, \texttt{lower length}, \texttt{upper length} (Längen der
+Ränder), \texttt{angle} (Drehung der Erzeugenden, beim Kegel der Mittelpunktswinkel).}
+\en{Values: \texttt{area}, \texttt{lower length}, \texttt{upper length} (lengths of the
+edges), \texttt{angle} (rotation of the rulings, for a cone the central angle).}
+\end{NewMacroBox}
+\de{Der schräg geschnittene Zylinder (Ofenrohr) wird zu einer Sinuslinie:}
+\en{The obliquely cut cylinder (stove pipe) becomes a sine curve:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={-50}{20}, scale=0.9]
+    \ruledSurface[type=cylinder, curve={cos(t),sin(t),0}, cut={0.6,0,1,1.3},
+      rulings=24]
+  \end{quadricscene}
+  \begin{scope}[xshift=2.4cm, scale=1.2]
+    \ruledUnroll[type=cylinder, curve={cos(t),sin(t),0}, cut={0.6,0,1,1.3},
+      rulings=24, name=Z]
+    \draw[|<->|] ([yshift=-3mm]Z-A) -- node[below, font=\small]
+      {$2\pi r=\conicValue[precision=2]{Z}{lower length}$} ([yshift=-3mm]Z-D);
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Kegelstumpf mit schrägem Schnitt und Tangentenfläche einer Schraubenlinie, die
+sich in einen Kreisring abwickelt:}
+\en{Obliquely cut cone, and the tangent developable of a helix, which unrolls into an
+annulus:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={-50}{20}, scale=0.8]
+    \ruledSurface[type=cone, curve={1.2*cos(t),1.2*sin(t),0}, apex={(0,0,2.4)},
+      cut={0.5,0,1,1.2}, rulings=24]
+  \end{quadricscene}
+  \begin{scope}[xshift=3cm, yshift=1.6cm, scale=0.9]
+    \ruledUnroll[type=cone, curve={1.2*cos(t),1.2*sin(t),0}, apex={(0,0,2.4)},
+      cut={0.5,0,1,1.2}, rulings=24, start=-160, name=K]
+    \fill (K-O) circle (1.2pt) node[above, font=\small]
+      {$\conicValue[precision=1]{K}{angle}^\circ$};
+  \end{scope}
+  \begin{scope}[xshift=9.5cm]
+    \ruledUnroll[type=tangent developable, curve={0.8*cos(t),0.8*sin(t),t/400},
+      v range={0,1.4}, rulings=36, base curve]
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Arbeitsblätter (worksheet)}\en{Worksheets (worksheet)}}
+\de{Lösungen erscheinen in allen Paketen der Sammlung nur nach
+\cs{hhgymset}\texttt{\{solutions\}}. Auch \cs{conic} kennt dafür den Schlüssel
+\texttt{solution}: Der Kegelschnitt wird nur in der Lösung gezeichnet.}
+\en{In all packages of the collection solutions appear only after
+\cs{hhgymset}\texttt{\{solutions\}}. \cs{conic} also has the key \texttt{solution} for
+this: the conic is drawn only in the solution.}
+
+\hhgymMacroSection{conicSheet}
+\begin{NewMacroBox}{conicSheet}{\oarg{\de{Optionen}\en{options}}}
+\de{Aufgabentabelle „Welcher Kegelschnitt ist das?“ mit zufälligen Gleichungen mit
+ganzzahligen Koeffizienten.}
+\en{Table of exercises ``Which conic is this?'' with random equations with integer
+coefficients.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n, seed}{6, 1}{\de{Zahl der Aufgaben, Startwert (gleicher Wert, gleiche Aufgaben)}\en{number of exercises, seed (same value, same exercises)}}
+\TOline{kind}{random}{\de{\texttt{ellipse}, \texttt{hyperbola}, \texttt{parabola}, \texttt{circle}, \texttt{random} oder eine Liste, die reihum gilt}\en{\texttt{ellipse}, \texttt{hyperbola}, \texttt{parabola}, \texttt{circle}, \texttt{random} or a list used in turn}}
+\TOline{shift}{true}{\de{verschobene Mittelpunkte}\en{shifted centres}}
+\TOline{rotate}{false}{\de{gedrehte Kegelschnitte mit $xy$-Glied; \texttt{mixed}: jede zweite Aufgabe}\en{rotated conics with an $xy$ term; \texttt{mixed}: every second exercise}}
+\TOline{name}{task}{\de{die Kegelschnitte heißen \meta{name}\texttt{-1} …}\en{the conics are called \meta{name}\texttt{-1} …}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\conicSheet[n=3, seed=4]
+
+{\hhgymset{solutions}\conicSheet[n=4, seed=4, rotate=mixed]}
+\end{tkzltxexample}
+\begin{center}\small
+\conicSheet[n=3, seed=4]
+
+\bigskip
+{\hhgymset{solutions}\conicSheet[n=4, seed=4, rotate=mixed]}
+\end{center}
+
+\hhgymMacroSection{conicTask}
+\begin{NewMacroBox}{conicTask}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Eine einzelne Aufgabe zum freien Gebrauch: legt einen zufälligen Kegelschnitt
+\meta{Name} an, ohne ihn zu zeichnen; Optionen \texttt{kind}, \texttt{seed},
+\texttt{shift}, \texttt{rotate}. Der Wert \texttt{equation} hat ganzzahlige
+Koeffizienten.}
+\en{A single exercise for free use: creates a random conic \meta{name} without drawing
+it; options \texttt{kind}, \texttt{seed}, \texttt{shift}, \texttt{rotate}. The value
+\texttt{equation} has integer coefficients.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{conicSolution}
+\begin{NewMacroBox}{conicSolution}{\oarg{always}\marg{K}}
+\de{Lösungsweg vom Typ der Gleichung über quadratische Ergänzung oder Drehung bis zu
+den Brennpunkten, für jeden benannten Kegelschnitt. Erscheint nur mit
+\cs{hhgymset}\texttt{\{solutions\}} oder mit \texttt{always}.}
+\en{Worked solution from the type of the equation via completing the square or rotation
+to the foci, for any named conic. Appears only with \cs{hhgymset}\texttt{\{solutions\}}
+or with \texttt{always}.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{conicGrid}
+\begin{NewMacroBox}{conicGrid}{\oarg{\de{Optionen}\en{options}}\marg{(x$_1$,y$_1$)(x$_2$,y$_2$)}}
+\de{Karoraster mit Achsen zum Einzeichnen; \texttt{step} (1), \texttt{axes},
+\texttt{labels}.}
+\en{Squared grid with axes to draw in; \texttt{step} (1), \texttt{axes},
+\texttt{labels}.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\hhgymset{solutions}
+\conicTask[kind=ellipse, seed=3]{K}
+\begin{tikzpicture}[scale=0.45, baseline=(current bounding box.center)]
+  \conicGrid{(-7,-4)(4,4)}
+  \conic[of=K, solution, foci]
+\end{tikzpicture}\quad
+\conicSolution{K}
+
+\conicTask[kind=hyperbola, seed=5, rotate]{H}\conicSolution{H}
+\end{tkzltxexample}
+\begin{center}\hhgymset{solutions}%
+\conicTask[kind=ellipse, seed=3]{K}%
+\begin{tikzpicture}[scale=0.45, baseline=(current bounding box.center)]
+  \conicGrid{(-7,-4)(4,4)}
+  \conic[of=K, solution, foci]
+\end{tikzpicture}\quad
+\conicSolution{K}
+
+\bigskip
+\conicTask[kind=hyperbola, seed=5, rotate]{H}\conicSolution{H}
+\end{center}
+
+\hhgymMacroSection{conicCut}
+\begin{NewMacroBox}{conicCut}{\oarg{\de{Optionen}\en{options}}}
+\de{Doppelkegel mit einer Schnittebene, deren Neigung und Höhe sich ändern lassen.
+Der Kegel hat den halben Öffnungswinkel $\alpha$, die Ebene geht im Abstand
+\texttt{height} von der Spitze durch die Achse und ist um $\beta$ geneigt:
+$e=\sin\beta/\cos\alpha$.}
+\en{Double cone with a cutting plane whose inclination and height can be varied. The cone
+has half opening angle $\alpha$; the plane meets the axis at distance \texttt{height} from
+the apex and is inclined by $\beta$: $e=\sin\beta/\cos\alpha$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle, tilt, height}{35, 20, 0.8}{$\alpha$, $\beta$, \de{Höhe}\en{height}}
+\TOline{cone height}{2}{\de{Höhe jeder Kegelhälfte}\en{height of each half of the cone}}
+\TOline{shape, shape shift}{false, \{0,-1.9\}}{\de{wahre Gestalt des Schnitts darunter, Abstand}\en{true shape of the section below, distance}}
+\TOline{label}{false}{\de{Art des Schnitts darunter schreiben}\en{write the kind of the section below}}
+\TOline{view, scale}{\{-125\}\{16\}, 1}{\de{Ansicht}\en{view}}
+\TOline{cone, plane, plane size}{---}{\de{Optionen für \cs{quadric} und \cs{quadricPlane}, Größe der Ebene}\en{options for \cs{quadric} and \cs{quadricPlane}, size of the plane}}
+\TOline{name}{cut}{\de{Name des Schnitts (Werte wie bei \cs{conic})}\en{name of the section (values as with \cs{conic})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{conicCutSeries}
+\begin{NewMacroBox}{conicCutSeries}{\oarg{\de{Optionen}\en{options}}}
+\de{Mehrere Schnitte nebeneinander: \texttt{tilts} (Vorgabe \texttt{\{0,25,55,80\}}),
+\texttt{sep} (3.3) und alle Optionen von \cs{conicCut}. Die Schnitte heißen
+\texttt{cut1}, \texttt{cut2} …}
+\en{Several sections side by side: \texttt{tilts} (default \texttt{\{0,25,55,80\}}),
+\texttt{sep} (3.3) and all options of \cs{conicCut}. The sections are called
+\texttt{cut1}, \texttt{cut2} …}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicCutSeries[shape, scale=0.8]
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Eine wandernde Ebene als Bildfolge; mit \texttt{height=0} geht sie durch die Spitze
+und der Schnitt zerfällt in zwei Geraden:}
+\en{A moving plane as a sequence of pictures; with \texttt{height=0} it passes through the
+apex and the section degenerates into two lines:}
+\begin{tkzltxexample}[]
+\conicanimation[from=-1, to=1, frames=5, columns=5, sep=0.2em,
+  mode=filmstrip, label={$h=\pgfmathprintnumber{#1}$}]{\h}{%
+  \begin{tikzpicture}
+    \conicCut[tilt=75, height=\h, scale=0.55]
+  \end{tikzpicture}}
+\end{tkzltxexample}
+\conicanimation[from=-1, to=1, frames=5, columns=5, sep=0.2em,
+  mode=filmstrip, label={$h=\pgfmathprintnumber{#1}$}]{\h}{%
+  \begin{tikzpicture}
+    \conicCut[tilt=75, height=\h, scale=0.55]
+  \end{tikzpicture}}
+
+%======================================================================
+\section{\de{Verbindung zu anderen Paketen (links)}\en{Links to other packages (links)}}
+\hhgymMacroSection{conicToCurve}
+\begin{NewMacroBox}{conicToCurve}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurvenname}\en{curve name}}\marg{K}}
+\de{Macht aus einem Kegelschnitt eine benannte Kurve von \textsf{tikz-curves} (das
+Dokument lädt \textsf{tikz-curves}). Damit stehen dort Evolute, Krümmungskamm,
+Parallelkurven, Fußpunktkurven, Kaustiken, Bogenlängen usw. bereit. Optionen:
+\texttt{t range}, bei Hyperbeln \texttt{branch=right|left}.}
+\en{Turns a conic into a named curve of \textsf{tikz-curves} (the document loads
+\textsf{tikz-curves}). Evolute, curvature comb, parallel curves, pedal curves, caustics,
+arc lengths etc. are then available. Options: \texttt{t range}, for hyperbolas
+\texttt{branch=right|left}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=ellipse, a=2, b=1.2, rotate=15, foci, name=K]
+  \conicToCurve{k}{K}
+  \drawcurve[violet]{evolute=k}
+  \curveComb{k}
+  \begin{scope}[xshift=7cm]
+    \conic[type=ellipse, a=2, b=1.2, name=K]
+    \conicToCurve{k}{K}
+    \foreach \d in {-0.6,-0.4,-0.2,0.2,0.4}
+      {\drawcurve[thin]{parallel=k, d=\d}}
+    \node[font=\small] at (0,-2.2) {$L=\curveValue{k}{length}$};
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{sphericalConic}
+\begin{NewMacroBox}{sphericalConic}{\oarg{\de{Optionen}\en{options}}}
+\de{Sphärische Ellipse in einer \texttt{spherescene} von \textsf{tikz-sphere} (das
+Dokument lädt \textsf{tikz-sphere}): Schnitt der Kugel mit einem elliptischen Kegel um
+den Kugelmittelpunkt. Auch hier ist die Summe der Abstände (Großkreisbögen) zu den
+Brennpunkten konstant.}
+\en{Spherical ellipse in a \texttt{spherescene} of \textsf{tikz-sphere} (the document
+loads \textsf{tikz-sphere}): intersection of the sphere with an elliptic cone about its
+centre. Here too the sum of the distances (great circle arcs) to the foci is constant.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, b}{40, 25}{\de{Halbachsen als Winkel (kleiner als $90^\circ$)}\en{semi-axes as angles (less than $90^\circ$)}}
+\TOline{center, rotate}{\{0,0\}, 0}{\de{Mittelpunkt \texttt{\{Länge,Breite\}}, Drehung gegen Osten}\en{centre \texttt{\{longitude,latitude\}}, rotation from east}}
+\TOline{foci, string at}{---}{\de{Brennpunkte; Faden zum Punkt mit diesem Parameter}\en{foci; string to the point with this parameter}}
+\TOline{antipodal}{---}{\de{auch die Kurve auf der Gegenseite}\en{also the curve on the opposite side}}
+\TOline{n, name}{72, kegel}{\de{Zahl der Stützpunkte; Name der Punkte \texttt{-F1}, \texttt{-F2}, \texttt{-M}, \texttt{-P}}\en{number of points; name of the points \texttt{-F1}, \texttt{-F2}, \texttt{-M}, \texttt{-P}}}
+\end{hhgymTable}
+\de{Werte: \texttt{c} (Brennweite), \texttt{sum} $=2a$, beide in Grad.}
+\en{Values: \texttt{c} (focal distance), \texttt{sum} $=2a$, both in degrees.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{spherescene}[view={20}{25}, radius=2]
+    \geoGrid
+    \sphericalConic[center={20,30}, a=45, b=25, rotate=30, foci, string at=70]
+  \end{spherescene}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{planetOrbits}
+\begin{NewMacroBox}{planetOrbits}{\oarg{\de{Optionen}\en{options}}\marg{\de{Planeten}\en{planets}}}
+\de{Wahre Bahnellipsen der Planeten um die Sonne in Astronomischen Einheiten, mit den
+Bahnelementen, die auch \textsf{tikz-astro} (Bibliothek \texttt{solarsystem}) benutzt. Die
+kleinen Bahnneigungen sind weggelassen. Namen: \texttt{mercury} … \texttt{neptune},
+\texttt{pluto}, \texttt{ceres}, \texttt{halley} …; jede Bahn ist danach ein benannter
+Kegelschnitt.}
+\en{True elliptic orbits of the planets around the Sun in astronomical units, with the
+orbital elements also used by \textsf{tikz-astro} (library \texttt{solarsystem}). The
+small inclinations are omitted. Names: \texttt{mercury} … \texttt{neptune},
+\texttt{pluto}, \texttt{ceres}, \texttt{halley} …; every orbit is then a named conic.}
+\begin{hhgymTable}
+\OptHead
+\TOline{unit}{1}{\de{Einheiten je AE}\en{units per AU}}
+\TOline{date, time}{2027-01-01, 0:00}{\de{Zeitpunkt der Planetenorte (UT)}\en{time of the positions (UT)}}
+\TOline{labels, positions}{---, true}{\de{Namen, Planeten zeichnen}\en{names, draw the planets}}
+\TOline{apsides, axis}{---}{\de{Perihel und Aphel, Apsidenlinie}\en{perihelion and aphelion, line of apsides}}
+\TOline{sector days}{---}{\de{überstrichene Fläche der nächsten Tage}\en{area swept in the next days}}
+\end{hhgymTable}
+\de{Werte je Planet: \texttt{e}, \texttt{aAU}, \texttt{perihelion}, \texttt{aphelion},
+\texttt{r} (Abstand), \texttt{nu} (wahre Anomalie). Koordinaten: \texttt{sun},
+\meta{\de{Name}\en{name}}, \texttt{-peri}, \texttt{-apo}.}
+\en{Values per planet: \texttt{e}, \texttt{aAU}, \texttt{perihelion}, \texttt{aphelion},
+\texttt{r} (distance), \texttt{nu} (true anomaly). Coordinates: \texttt{sun},
+\meta{name}, \texttt{-peri}, \texttt{-apo}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \planetOrbits[unit=1.5, date=2027-02-19, labels, apsides, sector days=30]
+    {mercury,venus,earth,mars}
+  \draw[red!70!black, dashed] (earth) -- (mars);
+  \node[right, font=\small, align=left] at (3.2,0)
+    {$e=\conicValue[precision=4]{mars}{e}$\\
+     $r=\conicValue[precision=3]{mars}{r}$};
+\end{tikzpicture}
+\end{tkzexample}
