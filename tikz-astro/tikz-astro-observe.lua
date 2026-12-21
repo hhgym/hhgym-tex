@@ -662,4 +662,8 @@ return function(A, H)
   end
   A.starobs = guard(function(reg, year, list, spec, defsite, lang) return yearplot("obs", reg, year, list, spec, defsite, lang) end)
   A.observable = guard(function(reg, year, list, spec, defsite, lang) return yearplot("time", reg, year, list, spec, defsite, lang) end)
+  -- Hilfen fuer tikz-astro-sun.lua
+  A._obs = { guard = guard, L = L, f3 = f3, fmtnum = fmtnum, COLORS = COLORS, DASH = DASH,
+    siteof = siteof, clock = clock, tzlabel = tzlabel, datelabel = datelabel, yearaxis = yearaxis,
+    MONTHS = MONTHS }
 end

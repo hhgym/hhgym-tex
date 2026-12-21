@@ -1,4 +1,4 @@
-# tikz-astro 0.9
+# tikz-astro 0.10
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -23,6 +23,11 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   Ziellisten im STARALT-Format; Sternkarte für Ort, Datum und Uhrzeit
   (`\astroskychart`) mit Sternen bis 5ᵐ, Sternbildern, Milchstraße,
   Ekliptik, Planeten und Mond
+  sowie Sonnenlauf: Sonnenstandsdiagramm (`\astrosunpath`, wahre Ortszeit
+  oder Zonenzeit, Horizontprofil), Zeitgleichung (`\astroequationoftime`),
+  Analemma (`\astroanalemma`), Tageslänge (`\astrodaylength`), Sonnenzeiten
+  über das Jahr mit Dämmerung und Sommerzeit (`\astrosuntimes`), Werte
+  (`\astroSun`)
 - Bibliothek `radiation`: Planck-Kurven (Wellenlänge, Frequenz) mit
   Maximum und sichtbarem Bereich, Rayleigh-Jeans und Wien mit
   Gültigkeitsbereich, Wien, Stefan-Boltzmann, Linienprofile (Gauß, Lorentz,

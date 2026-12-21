@@ -432,4 +432,58 @@ function O.separation(tg1, tg2, jd, site)
   return deg(math.acos(math.max(-1, math.min(1, c))))
 end
 
+-- Sonne: scheinbare Rektaszension/Deklination (Grad)
+local function sunradec(jd)
+  local lon, lat = E.sun(jd)
+  return A.ecl2equ(lon, lat, E.trueobliquity(jd))
+end
+O.sunradec = sunradec
+local function wrap180(x) return (x + 180) % 360 - 180 end
+-- Zeitgleichung (Minuten): wahre minus mittlere Sonnenzeit
+function O.eot(jd)
+  local ra = sunradec(jd)
+  local ut = ((jd + 0.5) % 1) * 360
+  return 4 * wrap180(E.gast(jd) - ra + 180 - ut)
+end
+-- Zeitpunkt (jd UT), zu dem die Sonne den Stundenwinkel H (Grad) hat, nahe t
+local SID = 360.98564736629
+local function sunatH(t, site, H)
+  for _ = 1, 4 do
+    local ra = sunradec(t)
+    t = t - wrap180(E.gast(t) + site.lon - ra - H) / SID
+  end
+  return t
+end
+O.sunatH = sunatH
+-- Sonnenereignisse am Ortstag von jd analytisch (iteriert): Durchgang, Auf-/Untergang
+-- bei Hoehe h (Standard -0.8333); nil, wenn die Sonne die Hoehe nicht kreuzt
+function O.sunevents(jd, site, h)
+  h = h or -0.8333
+  local tr = sunatH(localnoon(jd, site), site, 0)
+  local res = { transit = tr }
+  local _, dec = sunradec(tr)
+  res.altitude = 90 - math.abs(site.lat - dec)
+  local function H0(t)
+    local _, d = sunradec(t)
+    local c = (sd(h) - sd(site.lat) * sd(d)) / (cd(site.lat) * cd(d))
+    if c > 1 then return nil, false end
+    if c < -1 then return nil, true end
+    return deg(math.acos(c))
+  end
+  for _, sgn in ipairs({ -1, 1 }) do
+    local t = tr
+    local ok = true
+    for _ = 1, 4 do
+      local hh, always = H0(t)
+      if not hh then ok = false; res.always = always; break end
+      local ra = sunradec(t)
+      t = t - wrap180(E.gast(t) + site.lon - ra - sgn * hh) / SID
+    end
+    if ok then res[sgn < 0 and "rise" or "set"] = t end
+  end
+  if res.rise and res.set then res.length = (res.set - res.rise) * 24
+  else res.length = res.always and 24 or 0 end
+  return res
+end
+
 return O
