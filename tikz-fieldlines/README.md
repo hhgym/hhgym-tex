@@ -5,7 +5,7 @@ Gravitationsfelder und Magnetfelder mit TikZ, in 2D und 3D. Die Rechnung
 läuft in Lua. Das Paket löst tikz-electricfield und tikz-magneticfield ab.
 Es ist bewusst nicht PSTricks-kompatibel.
 
-Version 0.2, 2026-12-13. Lizenz: LPPL 1.3c oder neuer.
+Version 0.3, 2026-12-21. Lizenz: LPPL 1.3c oder neuer.
 
 ## Dateien
 
@@ -13,12 +13,15 @@ Version 0.2, 2026-12-13. Lizenz: LPPL 1.3c oder neuer.
 |------------------------------|------------------------------------------|
 | `tikz-fieldlines.sty`        | LaTeX-Paket                              |
 | `tikz-fieldlines.lua`        | Rechenkern (auch als Lua-Modul nutzbar)  |
+| `tikz-fieldlines-planar.lua` | Körper in ebenen Feldern (Randelemente)  |
+| `tikz-fieldlines-induction.lua`, `tikz-fieldlines-hertz.lua` | Rechnung zu `induction` und `hertz` |
+| `tikzfieldlineslibrary<name>.code.tex` | Bibliotheken `matter`, `flow`, `induction`, `hertz`, `worksheet` |
 | `tikz-fieldlines-doc-de.tex`, `-doc-en.tex` | Dokumentation deutsch / englisch |
-| `tikz-fieldlines-doc-body.tex` | gemeinsamer Text beider Dokumentationen |
+| `tikz-fieldlines-doc-body.tex`, `-doc-libs.tex` | gemeinsamer Text beider Dokumentationen |
 | `tikz-fieldlines-doc-title.tex`, `-doc-titlepic.tex` | Titelseite und Titelbild |
 | `tikz-fieldlines-doc-de.pdf`, `-doc-en.pdf` | übersetzte Dokumentationen |
 
-Beide Paketdateien ins Dokumentverzeichnis oder nach
+Alle `.sty`-, `.lua`- und `.code.tex`-Dateien ins Dokumentverzeichnis oder nach
 `~/texmf/tex/latex/tikz-fieldlines/` legen.
 
 ## Voraussetzungen
@@ -59,8 +62,30 @@ Darstellungen: `\fieldlines`, `\equipotentials`, `\fieldvectors`,
 `\hertzdipole`, `\emwave`, `\fieldstrength`.
 
 Fertige Anordnungen: `\capacitor`, `\helmholtz`, `\earthmoon`,
-`\currentbalance`. Animationen über das Paket `animate` (siehe Doku).
+`\currentbalance`. Animationen: `\fieldanimation` (Paket `animate`).
 Vorgaben: `\fieldlinesset`.
+
+## Bibliotheken
+
+`\usepackage[matter,flow]{tikz-fieldlines}` oder
+`\usetikzfieldlineslibrary{matter,flow}`:
+
+| Bibliothek | Befehle |
+|---|---|
+| `matter` | `\dielectric`, `\ferromagnet` (auch Supraleiter), `\conductor` beliebiger Form, `\faradaycage`, `\conductingsheet` |
+| `flow` | `\uniformflow`, `\flowsource`, `\vortex`, `\obstacle` (auch NACA-Profile mit Auftrieb), `\streamlines`, `\speedmap`, `\pressuremap`; Wärme: `\heatbody`, `\heatconductor`, `\insulator`, `\heatsource`, `\heatsheet`, `\heatlines`, `\isotherms`, `\temperaturemap` |
+| `induction` | `\inductionloop`, `\slidingrod`, `\inductiongraph` |
+| `hertz` | `\hertzseries`, `\hertzmagnetic`, `\hertzmap`, `\hertzzones`, `\radiationpattern` (2D und 3D, auch Gruppenstrahler) |
+| `worksheet` | `\taskpoints`, `\taskgrid`; Lösungen mit `\hhgymset{solutions}` |
+
+## Neu in 0.3
+
+Fünf Bibliotheken (siehe oben), beliebig viele leitende Kugeln und Ebenen in
+einer Szene, wirklich ebene Felder (`geometry=planar`), begrenzte Feldbereiche
+(`\fieldregion`), geschlossene magnetische Feldlinien, Hertzscher Dipol in 3D,
+Animationen und Bildreihen mit `\fieldanimation`, Schlüssel `unknown`,
+`solution` und `task only` für Arbeitsblätter, Schwarzweißdruck mit
+gestrichelten Äquipotentiallinien.
 
 ## Dokumentation (2026-12-20)
 

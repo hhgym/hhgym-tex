@@ -17,14 +17,20 @@
 %% Unter LuaLaTeX kann der Rechenkern ausserdem direkt aus Lua heraus
 %% (z. B. in einer luadraw-Umgebung) benutzt werden.
 %%
+%% Bibliotheken: \usetikzfieldlineslibrary{matter,flow,induction,hertz,worksheet}
+%% oder \usepackage[matter,flow]{tikz-fieldlines}
+%%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-fieldlines}[2026/12/20 v0.2 Feldlinien mit TikZ und Lua]
+\ProvidesPackage{tikz-fieldlines}[2026/12/21 v0.3 Feldlinien mit TikZ und Lua]
+\def\fl@liblist{}
+\DeclareOption*{\edef\fl@liblist{\ifx\fl@liblist\@empty\else\fl@liblist,\fi\CurrentOption}}
+\ProcessOptions\relax
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}
 \hhgym@useluacall
 \usetikzlibrary{arrows.meta}
 
-\def\fl@version{0.2.1}
+\def\fl@version{0.3}
 
 %--------------------------------------------------------------------------
 % TikZ-Stile
@@ -85,6 +91,7 @@
   fl map/.style={},
   fl surface/.style={draw=black!40,line width=0.15pt,line join=round},
   fl hertz/.style={draw,line width=0.5pt,red!70!black,line join=round},
+  fl hertz B/.style={draw,line width=0.6pt,blue!75!black,line join=round},
   fl dipole/.style={draw,line width=1.5pt,gray!40!black},
   fl wave/.style={},
   fl wave axis/.style={draw,line width=0.5pt,->},
@@ -98,9 +105,16 @@
   fl balance wire/.style={draw,line width=1.4pt,orange!80!black},
   fl balance force/.style={draw,line width=1.2pt,-{Stealth[length=6pt,width=5pt]},green!40!black},
   fl balance label/.style={font=\small},
+  fl field region/.style={fill=gray!10,draw=gray,densely dashed,line width=0.5pt},
+  fl electric region/.style={fill=orange!7},
+  fl region line/.style={draw=gray!80,line width=0.4pt,-{Stealth[length=4pt,width=3pt]}},
+  fl unknown charge/.style={ball color=gray!60},
+  fl unknown magnet/.style={fill=gray!55,draw=black,line width=0.4pt,line join=round},
+  fl body label/.style={font=\small},
 }
 \newcommand\flplus{$+$}
 \newcommand\flminus{$-$}
+\newcommand\flunknown{?}
 
 %--------------------------------------------------------------------------
 % Befehle, die in den erzeugten Daten vorkommen
@@ -115,10 +129,10 @@
   \path[#1]#3 circle[radius=#4];%
   \ifnum#5>0
     \fill[#2]#3 circle[radius=0.3*#4];%
-  \else
+  \else\ifnum#5<0
     \draw[#2,line width=0.5pt]#3 ++(-0.62*#4,-0.62*#4)--++(1.24*#4,1.24*#4)
       #3 ++(-0.62*#4,0.62*#4)--++(1.24*#4,-1.24*#4);%
-  \fi}
+  \fi\fi}
 
 %--------------------------------------------------------------------------
 % Schluessel
@@ -134,6 +148,9 @@
 \newif\iffl@ownpic
 \newif\iffl@valid
 \newif\iffl@viewset
+\newif\iffl@planar
+\newif\iffl@unknown
+\newif\iffl@show
 
 \def\fl@bool#1#2{%
   \pgfkeys{/fieldlines/#1/.is choice,
@@ -153,6 +170,9 @@
 \fl@bool{proportional}{prop}
 \fl@bool{outline}{outline}
 \fl@bool{pole labels}{polelabels}
+% unknown: Vorzeichen, Pole bzw. Stromrichtung verbergen; mit
+% \hhgymset{solutions} werden sie gezeigt
+\fl@bool{unknown}{unknown}
 
 % Zahlen
 \fl@num{q}\fl@q
@@ -177,7 +197,6 @@
 \fl@num{grid}\fl@grid
 \fl@num{arrow length}\fl@alen
 \fl@num{min distance}\fl@mindist
-\fl@num{margin}\fl@margin
 \fl@num{tolerance}\fl@tol
 
 \pgfkeys{
@@ -188,6 +207,18 @@
   /fieldlines/view/.code 2 args={\fl@viewsettrue
     \pgfmathsetmacro\fl@vaz{#1}\pgfmathsetmacro\fl@vel{#2}},
   /fieldlines/cache prefix/.store in=\fl@prefix,
+  /fieldlines/margin/.code={\def\fl@tmp{#1}\ifx\fl@tmp\fl@auto\def\fl@margin{-1}%
+    \else\pgfmathsetmacro\fl@margin{#1}\fi},
+  /fieldlines/geometry/.is choice,
+  /fieldlines/geometry/spatial/.code={\fl@planarfalse},
+  /fieldlines/geometry/planar/.code={\fl@planartrue},
+  % nur mit bzw. nur ohne Loesungen zeichnen (Darstellungen und Quellen)
+  /fieldlines/solution/.code={\ifhhgym@solutions\else\fl@showfalse\fi
+    \pgfkeysalso{/fieldlines/solution style}},
+  /fieldlines/solution/.value forbidden,
+  /fieldlines/task only/.code={\ifhhgym@solutions\fl@showfalse\fi},
+  /fieldlines/task only/.value forbidden,
+  /fieldlines/solution style/.style={},
   /fieldlines/angle/.code={\pgfmathsetmacro\fl@ax{cos(#1)}%
     \pgfmathsetmacro\fl@ay{sin(#1)}\def\fl@az{0}},
   /fieldlines/axis/.code={\fl@coordto{#1}\fl@ax\fl@ay\fl@az},
@@ -221,12 +252,13 @@
   \ifx\fl@style\@empty\def\fl@style{#1}%
   \else\expandafter\def\expandafter\fl@style\expandafter{\fl@style,#1}\fi}
 
+\def\fl@auto{auto}
 \newcommand\fieldlinesset[1]{\pgfqkeys{/fieldlines}{#1}}
 
 \fieldlinesset{
   3d=false, clip, sources, axes=false, cache, proportional,
   xrange=-5:5, yrange=-4:4, zrange=-4:4,
-  cache prefix=\jobname-fl, margin=0.1, tolerance=0.0005,
+  cache prefix=\jobname-fl, margin=auto, geometry=spatial, tolerance=0.0005,
   lines=8, start angle=0, step=0, max steps=6000, max length=0,
   spread=0.9, spacing=0.4, arrows={0.5}, start points=,
   values=, factor=1, resolution=0, plane=xy, at=0,
@@ -249,7 +281,10 @@
 \def\fl@requests{}
 \newcount\fl@reqcount
 
-\def\fl@addsource#1{\xdef\fl@sources{\unexpanded\expandafter{\fl@sources}#1,^^J}}
+\def\fl@addsource#1{\iffl@show
+  \xdef\fl@sources{\unexpanded\expandafter{\fl@sources}\fl@addunknown#1\@nil,^^J}\fi}
+\def\fl@addunknown#1\@nil{{unknown=\iffl@unknown\ifhhgym@solutions false\else true\fi
+  \else false\fi,#1}}
 \def\fl@luastr#1{[[\unexpanded\expandafter{#1}]]}
 \def\fl@labelpart{%
   \ifx\fl@label\fl@nolabel\else ,label=\fl@luastr\fl@label\fi}
@@ -260,7 +295,8 @@
 \def\fl@sourcereset{%
   \def\fl@style{}\let\fl@label\fl@nolabel\let\fl@r\fl@nil
   \def\fl@q{1}\def\fl@m{1}\def\fl@I{1}\def\fl@strength{1}%
-  \def\fl@ax{1}\def\fl@ay{0}\def\fl@az{0}\fl@outlinefalse\fl@polelabelstrue}
+  \def\fl@ax{1}\def\fl@ay{0}\def\fl@az{0}\fl@outlinefalse\fl@polelabelstrue
+  \fl@showtrue\fl@unknownfalse\let\fl@name\@empty}
 
 % \charge[Optionen](x,y[,z])
 \newcommand\fl@charge[1][]{\fl@charge@i{#1}}
@@ -320,10 +356,13 @@
 % Anforderungen
 %--------------------------------------------------------------------------
 \def\fl@addrequest#1#2{% #1 Grundstil, #2 Lua-Felder
+  \iffl@show
   \global\advance\fl@reqcount\@ne
   \expandafter\xdef\csname fl@st@\the\fl@reqcount\endcsname{#1%
     \ifx\fl@style\@empty\else,\unexpanded\expandafter{\fl@style}\fi}%
-  \xdef\fl@requests{\unexpanded\expandafter{\fl@requests}{id=\the\fl@reqcount,#2},^^J}}
+  \xdef\fl@requests{\unexpanded\expandafter{\fl@requests}{id=\the\fl@reqcount,#2},^^J}%
+  \else\global\fl@suppressedtrue\fi}
+\newif\iffl@suppressed
 
 \newcommand\fl@fieldlines[1][]{\begingroup
   \def\fl@style{}\pgfqkeys{/fieldlines}{#1}%
@@ -361,6 +400,13 @@
   /fieldlines/field/electric/.code={\def\fl@field{E}},
   /fieldlines/field/magnetic/.code={\def\fl@field{B}},
   /fieldlines/field/gravity/.code={\def\fl@field{G}},
+  /fieldlines/field/flow/.code={\def\fl@field{W}},
+  /fieldlines/field/heat/.code={\def\fl@field{T}},
+  /fieldlines/quantity/.is choice,
+  /fieldlines/quantity/potential/.code={\def\fl@quantity{potential}},
+  /fieldlines/quantity/magnitude/.code={\def\fl@quantity{magnitude}},
+  /fieldlines/quantity/pressure/.code={\def\fl@quantity{pressure}},
+  /fieldlines/name/.code={\edef\fl@name{#1}},
   /fieldlines/colormap/.code={\def\fl@cmap{#1}},
   /fieldlines/min/.code={\pgfmathsetmacro\fl@vmin{#1}},
   /fieldlines/max/.code={\pgfmathsetmacro\fl@vmax{#1}},
@@ -396,12 +442,14 @@
 \fl@num{induced spacing}\fl@ispacing
 \fl@num{count}\fl@lcount
 \fl@num{gap}\fl@gap
+\fl@num{planes}\fl@planes
 \fl@num{distance}\fl@dist
 \fl@num{vectors per wavelength}\fl@nvec
 \newif\iffl@hollow \newif\iffl@onsurface \newif\iffl@markstart \newif\iffl@particle
 \newif\iffl@valuelabel \newif\iffl@comma \newif\iffl@induced \newif\iffl@marks
 \newif\iffl@showB \newif\iffl@anti
-\fieldlinesset{field=auto, colormap=auto, gamma=0.6, samples=40, height scale=1,
+\def\fl@name{}
+\fieldlinesset{field=auto, quantity=potential, colormap=auto, gamma=0.6, samples=40, height scale=1,
   on surface=false, comma, value label, digits=2, vector scale=1, count=12,
   mark start=false, particle=false, time=10, time step=0, particle radius=0.1,
   show B, wavelength=2, amplitude=1, phase=0, vectors per wavelength=8}
@@ -445,12 +493,28 @@
   \fl@addsource{{kind='uniform',field='\fl@ufield',vec={\fl@ux,\fl@uy,\fl@uz},
     lines=\fl@lines,marks=\fl@bstr{marks},grid=\fl@grid,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
+% begrenzter Feldbereich: \fieldregion[B=..|E={..}|g={..}](Ecke)(Ecke);
+% B mit einer Zahl ist die Komponente senkrecht zur Zeichenebene
+\newcommand\fl@region[1][]{\fl@region@i{#1}}
+\def\fl@region@i#1(#2)(#3){\begingroup
+  \fl@sourcereset\def\fl@ufield{B}\def\fl@ux{0}\def\fl@uy{0}\def\fl@uz{1}%
+  \def\fl@lines{-1}\def\fl@grid{0.5}\fl@markstrue
+  \pgfqkeys{/fieldlines}{B/.code={\def\fl@ufield{B}\fl@regionB##1,\@nil},#1}%
+  \fl@coordto{#2}\fl@px\fl@py\fl@pz\fl@coordto{#3}\fl@qx\fl@qy\fl@qz
+  \fl@addsource{{kind='region',field='\fl@ufield',vec={\fl@ux,\fl@uy,\fl@uz},
+    p={\fl@px,\fl@py,0},p2={\fl@qx,\fl@qy,0},lines=\fl@lines,marks=\fl@bstr{marks},
+    grid=\fl@grid,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+\def\fl@regionB#1,#2\@nil{\def\fl@tmp{#2}%
+  \ifx\fl@tmp\@empty\def\fl@ux{0}\def\fl@uy{0}\pgfmathsetmacro\fl@uz{#1}%
+  \else\fl@regionBv#1,#2\@nil\fi}
+\def\fl@regionBv#1,\@nil{\fl@coordto{#1}\fl@ux\fl@uy\fl@uz}
 % geerdete leitende Ebene: Punkt auf der Ebene, angle/axis = Normale zur Feldseite
 \newcommand\fl@gplane[1][]{\fl@gplane@i{#1}}
 \def\fl@gplane@i#1(#2){\begingroup
   \fl@sourcereset\def\fl@ax{0}\def\fl@ay{1}\fl@inducedtrue\def\fl@ispacing{nil}%
   \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
-  \fl@addsource{{kind='plane',p={\fl@px,\fl@py,\fl@pz},axis={\fl@ax,\fl@ay,\fl@az},
+  \fl@addsource{{name='\fl@name',kind='plane',p={\fl@px,\fl@py,\fl@pz},axis={\fl@ax,\fl@ay,\fl@az},
     induced=\fl@bstr{induced},spacing=\fl@ispacing,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
 % leitende Kugel: geerdet (Vorgabe), neutral oder mit total charge
@@ -459,7 +523,7 @@
   \fl@sourcereset\def\fl@r{1}\def\fl@smode{grounded}\def\fl@Q{0}\fl@inducedtrue
   \def\fl@ispacing{nil}%
   \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
-  \fl@addsource{{kind='sphere',p={\fl@px,\fl@py,\fl@pz},R=\fl@r,mode='\fl@smode',
+  \fl@addsource{{name='\fl@name',kind='sphere',p={\fl@px,\fl@py,\fl@pz},R=\fl@r,mode='\fl@smode',
     Q=\fl@Q,induced=\fl@bstr{induced},spacing=\fl@ispacing,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
 
@@ -521,7 +585,7 @@
 \newcommand\fl@potentialmap[1][]{\begingroup
   \def\fl@style{}\def\fl@vmin{'auto'}\def\fl@vmax{'auto'}%
   \pgfqkeys{/fieldlines}{#1}%
-  \fl@addrequest{fl map}{kind='map',field='\fl@field',colormap='\fl@cmap',
+  \fl@addrequest{fl map}{kind='map',field='\fl@field',quantity='\fl@quantity',colormap='\fl@cmap',
     gamma=\fl@gamma,res=\fl@res,vmin=\fl@vmin,vmax=\fl@vmax}%
   \endgroup\ignorespaces}
 \newcommand\fl@potentialsurface[1][]{\begingroup
@@ -532,10 +596,12 @@
   \endgroup\ignorespaces}
 \newcommand\fl@hertz[1][]{\fl@hertz@i{#1}}
 \def\fl@hertz@i#1(#2){\begingroup
-  \def\fl@style{}\def\fl@cang{90}\def\fl@len{0.4}%
+  \def\fl@style{}\def\fl@cang{90}\def\fl@len{0.4}\def\fl@planes{4}%
+  \def\fl@ax{0}\def\fl@ay{0}\def\fl@az{1}%
   \pgfqkeys{/fieldlines}{angle/.code={\pgfmathsetmacro\fl@cang{##1}},#1}%
   \fl@coordto{#2}\fl@px\fl@py\fl@pz
   \fl@addrequest{fl hertz}{kind='hertz',p={\fl@px,\fl@py,\fl@pz},angle=\fl@cang,
+    \iffl@three axis={\fl@ax,\fl@ay,\fl@az},planes=\fl@planes,showB=\fl@bstr{showB},\fi
     wavelength=\fl@lambda,phase=\fl@phase,values={\fl@values},res=\fl@res,len=\fl@len}%
   \endgroup\ignorespaces}
 \newcommand\fl@emwave[1][]{\fl@emwave@i{#1}}
@@ -549,10 +615,10 @@
   \endgroup\ignorespaces}
 \newcommand\fl@fieldstrength[1][]{\fl@fieldstrength@i{#1}}
 \def\fl@fieldstrength@i#1(#2){\begingroup
-  \def\fl@style{}\def\fl@len{0}\def\fl@pname{}%
-  \pgfqkeys{/fieldlines}{name/.store in=\fl@pname,#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \def\fl@style{}\def\fl@len{0}\let\fl@name\@empty
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
   \fl@addrequest{fl probe}{kind='probe',field='\fl@field',p={\fl@px,\fl@py,\fl@pz},
-    name='\fl@pname',
+    name='\fl@name',
     scale=\fl@vscale,len=\fl@len,digits=\fl@digits,comma=\fl@bstr{comma},
     showlabel=\fl@bstr{valuelabel}}%
   \endgroup\ignorespaces}
@@ -628,6 +694,7 @@
   \pgfqkeys{/fieldlines}{#1}%
   \let\fl@scenestyle\fl@style
   \gdef\fl@sources{}\gdef\fl@requests{}\global\fl@reqcount=0
+  \global\fl@suppressedfalse\fl@showtrue\global\fl@needplanarfalse
   \let\charge\fl@charge
   \let\mass\fl@mass
   \let\coil\fl@coil
@@ -652,6 +719,8 @@
   \let\hertzdipole\fl@hertz
   \let\emwave\fl@emwave
   \let\fieldstrength\fl@fieldstrength
+  \let\fieldregion\fl@region
+  \fl@libcommands
   \ignorespaces
 }{%
   \fl@finish
@@ -679,17 +748,23 @@
   \edef\fl@viewcoords{x={(#1cm,#4cm)},y={(#2cm,#5cm)},z={(#3cm,#6cm)}}}
 
 \def\fl@finish{%
+  \iffl@needplanar\fl@planartrue\fi
   \iffl@three\fl@setview\def\fl@dim{3}\else\def\fl@dim{2}\def\fl@proj{nil}\fi
   \ifx\fl@requests\@empty
     \ifx\fl@sources\@empty\else
-      \gdef\fl@requests{}\fl@fieldlines\fi
+      \gdef\fl@requests{}%
+      \iffl@suppressed
+        % alle Darstellungen gehoeren zur Loesung: nur die Quellen zeichnen
+        \fl@showtrue\fl@addrequest{}{kind='none'}%
+      \else\fl@fieldlines\fi\fi
   \fi
   \edef\fl@params{dim=\fl@dim,
     box={\fl@xa,\fl@xb,\fl@ya,\fl@yb,\fl@za,\fl@zb},
     proj=\iffl@three{\fl@proj}\else nil\fi, unit='\iffl@three cm\fi',
+    geometry='\iffl@planar planar\else spatial\fi',
     margin=\fl@margin, tolerance=\fl@tol,
     drawsources=\iffl@drawsources true\else false\fi,
-    version='\fl@version',^^J
+    version='\fl@version',bw=\ifhhgym@bw true\else false\fi,^^J
     sources={^^J\unexpanded\expandafter{\fl@sources}},^^J
     requests={^^J\unexpanded\expandafter{\fl@requests}}}%
   \edef\fl@hash{\hhgym@mdfive\fl@params}%
@@ -697,10 +772,13 @@
   \expandafter\scope\expandafter[\fl@scenestyle]%
   \iffl@three\iffl@axes\fl@drawaxes\fi\fi
   \ifx\fl@requests\@empty
-    \PackageWarning{tikz-fieldlines}{Szene ohne Quellen und Darstellungen}%
+    \iffl@suppressed\else
+    \PackageWarning{tikz-fieldlines}{Szene ohne Quellen und Darstellungen}\fi
   \else
   \iffl@valid
     \begingroup
+      % Schwarzweissdruck: Aequipotentiallinien an der Strichart erkennbar
+      \ifhhgym@bw\tikzset{fl equipotential/.append style=densely dashed}\fi
       \fl@count@i=0
       \loop\ifnum\fl@count@i<\fl@reqcount
         \advance\fl@count@i\@ne
@@ -744,5 +822,109 @@
     {\fl@hash}{\fl@prefix}{\iffl@cache}%
   \let\fl@texfile\hhgym@texfile
   \ifhhgym@valid\global\fl@validtrue\else\global\fl@validfalse\fi\fi}
+
+%--------------------------------------------------------------------------
+% Bildfolgen: Animation (Paket animate) oder Filmstreifen zum Drucken
+%--------------------------------------------------------------------------
+% \fieldanimation[from=,to=,frames=,fps=,mode=,columns=,...]{\t}{<Bild>}
+\pgfkeys{/fieldlines/animation/.is family,/fieldlines/animation/.cd,
+  from/.store in=\fl@anfrom, to/.store in=\fl@anto,
+  frames/.store in=\fl@anframes, fps/.store in=\fl@anfps,
+  options/.store in=\fl@anoptions, columns/.store in=\fl@ancols,
+  sep/.store in=\fl@ansep, label/.code={\def\fl@anlabel##1{#1}},
+  mode/.is choice,
+  mode/animate/.code={\fl@anstripfalse}, mode/filmstrip/.code={\fl@anstriptrue},
+  cyclic/.is if=fl@ancyclic, cyclic/.default=true}
+\newif\iffl@anstrip
+\newif\iffl@ancyclic
+\pgfqkeys{/fieldlines/animation}{from=0,to=1,frames=12,fps=8,options={controls,loop},
+  columns=4,sep=1em,label={},mode=animate,cyclic=false}
+\newcommand\fieldanimation[3][]{\begingroup
+  \pgfqkeys{/fieldlines/animation}{#1}%
+  \pgfmathtruncatemacro\fl@ann{\fl@anframes}%
+  % cyclic: letztes Bild = erstes Bild weglassen (Umlauf, Schwingung)
+  \pgfmathsetmacro\fl@anstep{\ifnum\fl@ann>1
+    ((\fl@anto)-(\fl@anfrom))/(\fl@ann\iffl@ancyclic\else-1\fi)\else 0\fi}%
+  \pgfmathsetmacro\fl@anstart{\fl@anfrom}%
+  \iffl@anstrip
+    \par\noindent
+    \fl@anstripgo{#2}{#3}\par
+  \else
+    \@ifundefined{animateinline}{\PackageError{tikz-fieldlines}{\string\fieldanimation\space
+      braucht \string\usepackage{animate}}{Oder mode=filmstrip benutzen.}}{}%
+    \edef\fl@tmp{\noexpand\begin{animateinline}[\unexpanded\expandafter{\fl@anoptions}]{\fl@anfps}}%
+    \fl@tmp
+    \edef\fl@tmp{\noexpand\multiframe{\fl@ann}{iflAnim=0+1}}%
+    \fl@tmp{\pgfmathsetmacro#2{\fl@anstart+\iflAnim*\fl@anstep}#3}%
+    \end{animateinline}%
+  \fi
+  \endgroup}
+\newcount\fl@ancount
+\newsavebox\fl@anbox
+\long\def\fl@anstripgo#1#2{%
+  \fl@ancount=0
+  \begingroup\lineskip=\fl@ansep\relax\centering
+  \loop\ifnum\fl@ancount<\fl@ann\relax
+    \pgfmathsetmacro#1{\fl@anstart+\the\fl@ancount*\fl@anstep}%
+    \sbox\fl@anbox{\begin{tabular}[b]{@{}c@{}}#2\\[2pt]\fl@anlabel{#1}\end{tabular}}%
+    \usebox\fl@anbox
+    \advance\fl@ancount\@ne
+    \ifnum\fl@ancount<\fl@ann\relax
+      \pgfmathtruncatemacro\fl@tmp{mod(\the\fl@ancount,\fl@ancols)}%
+      \ifnum\fl@tmp=0 \par\else\hspace{\fl@ansep}\fi
+    \fi
+  \repeat
+  \par\endgroup}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+% \fl@libcommands: Befehle der geladenen Bibliotheken in fieldscene.
+% \fl@libcmd{<Name>}{<internes Makro>} traegt einen Befehl dort ein.
+\def\fl@libcommands{}
+\def\fl@libcmd#1#2{\g@addto@macro\fl@libcommands{\let#1#2}}
+% Koordinate, Optionen und Quelle eines Koerpers (matter, flow):
+% \fl@body{<Feld>}{<Modus>}{<eps>}{<Vorgaben>}{<Optionen>}(<Punkt>)
+\fl@num{height}\fl@height
+\fl@num{wall}\fl@wall
+\fl@num{core gap}\fl@coregap
+\fl@num{rounding}\fl@rounding
+\pgfkeys{
+  /fieldlines/shape/.code={\edef\fl@shape{#1}},
+  /fieldlines/points/.code={\edef\fl@points{#1}},
+  /fieldlines/naca/.code={\edef\fl@naca{#1}},
+}
+\def\fl@points{}\def\fl@naca{2412}
+\def\fl@body#1#2#3#4#5(#6){\begingroup
+  \fl@sourcereset\def\fl@r{1}\def\fl@width{2}\def\fl@height{1}\def\fl@wall{0.3}%
+  \def\fl@coregap{0.5}\def\fl@rounding{0}\def\fl@shape{circle}\def\fl@cang{0}%
+  \def\fl@bmode{#2}\def\fl@eps{#3}\def\fl@U{0}\def\fl@Q{0}\def\fl@bextra{}%
+  \fl@inducedfalse\def\fl@ispacing{nil}%
+  \pgfqkeys{/fieldlines}{angle/.code={\pgfmathsetmacro\fl@cang{##1}},#4,#5}%
+  \fl@coordto{#6}\fl@px\fl@py\fl@pz
+  \global\fl@needplanartrue
+  \fl@addsource{{kind='body',name='\fl@name',field='#1',mode='\fl@bmode',eps=\fl@eps,
+    U=\fl@U,Q=\fl@Q,p={\fl@px,\fl@py,0},shape='\fl@shape',r=\fl@r,w=\fl@width,
+    h=\fl@height,wall=\fl@wall,gap=\fl@coregap,rounding=\fl@rounding,angle=\fl@cang,
+    points='\fl@points',naca='\fl@naca',induced=\fl@bstr{induced},spacing=\fl@ispacing
+    \fl@bextra\fl@labelpart,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+\newif\iffl@needplanar
+\newcommand\usetikzfieldlineslibrary[1]{%
+  \@for\fl@lib:=#1\do{%
+    \edef\fl@lib{\expandafter\fl@trim\fl@lib\@nil}%
+    \ifx\fl@lib\@empty\else
+      \@ifundefined{fl@lib@\fl@lib @loaded}{%
+        \expandafter\gdef\csname fl@lib@\fl@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{tikzfieldlineslibrary\fl@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzfieldlineslibrary
+\def\fl@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\fl@liblist\@empty\else
+  \expandafter\usetikzfieldlineslibrary\expandafter{\fl@liblist}
+\fi
 
 \endinput

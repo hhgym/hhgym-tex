@@ -21,6 +21,13 @@ vector arrows for three kinds of fields:}
   \en{\textbf{magnetic fields} of any number of coils, current loops, bar
   magnets and straight wires.}
 \end{itemize}
+\de{Bibliotheken ergänzen Materie im Feld (Dielektrika, Eisenkerne, Leiter beliebiger
+Form), Strömungen und Wärmeleitung, Induktion, Strahlungsdiagramme und
+Arbeitsblätter mit Lösungsschalter.}
+\en{Libraries add matter in fields (dielectrics, iron cores, conductors of arbitrary
+shape), flows and heat conduction, induction, radiation patterns and worksheets with
+a solution switch.}
+
 \de{Dazu kommen Teilchenbahnen (Lorentzkraft, Gravitation), das Potential als
 Farbbild oder als räumliches Gebirge, der Hertzsche Dipol, elektromagnetische
 Wellen, fertige Anordnungen, Feldstärkepfeile mit Werten und Animationen. Alle
@@ -41,11 +48,17 @@ keinen PSTricks-Code und bewusst keine PSTricks-Namen (Abschnitt~\ref{sec:origin
 for Ti\emph{k}Z. It uses no PSTricks code and deliberately no PSTricks names
 (section~\ref{sec:origin}).}
 
-\de{\textbf{Dateien:} \texttt{tikz-fieldlines.sty}, \texttt{tikz-fieldlines.lua}.
+\de{\textbf{Dateien:} \texttt{tikz-fieldlines.sty}, \texttt{tikz-fieldlines.lua},
+\texttt{tikz-fieldlines-planar.lua}, \texttt{tikz-fieldlines-induction.lua},
+\texttt{tikz-fieldlines-hertz.lua} und
+\texttt{tikzfieldlineslibrary\meta{name}.code.tex}.
 Lizenz: LPPL 1.3c oder später. Diese Dokumentation gibt es auf Deutsch
 (\texttt{tikz-fieldlines-doc-de.pdf}) und auf Englisch
 (\texttt{tikz-fieldlines-doc-en.pdf}).}
-\en{\textbf{Files:} \texttt{tikz-fieldlines.sty}, \texttt{tikz-fieldlines.lua}.
+\en{\textbf{Files:} \texttt{tikz-fieldlines.sty}, \texttt{tikz-fieldlines.lua},
+\texttt{tikz-fieldlines-planar.lua}, \texttt{tikz-fieldlines-induction.lua},
+\texttt{tikz-fieldlines-hertz.lua} and
+\texttt{tikzfieldlineslibrary\meta{name}.code.tex}.
 License: LPPL 1.3c or later. This documentation exists in German
 (\texttt{tikz-fieldlines-doc-de.pdf}) and in English
 (\texttt{tikz-fieldlines-doc-en.pdf}).}
@@ -76,6 +89,26 @@ Optional steht unter LuaLaTeX der Rechenkern als Lua-Bibliothek für
 only recomputed when its content changes (section~\ref{sec:cache}).
 Optionally, under LuaLaTeX the computing core is available as a Lua library
 for \textsf{luadraw} (section~\ref{sec:luadraw}).}
+
+\subsection{\de{Bibliotheken}\en{Libraries}}\label{sec:libs}
+\begin{tkzltxexample}[]
+\usepackage[matter,flow]{tikz-fieldlines}
+% oder / or
+\usetikzfieldlineslibrary{induction,hertz,worksheet}
+\end{tkzltxexample}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}lll@{}}
+\toprule
+\normalfont\de{Bibliothek}\en{library} & \de{Inhalt}\en{contents} & \de{Abschnitt}\en{section}\\
+\midrule
+matter & \de{Dielektrika, Eisenkerne, Leiter beliebiger Form, Käfig, Leitpapier}\en{dielectrics, iron cores, conductors of any shape, cage, conductive paper} & \ref{sec:matter}\\
+flow & \de{Potentialströmung, Wärmeleitung}\en{potential flow, heat conduction} & \ref{sec:flow}\\
+induction & \de{Leiterschleifen, gleitender Stab, Zeitdiagramme}\en{conductor loops, sliding rod, time diagrams} & \ref{sec:induction}\\
+hertz & \de{Bildfolge des Dipols, $B$-Feld, Zonen, Strahlungsdiagramme}\en{dipole series, $B$ field, zones, radiation patterns} & \ref{sec:hertz}\\
+worksheet & \de{Aufgaben mit Lösungsschalter}\en{tasks with a solution switch} & \ref{sec:worksheet}\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \subsection{\de{Grundprinzip}\en{Basic principle}}
 \de{Eine Zeichnung ist eine Umgebung \texttt{fieldscene}. Darin stehen die
@@ -128,13 +161,13 @@ end of the environment Lua computes the whole scene at once.}
 \de{Elektrische, magnetische und Gravitationsquellen dürfen in einer Szene
 gemischt werden; die Felder werden getrennt geführt. Welches Feld eine
 Darstellung zeigt, wählt ihre Option \texttt{field} (\texttt{auto},
-\texttt{electric}, \texttt{magnetic}, \texttt{gravity}). Mit \texttt{auto}
+\texttt{electric}, \texttt{magnetic}, \texttt{gravity}, \texttt{flow}, \texttt{heat}). Mit \texttt{auto}
 gilt das erste Feld mit echten Quellen in der Reihenfolge elektrisch,
 magnetisch, Gravitation. Teilchenbahnen spüren alle Felder zugleich.}
 \en{Electric, magnetic and gravitational sources may be mixed in one scene;
 the fields are kept separately. Which field a representation shows is chosen
 by its option \texttt{field} (\texttt{auto}, \texttt{electric},
-\texttt{magnetic}, \texttt{gravity}). With \texttt{auto} the first field with
+\texttt{magnetic}, \texttt{gravity}, \texttt{flow}, \texttt{heat}). With \texttt{auto} the first field with
 real sources is used, in the order electric, magnetic, gravity. Particle
 trajectories feel all fields at once.}
 
@@ -162,7 +195,8 @@ and sorted by depth together with the sources.}
 \TOenvline{sources}{true}{\de{Quellen zeichnen}\en{draw the sources}}
 \TOenvline{cache}{true}{\de{Cache-Dateien benutzen}\en{use cache files}}
 \TOenvline{cache prefix}{\meta{jobname}-fl}{\de{Name der Cache-Dateien}\en{name of the cache files}}
-\TOenvline{margin}{0.1}{\de{Feldlinien werden bis zu diesem Bruchteil der Bildgröße außerhalb des Bereichs weiterverfolgt}\en{field lines are traced this fraction of the picture size beyond the range}}
+\TOenvline{margin}{auto}{\de{so weit werden Feldlinien außerhalb des Bereichs verfolgt, als Bruchteil der Bildgröße; \texttt{auto} folgt geschlossenen Linien weit nach außen}\en{how far field lines are traced beyond the range, as a fraction of the picture size; \texttt{auto} follows closed lines far outside}}
+\TOenvline{geometry}{spatial}{\de{\texttt{planar}: wirklich ebenes Problem (Abschnitt~\ref{sec:planar})}\en{\texttt{planar}: truly planar problem (section~\ref{sec:planar})}}
 \TOenvline{tolerance}{0.0005}{\de{Genauigkeit beim Ausdünnen der Punkte (relativ)}\en{accuracy when thinning the points (relative)}}
 \TOenvline{\meta{\de{TikZ-Option}\en{TikZ option}}}{}{\de{alle übrigen Optionen gehen an den Ti\emph{k}Z-Scope (z.\,B. \texttt{scale}, \texttt{rotate})}\en{all other options go to the Ti\emph{k}Z scope (e.\,g.\ \texttt{scale}, \texttt{rotate})}}
 \end{hhgymTable}
@@ -626,15 +660,18 @@ appears in 2D as dots or crosses.}
 \de{Die Felder werden mit Spiegelladungen berechnet. Die Feldlinien enden
 senkrecht auf der Leiteroberfläche, das Innere bleibt feldfrei. Auf der
 Oberfläche erscheinen die influenzierten Ladungen als Plus- und Minuszeichen,
-deren Deckkraft der Flächenladungsdichte folgt. Je Szene ist ein Leiter erlaubt.
-Neben einer Kugel sind nur Punktladungen und homogene Felder möglich, neben einer
-Ebene alle elektrischen Quellen.}
+deren Deckkraft der Flächenladungsdichte folgt. Eine Szene darf mehrere Kugeln und
+Ebenen enthalten, die einander beeinflussen (Reihe von Spiegelladungen); Kugeln
+dürfen sich dabei nicht berühren. Neben Kugeln werden ausgedehnte Quellen durch
+Punktladungen angenähert. Leiter anderer Form liefert die Bibliothek \texttt{matter}
+(Abschnitt~\ref{sec:matter}).}
 \en{The fields are computed with image charges. Field lines end perpendicular
 to the conductor surface; the interior stays field-free. On the surface the
 induced charges appear as plus and minus signs whose opacity follows the
-surface charge density. One conductor is allowed per scene. Next to a sphere
-only point charges and uniform fields are possible, next to a plane all
-electric sources.}
+surface charge density. A scene may contain several spheres and planes that influence
+each other (series of image charges); spheres must not touch. Next to spheres,
+extended sources are approximated by point charges. Conductors of other shapes are
+provided by the library \texttt{matter} (section~\ref{sec:matter}).}
 
 \hhgymMacroSection{groundplane}
 \begin{NewMacroBox}{groundplane}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
@@ -699,6 +736,24 @@ total charge.}
   \charge(-2.6,0)
   \conductingsphere[radius=1, neutral](1,0)
   \fieldlines[lines=14]
+\end{fieldscene}
+\end{tkzexample}
+
+\de{Mehrere Leiter: zwei Kugeln über einer Ebene, eine geerdet und eine ungeladen,
+und eine Ladung in der Ecke zweier Ebenen:}
+\en{Several conductors: two spheres above a plane, one grounded and one uncharged,
+and a charge in the corner of two planes:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:3, scale=0.6]
+  \charge(0,1.5)
+  \conductingsphere(-2,0) \conductingsphere[neutral, radius=0.7](2,0)
+  \groundplane(0,-2)
+  \equipotentials[gray] \fieldlines[lines=20]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-0.6:4.5, yrange=-0.6:4.5, scale=0.6]
+  \charge(1.5,1)
+  \groundplane(0,0) \groundplane[angle=0](0,0)
+  \equipotentials[gray] \fieldlines[lines=16]
 \end{fieldscene}
 \end{tkzexample}
 
@@ -814,12 +869,15 @@ a wire with arrows of equal length:}
 \end{fieldscene}
 \end{tkzexample}
 
-\de{Spulen, Magnete und Leiter lassen sich mischen. Im ebenen Schnitt einer
-räumlichen Anordnung müssen die Feldlinien nicht geschlossen sein, sie können
-spiralen; ihre Länge begrenzt dann \texttt{max length}.}
-\en{Coils, magnets and wires can be mixed. In the plane section of a spatial
-arrangement the field lines need not be closed; they may spiral, and their
-length is then limited by \texttt{max length}.}
+\de{Spulen, Magnete und Leiter lassen sich mischen. Magnetische Feldlinien werden auch
+außerhalb des Bildes verfolgt, bis sie sich schließen. Im ebenen Schnitt mehrerer
+räumlicher Quellen müssen sie nicht geschlossen sein; sie enden dann nach einem
+Umlauf. Mit \texttt{geometry=planar} (Abschnitt~\ref{sec:planar}) schließen sie sich
+immer.}
+\en{Coils, magnets and wires can be mixed. Magnetic field lines are also followed
+outside the picture until they close. In the plane section of several spatial sources
+they need not be closed; they then end after one turn. With \texttt{geometry=planar}
+(section~\ref{sec:planar}) they always close.}
 
 %======================================================================
 \section{\de{Teilchenbahnen}\en{Particle trajectories}}
@@ -967,6 +1025,20 @@ equipotentials and sources lie on the surface.}
 \end{fieldscene}
 \end{tkzexample}
 
+\de{Statt des Potentials zeigt \cs{potentialmap} mit \texttt{quantity=magnitude} auch
+den Betrag des Feldes, etwa die Flussdichte einer Spule (mit \texttt{pressure} den
+Druck einer Strömung):}
+\en{Instead of the potential, \cs{potentialmap} with \texttt{quantity=magnitude} shows
+the magnitude of the field, e.\,g.\ the flux density of a coil (with \texttt{pressure}
+the pressure of a flow):}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \coil[length=2.4, turns=8](0,0)
+  \potentialmap[quantity=magnitude, colormap=viridis]
+  \fieldlines[lines=8, white]
+\end{fieldscene}
+\end{tkzexample}
+
 %======================================================================
 \section{\de{Hertzscher Dipol und elektromagnetische Welle}\en{Hertzian dipole and electromagnetic wave}}
 \hhgymMacroSection{hertzdipole}
@@ -987,6 +1059,7 @@ vortices (section~\ref{sec:math}).}
 \TOline{angle}{90}{\de{Richtung der Dipolachse}\en{direction of the dipole axis}}
 \TOline{values}{auto}{\de{Höhenwerte der Linien}\en{contour values of the lines}}
 \TOline{length}{0.4}{\de{Länge des Dipolsymbols}\en{length of the dipole symbol}}
+\TOline{axis, planes, show B}{\{0,0,1\}, 4, true}{\de{3D: Dipolachse, Zahl der Halbebenen, magnetische Feldlinien (Abschnitt~\ref{sec:hertz})}\en{3D: dipole axis, number of half-planes, magnetic field lines (section~\ref{sec:hertz})}}
 \TOline{resolution}{auto}{\de{Gitterweite}\en{grid width}}
 \end{hhgymTable}
 \end{NewMacroBox}
@@ -1198,6 +1271,8 @@ further computations).}
 \TOline{abs}{---}{\de{Betrag}\en{magnitude}}
 \TOline{x, y, z}{---}{\de{Komponenten}\en{components}}
 \TOline{angle}{\de{Grad}\en{degrees}}{\de{Richtung in der $xy$-Ebene}\en{direction in the $xy$-plane}}
+\TOline{potential}{---}{\de{Potential am Punkt; auch für benannte Leiter}\en{potential at the point; also for named conductors}}
+\TOline{charge}{---}{\de{Ladung eines benannten Leiters}\en{charge of a named conductor}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
@@ -1243,38 +1318,65 @@ second argument names the field. It can be changed with \cs{renewcommand}.}
 
 %======================================================================
 \section{\de{Animationen}\en{Animations}}
-\de{Jede Szene ist ein gewöhnliches Bild. Mit dem Paket \textsf{animate} entsteht
-daraus eine Animation: Eine Schleife ändert eine Größe wie die Zeit einer
-Teilchenbahn oder die Phase des Hertzschen Dipols. Jedes Bild wird einmal
-gerechnet und landet im Cache. Die Animation läuft im Adobe Reader und anderen
-Programmen mit JavaScript.}
-\en{Every scene is an ordinary picture. With the package \textsf{animate} it
-becomes an animation: a loop changes a quantity such as the time of a particle
-trajectory or the phase of the Hertzian dipole. Each frame is computed once
-and stored in the cache. The animation runs in Adobe Reader and other viewers
-with JavaScript.}
+\hhgymMacroSection{fieldanimation}
+\begin{NewMacroBox}{fieldanimation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Bild}\en{picture}}}
+\de{Wiederholt ein Bild und lässt dabei eine Größe laufen, die unter dem Namen
+\meta{Makro} benutzt wird. Es entsteht eine Animation (Paket \textsf{animate} laden;
+sie läuft im Adobe Reader und anderen Programmen mit JavaScript) oder für den Druck
+eine Bildreihe. Jedes Bild wird einmal gerechnet und landet im Cache.}
+\en{Repeats a picture while a quantity, used under the name \meta{macro}, runs. The
+result is an animation (load the package \textsf{animate}; it runs in Adobe Reader and
+other viewers with JavaScript) or, for printing, a series of pictures. Each picture is
+computed once and stored in the cache.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Makro}\en{macro}}{\textbackslash t}{\de{Name der laufenden Größe}\en{name of the running quantity}}
+\TAline{\de{Bild}\en{picture}}{\de{Szene}\en{scene}}{\de{beliebiges Bild}\en{any picture}}
+\midrule
+\OptHead
+\TOline{from, to}{0, 1}{\de{Anfangs- und Endwert}\en{first and last value}}
+\TOline{frames}{12}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{cyclic}{false}{\de{letztes Bild weglassen, weil es dem ersten gleicht}\en{omit the last picture because it equals the first}}
+\TOline{mode}{animate}{\de{\texttt{filmstrip} für eine Bildreihe}\en{\texttt{filmstrip} for a series of pictures}}
+\TOline{fps}{8}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{options}{\{controls,loop\}}{\de{Optionen von \textsf{animate}}\en{options of \textsf{animate}}}
+\TOline{columns, sep}{4, 1em}{\de{Bildreihe: Bilder je Zeile, Abstand}\en{series: pictures per row, distance}}
+\TOline{label}{}{\de{Bildreihe: Unterschrift, \texttt{\#1} ist der Wert}\en{series: caption, \texttt{\#1} is the value}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
 \begin{tkzltxexample}[]
-\begin{animateinline}[controls, loop]{8}
-\multiframe{16}{rT=0.4+0.4}{%
-\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \uniformfield[B={0,0,1}, grid=0.6]
-  \trajectory[q=-1, v={2,0}, time=\rT, particle](0,-2)
-\end{fieldscene}}
-\end{animateinline}
+\fieldanimation[from=0.4, to=6.4, frames=16]{\T}{%
+  \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+    \uniformfield[B={0,0,1}, grid=0.6]
+    \trajectory[q=-1, v={2,0}, time=\T, particle](0,-2)
+  \end{fieldscene}}
 \end{tkzltxexample}
 \begin{center}
-\begin{animateinline}[controls, loop]{8}
-\multiframe{16}{rT=0.4+0.4}{%
-\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \uniformfield[B={0,0,1}, grid=0.6]
-  \trajectory[q=-1, v={2,0}, time=\rT, particle](0,-2)
-\end{fieldscene}}
-\end{animateinline}
+\fieldanimation[from=0.4, to=6.4, frames=16]{\T}{%
+  \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+    \uniformfield[B={0,0,1}, grid=0.6]
+    \trajectory[q=-1, v={2,0}, time=\T, particle](0,-2)
+  \end{fieldscene}}
 \end{center}
-\de{Ebenso für den Dipol:
-\texttt{\textbackslash{}multiframe\{24\}\{iP=0+15\}\{... \textbackslash{}hertzdipole[phase=\textbackslash{}iP](0,0) ...\}}.}
-\en{Likewise for the dipole:
-\texttt{\textbackslash{}multiframe\{24\}\{iP=0+15\}\{... \textbackslash{}hertzdipole[phase=\textbackslash{}iP](0,0) ...\}}.}
+\begin{tkzltxexample}[]
+\fieldanimation[mode=filmstrip, from=-1.5, to=1.5, frames=4,
+    label={$q=\pgfmathprintnumber[fixed]{#1}$}]{\x}{%
+  \begin{fieldscene}[xrange=-2.4:2.4, yrange=-2:2, scale=0.65]
+    \charge(-1.2,0) \charge[q=\x](1.2,0)
+    \fieldlines[lines=10]
+  \end{fieldscene}}
+\end{tkzltxexample}
+\begin{center}
+\fieldanimation[mode=filmstrip, from=-1.5, to=1.5, frames=4,
+    label={$q=\pgfmathprintnumber[fixed]{#1}$}]{\x}{%
+  \begin{fieldscene}[xrange=-2.4:2.4, yrange=-2:2, scale=0.65]
+    \charge(-1.2,0) \charge[q=\x](1.2,0)
+    \fieldlines[lines=10]
+  \end{fieldscene}}
+\end{center}
+
+\input{tikz-fieldlines-doc-libs}
 
 %======================================================================
 \section{\de{Stile}\en{Styles}}
@@ -1307,6 +1409,16 @@ geändert werden können:}
 \texttt{fl wave axis}, \texttt{fl wave E}, \texttt{fl wave B}, \texttt{fl wave vector} & \de{Welle}\en{wave}\\
 \texttt{fl probe}, \texttt{fl probe point}, \texttt{fl probe label} & \de{Feldstärkepfeile}\en{field strength arrows}\\
 \texttt{fl earth}, \texttt{fl moon} & \de{Erde und Mond}\en{Earth and Moon}\\
+\texttt{fl field region}, \texttt{fl electric region}, \texttt{fl region line} & \de{Feldbereiche}\en{field regions}\\
+\texttt{fl unknown charge}, \texttt{fl unknown magnet} & \de{Quellen mit \texttt{unknown}}\en{sources with \texttt{unknown}}\\
+\texttt{fl dielectric}, \texttt{fl ferromagnet}, \texttt{fl conductor body}, \texttt{fl sheet}, \texttt{fl body label} & \de{Körper (\texttt{matter})}\en{bodies (\texttt{matter})}\\
+\texttt{fl streamline}, \texttt{fl obstacle}, \texttt{fl flow source}, \texttt{fl flow sink}, \texttt{fl vortex} & \de{Strömung (\texttt{flow})}\en{flow (\texttt{flow})}\\
+\texttt{fl heat line}, \texttt{fl isotherm}, \texttt{fl hot}, \texttt{fl cold}, \texttt{fl heat body}, \texttt{fl heat conductor}, \texttt{fl insulator}, \texttt{fl heat source}, \texttt{fl heat sink} & \de{Wärme (\texttt{flow})}\en{heat (\texttt{flow})}\\
+\texttt{fl loop}, \texttt{fl loop section}, \texttt{fl loop wire}, \texttt{fl induced current}, \texttt{fl velocity}, \texttt{fl force}, \texttt{fl rail}, \texttt{fl rod}, \texttt{fl resistor} & \de{Leiterschleifen (\texttt{induction})}\en{conductor loops (\texttt{induction})}\\
+\texttt{fl graph axis}, \texttt{fl graph flux}, \texttt{fl graph voltage}, \texttt{fl graph current}, \texttt{fl graph mark} & \cs{inductiongraph}\\
+\texttt{fl hertz B}, \texttt{fl hertz magnetic}, \texttt{fl hertz mark}, \texttt{fl zone}, \texttt{fl zone label} & \de{Dipolfeld (\texttt{hertz})}\en{dipole field (\texttt{hertz})}\\
+\texttt{fl pattern}, \texttt{fl pattern 3d}, \texttt{fl pattern grid}, \texttt{fl pattern label}, \texttt{fl antenna mark} & \cs{radiationpattern}\\
+\texttt{fl task point}, \texttt{fl task label}, \texttt{fl task grid}, \texttt{fl task grid major}, \texttt{fl task vector}, \texttt{fl solution} & \de{Arbeitsblätter (\texttt{worksheet})}\en{worksheets (\texttt{worksheet})}\\
 \texttt{fl balance field}, \texttt{fl balance wire}, \texttt{fl balance force}, \texttt{fl balance label} & \de{Stromwaage}\en{current balance}\\
 \bottomrule
 \end{tabular}
@@ -1338,7 +1450,7 @@ returns the module:}
 \toprule
 \normalfont\de{Funktion}\en{function} & \de{Bedeutung}\en{meaning}\\
 \midrule
-fl.scene\{dim=, box=\} & \de{neue Szene; \texttt{dim} ist 2 oder 3, \texttt{box=\{x1,x2,y1,y2,z1,z2\}}}\en{new scene; \texttt{dim} is 2 or 3, \texttt{box=\{x1,x2,y1,y2,z1,z2\}}}\\
+fl.scene\{dim=, box=\} & \de{neue Szene; \texttt{dim} ist 2 oder 3, \texttt{box=\{x1,x2,y1,y2,z1,z2\}}, \texttt{geometry='planar'} für ebene Felder}\en{new scene; \texttt{dim} is 2 or 3, \texttt{box=\{x1,x2,y1,y2,z1,z2\}}, \texttt{geometry='planar'} for planar fields}\\
 sc:charge\{q=, at=, radius=\} & \de{Ladung (\texttt{at} als \texttt{\{x,y,z\}}, luadraw-Punkt oder komplexe Zahl)}\en{charge (\texttt{at} as \texttt{\{x,y,z\}}, luadraw point or complex number)}\\
 sc:mass\{m=, at=, radius=\} & \de{Masse}\en{mass}\\
 sc:coil\{at=, axis=, angle=, radius=, length=, turns=, I=\} & \de{Spule}\en{coil}\\
@@ -1351,6 +1463,8 @@ sc:ringcharge\{q=, at=, axis=, radius=\} & \de{Ringladung}\en{ring charge}\\
 sc:uniform\{E=|B=|g=, lines=\} & \de{homogenes Feld}\en{uniform field}\\
 sc:groundplane\{at=, axis=|angle=\} & \de{geerdete Ebene}\en{grounded plane}\\
 sc:conductingsphere\{at=, radius=, neutral=, Q=\} & \de{leitende Kugel}\en{conducting sphere}\\
+sc:fieldregion\{B=|E=|g=, from=, to=\} & \de{Feldbereich}\en{field region}\\
+sc:body\{field=, mode=, eps=, shape=, at=, ...\} & \de{Körper; \texttt{field} ist \texttt{'E'}, \texttt{'B'}, \texttt{'W'} (Strömung) oder \texttt{'T'} (Wärme), \texttt{mode} ist \texttt{'interface'}, \texttt{'neutral'}, \texttt{'grounded'}, \texttt{'charged'} (\texttt{Q}), \texttt{'potential'} (\texttt{U}) oder \texttt{'obstacle'}}\en{body; \texttt{field} is \texttt{'E'}, \texttt{'B'}, \texttt{'W'} (flow) or \texttt{'T'} (heat), \texttt{mode} is \texttt{'interface'}, \texttt{'neutral'}, \texttt{'grounded'}, \texttt{'charged'} (\texttt{Q}), \texttt{'potential'} (\texttt{U}) or \texttt{'obstacle'}}\\
 sc:trajectory\{q=, m=, v=, at=, time=\} & \de{Teilchenbahn als Punktliste}\en{particle trajectory as a list of points}\\
 sc:fieldlines\{...\}, sc:equipotentials\{...\} & \de{Linien als Liste von Punktlisten}\en{lines as a list of point lists}\\
 sc:vectors\{...\} & \de{Vektorpfeile als Liste von Punktpaaren}\en{vector arrows as a list of point pairs}\\
@@ -1537,10 +1651,10 @@ integral~$K$.}
 $(\rho,z)$ um ihre Achse}
 \en{The field of a circular turn of radius $a$ in cylindrical coordinates
 $(\rho,z)$ about its axis is}
-\[
-  B_z=\frac{I}{\sqrt{(a+\rho)^2+z^2}}\Bigl(K(k)+\frac{a^2-\rho^2-z^2}{(a-\rho)^2+z^2}E(k)\Bigr),\quad
-  B_\rho=\frac{I\,z/\rho}{\sqrt{(a+\rho)^2+z^2}}\Bigl(-K(k)+\frac{a^2+\rho^2+z^2}{(a-\rho)^2+z^2}E(k)\Bigr)
-\]
+\begin{align*}
+  B_z&=\frac{I}{\sqrt{(a+\rho)^2+z^2}}\Bigl(K(k)+\frac{a^2-\rho^2-z^2}{(a-\rho)^2+z^2}E(k)\Bigr),\\
+  B_\rho&=\frac{I\,z/\rho}{\sqrt{(a+\rho)^2+z^2}}\Bigl(-K(k)+\frac{a^2+\rho^2+z^2}{(a-\rho)^2+z^2}E(k)\Bigr)
+\end{align*}
 \de{mit $k^2=4a\rho/((a+\rho)^2+z^2)$ und den vollständigen elliptischen Integralen
 $K$, $E$ (berechnet mit dem arithmetisch-geometrischen Mittel). Eine Spule ist
 eine Folge von Windungen, ein Magnet eine dicht gewickelte Spule. Gerade Leiter
@@ -1568,13 +1682,60 @@ gespiegelten Ladung $-q$. Für eine geerdete Kugel (Radius $R$, Mittelpunkt $M$)
 eine Ladung $q$ im Abstand $d$ sitzt die Spiegelladung $q'=-qR/d$ im Abstand
 $R^2/d$ von $M$ auf derselben Geraden. Für eine isolierte Kugel kommt im
 Mittelpunkt die Ladung $Q-\sum q'$ hinzu, für ein homogenes Feld ein Dipol. Die
-influenzierte Flächenladung ist $\sigma=E_n/(4\pi)$.}
+influenzierte Flächenladung ist $\sigma=E_n/(4\pi)$. Bei mehreren Leitern wird jede
+Spiegelladung an den übrigen Leitern erneut gespiegelt, bis die Beiträge
+verschwinden; die Ladungen isolierter Kugeln folgen aus einem kleinen linearen
+Gleichungssystem.}
 \en{In front of a grounded plane a charge $q$ acts like the pair of $q$ and the
 mirrored charge $-q$. For a grounded sphere (radius $R$, centre $M$) and a
 charge $q$ at distance $d$, the image charge $q'=-qR/d$ sits at distance $R^2/d$
 from $M$ on the same line. For an isolated sphere the charge $Q-\sum q'$ is
 added at the centre, for a uniform field a dipole. The induced surface charge
-is $\sigma=E_n/(4\pi)$.}
+is $\sigma=E_n/(4\pi)$. With several conductors every image charge is mirrored again at
+the other conductors until the contributions vanish; the charges of isolated spheres
+follow from a small linear system.}
+
+\subsection{\de{Ebene Felder und Randelemente}\en{Planar fields and boundary elements}}\label{sec:bem}
+\de{Mit \texttt{geometry=planar} gilt $\vec E=2q\,\vec r/r^2$ und $\varphi=-2q\ln r$.
+Der Rand jedes Körpers wird in Strecken mit konstanter Flächenladung $\sigma$ zerlegt,
+deren Feld geschlossen bekannt ist. An einer Grenzfläche zwischen
+$\varepsilon_a$ (außen) und $\varepsilon_i$ (innen) muss
+$\varepsilon E_n$ stetig sein, das ergibt}
+\en{With \texttt{geometry=planar}, $\vec E=2q\,\vec r/r^2$ and $\varphi=-2q\ln r$. The
+boundary of every body is divided into segments with constant surface charge $\sigma$
+whose field is known in closed form. At an interface between $\varepsilon_a$ (outside)
+and $\varepsilon_i$ (inside) $\varepsilon E_n$ must be continuous, which gives}
+\[
+  \sigma=\frac{1}{2\pi}\,\frac{\varepsilon_i-\varepsilon_a}{\varepsilon_i+\varepsilon_a}\,E_n
+\]
+\de{mit dem Feld $E_n$ aller übrigen Ladungen, also ein lineares Gleichungssystem. Auf
+einem Leiter ist stattdessen das Potential konstant, und entweder sein Wert oder die
+Gesamtladung ist vorgegeben. Strömung und Wärmeleitung führen auf dasselbe System (ein
+Hindernis hat $\varepsilon_i=0$). In Eisen treten an die Stelle der Ladungen
+Magnetisierungsströme auf der Oberfläche. Die Zirkulation am Tragflügel folgt aus der
+Kutta-Bedingung, der Auftrieb nach Kutta und Joukowski aus $F_A/\ell=-\varrho v\Gamma$.
+Der Druck ist nach Bernoulli $p=p_0-\frac{\varrho}{2}v^2$.}
+\en{with the field $E_n$ of all other charges, i.\,e.\ a linear system. On a conductor
+the potential is constant instead, and either its value or the total charge is given.
+Flow and heat conduction lead to the same system (an obstacle has
+$\varepsilon_i=0$). In iron, magnetisation currents on the surface take the place of
+the charges. The circulation of an airfoil follows from the Kutta condition, the lift
+from Kutta--Joukowski, $F_A/\ell=-\varrho v\Gamma$. By Bernoulli the pressure is
+$p=p_0-\frac{\varrho}{2}v^2$.}
+
+\subsection{\de{Induktion}\en{Induction}}
+\de{Der Fluss $\Phi=\int\vec B\cdot\mathrm d\vec A$ durch eine Schleife wird in homogenen
+Feldern und Feldbereichen exakt aus der überdeckten Fläche berechnet, sonst durch
+Summieren über die Schleifenfläche. Daraus folgen}
+\en{The flux $\Phi=\int\vec B\cdot\mathrm d\vec A$ through a loop is computed exactly from
+the covered area in uniform fields and field regions, otherwise by summation over the
+area of the loop. Then}
+\[
+  U=-N\,\frac{\mathrm d\Phi}{\mathrm dt},\qquad I=\frac UR,\qquad
+  \vec F=N I\oint\mathrm d\vec\ell\times\vec B .
+\]
+\de{Das Eigenfeld des Induktionsstroms (Selbstinduktion) wird vernachlässigt.}
+\en{The field of the induced current itself (self-induction) is neglected.}
 
 \subsection{\de{Hertzscher Dipol}\en{Hertzian dipole}}
 \de{Die elektrischen Feldlinien eines schwingenden Dipols sind Höhenlinien von}
@@ -1588,6 +1749,19 @@ zweite: Die Linien schnüren sich ab und wandern als geschlossene Wirbel nach
 außen.}
 \en{For $kr\ll1$ the first term dominates (static dipole), for $kr\gg1$ the
 second: the lines pinch off and travel outwards as closed vortices.}
+
+\de{Ein Strahlungsdiagramm zeigt das Fernfeld über dem Winkel $\vartheta$ zur
+Dipolachse. Für einen Dipol der Länge $\ell$ und $n$ Dipole im Abstand $d$ mit der
+Phasenverschiebung $\delta$ (Winkel $\gamma$ zur Gruppenachse) ist}
+\en{A radiation pattern shows the far field over the angle $\vartheta$ to the dipole
+axis. For a dipole of length $\ell$ and $n$ dipoles at distance $d$ with the phase
+shift $\delta$ (angle $\gamma$ to the array axis)}
+\[
+  |E|\propto\left|\frac{\cos\bigl(\frac{k\ell}2\cos\vartheta\bigr)-\cos\frac{k\ell}2}{\sin\vartheta}\right|
+  \cdot\left|\frac{\sin(n\psi/2)}{n\sin(\psi/2)}\right|,\qquad \psi=kd\cos\gamma+\delta .
+\]
+\de{Für $\ell\to0$ bleibt vom ersten Faktor $\sin\vartheta$.}
+\en{For $\ell\to0$ the first factor becomes $\sin\vartheta$.}
 
 %======================================================================
 \section{\de{Übersetzen und Cache}\en{Compiling and cache}}\label{sec:cache}
@@ -1616,7 +1790,7 @@ second: the lines pinch off and travel outwards as closed vortices.}
   Magneten liegen in der Ebene, Leiter stehen senkrecht darauf.}
   \en{In 2D all sources lie in the plane $z=0$. The axes of coils and magnets
   lie in the plane, wires stand perpendicular to it.}
-\item \de{Im ebenen Schnitt mehrerer Spulen oder Magnete müssen Feldlinien nicht
+\item \de{Im räumlichen Schnitt mehrerer Spulen oder Magnete müssen Feldlinien nicht
   geschlossen sein (der Schnitt eines räumlichen Feldes ist nicht quellenfrei).}
   \en{In the plane section of several coils or magnets, field lines need not
   be closed (the section of a spatial field is not source-free).}
@@ -1626,10 +1800,20 @@ second: the lines pinch off and travel outwards as closed vortices.}
   interpenetrations may show small errors.}
 \item \de{Äquipotentialflächen in 3D werden als Linien in einer Ebene gezeigt.}
   \en{Equipotential surfaces in 3D are shown as lines in a plane.}
-\item \de{Je Szene ein Leiter; neben einer leitenden Kugel nur Punktladungen und
-  homogene Felder.}
-  \en{One conductor per scene; next to a conducting sphere only point charges
-  and uniform fields.}
+\item \de{Körper beliebiger Form (\texttt{matter}, \texttt{flow}) gibt es nur im ebenen
+  Problem; \cs{groundplane} lässt sich mit ihnen nicht kombinieren (stattdessen einen
+  breiten \cs{conductor} nehmen). Alle Körper einer Szene haben zusammen höchstens 900
+  Randelemente.}
+  \en{Bodies of arbitrary shape (\texttt{matter}, \texttt{flow}) exist only in the
+  planar problem; \cs{groundplane} cannot be combined with them (use a wide
+  \cs{conductor} instead). All bodies of a scene together have at most 900 boundary
+  elements.}
+\item \de{Ferromagnete sind linear, ohne Sättigung und Hysterese; Ströme und Magnete
+  dürfen nicht im Innern eines magnetisierbaren Körpers liegen.}
+  \en{Ferromagnets are linear, without saturation and hysteresis; currents and magnets
+  must not lie inside a magnetisable body.}
+\item \de{Strömungen sind reibungsfrei; Grenzschicht, Ablösung und Widerstand fehlen.}
+  \en{Flows are frictionless; boundary layer, separation and drag are missing.}
 \item \de{In 2D bleiben Teilchenbahnen in der Ebene: Kraftanteile senkrecht zur
   Ebene werden weggelassen.}
   \en{In 2D particle trajectories stay in the plane: force components
