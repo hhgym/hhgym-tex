@@ -1,4 +1,4 @@
-# tikz-astro 0.10
+# tikz-astro 0.11
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -60,10 +60,17 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   Kepler-Gleichung, Hohmann-Übergang, Roche-Potential mit Höhenlinien,
   Lagrange-Punkte, Roche-Grenze (Eggleton), numerische Bahnen im Feld
   mehrerer Massen (Kanonenkugel, Swing-by)
+- Bibliothek `stars`: Hertzsprung-Russell- und Farben-Helligkeits-Diagramm
+  (`\astrohrd`) mit 40 bekannten Sternen, Linien gleichen Radius,
+  Hauptreihe mit Massen, Spektralklassen und schematischem Entwicklungsweg
+  der Sonne; P-Pdot-Diagramm der Pulsare (`\astroppdot`); Werte
+  (`\astroStar`); Modelle Masse-Leuchtkraft, Masse-Radius, Lebensdauer,
+  Anfangsmassenfunktion, Lane-Emden (Polytropen), Supernovae Ia (Arnett)
+  und II-P, Cepheiden, Entfernungsmodul
 
 ```latex
-\usepackage[sky,radiation,solarsystem,orbits]{tikz-astro}
-% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits}
+\usepackage[sky,radiation,solarsystem,orbits,stars]{tikz-astro}
+% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits,stars}
 ```
 
 Geplant: Bibliotheken stars, lightcurves, galaxies, cosmology,
