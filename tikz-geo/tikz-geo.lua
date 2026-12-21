@@ -224,6 +224,23 @@ P.perspective = {kind = 'cap', g = function(X, Y, Z, S)
   local k = (Pd - 1) / (Pd - Z)
   return k * X, k * Y end}
 
+-- Goode: Homolosine (Sinusoidal bis 40 Grad 44', darueber Mollweide), unterbrochen
+local HOMOLAT = rad(40 + 44 / 60 + 11.8 / 3600)
+P.homolosine = {kind = 'world', f = function(l, p)
+  if abs(p) <= HOMOLAT then return l * cos(p), p end
+  local x, y = P.mollweide.f(l, p)
+  return x, y - 0.0528035274542 * ((p > 0) and 1 or -1) end}
+-- Lappen: Laengenbereich (relativ), Breitenbereich, Mittelmeridian des Lappens
+local GOODELOBES = {
+  {-180, -40, 0, 90, -100}, {-40, 180, 0, 90, 30},
+  {-180, -100, -90, 0, -160}, {-100, -20, -90, 0, -60}, {-20, 80, -90, 0, 20},
+  {80, 180, -90, 0, 140}}
+P.goode = {kind = 'world', f = P.homolosine.f, lobes = GOODELOBES}
+P['interrupted mollweide'] = {kind = 'world', f = P.mollweide.f, lobes = GOODELOBES}
+P['interrupted sinusoidal'] = {kind = 'world', f = P.sinusoidal.f, lobes = GOODELOBES}
+-- Dymaxion: Ikosaeder in Fullers Lage, jede Flaeche gnomonisch, Netz siehe unten
+P.dymaxion = {kind = 'poly'}
+
 local ALIAS = {
   ['1'] = 'mercator', ['2'] = 'plate carree', ['3'] = 'lambert',
   ['4'] = 'sinusoidal', ['5'] = 'central cylindrical', ['6'] = 'mollweide',
@@ -235,7 +252,12 @@ local ALIAS = {
   ['lambert conformal conic'] = 'lambert conic', aeqd = 'azimuthal equidistant',
   laea = 'lambert azimuthal', ortho = 'orthographic', stereo = 'stereographic',
   ['kavrayskiy vii'] = 'kavrayskiy', ['hammer aitoff'] = 'hammer',
+  ['goode homolosine'] = 'goode', ['interrupted goode'] = 'goode', fuller = 'dymaxion',
+  icosahedral = 'dymaxion', ['lambert cylindrical'] = 'lambert',
+  ['lambert conformal'] = 'lambert conic', ['albers equal area'] = 'albers',
+  ['lambert azimuthal equal area'] = 'lambert azimuthal', ['eckert 4'] = 'eckert iv',
 }
+G.P, G.ALIAS = P, ALIAS
 
 ---------------------------------------------------------------------------
 -- Szene
@@ -267,6 +289,22 @@ local function finish_xy(x, y)
   if S.tilt ~= 0 then x, y = x * S.ct - y * S.st, x * S.st + y * S.ct end
   return x * S.scale - S.ox, y * S.scale - S.oy
 end
+-- Weltentwurf mit Lappen: Lappen zu (lu, lat) suchen
+local function lobeof(lu, lat)
+  local L = S.lobes
+  if #L == 1 then return L[1] end
+  for _, b in ipairs(L) do
+    if lu >= b[1] - 1e-9 and lu <= b[2] + 1e-9 and lat >= b[3] - 1e-9 and lat <= b[4] + 1e-9 then
+      return b
+    end
+  end
+  return L[1]
+end
+local function pwl(lu, lat, b)
+  local x, y = proj_world(lu - b[5], lat)
+  return x + b.xoff, y
+end
+function G.pw(lu, lat) return pwl(lu, lat, lobeof(lu, lat)) end
 local function proj_view(X, Y, Z)
   return S.P.g(X, Y, Z, S)
 end
@@ -277,9 +315,13 @@ local function projpoint(lon, lat)
     local lu = wrap180(lon - S.lon0)
     local la = lat
     local vis = la >= S.latmin - 1e-9 and la <= S.latmax + 1e-9
-    local x, y = proj_world(lu, clamp(la, S.latmin, S.latmax))
+    local x, y = G.pw(lu, clamp(la, S.latmin, S.latmax))
     x, y = finish_xy(x, y)
     return x, y, vis
+  elseif S.kind == 'poly' then
+    local x, y = G.polyproj(vec(lon, lat))
+    x, y = finish_xy(x, y)
+    return x, y, true
   else
     local X, Y, Z = toview(vec(lon, lat))
     local vis = Z >= S.capcos - 1e-9
@@ -314,6 +356,18 @@ local function pathstr(rings, closed)
   local tol = S.tol
   for _, r in ipairs(rings) do
     local n = #r
+    if closed and n >= 2 then
+      -- winzige Ringe (Inseln unter etwa 0,3 pt) weglassen
+      local x0, x1, y0, y1 = huge, -huge, huge, -huge
+      for i = 1, n do
+        local q = r[i]
+        if q[1] < x0 then x0 = q[1] end
+        if q[1] > x1 then x1 = q[1] end
+        if q[2] < y0 then y0 = q[2] end
+        if q[2] > y1 then y1 = q[2] end
+      end
+      if x1 - x0 < S.minring and y1 - y0 < S.minring then n = 0 end
+    end
     if n >= 2 then
       local lx, ly = r[1][1], r[1][2]
       b[#b + 1] = '\\tgM ' .. num(lx) .. ' ' .. num(ly) .. ' '
@@ -370,6 +424,10 @@ local function emitpath(rings, closed, style, extra, noclip)
   if #rings == 0 then return end
   local body = pathstr(rings, closed)
   if body == '' then return end
+  if extra == 'clip' then
+    emit('\\clip\\pgfextra{' .. body .. '};\n')
+    return
+  end
   local opt = stylename(style)
   if extra and extra ~= '' then opt = opt .. ',' .. extra end
   local useclip = cliprect and not noclip
@@ -451,10 +509,11 @@ local function bbox_ll(r)
   end
   return a, b, c, d
 end
-local function project_ll_list(r)
+local function project_ll_list(r, b)
+  b = b or S.lobes[1]
   local res = {}
   for i, q in ipairs(r) do
-    local x, y = proj_world(q[1], q[2])
+    local x, y = pwl(q[1], q[2], b)
     x, y = finish_xy(x, y)
     res[i] = {x, y}
   end
@@ -482,20 +541,25 @@ local function world_ring(pts)
     r[#r + 1] = {lend, pole}
     r[#r + 1] = {r[1][1], pole}
   end
-  local a, b = bbox_ll(r)
+  local a, b, c, d = bbox_ll(r)
   local result = {}
-  for k = -2, 2 do
-    local sh = 360 * k
-    if b + sh >= -180 and a + sh <= 180 then
-      local q = {}
-      for i, v in ipairs(r) do q[i] = {v[1] + sh, v[2]} end
-      if a + sh < -180 then q = shclip(q, 1, -180, 1) end
-      if b + sh > 180 then q = shclip(q, 1, 180, -1) end
-      if S.latmin > -90 then q = shclip(q, 2, S.latmin, 1) end
-      if S.latmax < 90 then q = shclip(q, 2, S.latmax, -1) end
-      if #q >= 3 then
-        q = densify_ll(q, true)
-        result[#result + 1] = project_ll_list(q)
+  for _, L in ipairs(S.lobes) do
+    local la, lb = math.max(S.latmin, L[3]), math.min(S.latmax, L[4])
+    if d >= la and c <= lb then
+      for k = -2, 2 do
+        local sh = 360 * k
+        if b + sh >= L[1] and a + sh <= L[2] then
+          local q = {}
+          for i, v in ipairs(r) do q[i] = {v[1] + sh, v[2]} end
+          if a + sh < L[1] then q = shclip(q, 1, L[1], 1) end
+          if b + sh > L[2] then q = shclip(q, 1, L[2], -1) end
+          if c < la then q = shclip(q, 2, la, 1) end
+          if d > lb then q = shclip(q, 2, lb, -1) end
+          if #q >= 3 then
+            q = densify_ll(q, true)
+            result[#result + 1] = project_ll_list(q, L)
+          end
+        end
       end
     end
   end
@@ -529,29 +593,32 @@ local function world_line(pts)
   local r = unwrap(pts)
   if #r < 2 then return {} end
   local a, b = bbox_ll(r)
-  local pieces = {}
-  for k = -2, 2 do
-    local sh = 360 * k
-    if b + sh >= -180 and a + sh <= 180 then
-      local cur
-      for i = 1, #r - 1 do
-        local ax, ay, bx, by = r[i][1] + sh, r[i][2], r[i + 1][1] + sh, r[i + 1][2]
-        local t0, t1 = clipseg(ax, ay, bx, by, -180, 180, S.latmin, S.latmax)
-        if t0 then
-          local p0 = {ax + t0 * (bx - ax), ay + t0 * (by - ay)}
-          local p1 = {ax + t1 * (bx - ax), ay + t1 * (by - ay)}
-          if not cur then cur = {p0} pieces[#pieces + 1] = cur end
-          cur[#cur + 1] = p1
-          if t1 < 1 then cur = nil end
-        else
-          cur = nil
+  local res = {}
+  for _, L in ipairs(S.lobes) do
+    local la, lb = math.max(S.latmin, L[3]), math.min(S.latmax, L[4])
+    local pieces = {}
+    for k = -2, 2 do
+      local sh = 360 * k
+      if b + sh >= L[1] and a + sh <= L[2] then
+        local cur
+        for i = 1, #r - 1 do
+          local ax, ay, bx, by = r[i][1] + sh, r[i][2], r[i + 1][1] + sh, r[i + 1][2]
+          local t0, t1 = clipseg(ax, ay, bx, by, L[1], L[2], la, lb)
+          if t0 then
+            local p0 = {ax + t0 * (bx - ax), ay + t0 * (by - ay)}
+            local p1 = {ax + t1 * (bx - ax), ay + t1 * (by - ay)}
+            if not cur then cur = {p0} pieces[#pieces + 1] = cur end
+            cur[#cur + 1] = p1
+            if t1 < 1 then cur = nil end
+          else
+            cur = nil
+          end
         end
       end
     end
-  end
-  local res = {}
-  for _, pc in ipairs(pieces) do
-    if #pc >= 2 then res[#res + 1] = project_ll_list(densify_ll(pc, false)) end
+    for _, pc in ipairs(pieces) do
+      if #pc >= 2 then res[#res + 1] = project_ll_list(densify_ll(pc, false), L) end
+    end
   end
   return res
 end
@@ -751,6 +818,200 @@ local function cap_line(pts, step, closed)
 end
 
 ---------------------------------------------------------------------------
+-- Vielflaechner-Modus (Dymaxion): Abschneiden an den Kugeldreiecken
+---------------------------------------------------------------------------
+-- Ecken des Ikosaeders in Fullers Lage (Laenge, Breite) und ein ueberlappungs-
+-- freies Kantennetz (Ecke, x, y; Kantenlaenge 1), berechnet so, dass moeglichst
+-- wenig Land zerschnitten wird.
+local DYMVERT = {{10.536199, 64.7}, {-5.24539, 2.300882}, {58.157706, 10.447378},
+  {122.3, 39.1}, {-143.47849, 50.103201}, {-67.13233, 23.717925},
+  {36.52151, -50.103201}, {112.86767, -23.717925}, {174.75461, -2.300882},
+  {-57.7, -39.1}, {-121.842294, -10.447378}, {-169.463801, -64.7}}
+local DYMFACES = {
+{{1,0.250000,0.433013},{2,-0.250000,1.299038},{3,-0.750000,0.433013}},
+{{1,0.250000,0.433013},{6,0.750000,1.299038},{2,-0.250000,1.299038}},
+{{1,0.250000,0.433013},{3,-0.750000,0.433013},{4,-0.250000,-0.433013}},
+{{1,0.250000,0.433013},{4,-0.250000,-0.433013},{5,0.750000,-0.433013}},
+{{1,0.250000,0.433013},{5,0.750000,-0.433013},{6,1.250000,0.433013}},
+{{2,-0.250000,1.299038},{7,-1.250000,1.299038},{3,-0.750000,0.433013}},
+{{2,1.750000,1.299038},{6,1.250000,0.433013},{10,2.250000,0.433013}},
+{{2,1.750000,1.299038},{10,2.250000,0.433013},{7,2.750000,1.299038}},
+{{3,-0.750000,0.433013},{8,-1.250000,-0.433013},{4,-0.250000,-0.433013}},
+{{3,-1.750000,0.433013},{7,-2.250000,-0.433013},{8,-1.250000,-0.433013}},
+{{4,-0.250000,-0.433013},{9,0.250000,-1.299038},{5,0.750000,-0.433013}},
+{{4,-0.250000,-0.433013},{8,-1.250000,-0.433013},{9,-0.750000,-1.299038}},
+{{5,0.750000,-0.433013},{11,1.750000,-0.433013},{6,1.250000,0.433013}},
+{{5,0.750000,-0.433013},{9,0.250000,-1.299038},{11,1.250000,-1.299038}},
+{{6,1.250000,0.433013},{11,1.750000,-0.433013},{10,2.250000,0.433013}},
+{{7,-2.250000,-0.433013},{12,-1.750000,-1.299038},{8,-1.250000,-0.433013}},
+{{7,-2.250000,-0.433013},{10,-2.750000,-1.299038},{12,-1.750000,-1.299038}},
+{{8,-1.250000,-0.433013},{12,-1.750000,-1.299038},{9,-0.750000,-1.299038}},
+{{9,2.250000,-1.299038},{12,2.750000,-0.433013},{11,1.750000,-0.433013}},
+{{10,2.250000,0.433013},{11,1.750000,-0.433013},{12,2.750000,-0.433013}}}
+
+local function v3(a) return {vec(a[1], a[2])} end
+local function cross3(a, b) return {a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1]} end
+local function dot3(a, b) return a[1] * b[1] + a[2] * b[2] + a[3] * b[3] end
+local function inv3(m) -- m: Spalten c1,c2,c3 -> Zeilen der Inversen
+  local c1, c2, c3 = m[1], m[2], m[3]
+  local r1, r2, r3 = cross3(c2, c3), cross3(c3, c1), cross3(c1, c2)
+  local det = dot3(c1, r1)
+  for i = 1, 3 do r1[i], r2[i], r3[i] = r1[i] / det, r2[i] / det, r3[i] / det end
+  return {r1, r2, r3}
+end
+local function polysetup()
+  local faces = {}
+  local V = {}
+  for i, a in ipairs(DYMVERT) do V[i] = v3(a) end
+  local edge
+  for _, F in ipairs(DYMFACES) do
+    local a, b, c = V[F[1][1]], V[F[2][1]], V[F[3][1]]
+    local ce = {a[1] + b[1] + c[1], a[2] + b[2] + c[2], a[3] + b[3] + c[3]}
+    local l = sqrt(dot3(ce, ce))
+    ce = {ce[1] / l, ce[2] / l, ce[3] / l}
+    local g = {}
+    for i, v in ipairs({a, b, c}) do
+      local k = 1 / dot3(v, ce)
+      g[i] = {v[1] * k, v[2] * k, v[3] * k}
+    end
+    if not edge then
+      local d = {g[1][1] - g[2][1], g[1][2] - g[2][2], g[1][3] - g[2][3]}
+      edge = sqrt(dot3(d, d))
+    end
+    local n = {cross3(a, b), cross3(b, c), cross3(c, a)}
+    faces[#faces + 1] = {c = ce, n = n, inv = inv3(g),
+      N = {{F[1][2], F[1][3]}, {F[2][2], F[2][3]}, {F[3][2], F[3][3]}}}
+  end
+  for _, f in ipairs(faces) do
+    for _, q in ipairs(f.N) do q[1], q[2] = q[1] * edge, q[2] * edge end
+  end
+  S.faces = faces
+end
+local function faceproj(f, v)
+  local k = 1 / dot3(v, f.c)
+  local g = {v[1] * k, v[2] * k, v[3] * k}
+  local w1, w2, w3 = dot3(f.inv[1], g), dot3(f.inv[2], g), dot3(f.inv[3], g)
+  local N = f.N
+  return w1 * N[1][1] + w2 * N[2][1] + w3 * N[3][1], w1 * N[1][2] + w2 * N[2][2] + w3 * N[3][2]
+end
+local function faceof(v)
+  local best, bd = nil, -huge
+  for _, f in ipairs(S.faces) do
+    local d = dot3(v, f.c)
+    if d > bd then best, bd = f, d end
+  end
+  return best
+end
+function G.polyproj(x, y, z)
+  local v = {x, y, z}
+  return faceproj(faceof(v), v)
+end
+-- Liste {lon,lat} -> verdichtete Einheitsvektoren
+local function veclist(pts, closed, step)
+  step = step or S.step
+  local res = {}
+  local n = #pts
+  for i = 1, n do
+    local a = pts[i]
+    res[#res + 1] = {vec(a[1], a[2])}
+    local b
+    if i < n then b = pts[i + 1] elseif closed then b = pts[1] end
+    if b then
+      local dl = wrap180(b[1] - a[1])
+      local dp = b[2] - a[2]
+      local d = math.max(abs(dl) * cos(rad(math.max(abs(a[2]), abs(b[2])))), abs(dp))
+      if d > step then
+        local k = math.ceil(d / step)
+        for j = 1, k - 1 do
+          local t = j / k
+          res[#res + 1] = {vec(a[1] + t * dl, a[2] + t * dp)}
+        end
+      end
+    end
+  end
+  return res
+end
+local function planeclip(ring, n)
+  local res = {}
+  local m = #ring
+  if m == 0 then return res end
+  local prev = ring[m]
+  local dp = dot3(prev, n)
+  for i = 1, m do
+    local cur = ring[i]
+    local dc = dot3(cur, n)
+    if (dc >= 0) ~= (dp >= 0) then
+      local t = dp / (dp - dc)
+      res[#res + 1] = {prev[1] + t * (cur[1] - prev[1]), prev[2] + t * (cur[2] - prev[2]),
+        prev[3] + t * (cur[3] - prev[3])}
+    end
+    if dc >= 0 then res[#res + 1] = cur end
+    prev, dp = cur, dc
+  end
+  return res
+end
+local function poly_ring(pts)
+  local vs = veclist(pts, true)
+  local out = {}
+  for _, f in ipairs(S.faces) do
+    local q = vs
+    for _, n in ipairs(f.n) do
+      q = planeclip(q, n)
+      if #q < 3 then break end
+    end
+    if #q >= 3 then
+      local r = {}
+      for i, v in ipairs(q) do r[i] = {finish_xy(faceproj(f, v))} end
+      out[#out + 1] = r
+    end
+  end
+  return out
+end
+local function poly_line(pts, closed)
+  local vs = veclist(pts, closed)
+  if closed and #vs > 0 then vs[#vs + 1] = vs[1] end
+  local out = {}
+  for _, f in ipairs(S.faces) do
+    local cur
+    for i = 1, #vs - 1 do
+      local a, b = vs[i], vs[i + 1]
+      local t0, t1 = 0, 1
+      for _, n in ipairs(f.n) do
+        local da, db = dot3(a, n), dot3(b, n)
+        if da < 0 and db < 0 then t0, t1 = 1, 0 break end
+        if da < 0 then t0 = math.max(t0, da / (da - db))
+        elseif db < 0 then t1 = math.min(t1, da / (da - db)) end
+      end
+      if t0 < t1 then
+        local function at(t) return {a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2]), a[3] + t * (b[3] - a[3])} end
+        local p0, p1 = at(t0), at(t1)
+        if not cur or t0 > 0 then cur = {{finish_xy(faceproj(f, p0))}} out[#out + 1] = cur end
+        cur[#cur + 1] = {finish_xy(faceproj(f, p1))}
+        if t1 < 1 then cur = nil end
+      else
+        cur = nil
+      end
+    end
+  end
+  return out
+end
+local function poly_outline()
+  local res = {}
+  for _, f in ipairs(S.faces) do
+    local r = {}
+    for k = 0, 2 do
+      local A, B = f.N[k + 1], f.N[(k + 1) % 3 + 1]
+      for j = 0, 9 do
+        local t = j / 10
+        r[#r + 1] = {finish_xy(A[1] + t * (B[1] - A[1]), A[2] + t * (B[2] - A[2]))}
+      end
+    end
+    res[#res + 1] = r
+  end
+  return res
+end
+
+---------------------------------------------------------------------------
 -- gemeinsame Schnittstelle
 ---------------------------------------------------------------------------
 -- Ausschnitt-Vorfilter (lon/lat-Rechteck)
@@ -775,6 +1036,8 @@ local function polygons(polys, style, extra)
       for _, ring in ipairs(poly) do
         if S.kind == 'world' then
           for _, r in ipairs(world_ring(ring)) do rings[#rings + 1] = r end
+        elseif S.kind == 'poly' then
+          for _, r in ipairs(poly_ring(ring)) do rings[#rings + 1] = r end
         else
           local rs, eo = cap_ring(ring)
           if eo then
@@ -797,6 +1060,8 @@ local function lines(list, style, closed, backstyle)
         local ll = l
         if closed then ll = {} for i, q in ipairs(l) do ll[i] = q end ll[#ll + 1] = l[1] end
         for _, r in ipairs(world_line(ll)) do res[#res + 1] = r end
+      elseif S.kind == 'poly' then
+        for _, r in ipairs(poly_line(l, closed)) do res[#res + 1] = r end
       else
         local v, h = cap_line(l, nil, closed)
         for _, r in ipairs(v) do res[#res + 1] = r end
@@ -1024,20 +1289,43 @@ local function parallelline(lat)
   return r
 end
 -- Umriss der Karte (projiziert)
-local function outline()
-  if S.kind == 'cap' then return rimcircle() end
-  local r = {}
-  local a, b = S.latmin, S.latmax
+local function outline_rings()
+  if S.kind == 'cap' then return {rimcircle()} end
+  if S.kind == 'poly' then return poly_outline() end
   local st = S.step / 2
-  for la = a, b, st do r[#r + 1] = {-180, la} end
-  r[#r + 1] = {-180, b}
-  for l = -180, 180, st do r[#r + 1] = {l, b} end
-  r[#r + 1] = {180, b}
-  for la = b, a, -st do r[#r + 1] = {180, la} end
-  r[#r + 1] = {180, a}
-  for l = 180, -180, -st do r[#r + 1] = {l, a} end
-  return project_ll_list(r)
+  local res = {}
+  local function edge(L, l1, p1, l2, p2)
+    local n = math.max(1, math.ceil(math.max(abs(l2 - l1), abs(p2 - p1)) / st))
+    for i = 0, n do
+      local t = i / n
+      local x, y = pwl(l1 + t * (l2 - l1), p1 + t * (p2 - p1), L)
+      res[#res + 1] = {finish_xy(x, y)}
+    end
+  end
+  local a, b = S.latmin, S.latmax
+  if #S.lobes == 1 then
+    local L = S.lobes[1]
+    edge(L, -180, a, -180, b) edge(L, -180, b, 180, b)
+    edge(L, 180, b, 180, a) edge(L, 180, a, -180, a)
+    return {res}
+  end
+  local north, south = {}, {}
+  for _, L in ipairs(S.lobes) do
+    if L[4] > 0 then north[#north + 1] = L else south[#south + 1] = L end
+  end
+  table.sort(north, function(u, v) return u[1] < v[1] end)
+  table.sort(south, function(u, v) return u[1] > v[1] end)
+  for _, L in ipairs(north) do
+    local lo, hi = math.max(a, L[3]), math.min(b, L[4])
+    edge(L, L[1], lo, L[1], hi) edge(L, L[1], hi, L[2], hi) edge(L, L[2], hi, L[2], lo)
+  end
+  for _, L in ipairs(south) do
+    local lo, hi = math.max(a, L[3]), math.min(b, L[4])
+    edge(L, L[2], hi, L[2], lo) edge(L, L[2], lo, L[1], lo) edge(L, L[1], lo, L[1], hi)
+  end
+  return {res}
 end
+local function outline() return outline_rings()[1] end
 
 local function anchorfor(pos)
   local m = {above = 'south', below = 'north', left = 'east', right = 'west',
@@ -1074,7 +1362,9 @@ G.subsolar = subsolar
 ---------------------------------------------------------------------------
 -- Szene aufbauen
 ---------------------------------------------------------------------------
-local function setup(p)
+local setup
+function G.setup(p) return setup(p) end
+setup = function(p)
   S = {}
   local name = (p.projection or 'equirectangular'):lower():gsub('%-', ' ')
   name = ALIAS[name] or name
@@ -1096,8 +1386,8 @@ local function setup(p)
   S.mindist = (tonumber(p.mindist) and tonumber(p.mindist) * PT) or 0.4
   S.tol = 0.12
   S.back = (p.back == true)
-  S.res = p.resolution or 'low'
-  if S.res == 'medium' then S.res = '50m' elseif S.res ~= '50m' then S.res = '110m' end
+  S.res = p.resolution or 'auto'
+  S.minring = tonumber(p.minring) or 0.3
   -- Ausschnitt
   if p.region then
     local R = {}
@@ -1127,6 +1417,13 @@ local function setup(p)
   if p.latrange then S.latmin, S.latmax = tonumber(p.latrange[1]), tonumber(p.latrange[2]) end
   if PR.setup then PR.setup(S) end
   S.latmin, S.latmax = S.latmin or -90, S.latmax or 90
+  S.lobes = {}
+  for _, b in ipairs(PR.lobes or {{-180, 180, -90, 90, 0}}) do
+    local L = {b[1], b[2], b[3], b[4], b[5]}
+    L.xoff = (S.kind == 'world') and (PR.f(rad(b[5]), 0, S)) or 0
+    S.lobes[#S.lobes + 1] = L
+  end
+  if S.kind == 'poly' then polysetup() end
   -- Kappe
   if S.kind == 'cap' then
     local cap = tonumber(p.cap) or PR.cap
@@ -1161,7 +1458,9 @@ local function setup(p)
       end
     end
   else
-    for _, q in ipairs(outline()) do addpt(q[1], q[2]) end
+    for _, r in ipairs(outline_rings()) do
+      for _, q in ipairs(r) do addpt(q[1], q[2]) end
+    end
   end
   local xmin, xmax, ymin, ymax = huge, -huge, huge, -huge
   for i = 1, #xs do
@@ -1180,6 +1479,13 @@ local function setup(p)
   elseif S.kind == 'cap' and not S.region then sc = 3 * PT
   else sc = 12 * PT / w end
   S.scale = sc
+  -- Aufloesung nach Massstab (pt je Grad am Mittelpunkt)
+  if S.res == 'auto' then
+    local ptdeg = sc * pi / 180
+    if S.kind == 'world' then ptdeg = ptdeg * (S.cosp1 or 1) end
+    S.res = (ptdeg > 3) and '50m' or '110m'
+  elseif S.res == 'medium' or S.res == '50m' then S.res = '50m'
+  else S.res = '110m' end
   if S.region then
     S.ox, S.oy = (xmin + xmax) / 2 * sc, (ymin + ymax) / 2 * sc
     S.frame = {xmin * sc - S.ox, ymin * sc - S.oy, xmax * sc - S.ox, ymax * sc - S.oy}
@@ -1231,7 +1537,7 @@ local function inframe(x, y)
 end
 
 OPS.ocean = function(o)
-  emitpath({outline()}, true, o.style, nil, false)
+  emitpath(outline_rings(), true, o.style, nil, false)
 end
 OPS.outline = function(o)
   if S.region then
@@ -1239,7 +1545,7 @@ OPS.outline = function(o)
     emit(fmt('\\path[%s] (%spt,%spt) rectangle (%spt,%spt);\n', stylename(o.style),
       num(F[1]), num(F[2]), num(F[3]), num(F[4])))
   else
-    emitpath({outline()}, true, o.style)
+    emitpath(outline_rings(), true, o.style)
   end
 end
 OPS.shade = OPS.ocean
@@ -1299,7 +1605,9 @@ OPS.countries = function(o)
     for _, c in ipairs(found) do
       local x, y, vis = projpoint(c.lx, c.ly)
       if vis and inframe(x, y) then
-        node(x, y, o.lstyle, (S.lang == 'de') and c.de or c.en)
+        local t = (S.lang == 'de') and c.de or c.en
+        if o.quiz then t = G.I.quiztext(o, t, t, c.lx, c.ly) end
+        node(x, y, o.lstyle, t)
       end
     end
   end
@@ -1316,11 +1624,23 @@ OPS.states = function(o)
   local sc = 1000
   local sel = splitnames(o.list or '')
   local found = {}
-  for _, st in ipairs(d.states or {}) do
+  local list = {}
+  for _, st in ipairs(d.states or {}) do list[#list + 1] = st end
+  -- weitere Laender aus tikz-geo-data-admin1.lua, nur wenn noetig
+  local need = false
+  for _, k in ipairs(sel) do
+    local kl, hit = lower(k), false
+    for _, st in ipairs(list) do
+      if kl == lower(st.iso) or kl == lower(st.name) or kl == lower(st.code) then hit = true break end
+    end
+    if not hit then need = true break end
+  end
+  if need then for _, st in ipairs(data('admin1').states or {}) do list[#list + 1] = st end end
+  for _, st in ipairs(list) do
     local ok = false
     for _, k in ipairs(sel) do
       local kl = lower(k)
-      if kl == lower(st.iso) or kl == lower(st.name) or kl == lower(st.code) then ok = true end
+      if kl == lower(st.iso) or kl == lower(st.name) or kl == lower(st.code) or kl == lower(st.en or '') then ok = true end
     end
     if ok then
       found[#found + 1] = st
@@ -1338,7 +1658,9 @@ OPS.states = function(o)
     for _, st in ipairs(found) do
       local x, y, vis = projpoint(st.lx, st.ly)
       if vis and inframe(x, y) then
-        node(x, y, o.lstyle, (o.labels == 'code') and st.code or st.name)
+        local t = (o.labels == 'code') and st.code or st.name
+        if o.quiz then t = G.I.quiztext(o, t, st.name, st.lx, st.ly) end
+        node(x, y, o.lstyle, t)
       end
     end
   end
@@ -1384,7 +1706,7 @@ OPS.grid = function(o)
       local F = S.frame
       for _, l in ipairs(lonlist) do
         local m = meridianline(l)
-        local pr = (S.kind == 'world') and world_line(m) or cap_line(m)
+        local pr = (S.kind == 'world') and world_line(m) or (S.kind == 'poly' and poly_line(m) or cap_line(m))
         for _, piece in ipairs(pr) do
           for i = 1, #piece - 1 do
             local p1, p2 = piece[i], piece[i + 1]
@@ -1400,7 +1722,7 @@ OPS.grid = function(o)
       end
       for _, la in ipairs(latlist) do
         local m = parallelline(la)
-        local pr = (S.kind == 'world') and world_line(m) or cap_line(m)
+        local pr = (S.kind == 'world') and world_line(m) or (S.kind == 'poly' and poly_line(m) or cap_line(m))
         for _, piece in ipairs(pr) do
           for i = 1, #piece - 1 do
             local p1, p2 = piece[i], piece[i + 1]
@@ -1418,10 +1740,10 @@ OPS.grid = function(o)
       local lat0 = tonumber(o.lonat)
       if not lat0 then
         -- Polgerade kurz (unecht zylindrisch): Beschriftung am Aequator
-        local xa = finish_xy(proj_world(-180, S.latmin))
-        local xb = finish_xy(proj_world(180, S.latmin))
-        local xc = finish_xy(proj_world(-180, 0))
-        local xd = finish_xy(proj_world(180, 0))
+        local xa = finish_xy(G.pw(-180, S.latmin))
+        local xb = finish_xy(G.pw(180, S.latmin))
+        local xc = finish_xy(G.pw(-180, 0))
+        local xd = finish_xy(G.pw(180, 0))
         if abs(xb - xa) > 0.9 * abs(xd - xc) and not S.P.conic then lat0 = S.latmin
         else lat0 = 0 o.lonat = 0 end
       end
@@ -1429,13 +1751,13 @@ OPS.grid = function(o)
         local lu = wrap180(l - S.lon0)
         if abs(l - S.lon0 - 180) < 1e-9 then lu = 180 end
         if abs(l - S.lon0 + 180) < 1e-9 then lu = -180 end
-        local x, y = finish_xy(proj_world(lu, lat0))
+        local x, y = finish_xy(G.pw(lu, lat0))
         node(x, y, L, degtext(wrap180(l), 'lon'), tonumber(o.lonat) and 'anchor=north west' or 'anchor=north')
       end
       for _, la in ipairs(latlist) do
         if la >= S.latmin and la <= S.latmax then
           local lu = tonumber(o.latat) and wrap180(tonumber(o.latat) - S.lon0) or -180
-          local x, y = finish_xy(proj_world(lu, la))
+          local x, y = finish_xy(G.pw(lu, la))
           node(x, y, L, degtext(la, 'lat'), tonumber(o.latat) and 'anchor=south west' or 'anchor=east')
         end
       end
@@ -1495,6 +1817,7 @@ local function drawplace(q, o, text)
   if not vis and not (backvis and o.back) then return end
   if not inframe(x, y) then return end
   if o.dot then node(x, y, o.dot, '', backvis and 'map back dot' or nil) end
+  if o.quiz then text = G.I.quiztext(o, text, text, q[1], q[2]) end
   if text and text ~= '' and o.lstyle then
     node(x, y, o.lstyle, text, anchorfor(o.pos or 'right') and
       ('anchor=' .. anchorfor(o.pos or 'right')) or nil)
@@ -1515,7 +1838,7 @@ OPS.city = function(o)
       if q.city and q.city[6] == 1 and o.capdot then dot = o.capdot end
       if o.nodot then dot = nil end
       drawplace(q, {name = cname, dot = dot, lstyle = o.lstyle,
-        pos = o.pos, back = o.back}, text)
+        pos = o.pos, back = o.back, quiz = o.quiz, quizstart = o.quizstart}, text)
     end
   end
 end
@@ -1539,7 +1862,8 @@ OPS.cities = function(o)
     local c = list[i]
     local dot = (c[6] == 1 and o.capdot) or o.dot
     if o.nodot then dot = nil end
-    drawplace({c[4], c[5]}, {dot = dot, lstyle = o.labels and o.lstyle, pos = o.pos}, cityname(c))
+    drawplace({c[4], c[5]}, {dot = dot, lstyle = o.labels and o.lstyle, pos = o.pos, quiz = o.quiz,
+      quizstart = o.quizstart}, cityname(c))
   end
 end
 OPS.label = function(o)
@@ -1743,6 +2067,109 @@ OPS.dot = function(o)
 end
 
 ---------------------------------------------------------------------------
+-- Zugang fuer die Zusatzmodule (Projektionen, Themenkarten, Physische Karten)
+---------------------------------------------------------------------------
+local I = {}
+I.S = function() return S end
+I.emit, I.emitpath, I.polygons, I.lines, I.node, I.coordinate = emit, emitpath, polygons, lines, node, coordinate
+I.projpoint, I.getpoint, I.setvalue, I.numtext, I.degtext = projpoint, getpoint, setvalue, numtext, degtext
+I.smallcircle, I.greatarc, I.rhumb, I.data, I.polys_of, I.lines_of = smallcircle, greatarc, rhumb, data, polys_of, lines_of
+I.splitnames, I.splitplaces, I.lower, I.inframe, I.outline_rings = splitnames, splitplaces, lower, inframe, outline_rings
+I.num, I.stylename, I.vec, I.lonlat, I.wrap180, I.clamp = num, stylename, vec, lonlat, wrap180, clamp
+I.finish_xy, I.setup, I.trim, I.cityname, I.parsedist = finish_xy, function(p) return setup(p) end, trim, cityname, parsedist
+I.anchorfor, I.drawplace, I.warn = anchorfor, drawplace, G.warn
+I.parsedate, I.subsolar, I.Astro, I.EARTH, I.PT = parsedate, subsolar, Astro, EARTH, PT
+I.meridianline, I.parallelline = meridianline, parallelline
+-- Lage in Einheiten des Erdradius (vor Massstab und Drehung)
+function I.unitxy(lon, lat)
+  if S.kind == 'world' then return G.pw(wrap180(lon - S.lon0), clamp(lat, -90, 90)) end
+  if S.kind == 'poly' then return G.polyproj(vec(lon, lat)) end
+  local X, Y, Z = toview(vec(lon, lat))
+  return S.P.g(X, Y, Z, S)
+end
+function I.bool(v) return v == true or v == 'true' end
+-- Ringe einer Polygonliste (projiziert) ohne Ausgabe, z. B. fuer \clip
+function I.collect(polys)
+  local rings, eo = {}, false
+  for _, poly in ipairs(polys) do
+    if regionhit(poly[1]) then
+      for _, ring in ipairs(poly) do
+        local rs
+        if S.kind == 'world' then rs = world_ring(ring)
+        elseif S.kind == 'poly' then rs = poly_ring(ring)
+        else
+          local e
+          rs, e = cap_ring(ring)
+          eo = eo or e
+        end
+        for _, r in ipairs(rs) do rings[#rings + 1] = r end
+      end
+    end
+  end
+  return rings, eo
+end
+function I.clipframe() if cliprect then emit(cliprect .. '\n') end end
+-- Quiz: Text einer Beschriftung (Nummer bzw. Loesung) und Eintrag in die Liste
+local function dms(v, kind)
+  local a = abs(v)
+  local dd = floor(a)
+  local mm = floor((a - dd) * 60 + 0.5)
+  if mm == 60 then dd, mm = dd + 1, 0 end
+  local h
+  if kind == 'lon' then h = (v >= 0) and ((S.lang == 'de') and 'O' or 'E') or 'W'
+  else h = (v >= 0) and 'N' or 'S' end
+  return fmt('%d$^\\circ$\\,%02d$\'$\\,%s', dd, mm, h)
+end
+I.dms = dms
+function I.quiztext(o, text, name, lon, lat)
+  if not o.quiz or o.quiz == 'false' then return text end
+  S.quizn = (S.quizn or (tonumber(o.quizstart) or 1) - 1) + 1
+  local n = S.quizn
+  local mark = tostring(n)
+  if o.quiz == 'letters' then mark = string.char(64 + ((n - 1) % 26) + 1) end
+  S.quiz = S.quiz or {}
+  S.quiz[#S.quiz + 1] = {mark, name or text or '', dms(lat, 'lat') .. ', ' .. dms(lon, 'lon')}
+  if S.solutions then
+    return '\\mapQuizMark{' .. mark .. '}\\,\\mapQuizSolution{' .. (text or '') .. '}'
+  end
+  return '\\mapQuizMark{' .. mark .. '}'
+end
+-- Farbe {r,g,b} (0..1) als TikZ-Farbangabe
+function I.rgb(c)
+  return fmt('{rgb,255:red,%d;green,%d;blue,%d}', floor(c[1] * 255 + 0.5), floor(c[2] * 255 + 0.5),
+    floor(c[3] * 255 + 0.5))
+end
+-- Liste von Zahlen aus Text
+function I.numlist(s)
+  local r = {}
+  if type(s) == 'table' then return s end
+  for v in tostring(s or ''):gmatch('[^,;%s{}]+') do
+    local x = tonumber(v)
+    if x then r[#r + 1] = x end
+  end
+  return r
+end
+-- Liste aus Text (Trenner , oder ;), Klammern auf oberster Ebene beachtet
+function I.list(s)
+  if type(s) == 'table' then return s end
+  s = trim(tostring(s or ''))
+  if s:sub(1, 1) == '{' and s:sub(-1) == '}' then s = s:sub(2, -2) end
+  local sep = s:find(';') and ';' or ','
+  local r = {}
+  for _, v in ipairs(require('hhgym-base').splittop(s, sep)) do
+    v = trim(v)
+    if v ~= '' then r[#r + 1] = v end
+  end
+  return r
+end
+G.I = I
+for _, m in ipairs({'tikz-geo-proj', 'tikz-geo-thematic', 'tikz-geo-physical'}) do
+  local ok, f = pcall(dofile, finddata(m))
+  if ok and type(f) == 'function' then f(G, I, OPS)
+  else G.warn('Modul ' .. m .. ' fehlt: ' .. tostring(f)) end
+end
+
+---------------------------------------------------------------------------
 -- Lauf
 ---------------------------------------------------------------------------
 local function writefile(p, body)
@@ -1757,6 +2184,8 @@ function G.run(p)
   values = {}
   out = {}
   setup(p)
+  S.solutions = (p.solutions == true or p.solutions == 'true')
+  local scene = S
   emit('\\begingroup\n')
   for _, o in ipairs(p.ops or {}) do
     local f = OPS[o[1]]
@@ -1768,10 +2197,16 @@ function G.run(p)
     end
   end
   emit('\\endgroup\n')
+  S = scene
   -- Rahmen fuer die Bounding Box
   local F = S.frame
-  emit(fmt('\\path[use as bounding box, draw=none] (%spt,%spt) rectangle (%spt,%spt);\n',
-    num(F[1]), num(F[2]), num(F[3]), num(F[4])))
+  if not p.nobbox then
+    emit(fmt('\\path[use as bounding box, draw=none] (%spt,%spt) rectangle (%spt,%spt);\n',
+      num(F[1]), num(F[2]), num(F[3]), num(F[4])))
+  end
+  for _, q in ipairs(S.quiz or {}) do
+    emit(fmt('\\map@quizitem{%s}{%s}{%s}%%\n', q[1], q[2], q[3]))
+  end
   -- Werte
   for _, v in ipairs(values) do
     emit(fmt('\\map@setvalue{%s}{%s}{%s}%%\n', v[1], v[2], v[3]))

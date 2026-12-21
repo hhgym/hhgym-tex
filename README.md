@@ -15,7 +15,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [tikz-descriptive](tikz-descriptive/) | 0.1 | Darstellende Geometrie: Zwei-/Dreitafelbild, Axonometrie, Schnitte (nur LuaLaTeX) | – | hhgym-base, luadraw, optional tikz-solids |
 | [tikz-fieldlines](tikz-fieldlines/) | 0.2 | Feldlinien, Äquipotentiallinien, Vektorpfeile für elektrische, magnetische und Gravitationsfelder in 2D und 3D | pst-electricfield, pst-magneticfield | hhgym-base, optional luadraw |
 | [tikz-fractal](tikz-fractal/) | 0.1 | Fraktale: Mandelbrot- und Julia-Mengen, IFS, L-Systeme u. a. | pst-fractal | hhgym-base |
-| [tikz-geo](tikz-geo/) | 0.1 | Weltkarten, Kartennetzentwürfe und Globen (Natural-Earth-Daten) | pst-geo | hhgym-base |
+| [tikz-geo](tikz-geo/) | 0.2 | Weltkarten, über 30 Kartennetzentwürfe (auch Goode, Dymaxion) und Globen; Entwürfe erklärt (Konstruktionsskizze, Formeln, Tissot, Verzerrungskarten); Themenkarten (Flächenfärbung, Legende, Diagramme, Symbole), Relief, Klimazonen, Zeitzonen, Meeresströmungen, Windgürtel, historische Grenzen, Verwaltungsgebiete aller Länder, Quiz mit Lösungsschalter, Animation | pst-geo | hhgym-base |
 | [tikz-hyperbolic](tikz-hyperbolic/) | 0.1 | Hyperbolische Geometrie: Poincaré, Klein, Halbebene, Hyperboloid | – | hhgym-base |
 | [tikz-solids](tikz-solids/) | 0.1 | Räumliche Körper mit Licht und Schattierung auf Basis von luadraw (nur LuaLaTeX) | pst-solides3d | hhgym-base, luadraw |
 | [tikz-sphere](tikz-sphere/) | 0.1 | Sphärische Geometrie: Groß- und Kleinkreise, Dreiecke, Gradnetze | – | hhgym-base |
@@ -91,4 +91,7 @@ TEXINPUTS=/pfad/zu/tikz-hhgym//: LUAINPUTS=/pfad/zu/tikz-hhgym//: lualatex datei
 Alle Pakete stehen unter der LaTeX Project Public License, Version 1.3c oder
 (nach Wahl) einer späteren Version: <https://www.latex-project.org/lppl.txt>.
 Siehe [LICENSE](LICENSE). Kartendaten in tikz-geo stammen aus Natural Earth
-(gemeinfrei), die Plattengrenzen aus pst-geo (LPPL).
+(gemeinfrei), Höhen aus ETOPO (NOAA, gemeinfrei), Klimaklassen aus Rubel u. a.
+(2017), die Plattengrenzen aus pst-geo (LPPL). Ausnahme: die historischen
+Grenzen `tikz-geo/tikz-geo-data-hist*.lua` stammen aus historical-basemaps und
+stehen unter der GNU GPL 3.0.

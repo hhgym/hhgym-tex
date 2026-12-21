@@ -1,0 +1,321 @@
+% Physische Karten, Klima, Zeitzonen, Stroemungen, Winde, Geschichte
+% (Teil von tikz-geo-doc-body.tex)
+%======================================================================
+\section{\de{Physische Karten}\en{Physical maps}}
+\hhgymMacroSection{mapRelief}
+\begin{NewMacroBox}{mapRelief}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Höhenschichten auf dem Land (0, 200, 500, 1000, 2000, 3000,
+4000, 5000\,m) und Tiefenschichten im Meer (0, 200, 1000, 2000 … 6000\,m) in
+den üblichen Atlasfarben. Ersetzt \cs{mapOcean} und \cs{mapLand}. Die
+Schichten stehen danach für \cs{mapLegend} bereit. Die Daten haben eine
+Auflösung von etwa $1/6^\circ$; sie eignen sich für Welt- und
+Kontinentkarten, nicht für kleine Ausschnitte.}
+\en{Draws elevation layers on land (0, 200, 500, 1000, 2000, 3000, 4000,
+5000\,m) and depth layers in the sea (0, 200, 1000, 2000 … 6000\,m) in the
+usual atlas colours. Replaces \cs{mapOcean} and \cs{mapLand}. The layers are
+then available for \cs{mapLegend}. The data have a resolution of about
+$1/6^\circ$; they are suitable for world and continent maps, not for small
+regions.}
+\begin{hhgymTable}
+\OptHead
+\TOline{heights}{true}{\de{\texttt{false}: keine Höhenschichten}\en{\texttt{false}: no elevation layers}}
+\TOline{depths}{true}{\de{\texttt{false}: keine Tiefenschichten}\en{\texttt{false}: no depth layers}}
+\TOline{levels}{\de{alle}\en{all}}{\de{nur diese Stufen, z.\,B.\ \texttt{\{200,1000,3000\}}}\en{only these levels, e.\,g.\ \texttt{\{200,1000,3000\}}}}
+\TOline{title}{\de{Höhen und Tiefen}\en{Elevation and depth}}{\de{Titel der Legende}\en{title of the legend}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=winkel tripel, width=11cm]
+  \mapRelief
+  \mapGrid[step=30, draw=white, line width=0.2pt]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert azimuthal, region={-25}{33}{45}{72},
+                 width=7cm]
+  \mapRelief[levels={200,500,1000,2000,3000}]
+  \mapBorders[draw=black!40, line width=0.2pt]
+  \mapOutline
+  \mapLegend[position=north west, columns=2]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapPeaks}
+\begin{NewMacroBox}{mapPeaks}{\oarg{\de{Optionen}\en{options}}}
+\de{Setzt Berggipfel (Dreieck, Name und Höhe).}
+\en{Places mountain peaks (triangle, name and elevation).}
+\begin{hhgymTable}
+\OptHead
+\TOline{min elevation}{0}{\de{nur Gipfel ab dieser Höhe (m)}\en{only peaks at least this high (m)}}
+\TOline{rank}{10}{\de{nur Gipfel bis zu diesem Rang (1 = sehr bekannt)}\en{only peaks up to this rank (1 = very well known)}}
+\TOline{list}{---}{\de{nur diese Gipfel, z.\,B.\ \texttt{\{Mount Everest, Zugspitze\}}}\en{only these peaks, e.\,g.\ \texttt{\{Mount Everest, Zugspitze\}}}}
+\TOline{max}{\de{alle}\en{all}}{\de{höchstens so viele (die höchsten)}\en{at most this many (the highest)}}
+\TOline{labels}{true}{\de{Namen schreiben}\en{write names}}
+\TOline{elevation}{true}{\de{Höhe hinter den Namen}\en{elevation after the name}}
+\TOline{quiz}{---}{\de{Nummern statt Namen}\en{numbers instead of names}}
+\TOline{pos, label style}{}{\de{wie bei \cs{mapCity}}\en{as for \cs{mapCity}}}
+\TOline{\meta{Ti\emph{k}Z}}{map peak}{\de{Stil des Dreiecks}\en{style of the triangle}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{mapNames}
+\begin{NewMacroBox}{mapNames}{\oarg{\de{Optionen}\en{options}}}
+\de{Schreibt Namen von Meeren, Gebirgen und Landschaften (Natural Earth,
+in der eingestellten Sprache, soweit vorhanden).}
+\en{Writes names of seas, mountain ranges and regions (Natural Earth, in the
+current language where available).}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{ocean}{\de{Liste aus}\en{list of} \texttt{ocean}, \texttt{sea}, \texttt{range}, \texttt{desert}, \texttt{plateau}, \texttt{basin}, \texttt{plain}, \texttt{peninsula}, \texttt{island}, \texttt{continent}, \texttt{depression}, \texttt{valley}, \texttt{region}}
+\TOline{rank}{3}{\de{nur Namen bis zu diesem Rang (größere Zahl: mehr Namen)}\en{only names up to this rank (larger number: more names)}}
+\TOline{list}{---}{\de{nur diese Namen}\en{only these names}}
+\TOline{label style}{map name}{\de{Zusatzstil; Meere: \texttt{map water name}, Land: \texttt{map land name}}\en{additional style; seas: \texttt{map water name}, land: \texttt{map land name}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert azimuthal, region={60}{5}{110}{45},
+                 width=7cm]
+  \mapOcean \mapRelief[depths=false]
+  \mapNames[type={range, desert}, rank=2]
+  \mapNames[type={ocean, sea}, rank=2]
+  \mapPeaks[list={Mount Everest, K2}, pos=right]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Klima, Zeit, Meer und Luft}\en{Climate, time, sea and air}}
+\hhgymMacroSection{mapClimateZones}
+\begin{NewMacroBox}{mapClimateZones}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Klimazonen: die effektive Klimaklassifikation nach
+Köppen-Geiger (30 Klassen oder 5 Hauptgruppen A tropisch, B trocken,
+C warm-gemäßigt, D kalt-gemäßigt, E polar; Daten Rubel u.\,a.\ 2017,
+1986–2010) oder die mathematischen Beleuchtungszonen (Tropen, gemäßigte
+Zonen, Polarzonen, getrennt durch Wende- und Polarkreise). Die Zonen
+stehen danach für \cs{mapLegend} bereit.}
+\en{Colours the climate zones: the effective climate classification after
+Köppen-Geiger (30 classes or 5 main groups A tropical, B arid, C temperate,
+D cold, E polar; data Rubel et al.\ 2017, 1986–2010) or the mathematical
+solar zones (tropics, temperate zones, polar zones, separated by tropics and
+polar circles). The zones are then available for \cs{mapLegend}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{scheme}{koppen}{\de{\texttt{koppen} (Klassen), \texttt{groups} (Hauptgruppen) oder \texttt{solar} (Beleuchtungszonen)}\en{\texttt{koppen} (classes), \texttt{groups} (main groups) or \texttt{solar} (solar zones)}}
+\TOline{list}{\de{alle}\en{all}}{\de{nur diese Klassen oder Gruppen, z.\,B.\ \texttt{\{Cfb, Dfb\}} oder \texttt{\{B\}}}\en{only these classes or groups, e.\,g.\ \texttt{\{Cfb, Dfb\}} or \texttt{\{B\}}}}
+\TOline{title}{\de{je nach Schema}\en{depends}}{\de{Titel der Legende}\en{title of the legend}}
+\TOline{\meta{Ti\emph{k}Z}}{map climate}{\de{Zusatzstil der Flächen}\en{additional style of the areas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=11cm]
+  \mapOcean[fill=white]
+  \mapClimateZones[scheme=groups]
+  \mapCoast[line width=0.2pt]
+  \mapOutline
+  \mapLegend[position=south west]
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={-12}{34}{35}{62},
+                 width=6.5cm]
+  \mapOcean[fill=white]
+  \mapClimateZones
+  \mapCoast[line width=0.2pt] \mapBorders[draw=white, line width=0.2pt]
+  \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=mollweide, width=4.5cm]
+  \mapClimateZones[scheme=solar]
+  \mapCoast[line width=0.2pt] \mapTropics \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapTimeZones}
+\begin{NewMacroBox}{mapTimeZones}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Zeitzonen (Stand Natural Earth) in drei sich abwechselnden
+Farben und schreibt den Abstand zur Weltzeit an.}
+\en{Colours the time zones (as of Natural Earth) in three alternating colours
+and writes the offset from universal time.}
+\begin{hhgymTable}
+\OptHead
+\TOline{colors}{map-tz-1 … 3}{\de{eigene Farben}\en{own colours}}
+\TOline{outline}{---}{\de{Grenzen der Zonen ziehen}\en{draw zone borders}}
+\TOline{labels}{---}{\de{Abstand zur Weltzeit schreiben}\en{write offset from UT}}
+\TOline{label at}{75}{\de{Breite der Beschriftung}\en{latitude of the labels}}
+\TOline{utc}{---}{\de{„UTC+1“ statt „+1“}\en{“UTC+1” instead of “+1”}}
+\TOline{\meta{Ti\emph{k}Z}}{map time zone}{\de{Zusatzstil der Flächen}\en{additional style of the areas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=miller, width=11cm, lat range={-60}{80}]
+  \mapOcean
+  \mapTimeZones[labels, label at=72]
+  \mapCoast[line width=0.2pt]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapZoneTime}
+\begin{NewMacroBox}{mapZoneTime}{\oarg{\de{Optionen}\en{options}}\marg{Name}\marg{\de{Ort}\en{place}}}
+\de{Bestimmt die Zeitzone eines Ortes. \cs{mapValue}\marg{Name} schreibt sie
+(z.\,B.\ UTC+5:30), \cs{mapRawValue}\marg{Name} gibt die Stunden als Zahl.
+Zeichnet nichts.}
+\en{Determines the time zone of a place. \cs{mapValue}\marg{name} writes it
+(e.\,g.\ UTC+5:30), \cs{mapRawValue}\marg{name} gives the hours as a number.
+Draws nothing.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{z}{\de{Name des Wertes}\en{name of the value}}
+\TAline{\de{Ort}\en{place}}{Delhi}{\de{Ort}\en{place}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=4cm]
+  \mapOcean \mapLand
+  \mapZoneTime{z1}{Delhi} \mapZoneTime{z2}{Kathmandu}
+  \mapZoneTime{z3}{Berlin}
+\end{mapscene}
+Delhi \mapValue{z1}, Kathmandu \mapValue{z2}, Berlin \mapValue{z3}
+\end{tkzexample}
+
+\hhgymMacroSection{mapCurrents}
+\begin{NewMacroBox}{mapCurrents}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die großen Meeresströmungen als Pfeile: warme rot, kalte blau
+(vereinfacht nach Lehrbuchkarten). Die beiden Arten stehen danach für
+\cs{mapLegend} bereit.}
+\en{Draws the major ocean currents as arrows: warm ones red, cold ones blue
+(simplified after textbook maps). The two kinds are then available for
+\cs{mapLegend}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{which}{all}{\texttt{all}, \texttt{warm} \de{oder}\en{or} \texttt{cold}}
+\TOline{list}{---}{\de{nur diese Strömungen, z.\,B.\ \texttt{\{Golfstrom, Humboldtstrom\}}}\en{only these currents, e.\,g.\ \texttt{\{Gulf Stream, Humboldt Current\}}}}
+\TOline{labels}{---}{\de{Namen schreiben}\en{write names}}
+\TOline{quiz}{---}{\de{Nummern statt Namen}\en{numbers instead of names}}
+\TOline{warm, cold}{---}{\de{Zusatzstile}\en{additional styles}}
+\TOline{\meta{Ti\emph{k}Z}}{---}{\de{Zusatzstil für beide}\en{additional style for both}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=11cm]
+  \mapOcean \mapLand
+  \mapCurrents
+  \mapOutline
+  \mapLegend[position=south west]
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert azimuthal, region={-85}{0}{10}{68},
+                 width=6cm]
+  \mapOcean \mapLand
+  \mapCurrents[labels, line width=1.2pt]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapWinds}
+\begin{NewMacroBox}{mapWinds}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die planetarische Zirkulation in einem einfachen Modell:
+Druckgürtel (äquatoriale Tiefdruckrinne bzw.\ ITC, subtropischer
+Hochdruckgürtel, subpolare Tiefdruckrinne, polares Hoch) und die
+Windgürtel dazwischen (Passate, Westwinde, polare Ostwinde) mit Ablenkung
+durch die Corioliskraft. Im Nordsommer wandern die Gürtel nach Norden.}
+\en{Draws the general circulation in a simple model: pressure belts
+(equatorial low or ITCZ, subtropical high, subpolar low, polar high) and the
+wind belts in between (trade winds, westerlies, polar easterlies) with
+deflection by the Coriolis force. In northern summer the belts move north.}
+\begin{hhgymTable}
+\OptHead
+\TOline{season}{annual}{\de{\texttt{annual}, \texttt{january} oder \texttt{july} (Verschiebung $-3^\circ$ bzw.\ $+12^\circ$ statt $+5^\circ$)}\en{\texttt{annual}, \texttt{january} or \texttt{july} (shift $-3^\circ$ or $+12^\circ$ instead of $+5^\circ$)}}
+\TOline{shift}{\de{je nach Jahreszeit}\en{depends}}{\de{eigene Verschiebung der ITC (Grad)}\en{own shift of the ITCZ (degrees)}}
+\TOline{lon step}{30}{\de{Abstand der Pfeile (Grad)}\en{spacing of the arrows (degrees)}}
+\TOline{belts}{true}{\de{Druckgürtel zeichnen}\en{draw pressure belts}}
+\TOline{arrows}{true}{\de{Windpfeile zeichnen}\en{draw wind arrows}}
+\TOline{labels}{---}{\de{Gürtel benennen}\en{name the belts}}
+\TOline{label lon}{\de{Mitte}\en{centre}}{\de{Länge der Beschriftung}\en{longitude of the labels}}
+\TOline{wind, low, high}{---}{\de{Zusatzstile von Pfeilen, Tief- und Hochdruckgürteln}\en{additional styles of arrows, low and high belts}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=equirectangular, width=11cm]
+  \mapOcean \mapLand[fill=white]
+  \mapWinds[labels, label lon=-150]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={20}{10}, radius=2cm]
+  \mapOcean \mapLand
+  \mapWinds[season=january, lon step=20]
+  \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=orthographic, center={20}{10}, radius=2cm]
+  \mapOcean \mapLand
+  \mapWinds[season=july, lon step=20]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Historische Grenzen}\en{Historical borders}}
+\hhgymMacroSection{mapHistorical}
+\begin{NewMacroBox}{mapHistorical}{\oarg{\de{Optionen}\en{options}}\marg{\de{Länder}\en{countries}}}
+\de{Zeichnet Staaten mit ihren Grenzen in einem früheren Jahr. Vorhanden sind
+1815, 1880, 1914, 1920, 1938, 1945, 1960 und 1994; für andere Jahre nimmt
+das Paket das nächstgelegene (mit Warnung), \cs{mapValue}\texttt{\{historical-year\}}
+schreibt es. Die Namen sind englisch wie in der Quelle
+(\emph{historical-basemaps}, GPL; Abschnitt~\ref{sec:daten}).}
+\en{Draws states with their borders in an earlier year. Available are 1815,
+1880, 1914, 1920, 1938, 1945, 1960 and 1994; for other years the package
+takes the nearest one (with a warning), \cs{mapValue}\texttt{\{historical-year\}}
+writes it. The names are English as in the source (\emph{historical-basemaps},
+GPL; section~\ref{sec:daten}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Länder}\en{countries}}{all}{\de{\texttt{all} oder Namen, z.\,B.\ \texttt{\{German Empire, Austro-Hungarian Empire\}}}\en{\texttt{all} or names, e.\,g.\ \texttt{\{German Empire, Austro-Hungarian Empire\}}}}
+\midrule
+\OptHead
+\TOline{year}{1914}{\de{Jahr}\en{year}}
+\TOline{political}{---}{\de{in verschiedenen Farben (Nachbarn verschieden)}\en{in different colours (neighbours differ)}}
+\TOline{outline}{---}{\de{Grenzen ziehen; mit Wert: Stil dafür}\en{draw borders; with a value: their style}}
+\TOline{labels}{---}{\de{Namen schreiben}\en{write names}}
+\TOline{name}{historical-year}{\de{Name des Wertes}\en{name of the value}}
+\TOline{\meta{Ti\emph{k}Z}}{map historical}{\de{Füllung usw.}\en{fill etc.}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={-10}{35}{40}{62},
+                 width=5.4cm]
+  \mapOcean
+  \mapHistorical[year=1914, political, outline={draw=white, line width=0.2pt}]{all}
+  \mapHistorical[year=1914, fill=red!60, labels,
+    label style={font=\tiny\bfseries}]{German Empire, Austro-Hungarian Empire}
+  \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=lambert conic, region={-10}{35}{40}{62},
+                 width=5.4cm]
+  \mapOcean
+  \mapHistorical[year=1920, political, outline={draw=white, line width=0.2pt}]{all}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=10cm]
+  \mapOcean
+  \mapHistorical[year=1880, political, outline={draw=white, line width=0.1pt}]{all}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}

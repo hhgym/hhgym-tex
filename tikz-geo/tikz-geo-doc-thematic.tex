@@ -1,0 +1,224 @@
+% Themenkarten (Teil von tikz-geo-doc-body.tex)
+%======================================================================
+\section{\de{Themenkarten}\en{Thematic maps}}\label{sec:thema}
+\de{Themenkarten zeigen Daten auf der Karte: als Flächenfarbe
+(Choroplethenkarte), als Diagramm an einem Ort oder als Kreis, dessen
+Fläche zum Wert proportional ist. Für alle Länder liegen Einwohnerzahl,
+Bruttoinlandsprodukt, Fläche sowie Einkommens- und Entwicklungsgruppe bei
+(Natural Earth, Stand der Quelle etwa 2019); eigene Daten werden als Liste
+\texttt{\meta{Land}=\meta{Wert}} oder aus einer CSV-Datei gelesen.}
+\en{Thematic maps show data on the map: as the colour of areas (choropleth
+map), as a chart at a place or as a circle whose area is proportional to the
+value. Population, gross domestic product, area as well as income and
+economy group are included for all countries (Natural Earth, data as of about
+2019); own data are read as a list \texttt{\meta{country}=\meta{value}} or
+from a CSV file.}
+
+\hhgymMacroSection{mapChoropleth}
+\begin{NewMacroBox}{mapChoropleth}{\oarg{\de{Optionen}\en{options}}\marg{\de{Daten}\en{data}}}
+\de{Färbt Länder oder Verwaltungsgebiete nach einem Wert. Die Werte werden
+in Klassen eingeteilt; jede Klasse bekommt eine Farbe aus der Palette. Die
+Klassen stehen danach für \cs{mapLegend} bereit.}
+\en{Colours countries or administrative areas by a value. The values are
+divided into classes; each class gets a colour from the palette. The classes
+are then available for \cs{mapLegend}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Daten}\en{data}}{population}{\de{Stichwort \texttt{population}, \texttt{density}, \texttt{gdp}, \texttt{gdp per capita}, \texttt{area}, \texttt{income}, \texttt{economy}; oder eine Liste \texttt{DEU=83, FRA=68, …} (Länder über Namen oder ISO-Code, Gebiete über Name oder Kürzel); leer bei \texttt{file}}\en{keyword \texttt{population}, \texttt{density}, \texttt{gdp}, \texttt{gdp per capita}, \texttt{area}, \texttt{income}, \texttt{economy}; or a list \texttt{DEU=83, FRA=68, …} (countries by name or ISO code, areas by name or code); empty with \texttt{file}}}
+\midrule
+\OptHead
+\TOline{file}{---}{\de{CSV-Datei mit Zeilen \meta{Name}\texttt{,}\meta{Wert} (oder \texttt{;})}\en{CSV file with lines \meta{name}\texttt{,}\meta{value} (or \texttt{;})}}
+\TOline{level}{countries}{\texttt{countries} \de{oder}\en{or} \texttt{states}}
+\TOline{country}{---}{\de{bei \texttt{states}: nur diese Länder}\en{with \texttt{states}: only these countries}}
+\TOline{only}{---}{\de{nur diese Länder bzw.\ Kontinente}\en{only these countries or continents}}
+\TOline{classes}{5}{\de{Zahl der Klassen}\en{number of classes}}
+\TOline{method}{quantile}{\de{\texttt{quantile} (gleich viele je Klasse), \texttt{equal} (gleich breit), \texttt{log} (logarithmisch), \texttt{jenks} (natürliche Brüche)}\en{\texttt{quantile} (equal counts), \texttt{equal} (equal width), \texttt{log} (logarithmic), \texttt{jenks} (natural breaks)}}
+\TOline{breaks}{---}{\de{eigene Klassengrenzen, z.\,B.\ \texttt{\{10,50,100\}}}\en{own class limits, e.\,g.\ \texttt{\{10,50,100\}}}}
+\TOline{exact}{---}{\de{Grenzen nicht auf zwei Ziffern runden}\en{do not round limits to two digits}}
+\TOline{palette}{blues}{\texttt{blues}, \texttt{greens}, \texttt{reds}, \texttt{oranges}, \texttt{purples}, \texttt{greys}, \texttt{ylorrd}, \texttt{ylgnbu}, \texttt{viridis}, \texttt{rdbu}, \texttt{brbg}, \texttt{rdylgn}, \texttt{hhgym}}
+\TOline{colors}{---}{\de{eigene Farben, z.\,B.\ \texttt{\{white, red!50, red\}}}\en{own colours, e.\,g.\ \texttt{\{white, red!50, red\}}}}
+\TOline{reverse}{---}{\de{Palette umkehren}\en{reverse the palette}}
+\TOline{categories}{---}{\de{Werte als Kategorien (eine Farbe je Wert)}\en{values as categories (one colour per value)}}
+\TOline{missing}{map no data}{\de{Stil der Länder ohne Wert}\en{style of countries without value}}
+\TOline{no missing}{---}{\de{Länder ohne Wert nicht zeichnen}\en{do not draw countries without value}}
+\TOline{no legend missing}{---}{\de{„keine Daten“ nicht in die Legende}\en{no “no data” entry in the legend}}
+\TOline{outline}{---}{\de{Grenzen ziehen; mit Wert: Stil dafür}\en{draw borders; with a value: their style}}
+\TOline{labels}{---}{\de{Namen schreiben}\en{write names}}
+\TOline{title}{\de{je nach Daten}\en{depends}}{\de{Titel der Legende}\en{title of the legend}}
+\TOline{\meta{Ti\emph{k}Z}}{map choropleth}{\de{Zusatzstil der Flächen}\en{additional style of the areas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=equal earth, width=10cm]
+  \mapOcean[fill=white]
+  \mapChoropleth[palette=ylorrd, method=log, classes=6]{density}
+  \mapOutline
+  \mapLegend[position=south west]
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=10cm]
+  \mapOcean[fill=white]
+  \mapChoropleth{income}
+  \mapOutline
+  \mapLegend[position=south west]
+\end{mapscene}
+\end{tkzexample}
+
+\de{Eigene Werte für Verwaltungsgebiete, hier die Einwohner der Bundesländer
+in Millionen:}
+\en{Own values for administrative areas, here the population of the German
+Länder in millions:}
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={5.5}{47}{15.5}{55.2},
+                 width=5.5cm]
+  \mapOcean
+  \mapChoropleth[level=states, country=DEU, palette=greens, classes=4,
+    title={Mio.}]{BW=11.1, BY=13.2, BE=3.9, BB=2.6, HB=0.7, HH=1.9,
+    HE=6.4, MV=1.6, NI=8.1, NW=18.1, RP=4.2, SL=1, SN=4.1, ST=2.2,
+    SH=3, TH=2.1}
+  \mapOutline
+  \mapLegend[position=north west]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapLegend}
+\begin{NewMacroBox}{mapLegend}{\oarg{\de{Optionen}\en{options}}}
+\de{Setzt eine Legende in eine Ecke der Karte. Sie enthält die Einträge des
+letzten Befehls, der eine Legende vorbereitet (\cs{mapChoropleth},
+\cs{mapSymbols}, \cs{mapDistortion}, \cs{mapRelief}, \cs{mapClimateZones},
+\cs{mapCurrents}, \cs{mapWinds} …), und eigene Einträge.}
+\en{Puts a legend into a corner of the map. It contains the entries of the
+last command that prepares a legend (\cs{mapChoropleth}, \cs{mapSymbols},
+\cs{mapDistortion}, \cs{mapRelief}, \cs{mapClimateZones}, \cs{mapCurrents},
+\cs{mapWinds} …) and own entries.}
+\begin{hhgymTable}
+\OptHead
+\TOline{position}{south west}{\texttt{south west}, \texttt{south east}, \texttt{north west}, \texttt{north east}}
+\TOline{at}{---}{\de{eigener Ti\emph{k}Z-Punkt (dann mit \texttt{position} als Anker)}\en{own Ti\emph{k}Z point (then with \texttt{position} as anchor)}}
+\TOline{columns}{1}{\de{Spalten}\en{columns}}
+\TOline{title}{\de{vom Befehl}\en{from the command}}{\de{Titel}\en{title}}
+\TOline{entries}{---}{\de{eigene Einträge \meta{Farbe/Stil}\texttt{/}\meta{Text}, mit \texttt{line:}, \texttt{arrow:}, \texttt{dot:} oder \texttt{box:} davor für die Art des Zeichens}\en{own entries \meta{colour/style}\texttt{/}\meta{text}, preceded by \texttt{line:}, \texttt{arrow:}, \texttt{dot:} or \texttt{box:} for the kind of symbol}}
+\TOline{no auto}{---}{\de{nur die eigenen Einträge}\en{only the own entries}}
+\TOline{\meta{Ti\emph{k}Z}}{map legend}{\de{Stil des Kastens}\en{style of the box}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Die Texte setzen \cs{mapLegendTitle}\marg{Titel} und
+\cs{mapLegendText}\marg{Text}; beide können mit \cs{renewcommand} geändert
+werden.}
+\en{The texts are set by \cs{mapLegendTitle}\marg{title} and
+\cs{mapLegendText}\marg{text}; both can be changed with \cs{renewcommand}.}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, region={-12}{35}{32}{60}, width=6cm]
+  \mapOcean \mapLand \mapBorders
+  \mapCountry[fill=orange!60]{DEU, FRA, ITA, NLD, BEL, LUX}
+  \mapRoute[red, thick]{Berlin}{Lissabon}
+  \mapCity[labels=false]{Berlin, Lissabon}
+  \mapOutline
+  \mapLegend[position=north west, title={EU 1957}, columns=1,
+    entries={orange!60/founding members, line:{red, thick}/route,
+             dot:black/city}]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapPie}
+\begin{NewMacroBox}{mapPie}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ort}\en{place}}\marg{\de{Werte}\en{values}}}
+\de{Setzt ein Kreisdiagramm an einen Ort.}
+\en{Puts a pie chart at a place.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ort}\en{place}}{Berlin}{\de{Ort}\en{place}}
+\TAline{\de{Werte}\en{values}}{30,50,20}{\de{Anteile (beliebige positive Zahlen)}\en{shares (any positive numbers)}}
+\midrule
+\OptHead
+\TOline{radius}{0.3cm}{\de{Radius}\en{radius}}
+\TOline{scale}{---}{\de{Radius $=$ \texttt{scale}$\cdot\sqrt{\text{Summe}}$ (Fläche proportional zur Summe)}\en{radius $=$ \texttt{scale}$\cdot\sqrt{\text{sum}}$ (area proportional to the sum)}}
+\TOline{palette, colors}{\de{Okabe-Ito}\en{Okabe-Ito}}{\de{Farben der Stücke}\en{colours of the slices}}
+\TOline{start}{90}{\de{Startwinkel (Grad), im Uhrzeigersinn}\en{start angle (degrees), clockwise}}
+\TOline{percent}{---}{\de{Prozente an die Stücke schreiben}\en{write percentages at the slices}}
+\TOline{text}{---}{\de{Beschriftung unter dem Diagramm}\en{label below the chart}}
+\TOline{\meta{Ti\emph{k}Z}}{map pie}{\de{Zusatzstil der Stücke}\en{additional style of the slices}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{mapBars}
+\begin{NewMacroBox}{mapBars}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ort}\en{place}}\marg{\de{Werte}\en{values}}}
+\de{Setzt ein kleines Säulendiagramm auf einen Ort (Grundlinie am Ort).}
+\en{Puts a small bar chart on a place (base line at the place).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ort}\en{place}}{Paris}{\de{Ort}\en{place}}
+\TAline{\de{Werte}\en{values}}{3,5,2}{\de{Säulenhöhen}\en{bar heights}}
+\midrule
+\OptHead
+\TOline{scale}{0.1cm}{\de{Höhe je Einheit}\en{height per unit}}
+\TOline{bar width}{3pt}{\de{Breite einer Säule}\en{width of one bar}}
+\TOline{palette, colors}{\de{Okabe-Ito}\en{Okabe-Ito}}{\de{Farben der Säulen}\en{colours of the bars}}
+\TOline{text}{---}{\de{Beschriftung unter dem Diagramm}\en{label below the chart}}
+\TOline{\meta{Ti\emph{k}Z}}{map bar}{\de{Zusatzstil der Säulen}\en{additional style of the bars}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein Beispiel mit erfundenen Werten für vier Kategorien A bis D:}
+\en{An example with made-up values for four categories A to D:}
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={-10}{36}{25}{58}, width=7cm]
+  \mapOcean \mapLand \mapBorders
+  \mapPie[scale=0.9mm, text=DE, colors={teal, cyan, orange, gray}]
+    {10,51}{44,24,9,23}
+  \mapPie[scale=0.9mm, text=FR, colors={teal, cyan, orange, gray}]
+    {2.5,46.5}{11,9,67,13}
+  \mapPie[scale=0.9mm, text=PL, colors={teal, cyan, orange, gray}]
+    {19,52}{6,11,0,83}
+  \mapBars[scale=0.4mm, text=ES, colors={teal, cyan, orange, gray}]
+    {-3.7,40}{35,25,20,20}
+  \mapOutline
+  \mapLegend[position=north west, no auto, columns=2,
+    entries={teal/A, cyan/B, orange/C, gray/D}]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapSymbols}
+\begin{NewMacroBox}{mapSymbols}{\oarg{\de{Optionen}\en{options}}\marg{\de{Daten}\en{data}}}
+\de{Setzt Kreise, deren Fläche proportional zum Wert ist, auf die
+Landesmitten (oder an beliebige Orte). Drei Referenzkreise stehen danach für
+\cs{mapLegend} bereit.}
+\en{Puts circles whose area is proportional to the value at the centres of
+countries (or at any places). Three reference circles are then available for
+\cs{mapLegend}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Daten}\en{data}}{population}{\de{Stichwort wie bei \cs{mapChoropleth} oder Liste \meta{Land oder Ort}\texttt{=}\meta{Wert}}\en{keyword as for \cs{mapChoropleth} or list \meta{country or place}\texttt{=}\meta{value}}}
+\midrule
+\OptHead
+\TOline{radius}{0.5cm}{\de{Radius des größten Kreises}\en{radius of the largest circle}}
+\TOline{max value}{\de{größter Wert}\en{largest value}}{\de{Wert, der zu \texttt{radius} gehört (für vergleichbare Karten)}\en{value belonging to \texttt{radius} (for comparable maps)}}
+\TOline{only}{---}{\de{nur diese Länder bzw.\ Kontinente}\en{only these countries or continents}}
+\TOline{legend values}{\de{automatisch}\en{automatic}}{\de{Werte der Referenzkreise}\en{values of the reference circles}}
+\TOline{unit}{---}{\de{Einheit hinter den Werten}\en{unit after the values}}
+\TOline{title}{\de{je nach Daten}\en{depends}}{\de{Titel der Legende}\en{title of the legend}}
+\TOline{\meta{Ti\emph{k}Z}}{map symbol}{\de{Zusatzstil der Kreise}\en{additional style of the circles}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=10cm]
+  \mapOcean \mapLand
+  \mapSymbols[radius=0.8cm]{population}
+  \mapOutline
+  \mapLegend[position=south west]
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, region={-10}{36}{24}{60}, width=6cm]
+  \mapOcean \mapLand \mapBorders
+  \mapSymbols[radius=0.5cm, fill=blue!50, unit=Mio., title={}]
+    {Berlin=3.9, Paris=2.1, London=8.9, Madrid=3.3, Rom=2.8, Wien=2}
+  \mapOutline
+  \mapLegend[position=north west]
+\end{mapscene}
+\end{tkzexample}

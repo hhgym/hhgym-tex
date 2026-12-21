@@ -8,11 +8,14 @@
 %%     \jobname-map<n>.tex eines frueheren Laufs.
 %% Kartendaten: Natural Earth (gemeinfrei), Plattengrenzen aus pst-geo (LPPL).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-geo}[2026/12/14 v0.1 Karten und Globen mit TikZ]
+\ProvidesPackage{tikz-geo}[2026/12/21 v0.2 Karten und Globen mit TikZ]
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}
+\RequirePackage{amsmath}
+\RequirePackage{array}
+\usetikzlibrary{arrows.meta}
 
-\def\map@version{0.1}
+\def\map@version{0.2}
 
 %--------------------------------------------------------------------------
 % Farben und Stile
@@ -90,13 +93,22 @@
 \newif\ifmap@back
 \newif\ifmap@valid
 \newif\ifmap@ownpic
+\newif\ifmap@xform  \map@xformtrue
+\def\map@minring{}
+% Globus passend zu einer spherescene von tikz-sphere (gleicher Radius und Blick)
+\def\map@fromsphere{%
+  \def\map@projection{orthographic}%
+  \@ifundefined{geo@vaz}{\PackageWarning{tikz-geo}{sphere: keine spherescene (tikz-sphere)}}{%
+    \pgfmathparse{\geo@vaz}\edef\map@lonzero{\pgfmathresult}%
+    \pgfmathparse{\geo@vel}\edef\map@latzero{\pgfmathresult}%
+    \pgfmathparse{\geo@radius}\edef\map@radius{\pgfmathresult}}}
 
 \def\map@projection{equirectangular}
 \def\map@lonzero{}\def\map@latzero{}
 \def\map@pone{}\def\map@ptwo{}
 \def\map@width{}\def\map@height{}\def\map@radius{}
 \def\map@region{}\def\map@latrange{}
-\def\map@resolution{low}
+\def\map@resolution{auto}
 \def\map@tilt{0}
 \def\map@dist{3}
 \def\map@capr{}
@@ -131,6 +143,13 @@
   resolution/.is choice,
   resolution/low/.code={\def\map@resolution{low}},
   resolution/medium/.code={\def\map@resolution{medium}},
+  resolution/auto/.code={\def\map@resolution{auto}},
+  view/.code 2 args={\def\map@projection{orthographic}%
+    \pgfmathparse{#1}\edef\map@lonzero{\pgfmathresult}%
+    \pgfmathparse{#2}\edef\map@latzero{\pgfmathresult}},
+  sphere/.code={\map@fromsphere},
+  pdf form/.is if=map@xform,
+  min ring/.code={\map@tocm\map@minring{#1}},
   tilt/.store in=\map@tilt,
   distance/.code={\edef\map@dist{#1}\def\map@projection{perspective}},
   clip radius/.store in=\map@capr,
@@ -161,7 +180,10 @@
   \def\map@o@fill{}\def\map@o@terminator{}\def\map@o@sun{}%
   \def\map@o@ridge{}\def\map@o@trench{}\def\map@o@transform{}%
   \def\map@o@labels{}\def\map@o@dot{}\def\map@o@text{}%
-  \def\map@o@at{}}
+  \def\map@o@at{}\map@o@solfalse
+  \def\map@o@warm{}\def\map@o@cold{}\def\map@o@wind{}\def\map@o@low{}\def\map@o@high{}%
+  \def\map@o@missing{}\def\map@o@title{}\def\map@o@entries{}}
+\newif\ifmap@o@sol
 \def\map@f#1{\edef\map@o@f{\map@o@f,#1}}
 \pgfkeys{/map/o/.is family, /map/o,
   labels/.code={\def\map@o@labels{#1}}, labels/.default=true,
@@ -205,6 +227,16 @@
   ridge/.code={\def\map@o@ridge{#1}},
   trench/.code={\def\map@o@trench{#1}},
   transform/.code={\def\map@o@transform{#1}},
+  solution/.code={\map@o@soltrue
+    \edef\map@o@style{\unexpanded\expandafter{\map@o@style}map solution,}%
+    \edef\map@o@labelstyle{\unexpanded\expandafter{\map@o@labelstyle},map solution}},
+  quiz/.code={\map@f{quiz=\map@s{#1}}\def\map@o@labels{true}}, quiz/.default=numbers,
+  warm/.code={\def\map@o@warm{#1}}, cold/.code={\def\map@o@cold{#1}},
+  wind/.code={\def\map@o@wind{#1}}, low/.code={\def\map@o@low{#1}},
+  high/.code={\def\map@o@high{#1}}, missing/.code={\def\map@o@missing{#1}},
+  title/.code={\def\map@o@title{#1}}, entries/.code={\def\map@o@entries{#1}},
+  parallels/.code 2 args={\map@f{p1='#1',p2='#2'}},
+  view/.code 2 args={\map@f{view=\map@s{{#1}{#2}}}},
   .unknown/.code={%
     \ifx\pgfkeysnovalue#1\relax
       \edef\map@o@style{\unexpanded\expandafter{\map@o@style}\pgfkeyscurrentname,}%
@@ -214,6 +246,28 @@
     \fi},
 }
 \def\map@opts#1{\map@o@reset\pgfkeys{/map/o,#1}}
+% einfache Schluessel: Wert als Text an Lua
+\def\map@skey#1#2{\pgfkeys{/map/o/#1/.code={\map@f{#2=\map@s{##1}}}}}
+\def\map@bkey#1#2{\pgfkeys{/map/o/#1/.code={\map@f{#2=\map@s{##1}}},/map/o/#1/.default=true}}
+\map@skey{levels}{levels}\map@skey{heights}{heights}\map@skey{depths}{depths}
+\map@skey{palette}{palette}\map@skey{colors}{colors}\map@skey{classes}{classes}
+\map@skey{breaks}{breaks}\map@skey{method}{method}\map@skey{data}{data}
+\map@skey{file}{file}\map@skey{level}{level}\map@skey{scheme}{scheme}
+\map@skey{season}{season}\map@skey{which}{which}\map@skey{year}{year}
+\map@skey{measure}{measure}\map@skey{min elevation}{minelev}\map@skey{type}{type}
+\map@skey{values}{values}\map@skey{columns}{columns}\map@skey{scale}{scale}
+\map@skey{max value}{maxvalue}\map@skey{legend values}{legendvalues}
+\map@skey{quiz start}{quizstart}\map@skey{factor}{factor}\map@skey{unit}{unit}
+\map@skey{position}{position}\map@skey{only}{only}\map@skey{start}{start}
+\map@skey{bar width}{barwidth}\map@skey{cell step}{cellstep}\map@skey{label at}{labelat}
+\map@skey{label lon}{labellon}\map@skey{shift}{shift}\map@skey{mode}{mode}
+\map@skey{days}{days}\map@skey{lats}{lats}\map@skey{ray lon}{raylon}
+\map@skey{distance}{distance}\map@skey{normalize}{normalize}\map@skey{list}{list}
+\map@bkey{exact}{exact}\map@bkey{reverse}{reverse}\map@bkey{categories}{categories}
+\map@bkey{percent}{percent}\map@bkey{utc}{utc}\map@bkey{marks}{marks}
+\map@bkey{elevation}{elevation}\map@bkey{belts}{belts}\map@bkey{arrows}{arrows}
+\map@bkey{distortion}{distortion}\map@bkey{no missing}{nomissing}
+\map@bkey{no legend missing}{nolegendmissing}\map@bkey{no auto}{noauto}
 
 % Stil registrieren -> Nummer in \map@sn
 \newcount\map@nstyle
@@ -232,16 +286,20 @@
 \def\map@K#1{\csname map@k@#1\endcsname}
 
 \def\map@ops{}
-\def\map@add#1{\xdef\map@ops{\unexpanded\expandafter{\map@ops}{#1},^^J}}
+\def\map@@add#1{\xdef\map@ops{\unexpanded\expandafter{\map@ops}{#1},^^J}}
+% Option solution: Befehl nur ausfuehren, wenn Loesungen gezeigt werden
+\def\map@add#1{\ifmap@o@sol\ifhhgym@solutions\map@@add{#1}\fi\else\map@@add{#1}\fi}
 \def\map@s#1{[[\detokenize\expandafter{#1}]]}
 % Listen werden roh an Lua uebergeben und dort zerlegt
 \def\map@list#1{\edef\map@lst{\map@s{#1}}}
 \def\map@plist#1{\edef\map@lst{\map@s{#1}}}
 
 % Stilfelder: style=<n>
-\def\map@style#1{%
+\def\map@mergefill{%
   \ifx\map@o@fill\@empty\else
-    \edef\map@o@style{\unexpanded\expandafter{\map@o@style},fill={\unexpanded\expandafter{\map@o@fill}}}\fi
+    \edef\map@o@style{\unexpanded\expandafter{\map@o@style},fill={\unexpanded\expandafter{\map@o@fill}}}\fi}
+\def\map@style#1{%
+  \map@mergefill
   \map@regstyle{#1}\map@o@style\edef\map@fs{style=\map@sn}}
 % ohne fill (Befehle mit eigener Fuellflaeche)
 \def\map@stylenf#1{\map@regstyle{#1}\map@o@style\edef\map@fs{style=\map@sn}}
@@ -418,6 +476,215 @@
   \let\mapBasemap\map@basemap
 }
 
+
+%--------------------------------------------------------------------------
+% Version 0.2: Themenkarten, physische Karten, Entwuerfe erklaert, Quiz
+%--------------------------------------------------------------------------
+% Zusatzstil aus einem Optionsmakro registrieren -> ,<feld>=<n>
+\def\map@sub#1#2#3{% #1 Lua-Feld, #2 Grundstil, #3 Makro
+  \map@regstyle{#2}#3\edef\map@sd{,#1=\map@sn}}
+\def\map@settitle{\ifx\map@o@title\@empty\def\map@tf{}\else
+  \expandafter\map@regtext\expandafter{\map@o@title}%
+  \edef\map@tf{,title=[[\detokenize{\map@T}{\map@tn}]]}\fi}
+\def\map@settext{\ifx\map@o@text\@empty\def\map@tf{}\else
+  \expandafter\map@regtext\expandafter{\map@o@text}%
+  \edef\map@tf{,text=[[\detokenize{\map@T}{\map@tn}]]}\fi}
+\def\map@gen#1#2#3{% #1 Op, #2 Grundstil, #3 Optionen
+  \map@opts{#3}\map@style{#2}\map@lstyle{map label}%
+  \map@settitle%
+  \map@add{'#1',\map@fs,\map@ls\map@labelsfield\map@tf\map@o@f}}
+% Themenkarten
+\newcommand\map@choropleth[2][]{\map@opts{#1}\map@style{map choropleth}%
+  \map@lstyle{map country label}%
+  \map@side{outline}{map country outline}\map@o@outline\let\map@sdo\map@sd
+  \map@sub{missing}{map no data}\map@o@missing\let\map@sdm\map@sd
+  \map@settitle%
+  \map@add{'choropleth',data=\map@s{#2},\map@fs,\map@ls\map@sdo\map@sdm
+    \map@labelsfield\map@tf\map@o@f}}
+\newcommand\map@legend[1][]{\map@opts{#1}\map@regstyle{}\map@o@style
+  \edef\map@ls{lstyle=\map@sn}\map@settitle%
+  \map@add{'legend',\map@ls\map@tf
+    \ifx\map@o@at\@empty\else,at=\map@s{\map@o@at}\fi
+    \ifx\map@o@entries\@empty\else,entries=\map@s{\map@o@entries}\fi\map@o@f}}
+\newcommand\map@pie[3][]{\map@opts{#1}\map@mergefill\map@regstyle{}\map@o@style
+  \map@settext%
+  \map@add{'pie',at=\map@s{#2},values=\map@s{#3},style=\map@sn\map@tf\map@o@f}}
+\newcommand\map@bars[3][]{\map@opts{#1}\map@mergefill\map@regstyle{}\map@o@style
+  \map@settext%
+  \map@add{'bars',at=\map@s{#2},values=\map@s{#3},style=\map@sn\map@tf\map@o@f}}
+\newcommand\map@symbols[2][]{\map@opts{#1}\map@mergefill\map@regstyle{}\map@o@style
+  \map@settitle%
+  \map@add{'symbols',data=\map@s{#2},style=\map@sn\map@tf\map@o@f}}
+% Entwuerfe und Verzerrung
+\newcommand\map@distortion[1][]{\map@opts{#1}\map@style{map distortion}%
+  \map@add{'distortion',\map@fs\map@o@f}}
+\newcommand\map@tissotat[3][]{\map@opts{#1}%
+  \map@add{'tissotat',name=\map@s{#2},at=\map@s{#3}\map@o@f}}
+% Physische Karten
+\newcommand\map@relief[1][]{\map@gen{relief}{map relief}{#1}}
+\newcommand\map@peaks[1][]{\map@opts{#1}\map@style{map peak}\map@lstyle{map peak label}%
+  \map@add{'peaks',\map@fs,\map@ls\map@labelsfield\map@o@f}}
+\newcommand\map@names[1][]{\map@opts{#1}\map@style{}\map@lstyle{map name}%
+  \map@add{'names',\map@fs,\map@ls\map@o@f}}
+\newcommand\map@climate[1][]{\map@gen{climate}{map climate}{#1}}
+\newcommand\map@timezones[1][]{\map@opts{#1}\map@style{map time zone}%
+  \map@lstyle{map time zone label}%
+  \map@side{outline}{map time zone outline}\map@o@outline\let\map@sdo\map@sd
+  \map@settitle%
+  \map@add{'timezones',\map@fs,\map@ls\map@sdo\map@labelsfield\map@tf\map@o@f}}
+\newcommand\map@currents[1][]{\map@opts{#1}%
+  \edef\map@tmp{\unexpanded\expandafter{\map@o@style},\unexpanded\expandafter{\map@o@warm}}%
+  \map@regstyle{map warm current}\map@tmp\let\map@a\map@sn
+  \edef\map@tmp{\unexpanded\expandafter{\map@o@style},\unexpanded\expandafter{\map@o@cold}}%
+  \map@regstyle{map cold current}\map@tmp\let\map@b\map@sn
+  \map@lstyle{map current label}\map@settitle%
+  \map@add{'currents',warm=\map@a,cold=\map@b,\map@ls\map@labelsfield\map@tf\map@o@f}}
+\newcommand\map@winds[1][]{\map@opts{#1}%
+  \edef\map@tmp{\unexpanded\expandafter{\map@o@style},\unexpanded\expandafter{\map@o@wind}}%
+  \map@regstyle{map wind}\map@tmp\let\map@a\map@sn
+  \map@regstyle{map low belt}\map@o@low\let\map@b\map@sn
+  \map@regstyle{map high belt}\map@o@high\let\map@c\map@sn
+  \map@lstyle{map wind label}\map@settitle%
+  \map@add{'winds',wind=\map@a,low=\map@b,high=\map@c,\map@ls\map@labelsfield\map@tf\map@o@f}}
+\newcommand\map@historical[2][]{\map@opts{#1}\map@style{map historical}%
+  \map@side{outline}{map country outline}\map@o@outline\let\map@sdo\map@sd
+  \map@lstyle{map country label}%
+  \map@add{'historical',list=\map@s{#2},\map@fs,\map@ls\map@sdo\map@labelsfield\map@o@f}}
+\newcommand\map@subsolarpath[1][]{\map@opts{#1}\map@style{map subsolar path}%
+  \map@lstyle{map subsolar label}%
+  \map@add{'subsolarpath',\map@fs,\map@ls\map@o@f}}
+\newcommand\map@sunposition[3][]{\map@opts{#1}%
+  \map@add{'sunpos',name=\map@s{#2},at=\map@s{#3}\map@o@f}}
+\newcommand\map@zonetime[3][]{\map@opts{#1}%
+  \map@add{'zonetime',name=\map@s{#2},at=\map@s{#3}\map@o@f}}
+\newcommand\map@solution[1]{\ifhhgym@solutions#1\fi}
+
+\def\map@bindtwo{%
+  \let\mapChoropleth\map@choropleth
+  \let\mapLegend\map@legend
+  \let\mapPie\map@pie
+  \let\mapBars\map@bars
+  \let\mapSymbols\map@symbols
+  \let\mapDistortion\map@distortion
+  \let\mapTissotAt\map@tissotat
+  \let\mapRelief\map@relief
+  \let\mapPeaks\map@peaks
+  \let\mapNames\map@names
+  \let\mapClimateZones\map@climate
+  \let\mapTimeZones\map@timezones
+  \let\mapCurrents\map@currents
+  \let\mapWinds\map@winds
+  \let\mapHistorical\map@historical
+  \let\mapSubsolarPath\map@subsolarpath
+  \let\mapSunPosition\map@sunposition
+  \let\mapZoneTime\map@zonetime
+  \let\mapSolution\map@solution
+}
+
+% Legende und Quiz: Textmakros (anpassbar)
+\newcommand\mapLegendTitle[1]{\textbf{#1}}
+\newcommand\mapLegendText[1]{#1}
+\newcommand\mapQuizMark[1]{\textbf{#1}}
+\newcommand\mapQuizSolution[1]{\textcolor{map-solution}{#1}}
+\definecolor{map-solution}{RGB}{200,30,30}
+\definecolor{map-tz-1}{RGB}{236,226,206}
+\definecolor{map-tz-2}{RGB}{214,228,238}
+\definecolor{map-tz-3}{RGB}{238,206,214}
+\tikzset{
+  map solution/.style={},
+  map choropleth/.style={draw=white, line width=0.15pt},
+  map no data/.style={fill=gray!25},
+  map legend/.style={fill=white, fill opacity=0.85, text opacity=1, inner sep=3pt,
+    rounded corners=1pt, font=\scriptsize\sffamily},
+  map legend box/.style={draw=black!50, line width=0.2pt},
+  map legend line/.style={line width=0.8pt},
+  map pie/.style={draw=white, line width=0.3pt},
+  map pie label/.style={font=\tiny\sffamily, inner sep=0.5pt},
+  map bar/.style={draw=white, line width=0.2pt},
+  map bar axis/.style={draw=black, line width=0.3pt},
+  map chart label/.style={font=\tiny\sffamily, inner sep=1pt},
+  map symbol/.style={fill=red!70!black, fill opacity=0.55, draw=red!40!black, line width=0.3pt},
+  map distortion/.style={},
+  map relief/.style={},
+  map peak/.style={fill=black},
+  map peak label/.style={font=\tiny\sffamily, inner sep=1pt},
+  map name/.style={inner sep=0.5pt, align=center},
+  map water name/.style={font=\scriptsize\itshape, text=blue!50!black},
+  map land name/.style={font=\scriptsize\scshape, text=black!75},
+  map climate/.style={},
+  map time zone/.style={draw=white, line width=0.2pt},
+  map time zone outline/.style={draw=black!50, line width=0.2pt},
+  map time zone label/.style={font=\tiny\sffamily, inner sep=1pt},
+  map warm current/.style={draw=red!75!black, line width=0.9pt, -{Stealth[length=4pt]}},
+  map cold current/.style={draw=blue!70!black, line width=0.9pt, -{Stealth[length=4pt]}},
+  map current label/.style={font=\tiny\sffamily, inner sep=1pt, fill=white, fill opacity=0.6,
+    text opacity=1},
+  map warm label/.style={text=red!60!black},
+  map cold label/.style={text=blue!60!black},
+  map wind/.style={draw=black!80, line width=0.6pt, -{Stealth[length=3.5pt]}},
+  map low belt/.style={draw=blue!60!black, line width=0.5pt, dashed},
+  map high belt/.style={draw=red!60!black, line width=0.5pt, dashed},
+  map high label/.style={font=\scriptsize\sffamily\bfseries, text=red!60!black, inner sep=1pt},
+  map low label/.style={font=\scriptsize\sffamily\bfseries, text=blue!60!black, inner sep=1pt},
+  map wind label/.style={font=\tiny\sffamily, inner sep=1pt, fill=white, fill opacity=0.7,
+    text opacity=1},
+  map historical/.style={fill=map-land},
+  map subsolar path/.style={draw=orange!80!black, line width=0.7pt},
+  map subsolar label/.style={font=\tiny, inner sep=1.5pt},
+  map sketch/.style={line cap=round, line join=round},
+  map sketch sphere/.style={ball color=map-ocean!70!white, opacity=0.6},
+  map sketch outline/.style={draw=black!70, line width=0.5pt},
+  map sketch grid/.style={draw=black!30, line width=0.2pt},
+  map sketch hidden/.style={densely dashed, opacity=0.6, hhgym hidden},
+  map sketch surface/.style={fill=hhgym-sketch, fill opacity=0.22},
+  map sketch surface edge/.style={draw=hhgym-sketch!70!black, line width=0.5pt},
+  map sketch standard/.style={draw=red!75!black, line width=0.9pt},
+  map sketch image/.style={draw=hhgym-sketch!60!black, line width=0.35pt},
+  map sketch ray/.style={draw=orange!85!black, line width=0.55pt},
+  map sketch ray inner/.style={draw=orange!85!black, line width=0.35pt, densely dotted},
+  map sketch map arrow/.style={draw=orange!85!black, line width=0.5pt, ->},
+  map sketch point/.style={fill=black},
+  map sketch label/.style={font=\scriptsize, inner sep=1.5pt},
+}
+\colorlet{hhgym-sketch}{blue!60!cyan}
+
+% Quiz-Liste nach der Karte
+\def\map@quizitems{}
+\def\map@quizitem#1#2#3{\g@addto@macro\map@quizitems{\map@qi{#1}{#2}{#3}}}
+\pgfkeys{/map/quiz/.is family, /map/quiz,
+  mode/.store in=\map@qmode, columns/.store in=\map@qcols,
+  blank/.store in=\map@qblank, keep/.is if=map@qkeep}
+\newif\ifmap@qkeep
+\newcount\map@qc
+\newcommand\mapQuizList[1][]{%
+  \begingroup
+  \def\map@qmode{names}\def\map@qcols{2}\def\map@qblank{\rule{8em}{0.4pt}}%
+  \pgfkeys{/map/quiz,#1}%
+  \def\map@tmp{coordinates}%
+  \ifx\map@qmode\map@tmp
+    \def\map@qtext##1##2{\ifhhgym@solutions\mapQuizSolution{##2}\else\map@qblank\fi}%
+  \else
+    \def\map@tmp{locate}%
+    \ifx\map@qmode\map@tmp
+      \def\map@qtext##1##2{##1: ##2}%
+    \else
+      \def\map@qtext##1##2{\ifhhgym@solutions\mapQuizSolution{##1}\else\map@qblank\fi}%
+    \fi
+  \fi
+  \global\map@qc=0
+  \def\map@qi##1##2##3{%
+    \ifnum\map@qc=0 \def\map@next{}\else
+      \ifnum\map@qc=\map@qcols\relax\def\map@next{\map@qnl}\global\map@qc=0
+      \else\def\map@next{&}\fi\fi
+    \map@next
+    \global\advance\map@qc\@ne
+    \mapQuizMark{##1}~& \map@qtext{##2}{##3}}%
+  \def\map@qnl{\\[2pt]}%
+  \par\noindent
+  \begin{tabular}{@{}*{\map@qcols}{r@{\ }l@{\qquad}}@{}}\map@quizitems\end{tabular}\par
+  \endgroup
+  \ifmap@qkeep\else\gdef\map@quizitems{}\fi}
+
 %--------------------------------------------------------------------------
 % Umgebung
 %--------------------------------------------------------------------------
@@ -425,7 +692,7 @@
   \pgfkeys{/map/scene,#1}%
   \ifpgfpicture\map@ownpicfalse\else\map@ownpictrue\tikzpicture\fi
   \gdef\map@ops{}%
-  \map@bind
+  \map@bind\map@bindtwo
   \ignorespaces
 }{%
   \map@finish
@@ -445,7 +712,9 @@
     ,resolution='\map@resolution', tilt='\map@tilt', distance='\map@dist'
     \map@opt{cap}\map@capr, back=\ifmap@back true\else false\fi,
     language='\map@language', step='\map@step', version='\map@version'
-    \ifx\map@mindist\@empty\else,mindist='\map@mindist'\fi,
+    \ifx\map@mindist\@empty\else,mindist='\map@mindist'\fi
+    \ifx\map@minring\@empty\else,minring='\map@minring'\fi,
+    solutions=\ifhhgym@solutions true\else false\fi,
     today='\map@defdate',^^J
     ops={^^J\unexpanded\expandafter{\map@ops}}}%
   \edef\map@hash{\hhgym@mdfive\map@params}%
@@ -461,7 +730,7 @@
             \csname map@st@\the\map@count@i\endcsname}}}}%
         \map@tmp
       \repeat
-      \map@readbody
+      \map@readbodyx
     \endgroup
   \else
     \node[red,align=center,font=\small] at (0,0)
@@ -471,6 +740,29 @@
 \newcount\map@count@i
 \def\map@readbody{%
   \hhgym@inputhere{\map@texfile}}
+% pdfLaTeX: die Karte sofort als PDF-Form ausgeben (\immediate\pdfxform),
+% damit ihre Pfade nicht bis zum Seitenende im Speicher bleiben (sonst
+% "TeX capacity exceeded" bei vielen grossen Karten auf einer Seite).
+\newbox\map@xbox
+\def\map@readbodyx{%
+  \ifmap@xform\ifpdftex\ifnum\pdfoutput>0 \map@xformbody\else\map@readbody\fi
+  \else\map@readbody\fi\else\map@readbody\fi}
+\def\map@xformbody{%
+  \begingroup
+    \setbox\map@xbox=\hbox\bgroup\map@readbody\egroup
+    \ifdim\pgf@picminx=16000pt\else
+      \advance\pgf@picminx by-1cm\advance\pgf@picmaxx by1cm%
+      \advance\pgf@picminy by-1cm\advance\pgf@picmaxy by1cm%
+      \setbox\map@xbox=\hbox{%
+        \vrule width0pt height\pgf@picmaxy depth-\pgf@picminy
+        \hskip-\pgf@picminx\box\map@xbox\hskip\pgf@picmaxx}%
+      \csname pgf@sys@pdf@check@resources\endcsname
+      \immediate\pdfxform resources {\csname pgf@sys@pdf@possible@resources\endcsname}\map@xbox
+      \setbox\map@xbox=\hbox{\pdfrefxform\pdflastxform}%
+      \wd\map@xbox=0pt\ht\map@xbox=0pt\dp\map@xbox=0pt
+      \hskip\pgf@picminx\box\map@xbox\hskip-\pgf@picminx
+    \fi
+  \endgroup}
 
 % Pfadbausteine im Cache
 \def\tgM#1 #2 {\pgfpathmoveto{\pgfqpoint{#1pt}{#2pt}}}
@@ -510,5 +802,126 @@
     \map@compute{runvalues}%
     \ifmap@valid\hhgym@inputhere{\map@texfile}\fi
   \endgroup}
+
+
+%--------------------------------------------------------------------------
+% Entwuerfe erklaert (ausserhalb einer Karte)
+%--------------------------------------------------------------------------
+% \mapProjectionSketch[<Optionen>]{<Entwurf>}: Konstruktionsskizze
+\newcommand\mapProjectionSketch[2][]{%
+  \begingroup
+    \map@opts{#1}\map@setlang
+    \ifx\map@o@style\@empty\else\map@regstyle{}\map@o@style\fi
+    \edef\map@params{projection='#2', language='\map@language', nobbox=true,
+      version='\map@version', ops={{'sketch',proj=\map@s{#2}\map@o@f}}}%
+    \edef\map@hash{\hhgym@mdfive\map@params}%
+    \map@compute{run}%
+    \ifpgfpicture\map@ownpicfalse\else\map@ownpictrue\tikzpicture\fi
+    \ifmap@valid\hhgym@inputhere{\map@texfile}\fi
+    \ifmap@ownpic\endtikzpicture\fi
+  \endgroup}
+% Steckbrief: Werte <Entwurf>-name, -class, -property, -inventor, -year,
+% -x, -y, -aux, -formula, -note, -surface (mit distortion: -mean-angle, -mean-area)
+\def\map@projload#1#2{% #1 Entwurf, #2 mit Verzerrung (true/false)
+  \map@setlang
+  \edef\map@tmp{map@val@#1@\map@language @#2}%
+  \expandafter\ifx\csname\map@tmp\endcsname\relax
+    \expandafter\gdef\csname\map@tmp\endcsname{}%
+    \begingroup
+      \edef\map@params{language='\map@language', ops={{'projinfo',proj=\map@s{#1},
+        name=[[#1-\map@language]]\ifx#2t,distortion=true\fi}}}%
+      \edef\map@hash{\hhgym@mdfive\map@params}%
+      \map@compute{runvalues}%
+      \ifmap@valid\hhgym@inputhere{\map@texfile}\fi
+    \endgroup
+  \fi}
+\newcommand\mapProjectionInfo[2]{\map@projload{#1}{f}\map@setlang
+  \mapValue{#1-\map@language-#2}}
+\newcommand\mapProjectionFormula[1]{\map@projload{#1}{f}\map@setlang
+  \mapValue{#1-\map@language-formula}}
+\newcommand\mapProjectionDistortion[2]{\map@projload{#1}{t}\map@setlang
+  \mapValue{#1-\map@language-mean-#2}}
+% Tabelle aller (oder ausgewaehlter) Entwuerfe
+\newcommand\mapProjectionTable[1][]{%
+  \begingroup
+    \map@opts{#1}\map@setlang
+    \edef\map@params{language='\map@language', ops={{'projtable',name='pt'\map@o@f}}}%
+    \edef\map@hash{\hhgym@mdfive\map@params}%
+    \map@compute{runvalues}%
+    \ifmap@valid\hhgym@inputhere{\map@texfile}\fi
+    \def\map@tmp{de}%
+    \small
+    \ifx\map@language\map@tmp
+      \def\map@th{\textbf{Schlüssel} & \textbf{Name} & \textbf{Art} & \textbf{Eigenschaft} & \textbf{Urheber}}%
+      \def\map@thd{ & \textbf{$\bar\omega$} & \textbf{$\Delta A$}}%
+    \else
+      \def\map@th{\textbf{Key} & \textbf{Name} & \textbf{Class} & \textbf{Property} & \textbf{Author}}%
+      \def\map@thd{ & \textbf{$\bar\omega$} & \textbf{$\Delta A$}}%
+    \fi
+    \ifnum\mapRawValue{pt}>0
+    \map@projtab
+    \fi
+  \endgroup}
+\def\map@projtab{%
+  \def\map@tmp{true}%
+  \edef\map@dd{\detokenize\expandafter{\map@o@f}}%
+  \edef\map@tmp{\noexpand\in@{\detokenize{distortion}}{\map@dd}}\map@tmp
+  \ifin@
+    \begin{tabular}{@{}>{\raggedright}p{0.17\linewidth}>{\raggedright}p{0.2\linewidth}>{\raggedright}p{0.14\linewidth}>{\raggedright}p{0.13\linewidth}>{\raggedright}p{0.16\linewidth}rr@{}}
+    \map@th\map@thd\\\hline
+    \mapValue{pt}
+    \end{tabular}%
+  \else
+    \begin{tabular}{@{}>{\raggedright}p{0.19\linewidth}>{\raggedright}p{0.24\linewidth}>{\raggedright}p{0.16\linewidth}>{\raggedright}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}@{}}
+    \map@th\\\hline
+    \mapValue{pt}
+    \end{tabular}%
+  \fi}
+% Steckbrief mit Skizze, Weltkarte mit Tissot-Ellipsen und Formeln
+\newsavebox\map@cardbox
+\newcommand\mapProjectionCard[2][]{%
+  \par\noindent
+  \begin{minipage}[t]{0.36\linewidth}\vspace{0pt}\centering
+    \sbox\map@cardbox{\mapProjectionSketch[radius=1.25cm,#1]{#2}}%
+    \ifdim\wd\map@cardbox>\linewidth
+      \resizebox{\linewidth}{!}{\usebox\map@cardbox}%
+    \else\usebox\map@cardbox\fi
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.6\linewidth}\vspace{0pt}\centering
+    \begin{mapscene}[projection=#2, width=\linewidth, center={0}{0}]
+      \mapOcean \mapLand[fill=map-land!85!black!15!white] \mapGrid[step=30]
+      \mapTissot[step=30, radius=5] \mapOutline
+    \end{mapscene}%
+  \end{minipage}\par\smallskip
+  \noindent{\bfseries\mapProjectionInfo{#2}{name}} (\mapProjectionInfo{#2}{class},
+  \mapProjectionInfo{#2}{property}%
+  \map@ifinfo{#2}{inventor}{; \mapProjectionInfo{#2}{inventor}%
+    \map@ifinfo{#2}{year}{ \mapProjectionInfo{#2}{year}}{}}{}).
+  \mapProjectionInfo{#2}{note}.
+  {\small\mapProjectionFormula{#2}}\par}
+\def\map@ifinfo#1#2#3#4{\map@projload{#1}{f}\map@setlang
+  \edef\map@tmp{\csname map@raw@#1-\map@language-#2\endcsname}%
+  \ifx\map@tmp\@empty#4\else#3\fi}
+
+%--------------------------------------------------------------------------
+% Animation (Paket animate): \mapAnimate[<Optionen>]{<n>}{<Variable>=<Start>+<Schritt>}{<Inhalt>}
+%--------------------------------------------------------------------------
+\pgfkeys{/map/anim/.is family, /map/anim,
+  fps/.store in=\map@afps, controls/.code={\def\map@actl{controls,}},
+  loop/.code={\def\map@aloop{loop,}}, palindrome/.code={\def\map@aloop{palindrome,}},
+  autoplay/.code={\def\map@aauto{autoplay,}}, options/.store in=\map@aopt}
+% <Variable> wie bei \multiframe: Name mit r (Dezimalzahl) oder i (ganze Zahl)
+% am Anfang, z. B. rLon=0+10; im Inhalt dann \rLon.
+\newcommand\mapAnimate[4][]{%
+  \@ifundefined{animateinline}{\PackageError{tikz-geo}{\string\mapAnimate\space braucht
+    \string\usepackage{animate}}{}}{%
+  \begingroup
+    \def\map@afps{6}\def\map@actl{}\def\map@aloop{}\def\map@aauto{}\def\map@aopt{}%
+    \pgfkeys{/map/anim,#1}%
+    \edef\map@tmp{\noexpand\begin{animateinline}[\map@actl\map@aloop\map@aauto\map@aopt]{\map@afps}}%
+    \map@tmp
+    \multiframe{#2}{#3}{#4}%
+    \end{animateinline}%
+  \endgroup}}
 
 \endinput
