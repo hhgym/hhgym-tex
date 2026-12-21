@@ -1,4 +1,4 @@
-# tikz-astro 0.11
+# tikz-astro 0.12
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -67,10 +67,17 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   (`\astroStar`); Modelle Masse-Leuchtkraft, Masse-Radius, Lebensdauer,
   Anfangsmassenfunktion, Lane-Emden (Polytropen), Supernovae Ia (Arnett)
   und II-P, Cepheiden, Entfernungsmodul
+- Bibliothek `lightcurves`: Transitlichtkurven mit Randverdunkelung,
+  Kontakten, Sekundärbedeckung und Phasenkurve (`\astrotransit`), Skizze
+  (`\astrotransitsketch`), Werte (`\astroTransit`), Bedeckungsveränderliche
+  (`\astroeclipsingbinary`), Radialgeschwindigkeit (`\astrorvcurve`),
+  Pulsationsveränderliche (`\astropulsation`), Masse-Radius von Planeten
+  (`\astroplanetmr`), schematische Transmissionsspektren
+  (`\astrotransmission`)
 
 ```latex
-\usepackage[sky,radiation,solarsystem,orbits,stars]{tikz-astro}
-% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits,stars}
+\usepackage[sky,radiation,solarsystem,orbits,stars,lightcurves]{tikz-astro}
+% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits,stars,lightcurves}
 ```
 
 Geplant: Bibliotheken stars, lightcurves, galaxies, cosmology,
