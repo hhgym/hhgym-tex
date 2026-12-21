@@ -1,0 +1,426 @@
+% Gemeinsamer Text (deutsch/englisch): Bibliotheken
+%======================================================================
+\section{\de{Bibliothek}\en{Library} shapes: \de{unrunde Kränze und Räder}\en{non-circular rings and wheels}}\label{sec:shapes}
+\de{Mit der Bibliothek \texttt{shapes} bekommen \cs{spirograph} und
+\cs{spirogear} zusätzliche Schlüssel. Der Umfang bleibt durch Zähnezahl und Modul
+festgelegt, nur die Form ändert sich; Zähne, Löcher, Momentaufnahmen und das
+automatische Schließen arbeiten wie bei runden Rädern.}
+\en{With the library \texttt{shapes}, \cs{spirograph} and \cs{spirogear} get
+additional keys. The perimeter is still given by the number of teeth and the
+module, only the shape changes; teeth, holes, snapshots and automatic closing
+work as for circular wheels.}
+\begin{hhgymTable}
+\hhgymHead{\de{Schlüssel}\en{Key}}{\de{Vorgabe}\en{Default}}{\de{Bedeutung}\en{Meaning}}
+\TOline{ring shape}{\de{Kreis}\en{circle}}{\de{Form des Kranzes (oder des festen Rads bei \texttt{outside})}\en{shape of the ring (or of the fixed wheel with \texttt{outside})}}
+\TOline{wheel shape}{\de{Kreis}\en{circle}}{\de{Form des rollenden Rads}\en{shape of the rolling wheel}}
+\TOline{shape}{\de{Kreis}\en{circle}}{\de{Form bei \cs{spirogear}}\en{shape for \cs{spirogear}}}
+\midrule
+\hhgymHead{\de{Form}\en{Shape}}{\de{Parameter}\en{Parameters}}{\de{Bedeutung}\en{Meaning}}
+\TOline{stadium}{ratio=2}{\de{Rennbahn; \texttt{ratio} = Länge : Breite}\en{racetrack; \texttt{ratio} = length : width}}
+\TOline{ellipse, oval}{ratio=1.5}{\de{Ellipse mit diesem Achsenverhältnis}\en{ellipse with this axis ratio}}
+\TOline{triangle, square}{rounding=0.4}{\de{abgerundetes Drei- und Viereck; \texttt{rounding} von 0 (spitz) bis 1 (Kreis)}\en{rounded triangle and square; \texttt{rounding} from 0 (sharp) to 1 (circle)}}
+\TOline{polygon}{sides=3, rounding=0.4}{\de{abgerundetes regelmäßiges Vieleck}\en{rounded regular polygon}}
+\TOline{reuleaux}{sides=3, rounding=0.3}{\de{Gleichdick mit ungerader Eckenzahl}\en{curve of constant width with an odd number of corners}}
+\TOline{wave}{lobes=3, amplitude=0.08}{\de{Kurvenscheibe $r=1+a\cos n\varphi$}\en{cam $r=1+a\cos n\varphi$}}
+\end{hhgymTable}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.45]
+  \spirograph[ring shape={stadium, ratio=1.8}, ring teeth=130,
+    wheel teeth=36, hole=1, snapshot=2.6]
+  \spirograph[ring shape={triangle, rounding=0.5}, ring teeth=120,
+    wheel teeth=32, show ring, rainbow, at={(16,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.48]
+  \spirograph[wheel shape={ellipse, ratio=1.5}, ring teeth=105,
+    wheel teeth=48, hole=0, snapshot=2.3, involute]
+  \spirograph[ring shape={ellipse, ratio=1.3}, ring teeth=110,
+    wheel shape={reuleaux, rounding=0.4}, wheel teeth=40,
+    snapshot=4, blue, at={(14.5,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+\de{Das Rad muss überall stärker gekrümmt sein als der Kranz. Ist das nicht der
+Fall, schreibt das Paket eine Warnung ins Log und zeichnet trotzdem. Dann hilft
+ein kleineres Rad oder ein größeres \texttt{rounding}. Mit \texttt{outside} und
+\texttt{rack} rollen unrunde Räder auch außen und auf der Zahnstange:}
+\en{The wheel must be more strongly curved than the ring everywhere. If it is
+not, the package writes a warning to the log and draws the picture anyway. A
+smaller wheel or a larger \texttt{rounding} helps. With \texttt{outside} and
+\texttt{rack}, non-circular wheels also roll outside and on a rack:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.42]
+  \spirograph[outside, ring shape={square, rounding=0.5},
+    ring teeth=60, wheel teeth=24, snapshot=1.6]
+  \spirograph[rack, wheel shape={square, rounding=0.4}, wheel teeth=40,
+    turns=1.4, show all, show circles, at={(9,-2)}]
+\end{tikzpicture}
+\end{tkzexample}
+\de{Bei runden Rädern sind weitergedrehte Kopien gedrehte Bilder derselben Kurve.
+Bei unrunden Formen entsteht jedes Mal eine andere Kurve; \texttt{copies} versetzt
+das Rad deshalb um \texttt{copy teeth} Zähne.}
+\en{For circular wheels, shifted copies are rotated images of the same curve. For
+non-circular shapes every shift gives a different curve; \texttt{copies}
+therefore shifts the wheel by \texttt{copy teeth} teeth.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spirograph[ring shape={stadium, ratio=1.7}, ring teeth=108,
+    wheel teeth=36, hole=1, copies=9, copy teeth=2, show ring,
+    line width=0.4pt, blue!70!black]
+  \foreach \f [count=\i from 0] in
+    {{square}, {reuleaux}, {{wave, lobes=5, amplitude=0.05}}}
+    {\spirogear[shape=\f, teeth=30, at={(10+3.8*\i,0)}]}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek}\en{Library} nested: \de{Räder in Rädern}\en{wheels in wheels}}\label{sec:nested}
+\hhgymMacroSection{spironested}
+\begin{NewMacroBox}{spironested}{\oarg{\de{Optionen}\en{options}}}
+\de{Im Kranz rollt ein Rad, das selbst innen verzahnt ist; darin rollt das
+nächste Rad und so weiter. Der Stift steckt im letzten Rad. Die übrigen Optionen
+(Kranz, Löcher, \texttt{copies}, \texttt{rainbow}, \dots) sind die von
+\cs{spirograph}.}
+\en{Inside the ring rolls a wheel that itself has internal teeth; in it rolls the
+next wheel, and so on. The pen is in the last wheel. All other options (ring,
+holes, \texttt{copies}, \texttt{rainbow}, \dots) are those of \cs{spirograph}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{wheels}{\{52, inner=42\}, \{16, rate=2\}}{\de{Liste der Räder von außen nach innen, jedes mit Zähnezahl und Angaben:}\en{list of wheels from outside to inside, each with its number of teeth and:}}
+\TOline{~~inner}{---}{\de{Zähne der Innenverzahnung; das nächste Rad rollt darin. Ohne \texttt{inner} rollt es außen an diesem Rad}\en{teeth of the internal toothing; the next wheel rolls in it. Without \texttt{inner} it rolls on the outside of this wheel}}
+\TOline{~~rate}{1}{\de{Umläufe in seinem Träger, während Rad 1 einmal im Kranz umläuft (Bruch oder negativ erlaubt)}\en{turns in its carrier while wheel 1 goes once around the ring (fractions and negative values allowed)}}
+\TOline{~~outside}{---}{\de{rollt außen am Vorgänger, auch wenn dieser \texttt{inner} hat}\en{rolls on the outside of its predecessor even if that has \texttt{inner}}}
+\TOline{show vectors}{false}{\de{die Kreisbewegungen als Streckenzug zeigen (Stil \texttt{vectors})}\en{show the circular motions as a chain of segments (style \texttt{vectors})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spironested[show all, turns=1.35]
+  \spironested[rainbow, line width=0.4pt, at={(12.5,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spironested[wheels={{40}, {20, rate=3}}, show all, show vectors,
+    turns=0.6]
+  \spironested[wheels={{60, inner=48}, {30, inner=24, rate=-2},
+    {10, rate=3}}, show all, turns=0.8, blue, at={(13.5,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+\de{Ein Rad, das außen an seinem Vorgänger rollt, ragt zeitweise über den Kranz
+hinaus; man muss es sich eine Ebene höher denken.}
+\en{A wheel that rolls on the outside of its predecessor extends beyond the ring at
+times; think of it as lying one layer higher.}
+
+\de{\cs{spirographRawValue}\{\texttt{turns}\} und \texttt{lobes} geben an, nach
+wie vielen Umläufen sich die Kurve schließt und welche Drehsymmetrie sie hat.}
+\en{\cs{spirographRawValue}\{\texttt{turns}\} and \texttt{lobes} tell after how
+many turns the curve closes and which rotational symmetry it has.}
+
+%======================================================================
+\section{\de{Bibliothek}\en{Library} rubberband: \de{Gummiband}\en{rubber band}}\label{sec:rubberband}
+\hhgymMacroSection{spirorubberband}
+\begin{NewMacroBox}{spirorubberband}{\oarg{\de{Optionen}\en{options}}}
+\de{Zwei Zahnräder greifen ineinander. Auf jedem sitzt ein Stab, dazwischen ist
+ein Gummiband gespannt; ein Stift an einer Stelle des Bands zeichnet. Das Bild
+ist eine Parallelprojektion, der Ursprung liegt in der Mitte zwischen den Achsen.}
+\en{Two gears mesh. Each carries a pin, a rubber band is stretched between them,
+and a pen at one place of the band draws. The picture is a parallel projection;
+the origin is midway between the axles.}
+\begin{hhgymTable}
+\OptHead
+\TOline{gears}{20,40}{\de{Zähnezahlen der beiden Räder}\en{numbers of teeth of the two gears}}
+\TOline{pins}{0.8,0.8}{\de{Abstand der Stäbe von der Achse, Vielfaches des Radius}\en{distance of the pins from the axle, multiple of the radius}}
+\TOline{pin angles}{180,0}{\de{Winkel der Stäbe am Anfang}\en{angles of the pins at the start}}
+\TOline{band position}{0.5}{\de{Stelle des Stifts auf dem Band: 0 beim ersten, 1 beim zweiten Stab}\en{place of the pen on the band: 0 at the first, 1 at the second pin}}
+\TOline{turns, progress}{auto, 1}{\de{Umdrehungen des ersten Rads; Anteil davon}\en{revolutions of the first gear; fraction of them}}
+\TOline{view}{\{-60\}\{40\}}{\de{Blickrichtung (Azimut, Höhe); \texttt{\{-90\}\{90\}} ist der Blick von oben}\en{viewing direction (azimuth, elevation); \texttt{\{-90\}\{90\}} is the view from above}}
+\TOline{gear height, pin height}{0.25, 1}{\de{Dicke der Räder, Höhe der Stäbe}\en{thickness of the gears, height of the pins}}
+\TOline{show gears, show band}{true}{\de{Räder; Stäbe, Band und Stift}\en{gears; pins, band and pen}}
+\TOline{show paper}{false}{\de{Zeichenblatt}\en{sheet of paper}}
+\midrule
+\hhgymHead{\de{Stile}\en{Styles}}{}{\texttt{gear a}, \texttt{gear b}, \texttt{gear side}, \texttt{axle}, \texttt{pin}, \texttt{pin head}, \texttt{band}, \texttt{pencil}, \texttt{paper}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \spirorubberband[turns=1.7]
+  \spirorubberband[gears={24,30}, pins={0.9,0.6}, progress=0.8,
+    view={-100}{55}, show paper, at={(6.5,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+\de{Von oben gesehen, einmal mit Rädern und einmal nur die Kurve:}
+\en{Seen from above, once with gears and once only the curve:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \spirorubberband[gears={20,28}, view={-90}{90}, blue]
+  \spirorubberband[gears={20,28}, view={-90}{90}, rainbow,
+    band position=0.35, show gears=false, show band=false, thick,
+    at={(5.5,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek}\en{Library} harmonograph: \de{Pendelfiguren}\en{pendulum figures}}\label{sec:harmonograph}
+\hhgymMacroSection{harmonograph}
+\begin{NewMacroBox}{harmonograph}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein Harmonograph zeichnet mit Pendeln, deren Schwingungen langsam abklingen.
+Jeder Schlüssel \texttt{pendulum …} fügt ein Pendel hinzu, seine vier Werte sind
+Amplitude, Frequenz, Phase (Grad) und Dämpfung:
+$x(t)=A\,\mathrm e^{-\delta t}\sin(2\pi f t+\varphi)$. Fehlende Werte sind 1, 1, 0
+und \texttt{damping}.}
+\en{A harmonograph draws with pendulums whose oscillations slowly decay. Every key
+\texttt{pendulum …} adds a pendulum; its four values are amplitude, frequency,
+phase (degrees) and damping:
+$x(t)=A\,\mathrm e^{-\delta t}\sin(2\pi f t+\varphi)$. Missing values are 1, 1, 0
+and \texttt{damping}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{pendulum x}{---}{\de{Pendel in $x$-Richtung, z.\,B. \texttt{\{2, 3, 90, 0.02\}}}\en{pendulum in the $x$ direction, e.\,g. \texttt{\{2, 3, 90, 0.02\}}}}
+\TOline{pendulum y}{---}{\de{Pendel in $y$-Richtung}\en{pendulum in the $y$ direction}}
+\TOline{pendulum rotary}{---}{\de{kreisendes Pendel (negative Frequenz: im Uhrzeigersinn)}\en{rotary pendulum (negative frequency: clockwise)}}
+\TOline{damping}{\de{0; 0.03 ohne Pendel}\en{0; 0.03 without pendulums}}{\de{Dämpfung $\delta$ der Pendel ohne eigenen Wert}\en{damping $\delta$ of pendulums without their own value}}
+\TOline{table rate}{0}{\de{Drehzahl des Zeichentischs}\en{rotation rate of the drawing table}}
+\TOline{time}{auto}{\de{Dauer; \texttt{auto}: bis die Amplitude auf 5\,\% gefallen ist, ohne Dämpfung bis zum Schließen}\en{duration; \texttt{auto}: until the amplitude has dropped to 5\,\%, without damping until the curve closes}}
+\TOline{fade, rainbow, progress}{}{\de{wie bei \cs{spirograph}}\en{as for \cs{spirograph}}}
+\TOline{show box}{false}{\de{Rahmen der größten Ausschläge}\en{frame of the maximum amplitudes}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Ohne Pendel zeichnet \cs{harmonograph} eine Beispielfigur. Reizvoll sind
+Frequenzen, die fast ein einfaches Verhältnis haben:}
+\en{Without pendulums, \cs{harmonograph} draws a sample figure. Frequencies that
+are almost in a simple ratio give the most attractive results:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.8]
+  \harmonograph[line width=0.25pt, blue!70!black]
+  \harmonograph[pendulum x={2,2,0,0.02}, pendulum y={2,3,90,0.02},
+    pendulum rotary={1,1.003,0,0.01}, time=60, fade,
+    line width=0.3pt, at={(7.5,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \harmonograph[pendulum rotary={1.6,1,0,0.03},
+    pendulum rotary={1.2,-3.005,0,0.03}, rainbow, line width=0.3pt]
+  \harmonograph[pendulum x={2.5,2,90,0.03}, pendulum y={1.5,2,0,0.03},
+    table rate=0.02, line width=0.3pt, teal, at={(6.5,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{lissajous}
+\begin{NewMacroBox}{lissajous}{\oarg{\de{Optionen}\en{options}}\marg{a}\marg{b}}
+\de{Lissajous-Figur $x=\frac w2\sin(2\pi at+\varphi)$, $y=\frac h2\sin(2\pi bt)$,
+auf Wunsch gedämpft und mit den beiden erzeugenden Kreisen.}
+\en{Lissajous figure $x=\frac w2\sin(2\pi at+\varphi)$,
+$y=\frac h2\sin(2\pi bt)$, optionally damped and with the two generating circles.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{a, b}{3, 2}{\de{Frequenzen in $x$- und $y$-Richtung}\en{frequencies in the $x$ and $y$ direction}}
+\midrule
+\OptHead
+\TOline{width, height}{4, 4}{\de{Breite $w$ und Höhe $h$}\en{width $w$ and height $h$}}
+\TOline{phase}{90}{\de{Phasenverschiebung $\varphi$ in Grad}\en{phase shift $\varphi$ in degrees}}
+\TOline{damping}{0}{\de{Dämpfung}\en{damping}}
+\TOline{show box}{false}{\de{umgebendes Rechteck}\en{surrounding rectangle}}
+\TOline{show construction}{false}{\de{Kreise oben und links mit Projektionslinien (Stile \texttt{construction}, \texttt{projector})}\en{circles above and on the left with projection lines (styles \texttt{construction}, \texttt{projector})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.8]
+  \lissajous[show construction, show box, progress=0.6, thick]{3}{2}
+  \lissajous[damping=0.1, rainbow, at={(5.2,2.6)}]{3}{4}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Dieselben Frequenzen mit verschiedenen Phasen:}
+\en{The same frequencies with different phases:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \p [count=\i from 0] in {0,15,30,45} {
+    \lissajous[width=2.4, height=2.4, phase=\p, blue, show box,
+      at={(3*\i,0)}]{1}{2}
+    \node at (3*\i,-1.6) {$\varphi=\p^\circ$};
+  }
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek}\en{Library} sphere: \de{Rollkurven auf der Kugel}\en{roulettes on the sphere}}\label{sec:sphere}
+\hhgymMacroSection{sphericaltrochoid}
+\begin{NewMacroBox}{sphericaltrochoid}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verhältnis}\en{ratio}}}
+\de{Auf der Kugel rollt ein Kreis an einem Breitenkreis um den Nordpol ab. Der
+Befehl steht in der Umgebung \texttt{spherescene} von \textsf{tikz-sphere} (wird
+von der Bibliothek geladen); Größe, Ansicht und verdeckte Linien stellt man dort
+ein. \meta{Verhältnis} ist das Verhältnis der beiden Kreisradien, zum Beispiel
+\texttt{8/3}: acht Bögen in drei Umläufen.}
+\en{On the sphere a circle rolls along a parallel around the north pole. The
+command is used inside the environment \texttt{spherescene} of
+\textsf{tikz-sphere} (loaded by the library), where size, view and hidden lines
+are set. \meta{ratio} is the ratio of the two circle radii, for example
+\texttt{8/3}: eight lobes in three turns.}
+\begin{hhgymTable}
+\OptHead
+\TOline{inside, outside}{inside}{\de{der Kreis rollt auf der Seite des Pols oder außen}\en{the circle rolls on the side of the pole or outside}}
+\TOline{base angle}{60}{\de{Winkelradius $\alpha$ des festen Kreises}\en{angular radius $\alpha$ of the fixed circle}}
+\TOline{inclination}{---}{\de{stattdessen: Winkel zwischen den Achsen der beiden Kreise}\en{instead: angle between the axes of the two circles}}
+\TOline{pen}{1}{\de{Winkelabstand des Stifts von der Radachse als Vielfaches von $\beta$}\en{angular distance of the pen from the wheel axis as a multiple of $\beta$}}
+\TOline{start, turns, progress}{0, auto, 1}{\de{Anfang, Umläufe, Anteil}\en{start, turns, fraction}}
+\TOline{show ring}{false}{\de{fester Kreis (Stil \texttt{base circle})}\en{fixed circle (style \texttt{base circle})}}
+\TOline{show wheel}{false}{\de{rollender Kreis (Stil \texttt{rolling circle})}\en{rolling circle (style \texttt{rolling circle})}}
+\TOline{show circles}{false}{\de{fester Kreis und Bahn der Radachse}\en{fixed circle and path of the wheel axis}}
+\TOline{show pen}{false}{\de{Stift und Arm}\en{pen and arm}}
+\TOline{rainbow}{0}{\de{wie bei \cs{spirograph}}\en{as for \cs{spirograph}}}
+\midrule
+\hhgymHead{\de{Werte}\en{Values}}{}{\texttt{lobes}, \texttt{turns}, \texttt{ratio}, \texttt{alpha}, \texttt{beta} \de{(Winkelradien in Grad)}\en{(angular radii in degrees)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{spherescene}[radius=2.6, view={20}{35}]
+  \sphericaltrochoid[outside, base angle=40, show all, show circles,
+    progress=0.95, thick]{4}
+\end{spherescene}\qquad
+\begin{spherescene}[radius=2.6, view={20}{50}]
+  \sphericaltrochoid[inclination=45, pen=0.7, show ring, rainbow,
+    thick]{8/3}
+\end{spherescene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek}\en{Library} animation: \de{Bildfolgen und Animationen}\en{film strips and animations}}\label{sec:animation}
+\de{Beide Befehle bekommen den Inhalt einer \texttt{tikzpicture}. Die Bibliothek
+setzt für jedes Bild \texttt{progress} und \texttt{fixed box}, sodass alle Bilder
+gleich groß sind. Das gilt für alle Befehle dieses Pakets; eigene Zusätze können
+den Fortschritt \cs{spiroprogress} (0 bis 1) und die Bildnummer \cs{spiroframe}
+benutzen.}
+\en{Both commands take the contents of a \texttt{tikzpicture}. For every picture
+the library sets \texttt{progress} and \texttt{fixed box}, so that all pictures
+have the same size. This works for all commands of this package; your own additions
+can use the progress \cs{spiroprogress} (0 to 1) and the picture number
+\cs{spiroframe}.}
+\hhgymMacroSection{spirographframes}
+\begin{NewMacroBox}{spirographframes}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bild}\en{picture}}}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{from, to}{0.1, 1}{\de{Fortschritt des ersten und letzten Bilds}\en{progress of the first and last picture}}
+\TOline{picture}{---}{\de{Optionen der \texttt{tikzpicture}, z.\,B. \texttt{\{scale=0.4\}}}\en{options of the \texttt{tikzpicture}, e.\,g. \texttt{\{scale=0.4\}}}}
+\TOline{options}{---}{\de{Voreinstellungen wie in \cs{spirographset}}\en{presets as in \cs{spirographset}}}
+\TOline{separator}{\cs{quad}}{\de{Abstand der Bilder}\en{space between pictures}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\spirographframes[picture={scale=0.3}]{\spirograph[show all]}
+\end{tkzexample}
+
+\hhgymMacroSection{spirographanimate}
+\begin{NewMacroBox}{spirographanimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bild}\en{picture}}}
+\de{Animation mit dem Paket \textsf{animate}; sie läuft in Adobe Acrobat und
+einigen anderen PDF-Betrachtern. Optionen wie oben, dazu:}
+\en{Animation with the package \textsf{animate}; it plays in Adobe Acrobat and some
+other PDF viewers. Options as above, and:}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{40}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Fortschritt des ersten und letzten Bilds}\en{progress of the first and last picture}}
+\TOline{fps}{12}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen der Umgebung \texttt{animateinline}}\en{options of the environment \texttt{animateinline}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\spirographanimate[frames=60, picture={scale=0.5}]
+  {\spirograph[ring teeth=60, wheel teeth=25, hole=1, show all]}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek}\en{Library} worksheet: \de{Aufgaben mit Lösung}\en{exercises with solutions}}\label{sec:worksheet}
+\de{Die Lösungen erscheinen farbig nach
+\cs{hhgymset}\{\texttt{solutions=true}\}; sonst stehen dort Lücken. Die Farbe heißt
+\texttt{spirosolutioncolor}. Die Beschriftung folgt der Dokumentsprache.}
+\en{Solutions appear in colour after \cs{hhgymset}\{\texttt{solutions=true}\};
+otherwise there are gaps. The colour is called \texttt{spirosolutioncolor}. The
+labels follow the document language.}
+\hhgymMacroSection{spirogcdtable}
+\begin{NewMacroBox}{spirogcdtable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Paare}\en{pairs}}}
+\de{Tabelle zu ggT, Umläufen und Bögen. \meta{Paare} ist eine Liste
+\texttt{\{\{96,36\},\{105,45\}\}}; ist sie leer, wählt das Paket Zähnezahlen des
+Spielzeugs zufällig aus.}
+\en{Table on gcd, turns and lobes. \meta{pairs} is a list
+\texttt{\{\{96,36\},\{105,45\}\}}; if it is empty, the package picks tooth numbers of
+the toy at random.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{ring, wheel, gcd, turns, lobes, spins}{\de{Spalten}\en{columns}}
+\TOline{given}{ring, wheel}{\de{gegebene Spalten; die anderen sind Lücken}\en{given columns; the others are gaps}}
+\TOline{count, seed}{5, 1}{\de{Zahl der Zufallsaufgaben, Startwert}\en{number of random exercises, seed}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\spirogcdtable[columns={ring,wheel,gcd,turns,lobes}]{{96,36},{105,45}}
+{\hhgymset{solutions=true}%
+ \spirogcdtable[columns={ring,wheel,gcd,turns,lobes}, count=2]{}}
+\end{tkzltxexample}
+\begin{center}\small
+\spirogcdtable[columns={ring,wheel,gcd,turns,lobes}]{{96,36},{105,45}}\par\medskip
+{\hhgymset{solutions=true}%
+ \spirogcdtable[columns={ring,wheel,gcd,turns,lobes}, count=2]{}}
+\end{center}
+
+\hhgymMacroSection{spiroeuclid}
+\begin{NewMacroBox}{spiroeuclid}{\oarg{\de{Optionen}\en{options}}\marg{$Z_1$}\marg{$Z_2$}}
+\de{Der euklidische Algorithmus für zwei Zähnezahlen, mit Bögen und Umläufen.}
+\en{The Euclidean algorithm for two numbers of teeth, with lobes and turns.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\spiroeuclid{105}{40} \qquad {\hhgymset{solutions=true}\spiroeuclid{105}{40}}
+\end{tkzltxexample}
+\begin{center}
+\spiroeuclid{105}{40}\qquad{\hhgymset{solutions=true}\spiroeuclid{105}{40}}
+\end{center}
+
+\hhgymMacroSection{spiropredict}
+\begin{NewMacroBox}{spiropredict}{\oarg{\de{Optionen}\en{options}}}
+\de{Wie geht die Kurve weiter? Gezeichnet werden Kranz, Rad und der Anfang der
+Kurve, der Rest nur als Lösung (Stil \texttt{solution curve}). Der Befehl steht in
+einer \texttt{tikzpicture} und kennt alle Optionen von \cs{spirograph}.}
+\en{How does the curve continue? Ring, wheel and the beginning of the curve are
+drawn, the rest only as the solution (style \texttt{solution curve}). The command is
+used inside a \texttt{tikzpicture} and knows all options of \cs{spirograph}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{cut}{0.15}{\de{gegebener Anteil der Kurve}\en{given fraction of the curve}}
+\TOline{question}{true}{\de{Frage nach Bögen und Umläufen unter dem Bild}\en{ask for lobes and turns below the picture}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spiropredict[ring teeth=96, wheel teeth=40, hole=1, blue]
+\end{tikzpicture}\qquad
+{\hhgymset{solutions=true}%
+\begin{tikzpicture}[scale=0.5]
+  \spiropredict[ring teeth=96, wheel teeth=40, hole=1, blue]
+\end{tikzpicture}}
+\end{tkzexample}
+
+\hhgymMacroSection{spiromatch}
+\begin{NewMacroBox}{spiromatch}{\oarg{\de{Optionen}\en{options}}\marg{\de{Räder}\en{gears}}}
+\de{Zuordnungsaufgabe: gemischte Bilder A, B, C, \dots{} und darunter die
+Zahnradpaare. \meta{Räder} ist eine Liste \texttt{\{\meta{Kranz},\meta{Rad},\meta{Loch}\}}
+oder leer (Zufall).}
+\en{Matching exercise: shuffled pictures A, B, C, \dots{} and the pairs of gears
+below. \meta{gears} is a list \texttt{\{\meta{ring},\meta{wheel},\meta{hole}\}} or
+empty (random).}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns per row}{3}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{picture}{scale=0.35}{\de{Optionen der Bilder}\en{options of the pictures}}
+\TOline{count, seed}{5, 1}{\de{Zahl der Zufallsaufgaben; Startwert, auch für die Reihenfolge}\en{number of random exercises; seed, also for the order}}
+\TOline{\meta{TikZ}}{}{\de{Aussehen der Kurven}\en{appearance of the curves}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\hhgymset{solutions=true}
+\spiromatch[blue, thick]{{96,36,0},{96,60,1},{105,45,3}}
+\end{tkzltxexample}
+\begin{center}
+{\hhgymset{solutions=true}\spiromatch[blue, thick]{{96,36,0},{96,60,1},{105,45,3}}}
+\end{center}

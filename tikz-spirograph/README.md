@@ -1,20 +1,37 @@
-# tikz-spirograph 0.1
+# tikz-spirograph 0.2
 
 Spirograph-Kurven mit TikZ: Ein Zahnrad mit Löchern rollt innen in einem
 Zahnkranz (Hypotrochoide), außen an einem Zahnrad (Epitrochoide) oder auf
-einer Zahnstange (Trochoide); der Stift im gewählten Loch zeichnet die Kurve.
-Zahnräder mit Zähnen, Löchern, Stift und Hilfskreisen, Momentaufnahmen,
-automatisches Schließen (ggT der Zähnezahlen), mehrere Löcher, gedrehte
-Kopien, Regenbogenfarben, Kennzahlen; \trochoid für beliebige Radien,
-\spirogear für einzelne Zahnräder. Neufassung der Ideen von pst-spirograph,
-ohne PSTricks-Code und -Namen.
+einer Zahnstange (Trochoide), oder der Kranz rollt um ein festes Rad; der Stift
+im gewählten Loch oder auf einem Arm zeichnet die Kurve.
 
-Übersetzen: lualatex, oder pdflatex -shell-escape (rechnet über texlua;
-die Ergebnisse stehen danach in \jobname.hhlc, spätere Läufe ohne
-Änderungen brauchen kein -shell-escape mehr). Gerechnet wird nur noch in
-tikz-spirograph.lua. Benötigt TikZ und hhgym-base.
+- `\spirograph`: Zahnräder (Trapez- oder Evolventenzähne), Löcher, Stift,
+  Hilfskreise, Momentaufnahmen, automatisches Schließen über den ggT, Kopien,
+  Regenbogenfarben, Kennzahlen (`\spirographValue`)
+- `\trochoid` für beliebige Radien, `\spirogear` für einzelne Zahnräder
 
-Dateien: tikz-spirograph.sty, tikz-spirograph.lua,
-tikz-spirograph-doc-de.tex/.pdf (deutsch), tikz-spirograph-doc-en.tex/.pdf
-(englisch), hhgym-doc.sty (nur für die Doku).
+| Bibliothek | Inhalt |
+|---|---|
+| `shapes` | unrunde Kränze und Räder: Rennbahn, Ellipse, Dreieck, Viereck, Vieleck, Gleichdick, Welle |
+| `nested` | `\spironested`: Räder in Rädern |
+| `rubberband` | `\spirorubberband`: Gummiband zwischen zwei Zahnrädern in 3D |
+| `harmonograph` | `\harmonograph`, `\lissajous`: Pendelfiguren mit Dämpfung |
+| `sphere` | `\sphericaltrochoid`: Rollkurven auf der Kugel (mit tikz-sphere) |
+| `animation` | `\spirographframes`, `\spirographanimate` (mit animate) |
+| `worksheet` | `\spirogcdtable`, `\spiroeuclid`, `\spiropredict`, `\spiromatch`: Aufgaben mit umschaltbarer Lösung |
+
+```latex
+\usepackage[shapes,harmonograph]{tikz-spirograph} % oder \usetikzspirographlibrary{…}
+```
+
+Neufassung der Ideen von pst-spirograph und pst-sphericaltrochoid, ohne
+PSTricks-Code und -Namen.
+
+Übersetzen: `lualatex` oder `pdflatex -shell-escape`. Jedes Bild wird in
+`\jobname-sp<n>.tex` zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`. Benötigt TikZ und `hhgym-base`.
+
+Doku: `tikz-spirograph-doc-de.pdf` (deutsch), `tikz-spirograph-doc-en.pdf`
+(englisch); gemeinsame Teile in `tikz-spirograph-doc-core/-libs/-math.tex`.
+
 Lizenz: LPPL 1.3c oder später.
