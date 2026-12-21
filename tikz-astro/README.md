@@ -1,4 +1,4 @@
-# tikz-astro 0.14
+# tikz-astro 0.15
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -92,13 +92,18 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   Masse-Radius-Diagramm für Neutronensterne (TOV, Zustandsgleichungen SLy,
   APR4, MPA1, H4, WFF1, MS1) und Weiße Zwerge (`\astromassradius`),
   effektives Potential (`\astroeffpotential`), Werte (`\astroCompact`)
+- Bibliothek `solar`: Fleckenzyklus (`\astrosunspots`),
+  Schmetterlingsdiagramm (`\astrobutterfly`), differentielle Rotation
+  (`\astrodiffrotation`, `\astrodiffrotationdisk`), Randverdunkelung
+  (`\astrolimbdarkening`, `\astrolimbdisk`), Sonnenwind nach Parker
+  (`\astroparker`) und Parker-Spirale (`\astroparkerspiral`), Werte
+  (`\astroSolar`)
 
 ```latex
-\usepackage[sky,radiation,solarsystem,orbits,stars,lightcurves,galaxies,cosmology,compact]{tikz-astro}
-% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits,stars,lightcurves,galaxies,cosmology,compact}
+\usepackage[sky,radiation,solarsystem,orbits,stars,lightcurves,galaxies,cosmology,compact,solar]{tikz-astro}
+% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits,stars,lightcurves,galaxies,cosmology,compact,solar}
 ```
 
-Geplant: Bibliothek solar.
 
 Braucht hhgym-base (Ordner `../hhgym-base`), pgfplots, siunitx; die
 Bibliothek sky zusätzlich tikz-sphere (`../tikz-sphere`), die Bibliothek
