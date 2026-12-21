@@ -12,6 +12,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 |---|---|---|---|---|
 | [tikz-astro](tikz-astro/) | 0.15 | Astronomie und Astrophysik: Konstanten und Einheiten, Modellkurven und Messdaten mit pgfplots, Anpassung an Messwerte; Bibliotheken `sky` (Himmelskugel, früher tikz-eqhz; Beobachtungsplanung nach STARALT, Sternkarte, Sonnenstandsdiagramm, Zeitgleichung, Tageslänge), `radiation` (Planck-Kurven, Linienprofile, Spektren mit Quasar-Vorlage und Absorptionssystemen, Farbbänder) `solarsystem` (Sonnensystem für ein beliebiges Datum mit Kleinkörpern, Mond, Finsternissen, Ereignissen, Jupiter- und Saturnmonden, Finsterniskarten auf tikz-geo, Jahreszeiten, Animation; früher tikz-solarsystem), `orbits` (Kepler-Bahnen, Potentiale, Hohmann, Roche, Lagrange), `stars` (HR-Diagramm, Pulsare, Sternmodelle), `lightcurves` (Transits, Bedeckungsveränderliche, Radialgeschwindigkeit, Exoplaneten), `galaxies` (Rotationskurven, Dichteprofile, Sérsic, BPT, Jeans) `cosmology` (Friedmann-Modelle, Entfernungen, Hubble-Diagramm), `compact` (Gravitationslinsen, Gravitationswellen, Neutronensterne und Weiße Zwerge) und `solar` (Fleckenzyklus, Schmetterlingsdiagramm, Rotation, Randverdunkelung, Sonnenwind) | pst-eqhz (sky), pst-solarsystem (solarsystem) | hhgym-base, pgfplots, siunitx; sky: tikz-sphere; radiation: pgf-spectra |
 | [tikz-conics](tikz-conics/) | 0.1 | Kegelschnitte und Quadriken, ebene Schnitte, Dandelin-Kugeln | pst-hyperboloid, pst-ellipsoid | hhgym-base |
+| [tikz-curves](tikz-curves/) | 0.1 | Ebene Kurven und Raumkurven: explizit, parametrisch, polar, implizit, komplex; Katalog mit über 50 benannten Kurven; Evolute, Evolvente, Parallel- und Fußpunktkurve, Kaustik, Hüllkurven, Inversion; Krümmung, Bogenlänge, besondere Punkte; Kurvenscharen, Orthogonaltrajektorien; Bibliotheken `roulettes` (Rollkurven), `linkages` (Gelenkgetriebe), `bezier` (Bézierkurven, de Casteljau) und `space` (Raumkurven, Frenet-Dreibein) | – | hhgym-base |
 | [tikz-descriptive](tikz-descriptive/) | 0.1 | Darstellende Geometrie: Zwei-/Dreitafelbild, Axonometrie, Schnitte (nur LuaLaTeX) | – | hhgym-base, luadraw, optional tikz-solids |
 | [tikz-fieldlines](tikz-fieldlines/) | 0.2 | Feldlinien, Äquipotentiallinien, Vektorpfeile für elektrische, magnetische und Gravitationsfelder in 2D und 3D | pst-electricfield, pst-magneticfield | hhgym-base, optional luadraw |
 | [tikz-fractal](tikz-fractal/) | 0.1 | Fraktale: Mandelbrot- und Julia-Mengen, IFS, L-Systeme u. a. | pst-fractal | hhgym-base |
@@ -64,10 +65,10 @@ TEXINPUTS=/pfad/zu/tikz-hhgym//: LUAINPUTS=/pfad/zu/tikz-hhgym//: lualatex datei
 
 - Werte: `\<präfix>Value{…}` gibt formatiert aus (meist mit optionalem Zahlformat), `\<präfix>RawValue{…}` die rohe Zahl
   (`\geoValue`, `\conicValue`, `\dgValue`, `\solidValue`, `\mapValue`, `\fractalValue`,
-  `\solarValue`, `\spirographValue`, `\flValue`, jeweils mit `…RawValue`).
+  `\solarValue`, `\spirographValue`, `\flValue`, `\curveValue`, jeweils mit `…RawValue`).
 - Rechenausdrücke in Optionen: Winkelfunktionen (`sin`, `cos`, `tan`, `asin`, `atan` …) rechnen in allen
   Paketen in Grad wie TikZ; `rad(x)` und `deg(x)` rechnen um.
-- Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`),
+- Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`, `spacecurvescene`),
   Voreinstellungen mit `\<paket>set`.
 - `\hhgymset{language=auto|de|en, solutions=true|false, print=color|bw}` gilt für alle Pakete:
   `language=auto` folgt babel, `solutions` schaltet Lösungen (`\hhgymIfSolutions{mit}{ohne}`),
