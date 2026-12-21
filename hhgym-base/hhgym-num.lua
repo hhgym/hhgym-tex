@@ -746,7 +746,7 @@ function N.lmfit(f, xs, ys, sig, p0, opts)
   local function jac(q)
     local J = {}
     for k = 1, np do
-      local h = 1e-6 * math.max(abs(q[k]), 1e-8)
+      local h = 1e-6 * math.max(abs(q[k]), opts.hfloor or 1e-8)
       local qp, qm = { table.unpack(q) }, { table.unpack(q) }
       qp[k], qm[k] = q[k] + h, q[k] - h
       for i = 1, n do

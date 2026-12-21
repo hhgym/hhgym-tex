@@ -353,7 +353,10 @@ local function runfit(R, name, refs)
   local p0, scale = {}, {}
   for i, n in ipairs(free) do
     local v = Pm[n]
-    scale[i] = (v ~= 0) and math.abs(v) or 1
+    -- Skala: Startwert, bei 0 die Einheit des Parameters (z. B. 1 d fuer t0 = 0 d)
+    local pu = m.params[m.pindex[n]] and m.params[m.pindex[n]].unit
+    local uf = pu and U.parse(pu) and U.parse(pu).f or 1
+    scale[i] = (v ~= 0) and math.abs(v) or uf
     p0[i] = v / scale[i]
   end
   local f = function(x, q)
@@ -362,7 +365,7 @@ local function runfit(R, name, refs)
     for i, n in ipairs(free) do Q[n] = q[i] * scale[i] end
     return m.f(x, Q)
   end
-  local res = N.lmfit(f, xs, ys, useerr and sig or nil, p0)
+  local res = N.lmfit(f, xs, ys, useerr and sig or nil, p0, { hfloor = 1e-2 })
   local out = { model = m, P = {}, err = {}, chi2 = res.chi2, redchi2 = res.redchi2,
     dof = res.dof, n = #xs, converged = res.converged, weighted = useerr }
   for k, v in pairs(Pm) do out.P[k] = v end
@@ -1072,6 +1075,8 @@ require('tikz-astro-observe')(A, { err = err, warn = warn, num = num, qty = qty,
 require('tikz-astro-sun')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 require('tikz-astro-stars')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry, buildobj = buildobj })
 require('tikz-astro-lightcurves')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
+require('tikz-astro-galaxies')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
+require('tikz-astro-cosmology')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 
 function A.models()
   return table.concat(Mo.names(), ", ")

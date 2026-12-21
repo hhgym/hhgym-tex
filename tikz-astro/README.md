@@ -1,4 +1,4 @@
-# tikz-astro 0.12
+# tikz-astro 0.13
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -74,14 +74,25 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   Pulsationsveränderliche (`\astropulsation`), Masse-Radius von Planeten
   (`\astroplanetmr`), schematische Transmissionsspektren
   (`\astrotransmission`)
+- Bibliothek `galaxies`: Rotationskurven aus Bulge, Scheibe, Gas und Halo
+  (`\astrorotationcurve`, Vorgabe Milchstraße), Dichteprofile NFW, Einasto,
+  Burkert, pseudo-isotherm, SIS, Hernquist, Plummer, Jaffe
+  (`\astrodensityprofiles`), Sérsic-Profile (`\astrosersic`),
+  BPT-Diagramme (`\astrobpt`), Jeans-Diagramm (`\astrojeans`), Werte
+  (`\astroGalaxy`); Modelle Schechter, Tully-Fisher, Faber-Jackson
+- Bibliothek `cosmology`: Friedmann-Modelle (Planck 2018, Einstein-de
+  Sitter, offen, geschlossen, de Sitter, Milne, eigene mit w), Skalenfaktor
+  (`\astroscalefactor`), Entfernungsmaße (`\astrodistances`),
+  Hubble-Diagramm (`\astrohubblediagram`), Dichteentwicklung
+  (`\astrodensities`), Abbremsparameter (`\astrodeceleration`), Werte
+  (`\astroCosmo`)
 
 ```latex
-\usepackage[sky,radiation,solarsystem,orbits,stars,lightcurves]{tikz-astro}
-% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits,stars,lightcurves}
+\usepackage[sky,radiation,solarsystem,orbits,stars,lightcurves,galaxies,cosmology]{tikz-astro}
+% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits,stars,lightcurves,galaxies,cosmology}
 ```
 
-Geplant: Bibliotheken stars, lightcurves, galaxies, cosmology,
-compact, solar.
+Geplant: Bibliotheken compact, solar.
 
 Braucht hhgym-base (Ordner `../hhgym-base`), pgfplots, siunitx; die
 Bibliothek sky zusätzlich tikz-sphere (`../tikz-sphere`), die Bibliothek
