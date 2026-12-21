@@ -1,7 +1,7 @@
-# tikz-solids 0.1
+# tikz-solids 0.2
 
-Räumliche Körper mit TikZ und luadraw, in der Art von pst-solides3d, aber
-ohne PSTricks-Code und ohne PSTricks-Namen.
+Räumliche Körper mit TikZ und luadraw, in der Art von pst-solides3d,
+pst-shell und pst-rubans, aber ohne PSTricks-Code und ohne PSTricks-Namen.
 
 - Umgebung `solidscene` (Blickrichtung, Zentralprojektion, Licht mit
   Lambert-Schattierung und Glanzlicht, verdeckte Kanten gestrichelt/aus).
@@ -22,6 +22,21 @@ ohne PSTricks-Code und ohne PSTricks-Namen.
 - `\solidNet`: Netze mit Klebelaschen, Faltlinien, Nummern.
 - `\solidRawValue`/`\solidValue`: Ecken, Kanten, Flächen, Euler, Oberfläche,
   Volumen.
+- Szene: Schrägbild auf Karopapier, mehrere farbige Lichter, Schraffur für
+  den Schwarzweißdruck, Objekte nur in Aufgabe oder nur in Lösung.
+- Schnitte auch durch nicht konvexe und durchbohrte Körper.
+- Bibliotheken (`\usepackage[boolean,measure]{tikz-solids}`, `all` für alle):
+  - `boolean`: Vereinigung, Differenz, Durchschnitt (`\solidCombine`),
+    Durchdringungskurven, durchbohrter Würfel, Steinmetz-Körper.
+  - `polyhedra`: 92 Johnson-Körper, catalanische Körper, Kepler-Poinsot-Sterne,
+    Verbundkörper, Zonoeder, Császár, Szilassi, Würfelgebäude, konvexe Hülle.
+  - `surfaces`: Quadriken, Möbiusband, Kleinsche Flasche, Minimalflächen,
+    Knoten, Federn, Oloid; Kurven, Gradnetz und Großkreise auf Flächen.
+  - `textures`: Text und Bilder auf ebenen und gekrümmten Flächen.
+  - `shells`: Muscheln und Schneckenhäuser; `ribbons`: Bänder, Doppelhelix.
+  - `measure`: Längen, Winkel, Flächenwinkel, Höhen, Neigung, Diagonalen.
+  - `worksheet`: Ansichten, Baupläne, Würfelnetze und Netz-Rätsel mit Lösungen.
+  - `animation`: Animationen (Paket animate) und Filmstreifen.
 - Lua-Schnittstelle `require('tikz-solids')` für eigene luadraw-Grafiken.
 
 Übersetzen: nur `lualatex`. Benötigt luadraw ab Version 3.8
@@ -32,9 +47,10 @@ und nur bei Änderungen neu berechnet; Paketoption `recompute` erzwingt das.
 Kleine Szenen zeichnet luadraw exakt, große (über 400 Flächen) ein schneller
 eigener Maleralgorithmus.
 
-Dateien: tikz-solids.sty, tikz-solids.lua, Doku deutsch
+Dateien: tikz-solids.sty, tikz-solids.lua, je Bibliothek
+tikzsolidslibrary<name>.code.tex (meist mit tikz-solids-<name>.lua), Doku deutsch
 (tikz-solids-doc-de.tex/.pdf) und englisch (tikz-solids-doc-en.tex/.pdf) mit
-gemeinsamem Inhalt tikz-solids-doc-body.tex, Titelseite
+gemeinsamem Inhalt tikz-solids-doc-body.tex und tikz-solids-doc-libs.tex, Titelseite
 tikz-solids-doc-title.tex und Titelbild tikz-solids-doc-titlepic.tex,
 hhgym-doc.sty (nur für die Doku).
 

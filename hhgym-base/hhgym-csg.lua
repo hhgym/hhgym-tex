@@ -8,6 +8,9 @@
 --   above, below = CSG.halves(A, p, n) -- Teile auf der Seite von n / Gegenseite
 --   R = CSG.halfspace(A, {nx,ny,nz}, c) -- Teil mit n.p <= c, Schnittflaeche src = 0,
 --                                      -- R.section = ihre Gebiete (regions)
+--   P = CSG.hull(points)               -- konvexe Huelle (ebene Flaechen zusammengefasst)
+--   P = CSG.outer(A[, center])         -- aeussere Flaeche eines sternfoermigen Koerpers,
+--                                      -- dessen Flaechen sich durchdringen (Sternkoerper)
 --   list = CSG.convexparts(points)     -- ebenes Vieleck in konvexe Stuecke
 -- Polyeder: {vertices = {{x=,y=,z=},...}, facets = {{i,j,k,...},...}}, Flaechen
 -- nach aussen orientiert, eben, einfach (duerfen nicht konvex sein).
@@ -847,6 +850,172 @@ function CSG.curves(P, Q, opt)
   local A, B = prepare(P), prepare(Q)
   local e = ((opt or {}).eps or 1e-7) * math.max(boxsize(A.box), boxsize(B.box), 1e-9)
   return chain(intersectfaces(A, B, e, false), e)
+end
+
+-- aeussere Flaeche: alle Flaechen untereinander schneiden, vom Mittelpunkt aus nur
+-- die jeweils aeussersten Gebiete behalten; face[f] = Nummer der Ausgangsflaeche
+function CSG.outer(P, center, opt)
+  local S = prepare(P)
+  local b = S.box
+  local size = boxsize(b)
+  local e = ((opt or {}).eps or 1e-7) * size
+  local c = center or { x = (b[1] + b[2]) / 2, y = (b[3] + b[4]) / 2, z = (b[5] + b[6]) / 2 }
+  for i = 1, #S.faces do
+    intersectfaces({ faces = { S.faces[i] } }, { faces = { table.unpack(S.faces, i + 1) }, box = b }, e, true)
+  end
+  local V, weld = welder(e)
+  local R = { vertices = V, facets = {}, src = {}, face = {} }
+  for i, F in ipairs(S.faces) do
+    for _, r in ipairs(regions(F, e)) do
+      local T = pieces(r, F)
+      local x, y = r.sample and r.sample[1], r.sample and r.sample[2]
+      if #T > 0 and inpoly(F.q, x, y, e) > 0 then
+        local p = { x = x * F.u.x + y * F.v.x + F.d * F.n.x, y = x * F.u.y + y * F.v.y + F.d * F.n.y,
+          z = x * F.u.z + y * F.v.z + F.d * F.n.z }
+        local w = sub(p, c)
+        local free = true
+        for j, G in ipairs(S.faces) do
+          if j ~= i then
+            local dn = dot(w, G.n)
+            if abs(dn) > 1e-12 * size then
+              local t = (G.d - dot(c, G.n)) / dn
+              -- weiter aussen, oder in derselben Ebene (dann zaehlt nur eine Flaeche)
+              if t > 1 + 1e-6 or (j < i and t > 1 - 1e-6 and abs(dot(F.n, G.n)) > 1 - 1e-9) then
+                local q = { x = c.x + t * w.x, y = c.y + t * w.y, z = c.z + t * w.z }
+                if inpoly(G.q, dot(q, G.u), dot(q, G.v), e) >= 0 then free = false break end
+              end
+            end
+          end
+        end
+        if free then
+          local flip = dot(w, F.n) < 0
+          for _, t in ipairs(T) do
+            local f = {}
+            for m = 1, #t do
+              local id = weld(t[flip and #t + 1 - m or m][3])
+              if f[#f] ~= id then f[#f + 1] = id end
+            end
+            while #f > 1 and f[1] == f[#f] do f[#f] = nil end
+            if #f >= 3 then
+              R.facets[#R.facets + 1] = f
+              R.src[#R.facets] = 1; R.face[#R.facets] = F.id
+            end
+          end
+        end
+      end
+    end
+  end
+  fixjunctions(R, e)
+  return CSG.analyse(R)
+end
+
+-- konvexe Huelle: schrittweise mit leicht verschobenen Punkten (keine Sonderfaelle),
+-- danach koplanare Dreiecke der echten Punkte zusammenfassen
+function CSG.hull(pts, opt)
+  local P = {}
+  local b = { huge, -huge, huge, -huge, huge, -huge }
+  for _, p in ipairs(pts) do
+    b[1] = math.min(b[1], p.x); b[2] = math.max(b[2], p.x); b[3] = math.min(b[3], p.y)
+    b[4] = math.max(b[4], p.y); b[5] = math.min(b[5], p.z); b[6] = math.max(b[6], p.z)
+  end
+  local size = boxsize(b)
+  -- doppelte Punkte weglassen
+  local V, weld = welder(1e-7 * size)
+  for _, p in ipairs(pts) do weld(p) end
+  local n = #V
+  local seed = 12345
+  local function rnd() seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 - 0.5 end
+  for i, p in ipairs(V) do
+    local d = 2e-7 * size
+    P[i] = { x = p.x + d * rnd(), y = p.y + d * rnd(), z = p.z + d * rnd() }
+  end
+  -- Anfangstetraeder
+  local function far(f) local k, m = 1, -1; for i = 1, n do local h = f(P[i]); if h > m then k, m = i, h end end return k, m end
+  local a = far(function(p) return -p.x end)
+  local c = far(function(p) local d = sub(p, P[a]) return dot(d, d) end)
+  local u = unit(sub(P[c], P[a]))
+  local d = far(function(p) local w = cross(sub(p, P[a]), u) return dot(w, w) end)
+  local nn = unit(cross(sub(P[c], P[a]), sub(P[d], P[a])))
+  local g, h = far(function(p) return abs(dot(sub(p, P[a]), nn)) end)
+  if h < 1e-5 * size then error("hhgym-csg: hull of coplanar points") end
+  local F = {}
+  local mid = { x = (P[a].x + P[c].x + P[d].x + P[g].x) / 4, y = (P[a].y + P[c].y + P[d].y + P[g].y) / 4,
+    z = (P[a].z + P[c].z + P[d].z + P[g].z) / 4 }
+  local function face(i, j, k)
+    local m = cross(sub(P[j], P[i]), sub(P[k], P[i]))
+    local o = dot(m, P[i])
+    if dot(m, mid) > o then i, j = j, i; m = { x = -m.x, y = -m.y, z = -m.z }; o = -o end
+    F[#F + 1] = { i, j, k, n = m, d = o }
+  end
+  face(a, c, d); face(a, c, g); face(a, d, g); face(c, d, g)
+  for i = 1, n do
+    if i ~= a and i ~= c and i ~= d and i ~= g then
+      local keep, E, any = {}, {}, false
+      for _, f in ipairs(F) do
+        if dot(f.n, P[i]) > f.d then
+          any = true
+          for k = 1, 3 do E[f[k] * 1048576 + f[k % 3 + 1]] = { f[k], f[k % 3 + 1] } end
+        else keep[#keep + 1] = f end
+      end
+      if any then
+        F = keep
+        local L = {}
+        for k, x in pairs(E) do if not E[x[2] * 1048576 + x[1]] then L[#L + 1] = x end end
+        table.sort(L, function(p, q) return p[1] < q[1] end)
+        for _, x in ipairs(L) do face(x[1], x[2], i) end
+      end
+    end
+  end
+  -- zusammenfassen: Dreiecke, deren Punkte alle in der Ebene des groessten Nachbarn liegen
+  local tol = (opt and opt.eps or 1e-5) * size
+  table.sort(F, function(p, q) return dot(p.n, p.n) > dot(q.n, q.n) end)
+  local byedge = {}
+  for i, f in ipairs(F) do for k = 1, 3 do byedge[f[k] * 1048576 + f[k % 3 + 1]] = i end end
+  local grp, facets = {}, {}
+  for i, f in ipairs(F) do
+    if not grp[i] then
+      grp[i] = i
+      local m = unit(cross(sub(V[f[2]], V[f[1]]), sub(V[f[3]], V[f[1]])))
+      local o = dot(m, V[f[1]])
+      local st, nxt = { i }, {}
+      local mem = {}
+      while #st > 0 do
+        local j = table.remove(st)
+        mem[#mem + 1] = j
+        for k = 1, 3 do
+          local q = byedge[F[j][k % 3 + 1] * 1048576 + F[j][k]]
+          if q and not grp[q] then
+            local ok = true
+            for l = 1, 3 do if abs(dot(m, V[F[q][l]]) - o) > tol then ok = false end end
+            if ok then grp[q] = i; st[#st + 1] = q end
+          end
+        end
+      end
+      for _, j in ipairs(mem) do for k = 1, 3 do
+        local q = byedge[F[j][k % 3 + 1] * 1048576 + F[j][k]]
+        if grp[q] ~= i then nxt[F[j][k]] = F[j][k % 3 + 1] end
+      end end
+      local s = next(nxt)
+      for k in pairs(nxt) do if k < s then s = k end end
+      local L, k = {}, s
+      repeat L[#L + 1] = k; k = nxt[k] until k == s or not k or #L > n
+      -- Punkte auf geraden Kanten weglassen
+      local G = {}
+      for q = 1, #L do
+        local x, y, z = V[L[(q - 2) % #L + 1]], V[L[q]], V[L[q % #L + 1]]
+        local w = cross(unit(sub(y, x)), unit(sub(z, y)))
+        if dot(w, w) > 1e-10 then G[#G + 1] = L[q] end
+      end
+      if #G >= 3 then facets[#facets + 1] = G end
+    end
+  end
+  -- nur benutzte Punkte
+  local id, W = {}, {}
+  for _, f in ipairs(facets) do for k, i in ipairs(f) do
+    if not id[i] then W[#W + 1] = V[i]; id[i] = #W end
+    f[k] = id[i]
+  end end
+  return { vertices = W, facets = facets }
 end
 
 -- Quader als Halbraum auf der Seite von n

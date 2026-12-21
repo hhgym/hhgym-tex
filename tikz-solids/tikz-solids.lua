@@ -19,7 +19,10 @@ local Zc = cpx.Z
 local poly = require 'luadraw_polyhedrons'
 pcall(require, 'luadraw_cvx_polyhedra_nets')
 
-local S = {version = '0.1'}
+local S = {version = '0.2'}
+local CSG = require 'hhgym-csg'
+CSG.point = function(x, y, z) return M(x, y, z) end
+S.CSG = CSG
 S.values = {}      -- Werte je Koerpername
 S.points = {}      -- benannte Punkte (global ueber das Dokument)
 S.registry = {}    -- benannte Koerper (fuer Netze ausserhalb der Szene)
@@ -91,9 +94,14 @@ S.splitlist = splitlist
 local stripbraces = K.stripbraces
 S.stripbraces = stripbraces
 
+-- Schluessel ohne Gross-/Kleinschreibung; einzelne Grossbuchstaben (R=..., A=...)
+-- bleiben von den kleinen verschieden
 local function normkey(k)
-  return (trim(k):lower():gsub("%s+", " "))
+  k = trim(k)
+  if k:match("^%u$") then return k end
+  return (k:lower():gsub("%s+", " "))
 end
+S.normkey = normkey
 
 -- "a=1, fill=red, edges" -> {a='1', fill='red', edges=true}, Liste der Reihenfolge
 local function parsekeys(s)
@@ -177,7 +185,8 @@ local function rgb(c)
   if c == nil then return nil end
   if type(c) == "table" then return c end
   c = trim(c)
-  if colorcache[c] then return colorcache[c] end
+  local ck = (S.bw and "bw|" or "") .. c
+  if colorcache[ck] then return colorcache[ck] end
   local res
   if tex and tex.runtoks and token and token.set_macro then
     token.set_macro("tsolidsColorIn", c)
@@ -194,7 +203,11 @@ local function rgb(c)
     warn("unknown color '" .. c .. "', using gray")
     res = {0.6, 0.6, 0.6}
   end
-  colorcache[c] = res
+  if S.bw then
+    local y = 0.3 * res[1] + 0.59 * res[2] + 0.11 * res[3]
+    res = {y, y, y}
+  end
+  colorcache[ck] = res
   return res
 end
 S.rgb = rgb
@@ -212,9 +225,11 @@ local function keyof(p, eps)
 end
 
 -- Facettenliste (Punkte) -> Polyeder, gleiche Punkte werden verschmolzen
-local function facets2poly(F, eps)
+-- (tags: Zusatzangabe je Facette, wandert nach P.tag)
+local function facets2poly(F, eps, tags)
   local verts, idx, faces = {}, {}, {}
-  for _, f in ipairs(F) do
+  local tag = tags and {} or nil
+  for fi, f in ipairs(F) do
     local face, last = {}, nil
     for _, p in ipairs(f) do
       local k = keyof(p, eps)
@@ -223,9 +238,12 @@ local function facets2poly(F, eps)
       if i ~= last then face[#face + 1] = i; last = i end
     end
     if #face > 1 and face[1] == face[#face] then table.remove(face) end
-    if #face >= 3 then faces[#faces + 1] = face end
+    if #face >= 3 then
+      faces[#faces + 1] = face
+      if tag then tag[#faces] = tags[fi] end
+    end
   end
-  return {vertices = verts, facets = faces}
+  return {vertices = verts, facets = faces, tag = tag}
 end
 S.facets2poly = facets2poly
 
@@ -239,6 +257,19 @@ local function poly2facets(P)
   return out
 end
 S.poly2facets = poly2facets
+
+-- gleiche Punkte verschmelzen (Pole, Naehte), Facetten und Zusatzangaben bleiben
+function S.weld(P, eps)
+  local idx, id, V = {}, {}, {}
+  for i, p in ipairs(P.vertices) do
+    local k = keyof(p, eps or 1e-6):gsub("%-0%f[;%z]", "0")
+    if not idx[k] then V[#V + 1] = p; idx[k] = #V end
+    id[i] = idx[k]
+  end
+  P.vertices = V
+  for _, f in ipairs(P.facets) do for j, i in ipairs(f) do f[j] = id[i] end end
+  return P
+end
 
 local function facepts(P, f)
   local L = {}
@@ -254,6 +285,11 @@ local function copypoly(P)
     for j, k in ipairs(f) do g[j] = k end
     Q.facets[i] = g
   end
+  -- Zusatzangaben je Flaeche: Herkunft (tag), Bildkoordinaten (uv)
+  for _, key in ipairs({"tag", "uv"}) do
+    if P[key] then Q[key] = {}; for i, t in pairs(P[key]) do Q[key][i] = t end end
+  end
+  Q.map, Q.dom = P.map, P.dom
   return Q
 end
 S.copypoly = copypoly
@@ -287,8 +323,8 @@ local function edgemap(P)
       if i1 > i2 then i1, i2 = i2, i1 end
       local k = i1 .. ";" .. i2
       local e = E[k]
-      if not e then e = {i1, i2, faces = {}}; E[k] = e; order[#order + 1] = e end
-      e.faces[#e.faces + 1] = fi
+      if not e then e = {i1, i2, faces = {}, dir = {}}; E[k] = e; order[#order + 1] = e end
+      e.faces[#e.faces + 1] = fi; e.dir[#e.faces] = (a == i1)
     end
   end
   return order
@@ -385,7 +421,8 @@ end
 -- Rotationsflaeche aus Profil {(r,z)}; Pol (r=0) wird zu einem Punkt
 local function revolve(profile, n, closebottom, closetop, phase)
   phase = phase or 0
-  local verts, faces, rings = {}, {}, {}
+  local verts, faces, rings, uv = {}, {}, {}, {}
+  local function v(i) return profile[i][3] or profile[i][2] end
   for i, rz in ipairs(profile) do
     local r, z = rz[1], rz[2]
     if abs(r) < 1e-12 then
@@ -408,10 +445,13 @@ local function revolve(profile, n, closebottom, closetop, phase)
       if A.pole and B.pole then
       elseif A.pole then
         faces[#faces + 1] = {A.pole, B[k2], B[k]}
+        uv[#faces] = {{(k - 0.5) * 360 / n, v(i)}, {k * 360 / n, v(i + 1)}, {(k - 1) * 360 / n, v(i + 1)}}
       elseif B.pole then
         faces[#faces + 1] = {A[k], A[k2], B.pole}
+        uv[#faces] = {{(k - 1) * 360 / n, v(i)}, {k * 360 / n, v(i)}, {(k - 0.5) * 360 / n, v(i + 1)}}
       else
         faces[#faces + 1] = {A[k], A[k2], B[k2], B[k]}
+        uv[#faces] = {{(k - 1) * 360 / n, v(i)}, {k * 360 / n, v(i)}, {k * 360 / n, v(i + 1)}, {(k - 1) * 360 / n, v(i + 1)}}
       end
     end
   end
@@ -426,13 +466,28 @@ local function revolve(profile, n, closebottom, closetop, phase)
     for k = 1, n do f[#f + 1] = last[k] end
     faces[#faces + 1] = f
   end
-  return {vertices = verts, facets = faces}
+  uv.period = 360
+  local n1 = #profile
+  -- Punkt der Flaeche zu (Winkel in Grad, Hoehe bzw. Breite)
+  local function map(a, h)
+    local i = 1
+    local up = v(n1) >= v(1)
+    while i < n1 - 1 and ((up and h > v(i + 1)) or (not up and h < v(i + 1))) do i = i + 1 end
+    local d = v(i + 1) - v(i)
+    local t = d ~= 0 and (h - v(i)) / d or 0
+    local r, z = profile[i][1] + t * (profile[i + 1][1] - profile[i][1]), profile[i][2] + t * (profile[i + 1][2] - profile[i][2])
+    a = a * pi / 180
+    return M(r * cos(a), r * sin(a), z)
+  end
+  return {vertices = verts, facets = faces, uv = uv, map = map, dom = {0, 360, math.min(v(1), v(n1)), math.max(v(1), v(n1))}}
 end
 S.revolve = revolve
 
 -- Flaeche aus Gitter (u,v) -> pt3d
-local function gridsurface(f, u1, u2, v1, v2, nu, nv, wrapu, wrapv)
-  local verts, faces, id = {}, {}, {}
+-- (ku: Faktor von u, v auf die Bildkoordinaten, z. B. 180/pi)
+local function gridsurface(f, u1, u2, v1, v2, nu, nv, wrapu, wrapv, ku)
+  local verts, faces, id, uv = {}, {}, {}, {}
+  ku = ku or 1
   local mu = wrapu and nu or nu + 1
   local mv = wrapv and nv or nv + 1
   for i = 0, mu - 1 do
@@ -454,27 +509,36 @@ local function gridsurface(f, u1, u2, v1, v2, nu, nv, wrapu, wrapv)
       local a, b, c, d = id[i][j], id[i2][j], id[i2][j2], id[i][j2]
       local pa, pb, pc, pd = verts[a], verts[b], verts[c], verts[d]
       -- entartete Vierecke (Pole) zu Dreiecken
-      local q, last = {}, nil
-      for _, k in ipairs({a, b, c, d}) do
+      local q, t = {}, {}
+      local uvq = {{ku * (u1 + (u2 - u1) * i / nu), ku * (v1 + (v2 - v1) * j / nv)}}
+      uvq[3] = {ku * (u1 + (u2 - u1) * (i + 1) / nu), ku * (v1 + (v2 - v1) * (j + 1) / nv)}
+      uvq[2], uvq[4] = {uvq[3][1], uvq[1][2]}, {uvq[1][1], uvq[3][2]}
+      for m, k in ipairs({a, b, c, d}) do
         local p = verts[k]
         local dup = false
         for _, k2 in ipairs(q) do if norm(sub(verts[k2], p)) < 1e-10 then dup = true end end
-        if not dup then q[#q + 1] = k end
+        if not dup then q[#q + 1] = k; t[#q] = uvq[m] end
       end
       if #q >= 3 then
         -- nichtebene Vierecke in zwei Dreiecke teilen
         if #q == 4 then
           local n1 = newell({pa, pb, pc})
           local planar = abs(dot(unit(n1), sub(pd, pa))) < 1e-6 * (1 + norm(sub(pc, pa)))
-          if planar then faces[#faces + 1] = q
-          else faces[#faces + 1] = {q[1], q[2], q[3]}; faces[#faces + 1] = {q[1], q[3], q[4]} end
+          if planar then faces[#faces + 1] = q; uv[#faces] = t
+          else
+            faces[#faces + 1] = {q[1], q[2], q[3]}; uv[#faces] = {t[1], t[2], t[3]}
+            faces[#faces + 1] = {q[1], q[3], q[4]}; uv[#faces] = {t[1], t[3], t[4]}
+          end
         else
-          faces[#faces + 1] = q
+          faces[#faces + 1] = q; uv[#faces] = t
         end
       end
     end
   end
-  return {vertices = verts, facets = faces}
+  if wrapu then uv.period = ku * (u2 - u1) end
+  if wrapv then uv.vperiod = ku * (v2 - v1) end
+  return {vertices = verts, facets = faces, uv = uv, map = function(u, v) return f(u / ku, v / ku) end,
+    dom = {ku * u1, ku * u2, ku * v1, ku * v2}}
 end
 S.gridsurface = gridsurface
 
@@ -625,6 +689,29 @@ function S.rootface(P, v)
   return best
 end
 
+-- Von Bibliotheken angemeldete Koerper: S.kinds[name] = function(o, info) -> P, info
+S.kinds = {}
+S.libkinds = {}   -- Name -> Bibliothek (nur fuer die Fehlermeldung)
+function S.kindlib(k) return S.libkinds[k] or (k:match("^j%d+$") and "polyhedra") end
+function S.addkind(names, f)
+  local k1
+  for i, n in ipairs(type(names) == "table" and names or {names}) do
+    n = trim(n):lower():gsub("[%s%-_]", "")
+    if i == 1 then S.kinds[n] = f; k1 = n else aliases[n] = k1 end
+  end
+end
+
+-- Kopie eines schon gezeichneten Koerpers (auch aus einer frueheren Szene): of=Name
+S.kinds.copy = function(o, info)
+  local sol = S.registry[trim(tostring(o.of))]
+  if not sol then error("tikz-solids: copy: unknown solid '" .. tostring(o.of) .. "'") end
+  local Q = S.copypoly(sol.P)
+  info.smooth, info.gridlines, info.cubes, info.heights = sol.info.smooth, sol.info.gridlines, sol.info.cubes, sol.info.heights
+  if o.fill == nil then o.fill = sol.o.fill end
+  Q.uv = nil
+  return Q, info
+end
+
 -- Hauptfunktion: Grundkoerper erzeugen
 -- liefert P und Info {smooth=bool, names={...}, axis=...}
 function S.build(kind, o)
@@ -633,7 +720,10 @@ function S.build(kind, o)
   local info = {smooth = false, kind = k}
   local P
   local a = num(o.a, nil)
-  if k == "cube" then
+  if S.kinds[k] then
+    P, info = S.kinds[k](o, info)
+    return P, info
+  elseif k == "cube" then
     a = a or 2
     P = prism_from({M(0, 0, 0), M(a, 0, 0), M(a, a, 0), M(0, a, 0)},
                    {M(0, 0, a), M(a, 0, a), M(a, a, a), M(0, a, a)})
@@ -786,17 +876,18 @@ function S.build(kind, o)
     local prof = {}
     for i = 0, m do
       local t = -pi / 2 + pi * i / m
-      prof[#prof + 1] = {r * cos(t), r * sin(t)}
+      prof[#prof + 1] = {r * cos(t), r * sin(t), t * 180 / pi}
     end
     prof[1][1] = 0; prof[#prof][1] = 0
     P = revolve(prof, n, false, false)
+    P.map = function(a, b) a, b = a * pi / 180, b * pi / 180; return M(r * cos(b) * cos(a), r * cos(b) * sin(a), r * sin(b)) end
     info.smooth = true
   elseif k == "hemisphere" then
     local r, n, m = num(o.r, 1.5), floor(num(o.n, 36)), floor(num(o.m, 9))
     local prof = {}
     for i = 0, m do
       local t = pi / 2 * i / m
-      prof[#prof + 1] = {r * cos(t), r * sin(t)}
+      prof[#prof + 1] = {r * cos(t), r * sin(t), t * 180 / pi}
     end
     prof[#prof][1] = 0
     P = revolve(prof, n, not bool(o.open, false), false)
@@ -808,7 +899,7 @@ function S.build(kind, o)
     local prof = {}
     for i = 0, m do
       local t = t0 + (pi / 2 - t0) * i / m
-      prof[#prof + 1] = {r * cos(t), r * sin(t) - z0}
+      prof[#prof + 1] = {r * cos(t), r * sin(t) - z0, t * 180 / pi}
     end
     prof[#prof][1] = 0
     P = revolve(prof, n, not bool(o.open, false), false)
@@ -817,7 +908,7 @@ function S.build(kind, o)
     local R, r, n, m = num(o.R, 1.6), num(o.r, 0.55), floor(num(o.n, 36)), floor(num(o.m, 18))
     P = gridsurface(function(u, v)
       return M((R + r * cos(v)) * cos(u), (R + r * cos(v)) * sin(u), r * sin(v))
-    end, 0, 2 * pi, 0, 2 * pi, n, m, true, true)
+    end, 0, 2 * pi, 0, 2 * pi, n, m, true, true, 180 / pi)
     info.smooth = true
     info.closed = true
   elseif k == "geodesic" then
@@ -847,7 +938,7 @@ function S.build(kind, o)
     local g = numlist(o.grid or "20,20")
     P = gridsurface(function(x, y) return M(x, y, f(x, y)) end, xr[1], xr[2], yr[1], yr[2],
       floor(g[1] or 20), floor(g[2] or g[1] or 20))
-    info.smooth = true; info.open = true
+    info.smooth = true; info.open = true; info.contour = true
   elseif k == "parametric" then
     local fx = compile(o.x or "u", "u,v")
     local fy = compile(o.y or "v", "u,v")
@@ -858,10 +949,10 @@ function S.build(kind, o)
     P = gridsurface(function(u, v) return M(fx(u, v), fy(u, v), fz(u, v)) end,
       ur[1], ur[2], vr[1], vr[2], floor(g[1] or 24), floor(g[2] or g[1] or 24),
       bool(o["wrap u"], false), bool(o["wrap v"], false))
-    info.smooth = true; info.open = true
+    info.smooth = true; info.open = true; info.contour = true
   elseif k == "saddle" then
     P = gridsurface(function(x, y) return M(x, y, (x * x - y * y) / 2) end, -1.5, 1.5, -1.5, 1.5, 16, 16)
-    info.smooth = true; info.open = true
+    info.smooth = true; info.open = true; info.contour = true
   elseif k == "custom" then
     local verts, faces = {}, {}
     for _, p in ipairs(pointlist2d(o.vertices or "")) do verts[#verts + 1] = M(p[1], p[2], p[3] or 0) end
@@ -876,7 +967,8 @@ function S.build(kind, o)
   elseif k == "file" then
     P = readfile(stripbraces(o.file or o.name or ""))
   else
-    error("tikz-solids: unknown solid '" .. kind .. "'")
+    local lib = S.kindlib(k)
+    error("tikz-solids: unknown solid '" .. kind .. "'" .. (lib and (" (load library " .. lib .. ")") or ""))
   end
   return P, info
 end
@@ -1026,6 +1118,40 @@ function S.kis(P, h, only)
   return facets2poly(F, 1e-7)
 end
 
+-- Sternform: ueber jeder Flaeche die Spitze, in der sich die verlaengerten
+-- Nachbarflaechen treffen (nur moeglich, wenn sie sich ueber der Flaeche treffen)
+function S.stellate(P)
+  local nb = {}
+  for _, e in ipairs(edgemap(P)) do
+    if #e.faces == 2 then
+      local a, b = e.faces[1], e.faces[2]
+      nb[a] = nb[a] or {}; nb[b] = nb[b] or {}
+      table.insert(nb[a], b); table.insert(nb[b], a)
+    end
+  end
+  local F, bad = {}, false
+  for fi, f in ipairs(P.facets) do
+    local L = facepts(P, f)
+    local n, C = unit(newell(L)), centroid(L)
+    local h
+    for _, g in ipairs(nb[fi] or {}) do
+      local G = facepts(P, P.facets[g])
+      local m = unit(newell(G))
+      local d = dot(n, m)
+      if d > 1e-9 then
+        local t = dot(sub(G[1], C), m) / d
+        if not h or t < h then h = t end
+      end
+    end
+    if h and h > 1e-9 then
+      local apex = add(C, mul(h, n))
+      for j = 1, #L do F[#F + 1] = {L[j], L[j % #L + 1], apex} end
+    else F[#F + 1] = L; bad = true end
+  end
+  if bad then warn("stellate: some faces have no stellation (neighbours do not meet)") end
+  return facets2poly(F, 1e-7)
+end
+
 -- Flaechen als Rahmen (Loch in der Mitte), t = Anteil, um den verkleinert wird
 function S.frame(P, t, faces)
   local F = {}
@@ -1050,8 +1176,14 @@ end
 function S.removefaces(P, list)
   local del = {}
   for _, i in ipairs(list) do del[floor(i)] = true end
-  local Q = {vertices = P.vertices, facets = {}}
-  for i, f in ipairs(P.facets) do if not del[i] then Q.facets[#Q.facets + 1] = f end end
+  local Q = {vertices = P.vertices, facets = {}, tag = P.tag and {} or nil, uv = P.uv and {period = P.uv.period, vperiod = P.uv.vperiod} or nil}
+  for i, f in ipairs(P.facets) do
+    if not del[i] then
+      Q.facets[#Q.facets + 1] = f
+      if P.tag then Q.tag[#Q.facets] = P.tag[i] end
+      if P.uv then Q.uv[#Q.facets] = P.uv[i] end
+    end
+  end
   return Q
 end
 
@@ -1098,15 +1230,16 @@ end
 function S.cut(P, plane)
   local A, n = plane[1], plane[2]
   local keep, other = {}, {}
+  local ktag, otag, segs = {}, {}, {}
   local secpts = {}
   local function addsec(p)
     for _, q in ipairs(secpts) do if norm(sub(p, q)) < 1e-8 then return end end
     secpts[#secpts + 1] = p
   end
-  for _, f in ipairs(P.facets) do
+  for fi, f in ipairs(P.facets) do
     local L = facepts(P, f)
     local nL = #L
-    local k1, k2 = {}, {}
+    local k1, k2, on = {}, {}, {}
     for j = 1, nL do
       local a, b = L[j], L[j % nL + 1]
       local da, db = dot(sub(a, A), n), dot(sub(b, A), n)
@@ -1114,20 +1247,100 @@ function S.cut(P, plane)
       if abs(db) < 1e-9 then db = 0 end
       if da >= 0 then k1[#k1 + 1] = a end
       if da <= 0 then k2[#k2 + 1] = a end
-      if da == 0 then addsec(a) end
+      if da == 0 then addsec(a); on[#on + 1] = a end
       if (da > 0 and db < 0) or (da < 0 and db > 0) then
         local I = lerp(a, b, da / (da - db))
-        k1[#k1 + 1] = I; k2[#k2 + 1] = I; addsec(I)
+        k1[#k1 + 1] = I; k2[#k2 + 1] = I; addsec(I); on[#on + 1] = I
       end
     end
-    if #k1 >= 3 then keep[#keep + 1] = k1 end
-    if #k2 >= 3 then other[#other + 1] = k2 end
+    local t = P.tag and P.tag[fi] or false
+    if #k1 >= 3 then keep[#keep + 1] = k1; ktag[#keep] = t end
+    if #k2 >= 3 then other[#other + 1] = k2; otag[#other] = t end
+    if #on == 2 then segs[#segs + 1] = on end
   end
   local sec = nil
   if #secpts >= 3 then
     sec = sortaround(secpts, centroid(secpts), mul(-1, n))
   end
-  return keep, other, sec
+  return keep, other, sec, ktag, otag, segs
+end
+
+-- konvex? (alle Ecken auf der Innenseite jeder Flaeche), geschlossen?
+function S.isconvex(P)
+  local C = polycenter(P)
+  local r = 0
+  for _, v in ipairs(P.vertices) do r = math.max(r, norm(sub(v, C))) end
+  for _, f in ipairs(P.facets) do
+    local L = facepts(P, f)
+    local n = unit(newell(L))
+    local d = dot(centroid(L), n)
+    for _, v in ipairs(P.vertices) do if dot(v, n) > d + 1e-6 * r then return false end end
+  end
+  return true
+end
+function S.isclosed(P)
+  for _, e in ipairs(edgemap(P)) do if #e.faces ~= 2 then return false end end
+  return #P.facets > 3
+end
+
+-- Punkte auf geraden Stuecken eines Zuges weglassen
+local function straighten(L, closed)
+  local out, n = {}, #L
+  for i = 1, n do
+    local a, b, c = L[(i - 2) % n + 1], L[i], L[i % n + 1]
+    if (not closed and (i == 1 or i == n)) or norm(cross(unit(sub(b, a)), unit(sub(c, b)))) > 1e-6 then out[#out + 1] = b end
+  end
+  if #out < 2 then out = L end
+  out.closed = closed
+  return out
+end
+S.straighten = straighten
+
+S.sectiontag = {section = true}
+-- Schnitt mit einer Ebene, auch fuer nicht konvexe, gelochte und offene Koerper:
+-- Teile auf der Seite von n und der Gegenseite, Schnittlinien (loops, mit .closed),
+-- Inhalt der Schnittflaeche, ihre konvexen Stuecke
+function S.section(P, plane, cap)
+  local A, n = plane[1], plane[2]
+  local closed = S.isclosed(P)
+  if cap == nil then cap = closed end
+  if cap and closed and (P.tag or not S.isconvex(P)) then
+    local X = {CSG.halves(P, A, n)}
+    local loops, ar, parts = {}, 0, {}
+    for i, R in ipairs(X) do
+      R.tag = {}
+      for f, s in ipairs(R.src) do
+        if s == 2 then R.tag[f] = S.sectiontag else R.tag[f] = P.tag and P.tag[R.face[f]] or false end
+      end
+    end
+    for _, g in ipairs(X[1].regions) do
+      if X[1].src[g.facets[1]] == 2 then
+        ar = ar + g.area
+        for _, l in ipairs(g.loops) do loops[#loops + 1] = straighten(facepts(X[1], l), true) end
+        for _, f in ipairs(g.facets) do parts[#parts + 1] = facepts(X[1], X[1].facets[f]) end
+      end
+    end
+    return X[1], X[2], loops, ar, parts
+  end
+  local k1, k2, sec, t1, t2, segs = S.cut(P, plane)
+  local Pa, Pb = facets2poly(k1, 1e-7, P.tag and t1), facets2poly(k2, 1e-7, P.tag and t2)
+  if sec and cap then
+    local s2 = {}
+    for i = #sec, 1, -1 do s2[#s2 + 1] = sec[i] end
+    local function close(F, T, s)
+      local C = centroid(s)
+      F[#F + 1] = s; T[#F] = S.sectiontag
+      local Q = facets2poly(F, 1e-7, P.tag and T)
+      Q.secface = C
+      return Q
+    end
+    Pa, Pb = close(k1, t1, sec), close(k2, t2, s2)
+    sec.closed = true
+    return Pa, Pb, {sec}, norm(newell(sec)) / 2, {sec}
+  end
+  local loops = {}
+  for i, l in ipairs(#segs > 0 and CSG.chain(segs, 1e-7) or {}) do loops[i] = straighten(l, l.closed) end
+  return Pa, Pb, loops, 0, {}
 end
 
 ----------------------------------------------------------------------------
@@ -1135,9 +1348,27 @@ end
 ----------------------------------------------------------------------------
 -- "(1,2,3)", "{1,2,3}", "A", "W.3" (Ecke 3), "W.f2" (Flaechenmitte), "W.c" (Mitte)
 local current_scene = nil
+function S.getsolid(name)
+  name = trim(name)
+  return (current_scene and current_scene.solids[name]) or S.registry[name] or error("tikz-solids: unknown solid '" .. name .. "'")
+end
+function S.surfacepoint(sol, u, v)
+  if type(sol) == "string" then sol = S.getsolid(sol) end
+  local i = sol.info
+  if not i.map then error("tikz-solids: this solid has no surface coordinates") end
+  local p = i.map(u, v)
+  return i.move and i.move(p) or p
+end
 function S.point(s)
   if type(s) == "table" then return s end
   s = trim(s)
+  -- K.uv(a,b): Punkt der Flaeche von K (Kugel: Laenge, Breite; Zylinder: Winkel, Hoehe)
+  local n0, uvs = s:match("^(.-)%.uv%((.*)%)$")
+  if not n0 then n0, uvs = s:match("^(.-)%.uv(%b{})$") end
+  if n0 then
+    local l = numlist(uvs)
+    return S.surfacepoint(n0, l[1] or 0, l[2] or 0)
+  end
   local inner = s:match("^%((.*)%)$") or (s:match("^{(.*)}$"))
   if inner then
     local l = numlist(inner)
@@ -1208,12 +1439,22 @@ function S.newscene(opts)
   return sc
 end
 
-function S.begin_scene(opts)
+-- env: {bw=, solutions=, lang=} aus \hhgymset
+function S.begin_scene(opts, env)
   S.scene = S.newscene(opts)
+  env = env or {}
+  S.scene.env = env
+  S.bw, S.solutions, S.lang = env.bw or false, env.solutions or false, env.lang or "de"
   return S.scene
 end
 
+-- Schluessel solution / task only: Objekt nur mit bzw. nur ohne Loesungen
 function Scene:add(kind, opts, ...)
+  if opts and (opts:find("solution", 1, true) or opts:find("task only", 1, true)) then
+    local o = parsekeys(opts)
+    if o.solution ~= nil and bool(o.solution, true) and not S.solutions then return end
+    if bool(o["task only"], false) and S.solutions then return end
+  end
   self.objs[#self.objs + 1] = {kind = kind, opts = opts or "", args = {...}}
 end
 
@@ -1223,54 +1464,19 @@ local face_palette_default = {"solidcolor!60!white", "orange!80!yellow", "green!
 -- Koerper vollstaendig aufbauen (Katalog -> Abwandlungen -> Lage)
 function S.make(kind, o)
   local P, info = S.build(kind, o)
+  info.map, info.dom = P.map, P.dom
   P = copypoly(P)
   if o.dual then P = S.dual(P, num(o["dual scale"], 1)); info.names = nil end
   if o.truncate then P = S.truncate(P, num(o.truncate, 1 / 3)); info.names = nil end
   if o.chamfer then P = S.chamfer(P, num(o.chamfer, 0.25)); info.names = nil end
   if o.kis then P = S.kis(P, num(o.kis, 0.5)); info.names = nil end
   if o.stellate then
-    -- Pyramiden so hoch, dass benachbarte Flaechen sich fortsetzen: einfache Wahl
-    P = S.kis(P, num(o.stellate, 1)); info.names = nil
+    -- ohne Wert: Nachbarflaechen bis zur Spitze verlaengern (echte Sternform)
+    if o.stellate == true or trim(o.stellate) == "true" then P = S.stellate(P)
+    else P = S.kis(P, num(o.stellate, 1)) end
+    info.names = nil
   end
-  -- Lage
-  local sc = num(o.scale, 1)
-  if sc ~= 1 then mappoly(P, function(p) return mul(sc, p) end) end
-  local function deg(x) return num(x, 0) * pi / 180 end
-  -- Reihenfolge der Drehungen: wie angegeben
-  for _, key in ipairs(o.__order or {}) do
-    if key == "rotate x" then local a = deg(o[key]); mappoly(P, function(p) return rotx(p, a) end)
-    elseif key == "rotate y" then local a = deg(o[key]); mappoly(P, function(p) return roty(p, a) end)
-    elseif key == "rotate z" then local a = deg(o[key]); mappoly(P, function(p) return rotz(p, a) end)
-    elseif key == "rotate" then
-      -- rotate={Winkel, Achse x,y,z}
-      local l = numlist(o[key])
-      local a = (l[1] or 0) * pi / 180
-      local u = M(l[2] or 0, l[3] or 0, l[4] or 1)
-      mappoly(P, function(p) return rotaxis(p, u, a) end)
-    elseif key == "axis" then
-      -- z-Achse des Koerpers auf diese Richtung drehen
-      local l = numlist(o[key])
-      local w = unit(M(l[1], l[2], l[3]))
-      local z = M(0, 0, 1)
-      local ax = cross(z, w)
-      if norm(ax) > 1e-12 then
-        local a = math.acos(math.max(-1, math.min(1, dot(z, w))))
-        mappoly(P, function(p) return rotaxis(p, ax, a) end)
-      elseif w.z < 0 then
-        mappoly(P, function(p) return rotx(p, pi) end)
-      end
-    elseif key == "centered" or key == "center" then
-      if bool(o[key], true) then
-        local C = polycenter(P)
-        mappoly(P, function(p) return sub(p, C) end)
-      end
-    end
-  end
-  local sh = o.shift or o.at
-  if sh then
-    local l = S.point(stripbraces(sh):find(",") and ("(" .. stripbraces(sh) .. ")") or sh)
-    mappoly(P, function(p) return add(p, l) end)
-  end
+  P, info.move = S.place(P, o)
   if o.unfold then
     local t = num(o.unfold, 0.5)
     if t > 0 and ld.unfold_polyhedron then
@@ -1288,6 +1494,49 @@ function S.make(kind, o)
   return P, info
 end
 
+-- Lage: Massstab, Drehungen (in der angegebenen Reihenfolge), Verschiebung.
+-- Liefert P und die Punktabbildung (fuer Punkte auf der Flaeche)
+function S.place(P, o)
+  local fs = {}
+  local function go(f) fs[#fs + 1] = f; mappoly(P, f) end
+  local sc = num(o.scale, 1)
+  if sc ~= 1 then go(function(p) return mul(sc, p) end) end
+  local function deg(x) return num(x, 0) * pi / 180 end
+  for _, key in ipairs(o.__order or {}) do
+    if key == "rotate x" then local a = deg(o[key]); go(function(p) return rotx(p, a) end)
+    elseif key == "rotate y" then local a = deg(o[key]); go(function(p) return roty(p, a) end)
+    elseif key == "rotate z" then local a = deg(o[key]); go(function(p) return rotz(p, a) end)
+    elseif key == "rotate" then
+      -- rotate={Winkel, Achse x,y,z}
+      local l = numlist(o[key])
+      local a = (l[1] or 0) * pi / 180
+      local u = M(l[2] or 0, l[3] or 0, l[4] or 1)
+      go(function(p) return rotaxis(p, u, a) end)
+    elseif key == "axis" then
+      -- z-Achse des Koerpers auf diese Richtung drehen
+      local l = numlist(o[key])
+      local w = unit(M(l[1], l[2], l[3]))
+      local z = M(0, 0, 1)
+      local ax = cross(z, w)
+      if norm(ax) > 1e-12 then
+        local a = math.acos(math.max(-1, math.min(1, dot(z, w))))
+        go(function(p) return rotaxis(p, ax, a) end)
+      elseif w.z < 0 then go(function(p) return rotx(p, pi) end) end
+    elseif key == "centered" or key == "center" then
+      if bool(o[key], true) then
+        local C = polycenter(P)
+        go(function(p) return sub(p, C) end)
+      end
+    end
+  end
+  local sh = o.shift or o.at
+  if sh then
+    local l = S.point(stripbraces(sh):find(",") and ("(" .. stripbraces(sh) .. ")") or sh)
+    go(function(p) return add(p, l) end)
+  end
+  return P, function(p) for _, f in ipairs(fs) do p = f(p) end return p end
+end
+
 -- Ansicht
 local function viewsetup(sc)
   -- Ansicht wie in allen hhgym-Paketen: view={az}{el} (Azimut, Hoehe in Grad);
@@ -1298,7 +1547,8 @@ local function viewsetup(sc)
   local central = false
   if view then
     local s = stripbraces(view)
-    if s == "front" then vd = {-90, 90} elseif s == "top" then vd = {-90, 0} elseif s == "side" then vd = {0, 90}
+    if s == "front" then vd = {-90, 90} elseif s == "left" then vd = {180, 90} elseif s == "back" then vd = {90, 90}
+    elseif s == "bottom" then vd = {-90, 180} elseif s == "right" then vd = {0, 90} elseif s == "top" then vd = {-90, 0} elseif s == "side" then vd = {0, 90}
     elseif s == "iso" or s == "xOy" or s == "xOz" or s == "yOz" then vd = s
     else
       local az, el = View.angles(view, -60, 25)
@@ -1308,6 +1558,14 @@ local function viewsetup(sc)
   local proj = o.projection and trim(o.projection) or "parallel"
   if proj == "central" or proj == "perspective" or o.perspective then
     central = true
+  elseif proj == "oblique" or proj == "schraegbild" or proj == "schrägbild" then
+    -- Schraegbild: xz-Ebene in wahrer Groesse, y-Achse um factor verkuerzt unter angle
+    local l = {num(o["oblique factor"], 0.5), num(o["oblique angle"], 45)}
+    if o.oblique and o.oblique ~= true then
+      local az, el = View.angles(o.oblique, l[1], l[2])
+      l = {az, el}
+    end
+    vd = {"xz", l[1], l[2], oblique = true}
   end
   return vd, central
 end
@@ -1346,7 +1604,35 @@ local function storevalues(name, P, extra)
   local closed = true
   for _, e in ipairs(E) do if #e.faces ~= 2 then closed = false end end
   local t = S.values[name] or {}
-  t.vertices = nv; t.edges = #E; t.faces = #P.facets; t.euler = nv - #E + #P.facets
+  local ne, nf = #E, #P.facets
+  -- Geschlecht (Zahl der durchgehenden Loecher) aus der Euler-Zahl des Netzes
+  if closed then
+    local par = {}
+    for i = 1, #P.facets do par[i] = i end
+    local function find(i) while par[i] ~= i do i = par[i] end return i end
+    local comp = #P.facets
+    for _, e in ipairs(E) do
+      local a, b = find(e.faces[1]), find(e.faces[2])
+      if a ~= b then par[a] = b; comp = comp - 1 end
+    end
+    t.genus = comp - (nv - #E + #P.facets) / 2
+  end
+  if P.tag then
+    -- zusammengesetzter Koerper: ebene Gebiete, gerade Kanten und echte Ecken zaehlen
+    local R = CSG.analyse({vertices = P.vertices, facets = P.facets})
+    local at = {}
+    for _, e in ipairs(R.edges) do
+      for k = 1, 2 do
+        at[e[k]] = at[e[k]] or {}
+        table.insert(at[e[k]], unit(sub(P.vertices[e[3 - k]], P.vertices[e[k]])))
+      end
+    end
+    nv, ne, nf = 0, #R.edges, #R.regions
+    for _, d in pairs(at) do
+      if #d == 2 and norm(add(d[1], d[2])) < 1e-6 then ne = ne - 1 else nv = nv + 1 end
+    end
+  end
+  t.vertices = nv; t.edges = ne; t.faces = nf; t.euler = nv - ne + nf
   t.area = area(P)
   t.volume = closed and volume(P) or 0
   t.closed = closed and 1 or 0
@@ -1356,6 +1642,7 @@ end
 S.storevalues = storevalues
 
 function S.value(name, key)
+  S.flush()
   local t = S.values[trim(name)]
   if not t then return "??" end
   local v = t[normkey(key)]
@@ -1384,6 +1671,8 @@ local function hiddenstyle(v)
 end
 
 -- Kanten auswaehlen: Knick > crease (Grad), Rand immer; Umriss (Silhouette) optional
+-- P.tag: Kanten zwischen Flaechen verschiedener Herkunft immer, innerhalb glatter Teile
+-- (tag.smooth) erst ab 30 Grad Knick
 local function select_edges(P, crease, viewN, outline)
   local segs, sil = {}, {}
   local normals = {}
@@ -1395,6 +1684,14 @@ local function select_edges(P, crease, viewN, outline)
       segs[#segs + 1] = {A, B}
     else
       local n1, n2 = normals[e.faces[1]], normals[e.faces[2]]
+      if e.dir[1] == e.dir[2] then n2 = mul(-1, n2) end -- einseitige Flaeche: Naht
+      local cc = cc
+      if P.tag then
+        local t1, t2 = P.tag[e.faces[1]], P.tag[e.faces[2]]
+        cc = (t1 == t2 and t1 and t1.smooth) and cos((t1.crease or 30) * pi / 180) or cos(pi / 180)
+        if t1 ~= t2 or not t1 then cc = math.max(cc, cos(pi / 180)) end
+        if t1 == t2 and not t1 then cc = cos(crease * pi / 180) end
+      end
       if dot(n1, n2) < cc then
         segs[#segs + 1] = {A, B}
       elseif outline and viewN then
@@ -1404,6 +1701,39 @@ local function select_edges(P, crease, viewN, outline)
     end
   end
   return segs, sil, normals
+end
+
+-- Umriss einer glatten Flaeche: Nulllinie von Normale mal Blickrichtung, mit
+-- gemittelten Eckennormalen (ohne das Zickzack der Facettenkanten)
+function S.contour(P, viewAt, crease, lift)
+  local N, at = {}, {}
+  local cc = cos(crease * pi / 180)
+  for i, f in ipairs(P.facets) do
+    N[i] = unit(newell(facepts(P, f)))
+    for _, k in ipairs(f) do at[k] = at[k] or {}; table.insert(at[k], i) end
+  end
+  local segs = {}
+  for i, f in ipairs(P.facets) do
+    local h, n = {}, #f
+    for j, k in ipairs(f) do
+      local m = M(0, 0, 0)
+      for _, g in ipairs(at[k]) do
+        local d = dot(N[g], N[i])
+        if d > cc then m = add(m, N[g]) elseif d < -cc and P.oneside then m = sub(m, N[g]) end
+      end
+      h[j] = dot(unit(m), viewAt(P.vertices[k]))
+    end
+    local q = {}
+    for j = 1, n do
+      local a, b = h[j], h[j % n + 1]
+      if (a > 0) ~= (b > 0) then q[#q + 1] = lerp(P.vertices[f[j]], P.vertices[f[j % n + 1]], a / (a - b)) end
+    end
+    if #q == 2 then
+      for j = 1, 2 do q[j] = add(q[j], mul(lift, viewAt(q[j]))) end
+      segs[#segs + 1] = q
+    end
+  end
+  return #segs > 0 and CSG.chain(segs, 1e-6) or {}
 end
 
 -- Malerverfahren mit Sichtbarkeitstest fuer Linien
@@ -1425,9 +1755,37 @@ function S.painter(g, d)
     if type(c) ~= "table" then c = rgb(c) end
     return string.format("{%.3f}{%.3f}{%.3f}", c[1], c[2], c[3])
   end
+  -- grosse Flaechen teilen, damit die Reihenfolge nach Tiefe stimmt
+  local list = {}
+  local dmax = 0.12 * norm(M(d.box[2] - d.box[1], d.box[4] - d.box[3], d.box[6] - d.box[5]))
+  local function put(f, k)
+    local L = f[1]
+    local e, l = nil, 0
+    for i, p in ipairs(L) do
+      local q = sub(L[i % #L + 1], p)
+      local n = norm(q)
+      if n > l then e, l = q, n end
+    end
+    if not d.split or f[4] or f[3] < 1 or l <= dmax or k > 7 then list[#list + 1] = f return end
+    local C = centroid(L)
+    local a, b = {}, {}
+    for i, p in ipairs(L) do
+      local q = L[i % #L + 1]
+      local s1, s2 = dot(sub(p, C), e), dot(sub(q, C), e)
+      if s1 >= 0 then a[#a + 1] = p else b[#b + 1] = p end
+      if (s1 >= 0) ~= (s2 >= 0) then
+        local m = lerp(p, q, s1 / (s1 - s2)); a[#a + 1] = m; b[#b + 1] = m
+      end
+    end
+    for _, x in ipairs({a, b}) do if #x >= 3 then put({x, f[2], f[3], nil, f[5]}, k + 1) end end
+  end
+  for _, f in ipairs(d.faces) do
+    if d.split and not f[4] then for _, L in ipairs(CSG.convexparts(f[1])) do put({L, f[2], f[3], nil, f[5]}, 0) end
+    else list[#list + 1] = f end
+  end
   -- Flaechen sortieren
   local F = {}
-  for _, f in ipairs(d.faces) do
+  for _, f in ipairs(list) do
     local L = f[1]
     local pts2 = {}
     local minx, maxx, miny, maxy = math.huge, -math.huge, math.huge, -math.huge
@@ -1437,7 +1795,7 @@ function S.painter(g, d)
       if x < minx then minx = x end; if x > maxx then maxx = x end
       if y < miny then miny = y end; if y > maxy then maxy = y end
     end
-    F[#F + 1] = {L = L, p2 = pts2, c = f[2], op = f[3], dep = depth(centroid(L)), n = newell(L), A = L[1],
+    F[#F + 1] = {L = L, p2 = pts2, c = f[2], op = f[3], img = f[4], dep = depth(centroid(L)) + (f[5] or 0) * dmax, n = newell(L), A = L[1],
       bb = {minx, maxx, miny, maxy}}
   end
   table.sort(F, function(a, b) return a.dep < b.dep end)
@@ -1447,6 +1805,37 @@ function S.painter(g, d)
       s[#s + 1] = (i == 1 and "\\tsM{" or "\\tsL{") .. f4(q[1]) .. "}{" .. f4(q[2]) .. "}"
     end
     w("\\tsF" .. col3(f.c) .. "{" .. string.format("%.3f", f.op) .. "}{" .. table.concat(s) .. "}")
+    if f.img then
+      -- je Dreieck eine affine Abbildung des Bildes (Einheitsquadrat) auf das Blatt
+      for _, im in ipairs(f.img) do
+        for i = 2, #f.p2 - 1 do
+          local p, q, r = f.p2[1], f.p2[i], f.p2[i + 1]
+          local a, b, c = im.uv[1], im.uv[i], im.uv[i + 1]
+          local u1, v1, u2, v2 = b[1] - a[1], b[2] - a[2], c[1] - a[1], c[2] - a[2]
+          local det = u1 * v2 - u2 * v1
+          if abs(det) > 1e-14 then
+            local x1, y1, x2, y2 = q[1] - p[1], q[2] - p[2], r[1] - p[1], r[2] - p[2]
+            local ax, bx = (x1 * v2 - x2 * v1) / det, (x2 * u1 - x1 * u2) / det
+            local ay, by = (y1 * v2 - y2 * v1) / det, (y2 * u1 - y1 * u2) / det
+            local cx, cy = p[1] - ax * a[1] - bx * a[2], p[2] - ay * a[1] - by * a[2]
+            -- Dreieck wenig vergroessern, damit keine Fugen bleiben
+            local mx, my = (p[1] + q[1] + r[1]) / 3, (p[2] + q[2] + r[2]) / 3
+            local t = {}
+            for m, z in ipairs({p, q, r}) do
+              local dx, dy = z[1] - mx, z[2] - my
+              local l = sqrt(dx * dx + dy * dy)
+              local k = l > 0 and (l + 0.12) / l or 1
+              t[m] = (m == 1 and "\\tsM{" or "\\tsL{") .. f4(mx + k * dx) .. "}{" .. f4(my + k * dy) .. "}"
+            end
+            w(string.format("\\tsI{%s}{%.5f}{%.5f}{%.5f}{%.5f}{%.3f}{%.3f}{%s}", im.name, ax / 100, ay / 100,
+              bx / 100, by / 100, cx, cy, table.concat(t)))
+          end
+        end
+      end
+      if f.img.dark and f.img.dark > 0.01 then
+        w("\\tsS{" .. string.format("%.3f", f.img.dark * 0.8) .. "}{" .. table.concat(s) .. "}")
+      end
+    end
   end
   -- Raster fuer den Sichtbarkeitstest
   local gx1, gx2, gy1, gy2 = math.huge, -math.huge, math.huge, -math.huge
@@ -1543,7 +1932,7 @@ function S.painter(g, d)
             s[#s + 1] = (i == 1 and "\\tsM{" or "\\tsL{") .. f4(x) .. "}{" .. f4(y) .. "}"
           end
           local dash = r.h and hs or style
-          if dash == "solid" then dash = "" elseif dash == "dotted" then dash = "{0pt}{2pt}" end
+          if dash == "solid" then dash = "" elseif dash == "dotted" then dash = "{0.6pt}{1.6pt}" end
           local arrow = ""
           if a.arrows and a.arrows >= 1 and ri == #runs then arrow = "e" end
           if a.arrows and a.arrows >= 2 and ri == 1 then arrow = arrow .. "s" end
@@ -1571,19 +1960,27 @@ function S.painter(g, d)
 end
 
 -- Bildung des Graphen, Ausgabe nach file
-function Scene:render(file)
+-- Von Bibliotheken angemeldete Objekte: S.objects[Art] = function(sc, obj, op, B);
+-- B.push(item) legt ein Zeichenobjekt ab, B.track(p[, sol]) vergroessert das Bild
+S.objects = {}
+S.emitters = {}   -- S.emitters[item.kind] = function(it, D)
+
+-- Koerper, Punkte und Linien in der angegebenen Reihenfolge aufbauen
+function Scene:collect()
   local o = self.opts
-  local vd, central = viewsetup(self)
-  local scale = num(o.scale, 1)
-  -- 1. Koerper und Punkte in Reihenfolge aufbauen
   local items = {}
-  local allpts = {}
-  local function track(p) allpts[#allpts + 1] = p end
+  local tracked = {}
+  local function track(p, sol) tracked[#tracked + 1] = {p, sol} end
+  local B = {push = function(it) items[#items + 1] = it end, track = track, items = items}
   local defaults = parsekeys(o["solid style"] or "")
   for _, obj in ipairs(self.objs) do
     local ok, err = pcall(function()
       local kind = obj.kind
-      if kind == "solid" then
+      if S.objects[kind] then
+        local op, order = parsekeys(obj.opts)
+        op.__order = order
+        S.objects[kind](self, obj, op, B)
+      elseif kind == "solid" then
         local op, order = parsekeys(obj.opts)
         for k, v in pairs(defaults) do if op[k] == nil then op[k] = v end end
         op.__order = order
@@ -1610,7 +2007,7 @@ function Scene:render(file)
         S.registry[name] = sol
         self.order[#self.order + 1] = sol
         items[#items + 1] = {kind = "solid", sol = sol}
-        for _, v in ipairs(P.vertices) do track(v) end
+        for _, v in ipairs(P.vertices) do track(v, sol) end
         storevalues(name, P)
       elseif kind == "cut" then
         local op = parsekeys(obj.opts)
@@ -1622,30 +2019,24 @@ function Scene:render(file)
         local keepside = op.keep and trim(op.keep) or "below"
         local n = plane[2]
         -- "above": Seite in Richtung n; "below": Gegenseite
-        local k1, k2, sec = S.cut(sol.P, plane)
         local vol0 = volume(sol.P)
-        local Pa = facets2poly(k1, 1e-7)  -- Seite von n
-        local Pb = facets2poly(k2, 1e-7)
-        local closed = not bool(op.open, false)
-        if sec and closed then
-          local s1 = {}
-          for i = 1, #sec do s1[i] = sec[i] end -- orientiert nach -n: Abschluss fuer Pa
-          local sa = facets2poly(poly2facets(Pa), 1e-7)
-          local Fa = poly2facets(Pa); Fa[#Fa + 1] = s1; Pa = facets2poly(Fa, 1e-7)
-          Pa.secface = centroid(s1)
-          local s2 = {}
-          for i = #sec, 1, -1 do s2[#s2 + 1] = sec[i] end
-          local Fb = poly2facets(Pb); Fb[#Fb + 1] = s2; Pb = facets2poly(Fb, 1e-7)
-          Pb.secface = centroid(s2)
+        local cap = nil
+        if bool(op.open, false) then cap = false elseif bool(op.cap, false) then cap = true end
+        local Pa, Pb, loops, secarea, secparts = S.section(sol.P, plane, cap)
+        -- alle Schnittpunkte der Reihe nach
+        local sec
+        if #loops > 0 then
+          sec = {}
+          for _, l in ipairs(loops) do for _, p in ipairs(l) do sec[#sec + 1] = p end end
         end
         local gap = num(op.gap, 0)
         local un = unit(n)
-        local secarea = sec and norm(newell(sec)) / 2 or 0
         local va, vb = volume(Pa), volume(Pb)
         -- Werte
         local t = S.values[name] or {}
         t["section area"] = secarea; t["section vertices"] = sec and #sec or 0
         t["volume above"] = va; t["volume below"] = vb
+        t["section parts"] = #loops
         S.values[name] = t
         sol.section = sec
         sol.secface = nil
@@ -1692,6 +2083,9 @@ function Scene:render(file)
             storevalues(nm, Q)
           end
         end
+        for _, part in ipairs(parts) do
+          if part.P.tag then part.P.seccolor = op["section fill"] and stripbraces(op["section fill"]) or "red!65!white" end
+        end
         if #parts == 0 then sol.hiddenall = true end
         sol.secopts = op
         sol.names = (keepside == "both" or gap == 0) and sol.names or sol.names
@@ -1715,7 +2109,8 @@ function Scene:render(file)
         end
         if sec then
           for _, p in ipairs(sec) do track(p) end
-          items[#items + 1] = {kind = "section", sol = sol, sec = sec, op = op, parts = parts, plane = plane}
+          items[#items + 1] = {kind = "section", sol = sol, sec = sec, loops = loops, secparts = secparts, op = op,
+            parts = parts, plane = plane}
         end
         if bool(op["show plane"], false) then
           items[#items + 1] = {kind = "plane", plane = plane, op = parsekeys(op["plane style"] or "")}
@@ -1788,6 +2183,21 @@ function Scene:render(file)
     if not ok then warn(tostring(err)) end
   end
 
+  -- Punkte verbrauchter Koerper (Teile von \solidCombine) zaehlen nicht zum Bild
+  local allpts = {}
+  for _, t in ipairs(tracked) do
+    if not (t[2] and t[2].consumed) then allpts[#allpts + 1] = t[1] end
+  end
+  return items, allpts
+end
+
+-- Bildung des Graphen, Ausgabe nach file
+function Scene:render(file)
+  local o = self.opts
+  local vd, central = viewsetup(self)
+  local scale = num(o.scale, 1)
+  local items, allpts = self:collect()
+  local function track(p) allpts[#allpts + 1] = p end
   -- endgueltige Lage der Koerper (nach Schnitten/Verschiebungen)
   for _, it in ipairs(items) do
     if it.kind == "solid" and not it.sol.hiddenall then
@@ -1835,11 +2245,13 @@ function Scene:render(file)
 
   local viewdir
   if type(vd) == "string" then viewdir = vd
+  elseif vd.oblique then viewdir = {vd[1], vd[2], vd[3]}
   elseif central then viewdir = {"central", vd[1], vd[2], num(o.distance, 15)}
   else viewdir = {vd[1], vd[2]} end
 
+  local function vdcopy() return type(viewdir) == 'table' and {unpack(viewdir)} or viewdir end
   -- Hilfsgraph fuer die Projektion
-  local g0 = ld.graph3d:new{window3d = bx3, window = {-1, 1, -1, 1}, viewdir = viewdir, bbox = false,
+  local g0 = ld.graph3d:new{window3d = bx3, window = {-1, 1, -1, 1}, viewdir = vdcopy(), bbox = false,
     margin = {0, 0, 0, 0}}
   local viewN = g0.Normal
   local camera = central and ld.camera or nil
@@ -1864,8 +2276,15 @@ function Scene:render(file)
   local ml, mr, mt, mb = mg[1] or 0.3, mg[2] or mg[1] or 0.3, mg[3] or mg[1] or 0.3, mg[4] or mg[1] or 0.3
   x1 = x1 - ml / scale; x2 = x2 + mr / scale; y1 = y1 - mb / scale; y2 = y2 + mt / scale
   if o.window then local l = numlist(o.window); if #l == 4 then x1, x2, y1, y2 = l[1], l[2], l[3], l[4] end end
+  if S.dry then
+    -- Vorlauf einer Bildfolge: nur das gemeinsame Fenster bestimmen
+    local d = S.dry
+    d[1] = math.min(d[1], x1); d[2] = math.max(d[2], x2); d[3] = math.min(d[3], y1); d[4] = math.max(d[4], y2)
+    return
+  end
+  if S.fixwin then x1, x2, y1, y2 = unpack(S.fixwin) end
 
-  local g = ld.graph3d:new{window3d = bx3, window = {x1, x2, y1, y2, scale, scale}, viewdir = viewdir,
+  local g = ld.graph3d:new{window3d = bx3, window = {x1, x2, y1, y2, scale, scale}, viewdir = vdcopy(),
     bbox = false, margin = {0, 0, 0, 0}, bg = o.background and stripbraces(o.background) or nil,
     pictureoptions = o["picture options"] and stripbraces(o["picture options"]) or ""}
   viewN = g.Normal
@@ -1893,6 +2312,47 @@ function Scene:render(file)
     end
   end
 
+  -- mehrere Lichter: lights={{x,y,z}:Staerke:Farbe, viewer:0.3, point{x,y,z}:1:yellow}
+  local lights
+  if o.lights then
+    lights = {}
+    for _, it in ipairs(splitlist(stripbraces(o.lights))) do
+      local where, rest = it:match("^(.-%b{})%s*(.*)$")
+      if not where then where, rest = it:match("^([^:]*)(.*)$") end
+      local I, c = rest:match("^:([^:]*):?(.*)$")
+      where = trim(where)
+      local li = {I = num(I, 1), c = (c and trim(c) ~= "") and rgb(c) or {1, 1, 1}}
+      local pt = where:match("^point%s*(%b{})$")
+      if pt then local l = numlist(pt); li.p = M(l[1] or 0, l[2] or 0, l[3] or 0)
+      elseif where == "viewer" then li.d = viewN
+      elseif where == "default" then li.d = lightdir or viewN
+      else local l = numlist(where); li.d = unit(M(l[1] or 1, l[2] or 1, l[3] or 1)) end
+      lights[#lights + 1] = li
+    end
+  end
+  -- Farbe col einer Flaeche mit Normale n (zum Betrachter) am Ort p
+  local function lit(col, n, p, ambient, gloss)
+    if lights then
+      local r = {col[1] * ambient, col[2] * ambient, col[3] * ambient}
+      for _, li in ipairs(lights) do
+        local L = li.d or unit(sub(li.p, p))
+        local d = dot(n, L)
+        if d > 0 then
+          for k = 1, 3 do r[k] = r[k] + (1 - ambient) * li.I * d * col[k] * li.c[k] end
+          if gloss > 0 then
+            local h = dot(n, unit(add(L, viewN)))
+            if h > 0 then for k = 1, 3 do r[k] = r[k] + gloss * li.I * h ^ 40 * li.c[k] end end
+          end
+        end
+      end
+      return {clamp01(r[1]), clamp01(r[2]), clamp01(r[3])}
+    end
+    if not lightdir then return col end
+    return shade(col, n, lightdir, ambient, viewN, gloss)
+  end
+  local shading = o.shading and trim(o.shading) or "smooth"
+  local hatched = shading == "hatch" or shading == "cross hatch"
+
   local hs_global, hshow_global = hiddenstyle(o["hidden edges"])
   ld.Hiddenlinestyle = hs_global or "{2pt}{1.4pt}"
   ld.Hiddenlinescale = num(o["hidden scale"], 0.6)
@@ -1909,11 +2369,36 @@ function Scene:render(file)
   local exact
   if method == "exact" then exact = true
   elseif method == "painter" or method == "fast" then exact = false
-  else exact = nfac <= num(o["exact limit"], 400) end
+  else exact = nfac <= num(o["exact limit"], 400) and not hatched end
+  -- Bilder auf Flaechen kann nur der Maler zeichnen
+  for _, it in ipairs(items) do
+    if it.kind == "solid" and it.sol.images and not it.sol.hiddenall then exact = false end
+  end
   local faces_p, lines_p, dots_p = {}, {}, {}
   local function AF(L, a)
-    if exact then return g:addFacet(L, a) end
-    faces_p[#faces_p + 1] = {L, a.color, a.opacity or 1}
+    if exact then
+      -- luadraw braucht konvexe Flaechen, deren erste drei Punkte nicht auf einer Geraden liegen
+      local res = {}
+      for _, Q in ipairs(CSG.convexparts(L)) do
+        local n = #Q
+        if n > 3 then
+          local bi, ba = 1, -1
+          for i = 1, n do
+            local ar = norm(cross(sub(Q[i % n + 1], Q[i]), sub(Q[(i + 1) % n + 1], Q[i % n + 1])))
+            if ar > ba * (1 + 1e-9) then bi, ba = i, ar end
+          end
+          if norm(cross(sub(Q[2], Q[1]), sub(Q[3], Q[2]))) < 1e-6 * ba then
+            local R = {}
+            for i = 1, n do R[i] = Q[(bi + i - 2) % n + 1] end
+            Q = R
+          end
+        end
+        local r = g:addFacet(Q, a)
+        if r then for _, e in ipairs(r) do res[#res + 1] = e end end
+      end
+      return res
+    end
+    faces_p[#faces_p + 1] = {L, a.color, a.opacity or 1, a.images, a.layer}
   end
   local function AL(segs, a)
     if exact then return g:addPolyline(segs, a) end
@@ -1929,10 +2414,65 @@ function Scene:render(file)
   end
   local toplabels = {}
   local after = {}
+  local hatchfacet
 
   local function viewdirAt(p)
     if central and camera then return unit(sub(camera, p)) end
     return viewN
+  end
+
+  -- Schraffur nach Helligkeit: Schnitte der Flaeche mit einer Schar paralleler
+  -- Ebenen; je heller die Flaeche, desto mehr Linien entfallen
+  local hatchlines, hatchlines2 = {}, {}
+  local hstep = num(o["hatch distance"], 0.07) / scale
+  local hdir = o["hatch direction"] and numlist(o["hatch direction"]) or {0, 0, 1}
+  hdir = unit(M(hdir[1] or 0, hdir[2] or 0, hdir[3] or 1))
+  local hangle = num(o["hatch angle"], 45) * pi / 180
+  local hup = sub(M(0, 0, 1), mul(viewN.z, viewN))
+  hup = norm(hup) < 1e-9 and M(0, 1, 0) or unit(hup)
+  local hright = cross(hup, viewN)
+  local function hatchfamily(L, d, step, every, out)
+    local lo, hi = math.huge, -math.huge
+    local h = {}
+    for i, p in ipairs(L) do h[i] = dot(p, d) / step; lo = math.min(lo, h[i]); hi = math.max(hi, h[i]) end
+    for k = math.ceil(lo), floor(hi) do
+      if k % every == 0 then
+        local pts = {}
+        for i = 1, #L do
+          local j = i % #L + 1
+          if (h[i] <= k) ~= (h[j] <= k) then pts[#pts + 1] = lerp(L[i], L[j], (k - h[i]) / (h[j] - h[i])) end
+        end
+        table.sort(pts, function(a, b)
+          if abs(a.x - b.x) > 1e-9 then return a.x < b.x elseif abs(a.y - b.y) > 1e-9 then return a.y < b.y end
+          return a.z < b.z
+        end)
+        for i = 1, #pts - 1, 2 do out[#out + 1] = {pts[i], pts[i + 1]} end
+      end
+    end
+  end
+  hatchfacet = function(L, n, cen, front, curved, op)
+    if not front and num(op.opacity, 1) >= 1 then return end
+    local w = lit({1, 1, 1}, n, cen, amb, spec)
+    -- Helligkeit auf 0..1 strecken (dunkelste moegliche Flaeche: ambient)
+    local b = ((w[1] + w[2] + w[3]) / 3 - amb) / math.max(1e-6, 1 - amb)
+    local every = b > 0.93 and 0 or b > 0.78 and 4 or b > 0.5 and 2 or 1
+    if every == 0 then return end
+    local d1, d2, step
+    if curved then
+      d1 = hdir
+      d2 = unit(add(mul(cos(1.1), hdir), mul(sin(1.1), hright)))
+      step = hstep
+    else
+      -- in der Flaeche: Linien, die im Bild unter hatch angle erscheinen
+      local t = add(mul(cos(hangle), hright), mul(sin(hangle), hup))
+      local v = viewdirAt(cen)
+      t = unit(sub(t, mul(dot(t, n) / dot(v, n), v)))
+      d1 = cross(n, t)
+      d2 = t
+      step = hstep
+    end
+    hatchfamily(L, d1, step, every, hatchlines)
+    if (shading == "cross hatch" and b < 0.5) or b < 0.12 then hatchfamily(L, d2, step, 1, hatchlines2) end
   end
 
   -- Koerper
@@ -1951,9 +2491,10 @@ function Scene:render(file)
     local hs, hshow = hs_global, hshow_global
     if op["hidden edges"] ~= nil then hs, hshow = hiddenstyle(op["hidden edges"]) end
     local smooth = sol.info.smooth
-    local crease = num(op.crease, smooth and 30 or 1)
-    local outline = bool(op.outline, smooth)
-    local gridmode = bool(op.grid, false)
+    local tagged = P.tag
+    local crease = num(op.crease, smooth and (sol.info.crease or 30) or 1)
+    local outline = bool(op.outline, smooth or (tagged and true) or false)
+    local gridmode = bool(op.grid, sol.info.gridlines or false)
     local facecolors = nil
     if op["face colors"] then
       facecolors = {}
@@ -1961,6 +2502,12 @@ function Scene:render(file)
     end
     local colorby = op["color by"] and trim(op["color by"]) or (facecolors and "index" or nil)
     if op["face colors"] and not op["color by"] then colorby = "index" end
+    if colorby == "index" and not facecolors then
+      facecolors = {}
+      for i, c in ipairs(face_palette_default) do facecolors[i] = rgb(c) end
+    end
+    if colorby == "part" and not tagged then colorby = nil end
+    if tagged and not op.fill and not colorby then colorby = "part" end
     local palette = nil
     if op.palette then
       palette = {}
@@ -1999,6 +2546,9 @@ function Scene:render(file)
         local L = facepts(P, f)
         local n = unit(newell(L))
         local c = fill
+        local tag = tagged and tagged[fi] or nil
+        if tag and tag.fill and (colorby == "part" or not op.fill) then c = rgb(tag.fill) end
+        if tag and tag.color then c = tag.color end
         if colorby == "index" and facecolors then c = facecolors[(fi - 1) % #facecolors + 1]
         elseif colorby == "type" then
           local list = facecolors or {fill, rgb("orange!80!yellow"), rgb("green!50!white"), rgb("red!55!white")}
@@ -2021,7 +2571,9 @@ function Scene:render(file)
             if norm(sub(cL, c0)) < 1e-6 then c = rgb(P.seccolor); issec = true end
           end
         end
-        local vdir = viewdirAt(centroid(L))
+        if tag and tag.section then c = rgb(P.seccolor or "red!65!white"); issec = true end
+        local cen = centroid(L)
+        local vdir = viewdirAt(cen)
         local front = dot(n, vdir) >= 0
         local col
         local nn = n
@@ -2037,9 +2589,20 @@ function Scene:render(file)
         end
         local shaded
         if issec then col = c end
-        if mode == "flat" or lightdir == nil then shaded = col
-        elseif issec then shaded = shade(col, nn, lightdir, math.max(amb, 0.8), viewN, 0)
-        else shaded = shade(col, nn, lightdir, amb, viewN, spec) end
+        if mode == "flat" or (lightdir == nil and not lights) then shaded = col
+        elseif issec then shaded = lit(col, nn, cen, math.max(amb, 0.8), 0)
+        else shaded = lit(col, nn, cen, amb, spec) end
+        local images
+        if hatched then
+          hatchfacet(L, nn, cen, front, (tag and tag.smooth) or (smooth and #f <= 6 and not tag), op)
+          shaded = (o["hatch background"] and rgb(stripbraces(o["hatch background"]))) or {1, 1, 1}
+        elseif sol.images and front then
+          images = S.facetimages(sol, fi, L, n)
+          if images then
+            local w = lit({1, 1, 1}, nn, cen, amb, 0)
+            images.dark = (not images.shaded or mode == "flat" or (lightdir == nil and not lights)) and 0 or 1 - (w[1] + w[2] + w[3]) / 3
+          end
+        end
         local facetop = opac
         if op["face opacity"] then
           for _, it in ipairs(splitlist(stripbraces(op["face opacity"]))) do
@@ -2047,10 +2610,12 @@ function Scene:render(file)
             if idx and tonumber(idx) == fi then facetop = num(val, opac) end
           end
         end
-        facelist[#facelist + 1] = {L, shaded, facetop}
+        facelist[#facelist + 1] = {L, shaded, facetop, images}
       end
+      -- layer: beim Sortieren etwas naeher am Betrachter (aufliegende Baender)
+      local layer = num(op.layer, sol.info.layer or 0)
       for _, fl in ipairs(facelist) do
-        push(AF(fl[1], {color = fl[2], contrast = 0, twoside = false, opacity = fl[3]}))
+        push(AF(fl[1], {color = fl[2], contrast = 0, twoside = false, opacity = fl[3], images = fl[4], layer = layer}))
       end
     end
     -- Kanten
@@ -2063,6 +2628,13 @@ function Scene:render(file)
       else
         segs, sil = select_edges(P, crease, viewN, outline and not central)
       end
+      if outline and sol.info.contour then
+        local r = norm(M(bx[2] - bx[1], bx[4] - bx[3], bx[6] - bx[5]))
+        sil = {}
+        for _, l in ipairs(S.contour(P, viewdirAt, crease, 0.02 * r)) do
+          push(AL({l}, {color = edgecol, width = ew, hidden = false, close = l.closed}))
+        end
+      end
       local wire = (mode == "wireframe")
       if #segs > 0 then
         push(AL(segs, {color = edgecol, width = gridmode and ew * 0.6 or ew,
@@ -2071,7 +2643,7 @@ function Scene:render(file)
       if #sil > 0 then
         push(AL(sil, {color = edgecol, width = ew, hidden = false}))
       end
-      if gridmode and outline and not central then
+      if gridmode and outline and not central and not sol.info.contour then
         local _, sil2 = select_edges(P, 360, viewN, true)
         if #sil2 > 0 then push(AL(sil2, {color = edgecol, width = ew, hidden = false})) end
       end
@@ -2134,8 +2706,21 @@ function Scene:render(file)
     end
   end
 
+  -- Zugriff fuer Bibliotheken
+  local D = {g = g, viewN = viewN, viewdirAt = viewdirAt, camera = camera, central = central, scale = scale, opts = o,
+    face = function(L, a) push(AF(L, a)) end, line = function(segs, a) push(AL(segs, a)) end,
+    dots = function(pts, a) push(AD(pts, a)) end,
+    label = function(text, p, a) toplabels[#toplabels + 1] = {text, p, a} end,
+    tikz = function(code) after[#after + 1] = code end, tikz2d = {},
+    lit = function(col, n, p) return lit(col, n, p, amb, spec) end,
+    hidden = hs_global or "{2pt}{1.4pt}", showhidden = hshow_global,
+    items = items, scene = self}
+  function D.coord(p) return g:Coord(g:Proj3d(p)) end
+  function D.shifted(p, dx, dy) return g:Coord(g:Proj3d(p) + Zc(dx, dy)) end
+  function D.p2(p) local z = g:Proj3d(p) return z.re, z.im end
   for _, it in ipairs(items) do
     if it.kind == "solid" then emit_solid(it.sol)
+    elseif S.emitters[it.kind] then S.emitters[it.kind](it, D)
     elseif it.kind == "section" then
       local op = it.op
       local sec = it.sec
@@ -2149,27 +2734,29 @@ function Scene:render(file)
       if #parts == 0 then targets[1] = {shift = M(0, 0, 0), side = "above"} end
       for _, p in ipairs(parts) do targets[#targets + 1] = p end
       for ti, t in ipairs(targets) do
-        local L = {}
-        for i, p in ipairs(sec) do L[i] = add(p, t.shift) end
+        local eps = 0.002
+        if #parts == 0 then
+          for _, q in ipairs(it.secparts) do
+            local L = {}
+            for i, p in ipairs(q) do L[i] = add(p, t.shift) end
+            local n, vdir = unit(newell(L)), viewdirAt(centroid(L))
+            local off = dot(n, vdir) >= 0 and n or mul(-1, n)
+            local cc = rgb(col)
+            if not bool(op["flat section"], true) then cc = lit(cc, off, centroid(L), amb, 0) end
+            for i, p in ipairs(L) do L[i] = add(p, mul(eps, off)) end
+            push(AF(L, {color = cc, contrast = 0, twoside = false, opacity = sopac}))
+          end
+        end
         if bool(op["section outline"], true) then
-          -- eigene Flaeche ueber der Abschlussflaeche: leicht verschoben gegen Flimmern
-          local n = unit(newell(L))
-          local vdir = viewdirAt(centroid(L))
-          local cc = rgb(col)
-          local sh = cc
-          if lightdir and not bool(op["flat section"], true) then
-            local nn = dot(n, vdir) >= 0 and n or mul(-1, n)
-            sh = shade(cc, nn, lightdir, amb, viewN, 0)
+          for _, l in ipairs(it.loops) do
+            -- Umriss leicht zum Betrachter verschoben gegen Flimmern
+            local n = unit(it.plane[2])
+            local off = dot(n, viewdirAt(add(l[1], t.shift))) >= 0 and n or mul(-1, n)
+            local L2 = {}
+            for i, p in ipairs(l) do L2[i] = add(add(p, t.shift), mul(eps, off)) end
+            push(AL({L2}, {color = secstyle, width = sw, close = l.closed,
+              hidden = bool(op["hidden section"], true), hiddenstyle = hs_global or "{2pt}{1.4pt}"}))
           end
-          local eps = 0.002
-          local off = dot(n, vdir) >= 0 and n or mul(-1, n)
-          local L2 = {}
-          for i, p in ipairs(L) do L2[i] = add(p, mul(eps, off)) end
-          if #parts == 0 then
-            push(AF(L2, {color = sh, contrast = 0, twoside = false, opacity = sopac}))
-          end
-          push(AL({L2}, {color = secstyle, width = sw, close = true,
-            hidden = bool(op["hidden section"], true), hiddenstyle = hs_global or "{2pt}{1.4pt}"}))
         end
       end
     elseif it.kind == "seclabel" then
@@ -2205,7 +2792,12 @@ function Scene:render(file)
       local arrows = 0
       if op.arrow or op["->"] then arrows = 1 end
       if op["<->"] then arrows = 2 end
-      push(AL({it.pts}, {color = col, width = w, close = op.cycle and true or false, hidden = hshow,
+      local pts = it.pts
+      if it.lift then
+        pts = {}
+        for i, p in ipairs(it.pts) do pts[i] = add(p, mul(it.lift, viewdirAt(p))) end
+      end
+      push(AL({pts}, {color = col, width = w, close = op.cycle and true or false, hidden = hshow,
         hiddenstyle = hs or "{2pt}{1.4pt}", style = op.style and dashof(stripbraces(op.style)) or "solid", arrows = arrows,
         arrowscale = {num(op["arrow scale"], 1), num(op["arrow scale"], 1)}}))
     elseif it.kind == "plane" then
@@ -2329,10 +2921,35 @@ function Scene:render(file)
     end
   end
 
+  if hatched then
+    local hc = o["hatch color"] and stripbraces(o["hatch color"]) or "black"
+    local hw = num(o["hatch width"], 0.25) * 10
+    for _, H in ipairs({hatchlines, hatchlines2}) do
+      -- Stuecke benachbarter Flaechen verbinden, etwas vor die Flaeche setzen
+      for _, l in ipairs(#H > 0 and CSG.chain(H, 1e-6) or {}) do
+        local pts = {}
+        for i, p in ipairs(l) do pts[i] = add(p, mul(0.002, viewdirAt(p))) end
+        push(AL({pts}, {color = hc, width = hw, hidden = false, close = l.closed}))
+      end
+    end
+  end
+  if o["grid paper"] then
+    -- Karopapier hinter dem Bild, Gitterpunkt im Ursprung
+    local st = num(o["grid paper"], 0.5) / scale
+    local O = g:Proj3d(M(0, 0, 0))
+    local a1, a2 = math.ceil((x1 - O.re) / st), floor((x2 - O.re) / st)
+    local b1, b2 = math.ceil((y1 - O.im) / st), floor((y2 - O.im) / st)
+    g:Writeln("\\begin{scope}[solid grid paper]")
+    for i = a1, a2 do g:Writeln("\\draw " .. g:Coord(Zc(O.re + i * st, y1)) .. "--" .. g:Coord(Zc(O.re + i * st, y2)) .. ";") end
+    for i = b1, b2 do g:Writeln("\\draw " .. g:Coord(Zc(x1, O.im + i * st)) .. "--" .. g:Coord(Zc(x2, O.im + i * st)) .. ";") end
+    g:Writeln("\\end{scope}")
+  end
   if exact then
     if #elems > 0 then g:Dscene3d(elems) end
   else
-    S.painter(g, {faces = faces_p, lines = lines_p, dots = dots_p, viewN = viewN, central = central,
+    local nsol = 0
+    for _, it in ipairs(items) do if it.kind == "solid" and not it.sol.hiddenall then nsol = nsol + 1 end end
+    S.painter(g, {split = nsol > 1, faces = faces_p, lines = lines_p, dots = dots_p, viewN = viewN, central = central,
       camera = camera, x1 = x1, y1 = y1, scale = scale, box = bx3})
   end
   -- Beschriftungen obenauf
@@ -2340,6 +2957,7 @@ function Scene:render(file)
     local ok, err = pcall(function() g:Dlabel3d(l[1], l[2], l[3]) end)
     if not ok then warn("label: " .. tostring(err)) end
   end
+  for _, code in ipairs(D.tikz2d) do g:Writeln(code) end
   -- eigene TikZ-Befehle mit 3D-Koordinaten
   if #after > 0 then
     local O = g:Proj3d(M(0, 0, 0))
@@ -2357,6 +2975,10 @@ function Scene:render(file)
     for _, code in ipairs(after) do g:Writeln(code) end
     g:Writeln("\\end{scope}")
   end
+  if S.fixwin then
+    -- Bildfolge: alle Bilder genau gleich gross
+    g:Writeln("\\pgfresetboundingbox\\path[use as bounding box] " .. g:Coord(Zc(x1, y1)) .. " rectangle " .. g:Coord(Zc(x2, y2)) .. ";")
+  end
   g:Savetofile(file)
   return g
 end
@@ -2364,6 +2986,8 @@ end
 function S.end_scene(file)
   local sc = S.scene
   if not sc then return end
+  S.flush()
+  current_scene = sc
   local ok, err = pcall(function() sc:render(file) end)
   if not ok then
     warn(tostring(err))
@@ -2375,17 +2999,54 @@ function S.end_scene(file)
   current_scene = nil
 end
 
+-- Dateien, deren Aenderung alle Szenen neu rechnen laesst (Bibliotheken haengen sich an)
+S.codefiles = {"tikz-solids.lua", "hhgym-csg.lua"}
+function S.uselib(name)
+  local f = "tikz-solids-" .. name
+  S.codefiles[#S.codefiles + 1] = f .. ".lua"
+  local install = require(f)
+  if type(install) == "function" then install(S) end
+end
+
 -- Szene abschliessen: Cache pruefen, rechnen, einlesen
 function S.finish(file, force)
   local sc = S.scene
   if not sc then return end
-  if not S.codehash then
-    local path = kpse and kpse.find_file and kpse.find_file("tikz-solids.lua", "lua") or nil
-    local fh = path and io.open(path, "rb")
-    S.codehash = fh and md5.sumhexa(fh:read("*a")) or S.version
-    if fh then fh:close() end
+  if S.dry then
+    S.flush()
+    current_scene = sc
+    local ok, err = pcall(function() sc:render(file) end)
+    if not ok then warn(tostring(err)) end
+    current_scene = nil
+    return
   end
-  local parts = {S.version, S.codehash, sc.rawopts or ""}
+  if not S.codehash then
+    local t = {}
+    for i, f in ipairs(S.codefiles) do
+      local path = kpse and kpse.find_file and kpse.find_file(f, "lua") or nil
+      local fh = path and io.open(path, "rb")
+      t[i] = fh and md5.sumhexa(fh:read("*a")) or S.version
+      if fh then fh:close() end
+    end
+    S.codehash = table.concat(t, ",")
+  end
+  local parts = {S.version, S.codehash, sc.rawopts or "", tostring(S.bw), tostring(S.solutions), S.lang or ""}
+  if S.fixwin then parts[#parts + 1] = table.concat(S.fixwin, ",") end
+  for _, obj in ipairs(sc.objs) do
+    if S.imagekey and (obj.kind == "wrap" or obj.kind == "faceimage") then parts[#parts + 1] = S.imagekey(obj.args[#obj.args]) end
+    -- Koerper aus frueheren Szenen: ihr Inhalt gehoert zum Schluessel
+    if obj.opts:find("of%s*=") then
+      S.flush()
+      local o = parsekeys(obj.opts)
+      local K = o.of and S.registry[trim(tostring(o.of))]
+      if K then
+        local t = {}
+        for _, p in ipairs(K.P.vertices) do t[#t + 1] = string.format("%.5f,%.5f,%.5f", p.x, p.y, p.z) end
+        for _, q in ipairs(K.P.facets) do t[#t + 1] = table.concat(q, ",") end
+        parts[#parts + 1] = md5.sumhexa(table.concat(t, ";"))
+      end
+    end
+  end
   for _, obj in ipairs(sc.objs) do
     parts[#parts + 1] = obj.kind .. "\1" .. obj.opts .. "\1" .. table.concat(obj.args, "\2")
   end
@@ -2415,52 +3076,23 @@ function S.finish(file, force)
   tex.sprint("\\input{" .. file .. "}")
 end
 
--- nur Werte/Geometrie (wenn das Bild aus dem Cache kommt)
+-- Bild kommt aus dem Cache: Koerper und Werte erst rechnen, wenn sie gebraucht werden
+S.pending = {}
 function S.end_scene_values()
-  local sc = S.scene
-  if not sc then return end
-  for _, obj in ipairs(sc.objs) do
-    pcall(function()
-      if obj.kind == "solid" then
-        local op, order = parsekeys(obj.opts)
-        op.__order = order
-        local P, info = S.make(obj.args[1], op)
-        local name = op.name and trim(op.name) or ("solid" .. (#sc.order + 1))
-        local sol = {P = P, info = info, o = op, name = name}
-        sc.solids[name] = sol; S.registry[name] = sol; sc.order[#sc.order + 1] = sol
-        storevalues(name, P)
-        if op.names then
-          local nm = (op.names == true or trim(op.names) == "auto") and (info.names or {}) or splitlist(stripbraces(op.names))
-          for i, s in ipairs(nm) do if s ~= "" then S.points[s] = P.vertices[i] end end
-        end
-      elseif obj.kind == "cut" then
-        local name = trim(obj.args[1])
-        local sol = sc.solids[name]
-        if sol then
-          local op = parsekeys(obj.opts)
-          local plane = S.plane(obj.args[2])
-          local k1, k2, sec = S.cut(sol.P, plane)
-          local t = S.values[name] or {}
-          local Pa, Pb = facets2poly(k1), facets2poly(k2)
-          if sec then
-            local Fa = poly2facets(Pa); Fa[#Fa + 1] = sec; Pa = facets2poly(Fa)
-            local s2 = {}; for i = #sec, 1, -1 do s2[#s2 + 1] = sec[i] end
-            local Fb = poly2facets(Pb); Fb[#Fb + 1] = s2; Pb = facets2poly(Fb)
-          end
-          t["section area"] = sec and norm(newell(sec)) / 2 or 0
-          t["section vertices"] = sec and #sec or 0
-          t["volume above"] = volume(Pa); t["volume below"] = volume(Pb)
-          S.values[name] = t
-          if sec and op["section names"] then
-            for i, s in ipairs(splitlist(stripbraces(op["section names"]))) do if sec[i] then S.points[s] = sec[i] end end
-          end
-        end
-      elseif obj.kind == "point" then
-        S.points[trim(obj.args[1])] = S.point(obj.args[2])
-      end
-    end)
-  end
+  if S.scene then S.pending[#S.pending + 1] = S.scene end
   current_scene = nil
+end
+function S.flush()
+  if #S.pending == 0 then return end
+  local list, keep = S.pending, {current_scene, S.bw, S.solutions, S.lang}
+  S.pending = {}
+  for _, sc in ipairs(list) do
+    current_scene = sc
+    local e = sc.env or {}
+    S.bw, S.solutions, S.lang = e.bw or false, e.solutions or false, e.lang or "de"
+    pcall(function() sc:collect() end)
+  end
+  current_scene, S.bw, S.solutions, S.lang = keep[1], keep[2], keep[3], keep[4]
 end
 
 ----------------------------------------------------------------------------
@@ -2470,6 +3102,7 @@ function S.net(kind, opts)
   local o, order = parsekeys(opts or "")
   o.__order = order
   local P
+  S.flush()
   if S.registry[trim(kind)] and not o.rebuild then
     P = copypoly(S.registry[trim(kind)].P)
   else
@@ -2489,6 +3122,7 @@ function S.net(kind, opts)
   local fill = o.fill and stripbraces(o.fill) or "solidcolor!25!white"
   local facecolors = o["face colors"] and splitlist(stripbraces(o["face colors"])) or nil
   local colorby = o["color by"] and trim(o["color by"]) or (facecolors and "index" or nil)
+  if colorby == "index" and not facecolors then facecolors = face_palette_default end
   local sizes, typeidx = {}, {}
   if colorby == "type" then
     local seen = {}

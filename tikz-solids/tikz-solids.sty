@@ -6,8 +6,12 @@
 %% gezeichnet wird mit luadraw (Dscene3d, exakte Verdeckung auch bei sich
 %% durchdringenden Koerpern).  Jede Szene wird in \jobname-sol<n>.tkz
 %% zwischengespeichert und nur bei Aenderungen neu berechnet.
+%%
+%% Bibliotheken: \usepackage[boolean,polyhedra,...]{tikz-solids} oder
+%% \usetikzsolidslibrary{boolean,polyhedra,surfaces,textures,shells,ribbons,
+%% measure,worksheet,animation}; all laedt alle.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-solids}[2026/12/16 v0.1 Koerper, Polyeder, Schnitte und Netze auf luadraw]
+\ProvidesPackage{tikz-solids}[2026/12/22 v0.2 Koerper, Polyeder, Schnitte und Netze auf luadraw]
 \RequirePackage{hhgym-base}
 \ifluatex\else
   \PackageError{tikz-solids}{tikz-solids needs LuaLaTeX (luadraw)}{Compile with lualatex.}
@@ -16,7 +20,7 @@
 \RequirePackage{tikz}
 \RequirePackage[3d]{luadraw}
 
-\def\tsolids@version{0.1}
+\def\tsolids@version{0.2}
 
 %--------------------------------------------------------------------------
 % Farben und Stile
@@ -28,6 +32,7 @@
   solid net fold/.style={draw=black!55, dashed, line width=0.4pt},
   solid net number/.style={font=\footnotesize\bfseries, text=solidcolor!60!black},
   solid net edge number/.style={font=\tiny, text=red!60!black},
+  solid grid paper/.style={draw=cyan!35!white, line width=0.2pt},
 }
 
 % Farbe -> RGB (wird aus Lua mit tex.runtoks aufgerufen)
@@ -71,6 +76,20 @@
       \pgfsys@color@rgb@fill{1}{1}{1}\pgfusepath{fill,stroke}\fi
   \pgfsys@endscope}
 
+% Bild (Kasten #1) mit der affinen Abbildung a b c d e f (100pt-Kasten -> Blatt, pt),
+% beschnitten auf den Pfad #8
+\def\tsI#1#2#3#4#5#6#7#8{%
+  \begin{pgfscope}%
+    #8\pgfpathclose\pgfusepath{clip}%
+    \pgflowlevel{\pgftransformcm{#2}{#3}{#4}{#5}{\pgfqpoint{#6pt}{#7pt}}}%
+    \@ifundefined{tsolids@img@#1}{}{\pgftext[left,bottom]{\useboxresource\csname tsolids@img@#1\endcsname\relax}}%
+  \end{pgfscope}}
+% Schatten ueber einem Bild: Deckkraft Pfad
+\def\tsS#1#2{%
+  \pgfsys@beginscope
+    \pgfsys@color@rgb@fill{0}{0}{0}\pgfsys@fill@opacity{#1}#2\pgfpathclose\pgfusepath{fill}%
+  \pgfsys@endscope}
+
 %--------------------------------------------------------------------------
 % Voreinstellungen
 %--------------------------------------------------------------------------
@@ -82,6 +101,8 @@
 \def\tsolids@prefix{\jobname-sol}
 \newif\iftsolids@force \tsolids@forcefalse
 \DeclareOption{recompute}{\tsolids@forcetrue}
+\def\tsolids@liblist{}
+\DeclareOption*{\edef\tsolids@liblist{\tsolids@liblist\ifx\tsolids@liblist\@empty\else,\fi\CurrentOption}}
 \ProcessOptions\relax
 
 % Uebergabe an Lua: #1 Art, #2 Optionen, #3.. Argumente
@@ -107,11 +128,32 @@
 \newcommand\tsolids@angle[4][]{\tsolids@add{angle}{#1}{\tsolids@arg{#2}\tsolids@arg{#3}\tsolids@arg{#4}}}
 \newcommand\tsolids@tikz[1]{\directlua{tsolids.scene:add('tikz', '', [==[\detokenize{#1}]==])}}
 
+% Befehle der Bibliotheken: \tsolids@newobject\solidXyz{<Art>}{<Zahl der Argumente>}
+% \solidXyz[<Optionen>]{..}{..} steht dann in jeder Szene zur Verfuegung
+\def\tsolids@bindings{}
+\def\tsolids@newobject#1#2#3{%
+  \ifcase#3\relax
+    \expandafter\newcommand\csname tsolids@cmd@#2\endcsname[1][]{\tsolids@add{#2}{##1}{}}%
+  \or
+    \expandafter\newcommand\csname tsolids@cmd@#2\endcsname[2][]{\tsolids@add{#2}{##1}{\tsolids@arg{##2}}}%
+  \or
+    \expandafter\newcommand\csname tsolids@cmd@#2\endcsname[3][]{\tsolids@add{#2}{##1}{\tsolids@arg{##2}\tsolids@arg{##3}}}%
+  \or
+    \expandafter\newcommand\csname tsolids@cmd@#2\endcsname[4][]{\tsolids@add{#2}{##1}{\tsolids@arg{##2}\tsolids@arg{##3}\tsolids@arg{##4}}}%
+  \fi
+  \edef\tsolids@tmp{\noexpand\g@addto@macro\noexpand\tsolids@bindings{\let\noexpand#1\expandafter\noexpand\csname tsolids@cmd@#2\endcsname}}%
+  \tsolids@tmp}
+% Einstellungen aus \hhgymset fuer Lua
+\def\tsolids@env{{bw=\ifhhgym@bw true\else false\fi,
+  solutions=\ifhhgym@solutions true\else false\fi, lang='\hhgym@lg'}}
+
 \newenvironment{solidscene}[1][]{%
   \begingroup
   \stepcounter{tsolids@scene}%
   \protected@edef\tsolids@sceneopts{\tsolids@scenedefaults#1}%
-  \directlua{tsolids.begin_scene([==[\unexpanded\expandafter{\tsolids@sceneopts}]==])}%
+  \hhgym@setlang
+  \directlua{tsolids.begin_scene([==[\unexpanded\expandafter{\tsolids@sceneopts}]==],\tsolids@env)}%
+  \tsolids@bindings
   \let\solid\tsolids@solid
   \let\solidCut\tsolids@cut
   \let\solidPlane\tsolids@plane
@@ -144,5 +186,28 @@
     \protected@edef\tsolids@o{\tsolids@soliddefaults#1}%
     \directlua{tex.sprint(tsolids.net([==[#2]==], [==[\unexpanded\expandafter{\tsolids@o}]==]))}%
   \endgroup}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\def\tsolids@alllibs{boolean,polyhedra,surfaces,textures,shells,ribbons,measure,worksheet,animation}
+\def\tsolids@zap#1\@nil{\zap@space#1 \@empty}
+\newcommand\usetikzsolidslibrary[1]{%
+  \edef\tsolids@tmp{#1}%
+  \def\tsolids@tmpb{all}\ifx\tsolids@tmp\tsolids@tmpb\let\tsolids@tmp\tsolids@alllibs\fi
+  \@for\tsolids@lib:=\tsolids@tmp\do{%
+    \edef\tsolids@lib{\expandafter\tsolids@zap\tsolids@lib\@nil}%
+    \ifx\tsolids@lib\@empty\else
+      \@ifundefined{tsolids@lib@\tsolids@lib @loaded}{%
+        \expandafter\gdef\csname tsolids@lib@\tsolids@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{tikzsolidslibrary\tsolids@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzsolidslibrary
+\ifx\tsolids@liblist\@empty\else
+  \expandafter\usetikzsolidslibrary\expandafter{\tsolids@liblist}
+\fi
 
 \endinput
