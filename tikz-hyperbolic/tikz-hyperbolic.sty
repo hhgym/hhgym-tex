@@ -3,18 +3,24 @@
 %%
 %% Gegenstueck zu tikz-sphere: dieselben \geo...-Befehle, gebunden an die
 %% Umgebung hyperbolicscene. Modelle: Poincare-Kreisscheibe, Beltrami-Klein,
-%% Poincare-Halbebene, Hyperboloid (3D).
+%% Poincare-Halbebene, Streifen, Hyperboloid und Halbkugel (raeumlich).
+%%
+%% Bibliotheken: \usetikzhyperboliclibrary{tilings,isometries,compare,scenes,worksheet}
+%% oder \usepackage[tilings,isometries]{tikz-hyperbolic}
 %%
 %% Die Rechnung erledigt tikz-hyperbolic.lua:
 %%   * LuaLaTeX: direkt ueber \directlua,
 %%   * pdfLaTeX: ueber texlua (braucht -shell-escape) oder aus dem Cache
 %%     \jobname-hyp<n>.tex eines frueheren Laufs.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-hyperbolic}[2026/12/13 v0.1 Hyperbolische Geometrie mit TikZ]
+\ProvidesPackage{tikz-hyperbolic}[2026/12/21 v0.2 Hyperbolische Geometrie mit TikZ]
+\def\hyp@liblist{}
+\DeclareOption*{\edef\hyp@liblist{\ifx\hyp@liblist\@empty\else\hyp@liblist,\fi\CurrentOption}}
+\ProcessOptions\relax
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}
 
-\def\hyp@version{0.1}
+\def\hyp@version{0.2}
 
 %--------------------------------------------------------------------------
 % Stile
@@ -24,6 +30,8 @@
   hyp boundary/.style={line width=0.8pt},
   hyp plane/.style={fill=white},
   hyp surface/.style={fill=gray!20, fill opacity=0.5},
+  hyp surface inside/.style={fill=gray!45},
+  hyp solution/.style={red!80!black},
   hyp model plane/.style={draw=gray, fill=gray!10, fill opacity=0.6},
   hyp back/.style={dashed, opacity=0.5, hhgym hidden},
   hyp back fill/.style={opacity=0.35},
@@ -54,6 +62,7 @@
 \newif\ifhyp@cache     \hyp@cachetrue
 \newif\ifhyp@kleinplane
 \newif\ifhyp@poincareplane
+\newif\ifhyp@halfplaneplane
 \newif\ifhyp@axes
 \newif\ifhyp@valid
 \newif\ifhyp@ownpic
@@ -65,6 +74,8 @@
 \def\hyp@height{3}
 \def\hyp@vaz{-60}\def\hyp@vel{20}
 \def\hyp@digits{2}
+\def\hyp@input{}\def\hyp@scenename{}\def\hyp@kleinheight{0}
+\def\hyp@hpw{3}\def\hyp@hph{3}
 \def\hyp@labelfont{\small}
 \def\hyp@prefix{\jobname-hyp}
 \def\hyp@scenestyle{}
@@ -76,6 +87,12 @@
   model/klein/.code={\def\hyp@model{klein}},
   model/halfplane/.code={\def\hyp@model{halfplane}},
   model/hyperboloid/.code={\def\hyp@model{hyperboloid}},
+  model/band/.code={\def\hyp@model{band}},
+  model/hemisphere/.code={\def\hyp@model{hemisphere}},
+  band/.code={\def\hyp@model{band}},
+  hemisphere/.code={\def\hyp@model{hemisphere}},
+  input/.store in=\hyp@input,
+  scene name/.store in=\hyp@scenename,
   poincare/.code={\def\hyp@model{poincare}},
   klein/.code={\def\hyp@model{klein}},
   halfplane/.code={\def\hyp@model{halfplane}},
@@ -92,6 +109,9 @@
   hidden/.is if=hyp@hidden,
   klein plane/.is if=hyp@kleinplane,
   poincare plane/.is if=hyp@poincareplane,
+  halfplane plane/.is if=hyp@halfplaneplane,
+  klein height/.store in=\hyp@kleinheight,
+  halfplane size/.code 2 args={\def\hyp@hpw{#1}\def\hyp@hph{#2}},
   axes/.is if=hyp@axes,
   cache/.is if=hyp@cache,
   digits/.store in=\hyp@digits,
@@ -110,9 +130,11 @@
 %--------------------------------------------------------------------------
 % Befehlsoptionen: bekannte Schluessel -> Lua, Rest -> TikZ-Stil
 %--------------------------------------------------------------------------
+\def\hyp@defon{}% Vorgabe fuer on (\geoDrawOn)
+\def\hyp@solstyle{}% Vorgabe fuer den Stil (\geoSolution)
 \def\hyp@o@reset{%
-  \def\hyp@o@style{}\def\hyp@o@layer{}\def\hyp@o@flags{}\def\hyp@o@fill{}%
-  \def\hyp@o@back{}\def\hyp@o@on{}\def\hyp@o@radius{}\def\hyp@o@hradius{}%
+  \let\hyp@o@style\hyp@solstyle\def\hyp@o@skip{}\def\hyp@o@layer{}\def\hyp@o@flags{}\def\hyp@o@fill{}%
+  \def\hyp@o@back{}\let\hyp@o@on\hyp@defon\def\hyp@o@radius{}\def\hyp@o@hradius{}%
   \def\hyp@o@label{}\def\hyp@o@labelstyle{}\def\hyp@o@pos{}\def\hyp@o@pref{}%
   \def\hyp@o@gap{}\def\hyp@o@model{}\def\hyp@o@from{}\def\hyp@o@center{}%
   \def\hyp@o@step{}\def\hyp@o@astep{}\def\hyp@o@max{}\def\hyp@o@kind{}%
@@ -136,11 +158,18 @@
   short/.code={\hyp@flag{short=true}},
   right/.code={\hyp@flag{right=true}},
   no line/.code={\hyp@flag{draw=false}},
+  closed/.code={\hyp@flag{closed=true}},
+  straight/.code={\hyp@flag{straight=true}},
+  lower/.code={\hyp@flag{lower=true}},
+  solution/.code={\hhgymIfSolutions{\edef\hyp@o@style{\unexpanded\expandafter{\hyp@o@style}hyp solution,}}%
+    {\def\hyp@o@skip{,skip=true}}},
   % Eingabemodell fuer Punkte
   poincare/.code={\def\hyp@o@model{poincare}},
   klein/.code={\def\hyp@o@model{klein}},
   halfplane/.code={\def\hyp@o@model{halfplane}},
   hyperboloid/.code={\def\hyp@o@model{hyperboloid}},
+  band/.code={\def\hyp@o@model{band}},
+  hemisphere/.code={\def\hyp@o@model{hemisphere}},
   polar/.code={\def\hyp@o@model{polar}},
   angle/.code={\def\hyp@o@model{angle}},
   from/.store in=\hyp@o@from,
@@ -152,6 +181,7 @@
   max/.store in=\hyp@o@max,
   lines/.code={\def\hyp@o@kind{lines}},
   horocycles/.code={\def\hyp@o@kind{horocycles}},
+  strip/.code={\def\hyp@o@kind{strip}},
   cone/.code={\hyp@flag{cone=true}},
   .unknown/.code={%
     \ifx\pgfkeysnovalue#1\relax
@@ -189,7 +219,13 @@
 \def\hyp@K#1{\csname hyp@k@#1\endcsname}
 
 \def\hyp@ops{}
-\def\hyp@add#1{\xdef\hyp@ops{\unexpanded\expandafter{\hyp@ops}{#1},^^J}}
+\def\hyp@add#1{\xdef\hyp@ops{\unexpanded\expandafter{\hyp@ops}{#1\hyp@o@skip},^^J}}
+\def\hyp@cadd{\hyp@o@reset\hyp@add}% Konstruktionen ohne Optionen
+% \hyp@capture\makro{<Code>}: Befehle des Codes sammeln statt ausfuehren (Motive)
+\long\def\hyp@capture#1#2{%
+  \let\hyp@savedops\hyp@ops\gdef\hyp@ops{}%
+  \begingroup\let\hyp@savedops\relax#2\endgroup
+  \let#1\hyp@ops\global\let\hyp@ops\hyp@savedops}
 \def\hyp@s#1{[[\detokenize\expandafter{#1}]]}
 \def\hyp@n#1{'#1'}
 \def\hyp@pair#1,#2\@nil{\def\hyp@pa{#1}\def\hyp@pb{#2}}
@@ -220,30 +256,40 @@
   \hyp@add{'point',name=\hyp@s{#2},x=\hyp@n{\hyp@pa},y=\hyp@n{\hyp@pb}%
     \ifx\hyp@o@model\@empty\else,model='\hyp@o@model'\fi}}
 \newcommand\hyp@ideal[3][]{\hyp@opts{#1}%
-  \hyp@add{'ideal',name=\hyp@s{#2},v=\hyp@n{#3}%
+  \hyp@add{'ideal',name=\hyp@s{#2},v=\hyp@n{#3}\hyp@o@flags
     \ifx\hyp@o@model\@empty\else,model='\hyp@o@model'\fi}}
-\newcommand\hyp@copy[2]{\hyp@add{'copy',name=\hyp@s{#1},a=\hyp@s{#2}}}
-\newcommand\hyp@midpoint[3]{\hyp@add{'midpoint',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3}}}
-\newcommand\hyp@onarc[4]{\hyp@add{'onarc',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3},t=\hyp@n{#4}}}
-\newcommand\hyp@atdist[4]{\hyp@add{'atdist',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3},d=\hyp@n{#4}}}
+\newcommand\hyp@copy[2]{\hyp@cadd{'copy',name=\hyp@s{#1},a=\hyp@s{#2}}}
+\newcommand\hyp@midpoint[3]{\hyp@cadd{'midpoint',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3}}}
+\newcommand\hyp@onarc[4]{\hyp@cadd{'onarc',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3},t=\hyp@n{#4}}}
+\newcommand\hyp@atdist[4]{\hyp@cadd{'atdist',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3},d=\hyp@n{#4}}}
 \newcommand\hyp@dest[5][]{\hyp@opts{#1}\hyp@add{'dest',name=\hyp@s{#2},a=\hyp@s{#3},%
   angle=\hyp@n{#4},dist=\hyp@n{#5}\ifx\hyp@o@from\@empty\else,from=\hyp@s{\hyp@o@from}\fi}}
-\newcommand\hyp@rotate[4]{\hyp@add{'rotate',name=\hyp@s{#1},a=\hyp@s{#2},center=\hyp@s{#3},angle=\hyp@n{#4}}}
-\newcommand\hyp@reflect[4]{\hyp@add{'reflect',name=\hyp@s{#1},a=\hyp@s{#2},p=\hyp@s{#3},q=\hyp@s{#4}}}
-\newcommand\hyp@pointreflect[3]{\hyp@add{'pointreflect',name=\hyp@s{#1},a=\hyp@s{#2},center=\hyp@s{#3}}}
-\newcommand\hyp@translate[5]{\hyp@add{'translate',name=\hyp@s{#1},a=\hyp@s{#2},p=\hyp@s{#3},q=\hyp@s{#4},d=\hyp@n{#5}}}
-\newcommand\hyp@foot[4]{\hyp@add{'foot',name=\hyp@s{#1},a=\hyp@s{#2},p=\hyp@s{#3},q=\hyp@s{#4}}}
-\newcommand\hyp@ends[4]{\hyp@add{'ends',n1=\hyp@s{#1},n2=\hyp@s{#2},a=\hyp@s{#3},b=\hyp@s{#4}}}
-\newcommand\hyp@perp[5]{\hyp@add{'perp',n1=\hyp@s{#1},n2=\hyp@s{#2},a=\hyp@s{#3},p=\hyp@s{#4},q=\hyp@s{#5}}}
-\newcommand\hyp@bisector[4]{\hyp@add{'bisector',n1=\hyp@s{#1},n2=\hyp@s{#2},a=\hyp@s{#3},b=\hyp@s{#4}}}
-\newcommand\hyp@anglebisector[5]{\hyp@add{'anglebisector',n1=\hyp@s{#1},n2=\hyp@s{#2},%
+\newcommand\hyp@rotate[4]{\hyp@cadd{'rotate',name=\hyp@s{#1},a=\hyp@s{#2},center=\hyp@s{#3},angle=\hyp@n{#4}}}
+\newcommand\hyp@reflect[4]{\hyp@cadd{'reflect',name=\hyp@s{#1},a=\hyp@s{#2},p=\hyp@s{#3},q=\hyp@s{#4}}}
+\newcommand\hyp@pointreflect[3]{\hyp@cadd{'pointreflect',name=\hyp@s{#1},a=\hyp@s{#2},center=\hyp@s{#3}}}
+\newcommand\hyp@translate[5]{\hyp@cadd{'translate',name=\hyp@s{#1},a=\hyp@s{#2},p=\hyp@s{#3},q=\hyp@s{#4},d=\hyp@n{#5}}}
+% wie in tikz-sphere mit Pol: \geoFoot{F}{A}{Pol}; oder \geoFoot{F}{P}{A}{B}
+\newcommand\hyp@foot[3]{\@ifnextchar\bgroup{\hyp@foot@{#1}{#2}{#3}}%
+  {\hyp@cadd{'foot',name=\hyp@s{#1},a=\hyp@s{#2},pole=\hyp@s{#3}}}}
+\def\hyp@foot@#1#2#3#4{\hyp@cadd{'foot',name=\hyp@s{#1},a=\hyp@s{#2},p=\hyp@s{#3},q=\hyp@s{#4}}}
+\newcommand\hyp@pole[3]{\hyp@cadd{'pole',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3}}}
+\newcommand\hyp@commonperp[6]{\hyp@cadd{'commonperp',name=\hyp@s{#1},name2=\hyp@s{#2},%
+  a=\hyp@s{#3},b=\hyp@s{#4},c=\hyp@s{#5},d=\hyp@s{#6}}}
+\newcommand\hyp@ends[4]{\hyp@cadd{'ends',n1=\hyp@s{#1},n2=\hyp@s{#2},a=\hyp@s{#3},b=\hyp@s{#4}}}
+\newcommand\hyp@perp[5]{\hyp@cadd{'perp',n1=\hyp@s{#1},n2=\hyp@s{#2},a=\hyp@s{#3},p=\hyp@s{#4},q=\hyp@s{#5}}}
+\newcommand\hyp@bisector[4]{\hyp@cadd{'bisector',n1=\hyp@s{#1},n2=\hyp@s{#2},a=\hyp@s{#3},b=\hyp@s{#4}}}
+\newcommand\hyp@anglebisector[5]{\hyp@cadd{'anglebisector',n1=\hyp@s{#1},n2=\hyp@s{#2},%
   a=\hyp@s{#3},b=\hyp@s{#4},c=\hyp@s{#5}}}
-\newcommand\hyp@inter[5]{\hyp@add{'inter',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3},c=\hyp@s{#4},d=\hyp@s{#5}}}
-\newcommand\hyp@cinter[6]{\hyp@add{'cinter',name=\hyp@s{#1},name2=\hyp@s{#2},%
+% wie in tikz-sphere: \geoIntersection{X}{Y}{A}{B}{C}{D}; kurz ohne {Y}
+\newcommand\hyp@inter[5]{\@ifnextchar\bgroup{\hyp@inter@{#1}{#2}{#3}{#4}{#5}}%
+  {\hyp@inter@{#1}{}{#2}{#3}{#4}{#5}}}
+\def\hyp@inter@#1#2#3#4#5#6{\hyp@cadd{'inter',name=\hyp@s{#1},name2=\hyp@s{#2},%
+  a=\hyp@s{#3},b=\hyp@s{#4},c=\hyp@s{#5},d=\hyp@s{#6}}}
+\newcommand\hyp@cinter[6]{\hyp@cadd{'cinter',name=\hyp@s{#1},name2=\hyp@s{#2},%
   c1=\hyp@s{#3},r1=\hyp@n{#4},c2=\hyp@s{#5},r2=\hyp@n{#6}}}
-\newcommand\hyp@lcinter[6]{\hyp@add{'lcinter',name=\hyp@s{#1},name2=\hyp@s{#2},%
+\newcommand\hyp@lcinter[6]{\hyp@cadd{'lcinter',name=\hyp@s{#1},name2=\hyp@s{#2},%
   a=\hyp@s{#3},b=\hyp@s{#4},c=\hyp@s{#5},r=\hyp@n{#6}}}
-\def\hyp@center#1#2#3#4#5{\hyp@add{'#1',name=\hyp@s{#2},a=\hyp@s{#3},b=\hyp@s{#4},c=\hyp@s{#5}}}
+\def\hyp@center#1#2#3#4#5{\hyp@cadd{'#1',name=\hyp@s{#2},a=\hyp@s{#3},b=\hyp@s{#4},c=\hyp@s{#5}}}
 \newcommand\hyp@circumcenter{\hyp@center{circumcenter}}
 \newcommand\hyp@incenter{\hyp@center{incenter}}
 \newcommand\hyp@centroid{\hyp@center{centroid}}
@@ -254,6 +300,15 @@
 %--------------------------------------------------------------------------
 \newcommand\hyp@line[3][]{\hyp@opts{#1}\hyp@commonfields{hyp line}%
   \hyp@add{'line',a=\hyp@s{#2},b=\hyp@s{#3},\hyp@f}\hyp@maybelabel{#2}{#3}}
+\newcommand\hyp@polarcircle[2][]{\hyp@opts{#1}\hyp@commonfields{hyp line}%
+  \hyp@add{'line',pole=\hyp@s{#2},\hyp@f}}
+% glatte Kurve durch Punkte: \geoCurve[closed,fill=..]{(x,y) (A) ...}
+\newcommand\hyp@curve[2][]{\hyp@opts{#1}\hyp@commonfields{hyp line}\hyp@fillfield
+  \hyp@add{'curve',pts=\hyp@s{#2}\ifx\hyp@o@model\@empty\else,model='\hyp@o@model'\fi,\hyp@f\hyp@ff}}
+% alles im Code in eine Modellebene zeichnen: \geoDrawOn{klein}{...}
+\newcommand\hyp@drawon[2]{\begingroup\def\hyp@defon{#1}#2\endgroup}
+% nur in der Loesung: \geoSolution{...}
+\newcommand\hyp@solution[1]{\hhgymIfSolutions{\begingroup\def\hyp@solstyle{hyp solution,}#1\endgroup}{}}
 \newcommand\hyp@segment[3][]{\hyp@opts{#1}\hyp@commonfields{hyp line}%
   \hyp@add{'segment',a=\hyp@s{#2},b=\hyp@s{#3},\hyp@f}\hyp@maybelabel{#2}{#3}}
 \newcommand\hyp@ray[3][]{\hyp@opts{#1}\hyp@commonfields{hyp line}%
@@ -333,7 +388,8 @@
   \def\hyp@t@depth{4}\def\hyp@t@type{reflect}\def\hyp@t@rotate{0}%
   \def\hyp@t@minsize{0}\def\hyp@t@style{}\def\hyp@t@basestyle{}%
   \def\hyp@t@mastyle{fill=red!70!black}\def\hyp@t@mbstyle{fill=white}%
-  \def\hyp@t@fills{}\def\hyp@t@colorby{level}\def\hyp@t@name{}\def\hyp@t@on{}%
+  \def\hyp@t@fills{}\def\hyp@t@colorby{level}\def\hyp@t@name{}\let\hyp@t@on\hyp@defon
+  \def\hyp@t@motif{}\def\hyp@t@res{0.1}%
   \def\hyp@t@max{20000}}
 \pgfkeys{/hyp/tiling/.is family, /hyp/tiling,
   depth/.store in=\hyp@t@depth,
@@ -355,6 +411,9 @@
   color by/.is choice,
   color by/level/.code={\def\hyp@t@colorby{level}},
   color by/parity/.code={\def\hyp@t@colorby{parity}},
+  color by/neighbour/.code={\def\hyp@t@colorby{neighbour}},
+  motif/.store in=\hyp@t@motif,
+  resolution/.store in=\hyp@t@res,
   name/.store in=\hyp@t@name,
   on/.store in=\hyp@t@on,
   .unknown/.code={%
@@ -365,34 +424,40 @@
         \pgfkeyscurrentname={\unexpanded{#1}},}%
     \fi},
 }
+\def\hyp@t@fillfield{%
+  \def\hyp@t@fl{}%
+  \@for\hyp@item:=\hyp@t@fills\do{%
+    \edef\hyp@tmp{fill=\hyp@item}\hyp@regstyle{}\hyp@tmp
+    \edef\hyp@t@fl{\hyp@t@fl\hyp@sn,}}}
+\def\hyp@t@motiffield{%
+  \ifx\hyp@t@motif\@empty\def\hyp@t@mf{}\else
+    \expandafter\hyp@capture\expandafter\hyp@t@mops\expandafter{\hyp@t@motif}%
+    \edef\hyp@t@mf{,motif={\unexpanded\expandafter{\hyp@t@mops}}}\fi}
 \newcommand\hyp@tiling[3][]{\hyp@t@reset\pgfkeys{/hyp/tiling,#1}%
   \hyp@regstyle{hyp tiling}\hyp@t@style \let\hyp@t@sn\hyp@sn
   \hyp@regstyle{hyp tiling,hyp tiling base}\hyp@t@basestyle \let\hyp@t@bsn\hyp@sn
   \hyp@regstyle{}\hyp@t@mastyle \let\hyp@t@asn\hyp@sn
   \hyp@regstyle{}\hyp@t@mbstyle \let\hyp@t@bbsn\hyp@sn
-  \def\hyp@t@fl{}%
-  \@for\hyp@item:=\hyp@t@fills\do{%
-    \edef\hyp@tmp{fill=\hyp@item}\hyp@regstyle{}\hyp@tmp
-    \edef\hyp@t@fl{\hyp@t@fl\hyp@sn,}}%
-  \hyp@add{'tiling',p=\hyp@n{#2},q=\hyp@n{#3},depth=\hyp@n{\hyp@t@depth},
+  \hyp@t@fillfield\hyp@t@motiffield
+  \hyp@cadd{'tiling',p=\hyp@n{#2},q=\hyp@n{#3},depth=\hyp@n{\hyp@t@depth},res=\hyp@n{\hyp@t@res},
     type='\hyp@t@type',rotate=\hyp@n{\hyp@t@rotate},minsize=\hyp@n{\hyp@t@minsize},
     max=\hyp@n{\hyp@t@max},
     polygons=\ifhyp@t@poly true\else false\fi,base=\ifhyp@t@base true\else false\fi,
     motifA=\ifhyp@t@ma true\else false\fi,motifB=\ifhyp@t@mb true\else false\fi,
     style=\hyp@t@sn,basestyle=\hyp@t@bsn,motifAstyle=\hyp@t@asn,motifBstyle=\hyp@t@bbsn,
-    fills={\hyp@t@fl},colorby='\hyp@t@colorby'%
+    fills={\hyp@t@fl},colorby='\hyp@t@colorby'\hyp@t@mf
     \ifx\hyp@t@name\@empty\else,name=\hyp@s{\hyp@t@name}\fi
     \ifx\hyp@t@on\@empty\else,on='\hyp@t@on'\fi}}
 
 %--------------------------------------------------------------------------
 % Messen
 %--------------------------------------------------------------------------
-\newcommand\hyp@mdist[3]{\hyp@add{'dist',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3}}}
-\newcommand\hyp@angleval[4]{\hyp@add{'angleval',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3},c=\hyp@s{#4}}}
-\newcommand\hyp@area[2]{\hyp@list{#2}\hyp@add{'area',name=\hyp@s{#1},pts=\hyp@lst}}
+\newcommand\hyp@mdist[3]{\hyp@cadd{'dist',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3}}}
+\newcommand\hyp@angleval[4]{\hyp@cadd{'angleval',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3},c=\hyp@s{#4}}}
+\newcommand\hyp@area[2]{\hyp@list{#2}\hyp@cadd{'area',name=\hyp@s{#1},pts=\hyp@lst}}
 \newcommand\hyp@coords[3][]{\hyp@opts{#1}\hyp@add{'coords',name=\hyp@s{#2},a=\hyp@s{#3}%
   \ifx\hyp@o@model\@empty\else,model='\hyp@o@model'\fi}}
-\newcommand\hyp@tridata[4]{\hyp@add{'tridata',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3},c=\hyp@s{#4}}}
+\newcommand\hyp@tridata[4]{\hyp@cadd{'tridata',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3},c=\hyp@s{#4}}}
 
 % gemeinsam mit tikz-sphere (gleiche Speicherstellen)
 \providecommand\geoValue[1]{\ifcsname geo@val@#1\endcsname\csname geo@val@#1\endcsname
@@ -417,6 +482,12 @@
   \let\geoPointReflect\hyp@pointreflect
   \let\geoTranslate\hyp@translate
   \let\geoFoot\hyp@foot
+  \let\geoPole\hyp@pole
+  \let\geoPolarCircle\hyp@polarcircle
+  \let\geoCommonPerpendicular\hyp@commonperp
+  \let\geoCurve\hyp@curve
+  \let\geoDrawOn\hyp@drawon
+  \let\geoSolution\hyp@solution
   \let\geoEnds\hyp@ends
   \let\geoPerpendicular\hyp@perp
   \let\geoBisector\hyp@bisector
@@ -459,7 +530,9 @@
   \let\geoTriangleData\hyp@tridata
   \let\geoSolveTriangle\hypSolveTriangle
   \let\geoset\hyperbolicset
+  \hyp@bindlibs
 }
+\def\hyp@bindlibs{}
 
 %--------------------------------------------------------------------------
 % Umgebung
@@ -477,19 +550,25 @@
 
 \def\hyp@finish{%
   \ifx\hyp@radius\@empty
-    \def\hyp@tmp{hyperboloid}%
-    \ifx\hyp@model\hyp@tmp\def\hyp@r{1.2}\else\def\hyp@r{3}\fi
+    \def\hyp@r{3}%
+    \def\hyp@tmp{hyperboloid}\ifx\hyp@model\hyp@tmp\def\hyp@r{1.2}\fi
+    \def\hyp@tmp{hemisphere}\ifx\hyp@model\hyp@tmp\def\hyp@r{2.4}\fi
   \else\let\hyp@r\hyp@radius\fi
-  \hyp@regstyle{}\hyp@planestyle
+  \hhgym@setlang
+  \hyp@o@reset\hyp@regstyle{}\hyp@planestyle
   \edef\hyp@params{model='\hyp@model', radius='\hyp@r', unit='\hyp@unit',
     xmin='\hyp@xmin', xmax='\hyp@xmax', ymax='\hyp@ymax', height='\hyp@height',
-    view={'\hyp@vaz','\hyp@vel'},
+    view={'\hyp@vaz','\hyp@vel'}, kleinheight='\hyp@kleinheight',
+    hpwidth='\hyp@hpw', hpheight='\hyp@hph', libs='\hyp@lualibs', lang='\hhgym@lg',
+    \ifx\hyp@input\@empty\else input='\hyp@input',\fi
+    \ifx\hyp@scenename\@empty\else scenename=[[\hyp@scenename]],\fi
     hidden=\ifhyp@hidden true\else false\fi, digits='\hyp@digits',
     version='\hyp@version',^^J
     ops={^^J%
       \ifhyp@boundary{'boundary',fill=\ifhyp@fillplane true\else false\fi,style=\hyp@sn},^^J\fi
       \ifhyp@poincareplane{'modelplane',which='poincare'},^^J\fi
       \ifhyp@kleinplane{'modelplane',which='klein'},^^J\fi
+      \ifhyp@halfplaneplane{'modelplane',which='halfplane'},^^J\fi
       \ifhyp@axes{'axes'},^^J\fi
       \unexpanded\expandafter{\hyp@ops}}}%
   \edef\hyp@hash{\hhgym@mdfive\hyp@params}%
@@ -541,5 +620,95 @@
   \endgroup}
 \pgfkeys{/hyp/solve/.is family,
   /hyp/solve/.unknown/.code={\edef\hyp@sv{\hyp@sv,\pgfkeyscurrentname='#1'}}}
+
+%--------------------------------------------------------------------------
+% Raeumliche Modelle: Ausschnitt durch die Oeffnung der Schale bzw. die Tafel
+%--------------------------------------------------------------------------
+\def\hyp@clipin#1{\begin{pgfinterruptboundingbox}\clip #1;\end{pgfinterruptboundingbox}}
+\def\hyp@clipout#1{\begin{pgfinterruptboundingbox}%
+  \pgfseteorule\clip (-60,-60) rectangle (60,60) #1;\end{pgfinterruptboundingbox}\pgfsetnonzerorule}
+
+%--------------------------------------------------------------------------
+% Bildfolgen: Animation (Paket animate) oder Filmstreifen zum Drucken
+%--------------------------------------------------------------------------
+% \hypAnimate[from=,to=,frames=,fps=,mode=,columns=,...]{\t}{<Bild>}
+\newif\ifhyp@anstrip
+\newif\ifhyp@ancyclic
+\pgfkeys{/hyp/animate/.is family,/hyp/animate/.cd,
+  from/.store in=\hyp@anfrom, to/.store in=\hyp@anto,
+  frames/.store in=\hyp@anframes, fps/.store in=\hyp@anfps,
+  options/.store in=\hyp@anoptions, columns/.store in=\hyp@ancols,
+  sep/.store in=\hyp@ansep, label/.code={\def\hyp@anlabel##1{#1}},
+  mode/.is choice,
+  mode/animate/.code={\hyp@anstripfalse}, mode/filmstrip/.code={\hyp@anstriptrue},
+  cyclic/.is if=hyp@ancyclic, cyclic/.default=true}
+\pgfqkeys{/hyp/animate}{from=0,to=1,frames=12,fps=8,options={controls,loop},
+  columns=4,sep=1em,label={},mode=animate,cyclic=false}
+\newcommand\hypAnimate[3][]{\begingroup
+  \pgfqkeys{/hyp/animate}{#1}%
+  \pgfmathtruncatemacro\hyp@ann{\hyp@anframes}%
+  % cyclic: letztes Bild = erstes Bild weglassen (Umlauf)
+  \pgfmathtruncatemacro\hyp@anden{max(1,\hyp@ann\ifhyp@ancyclic\else-1\fi)}%
+  \pgfmathsetmacro\hyp@anstep{(\hyp@anto)-(\hyp@anfrom)}%
+  \pgfmathsetmacro\hyp@anstart{\hyp@anfrom}%
+  \ifhyp@anstrip
+    \par\noindent\hyp@anstripgo{#2}{#3}\par
+  \else
+    \@ifundefined{animateinline}{\PackageError{tikz-hyperbolic}{\string\hypAnimate\space
+      braucht \string\usepackage{animate}}{Oder mode=filmstrip benutzen.}}{}%
+    \edef\hyp@tmp{\noexpand\begin{animateinline}[\unexpanded\expandafter{\hyp@anoptions}]{\hyp@anfps}}%
+    \hyp@tmp
+    \edef\hyp@tmp{\noexpand\multiframe{\hyp@ann}{ihypAnim=0+1}}%
+    \hyp@tmp{\pgfmathsetmacro#2{\hyp@anstart+\ihypAnim*\hyp@anstep/\hyp@anden}#3}%
+    \end{animateinline}%
+  \fi
+  \endgroup}
+\newcount\hyp@ancount
+\newsavebox\hyp@anbox
+\long\def\hyp@anstripgo#1#2{%
+  \hyp@ancount=0
+  \begingroup\lineskip=\hyp@ansep\relax\centering
+  \loop\ifnum\hyp@ancount<\hyp@ann\relax
+    \pgfmathsetmacro#1{\hyp@anstart+\the\hyp@ancount*\hyp@anstep/\hyp@anden}%
+    \sbox\hyp@anbox{\begin{tabular}[b]{@{}c@{}}#2\\[2pt]\hyp@anlabel{#1}\end{tabular}}%
+    \usebox\hyp@anbox
+    \advance\hyp@ancount\@ne
+    \ifnum\hyp@ancount<\hyp@ann\relax
+      \pgfmathtruncatemacro\hyp@tmp{mod(\the\hyp@ancount,\hyp@ancols)}%
+      \ifnum\hyp@tmp=0 \par\else\hspace{\hyp@ansep}\fi
+    \fi
+  \repeat
+  \par\endgroup}
+
+%--------------------------------------------------------------------------
+% Arbeitsblaetter: Messwert mit Loesung, sonst eine Luecke zum Ausfuellen
+%--------------------------------------------------------------------------
+\newcommand\geoBlank[2][1.2cm]{%
+  \hhgymIfSolutions{{\hyp@solcolor\geoValue{#2}}}{\hyp@gap{#1}}}
+\def\hyp@solcolor{\color{red!80!black}}
+\def\hyp@gap#1{\ifmmode\mbox{\hyp@gap@{#1}}\else\hyp@gap@{#1}\fi}
+\def\hyp@gap@#1{\leavevmode\hbox to #1{\leaders\hbox to 0.25em{\hss.\hss}\hfil}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\def\hyp@lualibs{}% Bibliotheken mit eigenem Rechenteil (tikz-hyperbolic-<name>.lua)
+\def\hyp@uselua#1{\xdef\hyp@lualibs{\hyp@lualibs#1 }}
+\newcommand\usetikzhyperboliclibrary[1]{%
+  \@for\hyp@lib:=#1\do{%
+    \edef\hyp@lib{\expandafter\hyp@trim\hyp@lib\@nil}%
+    \ifx\hyp@lib\@empty\else
+      \@ifundefined{hyp@lib@\hyp@lib @loaded}{%
+        \expandafter\gdef\csname hyp@lib@\hyp@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{tikzhyperboliclibrary\hyp@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzhyperboliclibrary
+\def\hyp@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\hyp@liblist\@empty\else
+  \expandafter\usetikzhyperboliclibrary\expandafter{\hyp@liblist}
+\fi
 
 \endinput
