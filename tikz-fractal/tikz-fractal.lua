@@ -6,7 +6,7 @@
 -- (Pfadbausteine \tfM, \tfL, ...) und ggf. als PNG-Bild geschrieben.
 
 local F = {}
-F.version = '0.1'
+F.version = '0.2'
 
 local floor, ceil, sqrt, log, exp = math.floor, math.ceil, math.sqrt, math.log, math.exp
 local abs, sin, cos, atan, pi = math.abs, math.sin, math.cos, math.atan, math.pi
@@ -102,7 +102,14 @@ local function setvalue(name, v, digits)
   values[#values + 1] = fmt('\\tf@setvalue{%s}{%s}', name, s)
 end
 
-local function rgbstr(c) return fmt('%.4f,%.4f,%.4f', c[1], c[2], c[3]) end
+local BWOUT = false
+local function rgbstr(c)
+  if BWOUT then
+    local g = 0.3 * c[1] + 0.59 * c[2] + 0.11 * c[3]
+    return fmt('%.4f,%.4f,%.4f', g, g, g)
+  end
+  return fmt('%.4f,%.4f,%.4f', c[1], c[2], c[3])
+end
 
 -- Transformation Benutzerkoordinaten -> pt (Leinwand des Bildes)
 local TA, TB, TC, TD, TE, TF = 1, 0, 0, 1, 0, 0
@@ -137,6 +144,10 @@ local function c3(x)
 end
 
 -- Pfadgruppe: Farbe, Linienbreite (pt oder leer), TikZ-Stile, Pfad (in pt)
+-- REC: ist es gesetzt, werden Pfade nicht ausgegeben, sondern aufgezeichnet
+-- (REC.poly(pts, closed, stil), REC.dot(x, y), REC.mask(...)), z. B. fuers
+-- Box-Counting; Koordinaten sind dann Benutzerkoordinaten.
+local REC = nil
 local GROUPMAX = 2000
 local DOT = 0.25
 local Group = {}
@@ -169,6 +180,7 @@ function Group:add(s)
 end
 function Group:poly(pts, closed)
   -- pts = {x1,y1,x2,y2,...} in Benutzerkoordinaten
+  if REC then REC.poly(pts, closed, self.styles); return end
   local X, Y = tp(pts[1], pts[2])
   self:box(X, Y)
   local b = {'\\tfM ' .. c3(X) .. ' ' .. c3(Y) .. ' '}
@@ -187,6 +199,12 @@ function Group:poly(pts, closed)
   end
 end
 function Group:circle(x, y, r)
+  if REC then
+    local t = {}
+    for k = 0, 47 do t[#t + 1] = x + r * cos(k * pi / 24); t[#t + 1] = y + r * sin(k * pi / 24) end
+    REC.poly(t, true, self.styles)
+    return
+  end
   local X, Y = tp(x, y)
   local ax, ay = tv(r, 0)
   local bx, by = tv(0, r)
@@ -199,6 +217,7 @@ function Group:rect(x, y, wd, ht)
   self:poly({x, y, x + wd, y, x + wd, y + ht, x, y + ht}, true)
 end
 function Group:dot(x, y)
+  if REC then REC.dot(x, y); return end
   local X, Y = tp(x, y)
   if abs(X) >= BIG or abs(Y) >= BIG then return end
   self:box(X - DOT, Y - DOT); self:box(X + DOT, Y + DOT)
@@ -228,9 +247,41 @@ end
 ---------------------------------------------------------------------------
 local DEFAULTPAL = {{0.0118, 0.0706, 0.0941}, {0.0784, 0.4706, 0.6275}, {0.8618, 0.9206, 0.9441},
   {1, 0.5, 0}, {0.5, 0, 0}}
+local function togray(c)
+  local g = 0.3 * c[1] + 0.59 * c[2] + 0.11 * c[3]
+  return {g, g, g, c[4]}
+end
 local function colors(P, default)
   local c = P.colors
   if not c or #c == 0 then c = default or {{20 / 255, 120 / 255, 160 / 255}} end
+  if P.bw or P.reverse == 'true' then
+    local t = {}
+    for i, e in ipairs(c) do t[i] = P.bw and togray(e) or {e[1], e[2], e[3], e[4]} end
+    if P.reverse == 'true' then
+      local n, r = #t, {}
+      for i = 1, n do
+        r[i] = t[n + 1 - i]
+        if r[i][4] then r[i][4] = 1 - r[i][4] end
+      end
+      t = r
+    end
+    c = t
+  end
+  -- Paletten mit Stuetzstellen: 4. Eintrag = Stelle in [0,1], Luecken linear
+  local any = false
+  for _, e in ipairs(c) do if e[4] then any = true end end
+  if any then
+    local n = #c
+    c[1][4] = c[1][4] or 0
+    c[n][4] = c[n][4] or 1
+    local i = 1
+    while i < n do
+      local k = i + 1
+      while not c[k][4] do k = k + 1 end
+      for q = i + 1, k - 1 do c[q][4] = c[i][4] + (c[k][4] - c[i][4]) * (q - i) / (k - i) end
+      i = k
+    end
+  end
   return c
 end
 -- t in [0,1]; cyclic: letzte Farbe geht wieder in die erste ueber
@@ -238,6 +289,18 @@ local function palette(cols, t, cyclic)
   local n = #cols
   if n == 1 then return cols[1] end
   local s, i
+  if cols[1][4] then -- mit Stuetzstellen
+    if cyclic then t = t % 1 end
+    if t <= cols[1][4] then return cols[1] end
+    for k = 2, n do
+      local a, b = cols[k - 1], cols[k]
+      if t <= b[4] then
+        local f = b[4] > a[4] and (t - a[4]) / (b[4] - a[4]) or 1
+        return {a[1] + f * (b[1] - a[1]), a[2] + f * (b[2] - a[2]), a[3] + f * (b[3] - a[3])}
+      end
+    end
+    return cols[n]
+  end
   if cyclic then
     t = t % 1
     s = t * n
@@ -254,19 +317,40 @@ local function palette(cols, t, cyclic)
 end
 local function levelcolor(cols, k, kmax)
   if #cols == 1 then return cols[1] end
-  if #cols > kmax and kmax >= 0 then return cols[k + 1] end -- Liste direkt
+  if #cols > kmax and kmax >= 0 and not cols[1][4] then return cols[k + 1] end -- Liste direkt
   return palette(cols, kmax > 0 and k / kmax or 0)
+end
+
+-- Streckenzug mit Farbverlauf (in Stuecken, jedes mit eigener Farbe)
+local function gradpath(pts, cols, styles, closed, lw)
+  if #cols == 1 then
+    local g = newgroup(cols[1], lw, styles)
+    g:poly(pts, closed); g:flush()
+    return
+  end
+  local gs = groupset(styles, lw)
+  local nl = #pts // 2 - 1
+  local chunk = max(1, ceil(nl / 64))
+  for i = 1, nl, chunk do
+    local j = min(nl, i + chunk - 1)
+    local part = {}
+    for m = i, j + 1 do part[#part + 1] = pts[2 * m - 1]; part[#part + 1] = pts[2 * m] end
+    gs.get(i, palette(cols, (i - 1) / max(1, nl - 1))):poly(part)
+  end
+  gs.flush()
 end
 
 ---------------------------------------------------------------------------
 -- PNG
 ---------------------------------------------------------------------------
 local function writepng(fname, wd, ht, rows, alpha)
+  if REC then return end
   PNG.write(fname, wd, ht, rows, {alpha = alpha})
 end
 local to255 = PNG.byte
 
 local function image(P, file, x0, y0, x1, y1)
+  if REC then return end
   if P.at and P.at ~= '' then
     local ax, ay = pair(P.at, 0, 0)
     local wd = num(P.width, x1 - x0)
@@ -285,124 +369,234 @@ local cx, tocx, cxenv = Z.num, Z.tonum, Z.env
 ---------------------------------------------------------------------------
 -- Fluchtzeit-Fraktale (Mandelbrot, Julia, ...)
 ---------------------------------------------------------------------------
-local function escape(P)
-  local julia = bool(P.julia, false)
+-- Der Iterationsschritt wird je Typ als Lua-Quelltext zusammengesetzt und
+-- uebersetzt; so bleibt die innere Schleife fuer alle Typen gleich schnell.
+-- PRE wirkt auf z, POST auf w = z^d (danach z = w + c).
+local PRE = {
+  ['burning ship'] = 'zr, zi = abs(zr), abs(zi)',
+  tricorn = 'zi = -zi',
+  perpendicular = 'zr, zi = abs(zr), -zi',
+  ['perpendicular ship'] = 'zi = -abs(zi)',
+}
+local POST = {
+  celtic = 'wr = abs(wr)',
+  buffalo = 'wr, wi = abs(wr), abs(wi)',
+}
+local ESCTYPES = {power = true, phoenix = true, lambda = true, mcmullen = true}
+for k in pairs(PRE) do ESCTYPES[k] = true end
+for k in pairs(POST) do ESCTYPES[k] = true end
+local ESCALIAS = {quadratic = 'power', mandelbrot = 'power', multibrot = 'power',
+  mandelbar = 'tricorn', ['burning-ship'] = 'burning ship'}
+
+-- Quelltext fuer w = z^d (Namen der Ergebnisse r, i)
+local function powsource(d, r, i)
+  if d == 2 then return fmt('local %s, %s = zr*zr - zi*zi, 2*zr*zi', r, i) end
+  if d == floor(d) and d >= 1 and d <= 12 then
+    local t = {fmt('local %s, %s = zr, zi', r, i)}
+    for _ = 2, d do
+      t[#t + 1] = fmt('%s, %s = %s*zr - %s*zi, %s*zi + %s*zr', r, i, r, i, r, i)
+    end
+    return concat(t, '\n')
+  end
+  return fmt([[local %s, %s = 0, 0
+    if m2 ~= 0 then
+      local q, th = m2 ^ (%.17g / 2), %.17g * atan(zi, zr)
+      %s, %s = q * cos(th), q * sin(th)
+    end]], r, i, d, d, r, i)
+end
+
+-- iter(zr, zi, ar, ai, maxit, R2) -> n, |z|^2, zr, zi, acc
+local function escapeiter(P, kind, d)
+  if kind == 'formula' then
+    local src = P.formula or 'z^2+c'
+    local f, err = load('return function(z,c) return ' .. src .. ' end', 'formel', 't', cxenv)
+    if not f then
+      warn('Formel fehlerhaft: ' .. tostring(err))
+      f = load('return function(z,c) return z*z+c end')
+    end
+    local fn = f()
+    return function(zr, zi, ar, ai, maxit, R2)
+      local z, c = cx(zr, zi), cx(ar, ai)
+      local n, m2 = 0, 0
+      while n < maxit do
+        m2 = z[1] * z[1] + z[2] * z[2]
+        if m2 > R2 or m2 ~= m2 then break end
+        local ok, r = pcall(fn, z, c)
+        if not ok then return maxit, 0, 0, 0, 0 end
+        z = tocx(r)
+        n = n + 1
+      end
+      return n, m2, z[1], z[2], 0
+    end
+  end
+  local init, step, acc = 'local acc = 0', nil, ''
+  if kind == 'lambda' then
+    step = 'local wr, wi = zr - zr*zr + zi*zi, zi - 2*zr*zi\nzr, zi = ar*wr - ai*wi, ar*wi + ai*wr'
+  elseif kind == 'mcmullen' then
+    local m = num(P.polepower, d)
+    step = powsource(d, 'wr', 'wi') .. '\n' .. powsource(m, 'vr', 'vi') .. [[
+
+      local q = vr*vr + vi*vi
+      if q == 0 then return n, 2 * R2 + 4, 1e3, 0, acc end
+      zr, zi = wr + (ar*vr + ai*vi)/q, wi + (ai*vr - ar*vi)/q]]
+  elseif kind == 'phoenix' then
+    local pr, pim = pair(P.p, -0.5, 0)
+    init = init .. '\nlocal lr, li = 0, 0'
+    step = powsource(d, 'wr', 'wi') .. fmt([[
+
+      local qr, qi = zr, zi
+      zr = wr + ar + (%.17g)*lr - (%.17g)*li
+      zi = wi + ai + (%.17g)*li + (%.17g)*lr
+      lr, li = qr, qi]], pr, pim, pr, pim)
+  else
+    step = (PRE[kind] or '') .. '\n' .. powsource(d, 'wr', 'wi') .. '\n'
+      .. (POST[kind] or '') .. '\nzr, zi = wr + ar, wi + ai'
+  end
+  local col = P.coloring
+  if col == 'trap' then
+    local tx, ty = pair(P.trapcenter, 0, 0)
+    local tr = num(P.trapradius, 0.5)
+    local shape = P.trap or 'cross'
+    local e = ({
+      point = fmt('sqrt((zr-(%.17g))^2 + (zi-(%.17g))^2)', tx, ty),
+      cross = fmt('min(abs(zr-(%.17g)), abs(zi-(%.17g)))', tx, ty),
+      line = fmt('abs(zi-(%.17g))', ty),
+      circle = fmt('abs(sqrt((zr-(%.17g))^2 + (zi-(%.17g))^2) - (%.17g))', tx, ty, tr),
+    })[shape]
+    if not e then warn('trap: point, cross, line oder circle erwartet'); e = 'abs(zi)' end
+    init = init:gsub('acc = 0', 'acc = 1e300')
+    acc = 'local e = ' .. e .. '\nif e < acc then acc = e end'
+  elseif col == 'stripes' then
+    init = init .. '\nlocal last = 0'
+    acc = fmt('last = 0.5 + 0.5*sin(%.17g*atan(zi, zr))\nacc = acc + last', num(P.stripes, 5))
+  end
+  local src = [[
+    local abs, min, sqrt, sin, cos, atan = math.abs, math.min, math.sqrt, math.sin, math.cos, math.atan
+    return function(zr, zi, ar, ai, maxit, R2)
+      local n, m2 = 0, zr*zr + zi*zi
+      ]] .. init .. [[
+
+      while n < maxit do
+        m2 = zr*zr + zi*zi
+        if m2 > R2 then break end
+        ]] .. step .. '\n' .. acc .. [[
+
+        n = n + 1
+      end
+      return n, m2, zr, zi, acc]] .. (col == 'stripes' and ', last' or '') .. [[
+
+    end]]
+  return assert(load(src, 'iteration', 't', {math = math}))()
+end
+
+-- alles, was nicht vom Ausschnitt abhaengt
+local function escapesetup(P)
+  local S = {julia = bool(P.julia, false)}
   local kind = P.type or 'power'
-  if kind == 'quadratic' or kind == 'mandelbrot' then kind = 'power' end
-  local dx0, dy0, dx1, dy1 = -2.2, -1.3, 0.8, 1.3
-  if julia then dx0, dy0, dx1, dy1 = -1.6, -1, 1.6, 1 end
-  if kind == 'burning ship' then dx0, dy0, dx1, dy1 = -2.2, -1.8, 1.4, 1 end
-  if kind == 'newton' then dx0, dy0, dx1, dy1 = -1.5, -1.5, 1.5, 1.5 end
-  local x0, y0 = point(P, 1, dx0, dy0)
-  local x1, y1 = point(P, 2, dx1, dy1)
-  if x1 < x0 then x0, x1 = x1, x0 end
-  if y1 < y0 then y0, y1 = y1, y0 end
-  local nx = max(2, int(P.pixels, 400))
-  local ny = max(2, floor(nx * (y1 - y0) / (x1 - x0) + 0.5))
-  local ss = max(1, int(P.antialias, 1))
-  local maxit = max(1, int(P.iterations, 100))
-  local R = num(P.bailout, 100)
+  kind = ESCALIAS[kind] or kind
+  if not (ESCTYPES[kind] or kind == 'newton' or kind == 'formula') then
+    warn('unbekannter Typ ' .. kind); kind = 'power'
+  end
+  S.kind = kind
+  S.maxit = max(1, int(P.iterations, 100))
+  S.d = num(P.power, kind == 'mcmullen' and 3 or 2)
+  S.ss = max(1, int(P.antialias, 1))
+  S.R = num(P.bailout, 100)
+  S.coloring = P.coloring or 'smooth'
+  S.cols = colors(P, DEFAULTPAL)
+  S.inside = P.inside or {0, 0, 0}
+  if P.bw then S.inside = togray(S.inside) end
+  if kind ~= 'newton' then S.iter = escapeiter(P, kind, S.d) end
+  return S
+end
+
+-- Vorgabe-Ausschnitt je Typ
+local function escapedomain(S)
+  local k, j = S.kind, S.julia
+  if k == 'newton' then return -1.5, -1.5, 1.5, 1.5 end
+  if k == 'burning ship' then return -2.2, -1.8, 1.4, 1 end
+  if j then
+    if k == 'power' then return -1.6, -1, 1.6, 1 end
+    if k == 'lambda' then return -1, -1, 2, 1 end
+    if k == 'mcmullen' then return -1.3, -1.3, 1.3, 1.3 end
+    return -1.6, -1.3, 1.6, 1.3
+  end
+  if k == 'lambda' then return -2.4, -1.8, 4.4, 1.8 end
+  if k == 'mcmullen' then return -0.3, -0.3, 0.3, 0.3 end
+  if k == 'phoenix' then return -2, -1.5, 1.4, 1.5 end
+  return -2.2, -1.3, 0.8, 1.3
+end
+
+-- Ausschnitt rechnen: Zeilen (RGB-Strings, oben zuerst), Zahl der Proben in
+-- der Menge; mask (Tabelle) bekommt je Bildpunkt true, wenn er innen liegt
+local function escaperender(P, S, x0, y0, x1, y1, nx, ny, cr, ci, mask)
+  local maxit, d, ss, R, inside = S.maxit, S.d, S.ss, S.R, S.inside
+  local kind, julia, iter, coloring, cols = S.kind, S.julia, S.iter, S.coloring, S.cols
   local R2 = R * R
-  local d = num(P.power, 2)
-  local cr, ci = pair(P.c, -0.8, 0.156)
-  local cols = colors(P, DEFAULTPAL)
-  local inside = P.inside or {0, 0, 0}
   local cycle = num(P.cycle, 0)
   local cyclic = cycle > 0
-  local smooth = (P.coloring or 'smooth') == 'smooth'
+  local gamma, offset = num(P.gamma, 1), num(P.paletteshift, 0)
   local logd = log(abs(d) > 1 and abs(d) or 2)
   local logR = log(R)
+  local hx, hy = (x1 - x0) / nx, (y1 - y0) / ny
+  if max(abs(x0), abs(x1), abs(y0), abs(y1)) * 2.3e-16 > hx * 0.3 then
+    warn('Ausschnitt zu klein fuer die Rechengenauigkeit (etwa 1e-13)')
+  end
   -- Farbtabelle
   local NL = 1024
   local lut = {}
   for i = 0, NL - 1 do
-    local c = palette(cols, i / (NL - 1), cyclic)
-    if cyclic then c = palette(cols, i / NL, true) end
+    local c = cyclic and palette(cols, i / NL, true) or palette(cols, i / (NL - 1))
     lut[i] = {c[1], c[2], c[3]}
   end
+  local plain = gamma == 1 and offset == 0
+  local function look(t)
+    if not plain then
+      if t < 0 then t = 0 end
+      t = t ^ gamma + offset
+      if offset ~= 0 then t = t % 1 end
+    end
+    local k = floor(t * (NL - 1) + 0.5)
+    if k < 0 or k ~= k then k = 0 elseif k > NL - 1 then k = NL - 1 end
+    return lut[k]
+  end
   local lmax = log(1 + maxit)
-  local function color(n, m2)
+  local function smoothmu(n, m2)
     local mu = n
-    if smooth and m2 > 1 then
+    if m2 > 1 then
       local lz = 0.5 * log(m2)
       if lz > 0 then mu = n + 1 - log(lz / logR) / logd end
       if mu < 0 then mu = 0 end
     end
-    local t
-    if cyclic then t = (mu / cycle) % 1
-    else t = log(1 + mu) / lmax end
-    local k = floor(t * (NL - 1) + 0.5)
-    if k < 0 then k = 0 elseif k > NL - 1 then k = NL - 1 end
-    return lut[k]
+    return mu
   end
-  -- Iteration fuer einen Bildpunkt: gibt r,g,b (0..1) zurueck
-  local pixel
-  local ipow = (d == floor(d) and d >= 2 and d <= 12) and floor(d) or nil
-  if kind == 'power' or kind == 'burning ship' or kind == 'tricorn' then
-    local ship, tri = kind == 'burning ship', kind == 'tricorn'
-    local quad = (kind ~= 'power') or ipow == 2
-    pixel = function(px, py)
-      local zr, zi, ar, ai
-      if julia then zr, zi, ar, ai = px, py, cr, ci
-      else
-        zr, zi, ar, ai = 0, 0, px, py
-        if quad and not ship and not tri then -- Hauptkardioide und Periode-2-Kreis
-          local q = (px - 0.25) ^ 2 + py * py
-          if q * (q + px - 0.25) <= 0.25 * py * py or (px + 1) ^ 2 + py * py <= 0.0625 then
-            return inside
-          end
-        end
-      end
-      local n = 0
-      local m2 = zr * zr + zi * zi
-      if quad then
-        while n < maxit do
-          local zr2, zi2 = zr * zr, zi * zi
-          m2 = zr2 + zi2
-          if m2 > R2 then break end
-          if ship then
-            zi = abs(2 * zr * zi) + ai
-          elseif tri then
-            zi = -2 * zr * zi + ai
-          else
-            zi = 2 * zr * zi + ai
-          end
-          zr = zr2 - zi2 + ar
-          n = n + 1
-        end
-      elseif ipow then
-        while n < maxit do
-          m2 = zr * zr + zi * zi
-          if m2 > R2 then break end
-          local pr, pi_ = zr, zi
-          for _ = 2, ipow do pr, pi_ = pr * zr - pi_ * zi, pr * zi + pi_ * zr end
-          zr, zi = pr + ar, pi_ + ai
-          n = n + 1
-        end
-      else
-        while n < maxit do
-          m2 = zr * zr + zi * zi
-          if m2 > R2 then break end
-          if m2 == 0 then zr, zi = ar, ai
-          else
-            local r = m2 ^ (d / 2)
-            local th = d * atan(zi, zr)
-            zr, zi = r * cos(th) + ar, r * sin(th) + ai
-          end
-          n = n + 1
-        end
-      end
-      if n >= maxit then return inside end
-      return color(n, m2)
+  -- Startwerte zu einem Bildpunkt
+  local start
+  if julia then start = function(px, py) return px, py, cr, ci end
+  elseif kind == 'lambda' then start = function(px, py) return 0.5, 0, px, py end
+  elseif kind == 'mcmullen' then
+    local m = num(P.polepower, d) -- kritischer Punkt z^(d+m) = m c/d
+    start = function(px, py)
+      local r, th = sqrt(px * px + py * py) * m / d, atan(py, px)
+      r = r ^ (1 / (d + m)); th = th / (d + m)
+      return r * cos(th), r * sin(th), px, py
     end
-  elseif kind == 'newton' then
-    local deg = max(2, ipow or 3)
+  else start = function(px, py) return 0, 0, px, py end end
+  local cardioid = kind == 'power' and d == 2 and not julia and coloring ~= 'trap'
+  local twopass = coloring == 'histogram' or bool(P.normalize, false)
+  local store, nstore = {}, 0
+
+  local pixel
+  if kind == 'newton' then
+    local deg = floor(d + 0.5)
+    if deg < 2 or deg > 12 or P.power == nil then deg = 3 end
     local roots = {}
     for k = 0, deg - 1 do roots[k + 1] = {cos(2 * pi * k / deg), sin(2 * pi * k / deg)} end
     local rc = {}
     for k = 1, deg do rc[k] = palette(cols, (k - 1) / deg, true) end
     if #cols >= deg then for k = 1, deg do rc[k] = cols[k] end end
     local shade = num(P.shade, 0.6)
+    local ar, ai = pair(P.relaxation, 1, 0)
     local eps = 1e-6
     pixel = function(px, py)
       local zr, zi = px, py
@@ -424,53 +618,242 @@ local function escape(P)
         local gr, gi = deg * pr, deg * pi_
         local den = gr * gr + gi * gi
         if den == 0 then return inside end
-        zr = zr - (fr * gr + fi * gi) / den
-        zi = zi - (fi * gr - fr * gi) / den
+        local ur, ui = (fr * gr + fi * gi) / den, (fi * gr - fr * gi) / den
+        zr, zi = zr - (ar * ur - ai * ui), zi - (ar * ui + ai * ur)
       end
       return inside
     end
-  elseif kind == 'formula' then
-    local src = P.formula or 'z^2+c'
-    local f, err = load('return function(z,c) return ' .. src .. ' end', 'formel', 't', cxenv)
-    if not f then warn('Formel fehlerhaft: ' .. tostring(err)); f = load('return function(z,c) return z*z+c end') end
-    local fn = f()
-    pixel = function(px, py)
-      local z, c
-      if julia then z, c = cx(px, py), cx(cr, ci) else z, c = cx(0, 0), cx(px, py) end
-      local n, m2 = 0, 0
-      while n < maxit do
-        m2 = z[1] * z[1] + z[2] * z[2]
-        if m2 > R2 or m2 ~= m2 then break end
-        local ok, r = pcall(fn, z, c)
-        if not ok then return inside end
-        z = tocx(r)
-        n = n + 1
-      end
-      if n >= maxit then return inside end
-      return color(n, m2)
-    end
   else
-    warn('unbekannter Typ ' .. kind)
-    return
+    local color
+    if coloring == 'smooth' or coloring == 'bands' or coloring == 'histogram' then
+      local smooth = coloring ~= 'bands'
+      color = function(n, m2)
+        local mu = smooth and smoothmu(n, m2) or n
+        if cyclic then return look((mu / cycle) % 1) end
+        return look(log(1 + mu) / lmax)
+      end
+      if twopass and not cyclic then
+        color = function(n, m2)
+          nstore = nstore + 1
+          local e = {smooth and smoothmu(n, m2) or n}
+          store[nstore] = e
+          return e
+        end
+      end
+    elseif coloring == 'zebra' then
+      color = function(n) return look(n % 2 == 0 and 0 or 1) end
+    elseif coloring == 'binary' then
+      color = function(_, _, _, zi) return look(zi > 0 and 0 or 1) end
+    elseif coloring == 'distance' then
+      local e = hx * 1e-3
+      local thick = num(P.thickness, 1.5) * hx
+      color = function(n, m2, zr, zi, _, _, px, py)
+        local a, b, c, dd = start(px + e, py)
+        local _, _, ur, ui = iter(a, b, c, dd, n, 1e300)
+        local dz = sqrt((ur - zr) ^ 2 + (ui - zi) ^ 2) / e
+        if dz == 0 or dz ~= dz or m2 <= 1 then return look(1) end
+        local m = sqrt(m2)
+        return look(1 - exp(-m * log(m) / dz / thick))
+      end
+    elseif coloring == 'trap' then
+      local size = num(P.trapsize, 0.5)
+      color = function(_, _, _, _, acc) return look(min(1, acc / size) ^ 0.5) end
+    elseif coloring == 'stripes' then
+      color = function(n, m2, _, _, acc, last)
+        if n < 1 then return look(0) end
+        local a1 = acc / n
+        local a0 = n > 1 and (acc - last) / (n - 1) or a1
+        local f = smoothmu(n, m2) - n
+        f = max(0, min(1, f))
+        return look(a0 + f * (a1 - a0))
+      end
+    else
+      warn('unbekannte Faerbung ' .. tostring(coloring))
+      color = function(n, m2) return look(log(1 + smoothmu(n, m2)) / lmax) end
+    end
+    local trapin = coloring == 'trap' and P.inside == nil
+    pixel = function(px, py)
+      if cardioid then -- Hauptkardioide und Periode-2-Kreis
+        local q = (px - 0.25) ^ 2 + py * py
+        if q * (q + px - 0.25) <= 0.25 * py * py or (px + 1) ^ 2 + py * py <= 0.0625 then
+          return inside
+        end
+      end
+      local a, b, c, dd = start(px, py)
+      local n, m2, zr, zi, acc, last = iter(a, b, c, dd, maxit, R2)
+      if n >= maxit and not trapin then return inside end
+      return color(n, m2, zr, zi, acc, last, px, py)
+    end
   end
-  -- Bild rechnen (Zeile 1 = oben)
-  local rows = {}
-  local hx, hy = (x1 - x0) / nx, (y1 - y0) / ny
-  local inv = 1 / (ss * ss)
-  local char = string.char
-  local insidecount = 0
+
+  local rows, inv, char, insidecount = {}, 1 / (ss * ss), string.char, 0
+  local grid = twopass and {} or nil
   for j = 0, ny - 1 do
     local row = {}
     for i = 0, nx - 1 do
-      local r, g, b = 0, 0, 0
+      local r, g, b, inn = 0, 0, 0, 0
+      local cell = grid and {} or nil
       for sj = 0, ss - 1 do
         local py = y1 - (j + (sj + 0.5) / ss) * hy
         for si = 0, ss - 1 do
           local c = pixel(x0 + (i + (si + 0.5) / ss) * hx, py)
-          if c == inside then insidecount = insidecount + 1 end
-          r, g, b = r + c[1], g + c[2], b + c[3]
+          if c == inside then inn = inn + 1 end
+          if grid then cell[#cell + 1] = c
+          else r, g, b = r + c[1], g + c[2], b + c[3] end
         end
       end
+      insidecount = insidecount + inn
+      if mask then mask[j * nx + i] = 2 * inn >= ss * ss end
+      if grid then row[i + 1] = cell
+      else row[i + 1] = char(to255(r * inv), to255(g * inv), to255(b * inv)) end
+    end
+    if grid then grid[j + 1] = row else rows[j + 1] = concat(row) end
+  end
+  if grid then
+    -- zweiter Durchgang: Werte auf [0,1] verteilen
+    if nstore > 0 then
+      if coloring == 'histogram' then
+        table.sort(store, function(p, q) return p[1] < q[1] end)
+        local i = 1
+        while i <= nstore do
+          local k = i
+          while k < nstore and store[k + 1][1] == store[i][1] do k = k + 1 end
+          local t = nstore > 1 and ((i + k) / 2 - 1) / (nstore - 1) or 0
+          for q = i, k do store[q].t = t end
+          i = k + 1
+        end
+      else
+        local lo, hi = 1e300, -1e300
+        for i = 1, nstore do
+          local v = log(1 + store[i][1])
+          store[i].t = v
+          lo, hi = min(lo, v), max(hi, v)
+        end
+        local w_ = hi > lo and hi - lo or 1
+        for i = 1, nstore do store[i].t = (store[i].t - lo) / w_ end
+      end
+      for i = 1, nstore do
+        local c = look(store[i].t)
+        store[i][1], store[i][2], store[i][3] = c[1], c[2], c[3]
+      end
+    end
+    for j = 1, ny do
+      local row = grid[j]
+      for i = 1, nx do
+        local r, g, b = 0, 0, 0
+        for _, c in ipairs(row[i]) do r, g, b = r + c[1], g + c[2], b + c[3] end
+        row[i] = char(to255(r * inv), to255(g * inv), to255(b * inv))
+      end
+      rows[j] = concat(row)
+    end
+  end
+  return rows, insidecount
+end
+
+local function escape(P)
+  local S = escapesetup(P)
+  local dx0, dy0, dx1, dy1 = escapedomain(S)
+  local x0, y0 = point(P, 1, dx0, dy0)
+  local x1, y1 = point(P, 2, dx1, dy1)
+  if x1 < x0 then x0, x1 = x1, x0 end
+  if y1 < y0 then y0, y1 = y1, y0 end
+  local X0, Y0, X1, Y1 = x0, y0, x1, y1
+  local zoom = num(P.zoom, 1)
+  if zoom ~= 1 and zoom > 0 then -- Ausschnitt um target, Bild bleibt im Rechteck
+    local tx, ty = pair(P.target, (x0 + x1) / 2, (y0 + y1) / 2)
+    x0, y0, x1, y1 = tx + (x0 - tx) / zoom, ty + (y0 - ty) / zoom,
+                     tx + (x1 - tx) / zoom, ty + (y1 - ty) / zoom
+  end
+  local nx = max(2, int(P.pixels, 400))
+  local ny = max(2, floor(nx * (y1 - y0) / (x1 - x0) + 0.5))
+  local cr, ci = pair(P.c, -0.8, 0.156)
+  if S.kind == 'mcmullen' and not P.c then cr, ci = -0.01, 0 end
+  local mask = REC and {} or nil
+  local rows, insidecount = escaperender(P, S, x0, y0, x1, y1, nx, ny, cr, ci, mask)
+  if REC then
+    REC.mask(mask, nx, ny, x0, y0, x1, y1)
+  else
+    if bool(P.flipy, false) then
+      local t = {}
+      for j = 1, ny do t[j] = rows[ny + 1 - j] end
+      rows = t
+    end
+    local file = P.pngbase .. '.png'
+    writepng(file, nx, ny, rows, false)
+    image(P, file, X0, Y0, X1, Y1)
+  end
+  local part = insidecount / (nx * ny * S.ss * S.ss)
+  setvalue('pixels', nx * ny)
+  setvalue('width', nx)
+  setvalue('height', ny)
+  setvalue('inside', part, 4)
+  setvalue('area', part * (x1 - x0) * (y1 - y0), zoom == 1 and 4 or 15)
+  if zoom ~= 1 then setvalue('section', x1 - x0, 15) end
+end
+
+---------------------------------------------------------------------------
+-- Lyapunov-Fraktal: logistische Abbildung mit periodisch wechselndem r
+---------------------------------------------------------------------------
+local LYAPAL = {{0.05, 0.10, 0.25}, {0.0784, 0.4706, 0.6275}, {0.85, 0.75, 0.25}, {1, 0.97, 0.75}}
+local function lyapunov(P)
+  local x0, y0 = point(P, 1, 2, 2)
+  local x1, y1 = point(P, 2, 4, 4)
+  if x1 < x0 then x0, x1 = x1, x0 end
+  if y1 < y0 then y0, y1 = y1, y0 end
+  local seq = {}
+  for ch in (P.sequence or 'AB'):upper():gmatch('[AB]') do seq[#seq + 1] = ch == 'A' end
+  if #seq == 0 then warn('sequence: Folge aus A und B erwartet'); seq = {true, false} end
+  local ns = #seq
+  local nx = max(2, int(P.pixels, 300))
+  local ny = max(2, floor(nx * (y1 - y0) / (x1 - x0) + 0.5))
+  local ss = max(1, int(P.antialias, 1))
+  local its, skip = max(1, int(P.iterations, 200)), int(P.transient, 60)
+  local start = num(P.start, 0.5)
+  local cols = colors(P, LYAPAL)
+  local chaos = P.inside or {0.02, 0.02, 0.06}
+  if P.bw then chaos = togray(chaos) end
+  local scale = num(P.scalelambda, 1)
+  local gamma = num(P.gamma, 1)
+  local lut = {}
+  for i = 0, 255 do lut[i] = palette(cols, i / 255) end
+  local rs, ordered = {}, 0
+  local function expo(a, b)
+    for i = 1, ns do rs[i] = seq[i] and a or b end
+    local x, i = start, 0
+    for _ = 1, skip do
+      i = i + 1; if i > ns then i = 1 end
+      x = rs[i] * x * (1 - x)
+    end
+    local s, prod = 0, 1
+    for n = 1, its do
+      i = i + 1; if i > ns then i = 1 end
+      local r = rs[i]
+      x = r * x * (1 - x)
+      prod = prod * abs(r * (1 - 2 * x))
+      if n % 16 == 0 or prod < 1e-200 then
+        if prod < 1e-200 then return -50 end
+        s = s + log(prod); prod = 1
+      end
+      if x ~= x or abs(x) > 1e6 then return 50 end
+    end
+    if prod > 0 then s = s + log(prod) else return -50 end
+    return s / its
+  end
+  local rows, char, inv = {}, string.char, 1 / (ss * ss)
+  for j = 0, ny - 1 do
+    local row = {}
+    for i = 0, nx - 1 do
+      local r, g, b = 0, 0, 0
+      for sj = 0, ss - 1 do for si = 0, ss - 1 do
+        local l = expo(x0 + (i + (si + 0.5) / ss) / nx * (x1 - x0),
+                       y1 - (j + (sj + 0.5) / ss) / ny * (y1 - y0))
+        local c = chaos
+        if l <= 0 then
+          ordered = ordered + 1
+          c = lut[floor((1 - exp(l / scale)) ^ gamma * 255 + 0.5)]
+        end
+        r, g, b = r + c[1], g + c[2], b + c[3]
+      end end
       row[i + 1] = char(to255(r * inv), to255(g * inv), to255(b * inv))
     end
     rows[j + 1] = concat(row)
@@ -478,11 +861,85 @@ local function escape(P)
   local file = P.pngbase .. '.png'
   writepng(file, nx, ny, rows, false)
   image(P, file, x0, y0, x1, y1)
-  setvalue('pixels', nx * ny)
-  setvalue('width', nx)
-  setvalue('height', ny)
-  setvalue('inside', insidecount / (nx * ny * ss * ss), 4)
-  setvalue('area', insidecount / (nx * ny * ss * ss) * (x1 - x0) * (y1 - y0), 4)
+  setvalue('ordered', ordered / (nx * ny * ss * ss), 4)
+end
+
+---------------------------------------------------------------------------
+-- Buddhabrot: Dichte der Bahnen, die ins Unendliche laufen
+---------------------------------------------------------------------------
+local function buddhabrot(P)
+  local x0, y0 = point(P, 1, -2, -1.4)
+  local x1, y1 = point(P, 2, 1.1, 1.4)
+  local nx = max(2, int(P.pixels, 300))
+  local ny = max(2, floor(nx * (y1 - y0) / (x1 - x0) + 0.5))
+  local limits = numlist(P.iterations or '200')
+  table.sort(limits, function(a, b) return a > b end)
+  local nl = min(3, #limits)
+  local maxit = limits[1]
+  local rnd = newrand(int(P.seed, 1))
+  local N = int(P.points, 200000)
+  local anti = bool(P.anti, false)
+  local H = {}
+  for k = 1, nl do H[k] = {} end
+  local ox, oy = {}, {}
+  local kx, ky = nx / (x1 - x0), ny / (y1 - y0)
+  for _ = 1, N do
+    local a, b = -2 + 4 * rnd:next(), 2 * rnd:next()
+    local q = (a - 0.25) ^ 2 + b * b
+    local bulb = q * (q + a - 0.25) <= 0.25 * b * b or (a + 1) ^ 2 + b * b <= 0.0625
+    if anti or not bulb then
+      local zr, zi, n = 0, 0, 0
+      while n < maxit do
+        local r2, i2 = zr * zr, zi * zi
+        if r2 + i2 > 16 then break end
+        zi = 2 * zr * zi + b
+        zr = r2 - i2 + a
+        n = n + 1
+        ox[n], oy[n] = zr, zi
+      end
+      if (n < maxit) ~= anti then
+        for i = 1, n do
+          local px = floor((ox[i] - x0) * kx)
+          if px >= 0 and px < nx then
+            for s = -1, 1, 2 do -- Symmetrie zur reellen Achse
+              local py = floor((y1 - s * oy[i]) * ky)
+              if py >= 0 and py < ny then
+                local key = py * nx + px
+                for k = 1, nl do
+                  if anti or n < limits[k] then H[k][key] = (H[k][key] or 0) + 1 end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  local mx = {}
+  for k = 1, nl do -- oberste 0,2 % abschneiden
+    local t = {}
+    for _, v in pairs(H[k]) do t[#t + 1] = v end
+    table.sort(t)
+    mx[k] = max(1, t[max(1, floor(#t * 0.998))] or 1)
+  end
+  local cols = colors(P, {{0.01, 0.02, 0.06}, {0.0784, 0.4706, 0.6275}, {0.75, 0.9, 1}, {1, 1, 1}})
+  local gamma = num(P.gamma, 0.5)
+  local rows, char = {}, string.char
+  for j = 0, ny - 1 do
+    local row = {}
+    for i = 0, nx - 1 do
+      local c = {}
+      for k = 1, nl do c[k] = min(1, (H[k][j * nx + i] or 0) / mx[k]) ^ gamma end
+      local p
+      if nl == 1 then p = palette(cols, c[1])
+      else p = {c[1], c[2], c[3] or 0}; if P.bw then p = togray(p) end end
+      row[i + 1] = char(to255(p[1]), to255(p[2]), to255(p[3]))
+    end
+    rows[j + 1] = concat(row)
+  end
+  local file = P.pngbase .. '.png'
+  writepng(file, nx, ny, rows, false)
+  image(P, file, x0, y0, x1, y1)
 end
 
 -- Bahn einer Iteration z -> z^2 + c (bzw. z^d + c)
@@ -1015,7 +1472,7 @@ local function carpet(P)
   end end
   local nk = #keep
   local cols = colors(P)
-  local leaves = #cols > 1 or bool(P.leaves, false)
+  local leaves = #cols > 1 or bool(P.leaves, false) or REC ~= nil
   if nk ^ depth > 120000 then
     depth = floor(log(120000) / log(nk)); warn('Tiefe begrenzt auf ' .. depth)
   end
@@ -1168,8 +1625,42 @@ local LS = {
   bush = {axiom = 'F', rules = {F = 'FF+[+F-F-F]-[-F+F+F]'}, angle = 22.5, start = 90, depth = 4},
   weed = {axiom = 'X', rules = {X = 'F[+X]F[-X]+X', F = 'FF'}, angle = 20, start = 90, depth = 6},
   stick = {axiom = 'X', rules = {X = 'F[+X][-X]FX', F = 'FF'}, angle = 25.7, start = 90, depth = 6},
+  cesaro = {axiom = 'F', rules = {F = 'F+F--F+F'}, angle = 85, depth = 5},
+  tiles = {axiom = 'F+F+F+F', rules = {F = 'FF+F-F+F+FF'}, angle = 90, depth = 3},
+  rings = {axiom = 'F+F+F+F', rules = {F = 'FF+F+F+F+F+F-F'}, angle = 90, depth = 3},
+  anklets = {axiom = '-X--X', rules = {X = 'XFX--XFX'}, angle = 45, depth = 4, draw = 'F'},
+  penrose = {axiom = '[7]++[7]++[7]++[7]++[7]', rules = {['6'] = '8F++9F----7F[-8F----6F]++',
+    ['7'] = '+8F--9F[---6F--7F]+', ['8'] = '-6F++7F[+++8F++9F]-',
+    ['9'] = '--8F++++6F[+9F++++7F]--7F', F = ''}, angle = 36, depth = 4, colorby = 'none'},
+  -- Pflanzen: ' = duenner (width ratio), L = Blatt
+  stem = {axiom = 'F', rules = {F = 'F[+F]F[-F]F'}, angle = 25.7, start = 90, depth = 4},
+  grass = {axiom = 'F', rules = {F = 'F[+F]F[-F][F]'}, angle = 20, start = 90, depth = 5},
+  ['random bush'] = {axiom = 'F', rules = {F = {{'F[+F]F[-F]F', 1}, {'F[+F]F', 1}, {'F[-F]F', 1}}},
+    angle = 25.7, start = 90, depth = 5},
+  twig = {axiom = 'X', rules = {X = 'F[+XL][-XL]FXL', F = 'FF'}, angle = 28, start = 90, depth = 5,
+    leaf = 'L', trunk = 1.8, widthratio = 0.72},
+  ['random tree'] = {axiom = 'X', rules = {X = {{'F[+XL]F[-XL]XL', 2}, {'F[-XL]F[+XL]XL', 2},
+    {'F[+XL][-XL]', 1}}, F = {{'FF', 3}, {'F', 1}}}, angle = 27, start = 90, depth = 6,
+    leaf = 'L', trunk = 2.4, widthratio = 0.72, random = 0.25},
 }
 F.lsystems = LS
+
+-- 'F=FF, X(0.3)=F[X], X(0.7)=FX' -> Tabelle; Gewicht in Klammern: Zufallsregel
+local function parserules(str)
+  local rules = {}
+  for part in tostring(str):gmatch('[^;,]+') do
+    local k, wt, v = part:match('^%s*(%S)%s*%(([%d%.]+)%)%s*[=>]+%s*(.-)%s*$')
+    if not k then k, v = part:match('^%s*(%S)%s*[=>]+%s*(.-)%s*$') end
+    if k then
+      v = v:gsub('%s', '')
+      if wt then
+        if type(rules[k]) ~= 'table' then rules[k] = {} end
+        table.insert(rules[k], {v, tonumber(wt) or 1})
+      else rules[k] = v end
+    else warn('Regel nicht lesbar: ' .. part) end
+  end
+  return rules
+end
 
 local DRAW = {F = true, G = true, A = true, B = true, L = false, R = false}
 local function lsystem(P)
@@ -1182,22 +1673,42 @@ local function lsystem(P)
   local rules = {}
   for k, v in pairs(def.rules) do rules[k] = v end
   if P.rules and P.rules ~= '' then
-    rules = {}
-    for k, v in tostring(P.rules):gmatch('(%S)%s*[=>]+%s*([^;,]*)') do rules[k] = v:gsub('%s', '') end
+    rules = parserules(P.rules)
+  end
+  -- zufaellige Regeln: Liste {{Ersetzung, Gewicht}, ...}
+  local rnd = newrand(int(P.seed, 1))
+  local function rewrite(ch)
+    local r = rules[ch]
+    if type(r) ~= 'table' then return r or ch end
+    local sum = 0
+    for _, e in ipairs(r) do sum = sum + e[2] end
+    local u = rnd:next() * sum
+    for _, e in ipairs(r) do
+      u = u - e[2]
+      if u < 0 then return e[1] end
+    end
+    return r[#r][1]
   end
   local drawsym = {}
   for k, v in pairs(DRAW) do drawsym[k] = v end
-  if P.draw and P.draw ~= '' then
+  local drawstr = P.draw or def.draw
+  if drawstr and drawstr ~= '' then
     drawsym = {}
-    for ch in P.draw:gmatch('%S') do drawsym[ch] = true end
+    for ch in drawstr:gmatch('%S') do drawsym[ch] = true end
   end
+  local leafsym, haveleaf = {}, false
+  for ch in (P.leafsymbols or def.leaf or ''):gmatch('%S') do leafsym[ch] = true; haveleaf = true end
+  local leaves = {}
+  local jitter = num(P.random, def.random or 0)
+  local trunk = num(P.trunk, def.trunk)
+  local wratio = num(P.widthratio, def.widthratio or 0.7)
   local angle = num(P.angle, def.angle) * rad
   local depth = int(P.depth, def.depth)
   local s = axiom
   local maxlen = 600000
   for _ = 1, depth do
     local t = {}
-    for ch in s:gmatch('.') do t[#t + 1] = rules[ch] or ch end
+    for ch in s:gmatch('.') do t[#t + 1] = rewrite(ch) end
     local ns = concat(t)
     if #ns > maxlen then warn('L-System zu lang, Tiefe begrenzt'); break end
     s = ns
@@ -1212,8 +1723,10 @@ local function lsystem(P)
   local nseg = 0
   local first = int(P.first, 0)
   local maxlevel = 0
+  local function turn() return jitter == 0 and angle or angle * (1 + jitter * rnd:sym()) end
   for ch in s:gmatch('.') do
-    if drawsym[ch] or ch == 'f' then
+    if leafsym[ch] then leaves[#leaves + 1] = {x, y, dir}
+    elseif drawsym[ch] or ch == 'f' then
       if first > 0 and nseg >= first then break end
       local nx_, ny_ = x + cos(dir), y + sin(dir)
       if ch == 'f' then cur = nil
@@ -1227,8 +1740,8 @@ local function lsystem(P)
         nseg = nseg + 1
       end
       x, y = nx_, ny_
-    elseif ch == '+' then dir = dir + angle
-    elseif ch == '-' then dir = dir - angle
+    elseif ch == '+' then dir = dir + turn()
+    elseif ch == '-' then dir = dir - turn()
     elseif ch == '|' then dir = dir + pi
     elseif ch == '[' then
       stack[#stack + 1] = {x, y, dir}
@@ -1266,6 +1779,7 @@ local function lsystem(P)
   end
   local cols = colors(P)
   local colorby = P.colorby
+  if not colorby or colorby == '' then colorby = def.colorby end
   if not colorby or colorby == '' then colorby = maxlevel > 0 and 'depth' or 'order' end
   local closed = bool(P.closed, false)
   local NB = 64
@@ -1274,7 +1788,9 @@ local function lsystem(P)
   for _, l in ipairs(lines) do
     local q = {}
     for i = 1, #l.pts, 2 do q[i], q[i + 1] = tx + sc * l.pts[i], ty + sc * l.pts[i + 1] end
-    if #cols == 1 then
+    if trunk then -- Aeste werden mit der Verzweigungstiefe duenner
+      gs.get(l.depth, levelcolor(cols, l.depth, maxlevel), trunk * wratio ^ l.depth):poly(q)
+    elseif #cols == 1 or colorby == 'none' then
       gs.get(1, cols[1]):poly(q, closed and #lines == 1)
     elseif colorby == 'depth' then
       gs.get(l.depth, levelcolor(cols, l.depth, maxlevel)):poly(q)
@@ -1295,6 +1811,22 @@ local function lsystem(P)
     end
   end
   gs.flush()
+  if haveleaf and bool(P.leaves, true) then
+    -- Blaetter: Spindelform in Wuchsrichtung
+    local c = P.leafcolor or (#cols > 1 and cols[#cols]) or {0.35, 0.6, 0.2}
+    local g = newgroup(c, nil, 'fractal leaf')
+    local ls = num(P.leafsize, 2) * sc
+    if P.pts and P.pts[2] and not P.leafsize then ls = 0.018 * (by1 - by0) * sc end
+    for _, l in ipairs(leaves) do
+      local X, Y, u, v = tx + sc * l[1], ty + sc * l[2], cos(l[3]) * ls, sin(l[3]) * ls
+      g:poly({X, Y, X + 0.3 * u - 0.28 * v, Y + 0.3 * v + 0.28 * u,
+        X + 0.65 * u - 0.2 * v, Y + 0.65 * v + 0.2 * u, X + u, Y + v,
+        X + 0.65 * u + 0.2 * v, Y + 0.65 * v - 0.2 * u,
+        X + 0.3 * u + 0.28 * v, Y + 0.3 * v - 0.28 * u}, true)
+    end
+    g:flush()
+    setvalue('leaves', #leaves)
+  end
   if bool(P.showpoints, false) then
     local g = newgroup(cols[1], P.dotsize and 2 * DOT or 2, 'fractal point')
     for _, l in ipairs(lines) do
@@ -1306,6 +1838,126 @@ local function lsystem(P)
   setvalue('symbols', #s)
   setvalue('step', sc, 6)
   if #s <= 2000 then setvalue('word', s) else setvalue('word', s:sub(1, 2000) .. '...') end
+end
+
+---------------------------------------------------------------------------
+-- Raumfuellende Kurven durch die Mitten von n x n Gitterzellen
+---------------------------------------------------------------------------
+-- cells(k) -> Liste i1,j1,i2,j2,... (0 .. n-1), n
+local SFC = {}
+function SFC.hilbert(k)
+  if k == 0 then return {0, 0}, 1 end
+  local s, m = SFC.hilbert(k - 1)
+  local t = {}
+  for i = 1, #s, 2 do t[#t + 1] = s[i + 1]; t[#t + 1] = s[i] end
+  for i = 1, #s, 2 do t[#t + 1] = s[i]; t[#t + 1] = s[i + 1] + m end
+  for i = 1, #s, 2 do t[#t + 1] = s[i] + m; t[#t + 1] = s[i + 1] + m end
+  for i = 1, #s, 2 do t[#t + 1] = 2 * m - 1 - s[i + 1]; t[#t + 1] = m - 1 - s[i] end
+  return t, 2 * m
+end
+function SFC.moore(k)
+  if k == 0 then return {0, 0}, 1 end
+  local s, m = SFC.hilbert(k - 1)
+  local t = {}
+  for b = 0, 1 do for i = 1, #s, 2 do
+    t[#t + 1] = m - 1 - s[i + 1]; t[#t + 1] = s[i] + b * m
+  end end
+  for b = 1, 0, -1 do for i = 1, #s, 2 do
+    t[#t + 1] = m + s[i + 1]; t[#t + 1] = m - 1 - s[i] + b * m
+  end end
+  return t, 2 * m
+end
+function SFC.peano(k)
+  if k == 0 then return {0, 0}, 1 end
+  local s, m = SFC.peano(k - 1)
+  local t = {}
+  for a = 0, 2 do for q = 0, 2 do
+    local b = a == 1 and 2 - q or q
+    for i = 1, #s, 2 do
+      local x, y = s[i], s[i + 1]
+      if b == 1 then x = m - 1 - x end
+      if a == 1 then y = m - 1 - y end
+      t[#t + 1] = a * m + x; t[#t + 1] = b * m + y
+    end
+  end end
+  return t, 3 * m
+end
+function SFC.zorder(k)
+  if k == 0 then return {0, 0}, 1 end
+  local s, m = SFC.zorder(k - 1)
+  local t = {}
+  for q = 0, 3 do for i = 1, #s, 2 do
+    t[#t + 1] = s[i] + (q % 2) * m
+    t[#t + 1] = s[i + 1] + (1 - q // 2) * m
+  end end
+  return t, 2 * m
+end
+
+local function spacefilling(P)
+  local x0, y0 = point(P, 1, 0, 0)
+  local x1, y1 = point(P, 2, x0 + 4, y0 + 4)
+  local kind = P.type or 'hilbert'
+  if kind == 'z' or kind == 'morton' then kind = 'zorder' end
+  local gen = SFC[kind]
+  if not gen then warn('unbekannte Kurve ' .. kind); gen = SFC.hilbert end
+  local top = kind == 'peano' and 5 or 8
+  local depth = max(0, int(P.depth, 3))
+  if depth > top then warn('Tiefe auf ' .. top .. ' begrenzt'); depth = top end
+  local cols = colors(P)
+  local function centers(k)
+    local s, n = gen(k)
+    local hx, hy = (x1 - x0) / n, (y1 - y0) / n
+    for i = 1, #s, 2 do
+      s[i], s[i + 1] = x0 + (s[i] + 0.5) * hx, y0 + (s[i + 1] + 0.5) * hy
+    end
+    return s, n, hx, hy
+  end
+  local pts, n, hx, hy = centers(depth)
+  local N = #pts // 2
+  if REC then REC.poly(pts, false, 'fractal line'); setvalue('dimension', 2); return end
+  if bool(P.cells, false) then
+    local gs = groupset('fractal cell')
+    local fc = P.colors and #cols > 1 and cols or {{0.85, 0.92, 0.95}, {0.0784, 0.4706, 0.6275}}
+    for i = 1, N do
+      local q = floor((i - 1) / max(1, N - 1) * 128 + 0.5)
+      gs.get(q, palette(fc, q / 128)):rect(pts[2 * i - 1] - hx / 2, pts[2 * i] - hy / 2, hx, hy)
+    end
+    gs.flush()
+  end
+  if bool(P.grid, false) then
+    local g = newgroup(cols[1], nil, 'fractal grid')
+    for i = 0, n do
+      g:poly({x0 + i * hx, y0, x0 + i * hx, y1})
+      g:poly({x0, y0 + i * hy, x1, y0 + i * hy})
+    end
+    g:flush()
+  end
+  if bool(P.previous, false) and depth > 0 then
+    local g = newgroup(cols[1], nil, 'fractal previous')
+    g:poly((centers(depth - 1)), kind == 'moore'); g:flush()
+  end
+  local closed = bool(P.closed, kind == 'moore')
+  if bool(P.curve, true) then
+    if bool(P.cells, false) then cols = {P.linecolor or {0, 0, 0}} end
+    if closed and #cols > 1 then pts[#pts + 1] = pts[1]; pts[#pts + 1] = pts[2] end
+    gradpath(pts, cols, 'fractal line, tf@user', closed and #cols == 1)
+  end
+  if bool(P.showpoints, false) then
+    local g = newgroup(cols[1], P.dotsize and 2 * DOT or 2, 'fractal point')
+    for i = 1, N do g:dot(pts[2 * i - 1], pts[2 * i]) end
+    g:flush()
+  end
+  if bool(P.numbers, false) then
+    if N > 4096 then warn('numbers: zu viele Zellen') else
+      for i = 1, N do
+        w(fmt('\\node[fractal number] at (%s,%s) {%d};', c4(pts[2 * i - 1]), c4(pts[2 * i]), i))
+      end
+    end
+  end
+  setvalue('dimension', 2)
+  setvalue('cells', N)
+  setvalue('side', n)
+  setvalue('length', polylength(pts, closed), 6)
 end
 
 ---------------------------------------------------------------------------
@@ -1765,23 +2417,7 @@ local function fibword(P)
       end
     end
   end
-  local cols = colors(P)
-  if #cols == 1 then
-    local g = newgroup(cols[1], nil, 'fractal line, tf@user')
-    g:poly(pts); g:flush()
-  else
-    local gs = groupset('fractal line, tf@user')
-    local NB = 64
-    local nl = #pts // 2 - 1
-    local chunk = max(1, ceil(nl / NB))
-    for i = 1, nl, chunk do
-      local j = min(nl, i + chunk - 1)
-      local part = {}
-      for m = i, j + 1 do part[#part + 1] = pts[2 * m - 1]; part[#part + 1] = pts[2 * m] end
-      gs.get(i, palette(cols, (i - 1) / max(1, nl - 1))):poly(part)
-    end
-    gs.flush()
-  end
+  gradpath(pts, colors(P), 'fractal line, tf@user')
   setvalue('length', #s)
   setvalue('word', #s <= 2000 and s or s:sub(1, 2000) .. '...')
 end
@@ -1824,15 +2460,38 @@ local CMDS = {
   lsystem = lsystem, pythagoras = pythagoras, tree = tree, apollonius = apollonius,
   phyllotaxis = phyllotaxis, profile = profile, landscape = landscape,
   fibword = fibword, fibsnowflake = fibsnowflake,
+  lyapunov = lyapunov, buddhabrot = buddhabrot, spacefilling = spacefilling,
 }
+F.commands = CMDS
+
+-- Bibliotheken: Modul tikz-fractal-<lib>.lua liefert function(H) -> {cmd = f}
+-- mit den Hilfsfunktionen H; der Befehl heisst dann '<lib>:<cmd>'.
+local H = {
+  F = F, commands = CMDS, warn = warn, num = num, int = int, bool = bool, pair = pair,
+  numlist = numlist, point = point, newrand = newrand, w = w, setvalue = setvalue,
+  rgbstr = rgbstr, tp = tp, tv = tv, c3 = c3, c4 = c4, newgroup = newgroup, groupset = groupset,
+  gradpath = gradpath, colors = colors, palette = palette, levelcolor = levelcolor,
+  togray = togray, writepng = writepng, to255 = to255, image = image,
+  escapesetup = escapesetup, escapedomain = escapedomain, escaperender = escaperender,
+  polylength = polylength, polyarea = polyarea, parserules = parserules, mathenv = mathenv,
+  record = function(r) REC = r end,
+}
+local function findcommand(name)
+  local lib, cmd = name:match('^(.-):(.*)$')
+  if not lib then return CMDS[name] end
+  local m = require('tikz-fractal-' .. lib)(H)
+  return m[cmd]
+end
 
 function F.run(P)
   out, values, warnings = {}, {}, {}
   bigwarned = false
+  REC = nil
+  BWOUT = P.bw ~= nil
   P.pngbase = P.outfile and P.outfile:gsub('%.tex$', '') or 'fractal'
   setupcm(P)
   DOT = num((tostring(P.dotsize or '0.5'):gsub('pt', '')), 0.5) / 2
-  local f = CMDS[P.cmd]
+  local f = findcommand(P.cmd)
   if not f then warn('unbekannter Befehl ' .. tostring(P.cmd))
   else
     local ok, err = pcall(f, P)

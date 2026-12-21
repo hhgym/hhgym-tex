@@ -1,0 +1,85 @@
+%% tikzfractallibraryworksheet.code.tex -- Bibliothek worksheet von tikz-fractal
+%% Arbeitsblaetter: Stufenfolge mit leeren Feldern, Tabellen zu Anzahl, Laenge
+%% und Flaeche, Bahnen von Hand. Loesungen erscheinen mit \hhgymset{solutions}.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\tikzset{
+  fractal step label/.style={below=3pt, font=\small},
+  fractal step frame/.style={draw=black!50, line width=0.4pt},
+  fractal task grid/.style={draw=black!30, line width=0.3pt},
+  fractal solution/.style={red!80!black},
+}
+\@for\tf@tmp:={of,to,from,columns,unit,format,digits,given,steps}\do{%
+  \edef\tf@tmpb{\noexpand\tf@key{\tf@tmp}{\tf@tmp}}\tf@tmpb}
+\tf@bool{general term}{general}
+\pgfkeys{
+  /fractal/solution flag/.code={\tf@addparam{sol}{\ifhhgym@solutions true\else false\fi}},
+  /fractal/language flag/.code={\hhgym@setlang\tf@addparam{lang}{\hhgym@lg}},
+}
+\newcommand\tf@sol[1]{{\color{red!80!black}#1}}
+\tf@definetext{fractaltable}{worksheet:table}{solution flag, language flag}
+\tf@definetext{orbittable}{worksheet:orbit}{solution flag, language flag}
+
+%--------------------------------------------------------------------------
+% \fractalsteps[<Optionen>]{<Code>}: Stufen nebeneinander (in tikzpicture)
+%--------------------------------------------------------------------------
+\newif\iftf@stlabels
+\pgfkeys{/fractalsteps/.is family,/fractalsteps/.cd,
+  from/.store in=\tf@stfrom, to/.store in=\tf@stto,
+  columns/.store in=\tf@stcols,
+  width/.store in=\tf@stwd, height/.store in=\tf@stht, gap/.store in=\tf@stgap,
+  hide/.store in=\tf@sthide,
+  % Raster in leeren Feldern: none, square, triangular; grid step in Einheiten
+  grid/.store in=\tf@stgrid, grid step/.store in=\tf@stgstep,
+  frame/.store in=\tf@stframe,
+  label/.code={\def\tf@stlabel##1{#1}},
+  labels/.is if=tf@stlabels}
+\pgfqkeys{/fractalsteps}{from=0,to=3,columns=4,width=3,height=3,gap=0.5,hide={},
+  grid=none,grid step=0.5,frame=hidden,labels=true,label={$n=#1$}}
+\newcommand\fractalsteps[2][]{%
+  \begingroup
+  \pgfqkeys{/fractalsteps}{#1}%
+  \edef\tf@sthidelist{,\tf@sthide,}%
+  \foreach \step [evaluate=\step as \tf@sti using int(\step-(\tf@stfrom))]
+      in {\tf@stfrom,...,\tf@stto} {%
+    \pgfmathsetmacro\tf@stx{mod(\tf@sti,\tf@stcols)*(\tf@stwd+\tf@stgap)}%
+    \pgfmathsetmacro\tf@sty{-int(\tf@sti/\tf@stcols)*(\tf@stht+\tf@stgap+\iftf@stlabels0.6\else0\fi)}%
+    \begin{scope}[shift={(\tf@stx,\tf@sty)}]
+      \edef\tf@tmp{\noexpand\in@{,\step,}{\tf@sthidelist}}\tf@tmp
+      \ifin@
+        \begin{scope}
+          \clip (0,0) rectangle (\tf@stwd,\tf@stht);
+          \csname tf@stgrid@\tf@stgrid\endcsname
+        \end{scope}
+        \draw[fractal step frame] (0,0) rectangle (\tf@stwd,\tf@stht);
+        \ifhhgym@solutions
+          \begin{scope}[fractal solution]
+            \edef\tf@tmp{\noexpand\fractalset{depth=\step, colors={red!80!black}}}\tf@tmp
+            #2%
+          \end{scope}
+        \fi
+      \else
+        \def\tf@tmp{all}\ifx\tf@tmp\tf@stframe
+          \draw[fractal step frame] (0,0) rectangle (\tf@stwd,\tf@stht);\fi
+        \edef\tf@tmp{\noexpand\fractalset{depth=\step}}\tf@tmp
+        #2%
+      \fi
+      \iftf@stlabels
+        \node[fractal step label] at (0.5*\tf@stwd,0) {\tf@stlabel{\step}};
+      \fi
+    \end{scope}}%
+  \endgroup}
+\let\tf@stgrid@none\relax
+\def\tf@stgrid@square{%
+  \draw[fractal task grid, step=\tf@stgstep] (0,0) grid (\tf@stwd,\tf@stht);}
+\def\tf@stgrid@triangular{% Dreiecksgitter mit Kantenlaenge grid step
+  \pgfmathsetmacro\tf@stgstep{\tf@stgstep}%
+  \pgfmathsetmacro\tf@sth{\tf@stgstep*0.8660254}%
+  \pgfmathtruncatemacro\tf@stny{\tf@stht/\tf@sth+1}%
+  \pgfmathsetmacro\tf@stlx{\tf@stht/1.7320508}%
+  \pgfmathtruncatemacro\tf@stnx{(\tf@stwd+\tf@stlx)/\tf@stgstep+1}%
+  \foreach \tf@stk in {0,...,\tf@stny}
+    \draw[fractal task grid] (0,\tf@stk*\tf@sth) -- +(\tf@stwd,0);
+  \foreach \tf@stk in {0,...,\tf@stnx} {
+    \draw[fractal task grid] (\tf@stk*\tf@stgstep-\tf@stlx,\tf@stht) -- (\tf@stk*\tf@stgstep,0);
+    \draw[fractal task grid] (\tf@stk*\tf@stgstep-\tf@stlx,0) -- (\tf@stk*\tf@stgstep,\tf@stht);}}
+\endinput

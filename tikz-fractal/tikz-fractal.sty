@@ -5,13 +5,21 @@
 %% -Namen). Die Rechnung erledigt tikz-fractal.lua:
 %%   * LuaLaTeX: direkt ueber \directlua,
 %%   * pdfLaTeX: ueber texlua (braucht -shell-escape) oder aus dem Cache
-%%     \jobname-fr<n>.tex (+ .png) eines frueheren Laufs.
+%%     \jobname-fr<n>.tex (+ .png) eines frueheren Laufs,
+%%   * einfache Fraktale notfalls ganz in TeX (tikz-fractal-tex.tex), also
+%%     auch mit pdfLaTeX ohne -shell-escape.
+%%
+%% Bibliotheken: \usetikzfractallibrary{zoom,3d,kleinian,dimension,worksheet}
+%% oder als Paketoption \usepackage[zoom,3d]{tikz-fractal}.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-fractal}[2026/12/14 v0.1 Fraktale mit TikZ]
+\ProvidesPackage{tikz-fractal}[2026/12/21 v0.2 Fraktale mit TikZ]
+\def\tf@liblist{}
+\DeclareOption*{\edef\tf@liblist{\ifx\tf@liblist\@empty\else\tf@liblist,\fi\CurrentOption}}
+\ProcessOptions\relax
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}
 
-\def\tf@version{0.1}
+\def\tf@version{0.2}
 
 %--------------------------------------------------------------------------
 % Farben und Stile
@@ -38,6 +46,10 @@
   fractal image/.style={},
   fractal landscape/.style={line width=0.15pt, line join=round},
   fractal mesh/.style={draw=black!60, line width=0.15pt},
+  fractal cell/.style={fill=fractalcolor},
+  fractal grid/.style={draw=black!30, line width=0.3pt},
+  fractal previous/.style={draw=black!35, line width=1.6pt, line join=round, line cap=round},
+  fractal number/.style={font=\tiny, inner sep=0.5pt, fill=white, fill opacity=0.8, text opacity=1},
 }
 
 %--------------------------------------------------------------------------
@@ -53,7 +65,8 @@
 \def\tf@user{}
 \def\tf@defaults{}
 
-\def\tf@addparam#1#2{\edef\tf@params{\unexpanded\expandafter{\tf@params}#1=[==[#2]==],}}
+% \tf@v@<Lua-Name> haelt den Wert fuer die TeX-Fassung (engine=tex) fest
+\def\tf@addparam#1#2{\expandafter\edef\csname tf@v@#1\endcsname{#2}\edef\tf@params{\unexpanded\expandafter{\tf@params}#1=[==[#2]==],}}
 % Schluessel, die an Lua gehen: TeX-Name, Lua-Name
 \def\tf@key#1#2{\pgfkeys{/fractal/#1/.code={\tf@addparam{#2}{##1}}}}
 \def\tf@bool#1#2{\pgfkeys{/fractal/#1/.code={\tf@addparam{#2}{##1}},
@@ -62,7 +75,8 @@
   coloring,shade,formula,steps,points,transient,samples,start,intensity,r,domain,%
   maps,preset,mode,seed,shape,a,b,angle,starts,gap,bar,mask,radius,axiom,rules,%
   step,first,angles,ratio,ratios,length,direction,random,curvatures,spacing,%
-  roughness,amplitude,base,size,height,view,n,variant,i,k,morphism,at,width}\do{%
+  roughness,amplitude,base,size,height,view,n,variant,i,k,morphism,at,width,%
+  zoom,target,gamma,thickness,trap,stripes,p,relaxation,sequence}\do{%
   \edef\tf@tmpb{\noexpand\tf@key{\tf@tmp}{\tf@tmp}}\tf@tmpb}
 \tf@key{order}{depth}
 \tf@key{function}{func}
@@ -74,10 +88,21 @@
 \tf@key{dot radius}{dotradius}
 \tf@key{sea level}{sealevel}
 \tf@key{vertical pixels}{vpixels}
-\@for\tf@tmp:={julia,flip,levels,anti,closed,triangles,grow,leaves}\do{%
+\tf@key{palette shift}{paletteshift}
+\tf@key{trap center}{trapcenter}
+\tf@key{trap radius}{trapradius}
+\tf@key{trap size}{trapsize}
+\tf@key{pole power}{polepower}
+\tf@key{lambda scale}{scalelambda}
+\tf@key{leaf symbols}{leafsymbols}
+\tf@key{leaf size}{leafsize}
+\@for\tf@tmp:={julia,flip,levels,anti,closed,triangles,grow,leaves,%
+  normalize,grid,numbers,cells,curve,previous}\do{%
   \edef\tf@tmpb{\noexpand\tf@bool{\tf@tmp}{\tf@tmp}}\tf@tmpb}
 \tf@bool{show points}{showpoints}
 \tf@bool{mandelbrot}{mandelbrot}
+\tf@bool{flip y}{flipy}
+\tf@bool{reverse palette}{reverse}
 
 % Farben -> RGB fuer Lua
 \def\tf@zap#1{\zap@space#1 \@empty}
@@ -86,12 +111,27 @@
   \edef\tf@tmpc{\expandafter\tf@zap\expandafter{\tf@tmpc}}%
   \extractcolorspecs{\tf@tmpc}\tf@model\tf@spec
   \convertcolorspec{\tf@model}{\tf@spec}{rgb}\tf@rgb}
+% Eintrag '<Stelle>:<Farbe>' (Stelle in [0,1], beginnt mit einer Ziffer)
+\def\tf@splitstop{%
+  \def\tf@stop{}%
+  \edef\tf@tmpc{\noexpand\in@{:}{\tf@c}}\tf@tmpc
+  \ifin@
+    \edef\tf@tmpc{\expandafter\tf@zap\expandafter{\tf@c}}%
+    \expandafter\tf@splitstop@\tf@tmpc\@nil
+  \fi}
+\def\tf@splitstop@#1#2:#3\@nil{%
+  \ifnum1<1\if0#10\else\if1#11\else a\fi\fi\relax
+    \def\tf@stop{,#1#2}\def\tf@c{#3}\fi}
+\def\tf@addrgb#1#2{\tf@rgbof{#2}%
+  \edef\tf@params{\unexpanded\expandafter{\tf@params}#1={\tf@rgb},}}
 \def\tf@setcolors#1{%
+  \edef\tf@v@clist{\unexpanded{#1}}%
   \def\tf@clist{}%
   \@for\tf@c:=#1\do{%
     \ifx\tf@c\@empty\else
+      \tf@splitstop
       \tf@rgbof{\tf@c}%
-      \edef\tf@clist{\tf@clist{\tf@rgb},}%
+      \edef\tf@clist{\tf@clist{\tf@rgb\tf@stop},}%
     \fi}%
   \edef\tf@params{\unexpanded\expandafter{\tf@params}colors={\tf@clist},}}
 
@@ -100,7 +140,19 @@
   color/.code={\tf@setcolors{#1}},
   inside color/.code={\tf@rgbof{#1}%
     \edef\tf@params{\unexpanded\expandafter{\tf@params}inside={\tf@rgb},}},
-  palette/.code={\pgfkeysalso{/fractal/palette/#1}},
+  leaf color/.code={\tf@addrgb{leafcolor}{#1}},
+  line color/.code={\tf@addrgb{linecolor}{#1}},
+  palette/.code={\pgfkeysifdefined{/fractal/palette/#1/.@cmd}{\pgfkeysalso{/fractal/palette/#1}}%
+    {\PackageWarning{tikz-fractal}{Palette '#1' unbekannt}}},
+  engine/.is choice,
+  engine/auto/.code={\def\tf@engine{0}},
+  engine/lua/.code={\def\tf@engine{1}},
+  engine/tex/.code={\def\tf@engine{2}},
+  % Schwarzweissdruck: feine Randlinie (outline) oder Streifen (zebra)
+  print style/.is choice,
+  print style/outline/.style={coloring=distance, colors={black,white}, inside color=white},
+  print style/solid/.style={coloring=distance, colors={black,white}, inside color=black},
+  print style/zebra/.style={coloring=zebra, colors={white,black}, inside color=black, bailout=20},
   palette/hhgym/.style={colors={fractal-blue!15!black,fractal-blue,fractal-blue!15!white,
     orange,red!50!black}},
   palette/fire/.style={colors={black,red!80!black,orange,yellow,white}},
@@ -132,6 +184,20 @@
       \edef\tf@user{\unexpanded\expandafter{\tf@user}\unexpanded\expandafter{\tf@kv},}%
     \fi},
 }
+\def\tf@engine{0}
+% \definefractalpalette{<Name>}{<Farbe>,<Stelle>:<Farbe>,...}
+\newcommand\definefractalpalette[2]{\pgfkeys{/fractal/palette/#1/.style={colors={#2}}}}
+\def\tf@defpal#1#2{% Farben als RGB-Hexadezimalzahlen
+  \def\tf@tmpb{}\count@=\z@
+  \@for\tf@tmp:=#2\do{\advance\count@\@ne
+    \definecolor{fractal-#1-\the\count@}{HTML}{\tf@tmp}%
+    \edef\tf@tmpb{\ifx\tf@tmpb\@empty\else\tf@tmpb,\fi fractal-#1-\the\count@}}%
+  \edef\tf@tmpb{\noexpand\definefractalpalette{#1}{\tf@tmpb}}\tf@tmpb}
+\tf@defpal{viridis}{440154,414487,2A788E,22A884,7AD151,FDE725}
+\tf@defpal{magma}{000004,3B0F70,8C2981,DE4968,FE9F6D,FCFDBF}
+\tf@defpal{twilight}{E2D9E2,6276BA,2F1436,B25652}
+\tf@defpal{copper}{0A0705,5E3418,B4703A,F0B27A,FFF1DC}
+\tf@defpal{print}{404040,8C8C8C,C8C8C8,F2F2F2}
 \newif\iftf@tr
 \def\tf@trlist{,shift,xshift,yshift,scale,xscale,yscale,rotate,rotate around,x,y,%
   xslant,yslant,cm,shift only,reset cm,}
@@ -151,10 +217,14 @@
   \begingroup
   \def\tf@name{#1}\def\tf@cmd{#2}\def\tf@fixed{#3}%
   \@ifnextchar[\tf@opt{\tf@opt[]}}
-\def\tf@opt[#1]{\def\tf@useropts{#1}\def\tf@pts{}\tf@collect}
+\newcount\tf@npts
+\def\tf@opt[#1]{\def\tf@useropts{#1}\def\tf@pts{}\tf@npts=\z@\tf@collect}
 \def\tf@collect{\@ifnextchar(\tf@pt\tf@go}
 \def\tf@pt(#1){\tf@splitpt#1,,\@nil\tf@collect}
-\def\tf@splitpt#1,#2,#3\@nil{\edef\tf@pts{\tf@pts{[==[#1]==],[==[#2]==]},}}
+\def\tf@splitpt#1,#2,#3\@nil{\advance\tf@npts\@ne
+  \expandafter\def\csname tf@px@\the\tf@npts\endcsname{#1}%
+  \expandafter\def\csname tf@py@\the\tf@npts\endcsname{#2}%
+  \edef\tf@pts{\tf@pts{[==[#1]==],[==[#2]==]},}}
 \def\tf@go{%
   \def\tf@params{}\def\tf@scope{}\def\tf@user{}%
   \edef\tf@tmp{\noexpand\pgfqkeys{/fractal}{\unexpanded\expandafter{\tf@defaults}}}\tf@tmp
@@ -169,17 +239,53 @@
     \edef\tf@all{cmd='\tf@cmd', version='\tf@version', pts={\tf@pts},
       tr={'\tf@ta','\tf@tb','\tf@tc','\tf@td','\tf@te','\tf@tf'},
       units={'\the\pgf@xx','\the\pgf@xy','\the\pgf@yx','\the\pgf@yy'},
+      \ifhhgym@bw bw='true',\fi
       \unexpanded\expandafter{\tf@params}}%
-    \tf@compute
-    \iftf@valid
-      \expandafter\tf@setuser\expandafter{\tf@user}%
-      \tf@readbody
+    \expandafter\tf@setuser\expandafter{\tf@user}%
+    \tf@chooseengine
+    \iftf@usetex
+      \csname tf@tex@\tf@cmd\endcsname
     \else
-      \node[red, align=center, font=\small] at (0,0)
-        {Fraktal fehlt:\\ lualatex oder pdflatex -shell-escape};
+      \tf@compute
+      \iftf@valid
+        \tf@readbody
+      \else
+        \node[red, align=center, font=\small] at (0,0)
+          {Fraktal fehlt:\\ lualatex oder pdflatex -shell-escape};
+      \fi
     \fi
   \endscope
   \endgroup}
+% Lua oder TeX? auto: TeX nur, wenn weder Lua noch ein gueltiger Cache da ist
+\newif\iftf@usetex
+\newif\iftf@lspen % L-Systeme in tikz-fractal-tex.tex
+\def\tf@chooseengine{%
+  \tf@usetexfalse
+  \ifnum\tf@engine=2 \tf@usetextrue
+  \else\ifnum\tf@engine=0
+    \ifluatex\else\ifnum\pdf@shellescape=\@ne\else
+      \tf@peekcache
+      \ifhhgym@valid\else\tf@usetextrue\fi
+    \fi\fi
+  \fi\fi
+  \iftf@usetex
+    \@ifundefined{tf@tex@loaded}{\tf@loadtex}{}%
+    \ifcsname tf@tex@\tf@cmd\endcsname\else
+      \ifnum\tf@engine=2
+        \PackageWarning{tikz-fractal}{engine=tex: \expandafter\string\csname\tf@name\endcsname
+          \space gibt es nur mit Lua}%
+      \fi
+      \tf@usetexfalse
+    \fi
+  \fi}
+\def\tf@loadtex{\begingroup\hhgym@stdcatcodes\input{tikz-fractal-tex.tex}\endgroup}
+% Ist die Datei der naechsten Figur im Cache noch gueltig? (nichts rechnen)
+\def\tf@peekcache{%
+  \edef\hhgym@hash{\hhgym@mdfive\tf@all}%
+  \edef\hhgym@texfile{\tf@prefix
+    \the\numexpr\ifcsname hhgym@n@tikz-fractal\endcsname\csname hhgym@n@tikz-fractal\endcsname\else0\fi+1\relax.tex}%
+  \global\hhgym@validfalse
+  \iftf@cache\IfFileExists{\hhgym@texfile}{\hhgym@readcache}{}\fi}
 \def\tf@applyuser{\expandafter\tf@applyuser@\expandafter{\tf@useropts}}
 \def\tf@applyuser@#1{\pgfqkeys{/fractal}{#1}}
 \def\tf@setuser#1{\tikzset{tf@user/.style={#1}}}
@@ -187,6 +293,9 @@
 \tf@define{mandelbrot}{escape}{julia=false}
 \tf@define{juliaset}{escape}{julia=true}
 \tf@define{escapefractal}{escape}{}
+\tf@define{burningship}{escape}{type=burning ship}
+\tf@define{lyapunovfractal}{lyapunov}{}
+\tf@define{buddhabrot}{buddhabrot}{}
 \tf@define{fractalorbit}{orbit}{}
 \tf@define{bifurcationdiagram}{bifurcation}{}
 \tf@define{cobwebdiagram}{cobweb}{}
@@ -198,6 +307,10 @@
 \tf@define{kochcurve}{koch}{}
 \tf@define{kochsnowflake}{snowflake}{}
 \tf@define{lsystem}{lsystem}{}
+\tf@define{hilbertcurve}{spacefilling}{type=hilbert}
+\tf@define{peanocurve}{spacefilling}{type=peano, depth=2}
+\tf@define{moorecurve}{spacefilling}{type=moore}
+\tf@define{zordercurve}{spacefilling}{type=zorder}
 \tf@define{pythagorastree}{pythagoras}{}
 \tf@define{fractaltree}{tree}{}
 \tf@define{apolloniangasket}{apollonius}{}
@@ -206,6 +319,26 @@
 \tf@define{fractallandscape}{landscape}{}
 \tf@define{fibonacciword}{fibword}{}
 \tf@define{fibonaccisnowflake}{fibsnowflake}{}
+
+% Befehle, die Text liefern (ausserhalb von tikzpicture): Der Lua-Befehl legt
+% den Text im Wert 'text' ab. \tf@definetext{<Name>}{<Lua-Befehl>}{<Parameter>}
+\newcommand\tf@definetext[3]{%
+  \expandafter\newcommand\csname #1\endcsname{\tf@starttext{#1}{#2}{#3}}}
+\def\tf@starttext#1#2#3{%
+  \begingroup\let\tf@go\tf@gotext
+  \def\tf@name{#1}\def\tf@cmd{#2}\def\tf@fixed{#3}%
+  \@ifnextchar[\tf@opt{\tf@opt[]}}
+\def\tf@gotext{%
+  \def\tf@params{}\def\tf@scope{}\def\tf@user{}%
+  \edef\tf@tmp{\noexpand\pgfqkeys{/fractal}{\unexpanded\expandafter{\tf@defaults}}}\tf@tmp
+  \edef\tf@tmp{\noexpand\pgfqkeys{/fractal}{\unexpanded\expandafter{\tf@fixed}}}\tf@tmp
+  \tf@applyuser
+  \edef\tf@all{cmd='\tf@cmd', version='\tf@version', textonly=true, pts={\tf@pts},
+    \unexpanded\expandafter{\tf@params}}%
+  \tf@compute
+  \iftf@valid\tf@readbody\fi
+  \endgroup
+  \fractalRawValue{text}}
 
 % Fibonacci-Wort als Text (ausserhalb von tikzpicture)
 \newcommand\fibonacciwordtext[1][]{%
@@ -260,6 +393,10 @@
     fractal image, tf@user] at (#2,#3)
     {\includegraphics[width=\tf@iw, height=\tf@ih]{#1}};}
 
+% Zahlen und Zeilenhoehe in erzeugten Tabellen und Beschriftungen
+\newcommand\tf@num[2][]{\pgfkeys{/pgf/number format/.cd,#1}\pgfmathprintnumber{#2}}
+\newcommand\tf@strut{\rule[-1.4ex]{0pt}{4.2ex}}
+
 % Werte
 \def\tf@setvalue#1#2{\expandafter\gdef\csname tf@val@#1\endcsname{#2}}
 \def\tf@warn#1{\PackageWarning{tikz-fractal}{#1}}
@@ -284,5 +421,24 @@
   \begingroup
     \hhgym@inputhere{\tf@texfile}%
   \endgroup}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzfractallibrary[1]{%
+  \@for\tf@lib:=#1\do{%
+    \edef\tf@lib{\expandafter\tf@zap\expandafter{\tf@lib}}%
+    \ifx\tf@lib\@empty\else
+      \@ifundefined{tf@lib@\tf@lib @loaded}{%
+        \expandafter\gdef\csname tf@lib@\tf@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{tikzfractallibrary\tf@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzfractallibrary
+\ifx\tf@liblist\@empty\else
+  \expandafter\usetikzfractallibrary\expandafter{\tf@liblist}
+\fi
 
 \endinput

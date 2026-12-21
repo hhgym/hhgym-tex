@@ -12,7 +12,10 @@ Chaosspiel oder „Kopiermaschine“), Cantor-Menge, Sierpinski-Dreieck und
 -Teppich (mit eigener Maske), Koch-Kurve und -Schneeflocke, Lindenmayer-Systeme
 (Hilbert, Peano, Drachen, Gosper, Pflanzen, eigene Regeln), Fibonacci-Wort-Fraktale,
 Pythagoras-Bäume, Fraktalbäume, apollonische Kreisnetze, Phyllotaxis sowie
-Zufallsfraktale (Gebirgsprofile und Landschaften). Zu den meisten Figuren
+Zufallsfraktale (Gebirgsprofile und Landschaften). Bibliotheken ergänzen
+Zoomfolgen und Animationen (\texttt{zoom}), räumliche Fraktale (\texttt{3d}),
+Kreisspiegelungen und Grenzmengen (\texttt{kleinian}), Box-Counting
+(\texttt{dimension}) und Arbeitsblätter (\texttt{worksheet}). Zu den meisten Figuren
 liefert das Paket Kennzahlen wie die fraktale Dimension, Längen und Flächen.}
 \en{\textsf{tikz-fractal} draws fractals with Ti\emph{k}Z: Mandelbrot and Julia
 sets (also burning ship, tricorn, multibrot, Newton fractals and your own
@@ -22,7 +25,10 @@ spiral, your own maps; chaos game or “copy machine”), the Cantor set,
 Sierpinski triangle and carpet (with your own mask), Koch curve and snowflake,
 Lindenmayer systems (Hilbert, Peano, dragon, Gosper, plants, your own rules),
 Fibonacci word fractals, Pythagoras trees, fractal trees, Apollonian gaskets,
-phyllotaxis and random fractals (mountain profiles and landscapes). For most
+phyllotaxis and random fractals (mountain profiles and landscapes). Libraries add
+zoom sequences and animations (\texttt{zoom}), fractals in space (\texttt{3d}),
+circle inversions and limit sets (\texttt{kleinian}), box counting
+(\texttt{dimension}) and worksheets (\texttt{worksheet}). For most
 figures the package also provides numbers such as the fractal dimension,
 lengths and areas.}
 
@@ -41,10 +47,19 @@ curve, fern, Koch snowflake, Apollonian gasket, Pythagoras tree, arrow tree,
 phyllotaxis, Hénon map, Fibonacci words with their variants, Fibonacci
 snowflake and the random fractal mountain).}
 
-\de{\textbf{Dateien:} \texttt{tikz-fractal.sty}, \texttt{tikz-fractal.lua}.
+\de{Entwickelt wurde das Paket mit Hilfe von Claude (Anthropic).}
+\en{The package was developed with the help of Claude (Anthropic).}
+
+\de{\textbf{Dateien:} \texttt{tikz-fractal.sty}, \texttt{tikz-fractal.lua},
+\texttt{tikz-fractal-tex.tex} (Fassung in reinem \TeX) und je Bibliothek
+\texttt{tikzfractallibrary\meta{name}.code.tex} und
+\texttt{tikz-fractal-\meta{name}.lua}.
 Lizenz: LPPL 1.3c oder später. Diese Dokumentation gibt es auf Deutsch
 (\texttt{tikz-fractal-doc-de.pdf}) und auf Englisch (\texttt{tikz-fractal-doc-en.pdf}).}
-\en{\textbf{Files:} \texttt{tikz-fractal.sty}, \texttt{tikz-fractal.lua}.
+\en{\textbf{Files:} \texttt{tikz-fractal.sty}, \texttt{tikz-fractal.lua},
+\texttt{tikz-fractal-tex.tex} (pure \TeX\ version) and for each library
+\texttt{tikzfractallibrary\meta{name}.code.tex} and
+\texttt{tikz-fractal-\meta{name}.lua}.
 License: LPPL 1.3c or later. This documentation exists in German
 (\texttt{tikz-fractal-doc-de.pdf}) and in English (\texttt{tikz-fractal-doc-en.pdf}).}
 
@@ -53,6 +68,8 @@ License: LPPL 1.3c or later. This documentation exists in German
 \subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
 \begin{tkzltxexample}[]
 \usepackage{tikz-fractal}
+\usetikzfractallibrary{zoom,3d,kleinian,dimension,worksheet}
+% oder/or: \usepackage[zoom,3d]{tikz-fractal}
 \end{tkzltxexample}
 \de{Das Paket lädt nur Ti\emph{k}Z. Gerechnet wird in Lua
 (\texttt{tikz-fractal.lua}):}
@@ -78,6 +95,35 @@ recomputed when its options change. With the cache present, \texttt{pdflatex}
 without \texttt{-shell-escape} is enough. Under pdfLaTeX a page is held in memory
 as a whole; for very many points (more than about 50\,000 on one page) use
 \texttt{mode=image} or LuaLaTeX.}
+
+\subsection{\de{Ohne Lua: \texttt{engine=tex}}\en{Without Lua: \texttt{engine=tex}}}
+\de{Einfache Fraktale kann das Paket auch ganz in \TeX\ rechnen. Das geschieht
+von selbst (\texttt{engine=auto}), wenn \texttt{pdflatex} ohne
+\texttt{-shell-escape} läuft und kein Cache da ist; mit \texttt{engine=tex}
+erzwingt man es, mit \texttt{engine=lua} schaltet man es ab. Es entstehen dann
+keine Hilfsdateien. Vorhanden sind}
+\en{Simple fractals can also be computed entirely in \TeX. This happens
+automatically (\texttt{engine=auto}) if \texttt{pdflatex} runs without
+\texttt{-shell-escape} and there is no cache; \texttt{engine=tex} forces it,
+\texttt{engine=lua} switches it off. No auxiliary files are written in this mode.
+Available are}
+\cs{cantorset}, \cs{sierpinskitriangle}, \cs{sierpinskicarpet}, \cs{kochcurve},
+\cs{kochsnowflake}, \cs{lsystem} \de{(ohne Zufallsregeln und Blätter)}\en{(without
+random rules and leaves)}, \cs{hilbertcurve}, \cs{peanocurve}, \cs{moorecurve},
+\cs{pythagorastree} \de{und}\en{and} \cs{fractaltree}.
+\de{Die Figuren sind dieselben, bis auf Rundung; bis zu einigen tausend
+Strecken ist das schnell genug.}
+\en{The figures are the same up to rounding; up to a few thousand segments this is
+fast enough.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \fractalset{engine=tex}
+  \kochsnowflake[depth=3, radius=1.4, fill=fractalcolor!20]
+  \lsystem[preset=dragon, depth=9, palette=sunset](2,-1.4)(5,1.4)
+  \pythagorastree[depth=6, palette=forest, shift={(7,-1.3)}](0,0)(0.6,0)
+  \hilbertcurve[depth=4](9.4,-1.4)(12.2,1.4)
+\end{tikzpicture}
+\end{tkzexample}
 
 \subsection{\de{Aufbau eines Befehls}\en{Structure of a command}}
 \de{Alle Zeichenbefehle stehen in einer \texttt{tikzpicture} und haben die Form}
@@ -141,7 +187,8 @@ selects a ready-made list:}
 \begin{tkzexample}[]
 \begin{tikzpicture}[x=0.9cm, y=0.45cm]
   \foreach \p [count=\i] in {hhgym,fire,ocean,ice,gray,rainbow,forest,
-                             sunset,autumn} {
+                             sunset,autumn,viridis,magma,twilight,copper,
+                             print} {
     \node[left, font=\ttfamily\small] at (0,-\i) {\p};
     \sierpinskicarpet[depth=1, mask=111111111111111111111111111111111111,
       leaves, palette=\p](0.3,-\i-0.35)(12,-\i+0.35)
@@ -149,12 +196,44 @@ selects a ready-made list:}
 \end{tikzpicture}
 \end{tkzexample}
 
+\de{\texttt{reverse palette} dreht die Reihenfolge um. \texttt{twilight} ist für
+\texttt{cycle} gedacht (Anfang und Ende passen zusammen), \texttt{print} besteht aus
+hellen und dunklen Grautönen.}
+\en{\texttt{reverse palette} reverses the order. \texttt{twilight} is meant for
+\texttt{cycle} (start and end match), \texttt{print} consists of light and dark
+greys.}
+
 \de{Bei Pixelbildern (Mandelbrot, Julia, …) bestimmt die Palette die
 Farbe der Punkte außerhalb der Menge, \texttt{inside color} die Farbe der
 Menge selbst.}
 \en{For raster images (Mandelbrot, Julia, …) the palette determines the colour
 of the points outside the set, \texttt{inside color} the colour of the set
 itself.}
+
+\hhgymMacroSection{definefractalpalette}
+\begin{NewMacroBox}{definefractalpalette}{\marg{\de{Name}\en{name}}\marg{\de{Farben}\en{colours}}}
+\de{Legt eine eigene Palette an. Vor jeder Farbe darf ihre Stelle zwischen 0 und 1
+stehen (\texttt{0.2:blue}, mit führender Ziffer); fehlende Stellen werden
+gleichmäßig verteilt. Dieselbe Schreibweise gilt für \texttt{colors}.}
+\en{Defines your own palette. Each colour may be preceded by its position between 0
+and 1 (\texttt{0.2:blue}, with a leading digit); missing positions are distributed
+evenly. The same notation works for \texttt{colors}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Name}\en{name}}{lava}{\de{Name für \texttt{palette=}}\en{name for \texttt{palette=}}}
+\TAline{\de{Farben}\en{colours}}{---}{\de{Farbliste}\en{list of colours}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \definefractalpalette{lava}{black,0.15:red!70!black,0.35:orange,white}
+  \fractalset{palette=lava, normalize, pixels=250, iterations=40}
+  \mandelbrot
+  \mandelbrot[reverse palette, xshift=3.6cm]
+  \mandelbrot[gamma=2.5, xshift=7.2cm]
+\end{tikzpicture}
+\end{tkzexample}
 
 \subsection{\de{Stile}\en{Styles}}
 \de{Jeder Pfad bekommt einen Ti\emph{k}Z-Stil, der mit
@@ -180,6 +259,12 @@ itself.}
 \texttt{fractal cobweb graph}, \dots\ \texttt{diagonal}, \dots\ \texttt{path} & \de{Spinnwebdiagramm}\en{cobweb diagram}\\
 \texttt{fractal landscape}, \texttt{fractal mesh} & \de{Landschaft}\en{landscape}\\
 \texttt{fractal image} & \de{Knoten der Pixelbilder}\en{node of raster images}\\
+\texttt{fractal cell}, \dots\ \texttt{grid} & \de{raumfüllende Kurven: Kästchen, Gitter}\en{space-filling curves: boxes, grid}\\
+\texttt{fractal previous}, \dots\ \texttt{number} & \de{vorige Stufe, Nummern}\en{previous level, numbers}\\
+\texttt{fractal zoom frame}, \dots\ \texttt{line}, \dots\ \texttt{label} & \de{Zoomfolgen}\en{zoom sequences}\\
+\texttt{fractal solid}, \texttt{fractal tube} & \de{Körper und Raumkurven}\en{solids and space curves}\\
+\texttt{fractal pearl}, \texttt{fractal limit set} & \de{Kreise und Grenzmengen}\en{circles and limit sets}\\
+\texttt{fractal box}, \texttt{fractal fit}, \texttt{fractal data point} & \de{Box-Counting}\en{box counting}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -274,11 +359,16 @@ in the rectangle with corners $(x_1,y_1)$ and $(x_2,y_2)$.}
 \TOline{antialias}{1}{\de{$n\times n$ Abtastungen je Pixel}\en{$n\times n$ samples per pixel}}
 \TOline{palette, colors}{hhgym}{\de{Farben außerhalb der Menge}\en{colours outside the set}}
 \TOline{inside color}{black}{\de{Farbe der Menge}\en{colour of the set}}
-\TOline{coloring}{smooth}{\de{\texttt{smooth} (stetig) oder \texttt{bands} (ganzzahlige Schrittzahl)}\en{\texttt{smooth} (continuous) or \texttt{bands} (integer step count)}}
+\TOline{coloring}{smooth}{\de{\texttt{smooth} (stetig), \texttt{bands} (ganzzahlige Schrittzahl), \texttt{histogram}, \texttt{distance}, \texttt{stripes}, \texttt{trap}, \texttt{zebra}, \texttt{binary} (siehe unten)}\en{\texttt{smooth} (continuous), \texttt{bands} (integer step count), \texttt{histogram}, \texttt{distance}, \texttt{stripes}, \texttt{trap}, \texttt{zebra}, \texttt{binary} (see below)}}
+\TOline{print style}{---}{\de{Schwarzweißdruck: \texttt{outline}, \texttt{solid} oder \texttt{zebra}}\en{black-and-white printing: \texttt{outline}, \texttt{solid} or \texttt{zebra}}}
+\TOline{normalize}{false}{\de{Palette auf die vorkommenden Werte strecken}\en{stretch the palette to the values that occur}}
+\TOline{gamma, palette shift}{1, 0}{\de{Palette verzerren ($t^\gamma$) und verschieben}\en{distort ($t^\gamma$) and shift the palette}}
 \TOline{cycle}{0}{\de{$0$: logarithmische Skala; $n>0$: Palette wiederholt sich alle $n$ Schritte}\en{$0$: logarithmic scale; $n>0$: the palette repeats every $n$ steps}}
 \TOline{power}{2}{\de{Exponent $d$ in $z^d+c$ (Multibrot, auch gebrochen)}\en{exponent $d$ in $z^d+c$ (multibrot, also fractional)}}
 \TOline{at}{---}{\de{\texttt{\{x,y\}}: Bild mit der linken unteren Ecke dort ablegen statt im Ausschnitt (für starke Vergrößerungen)}\en{\texttt{\{x,y\}}: place the image with its lower left corner there instead of at the section (for deep zooms)}}
 \TOline{width}{\de{Ausschnitt}\en{section}}{\de{Breite des Bildes bei \texttt{at}}\en{width of the image with \texttt{at}}}
+\TOline{target, zoom}{\de{Mitte}\en{centre}, 1}{\de{Ausschnitt um den Punkt \texttt{target} vergrößern, das Bild bleibt im Rechteck}\en{magnify the section around the point \texttt{target}; the image stays in the rectangle}}
+\TOline{flip y}{false}{\de{Bild an der Waagrechten spiegeln}\en{mirror the image vertically}}
 \midrule
 \ValHead
 \TOline{inside}{---}{\de{Anteil der Pixel in der Menge}\en{fraction of pixels in the set}}
@@ -325,6 +415,40 @@ With \texttt{power} you get the multibrot sets $z^d+c$:}
 \end{tikzpicture}
 \end{tkzexample}
 
+\de{\textbf{Färbungen.} \texttt{histogram} verteilt die Farben gleichmäßig auf die
+Bildpunkte, \texttt{distance} schätzt den Abstand zur Menge (\texttt{thickness}:
+Breite des Übergangs in Pixeln), \texttt{stripes} mittelt $\sin(s\arg z_n)$ über
+die Bahn (\texttt{stripes=}$s$, Vorgabe 5), \texttt{trap} misst den kleinsten
+Abstand der Bahn zu einer Falle (\texttt{trap=cross}, \texttt{point},
+\texttt{line}, \texttt{circle}; dazu \texttt{trap center}, \texttt{trap radius},
+\texttt{trap size}), \texttt{zebra} wechselt bei jedem Schritt die Farbe und
+\texttt{binary} färbt nach dem Vorzeichen von $\mathrm{Im}\,z_n$.}
+\en{\textbf{Colourings.} \texttt{histogram} distributes the colours evenly over the
+pixels, \texttt{distance} estimates the distance to the set (\texttt{thickness}:
+width of the transition in pixels), \texttt{stripes} averages $\sin(s\arg z_n)$ along
+the orbit (\texttt{stripes=}$s$, default 5), \texttt{trap} measures the smallest
+distance of the orbit to a trap (\texttt{trap=cross}, \texttt{point}, \texttt{line},
+\texttt{circle}; with \texttt{trap center}, \texttt{trap radius}, \texttt{trap
+size}), \texttt{zebra} changes the colour with every step, and \texttt{binary}
+colours by the sign of $\mathrm{Im}\,z_n$.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[font=\small\ttfamily]
+  \foreach \s/\o [count=\i from 0] in {histogram/{palette=magma},
+      distance/{palette=ocean, thickness=12},
+      stripes/{palette=copper, iterations=200},
+      trap/{palette=twilight}} {
+    \edef\x{\noexpand\mandelbrot[coloring=\s, \o, pixels=260,
+      at={3.3*\i,0}, width=3.1]}\x
+    \node[below] at (3.3*\i+1.55,0) {\s};
+  }
+  \foreach \s [count=\i from 0] in {outline,solid,zebra} {
+    \mandelbrot[print style=\s, pixels=400, antialias=2, iterations=200,
+      at={3.3*\i,-3.5}, width=3.1]
+    \node[below] at (3.3*\i+1.55,-3.5) {\s};
+  }
+\end{tikzpicture}
+\end{tkzexample}
+
 \hhgymMacroSection{juliaset}
 \begin{NewMacroBox}{juliaset}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
 \de{Gefüllte Julia-Menge $\{z_0: z_{n+1}=z_n^2+c \text{ bleibt beschränkt}\}$ zu
@@ -362,11 +486,21 @@ are special cases. All options of \cs{mandelbrot} apply.}
 \begin{hhgymTable}
 \OptHead
 \TOline{type}{power}{\de{\texttt{power} ($z^d+c$), \texttt{burning ship}
-  ($(|\mathrm{Re}\,z|+i|\mathrm{Im}\,z|)^2+c$), \texttt{tricorn} ($\bar z^2+c$),
-  \texttt{newton} (Newton-Verfahren für $z^d-1$), \texttt{formula}}%
+  ($(|\mathrm{Re}\,z|+i|\mathrm{Im}\,z|)^d+c$), \texttt{tricorn} ($\bar z^d+c$),
+  \texttt{celtic} ($|\mathrm{Re}\,z^d|+i\,\mathrm{Im}\,z^d+c$), \texttt{buffalo}
+  ($|\mathrm{Re}\,z^d|+i\,|\mathrm{Im}\,z^d|+c$), \texttt{perpendicular}
+  ($(|\mathrm{Re}\,z|-i\,\mathrm{Im}\,z)^d+c$), \texttt{perpendicular ship}
+  ($(\mathrm{Re}\,z-i|\mathrm{Im}\,z|)^d+c$), \texttt{phoenix}
+  ($z_n^d+c+p\,z_{n-1}$), \texttt{lambda} ($cz(1-z)$), \texttt{mcmullen}
+  ($z^d+c/z^m$), \texttt{newton} (Newton-Verfahren für $z^d-1$), \texttt{formula}}%
   \en{\texttt{power} ($z^d+c$), \texttt{burning ship}
-  ($(|\mathrm{Re}\,z|+i|\mathrm{Im}\,z|)^2+c$), \texttt{tricorn} ($\bar z^2+c$),
-  \texttt{newton} (Newton's method for $z^d-1$), \texttt{formula}}}
+  ($(|\mathrm{Re}\,z|+i|\mathrm{Im}\,z|)^d+c$), \texttt{tricorn} ($\bar z^d+c$),
+  \texttt{celtic} ($|\mathrm{Re}\,z^d|+i\,\mathrm{Im}\,z^d+c$), \texttt{buffalo}
+  ($|\mathrm{Re}\,z^d|+i\,|\mathrm{Im}\,z^d|+c$), \texttt{perpendicular}
+  ($(|\mathrm{Re}\,z|-i\,\mathrm{Im}\,z)^d+c$), \texttt{perpendicular ship}
+  ($(\mathrm{Re}\,z-i|\mathrm{Im}\,z|)^d+c$), \texttt{phoenix}
+  ($z_n^d+c+p\,z_{n-1}$), \texttt{lambda} ($cz(1-z)$), \texttt{mcmullen}
+  ($z^d+c/z^m$), \texttt{newton} (Newton's method for $z^d-1$), \texttt{formula}}}
 \TOline{julia}{false}{\de{\texttt{true}: Startwert ist der Bildpunkt, $c$ fest (Julia-Menge)}\en{\texttt{true}: the pixel is the start value, $c$ is fixed (Julia set)}}
 \TOline{c}{\{-0.8,0.156\}}{\de{Parameter bei \texttt{julia}}\en{parameter with \texttt{julia}}}
 \TOline{formula}{z\^{}2+c}{\de{eigene Formel in \texttt{z} und \texttt{c} (Lua-Syntax, komplex):
@@ -375,6 +509,10 @@ are special cases. All options of \cs{mandelbrot} apply.}
   \en{your own formula in \texttt{z} and \texttt{c} (Lua syntax, complex):
   \texttt{+ - * / \^{}}, \texttt{exp}, \texttt{log}, \texttt{sin}, \texttt{cos},
   \texttt{sqrt}, \texttt{conj}, \texttt{abs}, \texttt{re}, \texttt{im}, \texttt{i}}}
+\TOline{power}{2}{\de{Exponent $d$ (\texttt{newton}, \texttt{mcmullen}: 3)}\en{exponent $d$ (\texttt{newton}, \texttt{mcmullen}: 3)}}
+\TOline{p}{\{-0.5,0\}}{\de{Parameter $p$ bei \texttt{phoenix}}\en{parameter $p$ for \texttt{phoenix}}}
+\TOline{pole power}{d}{\de{Exponent $m$ bei \texttt{mcmullen}}\en{exponent $m$ for \texttt{mcmullen}}}
+\TOline{relaxation}{1}{\de{Faktor vor dem Newton-Schritt, auch komplex \texttt{\{Re,Im\}}}\en{factor of the Newton step, also complex \texttt{\{Re,Im\}}}}
 \TOline{shade}{0.6}{\de{Abdunkeln nach Schrittzahl bei \texttt{newton}}\en{darkening by step count for \texttt{newton}}}
 \TOline{colors}{}{\de{bei \texttt{newton}: eine Farbe je Nullstelle}\en{for \texttt{newton}: one colour per root}}
 \end{hhgymTable}
@@ -400,6 +538,71 @@ are special cases. All options of \cs{mandelbrot} apply.}
     scale=1.2](-1.6,-1.4)(1.6,1.4)
   \escapefractal[type=newton, power=5, pixels=200, palette=rainbow, shade=0.4,
     xshift=8.8cm, scale=1.2](-1.6,-1.4)(1.6,1.4)
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Weitere Typen, oben in der $c$-Ebene, unten eine zugehörige Julia-Menge:}
+\en{More types, on top in the $c$ plane, below a corresponding Julia set:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[font=\small\ttfamily]
+  \foreach \t/\c [count=\i from 0] in {celtic/{-0.6,0.5},buffalo/{-0.9,0.4},
+      phoenix/{0.5667,0},lambda/{0.9,0.6},mcmullen/{-0.01,0}} {
+    \escapefractal[type=\t, pixels=180, palette=viridis, at={2.6*\i,0},
+      width=2.4, height=2.2]
+    \edef\x{\noexpand\escapefractal[type=\t, julia, c={\c}, pixels=180,
+      palette=copper, at={2.6*\i,-2.4}, width=2.4, height=2.2]}\x
+    \node[below] at (2.6*\i+1.2,-2.4) {\t};
+  }
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{burningship}
+\begin{NewMacroBox}{burningship}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\de{Burning Ship, Kurzform von \cs{escapefractal}\texttt{[type=burning ship]}. Mit
+\texttt{flip y} steht das Schiff aufrecht (die Achse Im zeigt dann nach unten).}
+\en{Burning ship, short for \cs{escapefractal}\texttt{[type=burning ship]}. With
+\texttt{flip y} the ship stands upright (the Im axis then points downwards).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{(x$_1$,y$_1$)(x$_2$,y$_2$)}{(-2.2,-1.8)(1.4,1)}{\de{Ausschnitt}\en{section}}
+\midrule
+\OptHead
+\TOline{flip y}{false}{\de{Bild spiegeln}\en{mirror the image}}
+\TOline{\de{weitere}\en{others}}{}{\de{wie \cs{mandelbrot}}\en{as for \cs{mandelbrot}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \burningship[flip y, palette=fire, pixels=350, at={0,0}, width=5]
+  \burningship[flip y, palette=fire, pixels=350, antialias=2, normalize,
+    iterations=200, at={5.6,0}, width=6](-1.8,-0.09)(-1.69,0.01)
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{buddhabrot}
+\begin{NewMacroBox}{buddhabrot}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\de{Dichte aller Bahnen, die ins Unendliche laufen: Für zufällige $c$ außerhalb
+der Mandelbrot-Menge wird gezählt, welche Bildpunkte die Bahn trifft.}
+\en{Density of all orbits that run to infinity: for random $c$ outside the Mandelbrot
+set the pixels hit by the orbit are counted.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{(x$_1$,y$_1$)(x$_2$,y$_2$)}{(-2,-1.4)(1.1,1.4)}{\de{Ausschnitt}\en{section}}
+\midrule
+\OptHead
+\TOline{points}{200000}{\de{Zahl der Startwerte $c$}\en{number of values $c$}}
+\TOline{iterations}{200}{\de{längste Bahn; drei Zahlen \texttt{\{1000,100,20\}} ergeben Rot, Grün und Blau}\en{longest orbit; three numbers \texttt{\{1000,100,20\}} give red, green and blue}}
+\TOline{anti}{false}{\de{stattdessen die beschränkten Bahnen}\en{the bounded orbits instead}}
+\TOline{gamma, seed}{0.5, 1}{\de{Helligkeitskurve, Startwert}\en{brightness curve, seed}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=1.8]
+  \fractalset{points=1000000, pixels=220}
+  \buddhabrot[gamma=0.8]
+  \buddhabrot[iterations={1000,100,20}, gamma=0.8, xshift=3.3cm]
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -494,6 +697,38 @@ the opacity.}
     iterations=600, colors={violet,hhgymblau}](3.82,0.4)(3.87,1)
   \bifurcationdiagram[function={r*sin(180*x)}, pixels=400, x=10cm, y=4cm,
     xshift=2.5cm, colors={orange!80!black}](0.6,0)(1,1)
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{lyapunovfractal}
+\begin{NewMacroBox}{lyapunovfractal}{\oarg{\de{Optionen}\en{options}}\parg{a$_1$,b$_1$}\parg{a$_2$,b$_2$}}
+\de{Lyapunov-Fraktal: In der logistischen Abbildung wechselt $r$ nach einer festen
+Folge zwischen den Werten $a$ (waagrecht) und $b$ (senkrecht). Farbig sind die
+stabilen Bereiche (Exponent $\lambda<0$), \texttt{inside color} zeigt Chaos.}
+\en{Lyapunov fractal: in the logistic map $r$ alternates between the values $a$
+(horizontal) and $b$ (vertical) according to a fixed sequence. The stable regions
+(exponent $\lambda<0$) are coloured, \texttt{inside color} shows chaos.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{(a$_1$,b$_1$)(a$_2$,b$_2$)}{(2,2)(4,4)}{\de{Bereich der Parameter}\en{range of the parameters}}
+\midrule
+\OptHead
+\TOline{sequence}{AB}{\de{Folge aus \texttt{A} und \texttt{B}}\en{sequence of \texttt{A} and \texttt{B}}}
+\TOline{iterations, transient}{200, 60}{\de{gemittelte und übersprungene Schritte}\en{averaged and skipped steps}}
+\TOline{start}{0.5}{\de{Startwert $x_0$}\en{start value $x_0$}}
+\TOline{lambda scale, gamma}{1, 1}{\de{Farbskala $(1-e^{\lambda/s})^\gamma$}\en{colour scale $(1-e^{\lambda/s})^\gamma$}}
+\TOline{pixels, antialias}{300, 1}{\de{Auflösung}\en{resolution}}
+\midrule
+\ValHead
+\TOline{ordered}{---}{\de{Anteil der stabilen Bildpunkte}\en{fraction of stable pixels}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \lyapunovfractal[at={0,0}, width=5, antialias=2]
+  \lyapunovfractal[sequence=BBBBBBAAAAAA, at={5.6,0}, width=6.5, height=5,
+    pixels=400](2.5,3.4)(3.4,4)
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -890,6 +1125,9 @@ are only replaced. With one point the curve starts there with step length
 \TOline{draw symbols}{FGAB}{\de{Zeichen, die einen Strich zeichnen}\en{symbols that draw a line}}
 \TOline{closed}{false}{\de{Pfad schließen (zum Füllen)}\en{close the path (for filling)}}
 \TOline{color by}{\de{auto}\en{auto}}{\de{\texttt{order} (Verlauf entlang der Kurve) oder \texttt{depth} (Verzweigungstiefe)}\en{\texttt{order} (gradient along the curve) or \texttt{depth} (branch depth)}}
+\TOline{random, seed}{0, 1}{\de{zufällige Abweichung der Winkel (Anteil), Startwert}\en{random deviation of the angles (fraction), seed}}
+\TOline{trunk width}{---}{\de{Strichbreite in pt, die mit jeder Verzweigung um \texttt{width ratio} (0.7) abnimmt}\en{line width in pt, reduced by \texttt{width ratio} (0.7) with every branching}}
+\TOline{leaf symbols}{---}{\de{Zeichen, die ein Blatt zeichnen; dazu \texttt{leaf size}, \texttt{leaf color}, \texttt{leaves=false}}\en{symbols that draw a leaf; with \texttt{leaf size}, \texttt{leaf color}, \texttt{leaves=false}}}
 \TOline{first}{0}{\de{nur die ersten $n$ Strecken}\en{only the first $n$ segments}}
 \TOline{show points}{false}{\de{Ecken als Punkte}\en{vertices as dots}}
 \TOline{colors}{}{\de{Farben}\en{colours}}
@@ -917,13 +1155,68 @@ are only replaced. With one point the curve starts there with step length
   \foreach \p [count=\i from 0] in {koch,snowflake,quadratic koch,minkowski,
       hilbert,peano,moore,dragon,twin dragon,terdragon,levy,
       sierpinski arrowhead,sierpinski triangle,sierpinski curve,gosper,
-      crystal,pentaplexity,plant,bush,weed,stick} {
+      crystal,pentaplexity,plant,bush,weed,stick,cesaro,tiles,rings,
+      anklets,penrose,stem,grass,random bush,twig} {
     \pgfmathsetmacro\x{mod(\i,5)*2.7}
     \pgfmathsetmacro\y{-int(\i/5)*3}
     \lsystem[preset=\p, palette=ocean, line width=0.3pt]
       (\x,\y)(\x+2.4,\y+2.4)
     \node[below, font=\scriptsize\ttfamily] at (\x+1.2,\y) {\p};
   }
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Mit einem Gewicht in Klammern wird eine Regel zur \emph{Zufallsregel}: Von
+mehreren Regeln für dasselbe Zeichen wird jedes Mal eine ausgelost. So sehen Pflanzen
+derselben Art verschieden aus.}
+\en{A weight in parentheses turns a rule into a \emph{random rule}: of several rules
+for the same symbol one is drawn each time. Plants of the same kind thus look
+different.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \s in {1,2,3}
+    \lsystem[axiom=F, angle=25, start=90, depth=5, seed=\s, line width=0.3pt,
+      rules={F(0.4)=F[+F]F[-F]F, F(0.3)=F[+F]F, F(0.3)=F[-F]F},
+      colors={green!40!black}](1.9*\s-1.9,0)(1.9*\s-0.2,4);
+  \lsystem[preset=random tree, seed=3, colors={brown!60!black}](6,0)(9,4)
+  \lsystem[preset=random tree, seed=8, leaf color=orange,
+    colors={brown!60!black}](9.6,0)(12.6,4)
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{hilbertcurve}
+\begin{NewMacroBox}{hilbertcurve}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\de{Raumfüllende Kurve durch die Mitten der Kästchen eines Quadratgitters. Genauso
+arbeiten \cs{peanocurve} ($3^n\times3^n$), \cs{moorecurve} (geschlossen) und
+\cs{zordercurve} (Morton-Ordnung). Anders als bei \cs{lsystem} liegt das Gitter
+fest, Stufen lassen sich also übereinander zeichnen.}
+\en{Space-filling curve through the centres of the boxes of a square grid.
+\cs{peanocurve} ($3^n\times3^n$), \cs{moorecurve} (closed) and \cs{zordercurve}
+(Morton order) work alike. Unlike with \cs{lsystem} the grid is fixed, so levels can
+be drawn on top of each other.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{(x$_1$,y$_1$)(x$_2$,y$_2$)}{(0,0)(4,4)}{\de{Rechteck}\en{rectangle}}
+\midrule
+\OptHead
+\TOline{depth}{3}{\de{Stufe (Peano: 2)}\en{level (Peano: 2)}}
+\TOline{grid}{false}{\de{Gitter zeichnen}\en{draw the grid}}
+\TOline{numbers}{false}{\de{Kästchen in der Reihenfolge der Kurve nummerieren}\en{number the boxes in the order of the curve}}
+\TOline{previous}{false}{\de{Kurve der vorigen Stufe unterlegen}\en{draw the curve of the previous level below}}
+\TOline{cells}{false}{\de{Kästchen nach der Reihenfolge färben (\texttt{line color}: Farbe der Kurve)}\en{colour the boxes by order (\texttt{line color}: colour of the curve)}}
+\TOline{curve, show points}{true, false}{\de{Kurve bzw. Punkte zeichnen}\en{draw the curve, the points}}
+\midrule
+\ValHead
+\TOline{cells, side, length}{---}{\de{Zahl der Kästchen, Kästchen je Seite, Länge}\en{number of boxes, boxes per side, length}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \hilbertcurve[depth=2, grid, previous, line width=1pt](0,0)(3,3)
+  \hilbertcurve[depth=3, grid, numbers](3.4,0)(6.4,3)
+  \peanocurve[grid, palette=rainbow, line width=1pt](6.8,0)(9.8,3)
+  \moorecurve[depth=4, cells, palette=sunset, line color=white](10.2,0)(13.2,3)
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -1199,24 +1492,26 @@ height and shaded.}
 \end{tikzpicture}
 \end{tkzexample}
 
+\input{tikz-fractal-doc-libs}
+
 %======================================================================
 \section{\de{Zusammenspiel mit anderen Paketen}\en{Interplay with other packages}}\label{sec:interplay}
 \de{\textsf{tikz-fractal} baut wie alle Pakete der Sammlung auf \textsf{hhgym-base} auf (wird automatisch geladen). Dadurch gilt:
 \begin{itemize}
 \item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\} stellt Sprache, Lösungen und Schwarzweißdruck für alle geladenen Pakete gemeinsam ein (\texttt{print=bw} setzt alle Farben in Graustufen).
 \item Werte fragen alle Pakete gleich ab: \cs{fractalValue} formatiert, \cs{fractalRawValue} als rohe Zahl, ebenso \cs{conicValue}, \cs{solidValue}, \cs{dgValue} usw.
-\item Die Blickrichtung (bei \cs{fractallandscape}) heißt wie in allen 3D-Paketen \texttt{view=\{\meta{az}\}\{\meta{el}\}} (Azimut und Höhe in Grad).
+\item Die Blickrichtung (bei \cs{fractallandscape} und in der Bibliothek \texttt{3d}) heißt wie in allen 3D-Paketen \texttt{view=\{\meta{az}\}\{\meta{el}\}} (Azimut und Höhe in Grad).
 \item Gemeinsame Rechenkerne: hhgym-complex, hhgym-png.
 \end{itemize}
-Komplexe Zahlen teilt sich \textsf{tikz-fractal} mit \textsf{tikz-hyperbolic}, den PNG-Baustein mit \textsf{tikz-fieldlines}.}
+Komplexe Zahlen teilt sich \textsf{tikz-fractal} mit \textsf{tikz-hyperbolic}, den PNG-Baustein mit \textsf{tikz-fieldlines}. Die Pflasterungen von \cs{trianglegroup} liegen in denselben Modellen wie die Szenen von \textsf{tikz-hyperbolic}: Im Poincaré- und im Klein-Modell ist \texttt{radius} der Radius der Kreisscheibe, der Punkt \texttt{(x,y)} ihre Mitte.}
 \en{Like all packages of the collection, \textsf{tikz-fractal} builds on \textsf{hhgym-base} (loaded automatically). Therefore:
 \begin{itemize}
 \item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\} sets language, solutions and black-and-white printing for all loaded packages at once (\texttt{print=bw} turns all colours into grey).
 \item All packages query values the same way: \cs{fractalValue} formatted, \cs{fractalRawValue} as a raw number, likewise \cs{conicValue}, \cs{solidValue}, \cs{dgValue} etc.
-\item The viewing direction (for \cs{fractallandscape}) is \texttt{view=\{\meta{az}\}\{\meta{el}\}} (azimuth and elevation in degrees) as in all 3D packages.
+\item The viewing direction (for \cs{fractallandscape} and in the library \texttt{3d}) is \texttt{view=\{\meta{az}\}\{\meta{el}\}} (azimuth and elevation in degrees) as in all 3D packages.
 \item Shared computing cores: hhgym-complex, hhgym-png.
 \end{itemize}
-\textsf{tikz-fractal} shares complex numbers with \textsf{tikz-hyperbolic} and the PNG writer with \textsf{tikz-fieldlines}.}
+\textsf{tikz-fractal} shares complex numbers with \textsf{tikz-hyperbolic} and the PNG writer with \textsf{tikz-fieldlines}. The tilings of \cs{trianglegroup} live in the same models as the scenes of \textsf{tikz-hyperbolic}: in the Poincaré and Klein models \texttt{radius} is the radius of the disc and the point \texttt{(x,y)} its centre.}
 
 \section{\de{Mathematischer Hintergrund}\en{Mathematical background}}
 \subsection{\de{Selbstähnlichkeit und Dimension}\en{Self-similarity and dimension}}
@@ -1386,6 +1681,71 @@ This gives (approximately) a fractional Brownian motion with Hurst exponent
 $H\in(0,1)$; its graph has dimension $2-H$, a landscape dimension $3-H$.
 Mandelbrot used such models to answer the question “How long is the coast of
 Britain?”.}
+
+\subsection{\de{Box-Dimension}\en{Box dimension}}
+\de{Für beliebige beschränkte Mengen zählt man die Kästchen $N(\varepsilon)$ eines
+Gitters der Weite $\varepsilon$, die die Menge treffen, und setzt}
+\en{For arbitrary bounded sets one counts the boxes $N(\varepsilon)$ of a grid of mesh
+$\varepsilon$ that meet the set and defines}
+\[ D=\lim_{\varepsilon\to0}\frac{\log N(\varepsilon)}{\log(1/\varepsilon)}. \]
+\de{In der Praxis trägt man $\log N$ gegen $\log(1/\varepsilon)$ auf; aus
+$N\approx C\,\varepsilon^{-D}$ wird eine Gerade mit der Steigung $D$. Bei
+selbstähnlichen Mengen ohne wesentliche Überlappung stimmt $D$ mit der
+Ähnlichkeitsdimension überein. Der Rand der Mandelbrot-Menge hat die Dimension 2
+(Shishikura 1998); gemessene Werte liegen deutlich darunter, weil die Verfeinerung
+sehr langsam sichtbar wird.}
+\en{In practice one plots $\log N$ against $\log(1/\varepsilon)$; $N\approx
+C\,\varepsilon^{-D}$ becomes a line of slope $D$. For self-similar sets without
+essential overlap $D$ agrees with the similarity dimension. The boundary of the
+Mandelbrot set has dimension 2 (Shishikura 1998); measured values are clearly smaller
+because the refinement becomes visible only very slowly.}
+
+\subsection{\de{Menger-Schwamm}\en{Menger sponge}}
+\de{In jeder Stufe bleiben 20 von 27 Teilwürfeln. Volumen und Oberfläche eines
+Schwamms der Kantenlänge 1 sind}
+\en{In every level 20 of 27 subcubes remain. Volume and surface of a sponge of edge
+length 1 are}
+\[ V_n=\left(\tfrac{20}{27}\right)^n\to0,\qquad
+   O_n=2\left(\tfrac{20}{9}\right)^n+4\left(\tfrac{8}{9}\right)^n\to\infty, \]
+\de{die Dimension ist $\log20/\log3\approx2{,}727$. Beim Sierpinski-Tetraeder
+dagegen bleibt die Oberfläche in jeder Stufe gleich, das Volumen halbiert sich, und
+die Dimension ist genau 2.}
+\en{the dimension is $\log20/\log3\approx2.727$. For the Sierpinski tetrahedron,
+however, the surface stays the same in every level, the volume is halved, and the
+dimension is exactly 2.}
+
+\subsection{\de{Lyapunov-Exponent}\en{Lyapunov exponent}}
+\de{Der Exponent misst, wie schnell sich benachbarte Bahnen entfernen:}
+\en{The exponent measures how fast neighbouring orbits separate:}
+\[ \lambda=\lim_{N\to\infty}\frac1N\sum_{n=1}^N\log\bigl|r_n(1-2x_n)\bigr|. \]
+\de{Für $\lambda<0$ laufen die Bahnen in einen Zyklus, für $\lambda>0$ ist die
+Folge chaotisch.}
+\en{For $\lambda<0$ the orbits run into a cycle, for $\lambda>0$ the sequence is
+chaotic.}
+
+\subsection{\de{Kreisspiegelungen und Kleinsche Gruppen}\en{Circle inversions and Kleinian groups}}
+\de{Die Spiegelung am Kreis mit Mitte $m$ und Radius $r$ ist
+$z\mapsto m+r^2/\overline{(z-m)}$; sie bildet Kreise auf Kreise (oder Geraden) ab.
+Zwei Spiegelungen hintereinander ergeben eine Möbius-Abbildung
+$z\mapsto\frac{az+b}{cz+d}$. Eine diskrete Gruppe solcher Abbildungen heißt
+Kleinsche Gruppe; die Häufungspunkte ihrer Bahnen bilden die \emph{Grenzmenge}.
+Bei \cs{kleinianlimitset} sind $t_a=\mathrm{Sp}\,a$ und $t_b=\mathrm{Sp}\,b$ gegeben,
+und $t_{ab}$ löst}
+\en{The inversion in the circle with centre $m$ and radius $r$ is
+$z\mapsto m+r^2/\overline{(z-m)}$; it maps circles to circles (or lines). Two
+inversions in succession give a Möbius map $z\mapsto\frac{az+b}{cz+d}$. A discrete
+group of such maps is called a Kleinian group; the accumulation points of its orbits
+form the \emph{limit set}. For \cs{kleinianlimitset}, $t_a=\mathrm{tr}\,a$ and
+$t_b=\mathrm{tr}\,b$ are given, and $t_{ab}$ solves}
+\[ t_{ab}^2-t_at_b\,t_{ab}+t_a^2+t_b^2=0; \]
+\de{das ist die Bedingung dafür, dass der Kommutator $aba^{-1}b^{-1}$ die Spur
+$-2$ hat, also genau einen Fixpunkt. Für $t_a=t_b=2$ entsteht das apollonische
+Netz, für $t_a=t_b=2\sqrt2$ ein Kreis. Nicht zu allen Spuren gehört eine diskrete
+Gruppe; dann läuft die Kurve wild durcheinander.}
+\en{this is the condition for the commutator $aba^{-1}b^{-1}$ to have trace $-2$, that
+is exactly one fixed point. For $t_a=t_b=2$ the result is the Apollonian gasket, for
+$t_a=t_b=2\sqrt2$ a circle. Not all traces belong to a discrete group; otherwise the
+curve becomes a tangle.}
 
 %======================================================================
 \section{\de{Das Titelbild}\en{The title picture}}

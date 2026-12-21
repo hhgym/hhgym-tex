@@ -1,0 +1,461 @@
+%% tikz-fractal-tex.tex -- einfache Fraktale ganz in TeX
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Wird von tikz-fractal.sty geladen, wenn weder LuaLaTeX noch -shell-escape
+%% noch ein gueltiger Cache da ist, oder mit engine=tex. Vorhanden:
+%%   \cantorset \sierpinskitriangle \sierpinskicarpet \kochcurve
+%%   \kochsnowflake \lsystem (ohne Zufallsregeln, Blaetter)
+%%   \hilbertcurve \peanocurve \moorecurve \pythagorastree \fractaltree
+%% Gerechnet wird mit Dimensionen: 1pt = 1 Einheit des Benutzers.
+%% Die Datei wird in einer Gruppe geladen, daher globale Definitionen.
+\gdef\tf@tex@loaded{}
+%--------------------------------------------------------------- Hilfen
+% \tf@texnum\makro{<Lua-Name>}{<Vorgabe>}
+\gdef\tf@texnum#1#2#3{%
+  \ifcsname tf@v@#2\endcsname
+    \pgfmathsetmacro#1{\csname tf@v@#2\endcsname}%
+  \else\pgfmathsetmacro#1{#3}\fi}
+\gdef\tf@texint#1#2#3{\tf@texnum#1{#2}{#3}\pgfmathtruncatemacro#1{round(#1)}}
+% Punkt i nach \tf@X<Suffix>, \tf@Y<Suffix> (Dimensionen als Makros)
+\gdef\tf@texpoint#1#2#3#4{%
+  \ifnum\tf@npts<#1\relax
+    \pgfmathsetmacro\tf@tmpx{#3}\pgfmathsetmacro\tf@tmpy{#4}%
+  \else
+    \pgfmathsetmacro\tf@tmpx{\csname tf@px@#1\endcsname}%
+    \pgfmathsetmacro\tf@tmpy{\csname tf@py@#1\endcsname}%
+  \fi
+  \expandafter\edef\csname tf@X#2\endcsname{\tf@tmpx pt}%
+  \expandafter\edef\csname tf@Y#2\endcsname{\tf@tmpy pt}}
+\gdef\tf@texM#1#2{\pgfpathmoveto{\pgfpointxy{\strip@pt\dimexpr#1\relax}{\strip@pt\dimexpr#2\relax}}}
+\gdef\tf@texL#1#2{\pgfpathlineto{\pgfpointxy{\strip@pt\dimexpr#1\relax}{\strip@pt\dimexpr#2\relax}}}
+% Farben: Liste -> tfc@1 ... tfc@n; \tf@texcolor{t} setzt fractalcolor
+\gdef\tf@texcolors{%
+  \@tempcnta=\z@
+  \ifcsname tf@v@clist\endcsname
+    \edef\tf@tmp{\noexpand\@for\noexpand\tf@c:=\unexpanded\expandafter{\tf@v@clist}}%
+    \tf@tmp\do{\ifx\tf@c\@empty\else
+      \tf@splitstop\advance\@tempcnta\@ne
+      \edef\tf@tmpb{\noexpand\colorlet{tfc@\the\@tempcnta}[rgb]{\tf@c}}\tf@tmpb\fi}%
+  \fi
+  \ifnum\@tempcnta=\z@ \@tempcnta=\@ne \colorlet{tfc@1}[rgb]{fractal-blue}\fi
+  \edef\tf@nc{\the\@tempcnta}%
+  \colorlet{fractalcolor}{tfc@1}}
+\gdef\tf@texcolor#1{%
+  \ifnum\tf@nc>\@ne
+    \pgfmathsetmacro\tf@tmpx{min(1,max(0,#1))*(\tf@nc-1)}%
+    \pgfmathtruncatemacro\tf@tmpi{min(int(\tf@tmpx),\tf@nc-2)}%
+    \pgfmathsetmacro\tf@tmpf{100*(\tf@tmpx-\tf@tmpi)}%
+    \edef\tf@tmpb{\noexpand\colorlet{fractalcolor}%
+      {tfc@\the\numexpr\tf@tmpi+2\relax!\tf@tmpf!tfc@\the\numexpr\tf@tmpi+1\relax}}\tf@tmpb
+  \fi}
+% Stufe k von kmax: Liste direkt oder Verlauf
+\gdef\tf@texlevel#1#2{%
+  \ifnum\tf@nc>\@ne
+    \ifnum\tf@nc>#2\relax
+      \colorlet{fractalcolor}{tfc@\the\numexpr#1+1\relax}%
+    \else\tf@texcolor{#1/max(1,#2)}\fi
+  \fi}
+\gdef\tf@texpath#1#2{\path[#1, tf@user] \pgfextra{#2};}
+\gdef\tf@texset#1#2{\pgfmathsetmacro\tf@tmp{#2}%
+  \expandafter\xdef\csname tf@val@#1\endcsname{\tf@tmp}}
+\gdef\tf@texsetint#1#2{\pgfmathtruncatemacro\tf@tmp{#2}%
+  \expandafter\xdef\csname tf@val@#1\endcsname{\tf@tmp}}
+% ganzzahlige Potenz #2^#3 nach #1
+\gdef\tf@texipow#1#2#3{\@tempcnta=\@ne\@tempcntb=#3\relax
+  \@whilenum\@tempcntb>\z@\do{\multiply\@tempcnta#2\relax\advance\@tempcntb\m@ne}%
+  \edef#1{\the\@tempcnta}}
+\gdef\tf@texbool#1#2{% <Lua-Name>{ja}: nur bei true
+  \ifcsname tf@v@#1\endcsname
+    \edef\tf@tmp{\csname tf@v@#1\endcsname}\def\tf@tmpb{true}%
+    \ifx\tf@tmp\tf@tmpb#2\fi\fi}
+%--------------------------------------------------------------- Cantor
+\expandafter\gdef\csname tf@tex@cantor\endcsname{%
+  \tf@texcolors\tf@texpoint1A{0}{0}\tf@texpoint2B{10}{-2}%
+  \tf@texint\tf@n{depth}{5}\tf@texnum\tf@gap{gap}{1/3}\tf@texnum\tf@bar{bar}{0.5}%
+  \pgfmathsetmacro\tf@r{(1-\tf@gap)/2}\pgfmathsetmacro\tf@s{1-\tf@r}%
+  \pgfmathsetlengthmacro\tf@slot{(\tf@YA-\tf@YB)/(\tf@n+1)}%
+  \foreach \tf@k in {0,...,\tf@n}{%
+    \tf@texlevel{\tf@k}{\tf@n}%
+    \edef\tf@yo{\the\dimexpr\tf@YA-\tf@k\dimexpr\tf@slot\relax\relax}%
+    \edef\tf@yu{\the\dimexpr\tf@yo-\tf@bar\dimexpr\tf@slot\relax\relax}%
+    \tf@texpath{fractal fill}{\tf@cantorrec{\tf@XA}{\tf@XB}{\tf@k}}}%
+  \tf@texset{dimension}{ln(2)/ln(1/\tf@r)}%
+  \tf@texsetint{pieces}{2^\tf@n}%
+  \tf@texset{length}{(2*\tf@r)^\tf@n*(\tf@XB-\tf@XA)}}
+\gdef\tf@cantorrec#1#2#3{%
+  \ifnum#3=\z@
+    \tf@texM{#1}{\tf@yu}\tf@texL{#2}{\tf@yu}\tf@texL{#2}{\tf@yo}\tf@texL{#1}{\tf@yo}\pgfpathclose
+  \else
+    \edef\tf@next{\noexpand\tf@cantorrec{#1}{\the\dimexpr#1+\tf@r\dimexpr#2-#1\relax\relax}%
+        {\the\numexpr#3-1\relax}%
+      \noexpand\tf@cantorrec{\the\dimexpr#1+\tf@s\dimexpr#2-#1\relax\relax}{#2}%
+        {\the\numexpr#3-1\relax}}%
+    \tf@next
+  \fi}
+%--------------------------------------------------------------- Sierpinski
+\expandafter\gdef\csname tf@tex@sierpinski\endcsname{%
+  \tf@texcolors
+  \tf@texpoint1A{0}{0}\tf@texpoint2B{4}{0}\tf@texpoint3C{2}{3.4641016}%
+  \tf@texint\tf@n{depth}{5}%
+  \ifnum\tf@nc>\@ne % Teile einzeln, Mischung der Eckfarben bzw. Verlauf nach Hoehe
+    \tf@sierpcol{\tf@XA}{\tf@YA}{\tf@XB}{\tf@YB}{\tf@XC}{\tf@YC}{\tf@n}%
+  \else
+    \tf@texpath{fractal fill}{\tf@sierprec{\tf@XA}{\tf@YA}{\tf@XB}{\tf@YB}{\tf@XC}{\tf@YC}{\tf@n}}%
+  \fi
+  \tf@texset{dimension}{ln(3)/ln(2)}\tf@texsetint{pieces}{3^\tf@n}%
+  \tf@texset{area}{abs((\tf@XB-\tf@XA)*(\tf@YC-\tf@YA)-(\tf@XC-\tf@XA)*(\tf@YB-\tf@YA))/2*(3/4)^\tf@n}}
+\gdef\tf@mid#1#2{\the\dimexpr(#1+#2)/2\relax}
+\gdef\tf@sierprec#1#2#3#4#5#6#7{%
+  \ifnum#7=\z@
+    \tf@texM{#1}{#2}\tf@texL{#3}{#4}\tf@texL{#5}{#6}\pgfpathclose
+  \else
+    \edef\tf@next{%
+      \noexpand\tf@sierprec{#1}{#2}{\tf@mid{#1}{#3}}{\tf@mid{#2}{#4}}{\tf@mid{#1}{#5}}{\tf@mid{#2}{#6}}{\the\numexpr#7-1\relax}%
+      \noexpand\tf@sierprec{\tf@mid{#1}{#3}}{\tf@mid{#2}{#4}}{#3}{#4}{\tf@mid{#3}{#5}}{\tf@mid{#4}{#6}}{\the\numexpr#7-1\relax}%
+      \noexpand\tf@sierprec{\tf@mid{#1}{#5}}{\tf@mid{#2}{#6}}{\tf@mid{#3}{#5}}{\tf@mid{#4}{#6}}{#5}{#6}{\the\numexpr#7-1\relax}}%
+    \tf@next
+  \fi}
+% farbig: die ersten vier Stufen teilen die Flaeche in gleichfarbige Stuecke
+\gdef\tf@sierpcol#1#2#3#4#5#6#7{%
+  \pgfmathtruncatemacro\tf@tmpi{(\tf@n-#7>=4 || #7==0) ? 1 : 0}%
+  \ifnum\tf@tmpi=\@ne
+    \begingroup
+    \pgfmathsetmacro\tf@mx{(#1+#3+#5)/3}\pgfmathsetmacro\tf@my{(#2+#4+#6)/3}%
+    \ifnum\tf@nc=3
+      \pgfmathsetmacro\tf@det{(\tf@YB-\tf@YC)*(\tf@XA-\tf@XC)+(\tf@XC-\tf@XB)*(\tf@YA-\tf@YC)}%
+      \pgfmathsetmacro\tf@la{((\tf@YB-\tf@YC)*(\tf@mx-\tf@XC)+(\tf@XC-\tf@XB)*(\tf@my-\tf@YC))/\tf@det}%
+      \pgfmathsetmacro\tf@lb{((\tf@YC-\tf@YA)*(\tf@mx-\tf@XC)+(\tf@XA-\tf@XC)*(\tf@my-\tf@YC))/\tf@det}%
+      \pgfmathsetmacro\tf@tmpx{100*min(1,\tf@la+\tf@lb)}%
+      \pgfmathsetmacro\tf@tmpy{100*\tf@la/max(0.0001,\tf@la+\tf@lb)}%
+      \edef\tf@tmp{\noexpand\colorlet{fractalcolor}{tfc@1!\tf@tmpy!tfc@2!\tf@tmpx!tfc@3}}\tf@tmp
+    \else
+      \tf@texcolor{(\tf@my-min(\tf@YA,\tf@YB,\tf@YC))/max(0.001,max(\tf@YA,\tf@YB,\tf@YC)-min(\tf@YA,\tf@YB,\tf@YC))}%
+    \fi
+    \tf@texpath{fractal fill}{\tf@sierprec{#1}{#2}{#3}{#4}{#5}{#6}{#7}}%
+    \endgroup
+  \else
+    \edef\tf@next{%
+      \noexpand\tf@sierpcol{#1}{#2}{\tf@mid{#1}{#3}}{\tf@mid{#2}{#4}}{\tf@mid{#1}{#5}}{\tf@mid{#2}{#6}}{\the\numexpr#7-1\relax}%
+      \noexpand\tf@sierpcol{\tf@mid{#1}{#3}}{\tf@mid{#2}{#4}}{#3}{#4}{\tf@mid{#3}{#5}}{\tf@mid{#4}{#6}}{\the\numexpr#7-1\relax}%
+      \noexpand\tf@sierpcol{\tf@mid{#1}{#5}}{\tf@mid{#2}{#6}}{\tf@mid{#3}{#5}}{\tf@mid{#4}{#6}}{#5}{#6}{\the\numexpr#7-1\relax}}%
+    \tf@next
+  \fi}
+%--------------------------------------------------------------- Teppich
+\expandafter\gdef\csname tf@tex@carpet\endcsname{%
+  \tf@texcolors\tf@texpoint1A{0}{0}\tf@texpoint2B{3}{3}%
+  \tf@texint\tf@n{depth}{4}%
+  \ifcsname tf@v@mask\endcsname\else\def\tf@v@mask{111101111}\fi
+  \@tempcnta=\z@\@tempcntb=\z@
+  \edef\tf@tmp{\noexpand\@tfor\noexpand\tf@c:=\tf@v@mask}\tf@tmp\do{%
+    \advance\@tempcnta\@ne\if1\tf@c\advance\@tempcntb\@ne\fi}%
+  \edef\tf@nk{\the\@tempcntb}\pgfmathtruncatemacro\tf@m{round(sqrt(\the\@tempcnta))}%
+  \def\tf@carpetlist{}\@tempcnta=\z@
+  \edef\tf@tmp{\noexpand\@tfor\noexpand\tf@c:=\tf@v@mask}\tf@tmp\do{%
+    \pgfmathtruncatemacro\tf@tmpx{mod(\the\@tempcnta,\tf@m)}%
+    \pgfmathtruncatemacro\tf@tmpy{\tf@m-1-int(\the\@tempcnta/\tf@m)}%
+    \edef\tf@carpetlist{\unexpanded\expandafter{\tf@carpetlist}\noexpand\tf@carpetcell{\tf@c}{\tf@tmpx}{\tf@tmpy}}%
+    \advance\@tempcnta\@ne}%
+  \tf@texpath{fractal fill, even odd rule}{%
+    \tf@texrect{\tf@XA}{\tf@YA}{\dimexpr\tf@XB-\tf@XA\relax}{\dimexpr\tf@YB-\tf@YA\relax}%
+    \edef\tf@next{\noexpand\tf@carpetrec{\tf@XA}{\tf@YA}{\the\dimexpr\tf@XB-\tf@XA\relax}%
+      {\the\dimexpr\tf@YB-\tf@YA\relax}{\tf@n}}\tf@next}%
+  \tf@texset{dimension}{ln(\tf@nk)/ln(\tf@m)}\tf@texipow\tf@tmpi\tf@nk\tf@n
+  \tf@texsetint{pieces}{\tf@tmpi}%
+  \tf@texset{area}{abs((\tf@XB-\tf@XA)*(\tf@YB-\tf@YA))*(\tf@nk/(\tf@m*\tf@m))^\tf@n}}
+\gdef\tf@texrect#1#2#3#4{\tf@texM{#1}{#2}\tf@texL{#1+#3}{#2}\tf@texL{#1+#3}{#2+#4}%
+  \tf@texL{#1}{#2+#4}\pgfpathclose}
+\gdef\tf@carpetrec#1#2#3#4#5{%
+  \ifnum#5>\z@
+    \begingroup
+    \edef\tf@cx{#1}\edef\tf@cy{#2}\edef\tf@cw{#3}\edef\tf@ch{#4}%
+    \edef\tf@ck{\the\numexpr#5-1\relax}%
+    \tf@carpetlist
+    \endgroup
+  \fi}
+\gdef\tf@carpetcell#1#2#3{%
+  \ifnum#1=\z@
+    \edef\tf@next{\noexpand\tf@texrect\tf@carpetargs{#2}{#3}}%
+  \else
+    \edef\tf@next{\noexpand\tf@carpetrec\tf@carpetargs{#2}{#3}{\tf@ck}}%
+  \fi
+  \tf@next}
+\gdef\tf@carpetargs#1#2{{\the\dimexpr\tf@cx+\tf@cw*#1/\tf@m\relax}%
+  {\the\dimexpr\tf@cy+\tf@ch*#2/\tf@m\relax}{\the\dimexpr\tf@cw/\tf@m\relax}{\the\dimexpr\tf@ch/\tf@m\relax}}
+%--------------------------------------------------------------- Koch
+\gdef\tf@kochsetup{%
+  \tf@texcolors\tf@texint\tf@n{depth}{4}\tf@texnum\tf@ang{angle}{60}%
+  \pgfmathsetmacro\tf@r{1/(2+2*cos(\tf@ang))}\pgfmathsetmacro\tf@h{\tf@r*sin(\tf@ang)}%
+  \pgfmathsetmacro\tf@s{1-\tf@r}%
+  \tf@texset{dimension}{ln(4)/ln(1/\tf@r)}}
+\gdef\tf@kochrec#1#2#3#4#5{% Endpunkte, Tiefe; zeichnet bis zum zweiten Punkt
+  \ifnum#5=\z@ \tf@texL{#3}{#4}%
+  \else
+    \edef\tf@next{\noexpand\tf@kochrecb{#1}{#2}{#3}{#4}%
+      {\the\dimexpr#1+\tf@r\dimexpr#3-#1\relax\relax}{\the\dimexpr#2+\tf@r\dimexpr#4-#2\relax\relax}%
+      {\the\dimexpr(#1+#3)/2-\tf@h\dimexpr#4-#2\relax\relax}{\the\dimexpr(#2+#4)/2+\tf@h\dimexpr#3-#1\relax\relax}%
+      {\the\numexpr#5-1\relax}}%
+    \tf@next
+  \fi}
+\gdef\tf@kochrecb#1#2#3#4#5#6#7#8#9{%
+  \edef\tf@next{\noexpand\tf@kochrec{#1}{#2}{#5}{#6}{#9}\noexpand\tf@kochrec{#5}{#6}{#7}{#8}{#9}%
+    \noexpand\tf@kochrec{#7}{#8}{\the\dimexpr#1+\tf@s\dimexpr#3-#1\relax\relax}{\the\dimexpr#2+\tf@s\dimexpr#4-#2\relax\relax}{#9}%
+    \noexpand\tf@kochrec{\the\dimexpr#1+\tf@s\dimexpr#3-#1\relax\relax}{\the\dimexpr#2+\tf@s\dimexpr#4-#2\relax\relax}{#3}{#4}{#9}}%
+  \tf@next}
+\gdef\tf@kochlevels#1{% einmal oder (levels) alle Stufen
+  \let\tf@kfrom\tf@n
+  \tf@texbool{levels}{\def\tf@kfrom{0}}%
+  \foreach \tf@k in {\tf@kfrom,...,\tf@n}{\ifnum\tf@kfrom=\tf@n\relax\else\tf@texlevel\tf@k\tf@n\fi
+    \tf@texpath{fractal line}{#1}}}
+\expandafter\gdef\csname tf@tex@koch\endcsname{%
+  \tf@kochsetup\tf@texpoint1A{0}{0}\tf@texpoint2B{6}{0}%
+  \tf@texbool{flip}{\edef\tf@h{-\tf@h}}%
+  \tf@kochlevels{\tf@texM{\tf@XA}{\tf@YA}\tf@kochrec{\tf@XA}{\tf@YA}{\tf@XB}{\tf@YB}{\tf@k}}%
+  \tf@texsetint{segments}{4^\tf@n}%
+  \tf@texset{length}{veclen(\tf@XB-\tf@XA,\tf@YB-\tf@YA)*(4*\tf@r)^\tf@n}}
+\expandafter\gdef\csname tf@tex@snowflake\endcsname{%
+  \tf@kochsetup\tf@texpoint1M{0}{0}\tf@texnum\tf@R{radius}{2}%
+  \tf@texbool{anti}{\edef\tf@h{-\tf@h}}%
+  \foreach \tf@i/\tf@a in {A/90,B/-30,C/-150}{%
+    \pgfmathsetmacro\tf@tmpx{\tf@XM+\tf@R*cos(\tf@a)}\pgfmathsetmacro\tf@tmpy{\tf@YM+\tf@R*sin(\tf@a)}%
+    \expandafter\xdef\csname tf@X\tf@i\endcsname{\tf@tmpx pt}%
+    \expandafter\xdef\csname tf@Y\tf@i\endcsname{\tf@tmpy pt}}%
+  \tf@kochlevels{\tf@texM{\tf@XA}{\tf@YA}\tf@kochrec{\tf@XA}{\tf@YA}{\tf@XB}{\tf@YB}{\tf@k}%
+    \tf@kochrec{\tf@XB}{\tf@YB}{\tf@XC}{\tf@YC}{\tf@k}\tf@kochrec{\tf@XC}{\tf@YC}{\tf@XA}{\tf@YA}{\tf@k}\pgfpathclose}%
+  \tf@texsetint{segments}{3*4^\tf@n}%
+  \tf@texset{length}{3*1.7320508*\tf@R*(4*\tf@r)^\tf@n}%
+  \ifdim\tf@ang pt=60pt
+    \ifdim\tf@h pt>\z@ \tf@texset{area}{1.2990381*\tf@R*\tf@R*(1.6-0.6*(4/9)^\tf@n)}%
+    \else\tf@texset{area}{1.2990381*\tf@R*\tf@R*(0.4+0.6*(4/9)^\tf@n)}\fi
+  \fi}
+%--------------------------------------------------------------- L-Systeme
+% \tf@lspre{<Name>}{<Axiom>}{<Regeln>}{<Winkel>}{<Tiefe>}{<Start>}
+\gdef\tf@lspre#1#2#3#4#5#6{\expandafter\gdef\csname tf@ls@#1\endcsname{%
+  \def\tf@lsaxiom{#2}\def\tf@lsrules{#3}\def\tf@lsangle{#4}\def\tf@lsdepth{#5}\def\tf@lsstart{#6}}}
+\tf@lspre{}{F}{}{90}{3}{0}
+\tf@lspre{koch}{F}{F=F+F--F+F}{60}{4}{0}
+\tf@lspre{snowflake}{F--F--F}{F=F+F--F+F}{60}{4}{0}
+\tf@lspre{quadratic koch}{F+F+F+F}{F=F+F-F-FF+F+F-F}{90}{3}{0}
+\tf@lspre{minkowski}{F}{F=F+F-F-FF+F+F-F}{90}{3}{0}
+\tf@lspre{hilbert}{A}{A=+BF-AFA-FB+,B=-AF+BFB+FA-}{90}{5}{0}
+\tf@lspre{peano}{X}{X=XFYFX+F+YFXFY-F-XFYFX,Y=YFXFY-F-XFYFX+F+YFXFY}{90}{3}{0}
+\tf@lspre{moore}{LFL+F+LFL}{L=-RF+LFL+FR-,R=+LF-RFR-FL+}{90}{4}{0}
+\tf@lspre{dragon}{FX}{X=X+YF+,Y=-FX-Y}{90}{10}{0}
+\tf@lspre{twin dragon}{FX+FX+}{X=X+YF+,Y=-FX-Y}{90}{10}{0}
+\tf@lspre{terdragon}{F}{F=F+F-F}{120}{6}{0}
+\tf@lspre{levy}{F}{F=+F--F+}{45}{10}{0}
+\tf@lspre{sierpinski arrowhead}{A}{A=B-A-B,B=A+B+A}{60}{6}{0}
+\tf@lspre{sierpinski triangle}{F-G-G}{F=F-G+F+G-F,G=GG}{120}{5}{0}
+\tf@lspre{sierpinski curve}{F+XF+F+XF}{X=XF-F+F-XF+F+XF-F+F-X}{90}{4}{0}
+\tf@lspre{gosper}{A}{A=A-B--B+A++AA+B-,B=+A-AA--B-A+B+B}{60}{4}{0}
+\tf@lspre{crystal}{F+F+F+F}{F=FF+F++F+F}{90}{4}{0}
+\tf@lspre{pentaplexity}{F++F++F++F++F}{F=F++F++F|F-F++F}{36}{4}{0}
+\tf@lspre{cesaro}{F}{F=F+F--F+F}{85}{5}{0}
+\tf@lspre{tiles}{F+F+F+F}{F=FF+F-F+F+FF}{90}{3}{0}
+\tf@lspre{rings}{F+F+F+F}{F=FF+F+F+F+F+F-F}{90}{3}{0}
+\tf@lspre{plant}{X}{X=F+[[X]-X]-F[-FX]+X,F=FF}{25}{6}{65}
+\tf@lspre{bush}{F}{F=FF+[+F-F-F]-[-F+F+F]}{22.5}{4}{90}
+\tf@lspre{weed}{X}{X=F[+X]F[-X]+X,F=FF}{20}{6}{90}
+\tf@lspre{stick}{X}{X=F[+X][-X]FX,F=FF}{25.7}{6}{90}
+\tf@lspre{stem}{F}{F=F[+F]F[-F]F}{25.7}{4}{90}
+\tf@lspre{grass}{F}{F=F[+F]F[-F][F]}{20}{5}{90}
+\gdef\tf@lsrule#1=#2\@nil{\edef\tf@tmpc{\tf@zap{#1}}%
+  \expandafter\def\csname tf@lsr@\tf@tmpc\endcsname{#2}}
+\newdimen\tf@tx \newdimen\tf@ty \newdimen\tf@tdir
+\newdimen\tf@bxa \newdimen\tf@bya \newdimen\tf@bxb \newdimen\tf@byb
+\newcount\tf@lsn
+\gdef\tf@lsinit{\tf@tx=\z@\tf@ty=\z@\tf@lsn=\z@\def\tf@lsstack{}\tf@lspenfalse
+  \tf@tdir=\tf@lsstart pt\relax\tf@lsheading}
+\gdef\tf@lsheading{%
+  \ifdim\tf@tdir<\z@\advance\tf@tdir360pt\relax\fi
+  \ifdim\tf@tdir<360pt\else\advance\tf@tdir-360pt\relax\fi
+  \edef\tf@tmpc{tf@lsd@\the\tf@tdir}%
+  \expandafter\ifx\csname\tf@tmpc\endcsname\relax
+    \pgfmathsetmacro\tf@tmpx{cos(\strip@pt\tf@tdir)}\pgfmathsetmacro\tf@tmpy{sin(\strip@pt\tf@tdir)}%
+    \expandafter\edef\csname\tf@tmpc\endcsname{\def\noexpand\tf@tc{\tf@tmpx}\def\noexpand\tf@ts{\tf@tmpy}}%
+  \fi
+  \csname\tf@tmpc\endcsname}
+\gdef\tf@lsend{\tf@lsend@}
+\gdef\tf@lsrun#1#2{\expandafter\tf@lsloop\expandafter{\the\numexpr#1\relax}#2\tf@lsend}
+\gdef\tf@lsloop#1#2{%
+  \ifx#2\tf@lsend
+    \expandafter\@gobble
+  \else
+    \ifnum#1>\z@
+      \ifcsname tf@lsr@\string#2\endcsname
+        \edef\tf@next{\noexpand\tf@lsrun{#1-1}{\unexpanded\expandafter\expandafter\expandafter
+          {\csname tf@lsr@\string#2\endcsname}}}%
+        \tf@next
+      \else\csname tf@lsa@\string#2\endcsname\fi
+    \else\csname tf@lsa@\string#2\endcsname\fi
+    \expandafter\tf@lsagain
+  \fi{#1}}
+\gdef\tf@lsagain#1{\tf@lsloop{#1}}
+\expandafter\gdef\csname tf@lsa@+\endcsname{\advance\tf@tdir\tf@lsangle pt\relax\tf@lsheading}
+\expandafter\gdef\csname tf@lsa@-\endcsname{\advance\tf@tdir-\tf@lsangle pt\relax\tf@lsheading}
+\expandafter\gdef\csname tf@lsa@|\endcsname{\advance\tf@tdir180pt\relax\tf@lsheading}
+\expandafter\gdef\csname tf@lsa@[\endcsname{%
+  \edef\tf@lsstack{{\the\tf@tx}{\the\tf@ty}{\the\tf@tdir}{\unexpanded\expandafter{\tf@lsstack}}}}
+\expandafter\gdef\csname tf@lsa@]\endcsname{%
+  \ifx\tf@lsstack\@empty\else\expandafter\tf@lspop\tf@lsstack\tf@lspenfalse\fi}
+\gdef\tf@lspop#1#2#3#4{\tf@tx=#1\relax\tf@ty=#2\relax\tf@tdir=#3\relax\def\tf@lsstack{#4}\tf@lsheading}
+\gdef\tf@lsmove{\advance\tf@tx\tf@tc\p@\relax\advance\tf@ty\tf@ts\p@\relax}
+\expandafter\gdef\csname tf@lsa@f\endcsname{\tf@lsmove\tf@lspenfalse}
+\gdef\tf@lsbox{%
+  \ifdim\tf@tx<\tf@bxa\tf@bxa=\tf@tx\fi\ifdim\tf@tx>\tf@bxb\tf@bxb=\tf@tx\fi
+  \ifdim\tf@ty<\tf@bya\tf@bya=\tf@ty\fi\ifdim\tf@ty>\tf@byb\tf@byb=\tf@ty\fi}
+% erster Durchgang: nur Ausdehnung
+\gdef\tf@lsmeasure{\tf@lsbox\tf@lsmove\tf@lsbox\advance\tf@lsn\@ne}
+% zweiter Durchgang: zeichnen
+\gdef\tf@lsM{\tf@texM{\tf@lsox+\tf@lssx\tf@tx}{\tf@lsoy+\tf@lssy\tf@ty}}
+\gdef\tf@lsL{\tf@texL{\tf@lsox+\tf@lssx\tf@tx}{\tf@lsoy+\tf@lssy\tf@ty}}
+\gdef\tf@lsdraw{%
+  \iftf@lspen\else\tf@lsM\tf@lspentrue\fi
+  \tf@lsmove\tf@lsL\advance\tf@lsn\@ne}
+\gdef\tf@lsdrawcol{% Farbverlauf: nach je \tf@lschunk Strecken neue Farbe
+  \tf@lsdraw
+  \ifnum\numexpr\tf@lsn-\tf@lschunk*(\tf@lsn/\tf@lschunk)\relax=\z@
+    \pgfusepath{stroke}\tf@texcolor{\the\tf@lsn/\tf@lstotal}%
+    \pgfsetstrokecolor{fractalcolor}\tf@lspenfalse
+  \fi}
+\gdef\tf@lssetdraw#1{\expandafter\@tfor\expandafter\tf@c\expandafter:\expandafter=\tf@lsdrawsym\do{%
+  \expandafter\let\csname tf@lsa@\expandafter\string\tf@c\endcsname#1}}
+\gdef\tf@lsprepare{% Vorlage, Regeln, erster Durchgang
+  \edef\tf@tmp{\ifcsname tf@v@preset\endcsname\tf@v@preset\fi}%
+  \ifcsname tf@ls@\tf@tmp\endcsname\else
+    \PackageWarning{tikz-fractal}{L-System '\tf@tmp' gibt es nur mit Lua}\def\tf@tmp{koch}\fi
+  \csname tf@ls@\tf@tmp\endcsname
+  \ifcsname tf@v@axiom\endcsname\let\tf@lsaxiom\tf@v@axiom\fi
+  \ifcsname tf@v@rules\endcsname\let\tf@lsrules\tf@v@rules\fi
+  \ifcsname tf@v@depth\endcsname\tf@texint\tf@lsdepth{depth}{3}\fi
+  \ifcsname tf@v@angle\endcsname\tf@texnum\tf@lsangle{angle}{90}\fi
+  \ifcsname tf@v@start\endcsname\tf@texnum\tf@lsstart{start}{0}\fi
+  \edef\tf@lsangle{\strip@pt\dimexpr\tf@lsangle pt\relax}%
+  \def\tf@lsdrawsym{FGAB}%
+  \ifcsname tf@v@draw\endcsname\edef\tf@lsdrawsym{\tf@v@draw}\fi
+  \@for\tf@c:=\tf@lsrules\do{\ifx\tf@c\@empty\else\expandafter\tf@lsrule\tf@c\@nil\fi}%
+  \tf@lsprescan}
+\gdef\tf@lsprescan{%
+  \tf@bxa=\maxdimen\tf@bya=\maxdimen\tf@bxb=-\maxdimen\tf@byb=-\maxdimen
+  \tf@lsinit\tf@lssetdraw\tf@lsmeasure
+  \edef\tf@tmp{\noexpand\tf@lsrun{\tf@lsdepth}{\unexpanded\expandafter{\tf@lsaxiom}}}\tf@tmp
+  \edef\tf@lstotal{\the\tf@lsn}}
+\gdef\tf@lspaint{% zweiter Durchgang mit \tf@lsox, \tf@lsoy, \tf@lssx, \tf@lssy
+  \edef\tf@lsgo{\noexpand\tf@lsrun{\tf@lsdepth}{\unexpanded\expandafter{\tf@lsaxiom}}}%
+  \ifnum\tf@nc>\@ne
+    \begin{scope}[fractal line, tf@user]%
+      \edef\tf@lschunk{\the\numexpr(\tf@lstotal+24)/48\relax}%
+      \ifnum\tf@lschunk<\@ne\def\tf@lschunk{1}\fi
+      \tf@texcolor{0}\pgfsetstrokecolor{fractalcolor}%
+      \tf@lssetdraw\tf@lsdrawcol\tf@lsinit\tf@lsgo\pgfusepath{stroke}%
+    \end{scope}%
+  \else
+    \tf@lssetdraw\tf@lsdraw
+    \tf@texpath{fractal line}{\tf@lsinit\tf@lsgo\tf@texbool{closed}{\pgfpathclose}}%
+  \fi}
+\expandafter\gdef\csname tf@tex@lsystem\endcsname{%
+  \tf@texcolors\tf@lsprepare
+  \tf@texpoint1A{0}{0}\tf@texpoint2B{4}{4}%
+  \ifnum\tf@npts<2
+    \tf@texnum\tf@lssx{step}{0.1}\let\tf@lsox\tf@XA\let\tf@lsoy\tf@YA
+  \else
+    \pgfmathsetmacro\tf@lssx{min(abs(\tf@XB-\tf@XA)/max(0.001,\tf@bxb-\tf@bxa),abs(\tf@YB-\tf@YA)/max(0.001,\tf@byb-\tf@bya))}%
+    \edef\tf@lsox{\the\dimexpr(\tf@XA+\tf@XB)/2-\tf@lssx\dimexpr(\tf@bxa+\tf@bxb)/2\relax\relax}%
+    \edef\tf@lsoy{\the\dimexpr(\tf@YA+\tf@YB)/2-\tf@lssx\dimexpr(\tf@bya+\tf@byb)/2\relax\relax}%
+  \fi
+  \let\tf@lssy\tf@lssx
+  \tf@lspaint
+  \expandafter\xdef\csname tf@val@segments\endcsname{\tf@lstotal}%
+  \expandafter\xdef\csname tf@val@step\endcsname{\tf@lssx}}
+%--------------------------------------------------------------- raumfuellend
+\expandafter\gdef\csname tf@tex@spacefilling\endcsname{%
+  \tf@texcolors\tf@texpoint1A{0}{0}\tf@texpoint2B{4}{4}%
+  \tf@texint\tf@n{depth}{3}%
+  \edef\tf@tmp{\tf@v@type}\def\tf@sfb{2}\def\tf@sfs{0}\def\tf@sfa{90}%
+  \def\tf@tmpb{peano}\ifx\tf@tmp\tf@tmpb\def\tf@sfb{3}\def\tf@sfs{90}\def\tf@sfa{-90}\fi
+  \def\tf@tmpb{moore}\ifx\tf@tmp\tf@tmpb\def\tf@sfs{90}\def\tf@sfa{-90}\def\tf@v@closed{true}\fi
+  \ifcsname tf@ls@\tf@tmp\endcsname\else
+    \PackageWarning{tikz-fractal}{Kurve '\tf@tmp' gibt es nur mit Lua}\def\tf@tmp{hilbert}\fi
+  \csname tf@ls@\tf@tmp\endcsname
+  \let\tf@lsstart\tf@sfs\let\tf@lsangle\tf@sfa
+  \def\tf@tmpb{moore}\ifx\tf@tmp\tf@tmpb
+    \pgfmathtruncatemacro\tf@lsdepth{max(0,\tf@n-1)}\else\let\tf@lsdepth\tf@n\fi
+  \def\tf@lsdrawsym{F}%
+  \@for\tf@c:=\tf@lsrules\do{\ifx\tf@c\@empty\else\expandafter\tf@lsrule\tf@c\@nil\fi}%
+  \tf@lsprescan
+  \tf@texipow\tf@m\tf@sfb\tf@n
+  \pgfmathsetmacro\tf@lssx{(\tf@XB-\tf@XA)/\tf@m}\pgfmathsetmacro\tf@lssy{(\tf@YB-\tf@YA)/\tf@m}%
+  \edef\tf@lsox{\the\dimexpr\tf@XA+(\tf@XB-\tf@XA)/(2*\tf@m)-\tf@lssx\tf@bxa\relax}%
+  \edef\tf@lsoy{\the\dimexpr\tf@YA+(\tf@YB-\tf@YA)/(2*\tf@m)-\tf@lssy\tf@bya\relax}%
+  \tf@texbool{grid}{\path[fractal grid] \pgfextra{\foreach \tf@k in {0,...,\tf@m}{%
+    \tf@texM{\tf@XA+(\tf@XB-\tf@XA)*\tf@k/\tf@m}{\tf@YA}\tf@texL{\tf@XA+(\tf@XB-\tf@XA)*\tf@k/\tf@m}{\tf@YB}%
+    \tf@texM{\tf@XA}{\tf@YA+(\tf@YB-\tf@YA)*\tf@k/\tf@m}\tf@texL{\tf@XB}{\tf@YA+(\tf@YB-\tf@YA)*\tf@k/\tf@m}}};}%
+  \tf@lspaint
+  \tf@texset{dimension}{2}\tf@texsetint{side}{\tf@m}\tf@texsetint{cells}{\tf@m*\tf@m}}
+%--------------------------------------------------------------- Baeume
+\expandafter\gdef\csname tf@tex@pythagoras\endcsname{%
+  \tf@texcolors\tf@texpoint1A{0}{0}\tf@texpoint2B{1}{0}%
+  \tf@texint\tf@n{depth}{8}\tf@texnum\tf@ang{angle}{45}%
+  \pgfmathsetmacro\tf@r{cos(\tf@ang)*cos(\tf@ang)}\pgfmathsetmacro\tf@h{cos(\tf@ang)*sin(\tf@ang)}%
+  \foreach \tf@k in {0,...,\tf@n}{\tf@texlevel\tf@k\tf@n
+    \tf@texpath{fractal fill}{\tf@pythrec{\tf@XA}{\tf@YA}{\tf@XB}{\tf@YB}{\tf@k}}}%
+  \tf@texsetint{squares}{2^(\tf@n+1)-1}%
+  \tf@texset{area}{(\tf@n+1)*((\tf@XB-\tf@XA)*(\tf@XB-\tf@XA)+(\tf@YB-\tf@YA)*(\tf@YB-\tf@YA))}}
+\gdef\tf@pythrec#1#2#3#4#5{% Grundseite; zeichnet nur die Quadrate der letzten Stufe
+  \edef\tf@next{\noexpand\tf@pythrecb{\the\dimexpr#1-#4+#2\relax}{\the\dimexpr#2+#3-#1\relax}%
+    {\the\dimexpr#3-#4+#2\relax}{\the\dimexpr#4+#3-#1\relax}{#5}}%
+  \ifnum#5=\z@
+    \tf@texM{#1}{#2}\tf@texL{#3}{#4}%
+  \fi
+  \tf@next}
+\gdef\tf@pythrecb#1#2#3#4#5{% obere Seite
+  \ifnum#5=\z@
+    \tf@texL{#3}{#4}\tf@texL{#1}{#2}\pgfpathclose
+  \else
+    \edef\tf@next{\noexpand\tf@pythrecc{#1}{#2}{#3}{#4}%
+      {\the\dimexpr#1+\tf@r\dimexpr#3-#1\relax-\tf@h\dimexpr#4-#2\relax\relax}%
+      {\the\dimexpr#2+\tf@h\dimexpr#3-#1\relax+\tf@r\dimexpr#4-#2\relax\relax}{\the\numexpr#5-1\relax}}%
+    \tf@next
+  \fi}
+\gdef\tf@pythrecc#1#2#3#4#5#6#7{\tf@pythrec{#1}{#2}{#5}{#6}{#7}\tf@pythrec{#5}{#6}{#3}{#4}{#7}}
+\gdef\tf@treepre#1#2#3{\expandafter\gdef\csname tf@tr@#1\endcsname{\def\tf@tangles{#2}\def\tf@tratios{#3}}}
+\tf@treepre{binary}{-30,30}{0.7}\tf@treepre{ternary}{-40,0,40}{0.6}
+\tf@treepre{htree}{-90,90}{0.70711}\tf@treepre{arrow}{135,-135}{0.6}
+\tf@treepre{sympodial}{-20,45}{0.8,0.6}
+\expandafter\gdef\csname tf@tex@tree\endcsname{%
+  \tf@texcolors\tf@texpoint1A{0}{0}\tf@texint\tf@n{depth}{8}%
+  \edef\tf@tmp{\ifcsname tf@v@preset\endcsname\tf@v@preset\else binary\fi}%
+  \ifcsname tf@tr@\tf@tmp\endcsname\csname tf@tr@\tf@tmp\endcsname\else\csname tf@tr@binary\endcsname\fi
+  \ifcsname tf@v@angles\endcsname\let\tf@tangles\tf@v@angles\fi
+  \ifcsname tf@v@ratio\endcsname\let\tf@tratios\tf@v@ratio\fi
+  \ifcsname tf@v@ratios\endcsname\let\tf@tratios\tf@v@ratios\fi
+  \tf@texnum\tf@L{length}{2}\tf@texnum\tf@ang{direction}{90}%
+  \tf@texnum\tf@wd{trunk}{4}\tf@texnum\tf@wr{widthratio}{0.7}%
+  % Astliste mit Verhaeltnissen (zyklisch)
+  \@tempcnta=\z@
+  \@for\tf@c:=\tf@tratios\do{\advance\@tempcnta\@ne
+    \pgfmathsetmacro\tf@tmpx{\tf@c}\expandafter\let\csname tf@tq@\the\@tempcnta\endcsname\tf@tmpx}%
+  \edef\tf@nq{\the\@tempcnta}\@tempcnta=\z@\def\tf@tlist{}%
+  \@for\tf@c:=\tf@tangles\do{\advance\@tempcnta\@ne
+    \ifnum\@tempcnta>\tf@nq\relax\@tempcnta=\@ne\fi
+    \pgfmathsetmacro\tf@tmpx{\tf@c}%
+    \edef\tf@tlist{\unexpanded\expandafter{\tf@tlist}\noexpand\tf@tbranch{\tf@tmpx}{\csname tf@tq@\the\@tempcnta\endcsname}}}%
+  \foreach \tf@k in {0,...,\tf@n}{\tf@texlevel\tf@k\tf@n
+    \pgfmathsetmacro\tf@lw{\tf@wd*(\tf@wr)^\tf@k}%
+    \path[line width=\tf@lw pt, fractal branch, tf@user]
+      \pgfextra{\tf@treerec{\tf@XA}{\tf@YA}{\tf@ang}{\tf@L}{\tf@k}};}}
+\gdef\tf@treerec#1#2#3#4#5{% Fusspunkt, Richtung, Laenge, Resttiefe
+  \begingroup
+  \tf@tdir=#3pt\relax\tf@lsheading
+  \edef\tf@cx{\the\dimexpr#1+\tf@tc\dimexpr#4pt\relax\relax}%
+  \edef\tf@cy{\the\dimexpr#2+\tf@ts\dimexpr#4pt\relax\relax}%
+  \ifnum#5=\z@
+    \tf@texM{#1}{#2}\tf@texL{\tf@cx}{\tf@cy}%
+  \else
+    \edef\tf@cw{#3}\edef\tf@ch{#4}\edef\tf@ck{\the\numexpr#5-1\relax}%
+    \tf@tlist
+  \fi
+  \endgroup}
+\gdef\tf@tbranch#1#2{%
+  \edef\tf@next{\noexpand\tf@treerec{\tf@cx}{\tf@cy}{\strip@pt\dimexpr\tf@cw pt+#1pt\relax}%
+    {\strip@pt\dimexpr#2\dimexpr\tf@ch pt\relax\relax}{\tf@ck}}\tf@next}
+\endinput
