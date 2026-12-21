@@ -186,18 +186,76 @@ night instead. Options \texttt{step} (3~days), \texttt{width},
 höher als \texttt{limit} (30) steht und die Sonne tiefer als \texttt{sun}
 ($-18$, astronomische Nacht). Die graue Kurve (\texttt{night}) ist die Länge
 der dunklen Nacht. Weitere Optionen wie bei \cs{astrostarobs};
-\texttt{step} (4~Tage), \texttt{ymax}.}
+\texttt{step} (2~Tage), \texttt{ymax}.}
 \en{Observable time per night over the year: hours in which the target is
 higher than \texttt{limit} (30) and the Sun lower than \texttt{sun} ($-18$,
 astronomical night). The grey curve (\texttt{night}) is the length of the
 dark night. Further options as for \cs{astrostarobs}; \texttt{step}
-(4~days), \texttt{ymax}.}
+(2~days), \texttt{ymax}.}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \astroobservable[site=sternwarte, limit=25,
     width=10cm, height=5.5cm]{2027}{M31; M13; M42}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{astroskychart}
+\begin{NewMacroBox}{astroskychart}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum und Uhrzeit}\en{date and time}}}
+\de{Sternkarte des ganzen Himmels für einen Ort zu Datum und Uhrzeit
+(Zonenzeit des Ortes, \texttt{tz}). Der Horizont ist der Rand, der Zenit die
+Mitte, Norden oben. Gezeichnet werden Sterne bis \texttt{magnitude} mit
+Größe nach Helligkeit, Sternbildlinien und -namen, Milchstraße, Ekliptik,
+Himmelsäquator, Planeten, Mond (mit Phase) und die Sonne, wenn sie über dem
+Horizont steht. Sternkatalog: BSC5 bis $5^{\mathrm m}$ (1630 Sterne),
+Sternbildlinien und Milchstraße aus d3-celestial (BSD-Lizenz).}
+\en{Whole-sky star chart for a site at date and time (zone time of the
+site, \texttt{tz}). The horizon is the rim, the zenith the centre, north at
+the top. It draws stars down to \texttt{magnitude}, sized by brightness,
+constellation lines and names, the Milky Way, ecliptic, celestial equator,
+planets, the Moon (with phase) and the Sun when it is above the horizon.
+Star catalogue: BSC5 down to $5^{\mathrm m}$ (1630 stars), constellation
+lines and Milky Way from d3-celestial (BSD licence).}
+\begin{hhgymTable}
+\OptHead
+\TOline{site}{\de{global}\en{global}}{\de{Ort (Name oder lon/lat)}\en{site (name or lon/lat)}}
+\TOline{radius}{5}{\de{Radius in cm}\en{radius in cm}}
+\TOline{projection}{stereographic}{\de{oder \texttt{equidistant}}\en{or \texttt{equidistant}}}
+\TOline{view}{sky}{\de{\texttt{sky}: Osten links (Blick nach oben); \texttt{map}: Osten rechts}\en{\texttt{sky}: east left (looking up); \texttt{map}: east right}}
+\TOline{magnitude}{4.5}{\de{Grenzgröße der Sterne}\en{limiting magnitude}}
+\TOline{star scale}{1}{\de{Faktor für die Sterngröße}\en{factor for star size}}
+\TOline{colors}{\de{wie \texttt{night}}\en{as \texttt{night}}}{\de{Sterne nach Spektralklasse färben}\en{colour stars by spectral class}}
+\TOline{lines}{true}{\de{Sternbildlinien}\en{constellation lines}}
+\TOline{names}{true}{\de{\texttt{true} (deutsch/englisch), \texttt{latin}, \texttt{abbr}, \texttt{false}}\en{\texttt{true} (language), \texttt{latin}, \texttt{abbr}, \texttt{false}}}
+\TOline{name rank}{2}{\de{nur Sternbilder bis zu diesem Rang (1--3)}\en{only constellations up to this rank (1--3)}}
+\TOline{star names}{1.0}{\de{Eigennamen bis zu dieser Größe; \texttt{false}}\en{proper names down to this magnitude; \texttt{false}}}
+\TOline{milky way}{true}{\de{Milchstraße}\en{Milky Way}}
+\TOline{grid}{horizontal}{\de{\texttt{horizontal}, \texttt{equatorial}, \texttt{both}, \texttt{none}}\en{\texttt{horizontal}, \texttt{equatorial}, \texttt{both}, \texttt{none}}}
+\TOline{equator, ecliptic}{true}{\de{Himmelsäquator, Ekliptik}\en{celestial equator, ecliptic}}
+\TOline{planets, moon}{true}{\de{Planeten, Mond}\en{planets, Moon}}
+\TOline{targets}{}{\de{Ziele wie bei \cs{astrostaralt}, z.\,B. \texttt{\{M31; M42\}}}\en{targets as for \cs{astrostaralt}, e.g. \texttt{\{M31; M42\}}}}
+\TOline{night}{false}{\de{dunkle Karte (Stil \texttt{astro chart night})}\en{dark chart (style \texttt{astro chart night})}}
+\TOline{title}{true}{\de{Ort, Datum und Uhrzeit darunter}\en{site, date and time below}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astroskychart[site=sternwarte, radius=5.5,
+    targets={M31; M42}]{2026-12-24 21:00}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Dunkle Karte mit farbigen Sternen, äquatorialem Gitter und lateinischen
+Namen für La Palma im Sommer:}
+\en{Dark chart with coloured stars, equatorial grid and Latin names for
+La Palma in summer:}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astroskychart[site=orm, radius=5.5, night, colors,
+    grid=equatorial, names=latin, magnitude=5]{2027-08-10 23:00}
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -260,11 +318,22 @@ limit}, \texttt{astro midnight}, \texttt{astro target label},
 \texttt{astro dark time}; für die Himmelsbahn \texttt{astro track},
 \texttt{astro track sky}, \texttt{astro track grid}, \texttt{astro track
 horizon}, \texttt{astro track hour}, \texttt{astro track compass},
-\texttt{astro track title}.}
+\texttt{astro track title}; für die Sternkarte \texttt{astro chart sky},
+\texttt{astro chart horizon}, \texttt{astro chart grid}, \texttt{astro chart
+equatorial grid}, \texttt{astro chart equator}, \texttt{astro chart
+ecliptic}, \texttt{astro chart line}, \texttt{astro chart star}, \texttt{astro
+chart star label}, \texttt{astro chart name}, \texttt{astro chart planet} (und
+je Planet, z.\,B. \texttt{astro chart mars}), \texttt{astro chart moon},
+\texttt{astro chart sun}, \texttt{astro chart target}, \texttt{astro chart
+compass}, \texttt{astro chart title}, \texttt{astro milky way ol1}--\texttt{ol3},
+\texttt{astro star O}--\texttt{M}, \texttt{astro chart night}.}
 \en{\texttt{astro day}, \texttt{astro civil twilight}, \texttt{astro nautical
 twilight}, \texttt{astro astronomical twilight} (areas), \texttt{astro
 target}, \texttt{astro moon curve}, \texttt{astro altitude limit},
 \texttt{astro midnight}, \texttt{astro target label}, \texttt{astro dark
 time}; for the sky track \texttt{astro track}, \texttt{astro track sky},
 \texttt{astro track grid}, \texttt{astro track horizon}, \texttt{astro track
-hour}, \texttt{astro track compass}, \texttt{astro track title}.}
+hour}, \texttt{astro track compass}, \texttt{astro track title}; for the
+star chart the styles \texttt{astro chart \dots} listed in the German
+version, \texttt{astro milky way ol1}--\texttt{ol3}, \texttt{astro star
+O}--\texttt{M} and \texttt{astro chart night}.}

@@ -1,4 +1,4 @@
-# tikz-astro 0.8
+# tikz-astro 0.9
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -20,7 +20,9 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   Nacht (`\astroobservable`), Auf- und Untergänge, Kulmination, Dämmerung
   (`\astroRiseSet`, `\astroTwilight`, `\astroAltAz`); Orte und Ziele mit
   `\astrosite`, `\astrotarget`, helle Sterne und Messierobjekte eingebaut,
-  Ziellisten im STARALT-Format
+  Ziellisten im STARALT-Format; Sternkarte für Ort, Datum und Uhrzeit
+  (`\astroskychart`) mit Sternen bis 5ᵐ, Sternbildern, Milchstraße,
+  Ekliptik, Planeten und Mond
 - Bibliothek `radiation`: Planck-Kurven (Wellenlänge, Frequenz) mit
   Maximum und sichtbarem Bereich, Rayleigh-Jeans und Wien mit
   Gültigkeitsbereich, Wien, Stefan-Boltzmann, Linienprofile (Gauß, Lorentz,

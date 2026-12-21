@@ -366,6 +366,206 @@ return function(A, H)
   end)
 
   ---------------------------------------------------------------------------
+  -- Sternkarte fuer Datum, Uhrzeit und Ort (Horizontsystem, Zenit in der Mitte)
+  ---------------------------------------------------------------------------
+  local SD
+  local function tempcolor(K)
+    if not K or K == 0 then return "white" end
+    if K >= 20000 then return "astro star O" elseif K >= 10000 then return "astro star B"
+    elseif K >= 7500 then return "astro star A" elseif K >= 6000 then return "astro star F"
+    elseif K >= 5200 then return "astro star G" elseif K >= 3900 then return "astro star K" end
+    return "astro star M"
+  end
+  A.skychart = guard(function(reg, date, spec, defsite, lang)
+    SD = SD or require('hhgym-skydata')
+    local m = K.parse(spec).map
+    local site = siteof(m, reg, defsite)
+    local jd = A.jdof(date) - site.tz / 24
+    local R = K.eval(m.radius or "5") or 5
+    local mlim = K.eval(m.magnitude or "4.5") or 4.5
+    local proj = K.trim(tostring(m.projection or "stereographic"))
+    local east = K.trim(tostring(m.view or "sky")) == "map" and 1 or -1
+    local lst = E.gast(jd) + site.lon
+    local phi = site.lat
+    local eps = E.trueobliquity(jd)
+    local sf = K.eval(m["star scale"] or "1") or 1
+    local function rr(alt)
+      if proj == "equidistant" then return R * (90 - alt) / 90 end
+      return R * math.tan(rad((90 - alt) / 2))
+    end
+    P = function(alt, az)
+      local r = rr(alt)
+      return (east > 0 and 1 or -1) * r * math.sin(rad(az)), r * math.cos(rad(az))
+    end
+    local function hz(ra, dec)
+      local az, alt = AS.equ2hz((lst - ra) % 360, dec, phi)
+      return alt, az
+    end
+    local function j2000(ra, dec) return O.precess(ra, dec, jd) end
+    local function pt(x, y) return "(" .. f3(x) .. "," .. f3(y) .. ")" end
+    local out = {}
+    local function polyline(list, style, closed)
+      -- list: {ra, dec} des Datums; nur Teile ueber -10 Grad Hoehe
+      local seg, segs = {}, {}
+      for _, q in ipairs(list) do
+        local alt, az = hz(q[1], q[2])
+        if alt > -15 then seg[#seg + 1] = pt(P(alt, az))
+        else if #seg > 1 then segs[#segs + 1] = seg end; seg = {} end
+      end
+      if #seg > 1 then segs[#segs + 1] = seg end
+      for _, sg in ipairs(segs) do
+        out[#out + 1] = "\\draw[" .. style .. "] " .. table.concat(sg, " -- ") .. ((closed and #segs == 1 and #sg == #list) and " -- cycle" or "") .. ";"
+      end
+    end
+    local night = K.bool(m.night, false)
+    out[#out + 1] = "\\begin{scope}[" .. (night and "astro chart night" or "") .. "]"
+    out[#out + 1] = "\\begin{scope}"
+    out[#out + 1] = "\\fill[astro chart sky] (0,0) circle[radius=" .. f3(R) .. "];"
+    out[#out + 1] = "\\clip (0,0) circle[radius=" .. f3(R) .. "];"
+    -- Milchstrasse
+    if K.bool(m["milky way"], true) then
+      for _, ring in ipairs(SD.milkyway) do
+        local pts, ok = {}, true
+        local c = ring[2]
+        local anyup = false
+        for k = 1, #c, 2 do
+          local ra, dec = j2000(c[k], c[k + 1])
+          local alt, az = hz(ra, dec)
+          if alt > -30 then anyup = anyup or alt > 0 end
+          if alt < -60 then ok = false end
+          pts[#pts + 1] = pt(P(math.max(alt, -60), az))
+        end
+        if anyup then
+          out[#out + 1] = "\\fill[astro milky way " .. ring[1] .. "] " .. table.concat(pts, " -- ") .. " -- cycle;"
+        end
+      end
+    end
+    -- Netze
+    local grid = K.trim(tostring(m.grid or "horizontal"))
+    if grid == "horizontal" or grid == "both" then
+      for _, a in ipairs({ 30, 60 }) do out[#out + 1] = "\\draw[astro chart grid] (0,0) circle[radius=" .. f3(rr(a)) .. "];" end
+      for az = 0, 330, 30 do out[#out + 1] = "\\draw[astro chart grid] (0,0) -- " .. pt(P(0, az)) .. ";" end
+    end
+    if grid == "equatorial" or grid == "both" then
+      for d = -60, 60, 30 do
+        local l = {}; for ra = 0, 360, 3 do l[#l + 1] = { ra, d } end
+        polyline(l, "astro chart equatorial grid")
+      end
+      for h = 0, 22, 2 do
+        local l = {}; for d = -88, 88, 2 do l[#l + 1] = { h * 15, d } end
+        polyline(l, "astro chart equatorial grid")
+      end
+    end
+    if K.bool(m.equator, true) then
+      local l = {}; for ra = 0, 360, 2 do l[#l + 1] = { ra, 0 } end
+      polyline(l, "astro chart equator")
+    end
+    if K.bool(m.ecliptic, true) then
+      local l = {}; for lon = 0, 360, 2 do local ra, dec = AS.ecl2equ(lon, 0, eps); l[#l + 1] = { ra, dec } end
+      polyline(l, "astro chart ecliptic")
+    end
+    -- Sternbildlinien
+    if K.bool(m.lines, true) then
+      for _, ln in ipairs(SD.lines) do
+        local c, l = ln[2], {}
+        for k = 1, #c, 2 do local ra, dec = j2000(c[k], c[k + 1]); l[#l + 1] = { ra, dec } end
+        polyline(l, "astro chart line")
+      end
+    end
+    -- Sterne
+    local stlabels = K.eval(m["star names"] or "1.0")
+    if tostring(m["star names"] or "") == "false" then stlabels = nil end
+    local colored = K.bool(m.colors, night)
+    for _, st in ipairs(SD.stars) do
+      if st[3] <= mlim then
+        local ra, dec = j2000(st[1], st[2])
+        local alt, az = hz(ra, dec)
+        if alt > -1 then
+          local x, y = P(alt, az)
+          local rp = math.max(0.35, (mlim + 1 - st[3]) * 0.55) * sf
+          out[#out + 1] = "\\fill[astro chart star" .. (colored and (", " .. tempcolor(st[4])) or "") .. "] " .. pt(x, y) .. " circle[radius=" .. f3(rp) .. "pt];"
+          if stlabels and st[5] and st[3] <= stlabels and alt > 0 then
+            out[#out + 1] = "\\node[astro chart star label] at " .. pt(x, y) .. " {" .. st[5] .. "};"
+          end
+        end
+      end
+    end
+    -- Sternbildnamen
+    local nm = K.trim(tostring(m.names or "true"))
+    if nm ~= "false" then
+      for _, c in ipairs(SD.names) do
+        local ra, dec = j2000(c[4], c[5])
+        local alt, az = hz(ra, dec)
+        local maxrank = K.eval(m["name rank"] or "2") or 2
+        if alt > 3 and c[6] <= maxrank then
+          local label = (nm == "abbr") and c[1] or (lang == "de" and c[3] or c[2])
+          if nm == "latin" then label = c[2] end
+          out[#out + 1] = "\\node[astro chart name] at " .. pt(P(alt, az)) .. " {" .. label .. "};"
+        end
+      end
+    end
+    -- Planeten, Mond, Sonne
+    if K.bool(m.planets, true) then
+      for _, k in ipairs({ "mercury", "venus", "mars", "jupiter", "saturn" }) do
+        local ra, dec = O.radec({ kind = "body", key = k }, jd, site)
+        local alt, az = hz(ra, dec)
+        if alt > 0 then
+          local x, y = P(alt, az)
+          out[#out + 1] = "\\fill[astro chart planet, astro chart " .. k .. "] " .. pt(x, y) .. " circle[radius=2pt];"
+          out[#out + 1] = "\\node[astro chart planet label] at " .. pt(x, y) .. " {" .. tname({ kind = "body", key = k }, lang) .. "};"
+        end
+      end
+    end
+    if K.bool(m.moon, true) then
+      local ra, dec = O.radec({ kind = "body", key = "moon" }, jd, site)
+      local alt, az = hz(ra, dec)
+      if alt > 0 then
+        local x, y = P(alt, az)
+        local _, illum = E.moonphase(jd)
+        out[#out + 1] = "\\fill[astro chart moon] " .. pt(x, y) .. " circle[radius=3.5pt];"
+        out[#out + 1] = "\\node[astro chart planet label] at " .. pt(x, y) .. " {" .. L(lang, "Mond", "Moon") .. " (" .. fmtnum(illum * 100, 0, lang) .. "\\,\\%)};"
+      end
+    end
+    do
+      local ra, dec = O.radec({ kind = "body", key = "sun" }, jd, site)
+      local alt, az = hz(ra, dec)
+      if alt > -0.8 then
+        out[#out + 1] = "\\fill[astro chart sun] " .. pt(P(math.max(alt, 0), az)) .. " circle[radius=4pt];"
+      end
+    end
+    -- eigene Ziele
+    if m.targets then
+      for i, tg in ipairs(targets(K.stripbraces(tostring(m.targets)), reg)) do
+        local ra, dec = O.radec(tg, jd, site)
+        local alt, az = hz(ra, dec)
+        if alt > 0 then
+          local x, y = P(alt, az)
+          out[#out + 1] = "\\draw[astro chart target] " .. pt(x, y) .. " circle[radius=3pt];"
+          out[#out + 1] = "\\node[astro chart planet label] at " .. pt(x, y) .. " {" .. tname(tg, lang) .. "};"
+        end
+      end
+    end
+    out[#out + 1] = "\\end{scope}"
+    out[#out + 1] = "\\draw[astro chart horizon] (0,0) circle[radius=" .. f3(R) .. "];"
+    local card = { { 0, "N" }, { 45, L(lang, "NO", "NE") }, { 90, L(lang, "O", "E") }, { 135, L(lang, "SO", "SE") },
+      { 180, "S" }, { 225, "SW" }, { 270, "W" }, { 315, "NW" } }
+    for _, c in ipairs(card) do
+      local x, y = P(0, c[1])
+      local f = 1 + 0.35 / R
+      out[#out + 1] = "\\node[astro chart compass] at " .. pt(x * f, y * f) .. " {" .. c[2] .. "};"
+    end
+    if K.bool(m.title, true) then
+      local y, mo, d = AS.caldate(jd + site.tz / 24)
+      local fr = (jd + site.tz / 24 + 0.5) % 1 * 24 + 0.5 / 60
+      local ds = (lang == "de" and string.format("%d.\\,%d.\\,%d", floor(d), mo, y) or string.format("%04d-%02d-%02d", y, mo, floor(d)))
+      ds = ds .. string.format(", %02d:%02d", floor(fr), floor(fr % 1 * 60)) .. (site.tz == 0 and "\\,UT" or (" (UT" .. (site.tz > 0 and "+" or "") .. site.tz .. ")"))
+      out[#out + 1] = "\\node[astro chart title] at (0," .. f3(R + 0.8) .. ") {" .. (site.name ~= "" and site.name .. ", " or "") .. ds .. "};"
+    end
+    out[#out + 1] = "\\end{scope}"
+    return table.concat(out, "\n")
+  end)
+
+  ---------------------------------------------------------------------------
   -- Ueber das Jahr: Hoehe um Mitternacht (Starobs) und beobachtbare Zeit
   ---------------------------------------------------------------------------
   local MONTHS = { de = { "Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez" },
@@ -388,7 +588,7 @@ return function(A, H)
     local tgs = targets(list, reg)
     local W = m.width or "12cm"
     local Hh = m.height or "6.5cm"
-    local step = K.eval(m.step or (kind == "obs" and "3" or "4")) or 3
+    local step = K.eval(m.step or (kind == "obs" and "3" or "2")) or 3
     local j0 = AS.jd(year, 1, 1)
     local j1 = AS.jd(year + 1, 1, 1)
     local lim = K.eval(m.limit or "30") or 30
@@ -407,7 +607,7 @@ return function(A, H)
       ", ymin=0, ymax=" .. ymax .. ", ylabel={" .. yl .. "}, unbounded coords=jump, ymajorgrids"
     if K.bool(m.title, true) then
       opts = opts .. ", title={" .. (site.name ~= "" and site.name .. ", " or "") .. year ..
-        (kind == "obs" and "" or (", h > " .. lim .. "\\textdegree, " .. L(lang, "Sonne", "Sun") .. " < " .. sunlim .. "\\textdegree")) .. "}"
+        (kind == "obs" and "" or (", $h>" .. lim .. "^\\circ$, " .. L(lang, "Sonne", "Sun") .. " $<" .. sunlim .. "^\\circ$")) .. "}"
     end
     if K.bool(m.legend, true) then opts = opts .. ", legend pos=outer north east, legend style={font=\\scriptsize}" end
     if m.axis then opts = opts .. "," .. K.stripbraces(tostring(m.axis)) end
@@ -416,16 +616,11 @@ return function(A, H)
       local pts = {}
       local t = j0
       while t < j1 do
-        local n = O.night(t, site)
-        local a, b = n["astronomical dusk"], n["astronomical dawn"]
-        if sunlim > -18 then
-          -- Grenze aus der Option: eigene Suche
-          local f = function(x) return O.sunalt(x, site) end
-          local cr = O.crossings(f, n.start, n.stop, sunlim, 1 / 48)
-          a, b = nil, nil
-          for _, c in ipairs(cr) do if c.up then b = b or c.jd else a = a or c.jd end end
+        local t0n = O.localnoon(t, site)
+        local h = 0
+        for _, iv in ipairs(O.intervals(function(x) return O.sunalt(x, site) end, t0n, t0n + 1, sunlim, true)) do
+          h = h + (iv[2] - iv[1]) * 24
         end
-        local h = (a and b and b > a) and (b - a) * 24 or 0
         pts[#pts + 1] = "(" .. f3(t - j0) .. "," .. f3(h) .. ")"
         t = t + step
       end
@@ -454,7 +649,7 @@ return function(A, H)
           end
           if v and v < 0 then v = nil end
         else
-          v = O.observable(tg, t, site, lim, sunlim, 1 / 96)
+          v = O.observable(tg, t, site, lim, sunlim)
         end
         pts[#pts + 1] = "(" .. f3(t - j0) .. "," .. (v and f3(v) or "nan") .. ")"
         t = t + step

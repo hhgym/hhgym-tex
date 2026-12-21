@@ -394,13 +394,32 @@ function O.riseset(tg, jd, site)
   return res
 end
 
--- Beobachtbare Zeit (Stunden) in der Nacht nach dem Ortsmittag von jd
-function O.observable(tg, jd, site, alt, sunalt, dt)
-  dt = dt or 1 / 144
+-- Intervalle in [t0, t1], in denen f(t) > level (bzw. < level bei below)
+local function intervals(f, t0, t1, level, below)
+  local cr = crossings(f, t0, t1, level, 1 / 96)
+  local inside = (f(t0) > level) ~= (below and true or false)
+  local out, start = {}, inside and t0 or nil
+  for _, c in ipairs(cr) do
+    if start then out[#out + 1] = { start, c.jd }; start = nil else start = c.jd end
+  end
+  if start then out[#out + 1] = { start, t1 } end
+  return out
+end
+O.intervals = intervals
+-- Beobachtbare Zeit (Stunden) in der Nacht nach dem Ortsmittag von jd: Ziel hoeher als alt,
+-- Sonne tiefer als sunalt; Grenzen exakt aus den Schnittpunkten
+function O.observable(tg, jd, site, alt, sunalt)
   local t0 = localnoon(jd, site)
+  local t1 = t0 + 1
+  local A_ = intervals(function(t) return O.sunalt(t, site) end, t0, t1, sunalt, true)
+  if #A_ == 0 then return 0 end
+  local B = intervals(function(t) return (O.altaz(tg, t, site)) end, t0, t1, alt)
   local h = 0
-  for t = t0, t0 + 1, dt do
-    if O.sunalt(t, site) < sunalt and (O.altaz(tg, t, site)) > alt then h = h + dt * 24 end
+  for _, a in ipairs(A_) do
+    for _, b in ipairs(B) do
+      local lo, hi = math.max(a[1], b[1]), math.min(a[2], b[2])
+      if hi > lo then h = h + (hi - lo) * 24 end
+    end
   end
   return h
 end
