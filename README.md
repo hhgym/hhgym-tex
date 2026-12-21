@@ -20,7 +20,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [tikz-hyperbolic](tikz-hyperbolic/) | 0.1 | Hyperbolische Geometrie: Poincaré, Klein, Halbebene, Hyperboloid | – | hhgym-base |
 | [tikz-solids](tikz-solids/) | 0.1 | Räumliche Körper mit Licht und Schattierung auf Basis von luadraw (nur LuaLaTeX) | pst-solides3d | hhgym-base, luadraw |
 | [tikz-sphere](tikz-sphere/) | 0.1 | Sphärische Geometrie: Groß- und Kleinkreise, Dreiecke, Gradnetze | – | hhgym-base |
-| [tikz-spirograph](tikz-spirograph/) | 0.1 | Spirograph-Kurven (Hypo-, Epi-, Trochoiden) mit Zahnrädern | pst-spirograph | hhgym-base |
+| [tikz-spirograph](tikz-spirograph/) | 0.2 | Spirograph-Kurven mit Zahnrädern; Bibliotheken für unrunde Räder, Räder in Rädern, Gummiband, Harmonograph, Kugel, Animation, Aufgaben | pst-spirograph, pst-sphericaltrochoid | hhgym-base (sphere: tikz-sphere) |
 | [hhgym-base](hhgym-base/) | 0.1 | Gemeinsame Basis: TeX-Lua-Brücke mit Cache, gemeinsame Einstellungen (`\hhgymset`: Sprache, Lösungen, Druckstil), Lua-Module für Optionen, Vektoren, komplexe Zahlen, PNG, Astronomie, 3D-Ansicht, Kurven, Numerik, Einheiten und Konstanten, pgfplots-Ausgabe, Modellregister, Astrophysik, Strahlung | – | – |
 | [hhgym-doc](hhgym-doc/) | 1.1 | Gemeinsames Layout aller Dokumentationen (Klasse tkz-doc) | – | tkz-doc |
 
