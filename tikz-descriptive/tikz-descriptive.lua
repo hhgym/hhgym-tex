@@ -8,7 +8,16 @@
 -- Die TeX-Seite (tikz-descriptive.sty) reicht Optionen als Zeichenketten
 -- durch; dieses Modul schreibt fertigen TikZ-Code.
 
-local DG = {version = '0.1'}
+local DG = {version = '0.2'}
+-- Erweiterungspunkte der Bibliotheken (tikz-descriptive-<name>.lua)
+DG.kinds = {}       -- Objektart -> function(sc, oo, args, st): beim Aufbau der Szene
+DG.solidkinds = {}  -- Koerperart -> function(sc, o): Koerper
+DG.viewhooks = {}   -- function(sc, view, out, pre): nach dem Zeichnen jeder Ansicht
+DG.segmenthooks = {} -- function(sc, view) -> zusaetzliche Strecken einer Ansicht
+DG.backhooks = {}   -- function(sc, view, out): vor den Koerpern
+DG.posthooks = {}   -- function(sc, out, pre): nach allen Ansichten
+DG.valuehooks = {}  -- Groesse -> function(sc, args, P, L)
+DG.files = {'tikz-descriptive.lua'}
 local sqrt, abs, floor, cos, sin, atan, pi = math.sqrt, math.abs, math.floor, math.cos, math.sin, math.atan, math.pi
 local min, max = math.min, math.max
 local unpack = table.unpack or unpack
@@ -335,6 +344,8 @@ local function prism(base, h, shift, topscale, smooth)
     S.F[#S.F + 1] = {i, j, n + j, n + i}
     if smooth then S.group[#S.F] = 1 end
   end
+  S.lateral = {}
+  for i = 1, n do S.lateral[i] = 2 + i end
   return S
 end
 local function pyramid(base, h, apex, smooth)
@@ -357,6 +368,8 @@ local function pyramid(base, h, apex, smooth)
     S.F[#S.F + 1] = {i, i % n + 1, n + 1}
     if smooth then S.group[#S.F] = 1 end
   end
+  S.lateral = {}
+  for i = 1, n do S.lateral[i] = 1 + i end
   return S
 end
 local function sphere(r, n)
@@ -710,16 +723,22 @@ local function build_solid(sc, kind, o, optstr)
     local r = num(o.r, 1)
     local r2 = num(o.r2, r)
     S = prism(regpoly(n, r, 0), num(o.h, 2), o["top shift"] and numlist(o["top shift"]) or {0, 0}, r2 / r, true)
+    local sh = o["top shift"] and numlist(o["top shift"]) or {0, 0}
+    S.round = {type = "cone", pts = {{0, 0, 0}, {r, 0, 0}, {0, r, 0}, {sh[1], sh[2] or 0, num(o.h, 2)}}, k = r2 / r}
   elseif kind == "cone" then
     local n = floor(num(o.n, 48))
     local r = num(o.r, 1)
     if o.r2 and num(o.r2, 0) > 0 then
       S = prism(regpoly(n, r, 0), num(o.h, 2), {0, 0}, num(o.r2, 0) / r, true)
+      S.round = {type = "cone", pts = {{0, 0, 0}, {r, 0, 0}, {0, r, 0}, {0, 0, num(o.h, 2)}}, k = num(o.r2, 0) / r}
     else
       S = pyramid(regpoly(n, r, 0), num(o.h, 2), o.apex and numlist(o.apex), true)
+      local ap = o.apex and numlist(o.apex) or {0, 0}
+      S.round = {type = "cone", pts = {{0, 0, 0}, {r, 0, 0}, {0, r, 0}, {ap[1], ap[2] or 0, num(o.h, 2)}}, k = 0}
     end
   elseif kind == "sphere" then
     S = sphere(num(o.r, 1), floor(num(o.n, 36)))
+    S.round = {type = "sphere", pts = {{0, 0, 0}, {num(o.r, 1), 0, 0}}}
   elseif kind == "wedge" or kind == "ramp" then
     local a, b, c = num(o.a, 3), num(o.b, 2), num(o.c, 1.5)
     -- Dreieck in der x-z-Ebene, entlang y verschoben
@@ -759,9 +778,12 @@ local function build_solid(sc, kind, o, optstr)
     local P = numlist(o.pitch or o.pitches or "45")
     if #P == 0 then P = {45} end
     if #P == 1 then for i = 2, #B do P[i] = P[1] end end
-    local R = roofsolid(B, P, num(o.h, 0), o)
-    S = facets2solid(R.facets)
-    S.skel, S.h0 = R.skel, R.h0
+    if DG.roofhook then S = DG.roofhook(sc, o, B, P) end
+    if not S then
+      local R = roofsolid(B, P, num(o.h, 0), o)
+      S = facets2solid(R.facets)
+      S.skel, S.h0 = R.skel, R.h0
+    end
   elseif kind == "polyhedron" then
     local V = {}
     for _, g in ipairs(groups(o.vertices or "")) do V[#V + 1] = sc:point(g) end
@@ -778,6 +800,8 @@ local function build_solid(sc, kind, o, optstr)
       end
     end
     S = {V = V, F = F, group = {}}
+  elseif DG.solidkinds[kind] then
+    S = DG.solidkinds[kind](sc, o)
   else
     S = from_tsolids(kind, optstr)
     if not S then
@@ -819,6 +843,9 @@ local function transform(S, o, sc)
   S.tf = function(p)
     for _, f in ipairs(skf) do p = f(p) end
     return p
+  end
+  if S.round then
+    for i, p in ipairs(S.round.pts) do S.round.pts[i] = S.tf(p) end
   end
 end
 
@@ -906,6 +933,94 @@ local function tikzstyle(o, base)
   return s
 end
 
+-- Hilfen fuer Bibliotheken: Strecke, Streckenzug, Punkt hinzufuegen
+function Scene:addline(A, B, oo, st, style)
+  local l = {a = A, b = B, o = oo, step = st, show = self.shown(oo, st), xs = self.extrastyle(oo, st),
+    style = tikzstyle(oo, style or "dg line"), hidden = oo.hidden, occlude = bool(oo.occlude, true)}
+  self.lines[#self.lines + 1] = l
+  return l
+end
+function Scene:addpath(P, oo, st, style, closed)
+  for i = 1, #P - 1 + (closed and 1 or 0) do self:addline(P[i], P[i % #P + 1], oo, st, style) end
+end
+-- Kreis: [r=, normal=x|y|z|(..), from=, to=, construction, name=]{Mitte}
+function Scene:addcircle(oo, center, st)
+  local c, r = self:point(center), num(oo.r or oo.radius, 1)
+  local ns = trim(tostring(oo.normal or "z"))
+  local n = ({x = {1, 0, 0}, y = {0, -1, 0}, z = {0, 0, 1}})[ns] or self:point(ns)
+  n = vunit(n)
+  local u = vcross({0, 0, 1}, n)
+  if vnorm(u) < 1e-9 then u = {1, 0, 0} end
+  u = vunit(u)
+  local v = vcross(n, u)
+  local function at(a, k) return vadd(c, vadd(vmul((k or 1) * r * cos(a), u), vmul((k or 1) * r * sin(a), v))) end
+  local a0, a1 = num(oo.from, 0) * pi / 180, num(oo.to, 360) * pi / 180
+  local m = max(8, math.ceil(72 * abs(a1 - a0) / (2 * pi)))
+  local P = {}
+  for i = 0, m do P[#P + 1] = at(a0 + (a1 - a0) * i / m) end
+  if abs(abs(a1 - a0) - 2 * pi) < 1e-9 then P[#P] = P[1] end
+  local fst = #self.lines + 1
+  self:addpath(P, oo, st, "dg line")
+  for i = fst, #self.lines do self.lines[i].nolabel = i ~= fst + floor(m * num(oo["label at"], 0.125)) end
+  if oo.name then self.setpoint(trim(oo.name), c) end
+  if bool(oo.construction, false) then
+    -- umschriebenes Quadrat, Mittellinien, Diagonalen: acht Punkte mit Tangenten
+    local h = {views = oo.views, solution = oo.solution, step = oo.step}
+    local q = sqrt(2)
+    local Q = {at(pi / 4, q), at(3 * pi / 4, q), at(5 * pi / 4, q), at(7 * pi / 4, q)}
+    self:addpath(Q, h, st, "dg construction", true)
+    self:addline(Q[1], Q[3], h, st, "dg construction")
+    self:addline(Q[2], Q[4], h, st, "dg construction")
+    self:addline(at(0), at(pi), h, st, "dg construction")
+    self:addline(at(pi / 2), at(-pi / 2), h, st, "dg construction")
+    for i = 0, 7 do
+      local d = self:adddot("dgcircle" .. #self.dots, at(i * pi / 4), {label = "false", views = oo.views, solution = oo.solution}, st)
+    end
+  end
+end
+function Scene:adddot(name, p, oo, st)
+  self.setpoint(name, p)
+  local d = {name = name, p = p, o = oo, step = st, show = self.shown(oo, st), xs = self.extrastyle(oo, st)}
+  self.dots[#self.dots + 1] = d
+  return d
+end
+-- Zeichnung in Bildkoordinaten einer Ansicht: f(view, out)
+function Scene:addviewdraw(oo, st, f)
+  self.viewdraws[#self.viewdraws + 1] = {o = oo, show = self.shown(oo, st), xs = self.extrastyle(oo, st), f = f}
+end
+-- Schluessel views={front,2,...}: gilt das Objekt in dieser Ansicht?
+local function inview(oo, view)
+  local vs = oo and oo.views
+  if not vs or vs == true or not view then return true end
+  for _, n in ipairs(namelist(vs)) do
+    if n == view.name or n == tostring(view.k) then return true end
+  end
+  return false
+end
+DG.inview = inview
+-- nur durch step ausgeblendet: behaelt seinen Platz im Bild
+function Scene:reserved(x)
+  return x.show or not (bool(x.o and x.o.solution, false) and not self.solutions)
+end
+-- Lage der Bildebenen fuer Konstruktionen mit Spuren festhalten: z von pi1, y von pi2
+function Scene:planes()
+  local o = self.o
+  if not (o.pi1 and o.pi2) then
+    local third = (o.arrangement == "american" or o.arrangement == "third angle")
+    local gap = num(o.gap, 1)
+    local y0, y1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
+    for _, p in ipairs(self:allpoints()) do
+      y0, y1, z0, z1 = min(y0, p[2]), max(y1, p[2]), min(z0, p[3]), max(z1, p[3])
+    end
+    for _, p in pairs(self.pts) do
+      y0, y1, z0, z1 = min(y0, p[2]), max(y1, p[2]), min(z0, p[3]), max(z1, p[3])
+    end
+    if not o.pi1 then o.pi1 = string.format("%.10f", third and z1 + gap or z0 - gap) end
+    if not o.pi2 then o.pi2 = string.format("%.10f", third and y0 - gap or y1 + gap) end
+  end
+  return num(o.pi1, 0), num(o.pi2, 0)
+end
+
 function Scene:build()
   local o = parsekeys(DG.defaults or "")
   parsekeys(self.rawopts, o)
@@ -928,8 +1043,18 @@ function Scene:build()
   self.shadowpts = {}
   self.labels = {}
   self.axes = nil
+  self.solidname = {}
+  self.sections = {}
+  self.viewdraws = {}
+  self.maxstep = 0
+  self.labelboxes = nil
   local cur = 0
-  local function stepof(oo) return oo.step and num(oo.step, 0) or cur end
+  local function stepof(oo)
+    local st = oo.step and num(oo.step, 0) or cur
+    self.maxstep = max(self.maxstep, st)
+    return st
+  end
+  self.stepof = stepof
   local function shown(oo, st)
     if bool(oo.solution, false) and not self.solutions then return false end
     if self.showstep and st > self.showstep then return false end
@@ -952,6 +1077,7 @@ function Scene:build()
     local a = obj.args
     if obj.kind == "step" then
       cur = num(a[1], 0)
+      self.maxstep = max(self.maxstep, cur)
     elseif obj.kind == "solid" or obj.kind == "roof" then
       local kind = obj.kind == "roof" and "roof" or a[1]
       local soo = parsekeys(DG.soliddefaults or "")
@@ -988,6 +1114,7 @@ function Scene:build()
         end
       end
       self.solids[#self.solids + 1] = S
+      if S.name then self.solidname[S.name] = S end
     elseif obj.kind == "point" then
       local p = self:point(a[2])
       local nm = trim(a[1])
@@ -1035,6 +1162,7 @@ function Scene:build()
         S.polygon = true
         S.name = oo.name
         self.solids[#self.solids + 1] = S
+        if S.name then self.solidname[S.name] = S end
       end
     elseif obj.kind == "intersection" then
       -- Durchstosspunkt Gerade AB mit Ebene PQR
@@ -1133,6 +1261,12 @@ function Scene:build()
     elseif obj.kind == "tikz" then
       local st = stepof(oo)
       self.tikz[#self.tikz + 1] = {code = a[1], o = oo, step = st, show = shown(oo, st)}
+    elseif obj.kind == "circle" then
+      self:addcircle(oo, a[1], stepof(oo))
+    elseif DG.kinds[obj.kind] then
+      DG.kinds[obj.kind](self, oo, a, stepof(oo))
+    else
+      warn("unknown object '" .. tostring(obj.kind) .. "' (library missing?)")
     end
   end
   -- Schattenpunkte (brauchen die Koerper)
@@ -1177,7 +1311,8 @@ function Scene:collect()
       if L > 1e-14 then
         N = vmul(1 / L, N)
         local F = {P = P, N = N, c = vdot(N, P[1]), solid = S, si = si, fi = fi, vidx = f,
-          fill = fillc, show = S.show, open = not S.closed, group = S.group[fi]}
+          fill = (S.attr and S.attr[fi] and S.attr[fi].fill) or fillc, show = S.show, open = not S.closed,
+          group = S.group[fi], origin = S.attr and S.attr[fi] and S.attr[fi].root, pct = S.attr and S.attr[fi] and S.attr[fi].pct}
         -- konvexe Teile (fuer das Malerverfahren und Schatten)
         local L2 = planecoords(P, N)
         if #P > 3 and not isconvex2(L2) then
@@ -1213,7 +1348,14 @@ function Scene:collect()
     for _, e in pairs(emap) do
       if #e.faces == 2 then
         local f1, f2 = faces[e.faces[1]], faces[e.faces[2]]
-        if (f1.group and f1.group == f2.group) or vdot(f1.N, f2.N) > crease then e.smooth = true end
+        local d = vdot(f1.N, f2.N)
+        if f1.origin ~= f2.origin then
+          -- Schnittkante zweier Koerper: nur bei gleicher Ebene unsichtbar
+          if d > 1 - 1e-9 then e.smooth, e.flat = true, true else e.curve = true end
+        elseif S.alledges then e.smooth = false
+        elseif (f1.group and f1.group == f2.group) or d > crease then e.smooth = true end
+      elseif #e.faces == 1 and S.csg and vnorm(vsub(e.a, e.b)) < 1e-3 * (S.csg or 1) then
+        e.smooth, e.flat = true, true
       end
     end
     for _, p in ipairs(S.V) do
@@ -1232,7 +1374,51 @@ function Scene:collect()
   self.faces, self.edges, self.ext = faces, edges, ext
   self.size = max(ext[4] - ext[1], ext[5] - ext[2], ext[6] - ext[3], 1)
   -- Schatten
-  if self.shadows then self:compute_shadows() end
+  if self.shadows then self:smooth_terminator(); self:compute_shadows() end
+end
+
+-- glatte Eigenschattengrenze auf gekruemmten Flaechen: Facetten einer glatten
+-- Gruppe an der Nullstelle von n.l (Eckennormalen) teilen
+function Scene:smooth_terminator()
+  for _, S in ipairs(self.solids) do
+    if S.show and next(S.group) and not S.polygon then
+      local nv = {}
+      for fi, f in ipairs(S.F) do
+        local gf, g = S.fidx[fi], S.group[fi]
+        if g and gf then
+          local F = self.faces[gf]
+          local w = 1
+          for _, vi in ipairs(f) do
+            local key = g .. ":" .. vi
+            nv[key] = vadd(nv[key] or {0, 0, 0}, vmul(w, F.N))
+          end
+        end
+      end
+      for fi, f in ipairs(S.F) do
+        local gf, g = S.fidx[fi], S.group[fi]
+        if g and gf then
+          local F = self.faces[gf]
+          local sh, any, all = {}, false, true
+          for k, vi in ipairs(f) do
+            local p = S.V[vi]
+            sh[k] = vdot(nv[g .. ":" .. vi], self:ldir(p))
+            if sh[k] > 0 then any = true else all = false end
+          end
+          F.smoothlit = true
+          if all then F.selfpart = F.P
+          elseif any then
+            local Q = {}
+            for k = 1, #f do
+              local j = k % #f + 1
+              if sh[k] > 0 then Q[#Q + 1] = F.P[k] end
+              if (sh[k] > 0) ~= (sh[j] > 0) then Q[#Q + 1] = vlerp(F.P[k], F.P[j], sh[k] / (sh[k] - sh[j])) end
+            end
+            if #Q >= 3 then F.selfpart = Q end
+          end
+        end
+      end
+    end
+  end
 end
 
 ----------------------------------------------------------------------------
@@ -1399,6 +1585,46 @@ function Scene:compute_shadows()
   end
 end
 
+-- genauer Umriss eines runden Koerpers: Liste von Streckenzuegen (3D)
+function DG.outline(R, proj)
+  local central = proj.kind == "central"
+  if R.type == "sphere" then
+    local c, r = R.pts[1], vnorm(vsub(R.pts[2], R.pts[1]))
+    local n = central and vsub(proj.E, c) or proj.n
+    if central then
+      local D = vnorm(n)
+      if D <= r then return {} end
+      c = vadd(c, vmul(r * r / (D * D), n))
+      r = r * sqrt(1 - r * r / (D * D))
+    end
+    n = vunit(n)
+    local u = Vec.perp(n)
+    local v = vcross(n, u)
+    local C = {}
+    for i = 0, 72 do
+      local a = 2 * pi * (i % 72) / 72
+      C[#C + 1] = vadd(c, vadd(vmul(r * cos(a), u), vmul(r * sin(a), v)))
+    end
+    return {C}
+  end
+  -- Zylinder/Kegel: Kreis c0 + u cos f + v sin f und Deckkreis c1 + k(...)
+  local c0, c1, k = R.pts[1], R.pts[4], R.k
+  local u, v, w = vsub(R.pts[2], c0), vsub(R.pts[3], c0), vsub(c1, c0)
+  local uv = vcross(u, v)
+  local d = central and vsub(proj.E, c0) or proj.n
+  local A, B = vdot(vcross(v, w), d), vdot(vcross(u, w), d)
+  local C = (k - 1) * vdot(uv, d) + (central and vdot(uv, w) or 0)
+  local H = sqrt(A * A + B * B)
+  if H < 1e-12 or abs(C / H) >= 1 - 1e-12 then return {} end
+  local del, th = atan2(B, A), math.acos(C / H)
+  local L = {}
+  for _, f in ipairs({th - del, -th - del}) do
+    local e = vadd(vmul(cos(f), u), vmul(sin(f), v))
+    L[#L + 1] = {vadd(c0, e), vadd(c1, vmul(k, e))}
+  end
+  return L
+end
+
 ----------------------------------------------------------------------------
 -- Zeichnen einer Ansicht (Sichtbarkeit, Flaechen, Kanten)
 ----------------------------------------------------------------------------
@@ -1460,6 +1686,10 @@ function Scene:render_view(view, out, opt)
   local faces, edges = self.faces, self.edges
   local o = self.o
   local VF = {}
+  -- Koerper mit views= nur dort, mit notin (Vollschnitt in einem Riss) dort nicht
+  local function sshow(S)
+    return S.show and inview(S.o, view) and not (S.notin and view.name and inview({views = S.notin}, view))
+  end
   local zr = {math.huge, -math.huge}
   -- Flaechen projizieren
   for i, F in ipairs(faces) do
@@ -1472,7 +1702,7 @@ function Scene:render_view(view, out, opt)
     end
     local front = proj.front(F.N, F.P[1])
     local vf = {F = F, sp = sp, bb = bbox(sp), front = front, i = i}
-    vf.occl = F.show and (front or F.open) and bool(F.solid.o.occlude, true)
+    vf.occl = sshow(F.solid) and (front or F.open) and bool(F.solid.o.occlude, true)
     if vf.occl then
       vf.pl = screenplane(sp)
       if not vf.pl then vf.occl = false end
@@ -1512,12 +1742,12 @@ function Scene:render_view(view, out, opt)
   local segs = {}
   for _, e in ipairs(edges) do
     local S = e.solid
-    if S.show then
+    if sshow(S) then
       local draw
       if #e.faces == 1 then draw = true
       elseif e.smooth then
         local f1, f2 = VF[e.faces[1]], VF[e.faces[2]]
-        draw = (f1.front ~= f2.front)
+        draw = (f1.front ~= f2.front) and not S.round and not e.flat
         if S.polygon then draw = false end
       else draw = true end
       if draw and S.o.edges ~= "none" then
@@ -1526,23 +1756,50 @@ function Scene:render_view(view, out, opt)
         local skip = {}
         for _, fi in ipairs(e.faces) do skip[fi] = true end
         segs[#segs + 1] = {a = e.a, b = e.b, s = {ax, ay, az}, t = {bx, by, bz}, skip = skip,
-          style = tikzstyle(S.o, ""), xs = S.xs, hidden = S.o.hidden, solid = S}
+          style = tikzstyle(S.o, e.curve and "dg intersection curve" or ""), xs = S.xs, hidden = S.o.hidden, solid = S}
+        if e.smooth and S.contourstyle then segs[#segs].style = segs[#segs].style .. (segs[#segs].style ~= "" and ", " or "") .. S.contourstyle end
+        if e.curve and S.o["curve style"] then segs[#segs].style = segs[#segs].style .. (segs[#segs].style ~= "" and ", " or "") .. stripbraces(S.o["curve style"]) end
       end
     end
   end
+  -- genaue Umrisse von Kugel, Zylinder und Kegel
+  for _, S in ipairs(self.solids) do
+    if sshow(S) and S.round and S.o.edges ~= "none" then
+      local skip, first = {}, nil
+      for _, gf in pairs(S.fidx) do skip[gf] = true end
+      for _, C in ipairs(DG.outline(S.round, proj)) do
+        for i = 1, #C - 1 do
+          local ax, ay, az = proj.map(C[i])
+          local bx, by, bz = proj.map(C[i + 1])
+          segs[#segs + 1] = {a = C[i], b = C[i + 1], s = {ax, ay, az}, t = {bx, by, bz}, skip = skip,
+            style = tikzstyle(S.o, ""), xs = S.xs, hidden = S.o.hidden, solid = S}
+        end
+        if S.round.type == "sphere" then
+          first = {}
+          for i = 1, #C - 1 do local x, y = proj.map(C[i]); first[i] = {x, y} end
+        end
+      end
+      S.under = first
+    end
+  end
   for _, l in ipairs(self.lines) do
-    if l.show and not l.noview then
+    if l.show and not l.noview and inview(l.o, view) then
       local ax, ay, az = proj.map(l.a)
       local bx, by, bz = proj.map(l.b)
       segs[#segs + 1] = {a = l.a, b = l.b, s = {ax, ay, az}, t = {bx, by, bz}, skip = {}, style = l.style, xs = l.xs,
         hidden = l.hidden, isline = true, occlude = l.occlude, arrow = l.o.arrow}
     end
   end
-  if opt and opt.extrasegs then
-    for _, l in ipairs(opt.extrasegs) do
+  local extrasegs = {}
+  for _, l in ipairs(opt and opt.extrasegs or {}) do extrasegs[#extrasegs + 1] = l end
+  for _, h in ipairs(DG.segmenthooks) do
+    for _, l in ipairs(h(self, view, VF) or {}) do extrasegs[#extrasegs + 1] = l end
+  end
+  do
+    for _, l in ipairs(extrasegs) do
       local ax, ay, az = proj.map(l.a)
       local bx, by, bz = proj.map(l.b)
-      segs[#segs + 1] = {a = l.a, b = l.b, s = {ax, ay, az}, t = {bx, by, bz}, skip = {}, style = l.style, xs = l.xs or "",
+      segs[#segs + 1] = {a = l.a, b = l.b, s = {ax, ay, az}, t = {bx, by, bz}, skip = l.skip or {}, style = l.style, xs = l.xs or "",
         hidden = l.hidden, isline = true, occlude = l.occlude ~= false, arrow = l.arrow}
     end
   end
@@ -1605,7 +1862,7 @@ function Scene:render_view(view, out, opt)
           local tm = (t0 + t1) / 2
           local x, y = ax + tm * dx, ay + tm * dy
           local z = s.s[3] + tm * (s.t[3] - s.s[3])
-          local h = hidden_at(x, y, z, s.skip)
+          local h = s.occlude ~= false and hidden_at(x, y, z, s.skip)
           local last = runs[#runs]
           if last and last.h == h then last.t1 = t1 else runs[#runs + 1] = {t0 = t0, t1 = t1, h = h} end
         end
@@ -1624,7 +1881,7 @@ function Scene:render_view(view, out, opt)
   if dofill then
     local list = {}
     for _, vf in ipairs(VF) do
-      if vf.occl or (vf.F.show and vf.F.open and vf.pl) then list[#list + 1] = vf end
+      if vf.occl or (sshow(vf.F.solid) and vf.F.open and vf.pl) then list[#list + 1] = vf end
     end
     -- Teile im Bild
     for _, vf in ipairs(list) do
@@ -1639,11 +1896,20 @@ function Scene:render_view(view, out, opt)
     local after = {}  -- after[i] = Flaechen, die nach i kommen
     local indeg = {}
     for i = 1, n do after[i] = {}; indeg[i] = 0 end
-    for i = 1, n - 1 do
+    local byx = {}
+    for i = 1, n do byx[i] = i end
+    table.sort(byx, function(a, b)
+      if list[a].bb[1] ~= list[b].bb[1] then return list[a].bb[1] < list[b].bb[1] end
+      return a < b
+    end)
+    for ii = 1, n - 1 do
+      local i = byx[ii]
       local A = list[i]
-      for j = i + 1, n do
+      for jj = ii + 1, n do
+        local j = byx[jj]
         local B = list[j]
         local ba, bb = A.bb, B.bb
+        if bb[1] >= ba[3] - peps then break end
         if ba[1] < bb[3] - peps and bb[1] < ba[3] - peps and ba[2] < bb[4] - peps and bb[2] < ba[4] - peps then
           -- Ueberlappung suchen
           local rel = 0
@@ -1682,21 +1948,29 @@ function Scene:render_view(view, out, opt)
     end
     local done, order = {}, {}
     local ready = {}
-    for i = 1, n do if indeg[i] == 0 then ready[#ready + 1] = i end end
+    -- ready ist nach fallender Tiefe geordnet, die hinterste Flaeche steht am Ende
+    local function push(i)
+      local lo, hi = 1, #ready + 1
+      while lo < hi do
+        local m = (lo + hi) // 2
+        if depth[ready[m]] > depth[i] then lo = m + 1 else hi = m end
+      end
+      table.insert(ready, lo, i)
+    end
+    for i = 1, n do if indeg[i] == 0 then push(i) end end
     while #order < n do
       if #ready == 0 then
         local bi, bz = nil, math.huge
         for i = 1, n do if not done[i] and depth[i] < bz then bi, bz = i, depth[i] end end
         ready[1] = bi
       end
-      table.sort(ready, function(a, b) return depth[a] > depth[b] end)
       local i = table.remove(ready)
       if not done[i] then
         done[i] = true
         order[#order + 1] = i
         for _, j in ipairs(after[i]) do
           indeg[j] = indeg[j] - 1
-          if indeg[j] == 0 and not done[j] then ready[#ready + 1] = j end
+          if indeg[j] == 0 and not done[j] then push(j) end
         end
       end
     end
@@ -1710,6 +1984,11 @@ function Scene:render_view(view, out, opt)
         end
       end
     end
+    local undone = {}
+    for _, i in ipairs(order) do
+      local S = list[i].F.solid
+      if S.under and not undone[S] then undone[S] = true; list[i].under = S.under end
+    end
     local shading = bool(o.shading, false)
     local Ldir = self.lightdir or {1, 1, -1}
     for _, i in ipairs(order) do
@@ -1721,11 +2000,12 @@ function Scene:render_view(view, out, opt)
       local path = out:path(sp2) .. "--cycle"
       local op = F.solid.o["fill opacity"] or F.solid.o.opacity
       local ops = op and (", fill opacity=" .. op) or ""
-      if dshadow and not F.lit and not F.open then
+      if vf.under then out:add("\\dgFace{" .. col .. "}{100}{dg face" .. ops .. "}{" .. out:path(vf.under) .. "--cycle}") end
+      if dshadow and not F.lit and not F.open and not F.smoothlit then
         out:add("\\dgFace{" .. col .. "}{100}{dg self shadow" .. ops .. "}{" .. path .. "}")
       else
-        local pct = 100
-        if shading then
+        local pct = F.pct or 100
+        if shading and not F.pct then
           local N = F.N
           if not vf.front then N = vmul(-1, N) end
           local lam = max(0, -vdot(N, self:ldir(F.P[1])))
@@ -1733,7 +2013,12 @@ function Scene:render_view(view, out, opt)
         end
         out:add("\\dgFace{" .. col .. "}{" .. pct .. "}{dg face" .. ops .. "}{" .. path .. "}")
       end
-      if dshadow and F.decals then
+      if dshadow and F.selfpart and not F.open then
+        local sp = {}
+        for k, p in ipairs(F.selfpart) do local x, y = proj.map(p); sp[k] = {x, y} end
+        out:add("\\fill[dg self shadow, line width=0.4pt" .. ops .. "] " .. out:path(sp) .. "--cycle;")
+      end
+      if dshadow and F.decals and not (F.smoothlit and F.selfpart == F.P) then
         for _, D in ipairs(F.decals) do
           local sp = {}
           for k, p in ipairs(D) do local x, y = proj.map(p); sp[k] = {x, y} end
@@ -1762,8 +2047,72 @@ function Scene:render_view(view, out, opt)
     if s.arrow and not hiddenpart and item.t1 > 1 - 1e-9 then st = st .. ", -{Stealth[length=4pt]}" end
     out:add("\\draw[" .. st .. "] " .. out:path(item.P) .. ";")
   end
-  for _, it in ipairs(hid) do emit(it, true) end
-  for _, it in ipairs(vis) do emit(it, false) end
+  -- aneinanderstossende Stuecke desselben Koerpers zu Kurven verbinden,
+  -- damit Strichelungen ueber Kreise und Schnittkurven durchlaufen
+  local function join(list)
+    local tol = 1e-6 * scale
+    local ends = {}
+    local function key(it, p)
+      local s = it.s
+      return tostring(s.solid or s.xs) .. "|" .. s.style .. (s.xs or "") .. "|" .. floor(p[1] / tol / 10 + 0.5) .. "|" .. floor(p[2] / tol / 10 + 0.5)
+    end
+    for i, it in ipairs(list) do
+      if not it.s.arrow then
+        for e = 1, 2 do
+          local k = key(it, it.P[e])
+          ends[k] = ends[k] or {}
+          table.insert(ends[k], {i, e})
+        end
+      end
+    end
+    local function dir(it, e)
+      local a, b = it.P[e], it.P[3 - e]
+      local dx, dy = b[1] - a[1], b[2] - a[2]
+      local l = sqrt(dx * dx + dy * dy)
+      return dx / l, dy / l
+    end
+    local used, res = {}, {}
+    local function nextof(i, e)
+      -- Nachbar am Ende e von i, falls eindeutig und fast geradeaus
+      local L = ends[key(list[i], list[i].P[e])]
+      if not L or #L < 2 or #L > 4 then return nil end
+      local ux, uy = dir(list[i], e)
+      local bj, be, bc = nil, nil, -cos(25 * pi / 180)
+      for _, q in ipairs(L) do
+        if q[1] ~= i then
+          local vx, vy = dir(list[q[1]], q[2])
+          local c = ux * vx + uy * vy
+          if c < bc then bj, be, bc = q[1], q[2], c end
+        end
+      end
+      if bj and not used[bj] then return bj, 3 - be end
+    end
+    for i, it in ipairs(list) do
+      if not used[i] then
+        used[i] = true
+        if it.s.arrow then res[#res + 1] = it else
+          local P = {it.P[1], it.P[2]}
+          local j, e = nextof(i, 2)
+          while j do
+            used[j] = true
+            P[#P + 1] = list[j].P[e]
+            j, e = nextof(j, e)
+          end
+          j, e = nextof(i, 1)
+          while j do
+            used[j] = true
+            table.insert(P, 1, list[j].P[e])
+            j, e = nextof(j, e)
+          end
+          res[#res + 1] = {P = P, s = it.s, t0 = it.t0, t1 = it.t1}
+        end
+      end
+    end
+    return res
+  end
+  view.vissegs, view.hidsegs = vis, hid
+  for _, it in ipairs(join(hid)) do emit(it, true) end
+  for _, it in ipairs(join(vis)) do emit(it, false) end
   view.VF = VF
 end
 
@@ -1847,9 +2196,9 @@ end
 function Scene:allpoints()
   -- alle Punkte fuer Ausdehnung
   local L = {}
-  for _, S in ipairs(self.solids) do if S.show then for _, p in ipairs(S.V) do L[#L + 1] = p end end end
-  for _, l in ipairs(self.lines) do if l.show then L[#L + 1] = l.a; L[#L + 1] = l.b end end
-  for _, d in ipairs(self.dots) do if d.show then L[#L + 1] = d.p end end
+  for _, S in ipairs(self.solids) do if self:reserved(S) then for _, p in ipairs(S.V) do L[#L + 1] = p end end end
+  for _, l in ipairs(self.lines) do if self:reserved(l) and not l.o.views then L[#L + 1] = l.a; L[#L + 1] = l.b end end
+  for _, d in ipairs(self.dots) do if self:reserved(d) and not d.o.views then L[#L + 1] = d.p end end
   for _, sp in ipairs(self.shadowpts) do if sp.show then for _, it in ipairs(sp.items) do L[#L + 1] = it.to end end end
   if #L == 0 then L = {{0, 0, 0}} end
   return L
@@ -1867,6 +2216,7 @@ function Scene:points_out(view, out, k, suffix)
   cx, cy = cx / n, cy / n
   local done = {}
   local pending = {}
+  local place
   local function label(name, p, oo, xs, center, force)
     local x, y, z = proj.map(p)
     local cname = name .. (suffix or "")
@@ -1889,6 +2239,62 @@ function Scene:points_out(view, out, k, suffix)
     end
     pending[#pending + 1] = {x = x, y = y, z = z, dx = dx, dy = dy, txt = txt, xs = xs or "", cname = cname, fixed = fixed}
   end
+  -- Beschriftung ohne Ueberdeckung: acht Lagen bewerten (Kanten, andere Namen)
+  local auto = o["label placement"] ~= "radial"
+  local sc = num(o.scale, 1)
+  local boxes = self.labelboxes or {}
+  self.labelboxes = boxes
+  local function textwidth(t)
+    t = t:gsub("\\dgHeight", ""):gsub("\\mathrm", ""):gsub("\\%a+", "x"):gsub("[%${}_^\\]", "")
+    local w = 0
+    for ch in t:gmatch("[%z\1-\127\194-\244][\128-\191]*") do w = w + ((ch == "'" or ch == "," or ch == "." or ch == "I") and 0.07 or 0.17) end
+    return w
+  end
+  local function inbox(b, x1, y1, x2, y2) -- Laenge der Strecke im Rechteck
+    local t0, t1 = 0, 1
+    local dx, dy = x2 - x1, y2 - y1
+    for _, q in ipairs({{-dx, x1 - b[1]}, {dx, b[3] - x1}, {-dy, y1 - b[2]}, {dy, b[4] - y1}}) do
+      if abs(q[1]) < 1e-12 then if q[2] < 0 then return 0 end
+      else
+        local r = q[2] / q[1]
+        if q[1] < 0 then t0 = max(t0, r) else t1 = min(t1, r) end
+      end
+    end
+    if t0 >= t1 then return 0 end
+    return (t1 - t0) * sqrt(dx * dx + dy * dy)
+  end
+  local function boxof(x, y, dx, dy, w, h)
+    local g = 0.07 / sc
+    local l = sqrt(dx * dx + dy * dy)
+    dx, dy = dx / l, dy / l
+    local sx = abs(dx) > 0.38 and (dx > 0 and 1 or -1) or 0
+    local sy = abs(dy) > 0.38 and (dy > 0 and 1 or -1) or 0
+    local cx, cy = x + sx * (w / 2 + g), y + sy * (h / 2 + g)
+    return {cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2}
+  end
+  function place(x, y, f, txt)
+    local w, h = textwidth(txt) / sc, 0.26 / sc
+    if not auto or f.fixed then
+      boxes[#boxes + 1] = boxof(x, y, f.dx, f.dy, w, h)
+      return f.dx, f.dy
+    end
+    local a0 = floor(atan2(f.dy, f.dx) * 4 / pi + 0.5)
+    local best, bc, bb
+    for _, k in ipairs({0, 1, -1, 2, -2, 3, -3, 4}) do
+      local a = (a0 + k) * pi / 4
+      local b = boxof(x, y, cos(a), sin(a), w, h)
+      local cost = 0.12 * abs(k) / sc
+      for _, q in ipairs(boxes) do
+        local ox, oy = min(b[3], q[3]) - max(b[1], q[1]), min(b[4], q[4]) - max(b[2], q[2])
+        if ox > 0 and oy > 0 then cost = cost + 1.5 / sc + ox end
+      end
+      for _, it in ipairs(view.vissegs or {}) do cost = cost + inbox(b, it.P[1][1], it.P[1][2], it.P[2][1], it.P[2][2]) * 1.6 end
+      for _, it in ipairs(view.hidsegs or {}) do cost = cost + inbox(b, it.P[1][1], it.P[1][2], it.P[2][1], it.P[2][2]) * 0.8 end
+      if not bc or cost < bc - 1e-9 then best, bc, bb = a, cost, b end
+    end
+    boxes[#boxes + 1] = bb
+    return cos(best), sin(best)
+  end
   local function flush()
     -- zusammenfallende Bildpunkte: eine Beschriftung A''=D''
     local used = {}
@@ -1906,14 +2312,15 @@ function Scene:points_out(view, out, k, suffix)
         local txt = "$" .. table.concat(parts, "=") .. "$"
         local f = grp[1]
         for _, g in ipairs(grp) do if g.fixed then f = g end end
-        out:add("\\node[dg label, anchor=" .. anchor_for(f.dx, f.dy) .. f.xs .. "] at (" .. a.cname .. ") {" .. txt .. "};")
+        local dx, dy = place(a.x, a.y, f, txt)
+        out:add("\\node[dg label, anchor=" .. anchor_for(dx, dy) .. f.xs .. "] at (" .. a.cname .. ") {" .. txt .. "};")
       end
     end
     pending = {}
   end
   -- Ecken
   for _, S in ipairs(self.solids) do
-    if S.show then
+    if S.show and inview(S.o, view) and not (S.notin and view.name and inview({views = S.notin}, view)) then
       local lp = S.o["label pos"] and parsekeys(S.o["label pos"]) or {}
       local scx, scy, m = 0, 0, 0
       for _, p in ipairs(S.V) do local x, y = proj.map(p); scx = scx + x; scy = scy + y; m = m + 1 end
@@ -1928,7 +2335,7 @@ function Scene:points_out(view, out, k, suffix)
   end
   -- Punkte
   for _, d in ipairs(self.dots) do
-    if d.show then
+    if d.show and inview(d.o, view) then
       local x, y, z = proj.map(d.p)
       local hid = view.hidden_at and view.hidden_at(x, y, z, {}) or false
       if bool(d.o.dot, true) then
@@ -1964,9 +2371,27 @@ function Scene:points_out(view, out, k, suffix)
       out:add("\\coordinate (" .. cname .. ") at " .. out:pt(x, y) .. ";")
     end
   end
+  -- Namen von Geraden (Schluessel label)
+  for _, l in ipairs(self.lines) do
+    if l.show and l.o.label and l.o.label ~= true and inview(l.o, view) and not l.nolabel then
+      local t = num(l.o["label at"], 0.5)
+      local x1, y1 = proj.map(l.a)
+      local x2, y2 = proj.map(l.b)
+      local d = sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+      if d > 1e-9 then
+        local nx, ny = -(y2 - y1) / d, (x2 - x1) / d
+        if ny < -1e-9 or (abs(ny) <= 1e-9 and nx > 0) then nx, ny = -nx, -ny end
+        local lp = l.o["label pos"] and posnames[trim(l.o["label pos"])]
+        if lp then nx, ny = lp[1], lp[2] end
+        local txt = stripbraces(l.o.label)
+        if not txt:find("%$") then txt = viewlabel(txt, k, lstyle) end
+        out:add("\\node[dg label, anchor=" .. anchor_for(nx, ny) .. l.xs .. "] at " .. out:pt(x1 + t * (x2 - x1), y1 + t * (y2 - y1)) .. " {" .. txt .. "};")
+      end
+    end
+  end
   -- freie Beschriftungen
   for _, lb in ipairs(self.labels) do
-    if lb.show then
+    if lb.show and inview(lb.o, view) then
       local x, y = proj.map(lb.p)
       local pos = lb.o.pos and (", " .. lb.o.pos) or ""
       out:add("\\node[dg free label" .. pos .. (lb.o.style and (", " .. lb.o.style) or "") .. lb.xs .. "] at " .. out:pt(x, y) .. " {" .. lb.text .. "};")
@@ -2111,6 +2536,8 @@ function Scene:make_projection()
     local M = {{1, 0, 0}, {0, 1, 0}}
     P = parallel(M, {0, 0}, {0, 0, 1})
     self.cotated = (pr == "cotated")
+  elseif pr == "none" then
+    P = parallel({{1, 0, 0}, {0, 1, 0}}, {0, 0}, {0, 0, 1})
   elseif pr == "front" then
     P = parallel({{1, 0, 0}, {0, 0, 1}}, {0, 0}, {0, -1, 0})
   elseif pr == "perspective" or pr == "central" then
@@ -2479,6 +2906,7 @@ function Scene:roof_heights(out, proj)
           local p = tf({q[1], q[2], q[3] + S.h0})
           local key = string.format("%.4f;%.4f", p[1], p[2])
           if q[3] < 1e-9 and not bool(S.o["eave heights"], false) then seen[key] = true end
+          if not seen[key] and S.skelclip and not inpoly(q[1], q[2], S.skelclip) then seen[key] = true end
           if not seen[key] then
             seen[key] = true
             local x, y = proj.map(p)
@@ -2488,6 +2916,40 @@ function Scene:roof_heights(out, proj)
       end
     end
   end
+end
+
+-- Zeichnungen der Bibliotheken in einer Ansicht
+function Scene:view_extras(view, out, pre)
+  for _, d in ipairs(self.viewdraws) do
+    if d.show and inview(d.o, view) then d.f(view, out, d.xs, pre) end
+  end
+  for _, h in ipairs(DG.viewhooks) do h(self, view, out, pre) end
+end
+
+-- alle Schritte als Folge von Bildern gleicher Groesse
+function Scene:render_steps()
+  self:build()
+  local n = self.maxstep
+  local mode = trim(tostring(self.o.steps))
+  local first = num(self.o["first step"], n > 0 and 1 or 0)
+  if n < 1 then return self:render() end
+  local T, bb = {}, {math.huge, math.huge, -math.huge, -math.huge}
+  for k = first, n do
+    local sc = setmetatable({rawopts = self.rawopts .. ",step=" .. k, objs = self.objs}, Scene)
+    sc:build()
+    T[#T + 1] = {k, sc:render()}
+    for i = 1, 2 do bb[i] = min(bb[i], sc.bb[i]); bb[i + 2] = max(bb[i + 2], sc.bb[i + 2]) end
+    self.mainproj, self.views = sc.mainproj, sc.views
+  end
+  local m = 0.4 / num(self.o.scale, 1)
+  local box = "\\path[use as bounding box] (" .. fmt(bb[1] - m) .. "," .. fmt(bb[2] - m) .. ") rectangle (" .. fmt(bb[3] + m) .. "," .. fmt(bb[4] + m) .. ");\n\\end{tikzpicture}"
+  local R = {}
+  for i, t in ipairs(T) do
+    local body = t[2]:gsub("\\end{tikzpicture}$", function() return box end)
+    R[i] = "\\dgStepFrame{" .. t[1] .. "}{" .. n .. "}{%\n" .. body .. "}%"
+  end
+  if mode == "beamer" then return "\\dgStepsBeamer\n" .. table.concat(R, "\n") end
+  return table.concat(R, "\n")
 end
 
 -- Hauptfunktion: Szene zeichnen
@@ -2654,7 +3116,9 @@ function Scene:render()
       if isSol and not self.solutions then show = false end
       if show then
         local sub = newout()
+        for _, h in ipairs(DG.backhooks) do h(self, V, sub) end
         self:render_view(V, sub, {fill = fill, facecolor = "white", extrasegs = extras})
+        self:view_extras(V, sub, pre)
         local xs = isSol and ", dg solution" or ""
         if V.aux then xs = xs .. V.aux.xs end
         if xs ~= "" then
@@ -2722,6 +3186,16 @@ function Scene:render()
             if b[1] < a[1] - 1e-9 or (abs(b[1] - a[1]) < 1e-9 and b[2] > a[2]) then e, other = b, a end
             local txt = "$x_{" .. k1 .. k2 .. "}$"
             if o["fold label"] then txt = o["fold label"] end
+            -- Ueberdeckung mit Punktnamen: anderes Ende nehmen
+            local function clash(q)
+              local w, h = 0.5 / num(o.scale, 1), 0.35 / num(o.scale, 1)
+              local hor = abs(a[2] - b[2]) < 1e-9
+              local x1, x2 = hor and q[1] or q[1] - w, hor and q[1] + w or q[1]
+              for _, bx in ipairs(self.labelboxes or {}) do
+                if min(x2, bx[3]) > max(x1, bx[1]) and min(q[2] + h, bx[4]) > max(q[2], bx[2]) then return true end
+              end
+            end
+            if clash(e) and not clash(other) then e, other = other, e end
             local dx, dy = e[1] - other[1], e[2] - other[2]
             -- Beschriftung oberhalb/links des Endes
             local anc = abs(dy) < 1e-9 and "south west" or "south east"
@@ -2822,7 +3296,10 @@ function Scene:render()
     for _, l in ipairs(self:rayseg()) do extras[#extras + 1] = l end
     local axs = self:axessegs()
     for _, l in ipairs(axs) do extras[#extras + 1] = l end
+    if pr ~= "none" then
+    for _, h in ipairs(DG.backhooks) do h(self, view, out) end
     self:render_view(view, out, {fill = fill, facecolor = o["face color"] or "white", extrasegs = extras})
+    end
     -- Achsenbeschriftung
     for _, l in ipairs(axs) do
       local x, y = proj.map(l.b)
@@ -2837,14 +3314,18 @@ function Scene:render()
       self:cotated_extras(out, proj)
       self:roof_heights(out, proj)
     end
+    if pr ~= "none" then self:view_extras(view, out, pre) end
     local lsub = newout()
-    self:points_out(view, lsub, nil, "")
+    if pr ~= "none" then self:points_out(view, lsub, nil, "") end
     for _, l in ipairs(lsub.lines) do out.lines[#out.lines + 1] = l end
     for k = 1, 4 do
       if k <= 2 then out.bb[k] = min(out.bb[k], lsub.bb[k]) else out.bb[k] = max(out.bb[k], lsub.bb[k]) end
     end
     self.views = {main = view}
   end
+  if out.bb[1] == math.huge then out.bb = {0, 0, 0, 0} end
+  for _, h in ipairs(DG.posthooks) do h(self, out, pre) end
+  self.bb = out.bb
   -- Benutzer-TikZ
   local post = {}
   for _, t in ipairs(self.tikz) do
@@ -2890,10 +3371,13 @@ function DG.finish(file, force)
   local sc = DG.scene
   if not sc then return end
   if not DG.codehash then
-    local path = kpse and kpse.find_file and kpse.find_file("tikz-descriptive.lua", "lua") or nil
-    local fh = path and io.open(path, "rb")
-    DG.codehash = fh and md5.sumhexa(fh:read("*a")) or DG.version
-    if fh then fh:close() end
+    local T = {DG.version}
+    for _, name in ipairs(DG.files) do
+      local path = kpse and kpse.find_file and kpse.find_file(name, "lua") or nil
+      local fh = path and io.open(path, "rb")
+      if fh then T[#T + 1] = fh:read("*a"); fh:close() end
+    end
+    DG.codehash = md5.sumhexa(table.concat(T))
   end
   local parts = {DG.version, DG.codehash, DG.defaults or "", DG.soliddefaults or "", tostring(DG.solutions), DG.lang, sc.rawopts}
   for _, obj in ipairs(sc.objs) do
@@ -2912,18 +3396,20 @@ function DG.finish(file, force)
   local t0 = os.clock()
   sc:build()
   if not cached then
-    local body = sc:render()
+    local steps = sc.o.steps and trim(tostring(sc.o.steps)) or "none"
+    local body
+    if steps ~= "none" and steps ~= "false" then body = sc:render_steps() else body = sc:render() end
     local fh = io.open(file, "w")
     fh:write(head .. "\n" .. body .. "\n")
     fh:close()
-    texio.write_nl("log", string.format("tikz-descriptive: %s computed in %.2f s", file, os.clock() - t0))
+    if texio then texio.write_nl("log", string.format("tikz-descriptive: %s computed in %.2f s", file, os.clock() - t0)) end
   end
   if cached and not sc.mainproj then
     local pr = trim(sc.o.projection or "isometric")
     if pr ~= "multiview" and pr ~= "monge" then sc.mainproj = sc:make_projection() end
   end
   DG.store_values(sc)
-  tex.sprint("\\begingroup\\makeatletter\\input{" .. file .. "}\\endgroup")
+  if tex and tex.sprint then tex.sprint("\\begingroup\\csname hhgym@stdcatcodes\\endcsname\\input{" .. file .. "}\\endgroup") end
 end
 
 function DG.setlang(name)
@@ -2931,7 +3417,7 @@ function DG.setlang(name)
   if name == "de" or name:find("german") or name:find("austrian") then DG.lang = 'de'
   else
     DG.lang = 'en'
-    tex.sprint("\\csname tdg@english\\endcsname")
+    if tex and tex.sprint then tex.sprint("\\csname tdg@english\\endcsname") end
   end
 end
 DG.allpoints = {}
@@ -2988,11 +3474,47 @@ function DG.value(what, args)
     for _, S in ipairs(sc.solids) do if S.name == trim(args) then r = abs(S.vol or 0) end end
   elseif what == "roof height" then
     for _, S in ipairs(sc.solids) do if S.name == trim(args) and S.skel then r = S.skel.height end end
+  elseif DG.valuehooks[what] then r = DG.valuehooks[what](sc, trim(args or ""), P, L) or 0
   else
     warn("unknown value '" .. what .. "'")
   end
   if r ~= r then r = 0 end
   return fmt(r)
+end
+
+----------------------------------------------------------------------------
+-- pdfLaTeX: Wert einer Szene, deren Aufbau in einer Datei steht
+----------------------------------------------------------------------------
+function DG.filevalue(file, _, what, args)
+  tdg, tdg_values = DG, true
+  dofile(file)
+  DG.scene:build()
+  local pr = trim(DG.scene.o.projection or "isometric")
+  if pr == "multiview" or pr == "monge" or pr == "cotated" then DG.scene:render()
+  else DG.scene.mainproj = DG.scene:make_projection() end
+  DG.store_values(DG.scene)
+  return DG.value(what, args)
+end
+
+----------------------------------------------------------------------------
+-- Bibliotheken
+----------------------------------------------------------------------------
+DG.internal = {
+  cross2 = cross2, area2 = area2, inpoly = inpoly, clipconvex = clipconvex, clipplane = clipplane,
+  triangulate = triangulate, isconvex2 = isconvex2, planecoords = planecoords, num = num, bool = bool,
+  numlist = numlist, namelist = namelist, groups = groups, parsekeys = parsekeys, trim = trim,
+  splittop = splittop, stripbraces = stripbraces, fmt = fmt, warn = warn, regpoly = regpoly, prism = prism,
+  pyramid = pyramid, skeleton = skeleton, facets2solid = facets2solid, transform = transform, orient = orient,
+  build_solid = build_solid, tikzstyle = tikzstyle, anchor_for = anchor_for, posnames = posnames,
+  viewlabel = viewlabel, newout = newout, mkview = mkview, auxof = auxof, inview = inview, mathenv = mathenv,
+  parallel = parallel, kernel = kernel, atan2 = atan2, roofsolid = roofsolid}
+function DG.library(name)
+  local file = "tikz-descriptive-" .. name
+  if DG.libs and DG.libs[name] then return end
+  DG.libs = DG.libs or {}
+  DG.libs[name] = true
+  DG.files[#DG.files + 1] = file .. ".lua"
+  require(file)(DG)
 end
 
 return DG

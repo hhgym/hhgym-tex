@@ -43,11 +43,31 @@ aus \textsf{tikz-solids} verwenden, wenn jenes Paket geladen ist
 every solid of \textsf{tikz-solids} when that package is loaded
 (section~\ref{sec:solids}).}
 
-\de{\textbf{Dateien:} \texttt{tikz-descriptive.sty}, \texttt{tikz-descriptive.lua}.
+\de{Sechs Bibliotheken (Abschnitt~\ref{sec:libs}) ergänzen Durchdringungen,
+Schnitte und Abwicklungen, Konstruktionen im Mehrtafelbild, Bemaßung, die
+Verfahren der Zentralprojektion, Gelände und Dächer sowie Arbeitsblätter.}
+\en{Six libraries (section~\ref{sec:libs}) add interpenetrations, sections and
+developments, constructions in multiview drawings, dimensioning, the methods
+of central projection, terrain and roofs, and worksheets.}
+
+\de{\textbf{Herkunft:} Das Paket ist eine Neuentwicklung ohne Vorlage unter den
+\textsf{pstricks}-Paketen. Es wurde mit Hilfe von Claude (KI-Assistent von
+Anthropic) entwickelt.}
+\en{\textbf{Origin:} The package is a new development without a model among the
+\textsf{pstricks} packages. It was developed with the help of Claude (AI
+assistant by Anthropic).}
+
+\de{\textbf{Dateien:} \texttt{tikz-descriptive.sty}, \texttt{tikz-descriptive.lua},
+\texttt{tikz-descriptive-pdf.lua} und je Bibliothek
+\texttt{tikzdescriptivelibrary<name>.code.tex} mit
+\texttt{tikz-descriptive-<name>.lua}; dazu \textsf{hhgym-base}.
 Lizenz: LPPL 1.3c oder später. Diese Dokumentation gibt es auf Deutsch
 (\texttt{tikz-descriptive-doc-de.pdf}) und auf Englisch
 (\texttt{tikz-descriptive-doc-en.pdf}).}
-\en{\textbf{Files:} \texttt{tikz-descriptive.sty}, \texttt{tikz-descriptive.lua}.
+\en{\textbf{Files:} \texttt{tikz-descriptive.sty}, \texttt{tikz-descriptive.lua},
+\texttt{tikz-descriptive-pdf.lua} and for each library
+\texttt{tikzdescriptivelibrary<name>.code.tex} with
+\texttt{tikz-descriptive-<name>.lua}; also \textsf{hhgym-base}.
 License: LPPL 1.3c or later. This documentation exists in German
 (\texttt{tikz-descriptive-doc-de.pdf}) and in English
 (\texttt{tikz-descriptive-doc-en.pdf}).}
@@ -57,14 +77,21 @@ License: LPPL 1.3c or later. This documentation exists in German
 \subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
 \begin{tkzltxexample}[]
 \usepackage{tikz-descriptive}   % [solutions], [recompute]
+\usetikzdescriptivelibrary{cut,monge,dimension}
 \end{tkzltxexample}
-\de{Das Paket braucht \textbf{LuaLaTeX} und lädt nur Ti\emph{k}Z. Die
+\de{Das Paket lädt nur Ti\emph{k}Z und \textsf{hhgym-base}. Am schnellsten
+arbeitet es mit \textbf{LuaLaTeX}. Mit \textbf{pdfLaTeX} rechnet
+\texttt{texlua} die Szenen; dafür ist \texttt{-shell-escape} nötig. Sind alle
+Szenen schon im Zwischenspeicher, geht es auch ohne. Die
 Paketoption \texttt{solutions} schaltet alle Lösungen ein
 (Abschnitt~\ref{sec:teach}), \texttt{recompute} rechnet alle Szenen neu.
 Jede Szene wird in \texttt{\textbackslash jobname-dg<n>.tex}
 zwischengespeichert und nur neu gerechnet, wenn sich ihr Inhalt oder
 \texttt{tikz-descriptive.lua} ändert.}
-\en{The package needs \textbf{LuaLaTeX} and loads only Ti\emph{k}Z. The
+\en{The package loads only Ti\emph{k}Z and \textsf{hhgym-base}. It works
+fastest with \textbf{LuaLaTeX}. With \textbf{pdfLaTeX} the scenes are computed
+by \texttt{texlua}, which needs \texttt{-shell-escape}; once all scenes are
+in the cache it also works without. The
 package option \texttt{solutions} switches on all solutions
 (section~\ref{sec:teach}), \texttt{recompute} recomputes all scenes. Every
 scene is cached in \texttt{\textbackslash jobname-dg<n>.tex} and only
@@ -128,7 +155,7 @@ of the individual projections are listed in sections
 \ref{sec:multi}--\ref{sec:shadow}.}
 \begin{hhgymTable}
 \OptHead
-\TOenvline{projection}{isometric}{\de{\texttt{multiview} (Mehrtafel), \texttt{isometric}, \texttt{dimetric}, \texttt{trimetric}, \texttt{orthographic}, \texttt{pohlke}, \texttt{cavalier}, \texttt{cabinet}, \texttt{oblique}, \texttt{military}, \texttt{perspective}, \texttt{cotated}, \texttt{top}, \texttt{front}}\en{\texttt{multiview}, \texttt{isometric}, \texttt{dimetric}, \texttt{trimetric}, \texttt{orthographic}, \texttt{pohlke}, \texttt{cavalier}, \texttt{cabinet}, \texttt{oblique}, \texttt{military}, \texttt{perspective}, \texttt{cotated}, \texttt{top}, \texttt{front}}}
+\TOenvline{projection}{isometric}{\de{\texttt{multiview} (Mehrtafel), \texttt{isometric}, \texttt{dimetric}, \texttt{trimetric}, \texttt{orthographic}, \texttt{pohlke}, \texttt{cavalier}, \texttt{cabinet}, \texttt{oblique}, \texttt{military}, \texttt{perspective}, \texttt{cotated}, \texttt{top}, \texttt{front}, \texttt{none} (nur Zusatzfiguren wie Abwicklungen)}\en{\texttt{multiview}, \texttt{isometric}, \texttt{dimetric}, \texttt{trimetric}, \texttt{orthographic}, \texttt{pohlke}, \texttt{cavalier}, \texttt{cabinet}, \texttt{oblique}, \texttt{military}, \texttt{perspective}, \texttt{cotated}, \texttt{top}, \texttt{front}, \texttt{none} (only extra figures such as developments)}}
 \TOenvline{scale}{1}{\de{Maßstab des Bildes}\en{scale of the picture}}
 \TOenvline{hidden}{dashed}{\de{verdeckte Kanten: \texttt{dashed}, \texttt{solid} oder \texttt{none}}\en{hidden edges: \texttt{dashed}, \texttt{solid} or \texttt{none}}}
 \TOenvline{fill}{\de{auto}\en{auto}}{\de{Flächen füllen; Vorgabe: ja bei Einzelbildern, nein bei Rissen}\en{fill faces; default: yes for single pictures, no for views}}
@@ -136,11 +163,12 @@ of the individual projections are listed in sections
 \TOenvline{shading}{false}{\de{Flächen nach dem Licht abtönen (Lambert)}\en{shade faces according to the light (Lambert)}}
 \TOenvline{ambient}{0.55}{\de{Grundhelligkeit beim Abtönen}\en{ambient brightness for shading}}
 \TOenvline{labels}{true}{\de{Namen benannter Punkte und Ecken zeigen}\en{show the names of named points and vertices}}
+\TOenvline{label placement}{auto}{\de{\texttt{auto}: Namen weichen Linien, Punkten und anderen Namen aus; \texttt{radial}: immer von der Mitte weg}\en{\texttt{auto}: names avoid lines, points and other names; \texttt{radial}: always away from the centre}}
 \TOenvline{label style}{primes}{\de{\texttt{primes} ($A'$, $A''$, $A'''$, $A^{\mathrm{IV}}$) oder \texttt{indices} ($A_1$, $A_2$ \dots)}\en{\texttt{primes} ($A'$, $A''$, $A'''$, $A^{\mathrm{IV}}$) or \texttt{indices} ($A_1$, $A_2$ \dots)}}
 \TOenvline{tikz}{---}{\de{weitere Optionen für die \texttt{tikzpicture}, z.\,B. \texttt{baseline}}\en{further options for the \texttt{tikzpicture}, e.\,g. \texttt{baseline}}}
 \midrule
 \TOenvline{shadows, light, \dots}{---}{\de{Schatten, Abschnitt~\ref{sec:shadow}}\en{shadows, section~\ref{sec:shadow}}}
-\TOenvline{step, solutions, paper, \dots}{---}{\de{Unterricht, Abschnitt~\ref{sec:teach}}\en{teaching, section~\ref{sec:teach}}}
+\TOenvline{step, steps, solutions, paper, \dots}{---}{\de{Unterricht, Abschnitt~\ref{sec:teach}}\en{teaching, section~\ref{sec:teach}}}
 \end{hhgymTable}
 \end{NewEnvBox}
 
@@ -369,6 +397,9 @@ that of edges.}
 \TOline{cycle}{false}{\de{geschlossener Linienzug}\en{closed polyline}}
 \TOline{extend}{---}{\de{bei zwei Punkten: über die Enden verlängern \texttt{\{l$_1$,l$_2$\}}}\en{for two points: extend beyond the ends \texttt{\{l$_1$,l$_2$\}}}}
 \TOline{arrow}{false}{\de{Pfeil am Ende}\en{arrow at the end}}
+\TOline{label}{---}{\de{Name der Geraden, in Rissen mit Strichen}\en{name of the line, with primes in views}}
+\TOline{label at, label pos}{0.5, \de{automatisch}\en{automatic}}{\de{Stelle auf der Strecke, Seite}\en{place on the segment, side}}
+\TOline{views}{\de{alle}\en{all}}{\de{nur in diesen Rissen zeichnen (auch bei Körpern, Punkten, Vielecken)}\en{draw only in these views (also for solids, points, polygons)}}
 \TOline{hidden}{\de{Szene}\en{scene}}{\de{verdeckte Teile}\en{hidden parts}}
 \end{hhgymTable}
 \end{NewMacroBox}
@@ -378,6 +409,43 @@ that of edges.}
   \dgLine[style={red, thick}]{A,G}
   \dgLine[style=blue, cycle]{B,D,E}
   \dgLine[style=green!50!black, extend={1,1}, arrow]{C,H}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgCircle}
+\begin{NewMacroBox}{dgCircle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mittelpunkt}\en{centre}}}
+\de{Ein Kreis im Raum, in jeder Projektion richtig als Ellipse (oder anderer
+Kegelschnitt). \texttt{construction} zeigt die Acht-Punkte-Konstruktion mit
+umschriebenem Quadrat und Diagonalen.}
+\en{A circle in space, shown correctly as an ellipse (or other conic) in every
+projection. \texttt{construction} shows the eight-point construction with
+circumscribed square and diagonals.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Mittelpunkt}\en{centre}}{0,0,2}{\de{Punkt}\en{point}}
+\midrule
+\OptHead
+\TOline{r}{1}{\de{Radius}\en{radius}}
+\TOline{normal}{z}{\de{Normale der Kreisebene: \texttt{x}, \texttt{y}, \texttt{z} oder \texttt{\{a,b,c\}}}\en{normal of the plane: \texttt{x}, \texttt{y}, \texttt{z} or \texttt{\{a,b,c\}}}}
+\TOline{from, to}{0, 360}{\de{nur ein Bogen (Grad)}\en{only an arc (degrees)}}
+\TOline{construction}{false}{\de{Hilfslinien und acht Punkte}\en{auxiliary lines and eight points}}
+\TOline{name}{---}{\de{Name des Mittelpunkts}\en{name of the centre}}
+\TOline{label, style, hidden}{---}{\de{wie bei \cs{dgLine}}\en{as for \cs{dgLine}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Kreise in den Seitenflächen eines Würfels in Zentralprojektion und im
+Schrägbild:}
+\en{Circles in the faces of a cube in central and in cabinet projection:}
+\begin{tkzexample}[]
+\begin{dgscene}[projection=perspective, eye={4,-7,4}, distance=7, scale=0.8]
+  \dgSolid[a=3]{cube}
+  \dgCircle[r=1.5, construction]{(1.5,1.5,3)}
+  \dgCircle[r=1.5, normal=y, style=red]{(1.5,0,1.5)}
+\end{dgscene}\quad
+\begin{dgscene}[projection=cabinet, scale=0.8]
+  \dgSolid[a=3]{cube}
+  \dgCircle[r=1.5, construction]{(1.5,1.5,3)}
+  \dgCircle[r=1.5, normal=y, style=red]{(1.5,0,1.5)}
 \end{dgscene}
 \end{tkzexample}
 
@@ -1102,6 +1170,98 @@ slides.}
 \foreach \k in {1,...,4}{\construction{\k}\quad}
 \end{tkzexample}
 
+\de{Schneller geht es mit \texttt{steps=all}: Eine einzige Szene liefert alle
+Schritte als Bilder gleicher Größe. Jedes Bild geht durch
+\cs{dgStepFrame}\marg{k}\marg{n}\marg{Bild}, das man umdefinieren kann.
+\texttt{first step} (Vorgabe 1) legt das erste Bild fest. In
+\textsf{beamer} macht \texttt{steps=beamer} daraus Überlagerungen: Auf der
+$k$-ten Folie steht der $k$-te Schritt.}
+\en{It is quicker with \texttt{steps=all}: one single scene gives all steps as
+pictures of the same size. Every picture passes through
+\cs{dgStepFrame}\marg{k}\marg{n}\marg{picture}, which you can redefine.
+\texttt{first step} (default 1) sets the first picture. In \textsf{beamer},
+\texttt{steps=beamer} turns them into overlays: slide $k$ shows step $k$.}
+\hhgymMacroSection{dgStepFrame}
+\begin{NewMacroBox}{dgStepFrame}{\marg{k}\marg{n}\marg{\de{Bild}\en{picture}}}
+\de{Wird für jedes Bild einer Szene mit \texttt{steps=all} aufgerufen; Vorgabe:
+Bild und Abstand. \cs{dgStepsBeamer} stellt auf \cs{only}\texttt{<k>} um.}
+\en{Is called for every picture of a scene with \texttt{steps=all}; default:
+picture and space. \cs{dgStepsBeamer} switches to \cs{only}\texttt{<k>}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{k}{2}{\de{Nummer des Schritts}\en{number of the step}}
+\TAline{n}{3}{\de{Zahl der Schritte}\en{number of steps}}
+\TAline{\de{Bild}\en{picture}}{---}{\de{fertige \texttt{tikzpicture}}\en{finished \texttt{tikzpicture}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\renewcommand\dgStepFrame[3]{%
+  \begin{tabular}{c}#3\\ \small #1/#2\end{tabular}}
+\begin{dgscene}[steps=all, scale=0.7]
+  \dgSolid[a=2]{cube}
+  \dgStep{1} \dgPoint{P}{0,0,2} \dgPoint{Q}{2,0,1}
+  \dgStep{2} \dgLine[label=g]{P,Q}
+  \dgStep{3} \dgPoint{R}{2,2,2} \dgPolygon[fill=red!30, opacity=0.5]{P,Q,R}
+\end{dgscene}
+\end{tkzexample}
+\begin{tkzltxexample}[]
+\begin{frame}
+  \begin{dgscene}[steps=beamer]
+    \dgSolid[a=2]{cube}
+    \dgStep{1} \dgPoint{P}{0,0,2}
+    \dgStep{2} \dgPoint{Q}{2,0,1} \dgLine{P,Q}
+  \end{dgscene}
+\end{frame}
+\end{tkzltxexample}
+
+\subsection{\de{Bewegte Bilder}\en{Moving pictures}}
+\hhgymMacroSection{dgAnimation}
+\begin{NewMacroBox}{dgAnimation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Variable}\en{variable}}\marg{\de{Bild}\en{picture}}}
+\de{Wiederholt ein Bild für viele Werte der Variablen, zum Beispiel für
+einen drehenden Körper, wanderndes Licht oder eine bewegte Schnittebene. Als
+Animation braucht es das Paket \textsf{animate} und einen passenden
+PDF-Betrachter; \texttt{mode=filmstrip} setzt die Bilder zum Drucken
+nebeneinander.}
+\en{Repeats a picture for many values of the variable, for example for a
+rotating solid, moving light or a moving section plane. As an animation it
+needs the package \textsf{animate} and a suitable PDF viewer;
+\texttt{mode=filmstrip} puts the pictures side by side for printing.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Variable}\en{variable}}{\textbackslash t}{\de{Makro für den Wert}\en{macro for the value}}
+\TAline{\de{Bild}\en{picture}}{---}{\de{Szene, die die Variable benutzt}\en{scene using the variable}}
+\midrule
+\OptHead
+\TOline{from, to}{0, 360}{\de{Bereich der Variablen}\en{range of the variable}}
+\TOline{frames}{12}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{cyclic}{false}{\de{letztes Bild weglassen, wenn es dem ersten gleicht}\en{drop the last picture when it equals the first}}
+\TOline{mode}{animate}{\de{\texttt{animate} oder \texttt{filmstrip}}\en{\texttt{animate} or \texttt{filmstrip}}}
+\TOline{fps, options}{8, \{controls,loop\}}{\de{Bilder je Sekunde, Optionen von \textsf{animate}}\en{pictures per second, options of \textsf{animate}}}
+\TOline{columns, sep}{4, 1em}{\de{Filmstreifen: Spalten, Abstand}\en{film strip: columns, gap}}
+\TOline{label}{---}{\de{Filmstreifen: Unterschrift, \texttt{\#1} ist der Wert}\en{film strip: caption, \texttt{\#1} is the value}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\dgAnimation[mode=filmstrip, frames=4, cyclic, to=90]{\t}{%
+  \begin{dgscene}[projection=orthographic, view={\t}{25}, shading]
+    \dgSolid[n=5, r=1, h=1.6, fill=cyan!40]{pyramid}
+  \end{dgscene}}
+\dgAnimation[frames=12, cyclic]{\t}{%
+  \begin{dgscene}[shadows, light={cos(\t),sin(\t),-1}]
+    \dgSolid[a=1.5, fill=orange!40]{cube}
+  \end{dgscene}}
+\end{tkzltxexample}
+\begin{center}
+\dgAnimation[mode=filmstrip, frames=4, cyclic, to=90]{\t}{%
+  \begin{dgscene}[projection=orthographic, view={\t}{25}, shading]
+    \dgSolid[n=5, r=1, h=1.6, fill=cyan!40]{pyramid}
+  \end{dgscene}}
+\end{center}
+\de{Der zweite Aufruf lässt das Licht um den Würfel wandern; in einem
+Dokument mit \cs{usepackage}\texttt{\{animate\}} läuft er als Film.}
+\en{The second call lets the light move around the cube; in a document with
+\cs{usepackage}\texttt{\{animate\}} it runs as a film.}
+
 \subsection{\de{Arbeitsblätter mit Lösungen}\en{Worksheets with solutions}}
 \de{Jedes Objekt mit der Option \texttt{solution} erscheint nur, wenn die
 Lösungen eingeschaltet sind, und dann im Stil \texttt{dg solution} (rot).
@@ -1186,6 +1346,8 @@ With \texttt{solution} the sheet stays empty:}
 \end{dgscene}
 \end{tkzexample}
 
+\input{tikz-descriptive-doc-libs}
+
 %======================================================================
 \section{\de{Werte}\en{Values}}\label{sec:values}
 \hhgymMacroSection{dgRawValue}
@@ -1210,6 +1372,11 @@ with \cs{pgfmathprintnumber} (default two decimals).}
 \TAline{plane slope, plane interval}{---}{\de{nach \cs{dgPlaneContours}}\en{after \cs{dgPlaneContours}}}
 \TAline{roof height}{\de{Name}\en{name}}{\de{Firsthöhe über der Traufe}\en{ridge height above the eaves}}
 \TAline{volume}{\de{Name}\en{name}}{\de{Volumen des Körpers}\en{volume of the solid}}
+\TAline{section area, development area}{\de{Name}\en{name}}{\texttt{cut}: \de{Schnittfläche, abgewickelter Mantel}\en{section, developed surface}}
+\TAline{true length, rotation angle}{---}{\texttt{monge}: \de{nach \cs{dgTrueLength}, \cs{dgRotate}}\en{after \cs{dgTrueLength}, \cs{dgRotate}}}
+\TAline{cut volume, fill volume}{---}{\texttt{terrain}: \de{Abtrag, Auftrag}\en{cut, fill}}
+\TAline{terrain height}{x,y}{\texttt{terrain}: \de{Geländehöhe}\en{height of the terrain}}
+\TAline{cube count}{\de{Name}\en{name}}{\texttt{worksheet}: \de{Zahl der Würfel}\en{number of cubes}}
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[]
@@ -1250,6 +1417,8 @@ $V = \dgValue{volume}{W}$,
 \texttt{dg section line}, \texttt{dg profile}, \texttt{dg profile fill}, \texttt{dg profile grid}, \texttt{dg tick}, \texttt{dg slope line} & \de{Profile, Graduierung, Falllinie}\en{profiles, graduation, slope line}\\
 \texttt{dg paper}, \texttt{dg paper dot} & \de{Papier}\en{paper}\\
 \texttt{dg current}, \texttt{dg solution} & \de{aktueller Schritt, Lösungen}\en{current step, solutions}\\
+\texttt{dg construction} & \de{Hilfslinien (Kreis, Spiegelung \dots)}\en{auxiliary lines (circle, reflection \dots)}\\
+\de{Bibliotheken}\en{libraries} & \de{Tabellen in Abschnitt~\ref{sec:cut}--\ref{sec:worksheet}}\en{tables in sections \ref{sec:cut}--\ref{sec:worksheet}}\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -1275,18 +1444,18 @@ names (German or English depending on the \textsf{babel} language).}
 \item Werte fragen alle Pakete gleich ab: \cs{dgValue} formatiert, \cs{dgRawValue} als rohe Zahl, ebenso \cs{conicValue}, \cs{solidValue}, \cs{dgValue} usw.
 \item Die Blickrichtung heißt in allen 3D-Paketen \texttt{view=\{\meta{az}\}\{\meta{el}\}} (Azimut und Höhe in Grad).
 \item Verdeckte Linien (hier Stil \texttt{dg hidden}) tragen zusätzlich den gemeinsamen Stil \texttt{hhgym hidden}; \cs{tikzset}\{\texttt{hhgym hidden/.style=\{densely dotted\}}\} ändert sie in allen Paketen.
-\item Gemeinsame Rechenkerne: hhgym-vec, hhgym-view.
+\item Gemeinsame Rechenkerne: hhgym-vec, hhgym-view, hhgym-csg (Verknüpfen von Körpern).
 \end{itemize}
-\textsf{tikz-descriptive} nutzt luadraw und, wenn geladen, die Körper von \textsf{tikz-solids}; Quadriken mit Schnitten zeichnet \textsf{tikz-conics}.}
+\textsf{tikz-descriptive} kommt ohne luadraw aus und nutzt, wenn geladen, die Körper von \textsf{tikz-solids}; Quadriken mit Schnitten zeichnet \textsf{tikz-conics}.}
 \en{Like all packages of the collection, \textsf{tikz-descriptive} builds on \textsf{hhgym-base} (loaded automatically). Therefore:
 \begin{itemize}
 \item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\} sets language, solutions and black-and-white printing for all loaded packages at once (\texttt{print=bw} turns all colours into grey).
 \item All packages query values the same way: \cs{dgValue} formatted, \cs{dgRawValue} as a raw number, likewise \cs{conicValue}, \cs{solidValue}, \cs{dgValue} etc.
 \item The viewing direction is \texttt{view=\{\meta{az}\}\{\meta{el}\}} (azimuth and elevation in degrees) in all 3D packages.
 \item Hidden lines (here style \texttt{dg hidden}) also carry the common style \texttt{hhgym hidden}; \cs{tikzset}\{\texttt{hhgym hidden/.style=\{densely dotted\}}\} changes them in all packages.
-\item Shared computing cores: hhgym-vec, hhgym-view.
+\item Shared computing cores: hhgym-vec, hhgym-view, hhgym-csg (Boolean operations).
 \end{itemize}
-\textsf{tikz-descriptive} uses luadraw and, when loaded, the solids of \textsf{tikz-solids}; quadrics with sections are drawn by \textsf{tikz-conics}.}
+\textsf{tikz-descriptive} works without luadraw and uses, when loaded, the solids of \textsf{tikz-solids}; quadrics with sections are drawn by \textsf{tikz-conics}.}
 
 \section{\de{Mathematischer Hintergrund}\en{Mathematical background}}\label{sec:math}
 \subsection{\de{Parallel- und Zentralprojektion}\en{Parallel and central projection}}
@@ -1300,8 +1469,8 @@ Verkürzung der Achse $e_i$ ist die Länge von $Me_i$. Bei der Isometrie ist
 $n\parallel(1,-1,1)$, alle Verkürzungen $\sqrt{2/3}\approx0{,}816$; bei der
 Dimetrie nach DIN~5 ist $n\parallel(1,-\sqrt7,1)$, die Verkürzungen sind
 $\sqrt{8}/3\approx0{,}943$ und $\sqrt2/3\approx0{,}471$, die Achsenwinkel
-$\arctan\frac{\sqrt7}{21}\approx7{,}18°$ und
-$\arctan\frac{\sqrt7}{3}\approx41{,}41°$.}
+$\arctan\frac{\sqrt7}{21}\approx7{,}18^\circ$ und
+$\arctan\frac{\sqrt7}{3}\approx41{,}41^\circ$.}
 \en{Every parallel projection is an affine map $\mathbb R^3\to\mathbb R^2$,
 $p\mapsto Mp+o$ with a $2\times3$ matrix $M$ of rank~2. Its kernel is the
 projection direction $n=m_1\times m_2$ (cross product of the rows); it points
@@ -1310,8 +1479,8 @@ plane perpendicular to $n$), for oblique projections and Pohlke arbitrary. The
 foreshortening of the axis $e_i$ is the length of $Me_i$. For isometry
 $n\parallel(1,-1,1)$, all ratios $\sqrt{2/3}\approx0.816$; for the DIN~5
 dimetry $n\parallel(1,-\sqrt7,1)$, the ratios are $\sqrt{8}/3\approx0.943$ and
-$\sqrt2/3\approx0.471$, the axis angles $\arctan\frac{\sqrt7}{21}\approx7.18°$
-and $\arctan\frac{\sqrt7}{3}\approx41.41°$.}
+$\sqrt2/3\approx0.471$, the axis angles $\arctan\frac{\sqrt7}{21}\approx7.18^\circ$
+and $\arctan\frac{\sqrt7}{3}\approx41.41^\circ$.}
 
 \de{Die Zentralprojektion mit Auge $E$, Hauptsehstrahl $w$ und Distanz $d$
 bildet $p$ auf $d\,\bigl((p-E)\cdot r,\,(p-E)\cdot u\bigr)/((p-E)\cdot w)$
@@ -1388,15 +1557,74 @@ des Daches. Die Ecken des wandernden Vielecks laufen über den Graten und
 Kehlen; Ereignisse sind das Verschwinden einer Kante (Kantenereignis) und das
 Auftreffen einer einspringenden Ecke auf eine Kante (Teilungsereignis), bei
 dem das Vieleck zerfällt. \cs{dgRoof} geht von Ereignis zu Ereignis und
-sammelt dabei die Dachflächen als Streifen. Giebel ($\alpha=90°$) sind
+sammelt dabei die Dachflächen als Streifen. Giebel ($\alpha=90^\circ$) sind
 Kanten mit Geschwindigkeit 0.}
 \en{If all eaves move inwards with the speed $\cot\alpha$ ($\alpha$: pitch),
 the height $t$ describes the contour line $t$ of the roof. The vertices of the
 moving polygon travel above the hips and valleys; events are the
 disappearance of an edge (edge event) and a reflex vertex hitting an edge
 (split event), where the polygon falls apart. \cs{dgRoof} goes from event to
-event and collects the roof faces as strips. Gables ($\alpha=90°$) are edges
+event and collects the roof faces as strips. Gables ($\alpha=90^\circ$) are edges
 with speed 0.}
+
+\subsection{\de{Umrisse runder Körper}\en{Outlines of round solids}}
+\de{Kugel, Zylinder und Kegel bestehen für Verdeckung und Füllung aus
+Facetten, ihr Umriss wird aber exakt berechnet: Ein Punkt $p$ der Fläche liegt
+auf dem wahren Umriss, wenn der Sehstrahl dort berührt, also
+$n(p)\cdot s(p)=0$ ($s$: Richtung zum Auge). Bei der Kugel ist das ein Kreis
+(bei Zentralprojektion ein Kleinkreis), beim Zylinder und Kegel sind es zwei
+Mantellinien.}
+\en{Sphere, cylinder and cone consist of facets for hiding and filling, but
+their outline is computed exactly: a point $p$ of the surface lies on the true
+outline when the sight ray is tangent there, i.\,e. $n(p)\cdot s(p)=0$ ($s$:
+direction to the eye). For the sphere this is a circle (a small circle for
+central projection), for cylinder and cone two generators.}
+
+\subsection{\de{Abwicklung}\en{Development}}
+\de{Abwickelbar sind Flächen, die sich ohne Verzerrung verebnen lassen. Beim
+Zylinder mit Radius $r$ wird der Winkel $\varphi$ zur Strecke $r\varphi$,
+die Höhe bleibt. Eine Ebene $z=a+b\cos\varphi$ schneidet deshalb in der
+Abwicklung eine Sinuslinie aus. Beim Kegel mit Mantellinie
+$s=\sqrt{r^2+h^2}$ wird $\varphi$ zum Winkel $\varphi\,r/s$; der Mantel ist
+ein Kreisausschnitt mit dem Winkel $360^\circ\cdot r/s$.}
+\en{Developable surfaces can be flattened without distortion. For the cylinder
+of radius $r$ the angle $\varphi$ becomes the length $r\varphi$, the height
+stays. A plane $z=a+b\cos\varphi$ therefore gives a sine curve in the
+development. For the cone with generator $s=\sqrt{r^2+h^2}$ the angle
+$\varphi$ becomes $\varphi\,r/s$; the surface is a circular sector with the
+angle $360^\circ\cdot r/s$.}
+
+\subsection{\de{Drehung, Umklappung, Messpunkte}\en{Rotation, rabatment, measuring points}}
+\de{Beim Umklappen um eine Höhenlinie bewegt sich jeder Punkt auf einem Kreis
+senkrecht zur Achse. Sein Radius ist die Hypotenuse aus dem Abstand $a$ von
+der Achse im Grundriss und dem Höhenunterschied $\Delta z$:
+$\varrho=\sqrt{a^2+\Delta z^2}$. Ebenso ist die wahre Länge einer Strecke
+$\ell=\sqrt{\ell'^2+\Delta z^2}$ (Differenzdreieck). Der Messpunkt einer
+Richtung mit Fluchtpunkt $F$ liegt auf dem Horizont so, dass $|MF|=|OF|$ gilt
+($O$: Auge); Geraden durch ihn übertragen wahre Längen von der Grundlinie auf
+die fluchtende Gerade.}
+\en{When folding about a horizontal line every point moves on a circle
+perpendicular to the hinge. Its radius is the hypotenuse of the distance $a$
+from the hinge in the top view and the height difference $\Delta z$:
+$\varrho=\sqrt{a^2+\Delta z^2}$. Likewise the true length of a segment is
+$\ell=\sqrt{\ell'^2+\Delta z^2}$ (difference triangle). The measuring point of
+a direction with vanishing point $V$ lies on the horizon such that
+$|MV|=|OV|$ ($O$: eye); lines through it transfer true lengths from the ground
+line to the receding line.}
+
+\subsection{\de{Geländemodell und Böschungen}\en{Terrain model and slopes}}
+\de{Aus Höhenlinien entsteht die Fläche als Dünnplattenspline: Unter allen
+Flächen durch die gegebenen Punkte wird die mit der kleinsten Biegung
+$\int f_{xx}^2+2f_{xy}^2+f_{yy}^2$ gesucht (auf einem Gitter). Eine Böschung
+der Neigung $1:n$ an einem Planum der Höhe $H$ hat im Abstand $d$ vom Rand die
+Höhe $H\pm d/n$. Der Einschnitt endet, wo sie das Gelände erreicht;
+Abtrag und Auftrag sind die Rauminhalte zwischen Gelände und neuer Fläche.}
+\en{From contour lines the surface results as a thin plate spline: among all
+surfaces through the given points the one with the smallest bending
+$\int f_{xx}^2+2f_{xy}^2+f_{yy}^2$ is sought (on a grid). A slope $1:n$ at a
+platform of height $H$ has the height $H\pm d/n$ at the distance $d$ from the
+edge. The cut ends where it meets the terrain; cut and fill are the volumes
+between terrain and new surface.}
 
 %======================================================================
 \section{\de{Das Titelbild}\en{The title picture}}

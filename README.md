@@ -13,7 +13,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [tikz-astro](tikz-astro/) | 0.15 | Astronomie und Astrophysik: Konstanten und Einheiten, Modellkurven und Messdaten mit pgfplots, Anpassung an Messwerte; Bibliotheken `sky` (Himmelskugel, früher tikz-eqhz; Beobachtungsplanung nach STARALT, Sternkarte, Sonnenstandsdiagramm, Zeitgleichung, Tageslänge), `radiation` (Planck-Kurven, Linienprofile, Spektren mit Quasar-Vorlage und Absorptionssystemen, Farbbänder) `solarsystem` (Sonnensystem für ein beliebiges Datum mit Kleinkörpern, Mond, Finsternissen, Ereignissen, Jupiter- und Saturnmonden, Finsterniskarten auf tikz-geo, Jahreszeiten, Animation; früher tikz-solarsystem), `orbits` (Kepler-Bahnen, Potentiale, Hohmann, Roche, Lagrange), `stars` (HR-Diagramm, Pulsare, Sternmodelle), `lightcurves` (Transits, Bedeckungsveränderliche, Radialgeschwindigkeit, Exoplaneten), `galaxies` (Rotationskurven, Dichteprofile, Sérsic, BPT, Jeans) `cosmology` (Friedmann-Modelle, Entfernungen, Hubble-Diagramm), `compact` (Gravitationslinsen, Gravitationswellen, Neutronensterne und Weiße Zwerge) und `solar` (Fleckenzyklus, Schmetterlingsdiagramm, Rotation, Randverdunkelung, Sonnenwind) | pst-eqhz (sky), pst-solarsystem (solarsystem) | hhgym-base, pgfplots, siunitx; sky: tikz-sphere; radiation: pgf-spectra |
 | [tikz-conics](tikz-conics/) | 0.1 | Kegelschnitte und Quadriken, ebene Schnitte, Dandelin-Kugeln | pst-hyperboloid, pst-ellipsoid | hhgym-base |
 | [tikz-curves](tikz-curves/) | 0.1 | Ebene Kurven und Raumkurven: explizit, parametrisch, polar, implizit, komplex; Katalog mit über 50 benannten Kurven; Evolute, Evolvente, Parallel- und Fußpunktkurve, Kaustik, Hüllkurven, Inversion; Krümmung, Bogenlänge, besondere Punkte; Kurvenscharen, Orthogonaltrajektorien; Bibliotheken `roulettes` (Rollkurven), `linkages` (Gelenkgetriebe), `bezier` (Bézierkurven, de Casteljau) und `space` (Raumkurven, Frenet-Dreibein) | – | hhgym-base |
-| [tikz-descriptive](tikz-descriptive/) | 0.1 | Darstellende Geometrie: Zwei-/Dreitafelbild, Axonometrie, Schnitte (nur LuaLaTeX) | – | hhgym-base, luadraw, optional tikz-solids |
+| [tikz-descriptive](tikz-descriptive/) | 0.2 | Darstellende Geometrie: Zwei-/Dreitafelbild, Axonometrie, Schrägbild, Zentralprojektion, kotierte Projektion, Schatten; Bibliotheken `cut` (Durchdringungen, Bohrungen, Schnitte, Abwicklungen), `monge` (Spuren, Drehung, Umklappung), `dimension` (Bemaßung), `perspective` (Verfahren, Spiegelung), `terrain` (Gelände, Erdbau, Dächer, Gauben), `worksheet` (Würfelgebäude, Vorlagen) | – | hhgym-base, optional tikz-solids |
 | [tikz-fieldlines](tikz-fieldlines/) | 0.3 | Feldlinien, Äquipotentiallinien, Vektorpfeile für elektrische, magnetische und Gravitationsfelder in 2D und 3D; Bibliotheken `matter` (Dielektrika, Eisenkerne, Leiter beliebiger Form, Faradayscher Käfig), `flow` (Strömung um Hindernisse und Tragflügel, Wärmeleitung), `induction` (Leiterschleifen, Generator, Zeitdiagramme), `hertz` (Dipolstrahlung, Antennendiagramme) und `worksheet` (Aufgaben mit Lösungsschalter) | pst-electricfield, pst-magneticfield, pst-hertz | hhgym-base, optional luadraw |
 | [tikz-fractal](tikz-fractal/) | 0.1 | Fraktale: Mandelbrot- und Julia-Mengen, IFS, L-Systeme u. a. | pst-fractal | hhgym-base |
 | [tikz-geo](tikz-geo/) | 0.2 | Weltkarten, über 30 Kartennetzentwürfe (auch Goode, Dymaxion) und Globen; Entwürfe erklärt (Konstruktionsskizze, Formeln, Tissot, Verzerrungskarten); Themenkarten (Flächenfärbung, Legende, Diagramme, Symbole), Relief, Klimazonen, Zeitzonen, Meeresströmungen, Windgürtel, historische Grenzen, Verwaltungsgebiete aller Länder, Quiz mit Lösungsschalter, Animation | pst-geo | hhgym-base |
@@ -73,8 +73,8 @@ TEXINPUTS=/pfad/zu/tikz-hhgym//: LUAINPUTS=/pfad/zu/tikz-hhgym//: lualatex datei
 - `\hhgymset{language=auto|de|en, solutions=true|false, print=color|bw}` gilt für alle Pakete:
   `language=auto` folgt babel, `solutions` schaltet Lösungen (`\hhgymIfSolutions{mit}{ohne}`),
   `print=bw` setzt alle Farben in Graustufen.
-- 3D-Blickrichtung in allen Paketen `view={az}{el}` (Azimut und Höhe in Grad); tikz-solids und
-  tikz-descriptive geben sie als `viewdir={az, 90-el}` an luadraw weiter.
+- 3D-Blickrichtung in allen Paketen `view={az}{el}` (Azimut und Höhe in Grad); tikz-solids
+  gibt sie als `viewdir={az, 90-el}` an luadraw weiter.
 - Verdeckte Linien tragen zusätzlich den gemeinsamen Stil `hhgym hidden` (zunächst leer):
   `\tikzset{hhgym hidden/.style={densely dotted}}` ändert sie in allen Paketen.
 
@@ -83,7 +83,7 @@ TEXINPUTS=/pfad/zu/tikz-hhgym//: LUAINPUTS=/pfad/zu/tikz-hhgym//: lualatex datei
 - TikZ/pgf.
 - Der Ordner `hhgym-base` (in diesem Repository): Alle Pakete bauen darauf auf; wer ein Paket
   einzeln weitergibt, gibt `hhgym-base` mit.
-- tikz-solids und tikz-descriptive brauchen
+- tikz-solids braucht
   [luadraw](https://github.com/pfradin/luadraw) und LuaLaTeX.
 - Dokumentationen: Klasse `tkz-doc` und `hhgym-doc` (in diesem Repository).
 

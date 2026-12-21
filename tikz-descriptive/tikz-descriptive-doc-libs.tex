@@ -1,0 +1,946 @@
+% Gemeinsamer Text (de/en): die Bibliotheken von tikz-descriptive.
+% Wird von tikz-descriptive-doc-body.tex eingelesen.
+
+%======================================================================
+\section{\de{Bibliotheken}\en{Libraries}}\label{sec:libs}
+
+\hhgymMacroSection{usetikzdescriptivelibrary}
+\begin{NewMacroBox}{usetikzdescriptivelibrary}{\marg{\de{Liste}\en{list}}}
+\de{Lädt Bibliotheken in der Präambel. Dieselben Namen gehen auch als Paketoptionen, siehe Beispiel.}
+\en{Loads libraries in the preamble. The same names also work as package options, see the example.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\texttt{cut}}{\ref{sec:cut}}{\de{Durchdringung, Bohrung, Schnitt, wahre Gestalt, Abwicklung}\en{interpenetration, drilling, section, true shape, development}}
+\TAline{\texttt{monge}}{\ref{sec:monge}}{\de{Spuren, Deckgeraden, Drehung, Umklappung, Schatten in Rissen}\en{traces, coincident lines, rotation, rabatment, shadows in views}}
+\TAline{\texttt{dimension}}{\ref{sec:dimension}}{\de{Bemaßung, Mittellinien, Schnittverlauf}\en{dimensions, centre lines, section line}}
+\TAline{\texttt{perspective}}{\ref{sec:methods}}{\de{Verfahren der Zentralprojektion, Spiegelung}\en{methods of central projection, reflection}}
+\TAline{\texttt{terrain}}{\ref{sec:terrain}}{\de{Gelände, Erdbau, Dächer, Gauben (lädt \texttt{cut})}\en{terrain, earthwork, roofs, dormers (loads \texttt{cut})}}
+\TAline{\texttt{worksheet}}{\ref{sec:worksheet}}{\de{Würfelgebäude, Zuordnungsblätter, Vorlagen}\en{cube buildings, matching sheets, templates}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\usepackage{tikz-descriptive}
+\usetikzdescriptivelibrary{cut,monge,dimension}
+% oder/or: \usepackage[cut,monge,dimension]{tikz-descriptive}
+\end{tkzltxexample}
+
+%======================================================================
+\section{\de{Schnitte, Durchdringungen, Abwicklungen (\texttt{cut})}\en{Sections, interpenetrations, developments (\texttt{cut})}}\label{sec:cut}
+
+\hhgymMacroSection{dgBoolean}
+\begin{NewMacroBox}{dgBoolean}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verknüpfung}\en{operation}}\marg{\de{Körper}\en{solids}}}
+\de{Verknüpft Körper zu einem neuen, der die alten ersetzt. Die Durchdringungskurve wird als eigene Kante gezeichnet (Stil \texttt{dg intersection curve}); die Sichtbarkeit gilt für den Ergebniskörper.}
+\en{Combines solids into a new one that replaces them. The intersection curve is drawn as an edge of its own (style \texttt{dg intersection curve}); visibility refers to the resulting solid.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Verknüpfung}\en{operation}}{union}{\de{\texttt{union} oder \texttt{interpenetration}, \texttt{difference} (erster minus alle weiteren), \texttt{intersection}}\en{\texttt{union} or \texttt{interpenetration}, \texttt{difference} (first minus all others), \texttt{intersection}}}
+\TAline{\de{Körper}\en{solids}}{A,B}{\de{Namen (Option \texttt{name} von \cs{dgSolid})}\en{names (option \texttt{name} of \cs{dgSolid})}}
+\midrule
+\OptHead
+\TOline{name}{\de{erster}\en{first}}{\de{Name des Ergebnisses}\en{name of the result}}
+\TOline{fill}{---}{\de{Farbe des ganzen Ergebnisses (sonst behält jede Fläche ihre Farbe)}\en{colour of the whole result (otherwise every face keeps its colour)}}
+\TOline{keep}{false}{\de{die Ausgangskörper stehen lassen}\en{keep the original solids}}
+\TOline{curve style}{---}{\de{zusätzlicher Stil der Durchdringungskurve}\en{extra style of the intersection curve}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein Rohrabzweig (zwei Zylinder) und die Durchdringung einer Pyramide mit einem Prisma:}
+\en{A pipe branch (two cylinders) and a pyramid penetrated by a prism:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=orthographic, view={-50}{25}, scale=0.8]
+  \dgSolid[name=A, r=1, h=4, rotate y=90, at={-2,0,0}, fill=cyan!30]{cylinder}
+  \dgSolid[name=B, r=0.7, h=2.2, fill=orange!40]{cylinder}
+  \dgBoolean{union}{A,B}
+\end{dgscene}\quad
+\begin{dgscene}[projection=multiview, views={front,top}, scale=0.8]
+  \dgSolid[name=P, n=4, r=1.6, h=3, phase=20]{pyramid}
+  \dgSolid[name=Q, n=3, r=0.6, h=4, rotate y=90, at={-2,0,1}]{prism}
+  \dgBoolean[curve style=red]{interpenetration}{P,Q}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgDrill}
+\begin{NewMacroBox}{dgDrill}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Bohrt ein Loch in einen Körper, durchgehend oder als Sackloch.}
+\en{Drills a hole into a solid, all the way through or as a blind hole.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name des Körpers}\en{name of the solid}}
+\midrule
+\OptHead
+\TOline{r}{0.5}{\de{Radius (beim Vieleck: Umkreis)}\en{radius (polygon: circumscribed circle)}}
+\TOline{at}{\{0,0,0\}}{\de{Punkt auf der Bohrachse; beim Sackloch die Bohrstelle an der Oberfläche}\en{point on the axis; for a blind hole the place on the surface}}
+\TOline{axis}{z}{\de{\texttt{x}, \texttt{y}, \texttt{z} oder ein Vektor \texttt{\{a,b,c\}}}\en{\texttt{x}, \texttt{y}, \texttt{z} or a vector \texttt{\{a,b,c\}}}}
+\TOline{depth}{---}{\de{Tiefe des Sacklochs; ohne Angabe durchgehend}\en{depth of the blind hole; through hole if missing}}
+\TOline{shape, sides}{---}{\de{\texttt{shape=square} oder \texttt{sides=6}: eckiges Loch}\en{\texttt{shape=square} or \texttt{sides=6}: polygonal hole}}
+\TOline{n}{48}{\de{Facetten der Bohrung}\en{facets of the hole}}
+\TOline{name}{---}{\de{Name der Bohrung, z.\,B. für \cs{dgDiameter}}\en{name of the hole, e.\,g. for \cs{dgDiameter}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[shading]
+  \dgSolid[a=3, b=2.4, c=2, name=Q, fill=cyan!30]{cuboid}
+  \dgDrill[r=0.6, at={1.5,1.2,0}]{Q}
+  \dgDrill[r=0.4, axis=x, at={0,1.2,1}]{Q}
+\end{dgscene}\quad
+\begin{dgscene}[projection=multiview, views={front,top}, scale=0.8]
+  \dgSolid[a=3, b=2.4, c=2, name=Q]{cuboid}
+  \dgDrill[r=0.6, at={0.8,1.2,2}, depth=1.2]{Q}
+  \dgDrill[r=0.5, at={2.2,1.2,2}, sides=6]{Q}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgCut}
+\begin{NewMacroBox}{dgCut}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Schneidet einen Körper mit einer Ebene. Ein Teil bleibt stehen, die Schnittfläche wird geschlossen und auf Wunsch unter 45° schraffiert (DIN ISO 128); ein zweiter Körper bekommt von selbst die Gegenrichtung. \cs{dgValue}\texttt{\{section area\}\{Q\}} gibt den Flächeninhalt.}
+\en{Cuts a solid with a plane. One part remains, the section is closed and hatched at 45° on request (DIN ISO 128); a second solid automatically gets the opposite direction. \cs{dgValue}\texttt{\{section area\}\{Q\}} gives the area.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name des Körpers}\en{name of the solid}}
+\midrule
+\OptHead
+\TOline{x, y, z}{---}{\de{achsenparallele Ebene, z.\,B. \texttt{y=1.2}}\en{plane parallel to the axes, e.\,g. \texttt{y=1.2}}}
+\TOline{through}{---}{\de{Ebene durch drei Punkte \texttt{\{A,B,C\}} oder \texttt{\{(0,0,1),\dots\}}}\en{plane through three points \texttt{\{A,B,C\}} or \texttt{\{(0,0,1),\dots\}}}}
+\TOline{normal, point}{---}{\de{Ebene durch Normale und Punkt}\en{plane by normal and point}}
+\TOline{keep}{-}{\de{\texttt{-}/\texttt{+}: Teil mit kleineren/größeren Werten, \texttt{both}: nichts abschneiden, nur die Schnittfigur zeichnen, oder ein Punkt im bleibenden Teil}\en{\texttt{-}/\texttt{+}: part with smaller/larger values, \texttt{both}: cut nothing off, only draw the section, or a point in the remaining part}}
+\TOline{hatch}{true}{\de{Schraffur (bei \texttt{keep=both} Vorgabe \texttt{false})}\en{hatching (default \texttt{false} for \texttt{keep=both})}}
+\TOline{hatch angle, hatch distance, hatch style}{45, 0.16, ---}{\de{Winkel, Abstand (cm), Stil}\en{angle, distance (cm), style}}
+\TOline{section fill}{\de{Körper}\en{solid}}{\de{Farbe der Schnittfläche}\en{colour of the section}}
+\TOline{name}{---}{\de{Name der Schnittfigur}\en{name of the section}}
+\TOline{names}{---}{\de{Namen für die Ecken der Schnittfigur}\en{names for the vertices of the section}}
+\TOline{only}{---}{\de{Schnitt nur in diesem Riss zeigen, z.\,B. \texttt{only=front} (Vollschnitt im Aufriss, Grundriss ungeschnitten)}\en{show the cut only in this view, e.\,g. \texttt{only=front} (full section in the front view, uncut top view)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=cabinet]
+  \dgSolid[a=3, b=2.4, c=2, name=Q]{cuboid}
+  \dgDrill[r=0.6, at={1.5,1.2,2}, depth=1]{Q}
+  \dgCut[y=1.2, keep=+, section fill=orange!20]{Q}
+\end{dgscene}\quad
+\begin{dgscene}[scale=0.9]
+  \dgSolid[a=2.5, name=W]{cube}
+  \dgCut[through={(1.25,0,0),(2.5,0,1.25),(0,1.25,0)}, keep=both,
+    hatch, names={P,Q,R,S,T,U}]{W}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgTrueShape}
+\begin{NewMacroBox}{dgTrueShape}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schnitt}\en{section}}}
+\de{Zeichnet eine ebene Figur in wahrer Gestalt neben das Bild: die Schnittfigur eines Körpers oder ein Vieleck aus benannten Punkten.}
+\en{Draws a plane figure in true shape next to the picture: the section of a solid or a polygon of named points.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Schnitt}\en{section}}{Q}{\de{Name aus \cs{dgCut} oder Punkte \texttt{A,B,C,\dots}}\en{name from \cs{dgCut} or points \texttt{A,B,C,\dots}}}
+\midrule
+\OptHead
+\TOline{at}{\de{rechts}\en{right}}{\de{Lage links unten (Bildkoordinaten)}\en{position of the lower left corner (picture coordinates)}}
+\TOline{below, gap}{false, 1}{\de{unter statt neben das Bild; Abstand}\en{below instead of beside the picture; gap}}
+\TOline{rotate}{0}{\de{Drehung in der Zeichenebene}\en{rotation in the drawing plane}}
+\TOline{points}{---}{\de{benannte Punkte mit eintragen}\en{also mark these named points}}
+\TOline{hatch}{true}{\de{Schraffur, dazu \texttt{hatch angle}, \texttt{hatch distance}}\en{hatching, with \texttt{hatch angle}, \texttt{hatch distance}}}
+\TOline{label}{\de{wahre Gestalt}\en{true shape}}{\de{Beschriftung oder \texttt{none}}\en{label or \texttt{none}}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, scale=0.9]
+  \dgSolid[r=1, h=3, name=Z]{cylinder}
+  \dgCut[through={(-1,0,1.2),(1,0,2.6),(-1,1,1.2)}]{Z}
+  \dgTrueShape{Z}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgDevelopment}
+\begin{NewMacroBox}{dgDevelopment}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Wickelt den Mantel eines Prismas, einer Pyramide, eines Zylinders oder Kegels in die Ebene ab, auch wenn der Körper schräg geschnitten, durchbohrt oder mit einem anderen verbunden ist. \cs{dgValue}\texttt{\{development area\}\{Q\}} gibt die Mantelfläche.}
+\en{Develops the lateral surface of a prism, pyramid, cylinder or cone into the plane, also when the solid is cut obliquely, drilled or joined with another one. \cs{dgValue}\texttt{\{development area\}\{Q\}} gives the lateral area.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name des Körpers}\en{name of the solid}}
+\midrule
+\OptHead
+\TOline{of}{---}{\de{nach einer Verknüpfung: welcher Ausgangskörper abgewickelt wird}\en{after a Boolean operation: which original solid is developed}}
+\TOline{start}{1}{\de{Kante, an der aufgeschnitten wird}\en{edge where the surface is cut open}}
+\TOline{generators}{\de{12 (rund)}\en{12 (round)}}{\de{Zahl der Mantellinien}\en{number of generators}}
+\TOline{numbers}{false}{\de{Mantellinien nummerieren, auch in den Rissen}\en{number the generators, also in the views}}
+\TOline{caps}{false}{\de{Grund-, Deck- und Schnittflächen anfügen}\en{attach base, top and section}}
+\TOline{tabs, tab width}{false, 0.35}{\de{Klebelaschen}\en{glue tabs}}
+\TOline{points}{---}{\de{Punkte des Mantels mit übertragen}\en{also transfer points of the surface}}
+\TOline{at, below, gap, rotate}{---}{\de{Lage wie bei \cs{dgTrueShape}}\en{position as for \cs{dgTrueShape}}}
+\TOline{label}{\de{Abwicklung}\en{development}}{\de{Beschriftung oder \texttt{none}}\en{label or \texttt{none}}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein schräg geschnittenes Rohr und ein schräg geschnittener Kegel. Mit \texttt{projection=none} erscheint nur die Abwicklung:}
+\en{An obliquely cut pipe and an obliquely cut cone. With \texttt{projection=none} only the development appears:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, scale=0.75]
+  \dgSolid[r=1, h=3, name=Z]{cylinder}
+  \dgCut[through={(-1,0,1.2),(1,0,2.6),(-1,1,1.2)}]{Z}
+  \dgDevelopment[numbers]{Z}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=none, scale=0.9]
+  \dgSolid[r=1, h=2.5, name=K]{cone}
+  \dgCut[through={(-1,0,0.6),(1,0,1.4),(-1,1,0.6)}]{K}
+  \dgDevelopment[caps]{K}
+\end{dgscene}\quad
+\begin{dgscene}[projection=none, scale=0.7]
+  \dgSolid[a=1.5, n=5, h=2, name=P]{prism}
+  \dgDevelopment[caps, tabs]{P}
+\end{dgscene}
+\end{tkzexample}
+
+\de{Der Rohrabzweig mit den Zuschnitten für beide Rohre:}
+\en{The pipe branch with the patterns for both pipes:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front}, scale=0.65]
+  \dgSolid[name=A, r=1, h=4, rotate y=90, at={-2,0,0}]{cylinder}
+  \dgSolid[name=B, r=0.7, h=2.2]{cylinder}
+  \dgBoolean[name=T]{union}{A,B}
+  \dgDevelopment[of=B, label=B]{T}
+  \dgDevelopment[of=A, label=A]{T}
+\end{dgscene}
+\end{tkzexample}
+
+\de{Zusätzliche Körperart: \texttt{pipe} (Rohr) mit \texttt{r=1}, \texttt{ri} (innerer Radius, Vorgabe $0{,}7\,r$) und \texttt{h=2}.}
+\en{Additional kind of solid: \texttt{pipe} with \texttt{r=1}, \texttt{ri} (inner radius, default $0.7\,r$) and \texttt{h=2}.}
+
+\begin{tkzexample}[]
+\begin{dgscene}[shading, scale=0.8]
+  \dgSolid[r=1, ri=0.7, h=2, name=R, fill=gray!40]{pipe}
+  \dgSolid[r=1, at={3.4,0,1}, name=K, fill=orange!40]{sphere}
+  \dgCut[x=3.6]{K}
+\end{dgscene}\quad $A=\dgValue{section area}{K}$
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg intersection curve}, \texttt{dg cut line} & \de{Durchdringungskurve, Schnittfigur}\en{intersection curve, section}\\
+\texttt{dg hatch}, \texttt{dg true shape} & \de{Schraffur, wahre Gestalt}\en{hatching, true shape}\\
+\texttt{dg development}, \texttt{dg generator}, \texttt{dg fold edge}, \texttt{dg tab} & \de{Abwicklung, Mantellinien, Biegekanten, Laschen}\en{development, generators, fold edges, tabs}\\
+\bottomrule\end{tabularx}\end{center}
+
+%======================================================================
+\section{\de{Konstruktionen im Mehrtafelbild (\texttt{monge})}\en{Constructions in multiview drawings (\texttt{monge})}}\label{sec:monge}
+
+\de{Die Spuren und Schatten beziehen sich auf die Bildtafeln $\pi_1$ (Grundriss) und $\pi_2$ (Aufriss). Ihre Lage legen die Szenenschlüssel \texttt{pi1} (Höhe $z$) und \texttt{pi2} ($y$-Wert) fest. Mit \texttt{pi1=0, pi2=0} liegt die Rissachse genau dort, wo sich die Tafeln schneiden; Punkte vor der Aufrisstafel haben dann negatives $y$.}
+\en{Traces and shadows refer to the projection planes $\pi_1$ (top view) and $\pi_2$ (front view). The scene keys \texttt{pi1} (height $z$) and \texttt{pi2} ($y$ value) set their position. With \texttt{pi1=0, pi2=0} the folding line lies exactly where the planes meet; points in front of the vertical plane then have negative $y$.}
+
+\hhgymMacroSection{dgTracePoints}
+\begin{NewMacroBox}{dgTracePoints}{\oarg{\de{Optionen}\en{options}}\marg{A,B}}
+\de{Spurpunkte einer Geraden: Durchstoßpunkte mit Grundriss- und Aufrisstafel.}
+\en{Trace points of a line: the points where it meets the horizontal and the vertical plane.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A,B}{A,B}{\de{zwei Punkte der Geraden}\en{two points of the line}}
+\midrule
+\OptHead
+\TOline{names}{\{H,V\}}{\de{Namen für ersten und zweiten Spurpunkt (\texttt{-} lässt einen weg)}\en{names of the horizontal and vertical trace (\texttt{-} skips one)}}
+\TOline{extend}{true}{\de{Gerade bis zu den Spurpunkten verlängern}\en{extend the line to the trace points}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,2.4} \dgPoint{B}{2,-2,1} \dgLine[label=g]{A,B}
+  \dgTracePoints{A,B} \dgProjector{A,B,H,V}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgTraceLines}
+\begin{NewMacroBox}{dgTraceLines}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C}}
+\de{Spurgeraden einer Ebene mit ihrem Schnittpunkt auf der Rissachse.}
+\en{Trace lines of a plane with their common point on the folding line.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A,B,C}{A,B,C}{\de{drei Punkte der Ebene}\en{three points of the plane}}
+\midrule
+\OptHead
+\TOline{names}{\{e\_1,e\_2\}}{\de{Namen; ein dritter benennt den Achsenpunkt}\en{names; a third one names the point on the folding line}}
+\TOline{margin}{0.5}{\de{Überstand über die Zeichnung}\en{extension beyond the drawing}}
+\TOline{reach}{3}{\de{wie weit der Achsenpunkt höchstens entfernt sein darf (Vielfaches der Bildbreite)}\en{how far away the point on the folding line may be (multiple of the picture width)}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,1} \dgPoint{B}{2,-2.4,0.6} \dgPoint{C}{1.5,-0.5,2}
+  \dgPolygon{A,B,C} \dgTraceLines{A,B,C}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgCoverLine}
+\begin{NewMacroBox}{dgCoverLine}{\oarg{\de{Optionen}\en{options}}\marg{P,Q}\marg{A,B,C}}
+\de{Schnittpunkt Gerade--Ebene mit dem Deckgeradenverfahren. Die Deckgerade $s$ der Ebene fällt in einem Riss mit der Geraden zusammen; im anderen schneidet sie die Gerade im gesuchten Punkt. Die drei Teile (Deckgerade, Schnittpunkt, Sichtbarkeit) belegen drei aufeinanderfolgende Schritte (\cs{dgStep}).}
+\en{Intersection of line and plane by the coincident-line method. The line $s$ of the plane coincides with the given line in one view; in the other view it meets it in the wanted point. The three parts (line $s$, intersection, visibility) occupy three consecutive steps (\cs{dgStep}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P,Q}{P,Q}{\de{Punkte der Geraden}\en{points of the line}}
+\TAline{A,B,C}{A,B,C}{\de{Dreieck der Ebene}\en{triangle of the plane}}
+\midrule
+\OptHead
+\TOline{view}{front}{\de{Riss, in dem sich die Geraden decken (\texttt{front} oder \texttt{top})}\en{view in which the lines coincide (\texttt{front} or \texttt{top})}}
+\TOline{names}{\{1,2,S\}}{\de{Hilfspunkte und Schnittpunkt}\en{auxiliary points and intersection}}
+\TOline{label}{s}{\de{Name der Deckgeraden}\en{name of the coincident line}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,1} \dgPoint{B}{3,-2.4,0.6} \dgPoint{C}{1.5,-0.5,2.4}
+  \dgPolygon{A,B,C}
+  \dgPoint{P}{0,-2,2.2} \dgPoint{Q}{3,-0.6,0.9}
+  \dgLine[label=g, label at=0.05]{P,Q}
+  \dgCoverLine{P,Q}{A,B,C}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgRotate}
+\begin{NewMacroBox}{dgRotate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Dreht Punkte um eine Achse, wahlweise bis die Strecke parallel zu einer Bildtafel liegt. Der Drehwinkel steht danach in \cs{dgValue}\texttt{\{rotation angle\}\{\}}.}
+\en{Rotates points about an axis, optionally until the segment is parallel to a projection plane. Afterwards \cs{dgValue}\texttt{\{rotation angle\}\{\}} holds the angle.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B}{\de{Punkte, als Streckenzug verbunden}\en{points, connected as a path}}
+\midrule
+\OptHead
+\TOline{axis}{z}{\de{Richtung der Achse: \texttt{x}, \texttt{y}, \texttt{z}}\en{direction of the axis: \texttt{x}, \texttt{y}, \texttt{z}}}
+\TOline{at}{\de{1. Punkt}\en{1st point}}{\de{Punkt auf der Achse}\en{point on the axis}}
+\TOline{angle}{---}{\de{fester Winkel in Grad}\en{fixed angle in degrees}}
+\TOline{to}{frontal}{\de{sonst: drehen bis \texttt{frontal} (parallel zu $\pi_2$) oder \texttt{horizontal}}\en{otherwise: rotate until \texttt{frontal} (parallel to $\pi_2$) or \texttt{horizontal}}}
+\TOline{names}{\{A0,B0\}}{\de{Namen der gedrehten Punkte}\en{names of the rotated points}}
+\TOline{arcs, draw}{true}{\de{Drehbögen, gedrehte Strecke zeichnen}\en{draw arcs, rotated segment}}
+\TOline{label}{---}{\de{Name der gedrehten Strecke}\en{name of the rotated segment}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,0.5} \dgPoint{B}{2,-2.4,2} \dgLine{A,B}
+  \dgRotate[at=A, to=frontal, label=\ell]{A,B}
+  \dgProjector{B0,A,B}
+\end{dgscene}\quad $\varphi=\dgValue[precision=1]{rotation angle}{}$°
+\end{tkzexample}
+
+\hhgymMacroSection{dgRabatment}
+\begin{NewMacroBox}{dgRabatment}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Klappt eine Ebene um eine Höhen- oder Frontlinie parallel zur Bildtafel; das Vieleck erscheint in wahrer Größe.}
+\en{Folds a plane about a horizontal or frontal line parallel to the projection plane; the polygon appears in true size.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B,C}{\de{Ecken eines ebenen Vielecks}\en{vertices of a plane polygon}}
+\midrule
+\OptHead
+\TOline{hinge}{horizontal}{\de{Drehachse: Höhenlinie, \texttt{frontal} (Frontlinie) oder zwei Punkte \texttt{\{A,B\}}}\en{hinge: horizontal line, \texttt{frontal} line or two points \texttt{\{A,B\}}}}
+\TOline{through}{\de{1. Punkt}\en{1st point}}{\de{Punkt auf der Achse}\en{point on the hinge}}
+\TOline{side}{1}{\de{\texttt{-1}: auf die andere Seite klappen}\en{\texttt{-1}: fold to the other side}}
+\TOline{view}{top}{\de{Riss bei Achse aus zwei Punkten (\texttt{front} oder \texttt{top})}\en{view for a hinge through two points (\texttt{front} or \texttt{top})}}
+\TOline{names}{\{A0,\dots\}}{\de{Namen der umgeklappten Punkte}\en{names of the folded points}}
+\TOline{arcs, label}{true, h/f}{\de{Bögen bzw. Lote, Name der Achse}\en{arcs or perpendiculars, name of the hinge}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1.5,1} \dgPoint{B}{3,-2.4,0.6} \dgPoint{C}{1.5,-0.5,2.4}
+  \dgPolygon{A,B,C} \dgRabatment{A,B,C}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgTrueLength}
+\begin{NewMacroBox}{dgTrueLength}{\oarg{\de{Optionen}\en{options}}\marg{A,B}}
+\de{Wahre Länge einer Strecke mit dem Differenzdreieck oder durch Drehen; der Wert steht in \cs{dgValue}\texttt{\{true length\}\{\}}.}
+\en{True length of a segment by the difference triangle or by rotation; the value is in \cs{dgValue}\texttt{\{true length\}\{\}}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A,B}{A,B}{\de{Endpunkte}\en{end points}}
+\midrule
+\OptHead
+\TOline{method}{triangle}{\de{\texttt{triangle} oder \texttt{rotation}}\en{\texttt{triangle} or \texttt{rotation}}}
+\TOline{view}{top}{\de{Riss, an den das Dreieck gelegt wird}\en{view to which the triangle is attached}}
+\TOline{side}{1}{\de{\texttt{-1}: andere Seite}\en{\texttt{-1}: other side}}
+\TOline{label}{\cs{ell}}{\de{Name der wahren Länge}\en{name of the true length}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,0.5} \dgPoint{B}{2,-2.4,2} \dgLine{A,B}
+  \dgTrueLength{A,B}
+\end{dgscene}\quad $\ell=\dgValue{true length}{}$
+\end{tkzexample}
+
+\hhgymMacroSection{dgShadowLine}
+\begin{NewMacroBox}{dgShadowLine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Schlagschatten einer Strecke oder eines Streckenzugs auf Boden, Wand und alle Körper, mit Knicken an den Kanten. Braucht die Szenenoption \texttt{shadows}.}
+\en{Cast shadow of a segment or path on ground, wall and all solids, with breaks at the edges. Needs the scene option \texttt{shadows}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B}{\de{zwei oder mehr Punkte}\en{two or more points}}
+\midrule
+\OptHead
+\TOline{cycle}{false}{\de{Streckenzug schließen}\en{close the path}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[shadows, light={1,0.6,-1}, scale=0.9]
+  \dgSolid[a=2, b=2, c=1, fill=cyan!20]{cuboid}
+  \dgSolid[a=1, b=1, c=2, at={2.5,1,0}, fill=yellow!40]{cuboid}
+  \dgPoint{A}{-1,0.4,0} \dgPoint{B}{-1,0.4,3} \dgLine{A,B}
+  \dgShadowLine{A,B}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgShadowConstruction}
+\begin{NewMacroBox}{dgShadowConstruction}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Konstruiert die Schatten von Punkten in Grund- und Aufriss: Risse des Lichtstrahls, Spurpunkt, Ordnungslinie. Das Licht ist das der Szene (Vorgabe hier \texttt{\{1,1,-1\}}, also 45° in beiden Rissen).}
+\en{Constructs the shadows of points in top and front view: images of the light ray, trace point, projector. The light is that of the scene (default here \texttt{\{1,1,-1\}}, i.\,e. 45° in both views).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B}{\de{benannte Punkte}\en{named points}}
+\midrule
+\OptHead
+\TOline{names}{---}{\de{Namen der Schattenpunkte}\en{names of the shadow points}}
+\TOline{auxiliary}{false}{\de{auch den Hilfsschatten auf der anderen Tafel (Knickpunkt)}\en{also the auxiliary shadow on the other plane (break point)}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1.5,1} \dgPoint{B}{1,-0.6,2.6} \dgLine{A,B}
+  \dgShadowConstruction[auxiliary]{A,B}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg trace}, \texttt{dg trace point}, \texttt{dg extension} & \de{Spuren, Verlängerung}\en{traces, extension}\\
+\texttt{dg cover line}, \texttt{dg cover point} & \de{Deckgerade}\en{coincident line}\\
+\texttt{dg rotated line}, \texttt{dg rotated point}, \texttt{dg rotation arc}, \texttt{dg hinge} & \de{Drehung und Umklappung}\en{rotation and rabatment}\\
+\texttt{dg shadow line}, \texttt{dg light image} & \de{Schatten einer Strecke, Risse des Lichtstrahls}\en{shadow of a segment, images of the light ray}\\
+\bottomrule\end{tabularx}\end{center}
+
+%======================================================================
+\section{\de{Bemaßung (\texttt{dimension})}\en{Dimensioning (\texttt{dimension})}}\label{sec:dimension}
+
+\de{Maße, Mittellinien und Schnittverlauf nach DIN~406 bzw. DIN ISO 128/129. Die Maßzahl wird aus den räumlichen Punkten berechnet und mit \texttt{dimension factor} (Szenenschlüssel, Vorgabe 10: Zentimeter zu Millimeter) malgenommen. Pfeilspitze, Zahl und Zeichen stehen in \cs{dgDimArrow}, \cs{dgDimText}\marg{Zahl}, \cs{dgDiameterSign} und \cs{dgRadiusSign} und lassen sich mit \cs{renewcommand} ändern.}
+\en{Dimensions, centre lines and section line according to DIN~406 and DIN ISO 128/129. The value is computed from the points in space and multiplied by \texttt{dimension factor} (scene key, default 10: centimetres to millimetres). Arrow tip, number and signs live in \cs{dgDimArrow}, \cs{dgDimText}\marg{number}, \cs{dgDiameterSign} and \cs{dgRadiusSign} and can be changed with \cs{renewcommand}.}
+
+\hhgymMacroSection{dgDimension}
+\begin{NewMacroBox}{dgDimension}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Längenmaß zwischen zwei Punkten, bei mehreren Punkten als Maßkette.}
+\en{Linear dimension between two points, a chain for more points.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B}{\de{zwei oder mehr Punkte}\en{two or more points}}
+\midrule
+\OptHead
+\TOline{view}{front}{\de{Riss (\texttt{front}, \texttt{top}, \texttt{left}, Nummer)}\en{view (\texttt{front}, \texttt{top}, \texttt{left}, number)}}
+\TOline{offset}{\de{auto}\en{auto}}{\de{Abstand der Maßlinie (cm); negativ: andere Seite}\en{distance of the dimension line (cm); negative: other side}}
+\TOline{direction}{aligned}{\de{\texttt{aligned}, \texttt{horizontal}, \texttt{vertical}}\en{\texttt{aligned}, \texttt{horizontal}, \texttt{vertical}}}
+\TOline{baseline}{false}{\de{Bezugsbemaßung statt Kette}\en{baseline dimensioning instead of a chain}}
+\TOline{along}{---}{\de{in räumlichen Bildern: Richtung der Maßhilfslinien (\texttt{x}, \texttt{y}, \texttt{z}, Vektor)}\en{in pictorial views: direction of the extension lines (\texttt{x}, \texttt{y}, \texttt{z}, vector)}}
+\TOline{text}{---}{\de{eigener Text statt der berechneten Zahl}\en{own text instead of the computed number}}
+\TOline{text at}{0.5}{\de{Lage der Zahl auf der Maßlinie}\en{position of the number on the dimension line}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=front, labels=false]
+  \dgSolid[a=4, b=1, c=2]{cuboid}
+  \dgDimension[direction=horizontal]{(0,0,0),(1,0,0),(2.5,0,0),(4,0,0)}
+  \dgDimension{(4,0,0),(4,0,2)}
+\end{dgscene}\qquad
+\begin{dgscene}[labels=false]
+  \dgSolid[a=3, b=2, c=1.5, names={A,B,C,D,E,F,G,H}]{cuboid}
+  \dgDimension{A,B} \dgDimension{B,C} \dgDimension[along=y]{C,G}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgDiameter}
+\begin{NewMacroBox}{dgDiameter}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Durchmesser eines runden Körpers oder einer Bohrung. Wo der Kreis als Rechteck erscheint, wird das Maß an die Mantellinien gesetzt. \cs{dgRadius} arbeitet genauso mit dem Radius.}
+\en{Diameter of a round solid or a hole. Where the circle appears as a rectangle the dimension is attached to the outlines. \cs{dgRadius} works alike with the radius.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{b}{\de{Name eines Zylinders, Kegels, einer Kugel, einer Bohrung oder ein Mittelpunkt (mit \texttt{r})}\en{name of a cylinder, cone, sphere, hole, or a centre point (with \texttt{r})}}
+\midrule
+\OptHead
+\TOline{view}{top}{\de{Riss (\texttt{front}, \texttt{top}, \texttt{left}, Nummer)}\en{view (\texttt{front}, \texttt{top}, \texttt{left}, number)}}
+\TOline{angle}{45}{\de{Richtung der Maßlinie im Kreis}\en{direction of the dimension line in the circle}}
+\TOline{r}{---}{\de{Radius, wenn nur ein Punkt gegeben ist}\en{radius if only a point is given}}
+\TOline{inside}{\de{auto}\en{auto}}{\de{Zahl innen oder außen}\en{number inside or outside}}
+\TOline{offset, top}{0.8, false}{\de{Abstand am Rechteck, oben statt unten}\en{distance at the rectangle, above instead of below}}
+\TOline{text}{---}{\de{eigener Text statt der berechneten Zahl}\en{own text instead of the computed number}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{dgRadius}
+\begin{NewMacroBox}{dgRadius}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Radius, mit denselben Optionen wie \cs{dgDiameter}.}\en{Radius, with the same options as \cs{dgDiameter}.}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, labels=false, gap=2]
+  \dgSolid[r=1.2, h=1.6, name=Z]{cylinder}
+  \dgDrill[r=0.5, name=b]{Z}
+  \dgDiameter[view=front]{Z} \dgRadius[view=top, angle=30]{Z}
+  \dgDiameter[view=top, angle=135]{b}
+  \dgCenterLines{Z}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgAngle}
+\begin{NewMacroBox}{dgAngle}{\oarg{\de{Optionen}\en{options}}\marg{A,S,B}}
+\de{Winkelmaß mit Bogen.}
+\en{Angular dimension with arc.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A,S,B}{E,F,A}{\de{Scheitel in der Mitte}\en{vertex in the middle}}
+\midrule
+\OptHead
+\TOline{view}{front}{\de{Riss (\texttt{front}, \texttt{top}, \texttt{left}, Nummer)}\en{view (\texttt{front}, \texttt{top}, \texttt{left}, number)}}
+\TOline{r}{0.7}{\de{Radius des Maßbogens}\en{radius of the arc}}
+\TOline{text}{---}{\de{eigener Text statt der berechneten Zahl}\en{own text instead of the computed number}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=front, labels=false]
+  \dgSolid[a=3, b=1, c=2, names={A,B,C,D,E,F}]{wedge}
+  \dgAngle[r=1]{(3,0,0),(0,0,2),(0,0,0)}
+  \dgAngle[r=1]{(0,0,0),(3,0,0),(0,0,2)}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgCenterLine}
+\begin{NewMacroBox}{dgCenterLine}{\oarg{\de{Optionen}\en{options}}\marg{A,B}}
+\de{Eine Mittellinie durch zwei Punkte. \cs{dgCenterLines}\marg{Körper} zeichnet alle Achsen und Mittenkreuze eines Körpers mit seinen Bohrungen (\texttt{all}: aller runden Körper) in jedem Riss.}
+\en{A centre line through two points. \cs{dgCenterLines}\marg{solid} draws all axes and centre marks of a solid with its holes (\texttt{all}: of all round solids) in every view.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A,B}{A,B}{\de{Punkte der Achse}\en{points of the axis}}
+\midrule
+\OptHead
+\TOline{extend}{0.3}{\de{Überstand (cm)}\en{extension (cm)}}
+\TOline{view}{\de{alle}\en{all}}{\de{nur in diesem Riss}\en{only in this view}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{dgCenterLines}
+\begin{NewMacroBox}{dgCenterLines}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Alle Mittellinien eines Körpers; Optionen \texttt{views}, \texttt{extend}, \texttt{style}.}\en{All centre lines of a solid; options \texttt{views}, \texttt{extend}, \texttt{style}.}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, labels=false,
+    scale=0.8]
+  \dgSolid[a=4, b=2, c=1.2, name=Q]{cuboid}
+  \dgDrill[r=0.5, at={1,1,0}]{Q} \dgDrill[r=0.5, at={3,1,0}]{Q}
+  \dgCenterLines{Q}
+  \dgCenterLine[view=top]{(0,1,0),(4,1,0)}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgSectionLine}
+\begin{NewMacroBox}{dgSectionLine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Schnittverlauf mit dicken Enden, Pfeilen in Blickrichtung und Buchstaben; der Schnitt bekommt die Überschrift \mbox{A--A}. Mehr als zwei Punkte ergeben einen geknickten Verlauf.}
+\en{Section line with thick ends, arrows in viewing direction and letters; the section gets the heading \mbox{A--A}. More than two points give an offset section line.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{P,Q}{\de{Verlauf der Schnittebene}\en{course of the cutting plane}}
+\midrule
+\OptHead
+\TOline{view}{top}{\de{Riss mit dem Schnittverlauf}\en{view with the section line}}
+\TOline{label}{A}{\de{Buchstabe}\en{letter}}
+\TOline{side}{1}{\de{\texttt{-1}: andere Blickrichtung}\en{\texttt{-1}: opposite viewing direction}}
+\TOline{title view}{front}{\de{Riss mit der Überschrift}\en{view with the heading}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein vollständig bemaßtes Werkstück im Vollschnitt:}
+\en{A completely dimensioned work piece in full section:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, labels=false,
+    gap=1.6]
+  \dgSolid[a=4, b=2.4, c=1.5, name=Q, names={A,B,C,D,E,F,G,H}]{cuboid}
+  \dgDrill[r=0.6, at={1.2,1.2,0}, name=b]{Q}
+  \dgDrill[r=0.3, at={3.2,1.2,1.5}, depth=1, name=c]{Q}
+  \dgCut[y=1.2, keep=+, only=front]{Q}
+  \dgDimension{A,B} \dgDimension{A,E} \dgDimension[view=top]{B,C}
+  \dgDiameter[view=top]{b} \dgDiameter[view=top]{c}
+  \dgCenterLines{Q}
+  \dgSectionLine{(-0.5,1.2,0),(4.5,1.2,0)}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg dimension}, \texttt{dg extension line}, \texttt{dg dimension text} & \de{Maßlinie, Maßhilfslinie, Maßzahl}\en{dimension line, extension line, number}\\
+\texttt{dg center line} & \de{Mittellinie}\en{centre line}\\
+\texttt{dg cutting line}, \texttt{dg cutting end}, \texttt{dg section label} & \de{Schnittverlauf}\en{section line}\\
+\bottomrule\end{tabularx}\end{center}
+
+%======================================================================
+\section{\de{Verfahren der Zentralprojektion (\texttt{perspective})}\en{Methods of central projection (\texttt{perspective})}}\label{sec:methods}
+
+\hhgymMacroSection{dgPerspective}
+\begin{NewMacroBox}{dgPerspective}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Zeichnet zu einem Körper die Konstruktion seiner Perspektive mit Grundriss, Bildtafel und Auge. Die Teile belegen fünf Schritte: Grundriss mit Auge, Fluchtpunkte (beim Durchschnittverfahren der Seitenriss), Spurpunkte mit wahren Höhen bzw. Messpunkte, Linien zu den Fluchtpunkten, Sehstrahlen. Die Bildtafel muss lotrecht stehen (\texttt{vertical picture}, Vorgabe).}
+\en{Draws the construction of the perspective of a solid with plan, picture plane and eye. The parts occupy five steps: plan with eye, vanishing points (side view for the intersection method), trace points with true heights or measuring points, lines to the vanishing points, sight rays. The picture plane must be vertical (\texttt{vertical picture}, default).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name des Körpers}\en{name of the solid}}
+\midrule
+\OptHead
+\TOline{method}{architect}{\de{\texttt{architect} (Architektenverfahren), \texttt{intersection} (Durchschnittverfahren), \texttt{measuring} (Messpunktverfahren)}\en{\texttt{architect} (architect's method), \texttt{intersection} (intersection method), \texttt{measuring} (measuring points)}}
+\TOline{points}{\de{auto}\en{auto}}{\de{nur diese Punkte konstruieren}\en{construct only these points}}
+\TOline{gap}{1}{\de{Abstand zwischen Bild und Grundriss}\en{gap between picture and plan}}
+\TOline{plan at}{---}{\de{Höhe der Bildtafelspur in der Zeichnung}\en{height of the picture plane trace in the drawing}}
+\TOline{solution}{---}{\de{nur mit Lösung zeigen}\en{show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Das Architektenverfahren:}
+\en{The architect's method:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=perspective, eye={1,-7,3}, target={1,0,0},
+    distance=5, scale=0.6]
+  \dgSolid[a=2.4, b=2, c=1.6, rotate=35, at={0.5,0,0}, name=Q]{cuboid}
+  \dgPerspective{Q}
+\end{dgscene}
+\end{tkzexample}
+
+\de{Das Durchschnittverfahren und das Messpunktverfahren für denselben Quader:}
+\en{The intersection method and the measuring point method for the same cuboid:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=perspective, eye={1,-7,3}, target={1,0,0},
+    distance=5, scale=0.6]
+  \dgSolid[a=2.4, b=2, c=1.6, rotate=35, at={0.5,0,0}, name=Q]{cuboid}
+  \dgPerspective[method=intersection]{Q}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=perspective, eye={1,-7,3}, target={1,0,0},
+    distance=5, scale=0.6]
+  \dgSolid[a=2.4, b=2, c=1.6, rotate=35, at={0.5,0,0}, name=Q]{cuboid}
+  \dgPerspective[method=measuring]{Q}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgMirror}
+\begin{NewMacroBox}{dgMirror}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ebene}\en{plane}}}
+\de{Spiegelt die Szene an einer Ebene: Wasserfläche, Wandspiegel. Das Spiegelbild erscheint nur innerhalb des Spiegels und nur für Punkte vor ihm.}
+\en{Reflects the scene in a plane: water surface, wall mirror. The image appears only inside the mirror and only for points in front of it.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ebene}\en{plane}}{z=0}{\de{\texttt{x=}, \texttt{y=}, \texttt{z=} (unbegrenzt) oder die Ecken des Spiegels}\en{\texttt{x=}, \texttt{y=}, \texttt{z=} (unbounded) or the vertices of the mirror}}
+\midrule
+\OptHead
+\TOline{of}{\de{alle}\en{all}}{\de{nur diese Körper spiegeln}\en{reflect only these solids}}
+\TOline{points}{---}{\de{für diese Punkte Lot, Fußpunkt und Spiegelpunkt zeichnen}\en{draw perpendicular, foot and mirror point for these points}}
+\TOline{window}{---}{\de{Rand für \texttt{z=0} usw.}\en{boundary for \texttt{z=0} etc.}}
+\TOline{edges, hidden}{true, false}{\de{Rahmen; verdeckte Kanten im Spiegelbild}\en{frame; hidden edges in the reflection}}
+\TOline{reflection style}{---}{\de{zusätzlicher Stil (Vorgabe \texttt{dg reflection}: Deckkraft 0{,}45)}\en{extra style (default \texttt{dg reflection}: opacity 0.45)}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=perspective, eye={2,-8,2.5}, distance=6, scale=0.9]
+  \dgSolid[a=3, b=2, h=1.5, fill=orange!30]{house}
+  \dgMirror{z=0}
+\end{dgscene}\quad
+\begin{dgscene}[projection=perspective, eye={-4,-7,2.5}, distance=7, scale=0.8]
+  \dgSolid[a=1, b=1, c=1.5, fill=orange!30, names={-,-,-,-,E}]{cuboid}
+  \dgMirror[points=E]{(3,-1,0),(3,3,0),(3,3,2.5),(3,-1,2.5)}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg plan}, \texttt{dg picture plane}, \texttt{dg sight ray} & \de{Grundriss, Bildtafel, Sehstrahlen}\en{plan, picture plane, sight rays}\\
+\texttt{dg true height}, \texttt{dg measuring line} & \de{wahre Höhen, Messlinien}\en{true heights, measuring lines}\\
+\texttt{dg mirror}, \texttt{dg mirror edge}, \texttt{dg reflection} & \de{Spiegel, Rahmen, Spiegelbild}\en{mirror, frame, reflection}\\
+\bottomrule\end{tabularx}\end{center}
+
+%======================================================================
+\section{\de{Gelände, Erdbau, Dächer (\texttt{terrain})}\en{Terrain, earthwork, roofs (\texttt{terrain})}}\label{sec:terrain}
+
+\hhgymMacroSection{dgTerrainFunction}
+\begin{NewMacroBox}{dgTerrainFunction}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Gelände aus einer Funktion $z=f(x,y)$: Höhenlinien in der kotierten Projektion, Grundlage für die folgenden Befehle. Winkel in Grad. Gelände aus gezeichneten Höhenlinien (\cs{dgTerrain}) wird für die Fläche glatt interpoliert; einzelne Höhenpunkte ergänzt dort der Schlüssel \texttt{spots=\{(x,y,z) \dots\}}.}
+\en{Terrain from a function $z=f(x,y)$: contour lines in the cotated projection, basis for the following commands. Angles in degrees. Terrain given by contour lines (\cs{dgTerrain}) is interpolated smoothly for the surface; the key \texttt{spots=\{(x,y,z) \dots\}} adds single spot heights there.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Term}\en{expression}}{2+0.3*x}{\de{Ausdruck in \texttt{x} und \texttt{y}}\en{expression in \texttt{x} and \texttt{y}}}
+\midrule
+\OptHead
+\TOline{domain}{\{0,0,8,6\}}{\de{Gebiet \texttt{\{x0,y0,x1,y1\}}}\en{domain \texttt{\{x0,y0,x1,y1\}}}}
+\TOline{step}{1}{\de{Abstand der Höhenlinien}\en{contour interval}}
+\TOline{samples}{50}{\de{Raster für die Höhenlinien}\en{grid for the contours}}
+\TOline{name}{terrain}{\de{Name}\en{name}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{dgTerrainSurface}
+\begin{NewMacroBox}{dgTerrainSurface}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet das Gelände als Fläche im Raum (nicht in der kotierten Projektion), mit Höhenlinien und wahlweise als Block. \cs{dgValue}\texttt{\{terrain height\}\{x,y\}} gibt die Höhe an einer Stelle.}
+\en{Draws the terrain as a surface in space (not in the cotated projection), with contour lines and optionally as a block. \cs{dgValue}\texttt{\{terrain height\}\{x,y\}} gives the height at a point.}
+\begin{hhgymTable}
+\OptHead
+\TOline{grid}{22}{\de{Zahl der Maschen}\en{number of meshes}}
+\TOline{base}{---}{\de{Unterkante des Blocks}\en{bottom of the block}}
+\TOline{exaggeration, reference}{1, 0}{\de{Überhöhung, bezogen auf diese Höhe}\en{vertical exaggeration, relative to this height}}
+\TOline{contours}{true}{\de{Höhenlinien auf der Fläche}\en{contour lines on the surface}}
+\TOline{fill, colors}{green!18, ---}{\de{eine Farbe bzw. Farben für die Höhenstufen}\en{one colour or colours for the height layers}}
+\TOline{side fill}{---}{\de{Farbe der Blockseiten}\en{colour of the block sides}}
+\TOline{of}{---}{\de{Name des Geländes}\en{name of the terrain}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=cotated, scale=0.6]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+\end{dgscene}\quad
+\begin{dgscene}[projection=orthographic, view={-60}{35}, scale=0.6]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+  \dgTerrainSurface[base=0, colors={green!30,yellow!35,brown!35}]
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgEarthwork}
+\begin{NewMacroBox}{dgEarthwork}{\oarg{\de{Optionen}\en{options}}\marg{\de{Planum}\en{platform}}}
+\de{Legt eine waagerechte Ebene ins Gelände und ermittelt Einschnitt und Damm: Böschungskanten, Schnittlinie mit dem Gelände, Böschungshöhenlinien und Schraffen. Danach geben \cs{dgValue}\texttt{\{cut volume\}\{\}} und \cs{dgValue}\texttt{\{fill volume\}\{\}} Abtrag und Auftrag.}
+\en{Puts a horizontal platform into the terrain and finds cut and fill: slope edges, intersection with the terrain, slope contours and hachures. Afterwards \cs{dgValue}\texttt{\{cut volume\}\{\}} and \cs{dgValue}\texttt{\{fill volume\}\{\}} give the volumes.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Planum}\en{platform}}{(3,2)(6,2)\dots}{\de{Ecken des Planums}\en{vertices of the platform}}
+\midrule
+\OptHead
+\TOline{height}{0}{\de{Höhe des Planums}\en{height of the platform}}
+\TOline{cut, fill}{1, 1.5}{\de{Böschungsneigung $1:n$ im Einschnitt und im Damm}\en{slope $1:n$ in cut and fill}}
+\TOline{step}{\de{Gelände}\en{terrain}}{\de{Abstand der Böschungshöhenlinien}\en{interval of the slope contours}}
+\TOline{contours, hachures}{true}{\de{Höhenlinien, Schraffen}\en{contours, hachures}}
+\TOline{hachure distance}{0.25}{\de{Abstand der Schraffen}\en{distance of the hachures}}
+\TOline{label}{true}{\de{Höhe des Planums anschreiben}\en{write the height of the platform}}
+\TOline{of, name}{---, earthwork}{\de{Gelände, Name}\en{terrain, name}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=cotated, scale=0.75]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+  \dgEarthwork[height=3.5, cut=1, fill=1.5]
+    {(3,2.5)(6,2.5)(6,4.5)(3,4.5)}
+\end{dgscene}\quad
+\begin{dgscene}[projection=orthographic, view={-60}{35}, scale=0.6]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+  \dgEarthwork[height=3.5, cut=1, fill=1.5]
+    {(3,2.5)(6,2.5)(6,4.5)(3,4.5)}
+  \dgTerrainSurface[base=0]
+\end{dgscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=cotated, scale=0.5]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+  \dgEarthwork[height=3.5, cut=1, fill=1.5]
+    {(3,2.5)(6,2.5)(6,4.5)(3,4.5)}
+\end{dgscene}\quad
+\begin{minipage}[b]{5cm}
+\de{Abtrag}\en{Cut}: \dgValue{cut volume}{},\\
+\de{Auftrag}\en{Fill}: \dgValue{fill volume}{},\\
+$z(2,3)=\dgValue{terrain height}{2,3}$
+\end{minipage}
+\end{tkzexample}
+
+\subsection{\de{Dächer mit Überstand und verschiedenen Traufhöhen}\en{Roofs with overhang and different eaves heights}}
+
+\de{Mit dieser Bibliothek kennt \cs{dgRoof} weitere Schlüssel: \texttt{overhang} (Überstand an den Traufen), \texttt{gable overhang} (am Ortgang, Vorgabe wie \texttt{overhang}) und \texttt{eaves=\{\dots\}} mit einer Traufhöhe je Kante.}
+\en{With this library \cs{dgRoof} knows further keys: \texttt{overhang} (at the eaves), \texttt{gable overhang} (at the verge, default as \texttt{overhang}) and \texttt{eaves=\{\dots\}} with one eaves height per edge.}
+
+\begin{tkzexample}[]
+\begin{dgscene}[view={-55}{28}, projection=orthographic, shading, scale=0.6]
+  \dgRoof[pitch={40,90,40,90}, eaves={2,2,3,2}, overhang=0.5,
+    fill=orange!30]{(0,0)(7,0)(7,5)(0,5)}
+\end{dgscene}\quad
+\begin{dgscene}[projection=cotated, scale=0.6]
+  \dgRoof[pitch=40, eaves={2,3,2,2.5}, heights]{(0,0)(7,0)(7,5)(0,5)}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgDormer}
+\begin{NewMacroBox}{dgDormer}{\oarg{\de{Optionen}\en{options}}\marg{\de{Dach}\en{roof}}}
+\de{Setzt eine Gaube auf eine Dachfläche; die Kehlen mit dem Dach werden berechnet.}
+\en{Puts a dormer on a roof face; the valleys with the roof are computed.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Dach}\en{roof}}{R}{\de{Name eines Dachs (\cs{dgRoof} oder \texttt{house})}\en{name of a roof (\cs{dgRoof} or \texttt{house})}}
+\midrule
+\OptHead
+\TOline{edge}{1}{\de{Nummer der Traufkante}\en{number of the eaves edge}}
+\TOline{at}{0.5}{\de{Lage längs der Kante (0 bis 1)}\en{position along the edge (0 to 1)}}
+\TOline{width, height}{1.2, 0.9}{\de{Breite und Höhe der Gaubenfront}\en{width and height of the front}}
+\TOline{inset}{0.6}{\de{Abstand der Front von der Traufe}\en{distance of the front from the eaves}}
+\TOline{type}{gable}{\de{\texttt{gable} (Giebel), \texttt{hip} (Walm), \texttt{shed} (Schlepp), \texttt{flat}}\en{\texttt{gable}, \texttt{hip}, \texttt{shed}, \texttt{flat}}}
+\TOline{pitch}{\de{45, Schlepp 15}\en{45, shed 15}}{\de{Neigung des Gaubendachs}\en{pitch of the dormer roof}}
+\TOline{fill}{\de{Dach}\en{roof}}{\de{Farbe}\en{colour}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[view={-55}{28}, projection=orthographic, shading, scale=0.6]
+  \dgRoof[h=2.5, pitch=40, overhang=0.4, fill=orange!30, name=R]
+    {(0,0)(8,0)(8,5)(5,5)(5,8)(0,8)}
+  \dgDormer[at=0.3]{R}
+  \dgDormer[at=0.75, type=shed, height=0.7]{R}
+\end{dgscene}\quad
+\begin{dgscene}[projection=cotated, scale=0.5]
+  \dgRoof[h=2.5, pitch=40, overhang=0.4, fill=orange!30, name=R]
+    {(0,0)(8,0)(8,5)(5,5)(5,8)(0,8)}
+  \dgDormer[at=0.3]{R}
+  \dgDormer[at=0.75, type=shed, height=0.7]{R}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg cut slope}, \texttt{dg fill slope}, \texttt{dg platform} & \de{Einschnitt, Damm, Planum}\en{cut, fill, platform}\\
+\texttt{dg daylight line}, \texttt{dg slope edge}, \texttt{dg slope contour}, \texttt{dg hachure} & \de{Schnittlinie mit dem Gelände, Kanten, Höhenlinien, Schraffen}\en{intersection with the terrain, edges, contours, hachures}\\
+\texttt{dg terrain outline} & \de{Rand der Geländefläche}\en{outline of the terrain surface}\\
+\bottomrule\end{tabularx}\end{center}
+
+%======================================================================
+\section{\de{Würfelgebäude und Arbeitsblätter (\texttt{worksheet})}\en{Cube buildings and worksheets (\texttt{worksheet})}}\label{sec:worksheet}
+
+\de{Die Körperart \texttt{cubes} baut Würfelgebäude aus einem Bauplan: \texttt{heights=\{\{3,2\},\{1,0\}\}} nennt die Höhen zeilenweise, die erste Zeile liegt hinten, wie auf dem Papier. \texttt{random=\{nx,ny,max\}} mit \texttt{seed} würfelt einen Plan aus (gleicher Startwert, gleiches Gebäude), \texttt{a} ist die Kantenlänge, \texttt{joints=false} lässt die Fugen weg. \cs{dgValue}\texttt{\{cube count\}\{Q\}} zählt die Würfel.}
+\en{The kind \texttt{cubes} builds cube buildings from a plan: \texttt{heights=\{\{3,2\},\{1,0\}\}} lists the heights row by row, the first row lies at the back, as on paper. \texttt{random=\{nx,ny,max\}} with \texttt{seed} makes a random plan (same seed, same building), \texttt{a} is the edge length, \texttt{joints=false} drops the joints. \cs{dgValue}\texttt{\{cube count\}\{Q\}} counts the cubes.}
+
+\hhgymMacroSection{dgPlanNumbers}
+\begin{NewMacroBox}{dgPlanNumbers}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Schreibt in den Grundriss die Höhen des Bauplans. Mit \texttt{solution} erscheinen sie nur auf dem Lösungsblatt.}
+\en{Writes the heights of the plan into the top view. With \texttt{solution} they appear only on the solution sheet.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name eines Körpers \texttt{cubes}}\en{name of a solid \texttt{cubes}}}
+\midrule
+\OptHead
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[hidden=none, scale=0.8]
+  \dgSolid[heights={{3,2},{1,0}}, name=Q, fill=cyan!20]{cubes}
+\end{dgscene}\quad
+\begin{dgscene}[projection=top, hidden=none, scale=0.8]
+  \dgSolid[heights={{3,2},{1,0}}, name=Q]{cubes}
+  \dgPlanNumbers{Q}
+\end{dgscene}\quad
+\begin{dgscene}[projection=multiview, hidden=none, scale=0.5]
+  \dgSolid[random={3,3,3}, seed=4, name=Q]{cubes}
+\end{dgscene}\quad
+\dgValue[precision=0]{cube count}{Q} \de{Würfel}\en{cubes}
+\end{tkzexample}
+
+\hhgymMacroSection{dgMatching}
+\begin{NewMacroBox}{dgMatching}{\oarg{\de{Optionen}\en{options}}\marg{\de{Pläne}\en{plans}}}
+\de{Ein Zuordnungsblatt: oben die Körper 1, 2, \dots, unten ihre Dreitafelbilder oder Baupläne a, b, \dots\ in gemischter Reihenfolge. Mit eingeschalteten Lösungen steht die Zuordnung darunter. Steht außerhalb von \texttt{dgscene}.}
+\en{A matching sheet: the solids 1, 2, \dots\ on top, below their three-view drawings or plans a, b, \dots\ in random order. With solutions switched on the answer is printed below. Used outside \texttt{dgscene}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Pläne}\en{plans}}{\{2,1\},\{1,0\}; \dots}{\de{Baupläne, mit \texttt{;} getrennt; auch \texttt{random=\dots} oder ganze Befehle \cs{dgSolid}}\en{plans separated by \texttt{;}, also \texttt{random=\dots} or whole commands \cs{dgSolid}}}
+\midrule
+\OptHead
+\TOline{seed}{1}{\de{Startwert für die Reihenfolge}\en{seed for the order}}
+\TOline{task}{views}{\de{\texttt{views} (Risse) oder \texttt{plan} (Baupläne)}\en{\texttt{views} or \texttt{plan}}}
+\TOline{projection}{isometric}{\de{Darstellung der Körper}\en{projection of the solids}}
+\TOline{scale}{0.6}{\de{Maßstab}\en{scale}}
+\TOline{hidden}{none}{\de{verdeckte Kanten in den Rissen}\en{hidden edges in the views}}
+\TOline{options}{---}{\de{weitere Szenenoptionen für die Körper}\en{further scene options for the solids}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\begingroup\hhgymset{solutions=true}
+\dgMatching[seed=3, scale=0.5]{ {2,1},{1,0} ; {1,2},{1,0} ; {1,1},{2,0} }
+\endgroup
+\end{tkzltxexample}
+\begin{center}
+\begingroup\hhgymset{solutions=true}
+\dgMatching[seed=3, scale=0.5]{ {2,1},{1,0} ; {1,2},{1,0} ; {1,1},{2,0} }
+\endgroup
+\end{center}
+
+\hhgymMacroSection{dgWorksheet}
+\begin{NewMacroBox}{dgWorksheet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Leere Vorlage zum Zeichnen von Hand. Steht außerhalb von \texttt{dgscene}.}
+\en{Blank template for drawing by hand. Used outside \texttt{dgscene}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Art}\en{kind}}{multiview}{\de{\texttt{multiview}, \texttt{isometric}, \texttt{cabinet}, \texttt{perspective}, \texttt{cotated}, \texttt{grid}}\en{\texttt{multiview}, \texttt{isometric}, \texttt{cabinet}, \texttt{perspective}, \texttt{cotated}, \texttt{grid}}}
+\midrule
+\OptHead
+\TOline{size}{\{12,9\}}{\de{Breite und Höhe (cm)}\en{width and height (cm)}}
+\TOline{step}{0.5}{\de{Rasterweite (\texttt{isometric}: 1)}\en{grid width (\texttt{isometric}: 1)}}
+\TOline{grid, frame}{true}{\de{Raster, Rahmen}\en{grid, frame}}
+\TOline{title}{---}{\de{Überschrift links}\en{heading on the left}}
+\TOline{name line}{false}{\de{Namenszeile rechts (\cs{dgNameLine})}\en{line for the name on the right (\cs{dgNameLine})}}
+\TOline{origin}{---}{\de{\texttt{multiview}: Schnittpunkt der Rissachsen}\en{\texttt{multiview}: crossing of the folding lines}}
+\TOline{miter, view names}{true}{\de{\texttt{multiview}: 45°-Linie, Rissnamen}\en{\texttt{multiview}: 45° line, view names}}
+\TOline{horizon, vanishing points}{---}{\de{\texttt{perspective}: Höhe des Horizonts, $x$-Werte der Fluchtpunkte}\en{\texttt{perspective}: height of the horizon, $x$ values of the vanishing points}}
+\TOline{factor}{0.5}{\de{\texttt{cabinet}: Verkürzung}\en{\texttt{cabinet}: foreshortening}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\dgWorksheet[size={7,5}]{multiview}\quad
+\dgWorksheet[size={4,5}]{isometric}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\dgWorksheet[size={7,4}, grid=false]{perspective}\quad
+\dgWorksheet[size={4,4}]{cabinet}
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg plan cell}, \texttt{dg plan number} & \de{Bauplan}\en{plan}\\
+\texttt{dg blank frame}, \texttt{dg blank title}, \texttt{dg scale bar} & \de{Rahmen, Überschrift, Maßstab der Vorlagen}\en{frame, heading, scale bar of the templates}\\
+\bottomrule\end{tabularx}\end{center}
+

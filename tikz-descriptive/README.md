@@ -1,6 +1,6 @@
-# tikz-descriptive 0.1
+# tikz-descriptive 0.2
 
-Darstellende Geometrie mit TikZ (LuaLaTeX). Erweiterungspaket der Sammlung
+Darstellende Geometrie mit TikZ. Erweiterungspaket der Sammlung
 tikz-hhgym; nutzt auf Wunsch alle Körper von tikz-solids.
 
 - Umgebung `dgscene` mit `projection=`:
@@ -26,15 +26,35 @@ tikz-hhgym; nutzt auf Wunsch alle Körper von tikz-solids.
 - Unterricht: `\dgStep` + `step=k` (Konstruktion Schritt für Schritt),
   Lösungsschalter (`solution`, `solution views`, `\dgSolutions`,
   `\dgIfSolutions`, Paketoption `solutions`), Papier `grid`/`iso`/`isodots`.
+- `\dgCircle` (Kreis in jeder Projektion, Acht-Punkte-Konstruktion), `steps=all|beamer`
+  (alle Schritte aus einer Szene, Beamer-Überlagerungen), `\dgAnimation`
+  (Animation oder Filmstreifen), exakte Umrisse von Kugel, Zylinder, Kegel,
+  Beschriftung weicht Linien und Namen aus.
+- Bibliotheken (`\usetikzdescriptivelibrary{...}` oder als Paketoption):
+  - `cut`: `\dgBoolean` (Durchdringung, Differenz, Schnittmenge), `\dgDrill`,
+    `\dgCut` mit Schraffur, `\dgTrueShape`, `\dgDevelopment`, Körper `pipe`.
+  - `monge`: `\dgTracePoints`, `\dgTraceLines`, `\dgCoverLine`, `\dgRotate`,
+    `\dgRabatment`, `\dgTrueLength`, `\dgShadowLine`, `\dgShadowConstruction`.
+  - `dimension`: `\dgDimension`, `\dgDiameter`, `\dgRadius`, `\dgAngle`,
+    `\dgCenterLine(s)`, `\dgSectionLine` (nach DIN 406).
+  - `perspective`: `\dgPerspective` (Architekten-, Durchschnitt-,
+    Messpunktverfahren), `\dgMirror`.
+  - `terrain`: `\dgTerrainFunction`, `\dgTerrainSurface`, `\dgEarthwork`
+    (Einschnitt und Damm), `\dgDormer`, Dächer mit Überstand und Traufhöhen.
+  - `worksheet`: Würfelgebäude (`cubes`), `\dgPlanNumbers`, `\dgMatching`,
+    `\dgWorksheet`.
 - Werte: `\dgRawValue`/`\dgValue` (Länge, Neigung, Winkel, Fläche, Volumen,
   Achsenwinkel/-verkürzung, Intervall, Firsthöhe).
 
-Übersetzen: nur `lualatex`. Jede Szene wird in `\jobname-dg<n>.tex`
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jede Szene wird in `\jobname-dg<n>.tex`
 zwischengespeichert (MD5-Prüfung); Paketoption `recompute` rechnet alles neu.
 
-Dateien: tikz-descriptive.sty, tikz-descriptive.lua, Doku deutsch
+Dateien: tikz-descriptive.sty, tikz-descriptive.lua, tikz-descriptive-pdf.lua,
+je Bibliothek tikzdescriptivelibrary<name>.code.tex und
+tikz-descriptive-<name>.lua, dazu hhgym-base; Doku deutsch
 (tikz-descriptive-doc-de.tex/.pdf) und englisch (tikz-descriptive-doc-en.tex/.pdf)
-mit gemeinsamem Inhalt tikz-descriptive-doc-body.tex, Titelseite
+mit gemeinsamem Inhalt tikz-descriptive-doc-body.tex und
+tikz-descriptive-doc-libs.tex, Titelseite
 tikz-descriptive-doc-title.tex, Titelbild tikz-descriptive-doc-titlepic.tex,
 hhgym-doc.sty (nur für die Doku). Die Doku lädt zusätzlich tikz-solids
 (und damit luadraw) für ein Beispiel.
