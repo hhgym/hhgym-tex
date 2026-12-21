@@ -1077,6 +1077,7 @@ require('tikz-astro-stars')(A, { err = err, warn = warn, num = num, qty = qty, r
 require('tikz-astro-lightcurves')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 require('tikz-astro-galaxies')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 require('tikz-astro-cosmology')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
+require('tikz-astro-compact')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 
 function A.models()
   return table.concat(Mo.names(), ", ")

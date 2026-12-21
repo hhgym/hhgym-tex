@@ -1,4 +1,4 @@
-# tikz-astro 0.13
+# tikz-astro 0.14
 
 Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
 
@@ -86,13 +86,19 @@ Astronomie und Astrophysik mit TikZ und pgfplots für den Unterricht.
   Hubble-Diagramm (`\astrohubblediagram`), Dichteentwicklung
   (`\astrodensities`), Abbremsparameter (`\astrodeceleration`), Werte
   (`\astroCosmo`)
+- Bibliothek `compact`: Linsenbilder und Einsteinring (`\astrolensimages`),
+  Linsengeometrie (`\astrolensgeometry`), Mikrolinsen-Lichtkurven
+  (`\astromicrolensing`), Gravitationswellen-Chirp (`\astrochirp`),
+  Masse-Radius-Diagramm für Neutronensterne (TOV, Zustandsgleichungen SLy,
+  APR4, MPA1, H4, WFF1, MS1) und Weiße Zwerge (`\astromassradius`),
+  effektives Potential (`\astroeffpotential`), Werte (`\astroCompact`)
 
 ```latex
-\usepackage[sky,radiation,solarsystem,orbits,stars,lightcurves,galaxies,cosmology]{tikz-astro}
-% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits,stars,lightcurves,galaxies,cosmology}
+\usepackage[sky,radiation,solarsystem,orbits,stars,lightcurves,galaxies,cosmology,compact]{tikz-astro}
+% oder \usetikzastrolibrary{sky,radiation,solarsystem,orbits,stars,lightcurves,galaxies,cosmology,compact}
 ```
 
-Geplant: Bibliotheken compact, solar.
+Geplant: Bibliothek solar.
 
 Braucht hhgym-base (Ordner `../hhgym-base`), pgfplots, siunitx; die
 Bibliothek sky zusätzlich tikz-sphere (`../tikz-sphere`), die Bibliothek
