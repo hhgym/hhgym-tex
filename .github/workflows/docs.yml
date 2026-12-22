@@ -112,7 +112,8 @@ jobs:
           fi
           git commit -m "Dokumentations-PDFs neu gebaut [skip ci]"
           for i in 1 2 3 4; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            # neuere PDFs eines anderen Laufs duerfen den Rebase nicht scheitern lassen
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             sleep $((i * 10))
           done
           exit 1
