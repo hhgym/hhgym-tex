@@ -1,7 +1,7 @@
-# tikz-lux 0.1
+# tikz-lux 0.2
 
 Strahlenoptik mit TikZ. Eigenständige Neuentwicklung; Anregungen kommen von
-pst-optic, pst-optexp, tikz-optics und optikz.
+pst-optic, pst-optexp, pst-lens, tikz-optics und optikz.
 
 - Szene: Umgebung `luxscene` (optische Achse, Umgebungsstoff, Wellenlänge,
   Vorzeichen, übertriebene Dispersion).
@@ -11,12 +11,18 @@ pst-optic, pst-optexp, tikz-optics und optikz.
   `\luxScreen`; dazu `\luxAxis`, `\luxDim`.
 - Strahlen: `\luxRay`, `\luxBeam` mit Brechung, Totalreflexion, Teilreflexion
   nach Fresnel, weißem Licht und Winkelangaben.
-- Bildkonstruktion: `\luxObject`, `\luxImage` (auch durch mehrere Linsen).
+- Bildkonstruktion: `\luxObject` (auch virtuell), `\luxImage` (auch durch mehrere
+  Linsen), `\luxPreimage` (vom Bild zurück zum Urbild).
 - Werte: `\luxValue`, `\luxRawValue`, `\luxStore` (Bildweite, Maßstab, Winkel,
   …) und Formeln ohne Szene mit `\luxCalc`; Farben mit `\luxDefineColor`.
+- Bibliothek `instruments`: `\luxLoupe`, `\luxMicroscope`, `\luxTelescope` (Kepler,
+  Galilei, Newton, Cassegrain), `\luxEye` (Fehlsichtigkeit, Brille), `\luxCamera`,
+  `\luxProjector`, `\luxFiber`, `\luxMagnifier` (Lupeneffekt), `\luxEyeSymbol`.
+- Bibliothek `phenomena`: `\luxRaindrop`, `\luxRainbow`, `\luxMirage`,
+  `\luxAberration`, `\luxShadow`, `\luxApparentDepth`.
 
 ```latex
-\usepackage{tikz-lux}
+\usepackage[instruments,phenomena]{tikz-lux}   % Bibliotheken nach Bedarf
 \begin{luxscene}[axis={-6}{5}]
   \luxLens[name=L, f=2, focal points]{0}
   \luxObject[name=G]{-5}
@@ -24,8 +30,7 @@ pst-optic, pst-optexp, tikz-optics und optikz.
 \end{luxscene}
 ```
 
-Geplant sind Bibliotheken für Instrumente, Naturphänomene, Wellenoptik,
-Versuchsaufbauten, Polarisation, Farbe und Arbeitsblätter.
+Geplant sind Bibliotheken für Wellenoptik, Versuchsaufbauten, Polarisation, Farbe und Arbeitsblätter.
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
 wird in `\jobname-lx<n>.tex` zwischengespeichert; danach reicht auch

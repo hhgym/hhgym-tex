@@ -21,9 +21,15 @@
 --   O.world{ n0=mat }, W:add(element), O.trace(W, p, d, nm, opts) -> Weg
 -- Element: { surfaces = {...}, inside = function(x, y), mat = Stoff }
 -- Flaeche: { t='seg', a=, b= } | { t='circle', c=, r= } |
---          { t='conic', o=Scheitel, u=Achse, c=Kruemmung, k=Kegelkonstante, h=halbe Hoehe }
+--          { t='conic', o=Scheitel, u=Achse, c=Kruemmung, k=Kegelkonstante, h=halbe Hoehe
+--            [, h0=halbe Hoehe eines Lochs in der Mitte] }
+--   beim Kreis begrenzen a1, a2 (Grad, a1 < a2) den Bogen
 --   dazu act = 'refract' | 'mirror' | 'absorb' | 'thinlens' | 'thinmirror',
 --   front = Normale der spiegelnden Seite, f = Brennweite der idealen Elemente
+-- Regenbogen und Medien mit stetiger Brechzahl
+--   O.dropangle(b, n, k)          -> Winkel zum Gegenpunkt der Sonne (Stossparameter b, k Reflexionen)
+--   O.rainbow(n, k)               -> Regenbogenwinkel, Stossparameter b
+--   O.grin(nf, dnf, p, d, ds, stop) -> Punkte, Richtung (n haengt nur von y ab)
 -- Brechungsindizes: refractiveindex.info-Datenbank (CC0), Quellen je Eintrag.
 local O = {}
 local K = require('hhgym-base')
@@ -237,7 +243,12 @@ function hit.circle(s, p, d)
   if w < 0 then return nil end
   w = sqrt(w)
   for _, t in ipairs{ -b - w, -b + w } do
-    if t > EPS then return t, { (x + t * d[1]) / s.r, (y + t * d[2]) / s.r } end
+    if t > EPS then
+      local nx, ny = (x + t * d[1]) / s.r, (y + t * d[2]) / s.r
+      if not s.a1 or (math.deg(atan(ny, nx)) - s.a1 + 1e-7) % 360 <= s.a2 - s.a1 + 2e-7 then
+        return t, { nx, ny }
+      end
+    end
   end
 end
 -- c (h^2 + (1+k) x^2) - 2 x = 0 in Koordinaten (x laengs u, h quer) ab dem Scheitel
@@ -264,7 +275,7 @@ function hit.conic(s, p, d)
   for _, t in ipairs(ts) do
     if t > EPS then
       local X, H = x + t * dx, h + t * dh
-      local z = abs(H) <= s.h + 1e-9 and sag(c, s.k or 0, H)
+      local z = abs(H) <= s.h + 1e-9 and abs(H) >= (s.h0 or 0) and sag(c, s.k or 0, H)
       if z and abs(z - X) < 1e-6 * (1 + abs(X)) then
         local nx, nh = c * q * X - 1, c * H     -- Gradient
         return t, unit(nx * u[1] - nh * u[2], nx * u[2] + nh * u[1])
@@ -379,6 +390,58 @@ function O.trace(W, p, d, nm, opts)
     return P
   end
   return run(p, d, opts.I or 1, 0)
+end
+
+------------------------------------------------------------------------
+-- Regenbogen
+------------------------------------------------------------------------
+-- Ablenkung im Tropfen: D = 2 (i - r) + k (pi - 2 r); der Bogen erscheint unter
+-- |pi - D| (modulo 2 pi) um den Gegenpunkt der Sonne
+function O.dropangle(b, n, k)
+  k = k or 1
+  local i, r = asin(b), asin(b / n)
+  local D = (2 * (i - r) + k * (pi - 2 * r)) % (2 * pi)
+  return abs(pi - D)
+end
+-- kleinste Ablenkung: cos^2 i = (n^2 - 1) / (k (k + 2))
+function O.rainbow(n, k)
+  k = k or 1
+  local c2 = (n * n - 1) / (k * (k + 2))
+  if c2 >= 1 or c2 <= 0 then return nil end
+  local b = sqrt(1 - c2)
+  return O.dropangle(b, n, k), b
+end
+
+------------------------------------------------------------------------
+-- Geschichtetes Medium: d/ds (n dr/ds) = grad n, Runge-Kutta 4. Ordnung
+------------------------------------------------------------------------
+function O.grin(nf, dnf, p, d, ds, stop)
+  local x, y = p[1], p[2]
+  local u = unit(d[1], d[2])
+  local n = nf(y)
+  local px, py = n * u[1], n * u[2]             -- optischer Impuls, px bleibt erhalten
+  local pts = { { x, y } }
+  for _ = 1, 20000 do
+    local function der(y_, py_)
+      local m = nf(y_)
+      return px / m, py_ / m, dnf(y_)
+    end
+    local ax, ay, ap = der(y, py)
+    local bx, by, bp = der(y + ds / 2 * ay, py + ds / 2 * ap)
+    local cx, cy, cp = der(y + ds / 2 * by, py + ds / 2 * bp)
+    local ex, ey, ep = der(y + ds * cy, py + ds * cp)
+    local x1 = x + ds / 6 * (ax + 2 * bx + 2 * cx + ex)
+    local y1 = y + ds / 6 * (ay + 2 * by + 2 * cy + ey)
+    py = py + ds / 6 * (ap + 2 * bp + 2 * cp + ep)
+    local t = stop(x, y, x1, y1)                -- Anteil des letzten Schritts oder nil
+    if t then
+      pts[#pts+1] = { x + t * (x1 - x), y + t * (y1 - y) }
+      return pts, unit(px, py), true
+    end
+    x, y = x1, y1
+    pts[#pts+1] = { x, y }
+  end
+  return pts, unit(px, py), false
 end
 
 return O

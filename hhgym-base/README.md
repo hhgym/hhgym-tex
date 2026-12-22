@@ -45,7 +45,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-draw.lua` | Hilfen für zeichnende Rechenkerne: eigene und TikZ-Optionen trennen, Zahlen, Bereiche, Listen, Punkte und Terme lesen, Funktionsgraphen als Bézierkurven mit Knicken und Sprüngen, PGF-Pfade, Knoten und Koordinaten ausgeben, Schalter `solution`; genutzt von tikz-waves |
 | `hhgym-radiation.lua` | Strahlung: Planck (Wellenlänge, Frequenz), Rayleigh-Jeans, Wien, Verschiebungsgesetz, Stefan-Boltzmann, Linienprofile (Gauß, Lorentz, Voigt), Doppler, Lambert-Beer; zusammengesetzte Spektren mit Liniendaten aus pgf-spectra (über kpse); Farben von Wellenlängen und Schwarzkörpern (aus `hhgym-color.lua`); Umrechnung Wellenlänge/Frequenz/Energie/Wellenzahl |
 | `hhgym-color.lua` | Farben des Lichts: Wellenlänge (kräftig oder nach CIE 1931), Schwarzkörper, Spektrum; Normspektralwerte in 5-nm-Schritten, Farbort, Umrechnung XYZ/sRGB; genutzt von tikz-lux und hhgym-radiation (tikz-astro) |
-| `hhgym-optics.lua` | Strahlenoptik: Glaskatalog mit Sellmeier-Formeln, Brechungsgesetz, Fresnel-Formeln, Grenz- und Brewster-Winkel, Prisma, Matrizenoptik dicker Linsen, Abbildungsgleichung, Strahlverfolgung durch Strecken, Kreise und Kegelschnitte; genutzt von tikz-lux |
+| `hhgym-optics.lua` | Strahlenoptik: Glaskatalog mit Sellmeier-Formeln, Brechungsgesetz, Fresnel-Formeln, Grenz- und Brewster-Winkel, Prisma, Matrizenoptik dicker Linsen, Abbildungsgleichung, Strahlverfolgung durch Strecken, Kreise und Kegelschnitte, Regenbogenwinkel, gekrümmte Strahlen bei veränderlicher Brechzahl; genutzt von tikz-lux |
 
 Lua-Module werden in den Rechenkernen mit `require('hhgym-…')` geladen und
 über kpathsea gefunden (unter LuaLaTeX und unter `texlua`).

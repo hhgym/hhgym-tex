@@ -7,13 +7,14 @@
 %% Die Rechnung erledigt tikz-lux.lua (Cache \jobname-lx<n>.tex, siehe
 %% hhgym-base) mit hhgym-optics.lua und hhgym-color.lua.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-lux}[2026/12/22 v0.1 Optik mit TikZ]
+\ProvidesPackage{tikz-lux}[2026/12/22 v0.2 Optik mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}
 \hhgym@useluacall
-\def\lx@version{0.1}
+\def\lx@version{0.2}
 \def\lx@liblist{}
+\def\lx@libs{}% geladene Bibliotheken mit Lua-Teil (tikz-lux-<name>.lua)
 \DeclareOption*{\edef\lx@liblist{\lx@liblist,\CurrentOption}}
 \ProcessOptions\relax
 
@@ -41,6 +42,7 @@
   lux axis/.style={draw=black!65, dash pattern=on 7pt off 2pt on 1pt off 2pt, line width=0.4pt},
   % Gegenstand und Bild
   lux object/.style={draw, color=green!45!black, very thick, -{Stealth[length=6pt]}},
+  lux virtual object/.style={densely dashed},
   lux image/.style={draw, color=violet!80!black, very thick, -{Stealth[length=6pt]}},
   lux virtual image/.style={densely dashed},
   lux intermediate image/.style={draw=violet!50},
@@ -133,7 +135,7 @@
     \hhgym@setlang
     \protected@edef\lx@this{{'#1',%
       [==[\ifcsname lx@opt@#2\endcsname\csname lx@opt@#2\endcsname,\fi#3]==],{#4}},}%
-    \protected@edef\lx@all{cmd='#1', version='\lx@version',
+    \protected@edef\lx@all{cmd='#1', version='\lx@version', libs='\lx@libs',
       scene=[==[\lx@scene]==],
       defs={\unexpanded\expandafter{\lx@defs}},
       opts=[==[\ifcsname lx@opt@#2\endcsname\csname lx@opt@#2\endcsname,\fi#3]==],
@@ -175,6 +177,7 @@
 \lx@new{luxDim}{dim}{3}
 \lx@new{luxObject}{object}{1}
 \lx@new{luxImage}{image}{2}
+\lx@new{luxPreimage}{preimage}{2}
 \lx@new{luxRay}{ray}{0}
 \lx@new{luxBeam}{beam}{0}
 
@@ -184,13 +187,13 @@
 \def\lx@query#1#2{%
   \hhgym@setlang
   \begingroup
-    \protected@edef\lx@all{value({\unexpanded\expandafter{\lx@defs}},[==[\lx@lastscene]==],[==[#1]==],[==[#2]==],'\hhgym@lg')}%
+    \protected@edef\lx@all{value({\unexpanded\expandafter{\lx@defs}},[==[\lx@lastscene]==],[==[#1]==],[==[#2]==],'\hhgym@lg','\lx@libs')}%
     \edef\lx@all{\detokenize\expandafter{\lx@all}}%
     \hhgym@luacall{tikz-lux}{\lx@all}%
   \endgroup}
 \def\lx@querycalc#1#2{%
   \begingroup
-    \protected@edef\lx@all{calc([==[#1]==],[==[#2]==])}%
+    \protected@edef\lx@all{calc([==[#1]==],[==[#2]==],'\lx@libs')}%
     \edef\lx@all{\detokenize\expandafter{\lx@all}}%
     \hhgym@luacall{tikz-lux}{\lx@all}%
   \endgroup}

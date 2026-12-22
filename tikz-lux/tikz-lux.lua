@@ -186,6 +186,7 @@ local function label(out, m, p, pos)
     node(out, opts("lux label", trim(tostring(m["label position"] or pos or "above"))), p, m.label)
   end
 end
+T.label = label
 local function arcpts(c, r, a, b, n)
   local t = {}
   n = n or max(4, math.ceil(abs(b - a) / 6))
@@ -356,7 +357,7 @@ function cmd.lens.draw(W, e, out)
 end
 
 -- Spiegel --------------------------------------------------------------
-cmd.mirror = { opts = set("f,R,type,height,angle,between,k,ideal,hatch,focal points,two sided,center") }
+cmd.mirror = { opts = set("f,R,type,height,hole,angle,between,k,ideal,hatch,focal points,two sided,center") }
 function cmd.mirror.build(W, m, args, rest)
   local e = { kind = "mirror", name = autoname(W, m, "mirror"), m = m, rest = rest }
   local F = frame(W, m, args[1]); e.F = F
@@ -374,15 +375,18 @@ function cmd.mirror.build(W, m, args, rest)
   end
   e.f, e.c, e.k, e.h1, e.h2 = f, c, k, 0, 0
   e.ideal = on(m.ideal, false)
+  e.hole = m.hole and num(m.hole, 0) / 2
+  if c == 0 and e.hole then c = 1e-9; e.c = c end     -- ebener Spiegel mit Loch
   local front = not on(m["two sided"], false) and { -F.u[1], -F.u[2] } or nil
   if e.ideal and f ~= huge then
     e.surfaces = { { t = "seg", a = F.p(0, -H), b = F.p(0, H), act = "thinmirror", f = f, front = front } }
   elseif c == 0 then
     e.surfaces = { { t = "seg", a = F.p(0, -H), b = F.p(0, H), act = "mirror", front = front } }
   else
-    e.surfaces = { { t = "conic", o = F.o, u = F.u, c = c, k = k, h = H, act = "mirror", front = front } }
+    e.surfaces = { { t = "conic", o = F.o, u = F.u, c = c, k = k, h = H, h0 = e.hole, act = "mirror", front = front } }
   end
   e.line = surfpts(F, 0, c, k, -H, H)
+  if e.hole then e.lines = { surfpts(F, 0, c, k, -H, -e.hole), surfpts(F, 0, c, k, e.hole, H) } end
   setpt(W, e, "", F.o)
   setpt(W, e, "north", e.line[#e.line]); setpt(W, e, "south", e.line[1])
   if f ~= huge then
@@ -399,11 +403,11 @@ function cmd.mirror.draw(W, e, out)
     for i = 1, n do
       local h = -e.H + 2 * e.H * (i - 0.5) / n
       local x = e.c == 0 and 0 or O.sag(e.c, e.k, h)
-      t[#t+1] = P(F.p(x, h)) .. "--" .. P(F.p(x + 0.13, h + 0.11))
+      if abs(h) > (e.hole or 0) then t[#t+1] = P(F.p(x, h)) .. "--" .. P(F.p(x + 0.13, h + 0.11)) end
     end
     out[#out+1] = "\\path" .. opts("lux hatch") .. " " .. table.concat(t, " ") .. ";"
   end
-  path(out, opts("lux mirror", e.rest), e.line)
+  for _, l in ipairs(e.lines or { e.line }) do path(out, opts("lux mirror", e.rest), l) end
   focalmarks(W, e, out, "F")
   if on(m.center, false) and e.f ~= huge then
     out[#out+1] = "\\node" .. opts("lux focus") .. " at " .. P(W.pts[e.name .. "-C"]) .. " {};"
@@ -608,16 +612,17 @@ end
 ------------------------------------------------------------------------
 -- 5. Gegenstand und Bildkonstruktion
 ------------------------------------------------------------------------
-cmd.object = { opts = set("height,angle") }
+cmd.object = { opts = set("height,angle,virtual") }
 function cmd.object.build(W, m, args, rest)
   local e = { kind = "object", name = autoname(W, m, "object"), m = m, rest = rest }
   local F = frame(W, m, args[1])
   e.base, e.top = F.o, F.p(0, num(m.height, 1))
+  e.virtual = on(m.virtual, false)            -- Licht laeuft auf ihn zu: kommt von der anderen Seite
   setpt(W, e, "", e.base); setpt(W, e, "top", e.top)
   return e
 end
 function cmd.object.draw(W, e, out)
-  path(out, opts("lux object", e.rest), { e.base, e.top })
+  path(out, opts("lux object", e.virtual and "lux virtual object", e.rest), { e.base, e.top })
   label(out, e.m, e.top)
 end
 
@@ -630,7 +635,8 @@ local function imagepoint(L, q, s)
   local x2 = s > 0 and L.h2 or L.h1
   local g = -(x - x1) * s
   local r = { g = g, h = h, x1 = x1, x2 = x2, s = s, out = mirror and -s or s }
-  if f == huge then r.b = mirror and -g or -g
+  if f == huge then r.b = -g
+  elseif abs(g - f) < 1e-7 * abs(f) then r.b = huge
   elseif abs(g) < 1e-12 then r.b = 0
   else r.b = O.image(f, g) end
   if r.b ~= huge then
@@ -654,7 +660,8 @@ function cmd.image.build(W, m, args, rest)
     local x = L.F.l(cur.base)
     local s
     if cur.dir then s = dot(cur.dir, L.F.u) >= 0 and 1 or -1
-    else s = L.kind == "mirror" and 1 or (x <= 0 and 1 or -1) end
+    elseif L.kind == "mirror" then s = 1
+    else s = ((x <= 0) ~= (src.virtual or false)) and 1 or -1 end
     local B, Tp = imagepoint(L, cur.base, s), imagepoint(L, cur.top, s)
     local st = { L = L, base = B, top = Tp, obj = cur, s = s }
     e.steps[#e.steps+1] = st
@@ -688,6 +695,59 @@ local function reach(W, p, d, l)
     return max(0, t)
   end
   return l
+end
+-- Rueckwaerts: Gegenstand zu einem gegebenen Bild. Der Lichtweg ist umkehrbar, also wird
+-- das Bild mit umgekehrter Lichtrichtung abgebildet. Danach zeichnet cmd.image wie sonst.
+cmd.preimage = { opts = set("rays,principal rays,bundle,fill,length,extend,height,object label,image label") }
+function cmd.preimage.build(W, m, args, rest)
+  local lens = list(args[1])
+  local key = trim(tostring(args[2]))
+  local B = W.ent[key]
+  if not (B and B.base) then
+    local o = point(W, args[2], { 0, 0 })
+    B = { base = o, top = add(o, { 0, num(m.height, 1) }) }
+  end
+  local e = { kind = "preimage", name = m.name and trim(K.stripbraces(m.name)) or "G", m = m, rest = rest }
+  local dirs, d = {}, nil                       -- Lichtrichtung vor jedem Bauteil
+  for i, ln in ipairs(lens) do
+    local L = W.ent[ln]
+    if not L or (L.kind ~= "lens" and L.kind ~= "mirror") then
+      warn("\\luxPreimage: Linse oder Spiegel '" .. ln .. "' unbekannt"); return nil end
+    d = d or L.F.u
+    dirs[i] = dot(d, L.F.u) >= 0 and 1 or -1
+    local o = L.kind == "mirror" and -dirs[i] or dirs[i]
+    d = { L.F.u[1] * o, L.F.u[2] * o }
+  end
+  local base, top = B.base, B.top
+  for i = #lens, 1, -1 do
+    local L = W.ent[lens[i]]
+    local s = L.kind == "mirror" and dirs[i] or -dirs[i]
+    local b, t = imagepoint(L, base, s), imagepoint(L, top, s)
+    if not b.p or not t.p then
+      warn("\\luxPreimage: der Gegenstand liegt im Unendlichen"); return nil end
+    base, top = b.p, t.p
+  end
+  local L1 = W.ent[lens[1]]
+  local G = { kind = "object", name = e.name, m = { label = m["object label"] or m.label }, rest = "",
+    base = base, top = top, virtual = dot(sub(base, L1.F.o), L1.F.u) * dirs[1] > 1e-9 }
+  setpt(W, e, "", base); setpt(W, e, "top", top)
+  W.ent[G.name] = G
+  local mm = {}
+  for k, v in pairs(m) do mm[k] = v end
+  mm.name = e.name .. ("'"):rep(#lens)
+  mm.label = m["image label"]
+  local I = cmd.image.build(W, mm, { args[1], G.name }, rest)
+  if not I then return nil end
+  for _, n in ipairs(I.names or {}) do e.names[#e.names+1] = n end
+  G.image, e.image, e.object = I, I, G
+  W.ent[I.name] = I
+  return e
+end
+function cmd.preimage.draw(W, e, out)
+  cmd.image.draw(W, e.image, out)
+  local G = e.object
+  path(out, opts("lux object", G.virtual and "lux virtual object"), { G.base, G.top })
+  label(out, G.m, G.top, dot(sub(G.top, G.base), { 0, 1 }) < 0 and "below" or "above")
 end
 local function drawrays(W, e, out)
   local m = e.m
@@ -798,6 +858,34 @@ function cmd.image.draw(W, e, out)
 end
 
 ------------------------------------------------------------------------
+-- Zusammengesetzte Bauteile (Bibliotheken): e.parts sammelt Teile, die mit
+-- T.part(W, e, "lens", "f=2, height=3", { "0" }) gebaut werden
+------------------------------------------------------------------------
+function T.part(W, e, kind, str, args, hidden)
+  local c = cmd[kind]
+  local m, rest = split(str, c.opts)
+  local q = c.build(W, m, args or {}, rest)
+  if not q then return nil end
+  W.ent[q.name] = q
+  q.hidden = hidden
+  e.parts = e.parts or {}
+  e.parts[#e.parts+1] = q
+  e.names = e.names or {}
+  for _, n in ipairs(q.names or {}) do e.names[#e.names+1] = n end
+  return q
+end
+function T.drawparts(W, e, out)
+  for _, q in ipairs(e.parts or {}) do if not q.hidden then cmd[q.kind].draw(W, q, out) end end
+end
+-- Bibliotheken laden: tikz-lux-<name>.lua gibt function(T) zurueck
+T.loaded = {}
+function T.uselib(names_)
+  for n in tostring(names_ or ""):gmatch("[%w-]+") do
+    if not T.loaded[n] then T.loaded[n] = true; require("tikz-lux-" .. n)(T) end
+  end
+end
+
+------------------------------------------------------------------------
 -- 6. Strahlen und Buendel
 ------------------------------------------------------------------------
 -- Pfeile in der Mitte der Teilstrecken
@@ -823,6 +911,7 @@ local function finish(W, R, l)                      -- letztes Stueck anfuegen, 
   end
   return pts
 end
+T.finish, T.reach, T.arcpts = finish, reach, arcpts
 local function wlcolor(W, nm) return C.rgbspec(W.rgb(nm)) end
 local function wlstyle(W, nm)
   local s = "draw=" .. wlcolor(W, nm)
@@ -831,6 +920,7 @@ local function wlstyle(W, nm)
 end
 local rayopts = "from,to,angle,wavelength,white,range,samples,length,arrows,partial reflections,min intensity,"
   .. "max hits,mark hits,normals,angles,angle labels,angle radius,virtual,extend,source,width,n,fill,towards,spread"
+T.wlcolor, T.wlstyle = wlcolor, wlstyle
 local function raysetup(W, m)
   local r = { list = {} }
   if m.white then
@@ -1064,6 +1154,7 @@ end
 -- Ausfuehren
 ------------------------------------------------------------------------
 function T.run(p)
+  T.uselib(p.libs)
   local out = { K.cachehead(p.hash) }
   local flags = { solutions = p.solutions, bw = p.bw, lang = p.lang }
   local ok, err = pcall(function()
@@ -1100,7 +1191,8 @@ function imgkeys.scale(e, s) return e.infinite and huge or e.scale and -s * e.sc
 function imgkeys.G(e) return e.G end
 function imgkeys.B(e, s) return e.infinite and huge or e.scale and -s * e.scale * e.G end
 
-function T.value(defs, scene, name, key, lang)
+function T.value(defs, scene, name, key, lang, libs)
+  T.uselib(libs)
   local W = build(defs, scene, { lang = lang })
   name, key = trim(name), trim(key)
   local cart = W.sign == "cartesian"
@@ -1125,6 +1217,11 @@ function T.value(defs, scene, name, key, lang)
   if pn and W.pts[name] then return N(W.pts[name][pn == "x" and 1 or 2]) end
   local e = W.ent[name]
   if not e then warn("\\luxValue: '" .. name .. "' unbekannt"); return N(nil) end
+  if e.values and e.values[key] ~= nil then
+    local v = e.values[key]
+    if type(v) == "table" then return L_(lang, v[1], v[2]) end
+    return N(v)
+  end
   local im = e.kind == "image" and e or e.image
   if key == "f" and e.f then return N(cart and e.kind == "mirror" and -e.f or e.f) end
   if key == "D" and e.f then return N(100 / e.f) end
@@ -1196,7 +1293,8 @@ calcs["focal length"] = function(m, nm)
   local R1, R2 = num(m.R1, huge), -num(m.R2, huge)
   return (O.thicklens(R1, R2, num(m.thickness, 0), idx(m.glass, nm, "BK7"), idx(m.medium, nm, 1))) end
 calcs.image = function(m) return O.image(num(m.f, 1), num(m.g, 2)) end
-function T.calc(what, str)
+function T.calc(what, str, libs)
+  T.uselib(libs)
   local m = K.parse(str).map
   local c = calcs[trim(what)]
   if not c then warn("\\luxCalc: '" .. what .. "' unbekannt"); return N(nil) end

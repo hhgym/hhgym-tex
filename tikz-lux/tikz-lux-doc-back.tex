@@ -33,6 +33,17 @@ size, set the size of the picture yourself.}
 \texttt{lux curvature ray}, \texttt{lux virtual ray}, \texttt{lux source},
 \texttt{lux normal}, \texttt{lux angle}, \texttt{lux angle label},
 \texttt{lux dim}, \texttt{lux label}.
+\de{Bibliotheken:}\en{Libraries:}
+\texttt{lux housing}, \texttt{lux eye}, \texttt{lux eye iris}, \texttt{lux eyeball},
+\texttt{lux cornea}, \texttt{lux retina}, \texttt{lux iris},
+\texttt{lux optic nerve}, \texttt{lux beam 1} \de{bis}\en{to} \texttt{3},
+\texttt{lux beam fill 1} \de{bis}\en{to} \texttt{3},
+\texttt{lux lamp ray}, \texttt{lux lamp beam}, \texttt{lux core},
+\texttt{lux cladding}, \texttt{lux magnifier}, \texttt{lux magnifier handle},
+\texttt{lux drop}, \texttt{lux rainbow 1}, \texttt{lux rainbow 2}, \texttt{lux ground},
+\texttt{lux air layer}, \texttt{lux mirage ray}, \texttt{lux grid},
+\texttt{lux umbra}, \texttt{lux penumbra}, \texttt{lux body}, \texttt{lux lamp},
+\texttt{lux stick}, \texttt{lux fish}, \texttt{lux ghost}.
 \de{Mit \texttt{print=bw} unterscheiden sich Farben durch die Strichart: rot
 durchgezogen, grün gestrichelt, blau gepunktet.}
 \en{With \texttt{print=bw} colours are told apart by the line style: red solid,
@@ -66,9 +77,13 @@ auf (wird automatisch geladen). Dadurch gilt:}
   \en{The wavelength colours come from \texttt{hhgym-color.lua}, which also colours the spectra of \textsf{tikz-astro}. The same wavelength has the same colour in both packages.}
 \end{itemize}
 \de{Kaustiken als Kurven zeichnet \textsf{tikz-curves}, Parabeln mit ihrer
-Brennpunkteigenschaft \textsf{tikz-conics}.}
+Brennpunkteigenschaft \textsf{tikz-conics}. Pendel, Resonanz und mechanische
+Wellen gehören zu \textsf{tikz-waves}, Sonnen- und Mondfinsternisse mit echten
+Daten zu \textsf{tikz-astro}.}
 \en{Caustics as curves are drawn by \textsf{tikz-curves}, parabolas with their
-focal property by \textsf{tikz-conics}.}
+focal property by \textsf{tikz-conics}. Pendulums, resonance and mechanical waves
+belong to \textsf{tikz-waves}, solar and lunar eclipses with real data to
+\textsf{tikz-astro}.}
 
 %======================================================================
 \section{\de{Physikalischer Hintergrund}\en{Physical background}}\label{sec:math}
@@ -138,6 +153,41 @@ without approximation.}
 \end{luxscene}
 \end{tkzexample}
 
+\subsection{\de{Vergrößerung}\en{Magnification}}
+\de{Instrumente vergrößern den Sehwinkel: $\Gamma=\tan\varepsilon'/\tan\varepsilon$.
+Bei Lupe und Mikroskop vergleicht man mit dem Gegenstand in der deutlichen
+Sehweite $s_0=25\,\mathrm{cm}$. Für das entspannte Auge gilt mit der Tubuslänge $t$}
+\en{Instruments magnify the visual angle: $\Gamma=\tan\varepsilon'/\tan\varepsilon$.
+For the magnifying glass and the microscope the reference is the object at the
+near point distance $s_0=25\,\mathrm{cm}$. For the relaxed eye and the tube
+length $t$}
+\[ \Gamma_{\mathrm{\de{Lupe}\en{loupe}}}=\frac{s_0}{f},\qquad
+   \Gamma_{\mathrm{\de{Mikroskop}\en{microscope}}}=\frac{t}{f_1}\cdot\frac{s_0}{f_2},\qquad
+   \Gamma_{\mathrm{\de{Fernrohr}\en{telescope}}}=\frac{f_1}{|f_2|} . \]
+\de{Ein Lichtleiter führt alle Strahlen bis zum Winkel
+$\sin\alpha_{\max}=\sqrt{n_1^2-n_2^2}$ (numerische Apertur in Luft).}
+\en{An optical fibre guides all rays up to the angle
+$\sin\alpha_{\max}=\sqrt{n_1^2-n_2^2}$ (numerical aperture in air).}
+
+\subsection{\de{Regenbogen und Luftspiegelung}\en{Rainbow and mirage}}
+\de{Trifft ein Strahl den Tropfen im Winkel $\alpha$ zum Lot, wird er nach $k$
+Reflexionen insgesamt um $\delta$ abgelenkt. Am hellsten ist es beim Extremwert:}
+\en{A ray hitting the drop at the angle $\alpha$ to the normal is deviated by
+$\delta$ after $k$ reflections. It is brightest at the extreme value:}
+\[ \delta=2(\alpha-\beta)+k\,(180^\circ-2\beta),\qquad
+   \cos\alpha_0=\sqrt{\frac{n^2-1}{k(k+2)}} . \]
+\de{Für Wasser folgt ein Winkel von etwa $42^\circ$ zum Gegenpunkt der Sonne
+($k=1$) und $51^\circ$ ($k=2$); die Farbfolge ist beim Nebenregenbogen umgekehrt.}
+\en{For water this gives an angle of about $42^\circ$ to the antisolar point
+($k=1$) and $51^\circ$ ($k=2$); the order of colours is reversed in the secondary
+bow.}
+
+\de{In Luft, deren Brechzahl $n(y)$ sich mit der Höhe ändert, sind Lichtstrahlen
+gekrümmt. Das Paket löst dafür die Strahlgleichung numerisch (Runge-Kutta):}
+\en{In air whose refractive index $n(y)$ varies with height, light rays are
+curved. The package solves the ray equation numerically (Runge-Kutta):}
+\[ \frac{\mathrm d}{\mathrm ds}\left(n\,\frac{\mathrm d\vec r}{\mathrm ds}\right)=\nabla n . \]
+
 \subsection{\de{Farben und Daten}\en{Colours and data}}
 \de{Die Brechzahlen folgen für Gläser und viele andere Stoffe der
 Sellmeier-Formel; die Koeffizienten stammen aus der Datenbank
@@ -166,7 +216,7 @@ Anregungen:}
 \toprule
 \textsf{pst-optic} & \de{Linsen und Spiegel mit Bildkonstruktion, Prisma, Brechung}\en{lenses and mirrors with image construction, prism, refraction}\\
 \textsf{pst-optexp} & \de{Strahlen durch Bauteile, Bündel, Versuchsaufbauten}\en{rays through components, beams, experimental setups}\\
-\textsf{pst-lens} & \de{Lupeneffekt auf Text und Bildern (nicht enthalten)}\en{magnifying effect on text and pictures (not included)}\\
+\textsf{pst-lens} & \de{Lupeneffekt auf Text und Bildern (hier \cs{luxMagnifier})}\en{magnifying effect on text and pictures (here \cs{luxMagnifier})}\\
 \textsf{tikz-optics} & \de{Formen für Bauteile, benannte Punkte wie Brennpunkte}\en{shapes for components, named points such as focal points}\\
 \textsf{optikz} & \de{Symbole für Laboraufbauten, einheitliche Optionen}\en{symbols for laboratory setups, uniform options}\\
 \bottomrule
@@ -179,13 +229,15 @@ Anregungen:}
 Licht. Oben rechts sammelt ein Parabolspiegel ein Parallelbündel im
 Brennpunkt. Unten links die Bildkonstruktion an einer Sammellinse mit den drei
 Hauptstrahlen und einem gefüllten Bündel, unten rechts Strahlen verschiedener
-Farbe durch einen Wassertropfen. Jede \texttt{luxscene} wird mit \texttt{shift}
+Farbe durch einen Wassertropfen. Ganz unten ein Keplersches Fernrohr aus der
+Bibliothek \texttt{instruments} und ein Regenbogen aus \texttt{phenomena}. Jede \texttt{luxscene} wird mit \texttt{shift}
 an ihren Platz gerückt. Der vollständige Code:}
 \en{Top left, a prism made of the highly refractive glass SF10 splits white
 light. Top right, a parabolic mirror collects a parallel bundle in its focal
 point. Bottom left, the image construction for a converging lens with the three
 principal rays and a filled bundle; bottom right, rays of different colours
-through a water drop. Every \texttt{luxscene} is moved to its place with
+through a water drop. At the very bottom, a Keplerian telescope from the
+library \texttt{instruments} and a rainbow from \texttt{phenomena}. Every \texttt{luxscene} is moved to its place with
 \texttt{shift}. The complete code:}
 
 {\VerbatimInput[fontsize=\footnotesize, frame=single, rulecolor=\color{hhgymblau!40},

@@ -17,6 +17,16 @@ refraction and the data of real glasses. For teaching, one command draws the
 image construction with the parallel, central and focal ray. Focal length,
 image distance, magnification, angles and other values are available as numbers.}
 
+\de{Zwei Bibliotheken ergänzen den Kern: \texttt{instruments} mit Lupe,
+Mikroskop, Fernrohren, Auge, Kamera, Projektor und Lichtleiter
+(Abschnitt~\ref{sec:instruments}) und \texttt{phenomena} mit Regenbogen,
+Luftspiegelung, Abbildungsfehlern, Schatten und scheinbarer Tiefe
+(Abschnitt~\ref{sec:phenomena}).}
+\en{Two libraries extend the core: \texttt{instruments} with magnifying glass,
+microscope, telescopes, eye, camera, projector and optical fibre
+(section~\ref{sec:instruments}), and \texttt{phenomena} with rainbow, mirage,
+aberrations, shadows and apparent depth (section~\ref{sec:phenomena}).}
+
 \de{Das Paket ist eine Neuentwicklung. Abschnitt~\ref{sec:pst} nennt die Pakete,
 die als Anregung dienten. Es wurde mit Hilfe von Claude (KI-Assistent von
 Anthropic) entwickelt. Lizenz: LPPL 1.3c oder später.}
@@ -29,6 +39,8 @@ Anthropic). License: LPPL 1.3c or later.}
 \subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
 \begin{tkzltxexample}[]
 \usepackage{tikz-lux}
+\usepackage[instruments,phenomena]{tikz-lux}
+\usetikzluxlibrary{instruments}
 \end{tkzltxexample}
 \de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
 \textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
@@ -216,6 +228,7 @@ back is hatched and opaque.}
 \TOline{k}{0}{\de{Kegelschnittkonstante ($-1$: Parabel)}\en{conic constant ($-1$: parabola)}}
 \TOline{ideal}{false}{\de{fehlerfrei an der Scheitelebene spiegeln}\en{reflect without aberrations at the vertex plane}}
 \TOline{height}{3}{\de{Durchmesser}\en{diameter}}
+\TOline{hole}{0}{\de{Durchmesser einer Bohrung in der Mitte}\en{diameter of a hole in the centre}}
 \TOline{angle}{0}{\de{Drehung}\en{rotation}}
 \TOline{between}{---}{\de{\texttt{\{A\}\{C\}}: so drehen, dass Licht vom Punkt $A$ zum Punkt $C$ gespiegelt wird}\en{\texttt{\{A\}\{C\}}: rotate such that light from point $A$ is reflected to point $C$}}
 \TOline{hatch}{true}{\de{Rückseite schraffieren}\en{hatch the back}}
@@ -416,9 +429,9 @@ from the segment, positive upwards.}
 \subsection{\cs{luxObject}, \cs{luxImage}}
 \begin{NewMacroBox}{luxObject}{\oarg{\de{Optionen}\en{options}}\marg{\de{Fußpunkt}\en{base point}}}
 \de{Gegenstandspfeil. Optionen: \texttt{height} (1, negativ nach unten),
-\texttt{angle}. Punkte: \texttt{G}, \texttt{G-top}.}
+\texttt{angle}, \texttt{virtual} (siehe unten). Punkte: \texttt{G}, \texttt{G-top}.}
 \en{Object arrow. Options: \texttt{height} (1, negative downwards),
-\texttt{angle}. Points: \texttt{G}, \texttt{G-top}.}
+\texttt{angle}, \texttt{virtual} (see below). Points: \texttt{G}, \texttt{G-top}.}
 \end{NewMacroBox}
 \begin{NewMacroBox}{luxImage}{\oarg{\de{Optionen}\en{options}}\marg{\de{Linse oder Spiegel}\en{lens or mirror}}\marg{\de{Gegenstand}\en{object}}}
 \de{Zeichnet das Bild nach der Abbildungsgleichung und auf Wunsch die
@@ -486,6 +499,56 @@ plane.}
   \luxLens[name=L2, f=1.2, height=3.6]{5}
   \luxObject[name=G, height=0.6]{-4}
   \luxImage[bundle=5, fill]{L1,L2}{G}
+\end{luxscene}
+\end{tkzexample}
+\de{Ein \textbf{virtueller Gegenstand} liegt hinter der Linse: Das Licht läuft
+schon auf ihn zu, bevor es die Linse trifft. Nach einer anderen Linse geschieht
+das von selbst; mit \texttt{virtual} gibt man ihn direkt vor
+(Gegenstandsweite $g<0$):}
+\en{A \textbf{virtual object} lies behind the lens: the light already converges
+towards it before it reaches the lens. After another lens this happens by itself;
+with \texttt{virtual} it is given directly (object distance $g<0$):}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-3}{5}]
+  \luxLens[name=L, f=3]{0}
+  \luxObject[name=G, virtual, label=$G$]{4}
+  \luxImage[principal rays, label=$B$]{L}{G}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxPreimage}
+\begin{NewMacroBox}{luxPreimage}{\oarg{\de{Optionen}\en{options}}\marg{\de{Linse oder Spiegel}\en{lens or mirror}}\marg{\de{Bild}\en{image}}}
+\de{Die umgekehrte Aufgabe: Man gibt das Bild vor, das Paket sucht das Urbild
+und zeichnet beide. Das Bild ist ein Punkt oder ein Pfeil von \cs{luxObject}
+(\texttt{draw=false}, damit er nicht doppelt erscheint). Liegt es vor der Linse,
+ist es virtuell. Das Urbild heißt \texttt{G}, sein Bild \texttt{G'}.}
+\en{The inverse problem: the image is given, and the package finds the object and
+draws both. The image is a point or an arrow from \cs{luxObject}
+(\texttt{draw=false}, so that it is not drawn twice). If it lies in front of the
+lens, it is virtual. The object is called \texttt{G}, its image \texttt{G'}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{G}{\de{Name des Urbilds}\en{name of the object}}
+\TOline{height}{1}{\de{Höhe des Bildes, wenn nur ein Punkt angegeben ist}\en{height of the image if only a point is given}}
+\TOline{object label}{---}{\de{Beschriftung des Urbilds}\en{label of the object}}
+\TOline{image label}{---}{\de{Beschriftung des Bildes}\en{label of the image}}
+\TOline{\dots}{}{\texttt{principal rays}, \texttt{rays}, \texttt{bundle}, \texttt{fill}, \texttt{length} \de{wie bei}\en{as for} \cs{luxImage}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Wo muss der Gegenstand stehen, damit das Bild 4 hinter der Linse scharf ist?
+Und wo bei einem virtuellen Bild 3 vor der Linse?}
+\en{Where must the object be placed for a sharp image 4 behind the lens? And
+where for a virtual image 3 in front of the lens?}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-5}{5}, scale=0.75]
+  \luxLens[name=L, f=2, focal points]{0}
+  \luxPreimage[principal rays, height=-1, object label=$G$,
+    image label=$B$]{L}{4}
+\end{luxscene}\quad
+\begin{luxscene}[axis={-4}{3}, scale=0.75]
+  \luxLens[name=L, f=2, focal points]{0}
+  \luxPreimage[principal rays, height=1.6, object label=$G$,
+    image label=$B$]{L}{-3}
 \end{luxscene}
 \end{tkzexample}
 
@@ -591,6 +654,7 @@ decimals; options of \cs{pgfmathprintnumber}).
 \TAline{L1,L2}{f}{\de{Linsensystem}\en{lens system}: \texttt{f}, \texttt{D}, \texttt{back focus}}
 \TAline{\de{Körper}\en{body}}{n}{\texttt{n}, \texttt{critical angle}, \texttt{brewster angle}; \de{Prisma}\en{prism}: \texttt{minimum deviation}}
 \TAline{\de{Strahl}\en{ray}}{in 1}{\texttt{in 1}, \texttt{out 1} \de{(Winkel zum Lot am 1.\ Treffer)}\en{(angles to the normal at hit 1)}, \texttt{reflectance 1}, \texttt{deviation}, \texttt{direction}, \texttt{hits}, \texttt{optical length}}
+\TAline{\de{Instrument}\en{instrument}}{magnification}{\de{siehe Abschnitte}\en{see sections}~\ref{sec:instruments}, \ref{sec:phenomena}}
 \TAline{\de{Punkt}\en{point}}{x}{\texttt{x}, \texttt{y}}
 \end{hhgymTable}
 \end{NewMacroBox}
@@ -662,4 +726,6 @@ $f$ ($R_1=R_2=10$) & $\luxCalc{focal length}{R1=10, R2=10, n=1.5}$
 \end{tikzpicture}
 \end{tkzexample}
 
+\input{tikz-lux-doc-instruments}
+\input{tikz-lux-doc-phenomena}
 \input{tikz-lux-doc-back}
