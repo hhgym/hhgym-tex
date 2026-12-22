@@ -349,7 +349,8 @@ local function image(q, o, m, B, what, t)
   for j = 1, ny do
     local y = B[4] - (j - 0.5) * (B[4] - B[3]) / ny
     for i = 1, nx do
-      local z = f(B[1] + (i - 0.5) * h, y)
+      local x = B[1] + (i - 0.5) * h
+      local z = (not o.inside or o.inside(x, y)) and f(x, y) or 0
       v[#v + 1] = z
       -- hinter einer Wand richtet sich die Helligkeit nach dem gebeugten Feld
       if not (o.wall and what == "intensity" and B[1] + (i - 0.5) * h < 0.5 * o.lam) then s[#s + 1] = abs(z) end
@@ -364,12 +365,15 @@ local function image(q, o, m, B, what, t)
       local u = v[(j - 1) * nx + i] / top
       local a, b, c
       if what == "intensity" then a, b, c = mix(C[4], C[5], min(1, u)) else a, b, c = wavecolor(C, u) end
-      r[i] = string.char(byte(a), byte(b), byte(c))
+      if o.inside then      -- ausserhalb durchsichtig, mit einem Punkt Rand unter der Randlinie
+        local x, y = B[1] + (i - 0.5) * h, B[4] - (j - 0.5) * (B[4] - B[3]) / ny
+        r[i] = string.char(byte(a), byte(b), byte(c), o.inside(x, y) and 255 or 0)
+      else r[i] = string.char(byte(a), byte(b), byte(c)) end
     end
     rows[j] = table.concat(r)
   end
   local file = q.outfile:gsub("%.tex$", "") .. "-" .. what:sub(1, 1) .. ".png"
-  PNG.write(file, nx, ny, rows)
+  PNG.write(file, nx, ny, rows, { alpha = o.inside and true })
   T.out:track(B[1], B[3]); T.out:track(B[2], B[4])
   T.out:emit("\\wvImage{" .. file .. "}" .. ("{%s}{%s}{%s}{%s}"):format(fmt(B[1], 5), fmt(B[3], 5), fmt(B[2], 5), fmt(B[4], 5)))
 end
@@ -662,11 +666,14 @@ local function show(o, m, B, t)
   end
 end
 
+T.tank = { image = image, boxof = boxof, colors = colors, setvalues = setvalues, clipped = clipped, pt = pt }
+
 local K_tank = D.set("time;x domain;y domain;display;samples;contrast;troughs;fronts;nodal lines;antinodal lines;" ..
   "labels;marks;velocity;centers;cone;rays;wall;frame;section at;section quantity;section height;solution;tank colors;bw")
 function cmd.tank(q)
   local o = fieldof(q)
   if not o then return end
+  if o.fieldkind == "mode" then warn("\\waveTank: fuer Membranen und Platten \\waveMode benutzen") return end
   local m, rest = D.split(q.opts, K_tank)
   local B, t = boxof(o, m), timeof(o, m.time)
   local d = {}
@@ -844,28 +851,46 @@ function cmd.surface(q)
   local B, f = boxof(o, m), value(o, m.quantity, timeof(o, m.time))
   if not f then return end
   local nx = max(4, min(150, floor(num(m.samples, 48))))
-  local hx = (B[2] - B[1]) / nx
-  local ny = max(4, floor((B[4] - B[3]) / hx + 0.5))
-  local hy, Z, top = (B[4] - B[3]) / ny, {}, {}
-  for i = 0, nx do
-    Z[i] = {}
-    for j = 0, ny do
-      Z[i][j] = f(B[1] + i * hx, B[3] + j * hy)
-      top[#top + 1] = abs(Z[i][j])
+  -- Flaechenstuecke {Tiefe, vier Ecken {x, y, Hoehe}}: Rechteckgitter oder Kreisscheibe
+  local G, ny, hx = {}, nil, nil
+  if o.radius then
+    nx = max(3, floor(nx / 3))
+    ny, hx = 4 * nx, o.radius / nx
+    for i = 0, nx do
+      G[i] = {}
+      for j = 0, ny do
+        local a = 2 * pi * (j % ny) / ny
+        local x, y = i * hx * cos(a), i * hx * sin(a)
+        G[i][j] = { x, y, f(x, y) }
+      end
+    end
+  else
+    hx = (B[2] - B[1]) / nx
+    ny = max(4, floor((B[4] - B[3]) / hx + 0.5))
+    for i = 0, nx do
+      G[i] = {}
+      for j = 0, ny do
+        local x, y = B[1] + i * hx, B[3] + j * (B[4] - B[3]) / ny
+        G[i][j] = { x, y, f(x, y) }
+      end
     end
   end
+  local top = {}
+  for i = 0, nx do for j = 0, ny do top[#top + 1] = abs(G[i][j][3]) end end
   table.sort(top)
-  top = max(1e-9, top[ceil(0.98 * #top)])
-  local sc = quantity(m.height, 0.35 * o.lam) / top
-  local function pos(i, j)
-    local z = max(-1.5 * top, min(1.5 * top, Z[i][j]))
-    local x, y = P.proj({ B[1] + i * hx, B[3] + j * hy, sc * z })
+  top = max(1e-9, top[ceil((o.radius and 1 or 0.98) * #top)])
+  if o.fieldkind == "mode" then top = max(1e-9, o.A) end
+  local sc = quantity(m.height, o.surfaceheight or 0.35 * o.lam) / top
+  local function pos(p)
+    local x, y = P.proj({ p[1], p[2], sc * max(-1.5 * top, min(1.5 * top, p[3])) })
     return { x, y }
   end
   local quads = {}
   for i = 0, nx - 1 do
     for j = 0, ny - 1 do
-      quads[#quads + 1] = { P.depth({ B[1] + (i + 0.5) * hx, B[3] + (j + 0.5) * hy, 0 }), i, j }
+      local a, b, c, d = G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]
+      local x, y = (a[1] + b[1] + c[1] + d[1]) / 4, (a[2] + b[2] + c[2] + d[2]) / 4
+      quads[#quads + 1] = { P.depth({ x, y, 0 }), i, j, a, b, c, d }
     end
   end
   table.sort(quads, function(a, b)
@@ -875,15 +900,17 @@ function cmd.surface(q)
   local C = colors(m)
   local st = sty("wave surface" .. (K.bool(m.mesh, true) and "" or ",draw=wvquad"), rest)
   for _, d in ipairs(quads) do
-    local i, j = d[2], d[3]
-    local u = (Z[i][j] + Z[i + 1][j] + Z[i][j + 1] + Z[i + 1][j + 1]) / 4 / top
-    -- Licht von links oben: Neigung hellt auf oder dunkelt ab
-    local g = (Z[i + 1][j] - Z[i][j]) * sc / hx * 0.25
+    local e, g1, h, k = d[4], d[5], d[6], d[7]
+    local u = (e[3] + g1[3] + h[3] + k[3]) / 4 / top
+    -- Neigung in x-Richtung (Licht von links) aus den Diagonalen des Vierecks
+    local ax, ay, az, bx, by, bz = h[1] - e[1], h[2] - e[2], h[3] - e[3], k[1] - g1[1], k[2] - g1[2], k[3] - g1[3]
+    local n = ax * by - ay * bx
+    local g = abs(n) > 1e-12 and (az * by - ay * bz) / n * sc * 0.25 or 0
     local a, b, c = wavecolor(C, u)
     a, b, c = a + g, b + g, c + g
     local cl = function(x) return fmt(max(0, min(1, x)), 3) end
     T.out:emit(("\\definecolor{wvquad}{rgb}{%s,%s,%s}"):format(cl(a), cl(b), cl(c)))
-    T.out:poly(st, { pos(i, j), pos(i + 1, j), pos(i + 1, j + 1), pos(i, j + 1) }, true)
+    T.out:poly(st, { pos(e), pos(g1), pos(h), pos(k) }, true)
   end
 end
 end

@@ -1,4 +1,4 @@
-# tikz-waves 0.3
+# tikz-waves 0.4
 
 Schwingungen und Wellen mit TikZ, gerechnet aus Wellenlänge, Frequenz,
 Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
@@ -18,9 +18,10 @@ Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
 |---|---|
 | `oscillations` | Feder- und Fadenpendel (auch mit großer Auslenkung), Dämpfung, trockene Reibung, erzwungene Schwingung, gekoppelte Schwinger, eigene Bewegungsgleichung: `\waveOscillator`, `\waveSpring`, `\wavePhaseSpace`, `\waveEnergy`, `\waveResonance` |
 | `tank` | Wellenwanne: Interferenz von Quellen, Doppelspalt und Gitter, Beugung an Öffnungen und Kanten, Brechung und Totalreflexion, Doppler-Effekt und Machkegel, Huygens, Gangunterschied; als Wellenfronten, Momentbild, Intensität, Schnitt oder Oberfläche: `\waveTank`, `\waveSection`, `\wavePaths`, `\waveHuygens`, `\waveSurface` |
+| `modes` | Eigenschwingungen von Saite, Luftsäule (Auslenkung, Druck, Teilchen), Biegestab, Membran und Platte; Knotenlinien, Chladni-Figuren, gezupfte Saite, Obertöne im Vergleich: `\waveResonator`, `\waveMode`, `\waveOvertones` (lädt `tank`) |
 
 ```latex
-\usepackage[oscillations,tank]{tikz-waves}  % oder \usetikzwaveslibrary{…}
+\usepackage[oscillations,modes]{tikz-waves}  % oder \usetikzwaveslibrary{…}
 \begin{wavescene}[length=6]
   \wavedef{A}{wavelength=3, amplitude=0.7}
   \drawwave[members, envelope, time=0.1T]{standing=A, at=6, end=fixed}
@@ -32,7 +33,7 @@ Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
 speichert sein Ergebnis in `\jobname-wv<n>.tex`; danach reicht auch `pdflatex`
 ohne `-shell-escape`. Farbbilder der Wellenwanne liegen daneben als PNG. Braucht `hhgym-base`.
 
-Geplante Bibliotheken: Eigenschwingungen, Signale,
+Geplante Bibliotheken: Signale,
 Moiré, Arbeitsblätter. Wellenoptik gehört zu tikz-lux.
 
 Doku: `tikz-waves-doc-de.pdf` (deutsch) und `tikz-waves-doc-en.pdf` (englisch)

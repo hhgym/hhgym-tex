@@ -49,7 +49,8 @@ local known = D.set("wavelength;frequency;period;speed;amplitude;phase;damping;t
   "pulse;width;center;packet;spread;medium;depth;tension;sum;reflect;standing;end;at;u;step;reference")
 T.known, T.kinds = known, {}      -- T.kinds.<schluessel>(m, defs, upto) -> Objekt
 local kindlibs = { oscillator = "oscillations", member = "oscillations",
-  sources = "tank", plane = "tank", slits = "tank", openings = "tank", incidence = "tank", moving = "tank" }
+  sources = "tank", plane = "tank", slits = "tank", openings = "tank", incidence = "tank", moving = "tank",
+  resonator = "modes" }
 
 function build(defs, spec, upto)
   local O = K.parse(spec)
@@ -608,7 +609,8 @@ end
 
 local cmdlibs = { oscillator = "oscillations", spring = "oscillations", phasespace = "oscillations",
   energy = "oscillations", resonance = "oscillations",
-  tank = "tank", section = "tank", paths = "tank", huygens = "tank", surface = "tank" }
+  tank = "tank", section = "tank", paths = "tank", huygens = "tank", surface = "tank",
+  resonator = "modes", mode = "modes", overtones = "modes" }
 function T.run(q)
   out = D.output("wv")
   q.args, q.defs = q.args or {}, q.defs or {}
