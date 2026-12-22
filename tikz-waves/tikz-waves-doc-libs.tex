@@ -326,3 +326,315 @@ displacements:}
     $^\circ$/s
 \end{tabular}
 \end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek tank: Wellenwanne}\en{Library tank: ripple tank}}\label{sec:tank}
+\de{Die Bibliothek rechnet Wellen in der Ebene: Interferenz mehrerer Quellen,
+Doppelspalt, Beugung an Öffnungen und Kanten, Brechung und Doppler-Effekt. Ein
+Wellenfeld wird mit \cs{wavedef} beschrieben oder direkt angegeben. Die Befehle
+stehen in einer \texttt{tikzpicture}; \texttt{scale}, \texttt{x} und \texttt{y}
+wirken auch auf die Farbbilder.}
+\en{The library computes waves in the plane: interference of several sources,
+double slit, diffraction at openings and edges, refraction and the Doppler
+effect. A wave field is described with \cs{wavedef} or given directly. The
+commands are used in a \texttt{tikzpicture}; \texttt{scale}, \texttt{x} and
+\texttt{y} also apply to the colour images.}
+
+\subsection{\de{Wellenfelder beschreiben}\en{Describing wave fields}}
+\de{Einer der ersten fünf Schlüssel legt die Art fest. \texttt{wavelength},
+\texttt{frequency}, \texttt{speed}, \texttt{amplitude} und \texttt{phase} gelten
+wie im Kern; ohne Angabe sind Wellenlänge und Geschwindigkeit~1.}
+\en{One of the first five keys selects the kind. \texttt{wavelength},
+\texttt{frequency}, \texttt{speed}, \texttt{amplitude} and \texttt{phase} work as
+in the core; by default wavelength and speed are~1.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+sources & \de{Zahl der Punktquellen auf der $y$-Achse oder ihre Orte \texttt{\{(0,1)(2,0)\}}}\en{number of point sources on the $y$ axis or their places \texttt{\{(0,1)(2,0)\}}}\\
+plane & \de{ebene Wellen; Liste der Richtungen in Grad}\en{plane waves; list of directions in degrees}\\
+slits & \de{Zahl der Spalte in einer Wand bei $x=0$; die ebene Welle kommt von links}\en{number of slits in a wall at $x=0$; the plane wave comes from the left}\\
+incidence & \de{Einfallswinkel an der Grenze $x=0$ zum flachen Wasser; zusammen mit \texttt{slits} schräger Einfall}\en{angle of incidence at the boundary $x=0$ to shallow water; together with \texttt{slits}, oblique incidence}\\
+moving & \de{Geschwindigkeit einer bewegten Quelle, Zahl oder \texttt{(vx,vy)}}\en{velocity of a moving source, number or \texttt{(vx,vy)}}\\
+\midrule
+spacing & \de{Abstand der Quellen (Vorgabe $2\lambda$) oder Spaltmitten ($3\lambda$)}\en{distance of the sources (default $2\lambda$) or slit centres ($3\lambda$)}\\
+phases, amplitudes & \de{Listen für einzelne Quellen oder Richtungen}\en{lists for single sources or directions}\\
+decay & \de{Abnahme $r^{-p}$ der Amplitude: 0 (Vorgabe), 0.5 Wasserwelle, 1 Kugelwelle}\en{decrease $r^{-p}$ of the amplitude: 0 (default), 0.5 water wave, 1 spherical wave}\\
+position & \de{Ort der Quelle(n), bei \texttt{moving} zur Zeit 0}\en{place of the source(s), for \texttt{moving} at time 0}\\
+start & \de{die Quellen beginnen erst zur Zeit 0}\en{the sources start at time 0}\\
+slit width & \de{Spaltbreite (Vorgabe $0{,}5\lambda$, beim Einzelspalt $2\lambda$)}\en{slit width (default $0.5\lambda$, for a single slit $2\lambda$)}\\
+openings & \de{statt \texttt{slits}: Öffnungen als Bereiche, etwa \texttt{\{-2:-1, 0:3\}}}\en{instead of \texttt{slits}: openings as ranges, such as \texttt{\{-2:-1, 0:3\}}}\\
+second speed, second wavelength & \de{Geschwindigkeit (Vorgabe $0{,}6c$) oder Wellenlänge hinter der Grenze}\en{speed (default $0.6c$) or wavelength behind the boundary}\\
+reflected & \de{reflektierte Welle an der Grenze mitrechnen}\en{include the wave reflected at the boundary}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymMacroSection{waveTank}
+\begin{NewMacroBox}{waveTank}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellenfeld}\en{wave field}}}
+\de{Zeichnet das Wellenfeld von oben. \texttt{display} wählt eine oder mehrere
+Darstellungen: Wellenberge als Linien (\texttt{fronts}), Farbbild der Auslenkung
+(\texttt{snapshot}) oder der Intensität (\texttt{intensity}) und die Intensität
+am rechten Rand als Kurve (\texttt{section}).}
+\en{Draws the wave field from above. \texttt{display} selects one or more
+presentations: wave crests as lines (\texttt{fronts}), a colour image of the
+displacement (\texttt{snapshot}) or the intensity (\texttt{intensity}), and the
+intensity at the right edge as a curve (\texttt{section}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{display}{fronts}{\de{Liste aus \texttt{fronts}, \texttt{snapshot}, \texttt{intensity}, \texttt{section}}\en{list of \texttt{fronts}, \texttt{snapshot}, \texttt{intensity}, \texttt{section}}}
+\TOline{time}{0}{\de{Zeitpunkt, auch \texttt{0.25T}}\en{instant, also \texttt{0.25T}}}
+\TOline{x domain, y domain}{\de{je nach Art}\en{by kind}}{\de{Ausschnitt, etwa \texttt{-2:8}}\en{visible part, such as \texttt{-2:8}}}
+\TOline{nodal lines, antinodal lines}{---}{\de{Linien der Auslöschung und Verstärkung bei zwei Quellen oder Spalten; bei mehr Quellen Richtungen der Hauptmaxima}\en{lines of destructive and constructive interference for two sources or slits; for more sources, directions of the principal maxima}}
+\TOline{labels}{---}{\de{Gangunterschied an diesen Linien}\en{path difference at these lines}}
+\TOline{troughs}{---}{\de{auch Wellentäler zeichnen}\en{also draw the troughs}}
+\TOline{fronts}{\de{automatisch}\en{automatic}}{\de{\texttt{field}: Berge der Summe; \texttt{sources}: Kreise um jede Quelle}\en{\texttt{field}: crests of the sum; \texttt{sources}: circles around each source}}
+\TOline{rays}{---}{\de{Brechung: Strahlen, Lot und Winkel}\en{refraction: rays, normal and angles}}
+\TOline{cone, centers, velocity}{---}{\de{bewegte Quelle: Machkegel, frühere Orte, Pfeil}\en{moving source: Mach cone, earlier places, arrow}}
+\TOline{section at, section quantity, section height}{\de{rechter Rand}\en{right edge}}{\de{Ort, Größe (\texttt{intensity}, \texttt{amplitude}, \texttt{displacement}) und Höhe der Kurve}\en{place, quantity (\texttt{intensity}, \texttt{amplitude}, \texttt{displacement}) and height of the curve}}
+\TOline{samples, contrast}{240, 1}{\de{Bildpunkte je Zeile; Kontrast des Farbbilds}\en{pixels per row; contrast of the colour image}}
+\TOline{marks, frame}{true}{\de{Quellen und Rahmen zeichnen}\en{draw sources and frame}}
+\TOline{wall}{0.15$\lambda$}{\de{Dicke der Wand}\en{thickness of the wall}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Quellen im Abstand $3\lambda$ mit den Linien der Auslöschung (rot) und
+der Verstärkung (orange), rechts als Momentbild:}
+\en{Two sources at a distance of $3\lambda$ with the lines of destructive (red)
+and constructive (orange) interference, on the right as a snapshot:}
+\begin{tkzexample}[]
+\wavedef{Z}{sources=2, spacing=3}
+\begin{tikzpicture}[scale=0.72]
+  \waveTank[nodal lines, antinodal lines, labels]{Z}
+  \begin{scope}[shift={(9.6,0)}]
+    \waveTank[display=snapshot, nodal lines]{Z}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Interferenz am Doppelspalt. Rechts steht die Intensität auf einem Schirm:}
+\en{Interference at the double slit. The curve on the right is the intensity on
+a screen:}
+\begin{tkzexample}[]
+\wavedef{D}{slits=2, spacing=3, slit width=0.5}
+\begin{tikzpicture}[scale=0.62]
+  \waveTank[display={snapshot,fronts}]{D}
+  \begin{scope}[shift={(9.3,0)}]
+    \waveTank[display={intensity,section}, nodal lines]{D}
+  \end{scope}
+\end{tikzpicture}
+
+$\alpha_1=\waveValue[precision=1]{D}{maximum 1}^\circ$
+\end{tkzexample}
+\de{Beugung an einer engen und einer weiten Öffnung (Hafeneinfahrt) und an einer
+Kante:}
+\en{Diffraction at a narrow and a wide opening (harbour entrance) and at an
+edge:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+  \waveTank{slits=1, slit width=0.6}
+  \begin{scope}[shift={(8.6,0)}]
+    \waveTank[display={snapshot,fronts}]{slits=1, slit width=4}
+  \end{scope}
+  \begin{scope}[shift={(17.2,0)}]
+    \waveTank[display={snapshot,fronts}]{openings={0:100}}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Gitter mit vier Spalten und den Richtungen der Hauptmaxima:}
+\en{Grating with four slits and the directions of the principal maxima:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.24]
+  \waveTank[display={intensity,section}, antinodal lines,
+    x domain=-3:36, y domain=-14:14, wall=0.4, section height=6]
+    {slits=4, spacing=2.5, slit width=0.5}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Brechung beim Übergang ins flache Wasser und Totalreflexion. Mit
+\texttt{reflected} erscheinen die Fronten der reflektierten Welle orange:}
+\en{Refraction at the transition to shallow water, and total internal
+reflection. With \texttt{reflected} the fronts of the reflected wave are drawn
+in orange:}
+\begin{tkzexample}[]
+\wavedef{B}{incidence=45, second speed=0.6}
+\begin{tikzpicture}[scale=0.62]
+  \waveTank[rays]{B}
+  \begin{scope}[shift={(9,0)}]
+    \waveTank[rays]{incidence=50, second speed=1.6, reflected}
+  \end{scope}
+\end{tikzpicture}
+
+$\beta=\waveValue[precision=1]{B}{refraction angle}^\circ$,\quad
+$\lambda_2=\waveValue{B}{second wavelength}$
+\end{tkzexample}
+\de{Bewegte Quelle: Doppler-Effekt und, bei doppelter Wellengeschwindigkeit, der
+Machkegel:}
+\en{Moving source: the Doppler effect and, at twice the wave speed, the Mach
+cone:}
+\begin{tkzexample}[]
+\wavedef{Q}{moving=0.5}
+\wavedef{U}{moving=2, position={(3,0)}}
+\begin{tikzpicture}[scale=0.62]
+  \waveTank[centers, velocity]{Q}
+  \begin{scope}[shift={(9,0)}]
+    \waveTank[display={snapshot,fronts}, cone]{U}
+  \end{scope}
+\end{tikzpicture}
+
+$f_\mathrm{v}/f=\waveValue{Q}{frequency ahead}$,\quad
+$f_\mathrm{h}/f=\waveValue{Q}{frequency behind}$,\quad
+$\mu=\waveValue{U}{mach angle}^\circ$
+\end{tkzexample}
+
+\hhgymMacroSection{waveSection}
+\begin{NewMacroBox}{waveSection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellenfeld}\en{wave field}}}
+\de{Zeichnet Intensität, Amplitude oder Auslenkung entlang einer Geraden als
+Kurve.}
+\en{Draws intensity, amplitude or displacement along a straight line as a
+curve.}
+\begin{hhgymTable}
+\OptHead
+\TOline{at}{\de{rechter Rand}\en{right edge}}{\de{Ort der Geraden $x=\ldots$}\en{place of the line $x=\ldots$}}
+\TOline{along}{y}{\de{mit \texttt{x} verläuft die Gerade waagerecht bei $y=\texttt{at}$ (Vorgabe 0)}\en{with \texttt{x} the line is horizontal at $y=\texttt{at}$ (default 0)}}
+\TOline{quantity}{intensity}{\de{auch \texttt{amplitude}, \texttt{displacement}}\en{also \texttt{amplitude}, \texttt{displacement}}}
+\TOline{height, scale}{$\frac32\lambda$, ---}{\de{Höhe des Höchstwerts oder fester Faktor}\en{height of the maximum or fixed factor}}
+\TOline{shift, axis, fill}{0, true, ---}{\de{Verschiebung, Grundlinie, Fläche füllen}\en{shift, base line, fill the area}}
+\TOline{time, x domain, y domain}{}{\de{wie bei \cs{waveTank}}\en{as for \cs{waveTank}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Der Schirm in $10\lambda$ Abstand hinter einem Einzelspalt und einem
+Doppelspalt mit gleicher Spaltbreite:}
+\en{The screen at a distance of $10\lambda$ behind a single slit and a double slit
+of equal slit width:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5, rotate=-90]
+  \waveSection[at=10, y domain=-9:9, height=-3, orange]
+    {slits=1, slit width=1.5}
+  \waveSection[at=10, y domain=-9:9, height=-3, fill]
+    {slits=2, spacing=4, slit width=1.5}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{wavePaths}
+\begin{NewMacroBox}{wavePaths}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellenfeld}\en{wave field}}\marg{\de{Punkt}\en{point}}}
+\de{Verbindet die Quellen oder Spalte mit einem Punkt und hebt bei zwei Quellen
+den Gangunterschied hervor.}
+\en{Joins the sources or slits to a point and highlights the path difference for
+two sources.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkt}\en{point}}{(3,1)}{\de{Zahlen $(x,y)$}\en{numbers $(x,y)$}}
+\midrule
+\OptHead
+\TOline{labels}{---}{\de{Weglängen in Wellenlängen}\en{path lengths in wavelengths}}
+\TOline{label}{---}{\de{Gangunterschied; auch mit eigenem Text}\en{path difference; also with your own text}}
+\TOline{difference}{true}{\de{Gangunterschied zeichnen}\en{draw the path difference}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{Z}{sources=2, spacing=3}
+\begin{tikzpicture}[scale=0.8]
+  \waveTank[x domain=-2:7]{Z}
+  \wavePaths[labels, label]{Z}{(5.5,1.8)}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveHuygens}
+\begin{NewMacroBox}{waveHuygens}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellenfeld}\en{wave field}}}
+\de{Konstruiert die nächste Wellenfront aus Elementarwellen: bei Kreiswellen,
+ebenen Wellen, hinter Öffnungen sowie bei Brechung und Reflexion.}
+\en{Constructs the next wave front from wavelets: for circular and plane waves,
+behind openings, and for refraction and reflection.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{7}{\de{Zahl der Elementarwellen (je Öffnung)}\en{number of wavelets (per opening)}}
+\TOline{radius}{$\lambda$}{\de{Radius der Elementarwellen}\en{radius of the wavelets}}
+\TOline{at}{$2\lambda$; 0}{\de{Radius (Kreiswelle) oder Lage (ebene Welle) der alten Front}\en{radius (circular wave) or position (plane wave) of the old front}}
+\TOline{angle, size}{120, $4\lambda$}{\de{Öffnung des Kreisbogens in Grad; Breite der ebenen Front oder der Grenze}\en{opening of the arc in degrees; width of the plane front or the boundary}}
+\TOline{rays}{---}{\de{Strahlen zur neuen Front}\en{rays to the new front}}
+\TOline{reflection, refraction}{---, true}{\de{an der Grenze: reflektierte und gebrochene Front}\en{at the boundary: reflected and refracted front}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.9]
+  \waveHuygens[rays, angle=90]{sources=1}
+  \begin{scope}[shift={(5.5,0)}]
+    \waveHuygens[n=6, radius=1.4]{slits=1, slit width=2.4}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Brechung und Reflexion: Während die Front (schwarz) oben noch unterwegs ist,
+laufen unten schon Elementarwellen.}
+\en{Refraction and reflection: while the front (black) is still on its way at the
+top, wavelets already spread at the bottom.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveHuygens[n=6]{incidence=40, second speed=0.6}
+  \begin{scope}[shift={(7,0)}]
+    \waveHuygens[n=6, reflection, refraction=false]{incidence=40}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSurface}
+\begin{NewMacroBox}{waveSurface}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellenfeld}\en{wave field}}}
+\de{Zeichnet die Wasseroberfläche räumlich.}
+\en{Draws the water surface in space.}
+\begin{hhgymTable}
+\OptHead
+\TOline{view}{\{-60\}\{35\}}{\de{Blickrichtung: Azimut und Höhe in Grad}\en{viewing direction: azimuth and elevation in degrees}}
+\TOline{height}{0.35$\lambda$}{\de{gezeichnete Höhe der Wellenberge}\en{drawn height of the crests}}
+\TOline{samples}{48}{\de{Zahl der Felder je Reihe}\en{number of cells per row}}
+\TOline{mesh}{true}{\de{Netzlinien}\en{mesh lines}}
+\TOline{quantity}{displacement}{\de{auch \texttt{intensity}, \texttt{amplitude}}\en{also \texttt{intensity}, \texttt{amplitude}}}
+\TOline{time, x domain, y domain}{}{\de{wie bei \cs{waveTank}}\en{as for \cs{waveTank}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveSurface[samples=64, view={-65}{40}]
+    {sources=2, spacing=3, decay=0.5}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Werte von Wellenfeldern}\en{Values of wave fields}}
+\de{\cs{waveValue} kennt hier zusätzlich:}
+\en{\cs{waveValue} also knows:}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
+\toprule
+displacement at (x,y,t) & \de{Auslenkung; \texttt{t} darf fehlen}\en{displacement; \texttt{t} may be omitted}\\
+amplitude at (x,y), intensity at (x,y) & \de{Amplitude und ihr Quadrat}\en{amplitude and its square}\\
+path difference at (x,y) & \de{Gangunterschied zweier Quellen}\en{path difference of two sources}\\
+maximum \textrm{\textit{n}}, minimum \textrm{\textit{n}} & \de{Richtung in großer Entfernung (Grad)}\en{direction at a large distance (degrees)}\\
+slit minimum \textrm{\textit{n}} & \de{Minimum des Einzelspalts (Grad)}\en{minimum of the single slit (degrees)}\\
+nodal lines & \de{Zahl der Linien der Auslöschung}\en{number of lines of destructive interference}\\
+refraction angle, critical angle, second wavelength & \de{Brechung}\en{refraction}\\
+reflection factor, transmission factor & \de{Amplituden mit \texttt{reflected}}\en{amplitudes with \texttt{reflected}}\\
+frequency ahead, frequency behind, wavelength ahead, wavelength behind & \de{Doppler-Effekt}\en{Doppler effect}\\
+frequency at (x,y) & \de{Frequenz für einen ruhenden Beobachter zur Zeit 0}\en{frequency for an observer at rest at time 0}\\
+mach number, mach angle & \de{schnelle Quelle, halber Öffnungswinkel in Grad}\en{fast source, half opening angle in degrees}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\wavedef{Z}{sources=2, wavelength=3 cm, spacing=9 cm}
+\begin{tabular}{ll}
+  $\alpha_1$ (min) & $\waveValue{Z}{minimum 1}^\circ$\\
+  $\Delta s$ & \waveValue{Z}{path difference at (40 cm, 10 cm) in cm} cm\\
+  $n$ & \waveValue{Z}{nodal lines}
+\end{tabular}
+\end{tkzexample}
+\de{Die Farben der Bilder heißen \texttt{tanktrough}, \texttt{tankrest} und
+\texttt{tankcrest} (Tal, Ruhelage, Berg) sowie \texttt{tankdark} und
+\texttt{tankbright} (Intensität); \cs{colorlet} ändert sie.}
+\en{The colours of the images are \texttt{tanktrough}, \texttt{tankrest} and
+\texttt{tankcrest} (displacement), and \texttt{tankdark} and
+\texttt{tankbright} (intensity); change them with \cs{colorlet}.}
+\begin{tkzexample}[]
+\colorlet{tanktrough}{violet!80!black}
+\colorlet{tankrest}{white}
+\colorlet{tankcrest}{orange}
+\begin{tikzpicture}[scale=0.6]
+  \waveTank[display=snapshot]{plane={-30,30}}
+\end{tikzpicture}
+\end{tkzexample}

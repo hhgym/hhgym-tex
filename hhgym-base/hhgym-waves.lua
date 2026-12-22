@@ -30,8 +30,16 @@
 --   W.hyperbolas(s1, s2, k)   Orte der Verstaerkung und Ausloeschung zweier Quellen
 --   W.huygens{point=, arrival=, a=, b=, speed=, t=, n=, side=}   Elementarwellen, Einhuellende
 --   W.refract(alpha, c1, c2), W.trace(c, x, y, theta, t, n)   Brechung, Strahl bei c(x,y)
+--   W.hankel1(z)   Hankel-Funktion H1 = J1 + i Y1 (re, im), z > 0
+--   W.apertures{openings={{y1,y2},...}, k=, A=, phi=, alpha=} -> U(x,y)
+--     Wand x = 0 mit Oeffnungen, ebene Welle von links; dahinter das Beugungsintegral.
+--     Oeffnungen reichen hoechstens reach = 16 Wellenlaengen weit (weiches Ende)
+--   W.interface{k=, c1=, c2=, alpha=, A=, phi=, reflected=} -> U(x,y), info
+--     Grenze x = 0 zwischen zwei Geschwindigkeiten (Flachwasser), auch Totalreflexion
 -- Bewegte Quelle
 --   W.doppler(f, c, vs, vo), W.movingfronts{path=, c=, t=, dt=, n=}, W.mach(c, v)
+--   W.retarded(dx, dy, vx, vy, c)   Laufzeiten vom bewegten Sender zum Punkt
+--   W.movingfield{x=, y=, vx=, vy=, c=, w=, A=, phi=, decay=} -> f(x, y, t)
 local W = {}
 local sin, cos, exp, sqrt, abs, pi, floor, ceil = math.sin, math.cos, math.exp, math.sqrt, math.abs,
   math.pi, math.floor, math.ceil
@@ -438,6 +446,111 @@ function W.trace(c, x, y, th, t, n)
   return path
 end
 
+-- H1(z) = J1 + i Y1 nach Abramowitz/Stegun 9.4.4-9.4.6 (Fehler etwa 1e-7)
+function W.hankel1(z)
+  if z <= 3 then
+    local u = (z / 3) ^ 2
+    local j = z * (0.5 + u * (-0.56249985 + u * (0.21093573 + u * (-0.03954289 + u * (0.00443319 +
+      u * (-0.00031761 + u * 0.00001109))))))
+    local y = 2 / pi * math.log(z / 2) * j + (-0.6366198 + u * (0.2212091 + u * (2.1682709 +
+      u * (-1.3164827 + u * (0.3123951 + u * (-0.0400976 + u * 0.0027873)))))) / z
+    return j, y
+  end
+  local u = 3 / z
+  local f = (0.79788456 + u * (0.00000156 + u * (0.01659667 + u * (0.00017105 + u * (-0.00249511 +
+    u * (0.00113653 - u * 0.00020033)))))) / sqrt(z)
+  local q = z - 2.35619449 + u * (0.12499612 + u * (0.00005650 + u * (-0.00637879 + u * (0.00074348 +
+    u * (0.00079824 - u * 0.00029166)))))
+  return f * cos(q), f * sin(q)
+end
+
+-- Beugung an Oeffnungen der Wand x = 0 (erstes Rayleigh-Sommerfeld-Integral in der Ebene):
+--   U(x,y) = Integral U0(s) (ik/2) H1(kr) x/r ds.
+-- Der Anteil x/(pi r^2), der nahe der Wand spitz wird, ist geschlossen integriert.
+function W.apertures(q)
+  local k, A, phi, al = q.k, q.A or 1, q.phi or 0, q.alpha or 0
+  local ca, sa = cos(al), sin(al)
+  local parts, lam = {}, 2 * pi / k
+  -- sehr weite Oeffnungen (Kante eines Hindernisses): ab 16 Wellenlaengen weich
+  -- ausgeblendet, damit das ferne Ende keine eigene Beugungswelle erzeugt
+  local R, F = (q.reach or 16) * lam, 8 * lam
+  for _, o in ipairs(q.openings) do
+    local a, b = max(-R - F, min(o[1], o[2])), min(R + F, max(o[1], o[2]))
+    local fa, fb = a > min(o[1], o[2]), b < max(o[1], o[2])
+    local n = max(6, ceil((b - a) / lam * 12))
+    local h = (b - a) / n
+    for i = 1, n do
+      local s = a + (i - 0.5) * h
+      local p = k * sa * s + phi
+      local e = A
+      if s > R and fb or s < -R and fa then e = A * cos(pi / 2 * (abs(s) - R) / F) ^ 2 end
+      parts[#parts + 1] = { s, h, e * cos(p), e * sin(p) }
+    end
+  end
+  -- Tabelle des Kerns (ik/2) H1(kr)/r - 1/(pi r^2)
+  local st, re, im = 0.02, {}, {}
+  local function entry(i)
+    local z = max(i, 0.5) * st
+    local j, y = W.hankel1(z)
+    re[i], im[i] = -k * k * y / (2 * z) - k * k / (pi * z * z), k * k * j / (2 * z)
+  end
+  return function(x, y)
+    if x < 0 then
+      local p = k * (ca * x + sa * y) + phi
+      return A * cos(p), A * sin(p)
+    end
+    x = max(x, 1e-9 / k)
+    local u, v = 0, 0
+    for _, p in ipairs(parts) do
+      local d, h = p[1] - y, p[2] / 2
+      local z = k * sqrt(x * x + d * d) / st
+      local i = floor(z)
+      if not re[i] then entry(i) end
+      if not re[i + 1] then entry(i + 1) end
+      z = z - i
+      local g = (atan(d + h, x) - atan(d - h, x)) / pi + (re[i] + z * (re[i + 1] - re[i])) * x * p[2]
+      local e = (im[i] + z * (im[i + 1] - im[i])) * x * p[2]
+      u, v = u + g * p[3] - e * p[4], v + g * p[4] + e * p[3]
+    end
+    return u, v
+  end
+end
+
+-- Grenze x = 0: links c1, rechts c2; Einfall unter alpha zum Lot. Flachwasserwellen
+-- (Tiefe ~ c^2): Hoehe und Fluss stetig, r = (c1 cos a - c2 cos b)/(c1 cos a + c2 cos b).
+-- reflected = false: ohne Spiegelwelle und mit unveraenderter Amplitude (Schulbuchbild).
+function W.interface(q)
+  local k1, c1, c2, al = q.k, q.c1, q.c2, q.alpha or 0
+  local A, phi = q.A or 1, q.phi or 0
+  local k2 = k1 * c1 / c2
+  local kx, ky = k1 * cos(al), k1 * sin(al)
+  local d = k2 * k2 - ky * ky
+  local info = { k2 = k2, beta = W.refract(al, c1, c2) }
+  if c2 > c1 then info.critical = asin(c1 / c2) end
+  -- q2 = c2^2 k2x, bei Totalreflexion rein imaginaer
+  local k2x, kap = d > 0 and sqrt(d) or 0, d < 0 and sqrt(-d) or 0
+  local p, qr, qi = c1 * c1 * kx, c2 * c2 * k2x, c2 * c2 * kap
+  local n = (p + qr) ^ 2 + qi * qi
+  local rr, ri = ((p - qr) * (p + qr) - qi * qi) / n, -2 * p * qi / n
+  if n == 0 then rr, ri = -1, 0 end
+  local tr, ti = 1 + rr, ri
+  if not q.reflected then
+    if d > 0 then tr, ti = 1, 0 end
+    rr, ri = 0, 0
+  end
+  info.r, info.t = sqrt(rr * rr + ri * ri), sqrt(tr * tr + ti * ti)
+  return function(x, y)
+    local h = ky * y + phi
+    if x < 0 then
+      local a, b = kx * x + h, -kx * x + h
+      return A * (cos(a) + rr * cos(b) - ri * sin(b)), A * (sin(a) + rr * sin(b) + ri * cos(b))
+    end
+    local e = A * exp(-kap * x)
+    h = h + k2x * x
+    return e * (tr * cos(h) - ti * sin(h)), e * (tr * sin(h) + ti * cos(h))
+  end, info
+end
+
 -----------------------------------------------------------------------------
 -- 3. Bewegte Quelle
 -----------------------------------------------------------------------------
@@ -457,6 +570,33 @@ function W.movingfronts(q)
     out[#out + 1] = { x = x, y = y, r = q.c * (q.t - t0), t = t0 }
   end
   return out
+end
+-- (dx,dy): Punkt minus jetziger Ort des Senders. Loesungen tau >= 0 von
+-- |d + v tau| = c tau; unterhalb von c genau eine, darueber zwei (im Kegel) oder keine
+function W.retarded(dx, dy, vx, vy, c)
+  local a, b, q = c * c - vx * vx - vy * vy, dx * vx + dy * vy, dx * dx + dy * dy
+  if abs(a) < 1e-12 * c * c then
+    if b < 0 then return { -q / (2 * b) } end
+    return {}
+  end
+  local D = b * b + a * q
+  if D < 0 then return {} end
+  D = sqrt(D)
+  if a > 0 then return { (b + D) / a } end
+  if b >= 0 then return {} end
+  return { (b + D) / a, (b - D) / a }
+end
+-- Auslenkung im Feld eines gleichfoermig bewegten Senders (Ort x, y zur Zeit 0)
+function W.movingfield(p)
+  local A, w, phi, c, d = p.A or 1, p.w, p.phi or 0, p.c, p.decay or 0
+  local r0 = 0.1 * 2 * pi * c / w
+  return function(x, y, t)
+    local s = 0
+    for _, tau in ipairs(W.retarded(x - p.x - p.vx * t, y - p.y - p.vy * t, p.vx, p.vy, c)) do
+      s = s + (d == 0 and A or A * max(c * tau, r0) ^ -d) * sin(phi - w * (t - tau))
+    end
+    return s
+  end
 end
 -- halber Oeffnungswinkel des Mach-Kegels (nil unterhalb der Wellengeschwindigkeit)
 function W.mach(c, v) if v > c then return asin(c / v) end end

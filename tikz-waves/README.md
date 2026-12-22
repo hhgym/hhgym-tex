@@ -1,4 +1,4 @@
-# tikz-waves 0.2
+# tikz-waves 0.3
 
 Schwingungen und Wellen mit TikZ, gerechnet aus Wellenlänge, Frequenz,
 Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
@@ -17,9 +17,10 @@ Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
 | Bibliothek | Inhalt |
 |---|---|
 | `oscillations` | Feder- und Fadenpendel (auch mit großer Auslenkung), Dämpfung, trockene Reibung, erzwungene Schwingung, gekoppelte Schwinger, eigene Bewegungsgleichung: `\waveOscillator`, `\waveSpring`, `\wavePhaseSpace`, `\waveEnergy`, `\waveResonance` |
+| `tank` | Wellenwanne: Interferenz von Quellen, Doppelspalt und Gitter, Beugung an Öffnungen und Kanten, Brechung und Totalreflexion, Doppler-Effekt und Machkegel, Huygens, Gangunterschied; als Wellenfronten, Momentbild, Intensität, Schnitt oder Oberfläche: `\waveTank`, `\waveSection`, `\wavePaths`, `\waveHuygens`, `\waveSurface` |
 
 ```latex
-\usepackage[oscillations]{tikz-waves}  % oder \usetikzwaveslibrary{…}
+\usepackage[oscillations,tank]{tikz-waves}  % oder \usetikzwaveslibrary{…}
 \begin{wavescene}[length=6]
   \wavedef{A}{wavelength=3, amplitude=0.7}
   \drawwave[members, envelope, time=0.1T]{standing=A, at=6, end=fixed}
@@ -29,9 +30,9 @@ Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
 speichert sein Ergebnis in `\jobname-wv<n>.tex`; danach reicht auch `pdflatex`
-ohne `-shell-escape`. Braucht `hhgym-base`.
+ohne `-shell-escape`. Farbbilder der Wellenwanne liegen daneben als PNG. Braucht `hhgym-base`.
 
-Geplante Bibliotheken: Wellenwanne, Eigenschwingungen, Signale,
+Geplante Bibliotheken: Eigenschwingungen, Signale,
 Moiré, Arbeitsblätter. Wellenoptik gehört zu tikz-lux.
 
 Doku: `tikz-waves-doc-de.pdf` (deutsch) und `tikz-waves-doc-en.pdf` (englisch)

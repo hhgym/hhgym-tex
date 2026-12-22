@@ -9,6 +9,8 @@
 --            D.set("a;b;c") -> Menge
 --   Kurven:  D.graph(f, a, b, h, breaks) -> Zug aus kubischen Bezierstuecken (Hermite),
 --            an den Stellen breaks geteilt (Knicke, Spruenge)
+--   Raster:  D.contour(f, x1, x2, y1, y2, nx, ny, keep) -> Linienzuege f(x,y) = 0;
+--            f liefert den Wert und beliebige Zusatzwerte, keep(zusatz) waehlt Stuecke aus
 --   Ausgabe: local o = D.output('wv')           Makros \wvM \wvL \wvC \wvZ \wvPath
 --            o:run(style, zug), o:poly(style, punkte, close), o:line(style, p, q),
 --            o:rect(style, x1, y1, x2, y2), o:param(style, P, dP, a, b, n),
@@ -120,6 +122,79 @@ function D.graph(f, a, b, h, breaks)
     end
   end
   return run
+end
+
+-- Nullinie von f auf einem Raster (Dreiecke, linear), zu Linienzuegen verbunden.
+-- f(x,y) -> wert, zusatz; keep(zusatz, interpoliert) entscheidet je Punkt.
+function D.contour(f, x1, x2, y1, y2, nx, ny, keep)
+  local hx, hy, V, E = (x2 - x1) / nx, (y2 - y1) / ny, {}, {}
+  local w = nx + 1
+  for j = 0, ny do
+    for i = 0, nx do
+      local v, e = f(x1 + i * hx, y1 + j * hy)
+      V[j * w + i], E[j * w + i] = v == 0 and 1e-300 or v, e
+    end
+  end
+  local P, adj = {}, {}
+  -- Schnittpunkt auf der Kante zwischen den Gitterpunkten a und b
+  local function cut(a, b)
+    if a > b then a, b = b, a end
+    local key = a * 4 + (b - a == 1 and 0 or b - a == w and 1 or 2)
+    if P[key] == nil then
+      local s = V[a] / (V[a] - V[b])
+      if keep and not keep(E[a] + s * (E[b] - E[a])) then P[key] = false
+      else
+        local ia, ib = a % w, b % w
+        local ja, jb = a // w, b // w
+        P[key] = { x1 + (ia + s * (ib - ia)) * hx, y1 + (ja + s * (jb - ja)) * hy }
+      end
+    end
+    return P[key] and key
+  end
+  local function join(a, b)
+    if not (a and b) then return end
+    adj[a], adj[b] = adj[a] or {}, adj[b] or {}
+    adj[a][#adj[a] + 1], adj[b][#adj[b] + 1] = b, a
+  end
+  local function tri(a, b, c)
+    local p, q, r = V[a] > 0, V[b] > 0, V[c] > 0
+    if p == q and q == r then return end
+    if p == q then join(cut(a, c), cut(b, c)) elseif p == r then join(cut(a, b), cut(b, c))
+    else join(cut(a, b), cut(a, c)) end
+  end
+  for j = 0, ny - 1 do
+    for i = 0, nx - 1 do
+      local a = j * w + i
+      tri(a, a + 1, a + w + 1)
+      tri(a, a + w, a + w + 1)
+    end
+  end
+  local keys, used, out = {}, {}, {}
+  for k in pairs(adj) do keys[#keys + 1] = k end
+  table.sort(keys, function(a, b)          -- offene Enden zuerst
+    local u, v = #adj[a], #adj[b]
+    if u ~= v then return u < v end
+    return a < b end)
+  for _, k in ipairs(keys) do
+    if not used[k] then
+      local l = { P[k] }
+      used[k] = true
+      local c, closed = k, false
+      while true do
+        local n
+        for _, z in ipairs(adj[c]) do if not used[z] then n = z break end end
+        if not n then
+          for _, z in ipairs(adj[c]) do if z == k and #l > 2 then closed = true end end
+          break
+        end
+        used[n], c = true, n
+        l[#l + 1] = P[n]
+      end
+      l.closed = closed
+      if #l > 1 then out[#out + 1] = l end
+    end
+  end
+  return out
 end
 
 local O = {}
