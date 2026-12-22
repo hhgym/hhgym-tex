@@ -1,0 +1,110 @@
+%% tikz-lux, Bibliothek animation: Bildfolgen und Animationen
+%%   \luxFrames[<Optionen>]{<Szeneninhalt>}    Bilder nebeneinander (auch zum Drucken)
+%%   \luxAnimate[<Optionen>]{<Szeneninhalt>}   Animation im PDF (Paket animate)
+%% Im Inhalt laeuft \luxTime von from bis to; \luxFrame ist die Bildnummer ab 1.
+%% Alle Bilder bekommen denselben Ausschnitt: frame={(x1,y1)(x2,y2)} oder gemessen.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{animate}
+\def\luxTime{0}
+\def\luxFrame{1}
+\newif\iflx@acyclic
+\newif\iflx@aback
+\newif\iflx@aclip
+\pgfkeys{/lux/film/.is family, /lux/film/.cd,
+  frames/.store in=\lx@an, from/.store in=\lx@afrom, to/.store in=\lx@ato,
+  cyclic/.is if=lx@acyclic, cyclic/.default=true,
+  back/.is if=lx@aback, back/.default=true,
+  clip/.is if=lx@aclip, clip/.default=true,
+  frame/.store in=\lx@aframe, options/.store in=\lx@aopts,
+  columns/.store in=\lx@acols, sep/.store in=\lx@asep, labels/.store in=\lx@alabel,
+  labels/.default={$t=\pgfmathprintnumber{\luxTime}$},
+  fps/.store in=\lx@afps, animate/.store in=\lx@aanim}
+\def\lx@asetup#1#2{%
+  \def\lx@an{#1}\def\lx@afrom{0}\def\lx@ato{1}\lx@acyclicfalse\lx@abackfalse\lx@acliptrue
+  \def\lx@aframe{}\def\lx@aopts{}\def\lx@acols{4}\def\lx@asep{\quad}\def\lx@alabel{}%
+  \def\lx@afps{12}\def\lx@aanim{controls,loop}%
+  \pgfqkeys{/lux/film}{#2}%
+  \edef\lx@atotal{\lx@an}%
+  \iflx@aback\edef\lx@atotal{\the\numexpr2*\lx@an-2\relax}\fi}
+% Laufwert des Bildes #1 (ab 0)
+\def\lx@avalue#1{%
+  \edef\luxFrame{\the\numexpr#1+1\relax}%
+  \edef\lx@tmp{\the\numexpr#1\relax}%
+  \ifnum\lx@tmp<\lx@an\relax\else\edef\lx@tmp{\the\numexpr2*\lx@an-2-(#1)\relax}\fi
+  \pgfmathsetmacro\luxTime{(\lx@afrom)+((\lx@ato)-(\lx@afrom))*\lx@tmp/max(1,\lx@an\iflx@acyclic\else-1\fi)}}
+\newdimen\lx@xa \newdimen\lx@ya \newdimen\lx@xb \newdimen\lx@yb
+\newcount\lx@ak
+% Bild #1 mit dem Inhalt #2
+\def\lx@afilm#1#2{%
+  \begingroup
+    \lx@avalue{#1}%
+    \edef\lx@tmp{\noexpand\begin{luxscene}[\unexpanded\expandafter{\lx@aopts}]}\lx@tmp
+      \ifx\lx@aframe\@empty\else\expandafter\lx@awindow\lx@aframe\fi
+      #2%
+      \lx@aend
+    \end{luxscene}%
+  \endgroup}
+\def\lx@awindow(#1)(#2){%
+  \useasboundingbox (#1) rectangle (#2);
+  \iflx@aclip\clip (#1) rectangle (#2);\fi}
+% ohne frame: Vorlauf ueber alle Bilder misst den gemeinsamen Ausschnitt; die Szenen
+% kommen danach aus dem Cache, weil die Zaehlung zurueckgesetzt wird
+\let\lx@aend\relax
+\def\lx@ameasure{%
+  \ifdim\pgf@picminx<\lx@xa\global\lx@xa\pgf@picminx\fi
+  \ifdim\pgf@picminy<\lx@ya\global\lx@ya\pgf@picminy\fi
+  \ifdim\pgf@picmaxx>\lx@xb\global\lx@xb\pgf@picmaxx\fi
+  \ifdim\pgf@picmaxy>\lx@yb\global\lx@yb\pgf@picmaxy\fi}
+\def\lx@aprerun#1{%
+  \ifx\lx@aframe\@empty
+    \global\lx@xa=16000pt \global\lx@ya=16000pt \global\lx@xb=-16000pt \global\lx@yb=-16000pt
+    \ifcsname hhgym@n@tikz-lux\endcsname\else\expandafter\gdef\csname hhgym@n@tikz-lux\endcsname{0}\fi
+    \expandafter\let\expandafter\lx@acount\csname hhgym@n@tikz-lux\endcsname
+    \begingroup
+      \let\lx@aend\lx@ameasure
+      \lx@ak\z@
+      \loop\ifnum\lx@ak<\lx@an\relax
+        \setbox\z@\hbox{\lx@afilm{\the\lx@ak}{#1}}%
+        \advance\lx@ak\@ne
+      \repeat
+    \endgroup
+    \expandafter\global\expandafter\let\csname hhgym@n@tikz-lux\endcsname\lx@acount
+    \def\lx@aend{%
+      \pgfresetboundingbox
+      \pgf@protocolsizes{\lx@xa}{\lx@ya}\pgf@protocolsizes{\lx@xb}{\lx@yb}}%
+  \fi}
+% \luxFrames[frames=4, from=0, to=1, cyclic, back, frame=, options=, columns=4, sep=, labels=]{<Inhalt>}
+\newcommand\luxFrames[2][]{%
+  \begingroup
+    \lx@asetup{4}{#1}\lx@aprerun{#2}%
+    \begin{tabular}{@{}l@{}}%
+    \lx@arow{0}{#2}%
+    \end{tabular}%
+  \endgroup}
+% Zeilen und Beschriftungen ueber einen globalen Zaehler (Zellen sind Gruppen)
+\def\lx@arow#1#2{%
+  \global\lx@ak=#1\relax
+  \lx@aline{#2}%
+  \ifnum\lx@ak<\lx@atotal\relax
+    \expandafter\@firstoftwo
+  \else\expandafter\@secondoftwo\fi
+  {\\[\medskipamount]\lx@arow{\lx@ak}{#2}}{}}
+\newcount\lx@acol
+\def\lx@aline#1{%
+  \lx@acol\z@
+  \loop
+    \begin{tabular}[b]{@{}c@{}}\lx@afilm{\the\lx@ak}{#1}%
+      \ifx\lx@alabel\@empty\else\\\lx@avalue{\the\lx@ak}\lx@alabel\fi\end{tabular}%
+    \global\advance\lx@ak\@ne\advance\lx@acol\@ne
+    \ifnum\lx@ak<\lx@atotal\relax\else\lx@acol\lx@acols\relax\fi
+  \ifnum\lx@acol<\lx@acols\relax\lx@asep\repeat}
+% \luxAnimate[frames=24, fps=12, animate={controls,loop}, ...]{<Inhalt>}
+\newcommand\luxAnimate[2][]{%
+  \begingroup
+    \lx@asetup{24}{#1}\lx@aprerun{#2}%
+    \edef\lx@tmp{\noexpand\begin{animateinline}[\unexpanded\expandafter{\lx@aanim}]{\lx@afps}%
+      \noexpand\multiframe{\number\numexpr\lx@atotal\relax}{iLux=0+1}}%
+    \lx@tmp{\lx@afilm{\iLux}{#2}}%
+    \end{animateinline}%
+  \endgroup}
+\endinput

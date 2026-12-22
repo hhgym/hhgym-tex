@@ -1329,4 +1329,10 @@ function T.colorof(defs, name, libs)
   return T.colorvalue(defs, name)
 end
 
+-- Aufgabentext, Loesungsweg oder Blatt (Bibliothek worksheet)
+function T.tasktext(what, def, opt, lang, sol, libs)
+  T.uselib(libs)
+  return T.taskbody(what, def, opt, lang, sol)
+end
+
 return T
