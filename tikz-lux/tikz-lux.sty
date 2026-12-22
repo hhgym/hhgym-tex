@@ -7,12 +7,12 @@
 %% Die Rechnung erledigt tikz-lux.lua (Cache \jobname-lx<n>.tex, siehe
 %% hhgym-base) mit hhgym-optics.lua und hhgym-color.lua.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-lux}[2026/12/22 v0.4 Optik mit TikZ]
+\ProvidesPackage{tikz-lux}[2026/12/22 v0.5 Optik mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}
 \hhgym@useluacall
-\def\lx@version{0.4}
+\def\lx@version{0.5}
 \def\lx@liblist{}
 \def\lx@libs{}% geladene Bibliotheken mit Lua-Teil (tikz-lux-<name>.lua)
 \DeclareOption*{\edef\lx@liblist{\lx@liblist,\CurrentOption}}
@@ -33,6 +33,7 @@
   lux diverging/.style={{Stealth[length=7pt,reversed]}-{Stealth[length=7pt,reversed]}},
   lux principal plane/.style={draw=black!60, densely dotted},
   lux mirror/.style={draw=black!80, line width=1.4pt, line cap=round, line join=round},
+  lux bw/.code={\ifhhgym@bw\pgfkeysalso{/tikz/#1}\fi},   % Zusatz nur im Schwarzweissdruck
   lux hatch/.style={draw=black!55, line width=0.4pt},
   lux medium/.style={fill=luxglass, fill opacity=0.25},
   lux dense/.style={fill opacity=0.5},
@@ -112,6 +113,7 @@
 % \lx@defs sammelt die Befehle der Szene; jeder neue Befehl kennt alle
 % vorigen. Nach der Szene bleiben sie fuer \luxValue erhalten.
 \def\lx@defs{}
+\def\lx@spectra{}   % Spektren, Filter und Farben (Bibliothek color) gelten im ganzen Dokument
 \newif\iflx@ownpic
 \newif\iflx@inscene
 \newenvironment{luxscene}[1][]{%
@@ -139,7 +141,7 @@
       [==[\ifcsname lx@opt@#2\endcsname\csname lx@opt@#2\endcsname,\fi#3]==],{#4}},}%
     \protected@edef\lx@all{cmd='#1', version='\lx@version', libs='\lx@libs',
       scene=[==[\lx@scene]==],
-      defs={\unexpanded\expandafter{\lx@defs}},
+      defs={\unexpanded\expandafter{\lx@spectra}\unexpanded\expandafter{\lx@defs}},
       opts=[==[\ifcsname lx@opt@#2\endcsname\csname lx@opt@#2\endcsname,\fi#3]==],
       args={#4}, lang='\hhgym@lg'%
       \ifhhgym@bw, bw=true\fi
@@ -189,7 +191,7 @@
 \def\lx@query#1#2{%
   \hhgym@setlang
   \begingroup
-    \protected@edef\lx@all{value({\unexpanded\expandafter{\lx@defs}},[==[\lx@lastscene]==],[==[#1]==],[==[#2]==],'\hhgym@lg','\lx@libs')}%
+    \protected@edef\lx@all{value({\unexpanded\expandafter{\lx@spectra}\unexpanded\expandafter{\lx@defs}},[==[\lx@lastscene]==],[==[#1]==],[==[#2]==],'\hhgym@lg','\lx@libs')}%
     \edef\lx@all{\detokenize\expandafter{\lx@all}}%
     \hhgym@luacall{tikz-lux}{\lx@all}%
   \endgroup}
@@ -219,6 +221,17 @@
 \newcommand\luxDefineColor[3][vivid]{%
   \hhgym@luacall{tikz-lux}{rgb('\detokenize\expandafter{\expanded{#2}}','#1')}%
   \begingroup\edef\lx@tmp{\endgroup\noexpand\definecolor{#3}{rgb}{\hhgym@result}}\lx@tmp}
+
+% Farbkarte (PNG aus Lua): Datei, linke untere Ecke, Breite, Hoehe im Koordinatensystem
+\newcommand\luxFieldImage[5]{%
+  \begin{pgfscope}
+    \pgfpointxy{1}{0}\pgf@xa=\pgf@x\pgf@ya=\pgf@y
+    \pgfpointxy{0}{1}\pgf@xb=\pgf@x\pgf@yb=\pgf@y
+    \pgftransformshift{\pgfpointxy{#2}{#3}}%
+    \pgftransformcm{\strip@pt\pgf@xa}{\strip@pt\pgf@ya}%
+                   {\strip@pt\pgf@xb}{\strip@pt\pgf@yb}{\pgfpointorigin}%
+    \pgftext[left,bottom]{\includegraphics[interpolate=true,width=#4pt,height=#5pt]{#1}}%
+  \end{pgfscope}}
 
 %--------------------------------------------------------------------------
 % Bibliotheken

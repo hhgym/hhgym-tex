@@ -47,6 +47,9 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-draw.lua` | Hilfen für zeichnende Rechenkerne: eigene und TikZ-Optionen trennen, Zahlen, Bereiche, Listen, Punkte und Terme lesen, Funktionsgraphen als Bézierkurven mit Knicken und Sprüngen, Nulllinien auf einem Raster, PGF-Pfade, Knoten und Koordinaten ausgeben, Schalter `solution`; genutzt von tikz-waves |
 | `hhgym-radiation.lua` | Strahlung: Planck (Wellenlänge, Frequenz), Rayleigh-Jeans, Wien, Verschiebungsgesetz, Stefan-Boltzmann, Linienprofile (Gauß, Lorentz, Voigt), Doppler, Lambert-Beer; zusammengesetzte Spektren mit Liniendaten aus pgf-spectra (über kpse); Farben von Wellenlängen und Schwarzkörpern (aus `hhgym-color.lua`); Umrechnung Wellenlänge/Frequenz/Energie/Wellenzahl |
 | `hhgym-color.lua` | Farben des Lichts: Wellenlänge (kräftig oder nach CIE 1931), Schwarzkörper, Spektrum; Normspektralwerte in 5-nm-Schritten, Farbort, Umrechnung XYZ/sRGB; genutzt von tikz-lux und hhgym-radiation (tikz-astro) |
+| `hhgym-spectra.lua` | Lichter und Filter als Spektren: Normlichtarten, Schwarzkörper, LED, Laser, Spektrallampen, Formeln, Messdateien (Detektor, Untergrund, Referenz); Normfarbwerte, sRGB, CIELAB, Farbtemperatur, farbtongleiche Wellenlänge, Bradford-Anpassung |
+| `hhgym-colordata.lua` | Tabellen dazu (Tageslicht, Leuchtstofflampen, LED, Zapfen; aus colour-science, BSD-Lizenz) |
+| `hhgym-polarization.lua` | Polarisation mit Stokes-Vektoren und Müller-Matrizen; doppelbrechende Kristalle |
 | `hhgym-optics.lua` | Strahlenoptik: Glaskatalog mit Sellmeier-Formeln, Brechungsgesetz, Fresnel-Formeln, Grenz- und Brewster-Winkel, Prisma, Matrizenoptik dicker Linsen, Abbildungsgleichung, Strahlverfolgung durch Strecken, Kreise und Kegelschnitte, Regenbogenwinkel, gekrümmte Strahlen bei veränderlicher Brechzahl; Beugung an Spalten, Lochblende und Kante im Fern- und Nahfeld, Gitterwinkel, dünne Schichten; genutzt von tikz-lux |
 
 Lua-Module werden in den Rechenkernen mit `require('hhgym-…')` geladen und

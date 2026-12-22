@@ -1,4 +1,4 @@
-# tikz-lux 0.4
+# tikz-lux 0.5
 
 Strahlen- und Wellenoptik mit TikZ. Eigenständige Neuentwicklung; Anregungen kommen von
 pst-optic, pst-optexp, pst-lens, tikz-optics und optikz.
@@ -23,12 +23,18 @@ pst-optic, pst-optexp, pst-lens, tikz-optics und optikz.
 - Bibliothek `waves`: `\luxDiffraction` (Spalte, Lochblende, Kante; Fern- und
   Nahfeld), `\luxGrating`, `\luxWaveField`, `\luxHuygens`, `\luxThinFilm`,
   `\luxFilmColors`, `\luxNewtonRings`, `\luxInterferometer`.
+- Bibliothek `polarization`: `\luxPolarization` (Kette aus Polarisatoren und Platten),
+  `\luxPolarizationState`, `\luxMalus`, `\luxBrewster`, `\luxReflectance`,
+  `\luxBirefringence`.
+- Bibliothek `color`: Farbe aus gemessenen oder berechneten Spektren mit `\luxSpectrum`,
+  `\luxFilter`, `\luxColorOf`; dazu `\luxSpectrumPlot`, `\luxColorPatch`,
+  `\luxChromaticity`, `\luxEyeCurves`, `\luxColorSteps`, `\luxColorMix`.
 - Bibliothek `setup`: Versuchsaufbauten in der Umgebung `luxsetup` mit `\luxDevice`
   (über 70 Geräte, richten sich selbst aus), `\luxLink` (Strahlen, Fasern, Drähte),
   `\luxGroup`, `\luxNewDevice`, `\luxUseDevice`.
 
 ```latex
-\usepackage[instruments,phenomena,waves,setup]{tikz-lux}   % Bibliotheken nach Bedarf
+\usepackage[instruments,phenomena,waves,polarization,color,setup]{tikz-lux}   % Bibliotheken nach Bedarf
 \begin{luxscene}[axis={-6}{5}]
   \luxLens[name=L, f=2, focal points]{0}
   \luxObject[name=G]{-5}
@@ -36,7 +42,7 @@ pst-optic, pst-optexp, pst-lens, tikz-optics und optikz.
 \end{luxscene}
 ```
 
-Geplant sind Bibliotheken für Polarisation, Farbe und Arbeitsblätter.
+Geplant sind Arbeitsblätter und Animationen.
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
 wird in `\jobname-lx<n>.tex` zwischengespeichert; danach reicht auch

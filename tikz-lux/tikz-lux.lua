@@ -1323,4 +1323,10 @@ function T.rgb(l, kind)
   return string.format("%.4f,%.4f,%.4f", r, g, b)
 end
 
+-- Farbe aus \luxColorOf fuer \definecolor (Bibliothek color)
+function T.colorof(defs, name, libs)
+  T.uselib(libs)
+  return T.colorvalue(defs, name)
+end
+
 return T
