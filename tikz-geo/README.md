@@ -1,4 +1,4 @@
-# tikz-geo 0.2
+# tikz-geo 0.3
 
 Weltkarten, Kartennetzentwürfe und Globen mit TikZ. Neufassung der Ideen von
 pst-geo, ohne PSTricks-Code und ohne PSTricks-Namen.
@@ -16,7 +16,8 @@ pst-geo, ohne PSTricks-Code und ohne PSTricks-Namen.
   Daten/CSV), Legende, Kreis- und Säulendiagramme, proportionale Symbole.
 - Physische Karten: Höhen- und Tiefenschichten, Gipfel, Namen; Klimazonen
   (Köppen-Geiger, Beleuchtungszonen), Zeitzonen, Meeresströmungen, Windgürtel,
-  historische Grenzen 1815–1994.
+  historische Grenzen vom Jahr 1 bis 1994 (Cliopatria oder OpenHistoricalMap,
+  auch eigene GeoJSON-Dateien).
 - Städte (rund 1250, mit deutschen Namen), Punkte, Beschriftungen,
   TikZ-Koordinaten `(map-Name)`; Orthodromen, Loxodromen, Großkreise,
   Entfernungskreise, Kugelkappen, Polygone.
@@ -37,7 +38,11 @@ tikz-geo-physical.lua, tikz-geo-data-*.lua, Doku tikz-geo-doc-de/en.tex/.pdf
 (mit tikz-geo-doc-*.tex).
 
 Daten: Natural Earth (gemeinfrei), ETOPO (NOAA, gemeinfrei), Köppen-Geiger nach
-Rubel u. a. 2017, Plattengrenzen aus pst-geo (LPPL). Die historischen Grenzen
-(tikz-geo-data-hist*.lua) stammen aus historical-basemaps und stehen unter der
-GNU GPL 3.0.
+Rubel u. a. 2017, Plattengrenzen aus pst-geo (LPPL). Historische Grenzen:
+tikz-geo-data-clio*.lua aus Cliopatria (Seshat Global History Databank,
+https://github.com/Seshat-Global-History-Databank/cliopatria, CC BY 4.0;
+verändert: einzelne Jahre ausgewählt, vereinfacht), tikz-geo-data-ohm*.lua aus
+OpenHistoricalMap (https://www.openhistoricalmap.org, gemeinfrei, CC0).
+Die GPL-lizenzierten Karten von historical-basemaps liegen nicht bei, lassen
+sich aber als GeoJSON-Datei einlesen (`\mapHistorical[file=...]`).
 Lizenz des Pakets: LPPL 1.3c oder später.

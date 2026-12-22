@@ -8,14 +8,14 @@
 %%     \jobname-map<n>.tex eines frueheren Laufs.
 %% Kartendaten: Natural Earth (gemeinfrei), Plattengrenzen aus pst-geo (LPPL).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-geo}[2026/12/21 v0.2 Karten und Globen mit TikZ]
+\ProvidesPackage{tikz-geo}[2026/12/22 v0.3 Karten und Globen mit TikZ]
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}
 \RequirePackage{amsmath}
 \RequirePackage{array}
 \usetikzlibrary{arrows.meta}
 
-\def\map@version{0.2}
+\def\map@version{0.3}
 
 %--------------------------------------------------------------------------
 % Farben und Stile
@@ -112,6 +112,7 @@
 \def\map@tilt{0}
 \def\map@dist{3}
 \def\map@capr{}
+\def\map@histsrc{cliopatria}%
 \def\map@language{auto}% auto: \hhgymset{language=...} bzw. babel
 \def\map@auto{auto}
 \def\map@setlang{\ifx\map@language\map@auto\hhgym@setlang\let\map@language\hhgym@lg\fi}
@@ -156,6 +157,7 @@
   back/.is if=map@back,
   back/.default=true,
   language/.store in=\map@language,
+  history source/.store in=\map@histsrc,
   step/.store in=\map@step,
   min distance/.code={\map@tocm\map@mindist{#1}},
   cache/.is if=map@cache,
@@ -254,6 +256,8 @@
 \map@skey{breaks}{breaks}\map@skey{method}{method}\map@skey{data}{data}
 \map@skey{file}{file}\map@skey{level}{level}\map@skey{scheme}{scheme}
 \map@skey{season}{season}\map@skey{which}{which}\map@skey{year}{year}
+\map@skey{source}{source}\map@skey{name key}{namekey}\map@skey{sub key}{subkey}
+\map@skey{from key}{fromkey}\map@skey{to key}{tokey}
 \map@skey{measure}{measure}\map@skey{min elevation}{minelev}\map@skey{type}{type}
 \map@skey{values}{values}\map@skey{columns}{columns}\map@skey{scale}{scale}
 \map@skey{max value}{maxvalue}\map@skey{legend values}{legendvalues}
@@ -711,7 +715,8 @@
     \ifx\map@latrange\@empty\else,latrange=\map@latrange\fi
     ,resolution='\map@resolution', tilt='\map@tilt', distance='\map@dist'
     \map@opt{cap}\map@capr, back=\ifmap@back true\else false\fi,
-    language='\map@language', step='\map@step', version='\map@version'
+    language='\map@language', step='\map@step', version='\map@version',
+    histsource='\map@histsrc'
     \ifx\map@mindist\@empty\else,mindist='\map@mindist'\fi
     \ifx\map@minring\@empty\else,minring='\map@minring'\fi,
     solutions=\ifhhgym@solutions true\else false\fi,

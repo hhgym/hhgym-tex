@@ -1375,6 +1375,7 @@ setup = function(p)
   end
   S.P, S.kind, S.name = PR, PR.kind, name
   S.lang = p.language or 'de'
+  S.histsource = p.histsource
   S.today = p.today
   S.lon0 = tonumber(p.lon0) or 0
   S.lat0 = tonumber(p.lat0)

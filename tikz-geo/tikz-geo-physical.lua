@@ -464,14 +464,193 @@ end
 ---------------------------------------------------------------------------
 -- Historische Grenzen
 ---------------------------------------------------------------------------
-local YEARS = {1815, 1880, 1914, 1920, 1938, 1945, 1960, 1994}
+-- Quellen der mitgelieferten Jahresstaende
+local HIST = {
+  cliopatria = {prefix = 'clio', years = {1, 500, 1000, 1200, 1400, 1500, 1600, 1700, 1789, 1815,
+    1848, 1871, 1880, 1900, 1914, 1920, 1938, 1945, 1960, 1994}},
+  ohm = {prefix = 'ohm', years = {1, 500, 1000, 1200, 1400, 1500, 1600, 1700, 1789, 1815,
+    1848, 1871, 1880, 1900, 1914, 1920, 1938, 1945, 1960, 1994}},
+}
+HIST.clio = HIST.cliopatria
+HIST.openhistoricalmap = HIST.ohm
+
+-- kleiner JSON-Leser (fuer GeoJSON-Dateien der Nutzer)
+local function json_decode(str)
+  local pos = 1
+  local find, sub, byte = string.find, string.sub, string.byte
+  local function ws() pos = (find(str, '[^ \t\r\n]', pos)) or (#str + 1) end
+  local value
+  local function utf8c(c)
+    if utf8 and utf8.char then return utf8.char(c) end
+    if c < 128 then return string.char(c) end
+    if c < 2048 then return string.char(192 + c // 64, 128 + c % 64) end
+    return string.char(224 + c // 4096, 128 + (c // 64) % 64, 128 + c % 64)
+  end
+  local esc = {['"'] = '"', ['\\'] = '\\', ['/'] = '/', b = '\b', f = '\f', n = '\n', r = '\r', t = '\t'}
+  local function jstring()
+    pos = pos + 1
+    local buf, s0 = {}, pos
+    while true do
+      local q = find(str, '["\\]', pos)
+      if not q then error('JSON: Zeichenkette ohne Ende') end
+      buf[#buf + 1] = sub(str, pos, q - 1)
+      if sub(str, q, q) == '"' then pos = q + 1 break end
+      local c = sub(str, q + 1, q + 1)
+      if c == 'u' then
+        local n = tonumber(sub(str, q + 2, q + 5), 16) or 63
+        if n >= 0xD800 and n <= 0xDBFF and sub(str, q + 6, q + 7) == '\\u' then
+          local lo = tonumber(sub(str, q + 8, q + 11), 16) or 0xDC00
+          n = 0x10000 + (n - 0xD800) * 1024 + (lo - 0xDC00)
+          pos = q + 12
+        else
+          pos = q + 6
+        end
+        buf[#buf + 1] = utf8c(n)
+      else
+        buf[#buf + 1] = esc[c] or c
+        pos = q + 2
+      end
+    end
+    return table.concat(buf)
+  end
+  value = function()
+    ws()
+    local c = sub(str, pos, pos)
+    if c == '{' then
+      local t = {}
+      pos = pos + 1 ws()
+      if sub(str, pos, pos) == '}' then pos = pos + 1 return t end
+      while true do
+        ws()
+        local k = jstring()
+        ws() pos = pos + 1 -- ':'
+        t[k] = value()
+        ws()
+        local d = sub(str, pos, pos) pos = pos + 1
+        if d == '}' then return t end
+      end
+    elseif c == '[' then
+      local t = {}
+      pos = pos + 1 ws()
+      if sub(str, pos, pos) == ']' then pos = pos + 1 return t end
+      while true do
+        t[#t + 1] = value()
+        ws()
+        local d = sub(str, pos, pos) pos = pos + 1
+        if d == ']' then return t end
+      end
+    elseif c == '"' then
+      return jstring()
+    elseif find(str, '^true', pos) then pos = pos + 4 return true
+    elseif find(str, '^false', pos) then pos = pos + 5 return false
+    elseif find(str, '^null', pos) then pos = pos + 4 return nil
+    else
+      local a, e = find(str, '^-?[%d.]+[eE]?[-+]?%d*', pos)
+      if not a then error('JSON: unerwartetes Zeichen an Stelle ' .. pos) end
+      pos = e + 1
+      return tonumber(sub(str, a, e))
+    end
+  end
+  return value()
+end
+I.json_decode = json_decode
+
+local function prop(p, key, ...)
+  if key and key ~= '' then return p[key] end
+  for _, k in ipairs({...}) do if p[k] ~= nil and p[k] ~= '' then return p[k] end end
+end
+local function yearof(v, default)
+  if type(v) == 'number' then return v end
+  if type(v) ~= 'string' then return default end
+  local y, m = v:match('^(-?%d+)%-?(%d?%d?)')
+  if not y then return default end
+  return tonumber(y) + ((tonumber(m) or 1) - 1) / 12
+end
+-- GeoJSON -> Datensatz wie die mitgelieferten Dateien (Grad, Massstab 1)
+local geocache = {}
+local function geojson(o)
+  local path = o.file
+  if kpse and kpse.find_file then path = kpse.find_file(o.file) or o.file end
+  local key = path .. '|' .. (o.namekey or '') .. '|' .. (o.subkey or '')
+  if geocache[key] then return geocache[key] end
+  local f = io.open(path, 'r')
+  if not f then I.warn('Datei ' .. o.file .. ' nicht gefunden') return {countries = {}} end
+  local txt = f:read('a') f:close()
+  local ok, j = pcall(json_decode, txt)
+  if not ok or type(j) ~= 'table' then
+    I.warn('Datei ' .. o.file .. ': kein lesbares GeoJSON (' .. tostring(j) .. ')')
+    return {countries = {}}
+  end
+  local feats = j.features or (j.type == 'Feature' and {j}) or {}
+  local res = {scale = 1, countries = {}}
+  for _, ft in ipairs(feats) do
+    local g, p = ft.geometry, ft.properties or {}
+    if type(g) == 'table' and (g.type == 'Polygon' or g.type == 'MultiPolygon') then
+      local polys = (g.type == 'Polygon') and {g.coordinates} or g.coordinates
+      local out = {}
+      local bx, ba, cx, cy = nil, -1, 0, 0
+      for _, poly in ipairs(polys) do
+        local pp = {}
+        for ri, ring in ipairs(poly) do
+          local r = {}
+          for _, q in ipairs(ring) do r[#r + 1] = q[1] r[#r + 1] = q[2] end
+          if #r >= 6 then
+            if r[1] == r[#r - 1] and r[2] == r[#r] then r[#r] = nil r[#r] = nil end
+            pp[#pp + 1] = r
+            if ri == 1 then
+              -- Flaeche und Schwerpunkt des groessten Teils fuer die Beschriftung
+              local A, X, Y = 0, 0, 0
+              for k = 1, #r - 1, 2 do
+                local k2 = (k + 2 > #r) and 1 or k + 2
+                local c = r[k] * r[k2 + 1] - r[k2] * r[k + 1]
+                A, X, Y = A + c, X + (r[k] + r[k2]) * c, Y + (r[k + 1] + r[k2 + 1]) * c
+              end
+              if A ~= 0 and math.abs(A) > ba then ba, cx, cy = math.abs(A), X / (3 * A), Y / (3 * A) end
+            end
+          end
+        end
+        if #pp > 0 then out[#out + 1] = pp end
+      end
+      local name = prop(p, o.namekey, 'NAME', 'Name', 'name', 'name:en', 'NAME_EN', 'ADMIN')
+      if #out > 0 and name then
+        name = tostring(name)
+        local s = prop(p, o.subkey, 'SUBJECTO', 'MemberOf', 'sovereign', 'SOVEREIGNT')
+        s = s and tostring(s):gsub('^%((.*)%)$', '%1') or name
+        res.countries[#res.countries + 1] = {name = name, sub = s, poly = out, lx = cx, ly = cy,
+          from = yearof(prop(p, o.fromkey, 'FromYear', 'start_date', 'from'), nil),
+          to = yearof(prop(p, o.tokey, 'ToYear', 'end_date', 'to'), nil)}
+      end
+    end
+  end
+  geocache[key] = res
+  return res
+end
+
 OPS.historical = function(o)
   local S = I.S()
-  local y = tonumber(o.year) or 1914
-  local best = YEARS[1]
-  for _, v in ipairs(YEARS) do if abs(v - y) < abs(best - y) then best = v end end
-  if best ~= y then I.warn('historische Grenzen: nehme ' .. best .. ' statt ' .. y) end
-  local d = I.data('hist' .. best)
+  local d, best
+  if o.file then
+    d = geojson(o)
+    local y = tonumber(o.year)
+    if y then
+      local keep = {}
+      for _, c in ipairs(d.countries) do
+        if (not c.from or c.from <= y + 0.5) and (not c.to or y + 0.5 <= c.to + 1) then keep[#keep + 1] = c end
+      end
+      d = {scale = 1, countries = keep}
+    end
+    best = y or ''
+  else
+    local src = I.lower(o.source or S.histsource or 'cliopatria')
+    local H = HIST[src]
+    if not H then I.warn('historische Grenzen: unbekannte Quelle ' .. src) H = HIST.cliopatria end
+    local y = tonumber(o.year) or 1914
+    best = H.years[1]
+    for _, v in ipairs(H.years) do if abs(v - y) < abs(best - y) then best = v end end
+    if best ~= y then I.warn('historische Grenzen: nehme ' .. best .. ' statt ' .. y) end
+    d = I.data(H.prefix .. best)
+  end
+  local SC = d.scale or 1000
   local sel = I.splitnames(o.list or 'all')
   local all = (#sel == 0) or (#sel == 1 and (I.lower(sel[1]) == 'all' or sel[1] == '*'))
   local found = {}
@@ -502,7 +681,7 @@ OPS.historical = function(o)
       local used = {}
       for j = 1, i - 1 do
         local A, B = bb[i], bb[j]
-        if A[1] <= B[2] + 200 and B[1] <= A[2] + 200 and A[3] <= B[4] + 200 and B[3] <= A[4] + 200 then
+        if A[1] <= B[2] + 0.2 * SC and B[1] <= A[2] + 0.2 * SC and A[3] <= B[4] + 0.2 * SC and B[3] <= A[4] + 0.2 * SC then
           used[col[j]] = true
         end
       end
@@ -513,12 +692,12 @@ OPS.historical = function(o)
   end
   for i, c in ipairs(found) do
     local extra = o.political and ('map color ' .. col[i]) or nil
-    I.polygons(I.polys_of(c.poly, 1000), o.style, extra)
+    I.polygons(I.polys_of(c.poly, SC), o.style, extra)
   end
   if o.outline then
     local rs = {}
     for _, c in ipairs(found) do
-      for _, p in ipairs(I.polys_of(c.poly, 1000)) do for _, r in ipairs(p) do rs[#rs + 1] = r end end
+      for _, p in ipairs(I.polys_of(c.poly, SC)) do for _, r in ipairs(p) do rs[#rs + 1] = r end end
     end
     I.lines(rs, o.outline, true)
   end
@@ -531,7 +710,8 @@ OPS.historical = function(o)
       end
     end
   end
-  I.setvalue(o.name or 'historical-year', tostring(best), tostring(best))
+  I.setvalue((o.name or 'historical') .. '-year', tostring(best), tostring(best))
+  I.setvalue((o.name or 'historical') .. '-count', tostring(#found), tostring(#found))
 end
 
 ---------------------------------------------------------------------------
