@@ -51,7 +51,8 @@ T.known, T.kinds = known, {}      -- T.kinds.<schluessel>(m, defs, upto) -> Obje
 local kindlibs = { oscillator = "oscillations", member = "oscillations",
   sources = "tank", plane = "tank", slits = "tank", openings = "tank", incidence = "tank", moving = "tank",
   resonator = "modes", signal = "signals", fourier = "signals", sample = "signals", demodulate = "signals",
-  rectify = "signals", lowpass = "signals", product = "signals" }
+  rectify = "signals", lowpass = "signals", product = "signals",
+  grid = "moire", moire = "moire" }
 
 function build(defs, spec, upto)
   local O = K.parse(spec)
@@ -76,7 +77,7 @@ function build(defs, spec, upto)
   if m.sum then
     local L = {}
     for _, n in ipairs(K.splittop(m.sum)) do
-      local o = lookup(defs, n, upto)
+      local o = lookup(defs, K.stripbraces(trim(n)), upto)
       if o then L[#L + 1] = o end
     end
     if #L == 0 then return nil end
@@ -623,7 +624,8 @@ local cmdlibs = { oscillator = "oscillations", spring = "oscillations", phasespa
   energy = "oscillations", resonance = "oscillations",
   tank = "tank", section = "tank", paths = "tank", huygens = "tank", surface = "tank",
   resonator = "modes", mode = "modes", overtones = "modes",
-  spectrum = "signals", samples = "signals", scope = "signals" }
+  spectrum = "signals", samples = "signals", scope = "signals", moire = "moire",
+  task = "worksheet", solution = "worksheet", sheet = "worksheet", paper = "worksheet", table = "worksheet", match = "worksheet" }
 function T.run(q)
   out = D.output("wv")
   q.args, q.defs = q.args or {}, q.defs or {}

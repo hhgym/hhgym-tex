@@ -1165,3 +1165,341 @@ code}, \texttt{wave level line}; for the oscilloscope \texttt{wave scope case},
 \texttt{screen}, \texttt{grid}, \texttt{axis}, \texttt{trace}, \texttt{cursor},
 \texttt{value} and \texttt{readout} (each preceded by \texttt{wave scope}). The colours
 of the channels are \texttt{wavescope1} to \texttt{wavescope4}.}
+
+%======================================================================
+\section{\de{Bibliothek moire: Moiré-Muster}\en{Library moire: moiré patterns}}\label{sec:moire}
+\de{Zwei feine Gitter übereinander erzeugen grobe Streifen. Die Bibliothek zeichnet die
+Gitter und berechnet die Lage der Streifen. Gitter werden mit \cs{wavedef} beschrieben:}
+\en{Two fine grids on top of each other produce coarse fringes. The library draws the
+grids and computes the position of the fringes. Grids are described with \cs{wavedef}:}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+grid & \texttt{lines}, \texttt{circles}, \texttt{radial} \de{(Strahlen)}\en{(rays)}, \texttt{fresnel} \de{(Zonenplatte)}\en{(zone plate)}, \texttt{dots} \de{(Punktgitter)}\en{(lattice of dots)}, \texttt{random} \de{(Zufallspunkte)}\en{(random dots)}\\
+spacing & \de{Gitterabstand (0.2); bei \texttt{fresnel} der Radius der ersten Zone}\en{grid spacing (0.2); for \texttt{fresnel} the radius of the first zone}\\
+ratio & \de{dunkler Anteil (0.5)}\en{dark fraction (0.5)}\\
+angle, shift, scale & \de{Drehung in Grad, Verschiebung wie \texttt{\{0.5,0\}}, Vergrößerung}\en{rotation in degrees, shift such as \texttt{\{0.5,0\}}, magnification}\\
+count & \de{Zahl der Strahlen (60) oder der Zufallspunkte auf $12\times12$ (3000)}\en{number of rays (60) or of random dots on $12\times12$ (3000)}\\
+seed, width & \de{Zufallsfolge und Radius der Zufallspunkte (1, 0.03)}\en{random sequence and radius of the random dots (1, 0.03)}\\
+sheet & \de{Gitter nur auf einem Blatt dieser Größe wie \texttt{\{4,3\}}}\en{grid only on a sheet of this size such as \texttt{\{4,3\}}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymMacroSection{waveMoire}
+\begin{NewMacroBox}{waveMoire}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Gittern}\en{list of grids}}}
+\de{Zeichnet die Gitter übereinander. Der Befehl steht in einer
+\texttt{tikzpicture}-Umgebung.}
+\en{Draws the grids on top of each other. The command is used in a \texttt{tikzpicture}
+environment.}
+\begin{hhgymTable}
+\OptHead
+\TOline{size}{\{6,4\}}{\de{Breite und Höhe des Ausschnitts}\en{width and height of the section}}
+\TOline{radius}{---}{\de{stattdessen runder Ausschnitt}\en{circular section instead}}
+\TOline{center}{\{0,0\}}{\de{Mitte des Ausschnitts}\en{centre of the section}}
+\TOline{fringes}{---}{\de{Mitten der hellen Streifen der ersten beiden Gitter}\en{centres of the bright fringes of the first two grids}}
+\TOline{frame}{true}{\de{Rand zeichnen}\en{draw the edge}}
+\TOline{samples}{180}{\de{Feinheit der Streifenlinien}\en{resolution of the fringe lines}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Blätter mit gleichen Liniengittern, um $8^\circ$ gedreht. \cs{waveValue} kennt mit
+\texttt{moire=\{A,B\}} den Streifenabstand (\texttt{fringe spacing}), seine Richtung
+(\texttt{fringe angle}) und die Vergrößerung (\texttt{magnification}), bei Strahlengittern
+die Zahl der Streifen (\texttt{fringe count}):}
+\en{Two sheets with equal line grids, rotated by $8^\circ$. With \texttt{moire=\{A,B\}},
+\cs{waveValue} knows the \texttt{fringe spacing}, the \texttt{fringe angle} and the
+\texttt{magnification}, and for ray grids the \texttt{fringe count}:}
+\begin{tkzexample}[]
+\wavedef{A}{grid=lines, spacing=0.15, sheet={5,3.4}, shift={-1.2,0}}
+\wavedef{B}{grid=lines, spacing=0.15, sheet={5,3.4}, shift={1.2,0},
+  angle=8}
+\begin{tikzpicture}
+  \waveMoire[size={8.4,4.2}, frame=false, fringes]{A,B}
+\end{tikzpicture}\quad
+$D=\waveValue{moire={A,B}}{fringe spacing}$
+\end{tkzexample}
+\de{Kreisgitter als Modell zweier Quellen: Die hellen Streifen liegen wie die Maxima in der
+Wellenwanne. Rechts zwei Strahlengitter mit 60 und 54 Strahlen:}
+\en{Circular grids as a model of two sources: the bright fringes lie like the maxima in
+the ripple tank. On the right two ray grids with 60 and 54 rays:}
+\begin{tkzexample}[]
+\wavedef{A}{grid=circles, spacing=0.25, shift={0,0.75}}
+\wavedef{B}{grid=circles, spacing=0.25, shift={0,-0.75}}
+\begin{tikzpicture}
+  \waveMoire[size={4,4}, center={2,0}]{A,B}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[size={4,4}, center={2,0}, fringes]{A,B}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=radial}, {grid=radial, count=54}}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Verschobene Zonenplatten ergeben gerade Streifen. Zufallspunkte zeigen Glass-Muster:
+Kreise bei einer Drehung, Strahlen bei einer Vergrößerung.}
+\en{Shifted zone plates yield straight fringes. Random dots show Glass patterns: circles
+for a rotation, rays for a magnification.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=fresnel, spacing=0.5, shift={-0.3,0}},
+    {grid=fresnel, spacing=0.5, shift={0.3,0}}}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=random}, {grid=random, angle=5}}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=random}, {grid=random, scale=1.06}}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Stile: \texttt{wave moire grid} für alle Gitter, \texttt{wave moire 1} bis \texttt{3}
+für die einzelnen, dazu \texttt{wave moire sheet}, \texttt{wave moire fringe} und
+\texttt{wave moire frame}. So lassen sich die Gitter färben:}
+\en{Styles: \texttt{wave moire grid} for all grids, \texttt{wave moire 1} to \texttt{3} for
+the single ones, and \texttt{wave moire sheet}, \texttt{wave moire fringe} and
+\texttt{wave moire frame}. This is how to colour the grids:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[wave moire 1/.style={fill=waveblue},
+    wave moire 2/.style={fill=orange}]
+  \waveMoire[size={8,2.4}]{{grid=dots, spacing=0.16},
+    {grid=dots, spacing=0.16, angle=6}}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek worksheet: Arbeitsblätter}\en{Library worksheet: worksheets}}\label{sec:worksheet}
+\subsection{\de{Lösungen ein- und ausblenden}\en{Showing and hiding solutions}}
+\de{Alle Zeichenbefehle kennen auch ohne die Bibliothek den Schalter \texttt{solution}. Solche Teile
+erscheinen nur nach \cs{hhgymset}\{\texttt{solutions=true}\}; sonst bleibt ihr
+Platz frei. Text schaltet \cs{hhgymIfSolutions}\marg{mit}\marg{ohne}.}
+\en{Even without the library, all drawing commands know the switch \texttt{solution}. Such parts appear
+only after \cs{hhgymset}\{\texttt{solutions=true}\}; otherwise their space is
+kept free. Text is switched by \cs{hhgymIfSolutions}\marg{with}\marg{without}.}
+\begin{tkzexample}[]
+\wavedef{A}{wavelength=4}
+\wavedef{B}{wavelength=2, amplitude=0.6}
+\newcommand\aufgabe{%
+  \begin{wavescene}[length=5.5, height=1.7, grid, x ticks=0.5,
+      y ticks=0.5, tick labels=false]
+    \drawwave[wave1, thick]{A}
+    \drawwave[wave2, thick]{B}
+    \drawwave[solution]{sum={A,B}}
+  \end{wavescene}}
+\begin{tabular}{cc}
+  \aufgabe & {\hhgymset{solutions=true}\aufgabe}
+\end{tabular}
+\end{tkzexample}
+
+
+\hhgymMacroSection{waveTask}
+\begin{NewMacroBox}{waveTask}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt eine Aufgabe mit zufälligen Zahlen, je nach Typ mit Bild, in der Sprache des
+Dokuments. Der Befehl steht im Text. Gleiche \texttt{seed} ergibt immer dieselbe Aufgabe.}
+\en{Writes an exercise with random numbers, depending on the type with a picture, in the
+language of the document. The command is used in the text. The same \texttt{seed} always
+yields the same exercise.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{\de{zufällig}\en{random}}{\de{Aufgabentyp, siehe unten}\en{type of exercise, see below}}
+\TOline{seed}{1}{\de{Zufallszahl}\en{random number}}
+\TOline{case}{---}{\de{\texttt{open} oder \texttt{closed} (Typ \texttt{pipe})}\en{\texttt{open} or \texttt{closed} (type \texttt{pipe})}}
+\TOline{picture}{below}{\de{Bild darunter, \texttt{right} oder \texttt{none}}\en{picture below, \texttt{right} or \texttt{none}}}
+\TOline{blanks}{---}{\de{Lücken für die Ergebnisse}\en{blanks for the results}}
+\TOline{number, points}{---}{\de{Nummer und Punktzahl}\en{number and points}}
+\TOline{space}{---}{\de{Platz zum Rechnen, etwa \texttt{2cm}}\en{space for the calculation, such as \texttt{2cm}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
+\toprule
+\normalfont\de{Typ}\en{type} & \de{Aufgabe}\en{exercise}\\
+\midrule
+read & \de{Momentbild ablesen, Frequenz berechnen}\en{read a snapshot, compute the frequency}\\
+speed & \de{Wellenlänge und Laufzeit von Schall}\en{wavelength and travel time of sound}\\
+superposition & \de{Summe zweier Wellen zeichnen}\en{draw the sum of two waves}\\
+standing & \de{stehende Welle auf einem Seil}\en{standing wave on a string}\\
+beat, doppler, pipe & \de{Schwebung, Doppler-Effekt, Orgelpfeife}\en{beats, Doppler effect, organ pipe}\\
+spring, pendulum & \de{Feder- und Fadenpendel}\en{spring and string pendulum}\\
+refraction, interference & \de{Brechung von Wasserwellen, Maxima zweier Erreger}\en{refraction of water waves, maxima of two exciters}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzltxexample}[]
+\waveTask[type=standing, seed=2, picture=right, blanks]{A}
+\end{tkzltxexample}
+\waveTask[type=standing, seed=2, picture=right, blanks]{A}
+
+\hhgymMacroSection{waveSolution}
+\begin{NewMacroBox}{waveSolution}{\oarg{always}\marg{\de{Name}\en{name}}}
+\de{Schreibt den Lösungsweg der Aufgabe mit diesem Namen, wenn \texttt{solutions=true}
+gilt, mit \texttt{always} immer. Er kann auch am Ende des Dokuments stehen.}
+\en{Writes the solution of the exercise with this name if \texttt{solutions=true} holds,
+and always with \texttt{always}. It can also be placed at the end of the document.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\waveTask[type=doppler, seed=3]{B}
+\waveSolution[always]{B}
+\end{tkzltxexample}
+\waveTask[type=doppler, seed=3]{B}
+\waveSolution[always]{B}
+
+\hhgymMacroSection{waveSheet}
+\begin{NewMacroBox}{waveSheet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt mehrere nummerierte Aufgaben. Sie heißen \meta{Name}\texttt{-1},
+\meta{Name}\texttt{-2} und so weiter. Übrige Optionen gehen an \cs{waveTask}.}
+\en{Writes several numbered exercises. They are called \meta{name}\texttt{-1},
+\meta{name}\texttt{-2} and so on. Other options are passed on to \cs{waveTask}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{types}{\de{alle}\en{all}}{\de{Liste der Typen, sonst zufällige Reihenfolge}\en{list of types, otherwise in random order}}
+\TOline{n}{4}{\de{Zahl der Aufgaben (Vorgabe mit \texttt{types}: eine je Typ)}\en{number of exercises (default with \texttt{types}: one per type)}}
+\TOline{seed, start}{1, 1}{\de{Zufallszahl, erste Nummer}\en{random number, first number}}
+\TOline{steps}{---}{\de{Lösungsweg nach jeder Aufgabe, wenn Lösungen sichtbar sind}\en{solution after each exercise if solutions are visible}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\hhgymset{solutions=true}
+\waveSheet[types={spring, superposition, refraction}, seed=5, steps]{C}
+\end{tkzltxexample}
+{\hhgymset{solutions=true}
+\waveSheet[types={spring, superposition, refraction}, seed=5, steps]{C}}
+
+\hhgymMacroSection{waveBlank}
+\begin{NewMacroBox}{waveBlank}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}\marg{\de{Größe}\en{quantity}}}
+\de{Lücke, in der mit Lösungen der Wert wie bei \cs{waveValue} steht. \texttt{width} ist
+ihre Breite (3em), \texttt{unit} eine Einheit, die immer zu sehen ist.}
+\en{Blank which, with solutions, contains the value as in \cs{waveValue}. \texttt{width} is
+its width (3em), \texttt{unit} a unit that is always visible.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\wavedef{W}{frequency=680 Hz, speed=340 m/s}
+$\lambda=$\waveBlank[unit=cm]{W}{wavelength}\qquad
+{\hhgymset{solutions=true}$\lambda=$\waveBlank[unit=cm]{W}{wavelength}}
+\end{tkzltxexample}
+\begin{center}
+\wavedef{W}{frequency=680 Hz, speed=340 m/s}
+$\lambda=$\waveBlank[unit=cm]{W}{wavelength}\qquad
+{\hhgymset{solutions=true}$\lambda=$\waveBlank[unit=cm]{W}{wavelength}}
+\end{center}
+
+\hhgymMacroSection{waveTable}
+\begin{NewMacroBox}{waveTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Wellen}\en{list of waves}}}
+\de{Tabelle mit einer Zeile je Welle, in der ein Teil der Werte fehlt.}
+\en{Table with one row per wave in which some of the values are missing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{\{wavelength, frequency, speed\}}{\de{Größen von \cs{waveValue}, auch mit Einheit wie \texttt{wavelength in cm}}\en{quantities of \cs{waveValue}, also with a unit such as \texttt{wavelength in cm}}}
+\TOline{given}{\de{erste zwei}\en{first two}}{\de{gegebene Größen oder \texttt{random}}\en{given quantities or \texttt{random}}}
+\TOline{known, seed}{2, 1}{\de{bei \texttt{random}: Werte je Zeile, Zufallszahl}\en{with \texttt{random}: values per row, random number}}
+\TOline{names}{---}{\de{erste Spalte mit den Namen}\en{first column with the names}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\newcommand\tabelle{\waveTable[given=random,
+  columns={wavelength in cm, frequency in Hz, speed in m/s, period in s}]
+  {{wavelength=85 cm, speed=340 m/s}, {wavelength=50 cm, frequency=10 Hz},
+   {speed=3 m/s, frequency=4 Hz}}}
+\tabelle\par\medskip {\hhgymset{solutions=true}\tabelle}
+\end{tkzltxexample}
+\begin{center}\small
+\newcommand\tabelle{\waveTable[given=random,
+  columns={wavelength in cm, frequency in Hz, speed in m/s, period in s}]
+  {{wavelength=85 cm, speed=340 m/s}, {wavelength=50 cm, frequency=10 Hz},
+   {speed=3 m/s, frequency=4 Hz}}}
+\tabelle\par\medskip {\hhgymset{solutions=true}\tabelle}
+\end{center}
+
+\hhgymMacroSection{waveMatch}
+\begin{NewMacroBox}{waveMatch}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Wellen}\en{list of waves}}}
+\de{Bilder in zufälliger Reihenfolge, denen die Angaben zuzuordnen sind.}
+\en{Pictures in random order to which the data are to be matched.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{\{wavelength, amplitude\}}{\de{angegebene Größen}\en{quantities shown}}
+\TOline{scene}{\de{Raster}\en{grid}}{\de{Optionen der Bilder, etwa \texttt{axes=time}}\en{options of the pictures, such as \texttt{axes=time}}}
+\TOline{columns, seed}{3, 1}{\de{Bilder je Zeile, Zufallszahl}\en{pictures per row, random number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\waveMatch[seed=2]{{wavelength=2}, {wavelength=1, amplitude=0.5},
+  {wavelength=2, amplitude=0.5}}
+\end{tkzltxexample}
+\waveMatch[seed=2]{{wavelength=2}, {wavelength=1, amplitude=0.5},
+  {wavelength=2, amplitude=0.5}}
+
+\hhgymMacroSection{wavePaper}
+\begin{NewMacroBox}{wavePaper}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ecke}\en{corner}}\marg{\de{Ecke}\en{corner}}}
+\de{Zeichenpapier zwischen zwei Ecken: \texttt{type=mm} (Vorgabe), \texttt{square} oder
+\texttt{dots}. \texttt{step} ist der Linienabstand (0.1, sonst 0.5).}
+\en{Drawing paper between two corners: \texttt{type=mm} (default), \texttt{square} or
+\texttt{dots}. \texttt{step} is the distance of the lines (0.1, otherwise 0.5).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \wavePaper{(0,0)}{(5,2)}
+  \begin{scope}[shift={(0,1)}]
+    \drawwave[domain=0:5]{wavelength=2.5, amplitude=0.7}
+  \end{scope}
+  \wavePaper[type=square]{(5.5,0)}{(8.5,2)}
+  \wavePaper[type=dots]{(9,0)}{(12,2)}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek animation: Bildfolgen}\en{Library animation: film strips}}\label{sec:animation}
+\hhgymMacroSection{waveFrames}
+\begin{NewMacroBox}{waveFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet denselben Inhalt mehrmals nebeneinander. Darin ist \cs{waveTime} eine Zahl,
+die von \texttt{from} bis \texttt{to} läuft, und \cs{waveFrame} die Nummer des Bildes.
+Für Bruchteile der Periode schreibt man \texttt{time=\cs{waveTime} T}.}
+\en{Draws the same content several times side by side. In it, \cs{waveTime} is a number that
+runs from \texttt{from} to \texttt{to}, and \cs{waveFrame} the number of the picture. For
+fractions of the period, write \texttt{time=\cs{waveTime} T}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{waveTime}}\en{range of \cs{waveTime}}}
+\TOline{cyclic}{false}{\de{letztes Bild, das dem ersten gleicht, weglassen}\en{omit the last picture, which equals the first}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{options}{---}{\de{Optionen der Umgebung}\en{options of the environment}}
+\TOline{environment}{wavescene}{\de{auch \texttt{tikzpicture}; mit \texttt{none} enthält der Inhalt ganze Bilder}\en{also \texttt{tikzpicture}; with \texttt{none} the content consists of whole pictures}}
+\TOline{frame}{---}{\de{gleiche Bildgröße für alle, etwa \texttt{\{(0,-1)(6,1)\}}}\en{the same size for all pictures, such as \texttt{\{(0,-1)(6,1)\}}}}
+\TOline{labels, label}{---}{\de{Zeit oder eigener Text unter jedem Bild}\en{time or your own text below each picture}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\waveFrames[frames=3, to=0.25, labels,
+    options={length=4, x=0.8cm, tick labels=false}]
+  {\drawwave[time=\waveTime T, members]
+     {standing={wavelength=2, amplitude=0.6}, at=4}}
+\end{tkzexample}
+
+\hhgymMacroSection{waveAnimate}
+\begin{NewMacroBox}{waveAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus mit dem Paket \textsf{animate} ein bewegtes Bild. Es läuft in
+PDF-Betrachtern mit JavaScript, etwa im Adobe Reader; andere zeigen das erste Bild. Die
+Optionen sind dieselben, mit anderen Vorgaben:}
+\en{Turns it into a moving picture with the package \textsf{animate}. It runs in PDF viewers
+with JavaScript, such as Adobe Reader; others show the first picture. The options are the
+same, with other defaults:}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames, cyclic}{24, true}{\de{Bilder einer Schleife}\en{pictures of a loop}}
+\TOline{fps}{12}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen von \textsf{animate}}\en{options of \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Eine stehende Welle und ein Gitter, das sich um einen Gitterabstand verschiebt. Die
+Moiré-Streifen wandern dabei viel weiter:}
+\en{A standing wave, and a grid that moves by one grid spacing. The moiré fringes move much
+further:}
+\begin{tkzexample}[]
+\waveAnimate[frames=16, options={length=6, height=1.3}]
+  {\drawwave[time=\waveTime T, members]
+     {standing={wavelength=3, amplitude=0.6}, at=6}
+   \waveEnd{6}}
+\waveAnimate[frames=16, to=0.2, environment=tikzpicture]
+  {\waveMoire[size={4,2.6}]{{grid=lines, shift={\waveTime,0}},
+     {grid=lines, spacing=0.22}}}
+\end{tkzexample}

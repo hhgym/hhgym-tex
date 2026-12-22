@@ -1,43 +1,4 @@
-% Unterricht, Zusammenspiel, Hintergrund, Vergleich, Titelbild (deutsch und englisch)
-%======================================================================
-\section{\de{Unterricht und Animation}\en{Teaching and animation}}\label{sec:didactics}
-\subsection{\de{Arbeitsblätter mit Lösung}\en{Worksheets with solutions}}
-\de{Alle Zeichenbefehle kennen den Schalter \texttt{solution}. Solche Teile
-erscheinen nur nach \cs{hhgymset}\{\texttt{solutions=true}\}; sonst bleibt ihr
-Platz frei. Text schaltet \cs{hhgymIfSolutions}\marg{mit}\marg{ohne}.}
-\en{All drawing commands know the switch \texttt{solution}. Such parts appear
-only after \cs{hhgymset}\{\texttt{solutions=true}\}; otherwise their space is
-kept free. Text is switched by \cs{hhgymIfSolutions}\marg{with}\marg{without}.}
-\begin{tkzexample}[]
-\wavedef{A}{wavelength=4}
-\wavedef{B}{wavelength=2, amplitude=0.6}
-\newcommand\aufgabe{%
-  \begin{wavescene}[length=5.5, height=1.7, grid, x ticks=0.5,
-      y ticks=0.5, tick labels=false]
-    \drawwave[wave1, thick]{A}
-    \drawwave[wave2, thick]{B}
-    \drawwave[solution]{sum={A,B}}
-  \end{wavescene}}
-\begin{tabular}{cc}
-  \aufgabe & {\hhgymset{solutions=true}\aufgabe}
-\end{tabular}
-\end{tkzexample}
-
-\subsection{\de{Animationen}\en{Animations}}
-\de{Makros in Optionen werden vorher expandiert. Mit dem Paket \textsf{animate}
-wird aus der Zeit eine Laufvariable (hier nur der Code):}
-\en{Macros in options are expanded first. With the package \textsf{animate} the
-time becomes a loop variable (only the code is shown here):}
-\begin{tkzltxexample}[]
-\begin{animateinline}[controls, loop]{12}
-  \multiframe{24}{rt=0+0.041667}{%
-    \begin{wavescene}[length=6]
-      \drawwave[time=\rt T, members]{standing={wavelength=3}, at=6}
-      \waveEnd{6}
-    \end{wavescene}}
-\end{animateinline}
-\end{tkzltxexample}
-
+% Zusammenspiel, Hintergrund, Vergleich, Titelbild (deutsch und englisch)
 %======================================================================
 \section{\de{Zusammenspiel mit anderen Paketen}\en{Interplay with other packages}}\label{sec:interplay}
 \de{\textsf{tikz-waves} baut wie alle Pakete der Sammlung auf
@@ -50,8 +11,8 @@ time becomes a loop variable (only the code is shown here):}
   \en{holds for all packages at once.}
 \item \de{Werte heißen wie überall \cs{waveValue} (formatiert) und \cs{waveRawValue} (roh).}
   \en{Values are called \cs{waveValue} (formatted) and \cs{waveRawValue} (raw), as everywhere.}
-\item \de{Der Rechenkern \texttt{hhgym-waves.lua} kennt keine Farben und keine Einheiten. Er ist so angelegt, dass \textsf{tikz-lux} ihn für die Wellenoptik mitbenutzen kann; die Schlüssel \texttt{wavelength}, \texttt{frequency}, \texttt{speed}, \texttt{amplitude}, \texttt{phase}, \texttt{damping} und \texttt{time} sollen in beiden Paketen gleich heißen.}
-  \en{The computing core \texttt{hhgym-waves.lua} knows neither colours nor units. It is designed so that \textsf{tikz-lux} can share it for wave optics; the keys \texttt{wavelength}, \texttt{frequency}, \texttt{speed}, \texttt{amplitude}, \texttt{phase}, \texttt{damping} and \texttt{time} are meant to have the same names in both packages.}
+\item \de{Der Rechenkern \texttt{hhgym-waves.lua} kennt keine Farben und keine Einheiten. \textsf{tikz-lux} benutzt ihn für die Wellenoptik mit; die Schlüssel \texttt{wavelength}, \texttt{frequency}, \texttt{speed}, \texttt{amplitude}, \texttt{phase}, \texttt{damping} und \texttt{time} heißen in beiden Paketen gleich, ebenso die Befehle für Aufgaben und Animationen (\cs{waveTask} und \cs{luxTask}).}
+  \en{The computing core \texttt{hhgym-waves.lua} knows neither colours nor units. \textsf{tikz-lux} shares it for wave optics; the keys \texttt{wavelength}, \texttt{frequency}, \texttt{speed}, \texttt{amplitude}, \texttt{phase}, \texttt{damping} and \texttt{time} have the same names in both packages, and so do the commands for exercises and animations (\cs{waveTask} and \cs{luxTask}).}
 \end{itemize}
 \de{Elektromagnetische Wellen und den Hertzschen Dipol zeichnet
 \textsf{tikz-fieldlines}, Lissajous-Figuren als Kurven \textsf{tikz-spirograph} und
@@ -282,6 +243,28 @@ below $f_\mathrm{A}/2$. Otherwise $f$ appears as $|f-nf_\mathrm{A}|$ with the ne
 integer $n$. With $N$ bits there are $2^N$ levels; the package rounds to the middle of a
 level.}
 
+\subsection{Moiré}
+\de{Ein Gitter beschreibt eine Phase $\Phi(x,y)$, die von Linie zu Linie um 1 wächst.
+Liegen zwei Gitter aufeinander, sieht man helle Streifen, wo Linie auf Linie fällt, also}
+\en{A grid is described by a phase $\Phi(x,y)$ that grows by 1 from line to line. If two
+grids lie on top of each other, bright fringes appear where line falls on line, that is}
+\[ \Phi_1(x,y)-\Phi_2(x,y)=n,\qquad n\in\mathbb Z. \]
+\de{Zwei Liniengitter mit den Abständen $p_1$ und $p_2$ und dem Winkel $\alpha$ dazwischen
+ergeben gerade Streifen im Abstand}
+\en{Two line grids with the spacings $p_1$ and $p_2$ and the angle $\alpha$ between them
+yield straight fringes at the distance}
+\[ D=\frac{p_1p_2}{\sqrt{p_1^2+p_2^2-2p_1p_2\cos\alpha}},\qquad
+   D=\frac{p}{2\sin(\alpha/2)}\quad(p_1=p_2=p). \]
+\de{Bei Kreisgittern mit dem Abstand $\lambda$ ist $\Phi_1-\Phi_2=\Delta s/\lambda$ der
+Gangunterschied in Wellenlängen. Die Streifen sind deshalb dieselben Hyperbeln wie bei der
+Interferenz zweier Quellen. Verschiebt man das eine von zwei parallelen Gittern um einen
+Gitterabstand, wandern die Streifen um einen Streifenabstand: Das Muster vergrößert die
+Bewegung um den Faktor $D/p$.}
+\en{For circular grids with the spacing $\lambda$, $\Phi_1-\Phi_2=\Delta s/\lambda$ is the
+path difference in wavelengths. The fringes are therefore the same hyperbolas as in the
+interference of two sources. If one of two parallel grids is moved by one grid spacing, the
+fringes move by one fringe spacing: the pattern magnifies the motion by the factor $D/p$.}
+
 %======================================================================
 \section{\de{Verwandte Pakete}\en{Related packages}}\label{sec:pst}
 \de{\textsf{tikz-waves} enthält keinen fremden Code. Verwandte Themen behandeln:}
@@ -294,7 +277,7 @@ treated by:}
 \textsf{pst-chladni} & \de{Chladni-Figuren runder Platten (PSTricks)}\en{Chladni figures of circular plates (PSTricks)}\\
 \textsf{pst-osci} & \de{Oszilloskopbilder (PSTricks); Anregung für die Bibliothek \texttt{signals}}\en{oscilloscope pictures (PSTricks); inspiration for the library \texttt{signals}}\\
 \textsf{pst-am} & \de{Amplitudenmodulation (PSTricks); ebenso}\en{amplitude modulation (PSTricks); likewise}\\
-\textsf{pst-moire} & \de{Moiré-Muster (PSTricks); für die geplante Bibliothek \texttt{moire}}\en{moiré patterns (PSTricks); for the planned library \texttt{moire}}\\
+\textsf{pst-moire} & \de{Moiré-Muster (PSTricks); Anregung für die Bibliothek \texttt{moire}}\en{moiré patterns (PSTricks); inspiration for the library \texttt{moire}}\\
 \textsf{tikzphysics}, \textsf{tikz-osci} & \de{Ti\emph{k}Z-Pakete mit fertigen Formen für Wellen und Federn beziehungsweise mit Oszilloskopen}\en{Ti\emph{k}Z packages with ready-made shapes for waves and springs, and with oscilloscopes, respectively}\\
 \bottomrule
 \end{tabular}

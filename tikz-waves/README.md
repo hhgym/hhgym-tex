@@ -1,4 +1,4 @@
-# tikz-waves 0.5
+# tikz-waves 0.6
 
 Schwingungen und Wellen mit TikZ, gerechnet aus Wellenlänge, Frequenz,
 Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
@@ -20,6 +20,9 @@ Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
 | `tank` | Wellenwanne: Interferenz von Quellen, Doppelspalt und Gitter, Beugung an Öffnungen und Kanten, Brechung und Totalreflexion, Doppler-Effekt und Machkegel, Huygens, Gangunterschied; als Wellenfronten, Momentbild, Intensität, Schnitt oder Oberfläche: `\waveTank`, `\waveSection`, `\wavePaths`, `\waveHuygens`, `\waveSurface` |
 | `modes` | Eigenschwingungen von Saite, Luftsäule (Auslenkung, Druck, Teilchen), Biegestab, Membran und Platte; Knotenlinien, Chladni-Figuren, gezupfte Saite, Obertöne im Vergleich: `\waveResonator`, `\waveMode`, `\waveOvertones` (lädt `tank`) |
 | `signals` | Fourier-Reihen und Spektrum, Amplituden- und Frequenzmodulation, Demodulation, Gleichrichtung, Tiefpass, Abtastung mit Quantisierung und Aliasing, Oszilloskop mit Trigger, Cursorn und XY-Betrieb: `\waveSpectrum`, `\waveSamples`, `\waveScope` |
+| `moire` | Überlagerte Linien-, Kreis-, Strahlen-, Zonen- und Punktgitter, Glass-Muster, berechnete Streifen und ihr Abstand: `\waveMoire` |
+| `worksheet` | Zufallsaufgaben mit Bild und Lösungsweg (11 Typen, deutsch und englisch), Lücken, Wertetabellen, Zuordnen, Zeichenpapier: `\waveTask`, `\waveSolution`, `\waveSheet`, `\waveBlank`, `\waveTable`, `\waveMatch`, `\wavePaper` |
+| `animation` | Bildfolgen und bewegte Bilder (Paket `animate`): `\waveFrames`, `\waveAnimate` |
 
 ```latex
 \usepackage[oscillations,modes]{tikz-waves}  % oder \usetikzwaveslibrary{…}
@@ -34,7 +37,7 @@ Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
 speichert sein Ergebnis in `\jobname-wv<n>.tex`; danach reicht auch `pdflatex`
 ohne `-shell-escape`. Farbbilder der Wellenwanne liegen daneben als PNG. Braucht `hhgym-base`.
 
-Geplante Bibliotheken: Moiré, Arbeitsblätter. Wellenoptik gehört zu tikz-lux.
+Wellenoptik gehört zu tikz-lux.
 
 Doku: `tikz-waves-doc-de.pdf` (deutsch) und `tikz-waves-doc-en.pdf` (englisch)
 mit gemeinsamem Inhalt in `tikz-waves-doc-body.tex`.
