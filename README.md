@@ -21,6 +21,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [tikz-solids](tikz-solids/) | 0.2 | Räumliche Körper mit Licht, Schnitten und Netzen auf Basis von luadraw (nur LuaLaTeX); Bibliotheken `boolean` (Bohrungen, Durchdringungen), `polyhedra` (Johnson-Körper, Sterne, Zonoeder, Würfelgebäude), `surfaces` (Quadriken, Minimalflächen, Knoten, Kurven auf Flächen), `textures` (Text und Bilder auf Flächen), `shells` (Muscheln), `ribbons` (Bänder), `measure` (Maße), `worksheet` (Ansichten, Netz-Rätsel) und `animation` | pst-solides3d, pst-shell, pst-rubans | hhgym-base, luadraw, optional tikz-curves, animate |
 | [tikz-sphere](tikz-sphere/) | 0.1 | Sphärische Geometrie: Groß- und Kleinkreise, Dreiecke, Gradnetze | – | hhgym-base |
 | [tikz-spirograph](tikz-spirograph/) | 0.2 | Spirograph-Kurven mit Zahnrädern; Bibliotheken für unrunde Räder, Räder in Rädern, Gummiband, Harmonograph, Kugel, Animation, Aufgaben | pst-spirograph, pst-sphericaltrochoid | hhgym-base (sphere: tikz-sphere) |
+| [tikz-waves](tikz-waves/) | 0.1 | Schwingungen und Wellen aus ihren physikalischen Größen: Momentbild und Zeitdiagramm, Wellenberge, Überlagerung, Schwebung, Reflexion am festen und losen Ende, stehende Wellen mit Knoten und Bäuchen, Wellengruppen mit Dispersion, Längswellen als Teilchen und Dichte, Zeigerdiagramme, Maße und Werte | – | hhgym-base |
 | [hhgym-base](hhgym-base/) | 0.1 | Gemeinsame Basis: TeX-Lua-Brücke mit Cache, gemeinsame Einstellungen (`\hhgymset`: Sprache, Lösungen, Druckstil), Lua-Module für Optionen, Vektoren, komplexe Zahlen, PNG, Astronomie, 3D-Ansicht, Kurven, Numerik, Einheiten und Konstanten, pgfplots-Ausgabe, Modellregister, Astrophysik, Strahlung | – | – |
 | [hhgym-doc](hhgym-doc/) | 1.1 | Gemeinsames Layout aller Dokumentationen (Klasse tkz-doc) | – | tkz-doc |
 
@@ -65,10 +66,10 @@ TEXINPUTS=/pfad/zu/tikz-hhgym//: LUAINPUTS=/pfad/zu/tikz-hhgym//: lualatex datei
 
 - Werte: `\<präfix>Value{…}` gibt formatiert aus (meist mit optionalem Zahlformat), `\<präfix>RawValue{…}` die rohe Zahl
   (`\geoValue`, `\conicValue`, `\dgValue`, `\solidValue`, `\mapValue`, `\fractalValue`,
-  `\solarValue`, `\spirographValue`, `\flValue`, `\curveValue`, jeweils mit `…RawValue`).
+  `\solarValue`, `\spirographValue`, `\flValue`, `\curveValue`, `\waveValue`, jeweils mit `…RawValue`).
 - Rechenausdrücke in Optionen: Winkelfunktionen (`sin`, `cos`, `tan`, `asin`, `atan` …) rechnen in allen
   Paketen in Grad wie TikZ; `rad(x)` und `deg(x)` rechnen um.
-- Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`, `spacecurvescene`),
+- Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`, `spacecurvescene`, `wavescene`),
   Voreinstellungen mit `\<paket>set`.
 - `\hhgymset{language=auto|de|en, solutions=true|false, print=color|bw}` gilt für alle Pakete:
   `language=auto` folgt babel, `solutions` schaltet Lösungen (`\hhgymIfSolutions{mit}{ohne}`),

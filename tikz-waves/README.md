@@ -1,0 +1,36 @@
+# tikz-waves 0.1
+
+Schwingungen und Wellen mit TikZ, gerechnet aus Wellenlänge, Frequenz,
+Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
+
+- Wellen benennen mit `\wavedef`: sinusförmig, Rechteck, Dreieck, Sägezahn,
+  gedämpft, Wellenberg (`pulse`), Wellengruppe (`packet`, auch mit Dispersion),
+  Überlagerung (`sum`), Reflexion (`reflect`), stehende Welle (`standing`),
+  eigener Term (`u={…}`). Angaben mit Einheit wie `440 Hz` sind möglich.
+- Umgebung `wavescene` mit Orts- oder Zeitachse; `\drawwave`,
+  `\waveSnapshots`, `\waveEnvelope`, `\waveNodes`, `\waveEnd`, `\wavePoint`,
+  `\waveMeasure`, `\waveAddition`, `\wavePhasor`, `\waveParticles`,
+  `\waveDensity`.
+- Werte: `\waveValue`, `\waveRawValue`, `\waveStore` (Wellenlänge, Periode,
+  Schwebungsfrequenz, Gruppengeschwindigkeit, Auslenkung an einer Stelle, …).
+
+```latex
+\usepackage{tikz-waves}
+\begin{wavescene}[length=6]
+  \wavedef{A}{wavelength=3, amplitude=0.7}
+  \drawwave[members, envelope, time=0.1T]{standing=A, at=6, end=fixed}
+  \waveEnd{6}
+\end{wavescene}
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
+speichert sein Ergebnis in `\jobname-wv<n>.tex`; danach reicht auch `pdflatex`
+ohne `-shell-escape`. Braucht `hhgym-base`.
+
+Geplante Bibliotheken: Schwingungen, Wellenwanne, Eigenschwingungen, Signale,
+Moiré, Arbeitsblätter. Wellenoptik gehört zu tikz-lux.
+
+Doku: `tikz-waves-doc-de.pdf` (deutsch) und `tikz-waves-doc-en.pdf` (englisch)
+mit gemeinsamem Inhalt in `tikz-waves-doc-body.tex`.
+
+Lizenz: LPPL 1.3c oder später.

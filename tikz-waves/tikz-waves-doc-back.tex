@@ -1,0 +1,160 @@
+% Unterricht, Zusammenspiel, Hintergrund, Vergleich, Titelbild (deutsch und englisch)
+%======================================================================
+\section{\de{Unterricht und Animation}\en{Teaching and animation}}\label{sec:didactics}
+\subsection{\de{Arbeitsblätter mit Lösung}\en{Worksheets with solutions}}
+\de{Alle Zeichenbefehle kennen den Schalter \texttt{solution}. Solche Teile
+erscheinen nur nach \cs{hhgymset}\{\texttt{solutions=true}\}; sonst bleibt ihr
+Platz frei. Text schaltet \cs{hhgymIfSolutions}\marg{mit}\marg{ohne}.}
+\en{All drawing commands know the switch \texttt{solution}. Such parts appear
+only after \cs{hhgymset}\{\texttt{solutions=true}\}; otherwise their space is
+kept free. Text is switched by \cs{hhgymIfSolutions}\marg{with}\marg{without}.}
+\begin{tkzexample}[]
+\wavedef{A}{wavelength=4}
+\wavedef{B}{wavelength=2, amplitude=0.6}
+\newcommand\aufgabe{%
+  \begin{wavescene}[length=5.5, height=1.7, grid, x ticks=0.5,
+      y ticks=0.5, tick labels=false]
+    \drawwave[wave1, thick]{A}
+    \drawwave[wave2, thick]{B}
+    \drawwave[solution]{sum={A,B}}
+  \end{wavescene}}
+\begin{tabular}{cc}
+  \aufgabe & {\hhgymset{solutions=true}\aufgabe}
+\end{tabular}
+\end{tkzexample}
+
+\subsection{\de{Animationen}\en{Animations}}
+\de{Makros in Optionen werden vorher expandiert. Mit dem Paket \textsf{animate}
+wird aus der Zeit eine Laufvariable (hier nur der Code):}
+\en{Macros in options are expanded first. With the package \textsf{animate} the
+time becomes a loop variable (only the code is shown here):}
+\begin{tkzltxexample}[]
+\begin{animateinline}[controls, loop]{12}
+  \multiframe{24}{rt=0+0.041667}{%
+    \begin{wavescene}[length=6]
+      \drawwave[time=\rt T, members]{standing={wavelength=3}, at=6}
+      \waveEnd{6}
+    \end{wavescene}}
+\end{animateinline}
+\end{tkzltxexample}
+
+%======================================================================
+\section{\de{Zusammenspiel mit anderen Paketen}\en{Interplay with other packages}}\label{sec:interplay}
+\de{\textsf{tikz-waves} baut wie alle Pakete der Sammlung auf
+\textsf{hhgym-base} auf (wird automatisch geladen). Dadurch gilt:}
+\en{Like all packages of the collection, \textsf{tikz-waves} builds on
+\textsf{hhgym-base} (loaded automatically). Therefore:}
+\begin{itemize}
+\item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\}
+  \de{gilt für alle Pakete gemeinsam.}
+  \en{holds for all packages at once.}
+\item \de{Werte heißen wie überall \cs{waveValue} (formatiert) und \cs{waveRawValue} (roh).}
+  \en{Values are called \cs{waveValue} (formatted) and \cs{waveRawValue} (raw), as everywhere.}
+\item \de{Der Rechenkern \texttt{hhgym-waves.lua} kennt keine Farben und keine Einheiten. Er ist so angelegt, dass \textsf{tikz-lux} ihn für die Wellenoptik mitbenutzen kann; die Schlüssel \texttt{wavelength}, \texttt{frequency}, \texttt{speed}, \texttt{amplitude}, \texttt{phase}, \texttt{damping} und \texttt{time} sollen in beiden Paketen gleich heißen.}
+  \en{The computing core \texttt{hhgym-waves.lua} knows neither colours nor units. It is designed so that \textsf{tikz-lux} can share it for wave optics; the keys \texttt{wavelength}, \texttt{frequency}, \texttt{speed}, \texttt{amplitude}, \texttt{phase}, \texttt{damping} and \texttt{time} are meant to have the same names in both packages.}
+\end{itemize}
+\de{Elektromagnetische Wellen und den Hertzschen Dipol zeichnet
+\textsf{tikz-fieldlines}, Lissajous-Figuren \textsf{tikz-spirograph} und
+\textsf{tikz-curves}.}
+\en{Electromagnetic waves and the Hertzian dipole are drawn by
+\textsf{tikz-fieldlines}, Lissajous figures by \textsf{tikz-spirograph} and
+\textsf{tikz-curves}.}
+
+%======================================================================
+\section{\de{Physikalischer Hintergrund}\en{Physical background}}\label{sec:math}
+\subsection{\de{Harmonische Welle}\en{Harmonic wave}}
+\de{Eine nach rechts laufende Welle mit der Wellenzahl $k=2\pi/\lambda$ und der
+Kreisfrequenz $\omega=2\pi f$ hat die Auslenkung}
+\en{A wave travelling to the right with wave number $k=2\pi/\lambda$ and angular
+frequency $\omega=2\pi f$ has the displacement}
+\[ y(x,t)=A\sin(kx-\omega t+\varphi),\qquad c=\lambda f=\frac{\omega}{k}. \]
+\de{Mit \texttt{reference=time} gilt $y=A\sin(\omega t-kx+\varphi)$, bei
+Laufrichtung links steht $+kx$ statt $-kx$. Die Schnelle eines Teilchens ist
+$\partial y/\partial t$ und hat den Höchstwert $\omega A$; sie ist nicht die
+Ausbreitungsgeschwindigkeit $c$.}
+\en{With \texttt{reference=time}, $y=A\sin(\omega t-kx+\varphi)$; for waves
+travelling to the left, $+kx$ replaces $-kx$. The velocity of a particle is
+$\partial y/\partial t$ with the maximum $\omega A$; it is not the speed of
+propagation $c$.}
+
+\subsection{\de{Zeiger}\en{Phasors}}
+\de{Jede sinusförmige Welle ist die senkrechte Koordinate eines Zeigers der
+Länge $A$, der sich mit $\omega$ dreht. Bei gleicher Frequenz addieren sich zwei
+Zeiger mit der Phasendifferenz $\delta$ zu einem Zeiger der Länge}
+\en{Every sinusoidal wave is the vertical coordinate of a phasor of length $A$
+rotating with $\omega$. For equal frequencies, two phasors with the phase
+difference $\delta$ add up to a phasor of length}
+\[ A=\sqrt{A_1^2+A_2^2+2A_1A_2\cos\delta}. \]
+\de{Die Länge der Zeigersumme ist zugleich die Einhüllende, auch wenn die
+Teilwellen verschiedene Frequenzen haben.}
+\en{The length of the sum of phasors is also the envelope, even when the
+component waves have different frequencies.}
+
+\subsection{\de{Reflexion und stehende Welle}\en{Reflection and standing wave}}
+\de{Die reflektierte Welle ist die am Ort $L$ gespiegelte und mit $r$
+multiplizierte einlaufende Welle: $y_\mathrm{r}(x,t)=r\,y(2L-x,t)$. Am festen
+Ende ist $r=-1$, dort bleibt $y(L,t)=0$. Am losen Ende ist $r=1$, dort liegt ein
+Bauch. Für $r=-1$ wird die Summe}
+\en{The reflected wave is the incoming wave mirrored at $L$ and multiplied by
+$r$: $y_\mathrm{r}(x,t)=r\,y(2L-x,t)$. At a fixed end $r=-1$, where $y(L,t)=0$
+at all times. At a free end $r=1$, where an antinode forms. For $r=-1$ the sum
+is}
+\[ y=2A\sin\bigl(k(x-L)\bigr)\cos(\omega t-kL-\varphi) \]
+\de{mit Knoten im Abstand $\lambda/2$ ab dem festen Ende.}
+\en{with nodes at distances of $\lambda/2$ from the fixed end.}
+
+\subsection{\de{Schwebung und Gruppengeschwindigkeit}\en{Beats and group velocity}}
+\de{Zwei Schwingungen gleicher Amplitude ergeben}
+\en{Two oscillations of equal amplitude yield}
+\[ \sin(2\pi f_1t)+\sin(2\pi f_2t)
+  =2\cos\bigl(\pi(f_1-f_2)t\bigr)\,\sin\bigl(\pi(f_1+f_2)t\bigr). \]
+\de{Die Lautstärke schwankt mit der Schwebungsfrequenz
+$f_\mathrm{S}=|f_1-f_2|$. Eine Wellengruppe bewegt sich mit
+$c_\mathrm{g}=d\omega/dk$. In tiefem Wasser gilt $\omega=\sqrt{gk}$ und damit
+$c_\mathrm{g}=c/2$, allgemein für Wasserwellen der Tiefe $h$}
+\en{The loudness varies with the beat frequency $f_\mathrm{S}=|f_1-f_2|$. A wave
+packet moves with $c_\mathrm{g}=d\omega/dk$. In deep water $\omega=\sqrt{gk}$
+and hence $c_\mathrm{g}=c/2$; in general, for water waves of depth $h$,}
+\[ \omega^2=\Bigl(gk+\frac{\sigma}{\varrho}k^3\Bigr)\tanh(kh). \]
+
+\subsection{\de{Längswellen}\en{Longitudinal waves}}
+\de{Bei einer Längswelle verschiebt sich ein Teilchen von $x$ nach
+$x+u(x,t)$. Für kleine Auslenkungen ist die relative Dichteänderung
+$\Delta\varrho/\varrho=-\partial u/\partial x$. Dichte und Druck sind deshalb
+gegen die Auslenkung um eine Viertelwellenlänge verschoben.}
+\en{In a longitudinal wave a particle moves from $x$ to $x+u(x,t)$. For small
+displacements the relative change of density is
+$\Delta\varrho/\varrho=-\partial u/\partial x$. Density and pressure are
+therefore shifted by a quarter of a wavelength relative to the displacement.}
+
+%======================================================================
+\section{\de{Verwandte Pakete}\en{Related packages}}\label{sec:pst}
+\de{\textsf{tikz-waves} enthält keinen fremden Code. Verwandte Themen behandeln:}
+\en{\textsf{tikz-waves} contains no code from other packages. Related topics are
+treated by:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}
+\toprule
+\textsf{pst-osci} & \de{Oszilloskopbilder (PSTricks); für die geplante Bibliothek \texttt{signals}}\en{oscilloscope pictures (PSTricks); for the planned library \texttt{signals}}\\
+\textsf{pst-am} & \de{Amplitudenmodulation (PSTricks); ebenso}\en{amplitude modulation (PSTricks); likewise}\\
+\textsf{pst-moire} & \de{Moiré-Muster (PSTricks); für die geplante Bibliothek \texttt{moire}}\en{moiré patterns (PSTricks); for the planned library \texttt{moire}}\\
+\textsf{tikzphysics}, \textsf{tikz-osci} & \de{Ti\emph{k}Z-Pakete mit fertigen Formen für Wellen und Federn beziehungsweise mit Oszilloskopen}\en{Ti\emph{k}Z packages with ready-made shapes for waves and springs, and with oscilloscopes, respectively}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{\de{Das Titelbild}\en{The title picture}}
+\de{Oben die Überlagerung zweier Wellen mit Zeigerdiagramm: Die Pfeile setzen an
+drei Stellen die Auslenkungen aneinander. In der Mitte links eine stehende Welle
+am festen Ende mit ihren Knoten, rechts eine Wellengruppe mit Einhüllender.
+Unten eine Längswelle als Teilchen und als Dichtestreifen. Der vollständige
+Code:}
+\en{At the top the superposition of two waves with the phasor diagram: at three
+places the arrows put the displacements together. In the middle a standing wave
+at a fixed end with its nodes, on the right a wave packet with its envelope. At
+the bottom a longitudinal wave as particles and as a density strip. The complete
+code:}
+
+{\VerbatimInput[fontsize=\footnotesize, frame=single, rulecolor=\color{hhgymblau!40},
+  fillcolor=\color{hhgymblau!5}, xleftmargin=0pt]{tikz-waves-doc-titlepic.tex}}

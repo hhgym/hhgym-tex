@@ -1,0 +1,32 @@
+\begin{tikzpicture}[font=\sffamily]
+  % Zeiger und Ueberlagerung / phasors and superposition
+  \wavedef{A}{wavelength=4, amplitude=1}
+  \wavedef{B}{wavelength=4, amplitude=0.8, phase=75}
+  \wavedef{S}{sum={A,B}}
+  \begin{scope}[shift={(3.4,0)}]
+    \draw[black!35] (0,0) -- (9,0);
+    \drawwave[domain=0:9, members]{S}
+    \waveAddition[at={0.8,2.3,6.2}]{A,B}
+    \wavePhasor[center={(-2.3,0)}, at=0.8, project]{S}
+  \end{scope}
+  % Stehende Welle / standing wave
+  \begin{scope}[shift={(0,-4)}]
+    \wavedef{E}{wavelength=3, amplitude=0.6}
+    \wavedef{T}{standing=E, end=fixed, at=6}
+    \waveSnapshots[domain=0:6, overlay, envelope, times=0:0.5T:0.0625T, thin]{T}
+    \waveNodes[domain=0:6]{T}
+    \waveEnd[height=1.3]{6}
+  \end{scope}
+  % Wellengruppe / wave packet
+  \begin{scope}[shift={(7.2,-4)}]
+    \wavedef{G}{packet, wavelength=0.45, spread=0.1, center=2.6, amplitude=1.3}
+    \drawwave[domain=0:5.2, envelope, thick]{G}
+  \end{scope}
+  % Laengswelle / longitudinal wave
+  \begin{scope}[shift={(0,-6.6)}]
+    \wavedef{L}{wavelength=4, amplitude=0.28}
+    \waveParticles[domain=0:12.4, longitudinal, rows=8, row sep=0.13,
+      random, spacing=0.12]{L}
+    \waveDensity[domain=0:12.4, shift=-1, height=0.5]{L}
+  \end{scope}
+\end{tikzpicture}
