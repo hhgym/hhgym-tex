@@ -38,6 +38,21 @@ local function num(v, default)
   warn(err or ("Zahl erwartet: " .. s))
   return default
 end
+-- Laenge mit Einheit (nm, um, mm, cm, m) in Metern; ohne Einheit gilt unit
+local units = { nm = 1e-9, um = 1e-6, ["µm"] = 1e-6, mm = 1e-3, cm = 1e-2, m = 1 }
+local function length(v, unit, default)
+  if v == nil or v == true then return default end
+  local s = trim(K.stripbraces(tostring(v)))
+  local a, u = s:match("^(.-[%d%.%)])%s*(%D+)$")
+  if a and units[u] then return num(a, 0) * units[u] end
+  local x = num(s, nil)
+  return x and x * units[unit] or default
+end
+local function wavelength(v, default)           -- in nm
+  local x = length(v, "nm")
+  return x and x * 1e9 or default
+end
+T.length, T.nm = length, wavelength
 local function on(v, default) return K.bool(v, default or false) end
 local function groups(v)
   local out = {}
@@ -101,7 +116,7 @@ local function newscene(str, flags)
   local m = K.parse(str).map
   local W = { pts = {}, ent = {}, mats = {}, m = m, flags = flags or {}, lang = flags and flags.lang or "de" }
   W.dispersion = num(m.dispersion, 1)
-  W.nm = num(m.wavelength, 587.56)
+  W.nm = wavelength(m.wavelength, 587.56)
   W.sign = trim(tostring(m.sign or "school"))
   W.rgb = trim(tostring(m.colors or "vivid")) == "cie" and C.spectral_rgb or C.wl_rgb
   W.world = O.world{ n0 = material(W, m.medium or "vacuum") }
@@ -1156,7 +1171,7 @@ end
 function T.run(p)
   T.uselib(p.libs)
   local out = { K.cachehead(p.hash) }
-  local flags = { solutions = p.solutions, bw = p.bw, lang = p.lang }
+  local flags = { solutions = p.solutions, bw = p.bw, lang = p.lang, outfile = p.outfile }
   local ok, err = pcall(function()
     local W = build(p.defs, p.scene, flags)
     local c = cmd[p.cmd]
@@ -1298,7 +1313,7 @@ function T.calc(what, str, libs)
   local m = K.parse(str).map
   local c = calcs[trim(what)]
   if not c then warn("\\luxCalc: '" .. what .. "' unbekannt"); return N(nil) end
-  return N(c(m, num(m.wavelength, 587.56)))
+  return N(c(m, wavelength(m.wavelength, 587.56)))
 end
 function T.rgb(l, kind)
   local r, g, b = (kind == "cie" and C.spectral_rgb or C.wl_rgb)(num(l, 550))

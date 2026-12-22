@@ -1,6 +1,6 @@
-# tikz-lux 0.2
+# tikz-lux 0.3
 
-Strahlenoptik mit TikZ. Eigenständige Neuentwicklung; Anregungen kommen von
+Strahlen- und Wellenoptik mit TikZ. Eigenständige Neuentwicklung; Anregungen kommen von
 pst-optic, pst-optexp, pst-lens, tikz-optics und optikz.
 
 - Szene: Umgebung `luxscene` (optische Achse, Umgebungsstoff, Wellenlänge,
@@ -20,9 +20,12 @@ pst-optic, pst-optexp, pst-lens, tikz-optics und optikz.
   `\luxProjector`, `\luxFiber`, `\luxMagnifier` (Lupeneffekt), `\luxEyeSymbol`.
 - Bibliothek `phenomena`: `\luxRaindrop`, `\luxRainbow`, `\luxMirage`,
   `\luxAberration`, `\luxShadow`, `\luxApparentDepth`.
+- Bibliothek `waves`: `\luxDiffraction` (Spalte, Lochblende, Kante; Fern- und
+  Nahfeld), `\luxGrating`, `\luxWaveField`, `\luxHuygens`, `\luxThinFilm`,
+  `\luxFilmColors`, `\luxNewtonRings`, `\luxInterferometer`.
 
 ```latex
-\usepackage[instruments,phenomena]{tikz-lux}   % Bibliotheken nach Bedarf
+\usepackage[instruments,phenomena,waves]{tikz-lux}   % Bibliotheken nach Bedarf
 \begin{luxscene}[axis={-6}{5}]
   \luxLens[name=L, f=2, focal points]{0}
   \luxObject[name=G]{-5}
@@ -30,7 +33,7 @@ pst-optic, pst-optexp, pst-lens, tikz-optics und optikz.
 \end{luxscene}
 ```
 
-Geplant sind Bibliotheken für Wellenoptik, Versuchsaufbauten, Polarisation, Farbe und Arbeitsblätter.
+Geplant sind Bibliotheken für Versuchsaufbauten, Polarisation, Farbe und Arbeitsblätter.
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
 wird in `\jobname-lx<n>.tex` zwischengespeichert; danach reicht auch

@@ -26,6 +26,11 @@
 --   beim Kreis begrenzen a1, a2 (Grad, a1 < a2) den Bogen
 --   dazu act = 'refract' | 'mirror' | 'absorb' | 'thinlens' | 'thinmirror',
 --   front = Normale der spiegelnden Seite, f = Brennweite der idealen Elemente
+-- Beugung und duenne Schichten (Laengen in m, s = sin(Winkel))
+--   O.slits(N, b, d, lam), O.airy(D, lam) -> Funktion s -> I/I0 im Fernfeld
+--   O.nearfield(open, lam, L)     -> Funktion x -> I/I0 (Fresnel-Integrale)
+--   O.grating(m, g, lam, a)       -> Winkel der Ordnung m oder nil
+--   O.film(n0, n1, n2, d, a, lam) -> Rs, Rp mit allen Mehrfachreflexionen
 -- Regenbogen und Medien mit stetiger Brechzahl
 --   O.dropangle(b, n, k)          -> Winkel zum Gegenpunkt der Sonne (Stossparameter b, k Reflexionen)
 --   O.rainbow(n, k)               -> Regenbogenwinkel, Stossparameter b
@@ -442,6 +447,65 @@ function O.grin(nf, dnf, p, d, ds, stop)
     pts[#pts+1] = { x, y }
   end
   return pts, unit(px, py), false
+end
+
+------------------------------------------------------------------------
+-- Wellenoptik (alle Laengen in derselben Einheit)
+------------------------------------------------------------------------
+local N = require("hhgym-num")
+local function sinc(x) return abs(x) < 1e-9 and 1 or sin(x) / x end
+-- Fernfeld (Fraunhofer) von n Spalten der Breite b im Abstand d, s = sin(Winkel):
+-- Intensitaet und Huellkurve, beide im Maximum 1
+function O.slits(n, b, d, lam)
+  return function(s)
+    local e = sinc(math.pi * b * s / lam) ^ 2
+    if n == 1 then return e, e end
+    local q = math.pi * d * s / lam
+    local u = sin(q)
+    local g = abs(u) < 1e-7 and 1 or sin(n * q) / (n * u)
+    return e * g * g, e
+  end
+end
+-- Lochblende mit Durchmesser D (Airy-Scheibchen); erstes Minimum bei O.airy1 * lam / D
+O.airy1 = 1.2196698912665045
+function O.airy(D, lam)
+  return function(s)
+    local u = math.pi * D * s / lam
+    if abs(u) < 1e-6 then return 1 end
+    return (2 * N.besselJ(1, u) / u) ^ 2
+  end
+end
+-- Nahfeld (Fresnel) hinter Oeffnungen {{a, b}, ...} im Abstand L; 1 = Intensitaet ohne Hindernis
+function O.nearfield(open, lam, L)
+  local k = sqrt(2 / (lam * L))
+  return function(x)
+    local c, s = 0, 0
+    for _, o in ipairs(open) do
+      local c1, s1 = N.fresnel((o[1] - x) * k)
+      local c2, s2 = N.fresnel((o[2] - x) * k)
+      c, s = c + c2 - c1, s + s2 - s1
+    end
+    return (c * c + s * s) / 2
+  end
+end
+-- Gitter: Winkel der Ordnung m bei Einfallswinkel a; nil, wenn es sie nicht gibt
+function O.grating(m, g, lam, a)
+  local s = sin(a or 0) + m * lam / g
+  if abs(s) <= 1 then return asin(s) end
+end
+-- Schicht der Dicke d (n1) zwischen n0 und n2: reflektierter Anteil Rs, Rp mit allen
+-- Mehrfachreflexionen
+function O.film(n0, n1, n2, d, a, lam)
+  local s0 = n0 * sin(a)
+  if s0 >= n1 or s0 >= n2 then return 1, 1 end
+  local c0, c1, c2 = cos(a), sqrt(1 - (s0 / n1) ^ 2), sqrt(1 - (s0 / n2) ^ 2)
+  local q = 4 * math.pi * n1 * d * c1 / lam
+  local function R(r, t)
+    local z = 2 * r * t * cos(q)
+    return (r * r + t * t + z) / (1 + r * r * t * t + z)
+  end
+  return R((n0 * c0 - n1 * c1) / (n0 * c0 + n1 * c1), (n1 * c1 - n2 * c2) / (n1 * c1 + n2 * c2)),
+    R((n1 * c0 - n0 * c1) / (n1 * c0 + n0 * c1), (n2 * c1 - n1 * c2) / (n2 * c1 + n1 * c2))
 end
 
 return O

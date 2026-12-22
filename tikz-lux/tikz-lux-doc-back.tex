@@ -43,7 +43,13 @@ size, set the size of the picture yourself.}
 \texttt{lux drop}, \texttt{lux rainbow 1}, \texttt{lux rainbow 2}, \texttt{lux ground},
 \texttt{lux air layer}, \texttt{lux mirage ray}, \texttt{lux grid},
 \texttt{lux umbra}, \texttt{lux penumbra}, \texttt{lux body}, \texttt{lux lamp},
-\texttt{lux stick}, \texttt{lux fish}, \texttt{lux ghost}.
+\texttt{lux stick}, \texttt{lux fish}, \texttt{lux ghost};
+\texttt{lux wavefront}, \texttt{lux front}, \texttt{lux new front}, \texttt{lux wavelet},
+\texttt{lux path difference}, \texttt{lux intensity}, \texttt{lux envelope},
+\texttt{lux graph axis}, \texttt{lux tick label}, \texttt{lux grating},
+\texttt{lux nodal line}, \texttt{lux maxima line}, \texttt{lux film},
+\texttt{lux substrate}, \texttt{lux phase jump}, \texttt{lux arm 1}, \texttt{lux arm 2},
+\texttt{lux laser}.
 \de{Mit \texttt{print=bw} unterscheiden sich Farben durch die Strichart: rot
 durchgezogen, grün gestrichelt, blau gepunktet.}
 \en{With \texttt{print=bw} colours are told apart by the line style: red solid,
@@ -79,11 +85,17 @@ auf (wird automatisch geladen). Dadurch gilt:}
 \de{Kaustiken als Kurven zeichnet \textsf{tikz-curves}, Parabeln mit ihrer
 Brennpunkteigenschaft \textsf{tikz-conics}. Pendel, Resonanz und mechanische
 Wellen gehören zu \textsf{tikz-waves}, Sonnen- und Mondfinsternisse mit echten
-Daten zu \textsf{tikz-astro}.}
+Daten zu \textsf{tikz-astro}. Die Wellenfelder rechnen \textsf{tikz-lux} und
+\textsf{tikz-waves} mit demselben Modul \texttt{hhgym-waves.lua}; gleiche Größen
+heißen in beiden Paketen gleich (\texttt{wavelength}, \texttt{spacing},
+\texttt{display}, \texttt{time}).}
 \en{Caustics as curves are drawn by \textsf{tikz-curves}, parabolas with their
 focal property by \textsf{tikz-conics}. Pendulums, resonance and mechanical waves
 belong to \textsf{tikz-waves}, solar and lunar eclipses with real data to
-\textsf{tikz-astro}.}
+\textsf{tikz-astro}. \textsf{tikz-lux} and \textsf{tikz-waves} compute wave fields
+with the same module \texttt{hhgym-waves.lua}; equal quantities have equal names in
+both packages (\texttt{wavelength}, \texttt{spacing}, \texttt{display},
+\texttt{time}).}
 
 %======================================================================
 \section{\de{Physikalischer Hintergrund}\en{Physical background}}\label{sec:math}
@@ -188,6 +200,33 @@ gekrümmt. Das Paket löst dafür die Strahlgleichung numerisch (Runge-Kutta):}
 curved. The package solves the ray equation numerically (Runge-Kutta):}
 \[ \frac{\mathrm d}{\mathrm ds}\left(n\,\frac{\mathrm d\vec r}{\mathrm ds}\right)=\nabla n . \]
 
+\subsection{\de{Interferenz und Beugung}\en{Interference and diffraction}}
+\de{Im Fernfeld (Fraunhofer) hinter $N$ Spalten der Breite $b$ im Abstand $d$ gilt}
+\en{In the far field (Fraunhofer) behind $N$ slits of width $b$ and spacing $d$ we
+have}
+\[ I(\alpha)=I_0\left(\frac{\sin u}{u}\right)^2
+   \left(\frac{\sin Nv}{N\sin v}\right)^2,\qquad
+   u=\frac{\pi b\sin\alpha}{\lambda},\quad v=\frac{\pi d\sin\alpha}{\lambda}, \]
+\de{und hinter einer Lochblende mit der Bessel-Funktion $J_1$}
+\en{and behind a circular aperture, with the Bessel function $J_1$,}
+\[ I(\alpha)=I_0\left(\frac{2J_1(w)}{w}\right)^2,\qquad w=\frac{\pi D\sin\alpha}{\lambda}. \]
+\de{Das Fernfeld beginnt, wenn die Fresnel-Zahl $F=(b/2)^2/(\lambda a)$ viel kleiner
+als 1 ist. Näher an der Blende rechnet \texttt{model=fresnel} mit den
+Fresnel-Integralen; für die Kante ist}
+\en{The far field begins where the Fresnel number $F=(b/2)^2/(\lambda a)$ is much
+smaller than 1. Closer to the aperture \texttt{model=fresnel} uses the Fresnel
+integrals; for the edge}
+\[ I(x)=\frac{I_0}2\Bigl[\bigl(\tfrac12+C(t)\bigr)^2+\bigl(\tfrac12+S(t)\bigr)^2\Bigr],
+   \qquad t=x\sqrt{\frac2{\lambda a}} . \]
+\de{An einer dünnen Schicht haben die beiden reflektierten Strahlen den
+Gangunterschied $2nd\cos\beta$. Dazu kommt $\lambda/2$ für jede Reflexion am
+optisch dichteren Stoff. Weißes Licht wird über das sichtbare Spektrum summiert
+und in Bildschirmfarben umgerechnet; volle Helligkeit ist weiß.}
+\en{At a thin film the two reflected rays have the path difference $2nd\cos\beta$.
+In addition there is $\lambda/2$ for every reflection at the optically denser
+material. White light is summed over the visible spectrum and converted to screen
+colours; full brightness is white.}
+
 \subsection{\de{Farben und Daten}\en{Colours and data}}
 \de{Die Brechzahlen folgen für Gläser und viele andere Stoffe der
 Sellmeier-Formel; die Koeffizienten stammen aus der Datenbank
@@ -229,15 +268,16 @@ Anregungen:}
 Licht. Oben rechts sammelt ein Parabolspiegel ein Parallelbündel im
 Brennpunkt. Unten links die Bildkonstruktion an einer Sammellinse mit den drei
 Hauptstrahlen und einem gefüllten Bündel, unten rechts Strahlen verschiedener
-Farbe durch einen Wassertropfen. Ganz unten ein Keplersches Fernrohr aus der
-Bibliothek \texttt{instruments} und ein Regenbogen aus \texttt{phenomena}. Jede \texttt{luxscene} wird mit \texttt{shift}
+Farbe durch einen Wassertropfen. Ganz unten das
+Wellenfeld hinter einem Doppelspalt aus der Bibliothek \texttt{waves} und ein
+Regenbogen aus \texttt{phenomena}. Jede \texttt{luxscene} wird mit \texttt{shift}
 an ihren Platz gerückt. Der vollständige Code:}
 \en{Top left, a prism made of the highly refractive glass SF10 splits white
 light. Top right, a parabolic mirror collects a parallel bundle in its focal
 point. Bottom left, the image construction for a converging lens with the three
 principal rays and a filled bundle; bottom right, rays of different colours
-through a water drop. At the very bottom, a Keplerian telescope from the
-library \texttt{instruments} and a rainbow from \texttt{phenomena}. Every \texttt{luxscene} is moved to its place with
+through a water drop. At the very bottom, the wave field behind
+a double slit from the library \texttt{waves} and a rainbow from \texttt{phenomena}. Every \texttt{luxscene} is moved to its place with
 \texttt{shift}. The complete code:}
 
 {\VerbatimInput[fontsize=\footnotesize, frame=single, rulecolor=\color{hhgymblau!40},

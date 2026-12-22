@@ -10,6 +10,7 @@
 --   Differentialgl.:       N.rk4(F,t0,y0,t1,n), N.dopri(F,t0,y0,t1,opts), N.leapfrog(acc,x0,v0,dt,n)
 --   Interpolation:         N.spline(xs,ys) -> Funktion, N.linterp(xs,ys) -> Funktion
 --   Spezielle Funktionen:  N.erf, N.erfc, N.gamma, N.lgamma, N.besselI0/I1/K0/K1,
+--                          N.besselJ(n,x) (n ganz), N.besselJzero(n,m), N.fresnel(x) -> C, S,
 --                          N.ellipK(m), N.ellipE(m), N.ellipPi(n,m), N.RF, N.RD, N.RJ,
 --                          N.voigt(x,sigma,gamma) (normiertes Profil), N.lambertW(x)
 --   Zufall:                N.rng(seed) -> {uniform(), normal(), int(a,b)}
@@ -454,6 +455,88 @@ function N.lgamma(x)
   local t = x + 7.5
   for i = 1, 8 do a = a + lg[i] / (x + i) end
   return 0.5 * log(2 * pi) + (x + 0.5) * log(t) - t + log(a)
+end
+
+-- Bessel-Funktionen J_n(x), n ganz: grosse x nach Hankel, sonst Rueckwaertsrekursion
+-- (Miller) mit J_0 + 2 (J_2 + J_4 + ...) = 1
+function N.besselJ(n, x)
+  local s = 1
+  if n < 0 then n = -n; if n % 2 == 1 then s = -s end end
+  if x < 0 then x = -x; if n % 2 == 1 then s = -s end end
+  if x == 0 then return n == 0 and 1 or 0 end
+  if x > 30 and x > n * n then
+    local mu, P, Q, t = 4 * n * n, 1, 0, 1
+    for k = 1, 40 do
+      local u = t * (mu - (2 * k - 1) ^ 2) / (k * 8 * x)
+      if abs(u) >= abs(t) or abs(u) < 1e-17 then break end
+      t = u
+      local r = k % 4
+      if r == 1 then Q = Q + t elseif r == 2 then P = P - t elseif r == 3 then Q = Q - t else P = P + t end
+    end
+    local q = x - (n / 2 + 0.25) * pi
+    return s * sqrt(2 / (pi * x)) * (P * math.cos(q) - Q * math.sin(q))
+  end
+  local m = floor(math.max(n, x) + 15 + 3 * math.max(n, x) ^ 0.5)
+  m = m + m % 2
+  local a, b, sum, r = 0, 1e-250, 0, 0        -- a = J_{k+1}, b = J_k
+  for k = m, 1, -1 do
+    if k == n then r = b end
+    if k % 2 == 0 then sum = sum + 2 * b end
+    a, b = b, 2 * k / x * b - a
+    if abs(b) > 1e200 then a, b, sum, r = a * 1e-200, b * 1e-200, sum * 1e-200, r * 1e-200 end
+  end
+  if n == 0 then r = b end
+  return s * r / (sum + b)
+end
+-- m-te positive Nullstelle von J_n
+function N.besselJzero(n, m)
+  local f = function(x) return N.besselJ(n, x) end
+  local x = n == 0 and 1 or n + 1e-3
+  local y, i = f(x), 0
+  while true do
+    local z = f(x + 0.5)
+    if y * z <= 0 then
+      i = i + 1
+      if i == m then return N.brent(f, x, x + 0.5, 1e-13) end
+    end
+    x, y = x + 0.5, z
+  end
+end
+
+-- Fresnel-Integrale C(x) = int_0^x cos(pi t^2/2) dt, S(x) ebenso mit sin
+function N.fresnel(x)
+  local ax = abs(x)
+  local c, s
+  if ax < 2 then                               -- Potenzreihe
+    local q = pi / 2 * ax * ax
+    local t = ax
+    c, s = 0, 0
+    for k = 0, 60 do
+      local u = t / (2 * k + 1)
+      local r = k % 4
+      if r == 0 then c = c + u elseif r == 1 then s = s + u elseif r == 2 then c = c - u else s = s - u end
+      if u < 1e-17 then break end
+      t = t * q / (k + 1)
+    end
+  elseif ax > 1e7 then c, s = 0.5, 0.5
+  else                                         -- C + i S = (1+i)/2 erf(z), Kettenbruch fuer erfc
+    local re, im = 0, 0                         -- w = 1/(z + (1/2)/(z + 1/(z + ...))), z = sqrt(pi)/2 (1-i) x
+    local z = sqrt(pi) / 2 * ax
+    for k = 120, 1, -1 do
+      local a, b = z + re, -z + im
+      local d = a * a + b * b
+      re, im = k / 2 * a / d, -k / 2 * b / d
+    end
+    local a, b = z + re, -z + im
+    local d = a * a + b * b
+    a, b = a / d / sqrt(pi), -b / d / sqrt(pi)
+    local q = pi / 2 * ax * ax                  -- erfc = exp(i q) (a + i b)
+    local er, ei = math.cos(q) * a - math.sin(q) * b, math.cos(q) * b + math.sin(q) * a
+    er, ei = 1 - er, -ei
+    c, s = (er - ei) / 2, (er + ei) / 2
+  end
+  if x < 0 then return -c, -s end
+  return c, s
 end
 
 -- modifizierte Bessel-Funktionen (Abramowitz/Stegun 9.8.1-9.8.8)
