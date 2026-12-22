@@ -15,6 +15,7 @@ local R = D.reader("tikz-waves")
 local warn, num, fmt, trim = R.warn, R.num, K.fmt, K.trim
 local pi, abs, sqrt, floor, ceil, min, max = math.pi, math.abs, math.sqrt, math.floor, math.ceil, math.min, math.max
 T.K, T.D, T.W, T.R = K, D, W, R
+-- Bibliotheken: Datei tikz-waves-<name>.lua, sie ergaenzt T.known, T.kinds und T.cmd
 
 ------------------------------------------------------------------------
 -- 1. Wellen aus einer Beschreibung
@@ -46,6 +47,8 @@ local function factor(v)
 end
 local known = D.set("wavelength;frequency;period;speed;amplitude;phase;damping;time damping;direction;start;shape;" ..
   "pulse;width;center;packet;spread;medium;depth;tension;sum;reflect;standing;end;at;u;step;reference")
+T.known, T.kinds = known, {}      -- T.kinds.<schluessel>(m, defs, upto) -> Objekt
+local kindlibs = { oscillator = "oscillations", member = "oscillations" }
 
 function build(defs, spec, upto)
   local O = K.parse(spec)
@@ -54,9 +57,17 @@ function build(defs, spec, upto)
     warn("Welle '" .. spec .. "' unbekannt")
     return nil
   end
+  local kind
+  for key, lib in pairs(kindlibs) do
+    if m[key] then
+      if not T.kinds[key] then require("tikz-waves-" .. lib)(T) end
+      kind = T.kinds[key]
+    end
+  end
   for _, it in ipairs(O.order) do
     if not known[it.k] then warn("Schluessel '" .. it.k .. "' in einer Wellenbeschreibung unbekannt") end
   end
+  if kind then return kind(m, defs, upto) end
   local A = quantity(m.amplitude, 1)
   local dir = m.direction == "left" and -1 or 1
   if m.sum then
@@ -140,6 +151,7 @@ local function placeof(o, v, d) return scaled(o, v, d or 0, "lambda", "k") end
 local cmd = {}
 T.cmd = cmd
 local out
+T.scaled, T.timeof, T.placeof, T.base = scaled, timeof, placeof, base
 local function sty(base_, rest) return (rest and rest ~= "") and (base_ .. "," .. rest) or base_ end
 local function get(q, i) return lookup(q.defs, q.args[i or 1], #q.defs) end
 local function member(i) return "wave component " .. ((i - 1) % 6 + 1) end
@@ -148,7 +160,7 @@ local function member(i) return "wave component " .. ((i - 1) % 6 + 1) end
 --   V.g(o)(s) Auslenkung, V.a, V.b Bereich, V.h Schrittweite, V.breaks(o), V.env(o)(s)
 local common = "time;at;versus;domain;solution;"
 local function viewof(q, m, o)
-  local V = { time = (m.versus or q.versus) == "time" }
+  local V = { time = (m.versus or q.versus) == "time" or o.timeonly }
   local conv = function(v, d) return (V.time and timeof or placeof)(o, v, d) end
   V.conv = conv
   if m.domain then V.a, V.b = R.range(m.domain, conv) end
@@ -162,7 +174,9 @@ local function viewof(q, m, o)
   V.t, V.x = timeof(o, m.time), placeof(o, m.at)
   function V.g(p) if V.time then return function(s) return p.f(V.x, s) end end
     return function(s) return p.f(s, V.t) end end
-  function V.env(p) if V.time then return function(s) return W.envelope(p, V.x, s) end end
+  function V.env(p)
+    if p.env then return function(s) return p.env(V.time and s or V.t) end end
+    if V.time then return function(s) return W.envelope(p, V.x, s) end end
     return function(s) return W.envelope(p, s, V.t) end end
   function V.breaks(p) if V.time then return p.breakst(V.x, V.a, V.b) end return p.breaksx(V.t, V.a, V.b) end
   function V.h(p) return V.time and p.ht or p.hx end
@@ -180,7 +194,7 @@ local function amplitude(o, V)
 end
 
 local function envelope(o, V, style, shift)
-  if not o.psi then warn("Einhuellende gibt es nur fuer sinusfoermige Wellen") return end
+  if not (o.psi or o.env) then warn("Einhuellende gibt es nur fuer sinusfoermige Wellen") return end
   local e = V.env(o)
   shift = shift or 0
   -- Knicke an Nullstellen der Einhuellenden und an der Wellenfront
@@ -192,6 +206,8 @@ local function envelope(o, V, style, shift)
     out:run(style, D.graph(function(x) return shift + s * e(x) end, V.a, V.b, h, br))
   end
 end
+
+T.sty, T.get, T.member, T.viewof, T.envelope, T.common = sty, get, member, viewof, envelope, common
 
 local K_draw = D.set(common .. "envelope;members;direction;direction at;label;label at;label position;shift")
 function cmd.draw(q)
@@ -400,7 +416,9 @@ function cmd.phasor(q)
   for _, p in ipairs(parts) do ro = ro + sqrt(p[1] ^ 2 + p[2] ^ 2) end
   if #parts == 0 then ro = r end
   -- x-Einheit im Diagramm = y-Einheit, damit Kreise rund bleiben
-  out:emit("\\begin{scope}[shift={" .. out:co(c) .. "},wave square units]")
+  out:open("shift={" .. out:co(c) .. "},wave square units")
+  out:track(-1.15 * ro, -1.15 * ro)
+  out:track(1.15 * ro, 1.15 * ro)
   if K.bool(m.circle, true) then
     out:emit("\\draw[wave circle] (0,0) circle[radius=" .. fmt(#parts == 0 and r or ro) .. "];")
     out:emit(("\\draw[wave circle axes] (-%s,0) -- (%s,0) (0,-%s) -- (0,%s);"):format(fmt(1.15 * ro), fmt(1.15 * ro),
@@ -420,7 +438,7 @@ function cmd.phasor(q)
     out:emit(("\\draw[wave angle] (0:%s) arc[start angle=0,end angle=%s,radius=%s];"):format(fmt(0.35 * r), fmt(w), fmt(0.35 * r)))
   end
   out:emit("\\coordinate (phasor) at (" .. fmt(re) .. "," .. fmt(im) .. ");")
-  out:emit("\\end{scope}")
+  out:close()
   if m.project then
     out:emit("\\draw[wave projection] (phasor) -- " .. out:co({ V.time and V.t or V.x, o.f(V.x, V.t) }) .. ";")
   end
@@ -521,11 +539,16 @@ function cmd.support(q)
 end
 
 -- Achsen der Umgebung wavescene
-local K_ax = D.set("axes;a;b;height;x label;y label;x ticks;y ticks;grid;tick wave;tick labels")
+local K_ax = D.set("axes;a;b;height;y domain;x label;y label;x ticks;y ticks;grid;tick wave;tick labels")
 function cmd.axes(q)
   local m = D.split(q.opts, K_ax)
   if m.axes == "none" then return end
   local a, b, h = q.a, q.b, quantity(m.height, 1.5)
+  local lo, hi = -h, h
+  if m["y domain"] then
+    lo, hi = R.range(m["y domain"], quantity)
+    h = max(abs(lo), abs(hi))
+  end
   local time = q.versus == "time"
   local xt, frac = {}, nil
   if m["tick wave"] then
@@ -555,20 +578,20 @@ function cmd.axes(q)
   local yt = {}
   if K.bool(m["y ticks"], true) then
     local st = quantity(m["y ticks"] ~= true and m["y ticks"] or nil, 1)
-    for j = ceil(-h / st - 1e-9), floor(h / st + 1e-9) do if j ~= 0 then yt[#yt + 1] = j * st end end
+    for j = ceil(lo / st - 1e-9), floor(hi / st + 1e-9) do if j ~= 0 then yt[#yt + 1] = j * st end end
   end
   if m.grid then
     local L = {}
-    for _, t in ipairs(xt) do L[#L + 1] = { t[1], -h, t[1], h } end
+    for _, t in ipairs(xt) do L[#L + 1] = { t[1], lo, t[1], hi } end
     for _, y in ipairs(yt) do L[#L + 1] = { a, y, b, y } end
     for _, l in ipairs(L) do out:line("wave grid", { l[1], l[2] }, { l[3], l[4] }) end
   end
   -- oberste und unterste Zahl weglassen, wenn sie die Achsenbeschriftung trifft
-  for i = #yt, 1, -1 do if abs(yt[i]) > h - 0.15 * min(h, 2) then table.remove(yt, i) end end
+  for i = #yt, 1, -1 do if q.versus ~= "plane" and (yt[i] > hi - 0.15 * min(h, 2) or yt[i] < lo + 0.15 * min(h, 2)) then table.remove(yt, i) end end
   out:emit(("\\draw[wave axis] (%s,0) -- ([xshift=4mm]%s,0) node[wave axis label,anchor=north west,xshift=-5pt] {%s};"):format(fmt(a, 5), fmt(b, 5),
     m["x label"] or (time and "$t$" or "$x$")))
-  out:emit(("\\draw[wave axis] (%s,%s) -- (%s,%s) node[wave axis label,left] {%s};"):format(fmt(max(a, min(0, b)), 5),
-    fmt(-h, 5), fmt(max(a, min(0, b)), 5), fmt(h, 5), m["y label"] or "$y$"))
+  out:emit(("\\draw[wave axis] (%s,%s) -- (%s,%s) node[wave axis label,%s] {%s};"):format(fmt(max(a, min(0, b)), 5),
+    fmt(lo, 5), fmt(max(a, min(0, b)), 5), fmt(hi, 5), q.versus == "plane" and "above" or "left", m["y label"] or "$y$"))
   if K.bool(m["tick labels"], true) or m["tick wave"] then
     for _, t in ipairs(xt) do
       out:emit(("\\draw[wave tick] ([yshift=2pt]%s,0) -- ([yshift=-2pt]%s,0) node[wave tick label,below] {%s};"):format(
@@ -582,12 +605,15 @@ function cmd.axes(q)
   end
 end
 
+local cmdlibs = { oscillator = "oscillations", spring = "oscillations", phasespace = "oscillations",
+  energy = "oscillations", resonance = "oscillations" }
 function T.run(q)
   out = D.output("wv")
   q.args, q.defs = q.args or {}, q.defs or {}
   q.a, q.b = quantity(q.a), quantity(q.b)
   if not (q.a and q.b) then q.a, q.b = nil, nil end
   T.out = out
+  if not cmd[q.cmd] then require("tikz-waves-" .. cmdlibs[q.cmd])(T) end
   local ok, err = xpcall(cmd[q.cmd], debug.traceback, q)
   if not ok then warn("interner Fehler bei " .. q.cmd .. ": " .. tostring(err)); out = D.output("wv") end
   local sol = K.parse(q.opts).map.solution
@@ -641,10 +667,13 @@ function T.value(defs, name, key)
   local k2, u2 = key:match("^(.-)%s+in%s+(.+)$")
   if k2 then key, unit = k2, u2 end
   local v
+  if o.values then v = o.values(key) end
   local q, at = key:match("^(%a+)%s+at%s+(.+)$")
   local n = key:match("^node%s+(%d+)$")
-  if q and (pointwise[q] or pointwise[q .. " at"]) then
+  if v then
+  elseif q and (pointwise[q] or pointwise[q .. " at"]) then
     local p = K.splittop(at:match("^%((.*)%)$") or at)
+    if o.timeonly and #p == 1 then p = { "0", p[1] } end
     v = (pointwise[q .. " at"] or pointwise[q])(o, placeof(o, p[1]), timeof(o, p[2]))
   elseif n and o.psi then
     local lam = 2 * pi / (base(o, "k") or 1)

@@ -11,7 +11,8 @@
 --            an den Stellen breaks geteilt (Knicke, Spruenge)
 --   Ausgabe: local o = D.output('wv')           Makros \wvM \wvL \wvC \wvZ \wvPath
 --            o:run(style, zug), o:poly(style, punkte, close), o:line(style, p, q),
---            o:rect(style, x1, y1, x2, y2), o:node(style, p, text), o:coordinate(name, p),
+--            o:rect(style, x1, y1, x2, y2), o:param(style, P, dP, a, b, n),
+--            o:open(optionen), o:close() (Bereich), o:node(style, p, text), o:coordinate(name, p),
 --            o:emit(text), o:write(q, solution)
 local D = {}
 local K = require("hhgym-base")
@@ -148,6 +149,34 @@ function O:runstr(run, back)
   return table.concat(s)
 end
 function O:run(style, run) if #run > 1 then self:path(style, self:runstr(run)) end end
+-- Bereich mit eigenen Koordinaten; close vermerkt seinen Platz im Bereich
+function O:open(opts)
+  self:emit("\\begin{scope}[" .. opts .. "]")
+  self.stack = { up = self.stack, bb = self.bb }
+  self.bb = { math.huge, math.huge, -math.huge, -math.huge }
+end
+function O:close()
+  local b = self.bb
+  if b[1] <= b[3] then
+    self:emit("\\path (" .. fmt(b[1]) .. "," .. fmt(b[2]) .. ") rectangle (" .. fmt(b[3]) .. "," .. fmt(b[4]) .. ");%bounds")
+  end
+  self:emit("\\end{scope}")
+  self.bb, self.stack = self.stack.bb, self.stack.up
+end
+-- Kurve durch P(s) = x, y mit Ableitung dP(s), n kubische Stuecke
+function O:param(style, P, dP, a, b, n)
+  local h = (b - a) / n
+  local x0, y0 = P(a)
+  local u0, v0 = dP(a)
+  local run = { { x0, y0 } }
+  for i = 1, n do
+    local x1, y1 = P(a + i * h)
+    local u1, v1 = dP(a + i * h)
+    run[#run + 1] = { x0 + h / 3 * u0, y0 + h / 3 * v0, x1 - h / 3 * u1, y1 - h / 3 * v1, x1, y1 }
+    x0, y0, u0, v0 = x1, y1, u1, v1
+  end
+  self:run(style, run)
+end
 function O:poly(style, pts, close)
   if #pts > 1 then self:path(style, self:runstr(pts) .. (close and self.p .. "Z" or "")) end
 end
@@ -162,7 +191,10 @@ function O:write(q, solution)
   local L, b = self.L, self.bb
   if solution and not q.solutions then
     L = {}
-    for _, l in ipairs(self.L) do if l:sub(1, 11) == "\\coordinate" then L[#L + 1] = l end end
+    for _, l in ipairs(self.L) do 
+      if l:sub(1, 11) == "\\coordinate" or l:sub(1, 13) == "\\begin{scope}" or l:sub(1, 11) == "\\end{scope}" or
+        l:sub(-7) == "%bounds" then L[#L + 1] = l end
+    end
     if b[1] <= b[3] then
       L[#L + 1] = "\\path (" .. fmt(b[1]) .. "," .. fmt(b[2]) .. ") rectangle (" .. fmt(b[3]) .. "," .. fmt(b[4]) .. ");"
     end
