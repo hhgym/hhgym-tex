@@ -50,7 +50,8 @@ local known = D.set("wavelength;frequency;period;speed;amplitude;phase;damping;t
 T.known, T.kinds = known, {}      -- T.kinds.<schluessel>(m, defs, upto) -> Objekt
 local kindlibs = { oscillator = "oscillations", member = "oscillations",
   sources = "tank", plane = "tank", slits = "tank", openings = "tank", incidence = "tank", moving = "tank",
-  resonator = "modes" }
+  resonator = "modes", signal = "signals", fourier = "signals", sample = "signals", demodulate = "signals",
+  rectify = "signals", lowpass = "signals", product = "signals" }
 
 function build(defs, spec, upto)
   local O = K.parse(spec)
@@ -78,7 +79,11 @@ function build(defs, spec, upto)
       local o = lookup(defs, n, upto)
       if o then L[#L + 1] = o end
     end
-    return #L > 0 and W.sum(L) or nil
+    if #L == 0 then return nil end
+    local o = W.sum(L)
+    o.timeonly = true          -- nur Zeitsignale: auch die Summe ist eines
+    for _, p in ipairs(L) do if not p.timeonly then o.timeonly = nil end end
+    return o
   elseif m.reflect or m.standing then
     local o = lookup(defs, m.reflect or m.standing, upto)
     if not o then return nil end
@@ -399,7 +404,7 @@ end
 
 -- Zeigerdiagramm; die Hoehe der Zeigerspitze ist die Auslenkung. psi ~ exp(-iwt) dreht
 -- im Uhrzeigersinn, gezeichnet wird an der Hochachse gespiegelt: Drehung gegen den Uhrzeigersinn
-local K_ph = D.set(common .. "center;components;project;circle;angle;labels;label")
+local K_ph = D.set(common .. "center;components;project;circle;circles;angle;labels;label")
 function cmd.phasor(q)
   local o = get(q)
   if not o then return end
@@ -421,13 +426,20 @@ function cmd.phasor(q)
   out:open("shift={" .. out:co(c) .. "},wave square units")
   out:track(-1.15 * ro, -1.15 * ro)
   out:track(1.15 * ro, 1.15 * ro)
-  if K.bool(m.circle, true) then
+  if K.bool(m.circle, not m.circles) then
     out:emit("\\draw[wave circle] (0,0) circle[radius=" .. fmt(#parts == 0 and r or ro) .. "];")
     out:emit(("\\draw[wave circle axes] (-%s,0) -- (%s,0) (0,-%s) -- (0,%s);"):format(fmt(1.15 * ro), fmt(1.15 * ro),
       fmt(1.15 * ro), fmt(1.15 * ro)))
   end
   local lb = m.labels and K.splittop(m.labels) or {}
   local x, y = 0, 0
+  if m.circles then
+    for _, p in ipairs(parts) do
+      out:emit("\\draw[wave circle] " .. out:co({ x, y }) .. " circle[radius=" .. fmt(sqrt(p[1] ^ 2 + p[2] ^ 2)) .. "];")
+      x, y = x + p[1], y + p[2]
+    end
+    x, y = 0, 0
+  end
   for i, p in ipairs(parts) do
     out:emit(("\\draw[%s,wave phasor part] (%s,%s) -- (%s,%s)%s;"):format(member(i), fmt(x), fmt(y), fmt(x + p[1]),
       fmt(y + p[2]), lb[i] and " node[midway,wave label,auto,swap] {" .. K.stripbraces(lb[i]) .. "}" or ""))
@@ -610,7 +622,8 @@ end
 local cmdlibs = { oscillator = "oscillations", spring = "oscillations", phasespace = "oscillations",
   energy = "oscillations", resonance = "oscillations",
   tank = "tank", section = "tank", paths = "tank", huygens = "tank", surface = "tank",
-  resonator = "modes", mode = "modes", overtones = "modes" }
+  resonator = "modes", mode = "modes", overtones = "modes",
+  spectrum = "signals", samples = "signals", scope = "signals" }
 function T.run(q)
   out = D.output("wv")
   q.args, q.defs = q.args or {}, q.defs or {}
