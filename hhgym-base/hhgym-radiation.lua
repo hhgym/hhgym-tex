@@ -12,6 +12,7 @@ local N  = require('hhgym-num')
 local K  = require('hhgym-base')
 local Mo = require('hhgym-model')
 local AT = require('hhgym-atomic')
+local C  = require('hhgym-color')
 
 local exp, log, sqrt, pi, abs = math.exp, math.log, math.sqrt, math.pi, math.abs
 local c, h, kB = U.const.c.value, U.const.h.value, U.const.kB.value
@@ -125,60 +126,9 @@ end
 -----------------------------------------------------------------------------
 -- Farben
 -----------------------------------------------------------------------------
--- Wellenlaenge (nm) -> r, g, b in [0,1] (Verfahren nach Bruton, Gamma 0.8,
--- Helligkeitsabfall an den Raendern des sichtbaren Bereichs)
-function R.wl_rgb(l, gamma)
-  gamma = gamma or 0.8
-  local r, g, b = 0, 0, 0
-  if l >= 380 and l < 440 then r, g, b = -(l - 440) / 60, 0, 1
-  elseif l >= 440 and l < 490 then r, g, b = 0, (l - 440) / 50, 1
-  elseif l >= 490 and l < 510 then r, g, b = 0, 1, -(l - 510) / 20
-  elseif l >= 510 and l < 580 then r, g, b = (l - 510) / 70, 1, 0
-  elseif l >= 580 and l < 645 then r, g, b = 1, -(l - 645) / 65, 0
-  elseif l >= 645 and l <= 780 then r, g, b = 1, 0, 0 end
-  local f = 0
-  if l >= 380 and l < 420 then f = 0.3 + 0.7 * (l - 380) / 40
-  elseif l >= 420 and l <= 700 then f = 1
-  elseif l > 700 and l <= 780 then f = 0.3 + 0.7 * (780 - l) / 80 end
-  local function a(v) return v > 0 and (v * f) ^ gamma or 0 end
-  return a(r), a(g), a(b)
-end
-
--- CIE-1931-Normspektralwerte, analytische Naeherung (Wyman, Sloan, Shirley 2013)
-local function g3(l, mu, s1, s2)
-  local s = l < mu and s1 or s2
-  return exp(-0.5 * ((l - mu) / s) ^ 2)
-end
-function R.cie(l)
-  local x = 1.056 * g3(l, 599.8, 37.9, 31.0) + 0.362 * g3(l, 442.0, 16.0, 26.7)
-          - 0.065 * g3(l, 501.1, 20.4, 26.2)
-  local y = 0.821 * g3(l, 568.8, 46.9, 40.5) + 0.286 * g3(l, 530.9, 16.3, 31.1)
-  local z = 1.217 * g3(l, 437.0, 11.8, 36.0) + 0.681 * g3(l, 459.0, 26.0, 13.8)
-  return x, y, z
-end
-local function srgb_gamma(v)
-  if v <= 0.0031308 then return 12.92 * v end
-  return 1.055 * v ^ (1 / 2.4) - 0.055
-end
--- Farbe eines Schwarzkoerpers der Temperatur T (sRGB, hellste Komponente = 1)
-function R.blackbody_rgb(T)
-  local X, Y, Z = 0, 0, 0
-  for l = 380, 780, 2 do
-    local B = R.planck_lambda(l * 1e-9, T)
-    local x, y, z = R.cie(l)
-    X, Y, Z = X + B * x, Y + B * y, Z + B * z
-  end
-  local r = 3.2406 * X - 1.5372 * Y - 0.4986 * Z
-  local g = -0.9689 * X + 1.8758 * Y + 0.0415 * Z
-  local b = 0.0557 * X - 0.2040 * Y + 1.0570 * Z
-  r, g, b = math.max(r, 0), math.max(g, 0), math.max(b, 0)
-  local m = math.max(r, g, b)
-  if m <= 0 then return 0, 0, 0 end
-  return srgb_gamma(r / m), srgb_gamma(g / m), srgb_gamma(b / m)
-end
-function R.rgbspec(r, g, b)
-  return string.format("{rgb,1:red,%.4f;green,%.4f;blue,%.4f}", r, g, b)
-end
+-- Rechnung in hhgym-color; hier unter den bisherigen Namen weitergereicht
+R.wl_rgb, R.cie, R.rgbspec = C.wl_rgb, C.cie, C.rgbspec
+function R.blackbody_rgb(T) return C.blackbody_rgb(T, R.planck_lambda) end
 
 -----------------------------------------------------------------------------
 -- Liniendaten aus pgf-spectra

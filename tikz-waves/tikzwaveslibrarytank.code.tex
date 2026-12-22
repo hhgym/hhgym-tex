@@ -1,0 +1,75 @@
+%% tikzwaveslibrarytank.code.tex -- Bibliothek tank von tikz-waves
+%% Wellenwanne: Punktquellen, ebene Wellen, Beugung an Oeffnungen, Doppelspalt,
+%% Brechung, Huygens, bewegte Quelle, Machkegel.
+%% Rechnung: tikz-waves-tank.lua und hhgym-waves.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{graphicx}
+% Farben der Farbbilder: Tal, Ruhelage, Berg; Intensitaet dunkel und hell
+\definecolor{tanktrough}{RGB}{6,52,92}
+\definecolor{tankrest}{RGB}{96,172,206}
+\definecolor{tankcrest}{RGB}{255,255,255}
+\definecolor{tankdark}{RGB}{4,20,34}
+\definecolor{tankbright}{RGB}{225,247,255}
+\tikzset{
+  wave tank frame/.style={draw=black, line width=0.6pt},
+  wave front/.style={draw=wavecolor, line width=0.7pt},
+  wave trough/.style={draw=wavecolor, line width=0.5pt, densely dashed},
+  wave fronts on image/.style={wave front/.append style={draw=black, line width=0.4pt},
+    wave trough/.append style={draw=black, line width=0.3pt}},
+  wave reflected fronts/.style={wave front/.append style={draw=wave1, line width=0.5pt},
+    wave trough/.append style={draw=wave1}},
+  wave source/.style={fill=red!80!black, minimum size=4.5pt},
+  wave center/.style={fill=black!75, minimum size=2.4pt},
+  wave nodal line/.style={draw=red!80!black, thick, densely dashed},
+  wave antinodal line/.style={draw=orange!95!black, thick},
+  wave order label/.style={font=\scriptsize, inner sep=2.5pt},
+  wave barrier/.style={draw=black, fill=black!70, line width=0.4pt},
+  wave interface/.style={draw=black, thick},
+  wave shallow/.style={fill=wavecolor!12},
+  wave normal/.style={draw=black!70, dash dot},
+  wave ray/.style={draw=black, thick, -{Stealth[length=5.5pt]}},
+  wave reflected ray/.style={draw=wave1!90!black},
+  wave angle mark/.style={draw=black},
+  wave angle label/.style={font=\small, inner sep=1pt},
+  wave cone/.style={draw=red!80!black, thick},
+  wave section/.style={draw=wavecolor, thick, line join=round},
+  wave section fill/.style={fill=wavecolor!15},
+  wave section axis/.style={draw=black!70, thin},
+  wave section line/.style={draw=orange!95!black, thick, densely dashed},
+  wave path line/.style={solid},
+  wave path label/.style={font=\footnotesize, inner sep=1.5pt, outer sep=2pt, sloped, fill=white, fill opacity=0.8,
+    text opacity=1},
+  wave difference label/.style={text=red!75!black, sloped=false},
+  wave path arc/.style={draw=black!70, densely dotted, thick},
+  wave path difference/.style={draw=red!80!black, line width=1.6pt},
+  wave wavelet/.style={draw=wavecolor!75, line width=0.5pt},
+  wave old front/.style={draw=black, thick},
+  wave new front/.style={draw=wavecolor, very thick, line join=round},
+  wave reflected front/.style={draw=wave1},
+  wave surface/.style={fill=wvquad, draw=wavecolor!60!black, line width=0.1pt, line join=round},
+}
+% Farbbild auf das Rechteck (x1,y1)-(x2,y2) legen, auch gedreht und verzerrt
+\def\wvImage#1#2#3#4#5{%
+  \begin{pgfscope}%
+    \pgftransformtriangle{\pgfpointxy{#2}{#3}}{\pgfpointxy{#4}{#3}}{\pgfpointxy{#2}{#5}}%
+    \pgftransformscale{0.01}%
+    \pgftext[left,bottom]{\includegraphics[width=100pt,height=100pt,interpolate]{#1}}%
+  \end{pgfscope}}
+% Farben als rgb-Zahlen an Lua
+\def\wv@addrgb#1{%
+  \extractcolorspec{#1}\wv@tmp
+  \expandafter\convertcolorspec\wv@tmp{rgb}\wv@tmp
+  \edef\wv@rgb{\wv@rgb\wv@tmp;}}
+\def\wv@tankdo#1#2#3#4{%
+  \begingroup
+    \def\wv@rgb{}%
+    \wv@addrgb{tanktrough}\wv@addrgb{tankrest}\wv@addrgb{tankcrest}%
+    \wv@addrgb{tankdark}\wv@addrgb{tankbright}%
+    \wv@do{#1}{#2}{#3,tank colors={\wv@rgb}\ifhhgym@bw,bw\fi}{#4}%
+  \endgroup}
+\newcommand\waveTank[2][]{\wv@tankdo{tank}{waveTank}{#1}{\wv@arg{#2}}}
+\newcommand\waveSurface[2][]{\wv@tankdo{surface}{waveSurface}{#1}{\wv@arg{#2}}}
+\wv@new{waveSection}{section}{1}
+\wv@new{wavePaths}{paths}{2}
+\wv@new{waveHuygens}{huygens}{1}
+\endinput

@@ -1,0 +1,24 @@
+%% tikzspirographlibrarysphere.code.tex -- Rollkurven auf der Kugel
+%% \sphericaltrochoid[<Optionen>]{<Verhaeltnis R/r>} in der Umgebung
+%% spherescene von tikz-sphere.  Rechnung: tikz-spirograph-sphere.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{tikz-sphere}
+\spiro@opt{base angle}{60}
+\spiro@opt{inclination}{}
+\spiro@style{base circle}{base circle}{draw=black!70, line width=0.8pt}
+\spiro@style{rolling circle}{rolling circle}{draw=cyan!50!black, line width=0.7pt}
+\newcount\spiro@nsph
+\newcommand\sphericaltrochoid[2][]{%
+  \begingroup
+    \let\spiro@extra\@empty
+    \pgfqkeys{/spirograph}{#1}%
+    \global\advance\spiro@nsph\@ne
+    \spiro@compute{spherical}{\spiro@arg{#2}\spiro@arg{\the\spiro@nsph}}%
+    \ifhhgym@valid\hhgym@inputhere{\hhgym@texfile}\fi
+  \endgroup}
+% Kurvenstueck: gezeichnet wird erst am Ende der Szene, deshalb Stile ausschreiben
+\def\spiro@geocurve#1#2#3{%
+  \edef\spiro@tmp{[style={/spirograph/every curve,\unexpanded{#1},/spirograph/curve,%
+    \unexpanded\expandafter{\spiro@extra},\unexpanded{#2}}]}%
+  \expandafter\geoPolyline\spiro@tmp{#3}}
+\endinput

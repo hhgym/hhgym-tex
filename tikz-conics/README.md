@@ -1,8 +1,8 @@
-# tikz-conics 0.1
+# tikz-conics 0.2
 
 Kegelschnitte und Quadriken mit TikZ. Neufassung der Ideen von
 pst-hyperboloid und pst-ellipsoid (und mehr), ohne PSTricks-Code und ohne
-PSTricks-Namen.
+PSTricks-Namen. Entwickelt mit Hilfe von Claude (Anthropic).
 
 - Ebene Kegelschnitte: `\conic` (Normalform, Brennpunkte, Brennpunkt +
   Leitlinie + e, allgemeine Gleichung, fünf Punkte) mit Brennpunkten,
@@ -19,13 +19,35 @@ PSTricks-Namen.
 - Dandelin-Kugeln: `\dandelin` (3D, Ellipse/Parabel/Hyperbel, Punkt P mit
   Mantellinie, Werte |PF1|+|PF2|) und `\dandelinsection` (ebenes Schnittbild).
 
+Bibliotheken (`\usepackage[intersections,physics]{tikz-conics}` oder
+`\usetikzconicslibrary{...}`):
+
+- `intersections`: `\conicLine`, `\conicIntersection` (auch gemeinsame
+  Tangenten), `\conicPencil`
+- `projective`: `\conicPascal`, `\conicBrianchon`, `\conicPolar`, `\conicPole`,
+  `\conicPolarTriangle`, `\conicSteiner`, `\conicImage`, `\conicProjection`
+- `constructions`: `\conicFolding`, `\conicString`, `\conicTrammel`,
+  `\conicTwoCircles`, `\conicPointwise`, `\conicDirector`
+- `physics`: `\conicOrbit`, `\conicProjectile`, `\conicCannon`, `\conicRays`
+- `quadrics`: `\quadricClassify`, `\quadricIntersection`,
+  `\quadricTangentPlane`, `\quadricPolarPlane`
+- `ruled`: `\ruledSurface`, `\ruledPoint`, `\ruledUnroll`
+- `worksheet`: `\conicSheet`, `\conicTask`, `\conicSolution`, `\conicGrid`,
+  `\conicCut`, `\conicCutSeries`
+- `links`: `\conicToCurve` (tikz-curves), `\sphericalConic` (tikz-sphere),
+  `\planetOrbits`
+
+Im Kern neu: benannte Kegelschnitte (`name=K`, `\conic[of=K]`), Quadriken aus
+ihrer Gleichung mit Hauptachsen, Bildfolgen mit `\conicanimation`.
+
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jede Figur
 wird in `\jobname-cn<n>.tex` zwischengespeichert; danach reicht auch
 `pdflatex` ohne `-shell-escape`.
 
-Dateien: tikz-conics.sty, tikz-conics.lua, Doku deutsch
+Dateien: tikz-conics.sty, tikz-conics.lua, tikz-conics-algebra.lua, je Bibliothek
+tikzconicslibrary<name>.code.tex und tikz-conics-<name>.lua, Doku deutsch
 (tikz-conics-doc-de.tex/.pdf) und englisch (tikz-conics-doc-en.tex/.pdf) mit
-gemeinsamem Inhalt tikz-conics-doc-body.tex, Titelbild
+gemeinsamem Inhalt tikz-conics-doc-body.tex und tikz-conics-doc-libs.tex, Titelbild
 tikz-conics-doc-titlepic.tex, hhgym-doc.sty v1.1 (nur für die Doku).
 
 Lizenz: LPPL 1.3c oder später.

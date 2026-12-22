@@ -15,7 +15,8 @@ local pi = math.pi
 function K.trim(s) return (tostring(s):gsub("^%s+", ""):gsub("%s+$", "")) end
 local trim = K.trim
 
--- an Trennzeichen der obersten Ebene trennen ({}, (), [] werden beachtet)
+-- an Trennzeichen der obersten Ebene trennen ({}, (), [] werden beachtet;
+-- der TeX-Abstand \, trennt nicht)
 function K.splittop(s, sep)
   sep = sep or ","
   s = s or ""
@@ -24,7 +25,8 @@ function K.splittop(s, sep)
     local ch = s:sub(i, i)
     if ch == "{" or ch == "(" or ch == "[" then depth = depth + 1
     elseif ch == "}" or ch == ")" or ch == "]" then depth = depth - 1 end
-    if ch == sep and depth == 0 then
+    local thin = ch == "," and s:sub(i - 1, i - 1) == "\\" and s:sub(i - 2, i - 2) ~= "\\"
+    if ch == sep and depth == 0 and not thin then
       out[#out + 1] = table.concat(cur); cur = {}
     else cur[#cur + 1] = ch end
   end

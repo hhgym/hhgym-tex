@@ -1,0 +1,877 @@
+% Gemeinsamer Text der deutschen und englischen Dokumentation.
+% \de{...} erscheint nur deutsch, \en{...} nur englisch.
+\tableofcontents
+
+\section*{\de{Überblick}\en{Overview}}
+\de{\textsf{tikz-curves} zeichnet und untersucht Kurven mit Ti\emph{k}Z. Eine
+Kurve wird einmal beschrieben, als Parameterkurve, Polarkurve, Funktionsgraph,
+implizite Gleichung, komplexer Ausdruck oder mit einem Namen aus dem Katalog.
+Danach zeichnen kurze Befehle alles, was dazugehört: Tangenten, Normalen,
+Krümmungskreise, Scheitel, Wendepunkte und Spitzen, Evoluten und Evolventen,
+Parallel- und Fußpunktkurven, Kaustiken, Einhüllende von Geraden- und
+Kurvenscharen, Fadengrafiken, Niveaulinien und orthogonale Trajektorien. Länge,
+Fläche, Krümmung und andere Werte stehen als Zahlen zur Verfügung.}
+\en{\textsf{tikz-curves} draws and analyses curves with Ti\emph{k}Z. A curve is
+described once, as a parametric or polar curve, as the graph of a function, by
+an implicit equation, by a complex expression or by a name from the catalogue.
+Short commands then draw everything that belongs to it: tangents, normals,
+osculating circles, vertices, inflection points and cusps, evolutes and
+involutes, parallel and pedal curves, caustics, envelopes of families of lines
+and curves, string art, level curves and orthogonal trajectories. Length, area,
+curvature and other values are available as numbers.}
+
+\de{Vier Bibliotheken erweitern den Kern:}\en{Four libraries extend the core:}
+\begin{itemize}
+\item \texttt{roulettes}: \de{Rollkurven beliebiger Kurven (Abschnitt~\ref{sec:roulettes}),}\en{roulettes of arbitrary curves (section~\ref{sec:roulettes}),}
+\item \texttt{linkages}: \de{Gelenkgetriebe und Koppelkurven (Abschnitt~\ref{sec:linkages}),}\en{linkages and coupler curves (section~\ref{sec:linkages}),}
+\item \texttt{bezier}: \de{Bézier- und B-Spline-Kurven (Abschnitt~\ref{sec:bezier}),}\en{Bézier and B-spline curves (section~\ref{sec:bezier}),}
+\item \texttt{space}: \de{Raumkurven mit Frenet-Rahmen (Abschnitt~\ref{sec:space}).}\en{space curves with the Frenet frame (section~\ref{sec:space}).}
+\end{itemize}
+
+\de{\textsf{tikz-curves} ist eine Neuentwicklung ohne PSTricks-Vorbild als
+Ganzes; Abschnitt~\ref{sec:pst} nennt die PSTricks-Pakete, die einzelne Themen
+behandeln. Das Paket wurde mit Hilfe von Claude (KI-Assistent von Anthropic)
+entwickelt. Lizenz: LPPL 1.3c oder später.}
+\en{\textsf{tikz-curves} is a new development; no PSTricks package covers the
+same ground as a whole. Section~\ref{sec:pst} lists the PSTricks packages that
+treat single topics. The package was developed with the help of Claude (AI
+assistant by Anthropic). License: LPPL 1.3c or later.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{tikz-curves}  % Kern / core
+\usepackage[roulettes,space]{tikz-curves}
+\usetikzcurveslibrary{linkages,bezier}
+\end{tkzltxexample}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
+\textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
+nötig ist. Jede Figur wird in \texttt{\textbackslash jobname-cv<n>.tex}
+zwischengespeichert und nur neu gerechnet, wenn sich ihre Eingaben ändern.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX}
+(recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
+\texttt{pdflatex -shell-escape}. Every figure is cached in
+\texttt{\textbackslash jobname-cv<n>.tex} and only recomputed when its input
+changes.}
+
+\de{Alle Zeichenbefehle stehen in einer \texttt{tikzpicture} und benutzen deren
+Koordinaten. Optionen, die das Paket nicht kennt, gehen als
+Ti\emph{k}Z-Optionen an die gezeichnete Linie.}
+\en{All drawing commands are used inside a \texttt{tikzpicture} and use its
+coordinates. Options unknown to the package are passed to the drawn line as
+Ti\emph{k}Z options.}
+
+\hhgymMacroSection{curvedef}
+\begin{NewMacroBox}{curvedef}{\marg{\de{Name}\en{name}}\marg{\de{Beschreibung}\en{description}}}
+\de{Gibt einer Kurve einen Namen. Er gilt bis zum Ende der Gruppe, in der
+Präambel also für das ganze Dokument. Spätere Beschreibungen dürfen den Namen
+benutzen, zum Beispiel \texttt{evolute=E}.}
+\en{Gives a name to a curve. It is valid until the end of the group; a
+definition in the preamble holds for the whole document. Later descriptions may
+use the name, for example \texttt{evolute=E}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Name}\en{name}}{E}{\de{Name der Kurve}\en{name of the curve}}
+\TAline{\de{Beschreibung}\en{description}}{ellipse, a=2}{\de{siehe Abschnitte~\ref{sec:kinds} bis \ref{sec:derived}}\en{see sections~\ref{sec:kinds} to \ref{sec:derived}}}
+\midrule
+\OptHead
+\TOline{domain}{\de{je nach Kurve}\en{depends on curve}}{\de{Parameterbereich \texttt{von:bis}}\en{parameter range \texttt{from:to}}}
+\TOline{rotate, shift}{0, (0,0)}{\de{Drehung in Grad, Verschiebung}\en{rotation in degrees, translation}}
+\TOline{scale, xscale, yscale}{1}{\de{Streckung (vor Drehung und Verschiebung)}\en{scaling (before rotation and translation)}}
+\TOline{box}{---}{\de{sichtbarer Ausschnitt \texttt{\{(x1,y1)(x2,y2)\}}}\en{visible region \texttt{\{(x1,y1)(x2,y2)\}}}}
+\TOline{a, k, \dots}{---}{\de{eigene Konstanten: jeder weitere Schlüssel mit einer Zahl steht in den Termen zur Verfügung}\en{your own constants: every further key with a number can be used in the expressions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{S}{x={a*cos(t)}, y={b*sin(2*t)}, a=2.5, b=1.2}
+  \curvedef{T}{curve=S, rotate=90, scale=0.6, shift=(6,0)}
+  \drawcurve{S}
+  \drawcurve[orange, very thick]{T}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{drawcurve}
+\begin{NewMacroBox}{drawcurve}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\de{Zeichnet eine Kurve. \meta{Kurve} ist ein Name aus \cs{curvedef}, ein
+Katalogname oder direkt eine Beschreibung. Das Paket gibt glatte
+Bézierkurven aus (Abweichung unter 0,002 Einheiten), keine Streckenzüge.}
+\en{Draws a curve. \meta{curve} is a name from \cs{curvedef}, a catalogue name
+or a description. The package writes smooth Bézier curves (deviation below
+0.002 units), not polylines.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{---}{\de{nur dieser Parameterbereich}\en{only this parameter range}}
+\TOline{box}{---}{\de{Ausschnitt}\en{visible region}}
+\TOline{color by}{---}{\de{Farbverlauf nach \texttt{curvature}, \texttt{speed}, \texttt{arc}, \texttt{t} (Raumkurven auch \texttt{torsion})}\en{colour by \texttt{curvature}, \texttt{speed}, \texttt{arc}, \texttt{t} (space curves also \texttt{torsion})}}
+\TOline{colormap}{heat}{\de{\texttt{heat}, \texttt{cool}, \texttt{diverging} oder Farbliste}\en{\texttt{heat}, \texttt{cool}, \texttt{diverging} or a list of colours}}
+\TOline{color range}{\de{automatisch}\en{automatic}}{\de{Werte für erste und letzte Farbe: \texttt{\{0\}\{2\}}}\en{values of the first and last colour: \texttt{\{0\}\{2\}}}}
+\TOline{arrow at}{---}{\de{Richtungspfeile an diesen Stellen}\en{direction arrows at these places}}
+\TOline{label, label at, label position}{---, end, above right}{\de{Beschriftung, ihre Stelle und Lage}\en{label, its place and position}}
+\TOline{piece}{\de{alle}\en{all}}{\de{nur den $n$-ten Zweig zeichnen}\en{draw only the $n$-th branch}}
+\TOline{samples}{48}{\de{Startunterteilung (mehr bei sehr feinen Kurven)}\en{initial subdivision (more for very fine curves)}}
+\TOline{halo}{0.12}{\de{nur Raumkurven: Lücken an Kreuzungen}\en{space curves only: gaps at crossings}}
+\TOline{solution}{---}{\de{nur bei eingeschalteten Lösungen zeichnen, siehe Abschnitt~\ref{sec:didactics}}\en{draw only when solutions are switched on, see section~\ref{sec:didactics}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \drawcurve[color by=curvature, ultra thick]{lissajous}
+  \begin{scope}[xshift=6cm]
+    \drawcurve[arrow at={40,160,280}, label=$C$, label at=60]{limacon}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stellen auf einer Kurve}\en{Places on a curve}}\label{sec:places}
+\de{Viele Befehle verlangen eine oder mehrere \meta{Stellen} (Liste mit Kommas):}
+\en{Many commands expect one or more \meta{places} (comma-separated list):}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}p{3.6cm}>{\raggedright\arraybackslash}p{9cm}@{}}
+\toprule
+30, 45 & \de{Parameterwerte}\en{parameter values}\\
+0:360:30 & \de{von 0 bis 360 in Schritten von 30}\en{from 0 to 360 in steps of 30}\\
+s=2.5 & \de{Bogenlänge 2,5 ab dem Anfang}\en{arc length 2.5 from the start}\\
+u=0.25 & \de{nach einem Viertel der Gesamtlänge}\en{after a quarter of the total length}\\
+start, end & \de{Anfang, Ende}\en{start, end}\\
+vertices & \de{alle Scheitel (Extrema der Krümmung)}\en{all vertices (extrema of the curvature)}\\
+inflections & \de{alle Wendepunkte}\en{all inflection points}\\
+cusps & \de{alle Spitzen}\en{all cusps}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \drawcurve{cochleoid, domain=-360:360}
+  \curvePoint[labels={A,B,C}, label position=left]{cochleoid, domain=-360:360}
+    {90, s=1, u=0.5}
+  \begin{scope}[xshift=7.5cm]
+    \drawcurve{ellipse, a=1.8, b=1.2}
+    \curveOsculating[center]{ellipse, a=1.8, b=1.2}{vertices}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{curveset}
+\begin{NewMacroBox}{curveset}{\marg{\de{Einstellungen}\en{settings}}}
+\de{Setzt Voreinstellungen (lokal zur Gruppe). Der Name eines Befehls ohne
+Rückstrich als Schlüssel gibt seine Standardoptionen an.}
+\en{Sets defaults (local to the group). The name of a command without the
+backslash, used as a key, sets its default options.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{curveblue}{\de{Grundfarbe \texttt{curvecolor}}\en{base colour \texttt{curvecolor}}}
+\TOline{view}{\{30\}\{25\}}{\de{Blickrichtung für Raumkurven}\en{viewing direction for space curves}}
+\TOline{cache}{true}{\de{Ergebnisse zwischenspeichern}\en{cache the results}}
+\TOline{\meta{\de{Befehl}\en{command}}}{---}{\de{Standardoptionen dieses Befehls}\en{default options of this command}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curveset{color=violet!80!black, curveTangent={length=1.6, side=forward, ->}}
+  \drawcurve{cardioid}
+  \curveTangent{cardioid}{20:340:40}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile, die sich mit \cs{tikzset} ändern
+lassen:}\en{The appearance is controlled by Ti\emph{k}Z styles, which can be
+changed with \cs{tikzset}:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+\texttt{curve line}, \texttt{curve space} & \de{ebene Kurven, Raumkurven}\en{plane curves, space curves}\\
+\texttt{curve tangent}, \texttt{curve normal} & \de{Tangente, Normale}\en{tangent, normal}\\
+\texttt{curve osculating}, \texttt{curve radius} & \de{Krümmungskreis und sein Radius}\en{osculating circle and its radius}\\
+\texttt{curve comb}, \texttt{curve comb hull} & \de{Krümmungskamm}\en{curvature comb}\\
+\texttt{curve construction}, \texttt{curve right angle} & \de{Hilfslinien, rechter Winkel}\en{construction lines, right angle}\\
+\texttt{curve thread}, \texttt{curve string} & \de{Faden, Fadengrafik}\en{thread, string art}\\
+\texttt{curve family}, \texttt{curve level}, \texttt{curve trajectory} & \de{Scharen, Niveaulinien, Trajektorien}\en{families, level curves, trajectories}\\
+\texttt{curve ray}, \texttt{curve ray out}, \texttt{curve light} & \de{Lichtstrahlen, Lichtquelle}\en{light rays, light source}\\
+\texttt{curve dot} & \de{Form und Größe aller Punkte}\en{shape and size of all points}\\
+\texttt{curve point}, \texttt{curve center}, \texttt{curve foot}, \texttt{curve pole}, \texttt{curve vertex}, \texttt{curve inflection}, \texttt{curve cusp}, \texttt{curve node}, \texttt{curve extremum}, \texttt{curve intersection} & \de{einzelne Punktarten}\en{single kinds of points}\\
+\texttt{curve label} & \de{Beschriftungen}\en{labels}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{\de{Kurven beschreiben}\en{Describing curves}}\label{sec:kinds}
+\de{Winkelfunktionen rechnen wie in Ti\emph{k}Z in Grad; \texttt{rad(t)} und
+\texttt{deg(t)} rechnen um. Malpunkte müssen stehen: \texttt{2*t}, nicht
+\texttt{2t}. Terme mit Kommas oder Gleichheitszeichen gehören in geschweifte
+Klammern.}
+\en{Trigonometric functions work in degrees as in Ti\emph{k}Z; \texttt{rad(t)}
+and \texttt{deg(t)} convert. Multiplication signs are needed: \texttt{2*t}, not
+\texttt{2t}. Expressions containing commas or equal signs go in braces.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{7.4cm}@{}}
+\toprule
+\normalfont\de{Beschreibung}\en{description} & \de{Bedeutung}\en{meaning}\\
+\midrule
+x=\{\dots\}, y=\{\dots\} & \de{Parameterkurve in $t$, Vorgabe \texttt{domain=0:360}}\en{parametric curve in $t$, default \texttt{domain=0:360}}\\
+x=\{\dots\}, y=\{\dots\}, z=\{\dots\} & \de{Raumkurve (Bibliothek \texttt{space})}\en{space curve (library \texttt{space})}\\
+polar=\{\dots\} & \de{Polarkurve $\varrho(t)$, $t$ in Grad}\en{polar curve $\varrho(t)$, $t$ in degrees}\\
+graph=\{\dots\} & \de{Funktionsgraph in $x$, Vorgabe \texttt{domain=-3:3}}\en{graph of a function of $x$, default \texttt{domain=-3:3}}\\
+implicit=\{F(x,y)=G(x,y)\} & \de{Gleichung; \texttt{box} (Vorgabe $\pm3$) und \texttt{samples} (120) steuern das Raster}\en{equation; \texttt{box} (default $\pm3$) and \texttt{samples} (120) control the grid}\\
+complex=\{\dots\} & \de{komplexwertig in $t$, mit \texttt{i}, \texttt{exp}, \texttt{cis(t)} ($=\cos t+i\sin t$, $t$ in Grad)}\en{complex-valued in $t$, with \texttt{i}, \texttt{exp}, \texttt{cis(t)} ($=\cos t+i\sin t$, $t$ in degrees)}\\
+through=\{(\dots)(\dots)\dots\} & \de{glatte Kurve durch Punkte, mit \texttt{closed} geschlossen}\en{smooth curve through points, closed with \texttt{closed}}\\
+line=\{(\dots)(\dots)\} & \de{Strecke, Parameter 0 bis 1}\en{line segment, parameter 0 to 1}\\
+\meta{\de{Katalogname}\en{catalogue name}} & \de{siehe Abschnitt~\ref{sec:catalog}}\en{see section~\ref{sec:catalog}}\\
+curve=\meta{Name} & \de{Kopie, meist mit \texttt{rotate}, \texttt{shift}, \texttt{domain}}\en{copy, mostly with \texttt{rotate}, \texttt{shift}, \texttt{domain}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[every node/.style={font=\footnotesize}]
+  \drawcurve{x={2*sin(t)}, y={sin(3*t)*cos(t)}}   \node at (0,-1.7) {x, y};
+  \begin{scope}[xshift=5cm]
+    \drawcurve{polar={1+0.4*cos(7*t)}}             \node at (0,-1.7) {polar};
+  \end{scope}
+  \begin{scope}[xshift=9.5cm]
+    \drawcurve{graph={sin(180*x)/x}, domain=-2:2, scale=0.5} \node at (0,-1.7) {graph};
+  \end{scope}
+  \begin{scope}[yshift=-4cm]
+    \drawcurve{implicit={x^4+y^4=x^2-y^2+1}}       \node at (0,-1.7) {implicit};
+  \end{scope}
+  \begin{scope}[xshift=5cm, yshift=-4cm]
+    \drawcurve{complex={cis(t)+0.5*cis(-5*t)}}     \node at (0,-1.7) {complex};
+  \end{scope}
+  \begin{scope}[xshift=9.5cm, yshift=-4cm]
+    \drawcurve{through={(-1.4,-1)(0,1.2)(1.4,-0.4)(0.4,-1.2)}, closed}
+    \node at (0,-1.7) {through};
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Kurvenkatalog}\en{Curve catalogue}}\label{sec:catalog}
+\de{Der Name genügt als Beschreibung; Größen stehen dahinter:
+\texttt{epitrochoid, R=1.5, r=0.5}. Winkelparameter $t$ und $\varphi$ sind Grad
+(in Formeln wie $\varrho=a\varphi$ zählt $\varphi$ als Bogenmaß). Zu jeder Kurve
+liefern \cs{curveValue} Name, Formel und Gleichung und \cs{curveParameters}
+die Vorgaben.}
+\en{The name is a complete description; parameters follow it:
+\texttt{epitrochoid, R=1.5, r=0.5}. Angular parameters $t$ and $\varphi$ are in
+degrees (in formulas like $\varrho=a\varphi$, $\varphi$ counts in radians). For
+every curve, \cs{curveValue} yields name, formula and equation, and
+\cs{curveParameters} the defaults.}
+
+\curveCatalog\allnames
+\def\docCurve#1{\par\noindent
+  \begin{minipage}[c]{3.4cm}\centering
+    \docpic{#1}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.7\linewidth}\raggedright\small
+    \textbf{\curveValue{#1}{name}}\quad\texttt{#1}\quad
+    {\footnotesize(\curveParameters{#1})}\\[3pt]
+    $\curveValue{#1}{formula}$%
+    \curveStore\doceq{#1}{equation}%
+    \def\docno{??}\ifx\doceq\docno\else\\[3pt]$\curveValue{#1}{equation}$\fi
+  \end{minipage}\par\medskip}
+\def\docpic#1{\begin{tikzpicture}[scale=0.55, baseline=(current bounding box.center)]
+  \path[use as bounding box] (-3,-2.2) rectangle (3,2.2);
+  \clip (-3,-2.4) rectangle (3,2.4);
+  \draw[black!35, thin] (-3,0) -- (3,0) (0,-2.4) -- (0,2.4);
+  \drawcurve{#1}\end{tikzpicture}}
+\begingroup\hhgymset{language=\de{de}\en{en}}%
+\makeatletter\@for\n:=\allnames\do{\expandafter\docCurve\expandafter{\n}}\makeatother
+\endgroup
+
+\subsection{\cs{curveCatalog}, \cs{curveParameters}}
+\begin{NewMacroBox}{curveCatalog}{\oarg{space}\marg{\textbackslash\de{makro}\en{macro}}}
+\de{Speichert die Namen aller ebenen Katalogkurven (mit \texttt{space}: aller
+Raumkurven) als Kommaliste in \meta{\textbackslash makro}.
+\cs{curveParameters}\marg{Name} gibt die Parameter mit Vorgaben aus. So
+entsteht der Katalog oben.}
+\en{Stores the names of all plane catalogue curves (with \texttt{space}: of all
+space curves) as a comma-separated list in \meta{\textbackslash macro}.
+\cs{curveParameters}\marg{name} prints the parameters with their defaults. This
+is how the catalogue above is made.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\textbackslash\de{makro}\en{macro}}{\textbackslash all}{\de{Makro für die Liste}\en{macro for the list}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.4]
+  \curveCatalog\all
+  \foreach \n [count=\i] in \all {
+    \ifnum\i>9 \ifnum\i<14
+      \begin{scope}[shift={(\i*8,0)}]
+        \drawcurve{\n}
+        \node[font=\footnotesize, align=center] at (0,-3.6)
+          {\curveValue{\n}{name}\\\curveParameters{\n}};
+      \end{scope}
+    \fi\fi}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Punkte, Tangenten, Krümmung}\en{Points, tangents, curvature}}
+\hhgymMacroSection{curvePoint}
+\begin{NewMacroBox}{curvePoint}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{\de{Stellen}\en{places}}}
+\de{Zeichnet Punkte auf der Kurve und benennt sie als Ti\emph{k}Z-Koordinaten.}
+\en{Draws points on the curve and names them as Ti\emph{k}Z coordinates.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{---}{\de{Name der Koordinate; bei mehreren Stellen \texttt{P-1}, \texttt{P-2}, \dots}\en{name of the coordinate; with several places \texttt{P-1}, \texttt{P-2}, \dots}}
+\TOline{label, labels}{---}{\de{Beschriftung, Liste von Beschriftungen}\en{label, list of labels}}
+\TOline{label position}{above right}{\de{Lage der Beschriftung}\en{position of the label}}
+\TOline{dot}{true}{\de{Punkt zeichnen}\en{draw the point}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \drawcurve{folium}
+  \curvePoint[name=P, labels={$P_1$,$P_2$,$P_3$}]{folium}{20,45,70}
+  \draw[dashed] (P-1) -- (P-2) -- (P-3) -- cycle;
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{curveDots}
+\begin{NewMacroBox}{curveDots}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\de{Verteilt Punkte oder Querstriche gleichmäßig auf der Kurve.}
+\en{Distributes points or ticks evenly along the curve.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{12}{\de{Anzahl}\en{number}}
+\TOline{by}{arc}{\de{\texttt{arc}: gleiche Bogenlängen, \texttt{param}: gleiche Parameterschritte}\en{\texttt{arc}: equal arc lengths, \texttt{param}: equal parameter steps}}
+\TOline{ticks}{---}{\de{Querstriche dieser Länge (ohne Wert 0,2)}\en{ticks of this length (0.2 without a value)}}
+\TOline{name}{---}{\de{Koordinaten \texttt{name-1}, \dots}\en{coordinates \texttt{name-1}, \dots}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \drawcurve{ellipse, a=2.5, b=0.8}
+  \curveDots[n=16]{ellipse, a=2.5, b=0.8}
+  \begin{scope}[xshift=6.5cm]
+    \drawcurve{ellipse, a=2.5, b=0.8}
+    \curveDots[n=16, by=param, orange]{ellipse, a=2.5, b=0.8}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\cs{curveTangent}, \cs{curveNormal}}
+\begin{NewMacroBox}{curveTangent}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{\de{Stellen}\en{places}}}
+\de{Zeichnet Tangentenstücke, auch in Spitzen.}
+\en{Draws tangent segments, also at cusps.}
+\begin{hhgymTable}
+\OptHead
+\TOline{length}{3}{\de{Gesamtlänge}\en{total length}}
+\TOline{side}{both}{\de{\texttt{both}, \texttt{forward} (in Laufrichtung) oder \texttt{backward}}\en{\texttt{both}, \texttt{forward} (in the direction of travel) or \texttt{backward}}}
+\TOline{name, label, labels}{---}{\de{Endpunkt benennen bzw. beschriften}\en{name or label the end point}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{NewMacroBox}{curveNormal}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{\de{Stellen}\en{places}}}
+\de{Zeichnet Normalen; links ist die Seite links der Laufrichtung.}
+\en{Draws normals; left means left of the direction of travel.}
+\begin{hhgymTable}
+\OptHead
+\TOline{length}{1.5}{\de{Länge}\en{length}}
+\TOline{side}{left}{\de{\texttt{left}, \texttt{right}, \texttt{both}}\en{\texttt{left}, \texttt{right}, \texttt{both}}}
+\TOline{to center}{---}{\de{bis zum Krümmungsmittelpunkt}\en{up to the centre of curvature}}
+\TOline{mark}{---}{\de{rechten Winkel zeichnen (Wert: Größe, sonst 0,18)}\en{draw the right angle (value: size, else 0.18)}}
+\TOline{name, label, labels}{---}{\de{Endpunkt benennen bzw. beschriften}\en{name or label the end point}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{G}{graph={0.25*x^3-x}, domain=-2.6:2.6}
+  \drawcurve{G}
+  \curveTangent[length=2.4]{G}{-2,0,1}
+  \curveNormal[mark, length=1, side=right]{G}{-2,1}
+  \curvePoint{G}{-2,0,1}
+  \begin{scope}[xshift=7.5cm]
+    \curvedef{E}{ellipse, a=2.4, b=1.5}
+    \drawcurve{E}
+    \curveNormal[to center, thin]{E}{0:355:5}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{curveOsculating}
+\begin{NewMacroBox}{curveOsculating}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{\de{Stellen}\en{places}}}
+\de{Zeichnet Krümmungskreise (Schmiegkreise).}
+\en{Draws osculating circles.}
+\begin{hhgymTable}
+\OptHead
+\TOline{center}{---}{\de{Mittelpunkt zeichnen}\en{draw the centre}}
+\TOline{radius}{---}{\de{Radius zum Berührpunkt zeichnen}\en{draw the radius to the point of contact}}
+\TOline{name, label, labels}{---}{\de{Mittelpunkt benennen bzw. beschriften}\en{name or label the centre}}
+\TOline{max radius}{50}{\de{größere Kreise weglassen}\en{omit larger circles}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{P}{parabola, p=1, domain=-2.2:2.2}
+  \drawcurve{P}
+  \curveOsculating[center, radius, name=M, label=$M$]{P}{0.7}
+  \curvePoint[label=$P$, label position=below right]{P}{0.7}
+  \begin{scope}[xshift=7cm]
+    \curvedef{L}{logarithmic, k=0.18, domain=0:1000}
+    \curveOsculating[thin]{L}{0:1000:20}
+    \drawcurve[very thick]{L}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Rechts schachteln sich die Krümmungskreise ineinander, ohne sich zu
+schneiden (Satz von Tait und Kneser), weil die Krümmung monoton ist.}
+\en{On the right the osculating circles are nested without intersecting
+(Tait–Kneser theorem), because the curvature is monotonic.}
+
+\hhgymMacroSection{curveComb}
+\begin{NewMacroBox}{curveComb}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\de{Zeichnet den Krümmungskamm: Strecken senkrecht zur Kurve, deren Länge
+proportional zur Krümmung ist. Konstrukteure prüfen damit, wie glatt eine
+Kurve ist.}
+\en{Draws the curvature comb: segments perpendicular to the curve whose length
+is proportional to the curvature. Designers use it to judge how smooth a curve
+is.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{100}{\de{Anzahl der Zähne}\en{number of teeth}}
+\TOline{scale}{0.5}{\de{Länge bei Krümmung 1 (negativ: andere Seite)}\en{length at curvature 1 (negative: other side)}}
+\TOline{hull}{true}{\de{Endpunkte verbinden}\en{connect the end points}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curveComb{ellipse}
+  \drawcurve[very thick]{ellipse}
+  \begin{scope}[xshift=7cm]
+    \curveComb[scale=0.3]{superellipse, n=4}
+    \drawcurve[very thick]{superellipse, n=4}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{curveSpecial}
+\begin{NewMacroBox}{curveSpecial}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\de{Findet und markiert besondere Punkte; gewünschte Arten als Schalter angeben.}
+\en{Finds and marks special points; give the desired kinds as switches.}
+\begin{hhgymTable}
+\OptHead
+\TOline{vertices}{---}{\de{Scheitel (blau)}\en{vertices (blue)}}
+\TOline{inflections}{---}{\de{Wendepunkte (grün)}\en{inflection points (green)}}
+\TOline{cusps}{---}{\de{Spitzen (rot)}\en{cusps (red)}}
+\TOline{nodes}{---}{\de{Doppelpunkte (weiß)}\en{double points (white)}}
+\TOline{extrema}{---}{\de{Punkte mit waagerechter oder senkrechter Tangente (orange)}\en{points with horizontal or vertical tangent (orange)}}
+\TOline{name}{---}{\de{Koordinaten \texttt{name-1}, \dots}\en{coordinates \texttt{name-1}, \dots}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{L}{limacon, a=1.6, b=1}
+  \drawcurve{L}
+  \curveSpecial[vertices, nodes, extrema]{L}
+  \begin{scope}[xshift=5.5cm]
+    \drawcurve{lissajous}
+    \curveSpecial[nodes]{lissajous}
+  \end{scope}
+  \begin{scope}[xshift=10.5cm]
+    \drawcurve{hypotrochoid}
+    \curveSpecial[cusps]{hypotrochoid}
+  \end{scope}
+  \begin{scope}[xshift=5.5cm, yshift=-3cm]
+    \drawcurve{cassini, a=1.5, b=1.6}
+    \curveSpecial[vertices, inflections]{cassini, a=1.5, b=1.6}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{curveIntersections}
+\begin{NewMacroBox}{curveIntersections}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve} 1}\marg{\de{Kurve}\en{curve} 2}}
+\de{Markiert und benennt die Schnittpunkte zweier Kurven, von links nach rechts
+gezählt.}
+\en{Marks and names the intersection points of two curves, numbered from left
+to right.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{---}{\de{Koordinaten \texttt{name-1}, \texttt{name-2}, \dots}\en{coordinates \texttt{name-1}, \texttt{name-2}, \dots}}
+\TOline{labels, label position}{---}{\de{Beschriftungen, Lage}\en{labels, position}}
+\TOline{dot}{true}{\de{Punkte zeichnen}\en{draw the points}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \drawcurve{rose, k=2}
+  \drawcurve[black]{line={(-2.2,0.3)(2.2,1.2)}}
+  \curveIntersections[name=S, labels={1,2,3,4,5,6}]
+    {rose, k=2}{line={(-2.2,0.3)(2.2,1.2)}}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Werte}\en{Values}}\label{sec:values}
+\begin{NewMacroBox}{curveValue}{\oarg{\de{Zahlformat}\en{number format}}\marg{\de{Kurve}\en{curve}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt eine Größe formatiert aus (Vorgabe: höchstens drei Nachkommastellen; Optionen von \cs{pgfmathprintnumber}).
+\cs{curveRawValue}\marg{Kurve}\marg{Größe} gibt die rohe Zahl aus,
+\cs{curveStore}\marg{\textbackslash makro}\marg{Kurve}\marg{Größe} speichert sie
+in einem Makro, etwa für Koordinaten.}
+\en{Prints a quantity (default: at most three decimals; options of \cs{pgfmathprintnumber}).
+\cs{curveRawValue}\marg{curve}\marg{quantity} prints the raw number,
+\cs{curveStore}\marg{\textbackslash macro}\marg{curve}\marg{quantity} stores it in
+a macro, for example for use in coordinates.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Größe}\en{quantity}}{length}{\de{für die ganze Kurve:}\en{for the whole curve:}
+  \texttt{length}, \texttt{area}, \texttt{signed area}, \texttt{centroid x}, \texttt{centroid y},
+  \texttt{turning} \de{(Umlaufzahl der Tangente)}\en{(turning number)},
+  \texttt{vertices}, \texttt{inflections}, \texttt{cusps}, \texttt{nodes}
+  \de{(Anzahlen)}\en{(counts)}, \texttt{start}, \texttt{end}, \texttt{pieces}}
+\TAline{\de{Größe}\en{quantity}}{x at 30}{\de{an einer Stelle:}\en{at a place:}
+  \texttt{x}, \texttt{y}, \texttt{z}, \texttt{t}, \texttt{arc}, \texttt{speed}, \texttt{slope}, \texttt{angle},
+  \texttt{curvature}, \texttt{radius}, \texttt{center x}, \texttt{center y}, \texttt{torsion}}
+\TAline{\de{Größe}\en{quantity}}{name}{\de{Katalogkurven:}\en{catalogue curves:}
+  \texttt{name}, \texttt{formula}, \texttt{equation} \de{(im Mathematikmodus)}\en{(in math mode)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{K}{cardioid, a=1.2}
+  \drawcurve[fill=curvecolor!10]{K}
+  \curveStore\mx{K}{centroid x}
+  \fill (\mx,0) circle (1.5pt) node[below] {$S$};
+  \curveOsculating[radius]{K}{60}
+  \node[right, align=left] at (3.6,0)
+    {\curveValue{cardioid}{name}: $\curveValue{K}{formula}$\\
+     $L=\curveValue{K}{length}$, $A=\curveValue{K}{area}$\\
+     $\kappa(60^\circ)=\curveValue[precision=4]{K}{curvature at 60}$,
+     $r=\curveValue{K}{radius at 60}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Abgeleitete Kurven}\en{Derived curves}}\label{sec:derived}
+\de{Aus einer Kurve $E$ entstehen weitere Kurven; jede ist wieder eine
+vollwertige Kurve für alle Befehle. Der Parameter bleibt der von $E$.}
+\en{A curve $E$ gives rise to further curves; each is again a full curve for
+all commands. The parameter remains that of $E$.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+\normalfont\de{Beschreibung}\en{description} & \de{Bedeutung}\en{meaning}\\
+\midrule
+evolute=E & \de{Ort der Krümmungsmittelpunkte}\en{locus of the centres of curvature}\\
+involute=E, start=0, string length=0 & \de{Evolvente: ein Faden löst sich ab \texttt{start} von $E$}\en{involute: a string unwinds from $E$, beginning at \texttt{start}}\\
+parallel=E, distance=0.5 & \de{Parallelkurve, positiv links der Laufrichtung}\en{parallel curve, positive to the left of the direction of travel}\\
+pedal=E, point=(0,0) & \de{Fußpunktkurve: Lote vom Pol auf die Tangenten}\en{pedal curve: feet of the perpendiculars from the pole to the tangents}\\
+contrapedal=E, point=\dots & \de{Lote auf die Normalen}\en{perpendiculars to the normals}\\
+orthotomic=E, point=\dots & \de{Spiegelbilder des Pols an den Tangenten}\en{reflections of the pole in the tangents}\\
+negative pedal=E, point=\dots & \de{Umkehrung der Fußpunktkurve}\en{inverse of the pedal construction}\\
+inverse=E, point=\dots, radius=1 & \de{Spiegelung am Kreis}\en{inversion in a circle}\\
+radial=E, point=\dots & \de{Krümmungsradien, an einem Punkt angetragen}\en{radii of curvature drawn from one point}\\
+conchoid of=E, point=\dots, distance=1 & \de{Konchoide zu $E$}\en{conchoid of $E$}\\
+caustic=E, light=(x,y) & \de{Brennlinie durch Spiegelung, punktförmiges Licht}\en{caustic by reflection, point light source}\\
+caustic=E, light angle=0 & \de{ebenso mit parallelem Licht in dieser Richtung}\en{the same with parallel light in this direction}\\
+caustic=\dots, index=1.5 & \de{Brennlinie durch Brechung, Brechzahl $n_2/n_1$}\en{caustic by refraction, index $n_2/n_1$}\\
+morph=\{E\}\{F\}, weight=0.5 & \de{Zwischenkurve von $E$ (0) und $F$ (1)}\en{curve between $E$ (0) and $F$ (1)}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{\de{Evolute und Evolvente}\en{Evolute and involute}}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{Z}{cycloid, r=0.7, domain=0:720}
+  \drawcurve{Z}
+  \drawcurve[red!75!black]{evolute=Z}
+  \curveNormal[to center]{Z}{100,220}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Die Evolute einer Zykloide ist eine kongruente, verschobene Zykloide.
+Christiaan Huygens nutzte das 1673 für sein Zykloidenpendel.}
+\en{The evolute of a cycloid is a congruent, shifted cycloid. Christiaan
+Huygens used this in 1673 for his cycloidal pendulum.}
+
+\hhgymMacroSection{curveUnwind}
+\begin{NewMacroBox}{curveUnwind}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{\de{Stellen}\en{places}}}
+\de{Zeichnet den gespannten Faden, der sich von der Kurve abwickelt. Sein Ende
+läuft auf \texttt{involute=}\meta{Kurve}.}
+\en{Draws the taut string that unwinds from the curve. Its end moves along
+\texttt{involute=}\meta{curve}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{start}{\de{Anfang}\en{start}}{\de{Stelle, an der das Abwickeln beginnt}\en{place where the unwinding begins}}
+\TOline{string length}{0}{\de{freie Fadenlänge am Anfang}\en{free length of the string at the start}}
+\TOline{until}{---}{\de{noch aufgewickelten Faden bis zu diesem Parameter zeichnen}\en{draw the still wound part up to this parameter}}
+\TOline{name, label, labels}{---}{\de{Fadenende benennen bzw. beschriften}\en{name or label the end of the string}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{K}{circle, r=0.8}
+  \drawcurve[thin, black]{K}
+  \drawcurve{involute=K, domain=0:300}
+  \curveUnwind[until=360]{K}{210}
+  \begin{scope}[xshift=6.5cm]
+    \curvedef{C}{catenary, domain=0:1.8}
+    \drawcurve[black]{catenary, domain=-1.8:1.8}
+    \drawcurve{involute=C}
+    \curveUnwind[label=$Q$, label position=below]{C}{1.3}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Rechts ist die Evolvente der Kettenlinie eine Traktrix.}
+\en{On the right the involute of the catenary is a tractrix.}
+
+\subsection{\de{Parallelkurven}\en{Parallel curves}}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{E}{ellipse, a=2.2, b=1.3}
+  \foreach \d in {-0.9,-0.6,-0.3,0.3,0.6,...,1.8}
+    {\drawcurve[thin]{parallel=E, distance=\d}}
+  \drawcurve[red!75!black]{evolute=E}
+  \drawcurve[very thick]{E}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Sobald der Abstand den kleinsten Krümmungsradius übersteigt, bekommen die
+Parallelkurven Spitzen. Diese liegen genau auf der Evolute (rot).}
+\en{As soon as the distance exceeds the smallest radius of curvature, the
+parallel curves develop cusps. These lie exactly on the evolute (red).}
+
+\hhgymMacroSection{curvePedal}
+\begin{NewMacroBox}{curvePedal}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{\de{Stellen}\en{places}}}
+\de{Zeichnet die Konstruktion der Fußpunktkurve: Tangente, Lot vom Pol und
+Fußpunkt.}
+\en{Draws the construction of the pedal curve: tangent, perpendicular from the
+pole and its foot.}
+\begin{hhgymTable}
+\OptHead
+\TOline{point}{(0,0)}{\de{Pol}\en{pole}}
+\TOline{mark}{0.16}{\de{Größe des rechten Winkels, 0 schaltet ihn ab}\en{size of the right angle, 0 switches it off}}
+\TOline{name, label, labels}{---}{\de{Fußpunkt benennen bzw. beschriften}\en{name or label the foot}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{K}{circle, r=1.2}
+  \drawcurve[black]{K}
+  \drawcurve{pedal=K, point=(-1.2,0)}
+  \curvePedal[point=(-1.2,0), label=$F$]{K}{50}
+  \begin{scope}[xshift=6cm]
+    \curvedef{H}{hyperbola, a=1, b=1}
+    \drawcurve[black]{H}
+    \drawcurve{pedal=H, samples=200}
+    \curvePedal{H}{0.6}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Links wird der Kreis zur Kardioide, rechts die gleichseitige Hyperbel zur
+Lemniskate von Bernoulli (die gezeichneten Äste reichen nicht ganz bis zum
+Doppelpunkt).}
+\en{On the left the circle yields a cardioid, on the right the rectangular
+hyperbola yields the lemniscate of Bernoulli (the branches drawn do not quite
+reach the double point).}
+
+\subsection{\de{Inversion, Radialkurve, Konchoide, Zwischenkurven}\en{Inversion, radial curve, conchoid, morphing}}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{H}{hyperbola, a=1, b=1}
+  \draw[dashed] (0,0) circle (1);
+  \drawcurve[black]{H}
+  \drawcurve{inverse=H, radius=1}
+  \begin{scope}[xshift=6cm]
+    \curvedef{K}{circle, r=0.8, shift=(0.8,0)}
+    \drawcurve[black]{K}
+    \drawcurve{conchoid of=K, distance=0.6, domain=0:360}
+  \end{scope}
+  \begin{scope}[xshift=10.5cm]
+    \curvedef{A}{astroid, a=1.6}
+    \curvedef{B}{circle, r=1.6}
+    \foreach \w in {0,0.2,...,1}
+      {\drawcurve[curvecolor!\fpeval{100-80*\w}!orange]
+        {morph={A}{B}, weight=\w}}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Kaustiken}\en{Caustics}}
+\begin{NewMacroBox}{curveRays}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\de{Zeichnet Lichtstrahlen, die an der Kurve gespiegelt oder gebrochen werden.
+Die Einhüllende der ausfallenden Strahlen ist die Kurve
+\texttt{caustic=}\meta{Kurve}.}
+\en{Draws light rays that are reflected or refracted at the curve. The envelope
+of the outgoing rays is the curve \texttt{caustic=}\meta{curve}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{light}{---}{\de{Lichtquelle \texttt{(x,y)}}\en{light source \texttt{(x,y)}}}
+\TOline{light angle}{0}{\de{Richtung parallelen Lichts in Grad}\en{direction of parallel light in degrees}}
+\TOline{index}{---}{\de{Brechzahl $n_2/n_1$; ohne sie wird gespiegelt}\en{refractive index $n_2/n_1$; reflection without it}}
+\TOline{n, at}{24, ---}{\de{Zahl der Strahlen oder genaue Stellen}\en{number of rays or exact places}}
+\TOline{incoming}{1.5}{\de{Länge der einfallenden Strahlen (paralleles Licht)}\en{length of the incoming rays (parallel light)}}
+\TOline{length}{2}{\de{Länge der ausfallenden Strahlen oder \texttt{caustic} (bis zum Brennpunkt)}\en{length of the outgoing rays or \texttt{caustic} (up to the focal point)}}
+\TOline{source}{true}{\de{Lichtquelle zeichnen}\en{draw the light source}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{K}{circle, r=1.8}
+  \drawcurve[black]{K}
+  \curveRays[light=(-1.8,0), n=48, length=1.6]{K}
+  \drawcurve[very thick]{caustic=K, light=(-1.8,0), domain=-178:178}
+  \begin{scope}[xshift=7cm]
+    \curvedef{G}{circle, r=1.8}
+    \drawcurve[black, fill=cyan!8]{G}
+    \curveRays[light angle=0, index=1.5, at={105:255:6}, length=5]{G}
+    \drawcurve[very thick]{caustic=G, light angle=0, index=1.5, domain=105:255}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Links sitzt die Lichtquelle auf dem Kreis, die Kaustik ist eine Kardioide;
+bei parallelem Licht wie in der Kaffeetasse auf dem Titelbild ist sie eine
+halbe Nephroide. Rechts die Brechung an der ersten Fläche einer Glaskugel (die
+Brechung beim Austritt bleibt außer Betracht).}
+\en{On the left the light source lies on the circle and the caustic is a
+cardioid; with parallel light, as in the coffee cup on the title page, it is
+half a nephroid. On the right the refraction at the first surface of a glass
+ball (refraction on leaving the ball is not considered).}
+
+%======================================================================
+\section{\de{Scharen und Einhüllende}\en{Families and envelopes}}
+\hhgymMacroSection{drawfamily}
+\begin{NewMacroBox}{drawfamily}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schar}\en{family}}\marg{\de{Werte}\en{values}}}
+\de{Zeichnet eine Kurvenschar für die Scharparameter $t$ aus \meta{Werte}
+(Liste oder \texttt{von:bis:schritt}).}
+\en{Draws a family of curves for the parameters $t$ in \meta{values} (list or
+\texttt{from:to:step}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Schar}\en{family}}{line=\dots}{\texttt{line=\{a\}\{b\}\{c\}}: \de{Geraden $a\,x+b\,y=c$, Terme in $t$}\en{lines $a\,x+b\,y=c$, expressions in $t$}}
+\TAline{\de{Schar}\en{family}}{segment=\dots}{\texttt{segment=\{(\dots)\}\{(\dots)\}}: \de{Strecken zwischen zwei Punkten}\en{segments between two points}}
+\TAline{\de{Schar}\en{family}}{circle=\dots}{\texttt{circle=\{(\dots)\}\{r\}}: \de{Kreise mit Mittelpunkt und Radius}\en{circles with centre and radius}}
+\TAline{\de{Schar}\en{family}}{x=\dots, y=\dots}{\de{Kurven in $s$ und $t$, mit \texttt{s domain}}\en{curves in $s$ and $t$, with \texttt{s domain}}}
+\midrule
+\OptHead
+\TOline{box}{$\pm3$ (line)}{\de{Ausschnitt}\en{visible region}}
+\TOline{colormap}{---}{\de{Farbverlauf über die Schar}\en{colours across the family}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Die Kurve \texttt{envelope} mit derselben Angabe ist die Einhüllende:}
+\en{The curve \texttt{envelope} with the same specification is the envelope:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \drawfamily{segment={(2*cos(t),0)}{(0,2*sin(t))}}{0:90:6}
+  \drawcurve[red, very thick]
+    {envelope, segment={(2*cos(t),0)}{(0,2*sin(t))}, domain=0:90}
+  \begin{scope}[xshift=6cm, yshift=1cm]
+    \drawfamily{circle={(1.2*cos(t),1.2*sin(t))}{abs(1.2*cos(t))}}{0:355:8}
+    \drawcurve[red, very thick]{envelope,
+      circle={(1.2*cos(t),1.2*sin(t))}{abs(1.2*cos(t))}, domain=0.5:89.5}
+    \drawcurve[red, very thick]{envelope,
+      circle={(1.2*cos(t),1.2*sin(t))}{abs(1.2*cos(t))}, domain=90.5:269.5}
+    \drawcurve[red, very thick]{envelope,
+      circle={(1.2*cos(t),1.2*sin(t))}{abs(1.2*cos(t))}, domain=270.5:359.5}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Links die rutschende Leiter: Ihre Einhüllende ist ein Viertel der Astroide.
+Rechts Kreise mit Mittelpunkten auf einem Kreis, die den senkrechten
+Durchmesser berühren: Sie hüllen eine Nephroide ein.}
+\en{On the left the sliding ladder: its envelope is a quarter of the astroid.
+On the right circles centred on a circle and touching its vertical diameter:
+they envelop a nephroid.}
+
+\de{Für beliebige Scharen $(x(s,t),\,y(s,t))$ sucht das Paket die Nullstellen
+der Funktionaldeterminante. Hier Wurfparabeln mit gleicher
+Anfangsgeschwindigkeit und die Wurfparabel der Sicherheit:}
+\en{For arbitrary families $(x(s,t),\,y(s,t))$ the package finds the zeros of
+the Jacobian determinant. Here trajectories of projectiles with equal initial
+speed and the parabola of safety:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \clip (-4.4,-0.1) rectangle (4.4,2.3);
+  \drawfamily[colormap={curvecolor,orange}]
+    {x={4*s*cos(t)}, y={4*s*sin(t)-2*s^2}, s domain=0:2}{10:170:10}
+  \drawcurve[red, very thick]{envelope,
+    x={4*s*cos(t)}, y={4*s*sin(t)-2*s^2}, s domain=0.01:2, domain=10:170}
+  \draw (-4.4,0) -- (4.4,0);
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{curveStrings}
+\begin{NewMacroBox}{curveStrings}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve} 1}\marg{\de{Kurve}\en{curve} 2}}
+\de{Fadengrafik: Beide Kurven bekommen $n$ gleiche Teile; Punkt $i$ der ersten
+wird mit Punkt $\mathit{factor}\cdot i+\mathit{offset}$ der zweiten verbunden.}
+\en{String art: both curves are divided into $n$ equal parts; point $i$ of the
+first is connected with point $\mathit{factor}\cdot i+\mathit{offset}$ of the
+second.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{36}{\de{Zahl der Teile}\en{number of parts}}
+\TOline{factor, offset}{1, 0}{\de{Zuordnung}\en{assignment}}
+\TOline{reverse}{---}{\de{zweite Kurve rückwärts zählen}\en{count the second curve backwards}}
+\TOline{by}{arc}{\de{\texttt{arc} oder \texttt{param}}\en{\texttt{arc} or \texttt{param}}}
+\TOline{colormap}{---}{\de{Farbverlauf}\en{colour gradient}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{A}{line={(0,3)(0,0)}}
+  \curvedef{B}{line={(0,0)(3,0)}}
+  \curveStrings[n=18]{A}{B}
+  \begin{scope}[xshift=5.8cm, yshift=1.5cm]
+    \curveStrings[n=120, factor=2]{circle, r=1.7}{circle, r=1.7}
+  \end{scope}
+  \begin{scope}[xshift=10.4cm, yshift=1.5cm]
+    \curveStrings[n=120, factor=3, colormap={violet,orange,violet}]
+      {circle, r=1.7}{circle, r=1.7}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Mit \texttt{factor=2} entsteht im Kreis eine Kardioide, mit
+\texttt{factor=3} eine Nephroide.}
+\en{In a circle, \texttt{factor=2} yields a cardioid and \texttt{factor=3} a
+nephroid.}
+
+\subsection{\cs{drawlevels}, \cs{drawtrajectories}}
+\begin{NewMacroBox}{drawlevels}{\oarg{\de{Optionen}\en{options}}\marg{F(x,y)}\marg{\de{Werte}\en{values}}}
+\de{Zeichnet die Niveaulinien $F(x,y)=c$.}\en{Draws the level curves $F(x,y)=c$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{box}{\{(-3,-3)(3,3)\}}{\de{Ausschnitt}\en{visible region}}
+\TOline{samples}{90}{\de{Raster}\en{grid}}
+\TOline{colormap}{---}{\de{Farben nach $c$}\en{colours by $c$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{NewMacroBox}{drawtrajectories}{\oarg{\de{Optionen}\en{options}}\marg{F(x,y)}\marg{\de{Startpunkte}\en{starting points}}}
+\de{Zeichnet Kurven, die alle Niveaulinien von $F$ unter demselben Winkel
+schneiden; ohne Angabe rechtwinklig (orthogonale Trajektorien).}
+\en{Draws curves that cross all level curves of $F$ at the same angle; at right
+angles by default (orthogonal trajectories).}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{90}{\de{Schnittwinkel in Grad}\en{angle of intersection in degrees}}
+\TOline{box}{\{(-3,-3)(3,3)\}}{\de{Ausschnitt}\en{visible region}}
+\TOline{length}{auto}{\de{größte Länge je Richtung (sonst 6 Ausschnittbreiten)}\en{maximal length in each direction (default: 6 box widths)}}
+\TOline{dot}{---}{\de{Startpunkte zeichnen}\en{draw the starting points}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \drawlevels[box={(-2.5,-2.5)(2.5,2.5)}]{x^2+2*y^2}{0.3,1,2,3.5,5.5,8}
+  \drawtrajectories[box={(-2.5,-2.5)(2.5,2.5)}]{x^2+2*y^2}
+    {(1,0.2)(1,0.7)(0.4,1)(-1,0.2)(-1,0.7)(-0.4,1)
+     (1,-0.2)(1,-0.7)(0.4,-1)(-1,-0.2)(-1,-0.7)(-0.4,-1)}
+  \begin{scope}[xshift=6.5cm]
+    \drawlevels[box={(-2.5,-2.5)(2.5,2.5)}]{sqrt(x^2+y^2)}{0.5:3:0.5}
+    \drawtrajectories[angle=60, dot, box={(-2.5,-2.5)(2.5,2.5)}]
+      {sqrt(x^2+y^2)}{(1,0)(0,1)(-1,0)(0,-1)}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Links schneiden Parabeln $y=cx^2$ die Ellipsen rechtwinklig, rechts
+logarithmische Spiralen die Kreise unter $60^\circ$.}
+\en{On the left parabolas $y=cx^2$ meet the ellipses at right angles, on the
+right logarithmic spirals meet the circles at $60^\circ$.}
+
+\input{tikz-curves-doc-libs}
+\input{tikz-curves-doc-back}

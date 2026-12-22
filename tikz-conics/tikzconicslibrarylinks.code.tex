@@ -1,0 +1,25 @@
+%% tikzconicslibrarylinks.code.tex -- Bibliothek links von tikz-conics
+%% Uebergabe an tikz-curves (\conicToCurve), sphaerische Kegelschnitte in einer
+%% spherescene von tikz-sphere (\sphericalConic), Planetenbahnen (\planetOrbits).
+%% tikz-curves bzw. tikz-sphere laedt das Dokument selbst.
+%% Rechnung: tikz-conics-links.lua (Bahnelemente: hhgym-astro)
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\tikzset{
+  planet orbit/.style={draw=coniccolor, semithick},
+  planet body/.style={fill=blue!65!black, minimum size=4pt},
+  planet apsis/.style={fill=white, draw=coniccolor, minimum size=3pt},
+  planet sun/.style={fill=yellow!70!orange, draw=orange!70!black, minimum size=7pt},
+  planet sector/.style={draw=black!40, fill=orange!35, line width=0.3pt},
+}
+\cq@new{cq@tocurve}{links}{tocurve}{2}
+% \curvedef muss ausserhalb der Gruppe der Ergebnisdatei wirken
+\newcommand\conicToCurve[3][]{%
+  \@ifundefined{curvedef}{\PackageError{tikz-conics}{\string\conicToCurve\space braucht
+    \string\usepackage{tikz-curves}}{}}{%
+    \global\let\cq@latercode\@empty
+    \def\cq@later##1{\gdef\cq@latercode{##1}}%
+    \cq@tocurve[#1]{#2}{#3}%
+    \cq@latercode}}
+\cq@new{sphericalConic}{links}{sphereconic}{0}
+\cq@new{planetOrbits}{links}{planets}{1}
+\endinput

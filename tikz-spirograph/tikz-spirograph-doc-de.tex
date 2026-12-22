@@ -2,16 +2,20 @@
 \usepackage{iftex}
 \ifPDFTeX\usepackage[T1]{fontenc}\usepackage{lmodern}\fi
 \usepackage[ngerman]{babel}
-\usepackage{amsmath,array}
+\usepackage{amsmath,array,booktabs}
 \usepackage{hhgym-doc}
-\usepackage{tikz-spirograph}
+\usepackage[shapes,nested,rubberband,harmonograph,sphere,animation,
+  worksheet]{tikz-spirograph}
 \usetikzlibrary{babel}
 \usepackage{hyperref}
 
-\hhgymDocSetup{name=tikz-spirograph, version=0.1, date=14.\,12.\,2026,
+\newcommand\de[1]{#1}
+\newcommand\en[1]{}
+\hhgymDocSetup{name=tikz-spirograph, version=0.2, date=21.\,12.\,2026,
   subtitle={Spirograph-Kurven mit Ti\emph{k}Z: Zahnkranz, Zahnrad und Stift,
-    Hypo- und Epitrochoiden, Zahnstange und Rosetten},
-  engine={pdflatex oder lualatex}}
+    Hypo- und Epitrochoiden, unrunde Räder, Räder in Rädern,
+    Gummiband, Harmonograph, Kugel, Animation und Aufgaben},
+  engine={lualatex oder pdflatex -shell-escape}}
 \newcommand\TitlePicture{%
 \begin{tikzpicture}[scale=0.9]
 \spirograph[ring teeth=105, wheel teeth=40, hole=2, start=-30,
@@ -23,6 +27,10 @@
 \spirograph[outside, ring teeth=30, wheel teeth=18, holes={0,3},
   at={(5.2,-6.1)}, colors={hhgymblau, orange!80!black},
   show ring, ring/.style={fill=hhgymblau!15, draw=hhgymblau!70}]
+\spirograph[ring shape={stadium, ratio=1.9}, ring teeth=100,
+  wheel teeth=28, module=0.06, holes={1,5}, at={(-3.4,-6.9)},
+  colors={hhgymblau, orange!80!black}, line width=0.4pt, show ring,
+  ring/.style={fill=hhgymblau!12, draw=hhgymblau!70}]
 \end{tikzpicture}}
 \hhgymTitleImage{\TitlePicture}
 
@@ -51,11 +59,37 @@ PSTricks-Code und keine PSTricks-Namen und geht in einigem darüber hinaus
 Momentaufnahmen, mehrere Löcher und Kopien, Regenbogenfarben, Kennzahlen).
 
 \paragraph{Benötigt} werden Ti\emph{k}Z und \textsf{hhgym-base}. Gerechnet wird
-in Lua (\texttt{tikz-spirograph.lua}): mit \texttt{lualatex} direkt, mit
-\texttt{pdflatex} über \texttt{-shell-escape}; danach stehen die Ergebnisse
-im Cache \texttt{\textbackslash jobname.hhlc}, und weitere Läufe ohne
-Änderungen gehen auch ohne \texttt{-shell-escape}.
-Diese Anleitung wurde mit \texttt{lualatex} übersetzt.
+in Lua: mit \texttt{lualatex} direkt, mit \texttt{pdflatex} über
+\texttt{-shell-escape}. Jedes Bild braucht nur einen einzigen Lua-Aufruf und
+wird in \texttt{\textbackslash jobname-sp<n>.tex} zwischengespeichert; weitere
+Läufe ohne Änderungen gehen auch ohne \texttt{-shell-escape}. Die Kurven sind
+glatte Bézierkurven mit wenigen Stützstellen, darum sind die Dateien klein.
+
+\paragraph{Vorlagen.} Grundlage sind die Ideen von \textsf{pst-spirograph},
+für Rollkurven auf der Kugel die von \textsf{pst-sphericaltrochoid}. Das Paket
+wurde mit Hilfe von Claude (KI-Assistent von Anthropic) entwickelt.
+
+\subsection{Bibliotheken}
+Der Kern enthält \cs{spirograph}, \cs{trochoid} und \cs{spirogear}. Alles
+Weitere steht in Bibliotheken, die man als Paketoption oder mit
+\cs{usetikzspirographlibrary} in der Präambel lädt:
+\begin{tkzltxexample}[]
+\usepackage[shapes,harmonograph]{tikz-spirograph}
+\usetikzspirographlibrary{nested,rubberband}
+\end{tkzltxexample}
+\begin{center}\footnotesize
+\begin{tabular}{@{}l@{\enspace}l@{\enspace}l@{}}
+\toprule
+\texttt{shapes} & \texttt{ring shape}, \texttt{wheel shape} & unrunde Kränze und Räder (\ref{sec:shapes})\\
+\texttt{nested} & \cs{spironested} & Räder in Rädern (\ref{sec:nested})\\
+\texttt{rubberband} & \cs{spirorubberband} & Gummiband zwischen zwei Rädern, 3D (\ref{sec:rubberband})\\
+\texttt{harmonograph} & \cs{harmonograph}, \cs{lissajous} & Pendelfiguren (\ref{sec:harmonograph})\\
+\texttt{sphere} & \cs{sphericaltrochoid} & Rollkurven auf der Kugel (\ref{sec:sphere})\\
+\texttt{animation} & \cs{spirographframes}, \cs{spirographanimate} & Bildfolgen, Animationen (\ref{sec:animation})\\
+\texttt{worksheet} & \cs{spirogcdtable}, \dots & Aufgaben mit Lösung (\ref{sec:worksheet})\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}[scale=0.55]
@@ -84,21 +118,31 @@ Die Teilkreisradien sind $R=\tfrac12 m Z_1$ und $r=\tfrac12 m Z_2$
 \TOline{inside}{gesetzt}{Rad rollt innen im Zahnkranz (Hypotrochoide)}
 \TOline{outside}{}{Rad rollt außen am festen Rad (Epitrochoide)}
 \TOline{rack}{}{Rad rollt auf einer Zahnstange (Trochoide)}
-\TOline{mode}{inside}{dasselbe als Wert: \texttt{inside}, \texttt{outside}, \texttt{rack}}
+\TOline{around}{}{der Kranz rollt um das feste Rad; der Stift sitzt auf einer Platte am Kranz}
+\TOline{mode}{inside}{dasselbe als Wert: \texttt{inside}, \texttt{outside}, \texttt{rack}, \texttt{around}}
 \TOline{pressure angle}{20}{Eingriffswinkel in Grad; bestimmt, wie schräg die Zahnflanken sind}
+\TOline{tooth profile}{trapezoid}{Zahnform: \texttt{trapezoid} oder \texttt{involute} (echte Evolventenflanken)}
+\TOline{involute}{}{kurz für \texttt{tooth profile=involute}}
+\TOline{even teeth}{false}{ungerade Zähnezahlen um 1 verkleinern (macht \textsf{pst-spirograph} immer)}
+\TOline{start tooth}{0}{Rad um so viele Zähne verdreht einsetzen}
 \midrule
 \hhgymHead{Stift}{Vorgabe}{Bedeutung}
 \TOline{hole}{0}{Loch $0$ (außen) bis $8$ (innen); die Löcher liegen auf einer Spirale}
 \TOline{holes}{---}{Liste von Löchern, z.\,B. \texttt{\{0,4,8\}}: je eine Kurve}
 \TOline{hole count}{9}{Zahl der Löcher im Rad}
+\TOline{hole layout}{spiral}{\texttt{original}: Löcher wie in \textsf{pst-spirograph}, $d_k=r(1-\frac k9)$, je $60^\circ$ weiter}
+\TOline{original holes}{}{kurz für \texttt{hole layout=original}}
 \TOline{pen}{---}{statt eines Lochs: Abstand $d$ des Stifts vom Mittelpunkt als Vielfaches von $r$}
 \TOline{pen angle}{0}{zusätzliche Drehung des Lochs im Rad (Grad)}
+\TOline{arm}{auto}{Arm als Platte zeichnen: \texttt{auto} nur, wenn der Stift außerhalb des Rads liegt; \texttt{true}, \texttt{false}}
+\TOline{arm width}{0.2}{Breite des Arms als Vielfaches von $r$}
 \midrule
 \hhgymHead{Bereich}{Vorgabe}{Bedeutung}
 \TOline{start}{0}{Winkel (Grad), bei dem der Radmittelpunkt beginnt; bei \texttt{rack} die Startposition}
 \TOline{turns}{auto}{Umläufe des Radmittelpunkts; \texttt{auto} schließt die Kurve. Bei \texttt{rack}: Umdrehungen des Rads (Vorgabe 3)}
+\TOline{progress}{1}{Anteil des Wegs von $0$ bis $1$, z.\,B. für Animationen}
 \TOline{rack length}{---}{Länge des Wegs auf der Zahnstange (statt \texttt{turns})}
-\TOline{samples}{4}{Punktdichte (Punkte je $2^\circ$ des schnellsten Drehwinkels $\times$ \texttt{samples}/4)}
+\TOline{samples}{24}{Bézierbögen je Umdrehung des Rads}
 \midrule
 \hhgymHead{Darstellung}{Vorgabe}{Bedeutung}
 \TOline{show ring}{false}{Zahnkranz, festes Rad bzw. Zahnstange zeichnen}
@@ -112,10 +156,13 @@ Die Teilkreisradien sind $R=\tfrac12 m Z_1$ und $r=\tfrac12 m Z_2$
 \TOline{snapshot}{---}{\texttt{snapshot=$t$}: \texttt{turns=$t$} und \texttt{show all}}
 \TOline{copies}{1}{Zahl der gedrehten Kopien der Kurve}
 \TOline{copy angle}{auto}{Drehwinkel zwischen den Kopien; \texttt{auto} setzt die Kopien zwischen die Bögen}
+\TOline{copy teeth}{---}{stattdessen: Rad je Kopie um so viele Zähne versetzen (Vorgabe 1 bei unrunden Formen)}
 \TOline{colors}{---}{Farbliste, reihum für die Kurven (Löcher, Kopien)}
 \TOline{rainbow}{0}{Kurve in so vielen Abschnitten mit Regenbogenfarben (ohne Wert: 90)}
 \TOline{rainbow saturation}{0.85}{Sättigung der Regenbogenfarben}
 \TOline{rainbow brightness}{0.8}{Helligkeit der Regenbogenfarben}
+\TOline{fade}{---}{Kurve wird bis zu dieser Deckkraft blasser (ohne Wert: 0.15)}
+\TOline{fixed box}{false}{Bildgröße des ganzen Ablaufs, unabhängig von \texttt{progress}}
 \TOline{at}{(0,0)}{Mittelpunkt des Zahnkranzes, z.\,B. \texttt{at=\{(3,0)\}}}
 \TOline{rotate}{0}{Drehung der ganzen Figur (Grad)}
 \TOline{\meta{TikZ}}{every curve}{jede andere Option gilt für die Kurve}
@@ -224,6 +271,8 @@ Aussehen der Teile über Stile (siehe Abschnitt~\ref{sec:stile}).
 \end{tikzpicture}
 \end{tkzexample}
 
+\input{tikz-spirograph-doc-core}
+
 \hhgymMacroSection{trochoid}
 \begin{NewMacroBox}{trochoid}{\oarg{Optionen}\marg{R}\marg{r}\marg{d}}
 Rollkurve mit beliebigen Radien: Ein Kreis vom Radius $r$ rollt innen
@@ -279,6 +328,8 @@ $\tfrac12 m Z$.
 \TOline{internal}{false}{Innenverzahnung (Zahnkranz)}
 \TOline{gear angle}{0}{Drehung des Rads in Grad}
 \TOline{pressure angle}{20}{Eingriffswinkel}
+\TOline{tooth profile, hole layout}{trapezoid, spiral}{wie bei \cs{spirograph}}
+\TOline{shape}{---}{unrunde Form, siehe Abschnitt~\ref{sec:shapes}}
 \TOline{show holes, hole count}{true, 9}{Löcher}
 \TOline{show teeth}{true}{Zähne oder glatter Kreis}
 \TOline{show circles}{false}{Teilkreis gestrichelt}
@@ -330,6 +381,7 @@ Gibt eine Kennzahl der zuletzt gezeichneten Kurve aus (expandierbar).
 \TAline{gcd}{12}{$g=\operatorname{ggT}(Z_1,Z_2)$}
 \TAline{R, r, d}{4.8}{Radien und Stiftabstand}
 \TAline{ratio}{2.6667}{$R/r$}
+\TAline{length}{59.3}{Länge der gezeichneten Kurve}
 \end{hhgymTable}
 \end{NewMacroBox}
 
@@ -346,6 +398,8 @@ Gibt eine Kennzahl der zuletzt gezeichneten Kurve aus (expandierbar).
 \end{tikzpicture}
 \end{tkzexample}
 
+\input{tikz-spirograph-doc-libs}
+
 \section{Stile}\label{sec:stile}
 Jedes Teil hat einen Stil \texttt{every …} mit der Vorgabe und einen leeren
 Stil zum Ändern. Beide liegen unter \texttt{/spirograph/} und werden in den
@@ -361,10 +415,14 @@ Rad & \texttt{wheel} & \texttt{draw=black!60, fill=cyan!25, fill opacity=0.6}\\
 Löcher & \texttt{holes style} & \texttt{draw=black!50, fill=white}\\
 Stift & \texttt{pen hole} & \texttt{fill=red!80!black, draw=black!70}\\
 Arm & \texttt{pen arm} & \texttt{draw=black!70, line width=0.5pt}\\
+Arm als Platte & \texttt{arm style} & \texttt{draw=black!60, fill=cyan!25, fill opacity=0.6}\\
+Schraube & \texttt{screw} & \texttt{draw=black!70, fill=yellow!60!orange!70}\\
 Hilfskreise & \texttt{circles} & \texttt{draw=black!45, dashed}\\
 Zahnrad & \texttt{gear} & \texttt{draw=black!60, fill=orange!25, even odd rule}\\
 \bottomrule
 \end{tabular}
+
+Die Stile der Bibliotheken stehen bei ihren Befehlen; \texttt{every arm} gehört zu \texttt{arm style}.
 
 \section{Mathematischer Hintergrund}
 \subsection{Die Kurven}
@@ -429,7 +487,7 @@ Darum setzt \texttt{copies} die Kopien genau um $360^\circ/(n\cdot
 \end{itemize}
 
 \subsection{Die Zahnräder}
-Die Zähne werden vereinfacht als Trapeze gezeichnet: Kopfhöhe $m$,
+Die Zähne werden in der Vorgabe vereinfacht als Trapeze gezeichnet: Kopfhöhe $m$,
 Fußhöhe $1{,}25\,m$, Zahndicke auf dem Teilkreis eine halbe Teilung
 $\frac{\pi m}{2}$, Flanken um den Eingriffswinkel $\alpha$ geneigt. Das Rad
 ist so gedreht, dass am Berührpunkt immer eine Lücke des Rads einem Zahn
@@ -439,11 +497,14 @@ Spirale: Loch $k$ hat den Abstand
 $d_k=0{,}85\,(r-1{,}25\,m)\bigl(1-\frac{k}{9{,}5}\bigr)$ und ist um
 $-40^\circ\cdot k$ gedreht.
 
+\input{tikz-spirograph-doc-math}
+
 \section{Das Titelbild}
-Das Titelbild besteht aus drei Aufrufen von \cs{spirograph}: der
+Das Titelbild besteht aus vier Aufrufen von \cs{spirograph}: der
 Regenbogenkurve mit Zahnkranz, Rad und Stift (Loch~2), derselben
 Zahnradpaarung mit Loch~7 in Blau und einer Epitrochoide mit zwei Löchern
-rechts unten. Der Zahnkranz hat $Z_1=105$, das Rad $Z_2=40$ Zähne; ihr ggT ist~5, die Kurve braucht
+rechts unten. Links unten rollt das Rad in einem ovalen Kranz
+(Bibliothek \texttt{shapes}). Der Zahnkranz hat $Z_1=105$, das Rad $Z_2=40$ Zähne; ihr ggT ist~5, die Kurve braucht
 also $8$ Umläufe und hat $21$ Bögen.
 \begin{tkzexample}[]
 \begin{tikzpicture}[scale=0.55]
@@ -456,6 +517,10 @@ also $8$ Umläufe und hat $21$ Bögen.
 \spirograph[outside, ring teeth=30, wheel teeth=18, holes={0,3},
   at={(5.2,-6.1)}, colors={hhgymblau, orange!80!black},
   show ring, ring/.style={fill=hhgymblau!15, draw=hhgymblau!70}]
+\spirograph[ring shape={stadium, ratio=1.9}, ring teeth=100,
+  wheel teeth=28, module=0.06, holes={1,5}, at={(-3.4,-6.9)},
+  colors={hhgymblau, orange!80!black}, line width=0.4pt, show ring,
+  ring/.style={fill=hhgymblau!12, draw=hhgymblau!70}]
 \end{tikzpicture}
 \end{tkzexample}
 Auf der Titelseite steht dasselbe Bild mit \texttt{scale=0.9}.
@@ -485,9 +550,12 @@ Sammlung \textsf{tikz-hhgym}.
 \begin{itemize}
 \item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\} stellt Sprache, Lösungen und Schwarzweißdruck für alle geladenen Pakete gemeinsam ein (\texttt{print=bw} setzt alle Farben in Graustufen).
 \item Werte fragen alle Pakete gleich ab: \cs{spirographValue} formatiert, \cs{spirographRawValue} als rohe Zahl, ebenso \cs{conicValue}, \cs{solidValue}, \cs{dgValue} usw.
-\item Gemeinsame Rechenkerne: hhgym-curves.
+\item Gemeinsame Rechenkerne: hhgym-curves (Rollbewegung), hhgym-view (Ansicht), hhgym-num (Zufallszahlen).
 \end{itemize}
-Rollkurven rechnet derselbe Kurvenkern wie in \textsf{tikz-conics}.
+Rollkurven beliebiger Kurven (nicht nur geschlossener Räder) zeichnet die
+Bibliothek \texttt{roulettes} von \textsf{tikz-curves}; dort gibt es auch Evoluten,
+Krümmungskreise und die Zykloiden im Kurvenkatalog. Die Bibliothek
+\texttt{sphere} benutzt \textsf{tikz-sphere}.
 
 \section{Vergleich mit pst-spirograph}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}@{}}
@@ -498,8 +566,13 @@ Zähnezahlen, Modul, Eingriffswinkel & \texttt{ring teeth}, \texttt{wheel teeth}
 Loch 0 bis 8 & \texttt{hole}, \texttt{holes=\{…\}}, \texttt{pen}, \texttt{pen angle}\\
 Startwinkel, Endwinkel des Rads & \texttt{start}, \texttt{turns} (\texttt{auto} schließt die Kurve)\\
 innen/außen & \texttt{inside}, \texttt{outside}, zusätzlich \texttt{rack}\\
+Kranz um festes Rad, Stift auf Platte & \texttt{around} mit \texttt{pen}\\
+Lochanordnung, gerade Zähnezahlen & \texttt{original holes}, \texttt{even teeth}\\
+Evolventenzähne & \texttt{involute}\\
+Gummiband (3D) & \cs{spirorubberband}\\
+\textsf{pst-sphericaltrochoid} & \cs{sphericaltrochoid}\\
 Kontaktkreise & \texttt{show circles}\\
---- & \texttt{snapshot}, \texttt{copies}, \texttt{colors}, \texttt{rainbow}, \cs{trochoid}, \cs{spirogear}, \cs{spirographRawValue}\\
+--- & \texttt{snapshot}, \texttt{copies}, \texttt{colors}, \texttt{rainbow}, \cs{trochoid}, \cs{spirogear}, \cs{spirographRawValue}, unrunde Formen, Räder in Rädern, Harmonograph, Aufgaben\\
 \bottomrule
 \end{tabular}
 

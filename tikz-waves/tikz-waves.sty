@@ -1,0 +1,256 @@
+%% tikz-waves.sty -- Schwingungen und Wellen mit TikZ
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Kern: Wellen entlang einer Linie. \wavedef benennt eine Welle (sinusfoermig,
+%% Rechteck, Wellenberg, Wellengruppe, Reflexion, Ueberlagerung), kurze Befehle
+%% zeichnen Momentbild, Zeitdiagramm, Einhuellende, Knoten, Teilchen, Zeiger.
+%% Die Rechnung erledigen tikz-waves.lua und hhgym-waves.lua
+%% (Cache \jobname-wv<n>.tex, siehe hhgym-base).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tikz-waves}[2026/12/22 v0.6 Schwingungen und Wellen mit TikZ]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\RequirePackage{hhgym-base}
+\RequirePackage{amsmath}  % \tfrac in Beschriftungen
+\hhgym@useluacall
+\def\wv@version{0.6}
+\def\wv@liblist{}
+\DeclareOption*{\edef\wv@liblist{\wv@liblist,\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{waveblue}{RGB}{20,120,160}
+\colorlet{wavecolor}{waveblue}
+\colorlet{wavedense}{waveblue!85!black}
+\colorlet{wavethin}{waveblue!4}
+\colorlet{wave1}{orange!90!black}
+\colorlet{wave2}{green!50!black}
+\colorlet{wave3}{violet!80!black}
+\colorlet{wave4}{red!75!black}
+\colorlet{wave5}{brown!85!black}
+\colorlet{wave6}{cyan!60!black}
+\tikzset{
+  wave line/.style={draw=wavecolor, very thick, line join=round},
+  wave envelope/.style={draw=black!55, densely dashed, line join=round},
+  wave direction/.style={draw=black!75, thick, -{Stealth[length=6pt]}},
+  wave label/.style={font=\small, inner sep=3pt},
+  % Teilwellen; im Schwarzweissdruck zusaetzlich Strichmuster
+  wave bw/.code={\ifhhgym@bw\pgfkeysalso{/tikz/#1}\fi},
+  wave component 1/.style={draw=wave1, thick, wave bw=dashed},
+  wave component 2/.style={draw=wave2, thick, wave bw=densely dotted},
+  wave component 3/.style={draw=wave3, thick, wave bw=dash dot},
+  wave component 4/.style={draw=wave4, thick, wave bw=loosely dashed},
+  wave component 5/.style={draw=wave5, thick, wave bw=dash dot dot},
+  wave component 6/.style={draw=wave6, thick, wave bw=dotted},
+  wave addition/.style={solid, very thick, -{Stealth[length=5pt]}},
+  % Achsen
+  wave axis/.style={draw=black, -{Stealth[length=5pt]}},
+  wave axis label/.style={font=\small},
+  wave tick/.style={draw=black},
+  wave tick label/.style={font=\scriptsize, inner sep=2pt},
+  wave grid/.style={draw=black!15, very thin},
+  wave zero/.style={draw=black!35, thin},
+  % Punkte
+  wave dot/.style={circle, inner sep=0pt, minimum size=3.6pt, fill=black},
+  wave point/.style={fill=black},
+  wave node/.style={fill=red!75!black},
+  wave antinode/.style={fill=wavecolor!70!black},
+  wave node line/.style={draw=red!75!black, densely dotted},
+  wave antinode line/.style={draw=wavecolor!70!black, densely dotted},
+  wave particle/.style={fill=wavecolor, minimum size=3pt},
+  wave rest/.style={fill=none, draw=black!45, minimum size=3pt},
+  wave marked/.style={fill=red!80!black},
+  wave displacement/.style={draw=black!65, -{Stealth[length=4pt]}},
+  wave velocity/.style={draw=red!80!black, thick, -{Stealth[length=4.5pt]}},
+  wave frame/.style={draw=black!70},
+  % Zeiger
+  wave circle/.style={draw=black!45, thin},
+  wave circle axes/.style={draw=black!30, very thin},
+  wave phasor/.style={draw=wavecolor, very thick, -{Stealth[length=6pt]}},
+  wave phasor part/.style={thick, -{Stealth[length=5pt]}},
+  wave angle/.style={draw=black!70, -{Stealth[length=4pt]}},
+  wave projection/.style={draw=black!55, densely dashed},
+  % x-Einheit gleich der y-Einheit (runde Kreise auch bei x=..., y=...)
+  wave square units/.code={\edef\wv@yy{\the\pgf@yy}\pgfsetxvec{\pgfqpoint{\wv@yy}{0pt}}},
+  % Masse und Raender
+  wave measure/.style={draw=black, {Stealth[length=5pt]}-{Stealth[length=5pt]}},
+  wave measure line/.style={draw=black!60, thin},
+  wave measure label/.style={font=\small, inner sep=2.5pt},
+  wave wall/.style={pattern=north east lines, pattern color=black!70},
+  wave wall line/.style={draw=black, thick},
+  wave spring/.style={draw=black!80, line width=0.7pt, line cap=round, line join=round},
+  wave rod/.style={draw=black!70, line width=1.4pt, line cap=round},
+  wave ring/.style={circle, draw=black, fill=white, thick, inner sep=0pt, minimum size=6pt},
+}
+
+%--------------------------------------------------------------------------
+% Wellen benennen: \wavedef{<Name>}{<Beschreibung>} (bis zum Ende der Gruppe)
+%--------------------------------------------------------------------------
+\def\wv@defs{}
+\newcommand\wavedef[2]{%
+  \begingroup
+    \protected@edef\wv@tmp{{[==[#1]==],[==[\ifcsname wv@opt@wavedef\endcsname
+      \csname wv@opt@wavedef\endcsname,\fi#2]==]},}%
+    \edef\wv@tmp{\endgroup\def\noexpand\wv@defs{\unexpanded\expandafter{\wv@defs}%
+      \unexpanded\expandafter{\wv@tmp}}}%
+  \wv@tmp}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \waveset{<Befehl ohne \>={<Optionen>}, color=...}
+%--------------------------------------------------------------------------
+\newif\ifwv@cache \wv@cachetrue
+\pgfqkeys{/waves}{
+  color/.code={\colorlet{wavecolor}{#1}},
+  cache/.is if=wv@cache,
+  .unknown/.code={%
+    \protected@edef\wv@tmp{#1}%
+    \expandafter\let\csname wv@opt@\pgfkeyscurrentname\endcsname\wv@tmp},
+}
+\newcommand\waveset[1]{\pgfqkeys{/waves}{#1}}
+
+%--------------------------------------------------------------------------
+% Zeichnen: \wv@do{<Lua-Befehl>}{<TeX-Name>}{<Optionen>}{<Lua-Argumente>}
+%--------------------------------------------------------------------------
+\def\wv@arg#1{[==[#1]==],}
+\def\wv@prefix{\jobname-wv}
+\def\wv@versus{space}
+\def\wv@range{}
+\def\wv@do#1#2#3#4{%
+  \begingroup
+    \protected@edef\wv@all{cmd='#1', version='\wv@version',
+      defs={\unexpanded\expandafter{\wv@defs}},
+      opts=[==[\ifcsname wv@opt@#2\endcsname\csname wv@opt@#2\endcsname,\fi#3]==],
+      args={#4}, versus='\wv@versus'\wv@range
+      \ifhhgym@solutions, solutions=true\fi}%
+    \edef\wv@hash{\hhgym@mdfive\wv@all}%
+    \hhgym@luacompute{tikz-waves}{run}{\unexpanded\expandafter{\wv@all},}%
+      {\wv@hash}{\wv@prefix}{\ifwv@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {tikz-waves: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+
+% Bausteine der Ergebnisdateien
+\def\wvM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
+\def\wvL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}
+\def\wvC#1#2#3#4#5#6{\pgfpathcurveto{\pgfpointxy{#1}{#2}}{\pgfpointxy{#3}{#4}}{\pgfpointxy{#5}{#6}}}
+\def\wvZ{\pgfpathclose}
+\def\wvPath#1#2{\path[#1]\pgfextra{#2};}
+\newcommand\wvnum[1]{\pgfmathprintnumber[fixed, precision=3]{#1}}
+
+%--------------------------------------------------------------------------
+% Umgebung wavescene: Bild mit Achsen
+%--------------------------------------------------------------------------
+\def\wv@sceneopts{}
+\def\wv@tikzopts{}
+\def\wv@addscene#1#2{\protected@edef\wv@sceneopts{\wv@sceneopts#1={#2},}}
+\pgfqkeys{/waves/scene}{
+  domain/.code args={#1:#2}{\def\wv@a{#1}\def\wv@b{#2}},
+  length/.code={\def\wv@a{0}\def\wv@b{#1}},
+  axes/.is choice,
+  axes/space/.code={\def\wv@versus{space}},
+  axes/time/.code={\def\wv@versus{time}},
+  axes/plane/.code={\def\wv@versus{plane}},  % zwei frei beschriftete Groessen (Phasenraum, Resonanz)
+  axes/none/.code={\wv@addscene{axes}{none}},
+  height/.code={\wv@addscene{height}{#1}},
+  y domain/.code={\wv@addscene{y domain}{#1}},
+  x label/.code={\wv@addscene{x label}{#1}},
+  y label/.code={\wv@addscene{y label}{#1}},
+  x ticks/.code={\wv@addscene{x ticks}{#1}},
+  y ticks/.code={\wv@addscene{y ticks}{#1}},
+  tick wave/.code={\wv@addscene{tick wave}{#1}},
+  tick labels/.code={\wv@addscene{tick labels}{#1}},
+  grid/.code={\wv@addscene{grid}{#1}}, grid/.default=true,
+  .unknown/.code={%
+    \edef\wv@tmp{\pgfkeyscurrentname}%
+    \def\wv@tmpb{#1}\def\wv@tmpc{\pgfkeysnovalue}%
+    \ifx\wv@tmpb\wv@tmpc
+      \edef\wv@tikzopts{\unexpanded\expandafter{\wv@tikzopts},\wv@tmp}%
+    \else
+      \edef\wv@tikzopts{\unexpanded\expandafter{\wv@tikzopts},\wv@tmp={\unexpanded{#1}}}%
+    \fi},
+}
+\newenvironment{wavescene}[1][]{%
+  \def\wv@a{0}\def\wv@b{6}%
+  \ifcsname wv@opt@wavescene\endcsname
+    \edef\wv@tmp{\noexpand\pgfqkeys{/waves/scene}{\unexpanded\expandafter\expandafter\expandafter{\csname wv@opt@wavescene\endcsname}}}%
+    \wv@tmp
+  \fi
+  \pgfqkeys{/waves/scene}{#1}%
+  \edef\wv@range{, a=[==[\wv@a]==], b=[==[\wv@b]==]}%
+  \edef\wv@tmp{\noexpand\begin{tikzpicture}[\unexpanded\expandafter{\wv@tikzopts}]}%
+  \wv@tmp
+  \wv@do{axes}{waveaxes}{\wv@sceneopts}{}%
+}{\end{tikzpicture}}
+
+%--------------------------------------------------------------------------
+% Befehle des Kerns
+%--------------------------------------------------------------------------
+\def\wv@new#1#2#3{%
+  \ifcase#3\or
+    \expandafter\newcommand\csname#1\endcsname[2][]{\wv@do{#2}{#1}{##1}{\wv@arg{##2}}}%
+  \or
+    \expandafter\newcommand\csname#1\endcsname[3][]{\wv@do{#2}{#1}{##1}{\wv@arg{##2}\wv@arg{##3}}}%
+  \fi}
+\wv@new{drawwave}{draw}{1}
+\wv@new{waveEnvelope}{envelope}{1}
+\wv@new{waveNodes}{nodes}{1}
+\wv@new{wavePoint}{point}{2}
+\wv@new{waveParticles}{particles}{1}
+\wv@new{waveDensity}{density}{1}
+\wv@new{waveAddition}{addition}{1}
+\wv@new{wavePhasor}{phasor}{1}
+\wv@new{waveMeasure}{measure}{2}
+\wv@new{waveSnapshots}{snapshots}{1}
+\wv@new{waveEnd}{support}{1}
+
+%--------------------------------------------------------------------------
+% Werte
+%--------------------------------------------------------------------------
+\def\wv@query#1#2{%
+  \begingroup
+    \protected@edef\wv@all{value({\unexpanded\expandafter{\wv@defs}},[==[#1]==],[==[#2]==])}%
+    \edef\wv@all{\detokenize\expandafter{\wv@all}}%
+    \hhgym@luacall{tikz-waves}{\wv@all}%
+  \endgroup}
+% \waveValue[<pgf-Zahlformat>]{<Welle>}{<Groesse>}
+\newcommand\waveValue[3][]{%
+  \begingroup\wv@query{#2}{#3}%
+  \def\wvtext##1{##1}%
+  \def\wvnum##1{\pgfkeys{/pgf/number format/.cd,fixed,precision=3,#1}\pgfmathprintnumber{##1}}%
+  \hhgym@result\endgroup}
+\newcommand\waveRawValue[2]{%
+  \begingroup\wv@query{#1}{#2}\def\wvtext##1{##1}\def\wvnum##1{##1}\hhgym@result\endgroup}
+% \waveStore{\makro}{<Welle>}{<Groesse>}: Zahl als Makro, z. B. fuer Koordinaten
+\newcommand\waveStore[3]{%
+  \wv@query{#2}{#3}%
+  \begingroup\def\wvtext##1{\unexpanded{##1}}\def\wvnum##1{##1}%
+  \edef\wv@tmp{\endgroup\def\noexpand#1{\hhgym@result}}\wv@tmp}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzwaveslibrary[1]{%
+  \edef\wv@tmp{#1}%
+  \@for\wv@lib:=\wv@tmp\do{%
+    \edef\wv@lib{\expandafter\wv@trim\wv@lib\@nil}%
+    \ifx\wv@lib\@empty\else
+      \@ifundefined{wv@lib@\wv@lib @loaded}{%
+        \expandafter\gdef\csname wv@lib@\wv@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{tikzwaveslibrary\wv@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzwaveslibrary
+\def\wv@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\wv@liblist\@empty\else
+  \expandafter\usetikzwaveslibrary\expandafter{\wv@liblist}
+\fi
+
+\endinput

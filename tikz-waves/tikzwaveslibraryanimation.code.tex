@@ -1,0 +1,70 @@
+%% tikzwaveslibraryanimation.code.tex -- Bibliothek animation von tikz-waves
+%%   \waveFrames[<Optionen>]{<Inhalt>}    Bilder nebeneinander (Filmstreifen)
+%%   \waveAnimate[<Optionen>]{<Inhalt>}   Animation (Paket animate)
+%% <Inhalt> steht in einer Umgebung wavescene (environment=tikzpicture oder none
+%% aendert das). Darin ist \waveTime der laufende Wert von from bis to, etwa in
+%% \drawwave[time=\waveTime T]{...}, und \waveFrame die Nummer des Bildes ab 1.
+%% Frames, Animate, Time, Frame heissen in tikz-lux gleich (\lux...).
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{animate}
+\def\waveTime{0}
+\def\waveFrame{1}
+\newif\ifwv@fcyclic
+\newif\ifwv@flabels
+\pgfkeys{/waves/film/.is family, /waves/film/.cd,
+  frames/.code={\pgfmathtruncatemacro\wv@fframes{#1}},
+  columns/.store in=\wv@fcolumns,
+  from/.store in=\wv@ffrom,
+  to/.store in=\wv@fto,
+  cyclic/.is if=wv@fcyclic,         % ohne das letzte Bild, das dem ersten gleicht
+  frame/.code={\wv@fbox#1\@nil},    % {(x1,y1)(x2,y2)}: gleiche Bildgroesse in allen Bildern
+  options/.code={\def\wv@foptions{#1}},
+  environment/.store in=\wv@fenv,
+  labels/.is if=wv@flabels,
+  label/.code={\wv@flabelstrue\def\wv@flabel{#1}},
+  separator/.store in=\wv@fsep,
+  fps/.store in=\wv@ffps,
+  animate/.store in=\wv@fanimate,
+}
+\def\wv@fbox(#1)(#2)\@nil{\def\wv@fframe{\pgfresetboundingbox\useasboundingbox (#1) rectangle (#2);}}
+\def\wv@fdefaults{%
+  \def\wv@fcolumns{4}\def\wv@ffrom{0}\def\wv@fto{1}\def\wv@fsep{\quad}%
+  \def\wv@foptions{}\def\wv@fenv{wavescene}\let\wv@fframe\relax
+  \def\wv@ffps{12}\def\wv@fanimate{controls, loop}\wv@flabelsfalse
+  \def\wv@flabel{$t=\pgfmathprintnumber[fixed, precision=3]{\waveTime}\,T$}}
+\def\wv@fnone{none}
+% Bild Nummer #1 (ab 0) mit Inhalt #2
+\def\wv@film#1#2{%
+  \begingroup
+    \edef\waveFrame{\the\numexpr#1+1\relax}%
+    \pgfmathsetmacro\waveTime{(\wv@ffrom)+((\wv@fto)-(\wv@ffrom))*(\waveFrame-1)/max(1,\wv@fframes\ifwv@fcyclic\else-1\fi)}%
+    \ifwv@flabels\begin{tabular}[b]{@{}c@{}}\fi
+    \ifx\wv@fenv\wv@fnone#2\else
+      \edef\wv@tmp{\noexpand\begin{\wv@fenv}[\unexpanded\expandafter{\wv@foptions}]}%
+      \wv@tmp\wv@fframe#2\expandafter\end\expandafter{\wv@fenv}%
+    \fi
+    \ifwv@flabels\\\wv@flabel\end{tabular}\fi
+  \endgroup}
+\newcount\wv@fn
+\newcommand\waveFrames[2][]{%
+  \begingroup
+    \wv@fdefaults\def\wv@fframes{4}\wv@fcyclicfalse\pgfqkeys{/waves/film}{#1}%
+    \wv@fn\z@
+    \loop
+      \wv@film{\wv@fn}{#2}%
+      \advance\wv@fn\@ne
+    \ifnum\wv@fn<\wv@fframes\relax
+      \pgfmathtruncatemacro\wv@tmp{mod(\wv@fn,\wv@fcolumns)}%
+      \ifnum\wv@tmp=\z@\par\medskip\noindent\else\wv@fsep\fi
+    \repeat
+  \endgroup}
+\newcommand\waveAnimate[2][]{%
+  \begingroup
+    \wv@fdefaults\def\wv@fframes{24}\wv@fcyclictrue\pgfqkeys{/waves/film}{#1}%
+    \edef\wv@tmp{\noexpand\begin{animateinline}%
+      [\unexpanded\expandafter{\wv@fanimate}]{\wv@ffps}%
+      \noexpand\multiframe{\wv@fframes}{iWave=0+1}}%
+    \wv@tmp{\wv@film{\iWave}{#2}}%
+    \end{animateinline}%
+  \endgroup}
+\endinput

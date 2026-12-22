@@ -1,0 +1,88 @@
+%% tikzfractallibraryzoom.code.tex -- Bibliothek zoom von tikz-fractal
+%% Zoomfolgen mit Rahmen, Mandelbrot- neben Julia-Menge, Atlas der
+%% Julia-Mengen, Bildfolgen als Animation oder Filmstreifen.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  fractal zoom image/.style={draw=black!70, line width=0.4pt},
+  fractal zoom frame/.style={draw=red!85!black, line width=0.7pt},
+  fractal zoom line/.style={draw=red!85!black, line width=0.4pt},
+  fractal zoom label/.style={below=2pt, font=\footnotesize, inner sep=1pt},
+  fractal c point/.style={circle, fill=red!85!black, draw=white, line width=0.4pt,
+    inner sep=0pt, minimum size=4.5pt},
+  fractal pair arrow/.style={draw=red!85!black, line width=0.8pt, -{Stealth[length=5pt]},
+    shorten <=1pt},
+  fractal pair orbit/.style={draw=white, line width=0.4pt},
+}
+\tf@key{factor}{factor}
+\tf@key{frames}{frames}
+\tf@key{columns}{columns}
+\tf@key{rows}{rows}
+\tf@key{gap}{gap}
+\tf@key{iteration growth}{growth}
+\tf@key{label}{label}
+\tf@key{orbit}{orbit}
+\tf@key{julia iterations}{juliaiterations}
+\tf@key{julia width}{juliawidth}
+\tf@bool{frame}{frame}
+\tf@bool{connect}{connect}
+\tf@bool{labels}{labels}
+% Beschriftung von \mandelbrotjulia; zum Aendern neu definieren
+\newcommand\tfPairLabel[3]{\if M#1$M$\else$J_c$, $c=\pgfmathprintnumber{#2}%
+  \pgfmathprintnumber[print sign]{#3}\,\mathrm{i}$\fi}
+\tf@define{fractalzoom}{zoom:zoom}{}
+\tf@define{mandelbrotjulia}{zoom:pair}{}
+\tf@define{juliamap}{zoom:map}{iterations=60}
+
+%--------------------------------------------------------------------------
+% \fractalanimation[from=,to=,frames=,fps=,mode=,columns=,...]{\t}{<Bild>}
+% (gleiche Optionen wie \fieldanimation aus tikz-fieldlines)
+%--------------------------------------------------------------------------
+\pgfkeys{/fractal/animation/.is family,/fractal/animation/.cd,
+  from/.store in=\tf@anfrom, to/.store in=\tf@anto,
+  frames/.store in=\tf@anframes, fps/.store in=\tf@anfps,
+  options/.store in=\tf@anoptions, columns/.store in=\tf@ancols,
+  sep/.store in=\tf@ansep, label/.code={\def\tf@anlabel##1{#1}},
+  mode/.is choice,
+  mode/animate/.code={\tf@anstripfalse}, mode/filmstrip/.code={\tf@anstriptrue},
+  cyclic/.is if=tf@ancyclic, cyclic/.default=true}
+\newif\iftf@anstrip
+\newif\iftf@ancyclic
+\pgfqkeys{/fractal/animation}{from=0,to=1,frames=12,fps=8,options={controls,loop},
+  columns=4,sep=1em,label={},mode=animate,cyclic=false}
+\newcommand\fractalanimation[3][]{\begingroup
+  \pgfqkeys{/fractal/animation}{#1}%
+  \pgfmathtruncatemacro\tf@ann{\tf@anframes}%
+  \pgfmathsetmacro\tf@anstep{\ifnum\tf@ann>1
+    ((\tf@anto)-(\tf@anfrom))/(\tf@ann\iftf@ancyclic\else-1\fi)\else 0\fi}%
+  \pgfmathsetmacro\tf@anstart{\tf@anfrom}%
+  \iftf@anstrip
+    \par\noindent
+    \tf@anstripgo{#2}{#3}\par
+  \else
+    \@ifundefined{animateinline}{\PackageError{tikz-fractal}{\string\fractalanimation\space
+      braucht \string\usepackage{animate}}{Oder mode=filmstrip benutzen.}}{}%
+    \edef\tf@tmp{\noexpand\begin{animateinline}[\unexpanded\expandafter{\tf@anoptions}]{\tf@anfps}}%
+    \tf@tmp
+    \edef\tf@tmp{\noexpand\multiframe{\tf@ann}{itfAnim=0+1}}%
+    \tf@tmp{\pgfmathsetmacro#2{\tf@anstart+\itfAnim*\tf@anstep}#3}%
+    \end{animateinline}%
+  \fi
+  \endgroup}
+\newcount\tf@ancount
+\newsavebox\tf@anbox
+\long\def\tf@anstripgo#1#2{%
+  \tf@ancount=0
+  \begingroup\lineskip=\tf@ansep\relax\centering
+  \loop\ifnum\tf@ancount<\tf@ann\relax
+    \pgfmathsetmacro#1{\tf@anstart+\the\tf@ancount*\tf@anstep}%
+    \sbox\tf@anbox{\begin{tabular}[b]{@{}c@{}}#2\\[2pt]\tf@anlabel{#1}\end{tabular}}%
+    \usebox\tf@anbox
+    \advance\tf@ancount\@ne
+    \ifnum\tf@ancount<\tf@ann\relax
+      \pgfmathtruncatemacro\tf@tmp{mod(\the\tf@ancount,\tf@ancols)}%
+      \ifnum\tf@tmp=0 \par\else\hspace{\tf@ansep}\fi
+    \fi
+  \repeat
+  \par\endgroup}
+\endinput

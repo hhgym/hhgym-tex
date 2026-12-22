@@ -1,0 +1,70 @@
+%% tikzwaveslibraryworksheet.code.tex -- Bibliothek worksheet von tikz-waves
+%% Aufgaben mit umschaltbarer Loesung (\hhgymset{solutions=true}):
+%%   \waveTask[<Optionen>]{<Name>}          Zufallsaufgabe mit Text und Bild
+%%   \waveSolution[always]{<Name>}          Loesungsweg dazu
+%%   \waveSheet[<Optionen>]{<Name>}         mehrere Aufgaben <Name>-1, <Name>-2, ...
+%%   \waveBlank[<Optionen>]{<Welle>}{<Groesse>}  Luecke mit Wert
+%%   \waveTable[<Optionen>]{<Wellen>}       Wertetabelle mit Luecken
+%%   \waveMatch[<Optionen>]{<Wellen>}       Bilder und Angaben zuordnen
+%%   \wavePaper[<Optionen>]{(x1,y1)}{(x2,y2)}   Zeichenpapier
+%% Task, Solution, Sheet, Blank und Paper heissen in tikz-lux gleich (\lux...).
+%% Rechnung: tikz-waves-worksheet.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\colorlet{wavesolutioncolor}{red!75!black}
+\tikzset{
+  wave paper 1/.style={draw=orange!75!black, opacity=0.3, line width=0.1pt},
+  wave paper 2/.style={draw=orange!75!black, opacity=0.45, line width=0.25pt},
+  wave paper 3/.style={draw=orange!75!black, opacity=0.65, line width=0.5pt},
+  wave paper square/.style={draw=black!35, line width=0.25pt},
+  wave paper dot/.style={fill=black!55, minimum size=1pt},
+}
+\newcommand\wvblank[2][3em]{\hhgymIfSolutions{\textcolor{wavesolutioncolor}{#2}}%
+  {\underline{\hbox to #1{\vphantom{0}\hfil}}}}
+\newcommand\wavesheetsep{\par\medskip}
+\newcommand\waveTaskHead[1]{\textbf{#1.}\enspace}
+% wie \wv@do, aber das Ergebnis ist Text; Zahlen in der Schreibweise der Sprache
+\def\wv@dotext#1#2#3#4{%
+  \begingroup
+    \hhgym@setlang
+    \protected@edef\wv@all{cmd='#1', version='\wv@version', lang='\hhgym@lg',
+      defs={\unexpanded\expandafter{\wv@defs}},
+      opts=[==[\ifcsname wv@opt@#2\endcsname\csname wv@opt@#2\endcsname,\fi#3]==],
+      args={#4}\ifhhgym@solutions, solutions=true\fi}%
+    \edef\wv@hash{\hhgym@mdfive\wv@all}%
+    \hhgym@luacompute{tikz-waves}{run}{\unexpanded\expandafter{\wv@all},}%
+      {\wv@hash}{\wv@prefix}{\ifwv@cache}%
+    \def\wv@tmp{de}%
+    \ifx\hhgym@lg\wv@tmp\pgfkeys{/pgf/number format/.cd, use comma, 1000 sep={\,}}%
+    \else\pgfkeys{/pgf/number format/.cd, use period, 1000 sep={\,}}\fi
+    \pgfkeys{/pgf/number format/min exponent for 1000 sep=4}%
+    \renewcommand\wvnum[1]{\pgfmathprintnumber[fixed, precision=5]{##1}}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \textcolor{red}{tikz-waves: lualatex oder pdflatex -shell-escape}%
+    \fi
+  \endgroup}
+\def\wv@newtext#1#2{%
+  \expandafter\newcommand\csname#1\endcsname[2][]{\wv@dotext{#2}{#1}{##1}{\wv@arg{##2}}}}
+\wv@newtext{waveSheet}{sheet}
+% Die Optionen einer Aufgabe bleiben fuer \waveSolution gespeichert
+\newcommand\waveTask[2][]{%
+  \protected@edef\wv@tmp{\ifcsname wv@opt@waveTask\endcsname\csname wv@opt@waveTask\endcsname,\fi#1}%
+  \global\expandafter\let\csname wv@task@#2\endcsname\wv@tmp
+  \wv@dotext{task}{waveTask}{#1}{\wv@arg{#2}}}
+\newcommand\waveSolution[2][]{%
+  \@ifundefined{wv@task@#2}{\PackageError{tikz-waves}{Aufgabe '#2' unbekannt}{}}{%
+    \edef\wv@tmp{\noexpand\wv@dotext{solution}{waveSolution}%
+      {\unexpanded\expandafter\expandafter\expandafter{\csname wv@task@#2\endcsname},#1}{\noexpand\wv@arg{#2}}}\wv@tmp}}
+\pgfkeys{/waves/blank/.is family, /waves/blank/.cd,
+  width/.store in=\wv@bwidth, unit/.store in=\wv@bunit}
+\newcommand\waveBlank[3][]{%
+  \begingroup
+    \def\wv@bwidth{3em}\let\wv@bunit\@empty\pgfqkeys{/waves/blank}{#1}%
+    \ifx\wv@bunit\@empty\wvblank[\wv@bwidth]{$\waveValue{#2}{#3}$}%
+    \else\wvblank[\wv@bwidth]{$\waveValue{#2}{#3 in \wv@bunit}$}\,$\mathrm{\wv@bunit}$\fi
+  \endgroup}
+\wv@new{wavePaper}{paper}{2}
+\wv@newtext{waveTable}{table}
+\wv@newtext{waveMatch}{match}
+\endinput

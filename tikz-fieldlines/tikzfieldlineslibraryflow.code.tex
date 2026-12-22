@@ -1,0 +1,94 @@
+%% tikzfieldlineslibraryflow.code.tex -- Bibliothek flow von tikz-fieldlines
+%% Ebene Stroemungsfelder (wirbelfreie, inkompressible Stroemung) und
+%% stationaere Waermeleitung. Rechnung: tikz-fieldlines-planar.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\tikzset{
+  fl streamline/.style={blue!65!black},
+  fl obstacle/.style={fill=gray!45,draw=black!75,line width=0.7pt},
+  fl flow source/.style={ball color=blue!55!cyan},
+  fl flow sink/.style={ball color=blue!25!gray},
+  fl vortex/.style={draw=violet!80!black,line width=0.8pt,-{Stealth[length=3.5pt,width=3pt]}},
+  fl isotherm/.style={densely dashed,black!60},
+  fl heat line/.style={red!75!black},
+  fl heat body/.style={fill=red!45,draw=black!75,line width=0.7pt},
+  fl hot/.style={fill=red!55},
+  fl cold/.style={fill=blue!40},
+  fl heat conductor/.style={fill=brown!30,draw=brown!60!black,line width=0.6pt},
+  fl insulator/.style={fill=gray!22,draw=black!75,line width=0.7pt},
+  fl heat source/.style={ball color=red!85!black},
+  fl heat sink/.style={ball color=blue!70!cyan},
+}
+\def\flvortex#1#2#3#4{%
+  \ifnum#4>0
+    \path[#1]#2 ++(20:#3) arc[start angle=20,end angle=320,radius=#3];%
+  \else
+    \path[#1]#2 ++(160:#3) arc[start angle=160,end angle=-140,radius=#3];%
+  \fi
+  \fill#2 circle[radius=0.22*#3];}
+\pgfkeys{
+  /fieldlines/speed/.code={\pgfmathsetmacro\fl@speed{#1}},
+  /fieldlines/circulation/.code={\pgfmathsetmacro\fl@circ{#1}},
+  /fieldlines/conductivity/.code={\pgfmathsetmacro\fl@eps{#1}},
+  /fieldlines/temperature/.code={\def\fl@bmode{potential}\pgfmathsetmacro\fl@U{#1}},
+  /fieldlines/power/.code={\pgfmathsetmacro\fl@q{#1}},
+}
+\fl@bool{kutta}{kutta}
+\newif\iffl@kutta
+\def\fl@circ{0}\def\fl@speed{1}
+% ----- Stroemung
+\newcommand\fl@uniflow[1][]{\begingroup
+  \fl@sourcereset\def\fl@speed{1}\def\fl@cang{0}\def\fl@lines{-1}%
+  \pgfqkeys{/fieldlines}{angle/.code={\pgfmathsetmacro\fl@cang{##1}},#1}%
+  \pgfmathsetmacro\fl@ux{\fl@speed*cos(\fl@cang)}\pgfmathsetmacro\fl@uy{\fl@speed*sin(\fl@cang)}%
+  \global\fl@needplanartrue
+  \fl@addsource{{kind='uniform',field='W',vec={\fl@ux,\fl@uy,0},lines=\fl@lines,
+    marks=false,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+% #1 Feld, #2 Optionen, (#3) Ort
+\def\fl@pointsource#1#2(#3){\begingroup
+  \fl@sourcereset\def\fl@r{0.12}%
+  \pgfqkeys{/fieldlines}{#2}\fl@coordto{#3}\fl@px\fl@py\fl@pz
+  \global\fl@needplanartrue
+  \fl@addsource{{kind='flowsource',field='#1',q=\fl@q,p={\fl@px,\fl@py,0}\fl@rpart
+    \fl@labelpart,style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+\newcommand\fl@flowsource[1][]{\fl@pointsource{W}{#1}}
+\newcommand\fl@heatsource[1][]{\fl@pointsource{T}{#1}}
+\newcommand\fl@vortexcmd[1][]{\fl@vortexcmd@i{#1}}
+\def\fl@vortexcmd@i#1(#2){\begingroup
+  \fl@sourcereset\def\fl@r{0.16}\def\fl@circ{1}%
+  \pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \global\fl@needplanartrue
+  \fl@addsource{{kind='vortex',gamma=\fl@circ,p={\fl@px,\fl@py,0}\fl@rpart,
+    style=\fl@luastr\fl@style}}%
+  \endgroup\ignorespaces}
+\newcommand\fl@obstacle[1][]{\fl@body{W}{obstacle}{0}{%
+  circulation/.append code={\edef\fl@bextra{\fl@bextra,gamma=\fl@circ}},
+  kutta/true/.append code={\edef\fl@bextra{\fl@bextra,kutta=true}}}{#1}}
+\newcommand\fl@streamlines[1][]{\fl@fieldlines[field=flow,fl streamline,#1]}
+\newcommand\fl@speedmap[1][]{\fl@potentialmap[field=flow,quantity=magnitude,gamma=1,#1]}
+\newcommand\fl@pressuremap[1][]{\fl@potentialmap[field=flow,quantity=pressure,gamma=1,#1]}
+% ----- Waerme
+\newcommand\fl@heatbody[1][]{\fl@body{T}{neutral}{1}{}{#1}}
+\newcommand\fl@heatconductor[1][]{\fl@body{T}{interface}{5}{}{#1}}
+\newcommand\fl@insulator[1][]{\fl@body{T}{obstacle}{0}{}{#1}}
+\newcommand\fl@heatsheet[1][]{\fl@body{T}{sheet}{1}{shape=rectangle,width=6,height=3}{#1}}
+\newcommand\fl@heatlines[1][]{\fl@fieldlines[field=heat,fl heat line,#1]}
+\newcommand\fl@isotherms[1][]{\fl@equipotentials[field=heat,fl isotherm,#1]}
+\newcommand\fl@temperaturemap[1][]{\fl@potentialmap[field=heat,gamma=1,#1]}
+\fl@libcmd\uniformflow\fl@uniflow
+\fl@libcmd\flowsource\fl@flowsource
+\fl@libcmd\vortex\fl@vortexcmd
+\fl@libcmd\obstacle\fl@obstacle
+\fl@libcmd\streamlines\fl@streamlines
+\fl@libcmd\speedmap\fl@speedmap
+\fl@libcmd\pressuremap\fl@pressuremap
+\fl@libcmd\heatsource\fl@heatsource
+\fl@libcmd\heatbody\fl@heatbody
+\fl@libcmd\heatconductor\fl@heatconductor
+\fl@libcmd\insulator\fl@insulator
+\fl@libcmd\heatsheet\fl@heatsheet
+\fl@libcmd\heatlines\fl@heatlines
+\fl@libcmd\isotherms\fl@isotherms
+\fl@libcmd\temperaturemap\fl@temperaturemap
+\endinput

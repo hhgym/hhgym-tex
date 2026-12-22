@@ -12,7 +12,11 @@ durchbrechen und aufklappen. Ebene Schnitte werden berechnet und gefärbt,
 Netze (mit Klebelaschen) gezeichnet, Volumen, Oberfläche und die Zahl der
 Ecken, Kanten und Flächen ausgegeben. Licht mit Glanz, Farbverläufe,
 Beschriftung von Ecken und Flächen, Text auf Flächen, Ebenen, Punkte,
-Strecken, Kurven und Achsen kommen hinzu.}
+Strecken, Kurven und Achsen kommen hinzu. Bibliotheken
+(Abschnitt~\ref{sec:libs}) ergänzen Bohrungen und Durchdringungen,
+Johnson-Körper, Sterne und Zonoeder, Quadriken, Minimalflächen und Knoten,
+Bilder auf gekrümmten Flächen, Muscheln, Bänder, Maße, Arbeitsblätter mit
+Lösungen und Animationen.}
 \en{\textsf{tikz-solids} draws solids in space: cubes, cuboids, prisms,
 pyramids, all Platonic and Archimedean solids, cylinders, cones, frusta,
 spheres, spherical caps, tori, solids of revolution, function and parametric
@@ -22,7 +26,10 @@ sections are computed and coloured, nets (with glue tabs) are drawn, and
 volume, surface area and the numbers of vertices, edges and faces are
 available as values. On top of that come lighting with highlights, colour
 gradients, labels for vertices and faces, text on faces, planes, points,
-segments, curves and axes.}
+segments, curves and axes. Libraries (section~\ref{sec:libs}) add holes and
+interpenetrations, Johnson solids, stars and zonohedra, quadrics, minimal
+surfaces and knots, images on curved surfaces, sea shells, ribbons,
+measures, worksheets with solutions and animations.}
 
 \de{Das Paket ist ein Aufsatz auf \textsf{luadraw} von Patrick Fradin und
 eine Neufassung der Ideen von \textsf{pst-solides3d} (Jean-Paul Vignault,
@@ -31,7 +38,9 @@ PSTricks-Code und keine PSTricks-Namen; Abschnitt~\ref{sec:pst} zeigt, wie
 die Figuren jenes Pakets hier entstehen. Statt Lua-Code schreibt man
 gewohnte \LaTeX-Befehle mit \texttt{Schlüssel=Wert}-Optionen; wer mehr
 will, kann den Lua-Kern auch in eigenen \texttt{luadraw}-Umgebungen
-benutzen (Abschnitt~\ref{sec:lua}).}
+benutzen (Abschnitt~\ref{sec:lua}). Die Schneckenhäuser und Bänder folgen den
+Ideen von \textsf{pst-shell} und \textsf{pst-rubans}. Das Paket wurde mit
+Unterstützung von Claude (Anthropic) entwickelt.}
 \en{The package is an add-on to \textsf{luadraw} by Patrick Fradin and a
 re-implementation of the ideas of \textsf{pst-solides3d} (Jean-Paul
 Vignault, Manuel Luque, Arnaud Schmittbuhl) for Ti\emph{k}Z. It uses no
@@ -39,14 +48,18 @@ PSTricks code and no PSTricks names; section~\ref{sec:pst} shows how the
 figures of that package are made here. Instead of Lua code you write
 ordinary \LaTeX\ commands with \texttt{key=value} options; if you want more,
 the Lua core can also be used in your own \texttt{luadraw} environments
-(section~\ref{sec:lua}).}
+(section~\ref{sec:lua}). The sea shells and ribbons follow the ideas of
+\textsf{pst-shell} and \textsf{pst-rubans}. The package was developed with the
+help of Claude (Anthropic).}
 
-\de{\textbf{Dateien:} \texttt{tikz-solids.sty}, \texttt{tikz-solids.lua}.
+\de{\sloppy \textbf{Dateien:} \texttt{tikz-solids.sty}, \texttt{tikz-solids.lua} und je Bibliothek
+\texttt{tikzsolidslibrary\allowbreak<name>.code.tex} (meist mit \texttt{tikz-solids-<name>.lua}).
 Lizenz: LPPL 1.3c oder später. Diese Dokumentation gibt es auf Deutsch
-(\texttt{tikz-solids-doc-de.pdf}) und auf Englisch (\texttt{tikz-solids-doc-en.pdf}).}
-\en{\textbf{Files:} \texttt{tikz-solids.sty}, \texttt{tikz-solids.lua}.
+(\texttt{tikz-solids-doc-de.pdf}) und auf Englisch (\texttt{tikz-solids-doc-en.pdf}).\par}
+\en{\sloppy \textbf{Files:} \texttt{tikz-solids.sty}, \texttt{tikz-solids.lua} and for each library
+\texttt{tikzsolidslibrary\allowbreak<name>.code.tex} (mostly with \texttt{tikz-solids-<name>.lua}).
 License: LPPL 1.3c or later. This documentation exists in German
-(\texttt{tikz-solids-doc-de.pdf}) and in English (\texttt{tikz-solids-doc-en.pdf}).}
+(\texttt{tikz-solids-doc-de.pdf}) and in English (\texttt{tikz-solids-doc-en.pdf}).\par}
 
 %======================================================================
 \section{\de{Grundlagen}\en{Basics}}
@@ -127,6 +140,7 @@ first.}
 \texttt{W.3} & \de{Ecke Nr.~3 des Körpers \texttt{W}}\en{vertex no.~3 of the solid \texttt{W}}\\
 \texttt{W.f2} & \de{Schwerpunkt der Fläche Nr.~2 von \texttt{W}}\en{centroid of face no.~2 of \texttt{W}}\\
 \texttt{W.c} & \de{Mittelpunkt (Eckenmittel) von \texttt{W}}\en{centre (mean of the vertices) of \texttt{W}}\\
+\texttt{K.uv(30,45)} & \de{Punkt auf der Fläche des runden Körpers \texttt{K} (Abschnitt~\ref{sec:surfaces})}\en{point on the surface of the round solid \texttt{K} (section~\ref{sec:surfaces})}\\
 \texttt{A!0.5!G} & \de{Teilungspunkt $A+0{,}5\,(G-A)$}\en{dividing point $A+0.5\,(G-A)$}\\
 \bottomrule
 \end{tabular}
@@ -174,11 +188,16 @@ end. Inside the environment there are \cs{solid}, \cs{solidCut},
 \cs{solidAxes} and \cs{solidTikz}.}
 \begin{hhgymTable}
 \OptHead
-\TOenvline{view}{\{-60\}\{25\}}{\de{Blickrichtung \{Azimut\}\{Höhe\} in Grad; auch \texttt{front}, \texttt{top}, \texttt{side}, \texttt{iso}}\en{viewing direction \{azimuth\}\{elevation\} in degrees; also \texttt{front}, \texttt{top}, \texttt{side}, \texttt{iso}}}
-\TOenvline{projection}{parallel}{\de{\texttt{parallel} oder \texttt{central}}\en{\texttt{parallel} or \texttt{central}}}
+\TOenvline{view}{\{-60\}\{25\}}{\de{Blickrichtung \{Azimut\}\{Höhe\} in Grad; auch \texttt{front}, \texttt{back}, \texttt{left}, \texttt{right} (\texttt{side}), \texttt{top}, \texttt{bottom}, \texttt{iso}}\en{viewing direction \{azimuth\}\{elevation\} in degrees; also \texttt{front}, \texttt{back}, \texttt{left}, \texttt{right} (\texttt{side}), \texttt{top}, \texttt{bottom}, \texttt{iso}}}
+\TOenvline{projection}{parallel}{\de{\texttt{parallel}, \texttt{central} oder \texttt{oblique} (Schrägbild)}\en{\texttt{parallel}, \texttt{central} or \texttt{oblique}}}
+\TOenvline{oblique}{\{0.5\}\{45\}}{\de{Schrägbild: Verkürzung und Winkel der Tiefenlinien; auch \texttt{oblique factor}, \texttt{oblique angle}}\en{oblique projection: factor and angle of the depth lines; also \texttt{oblique factor}, \texttt{oblique angle}}}
+\TOenvline{grid paper}{---}{\de{Karopapier hinter dem Bild, Karogröße in cm (Stil \texttt{solid grid paper})}\en{squared paper behind the picture, size of the squares in cm (style \texttt{solid grid paper})}}
 \TOenvline{distance}{15}{\de{Abstand des Auges bei Zentralprojektion}\en{distance of the eye for central projection}}
 \TOenvline{scale}{1}{\de{Maßstab: 1 Einheit = \texttt{scale} cm}\en{scale: 1 unit = \texttt{scale} cm}}
 \TOenvline{light}{default}{\de{Licht: \texttt{default} (von vorn links oben), \texttt{viewer} (vom Auge), \texttt{none} (ohne Schattierung) oder eine Richtung \{x,y,z\}}\en{light: \texttt{default} (from front upper left), \texttt{viewer} (from the eye), \texttt{none} (no shading) or a direction \{x,y,z\}}}
+\TOenvline{lights}{---}{\de{mehrere Lichter: \{\{x,y,z\}:Stärke:Farbe, \dots\}; statt der Richtung auch \texttt{viewer}, \texttt{default} oder \texttt{point\{x,y,z\}} (Lampe an einem Ort)}\en{several lights: \{\{x,y,z\}:strength:colour, \dots\}; instead of the direction also \texttt{viewer}, \texttt{default} or \texttt{point\{x,y,z\}} (lamp at a place)}}
+\TOenvline{shading}{color}{\de{\texttt{hatch} oder \texttt{cross hatch}: Schraffur statt Farbe}\en{\texttt{hatch} or \texttt{cross hatch}: hatching instead of colour}}
+\TOenvline{hatch \dots}{---}{\de{\texttt{distance}, \texttt{direction}, \texttt{angle}, \texttt{color}, \texttt{width}, \texttt{background} der Schraffur}\en{\texttt{distance}, \texttt{direction}, \texttt{angle}, \texttt{color}, \texttt{width}, \texttt{background} of the hatching}}
 \TOenvline{ambient}{0.45}{\de{Grundhelligkeit (0 bis 1)}\en{ambient brightness (0 to 1)}}
 \TOenvline{specular}{0}{\de{Stärke des Glanzlichts}\en{strength of the highlight}}
 \TOenvline{hidden edges}{densely dashed}{\de{verdeckte Kanten und Linien: \texttt{dashed}, \texttt{densely dashed}, \texttt{loosely dashed}, \texttt{dotted}, \texttt{dash dot}, ein Muster wie \texttt{\{3pt\}\{1pt\}} oder \texttt{none}}\en{hidden edges and lines: \texttt{dashed}, \texttt{densely dashed}, \texttt{loosely dashed}, \texttt{dotted}, \texttt{dash dot}, a pattern such as \texttt{\{3pt\}\{1pt\}} or \texttt{none}}}
@@ -219,6 +238,46 @@ plus an optional highlight.}
 \end{solidscene}
 \begin{solidscene}[scale=0.8, light=none]
   \solid[r=1.4, fill=orange, edges=false]{sphere}
+\end{solidscene}
+\end{tkzexample}
+
+\de{\textbf{Mehrere Lichter, Schraffur, Schwarzweiß.} Für den Druck ohne Farbe
+gibt es zwei Wege: \texttt{shading=hatch} schraffiert die Flächen umso
+dichter, je dunkler sie sind, und
+\texttt{\textbackslash hhgymset\{print=bw\}} setzt alles in Graustufen.}
+\en{\textbf{Several lights, hatching, black and white.} There are two ways to
+print without colour: \texttt{shading=hatch} hatches the faces the more
+densely the darker they are, and
+\texttt{\textbackslash hhgymset\{print=bw\}} turns everything into grey.}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.8, ambient=0.15, specular=0.3,
+    lights={{1,0,0.3}:0.8:red, {-1,-1,1}:0.8:blue!50!white}]
+  \solid[r=1.4, fill=white, edges=false]{sphere}
+\end{solidscene}
+\begin{solidscene}[scale=0.8, shading=hatch]
+  \solid[a=1.3]{dodecahedron}
+\end{solidscene}
+\begin{solidscene}[scale=0.8, shading=cross hatch, light={1,-1,1.5}]
+  \solid[r=1.4]{sphere}
+\end{solidscene}
+{\hhgymset{print=bw}%
+\begin{solidscene}[scale=0.8]
+  \solid[a=1.6, color by=type]{cuboctahedron}
+\end{solidscene}}
+\end{tkzexample}
+
+\de{\textbf{Schrägbild.} \texttt{projection=oblique} zeichnet wie auf dem
+Schulheft: Breite und Höhe in wahrer Größe, Tiefenlinien unter $45^\circ$
+auf die Hälfte verkürzt.}
+\en{\textbf{Oblique projection.} \texttt{projection=oblique} draws as in a school
+exercise book: width and height in true size, depth lines at $45^\circ$
+shortened to one half.}
+\begin{tkzexample}[]
+\begin{solidscene}[projection=oblique, grid paper=0.5]
+  \solid[a=3, names=auto, opacity=0.8]{cube}
+\end{solidscene}\quad
+\begin{solidscene}[projection=oblique, oblique={0.7}{30}]
+  \solid[n=6, a=1.2, h=2.5, fill=orange!50]{prism}
 \end{solidscene}
 \end{tkzexample}
 
@@ -634,6 +693,7 @@ sternförmige) Polyeder voraus.}
 \texttt{dual}, \texttt{dual scale} & \de{dualer Körper (Polarität an der Kantenmittelkugel); Streckung}\en{dual solid (polarity in the midsphere); scaling}\\
 \texttt{truncate=t} & \de{Ecken abstumpfen: Schnitt im Bruchteil $t$ jeder Kante ($0<t\le\frac12$; $t=\frac12$ ergibt z.\,B. aus dem Würfel das Kuboktaeder)}\en{truncate vertices: cut at the fraction $t$ of every edge ($0<t\le\frac12$; $t=\frac12$ turns the cube into the cuboctahedron)}\\
 \texttt{chamfer=t} & \de{Kanten brechen: Flächen um $t$ zum Mittelpunkt verkleinert, Kanten und Ecken werden neue Flächen}\en{chamfer edges: faces shrunk by $t$ towards their centre, edges and vertices become new faces}\\
+\texttt{stellate} & \de{ohne Wert: Sternform, jede Fläche durch die Verlängerung ihrer Nachbarflächen ersetzt; mit Zahl wie \texttt{kis}}\en{without a value: stellation, each face replaced by the extensions of its neighbours; with a number like \texttt{kis}}\\
 \texttt{kis=h} & \de{auf jede Fläche eine Pyramide der Höhe $h$ (negativ: nach innen)}\en{a pyramid of height $h$ on every face (negative: inwards)}\\
 \texttt{frame=t}, \texttt{frame faces} & \de{Flächen als Rahmen mit Loch (Lochgröße $t$), nur für die genannten Flächen}\en{faces as frames with a hole (hole size $t$), only for the listed faces}\\
 \texttt{remove faces=\{1,3\}} & \de{Flächen weglassen (Blick ins Innere)}\en{omit faces (look inside)}\\
@@ -678,6 +738,16 @@ sternförmige) Polyeder voraus.}
 \end{solidscene}
 \end{tkzexample}
 
+\subsection{\de{Sternformen}\en{Stellation}}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.7, hidden edges=none]
+  \solid[stellate, fill=orange!60]{octahedron}
+\end{solidscene}
+\begin{solidscene}[scale=0.7, hidden edges=none]
+  \solid[a=1, stellate, fill=yellow!70]{dodecahedron}
+\end{solidscene}
+\end{tkzexample}
+
 \subsection{\de{Rahmen und offene Körper}\en{Frames and open solids}}
 \begin{tkzexample}[]
 \begin{solidscene}[view={-55}{28}]
@@ -714,14 +784,16 @@ unterhalb (\texttt{below}), oberhalb (\texttt{above}) oder beide Teile;
 „oben“ ist die Seite, in die die nach oben gerichtete Normale zeigt (bei
 senkrechten Ebenen: $+y$, sonst $+x$). Die Schnittfläche schließt die Teile
 und wird gefärbt. Der zweite Teil bei \texttt{keep=both} heißt
-\texttt{<Name>'}. Mehrere Schnitte nacheinander sind möglich. Schnitte
-setzen eine konvexe Schnittfläche voraus.}
+\texttt{<Name>'}. Mehrere Schnitte nacheinander sind möglich. Auch
+nicht konvexe und durchbohrte Körper werden richtig geschnitten; die
+Schnittfläche darf aus mehreren Teilen bestehen und Löcher haben.}
 \en{Cuts the named solid with a plane. The part below (\texttt{below}), above
 (\texttt{above}) or both parts are kept; “above” is the side into which the
 upward normal points (for vertical planes: $+y$, else $+x$). The section
 closes the parts and is coloured. With \texttt{keep=both} the second part is
-called \texttt{<name>'}. Several cuts in a row are possible. Cuts assume a
-convex section.}
+called \texttt{<name>'}. Several cuts in a row are possible. Non-convex solids
+and solids with holes are cut correctly too; the section may consist of
+several parts and have holes.}
 \begin{hhgymTable}
 \ArgHead
 \TAline{\de{Körper}\en{solid}}{W}{\de{Name eines vorher definierten Körpers}\en{name of a solid defined before}}
@@ -743,10 +815,10 @@ convex section.}
 \TOline{show plane, plane style}{false}{\de{Schnittebene zeichnen; Optionen wie bei \cs{solidPlane}}\en{draw the cutting plane; options as for \cs{solidPlane}}}
 \TOline{other fill}{---}{\de{Farbe des zweiten Teils}\en{colour of the second part}}
 \end{hhgymTable}
-\de{Werte nach dem Schnitt: \texttt{section area}, \texttt{section vertices},
+\de{Werte nach dem Schnitt: \texttt{section area}, \texttt{section vertices}, \texttt{section parts},
 \texttt{volume above}, \texttt{volume below}, \texttt{original volume}
 (Abschnitt~\ref{sec:values}).}
-\en{Values after the cut: \texttt{section area}, \texttt{section vertices},
+\en{Values after the cut: \texttt{section area}, \texttt{section vertices}, \texttt{section parts},
 \texttt{volume above}, \texttt{volume below}, \texttt{original volume}
 (section~\ref{sec:values}).}
 \end{NewMacroBox}
@@ -774,6 +846,23 @@ the area \solidValue[precision=3]{W1}{section area}
 area \solidValue[precision=3]{W2}{section area}; the corner cut off has the
 volume \solidValue[precision=3]{W2}{volume below}, the rest
 \solidValue[precision=3]{W2}{volume above}.}
+
+\de{\textbf{Nicht konvexe Körper.} Ein L-Prisma, ein Rohr und ein Torus:}
+\en{\textbf{Non-convex solids.} An L-shaped prism, a tube and a torus:}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.9]
+  \solid[name=L, h=2, base={(0,0),(3,0),(3,1),(1,1),(1,3),(0,3)}]{prism}
+  \solidCut[section names={P,Q,R,S,T,U}]{L}{x+y+2*z=4.5}
+\end{solidscene}
+\begin{solidscene}[scale=0.9]
+  \solid[name=Ro, r=0.6, R=1.2, n=36]{tube}
+  \solidCut[keep=both, gap=0.8, section fill=yellow]{Ro}{1,1,0,0}
+\end{solidscene}
+\begin{solidscene}[scale=0.8]
+  \solid[name=To]{torus}
+  \solidCut[section fill=orange]{To}{0,1,0,0.3}
+\end{solidscene}
+\end{tkzexample}
 
 \de{\textbf{Kegelschnitte.} Ein Kegel, viermal geschnitten:}
 \en{\textbf{Conic sections.} A cone, cut four times:}
@@ -1155,8 +1244,10 @@ without formatting).}
 \TVline{area}{---}{\de{Oberfläche}\en{surface area}}
 \TVline{vertices, edges, faces}{---}{\de{Zahl der Ecken, Kanten, Flächen}\en{number of vertices, edges, faces}}
 \TVline{euler}{---}{\de{Euler-Charakteristik $e-k+f$}\en{Euler characteristic $v-e+f$}}
+\TVline{genus}{---}{\de{Geschlecht: Zahl der Durchbohrungen}\en{genus: number of holes through the solid}}
 \TVline{closed}{---}{\de{1, wenn geschlossen}\en{1 if closed}}
 \TVline{section area}{---}{\de{Inhalt der Schnittfläche}\en{area of the section}}
+\TVline{section parts}{---}{\de{Zahl der getrennten Teile der Schnittfläche}\en{number of separate parts of the section}}
 \TVline{section vertices}{---}{\de{Eckenzahl der Schnittfläche}\en{number of vertices of the section}}
 \TVline{volume above, volume below}{---}{\de{Volumen der Teile}\en{volume of the parts}}
 \TVline{original volume}{---}{\de{Volumen vor dem Schnitt}\en{volume before the cut}}
@@ -1195,6 +1286,8 @@ $O\approx\solidValue[precision=3]{K}{area}$\\
 $4\pi r^2\approx50{,}265$
 \end{minipage}
 \end{tkzexample}
+
+\input{tikz-solids-doc-libs}
 
 %======================================================================
 \section{\de{Die Lua-Schnittstelle}\en{The Lua interface}}\label{sec:lua}
@@ -1257,17 +1350,17 @@ g:Show()
 \item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\} stellt Sprache, Lösungen und Schwarzweißdruck für alle geladenen Pakete gemeinsam ein (\texttt{print=bw} setzt alle Farben in Graustufen).
 \item Werte fragen alle Pakete gleich ab: \cs{solidValue} formatiert, \cs{solidRawValue} als rohe Zahl, ebenso \cs{conicValue}, \cs{solidValue}, \cs{dgValue} usw.
 \item Die Blickrichtung heißt in allen 3D-Paketen \texttt{view=\{\meta{az}\}\{\meta{el}\}} (Azimut und Höhe in Grad).
-\item Gemeinsame Rechenkerne: hhgym-view.
+\item Gemeinsame Rechenkerne: hhgym-view und hhgym-csg (Boolesche Operationen).
 \end{itemize}
-\textsf{tikz-descriptive} baut auf \textsf{tikz-solids} auf und zeichnet dieselben Körper in Mehrtafelprojektion, Axonometrie und Perspektive; Quadriken und Dandelin-Kugeln zeichnet \textsf{tikz-conics}.}
+Ist \textsf{tikz-solids} geladen, zeichnet \textsf{tikz-descriptive} alle Körper des Katalogs, auch die der Bibliotheken, in Mehrtafelprojektion, Axonometrie und Perspektive. Quadriken als Körper gibt es hier in der Bibliothek \texttt{surfaces}; ihre Schnittkurven, Hauptachsen und Dandelin-Kugeln rechnet \textsf{tikz-conics}. Großkreise und Gradnetz auf einer Kugel genügen für einfache Figuren, sphärische Dreiecke und Konstruktionen zeichnet \textsf{tikz-sphere}. Die Raumkurven von \textsf{tikz-curves} liegen mit \cs{solidSpaceCurve} in der Szene und werden mit \cs{solid}\texttt{\{knot\}} zu Schläuchen; Krümmung und Frenet-Dreibein stehen dort.}
 \en{Like all packages of the collection, \textsf{tikz-solids} builds on \textsf{hhgym-base} (loaded automatically). Therefore:
 \begin{itemize}
 \item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\} sets language, solutions and black-and-white printing for all loaded packages at once (\texttt{print=bw} turns all colours into grey).
 \item All packages query values the same way: \cs{solidValue} formatted, \cs{solidRawValue} as a raw number, likewise \cs{conicValue}, \cs{solidValue}, \cs{dgValue} etc.
 \item The viewing direction is \texttt{view=\{\meta{az}\}\{\meta{el}\}} (azimuth and elevation in degrees) in all 3D packages.
-\item Shared computing cores: hhgym-view.
+\item Shared computing cores: hhgym-view and hhgym-csg (Boolean operations).
 \end{itemize}
-\textsf{tikz-descriptive} builds on \textsf{tikz-solids} and draws the same solids in multiview projection, axonometry and perspective; quadrics and Dandelin spheres are drawn by \textsf{tikz-conics}.}
+If \textsf{tikz-solids} is loaded, \textsf{tikz-descriptive} draws all solids of the catalogue, including those of the libraries, in multiview projection, axonometry and perspective. Quadrics as solids are found here in the library \texttt{surfaces}; their intersection curves, principal axes and Dandelin spheres are computed by \textsf{tikz-conics}. Great circles and graticules on a sphere suffice for simple figures; spherical triangles and constructions are drawn by \textsf{tikz-sphere}. The space curves of \textsf{tikz-curves} enter the scene with \cs{solidSpaceCurve} and become tubes with \cs{solid}\texttt{\{knot\}}; curvature and the Frenet frame are found there.}
 
 \section{\de{Mathematischer Hintergrund}\en{Mathematical background}}\label{sec:math}
 \subsection{\de{Polyeder}\en{Polyhedra}}
@@ -1330,6 +1423,97 @@ thus splits into an upper and a lower part; the intersection points, sorted
 by the angle around $\vec n$, form the section, which closes both parts. For
 a faceted cylinder the elliptic section is a polygon; its area approaches the
 exact value as \texttt{n} grows.}
+
+\subsection{\de{Boolesche Operationen}\en{Boolean operations}}
+\de{Beide Körper sind durch ihre Oberflächen gegeben. Zuerst schneidet man jede
+Fläche des einen mit den Flächen des anderen; die Schnittstrecken bilden die
+\textbf{Durchdringungskurve} und zerlegen die Flächen in Stücke. Jedes Stück
+liegt ganz innen oder ganz außen bezüglich des anderen Körpers. Es gehört
+\begin{itemize}
+\item zur Vereinigung $A\cup B$, wenn es außerhalb des anderen Körpers liegt,
+\item zum Durchschnitt $A\cap B$, wenn es im anderen Körper liegt,
+\item zur Differenz $A\setminus B$, wenn es von $A$ außerhalb $B$ oder von $B$
+innerhalb $A$ liegt (dann mit umgedrehter Normale).
+\end{itemize}
+Für die Volumen gilt $V(A\cup B)+V(A\cap B)=V(A)+V(B)$. Ein Körper vom
+Geschlecht $g$ (mit $g$ Durchbohrungen) erfüllt $e-k+f=2-2g$; bei Flächen mit
+Löchern zählt man dazu ihre Zerlegung in einfache Vielecke. Der Durchschnitt von
+zwei bzw.\ drei gleichen, zueinander senkrechten Zylindern vom Radius $r$
+(Steinmetz-Körper) hat das Volumen $\frac{16}3r^3$ bzw.\
+$8(2-\sqrt2)\,r^3$, ohne dass $\pi$ vorkommt.}
+\en{Both solids are given by their surfaces. First every face of one solid is
+intersected with the faces of the other; the intersection segments form the
+\textbf{intersection curve} and divide the faces into pieces. Each piece lies
+completely inside or outside the other solid. It belongs
+\begin{itemize}
+\item to the union $A\cup B$ if it lies outside the other solid,
+\item to the intersection $A\cap B$ if it lies inside the other solid,
+\item to the difference $A\setminus B$ if it is a piece of $A$ outside $B$ or a
+piece of $B$ inside $A$ (then with reversed normal).
+\end{itemize}
+The volumes satisfy $V(A\cup B)+V(A\cap B)=V(A)+V(B)$. A solid of genus $g$
+(with $g$ holes through it) satisfies $v-e+f=2-2g$, where faces with holes are
+counted after dividing them into simple polygons. The intersection of two or
+three equal, mutually perpendicular cylinders of radius $r$ (Steinmetz solid)
+has the volume $\frac{16}3r^3$ and $8(2-\sqrt2)\,r^3$ respectively, without
+any $\pi$.}
+
+\subsection{\de{Besondere Polyederfamilien}\en{Special families of polyhedra}}
+\de{\textbf{Johnson-Körper} sind die konvexen Polyeder aus regelmäßigen
+Vielecken, die weder platonisch noch archimedisch noch Prismen oder
+Antiprismen sind. Norman Johnson nannte 1966 die Liste der 92, Viktor
+Zalgaller bewies 1969 ihre Vollständigkeit. \textbf{Catalanische Körper} sind
+die Duale der archimedischen: lauter kongruente Flächen. \textbf{Sternform:}
+Verlängert man die Flächen eines Polyeders, treffen sie sich außen wieder; aus
+dem Dodekaeder entstehen so das kleine Sterndodekaeder, das große Dodekaeder
+und das große Sterndodekaeder, aus dem Ikosaeder unter anderem das große
+Ikosaeder. Diese vier Kepler-Poinsot-Körper sind regulär, aber nicht konvex.
+\textbf{Zonoeder} sind Summen von Strecken: Zu Vektoren $\vec v_1,\dots,\vec
+v_n$ gehört der Körper aller Punkte $\sum t_i\vec v_i$ mit $0\le t_i\le1$. Je zwei
+Vektoren ergeben zwei parallele Parallelogramme, zusammen $n(n-1)$ Flächen,
+wenn keine drei Vektoren in einer Ebene liegen. Das Volumen ist
+$\sum_{i<j<k}|\det(\vec v_i,\vec v_j,\vec v_k)|$.}
+\en{\textbf{Johnson solids} are the convex polyhedra with regular faces that are
+neither Platonic nor Archimedean nor prisms or antiprisms. Norman Johnson
+published the list of 92 in 1966, Viktor Zalgaller proved in 1969 that it is
+complete. \textbf{Catalan solids} are the duals of the Archimedean ones: all
+faces are congruent. \textbf{Stellation:} the extended faces of a polyhedron
+meet again outside; the dodecahedron yields the small stellated
+dodecahedron, the great dodecahedron and the great stellated dodecahedron,
+the icosahedron among others the great icosahedron. These four
+Kepler--Poinsot solids are regular but not convex. \textbf{Zonohedra} are
+sums of segments: the vectors $\vec v_1,\dots,\vec v_n$ give the solid of all
+points $\sum t_i\vec v_i$ with $0\le t_i\le1$. Every two vectors yield two
+parallel parallelograms, altogether $n(n-1)$ faces if no three vectors lie
+in a plane. The volume is $\sum_{i<j<k}|\det(\vec v_i,\vec v_j,\vec v_k)|$.}
+
+\subsection{\de{Flächen, Muscheln, Bilder}\en{Surfaces, shells, images}}
+\de{Flächen sind Abbildungen $(u,v)\mapsto\vec x(u,v)$ und werden als
+Vierecksnetz gezeichnet. Ein \textbf{Schneckenhaus} entsteht aus einer
+logarithmischen Spirale: Der Querschnitt mit den Halbachsen $a,b$ im Abstand
+$d$ dreht sich um die Achse und wird dabei um $g^{u/360^\circ}$ gestreckt
+(\texttt{growth}~$=g$). Jeder Umlauf ist dem vorigen ähnlich, darum behält
+die Schnecke beim Wachsen ihre Form. Ein \textbf{Bild} auf einer Fläche liegt im
+Parameterrechteck; jedes Netzdreieck bekommt seinen Ausschnitt durch die
+affine Abbildung, die drei Bildpunkte auf seine drei Ecken schickt.}
+\en{Surfaces are maps $(u,v)\mapsto\vec x(u,v)$ and are drawn as a mesh of
+quadrilaterals. A \textbf{sea shell} arises from a logarithmic spiral: the
+cross section with semi-axes $a,b$ at distance $d$ turns around the axis and
+is scaled by $g^{u/360^\circ}$ (\texttt{growth}~$=g$). Each turn is similar to
+the previous one, so the snail keeps its shape while growing. An
+\textbf{image} on a surface lies in the parameter rectangle; every triangle of
+the mesh receives its part by the affine map sending three image points to
+its three vertices.}
+
+\subsection{\de{Würfelnetze}\en{Nets of the cube}}
+\de{Es gibt 35 Sechslinge (Figuren aus sechs Quadraten, Drehungen und
+Spiegelungen gleich gezählt), genau 11 davon sind Würfelnetze. Das Paket prüft
+es durch Abrollen: Ein Würfel kippt von Feld zu Feld; die Figur ist genau dann
+ein Netz, wenn dabei jede der sechs Seiten genau einmal unten liegt.}
+\en{There are 35 hexominoes (figures of six squares, rotations and reflections
+counted as equal), and exactly 11 of them are nets of a cube. The package
+tests this by rolling: a cube is tipped from square to square; the figure is
+a net if and only if each of the six faces lies at the bottom exactly once.}
 
 \subsection{\de{Netze}\en{Nets}}
 \de{Die Flächen bilden einen Graphen (Nachbarn haben eine gemeinsame Kante).
@@ -1397,7 +1581,7 @@ hier:}
 \texttt{\textbackslash psSurface}, \texttt{surfaceparametree} & \texttt{surface}, \texttt{parametric}\\
 \texttt{object=new}, \texttt{offfile}, \texttt{objfile} & \texttt{custom}, \texttt{file}\\
 \texttt{object=geode}, \texttt{anneau}, \texttt{tore} & \texttt{geodesic}, \texttt{tube}, \texttt{torus}\\
-\texttt{object=fusion} & \de{mehrere Körper in einer Szene (exakte Verdeckung)}\en{several solids in one scene (exact hiding)}\\
+\texttt{object=fusion} & \cs{solidCombine} \de{oder mehrere Körper in einer Szene}\en{or several solids in one scene}\\
 \texttt{\textbackslash composeSolid} & \cs{solidsceneset}, \cs{solidset}\\
 \de{Netze (\textsf{pst-solides3d}: keine)}\en{nets (\textsf{pst-solides3d}: none)} & \cs{solidNet}, \texttt{unfold}\\
 \bottomrule
@@ -1405,12 +1589,14 @@ hier:}
 \end{center}
 \de{Nicht übernommen: die Datenformate \texttt{.dat}, das Schreiben von
 Dateien, \texttt{ruban} und \texttt{grille} als eigene Objekte (sie lassen
-sich mit \texttt{prism} mit \texttt{base} bzw. \texttt{surface} bauen),
-Text auf gekrümmten Flächen.}
+sich mit \texttt{prism} mit \texttt{base} bzw. \texttt{surface} bauen). Neu
+gegenüber \textsf{pst-solides3d} sind unter anderem Boolesche Operationen,
+Johnson-Körper, Bilder auf gekrümmten Flächen, Maße und Arbeitsblätter.}
 \en{Not taken over: the \texttt{.dat} data formats, writing files,
 \texttt{ruban} and \texttt{grille} as objects of their own (they can be built
-with \texttt{prism} with \texttt{base} and \texttt{surface}), text on curved
-surfaces.}
+with \texttt{prism} with \texttt{base} and \texttt{surface}). New compared
+with \textsf{pst-solides3d} are among others Boolean operations, Johnson
+solids, images on curved surfaces, measures and worksheets.}
 
 %======================================================================
 \section{\de{Das Titelbild}\en{The title picture}}

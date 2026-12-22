@@ -1,0 +1,302 @@
+% Zusammenspiel, Hintergrund, Vergleich, Titelbild (deutsch und englisch)
+%======================================================================
+\section{\de{Zusammenspiel mit anderen Paketen}\en{Interplay with other packages}}\label{sec:interplay}
+\de{\textsf{tikz-waves} baut wie alle Pakete der Sammlung auf
+\textsf{hhgym-base} auf (wird automatisch geladen). Dadurch gilt:}
+\en{Like all packages of the collection, \textsf{tikz-waves} builds on
+\textsf{hhgym-base} (loaded automatically). Therefore:}
+\begin{itemize}
+\item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\}
+  \de{gilt für alle Pakete gemeinsam.}
+  \en{holds for all packages at once.}
+\item \de{Werte heißen wie überall \cs{waveValue} (formatiert) und \cs{waveRawValue} (roh).}
+  \en{Values are called \cs{waveValue} (formatted) and \cs{waveRawValue} (raw), as everywhere.}
+\item \de{Der Rechenkern \texttt{hhgym-waves.lua} kennt keine Farben und keine Einheiten. \textsf{tikz-lux} benutzt ihn für die Wellenoptik mit; die Schlüssel \texttt{wavelength}, \texttt{frequency}, \texttt{speed}, \texttt{amplitude}, \texttt{phase}, \texttt{damping} und \texttt{time} heißen in beiden Paketen gleich, ebenso die Befehle für Aufgaben und Animationen (\cs{waveTask} und \cs{luxTask}).}
+  \en{The computing core \texttt{hhgym-waves.lua} knows neither colours nor units. \textsf{tikz-lux} shares it for wave optics; the keys \texttt{wavelength}, \texttt{frequency}, \texttt{speed}, \texttt{amplitude}, \texttt{phase}, \texttt{damping} and \texttt{time} have the same names in both packages, and so do the commands for exercises and animations (\cs{waveTask} and \cs{luxTask}).}
+\end{itemize}
+\de{Elektromagnetische Wellen und den Hertzschen Dipol zeichnet
+\textsf{tikz-fieldlines}, Lissajous-Figuren als Kurven \textsf{tikz-spirograph} und
+\textsf{tikz-curves}; hier erscheinen sie nur auf dem Oszilloskop.}
+\en{Electromagnetic waves and the Hertzian dipole are drawn by
+\textsf{tikz-fieldlines}, Lissajous figures as curves by
+\textsf{tikz-spirograph} and \textsf{tikz-curves}; here they only appear on the oscilloscope.}
+
+%======================================================================
+\section{\de{Physikalischer Hintergrund}\en{Physical background}}\label{sec:math}
+\subsection{\de{Harmonische Welle}\en{Harmonic wave}}
+\de{Eine nach rechts laufende Welle mit der Wellenzahl $k=2\pi/\lambda$ und der
+Kreisfrequenz $\omega=2\pi f$ hat die Auslenkung}
+\en{A wave travelling to the right with wave number $k=2\pi/\lambda$ and angular
+frequency $\omega=2\pi f$ has the displacement}
+\[ y(x,t)=A\sin(kx-\omega t+\varphi),\qquad c=\lambda f=\frac{\omega}{k}. \]
+\de{Mit \texttt{reference=time} gilt $y=A\sin(\omega t-kx+\varphi)$, bei
+Laufrichtung links steht $+kx$ statt $-kx$. Die Schnelle eines Teilchens ist
+$\partial y/\partial t$ und hat den Höchstwert $\omega A$; sie ist nicht die
+Ausbreitungsgeschwindigkeit $c$.}
+\en{With \texttt{reference=time}, $y=A\sin(\omega t-kx+\varphi)$; for waves
+travelling to the left, $+kx$ replaces $-kx$. The velocity of a particle is
+$\partial y/\partial t$ with the maximum $\omega A$; it is not the speed of
+propagation $c$.}
+
+\subsection{\de{Zeiger}\en{Phasors}}
+\de{Jede sinusförmige Welle ist die senkrechte Koordinate eines Zeigers der
+Länge $A$, der sich mit $\omega$ dreht. Bei gleicher Frequenz addieren sich zwei
+Zeiger mit der Phasendifferenz $\delta$ zu einem Zeiger der Länge}
+\en{Every sinusoidal wave is the vertical coordinate of a phasor of length $A$
+rotating with $\omega$. For equal frequencies, two phasors with the phase
+difference $\delta$ add up to a phasor of length}
+\[ A=\sqrt{A_1^2+A_2^2+2A_1A_2\cos\delta}. \]
+\de{Die Länge der Zeigersumme ist zugleich die Einhüllende, auch wenn die
+Teilwellen verschiedene Frequenzen haben.}
+\en{The length of the sum of phasors is also the envelope, even when the
+component waves have different frequencies.}
+
+\subsection{\de{Reflexion und stehende Welle}\en{Reflection and standing wave}}
+\de{Die reflektierte Welle ist die am Ort $L$ gespiegelte und mit $r$
+multiplizierte einlaufende Welle: $y_\mathrm{r}(x,t)=r\,y(2L-x,t)$. Am festen
+Ende ist $r=-1$, dort bleibt $y(L,t)=0$. Am losen Ende ist $r=1$, dort liegt ein
+Bauch. Für $r=-1$ wird die Summe}
+\en{The reflected wave is the incoming wave mirrored at $L$ and multiplied by
+$r$: $y_\mathrm{r}(x,t)=r\,y(2L-x,t)$. At a fixed end $r=-1$, where $y(L,t)=0$
+at all times. At a free end $r=1$, where an antinode forms. For $r=-1$ the sum
+is}
+\[ y=2A\sin\bigl(k(x-L)\bigr)\cos(\omega t-kL-\varphi) \]
+\de{mit Knoten im Abstand $\lambda/2$ ab dem festen Ende.}
+\en{with nodes at distances of $\lambda/2$ from the fixed end.}
+
+\subsection{\de{Schwebung und Gruppengeschwindigkeit}\en{Beats and group velocity}}
+\de{Zwei Schwingungen gleicher Amplitude ergeben}
+\en{Two oscillations of equal amplitude yield}
+\[ \sin(2\pi f_1t)+\sin(2\pi f_2t)
+  =2\cos\bigl(\pi(f_1-f_2)t\bigr)\,\sin\bigl(\pi(f_1+f_2)t\bigr). \]
+\de{Die Lautstärke schwankt mit der Schwebungsfrequenz
+$f_\mathrm{S}=|f_1-f_2|$. Eine Wellengruppe bewegt sich mit
+$c_\mathrm{g}=d\omega/dk$. In tiefem Wasser gilt $\omega=\sqrt{gk}$ und damit
+$c_\mathrm{g}=c/2$, allgemein für Wasserwellen der Tiefe $h$}
+\en{The loudness varies with the beat frequency $f_\mathrm{S}=|f_1-f_2|$. A wave
+packet moves with $c_\mathrm{g}=d\omega/dk$. In deep water $\omega=\sqrt{gk}$
+and hence $c_\mathrm{g}=c/2$; in general, for water waves of depth $h$,}
+\[ \omega^2=\Bigl(gk+\frac{\sigma}{\varrho}k^3\Bigr)\tanh(kh). \]
+
+\subsection{\de{Längswellen}\en{Longitudinal waves}}
+\de{Bei einer Längswelle verschiebt sich ein Teilchen von $x$ nach
+$x+u(x,t)$. Für kleine Auslenkungen ist die relative Dichteänderung
+$\Delta\varrho/\varrho=-\partial u/\partial x$. Dichte und Druck sind deshalb
+gegen die Auslenkung um eine Viertelwellenlänge verschoben.}
+\en{In a longitudinal wave a particle moves from $x$ to $x+u(x,t)$. For small
+displacements the relative change of density is
+$\Delta\varrho/\varrho=-\partial u/\partial x$. Density and pressure are
+therefore shifted by a quarter of a wavelength relative to the displacement.}
+
+\subsection{\de{Schwingungen}\en{Oscillations}}
+\de{Der gedämpfte, angetriebene Federschwinger erfüllt}
+\en{The damped, driven spring oscillator satisfies}
+\[ \ddot y+2\delta\dot y+\omega_0^2\,y=\omega_0^2\,\hat e\cos(\omega t+\varepsilon),
+   \qquad \omega_0=\sqrt{k/m}, \]
+\de{mit der Amplitude $\hat e$ des Erregers. Ohne Antrieb schwingt er für
+$\delta<\omega_0$ mit $\omega_\mathrm{d}=\sqrt{\omega_0^2-\delta^2}$, für
+$\delta\ge\omega_0$ kriecht er zurück. Der Dämpfungsgrad ist
+$D=\delta/\omega_0$, die Güte $Q=1/(2D)$. Eingeschwungen gilt mit
+$u=\omega/\omega_0$}
+\en{with the amplitude $\hat e$ of the exciter. Without driving it oscillates for
+$\delta<\omega_0$ with $\omega_\mathrm{d}=\sqrt{\omega_0^2-\delta^2}$; for
+$\delta\ge\omega_0$ it creeps back. The damping ratio is $D=\delta/\omega_0$, the
+quality factor $Q=1/(2D)$. In the steady state, with $u=\omega/\omega_0$,}
+\[ \frac{A}{\hat e}=\frac{1}{\sqrt{(1-u^2)^2+4D^2u^2}},\qquad
+   \tan\varphi=\frac{2Du}{1-u^2}. \]
+\de{Das Maximum liegt bei $u=\sqrt{1-2D^2}$. Trockene Reibung verschiebt die
+Ruhelage in jeder Halbschwingung um $s=F_\mathrm{R}/k$; die Amplitude nimmt je
+Periode um $4s$ ab.}
+\en{The maximum lies at $u=\sqrt{1-2D^2}$. Dry friction shifts the centre by
+$s=F_\mathrm{R}/k$ in every half oscillation; the amplitude decreases by $4s$ per
+period.}
+
+\de{Beim Fadenpendel steht $\sin\varphi$ statt $\varphi$ in der Gleichung. Die
+Periode wächst deshalb mit der Amplitude $\varphi_0$ (vollständiges elliptisches
+Integral $K$ mit dem Parameter $m$):}
+\en{For the string pendulum the equation contains $\sin\varphi$ instead of
+$\varphi$. The period therefore grows with the amplitude $\varphi_0$ (complete
+elliptic integral $K$ with parameter $m$):}
+\[ T=4\sqrt{\frac{L}{g}}\;K(m),\quad m=\sin^2\frac{\varphi_0}{2},\qquad
+   \frac{T(90^\circ)}{T_0}\approx 1{,}180. \]
+\de{Zwei gleiche Pendel mit schwacher Kopplung haben eine gleich- und eine
+gegensinnige Eigenschwingung. Stößt man eines an, wandert die Energie mit der
+Schwebungsfrequenz $|f_2-f_1|$ hin und her.}
+\en{Two equal pendulums with weak coupling have one in-phase and one antiphase
+normal mode. If one of them is displaced, the energy moves back and forth with
+the beat frequency $|f_2-f_1|$.}
+
+\de{Federschwinger ohne Reibung und gekoppelte Schwinger rechnet das Paket
+geschlossen, Fadenpendel und eigene Bewegungsgleichungen mit dem
+Runge-Kutta-Verfahren vierter Ordnung.}
+\en{Spring oscillators and coupled oscillators are computed in closed form,
+string pendulums and your own equations of motion with the fourth-order
+Runge–Kutta method.}
+
+\subsection{\de{Wellen in der Ebene}\en{Waves in the plane}}
+\de{Zwei gleichphasige Quellen im Abstand $d$ löschen sich aus, wo der
+Gangunterschied $\Delta s=(n-\tfrac12)\lambda$ ist, und verstärken sich bei
+$\Delta s=n\lambda$. Diese Orte sind Hyperbeln mit den Quellen als Brennpunkten;
+weit entfernt gilt}
+\en{Two sources in phase at a distance $d$ cancel where the path difference is
+$\Delta s=(n-\tfrac12)\lambda$, and reinforce each other at
+$\Delta s=n\lambda$. These places are hyperbolas with the sources as foci; far
+away}
+\[ \sin\alpha_n=\frac{n\lambda}{d}\quad\text{(max)},\qquad
+   \sin\alpha_n=\frac{(n-\frac12)\lambda}{d}\quad\text{(min)}. \]
+\de{Hinter einer Wand mit Öffnungen summiert das Paket Elementarwellen
+(Rayleigh-Sommerfeld-Integral in der Ebene mit der Hankel-Funktion $H_1$):}
+\en{Behind a wall with openings the package sums up wavelets
+(Rayleigh--Sommerfeld integral in the plane with the Hankel function $H_1$):}
+\[ \psi(x,y)=\frac{ik}{2}\int_{\text{\de{Öffnung}\en{opening}}}\psi(0,s)\,H_1(kr)\,
+   \frac{x}{r}\,ds,\qquad r=\sqrt{x^2+(y-s)^2}. \]
+\de{Dabei ist $\psi(0,s)$ die ungestörte einlaufende Welle. Vor der Wand zeigt das
+Bild nur diese, nicht die reflektierte Welle. Öffnungen, die weiter als
+$16\lambda$ reichen, werden dort weich ausgeblendet.}
+\en{Here $\psi(0,s)$ is the undisturbed incoming wave. In front of the wall the
+picture only shows this wave, not the reflected one. Openings reaching further
+than $16\lambda$ are faded out softly there.}
+
+\de{An der Grenze zum flachen Wasser gilt das Brechungsgesetz}
+\en{At the boundary to shallow water the law of refraction holds:}
+\[ \frac{\sin\alpha}{\sin\beta}=\frac{c_1}{c_2}=\frac{\lambda_1}{\lambda_2}. \]
+\de{Mit \texttt{reflected} folgt die reflektierte Amplitude aus der Stetigkeit von
+Höhe und Strömung langer Wellen ($c^2=gh$):}
+\en{With \texttt{reflected} the reflected amplitude follows from the continuity of
+height and flow of long waves ($c^2=gh$):}
+\[ r=\frac{c_1\cos\alpha-c_2\cos\beta}{c_1\cos\alpha+c_2\cos\beta}. \]
+\de{Bewegt sich die Quelle mit $v<c$ auf den Beobachter zu, hört er
+$f'=f/(1-v/c)$. Für $v>c$ berühren alle Wellenfronten den Machkegel mit
+$\sin\mu=c/v$.}
+\en{If the source moves towards the observer with $v<c$, the observer receives
+$f'=f/(1-v/c)$. For $v>c$ all wave fronts touch the Mach cone with
+$\sin\mu=c/v$.}
+
+\subsection{\de{Eigenschwingungen}\en{Normal modes}}
+\de{Eine Saite der Länge $L$ und eine beidseitig offene Luftsäule haben die
+Eigenfrequenzen $f_n=nc/(2L)$, eine einseitig geschlossene Luftsäule
+$f_n=(2n-1)c/(4L)$. An offenen Enden verlängert \texttt{radius} die Luftsäule um
+$0{,}61\,r$. Beim Biegestab gilt mit den Lösungen $\beta_n$ der Randbedingungen}
+\en{A string of length $L$ and an air column open at both ends have the natural
+frequencies $f_n=nc/(2L)$, an air column closed at one end $f_n=(2n-1)c/(4L)$. At
+open ends \texttt{radius} lengthens the air column by $0.61\,r$. For bars, with the
+solutions $\beta_n$ of the boundary conditions,}
+\[ f_n=\frac{\beta_n^2}{2\pi L^2}\,h\sqrt{\frac{E}{12\varrho}},\qquad
+   \cos\beta\cosh\beta=1\quad\text{(\de{frei}\en{free})}. \]
+\de{Die runde Membran vom Radius $R$ schwingt mit}
+\en{The circular membrane of radius $R$ vibrates with}
+\[ w=J_m\Bigl(j_{mn}\frac rR\Bigr)\cos m\varphi\,\cos\omega t,\qquad
+   f_{mn}=\frac{j_{mn}\,c}{2\pi R},\qquad \frac{f_{11}}{f_{01}}\approx1.593, \]
+\de{mit der $n$-ten Nullstelle $j_{mn}$ der Bessel-Funktion $J_m$. Bei der runden
+Platte kommt ein Anteil $I_m(\lambda r/R)$ hinzu; $\lambda$ folgt aus den
+Randbedingungen nach Kirchhoff. Für die freie Rechteckplatte gibt es keine
+geschlossene Lösung. Das Paket nähert sie mit dem Ritz-Verfahren an (Produkte von
+Legendre-Polynomen bis zum Grad~11), auf etwa vier Stellen genau für die unteren
+Schwingungen. Auch hier gilt $f\sim h\sqrt{E/\varrho}/a^2$.}
+\en{where $j_{mn}$ is the $n$th zero of the Bessel function $J_m$. For the circular
+plate a term $I_m(\lambda r/R)$ is added; $\lambda$ follows from Kirchhoff's boundary
+conditions. The free rectangular plate has no closed solution. The package
+approximates it with the Ritz method (products of Legendre polynomials up to
+degree~11), accurate to about four digits for the lower modes. Here, too,
+$f\sim h\sqrt{E/\varrho}/a^2$.}
+
+\de{Sand sammelt sich dort, wo die Platte ruht. Die Figuren zeigen einzelne
+Eigenschwingungen; eine wirkliche Platte schwingt oft in einer Mischung.}
+\en{Sand gathers where the plate is at rest. The figures show single modes; a real
+plate often vibrates in a mixture.}
+
+\subsection{\de{Signale}\en{Signals}}
+\de{Ein Signal mit der Periode $T=1/f_1$ ist eine Summe von Sinusschwingungen mit den
+Frequenzen $nf_1$. Für Rechteck, Dreieck und Sägezahn der Amplitude $\hat y$ gilt
+(\,$\omega=2\pi f_1$)}
+\en{A signal with period $T=1/f_1$ is a sum of sinusoidal oscillations with the
+frequencies $nf_1$. For square, triangle and sawtooth signals of amplitude $\hat y$
+($\omega=2\pi f_1$)}
+\[ \frac{4\hat y}{\pi}\Bigl(\sin\omega t+\tfrac13\sin3\omega t+\dots\Bigr),\quad
+   \frac{8\hat y}{\pi^2}\Bigl(\sin\omega t-\tfrac19\sin3\omega t+\dots\Bigr),\quad
+   \frac{2\hat y}{\pi}\Bigl(\sin\omega t-\tfrac12\sin2\omega t+\dots\Bigr). \]
+\de{Bei der Amplitudenmodulation mit dem Modulationsgrad $m$ entstehen neben dem Träger
+zwei Seitenlinien der Höhe $m/2$ bei $f_\mathrm{T}\pm f_\mathrm{S}$:}
+\en{Amplitude modulation with the modulation depth $m$ yields, besides the carrier, two
+side lines of height $m/2$ at $f_\mathrm{T}\pm f_\mathrm{S}$ (carrier $f_\mathrm{T}$,
+signal $f_\mathrm{S}$):}
+\[ (1+m\cos\omega_\mathrm{S}t)\cos\omega_\mathrm{T}t=\cos\omega_\mathrm{T}t
+  +\tfrac m2\cos(\omega_\mathrm{T}-\omega_\mathrm{S})t
+  +\tfrac m2\cos(\omega_\mathrm{T}+\omega_\mathrm{S})t. \]
+\de{Aus dem Modulationstrapez folgt $m=(a-b)/(a+b)$ mit der längeren Seite $a$ und der
+kürzeren $b$. Bei der Frequenzmodulation mit dem Hub $\Delta f$ haben die Linien bei
+$f_\mathrm{T}+nf_\mathrm{S}$ die Höhe $|J_n(\beta)|$ mit dem Modulationsindex
+$\beta=\Delta f/f_\mathrm{S}$; die Bandbreite ist nach Carson rund
+$2(\Delta f+f_\mathrm{S})$.}
+\en{The modulation trapezoid gives $m=(a-b)/(a+b)$ with the longer side $a$ and the
+shorter side $b$. For frequency modulation with the deviation $\Delta f$, the lines at
+$f_\mathrm{T}+nf_\mathrm{S}$ have the height $|J_n(\beta)|$ with the modulation index
+$\beta=\Delta f/f_\mathrm{S}$; by Carson's rule the bandwidth is about
+$2(\Delta f+f_\mathrm{S})$.}
+
+\de{Abtastung mit der Rate $f_\mathrm{A}$ erhält ein Signal nur, wenn alle Frequenzen
+kleiner als $f_\mathrm{A}/2$ sind. Sonst erscheint $f$ als
+$|f-nf_\mathrm{A}|$ mit der nächstliegenden ganzen Zahl $n$. Mit $N$ Bit gibt es $2^N$
+Stufen; das Paket rundet auf die Mitte einer Stufe.}
+\en{Sampling at the rate $f_\mathrm{A}$ preserves a signal only if all frequencies are
+below $f_\mathrm{A}/2$. Otherwise $f$ appears as $|f-nf_\mathrm{A}|$ with the nearest
+integer $n$. With $N$ bits there are $2^N$ levels; the package rounds to the middle of a
+level.}
+
+\subsection{Moiré}
+\de{Ein Gitter beschreibt eine Phase $\Phi(x,y)$, die von Linie zu Linie um 1 wächst.
+Liegen zwei Gitter aufeinander, sieht man helle Streifen, wo Linie auf Linie fällt, also}
+\en{A grid is described by a phase $\Phi(x,y)$ that grows by 1 from line to line. If two
+grids lie on top of each other, bright fringes appear where line falls on line, that is}
+\[ \Phi_1(x,y)-\Phi_2(x,y)=n,\qquad n\in\mathbb Z. \]
+\de{Zwei Liniengitter mit den Abständen $p_1$ und $p_2$ und dem Winkel $\alpha$ dazwischen
+ergeben gerade Streifen im Abstand}
+\en{Two line grids with the spacings $p_1$ and $p_2$ and the angle $\alpha$ between them
+yield straight fringes at the distance}
+\[ D=\frac{p_1p_2}{\sqrt{p_1^2+p_2^2-2p_1p_2\cos\alpha}},\qquad
+   D=\frac{p}{2\sin(\alpha/2)}\quad(p_1=p_2=p). \]
+\de{Bei Kreisgittern mit dem Abstand $\lambda$ ist $\Phi_1-\Phi_2=\Delta s/\lambda$ der
+Gangunterschied in Wellenlängen. Die Streifen sind deshalb dieselben Hyperbeln wie bei der
+Interferenz zweier Quellen. Verschiebt man das eine von zwei parallelen Gittern um einen
+Gitterabstand, wandern die Streifen um einen Streifenabstand: Das Muster vergrößert die
+Bewegung um den Faktor $D/p$.}
+\en{For circular grids with the spacing $\lambda$, $\Phi_1-\Phi_2=\Delta s/\lambda$ is the
+path difference in wavelengths. The fringes are therefore the same hyperbolas as in the
+interference of two sources. If one of two parallel grids is moved by one grid spacing, the
+fringes move by one fringe spacing: the pattern magnifies the motion by the factor $D/p$.}
+
+%======================================================================
+\section{\de{Verwandte Pakete}\en{Related packages}}\label{sec:pst}
+\de{\textsf{tikz-waves} enthält keinen fremden Code. Verwandte Themen behandeln:}
+\en{\textsf{tikz-waves} contains no code from other packages. Related topics are
+treated by:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}
+\toprule
+\textsf{pst-massspring} & \de{Animation zweier Massen mit Feder (PSTricks)}\en{animation of two masses with a spring (PSTricks)}\\
+\textsf{pst-chladni} & \de{Chladni-Figuren runder Platten (PSTricks)}\en{Chladni figures of circular plates (PSTricks)}\\
+\textsf{pst-osci} & \de{Oszilloskopbilder (PSTricks); Anregung für die Bibliothek \texttt{signals}}\en{oscilloscope pictures (PSTricks); inspiration for the library \texttt{signals}}\\
+\textsf{pst-am} & \de{Amplitudenmodulation (PSTricks); ebenso}\en{amplitude modulation (PSTricks); likewise}\\
+\textsf{pst-moire} & \de{Moiré-Muster (PSTricks); Anregung für die Bibliothek \texttt{moire}}\en{moiré patterns (PSTricks); inspiration for the library \texttt{moire}}\\
+\textsf{tikzphysics}, \textsf{tikz-osci} & \de{Ti\emph{k}Z-Pakete mit fertigen Formen für Wellen und Federn beziehungsweise mit Oszilloskopen}\en{Ti\emph{k}Z packages with ready-made shapes for waves and springs, and with oscilloscopes, respectively}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{\de{Das Titelbild}\en{The title picture}}
+\de{Oben die Überlagerung zweier Wellen mit Zeigerdiagramm: Die Pfeile setzen an
+drei Stellen die Auslenkungen aneinander. In der Mitte links eine stehende Welle
+am festen Ende mit ihren Knoten, rechts eine Wellengruppe mit Einhüllender.
+Darunter eine Längswelle als Teilchen und als Dichtestreifen. Unten ein
+Fadenpendel mit großer Auslenkung in gleichen Zeitabständen und die Interferenz
+hinter einem Doppelspalt in der Wellenwanne. Der vollständige Code:}
+\en{At the top the superposition of two waves with the phasor diagram: at three
+places the arrows put the displacements together. In the middle a standing wave
+at a fixed end with its nodes, on the right a wave packet with its envelope. Below
+a longitudinal wave as particles and as a density strip. At the bottom a string
+pendulum with a large amplitude at equal time intervals and the interference
+behind a double slit in the ripple tank. The complete code:}
+
+{\VerbatimInput[fontsize=\footnotesize, frame=single, rulecolor=\color{hhgymblau!40},
+  fillcolor=\color{hhgymblau!5}, xleftmargin=0pt]{tikz-waves-doc-titlepic.tex}}

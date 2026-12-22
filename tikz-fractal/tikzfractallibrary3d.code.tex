@@ -1,0 +1,34 @@
+%% tikzfractallibrary3d.code.tex -- Bibliothek 3d von tikz-fractal
+%% Menger-Schwamm und andere Wuerfel-Fraktale (auch geschnitten),
+%% Sierpinski-Tetraeder/-Pyramide/-Oktaeder, raeumliche Hilbert-Kurve,
+%% raeumliche L-Systeme. Ansicht wie in allen 3D-Paketen: view={az}{el}.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\tikzset{
+  fractal solid/.style={line width=0.1pt, line join=round},
+  fractal tube/.style={draw=fractalcolor, line cap=round},
+  fractal casing/.style={draw=white, line cap=butt},
+}
+\tf@key{cut}{cut}
+\tf@key{fade}{fade}
+\tf@key{casing}{casing}
+\tf@key{taper}{taper}
+\tf@key{tube width}{trunk}
+\pgfkeys{/fractal/cut color/.code={\tf@addrgb{cutcolor}{#1}}}
+% Flaechen: Farbe, Pfad (pt). mesh: Kanten in mesh color, sonst in der
+% Flaechenfarbe (gegen helle Fugen zwischen Nachbarflaechen)
+\def\tfSolidBegin{\begin{scope}[fractal solid, tf@user]%
+  \iftf@mesh\pgfsetstrokecolor{\tf@meshcolor}\fi}
+\def\tfSolidEnd{\end{scope}}
+\def\tfF#1#2{%
+  \definecolor{fractalcolor}{rgb}{#1}%
+  \pgfsetfillcolor{fractalcolor}%
+  \iftf@mesh\else\pgfsetstrokecolor{fractalcolor}\fi
+  #2\pgfsyssoftpath@closepath\pgfusepath{fill,stroke}}
+\tf@define{mengersponge}{3d:cubes}{}
+\tf@define{cubefractal}{3d:cubes}{}
+\tf@define{sierpinskitetrahedron}{3d:sierpinski}{}
+\tf@define{sierpinskipyramid}{3d:sierpinski}{type=pyramid}
+\tf@define{sierpinskioctahedron}{3d:sierpinski}{type=octahedron, depth=3}
+\tf@define{hilbertspacecurve}{3d:hilbert}{}
+\tf@define{spacelsystem}{3d:lsystem}{}
+\endinput

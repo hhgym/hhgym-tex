@@ -9,10 +9,11 @@
 -- vor (|p| < 1, Fernpunkte |p| = 1). Isometrien sind Moebius-Abbildungen der
 -- Kreisscheibe (ggf. mit Konjugation). Fuer Schnitte wird das
 -- Hyperboloid-Modell (Minkowski-Raum) benutzt. Gezeichnet wird in einem von
--- vier Modellen: poincare, klein, halfplane, hyperboloid.
+-- sechs Modellen: poincare, klein, halfplane, band, hyperboloid, hemisphere.
+-- Bibliotheken (tikz-hyperbolic-<name>.lua) ergaenzen weitere Befehle.
 
 local H = {}
-H.version = "0.1"
+H.version = "0.2"
 
 local sin, cos, sqrt, abs, exp, log = math.sin, math.cos, math.sqrt, math.abs, math.exp, math.log
 local floor, ceil, max, min, pi = math.floor, math.ceil, math.max, math.min, math.pi
@@ -61,6 +62,15 @@ local function d2u(p) -- Cayley: Kreisscheibe -> obere Halbebene
   return cdiv(cmul(I, cadd(ONE, p)), csub(ONE, p))
 end
 local function u2d(w) return cdiv(csub(w, I), cadd(w, I)) end
+local function d2b(p) -- Kreisscheibe -> Streifen |y| < pi/2: s = ln((1+z)/(1-z))
+  local a, b = cadd(ONE, p), csub(ONE, p)
+  return { 0.5 * log(max(cabs2(a), 1e-300) / max(cabs2(b), 1e-300)), carg(cmul(a, cconj(b))) }
+end
+local function b2d_(s) local w = Z.exp(s); return cdiv(csub(w, ONE), cadd(w, ONE)) end
+local function b2d(s) -- z = tanh(s/2)
+  if s[1] > 0 then return cscale(-1, b2d_({ -s[1], -s[2] })) end
+  return b2d_(s)
+end
 
 -- Minkowski-Raum
 local function mdot(a, b) return a[1] * b[1] + a[2] * b[2] - a[3] * b[3] end
@@ -226,13 +236,20 @@ end
 local warn = K.warner("tikz-hyperbolic")
 
 -- ---------------------------------------------------------------- Ansicht
--- V.map(p) -> x, y (cm) oder nil; V.depthok(p) fuer 3D (sichtbar?)
+-- V.map(p, on) -> x, y (cm) oder nil. Raeumliche Modelle (V.is3d): hyperboloid
+-- (Schale t = sqrt(1+x^2+y^2) bis t = height) und hemisphere (Halbkugel ueber
+-- der Kreisscheibe); "on" nennt dort eine Modellebene statt der Schale.
+local BIG = 40
+local function plane2d(V, P)
+  V.unit = num(P.unit) or 1
+  V.xmin, V.xmax = num(P.xmin) or -4, num(P.xmax) or 4
+end
 local function newview(P)
   local V = { model = P.model or "poincare" }
   V.R = num(P.radius) or 3
   V.unit = num(P.unit) or 1
   if V.model == "halfplane" then
-    V.xmin, V.xmax = num(P.xmin) or -4, num(P.xmax) or 4
+    plane2d(V, P)
     V.ymax = num(P.ymax) or 4
     V.box = { V.xmin * V.unit, 0, V.xmax * V.unit, V.ymax * V.unit }
     function V.map(p)
@@ -241,52 +258,166 @@ local function newview(P)
       if not w then return nil end
       return w[1] * V.unit, w[2] * V.unit
     end
+    -- Bild des Fernpunkts unendlich neben dem Randpunkt (x, y) einer Flaeche
+    function V.infinity(_, x) return x, (V.ymax + BIG) * V.unit end
+  elseif V.model == "band" then
+    plane2d(V, P)
+    V.box = { V.xmin * V.unit, -pi / 2 * V.unit, V.xmax * V.unit, pi / 2 * V.unit }
+    function V.map(p)
+      if abs(p[1]) > 0.5 and min(cabs2(csub(p, ONE)), cabs2(cadd(p, ONE))) < 1e-20 then return nil end
+      local s = d2b(p)
+      return s[1] * V.unit, s[2] * V.unit
+    end
+    function V.infinity(p, _, y) return (p[1] > 0 and V.xmax + BIG or V.xmin - BIG) * V.unit, y end
   elseif V.model == "klein" then
     function V.map(p) local k = d2k(p); return V.R * k[1], V.R * k[2] end
-  elseif V.model == "hyperboloid" then
+  elseif V.model == "hyperboloid" or V.model == "hemisphere" then
+    local hyp = V.model == "hyperboloid"
     local az, el = num(P.view[1]) or -60, num(P.view[2]) or 20
-    V.tmax = num(P.height) or 3
-    if V.tmax < 1.2 then V.tmax = 1.2 end
-    V.rmax = sqrt((V.tmax - 1) / (V.tmax + 1)) -- Scheibenradius, der t = tmax entspricht
-    local ca, sa, ce, se = cos(az * rad), sin(az * rad), cos(el * rad), sin(el * rad)
+    V.is3d = true
+    V.R = num(P.radius) or (hyp and 1.2 or 2.4)
     V.v, V.r, V.u = View.frame(az, el)
-    V.ca, V.sa, V.ce, V.se = ca, sa, ce, se
-    V.R = num(P.radius) or 1.2
     function V.proj3(x) return V.R * vdot(x, V.r), V.R * vdot(x, V.u) end
-    V.on = "hyperboloid"
+    function V.onshell(on) return on == nil or on == V.model or on == "shell" end
+    if hyp then
+      V.tmax = max(num(P.height) or 3, 1.2)
+      V.rmax = sqrt((V.tmax - 1) / (V.tmax + 1)) -- Scheibenradius, der t = tmax entspricht
+      V.top = V.tmax
+    else V.top = 1 end
+    -- Modellebenen: Hoehe der waagerechten Ebenen, halfplane: Ebene x = -1
+    V.planeh = { klein = hyp and 1 or num(P.kleinheight) or 0, poincare = 0 }
+    V.hpw, V.hph = num(P.hpwidth) or 3, num(P.hpheight) or 3
     function V.lift(p, on)
-      on = on or V.on
-      if on == "klein" then local k = d2k(p); return { k[1], k[2], 1 }
-      elseif on == "poincare" then return { p[1], p[2], 0 } end
-      return d2h(p)
+      if on == "klein" then local k = d2k(p); return { k[1], k[2], V.planeh.klein }
+      elseif on == "poincare" then return { p[1], p[2], 0 }
+      elseif on == "halfplane" then
+        if cabs2(csub(p, ONE)) < 1e-20 then return { -1, 0, 1e6 } end
+        local w = d2u(p)
+        return { -1, -2 * w[1], 2 * w[2] }
+      end
+      if hyp then return d2h(p) end
+      local s = 1 + cabs2(p)
+      return { 2 * p[1] / s, 2 * p[2] / s, (2 - s) / s }
     end
     function V.map(p, on)
-      if (on or "hyperboloid") == "hyperboloid" and cabs2(p) > V.rmax * V.rmax * (1 + 1e-9) then return nil end
-      return V.proj3(V.lift(p, on))
+      if hyp and V.onshell(on) and cabs2(p) > V.rmax * V.rmax * (1 + 1e-9) then return nil end
+      local Q = V.lift(p, on)
+      if on == "halfplane" and (abs(Q[2]) > V.hpw + 1e-9 or Q[3] > V.hph + 1e-9) then return nil end
+      return V.proj3(Q)
     end
-    -- liegt der Hyperboloidpunkt verdeckt hinter der Flaeche?
-    function V.hidden(p)
-      local x = d2h(p)
-      if x[1] * V.v[1] + x[2] * V.v[2] - x[3] * V.v[3] >= 0 then return false end
-      if se <= 1e-6 then return true end
-      local sx = vdot(x, V.r)
-      local sy = vdot(x, V.u)
-      local b = (ce * V.tmax - sy) / se
-      local rho2 = V.tmax * V.tmax - 1
-      return sx * sx + b * b > rho2
+    -- Verdeckung: Rang des hintersten Gegenstands, der den Punkt Q verdeckt
+    -- (0 = sichtbar). V.occluders: von hinten nach vorn sortiert.
+    local v = V.v
+    local function form(a, b) return a[1] * b[1] + a[2] * b[2] + (hyp and -1 or 1) * a[3] * b[3] end
+    local vv = form(v, v)
+    -- Aussenseite der Schale dem Betrachter zugewandt?
+    function V.facing(X) return form(X, v) >= 0 end
+    local function shellok(Q, s)
+      if s <= 1e-9 then return false end
+      local z = Q[3] + s * v[3]
+      if hyp then return z > 0 and z <= V.tmax end
+      return z >= -1e-12
+    end
+    local function shellhit(Q, own)
+      local b = form(Q, v)
+      if own then -- Punkt auf der Schale: nur der zweite Schnittpunkt
+        if V.facing(Q) then return false end
+        return abs(vv) > 1e-12 and shellok(Q, -2 * b / vv)
+      end
+      local c = form(Q, Q) + (hyp and 1 or -1)
+      if abs(vv) < 1e-12 then return abs(b) > 1e-12 and shellok(Q, -c / (2 * b)) end
+      local disc = b * b - vv * c
+      if disc <= 1e-12 then return false end
+      local s = sqrt(disc)
+      return shellok(Q, (-b - s) / vv) or shellok(Q, (-b + s) / vv)
+    end
+    local function planehit(which, Q)
+      if which == "halfplane" then
+        if abs(v[1]) < 1e-9 then return false end
+        local s = (-1 - Q[1]) / v[1]
+        if s <= 1e-9 then return false end
+        local y, z = Q[2] + s * v[2], Q[3] + s * v[3]
+        return abs(y) <= V.hpw and z >= 0 and z <= V.hph
+      end
+      if abs(v[3]) < 1e-9 then return false end
+      local s = (V.planeh[which] - Q[3]) / v[3]
+      if s <= 1e-9 then return false end
+      local x, y = Q[1] + s * v[1], Q[2] + s * v[2]
+      return x * x + y * y < 1 - 1e-9
+    end
+    function V.setoccluders(planes)
+      local L = { "poincare", "klein" }
+      if V.planeh.klein < V.planeh.poincare then L = { "klein", "poincare" } end
+      local list = {}
+      for _, w in ipairs(L) do if planes[w] then list[#list + 1] = w end end
+      list[#list + 1] = "shell"
+      if v[3] < 0 then
+        local rev = {}
+        for i = #list, 1, -1 do rev[#rev + 1] = list[i] end
+        list = rev
+      end
+      if planes.halfplane then
+        if v[1] > 0 then table.insert(list, 1, "halfplane") else list[#list + 1] = "halfplane" end
+      end
+      V.occluders, V.rank = list, {}
+      for i, w in ipairs(list) do V.rank[w] = i end
+    end
+    function V.occ(Q, own)
+      for i, w in ipairs(V.occluders) do
+        if w == "shell" then if shellhit(Q, own) then return i end
+        elseif planehit(w, Q) then return i end
+      end
+      return 0
+    end
+    function V.occplanes(Q) -- nur die Ebenen (Umriss der Schale)
+      for i, w in ipairs(V.occluders) do if w ~= "shell" and planehit(w, Q) then return i end end
+      return 0
+    end
+    function V.occp(p, on) return V.occ(V.lift(p, on), V.onshell(on)) end
+    -- Rang der Ebene bzw. Schale, auf der gezeichnet wird
+    function V.rankof(on) return V.rank[V.onshell(on) and "shell" or on] end
+    V.setoccluders({})
+    -- Oeffnung der Schale (Randkreis) als Punktliste
+    function V.rim(n)
+      local rho = hyp and sqrt(V.tmax ^ 2 - 1) or 1
+      local h = hyp and V.tmax or 0
+      local t = {}
+      for j = 0, n - 1 do
+        local ph = 2 * pi * j / n
+        t[#t + 1] = { rho * cos(ph), rho * sin(ph), h }
+      end
+      return t
+    end
+    -- durch die Oeffnung sieht man die Innenseite
+    V.inside = hyp and v[3] > 1e-6 or (not hyp and v[3] < -1e-6)
+    -- Punkt der Schale in Richtung X (Ebenen durch den Ursprung bleiben Ebenen)
+    function V.topoint(X)
+      if hyp then return h2d(X) end
+      local s = 1 / sqrt(form(X, X))
+      return { s * X[1] / (1 + s * X[3]), s * X[2] / (1 + s * X[3]) }
     end
   else
     V.model = "poincare"
     function V.map(p) return V.R * p[1], V.R * p[2] end
   end
+  if not V.onshell then function V.onshell() return false end end
   return V
 end
 
 -- ---------------------------------------------------------------- Ausgabe
 local Out = {}
 Out.__index = Out
-local LAYERS = { "plane0", "plane1", "backfill", "back", "backdots", "backlabels", "surface",
-  "boundary", "fill", "front", "dots", "labels", "top" }
+local LAYERS = { "plane0", "plane1", "back", "boundary", "fill", "front", "dots", "labels", "top" }
+-- raeumlich: je Gegenstand (von hinten nach vorn) erst was er verdeckt (u), dann
+-- er selbst (p), dann die Fuellungen auf ihm (a)
+local function layers3d(n)
+  local L = { "plane0", "back" }
+  for i = 1, n do
+    for _, s in ipairs({ "u" .. i .. "fill", "u" .. i, "u" .. i .. "dots", "p" .. i, "a" .. i }) do L[#L + 1] = s end
+  end
+  for _, s in ipairs({ "boundary", "fill", "front", "dots", "labels", "top" }) do L[#L + 1] = s end
+  return L
+end
 local function newout(V)
   return setmetatable({ V = V, layers = {}, coords = {}, obst = {}, placed = {}, defs = {} }, Out)
 end
@@ -301,6 +432,11 @@ local function st(n, extra)
   return s
 end
 function Out:obstacle(x, y, w) self.obst[#self.obst + 1] = { x, y, w } end
+local function path(b, xk, yk)
+  local t = {}
+  for i, q in ipairs(b) do t[i] = "(" .. fmt(q[xk or "x"]) .. "," .. fmt(q[yk or "y"]) .. ")" end
+  return table.concat(t, "--")
+end
 
 -- adaptive Abtastung einer Kurve f: [t0,t1] -> Scheibenpunkt
 -- liefert Liste { {p=, x=, y=} } (x,y = nil, falls nicht abbildbar)
@@ -317,18 +453,19 @@ function Out:sample(f, t0, t1, o)
   local maxlen = o.maxlen or 0.25
   local maxdepth = o.maxdepth or 13
   local n0 = o.n or 8
+  if self.coarse then n0, tol, maxlen = min(o.n or 2, 6), max(tol, 0.015), 0.6 end
   local box = V.box
   local function outside(a, b)
     if not box then return false end
     if not (a.x and b.x) then return false end
     return (a.x < box[1] and b.x < box[1]) or (a.x > box[3] and b.x > box[3]) or
-      (a.y > box[4] + 2 and b.y > box[4] + 2)
+      (a.y > box[4] + 2 and b.y > box[4] + 2) or (a.y < box[2] and b.y < box[2])
   end
   local res = {}
   local function rec(a, b, depth)
     local m = evalpt(V, f, (a.t + b.t) / 2, on)
     local split = false
-    if depth < maxdepth then
+    if depth < maxdepth or (depth < 30 and box and (a.x ~= nil) ~= (b.x ~= nil)) then
       if not (a.x and b.x and m.x) then
         split = (a.x ~= nil) ~= (b.x ~= nil) or (m.x ~= nil)
       elseif not (outside(a, m) and outside(m, b)) then
@@ -398,84 +535,118 @@ local function splitnil(pts)
   return runs
 end
 
+-- Lauf an den Stellen teilen, an denen sich der Rang der Verdeckung aendert;
+-- point(t) liefert den Abtastpunkt, occ(q) seinen Rang
+local function splitrank(run, point, occ)
+  local pieces, cur, ch = {}, nil, nil
+  local prev
+  for _, q in ipairs(run) do
+    local h = occ(q)
+    if not cur then cur, ch = { q }, h
+    elseif h == ch then cur[#cur + 1] = q
+    else
+      local lo, hi = prev.t, q.t
+      local ql, qh = prev, q
+      for _ = 1, 24 do
+        local m = point((lo + hi) / 2)
+        if not m.x then break end
+        if occ(m) == ch then lo, ql = m.t, m else hi, qh = m.t, m end
+      end
+      cur[#cur + 1] = ql
+      pieces[#pieces + 1] = { rank = ch, pts = cur }
+      cur, ch = { qh }, h
+      if qh ~= q then cur[2] = q end
+    end
+    prev = q
+  end
+  if cur then pieces[#pieces + 1] = { rank = ch, pts = cur } end
+  -- winzige Stuecke (Rundung an Umriss und Rand) dem Nachbarn zuschlagen
+  local res = {}
+  for _, pc in ipairs(pieces) do
+    local len = 0
+    for i = 2, #pc.pts do
+      len = len + abs(pc.pts[i].x - pc.pts[i - 1].x) + abs(pc.pts[i].y - pc.pts[i - 1].y)
+    end
+    local last = res[#res]
+    if last and (len < 0.01 or last.rank == pc.rank) then
+      for i = 1, #pc.pts do last.pts[#last.pts + 1] = pc.pts[i] end
+    elseif #pc.pts > 0 then res[#res + 1] = pc end
+  end
+  return res
+end
+-- Stuecke ausgeben; o wie bei Out:curve
+function Out:pieces(pieces, o, closed)
+  for _, pc in ipairs(pieces) do
+    local hidden = pc.rank > 0
+    if #pc.pts > 1 and not (hidden and o.back == false) then
+      for i, q in ipairs(pc.pts) do
+        if i % 2 == 1 then self:obstacle(q.x, q.y, (hidden and 0.25 or 1) * (o.weight or 1)) end
+      end
+      local stl = o.base and (o.base .. "," .. st(o.style)) or st(o.style)
+      if hidden then stl = stl .. ",hyp back" end
+      self:add(hidden and ("u" .. pc.rank) or o.layer or "front",
+        "\\draw[" .. stl .. "] " .. path(pc.pts) .. (closed and #pieces == 1 and "--cycle" or "") ..
+        ((o.node and pc == pieces[#pieces]) and (" " .. o.node) or "") .. ";")
+    end
+  end
+end
+-- Raumkurve F: [0,1] -> {x,y,z} mit Verdeckung; o.n Schritte, o.own: auf der Schale
+function Out:curve3(F, o)
+  local V = self.V
+  local function point(t)
+    local Q = F(t)
+    local x, y = V.proj3(Q)
+    return { t = t, x = x, y = y, Q = Q }
+  end
+  local run = {}
+  local n = o.n or 60
+  for i = 0, n do run[#run + 1] = point(i / n) end
+  local pcs = splitrank(run, point, function(q)
+    if o.occ == false then return V.occplanes(q.Q) end
+    return V.occ(q.Q, o.own)
+  end)
+  if o.straight then -- gerade Strecken: nur Anfang und Ende jedes Stuecks
+    for _, pc in ipairs(pcs) do pc.pts = { pc.pts[1], pc.pts[#pc.pts] } end
+  end
+  self:pieces(pcs, o)
+end
+
 -- Kurve zeichnen; o = { style=, layer=, back=, weight=, on=, closed= }
 function Out:curve(f, t0, t1, o)
   local V = self.V
   local pts = self:sample(f, t0, t1, o)
   local runs
   if V.box then runs = cliprect(pts, V.box)
-  elseif V.model == "hyperboloid" then
-    -- am Rand t = tmax kappen: nicht abbildbare Punkte durch Randpunkte ersetzen
+  elseif V.is3d then
+    -- nicht abbildbare Teile abschneiden: Randpunkte durch Bisektion
+    local function edge(good, bad)
+      local lo, hi = good, bad
+      for _ = 1, 30 do
+        local mid = (lo + hi) / 2
+        if V.map(f(mid), o.on) then lo = mid else hi = mid end
+      end
+      return evalpt(V, f, lo, o.on)
+    end
     runs = {}
     local cur
     for i, q in ipairs(pts) do
       if q.x then
-        if not cur then
-          cur = {}
-          if i > 1 then -- Eintrittspunkt
-            local a = pts[i - 1]
-            local lo, hi = a.t, q.t
-            for _ = 1, 30 do
-              local mid = (lo + hi) / 2
-              if V.map(f(mid), o.on) then hi = mid else lo = mid end
-            end
-            cur[1] = evalpt(V, f, hi, o.on)
-          end
-        end
+        if not cur then cur = {}; if i > 1 then cur[1] = edge(q.t, pts[i - 1].t) end end
         cur[#cur + 1] = q
-      else
-        if cur then
-          local a = pts[i - 1]
-          local lo, hi = a.t, q.t
-          for _ = 1, 30 do
-            local mid = (lo + hi) / 2
-            if V.map(f(mid), o.on) then lo = mid else hi = mid end
-          end
-          cur[#cur + 1] = evalpt(V, f, lo, o.on)
-          if #cur > 1 then runs[#runs + 1] = cur end
-          cur = nil
-        end
+      elseif cur then
+        cur[#cur + 1] = edge(pts[i - 1].t, q.t)
+        if #cur > 1 then runs[#runs + 1] = cur end
+        cur = nil
       end
     end
     if cur and #cur > 1 then runs[#runs + 1] = cur end
   else runs = splitnil(pts) end
   local closed = o.closed and #runs == 1 and #runs[1] == #pts
   for _, run in ipairs(runs) do
-    -- 3D: vorne/hinten trennen
-    local pieces = { { hidden = false, pts = run } }
-    if V.model == "hyperboloid" and (o.on or "hyperboloid") == "hyperboloid" then
-      pieces = {}
-      local cur, ch = nil, nil
-      for _, q in ipairs(run) do
-        local h = V.hidden(q.p)
-        if h ~= ch then
-          if cur and #cur > 0 then
-            local last = cur[#cur]
-            pieces[#pieces + 1] = { hidden = ch, pts = cur }
-            cur = { last }
-          else cur = {} end
-          ch = h
-        end
-        cur[#cur + 1] = q
-      end
-      if cur and #cur > 1 then pieces[#pieces + 1] = { hidden = ch, pts = cur } end
-      closed = false
-    end
-    for _, pc in ipairs(pieces) do
-      if #pc.pts > 1 and not (pc.hidden and o.back == false) then
-        local b = {}
-        for i, q in ipairs(pc.pts) do
-          b[#b + 1] = "(" .. fmt(q.x) .. "," .. fmt(q.y) .. ")"
-          if i % 2 == 1 then self:obstacle(q.x, q.y, (pc.hidden and 0.25 or 1) * (o.weight or 1)) end
-        end
-        local stl = st(o.style)
-        local layer = o.layer or "front"
-        if pc.hidden then stl = (stl ~= "" and stl .. "," or "") .. "hyp back"; layer = "back" end
-        if o.on == "poincare" and V.model == "hyperboloid" then layer = o.layer or "plane0" end
-        self:add(layer, "\\draw[" .. stl .. "] " .. table.concat(b, "--") ..
-          ((closed and run == runs[1]) and "--cycle" or "") .. ";")
-      end
-    end
+    if V.is3d then
+      self:pieces(splitrank(run, function(t) return evalpt(V, f, t, o.on) end,
+        function(q) return V.occp(q.p, o.on) end), o, closed)
+    else self:pieces({ { rank = 0, pts = run } }, o, closed) end
   end
 end
 
@@ -492,15 +663,92 @@ local function clippoly(poly, inside, inter)
   end
   return res
 end
+-- Teil eines Rings (Scheibenpunkte) mit side(X) >= 0; side ist linear in den
+-- Schalenkoordinaten X, neue Kanten folgen der Ebene durch den Ursprung
+local function halfring(V, ring, side)
+  local res, first = {}, nil
+  local n = #ring
+  local out -- Austrittspunkt, von dem aus die neue Kante weiterlaeuft
+  local function arc(A, B)
+    for k = 1, 7 do
+      local t = k / 8
+      local X = vlin(1 - t, A, t, B)
+      if vdot(X, X) > 1e-9 then res[#res + 1] = V.topoint(X) end
+    end
+  end
+  for i = 1, n do
+    local a, b = ring[i], ring[i % n + 1]
+    local A, B = V.lift(a), V.lift(b)
+    local fa, fb = side(A), side(B)
+    if fa >= 0 then res[#res + 1] = a end
+    if (fa >= 0) ~= (fb >= 0) then
+      local X = vlin(fb / (fb - fa), A, -fa / (fb - fa), B)
+      local p = V.topoint(X)
+      X = V.lift(p)
+      if fa >= 0 then res[#res + 1] = p; out = X
+      else
+        if out then arc(out, X) else first = X end
+        res[#res + 1] = p; out = nil
+      end
+    end
+  end
+  if out and first then arc(out, first) end
+  return res
+end
+-- Fuellung auf der Schale: Aussenseite, durch die Oeffnung sichtbare und
+-- verdeckte Innenseite getrennt
+function Out:fillshell(dp, style, o)
+  local V = self.V
+  local r = V.rankof(nil)
+  local sgn = V.model == "hyperboloid" and -1 or 1
+  local function side(X) return X[1] * V.v[1] + X[2] * V.v[2] + sgn * X[3] * V.v[3] end
+  local function image(ring)
+    local t = {}
+    for _, p in ipairs(ring) do local x, y = V.proj3(V.lift(p)); t[#t + 1] = { x = x, y = y } end
+    return path(t) .. "--cycle"
+  end
+  local front, inner = dp, {}
+  local nin = 0
+  for _, p in ipairs(dp) do if side(V.lift(p)) < 0 then nin = nin + 1 end end
+  if nin == #dp then front, inner = {}, dp
+  elseif nin > 0 then
+    front = halfring(V, dp, side)
+    inner = halfring(V, dp, function(X) return -side(X) end)
+  end
+  if #front > 2 then self:add(o.layer or ("a" .. r), "\\fill[" .. st(style) .. "] " .. image(front) .. ";") end
+  if #inner > 2 then
+    local vis = 0
+    if V.inside then
+      for _, p in ipairs(inner) do if V.occp(p) ~= r then vis = vis + 1 end end
+    end
+    local img = image(inner)
+    local back = "\\fill[" .. st(style) .. ",hyp back fill] " .. img .. ";"
+    if vis == 0 then
+      if o.back ~= false then self:add("u" .. r .. "fill", back) end
+    elseif vis == #inner then self:add(o.layer or ("a" .. r), "\\fill[" .. st(style) .. "] " .. img .. ";")
+    else
+      self:add(o.layer or ("a" .. r), "\\begin{scope}\\hyp@clipin{\\hyp@rim}\\fill[" .. st(style) .. "] " .. img .. ";\\end{scope}")
+      if o.back ~= false then
+        self:add("u" .. r .. "fill", "\\begin{scope}\\hyp@clipout{\\hyp@rim}" .. back .. "\\end{scope}")
+      end
+      self.needrim = true
+    end
+  end
+end
 function Out:fillring(ring, style, o)
   -- ring: Liste von Abtastpunkten {p,x,y}
   local V = self.V
   o = o or {}
   local pts = {}
   if V.box then
-    for _, q in ipairs(ring) do
-      if not q.x then return end
-      pts[#pts + 1] = { q.x, q.y }
+    local n = #ring
+    for i, q in ipairs(ring) do
+      if q.x then pts[#pts + 1] = { q.x, q.y }
+      else -- Ecke im Unendlichen: auf beiden Seiten weit nach aussen
+        for _, nb in ipairs({ ring[(i - 2) % n + 1], ring[i % n + 1] }) do
+          if nb.x then pts[#pts + 1] = { V.infinity(q.p, nb.x, nb.y) } end
+        end
+      end
     end
     local bx = V.box
     local edges = {
@@ -515,45 +763,44 @@ function Out:fillring(ring, style, o)
       end)
       if #pts < 3 then return end
     end
-  elseif V.model == "hyperboloid" and (o.on or "hyperboloid") == "hyperboloid" then
-    -- in der Scheibe an |p| <= rmax abschneiden, dann anheben
+  elseif V.is3d and V.onshell(o.on) then
     local dp = {}
     for _, q in ipairs(ring) do dp[#dp + 1] = q.p end
-    local N = 96
-    local rr = V.rmax * cos(pi / N) -- innen anliegendes Vieleck
-    for k = 0, N - 1 do
-      local nx, ny = cos(2 * pi * (k + 0.5) / N), sin(2 * pi * (k + 0.5) / N)
-      dp = clippoly(dp, function(a) return a[1] * nx + a[2] * ny <= rr end, function(a, b)
-        local fa, fb = a[1] * nx + a[2] * ny - rr, b[1] * nx + b[2] * ny - rr
-        local t = fa / (fa - fb)
-        return { a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2]) }
-      end)
-      if #dp < 3 then return end
+    if V.rmax then -- in der Scheibe an |p| <= rmax abschneiden, dann anheben
+      local far = false
+      for _, p in ipairs(dp) do if cabs2(p) > V.rmax * V.rmax then far = true break end end
+      if far then
+        local N = 96
+        local rr = V.rmax * cos(pi / N) -- innen anliegendes Vieleck
+        for k = 0, N - 1 do
+          local nx, ny = cos(2 * pi * (k + 0.5) / N), sin(2 * pi * (k + 0.5) / N)
+          dp = clippoly(dp, function(a) return a[1] * nx + a[2] * ny <= rr end, function(a, b)
+            local fa, fb = a[1] * nx + a[2] * ny - rr, b[1] * nx + b[2] * ny - rr
+            local t = fa / (fa - fb)
+            return { a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2]) }
+          end)
+          if #dp < 3 then return end
+        end
+      end
     end
-    local hid = 0
-    for _, p in ipairs(dp) do
-      local x, y = V.proj3(V.lift(p, "hyperboloid"))
-      pts[#pts + 1] = { x, y }
-      if V.hidden(p) then hid = hid + 1 end
-    end
-    if hid > #dp / 2 then
-      if o.back == false then return end
-      self:add("backfill", "\\fill[" .. st(style) .. ",hyp back fill] " ..
-        table.concat((function() local b = {} for _, q in ipairs(pts) do b[#b + 1] = "(" .. fmt(q[1]) .. "," .. fmt(q[2]) .. ")" end return b end)(), "--") .. "--cycle;")
-      return
-    end
+    return self:fillshell(dp, style, o)
   else
     for _, q in ipairs(ring) do
-      if not q.x then return end
-      pts[#pts + 1] = { q.x, q.y }
+      local x, y = q.x, q.y
+      if not x then
+        if o.on ~= "halfplane" then return end
+        -- Halbebene neben der Halbkugel: am Rand der gezeigten Tafel abschneiden
+        local Q = V.lift(q.p, "halfplane")
+        x, y = V.proj3({ -1, max(-50, min(50, Q[2])), min(50, Q[3]) })
+      end
+      pts[#pts + 1] = { x, y }
     end
   end
   if #pts < 3 then return end
-  local b = {}
-  for _, q in ipairs(pts) do b[#b + 1] = "(" .. fmt(q[1]) .. "," .. fmt(q[2]) .. ")" end
-  local layer = o.layer or "fill"
-  if o.on == "poincare" and V.model == "hyperboloid" then layer = "plane0" end
-  self:add(layer, "\\fill[" .. st(style) .. "] " .. table.concat(b, "--") .. "--cycle;")
+  local s = "\\fill[" .. st(style) .. "] " .. path(pts, 1, 2) .. "--cycle;"
+  if o.on == "halfplane" and V.is3d then s = "\\begin{scope}\\hyp@clipin{\\hyp@board}" .. s .. "\\end{scope}"; self.needboard = true end
+  local r = V.is3d and V.rankof(o.on)
+  self:add(o.layer or (r and "a" .. r) or (V.is3d and "plane0") or "fill", s)
 end
 
 -- ---------------------------------------------------------------- Kurven als Funktionen
@@ -593,6 +840,23 @@ local function fhyper(u, v, d)
     local tr = mob(ONE, C(tt), C(tt), ONE)
     return apply(g, apply(tr, C(0, h)))
   end
+end
+
+-- glatte Kurve durch Punkte: Catmull-Rom auf dem Hyperboloid (vertraegt sich mit
+-- allen Isometrien); Parameter 0..n
+local function fsmooth(list, closed)
+  local n = #list
+  local X = {}
+  for i, p in ipairs(list) do X[i] = hv(isideal(p) and cscale(1 - 1e-7, p) or p) end
+  local function at(i) if closed then return X[(i - 1) % n + 1] end return X[max(1, min(n, i))] end
+  return function(t)
+    local i = min(floor(t), (closed and n or n - 1) - 1)
+    local s = t - i
+    local a, b, c, d = at(i), at(i + 1), at(i + 2), at(i + 3)
+    local x = vlin(-0.5 * s + s ^ 2 - 0.5 * s ^ 3, a, 1 - 2.5 * s ^ 2 + 1.5 * s ^ 3, b)
+    local y = vlin(0.5 * s + 2 * s ^ 2 - 1.5 * s ^ 3, c, -0.5 * s ^ 2 + 0.5 * s ^ 3, d)
+    return h2d(vlin(1, x, 1, y))
+  end, closed and n or n - 1
 end
 
 -- ---------------------------------------------------------------- Beschriftung
@@ -641,7 +905,7 @@ function Out:labelxy(x, y, o, hidden, pref0)
   self.placed[#self.placed + 1] = { cx - L.w / 2, cx + L.w / 2, cy - L.h / 2, cy + L.h / 2 }
   local stl = "hyp label," .. st(o.style)
   if hidden then stl = stl .. ",hyp back label" end
-  self:add(hidden and "backlabels" or "labels",
+  self:add("labels",
     "\\node[" .. stl .. ",anchor=center] at (" .. fmt(cx) .. "," .. fmt(cy) .. ") {\\hyp@T{" .. o.text .. "}};")
 end
 
@@ -650,7 +914,20 @@ function Out:write(file, hash)
   f:write("\\hhgymcachedhash{" .. hash .. "}%\n")
   for _, d in ipairs(self.defs) do f:write(d, "\n") end
   for _, c in ipairs(self.coords) do f:write(c, "\n") end
-  for _, name in ipairs(LAYERS) do
+  local V = self.V
+  if self.needrim then
+    local b = {}
+    for _, Q in ipairs(V.rim(120)) do b[#b + 1] = { V.proj3(Q) } end
+    f:write("\\def\\hyp@rim{" .. path(b, 1, 2) .. "--cycle}%\n")
+  end
+  if self.needboard then
+    local b = {}
+    for _, q in ipairs({ { -1, 0 }, { 1, 0 }, { 1, 1 }, { -1, 1 } }) do
+      b[#b + 1] = { V.proj3({ -1, q[1] * V.hpw, q[2] * V.hph }) }
+    end
+    f:write("\\def\\hyp@board{" .. path(b, 1, 2) .. "--cycle}%\n")
+  end
+  for _, name in ipairs(V.is3d and layers3d(#V.occluders) or LAYERS) do
     for _, s in ipairs(self.layers[name] or {}) do f:write(s, "\n") end
   end
   f:write("\\endinput\n")
@@ -658,8 +935,46 @@ function Out:write(file, hash)
 end
 
 -- ---------------------------------------------------------------- Parkettierung
+-- Schluessel eines Scheibenpunkts (gerundet, ohne -0)
+local function key(z) return floor(z[1] * 1e6 + 0.5) .. ":" .. floor(z[2] * 1e6 + 0.5) end
+local function normmob(g) -- Determinante auf 1 bringen (gegen Rundungsdrift)
+  local d = csub(cmul(g[1], g[4]), cmul(g[2], g[3]))
+  local s = Z.sqrt(d)
+  return mob(cdiv(g[1], s), cdiv(g[2], s), cdiv(g[3], s), cdiv(g[4], s), g[5])
+end
+-- Gruppenelemente der Reihe nach aufzaehlen (Breitensuche). gens: Erzeugende,
+-- c: Punkt, dessen Bilder die Kacheln unterscheiden; o.depth: Zahl der Schritte
+-- oder nil (bis zur Bildaufloesung), o.keep(g, bild von c) begrenzt die Suche,
+-- o.max: Hoechstzahl. Ergebnis: Liste {g=, level=, c=, key=}, Tabelle key->Eintrag
+local function enumerate(gens, c, o)
+  local first = { g = IDENT, level = 0, c = c, key = key(c) }
+  local list, seen = { first }, { [first.key] = first }
+  local dropped = {}
+  local i, full = 1, false
+  while i <= #list and not full do
+    local e = list[i]
+    if e.level < (o.depth or 200) then
+      for k = 1, #gens do
+        local g = compose(e.g, gens[k])
+        local z = apply(g, c)
+        local kk = key(z)
+        if not seen[kk] and not dropped[kk] then
+          if #list >= o.max then full = true break end
+          if o.keep and not o.keep(g, z) then dropped[kk] = true
+          else
+            local ne = { g = normmob(g), level = e.level + 1, c = z, key = kk }
+            seen[kk] = ne
+            list[#list + 1] = ne
+          end
+        end
+      end
+    end
+    i = i + 1
+  end
+  return list, seen, full
+end
 -- regelmaessige Parkettierung {p,q}: p-Ecke, q an jeder Ecke
-local function tiling(p, q, o)
+local function tiling(p, q, o, keep)
   if 1 / p + 1 / q >= 0.5 - 1e-12 then
     error("{" .. p .. "," .. q .. "} ist nicht hyperbolisch (1/p + 1/q < 1/2 noetig)")
   end
@@ -676,35 +991,33 @@ local function tiling(p, q, o)
     if o.type == "midpoint" then gens[k] = rotation(mids[k], pi)
     else gens[k] = reflection(verts[k], verts[k % p + 1]) end
   end
-  local depth = num(o.depth) or 4
   local minsize = num(o.minsize) or 0
-  local maxn = num(o.max) or 20000
-  local list = { { g = IDENT, level = 0 } }
-  local seen = { ["0:0"] = true }
-  local function key(z) return string.format("%.6f:%.6f", z[1], z[2]) end
-  local frontier = { list[1] }
-  for lev = 1, depth do
-    local nf = {}
-    for _, e in ipairs(frontier) do
-      for k = 1, p do
-        local g = compose(e.g, gens[k])
-        local c = apply(g, ZERO)
-        local kk = key(c)
-        if not seen[kk] and #list < maxn then
-          seen[kk] = true
-          local ne = { g = g, level = lev }
-          -- Groesse pruefen (euklidisch in der Scheibe)
-          local size = 1 - cabs(c)
-          if size * 2 >= minsize then
-            list[#list + 1] = ne
-            nf[#nf + 1] = ne
-          end
-        end
-      end
+  local auto = o.depth == "auto"
+  local list, seen, full = enumerate(gens, ZERO, { depth = not auto and (num(o.depth) or 4) or nil,
+    max = num(o.max) or 20000,
+    keep = function(g, c)
+      if (1 - cabs(c)) * 2 < minsize then return false end
+      return not auto or keep(c, verts, g)
+    end })
+  if full then warn("Parkettierung nach " .. #list .. " Kacheln abgebrochen (max tiles)") end
+  return list, verts, mids, gens, seen
+end
+-- Nachbarfaerbung: jede Kachel erhaelt die kleinste Farbe 1..n, die kein schon
+-- gefaerbter Nachbar hat
+local function neighbourcolors(list, seen, gens, n)
+  local more = 0
+  for _, e in ipairs(list) do
+    local used = {}
+    for k = 1, #gens do
+      local nb = seen[key(apply(compose(e.g, gens[k]), list[1].c))]
+      if nb and nb.color then used[nb.color] = true end
     end
-    frontier = nf
+    local c = 1
+    while used[c] do c = c + 1 end
+    if c > n then more = max(more, c) end
+    e.color = (c - 1) % max(n, 1) + 1
   end
-  return list, verts, mids
+  if more > 0 and n > 0 then warn("Nachbarn teilweise gleich gefaerbt: " .. more .. " Farben waeren noetig") end
 end
 
 local function polyarea(list)
@@ -734,29 +1047,46 @@ H.polyarea = polyarea
 function H.run(P)
   local V = newview(P)
   local out = newout(V)
+  local S = { H = H, V = V, out = out, P = P, g = nil } -- g: aktuelle Abbildung (Motive)
   local pts = {}
+  S.pts = pts
   local digits = num(P.digits) or 2
 
+  -- Punkt nach Namen; in Motiven das Bild unter S.g. Pole von Geraden liegen
+  -- ausserhalb der Ebene und stehen als { pole = true, u =, v = } (Fernpunkte
+  -- der Geraden) in pts; nur getpole nimmt sie an.
   local function getp(name, op)
     local p = pts[name]
-    if not p then warn("Punkt '" .. tostring(name) .. "' unbekannt (" .. (op or "?") .. ")") end
+    if not p then warn("Punkt '" .. tostring(name) .. "' unbekannt (" .. (op or "?") .. ")"); return nil end
+    if p.pole then
+      warn("'" .. name .. "' ist der Pol einer Geraden, kein Punkt der Ebene (" .. (op or "?") .. ")")
+      return nil
+    end
+    if S.g then p = apply(S.g, p) end
     return p
+  end
+  local function getpole(name)
+    local p = pts[name]
+    if not (p and p.pole) then warn("'" .. tostring(name) .. "' ist kein Pol (geoPole)"); return nil end
+    if S.g then return apply(S.g, p.u), apply(S.g, p.v) end
+    return p.u, p.v
   end
   local function interior(name, op)
     local p = getp(name, op)
     if p and isideal(p) then warn("Punkt '" .. name .. "' ist ein Fernpunkt (" .. (op or "?") .. ")"); return nil end
     return p
   end
+  local function setraw(name, s, raw)
+    out.defs[#out.defs + 1] = "\\expandafter\\gdef\\csname geo@val@" .. name .. "\\endcsname{" .. s .. "}%"
+    out.defs[#out.defs + 1] = "\\expandafter\\gdef\\csname geo@raw@" .. name .. "\\endcsname{" .. (raw or s) .. "}%"
+  end
   local function setval(name, v)
-    local r
-    if v == INF then r = "\\infty" else r = string.format("%." .. digits .. "f", v) end
-    out.defs[#out.defs + 1] = "\\expandafter\\gdef\\csname geo@val@" .. name .. "\\endcsname{" .. r .. "}%"
-    out.defs[#out.defs + 1] = "\\expandafter\\gdef\\csname geo@raw@" .. name .. "\\endcsname{" ..
-      (v == INF and "16000" or string.format("%.10g", v)) .. "}%"
+    setraw(name, v == INF and "\\infty" or string.format("%." .. digits .. "f", v),
+      v == INF and "16000" or string.format("%.10g", v))
   end
   local function copts(o)
     return { style = o.style, layer = o.layer, back = (o.back == nil) and P.hidden or o.back,
-      weight = o.weight and num(o.weight), on = o.on }
+      weight = o.weight and num(o.weight) or (S.g and 0.05 or nil), on = o.on }
   end
   local function setpt(name, p)
     if not p then return end
@@ -767,10 +1097,38 @@ function H.run(P)
     end
     pts[name] = p
   end
+  -- Koordinaten (x, y) im Modell m -> Scheibenpunkt
+  local function frommodel(x, y, m, name)
+    m = m or P.input or V.model
+    if m == "polar" then return cscale(tanh(x / 2), cexpi(y * rad))
+    elseif m == "klein" or m == "hemisphere" then return k2d({ x, y })
+    elseif m == "halfplane" then
+      if y < 0 then warn("Punkt '" .. (name or "") .. "': y < 0 in der Halbebene") end
+      return u2d({ x, max(y, 0) })
+    elseif m == "band" then
+      if abs(y) > pi / 2 then warn("Punkt '" .. (name or "") .. "': |y| > pi/2 im Streifen") end
+      return b2d({ x, max(-pi / 2, min(pi / 2, y)) })
+    elseif m == "hyperboloid" then return h2d({ x, y, sqrt(1 + x * x + y * y) }) end
+    return { x, y }
+  end
+  -- Punktliste "(x,y) (A) ...": Koordinaten im Modell m oder Namen
+  local function ptlist(s, m)
+    local t = {}
+    for w in tostring(s):gmatch("%b()") do
+      local parts = K.splittop(w:sub(2, -2), ",")
+      local p
+      if #parts == 2 then
+        p = frommodel(num(parts[1]), num(parts[2]), m)
+        if S.g then p = apply(S.g, p) end
+      else p = getp(K.trim(parts[1]), "Punktliste") end
+      if p then t[#t + 1] = p end
+    end
+    return t
+  end
   -- Massstab cm pro hyperbolische Laengeneinheit bei p
   local function localscale(p, on)
     local x0, y0 = V.map(p, on)
-    if not x0 then return 1 end
+    if not x0 then return nil end
     local g = Tinv(p)
     local d = 1e-4
     local s = 0
@@ -778,132 +1136,158 @@ function H.run(P)
       local x1, y1 = V.map(apply(g, cscale(tanh(d / 2), cexpi(ph))), on)
       if x1 then s = max(s, sqrt((x1 - x0) ^ 2 + (y1 - y0) ^ 2) / d) end
     end
-    return s > 0 and s or 1
+    return s > 0 and s or nil
+  end
+  -- Suche bis zur Bildaufloesung: Kachel mit Mitte c, Ecken corners (vor der
+  -- Abbildung g) behalten, wenn sie im Bild liegt und mindestens res cm misst
+  local function keepfun(res, on)
+    return function(c, corners, g)
+      local seen, x0, x1, y0, y1 = false, 1e9, -1e9, 1e9, -1e9
+      local function look(p)
+        local x, y = V.map(p, on)
+        if x then
+          seen = true
+          x0, x1, y0, y1 = min(x0, x), max(x1, x), min(y0, y), max(y1, y)
+        end
+      end
+      look(c)
+      for _, q in ipairs(corners) do look(apply(g, q)) end
+      if V.rmax and V.onshell(on) then -- Schale: Kachel reicht unter den Rand?
+        if isideal(c) then return seen end
+        local w = 0
+        for _, q in ipairs(corners) do if not isideal(q) then w = max(w, dist(c, apply(g, q))) end end
+        return dist(ZERO, c) - w < acosh(V.tmax)
+      end
+      if not seen then return false end
+      if V.box then
+        local m = 0.3 * max(x1 - x0, y1 - y0)
+        if x1 + m < V.box[1] or x0 - m > V.box[3] or y1 + m < V.box[2] or y0 - m > V.box[4] then return false end
+      end
+      local s = localscale(c, on)
+      if s and not isideal(c) then
+        local w = INF
+        for _, q in ipairs(corners) do w = min(w, dist(c, apply(g, q))) end
+        if w == INF then w = 1 end
+        return 2 * s * w >= res
+      end
+      return max(x1 - x0, y1 - y0) >= res
+    end
   end
 
+  local function surface3d(o) -- Schale mit Umriss und Rand
+    local hyp = V.model == "hyperboloid"
+    local cloud = {}
+    local N, M = 72, 16
+    for i = 0, M do
+      local rr = hyp and sinh(acosh(V.tmax) * i / M) or sin(pi / 2 * i / M)
+      local zz = hyp and sqrt(1 + rr * rr) or sqrt(max(0, 1 - rr * rr))
+      for j = 0, N - 1 do
+        local ph = 2 * pi * j / N
+        local sx, sy = V.proj3({ rr * cos(ph), rr * sin(ph), zz })
+        cloud[#cloud + 1] = { sx, sy }
+      end
+    end
+    table.sort(cloud, function(a, b) return a[1] < b[1] or (a[1] == b[1] and a[2] < b[2]) end)
+    local function crossz(o_, a, b) return (a[1] - o_[1]) * (b[2] - o_[2]) - (a[2] - o_[2]) * (b[1] - o_[1]) end
+    local lower, upper = {}, {}
+    for _, pnt in ipairs(cloud) do
+      while #lower >= 2 and crossz(lower[#lower - 1], lower[#lower], pnt) <= 0 do lower[#lower] = nil end
+      lower[#lower + 1] = pnt
+    end
+    for i = #cloud, 1, -1 do
+      local pnt = cloud[i]
+      while #upper >= 2 and crossz(upper[#upper - 1], upper[#upper], pnt) <= 0 do upper[#upper] = nil end
+      upper[#upper + 1] = pnt
+    end
+    local hull = {}
+    for i = 1, #lower - 1 do hull[#hull + 1] = lower[i] end
+    for i = 1, #upper - 1 do hull[#hull + 1] = upper[i] end
+    local lay = "p" .. V.rankof(nil)
+    if o.fill ~= false then
+      local s = path(hull, 1, 2) .. "--cycle"
+      if V.inside then
+        out.needrim = true
+        out:add(lay, "\\path[hyp surface," .. st(o.style) .. ",even odd rule] " .. s .. " \\hyp@rim;")
+        out:add(lay, "\\path[hyp surface," .. st(o.style) .. ",hyp surface inside] \\hyp@rim;")
+      else out:add(lay, "\\path[hyp surface," .. st(o.style) .. "] " .. s .. ";") end
+    end
+    local bo = { base = "hyp boundary", layer = "boundary", own = true, back = P.hidden, n = 120, weight = 0.3 }
+    local rim = V.rim(121)
+    out:curve3(function(t)
+      local ph = 2 * pi * t
+      return { rim[1][1] * cos(ph), rim[1][1] * sin(ph), rim[1][3] }
+    end, bo)
+    -- Umriss: Punkte mit x*v1 + y*v2 -+ z*v3 = 0, dort beruehrt der Sehstrahl die Schale
+    local rv = sqrt(V.v[1] ^ 2 + V.v[2] ^ 2)
+    if rv > 1e-6 then
+      local al = atan2(V.v[2], V.v[1])
+      local n1 = { -sin(al), cos(al), 0 }
+      if hyp then
+        if abs(V.v[3]) < rv then -- hoechster Winkel, bis zu dem der Umriss reicht
+          local n2 = { cos(al) * V.v[3], sin(al) * V.v[3], rv }
+          local nn = sqrt(rv * rv - V.v[3] ^ 2)
+          for i = 1, 3 do n2[i] = n2[i] / nn end
+          local um = acosh(max(1, V.tmax / n2[3]))
+          bo.occ = false
+          out:curve3(function(t)
+            local u = um * (2 * t - 1)
+            return vlin(sinh(u), n1, cosh(u), n2)
+          end, bo)
+        end
+      else
+        local sg = V.v[3] >= 0 and 1 or -1
+        local n2 = { -cos(al) * V.v[3] * sg, -sin(al) * V.v[3] * sg, rv }
+        bo.occ = false
+        out:curve3(function(t) return vlin(cos(pi * t), n1, sin(pi * t), n2) end, bo)
+      end
+    end
+  end
   -- Rand des Modells
   local function boundary(o)
-    if V.model == "poincare" or V.model == "klein" then
+    if V.is3d then surface3d(o)
+    elseif V.box then
+      local b = V.box
+      if o.fill ~= false then
+        out:add("plane0", "\\path[hyp plane," .. st(o.style) .. "] (" .. fmt(b[1]) .. "," .. fmt(b[2]) .. ") rectangle (" ..
+          fmt(b[3]) .. "," .. fmt(b[4]) .. ");")
+      end
+      for _, y in ipairs(V.model == "band" and { b[2], b[4] } or { 0 }) do
+        out:add("boundary", "\\draw[hyp boundary] (" .. fmt(b[1]) .. "," .. fmt(y) .. ") -- (" .. fmt(b[3]) .. "," .. fmt(y) .. ");")
+      end
+    else
       if o.fill ~= false then
         out:add("plane0", "\\path[hyp plane," .. st(o.style) .. "] (0,0) circle[radius=" .. fmt(V.R) .. "];")
       end
       out:add("boundary", "\\draw[hyp boundary] (0,0) circle[radius=" .. fmt(V.R) .. "];")
-    elseif V.model == "halfplane" then
-      local b = V.box
-      if o.fill ~= false then
-        out:add("plane0", "\\path[hyp plane," .. st(o.style) .. "] (" .. fmt(b[1]) .. ",0) rectangle (" ..
-          fmt(b[3]) .. "," .. fmt(b[4]) .. ");")
-      end
-      out:add("boundary", "\\draw[hyp boundary] (" .. fmt(b[1]) .. ",0) -- (" .. fmt(b[3]) .. ",0);")
-    elseif V.model == "hyperboloid" then
-      -- Flaeche: konvexe Huelle der projizierten Punkte
-      local cloud = {}
-      local N, M = 72, 16
-      for i = 0, M do
-        local u = acosh(V.tmax) * i / M
-        for j = 0, N - 1 do
-          local ph = 2 * pi * j / N
-          local x = { sinh(u) * cos(ph), sinh(u) * sin(ph), cosh(u) }
-          local sx, sy = V.proj3(x)
-          cloud[#cloud + 1] = { sx, sy }
-        end
-      end
-      table.sort(cloud, function(a, b) return a[1] < b[1] or (a[1] == b[1] and a[2] < b[2]) end)
-      local function crossz(o_, a, b) return (a[1] - o_[1]) * (b[2] - o_[2]) - (a[2] - o_[2]) * (b[1] - o_[1]) end
-      local lower, upper = {}, {}
-      for _, pnt in ipairs(cloud) do
-        while #lower >= 2 and crossz(lower[#lower - 1], lower[#lower], pnt) <= 0 do lower[#lower] = nil end
-        lower[#lower + 1] = pnt
-      end
-      for i = #cloud, 1, -1 do
-        local pnt = cloud[i]
-        while #upper >= 2 and crossz(upper[#upper - 1], upper[#upper], pnt) <= 0 do upper[#upper] = nil end
-        upper[#upper + 1] = pnt
-      end
-      local hull = {}
-      for i = 1, #lower - 1 do hull[#hull + 1] = lower[i] end
-      for i = 1, #upper - 1 do hull[#hull + 1] = upper[i] end
-      local b = {}
-      for _, q in ipairs(hull) do b[#b + 1] = "(" .. fmt(q[1]) .. "," .. fmt(q[2]) .. ")" end
-      if o.fill ~= false then
-        out:add("surface", "\\path[hyp surface," .. st(o.style) .. "] " .. table.concat(b, "--") .. "--cycle;")
-      end
-      -- Rand oben und Umriss
-      local rim = {}
-      local rho = sqrt(V.tmax ^ 2 - 1)
-      for j = 0, 120 do
-        local ph = 2 * pi * j / 120
-        local sx, sy = V.proj3({ rho * cos(ph), rho * sin(ph), V.tmax })
-        rim[#rim + 1] = "(" .. fmt(sx) .. "," .. fmt(sy) .. ")"
-      end
-      out:add("boundary", "\\draw[hyp boundary] " .. table.concat(rim, "--") .. ";")
-      -- Umrisslinien (Silhouette): tanh u = v3 / (rho_v cos(phi - alpha))
-      local rv = sqrt(V.v[1] ^ 2 + V.v[2] ^ 2)
-      local al = atan2(V.v[2], V.v[1])
-      local umax = acosh(V.tmax)
-      local sil, cur = {}, nil
-      for j = 0, 360 do
-        local ph = j * rad
-        local den = rv * cos(ph - al)
-        local ok = false
-        if den > 1e-9 then
-          local th = V.v[3] / den
-          if th < 1 then
-            local u = atanh(th)
-            if u <= umax then
-              ok = true
-              cur = cur or {}
-              local sx, sy = V.proj3({ sinh(u) * cos(ph), sinh(u) * sin(ph), cosh(u) })
-              cur[#cur + 1] = "(" .. fmt(sx) .. "," .. fmt(sy) .. ")"
-            end
-          end
-        end
-        if not ok and cur then sil[#sil + 1] = cur; cur = nil end
-      end
-      if cur then sil[#sil + 1] = cur end
-      for _, s in ipairs(sil) do
-        if #s > 1 then out:add("boundary", "\\draw[hyp boundary] " .. table.concat(s, "--") .. ";") end
-      end
     end
   end
   local function plane3d(which, o)
-    local t = which == "klein" and 1 or 0
     local b = {}
-    for j = 0, 120 do
-      local ph = 2 * pi * j / 120
-      local sx, sy = V.proj3({ cos(ph), sin(ph), t })
-      b[#b + 1] = "(" .. fmt(sx) .. "," .. fmt(sy) .. ")"
+    if which == "halfplane" then
+      for _, q in ipairs({ { -V.hpw, 0 }, { V.hpw, 0 }, { V.hpw, V.hph }, { -V.hpw, V.hph } }) do
+        b[#b + 1] = { V.proj3({ -1, q[1], q[2] }) }
+      end
+    else
+      for j = 0, 119 do
+        local ph = 2 * pi * j / 120
+        b[#b + 1] = { V.proj3({ cos(ph), sin(ph), V.planeh[which] }) }
+      end
     end
-    out:add(which == "klein" and "plane1" or "plane0",
-      "\\filldraw[hyp model plane," .. st(o.style) .. "] " .. table.concat(b, "--") .. "--cycle;")
+    out:add("p" .. V.rankof(which), "\\filldraw[hyp model plane," .. st(o.style) .. "] " .. path(b, 1, 2) .. "--cycle;")
   end
 
   local Hd = {}
+  S.Hd = Hd
   -- ---------------- Punkte
-  function Hd.point(o)
-    local x, y = num(o.x), num(o.y)
-    local m = o.model or V.model
-    local p
-    if m == "polar" then
-      p = cscale(tanh(x / 2), cexpi(y * rad))
-    elseif m == "klein" then p = k2d({ x, y })
-    elseif m == "halfplane" then
-      if y <= 0 then
-        if y < 0 then warn("Punkt '" .. o.name .. "': y <= 0 in der Halbebene") end
-        y = 0
-      end
-      p = u2d({ x, y })
-    elseif m == "hyperboloid" then
-      local t = sqrt(1 + x * x + y * y)
-      p = h2d({ x, y, t })
-    else p = { x, y } end
-    setpt(o.name, p)
-  end
+  function Hd.point(o) setpt(o.name, frommodel(num(o.x), num(o.y), o.model, o.name)) end
   function Hd.ideal(o)
-    local m = o.model or V.model
+    local m = o.model or P.input or V.model
     local v = num(o.v)
     if m == "halfplane" then
       if v == INF or v == -INF then setpt(o.name, ONE) else setpt(o.name, u2d({ v, 0 })) end
+    elseif m == "band" then
+      if v == INF then setpt(o.name, ONE) elseif v == -INF then setpt(o.name, C(-1))
+      else setpt(o.name, b2d({ v, o.lower and -pi / 2 or pi / 2 })) end
     else setpt(o.name, cexpi(v * rad)) end
   end
   function Hd.copy(o) local a = getp(o.a); if a then pts[o.name] = a end end
@@ -939,6 +1323,8 @@ function H.run(P)
       -- Richtung im Halbebenenbild: Cayley-Ableitung 2i/(1-z)^2 beruecksichtigen
       local d = csub(ONE, a)
       phi = phi - (pi / 2 - 2 * carg(d))
+    elseif V.model == "band" then
+      phi = phi + carg(csub(ONE, cmul(a, a)))
     end
     setpt(o.name, apply(Tinv(a), cscale(tanh(num(o.dist) / 2), cexpi(phi))))
   end
@@ -960,8 +1346,17 @@ function H.run(P)
     local a, p, q = getp(o.a), getp(o.p), getp(o.q)
     if a and p and q then setpt(o.name, apply(translation(p, q, num(o.d)), a)) end
   end
+  -- Pol der Geraden ab: liegt ausserhalb der Ebene (Schnitt der Tangenten im
+  -- Klein-Modell, Mittelpunkt des Traegerkreises im Poincare-Modell)
+  function Hd.pole(o)
+    local a, b = getp(o.a), getp(o.b)
+    if not (a and b) then return end
+    local u, v = ends(a, b)
+    if u then pts[o.name] = { pole = true, u = u, v = v } end
+  end
   function Hd.foot(o)
-    local a, p, q = getp(o.a), getp(o.p), getp(o.q)
+    local a, p, q = getp(o.a), nil, nil
+    if o.pole then p, q = getpole(o.pole) else p, q = getp(o.p), getp(o.q) end
     if not (a and p and q) then return end
     local g = reflection(p, q)
     local a2 = apply(g, a)
@@ -979,7 +1374,7 @@ function H.run(P)
     local a2 = apply(g, a)
     local u, v
     if cabs2(csub(a, a2)) < 1e-24 then
-      local th = carg(apply(T(a), q)) + pi / 2
+      local th = carg(apply(T(a), cabs2(csub(a, q)) < 1e-24 and p or q)) + pi / 2
       local w = apply(Tinv(a), cscale(0.5, cexpi(th)))
       u, v = ends(a, w)
     else u, v = ends(a, a2) end
@@ -1020,6 +1415,21 @@ function H.run(P)
       return
     end
     setpt(o.name, h2d(x))
+    if o.name2 and o.name2 ~= "" then pts[o.name2] = pts[o.name] end
+  end
+  -- gemeinsames Lot zweier ueberparalleler Geraden: Fusspunkte auf ab und cd
+  function Hd.commonperp(o)
+    local a, b, c, d = getp(o.a), getp(o.b), getp(o.c), getp(o.d)
+    if not (a and b and c and d) then return end
+    local n1, n2 = cross(hv(a), hv(b)), cross(hv(c), hv(d))
+    local x = cross(n1, n2)
+    if mdot(x, x) <= 1e-10 * vdot(x, x) then
+      warn("Geraden " .. o.a .. o.b .. " und " .. o.c .. o.d .. " haben kein gemeinsames Lot (nicht ueberparallel)")
+      return
+    end
+    -- Ebene des Lots: euklidische Normale J(x); schneiden mit beiden Geraden
+    local m = J(x)
+    setpt(o.name, h2d(cross(m, n1))); setpt(o.name2, h2d(cross(m, n2)))
   end
   local function twopoints(res, o, what)
     if #res == 0 then warn(what .. ": kein Schnittpunkt"); return end
@@ -1084,9 +1494,10 @@ function H.run(P)
 
   -- ---------------- Zeichnen
   function Hd.boundary(o) boundary(o) end
-  function Hd.modelplane(o) if V.model == "hyperboloid" then plane3d(o.which, o) end end
+  function Hd.modelplane(o) if V.is3d and V.rank[o.which] then plane3d(o.which, o) end end
   function Hd.line(o)
-    local a, b = getp(o.a), getp(o.b)
+    local a, b
+    if o.pole then a, b = getpole(o.pole) else a, b = getp(o.a), getp(o.b) end
     if not (a and b) then return end
     local u, v = ends(a, b)
     if u then out:curve(fsegment(u, v), 0, 1, copts(o)) end
@@ -1129,7 +1540,7 @@ function H.run(P)
     local t0, t1 = carg(aa) * deg, carg(bb) * deg
     local d = (t1 - t0) % 360
     if o.short then if d > 180 then d = d - 360 end
-    elseif o.cw then d = d - 360 end
+    elseif (o.cw or false) ~= (S.g and S.g[5] or false) then d = d - 360 end
     local co = copts(o); co.n = 16
     out:curve(fcircle(c, r), t0, t0 + d, co)
   end
@@ -1151,6 +1562,7 @@ function H.run(P)
     local u, v = ends(a, b)
     if not u then return end
     local d = num(o.d)
+    if S.g and S.g[5] then d = -d end -- Spiegelung vertauscht die Seiten
     local f = fhyper(u, v, d)
     out:curve(f, -1, 1, copts(o))
   end
@@ -1165,16 +1577,32 @@ function H.run(P)
     end
     return ring
   end
+  function S.drawpoly(list, closed, o)
+    if o.fill and closed then
+      out:fillring(polyring(list, true, o.on), o.fill, { on = o.on, back = copts(o).back, layer = o.layer })
+    end
+    if o.draw ~= false then
+      local n = #list
+      for i = 1, closed and n or n - 1 do out:curve(fsegment(list[i], list[i % n + 1]), 0, 1, copts(o)) end
+    end
+  end
   function Hd.polygon(o)
     local list = {}
     for _, n in ipairs(o.pts) do local p = getp(n, "polygon"); if not p then return end; list[#list + 1] = p end
-    if o.fill and o.closed then out:fillring(polyring(list, true, o.on), o.fill, { on = o.on, back = copts(o).back }) end
+    S.drawpoly(list, o.closed, o)
+  end
+  -- glatte Kurve (oder Streckenzug mit straight) durch die Punkte der Liste
+  function Hd.curve(o)
+    local list = ptlist(o.pts, o.model)
+    if #list < 2 then return end
+    if o.straight then S.drawpoly(list, o.closed, o) return end
+    local f, n = fsmooth(list, o.closed)
+    if o.fill then
+      out:fillring(out:sample(f, 0, n, { on = o.on, n = 2 * n }), o.fill, { on = o.on, back = copts(o).back, layer = o.layer })
+    end
     if o.draw ~= false then
-      local n = #list
-      local last = o.closed and n or n - 1
-      for i = 1, last do
-        out:curve(fsegment(list[i], list[i % n + 1]), 0, 1, copts(o))
-      end
+      local co = copts(o); co.closed = o.closed; co.n = 2 * n
+      out:curve(f, 0, n, co)
     end
   end
   function Hd.angle(o)
@@ -1233,26 +1661,52 @@ function H.run(P)
       if x then out:labelxy(x, y, { text = o.text, w = o.w, h = o.h, style = o.lstyle, pos = "center" }) end
     end
   end
+  function S.drawdot(p, o)
+    local x, y = V.map(p, o.on)
+    if x and (not V.box or (x >= V.box[1] - 1e-9 and x <= V.box[3] + 1e-9 and y >= V.box[2] - 1e-9 and y <= V.box[4] + 1e-9)) then
+      local r = V.is3d and V.occp(p, o.on) or 0
+      if r == 0 or P.hidden ~= false then
+        out:add(r > 0 and ("u" .. r .. "dots") or "dots", "\\node[hyp dot," .. st(o.style) ..
+          (r > 0 and ",hyp back dot" or "") .. "] at (" .. fmt(x) .. "," .. fmt(y) .. ") {};")
+        out:obstacle(x, y, r > 0 and 1 or 3)
+      end
+    end
+  end
   function Hd.dot(o)
     for _, n in ipairs(o.pts) do
-      local p = getp(n, "dot")
-      if p then
-        local x, y = V.map(p, o.on)
-        if x and (not V.box or (x >= V.box[1] - 1e-9 and x <= V.box[3] + 1e-9 and y <= V.box[4] + 1e-9)) then
-          local hidden = V.model == "hyperboloid" and (o.on or "hyperboloid") == "hyperboloid" and V.hidden(p)
-          if not (hidden and P.hidden == false) then
-            out:add(hidden and "backdots" or "dots", "\\node[hyp dot," .. st(o.style) ..
-              (hidden and ",hyp back dot" or "") .. "] at (" .. fmt(x) .. "," .. fmt(y) .. ") {};")
-            out:obstacle(x, y, hidden and 1 or 3)
-          end
+      local p = pts[n]
+      if p and p.pole then
+        local x, y = S.polexy(p)
+        if x then
+          out:add("dots", "\\node[hyp dot," .. st(o.style) .. "] at (" .. fmt(x) .. "," .. fmt(y) .. ") {};")
+          out:obstacle(x, y, 3)
         end
+      else
+        p = getp(n, "dot")
+        if p then S.drawdot(p, o) end
       end
+    end
+  end
+  -- Bild des Pols: Schnitt der Tangenten (klein) = Mittelpunkt des Traegerkreises (poincare),
+  -- Mittelpunkt des Halbkreises (halfplane); nil, wenn er unendlich fern liegt
+  function S.polexy(p)
+    local u, v = p.u, p.v
+    if S.g then u, v = apply(S.g, u), apply(S.g, v) end
+    if V.model == "poincare" or V.model == "klein" then
+      local s = cadd(u, v)
+      local d = cabs2(s)
+      if d < 1e-8 then return nil end
+      return V.R * 2 * s[1] / d, V.R * 2 * s[2] / d
+    elseif V.model == "halfplane" then
+      local x1, x2 = V.map(u), V.map(v)
+      if x1 and x2 then return (x1 + x2) / 2, 0 end
     end
   end
   local function defaultpref(x, y)
     local cx, cy = 0, 0
     if V.model == "halfplane" then cx, cy = x, -1 end
-    if V.model == "hyperboloid" then cx, cy = V.proj3({ 0, 0, 1 }) end
+    if V.model == "band" then cx, cy = x, 0 end
+    if V.is3d then cx, cy = V.proj3({ 0, 0, 1 }) end
     if abs(x - cx) + abs(y - cy) > 1e-6 then return atan2(y - cy, x - cx) * deg end
     return 90
   end
@@ -1262,11 +1716,17 @@ function H.run(P)
       local a, b = getp(o.a), getp(o.b)
       if not (a and b) then return end
       if isideal(a) or isideal(b) then p = fsegment(a, b)(0.5) else p = midpoint(a, b) end
+    elseif pts[o.a] and pts[o.a].pole then
+      local x, y = S.polexy(pts[o.a])
+      if x then out:labelxy(x, y, o, false, 90) end
+      return
     else p = getp(o.a, "label") end
     if not p then return end
     local x, y = V.map(p, o.on)
     if not x then return end
-    local hidden = V.model == "hyperboloid" and (o.on or "hyperboloid") == "hyperboloid" and V.hidden(p)
+    if V.box and (x < V.box[1] - 0.01 or x > V.box[3] + 0.01 or y > V.box[4] + 0.01 or y < V.box[2] - 0.01) then return end
+    local hidden = V.is3d and V.occp(p, o.on) > 0
+    if hidden and P.hidden == false then return end
     out:labelxy(x, y, o, hidden, defaultpref(x, y))
   end
   function Hd.coord(o)
@@ -1277,65 +1737,61 @@ function H.run(P)
     end
   end
   function Hd.tikz(o) out:add(o.layer or "top", "\\hyp@K{" .. o.id .. "}") end
-  function Hd.projection(o) -- Projektionsstrahlen im Hyperboloid-Modell
-    if V.model ~= "hyperboloid" then return end
+  -- Projektionsstrahlen: Zentrum, Schalenpunkt und Punkt der Modellebene
+  function Hd.projection(o)
+    if not V.is3d then return end
+    local hyp = V.model == "hyperboloid"
     for _, n in ipairs(o.pts) do
       local p = interior(n, "projection")
       if p then
-        local h = d2h(p)
-        local x, y = V.proj3(h)
+        local X, Y = V.lift(p), V.lift(p, o.which)
+        local far = X
+        local Q0
         if o.which == "klein" then
-          local k = d2k(p)
-          local x0, y0 = V.proj3({ 0, 0, 0 })
-          local x1, y1 = V.proj3({ k[1], k[2], 1 })
-          out:add("top", "\\draw[hyp projection," .. st(o.style) .. "] (" .. fmt(x0) .. "," .. fmt(y0) .. ")--(" ..
-            fmt(x1) .. "," .. fmt(y1) .. ")--(" .. fmt(x) .. "," .. fmt(y) .. ");")
-          out:add("top", "\\node[hyp small dot," .. st(o.style) .. "] at (" .. fmt(x1) .. "," .. fmt(y1) .. ") {};")
-        else
-          local x0, y0 = V.proj3({ 0, 0, -1 })
-          local x1, y1 = V.proj3({ p[1], p[2], 0 })
-          out:add("top", "\\draw[hyp projection," .. st(o.style) .. "] (" .. fmt(x0) .. "," .. fmt(y0) .. ")--(" ..
-            fmt(x1) .. "," .. fmt(y1) .. ")--(" .. fmt(x) .. "," .. fmt(y) .. ");")
-          out:add("top", "\\node[hyp small dot," .. st(o.style) .. "] at (" .. fmt(x1) .. "," .. fmt(y1) .. ") {};")
+          Q0 = hyp and { 0, 0, 0 } or Y
+        elseif o.which == "halfplane" then
+          if hyp then return end
+          Q0 = { 1, 0, 0 }; far = V.map(p, o.which) and Y or X
+        else Q0 = { 0, 0, -1 } end
+        if not hyp and X[3] < Y[3] and o.which ~= "halfplane" then far = Y end
+        out:curve3(function(t) return vlin(1 - t, Q0, t, far) end,
+          { base = "hyp projection", style = o.style, back = P.hidden, straight = true, n = 80, weight = 0.3 })
+        local x, y = V.map(p, o.which)
+        local r = V.occ(Y, false)
+        if x and (r == 0 or P.hidden ~= false) then
+          out:add(r > 0 and ("u" .. r .. "dots") or "dots", "\\node[hyp small dot," .. st(o.style) ..
+            (r > 0 and ",hyp back dot" or "") .. "] at (" .. fmt(x) .. "," .. fmt(y) .. ") {};")
         end
       end
     end
   end
   function Hd.axes(o)
-    if V.model == "hyperboloid" then
-      local L = num(o.len) or 1.3
-      local function ax(v, lab)
-        local x0, y0 = V.proj3({ 0, 0, 0 })
-        local x1, y1 = V.proj3(v)
-        out:add("plane0", "\\draw[hyp axis," .. st(o.style) .. "] (" .. fmt(x0) .. "," .. fmt(y0) .. ")--(" ..
-          fmt(x1) .. "," .. fmt(y1) .. ") node[hyp axis label] {" .. lab .. "};")
+    if V.is3d then
+      local hyp = V.model == "hyperboloid"
+      local Lx = num(o.len) or 1.3
+      local function ax(a, b, lab)
+        out:curve3(function(t) return vlin(1 - t, a, t, b) end,
+          { base = "hyp axis", style = o.style, back = P.hidden, straight = true, n = 100, weight = 0.3,
+            node = "node[hyp axis label] {" .. lab .. "}" })
       end
-      ax({ L, 0, 0 }, "$x$"); ax({ 0, L, 0 }, "$y$")
-      local x0, y0 = V.proj3({ 0, 0, -1.1 })
-      local x1, y1 = V.proj3({ 0, 0, V.tmax + 0.4 })
-      out:add("top", "\\draw[hyp axis," .. st(o.style) .. "] (" .. fmt(x0) .. "," .. fmt(y0) .. ")--(" ..
-        fmt(x1) .. "," .. fmt(y1) .. ") node[hyp axis label] {$t$};")
-      if o.cone then
+      ax({ 0, 0, 0 }, { Lx, 0, 0 }, "$x$"); ax({ 0, 0, 0 }, { 0, Lx, 0 }, "$y$")
+      ax({ 0, 0, hyp and -1.1 or 0 }, { 0, 0, V.top + 0.4 }, hyp and "$t$" or "$z$")
+      if o.cone and hyp then
         local rr = V.tmax
-        local b = {}
-        for j = 0, 120 do
-          local ph = 2 * pi * j / 120
-          local sx, sy = V.proj3({ rr * cos(ph), rr * sin(ph), rr })
-          b[#b + 1] = "(" .. fmt(sx) .. "," .. fmt(sy) .. ")"
-        end
-        out:add("plane0", "\\draw[hyp cone] " .. table.concat(b, "--") .. ";")
+        local co = { base = "hyp cone", back = P.hidden, n = 100, weight = 0.1 }
+        out:curve3(function(t) return { rr * cos(2 * pi * t), rr * sin(2 * pi * t), rr } end, co)
+        co.straight = true
         for _, ph in ipairs({ 0, pi / 2, pi, 3 * pi / 2 }) do
-          local sx, sy = V.proj3({ rr * cos(ph), rr * sin(ph), rr })
-          out:add("plane0", "\\draw[hyp cone] (" .. fmt(x0 * 0) .. "," .. fmt(0) .. ")--(" .. fmt(sx) .. "," .. fmt(sy) .. ");")
+          out:curve3(function(t) return { t * rr * cos(ph), t * rr * sin(ph), t * rr } end, co)
         end
       end
-    elseif V.model == "halfplane" then
+    elseif V.box then
       local b = V.box
       local step = num(o.step) or 1
       local k = ceil(b[1] / V.unit / step)
       while k * step * V.unit <= b[3] + 1e-9 do
         local x = k * step * V.unit
-        out:add("boundary", "\\draw[hyp tick] (" .. fmt(x) .. ",0)--++(0,-0.08) node[below,hyp tick label] {$" ..
+        out:add("boundary", "\\draw[hyp tick] (" .. fmt(x) .. "," .. fmt(b[2]) .. ")--++(0,-0.08) node[below,hyp tick label] {$" ..
           fmt(k * step) .. "$};")
         k = k + 1
       end
@@ -1363,6 +1819,23 @@ function H.run(P)
         out:curve(fsegment(u, v), 0, 1, co)
         if k ~= 0 then out:curve(fhyper(axis[1], axis[2], d), -1, 1, co)
         else out:curve(fsegment(axis[1], axis[2]), 0, 1, co) end
+        k = k + 1
+      end
+    elseif o.kind == "strip" and V.model == "band" then
+      -- Lote zur Mittelgeraden und Abstandslinien
+      local b = V.box
+      local k = ceil(b[1] / V.unit / step)
+      while k * step * V.unit <= b[3] + 1e-9 do
+        local x = k * step
+        out:curve(function(t) return b2d({ x, t }) end, -pi / 2, pi / 2, co)
+        k = k + 1
+      end
+      k = 0
+      while k * step <= maxr + 1e-9 do -- Hoehe zum Abstand d: gd(d)
+        local y = 2 * math.atan(tanh(k * step / 2))
+        for _, yy in ipairs(k == 0 and { 0 } or { y, -y }) do
+          out:curve(function(t) return b2d({ t, yy }) end, b[1] / V.unit, b[3] / V.unit, co)
+        end
         k = k + 1
       end
     elseif o.kind == "horocycles" and V.model == "halfplane" then
@@ -1398,76 +1871,74 @@ function H.run(P)
       end
     end
   end
+  -- Motiv: Befehlsliste einmal (Konstruktionen) bzw. je Abbildung (Zeichnen)
+  local function isdraw(name) return S.draws[name] end
+  function S.prepare(ops) for _, m in ipairs(ops) do if not isdraw(m[1]) then S.exec(m) end end end
+  function S.motif(ops, g)
+    local g0, c0 = S.g, out.coarse
+    S.g = g0 and compose(g0, g) or g
+    for _, m in ipairs(ops) do if isdraw(m[1]) then S.exec(m) end end
+    S.g, out.coarse = g0, c0
+  end
+  function S.ring(list, on)
+    local ring = {}
+    for k = 1, #list do
+      local seg = out:sample(fsegment(list[k], list[k % #list + 1]), 0, 1, { tol = 0.01, maxlen = 0.5, n = 1, on = on })
+      for i = 1, #seg - 1 do ring[#ring + 1] = seg[i] end
+    end
+    return ring
+  end
   function Hd.tiling(o)
     local p, q = floor(num(o.p) + 0.5), floor(num(o.q) + 0.5)
-    local ok, list, verts, mids = pcall(tiling, p, q, o)
+    local ok, list, verts, mids, gens, seen = pcall(tiling, p, q, o, keepfun(num(o.res) or 0.1, o.on))
     if not ok then warn(tostring(list)); return end
+    -- Namen fuer die Ecken des Grundpolygons
+    if o.name then
+      for k = 1, p do setpt(o.name .. k, verts[k]) end
+      setpt(o.name .. "0", ZERO)
+    end
+    if o.motif then S.prepare(o.motif) end
     local fills = o.fills or {}
     local nf = #fills
-    local base = {}
-    for _, v in ipairs(verts) do base[#base + 1] = v end
+    if o.colorby == "neighbour" then neighbourcolors(list, seen, gens, nf) end
     local co = copts(o)
-    co.weight = 0.05
-    local tol = { tol = num(o.tol) or 0.01, maxlen = 0.5, n = 1 }
-    local center = ZERO
     for idx, e in ipairs(list) do
       local g = e.g
       local P_ = {}
-      for k = 1, p do P_[k] = apply(g, base[k]) end
-      local c = apply(g, center)
+      for k = 1, p do P_[k] = apply(g, verts[k]) end
+      if nf > 0 and (o.polygons or (idx == 1 and o.base)) then
+        local which
+        if o.colorby == "parity" then which = g[5] and 2 or 1
+        elseif o.colorby == "neighbour" then which = e.color
+        else which = e.level % nf + 1 end
+        out:fillring(S.ring(P_, o.on), fills[(which - 1) % nf + 1], { on = o.on, back = co.back })
+      end
       -- Motive A und B (Dreiecke Mitte-Ecke-Kantenmitte)
       if o.motifA or o.motifB then
         for k = 1, p do
           local vk, mk, vk1 = P_[k], apply(g, mids[k]), P_[k % p + 1]
           for side = 0, 1 do
-            local isA = (side == 0)
-            if g[5] then isA = not isA end
-            local want = isA and o.motifA or (not isA) and o.motifB
-            if want then
-              local tri = side == 0 and { c, vk, mk } or { c, mk, vk1 }
-              local ring = {}
-              for i = 1, 3 do
-                local seg = out:sample(fsegment(tri[i], tri[i % 3 + 1]), 0, 1, { tol = tol.tol, maxlen = 0.5, n = 1, on = o.on })
-                for j = 1, #seg - 1 do ring[#ring + 1] = seg[j] end
-              end
-              local sty = isA and o.motifAstyle or o.motifBstyle
-              out:fillring(ring, sty, { on = o.on, layer = "fill", back = co.back })
+            local isA = (side == 0) ~= g[5]
+            if isA and o.motifA or (not isA) and o.motifB then
+              out:fillring(S.ring(side == 0 and { e.c, vk, mk } or { e.c, mk, vk1 }, o.on),
+                isA and o.motifAstyle or o.motifBstyle, { on = o.on, back = co.back })
             end
           end
         end
       end
-      if (o.polygons or (idx == 1 and o.base)) then
-        local ring = {}
-        for k = 1, p do
-          local seg = out:sample(fsegment(P_[k], P_[k % p + 1]), 0, 1, { tol = tol.tol, maxlen = 0.5, n = 1, on = o.on })
-          for j = 1, #seg - 1 do ring[#ring + 1] = seg[j] end
-        end
-        if nf > 0 then
-          local which
-          if o.colorby == "parity" then which = g[5] and 2 or 1
-          else which = e.level % nf + 1 end
-          out:fillring(ring, fills[which], { on = o.on, back = co.back })
-        end
-        local sty = (idx == 1 and o.base) and o.basestyle or o.style
-        if idx > 1 and not o.polygons then sty = nil end
-        if sty or o.polygons then
-          local cc = copts(o); cc.style = sty; cc.weight = 0.05; cc.closed = true
-          cc.tol = tol.tol; cc.maxlen = 0.5; cc.n = 1
-          cc.layer = (idx == 1 and o.base) and "front" or (o.layer or "front")
-          if V.box or V.model == "hyperboloid" then
-            for k = 1, p do out:curve(fsegment(P_[k], P_[k % p + 1]), 0, 1, cc) end
-          else
-            local b = {}
-            for _, qq in ipairs(ring) do b[#b + 1] = "(" .. fmt(qq.x) .. "," .. fmt(qq.y) .. ")" end
-            out:add(cc.layer, "\\draw[" .. st(sty) .. "] " .. table.concat(b, "--") .. "--cycle;")
-          end
+      if o.motif then out.coarse = idx > 1; S.motif(o.motif, g); out.coarse = nil end
+      local isbase = idx == 1 and o.base
+      if o.polygons or isbase then
+        local cc = copts(o)
+        cc.style = isbase and o.basestyle or o.style
+        cc.weight, cc.tol, cc.maxlen, cc.n = 0.05, 0.01, 0.5, 1
+        cc.layer = isbase and "front" or (o.layer or "front")
+        if V.box or V.is3d then
+          for k = 1, p do out:curve(fsegment(P_[k], P_[k % p + 1]), 0, 1, cc) end
+        else
+          out:add(cc.layer, "\\draw[" .. st(cc.style) .. "] " .. path(S.ring(P_, o.on)) .. "--cycle;")
         end
       end
-    end
-    -- Namen fuer die Ecken des Grundpolygons
-    if o.name then
-      for k = 1, p do setpt(o.name .. k, base[k]) end
-      setpt(o.name .. "0", ZERO)
     end
   end
 
@@ -1497,6 +1968,11 @@ function H.run(P)
     elseif m == "halfplane" then
       if cabs2(csub(a, ONE)) < 1e-20 then setval(n .. "-x", INF); setval(n .. "-y", INF)
       else local w = d2u(a); setval(n .. "-x", w[1]); setval(n .. "-y", w[2]) end
+    elseif m == "band" then
+      if abs(abs(a[1]) - 1) < 1e-14 then setval(n .. "-x", a[1] > 0 and INF or -1e9); setval(n .. "-y", 0)
+      else local b = d2b(a); setval(n .. "-x", b[1]); setval(n .. "-y", b[2]) end
+    elseif m == "hemisphere" then
+      local k = d2k(a); setval(n .. "-x", k[1]); setval(n .. "-y", k[2]); setval(n .. "-z", sqrt(max(0, 1 - cabs2(k))))
     elseif m == "hyperboloid" then
       local h = d2h(a)
       setval(n .. "-x", h[1]); setval(n .. "-y", h[2]); setval(n .. "-t", h[3])
@@ -1519,28 +1995,53 @@ function H.run(P)
     setval(n .. "-perimeter", a + b + c)
   end
 
-  for i, o in ipairs(P.ops or {}) do
+  -- Zeichenbefehle: in Motiven abgebildet, ohne Loesung (skip) weggelassen
+  S.draws = {}
+  for n in ("line segment ray circle carc horocycle hypercycle polygon curve angle dot label tikz"):gmatch("%a+") do
+    S.draws[n] = true
+  end
+  function S.exec(o)
     local h = Hd[o[1]]
-    if not h then warn("unbekannte Operation " .. tostring(o[1]))
-    else
-      local ok, err = pcall(h, o)
-      if not ok then warn("Fehler in Schritt " .. i .. " (" .. o[1] .. "): " .. tostring(err)) end
+    if o.skip and S.draws[o[1]] then return end
+    if not h then warn("unbekannte Operation " .. tostring(o[1])); return end
+    local ok, err = pcall(h, o)
+    if not ok then warn("Fehler in " .. o[1] .. ": " .. tostring(err)) end
+  end
+  -- Werkzeuge fuer die Bibliotheken
+  S.getp, S.getpole, S.interior, S.setpt, S.setval, S.setraw = getp, getpole, interior, setpt, setval, setraw
+  S.copts, S.ptlist, S.frommodel, S.localscale, S.keepfun = copts, ptlist, frommodel, localscale, keepfun
+  S.st, S.path, S.fmt, S.num, S.warn, S.polyring = st, path, fmt, num, warn, polyring
+  for lib in tostring(P.libs or ""):gmatch("[%w]+") do
+    local f = kpse.find_file("tikz-hyperbolic-" .. lib .. ".lua", "lua")
+    if f then dofile(f)(H, S) else warn("tikz-hyperbolic-" .. lib .. ".lua fehlt") end
+  end
+  if V.is3d then -- welche Modellebenen gezeigt werden, bestimmt die Verdeckung
+    local planes = {}
+    for _, o in ipairs(P.ops or {}) do
+      if o[1] == "modelplane" and (V.planeh[o.which] or (o.which == "halfplane" and V.model == "hemisphere")) then
+        planes[o.which] = true
+      end
     end
+    V.setoccluders(planes)
   end
-  -- Koordinaten aller Punkte
-  do
-    local x, y = V.map(ZERO)
-    if x then out.coords[#out.coords + 1] = "\\coordinate (geo-O) at (" .. fmt(x) .. "," .. fmt(y) .. ");" end
-  end
+  for _, o in ipairs(P.ops or {}) do S.exec(o) end
+  -- Koordinaten aller Punkte: (geo-P), mit scene name auch (<name>-P)
   local names = {}
   for k in pairs(pts) do names[#names + 1] = k end
   table.sort(names)
-  for _, k in ipairs(names) do
-    local x, y = V.map(pts[k])
-    if x then
-      table.insert(out.coords, 1, "\\coordinate (geo-" .. k .. ") at (" .. fmt(x) .. "," .. fmt(y) .. ");")
+  local coords = {}
+  local function coordinate(k, x, y)
+    if not x or abs(x) > 400 or abs(y) > 400 then return end
+    for _, pre in ipairs({ "geo", P.scenename }) do
+      coords[#coords + 1] = "\\coordinate (" .. pre .. "-" .. k .. ") at (" .. fmt(x) .. "," .. fmt(y) .. ");"
     end
   end
+  coordinate("O", V.map(ZERO))
+  for _, k in ipairs(names) do
+    if pts[k].pole then coordinate(k, S.polexy(pts[k])) else coordinate(k, V.map(pts[k])) end
+  end
+  for _, c in ipairs(out.coords) do coords[#coords + 1] = c end
+  out.coords = coords
   out:write(P.outfile, P.hash)
 end
 
@@ -1713,5 +2214,11 @@ end
 H.d2k, H.k2d, H.d2u, H.u2d, H.d2h, H.h2d = d2k, k2d, d2u, u2d, d2h, h2d
 H.dist, H.midpoint, H.vangle, H.reflection, H.apply = dist, midpoint, vangle, reflection, apply
 H.planes, H.circleplane, H.lineplane = planes, circleplane, lineplane
+H.d2b, H.b2d, H.ends, H.linemid, H.compose, H.inverse, H.IDENT = d2b, b2d, ends, linemid, compose, inverse, IDENT
+H.rotation, H.translation, H.T, H.Tinv, H.rot, H.normmob = rotation, translation, T, Tinv, rot, normmob
+H.fsegment, H.fcircle, H.fhoro, H.fhyper, H.fsmooth = fsegment, fcircle, fhoro, fhyper, fsmooth
+H.enumerate, H.tiling, H.neighbourcolors, H.key = enumerate, tiling, neighbourcolors, key
+H.isideal, H.sinh, H.cosh, H.tanh, H.acosh, H.atanh = isideal, sinh, cosh, tanh, acosh, atanh
 
 return H
+

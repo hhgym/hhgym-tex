@@ -1,0 +1,708 @@
+% Gemeinsamer Text der deutschen und englischen Dokumentation.
+% \de{...} erscheint nur deutsch, \en{...} nur englisch.
+\tableofcontents
+
+\section*{\de{Überblick}\en{Overview}}
+\de{\textsf{tikz-waves} zeichnet Schwingungen und Wellen aus ihren
+physikalischen Größen. Eine Welle wird einmal beschrieben, etwa durch
+Wellenlänge, Frequenz und Amplitude. Danach zeichnen kurze Befehle das
+Momentbild, das Zeitdiagramm an einem Ort, Einhüllende, Knoten und Bäuche,
+Teilchen des Trägers, Verdichtungen und Zeiger. Reflexion, stehende Wellen,
+Schwebungen und Wellengruppen berechnet das Paket selbst. Wellenlänge,
+Schwebungsfrequenz, Auslenkung und andere Werte stehen als Zahlen zur
+Verfügung.}
+\en{\textsf{tikz-waves} draws oscillations and waves from their physical
+quantities. A wave is described once, for example by wavelength, frequency and
+amplitude. Short commands then draw the snapshot, the time diagram at a place,
+envelopes, nodes and antinodes, particles of the medium, compressions and
+phasors. Reflection, standing waves, beats and wave packets are computed by the
+package. Wavelength, beat frequency, displacement and other values are
+available as numbers.}
+
+\de{Der Kern behandelt Wellen entlang einer Linie. Die Bibliothek
+\texttt{oscillations} (Abschnitt~\ref{sec:oscillations}) ergänzt Feder- und
+Fadenpendel, Dämpfung, Resonanz, gekoppelte Pendel und den Phasenraum. Die
+Bibliothek \texttt{tank} (Abschnitt~\ref{sec:tank}) ist eine Wellenwanne mit
+Interferenz, Doppelspalt, Beugung, Brechung und Doppler-Effekt. Die
+Bibliothek \texttt{modes} (Abschnitt~\ref{sec:modes}) zeigt Eigenschwingungen von
+Saiten, Pfeifen, Stäben, Membranen und Platten. Die Bibliothek
+\texttt{signals} (Abschnitt~\ref{sec:signals}) behandelt Fourier-Reihen, Modulation,
+Abtastung und das Oszilloskop. Moiré-Muster zeichnet
+\texttt{moire} (Abschnitt~\ref{sec:moire}). Aufgaben mit Lösungen liefert
+\texttt{worksheet} (Abschnitt~\ref{sec:worksheet}), Bildfolgen und bewegte Bilder
+\texttt{animation} (Abschnitt~\ref{sec:animation}). Lichtwellen sind Thema des Schwesterpakets \textsf{tikz-lux}.}
+\en{The core treats waves along a line. The library \texttt{oscillations}
+(section~\ref{sec:oscillations}) adds spring and string pendulums, damping,
+resonance, coupled pendulums and phase space. The library \texttt{tank}
+(section~\ref{sec:tank}) is a ripple tank with interference, double slit,
+diffraction, refraction and the Doppler effect. The library \texttt{modes}
+(section~\ref{sec:modes}) shows normal modes of strings, pipes, bars, membranes and
+plates. The library \texttt{signals} (section~\ref{sec:signals}) treats Fourier series,
+modulation, sampling and the oscilloscope. Moiré patterns are drawn by \texttt{moire}
+(section~\ref{sec:moire}). Exercises with solutions come from \texttt{worksheet}
+(section~\ref{sec:worksheet}), film strips and moving pictures from \texttt{animation}
+(section~\ref{sec:animation}). Light waves are the subject of
+the sister package \textsf{tikz-lux}.}
+
+\de{\textsf{tikz-waves} ist eine Neuentwicklung; Abschnitt~\ref{sec:pst} nennt
+verwandte Pakete. Es wurde mit Hilfe von Claude (KI-Assistent von Anthropic)
+entwickelt. Lizenz: LPPL 1.3c oder später.}
+\en{\textsf{tikz-waves} is a new development; section~\ref{sec:pst} lists
+related packages. It was developed with the help of Claude (AI assistant by
+Anthropic). License: LPPL 1.3c or later.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{tikz-waves}  % Kern / core
+\usepackage[oscillations,tank,modes,signals]{tikz-waves}
+\usetikzwaveslibrary{moire,worksheet,animation}
+\end{tkzltxexample}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
+\textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
+nötig ist. Jeder Befehl speichert sein Ergebnis in
+\texttt{\textbackslash jobname-wv<n>.tex} und rechnet nur neu, wenn sich seine
+Eingaben ändern.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX}
+(recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
+\texttt{pdflatex -shell-escape}. Every command caches its result in
+\texttt{\textbackslash jobname-wv<n>.tex} and only recomputes it when its input
+changes.}
+
+\hhgymMacroSection{wavedef}
+\begin{NewMacroBox}{wavedef}{\marg{\de{Name}\en{name}}\marg{\de{Beschreibung}\en{description}}}
+\de{Gibt einer Welle einen Namen. Er gilt bis zum Ende der Gruppe, in der
+Präambel also für das ganze Dokument. Abschnitt~\ref{sec:kinds} nennt alle
+Beschreibungen. Überall, wo ein Name stehen darf, ist auch direkt eine
+Beschreibung möglich.}
+\en{Gives a name to a wave. It is valid until the end of the group; a
+definition in the preamble holds for the whole document. All descriptions are
+listed in section~\ref{sec:kinds}. Wherever a name is allowed, a description
+can be given directly, too.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Name}\en{name}}{A}{\de{Name der Welle}\en{name of the wave}}
+\TAline{\de{Beschreibung}\en{description}}{wavelength=2}{\de{physikalische Größen}\en{physical quantities}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[length=8]
+  \wavedef{A}{wavelength=4, amplitude=1}
+  \wavedef{B}{wavelength=2, amplitude=0.5}
+  \drawwave{A}
+  \drawwave[orange]{B}
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\de{Die Umgebung wavescene}\en{The environment wavescene}}
+\begin{NewEnvBox}{wavescene}{\oarg{\de{Optionen}\en{options}}}
+\de{Eine \texttt{tikzpicture} mit Achsen, passend zu Momentbild oder
+Zeitdiagramm. Unbekannte Optionen gehen an \texttt{tikzpicture}, zum Beispiel
+\texttt{x=0.5cm}. Alle Befehle arbeiten auch in einer gewöhnlichen
+\texttt{tikzpicture}; dann legt die Option \texttt{domain} den Bereich fest.}
+\en{A \texttt{tikzpicture} with axes for a snapshot or a time diagram. Unknown
+options are passed to \texttt{tikzpicture}, for example \texttt{x=0.5cm}. All
+commands also work in an ordinary \texttt{tikzpicture}; the option
+\texttt{domain} then sets the range.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{length}{6}{\de{Bereich von 0 bis zu diesem Wert}\en{range from 0 to this value}}
+\TOenvline{domain}{0:6}{\de{Bereich \texttt{von:bis}}\en{range \texttt{from:to}}}
+\TOenvline{axes}{space}{\de{\texttt{space} ($x$-Achse), \texttt{time} ($t$-Achse), \texttt{plane} (zwei andere Größen, etwa Phasenraum) oder \texttt{none}}\en{\texttt{space} ($x$ axis), \texttt{time} ($t$ axis), \texttt{plane} (two other quantities, e.\,g. phase space) or \texttt{none}}}
+\TOenvline{height}{1.5}{\de{halbe Höhe der $y$-Achse}\en{half the height of the $y$ axis}}
+\TOenvline{y domain}{---}{\de{Bereich der $y$-Achse \texttt{von:bis} statt \texttt{height}}\en{range of the $y$ axis \texttt{from:to} instead of \texttt{height}}}
+\TOenvline{grid}{false}{\de{Gitternetz an den Teilstrichen}\en{grid at the ticks}}
+\TOenvline{x ticks, y ticks}{1}{\de{Abstand der Teilstriche oder \texttt{false}}\en{distance of the ticks or \texttt{false}}}
+\TOenvline{tick wave}{---}{\de{Teilstriche in Vielfachen von $\lambda$ oder $T$ dieser Welle (\texttt{x ticks} zählt dann in $\lambda$ oder $T$, Vorgabe 0.5)}\en{ticks in multiples of $\lambda$ or $T$ of this wave (\texttt{x ticks} then counts in $\lambda$ or $T$, default 0.5)}}
+\TOenvline{tick labels}{true}{\de{Teilstriche mit Zahlen}\en{ticks with numbers}}
+\TOenvline{x label, y label}{$x$, $y$}{\de{Achsenbeschriftung}\en{axis labels}}
+\end{hhgymTable}
+\end{NewEnvBox}
+\begin{tkzexample}[]
+\wavedef{A}{wavelength=3, frequency=0.5}
+\begin{tabular}{l}
+\begin{wavescene}[length=6, grid, tick wave=A]
+  \drawwave{A}
+\end{wavescene}
+\begin{wavescene}[axes=time, length=4, y label=$s$, y ticks=0.5]
+  \drawwave[orange]{A}
+\end{wavescene}
+\end{tabular}
+\end{tkzexample}
+
+\hhgymMacroSection{drawwave}
+\begin{NewMacroBox}{drawwave}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}}
+\de{Zeichnet eine Welle: das Momentbild $y(x)$ zur Zeit \texttt{time} oder, bei
+\texttt{axes=time} oder \texttt{versus=time}, den zeitlichen Verlauf $y(t)$ am
+Ort \texttt{at}. Unbekannte Optionen gestalten die Linie.}
+\en{Draws a wave: the snapshot $y(x)$ at the time \texttt{time} or, with
+\texttt{axes=time} or \texttt{versus=time}, the time curve $y(t)$ at the place
+\texttt{at}. Unknown options style the line.}
+\begin{hhgymTable}
+\OptHead
+\TOline{time}{0}{\de{Zeitpunkt, auch \texttt{0.25T}}\en{instant, also \texttt{0.25T}}}
+\TOline{at}{0}{\de{Ort für das Zeitdiagramm, auch \texttt{0.5lambda}}\en{place for the time diagram, also \texttt{0.5lambda}}}
+\TOline{versus}{\de{Szene}\en{scene}}{\de{\texttt{space} oder \texttt{time}}\en{\texttt{space} or \texttt{time}}}
+\TOline{domain}{\de{Szene}\en{scene}}{\de{gezeichneter Bereich \texttt{von:bis}}\en{range to draw \texttt{from:to}}}
+\TOline{members}{---}{\de{auch die Teilwellen zeichnen}\en{also draw the component waves}}
+\TOline{envelope}{---}{\de{auch die Einhüllende zeichnen}\en{also draw the envelope}}
+\TOline{direction, direction at}{---, \de{Mitte}\en{centre}}{\de{Pfeil in Laufrichtung (\texttt{left}, \texttt{right} oder ohne Wert)}\en{arrow in the direction of travel (\texttt{left}, \texttt{right} or no value)}}
+\TOline{label, label at, label position}{---, \de{Ende}\en{end}, right}{\de{Beschriftung, ihre Stelle und Lage}\en{label, its place and position}}
+\TOline{shift}{0}{\de{senkrechte Verschiebung}\en{vertical shift}}
+\TOline{solution}{---}{\de{nur bei eingeschalteten Lösungen zeichnen, siehe Abschnitt~\ref{sec:worksheet}}\en{draw only when solutions are switched on, see section~\ref{sec:worksheet}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Dieselbe Welle zu zwei Zeiten; sie ist um ein Viertel der Wellenlänge
+weitergelaufen:}
+\en{The same wave at two instants; it has moved on by a quarter of the
+wavelength:}
+\begin{tkzexample}[]
+\begin{wavescene}[length=8.5, height=1.6]
+  \wavedef{A}{wavelength=4, frequency=0.5}
+  \drawwave[black!50, label=$t=0$, direction]{A}
+  \drawwave[time=0.25T, label={$t=\frac14T$}]{A}
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\de{Orte, Zeiten und Einheiten}\en{Places, times and units}}
+\de{Orte dürfen als Vielfache der Wellenlänge (\texttt{1.5lambda}), Zeiten als
+Vielfache der Periode (\texttt{0.25T}) stehen. Listen trennen Kommas;
+\texttt{0:3:0.5} bedeutet von 0 bis 3 in Schritten von 0,5. Einfache Zahlen sind
+Einheiten des Bildes. Größen mit Einheit wie \texttt{440 Hz}, \texttt{340 m/s}
+oder \texttt{20 cm} rechnet das Paket in SI-Einheiten um; eine Bildeinheit
+entspricht dann einem Meter oder einer Sekunde. Den Maßstab stellt man mit
+\texttt{x=\dots} an der Umgebung ein.}
+\en{Places may be multiples of the wavelength (\texttt{1.5lambda}), times
+multiples of the period (\texttt{0.25T}). Lists are separated by commas;
+\texttt{0:3:0.5} means from 0 to 3 in steps of 0.5. Plain numbers are units of
+the picture. Quantities with a unit such as \texttt{440 Hz}, \texttt{340 m/s}
+or \texttt{20 cm} are converted to SI units; one picture unit then corresponds
+to one metre or one second. The scale is set with \texttt{x=\dots} at the
+environment.}
+\begin{tkzexample}[]
+\begin{wavescene}[length=1.9, x=3.5cm, x ticks=0.5, x label={$x$ in m}]
+  \wavedef{A}{frequency=440 Hz, speed=340 m/s}
+  \drawwave{A}
+  \waveMeasure{A}{wavelength}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveset}
+\begin{NewMacroBox}{waveset}{\marg{\de{Einstellungen}\en{settings}}}
+\de{Setzt Voreinstellungen (lokal zur Gruppe). Der Name eines Befehls ohne
+Rückstrich gibt seine Standardoptionen an; \texttt{wavescene} und
+\texttt{wavedef} gehen ebenso.}
+\en{Sets defaults (local to the group). The name of a command without the
+backslash sets its default options; \texttt{wavescene} and \texttt{wavedef}
+work as well.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{waveblue}{\de{Grundfarbe \texttt{wavecolor}}\en{base colour \texttt{wavecolor}}}
+\TOline{cache}{true}{\de{Ergebnisse zwischenspeichern}\en{cache the results}}
+\TOline{\meta{\de{Befehl}\en{command}}}{---}{\de{Standardoptionen dieses Befehls}\en{default options of this command}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\waveset{color=violet!80!black, drawwave={ultra thick},
+  wavescene={length=5, grid}}
+\begin{wavescene}
+  \drawwave{wavelength=2.5}
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile, die sich mit \cs{tikzset} ändern
+lassen. Im Schwarzweißdruck (\cs{hhgymset}\{\texttt{print=bw}\}) bekommen die
+Teilwellen zusätzlich Strichmuster.}
+\en{The appearance is controlled by Ti\emph{k}Z styles, which can be changed
+with \cs{tikzset}. In black-and-white printing
+(\cs{hhgymset}\{\texttt{print=bw}\}) the component waves also get dash
+patterns.}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+\texttt{wave line}, \texttt{wave envelope} & \de{Welle, Einhüllende}\en{wave, envelope}\\
+\texttt{wave component 1} \dots\ \texttt{6} & \de{Teilwellen; Farben \texttt{wave1} \dots\ \texttt{wave6}}\en{component waves; colours \texttt{wave1} \dots\ \texttt{wave6}}\\
+\texttt{wave axis}, \texttt{wave tick}, \texttt{wave tick label}, \texttt{wave axis label}, \texttt{wave grid}, \texttt{wave zero} & \de{Achsen, Teilstriche, Gitter, Ruhelage}\en{axes, ticks, grid, rest position}\\
+\texttt{wave node}, \texttt{wave antinode}, \texttt{wave node line}, \texttt{wave antinode line} & \de{Knoten und Bäuche}\en{nodes and antinodes}\\
+\texttt{wave dot}, \texttt{wave point}, \texttt{wave particle}, \texttt{wave rest}, \texttt{wave marked} & \de{Punkte und Teilchen}\en{points and particles}\\
+\texttt{wave displacement}, \texttt{wave velocity}, \texttt{wave direction} & \de{Pfeile}\en{arrows}\\
+\texttt{wave phasor}, \texttt{wave phasor part}, \texttt{wave circle}, \texttt{wave angle}, \texttt{wave projection} & \de{Zeigerdiagramm}\en{phasor diagram}\\
+\texttt{wave measure}, \texttt{wave measure line}, \texttt{wave measure label}, \texttt{wave label} & \de{Maße und Beschriftungen}\en{dimensions and labels}\\
+\texttt{wave wall}, \texttt{wave wall line}, \texttt{wave rod}, \texttt{wave ring} & \de{Seilenden}\en{ends of the rope}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{\de{Wellen beschreiben}\en{Describing waves}}\label{sec:kinds}
+\subsection{\de{Fortschreitende Wellen}\en{Travelling waves}}
+\de{Von Wellenlänge, Frequenz und Geschwindigkeit genügen zwei, die dritte
+folgt aus $c=\lambda f$. Fehlt eine zweite Angabe, gilt $c=1$.}
+\en{Two of wavelength, frequency and speed suffice, the third one follows from
+$c=\lambda f$. If a second one is missing, $c=1$ is used.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{7cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Vorgabe}\en{default} & \de{Bedeutung}\en{meaning}\\
+\midrule
+wavelength & 2 & \de{Wellenlänge $\lambda$}\en{wavelength $\lambda$}\\
+frequency, period & & \de{Frequenz $f$ oder Periode $T$}\en{frequency $f$ or period $T$}\\
+speed & 1 & \de{Ausbreitungsgeschwindigkeit $c$}\en{speed of propagation $c$}\\
+amplitude & 1 & \de{Amplitude}\en{amplitude}\\
+phase & 0 & \de{Phase $\varphi$ in Grad}\en{phase $\varphi$ in degrees}\\
+direction & right & \de{Laufrichtung \texttt{right} oder \texttt{left}}\en{direction of travel \texttt{right} or \texttt{left}}\\
+reference & space & \de{\texttt{space}: $A\sin(kx-\omega t+\varphi)$, \texttt{time}: $A\sin(\omega t-kx+\varphi)$}\en{\texttt{space}: $A\sin(kx-\omega t+\varphi)$, \texttt{time}: $A\sin(\omega t-kx+\varphi)$}\\
+damping & 0 & \de{Abnahme $e^{-\alpha x}$ in Laufrichtung}\en{decay $e^{-\alpha x}$ in the direction of travel}\\
+time damping & 0 & \de{Abnahme $e^{-\delta t}$}\en{decay $e^{-\delta t}$}\\
+start & & \de{Welle beginnt zur Zeit 0 an diesem Ort; davor ist der Träger in Ruhe}\en{the wave starts at time 0 at this place; ahead of it the medium is at rest}\\
+shape & sine & \de{\texttt{sine}, \texttt{square}, \texttt{triangle}, \texttt{sawtooth}}\en{\texttt{sine}, \texttt{square}, \texttt{triangle}, \texttt{sawtooth}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{In Schulbüchern schwingt der Ort $x=0$ meist mit $+\sin\omega t$ los. Das
+liefert \texttt{reference=time}. Für ein ganzes Dokument genügt einmal:}
+\en{In school books the place $x=0$ usually starts with $+\sin\omega t$. This
+is what \texttt{reference=time} gives. For a whole document use once:}
+\begin{tkzltxexample}[]
+\waveset{wavedef={reference=time}}
+\end{tkzltxexample}
+\begin{tkzexample}[]
+\begin{wavescene}[length=9, height=1.3]
+  \wavedef{A}{wavelength=3, reference=time, start}
+  \drawwave[time=2.25T]{A}
+\end{wavescene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{wavescene}[length=6, height=1.2]
+  \drawwave[envelope]{wavelength=1.5, damping=0.3}
+\end{wavescene}
+\begin{wavescene}[length=6, height=1.2]
+  \drawwave{shape=square, wavelength=3}
+  \drawwave[orange]{shape=triangle, wavelength=3}
+  \drawwave[violet]{shape=sawtooth, wavelength=3}
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\de{Wellenberge und freie Formeln}\en{Pulses and formulas}}
+\de{Mit \texttt{pulse} entsteht ein einzelner Wellenberg der Breite
+\texttt{width} mit der Mitte \texttt{center} zur Zeit 0; \texttt{speed},
+\texttt{amplitude} und \texttt{direction} gelten wie oben. Formen sind
+\texttt{gauss} (Vorgabe, \texttt{width} ist die Halbwertsbreite), \texttt{half
+sine}, \texttt{sine}, \texttt{triangle}, \texttt{square} und \texttt{sawtooth}.
+Mit \texttt{u=\{\dots\}} gibt man die Auslenkung als Term in \texttt{x} und
+\texttt{t} an; Winkelfunktionen rechnen in Grad.}
+\en{\texttt{pulse} yields a single pulse of the width \texttt{width} centred at
+\texttt{center} at time 0; \texttt{speed}, \texttt{amplitude} and
+\texttt{direction} work as above. The shapes are \texttt{gauss} (default,
+\texttt{width} is the full width at half maximum), \texttt{half sine},
+\texttt{sine}, \texttt{triangle}, \texttt{square} and \texttt{sawtooth}. With
+\texttt{u=\{\dots\}} the displacement is given as an expression in \texttt{x}
+and \texttt{t}; trigonometric functions work in degrees.}
+\begin{tkzexample}[]
+\begin{wavescene}[length=12, height=1.2]
+  \drawwave{pulse, width=0.8, center=1.5}
+  \drawwave[orange]{pulse=triangle, width=1.2, center=4}
+  \drawwave[violet]{pulse=sine, width=1.5, center=6.5, amplitude=0.7}
+  \drawwave[domain=8:12, black]{u={exp(-(x-10)^2)*cos(360*(x-t))}}
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\de{Überlagerung und Schwebung}\en{Superposition and beats}}
+\de{\texttt{sum=\{A,B,\dots\}} addiert Wellen. Zwei benachbarte Frequenzen
+ergeben eine Schwebung:}
+\en{\texttt{sum=\{A,B,\dots\}} adds waves. Two neighbouring frequencies yield
+beats:}
+\begin{tkzexample}[]
+\wavedef{A}{frequency=5, amplitude=0.7}
+\wavedef{B}{frequency=6, amplitude=0.7}
+\wavedef{S}{sum={A,B}}
+\begin{wavescene}[axes=time, length=3, x=4cm, height=1.6]
+  \drawwave[envelope]{S}
+  \node[above] at (1.5,1.6)
+    {$f_\mathrm{S}=\waveValue{S}{beat frequency}$,
+     $T_\mathrm{S}=\waveValue{S}{beat period}$,
+     $\bar f=\waveValue{S}{mean frequency}$};
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\de{Reflexion und stehende Wellen}\en{Reflection and standing waves}}
+\label{sec:standing}
+\de{\texttt{reflect=A} ist die an der Stelle \texttt{at} reflektierte Welle
+allein, \texttt{standing=A} die Summe aus einlaufender und reflektierter Welle.
+Der Schlüssel \texttt{end} bestimmt das Ende: \texttt{fixed} (festes Ende,
+Vorgabe, Phasensprung $180^\circ$), \texttt{free} (loses Ende, kein
+Phasensprung) oder ein Reflexionsfaktor zwischen $-1$ und $1$. Gezeichnet wird
+nur bis zur Stelle der Reflexion.}
+\en{\texttt{reflect=A} is the wave reflected at \texttt{at} on its own,
+\texttt{standing=A} the sum of the incoming and the reflected wave. The key
+\texttt{end} sets the kind of end: \texttt{fixed} (default, phase jump of
+$180^\circ$), \texttt{free} (no phase jump) or a reflection factor between $-1$
+and $1$. The drawing stops at the place of reflection.}
+\begin{tkzexample}[]
+\wavedef{A}{wavelength=2.4, amplitude=0.6}
+\begin{wavescene}[length=6, x ticks=false]
+  \wavedef{S}{standing=A, at=6, end=fixed}
+  \drawwave[time=0.15T, members, envelope]{S}
+  \waveEnd{6}
+\end{wavescene}
+\begin{wavescene}[length=6, x ticks=false]
+  \wavedef{S}{standing=A, at=6, end=free}
+  \drawwave[time=0.15T, members, envelope]{S}
+  \waveEnd[end=free, wave=S, time=0.15T, height=1.4]{6}
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\de{Wellengruppen}\en{Wave packets}}
+\de{\texttt{packet} bildet eine Gruppe aus vielen Wellen, deren Wellenzahlen um
+$k_0=2\pi/\lambda$ gaußverteilt sind.}
+\en{\texttt{packet} forms a group of many waves whose wave numbers have a
+Gaussian distribution around $k_0=2\pi/\lambda$.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{7cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Vorgabe}\en{default} & \de{Bedeutung}\en{meaning}\\
+\midrule
+spread & 0.1 & \de{relative Breite $\Delta k/k_0$}\en{relative width $\Delta k/k_0$}\\
+center & 0 & \de{Mitte zur Zeit 0}\en{centre at time 0}\\
+medium & & \de{ohne Angabe keine Dispersion ($\omega=ck$); \texttt{deep water}, \texttt{water} (mit \texttt{depth}, \texttt{tension}) oder \texttt{capillary} (mit \texttt{tension}); Längen in Metern, \texttt{tension} ist $\sigma/\varrho$ in $\mathrm{m^3/s^2}$}\en{no dispersion by default ($\omega=ck$); \texttt{deep water}, \texttt{water} (with \texttt{depth}, \texttt{tension}) or \texttt{capillary} (with \texttt{tension}); lengths in metres, \texttt{tension} is $\sigma/\varrho$ in $\mathrm{m^3/s^2}$}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{In tiefem Wasser läuft die Gruppe halb so schnell wie ihre Wellenberge und
+wird dabei breiter:}
+\en{In deep water the group travels at half the speed of its crests and gets
+wider:}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=none, length=12]
+  \wavedef{G}{packet, wavelength=0.8, spread=0.12, center=2.5,
+    medium=deep water}
+  \waveSnapshots[times={0,4,8}, envelope, sep=2.2, thick]{G}
+\end{wavescene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Befehle}\en{Commands}}
+\de{Alle Zeichenbefehle kennen auch \texttt{time}, \texttt{at},
+\texttt{versus}, \texttt{domain} und \texttt{solution} wie \cs{drawwave}, soweit
+sie sinnvoll sind.}
+\en{All drawing commands also know \texttt{time}, \texttt{at}, \texttt{versus},
+\texttt{domain} and \texttt{solution} as in \cs{drawwave}, as far as they make
+sense.}
+
+\hhgymMacroSection{waveSnapshots}
+\begin{NewMacroBox}{waveSnapshots}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}}
+\de{Zeichnet eine Folge von Momentbildern, untereinander oder übereinander.}
+\en{Draws a sequence of snapshots, below each other or in one picture.}
+\begin{hhgymTable}
+\OptHead
+\TOline{times}{0:1T:0.125T}{\de{Zeitpunkte (Wellen ohne Periode: \texttt{0:4:1})}\en{instants (waves without period: \texttt{0:4:1})}}
+\TOline{sep}{\de{2,4 Amplituden}\en{2.4 amplitudes}}{\de{Abstand der Bilder}\en{distance of the pictures}}
+\TOline{overlay}{---}{\de{alle Bilder übereinander, spätere kräftiger}\en{all pictures in one, later ones stronger}}
+\TOline{members, envelope}{---}{\de{Teilwellen, Einhüllende}\en{component waves, envelope}}
+\TOline{labels}{true}{\de{Zeitangaben}\en{time labels}}
+\TOline{axis}{true}{\de{Ruhelage zeichnen}\en{draw the rest position}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Reflexion eines unsymmetrischen Wellenbergs am festen und am losen Ende:}
+\en{Reflection of an asymmetric pulse at a fixed and at a free end:}
+\begin{tkzexample}[]
+\wavedef{P}{pulse=sawtooth, width=1.2, center=1.6, amplitude=0.7}
+\waveset{wavescene={axes=none, length=5,
+  baseline=(current bounding box.north)}}
+\begin{wavescene}
+  \waveSnapshots[times=0:6:1, sep=1.3, labels=false]
+    {standing=P, at=5, end=fixed}
+  \foreach \i in {0,...,6}
+    {\begin{scope}[yshift=-1.3*\i cm]\waveEnd[height=0.4]{5}\end{scope}}
+\end{wavescene}
+\begin{wavescene}
+  \waveSnapshots[times=0:6:1, sep=1.3, orange]{standing=P, at=5, end=free}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveEnvelope}
+\begin{NewMacroBox}{waveEnvelope}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}}
+\de{Zeichnet nur die Einhüllende einer sinusförmigen Welle oder einer
+Überlagerung solcher Wellen. Weitere Option: \texttt{shift}.}
+\en{Draws only the envelope of a sinusoidal wave or of a superposition of such
+waves. Further option: \texttt{shift}.}
+\end{NewMacroBox}
+\de{Teilweise Reflexion: Die Einhüllende schwankt zwischen $1-|r|$ und
+$1+|r|$.}
+\en{Partial reflection: the envelope varies between $1-|r|$ and $1+|r|$.}
+\begin{tkzexample}[]
+\begin{wavescene}[length=8, height=2.2]
+  \foreach \r/\c in {-1/wavecolor, -0.6/orange, -0.2/violet}
+    {\waveEnvelope[\c, solid, thick]{standing={wavelength=4}, at=8, end=\r}}
+  \waveEnd[height=1.7]{8}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveNodes}
+\begin{NewMacroBox}{waveNodes}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}}
+\de{Markiert die Knoten einer stehenden Welle und auf Wunsch die Bäuche. Sie
+heißen als Koordinaten \texttt{node-1}, \texttt{node-2}, \dots\ und
+\texttt{antinode-1}, \dots}
+\en{Marks the nodes of a standing wave and optionally the antinodes. As
+coordinates they are called \texttt{node-1}, \texttt{node-2}, \dots\ and
+\texttt{antinode-1}, \dots}
+\begin{hhgymTable}
+\OptHead
+\TOline{antinodes}{---}{\de{auch die Bäuche}\en{also the antinodes}}
+\TOline{nodes}{true}{\de{Knoten zeichnen}\en{draw the nodes}}
+\TOline{labels}{---}{\de{Beschriftung $K_1$, $B_1$, \dots}\en{labels $K_1$, $B_1$, \dots\ (K: node, B: antinode)}}
+\TOline{lines, height}{---, \de{1,1 Amplituden}\en{1.1 amplitudes}}{\de{senkrechte Linien und ihre halbe Länge}\en{vertical lines and half their length}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{A}{wavelength=4, amplitude=0.6}
+\wavedef{S}{standing=A, at=9, end=fixed}
+\begin{wavescene}[length=9, x ticks=false]
+  \waveSnapshots[overlay, times=0:0.5T:0.0625T, thin]{S}
+  \waveNodes[antinodes, labels, lines, height=1.3]{S}
+  \waveEnd{9}
+  \draw[<->] ([yshift=-1.5cm]node-1) -- node[below] {$\lambda/2$}
+    ([yshift=-1.5cm]node-2);
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveEnd}
+\begin{NewMacroBox}{waveEnd}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ort}\en{place}}}
+\de{Zeichnet das Ende des Trägers: eine Wand oder eine Stange mit Ring.}
+\en{Draws the end of the medium: a wall or a rod with a ring.}
+\begin{hhgymTable}
+\OptHead
+\TOline{end}{fixed}{\de{\texttt{fixed} (Wand) oder \texttt{free} (Ring auf Stange)}\en{\texttt{fixed} (wall) or \texttt{free} (ring on a rod)}}
+\TOline{height}{1}{\de{halbe Höhe}\en{half the height}}
+\TOline{side}{right}{\de{Seite der Schraffur}\en{side of the hatching}}
+\TOline{wave, time}{---, 0}{\de{Welle und Zeitpunkt, nach denen sich die Höhe des Rings richtet}\en{wave and instant that determine the height of the ring}}
+\TOline{y}{0}{\de{Höhe des Rings ohne \texttt{wave}}\en{height of the ring without \texttt{wave}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{S}{standing={wavelength=4, amplitude=0.5}, at=5, end=free}
+\begin{wavescene}[axes=none, length=5]
+  \drawwave[time=0.1T]{S}
+  \waveEnd[side=left]{0}
+  \waveEnd[end=free, wave=S, time=0.1T, height=1.2]{5}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{wavePoint}
+\begin{NewMacroBox}{wavePoint}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}\marg{\de{Stellen}\en{places}}}
+\de{Markiert Punkte auf der Welle; im Zeitdiagramm sind die Stellen
+Zeitpunkte.}
+\en{Marks points on the wave; in a time diagram the places are instants.}
+\begin{hhgymTable}
+\OptHead
+\TOline{label, label position}{---, above right}{\de{Beschriftung und ihre Lage}\en{label and its position}}
+\TOline{velocity, scale}{---, 1}{\de{Pfeil der Schnelle; Länge $v/\omega$ mal \texttt{scale}}\en{arrow of the particle velocity; length $v/\omega$ times \texttt{scale}}}
+\TOline{displacement}{---}{\de{Pfeil der Auslenkung}\en{arrow of the displacement}}
+\TOline{name}{---}{\de{Koordinate \meta{name}, bei mehreren Stellen \meta{name}\texttt{-1}, \dots}\en{coordinate \meta{name}, for several places \meta{name}\texttt{-1}, \dots}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[length=8, height=1.6]
+  \wavedef{A}{wavelength=4}
+  \drawwave[direction]{A}
+  \wavePoint[velocity]{A}{0:8:0.5}
+  \wavePoint[label=$P$, displacement, fill=orange]{A}{1.3lambda}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveMeasure}
+\begin{NewMacroBox}{waveMeasure}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}\marg{\de{Größe}\en{quantity}}}
+\de{Trägt ein Maß ein. \meta{Größe} ist \texttt{wavelength}, \texttt{period}
+oder \texttt{amplitude}.}
+\en{Draws a dimension. \meta{quantity} is \texttt{wavelength}, \texttt{period}
+or \texttt{amplitude}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{\de{Anfang}\en{start}}{\de{misst ab dem ersten Wellenberg nach dieser Stelle}\en{measures from the first crest after this place}}
+\TOline{shift}{\de{0,3 Amplituden; 0}\en{0.3 amplitudes; 0}}{\de{Abstand des Maßes vom Wellenberg (bei \texttt{amplitude} waagerecht)}\en{distance from the crest (horizontal for \texttt{amplitude})}}
+\TOline{label}{$\lambda$, $T$, $A$}{\de{Beschriftung}\en{label}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{A}{wavelength=3, frequency=0.4, reference=time}
+\begin{wavescene}[length=6]
+  \drawwave[time=0.5T]{A}
+  \waveMeasure[time=0.5T]{A}{wavelength}
+  \waveMeasure[time=0.5T, from=3]{A}{amplitude}
+\end{wavescene}
+\begin{wavescene}[axes=time, length=5]
+  \drawwave[orange]{A}
+  \waveMeasure[label={$T=\waveValue{A}{period}$}]{A}{period}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveAddition}
+\begin{NewMacroBox}{waveAddition}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellen}\en{waves}}}
+\de{Setzt an einzelnen Stellen die Auslenkungen der Wellen als Pfeile
+aneinander. \meta{Wellen} ist eine Liste oder eine mit \texttt{sum} oder
+\texttt{standing} beschriebene Welle.}
+\en{Puts the displacements of the waves together as arrows at single places.
+\meta{waves} is a list or a wave described with \texttt{sum} or
+\texttt{standing}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{at}{1}{\de{Stellen}\en{places}}
+\TOline{separation}{2}{\de{seitlicher Abstand der Pfeile in pt}\en{lateral distance of the arrows in pt}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[length=9, height=1.8]
+  \wavedef{A}{wavelength=4.5}
+  \wavedef{B}{wavelength=1.5, amplitude=0.5}
+  \drawwave[members]{sum={A,B}}
+  \waveAddition[at={0.35,1.1,2.8,6.5}]{A,B}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{wavePhasor}
+\begin{NewMacroBox}{wavePhasor}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}}
+\de{Zeichnet das Zeigerdiagramm für den Ort \texttt{at} und die Zeit
+\texttt{time}. Die Höhe der Zeigerspitze ist die Auslenkung; mit der Zeit dreht
+sich der Zeiger gegen den Uhrzeigersinn. Bei Überlagerungen hängen die Zeiger der
+Teilwellen aneinander.}
+\en{Draws the phasor diagram for the place \texttt{at} and the time
+\texttt{time}. The height of the tip is the displacement; the phasor turns
+counterclockwise with time. For superpositions the phasors of the component
+waves are put together.}
+\begin{hhgymTable}
+\OptHead
+\TOline{center}{(-2,0)}{\de{Mittelpunkt}\en{centre}}
+\TOline{project}{---}{\de{Linie zum Punkt auf der Welle}\en{line to the point on the wave}}
+\TOline{components}{true}{\de{Zeiger der Teilwellen}\en{phasors of the component waves}}
+\TOline{circle}{true}{\de{Kreis und Achsen}\en{circle and axes}}
+\TOline{circles}{---}{\de{ein Kreis für jeden Teilzeiger}\en{a circle for each component phasor}}
+\TOline{angle}{---}{\de{Phasenwinkel einzeichnen}\en{draw the phase angle}}
+\TOline{label, labels}{---}{\de{Beschriftung des Zeigers, der Teilzeiger (Liste)}\en{label of the phasor, of the component phasors (list)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=time, length=7]
+  \wavedef{A}{period=4, reference=time}
+  \drawwave{A}
+  \wavePhasor[time=0.125T, project, angle]{A}
+  \wavePoint{A}{0.125T}
+\end{wavescene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=time, length=7, height=2]
+  \waveset{wavedef={period=4, reference=time}}
+  \wavedef{A}{amplitude=1}
+  \wavedef{B}{amplitude=0.8, phase=80}
+  \wavedef{S}{sum={A,B}}
+  \drawwave[members]{S}
+  \wavePhasor[center={(-2.4,0)}, time=0.3, project,
+    labels={$A_1$,$A_2$}]{S}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveParticles}
+\begin{NewMacroBox}{waveParticles}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}}
+\de{Zeichnet Teilchen des Trägers, quer oder längs ausgelenkt.}
+\en{Draws particles of the medium, displaced transversally or longitudinally.}
+\begin{hhgymTable}
+\OptHead
+\TOline{longitudinal}{---}{\de{Längswelle: Auslenkung in Laufrichtung}\en{longitudinal wave: displacement along the direction of travel}}
+\TOline{spacing}{\de{Bereich/40}\en{range/40}}{\de{Abstand in Ruhe}\en{distance at rest}}
+\TOline{rows, row sep}{1, 0.25}{\de{Zahl und Abstand der Reihen}\en{number and distance of rows}}
+\TOline{random, seed}{---, 1}{\de{unregelmäßig verteilt (Stärke 0 bis 1), Startwert}\en{irregular distribution (strength 0 to 1), seed}}
+\TOline{rest}{---}{\de{Ruhelagen als Ringe}\en{rest positions as rings}}
+\TOline{arrows}{---}{\de{Pfeile der Auslenkung, mit \texttt{arrows=velocity} der Schnelle}\en{arrows of the displacement, or of the velocity with \texttt{arrows=velocity}}}
+\TOline{mark}{---}{\de{Nummern hervorgehobener Teilchen}\en{numbers of highlighted particles}}
+\TOline{scale}{1}{\de{Überhöhung der Auslenkung}\en{exaggeration of the displacement}}
+\TOline{shift}{0}{\de{senkrechte Verschiebung}\en{vertical shift}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Querwelle und Längswelle mit denselben Auslenkungen; Teilchen 9 ist
+hervorgehoben:}
+\en{Transverse and longitudinal wave with the same displacements; particle 9 is
+highlighted:}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=none, length=10]
+  \wavedef{A}{wavelength=5, amplitude=0.45}
+  \waveParticles[spacing=0.25, mark=9, rest]{A}
+  \waveParticles[spacing=0.25, mark=9, longitudinal, shift=-1]{A}
+  \waveParticles[spacing=0.5, longitudinal, rest, arrows, shift=-1.6]{A}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveDensity}
+\begin{NewMacroBox}{waveDensity}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}}
+\de{Zeigt Verdichtungen (dunkel) und Verdünnungen (hell) einer Längswelle, also
+$-\partial u/\partial x$, als Farbstreifen von \texttt{wavethin} bis
+\texttt{wavedense}.}
+\en{Shows compressions (dark) and rarefactions (light) of a longitudinal wave,
+i.\,e. $-\partial u/\partial x$, as a strip coloured from \texttt{wavethin} to
+\texttt{wavedense}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{height, shift}{0.6, 0}{\de{Höhe und Lage des Streifens}\en{height and position of the strip}}
+\TOline{frame}{---}{\de{Rahmen}\en{frame}}
+\TOline{samples}{160}{\de{Zahl der Farbstufen entlang des Streifens}\en{number of colour steps along the strip}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Schallwelle: Der Druck ist am größten, wo die Auslenkung durch null geht.}
+\en{Sound wave: the pressure is largest where the displacement passes through
+zero.}
+\begin{tkzexample}[]
+\begin{wavescene}[length=10, height=0.8, x ticks=false, y ticks=false,
+    y label=$u$]
+  \wavedef{A}{wavelength=5, amplitude=0.35}
+  \drawwave{A}
+  \waveParticles[longitudinal, rows=8, row sep=0.12, spacing=0.12,
+    random, shift=-1.5]{A}
+  \waveDensity[shift=-2.5, frame]{A}
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\cs{waveValue}, \cs{waveRawValue}, \cs{waveStore}}\label{sec:values}
+\begin{NewMacroBox}{waveValue}{\oarg{\de{Zahlformat}\en{number format}}\marg{\de{Welle}\en{wave}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt einen Wert formatiert aus; \meta{Zahlformat} sind Schlüssel aus
+\texttt{/pgf/number format}. \cs{waveRawValue}\marg{Welle}\marg{Größe} liefert
+die rohe Zahl, \cs{waveStore}\marg{\cs{makro}}\marg{Welle}\marg{Größe} speichert
+sie in einem Makro. Mit \texttt{in} \meta{Einheit} wird aus SI-Einheiten
+umgerechnet.}
+\en{Prints a formatted value; \meta{number format} are keys from \texttt{/pgf/number
+format}. \cs{waveRawValue}\marg{wave}\marg{quantity} gives the raw number,
+\cs{waveStore}\marg{\cs{macro}}\marg{wave}\marg{quantity} stores it in a macro.
+\texttt{in} \meta{unit} converts from SI units.}
+\end{NewMacroBox}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+\texttt{wavelength}, \texttt{frequency}, \texttt{period}, \texttt{speed}, \texttt{amplitude}, \texttt{phase}, \texttt{wavenumber}, \texttt{angular frequency} & \de{Angaben der Welle}\en{properties of the wave}\\
+\texttt{node distance}, \texttt{node} $n$ & \de{Knotenabstand; Ort des $n$-ten Knotens, gezählt ab der Reflexionsstelle}\en{distance of nodes; place of the $n$-th node, counted from the place of reflection}\\
+\texttt{beat frequency}, \texttt{beat period}, \texttt{mean frequency} & \de{Schwebung der ersten beiden Teilwellen}\en{beats of the first two component waves}\\
+\texttt{group speed} & \de{Gruppengeschwindigkeit}\en{group velocity}\\
+\texttt{displacement at (}$x$\texttt{,}$t$\texttt{)}, \texttt{velocity at}, \texttt{slope at}, \texttt{amplitude at}, \texttt{phase at} & \de{Auslenkung, Schnelle, Steigung, Höhe der Einhüllenden, Phasenwinkel in Grad}\en{displacement, particle velocity, slope, height of the envelope, phase angle in degrees}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\wavedef{A}{frequency=440 Hz, speed=340 m/s}
+\wavedef{G}{packet, wavelength=100, medium=deep water}
+\begin{tabular}{ll}
+  $\lambda$ & \waveValue[precision=1]{A}{wavelength in cm} cm\\
+  $T$ & \waveValue[precision=2]{A}{period in ms} ms\\
+  $y(\frac18\lambda,0)$ & \waveValue{A}{displacement at (0.125lambda,0)}\\
+  $c_\mathrm{g}$ & \waveValue[precision=1]{G}{group speed} m/s\\
+  \texttt{raw} & \waveRawValue{A}{wavelength}
+\end{tabular}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{wavescene}[length=6]
+  \wavedef{A}{wavelength=3}
+  \drawwave[time=0.4]{A}
+  \waveStore{\y}{A}{displacement at (4,0.4)}
+  \draw[orange, thick] (0,\y) -- (4,\y) -- (4,0);
+\end{wavescene}
+\end{tkzexample}
+
+\input{tikz-waves-doc-libs}
+\input{tikz-waves-doc-back}

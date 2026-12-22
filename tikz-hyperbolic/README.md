@@ -1,24 +1,36 @@
-# tikz-hyperbolic 0.1
+# tikz-hyperbolic 0.2
 
 Hyperbolische Geometrie mit TikZ, Gegenstück zu tikz-sphere (gleiche
-\geo...-Befehle, Umgebung hyperbolicscene).
+`\geo...`-Befehle, Umgebung `hyperbolicscene`).
 
-Modelle: Poincaré-Kreisscheibe (poincare), Beltrami-Klein-Kreisscheibe
-(klein), Poincaré-Halbebene (halfplane), Hyperboloid (hyperboloid, 3D mit
-Modellebenen und Projektionsstrahlen); Umrechnung mit \geoCoordinates.
+- Modelle: Poincaré-Scheibe (`poincare`), Klein-Scheibe (`klein`), Halbebene
+  (`halfplane`), Streifen (`band`), räumlich Hyperboloid (`hyperboloid`) und
+  Halbkugel (`hemisphere`) mit berechneter Verdeckung, Modellebenen und
+  Projektionsstrahlen; Umrechnung mit `\geoCoordinates`.
+- Konstruktionen: Punkte und Fernpunkte, Geraden, Strecken, Strahlen, Kreise,
+  Horozyklen, Abstandslinien, Lote, gemeinsames Lot, Pol und Polare,
+  Halbierende, besondere Punkte des Dreiecks, Schnittpunkte, freie Kurven,
+  Winkel, Vielecke, automatische Beschriftung.
+- Messen (Länge, Winkel, Defekt, Fläche) und Dreiecke auflösen
+  (`\hypSolveTriangle`).
+- Regelmäßige Parkettierungen {p,q} (`\geoTiling`, Idee aus pst-hypertiling),
+  auch mit eigenem Motiv; Animation oder Filmstreifen mit `\hypAnimate`.
 
-Konstruktionen wie bei tkz-elements: Punkte und Fernpunkte, Geraden,
-Strecken, Strahlen, Kreise, Horozyklen, Abstandslinien, Lote,
-Mittelsenkrechte, Winkelhalbierende, Umkreis-, Inkreis-, Schwer- und
-Höhenschnittpunkt, Schnittpunkte, Spiegelung, Drehung, Verschiebung,
-Winkel, Vielecke mit Füllung, automatische Beschriftung. Messen (Länge,
-Winkel, Defekt, Fläche) und Dreiecksauflösung (\hypSolveTriangle).
-Regelmäßige Parkettierungen {p,q} wie in pst-hypertiling (\geoTiling,
-Spiegelung oder Punktspiegelung, Motive A/B, Füllfarben), in allen Modellen.
+| Bibliothek | Inhalt |
+|---|---|
+| `tilings` | `\geoTriangleTiling` (Dreiecksgruppen p, q, r, auch unendlich), `\geoShapeTiling` (verformte Kacheln), eigene Motive |
+| `isometries` | `\geoIsometry`, `\geoApply`, `\geoTransform`, `\geoOrbit`, `\geoFlow`, `\geoFixed`, `\geoMirrors`, `\geoIsometryData` |
+| `compare` | `\hypCompare` (Modelle nebeneinander), `\hypLift` (Schale und Modellebenen) |
+| `scenes` | `\hypAngleSum`, `\hypParallels`, `\hypQuadrilateral`, `\hypPythagoras`, `\hypCircles` |
+| `worksheet` | `\hypBlankModels`, `\hypTriangleTask`; Lösungen mit `\hhgymset{solutions}` |
 
-Übersetzen: lualatex oder pdflatex -shell-escape (Ergebnisse werden in
-\jobname-hyp<n>.tex zwischengespeichert). Voraussetzung: nur TikZ.
+```latex
+\usepackage[tilings,isometries]{tikz-hyperbolic}  % oder \usetikzhyperboliclibrary{…}
+```
 
-Dateien: tikz-hyperbolic.sty, tikz-hyperbolic.lua,
-tikz-hyperbolic-doc-de.tex/.pdf (braucht hhgym-doc.sty und tkz-doc).
-Lizenz: LPPL 1.3c oder später.
+Übersetzen: `lualatex` oder `pdflatex -shell-escape` (Ergebnisse werden in
+`\jobname-hyp<n>.tex` zwischengespeichert). Voraussetzung: TikZ und hhgym-base;
+`\hypAnimate` als Animation braucht das Paket animate.
+
+Dokumentation: `tikz-hyperbolic-doc-de.pdf` und `tikz-hyperbolic-doc-en.pdf`.
+Entwickelt mit Hilfe von Claude (Anthropic). Lizenz: LPPL 1.3c oder später.

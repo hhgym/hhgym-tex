@@ -10,6 +10,7 @@
 --   P.addplot(opts, pts, legend) -> "\addplot+[...] coordinates {...};" (+ Legende)
 --   P.errorplot(opts, rows, legend) rows = {x,y,ex-,ex+,ey-,ey+}
 --   P.readcsv(path, opts)        -> { names = {...}, cols = {name = {...}}, n = Zeilen }
+--   P.readxy(path, opts)         -> x, y: zwei Spalten einer Messdatei, nach x sortiert
 --   P.writecsv(path, names, rows)
 local P = {}
 
@@ -226,6 +227,61 @@ function P.readcsv(path, opts)
     end
   end
   return { names = names, cols = cols, n = n, file = file }
+end
+
+-- Messdatei mit Spalten x und y: Trennzeichen, Dezimalkomma und Textzeilen
+-- (Kopf, Einheiten, Geraeteangaben) werden erkannt. opts.column: Nummer der
+-- y-Spalte oder Name aus einer Textzeile vor den Zahlen (Vorgabe 2)
+function P.readxy(path, opts)
+  opts = opts or {}
+  local file = findfile(path)
+  if not file then return nil, "Datei '" .. path .. "' nicht gefunden" end
+  local fh = io.open(file, "r")
+  local rows, heads = {}, {}
+  local col = tonumber(opts.column or 2)
+  local function numbers(line, sep, comma)
+    local t = splitline(line, sep)
+    if #t < 2 then return nil end
+    for k, v in ipairs(t) do t[k] = tonumber((comma and v:gsub(",", ".") or v)) or v end
+    return type(t[1]) == "number" and t or nil, t
+  end
+  for line in fh:lines() do
+    line = line:gsub("[\r%s]+$", ""):gsub("^\239\187\191", ""):gsub("^%s+", "")
+    if line ~= "" and line:sub(1, 1) ~= "#" then
+      local t, raw
+      local sep = line:find(";") and ";" or line:find("\t") and "\t"
+      if sep then t, raw = numbers(line, sep, true)
+      else
+        t, raw = numbers(line, " ", true)          -- "400,5 0,12" oder "400.5 0.12"
+        if not t or type(t[2]) ~= "number" then
+          local a, b = numbers(line, ",", false)   -- "400.5, 0.12"
+          if a or not t then t, raw = a, b end
+        end
+      end
+      if t then rows[#rows + 1] = t elseif #rows == 0 and raw then heads[#heads + 1] = raw end
+    end
+  end
+  fh:close()
+  if not col then
+    for _, h in ipairs(heads) do
+      for k, v in ipairs(h) do if v == opts.column then col = k end end
+    end
+    if not col then return nil, "Datei '" .. path .. "': Spalte '" .. opts.column .. "' nicht gefunden" end
+  end
+  local pts = {}
+  for _, r in ipairs(rows) do
+    if type(r[col]) == "number" then pts[#pts + 1] = { r[1], r[col] } end
+  end
+  if #pts < 2 then return nil, "Datei '" .. path .. "' enthaelt keine zwei Zahlenspalten" end
+  table.sort(pts, function(a, b) return a[1] < b[1] end)
+  local x, y, i = {}, {}, 1
+  while i <= #pts do                               -- gleiche x-Werte mitteln
+    local s, k = 0, i
+    while pts[k] and pts[k][1] == pts[i][1] do s = s + pts[k][2]; k = k + 1 end
+    x[#x + 1], y[#y + 1] = pts[i][1], s / (k - i)
+    i = k
+  end
+  return x, y
 end
 
 function P.writecsv(path, names, rows)

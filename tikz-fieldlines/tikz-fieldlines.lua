@@ -7,7 +7,13 @@
 --
 -- Alle Quellen leben im dreidimensionalen Raum. Die 2D-Darstellung ist der
 -- Schnitt z = 0; in 3D werden die Ergebnisse mit der Projektionsmatrix von
--- tikz-pst3d auf die Zeichenebene abgebildet und nach Tiefe sortiert.
+-- hhgym-view auf die Zeichenebene abgebildet und nach Tiefe sortiert.
+-- Mit geometry='planar' sind alle Quellen in z-Richtung unendlich lang
+-- (ebenes Problem, logarithmisches Potential); darauf bauen die Koerper aus
+-- tikz-fieldlines-planar.lua auf (Randelemente).
+--
+-- Weitere Teile: tikz-fieldlines-planar.lua (Koerper, Stroemung, Waerme),
+-- tikz-fieldlines-induction.lua, tikz-fieldlines-hertz.lua.
 --
 -- Einheiten (alle Konstanten = 1):
 --   elektrisch:  E = q r/|r|^3,   V = q/|r|
@@ -19,13 +25,14 @@
 -- passt sich dem Abstand zur naechsten Quelle an.
 
 local M = {}
-M.version = "0.2"
+M.version = "0.3"
 
 local sqrt, abs, pi, floor, ceil, min, max, cos, sin, log =
   math.sqrt, math.abs, math.pi, math.floor, math.ceil, math.min, math.max,
   math.cos, math.sin, math.log
 local function atan2(y, x) return math.atan(y, x) end
 local huge = math.huge
+local K = require("hhgym-base")
 
 ---------------------------------------------------------------------------
 -- Vektorhilfen
@@ -136,6 +143,28 @@ local function reflectv(vx, vy, vz, nx, ny, nz)
 end
 local function fmt(v) return string.format("%.6g", v) end
 
+-- Feld und Potential einer Strecke a->b mit Liniendichte sigma (ebenes
+-- Problem, E = 2 lambda/r): Komponenten laengs t und senkrecht n = (ty,-tx)
+local function segfield(px, py, ax, ay, tx, ty, L)
+  local dx, dy = px - ax, py - ay
+  local u = dx * tx + dy * ty
+  local v = dx * ty - dy * tx
+  local r1, r2 = u * u + v * v, (u - L) * (u - L) + v * v
+  if r1 < 1e-24 then r1 = 1e-24 end
+  if r2 < 1e-24 then r2 = 1e-24 end
+  return log(r1 / r2), 2 * atan2(L * v, u * (u - L) + v * v)
+end
+local function segpot(px, py, ax, ay, tx, ty, L)
+  local dx, dy = px - ax, py - ay
+  local u = dx * tx + dy * ty
+  local v = dx * ty - dy * tx
+  local r1, r2 = u * u + v * v, (u - L) * (u - L) + v * v
+  if r1 < 1e-24 then r1 = 1e-24 end
+  if r2 < 1e-24 then r2 = 1e-24 end
+  return -(u * log(r1) - (u - L) * log(r2) - 2 * L
+    + 2 * v * atan2(L * v, u * (u - L) + v * v))
+end
+
 local function style_sign(base, q)
   if q > 0 then return "fl positive " .. base
   elseif q < 0 then return "fl negative " .. base end
@@ -178,6 +207,29 @@ function E.charge(s, ctx)
   local e = base({ field = s.field or "E", kind = "charge", x = x, y = y, z = z,
                    q = q, amount = q, r = r, src = s })
   local sgn = (e.field == "G") and -1 or 1
+  if ctx.planar then
+    function e:F(px, py)
+      local dx, dy = px - x, py - y
+      local r2 = dx * dx + dy * dy
+      if r2 < 1e-24 then return 0, 0, 0 end
+      if r2 < r * r then
+        if hollow then return 0, 0, 0 end
+        if e.field == "G" then r2 = r * r end
+      end
+      local f = 2 * sgn * q / r2
+      return f * dx, f * dy, 0
+    end
+    function e:V(px, py)
+      local d = sqrt((px - x) ^ 2 + (py - y) ^ 2)
+      if d < r then
+        if hollow then d = r
+        elseif e.field == "G" then
+          return -2 * sgn * q * log(r) + sgn * q * (1 - d * d / (r * r))
+        end
+      end
+      return -2 * sgn * q * log(max(d, 1e-9))
+    end
+  else
   function e:F(px, py, pz)
     local dx, dy, dz = px - x, py - y, pz - z
     local r2 = dx * dx + dy * dy + dz * dz
@@ -200,6 +252,7 @@ function E.charge(s, ctx)
       d = max(d, 1e-9)
     end
     return sgn * q / d
+  end
   end
   function e:dist(px, py, pz)
     return sqrt((px - x) ^ 2 + (py - y) ^ 2 + (pz - z) ^ 2)
@@ -265,6 +318,13 @@ function E.rod(s, ctx)
     return sqrt(d2 + (t - tc) ^ 2)
   end
   function e:hit(px, py, pz) return self:dist(px, py, pz) < 0.9 * r end
+  if ctx.planar and not infinite then      -- Streifen (Strecke in der Ebene)
+    function e:F(px, py)
+      local ft, fn = segfield(px, py, ax, ay, ux, uy, L)
+      return lam * (ft * ux + fn * uy), lam * (ft * uy - fn * ux), 0
+    end
+    function e:V(px, py) return lam * segpot(px, py, ax, ay, ux, uy, L) end
+  end
   return e
 end
 
@@ -293,6 +353,13 @@ function E.plate(s, ctx)
   local e = base({ field = "E", kind = "plate", amount = q, r = th / 2, src = s,
     cx = cx, cy = cy, cz = cz, nx = nx, ny = ny, nz = nz, w = w, h = h, th = th,
     e1x = e1x, e1y = e1y, e1z = e1z, e2x = e2x, e2y = e2y, e2z = e2z })
+  local strip = ctx.planar and E.rod({ q = q,
+    p = { cx - w / 2 * e1x, cy - w / 2 * e1y, 0 },
+    q2 = { cx + w / 2 * e1x, cy + w / 2 * e1y, 0 } }, ctx)
+  if strip then
+    function e:F(px, py) return strip:F(px, py) end
+    function e:V(px, py) return strip:V(px, py) end
+  else
   function e:F(px, py, pz)
     local fx, fy, fz = 0, 0, 0
     for k = 1, N do
@@ -306,6 +373,8 @@ function E.plate(s, ctx)
     for k = 1, N do v = v + rods[k]:V(px, py, pz) end
     return v
   end
+  end
+  e.N, e.q = N, q
   local function local3(px, py, pz)
     local rx, ry, rz = px - cx, py - cy, pz - cz
     return rx * e1x + ry * e1y + rz * e1z, rx * e2x + ry * e2y + rz * e2z,
@@ -352,6 +421,17 @@ function E.ring(s, ctx)
     local K = ellipKE(m)
     return 2 * q / pi * K / sqrt(s2)
   end
+  if ctx.planar then                       -- zwei parallele Linienladungen
+    local tx, ty = -ny, nx
+    local l1 = E.charge({ p = { cx + a * tx, cy + a * ty, 0 }, q = q / 2, r = r }, ctx)
+    local l2 = E.charge({ p = { cx - a * tx, cy - a * ty, 0 }, q = q / 2, r = r }, ctx)
+    function e:F(px, py)
+      local a1, b1 = l1:F(px, py)
+      local a2, b2 = l2:F(px, py)
+      return a1 + a2, b1 + b2, 0
+    end
+    function e:V(px, py) return l1:V(px, py) + l2:V(px, py) end
+  else
   function e:V(px, py, pz) return Vc(cyl(px, py, pz)) end
   function e:F(px, py, pz)
     local hh = 1e-5 * max(a, 1)
@@ -359,6 +439,7 @@ function E.ring(s, ctx)
     local fy = -(self:V(px, py + hh, pz) - self:V(px, py - hh, pz)) / (2 * hh)
     local fz = -(self:V(px, py, pz + hh) - self:V(px, py, pz - hh)) / (2 * hh)
     return fx, fy, fz
+  end
   end
   function e:dist(px, py, pz)
     local rho, z = cyl(px, py, pz)
@@ -372,7 +453,8 @@ end
 function E.dipole(s, ctx)
   local x, y, z = pt3(s.p)
   local px_, py_, pz_ = pt3(s.m)
-  local e = base({ field = "E", kind = "dipole", image = s.image, src = s })
+  local e = base({ field = "E", kind = "dipole", image = s.image, src = s,
+    x = x, y = y, z = z, mx = px_, my = py_, mz = pz_ })
   function e:F(px, py, pz)
     local dx, dy, dz = px - x, py - y, pz - z
     local r2 = dx * dx + dy * dy + dz * dz
@@ -396,7 +478,28 @@ function E.uniform(s, ctx)
   local e = base({ field = s.field, kind = "uniform", ux = ux, uy = uy, uz = uz,
                    nlines = s.lines, marks = s.marks, grid = s.grid or 0.8, src = s })
   function e:F() return ux, uy, uz end
-  function e:V(px, py, pz) return -(ux * px + uy * py + uz * pz) end
+  e.v0 = 0                                 -- Potentialnullpunkt (siehe build)
+  function e:V(px, py, pz) return e.v0 - (ux * px + uy * py + uz * pz) end
+  return e
+end
+
+-- begrenzter Bereich mit homogenem Feld (Rechteck, in z unbegrenzt)
+function E.region(s, ctx)
+  local ux, uy, uz = pt3(s.vec)
+  local x1, y1 = pt3(s.p)
+  local x2, y2 = pt3(s.p2)
+  if x2 < x1 then x1, x2 = x2, x1 end
+  if y2 < y1 then y1, y2 = y2, y1 end
+  local e = base({ field = s.field, kind = "region", ux = ux, uy = uy, uz = uz,
+    x1 = x1, x2 = x2, y1 = y1, y2 = y2, nlines = s.lines, marks = s.marks,
+    grid = s.grid or 0.5, src = s })
+  function e:F(px, py)
+    if px < x1 or px > x2 or py < y1 or py > y2 then return 0, 0, 0 end
+    return ux, uy, uz
+  end
+  function e:V(px, py)
+    return -(ux * max(x1, min(x2, px)) + uy * max(y1, min(y2, py)))
+  end
   return e
 end
 
@@ -430,6 +533,34 @@ function E.body(s, ctx)
                  nx = nx, ny = ny, nz = nz, a = a, I = I, t = t }
   end
   e.loops = loops
+  if ctx.planar then
+    if s.kind == "magnet" then             -- zwei Stromblaetter
+      local K = I * n / L
+      local ax, ay = x - L / 2 * nx + a * e1x, y - L / 2 * ny + a * e1y
+      local bx, by = x - L / 2 * nx - a * e1x, y - L / 2 * ny - a * e1y
+      function e:F(px, py)
+        local t1, n1 = segfield(px, py, ax, ay, nx, ny, L)
+        local t2, n2 = segfield(px, py, bx, by, nx, ny, L)
+        local ft, fn = K * (t1 - t2), K * (n1 - n2)
+        local fx, fy = ft * nx + fn * ny, ft * ny - fn * nx
+        return -fy, fx, 0
+      end
+    else                                   -- je Windung zwei Gegenstroeme
+      function e:F(px, py)
+        local fx, fy = 0, 0
+        for k = 1, n do
+          local l = loops[k]
+          local dx, dy = px - l.cx - a * e1x, py - l.cy - a * e1y
+          local f = 2 * I / max(dx * dx + dy * dy, 1e-12)
+          fx, fy = fx - f * dy, fy + f * dx
+          dx, dy = px - l.cx + a * e1x, py - l.cy + a * e1y
+          f = 2 * I / max(dx * dx + dy * dy, 1e-12)
+          fx, fy = fx + f * dy, fy - f * dx
+        end
+        return fx, fy, 0
+      end
+    end
+  else
   function e:F(px, py, pz)
     local fx, fy, fz = 0, 0, 0
     for k = 1, n do
@@ -437,6 +568,7 @@ function E.body(s, ctx)
       fx, fy, fz = fx + bx, fy + by, fz + bz
     end
     return fx, fy, fz
+  end
   end
   function e:dist(px, py, pz)
     local rx, ry, rz = px - x, py - y, pz - z
@@ -503,30 +635,34 @@ function E.plane(s, ctx)
     local d = (px - cx) * nx + (py - cy) * ny + (pz - cz) * nz
     return px - d * nx, py - d * ny, pz - d * nz
   end
-  -- Spiegelbild eines Elements
-  function e:images(list)
-    local out = {}
-    for _, el in ipairs(list) do
-      if el.kind == "charge" then
-        local mx, my, mz = reflect(el.x, el.y, el.z, cx, cy, cz, nx, ny, nz)
-        local im = E.charge({ p = { mx, my, mz }, q = -el.q, r = el.r }, ctx)
-        out[#out + 1] = im
-      elseif el.kind == "rod" then
-        local c = { q = -el.amount, r = el.r }
-        c.p = { reflect(el.ax, el.ay, el.az, cx, cy, cz, nx, ny, nz) }
-        if not el.infinite then c.q2 = { reflect(el.bx, el.by, el.bz, cx, cy, cz, nx, ny, nz) } end
-        out[#out + 1] = E.rod(c, ctx)
-      elseif el.kind == "plate" then
-        out[#out + 1] = el:mirror(cx, cy, cz, nx, ny, nz)
-      elseif el.kind == "ring" then
-        local c = { q = -el.amount, R = el.a, r = el.r }
-        c.p = { reflect(el.cx, el.cy, el.cz, cx, cy, cz, nx, ny, nz) }
-        c.axis = { reflectv(el.nx, el.ny, el.nz, nx, ny, nz) }
-        out[#out + 1] = E.ring(c, ctx)
-      end
+  -- Spiegelbild eines Elements (Spiegelladung mit umgekehrtem Vorzeichen)
+  function e:mirrored(el)
+    if el.kind == "charge" then
+      local mx, my, mz = reflect(el.x, el.y, el.z, cx, cy, cz, nx, ny, nz)
+      return { E.charge({ p = { mx, my, mz }, q = -el.q, r = el.r }, ctx) }
+    elseif el.kind == "dipole" then
+      local mx, my, mz = reflectv(el.mx, el.my, el.mz, nx, ny, nz)
+      return { E.dipole({ p = { reflect(el.x, el.y, el.z, cx, cy, cz, nx, ny, nz) },
+                          m = { -mx, -my, -mz } }, ctx) }
+    elseif el.kind == "rod" then
+      local c = { q = -el.amount, r = el.r }
+      c.p = { reflect(el.ax, el.ay, el.az, cx, cy, cz, nx, ny, nz) }
+      if not el.infinite then c.q2 = { reflect(el.bx, el.by, el.bz, cx, cy, cz, nx, ny, nz) } end
+      return { E.rod(c, ctx) }
+    elseif el.kind == "plate" then
+      return { el:mirror(cx, cy, cz, nx, ny, nz) }
+    elseif el.kind == "ring" then
+      local c = { q = -el.amount, R = el.a, r = el.r }
+      c.p = { reflect(el.cx, el.cy, el.cz, cx, cy, cz, nx, ny, nz) }
+      c.axis = { reflectv(el.nx, el.ny, el.nz, nx, ny, nz) }
+      return { E.ring(c, ctx) }
+    elseif el.kind == "uniform" then       -- nur der Normalanteil bleibt
+      local d = el.ux * nx + el.uy * ny + el.uz * nz
+      local tx, ty, tz = d * nx - el.ux, d * ny - el.uy, d * nz - el.uz
+      if abs(tx) + abs(ty) + abs(tz) < 1e-12 then return {} end
+      return { E.uniform({ field = "E", vec = { tx, ty, tz } }, ctx) }
     end
-    for _, im in ipairs(out) do im.image = true end
-    return out
+    return {}
   end
   return e
 end
@@ -551,40 +687,271 @@ function E.sphere(s, ctx)
     if d < 1e-12 then return px, py, pz end
     return cx + (px - cx) * R / d, cy + (py - cy) * R / d, cz + (pz - cz) * R / d
   end
-  function e:images(list)
-    local out = {}
-    local Qind = 0
-    for _, el in ipairs(list) do
-      if el.kind == "charge" then
-        local dx, dy, dz = el.x - cx, el.y - cy, el.z - cz
-        local d = sqrt(dx * dx + dy * dy + dz * dz)
-        if d <= R then error("tikz-fieldlines: Ladung innerhalb der leitenden Kugel") end
-        local f = R * R / (d * d)
-        local qi = -el.q * R / d
-        Qind = Qind + qi
-        out[#out + 1] = E.charge({ p = { cx + f * dx, cy + f * dy, cz + f * dz }, q = qi,
-                                   r = 1e-6 }, ctx)
-      elseif el.kind == "uniform" and el.field == "E" then
-        out[#out + 1] = E.dipole({ p = { cx, cy, cz },
-          m = { R ^ 3 * el.ux, R ^ 3 * el.uy, R ^ 3 * el.uz } }, ctx)
-      elseif not el.conductor and el.kind ~= "dipole" then
-        error("tikz-fieldlines: neben einer leitenden Kugel sind nur Punktladungen "
-          .. "und homogene Felder moeglich")
-      end
+  -- Spiegelladungen eines Elements in der geerdeten Kugel
+  function e:mirrored(el)
+    if el.kind == "charge" then
+      local dx, dy, dz = el.x - cx, el.y - cy, el.z - cz
+      local d = sqrt(dx * dx + dy * dy + dz * dz)
+      if d <= R then error("tikz-fieldlines: Ladung innerhalb der leitenden Kugel") end
+      local f = R * R / (d * d)
+      return { E.charge({ p = { cx + f * dx, cy + f * dy, cz + f * dz }, q = -el.q * R / d,
+                          r = 1e-6 }, ctx) }
+    elseif el.kind == "dipole" then
+      local dx, dy, dz = el.x - cx, el.y - cy, el.z - cz
+      local d = sqrt(dx * dx + dy * dy + dz * dz)
+      if d <= R then return {} end
+      local f, c3 = R * R / (d * d), (R / d) ^ 3
+      local pd = (el.mx * dx + el.my * dy + el.mz * dz) / (d * d)
+      local p = { cx + f * dx, cy + f * dy, cz + f * dz }
+      return { E.dipole({ p = p, m = { c3 * (2 * pd * dx - el.mx), c3 * (2 * pd * dy - el.my),
+                                       c3 * (2 * pd * dz - el.mz) } }, ctx),
+               E.charge({ p = p, q = R * pd / d, r = 1e-6 }, ctx) }
+    elseif el.kind == "uniform" and el.field == "E" then
+      return { E.dipole({ p = { cx, cy, cz },
+                 m = { R ^ 3 * el.ux, R ^ 3 * el.uy, R ^ 3 * el.uz } }, ctx),
+               -- das Potential des homogenen Feldes im Mittelpunkt ausgleichen
+               E.charge({ p = { cx, cy, cz }, r = 1e-6,
+                 q = -R * el:V(cx, cy, cz) }, ctx) }
     end
-    -- neutral: induzierte Ladung ausgleichen; Gesamtladung Q dazu
-    local Qc = 0
-    if s.mode == "neutral" then Qc = -Qind
-    elseif s.mode == "charged" then Qc = (s.Q or 0) - Qind end
-    if Qc ~= 0 then
-      out[#out + 1] = E.charge({ p = { cx, cy, cz }, q = Qc, r = 1e-6 }, ctx)
-    end
-    for _, im in ipairs(out) do im.image = true end
-    e.total = (s.mode == "grounded") and Qind or (Qind + Qc)
-    return out
+    return {}
   end
   return e
 end
+
+-- Staebe, Platten und Ringe fuer die Spiegelung an Kugeln durch
+-- Punktladungen ersetzen
+local function aspoints(el, ctx)
+  local out = {}
+  local function put(x, y, z, q)
+    out[#out + 1] = E.charge({ p = { x, y, z }, q = q, r = 1e-6 }, ctx)
+  end
+  if el.kind == "rod" and not el.infinite then
+    local n = 24
+    for k = 1, n do
+      local t = (k - 0.5) / n
+      put(el.ax + t * (el.bx - el.ax), el.ay + t * (el.by - el.ay), el.az + t * (el.bz - el.az),
+        el.amount / n)
+    end
+  elseif el.kind == "plate" then
+    local n = 10
+    for i = 1, n do
+      for j = 1, n do
+        local u, v = el.w * ((i - 0.5) / n - 0.5), el.h * ((j - 0.5) / n - 0.5)
+        put(el.cx + u * el.e1x + v * el.e2x, el.cy + u * el.e1y + v * el.e2y,
+          el.cz + u * el.e1z + v * el.e2z, el.amount / (n * n))
+      end
+    end
+  elseif el.kind == "ring" then
+    local n = 24
+    local e1x, e1y, e1z, e2x, e2y, e2z = basis(el.nx, el.ny, el.nz)
+    for k = 1, n do
+      local c, s = cos(2 * pi * k / n), sin(2 * pi * k / n)
+      put(el.cx + el.a * (c * e1x + s * e2x), el.cy + el.a * (c * e1y + s * e2y),
+        el.cz + el.a * (c * e1z + s * e2z), el.amount / n)
+    end
+  elseif el.kind == "rod" then
+    error("tikz-fieldlines: ein unendlich langer Stab neben einer leitenden Kugel geht nur mit geometry=planar")
+  else
+    return { el }
+  end
+  return out
+end
+
+-- Spiegelladungen mehrerer Leiter: jedes Bild wird an allen anderen Leitern
+-- erneut gespiegelt, bis die Bilder vernachlaessigbar sind.
+-- Ergebnis: Liste der Bilder, Summe der Bildladungen je Leiter
+local function image_series(sources, conds, ctx, size, own)
+  local out, Q = {}, {}
+  for i = 1, #conds do Q[i] = 0 end
+  local scale = 0
+  for _, el in ipairs(sources) do
+    scale = max(scale, abs(el.amount), el.kind == "uniform"
+      and (abs(el.ux) + abs(el.uy) + abs(el.uz)) * size or 0)
+  end
+  if scale == 0 then return out, Q end
+  local level = {}
+  for _, el in ipairs(sources) do level[#level + 1] = { el, own } end
+  -- bei mehreren Ebenen fallen Bilder zusammen: jeden Ort nur einmal
+  local nplanes = 0
+  for _, c in ipairs(conds) do if c.kind == "plane" then nplanes = nplanes + 1 end end
+  local seen = (nplanes > 1) and {} or nil
+  local function key(el)
+    return string.format("%s:%.6f:%.6f:%.6f:%.6f", el.kind, el.x or el.cx or 0,
+      el.y or el.cy or 0, el.z or el.cz or 0, el.amount)
+  end
+  if seen then for _, el in ipairs(sources) do seen[key(el)] = true end end
+  local maxlevel, maxn = 40, 1500
+  for lev = 1, maxlevel do
+    local nextl = {}
+    for _, it in ipairs(level) do
+      local el, from = it[1], it[2]
+      for i, c in ipairs(conds) do
+        if i ~= from then
+          local parts = { el }
+          if c.kind == "sphere" then parts = aspoints(el, ctx) end
+          for _, pe in ipairs(parts) do
+            for _, im in ipairs(c:mirrored(pe)) do
+              local w
+              if im.kind == "dipole" then
+                w = sqrt(im.mx ^ 2 + im.my ^ 2 + im.mz ^ 2) / size
+              elseif im.kind == "uniform" then
+                w = sqrt(im.ux ^ 2 + im.uy ^ 2 + im.uz ^ 2) * size
+              else
+                w = abs(im.amount)
+              end
+              im.image = true
+              -- weit entfernte Bilder (parallele Ebenen) zaehlen weniger
+              local far_ = 1
+              local ix, iy, iz = im.x or im.cx or 0, im.y or im.cy or 0, im.z or im.cz or 0
+              local d = sqrt(ix * ix + iy * iy + iz * iz)
+              if d > size then far_ = (size / d) ^ 2 end
+              if w * far_ > 2e-4 * scale then
+                local dup = false
+                if seen and c.kind == "plane" then
+                  local k = key(im)
+                  dup = seen[k]
+                  seen[k] = true
+                end
+                if not dup then
+                  out[#out + 1] = im
+                  Q[i] = Q[i] + im.amount
+                  nextl[#nextl + 1] = { im, i }
+                end
+              end
+            end
+          end
+        end
+      end
+      if #out > maxn then return out, Q end
+    end
+    if #nextl == 0 then break end
+    level = nextl
+  end
+  return out, Q
+end
+
+-- kleines lineares Gleichungssystem (Gauss mit Pivotsuche); B: Spalten
+local function solve(A, B)
+  local n, m = #A, #B
+  for k = 1, n do
+    local p, best = k, abs(A[k][k])
+    for i = k + 1, n do
+      local v = abs(A[i][k])
+      if v > best then p, best = i, v end
+    end
+    if best < 1e-300 then error("tikz-fieldlines: Gleichungssystem ist singulaer") end
+    if p ~= k then
+      A[k], A[p] = A[p], A[k]
+      for c = 1, m do B[c][k], B[c][p] = B[c][p], B[c][k] end
+    end
+    local Ak = A[k]
+    local inv = 1 / Ak[k]
+    for i = k + 1, n do
+      local Ai = A[i]
+      local f = Ai[k] * inv
+      if f ~= 0 then
+        for j = k + 1, n do Ai[j] = Ai[j] - f * Ak[j] end
+        for c = 1, m do B[c][i] = B[c][i] - f * B[c][k] end
+      end
+    end
+  end
+  for c = 1, m do
+    local b = B[c]
+    for i = n, 1, -1 do
+      local Ai, s = A[i], b[i]
+      for j = i + 1, n do s = s - Ai[j] * b[j] end
+      b[i] = s / Ai[i]
+    end
+  end
+  return B
+end
+
+-- alle Bildladungen einer Szene mit beliebig vielen Ebenen und Kugeln
+local function conductor_images(sources, conds, ctx, size)
+  for i, a in ipairs(conds) do
+    for j = i + 1, #conds do
+      local b = conds[j]
+      if a.kind == "sphere" and b.kind == "sphere" then
+        if sqrt((a.cx - b.cx) ^ 2 + (a.cy - b.cy) ^ 2 + (a.cz - b.cz) ^ 2) < (a.a + b.a) * 1.0001 then
+          error("tikz-fieldlines: leitende Kugeln duerfen sich nicht beruehren")
+        end
+      elseif a.kind == "plane" and b.kind == "plane" then
+        for _, el in ipairs(sources) do
+          if el.kind == "uniform" then
+            error("tikz-fieldlines: homogenes Feld nur mit hoechstens einer leitenden Ebene")
+          end
+        end
+      else
+        local s, p = a, b
+        if a.kind == "plane" then s, p = b, a end
+        if (s.cx - p.cx) * p.nx + (s.cy - p.cy) * p.ny + (s.cz - p.cz) * p.nz < s.a * 1.0001 then
+          error("tikz-fieldlines: die leitende Kugel muss ganz vor der leitenden Ebene liegen")
+        end
+      end
+    end
+  end
+  -- Potentialnullpunkt homogener Felder: Ebene oder Mitte der geerdeten Kugeln
+  local rx, ry, rz, n = 0, 0, 0, 0
+  for _, c in ipairs(conds) do
+    if c.kind == "plane" then rx, ry, rz, n = c.cx, c.cy, c.cz, 1 break end
+    if c.src.mode == "grounded" then
+      rx, ry, rz, n = rx + c.cx, ry + c.cy, rz + c.cz, n + 1
+    end
+  end
+  if n > 0 then
+    for _, el in ipairs(sources) do
+      if el.kind == "uniform" then
+        el.v0 = (el.ux * rx + el.uy * ry + el.uz * rz) / n
+      end
+    end
+  end
+  local all, Q0 = image_series(sources, conds, ctx, size)
+  local free = {}                          -- isolierte Kugeln: Gesamtladung vorgegeben
+  for i, c in ipairs(conds) do
+    c.total = Q0[i]
+    if c.kind == "sphere" and c.src.mode ~= "grounded" then free[#free + 1] = i end
+  end
+  if #free > 0 then
+    -- Einheitsladung im Mittelpunkt jeder isolierten Kugel samt Bildern
+    local A, b, basisf = {}, {}, {}
+    for k, i in ipairs(free) do
+      local c = conds[i]
+      local unit = E.charge({ p = { c.cx, c.cy, c.cz }, q = 1, r = 1e-6 }, ctx)
+      unit.image = true
+      local im, Q = image_series({ unit }, conds, ctx, size, i)
+      Q[i] = Q[i] + 1
+      im[#im + 1] = unit
+      basisf[k] = { im = im, Q = Q }
+    end
+    for r_, i in ipairs(free) do
+      A[r_] = {}
+      for k = 1, #free do A[r_][k] = basisf[k].Q[i] end
+      local want = (conds[i].src.mode == "charged") and (conds[i].src.Q or 0) or 0
+      b[r_] = want - Q0[i]
+    end
+    solve(A, { b })
+    for k = 1, #free do
+      for _, im in ipairs(basisf[k].im) do
+        if abs(b[k]) > 1e-14 then
+          if im.kind == "dipole" then
+            all[#all + 1] = E.dipole({ p = { im.x, im.y, im.z },
+              m = { b[k] * im.mx, b[k] * im.my, b[k] * im.mz } }, ctx)
+          else
+            all[#all + 1] = E.charge({ p = { im.x, im.y, im.z }, q = b[k] * im.q, r = im.r }, ctx)
+          end
+          all[#all].image = true
+        end
+      end
+      for i, c in ipairs(conds) do c.total = c.total + b[k] * basisf[k].Q[i] end
+    end
+  end
+  return all
+end
+-- weitere Quellen (tikz-fieldlines-planar.lua): Art -> Konstruktor
+M.extkinds = { body = "body2", flowsource = "flowsource", vortex = "vortex" }
+M.planar = require("tikz-fieldlines-planar")(M, { E = E, base = base, pt3 = pt3,
+  segfield = segfield, segpot = segpot, solve = solve })
+
 ---------------------------------------------------------------------------
 local function num(v)
   if abs(v) < 5e-5 then return "0" end
@@ -938,8 +1305,13 @@ end
 -- Szene aufbauen
 ---------------------------------------------------------------------------
 local function build(P)
-  local ctx = { dim = P.dim }
-  local real, conductors = {}, {}
+  local bx = P.box
+  local size0 = max(bx[2] - bx[1], bx[4] - bx[3], P.dim == 3 and (bx[6] - bx[5]) or 0)
+  local ctx = { dim = P.dim, planar = (P.geometry == "planar"), size = size0 }
+  if ctx.planar and P.dim == 3 then
+    error("tikz-fieldlines: geometry=planar gibt es nur in 2D")
+  end
+  local real, conductors, bodies = {}, {}, {}
   for _, s in ipairs(P.sources) do
     local k = s.kind
     local e
@@ -955,17 +1327,36 @@ local function build(P)
     elseif k == "plate" then e = E.plate(s, ctx)
     elseif k == "ring" then e = E.ring(s, ctx)
     elseif k == "uniform" then e = E.uniform(s, ctx)
+    elseif k == "region" then e = E.region(s, ctx)
     elseif k == "coil" or k == "magnet" then e = E.body(s, ctx)
     elseif k == "wire" then e = E.wire(s, ctx)
     elseif k == "plane" then e = E.plane(s, ctx)
+    elseif k == "sphere" and ctx.planar then   -- leitender Zylinder
+      local c = {}
+      for kk, v in pairs(s) do c[kk] = v end
+      c.kind, c.field, c.mode, c.shape, c.r = "body", "E", s.mode, "circle", s.R
+      e = E.body2(c, ctx)
     elseif k == "sphere" then e = E.sphere(s, ctx)
+    elseif M.extkinds[k] then e = E[M.extkinds[k]](s, ctx)
     else error("tikz-fieldlines: unbekannte Quelle " .. tostring(k)) end
     e.style = s.style or ""
     e.label = s.label
-    if e.conductor then conductors[#conductors + 1] = e else real[#real + 1] = e end
+    if e.kind == "body" then bodies[#bodies + 1] = e
+    elseif e.conductor then conductors[#conductors + 1] = e
+    else real[#real + 1] = e end
   end
-  if #conductors > 1 then
-    error("tikz-fieldlines: hoechstens ein Leiter je Szene")
+  if #bodies > 0 then
+    if not ctx.planar then
+      error("tikz-fieldlines: Koerper (Dielektrikum, Eisenkern, Leiter beliebiger Form) brauchen geometry=planar")
+    end
+    if #conductors > 0 then
+      error("tikz-fieldlines: \\groundplane laesst sich nicht mit Koerpern kombinieren; einen breiten Leiter \\conductor nehmen")
+    end
+  end
+  if P.dim == 3 then
+    for _, e in ipairs(real) do
+      if e.kind == "region" then error("tikz-fieldlines: \\fieldregion gibt es nur in 2D") end
+    end
   end
   -- 2D-Pruefungen
   if P.dim == 2 then
@@ -995,14 +1386,25 @@ local function build(P)
   end
   local all = {}
   for _, e in ipairs(real) do all[#all + 1] = e end
-  local cond = conductors[1]
-  if cond then
-    all[#all + 1] = cond
+  if #conductors > 0 then
+    for _, c in ipairs(conductors) do all[#all + 1] = c end
     local Ereal = {}
-    for _, e in ipairs(real) do if e.field == "E" then Ereal[#Ereal + 1] = e end end
-    for _, im in ipairs(cond:images(Ereal)) do all[#all + 1] = im end
+    for _, e in ipairs(real) do
+      if e.field == "E" and e.kind ~= "region" then Ereal[#Ereal + 1] = e end
+    end
+    for _, im in ipairs(conductor_images(Ereal, conductors, ctx, size0)) do
+      im.image = true
+      all[#all + 1] = im
+    end
   end
-  local C = { all = all, real = real, cond = cond, by = { E = {}, B = {}, G = {} } }
+  if #bodies > 0 then
+    for _, c in ipairs(M.planar.solve(real, bodies, ctx, size0)) do all[#all + 1] = c end
+  end
+  local conds = {}
+  for _, c in ipairs(conductors) do conds[#conds + 1] = c end
+  for _, c in ipairs(bodies) do if c.conductor then conds[#conds + 1] = c end end
+  local C = { all = all, real = real, cond = conds[1], conds = conds, bodies = bodies,
+              ctx = ctx, by = { E = {}, B = {}, G = {}, W = {}, T = {} } }
   for _, e in ipairs(all) do
     if e.field and C.by[e.field] then
       local l = C.by[e.field]
@@ -1021,6 +1423,7 @@ local function build(P)
       end
       return fx, fy, fz
     end
+    if #bodies > 0 then M.planar.wrap(C, f, bodies) end
     C.V[f] = function(x, y, z)
       local v = 0
       for i = 1, n do v = v + list[i]:V(x, y, z) end
@@ -1060,21 +1463,41 @@ local function build(P)
     for _, e in ipairs(C.by[f]) do if not e.image and pred(e) then return true end end
     return false
   end
-  local function notuni(e) return e.kind ~= "uniform" and not e.conductor end
+  local function notuni(e)
+    return e.kind ~= "uniform" and e.kind ~= "region" and not e.conductor
+  end
   local function any(e) return true end
   if has("E", notuni) then C.auto = "E"
   elseif has("B", notuni) then C.auto = "B"
   elseif has("G", notuni) then C.auto = "G"
   elseif has("E", any) then C.auto = "E"
   elseif has("B", any) then C.auto = "B"
-  elseif has("G", any) then C.auto = "G" end
+  elseif has("G", any) then C.auto = "G"
+  elseif has("W", any) then C.auto = "W"
+  elseif has("T", any) then C.auto = "T" end
   -- Kasten
   local b = P.box
   if P.dim == 2 then b[5], b[6] = 0, 0 end
   local size = max(b[2] - b[1], b[4] - b[3], b[6] - b[5])
-  local m = (P.margin or 0.1) * size
-  P.ext = { b[1] - m, b[2] + m, b[3] - m, b[4] + m, b[5] - m, b[6] + m }
-  if P.dim == 2 then P.ext[5], P.ext[6] = -1, 1 end
+  local mg = P.margin or -1                -- < 0: automatisch
+  local function ext(m)
+    m = m * size
+    local x = { b[1] - m, b[2] + m, b[3] - m, b[4] + m, b[5] - m, b[6] + m }
+    if P.dim == 2 then x[5], x[6] = -1, 1 end
+    return x
+  end
+  P.ext = ext(mg >= 0 and mg or 0.1)
+  -- Feldlinien des Magnetfelds weit ausserhalb des Bildes weiterverfolgen,
+  -- damit sie zurueckkommen und sich schliessen; ebenso bei Koerpern, wo die
+  -- Linien eines homogenen Felds weit vor dem Koerper beginnen
+  P.extlines = { E = P.ext, G = P.ext, W = P.ext, T = P.ext, B = ext(mg >= 0 and mg or 4) }
+  if #conds > 0 or #bodies > 0 then
+    local e1 = ext(mg >= 0 and max(mg, 0.8) or 0.8)
+    for _, f in ipairs({ "E", "W", "T" }) do P.extlines[f] = e1 end
+    for _, c in ipairs(bodies) do
+      if c.conductor and mg < 0 then P.extlines[c.field] = P.extlines.B end
+    end
+  end
   P.tol = (P.tolerance or 0.0005) * size
   C.size = size
   return C
@@ -1084,10 +1507,18 @@ local function fieldof(C, R, allowB)
   local f = R.field
   if not f or f == "auto" or f == "" then f = C.auto end
   if f == "electric" then f = "E" elseif f == "magnetic" then f = "B"
-  elseif f == "gravity" then f = "G" end
+  elseif f == "gravity" then f = "G" elseif f == "flow" then f = "W"
+  elseif f == "heat" then f = "T" end
   if not f then error("tikz-fieldlines: kein Feld in der Szene") end
   if f == "B" and allowB == false then
     error("tikz-fieldlines: fuer Magnetfelder gibt es kein Potential")
+  end
+  if f == "W" and allowB == false then
+    for _, e in ipairs(C.by.W) do
+      if e.kind == "vortex" or (e.gamma or 0) ~= 0 then
+        error("tikz-fieldlines: mit Wirbeln gibt es kein eindeutiges Stroemungspotential")
+      end
+    end
   end
   return f
 end
@@ -1119,21 +1550,52 @@ local function newtracer(C, f, P, R)
            y + h * (ay + 2 * by + 2 * cy + dy) / 6,
            z + h * (az + 2 * bz + 2 * cz + dz) / 6, ax, ay, az
   end
-  local ext = P.ext
+  local ext = P.extlines[f]
   local hmax = R.step
   local hmin = hmax / 20
+  local box = P.box
+  local far_ = 8 / C.size
+  local bodies = {}
+  if f == "B" then
+    for _, e in ipairs(C.by.B) do
+      if e.kind == "coil" or e.kind == "magnet" then bodies[#bodies + 1] = e end
+    end
+  end
+  -- Koerper, an denen eine Linie endet, wenn das Feld dort verschwindet
+  local function touch(x, y, z, d)
+    for i = 1, #hitters do
+      local e = hitters[i]
+      if e.kind == "body" and e:dist(x, y, z) < d then return e end
+    end
+  end
   function T.trace(x0, y0, z0, sgn, start)
     local pts = { { x0, y0, z0 } }
     local x, y, z = x0, y0, z0
     local len = 0
     local px, py, pz
+    local side, passed, turn = {}, {}, 0
     local excl = start and 2 * max(start.r or 0, hmax) or 0
     for _ = 1, R.maxsteps do
       local h = 0.2 * near(x, y, z)
-      if h > hmax then h = hmax elseif h < hmin then h = hmin end
+      if h < hmin then h = hmin
+      elseif h > hmax then
+        -- ausserhalb des Bildes duerfen die Schritte wachsen
+        local o = max(box[1] - x, x - box[2], box[3] - y, y - box[4])
+        if not flat then o = max(o, box[5] - z, z - box[6]) end
+        h = (o > 0) and min(h, hmax * (1 + far_ * o)) or hmax
+      end
       local nx, ny, nz, ax, ay, az = rk4(x, y, z, h, sgn)
-      if not nx then return pts, "stall" end
-      if px and ax * px + ay * py + az * pz < -0.3 then return pts, "stall" end
+      if not nx or (px and ax * px + ay * py + az * pz < -0.3) then
+        local e = touch(x, y, z, 2 * h)
+        if e and e ~= start then
+          pts[#pts + 1] = { e:snap(x, y, z) }
+          return pts, "sink", e
+        end
+        return pts, "stall"
+      end
+      -- Gesamtdrehung der Richtung: nach gut einem Umlauf ist eine Linie, die
+      -- sich nicht schliesst (ebener Schnitt raeumlicher Felder), zu Ende
+      if flat and px then turn = turn + atan2(px * ay - py * ax, px * ax + py * ay) end
       px, py, pz = ax, ay, az
       x, y, z = nx, ny, nz
       len = len + h
@@ -1143,6 +1605,28 @@ local function newtracer(C, f, P, R)
         if (e ~= start or len > excl) and e:hit(x, y, z) then
           if e.snap then pts[#pts] = { e:snap(x, y, z) } end
           return pts, "sink", e
+        end
+      end
+      -- einmal herum: Linie laeuft zum zweiten Mal durch den Querschnitt einer
+      -- Spule oder eines Magneten. Im ebenen Schnitt raeumlicher Felder
+      -- schliesst sie sich nicht genau und liefe sonst endlos weiter.
+      for i = 1, #bodies do
+        local e = bodies[i]
+        local s1 = (x - e.cx) * e.nx + (y - e.cy) * e.ny + (z - e.cz) * e.nz
+        local s0 = side[i]
+        side[i] = s1
+        if s0 and s0 * s1 <= 0 and s0 ~= s1 and len > hmax then
+          local d2 = (x - e.cx) ^ 2 + (y - e.cy) ^ 2 + (z - e.cz) ^ 2 - s1 * s1
+          if d2 < e.a ^ 2 then
+            if e == start or passed[i] then
+              if (x - x0) ^ 2 + (y - y0) ^ 2 + (z - z0) ^ 2 < (4 * h) ^ 2 then
+                pts[#pts] = { x0, y0, z0 }
+                return pts, "closed"
+              end
+              return pts, "round"
+            end
+            passed[i] = true
+          end
         end
       end
       if len > 20 * hmax then
@@ -1156,13 +1640,14 @@ local function newtracer(C, f, P, R)
          or z < ext[5] or z > ext[6] then
         return pts, "out"
       end
+      if f == "B" and abs(turn) > 2 * pi + 0.6 then return pts, "round" end
       if len > R.maxlength then return pts, "max" end
     end
     return pts, "max"
   end
   function T.both(x0, y0, z0, start)
     local fw, why, e1 = T.trace(x0, y0, z0, 1, start)
-    if why == "closed" then return fw, nil, nil end
+    if why == "closed" or why == "round" then return fw, nil, nil end
     local bw, _, e2 = T.trace(x0, y0, z0, -1, start)
     local pts = {}
     for i = #bw, 2, -1 do pts[#pts + 1] = bw[i] end
@@ -1331,13 +1816,13 @@ local function seeds_of(e, n, P, R, C, list)
                       e.z + u * e.e1z + v * e.e2z }
       end
     end
-  elseif k == "wire" then
+  elseif k == "wire" or k == "vortex" then
     local mx, my, mz = e.cx, e.cy, e.cz
     local e1x, e1y, e1z = basis(e.ux, e.uy, e.uz)
     if dim == 2 then
       e1x, e1y, e1z = 1, 0, 0
       local others = {}
-      for _, w in ipairs(list) do if w.kind == "wire" then others[#others + 1] = w end end
+      for _, w in ipairs(list) do if w.kind == k then others[#others + 1] = w end end
       local o = nearest_other(others, e)
       if o then e1x, e1y = norm3(e.cx - o.cx, e.cy - o.cy, 0) end
     end
@@ -1357,6 +1842,10 @@ local function seeds_of(e, n, P, R, C, list)
       for j = 1, n do
         local t = D * ((2 * j - 1) / n - 1)
         pts[#pts + 1] = { cx + t * px, cy + t * py, 0 }
+        if #C.conds > 0 or #C.bodies > 0 then     -- weit vor den Koerpern beginnen
+          local p = pts[#pts]
+          p[1], p[2] = p[1] - (D + 0.15 * C.size) * ux, p[2] - (D + 0.15 * C.size) * uy
+        end
       end
     else
       local e1x, e1y, e1z, e2x, e2y, e2z = basis(ux, uy, uz)
@@ -1403,15 +1892,11 @@ local function parse_starts(str, env)
   return out
 end
 
-local mathenv = {
-  sqrt = sqrt, sin = sin, cos = cos, tan = math.tan, exp = math.exp,
-  ln = log, log = log, abs = abs, pi = pi, atan = math.atan,
-  sind = function(a) return sin(a * pi / 180) end,
-  cosd = function(a) return cos(a * pi / 180) end,
-}
+local mathenv = K.degenv
 
 -- Oberflaechenpunkte eines Leiters mit Normalen und Gewichten
 local function surface_samples(cond, P, C, spacing)
+  if cond.samples then return cond:samples(spacing) end
   local out = {}
   local b = P.box
   local function inb(x, y, z)
@@ -1471,6 +1956,11 @@ local function surface_samples(cond, P, C, spacing)
   return out
 end
 
+local function inside_box(P, p)
+  local b = P.box
+  return p[1] > b[1] and p[1] < b[2] and p[2] > b[3] and p[2] < b[4]
+end
+
 local function compute_lines(C, P, R)
   local f = fieldof(C, R)
   local T = newtracer(C, f, P, R)
@@ -1483,36 +1973,56 @@ local function compute_lines(C, P, R)
     return lines
   end
   local list = C.by[f]
-  local others = 0
+  local others, uniform = 0, false
   for _, e in ipairs(list) do
-    if not e.image and e.kind ~= "uniform" and not e.conductor then others = others + 1 end
+    if not e.image then
+      if e.kind == "uniform" then uniform = true
+      elseif not e.conductor and e.kind ~= "region" and e.kind ~= "body" then
+        others = others + 1
+      end
+    end
   end
   local function nfor(e)
     if e.kind == "uniform" then
       if e.nlines and e.nlines >= 0 then return floor(e.nlines + 0.5) end
       return (others == 0) and max(1, floor(R.lines + 0.5)) or 0
     end
-    if f == "B" then return max(1, floor(R.lines + 0.5)) end
+    if f == "B" or e.kind == "vortex" then return max(1, floor(R.lines + 0.5)) end
     return count_for(R, e.amount)
   end
-  local nin = 0
-  if f == "E" then
+  local function seeding(e)
+    return not e.image and not e.conductor and e.kind ~= "uniform" and e.kind ~= "body"
+  end
+  local arrived = {}                       -- Linien, die auf einem Leiter enden
+  -- leitend verbundene Koerper (group) zaehlen gemeinsam
+  local function arrive(c)
+    c = c.groupdata or c
+    arrived[c] = (arrived[c] or 0) + 1
+  end
+  if f == "E" or f == "W" or f == "T" then
     for _, e in ipairs(list) do
-      if not e.image and not e.conductor and e.kind ~= "uniform" and e.amount > 0 then
+      if seeding(e) and e.amount > 0 then
         for _, s in ipairs(seeds_of(e, nfor(e), P, R, C, list)) do
           local pts, why, sink = T.trace(s[1], s[2], s[3], 1, e)
-          if why == "sink" and sink.conductor then nin = nin + 1 end
+          if why == "sink" and sink.conductor then arrive(sink) end
           lines[#lines + 1] = pts
         end
       end
     end
     for _, e in ipairs(list) do
-      if not e.image and not e.conductor and e.kind ~= "uniform" and e.amount < 0 then
+      if seeding(e) and e.amount < 0 then
         for _, s in ipairs(seeds_of(e, nfor(e), P, R, C, list)) do
           local pts, why, sink = T.trace(s[1], s[2], s[3], -1, e)
           if not (why == "sink" and sink.amount and sink.amount > 0 and not sink.conductor) then
             lines[#lines + 1] = reverse(pts)
           end
+        end
+      end
+    end
+    for _, e in ipairs(list) do            -- Wirbel: geschlossene Linien
+      if e.kind == "vortex" then
+        for _, s in ipairs(seeds_of(e, nfor(e), P, R, C, list)) do
+          lines[#lines + 1] = (T.both(s[1], s[2], s[3]))
         end
       end
     end
@@ -1525,55 +2035,131 @@ local function compute_lines(C, P, R)
       end
     end
   else
+    -- Magnetfeld: eine Linie, die schon durch einen anderen Startpunkt laeuft,
+    -- nicht noch einmal zeichnen
+    local function known(s, d, from)
+      if P.dim == 3 or not d then return false end
+      for i = 1, from do
+        local l = lines[i]
+        for j = 1, #l - 1 do
+          local a, b = l[j], l[j + 1]
+          local vx, vy = b[1] - a[1], b[2] - a[2]
+          local wx, wy = s[1] - a[1], s[2] - a[2]
+          local vv = vx * vx + vy * vy
+          local t = (vv > 0) and max(0, min(1, (wx * vx + wy * vy) / vv)) or 0
+          if (wx - t * vx) ^ 2 + (wy - t * vy) ^ 2 < d * d then return true end
+        end
+      end
+      return false
+    end
     for _, e in ipairs(list) do
       if e.kind == "coil" or e.kind == "magnet" or e.kind == "wire" then
-        for _, s in ipairs(seeds_of(e, nfor(e), P, R, C, list)) do
-          lines[#lines + 1] = (T.both(s[1], s[2], s[3]))
+        local S = seeds_of(e, nfor(e), P, R, C, list)
+        local d = (#S > 1) and 0.3 * sqrt((S[2][1] - S[1][1]) ^ 2 + (S[2][2] - S[1][2]) ^ 2)
+          or (e.a and 0.2 * e.a)
+        local before = #lines
+        for _, s in ipairs(S) do
+          if not known(s, d, before) then
+            lines[#lines + 1] = (T.both(s[1], s[2], s[3], e.loops and e))
+          end
         end
       end
     end
   end
   -- homogene Felder
   for _, e in ipairs(list) do
-    if e.kind == "uniform" then
+    if e.kind == "uniform" and not e.image then
       local n = nfor(e)
       if n > 0 then
         for _, s in ipairs(seeds_of(e, n, P, R, C, list)) do
           local pts, ea, eb = T.both(s[1], s[2], s[3])
-          if eb and eb.conductor then nin = nin + 1 end
+          local last = pts[#pts]
+          if not eb and #C.bodies > 0 and inside_box(P, last) and #pts > 2 then
+            -- Staupunkt getroffen: knapp daneben noch einmal
+            local ux, uy = norm3(e.ux, e.uy, 0)
+            pts, ea, eb = T.both(s[1] - 0.004 * C.size * uy, s[2] + 0.004 * C.size * ux, 0)
+          end
+          if eb and eb.conductor then arrive(eb) end
           lines[#lines + 1] = pts
         end
       end
     end
   end
-  -- Linien, die an der positiv geladenen Seite eines Leiters beginnen
-  local cond = C.cond
-  if f == "E" and cond then
-    local smp = surface_samples(cond, P, C, (P.dim == 2) and C.size / 400 or C.size / 60)
-    local qp, qm = 0, 0
-    for _, s in ipairs(smp) do
-      if s[8] > 0 then qp = qp + s[8] * s[7] else qm = qm - s[8] * s[7] end
+  -- Linien, die an geladenen Leiterflaechen beginnen (erst alle positiven
+  -- Seiten, dann die negativen, soweit dort noch nichts ankommt)
+  if (f == "E" or f == "T") and #C.conds > 0 then
+    local info, qref, byg = {}, 0, {}
+    for _, c in ipairs(C.conds) do
+      if c.field == f then
+        local smp = surface_samples(c, P, C, (P.dim == 2) and C.size / 400 or C.size / 60)
+        local qp, qm = 0, 0
+        for _, s in ipairs(smp) do
+          if s[8] > 0 then qp = qp + s[8] * s[7] else qm = qm - s[8] * s[7] end
+        end
+        local g = c.groupdata or c
+        local it = byg[g]
+        if it then
+          for _, s in ipairs(smp) do it.smp[#it.smp + 1] = s end
+          it.qp, it.qm = it.qp + qp, it.qm + qm
+        else
+          it = { c = c, key = g, smp = smp, qp = qp, qm = qm }
+          byg[g] = it
+          info[#info + 1] = it
+        end
+      end
     end
-    local nout = 0
-    if nin > 0 and qm > 0 then
-      nout = floor(nin * qp / qm + 0.5)
-    elseif cond.total and cond.total > 0 then
-      nout = count_for(R, cond.total)
+    for _, it in ipairs(info) do
+      if it.c.kind == "body" then qref = max(qref, it.qp, it.qm) end
     end
-    if nout > 0 and qp > 0 then
+    local function count(it, side)
+      local q, o = it.qp, it.qm
+      if side < 0 then q, o = o, q end
+      if q <= 1e-9 * (q + o) then return 0 end
+      local nin = arrived[it.key] or 0
+      if side > 0 and nin > 0 and o > 0.02 * q then return floor(nin * q / o + 0.5) end
+      if it.c.kind == "body" then
+        -- ohne andere Quellen: der staerkste Leiter bekommt "lines" Linien
+        local n = R.lines * ((others == 0 and qref > 0) and q / qref or q)
+        if others == 0 and uniform and nin == 0 and side > 0 then return 0 end
+        return floor(n + 0.5)
+      end
+      local tot = side * (it.c.total or 0)
+      return (tot > 1e-6) and count_for(R, tot) or 0
+    end
+    local function start(it, side)
+      local n = count(it, side)
+      if n < 1 then return end
+      local q = (side > 0) and it.qp or it.qm
       local acc, j = 0, 1
-      for _, s in ipairs(smp) do
-        if s[8] > 0 then
-          acc = acc + s[8] * s[7]
-          while j <= nout and acc >= (j - 0.5) / nout * qp do
+      for _, s in ipairs(it.smp) do
+        if side * s[8] > 0 then
+          acc = acc + abs(s[8]) * s[7]
+          while j <= n and acc >= (j - 0.5) / n * q do
             local eps = 0.003 * C.size
-            lines[#lines + 1] = (T.trace(s[1] + eps * s[4], s[2] + eps * s[5],
-              s[3] + eps * s[6], 1, cond))
+            local pts, why, sink = T.trace(s[1] + eps * s[4], s[2] + eps * s[5],
+              s[3] + eps * s[6], side, it.c)
+            table.insert(pts, 1, { s[1], s[2], s[3] })
+            local keep
+            if side > 0 then
+              keep = not (why == "sink" and not sink.conductor)
+              if why == "sink" and sink.conductor then arrive(sink) end
+            else
+              keep = (why ~= "sink") and not uniform
+            end
+            if keep then lines[#lines + 1] = (side > 0) and pts or reverse(pts) end
             j = j + 1
           end
         end
       end
     end
+    -- Leiter mit den meisten angekommenen Linien zuerst
+    table.sort(info, function(a, b)
+      local na, nb = arrived[a.key] or 0, arrived[b.key] or 0
+      if na ~= nb then return na > nb end
+      return a.qp > b.qp
+    end)
+    for _, it in ipairs(info) do start(it, 1) end
+    for _, it in ipairs(info) do start(it, -1) end
   end
   return lines
 end
@@ -1593,7 +2179,7 @@ local cmaps = {
               { 0.6, 0.45, 0.35 }, { 1, 1, 1 } },
 }
 local function cmap(name, t)
-  local st = cmaps[name] or cmaps.viridis
+  local st = M.bw and cmaps.gray or cmaps[name] or cmaps.viridis
   if t ~= t then t = 0 end
   t = max(0, min(1, t))
   local n = #st - 1
@@ -1645,7 +2231,7 @@ local function colorfun(f, vals, R)
   else
     local vmin, vmax = R.vmin, R.vmax
     if not vmin or vmin == "auto" then vmin = quantile(vals, 0.02) end
-    if not vmax or vmax == "auto" then vmax = quantile(vals, 1) end
+    if not vmax or vmax == "auto" then vmax = quantile(vals, (f == "magnitude") and 0.98 or 1) end
     if vmax <= vmin then vmax = vmin + 1 end
     return function(v)
       local t = max(0, min(1, (v - vmin) / (vmax - vmin)))
@@ -1733,7 +2319,7 @@ local function default_levels(C, f, V, map, u1, u2, v1, v2, count)
     end
   end
   local lv = {}
-  if C.cond then pointonly = false end
+  if C.cond or #C.bodies > 0 or C.ctx.planar then pointonly = false end
   if pointonly and qmax > 0 then
     local base = { 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 5 }
     if f == "E" then
@@ -1763,6 +2349,9 @@ end
 -- Anforderungen berechnen und ausgeben
 ---------------------------------------------------------------------------
 local H = {}   -- Handler je Art: function(o, C, P, R) -> data
+local X = { E = E, H = H }   -- Hilfen fuer die Bibliotheken
+
+function H.none() return {} end          -- nur Quellen zeichnen
 
 function H.lines(o, C, P, R)
   local lines = compute_lines(C, P, R)
@@ -1855,6 +2444,58 @@ function H.vectors(o, C, P, R)
   return out
 end
 
+-- Arbeitsblatt: Punkte mit Buchstaben, in der Loesung mit Feldvektor
+function H.taskpoints(o, C, P, R)
+  local pts = parse_starts(R.points, mathenv)
+  local labels = {}
+  if R.labels and R.labels ~= "" then
+    for i, l in ipairs(K.splittop(R.labels)) do labels[i] = K.stripbraces(l) end
+  end
+  local f, vals, fmax = R.solve and fieldof(C, R), {}, 0
+  if R.solve then
+    for i, p in ipairs(pts) do
+      local fx, fy, fz = C.F[f](p[1], p[2], p[3])
+      if P.dim == 2 then fz = 0 end
+      vals[i] = { fx, fy, fz, sqrt(fx * fx + fy * fy + fz * fz) }
+      fmax = max(fmax, vals[i][4])
+    end
+  end
+  if not o then return vals end
+  for i, p in ipairs(pts) do
+    local _, _, d = o:proj(p[1], p[2], p[3])
+    local v = vals[i]
+    if v and v[4] > 0 then
+      local l = R.length
+      if R.scaling == "linear" then l = l * v[4] / fmax end
+      local s = l / v[4]
+      o:add(d + 1e-3, "\\flpath{" .. R.styleid .. "}{" .. o:coord(p[1], p[2], p[3]) .. "--" ..
+        o:coord(p[1] + s * v[1], p[2] + s * v[2], p[3] + s * v[3]) .. "}")
+    end
+    o:add(d + 2e-3, "\\flpath{fl task point}{" .. o:coord(p[1], p[2], p[3]) .. " circle[radius=1.4pt]}")
+    local lab = labels[i] or ((#labels == 0 and i <= 26) and "$" .. string.char(64 + i) .. "$" or "")
+    if lab ~= "" then
+      o:add(d + 3e-3, "\\flnode{fl task label," .. (R.position or "above right") .. "}{" ..
+        o:coord(p[1], p[2], p[3]) .. "}{" .. lab .. "}")
+    end
+  end
+end
+
+-- Karoraster
+function H.taskgrid(o, C, P, R)
+  if P.dim ~= 2 then error("tikz-fieldlines: \\taskgrid gibt es nur in 2D") end
+  if not o then return end
+  local b, g = P.box, R.grid
+  if g <= 0 then return end
+  local m = max(1, floor((R.major or 2) + 0.5))
+  local function lines(lo, hi, put)
+    for k = ceil(lo / g - 1e-9), floor(hi / g + 1e-9) do put(k * g, k % m == 0) end
+  end
+  local function add(big, s) o:add(big and -9 or -10, "\\flpath{" .. R.styleid ..
+    (big and ",fl task grid major" or "") .. "}{" .. s .. "}", "back") end
+  lines(b[1], b[2], function(x, big) add(big, o:coord(x, b[3], 0) .. "--" .. o:coord(x, b[4], 0)) end)
+  lines(b[3], b[4], function(y, big) add(big, o:coord(b[1], y, 0) .. "--" .. o:coord(b[2], y, 0)) end)
+end
+
 -- Bahn eines geladenen (oder ungeladenen) Teilchens
 function H.trajectory(o, C, P, R)
   local q, m = R.q or 1, R.m or 1
@@ -1936,10 +2577,27 @@ end
 -- Farbbild des Potentials (2D)
 function H.map(o, C, P, R)
   if P.dim ~= 2 then error("tikz-fieldlines: \\potentialmap gibt es nur in 2D") end
-  local f = fieldof(C, R, false)
+  local quantity = R.quantity or "potential"
+  local f = fieldof(C, R)
+  if quantity == "potential" and (f == "B" or f == "W") then quantity = "magnitude" end
   local V = C.V[f]
+  if quantity ~= "potential" then
+    local F = C.F[f]
+    local press = (quantity == "pressure")
+    V = function(x, y)
+      local a, bb, c = F(x, y, 0)
+      local s2 = a * a + bb * bb + c * c
+      return press and -s2 / 2 or sqrt(s2)
+    end
+  end
+  return X.mapimage(o, C, P, R, V, (quantity == "potential") and f or quantity)
+end
+
+-- Farbbild einer Funktion V(x,y); key bestimmt die Farbskala ("E": um 0 zentriert)
+function X.mapimage(o, C, P, R, V, key)
   local b = P.box
-  local res = (R.res and R.res > 0) and R.res or C.size / 250
+  -- mit Koerpern ist jeder Wert teuer: groeberes Raster (das Bild wird geglaettet)
+  local res = (R.res and R.res > 0) and R.res or C.size / ((#C.bodies > 0) and 130 or 250)
   local nx = max(2, ceil((b[2] - b[1]) / res))
   local ny = max(2, ceil((b[4] - b[3]) / res))
   local vals, mask = {}, {}
@@ -1952,9 +2610,32 @@ function H.map(o, C, P, R)
       mask[k] = C.hidden(x, y, 0)
     end
   end
+  -- unter den Rand undurchsichtiger Koerper hinein fortsetzen (kein heller Saum)
+  if #C.conds > 0 or #C.bodies > 0 then
+    for _ = 1, 2 do
+      local add = {}
+      for j = 1, ny do
+        for i = 1, nx do
+          local k = (j - 1) * nx + i
+          if mask[k] then
+            local s, n = 0, 0
+            for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+              local a, bb = i + d[1], j + d[2]
+              if a >= 1 and a <= nx and bb >= 1 and bb <= ny then
+                local m = (bb - 1) * nx + a
+                if not mask[m] then s, n = s + vals[m], n + 1 end
+              end
+            end
+            if n > 0 then add[k] = s / n end
+          end
+        end
+      end
+      for k, v in pairs(add) do vals[k], mask[k] = v, false end
+    end
+  end
   local good = {}
   for k, v in ipairs(vals) do if not mask[k] then good[#good + 1] = v end end
-  local col = colorfun(f, good, R)
+  local col = colorfun(key, good, R)
   local rows = {}
   for j = 1, ny do
     local t = { "\0" }
@@ -2022,7 +2703,7 @@ end
 -- Hertzscher Dipol: Feldlinien als Hoehenlinien von
 --   Psi = sin^2(theta) * ( cos(kr - phi)/(kr) - sin(kr - phi) )
 function H.hertz(o, C, P, R)
-  if P.dim ~= 2 then error("tikz-fieldlines: \\hertzdipole gibt es nur in 2D") end
+  if P.dim == 3 then return X.hertz3d(o, C, P, R) end
   local x0, y0 = pt3(R.p)
   local ang = (R.angle or 90) * pi / 180
   local ax, ay = cos(ang), sin(ang)
@@ -2130,13 +2811,9 @@ function H.probe(o, C, P, R)
   local fl = sqrt(fx * fx + fy * fy + fz * fz)
   if o and R.name and R.name ~= "" then
     -- Werte fuer \flValue/\flRawValue (global, nach der Szene abrufbar)
-    local vals = { abs = fl, x = fx, y = fy, z = fz, angle = atan2(fy, fx) * 180 / pi }
-    for _, q in ipairs({ "abs", "x", "y", "z", "angle" }) do
-      local v = vals[q]
-      if math.abs(v) < 1e-12 then v = 0 end
-      o:add(-huge, "\\expandafter\\gdef\\csname fl@val@" .. R.name .. "@" .. q ..
-        "\\endcsname{" .. string.format("%.10g", v) .. "}")
-    end
+    local hasV = (f == "E" or f == "G" or f == "T")
+    X.export(o, R.name, { abs = fl, x = fx, y = fy, z = fz, angle = atan2(fy, fx) * 180 / pi,
+      potential = hasV and C.V[f](x, y, z) or nil })
   end
   if o and fl > 0 then
     local l = (R.len and R.len > 0) and R.len or (R.scale or 1) * fl
@@ -2210,6 +2887,24 @@ local function draw_induced(o, C, P, cond, spacing)
   end
 end
 
+-- Punkte und Kreuze eines Felds senkrecht zur Zeichenebene
+local function draw_marks(o, C, b, g, uz, extra, size)
+  if b[2] <= b[1] or b[4] <= b[3] then return end
+  local nx, ny = floor((b[2] - b[1]) / g + 1e-6), floor((b[4] - b[3]) / g + 1e-6)
+  local ox = b[1] + ((b[2] - b[1]) - nx * g) / 2
+  local oy = b[3] + ((b[4] - b[3]) - ny * g) / 2
+  local dir = (uz > 0) and 1 or -1
+  for i = 0, nx do
+    for j = 0, ny do
+      local x, y = ox + i * g, oy + j * g
+      if not C.hidden(x, y, 0) then
+        o:add(-1, "\\flwire{fl field mark" .. ((extra ~= "") and ("," .. extra) or "") ..
+          "}{fl field mark sym}{" .. o:coord(x, y, 0) .. "}{" .. o:len((size or 0.09) * g) .. "}{" .. dir .. "}", "back")
+      end
+    end
+  end
+end
+
 local function emit_sources(o, C, P)
   local dim = P.dim
   local lift = C.lift
@@ -2233,6 +2928,11 @@ local function emit_sources(o, C, P)
           lab = (e.q > 0) and "\\flplus" or ((e.q < 0) and "\\flminus" or "")
           if e.src.hollow then st = st .. ",fl hollow" end
         end
+        if e.dot then
+          st = (e.q >= 0) and "fl flow source" or "fl flow sink"
+          if e.field == "T" then st = (e.q >= 0) and "fl heat source" or "fl heat sink" end
+        end
+        if e.src.unknown then st, lab = "fl unknown charge", "\\flunknown" end
         if e.label then lab = e.label end
         local z = Z(e.x, e.y, e.z)
         o:add(depth(e.x, e.y, z) + (C.bias or 0), "\\flball{" .. withstyle(st, extra) .. "}{" ..
@@ -2297,22 +2997,65 @@ local function emit_sources(o, C, P)
         end
       elseif k == "uniform" then
         if dim == 2 and e.marks and abs(e.ux) + abs(e.uy) < 1e-12 and e.uz ~= 0 then
-          local b = P.box
-          local g = e.grid
-          local nx, ny = floor((b[2] - b[1]) / g), floor((b[4] - b[3]) / g)
-          local ox = b[1] + ((b[2] - b[1]) - nx * g) / 2
-          local oy = b[3] + ((b[4] - b[3]) - ny * g) / 2
-          local dir = (e.uz > 0) and 1 or -1
-          for i = 0, nx do
-            for j = 0, ny do
-              local x, y = ox + i * g, oy + j * g
-              if not C.hidden(x, y, 0) then
-                o:add(-1, "\\flwire{fl field mark" .. ((extra ~= "") and ("," .. extra) or "") ..
-                  "}{fl field mark sym}{" .. o:coord(x, y, 0) .. "}{" .. o:len(0.09 * g) .. "}{" .. dir .. "}", "back")
+          draw_marks(o, C, P.box, e.grid, e.uz, extra)
+        end
+      elseif k == "region" then
+        local b = { e.x1, e.x2, e.y1, e.y2 }
+        local st = (e.field == "B") and "fl field region" or "fl field region,fl electric region"
+        local poly = { { e.x1, e.y1, 0 }, { e.x2, e.y1, 0 }, { e.x2, e.y2, 0 }, { e.x1, e.y2, 0 } }
+        o:add(-2, "\\flpath{" .. withstyle(st, extra) .. "}{" .. polystr(o, poly) .. "}", "back")
+        if e.marks then
+          if abs(e.ux) + abs(e.uy) < 1e-12 then
+            if e.uz ~= 0 then
+              local g = e.grid
+              draw_marks(o, C, { e.x1 + g / 2, e.x2 - g / 2, e.y1 + g / 2, e.y2 - g / 2 }, g, e.uz, "", 0.15)
+            end
+          else                             -- Feld in der Ebene: parallele Pfeile
+            local ux, uy = norm3(e.ux, e.uy, 0)
+            local cx, cy = (e.x1 + e.x2) / 2, (e.y1 + e.y2) / 2
+            local D = sqrt((e.x2 - e.x1) ^ 2 + (e.y2 - e.y1) ^ 2) / 2
+            local w = abs(ux) * (e.y2 - e.y1) + abs(uy) * (e.x2 - e.x1)
+            local n = (e.nlines and e.nlines > 0) and e.nlines or max(1, floor(w / e.grid + 0.5))
+            for j = 1, n do
+              local t = w * ((j - 0.5) / n - 0.5)
+              local px, py = cx - t * uy, cy + t * ux
+              -- Gerade am Rechteck abschneiden
+              local s1, s2 = -2 * D, 2 * D
+              for _, h in ipairs({ { px, ux, e.x1, e.x2 }, { py, uy, e.y1, e.y2 } }) do
+                if abs(h[2]) > 1e-12 then
+                  local a1, a2 = (h[3] - h[1]) / h[2], (h[4] - h[1]) / h[2]
+                  s1, s2 = max(s1, min(a1, a2)), min(s2, max(a1, a2))
+                end
+              end
+              if s2 > s1 then
+                o:add(-1, "\\flpath{fl region line}{" .. o:coord(px + s1 * ux, py + s1 * uy, 0) ..
+                  "--" .. o:coord(px + s2 * ux, py + s2 * uy, 0) .. "}", "back")
               end
             end
           end
         end
+      elseif k == "body" then
+        local parts = {}
+        for i, L in ipairs(e.loops) do parts[i] = polystr(o, L) end
+        local kinds = { E = "dielectric", B = "ferromagnet", W = "obstacle", T = "heat conductor" }
+        local st = "fl " .. kinds[e.field]
+        if e.conductor then st = (e.field == "T") and "fl heat body" or "fl conductor body"
+        elseif e.sheet then st = "fl sheet"
+        elseif e.obstacle then st = (e.field == "T") and "fl insulator" or "fl obstacle" end
+        if e.conductor and e.field == "T" and (e.src.mode == "potential") then
+          st = st .. ((e.src.U or 0) >= (C.Tmid or 0) and ",fl hot" or ",fl cold")
+        end
+        o:add(e.conductor and 0 or -2, "\\flpath{" .. withstyle(st, extra) .. ",even odd rule}{" ..
+          table.concat(parts, " ") .. "}", (not e.conductor and not e.obstacle) and "back" or nil)
+        if e.conductor and e.src.induced and e.field == "E" then
+          draw_induced(o, C, P, e, e.src.spacing or C.size / 25)
+        end
+        if e.src.label and e.src.label ~= "" then
+          o:add(0.1, "\\flnode{fl body label}{" .. o:coord(e.cx, e.cy, 0) .. "}{" .. e.src.label .. "}")
+        end
+      elseif k == "vortex" then
+        o:add(0, "\\flvortex{" .. withstyle("fl vortex", extra) .. "}{" .. o:coord(e.x, e.y, 0) ..
+          "}{" .. o:len(e.r) .. "}{" .. ((e.gamma >= 0) and 1 or -1) .. "}")
       elseif k == "plane" then
         local b = P.box
         if dim == 2 then
@@ -2359,7 +3102,7 @@ local function emit_sources(o, C, P)
         local st = withstyle("fl wire", extra)
         if dim == 2 then
           o:add(0, "\\flwire{" .. st .. "}{fl wire mark}{" .. o:coord(e.x, e.y, 0) ..
-            "}{" .. o:len(e.r) .. "}{" .. ((e.I >= 0) and 1 or -1) .. "}")
+            "}{" .. o:len(e.r) .. "}{" .. (e.src.unknown and 0 or ((e.I >= 0) and 1 or -1)) .. "}")
         else
           local ax, ay, az, bx, by, bz = e.x, e.y, e.z, e.x2, e.y2, e.z2
           if e.infinite then ax, ay, az, bx, by, bz = e.x, e.y, P.box[5], e.x, e.y, P.box[6] end
@@ -2371,8 +3114,8 @@ local function emit_sources(o, C, P)
           o:polyline(withstyle("fl wire 3d", extra), o:screen(pts), false)
           local dx, dy, dz = norm3(bx - ax, by - ay, bz - az)
           if e.I < 0 then dx, dy, dz = -dx, -dy, -dz end
-          o:arrow(withstyle("fl wire 3d", extra) .. ",fl current", (ax + bx) / 2, (ay + by) / 2,
-            (az + bz) / 2, dx, dy, dz, 0.15)
+          if not e.src.unknown then o:arrow(withstyle("fl wire 3d", extra) .. ",fl current", (ax + bx) / 2, (ay + by) / 2,
+            (az + bz) / 2, dx, dy, dz, 0.15) end
         end
       elseif k == "coil" or k == "magnet" then
         local e1x, e1y, e1z, e2x, e2y, e2z = e.e1x, e.e1y, e.e1z, e.e2x, e.e2y, e.e2z
@@ -2394,7 +3137,7 @@ local function emit_sources(o, C, P)
                 local cz = nx * (sd * e1y) - ny * (sd * e1x)
                 local dir = (cz * l.I >= 0) and 1 or -1
                 o:add(0, "\\flwire{fl coil" .. ext .. "}{fl coil mark}{" .. o:coord(px, py, 0) ..
-                  "}{" .. o:len(e.src.wr or 0.08) .. "}{" .. dir .. "}")
+                  "}{" .. o:len(e.src.wr or 0.08) .. "}{" .. (e.src.unknown and 0 or dir) .. "}")
               end
             end
           else
@@ -2414,10 +3157,10 @@ local function emit_sources(o, C, P)
               o:polyline("fl coil 3d" .. ext, o:screen(pts), false)
               local c, s = cos(best), sin(best)
               local sg = (l.I >= 0) and 1 or -1
-              o:arrow("fl coil 3d" .. ext .. ",fl current",
+              if not e.src.unknown then o:arrow("fl coil 3d" .. ext .. ",fl current",
                 l.cx + l.a * (c * e1x + s * e2x), l.cy + l.a * (c * e1y + s * e2y),
                 l.cz + l.a * (c * e1z + s * e2z),
-                sg * (-s * e1x + c * e2x), sg * (-s * e1y + c * e2y), sg * (-s * e1z + c * e2z), 0.12)
+                sg * (-s * e1x + c * e2x), sg * (-s * e1y + c * e2y), sg * (-s * e1z + c * e2z), 0.12) end
             end
           end
         else
@@ -2425,6 +3168,10 @@ local function emit_sources(o, C, P)
           local north, south = "fl magnet north" .. ext, "fl magnet south" .. ext
           local nlab, slab = "N", "S"
           if (e.strength or 1) < 0 then north, south, nlab, slab = south, north, "S", "N" end
+          if e.src.unknown then
+            north, south = "fl unknown magnet" .. ext, "fl unknown magnet" .. ext
+            nlab, slab = "\\flunknown", "\\flunknown"
+          end
           local labels = e.src.labels ~= false
           local function W(t, u, v)
             return e.x + t * nx + u * e1x + v * e2x, e.y + t * ny + u * e1y + v * e2y,
@@ -2505,12 +3252,16 @@ local function prepare_request(C, P, R)
   end
   if R.kind == "lines" then
     if not R.step or R.step <= 0 then R.step = 0.01 * C.size end
-    if not R.maxlength or R.maxlength <= 0 then R.maxlength = 4 * C.size end
+    if not R.maxlength or R.maxlength <= 0 then
+      R.maxlength = ((fieldof(C, R) == "B") and 40 or 5) * C.size
+    end
   elseif R.kind == "equipotentials" then
     if not R.res or R.res <= 0 then R.res = 0.008 * C.size end
   elseif R.kind == "map" then
     if R.colormap == "auto" or R.colormap == "" then
-      R.colormap = (fieldof(C, R, false) == "E") and "bwr" or "viridis"
+      local f = fieldof(C, R)
+      R.colormap = (f == "E" and (R.quantity or "potential") == "potential" or f == "T")
+        and "bwr" or "viridis"
     end
   end
   R.styleid = R.styleid or ("fl@req" .. tostring(R.id))
@@ -2538,8 +3289,48 @@ local function setup_lift(C, P)
   end
 end
 
+-- Werte fuer \\flValue/\\flRawValue (global, nach der Szene abrufbar)
+local function export(o, name, vals)
+  for q, v in pairs(vals) do
+    if type(v) == "number" and abs(v) < 1e-12 then v = 0 end
+    o:add(-huge, "\\expandafter\\gdef\\csname fl@val@" .. name .. "@" .. q ..
+      "\\endcsname{" .. ((type(v) == "number") and string.format("%.10g", v) or v) .. "}")
+  end
+end
+X.export = export
+
+local function export_bodies(o, C)
+  local v0
+  for _, e in ipairs(C.by.W) do
+    if e.kind == "uniform" then v0 = sqrt(e.ux ^ 2 + e.uy ^ 2) end
+  end
+  for _, e in ipairs(C.conds) do
+    local n = e.src.name
+    if n and n ~= "" then
+      local g = e.groupdata
+      export(o, n, { charge = g and g.charge or e.total or 0, potential = g and g.phi or nil })
+    end
+  end
+  for _, e in ipairs(C.bodies) do
+    local n = e.src.name
+    if n and n ~= "" and e.obstacle and e.field == "W" then
+      -- Auftrieb je Laenge nach Kutta-Joukowski, Dichte 1
+      export(o, n, { circulation = e.gamma, lift = -(v0 or 0) * e.gamma })
+    end
+  end
+end
+
 local function process(o, C, P)
   setup_lift(C, P)
+  local lo, hi
+  for _, e in ipairs(C.bodies) do
+    if e.conductor and e.field == "T" then
+      local u = e.src.U or 0
+      lo, hi = min(lo or u, u), max(hi or u, u)
+    end
+  end
+  if lo then C.Tmid = (lo + hi) / 2 end
+  if o then export_bodies(o, C) end
   local results = {}
   for _, R in ipairs(P.requests or {}) do
     prepare_request(C, P, R)
@@ -2551,8 +3342,17 @@ local function process(o, C, P)
   return results
 end
 
+-- Hilfen fuer die Bibliotheken induction und hertz
+for k, v in pairs({ pt3 = pt3, norm3 = norm3, cross = cross, basis = basis, contours = contours,
+    planemap = planemap, pieces = pieces, simplify = simplify, clippoly = clippoly,
+    polystr = polystr, cmap = cmap, rgbstyle = rgbstyle, writepng = writepng, num = num,
+    withstyle = withstyle, evalpoints = function(str) return parse_starts(str, mathenv) end, style_sign = style_sign, fieldof = fieldof }) do X[k] = v end
+require("tikz-fieldlines-induction")(M, X)
+require("tikz-fieldlines-hertz")(M, X)
+
 -- Einstieg fuer das LaTeX-Paket
 function M.run(P)
+  M.bw = P.bw                              -- print=bw: Farbbilder in Grau
   local C = build(P)
   local o = newout(P)
   P.pngbase = P.pngbase or (P.outfile and P.outfile:gsub("%.tex$", "")) or "fieldlines"
@@ -2590,7 +3390,8 @@ function M.scene(a)
   local b = a.box or { -5, 5, -4, 4, -4, 4 }
   return setmetatable({ dim = a.dim or 2,
     box = { b[1], b[2], b[3], b[4], b[5] or -4, b[6] or 4 },
-    margin = a.margin, tolerance = a.tolerance, sources = {}, nreq = 0 }, Scene)
+    margin = a.margin, tolerance = a.tolerance, geometry = a.geometry,
+    sources = {}, nreq = 0 }, Scene)
 end
 
 function Scene:add(s) self.sources[#self.sources + 1] = s; self.C = nil; return self end
@@ -2642,6 +3443,25 @@ function Scene:wire(a)
   if a.from then s.p, s.q = vec(a.from), vec(a.to) else s.p = at(a) end
   return self:add(s)
 end
+-- Koerper (braucht geometry='planar'): field = 'E'|'B'|'W'|'T',
+-- mode = 'interface'|'conductor modes'|'obstacle'|'sheet', eps, shape, ...
+function Scene:body(a)
+  local s = {}
+  for k, v in pairs(a) do s[k] = v end
+  s.kind, s.p, s.style = "body", at(a), a.style or ""
+  s.field = a.field or "E"
+  s.mode = a.mode or (a.U and "potential") or (a.Q and "charged") or "interface"
+  s.w, s.h, s.r = a.width or a.w, a.height or a.h, a.radius or a.r
+  self.geometry = "planar"
+  return self:add(s)
+end
+function Scene:fieldregion(a)
+  local f, v = "B", a.B
+  if a.E then f, v = "E", a.E elseif a.g then f, v = "G", a.g end
+  if type(v) == "number" then v = { 0, 0, v } end
+  return self:add({ kind = "region", field = f, vec = vec(v, { 0, 0, 1 }), p = vec(a.from),
+    p2 = vec(a.to), marks = a.marks ~= false, grid = a.grid, style = a.style or "" })
+end
 function Scene:groundplane(a)
   return self:add({ kind = "plane", p = at(a), axis = axis_of(a, { 0, 1, 0 }),
     induced = a.induced, spacing = a.spacing, style = a.style or "" })
@@ -2662,7 +3482,7 @@ function Scene:context()
       src[i] = c
     end
     local P = { dim = self.dim, box = { table.unpack(self.box) }, margin = self.margin,
-                tolerance = self.tolerance, sources = src }
+                tolerance = self.tolerance, geometry = self.geometry, sources = src }
     self.P, self.C = P, build(P)
   end
   return self.C, self.P

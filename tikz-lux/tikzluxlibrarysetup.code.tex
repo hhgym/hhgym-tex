@@ -1,0 +1,93 @@
+%% tikz-lux, Bibliothek setup: schematische Versuchsaufbauten
+%% Geraete, Strahlen, Fasern und Draehte, Gruppen, eigene Geraete.
+%% Rechnung: tikz-lux-setup.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\edef\lx@libs{\lx@libs,setup}
+\tikzset{
+  % Gehaeuse
+  lux device/.style={draw=black!75, fill=black!10, line width=0.6pt, line join=round},
+  lux device dark/.style={draw=black!80, fill=black!65, line width=0.4pt, line join=round},
+  lux device line/.style={draw=black!80, line width=0.6pt, line join=round, line cap=round},
+  lux device arrow/.style={draw=black!80, line width=0.6pt, -{Stealth[length=4pt]}},
+  lux device dot/.style={fill=black!80},
+  lux device text/.style={font=\footnotesize, inner sep=0pt, align=center, text=black},
+  lux laser body/.style={fill=luxray!25},
+  lux lamp body/.style={fill=yellow!45},
+  lux point source/.style={fill=yellow!90!orange, draw=orange!80!black},
+  lux camera body/.style={},
+  lux detector/.style={fill=black!30},
+  lux display/.style={draw=black!70, fill=luxblue!25, line width=0.4pt},
+  lux trace/.style={draw=luxblue!70!black, line width=0.6pt},
+  lux eyeball symbol/.style={draw=black!75, line width=0.6pt, fill=luxglass!18},
+  % Spiegel, Teiler, Platten
+  lux mirror body/.style={draw=black!75, fill=black!35, line width=0.4pt, line join=round},
+  lux mirror front/.style={draw=black!90, line width=1.1pt},
+  lux grating body/.style={fill=orange!35!black!30},
+  lux grating lines/.style={draw=black!80, line width=1.6pt, dash pattern=on 0.8pt off 1.2pt},
+  lux coating/.style={draw=luxblue!60!black, line width=0.9pt},
+  lux dichroic/.style={fill=violet!35},
+  lux filter/.style={draw=black!75, fill=orange!60, fill opacity=0.7, line width=0.5pt},
+  lux waveplate/.style={fill=green!45!luxglass},
+  lux polarizer/.style={fill=black!25},
+  lux gain/.style={fill=red!55},
+  lux cell/.style={fill=yellow!25},
+  lux acoustic/.style={draw=luxblue!80!black, line width=0.4pt},
+  lux motion/.style={draw=black!70, line width=0.5pt, -{Stealth[length=4pt]}},
+  lux coupler body/.style={},
+  % Verbindungen
+  lux link/.style={draw, color=luxray, line width=0.9pt, line join=round},
+  lux wide link/.style={fill=luxray, fill opacity=0.25, draw=none},
+  lux link edge/.style={line width=0.4pt},
+  lux fiber/.style={draw=orange!85!black, line width=0.9pt, line cap=round},
+  lux wire/.style={draw=black!80, line width=0.5pt, line join=round},
+  lux group/.style={draw=black!60, fill=black!5, line width=0.5pt, rounded corners=3pt},
+}
+% Die Umgebung sammelt; gezeichnet wird am Ende mit einem einzigen Lua-Aufruf.
+\newif\iflx@insetup
+\newif\iflx@setupscene
+\def\lx@items{}
+\def\lx@newdevs{}
+\def\lx@setopts{}
+\pgfqkeys{/lux/setup}{
+  size/.code={\edef\lx@setopts{\lx@setopts,size={#1}}},
+  arrows/.code={\edef\lx@setopts{\lx@setopts,arrows={#1}}}, arrows/.default=true,
+  trace/.code={\edef\lx@setopts{\lx@setopts,trace={#1}}}, trace/.default=true,
+  .unknown/.code={%
+    \protected@edef\lx@tmp{#1}%
+    \ifx\lx@tmp\pgfkeysnovalue@text\edef\lx@tmp{\pgfkeyscurrentname}%
+    \else\edef\lx@tmp{\pgfkeyscurrentname={\unexpanded\expandafter{\lx@tmp}}}\fi
+    \edef\lx@settikz{\unexpanded\expandafter{\lx@settikz},\unexpanded\expandafter{\lx@tmp}}},
+}
+\newenvironment{luxsetup}[1][]{%
+  \iflx@insetup\PackageError{tikz-lux}{luxsetup darf nicht geschachtelt werden}{}\fi
+  \def\lx@settikz{}%
+  \pgfqkeys{/lux/setup}{#1}%
+  \iflx@inscene
+    \lx@setupscenefalse
+    \edef\lx@tmp{\noexpand\scope[\unexpanded\expandafter{\lx@settikz}]}\lx@tmp
+  \else
+    \lx@setupscenetrue
+    \edef\lx@tmp{\noexpand\luxscene[\unexpanded\expandafter{\lx@settikz}]}\lx@tmp
+  \fi
+  \lx@insetuptrue
+  \global\let\lx@items\lx@newdevs
+  \ignorespaces
+}{%
+  \lx@do{setup}{luxsetup}{\lx@setopts}{\lx@items}%
+  \iflx@setupscene\endluxscene\else\endscope\fi}
+\def\lx@item#1#2#3#4{\protected@xdef\lx@items{\lx@items\lx@arg{#1}\lx@arg{#2}\lx@arg{#3}\lx@arg{#4}}}
+\def\lx@dflt#1{\ifcsname lx@opt@#1\endcsname\csname lx@opt@#1\endcsname,\fi}
+\def\lx@needsetup#1{\iflx@insetup\else
+  \PackageError{tikz-lux}{\string#1\space nur in der Umgebung luxsetup}{}\fi}
+% \luxDevice[<Optionen>]{<Typ>}{<Stelle>}
+\newcommand\luxDevice[3][]{\lx@needsetup\luxDevice\lx@item{device}{#2}{\lx@dflt{luxDevice}#1}{#3}\ignorespaces}
+% \luxLink[<Optionen>]{<Stelle> -- <Stelle> -- ...}
+\newcommand\luxLink[2][]{\lx@needsetup\luxLink\lx@item{link}{}{\lx@dflt{luxLink}#1}{#2}\ignorespaces}
+% \luxGroup[<Optionen>]{<Namen>}
+\newcommand\luxGroup[2][]{\lx@needsetup\luxGroup\lx@item{group}{}{\lx@dflt{luxGroup}#1}{#2}\ignorespaces}
+% \luxNewDevice[<Optionen>]{<Typ>}{<TikZ-Code>}: x in Strahlrichtung, Einheit cm
+\newcommand\luxNewDevice[3][]{%
+  \protected@xdef\lx@newdevs{\lx@newdevs\lx@arg{define}\lx@arg{#2}\lx@arg{#1}\lx@arg{}}%
+  \expandafter\long\expandafter\gdef\csname lx@dev@#2\endcsname{#3}}
+\newcommand\luxUseDevice[1]{\csname lx@dev@#1\endcsname}
+\endinput

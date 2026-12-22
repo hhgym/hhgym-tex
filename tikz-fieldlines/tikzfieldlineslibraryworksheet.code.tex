@@ -1,0 +1,40 @@
+%% tikzfieldlineslibraryworksheet.code.tex -- Bibliothek worksheet von tikz-fieldlines
+%% Arbeitsblaetter: Aufgabenpunkte, Raster und Loesungsvektoren. Was zur Loesung
+%% gehoert, erscheint mit \hhgymset{solutions}.  Dazu im Kern: Schluessel
+%% unknown (Vorzeichen, Pole, Stromrichtung verbergen), solution, task only.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\tikzset{
+  fl task point/.style={fill=black},
+  fl task label/.style={font=\footnotesize,inner sep=2pt},
+  fl task grid/.style={draw=gray!45,line width=0.25pt},
+  fl task grid major/.style={draw=gray!75,line width=0.4pt},
+  fl task vector/.style={red!80!black},
+  fl solution/.style={red!80!black},
+}
+\fieldlinesset{solution style/.style={fl solution}}
+\pgfkeys{
+  /fieldlines/labels/.code={\def\fl@tasklabels{#1}},
+  /fieldlines/label position/.code={\def\fl@tasklpos{#1}},
+}
+\fl@num{major}\fl@major
+\fl@bool{draw vectors}{taskvec}
+\newif\iffl@taskvec
+% \taskpoints[labels={A,B,C},...]{(x,y) (x,y) ...}: Punkte, in der Loesung mit Feldvektor
+\newcommand\fl@taskpoints[2][]{\begingroup
+  \def\fl@style{}\def\fl@len{0}\def\fl@alen{0.8}\def\fl@tasklabels{}\def\fl@tasklpos{above right}%
+  \fl@taskvectrue\let\fl@name\@empty
+  \pgfqkeys{/fieldlines}{length/.code={\pgfmathsetmacro\fl@alen{##1}},scaling=none,#1}%
+  \edef\fl@tmp{\detokenize{#2}}%
+  \fl@addrequest{fl probe,fl task vector}{kind='taskpoints',field='\fl@field',points='\fl@tmp',
+    labels=\fl@luastr\fl@tasklabels,position='\fl@tasklpos',length=\fl@alen,
+    scaling='\fl@scaling',name='\fl@name',
+    solve=\ifhhgym@solutions\fl@bstr{taskvec}\else false\fi}%
+  \endgroup\ignorespaces}
+% \taskgrid[grid=0.5,major=2]: Karoraster unter der Szene
+\newcommand\fl@taskgrid[1][]{\begingroup
+  \def\fl@style{}\def\fl@grid{0.5}\def\fl@major{2}\pgfqkeys{/fieldlines}{#1}%
+  \fl@addrequest{fl task grid}{kind='taskgrid',grid=\fl@grid,major=\fl@major}%
+  \endgroup\ignorespaces}
+\fl@libcmd\taskpoints\fl@taskpoints
+\fl@libcmd\taskgrid\fl@taskgrid
+\endinput
