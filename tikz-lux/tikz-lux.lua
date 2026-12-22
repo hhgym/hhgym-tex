@@ -173,7 +173,10 @@ T.build = build
 local function P(p) return "(" .. f4(p[1]) .. "," .. f4(p[2]) .. ")" end
 local function opts(...)
   local t = {}
-  for _, s in ipairs{ ... } do if s and s ~= "" then t[#t+1] = s end end
+  for i = 1, select("#", ...) do
+    local s = select(i, ...)
+    if s and s ~= "" then t[#t+1] = s end
+  end
   return "[" .. table.concat(t, ",") .. "]"
 end
 local function poly(ps, close)

@@ -7,12 +7,12 @@
 %% Die Rechnung erledigt tikz-lux.lua (Cache \jobname-lx<n>.tex, siehe
 %% hhgym-base) mit hhgym-optics.lua und hhgym-color.lua.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-lux}[2026/12/22 v0.3 Optik mit TikZ]
+\ProvidesPackage{tikz-lux}[2026/12/22 v0.4 Optik mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}
 \hhgym@useluacall
-\def\lx@version{0.3}
+\def\lx@version{0.4}
 \def\lx@liblist{}
 \def\lx@libs{}% geladene Bibliotheken mit Lua-Teil (tikz-lux-<name>.lua)
 \DeclareOption*{\edef\lx@liblist{\lx@liblist,\CurrentOption}}
@@ -113,11 +113,13 @@
 % vorigen. Nach der Szene bleiben sie fuer \luxValue erhalten.
 \def\lx@defs{}
 \newif\iflx@ownpic
+\newif\iflx@inscene
 \newenvironment{luxscene}[1][]{%
   \pgfqkeys{/lux}{#1}%
   \edef\lx@tmp{[\unexpanded\expandafter{\lx@tikz}]}%
   \ifpgfpicture\lx@ownpicfalse\expandafter\scope\lx@tmp
   \else\lx@ownpictrue\expandafter\tikzpicture\lx@tmp\fi
+  \lx@inscenetrue
   \gdef\lx@defs{}\global\let\lx@lastscene\lx@scene
   \ifx\lx@axis\@empty\else\expandafter\luxAxis\lx@axis\fi
   \ignorespaces
