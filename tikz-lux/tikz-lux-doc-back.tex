@@ -1,0 +1,191 @@
+% Unterricht, Zusammenspiel, Hintergrund, Vergleich, Titelbild (deutsch und englisch)
+%======================================================================
+\section{\de{Unterricht und Aussehen}\en{Teaching and appearance}}\label{sec:didactics}
+\subsection{\de{Arbeitsblätter mit Lösung}\en{Worksheets with solutions}}
+\de{Alle Befehle kennen den Schalter \texttt{solution}. Solche Teile erscheinen
+nur nach \cs{hhgymset}\{\texttt{solutions=true}\}. Damit Aufgabe und Lösung
+gleich groß sind, legt man die Bildgröße selbst fest.}
+\en{All commands know the switch \texttt{solution}. They are drawn only when
+solutions are switched on by \cs{hhgymset}\{\texttt{solutions=true}\}. To give exercise and solution the same
+size, set the size of the picture yourself.}
+\begin{tkzexample}[]
+\newcommand\aufgabe{%
+  \begin{luxscene}[axis={-3.6}{3.4}, scale=0.85]
+    \useasboundingbox (-3.6,-2) rectangle (3.4,2);
+    \luxLens[name=L, f=1.2, focal points]{0}
+    \luxObject[name=G]{-3}
+    \luxImage[principal rays, solution]{L}{G}
+  \end{luxscene}}
+\begin{tabular}{cc}
+  \aufgabe & {\hhgymset{solutions=true}\aufgabe}
+\end{tabular}
+\end{tkzexample}
+
+\subsection{\de{Stile und Schwarzweißdruck}\en{Styles and black-and-white printing}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile, die man mit \cs{tikzset} ändert:}
+\en{The appearance is controlled by Ti\emph{k}Z styles, to be changed with
+\cs{tikzset}:}
+\texttt{lux glass}, \texttt{lux mirror}, \texttt{lux hatch}, \texttt{lux medium},
+\texttt{lux surface}, \texttt{lux screen}, \texttt{lux aperture}, \texttt{lux axis},
+\texttt{lux object}, \texttt{lux image}, \texttt{lux virtual image},
+\texttt{lux focus}, \texttt{lux ray}, \texttt{lux white ray}, \texttt{lux beam},
+\texttt{lux parallel ray}, \texttt{lux center ray}, \texttt{lux focal ray},
+\texttt{lux curvature ray}, \texttt{lux virtual ray}, \texttt{lux source},
+\texttt{lux normal}, \texttt{lux angle}, \texttt{lux angle label},
+\texttt{lux dim}, \texttt{lux label}.
+\de{Mit \texttt{print=bw} unterscheiden sich Farben durch die Strichart: rot
+durchgezogen, grün gestrichelt, blau gepunktet.}
+\en{With \texttt{print=bw} colours are told apart by the line style: red solid,
+green dashed, blue dotted.}
+\begin{tkzexample}[]
+{\tikzset{lux glass/.append style={fill=orange!40, draw=orange!60!black}}
+\begin{luxscene}
+  \luxPrism[glass=SF10, height=2]{0}
+  \luxRay[wavelength={450,550,650}, from={(-3,-0.9)}, angle=22, length=3.5]
+\end{luxscene}}
+{\hhgymset{print=bw}
+\begin{luxscene}
+  \luxPrism[glass=SF10, height=2]{0}
+  \luxRay[wavelength={450,550,650}, from={(-3,-0.9)}, angle=22, length=3.5]
+\end{luxscene}}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Zusammenspiel mit anderen Paketen}\en{Interplay with other packages}}\label{sec:interplay}
+\de{\textsf{tikz-lux} baut wie alle Pakete der Sammlung auf \textsf{hhgym-base}
+auf (wird automatisch geladen). Dadurch gilt:}
+\en{Like all packages of the collection, \textsf{tikz-lux} builds on
+\textsf{hhgym-base} (loaded automatically). Therefore:}
+\begin{itemize}
+\item \cs{hhgymset}\{\texttt{language=auto|de|en, solutions=true|false, print=color|bw}\}
+  \de{stellt Sprache, Lösungen und Schwarzweißdruck für alle Pakete gemeinsam ein.}
+  \en{sets language, solutions and black-and-white printing for all packages at once.}
+\item \de{Werte heißen wie überall \cs{luxValue} (formatiert) und \cs{luxRawValue} (roh).}
+  \en{Values are called \cs{luxValue} (formatted) and \cs{luxRawValue} (raw), as everywhere.}
+\item \de{Die Farben der Wellenlängen kommen aus \texttt{hhgym-color.lua}, das auch die Spektren von \textsf{tikz-astro} färbt. Dieselbe Wellenlänge hat in beiden Paketen dieselbe Farbe.}
+  \en{The wavelength colours come from \texttt{hhgym-color.lua}, which also colours the spectra of \textsf{tikz-astro}. The same wavelength has the same colour in both packages.}
+\end{itemize}
+\de{Kaustiken als Kurven zeichnet \textsf{tikz-curves}, Parabeln mit ihrer
+Brennpunkteigenschaft \textsf{tikz-conics}.}
+\en{Caustics as curves are drawn by \textsf{tikz-curves}, parabolas with their
+focal property by \textsf{tikz-conics}.}
+
+%======================================================================
+\section{\de{Physikalischer Hintergrund}\en{Physical background}}\label{sec:math}
+\subsection{\de{Vorzeichen}\en{Sign conventions}}\label{sec:sign}
+\de{Vorgabe ist die Schulkonvention (\texttt{sign=school}):}
+\en{The default is the convention used at school (\texttt{sign=school}):}
+\[ \frac1f=\frac1g+\frac1b,\qquad \beta=\frac BG=\frac bg . \]
+\de{Dabei ist $f>0$ bei Sammellinsen und Hohlspiegeln, $b>0$ bei reellen und
+$b<0$ bei virtuellen Bildern; $B>0$ heißt umgekehrt. Radien sind bei nach außen
+gewölbten Flächen positiv. Mit \texttt{sign=cartesian} zählen Strecken in
+Lichtrichtung positiv: $1/f=1/b-1/g$ mit $g<0$ beim reellen Gegenstand, ein
+umgekehrtes Bild hat $\beta<0$, und ein Radius ist positiv, wenn der
+Mittelpunkt rechts der Fläche liegt.}
+\en{Here $f>0$ for converging lenses and concave mirrors, $b>0$ for real and
+$b<0$ for virtual images; $B>0$ means inverted. Radii are positive for surfaces
+bulging outwards. With \texttt{sign=cartesian}, distances in the direction of
+light are positive: $1/f=1/b-1/g$ with $g<0$ for a real object, an inverted
+image has $\beta<0$, and a radius is positive if the centre lies to the right of
+the surface.}
+\begin{tkzexample}[]
+\begin{luxscene}[sign=cartesian, axis={-5}{4}]
+  \luxLens[name=L, R1=3, R2=-3, n=1.5]{0}
+  \luxObject[name=G]{-4.5}
+  \node[right] at (4.2,0) {$R_2=\luxValue{L}{R2}$, $f=\luxValue{L}{f}$};
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Brechung und Reflexion}\en{Refraction and reflection}}
+\de{An jeder Fläche gilt das Brechungsgesetz; für $n_1>n_2$ gibt es ab dem
+Grenzwinkel $\alpha_g$ Totalreflexion:}
+\en{The law of refraction holds at every surface; for $n_1>n_2$ there is total
+reflection beyond the critical angle $\alpha_g$:}
+\[ n_1\sin\alpha=n_2\sin\beta,\qquad \sin\alpha_g=\frac{n_2}{n_1} . \]
+\de{Der reflektierte Anteil folgt aus den Fresnel-Formeln für senkrecht ($s$)
+und parallel ($p$) polarisiertes Licht. Die Teilstrahlen benutzen den
+Mittelwert für unpolarisiertes Licht:}
+\en{The reflected part follows from the Fresnel equations for perpendicular
+($s$) and parallel ($p$) polarisation. Partial rays use the mean value for
+unpolarised light:}
+\[ R_s=\left(\frac{n_1\cos\alpha-n_2\cos\beta}{n_1\cos\alpha+n_2\cos\beta}\right)^2,\qquad
+   R_p=\left(\frac{n_1\cos\beta-n_2\cos\alpha}{n_1\cos\beta+n_2\cos\alpha}\right)^2 . \]
+\de{Im Brewster-Winkel $\tan\alpha_B=n_2/n_1$ ist $R_p=0$. Ein Prisma mit dem
+brechenden Winkel $\varepsilon$ lenkt im symmetrischen Durchgang am wenigsten
+ab:}
+\en{At the Brewster angle $\tan\alpha_B=n_2/n_1$ we have $R_p=0$. A prism with
+refracting angle $\varepsilon$ deviates least for the symmetric path:}
+\[ \delta_{\min}=2\arcsin\!\Bigl(n\sin\frac\varepsilon2\Bigr)-\varepsilon . \]
+
+\subsection{\de{Dicke Linsen}\en{Thick lenses}}
+\de{Mit den Radien in Schulkonvention und der Dicke $d$ gilt}
+\en{With the radii in the school convention and the thickness $d$ we have}
+\[ \frac1f=(n-1)\left(\frac1{R_1}+\frac1{R_2}-\frac{(n-1)\,d}{n\,R_1R_2}\right) . \]
+\de{$f$, $g$ und $b$ zählen bei dicken Linsen von den Hauptebenen aus
+(\texttt{planes} zeichnet sie). Die Bildkonstruktion ist auch bei echten Linsen
+die Näherung für achsnahe Strahlen; \cs{luxRay} und \cs{luxBeam} rechnen
+dagegen ohne Näherung.}
+\en{For thick lenses, $f$, $g$ and $b$ are measured from the principal planes
+(drawn by \texttt{planes}). The image construction is the paraxial
+approximation, even for real lenses; \cs{luxRay} and \cs{luxBeam} compute
+without approximation.}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-3.5}{5}]
+  \luxLens[name=L, R1=2, R2=4, n=1.6, thickness=1.4, height=2.6, planes, focal points]{0}
+  \luxBeam[from={(-3.5,0)}, width=1, n=3, length=5]
+  \luxDim[offset=-2]{L-H'}{L-F'}{$f=\luxValue{L}{f}$}
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Farben und Daten}\en{Colours and data}}
+\de{Die Brechzahlen folgen für Gläser und viele andere Stoffe der
+Sellmeier-Formel; die Koeffizienten stammen aus der Datenbank
+\texttt{refractiveindex.info} (gemeinfrei, CC0):}
+\en{For glasses and many other materials the refractive index follows the
+Sellmeier equation; the coefficients are taken from the database
+\texttt{refractiveindex.info} (public domain, CC0):}
+\[ n^2(\lambda)=1+\sum_{i=1}^{3}\frac{B_i\lambda^2}{\lambda^2-C_i},\qquad
+   V_d=\frac{n_d-1}{n_F-n_C} . \]
+\de{\texttt{dispersion=k} vergrößert die Abweichung von $n_d$ auf das
+$k$-Fache. \texttt{colors=cie} benutzt die Normspektralwerte CIE 1931 (Tabelle
+aus dem Python-Paket \textsf{colour-science}, BSD-Lizenz). Spektralfarben liegen
+außerhalb des Farbraums eines Bildschirms und sind immer nur angenähert.}
+\en{\texttt{dispersion=k} multiplies the deviation from $n_d$ by $k$.
+\texttt{colors=cie} uses the CIE 1931 colour matching functions (table from the
+Python package \textsf{colour-science}, BSD licence). Spectral colours lie
+outside the gamut of a screen and are always approximations.}
+
+%======================================================================
+\section{\de{Verwandte Pakete}\en{Related packages}}\label{sec:pst}
+\de{\textsf{tikz-lux} enthält keinen Code dieser Pakete, verdankt ihnen aber
+Anregungen:}
+\en{\textsf{tikz-lux} contains no code from these packages but owes them ideas:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{9.6cm}@{}}
+\toprule
+\textsf{pst-optic} & \de{Linsen und Spiegel mit Bildkonstruktion, Prisma, Brechung}\en{lenses and mirrors with image construction, prism, refraction}\\
+\textsf{pst-optexp} & \de{Strahlen durch Bauteile, Bündel, Versuchsaufbauten}\en{rays through components, beams, experimental setups}\\
+\textsf{pst-lens} & \de{Lupeneffekt auf Text und Bildern (nicht enthalten)}\en{magnifying effect on text and pictures (not included)}\\
+\textsf{tikz-optics} & \de{Formen für Bauteile, benannte Punkte wie Brennpunkte}\en{shapes for components, named points such as focal points}\\
+\textsf{optikz} & \de{Symbole für Laboraufbauten, einheitliche Optionen}\en{symbols for laboratory setups, uniform options}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{\de{Das Titelbild}\en{The title picture}}
+\de{Oben links zerlegt ein Prisma aus dem stark brechenden Glas SF10 weißes
+Licht. Oben rechts sammelt ein Parabolspiegel ein Parallelbündel im
+Brennpunkt. Unten links die Bildkonstruktion an einer Sammellinse mit den drei
+Hauptstrahlen und einem gefüllten Bündel, unten rechts Strahlen verschiedener
+Farbe durch einen Wassertropfen. Jede \texttt{luxscene} wird mit \texttt{shift}
+an ihren Platz gerückt. Der vollständige Code:}
+\en{Top left, a prism made of the highly refractive glass SF10 splits white
+light. Top right, a parabolic mirror collects a parallel bundle in its focal
+point. Bottom left, the image construction for a converging lens with the three
+principal rays and a filled bundle; bottom right, rays of different colours
+through a water drop. Every \texttt{luxscene} is moved to its place with
+\texttt{shift}. The complete code:}
+
+{\VerbatimInput[fontsize=\footnotesize, frame=single, rulecolor=\color{hhgymblau!40},
+  fillcolor=\color{hhgymblau!5}, xleftmargin=0pt]{tikz-lux-doc-titlepic.tex}}

@@ -1,0 +1,24 @@
+\begin{tikzpicture}[font=\sffamily]
+  % Prisma zerlegt weisses Licht / a prism splits white light
+  \begin{luxscene}
+    \luxPrism[glass=SF10, height=3.4]{(0,0)}
+    \luxRay[white, from={(-4.6,-1.6)}, angle=27, length=3.6, samples=40]
+  \end{luxscene}
+  % Parabolspiegel / parabolic mirror
+  \begin{luxscene}[shift={(9.4,0)}]
+    \luxMirror[name=M, type=parabolic, f=1.6, height=4.4, focal points={$F$}]{0}
+    \luxBeam[from={(-4.2,0)}, width=4, n=10, fill, length=1.6]
+  \end{luxscene}
+  % Bildkonstruktion / image construction
+  \begin{luxscene}[shift={(0,-5)}, axis={-5}{5.2}]
+    \luxLens[name=L, f=2, height=3.6, focal points]{0}
+    \luxObject[name=G, height=1.2, label=$G$]{-4}
+    \luxImage[principal rays, bundle=7, fill, label=$B$]{L}{G}
+  \end{luxscene}
+  % Wassertropfen / water drop
+  \begin{luxscene}[shift={(8,-5)}]
+    \luxBall[name=T, r=1.5, glass=water]{0}
+    \foreach \y in {-1.3,-1,-0.7,...,1.4}
+      {\luxRay[from={(-2.6,\y)}, length=1.9, wavelength=530+100*\y]}
+  \end{luxscene}
+\end{tikzpicture}

@@ -18,6 +18,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [tikz-fractal](tikz-fractal/) | 0.2 | Fraktale: Mandelbrot- und Julia-Mengen und viele Varianten, Lyapunov, IFS, L-Systeme mit Zufallsregeln, raumfüllende Kurven, einfache Fraktale auch ohne Lua; Bibliotheken `zoom` (Zoomfolgen, Julia-Atlas, Animation), `3d` (Menger-Schwamm, Sierpinski-Tetraeder, Pflanzen), `kleinian` (Kreisspiegelungen, Indras Perlen, Dreiecksgruppen), `dimension` (Box-Counting mit Regression) und `worksheet` (Aufgaben mit Lösungsschalter) | pst-fractal | hhgym-base |
 | [tikz-geo](tikz-geo/) | 0.2 | Weltkarten, über 30 Kartennetzentwürfe (auch Goode, Dymaxion) und Globen; Entwürfe erklärt (Konstruktionsskizze, Formeln, Tissot, Verzerrungskarten); Themenkarten (Flächenfärbung, Legende, Diagramme, Symbole), Relief, Klimazonen, Zeitzonen, Meeresströmungen, Windgürtel, historische Grenzen, Verwaltungsgebiete aller Länder, Quiz mit Lösungsschalter, Animation | pst-geo | hhgym-base |
 | [tikz-hyperbolic](tikz-hyperbolic/) | 0.2 | Hyperbolische Geometrie: Poincaré, Klein, Halbebene, Streifen, Hyperboloid, Halbkugel; Isometrien, Parkettierungen (Dreiecksgruppen, eigene Motive), Modellvergleich, Unterrichtsszenen, Arbeitsblätter | – | hhgym-base |
+| [tikz-lux](tikz-lux/) | 0.1 | Strahlenoptik mit echter Brechung: ideale und echte Linsen (Radien, Glas, asphärisch), ebene, sphärische und parabolische Spiegel, Prismen, Platten, Kugeln, Grenzflächen; Strahlen und Bündel mit Totalreflexion, Teilreflexion nach Fresnel und Farbzerlegung; Bildkonstruktion auch durch mehrere Linsen; Glaskatalog; Werte wie Bildweite, Maßstab und Winkel | pst-optic, pst-optexp | hhgym-base |
 | [tikz-solids](tikz-solids/) | 0.2 | Räumliche Körper mit Licht, Schnitten und Netzen auf Basis von luadraw (nur LuaLaTeX); Bibliotheken `boolean` (Bohrungen, Durchdringungen), `polyhedra` (Johnson-Körper, Sterne, Zonoeder, Würfelgebäude), `surfaces` (Quadriken, Minimalflächen, Knoten, Kurven auf Flächen), `textures` (Text und Bilder auf Flächen), `shells` (Muscheln), `ribbons` (Bänder), `measure` (Maße), `worksheet` (Ansichten, Netz-Rätsel) und `animation` | pst-solides3d, pst-shell, pst-rubans | hhgym-base, luadraw, optional tikz-curves, animate |
 | [tikz-sphere](tikz-sphere/) | 0.1 | Sphärische Geometrie: Groß- und Kleinkreise, Dreiecke, Gradnetze | – | hhgym-base |
 | [tikz-spirograph](tikz-spirograph/) | 0.2 | Spirograph-Kurven mit Zahnrädern; Bibliotheken für unrunde Räder, Räder in Rädern, Gummiband, Harmonograph, Kugel, Animation, Aufgaben | pst-spirograph, pst-sphericaltrochoid | hhgym-base (sphere: tikz-sphere) |
@@ -66,10 +67,10 @@ TEXINPUTS=/pfad/zu/tikz-hhgym//: LUAINPUTS=/pfad/zu/tikz-hhgym//: lualatex datei
 
 - Werte: `\<präfix>Value{…}` gibt formatiert aus (meist mit optionalem Zahlformat), `\<präfix>RawValue{…}` die rohe Zahl
   (`\geoValue`, `\conicValue`, `\dgValue`, `\solidValue`, `\mapValue`, `\fractalValue`,
-  `\solarValue`, `\spirographValue`, `\flValue`, `\curveValue`, `\waveValue`, jeweils mit `…RawValue`).
+  `\solarValue`, `\spirographValue`, `\flValue`, `\curveValue`, `\waveValue`, `\luxValue`, jeweils mit `…RawValue`).
 - Rechenausdrücke in Optionen: Winkelfunktionen (`sin`, `cos`, `tan`, `asin`, `atan` …) rechnen in allen
   Paketen in Grad wie TikZ; `rad(x)` und `deg(x)` rechnen um.
-- Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`, `spacecurvescene`, `wavescene`),
+- Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`, `spacecurvescene`, `wavescene`, `luxscene`),
   Voreinstellungen mit `\<paket>set`.
 - `\hhgymset{language=auto|de|en, solutions=true|false, print=color|bw}` gilt für alle Pakete:
   `language=auto` folgt babel, `solutions` schaltet Lösungen (`\hhgymIfSolutions{mit}{ohne}`),
