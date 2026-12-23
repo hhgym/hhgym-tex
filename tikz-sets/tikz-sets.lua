@@ -51,9 +51,13 @@ local function num(v, default, what)
   return x or default
 end
 
+-- Euler-Diagramme (Bibliothek euler): eigene Formen statt der Kreise
+local function euler() return require("tikz-sets-euler") end
 local function scene(str)
-  local m = K.parse(str).map
+  local parsed = K.parse(str)
+  local m = parsed.map
   local C = { m = m }
+  if m.euler then euler().prepare(C, m, parsed.order) end
   C.sets, C.names, C.tex = set_names(m)
   local n = #C.sets
   C.n = n
@@ -95,14 +99,16 @@ local function scene(str)
     C.angle[i] = num(at[i], a, "names at")
     C.curves[i] = R.ellipse(P[i][1], P[i][2], r[i])
   end
+  C.colors = items(m.colors)
   -- Grundmenge
   local bb = { math.huge, math.huge, -math.huge, -math.huge }
-  for i = 1, n do
+  if m.euler then euler().place(C, bb) end
+  for i = 1, C.tip and 0 or n do
     bb[1], bb[2] = min(bb[1], P[i][1] - r[i]), min(bb[2], P[i][2] - r[i])
     bb[3], bb[4] = max(bb[3], P[i][1] + r[i]), max(bb[4], P[i][2] + r[i])
   end
   local shown = K.bool(m["show names"], true)
-  if shown and not m.margin then       -- lange Namen brauchen mehr Platz
+  if shown and not m.margin and not C.tip then       -- lange Namen brauchen mehr Platz
     for i = 1, n do
       if not C.names[i]:match("^%$") then
         local a = math.rad(C.angle[i])
@@ -116,19 +122,27 @@ local function scene(str)
   local gx = num(mg[1], 0.5, "margin")
   local gy = num(mg[2], mg[1] and gx or 0.5, "margin")
   C.box = { bb[1] - gx, bb[2] - gy, bb[3] + gx, bb[4] + gy }
+  -- frame={(x1,y1),(x2,y2)}: Rechteck der Grundmenge selbst festlegen
+  if m.frame then
+    local f = {}
+    for _, e in ipairs(items(m.frame)) do
+      for _, v in ipairs(K.splittop(e:match("^%((.*)%)$") or e)) do f[#f + 1] = K.eval(v) end
+    end
+    if #f == 4 then C.box = { min(f[1], f[3]), min(f[2], f[4]), max(f[1], f[3]), max(f[2], f[4]) }
+    else warn("frame: zwei Ecken {(x,y),(x,y)} erwartet") end
+  end
   C.frame = K.bool(m.universe, true)
   if C.frame and m.universe and m.universe ~= true and m.universe ~= "true" then C.label = m.universe end
   C.curves[n + 1] = R.rect(table.unpack(C.box))
   -- Plaetze der Namen freihalten
   if shown then
-    for i = 1, n do
+    for i = 1, C.tip and 0 or n do
       local a = math.rad(C.angle[i])
       local w = (C.names[i]:match("^%$") and 0.25 or 0.1 + 0.09 * #C.names[i])
       C.avoid[i] = { P[i][1] + (r[i] + 0.05 + w) * cos(a), P[i][2] + (r[i] + 0.25) * sin(a), w }
     end
     if C.label then C.avoid[#C.avoid + 1] = { C.box[1] + 0.25, C.box[4] - 0.25, 0.3 } end
   end
-  C.colors = items(m.colors)
   C.all = 1 << n
   return C
 end
@@ -165,7 +179,7 @@ local function place(C, piece, t0)
   for _, l in ipairs(piece.loops) do
     for _, b in ipairs(l) do if abs(b[1] - C.box[1]) < 1e-9 or abs(b[1] - C.box[3]) < 1e-9 then outer = true end end
   end
-  if outer then piece.avoid = C.avoid return R.pole(piece, 1, -1) end
+  if outer or C.tip then piece.avoid = C.avoid return R.pole(piece, outer and 1 or 0.2, outer and -1 or 0.3) end
   return R.pole(piece, 0.2, 0.3)
 end
 
@@ -218,10 +232,15 @@ end
 local function cells(C, str, quiet)
   local lists = {}
   for _, it in ipairs(K.parse(str).order) do
+    if it.k == "numbers" and C.level then
+      euler().numbers(C, items(it.v), lists, quiet)
+      goto continue
+    end
     local i = (it.k == "all" or it.k == "universe") and 0 or nil
     for k, s in ipairs(C.sets) do if s == it.k then i = k end end
     if i then lists[#lists + 1] = { i = i, items = filled(items(it.v)) }
     elseif not quiet then warn("elements: Menge '" .. it.k .. "' unbekannt") end
+    ::continue::
   end
   return S.sort(lists)
 end
@@ -251,7 +270,7 @@ function cmd.open(q, C)
   end
   if C.frame then out:rect("sets background", table.unpack(C.box)) end
   for i = 1, C.n do
-    if C.colors[i] then loops("sets shade,fill=" .. C.colors[i], { C.curves[i] }) end
+    if C.colors[i] then loops("sets shade,fill=" .. C.colors[i], C.curves[i].parts or { C.curves[i] }) end
   end
 end
 -- Ende der Szene: Linien und Namen
@@ -262,10 +281,14 @@ function cmd.close(q, C)
     if C.label then out:node("sets universe name", { C.box[1], C.box[4] }, C.label) end
   end
   for i = 1, C.n do
-    loops("sets set,sets set " .. i .. (C.colors[i] and ",draw=" .. C.colors[i] or ""), { C.curves[i] })
+    loops("sets set,sets set " .. i .. (C.colors[i] and ",draw=" .. C.colors[i] or "")
+      .. (C.styles and C.styles[i] and "," .. C.styles[i] or ""), C.curves[i].parts or { C.curves[i] })
   end
   if not K.bool(C.m["show names"], true) then return end
-  for i = 1, C.n do
+  for i, t in ipairs(C.tip or {}) do
+    out:node(("sets name,sets name %d,anchor=%s"):format(i, t.anchor), t, C.names[i])
+  end
+  for i = 1, C.tip and 0 or C.n do
     local a = math.rad(C.angle[i])
     out:node(("sets name,sets name %d,anchor=%s"):format(i, anchors[math.floor(C.angle[i] / 45 + 0.5) % 8 + 1]),
       { C.P[i][1] + C.r[i] * cos(a), C.P[i][2] + C.r[i] * sin(a) }, C.names[i])
@@ -368,14 +391,14 @@ function cmd.elements(q, C)
         warn("Das Bild hat keinen Bereich " .. cellname(C, c) .. " fuer: " .. table.concat(E, ", "))
       else
         local p = G.pieces[1]
-        if c == 0 then p.avoid = C.avoid end
+        if c == 0 or C.tip then p.avoid = C.avoid end
         local wide = 1
         for _, e in ipairs(E) do wide = max(wide, min(6, #e:gsub("[%$\\{}]", ""))) end
         local P, room = {}, nil
         if #E == 1 then local x, y = place(C, p) P[1] = { x, y }
         else P, room = R.spread(p, #E, 1 + 0.15 * wide) end
         if room and room < 0.07 + 0.05 * wide then
-          warn("Bereich " .. cellname(C, c) .. ": wenig Platz fuer " .. #E .. " Elemente; radius vergroessern")
+          warn("Bereich " .. cellname(C, c) .. ": wenig Platz fuer " .. #E .. " Elemente; " .. (C.tip and "scale" or "radius") .. " vergroessern")
         end
         for i, e in ipairs(E) do
           if dots then
@@ -391,7 +414,14 @@ end
 function T.run(q)
   out = D.output("sets")
   q.args = q.args or {}
-  local ok, err = xpcall(function() cmd[q.cmd](q, scene(q.scene)) end, debug.traceback)
+  local ok, err = xpcall(function()
+    if q.cmd == "open" and K.parse(q.scene).map.fit then
+      local add, dev = euler().fit(scene, system, q.scene)
+      out:emit("\\setsFitted{" .. add .. "}{" .. dev .. "}")
+      q.scene = q.scene .. add
+    end
+    cmd[q.cmd](q, scene(q.scene))
+  end, debug.traceback)
   if not ok then warn("interner Fehler bei " .. q.cmd .. ": " .. tostring(err)); out = D.output("sets") end
   local sol = K.parse(q.opts).map.solution
   out:write(q, sol and K.bool(sol, true))
@@ -418,6 +448,12 @@ function T.value(sc, counts, elements, expr)
   end
   warn("Fuer '" .. expr .. "' gibt es weder Anzahlen noch Elemente")
   return "\\setstext{??}"
+end
+-- Flaeche eines Bereichs in Quadrateinheiten
+function T.area(sc, expr)
+  local C = scene(sc)
+  local t = codes(C, expr)
+  return t and fmt(region(C, t).area, 5) or "0"
 end
 -- Elemente eines Ausdrucks als Aufzaehlung
 function T.members(sc, elements, expr, sep)

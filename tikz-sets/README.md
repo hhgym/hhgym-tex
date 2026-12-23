@@ -1,4 +1,4 @@
-# tikz-sets 0.1
+# tikz-sets 0.2
 
 Mengendiagramme mit TikZ. Einen Bereich beschreibt ein Mengenausdruck wie
 `(A \cap B) \setminus C`; das Paket berechnet seinen genauen Rand. Eigenständige
@@ -15,6 +15,12 @@ Neuentwicklung, angeregt durch pst-venn und venndiagram.
   Werte im Text aus.
 - Elemente: `\setsElements{A={1,2,3}, B={2,4}}` sortiert sie in die Bereiche;
   `\setsMembers{A \cap B}` schreibt sie als Menge.
+- Bibliothek `euler`: `\setsShape` gibt einer Menge jede geschlossene Form
+  (beliebiger TikZ-Pfad oder zufällige Freiform); `\setsNumbers{7, -3, 1/2,
+  sqrt(2)}` sortiert Zahlen in ℕ, ℤ, ℚ, ℝ, ℂ ein; `proportional` findet Kreise
+  oder Ellipsen mit passenden Flächen, `empty` die Lage; `\setsArea`.
+- Bibliothek `venndiagram`: Umgebungen, Befehle und Optionen des gleichnamigen
+  Pakets; alte Dokumente laufen mit `\usepackage[venndiagram]{tikz-sets}` weiter.
 - `\setsExpr` setzt Ausdrücke als Formel, `\setsset` ändert Vorgaben.
 
 ```latex
@@ -25,8 +31,7 @@ Neuentwicklung, angeregt durch pst-venn und venndiagram.
 \end{setsscene}
 ```
 
-Geplant sind weitere Bibliotheken für mehr als drei Mengen, Euler-Diagramme mit
-freien Formen und Zahlenbereichen, Logik mit Karnaugh-Tafel, Relationen und
+Geplant sind weitere Bibliotheken für mehr als drei Mengen, Logik mit Karnaugh-Tafel, Relationen und
 Abbildungen, Kugeln im Raum sowie Arbeitsblätter.
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
@@ -34,7 +39,7 @@ speichert sein Ergebnis in `\jobname-sets<n>.tex`; danach reicht auch `pdflatex`
 ohne `-shell-escape`. Braucht `hhgym-base`.
 
 Doku: `tikz-sets-doc-de.pdf` (deutsch) und `tikz-sets-doc-en.pdf` (englisch)
-mit gemeinsamem Inhalt in `tikz-sets-doc-body.tex`. Der Abschnitt „Umstieg von
+mit gemeinsamem Inhalt in `tikz-sets-doc-body.tex` und `tikz-sets-doc-euler.tex`. Der Abschnitt „Umstieg von
 venndiagram“ übersetzt alle Befehle dieses Pakets.
 
 Lizenz: LPPL 1.3c oder später.

@@ -6,11 +6,14 @@
 --   c = R.ellipse(x, y, a, b, winkel)   Kreis/Ellipse (Winkel in Grad)
 --   c = R.polygon({{x,y},..}), R.rect(x1, y1, x2, y2, rundung), R.smooth(punkte)
 --   c = R.path(stuecke)                 kubische Bezierstuecke {x0,y0,x1,y1,x2,y2,x3,y3}
---   A = R.arrange({c1, c2, ..})         Kurven zerlegen
+--   c = R.join({c1, c2, ..})            Menge aus mehreren Zuegen (gerade-ungerade-Regel)
+--   A = R.arrange({c1, c2, ..})         Kurven zerlegen; c.free = true: die Kurve darf
+--                                       sich selbst schneiden
 --   A:code(x, y)                        Bit i-1: Punkt liegt innerhalb von Kurve i
 --   G = A:region(f)                     Bereich aller Punkte mit f(code) = true:
 --        G.area, G.loops (Randzuege aus Bezierstuecken, Inneres links),
 --        G.pieces = {{area=, loops=}, ..} zusammenhaengende Stuecke, groesstes zuerst
+--   A:areas()                           Flaeche aller Grundbereiche: {[code] = Flaeche}
 --   R.pole(piece, wx, wy)               Punkt mit groesstem Randabstand, Abstand
 --   R.spread(piece, n, q)               n verteilte Punkte (q = Streckung in y)
 --        piece.avoid = {{x,y,radius},..}  Kreise, die frei bleiben sollen
@@ -135,6 +138,12 @@ function R.smooth(P, tension)
       q[1] - k * (r[1] - p[1]), q[2] - k * (r[2] - p[2]), q[1], q[2] }
   end
   return R.path(L)
+end
+function R.join(L)
+  if #L == 1 then return L[1] end
+  local J = { parts = L, area = 0 }
+  for _, c in ipairs(L) do for _, b in ipairs(c) do J[#J + 1] = b end end
+  return J
 end
 function R.bbox(L, bb)
   bb = bb or { huge, huge, -huge, -huge }
@@ -299,17 +308,21 @@ local function inside(C, x, y)
 end
 function A:code(x, y)
   local c = 0
-  for i, C in ipairs(self.curves) do if inside(C, x, y) then c = c | (1 << (i - 1)) end end
+  for i, C in ipairs(self.curves) do if inside(C, x, y) then c = c ~ self.bit[i] end end
   return c
 end
 
 function R.arrange(curves)
-  local S = setmetatable({ curves = {}, arcs = {} }, A)
+  local S = setmetatable({ curves = {}, arcs = {}, bit = {} }, A)
   local bb = { huge, huge, -huge, -huge }
+  local free = {}
   for i, c in ipairs(curves) do
-    local M = {}
-    for _, b in ipairs(c) do for _, m in ipairs(monotone(b)) do M[#M + 1] = box(m) end end
-    S.curves[i] = M
+    for _, l in ipairs(c.parts or { c }) do
+      local M = {}
+      for _, b in ipairs(l) do for _, m in ipairs(monotone(b)) do M[#M + 1] = box(m) end end
+      local k = #S.curves + 1
+      S.curves[k], S.bit[k], free[k] = M, 1 << (i - 1), c.free or l.free
+    end
     R.bbox(c, bb)
   end
   local size = max(bb[3] - bb[1], bb[4] - bb[2], 1e-9)
@@ -336,6 +349,31 @@ function R.arrange(curves)
       end
     end
   end
+  -- Selbstschnitte freier Kurven, ohne die gemeinsamen Enden benachbarter Stuecke
+  for i, C in ipairs(S.curves) do
+    for k = 1, free[i] and #C or 0 do
+      for l = k + 1, #C do
+        crossings(C[k], C[l], tol, size, function(s, t)
+          if (l == k + 1 and s > 0.999 and t < 0.001) or (k == 1 and l == #C and s < 0.001 and t > 0.999) then return end
+          local v = vertex(pt(C[k], s))
+          cut[i][#cut[i] + 1] = { k, s, v }
+          cut[i][#cut[i] + 1] = { l, t, v }
+        end)
+      end
+    end
+  end
+  -- gleicher Schnitt? Bei freien Kurven kann dazwischen eine ganze Schleife liegen
+  local function same(i, c, d)
+    if c[3] ~= d[3] then return false end
+    if not free[i] then return true end
+    local C, v = S.curves[i], V[c[3]]
+    local function near(k, t)
+      local x, y = pt(C[k], t)
+      return abs(x - v[1]) + abs(y - v[2]) < 20 * tol
+    end
+    if c[1] == d[1] and c[2] <= d[2] then return near(c[1], (c[2] + d[2]) / 2) end
+    return d[1] == c[1] % #C + 1 and near(c[1], (c[2] + 1) / 2) and near(d[1], d[2] / 2)
+  end
   S.vertices = V
   -- Boegen
   for i, C in ipairs(S.curves) do
@@ -344,9 +382,9 @@ function R.arrange(curves)
     local P = {}
     for _, c in ipairs(L) do
       local z = P[#P]
-      if not z or z[3] ~= c[3] then P[#P + 1] = c end
+      if not z or not same(i, z, c) then P[#P + 1] = c end
     end
-    while #P > 1 and P[1][3] == P[#P][3] do P[#P] = nil end
+    while #P > 1 and same(i, P[#P], P[1]) do P[#P] = nil end
     if #P == 0 then
       S.arcs[#S.arcs + 1] = { curve = i, v1 = -i, v2 = -i, table.unpack(C) }
     end
@@ -509,6 +547,19 @@ function A:region(f)
   end
   table.sort(G.pieces, function(a, b) return a.area > b.area end)
   return G
+end
+
+-- Flaechen aller Grundbereiche auf einmal, ohne Verkettung der Raender
+function A:areas()
+  local F = {}
+  for _, a in ipairs(self.arcs) do
+    local s = 0
+    for _, b in ipairs(a) do s = s + area(b) end
+    F[a.left] = (F[a.left] or 0) + s
+    F[a.right] = (F[a.right] or 0) - s
+  end
+  F[0] = nil
+  return F
 end
 
 ------------------------------------------------------------------------

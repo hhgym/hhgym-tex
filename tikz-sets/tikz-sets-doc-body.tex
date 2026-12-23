@@ -15,12 +15,17 @@ exact boundary and fills, outlines or labels the region. From a few numbers it
 derives the remaining ones, and it sorts elements into the right region by
 itself. The results are also available in the text as numbers and lists.}
 
-\de{Diese Version enthält den Kern: Venn-Diagramme aus einem, zwei oder drei
-Kreisen, dazu frei angeordnete Kreise. Das Paket ist eine Neuentwicklung;
+\de{Der Kern zeichnet Venn-Diagramme aus einem, zwei oder drei Kreisen und frei
+angeordnete Kreise. Die Bibliothek \texttt{euler} (Abschnitt~\ref{sec:euler}) ergänzt
+beliebige Formen, Zahlenbereiche und flächentreue Diagramme, die Bibliothek
+\texttt{venndiagram} (Abschnitt~\ref{sec:venndiagram}) die Befehle des gleichnamigen
+Pakets. Das Paket ist eine Neuentwicklung;
 Abschnitt~\ref{sec:pst} nennt seine Vorbilder. Es wurde mit Hilfe von Claude
 (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c oder später.}
-\en{This version contains the core: Venn diagrams of one, two or three circles,
-and circles arranged freely. The package is a new development;
+\en{The core draws Venn diagrams of one, two or three circles and circles arranged
+freely. The library \texttt{euler} (section~\ref{sec:euler}) adds arbitrary shapes,
+number domains and area-proportional diagrams, the library \texttt{venndiagram}
+(section~\ref{sec:venndiagram}) the commands of the package of that name. The package is a new development;
 section~\ref{sec:pst} lists its models. It was developed with the help of Claude
 (AI assistant by Anthropic). License: LPPL 1.3c or later.}
 
@@ -29,14 +34,18 @@ section~\ref{sec:pst} lists its models. It was developed with the help of Claude
 \subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
 \begin{tkzltxexample}[]
 \usepackage{tikz-sets}
+\usepackage[euler,venndiagram]{tikz-sets}
+\usetikzsetslibrary{euler}
 \end{tkzltxexample}
-\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
+\de{Die zweite Zeile lädt zusätzlich Bibliotheken; die dritte lädt sie später in der
+Präambel. Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
 \textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
 nötig ist. Jeder Befehl speichert sein Ergebnis in
 \texttt{\textbackslash jobname-sets<n>.tex} und rechnet nur neu, wenn sich seine
 Eingaben ändern. Hinweise, etwa auf widersprüchliche Angaben, stehen in der
 Log-Datei nach \texttt{tikz-sets Warnung}.}
-\en{All computations are done in Lua: directly with \textbf{LuaLaTeX}
+\en{The second line also loads libraries; the third one loads them later in the
+preamble. All computations are done in Lua: directly with \textbf{LuaLaTeX}
 (recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
 \texttt{pdflatex -shell-escape}. Every command caches its result in
 \texttt{\textbackslash jobname-sets<n>.tex} and only recomputes it when its input
@@ -65,6 +74,7 @@ with \texttt{shift}.}
 \TOenvline{show names}{true}{\de{Namen zeichnen}\en{draw the names}}
 \TOenvline{universe}{true}{\de{Rechteck zeichnen (\texttt{true}, \texttt{false}) oder seine Beschriftung}\en{draw the rectangle (\texttt{true}, \texttt{false}) or its label}}
 \TOenvline{margin}{0.5}{\de{Abstand des Rechtecks, auch \texttt{\{waagerecht,senkrecht\}}}\en{distance of the rectangle, also \texttt{\{horizontal,vertical\}}}}
+\TOenvline{frame}{---}{\de{Ecken des Rechtecks selbst festlegen, \texttt{\{(-3,-3),(3,2)\}}}\en{set the corners of the rectangle, \texttt{\{(-3,-3),(3,2)\}}}}
 \TOenvline{radius}{1.5}{\de{Radius der Kreise}\en{radius of the circles}}
 \TOenvline{distance}{1.1 radius}{\de{Abstand der Mittelpunkte}\en{distance of the centres}}
 \TOenvline{radii}{---}{\de{Radien einzeln}\en{individual radii}}
@@ -355,6 +365,8 @@ $|T\cup D|=\setsValue{T \cup D}$
 \end{tabular}
 \end{tkzexample}
 
+\input{tikz-sets-doc-euler}
+
 %======================================================================
 \section{\de{Schreibweise und Voreinstellungen}\en{Notation and defaults}}
 \hhgymMacroSection{setsExpr}
@@ -512,26 +524,90 @@ passt.}
 \en{Labels are placed at the centre of the largest circle that fits into the
 region.}
 
+\subsection{\de{Flächentreue Euler-Diagramme}\en{Area-proportional Euler diagrams}}
+\de{Zwei Kreise mit den Radien $r$ und $s$ und dem Abstand $d$ überlappen sich in einem
+Zweieck. Mit $x=\frac{d^2+r^2-s^2}{2d}$ hat es die Fläche}
+\en{Two circles with radii $r$ and $s$ at distance $d$ overlap in a lens. With
+$x=\frac{d^2+r^2-s^2}{2d}$ its area is}
+\[ F=r^2\arccos\frac{x}{r}+s^2\arccos\frac{d-x}{s}-d\sqrt{r^2-x^2}. \]
+\de{Die Radien folgen aus den Anzahlen, und $d$ liefert eine Intervallhalbierung, denn
+$F$ fällt mit wachsendem Abstand. Drei Kreise haben neun Zahlen (Mittelpunkte und
+Radien), von denen Verschieben und Drehen drei verbrauchen. Übrig bleiben sechs Größen
+für sieben Bereiche. Deshalb gibt es im Allgemeinen keine genaue Lösung mit Kreisen.
+Drei Ellipsen haben zwölf freie Größen. Das Paket verschiebt und streckt die Formen mit
+dem Verfahren von Levenberg und Marquardt, bis die Summe der quadrierten Abweichungen
+am kleinsten ist. Die angegebene Abweichung ist der größte Unterschied zwischen dem
+Anteil eines Bereichs an der Gesamtfläche und seinem Anteil an der Gesamtzahl.}
+\en{The radii follow from the numbers, and $d$ is found by bisection because $F$
+decreases with growing distance. Three circles have nine parameters (centres and
+radii), three of which are used up by shifting and rotating. Six remain for seven
+regions, so in general there is no exact solution with circles. Three ellipses have
+twelve free parameters. The package moves and stretches the shapes with the
+Levenberg--Marquardt algorithm until the sum of the squared deviations is smallest.
+The deviation reported is the largest difference between a region's share of the total
+area and its share of the total number.}
+
+\subsection{\de{Zahlenbereiche}\en{Number domains}}
+\de{Es gilt $\mathbb{N}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}\subset\mathbb{C}$.
+Ein Rechner arbeitet mit gerundeten Zahlen und kann Irrationalität nicht beweisen. Das
+Paket nennt eine Zahl aus Ziffern und Grundrechenarten rational. Kommen Wurzeln,
+Potenzen oder Funktionen vor, sucht es einen Bruch mit einem Nenner bis 1000, der auf
+etwa zwölf Stellen passt. Findet es keinen, gilt die Zahl als irrational. Für
+Schulaufgaben reicht das; besondere Fälle ordnet man mit
+\texttt{\textbackslash setsElements} von Hand ein.}
+\en{We have $\mathbb{N}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}\subset\mathbb{C}$.
+A computer works with rounded numbers and cannot prove irrationality. The package calls
+a number built from digits and basic arithmetic rational. If roots, powers or functions
+occur, it looks for a fraction with a denominator up to 1000 that agrees to about twelve
+digits. If there is none, the number is taken as irrational. This suffices for school
+exercises; special cases can be placed by hand with
+\texttt{\textbackslash setsElements}.}
+
 %======================================================================
 \section{\de{Vorbilder}\en{Models}}\label{sec:pst}
-\de{\textsf{tikz-sets} enthält keinen fremden Code. Anregungen kamen von:}
-\en{\textsf{tikz-sets} contains no code from other packages. It was inspired by:}
+\de{\textsf{tikz-sets} enthält keinen fremden Code. Die Bibliothek \texttt{venndiagram}
+übernimmt nur die Namen der Befehle und Optionen. Anregungen kamen von:}
+\en{\textsf{tikz-sets} contains no code from other packages. The library
+\texttt{venndiagram} only adopts the names of the commands and options. It was inspired by:}
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{10cm}@{}}
 \toprule
 \textsf{pst-venn} & \de{Venn-Diagramme aus drei Kreisen mit PSTricks}\en{Venn diagrams of three circles with PSTricks}\\
 \textsf{venndiagram} & \de{Venn-Diagramme aus zwei oder drei Kreisen mit Ti\emph{k}Z; jeder Bereich hat dort einen eigenen Befehl, hier beschreibt ihn ein Mengenausdruck (Umstieg: Abschnitt~\ref{sec:venndiagram})}\en{Venn diagrams of two or three circles with Ti\emph{k}Z; there every region has its own command, here it is described by a set expression (switching: section~\ref{sec:venndiagram})}\\
+\textsf{eulerr}, \textsf{eulerAPE} & \de{flächentreue Euler-Diagramme mit Ellipsen (J.~Larsson; L.~Micallef und P.~Rodgers); nur die Idee, das Verfahren hier ist eigenständig}\en{area-proportional Euler diagrams with ellipses (J.~Larsson; L.~Micallef and P.~Rodgers); only the idea, the method used here is independent}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
 %======================================================================
 \section{\de{Umstieg von venndiagram}\en{Switching from venndiagram}}\label{sec:venndiagram}
-\de{Diese Übersicht übersetzt alle Befehle von \textsf{venndiagram} (Version 1.2).
+\de{Vorhandene Dokumente laufen mit der Bibliothek \texttt{venndiagram} weiter. Es genügt,
+\texttt{\textbackslash usepackage\{venndiagram\}} zu ersetzen. Umgebungen, Füllbefehle
+und Optionen heißen wie im Original und ergeben dieselben Bilder, auch die Namen der
+Knoten wie \texttt{labelA} bleiben. In den Umgebungen lassen sich zusätzlich die Befehle von
+\textsf{tikz-sets} verwenden. Beide Pakete gleichzeitig zu laden geht nicht.}
+\en{Existing documents keep working with the library \texttt{venndiagram}. It suffices to
+replace \texttt{\textbackslash usepackage\{venndiagram\}}. Environments, filling commands
+and options are named as in the original and give the same pictures; the names of the
+nodes such as \texttt{labelA} are kept, too. The commands of \textsf{tikz-sets} can be used
+inside the environments as well. The two packages cannot be loaded together.}
+\begin{tkzltxexample}[]
+\usepackage[venndiagram]{tikz-sets}
+\end{tkzltxexample}
+\begin{tkzexample}[]
+\begin{venndiagram3sets}[labelA={$M$}, labelABC=4,
+  shade=blue!25]
+  \fillACapBNotC
+  \setsDraw{C}
+\end{venndiagram3sets}
+\end{tkzexample}
+
+\subsection{\de{Übersetzung}\en{Translation}}
+\de{Für neue Bilder sind die Befehle von \textsf{tikz-sets} allgemeiner. Diese Übersicht übersetzt alle Befehle von \textsf{venndiagram} (Version 1.2).
 Die Umgebungen \texttt{venndiagram2sets} und \texttt{venndiagram3sets} entsprechen
 \texttt{setsscene} mit \texttt{sets=\{A,B\}} und \texttt{sets=\{A,B,C\}}. Mit
 \texttt{radius=1.2, distance=1.65} haben die Kreise dieselbe Größe und Lage.}
-\en{This overview translates all commands of \textsf{venndiagram} (version 1.2). The
+\en{For new pictures the commands of \textsf{tikz-sets} are more general. This overview translates all commands of \textsf{venndiagram} (version 1.2). The
 environments \texttt{venndiagram2sets} and \texttt{venndiagram3sets} correspond to
 \texttt{setsscene} with \texttt{sets=\{A,B\}} and \texttt{sets=\{A,B,C\}}. With
 \texttt{radius=1.2, distance=1.65} the circles have the same size and position.}

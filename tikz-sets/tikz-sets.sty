@@ -4,16 +4,18 @@
 %% Kern: Venn-Diagramme aus Kreisen. Bereiche beschreibt ein Mengenausdruck wie
 %% (A \cap B) \setminus C; das Paket fuellt, umrandet und beschriftet sie,
 %% ergaenzt Anzahlen und sortiert Elemente ein.
+%% Bibliotheken: euler (eigene Formen, Zahlenbereiche, flaechentreue Diagramme),
+%% venndiagram (Befehle des Pakets venndiagram).
 %% Die Rechnung erledigen tikz-sets.lua, hhgym-sets.lua und hhgym-regions.lua
 %% (Cache \jobname-sets<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-sets}[2026/12/23 v0.1 Mengendiagramme mit TikZ]
+\ProvidesPackage{tikz-sets}[2026/12/23 v0.2 Mengendiagramme mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,patterns}
 \RequirePackage{hhgym-base}
 \RequirePackage{amsmath}  % \text in Ausdruecken
 \hhgym@useluacall
-\def\sets@version{0.1}
+\def\sets@version{0.2}
 \def\sets@liblist{}
 \DeclareOption*{\edef\sets@liblist{\sets@liblist,\CurrentOption}}
 \ProcessOptions\relax
@@ -80,7 +82,7 @@
 \def\sets@freeze{%
   \sets@freezeone\cap\cup\land\lor\wedge\vee\setminus\smallsetminus\backslash
     \triangle\bigtriangleup\Delta\oplus\overline\bar\complement\neg\lnot
-    \emptyset\varnothing\Omega\left\right\bigl\bigr\big\quad\,\;\:\!\sets@freezeone}
+    \emptyset\varnothing\Omega\frac\dfrac\tfrac\sqrt\pi\cdot\times\mathrm\left\right\bigl\bigr\big\quad\,\;\:\!\sets@freezeone}
 \def\sets@arg#1{[==[#1]==],}
 \def\sets@prefix{\jobname-sets}
 \def\sets@scene{}     % Beschreibung der letzten Szene
@@ -127,7 +129,7 @@
 \def\sets@scenekeys#1{\@for\sets@tmp:=#1\do{%
   \edef\sets@tmp{\noexpand\pgfqkeys{/sets/scene}{\sets@tmp/.code={%
     \noexpand\sets@addscene{\sets@tmp}{\unexpanded{##1}}}}}\sets@tmp}}
-\sets@scenekeys{sets,names,names at,show names,universe,radius,radii,distance,positions,margin,colors}
+\sets@scenekeys{sets,names,names at,show names,universe,radius,radii,distance,positions,margin,frame,colors}
 \pgfqkeys{/sets/scene}{
   universe/.default=true, show names/.default=true,
   counts/.code={\protected@edef\sets@scenecounts{#1}},
@@ -142,6 +144,10 @@
     \fi},
 }
 \newif\ifsets@inpicture
+% Ansatzpunkte fuer die Bibliothek euler
+\let\sets@beforeopen\relax
+\def\sets@open{\sets@do{open}{setsscene}{}{}}
+\def\sets@start{\sets@open}
 \newenvironment{setsscene}[1][]{%
   \def\sets@sceneopts{}\def\sets@tikzopts{}%
   \let\sets@scenecounts\@empty \let\sets@sceneelements\@empty
@@ -167,12 +173,14 @@
     [\unexpanded\expandafter{\sets@tikzopts}]}%
   \sets@tmp
   \def\tikz@inside@picture{}%
-  \sets@do{open}{setsscene}{}{}%
+  \sets@beforeopen
   % counts= und elements= gelten sofort, gezeichnet werden sie ueber den Fuellungen
   \ifx\sets@scenecounts\@empty\else
     \expandafter\sets@savecounts\expandafter{\sets@scenecounts}\fi
   \ifx\sets@sceneelements\@empty\else
     \expandafter\sets@saveelements\expandafter{\sets@sceneelements}\fi
+  \def\sets@inscene{}%
+  \sets@start
 }{%
   \ifx\sets@scenecounts\@empty\else
     \sets@do{counts}{setsCounts}{}{\sets@arg{\unexpanded\expandafter{\sets@scenecounts}}}\fi
