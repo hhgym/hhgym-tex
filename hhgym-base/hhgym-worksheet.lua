@@ -6,6 +6,7 @@
 --        quelle(seed) liefert eine Funktion fuer Zufallszahlen in [0,1)
 --   B = W.new{ stem="wave", tasks=.., warn=.., color="wavesolutioncolor", blank="\\wvblank", .. }
 --   B.task(q, out), B.solution(q, out), B.sheet(q, out)   schreiben LaTeX-Text nach out:emit
+--        special={typ=true}: Typen, die nur mit type bzw. types drankommen
 --        q = {opts=, args={name}, lang=, solutions=}
 -- Eine Aufgabe tasks.<name>(r, en, m, q) gibt zurueck: Text, Bild (LaTeX) oder nil, Liste der
 -- Ergebnisse. Ergebnis: W.eq("Groesse=Formel", Wert) oder {label=.., text=..} fuer Worte.
@@ -48,15 +49,19 @@ function W.new(o)
   local reader = D.reader(o.package)
   local num = reader.num
   local names = {}
-  for k in pairs(tasks) do names[#names + 1] = k end
-  table.sort(names)
-  B.names = names
+  local all = {}
+  for k in pairs(tasks) do
+    all[#all + 1] = k
+    if not (o.special and o.special[k]) then names[#names + 1] = k end
+  end
+  table.sort(names) table.sort(all)
+  B.names = all
   -- Aufgabe nach type (mit case) und seed; ohne type waehlt seed den Typ
   function B.make(m, en, q)
     local seed = floor(num(m.seed, 1))
     local name = m.type and m.type ~= true and K.trim(m.type) or W.dice(seed, "type", o.random).pick(names)
     if not tasks[name] then
-      warn("Aufgabentyp '" .. name .. "' unbekannt (" .. table.concat(names, ", ") .. ")")
+      warn("Aufgabentyp '" .. name .. "' unbekannt (" .. table.concat(all, ", ") .. ")")
       return
     end
     local r = W.dice(seed, name, o.random)

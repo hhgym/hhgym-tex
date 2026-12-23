@@ -562,12 +562,94 @@ function tasks.counting(r, en, m, q)
   return en and "Let " .. enum(given, en) .. ". Find $" .. L[ask][1] .. "$." or "Gegeben sind " .. enum(given, en) .. ". Bestimme $" .. L[ask][1] .. "$.", nil, { e }
 end
 
-local B = W.new{ stem = "sets", package = "tikz-sets", tasks = tasks, warn = warn, keys = "expr",
+------------------------------------------------------------------------
+-- 9. Unendliche Mengen (nur mit type, damit alte Blaetter ihre Aufgaben behalten)
+------------------------------------------------------------------------
+local I = require("hhgym-infinite")
+function tasks.hotel(r, en, m, q)
+  local kind = m.case and tostring(m.case) or r.pick({ "finite", "infinite", "rule" })
+  local new, arg, rule, who, f
+  if kind == "infinite" then
+    new, arg, f = { infinite = true }, "infinite", "2n"
+    who = en and "a bus with infinitely many guests arrives" or "kommt ein Bus mit unendlich vielen Gästen"
+  elseif kind == "rule" then
+    rule = r.pick({ "3n", "2n+1", "3n-1", "2n+2" })
+    new, arg, f = { infinite = true }, "infinite", rule
+    who = en and "a bus with infinitely many guests arrives" or "kommt ein Bus mit unendlich vielen Gästen"
+  else
+    local k = tonumber(m.case) or r.int(2, 5)
+    new, arg, f = { count = k }, tostring(k), "n+" .. k
+    who = k == 1 and (en and "one new guest arrives" or "kommt ein neuer Gast") or en and k .. " new guests arrive" or "kommen " .. k .. " neue Gäste"
+  end
+  local h = assert(I.hotel(new, rule))
+  local g = r.int(11, 40)
+  local function lives(z)
+    if h.taken[z] then return (en and "hotel guest " or "Hotelgast ") .. h.taken[z] end
+    for j, y in ipairs(h.free) do if y == z then return (en and "new guest " or "neuer Gast ") .. j end end
+  end
+  -- ein alter und bei unendlich vielen ein neuer Gast
+  local z1 = h.old(r.int(6, 20))
+  local z2 = new.infinite and h.new(r.int(5, 12)) or h.new(r.int(1, new.count))
+  if z2 < z1 then z1, z2 = z2, z1 end
+  return (en and "Hilbert's hotel has infinitely many rooms, all of them occupied. Now %s. Hotel guest $n$ moves to room $%s$, the new guests take the free rooms in order. Enter the guests in the lower row. Which room does hotel guest %d get? Who lives in room %d and who in room %d?"
+      or "Hilberts Hotel hat unendlich viele Zimmer, alle sind belegt. Nun %s. Hotelgast $n$ zieht in Zimmer $%s$, die neuen Gäste beziehen der Reihe nach die freien Zimmer. Trage die Gäste in die untere Reihe ein. In welches Zimmer kommt Hotelgast %d? Wer wohnt in Zimmer %d und wer in Zimmer %d?"):format(who, f, g, z1, z2),
+    "\\setsHotel[solution" .. (rule and ",rule={" .. rule .. "}" or "") .. "]{" .. arg .. "}",
+    { picture = true, word((en and "hotel guest " or "Hotelgast ") .. g, (en and "room " or "Zimmer ") .. h.old(g), "5em"),
+      word((en and "room " or "Zimmer ") .. z1, lives(z1), "7em"), word((en and "room " or "Zimmer ") .. z2, lives(z2), "7em") }
+end
+function tasks.enumerate(r, en, m, q)
+  local kind = m.case and tostring(m.case) or r.pick({ "Z", "Q" })
+  local function show(e) return e.q == 1 and tostring(e.p) or "\\tfrac{" .. e.p .. "}{" .. e.q .. "}" end
+  if kind == "Z" then
+    local n, z = r.int(20, 60), r.int(11, 40) * r.pick({ 1, -1 })
+    return (en and "The integers are listed in the order $0, 1, -1, 2, -2, \\dots$ Complete the table. Which number is in place %d? In which place is $%d$?"
+        or "Die ganzen Zahlen werden in der Reihenfolge $0;\\, 1;\\, -1;\\, 2;\\, -2;\\, \\dots$ aufgezählt. Ergänze die Tabelle. Welche Zahl steht auf Platz %d? Auf welchem Platz steht $%d$?"):format(n, z),
+      "\\setsEnumerate[solution]{Z}",
+      { picture = true, word((en and "place " or "Platz ") .. n, "$" .. I.nth("Z", n).p .. "$"), word("$" .. z .. "$", (en and "place " or "Platz ") .. I.index("Z", { p = z, q = 1 }), "5em") }
+  end
+  local L = I.list("Q+", 11, {})        -- alle im Gitter mit fuenf Zeilen sichtbar
+  local a = r.int(5, 10)
+  local b = r.int(5, 10)
+  if b == a then b = 11 end
+  return (en and "Cantor's path visits all positive fractions: from $\\tfrac{1}{1}$ to the right to $\\tfrac{2}{1}$, then along the diagonals, alternately downwards and upwards. Fractions that can be reduced are skipped. Draw the path. Which fraction is in place %d? In which place is $%s$?"
+      or "Cantors Weg läuft durch alle positiven Brüche: von $\\tfrac{1}{1}$ nach rechts zu $\\tfrac{2}{1}$, dann entlang der Diagonalen, abwechselnd abwärts und aufwärts. Kürzbare Brüche werden übersprungen. Zeichne den Weg ein. Welcher Bruch steht auf Platz %d? Auf welchem Platz steht $%s$?"):format(a, "\\tfrac{" .. L[b].p .. "}{" .. L[b].q .. "}"),
+    "\\setsEnumerate[solution]{Q^+}",
+    { picture = true, word((en and "place " or "Platz ") .. a, "$" .. show(L[a]) .. "$"), word("$\\tfrac{" .. L[b].p .. "}{" .. L[b].q .. "}$", (en and "place " or "Platz ") .. b, "5em") }
+end
+function tasks.diagonal(r, en, m, q)
+  local kind = m.case and tostring(m.case) or r.pick({ "numbers", "numbers", "sets" })
+  if kind == "sets" then
+    local t, D, sep = {}, {}, en and ", " or "; "
+    for i = 1, 4 do
+      local S, has = {}, false
+      for x = 1, 4 do if r.int(0, 1) == 1 then S[#S + 1] = x; has = has or x == i end end
+      t[i] = i .. "={" .. join(S) .. "}"
+      if not has then D[#D + 1] = i end
+    end
+    return en and "The map $f$ assigns a subset to every element of $A=\\{1, 2, 3, 4\\}$. Find the set $D=\\{x\\in A\\mid x\\notin f(x)\\}$. Why does it not occur among the values of $f$?"
+        or "Die Abbildung $f$ ordnet jedem Element von $A=\\{1; 2; 3; 4\\}$ eine Teilmenge zu. Bestimme die Menge $D=\\{x\\in A\\mid x\\notin f(x)\\}$. Warum kommt sie unter den Werten von $f$ nicht vor?",
+      "\\setsCantor[solution]{" .. join(t) .. "}",
+      { picture = true, long(eq("D", #D == 0 and "\\emptyset" or "\\{" .. join(D, sep) .. "\\}"), "7em") }
+  end
+  local seed, n = r.int(1, 9999), 6
+  local L, x, on = T.infinite.rows("", n, n + 1, 10, seed), {}, {}
+  -- a soll auf der Diagonale vorkommen; 0 und 9 fehlen, damit x nur eine Darstellung hat
+  for i, d in ipairs(L) do if d[i] > 0 and d[i] < 9 then on[#on + 1] = d[i] end end
+  local a = #on > 0 and r.pick(on) or 1
+  local b = a < 8 and a + 1 or 1
+  for i, d in ipairs(L) do x[i] = I.other(d[i], a, b) end
+  return (en and "The list is supposed to contain all real numbers between 0 and 1. Use Cantor's diagonal argument to find a number $x$ that is missing: a $%d$ on the diagonal becomes $%d$, every other digit becomes $%d$."
+      or "Die Liste soll alle reellen Zahlen zwischen 0 und 1 enthalten. Finde mit Cantors Diagonalverfahren eine Zahl $x$, die fehlt: Aus $%d$ auf der Diagonale wird $%d$, aus jeder anderen Ziffer $%d$."):format(a, b, a),
+    ("\\setsDiagonal[solution,rows=%d,seed=%d,rule=%d/%d]{}"):format(n, seed, a, b),
+    { picture = true, long(eq("x", "0" .. (en and "." or "{,}") .. join(x, "") .. "\\dots"), "7em") }
+end
+
+local B = W.new{ stem = "sets", package = "tikz-sets", tasks = tasks, warn = warn, special = D.set("hotel;enumerate;diagonal"), keys = "expr",
   color = "setssolutioncolor", blank = "\\setsgap", separator = ";\\enspace " }
 X.tasks, X.make = tasks, B.make
 
 ------------------------------------------------------------------------
--- 9. Zuordnen: Bilder A, B, ... zu Ausdruecken 1, 2, ...
+-- 10. Zuordnen: Bilder A, B, ... zu Ausdruecken 1, 2, ...
 ------------------------------------------------------------------------
 local cmd = { task = B.task, solution = B.solution, sheet = B.sheet }
 local K_match = D.set("seed;columns;scene;solution")

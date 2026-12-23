@@ -1,4 +1,4 @@
-# tikz-sets 0.10
+# tikz-sets 0.11
 
 Mengendiagramme mit TikZ. Einen Bereich beschreibt ein Mengenausdruck wie
 `(A \cap B) \setminus C`; das Paket berechnet seinen genauen Rand. Eigenständige
@@ -42,10 +42,14 @@ Neuentwicklung, angeregt durch pst-venn und venndiagram.
   Mengen in Klammern, `\setsGcd`, `\setsLcm`, `\setsFactorization` die Werte.
 - Bibliothek `counting`: `\setsInclusion` zeigt die Siebformel Schritt für Schritt,
   `\setsTally`, wie oft jeder Bereich gezählt ist.
+- Bibliothek `infinite`: `\setsHotel` zeichnet Hilberts Hotel mit einem, mehreren oder
+  unendlich vielen neuen Gästen und Bussen, `\setsEnumerate` zählt ℤ, ℕ×ℕ, die Brüche oder
+  Terme ab, `\setsDiagonal` und `\setsCantor` zeigen Cantors Diagonalverfahren;
+  `\setsNth` und `\setsIndex` schreiben Elemente und Plätze.
 - Bibliothek `spheres`: `\setsSpheres` zeichnet Mengen als Kugeln im Raum, vier Kugeln mit
   allen 16 Bereichen; Teilkörper zu einem Ausdruck, durchscheinend, aufgeschnitten (`cut=`)
   oder auseinandergezogen (`explode=`); `section=` in `setsscene` zeigt ebene Schnitte.
-- Bibliothek `worksheet`: `\setsTask` schreibt Zufallsaufgaben aus 20 Typen (Bereiche färben,
+- Bibliothek `worksheet`: `\setsTask` schreibt Zufallsaufgaben aus 23 Typen (Bereiche färben,
   Umfragen, Zahlenbereiche, Gesetze, Relationen, Abbildungen, Intervalle ...) mit Bild,
   `\setsSolution` die Lösung mit Begründung, `\setsSheet` ein ganzes Blatt; `\setsMatch`
   lässt Bilder zuordnen, `\setsBlank` setzt Lücken. `\hhgymset{solutions=true}` zeigt alle Lösungen.

@@ -54,9 +54,9 @@ end
 -- Euler-Diagramme (Bibliothek euler): eigene Formen statt der Kreise
 local function euler() return require("tikz-sets-euler") end
 local function many() return require("tikz-sets-many") end
--- Bibliotheken logic, relations, spheres, worksheet, plane, divisors, counting: T.logic.<funktion> usw.
+-- Bibliotheken logic, relations, spheres, worksheet, plane, divisors, counting, infinite: T.logic.<funktion> usw.
 setmetatable(T, { __index = function(_, k)
-  if k == "logic" or k == "relations" or k == "spheres" or k == "worksheet" or k == "plane" or k == "divisors" or k == "counting" then return require("tikz-sets-" .. k) end
+  if k == "logic" or k == "relations" or k == "spheres" or k == "worksheet" or k == "plane" or k == "divisors" or k == "counting" or k == "infinite" then return require("tikz-sets-" .. k) end
 end })
 local function scene(str)
   local parsed = K.parse(str)
@@ -483,7 +483,7 @@ end
 function T.run(q)
   out = D.output("sets")
   q.args = q.args or {}
-  local lib = ({ rel = "relations", sph = "spheres", ws = "worksheet", inc = "counting" })[q.cmd:match("^(%a+)%.")]
+  local lib = ({ rel = "relations", sph = "spheres", ws = "worksheet", inc = "counting", inf = "infinite" })[q.cmd:match("^(%a+)%.")]
   if lib then return T[lib].run(q) end                              -- Bilder ohne Szene
   local ok, err = xpcall(function()
     if q.cmd == "open" and K.parse(q.scene).map.fit then
