@@ -34,6 +34,7 @@ speichert sein Ergebnis in `\jobname-sets<n>.tex`; danach reicht auch `pdflatex`
 ohne `-shell-escape`. Braucht `hhgym-base`.
 
 Doku: `tikz-sets-doc-de.pdf` (deutsch) und `tikz-sets-doc-en.pdf` (englisch)
-mit gemeinsamem Inhalt in `tikz-sets-doc-body.tex`.
+mit gemeinsamem Inhalt in `tikz-sets-doc-body.tex`. Der Abschnitt „Umstieg von
+venndiagram“ übersetzt alle Befehle dieses Pakets.
 
 Lizenz: LPPL 1.3c oder später.
