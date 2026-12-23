@@ -32,7 +32,7 @@ local list = M.list
 -- alle Optionen der Textbefehle; unbekannte meldet options() nur bei strict
 local known = D.set("variables;names;steps;values;first;blank;solution;form;dont care;labels;numbers;zeros;groups;size;"
   .. "notation;symbols;colored;show;layout;implicit;index;simplified;rules;table;tblr;part;highlight;highlight columns;"
-  .. "blocks;columns;gap;canonical;laws")
+  .. "blocks;columns;gap;canonical;laws;gates;basis;negation;outputs;signals;subterms;fan in")
 function M.options(q, strict)
   local m, rest = D.split(q.opts or "", known)
   if strict and rest ~= "" and not q.quiet then warn("unbekannte Option: " .. rest) end

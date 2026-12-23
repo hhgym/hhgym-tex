@@ -1,4 +1,4 @@
-# tikz-logic 0.3
+# tikz-logic 0.4
 
 Aussagenlogik mit LaTeX und TikZ. Aus einem Ausdruck wie `(A \lor B) \to C` entstehen
 Wahrheitstabelle, kürzeste Form, Normalformen und Karnaugh-Tafel. Eigenständige
@@ -22,6 +22,9 @@ Neuentwicklung, angeregt durch truthtable und boolalg.
 - Bibliothek `karnaugh`: `\logicKarnaugh` für bis zu sechs Variablen mit berechneten oder
   eigenen Blöcken; `\logicPrimeTable` und `\logicCoverTable` zeigen das Verfahren von Quine
   und McCluskey als Tabellen.
+- Bibliothek `gates`: `\logicCircuit` zeichnet das Schaltnetz zu einem Ausdruck, mit Gattern
+  nach IEC oder in US-Form, auch nur aus NAND oder NOR und mit eingefärbten Signalen;
+  `\logicHalfAdder`, `\logicFullAdder`, `\logicGate`.
 
 ```latex
 \usepackage{booktabs}
