@@ -13,7 +13,7 @@
 %% Die Lua-Module (hhgym-base.lua, -vec, -complex, -png, -astro, -view) liegen im
 %% selben Ordner und werden in den Rechenkernen mit require geladen.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-base}[2026/12/18 v0.1 Gemeinsame Basis der tikz-hhgym-Pakete]
+\ProvidesPackage{hhgym-base}[2026/12/23 v0.2 Gemeinsame Basis der tikz-hhgym-Pakete]
 \RequirePackage{iftex}
 \RequirePackage{pdftexcmds}
 \RequirePackage{pgfkeys}
@@ -201,6 +201,28 @@
           {\unexpanded\expandafter{\hhgym@result}}}%
       \fi
     \fi
+  \endgroup}
+
+%--------------------------------------------------------------------------
+% Ausdruecke fuer Mengen und Aussagen (hhgym-expr.lua) an Lua geben
+%--------------------------------------------------------------------------
+% \hhgym@freeze (in einer Gruppe): Rechenzeichen bleiben beim Expandieren
+% unveraendert, auch wenn sie (ohne amssymb) nicht definiert sind.
+\def\hhgym@freezeone#1{\ifx#1\hhgym@freezeone\else\let#1\relax\expandafter\hhgym@freezeone\fi}
+\def\hhgym@freeze{%
+  \hhgym@freezeone\cap\cup\land\lor\wedge\vee\setminus\smallsetminus\backslash
+    \triangle\bigtriangleup\Delta\oplus\overline\bar\complement\neg\lnot
+    \emptyset\varnothing\Omega\frac\dfrac\tfrac\sqrt\pi\cdot\times\mathrm\to\rightarrow
+    \Rightarrow\implies\leftrightarrow\Leftrightarrow\iff\top\bot\left\right\bigl\bigr\big
+    \quad\,\;\:\!\uparrow\downarrow\barwedge\veebar\odot\equiv\leftarrow\Leftarrow
+    \nand\nor\xnor\sim~\hhgym@freezeone}
+% \hhgym@query{<Modul>}{<Aufruf>} -> \hhgym@result
+\def\hhgym@query#1#2{%
+  \begingroup
+    \hhgym@freeze
+    \protected@edef\hhgym@tmp{#2}%
+    \edef\hhgym@tmp{\detokenize\expandafter{\hhgym@tmp}}%
+    \hhgym@luacall{#1}{\hhgym@tmp}%
   \endgroup}
 
 % Cache immer mit normalen Kategoriecodes lesen (z. B. in Beispielumgebungen

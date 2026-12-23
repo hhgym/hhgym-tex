@@ -6,17 +6,17 @@
 %% ergaenzt Anzahlen und sortiert Elemente ein.
 %% Bibliotheken: euler (eigene Formen, Zahlenbereiche, flaechentreue Diagramme),
 %% many (Venn-Diagramme mit vier bis sieben Mengen),
-%% logic (Wahrheitstabelle, Karnaugh-Tafel, Gesetze, Syllogismen), venndiagram (Befehle des Pakets venndiagram).
-%% Die Rechnung erledigen tikz-sets.lua, hhgym-sets.lua und hhgym-regions.lua
+%% logic (laedt tikz-logic; Gesetze im Bild, Syllogismen, Carroll-Diagramme), venndiagram (Befehle des Pakets venndiagram).
+%% Die Rechnung erledigen tikz-sets.lua, hhgym-expr.lua, hhgym-sets.lua und hhgym-regions.lua
 %% (Cache \jobname-sets<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-sets}[2026/12/23 v0.5 Mengendiagramme mit TikZ]
+\ProvidesPackage{tikz-sets}[2026/12/23 v0.6 Mengendiagramme mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,patterns}
-\RequirePackage{hhgym-base}
+\RequirePackage{hhgym-base}[2026/12/23]
 \RequirePackage{amsmath}  % \text in Ausdruecken
 \hhgym@useluacall
-\def\sets@version{0.5}
+\def\sets@version{0.6}
 \def\sets@liblist{}
 \DeclareOption*{\edef\sets@liblist{\sets@liblist,\CurrentOption}}
 \ProcessOptions\relax
@@ -78,13 +78,7 @@
 %--------------------------------------------------------------------------
 % Zeichnen: \sets@do{<Lua-Befehl>}{<TeX-Name>}{<Optionen>}{<Lua-Argumente>}
 %--------------------------------------------------------------------------
-% Rechenzeichen der Ausdruecke unveraendert an Lua geben, auch wenn sie (ohne
-% amssymb) nicht definiert sind
-\def\sets@freezeone#1{\ifx#1\sets@freezeone\else\let#1\relax\expandafter\sets@freezeone\fi}
-\def\sets@freeze{%
-  \sets@freezeone\cap\cup\land\lor\wedge\vee\setminus\smallsetminus\backslash
-    \triangle\bigtriangleup\Delta\oplus\overline\bar\complement\neg\lnot
-    \emptyset\varnothing\Omega\frac\dfrac\tfrac\sqrt\pi\cdot\times\mathrm\to\rightarrow\Rightarrow\implies\leftrightarrow\Leftrightarrow\iff\top\bot\left\right\bigl\bigr\big\quad\,\;\:\!\sets@freezeone}
+\let\sets@freeze\hhgym@freeze  % Rechenzeichen unveraendert an Lua geben
 \def\sets@arg#1{[==[#1]==],}
 \def\sets@prefix{\jobname-sets}
 \def\sets@scene{}     % Beschreibung der letzten Szene
@@ -215,13 +209,7 @@
 %--------------------------------------------------------------------------
 % Werte und Texte (beziehen sich auf die letzte Szene)
 %--------------------------------------------------------------------------
-\def\sets@query#1{%
-  \begingroup
-    \sets@freeze
-    \protected@edef\sets@all{#1}%
-    \edef\sets@all{\detokenize\expandafter{\sets@all}}%
-    \hhgym@luacall{tikz-sets}{\sets@all}%
-  \endgroup}
+\def\sets@query#1{\hhgym@query{tikz-sets}{#1}}
 \def\sets@str#1{[==[\unexpanded\expandafter{#1}]==]}
 \def\sets@valuequery#1{\sets@query{value(\sets@str\sets@scene,\sets@str\sets@counts,\sets@str\sets@elements,[==[#1]==])}}
 % \setsValue[<pgf-Zahlformat>]{<Ausdruck>}

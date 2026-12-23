@@ -1,7 +1,7 @@
 -- tikz-sets.lua -- Rechenkern von tikz-sets (Mengendiagramme)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Ausdruecke, Anzahlen und Elemente: hhgym-sets.lua; Zerlegung der Ebene in
+-- Ausdruecke: hhgym-expr.lua; Anzahlen und Elemente: hhgym-sets.lua; Zerlegung der Ebene in
 -- Bereiche: hhgym-regions.lua. Hier: Anordnung der Kreise und Ausgabe.
 local T = {}
 local K = require("hhgym-base")
@@ -467,7 +467,6 @@ function T.run(q)
   out = D.output("sets")
   q.args = q.args or {}
   local ok, err = xpcall(function()
-    if q.cmd == "karnaugh" then q.scene = nil; T.logic.karnaugh(q, nil, out) return end
     if q.cmd == "open" and K.parse(q.scene).map.fit then
       local add, dev = euler().fit(scene, system, q.scene)
       out:emit("\\setsFitted{" .. add .. "}{" .. dev .. "}")
@@ -476,7 +475,7 @@ function T.run(q)
     cmd[q.cmd](q, scene(q.scene))
   end, debug.traceback)
   if not ok then warn("interner Fehler bei " .. q.cmd .. ": " .. tostring(err)); out = D.output("sets") end
-  local sol = q.cmd ~= "karnaugh" and K.parse(q.opts).map.solution
+  local sol = K.parse(q.opts).map.solution
   out:write(q, sol and K.bool(sol, true))
 end
 

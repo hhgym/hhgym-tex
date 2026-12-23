@@ -1,0 +1,39 @@
+# tikz-logic 0.1
+
+Aussagenlogik mit LaTeX und TikZ. Aus einem Ausdruck wie `(A \lor B) \to C` entstehen
+Wahrheitstabelle, kürzeste Form, Normalformen und Karnaugh-Tafel. Eigenständige
+Neuentwicklung, angeregt durch truthtable und boolalg.
+
+- Ausdrücke in LaTeX (`\land`, `\lor`, `\neg`, `\to`), in Wörtern (`A nand not B`) oder mit
+  Zeichen (`!A & B | C`); mit `implicit` auch `AB + A'C`. Neben und, oder, nicht gibt es
+  NAND, NOR, XOR, XNOR, Folgerung und Äquivalenz.
+- `\logicTruthTable`: Wahrheitstabelle mit Teilausdrücken (`steps`), Zeilennummern
+  (`index`), kürzester Form (`simplified`), hervorgehobenen Zeilen und Spalten
+  (`highlight`), Linien von booktabs (`rules=booktabs`) oder gesetzt mit tabularray
+  (`table=tblr`).
+- `\logicStoreTable{\zeilen}{...}` speichert nur die Tabellenzeilen für eigene Tabellen
+  mit `tblr`, `tabular` oder `longtable`.
+- `\logicSimplify`, `\logicNormalForm`, `\logicFormula`: Terme.
+- `\logicIfEquivalent`, `\logicIfFollows`, `\logicIfTautology`, `\logicClassify`,
+  `\logicCounterexample`, `\logicValue`: Aussagen prüfen.
+- `\logicOverview`: Term, Tabelle und Tafel nebeneinander in gleichen Farben.
+- Bibliothek `karnaugh`: `\logicKarnaugh` für bis zu vier Variablen mit Blöcken.
+
+```latex
+\usepackage{booktabs}
+\usepackage[karnaugh]{tikz-logic}
+\logicTruthTable[rules=booktabs, steps]{(A \lor B) \to C}
+\logicKarnaugh{(A \land B) \lor \neg C}
+```
+
+Venn-Diagramme zu Aussagen, Gesetze im Bild und Syllogismen zeichnet `tikz-sets` mit der
+Bibliothek `logic`, die dieses Paket lädt.
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`; danach reicht auch
+`pdflatex` ohne `-shell-escape`. Braucht `hhgym-base`; `booktabs`, `longtable` und
+`tabularray` lädt man bei Bedarf selbst.
+
+Doku: `tikz-logic-doc-de.pdf` (deutsch) und `tikz-logic-doc-en.pdf` (englisch) mit
+gemeinsamem Inhalt in `tikz-logic-doc-body.tex`.
+
+Lizenz: LPPL 1.3c oder später.

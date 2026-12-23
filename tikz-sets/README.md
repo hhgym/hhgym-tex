@@ -1,4 +1,4 @@
-# tikz-sets 0.5
+# tikz-sets 0.6
 
 Mengendiagramme mit TikZ. Einen Bereich beschreibt ein Mengenausdruck wie
 `(A \cap B) \setminus C`; das Paket berechnet seinen genauen Rand. Eigenständige
@@ -23,8 +23,9 @@ Neuentwicklung, angeregt durch pst-venn und venndiagram.
 - Bibliothek `many`: Venn-Diagramme mit vier bis sieben Mengen als Ellipsen, nach
   Venn oder Edwards, aus sechs Dreiecken, mit Sinuskurven oder drehsymmetrisch
   (`layout=`); kleine Bereiche werden mit einer Linie von außen beschriftet.
-- Bibliothek `logic`: `\setsTruthTable`, `\setsKarnaugh` (bis vier Variablen, mit
-  Blöcken), `\setsSimplify`, `\setsNormalForm`; `\setsOverview` zeigt Term, Tabelle,
+- Bibliothek `logic`: lädt das Paket `tikz-logic`; `\setsTruthTable`, `\setsKarnaugh`,
+  `\setsSimplify`, `\setsNormalForm`, `\setsFormula` und `\setsIfEquivalent` sind andere
+  Namen für dessen Befehle; `\setsOverview` zeigt Term, Tabelle,
   Tafel und Venn-Diagramm in gleichen Farben, `\setsLaw` Gesetze wie De Morgan als
   Bildpaar, `\setsSyllogism` prüft Schlüsse; `layout=carroll` zeichnet
   Carroll-Diagramme für zwei bis fünf Mengen.
@@ -45,7 +46,8 @@ Abbildungen, Kugeln im Raum sowie Arbeitsblätter.
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
 speichert sein Ergebnis in `\jobname-sets<n>.tex`; danach reicht auch `pdflatex`
-ohne `-shell-escape`. Braucht `hhgym-base`.
+ohne `-shell-escape`. Braucht `hhgym-base`, die Bibliothek `logic`
+auch `tikz-logic`.
 
 Doku: `tikz-sets-doc-de.pdf` (deutsch) und `tikz-sets-doc-en.pdf` (englisch)
 mit gemeinsamem Inhalt in `tikz-sets-doc-body.tex`, `tikz-sets-doc-euler.tex`, `tikz-sets-doc-many.tex` und
