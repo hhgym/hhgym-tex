@@ -17,7 +17,8 @@ entered only once; computation and display follow from it.}
 \de{Tabellen und Terme gehören zum Kern, Karnaugh-Tafeln zur Bibliothek
 \texttt{karnaugh}, Schaltnetze zur Bibliothek \texttt{gates}, Beweise zur Bibliothek \texttt{proofs}, Bäume und Entscheidungsdiagramme zur Bibliothek
 \texttt{diagrams}, Quantoren zur Bibliothek \texttt{predicates},
-Aufgaben zur Bibliothek \texttt{worksheet}. Venn-Diagramme zu Aussagen, Gesetze im Bild und Syllogismen zeichnet
+Sätze zu Aussagen zur Bibliothek \texttt{sentences},
+Aufgaben zur Bibliothek \texttt{worksheet} und Bildfolgen zur Bibliothek \texttt{animation}. Venn-Diagramme zu Aussagen, Gesetze im Bild und Syllogismen zeichnet
 \textsf{tikz-sets} mit seiner Bibliothek \texttt{logic}, die \textsf{tikz-logic} lädt.
 Das Paket ist eine Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es
 wurde mit Hilfe von Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c
@@ -25,7 +26,8 @@ oder später.}
 \en{Tables and terms belong to the core, Karnaugh maps to the library \texttt{karnaugh}, logic circuits
 to the library \texttt{gates}, proofs to the library \texttt{proofs}, trees
 and decision diagrams to the library \texttt{diagrams}, quantifiers to the library \texttt{predicates},
-exercises to the library \texttt{worksheet}.
+sentences for propositions to the library \texttt{sentences},
+exercises to the library \texttt{worksheet} and sequences of pictures to the library \texttt{animation}.
 Venn diagrams of propositions, laws in pictures and syllogisms are drawn by
 \textsf{tikz-sets} with its library \texttt{logic}, which loads \textsf{tikz-logic}. The
 package is a new development; section~\ref{sec:models} lists related packages. It was
@@ -38,7 +40,7 @@ later.}
 \begin{tkzltxexample}[]
 \usepackage{tikz-logic}
 \usepackage[karnaugh, gates, proofs, diagrams, predicates,
-  worksheet]{tikz-logic}
+  sentences, worksheet, animation]{tikz-logic}
 \usetikzlogiclibrary{gates}
 \end{tkzltxexample}
 \de{Die zweite Zeile lädt zusätzlich Bibliotheken; die dritte lädt eine später in der
@@ -842,9 +844,77 @@ symbols or words, for example \texttt{\textbackslash land I}, \texttt{and I} or 
 \texttt{dn I}, \texttt{dn E} & 1 & \de{doppelte Verneinung}\en{double negation}\\
 \texttt{mt}, \texttt{ds} & 1, 2 & \de{Modus tollens; aus $A \lor B$ und $\neg A$ folgt $B$}\en{modus tollens; $A \lor B$ and $\neg A$ give $B$}\\
 \texttt{lem} & --- & $A \lor \neg A$\\
+\texttt{indirect} & 1-3 & \de{aus dem Teilbeweis von $\neg B$ bis $\neg A$ folgt $A \to B$}\en{the subproof from $\neg B$ to $\neg A$ gives $A \to B$}\\
+\texttt{contradiction} & 1-3 & \de{wie \texttt{raa}; auch: aus dem Teilbeweis von $A \land \neg B$ bis $\bot$ folgt $A \to B$}\en{like \texttt{raa}; also: the subproof from $A \land \neg B$ to $\bot$ gives $A \to B$}\\
+\texttt{contraposition} & 1 & \de{$A \to B$ und $\neg B \to \neg A$ folgen auseinander}\en{$A \to B$ and $\neg B \to \neg A$ follow from each other}\\
 \bottomrule
 \end{tabular}
 \end{center}
+\subsection{\de{Indirekter Beweis und Widerspruchsbeweis}\en{Indirect proof and proof by contradiction}}\label{sec:indirect}
+\de{Eine Aussage $A \to B$ lässt sich auf drei Wegen beweisen. Direkt nimmt man $A$ an und leitet $B$
+her. Beim indirekten Beweis nimmt man $\neg B$ an und leitet $\neg A$ her. Beim Widerspruchsbeweis
+nimmt man $A \land \neg B$ an und leitet einen Widerspruch her. \texttt{\textbackslash logicProof}
+erkennt alle drei. Hier wird $\neg A \to C$ aus denselben Voraussetzungen indirekt und durch
+Widerspruch bewiesen:}
+\en{A proposition $A \to B$ can be proved in three ways. A direct proof assumes $A$ and derives $B$. An
+indirect proof assumes $\neg B$ and derives $\neg A$. A proof by contradiction assumes
+$A \land \neg B$ and derives a contradiction. \texttt{\textbackslash logicProof} recognises all three.
+Here $\neg A \to C$ is proved from the same premises indirectly and by contradiction:}
+\begin{tkzexample}[]
+\logicProof{A \lor B: premise \\ B \to C: premise \\
+  > \neg C \\ > \neg B \\ > A \\ \neg A \to C}
+\quad
+\logicProof{A \lor B: premise \\ B \to C: premise \\
+  > \neg A \land \neg C \\ > \neg A \\ > B \\ > C \\ > \neg C \\
+  > \bot \\ \neg A \to C}
+\end{tkzexample}
+\de{Beweise in ganzen Sätzen setzt \texttt{\textbackslash logicMathProof}
+(Abschnitt~\ref{sec:mathproof}).}
+\en{Proofs in full sentences are typeset by \texttt{\textbackslash logicMathProof}
+(section~\ref{sec:mathproof}).}
+
+\subsection{\de{Beweise mit Quantoren}\en{Proofs with quantifiers}}\label{sec:quantproof}
+\de{Kommen Quantoren oder Prädikate wie $P(x)$ vor, kennt \texttt{\textbackslash logicProof} auch
+deren Regeln. Ein Teilbeweis, der nur mit einem kleinen Buchstaben beginnt, führt einen
+\emph{beliebigen} Namen ein; ausführlich schreibt man \texttt{> c: fix}. Das Paket prüft, dass über
+diesen Namen nichts vorausgesetzt ist.}
+\en{If quantifiers or predicates such as $P(x)$ occur, \texttt{\textbackslash logicProof} also knows their
+rules. A subproof that starts with nothing but a lower-case letter introduces an \emph{arbitrary}
+name; the long form is \texttt{> c: fix}. The package checks that nothing is assumed about this name.}
+\begin{tkzexample}[]
+\logicProof{\forall x: (P(x) \to Q(x)): premise \\ \forall x: P(x): premise \\
+  > c \\ > P(c) \to Q(c) \\ > P(c) \\ > Q(c) \\ \forall x: Q(x)}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicProof{\exists y \forall x: R(x,y): premise \\
+  > \forall x: R(x,b) \\ >> a \\ >> R(a,b) \\ >> \exists y: R(a,y) \\
+  > \forall x \exists y: R(x,y) \\ \forall x \exists y: R(x,y)}
+\end{tkzexample}
+\de{Der umgekehrte Schluss ist falsch. Der Versuch scheitert, weil $b$ von $a$ abhängt:}
+\en{The converse is wrong. The attempt fails because $b$ depends on $a$:}
+\begin{tkzexample}[]
+\logicProof{\forall x \exists y: R(x,y): premise \\ > a \\
+  > \exists y: R(a,y) \\ >> R(a,b) \\ >> \forall x: R(x,b) \\
+  >> \exists y \forall x: R(x,y) \\ > \exists y \forall x: R(x,y) \\
+  \exists y \forall x: R(x,y): \forall E 1}
+\end{tkzexample}
+\begin{center}\small
+\begin{tabular}{@{}llp{7.4cm}@{}}
+\toprule
+\textbf{\de{Eingabe}\en{Input}} & \textbf{\de{Belege}\en{References}} & \textbf{\de{Regel}\en{Rule}}\\
+\midrule
+\texttt{\textbackslash forall E} & 1; 1, 2 & \de{aus $\forall x\colon P(x)$ folgt $P(t)$; aus $\forall x \in M\colon P(x)$ und $t \in M$ ebenso}\en{$\forall x\colon P(x)$ gives $P(t)$; so do $\forall x \in M\colon P(x)$ and $t \in M$}\\
+\texttt{\textbackslash forall I} & 1-3; 1 & \de{aus $P(c)$ für beliebiges $c$ folgt $\forall x\colon P(x)$}\en{$P(c)$ for arbitrary $c$ gives $\forall x\colon P(x)$}\\
+\texttt{\textbackslash exists I} & 1; 1, 2 & \de{aus $P(t)$ folgt $\exists x\colon P(x)$; aus $t \in M$ und $P(t)$ folgt $\exists x \in M\colon P(x)$}\en{$P(t)$ gives $\exists x\colon P(x)$; $t \in M$ and $P(t)$ give $\exists x \in M\colon P(x)$}\\
+\texttt{\textbackslash exists E} & 1, 2-4 & \de{Teilbeweis mit der Annahme $P(c)$; das Ergebnis enthält $c$ nicht}\en{subproof with the assumption $P(c)$; the result does not contain $c$}\\
+\texttt{qn} & 1 & $\neg\forall x\colon P(x)$ \de{und}\en{and} $\exists x\colon \neg P(x)$; $\neg\exists x\colon P(x)$ \de{und}\en{and} $\forall x\colon \neg P(x)$\\
+\texttt{\textbackslash exists! I}, \texttt{E} & 1 & $\exists! x\colon P(x)$ \de{ausschreiben oder zusammenfassen}\en{write out or combine}\\
+\texttt{= I}, \texttt{= E} & ---; 1, 2 & $t = t$; \de{Gleiches einsetzen}\en{substitute equals}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{\de{Bausteine und Stile}\en{Building blocks and styles}}
 \de{Zum Umdefinieren gibt es \texttt{\textbackslash logicreason}, \texttt{\textbackslash
 logicwrong}, \texttt{\textbackslash logicclosed}, \texttt{\textbackslash logicopen} und
 \texttt{\textbackslash logicemptyclause}. Die Stile der Bäume heißen \texttt{logic tree
@@ -1139,6 +1209,52 @@ shown with its reason; \texttt{laws}, \texttt{blank} and \texttt{solution} work 
 \logicNegation[steps]{\forall x: (P(x) \to \exists y: H(x,y))}
 \end{tkzexample}
 
+\de{\texttt{\textbackslash exists!} bedeutet \emph{genau ein}. Alle Befehle dieses Abschnitts verstehen es.
+Beim Verneinen wird es zuerst ausgeschrieben:}
+\en{\texttt{\textbackslash exists!} means \emph{exactly one}. All commands of this section understand it.
+For the negation, it is written out first:}
+\begin{tkzexample}[]
+\logicNegation[steps]{\exists! x: P(x)} \\[8pt]
+\logicMatrix[domain={a,b,c,d}, caption={}]
+  {\forall s \exists! k \neq s: H(s,k)}
+\end{tkzexample}
+
+\subsection{\de{Schlüsse und Gegenbeispiele}\en{Inferences and counterexamples}}\label{sec:countermodel}
+\begin{NewMacroBox}{logicCountermodel}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussagen}\en{statements} \textbackslash vdash \de{Schluss}\en{conclusion}}}
+\de{Sucht zu einem falschen Schluss ein möglichst kleines Gegenbeispiel: eine Grundmenge $D$ und
+Mengen zu den Prädikaten, sodass die Aussagen links wahr sind und der Schluss falsch ist. Freie Namen
+wie $s$ stehen für feste Elemente. \texttt{max} ist die größte Zahl von Elementen (4), \texttt{domain}
+gibt ihnen Namen.}
+\en{Searches for a counterexample to a wrong inference that is as small as possible: a domain $D$ and
+sets for the predicates such that the statements on the left are true and the conclusion is false. Free
+names such as $s$ denote fixed elements. \texttt{max} is the largest number of elements (4),
+\texttt{domain} names them.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicCountermodel{\forall x \exists y: R(x,y)
+  \vdash \exists y \forall x: R(x,y)} \\[4pt]
+\logicCountermodel{\forall x: (P(x) \to Q(x)), Q(s) \vdash P(s)} \\[4pt]
+\logicCountermodel[domain={Anna,Ben}]{\exists x: P(x),
+  \exists x: Q(x) \vdash \exists x: (P(x) \land Q(x))} \\[4pt]
+\logicCountermodel{\exists y \forall x: R(x,y)
+  \vdash \forall x \exists y: R(x,y)}
+\end{tkzexample}
+\begin{NewMacroBox}{logicIfValid}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussagen}\en{statements} \textbackslash vdash \de{Schluss}\en{conclusion}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Führt \meta{ja} aus, wenn der Schluss sicher gilt. Das weiß das Paket, wenn eine bekannte Zahl von
+Elementen zur Prüfung genügt: bei einstelligen Prädikaten ohne Gleichheit und wenn nach dem Ordnen kein
+$\exists$ hinter einem $\forall$ steht. In den übrigen Fällen steht eine Meldung in der Log-Datei, und
+\meta{nein} wird ausgeführt.}
+\en{Executes \meta{yes} if the inference is certainly valid. The package knows this if a known number of
+elements suffices for the check: for predicates with one argument without equality, and if no $\exists$
+follows a $\forall$ after sorting. In the other cases the log file contains a message, and \meta{no} is
+executed.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\newcommand\pruefe[1]{$\logicIfValid{#1}{\checkmark}{\times}$}
+\pruefe{\forall x: (P(x) \to Q(x)), P(s) \vdash Q(s)} \qquad
+\pruefe{\exists x: P(x) \vdash \exists! x: P(x)}
+\end{tkzexample}
+
 \subsection{\de{Aussagen auswerten}\en{Evaluating statements}}
 \begin{NewMacroBox}{logicIfHolds}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussage}\en{statement}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
 \de{Prüft eine Aussage über dem Bereich \texttt{domain}. \texttt{relations} legt fest, für welche
@@ -1154,6 +1270,51 @@ $\logicPredicate{\forall x \exists y: K(x,y)}$:
 $\logicPredicate{\forall x: (P(x) \to \exists y: K(x,y))}$:
   \logicIfHolds{\forall x: (P(x) \to \exists y: K(x,y))}{1}{0}
 \end{tkzexample}
+
+%======================================================================
+\section{\de{Sätze: Bibliothek sentences}\en{Sentences: library sentences}}\label{sec:sentences}
+\subsection{\de{Aussagen als Satz}\en{Propositions as a sentence}}
+\begin{NewMacroBox}{logicSentence}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Schreibt eine Aussage als Satz in der Sprache des Dokuments. \texttt{sentences} nennt zu jeder
+Variablen einen Satz. Das gebeugte Verb steht zwischen Sternen, damit die Wortstellung im Nebensatz
+stimmt. Die Verneinung bildet das Paket mit \emph{nicht} oder \emph{kein}; eine eigene steht hinter einem
+Schrägstrich mit Leerzeichen. Verschachtelte Teile stehen in Anführungszeichen, damit der Satz nur eine
+Bedeutung hat. Mit Stern fehlen großer Anfang und Punkt.}
+\en{Writes a proposition as a sentence in the language of the document. \texttt{sentences} gives a
+sentence for each variable. The verb is placed between asterisks. The package forms the negation of
+auxiliary verbs with \emph{not}; a negation of your own follows after a slash with spaces, which is
+necessary for other verbs. Nested parts are put in quotation marks, so that the sentence has only one
+meaning. The starred form omits the capital letter and the full stop.}
+\begin{hhgymTable}
+\OptHead
+\TOline{sentences}{---}{\de{Sätze}\en{sentences}, \texttt{\{A=.., B=..\}}}
+\TOline{variant}{1}{\de{andere Wendung: bei $\to$ 1 bis 6, bei $\leftrightarrow$ und $\land$ 1 oder 2}\en{other wording: 1 to 6 for $\to$, 1 or 2 for $\leftrightarrow$ and $\land$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\input{tikz-logic-doc-sentences-\de{de}\en{en}-one}
+\begin{NewMacroBox}{logicStatements}{\oarg{\de{Optionen}\en{options}}}
+\de{Listet die Bedeutung der Variablen auf. \texttt{\textbackslash logicstatement} und
+\texttt{\textbackslash logicstatementsep} lassen sich umdefinieren.}
+\en{Lists the meaning of the variables. \texttt{\textbackslash logicstatement} and
+\texttt{\textbackslash logicstatementsep} can be redefined.}
+\end{NewMacroBox}
+\input{tikz-logic-doc-sentences-\de{de}\en{en}-two}
+
+\subsection{\de{Beweise in Sätzen}\en{Proofs in sentences}}\label{sec:mathproof}
+\begin{NewMacroBox}{logicMathProof}{\oarg{\de{Optionen}\en{options}}\marg{\de{Behauptung}\en{claim}}\marg{\de{Schritte}\en{steps}}}
+\de{Setzt Behauptung, Annahme und Schluss eines Beweises; die Rechnung dazwischen schreibt man selbst.
+Das Paket prüft diese Schritte nicht.}
+\en{Typesets the claim, the assumption and the conclusion of a proof; the calculation in between is
+written by you. The package does not check these steps.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{direct}{\texttt{direct}, \texttt{indirect} (\de{Kontraposition, nur für}\en{contraposition, only for} $A \to B$), \texttt{contradiction}}
+\TOline{sentences}{---}{\de{wie bei}\en{as with} \texttt{\textbackslash logicSentence}}
+\TOline{blank, solution}{false}{\de{nur Behauptung und Schreiblinien; mit \texttt{solution} Beweis bei eingeschalteten Lösungen}\en{only the claim and lines for writing; with \texttt{solution} the proof if solutions are visible}}
+\TOline{lines}{5}{\de{Zahl der Schreiblinien}\en{number of lines}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\input{tikz-logic-doc-sentences-\de{de}\en{en}-three}
 
 %======================================================================
 \section{\de{Aufgabenblätter: Bibliothek worksheet}\en{Worksheets: library worksheet}}\label{sec:worksheet}
@@ -1181,7 +1342,7 @@ exercise.}
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{center}\small
-\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{6.7cm}>{\raggedright\arraybackslash}p{4cm}@{}}
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{4cm}@{}}
 \toprule
 \normalfont\de{Typ}\en{type} & \de{Aufgabe}\en{exercise} & \texttt{case}\\
 \midrule
@@ -1201,6 +1362,12 @@ statement & \de{Satz als Formel mit Quantoren schreiben}\en{write a sentence as 
 matrix & \de{Formel, Minimalvariante und Beschreibung zu einem Satz}\en{formula, smallest filling and description for a sentence} & \texttt{2}, \texttt{3}, \texttt{4}\\
 formula & \de{Aussage zu einer gefüllten Matrix}\en{statement for a filled matrix} & \texttt{2}, \texttt{3}, \texttt{4}\\
 negate & \de{Quantoren verneinen}\en{negate quantifiers} & ---\\
+argument & \de{Folgt der Schluss mit Quantoren? sonst Gegenbeispiel}\en{does the conclusion with quantifiers follow? otherwise a counterexample} & \texttt{true}, \texttt{false}\\
+translate & \de{Satz als Formel schreiben}\en{write a sentence as a formula} & ---\\
+verbalize & \de{Formel als Satz schreiben}\en{write a formula as a sentence} & ---\\
+contraposition & \de{Umkehrung, Kontraposition und Verneinung eines Satzes}\en{converse, contrapositive and negation of a sentence} & ---\\
+knights & \de{Rätsel: Wer ist Ritter, wer Schurke?}\en{puzzle: who is a knight, who is a knave?} & \texttt{2}, \texttt{3} (\de{Personen}\en{people})\\
+culprit & \de{Rätsel: Wer war es?}\en{puzzle: who was it?} & \texttt{3}, \texttt{4}, \texttt{5} (\de{Personen}\en{people})\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1248,6 +1415,41 @@ on. Other options are passed on to \texttt{\textbackslash logicTask}.}
 \logicSheet[types={simplify, gaps}, seed=6, blanks]{C}
 }
 
+\de{Die Typen \texttt{translate}, \texttt{verbalize} und \texttt{contraposition} nehmen mit
+\texttt{expr} und \texttt{sentences} auch eigene Aussagen und Sätze:}
+\en{The types \texttt{translate}, \texttt{verbalize} and \texttt{contraposition} also accept
+propositions and sentences of your own with \texttt{expr} and \texttt{sentences}:}
+\begin{tkzltxexample}[]
+\logicTask[type=translate, seed=4]{T}
+\logicSolution[always]{T}
+\logicTask[type=contraposition, seed=2]{K}
+\logicSolution[always]{K}
+\end{tkzltxexample}
+\logicTask[type=translate, seed=4]{T}
+\logicSolution[always]{T}
+{\sloppy\logicTask[type=contraposition, seed=2]{K}
+\logicSolution[always]{K}\par}
+
+\subsection{\de{Logikrätsel}\en{Logic puzzles}}
+\de{Die Rätsel entstehen zufällig und haben immer genau eine Lösung. Die Lösung zeigt den Weg als Tabelle:
+Bei den Rittern muss in einer Zeile jede Aussage genau dann wahr sein, wenn die Person ein Ritter ist. Bei
+\texttt{culprit} zählt man für jeden möglichen Täter die wahren Aussagen.}
+\en{The puzzles are generated randomly and always have exactly one solution. The solution shows the way as a
+table: for the knights, each statement in a row must be true if and only if the person is a knight. For
+\texttt{culprit}, the true statements are counted for every possible culprit.}
+\begin{tkzltxexample}[]
+\logicTask[type=knights, case=2, seed=3]{R}
+\logicSolution[always]{R}
+\logicTask[type=culprit, case=4, seed=1]{W}
+\logicSolution[always]{W}
+\end{tkzltxexample}
+\logicTask[type=knights, case=2, seed=3]{R}
+\logicSolution[always]{R}
+\medskip
+\logicTask[type=culprit, case=4, seed=1]{W}
+\logicSolution[always]{W}
+
+\subsection{\de{Zuordnen und Zufallsterme}\en{Matching and random terms}}
 \begin{NewMacroBox}{logicMatch}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Ausdrücken}\en{list of expressions}}}
 \de{Bilder in zufälliger Reihenfolge, denen die Ausdrücke zuzuordnen sind. \texttt{picture} ist
 \texttt{table}, \texttt{karnaugh}, \texttt{circuit}, \texttt{tree}, \texttt{diagram} oder bei
@@ -1299,6 +1501,93 @@ Abstand zwischen den Aufgaben; beide lassen sich mit \texttt{\textbackslash rene
 \en{The colour \texttt{logicsolutioncolor} holds for all solutions.
 \texttt{\textbackslash logicTaskHead} typesets the number and \texttt{\textbackslash logicsheetsep} the
 space between exercises; both can be changed with \texttt{\textbackslash renewcommand}.}
+
+%======================================================================
+\section{\de{Bildfolgen: Bibliothek animation}\en{Sequences of pictures: library animation}}\label{sec:animation}
+\de{Viele Befehle können ihr Ergebnis Schritt für Schritt zeigen. Die Option \texttt{upto} nennt die Zahl
+der gezeigten Schritte; das Übrige bleibt frei, die Größe ändert sich nicht:}
+\en{Many commands can show their result step by step. The option \texttt{upto} gives the number of steps
+shown; the rest remains empty, the size does not change:}
+\begin{tkzexample}[]
+\logicTableau[upto=1]{A \to B, B \to C \vdash A \to C} \qquad
+\logicTableau[upto=2]{A \to B, B \to C \vdash A \to C}
+\end{tkzexample}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{5.4cm}p{7.4cm}@{}}
+\toprule
+\normalfont\de{Befehl}\en{command} & \de{ein Schritt}\en{one step}\\
+\midrule
+\textbackslash logicTruthTable & \de{eine Spalte}\en{one column}\\
+\textbackslash logicSteps, \textbackslash logicNegation[steps], \textbackslash logicNormalForm[steps], \textbackslash logicSimplify[steps] & \de{eine Umformung}\en{one transformation}\\
+\textbackslash logicKarnaugh & \de{ein Block}\en{one block}\\
+\textbackslash logicPrimeTable & \de{eine Stufe des Zusammenfassens}\en{one stage of combining}\\
+\textbackslash logicCoverTable & \de{Kreuze, einzige Kreuze, dann je ein Primterm}\en{crosses, only crosses, then one prime implicant each}\\
+\textbackslash logicTableau & \de{eine Zerlegung}\en{one decomposition}\\
+\textbackslash logicResolution, \textbackslash logicResolutionTree & \de{eine neue Klausel}\en{one new clause}\\
+\textbackslash logicProof & \de{eine Zeile nach den Voraussetzungen}\en{one line after the premises}\\
+\textbackslash logicCircuit[signals] & \de{eine Stufe von Gattern}\en{one level of gates}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{NewMacroBox}{logicFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Setzt alle Schritte nebeneinander, auch zum Drucken. Die Zahl der Bilder findet das Paket selbst;
+\texttt{upto} schreibt man hier nicht.}
+\en{Places all steps side by side, also for printing. The package finds the number of pictures by itself;
+\texttt{upto} is not given here.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{labels}{false}{\de{Nummer des Schritts unter jedem Bild}\en{number of the step below each picture}}
+\TOline{sep}{\textbackslash quad}{\de{Abstand}\en{distance}}
+\TOline{frames}{\de{alle}\en{all}}{\de{Zahl der Bilder}\en{number of pictures}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicFrames[labels, sep=\qquad]{\logicTableau{A \to B, A \vdash B}}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicFrames[columns=2]{\logicCircuit[signals={A=1,B=0,C=1}]
+  {(A \land B) \lor (\neg A \lor C)}}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicFrames[columns=1]{\logicPrimeTable{m(0,1,5,7)}}
+\end{tkzexample}
+\begin{NewMacroBox}{logicAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus mit dem Paket \textsf{animate} ein bewegtes Bild. Es läuft in Programmen mit JavaScript,
+etwa Adobe Acrobat; andere zeigen das erste Bild. \texttt{fps} (1) ist die Zahl der Bilder je Sekunde,
+\texttt{back} läuft hin und zurück, \texttt{animate} nimmt Optionen des Pakets
+(\texttt{\{controls,loop\}}).}
+\en{Turns it into a moving picture with the package \textsf{animate}. It runs in programs with JavaScript
+such as Adobe Acrobat; others show the first picture. \texttt{fps} (1) is the number of pictures per
+second, \texttt{back} runs back and forth, \texttt{animate} takes options of the package
+(\texttt{\{controls,loop\}}).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicAnimate{\logicKarnaugh{m(0,1,2,5,6,7)}}
+\end{tkzexample}
+\begin{NewMacroBox}{logicSlides}{\oarg{start=1}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt in der Klasse \textsf{beamer} auf jeder Folie einen Schritt mehr. \texttt{start} ist die Nummer der
+ersten Folie. Ohne \textsf{beamer} erscheint das fertige Bild.}
+\en{Shows one more step on every slide in the class \textsf{beamer}. \texttt{start} is the number of the first
+slide. Without \textsf{beamer}, the complete picture is shown.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\begin{frame}{Resolution}
+  \logicSlides{\logicResolutionTree{A \lor B, A \to C, B \to C \vdash C}}
+\end{frame}
+\end{tkzltxexample}
+\begin{NewMacroBox}{logicStep}{\marg{\de{Nummern}\en{numbers}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt den Inhalt nur in bestimmten Bildern, gezählt ab 1, etwa \texttt{\{2-\}}, \texttt{\{1,3\}} oder
+\texttt{\{-2\}}. \texttt{\textbackslash logicFrame} ist die Bildnummer, \texttt{\textbackslash logicTime} der
+Schritt ab 0.}
+\en{Shows the content only in certain pictures, counted from 1, such as \texttt{\{2-\}}, \texttt{\{1,3\}} or
+\texttt{\{-2\}}. \texttt{\textbackslash logicFrame} is the number of the picture,
+\texttt{\textbackslash logicTime} the step from 0.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicFrames{\shortstack{\logicTruthTable{A \to B}\\
+  \logicStep{1}{$A \to B$?}\logicStep{2-}{$\neg A \lor B$}}}
+\end{tkzexample}
 
 %======================================================================
 \section{\de{Alles auf einen Blick}\en{Everything at a glance}}

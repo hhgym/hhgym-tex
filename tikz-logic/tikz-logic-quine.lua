@@ -56,8 +56,10 @@ function Q.primes(q)
   if not d then return "\\text{??}" end
   local w = word[q.language] or word.en
   local bar = d.rules == "lines" and "|" or ""
-  local T = {}
-  for s, stage in ipairs(L.stages(d.z, d.f, d.n)) do
+  local T, stages = {}, L.stages(d.z, d.f, d.n)
+  local upto, count = M.upto(d.m, q, #stages)
+  for s, stage in ipairs(stages) do
+    local late = s - 1 > upto
     local first, body, last = s == 1, {}, nil
     for i, p in ipairs(stage) do
       local ones = 0
@@ -68,6 +70,7 @@ function Q.primes(q)
       for b = 0, d.n - 1 do r[#r + 1] = p.mask >> b & 1 == 0 and "{-}" or tostring(p.value >> b & 1) end
       local k = d.number[p.mask << d.n | p.value]
       r[#r + 1] = p.used and "\\logicused" or "\\logicprime{" .. k .. "}"
+      if s > upto and not late then r[#r] = "\\phantom{" .. r[#r] .. "}" end
       if d.hide and not first then for j = 1, #r do r[j] = "\\phantom{" .. r[j] .. "}" end
       elseif d.hide then r[#r] = "\\phantom{" .. r[#r] .. "}" end
       local sep = i == 1 and "" or ones ~= last and (d.rules == "none" and "\\\\[3pt] " or d.rules == "booktabs" and "\\\\ \\midrule " or "\\\\ \\hline ") or "\\\\ "
@@ -79,8 +82,9 @@ function Q.primes(q)
     for b = 1, d.n do head[#head + 1] = d.tex[b] end
     head[#head + 1] = ""
     T[s] = frame(d, (first and "c" .. bar or "") .. "l" .. bar .. ("c@{\\;\\,}"):rep(d.n - 1) .. "c" .. bar .. "l", table.concat(head, " & "), table.concat(body))
+    if late then T[s] = "\\phantom{" .. T[s] .. "}" end
   end
-  return table.concat(T, "\\quad\\, ")
+  return count .. table.concat(T, "\\quad\\, ")
 end
 
 function Q.cover(q)
@@ -104,23 +108,27 @@ function Q.cover(q)
   end
   local head = { "", "\\text{" .. w[3] .. "}" }
   for _, c in ipairs(cols) do head[#head + 1] = tostring(L.index(c, n)) end
+  -- Schritte: Kreuze, einzige Kreuze, dann ein Primterm nach dem anderen
+  local extra = 1
+  for _, k in pairs(by) do if k == 1 then extra = 2 end end
+  local upto, count = M.upto(d.m, q, extra + #B)
   local body, colored = {}, K.bool(d.m.colored, false)
   for i, p in ipairs(d.P) do
     local name = "\\logicprime{" .. i .. "}"
     local term = S.tex((d.cnf and L.cnf or L.dnf)({ p }, n), d.tex, d.nota, d.sym)
-    if pick[i] and not d.hide then
+    if pick[i] and not d.hide and pick[i] + extra <= upto then
       name = "\\logicchosen{" .. name .. "}"
       if colored then term = "\\" .. q.prefix .. "term{" .. (pick[i] - 1) % 7 + 1 .. "}{" .. term .. "}" end
     end
     local r = { name, term }
     for _, c in ipairs(cols) do
-      local x = L.covers(p, c) and (by[c] == 1 and "\\logiconly" or "\\logiccross") or ""
-      r[#r + 1] = d.hide and x ~= "" and "\\phantom{" .. x .. "}" or x
+      local x = L.covers(p, c) and (by[c] == 1 and upto > 1 and "\\logiconly" or "\\logiccross") or ""
+      r[#r + 1] = (d.hide or upto < 1) and x ~= "" and "\\phantom{" .. x .. "}" or x
     end
     body[i] = table.concat(r, " & ")
   end
   local bar = d.rules == "lines" and "|" or ""
-  return frame(d, "ll" .. bar .. ("c"):rep(#cols), table.concat(head, " & "), table.concat(body, "\\\\ "))
+  return count .. frame(d, "ll" .. bar .. ("c"):rep(#cols), table.concat(head, " & "), table.concat(body, "\\\\ "))
 end
 
 return Q

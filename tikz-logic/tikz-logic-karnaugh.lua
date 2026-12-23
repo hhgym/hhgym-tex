@@ -30,6 +30,8 @@ return function(q, out, M)
     if m.groups == "all" then P = L.primes(m.form == "cnf" and M.negated(t, f) or t, f, n)
     elseif K.bool(m.groups, true) then P = M.blocks(m, t, f, names) end
   end
+  local upto, steps = M.upto(m, q, #P)
+  if steps ~= "" then out:emit(steps) end
   local bars = m.labels == "bars"
   -- Teiltafeln: benachbarte unterscheiden sich in einer Variablen
   local count = 1 << nl
@@ -52,7 +54,7 @@ return function(q, out, M)
     for i, p in ipairs(P) do
       local rs, cs = {}, {}
       for c, z in pairs(where) do if L.covers(p, c) then rs[z[1]], cs[z[2]] = true, true end end
-      if next(rs) then
+      if next(rs) and i <= upto then
         -- zusammenhaengende Stuecke; ueber den Rand laufende werden dort offen gezeichnet
         local function runs(s, k)
           local first, len = nil, 0

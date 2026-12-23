@@ -57,12 +57,12 @@ end
 
 -- Wahrheitsbaum; Ergebnis: Wurzel mit rows = { {ast, number, from} }, closed = {i,j}, model = {[var]=bool}
 local function tableau(F)
-  local count = 0
+  local count, event = 0, 0      -- event: Nummer der Zerlegung
   local function clash(a, on)
     if a.op == "empty" then return true end
     return on[key(neg(a))] or a.op == "not" and on[key(a[1])] or a.op == "not" and a[1].op == "all"
   end
-  local function grow(node, new, from, on, todo)
+  local function grow(node, new, from, on, todo, now)
     local seen = setmetatable({}, { __index = on })
     todo = { table.unpack(todo) }
     local function add(a, src)
@@ -70,7 +70,8 @@ local function tableau(F)
       count = count + 1
       if count > 400 then error("mehr als 400 Zeilen", 0) end
       local hit = clash(a, seen)
-      node.rows[#node.rows + 1] = { ast = a, number = count, from = src }
+      node.rows[#node.rows + 1] = { ast = a, number = count, from = src, event = now }
+      node.event = now
       seen[key(a)] = count
       if hit then node.closed = hit == true and { count } or { hit, count } return true end
       if split(a) then todo[#todo + 1] = { ast = a, number = count } end
@@ -94,6 +95,7 @@ local function tableau(F)
       end
       if not pick then
         node.model = {}
+        node.event = now
         for k = 1, 16 do
           if seen[tostring(k)] then node.model[k] = true elseif seen["not(" .. k .. ")"] then node.model[k] = false end
         end
@@ -101,14 +103,15 @@ local function tableau(F)
       end
       local t = table.remove(todo, pick)
       local kind, x, y = split(t.ast)
+      if score ~= 200 then event = event + 1; now = event end
       if kind == "alpha" then for _, a in ipairs(x) do if add(a, t.number) then return node end end
       elseif score ~= 200 then
-        node.kids = { grow({ rows = {} }, x, t.number, seen, todo), grow({ rows = {} }, y, t.number, seen, todo) }
+        node.kids = { grow({ rows = {}, born = now }, x, t.number, seen, todo, now), grow({ rows = {}, born = now }, y, t.number, seen, todo, now) }
         return node
       end
     end
   end
-  return grow({ rows = {} }, F, nil, {}, {})
+  return grow({ rows = {} }, F, nil, {}, {}, 0), event
 end
 
 -- Anordnung: x der Mitte jedes Knotens; Ergebnis links, rechts relativ zur Mitte
@@ -145,7 +148,7 @@ local function draw(out, t, x, y, dir, style)
   end
   for _, k in ipairs(t.kids or {}) do
     local ky = (dir < 0 and bottom or y) + dir * (t.drop or drop)
-    if not t.hide then
+    if not t.hide and not k.late then
       local y1, y2 = (dir < 0 and bottom or y) + dir * 0.23, ky - dir * 0.23
       out:line(k.edge or "logic tree branch", { x, y1 }, { x + k.dx, y2 })
       if k.label then out:node("logic edge label", { x + 0.5 * k.dx, (y1 + y2) / 2 }, k.label) end
@@ -154,6 +157,11 @@ local function draw(out, t, x, y, dir, style)
   end
 end
 
+-- mit upto bekommen alle Schritte denselben Ausschnitt
+local function frame(out)
+  local b = out.bb
+  out:emit(("\\path (%s,%s) rectangle (%s,%s);"):format(K.fmt(b[1]), K.fmt(b[2]), K.fmt(b[3]), K.fmt(b[4])))
+end
 local function trees(q, out)
   local d = P.read(q)
   if not d then return out:node("red", { 0, 0 }, "??") end
@@ -162,9 +170,11 @@ local function trees(q, out)
   if q.kind == "tableau" then
     local F = { table.unpack(d.left) }
     if d.right then F[#F + 1] = neg(d.right) end
-    local ok, t = pcall(tableau, F)
+    local ok, t, events = pcall(tableau, F)
     if not ok then M.warn("logicTableau: " .. t) return out:node("red", { 0, 0 }, "??") end
     local numbers = K.bool(d.m.numbers, true)
+    local upto, count = M.upto(d.m, q, events)
+    if count ~= "" then out:emit(count) end
     local function dress(x, top)
       x.lines = {}
       for i, r in ipairs(x.rows) do
@@ -174,17 +184,19 @@ local function trees(q, out)
           s = "\\logictreeline{" .. r.number .. "}{" .. s .. "}{" .. (r.from or "") .. "}"
           w = w + 0.25 + (r.from and 0.45 or 0)
         end
-        x.lines[i] = { text = (not hide or top and not r.from) and s or nil, w = w }
+        x.lines[i] = { text = r.event <= upto and (not hide or top and not r.from) and s or nil, w = w }
       end
       if #x.lines == 0 then x.lines[1] = { w = 0.2 } end
+      x.late = (x.born or 0) > upto
+      local done = not hide and (x.event or x.born or 0) <= upto
       if x.closed then
         local s = numbers and table.concat(x.closed, ",") or ""
-        x.foot = { text = not hide and "\\logicclosed{" .. s .. "}" or nil, w = 0.4 + 0.15 * #s, style = "logic tree closed" }
+        x.foot = { text = done and "\\logicclosed{" .. s .. "}" or nil, w = 0.4 + 0.15 * #s, style = "logic tree closed" }
       elseif x.model then
         local T = {}
         for k in ipairs(d.names) do if x.model[k] ~= nil then T[#T + 1] = d.tex[k] .. "=" .. (x.model[k] and 1 or 0) end end
         local s = table.concat(T, ",\\,")
-        x.foot = { text = not hide and "\\logicopen{" .. s .. "}" or nil, w = 0.4 + 0.8 * width(s), style = "logic tree open" }
+        x.foot = { text = done and "\\logicopen{" .. s .. "}" or nil, w = 0.4 + 0.8 * width(s), style = "logic tree open" }
       end
       x.hide = hide
       for _, k in ipairs(x.kids or {}) do dress(k) end
@@ -193,6 +205,7 @@ local function trees(q, out)
     root = t
     place(root)
     draw(out, root, 0, 0, -1, "logic tree formula")
+    if count ~= "" then frame(out) end
   else
     local r = P.refute(d)
     if not r then return out:node("red", { 0, 0 }, "??") end
@@ -200,18 +213,24 @@ local function trees(q, out)
       M.warn("logicResolutionTree: Es gibt keinen Widerspruch, also keinen Baum")
       return out:node("red", { 0, 0 }, "??")
     end
+    local inputs = 0
+    for _, c in ipairs(r.rows) do if c.input then inputs = inputs + 1 end end
+    local upto, steps = M.upto(d.m, q, #r.rows - inputs)
+    if steps ~= "" then out:emit(steps) end
     local count = 0
     local function tree(c)
       count = count + 1
       if count > 200 then error("logicResolutionTree: mehr als 200 Knoten") end
       local s = P.clause(d, c)
-      local t = { lines = { { text = (not hide or c.input) and s or nil, w = width(s) + 0.2 } } }
+      local late = not c.input and c.number - inputs > upto
+      local t = { hide = late, lines = { { text = not late and (not hide or c.input) and s or nil, w = width(s) + 0.2 } } }
       if c[1] then t.kids = { tree(c[1]), tree(c[2]) } end
       return t
     end
     root = tree(r.root)
     place(root)
     draw(out, root, 0, 0, 1, "logic tree clause")
+    if steps ~= "" then frame(out) end
   end
 end
 local T = setmetatable({ tableau = tableau, split = split, place = place, draw = draw, width = width }, { __call = function(_, q, out) return trees(q, out) end })

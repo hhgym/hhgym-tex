@@ -33,7 +33,7 @@ local list = M.list
 local known = D.set("variables;names;steps;values;first;blank;solution;form;dont care;labels;numbers;zeros;groups;size;"
   .. "notation;symbols;colored;show;layout;implicit;index;simplified;rules;table;tblr;part;highlight;highlight columns;"
   .. "blocks;columns;gap;canonical;laws;gates;basis;negation;outputs;signals;subterms;fan in;clauses;"
-  .. "domain;rows;column label;row label;caption;description;fill;relations;variant;diagonal;lines;order;domains;layers;layer label;block label;wrap;gaps;seed")
+  .. "domain;rows;column label;row label;caption;description;fill;relations;variant;diagonal;lines;order;domains;layers;layer label;block label;wrap;gaps;seed;max;upto;sentences;type")
 function M.options(q, strict)
   local m, rest = D.split(q.opts or "", known)
   if strict and rest ~= "" and not q.quiet then warn("unbekannte Option: " .. rest) end
@@ -177,6 +177,16 @@ end
 -- ausgeblendet? (Arbeitsblatt oder Loesung)
 function M.hidden(m, q) return K.bool(m.blank, false) or (K.bool(m.solution, false) and not q.solutions) end
 
+-- Schrittweise zeigen: upto = Zahl der gezeigten Schritte (auch aus der Bibliothek animation).
+-- Ergebnis: Zahl (unendlich ohne upto) und Text, der die Zahl aller Schritte meldet
+function M.upto(m, q, total)
+  local k = m.upto or q.upto
+  if k == nil then return math.huge, "" end
+  k = tonumber(k)
+  if not k then warn("upto: eine Zahl ab 0") return math.huge, "" end
+  return math.floor(k + 0.5), "\\logicsteps{" .. total .. "}"
+end
+
 ------------------------------------------------------------------------
 -- 2. Wahrheitstabelle
 ------------------------------------------------------------------------
@@ -231,15 +241,17 @@ local function build(q, m)
   end
   local hide, p = M.hidden(m, q), "\\" .. q.prefix
   local top = m.first == "1"
+  local upto
+  upto, B.steps = M.upto(m, q, #cols)
   for k = 0, (1 << n) - 1 do
     local i = top and (1 << n) - 1 - k or k
     local c = L.code(i, n)
     local row = {}
     if K.bool(m.index, false) then row[1] = tostring(i) end
     for j = 1, n do row[#row + 1] = p .. "truth{" .. val[(c >> (j - 1)) & 1 == 1] .. "}" end
-    for _, s in ipairs(cols) do
+    for j, s in ipairs(cols) do
       local x = s.last and f[c] and "-" or val[s.t[c]]
-      row[#row + 1] = hide and "\\phantom{" .. x .. "}" or p .. (s.last and "result{" or "truth{") .. x .. "}"
+      row[#row + 1] = (hide or j > upto) and "\\phantom{" .. x .. "}" or p .. (s.last and "result{" or "truth{") .. x .. "}"
     end
     B.rows[k + 1], B.codes[k + 1] = row, c
   end
@@ -317,7 +329,7 @@ function M.table(q)
   local head, rows = cells(B.head), {}
   for i, r in ipairs(B.rows) do rows[i] = cells(r) end
   -- Marken fuer \logicdrawmark
-  local after = ""
+  local after = B.steps
   if next(B.mark) or next(B.markcol) then
     head = { table.unpack(head) }
     local ends = { [1] = "l", [#head] = "r" }
@@ -336,7 +348,7 @@ function M.table(q)
     for i = 1, #head do
       if B.markcol[i] then after = after .. "\\logicdrawmark{column}{l" .. i .. "}{r" .. i .. "}{l" .. i .. "}{z" .. #rows .. "}" end
     end
-    after = "\\logicmarks{" .. after .. "}"
+    after = B.steps .. "\\logicmarks{" .. after:sub(#B.steps + 1) .. "}"
   end
   local body = {}
   for i, r in ipairs(rows) do body[i] = join(r) end
@@ -385,23 +397,25 @@ function M.convert(q, m, a, names, tex, nota, sym)
 end
 -- Umformungen untereinander; steps = { {ast= | tex=, law=, text=, wrong=}, .. }
 function M.chain(q, m, first, steps, tex, nota, sym)
-  local T = { first }
+  local T, count = { first }, 0
   local laws = K.bool(m.laws, true)
   local hide = M.hidden(m, q)
   local sign = (type(sym) == "table" and sym.base or sym) == "logic" and "equiv" or "equal"
   local last = first
+  local upto = M.upto(m, q, 0)
   for _, s in ipairs(steps) do
     local x = s.tex or S.tex(s.ast, tex, nota, sym)
     if x ~= last or s.text then   -- was gleich aussieht, ist kein Schritt (etwa NAND ohne eigenes Zeichen)
       last = x
       local law = s.text or s.law and (W.names[q.language] or W.names.en)[s.law] or ""
       law = laws and " & " .. (law ~= "" and "\\logiclaw{" .. law .. "}" or "") or ""
-      if hide then x, law = "\\phantom{" .. x .. "}", law ~= "" and " &" or ""
+      count = count + 1
+      if hide or count > upto then x, law = "\\phantom{" .. x .. "}", law ~= "" and " &" or ""
       elseif s.wrong then x = "\\logicwrong{" .. x .. "}" end
-      T[#T + 1] = "\\logic" .. (s.wrong and not hide and "not" or "") .. sign .. " & " .. x .. law
+      T[#T + 1] = (count > upto and "\\phantom{\\logic" .. sign .. "}" or "\\logic" .. (s.wrong and not hide and "not" or "") .. sign) .. " & " .. x .. law
     end
   end
-  return "\\begin{array}{@{}r@{\\;}l" .. (laws and "@{\\qquad}l" or "") .. "@{}} & " .. table.concat(T, " \\\\[\\logicstepsep] ") .. "\\end{array}"
+  return select(2, M.upto(m, q, count)) .. "\\begin{array}{@{}r@{\\;}l" .. (laws and "@{\\qquad}l" or "") .. "@{}} & " .. table.concat(T, " \\\\[\\logicstepsep] ") .. "\\end{array}"
 end
 
 -- what = simple | canonical | plain

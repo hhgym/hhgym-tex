@@ -3,7 +3,7 @@
 --
 --   local Q = require('hhgym-predicates')
 --   ast, fehler = Q.parse("\\forall s \\exists k, k \\neq s: H(s,k)")
---        Quantor: { op = "forall"|"exists", v = Name, set = Text|nil, cond = ast|nil, Aussage }
+--        Quantor: { op = "forall"|"exists"|"unique", v = Name, set = Text|nil, cond = ast|nil, Aussage }
 --        { op = "atom", name =, args = {Name..} }, { op = "cmp", rel = "\\neq", Text, Text };
 --        Verknuepfungen wie in hhgym-expr. Ohne Doppelpunkt reicht ein Quantor nur bis zur
 --        naechsten Verknuepfung, mit Doppelpunkt so weit wie moeglich
@@ -14,6 +14,12 @@
 --   loesungen, k, sicher = Q.minimal(ast, name, domain, anzahl, zufall)
 --        Belegungen { [Q.key(n, {i,j,..})] = true } des Praedikats name mit moeglichst wenigen
 --        Tupeln, n = #Q.universe(domain), zweistellig also (i-1)*n+j; nil: nicht erfuellbar
+--        name = nil: alle Praedikate, Belegungen { ["P(1,2)"] = true } mit den Indizes
+--   Q.expand(ast)     \exists! x: P(x) als \exists x: (P(x) \land \forall y \neq x: \neg P(y))
+--   Q.bare(ast)       Quantor ohne Grundmenge und Bedingung, diese stehen dann in der Aussage
+--   Q.subst(ast, v, term), Q.free(ast) -> { [Name] = true }, Q.names(ast) alle Namen
+--   Q.code(ast)       Schluessel, gleich fuer Aussagen, die bis auf gebundene Namen uebereinstimmen
+--   domain.at[Name] = Index: Bedeutung freier Namen (Konstanten)
 --   domain: Liste von Namen. domain.of[Variable oder Menge] = Liste gibt einer Variablen einen
 --        eigenen Bereich. Indizes zaehlen in U, index = Q.universe(domain): erst domain, dann der Rest
 local Q = {}
@@ -24,7 +30,7 @@ local trim = K.trim
 ------------------------------------------------------------------------
 -- 1. Lesen
 ------------------------------------------------------------------------
-local quant = { { "\\forall", "forall" }, { "∀", "forall" }, { "forall", "forall" }, { "\\exists", "exists" }, { "∃", "exists" },
+local quant = { { "\\exists!", "unique" }, { "∃!", "unique" }, { "exists!", "unique" }, { "\\forall", "forall" }, { "∀", "forall" }, { "forall", "forall" }, { "\\exists", "exists" }, { "∃", "exists" },
   { "exists", "exists" }, { "\\nexists", "nexists" }, { "∄", "nexists" } }
 local comparisons = { { "\\neq", "\\neq" }, { "\\ne", "\\neq" }, { "\\not=", "\\neq" }, { "≠", "\\neq" }, { "!=", "\\neq" },
   { "\\leq", "\\leq" }, { "\\le", "\\leq" }, { "<=", "\\leq" }, { "≤", "\\leq" }, { "\\geq", "\\geq" }, { "\\ge", "\\geq" }, { ">=", "\\geq" }, { "≥", "\\geq" },
@@ -90,6 +96,7 @@ function Q.parse(s)
   end
   local function quantifier(kind)
     skip()
+    if kind == "exists" and s:sub(p, p) == "!" then kind = "unique"; p = p + 1; skip() end
     local v
     v, p = name(s, p)
     if not v then p = #s + 1; fail("Variable nach dem Quantor fehlt") end
@@ -188,16 +195,17 @@ end
 ------------------------------------------------------------------------
 -- 2. Setzen und verneinen
 ------------------------------------------------------------------------
-local function isquant(a) return a.op == "forall" or a.op == "exists" end
+local function isquant(a) return a.op == "forall" or a.op == "exists" or a.op == "unique" end
+Q.isquant = isquant
 local function compound(a) return a[2] ~= nil and a.op ~= "cmp" end
 local signs = S.symbols.logic
 function Q.tex(a)
   local o = a.op
   if isquant(a) then
-    local t = "\\" .. o .. " " .. a.v .. (a.set and " \\in " .. a.set or "")
+    local t = (o == "unique" and "\\exists! " or "\\" .. o .. " ") .. a.v .. (a.set and " \\in " .. a.set or "")
     if a.cond then
       local c = a.cond
-      if c.op == "cmp" and c[1] == a.v then t = t .. " " .. c.rel .. " " .. c[2] else t = t .. ",\\," .. Q.tex(c) end
+      if c.op == "cmp" and c[1] == a.v and not a.set then t = t .. " " .. c.rel .. " " .. c[2] else t = t .. ",\\," .. Q.tex(c) end
     end
     if isquant(a[1]) and (not a.cond or a.cond.op == "cmp") then return t .. "\\," .. Q.tex(a[1]) end
     return t .. "\\colon " .. Q.tex(a[1])
@@ -219,11 +227,124 @@ function Q.tex(a)
 end
 local function neg(x) return { op = "not", x } end
 local function copy(a, T) local r = {} for k, v in pairs(a) do r[k] = v end for k, v in pairs(T) do r[k] = v end return r end
+Q.copy = copy
+
+-- Namen in einem Term: f(name) ersetzt; Befehle wie \mathbb{N} und Funktionen f(..) bleiben
+local function rename(t, f)
+  local out, i = {}, 1
+  while i <= #t do
+    local w = t:match("^\\math%a+%s*%b{}", i) or t:match("^\\text%a*%s*%b{}", i)
+    if w then out[#out + 1] = w; i = i + #w
+    else
+      local n, j = name(t, i)
+      if n then
+        out[#out + 1] = t:match("^%s*%(", j) and n or f(n) or n
+        i = j
+      else out[#out + 1] = t:sub(i, i); i = i + 1 end
+    end
+  end
+  return table.concat(out)
+end
+-- alle Terme einer Aussage umformen (Kopie); Bindungen beachtet der Aufrufer
+local function terms(a, f)
+  if a.op == "atom" then
+    local T = {}
+    for i, x in ipairs(a.args) do T[i] = f(x) end
+    return copy(a, { args = T })
+  elseif a.op == "cmp" then return copy(a, { f(a[1]), f(a[2]) }) end
+end
+local function collect(a, bound, T, all)
+  terms(a, function(t) rename(t, function(n) if all or not bound[n] then T[n] = true end end) return t end)
+  if a.op == "atom" or a.op == "cmp" then return T end
+  if a.v then
+    if all then T[a.v] = true end
+    bound = setmetatable({ [a.v] = true }, { __index = bound })
+    if a.cond then collect(a.cond, bound, T, all) end
+  end
+  for i = 1, 2 do if a[i] then collect(a[i], bound, T, all) end end
+  return T
+end
+function Q.free(a) return collect(a, {}, {}) end
+function Q.names(a) return collect(a, {}, {}, true) end
+local function fresh(used, v)
+  for _, w in ipairs({ "y", "z", "u", "w", "x", "t" }) do if w ~= v and not used[w] then return w end end
+  local i = 1
+  while used[v .. "_" .. i] do i = i + 1 end
+  return v .. "_" .. i
+end
+function Q.subst(a, v, t)
+  local r = terms(a, function(x)
+    if x == v then return t end
+    return rename(x, function(n) if n == v then return t:find("[%+%-%*/]") and "(" .. t .. ")" or t end end)
+  end)
+  if r then return r end
+  if a.v then
+    if a.v == v then return a end
+    local inside = {}
+    rename(t, function(n) inside[n] = true end)
+    if inside[a.v] and Q.free(a)[v] then      -- gebundenen Namen aendern
+      local used = Q.names(a)
+      for n in pairs(inside) do used[n] = true end
+      local w = fresh(used, a.v)
+      a = copy(a, { v = w, cond = a.cond and Q.subst(a.cond, a.v, w), Q.subst(a[1], a.v, w) })
+    end
+    return copy(a, { cond = a.cond and Q.subst(a.cond, v, t), Q.subst(a[1], v, t) })
+  end
+  return copy(a, { a[1] and Q.subst(a[1], v, t), a[2] and Q.subst(a[2], v, t) })
+end
+-- Bedingung eines Quantors; nil: keine
+local function guard(a)
+  local c = a.set and { op = "cmp", rel = "\\in", a.v, a.set }
+  if c and a.cond then return { op = "and", c, a.cond } end
+  return c or a.cond
+end
+Q.guard = guard
+function Q.bare(a)
+  local c = isquant(a) and guard(a)
+  if not c then return a end
+  return { op = a.op, v = a.v, { op = a.op == "forall" and "imp" or "and", c, a[1] } }
+end
+function Q.expand(a)
+  if a.op ~= "unique" then return a end
+  local w = fresh(Q.names(a), a.v)
+  local differ = { op = "cmp", rel = "\\neq", w, a.v }
+  local c = a.cond and Q.subst(a.cond, a.v, w)
+  return { op = "exists", v = a.v, set = a.set, cond = a.cond,
+    { op = "and", a[1], { op = "forall", v = w, set = a.set, cond = c and { op = "and", c, differ } or differ, neg(Q.subst(a[1], a.v, w)) } } }
+end
+function Q.code(a, env, depth)
+  env, depth = env or {}, depth or 0
+  local o = a.op
+  if o == "set" then return tostring(a.i) end
+  local function term(t) return (rename(t, function(n) return env[n] end):gsub("%s", "")) end
+  if o == "atom" then
+    local T = {}
+    for i, x in ipairs(a.args) do T[i] = term(x) end
+    return a.name .. "(" .. table.concat(T, ",") .. ")"
+  elseif o == "cmp" then
+    local r, x, y = a.rel, term(a[1]), term(a[2])
+    if r == "\\neq" or r == "\\notin" or r == "\\nmid" then
+      return "not(" .. Q.code({ op = "cmp", rel = flipped[r], a[1], a[2] }, env, depth) .. ")"
+    end
+    if r == ">" or r == "\\geq" then r = r == ">" and "<" or "\\leq"; x, y = y, x end
+    if r == "=" and y < x then x, y = y, x end
+    return "[" .. x .. r .. y .. "]"
+  elseif isquant(a) then
+    a = Q.bare(a)
+    return o .. "[" .. Q.code(a[1], setmetatable({ [a.v] = "#" .. depth }, { __index = env }), depth + 1) .. "]"
+  end
+  if not a[1] then return o end
+  local x, y = Q.code(a[1], env, depth), a[2] and Q.code(a[2], env, depth)
+  if o == "rep" then o = "imp"; x, y = y, x elseif o == "xnor" then o = "iff" end
+  return o .. "(" .. x .. (y and "," .. y or "") .. ")"
+end
+
 -- eine Verneinung einen Schritt nach innen; nil: nicht moeglich
 local function inward(x)
   local o = x.op
   if o == "forall" then return copy(x, { op = "exists", neg(x[1]) }), "forall"
   elseif o == "exists" then return copy(x, { op = "forall", neg(x[1]) }), "exists"
+  elseif o == "unique" then return neg(Q.expand(x)), "unique"
   elseif o == "not" then return x[1], "double"
   elseif o == "and" then return { op = "or", neg(x[1]), neg(x[2]) }, "demorgan"
   elseif o == "or" then return { op = "and", neg(x[1]), neg(x[2]) }, "demorgan"
@@ -237,6 +358,7 @@ local function inward(x)
   elseif o == "empty" then return { op = "all" }, "constant"
   elseif o == "cmp" and flipped[x.rel] then return { op = "cmp", rel = flipped[x.rel], x[1], x[2] }, "cmp" end
 end
+Q.inward = inward
 local function push(a)
   if a.op == "not" then
     local r, law = inward(a[1])
@@ -300,7 +422,7 @@ end
 local function ground(a, domain, rel)
   local _, index = Q.universe(domain)
   local function value(x, env)
-    local i = env[x] or index[x]
+    local i = env[x] or domain.at and domain.at[x] or index[x]
     if not i then error("'" .. x .. "' ist weder gebunden noch ein Element des Bereichs", 0) end
     return i
   end
@@ -320,7 +442,8 @@ local function ground(a, domain, rel)
   local function pair(op, x, y) return join(op, { x, y }) end
   function go(x, env, yes)
     local o = x.op
-    if o == "forall" or o == "exists" then
+    if o == "unique" then return go(Q.expand(x), env, yes)
+    elseif o == "forall" or o == "exists" then
       local range = Q.range(domain, x)
       if not range then error("Grundmenge '" .. x.set .. "' laesst sich nicht auswerten; domains={" .. x.v .. "={..}} angeben", 0) end
       local all = (o == "forall") == yes
@@ -404,8 +527,8 @@ function Q.minimal(a, pred, domain, count, seed)
   local seenkeys = {}
   local ok, g = pcall(ground, a, domain, function(x, T, no)
     arity = arity or #T
-    if x.name ~= pred or #T ~= arity then error("nur ein Praedikat " .. pred .. " mit fester Stellenzahl ist moeglich", 0) end
-    local key = Q.key(n, T)
+    if pred and (x.name ~= pred or #T ~= arity) then error("nur ein Praedikat " .. pred .. " mit fester Stellenzahl ist moeglich", 0) end
+    local key = pred and Q.key(n, T) or x.name .. "(" .. table.concat(T, ",") .. ")"
     if not seenkeys[key] then seenkeys[key] = true; most = most + 1 end
     return { op = "lit", key = key, neg = no }
   end)
@@ -492,6 +615,112 @@ function Q.minimal(a, pred, domain, count, seed)
   local k = 0
   for _ in pairs(first[1]) do k = k + 1 end
   return first, k, false
+end
+
+------------------------------------------------------------------------
+-- 4. Schluesse: endliche Gegenbeispiele
+------------------------------------------------------------------------
+-- Grundmengen und x \in M als einstellige Praedikate schreiben
+local function relational(a)
+  if a.op == "atom" then return a end
+  if a.op == "cmp" then
+    if a.rel == "\\in" then return { op = "atom", name = a[2], args = { a[1] } }
+    elseif a.rel == "\\notin" then return neg({ op = "atom", name = a[2], args = { a[1] } }) end
+    return a
+  end
+  if a.op == "unique" then a = Q.expand(a) end
+  a = Q.bare(a)
+  return copy(a, { a[1] and relational(a[1]), a[2] and relational(a[2]) })
+end
+-- So viele Elemente genuegen, falls es ueberhaupt ein Modell gibt; nil: keine Schranke bekannt.
+-- Einstellige Praedikate ohne Gleichheit: 2^k. Kein \exists hinter einem \forall: Zahl der \exists
+-- und Konstanten
+local function enough(a, constants)
+  local preds, k, monadic = {}, 0, true
+  for _, x in ipairs(Q.atoms(a)) do
+    if #x.args > 1 then monadic = false end
+    if #x.args == 1 and not preds[x.name] then preds[x.name] = true; k = k + 1 end
+  end
+  local count, prefix = constants, true
+  local function walk(x, yes, inside)
+    local o = x.op
+    if o == "cmp" then monadic = false
+    elseif o == "forall" or o == "exists" then
+      local ex = (o == "exists") == yes
+      if ex then count = count + 1; if inside then prefix = false end end
+      walk(x[1], yes, inside or not ex)
+    elseif o == "not" then walk(x[1], not yes, inside)
+    elseif o == "imp" or o == "rep" then
+      walk(x[1], (o == "rep") == yes, inside); walk(x[2], (o == "imp") == yes, inside)
+    elseif o == "nand" or o == "nor" then walk(x[1], not yes, inside); walk(x[2], not yes, inside)
+    elseif x[2] then
+      if o ~= "and" and o ~= "or" then walk(x[1], not yes, inside); walk(x[2], not yes, inside) end
+      walk(x[1], yes, inside); walk(x[2], yes, inside)
+    end
+  end
+  walk(a, true, false)
+  local n = monadic and k <= 6 and 1 << k or nil
+  if prefix then n = math.min(n or math.huge, math.max(1, count)) end
+  return n
+end
+-- Folgt right aus den Aussagen left? Ergebnis: modell | nil, sicher, n; Modell = { n =, at = Konstanten,
+-- sets = { {name=, arity=, {i,..}, ..}, .. } }; nil und sicher = false: bis n Elemente nichts gefunden
+function Q.countermodel(left, right, most)
+  local a = neg(right)
+  for i = #left, 1, -1 do a = { op = "and", left[i], a } end
+  a = relational(a)
+  local C, arity, order = {}, {}, {}
+  for c in pairs(Q.free(a)) do C[#C + 1] = c end
+  table.sort(C)
+  for _, x in ipairs(Q.atoms(a)) do
+    if arity[x.name] and arity[x.name] ~= #x.args then return nil, "Praedikat " .. x.name .. " hat verschieden viele Stellen" end
+    if not arity[x.name] then arity[x.name] = #x.args; order[#order + 1] = x.name end
+  end
+  table.sort(order)
+  local need = enough(a, #C)
+  local limit = most or need and need <= 8 and need or 4
+  local sure = true
+  for n = 1, limit do
+    local D = { at = {} }
+    for i = 1, n do D[i] = "#" .. i end
+    local found, err
+    -- Konstanten: nur bis auf Umbenennen verschiedene Belegungen
+    local function assign(k, top)
+      if found or err then return end
+      if k > #C then
+        local L, e = Q.minimal(a, nil, D, 1, 1)
+        if L then found = { L[1], D.at }
+        elseif e == "Suche abgebrochen" then sure = false
+        elseif e then err = e end
+        return
+      end
+      for i = 1, math.min(n, top + 1) do
+        D.at[C[k]] = i
+        assign(k + 1, math.max(top, i))
+        if found then return end
+      end
+    end
+    assign(1, 0)
+    if err then return nil, err end
+    if found then
+      local M = { n = n, at = found[2], constants = C, sets = {} }
+      for i, p in ipairs(order) do
+        local T = { name = p, arity = arity[p] }
+        for key in pairs(found[1]) do
+          local w, l = key:match("^(.*)(%b())$")
+          if w == p then
+            local t = {}
+            for d in l:gmatch("%d+") do t[#t + 1] = tonumber(d) end
+            T[#T + 1] = t
+          end
+        end
+        table.sort(T, function(x, y) for j = 1, #x do if x[j] ~= y[j] then return x[j] < y[j] end end return false end)
+        M.sets[i] = T
+      end
+      return M, true, n
+    end
+  end
+  return nil, sure and need ~= nil and need <= limit, limit
 end
 
 return Q

@@ -1,4 +1,4 @@
-# tikz-logic 0.7
+# tikz-logic 0.8
 
 Aussagenlogik mit LaTeX und TikZ. Aus einem Ausdruck wie `(A \lor B) \to C` entstehen
 Wahrheitstabelle, kürzeste Form, Normalformen und Karnaugh-Tafel. Eigenständige
@@ -29,7 +29,7 @@ Neuentwicklung, angeregt durch truthtable und boolalg.
 - Bibliothek `proofs`: `\logicSteps` prüft eigene Umformungen und nennt das Gesetz,
   `\logicTableau` zeichnet Wahrheitsbäume, `\logicResolution` und `\logicResolutionTree`
   zeigen eine Widerlegung, `\logicProof` setzt natürliches Schließen nach Fitch und prüft
-  jede Zeile.
+  jede Zeile, auch indirekte Beweise, Widerspruchsbeweise und Beweise mit Quantoren.
 - Bibliothek `diagrams`: `\logicSyntaxTree`, `\logicDecisionTree` und
   `\logicDecisionDiagram` (reduziertes Entscheidungsdiagramm, auch mit der günstigsten
   Reihenfolge der Variablen).
@@ -37,10 +37,15 @@ Neuentwicklung, angeregt durch truthtable und boolalg.
   `\forall s \exists k: H(s,k)` eine Matrix mit möglichst wenigen Feldern, mit Beschreibung
   und als Arbeitsblatt; bei drei Variablen wie `G(s,k,g)` stehen die Matrizen nebeneinander
   oder räumlich übereinander, bei vier als Matrix aus Matrizen; `\logicNegation` verneint Quantoren Schritt für Schritt,
-  `\logicIfHolds` wertet über einem endlichen Bereich aus.
+  `\logicIfHolds` wertet über einem endlichen Bereich aus, `\logicCountermodel` sucht zu falschen
+  Schlüssen ein kleinstes Gegenbeispiel; auch `\exists!` für genau ein.
+- Bibliothek `sentences`: `\logicSentence` schreibt eine Aussage als deutschen oder englischen
+  Satz, `\logicMathProof` setzt direkte, indirekte und Widerspruchsbeweise in Sätzen.
 - Bibliothek `worksheet`: `\logicTask`, `\logicSolution` und `\logicSheet` schreiben
-  Zufallsaufgaben aus 16 Typen mit Lösungen, `\logicMatch` Bilder zum Zuordnen,
+  Zufallsaufgaben aus 22 Typen mit Lösungen, darunter Übersetzen und Logikrätsel, `\logicMatch` Bilder zum Zuordnen,
   `\logicRandom` zufällige Terme. Lückentabellen: `\logicTruthTable[gaps]`.
+- Bibliothek `animation`: `\logicFrames`, `\logicAnimate` und `\logicSlides` (beamer) zeigen
+  Wahrheitsbäume, Beweise, Quine-McCluskey, Signale und mehr Schritt für Schritt.
 
 ```latex
 \usepackage{booktabs}
@@ -54,7 +59,7 @@ Bibliothek `logic`, die dieses Paket lädt.
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`; danach reicht auch
 `pdflatex` ohne `-shell-escape`. Braucht `hhgym-base`; `booktabs`, `longtable` und
-`tabularray` lädt man bei Bedarf selbst.
+`tabularray` lädt man bei Bedarf selbst; `animation` lädt `animate`.
 
 Doku: `tikz-logic-doc-de.pdf` (deutsch) und `tikz-logic-doc-en.pdf` (englisch) mit
 gemeinsamem Inhalt in `tikz-logic-doc-body.tex`.

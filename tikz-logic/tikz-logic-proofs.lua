@@ -9,14 +9,15 @@ local K = require("hhgym-base")
 local S = require("hhgym-expr")
 local W = require("hhgym-laws")
 local L = require("hhgym-logic")
+local Q = require("hhgym-predicates")
 local M = require("tikz-logic")
 local warn, trim = M.warn, K.trim
 
 local word = {
   de = { premise = "Voraussetzung", negated = "Schluss verneint", from = "aus %d und %d", assume = "Annahme", copy = "Wiederholung",
-    raa = "Widerspruchsbeweis", lem = "$A \\lor \\neg A$", none = "keine neue Klausel, kein Widerspruch" },
+    raa = "Widerspruchsbeweis", cp = "indirekter Beweis", contra = "Kontraposition", fix = "beliebig", lem = "$A \\lor \\neg A$", none = "keine neue Klausel, kein Widerspruch" },
   en = { premise = "premise", negated = "negated conclusion", from = "from %d and %d", assume = "assumption", copy = "reiteration",
-    raa = "proof by contradiction", lem = "$A \\lor \\neg A$", none = "no new clause, no contradiction" },
+    raa = "proof by contradiction", cp = "indirect proof", contra = "contraposition", fix = "arbitrary", lem = "$A \\lor \\neg A$", none = "no new clause, no contradiction" },
 }
 P.word = word
 local function neg(x) return { op = "not", x } end
@@ -63,13 +64,15 @@ end
 -- 1. Eigene Umformungen
 ------------------------------------------------------------------------
 -- Zeilen "Ausdruck : Grund", getrennt durch \\
-local function lines(s)
+-- whole(e): e ist fuer sich eine Aussage, der Rest also ein Grund
+local function lines(s, whole)
   local T, i = {}, 1
   while true do
     local a, b = s:find("\\\\", i, true)
     local l = trim(s:sub(i, (a or 0) - 1))
     if l ~= "" then
       local e, r = l:match("^(.*):(.*)$")
+      if e and whole and not whole(e) then e, r = nil, nil end
       T[#T + 1] = { expr = trim(e or l), reason = r and trim(r) or nil }
     end
     if not a then return T end
@@ -242,7 +245,9 @@ function P.resolution(q)
   if not r then return "\\text{??}" end
   local w = word[q.language] or word.en
   local hide = M.hidden(d.m, q)
-  local T = {}
+  local T, inputs = {}, 0
+  for _, c in ipairs(r.rows) do if c.input then inputs = inputs + 1 end end
+  local upto, count = M.upto(d.m, q, #r.rows - inputs + (r.root and 0 or 1))
   for i, c in ipairs(r.rows) do
     local s, why = P.clause(d, c), nil
     if c.input then why = c.source == "negated" and w.negated or w.premise .. (d.n > 1 and " " .. c.source or "")
@@ -253,23 +258,18 @@ function P.resolution(q)
       why = w.from:format(math.min(x, y), math.max(x, y)) .. " ($" .. d.tex[v] .. "$)"
       if hide then s, why = "\\phantom{" .. s .. "}", "" end
     end
-    T[i] = i .. " & " .. s .. " & " .. (why ~= "" and "\\logicreason{" .. why .. "}" or "")
+    why = why ~= "" and "\\logicreason{" .. why .. "}" or ""
+    T[i] = i - inputs > upto and "\\phantom{" .. i .. "} & \\phantom{" .. s .. "} & \\phantom{" .. why .. "}" or i .. " & " .. s .. " & " .. why
   end
-  if not r.root and not hide then T[#T + 1] = " & \\multicolumn{2}{l@{}}{\\logicreason{" .. w.none .. "}}" end
-  return "\\begin{array}{@{}r@{\\quad}l@{\\qquad}l@{}}" .. table.concat(T, " \\\\[\\logicstepsep] ") .. "\\end{array}"
+  if not r.root and not hide then T[#T + 1] = " & \\multicolumn{2}{l@{}}{" .. (#r.rows - inputs + 1 > upto and "\\phantom" or "") .. "{\\logicreason{" .. w.none .. "}}}" end
+  return count .. "\\begin{array}{@{}r@{\\quad}l@{\\qquad}l@{}}" .. table.concat(T, " \\\\[\\logicstepsep] ") .. "\\end{array}"
 end
 
 ------------------------------------------------------------------------
 -- 3. Natuerliches Schliessen
 ------------------------------------------------------------------------
--- eindeutiger Schluessel einer Aussage; <- wird als -> gelesen
-local function key(a)
-  if a.op == "set" then return tostring(a.i) end
-  if not a[1] then return a.op end
-  if a.op == "rep" then return "imp(" .. key(a[2]) .. "," .. key(a[1]) .. ")" end
-  if a.op == "xnor" then return "iff(" .. key(a[1]) .. "," .. key(a[2]) .. ")" end
-  return a.op .. "(" .. key(a[1]) .. (a[2] and "," .. key(a[2]) or "") .. ")"
-end
+-- eindeutiger Schluessel einer Aussage, auch mit Quantoren; <- wird als -> gelesen
+local key = Q.code
 P.key = key
 local function norm(a)
   if a.op == "rep" then return { op = "imp", a[2], a[1] } end
@@ -279,6 +279,39 @@ end
 local bottom = { op = "empty" }
 local function same(a, b) return a ~= nil and b ~= nil and key(a) == key(b) end
 local function no(a, b) return same(a, neg(b)) end        -- a ist die Verneinung von b
+local function opposite(a, b) return no(a, b) or no(b, a) end
+
+-- Quantoren: Aussage body mit einem Term fuer v ergibt f? Zweites Ergebnis: der Term
+local function terms_of(a, T, seen)
+  local function add(t) t = trim(t); if not seen[t] then seen[t] = true; T[#T + 1] = t end end
+  if a.op == "atom" then for _, x in ipairs(a.args) do add(x) end
+  elseif a.op == "cmp" then add(a[1]); add(a[2]) end
+  if a.cond then terms_of(a.cond, T, seen) end
+  for i = 1, 2 do if type(a[i]) == "table" then terms_of(a[i], T, seen) end end
+  return T
+end
+-- pairs = { {Muster, Aussage}, .. }; good(t) prueft den Term
+local function instance(v, pairs, good)
+  local T, seen = {}, {}
+  for _, p in ipairs(pairs) do terms_of(p[2], T, seen); for n in next, Q.free(p[2]) do if not seen[n] then seen[n] = true; T[#T + 1] = n end end end
+  if #T == 0 then T[1] = v end
+  for _, t in ipairs(T) do
+    local ok = not good or good(t)
+    for _, p in ipairs(pairs) do ok = ok and key(Q.subst(p[1], v, t)) == key(p[2]) end
+    if ok then return true end
+  end
+  return false
+end
+-- offene Annahmen und Voraussetzungen der gerade geprueften Zeile (setzt P.check)
+local open = {}
+-- c ist ein Name, ueber den nichts vorausgesetzt ist
+local function arbitrary(c, ...)
+  if Q.name(c, 1) ~= c then return false end
+  for _, a in ipairs({ ... }) do if Q.free(a)[c] then return false end end
+  for _, a in ipairs(open) do if a.op == "fix" and a.v == c or a.op ~= "fix" and Q.free(a)[c] then return false end end
+  return true
+end
+local function quantified(a, op) return a.op == op and Q.bare(a) or nil end
 
 -- Regeln: { Name, Muster der Belege (l = Zeile, s = Teilbeweis), Pruefung, Anzeige }
 -- ein Teilbeweis hat die Annahme a und die letzte Aussage z
@@ -296,8 +329,57 @@ local rules = {
   { "mt", "ll", function(f, x, y) return x.op == "imp" and no(y, x[2]) and no(f, x[1]) end, "MT" },
   { "ds", "ll", function(f, x, y) return x.op == "or" and (no(y, x[1]) and same(f, x[2]) or no(y, x[2]) and same(f, x[1])) end, "DS" },
   { "impI", "s", function(f, s) return f.op == "imp" and same(f[1], s.a) and same(f[2], s.z) end, "$\\rightarrow$I" },
+  { "allI", "s", function(f, s)
+      if f.op ~= "forall" then return false end
+      if s.a.op == "fix" then
+        local b = Q.bare(f)
+        return arbitrary(s.a.v, f) and same(Q.subst(b[1], b.v, s.a.v), s.z)
+      end
+      local c = Q.guard(f)
+      return c ~= nil and instance(f.v, { { c, s.a }, { f[1], s.z } }, function(t) return arbitrary(t, f) end)
+    end, "$\\forall$I" },
+  { "exE", "ls", function(f, x, s)
+      x = quantified(x, "exists")
+      return x ~= nil and same(f, s.z) and s.a.op ~= "fix" and instance(x.v, { { x[1], s.a } }, function(t) return arbitrary(t, f, x) end)
+    end, "$\\exists$E" },
+  { "allE", "l", function(f, x) x = quantified(x, "forall"); return x ~= nil and instance(x.v, { { x[1], f } }) end, "$\\forall$E" },
+  { "allE", "ll", function(f, x, y)
+      local c = x.op == "forall" and Q.guard(x)
+      return c and instance(x.v, { { c, y }, { x[1], f } }) or false
+    end, "$\\forall$E" },
+  { "exI", "l", function(f, x) f = quantified(f, "exists"); return f ~= nil and instance(f.v, { { f[1], x } }) end, "$\\exists$I" },
+  { "exI", "ll", function(f, x, y)
+      if f.op ~= "exists" then return false end
+      local c = Q.guard(f) or f[1].op == "and" and f[1][1]
+      return c and instance(f.v, { { c, x }, { Q.guard(f) and f[1] or f[1][2], y } }) or false
+    end, "$\\exists$I" },
+  { "uniqueE", "l", function(f, x) return x.op == "unique" and same(f, Q.expand(x)) end, "$\\exists!$E" },
+  { "uniqueI", "l", function(f, x) return f.op == "unique" and same(x, Q.expand(f)) end, "$\\exists!$I" },
+  { "qn", "l", function(f, x)      -- Verneinung eines Quantors
+      local function step(p, q) return p.op == "not" and (p[1].op == "forall" or p[1].op == "exists") and same(Q.inward(p[1]), q) end
+      return step(x, f) or step(f, x)
+    end, "$\\neg\\forall\\exists$" },
+  { "eqI", "", function(f) return f.op == "cmp" and f.rel == "=" and same(f, { op = "cmp", rel = "=", f[1], f[1] }) end, "$=$I" },
+  { "eqE", "ll", function(f, x, y)
+      if x.op ~= "cmp" or x.rel ~= "=" then return false end
+      for i = 1, 2 do
+        local s, t = x[i], x[3 - i]
+        if Q.name(s, 1) == s and key(Q.subst(y, s, t)) == key(Q.subst(f, s, t)) then return true end
+      end
+      return false
+    end, "$=$E" },
+  { "allI", "l", function(f, x)      -- ohne Teilbeweis: der Name kommt in keiner offenen Annahme vor
+      if f.op ~= "forall" then return false end
+      local b = Q.bare(f)
+      return instance(b.v, { { b[1], x } }, function(t) return arbitrary(t, f) end)
+    end, "$\\forall$I" },
   { "notI", "s", function(f, s) return s.z.op == "empty" and no(f, s.a) end, "$\\neg$I" },
   { "raa", "s", function(f, s) return s.z.op == "empty" and no(s.a, f) end },
+  -- indirekter Beweis: aus nicht B folgt nicht A; Widerspruch: aus A und nicht B
+  { "cp", "s", function(f, s) return f.op == "imp" and opposite(s.a, f[2]) and opposite(s.z, f[1]) end },
+  { "raa", "s", function(f, s) return s.z.op == "empty" and f.op == "imp" and s.a.op == "and" and same(s.a[1], f[1]) and opposite(s.a[2], f[2]) end },
+  { "contra", "l", function(f, x) return f.op == "imp" and x.op == "imp"
+      and opposite(x[1], f[2]) and opposite(x[2], f[1]) end },
   { "iffI", "ss", function(f, s, t) return f.op == "iff" and same(f[1], s.a) and same(f[2], s.z) and same(f[2], t.a) and same(f[1], t.z) end, "$\\leftrightarrow$I" },
   { "iffI", "ll", function(f, x, y) return f.op == "iff" and x.op == "imp" and y.op == "imp" and same(f[1], x[1]) and same(f[2], x[2])
       and same(f[2], y[1]) and same(f[1], y[2]) end, "$\\leftrightarrow$I" },
@@ -308,9 +390,11 @@ P.rules = rules
 local synonyms = { voraussetzung = "premise", v = "premise", premise = "premise", ["prämisse"] = "premise",
   annahme = "assume", assumption = "assume", assume = "assume", a = "assume", wiederholung = "copy", copy = "copy", reiteration = "copy", r = "copy",
   mp = "impE", mt = "mt", ds = "ds", raa = "raa", ip = "raa", widerspruch = "raa", tnd = "lem", lem = "lem", exfalso = "botE", efq = "botE",
-  dne = "dnE", dni = "dnI" }
+  dne = "dnE", dni = "dnI", fix = "fix", beliebig = "fix", arbitrary = "fix", indirekt = "cp", indirect = "cp", indirekterbeweis = "cp",
+  widerspruchsbeweis = "raa", contradiction = "raa", kontraposition = "contra", contraposition = "contra", contrapositive = "contra" }
 local signs = { { "\\leftrightarrow", "iff" }, { "\\Leftrightarrow", "iff" }, { "<->", "iff" }, { "↔", "iff" }, { "\\rightarrow", "imp" }, { "\\Rightarrow", "imp" },
   { "\\to", "imp" }, { "->", "imp" }, { "→", "imp" }, { "\\land", "and" }, { "\\wedge", "and" }, { "∧", "and" }, { "\\lor", "or" }, { "\\vee", "or" }, { "∨", "or" },
+  { "\\forall", "all" }, { "∀", "all" }, { "\\exists!", "unique" }, { "∃!", "unique" }, { "\\exists", "ex" }, { "∃", "ex" }, { "=", "eq" },
   { "\\neg", "not" }, { "\\lnot", "not" }, { "¬", "not" }, { "!", "not" }, { "\\bot", "bot" }, { "⊥", "bot" } }
 for _, r in ipairs(rules) do synonyms[r[1]:lower()] = r[1] end
 -- Grund -> Regelname | nil, Belege { {von, bis} | {zeile}, .. }
@@ -349,26 +433,31 @@ function P.check(R)
   local function visible(p) local here = path(#stack) return p == here or here:sub(1, #p + 1) == p .. "/" or p == "" end
   for i, r in ipairs(R) do
     r.f = norm(r.ast)
+    if r.fix then r.f = { op = "fix", v = r.fix } end
     local name, refs = nil, {}
     if r.reason then name, refs = reason(r.reason) end
     r.name, r.given = name, refs
-    local opens = r.depth > #stack or name == "assume"
+    local opens = r.depth > #stack or name == "assume" or name == "fix"
     if r.depth > #stack + 1 then r.wrong = "ein Teilbeweis beginnt um mehr als eine Stufe tiefer" end
     if opens and r.depth == 0 then r.wrong = "eine Annahme steht in einem Teilbeweis (> davor)" end
     if opens and r.depth > 0 then
       close(r.depth - 1, i - 1)
       while #stack < r.depth do stack[#stack + 1] = { from = i } end
-      r.start, r.rule = true, "assume"
-      if name ~= nil and name ~= "assume" then r.wrong = "ein Teilbeweis beginnt mit einer Annahme" end
+      r.start, r.rule = true, r.fix and "fix" or "assume"
+      if name == "fix" and not r.fix then r.wrong = "fix braucht einen Namen" end
+      if name ~= nil and name ~= "assume" and name ~= "fix" then r.wrong = "ein Teilbeweis beginnt mit einer Annahme" end
     else
       close(r.depth, i - 1)
+      open = {}
+      for k = 1, i - 1 do if R[k].rule == "premise" then open[#open + 1] = R[k].f end end
+      for _, s in ipairs(stack) do open[#open + 1] = R[s.from].f end
       if name == "premise" then
         r.rule = "premise"
         if r.depth > 0 then r.wrong = "Voraussetzungen stehen nicht in einem Teilbeweis" end
       elseif name == false then r.wrong = "Regel '" .. r.reason .. "' unbekannt"
       elseif not r.wrong then
         local pool = { l = {}, s = {} }
-        for k = i - 1, 1, -1 do if visible(R[k].path) then table.insert(pool.l, { k }) end end
+        for k = i - 1, 1, -1 do if not R[k].fix and visible(R[k].path) then table.insert(pool.l, { k }) end end
         for k = #boxes, 1, -1 do local b = boxes[k]; if visible(b.path) then table.insert(pool.s, { b.from, b.to, box = b }) end end
         local given = #refs > 0 and refs or nil
         if given then
@@ -419,17 +508,39 @@ local function cite(name, refs)
   for _, x in ipairs(refs or {}) do N[#N + 1] = x[2] and x[1] .. "--" .. x[2] or tostring(x[1]) end
   return table.concat(N, ", ")
 end
+-- kommen Quantoren oder Praedikate P(x) vor?
+local function predicate(s)
+  for _, w in ipairs({ "\\forall", "\\exists", "∀", "∃" }) do if s:find(w, 1, true) then return true end end
+  for i, w in s:gmatch("()(%a[%w_']*)%(") do
+    if not S.ops[w] and s:sub(i - 1, i - 1) ~= "\\" and not s:sub(1, i - 1):match("\\%a+$") then return true end
+  end
+  return false
+end
+P.predicate = predicate
 function P.proof(q)
   local m = M.options(q, true)
-  local R, E = lines(q.expr), {}
+  local first = predicate(q.expr)
+  -- der Doppelpunkt nach einem Quantor trennt keinen Grund ab
+  local R, E = lines(q.expr, first and function(e) return Q.parse((e:gsub("^[>%s]*", ""))) ~= nil end), {}
   for i, r in ipairs(R) do
     local marks, e = r.expr:match("^([>%s]*)(.*)$")
     r.depth = select(2, marks:gsub(">", ""))
     r.expr, E[i] = e, e
   end
   if #R == 0 then warn("logicProof: keine Zeile angegeben") return "\\text{??}" end
-  local names = M.variables(m, E)
-  for _, r in ipairs(R) do r.ast = parse(r.expr, names, m); if not r.ast then return "\\text{??}" end end
+  local names = first and {} or M.variables(m, E)
+  local depth = 0
+  for _, r in ipairs(R) do
+    if first then
+      local err
+      r.ast, err = Q.parse(r.expr)
+      if not r.ast then warn("Aussage '" .. r.expr .. "': " .. err) return "\\text{??}" end
+      -- ein Teilbeweis, der mit einem kleinen Buchstaben beginnt, fuehrt einen beliebigen Namen ein
+      local why = r.reason and reason(r.reason)
+      if r.ast.op == "atom" and #r.ast.args == 0 and (why == "fix" or not r.reason and r.depth > depth and r.expr:match("^[%l\\]")) then r.fix = r.ast.name end
+      depth = r.depth
+    else r.ast = parse(r.expr, names, m); if not r.ast then return "\\text{??}" end end
+  end
   local tex = M.shown(m, names)
   local nota, sym = P.look(m, q, q.expr)
   if not P.check(R) then warn("logicProof: Der Beweis endet in einem Teilbeweis") end
@@ -438,8 +549,9 @@ function P.proof(q)
   local premises = 0
   while R[premises + 1] and R[premises + 1].rule == "premise" do premises = premises + 1 end
   local T = {}
+  local upto, count = M.upto(m, q, #R - premises)
   for i, r in ipairs(R) do
-    local f = S.tex(r.ast, tex, nota, sym)
+    local f = first and Q.tex(r.ast) or S.tex(r.ast, tex, nota, sym)
     local why
     if r.wrong then
       warn("logicProof, Zeile " .. i .. ": " .. r.wrong)
@@ -448,13 +560,14 @@ function P.proof(q)
       for _, rule in ipairs(rules) do if rule[1] == r.name then why = rule[4] or why end end
       why = "\\logicwrong{\\text{\\small " .. cite(why, r.given) .. " ?}}"
     else why = "\\logicreason{" .. cite(r.show or w[r.rule], r.refs) .. "}" end
-    if hide and r.rule ~= "premise" and r.rule ~= "assume" then why = "" end
+    if hide and r.rule ~= "premise" and r.rule ~= "assume" and r.rule ~= "fix" then why = "" end
     if r.start or i == premises then f = "\\logicassumed{" .. f .. "}" end
     local bars = {}
     for d = 0, r.depth do bars[#bars + 1] = "\\logicbar{" .. ((r.start and d == r.depth) and 1 or 0) .. "}" end
-    T[i] = i .. " & " .. table.concat(bars) .. f .. " & " .. why
+    f = table.concat(bars) .. f
+    T[i] = i - premises > upto and "\\phantom{" .. i .. "} & \\phantom{" .. f .. "} & \\phantom{" .. why .. "}" or i .. " & " .. f .. " & " .. why
   end
-  return "\\begin{array}{@{}r@{\\quad}l@{\\qquad}l@{}}" .. table.concat(T, " \\\\ ") .. "\\end{array}"
+  return count .. "\\begin{array}{@{}r@{\\quad}l@{\\qquad}l@{}}" .. table.concat(T, " \\\\ ") .. "\\end{array}"
 end
 
 return P

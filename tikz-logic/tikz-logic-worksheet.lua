@@ -11,6 +11,7 @@ local W = require("hhgym-worksheet")
 local laws = require("hhgym-laws").names
 local M = require("tikz-logic")
 local P = require("tikz-logic-predicates")
+local N = require("tikz-logic-sentences")
 local warn = M.warn
 local X = {}
 
@@ -321,12 +322,209 @@ function tasks.negate(r, en, m, q)
     nil, { word(en and "negation" or "Verneinung", inline(P.negation(ask(q, { expr = e }))), "14em") }
 end
 
-local B = W.new{ stem = "logic", package = "tikz-logic", tasks = tasks, warn = warn, keys = "expr",
+-- Schluesse mit Quantoren, gueltige und Fehlschluesse
+local quantified = {
+  { "\\forall x: (P(x) \\to Q(x)), P(s)", "Q(s)" }, { "\\forall x: (P(x) \\to Q(x)), Q(s)", "P(s)" },
+  { "\\forall x: (P(x) \\to Q(x)), \\neg Q(s)", "\\neg P(s)" }, { "\\forall x: (P(x) \\to Q(x)), \\exists x: P(x)", "\\exists x: Q(x)" },
+  { "\\forall x: (P(x) \\to Q(x)), \\exists x: Q(x)", "\\exists x: P(x)" }, { "\\forall x: P(x)", "\\neg \\exists x: \\neg P(x)" },
+  { "\\exists x: P(x), \\exists x: Q(x)", "\\exists x: (P(x) \\land Q(x))" }, { "\\exists x: (P(x) \\land Q(x))", "(\\exists x: P(x)) \\land (\\exists x: Q(x))" },
+  { "\\forall x: (P(x) \\lor Q(x))", "(\\forall x: P(x)) \\lor (\\forall x: Q(x))" }, { "\\forall x: (P(x) \\land Q(x))", "(\\forall x: P(x)) \\land (\\forall x: Q(x))" },
+  { "\\exists y \\forall x: R(x,y)", "\\forall x \\exists y: R(x,y)" }, { "\\forall x \\exists y: R(x,y)", "\\exists y \\forall x: R(x,y)" },
+  { "\\exists! x: P(x)", "\\exists x: P(x)" }, { "\\exists x: P(x)", "\\exists! x: P(x)" },
+}
+X.quantified = quantified
+function tasks.argument(r, en, m, q)
+  local e, yes
+  for _ = 1, 60 do
+    e = r.pick(quantified)
+    yes = P.valid(ask(q, { expr = e[1] .. " \\vdash " .. e[2] })) == "1"
+    if r.case == nil or (r.case == "true") == yes then break end
+  end
+  local L = {}
+  for i, x in ipairs(K.splittop(e[1])) do L[i] = inline(P.formula(ask(q, { expr = K.trim(x) }))) end
+  local answer = yes and (en and "yes" or "ja")
+    or (en and "no, for example " or "nein, etwa bei ") .. inline(P.countermodel(ask(q, { expr = e[1] .. " \\vdash " .. e[2] })))
+  return (en and "Does $%s$ follow from %s? If not, give a counterexample with a domain $D$."
+    or "Folgt $%s$ aus %s? Gib sonst ein Gegenbeispiel mit einer Grundmenge $D$ an."):format(P.formula(ask(q, { expr = e[2] })), table.concat(L, en and " and " or " und ")),
+    nil, { word(en and "Answer" or "Antwort", answer, "20em") }
+end
+
+------------------------------------------------------------------------
+-- 4. Saetze und Raetsel
+------------------------------------------------------------------------
+local scenes = {
+  de = { "A=es *regnet*, B=die Straße *ist* nass, C=Anna *hat* einen Schirm",
+    "A=die Sonne *scheint*, B=Ben *ist* im Freibad, C=das Eis *ist* ausverkauft",
+    "A=der Akku *ist* leer, B=das Handy *klingelt*, C=Mia *kommt* zu spät",
+    "A=die Ampel *ist* rot, B=das Auto *hält*, C=die Straße *ist* frei" },
+  en = { "A=it *is* raining, B=the street *is* wet, C=Anna *has* an umbrella / Anna *has* no umbrella",
+    "A=the sun *is* shining, B=Ben *is* at the pool, C=the ice cream *is* sold out",
+    "A=the battery *is* empty, B=the phone *is* ringing, C=Mia *is* late",
+    "A=the traffic light *is* red, B=the car *is* waiting, C=the road *is* clear" },
+}
+X.scenes = scenes
+local forms = { "A \\to B", "A \\to \\neg B", "\\neg A \\to B", "\\neg A \\to \\neg B", "A \\leftrightarrow B", "A \\land \\neg B", "A \\lor B", "\\neg (A \\lor B)",
+  "\\neg (A \\land B)", "(A \\land B) \\to C", "(A \\lor B) \\to C", "A \\to (B \\lor C)", "A \\to (B \\land \\neg C)", "(A \\land \\neg B) \\to C", "A \\oplus B" }
+X.forms = forms
+-- Aussage, Saetze und die Liste der Bedeutungen
+local function wording(r, en, m, q, list)
+  local own = m.expr and m.expr ~= true
+  local e = own and K.stripbraces(m.expr) or r.pick(list or forms)
+  local given = type(m.sentences) == "string" and K.stripbraces(m.sentences) or r.pick(scenes[en and "en" or "de"])
+  local names = M.variables({}, { e })
+  local opts = "sentences={" .. given .. "}"
+  local function say(x, variant)
+    return N.sentence(ask(q, { expr = x, inline = true, opts = opts .. ",variables={" .. table.concat(names, ",") .. "}" .. (variant and ",variant=" .. variant or ""), quiet = true }))
+  end
+  local L = {}
+  for i, x in ipairs(names) do L[i] = "$" .. x .. "$: " .. N.capital(say(x)) end
+  return e, say, table.concat(L, ", ") .. ".", names
+end
+local function quoted(en, s)
+  s = en and s:gsub("“", "‘"):gsub("”", "’") or not en and s:gsub("“", "‘"):gsub("„", "‚") or s      -- Zitat im Zitat
+  return (en and "“" or "„") .. N.capital(s) .. "." .. (en and "”" or "“")
+end
+function tasks.translate(r, en, m, q)
+  local e, say, meaning = wording(r, en, m, q)
+  local variant = e:find("\\to") and r.int(1, 6) or r.int(1, 2)
+  return meaning .. (en and " Write as a formula: " or " Schreibe als Formel: ") .. quoted(en, say(e, variant)),
+    nil, { word(en and "formula" or "Formel", inline(tex(q, e)), "12em") }
+end
+function tasks.verbalize(r, en, m, q)
+  local e, say, meaning = wording(r, en, m, q)
+  return meaning .. (en and " Write $%s$ as a sentence." or " Schreibe $%s$ als Satz."):format(tex(q, e)),
+    nil, { word(en and "for example" or "zum Beispiel", quoted(en, say(e)), "24em") }
+end
+function tasks.contraposition(r, en, m, q)
+  local e, say = wording(r, en, m, q, { "A \\to B", "A \\to \\neg B", "\\neg A \\to B", "\\neg A \\to \\neg B" })
+  local x, y = e:match("^(.-)%s*\\to%s*(.-)$")
+  if not x then warn("contraposition braucht eine Aussage A \\to B") return end
+  local function no(s) s = K.trim(s) return s:match("^\\neg%s+(%a)$") or (s:match("^%a$") and "\\neg " .. s or "\\neg (" .. s .. ")") end
+  return (en and "Give the converse, the contrapositive and the negation of the sentence " or "Gib die Umkehrung, die Kontraposition und die Verneinung an: ") .. quoted(en, say(e))
+    .. (en and " Which of them is equivalent to it?" or " Was davon ist gleichwertig?"),
+    nil, { word(en and "converse" or "Umkehrung", quoted(en, say("(" .. y .. ") \\to (" .. x .. ")")), "24em"),
+      word(en and "contrapositive (equivalent)" or "Kontraposition (gleichwertig)", quoted(en, say("(" .. no(y) .. ") \\to (" .. no(x) .. ")")), "24em"),
+      word(en and "negation" or "Verneinung", quoted(en, say("(" .. x .. ") \\land (" .. no(y) .. ")")), "24em") }
+end
+
+-- Ritter und Schurken: genau eine Loesung; case = Zahl der Personen
+function X.island(r, n)
+  local names = letters(n)
+  local function claims(i)
+    local T, o = {}, {}
+    for j, x in ipairs(names) do if j ~= i then o[#o + 1] = x end end
+    local function add(e, de, en) T[#T + 1] = { e, de, en } end
+    for _, x in ipairs(o) do
+      add(x, x .. " ist ein Ritter.", x .. " is a knight.")
+      add("\\neg " .. x, x .. " ist ein Schurke.", x .. " is a knave.")
+      add("\\neg (" .. names[i] .. " \\oplus " .. x .. ")", x .. " und ich sind von der gleichen Art.", x .. " and I are of the same kind.")
+      add(names[i] .. " \\oplus " .. x, x .. " und ich sind von verschiedener Art.", x .. " and I are of different kinds.")
+      add("\\neg " .. names[i] .. " \\land \\neg " .. x, x .. " und ich sind beide Schurken.", x .. " and I are both knaves.")
+      add("\\neg " .. names[i] .. " \\lor \\neg " .. x, "Mindestens einer von uns beiden, " .. x .. " oder ich, ist ein Schurke.", "At least one of the two of us, " .. x .. " or I, is a knave.")
+    end
+    if n == 3 then
+      local x, y = o[1], o[2]
+      add(x .. " \\land " .. y, x .. " und " .. y .. " sind beide Ritter.", x .. " and " .. y .. " are both knights.")
+      add("\\neg " .. x .. " \\land \\neg " .. y, x .. " und " .. y .. " sind beide Schurken.", x .. " and " .. y .. " are both knaves.")
+      add(x .. " \\oplus " .. y, "Genau einer von " .. x .. " und " .. y .. " ist ein Ritter.", "Exactly one of " .. x .. " and " .. y .. " is a knight.")
+      add(x .. " \\to \\neg " .. y, "Wenn " .. x .. " ein Ritter ist, dann ist " .. y .. " ein Schurke.", "If " .. x .. " is a knight, then " .. y .. " is a knave.")
+    end
+    return T
+  end
+  for _ = 1, 500 do
+    local C, F, seen = {}, {}, {}
+    local dull = false
+    for i, x in ipairs(names) do
+      C[i] = r.pick(claims(i))
+      dull = dull or seen[C[i][2]]
+      seen[C[i][2]] = true
+      F[i] = x .. " \\leftrightarrow (" .. C[i][1] .. ")"
+    end
+    local all = "(" .. table.concat(F, ") \\land (") .. ")"
+    local t, hit = codes(all, names), nil
+    for c = 0, (1 << n) - 1 do if t[c] then hit = hit and -1 or c end end
+    if hit and hit >= 0 and not dull then return { names = names, claims = C, formulas = F, all = all, answer = hit } end
+  end
+end
+function tasks.knights(r, en, m, q)
+  local n = tonumber(r.case) or r.int(2, 3)
+  if n ~= 2 and n ~= 3 then warn("case=" .. tostring(r.case) .. ": 2 oder 3 Personen"); n = 3 end
+  local I = X.island(r, n)
+  local T, A = {}, {}
+  for i, x in ipairs(I.names) do
+    T[i] = x .. (en and " says: “" or " sagt: „") .. I.claims[i][en and 3 or 2] .. (en and "”" or "“")
+    A[i] = x .. ((I.answer >> (i - 1)) & 1 == 1 and (en and " is a knight" or " ist ein Ritter") or (en and " is a knave" or " ist ein Schurke"))
+  end
+  return (en and "Knights always tell the truth, knaves always lie. " or "Ritter sagen immer die Wahrheit, Schurken lügen immer. ") .. table.concat(T, " ")
+    .. (en and " Who is what?" or " Wer ist was?"),
+    "\\hhgymIfSolutions{\\logicTruthTable[highlight={" .. I.all .. "}]{" .. table.concat(I.formulas, ", ") .. "}}{}",
+    { picture = true, word(en and "Answer" or "Antwort", table.concat(A, ", "), "18em") }
+end
+
+-- Wer war es? Genau eine Person war es, genau k Aussagen sind wahr; case = Zahl der Personen
+local people = { "Anna", "Ben", "Clara", "David", "Emma" }
+function X.suspects(r, n)
+  local names = {}
+  for i = 1, n do names[i] = people[i] end
+  for _ = 1, 500 do
+    local C, seen, dull = {}, {}, false
+    local k = r.int(0, 1) == 1 and 1 or n - 1
+    for i = 1, n do
+      local o = {}
+      for j = 1, n do if j ~= i then o[#o + 1] = j end end
+      r.shuffle(o)
+      local a, b = o[1], o[2]
+      local x, y = names[a], names[b]
+      local kind = r.int(1, 4)
+      local id
+      if kind == 1 then C[i] = { function(c) return c ~= i end, "Ich war es nicht.", "It wasn't me." }; id = "n" .. i
+      elseif kind == 2 then C[i] = { function(c) return c == a end, x .. " war es.", "It was " .. x .. "." }; id = "y" .. a
+      elseif kind == 3 then C[i] = { function(c) return c ~= a end, x .. " war es nicht.", "It wasn't " .. x .. "." }; id = "n" .. a
+      else C[i] = { function(c) return c == a or c == b end, x .. " oder " .. y .. " war es.", "It was " .. x .. " or " .. y .. "." }; id = "o" .. math.min(a, b) .. math.max(a, b) end
+      dull = dull or seen[id]
+      seen[id] = true
+    end
+    local hit
+    local V = {}
+    for c = 1, n do
+      V[c] = { sum = 0 }
+      for i = 1, n do V[c][i] = C[i][1](c); if V[c][i] then V[c].sum = V[c].sum + 1 end end
+      if V[c].sum == k then hit = hit and -1 or c end
+    end
+    if hit and hit > 0 and not dull then return { names = names, claims = C, values = V, count = k, answer = hit } end
+  end
+end
+function tasks.culprit(r, en, m, q)
+  local n = tonumber(r.case) or r.int(3, 4)
+  if n < 3 or n > 5 then warn("case=" .. tostring(r.case) .. ": 3 bis 5 Personen"); n = 4 end
+  local I = X.suspects(r, n)
+  local T, H, R = {}, {}, {}
+  for i, x in ipairs(I.names) do
+    T[i] = x .. (en and " says: “" or " sagt: „") .. I.claims[i][en and 3 or 2] .. (en and "”" or "“")
+    H[i] = "\\text{" .. x .. "}"
+  end
+  local function value(s, c) return "\\hhgymIfSolutions{\\logicgapvalue{" .. (c == I.answer and "\\mathbf{" .. s .. "}" or s) .. "}}{\\phantom{" .. s .. "}}" end
+  for c = 1, n do
+    local L = { H[c] }
+    for i = 1, n do L[i + 1] = value(I.values[c][i] and "1" or "0", c) end
+    L[n + 2] = value(tostring(I.values[c].sum), c)
+    R[c] = table.concat(L, " & ")
+  end
+  local list = table.concat(I.names, ", "):gsub(", ([^,]*)$", (en and " or " or " oder ") .. "%1")
+  local count = I.count == 1 and (en and "Exactly one statement is true." or "Genau eine Aussage ist wahr.") or (en and "Exactly one statement is false." or "Genau eine Aussage ist falsch.")
+  return (en and "Exactly one person broke the window: " or "Genau eine Person hat die Scheibe zerbrochen: ") .. list .. ". " .. table.concat(T, " ") .. " " .. count
+    .. (en and " Who was it? For every culprit, enter which statements would be true." or " Wer war es? Trage für jeden möglichen Täter ein, welche Aussagen wahr wären."),
+    "$\\begin{array}{l|" .. ("c"):rep(n) .. "|c} \\text{" .. (en and "culprit" or "Täter") .. "} & " .. table.concat(H, " & ") .. " & \\text{" .. (en and "true" or "wahr") .. "} \\\\ \\hline "
+      .. table.concat(R, " \\\\ ") .. "\\end{array}$",
+    { picture = true, word(en and "Answer" or "Antwort", I.names[I.answer] .. (en and "" or " war es"), "8em") }
+end
+
+local B = W.new{ stem = "logic", package = "tikz-logic", tasks = tasks, warn = warn, keys = "expr;sentences",
   color = "logicsolutioncolor", blank = "\\logicgap", separator = ";\\enspace " }
 X.tasks, X.make = tasks, B.make
 
 ------------------------------------------------------------------------
--- 4. Befehle
+-- 5. Befehle
 ------------------------------------------------------------------------
 -- \logicRandom: Term als LaTeX
 local K_random = D.set("variables;size;ops;negations;seed;any")

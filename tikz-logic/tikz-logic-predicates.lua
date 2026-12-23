@@ -2,6 +2,8 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- negation(q), formula(q): Mathematik ohne $; holds(q): "1" | "0" | "-1"
+-- valid(q): Schluss "A, B \vdash C": "1" gilt | "0" Gegenbeispiel | "-2" offen | "-1" Fehler
+-- countermodel(q): Gegenbeispiel als Mathematik ohne $
 -- P.describe(f, sprache): Aussehen einer Matrix in Worten; f(rel, n) wertet die Aussage aus
 local P = {}
 local K = require("hhgym-base")
@@ -11,8 +13,8 @@ local M = require("tikz-logic")
 local warn = M.warn
 
 local laws = {
-  de = { forall = "Allaussage verneinen", exists = "Existenzaussage verneinen", cmp = "Vergleich umkehren" },
-  en = { forall = "negate the universal quantifier", exists = "negate the existential quantifier", cmp = "reverse the comparison" },
+  de = { forall = "Allaussage verneinen", exists = "Existenzaussage verneinen", cmp = "Vergleich umkehren", unique = "genau ein ausschreiben" },
+  en = { forall = "negate the universal quantifier", exists = "negate the existential quantifier", cmp = "reverse the comparison", unique = "write out exactly one" },
 }
 function P.parse(s)
   local a, err = Q.parse(s)
@@ -83,6 +85,59 @@ function P.holds(q)
   local r, err = Q.holds(a, D, rel)
   if r == nil then warn("Aussage '" .. q.expr .. "': " .. err) return "-1" end
   return r and "1" or "0"
+end
+
+-- Schluss "A, B \vdash C"; ohne \vdash: gilt die Aussage immer?
+function P.search(s, most)
+  local i, j = s:find("\\vdash%f[%A]")
+  if not i then i, j = s:find("⊢", 1, true) end
+  if not i then i, j = s:find("|-", 1, true) end
+  local left, right = {}, P.parse(K.trim(i and s:sub(j + 1) or s))
+  if not right then return nil, "" end
+  -- Kommas nach einem Quantor (\forall x, x \neq y: ..) trennen keine Aussagen
+  local part
+  for _, e in ipairs(i and K.splittop(s:sub(1, i - 1)) or {}) do
+    part = part and part .. "," .. e or e
+    if Q.parse(part) then left[#left + 1] = Q.parse(part); part = nil end
+  end
+  if part and K.trim(part) ~= "" then P.parse(part) return nil, "" end
+  return Q.countermodel(left, right, most)
+end
+local function limit(m)
+  local n = tonumber(m.max)
+  if m.max and (not n or n < 1 or n > 8) then warn("max: 1 bis 8 Elemente") return end
+  return n and math.floor(n)
+end
+function P.valid(q)
+  local M, sure, n = P.search(q.expr, limit(M.options(q, true)))
+  if M then return "0" end
+  if type(sure) == "string" then if sure ~= "" then warn("Schluss '" .. q.expr .. "': " .. sure) end return "-1" end
+  if sure then return "1" end
+  warn("Schluss '" .. q.expr .. "': kein Gegenbeispiel mit hoechstens " .. n .. " Elementen, aber kein Beweis")
+  return "-2"
+end
+function P.countermodel(q)
+  local m = M.options(q, true)
+  local C, sure, n = P.search(q.expr, limit(m))
+  if not C then
+    if type(sure) == "string" then if sure ~= "" then warn("Schluss '" .. q.expr .. "': " .. sure) end return "\\text{??}" end
+    return sure and "\\text{\\logicnone}" or "\\text{\\logicnonewithin{" .. n .. "}}"
+  end
+  local E, T = M.list(m.domain), {}
+  for i = 1, C.n do T[i] = E[i] or tostring(i); E[i] = T[i] end
+  local R = { "D=\\{" .. table.concat(T, ",") .. "\\}" }
+  for _, c in ipairs(C.constants) do R[#R + 1] = c .. "=" .. E[C.at[c]] end
+  for _, s in ipairs(C.sets) do
+    local X = {}
+    for i, t in ipairs(s) do
+      local Y = {}
+      for k, x in ipairs(t) do Y[k] = E[x] end
+      X[i] = s.arity == 1 and Y[1] or "(" .. table.concat(Y, ",") .. ")"
+    end
+    if s.arity == 0 then R[#R + 1] = s.name .. "=" .. (#s > 0 and 1 or 0)
+    else R[#R + 1] = s.name .. "=" .. (#X > 0 and "\\{" .. table.concat(X, ",") .. "\\}" or "\\emptyset") end
+  end
+  return table.concat(R, ",\\;")
 end
 
 ------------------------------------------------------------------------

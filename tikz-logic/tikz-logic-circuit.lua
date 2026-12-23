@@ -482,8 +482,21 @@ local function draw(q, out, M)
   local N = C.N
   local G = arrange(N, outs, { gap = subterms and 0.45 or 0.25, bubble = bubble })
   local hide = M.hidden(m, q)
+  -- Signale laufen Stufe um Stufe durch die Gatter
+  local level, depth = {}, 0
+  for k = 1, G.last do for _, t in ipairs(G.layers[k]) do
+    if t.kind == "gate" then
+      local x = 0
+      for _, p in ipairs(t.pins) do x = max(x, level[p.net] or 0) end
+      level[t.net] = x + 1
+      depth = max(depth, x + 1)
+    end
+  end end
+  local upto, count = M.upto(m, q, value and depth or 0)
+  if value and count ~= "" then out:emit(count) end
+  local function known(net) return (level[net] or 0) <= upto end
   local function look(kind, net, neg)
-    if not value then return "logic " .. kind end
+    if not value or not known(net) then return "logic " .. kind end
     return "logic " .. kind .. ",logic " .. kind .. (value[net] ~= (neg or false) and " on" or " off")
   end
 
@@ -594,7 +607,7 @@ local function draw(q, out, M)
   -- erst 0, dann 1, damit hervorgehobene Leitungen oben liegen
   for pass = 0, 1 do
     for _, w in ipairs(wires) do
-      if (value and value[w[1]] and 1 or 0) == pass then out:line(look("wire", w[1]), { w[2], w[3] }, { w[4], w[5] }) end
+      if (value and value[w[1]] and known(w[1]) and 1 or 0) == pass then out:line(look("wire", w[1]), { w[2], w[3] }, { w[4], w[5] }) end
     end
   end
   for _, d in ipairs(dots) do out:emit(("\\path[%s] (%s,%s) circle[radius=0.045];"):format(look("junction", d[1]), fmt(d[2]), fmt(d[3]))) end
@@ -610,7 +623,7 @@ local function draw(q, out, M)
       local t = s[2]
       local name = labels[t.index] or (#outs == 1 and "f" or "f_{" .. t.index .. "}")
       name = name:match("^%$(.*)%$$") or name
-      if value then name = name .. "=" .. (value[outs[t.index]] and "1" or "0") end
+      if value then name = name .. "=" .. (not known(outs[t.index]) and "\\phantom{0}" or value[outs[t.index]] and "1" or "0") end
       out:node("logic output", { X[s[3]], -t.y }, "$" .. name .. "$")
     end
   end

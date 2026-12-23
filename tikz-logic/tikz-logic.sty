@@ -8,17 +8,20 @@
 %% \logicCoverTable), gates (\logicCircuit \logicHalfAdder \logicFullAdder \logicGate),
 %% proofs (\logicSteps \logicTableau \logicResolution \logicResolutionTree \logicProof),
 %% diagrams (\logicSyntaxTree \logicDecisionTree \logicDecisionDiagram),
-%% predicates (\logicMatrix \logicNegation \logicPredicate \logicIfHolds) und
-%% worksheet (\logicTask \logicSolution \logicSheet \logicMatch \logicRandom \logicgap).
+%% predicates (\logicMatrix \logicNegation \logicPredicate \logicIfHolds
+%% \logicIfValid \logicCountermodel), sentences (\logicSentence \logicStatements
+%% \logicMathProof), worksheet (\logicTask \logicSolution \logicSheet \logicMatch
+%% \logicRandom \logicgap) und animation (\logicFrames \logicAnimate \logicSlides
+%% \logicStep).
 %% Die Rechnung erledigen tikz-logic.lua, hhgym-expr.lua und hhgym-logic.lua
 %% (Bilder mit Cache \jobname-logic<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-logic}[2026/12/23 v0.7 Aussagenlogik mit TikZ]
+\ProvidesPackage{tikz-logic}[2026/12/23 v0.8 Aussagenlogik mit TikZ]
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}[2026/12/23]
 \RequirePackage{amsmath}  % \text in Ausdruecken
 \hhgym@useluacall
-\def\logic@version{0.7}
+\def\logic@version{0.8}
 \def\logic@liblist{}
 \DeclareOption*{\edef\logic@liblist{\logic@liblist,\CurrentOption}}
 \ProcessOptions\relax
@@ -73,7 +76,11 @@
   \ifx\logic@notation\@empty\else notation='\logic@notation',\fi
   \iflogic@implicit implicit=true,\fi
   \ifhhgym@solutions solutions=true,\fi
+  \ifx\logic@upto\@empty\else upto=\logic@upto,\fi
   \iflogic@quiet quiet=true,\fi}
+\let\logic@upto\@empty           % Zahl der gezeigten Schritte (Bibliothek animation)
+\newcount\logic@stepcount
+\newcommand\logicsteps[1]{\ifnum#1>\logic@stepcount\global\logic@stepcount=#1\relax\fi}
 \newif\iflogic@quiet
 \def\logic@ask#1#2#3#4{\hhgym@query{tikz-logic}{#1({\logic@fields{#2}{#3}#4})}}
 \def\logic@haspackages{%
