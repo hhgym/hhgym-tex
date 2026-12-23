@@ -266,9 +266,9 @@ of their blocks in the Karnaugh map.}
 \end{NewMacroBox}
 \begin{NewMacroBox}{logicNormalForm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
 \de{Schreibt die vollständige disjunktive Normalform, mit \texttt{form=cnf} die
-konjunktive.}
+konjunktive. Den Rechenweg zeigt Abschnitt~\ref{sec:steps}.}
 \en{Writes the complete disjunctive normal form, with \texttt{form=cnf} the conjunctive
-one.}
+one. Section~\ref{sec:steps} shows the calculation.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \logicFormula{(A or B) and not (A and B)} \\[3pt]
@@ -278,6 +278,56 @@ one.}
 \logicNormalForm{A \to B} \\[3pt]
 \logicNormalForm[form=cnf]{A nor B} \\[3pt]
 \logicSimplify[dont care={1,3}]{m(4,5,7)}
+\end{tkzexample}
+
+\subsection{\de{Umwandlung in eine Normalform}\en{Conversion into a normal form}}\label{sec:steps}
+\de{Mit \texttt{steps} zeigt \texttt{\textbackslash logicNormalForm} den ganzen Weg: Zuerst
+werden Folgerung, Äquivalenz und andere Verknüpfungen durch \emph{und}, \emph{oder} und
+\emph{nicht} ersetzt, dann wandert die Verneinung nach innen, und zuletzt wird
+ausmultipliziert. Rechts steht das benutzte Gesetz. Jeder Schritt wird mit der
+Wahrheitstabelle geprüft.}
+\en{With \texttt{steps}, \texttt{\textbackslash logicNormalForm} shows the complete way: first,
+implication, equivalence and other connectives are replaced by \emph{and}, \emph{or} and
+\emph{not}, then the negation moves inwards, and finally the expression is expanded. The law
+used is given on the right. Each step is checked with the truth table.}
+\begin{hhgymTable}
+\OptHead
+\TOline{form}{dnf}{\de{\texttt{dnf} disjunktiv, \texttt{cnf} konjunktiv}\en{\texttt{dnf} disjunctive, \texttt{cnf} conjunctive}}
+\TOline{steps}{false}{\de{Schritte zeigen}\en{show the steps}}
+\TOline{canonical}{true}{\de{vollständige Form; \texttt{false}: aufhören, sobald eine Normalform erreicht ist}\en{complete form; \texttt{false}: stop as soon as a normal form is reached}}
+\TOline{laws}{true}{\de{Namen der Gesetze zeigen}\en{show the names of the laws}}
+\TOline{blank}{false}{\de{nur die erste Zeile zeigen, für Arbeitsblätter}\en{show only the first line, for worksheets}}
+\TOline{solution}{false}{\de{wie \texttt{blank}, außer mit \texttt{solutions=true}}\en{like \texttt{blank}, except with \texttt{solutions=true}}}
+\end{hhgymTable}
+\begin{tkzexample}[]
+\logicNormalForm[steps, canonical=false]{\neg (A \to B) \lor (B \land C)}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicNormalForm[steps, canonical=false, form=cnf]
+  {\neg (A \to B) \lor (B \land C)}
+\end{tkzexample}
+\de{Beide Ergebnisse sind Normalformen, aber nicht vollständig, weil nicht in jedem Term jede
+Variable steht. Ohne \texttt{canonical=false} werden die fehlenden Variablen ergänzt, etwa
+$A \equiv (A \land B) \lor (A \land \neg B)$:}
+\en{Both results are normal forms, but not complete, because not every term contains every
+variable. Without \texttt{canonical=false} the missing variables are added, for example
+$A \equiv (A \land B) \lor (A \land \neg B)$:}
+\begin{tkzexample}[]
+\logicNormalForm[steps]{A \to B} \\[8pt]
+\logicNormalForm[steps, form=cnf]{A \land (B \to A)}
+\end{tkzexample}
+\de{Das Aussehen ändern \texttt{\textbackslash logiclaw} (Name des Gesetzes),
+\texttt{\textbackslash logicequiv} ($\equiv$), \texttt{\textbackslash logicequal} ($=$, bei
+\texttt{symbols=algebra} und \texttt{sets}) und \texttt{\textbackslash logicstepsep}
+(Zeilenabstand). Entstehen beim Ausmultiplizieren mehr als 128 Terme, meldet das Paket
+das und zeigt \texttt{??}.}
+\en{The appearance is changed by \texttt{\textbackslash logiclaw} (name of the law),
+\texttt{\textbackslash logicequiv} ($\equiv$), \texttt{\textbackslash logicequal} ($=$, for
+\texttt{symbols=algebra} and \texttt{sets}) and \texttt{\textbackslash logicstepsep} (line
+spacing). If the expansion yields more than 128 terms, the package writes a message and shows
+\texttt{??}.}
+\begin{tkzexample}[]
+\logicNormalForm[steps, canonical=false, implicit]{(A+B)(A'+C)}
 \end{tkzexample}
 
 %======================================================================

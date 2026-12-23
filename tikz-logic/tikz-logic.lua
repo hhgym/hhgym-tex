@@ -11,6 +11,7 @@ local K = require("hhgym-base")
 local S = require("hhgym-expr")
 local L = require("hhgym-logic")
 local D = require("hhgym-draw")
+local W = require("hhgym-laws")
 local warn = K.warner("tikz-logic")
 M.warn = warn
 
@@ -31,7 +32,7 @@ local list = M.list
 -- alle Optionen der Textbefehle; unbekannte meldet options() nur bei strict
 local known = D.set("variables;names;steps;values;first;blank;solution;form;dont care;labels;numbers;zeros;groups;size;"
   .. "notation;symbols;colored;show;layout;implicit;index;simplified;rules;table;tblr;part;highlight;highlight columns;"
-  .. "blocks;columns;gap")
+  .. "blocks;columns;gap;canonical;laws")
 function M.options(q, strict)
   local m, rest = D.split(q.opts or "", known)
   if strict and rest ~= "" and not q.quiet then warn("unbekannte Option: " .. rest) end
@@ -361,6 +362,28 @@ end
 ------------------------------------------------------------------------
 -- 3. Terme
 ------------------------------------------------------------------------
+-- Umwandlung in eine Normalform: mit steps alle Schritte als array, sonst nur das Ergebnis
+function M.convert(q, m, a, names, tex, nota, sym)
+  local steps, err = W.normalform(a, #names, m.form == "cnf", K.bool(m.canonical, true))
+  if not steps then warn("Normalform zu '" .. q.expr .. "': " .. err) return "\\text{??}" end
+  local T = { S.tex(a, tex, nota, sym) }
+  if not K.bool(m.steps, false) then return #steps > 0 and S.tex(steps[#steps].ast, tex, nota, sym) or T[1] end
+  local laws = K.bool(m.laws, true)
+  local hide = M.hidden(m, q)
+  local sign = "\\" .. ((type(sym) == "table" and sym.base or sym) == "logic" and "logicequiv" or "logicequal")
+  local last = T[1]
+  for _, s in ipairs(steps) do
+    local x = S.tex(s.ast, tex, nota, sym)
+    if x ~= last then       -- was gleich aussieht, ist kein Schritt (etwa NAND ohne eigenes Zeichen)
+      last = x
+      local law = laws and " & \\logiclaw{" .. (W.names[q.language] or W.names.en)[s.law] .. "}" or ""
+      if hide then x, law = "\\phantom{" .. x .. "}", law ~= "" and " &" or "" end
+      T[#T + 1] = sign .. " & " .. x .. law
+    end
+  end
+  return "\\begin{array}{@{}r@{\\;}l" .. (laws and "@{\\qquad}l" or "") .. "@{}} & " .. table.concat(T, " \\\\[\\logicstepsep] ") .. "\\end{array}"
+end
+
 -- what = simple | canonical | plain
 function M.formula(q)
   local m = M.options(q, true)
@@ -372,6 +395,11 @@ function M.formula(q)
   local tex = M.shown(m, names)
   local nota, sym = M.look(m, q, q.expr)
   if q.what == "plain" then return a and S.tex(a, tex, nota, sym) or "f" end
+  if q.what == "canonical" and (K.bool(m.steps, false) or not K.bool(m.canonical, true)) then
+    if not a then warn("steps und canonical=false brauchen einen Ausdruck, keine Zeilennummern") return "\\text{??}" end
+    if m["dont care"] then warn("dont care gilt nicht fuer steps und canonical=false") end
+    return M.convert(q, m, a, names, tex, nota, sym)
+  end
   local f = M.free(m, names)
   local P, cnf
   if q.what == "simple" then P, cnf = M.blocks(m, t, f, names)
