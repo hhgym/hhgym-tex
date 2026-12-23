@@ -1,7 +1,8 @@
 -- tikz-logic-tree.lua -- Wahrheitsbaeume und Resolution als Baum (Bibliothek proofs)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Ein Knoten ist { lines = {Text..}, kids = {..}, foot = Text, footstyle = }. Die Breite der
+-- Ein Knoten ist { lines = { {text=, w=, style=}, .. }, kids = {..}, foot = {text=, w=, style=} }; kids[i] kann
+-- edge = Stil und label = Text der Kante haben, t.drop den Abstand zu den Kindern. Die Breite der
 -- Formeln wird aus den Zeichen geschaetzt, damit das Bild in einem Lauf fertig ist.
 local K = require("hhgym-base")
 local M = require("tikz-logic")
@@ -132,7 +133,7 @@ end
 -- dir = -1: Kinder unten, 1: Kinder oben
 local function draw(out, t, x, y, dir, style)
   for i, s in ipairs(t.lines) do
-    if s.text then out:node(style, { x, y - (i - 1) * line }, "$" .. s.text .. "$") end
+    if s.text then out:node(s.style or style, { x, y - (i - 1) * line }, "$" .. s.text .. "$") end
     out:track(x - s.w / 2, y - (i - 1) * line - 0.2)
     out:track(x + s.w / 2, y - (i - 1) * line + 0.2)
   end
@@ -143,8 +144,12 @@ local function draw(out, t, x, y, dir, style)
     out:track(x + t.foot.w / 2, bottom - line)
   end
   for _, k in ipairs(t.kids or {}) do
-    local ky = (dir < 0 and bottom or y) + dir * drop
-    if not t.hide then out:line("logic tree branch", { x, (dir < 0 and bottom or y) + dir * 0.23 }, { x + k.dx, ky - dir * 0.23 }) end
+    local ky = (dir < 0 and bottom or y) + dir * (t.drop or drop)
+    if not t.hide then
+      local y1, y2 = (dir < 0 and bottom or y) + dir * 0.23, ky - dir * 0.23
+      out:line(k.edge or "logic tree branch", { x, y1 }, { x + k.dx, y2 })
+      if k.label then out:node("logic edge label", { x + 0.5 * k.dx, (y1 + y2) / 2 }, k.label) end
+    end
     draw(out, k, x + k.dx, ky, dir, style)
   end
 end
@@ -209,5 +214,5 @@ local function trees(q, out)
     draw(out, root, 0, 0, 1, "logic tree clause")
   end
 end
-local T = setmetatable({ tableau = tableau, split = split }, { __call = function(_, q, out) return trees(q, out) end })
+local T = setmetatable({ tableau = tableau, split = split, place = place, draw = draw, width = width }, { __call = function(_, q, out) return trees(q, out) end })
 return T

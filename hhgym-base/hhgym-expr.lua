@@ -215,6 +215,7 @@ for _, s in pairs(symbols) do
   s.xnor = s.xnor or s.iff
 end
 S.symbols = symbols
+S.ops, S.opnames, S.at = ops, opnames, at       -- fuer hhgym-predicates
 -- zeichen darf auch eine Tabelle sein: { base = "logic", ["and"] = "\\cdot ", ["not"] = "\\sim " };
 -- tight = true: doppelte Verneinung ohne Klammern
 function S.tex(a, names, notation, zeichen)

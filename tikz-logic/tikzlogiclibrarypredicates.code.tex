@@ -1,0 +1,35 @@
+%% tikzlogiclibrarypredicates.code.tex -- Aussagen mit Quantoren
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \logicMatrix[<Optionen>]{\forall s \exists k: H(s,k)}   Matrix mit moeglichst wenigen Feldern
+%% \logicNegation[<Optionen>]{<Aussage>}                   Verneinung, mit steps Schritt fuer Schritt
+%% \logicPredicate[<Optionen>]{<Aussage>}                  Aussage setzen
+%% \logicIfHolds[<Optionen>]{<Aussage>}{<ja>}{<nein>}      auswerten
+%% Rechnung: hhgym-predicates.lua, tikz-logic-predicates.lua, Bild: tikz-logic-matrix.lua
+\makeatletter
+\tikzset{
+  logic matrix grid/.style={draw=black, line width=0.5pt},
+  logic matrix filled/.style={fill=logic1},
+  logic matrix diagonal/.style={fill=black!12},
+  logic matrix header/.style={inner sep=2pt, font=\small},
+  logic matrix label/.style={inner sep=1pt, font=\footnotesize},
+  logic matrix caption/.style={inner sep=1pt, font=\small},
+  logic matrix text/.style={inner sep=1pt, anchor=base, font=\small},
+  logic matrix line/.style={draw=black, line width=0.4pt},
+}
+\newcommand\logicMatrix[2][]{\begingroup
+  \hhgym@setlang\let\colon\relax
+  \def\logic@baseline{logic matrix}%
+  \logic@picture{\logic@draw{matrix}{Matrix}{#1}{language='\hhgym@lg',expr=[==[#2]==]}}\endgroup}
+\def\logic@predicate#1#2#3#4{%
+  \hhgym@setlang\let\colon\relax
+  \hhgym@query{tikz-logic-predicates}{#1({\logic@fields{#2}{#3}language='\hhgym@lg',expr=[==[#4]==]})}}
+\newcommand\logicNegation[2][]{\begingroup
+  \logic@predicate{negation}{Negation}{#1}{#2}\let\colon\logiccolon\ensuremath{\hhgym@result}\endgroup}
+\newcommand\logicPredicate[2][]{\begingroup
+  \logic@predicate{formula}{Predicate}{#1}{#2}\let\colon\logiccolon\ensuremath{\hhgym@result}\endgroup}
+\newcommand\logicIfHolds[2][]{\begingroup
+  \logic@predicate{holds}{IfHolds}{#1}{#2}\logic@branch{=1}}
+% Doppelpunkt nach den Quantoren, zum Umdefinieren
+\newcommand\logiccolon{\mathpunct{:}\,}
+\endinput

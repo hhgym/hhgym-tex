@@ -5,17 +5,19 @@
 %% \logicOverview \logicValue \logicRawValue \logicClassify \logicCounterexample
 %% \logicIfEquivalent \logicIfFollows \logicIfTautology \logicIfContradiction
 %% \logicIfSatisfiable. Bibliotheken: karnaugh (\logicKarnaugh \logicPrimeTable
-%% \logicCoverTable), gates (\logicCircuit \logicHalfAdder \logicFullAdder \logicGate) und
-%% proofs (\logicSteps \logicTableau \logicResolution \logicResolutionTree \logicProof).
+%% \logicCoverTable), gates (\logicCircuit \logicHalfAdder \logicFullAdder \logicGate),
+%% proofs (\logicSteps \logicTableau \logicResolution \logicResolutionTree \logicProof),
+%% diagrams (\logicSyntaxTree \logicDecisionTree \logicDecisionDiagram) und
+%% predicates (\logicMatrix \logicNegation \logicPredicate \logicIfHolds).
 %% Die Rechnung erledigen tikz-logic.lua, hhgym-expr.lua und hhgym-logic.lua
 %% (Bilder mit Cache \jobname-logic<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-logic}[2026/12/23 v0.5 Aussagenlogik mit TikZ]
+\ProvidesPackage{tikz-logic}[2026/12/23 v0.6 Aussagenlogik mit TikZ]
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}[2026/12/23]
 \RequirePackage{amsmath}  % \text in Ausdruecken
 \hhgym@useluacall
-\def\logic@version{0.5}
+\def\logic@version{0.6}
 \def\logic@liblist{}
 \DeclareOption*{\edef\logic@liblist{\logic@liblist,\CurrentOption}}
 \ProcessOptions\relax
@@ -220,9 +222,10 @@
     \fi
   \endgroup}
 % in einer tikzpicture ohne eigene Umgebung
+\def\logic@baseline{current bounding box.center}
 \def\logic@picture#1{%
   \ifx\tikz@inside@picture\@undefined
-    \begin{tikzpicture}[baseline=(current bounding box.center)]#1\end{tikzpicture}%
+    \begin{tikzpicture}[baseline=(\logic@baseline)]#1\end{tikzpicture}%
   \else#1\fi}
 \AddToHook{env/tikzpicture/begin}{\def\tikz@inside@picture{}}
 \def\logicM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}

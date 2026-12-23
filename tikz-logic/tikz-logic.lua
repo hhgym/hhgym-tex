@@ -32,7 +32,8 @@ local list = M.list
 -- alle Optionen der Textbefehle; unbekannte meldet options() nur bei strict
 local known = D.set("variables;names;steps;values;first;blank;solution;form;dont care;labels;numbers;zeros;groups;size;"
   .. "notation;symbols;colored;show;layout;implicit;index;simplified;rules;table;tblr;part;highlight;highlight columns;"
-  .. "blocks;columns;gap;canonical;laws;gates;basis;negation;outputs;signals;subterms;fan in;clauses")
+  .. "blocks;columns;gap;canonical;laws;gates;basis;negation;outputs;signals;subterms;fan in;clauses;"
+  .. "domain;rows;column label;row label;caption;description;fill;relations;variant;diagonal;lines;order")
 function M.options(q, strict)
   local m, rest = D.split(q.opts or "", known)
   if strict and rest ~= "" and not q.quiet then warn("unbekannte Option: " .. rest) end
@@ -370,7 +371,7 @@ function M.convert(q, m, a, names, tex, nota, sym)
   if not K.bool(m.steps, false) then return #steps > 0 and S.tex(steps[#steps].ast, tex, nota, sym) or first end
   return M.chain(q, m, first, steps, tex, nota, sym)
 end
--- Umformungen untereinander; steps = { {ast=, law=, text=, wrong=}, .. }
+-- Umformungen untereinander; steps = { {ast= | tex=, law=, text=, wrong=}, .. }
 function M.chain(q, m, first, steps, tex, nota, sym)
   local T = { first }
   local laws = K.bool(m.laws, true)
@@ -378,7 +379,7 @@ function M.chain(q, m, first, steps, tex, nota, sym)
   local sign = (type(sym) == "table" and sym.base or sym) == "logic" and "equiv" or "equal"
   local last = first
   for _, s in ipairs(steps) do
-    local x = S.tex(s.ast, tex, nota, sym)
+    local x = s.tex or S.tex(s.ast, tex, nota, sym)
     if x ~= last or s.text then   -- was gleich aussieht, ist kein Schritt (etwa NAND ohne eigenes Zeichen)
       last = x
       local law = s.text or s.law and (W.names[q.language] or W.names.en)[s.law] or ""

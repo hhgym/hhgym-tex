@@ -15,13 +15,15 @@ whether a conclusion is valid, and gives a counterexample otherwise. The express
 entered only once; computation and display follow from it.}
 
 \de{Tabellen und Terme gehören zum Kern, Karnaugh-Tafeln zur Bibliothek
-\texttt{karnaugh}, Schaltnetze zur Bibliothek \texttt{gates}, Beweise zur Bibliothek \texttt{proofs}. Venn-Diagramme zu Aussagen, Gesetze im Bild und Syllogismen zeichnet
+\texttt{karnaugh}, Schaltnetze zur Bibliothek \texttt{gates}, Beweise zur Bibliothek \texttt{proofs}, Bäume und Entscheidungsdiagramme zur Bibliothek
+\texttt{diagrams}, Quantoren zur Bibliothek \texttt{predicates}. Venn-Diagramme zu Aussagen, Gesetze im Bild und Syllogismen zeichnet
 \textsf{tikz-sets} mit seiner Bibliothek \texttt{logic}, die \textsf{tikz-logic} lädt.
 Das Paket ist eine Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es
 wurde mit Hilfe von Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c
 oder später.}
 \en{Tables and terms belong to the core, Karnaugh maps to the library \texttt{karnaugh}, logic circuits
-to the library \texttt{gates}, proofs to the library \texttt{proofs}.
+to the library \texttt{gates}, proofs to the library \texttt{proofs}, trees
+and decision diagrams to the library \texttt{diagrams}, quantifiers to the library \texttt{predicates}.
 Venn diagrams of propositions, laws in pictures and syllogisms are drawn by
 \textsf{tikz-sets} with its library \texttt{logic}, which loads \textsf{tikz-logic}. The
 package is a new development; section~\ref{sec:models} lists related packages. It was
@@ -33,7 +35,7 @@ later.}
 \subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
 \begin{tkzltxexample}[]
 \usepackage{tikz-logic}
-\usepackage[karnaugh, gates, proofs]{tikz-logic}
+\usepackage[karnaugh, gates, proofs, diagrams, predicates]{tikz-logic}
 \usetikzlogiclibrary{gates}
 \end{tkzltxexample}
 \de{Die zweite Zeile lädt zusätzlich Bibliotheken; die dritte lädt eine später in der
@@ -844,6 +846,210 @@ formula}, \texttt{logic tree clause}, \texttt{logic tree branch}, \texttt{logic 
   logic tree clause/.append style={draw=logic1, rounded corners,
     fill=logic1!8}}
 \logicResolutionTree{A \leftrightarrow B, A \vdash B}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bäume und Entscheidungsdiagramme: Bibliothek diagrams}\en{Trees and decision diagrams: library diagrams}}\label{sec:diagrams}
+\begin{NewMacroBox}{logicSyntaxTree}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Zeichnet den Aufbau eines Ausdrucks als Baum. Die zuletzt ausgeführte Verknüpfung steht
+oben. \texttt{subterms} schreibt ganze Teilausdrücke in den Baum. \texttt{signals} rechnet mit
+einer Belegung: Neben jedem Knoten steht sein Wert, und Kanten mit dem Wert 1 sind orange.
+\texttt{blank} zeichnet leere Kreise.}
+\en{Draws the structure of an expression as a tree. The connective that is evaluated last is at
+the top. \texttt{subterms} writes whole subexpressions into the tree. \texttt{signals} computes
+with an assignment: the value is written next to each node, and edges with the value 1 are
+orange. \texttt{blank} draws empty circles.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicSyntaxTree{(A \lor B) \to \neg C}
+\quad
+\logicSyntaxTree[signals={A=1, B=0, C=1}]{(A \lor B) \to \neg C}
+\quad
+\logicSyntaxTree[subterms]{(A \lor B) \to \neg C}
+\end{tkzexample}
+
+\begin{NewMacroBox}{logicDecisionTree}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Fragt die Variablen der Reihe nach ab, höchstens fünf. Gestrichelt geht es bei 0 weiter,
+durchgezogen bei 1. \texttt{\textbackslash logicDecisionDiagram} fasst gleiche Teile zusammen und
+lässt überflüssige Fragen weg. So entsteht das reduzierte geordnete Entscheidungsdiagramm
+(ROBDD), hier für bis zu zehn Variablen.}
+\en{Asks for the variables one after the other, at most five. The dashed edge is taken for 0, the
+solid one for 1. \texttt{\textbackslash logicDecisionDiagram} merges equal parts and omits
+unnecessary questions. This gives the reduced ordered decision diagram (ROBDD), here for up to ten
+variables.}
+\begin{hhgymTable}
+\OptHead
+\TOline{variables}{---}{\de{Reihenfolge der Fragen}\en{order of the questions}}
+\TOline{order}{---}{\de{\texttt{auto}: Reihenfolge mit den wenigsten Knoten (Diagramm, bis sechs Variablen)}\en{\texttt{auto}: order with the fewest nodes (diagram, up to six variables)}}
+\TOline{signals}{---}{\de{Belegung \texttt{\{A=1, B=0\}}; hebt den Weg hervor}\en{assignment \texttt{\{A=1, B=0\}}; highlights the path}}
+\TOline{labels}{true}{\de{0 und 1 an den Kanten}\en{0 and 1 at the edges}}
+\TOline{blank}{false}{\de{leere Knoten}\en{empty nodes}}
+\TOline{solution}{false}{\de{wie \texttt{blank}, außer mit \texttt{solutions=true}}\en{like \texttt{blank}, except with \texttt{solutions=true}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicDecisionTree{(A \lor B) \land C}
+\quad
+\logicDecisionDiagram{(A \lor B) \land C}
+\quad
+\logicDecisionDiagram[signals={A=0, B=1, C=1}]{(A \lor B) \land C}
+\end{tkzexample}
+\de{Die Größe hängt von der Reihenfolge der Variablen ab:}
+\en{The size depends on the order of the variables:}
+\begin{tkzexample}[]
+\newcommand\f{(A \land B) \lor (C \land D) \lor (E \land F)}
+\logicDecisionDiagram[variables={A,C,E,B,D,F}]{\f}
+\qquad
+\logicDecisionDiagram[order=auto]{\f}
+\end{tkzexample}
+\de{Die Stile heißen \texttt{logic syntax operator}, \texttt{logic syntax variable},
+\texttt{logic syntax subterm}, \texttt{logic value}, \texttt{logic decision node},
+\texttt{logic decision result}, \texttt{logic edge 0}, \texttt{logic edge 1}, \texttt{logic edge on}
+und \texttt{logic edge label}. In \texttt{\textbackslash logicOverview} heißen die Teile
+\texttt{syntax} und \texttt{decision}.}
+\en{The styles are called \texttt{logic syntax operator}, \texttt{logic syntax variable},
+\texttt{logic syntax subterm}, \texttt{logic value}, \texttt{logic decision node},
+\texttt{logic decision result}, \texttt{logic edge 0}, \texttt{logic edge 1}, \texttt{logic edge on}
+and \texttt{logic edge label}. The parts of \texttt{\textbackslash logicOverview} are called
+\texttt{syntax} and \texttt{decision}.}
+
+%======================================================================
+\section{\de{Quantoren: Bibliothek predicates}\en{Quantifiers: library predicates}}\label{sec:predicates}
+\de{Die Bibliothek \texttt{predicates} rechnet mit Aussagen über einem kleinen endlichen Bereich.
+Man schreibt sie so:}
+\en{The library \texttt{predicates} computes with statements about a small finite domain. They are
+written as follows:}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{\de{Eingabe}\en{Input}} & \textbf{\de{Bedeutung}\en{Meaning}}\\
+\midrule
+\texttt{\textbackslash forall s \textbackslash exists k: H(s,k)} & \logicPredicate{\forall s \exists k: H(s,k)}\\
+\texttt{\textbackslash exists s \textbackslash exists k \textbackslash neq s: H(s,k)} & \logicPredicate{\exists s \exists k \neq s: H(s,k)}\\
+\texttt{\textbackslash forall x: (P(x) \textbackslash to \textbackslash exists y: H(x,y))} & \logicPredicate{\forall x: (P(x) \to \exists y: H(x,y))}\\
+\texttt{\textbackslash forall x \textbackslash in \textbackslash mathbb\{Q\}: x\textasciicircum 2 > 0} & \logicPredicate{\forall x \in \mathbb{Q}: x^2 > 0}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Die Zeichen $\forall$, $\exists$ und $\neq$ darf man auch direkt als Unicode eingeben. Nach dem Doppelpunkt reicht ein Quantor bis zum Ende
+der Aussage oder der Klammer. Eine Bedingung wie $k \neq s$ steht direkt an der Variablen oder nach einem Komma.}
+\en{The characters $\forall$, $\exists$ and $\neq$ can also be entered directly as Unicode. After the colon, a quantifier extends to the end of
+the statement or of the parenthesis. A condition such as $k \neq s$ follows the variable directly or after a comma.}
+
+\subsection{\de{Aussagen als Matrix}\en{Statements as a matrix}}
+\begin{NewMacroBox}{logicMatrix}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussage}\en{statement}}}
+\de{Zeichnet eine Matrix, in der die Aussage wahr ist, mit möglichst wenigen gefüllten Feldern.
+Die Aussage enthält ein Prädikat mit zwei Stellen. Die erste Stelle gehört zu den Spalten, die
+zweite zu den Zeilen. Darunter stehen die Aussage und eine Beschreibung, die das Paket selbst
+findet.}
+\en{Draws a matrix in which the statement is true, with as few filled cells as possible. The
+statement contains a predicate with two arguments. The first argument belongs to the columns, the
+second to the rows. The statement and a description, which the package finds by itself, are written
+below.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{\{a,b,c,d,e\}}{\de{Elemente, höchstens zehn; \texttt{names} ändert die Anzeige}\en{elements, at most ten; \texttt{names} changes the display}}
+\TOline{column label}{}{\de{Text über den Spalten; ohne Angabe die Variable}\en{text above the columns; the variable by default}}
+\TOline{row label}{}{\de{Text neben den Zeilen}\en{text beside the rows}}
+\TOline{columns}{}{\de{Variable, die zu den Spalten gehört}\en{variable that belongs to the columns}}
+\TOline{variant}{1}{\de{eine andere kleinste Füllung wählen}\en{choose another smallest filling}}
+\TOline{fill}{---}{\de{eigene Füllung \texttt{\{(a,b),(c,c)\}}; wird geprüft}\en{filling of your own \texttt{\{(a,b),(c,c)\}}; it is checked}}
+\TOline{caption}{---}{\de{Zeile unter der Matrix, etwa \texttt{Fall A}}\en{line below the matrix, such as \texttt{Case A}}}
+\TOline{show}{\de{alles}\en{all}}{\de{\texttt{formula}, \texttt{description} oder \texttt{none}}\en{\texttt{formula}, \texttt{description} or \texttt{none}}}
+\TOline{description}{}{\de{eigene Beschreibung}\en{description of your own}}
+\TOline{lines}{}{\de{Schreiblinien; bei leeren Einträgen immer}\en{writing lines; always with empty entries}}
+\TOline{diagonal}{false}{\de{Diagonale grau unterlegen}\en{shade the diagonal}}
+\TOline{size}{0.42}{\de{Breite eines Felds in cm}\en{width of a cell in cm}}
+\TOline{blank}{false}{\de{alles leer oder nur \texttt{\{matrix, formula, description\}}}\en{everything empty or only \texttt{\{matrix, formula, description\}}}}
+\TOline{solution}{false}{\de{wie \texttt{blank}, außer mit \texttt{solutions=true}}\en{like \texttt{blank}, except with \texttt{solutions=true}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Im folgenden Beispiel bedeutet $H(s,k)$: „$s$ schenkt $k$ ein Geschenk“. Mit
+\texttt{\textbackslash logicset} gelten die Beschriftungen für alle Matrizen:}
+\en{In the following example, $H(s,k)$ means: “$s$ gives a present to $k$”. With
+\texttt{\textbackslash logicset} the labels hold for all matrices
+(\emph{Schenkender}: giver, \emph{Beschenkter}: receiver, \emph{Fall}: case):}
+\begin{tkzexample}[]
+\logicset{logicMatrix={column label=Schenkender, row label=Beschenkter}}
+\logicMatrix[caption=Fall A]{\forall s \exists k: H(s,k)}
+\logicMatrix[caption=Fall B]{\forall k \exists s: H(s,k)}
+\logicMatrix[caption=Fall C]{\exists s \forall k: H(s,k)}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicMatrix{\forall s: H(s,s)}
+\logicMatrix
+  {(\forall s \exists k: H(s,k)) \land (\forall k \exists s: H(s,k))}
+\logicMatrix[variant=2]{\forall s \exists k: H(s,k)}
+\end{tkzexample}
+\de{Ist eine eigene Füllung falsch, erscheint die Aussage rot, und die Log-Datei nennt ein
+Element, an dem sie scheitert. Mit \texttt{\textbackslash land} und \texttt{\textbackslash neg}
+findet man Gegenbeispiele, etwa eine Matrix, in der jeder jemanden beschenkt, aber niemand von
+allen beschenkt wird:}
+\en{If your own filling is wrong, the statement is shown in red, and the log file gives an element
+for which it fails. \texttt{\textbackslash land} and \texttt{\textbackslash neg} help to find
+counterexamples, such as a matrix in which everybody gives something to somebody, but nobody
+receives something from everybody:}
+\begin{tkzexample}[]
+\logicMatrix[fill={(a,b), (b,b), (d,e)}]{\forall s \exists k: H(s,k)}
+\quad
+\logicMatrix[domain={1,2,3}, show=none, size=0.6]
+  {(\forall s \exists k: H(s,k)) \land \neg \exists k \forall s: H(s,k)}
+\end{tkzexample}
+\de{Für Arbeitsblätter bleiben mit \texttt{blank} oder \texttt{solution} Teile frei. Dieselbe Zeile zeigt mit
+\texttt{solutions=true} die Lösung:}
+\en{For worksheets, \texttt{blank} or \texttt{solution} leave parts empty. The same line shows the
+solution with \texttt{solutions=true}:}
+\begin{tkzexample}[]
+\newcommand\aufgabe{\logicMatrix[solution, caption=C]
+  {\exists s \forall k: H(s,k)}}
+\aufgabe \quad {\hhgymset{solutions=true}\aufgabe} \quad
+\logicMatrix[blank={formula, description}, caption=D]
+  {\exists k \forall s: H(s,k)}
+\end{tkzexample}
+\de{Die Stile heißen \texttt{logic matrix filled}, \texttt{logic matrix grid}, \texttt{logic matrix
+diagonal}, \texttt{logic matrix header}, \texttt{logic matrix label}, \texttt{logic matrix caption},
+\texttt{logic matrix text} und \texttt{logic matrix line}:}
+\en{The styles are called \texttt{logic matrix filled}, \texttt{logic matrix grid}, \texttt{logic
+matrix diagonal}, \texttt{logic matrix header}, \texttt{logic matrix label}, \texttt{logic matrix
+caption}, \texttt{logic matrix text} and \texttt{logic matrix line}:}
+\begin{tkzexample}[]
+\tikzset{logic matrix filled/.style={fill=logic2!70}}
+\logicMatrix[diagonal, description=$a$ und $b$ gegenseitig]
+  {\forall s \forall k: (H(s,k) \to H(k,s)) \land H(a,b)}
+\end{tkzexample}
+
+\subsection{\de{Quantoren verneinen}\en{Negating quantifiers}}
+\begin{NewMacroBox}{logicNegation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussage}\en{statement}}}
+\de{Verneint eine Aussage und zieht die Verneinung ganz nach innen. Mit \texttt{steps} erscheint
+jeder Schritt mit seinem Grund; \texttt{laws}, \texttt{blank} und \texttt{solution} wirken wie bei
+\texttt{\textbackslash logicNormalForm}. Vergleiche wie $<$, $\leq$, $=$ und $\in$ kehren sich um.
+\texttt{\textbackslash logicPredicate} setzt eine Aussage ohne Rechnung.}
+\en{Negates a statement and moves the negation inwards completely. With \texttt{steps}, each step is
+shown with its reason; \texttt{laws}, \texttt{blank} and \texttt{solution} work as with
+\texttt{\textbackslash logicNormalForm}. Comparisons such as $<$, $\leq$, $=$ and $\in$ are reversed.
+\texttt{\textbackslash logicPredicate} typesets a statement without computation.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicNegation{\forall x \exists y: P(x,y)} \\[8pt]
+\logicNegation[steps]
+  {\forall x \in \mathbb{Q}\ \exists n \in \mathbb{N}: n > x} \\[8pt]
+\logicNegation[steps]{\forall x: (P(x) \to \exists y: H(x,y))}
+\end{tkzexample}
+
+\subsection{\de{Aussagen auswerten}\en{Evaluating statements}}
+\begin{NewMacroBox}{logicIfHolds}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussage}\en{statement}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Prüft eine Aussage über dem Bereich \texttt{domain}. \texttt{relations} legt fest, für welche
+Elemente oder Paare die Prädikate gelten.}
+\en{Checks a statement over \texttt{domain}. \texttt{relations} determines for which elements or
+pairs the predicates hold.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicset{logicIfHolds={domain={1,2,3},
+  relations={K={(1,2),(1,3),(2,3)}, P={1,2}}}}
+$\logicPredicate{\forall x \exists y: K(x,y)}$:
+  \logicIfHolds{\forall x \exists y: K(x,y)}{1}{0} \\[3pt]
+$\logicPredicate{\forall x: (P(x) \to \exists y: K(x,y))}$:
+  \logicIfHolds{\forall x: (P(x) \to \exists y: K(x,y))}{1}{0}
 \end{tkzexample}
 
 %======================================================================
