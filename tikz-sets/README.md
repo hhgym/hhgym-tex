@@ -1,4 +1,4 @@
-# tikz-sets 0.9
+# tikz-sets 0.10
 
 Mengendiagramme mit TikZ. Einen Bereich beschreibt ein Mengenausdruck wie
 `(A \cap B) \setminus C`; das Paket berechnet seinen genauen Rand. Eigenständige
@@ -34,10 +34,18 @@ Neuentwicklung, angeregt durch pst-venn und venndiagram.
   Umkehrung), `\setsHasse`, `\setsPowerset`, `\setsInterval` (Schnitt, Vereinigung usw. auf
   der Zahlengeraden); `check=` prüft Eigenschaften wie transitiv oder injektiv und zeigt,
   woran es scheitert; dazu Mengen, Klassen und Intervalle als Text.
+- Bibliothek `plane`: Mengen als Lösungsmengen von Ungleichungen und Gleichungen in der Ebene
+  (`\setsPlane`, `plane=` in `setsscene`), Ränder durchgezogen oder gestrichelt, je nachdem ob
+  sie dazugehören; `\setsPoints` und `\setsIfPoint` prüfen Punkte.
+- Bibliothek `divisors`: `\setsFactors` zeigt Primfaktoren, Teiler oder Vielfache im
+  Venn-Diagramm mit ggT und kgV; `\setsDivisors`, `\setsPrimes`, `\setsMultiples` schreiben die
+  Mengen in Klammern, `\setsGcd`, `\setsLcm`, `\setsFactorization` die Werte.
+- Bibliothek `counting`: `\setsInclusion` zeigt die Siebformel Schritt für Schritt,
+  `\setsTally`, wie oft jeder Bereich gezählt ist.
 - Bibliothek `spheres`: `\setsSpheres` zeichnet Mengen als Kugeln im Raum, vier Kugeln mit
   allen 16 Bereichen; Teilkörper zu einem Ausdruck, durchscheinend, aufgeschnitten (`cut=`)
   oder auseinandergezogen (`explode=`); `section=` in `setsscene` zeigt ebene Schnitte.
-- Bibliothek `worksheet`: `\setsTask` schreibt Zufallsaufgaben aus 15 Typen (Bereiche färben,
+- Bibliothek `worksheet`: `\setsTask` schreibt Zufallsaufgaben aus 20 Typen (Bereiche färben,
   Umfragen, Zahlenbereiche, Gesetze, Relationen, Abbildungen, Intervalle ...) mit Bild,
   `\setsSolution` die Lösung mit Begründung, `\setsSheet` ein ganzes Blatt; `\setsMatch`
   lässt Bilder zuordnen, `\setsBlank` setzt Lücken. `\hhgymset{solutions=true}` zeigt alle Lösungen.
@@ -62,7 +70,7 @@ ohne `-shell-escape`. Braucht `hhgym-base`, die Bibliotheken `logic` und
 
 Doku: `tikz-sets-doc-de.pdf` (deutsch) und `tikz-sets-doc-en.pdf` (englisch)
 mit gemeinsamem Inhalt in `tikz-sets-doc-body.tex`, `tikz-sets-doc-euler.tex`, `tikz-sets-doc-many.tex`,
-`tikz-sets-doc-logic.tex`, `tikz-sets-doc-relations.tex`, `tikz-sets-doc-spheres.tex` und `tikz-sets-doc-worksheet.tex`. Der Abschnitt „Umstieg von
+`tikz-sets-doc-logic.tex`, `tikz-sets-doc-relations.tex`, `tikz-sets-doc-plane.tex`, `tikz-sets-doc-spheres.tex` und `tikz-sets-doc-worksheet.tex`. Der Abschnitt „Umstieg von
 venndiagram“ übersetzt alle Befehle dieses Pakets.
 
 Lizenz: LPPL 1.3c oder später.

@@ -1,0 +1,293 @@
+% Abschnitte zu plane, divisors und counting, eingelesen von tikz-sets-doc-body.tex
+\section{\de{Punktmengen in der Ebene}\en{Sets of points in the plane}: \texttt{plane}}\label{sec:plane}
+\de{Mit dieser Bibliothek sind die Mengen Lösungsmengen von Ungleichungen oder Gleichungen mit
+$x$ und $y$. Alle Befehle für Bereiche gelten weiter: Schnitt, Vereinigung und Differenz
+werden gefüllt, umrandet und beschriftet. Ränder, die dazugehören, sind durchgezogen, die
+übrigen gestrichelt.}
+\en{With this library the sets are solution sets of inequalities or equations in $x$ and $y$. All
+commands for regions still work: intersection, union and difference are filled, outlined and
+labelled. Boundaries that belong to the set are solid, the others are dashed.}
+\begin{tkzltxexample}[]
+\usepackage[plane]{tikz-sets}
+\end{tkzltxexample}
+
+\hhgymMacroSection{setsPlane}
+\begin{NewMacroBox}{setsPlane}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mengen}\en{sets}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Zeichnet Achsen und alle Mengen, füllt den Ausdruck und umrandet ihn. Jede Menge hat die Form
+\texttt{Name=\{Bedingung\}}. Ist der Ausdruck leer, erscheinen nur die Mengen.}
+\en{Draws axes and all sets, fills the expression and outlines it. Every set has the form
+\texttt{name=\{condition\}}. If the expression is empty, only the sets appear.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{-4:4}{\de{Bereich der $x$-Achse}\en{range of the $x$-axis}}
+\TOline{y domain}{\de{wie domain}\en{as domain}}{\de{Bereich der $y$-Achse}\en{range of the $y$-axis}}
+\TOline{unit}{\de{auto}\en{auto}}{\de{Länge einer Einheit in cm, auch \texttt{\{1,0.5\}} für $x$ und $y$; ohne Angabe wird das Bild höchstens 7\,cm breit}\en{length of a unit in cm, also \texttt{\{1,0.5\}} for $x$ and $y$; if omitted, the picture is at most 7\,cm wide}}
+\TOline{axes, grid}{true, false}{\de{Achsen und Gitter}\en{axes and grid}}
+\TOline{ticks}{\de{auto}\en{auto}}{\de{Abstand der Zahlen, \texttt{2} oder \texttt{\{2,5\}}; \texttt{false} ohne}\en{distance of the numbers, \texttt{2} or \texttt{\{2,5\}}; \texttt{false} for none}}
+\TOline{axis names}{\{x,y\}}{\de{Namen der Achsen}\en{names of the axes}}
+\TOline{colors}{---}{\de{Mengen zusätzlich leicht einfärben}\en{also shade the sets lightly}}
+\TOline{colored}{true}{\de{farbige Ränder und Namen}\en{coloured boundaries and names}}
+\TOline{show sets}{true}{\de{Ränder und Namen der Mengen; \texttt{solution}: nur mit Lösungen}\en{boundaries and names of the sets; \texttt{solution}: only with solutions}}
+\TOline{names at}{\de{auto}\en{auto}}{\de{Plätze der Namen, \texttt{\{(1,2),(3,0)\}}}\en{places of the names, \texttt{\{(1,2),(3,0)\}}}}
+\TOline{corners}{false}{\de{Ecken markieren: voll gehört dazu, leer nicht}\en{mark corners: filled ones belong to the set, empty ones do not}}
+\TOline{universe}{false}{\de{Rahmen um den Ausschnitt}\en{frame around the window}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsPlane[domain=-3:3]{A={x^2+y^2<=4}, B={y>x/2}}{A \cap B}
+\quad
+\setsPlane[domain=-3:3, grid, corners]{A={x^2+y^2<=4},
+  B={y>x/2}}{A \setminus B}
+\end{tkzexample}
+\de{Bedingungen verwenden \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}, \texttt{=} und
+\texttt{!=} oder \texttt{\textbackslash le}, \texttt{\textbackslash ge}, auch als Kette wie
+\texttt{-1<=x<2}. Mehrere Bedingungen verbinden \texttt{and} oder ein Komma, \texttt{or} und
+\texttt{not}. Erlaubt sind \texttt{2x}, \texttt{xy}, \texttt{|x|}, \texttt{sqrt},
+\texttt{sin} (im Bogenmaß), \texttt{\textbackslash frac} und die übrigen Funktionen. So wird ein
+System von Ungleichungen zu einem Vieleck:}
+\en{Conditions use \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}, \texttt{=} and
+\texttt{!=} or \texttt{\textbackslash le}, \texttt{\textbackslash ge}, also as a chain such as
+\texttt{-1<=x<2}. Several conditions are combined with \texttt{and} or a comma, \texttt{or} and
+\texttt{not}. You can write \texttt{2x}, \texttt{xy}, \texttt{|x|}, \texttt{sqrt},
+\texttt{sin} (in radians), \texttt{\textbackslash frac} and the other functions. A system of
+inequalities thus becomes a polygon:}
+\begin{tkzexample}[]
+\setsPlane[domain=0:10, y domain=0:8, unit=0.6]{A={x>=0, y>=0},
+  B={x+2y<=12}, C={3x+y<=18}}{A \cap B \cap C}
+\end{tkzexample}
+\de{Mit \texttt{=} entstehen Kurven. Ihr Schnitt mit einer Fläche ist ein Stück der Kurve, der
+Schnitt zweier Kurven besteht aus einzelnen Punkten:}
+\en{With \texttt{=} you obtain curves. Their intersection with an area is a piece of the curve, the
+intersection of two curves consists of single points:}
+\begin{tkzexample}[]
+\setsPlane[domain=-3:3]{D={|x|+|y|<=2}, g={y=x/2+1}}{D \cap g}
+\quad
+\setsPlane[domain=-3:3]{k={x^2+y^2=4}, g={y=x}}{k \cap g}
+\end{tkzexample}
+
+\subsection{\de{Als Szene}\en{As a scene}}
+\de{\cs{setsPlane} ist eine Kurzform. Mit dem Schlüssel \texttt{plane} lassen sich
+\cs{setsFill}, \cs{setsDraw}, \cs{setsLabel}, \cs{setsCoordinate} und eigene
+Ti\emph{k}Z-Befehle kombinieren. Koordinaten sind die Werte von $x$ und $y$. \cs{setsDraw}
+kennt hier auch die Option \texttt{corners}.}
+\en{\cs{setsPlane} is a short form. With the key \texttt{plane} you can combine \cs{setsFill},
+\cs{setsDraw}, \cs{setsLabel}, \cs{setsCoordinate} and Ti\emph{k}Z commands of your own.
+Coordinates are the values of $x$ and $y$. Here \cs{setsDraw} also accepts the option
+\texttt{corners}.}
+\begin{tkzexample}[]
+\begin{setsscene}[plane={A={y>=x^2-2}, B={y<x+1}}, domain=-3:3,
+    y domain=-3:4]
+  \setsFill{A \cap B}
+  \setsFill[orange!40]{A \setminus B}
+  \setsLabel[place={(2.4,-1.5)}]{A \cap B}{$A \cap B$}
+\end{setsscene}
+\end{tkzexample}
+
+\hhgymMacroSection{setsPoints}
+\begin{NewMacroBox}{setsPoints}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Zeichnet Punkte in die Szene, mit oder ohne Namen. \texttt{check=}\meta{Ausdruck} färbt
+Punkte der Menge grün (Stil \texttt{sets point in}) und lässt die übrigen leer (Stil
+\texttt{sets point out}). Mit \texttt{solution} erscheint diese Prüfung nur mit Lösungen, die
+Punkte selbst immer.}
+\en{Draws points in the scene, with or without names. \texttt{check=}\meta{expression} colours
+points of the set green (style \texttt{sets point in}) and leaves the others empty (style
+\texttt{sets point out}). With \texttt{solution} this check only appears with solutions, the
+points themselves always.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}[plane={A={y>=x^2-2}, B={y<x+1}}, domain=-3:3]
+  \setsPoints[check=A \cap B]{P=(0,0), Q=(1,2), R=(-1,-1)}
+\end{setsscene}
+\end{tkzexample}
+
+\hhgymMacroSection{setsIfPoint}
+\begin{NewMacroBox}{setsIfPoint}{\marg{\de{Ausdruck}\en{expression}}\marg{\de{Punkt}\en{point}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Prüft, ob ein Punkt zur Menge gehört. Der Befehl bezieht sich wie \cs{setsCondition} auf die
+letzte Szene.}
+\en{Checks whether a point belongs to the set. Like \cs{setsCondition}, the command refers to the
+last scene.}
+\end{NewMacroBox}
+\hhgymMacroSection{setsCondition}
+\begin{NewMacroBox}{setsCondition}{\marg{\de{Menge}\en{set}}}
+\de{Setzt die Bedingung einer Menge als Formel, mit Stern in der Schreibweise
+$\{(x,y)\mid\dots\}$.}
+\en{Typesets the condition of a set as a formula, with a star in the notation
+$\{(x,y)\mid\dots\}$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsPlane[domain=-2:2, unit=0.7]{A={x^2+y^2<4}, B={y>=x}}{A \cap B}
+\quad $A=\setsCondition*{A}$, \quad $B$: \setsCondition{B},
+\quad $(0,2)$ \setsIfPoint{A \cap B}{(0,2)}{$\in$}{$\notin$} $A \cap B$
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{hhgymTable}
+\OptHead
+\TOline{sets plane set 1}{setsmany1}{\de{Rand der ersten Menge, bis 7}\en{boundary of the first set, up to 7}}
+\TOline{sets plane name 1}{setsmany1}{\de{Name der ersten Menge}\en{name of the first set}}
+\TOline{sets plane open}{densely dashed}{\de{Rand, der nicht dazugehört}\en{boundary that does not belong to the set}}
+\TOline{sets plane closed}{---}{\de{Rand, der dazugehört}\en{boundary that belongs to the set}}
+\TOline{sets plane line}{\de{breite Linie}\en{wide line}}{\de{gefüllter Ausdruck ohne Fläche}\en{filled expression without area}}
+\TOline{sets plane point set}{\de{Kreis}\en{circle}}{\de{gefüllter Ausdruck aus einzelnen Punkten}\en{filled expression of single points}}
+\TOline{sets plane corner}{\de{Punkt}\en{dot}}{\de{Ecke; leer mit \texttt{sets plane corner open}}\en{corner; empty with \texttt{sets plane corner open}}}
+\TOline{sets plane point}{\de{Punkt}\en{dot}}{\de{Punkte von \cs{setsPoints}}\en{points of \cs{setsPoints}}}
+\TOline{sets plane grid}{black!15}{\de{Gitter}\en{grid}}
+\end{hhgymTable}
+
+%======================================================================
+\section{\de{Teiler und Primfaktoren}\en{Divisors and prime factors}: \texttt{divisors}}\label{sec:divisors}
+\de{Schreibt man die Primfaktoren zweier Zahlen in ein Venn-Diagramm, steht im Schnitt der größte
+gemeinsame Teiler und in der Vereinigung das kleinste gemeinsame Vielfache.}
+\en{If the prime factors of two numbers are written into a Venn diagram, the intersection contains
+the greatest common divisor and the union the least common multiple.}
+\begin{tkzltxexample}[]
+\usepackage[divisors]{tikz-sets}
+\end{tkzltxexample}
+
+\hhgymMacroSection{setsFactors}
+\begin{NewMacroBox}{setsFactors}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Zeichnet das Diagramm für bis zu drei Zahlen. Kommt ein Faktor mehrfach vor, steht er mehrfach
+da. In einer Szene füllt der Befehl nur deren Mengen. Übrige Optionen wie \texttt{radius} gehen
+an \texttt{setsscene}.}
+\en{Draws the diagram for up to three numbers. A factor that occurs several times is written
+several times. Inside a scene, the command only fills its sets. Other options such as
+\texttt{radius} are passed on to \texttt{setsscene}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{factors}{\de{Primfaktoren, \texttt{divisors} (Teiler) oder \texttt{multiples} (Vielfache)}\en{prime factors, \texttt{divisors} or \texttt{multiples}}}
+\TOline{max}{---}{\de{größte Zahl; mit \texttt{universe} stehen die übrigen Zahlen außen}\en{largest number; with \texttt{universe} the remaining numbers are placed outside}}
+\TOline{result}{---}{\de{Ergebnis darunter: ggT und kgV, nur \texttt{gcd} oder nur \texttt{lcm}}\en{result below: gcd and lcm, only \texttt{gcd} or only \texttt{lcm}}}
+\TOline{highlight}{true}{\de{ggT bzw. kgV bei Teilern und Vielfachen einkreisen}\en{circle the gcd or lcm among divisors and multiples}}
+\TOline{solution}{false}{\de{Zahlen nur mit eingeschalteten Lösungen}\en{numbers only when solutions are switched on}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsFactors[result]{60, 42} \quad
+\setsFactors[result, radius=1.6]{60, 42, 90}
+\end{tkzexample}
+\begin{tkzexample}[]
+\setsFactors[show=divisors, result=gcd]{12, 18} \quad
+\setsFactors[show=multiples, max=50, radius=1.8, result=lcm]{6, 8}
+\end{tkzexample}
+\de{Die Kreise um ggT und kgV zeichnet der Stil \texttt{sets highlight}, die Ergebniszeile hat
+den Stil \texttt{sets result}.}
+\en{The circles around the gcd and lcm are drawn by the style \texttt{sets highlight}, the line
+with the result has the style \texttt{sets result}.}
+
+\hhgymMacroSection{setsDivisors}
+\begin{NewMacroBox}{setsDivisors}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Schreibt die Teilermenge in Klammern, bei mehreren Zahlen die Menge der gemeinsamen Teiler.
+Mit \texttt{name} steht $T_{12}=$ davor, \texttt{name=D} wählt einen anderen Buchstaben.}
+\en{Writes the set of divisors in braces, for several numbers the set of common divisors. With
+\texttt{name} it is preceded by $D_{12}=$; \texttt{name=T} chooses another letter.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsDivisors{12}, \quad \setsDivisors[name]{12}, \quad
+\setsDivisors[name]{12, 18}
+\end{tkzexample}
+\hhgymMacroSection{setsPrimes}
+\begin{NewMacroBox}{setsPrimes}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Schreibt die Menge der Primfaktoren. In einer Menge zählt jedes Element nur einmal; mit
+\texttt{multiple} erscheinen Faktoren so oft, wie sie vorkommen. \texttt{name} wie oben.}
+\en{Writes the set of prime factors. In a set every element counts only once; with
+\texttt{multiple} factors appear as often as they occur. \texttt{name} as above.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsPrimes[name]{60}, \quad \setsPrimes[multiple]{60}, \quad
+\setsPrimes[name]{60, 42}
+\end{tkzexample}
+\hhgymMacroSection{setsMultiples}
+\begin{NewMacroBox}{setsMultiples}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Schreibt die ersten \texttt{n} (gemeinsamen) Vielfachen (Vorgabe 6) oder alle bis
+\texttt{max}. \texttt{name} wie oben.}
+\en{Writes the first \texttt{n} (common) multiples (default 6) or all of them up to \texttt{max}.
+\texttt{name} as above.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsMultiples[name]{4}, \quad \setsMultiples[name, max=40]{4, 6}
+\end{tkzexample}
+\hhgymMacroSection{setsGcd}
+\begin{NewMacroBox}{setsGcd}{\oarg{\de{Form}\en{form}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Größter gemeinsamer Teiler: ohne Form nur die Zahl, \texttt{short} als Gleichung,
+\texttt{steps} zusätzlich mit Primfaktoren.}
+\en{Greatest common divisor: without a form only the number, \texttt{short} as an equation,
+\texttt{steps} also with prime factors.}
+\end{NewMacroBox}
+\hhgymMacroSection{setsLcm}
+\begin{NewMacroBox}{setsLcm}{\oarg{\de{Form}\en{form}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Kleinstes gemeinsames Vielfaches, Formen wie bei \cs{setsGcd}.}
+\en{Least common multiple, forms as with \cs{setsGcd}.}
+\end{NewMacroBox}
+\hhgymMacroSection{setsFactorization}
+\begin{NewMacroBox}{setsFactorization}{\marg{\de{Zahl}\en{number}}}
+\de{Primfaktorzerlegung in Potenzschreibweise.}
+\en{Prime factorization in power notation.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsGcd{12, 18}, \quad \setsGcd[short]{12, 18}, \quad
+\setsLcm[steps]{12, 18}, \quad $360=\setsFactorization{360}$
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Zählen mit Mengen}\en{Counting with sets}: \texttt{counting}}\label{sec:counting}
+\de{Zählt man die Elemente mehrerer Mengen zusammen, kommen gemeinsame Elemente mehrfach vor. Diese
+Bibliothek zeigt in jedem Bereich, wie oft er gerade gezählt ist. Sie lädt \texttt{many} mit.}
+\en{If the elements of several sets are added up, common elements are counted several times. This
+library shows for every region how often it is counted so far. It also loads \texttt{many}.}
+\begin{tkzltxexample}[]
+\usepackage[counting]{tikz-sets}
+\end{tkzltxexample}
+
+\hhgymMacroSection{setsInclusion}
+\begin{NewMacroBox}{setsInclusion}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mengen}\en{sets}}}
+\de{Zeigt die Siebformel für zwei bis vier Mengen Schritt für Schritt und darunter die Formel. Mit
+Anzahlen rechnet der Befehl die Vereinigung aus.}
+\en{Shows the inclusion--exclusion principle for two to four sets step by step and the formula
+below. With numbers given, the command computes the union.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{\de{alle}\en{all}}{\de{nur diese Schritte zeigen, etwa \texttt{\{1,3\}}}\en{show only these steps, such as \texttt{\{1,3\}}}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per line}}
+\TOline{formula}{true}{\de{Formel darunter}\en{formula below}}
+\TOline{labels}{true}{\de{Zahlen in den Bereichen}\en{numbers in the regions}}
+\TOline{scene}{radius=1}{\de{Optionen der Bilder}\en{options of the pictures}}
+\TOline{solution}{false}{\de{Farben, Zahlen und Ergebnis nur mit Lösungen}\en{colours, numbers and result only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\setsInclusion{A=18, B=14, C=12, A \cap B=8, A \cap C=6,
+  B \cap C=5, A \cap B \cap C=3}
+\end{tkzltxexample}
+\setsInclusion{A=18, B=14, C=12, A \cap B=8, A \cap C=6, B \cap C=5, A \cap B \cap C=3}
+
+\hhgymMacroSection{setsTally}
+\begin{NewMacroBox}{setsTally}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdrücke}\en{expressions}}}
+\de{Zählt in einer Szene beliebige Ausdrücke zusammen; ein Minus davor zieht den Ausdruck ab. So
+lassen sich auch falsche Rechnungen untersuchen. \texttt{labels=false} lässt die Zahlen weg,
+\texttt{solution} zeigt alles nur mit Lösungen.}
+\en{Adds up any expressions in a scene; a minus sign in front subtracts the expression. In this way
+you can also examine wrong calculations. \texttt{labels=false} omits the numbers,
+\texttt{solution} shows everything only with solutions.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C}, radius=1.2]
+  \setsTally{A \cup B, B \cup C}
+\end{setsscene} \quad
+\begin{setsscene}[sets={A,B}, radius=1.2]
+  \setsTally{A, B, -A \cap B, -A \cap B}
+\end{setsscene}
+\end{tkzexample}
+\de{Die Farben stehen in den Stilen \texttt{sets tally 0} bis \texttt{sets tally 3},
+\texttt{sets tally more} und \texttt{sets tally negative}.}
+\en{The colours are set by the styles \texttt{sets tally 0} to \texttt{sets tally 3},
+\texttt{sets tally more} and \texttt{sets tally negative}.}
+
+\hhgymMacroSection{setsInclusionFormula}
+\begin{NewMacroBox}{setsInclusionFormula}{\marg{\de{Mengen}\en{sets}}}
+\de{Schreibt nur die Formel, auch für fünf Mengen und mit Anzahlen.}
+\en{Writes only the formula, also for five sets and with numbers.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsInclusionFormula{A, B} \\
+\setsInclusionFormula{A=18, B=14, A \cap B=8}
+\end{tkzexample}

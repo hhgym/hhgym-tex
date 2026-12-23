@@ -9,46 +9,24 @@
 %% Task, Solution, Sheet, Match und Blank heissen in tikz-waves gleich (\wave...).
 %% Rechnung: tikz-sets-worksheet.lua, gemeinsamer Teil: hhgym-base/hhgym-worksheet.lua
 %% Copyright (C) 2026. LPPL 1.3c oder spaeter.
-\usetikzsetslibrary{euler,logic,relations}\makeatletter
+\usetikzsetslibrary{euler,logic,relations,plane,divisors,counting}\makeatletter
 \colorlet{setssolutioncolor}{red!75!black}
 \tikzset{sets solution fill/.style={fill=setssolutioncolor!30}}
 \newcommand\setsgap[2][3em]{\hhgymIfSolutions{\textcolor{setssolutioncolor}{#2}}%
   {\underline{\hbox to #1{\vphantom{0}\hfil}}}}
 \newcommand\setssheetsep{\par\medskip}
 \newcommand\setsTaskHead[1]{\textbf{#1.}\enspace}
-% wie \sets@do, aber das Ergebnis ist Text
-\def\sets@dotext#1#2#3#4{%
-  \begingroup
-    \hhgym@setlang
-    \sets@freeze
-    \protected@edef\sets@all{cmd='ws.#1', version='\sets@version', lang='\hhgym@lg', notation='\sets@notation',
-      intervals=[==[\ifcsname sets@opt@setsInterval\endcsname\csname sets@opt@setsInterval\endcsname\fi]==],
-      opts=[==[\ifcsname sets@opt@#2\endcsname\csname sets@opt@#2\endcsname,\fi#3]==],
-      args={#4}\ifhhgym@solutions, solutions=true\fi}%
-  \expandafter\endgroup\expandafter\sets@computetext\expandafter{\sets@all}}
-\def\sets@computetext#1{%
-  \begingroup
-    \def\sets@all{#1}%
-    \edef\sets@hash{\hhgym@mdfive\sets@all}%
-    \hhgym@luacompute{tikz-sets}{run}{\unexpanded{#1},}%
-      {\sets@hash}{\sets@prefix}{\ifsets@cache}%
-    \ifhhgym@valid
-      \hhgym@inputhere{\hhgym@texfile}%
-    \else
-      \textcolor{red}{tikz-sets: lualatex oder pdflatex -shell-escape}%
-    \fi
-  \endgroup}
-\newcommand\setsSheet[2][]{\sets@dotext{sheet}{setsSheet}{#1}{\sets@arg{#2}}}
-\newcommand\setsMatch[2][]{\sets@dotext{match}{setsMatch}{#1}{\sets@arg{#2}}}
+\newcommand\setsSheet[2][]{\sets@dotext{ws.sheet}{setsSheet}{#1}{\sets@arg{#2}}}
+\newcommand\setsMatch[2][]{\sets@dotext{ws.match}{setsMatch}{#1}{\sets@arg{#2}}}
 % Die Optionen einer Aufgabe bleiben fuer \setsSolution gespeichert
 \newcommand\setsTask[2][]{%
   \begingroup\sets@freeze
     \protected@xdef\sets@tasktmp{\ifcsname sets@opt@setsTask\endcsname\csname sets@opt@setsTask\endcsname,\fi#1}\endgroup
   \global\expandafter\let\csname sets@task@#2\endcsname\sets@tasktmp
-  \sets@dotext{task}{setsTask}{#1}{\sets@arg{#2}}}
+  \sets@dotext{ws.task}{setsTask}{#1}{\sets@arg{#2}}}
 \newcommand\setsSolution[2][]{%
   \@ifundefined{sets@task@#2}{\PackageError{tikz-sets}{Aufgabe '#2' unbekannt}{}}{%
-    \edef\sets@tmpc{\noexpand\sets@dotext{solution}{setsSolution}%
+    \edef\sets@tmpc{\noexpand\sets@dotext{ws.solution}{setsSolution}%
       {\unexpanded\expandafter\expandafter\expandafter{\csname sets@task@#2\endcsname},\unexpanded{#1}}{\noexpand\sets@arg{#2}}}\sets@tmpc}}
 % \setsBlank[show=value|members|expr, width=<Breite>]{<Ausdruck>}: Wert aus der letzten Szene
 \pgfkeys{/sets/blank/.is family, /sets/blank/.cd,

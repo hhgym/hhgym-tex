@@ -416,12 +416,158 @@ function tasks.intervals(r, en, m, q)
     "\\setsInterval[solution,show={" .. join(ask) .. "}]{" .. s .. "}", sol
 end
 
+------------------------------------------------------------------------
+-- 6. Teiler und Primfaktoren
+------------------------------------------------------------------------
+local function numbers(r, n, pool, max)      -- n Zahlen mit gemeinsamem Teiler, keine teilt eine andere
+  local N = require("hhgym-divisors")
+  for _ = 1, 200 do
+    local L = {}
+    for i = 1, n do L[i] = 1 end
+    local g = r.pick({ 2, 3, 4, 5, 6, 6, 10, 12 })
+    for i = 1, n do L[i] = g * r.pick(pool) end
+    table.sort(L)
+    local ok = L[n] <= max
+    for i = 1, n do for j = i + 1, n do if L[j] % L[i] == 0 then ok = false end end end
+    if ok then return L, N end
+  end
+  return n == 2 and { 12, 18 } or { 12, 18, 20 }, N
+end
+local function strings(L) local t = {} for i, x in ipairs(L) do t[i] = tostring(x) end return t end
+function tasks.factors(r, en, m, q)
+  local n = tonumber(r.case) == 3 and 3 or 2
+  local L, N = numbers(r, n, { 2, 3, 4, 5, 6, 7, 9, 10, 14, 15 }, n == 2 and 180 or 100)
+  local s, lg = join(L), en and "en" or "de"
+  local sol = {}
+  for i, x in ipairs(L) do sol[i] = long(eq(tostring(x), N.power(N.factors(x))), "7em") end
+  local sep = en and "," or ";"
+  sol[n + 1] = eq((en and "\\gcd" or "\\operatorname{ggT}") .. "(" .. join(L, sep) .. ")", tostring(N.gcd(L)))
+  sol[n + 2] = eq((en and "\\operatorname{lcm}" or "\\operatorname{kgV}") .. "(" .. join(L, sep) .. ")", tostring(N.lcm(L)))
+  sol.picture = true
+  return en and "Write " .. enum(strings(L), en) .. " as products of primes and enter the prime factors in the Venn diagram. Find the greatest common divisor and the least common multiple."
+      or "Zerlege " .. enum(strings(L), en) .. " in Primfaktoren und trage sie in das Venn-Diagramm ein. Bestimme den größten gemeinsamen Teiler und das kleinste gemeinsame Vielfache.",
+    "\\setsFactors[solution,text=setssolutioncolor,radius=1.6]{" .. s .. "}", sol
+end
+function tasks.divisors(r, en, m, q)
+  local mult = r.case == "multiples" or r.case ~= "divisors" and r.int(1, 2) == 2
+  local L, N
+  if mult then L, N = r.pick({ { 4, 6 }, { 6, 8 }, { 6, 9 }, { 8, 12 }, { 3, 5 }, { 10, 15 }, { 9, 12 }, { 4, 10 } }), require("hhgym-divisors")
+  else L, N = numbers(r, 2, { 2, 3, 4, 5 }, 60) end
+  local v = mult and N.lcm(L) or N.gcd(L)
+  local max = mult and v * (v <= 24 and 2 or 1) + r.int(1, 3)
+  local letter = mult and (en and "M" or "V") or (en and "D" or "T")
+  local names = letter .. "_{" .. L[1] .. "}\\cap " .. letter .. "_{" .. L[2] .. "}"
+  local both = {}
+  for x = 1, mult and max or L[1] do
+    if (mult and x % v == 0) or (not mult and v % x == 0) then both[#both + 1] = tostring(x) end
+  end
+  local a, b = L[1], L[2]
+  local text
+  if mult then
+    text = en and ("Enter the multiples of %d and of %d up to %d in the Venn diagram. List the common multiples up to %d and find the least common multiple."):format(a, b, max, max)
+      or ("Trage die Vielfachen von %d und von %d bis %d in das Venn-Diagramm ein. Gib die gemeinsamen Vielfachen bis %d und das kleinste gemeinsame Vielfache an."):format(a, b, max, max)
+  else
+    text = en and ("Enter the divisors of %d and of %d in the Venn diagram. List the common divisors and find the greatest common divisor."):format(a, b)
+      or ("Trage die Teiler von %d und von %d in das Venn-Diagramm ein. Gib die gemeinsamen Teiler und den größten gemeinsamen Teiler an."):format(a, b)
+  end
+  local name = mult and (en and "\\operatorname{lcm}" or "\\operatorname{kgV}") or (en and "\\gcd" or "\\operatorname{ggT}")
+  return text, "\\setsFactors[solution,text=setssolutioncolor,radius=1.8,show=" .. (mult and "multiples,max=" .. max or "divisors") .. "]{" .. join(L) .. "}",
+    { picture = true, long(eq(names, set(both)), "8em"), eq(name .. "(" .. a .. (en and "," or ";") .. b .. ")", tostring(v)) }
+end
+
+------------------------------------------------------------------------
+-- 7. Punktmengen der Ebene
+------------------------------------------------------------------------
+local function condition(r, kind)
+  local rel = r.pick({ "<", "<=", ">", ">=" })
+  local function plus(c) return c == 0 and "" or (c > 0 and "+" or "-") .. math.abs(c) end
+  if kind == "line" then
+    local k = r.pick({ 1, -1, 2, -2, 1, -1 })
+    return "y" .. rel .. (k == 1 and "" or k == -1 and "-" or k) .. "x" .. plus(r.int(-2, 2))
+  elseif kind == "side" then return r.pick({ "x", "y" }) .. rel .. r.int(-2, 2)
+  elseif kind == "circle" then return "x^2+y^2" .. rel .. r.pick({ 4, 9, 9 })
+  else return "y" .. rel .. "x^2" .. plus(r.int(-3, 0)) end
+end
+local pairings = { { "circle", "line" }, { "circle", "side" }, { "line", "line" }, { "parabola", "line" }, { "line", "side" }, { "parabola", "side" }, { "circle", "parabola" } }
+local function planar(r, exprs)
+  local I = require("hhgym-inequalities")
+  for _ = 1, 60 do
+    local p, e = r.pick(pairings), r.pick(exprs)
+    local a, b = condition(r, p[1]), condition(r, p[2])
+    local P = I.new({ a, b }, { -4, -4, 4, 4 }, nil, 60)
+    local t = S.codes(S.parse(e, { "A", "B" }), 2)
+    local s, cross = P:region(t).area, true
+    for c = 0, 3 do if P:region({ [c] = true }).area < 1.5 then cross = false end end
+    if cross and s > 3 and s < 45 then return a, b, e, P, t end
+  end
+end
+function tasks.region(r, en, m, q)
+  local a, b, e, P, t = planar(r, { "A \\cap B", "A \\cap B", "A \\setminus B", "A \\cup B" })
+  local I = require("hhgym-inequalities")
+  local names, inside, pts = { "P", "Q", "R" }, {}, {}
+  local yes, no = {}, {}
+  for x = -3, 3 do for y = -3, 3 do table.insert(t[P:code(x, y)] and yes or no, { x, y }) end end
+  local pick = {}
+  local k = math.min(#yes, #no > 1 and r.int(1, 2) or 3)
+  for _, p in ipairs(r.some(yes, k)) do pick[#pick + 1] = { p, true } end
+  for _, p in ipairs(r.some(no, 3 - #pick)) do pick[#pick + 1] = { p, false } end
+  r.shuffle(pick)
+  for i, p in ipairs(pick) do
+    pts[i] = "$" .. names[i] .. (en and "=(" or "(") .. p[1][1] .. (en and "," or "\\mid ") .. p[1][2] .. ")$"
+    if p[2] then inside[#inside + 1] = "$" .. names[i] .. "$" end
+  end
+  local what = "$" .. tex({ "A", "B" }, e, q) .. "$"
+  local def = "$A=\\{(x,y)\\mid " .. I.tex(a) .. "\\}$" .. (en and " and " or " und ") .. "$B=\\{(x,y)\\mid " .. I.tex(b) .. "\\}$"
+  return en and "Let " .. def .. ". Draw the set " .. what .. " in the coordinate system; dashed lines do not belong to it. Which of the points " .. enum(pts, en) .. " are in " .. what .. "?"
+      or "Gegeben sind " .. def .. ". Zeichne die Menge " .. what .. " in das Koordinatensystem ein; Ränder, die nicht dazugehören, werden gestrichelt. Welche der Punkte " .. enum(pts, en) .. " liegen in " .. what .. "?",
+    "\\begin{setsscene}[plane={A={" .. a .. "},B={" .. b .. "}},unit=0.6,grid,show sets=solution]\\setsFill[solution,sets solution fill]{" .. e .. "}\\setsDraw[solution]{" .. e .. "}\\end{setsscene}",
+    { picture = true, word("in " .. what, #inside > 0 and join(inside, ", ") or (en and "none" or "keiner"), "5em") }
+end
+function tasks.describe(r, en, m, q)
+  local a, b, e = planar(r, { "A \\cap B" })
+  local I = require("hhgym-inequalities")
+  return en and "Describe the coloured set of points with inequalities. Solid lines belong to it, dashed lines do not."
+      or "Beschreibe die gefärbte Punktmenge mit Ungleichungen. Durchgezogene Ränder gehören dazu, gestrichelte nicht.",
+    "\\begin{setsscene}[plane={A={" .. a .. "},B={" .. b .. "}},unit=0.6,grid,show sets=false]\\setsFill{" .. e .. "}\\setsDraw{" .. e .. "}\\end{setsscene}",
+    { word(en and "Condition" or "Bedingung", "$" .. I.tex(a) .. "$" .. (en and " and " or " und ") .. "$" .. I.tex(b) .. "$", "12em") }
+end
+
+------------------------------------------------------------------------
+-- 8. Zaehlen
+------------------------------------------------------------------------
+function tasks.counting(r, en, m, q)
+  local n = tonumber(r.case) == 3 and 3 or tonumber(r.case) == 2 and 2 or r.int(2, 3)
+  local N, c = letters(n), {}
+  for k = 1, (1 << n) - 1 do c[k] = r.int(2, 12) end
+  local function count(f) local s = 0 for k = 1, (1 << n) - 1 do if f(k) then s = s + c[k] end end return s end
+  local L = {}
+  local function add(e, mask) L[#L + 1] = { "\\lvert " .. tex(N, e, q) .. "\\rvert ", count(function(k) return k & mask == mask end) } end
+  for i = 1, n do add(N[i], 1 << i - 1) end
+  for i = 1, n do for j = i + 1, n do add(N[i] .. " \\cap " .. N[j], 1 << i - 1 | 1 << j - 1) end end
+  if n == 3 then add(join(N, " \\cap "), 7) end
+  L[#L + 1] = { "\\lvert " .. tex(N, join(N, " \\cup "), q) .. "\\rvert ", count(function() return true end) }
+  local ask = r.pick(n == 2 and { 4, 3, 4 } or { 8, 7, 8 })      -- Vereinigung oder letzter Schnitt
+  local given, sum = {}, {}
+  for i, x in ipairs(L) do
+    if i ~= ask then given[#given + 1] = "$" .. x[1] .. "=" .. x[2] .. "$" end
+  end
+  local function sgn(i) return i <= n and 1 or (i <= n + (n == 2 and 1 or 3)) and -1 or 1 end
+  for i = 1, #L - 1 do if i ~= ask then sum[#sum + 1] = (sgn(i) > 0 and (#sum > 0 and "+" or "") or "-") .. L[i][2] end end
+  local f = join(sum, "")
+  if ask ~= #L then        -- der Schnitt ist gesucht
+    f = n == 2 and f .. "-" .. L[#L][2] or L[#L][2] .. "-(" .. f .. ")"
+  end
+  local e = eq(L[ask][1], tostring(L[ask][2]))
+  e.formula = f
+  return en and "Let " .. enum(given, en) .. ". Find $" .. L[ask][1] .. "$." or "Gegeben sind " .. enum(given, en) .. ". Bestimme $" .. L[ask][1] .. "$.", nil, { e }
+end
+
 local B = W.new{ stem = "sets", package = "tikz-sets", tasks = tasks, warn = warn, keys = "expr",
   color = "setssolutioncolor", blank = "\\setsgap", separator = ";\\enspace " }
 X.tasks, X.make = tasks, B.make
 
 ------------------------------------------------------------------------
--- 6. Zuordnen: Bilder A, B, ... zu Ausdruecken 1, 2, ...
+-- 9. Zuordnen: Bilder A, B, ... zu Ausdruecken 1, 2, ...
 ------------------------------------------------------------------------
 local cmd = { task = B.task, solution = B.solution, sheet = B.sheet }
 local K_match = D.set("seed;columns;scene;solution")

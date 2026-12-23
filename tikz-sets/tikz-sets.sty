@@ -8,18 +8,19 @@
 %% many (Venn-Diagramme mit vier bis sieben Mengen),
 %% logic (laedt tikz-logic; Gesetze im Bild, Syllogismen, Carroll-Diagramme),
 %% relations (Produkte, Relationen, Abbildungen, Potenzmenge, Intervalle),
-%% spheres (Kugeln im Raum), worksheet (Aufgaben mit Loesungen),
+%% plane (Punktmengen aus Ungleichungen), divisors (Teiler, Primfaktoren),
+%% counting (Siebformel), spheres (Kugeln im Raum), worksheet (Aufgaben mit Loesungen),
 %% animation (Bildfolgen), venndiagram (Befehle des Pakets venndiagram).
 %% Die Rechnung erledigen tikz-sets.lua, hhgym-expr.lua, hhgym-sets.lua und hhgym-regions.lua
 %% (Cache \jobname-sets<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-sets}[2026/12/23 v0.9 Mengendiagramme mit TikZ]
+\ProvidesPackage{tikz-sets}[2026/12/23 v0.10 Mengendiagramme mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,patterns}
 \RequirePackage{hhgym-base}[2026/12/23]
 \RequirePackage{amsmath}  % \text in Ausdruecken
 \hhgym@useluacall
-\def\sets@version{0.9}
+\def\sets@version{0.10}
 \def\sets@liblist{}
 \DeclareOption*{\edef\sets@liblist{\sets@liblist,\CurrentOption}}
 \ProcessOptions\relax
@@ -117,6 +118,29 @@
     \else
       \node[red, align=center, font=\small] at (0,0)
         {tikz-sets: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+
+% wie \sets@do, aber das Ergebnis ist Text
+\def\sets@dotext#1#2#3#4{%
+  \begingroup
+    \hhgym@setlang
+    \sets@freeze
+    \protected@edef\sets@all{cmd='#1', version='\sets@version', lang='\hhgym@lg', notation='\sets@notation',
+      intervals=[==[\ifcsname sets@opt@setsInterval\endcsname\csname sets@opt@setsInterval\endcsname\fi]==],
+      opts=[==[\ifcsname sets@opt@#2\endcsname\csname sets@opt@#2\endcsname,\fi#3]==],
+      args={#4}\ifhhgym@solutions, solutions=true\fi}%
+  \expandafter\endgroup\expandafter\sets@computetext\expandafter{\sets@all}}
+\def\sets@computetext#1{%
+  \begingroup
+    \def\sets@all{#1}%
+    \edef\sets@hash{\hhgym@mdfive\sets@all}%
+    \hhgym@luacompute{tikz-sets}{run}{\unexpanded{#1},}%
+      {\sets@hash}{\sets@prefix}{\ifsets@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \textcolor{red}{tikz-sets: lualatex oder pdflatex -shell-escape}%
     \fi
   \endgroup}
 

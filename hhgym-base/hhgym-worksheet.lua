@@ -90,7 +90,7 @@ function W.new(o)
         elseif e.long then L[i] = "\\mbox{$" .. e.sym .. "=$\\,}" .. o.blank .. width .. "{$" .. e.value .. "$}"
         else L[i] = "\\mbox{$" .. e.sym .. "=$\\," .. o.blank .. width .. "{$" .. e.value .. "$}}" end
       end
-      out:emit("\\par\\smallskip\\noindent " .. table.concat(L, "\\quad ") .. "\\par")
+      out:emit("\\par\\smallskip{\\raggedright\\noindent " .. table.concat(L, "\\quad ") .. "\\par}")
     end
     if m.space and not q.solutions then out:emit("\\vspace{" .. K.stripbraces(m.space) .. "}") end
   end

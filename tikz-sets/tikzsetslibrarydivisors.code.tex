@@ -1,0 +1,64 @@
+%% tikzsetslibrarydivisors.code.tex -- Teiler, Vielfache, Primfaktoren
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \setsFactors[show=factors|divisors|multiples, max=, result, ...]{<Zahlen>}   Bild
+%% \setsGcd \setsLcm \setsFactorization \setsDivisors \setsPrimes \setsMultiples   Text
+\tikzset{
+  sets highlight/.style={circle, draw=red!80!black, thick, inner sep=1.5pt},
+  sets result/.style={anchor=north, align=center, inner sep=4pt},
+}
+\def\sets@factorsshow{factors}
+\pgfqkeys{/sets/factors}{
+  show/.code={\edef\sets@fshow{#1}\sets@factorsopt{show={#1}}},
+  max/.code={\sets@factorsopt{max={#1}}},
+  result/.code={\sets@factorsopt{result={#1}}}, result/.default={gcd,lcm},
+  highlight/.code={\sets@factorsopt{highlight={#1}}}, highlight/.default=true,
+  solution/.code={\sets@factorsopt{solution={#1}}}, solution/.default=true,
+  text/.code={\sets@factorsopt{text={#1}}},
+  .unknown/.code={%
+    \edef\sets@tmp{\pgfkeyscurrentname}\def\sets@tmpb{#1}\def\sets@tmpc{\pgfkeysnovalue}%
+    \edef\sets@fscene{\unexpanded\expandafter{\sets@fscene}\sets@tmp
+      \ifx\sets@tmpb\sets@tmpc\else={\unexpanded{#1}}\fi,}},
+}
+\def\sets@factorsopt#1{\edef\sets@fopts{\unexpanded\expandafter{\sets@fopts}\unexpanded{#1},}}
+\def\sets@factorskeys#1{%
+  \let\sets@fopts\@empty\let\sets@fscene\@empty\def\sets@fshow{factors}%
+  \ifcsname sets@opt@setsFactors\endcsname
+    \edef\sets@tmpa{\noexpand\pgfqkeys{/sets/factors}{\unexpanded\expandafter\expandafter\expandafter{\csname sets@opt@setsFactors\endcsname}}}\sets@tmpa
+  \fi
+  \pgfqkeys{/sets/factors}{#1}}
+\newcommand\setsFactors[2][]{%
+  \begingroup\hhgym@setlang
+    \edef\sets@fnumbers{#2}%
+    \sets@factorskeys{#1}%
+    \ifdefined\sets@inscene
+      \edef\sets@tmpa{\noexpand\sets@do{factors}{setsFactorsIn}{\unexpanded\expandafter{\sets@fopts}\unexpanded\expandafter{\sets@fscene}}%
+        {\noexpand\sets@arg{\sets@fnumbers}'\hhgym@lg'}}\sets@tmpa
+    \else
+      % Mengen A, B, C; angezeigt werden die Zahlen, T_12 bzw. V_12
+      \let\sets@fnames\@empty\let\sets@fsets\@empty\count@=64
+      \@for\sets@tmpb:=\sets@fnumbers\do{%
+        \advance\count@1
+        \edef\sets@fsets{\sets@fsets\ifcase\numexpr\count@-65\relax A\or B\or C\else D\fi,}%
+        \edef\sets@fnames{\sets@fnames{$\sets@fname{\sets@tmpb}$},}}%
+      \edef\sets@tmpa{\noexpand\begin{setsscene}[sets={\sets@fsets},names={\unexpanded\expandafter{\sets@fnames}},universe=false,margin=0.3,\unexpanded\expandafter{\sets@fscene}]}\sets@tmpa
+        \edef\sets@tmpa{\noexpand\sets@do{factors}{setsFactorsIn}{\unexpanded\expandafter{\sets@fopts}}%
+          {\noexpand\sets@arg{\sets@fnumbers}'\hhgym@lg'}}\sets@tmpa
+      \end{setsscene}%
+    \fi
+  \endgroup}
+\def\sets@en{en}
+\def\sets@fname#1{%
+  \ifcsname sets@fname@\sets@fshow\endcsname\csname sets@fname@\sets@fshow\endcsname{#1}\else#1\fi}
+\def\sets@fname@divisors#1{\ifx\hhgym@lg\sets@en D\else T\fi_{#1}}
+\def\sets@fname@multiples#1{\ifx\hhgym@lg\sets@en M\else V\fi_{#1}}
+% Texte
+\def\sets@divquery#1{\begingroup\hhgym@setlang\sets@query{divisors.#1}\ensuremath{\hhgym@result}\endgroup}
+% [short] mit linker Seite, [steps] mit Primfaktoren
+\newcommand\setsGcd[2][]{\sets@divquery{value('gcd',[==[#2]==],'\hhgym@lg','#1')}}
+\newcommand\setsLcm[2][]{\sets@divquery{value('lcm',[==[#2]==],'\hhgym@lg','#1')}}
+\newcommand\setsFactorization[1]{\sets@divquery{factorization([==[#1]==])}}
+\newcommand\setsDivisors[2][]{\sets@divquery{set('divisors',[==[#2]==],'\hhgym@lg',[==[#1]==])}}
+\newcommand\setsPrimes[2][]{\sets@divquery{set('primes',[==[#2]==],'\hhgym@lg',[==[#1]==])}}
+\newcommand\setsMultiples[2][]{\sets@divquery{set('multiples',[==[#2]==],'\hhgym@lg',[==[#1]==])}}
+\endinput

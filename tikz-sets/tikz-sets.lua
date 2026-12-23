@@ -54,14 +54,15 @@ end
 -- Euler-Diagramme (Bibliothek euler): eigene Formen statt der Kreise
 local function euler() return require("tikz-sets-euler") end
 local function many() return require("tikz-sets-many") end
--- Bibliotheken logic, relations, spheres und worksheet: T.logic.<funktion> usw.
+-- Bibliotheken logic, relations, spheres, worksheet, plane, divisors, counting: T.logic.<funktion> usw.
 setmetatable(T, { __index = function(_, k)
-  if k == "logic" or k == "relations" or k == "spheres" or k == "worksheet" then return require("tikz-sets-" .. k) end
+  if k == "logic" or k == "relations" or k == "spheres" or k == "worksheet" or k == "plane" or k == "divisors" or k == "counting" then return require("tikz-sets-" .. k) end
 end })
 local function scene(str)
   local parsed = K.parse(str)
   local m = parsed.map
   local C = { m = m }
+  if m.plane then return T.plane.scene(C, m, set_names) end
   if m.euler then euler().prepare(C, m, parsed.order) end
   C.sets, C.names, C.tex = set_names(m)
   local n = #C.sets
@@ -178,10 +179,11 @@ local function codes(C, expr)
 end
 -- Bereich zu einer Tabelle t[code]; Punkte ausserhalb der Grundmenge zaehlen nie
 local function region(C, t)
+  if C.plane then return C.plane:region(t) end
   local all = C.all
   return arranged(C):region(function(c) return c >= all and t[c - all] end)
 end
-T.codes, T.region = codes, region
+T.codes, T.region, T.sceneof = codes, region, scene
 local function single(c) return { [c] = true } end
 -- Kurzname eines Grundbereichs fuer Warnungen
 local function cellname(C, c)
@@ -194,6 +196,7 @@ local function cellname(C, c)
 end
 T.cellname = cellname
 local function place(C, piece, t0)
+  if piece.spot then return piece.spot[1], piece.spot[2], 1 end
   local outer = false
   for _, l in ipairs(piece.loops) do
     for _, b in ipairs(l) do if abs(b[1] - C.box[1]) < 1e-9 or abs(b[1] - C.box[3]) < 1e-9 then outer = true end end
@@ -300,6 +303,7 @@ end
 
 -- Beginn der Szene: Koordinaten, Hintergrund, eingefaerbte Mengen
 function cmd.open(q, C)
+  if C.plane then return T.plane.open(C, out, region, loops) end
   for i = 1, C.n do
     if C.sets[i]:match("^%w+$") then out:coordinate(C.sets[i], C.P[i]) end
   end
@@ -312,6 +316,7 @@ end
 -- Ende der Szene: Linien und Namen
 local anchors = { "west", "south west", "south", "south east", "east", "north east", "north", "north west" }
 function cmd.close(q, C)
+  if C.plane then return T.plane.close(C, out, q) end
   if C.frame then
     out:rect("sets universe", table.unpack(C.box))
     if C.label then out:node("sets universe name", { C.box[1], C.box[4] }, C.label) end
@@ -333,11 +338,12 @@ function cmd.close(q, C)
   end
 end
 
-local kfill = D.set("solution")
+local kfill = D.set("solution;corners")
 function cmd.fill(q, C)
   local t = codes(C, q.args[1])
   if not t then return end
   local _, rest = D.split(q.opts, kfill)
+  if C.plane and not T.plane.thin(C, t, out, rest) then return end
   local G = region(C, t)
   if #G.pieces == 0 then warn("Bereich '" .. q.args[1] .. "' ist leer") return end
   local st = style("sets fill", rest)
@@ -347,7 +353,8 @@ end
 function cmd.outline(q, C)
   local t = codes(C, q.args[1])
   if not t then return end
-  local _, rest = D.split(q.opts, kfill)
+  local m, rest = D.split(q.opts, kfill)
+  if C.plane then return T.plane.outline(C, t, out, style("sets outline", rest), m, q.args[1]) end
   local G = region(C, t)
   if #G.pieces == 0 then warn("Bereich '" .. q.args[1] .. "' ist leer") return end
   loops(style("sets outline", rest), G.loops)
@@ -358,7 +365,7 @@ function cmd.label(q, C)
   local t = codes(C, q.args[1])
   if not t then return end
   local m, rest = D.split(q.opts, klabel)
-  local G = region(C, t)
+  local G = C.plane and T.plane.pieces(C, t) or region(C, t)
   if #G.pieces == 0 then warn("Bereich '" .. q.args[1] .. "' ist leer") return end
   local far
   if m.place then
@@ -380,7 +387,7 @@ end
 function cmd.coordinate(q, C)
   local t = codes(C, q.args[1])
   if not t then return end
-  local G = region(C, t)
+  local G = C.plane and T.plane.pieces(C, t) or region(C, t)
   if #G.pieces == 0 then warn("Bereich '" .. q.args[1] .. "' ist leer") return end
   local x, y = place(C, G.pieces[1])
   out:coordinate(q.args[2], { x, y })
@@ -420,12 +427,15 @@ function cmd.counts(q, C)
   if #open > 0 then warn("Durch die Angaben nicht bestimmte Anzahlen: " .. table.concat(open, "; ")) end
 end
 
+function cmd.points(q, C) T.plane.points(q, C, out, codes) end
+function cmd.factors(q, C) T.divisors.draw(q, C, out, cmd.elements) end
+function cmd.tally(q, C) T.counting.draw(q, C, out, { region = region, place = place, loops = loops, codes = codes, leaders = leaders, tight = tight }) end
 function cmd.premises(q, C) T.logic.premises(q, C, out, { region = region, place = place, loops = loops }) end
 
 local kelem = D.set("solution;dots;only;spacing")
 function cmd.elements(q, C)
   local m, rest = D.split(q.opts, kelem)
-  local cell = cells(C, q.args[1])
+  local cell = q.cell or cells(C, q.args[1])
   local want = wanted(C, m)
   local dots = K.bool(m.dots, false)
   local far = {}
@@ -459,7 +469,9 @@ function cmd.elements(q, C)
           if dots then
             out:node("sets dot", P[i])
             out:node(style("sets element,sets dot label", rest), P[i], mathy(e))
-          else out:node(style("sets element", rest), P[i], mathy(e)) end
+          else
+            out:node(style("sets element" .. (q.mark and q.mark(c, e) and ",sets highlight" or ""), rest), P[i], mathy(e))
+          end
         end
       end
     end
@@ -471,7 +483,7 @@ end
 function T.run(q)
   out = D.output("sets")
   q.args = q.args or {}
-  local lib = ({ rel = "relations", sph = "spheres", ws = "worksheet" })[q.cmd:match("^(%a+)%.")]
+  local lib = ({ rel = "relations", sph = "spheres", ws = "worksheet", inc = "counting" })[q.cmd:match("^(%a+)%.")]
   if lib then return T[lib].run(q) end                              -- Bilder ohne Szene
   local ok, err = xpcall(function()
     if q.cmd == "open" and K.parse(q.scene).map.fit then
