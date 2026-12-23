@@ -1,4 +1,4 @@
-# tikz-sets 0.6
+# tikz-sets 0.7
 
 Mengendiagramme mit TikZ. Einen Bereich beschreibt ein Mengenausdruck wie
 `(A \cap B) \setminus C`; das Paket berechnet seinen genauen Rand. Eigenständige
@@ -29,6 +29,11 @@ Neuentwicklung, angeregt durch pst-venn und venndiagram.
   Tafel und Venn-Diagramm in gleichen Farben, `\setsLaw` Gesetze wie De Morgan als
   Bildpaar, `\setsSyllogism` prüft Schlüsse; `layout=carroll` zeichnet
   Carroll-Diagramme für zwei bis fünf Mengen.
+- Bibliothek `relations`: `\setsProduct` (Gitter, Rechteck aus Intervallen), `\setsRelation`
+  (Graph, Pfeilbild, Matrix, Gitter; Hüllen, Äquivalenzklassen), `\setsMapping` (Verkettung,
+  Umkehrung), `\setsHasse`, `\setsPowerset`, `\setsInterval` (Schnitt, Vereinigung usw. auf
+  der Zahlengeraden); `check=` prüft Eigenschaften wie transitiv oder injektiv und zeigt,
+  woran es scheitert; dazu Mengen, Klassen und Intervalle als Text.
 - Bibliothek `venndiagram`: Umgebungen, Befehle und Optionen des gleichnamigen
   Pakets; alte Dokumente laufen mit `\usepackage[venndiagram]{tikz-sets}` weiter.
 - `\setsExpr` setzt Ausdrücke als Formel, `\setsset` ändert Vorgaben.
@@ -41,8 +46,7 @@ Neuentwicklung, angeregt durch pst-venn und venndiagram.
 \end{setsscene}
 ```
 
-Geplant sind weitere Bibliotheken für Relationen und
-Abbildungen, Kugeln im Raum sowie Arbeitsblätter.
+Geplant sind weitere Bibliotheken für Kugeln im Raum und Arbeitsblätter.
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
 speichert sein Ergebnis in `\jobname-sets<n>.tex`; danach reicht auch `pdflatex`
@@ -50,8 +54,8 @@ ohne `-shell-escape`. Braucht `hhgym-base`, die Bibliothek `logic`
 auch `tikz-logic`.
 
 Doku: `tikz-sets-doc-de.pdf` (deutsch) und `tikz-sets-doc-en.pdf` (englisch)
-mit gemeinsamem Inhalt in `tikz-sets-doc-body.tex`, `tikz-sets-doc-euler.tex`, `tikz-sets-doc-many.tex` und
-`tikz-sets-doc-logic.tex`. Der Abschnitt „Umstieg von
+mit gemeinsamem Inhalt in `tikz-sets-doc-body.tex`, `tikz-sets-doc-euler.tex`, `tikz-sets-doc-many.tex`,
+`tikz-sets-doc-logic.tex` und `tikz-sets-doc-relations.tex`. Der Abschnitt „Umstieg von
 venndiagram“ übersetzt alle Befehle dieses Pakets.
 
 Lizenz: LPPL 1.3c oder später.

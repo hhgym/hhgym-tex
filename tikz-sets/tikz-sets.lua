@@ -54,8 +54,10 @@ end
 -- Euler-Diagramme (Bibliothek euler): eigene Formen statt der Kreise
 local function euler() return require("tikz-sets-euler") end
 local function many() return require("tikz-sets-many") end
--- Bibliothek logic: T.logic.<funktion>
-setmetatable(T, { __index = function(_, k) if k == "logic" then return require("tikz-sets-logic") end end })
+-- Bibliotheken logic und relations: T.logic.<funktion>, T.relations.<funktion>
+setmetatable(T, { __index = function(_, k)
+  if k == "logic" or k == "relations" then return require("tikz-sets-" .. k) end
+end })
 local function scene(str)
   local parsed = K.parse(str)
   local m = parsed.map
@@ -244,6 +246,7 @@ local function filled(L)
   end
   return M
 end
+T.tools = { items = items, mathy = mathy, filled = filled }   -- fuer die Bibliotheken
 local function cells(C, str, quiet)
   local lists = {}
   for _, it in ipairs(K.parse(str).order) do
@@ -466,6 +469,7 @@ end
 function T.run(q)
   out = D.output("sets")
   q.args = q.args or {}
+  if q.cmd:sub(1, 4) == "rel." then return T.relations.run(q) end   -- Bilder ohne Szene
   local ok, err = xpcall(function()
     if q.cmd == "open" and K.parse(q.scene).map.fit then
       local add, dev = euler().fit(scene, system, q.scene)

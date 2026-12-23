@@ -19,7 +19,8 @@ itself. The results are also available in the text as numbers and lists.}
 angeordnete Kreise. Die Bibliothek \texttt{euler} (Abschnitt~\ref{sec:euler}) ergänzt
 beliebige Formen, Zahlenbereiche und flächentreue Diagramme, die Bibliothek
 \texttt{many} (Abschnitt~\ref{sec:many}) Venn-Diagramme mit vier bis sieben Mengen, die Bibliothek
-\texttt{logic} (Abschnitt~\ref{sec:logic}) Wahrheitstabellen, Karnaugh-Tafeln und Syllogismen und die Bibliothek
+\texttt{logic} (Abschnitt~\ref{sec:logic}) Wahrheitstabellen, Karnaugh-Tafeln und Syllogismen, die Bibliothek
+\texttt{relations} (Abschnitt~\ref{sec:relations}) Relationen, Abbildungen, Potenzmengen und Intervalle und die Bibliothek
 \texttt{venndiagram} (Abschnitt~\ref{sec:venndiagram}) die Befehle des gleichnamigen
 Pakets. Das Paket ist eine Neuentwicklung;
 Abschnitt~\ref{sec:pst} nennt seine Vorbilder. Es wurde mit Hilfe von Claude
@@ -28,7 +29,9 @@ Abschnitt~\ref{sec:pst} nennt seine Vorbilder. Es wurde mit Hilfe von Claude
 freely. The library \texttt{euler} (section~\ref{sec:euler}) adds arbitrary shapes,
 number domains and area-proportional diagrams, the library \texttt{many}
 (section~\ref{sec:many}) Venn diagrams of four to seven sets, the library \texttt{logic}
-(section~\ref{sec:logic}) truth tables, Karnaugh maps and syllogisms, and the library \texttt{venndiagram}
+(section~\ref{sec:logic}) truth tables, Karnaugh maps and syllogisms, the library
+\texttt{relations} (section~\ref{sec:relations}) relations, functions, power sets and
+intervals, and the library \texttt{venndiagram}
 (section~\ref{sec:venndiagram}) the commands of the package of that name. The package is a new development;
 section~\ref{sec:pst} lists its models. It was developed with the help of Claude
 (AI assistant by Anthropic). License: LPPL 1.3c or later.}
@@ -38,7 +41,7 @@ section~\ref{sec:pst} lists its models. It was developed with the help of Claude
 \subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
 \begin{tkzltxexample}[]
 \usepackage{tikz-sets}
-\usepackage[euler,logic,many,venndiagram]{tikz-sets}
+\usepackage[euler,logic,many,relations,venndiagram]{tikz-sets}
 \usetikzsetslibrary{euler}
 \end{tkzltxexample}
 \de{Die zweite Zeile lädt zusätzlich Bibliotheken; die dritte lädt sie später in der
@@ -372,6 +375,7 @@ $|T\cup D|=\setsValue{T \cup D}$
 \input{tikz-sets-doc-euler}
 \input{tikz-sets-doc-many}
 \input{tikz-sets-doc-logic}
+\input{tikz-sets-doc-relations}
 
 %======================================================================
 \section{\de{Schreibweise und Voreinstellungen}\en{Notation and defaults}}
@@ -467,12 +471,12 @@ With \texttt{print=bw} fillings become hatched:}
 \de{Die Szene ist eine gewöhnliche \texttt{tikzpicture}. Alle Ti\emph{k}Z-Befehle
 sind darin erlaubt, und in einer größeren Zeichnung lassen sich mehrere Szenen mit
 \texttt{shift} anordnen. Die Rechenmodule \texttt{hhgym-expr} (Ausdrücke), \texttt{hhgym-sets}
-(Anzahlen, Elemente) und \texttt{hhgym-regions} (Bereiche zwischen geschlossenen
+(Anzahlen, Elemente), \texttt{hhgym-relations} (Relationen, Intervalle) und \texttt{hhgym-regions} (Bereiche zwischen geschlossenen
 Kurven) gehören zu \textsf{hhgym-base} und stehen auch anderen Paketen offen.}
 \en{The scene is an ordinary \texttt{tikzpicture}. All Ti\emph{k}Z commands are
 allowed in it, and several scenes can be arranged in a larger drawing with
 \texttt{shift}. The Lua modules \texttt{hhgym-expr} (expressions), \texttt{hhgym-sets} (numbers,
-elements) and \texttt{hhgym-regions} (regions between closed curves) belong to
+elements), \texttt{hhgym-relations} (relations, intervals) and \texttt{hhgym-regions} (regions between closed curves) belong to
 \textsf{hhgym-base} and can be used by other packages, too.}
 
 %======================================================================
@@ -559,6 +563,48 @@ are true and the conclusion is not. Of the 256 forms with two premises, 15 are v
 this sense. With \texttt{nonempty} there are 24, because \emph{all} then implies
 \emph{some}.}
 
+\subsection{\de{Relationen und Abbildungen}\en{Relations and functions}}
+\de{Eine Relation zwischen $A$ und $B$ ist eine Teilmenge von $A\times B$. Wegen
+$|A\times B|=|A|\cdot|B|$ gibt es davon $2^{|A|\cdot|B|}$. Auf einer Menge heißt sie
+\emph{reflexiv}, wenn jedes Element mit sich selbst in Relation steht, \emph{symmetrisch},
+wenn mit $(x,y)$ auch $(y,x)$ dazugehört, \emph{antisymmetrisch}, wenn beides nur für $x=y$
+vorkommt, und \emph{transitiv}, wenn aus $(x,y)$ und $(y,z)$ auch $(x,z)$ folgt.
+Reflexive, symmetrische und transitive Relationen sind Äquivalenzrelationen; sie zerlegen
+die Menge in Klassen. Reflexive, antisymmetrische und transitive sind Ordnungen.
+
+Bei einer Abbildung gehört zu jedem $x\in A$ genau ein $y\in B$. Sie ist \emph{injektiv},
+wenn kein $y$ zweimal getroffen wird, \emph{surjektiv}, wenn jedes $y$ getroffen wird, und
+\emph{bijektiv}, wenn beides gilt. Nur dann ist die Umkehrrelation wieder eine Abbildung.
+
+Ein Hasse-Diagramm lässt alle Paare weg, die aus der Reflexivität und der Transitivität
+folgen. Jedes Element steht so hoch, wie die längste Kette unter ihm lang ist. Die
+Potenzmenge einer Menge mit $n$ Elementen hat $2^n$ Elemente, denn jedes Element kann in
+einer Teilmenge liegen oder nicht. Ihr Diagramm hat $n\,2^{n-1}$ Verbindungen.
+
+Bei Intervallen zerlegen alle vorkommenden Grenzen die Zahlengerade in Punkte und offene
+Lücken. Auf jedem dieser Stücke ist ein Mengenausdruck überall wahr oder überall falsch;
+geprüft wird deshalb ein Wert je Stück. Das Ergebnis ist genau, auch an den Rändern.}
+\en{A relation between $A$ and $B$ is a subset of $A\times B$. As
+$|A\times B|=|A|\cdot|B|$, there are $2^{|A|\cdot|B|}$ of them. On one set, it is called
+\emph{reflexive} if every element is related to itself, \emph{symmetric} if with $(x,y)$ it
+also contains $(y,x)$, \emph{antisymmetric} if both occur only for $x=y$, and
+\emph{transitive} if $(x,y)$ and $(y,z)$ imply $(x,z)$. Reflexive, symmetric and transitive
+relations are equivalence relations; they divide the set into classes. Reflexive,
+antisymmetric and transitive ones are orders.
+
+A function assigns exactly one $y\in B$ to every $x\in A$. It is \emph{injective} if no $y$
+is hit twice, \emph{surjective} if every $y$ is hit, and \emph{bijective} if both hold. Only
+then is the inverse relation a function again.
+
+A Hasse diagram omits all pairs that follow from reflexivity and transitivity. Every
+element is placed as high as the longest chain below it is long. The power set of a set
+with $n$ elements has $2^n$ elements, because every element may or may not belong to a
+subset. Its diagram has $n\,2^{n-1}$ connections.
+
+With intervals, all ends divide the number line into points and open gaps. On each of these
+pieces, a set expression is either true everywhere or false everywhere; therefore one value
+for each piece is checked. The result is exact, also at the ends.}
+
 \subsection{\de{Anzahlen}\en{Numbers}}
 \de{Jede Angabe ist eine lineare Gleichung für die Anzahlen der Grundbereiche. Das
 Paket löst dieses Gleichungssystem mit dem Gauß-Verfahren und nutzt zusätzlich,
@@ -643,6 +689,7 @@ exercises; special cases can be placed by hand with
 \textsf{eulerr}, \textsf{eulerAPE} & \de{flächentreue Euler-Diagramme mit Ellipsen (J.~Larsson; L.~Micallef und P.~Rodgers); nur die Idee, das Verfahren hier ist eigenständig}\en{area-proportional Euler diagrams with ellipses (J.~Larsson; L.~Micallef and P.~Rodgers); only the idea, the method used here is independent}\\
 \de{Venn-Diagramme mit mehr Mengen}\en{Venn diagrams of more sets} & \de{J.~Venn (1880), B.~Grünbaum (1975, fünf Ellipsen), A.~W.~F.~Edwards (1989), J.~Carroll (2000, Eckpunkte der sechs Dreiecke); Überblick: F.~Ruskey und M.~Weston, \emph{A Survey of Venn Diagrams}, Electronic Journal of Combinatorics}\en{J.~Venn (1880), B.~Grünbaum (1975, five ellipses), A.~W.~F.~Edwards (1989), J.~Carroll (2000, vertices of the six triangles); overview: F.~Ruskey and M.~Weston, \emph{A Survey of Venn Diagrams}, Electronic Journal of Combinatorics}\\
 \de{Logik}\en{Logic} & \de{L.~Carroll, \emph{Symbolic Logic} (1896), für die Quadrate und Spielsteine; W.~V.~Quine und E.~J.~McCluskey für das Vereinfachen; \textsf{tikz-karnaugh} für große Tafeln}\en{L.~Carroll, \emph{Symbolic Logic} (1896), for the squares and counters; W.~V.~Quine and E.~J.~McCluskey for the simplification; \textsf{tikz-karnaugh} for large maps}\\
+\de{Ordnungen}\en{Orders} & \de{H.~Hasse, nach dem die Diagramme heißen; H.~G.~Vogt (1895) nutzte sie schon früher}\en{H.~Hasse, after whom the diagrams are named; H.~G.~Vogt (1895) used them earlier}\\
 \bottomrule
 \end{tabular}
 \end{center}
