@@ -53,6 +53,7 @@ end
 
 -- Euler-Diagramme (Bibliothek euler): eigene Formen statt der Kreise
 local function euler() return require("tikz-sets-euler") end
+local function many() return require("tikz-sets-many") end
 local function scene(str)
   local parsed = K.parse(str)
   local m = parsed.map
@@ -62,6 +63,7 @@ local function scene(str)
   local n = #C.sets
   C.n = n
   if n > 7 and not C.level then warn(n .. " Mengen sind zu viele, gezeichnet werden 7"); n = 7; C.n = 7; for i = 8, #C.sets do C.sets[i] = nil end end
+  if m.many then many().prepare(C, m, n) end
   -- Radien und Mittelpunkte
   local r0 = num(m.radius, 1.5, "radius")
   local radii = items(m.radii)
@@ -102,7 +104,7 @@ local function scene(str)
   C.colors = items(m.colors)
   -- Grundmenge
   local bb = { math.huge, math.huge, -math.huge, -math.huge }
-  if m.euler then euler().place(C, bb) end
+  if C.many then many().place(C, bb) elseif C.shape then euler().place(C, bb) end
   for i = 1, C.tip and 0 or n do
     bb[1], bb[2] = min(bb[1], P[i][1] - r[i]), min(bb[2], P[i][2] - r[i])
     bb[3], bb[4] = max(bb[3], P[i][1] + r[i]), max(bb[4], P[i][2] + r[i])
@@ -119,8 +121,11 @@ local function scene(str)
     end
   end
   local mg = items(m.margin)
-  local gx = num(mg[1], 0.5, "margin")
-  local gy = num(mg[2], mg[1] and gx or 0.5, "margin")
+  -- Platz fuer Beschriftungen mit Linie im Rahmen
+  local wide = C.many and m.room and m.leaders ~= "false"
+  local gx = num(mg[1], wide and 1.6 or 0.5, "margin")
+  local gy = num(mg[2], mg[1] and gx or wide and 0.8 or 0.5, "margin")
+  C.inner = { bb[1], bb[2], bb[3], bb[4] }
   C.box = { bb[1] - gx, bb[2] - gy, bb[3] + gx, bb[4] + gy }
   -- frame={(x1,y1),(x2,y2)}: Rechteck der Grundmenge selbst festlegen
   if m.frame then
@@ -131,6 +136,7 @@ local function scene(str)
     if #f == 4 then C.box = { min(f[1], f[3]), min(f[2], f[4]), max(f[1], f[3]), max(f[2], f[4]) }
     else warn("frame: zwei Ecken {(x,y),(x,y)} erwartet") end
   end
+  if C.fixbox then C.box, C.inner = C.fixbox, C.fixbox end
   C.frame = K.bool(m.universe, true)
   if C.frame and m.universe and m.universe ~= true and m.universe ~= "true" then C.label = m.universe end
   C.curves[n + 1] = R.rect(table.unpack(C.box))
@@ -256,6 +262,22 @@ end
 -- 3. Zeichnen
 ------------------------------------------------------------------------
 local cmd = {}
+local function style(base, rest) if base == "" then return rest end return rest ~= "" and base .. "," .. rest or base end
+-- zu kleine Bereiche mit einer Linie von aussen beschriften (Bibliothek many)
+local function tight(C, d, text)
+  local v = C.m.leaders
+  if not C.m.many or v == "false" or not (C.many or v) then return false end
+  local w = 0.085 * #text:gsub("\\setsnum", ""):gsub("\\%a+", "x"):gsub("[%${}]", "")
+  return d < (tonumber(v) or 0.09 + 0.6 * w), w
+end
+local function leaders(C, L, st)
+  if #L == 0 then return end
+  many().around(C, L)
+  for _, e in ipairs(L) do
+    out:emit("\\draw[sets leader] " .. out:co({ e.px, e.py }) .. " -- " .. out:co(e) .. ";")
+  end
+  for _, e in ipairs(L) do out:node(style(st .. ",sets leader label,fill=white", e.style or ""), { e.px, e.py }, e.text) end
+end
 local function loops(style, L)
   local s = {}
   for _, l in ipairs(L) do
@@ -268,13 +290,13 @@ local function loops(style, L)
   end
   if #s > 0 then out:path(style, table.concat(s, "%\n")) end
 end
-local function style(base, rest) return rest ~= "" and base .. "," .. rest or base end
 
 -- Beginn der Szene: Koordinaten, Hintergrund, eingefaerbte Mengen
 function cmd.open(q, C)
   for i = 1, C.n do
     if C.sets[i]:match("^%w+$") then out:coordinate(C.sets[i], C.P[i]) end
   end
+  if C.circles then many().check(C, region, cellname) end
   if C.frame then out:rect("sets background", table.unpack(C.box)) end
   for i = 1, C.n do
     if C.colors[i] then loops("sets shade,fill=" .. C.colors[i], C.curves[i].parts or { C.curves[i] }) end
@@ -294,7 +316,8 @@ function cmd.close(q, C)
   for _, s in ipairs(C.sub or {}) do out:node("sets subset", s, s.text) end
   if not K.bool(C.m["show names"], true) then return end
   for i, t in ipairs(C.tip or {}) do
-    out:node(("sets name,sets name %d,anchor=%s"):format(i, t.anchor), t, C.names[i])
+    if t.to then out:emit("\\draw[sets pointer" .. (t.style and "," .. t.style:gsub(" name", "") or "") .. "] " .. out:co(t) .. " -- " .. out:co(t.to) .. ";") end
+    out:node(("sets name,sets name %d,%sanchor=%s"):format(i, t.style and t.style .. "," or "", t.anchor), t, C.names[i])
   end
   for i = 1, C.tip and 0 or C.n do
     local a = math.rad(C.angle[i])
@@ -337,8 +360,10 @@ function cmd.label(q, C)
     if not (far[1] and far[2]) then warn("place=" .. m.place .. " ist kein Punkt (x,y)"); far = nil end
   end
   for i = 1, K.bool(m["every piece"], false) and #G.pieces or 1 do
-    local x, y = place(C, G.pieces[i])
-    if far then
+    local x, y, d = place(C, G.pieces[i])
+    local small, w = tight(C, d, q.args[2])
+    if not far and small then leaders(C, { { x, y, w = w, text = q.args[2], style = rest } }, "sets label")
+    elseif far then
       out:track(far[1], far[2])
       out:emit(("\\path (%s,%s) node[%s] (sets@far) {%s};"):format(fmt(far[1]), fmt(far[2]), style("sets label", rest), q.args[2]))
       out:emit("\\draw[sets pointer] (sets@far) -- " .. out:co({ x, y }) .. ";")
@@ -369,19 +394,22 @@ function cmd.counts(q, C)
   local m, rest = D.split(q.opts, kcount)
   local Y = system(C, q.args[1])
   local want = wanted(C, m)
-  local open = {}
+  local open, far = {}, {}
   for c = 0, C.all - 1 do
     local v = Y:value(single(c))
     local G = region(C, single(c))
     if #G.pieces == 0 then
       if v and v ~= 0 then warn("Das Bild hat keinen Bereich " .. cellname(C, c) .. ", dort fehlt die Anzahl " .. fmt(v, 4)) end
     elseif (v or c > 0 or C.outside) and (not want or want(c)) and (v ~= 0 or K.bool(m.zero, true)) then
-      local x, y = place(C, G.pieces[1])
+      local x, y, d = place(C, G.pieces[1])
       if not v then open[#open + 1] = cellname(C, c) end
-      out:node(style("sets count" .. (v and "" or ",sets unknown"), rest), { x, y },
-        v and "$\\setsnum{" .. fmt(v, 6) .. "}$" or m.unknown or "?")
+      local text = v and "$\\setsnum{" .. fmt(v, 6) .. "}$" or m.unknown or "?"
+      local small, w = tight(C, d, text)
+      if small then far[#far + 1] = { x, y, w = w, text = text, style = style(v and "" or "sets unknown", rest) }
+      else out:node(style("sets count" .. (v and "" or ",sets unknown"), rest), { x, y }, text) end
     end
   end
+  leaders(C, far, "sets count")
   if #open > 0 then warn("Durch die Angaben nicht bestimmte Anzahlen: " .. table.concat(open, "; ")) end
 end
 
@@ -391,6 +419,7 @@ function cmd.elements(q, C)
   local cell = cells(C, q.args[1])
   local want = wanted(C, m)
   local dots = K.bool(m.dots, false)
+  local far = {}
   for c = 0, C.all - 1 do
     local E = cell[c]
     if E and (not want or want(c)) then
@@ -403,9 +432,18 @@ function cmd.elements(q, C)
         local wide = 1
         for _, e in ipairs(E) do wide = max(wide, min(6, #e:gsub("[%$\\{}]", ""))) end
         local P, room = {}, nil
-        if #E == 1 then local x, y = place(C, p) P[1] = { x, y }
+        if #E == 1 then local x, y, d = place(C, p) P[1] = { x, y }; room = d
         else P, room = R.spread(p, #E, 1 + 0.15 * wide) end
-        if room and room < 0.07 + 0.05 * wide then
+        local joined = {}
+        for i, e in ipairs(E) do joined[i] = mathy(e) end
+        joined = table.concat(joined, ", ")
+        local small = room and tight(C, room, "x")
+        if small or (#E == 1 and tight(C, room, joined)) then
+          local x, y = place(C, p)
+          far[#far + 1] = { x, y, w = select(2, tight(C, 0, joined)), text = joined, style = rest }
+          goto continue
+        end
+        if #E > 1 and room and room < 0.07 + 0.05 * wide then
           warn("Bereich " .. cellname(C, c) .. ": wenig Platz fuer " .. #E .. " Elemente; " .. (C.tip and "scale" or "radius") .. " vergroessern")
         end
         for i, e in ipairs(E) do
@@ -416,7 +454,9 @@ function cmd.elements(q, C)
         end
       end
     end
+    ::continue::
   end
+  leaders(C, far, "sets element")
 end
 
 function T.run(q)
