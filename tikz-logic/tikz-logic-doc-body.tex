@@ -322,9 +322,9 @@ der Sprache des Dokuments.}
 the language of the document.}
 \end{NewMacroBox}
 \begin{NewMacroBox}{logicIfTautology}{\marg{\de{Ausdruck}\en{expression}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
-\de{Verzweigt danach, ob die Aussage immer wahr ist. Ebenso fragen
-\texttt{\textbackslash logicIfContradiction} nach immer falsch und
-\texttt{\textbackslash logicIfSatisfiable} nach mindestens einmal wahr.}
+\de{Verzweigt danach, ob die Aussage immer wahr ist. Für
+„immer falsch“ gibt es \texttt{\textbackslash logicIfContradiction}, für „mindestens einmal
+wahr“ \texttt{\textbackslash logicIfSatisfiable}.}
 \en{Branches depending on whether the proposition is always true. Likewise,
 \texttt{\textbackslash logicIfContradiction} asks for always false and
 \texttt{\textbackslash logicIfSatisfiable} for true at least once.}
@@ -352,21 +352,24 @@ liefert immer 0 oder 1 ohne Formatierung.}
 %======================================================================
 \section{\de{Karnaugh-Tafeln: Bibliothek karnaugh}\en{Karnaugh maps: library karnaugh}}\label{sec:karnaugh}
 \begin{NewMacroBox}{logicKarnaugh}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
-\de{Zeichnet die Tafel für eine bis vier Variablen und umrandet die Blöcke einer kürzesten
+\de{Zeichnet die Tafel für eine bis sechs Variablen und umrandet die Blöcke einer kürzesten
 Form. Blöcke über den Rand hinaus sind dort offen. Mit \texttt{form=cnf} fassen die Blöcke
 Nullen zusammen. Der Befehl steht allein oder in einer \texttt{tikzpicture}; andere Optionen
 gehen an Ti\emph{k}Z.}
-\en{Draws the map for one to four variables and outlines the blocks of a shortest form.
+\en{Draws the map for one to six variables and outlines the blocks of a shortest form.
 Blocks that continue across the edge are open there. With \texttt{form=cnf} the blocks
 combine zeros. The command stands alone or inside a \texttt{tikzpicture}; other options are
 passed to Ti\emph{k}Z.}
 \begin{hhgymTable}
 \OptHead
 \TOline{labels}{codes}{\texttt{codes} (\de{Dualziffern}\en{binary digits}), \texttt{bars} (\de{Striche an den Seiten}\en{bars at the sides})}
-\TOline{groups}{true}{\de{Blöcke zeigen}\en{show the blocks}}
+\TOline{groups}{true}{\de{Blöcke zeigen; \texttt{all}: alle größtmöglichen Blöcke}\en{show the blocks; \texttt{all}: all blocks of maximal size}}
+\TOline{blocks}{---}{\de{eigene Blöcke statt der berechneten}\en{blocks of your own instead of the computed ones}}
 \TOline{zeros}{true}{\de{Nullen eintragen}\en{write the zeros}}
 \TOline{numbers}{false}{\de{Zeilennummern in den Feldern}\en{row numbers in the cells}}
 \TOline{size}{0.8}{\de{Größe eines Feldes}\en{size of a cell}}
+\TOline{columns}{2}{\de{Teiltafeln nebeneinander (ab fünf Variablen)}\en{partial maps side by side (five or more variables)}}
+\TOline{gap}{0.4}{\de{Abstand der Teiltafeln}\en{distance of the partial maps}}
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[]
@@ -380,18 +383,142 @@ passed to Ti\emph{k}Z.}
 \qquad
 \logicKarnaugh[form=cnf]{A \land (B \lor C)}
 \end{tkzexample}
+\subsection{\de{Fünf und sechs Variablen}\en{Five and six variables}}
+\de{Ab fünf Variablen besteht die Tafel aus zwei oder vier Teiltafeln. Die ersten Variablen
+nummerieren die Teiltafeln, die übrigen vier stehen am Rand. Felder an derselben Stelle
+benachbarter Teiltafeln unterscheiden sich in nur einer Variablen, sind also ebenfalls
+Nachbarn. Ein Block, der über mehrere Teiltafeln reicht, hat dort dieselbe Farbe:}
+\en{With five or more variables the map consists of two or four partial maps. The first
+variables number the partial maps, the other four are placed at the edges. Cells at the same
+position in adjacent partial maps differ in one variable only, so they are neighbours, too. A
+block that extends over several partial maps has the same colour in each:}
+\begin{tkzexample}[]
+\logicKarnaugh{(A \land B) \lor (C \land E)
+  \lor (\neg C \land \neg D \land \neg E)}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicKarnaugh[size=0.65]
+  {(A \land B \land C) \lor (D \land \neg E \land F)
+   \lor (\neg A \land \neg D \land \neg F)}
+\end{tkzexample}
+\de{Bei \texttt{columns=4} stehen die Teiltafeln in der Reihenfolge 00, 01, 11, 10, damit
+wieder nebeneinander liegt, was sich in einer Variablen unterscheidet. Ab dem achten Block
+wiederholen sich die Farben mit gestricheltem Rand.}
+\en{With \texttt{columns=4} the partial maps are arranged in the order 00, 01, 11, 10, so that
+adjacent maps again differ in one variable. From the eighth block on, the colours are repeated
+with dashed borders.}
+
+\subsection{\de{Eigene Blöcke}\en{Blocks of your own}}
+\de{\texttt{blocks} nennt die Blöcke selbst, als Und-Term oder mit Zeilennummern
+\texttt{m(\ldots)}. Bei \texttt{form=cnf} sind es Oder-Terme oder Zeilennummern. Das Paket
+prüft sie und meldet in der Log-Datei, wenn die Felder keinen Block bilden, ein Block eine
+Null enthält oder eine Eins fehlt. Damit lassen sich auch falsche oder zu lange Lösungen
+zeigen. \texttt{\textbackslash logicSimplify} versteht die Option ebenso, sodass Term und
+Tafel zusammenpassen:}
+\en{\texttt{blocks} specifies the blocks, either as and-terms or by row numbers
+\texttt{m(\ldots)}. With \texttt{form=cnf} they are or-terms or row numbers. The package
+checks them and writes a message (in German) to the log file if the cells do not form a block,
+if a block contains a zero or if a one is missing. In this way wrong or needlessly long
+solutions can be shown, too. \texttt{\textbackslash logicSimplify} understands the same
+option, so that term and map match:}
+\begin{tkzexample}[]
+\newcommand\eigene{blocks={A \land B, \neg A \land C, m(3,7)}}
+\logicKarnaugh[\eigene]
+  {(A \land B) \lor (\neg A \land C)}
+\quad
+\logicSimplify[\eigene, colored]
+  {(A \land B) \lor (\neg A \land C)}
+\end{tkzexample}
+\de{\texttt{groups=all} zeigt alle größtmöglichen Blöcke, aus denen die kürzeste Form
+auswählt:}
+\en{\texttt{groups=all} shows all blocks of maximal size, from which the shortest form is
+selected:}
+\begin{tkzexample}[]
+\logicKarnaugh[groups=all]{m(0,1,2,5,6,7,8,9,10,14)}
+\qquad
+\logicKarnaugh{m(0,1,2,5,6,7,8,9,10,14)}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
 \de{Die Stile heißen \texttt{logic grid}, \texttt{logic cell}, \texttt{logic cell number},
-\texttt{logic code}, \texttt{logic variable}, \texttt{logic bar}, \texttt{logic group} und
-\texttt{logic group 1} bis \texttt{7}. Die Farben der Blöcke sind \texttt{logic1} bis
-\texttt{logic7}:}
+\texttt{logic code}, \texttt{logic variable}, \texttt{logic bar}, \texttt{logic layer}
+(Namen der Teiltafeln), \texttt{logic group} und \texttt{logic group 1} bis \texttt{7}. Die
+Farben der Blöcke sind \texttt{logic1} bis \texttt{logic7}:}
 \en{The styles are called \texttt{logic grid}, \texttt{logic cell}, \texttt{logic cell
 number}, \texttt{logic code}, \texttt{logic variable}, \texttt{logic bar}, \texttt{logic
-group} and \texttt{logic group 1} to \texttt{7}. The colours of the blocks are
+layer} (names of the partial maps), \texttt{logic group} and \texttt{logic group 1} to \texttt{7}. The colours of the blocks are
 \texttt{logic1} to \texttt{logic7}:}
 \begin{tkzexample}[]
 \logicKarnaugh[logic group/.append style={sharp corners},
   logic cell/.append style={font=\bfseries}]{A \lor B}
 \end{tkzexample}
+
+%======================================================================
+\section{\de{Verfahren von Quine und McCluskey}\en{Method of Quine and McCluskey}}\label{sec:quine}
+\de{Die Bibliothek \texttt{karnaugh} zeigt auch den Rechenweg ohne Tafel, für bis zu sechs
+Variablen. Er besteht aus zwei Tabellen.}
+\en{The library \texttt{karnaugh} also shows the calculation without a map, for up to six
+variables. It consists of two tables.}
+\begin{NewMacroBox}{logicPrimeTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Schreibt die Zeilen mit dem Wert 1 als Dualzahlen, nach der Zahl der Einsen geordnet.
+Zwei Einträge, die sich an genau einer Stelle unterscheiden, werden zusammengefasst; an der
+Stelle steht dann ein Strich. Zusammengefasste Einträge bekommen einen Haken. Was übrig
+bleibt, ist ein \emph{Primterm} und heißt $P_1$, $P_2$ usw.}
+\en{Writes the rows with the value 1 as binary numbers, sorted by the number of ones. Two
+entries that differ in exactly one digit are combined; a dash then replaces this digit.
+Combined entries get a check mark. What remains is a \emph{prime implicant}, called $P_1$,
+$P_2$ etc.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rules}{lines}{\de{Linien: \texttt{lines}, \texttt{booktabs}, \texttt{none}}\en{lines: \texttt{lines}, \texttt{booktabs}, \texttt{none}}}
+\TOline{dont care}{---}{\de{beliebige Werte; ihre Nummern stehen in Klammern}\en{arbitrary values; their numbers are put in parentheses}}
+\TOline{form}{dnf}{\de{\texttt{cnf} fasst die Nullen zusammen}\en{\texttt{cnf} combines the zeros}}
+\TOline{blank}{false}{\de{nur die erste Spalte ausfüllen}\en{fill in only the first column}}
+\TOline{solution}{false}{\de{wie \texttt{blank}, außer mit \texttt{solutions=true}}\en{like \texttt{blank}, except with \texttt{solutions=true}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\footnotesize
+\logicPrimeTable{m(0,1,2,5,6,7,8,9,10,14)}
+\end{tkzexample}
+\begin{NewMacroBox}{logicCoverTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Zeigt, welcher Primterm welche Zeile erfasst. Das Zeichen $\otimes$ steht dort, wo nur ein
+einziger Primterm in Frage kommt; dieser ist also nötig. Die Namen der gewählten Primterme
+sind fett. Mit \texttt{colored} haben ihre Terme die Farben der Blöcke in der
+Karnaugh-Tafel. Die Optionen sind dieselben, dazu kommen \texttt{symbols},
+\texttt{notation}, \texttt{names} und \texttt{blocks}.}
+\en{Shows which prime implicant covers which row. The symbol $\otimes$ marks a row with only
+one possible prime implicant, which is therefore necessary. The names of the selected prime
+implicants are bold. With \texttt{colored} their terms have the colours of the blocks in the
+Karnaugh map. The options are the same, and in addition \texttt{symbols}, \texttt{notation},
+\texttt{names} and \texttt{blocks}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicCoverTable[colored]{m(0,1,2,5,6,7,8,9,10,14)}
+\\[8pt]
+$f = \logicSimplify[colored]{m(0,1,2,5,6,7,8,9,10,14)}$
+\end{tkzexample}
+\de{Beliebige Werte helfen beim Zusammenfassen, müssen aber nicht erfasst werden. Sie fehlen
+deshalb in der zweiten Tabelle:}
+\en{Arbitrary values help to combine entries but need not be covered. Therefore they do not
+appear in the second table:}
+\begin{tkzexample}[]
+\footnotesize
+\logicset{logicPrimeTable={rules=booktabs, dont care={9,14}},
+  logicCoverTable={rules=booktabs, dont care={9,14}}}
+\logicPrimeTable{m(4,8,10,11,12,15)} \\[8pt]
+\logicCoverTable{m(4,8,10,11,12,15)}
+\end{tkzexample}
+\de{Die Zeichen lassen sich umdefinieren: \texttt{\textbackslash logicprime} (Name eines
+Primterms), \texttt{\textbackslash logicused} (Haken), \texttt{\textbackslash logiccross}
+($\times$), \texttt{\textbackslash logiconly} ($\otimes$),
+\texttt{\textbackslash logicchosen} (Name eines gewählten Primterms) und
+\texttt{\textbackslash logicdontcare} (Nummer einer Zeile mit beliebigem Wert).}
+\en{The symbols can be redefined: \texttt{\textbackslash logicprime} (name of a prime
+implicant), \texttt{\textbackslash logicused} (check mark),
+\texttt{\textbackslash logiccross} ($\times$), \texttt{\textbackslash logiconly}
+($\otimes$), \texttt{\textbackslash logicchosen} (name of a selected prime implicant) and
+\texttt{\textbackslash logicdontcare} (number of a row with an arbitrary value).}
 
 %======================================================================
 \section{\de{Alles auf einen Blick}\en{Everything at a glance}}
@@ -459,12 +586,12 @@ two terms differ in one variable only, this variable drops out:}
 \[ (A \land B) \lor (A \land \neg B) = A . \]
 \de{In der Karnaugh-Tafel unterscheiden sich Nachbarfelder in genau einer Variablen. Ein
 Block aus 2, 4 oder 8 Feldern ist daher ein Term, dem eine, zwei oder drei Variablen fehlen.
-Das Verfahren von Quine und McCluskey sucht alle größtmöglichen Blöcke; danach wählt das
+Das Verfahren von Quine und McCluskey (Abschnitt~\ref{sec:quine}) sucht alle größtmöglichen Blöcke; danach wählt das
 Paket die kleinste Auswahl, die alle Einsen überdeckt. Oft gibt es mehrere gleich kurze
 Formen, von denen eine erscheint.}
 \en{In the Karnaugh map, neighbouring cells differ in exactly one variable. A block of 2, 4
 or 8 cells is therefore a term that lacks one, two or three variables. The method of Quine and
-McCluskey finds all blocks of maximal size; then the package chooses the smallest selection
+McCluskey (section~\ref{sec:quine}) finds all blocks of maximal size; then the package chooses the smallest selection
 that covers all ones. Often there are several forms of the same length, one of which is
 shown.}
 
@@ -484,13 +611,13 @@ shown.}
 \textsf{truthtable} von Dominic Flück (Wahrheitstabellen mit LuaLaTeX) und
 \textsf{boolalg} von Param Srivastava (Tabellen und Umformungen; von dort stammen die Ideen
 Gegenbeispiel, Zeilennummer und Eingabe ohne Malzeichen). Der Code ist neu. Karnaugh-Tafeln
-mit mehr als vier Variablen zeichnet \textsf{tikz-karnaugh}. Wer von \textsf{truthtable}
+mit mehr als sechs Variablen zeichnet \textsf{tikz-karnaugh}. Wer von \textsf{truthtable}
 kommt, schreibt so:}
 \en{The package has no model among the PSTricks packages. It was inspired by
 \textsf{truthtable} by Dominic Flück (truth tables with LuaLaTeX) and \textsf{boolalg} by
 Param Srivastava (tables and transformations; the ideas of the counterexample, the row number
 and the input without a product sign are taken from there). The code is new. Karnaugh maps
-with more than four variables are drawn by \textsf{tikz-karnaugh}. Users of
+with more than six variables are drawn by \textsf{tikz-karnaugh}. Users of
 \textsf{truthtable} write:}
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}

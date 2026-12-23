@@ -26,7 +26,7 @@ function M.venn(q)
   local plain = (not a or m.implicit) and S.tex(a or L.dnf(L.minimize(t, nil, n), n), names, "overline", "sets") or q.expr
   local R = {}
   if K.bool(m.groups, true) and n <= 6 then
-    local P, cnf = blocks(m, t, free(m, names), n)
+    local P, cnf = blocks(m, t, free(m, names), names)
     for i, p in ipairs(P) do
       R[#R + 1] = "\\setslogicfill{" .. (i - 1) % 7 + 1 .. "}{" .. S.tex(L.term(p, n), names, "overline", "sets") .. "}"
     end

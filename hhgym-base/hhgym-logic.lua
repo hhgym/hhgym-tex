@@ -4,7 +4,10 @@
 --   local L = require('hhgym-logic')       Ausdruecke (ast) und Tabellen t[code] aus hhgym-sets
 --   P = L.minimize(t, frei, n)   kuerzeste Oder-Verknuepfung: { {mask=, value=}, .. };
 --                                Bit i-1 von mask: Variable i kommt vor, value: unverneint.
---                                frei[code] = true: Wert beliebig (don't care)
+--                                frei[code] = true: Wert beliebig (don't care);
+--                                zweites Ergebnis false: Suche abgebrochen
+--   L.primes(t, frei, n)         alle groessten Bloecke, L.stages(..) der Weg dorthin
+--   p, genau = L.hull(t, n)      kleinster Block um die Zeilen mit t[code]
 --   P = L.canonical(t, n)        ein Term je Zeile mit Wert 1
 --   ast = L.dnf(P, n), L.cnf(P, n)   Term; fuer cnf gehoert P zur verneinten Aussage
 --   L.covers(p, code)            gilt Term p in dieser Zeile?
@@ -41,14 +44,11 @@ function L.canonical(t, n)
   return ordered(P, n)
 end
 
--- Quine-McCluskey, danach kleinste Ueberdeckung mit Schranke
-function L.minimize(t, free, n)
+-- groesste Bloecke (Primterme)
+function L.primes(t, free, n)
   free = free or {}
   local full = (1 << n) - 1
-  local need = {}
-  for c = 0, full do if t[c] and not free[c] then need[#need + 1] = c end end
-  if #need == 0 then return {} end
-  local primes = {}
+  local all = {}
   for mask = 0, full do
     for value = 0, full do
       if value & mask == value then
@@ -56,46 +56,113 @@ function L.minimize(t, free, n)
         for c = 0, full do
           if c & mask == value and not (t[c] or free[c]) then ok = false break end
         end
-        if ok then primes[#primes + 1] = { mask = mask, value = value } end
+        if ok then all[#all + 1] = { mask = mask, value = value } end
       end
     end
   end
-  -- nur groesste Bloecke behalten
   local big = {}
-  for _, p in ipairs(primes) do
+  for _, p in ipairs(all) do
     local inside
-    for _, q in ipairs(primes) do
+    for _, q in ipairs(all) do
       if q ~= p and q.mask & p.mask == q.mask and q.mask ~= p.mask and p.value & q.mask == q.value then inside = true break end
     end
     if not inside then big[#big + 1] = p end
   end
-  ordered(big, n)
-  local by = {}
+  return ordered(big, n)
+end
+
+-- Zusammenfassen nach Quine und McCluskey: Stufen { {mask=, value=, used=}, .. } nach
+-- der Zahl der Einsen; used: in einem Term der naechsten Stufe enthalten
+function L.stages(t, free, n)
+  free = free or {}
+  local full = (1 << n) - 1
+  local S, now = {}, {}
+  for c = 0, full do if t[c] or free[c] then now[#now + 1] = { mask = full, value = c } end end
+  while #now > 0 do
+    table.sort(now, function(p, q)
+      local x, y = bits(p.value), bits(q.value)
+      if x ~= y then return x < y end
+      x, y = L.index(p.value, n), L.index(q.value, n)
+      if x ~= y then return x < y end
+      return L.index(p.mask, n) > L.index(q.mask, n)
+    end)
+    S[#S + 1] = now
+    local new, seen = {}, {}
+    for i, p in ipairs(now) do
+      for j = i + 1, #now do
+        local q = now[j]
+        local d = p.value ~ q.value
+        if p.mask == q.mask and bits(d) == 1 then
+          p.used, q.used = true, true
+          local r = { mask = p.mask & ~d, value = p.value & ~d }
+          local k = r.mask << n | r.value
+          if not seen[k] then seen[k] = true; new[#new + 1] = r end
+        end
+      end
+    end
+    now = new
+  end
+  return S
+end
+
+-- kleinste Ueberdeckung mit Schranke; zweites Ergebnis: sicher die kuerzeste?
+function L.minimize(t, free, n)
+  free = free or {}
+  local need = {}
+  for c = 0, (1 << n) - 1 do if t[c] and not free[c] then need[#need + 1] = c end end
+  if #need == 0 then return {}, true end
+  local big = L.primes(t, free, n)
+  local by, price = {}, {}
+  for i, p in ipairs(big) do price[i] = 100 + bits(p.mask) end
   for _, c in ipairs(need) do
     by[c] = {}
     for i, p in ipairs(big) do if L.covers(p, c) then by[c][#by[c] + 1] = i end end
   end
+  local count, pick = {}, {}
+  for _, c in ipairs(need) do count[c] = 0 end
+  -- offene Zeilen ohne gemeinsamen Block brauchen je einen eigenen
+  local function bound()
+    local taken, sum = {}, 0
+    for _, c in ipairs(need) do
+      if count[c] == 0 then
+        local low = math.huge
+        for _, i in ipairs(by[c]) do if taken[i] then low = nil break end low = math.min(low, price[i]) end
+        if low then sum = sum + low; for _, i in ipairs(by[c]) do taken[i] = true end end
+      end
+    end
+    return sum
+  end
   local best, cost, steps = nil, math.huge, 0
-  local function search(pick, used, count, now)
+  local function search(now)
     steps = steps + 1
-    if now >= cost or (best and steps > 200000) then return end
+    if best and (steps > 200000 or now + bound() >= cost) then return end
     local open, few
     for _, c in ipairs(need) do
-      if (count[c] or 0) == 0 and (not open or #by[c] < few) then open, few = c, #by[c] end
+      if count[c] == 0 and (not open or #by[c] < few) then open, few = c, #by[c] end
     end
     if not open then best, cost = { table.unpack(pick) }, now return end
     for _, i in ipairs(by[open]) do
       pick[#pick + 1] = i
-      for _, c in ipairs(need) do if L.covers(big[i], c) then count[c] = (count[c] or 0) + 1 end end
-      search(pick, used, count, now + 100 + bits(big[i].mask))
+      for _, c in ipairs(need) do if L.covers(big[i], c) then count[c] = count[c] + 1 end end
+      search(now + price[i])
       for _, c in ipairs(need) do if L.covers(big[i], c) then count[c] = count[c] - 1 end end
       pick[#pick] = nil
     end
   end
-  search({}, {}, {}, 0)
+  search(0)
   local P = {}
   for _, i in ipairs(best) do P[#P + 1] = big[i] end
-  return ordered(P, n)
+  return ordered(P, n), steps <= 200000
+end
+
+-- kleinster Block um die Zeilen mit t[c]; zweites Ergebnis: genau diese Zeilen?
+function L.hull(t, n)
+  local full = (1 << n) - 1
+  local one, zero, k = full, full, 0
+  for c = 0, full do if t[c] then one, zero, k = one & c, zero & ~c, k + 1 end end
+  if k == 0 then return nil end
+  local mask = (one | zero) & full
+  return { mask = mask, value = one & mask }, k == 1 << (n - bits(mask))
 end
 
 local function chain(op, T, none)

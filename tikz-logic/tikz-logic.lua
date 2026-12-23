@@ -30,7 +30,8 @@ end
 local list = M.list
 -- alle Optionen der Textbefehle; unbekannte meldet options() nur bei strict
 local known = D.set("variables;names;steps;values;first;blank;solution;form;dont care;labels;numbers;zeros;groups;size;"
-  .. "notation;symbols;colored;show;layout;implicit;index;simplified;rules;table;tblr;part;highlight;highlight columns")
+  .. "notation;symbols;colored;show;layout;implicit;index;simplified;rules;table;tblr;part;highlight;highlight columns;"
+  .. "blocks;columns;gap")
 function M.options(q, strict)
   local m, rest = D.split(q.opts or "", known)
   if strict and rest ~= "" and not q.quiet then warn("unbekannte Option: " .. rest) end
@@ -104,9 +105,43 @@ function M.negated(t, f)
   for c in pairs(t) do r[c] = not t[c] and not f[c] end
   return r
 end
-function M.blocks(m, t, f, n)
+-- eigene Bloecke: blocks={A \land B, m(0,2)}; bei cnf Oder-Terme oder Zeilennummern
+local function chosen(m, z, f, names, cnf)
+  local n, P = #names, {}
+  local seen = {}
+  for _, e in ipairs(list(m.blocks)) do
+    local t = read(e, names, m.implicit)
+    if t then
+      if cnf and not numbers(e) then for c = 0, (1 << n) - 1 do t[c] = not t[c] end end
+      local p, exact = L.hull(t, n)
+      if not exact then
+        warn("blocks: '" .. e .. "' ist kein Block aus 1, 2, 4, 8, .. Nachbarfeldern")
+      else
+        P[#P + 1] = p
+        for c = 0, (1 << n) - 1 do
+          if t[c] then
+            seen[c] = true
+            if not z[c] and not f[c] then
+              warn("blocks: '" .. e .. "' enthaelt eine " .. (cnf and "Eins" or "Null") .. " (Zeile " .. L.index(c, n) .. ")") break
+            end
+          end
+        end
+      end
+    end
+  end
+  local open = {}
+  for i = 0, (1 << n) - 1 do local c = L.code(i, n); if z[c] and not f[c] and not seen[c] then open[#open + 1] = i end end
+  if #open > 0 then warn("blocks: nicht erfasst sind die Zeilen " .. table.concat(open, ", ")) end
+  return P
+end
+-- Bloecke der kuerzesten Form oder die eigenen; zweites Ergebnis: cnf?
+function M.blocks(m, t, f, names)
   local cnf = m.form == "cnf"
-  return L.minimize(cnf and M.negated(t, f) or t, f, n), cnf
+  local z = cnf and M.negated(t, f) or t
+  if type(m.blocks) == "string" then return chosen(m, z, f, names, cnf), cnf end
+  local P, sure = L.minimize(z, f, #names)
+  if not sure then warn("Vereinfachen: Suche abgebrochen, vielleicht gibt es eine kuerzere Form") end
+  return P, cnf
 end
 -- Zeichen: auto richtet sich nach der Eingabe (\cap, \cup, \setminus: Mengen; implicit: algebra);
 -- symbols={and=.., or=.., base=..} aendert einzelne
@@ -185,7 +220,7 @@ local function build(q, m)
     if K.bool(m.simplified, false) then
       if n > maxsimple then warn("simplified: hoechstens " .. maxsimple .. " Variablen")
       else
-        local P, cnf = M.blocks(m, t, f, n)
+        local P, cnf = M.blocks(m, t, f, names)
         cols[#cols + 1] = { t = t, last = true }
         head[#head + 1] = S.tex((cnf and L.cnf or L.dnf)(P, n), tex, nota, sym)
         B.groups[#B.groups] = #steps + 1
@@ -339,7 +374,7 @@ function M.formula(q)
   if q.what == "plain" then return a and S.tex(a, tex, nota, sym) or "f" end
   local f = M.free(m, names)
   local P, cnf
-  if q.what == "simple" then P, cnf = M.blocks(m, t, f, n)
+  if q.what == "simple" then P, cnf = M.blocks(m, t, f, names)
   else cnf = m.form == "cnf"; P = L.canonical(cnf and M.negated(t, f) or t, n) end
   if K.bool(m.colored, false) and #P > 1 then
     local T = {}
