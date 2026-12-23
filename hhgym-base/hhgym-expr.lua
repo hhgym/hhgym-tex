@@ -215,7 +215,8 @@ for _, s in pairs(symbols) do
   s.xnor = s.xnor or s.iff
 end
 S.symbols = symbols
--- zeichen darf auch eine Tabelle sein: { base = "logic", ["and"] = "\\cdot ", ["not"] = "\\sim " }
+-- zeichen darf auch eine Tabelle sein: { base = "logic", ["and"] = "\\cdot ", ["not"] = "\\sim " };
+-- tight = true: doppelte Verneinung ohne Klammern
 function S.tex(a, names, notation, zeichen)
   notation = notation or "overline"
   local sym = symbols[zeichen] or symbols.sets
@@ -230,11 +231,11 @@ function S.tex(a, names, notation, zeichen)
     end
     if o == "minus" and not sym.minus then return w({ op = "and", x[1], { op = "not", x[2] } }) end
     if o == "set" then return names[x.i]
-    elseif o == "all" then return sym.minus and (names.all or "\\Omega") or "1"
-    elseif o == "empty" then return sym.minus and "\\emptyset" or "0"
+    elseif o == "all" then return sym.all or sym.minus and (names.all or "\\Omega") or "1"
+    elseif o == "empty" then return sym.empty or sym.minus and "\\emptyset" or "0"
     elseif o == "not" then
       if notation == "overline" and not sym["not"] then return "\\overline{" .. w(x[1]) .. "}" end
-      local simple = x[1].op == "set" or x[1].op == "all" or x[1].op == "empty"
+      local simple = x[1].op == "set" or x[1].op == "all" or x[1].op == "empty" or sym.tight and x[1].op == "not"
       local s = simple and w(x[1]) or "(" .. w(x[1]) .. ")"
       if sym["not"] then return sym["not"] .. s end
       if notation == "prime" then return "{" .. s .. "}'" elseif notation == "c" then return "{" .. s .. "}^{\\mathsf c}" end

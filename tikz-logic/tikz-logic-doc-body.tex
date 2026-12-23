@@ -15,13 +15,13 @@ whether a conclusion is valid, and gives a counterexample otherwise. The express
 entered only once; computation and display follow from it.}
 
 \de{Tabellen und Terme gehören zum Kern, Karnaugh-Tafeln zur Bibliothek
-\texttt{karnaugh}, Schaltnetze zur Bibliothek \texttt{gates}. Venn-Diagramme zu Aussagen, Gesetze im Bild und Syllogismen zeichnet
+\texttt{karnaugh}, Schaltnetze zur Bibliothek \texttt{gates}, Beweise zur Bibliothek \texttt{proofs}. Venn-Diagramme zu Aussagen, Gesetze im Bild und Syllogismen zeichnet
 \textsf{tikz-sets} mit seiner Bibliothek \texttt{logic}, die \textsf{tikz-logic} lädt.
 Das Paket ist eine Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es
 wurde mit Hilfe von Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c
 oder später.}
 \en{Tables and terms belong to the core, Karnaugh maps to the library \texttt{karnaugh}, logic circuits
-to the library \texttt{gates}.
+to the library \texttt{gates}, proofs to the library \texttt{proofs}.
 Venn diagrams of propositions, laws in pictures and syllogisms are drawn by
 \textsf{tikz-sets} with its library \texttt{logic}, which loads \textsf{tikz-logic}. The
 package is a new development; section~\ref{sec:models} lists related packages. It was
@@ -33,7 +33,7 @@ later.}
 \subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
 \begin{tkzltxexample}[]
 \usepackage{tikz-logic}
-\usepackage[karnaugh, gates]{tikz-logic}
+\usepackage[karnaugh, gates, proofs]{tikz-logic}
 \usetikzlogiclibrary{gates}
 \end{tkzltxexample}
 \de{Die zweite Zeile lädt zusätzlich Bibliotheken; die dritte lädt eine später in der
@@ -260,10 +260,12 @@ steps) and \texttt{\textbackslash logicresult} (results). Both may be redefined:
 \begin{NewMacroBox}{logicSimplify}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
 \de{Schreibt eine kürzeste Form des Ausdrucks mit bis zu sechs Variablen: zuerst möglichst
 wenige Terme, dann möglichst kurze. Mit \texttt{colored} haben die Terme die Farben ihrer
-Blöcke in der Karnaugh-Tafel.}
+Blöcke in der Karnaugh-Tafel. Mit \texttt{steps} erscheint der Rechenweg, wie in
+Abschnitt~\ref{sec:steps}.}
 \en{Writes a shortest form of the expression with up to six variables: first as few terms as
 possible, then terms as short as possible. With \texttt{colored}, the terms have the colours
-of their blocks in the Karnaugh map.}
+of their blocks in the Karnaugh map. \texttt{steps} shows the calculation, as in
+section~\ref{sec:steps}.}
 \end{NewMacroBox}
 \begin{NewMacroBox}{logicNormalForm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
 \de{Schreibt die vollständige disjunktive Normalform, mit \texttt{form=cnf} die
@@ -302,6 +304,16 @@ used is given on the right. Each step is checked with the truth table.}
 \end{hhgymTable}
 \begin{tkzexample}[]
 \logicNormalForm[steps, canonical=false]{\neg (A \to B) \lor (B \land C)}
+\end{tkzexample}
+\de{Auch \texttt{\textbackslash logicSimplify} kennt \texttt{steps}. Der Weg endet bei der
+kürzesten Form; \emph{Konsens} fügt dabei einen Term hinzu, der aus zwei anderen folgt und
+danach andere überflüssig macht:}
+\en{\texttt{\textbackslash logicSimplify} accepts \texttt{steps}, too. The way ends at the
+shortest form; \emph{consensus} adds a term that follows from two others and makes other terms
+redundant afterwards:}
+\begin{tkzexample}[]
+\logicSimplify[steps]{(A \to B) \land (A \lor B)} \\[8pt]
+\logicSimplify[steps]{A \lor (\neg A \land B)}
 \end{tkzexample}
 \begin{tkzexample}[]
 \logicNormalForm[steps, canonical=false, form=cnf]
@@ -671,6 +683,167 @@ input}, \texttt{logic output} and \texttt{logic subterm}:}
 \begin{tkzexample}[]
 \logicFullAdder[gates=us, logic gate/.append style={fill=logic1!12},
   logic gate xor/.style={fill=logic5!30}]
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Beweise: Bibliothek proofs}\en{Proofs: library proofs}}\label{sec:proofs}
+\de{Die Bibliothek \texttt{proofs} prüft eigene Umformungen und zeigt, warum ein Schluss gilt.
+Einen Schluss schreibt man als \texttt{A \textbackslash to B, A \textbackslash vdash B}: links
+die Voraussetzungen, rechts der Schluss. Statt \texttt{\textbackslash vdash} geht auch
+\texttt{|-}. Alle Befehle kennen \texttt{variables}, \texttt{names}, \texttt{symbols},
+\texttt{notation}, \texttt{implicit}, \texttt{blank} und \texttt{solution}.}
+\en{The library \texttt{proofs} checks transformations of your own and shows why a conclusion
+is valid. A conclusion is written as \texttt{A \textbackslash to B, A \textbackslash vdash B}:
+the premises on the left, the conclusion on the right. \texttt{|-} can be used instead of
+\texttt{\textbackslash vdash}. All commands accept \texttt{variables}, \texttt{names},
+\texttt{symbols}, \texttt{notation}, \texttt{implicit}, \texttt{blank} and \texttt{solution}.}
+
+\subsection{\de{Eigene Umformungen prüfen}\en{Checking your own transformations}}
+\begin{NewMacroBox}{logicSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeilen}\en{lines}}}
+\de{Setzt Umformungen untereinander und prüft jede mit der Wahrheitstabelle. Zwischen den
+Zeilen steht \texttt{\textbackslash\textbackslash}. Das Paket sucht das Gesetz selbst; einen
+eigenen Grund schreibt man nach einem Doppelpunkt. Ein falscher Schritt erscheint rot, und
+die Log-Datei nennt eine Belegung, die ihn widerlegt. Mit \texttt{laws=false} entfallen die
+Gesetze.}
+\en{Places transformations below each other and checks each of them with the truth table. The
+lines are separated by \texttt{\textbackslash\textbackslash}. The package finds the law by
+itself; a reason of your own is written after a colon. A wrong step is shown in red, and the
+log file gives an assignment that refutes it. \texttt{laws=false} omits the laws.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicSteps{\neg (A \to B) \\ \neg (\neg A \lor B) \\
+  \neg\neg A \land \neg B \\ A \land \neg B}
+\qquad
+\logicSteps{A \to B \\ \neg B \to \neg A \\ \neg A \to \neg B}
+\end{tkzexample}
+\de{Findet das Paket kein einzelnes Gesetz, bleibt die Stelle leer. Der Schritt ist dann
+trotzdem richtig, fasst aber mehrere zusammen.}
+\en{If the package finds no single law, the space is left empty. The step is correct
+nevertheless, but combines several ones.}
+
+\subsection{\de{Wahrheitsbäume}\en{Truth trees}}
+\begin{NewMacroBox}{logicTableau}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussagen}\en{propositions}}}
+\de{Zeichnet den Wahrheitsbaum (Tableau). Er zerlegt die Aussagen, bis nur Variablen und ihre
+Verneinungen übrig sind. Vor jeder Aussage steht ihre Nummer, dahinter in Klammern die Zeile,
+aus der sie entsteht. Ein Ast mit einem Widerspruch endet mit $\times$ und den beiden
+Zeilen. Ein offener Ast endet mit $\circ$ und einer Belegung, bei der alle Aussagen wahr sind.
+Mit \texttt{\textbackslash vdash} wird der Schluss verneint hinzugefügt: Schließen sich alle
+Äste, gilt er. \texttt{numbers=false} lässt die Nummern weg, \texttt{blank} zeigt nur die
+ersten Aussagen.}
+\en{Draws the truth tree (tableau). It decomposes the propositions until only variables and
+their negations are left. Each proposition is preceded by its number and followed by the line
+it comes from, in parentheses. A branch with a contradiction ends with $\times$ and the two
+lines. An open branch ends with $\circ$ and an assignment for which all propositions are true.
+With \texttt{\textbackslash vdash} the negated conclusion is added: if all branches close, it
+is valid. \texttt{numbers=false} omits the numbers, \texttt{blank} shows only the first
+propositions.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicTableau{A \to B, B \to C \vdash A \to C}
+\qquad
+\logicTableau{A \lor B, \neg A \lor C}
+\end{tkzexample}
+\de{Das Paket zerlegt zuerst Aussagen, die nicht verzweigen, dann solche, die sofort einen Ast
+schließen. Steht ein Teil einer Verzweigung schon
+im Ast, entfällt sie. Fehlt eine Variable in der Belegung, ist ihr Wert beliebig.}
+\en{The package first decomposes propositions that do not branch, then those that close a branch
+at once. A branching is omitted if one of its parts is already on the branch. A variable missing
+in the assignment may have any value.}
+
+\subsection{\de{Resolution}\en{Resolution}}
+\begin{NewMacroBox}{logicResolution}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schluss}\en{conclusion}}}
+\de{Wandelt die Voraussetzungen und den verneinten Schluss in Klauseln um und sucht eine
+kurze Folge von Resolutionsschritten bis zur leeren Klausel, hier als
+Kästchen geschrieben. In Klammern steht die Variable, die wegfällt. Gibt es keinen
+Widerspruch, endet die Liste mit einem Hinweis. \texttt{clauses=or} schreibt $A \lor \neg B$
+statt $\{A, \neg B\}$. \texttt{\textbackslash logicResolutionTree} zeichnet dieselben Schritte
+als Baum.}
+\en{Converts the premises and the negated conclusion into clauses and searches for a short
+sequence of resolution steps leading to the empty clause, written as a box here. The variable
+that drops out is given in parentheses. If there is no contradiction, the list ends with a
+remark. \texttt{clauses=or} writes $A \lor \neg B$ instead of $\{A, \neg B\}$.
+\texttt{\textbackslash logicResolutionTree} draws the same steps as a tree.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicResolution{A \lor B, A \to C, B \to C \vdash C}
+\qquad
+\logicResolutionTree[clauses=or]{A \lor B, A \to C, B \to C \vdash C}
+\end{tkzexample}
+
+\subsection{\de{Natürliches Schließen}\en{Natural deduction}}
+\begin{NewMacroBox}{logicProof}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeilen}\en{lines}}}
+\de{Setzt einen Beweis in der Schreibweise von Fitch und prüft jede Zeile. Die Zeilen trennt
+\texttt{\textbackslash\textbackslash}. Ein \texttt{>} am Anfang rückt die Zeile in einen
+Teilbeweis, \texttt{>{}>} in einen Teilbeweis darin. Dessen erste Zeile ist die Annahme.
+Folgt ein zweiter Teilbeweis direkt auf den ersten, beginnt er mit \texttt{assume}.
+Nach einem Doppelpunkt stehen Regel und Zeilennummern. Lässt man sie weg, sucht das Paket eine
+passende Regel selbst; nur Voraussetzungen kennzeichnet man immer mit \texttt{premise}. Eine
+Zeile, die nicht folgt, erscheint rot, und die Log-Datei nennt den Grund. Mit \texttt{blank}
+bleiben die Begründungen frei.}
+\en{Typesets a proof in the notation of Fitch and checks every line. The lines are separated by
+\texttt{\textbackslash\textbackslash}. A \texttt{>} at the beginning moves the line into a
+subproof, \texttt{>{}>} into a subproof of it. Its first line is the assumption. If a second
+subproof follows directly, it starts with \texttt{assume}. The rule and
+the line numbers follow after a colon. If they are omitted, the package finds a suitable rule by
+itself; only premises must always be marked with \texttt{premise}. A line that does not follow
+is shown in red, and the log file gives the reason. With \texttt{blank} the reasons are left
+empty.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicProof{A \to B: premise \\ B \to C: premise \\
+  > A: assume \\ > B: \to E 1, 3 \\ > C: \to E 2, 4 \\
+  A \to C: \to I 3-5}
+\qquad
+\logicProof{A \lor B: premise \\ \neg A: premise \\
+  > A \\ > \bot \\ > B \\
+  > B: assume \\ > B \\ B}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicProof{A \to B: premise \\ B: premise \\ A: \to E 1, 2}
+\qquad
+\logicProof[blank]{> \neg (A \lor \neg A) \\ >> A \\
+  >> A \lor \neg A \\ >> \bot \\ > \neg A \\
+  > A \lor \neg A \\ > \bot \\ A \lor \neg A}
+\end{tkzexample}
+\de{I steht für die Einführung einer Verknüpfung, E für ihre Beseitigung. Die Regeln darf man
+mit Zeichen oder Wörtern schreiben, etwa \texttt{\textbackslash land I}, \texttt{and I} oder
+\texttt{andI}:}
+\en{I denotes the introduction of a connective, E its elimination. The rules can be written with
+symbols or words, for example \texttt{\textbackslash land I}, \texttt{and I} or \texttt{andI}:}
+\begin{center}\small
+\begin{tabular}{@{}llp{6.6cm}@{}}
+\toprule
+\textbf{\de{Eingabe}\en{Input}} & \textbf{\de{Belege}\en{References}} & \textbf{\de{Regel}\en{Rule}}\\
+\midrule
+\texttt{premise}, \texttt{assume}, \texttt{copy} & \texttt{copy}: 1 & \de{Voraussetzung, Annahme, Wiederholung}\en{premise, assumption, reiteration}\\
+\texttt{and I}, \texttt{and E} & 1, 2; 1 & \de{aus $A$ und $B$ folgt $A \land B$; daraus $A$ oder $B$}\en{$A$ and $B$ give $A \land B$; this gives $A$ or $B$}\\
+\texttt{or I}, \texttt{or E} & 1; 1, 2-3, 4-5 & \de{aus $A$ folgt $A \lor B$; Fallunterscheidung}\en{$A$ gives $A \lor B$; proof by cases}\\
+\texttt{-> I}, \texttt{-> E} & 1-3; 1, 2 & \de{aus dem Teilbeweis von $A$ bis $B$ folgt $A \to B$; Modus ponens}\en{the subproof from $A$ to $B$ gives $A \to B$; modus ponens}\\
+\texttt{<-> I}, \texttt{<-> E} & 1-3, 4-6; 1, 2 & \de{beide Richtungen; eine Seite aus der anderen}\en{both directions; one side from the other}\\
+\texttt{not I}, \texttt{not E} & 1-3; 1, 2 & \de{aus dem Teilbeweis von $A$ bis $\bot$ folgt $\neg A$; $A$ und $\neg A$ ergeben $\bot$}\en{the subproof from $A$ to $\bot$ gives $\neg A$; $A$ and $\neg A$ give $\bot$}\\
+\texttt{raa} & 1-3 & \de{aus dem Teilbeweis von $\neg A$ bis $\bot$ folgt $A$}\en{the subproof from $\neg A$ to $\bot$ gives $A$}\\
+\texttt{bot E} & 1 & \de{aus $\bot$ folgt alles}\en{$\bot$ gives everything}\\
+\texttt{dn I}, \texttt{dn E} & 1 & \de{doppelte Verneinung}\en{double negation}\\
+\texttt{mt}, \texttt{ds} & 1, 2 & \de{Modus tollens; aus $A \lor B$ und $\neg A$ folgt $B$}\en{modus tollens; $A \lor B$ and $\neg A$ give $B$}\\
+\texttt{lem} & --- & $A \lor \neg A$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Zum Umdefinieren gibt es \texttt{\textbackslash logicreason}, \texttt{\textbackslash
+logicwrong}, \texttt{\textbackslash logicclosed}, \texttt{\textbackslash logicopen} und
+\texttt{\textbackslash logicemptyclause}. Die Stile der Bäume heißen \texttt{logic tree
+formula}, \texttt{logic tree clause}, \texttt{logic tree branch}, \texttt{logic tree closed} und
+\texttt{logic tree open}:}
+\en{\texttt{\textbackslash logicreason}, \texttt{\textbackslash logicwrong},
+\texttt{\textbackslash logicclosed}, \texttt{\textbackslash logicopen} and
+\texttt{\textbackslash logicemptyclause} can be redefined. The styles of the trees are called
+\texttt{logic tree formula}, \texttt{logic tree clause}, \texttt{logic tree branch},
+\texttt{logic tree closed} and \texttt{logic tree open}:}
+\begin{tkzexample}[]
+\tikzset{logic tree branch/.append style={logic1, thick},
+  logic tree clause/.append style={draw=logic1, rounded corners,
+    fill=logic1!8}}
+\logicResolutionTree{A \leftrightarrow B, A \vdash B}
 \end{tkzexample}
 
 %======================================================================

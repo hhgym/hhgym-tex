@@ -1,4 +1,4 @@
-# tikz-logic 0.4
+# tikz-logic 0.5
 
 Aussagenlogik mit LaTeX und TikZ. Aus einem Ausdruck wie `(A \lor B) \to C` entstehen
 Wahrheitstabelle, kürzeste Form, Normalformen und Karnaugh-Tafel. Eigenständige
@@ -15,7 +15,8 @@ Neuentwicklung, angeregt durch truthtable und boolalg.
   mit `tblr`, `tabular` oder `longtable`.
 - `\logicSimplify`, `\logicNormalForm`, `\logicFormula`: Terme.
 - `\logicNormalForm[steps]` wandelt Schritt für Schritt in die disjunktive oder konjunktive
-  Normalform um und nennt zu jedem Schritt das Gesetz.
+  Normalform um und nennt zu jedem Schritt das Gesetz; `\logicSimplify[steps]` zeigt den Weg
+  zur kürzesten Form.
 - `\logicIfEquivalent`, `\logicIfFollows`, `\logicIfTautology`, `\logicClassify`,
   `\logicCounterexample`, `\logicValue`: Aussagen prüfen.
 - `\logicOverview`: Term, Tabelle und Tafel nebeneinander in gleichen Farben.
@@ -25,6 +26,10 @@ Neuentwicklung, angeregt durch truthtable und boolalg.
 - Bibliothek `gates`: `\logicCircuit` zeichnet das Schaltnetz zu einem Ausdruck, mit Gattern
   nach IEC oder in US-Form, auch nur aus NAND oder NOR und mit eingefärbten Signalen;
   `\logicHalfAdder`, `\logicFullAdder`, `\logicGate`.
+- Bibliothek `proofs`: `\logicSteps` prüft eigene Umformungen und nennt das Gesetz,
+  `\logicTableau` zeichnet Wahrheitsbäume, `\logicResolution` und `\logicResolutionTree`
+  zeigen eine Widerlegung, `\logicProof` setzt natürliches Schließen nach Fitch und prüft
+  jede Zeile.
 
 ```latex
 \usepackage{booktabs}

@@ -32,7 +32,7 @@ local list = M.list
 -- alle Optionen der Textbefehle; unbekannte meldet options() nur bei strict
 local known = D.set("variables;names;steps;values;first;blank;solution;form;dont care;labels;numbers;zeros;groups;size;"
   .. "notation;symbols;colored;show;layout;implicit;index;simplified;rules;table;tblr;part;highlight;highlight columns;"
-  .. "blocks;columns;gap;canonical;laws;gates;basis;negation;outputs;signals;subterms;fan in")
+  .. "blocks;columns;gap;canonical;laws;gates;basis;negation;outputs;signals;subterms;fan in;clauses")
 function M.options(q, strict)
   local m, rest = D.split(q.opts or "", known)
   if strict and rest ~= "" and not q.quiet then warn("unbekannte Option: " .. rest) end
@@ -366,19 +366,26 @@ end
 function M.convert(q, m, a, names, tex, nota, sym)
   local steps, err = W.normalform(a, #names, m.form == "cnf", K.bool(m.canonical, true))
   if not steps then warn("Normalform zu '" .. q.expr .. "': " .. err) return "\\text{??}" end
-  local T = { S.tex(a, tex, nota, sym) }
-  if not K.bool(m.steps, false) then return #steps > 0 and S.tex(steps[#steps].ast, tex, nota, sym) or T[1] end
+  local first = S.tex(a, tex, nota, sym)
+  if not K.bool(m.steps, false) then return #steps > 0 and S.tex(steps[#steps].ast, tex, nota, sym) or first end
+  return M.chain(q, m, first, steps, tex, nota, sym)
+end
+-- Umformungen untereinander; steps = { {ast=, law=, text=, wrong=}, .. }
+function M.chain(q, m, first, steps, tex, nota, sym)
+  local T = { first }
   local laws = K.bool(m.laws, true)
   local hide = M.hidden(m, q)
-  local sign = "\\" .. ((type(sym) == "table" and sym.base or sym) == "logic" and "logicequiv" or "logicequal")
-  local last = T[1]
+  local sign = (type(sym) == "table" and sym.base or sym) == "logic" and "equiv" or "equal"
+  local last = first
   for _, s in ipairs(steps) do
     local x = S.tex(s.ast, tex, nota, sym)
-    if x ~= last then       -- was gleich aussieht, ist kein Schritt (etwa NAND ohne eigenes Zeichen)
+    if x ~= last or s.text then   -- was gleich aussieht, ist kein Schritt (etwa NAND ohne eigenes Zeichen)
       last = x
-      local law = laws and " & \\logiclaw{" .. (W.names[q.language] or W.names.en)[s.law] .. "}" or ""
-      if hide then x, law = "\\phantom{" .. x .. "}", law ~= "" and " &" or "" end
-      T[#T + 1] = sign .. " & " .. x .. law
+      local law = s.text or s.law and (W.names[q.language] or W.names.en)[s.law] or ""
+      law = laws and " & " .. (law ~= "" and "\\logiclaw{" .. law .. "}" or "") or ""
+      if hide then x, law = "\\phantom{" .. x .. "}", law ~= "" and " &" or ""
+      elseif s.wrong then x = "\\logicwrong{" .. x .. "}" end
+      T[#T + 1] = "\\logic" .. (s.wrong and not hide and "not" or "") .. sign .. " & " .. x .. law
     end
   end
   return "\\begin{array}{@{}r@{\\;}l" .. (laws and "@{\\qquad}l" or "") .. "@{}} & " .. table.concat(T, " \\\\[\\logicstepsep] ") .. "\\end{array}"
@@ -402,6 +409,15 @@ function M.formula(q)
   end
   local f = M.free(m, names)
   local P, cnf
+  if q.what == "simple" and K.bool(m.steps, false) then
+    if not a then warn("steps braucht einen Ausdruck, keine Zeilennummern") return "\\text{??}" end
+    if m["dont care"] or m.blocks then warn("dont care und blocks gelten nicht fuer steps") end
+    cnf = m.form == "cnf"
+    P = L.minimize(cnf and M.negated(t, {}) or t, {}, n)
+    local steps, err = W.simplify(a, n, cnf, P)
+    if not steps then warn("Vereinfachen von '" .. q.expr .. "': " .. err) return "\\text{??}" end
+    return M.chain(q, m, S.tex(a, tex, nota, sym), steps, tex, nota, sym)
+  end
   if q.what == "simple" then P, cnf = M.blocks(m, t, f, names)
   else cnf = m.form == "cnf"; P = L.canonical(cnf and M.negated(t, f) or t, n) end
   if K.bool(m.colored, false) and #P > 1 then
