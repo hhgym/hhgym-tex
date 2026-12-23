@@ -1,7 +1,7 @@
 -- tikz-sets-many.lua -- Venn-Diagramme mit mehr als drei Mengen (Bibliothek many)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Szene: layout = ellipses | venn | edwards | triangles | sine | symmetric | circles,
+-- Szene: layout = ellipses | venn | edwards | triangles | sine | symmetric | carroll | circles,
 -- size = halbe Groesse, colored = true|false. Kurven: hhgym-venn.lua.
 local M = {}
 local K = require("hhgym-base")
@@ -13,7 +13,13 @@ local min, max, abs, sqrt, huge = math.min, math.max, math.abs, math.sqrt, math.
 local default = { [4] = "ellipses", [5] = "ellipses", [6] = "edwards", [7] = "symmetric" }
 local sizes = { [3] = 1.9, [4] = 2.7, [5] = 3, [6] = 3.8, [7] = 4.6 }
 
-local function moved(c, q, x, y)
+local moved
+function moved(c, q, x, y)
+  if c.parts then
+    local T = {}
+    for i, p in ipairs(c.parts) do T[i] = moved(p, q, x, y) end
+    return R.join(T)
+  end
   local L = {}
   for i, b in ipairs(c) do
     L[i] = { line = b.line }
@@ -39,7 +45,7 @@ function M.prepare(C, m, n)
   for _, c in ipairs(L) do R.bbox(c, bb) end
   local s = m.size and K.eval(m.size)
   if m.size and not s then warn("size=" .. m.size .. " ist keine Zahl") end
-  s = s or sizes[n]
+  s = s or form == "carroll" and (n == 5 and 2.6 or 1.9) or sizes[n]
   local q = 2 * s / max(bb[3] - bb[1], bb[4] - bb[2])
   local x, y = (bb[1] + bb[3]) / 2, (bb[2] + bb[4]) / 2
   if form == "sine" then
@@ -47,9 +53,10 @@ function M.prepare(C, m, n)
     local b = V.sinebox
     C.fixbox = { q * b[1], q * b[2], q * b[3], q * b[4] }
   end
+  if form == "carroll" then C.fixbox = { -s, -s, s, s } end
   C.shape, C.styles, C.many = {}, {}, form
   for i = 1, n do C.shape[i] = moved(L[i], q, x, y) end
-  if K.bool(m.colored, true) then C.colored = true end
+  if K.bool(m.colored, form ~= "carroll") then C.colored = true end
 end
 
 -- Namen aussen an dem Bogen, an dem nur diese Menge an das Aeussere grenzt
@@ -67,6 +74,7 @@ function M.place(C, bb)
   end
   C.tip = {}
   if not K.bool(C.m["show names"], true) then return end
+  if C.many == "carroll" then return M.carroll(C) end
   local cx, cy = (bb[1] + bb[3]) / 2, (bb[2] + bb[4]) / 2
   local placed = {}
   local function room(x, y)
@@ -116,6 +124,23 @@ function M.place(C, bb)
       bb[1], bb[3] = min(bb[1], best[1] - w + 0.3), max(bb[3], best[1] + w - 0.3)
       bb[2], bb[4] = min(bb[2], best[2] + 0.1), max(bb[4], best[2] - 0.1)
     end
+  end
+end
+
+-- Namen beim Carroll-Diagramm: aussen an den Haelften, sonst mit Linie
+function M.carroll(C)
+  local s = C.fixbox[3]
+  local q, a, b = table.unpack(V.carrollsize)
+  local tip = { { -s, s / 2, anchor = "east" }, { -s / 2, s, anchor = "south" } }
+  if C.n == 3 then tip[3] = { s + 0.3, s / 2, anchor = "west", to = { q * s, 0.3 * s } }
+  else
+    tip[3] = { s + 0.3, 0.55 * s, anchor = "west", to = { b * s, 0.3 * s } }
+    tip[4] = { 0.55 * s, s + 0.3, anchor = "south", to = { 0.3 * s, b * s } }
+    tip[5] = { s + 0.3, -0.55 * s, anchor = "west", to = { 0.93 * s, -0.55 * s } }
+  end
+  for i = 1, C.n do
+    if C.colored and not C.colors[i] then tip[i].style = "sets many name " .. i end
+    C.tip[i] = tip[i]
   end
 end
 

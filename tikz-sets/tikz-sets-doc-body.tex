@@ -18,7 +18,8 @@ itself. The results are also available in the text as numbers and lists.}
 \de{Der Kern zeichnet Venn-Diagramme aus einem, zwei oder drei Kreisen und frei
 angeordnete Kreise. Die Bibliothek \texttt{euler} (Abschnitt~\ref{sec:euler}) ergänzt
 beliebige Formen, Zahlenbereiche und flächentreue Diagramme, die Bibliothek
-\texttt{many} (Abschnitt~\ref{sec:many}) Venn-Diagramme mit vier bis sieben Mengen und die Bibliothek
+\texttt{many} (Abschnitt~\ref{sec:many}) Venn-Diagramme mit vier bis sieben Mengen, die Bibliothek
+\texttt{logic} (Abschnitt~\ref{sec:logic}) Wahrheitstabellen, Karnaugh-Tafeln und Syllogismen und die Bibliothek
 \texttt{venndiagram} (Abschnitt~\ref{sec:venndiagram}) die Befehle des gleichnamigen
 Pakets. Das Paket ist eine Neuentwicklung;
 Abschnitt~\ref{sec:pst} nennt seine Vorbilder. Es wurde mit Hilfe von Claude
@@ -26,7 +27,8 @@ Abschnitt~\ref{sec:pst} nennt seine Vorbilder. Es wurde mit Hilfe von Claude
 \en{The core draws Venn diagrams of one, two or three circles and circles arranged
 freely. The library \texttt{euler} (section~\ref{sec:euler}) adds arbitrary shapes,
 number domains and area-proportional diagrams, the library \texttt{many}
-(section~\ref{sec:many}) Venn diagrams of four to seven sets, and the library \texttt{venndiagram}
+(section~\ref{sec:many}) Venn diagrams of four to seven sets, the library \texttt{logic}
+(section~\ref{sec:logic}) truth tables, Karnaugh maps and syllogisms, and the library \texttt{venndiagram}
 (section~\ref{sec:venndiagram}) the commands of the package of that name. The package is a new development;
 section~\ref{sec:pst} lists its models. It was developed with the help of Claude
 (AI assistant by Anthropic). License: LPPL 1.3c or later.}
@@ -36,7 +38,7 @@ section~\ref{sec:pst} lists its models. It was developed with the help of Claude
 \subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
 \begin{tkzltxexample}[]
 \usepackage{tikz-sets}
-\usepackage[euler,many,venndiagram]{tikz-sets}
+\usepackage[euler,logic,many,venndiagram]{tikz-sets}
 \usetikzsetslibrary{euler}
 \end{tkzltxexample}
 \de{Die zweite Zeile lädt zusätzlich Bibliotheken; die dritte lädt sie später in der
@@ -369,6 +371,7 @@ $|T\cup D|=\setsValue{T \cup D}$
 
 \input{tikz-sets-doc-euler}
 \input{tikz-sets-doc-many}
+\input{tikz-sets-doc-logic}
 
 %======================================================================
 \section{\de{Schreibweise und Voreinstellungen}\en{Notation and defaults}}
@@ -527,6 +530,35 @@ crossings, and an optimisation makes the smallest regions as large as possible. 
 radius is stored as a Fourier series in the angle. Section~\ref{sec:many} shows the
 pictures.}
 
+\subsection{\de{Aussagenlogik}\en{Propositional logic}}
+\de{Jeder Grundbereich eines Venn-Diagramms gehört zu genau einer Zeile der
+Wahrheitstabelle und zu genau einem Feld der Karnaugh-Tafel. In der Tafel unterscheiden
+sich Nachbarfelder in nur einer Variablen, auch über den Rand hinweg. Zwei Nachbarn mit
+dem Wert 1 lassen sich deshalb zusammenfassen:
+$(X\land Y)\lor(X\land\neg Y)=X$. Ein Block aus $2^k$ Feldern spart $k$ Variablen. Das
+Paket bestimmt alle größten Blöcke nach Quine und McCluskey und sucht darunter die
+kleinste Auswahl, die alle Einsen überdeckt. Manchmal gibt es mehrere kürzeste Formen;
+gezeigt wird eine davon.
+
+Bei Syllogismen machen \emph{alle} und \emph{keine} Bereiche leer, \emph{einige} verlangt
+einen bewohnten Bereich. Ein Schluss ist gültig, wenn es keine Verteilung gibt, bei der
+die Voraussetzungen stimmen und der Schluss nicht. Von den 256 Formen mit zwei
+Voraussetzungen sind so 15 gültig. Mit \texttt{nonempty} sind es 24, weil aus
+\emph{alle} dann auch \emph{einige} folgt.}
+\en{Every elementary region of a Venn diagram belongs to exactly one row of the truth table
+and to exactly one cell of the Karnaugh map. In the map, neighbouring cells differ in only
+one variable, even across the edge. Two neighbours with the value 1 can therefore be
+combined: $(X\land Y)\lor(X\land\neg Y)=X$. A block of $2^k$ cells saves $k$ variables. The
+package determines all largest blocks by the method of Quine and McCluskey and searches
+them for the smallest selection that covers all ones. Sometimes there are several shortest
+forms; one of them is shown.
+
+In syllogisms, \emph{all} and \emph{no} make regions empty, while \emph{some} requires an
+occupied region. A conclusion is valid if there is no distribution for which the premises
+are true and the conclusion is not. Of the 256 forms with two premises, 15 are valid in
+this sense. With \texttt{nonempty} there are 24, because \emph{all} then implies
+\emph{some}.}
+
 \subsection{\de{Anzahlen}\en{Numbers}}
 \de{Jede Angabe ist eine lineare Gleichung für die Anzahlen der Grundbereiche. Das
 Paket löst dieses Gleichungssystem mit dem Gauß-Verfahren und nutzt zusätzlich,
@@ -610,6 +642,7 @@ exercises; special cases can be placed by hand with
 \textsf{venndiagram} & \de{Venn-Diagramme aus zwei oder drei Kreisen mit Ti\emph{k}Z; jeder Bereich hat dort einen eigenen Befehl, hier beschreibt ihn ein Mengenausdruck (Umstieg: Abschnitt~\ref{sec:venndiagram})}\en{Venn diagrams of two or three circles with Ti\emph{k}Z; there every region has its own command, here it is described by a set expression (switching: section~\ref{sec:venndiagram})}\\
 \textsf{eulerr}, \textsf{eulerAPE} & \de{flächentreue Euler-Diagramme mit Ellipsen (J.~Larsson; L.~Micallef und P.~Rodgers); nur die Idee, das Verfahren hier ist eigenständig}\en{area-proportional Euler diagrams with ellipses (J.~Larsson; L.~Micallef and P.~Rodgers); only the idea, the method used here is independent}\\
 \de{Venn-Diagramme mit mehr Mengen}\en{Venn diagrams of more sets} & \de{J.~Venn (1880), B.~Grünbaum (1975, fünf Ellipsen), A.~W.~F.~Edwards (1989), J.~Carroll (2000, Eckpunkte der sechs Dreiecke); Überblick: F.~Ruskey und M.~Weston, \emph{A Survey of Venn Diagrams}, Electronic Journal of Combinatorics}\en{J.~Venn (1880), B.~Grünbaum (1975, five ellipses), A.~W.~F.~Edwards (1989), J.~Carroll (2000, vertices of the six triangles); overview: F.~Ruskey and M.~Weston, \emph{A Survey of Venn Diagrams}, Electronic Journal of Combinatorics}\\
+\de{Logik}\en{Logic} & \de{L.~Carroll, \emph{Symbolic Logic} (1896), für die Quadrate und Spielsteine; W.~V.~Quine und E.~J.~McCluskey für das Vereinfachen; \textsf{tikz-karnaugh} für große Tafeln}\en{L.~Carroll, \emph{Symbolic Logic} (1896), for the squares and counters; W.~V.~Quine and E.~J.~McCluskey for the simplification; \textsf{tikz-karnaugh} for large maps}\\
 \bottomrule
 \end{tabular}
 \end{center}

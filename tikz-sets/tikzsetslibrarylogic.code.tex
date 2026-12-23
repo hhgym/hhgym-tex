@@ -1,0 +1,198 @@
+%% tikzsetslibrarylogic.code.tex -- Aussagenlogik mit Tabelle, Tafel und Bild
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \setsTruthTable{<Ausdruecke>}  \setsKarnaugh{<Ausdruck>}  \setsSimplify{<Ausdruck>}
+%% \setsNormalForm{<Ausdruck>}  \setsFormula{<Ausdruck>}  \setsVenn{<Ausdruck>}
+%% \setsOverview{<Ausdruck>}  \setsLaw{<links>}{<rechts>}
+%% \setsIfEquivalent{<a>}{<b>}{<ja>}{<nein>}
+%% \setsSyllogism{<Voraussetzungen>}{<Schluss>}  \setsPremises{<Aussagen>}
+%% \setsIfValid{<Voraussetzungen>}{<Schluss>}{<ja>}{<nein>}
+\usetikzsetslibrary{many}\makeatletter
+\def\sets@symbols{auto}
+\pgfqkeys{/sets}{
+  symbols/.is choice,
+  symbols/auto/.code={\def\sets@symbols{auto}},
+  symbols/logic/.code={\def\sets@symbols{logic}},
+  symbols/algebra/.code={\def\sets@symbols{algebra}},
+  symbols/sets/.code={\def\sets@symbols{sets}},
+}
+\tikzset{
+  sets grid/.style={draw=black, thin},
+  sets cell/.style={inner sep=0pt},
+  sets cell number/.style={anchor=south east, inner sep=1.2pt, font=\tiny, text=black!55},
+  sets code/.style={inner sep=1.5pt, font=\small},
+  sets variable/.style={inner sep=1.5pt, font=\small},
+  sets bar/.style={draw=black, line width=0.9pt},
+  sets group/.style={rounded corners=4pt, line width=0.9pt, fill opacity=0.22},
+  sets cross/.style={draw=red!80!black, line width=1.1pt, cross out, minimum size=5pt, inner sep=0pt},
+  sets chain/.style={draw=red!80!black, thin},
+  sets empty/.style={pattern=north east lines, pattern color=black!65},
+  sets counter/.style={circle, draw, inner sep=1pt, minimum size=11pt, font=\scriptsize},
+  sets counter empty/.style={fill=black!12},
+  sets counter some/.style={fill=red!25},
+  sets difference/.style={fill=red!45},
+}
+\usetikzlibrary{shapes.misc}
+\def\sets@tmpa#1{\tikzset{sets group #1/.style={draw=setsmany#1, fill=setsmany#1}}}
+\@for\sets@tmp:=1,2,3,4,5,6,7\do{\expandafter\sets@tmpa\expandafter{\sets@tmp}}
+
+% Bausteine der Ergebnisse
+\newcommand\setstruth[1]{#1}
+\newcommand\setsresult[1]{\mathbf{#1}}
+\newcommand\setsterm[2]{\textcolor{setsmany#1}{#2}}
+\def\setslogicfill#1{\setsFill[fill=setsmany#1, fill opacity=0.3]}
+
+%--------------------------------------------------------------------------
+% Aufruf mit Optionen: Vorgaben aus \setsset{<Befehl>={..}} stehen voran
+%--------------------------------------------------------------------------
+\def\sets@optarg#1#2{opts=[==[\ifcsname sets@opt@#1\endcsname\csname sets@opt@#1\endcsname,\fi#2]==]}
+\def\sets@logic#1#2#3#4{% Lua-Funktion, TeX-Name, Optionen, weitere Felder
+  \sets@query{#1({\sets@optarg{#2}{#3},notation='\sets@notation',symbols='\sets@symbols',
+    \ifhhgym@solutions solutions=true,\fi#4})}}
+\newcommand\setsTruthTable[2][]{%
+  \begingroup\sets@logic{logic.table}{setsTruthTable}{#1}{expr=[==[#2]==]}%
+  \ensuremath{\hhgym@result}\endgroup}
+\newcommand\setsSimplify[2][]{%
+  \begingroup\sets@logic{logic.formula}{setsSimplify}{#1}{what='simple',expr=[==[#2]==]}%
+  \ensuremath{\hhgym@result}\endgroup}
+\newcommand\setsNormalForm[2][]{%
+  \begingroup\sets@logic{logic.formula}{setsNormalForm}{#1}{what='canonical',expr=[==[#2]==]}%
+  \ensuremath{\hhgym@result}\endgroup}
+\newcommand\setsFormula[2][]{%
+  \begingroup\sets@logic{logic.formula}{setsFormula}{#1}{what='plain',expr=[==[#2]==]}%
+  \ensuremath{\hhgym@result}\endgroup}
+\newcommand\setsIfEquivalent[4]{%
+  \begingroup\sets@query{logic.same([==[#1]==],[==[#2]==])}%
+  \edef\sets@tmp{\endgroup\ifnum\hhgym@result=1 \noexpand\@firstoftwo\else\noexpand\@secondoftwo\fi}\sets@tmp{#3}{#4}}
+
+%--------------------------------------------------------------------------
+% Bilder
+%--------------------------------------------------------------------------
+% in einer tikzpicture ohne eigene Umgebung
+\def\sets@picture#1{%
+  \ifx\tikz@inside@picture\@undefined
+    \begin{tikzpicture}[baseline=(current bounding box.center)]#1\end{tikzpicture}%
+  \else#1\fi}
+\newcommand\setsKarnaugh[2][]{%
+  \begingroup\def\sets@scene{}\sets@fills=0
+  \sets@picture{\sets@do{karnaugh}{setsKarnaugh}{#1}{\sets@arg{#2}}}\endgroup}
+
+% Optionen, die nicht die Szene betreffen, herausnehmen
+\pgfqkeys{/sets/logic}{
+  .unknown/.code={%
+    \edef\sets@tmp{\pgfkeyscurrentname}%
+    \def\sets@tmpb{#1}\def\sets@tmpc{\pgfkeysnovalue}%
+    \ifx\sets@tmpb\sets@tmpc
+      \edef\sets@sceneset{\unexpanded\expandafter{\sets@sceneset},\sets@tmp}%
+    \else
+      \edef\sets@sceneset{\unexpanded\expandafter{\sets@sceneset},\sets@tmp={\unexpanded{#1}}}%
+    \fi},
+}
+\def\sets@ownkeys#1{\@for\sets@tmp:=#1\do{%
+  \edef\sets@tmp{\noexpand\pgfqkeys{/sets/logic}{\sets@tmp/.code={%
+    \noexpand\sets@ownkey{\sets@tmp}{\unexpanded{##1}}}}}\sets@tmp}}
+\def\sets@ownkey#1#2{%
+  \def\sets@tmpb{#2}\def\sets@tmpc{\pgfkeysnovalue}%
+  \edef\sets@ownset{\unexpanded\expandafter{\sets@ownset}#1\ifx\sets@tmpb\sets@tmpc\else={\unexpanded{#2}}\fi,}}
+\sets@ownkeys{variables,names,steps,values,first,blank,solution,form,dont care,labels,numbers,zeros,groups,notation,symbols,colored}
+\pgfqkeys{/sets/logic}{
+  show/.store in=\sets@show, terms/.store in=\sets@terms,
+  text/.is if=sets@text, nonempty/.is if=sets@nonempty,
+  marks/.store in=\sets@marks,
+}
+\newif\ifsets@text \newif\ifsets@nonempty
+\def\sets@split#1#2{%
+  \def\sets@ownset{}\def\sets@sceneset{}\def\sets@terms{}\def\sets@marks{}\sets@texttrue\sets@nonemptyfalse
+  \begingroup\sets@freeze
+    \ifcsname sets@opt@#1\endcsname
+      \edef\sets@tmp{\noexpand\pgfqkeys{/sets/logic}{\unexpanded\expandafter\expandafter\expandafter{\csname sets@opt@#1\endcsname}}}\sets@tmp
+    \fi
+    \pgfqkeys{/sets/logic}{#2}%
+    \edef\sets@tmp{\endgroup
+      \def\noexpand\sets@ownset{\unexpanded\expandafter{\sets@ownset}}%
+      \def\noexpand\sets@sceneset{\unexpanded\expandafter{\sets@sceneset}}%
+      \def\noexpand\sets@terms{\unexpanded\expandafter{\sets@terms}}%
+      \def\noexpand\sets@show{\unexpanded\expandafter{\sets@show}}%
+      \def\noexpand\sets@marks{\sets@marks}%
+      \ifsets@text\noexpand\sets@texttrue\else\noexpand\sets@textfalse\fi
+      \ifsets@nonempty\noexpand\sets@nonemptytrue\else\noexpand\sets@nonemptyfalse\fi}%
+  \sets@tmp}
+% \setslogicscene{<Mengen>}{<Namen>}{<Inhalt>}
+\def\sets@small{}
+\def\setslogicscene#1#2#3{%
+  \edef\sets@tmp{\noexpand\begin{setsscene}[sets={#1},\sets@small\if\relax\detokenize{#2}\relax\else names={\unexpanded{#2}},\fi
+    \ifsets@syll\else baseline=(current bounding box.center),\fi\unexpanded\expandafter{\sets@sceneset}]}\sets@tmp#3\end{setsscene}}
+\def\sets@show{term,table,karnaugh,venn}
+\newcommand\setsVenn[2][]{%
+  \begingroup\sets@split{setsVenn}{#1}%
+  \expandafter\sets@vennpic\expandafter{\sets@ownset}{#2}\endgroup}
+\def\sets@vennpic#1#2{%
+  \sets@logic{logic.venn}{}{#1}{\ifsets@inoverview small=true,\fi expr=[==[#2]==]}\hhgym@result}
+% kleinere Bilder, wenn mehrere nebeneinander stehen
+\def\setslogicsmall#1#2{\def\sets@small{\ifnum#1<4 radius=0.8,margin=0.25,\else size=1.6,margin=0.45,\fi}#2}
+% nebeneinander: Term, Wahrheitstabelle, Karnaugh-Tafel, Venn-Diagramm
+\newcommand\setsOverview[2][]{%
+  \begingroup\sets@split{setsOverview}{#1}%
+  \expandafter\sets@overview\expandafter{\sets@ownset}{#2}\endgroup}
+\newif\ifsets@inoverview
+\def\sets@overview#1#2{%
+  \leavevmode
+  \sets@inoverviewtrue
+  \def\sets@sep{}%
+  \edef\sets@tmpshow{\sets@show}%
+  \@for\sets@part:=\sets@tmpshow\do{%
+    \sets@sep\def\sets@sep{\hspace{1.5em plus 1fil}}%
+    \edef\sets@part{\expandafter\sets@trim\sets@part\@nil}%
+    \@ifundefined{sets@part@\sets@part}{%
+      \PackageWarning{tikz-sets}{show=\sets@part\space unbekannt; moeglich: term, table, karnaugh, venn}}{%
+      \ensuremath{\vcenter{\hbox{\csname sets@part@\sets@part\endcsname{#1}{#2}}}}}}}
+\def\sets@part@term#1#2{%
+  \sets@logic{logic.formula}{}{#1}{what='plain',expr=[==[#2]==]}%
+  \def\sets@tmp{f}\ifx\hhgym@result\sets@tmp % Zeilennummern haben keinen Term
+    $f=\setsSimplify[#1,colored]{#2}$%
+  \else
+    \shortstack[l]{$\hhgym@result$\\[8pt]\ensuremath{{}={}}\setsSimplify[#1,colored]{#2}}%
+  \fi}
+\def\sets@part@table#1#2{\small\setsTruthTable[#1]{#2}}
+\def\sets@part@karnaugh#1#2{\setsKarnaugh[#1]{#2}}
+\def\sets@part@venn#1#2{\sets@vennpic{#1}{#2}}
+
+% \setsLaw[<Optionen>]{<links>}{<rechts>}
+\newcommand\setsLaw[3][]{%
+  \begingroup\sets@split{setsLaw}{#1}%
+  \expandafter\sets@law\expandafter{\sets@ownset}{#2}{#3}\endgroup}
+\def\sets@law#1#2#3{%
+  \sets@logic{logic.law}{}{#1}{left=[==[#2]==],right=[==[#3]==]}\hhgym@result}
+\def\setslawpic#1#2#3{%
+  \begin{tabular}{@{}c@{}}#2\\[2pt]\small$#3$\end{tabular}\hskip0.6em\relax}
+\newif\ifsets@steps
+\def\setslawrow#1#2#3{%
+  \ifsets@steps
+    \begin{tabular}{@{}l@{}}#1\\[6pt]\hbox to 3em{\hfil$#2$\hfil}\\[6pt]#3\end{tabular}%
+  \else
+    \leavevmode#1$#2$\hskip0.6em\relax#3\unskip
+  \fi}
+
+%--------------------------------------------------------------------------
+% Syllogismen
+%--------------------------------------------------------------------------
+\newcommand\setsPremises[2][]{\sets@do{premises}{setsPremises}{#1}{\sets@arg{#2}}}
+\newcommand\setspremise[1]{#1.\\}
+\newcommand\setsconclusion[2]{\hline\rule{0pt}{2.8ex}#1.\quad(#2)\\}
+\newcommand\setsSyllogism[3][]{%
+  \begingroup\sets@split{setsSyllogism}{#1}\hhgym@setlang
+  \def\sets@prem{#2}%
+  \sets@query{logic.syllogism({premises=[==[#2]==],conclusion=[==[#3]==],terms=\sets@str\sets@terms,
+    language='\hhgym@lg',nonempty='\ifsets@nonempty true\else false\fi'})}%
+  \hhgym@result\endgroup}
+\newif\ifsets@syll
+\def\setssyllogismpic#1#2#3{%
+  \sets@sylltrue
+  \edef\sets@premopts{[\ifsets@nonempty nonempty,\fi\ifx\sets@marks\@empty\else marks=\sets@marks\fi]}%
+  \ifsets@text\begin{tabular}{@{}c@{}}\fi
+  \setslogicscene{#1}{#2}{\expandafter\setsPremises\sets@premopts{\sets@prem}}%
+  \ifsets@text\\\noalign{\vskip5pt}\begin{tabular}[t]{@{}l@{}}#3\end{tabular}\end{tabular}\fi}
+\newcommand\setsIfValid[5][false]{%
+  \begingroup\sets@query{logic.verdict([==[#2]==],[==[#3]==],'#1')}%
+  \edef\sets@tmp{\endgroup\ifnum\hhgym@result=1 \noexpand\@firstoftwo\else\noexpand\@secondoftwo\fi}\sets@tmp{#4}{#5}}
+\endinput

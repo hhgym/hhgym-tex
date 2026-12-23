@@ -54,6 +54,8 @@ end
 -- Euler-Diagramme (Bibliothek euler): eigene Formen statt der Kreise
 local function euler() return require("tikz-sets-euler") end
 local function many() return require("tikz-sets-many") end
+-- Bibliothek logic: T.logic.<funktion>
+setmetatable(T, { __index = function(_, k) if k == "logic" then return require("tikz-sets-logic") end end })
 local function scene(str)
   local parsed = K.parse(str)
   local m = parsed.map
@@ -413,6 +415,8 @@ function cmd.counts(q, C)
   if #open > 0 then warn("Durch die Angaben nicht bestimmte Anzahlen: " .. table.concat(open, "; ")) end
 end
 
+function cmd.premises(q, C) T.logic.premises(q, C, out, { region = region, place = place, loops = loops }) end
+
 local kelem = D.set("solution;dots;only;spacing")
 function cmd.elements(q, C)
   local m, rest = D.split(q.opts, kelem)
@@ -463,6 +467,7 @@ function T.run(q)
   out = D.output("sets")
   q.args = q.args or {}
   local ok, err = xpcall(function()
+    if q.cmd == "karnaugh" then q.scene = nil; T.logic.karnaugh(q, nil, out) return end
     if q.cmd == "open" and K.parse(q.scene).map.fit then
       local add, dev = euler().fit(scene, system, q.scene)
       out:emit("\\setsFitted{" .. add .. "}{" .. dev .. "}")
@@ -471,7 +476,7 @@ function T.run(q)
     cmd[q.cmd](q, scene(q.scene))
   end, debug.traceback)
   if not ok then warn("interner Fehler bei " .. q.cmd .. ": " .. tostring(err)); out = D.output("sets") end
-  local sol = K.parse(q.opts).map.solution
+  local sol = q.cmd ~= "karnaugh" and K.parse(q.opts).map.solution
   out:write(q, sol and K.bool(sol, true))
 end
 

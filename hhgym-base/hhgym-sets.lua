@@ -5,10 +5,13 @@
 --   ast, fehler, hinweis = S.parse("(A \\cap B) \\setminus C", {"A","B","C"})
 --        LaTeX (\cap \cup \setminus \triangle \overline{..} \complement, ^c, '),
 --        Woerter (and or minus xor not, und oder ohne nicht) oder Zeichen (∩ ∪ ∖ △ ¬);
---        Bindung: Komplement, Schnitt, dann alle uebrigen von links nach rechts
+--        Bindung: Komplement, Schnitt, dann alle uebrigen von links nach rechts,
+--        zuletzt Folgerung (\to, =>, implies; rechts zuerst) und Aequivalenz (<=>, iff)
+--   S.variables(str)          Namen, die in einem Ausdruck vorkommen, alphabetisch
 --   t = S.codes(ast, n)       t[c] = true/false fuer c = 0 .. 2^n-1; Bit i-1 von c
 --                             gibt an, ob der Punkt in Menge i liegt
---   S.tex(ast, namen, notation)   Ausdruck in LaTeX; notation = overline|prime|c|neg
+--   S.tex(ast, namen, notation, zeichen)   Ausdruck in LaTeX; notation = overline|prime|c|neg,
+--                             zeichen = sets|logic|algebra
 --   Anzahlen: Y = S.system(n); Y:add(t, wert, name) -> true | false, Grund
 --             Y:value(t) -> Zahl | nil (unbestimmt); Y:close() nutzt "Summe 0"
 --   Elemente: S.sort({{name=, items={..}}, ..}, n) -> cell[c] = {elemente}
@@ -27,6 +30,13 @@ local ops = {
   ["\\triangle"] = "xor", ["\\bigtriangleup"] = "xor", ["\\Delta"] = "xor", ["\\oplus"] = "xor", ["xor"] = "xor", ["△"] = "xor", ["∆"] = "xor", ["Δ"] = "xor", ["⊕"] = "xor",
   ["\\overline"] = "not", ["\\bar"] = "not", ["\\complement"] = "not", ["\\neg"] = "not", ["\\lnot"] = "not",
   ["not"] = "not", ["nicht"] = "not", ["¬"] = "not", ["∁"] = "not", ["!"] = "not",
+  ["\\to"] = "imp", ["\\rightarrow"] = "imp", ["\\Rightarrow"] = "imp", ["\\implies"] = "imp", ["implies"] = "imp",
+  ["->"] = "imp", ["=>"] = "imp", ["→"] = "imp", ["⇒"] = "imp",
+  ["\\leftrightarrow"] = "iff", ["\\Leftrightarrow"] = "iff", ["\\iff"] = "iff", ["iff"] = "iff",
+  ["<->"] = "iff", ["<=>"] = "iff", ["↔"] = "iff", ["⇔"] = "iff",
+  ["\\cdot"] = "and", ["·"] = "and", ["*"] = "and", ["+"] = "or",
+  ["\\top"] = "all", ["true"] = "all", ["wahr"] = "all", ["1"] = "all",
+  ["\\bot"] = "empty", ["false"] = "empty", ["falsch"] = "empty", ["0"] = "empty",
   ["\\emptyset"] = "empty", ["\\varnothing"] = "empty", ["empty"] = "empty", ["∅"] = "empty",
   ["all"] = "all", ["universe"] = "all", ["\\Omega"] = "all", ["Ω"] = "all",
   ["\\left"] = "", ["\\right"] = "", ["\\bigl"] = "", ["\\bigr"] = "", ["\\big"] = "", ["\\quad"] = "",
@@ -75,6 +85,23 @@ local function tokens(str, names)
   return T
 end
 
+function S.variables(str)
+  local L, seen, i = {}, {}, 1
+  while i <= #str do
+    local hit
+    for _, o in ipairs(opnames) do if at(str, i, o) then i = i + #o; hit = true break end end
+    if not hit then
+      local w = str:match("^%a_{%w+}", i) or str:match("^%a_%w", i) or str:match("^%a%w*", i) or str:match("^\\%a+", i)
+      if w then
+        if not seen[w] and w:sub(1, 1) ~= "\\" then seen[w] = true; L[#L + 1] = w end
+        i = i + #w
+      else i = i + 1 end
+    end
+  end
+  table.sort(L)
+  return L
+end
+
 function S.parse(str, names)
   local T, err = tokens(str, names)
   if not T then return nil, err end
@@ -102,7 +129,7 @@ function S.parse(str, names)
     while T[p] and T[p][1] == "and" do p = p + 1; a = { op = "and", a, atom() } end
     return a
   end
-  function expr()
+  local function join()
     local a, first = meet(), nil
     while T[p] and (T[p][1] == "or" or T[p][1] == "minus" or T[p][1] == "xor") do
       local o = T[p][1]
@@ -111,6 +138,16 @@ function S.parse(str, names)
       p = p + 1
       a = { op = o, a, meet() }
     end
+    return a
+  end
+  local function imply()
+    local a = join()
+    if T[p] and T[p][1] == "imp" then p = p + 1; return { op = "imp", a, imply() } end
+    return a
+  end
+  function expr()
+    local a = imply()
+    while T[p] and T[p][1] == "iff" do p = p + 1; a = { op = "iff", a, imply() } end
     return a
   end
   local ok, r = pcall(expr)
@@ -127,7 +164,9 @@ local function holds(a, c)
   elseif o == "not" then return not holds(a[1], c) end
   local x, y = holds(a[1], c), holds(a[2], c)
   if o == "and" then return x and y elseif o == "or" then return x or y
-  elseif o == "minus" then return x and not y else return x ~= y end
+  elseif o == "minus" then return x and not y
+  elseif o == "imp" then return not x or y elseif o == "iff" then return x == y
+  else return x ~= y end
 end
 S.holds = holds
 function S.codes(ast, n)
@@ -136,14 +175,21 @@ function S.codes(ast, n)
   return t
 end
 
-local sym = { ["and"] = "\\cap ", ["or"] = "\\cup ", minus = "\\setminus ", xor = "\\mathbin{\\triangle}" }
-function S.tex(a, names, notation)
+local symbols = {
+  sets = { ["and"] = "\\cap ", ["or"] = "\\cup ", minus = "\\setminus ", xor = "\\mathbin{\\triangle}" },
+  logic = { ["and"] = "\\land ", ["or"] = "\\lor ", xor = "\\oplus " },
+  algebra = { ["and"] = "\\,", ["or"] = "+", xor = "\\oplus " },
+}
+for _, s in pairs(symbols) do s.imp, s.iff = "\\rightarrow ", "\\leftrightarrow " end
+function S.tex(a, names, notation, zeichen)
   notation = notation or "overline"
+  local sym = symbols[zeichen] or symbols.sets
   local function w(x, up)
     local o = x.op
+    if o == "minus" and not sym.minus then return w({ op = "and", x[1], { op = "not", x[2] } }) end
     if o == "set" then return names[x.i]
-    elseif o == "all" then return names.all or "\\Omega"
-    elseif o == "empty" then return "\\emptyset"
+    elseif o == "all" then return sym.minus and (names.all or "\\Omega") or "1"
+    elseif o == "empty" then return sym.minus and "\\emptyset" or "0"
     elseif o == "not" then
       if notation == "overline" then return "\\overline{" .. w(x[1]) .. "}" end
       local simple = x[1].op == "set" or x[1].op == "all" or x[1].op == "empty"
@@ -152,12 +198,13 @@ function S.tex(a, names, notation)
       return "\\neg " .. s
     end
     -- links dieselbe Verknuepfung ohne Klammern; sonst Klammern, wo es verschiedene sind
-    local function side(y, right)
+    local function side(y)
       local s = w(y)
-      if y[2] and (y.op ~= o or (right and (o == "minus"))) then return "(" .. s .. ")" end
+      if zeichen == "algebra" and y.op == "and" and o ~= "and" then return s end
+      if y[2] and (y.op ~= o or o == "imp" or o == "minus") then return "(" .. s .. ")" end
       return s
     end
-    return side(x[1]) .. sym[o] .. side(x[2], true)
+    return side(x[1]) .. sym[o] .. side(x[2])
   end
   return w(a)
 end

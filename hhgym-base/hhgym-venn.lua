@@ -7,7 +7,7 @@
 --   V.range[form] = {kleinstes n, groesstes n, nur = {..}}
 --   V.list(n)               Formen fuer n Mengen
 -- Formen: ellipses (4, 5), venn (3-6), edwards (3-7), triangles (6), sine (3-6),
---         symmetric (3, 5, 7), circles (3-7; ab 4 kein Venn-Diagramm)
+--         symmetric (3, 5, 7), carroll (2-5, Quadrat nach L. Carroll 1896), circles (3-7; ab 4 kein Venn-Diagramm)
 -- Quellen: Venn 1880 (venn, ellipses 4), Gruenbaum 1975 (ellipses 5), Edwards 1989
 -- (edwards), Carroll 2000 (triangles), Smith (sine). Die Kurve fuer symmetric 7 ist mit
 -- einer vollstaendigen Suche nach den Kreuzungsfolgen und linearer Optimierung berechnet.
@@ -16,8 +16,8 @@ local R = require("hhgym-regions")
 local sin, cos, pi, abs, min, sqrt = math.sin, math.cos, math.pi, math.abs, math.min, math.sqrt
 
 V.range = { ellipses = { 4, 5 }, venn = { 3, 6 }, edwards = { 3, 7 }, triangles = { 6, 6 },
-  sine = { 3, 6 }, symmetric = { 3, 7, odd = true }, circles = { 3, 7 } }
-V.order = { "ellipses", "venn", "edwards", "triangles", "sine", "symmetric", "circles" }
+  sine = { 3, 6 }, carroll = { 2, 5 }, symmetric = { 3, 7, odd = true }, circles = { 3, 7 } }
+V.order = { "ellipses", "venn", "edwards", "triangles", "sine", "symmetric", "carroll", "circles" }
 local function fits(form, n)
   local r = V.range[form]
   return r and n >= r[1] and n <= r[2] and not (r.odd and n % 2 == 0)
@@ -193,6 +193,25 @@ function make.venn(n)
       for j = 1, M, q do P[#P + 1] = Q[i][j] end
       L[i] = R.smooth(P, 0.3)
     end
+  end
+  return L
+end
+-- Lewis Carroll: Menge 1 obere, Menge 2 linke Haelfte des Quadrats; dann ein inneres
+-- Quadrat (3 Mengen) oder zwei gekreuzte Rechtecke (4), zuletzt die halben Felder (5)
+V.carrollsize = { 0.55, 0.42, 0.8 }
+function make.carroll(n)
+  local q, a, b = table.unpack(V.carrollsize)
+  local L = { R.rect(-1, 0, 1, 1), R.rect(-1, -1, 0, 1) }
+  if n == 3 then L[3] = R.rect(-q, -q, q, q) end
+  if n >= 4 then L[3], L[4] = R.rect(-b, -a, b, a), R.rect(-a, -b, a, b) end
+  if n == 5 then
+    local T = {}
+    for _, s in ipairs({ 1, -1 }) do
+      T[#T + 1] = R.polygon({ { 0, 0 }, { s * a, a }, { s * a, -a } })
+      T[#T + 1] = R.polygon({ { s * a, 0 }, { s * b, a }, { s * a, a }, { s, 1 }, { s, -1 }, { s * a, -a }, { s * b, -a } })
+      for _, u in ipairs({ 1, -1 }) do T[#T + 1] = R.polygon({ { 0, u * a }, { s * a, u * a }, { s * a, u * b } }) end
+    end
+    L[5] = R.join(T)
   end
   return L
 end

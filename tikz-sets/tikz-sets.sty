@@ -5,17 +5,18 @@
 %% (A \cap B) \setminus C; das Paket fuellt, umrandet und beschriftet sie,
 %% ergaenzt Anzahlen und sortiert Elemente ein.
 %% Bibliotheken: euler (eigene Formen, Zahlenbereiche, flaechentreue Diagramme),
-%% many (Venn-Diagramme mit vier bis sieben Mengen), venndiagram (Befehle des Pakets venndiagram).
+%% many (Venn-Diagramme mit vier bis sieben Mengen),
+%% logic (Wahrheitstabelle, Karnaugh-Tafel, Gesetze, Syllogismen), venndiagram (Befehle des Pakets venndiagram).
 %% Die Rechnung erledigen tikz-sets.lua, hhgym-sets.lua und hhgym-regions.lua
 %% (Cache \jobname-sets<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-sets}[2026/12/23 v0.4 Mengendiagramme mit TikZ]
+\ProvidesPackage{tikz-sets}[2026/12/23 v0.5 Mengendiagramme mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,patterns}
 \RequirePackage{hhgym-base}
 \RequirePackage{amsmath}  % \text in Ausdruecken
 \hhgym@useluacall
-\def\sets@version{0.4}
+\def\sets@version{0.5}
 \def\sets@liblist{}
 \DeclareOption*{\edef\sets@liblist{\sets@liblist,\CurrentOption}}
 \ProcessOptions\relax
@@ -68,7 +69,8 @@
   notation/c/.code={\def\sets@notation{c}},
   notation/neg/.code={\def\sets@notation{neg}},
   .unknown/.code={%
-    \sets@freeze\protected@edef\sets@tmp{#1}%
+    \begingroup\sets@freeze\protected@edef\sets@tmp{#1}%
+    \edef\sets@tmp{\endgroup\def\noexpand\sets@tmp{\unexpanded\expandafter{\sets@tmp}}}\sets@tmp
     \expandafter\let\csname sets@opt@\pgfkeyscurrentname\endcsname\sets@tmp},
 }
 \newcommand\setsset[1]{\pgfqkeys{/sets}{#1}}
@@ -82,7 +84,7 @@
 \def\sets@freeze{%
   \sets@freezeone\cap\cup\land\lor\wedge\vee\setminus\smallsetminus\backslash
     \triangle\bigtriangleup\Delta\oplus\overline\bar\complement\neg\lnot
-    \emptyset\varnothing\Omega\frac\dfrac\tfrac\sqrt\pi\cdot\times\mathrm\left\right\bigl\bigr\big\quad\,\;\:\!\sets@freezeone}
+    \emptyset\varnothing\Omega\frac\dfrac\tfrac\sqrt\pi\cdot\times\mathrm\to\rightarrow\Rightarrow\implies\leftrightarrow\Leftrightarrow\iff\top\bot\left\right\bigl\bigr\big\quad\,\;\:\!\sets@freezeone}
 \def\sets@arg#1{[==[#1]==],}
 \def\sets@prefix{\jobname-sets}
 \def\sets@scene{}     % Beschreibung der letzten Szene
