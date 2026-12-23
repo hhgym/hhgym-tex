@@ -61,7 +61,7 @@ local function scene(str)
   C.sets, C.names, C.tex = set_names(m)
   local n = #C.sets
   C.n = n
-  if n > 7 then warn(n .. " Mengen sind zu viele, gezeichnet werden 7"); n = 7; C.n = 7; for i = 8, #C.sets do C.sets[i] = nil end end
+  if n > 7 and not C.level then warn(n .. " Mengen sind zu viele, gezeichnet werden 7"); n = 7; C.n = 7; for i = 8, #C.sets do C.sets[i] = nil end end
   -- Radien und Mittelpunkte
   local r0 = num(m.radius, 1.5, "radius")
   local radii = items(m.radii)
@@ -144,6 +144,7 @@ local function scene(str)
     if C.label then C.avoid[#C.avoid + 1] = { C.box[1] + 0.25, C.box[4] - 0.25, 0.3 } end
   end
   C.all = 1 << n
+  if m.subsets then euler().subsets(C, items(m.subsets), T.codes, T.region, mathy) end
   return C
 end
 
@@ -151,8 +152,13 @@ local function arranged(C)
   C.A = C.A or R.arrange(C.curves)
   return C.A
 end
+-- Schreibweisen wie Q^{+} oder \mathbb{Q} auf die Kurznamen der Mengen bringen
+local function parse(C, expr)
+  if C.level then expr = euler().plain(expr) end
+  return S.parse(expr, C.sets)
+end
 local function codes(C, expr)
-  local a, err, hint = S.parse(expr, C.sets)
+  local a, err, hint = parse(C, expr)
   if not a then warn("Ausdruck '" .. expr .. "': " .. err) return end
   if hint then
     warn("Ausdruck '" .. expr .. "' mischt Verknuepfungen ohne Klammern; gelesen als " .. S.tex(a, C.sets))
@@ -164,6 +170,7 @@ local function region(C, t)
   local all = C.all
   return arranged(C):region(function(c) return c >= all and t[c - all] end)
 end
+T.codes, T.region = codes, region
 local function single(c) return { [c] = true } end
 -- Kurzname eines Grundbereichs fuer Warnungen
 local function cellname(C, c)
@@ -193,7 +200,7 @@ local function system(C, str, quiet)
     if it.v == nil then w("Anzahl zu '" .. it.k .. "' fehlt (Ausdruck=Zahl)")
     else
       local v = K.eval(it.v)
-      local a, err = S.parse(it.k, C.sets)
+      local a, err = parse(C, it.k)
       if not a then w("Ausdruck '" .. it.k .. "': " .. err)
       elseif not v then w("Anzahl '" .. it.v .. "' ist keine Zahl")
       else
@@ -284,6 +291,7 @@ function cmd.close(q, C)
     loops("sets set,sets set " .. i .. (C.colors[i] and ",draw=" .. C.colors[i] or "")
       .. (C.styles and C.styles[i] and "," .. C.styles[i] or ""), C.curves[i].parts or { C.curves[i] })
   end
+  for _, s in ipairs(C.sub or {}) do out:node("sets subset", s, s.text) end
   if not K.bool(C.m["show names"], true) then return end
   for i, t in ipairs(C.tip or {}) do
     out:node(("sets name,sets name %d,anchor=%s"):format(i, t.anchor), t, C.names[i])
@@ -477,7 +485,7 @@ end
 -- Ausdruck gesetzt
 function T.expr(sc, expr, notation)
   local C = scene(sc)
-  local a, err = S.parse(expr, C.sets)
+  local a, err = parse(C, expr)
   if not a then warn("Ausdruck '" .. expr .. "': " .. err) return "\\text{??}" end
   return S.tex(a, C.tex, notation)
 end

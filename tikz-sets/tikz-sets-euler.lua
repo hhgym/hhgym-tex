@@ -4,7 +4,8 @@
 -- Eigene Formen, Zahlenbereiche und flaechentreue Diagramme. Die Szene enthaelt
 --   shape A = {path: <Rahmen> <Pfad>} | {ellipse: x y a b winkel} | {blob: x y r seed wobble}
 --   shape name A, shape at A, shape color A, shape style A
---   domains = {N,Z,Q,R}, shape = rounded|rectangle|ellipse|circle, zero = false
+--   domains = {N,Z,Q^+,Q,R}, shape = rounded|rectangle|ellipse|circle, zero = false
+--   subsets = {R \setminus Q, C \setminus R=Text}   Teilmengen beschriften
 --   fit = {<Anzahlen>} mit proportional = circles|ellipses oder empty = {<Ausdruecke>}
 -- Flaechen: hhgym-euler.lua, Zahlen: hhgym-numbersets.lua, Bereiche: hhgym-regions.lua
 local X = {}
@@ -115,42 +116,136 @@ end
 ------------------------------------------------------------------------
 -- 2. Zahlenbereiche: ineinanderliegende Formen, innen der kleinste Bereich
 ------------------------------------------------------------------------
+-- \mathbb{Q}^{+} -> Q^+
+function X.plain(e)
+  e = e:gsub("\\protect%s*", ""):gsub("\\mathbb%s*{?%s*(%a)%s*}?", "%1"):gsub("\\mathbf%s*{?%s*(%a)%s*}?", "%1"):gsub("\\setsdomain%s*{(%a)}", "%1")
+  return (e:gsub("(%u)%s*%^%s*{%s*([%+%-])%s*}", "%1^%2"):gsub("(%u)%s*%^%s*([%+%-])", "%1^%2"))
+end
+-- Teil einer Form rechts (s = 1) oder links (s = -1) der Geraden x = 0, ohne den
+-- Streifen |x| < g der innersten Form
+local function half(c, s, g, inmost)
+  local b = R.bbox(c)
+  local far = s * (b[3] - b[1] + 9)
+  local L = { c, R.rect(0, b[2] - 1, far, b[4] + 1) }
+  if g > 0 then L[3], L[4] = R.rect(-g, b[2] - 2, g, b[4] + 2), inmost end
+  local G = R.arrange(L):region(function(k) return k & 3 == 3 and k & 12 ~= 12 end)
+  return R.path(G.loops[1])
+end
+local dkinds = { rounded = true, rectangle = true, ellipse = true, circle = true }
 local function domains(C, m)
   local Z = require("hhgym-numbersets")
-  local D = {}
+  local D, seen, signed = {}, {}, false
   for _, d in ipairs(items(m.domains)) do
-    d = d:gsub("[%$\\{} ]", ""):gsub("mathbb", ""):gsub("mathbf", "")
-    if Z.level[d] then D[#D + 1] = { d, Z.level[d] } else warn("domains: '" .. d .. "' unbekannt (N, Z, Q, R, C)") end
+    d = X.plain(d:gsub("[%$ ]", "")):gsub("(%u)([%+%-])$", "%1^%2")
+    local name, sign = d:match("^(%u)%^?([%+%-]?)$")
+    local l = name and Z.level[name]
+    if not l or (sign ~= "" and (l < 2 or l > 4)) then
+      warn("domains: '" .. d .. "' unbekannt (N, Z, Q, R, C, H; mit Vorzeichen Z^+, Z^-, Q^+, Q^-, R^+, R^-)")
+    elseif not seen[d] then
+      seen[d] = true
+      local v = sign == "+" and 1 or sign == "-" and -1 or 0
+      if v ~= 0 then signed = true end
+      D[#D + 1] = { d, l, v, name }
+    end
   end
-  if #D == 0 then D = { { "N", 1 }, { "Z", 2 }, { "Q", 3 }, { "R", 4 } } end
-  table.sort(D, function(a, b) return a[2] < b[2] end)
+  if #D == 0 then D = { { "N", 1, 0, "N" }, { "Z", 2, 0, "Z" }, { "Q", 3, 0, "Q" }, { "R", 4, 0, "R" } } end
+  local rank = { [1] = 0, [-1] = 1, [0] = 2 }
+  table.sort(D, function(a, b) if a[2] ~= b[2] then return a[2] < b[2] end return rank[a[3]] < rank[b[3]] end)
   local kind = m.shape or "rounded"
+  if not dkinds[kind] then warn("shape=" .. kind .. " unbekannt (rounded, rectangle, ellipse, circle)"); kind = "rounded" end
+  local round = kind == "ellipse" or kind == "circle"
   local shown = items(m.names)
   local sets, names = {}, {}
-  C.level, C.zero, C.shape, C.given = {}, K.bool(m.zero, true), {}, {}
+  C.level, C.sign, C.zero, C.shape, C.given = {}, {}, K.bool(m.zero, true), {}, {}
+  -- Stelle fuer einen Namen innen am Rand einer Ellipse, t in Grad
+  local function inner(x, y, a, b, t)
+    t = math.rad(t)
+    local rx, ry = a * cos(t), b * sin(t)
+    local h = math.sqrt((rx / a ^ 2) ^ 2 + (ry / b ^ 2) ^ 2)
+    return x + rx - 0.3 * rx / a ^ 2 / h, y + ry - 0.3 * ry / b ^ 2 / h
+  end
+  local minus, plus, has2 = false, false, false
+  for _, d in ipairs(D) do
+    if d[3] < 0 then minus = true elseif d[3] > 0 then plus = true end
+    if d[2] == 2 then has2 = true end
+  end
+  -- ohne 0 in N bleibt zwischen den Vorzeichen ein Streifen fuer die Null
+  local g = signed and minus and not C.zero and (plus or (seen.N and has2)) and 0.35 or 0
+  local ring = seen.N and not has2 and 1 or 0
+  local lowest
+  local base = {}                      -- mit Vorzeichen: Form der Stufe l
+  if signed then
+    local j = ring
+    for l = 2, 6 do
+      local here = false
+      for _, d in ipairs(D) do if d[2] == l then here = true end end
+      if here then
+        local B
+        if round then
+          local a, b = 2.1 + 1.1 * j, 1.15 + 0.72 * j
+          if kind == "circle" then a = 1.7 + 0.9 * j; b = a end
+          if l == 6 then a = a + 0.8; b = kind == "circle" and a or b end   -- lange Zahlen
+          B = { a = a, b = b, c = R.ellipse(0, 0, a, b) }
+        else
+          B = { x = 1.75 + 1.25 * j + (l == 6 and 1 or 0), y = 1.5 + 0.8 * j }
+          B.c = R.rect(-B.x, -0.25 * j, B.x, B.y, kind == "rectangle" and 0 or 0.35)
+        end
+        base[l] = B
+        lowest = lowest or B
+        j = j + 1
+      end
+    end
+  end
   for k, d in ipairs(D) do
-    sets[k], names[k] = d[1], shown[k] or "$\\setsdomain{" .. d[1] .. "}$"
-    C.level[k] = d[2]
-    local j, c, tx, ty = k - 1, nil, nil, nil
-    if kind == "ellipse" or kind == "circle" then
+    local name = "\\setsdomain{" .. d[4] .. "}" .. (d[3] > 0 and "^{+}" or d[3] < 0 and "^{-}" or "")
+    if d[1] == "N" and seen["Z^+"] then name = name .. "=\\setsdomain{Z}^{+}" end
+    sets[k], names[k] = d[1], shown[k] or "$" .. name .. "$"
+    C.level[k], C.sign[k] = d[2], d[3]
+    local w = names[k]:match("^%$") and 0.3 or 0.1 * (utf8.len(names[k]) or #names[k]) + 0.1
+    local j, c, t = k - 1, nil, nil
+    if signed then
+      local s, B = d[3], base[d[2]]
+      if d[2] == 1 then s, B = 1, base[2] end
+      if not B then                    -- N ohne ganze Zahlen: eigene Form rechts der Mitte
+        if round then
+          local a = kind == "circle" and 0.95 or 1.2
+          local b = kind == "circle" and a or 0.8
+          c = R.ellipse(a + 0.2 + g, 0, a, b)
+          local x, y = inner(a + 0.2 + g, 0, a, b, 110)
+          t = { x, y, anchor = "center", x = x, y = y, w = w }
+        else
+          c = R.rect(g + 0.25, 0, g + 2, 1.3, kind == "rectangle" and 0 or 0.35)
+          t = { g + 0.33, 1.22, anchor = "north west" }
+        end
+      else
+        c = s == 0 and B.c or half(B.c, s, g, lowest.c)
+        local g = B == lowest and g or 0
+        if round then
+          local x, y
+          if s == 0 then x, y = inner(0, 0, B.a, B.b, seen[d[4] .. "^-"] and 150 or 125)
+          else x = s * (g + 0.35); y = B.b * math.sqrt(1 - (x / B.a) ^ 2) - 0.3 end
+          t = { x, y, anchor = "center", x = x, y = y, w = w }
+        elseif s == 0 then t = { -B.x + 0.08, B.y - 0.08, anchor = "north west" }
+        elseif s > 0 then t = { g + 0.06, B.y - 0.08, anchor = "north west" }
+        else t = { -g - 0.06, B.y - 0.08, anchor = "north east" } end
+      end
+    elseif round then
       local a, b = 1.45 + 0.95 * j, 0.95 + 0.62 * j
       local x = 0.6 * j
       if kind == "circle" then a = 1.1 + 0.75 * j; b = a; x = 0.45 * j end
+      if d[2] == 6 then a = a + 0.5; x = x + 0.5; b = kind == "circle" and a or b end
       c = R.ellipse(x, 0, a, b)
-      local t = math.rad(kind == "circle" and 70 or 62)
-      local rx, ry = a * cos(t), b * sin(t)
-      local h = math.sqrt((rx / a ^ 2) ^ 2 + (ry / b ^ 2) ^ 2)
-      tx, ty = x + rx - 0.3 * rx / a ^ 2 / h, ry - 0.3 * ry / b ^ 2 / h
+      local tx, ty = inner(x, 0, a, b, kind == "circle" and 70 or 62)
+      t = { tx, ty, anchor = "center", x = tx, y = ty, w = w }
     else
-      if kind ~= "rounded" and kind ~= "rectangle" and k == 1 then warn("shape=" .. kind .. " unbekannt (rounded, rectangle, ellipse, circle)") end
-      local x1, y1, x2, y2 = -0.25 * j, -0.25 * j, 2.4 + 1.75 * j, 1.7 + 0.75 * j
+      local x1, y1, x2, y2 = -0.25 * j, -0.25 * j, 2.4 + 1.75 * j + (d[2] == 6 and 0.9 or 0), 1.7 + 0.75 * j
       c = R.rect(x1, y1, x2, y2, kind == "rectangle" and 0 or 0.35)
-      tx, ty = x1 + 0.08, y2 - 0.08
+      t = { x1 + 0.08, y2 - 0.08, anchor = "north west" }
     end
-    C.shape[k] = c
-    local w = names[k]:match("^%$") and 0.3 or 0.1 * (utf8.len(names[k]) or #names[k]) + 0.1
-    if kind == "ellipse" or kind == "circle" then C.given[k] = { tx, ty, anchor = "center", x = tx, y = ty, w = w }
-    else C.given[k] = { tx, ty, anchor = "north west", x = tx + w, y = ty - 0.28, w = w } end
+    if d[1] == "Z^+" and seen.N then names[k] = "$ $" end   -- fallen zusammen
+    if d[1] == "N" and seen["Z^+"] then w = 0.65 end
+    if not t.x then t.x, t.y, t.w = t[1] + (t.anchor == "north east" and -w or w), t[2] - 0.28, w end
+    C.shape[k], C.given[k] = c, t
   end
   m.sets = table.concat(sets, ",")
   for i, v in ipairs(names) do names[i] = "{" .. v .. "}" end
@@ -164,13 +259,14 @@ function X.numbers(C, L, lists, quiet)
   local base = #lists - #C.level
   lists[#lists + 1] = { i = 0, items = {} }
   for _, s in ipairs(L) do
-    local k, tex = Z.classify(s, C.zero)
+    local k, tex, v = Z.classify(s, C.zero)
     if not k then
       if not quiet then warn("Zahl '" .. s .. "' nicht erkannt: " .. tostring(tex) .. "; mit elements={...} von Hand einordnen") end
     else
       local found
       for i, l in ipairs(C.level) do
-        if l >= k then table.insert(lists[base + i].items, "$" .. tex .. "$"); found = true end
+        local g = C.sign[i]
+        if l >= k and (g == 0 or (k <= 4 and (g * v > 0 or (v == 0 and g > 0 and C.zero)))) then table.insert(lists[base + i].items, "$" .. tex .. "$"); found = true end
       end
       if not found then
         if not quiet then warn("Zahl '" .. s .. "' liegt in keinem der Bereiche") end
@@ -316,6 +412,28 @@ function X.place(C, bb)
     end
   else
     for i, t in ipairs(C.given) do C.avoid[i] = { t.x, t.y, t.w } end
+  end
+end
+
+-- Teilmengen mit ihrem Ausdruck oder einem Text beschriften; Zahlen weichen aus
+function X.subsets(C, L, codes, region, mathy)
+  C.sub = {}
+  for _, e in ipairs(L) do
+    local expr, text = e:match("^(.-)%s*=%s*(.*)$")
+    expr = expr or e
+    local t = codes(C, expr)
+    local G = t and region(C, t)
+    if G and #G.pieces == 0 then warn("Bereich '" .. expr .. "' ist leer")
+    elseif G then
+      if text then text = K.stripbraces(text) end
+      local w = text and not text:find("%$") and 0.09 * (utf8.len(text) or #text) + 0.05 or 0.5
+      local p = G.pieces[1]
+      p.avoid = {}
+      for i, a in ipairs(C.avoid) do p.avoid[i] = { a[1], a[2], a[3] + w - 0.2 } end
+      local x, y = R.pole(p, 1, 3, max(1, min(3, w / 0.25)))
+      C.sub[#C.sub + 1] = { x, y, text = text and mathy(text) or "$" .. S.tex((S.parse(C.level and X.plain(expr) or expr, C.sets)), C.tex) .. "$" }
+      C.avoid[#C.avoid + 1] = { x, y, w }
+    end
   end
 end
 

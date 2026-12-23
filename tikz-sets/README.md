@@ -1,4 +1,4 @@
-# tikz-sets 0.2
+# tikz-sets 0.3
 
 Mengendiagramme mit TikZ. Einen Bereich beschreibt ein Mengenausdruck wie
 `(A \cap B) \setminus C`; das Paket berechnet seinen genauen Rand. Eigenständige
@@ -17,7 +17,8 @@ Neuentwicklung, angeregt durch pst-venn und venndiagram.
   `\setsMembers{A \cap B}` schreibt sie als Menge.
 - Bibliothek `euler`: `\setsShape` gibt einer Menge jede geschlossene Form
   (beliebiger TikZ-Pfad oder zufällige Freiform); `\setsNumbers{7, -3, 1/2,
-  sqrt(2)}` sortiert Zahlen in ℕ, ℤ, ℚ, ℝ, ℂ ein; `proportional` findet Kreise
+  sqrt(2)}` sortiert Zahlen in ℕ, ℤ, ℚ, ℝ, ℂ, ℍ ein, auch in
+  ℤ⁺, ℤ⁻, ℚ⁺ (Bruchzahlen), ℚ⁻, ℝ⁺, ℝ⁻; `subsets` beschriftet Teilmengen; `proportional` findet Kreise
   oder Ellipsen mit passenden Flächen, `empty` die Lage; `\setsArea`.
 - Bibliothek `venndiagram`: Umgebungen, Befehle und Optionen des gleichnamigen
   Pakets; alte Dokumente laufen mit `\usepackage[venndiagram]{tikz-sets}` weiter.
