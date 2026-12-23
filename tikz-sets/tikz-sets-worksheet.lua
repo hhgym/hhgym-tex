@@ -644,7 +644,71 @@ function tasks.diagonal(r, en, m, q)
     { picture = true, long(eq("x", "0" .. (en and "." or "{,}") .. join(x, "") .. "\\dots"), "7em") }
 end
 
-local B = W.new{ stem = "sets", package = "tikz-sets", tasks = tasks, warn = warn, special = D.set("hotel;enumerate;diagonal"), keys = "expr",
+-- UpSet-Diagramme lesen oder aus Elementen zeichnen
+local topics = {
+  { de = { "Haustieren", "haben", "Hund", "Katze", "Vogel", "Fisch" }, en = { "pets", "have", "Dog", "Cat", "Bird", "Fish" } },
+  { de = { "Sportarten", "nennen", "Fußball", "Tennis", "Turnen", "Judo" }, en = { "sports", "name", "Football", "Tennis", "Hockey", "Judo" } },
+  { de = { "Instrumenten", "nennen", "Klavier", "Gitarre", "Geige", "Flöte" }, en = { "instruments", "name", "Piano", "Guitar", "Violin", "Flute" } },
+}
+function tasks.upset(r, en, m, q)
+  local kind = m.case and tostring(m.case) or r.pick({ "read", "draw" })
+  local function deg(k) local n = 0 while k > 0 do n = n + (k & 1); k = k >> 1 end return n end
+  if kind == "draw" then
+    local L = { {}, {}, {} }
+    for i, x in ipairs(r.some({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }, 12)) do
+      local k = i <= 7 and i or r.int(1, 7)              -- jeder Bereich mindestens einmal
+      for j = 1, 3 do if k >> (j - 1) & 1 == 1 then table.insert(L[j], x) end end
+    end
+    local text, src, sol = {}, {}, {}
+    for j = 1, 3 do
+      table.sort(L[j])
+      local N = string.char(64 + j)
+      text[j] = "$" .. N .. "=\\{" .. join(L[j], (en and "," or ";") .. "\\,\\allowbreak ") .. "\\}$"
+      src[j] = N .. "={" .. join(L[j]) .. "}"
+      sol[j] = eq("\\lvert " .. N .. "\\rvert ", tostring(#L[j]))
+    end
+    sol.picture = true
+    return (en and "Given are %s. Draw the bars of the UpSet diagram and write down the sizes of the sets. Each bar counts exactly the elements that are in the sets with dark dots and in no other set."
+        or "Gegeben sind %s. Zeichne die Säulen des UpSet-Diagramms und schreibe die Größen der Mengen auf. Jede Säule zählt genau die Elemente, die in den Mengen mit dunklem Punkt und in keiner anderen liegen."):format(enum(text, en)),
+      "\\setsUpset[solution,hide=bars,sort=degree]{" .. join(src) .. "}", sol
+  end
+  local C = r.pick(topics)[en and "en" or "de"]
+  local n = tonumber(m.case) == 3 and 3 or 4
+  local cell, pool = {}, {}
+  for i = 0, n - 1 do cell[1 << i] = r.int(3, 9) end
+  for k = 1, (1 << n) - 1 do if deg(k) == 2 then pool[#pool + 1] = k end end
+  for _, k in ipairs(r.some(pool, n == 3 and 3 or 4)) do cell[k] = r.int(2, 6) end
+  pool = {}
+  for k = 1, (1 << n) - 1 do if deg(k) == 3 then pool[#pool + 1] = k end end
+  for _, k in ipairs(r.some(pool, n == 3 and 1 or 2)) do cell[k] = r.int(1, 3) end
+  local src, sum, one = {}, 0, 0
+  for k = 1, (1 << n) - 1 do
+    if cell[k] then
+      local w = {}
+      for i = 1, n do if k >> (i - 1) & 1 == 1 then w[#w + 1] = C[2 + i] end end
+      src[#src + 1] = join(w, "&") .. "=" .. cell[k]
+      sum = sum + cell[k]
+      if deg(k) == 1 then one = one + cell[k] end
+    end
+  end
+  -- Paar, das in mindestens zwei Saeulen vorkommt, falls es eines gibt
+  local function count(mask) local s, c = 0, 0 for k, v in pairs(cell) do if k & mask == mask then s, c = s + v, c + 1 end end return s, c end
+  local pairs2 = {}
+  for i = 1, n do for j = i + 1, n do
+    local _, c = count(1 << (i - 1) | 1 << (j - 1))
+    if c >= 2 then pairs2[#pairs2 + 1] = { i, j } end
+  end end
+  if #pairs2 == 0 then pairs2[1] = { 1, 2 } end
+  local p, a = r.pick(pairs2), r.int(1, n)
+  local A, P1, P2 = C[2 + a], C[2 + p[1]], C[2 + p[2]]
+  return (en and "Pupils were asked about their %s; several answers were allowed, and everybody gave at least one. How many pupils were asked? How many %s %s? How many %s both %s and %s? How many gave exactly one answer?"
+      or "Jugendliche wurden nach ihren %s gefragt, mehrere Antworten waren erlaubt, mindestens eine hat jeder gegeben. Wie viele wurden befragt? Wie viele %s %s? Wie viele %s sowohl %s als auch %s? Wie viele haben genau eine Antwort gegeben?"):format(C[1], C[2], A, C[2], P1, P2),
+    "\\setsUpset[sizes=false,sort=degree]{" .. join(src) .. "}",
+    { word(en and "asked" or "befragt", tostring(sum)), word(A, tostring((count(1 << (a - 1))))),
+      word(P1 .. (en and " and " or " und ") .. P2, tostring((count(1 << (p[1] - 1) | 1 << (p[2] - 1))))), word(en and "exactly one" or "genau eine", tostring(one)) }
+end
+
+local B = W.new{ stem = "sets", package = "tikz-sets", tasks = tasks, warn = warn, special = D.set("hotel;enumerate;diagonal;upset"), keys = "expr",
   color = "setssolutioncolor", blank = "\\setsgap", separator = ";\\enspace " }
 X.tasks, X.make = tasks, B.make
 
