@@ -7,17 +7,18 @@
 %% Bibliotheken: euler (eigene Formen, Zahlenbereiche, flaechentreue Diagramme),
 %% many (Venn-Diagramme mit vier bis sieben Mengen),
 %% logic (laedt tikz-logic; Gesetze im Bild, Syllogismen, Carroll-Diagramme),
-%% relations (Produkte, Relationen, Abbildungen, Potenzmenge, Intervalle), venndiagram (Befehle des Pakets venndiagram).
+%% relations (Produkte, Relationen, Abbildungen, Potenzmenge, Intervalle),
+%% spheres (Kugeln im Raum), venndiagram (Befehle des Pakets venndiagram).
 %% Die Rechnung erledigen tikz-sets.lua, hhgym-expr.lua, hhgym-sets.lua und hhgym-regions.lua
 %% (Cache \jobname-sets<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tikz-sets}[2026/12/23 v0.7 Mengendiagramme mit TikZ]
+\ProvidesPackage{tikz-sets}[2026/12/23 v0.8 Mengendiagramme mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,patterns}
 \RequirePackage{hhgym-base}[2026/12/23]
 \RequirePackage{amsmath}  % \text in Ausdruecken
 \hhgym@useluacall
-\def\sets@version{0.7}
+\def\sets@version{0.8}
 \def\sets@liblist{}
 \DeclareOption*{\edef\sets@liblist{\sets@liblist,\CurrentOption}}
 \ProcessOptions\relax
@@ -117,6 +118,12 @@
         {tikz-sets: lualatex oder\\ pdflatex -shell-escape};
     \fi
   \endgroup}
+
+% eigenes Bild oder Teil einer tikzpicture
+\def\sets@picture#1{%
+  \ifx\tikz@inside@picture\@undefined
+    \begin{tikzpicture}[baseline=(current bounding box.center)]#1\end{tikzpicture}%
+  \else#1\fi}
 
 % Bausteine der Ergebnisdateien
 \def\setsM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}

@@ -1,0 +1,38 @@
+%% tikzsetslibraryspheres.code.tex -- Mengen als Kugeln im Raum
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \setsSpheres[<Optionen>]{<Ausdruck>}; leerer Ausdruck: alle Kugeln
+%% setsscene: section={z=0.3} zeigt den ebenen Schnitt durch dieselben Kugeln
+\RequirePackage{graphicx}
+\sets@scenekeys{section}
+\tikzset{
+  sets sphere outline/.style={draw=black!55, line width=0.5pt},
+  sets sphere circle/.style={draw=black!45, line width=0.35pt},
+  sets sphere hidden/.style={draw=black!30, line width=0.3pt, densely dashed},
+  sets body outline/.style={draw=black!80, line width=0.6pt, line cap=round},
+  sets body edge/.style={draw=black!80, line width=0.6pt, line cap=round},
+  sets body cut/.style={draw=black!80, line width=0.6pt, line cap=round},
+  sets sphere label/.style={font=\scriptsize, inner sep=1pt, rounded corners=1pt,
+    fill=white, fill opacity=0.75, text opacity=1},
+}
+\let\setsImage\hhgym@image
+% Farben: color= fuer den Koerper, colors={..} fuer die Kugeln
+\pgfqkeys{/sets/spheres}{
+  color/.store in=\sets@bodycolor, colors/.store in=\sets@spherecolors,
+  .unknown/.code={},
+}
+\def\sets@spheresdo#1#2{%
+  \begingroup
+    \def\sets@bodycolor{setscolor}\def\sets@spherecolors{setsmany1,setsmany2,setsmany3,setsmany4,setsmany5}%
+    \ifcsname sets@opt@setsSpheres\endcsname
+      \edef\sets@tmpc{\noexpand\pgfqkeys{/sets/spheres}{\unexpanded\expandafter\expandafter\expandafter{\csname sets@opt@setsSpheres\endcsname}}}\sets@tmpc
+    \fi
+    \pgfqkeys{/sets/spheres}{#1}%
+    \def\sets@rgb{}\hhgym@addrgb\sets@rgb\sets@bodycolor
+    \edef\sets@tmpc{\sets@spherecolors}%
+    \@for\sets@tmpd:=\sets@tmpc\do{\hhgym@addrgb\sets@rgb\sets@tmpd}%
+    \def\sets@scene{}\sets@fills=0\relax
+    \sets@picture{\sets@do{sph.draw}{setsSpheres}{#1,rgb={\sets@rgb}}{\sets@arg{#2}}}%
+  \endgroup}
+\newcommand\setsSpheres[2][]{\sets@spheresdo{#1}{#2}}
+\endinput

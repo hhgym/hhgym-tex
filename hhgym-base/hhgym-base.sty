@@ -226,6 +226,19 @@
     \hhgym@luacall{#1}{\hhgym@tmp}%
   \endgroup}
 
+% Farbbild auf das Rechteck (x1,y1)-(x2,y2) legen, auch gedreht und verzerrt (braucht graphicx)
+\def\hhgym@image#1#2#3#4#5{%
+  \begin{pgfscope}%
+    \pgftransformtriangle{\pgfpointxy{#2}{#3}}{\pgfpointxy{#4}{#3}}{\pgfpointxy{#2}{#5}}%
+    \pgftransformscale{0.01}%
+    \pgftext[left,bottom]{\includegraphics[width=100pt,height=100pt,interpolate]{#1}}%
+  \end{pgfscope}}
+% \hhgym@addrgb<Makro>{<Farbe>}: Farbe als "r,g,b;" an das Makro anhaengen
+\def\hhgym@addrgb#1#2{%
+  \extractcolorspec{#2}\hhgym@tmp
+  \expandafter\convertcolorspec\hhgym@tmp{rgb}\hhgym@tmp
+  \edef#1{#1\hhgym@tmp;}}
+
 % Cache immer mit normalen Kategoriecodes lesen (z. B. in Beispielumgebungen
 % oder wenn babel " aktiv gemacht hat); @ ist Buchstabe.
 \def\hhgym@stdcatcodes{%

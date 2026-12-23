@@ -54,9 +54,9 @@ end
 -- Euler-Diagramme (Bibliothek euler): eigene Formen statt der Kreise
 local function euler() return require("tikz-sets-euler") end
 local function many() return require("tikz-sets-many") end
--- Bibliotheken logic und relations: T.logic.<funktion>, T.relations.<funktion>
+-- Bibliotheken logic, relations und spheres: T.logic.<funktion> usw.
 setmetatable(T, { __index = function(_, k)
-  if k == "logic" or k == "relations" then return require("tikz-sets-" .. k) end
+  if k == "logic" or k == "relations" or k == "spheres" then return require("tikz-sets-" .. k) end
 end })
 local function scene(str)
   local parsed = K.parse(str)
@@ -67,6 +67,7 @@ local function scene(str)
   local n = #C.sets
   C.n = n
   if n > 7 and not C.level then warn(n .. " Mengen sind zu viele, gezeichnet werden 7"); n = 7; C.n = 7; for i = 8, #C.sets do C.sets[i] = nil end end
+  if m.section then T.spheres.section(C, m, n) end
   if m.many then many().prepare(C, m, n) end
   -- Radien und Mittelpunkte
   local r0 = num(m.radius, 1.5, "radius")
@@ -103,7 +104,7 @@ local function scene(str)
   for i = 1, n do
     local a = std and std[i] or math.deg(math.atan(P[i][2] - my, P[i][1] - mx))
     C.angle[i] = num(at[i], a, "names at")
-    C.curves[i] = R.ellipse(P[i][1], P[i][2], r[i])
+    C.curves[i] = C.missing and C.missing[i] and R.join({}) or R.ellipse(P[i][1], P[i][2], r[i])
   end
   C.colors = items(m.colors)
   -- Grundmenge
@@ -191,6 +192,7 @@ local function cellname(C, c)
   if #L == 0 then return "ausserhalb aller Mengen" end
   return "in " .. table.concat(L, ", ") .. (#M > 0 and ", nicht in " .. table.concat(M, ", ") or "")
 end
+T.cellname = cellname
 local function place(C, piece, t0)
   local outer = false
   for _, l in ipairs(piece.loops) do
@@ -246,7 +248,7 @@ local function filled(L)
   end
   return M
 end
-T.tools = { items = items, mathy = mathy, filled = filled }   -- fuer die Bibliotheken
+T.tools = { items = items, mathy = mathy, filled = filled, names = set_names }   -- fuer die Bibliotheken
 local function cells(C, str, quiet)
   local lists = {}
   for _, it in ipairs(K.parse(str).order) do
@@ -326,8 +328,8 @@ function cmd.close(q, C)
   end
   for i = 1, C.tip and 0 or C.n do
     local a = math.rad(C.angle[i])
-    out:node(("sets name,sets name %d,anchor=%s"):format(i, anchors[math.floor(C.angle[i] / 45 + 0.5) % 8 + 1]),
-      { C.P[i][1] + C.r[i] * cos(a), C.P[i][2] + C.r[i] * sin(a) }, C.names[i])
+    if not (C.missing and C.missing[i]) then out:node(("sets name,sets name %d,anchor=%s"):format(i, anchors[math.floor(C.angle[i] / 45 + 0.5) % 8 + 1]),
+      { C.P[i][1] + C.r[i] * cos(a), C.P[i][2] + C.r[i] * sin(a) }, C.names[i]) end
   end
 end
 
@@ -469,7 +471,8 @@ end
 function T.run(q)
   out = D.output("sets")
   q.args = q.args or {}
-  if q.cmd:sub(1, 4) == "rel." then return T.relations.run(q) end   -- Bilder ohne Szene
+  local lib = ({ rel = "relations", sph = "spheres" })[q.cmd:match("^(%a+)%.")]
+  if lib then return T[lib].run(q) end                              -- Bilder ohne Szene
   local ok, err = xpcall(function()
     if q.cmd == "open" and K.parse(q.scene).map.fit then
       local add, dev = euler().fit(scene, system, q.scene)
