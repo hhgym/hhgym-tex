@@ -1,0 +1,449 @@
+-- tikz-sets.lua -- Rechenkern von tikz-sets (Mengendiagramme)
+-- Copyright (C) 2026. LPPL 1.3c oder spaeter.
+--
+-- Ausdruecke, Anzahlen und Elemente: hhgym-sets.lua; Zerlegung der Ebene in
+-- Bereiche: hhgym-regions.lua. Hier: Anordnung der Kreise und Ausgabe.
+local T = {}
+local K = require("hhgym-base")
+local S = require("hhgym-sets")
+local R = require("hhgym-regions")
+local D = require("hhgym-draw")
+local warn = K.warner("tikz-sets")
+local read = D.reader("tikz-sets")
+local trim, fmt = K.trim, K.fmt
+local min, max, abs, sin, cos = math.min, math.max, math.abs, math.sin, math.cos
+local out
+
+------------------------------------------------------------------------
+-- 1. Szene
+------------------------------------------------------------------------
+local function items(v)
+  local L = {}
+  if v and v ~= true then
+    for _, e in ipairs(K.splittop(v)) do e = K.stripbraces(e); if e ~= "" then L[#L + 1] = e end end
+  end
+  return L
+end
+-- einzelne Buchstaben (auch mit Index) und Zahlen im Mathematikmodus
+local function mathy(s)
+  if s:match("^%a$") or s:match("^%a_%w$") or s:match("^%a_{[^{}]*}$") or
+    s:match("^[%-+]?%d[%d%.,/%s]*$") then return "$" .. s:gsub(",", "{,}") .. "$" end
+  return s
+end
+local function set_names(m)
+  local sets = items(m.sets)
+  if #sets == 0 then sets = { "A", "B" } end
+  local shown = items(m.names)
+  local names, tex = {}, {}
+  for i, s in ipairs(sets) do
+    names[i] = shown[i] or mathy(s)
+    tex[i] = names[i]:match("^%$([^%$]*)%$$") or "\\text{" .. names[i] .. "}"
+  end
+  local u = m.universe
+  if u and u ~= true and u ~= "true" and u ~= "false" then tex.all = u:match("^%$([^%$]*)%$$") or "\\text{" .. u .. "}" end
+  return sets, names, tex
+end
+
+local function num(v, default, what)
+  if v == nil then return default end
+  local x, err = K.eval(v)
+  if not x then warn(what .. "=" .. tostring(v) .. ": " .. (err or "keine Zahl")) end
+  return x or default
+end
+
+local function scene(str)
+  local m = K.parse(str).map
+  local C = { m = m }
+  C.sets, C.names, C.tex = set_names(m)
+  local n = #C.sets
+  C.n = n
+  if n > 7 then warn(n .. " Mengen sind zu viele, gezeichnet werden 7"); n = 7; C.n = 7; for i = 8, #C.sets do C.sets[i] = nil end end
+  -- Radien und Mittelpunkte
+  local r0 = num(m.radius, 1.5, "radius")
+  local radii = items(m.radii)
+  local r = {}
+  for i = 1, n do r[i] = num(radii[i], r0, "radii") end
+  local d = num(m.distance, 1.1 * r0, "distance")
+  local P = {}
+  if n == 1 then P[1] = { 0, 0 }
+  elseif n == 2 then P = { { -d / 2, 0 }, { d / 2, 0 } }
+  elseif n == 3 then
+    local h = d / math.sqrt(3)
+    P = { { -d / 2, h / 2 }, { d / 2, h / 2 }, { 0, -h } }
+  else
+    local q = d / 2 / sin(math.pi / n)
+    for i = 1, n do local a = math.pi * (0.5 + 1 / n - 2 * (i - 1) / n) P[i] = { q * cos(a + math.pi / n * (n % 2 == 0 and 1 or 0)), q * sin(a + math.pi / n * (n % 2 == 0 and 1 or 0)) } end
+  end
+  local given = items(m.positions)
+  for i = 1, n do
+    if given[i] then
+      local p = K.splittop(given[i]:match("^%((.*)%)$") or given[i])
+      local x, y = K.eval(p[1]), K.eval(p[2])
+      if x and y then P[i] = { x, y } else warn("positions: '" .. given[i] .. "' ist kein Punkt (x,y)") end
+    end
+  end
+  C.P, C.r = P, r
+  -- Namen: Winkel am Kreis
+  local std = ({ { 135 }, { 135, 45 }, { 135, 45, -45 } })[n]
+  local at = items(m["names at"])
+  C.angle, C.avoid = {}, {}
+  C.curves = {}
+  local mx, my = 0, 0
+  for i = 1, n do mx, my = mx + P[i][1] / n, my + P[i][2] / n end
+  for i = 1, n do
+    local a = std and std[i] or math.deg(math.atan(P[i][2] - my, P[i][1] - mx))
+    C.angle[i] = num(at[i], a, "names at")
+    C.curves[i] = R.ellipse(P[i][1], P[i][2], r[i])
+  end
+  -- Grundmenge
+  local bb = { math.huge, math.huge, -math.huge, -math.huge }
+  for i = 1, n do
+    bb[1], bb[2] = min(bb[1], P[i][1] - r[i]), min(bb[2], P[i][2] - r[i])
+    bb[3], bb[4] = max(bb[3], P[i][1] + r[i]), max(bb[4], P[i][2] + r[i])
+  end
+  local shown = K.bool(m["show names"], true)
+  if shown and not m.margin then       -- lange Namen brauchen mehr Platz
+    for i = 1, n do
+      if not C.names[i]:match("^%$") then
+        local a = math.rad(C.angle[i])
+        local w = 0.19 * (utf8.len(C.names[i]) or #C.names[i]) + 0.1
+        local x = P[i][1] + r[i] * cos(a) + w / 2 * cos(a)
+        bb[1], bb[3] = min(bb[1], x - w / 2 + 0.1), max(bb[3], x + w / 2 - 0.1)
+      end
+    end
+  end
+  local mg = items(m.margin)
+  local gx = num(mg[1], 0.5, "margin")
+  local gy = num(mg[2], mg[1] and gx or 0.5, "margin")
+  C.box = { bb[1] - gx, bb[2] - gy, bb[3] + gx, bb[4] + gy }
+  C.frame = K.bool(m.universe, true)
+  if C.frame and m.universe and m.universe ~= true and m.universe ~= "true" then C.label = m.universe end
+  C.curves[n + 1] = R.rect(table.unpack(C.box))
+  -- Plaetze der Namen freihalten
+  if shown then
+    for i = 1, n do
+      local a = math.rad(C.angle[i])
+      local w = (C.names[i]:match("^%$") and 0.25 or 0.1 + 0.09 * #C.names[i])
+      C.avoid[i] = { P[i][1] + (r[i] + 0.05 + w) * cos(a), P[i][2] + (r[i] + 0.25) * sin(a), w }
+    end
+    if C.label then C.avoid[#C.avoid + 1] = { C.box[1] + 0.25, C.box[4] - 0.25, 0.3 } end
+  end
+  C.colors = items(m.colors)
+  C.all = 1 << n
+  return C
+end
+
+local function arranged(C)
+  C.A = C.A or R.arrange(C.curves)
+  return C.A
+end
+local function codes(C, expr)
+  local a, err, hint = S.parse(expr, C.sets)
+  if not a then warn("Ausdruck '" .. expr .. "': " .. err) return end
+  if hint then
+    warn("Ausdruck '" .. expr .. "' mischt Verknuepfungen ohne Klammern; gelesen als " .. S.tex(a, C.sets))
+  end
+  return S.codes(a, C.n), a
+end
+-- Bereich zu einer Tabelle t[code]; Punkte ausserhalb der Grundmenge zaehlen nie
+local function region(C, t)
+  local all = C.all
+  return arranged(C):region(function(c) return c >= all and t[c - all] end)
+end
+local function single(c) return { [c] = true } end
+-- Kurzname eines Grundbereichs fuer Warnungen
+local function cellname(C, c)
+  local L, M = {}, {}
+  for i = 1, C.n do
+    if (c >> (i - 1)) & 1 == 1 then L[#L + 1] = C.sets[i] else M[#M + 1] = C.sets[i] end
+  end
+  if #L == 0 then return "ausserhalb aller Mengen" end
+  return "in " .. table.concat(L, ", ") .. (#M > 0 and ", nicht in " .. table.concat(M, ", ") or "")
+end
+local function place(C, piece, t0)
+  local outer = false
+  for _, l in ipairs(piece.loops) do
+    for _, b in ipairs(l) do if abs(b[1] - C.box[1]) < 1e-9 or abs(b[1] - C.box[3]) < 1e-9 then outer = true end end
+  end
+  if outer then piece.avoid = C.avoid return R.pole(piece, 1, -1) end
+  return R.pole(piece, 0.2, 0.3)
+end
+
+------------------------------------------------------------------------
+-- 2. Anzahlen und Elemente
+------------------------------------------------------------------------
+local function system(C, str, quiet)
+  local Y = S.system(C.n)
+  local w = quiet and function() end or warn
+  for _, it in ipairs(K.parse(str).order) do
+    if it.v == nil then w("Anzahl zu '" .. it.k .. "' fehlt (Ausdruck=Zahl)")
+    else
+      local v = K.eval(it.v)
+      local a, err = S.parse(it.k, C.sets)
+      if not a then w("Ausdruck '" .. it.k .. "': " .. err)
+      elseif not v then w("Anzahl '" .. it.v .. "' ist keine Zahl")
+      else
+        local t = S.codes(a, C.n)
+        local known = Y:value(t)
+        if t[0] then C.outside = true end
+        if not Y:add(t, v) then
+          w("Angabe '" .. it.k .. "=" .. it.v .. "' widerspricht den vorigen Angaben, aus ihnen folgt " .. fmt(known, 4))
+        end
+      end
+    end
+  end
+  Y:close()
+  for c = 0, (1 << C.n) - 1 do
+    local v = Y:value(single(c))
+    if v and v < 0 then w("Die Angaben passen nicht zusammen: Bereich " .. cellname(C, c) .. " haette die Anzahl " .. fmt(v, 4)) end
+  end
+  return Y
+end
+-- 1,...,20 und 2,4,...,20 ausschreiben
+local function filled(L)
+  local M = {}
+  for i, e in ipairs(L) do
+    local a, b = tonumber(M[#M]), tonumber(L[i + 1])
+    if (e == "..." or e == "\\dots" or e == "\\ldots" or e == "…") and a and b then
+      local z = tonumber(M[#M - 1])
+      local h = z and i > 2 and a - z or 1
+      if h ~= 0 and (b - a) / h < 500 then
+        local x = a + h
+        while (h > 0 and x < b - 1e-9) or (h < 0 and x > b + 1e-9) do M[#M + 1] = fmt(x, 6); x = x + h end
+      end
+    else M[#M + 1] = e end
+  end
+  return M
+end
+local function cells(C, str, quiet)
+  local lists = {}
+  for _, it in ipairs(K.parse(str).order) do
+    local i = (it.k == "all" or it.k == "universe") and 0 or nil
+    for k, s in ipairs(C.sets) do if s == it.k then i = k end end
+    if i then lists[#lists + 1] = { i = i, items = filled(items(it.v)) }
+    elseif not quiet then warn("elements: Menge '" .. it.k .. "' unbekannt") end
+  end
+  return S.sort(lists)
+end
+
+------------------------------------------------------------------------
+-- 3. Zeichnen
+------------------------------------------------------------------------
+local cmd = {}
+local function loops(style, L)
+  local s = {}
+  for _, l in ipairs(L) do
+    local run = { { l[1][1], l[1][2] } }
+    for i, b in ipairs(l) do
+      if b.line then if i < #l then run[#run + 1] = { b[7], b[8] } end
+      else run[#run + 1] = { b[3], b[4], b[5], b[6], b[7], b[8] } end
+    end
+    s[#s + 1] = out:runstr(run) .. "\\setsZ"
+  end
+  if #s > 0 then out:path(style, table.concat(s, "%\n")) end
+end
+local function style(base, rest) return rest ~= "" and base .. "," .. rest or base end
+
+-- Beginn der Szene: Koordinaten, Hintergrund, eingefaerbte Mengen
+function cmd.open(q, C)
+  for i = 1, C.n do
+    if C.sets[i]:match("^%w+$") then out:coordinate(C.sets[i], C.P[i]) end
+  end
+  if C.frame then out:rect("sets background", table.unpack(C.box)) end
+  for i = 1, C.n do
+    if C.colors[i] then loops("sets shade,fill=" .. C.colors[i], { C.curves[i] }) end
+  end
+end
+-- Ende der Szene: Linien und Namen
+local anchors = { "west", "south west", "south", "south east", "east", "north east", "north", "north west" }
+function cmd.close(q, C)
+  if C.frame then
+    out:rect("sets universe", table.unpack(C.box))
+    if C.label then out:node("sets universe name", { C.box[1], C.box[4] }, C.label) end
+  end
+  for i = 1, C.n do
+    loops("sets set,sets set " .. i .. (C.colors[i] and ",draw=" .. C.colors[i] or ""), { C.curves[i] })
+  end
+  if not K.bool(C.m["show names"], true) then return end
+  for i = 1, C.n do
+    local a = math.rad(C.angle[i])
+    out:node(("sets name,sets name %d,anchor=%s"):format(i, anchors[math.floor(C.angle[i] / 45 + 0.5) % 8 + 1]),
+      { C.P[i][1] + C.r[i] * cos(a), C.P[i][2] + C.r[i] * sin(a) }, C.names[i])
+  end
+end
+
+local kfill = D.set("solution")
+function cmd.fill(q, C)
+  local t = codes(C, q.args[1])
+  if not t then return end
+  local _, rest = D.split(q.opts, kfill)
+  local G = region(C, t)
+  if #G.pieces == 0 then warn("Bereich '" .. q.args[1] .. "' ist leer") return end
+  local st = style("sets fill", rest)
+  if q.bw and not rest:find("pattern") then st = st .. ",sets hatch " .. (q.count - 1) % 6 + 1 end
+  loops(st, G.loops)
+end
+function cmd.outline(q, C)
+  local t = codes(C, q.args[1])
+  if not t then return end
+  local _, rest = D.split(q.opts, kfill)
+  local G = region(C, t)
+  if #G.pieces == 0 then warn("Bereich '" .. q.args[1] .. "' ist leer") return end
+  loops(style("sets outline", rest), G.loops)
+end
+
+local klabel = D.set("solution;place;every piece")
+function cmd.label(q, C)
+  local t = codes(C, q.args[1])
+  if not t then return end
+  local m, rest = D.split(q.opts, klabel)
+  local G = region(C, t)
+  if #G.pieces == 0 then warn("Bereich '" .. q.args[1] .. "' ist leer") return end
+  local far
+  if m.place then
+    local p = K.splittop(m.place:match("^%((.*)%)$") or m.place)
+    far = { K.eval(p[1]), K.eval(p[2]) }
+    if not (far[1] and far[2]) then warn("place=" .. m.place .. " ist kein Punkt (x,y)"); far = nil end
+  end
+  for i = 1, K.bool(m["every piece"], false) and #G.pieces or 1 do
+    local x, y = place(C, G.pieces[i])
+    if far then
+      out:track(far[1], far[2])
+      out:emit(("\\path (%s,%s) node[%s] (sets@far) {%s};"):format(fmt(far[1]), fmt(far[2]), style("sets label", rest), q.args[2]))
+      out:emit("\\draw[sets pointer] (sets@far) -- " .. out:co({ x, y }) .. ";")
+    else out:node(style("sets label", rest), { x, y }, q.args[2]) end
+  end
+end
+function cmd.coordinate(q, C)
+  local t = codes(C, q.args[1])
+  if not t then return end
+  local G = region(C, t)
+  if #G.pieces == 0 then warn("Bereich '" .. q.args[1] .. "' ist leer") return end
+  local x, y = place(C, G.pieces[1])
+  out:coordinate(q.args[2], { x, y })
+end
+
+local kcount = D.set("solution;unknown;zero;only")
+-- only={A \cap B, C}: nur diese Ausdruecke beschriften
+local function wanted(C, m)
+  if not m.only or m.only == true then return end
+  local L = {}
+  for _, e in ipairs(items(m.only)) do
+    local t = codes(C, e)
+    if t then L[#L + 1] = t end
+  end
+  return function(c) for _, t in ipairs(L) do if t[c] then return true end end return false end
+end
+function cmd.counts(q, C)
+  local m, rest = D.split(q.opts, kcount)
+  local Y = system(C, q.args[1])
+  local want = wanted(C, m)
+  local open = {}
+  for c = 0, C.all - 1 do
+    local v = Y:value(single(c))
+    local G = region(C, single(c))
+    if #G.pieces == 0 then
+      if v and v ~= 0 then warn("Das Bild hat keinen Bereich " .. cellname(C, c) .. ", dort fehlt die Anzahl " .. fmt(v, 4)) end
+    elseif (v or c > 0 or C.outside) and (not want or want(c)) and (v ~= 0 or K.bool(m.zero, true)) then
+      local x, y = place(C, G.pieces[1])
+      if not v then open[#open + 1] = cellname(C, c) end
+      out:node(style("sets count" .. (v and "" or ",sets unknown"), rest), { x, y },
+        v and "$\\setsnum{" .. fmt(v, 6) .. "}$" or m.unknown or "?")
+    end
+  end
+  if #open > 0 then warn("Durch die Angaben nicht bestimmte Anzahlen: " .. table.concat(open, "; ")) end
+end
+
+local kelem = D.set("solution;dots;only;spacing")
+function cmd.elements(q, C)
+  local m, rest = D.split(q.opts, kelem)
+  local cell = cells(C, q.args[1])
+  local want = wanted(C, m)
+  local dots = K.bool(m.dots, false)
+  for c = 0, C.all - 1 do
+    local E = cell[c]
+    if E and (not want or want(c)) then
+      local G = region(C, single(c))
+      if #G.pieces == 0 then
+        warn("Das Bild hat keinen Bereich " .. cellname(C, c) .. " fuer: " .. table.concat(E, ", "))
+      else
+        local p = G.pieces[1]
+        if c == 0 then p.avoid = C.avoid end
+        local wide = 1
+        for _, e in ipairs(E) do wide = max(wide, min(6, #e:gsub("[%$\\{}]", ""))) end
+        local P, room = {}, nil
+        if #E == 1 then local x, y = place(C, p) P[1] = { x, y }
+        else P, room = R.spread(p, #E, 1 + 0.15 * wide) end
+        if room and room < 0.07 + 0.05 * wide then
+          warn("Bereich " .. cellname(C, c) .. ": wenig Platz fuer " .. #E .. " Elemente; radius vergroessern")
+        end
+        for i, e in ipairs(E) do
+          if dots then
+            out:node("sets dot", P[i])
+            out:node(style("sets element,sets dot label", rest), P[i], mathy(e))
+          else out:node(style("sets element", rest), P[i], mathy(e)) end
+        end
+      end
+    end
+  end
+end
+
+function T.run(q)
+  out = D.output("sets")
+  q.args = q.args or {}
+  local ok, err = xpcall(function() cmd[q.cmd](q, scene(q.scene)) end, debug.traceback)
+  if not ok then warn("interner Fehler bei " .. q.cmd .. ": " .. tostring(err)); out = D.output("sets") end
+  local sol = K.parse(q.opts).map.solution
+  out:write(q, sol and K.bool(sol, true))
+end
+
+------------------------------------------------------------------------
+-- 4. Werte und Texte
+------------------------------------------------------------------------
+-- Anzahl der Elemente eines Ausdrucks aus Anzahlen, sonst aus Elementen
+function T.value(sc, counts, elements, expr)
+  local C = scene(sc)
+  local t = codes(C, expr)
+  if not t then return "\\setstext{??}" end
+  if counts ~= "" then
+    local v = system(C, counts, true):value(t)
+    if v then return "\\setsnum{" .. fmt(v, 6) .. "}" end
+    warn("Anzahl von '" .. expr .. "' ist durch die Angaben nicht bestimmt")
+    return "\\setstext{?}"
+  elseif elements ~= "" then
+    local _, order, code = cells(C, elements, true)
+    local k = 0
+    for _, e in ipairs(order) do if t[code[e]] then k = k + 1 end end
+    return "\\setsnum{" .. k .. "}"
+  end
+  warn("Fuer '" .. expr .. "' gibt es weder Anzahlen noch Elemente")
+  return "\\setstext{??}"
+end
+-- Elemente eines Ausdrucks als Aufzaehlung
+function T.members(sc, elements, expr, sep)
+  local C = scene(sc)
+  local t = codes(C, expr)
+  if not t then return "\\text{??}" end
+  local _, order, code = cells(C, elements, true)
+  local L, numeric = {}, true
+  local function val(e) return tonumber((e:gsub(",", "."))) end   -- auch 1,5
+  for _, e in ipairs(order) do
+    if t[code[e]] then
+      L[#L + 1] = e
+      if not val(e) then numeric = false end
+    end
+  end
+  if #L == 0 then return "\\emptyset" end
+  if numeric then table.sort(L, function(a, b) return val(a) < val(b) end) end
+  for i, e in ipairs(L) do L[i] = "\\text{" .. mathy(e) .. "}" end
+  return "\\{" .. table.concat(L, sep) .. "\\}"
+end
+-- Ausdruck gesetzt
+function T.expr(sc, expr, notation)
+  local C = scene(sc)
+  local a, err = S.parse(expr, C.sets)
+  if not a then warn("Ausdruck '" .. expr .. "': " .. err) return "\\text{??}" end
+  return S.tex(a, C.tex, notation)
+end
+
+return T

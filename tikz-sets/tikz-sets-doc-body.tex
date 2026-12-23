@@ -1,0 +1,544 @@
+% Gemeinsamer Text der deutschen und englischen Dokumentation.
+% \de{...} erscheint nur deutsch, \en{...} nur englisch.
+\tableofcontents
+
+\section*{\de{Überblick}\en{Overview}}
+\de{\textsf{tikz-sets} zeichnet Mengendiagramme. Einen Bereich beschreibt man
+durch seinen Mengenausdruck, zum Beispiel \texttt{(A \textbackslash cap B) \textbackslash setminus C}. Das
+Paket berechnet daraus den genauen Rand und füllt, umrandet oder beschriftet
+den Bereich. Aus wenigen Anzahlen ergänzt es die übrigen, und Elemente ordnet
+es selbst in den richtigen Bereich ein. Die Ergebnisse stehen auch im Text als
+Zahlen und Aufzählungen zur Verfügung.}
+\en{\textsf{tikz-sets} draws set diagrams. A region is described by its set
+expression, for example \texttt{(A \textbackslash cap B) \textbackslash setminus C}. The package computes the
+exact boundary and fills, outlines or labels the region. From a few numbers it
+derives the remaining ones, and it sorts elements into the right region by
+itself. The results are also available in the text as numbers and lists.}
+
+\de{Diese Version enthält den Kern: Venn-Diagramme aus einem, zwei oder drei
+Kreisen, dazu frei angeordnete Kreise. Das Paket ist eine Neuentwicklung;
+Abschnitt~\ref{sec:pst} nennt seine Vorbilder. Es wurde mit Hilfe von Claude
+(KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c oder später.}
+\en{This version contains the core: Venn diagrams of one, two or three circles,
+and circles arranged freely. The package is a new development;
+section~\ref{sec:pst} lists its models. It was developed with the help of Claude
+(AI assistant by Anthropic). License: LPPL 1.3c or later.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{tikz-sets}
+\end{tkzltxexample}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
+\textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
+nötig ist. Jeder Befehl speichert sein Ergebnis in
+\texttt{\textbackslash jobname-sets<n>.tex} und rechnet nur neu, wenn sich seine
+Eingaben ändern. Hinweise, etwa auf widersprüchliche Angaben, stehen in der
+Log-Datei nach \texttt{tikz-sets Warnung}.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX}
+(recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
+\texttt{pdflatex -shell-escape}. Every command caches its result in
+\texttt{\textbackslash jobname-sets<n>.tex} and only recomputes it when its input
+changes. Messages, for example about contradictory data, are written (in German)
+to the log file after \texttt{tikz-sets Warnung}.}
+
+\subsection{\de{Die Umgebung setsscene}\en{The environment setsscene}}
+\begin{NewEnvBox}{setsscene}{\oarg{\de{Optionen}\en{options}}}
+\de{Eine \texttt{tikzpicture} mit den Kreisen der Mengen und dem Rechteck der
+Grundmenge. Befehle in der Umgebung füllen und beschriften Bereiche. Linien und
+Namen zeichnet die Umgebung am Ende, sodass Füllungen sie nicht verdecken. Unbekannte
+Optionen gehen an \texttt{tikzpicture}, zum Beispiel \texttt{scale=0.8}. Steht
+die Umgebung in einer \texttt{tikzpicture}, wird sie zu einem \texttt{scope} und
+lässt sich mit \texttt{shift} verschieben.}
+\en{A \texttt{tikzpicture} with the circles of the sets and the rectangle of the
+universe. Commands inside the environment fill and label regions. Lines and names
+are drawn at the end of the environment, so that fillings do not cover them. Unknown
+options are passed to \texttt{tikzpicture}, for example \texttt{scale=0.8}. Inside
+a \texttt{tikzpicture} the environment becomes a \texttt{scope} that can be moved
+with \texttt{shift}.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{sets}{A,B}{\de{Kurznamen der Mengen für die Ausdrücke}\en{short names of the sets, used in expressions}}
+\TOenvline{names}{---}{\de{gezeichnete Namen, falls sie anders lauten sollen}\en{names to be drawn, if they should differ}}
+\TOenvline{names at}{135, 45, -45}{\de{Winkel der Namen am Kreis}\en{angles of the names at the circles}}
+\TOenvline{show names}{true}{\de{Namen zeichnen}\en{draw the names}}
+\TOenvline{universe}{true}{\de{Rechteck zeichnen (\texttt{true}, \texttt{false}) oder seine Beschriftung}\en{draw the rectangle (\texttt{true}, \texttt{false}) or its label}}
+\TOenvline{margin}{0.5}{\de{Abstand des Rechtecks, auch \texttt{\{waagerecht,senkrecht\}}}\en{distance of the rectangle, also \texttt{\{horizontal,vertical\}}}}
+\TOenvline{radius}{1.5}{\de{Radius der Kreise}\en{radius of the circles}}
+\TOenvline{distance}{1.1 radius}{\de{Abstand der Mittelpunkte}\en{distance of the centres}}
+\TOenvline{radii}{---}{\de{Radien einzeln}\en{individual radii}}
+\TOenvline{positions}{---}{\de{Mittelpunkte einzeln, etwa \texttt{\{(0,0),(1,0)\}}}\en{individual centres, e.\,g. \texttt{\{(0,0),(1,0)\}}}}
+\TOenvline{colors}{---}{\de{Farben der Mengen; die Kreise werden durchscheinend gefüllt}\en{colours of the sets; the circles are filled translucently}}
+\TOenvline{counts}{---}{\de{Anzahlen wie bei \texttt{\textbackslash setsCounts}}\en{numbers as in \texttt{\textbackslash setsCounts}}}
+\TOenvline{elements}{---}{\de{Elemente wie bei \texttt{\textbackslash setsElements}}\en{elements as in \texttt{\textbackslash setsElements}}}
+\end{hhgymTable}
+\end{NewEnvBox}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C}, universe=$\Omega$]
+  \setsFill[blue!30]{(A \cap B) \setminus C}
+  \setsLabel{A \cap B \cap C}{$x$}
+\end{setsscene}
+\begin{setsscene}[colors={red,blue}, radius=1.2]
+\end{setsscene}
+\end{tkzexample}
+
+\de{Mit \texttt{positions}, \texttt{radii} und \texttt{distance} entstehen auch
+Teilmengen und disjunkte Mengen:}
+\en{With \texttt{positions}, \texttt{radii} and \texttt{distance}, subsets and
+disjoint sets are possible, too:}
+\begin{tkzexample}[]
+\begin{setsscene}[positions={(0,0),(0.4,-0.3)},
+  radii={1.5,0.7}, names at={135,90}]
+  \setsFill{A \setminus B}
+\end{setsscene}
+\begin{setsscene}[radius=1, distance=2.6]
+  \setsFill{\overline{A \cup B}}
+\end{setsscene}
+\end{tkzexample}
+\de{Fehlt im Bild ein Bereich, in den eine Anzahl oder ein Element gehört, steht
+ein Hinweis in der Log-Datei.}
+\en{If the picture lacks a region that a number or an element belongs to, a message
+is written to the log file.}
+
+\subsection{\de{Mengenausdrücke}\en{Set expressions}}\label{sec:expr}
+\de{Ausdrücke darf man in drei Schreibweisen eingeben und auch mischen:}
+\en{Expressions can be entered in three notations, which may be mixed:}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & \LaTeX & \de{Wörter}\en{words} & \de{Zeichen}\en{characters}\\
+\midrule
+\de{Schnitt}\en{intersection} & \texttt{\textbackslash cap}, \texttt{\textbackslash land} & \texttt{and}, \texttt{und} & $\cap$, $\wedge$\\
+\de{Vereinigung}\en{union} & \texttt{\textbackslash cup}, \texttt{\textbackslash lor} & \texttt{or}, \texttt{oder} & $\cup$, $\vee$\\
+\de{Differenz}\en{difference} & \texttt{\textbackslash setminus} & \texttt{minus}, \texttt{ohne} & $\setminus$\\
+\de{symmetrische Differenz}\en{symmetric difference} & \texttt{\textbackslash triangle} & \texttt{xor} & $\triangle$\\
+\de{Komplement}\en{complement} & \texttt{\textbackslash overline\{A\}}, \texttt{\textbackslash neg A}, \texttt{A'}, \texttt{A\^{}c} & \texttt{not}, \texttt{nicht} & $\neg$\\
+\de{Grundmenge, leer}\en{universe, empty} & \texttt{\textbackslash Omega}, \texttt{\textbackslash emptyset} & \texttt{all}, \texttt{empty} & $\Omega$, $\varnothing$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Das Komplement bindet am stärksten, danach der Schnitt. Vereinigung und
+Differenzen werden von links nach rechts gelesen. Mischt ein Ausdruck sie ohne
+Klammern, nennt die Log-Datei die gewählte Lesart.}
+\en{The complement binds most strongly, followed by the intersection. Unions and
+differences are read from left to right. If an expression mixes them without
+parentheses, the log file states how it was read.}
+\begin{tkzexample}[]
+\begin{setsscene}[radius=1]
+  \setsFill{A and not B}
+\end{setsscene}
+\begin{setsscene}[radius=1]
+  \setsFill{(A \cup B) \setminus (A \cap B)}
+\end{setsscene}
+\begin{setsscene}[radius=1]
+  \setsFill{\overline{A} \cap \overline{B}}
+\end{setsscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bereiche zeichnen}\en{Drawing regions}}
+\hhgymMacroSection{setsFill}
+\begin{NewMacroBox}{setsFill}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Füllt den Bereich eines Mengenausdrucks. Ohne Grundmenge im Bild reicht ein
+Komplement bis zum unsichtbaren Rechteck. Die Optionen sind gewöhnliche
+Ti\emph{k}Z-Optionen: eine Farbe, ein Muster oder ein Verlauf.}
+\en{Fills the region of a set expression. Without a visible universe, a complement
+reaches up to the invisible rectangle. The options are ordinary Ti\emph{k}Z
+options: a colour, a pattern or a shading.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ausdruck}\en{expression}}{A \textbackslash cap B}{\de{siehe Abschnitt~\ref{sec:expr}}\en{see section~\ref{sec:expr}}}
+\midrule
+\OptHead
+\TOline{solution}{---}{\de{nur bei eingeschalteten Lösungen zeichnen}\en{draw only when solutions are switched on}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C}]
+  \setsFill[orange!50]{A \cap (B \cup C)}
+  \setsFill[pattern=north east lines]{C \setminus (A \cup B)}
+  \setsFill[black!12]{\overline{A \cup B \cup C}}
+\end{setsscene}
+\begin{setsscene}[sets={A,B,C}]
+  \setsFill[left color=blue!50, right color=red!50]{A \triangle B \triangle C}
+\end{setsscene}
+\end{tkzexample}
+
+\hhgymMacroSection{setsDraw}
+\begin{NewMacroBox}{setsDraw}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Hebt den Rand eines Bereichs hervor. Die Linie liegt immer über den Kreisen.
+Auch hier gibt es die Option \texttt{solution}.}
+\en{Emphasizes the boundary of a region. The line always lies on top of the
+circles. The option \texttt{solution} exists here, too.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C}, colors={red,green!60!black,blue}]
+  \setsDraw{(A \cup B) \setminus C}
+\end{setsscene}
+\begin{setsscene}[sets={A,B,C}]
+  \setsDraw[blue, ultra thick]{A \cap B}
+\end{setsscene}
+\end{tkzexample}
+
+\hhgymMacroSection{setsLabel}
+\begin{NewMacroBox}{setsLabel}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}\marg{Text}}
+\de{Beschriftet einen Bereich an der Stelle, die am weitesten vom Rand entfernt
+ist. Besteht der Bereich aus mehreren Stücken, steht der Text im größten. Weitere
+Optionen gehen an den Knoten.}
+\en{Labels a region at the place that is farthest from its boundary. If the region
+consists of several pieces, the text is put into the largest one. Further options
+are passed to the node.}
+\begin{hhgymTable}
+\OptHead
+\TOline{place}{---}{\de{Punkt \texttt{\{(x,y)\}} für den Text; eine Linie führt zum Bereich}\en{point \texttt{\{(x,y)\}} for the text; a line leads to the region}}
+\TOline{every piece}{false}{\de{jedes Stück des Bereichs beschriften}\en{label every piece of the region}}
+\TOline{solution}{---}{\de{nur bei eingeschalteten Lösungen zeichnen}\en{draw only when solutions are switched on}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C}, margin={0.6,0.5}]
+  \setsFill[yellow!60]{A \cap B \cap C}
+  \setsLabel[place={(4,0.5)}, right]{A \cap B \cap C}{$A\cap B\cap C$}
+  \setsLabel[red]{A \setminus (B \cup C)}{$a$}
+\end{setsscene}
+\begin{setsscene}
+  \setsLabel[every piece]{A \triangle B}{$x$}
+\end{setsscene}
+\end{tkzexample}
+
+\hhgymMacroSection{setsCoordinate}
+\begin{NewMacroBox}{setsCoordinate}{\marg{\de{Ausdruck}\en{expression}}\marg{\de{Name}\en{name}}}
+\de{Setzt eine Koordinate an die Beschriftungsstelle eines Bereichs, zum Beispiel
+für eigene Pfeile. Die Mittelpunkte der Kreise heißen wie die Mengen.}
+\en{Puts a coordinate at the label place of a region, for example for your own
+arrows. The centres of the circles have the names of the sets.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}
+  \setsCoordinate{A \setminus B}{p}
+  \setsCoordinate{B \setminus A}{q}
+  \draw[->, thick, red] (p) to[bend left=50] (q);
+  \fill (A) circle (1.5pt) (B) circle (1.5pt);
+\end{setsscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Anzahlen}\en{Numbers}}
+\hhgymMacroSection{setsCounts}
+\begin{NewMacroBox}{setsCounts}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angaben}\en{data}}}
+\de{Schreibt in jeden Bereich die Anzahl seiner Elemente. Die Angaben haben die
+Form \texttt{Ausdruck=Zahl}; \texttt{all} steht für die Grundmenge. Was fehlt,
+berechnet das Paket. Reichen die Angaben nicht aus, steht im Bereich ein
+Fragezeichen. Widersprüche und negative Anzahlen meldet die Log-Datei. Statt
+Anzahlen sind auch Anteile oder Wahrscheinlichkeiten möglich.}
+\en{Writes the number of elements into every region. The data have the form
+\texttt{expression=number}; \texttt{all} is the universe. The package computes what is
+missing. If the data are not sufficient, the region shows a question mark.
+Contradictions and negative numbers are reported in the log file. Proportions or
+probabilities can be used instead of numbers.}
+\begin{hhgymTable}
+\OptHead
+\TOline{only}{---}{\de{nur Bereiche in diesen Ausdrücken beschriften}\en{label only regions inside these expressions}}
+\TOline{unknown}{?}{\de{Text in nicht bestimmten Bereichen}\en{text in undetermined regions}}
+\TOline{zero}{true}{\de{auch die Anzahl 0 schreiben}\en{also write the number 0}}
+\TOline{solution}{---}{\de{nur bei eingeschalteten Lösungen zeichnen}\en{draw only when solutions are switched on}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Von 28 Kindern einer Klasse treiben 15 Sport, 12 spielen in einer Band und 5 tun
+beides:}
+\en{In a class of 28 students 15 do sport, 12 play in a band, and 5 do both:}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={S,B}, names={Sport,Band}]
+  \setsCounts{all=28, S=15, B=12, S \cap B=5}
+\end{setsscene}
+\end{tkzexample}
+\de{Bei drei Mengen braucht man bis zu acht Angaben. Sie dürfen beliebige
+Ausdrücke enthalten:}
+\en{With three sets up to eight data are needed. They may contain any
+expressions:}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C}]
+  \setsCounts{all=50, A=20, B=18, C=15, A \cap B=7, A \cap C=6,
+    B \cap C=5, A \cup B \cup C=38}
+\end{setsscene}
+\begin{setsscene}[sets={A,B,C}]
+  \setsCounts[only=A, unknown=$x$]{A=20, A \cap B=7, A \cap C=6}
+\end{setsscene}
+\end{tkzexample}
+
+\hhgymMacroSection{setsValue}
+\begin{NewMacroBox}{setsValue}{\oarg{\de{Zahlformat}\en{number format}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Gibt die Anzahl der Elemente eines Ausdrucks im Text aus. Grundlage ist die
+letzte Szene mit ihren Anzahlen, sonst mit ihren Elementen. Das Zahlformat
+besteht aus Schlüsseln von \texttt{/pgf/number format}.}
+\en{Prints the number of elements of an expression in the text. It refers to the
+last scene with its numbers, or else with its elements. The number format consists
+of keys of \texttt{/pgf/number format}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}[radius=1.7, counts={all=1, A=0.45, B=0.3, A \cap B=0.125}]
+\end{setsscene}
+\quad $P(A\cup B)=\setsValue{A \cup B}
+  \approx\setsValue[precision=2]{A \cup B}$
+\end{tkzexample}
+
+\hhgymMacroSection{setsRawValue}
+\begin{NewMacroBox}{setsRawValue}{\marg{\de{Ausdruck}\en{expression}}}
+\de{Dasselbe als einfache Zahl mit Dezimalpunkt.}
+\en{The same as a plain number with a decimal point.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}[radius=1, counts={A=4.5, B=3, A \cap B=1}]
+\end{setsscene}
+\quad \setsValue{A \cup B} \quad \setsRawValue{A \cup B}
+\end{tkzexample}
+\hhgymMacroSection{setsStore}
+\begin{NewMacroBox}{setsStore}{\marg{\de{Makro}\en{macro}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Speichert die Zahl in einem Makro, zum Beispiel für weitere Rechnungen.}
+\en{Stores the number in a macro, for example for further computations.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}[radius=1, counts={all=28, A=15, B=12, A \cap B=5}]
+\end{setsscene}
+\setsStore\n{A \cup B}
+\pgfmathsetmacro\p{\n/28}
+\quad $\n/28\approx\pgfmathprintnumber[precision=3]{\p}$
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Elemente}\en{Elements}}
+\hhgymMacroSection{setsElements}
+\begin{NewMacroBox}{setsElements}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mengen}\en{sets}}}
+\de{Trägt Elemente ein. Jede Menge wird vollständig angegeben; das Paket
+erkennt gemeinsame Elemente und verteilt alle auf die Bereiche. Unter
+\texttt{all} steht die Grundmenge. Folgen wie \texttt{1,...,12} oder
+\texttt{2,4,...,20} werden ergänzt. Eine Zahl mit Komma gehört in Klammern:
+\texttt{\{1,5\}}.}
+\en{Enters elements. Every set is given completely; the package recognizes common
+elements and distributes all of them to the regions. The universe is given as
+\texttt{all}. Sequences such as \texttt{1,...,12} or \texttt{2,4,...,20} are
+completed. An element containing a comma needs braces.}
+\begin{hhgymTable}
+\OptHead
+\TOline{dots}{false}{\de{Punkte mit Beschriftung zeichnen}\en{draw dots with labels}}
+\TOline{only}{---}{\de{nur Bereiche in diesen Ausdrücken}\en{only regions inside these expressions}}
+\TOline{solution}{---}{\de{nur bei eingeschalteten Lösungen zeichnen}\en{draw only when solutions are switched on}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Teiler von 12, Dreierzahlen und die Zahlen bis 12:}
+\en{Divisors of 12, multiples of 3, and the numbers up to 12:}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={T,D}]
+  \setsElements{T={1,2,3,4,6,12}, D={3,6,9,12}, all={1,...,12}}
+\end{setsscene}
+\begin{setsscene}[sets={A,B}, radius=1.4]
+  \setsElements[dots]{A={a,b,c,d}, B={c,d,e}}
+\end{setsscene}
+\end{tkzexample}
+
+\hhgymMacroSection{setsMembers}
+\begin{NewMacroBox}{setsMembers}{\oarg{\de{Trenner}\en{separator}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Schreibt die Elemente eines Ausdrucks als Menge in den Text. Zahlen sind der
+Größe nach geordnet.}
+\en{Writes the elements of an expression into the text as a set. Numbers are
+sorted by size.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={T,D}, radius=1.2,
+  elements={T={1,2,3,4,6,12}, D={3,6,9,12}}]
+\end{setsscene}
+\quad\begin{tabular}[b]{l}
+$T\cap D=\setsMembers{T \cap D}$\\
+$T\setminus D=\setsMembers[;\,]{T \setminus D}$\\
+$|T\cup D|=\setsValue{T \cup D}$
+\end{tabular}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Schreibweise und Voreinstellungen}\en{Notation and defaults}}
+\hhgymMacroSection{setsExpr}
+\begin{NewMacroBox}{setsExpr}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Setzt einen Ausdruck als Formel, mit den Namen der letzten Szene. So kommen
+Bild und Formel aus derselben Eingabe.}
+\en{Typesets an expression as a formula, with the names of the last scene. Picture
+and formula thus come from the same input.}
+\begin{hhgymTable}
+\OptHead
+\TOline{notation}{overline}{\de{Komplement als \texttt{overline}, \texttt{prime}, \texttt{c} oder \texttt{neg}}\en{complement as \texttt{overline}, \texttt{prime}, \texttt{c} or \texttt{neg}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tabular}{cc}
+\foreach \e in {not (A or B), (A and B) minus C}{
+  \begin{tabular}{c}
+  \begin{setsscene}[sets={A,B,C}, radius=1]\setsFill{\e}\end{setsscene}\\
+  \setsExpr{\e}
+  \end{tabular}}
+\end{tabular}\par
+\setsExpr[notation=prime]{not (A or B)}, \setsExpr[notation=c]{not A},
+\setsExpr[notation=neg]{not A}
+\end{tkzexample}
+
+\hhgymMacroSection{setsset}
+\begin{NewMacroBox}{setsset}{\marg{\de{Einstellungen}\en{settings}}}
+\de{Setzt Vorgaben bis zum Ende der Gruppe. Unter dem Namen einer Umgebung oder
+eines Befehls stehen dessen Optionen.}
+\en{Sets defaults until the end of the group. The options of an environment or a
+command are given under its name.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{setsblue}{\de{Farbe der Füllungen (\texttt{setscolor})}\en{colour of the fillings (\texttt{setscolor})}}
+\TOline{notation}{overline}{\de{Schreibweise des Komplements}\en{notation of the complement}}
+\TOline{cache}{true}{\de{gespeicherte Ergebnisse verwenden}\en{use cached results}}
+\TOline{setsscene, setsFill, \dots}{---}{\de{Vorgaben eines Befehls}\en{defaults of a command}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsset{color=red, setsscene={radius=0.9, universe=false}, setsCounts={blue}}
+\begin{setsscene}[counts={A=7, B=5, A \cap B=2}]
+  \setsFill{A \setminus B}
+\end{setsscene}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\de{Das Aussehen bestimmen Ti\emph{k}Z-Stile. Sie lassen sich mit
+\texttt{\textbackslash tikzset} ändern:}
+\en{The appearance is determined by Ti\emph{k}Z styles. They can be changed with
+\texttt{\textbackslash tikzset}:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+\texttt{sets set}, \texttt{sets set 1}, \dots & \de{alle Kreise, einzelne Kreise}\en{all circles, individual circles}\\
+\texttt{sets name}, \texttt{sets name 1}, \dots & \de{Namen der Mengen}\en{names of the sets}\\
+\texttt{sets universe}, \texttt{sets universe name}, \texttt{sets background} & \de{Rechteck, Beschriftung und Hintergrund der Grundmenge}\en{rectangle, label and background of the universe}\\
+\texttt{sets shade} & \de{Füllung der Kreise bei \texttt{colors}}\en{filling of the circles with \texttt{colors}}\\
+\texttt{sets fill}, \texttt{sets outline} & \de{Vorgaben von \texttt{\textbackslash setsFill} und \texttt{\textbackslash setsDraw}}\en{defaults of \texttt{\textbackslash setsFill} and \texttt{\textbackslash setsDraw}}\\
+\texttt{sets label}, \texttt{sets pointer} & \de{Beschriftung und Hinweislinie}\en{label and pointer line}\\
+\texttt{sets count}, \texttt{sets unknown} & \de{Anzahlen, Fragezeichen}\en{numbers, question marks}\\
+\texttt{sets element}, \texttt{sets dot}, \texttt{sets dot label} & \de{Elemente und Punkte}\en{elements and dots}\\
+\texttt{sets hatch 1}, \dots, \texttt{sets hatch 6} & \de{Schraffuren im Schwarzweißdruck}\en{hatching for black-and-white printing}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\begin{setsscene}[radius=1.2, sets background/.style={fill=yellow!10},
+  sets set 2/.style={dashed}, sets name/.append style={font=\bfseries, blue}]
+  \setsFill{A \cap B}
+\end{setsscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Zusammenspiel mit anderen Paketen}\en{Interplay with other packages}}\label{sec:interplay}
+\de{Für alle Pakete der Sammlung gelten die Einstellungen von
+\texttt{\textbackslash hhgymset}. Mit \texttt{solutions=true} erscheinen die mit
+\texttt{solution} markierten Teile; ohne Lösungen bleibt ihr Platz frei, sodass
+sich der Umbruch nicht ändert. Mit \texttt{print=bw} werden Füllungen zu
+Schraffuren:}
+\en{The settings of \texttt{\textbackslash hhgymset} hold for all packages of the
+collection. With \texttt{solutions=true} the parts marked with \texttt{solution}
+appear; without solutions their space is kept, so that page breaks do not change.
+With \texttt{print=bw} fillings become hatched:}
+\begin{tkzexample}[]
+\newcommand\aufgabe{\begin{setsscene}[sets={A,B,C}, radius=1]
+  \setsFill[solution]{A \setminus (B \cup C)}
+  \setsFill[orange!50, solution]{B \cap C}
+\end{setsscene}}
+\aufgabe {\hhgymset{solutions=true}\aufgabe \hhgymset{print=bw}\aufgabe}
+\end{tkzexample}
+\de{Die Szene ist eine gewöhnliche \texttt{tikzpicture}. Alle Ti\emph{k}Z-Befehle
+sind darin erlaubt, und in einer größeren Zeichnung lassen sich mehrere Szenen mit
+\texttt{shift} anordnen. Die Rechenmodule \texttt{hhgym-sets} (Ausdrücke,
+Anzahlen, Elemente) und \texttt{hhgym-regions} (Bereiche zwischen geschlossenen
+Kurven) gehören zu \textsf{hhgym-base} und stehen auch anderen Paketen offen.}
+\en{The scene is an ordinary \texttt{tikzpicture}. All Ti\emph{k}Z commands are
+allowed in it, and several scenes can be arranged in a larger drawing with
+\texttt{shift}. The Lua modules \texttt{hhgym-sets} (expressions, numbers,
+elements) and \texttt{hhgym-regions} (regions between closed curves) belong to
+\textsf{hhgym-base} and can be used by other packages, too.}
+
+%======================================================================
+\section{\de{Mathematischer Hintergrund}\en{Mathematical background}}\label{sec:math}
+\subsection{\de{Grundbereiche}\en{Elementary regions}}
+\de{Bei $n$ Mengen liegt ein Punkt in jeder Menge entweder drin oder nicht. Es
+gibt deshalb $2^n$ Grundbereiche. Ein Venn-Diagramm zeigt sie alle, ein
+Euler-Diagramm nur die nicht leeren. Jeder Mengenausdruck ist eine Vereinigung
+von Grundbereichen. Zwei Ausdrücke sind genau dann gleich, wenn sie dieselben
+Grundbereiche enthalten. So lassen sich Gesetze wie die von De Morgan am Bild
+prüfen:}
+\en{With $n$ sets a point lies either inside or outside of every set. Hence there
+are $2^n$ elementary regions. A Venn diagram shows all of them, an Euler diagram
+only the non-empty ones. Every set expression is a union of elementary regions.
+Two expressions are equal if and only if they contain the same elementary regions.
+Laws such as those of De Morgan can thus be checked with a picture:}
+\[ \overline{A\cup B}=\overline A\cap\overline B,\qquad
+   \overline{A\cap B}=\overline A\cup\overline B. \]
+\de{Kreise reichen nur bis zu drei Mengen: $n$ Kreise zerlegen die Ebene in
+höchstens $n^2-n+2$ Gebiete, vier Kreise also in 14 statt der nötigen 16. Im
+Bild fehlen die Bereiche, die nur zu zwei gegenüberliegenden Kreisen gehören:}
+\en{Circles suffice only for up to three sets: $n$ circles divide the plane into at
+most $n^2-n+2$ regions, so four circles yield 14 instead of the required 16. The
+picture lacks the regions that belong only to two opposite circles:}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C,D}, radius=1.3]
+  \setsFill{(A \cap C) \cup (B \cap D)}
+\end{setsscene}
+\end{tkzexample}
+
+\subsection{\de{Anzahlen}\en{Numbers}}
+\de{Jede Angabe ist eine lineare Gleichung für die Anzahlen der Grundbereiche. Das
+Paket löst dieses Gleichungssystem mit dem Gauß-Verfahren und nutzt zusätzlich,
+dass Anzahlen nicht negativ sind: Ist eine Summe von Grundbereichen null, sind sie
+alle leer. Bei drei Mengen führt das auf die Siebformel}
+\en{Every given number is a linear equation for the numbers of the elementary
+regions. The package solves this system of equations by Gaussian elimination and
+also uses that numbers are not negative: if a sum of elementary regions is zero, all
+of them are empty. For three sets this leads to the inclusion--exclusion principle}
+\[ |A\cup B\cup C|=|A|+|B|+|C|-|A\cap B|-|A\cap C|-|B\cap C|+|A\cap B\cap C|. \]
+
+\subsection{\de{Ränder}\en{Boundaries}}
+\de{Alle Kreise werden an ihren Schnittpunkten in Bögen zerlegt. Ein Bogen gehört
+zum Rand eines Bereichs, wenn der Ausdruck auf seinen beiden Seiten verschiedene
+Wahrheitswerte hat. Diese Bögen werden zu geschlossenen Zügen verkettet. Die Ränder
+sind deshalb glatte Kurven und keine Streckenzüge. Den Flächeninhalt liefert die
+Formel von Green:}
+\en{All circles are divided into arcs at their intersections. An arc belongs to the
+boundary of a region if the expression has different truth values on its two sides.
+These arcs are chained to closed loops. The boundaries are therefore smooth curves
+and not polygons. The area follows from Green's formula:}
+\[ F=\frac12\oint (x\,dy-y\,dx). \]
+\de{Beschriftungen stehen im Mittelpunkt des größten Kreises, der in den Bereich
+passt.}
+\en{Labels are placed at the centre of the largest circle that fits into the
+region.}
+
+%======================================================================
+\section{\de{Vorbilder}\en{Models}}\label{sec:pst}
+\de{\textsf{tikz-sets} enthält keinen fremden Code. Anregungen kamen von:}
+\en{\textsf{tikz-sets} contains no code from other packages. It was inspired by:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{10cm}@{}}
+\toprule
+\textsf{pst-venn} & \de{Venn-Diagramme aus drei Kreisen mit PSTricks}\en{Venn diagrams of three circles with PSTricks}\\
+\textsf{venndiagram} & \de{Venn-Diagramme aus zwei oder drei Kreisen mit Ti\emph{k}Z; jeder Bereich hat dort einen eigenen Befehl, hier beschreibt ihn ein Mengenausdruck}\en{Venn diagrams of two or three circles with Ti\emph{k}Z; there every region has its own command, here it is described by a set expression}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{\de{Das Titelbild}\en{The title picture}}
+\de{Oben drei Mengen: Der Bereich in $A$ und $B$ ohne $C$ ist orange, der Teil von
+$C$ außerhalb der beiden anderen hellblau und der gemeinsame Kern dunkelblau. Der
+Rand von $B\setminus A$ ist hervorgehoben. Unten links ergänzt das Paket aus vier
+Angaben die Anzahlen aller Bereiche. Unten rechts sortiert es die Zahlen bis 12 nach
+Teilern von 12 und Dreierzahlen. Alle drei Szenen stehen in derselben
+\texttt{tikzpicture}. Der vollständige Code:}
+\en{At the top three sets: the region in $A$ and $B$ without $C$ is orange, the part
+of $C$ outside the other two is light blue, and the common core is dark blue. The
+boundary of $B\setminus A$ is emphasized. At the bottom left the package derives the
+numbers of all regions from four data. At the bottom right it sorts the numbers up to
+12 by divisors of 12 and multiples of 3. All three scenes are in the same
+\texttt{tikzpicture}. The complete code:}
+
+{\VerbatimInput[fontsize=\footnotesize, frame=single, rulecolor=\color{hhgymblau!40},
+  fillcolor=\color{hhgymblau!5}, xleftmargin=0pt]{tikz-sets-doc-titlepic.tex}}

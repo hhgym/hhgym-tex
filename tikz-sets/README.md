@@ -1,0 +1,39 @@
+# tikz-sets 0.1
+
+Mengendiagramme mit TikZ. Einen Bereich beschreibt ein Mengenausdruck wie
+`(A \cap B) \setminus C`; das Paket berechnet seinen genauen Rand. Eigenständige
+Neuentwicklung, angeregt durch pst-venn und venndiagram.
+
+- Umgebung `setsscene` mit einem, zwei oder drei Kreisen oder frei angeordneten
+  Kreisen (Teilmengen, disjunkte Mengen), Grundmenge, Namen und Farben.
+- Bereiche: `\setsFill` (Farbe, Muster, Verlauf), `\setsDraw` (Rand),
+  `\setsLabel` (Text an der freiesten Stelle), `\setsCoordinate`.
+- Ausdrücke in LaTeX (`\cap`, `\cup`, `\setminus`, `\triangle`, `\overline{A}`),
+  in Wörtern (`A and not B`) oder mit Zeichen (`A ∩ B`).
+- Anzahlen: `\setsCounts{all=28, M=15, P=12, M \cap P=5}` ergänzt alle übrigen
+  und meldet Widersprüche; `\setsValue`, `\setsRawValue`, `\setsStore` geben
+  Werte im Text aus.
+- Elemente: `\setsElements{A={1,2,3}, B={2,4}}` sortiert sie in die Bereiche;
+  `\setsMembers{A \cap B}` schreibt sie als Menge.
+- `\setsExpr` setzt Ausdrücke als Formel, `\setsset` ändert Vorgaben.
+
+```latex
+\usepackage{tikz-sets}
+\begin{setsscene}[sets={A,B,C}, universe=$\Omega$]
+  \setsFill[blue!30]{(A \cap B) \setminus C}
+  \setsLabel{A \cap B \cap C}{$x$}
+\end{setsscene}
+```
+
+Geplant sind weitere Bibliotheken für mehr als drei Mengen, Euler-Diagramme mit
+freien Formen und Zahlenbereichen, Logik mit Karnaugh-Tafel, Relationen und
+Abbildungen, Kugeln im Raum sowie Arbeitsblätter.
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
+speichert sein Ergebnis in `\jobname-sets<n>.tex`; danach reicht auch `pdflatex`
+ohne `-shell-escape`. Braucht `hhgym-base`.
+
+Doku: `tikz-sets-doc-de.pdf` (deutsch) und `tikz-sets-doc-en.pdf` (englisch)
+mit gemeinsamem Inhalt in `tikz-sets-doc-body.tex`.
+
+Lizenz: LPPL 1.3c oder später.

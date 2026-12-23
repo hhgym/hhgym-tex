@@ -1,0 +1,258 @@
+%% tikz-sets.sty -- Mengendiagramme mit TikZ
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Kern: Venn-Diagramme aus Kreisen. Bereiche beschreibt ein Mengenausdruck wie
+%% (A \cap B) \setminus C; das Paket fuellt, umrandet und beschriftet sie,
+%% ergaenzt Anzahlen und sortiert Elemente ein.
+%% Die Rechnung erledigen tikz-sets.lua, hhgym-sets.lua und hhgym-regions.lua
+%% (Cache \jobname-sets<n>.tex, siehe hhgym-base).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tikz-sets}[2026/12/23 v0.1 Mengendiagramme mit TikZ]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\RequirePackage{hhgym-base}
+\RequirePackage{amsmath}  % \text in Ausdruecken
+\hhgym@useluacall
+\def\sets@version{0.1}
+\def\sets@liblist{}
+\DeclareOption*{\edef\sets@liblist{\sets@liblist,\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{setsblue}{RGB}{20,120,160}
+\colorlet{setscolor}{setsblue}
+\tikzset{
+  sets background/.style={},
+  sets universe/.style={draw=black, thick},
+  sets universe name/.style={anchor=north west, inner sep=4pt},
+  sets set/.style={draw=black, thick},
+  sets set 1/.style={}, sets set 2/.style={}, sets set 3/.style={}, sets set 4/.style={},
+  sets set 5/.style={}, sets set 6/.style={}, sets set 7/.style={},
+  sets name/.style={inner sep=2pt},
+  sets name 1/.style={}, sets name 2/.style={}, sets name 3/.style={}, sets name 4/.style={},
+  sets name 5/.style={}, sets name 6/.style={}, sets name 7/.style={},
+  sets shade/.style={fill opacity=0.25},
+  sets fill/.style={fill=setscolor!40},
+  sets outline/.style={draw=red!80!black, line width=1.6pt, line join=round},
+  sets label/.style={inner sep=2pt, align=center},
+  sets pointer/.style={draw=black!70, thin, shorten <=1pt, -{Circle[length=3pt]}},
+  sets count/.style={inner sep=1pt},
+  sets unknown/.style={text=red!80!black},
+  sets element/.style={inner sep=1pt, font=\small},
+  sets dot/.style={circle, fill=black, inner sep=0pt, minimum size=3pt},
+  sets dot label/.style={anchor=south west, inner sep=1.5pt},
+  % Schraffuren statt Farben bei \hhgymset{print=bw}
+  sets hatch 1/.style={pattern=north east lines, pattern color=black!70},
+  sets hatch 2/.style={pattern=north west lines, pattern color=black!70},
+  sets hatch 3/.style={pattern=dots, pattern color=black!80},
+  sets hatch 4/.style={pattern=horizontal lines, pattern color=black!70},
+  sets hatch 5/.style={pattern=vertical lines, pattern color=black!70},
+  sets hatch 6/.style={pattern=crosshatch, pattern color=black!50},
+}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \setsset{<Befehl ohne \>={<Optionen>}, color=..., notation=...}
+%--------------------------------------------------------------------------
+\newif\ifsets@cache \sets@cachetrue
+\def\sets@notation{overline}
+\pgfqkeys{/sets}{
+  color/.code={\colorlet{setscolor}{#1}},
+  cache/.is if=sets@cache,
+  notation/.is choice,
+  notation/overline/.code={\def\sets@notation{overline}},
+  notation/prime/.code={\def\sets@notation{prime}},
+  notation/c/.code={\def\sets@notation{c}},
+  notation/neg/.code={\def\sets@notation{neg}},
+  .unknown/.code={%
+    \sets@freeze\protected@edef\sets@tmp{#1}%
+    \expandafter\let\csname sets@opt@\pgfkeyscurrentname\endcsname\sets@tmp},
+}
+\newcommand\setsset[1]{\pgfqkeys{/sets}{#1}}
+
+%--------------------------------------------------------------------------
+% Zeichnen: \sets@do{<Lua-Befehl>}{<TeX-Name>}{<Optionen>}{<Lua-Argumente>}
+%--------------------------------------------------------------------------
+% Rechenzeichen der Ausdruecke unveraendert an Lua geben, auch wenn sie (ohne
+% amssymb) nicht definiert sind
+\def\sets@freezeone#1{\ifx#1\sets@freezeone\else\let#1\relax\expandafter\sets@freezeone\fi}
+\def\sets@freeze{%
+  \sets@freezeone\cap\cup\land\lor\wedge\vee\setminus\smallsetminus\backslash
+    \triangle\bigtriangleup\Delta\oplus\overline\bar\complement\neg\lnot
+    \emptyset\varnothing\Omega\left\right\bigl\bigr\big\quad\,\;\:\!\sets@freezeone}
+\def\sets@arg#1{[==[#1]==],}
+\def\sets@prefix{\jobname-sets}
+\def\sets@scene{}     % Beschreibung der letzten Szene
+\def\sets@counts{}
+\def\sets@elements{}
+\newcount\sets@fills
+\def\sets@do#1#2#3#4{%
+  \begingroup
+    \sets@freeze
+    \protected@edef\sets@all{cmd='#1', version='\sets@version',
+      scene=[==[\unexpanded\expandafter{\sets@scene}]==],
+      opts=[==[\ifcsname sets@opt@#2\endcsname\csname sets@opt@#2\endcsname,\fi#3]==],
+      args={#4}, count=\the\sets@fills
+      \ifhhgym@bw, bw=true\fi
+      \ifhhgym@solutions, solutions=true\fi}%
+  \expandafter\endgroup\expandafter\sets@compute\expandafter{\sets@all}}
+\def\sets@compute#1{%
+  \begingroup
+    \def\sets@all{#1}%
+    \edef\sets@hash{\hhgym@mdfive\sets@all}%
+    \hhgym@luacompute{tikz-sets}{run}{\unexpanded{#1},}%
+      {\sets@hash}{\sets@prefix}{\ifsets@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {tikz-sets: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+
+% Bausteine der Ergebnisdateien
+\def\setsM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
+\def\setsL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}
+\def\setsC#1#2#3#4#5#6{\pgfpathcurveto{\pgfpointxy{#1}{#2}}{\pgfpointxy{#3}{#4}}{\pgfpointxy{#5}{#6}}}
+\def\setsZ{\pgfpathclose}
+\def\setsPath#1#2{\path[#1]\pgfextra{#2};}
+\newcommand\setsnum[1]{\pgfmathprintnumber[fixed, precision=3]{#1}}
+
+%--------------------------------------------------------------------------
+% Umgebung setsscene
+%--------------------------------------------------------------------------
+\def\sets@tikzopts{}
+\def\sets@addscene#1#2{\protected@edef\sets@sceneopts{\sets@sceneopts#1={#2},}}
+\def\sets@scenekeys#1{\@for\sets@tmp:=#1\do{%
+  \edef\sets@tmp{\noexpand\pgfqkeys{/sets/scene}{\sets@tmp/.code={%
+    \noexpand\sets@addscene{\sets@tmp}{\unexpanded{##1}}}}}\sets@tmp}}
+\sets@scenekeys{sets,names,names at,show names,universe,radius,radii,distance,positions,margin,colors}
+\pgfqkeys{/sets/scene}{
+  universe/.default=true, show names/.default=true,
+  counts/.code={\protected@edef\sets@scenecounts{#1}},
+  elements/.code={\protected@edef\sets@sceneelements{#1}},
+  .unknown/.code={%
+    \edef\sets@tmp{\pgfkeyscurrentname}%
+    \def\sets@tmpb{#1}\def\sets@tmpc{\pgfkeysnovalue}%
+    \ifx\sets@tmpb\sets@tmpc
+      \edef\sets@tikzopts{\unexpanded\expandafter{\sets@tikzopts},\sets@tmp}%
+    \else
+      \edef\sets@tikzopts{\unexpanded\expandafter{\sets@tikzopts},\sets@tmp={\unexpanded{#1}}}%
+    \fi},
+}
+\newif\ifsets@inpicture
+\newenvironment{setsscene}[1][]{%
+  \def\sets@sceneopts{}\def\sets@tikzopts{}%
+  \let\sets@scenecounts\@empty \let\sets@sceneelements\@empty
+  \begingroup
+    \sets@freeze
+    \ifcsname sets@opt@setsscene\endcsname
+      \edef\sets@tmp{\noexpand\pgfqkeys{/sets/scene}{\unexpanded\expandafter\expandafter\expandafter{\csname sets@opt@setsscene\endcsname}}}%
+      \sets@tmp
+    \fi
+    \pgfqkeys{/sets/scene}{#1}%
+    \edef\sets@tmp{\endgroup
+      \gdef\noexpand\sets@scene{\unexpanded\expandafter{\sets@sceneopts}}%
+      \def\noexpand\sets@tikzopts{\unexpanded\expandafter{\sets@tikzopts}}%
+      \def\noexpand\sets@scenecounts{\unexpanded\expandafter{\sets@scenecounts}}%
+      \def\noexpand\sets@sceneelements{\unexpanded\expandafter{\sets@sceneelements}}}%
+  \sets@tmp
+  \gdef\sets@counts{}\gdef\sets@elements{}\gdef\sets@later{}%
+  \global\sets@fills=0\relax
+  % innerhalb einer tikzpicture ist die Szene ein scope
+  \sets@inpicturefalse
+  \ifx\tikz@inside@picture\@undefined\else\sets@inpicturetrue\fi
+  \edef\sets@tmp{\noexpand\begin{\ifsets@inpicture scope\else tikzpicture\fi}%
+    [\unexpanded\expandafter{\sets@tikzopts}]}%
+  \sets@tmp
+  \def\tikz@inside@picture{}%
+  \sets@do{open}{setsscene}{}{}%
+  % counts= und elements= gelten sofort, gezeichnet werden sie ueber den Fuellungen
+  \ifx\sets@scenecounts\@empty\else
+    \expandafter\sets@savecounts\expandafter{\sets@scenecounts}\fi
+  \ifx\sets@sceneelements\@empty\else
+    \expandafter\sets@saveelements\expandafter{\sets@sceneelements}\fi
+}{%
+  \ifx\sets@scenecounts\@empty\else
+    \sets@do{counts}{setsCounts}{}{\sets@arg{\unexpanded\expandafter{\sets@scenecounts}}}\fi
+  \ifx\sets@sceneelements\@empty\else
+    \sets@do{elements}{setsElements}{}{\sets@arg{\unexpanded\expandafter{\sets@sceneelements}}}\fi
+  \sets@do{close}{setsscene}{}{}%
+  \sets@later
+  \ifsets@inpicture\end{scope}\else\end{tikzpicture}\fi}
+\AddToHook{env/tikzpicture/begin}{\def\tikz@inside@picture{}}
+
+%--------------------------------------------------------------------------
+% Befehle in der Szene
+%--------------------------------------------------------------------------
+\newcommand\setsFill[2][]{\global\advance\sets@fills1\relax
+  \sets@do{fill}{setsFill}{#1}{\sets@arg{#2}}}
+% Randlinien kommen zum Schluss, ueber die Kreise
+\newcommand\setsDraw[2][]{\g@addto@macro\sets@later{\sets@do{outline}{setsDraw}{#1}{\sets@arg{#2}}}}
+\newcommand\setsLabel[3][]{\sets@do{label}{setsLabel}{#1}{\sets@arg{#2}\sets@arg{#3}}}
+\newcommand\setsCoordinate[2]{\sets@do{coordinate}{setsCoordinate}{}{\sets@arg{#1}\sets@arg{#2}}}
+\def\sets@savecounts#1{\begingroup\sets@freeze\protected@xdef\sets@counts{#1}\endgroup}
+\def\sets@saveelements#1{\begingroup\sets@freeze\protected@xdef\sets@elements{#1}\endgroup}
+\newcommand\setsCounts[2][]{%
+  \sets@savecounts{#2}%
+  \sets@do{counts}{setsCounts}{#1}{\sets@arg{#2}}}
+\newcommand\setsElements[2][]{%
+  \sets@saveelements{#2}%
+  \sets@do{elements}{setsElements}{#1}{\sets@arg{#2}}}
+
+%--------------------------------------------------------------------------
+% Werte und Texte (beziehen sich auf die letzte Szene)
+%--------------------------------------------------------------------------
+\def\sets@query#1{%
+  \begingroup
+    \sets@freeze
+    \protected@edef\sets@all{#1}%
+    \edef\sets@all{\detokenize\expandafter{\sets@all}}%
+    \hhgym@luacall{tikz-sets}{\sets@all}%
+  \endgroup}
+\def\sets@str#1{[==[\unexpanded\expandafter{#1}]==]}
+\def\sets@valuequery#1{\sets@query{value(\sets@str\sets@scene,\sets@str\sets@counts,\sets@str\sets@elements,[==[#1]==])}}
+% \setsValue[<pgf-Zahlformat>]{<Ausdruck>}
+\newcommand\setsValue[2][]{%
+  \begingroup\sets@valuequery{#2}%
+  \def\setstext##1{##1}%
+  \def\setsnum##1{\pgfkeys{/pgf/number format/.cd,fixed,precision=3,#1}\pgfmathprintnumber{##1}}%
+  \hhgym@result\endgroup}
+\newcommand\setsRawValue[1]{%
+  \begingroup\sets@valuequery{#1}\def\setstext##1{##1}\def\setsnum##1{##1}\hhgym@result\endgroup}
+\newcommand\setsStore[2]{%
+  \sets@valuequery{#2}%
+  \begingroup\def\setstext##1{\unexpanded{##1}}\def\setsnum##1{##1}%
+  \edef\sets@tmp{\endgroup\def\noexpand#1{\hhgym@result}}\sets@tmp}
+% \setsMembers[<Trenner>]{<Ausdruck>}: Elemente als {2; 4; 6}
+\newcommand\setsMembers[2][,\,]{%
+  \begingroup\sets@query{members(\sets@str\sets@scene,\sets@str\sets@elements,[==[#2]==],[==[#1]==])}%
+  \ensuremath{\hhgym@result}\endgroup}
+% \setsExpr{<Ausdruck>}: Ausdruck als Formel, Komplement nach \setsset{notation=...}
+\newcommand\setsExpr[2][]{%
+  \begingroup\setsset{#1}\sets@query{expr(\sets@str\sets@scene,[==[#2]==],'\sets@notation')}%
+  \ensuremath{\hhgym@result}\endgroup}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzsetslibrary[1]{%
+  \edef\sets@tmp{#1}%
+  \@for\sets@lib:=\sets@tmp\do{%
+    \edef\sets@lib{\expandafter\sets@trim\sets@lib\@nil}%
+    \ifx\sets@lib\@empty\else
+      \@ifundefined{sets@lib@\sets@lib @loaded}{%
+        \expandafter\gdef\csname sets@lib@\sets@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{tikzsetslibrary\sets@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzsetslibrary
+\def\sets@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\sets@liblist\@empty\else
+  \expandafter\usetikzsetslibrary\expandafter{\sets@liblist}
+\fi
+
+\endinput
