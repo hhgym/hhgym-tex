@@ -1,0 +1,464 @@
+-- tikz-sets-worksheet.lua -- Bibliothek worksheet: Aufgaben mit Loesungen
+-- Copyright (C) 2026. LPPL 1.3c oder spaeter.
+--
+-- Die Befehle schreiben LaTeX-Text; die Bilder darin sind gewoehnliche Szenen und Befehle
+-- des Pakets. Neue Aufgabentypen: tasks.<name>(r, en, m, q) -> Text, Bild oder nil, Liste
+-- der Ergebnisse (siehe hhgym-worksheet.lua). Alle Loesungen rechnet das Paket aus.
+local T = require("tikz-sets")
+local K = require("hhgym-base")
+local D = require("hhgym-draw")
+local S = require("hhgym-sets")
+local L = require("hhgym-logic")
+local M = require("hhgym-relations")
+local W = require("hhgym-worksheet")
+local warn = K.warner("tikz-sets")
+local eq = W.eq
+local X = {}
+
+------------------------------------------------------------------------
+-- 1. Hilfen
+------------------------------------------------------------------------
+local function join(L, sep) return table.concat(L, sep or ",") end
+local function set(L) return "\\{" .. join(L, ",\\allowbreak ") .. "\\}" end
+local function long(e, width) e.long, e.width = true, width return e end
+local function word(label, text, width) return { label = label, text = text, width = width } end
+local function enum(L, en)      -- a, b und c
+  if #L < 2 then return L[1] or "" end
+  return join(L, ", ", 1, #L - 1):gsub(", ([^,]*)$", (en and " and " or " und ") .. "%1")
+end
+local function letters(n) return n == 2 and { "A", "B" } or { "A", "B", "C" } end
+-- Vorlage mit 1, 2, 3 fuer die Mengen
+local function fill(s, names) return (s:gsub("%d", function(i) return names[tonumber(i)] end)) end
+-- Mengennamen eines Ausdrucks
+local function used(expr)
+  local N, seen = {}, {}
+  for w in expr:gsub("\\%a+", " "):gmatch("%a%w*") do if not seen[w] then seen[w] = true; N[#N + 1] = w end end
+  table.sort(N)
+  return N
+end
+local function tex(names, expr, q) return T.expr("sets={" .. join(names) .. "}", expr, q.notation) end
+local function scene(names, content, opts)
+  return "\\begin{setsscene}[sets={" .. join(names) .. "}" .. (opts and "," .. opts or "") .. "]" .. content .. "\\end{setsscene}"
+end
+local function many(names) return #names > 3 and "size=2.2" or nil end
+
+local two = { "1 \\cap 2", "1 \\cup 2", "1 \\setminus 2", "\\overline{1 \\cup 2}", "\\overline{1 \\cap 2}",
+  "\\overline{1} \\cup 2", "(1 \\cup 2) \\setminus (1 \\cap 2)" }
+local three = { "(1 \\cup 2) \\setminus 3", "(1 \\cap 2) \\setminus 3", "1 \\cup (2 \\cap 3)", "1 \\cap (2 \\cup 3)",
+  "1 \\setminus (2 \\cup 3)", "(1 \\setminus 2) \\cup 3", "(1 \\setminus 2) \\cup (3 \\setminus 2)", "\\overline{1 \\cup 2} \\cap 3",
+  "(1 \\cap 2) \\cup (2 \\cap 3)", "1 \\setminus (2 \\cap 3)" }
+local function expression(r, m)
+  if m.expr and m.expr ~= true then local e = K.stripbraces(m.expr) return e, used(e) end
+  local n = tonumber(r.case) or r.int(2, 3)
+  if n ~= 2 and n ~= 3 then warn("case=" .. tostring(r.case) .. ": 2 oder 3 Mengen"); n = 3 end
+  local names = letters(n)
+  return fill(r.pick(n == 2 and two or three), r.some(names, n)), names
+end
+
+local tasks = {}
+------------------------------------------------------------------------
+-- 2. Venn-Diagramme
+------------------------------------------------------------------------
+-- Bereich einfaerben
+function tasks.shade(r, en, m, q)
+  local e, N = expression(r, m)
+  local t = tex(N, e, q)
+  return en and "Shade the set $" .. t .. "$ in the Venn diagram." or "Färbe die Menge $" .. t .. "$ im Venn-Diagramm ein.",
+    scene(N, "\\setsFill[solution,sets solution fill]{" .. e .. "}", many(N)), {}
+end
+-- Ausdruck zum eingefaerbten Bereich
+function tasks.term(r, en, m, q)
+  local e, N = expression(r, m)
+  return en and "Which set is shaded? Describe it with set operations." or "Welche Menge ist eingefärbt? Beschreibe sie mit Mengenoperationen.",
+    scene(N, "\\setsFill{" .. e .. "}", many(N)),
+    { word(en and "for example" or "zum Beispiel", "$" .. tex(N, e, q) .. "$", "9em") }
+end
+-- Umfrage: Anzahlen
+local surveys = {
+  { de = { "haben", "alle drei Tiere", { "H", "einen Hund" }, { "K", "eine Katze" }, { "V", "einen Vogel" } },
+    en = { "have", "all three animals", { "D", "a dog" }, { "C", "a cat" }, { "B", "a bird" } } },
+  { de = { "spielen", "alle drei Sportarten", { "F", "Fußball" }, { "H", "Handball" }, { "T", "Tennis" } },
+    en = { "play", "all three sports", { "F", "football" }, { "H", "hockey" }, { "T", "tennis" } } },
+  { de = { "lernen", "alle drei Sprachen", { "F", "Französisch" }, { "S", "Spanisch" }, { "L", "Latein" } },
+    en = { "learn", "all three languages", { "F", "French" }, { "S", "Spanish" }, { "L", "Latin" } } },
+}
+function tasks.survey(r, en, m, q)
+  local C = r.pick(surveys)[en and "en" or "de"]
+  local n = tonumber(r.case) == 3 and 3 or tonumber(r.case) == 2 and 2 or r.int(2, 3)
+  local N, w, c = {}, {}, {}
+  for i = 1, n do N[i], w[i] = C[2 + i][1], C[2 + i][2] end
+  local top = n == 2 and { 3, 9, 6, 7 } or { 2, 7, 5, 4 }   -- ausserhalb, einzeln, zu zweit, alle
+  for k = 0, (1 << n) - 1 do
+    local b = 0
+    for i = 0, n - 1 do b = b + (k >> i & 1) end
+    c[k] = b == 0 and r.int(top[1], 8) or b == 1 and r.int(3, top[2]) or b == 2 and r.int(2, top[3]) or r.int(2, top[4])
+  end
+  local function count(mask) local s = 0 for k = 0, (1 << n) - 1 do if k & mask == mask then s = s + c[k] end end return s end
+  local given = { "all=" .. count(0) }
+  for i = 1, n do given[#given + 1] = N[i] .. "=" .. count(1 << i - 1) end
+  local single, pair = {}, {}
+  for i = 1, n do single[i] = count(1 << i - 1) .. " " .. w[i] .. " ($" .. N[i] .. "$)" end
+  for i = 1, n do for j = i + 1, n do
+    local k = count(1 << i - 1 | 1 << j - 1)
+    given[#given + 1] = N[i] .. " \\cap " .. N[j] .. "=" .. k
+    pair[#pair + 1] = k .. " " .. (#pair == 0 and n == 3 and C[1] .. " " or "") .. w[i] .. (en and " and " or " und ") .. w[j]
+  end end
+  if n == 3 then given[#given + 1] = join(N, " \\cap ") .. "=" .. count(7); pair[#pair + 1] = count(7) .. " " .. C[2] end
+  local text
+  if n == 2 then
+    text = ("Von %d Jugendlichen %s %s, %d %s beides. Vervollständige das Venn-Diagramm. Wie viele %s nur %s? Wie viele %s nichts davon? Wie viele %s mindestens eins von beiden?")
+        :format(count(0), C[1], enum(single, en), count(3), C[1], C[1], w[1], C[1], C[1])
+    if en then
+      text = ("Of %d teenagers, %d %s %s ($%s$) and %d %s %s ($%s$); %d %s both. Complete the Venn diagram. How many %s only %s? How many %s neither? How many %s at least one of the two?")
+        :format(count(0), count(1), C[1], w[1], N[1], count(2), C[1], w[2], N[2], count(3), C[1], C[1], w[1], C[1], C[1])
+    end
+  else
+    if en then for i = 1, n do single[i] = count(1 << i - 1) .. " " .. C[1] .. " " .. w[i] .. " ($" .. N[i] .. "$)" end end
+    text = en and ("Of %d teenagers, %s. Among them, %s. Complete the Venn diagram. How many %s only %s? How many %s none of the three?")
+        :format(count(0), enum(single, en), join(pair, "; "), C[1], w[1], C[1])
+      or ("Von %d Jugendlichen %s %s. Von ihnen %s %s. Vervollständige das Venn-Diagramm. Wie viele %s nur %s? Wie viele %s nichts davon?")
+        :format(count(0), C[1], enum(single, en), C[1], join(pair, "; "):gsub(" " .. C[1] .. " ", " ", 1), C[1], w[1], C[1])
+  end
+  local sc, g = "sets={" .. join(N) .. "}", join(given)
+  local only = N[1] .. " \\setminus " .. (n == 2 and N[2] or "(" .. N[2] .. " \\cup " .. N[3] .. ")")
+  local union = join(N, " \\cup ")
+  local none = "\\overline{" .. union .. "}"
+  local sol = {}
+  for _, e in ipairs(n == 2 and { only, none, union } or { only, none }) do
+    sol[#sol + 1] = eq("|" .. tex(N, e, q) .. "|", T.value(sc, g, "", e))
+  end
+  sol.picture = true
+  return text, scene(N, "\\setsCounts[solution,text=setssolutioncolor]{" .. g .. "}"), sol
+end
+-- Zahlen einsortieren
+local kinds = {
+  { "die geraden Zahlen", "the even numbers", function(x) return x % 2 == 0 end },
+  { "die ungeraden Zahlen", "the odd numbers", function(x) return x % 2 == 1 end },
+  { "die Vielfachen von 3", "the multiples of 3", function(x) return x % 3 == 0 end },
+  { "die Vielfachen von 4", "the multiples of 4", function(x) return x % 4 == 0 end },
+  { "die Primzahlen", "the prime numbers", function(x) if x < 2 then return false end for i = 2, x - 1 do if x % i == 0 then return false end end return true end },
+  { "die Teiler von 12", "the divisors of 12", function(x) return 12 % x == 0 end },
+  { "die Quadratzahlen", "the square numbers", function(x) return math.sqrt(x) % 1 == 0 end },
+  { "die Zahlen größer als 7", "the numbers greater than 7", function(x) return x > 7 end },
+}
+function tasks.elements(r, en, m, q)
+  local n = tonumber(r.case) == 3 and 3 or tonumber(r.case) == 2 and 2 or r.int(2, 3)
+  local N, max = letters(n), 12
+  local P, E
+  for _ = 1, 100 do       -- keine Menge ohne gemeinsame Elemente mit der naechsten, keine Teilmenge
+    P, E = r.some(kinds, n), {}
+    local ok = true
+    for i = 1, n do E[i] = {} for x = 1, max do if P[i][3](x) then E[i][#E[i] + 1] = tostring(x) end end end
+    for i = 1, n do for j = i + 1, n do
+      local both, a, b = 0, 0, 0
+      for x = 1, max do
+        local u, v = P[i][3](x), P[j][3](x)
+        if u and v then both = both + 1 elseif u then a = a + 1 elseif v then b = b + 1 end
+      end
+      if both == 0 or a == 0 or b == 0 then ok = false end
+    end end
+    if ok then break end
+  end
+  local all, given, say = {}, {}, {}
+  for x = 1, max do all[x] = tostring(x) end
+  given[1] = "all={" .. join(all) .. "}"
+  for i = 1, n do given[i + 1] = N[i] .. "={" .. join(E[i]) .. "}"; say[i] = "$" .. N[i] .. "$ " .. P[i][en and 2 or 1] end
+  local sc, g = "sets={" .. join(N) .. "}", join(given)
+  local ask = n == 2 and r.some({ "A \\cap B", "A \\cup B", "A \\setminus B", "B \\setminus A", "\\overline{A \\cup B}" }, 3)
+    or r.some({ "A \\cap B \\cap C", "(A \\cup B) \\setminus C", "A \\setminus (B \\cup C)", "(A \\cap B) \\setminus C", "\\overline{A \\cup B \\cup C}", "B \\cap C" }, 3)
+  local sol, terms = { picture = true }, {}
+  for i, e in ipairs(ask) do
+    terms[i] = "$" .. tex(N, e, q) .. "$"
+    sol[i] = long(eq(tex(N, e, q), T.members(sc, g, e, ",\\allowbreak ")), "8em")
+  end
+  return en and ("The universe contains the numbers from 1 to %d. The set %s. Sort the numbers into the Venn diagram and list the elements of %s."):format(max, enum(say, en):gsub("%$ the", "$ contains the"), enum(terms, en))
+      or ("Die Grundmenge enthält die Zahlen von 1 bis %d. Die Menge %s. Sortiere die Zahlen in das Venn-Diagramm ein und gib die Elemente von %s an."):format(max, enum(say, en):gsub("%$ die", "$ enthält die"), enum(terms, en)),
+    scene(N, "\\setsElements[solution,text=setssolutioncolor]{" .. g .. "}", "radius=1.8"), sol
+end
+-- Mengenoperationen mit aufgezaehlten Mengen
+function tasks.operations(r, en, m, q)
+  local pool = r.pick({ { "1", "2", "3", "4", "5", "6", "7", "8", "9" }, { "a", "b", "c", "d", "e", "f", "g", "h" } })
+  local U = r.some(pool, 7)
+  local common, a, b = r.int(1, 3), r.int(1, 2), r.int(1, 2)
+  local A, B = {}, {}
+  for i = 1, common + a do A[i] = U[i] end
+  for i = 1, common do B[i] = U[i] end
+  for i = 1, b do B[#B + 1] = U[common + a + i] end
+  table.sort(A) table.sort(B)
+  local g = "A={" .. join(A) .. "},B={" .. join(B) .. "}"
+  local sol, terms = {}, {}
+  for i, e in ipairs({ "A \\cap B", "A \\cup B", "A \\setminus B", "B \\setminus A" }) do
+    terms[i] = "$" .. e .. "$"
+    sol[i] = long(eq(e, T.members("sets={A,B}", g, e, ",")), "6em")
+  end
+  local both = "$A=" .. set(A) .. "$" .. (en and " and " or " und ") .. "$B=" .. set(B) .. "$"
+  return en and "Let " .. both .. ". Find " .. enum(terms, en) .. "." or "Gegeben sind " .. both .. ". Bestimme " .. enum(terms, en) .. ".", nil, sol
+end
+-- Zahlenbereiche
+function tasks.domains(r, en, m, q)
+  local Z = require("hhgym-numbersets")
+  local pool = { { "1", "2", "4", "7", "12", "sqrt(9)", "sqrt(16)", "6/3" }, { "-1", "-3", "-8", "-sqrt(4)" },
+    { "1/2", "3/4", "0.7", "5/3", "-2/5", "-1.5" }, { "sqrt(2)", "sqrt(5)", "pi", "-sqrt(3)" }, { "i", "2i", "1+i", "3-2i" } }
+  local signed, k = r.case == "signed", r.case == "complex" and 5 or 4
+  local D0 = signed and { "N", "Z", "Q^+", "Q" } or { "N", "Z", "Q", "R", "C" }
+  while #D0 > (signed and 4 or k) do D0[#D0] = nil end
+  local list = {}
+  for i = 1, signed and 3 or k do for _, x in ipairs(r.some(pool[i], signed and i == 3 and 3 or 2)) do list[#list + 1] = x end end
+  r.shuffle(list)
+  local shown, sol, by = {}, {}, {}
+  for i, s in ipairs(list) do
+    local c, t = Z.classify(s)
+    shown[i] = "$" .. t .. "$"
+    by[c] = by[c] or {}
+    table.insert(by[c], t)
+  end
+  local names = {}
+  for i, d in ipairs(D0) do names[i] = "$" .. d:gsub("^%a", "\\setsdomain{%0}") .. "$" end
+  if not signed then
+    for i = 1, #D0 do
+      sol[i] = word("in $\\setsdomain{" .. D0[i] .. (i > 1 and "}\\setminus\\setsdomain{" .. D0[i - 1] or "") .. "}$", "$" .. join(by[i] or {}, "$; $") .. "$", "5em")
+    end
+    sol.picture = true
+  end
+  local numbers = join(shown, "; ")
+  return en and "Write the numbers " .. numbers .. " into the smallest suitable number domain of the diagram with " .. enum(names, en) .. "."
+      or "Trage die Zahlen " .. numbers .. " im Diagramm mit " .. enum(names, en) .. " in den kleinsten passenden Zahlenbereich ein.",
+    "\\begin{setsscene}[domains={" .. join(D0) .. "}]\\setsNumbers[solution,text=setssolutioncolor]{" .. join(list) .. "}\\end{setsscene}", sol
+end
+
+------------------------------------------------------------------------
+-- 3. Logik
+------------------------------------------------------------------------
+local laws = {
+  "1 \\setminus 2=1 \\cap \\overline{2}", "\\overline{1 \\cup 2}=\\overline{1} \\cap \\overline{2}", "\\overline{1 \\cap 2}=\\overline{1} \\cup \\overline{2}",
+  "1 \\cap (2 \\cup 3)=(1 \\cap 2) \\cup (1 \\cap 3)", "1 \\cup (2 \\cap 3)=(1 \\cup 2) \\cap (1 \\cup 3)",
+  "1 \\setminus (2 \\cup 3)=(1 \\setminus 2) \\cap (1 \\setminus 3)", "(1 \\cup 2) \\setminus 2=1 \\setminus 2",
+  "1 \\setminus 2=2 \\setminus 1", "\\overline{1 \\cup 2}=\\overline{1} \\cup \\overline{2}", "(1 \\cup 2) \\setminus 2=1",
+  "1 \\setminus (2 \\setminus 3)=(1 \\setminus 2) \\setminus 3", "1 \\cup (2 \\cap 3)=(1 \\cup 2) \\cap 3",
+  "1 \\setminus (2 \\cap 3)=(1 \\setminus 2) \\cap (1 \\setminus 3)",
+}
+function tasks.law(r, en, m, q)
+  local e = m.expr and m.expr ~= true and K.stripbraces(m.expr)
+  if not e then
+    e = r.pick(laws)
+    local n = e:find("3") and 3 or 2
+    e = fill(e, r.some(letters(n), n))
+  end
+  local a, b = e:match("^(.-)=(.*)$")
+  if not a then warn("law: expr={links=rechts} erwartet") a, b = e, e end
+  local N = used(e)
+  local ea, eb = S.parse(a, N), S.parse(b, N)
+  if not (ea and eb) then warn("law: '" .. e .. "' nicht lesbar") return end
+  local s, t, d, equal = S.codes(ea, #N), S.codes(eb, #N), {}, true
+  for c = 0, (1 << #N) - 1 do d[c] = (s[c] or false) ~= (t[c] or false); if d[c] then equal = false end end
+  local verdict
+  if equal then verdict = en and "true" or "wahr"
+  else
+    local names = {}
+    for i, x in ipairs(N) do names[i] = x end
+    local u = "$" .. S.tex(L.dnf(L.minimize(d, nil, #N), #N), names, q.notation) .. "$"
+    verdict = en and "false, the two sides differ in " .. u or "falsch, die beiden Seiten unterscheiden sich in " .. u
+  end
+  return (en and "Is this true for all sets? Shade both sides in the diagrams and decide: " or "Gilt das für alle Mengen? Färbe beide Seiten in den Diagrammen ein und entscheide: ")
+      .. "$" .. tex(N, a, q) .. "=" .. tex(N, b, q) .. "$",
+    "\\setsLaw[solution]{" .. a .. "}{" .. b .. "}", { picture = true, word(en and "Statement" or "Aussage", verdict, "12em") }
+end
+local people = { { "Wusel", "Zorks", "Flirze" }, { "Taki", "Ploms", "Riffel" }, { "Mopsis", "Krumpel", "Blumse" } }
+local forms = { "all M P,all S M|all S P", "no M P,all S M|no S P", "all M P,some S M|some S P", "no M P,some S M|some S not P",
+  "all P M,no S M|no S P", "all P M,some S not M|some S not P", "all M P,some M S|some S P",
+  "all P M,all S M|all S P", "all M P,no S M|no S P", "some M P,all S M|some S P", "all P M,some S M|some S P", "no M P,no S M|no S P" }
+function tasks.syllogism(r, en, m, q)
+  local prem, concl = r.pick(forms):match("^(.-)|(.*)$")
+  local w = r.pick(people)
+  local by = { S = w[1], M = w[2], P = w[3] }
+  local A = K.splittop(prem)
+  local function say(s) return T.logic.sentence(s, by, en and "en" or "de") end
+  local ok = T.logic.verdict(prem, concl, "false") == "1"
+  local key = { word(en and "The conclusion is" or "Der Schluss ist", ok and (en and "valid" or "gültig") or (en and "not valid" or "nicht gültig"), "6em"), picture = true }
+  return (en and "Two statements are known: “%s.” “%s.” Does it follow that “%s”? Enter the statements in the diagram ($S$: %s, $M$: %s, $P$: %s)."
+      or "Bekannt sind zwei Aussagen: „%s.“ „%s.“ Folgt daraus „%s“? Trage die Aussagen in das Diagramm ein ($S$: %s, $M$: %s, $P$: %s).")
+      :format(say(A[1]), say(A[2]), say(concl), by.S, by.M, by.P),
+    scene({ "S", "P", "M" }, "\\setsPremises[solution]{" .. prem .. "}"), key
+end
+
+------------------------------------------------------------------------
+-- 4. Relationen und Abbildungen
+------------------------------------------------------------------------
+local rules = { "x teilt y", "x <= y", "x < y", "x = y mod 2", "x = y", "x + y = 5", "abs(x-y) <= 1", "abs(x-y) = 1", "x = y mod 3" }
+local function pairtext(i, j) return "$(" .. i .. "," .. j .. ")$" end
+function tasks.relation(r, en, m, q)
+  local A = { "1", "2", "3", "4" }
+  local R = M.read(r.pick(rules), A, A)
+  if r.int(1, 2) == 1 then local i, j = r.int(1, 4), r.int(1, 4) R[i][j] = not R[i][j] or nil end
+  local P = {}
+  for i = 1, 4 do for j = 1, 4 do if R[i][j] then P[#P + 1] = "(" .. i .. "," .. j .. ")" end end end
+  local p = M.properties(R, 4)
+  local yes, no = en and "yes" or "ja", en and "no, " or "nein, "
+  local miss, but, belong = en and " is missing" or " fehlt", en and " but not " or ", aber nicht ", en and " and " or " und "
+  local why = {}
+  for i = 4, 1, -1 do
+    if not R[i][i] then why.reflexive = pairtext(i, i) .. miss end
+    for j = 4, 1, -1 do
+      if R[i][j] and not R[j][i] then why.symmetric = pairtext(i, j) .. but .. pairtext(j, i) end
+      if i ~= j and R[i][j] and R[j][i] then why.antisymmetric = pairtext(math.min(i, j), math.max(i, j)) .. belong .. pairtext(math.max(i, j), math.min(i, j)) end
+      for k = 4, 1, -1 do if R[i][j] and R[j][k] and not R[i][k] then why.transitive = pairtext(i, j) .. belong .. pairtext(j, k) .. but .. pairtext(i, k) end end
+    end
+  end
+  local sol = {}
+  for i, k in ipairs({ "reflexive", "symmetric", "antisymmetric", "transitive" }) do
+    sol[i] = word(en and k or ({ "reflexiv", "symmetrisch", "antisymmetrisch", "transitiv" })[i], p[k] and yes or no .. why[k], "3em")
+  end
+  sol[5] = word(en and "kind" or "Art", p.equivalence and p.order and (en and "equivalence relation and order" or "Äquivalenzrelation und Ordnung")
+    or p.equivalence and (en and "equivalence relation" or "Äquivalenzrelation") or p.order and (en and "order" or "Ordnung") or (en and "neither" or "keins von beiden"), "8em")
+  local display = r.case == "matrix" and "matrix" or r.case == "arrows" and "arrows" or r.case == "grid" and "grid" or "graph"
+  return en and "The picture shows a relation $R$ on the set $\\{1,2,3,4\\}$. Is it reflexive, symmetric, antisymmetric, transitive? Give a reason for each “no”. Is $R$ an equivalence relation or an order?"
+      or "Das Bild zeigt eine Relation $R$ auf der Menge $\\{1,2,3,4\\}$. Ist sie reflexiv, symmetrisch, antisymmetrisch, transitiv? Begründe jedes Nein. Ist $R$ eine Äquivalenzrelation oder eine Ordnung?",
+    "\\setsRelation[display=" .. display .. "]{A={1,2,3,4}}{" .. join(P) .. "}", sol
+end
+local shapes = { { 3, 3, "bijective" }, { 4, 4, "bijective" }, { 3, 4, "injective" }, { 4, 3, "surjective" }, { 4, 4, "none" }, { 4, 3, "missing" }, { 3, 3, "double" } }
+function tasks.mapping(r, en, m, q)
+  local s = r.pick(shapes)
+  if r.case then for _, x in ipairs(shapes) do if x[3] == r.case then s = x end end end
+  local n, k, kind = s[1], s[2], s[3]
+  local A, B, to = {}, {}, {}
+  for i = 1, n do A[i] = tostring(i) end
+  for i = 1, k do B[i] = string.char(96 + i) end
+  local perm = r.some(B, k)
+  for i = 1, n do to[i] = { perm[(i - 1) % k + 1] } end
+  if kind == "none" then to[r.int(3, n)] = { to[1][1] } end
+  if kind == "missing" then to[r.int(1, n)] = {} end
+  if kind == "double" then local i = r.int(1, n) to[i] = { to[i][1], to[i % n + 1][1] } end
+  local P = {}
+  for i = 1, n do for _, y in ipairs(to[i]) do P[#P + 1] = i .. "->" .. y end end
+  local R = M.read(join(P), A, B)
+  local p = M.mapping(R, n, k)
+  local yes, no = en and "yes" or "ja", en and "no, " or "nein, "
+  local sol = {}
+  if not p.mapping then
+    for i = 1, n do
+      if #to[i] ~= 1 then
+        local why = #to[i] == 0 and (en and "%d has no image" or "%d hat kein Bild") or (en and "%d has two images" or "%d hat zwei Bilder")
+        sol[1] = word(en and "mapping" or "Abbildung", no .. why:format(i), "3em")
+      end
+    end
+  else
+    local why = {}
+    for j = k, 1, -1 do
+      local from = {}
+      for i = 1, n do if R[i][j] then from[#from + 1] = tostring(i) end end
+      if #from == 0 then why.surjective = "$" .. B[j] .. (en and "$ is not hit" or "$ wird nicht getroffen") end
+      if #from > 1 then why.injective = enum(from, en) .. (en and " have the same image $" or " haben dasselbe Bild $") .. B[j] .. "$" end
+    end
+    sol[1] = word(en and "mapping" or "Abbildung", yes, "3em")
+    sol[2] = word(en and "injective" or "injektiv", p.injective and yes or no .. why.injective, "3em")
+    sol[3] = word(en and "surjective" or "surjektiv", p.surjective and yes or no .. why.surjective, "3em")
+    sol[4] = word(en and "bijective" or "bijektiv", p.bijective and yes or (en and "no" or "nein"), "3em")
+  end
+  return en and "Is $f$ a mapping from $A$ to $B$? If so, is it injective, surjective, bijective? Give reasons."
+      or "Ist $f$ eine Abbildung von $A$ nach $B$? Wenn ja: Ist sie injektiv, surjektiv, bijektiv? Begründe.",
+    "\\setsMapping[maps=f]{A={" .. join(A) .. "},B={" .. join(B) .. "}}{" .. join(P) .. "}", sol
+end
+-- Aequivalenzklassen
+function tasks.classes(r, en, m, q)
+  local k, n = r.int(2, 4), r.int(7, 10)
+  local A = {}
+  for i = 1, n do A[i] = tostring(i) end
+  return en and ("On the set $A=\\{1,2,\\dots,%d\\}$ let $x\\sim y$ if $x-y$ is divisible by %d. List the equivalence classes."):format(n, k)
+      or ("Auf der Menge $A=\\{1,2,\\dots,%d\\}$ sei $x\\sim y$, wenn $x-y$ durch %d teilbar ist. Gib die Äquivalenzklassen an."):format(n, k),
+    nil, { long(eq("A/{\\sim}", T.relations.classes("A={" .. join(A) .. "}", "x = y mod " .. k)), "16em") }
+end
+-- Hasse-Diagramm der Teiler
+function tasks.hasse(r, en, m, q)
+  local n = tonumber(r.case) or r.pick({ 12, 18, 20, 24, 28, 30, 36, 42 })
+  local A = {}
+  for i = 1, n do if n % i == 0 then A[#A + 1] = tostring(i) end end
+  return en and ("Enter the divisors $" .. set(A) .. "$ of %d in the Hasse diagram of divisibility."):format(n)
+      or ("Trage die Teiler $" .. set(A) .. "$ von %d in das Hasse-Diagramm der Teilbarkeit ein."):format(n),
+    "\\setsHasse[solution]{A={" .. join(A) .. "}}{x teilt y}", {}
+end
+
+------------------------------------------------------------------------
+-- 5. Mengen bilden
+------------------------------------------------------------------------
+function tasks.powerset(r, en, m, q)
+  local k = tonumber(r.case) or r.int(2, 3)
+  local E = r.some(r.pick({ { "1", "2", "3", "4", "5" }, { "a", "b", "c", "x", "y" } }), math.min(k, 4))
+  table.sort(E)
+  local n = r.int(5, 10)
+  return en and ("Write down the power set of $M=" .. set(E) .. "$. How many subsets does a set with %d elements have?"):format(n)
+      or ("Gib die Potenzmenge von $M=" .. set(E) .. "$ an. Wie viele Teilmengen hat eine Menge mit %d Elementen?"):format(n),
+    nil, { long(eq("\\mathcal{P}(M)", T.relations.powerset("{" .. join(E) .. "}")), "20em"), eq("2^{" .. n .. "}", tostring(1 << n)) }
+end
+function tasks.product(r, en, m, q)
+  local a, b = r.int(2, 4), r.int(2, 3)
+  local A, B = {}, {}
+  for i = 1, a do A[i] = tostring(i) end
+  for i = 1, b do B[i] = string.char(96 + i) end
+  local s = "A={" .. join(A) .. "},B={" .. join(B) .. "}"
+  return en and "Let $A=" .. set(A) .. "$ and $B=" .. set(B) .. "$. Draw the product $A\\times B$ and list its elements. How many are there?"
+      or "Gegeben sind $A=" .. set(A) .. "$ und $B=" .. set(B) .. "$. Zeichne das Produkt $A\\times B$ und zähle seine Elemente auf. Wie viele sind es?",
+    "\\setsProduct[solution]{" .. s .. "}", { picture = true, long(eq("A\\times B", T.relations.pairs(s, "")), "20em"), eq("|A\\times B|", T.relations.count(s, "")) }
+end
+function tasks.intervals(r, en, m, q)
+  local x = { r.int(-5, -1) }
+  for i = 2, 4 do x[i] = x[i - 1] + r.int(1, 3) end
+  local nested = r.case == "nested" or not r.case and r.int(1, 4) == 1
+  local function I(a, b) return r.pick({ "[", "(" }) .. a .. "," .. b .. r.pick({ "]", ")" }) end
+  local A, B = nested and I(x[1], x[4]) or I(x[1], x[3]), nested and I(x[2], x[3]) or I(x[2], x[4])
+  if r.int(1, 2) == 1 then A, B = B, A end
+  local s, lg = "A=" .. A .. ",B=" .. B, en and "en" or "de"
+  local function show(e) return T.relations.interval(s, e, q.intervals or "", lg) end
+  local sol, ask, terms = { picture = true }, { "A \\cap B", "A \\cup B", "A \\setminus B" }, {}
+  for i, e in ipairs(ask) do terms[i], sol[i] = "$" .. e .. "$", long(eq(e, show(e)), "6em") end
+  local both = "$A=" .. show("A") .. "$" .. (en and " and " or " und ") .. "$B=" .. show("B") .. "$"
+  return en and "Let " .. both .. ". Draw " .. enum(terms, en) .. " on the number line and write them as intervals."
+      or "Gegeben sind " .. both .. ". Zeichne " .. enum(terms, en) .. " auf der Zahlengeraden ein und schreibe sie als Intervalle.",
+    "\\setsInterval[solution,show={" .. join(ask) .. "}]{" .. s .. "}", sol
+end
+
+local B = W.new{ stem = "sets", package = "tikz-sets", tasks = tasks, warn = warn, keys = "expr",
+  color = "setssolutioncolor", blank = "\\setsgap", separator = ";\\enspace " }
+X.tasks, X.make = tasks, B.make
+
+------------------------------------------------------------------------
+-- 6. Zuordnen: Bilder A, B, ... zu Ausdruecken 1, 2, ...
+------------------------------------------------------------------------
+local cmd = { task = B.task, solution = B.solution, sheet = B.sheet }
+local K_match = D.set("seed;columns;scene;solution")
+function cmd.match(q, out)
+  local m, rest = D.split(q.opts, K_match)
+  local E = {}
+  for _, e in ipairs(K.splittop(q.args[1])) do e = K.stripbraces(K.trim(e)) if e ~= "" then E[#E + 1] = e end end
+  local n = #E
+  if n > 26 then warn("setsMatch: hoechstens 26 Bilder") return end
+  local N = used(join(E, " "))
+  local P = {}
+  for i = 1, n do P[i] = i end
+  local r, same = W.dice(K.eval(m.seed or "1") or 1, "match"), true
+  while same and n > 1 do      -- nicht in der Reihenfolge der Ausdruecke
+    r.shuffle(P)
+    for i = 1, n do same = same and P[i] == i end
+  end
+  local per = math.max(1, math.floor(K.eval(m.columns or "4") or 4))
+  local look = m.scene and m.scene ~= true and K.stripbraces(m.scene) or (#N > 3 and "size=1.6,margin=0.45" or "radius=0.8,margin=0.25")
+  local where = {}
+  out:emit("\\par{\\centering")
+  for i = 1, n do
+    where[P[i]] = string.char(64 + i)
+    out:emit("\\begin{tabular}{@{}c@{}}" .. scene(N, "\\setsFill" .. (rest ~= "" and "[" .. rest .. "]" or "") .. "{" .. E[P[i]] .. "}", look) ..
+      "\\\\" .. string.char(64 + i) .. "\\end{tabular}" .. (i % per == 0 and "\\par\\medskip" or i < n and "\\quad" or ""))
+  end
+  out:emit("\\par}\\noindent")
+  for i = 1, n do
+    out:emit("\\mbox{(" .. i .. ") $" .. tex(N, E[i], q) .. "$: \\setsgap[1.2em]{" .. where[i] .. "}}" .. (i < n and "\\qquad " or "\\par"))
+  end
+end
+
+function X.run(q)
+  local out = D.output("sets")
+  local ok, err = xpcall(function() cmd[q.cmd:sub(4)](q, out) end, debug.traceback)
+  if not ok then warn("interner Fehler bei " .. q.cmd .. ": " .. tostring(err)); out = D.output("sets") end
+  out:write(q)
+end
+
+return X

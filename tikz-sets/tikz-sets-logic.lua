@@ -47,13 +47,15 @@ function M.law(q)
   for c = 0, (1 << #names) - 1 do if s[c] ~= t[c] then equal = false end end
   local tex = shown(m, names)
   local nota, sym = look(m, q, q.left .. q.right)
+  -- blank: leere Bilder; solution: Fuellung und Ergebnis nur mit eingeschalteten Loesungen
+  local blank = K.bool(m.blank, false) or K.bool(m.solution, false) and not q.solutions
   local function pics(x, own, other)
     local T = {}
     local steps = K.bool(m.steps, false) and L.steps(x) or { x }
     for i, y in ipairs(steps) do
       local plain = S.tex(y, names, "overline", "sets")
       local extra = ""
-      if i == #steps and not equal then
+      if i == #steps and not equal and not blank then
         local P = {}
         for c = 0, (1 << #names) - 1 do P[c] = own[c] and not other[c] end
         local u = L.minimize(P, nil, #names)
@@ -62,11 +64,11 @@ function M.law(q)
       local fill = false
       for _, v in pairs(S.codes(y, #names)) do fill = fill or v end
       T[i] = "\\setslawpic{" .. (i == #steps and "result" or "step") .. "}{" .. scenehead(m, names) .. "{"
-        .. (fill and "\\setsFill{" .. plain .. "}" or "") .. extra .. "}}{" .. S.tex(y, tex, nota, sym) .. "}"
+        .. (fill and not blank and "\\setsFill{" .. plain .. "}" or "") .. extra .. "}}{" .. S.tex(y, tex, nota, sym) .. "}"
     end
     return table.concat(T)
   end
-  local s = "\\setslawrow{" .. pics(a, s, t) .. "}{" .. (equal and "=" or "\\neq") .. "}{" .. pics(b, t, s) .. "}"
+  local s = "\\setslawrow{" .. pics(a, s, t) .. "}{" .. (blank and "\\overset{?}{=}" or equal and "=" or "\\neq") .. "}{" .. pics(b, t, s) .. "}"
   return "\\setslogicsmall{" .. #names .. "}{" .. (K.bool(m.steps, false) and "\\csname sets@stepstrue\\endcsname " or "") .. s .. "}"
 end
 
@@ -87,6 +89,12 @@ local words = {
   en = { all = "All %s are %s", no = "No %s are %s", some = "Some %s are %s", somenot = "Some %s are not %s",
     yes = "valid", no_ = "not valid", bad = "The premises contradict each other" },
 }
+-- Aussage als Satz, by: Kurzname -> Bezeichnung
+function M.sentence(str, by, lang)
+  local A, err = L.statement(str)
+  if not A then warn("Aussage '" .. str .. "': " .. err) return "??" end
+  return words[lang][A.q]:format(by[A[1]] or A[1], by[A[2]] or A[2])
+end
 -- Mengen: erst die Begriffe des Schlusses, dann die uebrigen
 local function terms(P, Z)
   local names, seen = {}, {}

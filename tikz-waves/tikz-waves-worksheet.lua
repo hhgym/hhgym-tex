@@ -18,21 +18,9 @@ local function N(x, s)
   return "\\wvnum{" .. fmt(floor(x * e + 0.5) / e, 8) .. "}"
 end
 local function Q(x, unit, s) return "$" .. N(x, s) .. "\\,\\mathrm{" .. unit .. "}$" end
--- Ergebnis einer Aufgabe: Groesse, Formel (oder nil), Wert
-local function eq(lhs, value)
-  local a, b = lhs:match("^(.-)=(.*)$")
-  return { sym = a or lhs, formula = b, value = value }
-end
+local W = require("hhgym-worksheet")
+local eq = W.eq
 local function U(x, unit, s) return N(x, s) .. "\\,\\mathrm{" .. unit .. "}" end
-
-local function dice(seed, salt)
-  for i = 1, #salt do seed = seed * 31 + salt:byte(i) end
-  local z = T.random(seed % 1000003)
-  local r = {}
-  function r.pick(L) return L[1 + floor(z() * #L)] end
-  function r.int(a, b, st) st = st or 1 return a + st * floor(z() * (floor((b - a) / st + 1e-9) + 1)) end
-  return r
-end
 
 ------------------------------------------------------------------------
 -- 1. Aufgabentypen
@@ -133,84 +121,11 @@ function tasks.interference(r, en)
     nil, L
 end
 
-local names = {}
-for k in pairs(tasks) do names[#names + 1] = k end
-table.sort(names)
--- Aufgabe nach type (mit case) und seed; ohne type waehlt seed den Typ
-local function make(m, en)
-  local seed = floor(num(m.seed, 1))
-  local name = m.type and m.type ~= true and K.trim(m.type) or dice(seed, "type").pick(names)
-  if not tasks[name] then
-    warn("Aufgabentyp '" .. name .. "' unbekannt (" .. table.concat(names, ", ") .. ")")
-    return
-  end
-  local r = dice(seed, name)
-  r.case = m.case
-  return tasks[name](r, en)
-end
-local K_task = D.set("type;case;seed;number;picture;blanks;space;points;always")
-function T.cmd.task(q)
-  local m = D.split(q.opts, K_task)
-  local en, out = q.lang == "en", T.out
-  local text, pic, sol = make(m, en)
-  if not text then return end
-  local head = ""
-  if m.number then head = "\\waveTaskHead{" .. (en and "Exercise" or "Aufgabe") .. " " .. tostring(m.number) .. "}" end
-  if m.points then
-    local p = num(m.points, 1)
-    text = text .. "\\hspace*{\\fill}\\mbox{(" .. fmt(p) .. "~" .. (en and (p == 1 and "point" or "points") or (p == 1 and "Punkt" or "Punkte")) .. ")}"
-  end
-  local where = m.picture or "below"
-  if pic and where == "right" then
-    out:emit("\\par\\noindent\\begin{minipage}[c]{0.46\\linewidth}" .. head .. text .. "\\end{minipage}\\hfill")
-    out:emit("\\begin{minipage}[c]{0.5\\linewidth}\\raggedleft " .. pic:gsub("length=8", "length=8, x=0.68cm", 1) .. "\\end{minipage}\\par")
-  else
-    out:emit("\\par\\noindent " .. head .. text .. "\\par")
-    if pic and where ~= "none" then out:emit("{\\centering\\smallskip " .. pic .. "\\par}") end
-  end
-  if m.blanks and #sol > 0 then
-    local L = {}
-    for i, e in ipairs(sol) do L[i] = "\\mbox{$" .. e.sym .. "=$\\,\\wvblank{$" .. e.value .. "$}}" end
-    out:emit("\\par\\smallskip\\noindent " .. table.concat(L, "\\quad ") .. "\\par")
-  end
-  if m.space and not q.solutions then out:emit("\\vspace{" .. K.stripbraces(m.space) .. "}") end
-end
-function T.cmd.solution(q)
-  local m = D.split(q.opts, K_task)
-  if not (m.always or q.solutions) then return end
-  local en, L = q.lang == "en", {}
-  local text, pic, sol = make(m, en)
-  if not text then return end
-  for i, e in ipairs(sol) do L[i] = "$" .. e.sym .. "=" .. (e.formula and e.formula .. "=" or "") .. e.value .. "$" end
-  T.out:emit("\\par{\\noindent\\color{wavesolutioncolor}" .. (en and "Solution" or "Lösung") ..
-    (m.number and " " .. tostring(m.number) or "") .. ": " .. table.concat(L, ", "))
-  if #sol == 0 then
-    if q.solutions then T.out:emit(en and "see the picture." or "siehe Bild.")
-    else T.out:emit("\\par\\hhgymset{solutions=true}\\normalcolor\\centering " .. pic) end
-  end
-  T.out:emit("\\par}")
-end
-local K_sheet = D.set("types;n;seed;steps;start;separator")
-function T.cmd.sheet(q)
-  local m, rest = D.split(q.opts, K_sheet)
-  local L = m.types and m.types ~= true and K.splittop(K.stripbraces(m.types)) or {}
-  local n = floor(num(m.n, #L > 0 and #L or 4))
-  local seed, start = floor(num(m.seed, 1)), floor(num(m.start, 1))
-  local name = K.trim(q.args[1])
-  if #L == 0 then
-    -- ohne types: alle Typen in zufaelliger Reihenfolge
-    local r = dice(seed, "sheet")
-    for i, k in ipairs(names) do L[i] = k end
-    for i = #L, 2, -1 do local j = r.int(1, i) L[i], L[j] = L[j], L[i] end
-  end
-  for i = 1, n do
-    local s = "{" .. name .. "-" .. i .. "}"
-    T.out:emit("\\waveTask[number=" .. (start + i - 1) .. ",type=" .. K.trim(L[(i - 1) % #L + 1]) .. ",seed=" .. (seed + i - 1) ..
-      "," .. rest .. "]" .. s)
-    if m.steps then T.out:emit("\\waveSolution" .. s) end
-    if i < n then T.out:emit("\\wavesheetsep") end
-  end
-end
+-- Text, Loesungsweg und Blatt: gemeinsam mit den uebrigen Paketen
+local B = W.new{ stem = "wave", package = "tikz-waves", tasks = tasks, warn = warn, random = T.random,
+  color = "wavesolutioncolor", blank = "\\wvblank",
+  narrow = function(pic) return (pic:gsub("length=8", "length=8, x=0.68cm", 1)) end }
+for _, c in ipairs({ "task", "solution", "sheet" }) do T.cmd[c] = function(q) B[c](q, T.out) end end
 
 -- Zeichenpapier (in tikzpicture oder wavescene)
 function T.cmd.paper(q)
