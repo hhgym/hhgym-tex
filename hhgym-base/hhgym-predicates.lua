@@ -12,8 +12,10 @@
 --   wert, fehler = Q.holds(ast, domain, rel)   rel[name](i, j, ..) -> true/false
 --   Q.atoms(ast) -> { {ast..}, .. }  alle Praedikate
 --   loesungen, k, sicher = Q.minimal(ast, name, domain, anzahl, zufall)
---        Belegungen { [ (i-1)*n+j ] = true } des zweistelligen Praedikats name mit moeglichst
---        wenigen Paaren (i,j); nil: nicht erfuellbar
+--        Belegungen { [Q.key(n, {i,j,..})] = true } des Praedikats name mit moeglichst wenigen
+--        Tupeln, n = #Q.universe(domain), zweistellig also (i-1)*n+j; nil: nicht erfuellbar
+--   domain: Liste von Namen. domain.of[Variable oder Menge] = Liste gibt einer Variablen einen
+--        eigenen Bereich. Indizes zaehlen in U, index = Q.universe(domain): erst domain, dann der Rest
 local Q = {}
 local S = require("hhgym-expr")
 local K = require("hhgym-base")
@@ -272,10 +274,31 @@ function Q.atoms(a, T)
   end
   return T
 end
+function Q.universe(domain)
+  local U, index = {}, {}
+  local function add(L) for _, x in ipairs(L) do if not index[x] then U[#U + 1] = x; index[x] = #U end end end
+  add(domain)
+  if domain.of then
+    local K = {}
+    for k in pairs(domain.of) do K[#K + 1] = k end
+    table.sort(K)
+    for _, k in ipairs(K) do add(domain.of[k]) end
+  end
+  return U, index
+end
+-- Bereich der Variablen eines Quantors; nil: unbekannte Grundmenge
+function Q.range(domain, a)
+  local of = domain.of or {}
+  return of[a.v] or a.set and of[a.set] or not a.set and domain or nil
+end
+function Q.key(n, T)
+  local k = 0
+  for _, i in ipairs(T) do k = k * n + i - 1 end
+  return k + 1
+end
 -- Grundaussage: true | false | { op = "and"|"or", .. } | { op = "lit", key =, neg = }
 local function ground(a, domain, rel)
-  local index = {}
-  for i, x in ipairs(domain) do index[x] = i end
+  local _, index = Q.universe(domain)
   local function value(x, env)
     local i = env[x] or index[x]
     if not i then error("'" .. x .. "' ist weder gebunden noch ein Element des Bereichs", 0) end
@@ -298,11 +321,12 @@ local function ground(a, domain, rel)
   function go(x, env, yes)
     local o = x.op
     if o == "forall" or o == "exists" then
-      if x.set then error("Grundmenge '" .. x.set .. "' laesst sich nicht auswerten; domain angeben", 0) end
+      local range = Q.range(domain, x)
+      if not range then error("Grundmenge '" .. x.set .. "' laesst sich nicht auswerten; domains={" .. x.v .. "={..}} angeben", 0) end
       local all = (o == "forall") == yes
       local T = {}
-      for i = 1, #domain do
-        local e = setmetatable({ [x.v] = i }, { __index = env })
+      for i, y in ipairs(range) do
+        local e = setmetatable({ [x.v] = index[y] }, { __index = env })
         local b = go(x[1], e, yes)
         if x.cond then b = pair(all and "or" or "and", go(x.cond, e, not all), b) end
         T[i] = b
@@ -349,11 +373,41 @@ local function random(seed)
 end
 Q.random = random
 
+-- so viele Felder braucht x mindestens; zweites Ergebnis: Felder, die in x vorkommen
+local function bound(x)
+  if x.op == "lit" then return x.neg and 0 or 1, { [x.key] = true } end
+  local keys, T = {}, {}
+  for i, y in ipairs(x) do
+    local k, s = bound(y)
+    T[i] = { k = k, s = s, i = i }
+    for c in pairs(s) do keys[c] = true end
+  end
+  if x.op == "or" then
+    local k = math.huge
+    for _, t in ipairs(T) do k = math.min(k, t.k) end
+    return k, keys
+  end
+  -- Teile ohne gemeinsame Felder zaehlen zusammen
+  table.sort(T, function(p, q) if p.k ~= q.k then return p.k > q.k end return p.i < q.i end)
+  local used, sum = {}, 0
+  for _, t in ipairs(T) do
+    if t.k == 0 then break end
+    local free = true
+    for c in pairs(t.s) do if used[c] then free = false break end end
+    if free then sum = sum + t.k; for c in pairs(t.s) do used[c] = true end end
+  end
+  return sum, keys
+end
+
 function Q.minimal(a, pred, domain, count, seed)
-  local n = #domain
+  local n, arity, most = #(Q.universe(domain)), nil, 0
+  local seenkeys = {}
   local ok, g = pcall(ground, a, domain, function(x, T, no)
-    if x.name ~= pred or #T ~= 2 then error("nur das zweistellige Praedikat " .. pred .. " ist moeglich", 0) end
-    return { op = "lit", key = (T[1] - 1) * n + T[2], neg = no }
+    arity = arity or #T
+    if x.name ~= pred or #T ~= arity then error("nur ein Praedikat " .. pred .. " mit fester Stellenzahl ist moeglich", 0) end
+    local key = Q.key(n, T)
+    if not seenkeys[key] then seenkeys[key] = true; most = most + 1 end
+    return { op = "lit", key = key, neg = no }
   end)
   if not ok then return nil, g end
   if g == false then return nil end
@@ -427,10 +481,10 @@ function Q.minimal(a, pred, domain, count, seed)
     return fine
   end
   local want = count or 1
-  local fine = run(n * n, 1)
+  local fine = run(most, 1)
   if #found == 0 then return nil, not fine and "Suche abgebrochen" or nil end
   local first = found
-  for k = 0, n * n do
+  for k = (bound(g)), most do
     fine = run(k, want)
     if #found > 0 then return found, k, true end
     if not fine then break end

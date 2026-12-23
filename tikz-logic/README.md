@@ -1,4 +1,4 @@
-# tikz-logic 0.6
+# tikz-logic 0.7
 
 Aussagenlogik mit LaTeX und TikZ. Aus einem Ausdruck wie `(A \lor B) \to C` entstehen
 Wahrheitstabelle, kürzeste Form, Normalformen und Karnaugh-Tafel. Eigenständige
@@ -35,8 +35,12 @@ Neuentwicklung, angeregt durch truthtable und boolalg.
   Reihenfolge der Variablen).
 - Bibliothek `predicates`: `\logicMatrix` zeichnet zu einer Aussage wie
   `\forall s \exists k: H(s,k)` eine Matrix mit möglichst wenigen Feldern, mit Beschreibung
-  und als Arbeitsblatt; `\logicNegation` verneint Quantoren Schritt für Schritt,
+  und als Arbeitsblatt; bei drei Variablen wie `G(s,k,g)` stehen die Matrizen nebeneinander
+  oder räumlich übereinander, bei vier als Matrix aus Matrizen; `\logicNegation` verneint Quantoren Schritt für Schritt,
   `\logicIfHolds` wertet über einem endlichen Bereich aus.
+- Bibliothek `worksheet`: `\logicTask`, `\logicSolution` und `\logicSheet` schreiben
+  Zufallsaufgaben aus 16 Typen mit Lösungen, `\logicMatch` Bilder zum Zuordnen,
+  `\logicRandom` zufällige Terme. Lückentabellen: `\logicTruthTable[gaps]`.
 
 ```latex
 \usepackage{booktabs}

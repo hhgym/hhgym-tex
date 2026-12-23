@@ -41,12 +41,19 @@ end
 function P.domain(m)
   local D = M.list(m.domain)
   if #D == 0 then D = { "a", "b", "c", "d", "e" } end
+  if type(m.domains) == "string" then      -- eigene Bereiche: domains={g={Buch,Ball}, t={Mo,Di}}
+    D.of = {}
+    for k, v in pairs(K.parse(m.domains).map) do
+      D.of[k] = M.list(v == true and "" or v)
+      if #D.of[k] == 0 then warn("domains: " .. k .. " braucht Elemente"); D.of[k] = nil end
+    end
+  end
   return D
 end
 -- "(a,b), (c,c)" oder "a, b" -> Menge der Tupel als Text; nil nach einer Meldung
 local function tuples(v, D)
-  local T, index = {}, {}
-  for i, x in ipairs(D) do index[x] = i end
+  local T = {}
+  local _, index = Q.universe(D)
   for _, e in ipairs(M.list(v)) do
     local N = {}
     for _, x in ipairs(K.splittop(e:match("^%((.*)%)$") or e)) do
@@ -109,6 +116,19 @@ local catalog = {
   { "\\exists c \\exists r \\neq c: \\neg H(c,r)", "ein Feld neben der Diagonale leer", "one cell off the diagonal empty" },
   { "\\forall c \\forall r: (H(c,r) \\to H(r,c))", "symmetrisch zur Diagonale", "symmetric about the diagonal" },
   { "(\\forall c \\exists r: H(c,r)) \\land (\\forall r \\exists c: H(c,r))", "keine Spalte und keine Zeile leer", "no column and no row empty" },
+  { "\\forall c \\exists r \\exists q \\neq r: (H(c,r) \\land H(c,q))", "jede Spalte mindestens zweimal besetzt", "at least two cells in every column" },
+  { "\\forall r \\exists c \\exists d \\neq c: (H(c,r) \\land H(d,r))", "jede Zeile mindestens zweimal besetzt", "at least two cells in every row" },
+  { "\\exists c \\exists r \\exists q \\neq r: (H(c,r) \\land H(c,q))", "eine Spalte mindestens zweimal besetzt", "at least two cells in one column" },
+  { "\\exists r \\exists c \\exists d \\neq c: (H(c,r) \\land H(d,r))", "eine Zeile mindestens zweimal besetzt", "at least two cells in one row" },
+  { "\\forall c \\forall r \\forall q \\neq r: \\neg (H(c,r) \\land H(c,q))", "jede Spalte höchstens einmal besetzt", "at most one cell in every column" },
+  { "\\forall r \\forall c \\forall d \\neq c: \\neg (H(c,r) \\land H(d,r))", "jede Zeile höchstens einmal besetzt", "at most one cell in every row" },
+  { "\\forall c \\exists r: (H(c,r) \\land \\forall q \\neq r: \\neg H(c,q))", "jede Spalte genau einmal besetzt", "exactly one cell in every column" },
+  { "\\forall r \\exists c: (H(c,r) \\land \\forall d \\neq c: \\neg H(d,r))", "jede Zeile genau einmal besetzt", "exactly one cell in every row" },
+  { "\\forall c \\exists r: (H(c,r) \\land \\forall d \\neq c: \\neg H(d,r))", "in jeder Spalte ein Feld, das in seiner Zeile allein ist", "in every column a cell that is alone in its row" },
+  { "\\forall r \\exists c: (H(c,r) \\land \\forall q \\neq r: \\neg H(c,q))", "in jeder Zeile ein Feld, das in seiner Spalte allein ist", "in every row a cell that is alone in its column" },
+  { "\\forall c \\forall d \\exists r: (H(c,r) \\land H(d,r))", "je zwei Spalten in einer gemeinsamen Zeile besetzt", "any two columns filled in a common row" },
+  { "\\forall r \\forall q \\exists c: (H(c,r) \\land H(c,q))", "je zwei Zeilen in einer gemeinsamen Spalte besetzt", "any two rows filled in a common column" },
+  { "\\forall c \\forall r \\forall q: ((H(c,r) \\land H(r,q)) \\to H(c,q))", "transitive Beziehung", "transitive relation" },
   { "\\top", "beliebig", "arbitrary" },
 }
 P.catalog = catalog
@@ -139,6 +159,133 @@ function P.describe(f, language)
       if Q.holds(e.ast, range[s.n], { H = s[1] }) ~= V[i] then same = false break end
     end
     if same then return language == "de" and e[2] or e[3] end
+  end
+end
+
+-- Drei und vier Stellen: c Spalte, r Zeile, l Matrix (Blockspalte), b Blockzeile.
+-- outer/inner: Quantor ueber eine Achse; union/meet: Matrizen uebereinandergelegt/gemeinsame Felder
+local layered = { [3] = {
+  { "\\forall c \\exists l \\forall r: H(c,r,l)", "jede Spalte ist in einer Matrix voll", "every column is full in one matrix" },
+  { "\\forall r \\exists l \\forall c: H(c,r,l)", "jede Zeile ist in einer Matrix voll", "every row is full in one matrix" },
+  { "\\exists c \\forall l \\exists r: H(c,r,l)", "eine Spalte ist in keiner Matrix leer", "one column is empty in no matrix" },
+  { "\\exists r \\forall l \\exists c: H(c,r,l)", "eine Zeile ist in keiner Matrix leer", "one row is empty in no matrix" },
+}, [4] = {
+  { "\\exists c \\forall b \\forall r \\exists l: H(c,r,l,b)", "eine Spalte, in jeder Blockzeile übereinandergelegt voll", "one column, full in every block row when laid on top" },
+  { "\\exists r \\forall b \\forall c \\exists l: H(c,r,l,b)", "eine Zeile, in jeder Blockzeile übereinandergelegt voll", "one row, full in every block row when laid on top" },
+  { "\\exists c \\forall b \\exists r \\exists l: H(c,r,l,b)", "eine Spalte, in keiner Blockzeile ganz leer", "one column, completely empty in no block row" },
+  { "\\exists r \\forall b \\exists c \\exists l: H(c,r,l,b)", "eine Zeile, in keiner Blockzeile ganz leer", "one row, completely empty in no block row" },
+} }
+local ways = {
+  { "all", nil, "in jeder Matrix: ", "in every matrix: " },
+  { "any", nil, "in einer Matrix: ", "in one matrix: " },
+  { "union", nil, "übereinandergelegt: ", "laid on top of each other: " },
+  { "meet", nil, "gemeinsame Felder aller Matrizen: ", "common cells of all matrices: " },
+}
+for _, x in ipairs({ { "b", "Blockzeile", "block row" }, { "l", "Blockspalte", "block column" } }) do
+  for _, w in ipairs({ { "any", "all", "in jeder %s eine Matrix: ", "in every %s one matrix: " },
+    { "all", "any", "in einer %s jede Matrix: ", "every matrix in one %s: " },
+    { "union", "all", "jede %s übereinandergelegt: ", "every %s laid on top: " }, { "union", "any", "eine %s übereinandergelegt: ", "one %s laid on top: " },
+    { "meet", "all", "gemeinsame Felder jeder %s: ", "common cells of every %s: " }, { "meet", "any", "gemeinsame Felder einer %s: ", "common cells of one %s: " } }) do
+    ways[#ways + 1] = { w[1], w[2], w[3]:format(x[2]), w[4]:format(x[3]), axis = x[1] }
+  end
+end
+-- a: Aussage, order[k] = Stelle des Praedikats auf Achse k (Spalte, Zeile, Matrix, Blockzeile)
+function P.describemany(a, order, language)
+  local n = #order
+  local kind = {}                    -- Variable -> 1 (Spalte oder Zeile), 3, 4
+  for _, x in ipairs(Q.atoms(a)) do
+    for k = 1, n do
+      local v, w = x.args[order[k]], k < 3 and 1 or k
+      if kind[v] and kind[v] ~= w then return end
+      kind[v] = w
+    end
+  end
+  local free
+  local function check(x, bound)     -- nur Vergleiche innerhalb einer Achse, keine festen Elemente
+    if x.op == "cmp" then if not kind[x[1]] or kind[x[1]] ~= kind[x[2]] or not bound[x[1]] or not bound[x[2]] then free = true end return end
+    if x.op == "atom" then for _, v in ipairs(x.args) do if not bound[v] then free = true end end return end
+    local b = bound
+    if x.v then b = setmetatable({ [x.v] = true }, { __index = bound }); if x.cond then check(x.cond, b) end end
+    for i = 1, 2 do if x[i] then check(x[i], b) end end
+  end
+  check(a, {})
+  if free then return end
+  -- Pruefbelegungen: s.f(c, r, l, b)
+  local names = { { "1", "2", "3" }, nil, { "l1", "l2", "l3" }, { "b1", "b2", "b3" } }
+  local rnd, T = Q.random(3), {}
+  for i = 1, n == 3 and 330 or 260 do
+    local s = i % 5 == 0 and 3 or 2
+    local L, B = i % 7 == 0 and 3 or 2, n == 4 and 2 or 1
+    if n == 3 and i <= 70 then s, L = 2, 2 end
+    local t, dense = {}, 1 + i % 9
+    for j = 1, s * s * L * B do t[j] = rnd(10) <= dense end
+    local D = { of = {} }
+    for j = 1, s do D[j] = names[1][j] end
+    local U3, U4 = {}, {}
+    for j = 1, L do U3[j] = names[3][j] end
+    for j = 1, B do U4[j] = names[4][j] end
+    for v, w in pairs(kind) do if w == 3 then D.of[v] = U3 elseif w == 4 then D.of[v] = U4 end end
+    local _, index = Q.universe(D)
+    local at = {}
+    for j = 1, L do if index[U3[j]] then at[index[U3[j]]] = j end end
+    for j = 1, B do if index[U4[j]] then at[index[U4[j]]] = j end end
+    local S = { s = s, L = L, B = B, D = D, cache = {} }
+    function S.f(c, r, l, b) return t[(((c - 1) * s + r - 1) * L + l - 1) * B + (b or 1)] end
+    S.v = Q.holds(a, D, setmetatable({}, { __index = function() return function(...)
+      local x = { ... }
+      return S.f(x[order[1]], x[order[2]], at[x[order[3]]], n == 4 and at[x[order[4]]] or 1)
+    end end }))
+    if S.v == nil then return end
+    T[i] = S
+  end
+  local function agree(f) for _, S in ipairs(T) do if f(S) ~= S.v then return false end end return true end
+  local de = language == "de"
+  for _, e in ipairs(layered[n]) do
+    e.ast = e.ast or Q.parse(e[1])
+    if agree(function(S)      -- Bereich: Zeilen, dann Blockzeilen b, dann Matrizen l
+      local D = { of = { l = { table.unpack(names[3], 1, S.L) }, b = { table.unpack(names[4], 1, S.B) } }, table.unpack(names[1], 1, S.s) }
+      return Q.holds(e.ast, D, { H = function(c, r, l, b) return S.f(c, r, l - S.s - S.B, b and b - S.s) end })
+    end) then return de and e[2] or e[3] end
+  end
+  -- Bekannte Aussage e ueber die Matrizen l1..l2, b1..b2: einzeln, vereinigt oder geschnitten
+  local function slice(S, i, e, how, l1, l2, b1, b2)
+    local id = i .. how .. l1 .. l2 .. b1 .. b2
+    if S.cache[id] == nil then
+      S.cache[id] = Q.holds(e.ast, range[S.s], { H = function(c, r)
+        for l = l1, l2 do for b = b1, b2 do
+          if S.f(c, r, l, b) ~= (how == "meet") then return how ~= "meet" end
+        end end
+        return how == "meet"
+      end })
+    end
+    return S.cache[id]
+  end
+  local function part(S, i, e, how, l1, l2, b1, b2)
+    if how == "union" or how == "meet" then return slice(S, i, e, how, l1, l2, b1, b2) end
+    for l = l1, l2 do for b = b1, b2 do
+      if slice(S, i, e, "union", l, l, b, b) ~= (how == "all") then return how ~= "all" end
+    end end
+    return how == "all"
+  end
+  for _, w in ipairs(ways) do
+    if n == 4 or not w.axis then
+      for i, e in ipairs(catalog) do
+        e.ast = e.ast or Q.parse(e[1])
+        if agree(function(S)
+          if not w.axis then return part(S, i, e, w[1], 1, S.L, 1, S.B) end
+          for j = 1, w.axis == "b" and S.B or S.L do
+            local x
+            if w.axis == "b" then x = part(S, i, e, w[1], 1, S.L, j, j) else x = part(S, i, e, w[1], j, j, 1, S.B) end
+            if x ~= (w[2] == "all") then return w[2] ~= "all" end
+          end
+          return w[2] == "all"
+        end) then
+          local s = de and e[2] or e[3]
+          local whole = e[3] == "one cell full" or e[3] == "all cells full" or e[3] == "one cell empty" or e[3] == "all cells empty" or e[3] == "arbitrary"
+          return whole and not w.axis and (e[3] == "arbitrary" or w[1] == (e[3]:sub(1, 3) == "all" and "all" or "any")) and s or (de and w[3] or w[4]) .. s
+        end
+      end
+    end
   end
 end
 

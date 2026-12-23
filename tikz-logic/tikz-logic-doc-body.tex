@@ -16,14 +16,16 @@ entered only once; computation and display follow from it.}
 
 \de{Tabellen und Terme gehören zum Kern, Karnaugh-Tafeln zur Bibliothek
 \texttt{karnaugh}, Schaltnetze zur Bibliothek \texttt{gates}, Beweise zur Bibliothek \texttt{proofs}, Bäume und Entscheidungsdiagramme zur Bibliothek
-\texttt{diagrams}, Quantoren zur Bibliothek \texttt{predicates}. Venn-Diagramme zu Aussagen, Gesetze im Bild und Syllogismen zeichnet
+\texttt{diagrams}, Quantoren zur Bibliothek \texttt{predicates},
+Aufgaben zur Bibliothek \texttt{worksheet}. Venn-Diagramme zu Aussagen, Gesetze im Bild und Syllogismen zeichnet
 \textsf{tikz-sets} mit seiner Bibliothek \texttt{logic}, die \textsf{tikz-logic} lädt.
 Das Paket ist eine Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es
 wurde mit Hilfe von Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c
 oder später.}
 \en{Tables and terms belong to the core, Karnaugh maps to the library \texttt{karnaugh}, logic circuits
 to the library \texttt{gates}, proofs to the library \texttt{proofs}, trees
-and decision diagrams to the library \texttt{diagrams}, quantifiers to the library \texttt{predicates}.
+and decision diagrams to the library \texttt{diagrams}, quantifiers to the library \texttt{predicates},
+exercises to the library \texttt{worksheet}.
 Venn diagrams of propositions, laws in pictures and syllogisms are drawn by
 \textsf{tikz-sets} with its library \texttt{logic}, which loads \textsf{tikz-logic}. The
 package is a new development; section~\ref{sec:models} lists related packages. It was
@@ -35,7 +37,8 @@ later.}
 \subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
 \begin{tkzltxexample}[]
 \usepackage{tikz-logic}
-\usepackage[karnaugh, gates, proofs, diagrams, predicates]{tikz-logic}
+\usepackage[karnaugh, gates, proofs, diagrams, predicates,
+  worksheet]{tikz-logic}
 \usetikzlogiclibrary{gates}
 \end{tkzltxexample}
 \de{Die zweite Zeile lädt zusätzlich Bibliotheken; die dritte lädt eine später in der
@@ -187,6 +190,17 @@ look is determined by the styles \texttt{logic highlight}, \texttt{logic highlig
 \qquad
 \logicTruthTable[highlight={0,3}, highlight columns=3]
   {A \land B, A \lor B}
+\end{tkzexample}
+
+\subsection{\de{Lückentabellen}\en{Tables with gaps}}
+\de{\texttt{gaps} lässt ein Drittel der Einträge frei, \texttt{gaps=5} genau fünf. \texttt{seed} wählt
+andere Stellen. Mit \texttt{solutions=true} erscheinen die fehlenden Einträge farbig.}
+\en{\texttt{gaps} leaves a third of the entries empty, \texttt{gaps=5} exactly five. \texttt{seed}
+chooses other places. With \texttt{solutions=true} the missing entries appear in colour.}
+\begin{tkzexample}[]
+\newcommand\aufgabe{\logicTruthTable[steps, gaps=5, seed=2]
+  {\neg A \lor B}}
+\aufgabe \qquad {\hhgymset{solutions=true}\aufgabe}
 \end{tkzexample}
 
 \subsection{booktabs}
@@ -939,11 +953,11 @@ the statement or of the parenthesis. A condition such as $k \neq s$ follows the 
 \subsection{\de{Aussagen als Matrix}\en{Statements as a matrix}}
 \begin{NewMacroBox}{logicMatrix}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussage}\en{statement}}}
 \de{Zeichnet eine Matrix, in der die Aussage wahr ist, mit möglichst wenigen gefüllten Feldern.
-Die Aussage enthält ein Prädikat mit zwei Stellen. Die erste Stelle gehört zu den Spalten, die
+Die Aussage enthält ein Prädikat mit zwei Stellen (drei und vier: Abschnitt~\ref{sec:manyvars}). Die erste Stelle gehört zu den Spalten, die
 zweite zu den Zeilen. Darunter stehen die Aussage und eine Beschreibung, die das Paket selbst
 findet.}
 \en{Draws a matrix in which the statement is true, with as few filled cells as possible. The
-statement contains a predicate with two arguments. The first argument belongs to the columns, the
+statement contains a predicate with two arguments (three and four: section~\ref{sec:manyvars}). The first argument belongs to the columns, the
 second to the rows. The statement and a description, which the package finds by itself, are written
 below.}
 \begin{hhgymTable}
@@ -1018,6 +1032,95 @@ caption}, \texttt{logic matrix text} and \texttt{logic matrix line}:}
   {\forall s \forall k: (H(s,k) \to H(k,s)) \land H(a,b)}
 \end{tkzexample}
 
+\subsection{\de{Drei und vier Variablen}\en{Three and four variables}}\label{sec:manyvars}
+\de{Hat das Prädikat drei Stellen, zeichnet \texttt{\textbackslash logicMatrix} für jeden Wert der
+dritten eine eigene Matrix. Bei vier Stellen entsteht eine Matrix aus Matrizen: Die dritte Stelle
+zählt die Spalten, die vierte die Zeilen dieser großen Matrix. \texttt{domains} gibt einer
+Variablen einen eigenen Bereich.}
+\en{If the predicate has three arguments, \texttt{\textbackslash logicMatrix} draws a separate matrix
+for each value of the third one. With four arguments there is a matrix of matrices: the third
+argument counts the columns, the fourth one the rows of this large matrix. \texttt{domains} gives a
+variable a domain of its own.}
+\begin{center}\small
+\begin{tabular}{@{}llp{7.2cm}@{}}
+\toprule
+\texttt{domains} & \texttt{\{g=\{Buch,Ball\}\}} & \de{eigene Bereiche einzelner Variablen}\en{domains of single variables}\\
+\texttt{layout} & \texttt{row} & \de{\texttt{row}: nebeneinander, \texttt{stack}: räumlich (nur drei Stellen)}\en{\texttt{row}: side by side, \texttt{stack}: in space (three arguments only)}\\
+\texttt{wrap} & \de{alle}\en{all} & \de{Zahl der Matrizen je Zeile bei drei Stellen}\en{number of matrices per row with three arguments}\\
+\texttt{layer label} & & \de{Text vor dem Wert der dritten Stelle}\en{text before the value of the third argument}\\
+\texttt{block label} & & \de{Text vor dem Wert der vierten Stelle}\en{text before the value of the fourth argument}\\
+\texttt{columns}, \texttt{rows}, & & \\[-2pt] \texttt{layers} & & \de{Variablen, die zu Spalten, Zeilen und Matrizen gehören}\en{variables that belong to columns, rows and matrices}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Die Geschenke zeigen, wie die Zahl der Variablen das Bild verändert. \textbf{Zwei Variablen:}
+$H(s,k)$ bedeutet „$s$ schenkt $k$ ein Geschenk“. Jeder schenkt jemandem etwas:}
+\en{The presents show how the number of variables changes the picture. \textbf{Two variables:}
+$H(s,k)$ means “$s$ gives a present to $k$”. Everybody gives something to somebody:}
+\begin{tkzexample}[]
+\logicset{logicMatrix={domain={a,b,c,d},
+  column label=Schenkender, row label=Beschenkter}}
+\logicMatrix{\forall s \exists k: H(s,k)}
+\end{tkzexample}
+\de{\textbf{Drei Variablen:} $G(s,k,g)$ bedeutet „$s$ schenkt $k$ das Geschenk $g$“. Oben schenkt
+wieder jeder jemandem etwas, unten gibt es ein Geschenk, das jeder jemandem schenkt:}
+\en{\textbf{Three variables:} $G(s,k,g)$ means “$s$ gives the present $g$ to $k$”
+(\emph{Buch}: book, \emph{Ball}: ball, \emph{Spiel}: game). At the top, everybody again gives something
+to somebody; at the bottom, there is a present that everybody gives to somebody:}
+\begin{tkzexample}[]
+\logicset{logicMatrix={domain={a,b,c,d}, domains={g={Buch,Ball,Spiel}},
+  column label=Schenkender, row label=Beschenkter}}
+\logicMatrix{\forall s \exists k \exists g: G(s,k,g)}\\[8pt]
+\logicMatrix{\exists g \forall s \exists k: G(s,k,g)}
+\end{tkzexample}
+\de{Mit \texttt{layout=stack} liegen dieselben Matrizen übereinander. So sieht man, was
+„übereinandergelegt“ in der Beschreibung heißt: Von oben gesehen ist keine Spalte leer.}
+\en{With \texttt{layout=stack}, the same matrices lie on top of each other. This shows what “laid on
+top of each other” in the description means: seen from above, no column is empty.}
+\begin{tkzexample}[]
+\logicset{logicMatrix={domain={a,b,c,d}, domains={g={Buch,Ball,Spiel}},
+  column label=Schenkender, row label=Beschenkter, layout=stack}}
+\logicMatrix{\forall s \exists k \exists g: G(s,k,g)}\quad
+\logicMatrix{\exists s \exists g \forall k: G(s,k,g)}
+\end{tkzexample}
+\de{\textbf{Vier Variablen:} $S(s,k,g,t)$ bedeutet „$s$ schenkt $k$ am Tag $t$ das Geschenk $g$“. Jeder
+schenkt an jedem Tag jemandem etwas:}
+\en{\textbf{Four variables:} $S(s,k,g,t)$ means “$s$ gives the present $g$ to $k$ on day $t$”
+(\emph{Mo}: Monday, \emph{Di}: Tuesday). Everybody gives something to somebody on every day:}
+\begin{tkzexample}[]
+\logicset{logicMatrix={domain={a,b,c,d}, column label=Schenkender,
+  row label=Beschenkter, domains={g={Buch,Ball,Spiel}, t={Mo,Di}}}}
+\logicMatrix{\forall s \forall t \exists k \exists g: S(s,k,g,t)}
+\end{tkzexample}
+\de{Alle übrigen Optionen gelten auch hier. In \texttt{fill} stehen dann drei oder vier Werte,
+etwa \texttt{(a,b,Buch)}. Mit \texttt{blank} oder \texttt{solution} füllen Schülerinnen und Schüler
+die Matrizen selbst aus:}
+\en{All other options are available as well. \texttt{fill} then takes three or four values, such as
+\texttt{(a,b,Buch)}. With \texttt{blank} or \texttt{solution}, pupils fill in the matrices
+themselves:}
+\begin{tkzexample}[]
+\newcommand\aufgabe{\logicMatrix[solution, domain={a,b,c},
+  domains={g={Buch,Ball}}, layer label=Geschenk]
+  {\exists g \exists s \forall k: G(s,k,g)}}
+\aufgabe \quad {\hhgymset{solutions=true}\aufgabe}
+\end{tkzexample}
+\de{Auch bei zwei Stellen darf eine Variable einen eigenen Bereich haben. Die Matrix ist dann nicht
+quadratisch. $P(x,y)$ bedeutet hier „$x$ trinkt gern $y$“:}
+\en{With two arguments, a variable may have its own domain, too. Then the matrix is not square. Here
+$P(x,y)$ means “$x$ likes to drink $y$” (\emph{Tee}: tea, \emph{Saft}: juice):}
+\begin{tkzexample}[]
+\logicMatrix[domains={y={Tee,Saft}}]{\forall x \exists y: P(x,y)}\quad
+\logicMatrix[domains={y={Tee,Saft}}]{\exists y \forall x: P(x,y)}
+\end{tkzexample}
+\de{Für jede Reihenfolge von drei Quantoren und für häufige mit vier findet das Paket eine
+Beschreibung. Sonst steht ein Hinweis in der Log-Datei, und \texttt{description} setzt einen eigenen
+Text. Mehr als vier Stellen zeichnet das Paket nicht. Eigene Stile haben die schrägen Ebenen,
+\texttt{logic matrix layer}, und ihre Verbindungen, \texttt{logic matrix edge}.}
+\en{The package finds a description for every order of three quantifiers and for common ones with
+four. Otherwise there is a note in the log file, and \texttt{description} sets a text of your own.
+More than four arguments are not drawn. The slanted planes and their connections have styles of
+their own, \texttt{logic matrix layer} and \texttt{logic matrix edge}.}
+
 \subsection{\de{Quantoren verneinen}\en{Negating quantifiers}}
 \begin{NewMacroBox}{logicNegation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussage}\en{statement}}}
 \de{Verneint eine Aussage und zieht die Verneinung ganz nach innen. Mit \texttt{steps} erscheint
@@ -1051,6 +1154,151 @@ $\logicPredicate{\forall x \exists y: K(x,y)}$:
 $\logicPredicate{\forall x: (P(x) \to \exists y: K(x,y))}$:
   \logicIfHolds{\forall x: (P(x) \to \exists y: K(x,y))}{1}{0}
 \end{tkzexample}
+
+%======================================================================
+\section{\de{Aufgabenblätter: Bibliothek worksheet}\en{Worksheets: library worksheet}}\label{sec:worksheet}
+\de{Diese Bibliothek schreibt Aufgaben mit zufälligen Termen, passende Bilder und die Lösungen dazu.
+Sie lädt alle anderen Bibliotheken mit. Ob Lösungen zu sehen sind, entscheidet
+\texttt{\textbackslash hhgymset\{solutions=true\}}.}
+\en{This library writes exercises with random terms, suitable pictures and the solutions. It loads all
+other libraries. Whether solutions are visible is decided by
+\texttt{\textbackslash hhgymset\{solutions=true\}}.}
+\begin{NewMacroBox}{logicTask}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt eine Aufgabe in der Sprache des Dokuments. Dieselbe \texttt{seed} ergibt immer dieselbe
+Aufgabe.}
+\en{Writes an exercise in the language of the document. The same \texttt{seed} always yields the same
+exercise.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{\de{zufällig}\en{random}}{\de{Aufgabentyp, siehe unten}\en{type of exercise, see below}}
+\TOline{seed}{1}{\de{Zufallszahl}\en{random number}}
+\TOline{case}{---}{\de{Variante des Typs, siehe unten}\en{variant of the type, see below}}
+\TOline{expr}{---}{\de{eigener Ausdruck statt eines zufälligen}\en{expression of your own instead of a random one}}
+\TOline{picture}{below}{\de{Bild darunter, \texttt{right} oder \texttt{none}}\en{picture below, \texttt{right} or \texttt{none}}}
+\TOline{blanks}{---}{\de{Lücken für die Ergebnisse}\en{blanks for the results}}
+\TOline{number, points}{---}{\de{Nummer und Punktzahl}\en{number and points}}
+\TOline{space}{---}{\de{Platz für die Antwort, etwa \texttt{2cm}}\en{space for the answer, such as \texttt{2cm}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{6.7cm}>{\raggedright\arraybackslash}p{4cm}@{}}
+\toprule
+\normalfont\de{Typ}\en{type} & \de{Aufgabe}\en{exercise} & \texttt{case}\\
+\midrule
+table & \de{Wahrheitstabelle ausfüllen}\en{complete a truth table} & \de{Zahl der Variablen}\en{number of variables}\\
+gaps & \de{Lückentabelle ergänzen}\en{fill the gaps of a table} & \de{Zahl der Variablen}\en{number of variables}\\
+classify & \de{Tautologie, Widerspruch oder keins von beiden?}\en{tautology, contradiction or neither?} & \texttt{tautology}, \texttt{contradiction}, \texttt{satisfiable}\\
+equivalent & \de{gleichwertig? sonst Gegenbeispiel}\en{equivalent? otherwise a counterexample} & \texttt{true}, \texttt{false}\\
+simplify & \de{Term vereinfachen}\en{simplify a term} & \de{Zahl der Variablen}\en{number of variables}\\
+normalform & \de{Normalform aus der Tabelle ablesen}\en{read a normal form off the table} & \texttt{dnf}, \texttt{cnf}\\
+karnaugh & \de{Karnaugh-Tafel ausfüllen und auswerten}\en{fill in and use a Karnaugh map} & \texttt{2}--\texttt{6}\\
+circuit & \de{Gatter beschriften}\en{label gates} & \de{Zahl der Variablen}\en{number of variables}\\
+signals & \de{Ausgang und Term eines Schaltnetzes}\en{output and term of a circuit} & \de{Zahl der Variablen}\en{number of variables}\\
+tree & \de{Syntaxbaum ergänzen}\en{complete a syntax tree} & \de{Zahl der Variablen}\en{number of variables}\\
+law & \de{Gesetz einer Umformung nennen}\en{name the law of a transformation} & ---\\
+inference & \de{Folgt der Schluss?}\en{does the conclusion follow?} & ---\\
+statement & \de{Satz als Formel mit Quantoren schreiben}\en{write a sentence as a formula with quantifiers} & \texttt{2}, \texttt{3}, \texttt{4} (\de{Variablen}\en{variables})\\
+matrix & \de{Formel, Minimalvariante und Beschreibung zu einem Satz}\en{formula, smallest filling and description for a sentence} & \texttt{2}, \texttt{3}, \texttt{4}\\
+formula & \de{Aussage zu einer gefüllten Matrix}\en{statement for a filled matrix} & \texttt{2}, \texttt{3}, \texttt{4}\\
+negate & \de{Quantoren verneinen}\en{negate quantifiers} & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzltxexample}[]
+\logicTask[type=matrix, case=3, seed=5]{A}
+\end{tkzltxexample}
+\logicTask[type=matrix, case=3, seed=5]{A}
+
+\begin{NewMacroBox}{logicSolution}{\oarg{always}\marg{\de{Name}\en{name}}}
+\de{Schreibt die Lösung der Aufgabe mit diesem Namen, wenn \texttt{solutions=true} gilt, mit
+\texttt{always} immer. Sie kann auch am Ende des Dokuments stehen.}
+\en{Writes the solution of the exercise with this name if \texttt{solutions=true} holds, and always
+with \texttt{always}. It can also be placed at the end of the document.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\logicTask[type=inference, seed=3, blanks, points=2]{B}
+\logicSolution[always]{B}
+\end{tkzltxexample}
+\logicTask[type=inference, seed=3, blanks, points=2]{B}
+\logicSolution[always]{B}
+
+\begin{NewMacroBox}{logicSheet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt mehrere nummerierte Aufgaben mit den Namen \meta{Name}\texttt{-1},
+\meta{Name}\texttt{-2} und so weiter. Übrige Optionen gehen an \texttt{\textbackslash logicTask}.}
+\en{Writes several numbered exercises called \meta{name}\texttt{-1}, \meta{name}\texttt{-2} and so
+on. Other options are passed on to \texttt{\textbackslash logicTask}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{types}{\de{alle}\en{all}}{\de{Liste der Typen, sonst zufällige Reihenfolge}\en{list of types, otherwise in random order}}
+\TOline{n}{4}{\de{Zahl der Aufgaben (Vorgabe mit \texttt{types}: eine je Typ)}\en{number of exercises (default with \texttt{types}: one per type)}}
+\TOline{seed, start}{1, 1}{\de{Zufallszahl, erste Nummer}\en{random number, first number}}
+\TOline{steps}{---}{\de{Lösung nach jeder Aufgabe, wenn Lösungen sichtbar sind}\en{solution after each exercise if solutions are visible}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Dieselben Aufgaben ohne und mit Lösungen:}
+\en{The same exercises without and with solutions:}
+\begin{tkzltxexample}[]
+\logicSheet[types={simplify, gaps}, seed=6, blanks]{C}
+\hhgymset{solutions=true}
+\logicSheet[types={simplify, gaps}, seed=6, blanks]{C}
+\end{tkzltxexample}
+\logicSheet[types={simplify, gaps}, seed=6, blanks]{C}
+\medskip
+{\hhgymset{solutions=true}
+\logicSheet[types={simplify, gaps}, seed=6, blanks]{C}
+}
+
+\begin{NewMacroBox}{logicMatch}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Ausdrücken}\en{list of expressions}}}
+\de{Bilder in zufälliger Reihenfolge, denen die Ausdrücke zuzuordnen sind. \texttt{picture} ist
+\texttt{table}, \texttt{karnaugh}, \texttt{circuit}, \texttt{tree}, \texttt{diagram} oder bei
+Quantoren \texttt{matrix}. \texttt{seed} bestimmt die Reihenfolge, \texttt{per row} (4) die Bilder je
+Zeile; übrige Optionen gehen an das Bild.}
+\en{Pictures in random order to which the expressions are to be matched. \texttt{picture} is
+\texttt{table}, \texttt{karnaugh}, \texttt{circuit}, \texttt{tree}, \texttt{diagram} or, with
+quantifiers, \texttt{matrix}. \texttt{seed} determines the order, \texttt{per row} (4) the pictures per
+row; other options are passed on to the picture.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\logicMatch[seed=2]{\forall s \exists k: H(s,k),
+  \exists k \forall s: H(s,k), \forall s: H(s,s)}
+\logicMatch[picture=circuit, seed=3]{A \land \neg B, A \lor B,
+  \neg (A \land B)}
+\end{tkzltxexample}
+\logicMatch[seed=2]{\forall s \exists k: H(s,k),
+  \exists k \forall s: H(s,k), \forall s: H(s,s)}
+\logicMatch[picture=circuit, seed=3]{A \land \neg B, A \lor B,
+  \neg (A \land B)}
+
+\begin{NewMacroBox}{logicRandom}{\oarg{\de{Optionen}\en{options}}\marg{\textbackslash \de{Befehl}\en{command}}}
+\de{Speichert einen zufälligen Term in einem Befehl, den man überall als Ausdruck einsetzen kann.
+Der Term hängt von allen \texttt{variables} (\texttt{\{A,B,C\}}) wirklich ab. \texttt{size} ist die Zahl
+der Verknüpfungen, \texttt{ops} die Auswahl aus \texttt{and}, \texttt{or}, \texttt{imp}, \texttt{iff},
+\texttt{xor}, \texttt{nand} und \texttt{nor}, \texttt{negations} (30) die Häufigkeit der Verneinung in
+Prozent.}
+\en{Stores a random term in a command that can be used as an expression everywhere. The term really
+depends on all \texttt{variables} (\texttt{\{A,B,C\}}). \texttt{size} is the number of connectives,
+\texttt{ops} the selection from \texttt{and}, \texttt{or}, \texttt{imp}, \texttt{iff}, \texttt{xor},
+\texttt{nand} and \texttt{nor}, \texttt{negations} (30) the frequency of negations in percent.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\logicRandom[variables={A,B,C}, size=4, seed=7]{\term}
+$\logicFormula{\term}$ \qquad \logicTruthTable{\term} \qquad
+$\logicSimplify{\term}$
+\end{tkzltxexample}
+\begin{center}
+\logicRandom[variables={A,B,C}, size=4, seed=7]{\term}
+$\logicFormula{\term}$ \qquad \logicTruthTable{\term} \qquad
+$\logicSimplify{\term}$
+\end{center}
+\de{\texttt{\textbackslash logicgap}\oarg{Breite}\marg{Text} ist eine Lücke mit eigenem Text, der nur mit
+Lösungen erscheint: Jeder ist }\en{\texttt{\textbackslash logicgap}\oarg{width}\marg{text} is a blank with
+your own text, which only appears with solutions: everybody is }\logicgap[4em]{x}.
+\de{Die Farbe \texttt{logicsolutioncolor} gilt für alle Lösungen.
+\texttt{\textbackslash logicTaskHead} setzt die Nummer und \texttt{\textbackslash logicsheetsep} den
+Abstand zwischen den Aufgaben; beide lassen sich mit \texttt{\textbackslash renewcommand} ändern.}
+\en{The colour \texttt{logicsolutioncolor} holds for all solutions.
+\texttt{\textbackslash logicTaskHead} typesets the number and \texttt{\textbackslash logicsheetsep} the
+space between exercises; both can be changed with \texttt{\textbackslash renewcommand}.}
 
 %======================================================================
 \section{\de{Alles auf einen Blick}\en{Everything at a glance}}

@@ -33,7 +33,7 @@ local list = M.list
 local known = D.set("variables;names;steps;values;first;blank;solution;form;dont care;labels;numbers;zeros;groups;size;"
   .. "notation;symbols;colored;show;layout;implicit;index;simplified;rules;table;tblr;part;highlight;highlight columns;"
   .. "blocks;columns;gap;canonical;laws;gates;basis;negation;outputs;signals;subterms;fan in;clauses;"
-  .. "domain;rows;column label;row label;caption;description;fill;relations;variant;diagonal;lines;order")
+  .. "domain;rows;column label;row label;caption;description;fill;relations;variant;diagonal;lines;order;domains;layers;layer label;block label;wrap;gaps;seed")
 function M.options(q, strict)
   local m, rest = D.split(q.opts or "", known)
   if strict and rest ~= "" and not q.quiet then warn("unbekannte Option: " .. rest) end
@@ -242,6 +242,18 @@ local function build(q, m)
       row[#row + 1] = hide and "\\phantom{" .. x .. "}" or p .. (s.last and "result{" or "truth{") .. x .. "}"
     end
     B.rows[k + 1], B.codes[k + 1] = row, c
+  end
+  -- Lueckentabelle: gaps = Anzahl freier Eintraege, mit Loesungen farbig
+  if m.gaps ~= nil and m.gaps ~= "false" then
+    local C, w = {}, #B.rows[1]
+    local from = K.bool(m.index, false) and 2 or 1
+    for i = 1, #B.rows do for j = from, w do C[#C + 1] = { i, j } end end
+    local rnd = require("hhgym-predicates").random(tonumber(m.seed) or 1)
+    for i = #C, 2, -1 do local j = rnd(i); C[i], C[j] = C[j], C[i] end
+    for i = 1, math.min(#C, tonumber(m.gaps) or #C // 3) do
+      local r, j = B.rows[C[i][1]], C[i][2]
+      r[j] = (q.solutions and "\\logicgapvalue{" or "\\phantom{") .. r[j] .. "}"
+    end
   end
   -- hervorgehobene Zeilen und Spalten
   B.mark, B.markcol = {}, {}
