@@ -257,6 +257,68 @@ new("grating", function(R, m, L)
       { L("Winkel", "angle"), "\\sin\\alpha_" .. k .. "=\\frac{" .. k .. "\\cdot\\lambda}{g}=" .. Z(k * l / g, 3) .. "\\;\\Rightarrow\\;\\alpha_" .. k .. "=" .. U(a, "deg", 1) },
       { L("höchste Ordnung", "highest order"), "k\\le\\frac g\\lambda=" .. Z(g / l, 2) .. "\\;\\Rightarrow\\; k_{\\max}=" .. top } } }
 end)
+new("gaussian beam", function(R, m, L)
+  local l, w = R.from{ 532, 633, 1064 }, R.from{ 0.2, 0.25, 0.4, 0.5 }
+  local z = R.from{ 1, 2, 5, 10 }
+  local zR = math.pi * w * w * 1e3 / l               -- m
+  local q = w * math.sqrt(1 + (z / zR) ^ 2)
+  return { values = { ["rayleigh length"] = zR, radius = q, waist = w, wavelength = l },
+    text = L("Ein Laserstrahl mit " .. M("\\lambda", l, "nm") .. " hat an der engsten Stelle den Radius " .. M("w_0", w, "mm") .. ". Berechne die Rayleigh-Länge und den Strahlradius in $" .. U(z, "m") .. "$ Entfernung von dieser Stelle.",
+      "A laser beam with " .. M("\\lambda", l, "nm") .. " has the radius " .. M("w_0", w, "mm") .. " at its waist. Calculate the Rayleigh length and the beam radius at a distance of $" .. U(z, "m") .. "$ from the waist."),
+    answers = { { "z_R", zR, "m", 2 }, { "w", q, "mm", 2 } },
+    steps = { { L("Rayleigh-Länge", "Rayleigh length"), "z_R=\\frac{\\pi w_0^2}{\\lambda}=" .. U(zR, "m") },
+      { L("Strahlradius", "beam radius"), "w=w_0\\sqrt{1+(z/z_R)^2}=" .. Z(w) .. "\\cdot\\sqrt{1+" .. Z((z / zR) ^ 2, 2) .. "}\\,\\mathrm{mm}=" .. U(q, "mm") } } }
+end)
+new("depth of field", function(R, m, L)
+  local f, k, g = R.from{ 28, 35, 50, 85 }, R.from{ 2.8, 4, 5.6, 8 }, R.from{ 2, 3, 4 }
+  local c = 0.03
+  local h = f * f / (k * c) + f                      -- mm
+  local s = g * 1000
+  local a = s * (h - f) / (h + s - 2 * f) / 1000
+  local b = s < h and s * (h - f) / (h - s) / 1000 or math.huge
+  local far = b < math.huge
+  return { values = { near = a, far = b, hyperfocal = h / 1000 },
+    text = L("Ein Objektiv mit " .. M("f", f, "mm") .. " ist auf $" .. U(g, "m") .. "$ scharf gestellt, die Blendenzahl ist $k=" .. Z(k) .. "$. Unschärfekreise bis " .. M("c", c, "mm") .. " gelten als scharf. Berechne die hyperfokale Distanz, den Nahpunkt und den Fernpunkt.",
+      "A lens with " .. M("f", f, "mm") .. " is focused at $" .. U(g, "m") .. "$, the f-number is $k=" .. Z(k) .. "$. Blur circles up to " .. M("c", c, "mm") .. " count as sharp. Calculate the hyperfocal distance, the near point and the far point."),
+    answers = { { "h", h / 1000, "m", 2 }, { "g_n", a, "m", 2 }, far and { "g_f", b, "m", 2 } or { "g_f", L("unendlich", "infinity") } },
+    steps = { { L("hyperfokale Distanz", "hyperfocal distance"), "h=\\frac{f^2}{k\\,c}+f=" .. U(h / 1000, "m") },
+      { L("Nahpunkt", "near point"), "g_n=\\frac{g\\,(h-f)}{h+g-2f}=" .. U(a, "m") },
+      { L("Fernpunkt", "far point"), far and "g_f=\\frac{g\\,(h-f)}{h-g}=" .. U(b, "m") or "g\\ge h\\;\\Rightarrow\\; g_f=\\infty" } } }
+end)
+new("resolution", function(R, m, L)
+  local D, l = R.from{ 6, 8, 10, 15, 20, 25 }, R.from{ 500, 550, 600 }
+  local w = 1.22 * l * 1e-9 / (D / 100)
+  local s = w * 180 / math.pi * 3600
+  local q = R.from{ 0.7, 0.8, 1.3, 1.6 } * s
+  q = floor(q * 100 + 0.5) / 100
+  local yes = q >= s
+  return { values = { resolution = s, separation = q },
+    text = L("Ein Fernrohr hat eine Öffnung von " .. M("D", D, "cm") .. ". Welchen kleinsten Winkelabstand kann es bei " .. M("\\lambda", l, "nm") .. " auflösen? Trennt es einen Doppelstern mit dem Abstand $" .. Z(q) .. "''$?",
+      "A telescope has an aperture of " .. M("D", D, "cm") .. ". What is the smallest angle it can resolve at " .. M("\\lambda", l, "nm") .. "? Does it separate a double star with a separation of $" .. Z(q) .. "''$?"),
+    answers = { { "\\alpha", L("$" .. Z(s) .. "''$", "$" .. Z(s) .. "''$") }, { L("getrennt", "separated"), yes and L("ja", "yes") or L("nein", "no") } },
+    steps = { { L("Rayleigh-Kriterium", "Rayleigh criterion"), "\\alpha=" .. Z(1.22) .. "\\,\\frac{\\lambda}{D}=" .. Z(w * 1e6, 2) .. "\\cdot10^{-6}" },
+      { L("in Bogensekunden", "in arcseconds"), "\\alpha=" .. Z(s) .. "''" },
+      { L("Vergleich", "comparison"), Z(q) .. "''" .. (yes and "\\ge" or "<") .. "\\alpha\\;\\Rightarrow\\;\\text{" .. (yes and L("getrennt", "separated") or L("nicht getrennt", "not separated")) .. "}" } } }
+end)
+new("resonator", function(R, m, L)
+  local c = case(R, m, { "stable", "unstable" })
+  local l, r1, r2
+  for _ = 1, 200 do
+    l, r1, r2 = R.from{ 30, 40, 50, 60, 100 }, R.from{ 40, 50, 80, 100, 200 }, R.from{ 40, 50, 80, 100, 200 }
+    local g = (1 - l / r1) * (1 - l / r2)
+    if c == "stable" and g > 0.02 and g < 0.98 or c == "unstable" and (g < -0.02 or g > 1.02) then break end
+  end
+  local g1, g2 = 1 - l / r1, 1 - l / r2
+  local ok = g1 * g2 > 0 and g1 * g2 < 1
+  local d = 299792458 / (2 * l / 100) / 1e6
+  return { values = { g1 = g1, g2 = g2, ["mode spacing"] = d, stable = ok and 1 or 0 },
+    text = L("Ein Laserresonator der Länge " .. M("L", l, "cm") .. " hat zwei Hohlspiegel mit den Krümmungsradien " .. M("R_1", r1, "cm") .. " und " .. M("R_2", r2, "cm") .. ". Prüfe, ob er stabil ist, und berechne den Frequenzabstand der Längsmoden.",
+      "A laser resonator of length " .. M("L", l, "cm") .. " has two concave mirrors with radii of curvature " .. M("R_1", r1, "cm") .. " and " .. M("R_2", r2, "cm") .. ". Check whether it is stable and calculate the frequency spacing of the longitudinal modes."),
+    answers = { { L("Resonator", "resonator"), ok and L("stabil", "stable") or L("instabil", "unstable") }, { "\\Delta f", "$" .. Z(d, 0) .. "\\,\\mathrm{MHz}$" } },
+    steps = { { L("Spiegelparameter", "mirror parameters"), "g_1=1-\\frac{L}{R_1}=" .. Z(g1) .. ",\\quad g_2=1-\\frac{L}{R_2}=" .. Z(g2) },
+      { L("Stabilität", "stability"), "g_1g_2=" .. Z(g1 * g2, 3) .. ":\\;\\text{" .. (ok and L("zwischen 0 und 1, stabil", "between 0 and 1, stable") or L("nicht zwischen 0 und 1, instabil", "not between 0 and 1, unstable")) .. "}" },
+      { L("Modenabstand", "mode spacing"), "\\Delta f=\\frac{c}{2L}=" .. Z(d, 0) .. "\\,\\mathrm{MHz}" } } }
+end)
 new("coating", function(R, m, L)
   local l, n = R.from{ 500, 520, 550, 580, 600 }, 1.38
   local d = l / 4 / n

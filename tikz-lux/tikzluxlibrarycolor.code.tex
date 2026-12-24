@@ -39,20 +39,23 @@
   lux mix dark/.style={fill=black}, lux mix light/.style={fill=white, draw=black!50},
   lux mix border/.style={},
 }
-% Dateien gehen mit ihrer Pruefsumme in die Angaben ein: neue Messwerte, neue Rechnung
-\def\lx@filehash{}
-\pgfkeys{/lux/files/.is family, /lux/files/.unknown/.code={},
-  /lux/files/.cd,
-  file/.code={\edef\lx@filehash{\lx@filehash\pdf@filemdfivesum{#1}}},
-  detector/.code={\edef\lx@filehash{\lx@filehash\pdf@filemdfivesum{#1}}},
-  background/.code={\edef\lx@filehash{\lx@filehash\pdf@filemdfivesum{#1}}}}
+% astro=<Name>: Beschreibung eines mit \astrospectrum angemeldeten Spektrums suchen
+\def\lx@astrofind#1{%
+  \def\lx@tmpa##1#1##2;;##3\lx@stop{\def\lx@astrospec{##2}}%
+  \edef\lx@tmpc{\detokenize\expandafter{\astro@reg}#1;;}%
+  \expandafter\lx@tmpa\lx@tmpc\lx@stop}
+\pgfqkeys{/lux/files}{astro/.code={%
+  \ifcsname astro@reg\endcsname
+    \edef\lx@tmpb{\noexpand\lx@astrofind{\detokenize{spec:#1=}}}\lx@tmpb
+  \fi}}
 % \lx@definespec{<Lua-Befehl>}{<TeX-Name>}{<Optionen>}{<Name>}: gilt ab hier ueberall
 \def\lx@definespec#1#2#3#4{%
   \begingroup
-    \def\lx@filehash{}\pgfqkeys{/lux/files}{#3}%
+    \def\lx@filehash{}\let\lx@astrospec\@empty\pgfqkeys{/lux/files}{#3}%
     \protected@xdef\lx@spectra{\lx@spectra{'#1',%
       [==[\ifcsname lx@opt@#2\endcsname\csname lx@opt@#2\endcsname,\fi#3%
-        \ifx\lx@filehash\@empty\else,filehash=\lx@filehash\fi]==],{\lx@arg{#4}}},}%
+        \ifx\lx@filehash\@empty\else,filehash=\lx@filehash\fi
+        \ifx\lx@astrospec\@empty\else,astro spec={\lx@astrospec}\fi]==],{\lx@arg{#4}}},}%
   \endgroup}
 % \luxSpectrum[<Licht>]{<Name>}, \luxFilter[<Filter>]{<Name>}
 \newcommand\luxSpectrum[2][]{\lx@definespec{spectrum}{luxSpectrum}{#1}{#2}\ignorespaces}

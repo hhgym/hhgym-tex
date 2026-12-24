@@ -1,0 +1,88 @@
+% Bibliothek astro (deutsch und englisch)
+%======================================================================
+\section{\de{Bibliothek \texttt{astro}: Verbindung zur Astronomie}\en{Library \texttt{astro}: link to astronomy}}\label{sec:astro}
+\begin{tkzltxexample}[]
+\usepackage[astro]{tikz-lux}
+\end{tkzltxexample}
+\de{Lädt \texttt{color}. Die Rechnung für Sternspektren stammt aus demselben Modul wie in \textsf{tikz-astro}; das Paket selbst wird nicht gebraucht.}
+\en{Loads \texttt{color}. The computation of star spectra uses the same module as \textsf{tikz-astro}; the package itself is not needed.}
+
+\subsection{\de{Spektren aus \textsf{tikz-astro}}\en{Spectra from \textsf{tikz-astro}}}
+\de{\cs{luxSpectrum}\oarg{astro=...} versteht dieselbe Beschreibung wie \cs{astrospectrum}:
+Temperatur, Linien der Elemente, Rotverschiebung und alles Weitere. Damit stehen
+Farbort, Filter und Farbeindruck eines Sterns zur Verfügung:}
+\en{\cs{luxSpectrum}\oarg{astro=...} understands the same description as
+\cs{astrospectrum}: temperature, lines of the elements, redshift and everything else.
+This gives the chromaticity, filters and colour impression of a star:}
+\begin{tkzexample}[]
+\luxSpectrum[label=Sonne, astro={continuum=planck, T=5772 K,
+  absorption={H,Na}, width=2 nm}]{sun}
+\luxSpectrum[label=Wega, astro={continuum=planck, T=9600 K,
+  absorption=H, width=3 nm}]{vega}
+\begin{luxscene}
+  \luxSpectrumPlot[width=7]{sun, vega}{0}
+  \luxColorPatch{sun, vega}{(9.6,0.4)}
+\end{luxscene}
+\end{tkzexample}
+\de{Ist \textsf{tikz-astro} geladen, genügt der Name eines dort angemeldeten Spektrums:}
+\en{If \textsf{tikz-astro} is loaded, the name of a spectrum registered there is enough:}
+\begin{tkzltxexample}[]
+\usepackage[radiation]{tikz-astro}
+\usepackage[astro]{tikz-lux}
+\astrospectrum{Stern}{continuum=planck, T=4500 K, absorption={Fe,Na}}
+\luxSpectrum[astro=Stern]{stern}
+\end{tkzltxexample}
+
+\hhgymMacroSection{luxSpectrograph}
+\begin{NewMacroBox}{luxSpectrograph}{\oarg{\de{Optionen}\en{options}}\marg{\de{Fernrohrlinse}\en{telescope lens}}}
+\de{Fernrohr, Spalt, Kollimator, Gitter, Kamera und Detektor. Die Farben sind in der Zeichnung weiter gespreizt; die Werte gelten für die angegebenen Größen.}
+\en{Telescope, slit, collimator, grating, camera and detector. The colours are spread further in the drawing; the values hold for the given quantities.}
+\begin{hhgymTable}
+\OptHead
+\TOline{spectrum}{---}{\de{Spektrum (Name oder Licht wie in \texttt{color}) als Band darunter}\en{spectrum (name or light as in \texttt{color}) as a band below}}
+\TOline{lines, order}{600, 1}{\de{Striche je mm, Beugungsordnung}\en{lines per mm, diffraction order}}
+\TOline{wavelengths, range}{450,550,650, \{400\}\{700\}}{\de{gezeichnete Strahlen, Bereich des Bands in nm}\en{rays drawn, range of the band in nm}}
+\TOline{collimator, camera}{200mm}{\de{Brennweiten}\en{focal lengths}}
+\TOline{beam, slit}{25mm, 25um}{\de{Bündeldurchmesser am Gitter, Spaltbreite}\en{beam diameter at the grating, width of the slit}}
+\TOline{band height, labels}{0.7, true}{\de{Höhe des Bands, Beschriftung}\en{height of the band, labels}}
+\end{hhgymTable}
+\de{Werte: \texttt{angle 550} (Grad), \texttt{position 550} (mm auf dem Detektor), \texttt{dispersion 550} (nm/mm), \texttt{width 550} (Auflösung durch den Spalt in nm), \texttt{resolving power} (des Gitters).}
+\en{Values: \texttt{angle 550} (degrees), \texttt{position 550} (mm on the detector), \texttt{dispersion 550} (nm/mm), \texttt{width 550} (resolution due to the slit in nm), \texttt{resolving power} (of the grating).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\luxSpectrum[astro={continuum=planck, T=5772 K, absorption={H,Na},
+  width=1.5 nm}]{sun}
+\begin{luxscene}
+  \luxSpectrograph[name=S, spectrum=sun]{0}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxStarImage}
+\begin{NewMacroBox}{luxStarImage}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}}
+\de{Ein Stern oder Doppelstern im Fernrohr: Beugungsscheibchen, auf Wunsch mit abgedeckter Mitte (Spiegelteleskop) und Luftunruhe. Norden ist oben, Osten links.}
+\en{A star or double star in the telescope: Airy disc, if desired with central obstruction (reflecting telescope) and seeing. North is at the top, east on the left.}
+\begin{hhgymTable}
+\OptHead
+\TOline{aperture, obstruction}{10cm, 0}{\de{Öffnung; Durchmesser des Fangspiegels als Anteil}\en{aperture; diameter of the secondary mirror as a fraction}}
+\TOline{separation}{---}{\de{Abstand eines Doppelsterns in Bogensekunden}\en{separation of a double star in arcseconds}}
+\TOline{position angle}{90}{\de{Richtung zum Begleiter von Norden nach Osten}\en{direction to the companion from north to east}}
+\TOline{magnitude difference}{0}{\de{Helligkeitsunterschied in Größenklassen}\en{difference in magnitudes}}
+\TOline{seeing}{0}{\de{Luftunruhe (Halbwertsbreite) in Bogensekunden}\en{seeing (FWHM) in arcseconds}}
+\TOline{show}{image}{\de{\texttt{image}, \texttt{curve} (Schnitt durch beide Sterne)}\en{\texttt{image}, \texttt{curve} (section through both stars)}}
+\TOline{field, size}{auto, 4}{\de{Bildbreite in Bogensekunden, in cm}\en{width in arcseconds, in cm}}
+\TOline{gray, exposure, scale}{true, 1, true}{\de{grau, Belichtung, Maßstab}\en{grey, exposure, scale}}
+\end{hhgymTable}
+\de{Werte in Bogensekunden: \texttt{rayleigh}, \texttt{dawes}, \texttt{airy} (Durchmesser); \texttt{light gathering} gegen das bloße Auge. Ohne Bild: \cs{luxCalc}\{\texttt{angular resolution}\}\{\texttt{aperture=20cm}\}.}
+\en{Values in arcseconds: \texttt{rayleigh}, \texttt{dawes}, \texttt{airy} (diameter); \texttt{light gathering} compared to the naked eye. Without a picture: \cs{luxCalc}\{\texttt{angular resolution}\}\{\texttt{aperture=20cm}\}.}
+\end{NewMacroBox}
+\de{Ein Doppelstern mit $1.4''$ Abstand bei 10\,cm Öffnung, ohne und mit Luftunruhe, und ein ungleiches Paar im Spiegelteleskop:}
+\en{A double star with a separation of $1.4''$ at an aperture of 10\,cm, without and with seeing, and an unequal pair in a reflecting telescope:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxStarImage[separation=1.4, show={image,curve}]{0}
+  \luxStarImage[separation=1.4, seeing=1.5,
+    show={image,curve}]{4.6}
+  \luxStarImage[aperture=20cm, obstruction=0.35, separation=2.5,
+    position angle=30, magnitude difference=2]{9.2}
+\end{luxscene}
+\end{tkzexample}

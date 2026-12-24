@@ -47,8 +47,11 @@ is horizontal (position: centre of the screen).}
 \TOline{height, length}{4 / 8, 5}{\de{Größe des Schirms und Länge der Skizze in cm}\en{size of the screen and length of the sketch in cm}}
 \TOline{curve height, strip width}{1.8, 0.6}{\de{Höhe der Kurve, Breite des Schirmbilds}\en{height of the curve, width of the pattern}}
 \TOline{exposure}{1}{\de{Belichtung des Schirmbilds}\en{exposure of the pattern}}
+\TOline{data, data column}{\de{---, zweite}\en{---, second}}{\de{Messdatei (CSV): Ort auf dem Schirm und Intensität}\en{measured file (CSV): position on the screen and intensity}}
+\TOline{data unit, fit}{mm, true}{\de{Einheit der Orte; Spaltbreite und Spaltabstand aus den Messwerten bestimmen, \texttt{width} und \texttt{spacing} sind dann Startwerte}\en{unit of the positions; determine slit width and spacing from the data, \texttt{width} and \texttt{spacing} are then starting values}}
 \end{hhgymTable}
-\de{Werte (mm und Grad):}\en{Values (mm and degrees):} \texttt{maximum 1}, \texttt{angle 1},
+\de{Werte (mm und Grad):}\en{Values (mm and degrees):} \texttt{width}, \texttt{spacing},
+\texttt{width error}, \texttt{spacing error} \de{(Unsicherheit)}\en{(uncertainty)}, \texttt{maximum 1}, \texttt{angle 1},
 \texttt{minimum 1}, \texttt{minimum angle 1}, \texttt{fringe spacing},
 \texttt{highest order}, \texttt{fresnel number}.
 \de{Punkte \texttt{D-P0}, \texttt{D-P1}, \dots{} auf dem Schirm.}\en{Points
@@ -99,6 +102,67 @@ an edge fringes appear, and a wide slit still shows almost its shadow:}
   \luxDiffraction[aperture=edge, height=6, show={intensity,screen}]{0}
   \luxDiffraction[slits=1, width=1mm, distance=20cm, model=fresnel,
     height=6, show={intensity,screen}]{8}
+\end{luxscene}
+\end{tkzexample}
+
+\de{Aus Messwerten lassen sich Spaltbreite und Spaltabstand bestimmen.
+\texttt{doppelspalt.csv} enthält erfundene Werte (Ort in mm, Fotostrom):}
+\en{Slit width and spacing can be determined from measured values.
+\texttt{doppelspalt.csv} contains invented data (position in mm, photocurrent):}
+\begin{filecontents*}[overwrite]{doppelspalt.csv}
+x;I
+-17.30;57
+-16.50;39
+-15.70;29
+-14.90;59
+-14.10;67
+-13.30;34
+-12.50;13
+-11.70;23
+-10.90;8
+-10.10;23
+-9.30;23
+-8.50;13
+-7.70;89
+-6.90;159
+-6.10;108
+-5.30;0
+-4.50;176
+-3.70;520
+-2.90;549
+-2.10;184
+-1.30;54
+-0.50;513
+0.30;864
+1.10;533
+1.90;44
+2.70;153
+3.50;524
+4.30;504
+5.10;139
+5.90;18
+6.70;124
+7.50;155
+8.30;90
+9.10;0
+9.90;38
+10.70;30
+11.50;46
+12.30;26
+13.10;23
+13.90;24
+14.70;35
+15.50;56
+16.30;37
+17.10;25
+17.90;54
+\end{filecontents*}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxDiffraction[name=D, data=doppelspalt.csv, distance=1.8m,
+    width=0.12mm, spacing=0.3mm, show={intensity,screen}]{0}
+  \node[below] at (0,-0.8) {$b=\luxValue[precision=3]{D}{width}\,\mathrm{mm}$,
+    $d=\luxValue[precision=3]{D}{spacing}\,\mathrm{mm}$};
 \end{luxscene}
 \end{tkzexample}
 

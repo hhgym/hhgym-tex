@@ -192,6 +192,13 @@ function SP.light(m)
     local f0 = f
     s.f = function(l) return max(0, f0(l)) end
     s.a, s.b = a, b
+  elseif m.astro then                               -- Beschreibung wie in tikz-astro (\astrospectrum)
+    local spec = m["astro spec"] or m.astro
+    local q, err
+    if spec:find("=") then q, err = require("hhgym-radiation").spectrum(spec)
+    else err = "Spektrum '" .. spec .. "' ist in tikz-astro nicht angemeldet" end
+    if not q then warn(tostring(err)) end
+    s.f = q and function(l) return max(0, q.f(l * 1e-9)) end or function() return 1 end
   elseif m.temperature then s.f = planck(num(m.temperature, 5772))
   elseif m.illuminant or m.lamp then
     local q = SP.named(m.illuminant or m.lamp)

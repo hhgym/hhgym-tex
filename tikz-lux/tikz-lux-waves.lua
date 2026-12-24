@@ -6,7 +6,7 @@
 -- Versuchsgroessen sind Meter (T.length liest Einheiten), gezeichnet wird schematisch.
 return function(T)
 local K, O, C = T.K, T.O, T.C
-local WV = require("hhgym-waves")
+local WV, NU = require("hhgym-waves"), require("hhgym-num")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local V, U = T.vec, T.out
 local add, sub, unit, dir, perp, len = V.add, V.sub, V.unit, V.dir, V.perp, V.len
@@ -117,7 +117,8 @@ end
 -- Beugung an Spalten, Gitter, Lochblende, Kante
 ------------------------------------------------------------------------
 cmd.diffraction = { opts = set("slits,width,spacing,aperture,wavelength,white,distance,model,show,range,height,length,"
-  .. "exposure,envelope,order,orders,axis,labels,orientation,curve height,strip width,resolution,fronts") }
+  .. "exposure,envelope,order,orders,axis,labels,orientation,curve height,strip width,resolution,fronts,"
+  .. "data,data column,data unit,fit,filehash") }
 function cmd.diffraction.build(W, m, args, rest)
   local e = start(W, m, args, "diffraction", rest)
   local ap = trim(tostring(m.aperture or "slit"))
@@ -127,6 +128,48 @@ function cmd.diffraction.build(W, m, args, rest)
   local b = length(m.width, "mm", ap == "circular" and 2e-4 or n == 1 and 1e-4 or 5e-5)
   local d = n > 1 and length(m.spacing, "mm", 4 * b) or 0
   local L = length(m.distance, "m", 2)
+  if m.data then                                  -- Messwerte, auf Wunsch Spaltmasse daraus bestimmen
+    local x, y = T.readdata(m, "mm")
+    if x then
+      local top, at, a0 = -huge, 1, huge
+      for i = 1, #y do if y[i] > top then top, at = y[i], i end; a0 = min(a0, y[i]) end
+      local x0, bg = 0, 0
+      if on(m.fit, true) and #x >= 6 and (ap == "slit" or ap == "circular") then
+        local two = n > 1
+        -- Einheiten der Rechnung: x in R, b und d in ihren Startwerten
+        local R = max(abs(x[1]), abs(x[#x]))
+        local xs, ys = {}, {}
+        for i = 1, #x do xs[i], ys[i] = x[i] / R, y[i] / top end
+        local function f(q, p)
+          local h = ap == "circular" and O.airy(abs(p[3]) * b, lam) or O.slits(n, abs(p[3]) * b, two and p[5] * d or 0, lam)
+          local z = (q - p[2]) * R
+          return p[1] * h(z / sqrt(z * z + L * L)) + p[4]
+        end
+        -- mehrere Startwerte, denn die Streifen haben viele Nebenminima
+        local best
+        for _, kb in ipairs{ 0.6, 0.8, 1, 1.25, 1.6 } do for _, kd in ipairs(two and { 0.85, 0.92, 1, 1.08, 1.17 } or { 1 }) do
+          local p0 = { 1 - a0 / top, abs(x[at]) < R / 2 and x[at] / R or 0, kb, max(0, a0 / top) }
+          if two then p0[5] = kd end
+          local ok, r = pcall(NU.lmfit, f, xs, ys, nil, p0, { hfloor = 1e-3 })
+          if ok and r and r.p then
+            local s = 0
+            for i = 1, #xs do s = s + (f(xs[i], r.p) - ys[i]) ^ 2 end
+            if s == s and (not best or s < best.s) then best = { s = s, r = r } end
+          end
+        end end
+        if best then
+          local r = best.r
+          x0, bg, top = r.p[2] * R, r.p[4] * top, r.p[1] * top
+          e.fitted = { width = b * abs(r.sp and r.sp[3] or 0) * 1e3 }
+          if two then e.fitted.spacing = d * abs(r.sp and r.sp[5] or 0) * 1e3 end
+          b = b * abs(r.p[3]); if two then d = d * abs(r.p[5]) end
+        else warn(e.name .. ": Ausgleichsrechnung gescheitert") end
+      end
+      local t = {}
+      for i = 1, #x do t[i] = { x[i] - x0, (y[i] - bg) / top } end
+      e.data = t
+    end
+  end
   if n > 1 and d < b then warn(e.name .. ": spacing ist kleiner als width"); d = b end
   e.ap, e.n, e.b, e.d, e.L, e.lam = ap, n, b, d, L, lam
   local near = trim(tostring(m.model or (ap == "edge" and "fresnel" or "fraunhofer"))) == "fresnel"
@@ -166,10 +209,17 @@ function cmd.diffraction.build(W, m, args, rest)
   elseif near then R = 2 * ((n - 1) * d / 2 + b / 2 + 1.6 * max(lw * L / b, 1.5 * sqrt(lw * L / 2)))
   elseif ap == "circular" then R = 2 * pos(min(0.85, 3.4 * lw / b))
   else R = 2 * pos(min(0.85, (n == 1 and 3.3 or 1.15) * lw / b)) end
+  if e.data then                                   -- Ausschnitt nach den Messwerten
+    local q = 0
+    for _, z in ipairs(e.data) do q = max(q, abs(z[1])) end
+    R = 2.05 * q
+  end
   e.R = length(m.range, "mm", R)
   e.lo, e.hi = -e.R / 2, e.R / 2
   if ap == "edge" then e.lo, e.hi = -e.R / 4, 3 * e.R / 4 end
   local v = e.values
+  if ap ~= "edge" then v.width = b * 1e3; if n > 1 then v.spacing = d * 1e3 end end
+  if e.fitted then v["width error"], v["spacing error"] = e.fitted.width, e.fitted.spacing end
   for k = 1, 9 do
     if ap == "slit" and n > 1 then
       local s = k * lam / d
@@ -337,6 +387,13 @@ local function curve(W, e, out, u0)
   if e.white then
     for _, l in ipairs{ 460, 540, 640 } do plot(e.f(l * 1e-9)[1], opts("lux intensity", T.wlstyle(W, l), e.rest)) end
   else plot(F[1], opts("lux intensity", T.wlstyle(W, e.nm), e.rest)) end
+  if e.data then
+    for _, q in ipairs(e.data) do
+      if q[1] >= e.lo and q[1] <= e.hi then
+        out[#out+1] = "\\path" .. opts("lux data") .. " " .. P(e.q(q[1], u0 + h * q[2])) .. " circle[radius=0.045];"
+      end
+    end
+  end
   if e.near and e.ap == "edge" then plot(function(x) return x >= 0 and 1 / 1.3704 or 0 end, opts("lux envelope")) end
   if on(m.orders, false) and e.n > 1 then
     for k = -9, 9 do

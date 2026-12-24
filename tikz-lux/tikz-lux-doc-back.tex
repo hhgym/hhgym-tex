@@ -88,7 +88,116 @@ size, set the size of the picture yourself. The library \texttt{worksheet}
 \texttt{lux step title}, \texttt{lux step arrow}, \texttt{lux mix dark},
 \texttt{lux mix light}, \texttt{lux mix border};
 \texttt{lux paper fine}, \texttt{lux paper medium}, \texttt{lux paper thick},
-\texttt{lux paper square}, \texttt{lux paper dot}.
+\texttt{lux paper square}, \texttt{lux paper dot};
+\texttt{lux field beam 1},
+\texttt{lux field beam 2},
+\texttt{lux field beam 3},
+\texttt{lux field beam 4},
+\texttt{lux field fill},
+\texttt{lux blocked ray},
+\texttt{lux image plane},
+\texttt{lux barrel},
+\texttt{lux mount},
+\texttt{lux pupil},
+\texttt{lux pupil edge},
+\texttt{lux pupil label},
+\texttt{lux pupil disc},
+\texttt{lux pupil open},
+\texttt{lux plot frame},
+\texttt{lux spot dot},
+\texttt{lux airy},
+\texttt{lux falloff},
+\texttt{lux falloff natural},
+\texttt{lux aberration curve},
+\texttt{lux sharp zone},
+\texttt{lux sharp bar},
+\texttt{lux focus line},
+\texttt{lux focus ray},
+\texttt{lux near ray},
+\texttt{lux far ray},
+\texttt{lux blur},
+\texttt{lux ring border},
+\texttt{lux picture frame},
+\texttt{lux ice},
+\texttt{lux sun disc},
+\texttt{lux halo sky},
+\texttt{lux halo glare},
+\texttt{lux halo line},
+\texttt{lux halo white},
+\texttt{lux halo tangent},
+\texttt{lux halo zenith},
+\texttt{lux halo pillar},
+\texttt{lux halo ground},
+\texttt{lux halo label},
+\texttt{lux parhelion},
+\texttt{lux parhelion tail},
+\texttt{lux scattering grid},
+\texttt{lux scattering curve},
+\texttt{lux scattering total},
+\texttt{lux scattering perpendicular},
+\texttt{lux scattering parallel},
+\texttt{lux scatterer},
+\texttt{lux ground layer},
+\texttt{lux ground line},
+\texttt{lux sunlight},
+\texttt{lux air path},
+\texttt{lux air label},
+\texttt{lux sky polarization},
+\texttt{lux backed},
+\texttt{lux order},
+\texttt{lux order fill},
+\texttt{lux order 0},
+\texttt{lux order 1},
+\texttt{lux order 2},
+\texttt{lux order 3},
+\texttt{lux order 4},
+\texttt{lux grating line},
+\texttt{lux fourier plane},
+\texttt{lux reference beam},
+\texttt{lux zero order},
+\texttt{lux setup beam},
+\texttt{lux object wave},
+\texttt{lux object ray},
+\texttt{lux hologram object},
+\texttt{lux virtual figure},
+\texttt{lux real figure},
+\texttt{lux hologram plate},
+\texttt{lux beam splitter plate},
+\texttt{lux zone},
+\texttt{lux open zone},
+\texttt{lux starlight},
+\texttt{lux grating tick},
+\texttt{lux detector plate},
+\texttt{lux image scale},
+\texttt{lux image scale label},
+\texttt{lux data},
+\texttt{lux gauss fill},
+\texttt{lux gauss edge},
+\texttt{lux asymptote},
+\texttt{lux gauss profile},
+\texttt{lux gauss profile base},
+\texttt{lux resonator mode},
+\texttt{lux resonator ray},
+\texttt{lux gain medium},
+\texttt{lux stable region},
+\texttt{lux stability border},
+\texttt{lux stability type},
+\texttt{lux stability point},
+\texttt{lux stability label},
+\texttt{lux longitudinal mode},
+\texttt{lux lasing mode},
+\texttt{lux gain curve},
+\texttt{lux threshold},
+\texttt{lux level},
+\texttt{lux laser level},
+\texttt{lux transition},
+\texttt{lux pump},
+\texttt{lux fast decay},
+\texttt{lux laser transition},
+\texttt{lux photon},
+\texttt{lux wavelet center},
+\texttt{lux reflectance curve},
+\texttt{lux beam splitter}.
 \de{Mit \texttt{print=bw} unterscheiden sich Farben durch die Strichart: rot
 durchgezogen, grün gestrichelt, blau gepunktet.}
 \en{With \texttt{print=bw} colours are told apart by the line style: red solid,
@@ -120,6 +229,8 @@ auf (wird automatisch geladen). Dadurch gilt:}
   \en{Values are called \cs{luxValue} (formatted) and \cs{luxRawValue} (raw), as everywhere.}
 \item \de{Die Farben der Wellenlängen kommen aus \texttt{hhgym-color.lua}, das auch die Spektren von \textsf{tikz-astro} färbt. Dieselbe Wellenlänge hat in beiden Paketen dieselbe Farbe.}
   \en{The wavelength colours come from \texttt{hhgym-color.lua}, which also colours the spectra of \textsf{tikz-astro}. The same wavelength has the same colour in both packages.}
+\item \de{Spektren aus \textsf{tikz-astro} nimmt \cs{luxSpectrum}\oarg{astro=...} an (Abschnitt~\ref{sec:astro}).}
+  \en{Spectra from \textsf{tikz-astro} are accepted by \cs{luxSpectrum}\oarg{astro=...} (section~\ref{sec:astro}).}
 \end{itemize}
 \de{Kaustiken als Kurven zeichnet \textsf{tikz-curves}, Parabeln mit ihrer
 Brennpunkteigenschaft \textsf{tikz-conics}. Pendel, Resonanz und mechanische
@@ -311,6 +422,68 @@ in per cent. A linear map and the sRGB curve lead to the screen colour;
 filters the transmittances multiply and the extinctions $E=-\lg\tau$ add up.
 Illuminants, eye and cone curves are taken from \textsf{colour-science} (BSD
 licence).}
+
+\subsection{\de{Objektive und Schärfentiefe}\en{Camera lenses and depth of field}}
+\de{Die Lage der Hauptebenen folgt aus zwei achsnahen Strahlen, die Pupillen sind die
+Bilder der Blende. Wie viel Licht ein schräges Bündel behält, wird mit vielen Strahlen
+durch die Öffnungen aller Flächen gezählt. Mit dem Unschärfekreis $c$ und der
+Blendenzahl $k$ gilt für die Schärfentiefe}
+\en{The positions of the principal planes follow from two paraxial rays, the pupils are
+the images of the stop. The part of the light an oblique beam keeps is counted with many
+rays through the openings of all surfaces. With the circle of confusion $c$ and the
+f-number $k$, the depth of field is given by}
+\[ h=\frac{f^2}{k\,c}+f,\qquad g_\mathrm n=\frac{g(h-f)}{h+g-2f},\qquad
+   g_\mathrm f=\frac{g(h-f)}{h-g} . \]
+
+\subsection{\de{Gaußstrahl und Resonator}\en{Gaussian beam and resonator}}
+\[ w(z)=w_0\sqrt{1+\Bigl(\frac z{z_\mathrm R}\Bigr)^2},\qquad
+   z_\mathrm R=\frac{\pi w_0^2}{M^2\lambda},\qquad
+   \theta=\frac{M^2\lambda}{\pi w_0} . \]
+\de{Linsen und Spiegel verändern den Strahl über Matrizen (ABCD-Gesetz). Ein Resonator ist
+stabil für $0<g_1g_2<1$ mit $g_i=1-L/R_i$; seine Längsmoden haben den Abstand
+$\Delta f=c/(2nL)$.}
+\en{Lenses and mirrors change the beam by matrices (ABCD law). A resonator is stable for
+$0<g_1g_2<1$ with $g_i=1-L/R_i$; its longitudinal modes are spaced by
+$\Delta f=c/(2nL)$.}
+
+\subsection{\de{Fourier-Optik und Holografie}\en{Fourier optics and holography}}
+\de{Ein Gegenstand mit der Transmission $t(x,y)$ erzeugt in der Brennebene das Feld
+$\hat t(u,v)$, eine zweite Transformation liefert das Bild. Ein Filter multipliziert
+$\hat t$ mit seiner Durchlässigkeit. Freie Ausbreitung um die Strecke $z$ ist ebenfalls eine
+Multiplikation, und zwar mit}
+\en{An object with the transmission $t(x,y)$ generates the field $\hat t(u,v)$ in the focal
+plane, a second transform gives the image. A filter multiplies $\hat t$ by its
+transmission. Free propagation over the distance $z$ is a multiplication as well, by}
+\[ \exp\Bigl(\frac{2\pi\mathrm i z}{\lambda}\sqrt{1-\lambda^2(u^2+v^2)}\Bigr) . \]
+\de{Auf der Fotoplatte steht $|O+R|^2=|O|^2+|R|^2+OR^*+O^*R$. Beleuchtet man sie wieder mit
+$R$, enthält das Licht den Anteil $O|R|^2$: die Welle des Gegenstands.}
+\en{The plate records $|O+R|^2=|O|^2+|R|^2+OR^*+O^*R$. If it is illuminated with $R$ again,
+the light contains the part $O|R|^2$: the wave of the object.}
+
+\subsection{\de{Halos und Streuung}\en{Halos and scattering}}
+\de{Eis hat bei 550\,nm die Brechzahl $1.311$. Die kleinste Ablenkung in einem Prisma mit dem
+Winkel $A$ ist $D=2\arcsin(n\sin\frac A2)-A$, also etwa $22^\circ$ für $A=60^\circ$ und
+$46^\circ$ für $A=90^\circ$. Trifft das Licht bei der Sonnenhöhe $h$ schief auf Plättchen
+mit senkrechter Achse, tritt an die Stelle von $n$ die Zahl
+$n'=\sqrt{n^2-\sin^2h}/\cos h$; Nebensonnen rücken daher bei höherer Sonne nach außen. Der
+Zirkumzenitalbogen steht in der Höhe $e$ mit $\sin e=\sqrt{n^2-\cos^2h}$. Zufällig
+schwankende Kristalle, die Halos breiter machen, sind nicht berücksichtigt.}
+\en{At 550\,nm, ice has the refractive index $1.311$. The minimum deviation in a prism with the
+angle $A$ is $D=2\arcsin(n\sin\frac A2)-A$, about $22^\circ$ for $A=60^\circ$ and
+$46^\circ$ for $A=90^\circ$. If light from the altitude $h$ hits plates with a vertical axis
+obliquely, $n$ is replaced by $n'=\sqrt{n^2-\sin^2h}/\cos h$; sundogs therefore move
+outwards for a higher sun. The circumzenithal arc has the altitude $e$ with
+$\sin e=\sqrt{n^2-\cos^2h}$. Tilted crystals, which broaden halos, are not taken into
+account.}
+
+\de{Luftmoleküle streuen nach Rayleigh mit $\lambda^{-4}$, und zwar bei der Ablenkung
+$\vartheta$ mit $1+\cos^2\vartheta$ und dem Polarisationsgrad
+$\sin^2\vartheta/(1+\cos^2\vartheta)$. Tröpfchen rechnet das Paket nach Mie. Die Luftmasse
+folgt der Formel von Kasten und Young. Mehrfachstreuung bleibt außer Betracht.}
+\en{Air molecules scatter according to Rayleigh with $\lambda^{-4}$, for the deflection
+$\vartheta$ with $1+\cos^2\vartheta$ and the degree of polarisation
+$\sin^2\vartheta/(1+\cos^2\vartheta)$. Droplets are computed with Mie theory. The air mass
+follows the formula of Kasten and Young. Multiple scattering is neglected.}
 
 \subsection{\de{Farben und Daten}\en{Colours and data}}
 \de{Die Brechzahlen folgen für Gläser und viele andere Stoffe der

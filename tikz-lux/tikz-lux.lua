@@ -53,6 +53,16 @@ local function wavelength(v, default)           -- in nm
   return x and x * 1e9 or default
 end
 T.length, T.nm = length, wavelength
+-- Messdatei (CSV, zwei Spalten): x in Metern (Einheit unit), y roh; nil bei einem Fehler
+function T.readdata(m, unit)
+  local fn = trim(K.stripbraces(tostring(m.data)))
+  local x, y = require("hhgym-plot").readxy(fn, { column = m["data column"] and trim(K.stripbraces(m["data column"])) })
+  if not x then warn(y); return nil end
+  local k = units[trim(tostring(m["data unit"] or unit))]
+  if not k then warn("data unit=" .. tostring(m["data unit"]) .. " unbekannt"); k = units[unit] end
+  for i = 1, #x do x[i] = x[i] * k end
+  return x, y
+end
 local function on(v, default) return K.bool(v, default or false) end
 local function groups(v)
   local out = {}

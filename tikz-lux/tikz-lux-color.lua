@@ -28,7 +28,7 @@ end
 -- Licht, Filter, Farben anlegen und nachschlagen
 ------------------------------------------------------------------------
 local lightkeys = "file,column,unit,detector,background,photons,smooth,temperature,illuminant,lamp,led,width,laser,lines,"
-  .. "function,mix,through,scale,filehash"
+  .. "function,mix,through,scale,astro,astro spec,filehash"
 local filterkeys = "file,column,unit,reference,background,quantity,percent,smooth,longpass,shortpass,bandpass,bandstop,neutral,type,edge,"
   .. "transmission,base,thickness,function,through,filehash"
 local resolve
@@ -81,6 +81,7 @@ cmd.spectrum = { opts = set(lightkeys), build = define("spectrum"), draw = funct
 cmd.filter = { opts = set(filterkeys), build = define("filter"), draw = function() end }
 
 -- "S*G1", "D65", "led=530", "longpass=600" -> Spektrum oder Filter
+T.resolve = function(...) return resolve(...) end
 function resolve(W, str, light)
   str = trim(K.stripbraces(trim(tostring(str))))
   local f = K.splittop(str, "*")
