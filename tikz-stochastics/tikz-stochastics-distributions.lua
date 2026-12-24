@@ -1164,4 +1164,8 @@ function L.trials(q)
 end
 L.independence = M.independence
 
+-- Bausteine fuer weitere Bibliotheken (inference)
+L.tools = { number = number, prob = prob, amount = amount, rel = rel, neg = neg, chain = chain, support = support,
+  gridtable = gridtable, nice = nice, coords = coords, close = close, numbers = numbers, fixed = fixed }
+
 return L

@@ -17,12 +17,16 @@ complete calculations can be used in the text.}
 \de{Die Bibliothek \texttt{distributions} (Abschnitt~\ref{sec:distributions}) ergänzt Zufallsgrößen:
 Säulendiagramme, Histogramme und Dichten von 13 Verteilungen, Erwartungswert und
 Standardabweichung, die Näherung durch die Normalverteilung und Tabellen wie in der Formelsammlung.
-Bibliotheken für Tests, Zufallsgeräte, Simulationen, Daten und Aufgabenblätter sollen folgen. Das Paket ist eine
+Die Bibliothek \texttt{inference} (Abschnitt~\ref{sec:inference}) rechnet und zeichnet Hypothesentests mit
+beiden Fehlerarten, Prognose- und Konfidenzintervalle, $t$- und $\chi^2$-Test.
+Bibliotheken für Zufallsgeräte, Simulationen, Daten und Aufgabenblätter sollen folgen. Das Paket ist eine
 Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es wurde mit Hilfe von
 Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c oder später.}
 \en{The library \texttt{distributions} (section~\ref{sec:distributions}) adds random variables: column
 charts, histograms and densities of 13 distributions, expected value and standard deviation, the normal
-approximation and tables as in a formula booklet. Libraries for tests, random devices, simulations, data and worksheets are to follow. The package is a new development;
+approximation and tables as in a formula booklet. The library
+\texttt{inference} (section~\ref{sec:inference}) computes and draws hypothesis tests with both types of errors,
+prediction and confidence intervals, $t$ test and $\chi^2$ test. Libraries for random devices, simulations, data and worksheets are to follow. The package is a new development;
 section~\ref{sec:models} lists related packages. It was developed with the help of Claude (AI
 assistant by Anthropic). License: LPPL 1.3c or later.}
 
@@ -517,6 +521,7 @@ $\stochIndependence[outcomes={1,...,6}, draws=2]{1:6}{sum=7}$
 \end{tkzexample}
 
 \input{tikz-stochastics-doc-distributions}
+\input{tikz-stochastics-doc-inference}
 %======================================================================
 \section{\de{Gemeinsame Optionen}\en{Common options}}
 \begin{NewMacroBox}{stochset}{\marg{\de{Vorgaben}\en{defaults}}}
@@ -587,6 +592,29 @@ Stellen genau. Kleine Fälle rechnet das Paket mit exakten Brüchen.}
 deviation from the expected value. Sums use the incomplete beta and gamma functions, for example
 $P(X\le k)=I_{1-p}(n-k,k+1)$. Thus the result is fast and correct to at least ten digits even for
 $n=100\,000$. Small cases are computed with exact fractions.}
+
+\de{Beim Binomialtest ist der kritische Wert die erste Zahl, von der ab die Wahrscheinlichkeit unter $H_0$ höchstens
+$\alpha$ beträgt, zum Beispiel rechtsseitig das kleinste $c$ mit $P_{p_0}(X\ge c)\le\alpha$. Weil $X$ nur ganze
+Zahlen annimmt, ist der tatsächliche Fehler meist kleiner als $\alpha$. Zweiseitig wird $\alpha$ halbiert, und
+der $p$-Wert ist das Doppelte der kleineren Seite. Test und $p$-Wert führen so immer zur gleichen Entscheidung.
+Bei \texttt{critical=optimal} wird $H_0$ dort verworfen, wo die Trefferzahl unter $H_1$ wahrscheinlicher ist.}
+\en{In the binomial test, the critical value is the first number from which on the probability under $H_0$ is at
+most $\alpha$, for example right-sided the smallest $c$ with $P_{p_0}(X\ge c)\le\alpha$. As $X$ only takes
+integer values, the actual error is usually smaller than $\alpha$. In the two-sided case, $\alpha$ is halved
+and the $p$-value is twice the smaller side. Thus test and $p$-value always lead to the same decision. With
+\texttt{critical=optimal}, $H_0$ is rejected where the number of successes is more probable under $H_1$.}
+
+\de{Das Konfidenzintervall \texttt{wilson} enthält alle $p$, in deren Prognoseintervall die beobachtete relative
+Häufigkeit $h$ liegt. Man löst dazu die quadratische Gleichung $(h-p)^2=z^2\,p(1-p)/n$ mit den Lösungen}
+\en{The confidence interval \texttt{wilson} contains all $p$ whose prediction interval contains the observed
+relative frequency $h$. It results from the quadratic equation $(h-p)^2=z^2\,p(1-p)/n$ with the solutions}
+\[p_{1,2}=\frac{h+\frac{z^2}{2n}\pm z\sqrt{\frac{h(1-h)}{n}+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}}.\]
+\de{\texttt{wald} ersetzt unter der Wurzel $p$ durch $h$ und ist für kleine $n$ und für $h$ nahe 0 oder 1 ungenau.
+\texttt{exact} (Clopper-Pearson) rechnet mit der Binomialverteilung und hält die Sicherheit immer ein, ist dafür
+etwas breiter.}
+\en{\texttt{wald} replaces $p$ by $h$ under the root and is inaccurate for small $n$ and for $h$ close to 0 or 1.
+\texttt{exact} (Clopper--Pearson) uses the binomial distribution and always keeps the confidence level, but is
+slightly wider.}
 
 \de{In mehrstufigen Experimenten zählt das Paket alle Pfade ab. Zähler und Nenner dürfen bis zu 18
 Stellen haben; darüber rechnet es mit Dezimalzahlen weiter.}

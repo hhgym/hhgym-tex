@@ -1,4 +1,4 @@
-# tikz-stochastics 0.2
+# tikz-stochastics 0.3
 
 Schulstochastik mit LaTeX und TikZ. Ein Zufallsexperiment wird einmal angegeben; daraus
 entstehen Baumdiagramm, umgekehrter Baum, Vierfeldertafel, Einheitsquadrat und Doppelbaum.
@@ -23,6 +23,12 @@ Eigenständige Neuentwicklung, angeregt durch tkz-bernoulli, mptrees und pst-fun
   Näherung durch die Normalverteilung; Tabellen (`\stochDistributionTable`,
   `\stochBinomialTable`, `\stochNormalTable`, `\stochQuantileTable`); `\stochTrials`
   (dreimal mindestens); Werte wie `P(15<=X<=25)`, `E(X)`, `quantile(X,0.95)` mit Rechnung.
+- Bibliothek `inference`: Tests (`\stochHypothesis`) mit Ablehnungsbereich, Fehlern 1. und
+  2. Art, p-Wert und Entscheidungsregel; Binomial-, Alternativ-, Gauß-, t- und χ²-Test;
+  `\stochTest` zeichnet beide Verteilungen, `\stochPowerCurve` Güte und
+  Operationscharakteristik, `\stochErrorTable` die Fehlertabelle; Prognose- und
+  Konfidenzintervalle (`\stochPrognosis`, `\stochFunnel`, `\stochConfidence`,
+  `\stochConfidenceEllipse`), Stichprobenumfang (`\stochSampleSize`), alle Rechnungen im Text.
 - Schreibweise `P_B(A)` oder `P(A|B)`, Brüche, Dezimalzahlen oder Prozente; Lücken für
   Aufgaben (`gaps`) mit Lösungen.
 
@@ -40,9 +46,16 @@ $\stochFormula[bayes]{P(K|T)}$
 $\stochFormula{P(15<=X<=25)}$
 ```
 
+```latex
+\usepackage[inference]{tikz-stochastics}
+\stochHypothesis{T}{n=100, p0=0.5, p1=0.6, alpha=0.05, observed=57}
+\stochTest  \stochTestText{rule}  $\stochTestFormula{beta}$
+\stochConfidence[n=100, k=42]
+```
+
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`; danach reicht auch
 `pdflatex` ohne `-shell-escape`. Braucht `hhgym-base`;
-die Bibliothek `distributions` lädt pgfplots.
+die Bibliotheken `distributions` und `inference` laden pgfplots.
 
 Doku: `tikz-stochastics-doc-de.pdf` (deutsch) und `tikz-stochastics-doc-en.pdf` (englisch)
 mit gemeinsamem Inhalt in `tikz-stochastics-doc-body.tex`.
