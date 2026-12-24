@@ -57,6 +57,8 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-numbersets.lua` | Zahlen (auch in LaTeX) den Bereichen ℕ, ℤ, ℚ, ℝ, ℂ, ℍ zuordnen; genutzt von tikz-sets |
 | `hhgym-venn.lua` | Kurven für Venn-Diagramme mit drei bis sieben Mengen (Ellipsen, Venn, Edwards, Dreiecke, Sinuskurven, drehsymmetrisch, Carroll); genutzt von tikz-sets |
 | `hhgym-logic.lua` | Aussagenlogik: Terme vereinfachen (Quine-McCluskey, mit beliebigen Werten), Normalformen, Teilausdrücke, Syllogismen prüfen; genutzt von tikz-logic und tikz-sets |
+| `hhgym-rational.lua` | Exakte Brüche: lesen (Brüche, Dezimalzahlen, Prozente), rechnen, vergleichen; bei zu großen Zahlen weiter mit Dezimalzahlen; genutzt von tikz-stochastics |
+| `hhgym-probability.lua` | Zufallsexperimente: Wahrscheinlichkeiten aus unvollständigen Angaben, mehrstufige Experimente, Ereignisse wie `r=2` oder `sum>=10`, bedingte Wahrscheinlichkeit, Bäume in beliebiger Reihenfolge; genutzt von tikz-stochastics |
 | `hhgym-laws.lua` | Aussagen Schritt für Schritt in die disjunktive oder konjunktive Normalform umwandeln, mit Gesetzesnamen auf Deutsch und Englisch; genutzt von tikz-logic |
 | `hhgym-worksheet.lua` | Aufgaben mit Zufallszahlen: Würfel mit fester Startzahl, Text, Bild, Lücken, Lösung und ganze Blätter aus einer Tabelle von Aufgabentypen; genutzt von tikz-waves und tikz-sets |
 | `hhgym-film.code.tex` | Bildfolgen und Animationen (`\hhgym@newfilm` legt `\<name>Frames`, `\<name>Animate`, `\<name>Time` und `\<name>Frame` an) mit gemeinsamem, selbst gemessenem Ausschnitt; genutzt von tikz-lux, tikz-waves und tikz-sets |
