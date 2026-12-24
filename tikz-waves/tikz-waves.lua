@@ -52,22 +52,24 @@ local kindlibs = { oscillator = "oscillations", member = "oscillations",
   sources = "tank", plane = "tank", slits = "tank", openings = "tank", incidence = "tank", moving = "tank",
   resonator = "modes", signal = "signals", fourier = "signals", sample = "signals", demodulate = "signals",
   rectify = "signals", lowpass = "signals", product = "signals",
-  grid = "moire", moire = "moire" }
+  grid = "moire", moire = "moire", file = "data", fit = "data",
+  sound = "acoustics", water = "space", seismic = "space" }
 
 function build(defs, spec, upto)
   local O = K.parse(spec)
   local m = O.map
-  if #O.order == 1 and m[O.order[1].k] == true and not known[O.order[1].k] then
+  if #O.order == 1 and m[O.order[1].k] == true and not known[O.order[1].k] and not kindlibs[O.order[1].k] then
     warn("Welle '" .. spec .. "' unbekannt")
     return nil
   end
   local kind
-  for key, lib in pairs(kindlibs) do
-    if m[key] then
-      if not T.kinds[key] then require("tikz-waves-" .. lib)(T) end
-      kind = T.kinds[key]
-    end
+  local function usekind(key, lib)
+    if not T.kinds[key] then require("tikz-waves-" .. lib)(T) end
+    kind = T.kinds[key]
   end
+  for key, lib in pairs(kindlibs) do if m[key] then usekind(key, lib) end end
+  if m.basin then usekind("basin", "tank") end       -- enthaelt auch sources, plane oder slits
+  if type(m.oscillator) == "string" and not T.oscillators[m.oscillator] then require("tikz-waves-chaos")(T) end
   for _, it in ipairs(O.order) do
     if not known[it.k] then warn("Schluessel '" .. it.k .. "' in einer Wellenbeschreibung unbekannt") end
   end
@@ -625,7 +627,11 @@ local cmdlibs = { oscillator = "oscillations", spring = "oscillations", phasespa
   tank = "tank", section = "tank", paths = "tank", huygens = "tank", surface = "tank",
   resonator = "modes", mode = "modes", overtones = "modes",
   spectrum = "signals", samples = "signals", scope = "signals", moire = "moire",
-  task = "worksheet", solution = "worksheet", sheet = "worksheet", paper = "worksheet", table = "worksheet", match = "worksheet" }
+  task = "worksheet", solution = "worksheet", sheet = "worksheet", paper = "worksheet", table = "worksheet", match = "worksheet",
+  poincare = "chaos", bifurcation = "chaos", separation = "chaos", bent = "chaos",
+  hearing = "acoustics", levels = "acoustics", kundt = "acoustics", beatzones = "acoustics", sound = "acoustics",
+  sphere = "space", inverse = "space", water = "space", block = "space", earth = "space", traveltimes = "space",
+  seismogram = "space", data = "data", residuals = "data" }
 function T.run(q)
   out = D.output("wv")
   q.args, q.defs = q.args or {}, q.defs or {}

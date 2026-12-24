@@ -46,6 +46,7 @@ local function damping(m, w0)
 end
 
 local make = {}
+T.oscillators = make           -- weitere Arten: Bibliothek chaos
 local function single(m, pendulum)
   local sc = pendulum and 180 / pi or 1
   local mass, k, L, g = quantity(m.mass, 1), quantity(m.stiffness), quantity(m.length, 1), quantity(m.gravity, 9.81)
@@ -128,13 +129,15 @@ function make.pendulum(m) return single(m, true) end
 function make.custom(m)
   local F = R.fun(m.acceleration or "-x", "x,v,t")
   local w = frequency(m)
+  local wd = quantity(m["drive frequency"])       -- fuer den Poincare-Schnitt (Bibliothek chaos)
+  wd = wd and 2 * pi * wd
   local h = quantity(m.step, 0.01)
   local function build(a, b)
     local s = S.numeric(F, a, b, h)
     s.w = w
     local o = object(s, 1, 12 * h)
     o.A = abs(a)
-    o.osc = { type = "spring", s = s, x = s.x, v = s.v, sc = 1, w0 = w or 1, d = 0, D = 0, acc = F, remake = build }
+    o.osc = { type = "spring", s = s, x = s.x, v = s.v, sc = 1, w0 = w or 1, d = 0, D = 0, wd = wd, acc = F, remake = build }
     return o
   end
   return build(quantity(m.amplitude, 1), quantity(m.velocity, 0))
@@ -299,6 +302,9 @@ function cmd.oscillator(q)
   local m, rest = D.split(q.opts, K_osc)
   local c = o.osc
   if not c then warn("\\waveOscillator braucht einen Schwinger (oscillator=...)") return end
+  if c.draw then return c.draw(q) end
+  if c.type ~= "spring" and c.type ~= "pendulum" and c.type ~= "coupled" then
+    warn("\\waveOscillator: fuer diesen Schwinger gibt es kein Bild") return end
   local z = quantity(m.scale, 1)
   local size = num(m.size, c.type == "pendulum" and 0.36 or c.type == "coupled" and 0.36 or 0.6)
   local center = R.point(m.center) or { 0, 0 }
@@ -549,7 +555,7 @@ function cmd.energy(q)
   local at = c.energyat or function(t) return c.energy(c.x(t), c.v(t)) end
   local k0, p0 = at(0)
   local E0 = k0 + p0
-  local z = num(m.scale, 1) / ((m.absolute or E0 == 0) and 1 or E0)
+  local z = num(m.scale, 1) / ((m.absolute or E0 <= 0) and 1 or E0)
   local on = function(k) return K.bool(m[k], true) end
   local lab = K.bool(m.labels, true)
   if (m.versus or q.versus) ~= "time" then       -- Potentialtopf

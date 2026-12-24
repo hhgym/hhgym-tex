@@ -366,7 +366,7 @@ start & \de{die Quellen beginnen erst zur Zeit 0}\en{the sources start at time 0
 slit width & \de{Spaltbreite (Vorgabe $0{,}5\lambda$, beim Einzelspalt $2\lambda$)}\en{slit width (default $0.5\lambda$, for a single slit $2\lambda$)}\\
 openings & \de{statt \texttt{slits}: Öffnungen als Bereiche, etwa \texttt{\{-2:-1, 0:3\}}}\en{instead of \texttt{slits}: openings as ranges, such as \texttt{\{-2:-1, 0:3\}}}\\
 second speed, second wavelength & \de{Geschwindigkeit (Vorgabe $0{,}6c$) oder Wellenlänge hinter der Grenze}\en{speed (default $0.6c$) or wavelength behind the boundary}\\
-reflected & \de{reflektierte Welle an der Grenze mitrechnen}\en{include the wave reflected at the boundary}\\
+reflected & \de{reflektierte Welle an der Grenze oder vor der Wand mitrechnen}\en{include the wave reflected at the boundary or in front of the wall}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -596,6 +596,96 @@ top, wavelets already spread at the bottom.}
 \end{tikzpicture}
 \end{tkzexample}
 
+\subsection{\de{Wände mit Reflexion und beliebige Becken}\en{Walls with reflection, and arbitrary basins}}\label{sec:basin}
+\de{Ohne weitere Angabe endet die einlaufende Welle an einer Wand mit Spalten. Mit
+\texttt{reflected} rechnet das Paket die zurückgeworfene Welle mit: Vor der Wand
+entsteht eine stehende Welle. Bei senkrechtem Einfall ist sie zur Zeit~0 gerade
+überall in der Ruhelage; deshalb zeigt das Beispiel \texttt{time=0.25T}.}
+\en{By default the incoming wave simply ends at a wall with slits. With
+\texttt{reflected} the package includes the wave thrown back: a standing wave forms in
+front of the wall. For normal incidence it passes through its rest position everywhere at
+time~0; the example therefore uses \texttt{time=0.25T}.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \waveTank[display=snapshot, time=0.25T, x domain=-5:6]
+    {slits=2, spacing=3, reflected}
+  \begin{scope}[shift={(12,0)}]
+    \waveTank[display=intensity, x domain=-5:6]
+      {slits=2, spacing=3, reflected, incidence=20}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Für Hindernisse, Beckenränder und ungleich tiefes Wasser gibt es \texttt{basin}.
+Hier löst das Paket die Wellengleichung auf einem Gitter. Die Wellen kommen von
+\texttt{sources} oder als ebene Welle von links (\texttt{plane}); an offenen Rändern
+laufen sie ungehindert hinaus.}
+\en{For obstacles, basin walls and water of varying depth there is \texttt{basin}. Here
+the package solves the wave equation on a grid. The waves come from \texttt{sources} or
+as a plane wave from the left (\texttt{plane}); at open edges they leave undisturbed.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+basin & \de{Becken \texttt{\{x1:x2, y1:y2\}}}\en{basin \texttt{\{x1:x2, y1:y2\}}}\\
+obstacles & \de{Hindernisse: \texttt{rect (x,y)(x,y)}, \texttt{circle (x,y) r}, \texttt{polygon (x,y)(x,y)\dots}, \texttt{line (x,y)(x,y) Dicke}}\en{obstacles: \texttt{rect (x,y)(x,y)}, \texttt{circle (x,y) r}, \texttt{polygon (x,y)(x,y)\dots}, \texttt{line (x,y)(x,y) thickness}}\\
+walls & \de{feste Ränder: Liste aus \texttt{left}, \texttt{right}, \texttt{bottom}, \texttt{top} oder \texttt{all}}\en{solid edges: list of \texttt{left}, \texttt{right}, \texttt{bottom}, \texttt{top} or \texttt{all}}\\
+depth & \de{Wassertiefe als Term in \texttt{x} und \texttt{y}, bezogen auf tiefes Wasser (1); 0 und kleiner ist Land}\en{depth of the water as an expression in \texttt{x} and \texttt{y}, relative to deep water (1); 0 and less is land}\\
+slits, openings & \de{Wand mit Spalten bei $x=0$ im Becken}\en{wall with slits at $x=0$ inside the basin}\\
+plane & \de{Richtung der ebenen Welle, $-80$ bis 80 Grad}\en{direction of the plane wave, $-80$ to 80 degrees}\\
+damping & \de{Dämpfung im ganzen Becken}\en{damping in the whole basin}\\
+start, pulse & \de{Wellen beginnen erst zur Zeit 0; ein einzelner Stoß (nur \texttt{display=snapshot})}\en{waves start at time 0; a single pulse (\texttt{display=snapshot} only)}\\
+points & \de{Gitterpunkte je Wellenlänge}\en{grid points per wavelength}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{\cs{waveTank} kennt bei Becken zusätzlich \texttt{rays=}\textit{Zahl} (Strahlen der
+ebenen Welle) und \texttt{depth lines=\{0.25,0.5\}} (Linien gleicher Tiefe).}
+\en{For basins \cs{waveTank} also knows \texttt{rays=}\textit{number} (rays of the plane
+wave) and \texttt{depth lines=\{0.25,0.5\}} (lines of equal depth).}
+
+\de{Eine Säule wirft Schatten, hinter einer Mauer laufen die Wellen um die Kante:}
+\en{A pillar casts a shadow; behind a wall the waves bend round the edge:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \waveTank[display=snapshot]
+    {basin={-4:6,-4:4}, obstacles={circle (0,0) 1.2}}
+  \begin{scope}[shift={(11,0)}]
+    \waveTank[display=intensity]
+      {basin={-4:6,-4:4}, obstacles={rect (-0.1,0)(0.1,4)}}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Vor einem Strand wird das Wasser flacher und die Welle langsamer. Schräg einlaufende
+Wellen drehen sich deshalb zum Ufer hin. Rechts umlaufen Wellen eine Insel:}
+\en{Towards a beach the water becomes shallower and the wave slower. Waves arriving
+obliquely therefore turn towards the shore. On the right, waves run round an island:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.62]
+  \waveTank[display=snapshot, rays=6, depth lines={0.25,0.5,0.75}]
+    {basin={-3:6,-4:4}, wavelength=1.3, plane=35,
+     depth={x<0 and 1 or 1-x/5.5}}
+  \begin{scope}[shift={(10,0)}]
+    \waveTank[display=snapshot]
+      {basin={-3:6,-4:4}, wavelength=1.3,
+       depth={min(1, (x-2)^2/9+y^2/9-0.05)}}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Ein Stoß in einem geschlossenen Becken zu drei Zeiten:}
+\en{A pulse in a closed basin at three instants:}
+\begin{tkzexample}[]
+\wavedef{P}{basin={0:8,0:5}, walls=all, sources={(2,2)}, pulse,
+  obstacles={line (5,0)(5,3)}}
+\begin{tikzpicture}[scale=0.52]
+  \foreach \t [count=\i from 0] in {2,5,8} {%
+    \begin{scope}[shift={(8.8*\i,0)}]
+      \waveTank[display=snapshot, time=\t]{P}
+    \end{scope}}
+\end{tikzpicture}
+\end{tkzexample}
+
 \subsection{\de{Werte von Wellenfeldern}\en{Values of wave fields}}
 \de{\cs{waveValue} kennt hier zusätzlich:}
 \en{\cs{waveValue} also knows:}
@@ -607,6 +697,7 @@ amplitude at (x,y), intensity at (x,y) & \de{Amplitude und ihr Quadrat}\en{ampli
 path difference at (x,y) & \de{Gangunterschied zweier Quellen}\en{path difference of two sources}\\
 maximum \textrm{\textit{n}}, minimum \textrm{\textit{n}} & \de{Richtung in großer Entfernung (Grad)}\en{direction at a large distance (degrees)}\\
 slit minimum \textrm{\textit{n}} & \de{Minimum des Einzelspalts (Grad)}\en{minimum of the single slit (degrees)}\\
+depth at (x,y), speed at (x,y), wavelength at (x,y) & \de{im Becken, siehe Abschnitt~\ref{sec:basin}}\en{in a basin, see section~\ref{sec:basin}}\\
 nodal lines & \de{Zahl der Linien der Auslöschung}\en{number of lines of destructive interference}\\
 refraction angle, critical angle, second wavelength & \de{Brechung}\en{refraction}\\
 reflection factor, transmission factor & \de{Amplituden mit \texttt{reflected}}\en{amplitudes with \texttt{reflected}}\\
@@ -1267,6 +1358,7 @@ the single ones, and \texttt{wave moire sheet}, \texttt{wave moire fringe} and
 \end{tikzpicture}
 \end{tkzexample}
 
+\input{tikz-waves-doc-more}
 %======================================================================
 \section{\de{Bibliothek worksheet: Arbeitsblätter}\en{Library worksheet: worksheets}}\label{sec:worksheet}
 \subsection{\de{Lösungen ein- und ausblenden}\en{Showing and hiding solutions}}

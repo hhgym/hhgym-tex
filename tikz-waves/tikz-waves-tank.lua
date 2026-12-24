@@ -1,7 +1,8 @@
 -- tikz-waves-tank.lua -- Bibliothek tank: Wellenwanne (Wellen in der Ebene)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Beschreibungen (T.kinds): sources, plane, slits/openings, incidence (Brechung), moving.
+-- Beschreibungen (T.kinds): sources, plane, slits/openings, incidence (Brechung), moving,
+--   basin (Becken mit Hindernissen und Tiefen, Differenzenverfahren aus hhgym-basin.lua).
 -- Ein Wellenfeld o hat zusaetzlich zu den Eintraegen einer Welle
 --   o.field(x,y,t)  Auslenkung;  o.U(x,y) -> re, im (ohne Zeitfaktor; nil bei bewegter Quelle)
 --   o.src           Quellen {x, y, A, phi, decay};  o.box  Vorgabe fuer den Ausschnitt
@@ -14,7 +15,8 @@ local max, min, floor, ceil, huge = math.max, math.min, math.floor, math.ceil, m
 local sty, timeof = T.sty, T.timeof
 
 for key in pairs(D.set("sources;spacing;phases;amplitudes;decay;plane;slits;slit width;openings;incidence;" ..
-  "second speed;second wavelength;reflected;moving;position")) do T.known[key] = true end
+  "second speed;second wavelength;reflected;moving;position;" ..
+  "basin;obstacles;walls;points")) do T.known[key] = true end
 
 ------------------------------------------------------------------------
 -- 1. Wellenfelder
@@ -180,7 +182,20 @@ local function slits(m)
     if abs(q[2]) < 50 * lam and abs(q[1]) < 50 * lam then reach = max(reach, abs(q[1]), abs(q[2])) end
   end
   o.box = { -2 * lam, 6 * lam, min(-3 * lam, -reach - lam), max(3 * lam, reach + lam) }
-  o.U = W.apertures({ openings = L, k = o.k, A = o.A, phi = o.phi, alpha = o.alpha })
+  o.behind = W.apertures({ openings = L, k = o.k, A = o.A, phi = o.phi, alpha = o.alpha })
+  o.U, o.reflected = o.behind, m.reflected and K.bool(m.reflected, true)
+  if o.reflected then
+    -- schallharte Wand: einlaufende und gespiegelte Welle, vermindert um das gespiegelte
+    -- Beugungsfeld; so sind Hoehe und Stroemung in den Oeffnungen stetig
+    function o.before(x, y, re, im)
+      local kx, p = o.k * cos(o.alpha) * x, o.k * sin(o.alpha) * y + o.phi
+      return 2 * o.A * cos(kx) * cos(p) - re, 2 * o.A * cos(kx) * sin(p) - im
+    end
+    function o.U(x, y)
+      if x >= 0 then return o.behind(x, y) end
+      return o.before(x, y, o.behind(-x, y))
+    end
+  end
   setvalues(o, function(key)
     local n = key:match("^slit minimum (%d+)$")
     if n then
@@ -213,6 +228,168 @@ function T.kinds.incidence(m)
     if key == "transmission factor" then return I.t end
   end)
   return finish(o)
+end
+
+-- Hindernisse "rect (x1,y1)(x2,y2), circle (x,y) r, polygon (..)(..)(..), line (..)(..) breite"
+local function obstacles(v, lam)
+  local L = {}
+  local thin = 0.1 * lam            -- duenner loest das Raster nicht auf
+  for name, a in K.stripbraces(tostring(v)):gmatch("(%a+)([^%a]+)") do
+    local P = R.points(a, quantity)
+    local r = K.eval((a:gsub("%b()", ""):gsub("[,%s]+$", "")))
+    if name == "rect" and #P >= 2 then
+      local p, q = P[1], P[2]
+      local u, w = { min(p[1], q[1]), min(p[2], q[2]) }, { max(p[1], q[1]), max(p[2], q[2]) }
+      for i = 1, 2 do local d = (thin - w[i] + u[i]) / 2 if d > 0 then u[i], w[i] = u[i] - d, w[i] + d end end
+      L[#L + 1] = { pts = { u, { w[1], u[2] }, w, { u[1], w[2] } },
+        inside = function(x, y) return x >= u[1] and x <= w[1] and y >= u[2] and y <= w[2] end }
+    elseif name == "circle" and #P >= 1 then
+      local p, rad = P[1], r or lam / 2
+      L[#L + 1] = { circle = { p[1], p[2], rad }, inside = function(x, y) return (x - p[1]) ^ 2 + (y - p[2]) ^ 2 <= rad * rad end }
+    elseif name == "line" and #P >= 2 then
+      for i = 1, #P - 1 do
+        local p, q, d = P[i], P[i + 1], max(thin, r or 0.15 * lam) / 2
+        local ux, uy = q[1] - p[1], q[2] - p[2]
+        local len = max(1e-9, sqrt(ux * ux + uy * uy))
+        ux, uy = ux / len, uy / len
+        L[#L + 1] = { pts = { { p[1] - d * uy, p[2] + d * ux }, { q[1] - d * uy, q[2] + d * ux }, { q[1] + d * uy, q[2] - d * ux },
+            { p[1] + d * uy, p[2] - d * ux } }, inside = function(x, y)
+          local s, t = (x - p[1]) * ux + (y - p[2]) * uy, (y - p[2]) * ux - (x - p[1]) * uy
+          return s >= 0 and s <= len and abs(t) <= d
+        end }
+      end
+    elseif name == "polygon" and #P >= 3 then
+      L[#L + 1] = { pts = P, inside = function(x, y)
+        local c, j = false, #P
+        for i = 1, #P do
+          local p, q = P[i], P[j]
+          if (p[2] > y) ~= (q[2] > y) and x < (q[1] - p[1]) * (y - p[2]) / (q[2] - p[2]) + p[1] then c = not c end
+          j = i
+        end
+        return c
+      end }
+    else warn("obstacles: '" .. name .. "' nicht lesbar (rect, circle, polygon, line)") end
+  end
+  return L
+end
+
+function T.kinds.basin(m)
+  local z = {}
+  for k, v in pairs(m) do z[k] = v end
+  z.start, z.basin = nil, nil
+  local slitted = m.slits or m.openings
+  local s = slitted and slits(z) or (m.sources or m.position) and sources(z)
+  local o = base(m, "basin")
+  local L = type(m.basin) == "string" and K.splittop(K.stripbraces(m.basin)) or {}
+  local a, b = R.range(L[1], quantity)
+  local c, d = R.range(L[2], quantity)
+  o.box = { a or o.box[1], b or o.box[2], c or o.box[3], d or o.box[4] }
+  o.obstacles = m.obstacles and obstacles(m.obstacles, o.lam) or {}
+  if slitted then                     -- Wand x = 0 mit Oeffnungen
+    local h, y = 0.075 * o.lam, o.box[4]
+    for i = 1, #s.openings + 1 do
+      local p = s.openings[i]
+      local e = p and min(o.box[4], p[2]) or o.box[3]
+      if y - e > 1e-9 then
+        local y2, y1 = y, e
+        if y2 == o.box[4] then y2 = y2 + 1e-6 end
+        o.obstacles[#o.obstacles + 1] = { wall = true, pts = { { -h, y1 }, { h, y1 }, { h, y }, { -h, y } },
+          inside = function(u, v) return abs(u) <= h and v >= y1 and v <= y2 end }
+      end
+      y = p and p[1] or y
+    end
+    o.spacing, o.slitwidth, o.openings = s.spacing, s.slitwidth, s.openings
+  end
+  if not slitted and s then o.src, o.spacing = s.src, s.spacing end
+  if o.src then
+    for i = #o.src, 1, -1 do
+      local p = o.src[i]
+      if p.x <= o.box[1] or p.x >= o.box[2] or p.y <= o.box[3] or p.y >= o.box[4] then
+        warn("Quelle " .. i .. " liegt ausserhalb des Beckens") table.remove(o.src, i) end
+    end
+  end
+  local sides = { left = 1, right = 2, bottom = 3, top = 4 }
+  local edges, closed = { "open", "open", "open", "open" }, 0
+  if m.walls then
+    for _, w in ipairs(m.walls == true and { "all" } or K.splittop(K.stripbraces(m.walls))) do
+      w = K.trim(w)
+      if sides[w] then edges[sides[w]] = "wall" elseif w == "all" then edges = { "wall", "wall", "wall", "wall" }
+      elseif w ~= "none" then warn("walls=" .. w .. " unbekannt (left, right, bottom, top, all)") end
+    end
+  end
+  for i = 1, 4 do if edges[i] == "wall" then closed = closed + 1 end end
+  o.edges = edges
+  local plane
+  if not o.src then
+    local al = R.list(m.plane == true and "0" or m.plane or m.incidence or "0")[1] or 0
+    if abs(al) > 80 then warn("Becken: die ebene Welle laeuft von links ein, plane zwischen -80 und 80") al = max(-80, min(80, al)) end
+    if edges[1] == "wall" then warn("Becken: eine ebene Welle braucht einen offenen linken Rand") edges[1] = "open" end
+    plane = { dir = math.rad(al), A = o.A, phi = o.phi }
+    o.alpha, o.plane = plane.dir, true
+  end
+  local depth = m.depth and R.fun(m.depth, "x,y")
+  o.depth = depth
+  -- ringsum geschlossen: etwas Reibung, damit sich ein Endzustand einstellt
+  local loss = m.damping and quantity(m.damping, 0) or closed == 4 and 0.06 / o.lam or 0
+  local obs = o.obstacles
+  local transient = (m.start or m.pulse) and o.src and true
+  if (m.start or m.pulse) and not o.src then warn("Becken: start und pulse brauchen Quellen") end
+  local B = require("hhgym-basin")
+  local key = { fmt(o.lam, 9), fmt(o.c, 9), fmt(o.A, 9), fmt(o.phi, 9), tostring(m.obstacles), tostring(m.depth), fmt(loss, 9),
+    tostring(transient), tostring(m.pulse), fmt(num(m.points, 12)), table.concat(edges, ","), tostring(plane and plane.dir) }
+  for _, v in ipairs(o.box) do key[#key + 1] = fmt(v, 9) end
+  for _, p in ipairs(o.src or {}) do key[#key + 1] = ("%.9g,%.9g,%.9g,%.9g"):format(p.x, p.y, p.A, p.phi) end
+  for _, p in ipairs(o.openings or {}) do key[#key + 1] = ("%.9g,%.9g"):format(p[1], p[2]) end
+  key = table.concat(key, ";")
+  B.kept = B.kept or {}               -- mehrere Bilder desselben Beckens im selben Lauf
+  local function solution()
+    if B.kept[key] == nil then
+      local r, err = B.solve({ box = o.box, lam = o.lam, c = o.c, sources = o.src, plane = plane, edges = edges,
+        medium = depth, loss = loss * o.c, start = transient, pulse = m.pulse and true, points = num(m.points, 12),
+        solid = #obs > 0 and function(x, y)
+          for _, p in ipairs(obs) do if p.inside(x, y) then return true end end
+          return false
+        end or nil })
+      if not r then warn(err) elseif r.info.change and r.info.change > 0.03 and closed < 4 then
+        warn("Becken: noch nicht ganz eingeschwungen (Aenderung " .. fmt(100 * r.info.change, 1) .. " % je Periode)") end
+      B.kept[key] = r or false
+    end
+    return B.kept[key]
+  end
+  if transient then
+    o.started = true
+    local last, f
+    function o.field(x, y, t)
+      if t ~= last then
+        local r = solution()
+        last, f = t, r and r.at(t) or function() return 0 end
+      end
+      return f(x, y)
+    end
+    finish(o)
+  else
+    local U
+    function o.U(x, y)
+      if not U then local r = solution() U = r and r.U or function() return 0, 0 end end
+      return U(x, y)
+    end
+    finish(o)
+  end
+  if depth then      -- trockenes Land bleibt durchsichtig
+    for i = 0, 40 do for j = 0, 40 do
+      if depth(o.box[1] + (o.box[2] - o.box[1]) * i / 40, o.box[3] + (o.box[4] - o.box[3]) * j / 40) <= 0 then
+        o.inside = function(x, y) return depth(x, y) > 0 end
+      end
+    end end
+  end
+  setvalues(o, function(key2, p)
+    if p and depth then
+      local r = max(0, depth(p[1], p[2]))
+      if key2 == "depth" then return r elseif key2 == "speed" then return o.c * sqrt(r)
+      elseif key2 == "wavelength" then return o.lam * sqrt(r) end
+    end
+  end)
+  return o
 end
 
 function T.kinds.moving(m)
@@ -313,18 +490,20 @@ end
 -- Beugungsfeld auf einem Gitter mit 16 Punkten je Wellenlaenge, dazwischen bilinear
 local function smooth(o, B)
   local x0, h = 0, o.lam / 16
-  local nx, ny = ceil(max(0, B[2]) / h) + 1, ceil((B[4] - B[3]) / h) + 1
+  local nx, ny = ceil(max(0, B[2], o.reflected and -B[1] or 0) / h) + 1, ceil((B[4] - B[3]) / h) + 1
   local G = {}
   local function at(i, j)
     local key = j * (nx + 1) + i
     local g = G[key]
     if not g then
-      g = { o.U(x0 + i * h, B[3] + j * h) }
+      g = { o.behind(x0 + i * h, B[3] + j * h) }
       G[key] = g
     end
     return g
   end
-  return function(x, y)
+  local f
+  function f(x, y)
+    if x < 0 and o.reflected then return o.before(x, y, f(-x, y)) end
     if x < 0 or (nx + 1) * (ny + 1) > 1e6 then return o.U(x, y) end
     local u, v = x / h, (y - B[3]) / h
     local i, j = floor(u), floor(v)
@@ -333,6 +512,7 @@ local function smooth(o, B)
     local p, q, r, s = (1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v
     return p * a[1] + q * b[1] + r * c[1] + s * d[1], p * a[2] + q * b[2] + r * c[2] + s * d[2]
   end
+  return f
 end
 
 -- Farbbild (PNG); Helligkeit nach dem 98-%-Wert, damit Spitzen an den Quellen nicht stoeren
@@ -353,7 +533,7 @@ local function image(q, o, m, B, what, t)
       local z = (not o.inside or o.inside(x, y)) and f(x, y) or 0
       v[#v + 1] = z
       -- hinter einer Wand richtet sich die Helligkeit nach dem gebeugten Feld
-      if not (o.wall and what == "intensity" and B[1] + (i - 0.5) * h < 0.5 * o.lam) then s[#s + 1] = abs(z) end
+      if not (o.wall and what == "intensity" and not o.reflected and B[1] + (i - 0.5) * h < 0.5 * o.lam) then s[#s + 1] = abs(z) end
     end
   end
   table.sort(s)
@@ -441,13 +621,23 @@ local function fronts(o, m, B, t)
       end
     end)
   end
-  if o.fieldkind == "sources" then
+  if o.fieldkind == "basin" then
+    if o.U then clipped(B, function() crestlines(o, m, B, t) end)
+    else warn("Becken mit start oder pulse: display=snapshot benutzen") end
+  elseif o.fieldkind == "sources" then
     if m.fronts == "field" and not o.started then clipped(B, function() crestlines(o, m, B, t) end) else rings(o.src, B) end
   elseif o.fieldkind == "plane" then
     clipped(B, function() for _, p in ipairs(o.planes) do planefronts(m, B, o.k, p.dir, p.phi, wt) end end)
   elseif o.fieldkind == "slits" then
     local L, Z = { B[1], min(0, B[2]), B[3], B[4] }, { max(0, B[1]), B[2], B[3], B[4] }
-    clipped(L, function() planefronts(m, L, o.k, o.alpha, o.phi, wt) end)
+    clipped(L, function()
+      planefronts(m, L, o.k, o.alpha, o.phi, wt)
+      if o.reflected then
+        T.out:open("wave reflected fronts")
+        planefronts(m, L, o.k, pi - o.alpha, o.phi, wt)
+        T.out:close()
+      end
+    end)
     local small = true
     for _, q in ipairs(o.openings) do if q[2] - q[1] > 1.01 * o.lam then small = false end end
     if m.fronts == "sources" or small and m.fronts ~= "field" then
@@ -638,7 +828,48 @@ end
 local function show(o, m, B, t)
   if o.wall then wall(o, m, B) end
   if o.fieldkind == "interface" and B[1] < 0 and B[2] > 0 then T.out:line("wave interface", { 0, B[3] }, { 0, B[4] }) end
-  if o.fieldkind == "sources" and K.bool(m.marks, true) then
+  if o.fieldkind == "basin" then
+    clipped(B, function()
+      if o.depth then
+        local function lines(style, d)
+          for _, l in ipairs(D.contour(function(x, y) return o.depth(x, y) - d end, B[1], B[2], B[3], B[4], 120, 90)) do
+            T.out:poly(style, l, l.closed)
+          end
+        end
+        for _, d in ipairs(R.list(m["depth lines"])) do lines("wave depth line", d) end
+        if o.inside then lines("wave shore", 1e-6) end
+      end
+      if m.rays then
+        if not o.plane then warn("rays braucht im Becken eine ebene Welle") else
+          local n = max(1, floor(num(m.rays, 7)))
+          local function c(x, y) return o.c * sqrt(max(0.0025, o.depth and o.depth(x, y) or 1)) end
+          for i = 1, n do
+            local y = B[3] + (B[4] - B[3]) * (i - 0.5) / n
+            local L = {}
+            for _, p in ipairs(W.trace(c, B[1], y, o.alpha, 3 * (B[2] - B[1]) / o.c, 600)) do
+              local x, v = p[1] or p.x, p[2] or p.y
+              if x < B[1] - 1e-6 or x > B[2] or v < B[3] or v > B[4] or o.depth and o.depth(x, v) <= 0.0025 then break end
+              local hit
+              for _, q in ipairs(o.obstacles) do hit = hit or q.inside(x, v) end
+              if hit then break end
+              L[#L + 1] = { x, v }
+            end
+            if #L > 1 then T.out:poly("wave ray", L) end
+          end
+        end
+      end
+      for _, p in ipairs(o.obstacles) do
+        if p.circle then circle("wave barrier", table.unpack(p.circle)) else T.out:poly("wave barrier", p.pts, true) end
+      end
+    end)
+    for i, e in ipairs(o.edges) do
+      if e == "wall" then
+        local x1, x2, y1, y2 = table.unpack(o.box)
+        T.out:line("wave basin wall", { i == 2 and x2 or x1, i == 4 and y2 or y1 }, { i == 1 and x1 or x2, i == 3 and y1 or y2 })
+      end
+    end
+  end
+  if o.src and (o.fieldkind == "sources" or o.fieldkind == "basin") and K.bool(m.marks, true) then
     for i, s in ipairs(o.src) do
       if s.x >= B[1] and s.x <= B[2] and s.y >= B[3] and s.y <= B[4] then
         T.out:node("wave dot,wave source", { s.x, s.y })
@@ -669,7 +900,7 @@ end
 T.tank = { image = image, boxof = boxof, colors = colors, setvalues = setvalues, clipped = clipped, pt = pt }
 
 local K_tank = D.set("time;x domain;y domain;display;samples;contrast;troughs;fronts;nodal lines;antinodal lines;" ..
-  "labels;marks;velocity;centers;cone;rays;wall;frame;section at;section quantity;section height;solution;tank colors;bw")
+  "labels;marks;velocity;centers;cone;rays;depth lines;wall;frame;section at;section quantity;section height;solution;tank colors;bw")
 function cmd.tank(q)
   local o = fieldof(q)
   if not o then return end
@@ -693,7 +924,7 @@ function cmd.tank(q)
   end
   if m["nodal lines"] or m["antinodal lines"] then nodal(o, m, B) end
   show(o, m, B, t)
-  if m.rays then if o.fieldkind == "interface" then rays(o, m, B) else warn("rays gibt es nur bei der Brechung") end end
+  if m.rays then if o.fieldkind == "interface" then rays(o, m, B) elseif o.fieldkind ~= "basin" then warn("rays gibt es nur bei der Brechung und im Becken") end end
   if K.bool(m.frame, true) then T.out:rect(sty("wave tank frame", rest), B[1], B[3], B[2], B[4]) end
   if d.section then
     local at = quantity(m["section at"], B[2])

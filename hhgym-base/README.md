@@ -44,6 +44,10 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-oscillation.lua` | Schwingungen: gedämpfter und angetriebener Federschwinger (geschlossen), trockene Reibung, Fadenpendel mit beliebiger Auslenkung (Runge-Kutta, genaue Periode über K), eigene Bewegungsgleichung, Resonanz und Phasenverzögerung, gekoppelte Schwinger mit Eigenschwingungen; genutzt von tikz-waves |
 | `hhgym-modes.lua` | Eigenschwingungen: Biegestab mit freien, eingespannten und gestützten Enden, runde Membran, runde Platte mit drei Randarten, freie Rechteckplatte (Ritz-Verfahren), modifizierte Bessel-Funktion I beliebiger Ordnung; genutzt von tikz-waves |
 | `hhgym-signals.lua` | Signale: Fourier-Reihen, Linienspektren, diskrete Fourier-Transformation, Spektren von AM und FM, Hüllkurvendetektor, RC-Tiefpass, Quantisierung, Aliasing, Rekonstruktion; genutzt von tikz-waves |
+| `hhgym-basin.lua` | Wellengleichung auf einem Gitter (finite Differenzen): Becken mit Hindernissen, festen und offenen Rändern, ortsabhängiger Tiefe |
+| `hhgym-chaos.lua` | Nichtlineare Schwinger: Duffing, Doppelpendel, Poincaré-Schnitte, Lyapunow-Exponent, Resonanzkurve |
+| `hhgym-acoustics.lua` | Schallpegel, Kurven gleicher Lautstärke (ISO 226:2003), Hörschwelle, Frequenzgruppe, WAV-Dateien |
+| `hhgym-seismic.lua` | Erdbebenwellen: Geschwindigkeiten nach PREM, Strahlen und Laufzeiten von P, S, PcP, ScS, PKP, PKIKP, SKS |
 | `hhgym-expr.lua` | Ausdrücke für Mengen und Aussagen: in LaTeX, Wörtern oder Zeichen lesen (auch NAND, NOR, XNOR und `AB` für „A und B“), Wahrheitswerte für alle Grundbereiche, mit wählbaren Zeichen setzen; genutzt von tikz-sets und tikz-logic |
 | `hhgym-sets.lua` | Mengen: unvollständige Anzahlen ergänzen und Widersprüche finden, Elemente einsortieren (Ausdrücke aus `hhgym-expr.lua`); genutzt von tikz-sets |
 | `hhgym-relations.lua` | Relationen aus Paaren oder Regeln lesen, Eigenschaften, Hüllen, Äquivalenzklassen, Abbildungen (injektiv, surjektiv), Verkettung, Hasse-Diagramm; Intervalle lesen und nach Mengenausdrücken verknüpfen; genutzt von tikz-sets |
