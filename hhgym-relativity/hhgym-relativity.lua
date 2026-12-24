@@ -17,7 +17,8 @@
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
-local R = require("hhgym-base-relativity")
+local LR = require("hhgym-base-relativity")
+local R = LR                                 -- newscene waehlt LR oder LR.galilei
 local I = D.reader("hhgym-relativity")
 local warn, num, trim = I.warn, I.num, K.trim
 local sqrt, abs, floor, max, min, huge = math.sqrt, math.abs, math.floor, math.max, math.min, math.huge
@@ -77,6 +78,11 @@ local function newscene(sc, flags)
   local W = { m = m, flags = flags or {}, frames = {}, order = {}, pts = {}, lines = {}, rods = {} }
   W.lang = W.flags.lang or "de"
   W.c = num(m.c, 1)
+  local law = str(m.transformation, "lorentz")
+  if law ~= "lorentz" and law ~= "galilei" then warn("transformation: lorentz oder galilei, nicht '" .. law .. "'") end
+  W.galilei = law == "galilei"
+  R = W.galilei and LR.galilei or LR
+  T.R = R
   local spec = str(m.frames)
   if not spec then spec = m.v and "S,S'={v=" .. str(m.v) .. "}" or "S" end
   for i, it in ipairs(K.parse(spec).order) do
@@ -97,6 +103,19 @@ local function newscene(sc, flags)
   end
   W.ref = W.order[1]
   W.rest = W.frames[str(m.rest, W.ref.name)]
+  local mid = str(m.rest, ""):match("^loedel(.*)$")
+  if not W.rest and mid then                 -- Loedel: das System in der Mitte zwischen zweien
+    local n = {}
+    for _, q in ipairs(K.splittop((mid:gsub("^%s*:", "")))) do if trim(q) ~= "" then n[#n + 1] = trim(q) end end
+    local A, B = W.frames[n[1] or W.ref.name], n[2] and W.frames[n[2]] or not n[2] and W.order[2]
+    if W.galilei then warn("Loedel-Diagramm gibt es nur mit der Lorentz-Transformation")
+    elseif A and B then
+      local r = (LR.rapidity(A.v) + LR.rapidity(B.v)) / 2
+      W.rest = { v = (math.exp(2 * r) - 1) / (math.exp(2 * r) + 1), x0 = A.x0, t0 = A.t0, name = "", hidden = true }
+      W.loedel = { A, B }
+    else warn("Loedel-Diagramm braucht zwei Systeme") end
+    W.rest = W.rest or W.ref
+  end
   if not W.rest then warn("System '" .. str(m.rest) .. "' unbekannt"); W.rest = W.ref end
   local x1, x2 = I.range(m.x or "-1:5")
   local t1, t2 = I.range(m.t or "-1:5")
@@ -298,7 +317,7 @@ local function dir(a, b) return K.fmt(math.deg(math.atan(b[2] - a[2], b[1] - a[1
 local function sides(W, F)
   local u = R.relative(F.v, W.rest.v)        -- Geschwindigkeit im Bild
   local a = math.deg(math.atan(u))
-  return K.fmt(a - 90, 2), K.fmt(u > 0 and -a or 180 - a, 2), u
+  return K.fmt(W.galilei and (F == W.rest and -90 or 90) or a - 90, 2), K.fmt(u > 0 and -a or 180 - a, 2), u
 end
 local function textat(o, style, p, angle, text)
   o:node(join(style, "anchor=" .. K.fmt((tonumber(angle) + 180) % 360, 2)), p, text)
@@ -392,19 +411,20 @@ function cmd.axes.draw(W, e, m, rest, o)
     local isrest = F == W.rest
     local ax, at, u = sides(W, F)
     if isrest then at = "180" end
-    local units = isrest and { str(sc["x unit"]), str(sc["t unit"]) } or {}
+    local units = (isrest or W.loedel and F == W.loedel[1]) and { str(sc["x unit"]), str(sc["t unit"]) } or {}
     for i = 1, 2 do
-      local r1, r2 = I.range(F.m[i == 1 and "x axis" or "t axis"])
+      local spec = str(F.m[i == 1 and "x axis" or "t axis"])
+      local r1, r2 = I.range(spec)
       local k = i == 2 and W.c or 1
       local function P(z) return R.fromsys(F, i == 1 and { z, 0 } or { 0, z }) end
-      local q = trace(W, o, join("rel axis", F.style, "rel axis tip"),
+      local q = spec ~= "none" and trace(W, o, join("rel axis", F.style, "rel axis tip"),
         { P(r1 and r1 * k or -W.big), P(r2 and r2 * k or W.big) })
       if q then
         local text = i == 1 and F.xl or F.tl
         if units[i] then text = text .. " in " .. units[i] end
         local a, b = q[1], q[#q]
         if i == 2 and F.m.title then text = text .. "\\\\" .. str(F.m.title) end
-        textat(o, join("rel axis label", F.style), b, dir(a, b), text)
+        textat(o, join("rel axis label", F.style), b, W.galilei and i == 1 and not isrest and 90 or dir(a, b), text)
         if s then
           local st = (i == 1 and s.x or s.t)
           local own = str(F.m.ticks)
@@ -418,8 +438,8 @@ function cmd.axes.draw(W, e, m, rest, o)
               if n ~= 0 then
                 local p = disp(W, P(n * st * k))
                 -- Strich in Richtung der anderen Achse
-                local w = i == 1 and { u, 1 } or { 1, u }
-                local l = tick / sqrt(1 + u * u)
+                local w = i == 1 and { u, 1 } or { 1, R.tilt(u) }
+                local l = tick / sqrt(w[1] * w[1] + w[2] * w[2])
                 o:line(join("rel tick", F.style), { p[1] - l * w[1], p[2] - l * w[2] }, { p[1] + l * w[1], p[2] + l * w[2] })
                 if show then textat(o, join("rel tick label", F.style), p, i == 1 and ax or at, number(n * st)) end
               end
@@ -643,12 +663,16 @@ function cmd.cone.draw(W, e, m, rest, o)
   local p, B = disp(W, e.e), W.box
   local part = str(m.part, "both")
   local future, past = part ~= "past", part ~= "future"
+  -- Lichtgeschwindigkeit nach rechts (a) und links (b) im Bild; nach Lorentz immer 1
+  local a, b = R.relative(1, W.rest.v), -R.relative(-1, W.rest.v)
   local function region(s, w)                -- s: Zukunft +1, Vergangenheit -1; w: rechts, links
     local r = rect(B)
     if s then
-      r = halfplane(r, 1, -s, p[1] - s * p[2]); r = halfplane(r, -1, -s, -p[1] - s * p[2])
+      if s < 0 then a, b = -b, -a end
+      r = halfplane(r, 1, -a, p[1] - a * p[2]); r = halfplane(r, -1, -b, -p[1] - b * p[2])
+      if s < 0 then a, b = -b, -a end
     else
-      r = halfplane(r, -w, 1, -w * p[1] + p[2]); r = halfplane(r, -w, -1, -w * p[1] - p[2])
+      r = halfplane(r, -w, a * w, -w * p[1] + a * w * p[2]); r = halfplane(r, -w, -b * w, -w * p[1] - b * w * p[2])
     end
     return r
   end
@@ -659,8 +683,9 @@ function cmd.cone.draw(W, e, m, rest, o)
   end
   local L = B[3] - B[1] + B[4] - B[2]
   for _, s in ipairs{ 1, -1 } do
-    for _, z in ipairs(runs(B, { { p[1] - (past and s * L or 0), p[2] - (past and L or 0) },
-        { p[1] + (future and s * L or 0), p[2] + (future and L or 0) } })) do
+    local k = s > 0 and a or -b
+    for _, z in ipairs(runs(B, { { p[1] - (past and k * L or 0), p[2] - (past and L or 0) },
+        { p[1] + (future and k * L or 0), p[2] + (future and L or 0) } })) do
       o:poly(join("rel light", rest), z) end
   end
   if m.labels and K.bool(m.labels, true) then
@@ -690,6 +715,8 @@ function cmd.readoff.draw(W, e, m, rest, o)
   if F == W.rest then at = "180" end
   local same = abs(F.x0 - W.rest.x0) + abs(F.t0 - W.rest.t0) < 1e-9 * (B[3] - B[1])
   local arc = K.bool(m.arc, false) and F ~= W.rest
+  if arc and (W.rest.hidden or W.galilei) then
+    warn("Zirkelbogen nur in Minkowski-Diagrammen mit rechtwinkligem System"); arc = false end
   if arc and not same then warn("Zirkelbogen braucht einen gemeinsamen Ursprung"); arc = false end
   local show = K.bool(m.values, true)
   for i = 1, 2 do
@@ -863,14 +890,14 @@ end
 -- \relCalc: Formeln ohne Diagramm, Geschwindigkeiten als Bruchteil von c
 local calcs = {}
 T.calcs = calcs
-function calcs.gamma(m) return R.gamma(speed(m.v, 0)) end
-function calcs.contraction(m) return 1 / R.gamma(speed(m.v, 0)) end
-function calcs.rapidity(m) return R.rapidity(speed(m.v, 0)) end
-function calcs.doppler(m) return R.doppler(speed(m.v, 0)) end
+function calcs.gamma(m) return LR.gamma(speed(m.v, 0)) end
+function calcs.contraction(m) return 1 / LR.gamma(speed(m.v, 0)) end
+function calcs.rapidity(m) return LR.rapidity(speed(m.v, 0)) end
+function calcs.doppler(m) return LR.doppler(speed(m.v, 0)) end
 function calcs.angle(m) return math.deg(math.atan(speed(m.v, 0))) end
-function calcs.add(m) return R.add(num(m.u, 0), speed(m.v, 0)) end
-calcs["x'"] = function(m) return R.boost({ num(m.x, 0), num(m.t, 0) }, speed(m.v, 0))[1] end
-calcs["t'"] = function(m) return R.boost({ num(m.x, 0), num(m.t, 0) }, speed(m.v, 0))[2] end
+function calcs.add(m) return LR.add(num(m.u, 0), speed(m.v, 0)) end
+calcs["x'"] = function(m) return LR.boost({ num(m.x, 0), num(m.t, 0) }, speed(m.v, 0))[1] end
+calcs["t'"] = function(m) return LR.boost({ num(m.x, 0), num(m.t, 0) }, speed(m.v, 0))[2] end
 function T.calc(what, opts, libs)
   loadlibs(libs)
   local f = calcs[str(what, "")]
@@ -878,10 +905,19 @@ function T.calc(what, opts, libs)
   return out(f(K.parse(opts).map))
 end
 
+-- Fertige Abbildungen: cmd[<name>].scene(m, sc) liefert die Szenenoptionen; die uebrigen
+-- Optionen aus dem Aufruf folgen dahinter und gewinnen
+function T.figure(name, opts, libs)
+  loadlibs(libs)
+  local c = cmd[name]
+  local m, rest = D.split(opts, c.opts)
+  return (join(c.scene(m, K.parse(rest).map), rest):gsub("\n", " "))
+end
+
 -- Ausschnitt fuer \relEcho: Signal zur Eigenzeit send, Antwort der Station
 function T.echowindow(v, send, rest, height)
   v, send, height = speed(v, 0.6), num(send, 1), num(height, 6)
-  local k, g = R.doppler(abs(v)), R.gamma(v)
+  local k, g = LR.doppler(abs(v)), LR.gamma(v)
   local x1, x2, t2
   if rest == "S" then
     t2 = g * k * k * send; x1, x2 = min(0, v * t2), max(0, v * t2)

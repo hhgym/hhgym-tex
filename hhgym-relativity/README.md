@@ -22,6 +22,8 @@ Schnittpunkte und Zahlen an.
 
 ```latex
 \usepackage{hhgym-relativity}
+\usepackage[construction]{hhgym-relativity}   % oder gleich mit Bibliothek
+\usetikzrelativitylibrary{construction}   % oder später in der Präambel
 ```
 
 ```latex
@@ -35,6 +37,12 @@ Schnittpunkte und Zahlen an.
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
 werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 `-shell-escape`.
+
+## Bibliotheken
+
+| Bibliothek | Inhalt |
+|---|---|
+| `construction` | Maßstab und Achsen Schritt für Schritt konstruieren, Eichhyperbeln, Galilei und Lorentz im Vergleich, zwei Koordinatensysteme |
 
 ## Benötigt
 

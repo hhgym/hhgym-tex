@@ -12,6 +12,9 @@
 --   R.tosys(F, e), R.fromsys(F, e)   Grundsystem -> F und zurueck
 --   R.compose(F, v, x0, t0) System, das sich in F mit v bewegt (Ursprung in F-Koordinaten)
 --   R.interval(a, b)        s^2 = dt^2 - dx^2, dazu 'time', 'space' oder 'light'
+--   R.tilt(u)               Steigung der x-Achse eines Systems mit Geschwindigkeit u
+--   R.galilei               dieselben Funktionen fuer die Galilei-Transformation
+--                           (absolute Zeit, Geschwindigkeiten addieren sich)
 local R = {}
 local sqrt, abs, log = math.sqrt, math.abs, math.log
 
@@ -39,5 +42,26 @@ function R.interval(a, b)
   local eps = 1e-9 * (dt * dt + dx * dx)
   return s2, abs(s2) <= eps and "light" or (s2 > 0 and "time" or "space")
 end
+function R.tilt(u) return u end
+
+local G = {}
+R.galilei = G
+function G.gamma() return 1 end
+function G.add(u, v) return u + v end
+function G.relative(u, v) return u - v end
+function G.rapidity(v) return v end
+function G.doppler(v) return 1 + v end        -- Empfaenger bewegt, Sender und Aether ruhen
+function G.boost(e, v) return { e[1] - v * e[2], e[2] } end
+function G.tosys(F, e) return G.boost({ e[1] - F.x0, e[2] - F.t0 }, F.v) end
+function G.fromsys(F, e) return { e[1] + F.v * e[2] + F.x0, e[2] + F.t0 } end
+function G.compose(F, v, x0, t0)
+  local o = G.fromsys(F, { x0 or 0, t0 or 0 })
+  return { v = v + F.v, x0 = o[1], t0 = o[2] }
+end
+function G.interval(a, b)
+  local dt = b[2] - a[2]
+  return dt * dt, "time"
+end
+function G.tilt() return 0 end
 
 return R

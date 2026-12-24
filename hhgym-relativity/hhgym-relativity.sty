@@ -14,7 +14,7 @@
 %% Die Rechnung erledigt hhgym-relativity.lua (Cache \jobname-rl<n>.tex, siehe
 %% hhgym-base) mit hhgym-base-relativity.lua.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-relativity}[2026/12/24 v0.1 Spezielle Relativitaetstheorie mit TikZ]
+\ProvidesPackage{hhgym-relativity}[2026/12/24 v0.2 Spezielle Relativitaetstheorie mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/24]
@@ -69,6 +69,7 @@
   rel compass/.style={draw, line width=0.6pt, dashed, -{Stealth[length=5pt,width=4pt]}},
   rel foot/.style={circle, inner sep=0pt, minimum size=3.4pt, fill=white, draw},
   rel value/.style={font=\small, inner sep=4pt},
+  rel caption/.style={anchor=north, align=center, font=\small, inner sep=6pt},
   % Koerper
   rel rod/.style={draw, line width=2.4pt, line cap=butt},
   rel rod end/.style={},
@@ -87,14 +88,16 @@
 \def\rl@scene{}
 \def\rl@tikz{}
 \def\rl@unit{1}
+\def\rl@caption{}
 \def\rl@addscene#1#2{\protected@edef\rl@scene{\rl@scene,#1={#2}}}
 \def\rl@scenekeys#1{\@for\rl@k:=#1\do{%
   \edef\rl@tmp{\noexpand\pgfqkeys{/rel}{\rl@k/.code={\noexpand\rl@addscene{\rl@k}{####1}}}}\rl@tmp}}
-\rl@scenekeys{frames,v,rest,x,t,c,x unit,t unit,time axis,axes,ticks,tick labels,grid,grid step}
+\rl@scenekeys{frames,v,rest,x,t,c,x unit,t unit,time axis,transformation,axes,ticks,tick labels,grid,grid step}
 \pgfqkeys{/rel}{
   grid/.default=rest,
   unit/.code={\pgfmathparse{#1}\edef\rl@unit{\pgfmathresult}\rl@addscene{unit}{\rl@unit}},
   cache/.is if=rl@cache,
+  caption/.store in=\rl@caption,
   .unknown/.code={%
     \protected@edef\rl@tmp{#1}%
     \ifcsname\pgfkeyscurrentname\endcsname
@@ -118,15 +121,19 @@
 \def\rl@defs{}
 \def\rl@lastscene{}
 \newif\ifrl@ownpic
+\newif\ifrl@inscene
 \newenvironment{spacetimescene}[1][]{%
   \pgfqkeys{/rel}{#1}%
   \edef\rl@tmp{[x=\rl@unit cm,y=\rl@unit cm,\unexpanded\expandafter{\rl@tikz}]}%
   \ifpgfpicture\rl@ownpicfalse\expandafter\scope\rl@tmp
   \else\rl@ownpictrue\expandafter\tikzpicture\rl@tmp\fi
+  \rl@inscenetrue
   \gdef\rl@defs{}\global\let\rl@lastscene\rl@scene
   \rl@do{axes}{rl@axes}{}{}%
   \ignorespaces
 }{%
+  \ifx\rl@caption\@empty\else\ifrl@ownpic
+    \node[rel caption] at (current bounding box.south) {\rl@caption};\fi\fi
   \ifrl@ownpic\endtikzpicture\else\endscope\fi}
 
 %--------------------------------------------------------------------------
@@ -180,6 +187,22 @@
 \rl@new{relCone}{cone}{1}
 \rl@new{relReadoff}{readoff}{1}
 \rl@new{relRod}{rod}{2}
+
+% \rl@newfigure{<TeX-Name>}{<Lua-Befehl>}: fertige Abbildung. In einer Szene
+% zeichnet sie nur ihren Inhalt, sonst legt sie die passende Szene selbst an;
+% Optionen, die der Befehl nicht kennt, gehen dann an spacetimescene.
+\def\rl@newfigure#1#2{%
+  \expandafter\newcommand\csname#1\endcsname[1][]{%
+    \ifrl@inscene \rl@do{#2}{#1}{##1}{}%
+    \else
+      \begingroup
+        \protected@edef\rl@tmp{\ifcsname rl@opt@#1\endcsname\csname rl@opt@#1\endcsname,\fi##1}%
+        \edef\rl@tmp{figure([==[#2]==],[==[\detokenize\expandafter{\rl@tmp}]==],'\rl@libs')}%
+        \hhgym@luacall{hhgym-relativity}{\rl@tmp}%
+        \edef\rl@tmp{\noexpand\begin{spacetimescene}[\unexpanded\expandafter{\hhgym@result}]}%
+        \rl@tmp \rl@do{#2}{#1}{##1}{}\end{spacetimescene}%
+      \endgroup
+    \fi}}
 
 %--------------------------------------------------------------------------
 % Werte

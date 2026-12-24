@@ -1,0 +1,40 @@
+%% hhgymrelativitylibraryconstruction.code.tex -- Bibliothek construction von
+%% hhgym-relativity: Massstab und Achsen des bewegten Systems konstruieren,
+%% Eichhyperbeln, Galilei und Lorentz im Vergleich.
+%% Vorlagen: Skript "Relativitaetstheorie" von Peter Kreissig.
+%% Rechnung: hhgym-relativity-construction.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\edef\rl@libs{\ifx\rl@libs\@empty\else\rl@libs,\fi construction}
+\tikzset{
+  rel construction/.style={draw, line width=0.6pt, densely dotted},
+  rel construction new/.style={draw, line width=0.8pt, dashed, -{Stealth[length=5pt,width=4pt]}},
+  rel construction label/.style={font=\footnotesize, inner sep=4pt},
+  rel clock/.style={rel frame 2, draw, line width=0.9pt, -{Stealth[length=5pt,width=4pt]}},
+  rel lamp/.style={relred, draw, line width=0.7pt, dashed, -{Stealth[length=5pt,width=4pt]}},
+  rel ruler/.style={draw, line width=2.4pt, line cap=round},
+  rel ruler end/.style={draw, line width=0.7pt, dashed, -{Stealth[length=5pt,width=4pt]}},
+  rel ruler measure/.style={draw, line width=1pt, opacity=0.6},
+  rel hyperbola/.style={draw=violet!75!black, line width=0.7pt},
+  rel hyperbola dot/.style={circle, inner sep=0pt, minimum size=3.4pt, fill=violet!75!black},
+  rel hyperbola label/.style={font=\scriptsize, text=violet!75!black, inner sep=3pt},
+  rel system/.style={draw, line width=0.8pt, -{Stealth[length=6pt,width=5pt]}},
+  rel system shift/.style={draw, relred, line width=1.2pt, -{Stealth[length=6pt,width=5pt]}},
+  rel dimension/.style={draw, line width=0.5pt, {Stealth[length=4pt,width=3pt]}-{Stealth[length=4pt,width=3pt]}},
+}
+\rl@newfigure{relScale}{scale}
+\rl@newfigure{relSync}{sync}
+\rl@newfigure{relWrongAxis}{wrongaxis}
+\rl@newfigure{relSystems}{systems}
+\rl@new{relHyperbola}{hyperbola}{1}
+% \relCompare[<Szene>]{<Inhalt>}: derselbe Inhalt nach Galilei und nach Lorentz
+\newcommand\relCompare[2][]{%
+  \begingroup
+    \def\rl@galname{Galilei}\def\rl@lorname{Lorentz}%
+    \begingroup\pgfqkeys{/rel}{#1}\global\let\rl@gtmp\rl@viewsep\endgroup
+    \let\rl@viewsep\rl@gtmp
+    \leavevmode
+    \begin{spacetimescene}[caption=\rl@galname,#1,transformation=galilei]#2\end{spacetimescene}%
+    \rl@viewsep
+    \begin{spacetimescene}[caption=\rl@lorname,#1,transformation=lorentz]#2\end{spacetimescene}%
+  \endgroup}
+\endinput

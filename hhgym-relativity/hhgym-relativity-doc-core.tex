@@ -11,6 +11,10 @@
 \begin{tkzltxexample}[]
 \usepackage{hhgym-relativity}
 \end{tkzltxexample}
+\de{Bibliotheken lädt man als Paketoption oder später in der Präambel, siehe
+Abschnitt~\ref{sec:libs}.}
+\en{Libraries are loaded as package options or later in the preamble, see
+section~\ref{sec:libs}.}
 \de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
 \textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
 nötig ist. Jeder Befehl wird in \texttt{\textbackslash jobname-rl<n>.tex}
@@ -46,7 +50,7 @@ picture as Ti\emph{k}Z options.}
 \OptHead
 \TOenvline{v}{---}{\de{kurz für zwei Systeme $S$ und $S'$, wobei sich $S'$ mit $v$ bewegt}\en{short for two frames $S$ and $S'$, where $S'$ moves with $v$}}
 \TOenvline{frames}{S}{\de{Liste der Bezugssysteme, siehe unten}\en{list of frames of reference, see below}}
-\TOenvline{rest}{\de{erstes System}\en{first frame}}{\de{dieses System erscheint rechtwinklig}\en{this frame appears with perpendicular axes}}
+\TOenvline{rest}{\de{erstes System}\en{first frame}}{\de{dieses System erscheint rechtwinklig; \texttt{loedel} zeichnet ein Loedel-Diagramm, siehe unten}\en{this frame appears with perpendicular axes; \texttt{loedel} draws a Loedel diagram, see below}}
 \TOenvline{x, t}{-1:5}{\de{Ausschnitt \texttt{von:bis}, gemessen im rechtwinkligen System}\en{visible range \texttt{from:to}, measured in the perpendicular frame}}
 \TOenvline{unit}{1}{\de{Zentimeter je Längeneinheit}\en{centimetres per unit of length}}
 \TOenvline{c}{1}{\de{Lichtgeschwindigkeit in den Einheiten der Achsen, z.\,B. 0.3 für Meter und Nanosekunden}\en{speed of light in the units of the axes, e.g. 0.3 for metres and nanoseconds}}
@@ -57,6 +61,8 @@ picture as Ti\emph{k}Z options.}
 \TOenvline{tick labels}{all}{\de{Systeme mit Zahlen an den Achsen}\en{frames with numbers at the axes}}
 \TOenvline{grid}{none}{\de{Gitter der genannten Systeme; ohne Wert das des rechtwinkligen Systems}\en{grid of the given frames; without a value that of the perpendicular frame}}
 \TOenvline{grid step}{\de{wie \texttt{ticks}}\en{same as \texttt{ticks}}}{\de{Maschenweite}\en{mesh size}}
+\TOenvline{transformation}{lorentz}{\de{\texttt{galilei} rechnet klassisch}\en{\texttt{galilei} computes classically}}
+\TOenvline{caption}{---}{\de{Text unter dem Diagramm}\en{text below the diagram}}
 \TOenvline{cache}{true}{\de{Ergebnisse zwischenspeichern}\en{cache the results}}
 \end{hhgymTable}
 \end{NewEnvBox}
@@ -88,7 +94,7 @@ relative to & \de{System, auf das sich \texttt{v} und \texttt{origin} beziehen}\
 origin & \de{Ereignis \texttt{\{x,t\}}, in dem der Ursprung liegt}\en{event \texttt{\{x,t\}} where the origin lies}\\
 title & \de{Zusatz an der Zeitachse, z.\,B. Raumschiff}\en{addition at the time axis, e.g. spaceship}\\
 x label, t label & \de{eigene Achsenbeschriftung}\en{axis labels of your own}\\
-x axis, t axis & \de{Achse nur im Bereich \texttt{a:b} zeichnen}\en{draw the axis only in the range \texttt{a:b}}\\
+x axis, t axis & \de{Achse nur im Bereich \texttt{a:b} zeichnen, \texttt{none} lässt sie weg}\en{draw the axis only in the range \texttt{a:b}, \texttt{none} omits it}\\
 ticks, tick labels & \de{Teilstriche und Zahlen nur dieses Systems}\en{ticks and numbers of this frame only}\\
 color & \de{Farbe des Systems}\en{colour of the frame}\\
 \bottomrule
@@ -113,6 +119,27 @@ color & \de{Farbe des Systems}\en{colour of the frame}\\
 \end{spacetimescene}
 \end{tkzexample}
 \fi
+
+\subsection{\de{Loedel-Diagramm}\en{Loedel diagram}}\label{sec:loedel}
+\de{Im Minkowski-Diagramm haben die Achsen beider Systeme verschiedene Maßstäbe. Mit
+\texttt{rest=loedel} zeichnet das Paket beide Systeme symmetrisch zu einem dritten in
+der Mitte, das selbst unsichtbar bleibt. Dann sind alle Maßstäbe gleich, und die
+$t'$-Achse steht senkrecht auf der $x$-Achse, die $t$-Achse auf der $x'$-Achse. Bei mehr
+als zwei Systemen wählt \texttt{rest=\{loedel:A,B\}} aus. Der Ausschnitt \texttt{x},
+\texttt{t} zählt im unsichtbaren System.}
+\en{In a Minkowski diagram the axes of the two frames have different scales. With
+\texttt{rest=loedel} the package draws both frames symmetrically to a third one
+half-way between them, which itself remains invisible. Then all scales are equal, and
+the $t'$-axis is perpendicular to the $x$-axis, the $t$-axis to the $x'$-axis. With more
+than two frames, \texttt{rest=\{loedel:A,B\}} selects two. The range \texttt{x},
+\texttt{t} is measured in the invisible frame.}
+\begin{tkzexample}[]
+\begin{spacetimescene}[v=0.6, rest=loedel, x=-1.5:5, t=-1.5:4, tick labels=none]
+  \relEvent{A}{(3,2.8)}
+  \relReadoff{A}
+  \relReadoff[frame=S']{A}
+\end{spacetimescene}
+\end{tkzexample}
 
 \hhgymMacroSection{relset}
 \begin{NewMacroBox}{relset}{\marg{\de{Einstellungen}\en{settings}}}
@@ -596,6 +623,7 @@ from \texttt{rel frame 1} to \texttt{rel frame 6}.}
 \hhgymStyle{line}{rel compass}{draw, line width=0.6pt, dashed, -\{Stealth[\dots]\}}{\de{Zirkelbogen}\en{compass arc}}
 \hhgymStyle{dot}{rel foot}{circle, inner sep=0pt, minimum size=3.4pt, fill=white, draw}{\de{Anfang des Zirkelbogens}\en{start of the compass arc}}
 \hhgymStyle{text}{rel value}{font=\textbackslash small, inner sep=4pt}{\de{abgelesene Werte}\en{values read off}}
+\hhgymStyle{text}{rel caption}{anchor=north, align=center, font=\textbackslash small, inner sep=6pt}{\de{Text unter dem Diagramm}\en{text below the diagram}}
 \hhgymStyle{line}{rel rod}{draw, line width=2.4pt, line cap=butt}{\de{Körper zu einer Zeit}\en{body at one time}}
 \hhgymStyle{none}{rel rod end}{}{\de{Zusatz für die Weltlinien der Enden}\en{addition for the world lines of the ends}}
 \hhgymStyle{area}{rel rod area}{fill, fill opacity=0.1}{\de{überstrichener Streifen}\en{strip swept out}}
