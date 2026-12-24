@@ -14,12 +14,15 @@ diagram, inverted tree, two-way table, unit square and double tree. Missing valu
 computed with exact fractions, contradictions are reported in the log file. Single values and
 complete calculations can be used in the text.}
 
-\de{Diese Version enthält den Kern des Pakets. Bibliotheken für Verteilungen, Tests,
-Zufallsgeräte, Simulationen, Daten und Aufgabenblätter sollen folgen. Das Paket ist eine
+\de{Die Bibliothek \texttt{distributions} (Abschnitt~\ref{sec:distributions}) ergänzt Zufallsgrößen:
+Säulendiagramme, Histogramme und Dichten von 13 Verteilungen, Erwartungswert und
+Standardabweichung, die Näherung durch die Normalverteilung und Tabellen wie in der Formelsammlung.
+Bibliotheken für Tests, Zufallsgeräte, Simulationen, Daten und Aufgabenblätter sollen folgen. Das Paket ist eine
 Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es wurde mit Hilfe von
 Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c oder später.}
-\en{This version contains the core of the package. Libraries for distributions, tests, random
-devices, simulations, data and worksheets are to follow. The package is a new development;
+\en{The library \texttt{distributions} (section~\ref{sec:distributions}) adds random variables: column
+charts, histograms and densities of 13 distributions, expected value and standard deviation, the normal
+approximation and tables as in a formula booklet. Libraries for tests, random devices, simulations, data and worksheets are to follow. The package is a new development;
 section~\ref{sec:models} lists related packages. It was developed with the help of Claude (AI
 assistant by Anthropic). License: LPPL 1.3c or later.}
 
@@ -154,6 +157,15 @@ $1-p$. \texttt{show=count} writes the number $X$ of successes at the paths.}
 \quad
 \stochTree[bernoulli={n=2,p=1/6}, success=6, show=count]
 \end{tkzexample}
+\de{\texttt{stage index} nummeriert die Stufen. Die Stile \texttt{stoch success} und
+\texttt{stoch failure} gestalten Treffer und Nieten:}
+\en{\texttt{stage index} numbers the stages. The styles \texttt{stoch success} and
+\texttt{stoch failure} design successes and failures:}
+\begin{tkzexample}[]
+\tikzset{stoch success/.style={circle, fill=green!25},
+  stoch failure/.style={circle, fill=red!15}}
+\stochTree[bernoulli={n=2,p=1/4}, success=T, failure=N, stage index]
+\end{tkzexample}
 
 \subsection{\de{Freie Bäume}\en{Free trees}}
 \de{\texttt{tree} beschreibt einen beliebigen Baum: Name, Doppelpunkt, Wahrscheinlichkeit, dann
@@ -219,6 +231,7 @@ options are passed to Ti\emph{k}Z.}
 \TOline{reduce}{false}{\de{Brüche an den Ästen kürzen}\en{reduce the fractions at the branches}}
 \TOline{edges}{straight}{\texttt{straight}, \texttt{curved}, \texttt{elbow}}
 \TOline{label pos}{0.6}{\de{Lage der Wahrscheinlichkeit am Ast}\en{position of the probability on the branch}}
+\TOline{stage index}{false}{\de{Nummer der Stufe als Index, $T_1$, $T_2$}\en{number of the stage as index, $S_1$, $S_2$}}
 \TOline{colors}{---}{\de{Füllfarben der Knoten}\en{fill colours of the nodes}, \texttt{\{r=red\}}}
 \TOline{labels}{---}{\de{andere Namen}\en{other names}, \texttt{\{K=krank\}}}
 \TOline{root}{---}{\de{Text an der Wurzel}\en{text at the root}}
@@ -503,6 +516,7 @@ $\stochIndependence[model=quadrat]{A}{B}$: \
 $\stochIndependence[outcomes={1,...,6}, draws=2]{1:6}{sum=7}$
 \end{tkzexample}
 
+\input{tikz-stochastics-doc-distributions}
 %======================================================================
 \section{\de{Gemeinsame Optionen}\en{Common options}}
 \begin{NewMacroBox}{stochset}{\marg{\de{Vorgaben}\en{defaults}}}
@@ -565,6 +579,15 @@ data contradict each other or a region becomes negative, the log file gives the 
 \de{Der umgekehrte Baum benutzt den Satz von Bayes. Am Ast von $T$ zu $K$ steht}
 \en{The inverted tree uses Bayes' theorem. The branch from $T$ to $K$ carries}
 \[\stochFormula[model=test, bayes, symbols=false]{P(K|T)}.\]
+\de{Die Binomialverteilung wird für große $n$ nicht über Fakultäten berechnet, sondern nach C.~Loader über
+die Abweichung vom Erwartungswert. Summen laufen über die unvollständige Beta- und Gammafunktion, zum Beispiel
+$P(X\le k)=I_{1-p}(n-k,k+1)$. So bleibt das Ergebnis auch bei $n=100\,000$ schnell und auf mindestens zehn
+Stellen genau. Kleine Fälle rechnet das Paket mit exakten Brüchen.}
+\en{For large $n$, the binomial distribution is not computed by factorials but, following C.~Loader, by the
+deviation from the expected value. Sums use the incomplete beta and gamma functions, for example
+$P(X\le k)=I_{1-p}(n-k,k+1)$. Thus the result is fast and correct to at least ten digits even for
+$n=100\,000$. Small cases are computed with exact fractions.}
+
 \de{In mehrstufigen Experimenten zählt das Paket alle Pfade ab. Zähler und Nenner dürfen bis zu 18
 Stellen haben; darüber rechnet es mit Dezimalzahlen weiter.}
 \en{In multi-stage experiments, the package enumerates all paths. Numerators and denominators may
@@ -588,20 +611,25 @@ in the same way. Language, solutions and printing in shades of grey are controll
 \de{Das Paket hat kein einzelnes Vorbild; der Code ist neu. Anregungen für die Bäume stammen aus
 \textsf{tkz-bernoulli} von Cédric Pierquet (Bernoulli-Baum aus $n$ und $p$, Werte von $X$ an den
 Pfadenden, benannte Knoten) und aus dem METAPOST-Paket \textsf{mptrees} (freie Bäume, Formen der
-Äste, verkürzter Binomialbaum).}
+Äste, verkürzter Binomialbaum). Für die Verteilungen war \textsf{pst-func} von Herbert Voß
+Anregung (Säulen oder Kurve, kumuliert, standardisiert, Werte über den Säulen).}
 \en{The package has no single model; the code is new. Ideas for the trees are taken from
 \textsf{tkz-bernoulli} by Cédric Pierquet (Bernoulli tree from $n$ and $p$, values of $X$ at the ends
 of the paths, named nodes) and from the METAPOST package \textsf{mptrees} (free trees, shapes of the
-branches, recombining binomial tree).}
+branches, recombining binomial tree). The distributions were inspired by \textsf{pst-func} by Herbert
+Voß (columns or curve, cumulative, standardized, values above the columns).}
 
 %======================================================================
 \section{\de{Das Titelbild}\en{The title picture}}
-\de{Alle fünf Bilder stammen aus einem einzigen Modell: 20\,\% sind krank, der Test erkennt 90\,\%
+\de{Alle fünf Bilder gehören zu einem Test: 20\,\% sind krank, der Test erkennt 90\,\%
 der Kranken und schlägt bei 15\,\% der Gesunden an. Oben stehen der Baum und seine Umkehrung,
-darunter Vierfeldertafel, Doppelbaum und Einheitsquadrat. Der vollständige Code:}
-\en{All five pictures come from a single model: 20\,\% are sick, the test detects 90\,\% of the sick
+darunter Vierfeldertafel und Einheitsquadrat. Insgesamt sind 30\,\% der Tests positiv; das Histogramm
+zeigt, wie viele positive Tests bei 20 Personen zu erwarten sind, mit der $\sigma$-Umgebung und der
+Näherung durch die Normalverteilung. Der vollständige Code:}
+\en{All five pictures belong to one test: 20\,\% are sick, the test detects 90\,\% of the sick
 and is positive for 15\,\% of the healthy. The tree and its inversion are at the top, below them the
-two-way table, the double tree and the unit square. The complete code:}
+two-way table and the unit square. In total, 30\,\% of the tests are positive; the histogram shows how many
+positive tests can be expected among 20 persons, with the $\sigma$ interval and the normal approximation. The complete code:}
 
 {\VerbatimInput[fontsize=\footnotesize, frame=single, rulecolor=\color{hhgymblau!40},
   fillcolor=\color{hhgymblau!5}, xleftmargin=0pt]{tikz-stochastics-doc-titlepic.tex}}

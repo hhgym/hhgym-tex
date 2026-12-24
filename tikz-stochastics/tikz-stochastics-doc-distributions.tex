@@ -1,0 +1,297 @@
+%======================================================================
+% Bibliothek distributions
+\section{\de{Zufallsgrößen und Verteilungen}\en{Random variables and distributions}}\label{sec:distributions}
+\begin{tkzltxexample}[]
+\usepackage[distributions]{tikz-stochastics}
+\end{tkzltxexample}
+\de{Die Bibliothek \texttt{distributions} rechnet mit Zufallsgrößen und zeichnet ihre Verteilungen.
+Sie lädt \textsf{pgfplots}.}
+\en{The library \texttt{distributions} computes with random variables and draws their distributions.
+It loads \textsf{pgfplots}.}
+
+\subsection{\de{Zufallsgrößen angeben}\en{Describing random variables}}
+\begin{NewMacroBox}{stochVariable}{\marg{\de{Name}\en{name}}\marg{\de{Verteilung}\en{distribution}}}
+\de{Speichert eine Zufallsgröße. Die Bilder benutzen die zuletzt angegebene oder die mit
+\texttt{variable=<Name>} gewählte. Man darf die Verteilung auch direkt in die Optionen eines Befehls
+schreiben; die Zufallsgröße heißt dann $X$.}
+\en{Stores a random variable. The pictures use the one given last or the one chosen by
+\texttt{variable=<name>}. The distribution may also be written directly into the options of a command;
+the random variable is then called $X$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{binomial}{---}{\texttt{\{n=50,p=0.4\}}}
+\TOline{hypergeometric}{---}{\texttt{\{N=49,M=6,n=6\}}: \de{$n$ aus $N$ ziehen, $M$ davon sind Treffer}\en{draw $n$ of $N$, $M$ of them are successes}}
+\TOline{geometric}{---}{\texttt{\{p=1/6\}}: \de{Versuche bis zum ersten Treffer}\en{trials until the first success}}
+\TOline{negative binomial}{---}{\texttt{\{r=3,p=1/6\}}: \de{Versuche bis zum $r$-ten Treffer; \texttt{count=failures} zählt die Nieten}\en{trials until success number $r$; \texttt{count=failures} counts the failures}}
+\TOline{poisson}{---}{\texttt{\{lambda=3\}} \de{oder}\en{or} \texttt{3}}
+\TOline{uniform}{---}{\texttt{\{1..6\}}: \de{ganze Zahlen, gleich wahrscheinlich}\en{integers, equally likely}}
+\TOline{values}{---}{\de{eigene Tabelle}\en{own table}, \texttt{\{-1=1/2,2=1/3,5\}}}
+\TOline{of}{---}{\de{aus einem Experiment}\en{from an experiment}: \texttt{sum}, \texttt{product}, \texttt{difference}, \texttt{max}, \texttt{min}, \texttt{count r}}
+\TOline{gain}{---}{\de{Gewinn je Ereignis}\en{gain for each event}, \texttt{\{\{r=2\}=5,else=-1\}}}
+\TOline{normal}{---}{\texttt{\{mu=100,sigma=15\}} \de{oder}\en{or} \texttt{var=225}}
+\TOline{continuous uniform}{---}{\texttt{\{2..5\}}}
+\TOline{exponential}{---}{\texttt{\{lambda=0.5\}} \de{oder}\en{or} \texttt{mean=2}}
+\TOline{gamma}{---}{\texttt{\{shape=2,scale=3\}} \de{oder}\en{or} \texttt{rate=1/3}}
+\TOline{beta}{---}{\texttt{\{a=2,b=5\}}}
+\TOline{chi squared}{---}{\texttt{\{df=3\}}, \de{ebenso}\en{likewise} \texttt{student}}
+\TOline{fisher}{---}{\texttt{\{df1=3,df2=10\}}}
+\TOline{density}{---}{\de{eigene Dichte in \texttt{x}, dazu \texttt{domain}}\en{own density in \texttt{x}, with \texttt{domain}} \texttt{\{0..3\}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochVariable{X}{binomial={n=50,p=0.4}}
+\stochPlot[mark={15..25}, legend, width=8cm]
+\end{tkzexample}
+\de{In einer eigenen Tabelle darf eine Wahrscheinlichkeit fehlen; sie wird ergänzt. Mit \texttt{of}
+und \texttt{gain} entsteht die Zufallsgröße aus einem Experiment wie in Abschnitt~\ref{sec:model}. Ohne
+eigene Angabe gilt das aktuelle Modell. Bei \texttt{gain} zählt die erste Zeile, die zutrifft.}
+\en{In an own table, one probability may be missing; it is added. With \texttt{of} and \texttt{gain}, the
+random variable is derived from an experiment as in section~\ref{sec:model}. Without own data, the current
+model is used. For \texttt{gain}, the first entry that applies counts.}
+\begin{tkzexample}[]
+\stochVariable{S}{outcomes={1,...,6}, draws=2, of=sum}
+\stochPlot[numbers, mark=7, width=10cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochVariable{G}{urn={r=3,b=2}, draws=2, replace=false,
+  gain={{r=2}=5, {r=1}=1, else=-20}}
+\stochDistributionTable[show={probabilities,products}, sums]
+\end{tkzexample}
+
+\subsection{\de{Verteilungen zeichnen}\en{Drawing distributions}}
+\begin{NewMacroBox}{stochPlot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Verteilung in ein Achsenkreuz. Unbekannte Optionen wie \texttt{width} oder
+\texttt{xlabel} gehen an die \texttt{axis}-Umgebung von \textsf{pgfplots}.}
+\en{Draws the distribution in a coordinate system. Unknown options such as \texttt{width} or
+\texttt{xlabel} are passed to the \texttt{axis} environment of \textsf{pgfplots}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{variable}{---}{\de{Name, auch mehrere}\en{name, also several}: \texttt{\{X,Y\}}}
+\TOline{show}{probabilities}{\de{\texttt{cumulative} zeichnet $P(X\le k)$}\en{\texttt{cumulative} draws $P(X\le k)$}}
+\TOline{style}{columns}{\texttt{histogram}, \texttt{sticks}, \texttt{points}, \texttt{polygon}, \texttt{steps}}
+\TOline{mark}{---}{\de{Bereiche}\en{regions}: \texttt{\{15..25\}}, \texttt{\{<=10,>=30\}}, \texttt{7}}
+\TOline{range}{auto}{\de{gezeigter Bereich}\en{displayed range}, \texttt{\{0..20\}}}
+\TOline{mean}{false}{\de{Linie beim Erwartungswert}\en{line at the expected value}}
+\TOline{sigma}{---}{\de{Linien bei $\mu\pm k\sigma$}\en{lines at $\mu\pm k\sigma$}, \texttt{\{1,2\}}}
+\TOline{approximation}{---}{\de{Näherung}\en{approximation} \texttt{normal}, \texttt{poisson}}
+\TOline{standardized}{false}{\de{Achse $z=(k-\mu)/\sigma$, Höhe mal $\sigma$}\en{axis $z=(k-\mu)/\sigma$, height times $\sigma$}}
+\TOline{numbers}{false}{\de{Werte über den Säulen}\en{values above the columns}}
+\TOline{legend}{auto}{\de{Legende; auch eigene Texte}\en{legend; also own texts}}
+\TOline{colors}{---}{\de{Farben der Reihe nach}\en{colours in this order}}
+\TOline{bar width}{0.8}{\de{Breite der Säulen}\en{width of the columns}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochPlot[variable=X, style=histogram, sigma={1,2},
+  mark={mu-2sigma..mu+2sigma}, width=11cm]
+\end{tkzexample}
+\de{In \texttt{mark} und in allen Ereignissen darf man mit \texttt{mu}, \texttt{sigma}, \texttt{n} und
+\texttt{p} rechnen. Bei stetigen Verteilungen wird die Fläche unter der Dichte gefärbt.}
+\en{In \texttt{mark} and in all events, one may compute with \texttt{mu}, \texttt{sigma}, \texttt{n} and
+\texttt{p}. For continuous distributions, the area below the density is coloured.}
+\begin{tkzexample}[]
+\stochVariable{Q}{normal={mu=100,sigma=15}}
+\stochPlot[mark={>=130}, legend, sigma=2, width=9cm, height=5cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochPlot[density=x^2/9, domain={0..3}, mark={1..2}, mean,
+  width=7cm, height=5cm]
+\stochPlot[exponential={lambda=0.5}, mark={2..4},
+  width=7cm, height=5cm]
+\end{tkzexample}
+\de{Kumulierte Verteilung einer diskreten und einer stetigen Zufallsgröße:}
+\en{Cumulative distribution of a discrete and a continuous random variable:}
+\begin{tkzexample}[]
+\stochPlot[binomial={n=6,p=0.5}, show=cumulative, width=7cm, height=5cm]
+\stochPlot[variable=Q, show=cumulative, width=7cm, height=5cm]
+\end{tkzexample}
+\de{Mehrere Verteilungen in einem Bild:}
+\en{Several distributions in one picture:}
+\begin{tkzexample}[]
+\stochVariable{X_1}{binomial={n=10,p=0.3}}
+\stochVariable{X_2}{binomial={n=10,p=0.6}}
+\stochPlot[variable={X_1,X_2}, width=9cm, height=5cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochVariable{A}{chi squared={df=2}}
+\stochVariable{B}{chi squared={df=4}}
+\stochVariable{C}{chi squared={df=8}}
+\stochPlot[variable={A,B,C}, legend={$n=2$,$n=4$,$n=8$},
+  width=9cm, height=5cm]
+\end{tkzexample}
+
+\subsection{\de{Näherung durch die Normalverteilung}\en{Normal approximation}}
+\de{\texttt{approximation=normal} legt die Normalverteilung mit gleichem $\mu$ und $\sigma$ über das Bild,
+\texttt{standardized} geht zur Standardnormalverteilung über (Satz von de Moivre und Laplace).}
+\en{\texttt{approximation=normal} puts the normal distribution with the same $\mu$ and $\sigma$ on top of the
+picture, \texttt{standardized} passes to the standard normal distribution (de Moivre--Laplace theorem).}
+\begin{tkzexample}[]
+\stochPlot[variable=X, style=histogram, approximation=normal,
+  width=10cm, height=5cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochPlot[variable=X, standardized, approximation=normal,
+  width=10cm, height=5cm]
+\end{tkzexample}
+\de{Auch \texttt{\textbackslash stochFormula} rechnet mit der Näherung, mit Stetigkeitskorrektur oder mit
+\texttt{correction=false} ohne sie:}
+\en{\texttt{\textbackslash stochFormula} also computes with the approximation, with continuity correction or,
+with \texttt{correction=false}, without it:}
+\begin{tkzltxexample}[]
+\[\stochFormula{P(15<=X<=25)}\]
+\[\stochFormula[approximation=normal]{P(15<=X<=25)}\]
+\end{tkzltxexample}
+\[\stochFormula{P(15<=X<=25)}\]
+{\footnotesize\[\stochFormula[approximation=normal]{P(15<=X<=25)}\]}
+
+\subsection{\de{Werte und Rechnungen}\en{Values and calculations}}
+\de{\texttt{\textbackslash stochValue}, \texttt{\textbackslash stochRawValue},
+\texttt{\textbackslash stochStoreValue} und \texttt{\textbackslash stochFormula} verstehen auch
+Zufallsgrößen. Der Name im Ausdruck bestimmt, welche gemeint ist.}
+\en{\texttt{\textbackslash stochValue}, \texttt{\textbackslash stochRawValue},
+\texttt{\textbackslash stochStoreValue} and \texttt{\textbackslash stochFormula} also understand random
+variables. The name in the expression determines which one is meant.}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\texttt{P(X=3)}, \texttt{P(X<=20)}, \texttt{P(15<=X<25)} & \de{Vergleiche, auch \texttt{\textbackslash le} und \texttt{\textbackslash ge}}\en{comparisons, also \texttt{\textbackslash le} and \texttt{\textbackslash ge}}\\
+\texttt{P(|X-mu|>=2sigma)} & \de{Betrag, Rechnen mit $\mu$ und $\sigma$}\en{absolute value, computing with $\mu$ and $\sigma$}\\
+\texttt{P(X<18 or X>30)} & \texttt{and}, \texttt{or}, \texttt{not}\\
+\texttt{P(X>=25|X>=20)} & \de{bedingte Wahrscheinlichkeit}\en{conditional probability}\\
+\texttt{E(X)}, \texttt{V(X)}, \texttt{sigma(X)} & \de{Erwartungswert, Varianz, Standardabweichung}\en{expected value, variance, standard deviation}\\
+\texttt{median(X)}, \texttt{mode(X)} & \de{Median, wahrscheinlichster Wert}\en{median, most probable value}\\
+\texttt{quantile(X,0.95)} & \de{kleinstes $x$ mit $P(X\le x)\ge 0{,}95$}\en{smallest $x$ with $P(X\le x)\ge 0.95$}\\
+\texttt{density(Q,100)} & \de{Wert der Dichte}\en{value of the density}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+$\stochValue{P(X<=20)}$, \quad
+$\stochValue[format=percent]{P(X<=20)}$, \quad
+$\stochValue{sigma(X)}$, \quad $\stochValue{quantile(X,0.95)}$, \quad
+$\stochValue{P(S>=10)}$, \quad $\stochValue{quantile(Q,0.9)}$
+\end{tkzexample}
+\begin{tkzltxexample}[]
+\[\stochFormula{P(X=20)}\]
+\[\stochFormula{P(X>=15)}\]
+\[\stochFormula{P(|X-20|>=7)}\]
+\[\stochFormula{P(85<=Q<=130)}\]
+\[\stochFormula{E(G)}\]
+\[\stochFormula{V(X)} \qquad \stochFormula{sigma(X)}\]
+\[\stochFormula[hypergeometric={N=49,M=6,n=6}]{P(X=4)}\]
+\end{tkzltxexample}
+\[\stochFormula{P(X=20)}\]
+\[\stochFormula{P(X>=15)}\]
+\[\stochFormula{P(|X-20|>=7)}\]
+{\small\[\stochFormula{P(85<=Q<=130)}\]}
+\[\stochFormula{E(G)}\]
+\[\stochFormula{V(X)} \qquad \stochFormula{sigma(X)}\]
+\[\stochFormula[hypergeometric={N=49,M=6,n=6}]{P(X=4)}\]
+\de{Die Multinomialverteilung gibt es nur im Text. Die Klammer nennt die Anzahlen der Ausgänge:}
+\en{The multinomial distribution is only available in the text. The parentheses contain the numbers of the
+outcomes:}
+\begin{tkzexample}[]
+$\stochFormula[multinomial={n=5,p={1/2,1/3,1/6}}]{(2,2,1)}$
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochTrials}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wahrscheinlichkeit}\en{probability}}}
+\de{Wie oft muss man es mindestens versuchen, um mit mindestens dieser Wahrscheinlichkeit mindestens
+$k$ Treffer zu haben?}
+\en{How many trials are needed at least to have at least $k$ successes with at least this probability?}
+\begin{hhgymTable}
+\OptHead
+\TOline{p}{---}{\de{Trefferwahrscheinlichkeit}\en{probability of a success}}
+\TOline{successes}{1}{\de{verlangte Trefferzahl $k$}\en{required number $k$ of successes}}
+\TOline{formula}{false}{\de{Rechnung statt der Anzahl}\en{calculation instead of the number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$n = \stochTrials[p=1/6]{0.9}$: \quad $\stochTrials[p=1/6, formula]{0.9}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochTrials[p=0.3, successes=3, formula]{0.95}$
+\end{tkzexample}
+
+\subsection{\de{Tabellen}\en{Tables}}
+\begin{NewMacroBox}{stochDistributionTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Wertetabelle einer diskreten Zufallsgröße.}
+\en{Table of the values of a discrete random variable.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{probabilities}{\de{auch}\en{also} \texttt{cumulative}, \texttt{products}, \texttt{deviations}}
+\TOline{orientation}{auto}{\texttt{horizontal}, \texttt{vertical}}
+\TOline{sums}{false}{\de{Summen, liefert $E(X)$ und $V(X)$}\en{sums, yields $E(X)$ and $V(X)$}}
+\TOline{range}{auto}{\de{gezeigte Werte}\en{displayed values}, \texttt{\{0..10\}}}
+\TOline{mark}{---}{\de{hervorgehobene Werte}\en{highlighted values}}
+\TOline{gaps}{---}{\de{Lücken, Abschnitt~\ref{sec:gaps}}\en{gaps, section~\ref{sec:gaps}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochVariable{Z}{values={-1=1/2, 2=1/3, 5=1/6}}
+\stochDistributionTable[show={probabilities,products,deviations},
+  orientation=vertical, sums]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochDistributionTable[binomial={n=4,p=0.2},
+  show={probabilities,cumulative}, mark=2]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochBinomialTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Tafel der Binomialverteilung wie in der Formelsammlung.}
+\en{Table of the binomial distribution as in a formula booklet.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{10}{\de{eine oder mehrere Längen}\en{one or several lengths}, \texttt{\{5,10\}}}
+\TOline{p}{0.1 .. 0.5}{\de{Wahrscheinlichkeiten}\en{probabilities}, \texttt{\{0.1,0.2,...,0.5\}}}
+\TOline{cumulative}{false}{\de{$P(X\le k)$ statt $P(X=k)$}\en{$P(X\le k)$ instead of $P(X=k)$}}
+\TOline{range}{---}{\de{nur diese $k$}\en{only these $k$}, \texttt{\{0..8\}}}
+\TOline{mark}{---}{\de{hervorgehobene $k$}\en{highlighted $k$}}
+\TOline{digits}{4}{\de{Nachkommastellen}\en{decimal places}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochBinomialTable[n={3,5}, p={0.1,0.2,0.3,1/6}] \quad
+\stochBinomialTable[n=20, p={0.3,0.4}, cumulative, range={3..12}, mark=6]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochNormalTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Tafel der Funktion $\Phi$. \texttt{range} wählt die Zeilen, \texttt{mark} hebt Werte hervor.}
+\en{Table of the function $\Phi$. \texttt{range} chooses the rows, \texttt{mark} highlights values.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochNormalTable[range={1..2}, mark={1.64,1.96}]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochQuantileTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Quantile der $t$-, der $\chi^2$- und der Standardnormalverteilung.}
+\en{Quantiles of the $t$, the $\chi^2$ and the standard normal distribution.}
+\begin{hhgymTable}
+\OptHead
+\TOline{distribution}{student}{\texttt{student}, \texttt{chi squared}, \texttt{normal}}
+\TOline{df}{1..10}{\de{Freiheitsgrade}\en{degrees of freedom}, \texttt{\{1..5,10,20\}}}
+\TOline{levels}{0.9 .. 0.995}{\de{Wahrscheinlichkeiten der Spalten}\en{probabilities of the columns}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochQuantileTable[df={1..5,10,30}, levels={0.95,0.975,0.99}] \quad
+\stochQuantileTable[distribution=chi squared, df={1..5,10,30},
+  levels={0.95,0.99}]
+\end{tkzexample}
+
+\subsection{\de{Aussehen}\en{Look}}
+\de{Das Achsenkreuz bestimmt der \textsf{pgfplots}-Stil \texttt{stoch axis}. Weitere Stile sind
+\texttt{stoch bar}, \texttt{stoch histogram bar}, \texttt{stoch stick}, \texttt{stoch point},
+\texttt{stoch curve}, \texttt{stoch region}, \texttt{stoch number}, \texttt{stoch mean line} und
+\texttt{stoch sigma line}. Die Farben heißen \texttt{stoch1} bis \texttt{stoch6}.}
+\en{The coordinate system is determined by the \textsf{pgfplots} style \texttt{stoch axis}. Further styles
+are \texttt{stoch bar}, \texttt{stoch histogram bar}, \texttt{stoch stick}, \texttt{stoch point},
+\texttt{stoch curve}, \texttt{stoch region}, \texttt{stoch number}, \texttt{stoch mean line} and
+\texttt{stoch sigma line}. The colours are called \texttt{stoch1} to \texttt{stoch6}.}
+\begin{tkzexample}[]
+\pgfplotsset{stoch axis/.append style={width=7cm, height=4.5cm,
+  ymajorgrids}}
+\tikzset{stoch bar/.append style={rounded corners=1pt, draw=none}}
+\stochPlot[poisson=3, colors={teal}]
+\stochPlot[variable=S, style=sticks, colors={hhgymblau,red}, mark={<=4}]
+\end{tkzexample}
+

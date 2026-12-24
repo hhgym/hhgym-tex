@@ -22,7 +22,7 @@ local list, strip = P.list, K.stripbraces
 ------------------------------------------------------------------------
 local known = D.set(P.keys .. ";model;format;digits;notation;complement;reduce;labels;colors;name;"
   .. "reversed;order;grow;level distance;sibling distance;edges;show;highlight;probabilities;label pos;"
-  .. "frequencies;prune;lattice;nodes;root;gaps;seed;"
+  .. "stage index;frequencies;prune;lattice;nodes;root;gaps;seed;"
   .. "cell width;cell height;head width;transpose;sums;sum label;size;areas;"
   .. "bayes;symbols;terms;equation;parts;prefix")
 M.known = known
@@ -72,16 +72,24 @@ end
 ------------------------------------------------------------------------
 -- 2. Zahlen, Namen, Ereignisse setzen
 ------------------------------------------------------------------------
-local function decimal(x, digits, de)
-  local s = fmt(x, digits)
-  local cut = math.abs(tonumber(s) - x) > 1e-11 * max(1, math.abs(x))
-  if cut and tonumber(s) == 0 and digits < 12 then return decimal(x, digits + 2, de) end
+local function decimal(x, digits, de, small)      -- small: kleinster Betrag, der nicht als 0 gilt
+  local ax = math.abs(x)
+  -- kaufmaennisch runden: 0.03125 wird 0.0313
+  local s = fmt(digits < 10 and ax < 1e6 and x + (x < 0 and -1e-13 or 1e-13) * max(1, ax) or x, digits)
+  local cut = math.abs(tonumber(s) - x) > 1e-13 * max(1, ax)
+  if tonumber(s) == 0 and ax > (small or 1e-14) then
+    if ax >= 1e-6 then return decimal(x, digits + 2, de, small) end
+    local a, e = string.format("%.2e", x):match("^(.-)e(.*)$")
+    a = a:gsub("0+$", ""):gsub("%.$", "")
+    return a:gsub("%.", de and "{,}" or ".") .. "\\cdot 10^{" .. math.tointeger(tonumber(e)) .. "}", true
+  end
   local i, f = s:match("^(%-?%d+)%.?(%d*)$")
   local n = i:gsub("^%-", "")
   if #n > 4 then n = n:reverse():gsub("(%d%d%d)", "%1,\\"):reverse():gsub("^\\,", "") end
   i = (i:sub(1, 1) == "-" and "-" or "") .. n
   return f == "" and i or i .. (de and "{,}" or ".") .. f, cut
 end
+M.decimal, M.clean = decimal, clean
 -- Wahrscheinlichkeit; zweites Ergebnis: gerundet?
 function M.number(v, m, raw)
   if not v then return "?" end
@@ -92,10 +100,10 @@ function M.number(v, m, raw)
     if d == 1 or n == 0 or n == d then return tostring(n // d) end
     return "\\stochfrac{" .. n .. "}{" .. d .. "}"
   elseif f == "percent" then
-    local s, cut = decimal(Q.value(v) * 100, m.digits or 2, m.de)
+    local s, cut = decimal(Q.value(v) * 100, m.digits or 2, m.de, m.small)
     return s .. "\\stochpercent ", cut
   end
-  return decimal(Q.value(v), m.digits or 4, m.de)
+  return decimal(Q.value(v), m.digits or 4, m.de, m.small)
 end
 function M.amount(v, m)
   if not v then return "?" end
@@ -221,6 +229,8 @@ local function events(model, m)
   return T
 end
 local function hue(i) return "stoch" .. ((i - 1) % 6 + 1) end
+
+M.gapper, M.hue = gapper, hue
 
 local function ordering(model, m, only)
   local o = model:order(list(m.order), only)
@@ -406,7 +416,7 @@ local function drawtree(model, m, o)
     n.id = id
     nodes[#nodes + 1] = n
     if n.parent then
-      n.tex = "$" .. nodetex(model, n, m) .. "$"
+      n.tex = "$" .. nodetex(model, n, m) .. (K.bool(m["stage index"], false) and "_{" .. n.depth .. "}" or "") .. "$"
       levels[n.depth] = max(levels[n.depth] or 0, width(n.tex))
       local t = n.p and (number(n.p, m, n.raw)) or strip(n.text or (n.p == nil and not n.text and "?") or ""):gsub("%$", "")
       if model.kind == "cells" and not n.p then t = "" end
@@ -449,6 +459,7 @@ local function drawtree(model, m, o)
       if freq then style = "stoch frequency"; t = n.tex .. "\\\\$" .. amount(n.n, m) .. "$" end
       local f = m.fills[nodekey(model, n, m)]
       if f then style = (freq and "stoch frequency" or "stoch ball") .. ", fill=" .. f end
+      if model.success then style = style .. (n.label == model.success and ", stoch success" or ", stoch failure") end
       o:node(style .. ", name=" .. n.id, p, t)
     end
   end
