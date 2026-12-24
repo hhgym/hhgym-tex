@@ -1,0 +1,145 @@
+%% tikzstochasticslibraryexperiments.code.tex -- Bibliothek experiments von tikz-stochastics
+%% Zufallsgeraete (Muenzen, Wuerfel, Urnen, Gluecksraeder, Karten, Lotto, Galtonbrett),
+%% Ergebnismengen und Abzaehlverfahren. Ausgabe in tikz-stochastics-experiments.lua,
+%% Zaehlen in hhgym-combinatorics.lua.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\usetikzlibrary{arrows.meta,patterns}
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{stochred}{RGB}{205,45,45}
+\definecolor{stochblue}{RGB}{0,100,175}
+\definecolor{stochgreen}{RGB}{20,140,75}
+\definecolor{stochyellow}{RGB}{250,208,60}
+\definecolor{stochwhite}{RGB}{255,255,255}
+\definecolor{stochblack}{RGB}{45,45,45}
+\definecolor{stochorange}{RGB}{235,125,20}
+\definecolor{stochviolet}{RGB}{125,65,150}
+\definecolor{stochgray}{RGB}{185,185,185}
+\definecolor{stochgold}{RGB}{240,205,110}
+\tikzset{
+  stoch coin/.style={draw=black!70, line width=0.6pt},
+  stoch heads/.style={fill=stochgold}, stoch tails/.style={fill=stochgray!55},
+  stoch coin rim/.style={draw=black!35, line width=0.3pt},
+  stoch coin label/.style={inner sep=0pt, font=\bfseries},
+  stoch die/.style={draw=black!80, fill=white, line width=0.6pt, line join=round},
+  stoch die top/.style={}, stoch die front/.style={fill=black!6}, stoch die right/.style={fill=black!16},
+  stoch die edge/.style={draw=black!55, line width=0.4pt, line join=round},
+  stoch pip/.style={black!85},
+  stoch die label/.style={inner sep=0pt, scale=2.2},
+  stoch polyhedron label/.style={inner sep=0pt, font=\scriptsize\bfseries},
+  stoch urn/.style={draw=black!80, line width=1.2pt, line cap=round},
+  stoch urn ball/.style={draw=black!70, line width=0.4pt},
+  stoch taken/.style={fill=none, draw=black!40, dashed},
+  stoch ball label/.style={inner sep=0pt, font=\scriptsize},
+  stoch urn arrow/.style={draw=black!60, line width=0.6pt, -{Stealth[length=4pt]}},
+  stoch sector/.style={draw=black!80, line width=0.5pt, line join=round},
+  stoch sector label/.style={inner sep=0pt, align=center, font=\small},
+  stoch wheel/.style={draw=black!80, line width=1pt},
+  stoch wheel hub/.style={black!80},
+  stoch wheel pointer/.style={fill=black!85},
+  stoch card/.style={draw=black!70, fill=white, line width=0.5pt, rounded corners=3pt},
+  stoch card back/.style={draw=stoch1, fill=stoch1!25, rounded corners=2pt, postaction={pattern=crosshatch, pattern color=stoch1!70}},
+  stoch card index/.style={inner sep=0pt, font=\small\bfseries},
+  stoch card letter/.style={inner sep=0pt, font=\Huge\bfseries},
+  stoch card frame/.style={line width=0.5pt},
+  stoch mini card/.style={draw=black!50, fill=white, line width=0.4pt, rounded corners=1.5pt},
+  stoch mini card label/.style={inner sep=0pt, font=\footnotesize\bfseries},
+  stoch lotto cell/.style={draw=stoch2!80, line width=0.4pt},
+  stoch lotto number/.style={inner sep=0pt, font=\scriptsize, text=stoch2!70!black},
+  stoch lotto cross/.style={draw=stoch1!80!black, line width=1.2pt, line cap=round},
+  stoch lotto drawn/.style={fill=stochyellow!60}, stoch lotto hit/.style={fill=stochgreen!45},
+  stoch lotto frame/.style={draw=stoch2, line width=0.8pt},
+  stoch caption/.style={inner sep=2pt, font=\footnotesize},
+  stoch peg/.style={fill=black!75},
+  stoch galton wall/.style={draw=black!75, line width=0.6pt, line cap=round},
+  stoch galton fill/.style={fill=stoch1!45},
+  stoch galton path/.style={draw=stochred, line width=0.9pt, rounded corners=3pt},
+  stoch galton ball/.style={draw=black!70, fill=stochred, line width=0.4pt},
+  stoch galton label/.style={anchor=north, inner sep=0pt, font=\footnotesize},
+  stoch pascal/.style={inner sep=1.5pt, minimum size=0.52cm, font=\small},
+  stoch pascal frame/.style={circle, draw=black!55, line width=0.4pt},
+  stoch pascal mark/.style={circle},
+  stoch pascal tile/.style={draw=white, line width=0.2pt},
+  stoch pascal sum/.style={inner sep=0pt, font=\small, text=black!65},
+  stoch pascal arrow/.style={draw=stochred, line width=0.6pt, -{Stealth[length=3.5pt]}},
+  stoch pascal plus/.style={inner sep=0pt, font=\scriptsize, text=stochred},
+  stoch impossible/.style={fill=black!12},
+  stoch box/.style={draw=black!80, fill=white, line width=0.7pt},
+  stoch box label/.style={inner sep=1pt}, stoch box count/.style={inner sep=1pt},
+}
+% Farbsymbole in einem Kasten der Seite 1 um den Ursprung
+\def\stoch@suit@heart{(0,-.5) .. controls (-.13,-.25) and (-.5,-.06) .. (-.5,.2) .. controls (-.5,.4) and (-.37,.5) .. (-.25,.5)
+  .. controls (-.12,.5) and (-.03,.42) .. (0,.28) .. controls (.03,.42) and (.12,.5) .. (.25,.5)
+  .. controls (.37,.5) and (.5,.4) .. (.5,.2) .. controls (.5,-.06) and (.13,-.25) .. (0,-.5) -- cycle}
+\def\stoch@suit@diamond{(0,.5) .. controls (.08,.32) and (.24,.12) .. (.38,0) .. controls (.24,-.12) and (.08,-.32) .. (0,-.5)
+  .. controls (-.08,-.32) and (-.24,-.12) .. (-.38,0) .. controls (-.24,.12) and (-.08,.32) .. (0,.5) -- cycle}
+\def\stoch@suit@spade{(0,.5) .. controls (.12,.28) and (.48,.1) .. (.48,-.13) .. controls (.48,-.3) and (.36,-.37) .. (.26,-.37)
+  .. controls (.16,-.37) and (.08,-.31) .. (.04,-.22) .. controls (.05,-.38) and (.1,-.45) .. (.2,-.5) -- (-.2,-.5)
+  .. controls (-.1,-.45) and (-.05,-.38) .. (-.04,-.22) .. controls (-.08,-.31) and (-.16,-.37) .. (-.26,-.37)
+  .. controls (-.36,-.37) and (-.48,-.3) .. (-.48,-.13) .. controls (-.48,.1) and (-.12,.28) .. (0,.5) -- cycle}
+\def\stoch@suit@club{(0,.27) circle[radius=.23] (-.25,-.1) circle[radius=.23] (.25,-.1) circle[radius=.23]
+  (-.13,-.05) -- (0,.12) -- (.13,-.05) -- (.04,-.2) .. controls (.05,-.38) and (.1,-.45) .. (.2,-.5) -- (-.2,-.5)
+  .. controls (-.1,-.45) and (-.05,-.38) .. (-.04,-.2) -- cycle}
+\newcommand\stochSuitPath[6]{%
+  \begin{scope}[shift={(#2,#3)}, xscale=#4, yscale=#5]
+    \expandafter\let\expandafter\stoch@tmp\csname stoch@suit@#1\endcsname
+    \fill[#6, nonzero rule] \stoch@tmp;
+  \end{scope}}
+\@namedef{stoch@crown@king}{\path[draw, fill=stochgold, line join=round] (-.26,.36) -- (-.32,.66) -- (-.15,.52) -- (0,.72) -- (.15,.52) -- (.32,.66) -- (.26,.36) -- cycle;
+  \draw (0,.72) -- (0,.86) (-.06,.8) -- (.06,.8);}
+\@namedef{stoch@crown@queen}{\path[draw, fill=stochgold, line join=round] (-.24,.38) -- (-.3,.6) -- (-.1,.5) -- (0,.64) -- (.1,.5) -- (.3,.6) -- (.24,.38) -- cycle;
+  \fill (-.3,.63) circle[radius=.035] (0,.68) circle[radius=.035] (.3,.63) circle[radius=.035];}
+\@namedef{stoch@crown@jack}{\path[draw, fill=stochgold, line join=round] (-.27,.4) .. controls (-.27,.62) and (.27,.62) .. (.27,.4) -- cycle;
+  \draw (.12,.53) .. controls (.2,.7) and (.3,.74) .. (.4,.7);}
+\newcommand\stochCrown[2]{\begin{scope}[#2, line width=.5pt]\csname stoch@crown@#1\endcsname\end{scope}}
+
+%--------------------------------------------------------------------------
+% Befehle
+%--------------------------------------------------------------------------
+\def\stoch@expdraw#1#2#3#4{%
+  \begingroup
+    \stoch@prepare{#2}{#3}%
+    \protected@edef\stoch@all{cmd='#1',version='\stoch@version',\stoch@fields arg=[==[#4]==],}%
+  \expandafter\endgroup\expandafter\stoch@expcompute\expandafter{\stoch@all}}
+\def\stoch@expcompute#1{%
+  \begingroup
+    \def\stoch@module{tikz-stochastics-experiments}\def\stoch@prefix{\jobname-stochexp}%
+    \stoch@compute{#1}\endgroup}
+% im Text auf der Hoehe eines Minuszeichens zentriert
+\def\stoch@device#1{%
+  \ifx\tikz@inside@picture\@undefined
+    \begin{tikzpicture}[baseline={([yshift=-0.55ex]current bounding box.center)}]#1\end{tikzpicture}%
+  \else#1\fi}
+\newcommand\stochCoin[2][]{\stoch@device{\stoch@expdraw{coins}{Coin}{#1}{#2}}}
+\newcommand\stochDie[2][]{\stoch@device{\stoch@expdraw{dice}{Die}{#1}{#2}}}
+\newcommand\stochUrn[2][]{\stoch@device{\stoch@expdraw{urn}{Urn}{#1}{#2}}}
+\newcommand\stochWheel[2][]{\stoch@device{\stoch@expdraw{wheel}{Wheel}{#1}{#2}}}
+\newcommand\stochCards[2][]{\stoch@device{\stoch@expdraw{cards}{Cards}{#1}{#2}}}
+\newcommand\stochCard[2][]{\stoch@device{\stoch@expdraw{minicard}{Card}{#1}{#2}}}
+\newcommand\stochLotto[2][]{\stoch@device{\stoch@expdraw{lotto}{Lotto}{#1}{#2}}}
+\newcommand\stochBoxes[2][]{\stoch@device{\stoch@expdraw{boxes}{Boxes}{#1}{#2}}}
+\newcommand\stochGalton[1][]{\stoch@device{\stoch@expdraw{galton}{Galton}{#1}{}}}
+\newcommand\stochPascal[1][]{\stoch@device{\stoch@expdraw{pascal}{Pascal}{#1}{}}}
+\newcommand\stochOutcomes[1][]{\stoch@device{\stoch@expdraw{outcomes}{Outcomes}{#1}{}}}
+\newcommand\stochCountingTable[1][]{\stoch@device{\stoch@expdraw{countingtable}{CountingTable}{#1}{}}}
+% \stochSuit[<TikZ-Optionen>]{heart|diamond|spade|club}: Symbol in Schrifthoehe
+\newcommand\stochSuit[2][]{%
+  \@ifundefined{stoch@suit@#2}{\PackageWarning{tikz-stochastics}{Kartenfarbe '#2' unbekannt (heart, diamond, spade, club)}}{%
+    \begin{tikzpicture}[baseline={(0,-.38ex)}, x=1.7ex, y=1.7ex]%
+      \expandafter\let\expandafter\stoch@tmp\csname stoch@suit@#2\endcsname
+      \fill[stoch suit #2, nonzero rule, #1] \stoch@tmp;\end{tikzpicture}}}
+\tikzset{stoch suit heart/.style={stochred}, stoch suit diamond/.style={stochred}, stoch suit spade/.style={black}, stoch suit club/.style={black}}
+
+\def\stoch@expask#1#2#3#4{%
+  \begingroup\def\stoch@textmodule{tikz-stochastics-experiments}\let\stoch@morefields\@empty
+  \stoch@ask{#1}{#2}{#3}{#4}\endgroup}
+\newcommand\stochCounting[2][]{\begingroup
+  \stoch@expask{counting}{Counting}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochSampleSpace[2][]{\begingroup
+  \stoch@expask{space}{SampleSpace}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+% Anzahl der Ergebnisse
+\newcommand\stochOutcomeCount[2][]{\begingroup
+  \stoch@expask{space}{SampleSpace}{#1}{count=true,expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\endinput

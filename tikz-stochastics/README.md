@@ -1,8 +1,9 @@
-# tikz-stochastics 0.3
+# tikz-stochastics 0.4
 
 Schulstochastik mit LaTeX und TikZ. Ein Zufallsexperiment wird einmal angegeben; daraus
 entstehen Baumdiagramm, umgekehrter Baum, Vierfeldertafel, Einheitsquadrat und Doppelbaum.
-Eigenständige Neuentwicklung, angeregt durch tkz-bernoulli, mptrees und pst-func.
+Eigenständige Neuentwicklung, angeregt durch tkz-bernoulli, mptrees, pst-func,
+JeuxCartes und pst-poker.
 
 - `\stochModel`: Wahrscheinlichkeiten und Häufigkeiten in beliebiger Kombination, auch
   bedingt (`P(T|K)=95\%`), Zerlegungen, Unabhängigkeit; Urnen mit und ohne Zurücklegen,
@@ -29,6 +30,11 @@ Eigenständige Neuentwicklung, angeregt durch tkz-bernoulli, mptrees und pst-fun
   Operationscharakteristik, `\stochErrorTable` die Fehlertabelle; Prognose- und
   Konfidenzintervalle (`\stochPrognosis`, `\stochFunnel`, `\stochConfidence`,
   `\stochConfidenceEllipse`), Stichprobenumfang (`\stochSampleSize`), alle Rechnungen im Text.
+- Bibliothek `experiments`: Münzen, Würfel (flach, räumlich, Netz, 4 bis 20 Flächen), Urnen,
+  Glücksräder, Spielkarten (Reihe, Fächer, zufällige Hand, kleine Karten im Text),
+  Lottoschein, Galtonbrett und Pascalsches Dreieck; Ergebnismengen (`\stochSampleSpace`,
+  `\stochOutcomes`) und Abzählverfahren (`\stochCounting`, `\stochCountingTable`,
+  `\stochBoxes`) mit beliebig großen Zahlen.
 - Schreibweise `P_B(A)` oder `P(A|B)`, Brüche, Dezimalzahlen oder Prozente; Lücken für
   Aufgaben (`gaps`) mit Lösungen.
 
@@ -51,6 +57,13 @@ $\stochFormula{P(15<=X<=25)}$
 \stochHypothesis{T}{n=100, p0=0.5, p1=0.6, alpha=0.05, observed=57}
 \stochTest  \stochTestText{rule}  $\stochTestFormula{beta}$
 \stochConfidence[n=100, k=42]
+```
+
+```latex
+\usepackage[experiments]{tikz-stochastics}
+\stochDie[style=3d]{1,3,6} \stochUrn[draw=2]{r=3,b=2} \stochCards[arrangement=fan,random=5]{}
+\stochOutcomes[outcomes={1,...,6}, draws=2, show=sum, highlight={sum=7}]
+$\stochCounting[n=49, k=6]{formula}$
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`; danach reicht auch

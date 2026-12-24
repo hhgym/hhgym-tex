@@ -707,6 +707,14 @@ function P.model(text, o)
     if M.map.urn then return urnmodel(M, o)
     elseif M.map.outcomes then
       local s, L = outcomes(M.map.outcomes, o.warn), {}
+      if not K.bool(M.map.replace, true) then   -- ohne Zuruecklegen: wie eine Urne mit lauter einzelnen Kugeln
+        for i, x in ipairs(s) do
+          if x.p ~= s[1].p then error("replace=false: die Ergebnisse von outcomes muessen gleich wahrscheinlich sein", 0) end
+          L[i] = "{" .. x.label .. "}=1"
+        end
+        M.map.urn = "{" .. table.concat(L, ",") .. "}"
+        return urnmodel(M, o)
+      end
       for i = 1, math.tointeger(tonumber(M.map.draws or 1)) or 1 do L[i] = s end
       local r = stagemodel(L, o)
       r.merging = true
