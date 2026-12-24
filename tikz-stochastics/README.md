@@ -1,4 +1,4 @@
-# tikz-stochastics 0.8
+# tikz-stochastics 0.9
 
 Schulstochastik mit LaTeX und TikZ. Ein Zufallsexperiment wird einmal angegeben; daraus
 entstehen Baumdiagramm, umgekehrter Baum, Vierfeldertafel, Einheitsquadrat und Doppelbaum.
@@ -18,14 +18,19 @@ JeuxCartes, pst-poker, luastats und statistics.
   `\stochOverview{tree,table,reversed}` setzt Bilder nebeneinander.
 - `\stochValue`, `\stochFormula`, `\stochIndependence`, `\stochIfIndependent`: Werte und
   ganze Rechnungen im Text (Pfadregeln, totale Wahrscheinlichkeit, Satz von Bayes).
-- Bibliothek `distributions`: Zufallsgrößen (`\stochVariable`) aus 13 Verteilungen, eigenen
+- Bibliothek `distributions`: Zufallsgrößen (`\stochVariable`) aus 26 Verteilungen (von der
+  Bernoulli- bis zur Bose-Einstein- und Vasicek-Verteilung, mit Formelkatalog), eigenen
   Tabellen, eigenen Dichten oder einem Experiment (Augensumme, Gewinn); `\stochPlot` zeichnet
   Säulen, Histogramm, Dichte und kumulierte Verteilung mit Bereichen, σ-Umgebungen und
   Näherung durch die Normalverteilung; Tabellen (`\stochDistributionTable`,
   `\stochBinomialTable`, `\stochNormalTable`, `\stochQuantileTable`); `\stochTrials`
-  (dreimal mindestens); Werte wie `P(15<=X<=25)`, `E(X)`, `quantile(X,0.95)` mit Rechnung.
+  (dreimal mindestens); Werte wie `P(15<=X<=25)`, `E(X)`, `quantile(X,0.95)` mit Rechnung;
+  `\stochProperties` listet Kenngrößen mit Formeln (Erwartungswert, Varianz, Variationskoeffizient,
+  Schiefe, Wölbung, Modus, Median, Entropie, momenterzeugende, wahrscheinlichkeitserzeugende und
+  charakteristische Funktion).
 - Bibliothek `inference`: Tests (`\stochHypothesis`) mit Ablehnungsbereich, Fehlern 1. und
-  2. Art, p-Wert und Entscheidungsregel; Binomial-, Alternativ-, Gauß-, t- und χ²-Test;
+  2. Art, p-Wert und Entscheidungsregel; Binomial-, Alternativ-, Gauß-, t- (auch mit Fehler 2. Art)
+  und χ²-Test;
   `\stochTest` zeichnet beide Verteilungen, `\stochPowerCurve` Güte und
   Operationscharakteristik, `\stochErrorTable` die Fehlertabelle; Prognose- und
   Konfidenzintervalle (`\stochPrognosis`, `\stochFunnel`, `\stochConfidence`,

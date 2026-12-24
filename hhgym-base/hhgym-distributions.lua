@@ -12,7 +12,10 @@
 --   d:exact(x)                  P(X=x) als Bruch oder nil
 --   V.event(text, d, "X")       Ereignis: "X<=20", "15<=X<=25", "|X-mu|>=2sigma", and or not
 --   V.prob(d, E)                Wahrscheinlichkeit als hhgym-rational (exakt, wenn moeglich)
---   V.phi(z), V.binomial(k,n,p), V.ibeta(x,a,b), V.igamma(a,x)
+--   d.infinite = {mean=,var=}   Moment ist unendlich (nil und nicht infinite: gibt es nicht)
+--   Schiefe, Woelbung, erzeugende und charakteristische Funktion: hhgym-characteristics
+--   V.quad(f,a,b,c)             Integral, auch bis inf und mit Singularitaeten an den Enden
+--   V.phi(z), V.probit(p), V.zeta(s,a), V.binomial(k,n,p), V.ibeta(x,a,b), V.igamma(a,x)
 local V = {}
 local K = require("hhgym-base")
 local Q = require("hhgym-rational")
@@ -147,6 +150,90 @@ local function phi(z)
 end
 V.phi = phi
 
+-- Quantil der Standardnormalverteilung (Startwert nach Newton-Halley verbessert)
+local function probit(p)
+  if p <= 0 then return -inf elseif p >= 1 then return inf end
+  if p == 0.5 then return 0 end
+  local q = min(p, 1 - p)
+  local t = sqrt(-2 * log(q))
+  local z = -(t - (2.515517 + t * (0.802853 + t * 0.010328)) / (1 + t * (1.432788 + t * (0.189269 + t * 0.001308))))
+  for _ = 1, 4 do
+    local e = (phi(z) - q) * sqrt(2 * pi) * exp(z * z / 2)
+    local s = e / (1 + z * e / 2)
+    z = z - s
+    if abs(s) < 1e-15 * abs(z) then break end
+  end
+  return p < 0.5 and z or -z
+end
+V.probit = probit
+-- Integral mit doppelt exponentieller Substitution; Singularitaeten nur an den Enden.
+-- b = inf erlaubt, c ist dann die Groessenordnung von x - a
+if not math.sinh then                   -- fehlt in Lua 5.3
+  function math.sinh(x) return (exp(x) - exp(-x)) / 2 end
+  function math.cosh(x) return (exp(x) + exp(-x)) / 2 end
+end
+local function quad(f, a, b, c)
+  if a == -inf and b == inf then return quad(f, -inf, 0, c) + quad(f, 0, inf, c) end
+  if a == -inf then return quad(function(x) return f(-x) end, -b, inf, c) end
+  local s, h = 0, 1 / 16
+  if b == inf then
+    c = c or 1
+    for i = -68, 80 do
+      local u = i * h
+      local e = c * exp(pi / 2 * math.sinh(u))
+      local w = e * pi / 2 * math.cosh(u)
+      local y = w < 1e300 and f(a + e) or 0
+      if y == y and y ~= 0 and abs(y) < inf then s = s + w * y end
+    end
+    return s * h
+  end
+  if b <= a then return 0 end
+  local r = (b - a) / 2
+  for i = -64, 64 do
+    local u = i * h
+    local v = pi / 2 * math.sinh(abs(u))
+    local d = r * exp(-v) / math.cosh(v)      -- Abstand vom naeheren Ende
+    local w = r * pi / 2 * math.cosh(u) / math.cosh(v) ^ 2
+    local x = u < 0 and a + d or b - d
+    if d > 0 then
+      local y = f(x)
+      if y == y and abs(y) < inf then s = s + w * y end
+    end
+  end
+  return s * h
+end
+V.quad = quad
+-- Hurwitzsche Zetafunktion, s > 1
+local function zeta(s, a)
+  a = a or 1
+  local r = 0
+  while a < 14 do r = r + a ^ -s a = a + 1 end
+  r = r + a ^ (1 - s) / (s - 1) + a ^ -s / 2
+  local t = s * a ^ (-s - 1)
+  for j, b in ipairs { 1 / 12, -1 / 720, 1 / 30240, -1 / 1209600, 1 / 47900160, -691 / 1307674368000 } do
+    r = r + b * t
+    t = t * (s + 2 * j - 1) * (s + 2 * j) / (a * a)
+  end
+  return r
+end
+V.zeta = zeta
+-- Integral ueber x^(a-1) / (e^(x-mu) - 1) / Gamma(a) = Li_a(e^mu), mu <= 0
+local function bose(a, mu)
+  if mu == 0 then return zeta(a) end
+  if mu < -1 then
+    local s = 0
+    for j = 1, 200 do local t = exp(j * mu) * j ^ -a s = s + t if t < 1e-17 * s then break end end
+    return s
+  end
+  local g = lgamma(a)
+  local function f(x)
+    local y = x - mu
+    return exp((a - 1) * log(x) - g - y) / (y < 1e-5 and y - y * y / 2 or 1 - exp(-y))
+  end
+  return quad(f, 0, -mu) + quad(f, -mu, 1) + quad(f, 1, inf, max(1, a))
+end
+V.bose = bose
+
 ------------------------------------------------------------------------
 -- 2. Gemeinsames Verhalten
 ------------------------------------------------------------------------
@@ -184,6 +271,7 @@ function B:quantile(p)
   if p < 0 or p > 1 then return nil end
   if p == 0 then return self.lo end
   if p == 1 then return self.hi end
+  if p == 0.5 and self.median0 and self:cdf(self.median0) == 0.5 then return self.median0 end
   if self.points then
     for _, x in ipairs(self.points) do if self:cdf(x) >= p - 1e-13 then return x end end
     return self.hi
@@ -211,7 +299,7 @@ function B:quantile(p)
 end
 -- Bereich, in dem fast die ganze Wahrscheinlichkeit liegt
 function B:range(eps)
-  eps = eps or 1e-3
+  eps = eps or self.eps or 1e-3
   local a, b = self.lo, self.hi
   if self.points then return a, b end
   local function wide(q) return self:quantile(q) end
@@ -220,7 +308,7 @@ function B:range(eps)
     if span <= 12 then return a, b end
     return max(a, wide(eps) - 1), min(b, wide(1 - eps) + 1)
   end
-  if a == -inf or self.trim then a = wide(eps) end
+  if a == -inf or self.trim and self.trim ~= "upper" then a = wide(eps) end
   if b == inf or self.trim then b = wide(1 - eps) end
   return a, b
 end
@@ -386,7 +474,7 @@ function make_.beta(o)
   local a, b = param(o, "a", { "alpha" }), param(o, "b", { "beta" })
   if a <= 0 or b <= 0 then bad("a und b muessen positiv sein") end
   local c = exp(lgamma(a + b) - lgamma(a) - lgamma(b))
-  return { lo = 0, hi = 1, jumps = { a <= 1 and 0 or nil, b <= 1 and 1 or nil },
+  return { lo = 0, hi = 1, a = a, b = b, jumps = { a <= 1 and 0 or nil, b <= 1 and 1 or nil },
     density = function(x)
       if x == 0 and a <= 1 then return a < 1 and inf or b end
       if x == 1 and b <= 1 then return b < 1 and inf or a end
@@ -395,7 +483,7 @@ function make_.beta(o)
     end,
     tails = function(x) return ibeta(x, a, b) end,
     mean = a / (a + b), var = a * b / ((a + b) ^ 2 * (a + b + 1)),
-    mode = a > 1 and b > 1 and (a - 1) / (a + b - 2) or nil, pole = a < 1 or b < 1 }
+    mode = a > 1 and b > 1 and (a - 1) / (a + b - 2) or a <= 1 and b > 1 and 0 or a > 1 and b <= 1 and 1 or a == 1 and b < 1 and 1 or b == 1 and a < 1 and 0 or nil, pole = a < 1 or b < 1 }
 end
 function make_.student(o, text)
   if not o.df and Q.parse(strip(text)) then o.df = text end
@@ -426,7 +514,256 @@ function make_.fisher(o)
     tails = function(x) return ibeta(a * x / (a * x + b), a / 2, b / 2, b / (a * x + b)) end,
     mean = b > 2 and b / (b - 2) or nil,
     var = b > 4 and 2 * b * b * (a + b - 2) / (a * (b - 2) ^ 2 * (b - 4)) or nil,
+    infinite = { mean = b <= 2, var = b > 2 and b <= 4 },
     mode = a > 2 and (a - 2) / a * b / (b + 2) or 0, pole = a < 2, jumps = a <= 2 and { 0 } or nil }
+end
+------------------------------------------------------------------------
+-- 3b. Weitere Verteilungen
+------------------------------------------------------------------------
+-- infinite = { mean=, var= }: das Moment ist unendlich (sonst gibt es keines)
+-- eps: Rand, der im Bild wegfaellt, bei Verteilungen mit langen Auslaeufern
+function make_.bernoulli(o, text)
+  if not o.p and Q.parse(strip(text)) then o.p = text end
+  o.n = "1"
+  local d = make_.binomial(o)
+  d.mode = d.p > 0.5 and 1 or d.p < 0.5 and 0 or nil
+  return d
+end
+function make_.logarithmic(o, text)
+  if not o.p and Q.parse(strip(text)) then o.p = text end
+  local p = param(o, "p")
+  if p <= 0 or p >= 1 then bad("p muss zwischen 0 und 1 liegen") end
+  local c = -1 / log(1 - p)
+  if p < 1e-3 then c = 1 / (p * (1 + p * (1 / 2 + p * (1 / 3 + p * (1 / 4 + p / 5))))) end
+  return { discrete = true, lo = 1, hi = inf, p = p, style = "decimal", factor = c,
+    density = function(k) return c * exp(k * log(p)) / k end,
+    tails = function(k)
+      local s, t, j = 0, exp((k + 1) * log(p)), floor(k) + 1
+      while true do
+        local e = t / j
+        s = s + e
+        if e < s * 1e-17 * (1 - p) or e == 0 then break end
+        t, j = t * p, j + 1
+      end
+      return 1 - c * s, c * s
+    end,
+    mean = c * p / (1 - p), var = c * p * (1 - c * p) / (1 - p) ^ 2, mode = 1 }
+end
+function make_.zipf(o, text)
+  if not o.s and Q.parse(strip(text)) then o.s = text end
+  local s = param(o, "s", { "a" })
+  if o.N then
+    local n = whole(o, "N")
+    if n < 1 or n > 1000000 then bad("N muss zwischen 1 und 1000000 liegen") end
+    local H = { [0] = 0 }
+    for k = 1, n do H[k] = H[k - 1] + k ^ -s end
+    local m1, m2 = 0, 0
+    for k = 1, n do m1 = m1 + k ^ (1 - s) end
+    m1 = m1 / H[n]
+    for k = 1, n do m2 = m2 + (k - m1) ^ 2 * k ^ -s end
+    return { discrete = true, lo = 1, hi = n, s = s, N = n, style = "decimal", norm = H[n],
+      density = function(k) return k ^ -s / H[n] end,
+      tails = function(k) k = floor(k) return H[k] / H[n], (H[n] - H[k]) / H[n] end,
+      mean = m1, var = m2 / H[n], mode = s > 0 and 1 or s < 0 and n or nil }
+  end
+  if s <= 1 then bad("ohne N muss s groesser als 1 sein") end
+  local z = zeta(s)
+  local m = s > 2 and zeta(s - 1) / z or nil
+  return { discrete = true, lo = 1, hi = inf, s = s, style = "decimal", norm = z, eps = s < 2 and 0.1 or 0.02,
+    density = function(k) return k ^ -s / z end,
+    tails = function(k) local u = zeta(s, floor(k) + 1) / z return 1 - u, u end,
+    mean = m, var = s > 3 and zeta(s - 2) / z - m * m or nil, mode = 1,
+    infinite = { mean = s <= 2, var = s > 2 and s <= 3 } }
+end
+function make_.triangular(o)
+  local a, b = param(o, "a", { "from" }), param(o, "b", { "to" })
+  local c = (o.c or o.mode) and param(o, "c", { "mode" }) or (a + b) / 2
+  if not (a < b and a <= c and c <= b) then bad("es muss a <= c <= b und a < b gelten") end
+  return { lo = a, hi = b, a = a, b = b, c = c, jumps = { a == c and a or nil, b == c and b or nil },
+    density = function(x)
+      if x < c then return 2 * (x - a) / ((b - a) * (c - a)) elseif x > c then return 2 * (b - x) / ((b - a) * (b - c)) end
+      return 2 / (b - a)
+    end,
+    tails = function(x)
+      if x <= c then local l = c > a and (x - a) ^ 2 / ((b - a) * (c - a)) or 0 return l, 1 - l end
+      local u = (b - x) ^ 2 / ((b - a) * (b - c))
+      return 1 - u, u
+    end,
+    mean = (a + b + c) / 3, var = (a * a + b * b + c * c - a * b - a * c - b * c) / 18, mode = c }
+end
+function make_.lognormal(o)
+  local mu = o.mu and param(o, "mu") or 0
+  local s = o.sigma and param(o, "sigma") or 1
+  if s <= 0 then bad("sigma muss positiv sein") end
+  local w = s * s
+  return { lo = 0, hi = inf, mu = mu, sigma = s, trim = "upper", eps = 0.01, median0 = exp(mu),
+    density = function(x) if x <= 0 then return 0 end return exp(-((log(x) - mu) / s) ^ 2 / 2) / (x * s * sqrt(2 * pi)) end,
+    tails = function(x) if x <= 0 then return 0, 1 end return phi((log(x) - mu) / s) end,
+    mean = exp(mu + w / 2), var = (exp(w) - 1) * exp(2 * mu + w), mode = exp(mu - w) }
+end
+function make_.logistic(o)
+  local mu = (o.mu or o.mean) and param(o, "mu", { "mean" }) or 0
+  local s = (o.s or o.scale) and param(o, "s", { "scale" }) or 1
+  if s <= 0 then bad("s muss positiv sein") end
+  return { lo = -inf, hi = inf, mu = mu, s = s, median0 = mu,
+    density = function(x) local e = exp(-abs(x - mu) / s) return e / (s * (1 + e) ^ 2) end,
+    tails = function(x) local z = (x - mu) / s return 1 / (1 + exp(-z)), 1 / (1 + exp(z)) end,
+    mean = mu, var = (pi * s) ^ 2 / 3, mode = mu }
+end
+function make_.weibull(o)
+  local k = param(o, "shape", { "k" })
+  local l = o.rate and 1 / param(o, "rate") or (o.scale or o.lambda) and param(o, "scale", { "lambda" }) or 1
+  if k <= 0 or l <= 0 then bad("shape und scale muessen positiv sein") end
+  local g = function(i) return exp(lgamma(1 + i / k)) end
+  -- fuer grosse k ist die Differenz der Momente ungenau, dann wird ueber v = (x/l)^k integriert
+  local m = g(1)
+  local v = k < 20 and g(2) - m * m or quad(function(t) return (exp(log(t) / k) - m) ^ 2 * exp(-t) end, 0, 1) + quad(function(t) return (exp(log(t) / k) - m) ^ 2 * exp(-t) end, 1, inf)
+  return { lo = 0, hi = inf, shape = k, scale = l, jumps = k <= 1 and { 0 } or nil, pole = k < 1, eps = k < 1 and 0.02 or nil,
+    trim = k > 5 or nil,
+    density = function(x)
+      if x == 0 then return k < 1 and inf or k == 1 and 1 / l or 0 end
+      local z = (x / l) ^ k
+      return k * z * exp(-z) / x
+    end,
+    tails = function(x) return igamma(1, (x / l) ^ k) end,
+    mean = l * m, var = l * l * v, mode = k > 1 and l * ((k - 1) / k) ^ (1 / k) or 0 }
+end
+function make_.pareto(o)
+  local a = param(o, "shape", { "alpha", "k" })
+  local m = (o.min or o.xmin) and param(o, "min", { "xmin" }) or 1
+  if a <= 0 or m <= 0 then bad("shape und min muessen positiv sein") end
+  return { lo = m, hi = inf, shape = a, min = m, jumps = { m }, eps = a <= 1 and 0.1 or 0.02,
+    density = function(x) return a / x * exp(a * log(m / x)) end,
+    tails = function(x) return igamma(1, a * log(x / m)) end,
+    mean = a > 1 and a * m / (a - 1) or nil, var = a > 2 and a * m * m / ((a - 1) ^ 2 * (a - 2)) or nil, mode = m,
+    infinite = { mean = a <= 1, var = a > 1 and a <= 2 } }
+end
+function make_.cauchy(o)
+  local t = (o.t or o.center or o.mu) and param(o, "t", { "center", "mu" }) or 0
+  local s = (o.s or o.scale or o.gamma) and param(o, "s", { "scale", "gamma" }) or 1
+  if s <= 0 then bad("s muss positiv sein") end
+  return { lo = -inf, hi = inf, t = t, s = s, median0 = t, eps = 0.03,
+    density = function(x) local z = (x - t) / s return 1 / (pi * s * (1 + z * z)) end,
+    tails = function(x)
+      local z = (x - t) / s
+      if z == 0 then return 0.5, 0.5 end
+      local u = math.atan(1, abs(z)) / pi
+      if z > 0 then return 1 - u, u end
+      return u, 1 - u
+    end, mode = t }
+end
+make_["bose einstein"] = function(o)
+  local s = o.s and param(o, "s") or 2
+  local mu = o.mu and param(o, "mu") or 0
+  local c = o.scale and param(o, "scale") or 1
+  if c <= 0 then bad("scale muss positiv sein") end
+  local m = mu / c
+  if m > 0 then bad("mu darf nicht positiv sein") end
+  if s <= (m == 0 and 0 or -1) then bad("s ist zu klein: fuer mu=0 muss s>0 sein, sonst s>-1") end
+  local lg, z = lgamma(s + 1), bose(s + 1, m)
+  local function f(x)                    -- Dichte fuer scale=1
+    if x == 0 then
+      if m < 0 then return s < 0 and inf or s == 0 and 1 / (exp(-m) - 1) / z or 0 end
+      return s < 1 and inf or s == 1 and 1 / z or 0
+    end
+    local y = x - m
+    return exp(s * log(x) - lg - y) / (y < 1e-5 and y - y * y / 2 or 1 - exp(-y)) / z
+  end
+  local function lower(x)
+    if m == 0 or x <= -m then return quad(f, 0, x) end
+    return quad(f, 0, -m) + quad(f, -m, x)
+  end
+  local function upper(x)
+    local t = 0
+    for j = 1, 2000 do
+      local _, u = igamma(s + 1, j * x)
+      local e = exp(j * m) * j ^ -(s + 1) * u
+      t = t + e
+      if e < 1e-17 * t or e == 0 then break end
+    end
+    return t / z
+  end
+  local r = {}
+  for i = 1, 4 do r[i] = exp(lgamma(s + 1 + i) - lg) * bose(s + 1 + i, m) / z end
+  local mode
+  if s > (m == 0 and 1 or 0) then          -- s (1 - e^(m-x)) = x
+    local a, b = 1e-12, s
+    for _ = 1, 100 do local h = (a + b) / 2 if s * (1 - exp(m - h)) > h then a = h else b = h end end
+    mode = c * (a + b) / 2
+  else mode = 0 end
+  return { lo = 0, hi = inf, s = s, mu = mu, scale = c, raw = r, norm = z, pole = f(0) == inf, jumps = f(0) > 0 and { 0 } or nil,
+    density = function(x) return f(x / c) / c end,
+    tails = function(x)
+      x = x / c
+      if x > max(1, s) then local u = upper(x) return 1 - u, u end
+      local l = lower(x)
+      return l, 1 - l
+    end,
+    mean = c * r[1], var = c * c * (r[2] - r[1] ^ 2), mode = mode }
+end
+-- Mittel einer Funktion der Standardnormalverteilung
+local function gaussmean(g)
+  local s, h = 0, 1 / 16
+  for i = -152, 152 do local z = i * h s = s + g(z) * exp(-z * z / 2) end
+  return s * h / sqrt(2 * pi)
+end
+V.gaussmean = gaussmean
+function make_.vasicek(o)
+  local p, r = param(o, "p", { "pd" }), param(o, "rho", { "r2", "R2" })
+  if p <= 0 or p >= 1 or r <= 0 or r >= 1 then bad("p und rho muessen zwischen 0 und 1 liegen") end
+  local c, a, b = probit(p), sqrt(1 - r), sqrt(r)
+  local function y(x) return (a * probit(x) - c) / b end
+  local function at(z) return (phi((c + b * z) / a)) end      -- Ausfallquote zum Faktor z
+  local v = gaussmean(function(z) return (at(z) - p) ^ 2 end)
+  return { lo = 0, hi = 1, p = p, rho = r, at = at, pole = r > 0.5, trim = r <= 0.5,
+    density = function(x)
+      if x <= 0 or x >= 1 then return r < 0.5 and 0 or r > 0.5 and inf or abs(c) < 1e-15 and 1 or (x <= 0) == (c < 0) and inf or 0 end
+      local u, t = probit(x), y(x)
+      return a / b * exp((u * u - t * t) / 2)
+    end,
+    tails = function(x) return phi(y(x)) end,
+    mean = p, var = v, mode = r < 0.5 and (phi(a / (1 - 2 * r) * c)) or nil }
+end
+-- nichtzentrale t-Verteilung: T = (Z + delta) / sqrt(W/n) mit W aus der Chi-Quadrat-Verteilung
+local function noncentral(n, dl)
+  local lc = (n / 2) * log(n / 2) - lgamma(n / 2) + log(2)
+  local function g(s) return s > 0 and exp(lc + (n - 1) * log(s) - n * s * s / 2) or 0 end     -- Dichte von sqrt(W/n)
+  local top = sqrt(max(0, n - 1) / n)
+  local w = 1 / sqrt(2 * n)
+  local function integral(f, t)
+    local C = { 0, max(0, top - 5 * w), top, top + 5 * w, top + 14 * w }
+    if t and t ~= 0 then for _, e in ipairs { -8, -3, 0, 3, 8 } do C[#C + 1] = (dl + e) / t end end
+    table.sort(C)
+    local s, last = 0, 0
+    for _, c in ipairs(C) do
+      if c > last * (1 + 1e-9) and c <= top + 14 * w + 1e-12 then s = s + quad(f, last, c) last = c end
+    end
+    return s
+  end
+  local moments = {}
+  local m = { dl, 1 + dl ^ 2, 3 * dl + dl ^ 3, 3 + 6 * dl ^ 2 + dl ^ 4 }
+  for i = 1, 4 do if n > i then moments[i] = exp(i / 2 * log(n / 2) + lgamma((n - i) / 2) - lgamma(n / 2)) * m[i] end end
+  local d = { lo = -inf, hi = inf, df = n, delta = dl, family = "noncentral student", median0 = dl, eps = n <= 2 and 0.02 or nil, raw = moments, integral = integral, sdensity = g,
+    density = function(t) return integral(function(s) return s * g(s) * exp(-(t * s - dl) ^ 2 / 2) end, t) / sqrt(2 * pi) end,
+    tails = function(t)
+      if t == 0 then return phi(-dl) end
+      local l = integral(function(s) return g(s) * (phi(t * s - dl)) end, t)
+      if l < 0.5 then return l, 1 - l end
+      local u = integral(function(s) return g(s) * (phi(dl - t * s)) end, t)
+      return 1 - u, u
+    end,
+    mean = moments[1], var = n > 2 and n * (1 + dl * dl) / (n - 2) - moments[1] ^ 2 or nil,
+    infinite = { var = n > 1 and n <= 2 } }
+  return d
+end
+local central = make_.student
+function make_.student(o, text)
+  local dl = (o.delta or o.ncp) and param(o, "delta", { "ncp" }) or 0
+  local d = central(o, text)
+  if dl ~= 0 then d = noncentral(d.df, dl) end
+  d.infinite = { var = d.df > 1 and d.df <= 2 }
+  if d.df <= 2 then d.eps = 0.02 end
+  return d
 end
 V.names = {}
 for k in pairs(make_) do V.names[k] = true end
@@ -439,7 +776,7 @@ function V.new(name, text, warn)
   if not make_[name] then warn("Verteilung '" .. name .. "' unbekannt") return nil end
   local ok, d = pcall(make_[name], o, text)
   if not ok then warn(name .. ": " .. tostring(d)) return nil end
-  d.name = name
+  d.name = d.family or name
   return make(d)
 end
 

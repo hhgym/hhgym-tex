@@ -12,6 +12,7 @@ local K = require("hhgym-base")
 local Q = require("hhgym-rational")
 local P = require("hhgym-probability")
 local V = require("hhgym-distributions")
+local C = require("hhgym-characteristics")
 local D = require("hhgym-draw")
 local G = require("hhgym-plot")
 local warn = M.warn
@@ -29,7 +30,7 @@ local experiment = D.set(P.keys .. ";model")
 local known = D.set("variable;domain;show;style;mark;range;mean;sigma;approximation;correction;standardized;"
   .. "numbers;legend;labels;colors;bar width;format;digits;notation;complement;name;terms;symbols;"
   .. "orientation;sums;gaps;seed;highlight;cell width;cell height;head width;"
-  .. "n;p;cumulative;levels;distribution;df;formula;successes;tail")
+  .. "n;p;cumulative;levels;distribution;df;formula;successes;tail;formulas;header")
 
 -- Bruch und Text eines Wertes wie 2, -1.5, 1/3
 local function number(s)
@@ -785,9 +786,202 @@ function L.draw_quantiletable(m, o)
   gridtable(T, m, o, { tight = kind ~= "normal" })
 end
 
+------------------------------------------------------------------------
+-- 4b. Kenngroessen: Tabelle und erzeugende Funktionen im Bild
+------------------------------------------------------------------------
+-- Schluessel -> Art, Name deutsch, Name englisch, Name im Formelsatz
+local props = {
+  point = { "sym" }, cdf = { "sym" }, mgf = { "fun" }, pgf = { "fun" }, cf = { "fun" },
+  mean = { "num", "Erwartungswert", "expected value" }, var = { "num", "Varianz", "variance" },
+  sd = { "num", "Standardabweichung", "standard deviation" }, cv = { "num", "Variationskoeffizient", "coefficient of variation" },
+  skewness = { "num", "Schiefe", "skewness" }, kurtosis = { "num", "Wölbung", "kurtosis" }, excess = { "num", "Exzess", "excess kurtosis" },
+  mode = { "num", "Modus", "mode" }, median = { "num", "Median", "median" }, quartiles = { "num", "Quartile", "quartiles" },
+  entropy = { "num", "Entropie", "entropy" },
+}
+props.point[2], props.point[3] = "Wahrscheinlichkeit", "probability"
+props.cdf[2], props.cdf[3] = "Verteilungsfunktion", "distribution function"
+props.mgf[2], props.mgf[3] = "momenterzeugende Funktion", "moment generating function"
+props.pgf[2], props.pgf[3] = "wahrscheinlichkeitserz. Funktion", "probability gen. function"
+props.cf[2], props.cf[3] = "charakteristische Funktion", "characteristic function"
+local alias = { variance = "var", expectation = "mean", sigma = "sd", density = "point", probability = "point", formula = "point", quantiles = "quartiles" }
+local everything = { "point", "cdf", "mean", "var", "sd", "cv", "skewness", "kurtosis", "excess", "mode", "median", "entropy", "mgf", "pgf", "cf" }
+local standard = { "mean", "var", "sd", "cv", "skewness", "kurtosis", "mode", "median" }
+local functions = { mgf = "M", pgf = "G", cf = "\\varphi" }
+-- Zeichen vor dem Gleichheitszeichen
+local function head(k, X, arg, m)
+  local de = m.de
+  if functions[k] then return functions[k] .. "_{" .. X .. "}(" .. (arg or k == "pgf" and "z" or "t") .. ")" end
+  if k == "mean" then return "E(" .. X .. ")" elseif k == "var" then return "V(" .. X .. ")" elseif k == "sd" then return "\\sigma(" .. X .. ")" end
+  if k == "cdf" then return "F(" .. (arg or "x") .. ")" end
+  return "\\text{" .. ({ cv = de and "VarK" or "CV", skewness = de and "Schiefe" or "Skew", kurtosis = de and "Wölbung" or "Kurt", excess = de and "Exzess" or "Excess",
+    mode = de and "Modus" or "mode", median = de and "Median" or "median", entropy = "H" })[k] .. "}(" .. X .. ")"
+end
+local function modetex(d, m)
+  local v = C.mode(d)
+  if v then return amount(v, m) end
+  return "\\text{" .. (m.de and "nicht eindeutig" or "not unique") .. "}"
+end
+local function measure(d, k)
+  if k == "mean" then return d.meanq or C.mean(d) elseif k == "var" then return d.varq or C.var(d) end
+  if k == "median" then return d:quantile(0.5) end
+  return C[k](d)
+end
+-- wo die Funktion existiert
+local function where(d, k, m)
+  if k == "cf" then return m.de and "alle $t$" or "all $t$" end
+  local b = C.domain(d)
+  if k == "pgf" then
+    if not b or b == inf then return m.de and "alle $z$" or "all $z$" end
+    return "$|z|" .. (b > 0 and "<" or "\\le ") .. (amount(b > 0 and math.exp(b) or 1, m)) .. "$"
+  end
+  if b == -1 then return m.de and "existiert nicht" or "does not exist" end
+  if not b then return "" end
+  if b == inf then return m.de and "alle $t$" or "all $t$" end
+  return b == 0 and "$t\\le 0$" or d.name == "logistic" and "$|t|<" .. (amount(b, m)) .. "$" or "$t<" .. (amount(b, m)) .. "$"
+end
+function L.draw_properties(vars, m, o)
+  local show = list(m.show)
+  if #show == 0 then show = standard elseif show[1] == "all" then show = everything end
+  local single = #vars == 1
+  local formulas = K.bool(m.formulas, single)
+  local values = K.bool(m.values, true)
+  if formulas and not single then warn("formulas geht nur mit einer Zufallsgroesse") formulas = false end
+  local gaps = M.gapper(m)
+  local rows = {}
+  local S = formulas and C.symbols(vars[1]) or {}
+  for _, k in ipairs(show) do
+    k = alias[k] or k
+    local e = props[k]
+    if not e then warn("\\stochProperties: show=" .. k .. " unbekannt (" .. table.concat(everything, ", ") .. ", quartiles, all)")
+    else
+      local d = vars[1]
+      local X = d.var_name
+      local name = m.de and e[2] or e[3]
+      if k == "point" and not d.discrete then name = m.de and "Dichte" or "density" end
+      local r, some = { name }, false
+      if formulas then
+        local f = S[k]
+        if k == "sd" then f = "\\sqrt{V(" .. X .. ")}" end
+        if k ~= "point" and k ~= "cdf" and e[1] == "num" and not f then f = nil end
+        if k == "point" and d.expr then f = nil end
+        local l = k == "point" and (d.discrete and "P(" .. X .. "=k)" or "f(x)") or k == "quartiles" and "Q_1,Q_2,Q_3" or head(k, single and X or "X", nil, m)
+        r[2] = "$\\displaystyle " .. l .. (f and "=" .. f or "") .. "$"
+        some = f ~= nil
+      end
+      if values then
+        for _, v in ipairs(vars) do
+          local s = ""
+          if e[1] == "num" then
+            some = true
+            if k == "mode" then s = "$" .. modetex(v, m) .. "$"
+            elseif k == "quartiles" then
+              local T = {}
+              for i = 1, 3 do T[i] = amount(v:quantile(i / 4), m) end
+              s = "$" .. table.concat(T, m.de and ";\\ " or ",\\ ") .. "$"
+            else s = "$" .. amount(measure(v, k), m) .. "$" end
+            s = gaps.slot(s, false)
+          elseif e[1] == "fun" then
+            if k ~= "pgf" or v.discrete and v.lo >= 0 then s = where(v, k, m) some = some or not formulas else some = false end
+          end
+          r[#r + 1] = s
+        end
+      end
+      if some then rows[#rows + 1] = r end
+    end
+  end
+  gaps.choose()
+  local out = {}
+  if #vars > 1 or m.header == true or m.header == "true" then
+    local r = { "" }
+    if formulas then r[2] = m.de and "Formel" or "formula" end
+    if values then for i, v in ipairs(vars) do
+      local t = type(m.labels) == "string" and list(m.labels)[i]
+      r[#r + 1] = t and strip(t) or "$" .. v.var_name .. "$"
+    end end
+    out[1] = table.concat(r, "&") .. "\\\\\\hline"
+  end
+  for i, r in ipairs(rows) do
+    for j = 1, #r do if type(r[j]) == "function" then r[j] = r[j]() end end
+    local all = table.concat(r)
+    local tall = all:find("\\[d]?frac") or all:find("stochfrac") or all:find("\\sum") or all:find("\\int") or all:find("\\begin{cases}")
+    out[#out + 1] = table.concat(r, "&") .. (all:find("\\begin{cases}") and "\\rule[-4.6ex]{0pt}{10.2ex}" or (all:find("\\sum") or all:find("\\frac{\\binom")) and "\\rule[-3.6ex]{0pt}{8.4ex}" or tall and "\\rule[-2.8ex]{0pt}{6.8ex}" or "\\rule[-1.1ex]{0pt}{3.7ex}") .. "\\\\" .. (i < #rows and "\\hline" or "")
+  end
+  local cols = "l" .. (formulas and "|l" or "") .. (values and string.rep("|" .. (single and "l" or "c"), #vars) or "")
+  o:emit("\\node[stoch properties] (" .. o.name .. ") at (0,0) {\\begin{tabular}{|" .. cols .. "|}\\hline " .. table.concat(out, " ") .. "\\hline\\end{tabular}};")
+end
+
+-- show=mgf, pgf, cf im Diagramm
+local function draw_generating(vars, m, o, kind)
+  local A = {}
+  local function add(opt, T, text)
+    A[#A + 1] = "\\addplot[" .. opt .. (text and "" or ", forget plot") .. "] coordinates {" .. coords(T) .. "};"
+    if text then A[#A + 1] = "\\addlegendentry{" .. text .. "}" end
+  end
+  local a, b
+  if type(m.range) == "string" then
+    local u, v = strip(m.range):match("^%s*(.-)%s*%.%.%s*(.-)%s*$")
+    a, b = u and K.eval(u), v and K.eval(v)
+    if not a or not b or a >= b then warn("range={a..b} nicht lesbar") a, b = nil, nil end
+  end
+  if not a then
+    local s = 0
+    for _, d in ipairs(vars) do s = max(s, 1 / max(1e-9, min(d.var and d.var > 0 and sqrt(d.var) or inf, (d:quantile(0.75) - d:quantile(0.25)) / 1.35 > 0 and (d:quantile(0.75) - d:quantile(0.25)) / 1.35 or inf))) end
+    if s == 0 or s > 1e8 then s = 1 end
+    if kind == "pgf" then a, b = 0, 1
+    elseif kind == "cf" then a, b = -4 * s, 4 * s
+    else
+      a, b = -1.5 * s, 1.5 * s
+      for _, d in ipairs(vars) do local t = C.domain(d) if t and t < inf then b = min(b, max(0, 0.9 * t)) end end
+    end
+  end
+  local texts = type(m.legend) == "string" and m.legend ~= "true" and m.legend ~= "false" and list(m.legend) or {}
+  local leg = m.legend
+  if leg == nil then leg = #vars > 1 or kind == "cf" end
+  if leg == "false" then leg = false end
+  local lo, hi, count = 0, 0, 0
+  local function color(i) return m.fills[i] or hue(i) end
+  local Y = {}
+  for i, d in ipairs(vars) do
+    local h = head(kind, d.var_name, nil, m)
+    local P1, P2 = {}, {}
+    for j = 0, 120 do
+      local x = a + (b - a) * j / 120
+      local u, v
+      if kind == "cf" then u, v = C.cf(d, x) else u = C[kind](d, x) end
+      if u and u < inf then P1[#P1 + 1] = { x, u } Y[#Y + 1] = u if kind == "cf" then P2[#P2 + 1] = { x, v } lo = min(lo, u, v) end hi = max(hi, u) end
+    end
+    if #P1 < 2 then warn(kind .. " existiert fuer " .. d.var_name .. " im gezeigten Bereich nicht") else
+      local function text(auto) count = count + 1 return leg and (texts[count] and strip(texts[count]) or auto) or nil end
+      if kind == "cf" then
+        add("stoch curve, draw=" .. color(2 * i - 1), P1, text("$\\operatorname{Re}" .. h .. "$"))
+        add("stoch curve, stoch imaginary, draw=" .. color(2 * i), P2, text("$\\operatorname{Im}" .. h .. "$"))
+      else add("stoch curve, draw=" .. color(i), P1, text("$" .. h .. "$")) end
+    end
+  end
+  if #A == 0 then o:emit("\\node[red] at (0,0) {??};") return end
+  local v = kind == "pgf" and "z" or "t"
+  local opt = { "stoch axis", "xmin=" .. G.num(a), "xmax=" .. G.num(b), "ymin=" .. G.num(kind == "cf" and lo * 1.1 or 0), "ymax=" .. G.num(hi * 1.1) }
+  if kind == "cf" then opt[#opt + 1] = "axis x line=middle, axis y line=middle, xlabel style={at={(ticklabel* cs:1)}, anchor=north east}, ylabel style={at={(ticklabel* cs:1)}, anchor=west}" end
+  opt[#opt + 1] = "xlabel={$" .. v .. "$}, ylabel={$" .. head(kind, #vars == 1 and vars[1].var_name or "X", nil, m) .. "$}"
+  if m.rest ~= "" then opt[#opt + 1] = m.rest end
+  o:emit("\\begin{axis}[" .. table.concat(opt, ", ") .. "]")
+  for _, s in ipairs(A) do o:emit(s) end
+  o:emit("\\end{axis}")
+end
+local plain = L.draw_plot
+function L.draw_plot(vars, m, o)
+  local k = list(m.show)[1]
+  k = ({ ["moment generating"] = "mgf", ["probability generating"] = "pgf", characteristic = "cf" })[k] or k
+  if functions[k] then
+    if k == "pgf" then for _, d in ipairs(vars) do if not d.discrete or d.lo < 0 then warn("eine wahrscheinlichkeitserzeugende Funktion gibt es nur fuer Zufallsgroessen mit den Werten 0, 1, 2, ..") return end end end
+    return draw_generating(vars, m, o, k)
+  end
+  return plain(vars, m, o)
+end
+
 function L.run(q)
   local o = D.output("stoch")
-  local free = q.cmd ~= "plot" and q.cmd ~= "dtable"
+  local free = q.cmd ~= "plot" and q.cmd ~= "dtable" and q.cmd ~= "properties"
   local vars, m
   if free then
     -- Tafeln ohne Zufallsgroesse
@@ -807,7 +1001,9 @@ end
 ------------------------------------------------------------------------
 -- 5. Werte und Rechnungen
 ------------------------------------------------------------------------
-local moments = { E = "mean", V = "var", Var = "var", sigma = "sd", median = "median", mode = "mode", quantile = "quantile", density = "density" }
+local moments = { E = "mean", V = "var", Var = "var", sigma = "sd", median = "median", mode = "mode", quantile = "quantile", density = "density",
+  skewness = "skewness", kurtosis = "kurtosis", excess = "excess", cv = "cv", VarK = "cv", CV = "cv", entropy = "entropy",
+  cdf = "cdf", mgf = "mgf", pgf = "pgf", cf = "cf" }
 -- Gehoert der Ausdruck zu einer Zufallsgroesse? -> Name
 local function mentions(q)
   local e = " " .. M.clean(q.expr or "") .. " "
@@ -849,7 +1045,10 @@ local function question(q, d)
   local f, arg = s:match("^(%a+)%s*(%b())$")
   if f and moments[f] then
     local A = K.splittop(arg:sub(2, -2))
-    if trim(A[1]) == X then return { kind = moments[f], arg = A[2] and V.number(A[2], d), raw = A[2] and trim(A[2]) } end
+    if trim(A[1]) == X then return { kind = moments[f], arg = A[2] and V.number(A[2], d), raw = A[2] and trim(A[2]),
+      symbol = not A[2] and (f == "mgf" or f == "pgf" or f == "cf" or f == "cdf") } end
+    local base, k = trim(A[1]):match("^(.-)%s*%^%s*{?(%d)}?$")
+    if moments[f] == "mean" and base == X then return { kind = "moment", arg = tonumber(k) } end
   end
   local cond, ev = s:match("^P%s*_%s*(%b{})%s*(%b())$")
   if cond then s = ev:sub(2, -2) .. "|" .. cond:sub(2, -2)
@@ -869,11 +1068,22 @@ local function answer(d, w)
     local y = V.prob(d, w.B)
     if Q.value(y) == 0 then warn("die Bedingung hat die Wahrscheinlichkeit 0") return nil, true end
     return V.prob(d, V.meet(w.A, w.B)) / y, true
-  elseif k == "mean" then return d.meanq or d.mean and Q.lift(d.mean)
-  elseif k == "var" then return d.varq or d.var and Q.lift(d.var)
-  elseif k == "sd" then return d.var and Q.lift(sqrt(d.var))
+  elseif k == "mean" then return d.meanq or C.mean(d)
+  elseif k == "var" then return d.varq or C.var(d)
+  elseif k == "moment" then
+    if w.arg == 1 and d.meanq then return d.meanq elseif w.arg == 2 and d.meanq and d.varq then return d.varq + d.meanq * d.meanq end
+    local v, why = C.moment(d, w.arg)
+    if why then warn("E(X^k): " .. why) end
+    return v
+  elseif k == "cdf" then return w.arg and Q.lift(d:cdf(w.arg)), true
+  elseif k == "mgf" or k == "pgf" then return w.arg and C[k](d, w.arg)
+  elseif k == "cf" then
+    if not w.arg then return nil end
+    local a, b = C.cf(d, w.arg)
+    return a, false, b
+  elseif k == "mode" then return C.mode(d)
+  elseif C[k] and k ~= "median" and k ~= "quantile" and k ~= "density" then return C[k](d)
   elseif k == "median" then return Q.lift(d:quantile(0.5))
-  elseif k == "mode" then return d.mode and Q.lift(d.mode)
   elseif k == "quantile" then
     local x = w.arg and d:quantile(w.arg)
     if not x then warn("quantile(X,p) braucht p zwischen 0 und 1") return nil end
@@ -897,6 +1107,13 @@ local function multinomial(q)
   return v, m, ks, ps, n
 end
 
+-- a + b i
+local function complex(a, b, m)
+  local x, c1 = amount(a, m)
+  local y, c2 = amount(abs(b), m)
+  if abs(b) < 1e-14 then return x, c1 end
+  return x .. (b < 0 and " - " or " + ") .. y .. "\\,i", c1 or c2
+end
 function L.value(q)
   local mv, mm = multinomial(q)
   if mv then return q.raw and string.format("%.12g", Q.value(mv)) or (prob(mv, mm)) elseif mv == false then return q.raw and "0" or "\\text{??}" end
@@ -906,13 +1123,16 @@ function L.value(q)
   local d = vars[1]
   local w = d and question(q, d)
   if not w then return q.raw and "0" or "\\text{??}" end
-  local v, isprob = answer(d, w)
+  if w.symbol and not q.raw then return C.symbols(d)[w.kind] or "\\text{??}" end
+  local v, isprob, im = answer(d, w)
   if q.raw then
     if not v then return "0" end
-    local s = fmt(Q.value(v), 12)
+    local s = fmt(Q.value(Q.lift(v)), 12)
     return s
   end
   if isprob then return v and (prob(v, m)) or "\\text{??}" end
+  if w.kind == "mode" then return modetex(d, m) end
+  if im then return (complex(v, im, m)) end
   return (amount(v, m))
 end
 
@@ -1047,13 +1267,30 @@ function L.formula(q)
   local w = d and question(q, d)
   if not w then return "\\text{??}" end
   if m.rest ~= "" then warn("unbekannte Option: " .. m.rest) end
-  local v, isprob = answer(d, w)
+  local v, isprob, im = answer(d, w)
   local out = {}
   local function add(s, cut) out[#out + 1] = (#out > 0 and rel(cut) or "") .. s end
   if w.kind ~= "event" then
     local de = m.de
     local function num(x) return (amount(x, m, 8)) end
     local k, nm = w.kind, d.name
+    local S = C.symbols(d)
+    if k == "moment" then add("E(" .. X .. "^" .. fmt(w.arg, 0) .. ")") add((amount(v, m)), select(2, amount(v, m))) return table.concat(out) end
+    if props[k] and k ~= "mean" and k ~= "var" and k ~= "sd" then
+      add(head(k, X, w.arg and num(w.arg), m))
+      local f = S[k]
+      if w.symbol then add(f or "\\text{??}") return table.concat(out) end
+      if f and not functions[k] and k ~= "cdf" and v and (Q.value(Q.lift(v)) ~= inf) then
+        if tostring(f):match("^%-?%d+$") then add(f) return table.concat(out) end
+        add(f)
+      end
+      if k == "mode" then add(modetex(d, m)) return table.concat(out) end
+      local s, cut
+      if k == "cdf" then s, cut = prob(v, m) elseif im then s, cut = complex(v, im, m) else s, cut = amount(v, m) end
+      if not v then return table.concat(out) .. "\\text{ }" .. s end
+      add(s, cut)
+      return table.concat(out)
+    end
     if k == "mean" or k == "var" or k == "sd" then
       if k == "sd" then add("\\sigma(" .. X .. ")") add("\\sqrt{V(" .. X .. ")}")
         local s, c = amount(d.varq or d.var, m)
@@ -1083,7 +1320,8 @@ function L.formula(q)
         elseif nm == "exponential" then add(x1 and "\\frac{1}{\\lambda}" or "\\frac{1}{\\lambda^2}")
         elseif nm == "normal" then add(x1 and "\\mu" or "\\sigma^2")
         elseif nm == "continuous uniform" then add(x1 and "\\frac{a+b}{2}" or "\\frac{(b-a)^2}{12}")
-        elseif not d.discrete and v then
+        elseif S[k] and v and v ~= inf then if not S[k]:match("^%d+$") then add(S[k]) end
+        elseif not d.discrete and v and v ~= inf then
           add("\\int_{" .. (d.lo == -inf and "-\\infty" or num(d.lo)) .. "}^{" .. (d.hi == inf and "\\infty" or num(d.hi)) .. "} " .. (x1 and "x" or "(x-\\mu)^2") .. "\\cdot f(x)\\,dx")
         end
       end

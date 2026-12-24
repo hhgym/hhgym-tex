@@ -29,6 +29,7 @@ function S.sampler(d, rng)
     else
       a = d.lo > -inf and d.hi - d.lo <= 5000 and d.lo or d:quantile(1e-9)
       b = d.hi < inf and d.hi - d.lo <= 5000 and d.hi or d:quantile(1 - 1e-9)
+      if d.hi == inf and b - a > 20000 then b = a + 20000 end      -- lange Auslaeufer: dahinter ueber d:quantile
       if b - a > 200000 then error("die Verteilung hat zu viele Werte zum Ziehen", 0) end
       for k = a, b do X[#X + 1] = floor(k) end
     end

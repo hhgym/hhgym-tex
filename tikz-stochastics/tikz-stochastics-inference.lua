@@ -194,7 +194,7 @@ local function condition(T, m, keep)          -- X >= 59
   return a and x .. "\\le " .. a or b and x .. "\\ge " .. b or nil
 end
 local function under(T, v, e, m)              -- P_{p=0,5}(X>=59)
-  if T.kind == "chi" or T.kind == "student" then return "P(" .. e .. ")" end
+  if T.kind == "chi" or T.kind == "student" and v == T.v0 then return "P(" .. e .. ")" end
   return "P_{" .. sym(T) .. "=" .. ptext(v, m) .. "}(" .. e .. ")"
 end
 local function joined(parts)
@@ -660,7 +660,7 @@ function F.draw_power(q, t, m, o)
     for k, v in pairs(t) do c[k] = v end
     c.n = n
     Ts[i] = maketest(c)
-    if not Ts[i].power then error("eine Guetefunktion gibt es fuer den Binomialtest und den Gauss-Test", 0) end
+    if not Ts[i].power then error("eine Guetefunktion gibt es beim Binomialtest, beim Gauss-Test und beim t-Test", 0) end
   end
   local T1 = Ts[1]
   local a, b

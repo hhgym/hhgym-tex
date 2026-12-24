@@ -3,7 +3,7 @@
 --
 --   local I = require('hhgym-inference')
 --   T = I.test{ n=100, p0="0.5", side="right", alpha=0.05, p1="0.6", observed=57 }    Binomialtest
---       I.test{ n=25, mu0=50, sigma=4, mean=51.2, ... }    Gauss-Test (sigma) oder t-Test (sd)
+--       I.test{ n=25, mu0=50, sigma=4, mean=51.2, ... }    Gauss-Test (sigma) oder t-Test (sd), auch mit mu1
 --       I.test{ counts={{..},{..}} }                        Chi-Quadrat-Test (Unabhaengigkeit)
 --       I.test{ counts={..}, probabilities={..} }           Chi-Quadrat-Test (Anpassung)
 --     side: left, right, two; critical: Zahl, {a,b} oder "optimal"; method: exact, normal
@@ -156,11 +156,18 @@ function I.test(o)
     end
     need(o.sd, "sigma (bekannt) oder sd (aus der Stichprobe) fehlt")
     need(o.n >= 2, "der t-Test braucht n >= 2")
-    need(not T.v1, "beim t-Test wird mu1 nicht unterstuetzt")
     T.kind, T.sd, T.se, T.df = "student", num(o.sd), num(o.sd) / sqrt(o.n), o.n - 1
     T.null = dist("student", "df=" .. g15(T.df))
     if o.mean then T.x = (o.mean - T.v0) / T.se end
-    return finish(T, o)
+    -- ist v der wahre Mittelwert, dann ist t nichtzentral verteilt mit delta = (v - mu0) / (sd / sqrt(n))
+    local function shifted(v)
+      local dl = (v - T.v0) / T.se
+      return dist("student", "df=" .. g15(T.df) .. (dl ~= 0 and ",delta=" .. g15(dl) or "")), dl
+    end
+    if T.v1 then T.alt, T.delta = shifted(T.v1) end
+    finish(T, o)
+    function T.power(v) return regionp(shifted(v), T.lo, T.hi) end
+    return T
   end
   bad("ein Test braucht p0, mu0 oder counts")
 end
