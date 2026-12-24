@@ -1,0 +1,475 @@
+%% hhgymastrolibrarysky.code.tex -- Bibliothek sky von hhgym-astro:
+%% Himmelskugel mit horizontalem und aequatorialem System (frueher tikz-eqhz),
+%% aufgebaut auf hhgym-sphere. Laden: \usetikzastrolibrary{sky}
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{hhgym-sphere}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+
+%--------------------------------------------------------------------------
+% Stile
+%--------------------------------------------------------------------------
+\tikzset{
+  sky grid/.style={gray!55, line width=0.3pt},
+  sky horizontal grid/.style={green!50!black, line width=0.3pt, densely dotted},
+  sky equator/.style={blue!70!black, line width=1.2pt},
+  sky horizon/.style={black, line width=1pt},
+  sky horizon fill/.style={fill=brown!25, fill opacity=0.6},
+  sky prime meridian/.style={orange!85!black, line width=1pt},
+  sky declination/.style={red!80!black, line width=1.4pt},
+  sky right ascension/.style={cyan!60!black, line width=1.4pt},
+  sky hour angle/.style={violet, line width=1.4pt},
+  sky altitude/.style={green!50!black, line width=1.4pt},
+  sky azimuth/.style={olive, line width=1.4pt},
+  sky daily path/.style={red!70!black, line width=0.9pt},
+  sky below horizon/.style={densely dotted, hhgym hidden},
+  sky ecliptic/.style={yellow!60!orange, line width=1.2pt},
+  sky axis/.style={-Stealth, line width=0.8pt},
+  sky star/.style={star, star points=5, star point ratio=2.2,
+    fill=yellow!80!orange, draw=black, inner sep=1.4pt, minimum size=0pt},
+  sky event/.style={circle, fill=white, draw=black, inner sep=0pt, minimum size=3.5pt},
+  sky compass/.style={font=\small\bfseries},
+  sky label/.style={fill=white, fill opacity=0.6, text opacity=1},
+  sky equator label/.style={text=blue!70!black},
+  sky prime meridian label/.style={text=orange!85!black},
+  sky declination label/.style={text=red!80!black},
+  sky right ascension label/.style={text=cyan!60!black},
+  sky hour angle label/.style={text=violet},
+  sky altitude label/.style={text=green!50!black},
+  sky azimuth label/.style={text=olive},
+  sky ecliptic label/.style={text=orange!80!black},
+  sky event label/.style={font=\footnotesize},
+}
+
+%--------------------------------------------------------------------------
+% Optionen
+%--------------------------------------------------------------------------
+\newif\ifsky@names      \sky@namestrue
+\newif\ifsky@eqgrid     \sky@eqgridtrue
+\newif\ifsky@hzgrid     \sky@hzgridfalse
+\newif\ifsky@full       \sky@fullfalse
+\newif\ifsky@hours      \sky@hoursfalse
+\newif\ifsky@raarc      \sky@raarctrue
+\newif\ifsky@decarc     \sky@decarctrue
+\newif\ifsky@hourarc    \sky@hourarcfalse
+\newif\ifsky@altaz      \sky@altazfalse
+\newif\ifsky@daily      \sky@dailyfalse
+\newif\ifsky@ecliptic   \sky@eclipticfalse
+\newif\ifsky@compass    \sky@compasstrue
+\newif\ifsky@horizonfill \sky@horizonfilltrue
+\newif\ifsky@primemer   \sky@primemertrue
+
+\def\sky@lat{45}
+\def\sky@lst{0}
+\def\sky@step{15}
+\def\sky@eps{23.44}
+\def\sky@scene{}
+\def\sky@star{{45}{45}}
+\def\sky@stars{}
+\def\sky@zlen{1.25}
+\def\sky@plen{1.35}
+
+\pgfkeys{/astro/sky/.is family, /astro/sky,
+  latitude/.store in=\sky@lat,
+  colatitude/.code={\edef\sky@lat{\fpeval{90-(#1)}}},
+  LST/.store in=\sky@lst,
+  sidereal time/.store in=\sky@lst,
+  LST hours/.code={\edef\sky@lst{\fpeval{15*(#1)}}},
+  grid step/.store in=\sky@step,
+  obliquity/.store in=\sky@eps,
+  hours/.is if=sky@hours,
+  names/.is if=sky@names,
+  equatorial grid/.is if=sky@eqgrid,
+  horizontal grid/.is if=sky@hzgrid,
+  fullsphere/.is if=sky@full,
+  right ascension/.is if=sky@raarc,
+  declination/.is if=sky@decarc,
+  hour angle/.is if=sky@hourarc,
+  altaz/.is if=sky@altaz,
+  daily path/.is if=sky@daily,
+  ecliptic/.is if=sky@ecliptic,
+  compass/.is if=sky@compass,
+  horizon fill/.is if=sky@horizonfill,
+  prime meridian/.is if=sky@primemer,
+  star/.code 2 args={\def\sky@star{{#1}{#2}}},
+  no star/.code={\def\sky@star{}},
+  stars/.store in=\sky@stars,
+  zenith length/.store in=\sky@zlen,
+  pole length/.store in=\sky@plen,
+  language/.store in=\sky@language,
+  .unknown/.code={%
+    \ifx\pgfkeysnovalue#1\relax
+      \edef\sky@scene{\unexpanded\expandafter{\sky@scene}\pgfkeyscurrentname,}%
+    \else
+      \edef\sky@scene{\unexpanded\expandafter{\sky@scene}%
+        \pgfkeyscurrentname={\unexpanded{#1}},}%
+    \fi},
+}
+\newcommand\skyset[1]{\pgfkeys{/astro/sky,#1}}
+
+% Texte
+\def\sky@english{%
+  \def\skyTextEquator{celestial equator}%
+  \def\skyTextHorizon{horizon}%
+  \def\skyTextZenith{zenith}%
+  \def\skyTextPolaris{towards Polaris}%
+  \def\skyTextStar{star}%
+  \def\skyTextDec{declination}%
+  \def\skyTextRA{right ascension}%
+  \def\skyTextHourAngle{hour angle}%
+  \def\skyTextAltitude{altitude}%
+  \def\skyTextAzimuth{azimuth}%
+  \def\skyTextPrimeMeridian{prime meridian (RA\,=\,0)}%
+  \def\skyTextEcliptic{ecliptic}%
+  \def\skyTextRise{rising}%
+  \def\skyTextSet{setting}%
+  \def\skyTextCulmination{culmination}%
+  \def\skyTextN{N}\def\skyTextE{E}\def\skyTextS{S}\def\skyTextW{W}}
+\def\sky@german{%
+  \def\skyTextEquator{Himmels\"aquator}%
+  \def\skyTextHorizon{Horizont}%
+  \def\skyTextZenith{Zenit}%
+  \def\skyTextPolaris{zum Polarstern}%
+  \def\skyTextStar{Stern}%
+  \def\skyTextDec{Deklination}%
+  \def\skyTextRA{Rektaszension}%
+  \def\skyTextHourAngle{Stundenwinkel}%
+  \def\skyTextAltitude{H\"ohe}%
+  \def\skyTextAzimuth{Azimut}%
+  \def\skyTextPrimeMeridian{Nullmeridian ($\alpha\,{=}\,0$)}%
+  \def\skyTextEcliptic{Ekliptik}%
+  \def\skyTextRise{Aufgang}%
+  \def\skyTextSet{Untergang}%
+  \def\skyTextCulmination{Kulmination}%
+  \def\skyTextN{N}\def\skyTextE{O}\def\skyTextS{S}\def\skyTextW{W}}
+\sky@english
+% Sprache der Texte: language=auto|de|en (auto: \hhgymset bzw. babel)
+\def\sky@language{auto}
+\def\sky@setlang{%
+  \def\sky@tmp{auto}%
+  \ifx\sky@language\sky@tmp\hhgym@setlang\else\let\hhgym@lg\sky@language\fi
+  \def\sky@tmp{de}%
+  \ifx\hhgym@lg\sky@tmp\sky@german\else\sky@english\fi}
+
+% Beschriftung nur bei names=true
+\newcommand\sky@label[3][]{\ifsky@names\geoLabel[#1]{#2}{#3}\fi}
+
+%--------------------------------------------------------------------------
+% Umgebung: Himmelskugel mit vordefinierten Systemen und Punkten
+%--------------------------------------------------------------------------
+\newenvironment{celestialscene}[1][]{%
+  \pgfkeys{/astro/sky,#1}%
+  \sky@setlang
+  \edef\sky@tmp{\noexpand\spherescene[\unexpanded\expandafter{\sky@scene}]}%
+  \sky@tmp
+  \sky@bind
+  \sky@setup
+  \ignorespaces
+}{%
+  \endspherescene
+}
+
+% Horizontsystem = Weltsystem: x -> Sueden, y -> Osten, z -> Zenit
+\def\sky@setup{%
+  \geoPoint{Z}{0,90}\geoPoint{Nadir}{0,-90}%
+  \geoPoint{S}{0,0}\geoPoint{E}{90,0}\geoPoint{N}{180,0}\geoPoint{W}{270,0}%
+  \geoFrame[left]{horizontal}{Z}{N}%
+  \geoPoint[frame=horizontal]{P}{0,\sky@lat}%
+  \geoAntipode{PS}{P}%
+  \geoPoint[frame=horizontal]{Q}{180,90-(\sky@lat)}%
+  \geoFrame[left]{hourangle}{P}{Q}%
+  \geoPoint[frame=hourangle]{V}{\sky@lst,0}%
+  \geoFrame{equatorial}{P}{V}%
+  \geoPoint[frame=equatorial]{K}{270,90-(\sky@eps)}%
+  \geoFrame{ecliptic}{K}{V}%
+  \geoCoordinate[scale=\sky@zlen]{Ztip}{Z}%
+  \geoCoordinate[scale=\sky@plen]{Ptip}{P}}
+
+\def\sky@bind{%
+  \let\celestialStar\sky@starcmd
+  \let\celestialRAArc\sky@raarccmd
+  \let\celestialDecArc\sky@decarccmd
+  \let\celestialHourArc\sky@hourarccmd
+  \let\celestialAltArc\sky@altarccmd
+  \let\celestialAzArc\sky@azarccmd
+  \let\celestialDailyPath\sky@dailycmd
+  \let\celestialEcliptic\sky@eclipticcmd
+  \let\celestialEquator\sky@equatorcmd
+  \let\celestialHorizon\sky@horizoncmd
+  \let\celestialAxes\sky@axescmd
+  \let\celestialGrid\sky@gridcmd
+  \let\celestialHorizontalGrid\sky@hzgridcmd
+  \let\celestialPrimeMeridian\sky@primemercmd
+  \let\celestialCompass\sky@compasscmd}
+
+% ------------------------------------------------------------------ Stern
+% \celestialStar[hours, label=...]{name}{RA}{Dec}
+% legt an: Punkt <name>, <name>-eq (Fuss auf dem Aequator), <name>-hz (Fuss
+% auf dem Horizont); Werte <name>-alt, <name>-az, <name>-H (Grad)
+\pgfkeys{/astro/skystar/.is family, /astro/skystar,
+  hours/.code={\def\sky@s@hours{1}},
+  degrees/.code={\def\sky@s@hours{}},
+  label/.store in=\sky@s@label,
+  no label/.code={\def\sky@s@label{}},
+  .unknown/.code={%
+    \edef\sky@s@style{\unexpanded\expandafter{\sky@s@style}\pgfkeyscurrentname
+      \ifx\pgfkeysnovalue#1\else={\unexpanded{#1}}\fi,}},
+}
+\newcommand\sky@starcmd[4][]{%
+  \ifsky@hours\def\sky@s@hours{1}\else\def\sky@s@hours{}\fi
+  \def\sky@s@label{#2}\def\sky@s@style{}%
+  \pgfkeys{/astro/skystar,#1}%
+  \ifx\sky@s@hours\@empty\edef\sky@ra{\fpeval{#3}}\else\edef\sky@ra{\fpeval{15*(#3)}}\fi
+  \edef\sky@dec{\fpeval{#4}}%
+  \expandafter\xdef\csname sky@ra@#2\endcsname{\sky@ra}%
+  \expandafter\xdef\csname sky@dec@#2\endcsname{\sky@dec}%
+  \sky@astro{#2}%
+  \geoPoint[frame=equatorial]{#2}{\sky@ra,\sky@dec}%
+  \geoPoint[frame=equatorial]{#2-eq}{\sky@ra,0}%
+  \geoFoot{#2-hz}{#2}{Z}%
+  \edef\sky@tmp{\noexpand\geoDot[sky star,\unexpanded\expandafter{\sky@s@style}]{#2}}\sky@tmp
+  \ifx\sky@s@label\@empty\else
+    \edef\sky@tmp{\noexpand\sky@label{#2}{\unexpanded\expandafter{\sky@s@label}}}\sky@tmp
+  \fi}
+% Stundenwinkel, Hoehe, Azimut (hhgym-base-astro)
+\def\sky@astro#1{%
+  \hhgym@luacall{hhgym-base-astro}{texhz(\fpeval{\sky@lst},\sky@ra,\sky@dec,\fpeval{\sky@lat})}%
+  \expandafter\sky@sethz\hhgym@result\@nil
+  \sky@setval{#1-H}{\sky@H}\sky@setval{#1-alt}{\sky@alt}%
+  \sky@setval{#1-az}{\sky@az}%
+  \expandafter\xdef\csname sky@H@#1\endcsname{\sky@H}%
+  \expandafter\xdef\csname sky@alt@#1\endcsname{\sky@alt}%
+  \expandafter\xdef\csname sky@az@#1\endcsname{\sky@az}}
+\def\sky@sethz#1,#2,#3\@nil{\edef\sky@H{#1}\edef\sky@alt{#2}\edef\sky@az{#3}}
+\def\sky@setval#1#2{%
+  \expandafter\xdef\csname geo@val@#1\endcsname{\fpeval{round(#2,\geo@digits)}}%
+  \expandafter\xdef\csname geo@raw@#1\endcsname{\fpeval{round(#2,10)}}}
+\newcommand\skyAltitude[1][star]{\geoValue{#1-alt}}
+\newcommand\skyAzimuth[1][star]{\geoValue{#1-az}}
+\newcommand\skyHourAngle[1][star]{\geoValue{#1-H}}
+
+\def\sky@get#1#2{\csname sky@#1@#2\endcsname}
+\def\sky@arcopts#1#2{\edef\sky@tmp{\noexpand#1[#2]}}
+
+% ------------------------------------------------------------------ Boegen
+\newcommand\sky@raarccmd[2][]{%
+  \geoCircleArc[sky right ascension,#1]{P}{V}{#2-eq}%
+  \geoPoint[frame=equatorial]{#2-ramid}{\fpeval{\sky@get{ra}{#2}/2},0}%
+  \sky@label[sky label,sky right ascension label]{#2-ramid}{\skyTextRA}}
+\newcommand\sky@decarccmd[2][]{%
+  \geoArc[sky declination,#1]{#2-eq}{#2}%
+  \geoPoint[frame=equatorial]{#2-decmid}{\sky@get{ra}{#2},\fpeval{\sky@get{dec}{#2}/2}}%
+  \sky@label[sky label,sky declination label]{#2-decmid}{\skyTextDec}}
+\newcommand\sky@hourarccmd[2][]{%
+  \geoCircleArc[sky hour angle,short,#1]{P}{Q}{#2-eq}%
+  \geoPoint[frame=hourangle]{#2-Hmid}{\fpeval{\sky@get{H}{#2}/2},0}%
+  \sky@label[sky label,sky hour angle label]{#2-Hmid}{\skyTextHourAngle}}
+\newcommand\sky@altarccmd[2][]{%
+  \geoArc[sky altitude,#1]{#2-hz}{#2}%
+  \geoPoint[frame=horizontal]{#2-altmid}{\sky@get{az}{#2},\fpeval{\sky@get{alt}{#2}/2}}%
+  \sky@label[sky label,sky altitude label]{#2-altmid}{\skyTextAltitude}}
+\newcommand\sky@azarccmd[2][]{%
+  \geoCircleArc[sky azimuth,cw,#1]{Z}{N}{#2-hz}%
+  \geoPoint[frame=horizontal]{#2-azmid}{\fpeval{\sky@get{az}{#2}/2},0}%
+  \sky@label[sky label,sky azimuth label]{#2-azmid}{\skyTextAzimuth}}
+% Tagesbahn mit Auf-/Untergang und Kulminationen
+\newcommand\sky@dailycmd[2][]{%
+  \edef\sky@dec{\sky@get{dec}{#2}}%
+  \geoCircle[sky daily path,cut=Z,cut style={sky daily path,sky below horizon},#1]{P}{90-(\sky@dec)}%
+  \geoPoint[frame=hourangle]{#2-culm}{0,\sky@dec}%
+  \geoPoint[frame=hourangle]{#2-lculm}{180,\sky@dec}%
+  \hhgym@luacall{hhgym-base-astro}{texset(\sky@dec,\fpeval{\sky@lat})}%
+  \def\sky@x{none}%
+  \ifx\hhgym@result\sky@x\else
+    \let\sky@H\hhgym@result
+    \geoPoint[frame=hourangle]{#2-set}{\sky@H,\sky@dec}%
+    \geoPoint[frame=hourangle]{#2-rise}{-\sky@H,\sky@dec}%
+    \geoDot[sky event]{#2-rise,#2-set}%
+    \sky@label[sky label,sky event label]{#2-rise}{\skyTextRise}%
+    \sky@label[sky label,sky event label]{#2-set}{\skyTextSet}%
+  \fi
+  \ifdim\fpeval{asind(sind(\sky@lat)*sind(\sky@dec)+cosd(\sky@lat)*cosd(\sky@dec))}pt>0pt
+    \geoDot[sky event]{#2-culm}%
+    \sky@label[sky label,sky event label]{#2-culm}{\skyTextCulmination}%
+  \fi}
+\newcommand\sky@eclipticcmd[1][]{%
+  \geoPolarCircle[sky ecliptic,cut=Z,cut style={sky ecliptic,sky below horizon},#1]{K}%
+  \geoPoint[frame=ecliptic]{eclmid}{\fpeval{\sky@lst+60},0}%
+  \sky@label[sky label,sky ecliptic label]{eclmid}{\skyTextEcliptic}}
+
+% ------------------------------------------------------------------ Grundelemente
+\newcommand\sky@equatorcmd[1][]{%
+  \geoParallel[frame=equatorial,sky equator,cut=Z,cut style={sky equator,sky below horizon},#1]{0}{0}{360}%
+  \geoPoint[frame=hourangle]{eqlabel}{35,0}%
+  \sky@label[sky label,sky equator label]{eqlabel}{\skyTextEquator}}
+\newcommand\sky@horizoncmd[1][]{%
+  \ifsky@horizonfill\geoDisc[sky horizon fill]{Z}{90}\fi
+  \geoPolarCircle[sky horizon,#1]{Z}%
+  \geoPoint[frame=horizontal]{hzlabel}{215,0}%
+  \sky@label[sky label]{hzlabel}{\skyTextHorizon}}
+\newcommand\sky@primemercmd[1][]{%
+  \geoMeridian[frame=equatorial,sky prime meridian,cut=Z,cut style=none,#1]{0}{-90}{90}%
+  \geoPoint[frame=equatorial]{pmlabel}{0,25}%
+  \sky@label[sky label,sky prime meridian label]{pmlabel}{\skyTextPrimeMeridian}}
+\newcommand\sky@axescmd{%
+  \geoTikz[layer=front]{\draw[sky axis] (geo-O) -- (geo-Ztip);
+    \draw[sky axis] (geo-O) -- (geo-Ptip); \fill (geo-O) circle[radius=1.2pt];}%
+  \sky@label[sky label,scale=\sky@zlen]{Z}{\skyTextZenith}%
+  \sky@label[sky label,scale=\sky@plen]{P}{\skyTextPolaris}}
+\newcommand\sky@gridcmd[1][]{%
+  \ifsky@full
+    \geoGrid[frame=equatorial,step=\sky@step,sky grid,#1]%
+  \else
+    \geoGrid[frame=equatorial,step=\sky@step,sky grid,cut=Z,cut style=none,#1]%
+  \fi}
+\newcommand\sky@hzgridcmd[1][]{%
+  \geoGrid[frame=horizontal,step=\sky@step,sky horizontal grid,cut=Z,cut style=none,#1]}
+\newcommand\sky@compasscmd{%
+  \ifsky@names
+    \geoLabel[sky compass,scale=1.09,pos=center]{N}{\skyTextN}%
+    \geoLabel[sky compass,scale=1.09,pos=center]{E}{\skyTextE}%
+    \geoLabel[sky compass,scale=1.09,pos=center]{S}{\skyTextS}%
+    \geoLabel[sky compass,scale=1.09,pos=center]{W}{\skyTextW}%
+  \fi}
+
+%--------------------------------------------------------------------------
+% Fertiges Bild
+%--------------------------------------------------------------------------
+\newcommand\tikzEquatorialHorizontal[1][]{%
+  \begingroup
+  \begin{celestialscene}[#1]%
+    \ifsky@eqgrid\celestialGrid\fi
+    \ifsky@hzgrid\celestialHorizontalGrid\fi
+    \celestialHorizon
+    \celestialEquator
+    \ifsky@primemer\celestialPrimeMeridian\fi
+    \ifsky@ecliptic\celestialEcliptic\fi
+    \celestialAxes
+    \ifsky@compass\celestialCompass\fi
+    \ifx\sky@star\@empty\else
+      \expandafter\sky@onestar\sky@star
+    \fi
+    \ifx\sky@stars\@empty\else
+      \@for\sky@item:=\sky@stars\do{\expandafter\sky@liststar\sky@item}%
+    \fi
+  \end{celestialscene}%
+  \endgroup}
+\def\sky@onestar#1#2{%
+  \celestialStar[label=\skyTextStar]{star}{#1}{#2}%
+  \sky@stardecor{star}}
+\def\sky@liststar#1#2#3{%
+  \celestialStar{#1}{#2}{#3}\sky@stardecor{#1}}
+\def\sky@stardecor#1{%
+  \ifsky@raarc\celestialRAArc{#1}\fi
+  \ifsky@decarc\celestialDecArc{#1}\fi
+  \ifsky@hourarc\celestialHourArc{#1}\fi
+  \ifsky@altaz\celestialAltArc{#1}\celestialAzArc{#1}\fi
+  \ifsky@daily\celestialDailyPath{#1}\fi}
+
+%--------------------------------------------------------------------------
+% Beobachtungsplanung (nach STARALT): Orte, Ziele, Diagramme, Werte
+%--------------------------------------------------------------------------
+\colorlet{astro-day}{gray!45}
+\tikzset{
+  astro day/.style={fill=gray!40},
+  astro civil twilight/.style={fill=gray!30},
+  astro nautical twilight/.style={fill=gray!20},
+  astro astronomical twilight/.style={fill=gray!10},
+  astro altitude limit/.style={red!70!black, densely dashed, line width=0.5pt},
+  astro midnight/.style={gray, densely dotted},
+  astro target/.style={line width=1pt, mark=none},
+  astro moon curve/.style={gray!70!black, densely dashed, line width=0.8pt, mark=none},
+  astro target label/.style={font=\scriptsize, above, inner sep=1.5pt},
+  astro dark time/.style={gray!60, line width=2pt, mark=none},
+  astro track sky/.style={fill=astro-sky!8},
+  astro track grid/.style={gray!50, line width=0.3pt},
+  astro track grid label/.style={font=\tiny, gray, fill=white, inner sep=0.5pt},
+  astro track horizon/.style={black, line width=0.8pt},
+  astro track/.style={line width=1pt},
+  astro track hour/.style={font=\tiny, inner sep=1pt, above right},
+  astro track title/.style={font=\small},
+  astro track compass/.style={font=\scriptsize\sffamily},
+  astro chart sky/.style={fill=astro-sky!6},
+  astro chart horizon/.style={black, line width=0.8pt},
+  astro chart grid/.style={gray!45, line width=0.25pt},
+  astro chart equatorial grid/.style={astro-blue!35, line width=0.25pt},
+  astro chart equator/.style={astro-blue!70, line width=0.5pt},
+  astro chart ecliptic/.style={astro-orange, line width=0.6pt, densely dashed},
+  astro chart line/.style={astro-blue!60!black, line width=0.35pt},
+  astro chart star/.style={fill=black},
+  astro chart star label/.style={font=\tiny, anchor=north west, inner sep=1pt},
+  astro chart name/.style={font=\tiny\itshape, astro-blue!70!black},
+  astro chart planet/.style={fill=astro-vermillion},
+  astro chart mercury/.style={}, astro chart venus/.style={}, astro chart mars/.style={},
+  astro chart jupiter/.style={}, astro chart saturn/.style={},
+  astro chart planet label/.style={font=\tiny, anchor=south west, inner sep=1pt, text=astro-vermillion!80!black},
+  astro chart moon/.style={fill=gray!60, draw=black, line width=0.3pt},
+  astro chart sun/.style={fill=astro-yellow, draw=astro-orange},
+  astro chart target/.style={draw=astro-green, line width=0.6pt},
+  astro chart compass/.style={font=\scriptsize\sffamily},
+  astro chart title/.style={font=\small},
+  astro milky way ol1/.style={fill=astro-sky!14, even odd rule},
+  astro milky way ol2/.style={fill=astro-sky!20, even odd rule},
+  astro milky way ol3/.style={fill=astro-sky!26, even odd rule},
+  astro star O/.style={fill=blue!40!white}, astro star B/.style={fill=blue!20!white},
+  astro star A/.style={fill=white}, astro star F/.style={fill=yellow!10!white},
+  astro star G/.style={fill=yellow!40!white}, astro star K/.style={fill=orange!60!white},
+  astro star M/.style={fill=red!60!white},
+  astro chart night/.style={
+    astro chart sky/.style={fill=black!88!blue},
+    astro chart star/.style={fill=white},
+    astro chart grid/.style={white!35!black!70!blue, line width=0.25pt},
+    astro chart line/.style={astro-sky!60, line width=0.35pt},
+    astro chart name/.style={font=\tiny\itshape, astro-sky!80},
+    astro chart star label/.style={font=\tiny, anchor=north west, inner sep=1pt, text=white},
+    astro milky way ol1/.style={fill=white, fill opacity=0.07, even odd rule},
+    astro milky way ol2/.style={fill=white, fill opacity=0.07, even odd rule},
+    astro milky way ol3/.style={fill=white, fill opacity=0.07, even odd rule},
+    astro chart planet label/.style={font=\tiny, anchor=south west, inner sep=1pt, text=astro-orange},
+    astro chart moon/.style={fill=gray!20}},
+}
+% Sonne: Sonnenstandsdiagramm, Zeitgleichung, Analemma, Tageslaenge, Sonnenzeiten
+\tikzset{
+  astro sun day/.style={astro-orange, thick, mark=none},
+  astro sun day label/.style={font=\tiny, anchor=south, inner sep=1.5pt, fill=white, fill opacity=0.7, text opacity=1},
+  astro sun hour/.style={astro-blue!70, thin, mark=none},
+  astro sun hour label/.style={font=\tiny, anchor=south, inner sep=1pt, text=astro-blue},
+  astro sun horizon/.style={fill=astro-green!35, draw=astro-green!60!black},
+  astro sun zero/.style={black!60, thin},
+  astro sun eot/.style={astro-blue, thick, mark=none},
+  astro sun eccentricity/.style={astro-vermillion, densely dashed, mark=none},
+  astro sun obliquity/.style={astro-green, dash dot, mark=none},
+  astro sun extremum/.style={font=\tiny, inner sep=2pt},
+  astro analemma/.style={astro-orange, thick, mark=none},
+  astro analemma mark/.style={black},
+  astro analemma label/.style={font=\tiny, right, inner sep=2pt},
+  astro sun night/.style={fill=astro-blue!55!black},
+  astro sun astronomical/.style={fill=astro-blue!45!black!80},
+  astro sun nautical/.style={fill=astro-blue!60},
+  astro sun civil/.style={fill=astro-sky!55},
+  astro sun daylight/.style={fill=astro-yellow!30},
+  astro sunrise/.style={astro-vermillion, thick, mark=none},
+  astro sunset/.style={astro-purple, thick, mark=none},
+  astro sun noon/.style={black!70, densely dashed, mark=none},
+}
+% \astrosite{<Name>}{lon=..., lat=..., height=..., tz=..., name=...}
+\newcommand\astrosite[2]{\astro@register{site}{#1}{#2}}
+% \astrotarget{<Name>}{coords={hh:mm:ss +dd:mm:ss}} oder {ra=..., dec=...}
+\newcommand\astrotarget[2]{\astro@register{target}{#1}{#2}}
+% Diagramme (in einer tikzpicture; pgfplots-Achsen)
+\newcommand\astrostaralt[3][]{\astro@call{staralt(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrostartrack[3][]{\astro@call{startrack(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrostarobs[3][]{\astro@call{starobs(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroobservable[3][]{\astro@call{observable(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroskychart[2][]{\astro@call{skychart(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrosunpath[2][]{\astro@call{sunpath(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroequationoftime[2][]{\astro@call{equationoftime(\astro@regstr,\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroanalemma[3][]{\astro@call{analemma(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrodaylength[3][]{\astro@call{daylength(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astrosuntimes[2][]{\astro@call{suntimes(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+% Werte
+\newcommand\astroSun[2][eot]{\astro@call{sunvalue(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroRiseSet[3][rise]{\astro@call{riseset(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroTwilight[2][sunset]{\astro@call{twilight(\astro@regstr,\astro@str{#2},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+\newcommand\astroAltAz[3][altitude]{\astro@call{altaz(\astro@regstr,\astro@str{#2},\astro@str{#3},\astro@str{#1},\astro@sitestr,'\hhgym@lg')}}
+
+\endinput

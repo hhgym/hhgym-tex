@@ -1,0 +1,88 @@
+%% hhgymconicslibraryworksheet.code.tex -- Bibliothek worksheet von hhgym-conics
+%% Aufgaben zum Erkennen von Kegelschnitten mit Loesungsweg, Koordinatengitter,
+%% Doppelkegel mit veraenderlicher Schnittebene.  Loesungen: \hhgymset{solutions}.
+%% Rechnung: hhgym-conics-worksheet.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{amsmath}
+\tikzset{
+  conic task grid/.style={draw=gray!45, line width=0.25pt},
+  conic task axis/.style={draw=black, -{Stealth[length=5pt]}},
+  conic task label/.style={font=\tiny, inner sep=1.5pt},
+}
+\newcommand\conicSolutionStyle{\small}
+\newcommand\conicSheetStyle{\small}
+\newcommand\conicBlank[1]{\makebox[#1]{\dotfill}}
+\newcommand\conicSolutionText[1]{\textcolor{red!75!black}{#1}}
+\cq@new{conicTask}{worksheet}{task}{1}
+\cq@new{conicSolution}{worksheet}{solution}{1}
+\cq@new{conicSheet}{worksheet}{sheet}{0}
+\cq@new{conicGrid}{worksheet}{grid}{1}
+
+% \conicCut[angle=,tilt=,height=,...]: Doppelkegel z^2 tan^2(angle) = x^2+y^2 und Ebene
+% durch (0,0,height) mit der Neigung tilt; mit shape daneben die wahre Gestalt
+\newif\ifcq@cutshape
+\newif\ifcq@cutlabel
+\pgfqkeys{/conics/cut}{
+  angle/.store in=\cq@cutangle, tilt/.store in=\cq@cuttilt, height/.store in=\cq@cutheight,
+  cone height/.store in=\cq@cutH, view/.code={\def\cq@cutview{#1}}, scale/.store in=\cq@cutscale,
+  name/.store in=\cq@cutname, plane size/.store in=\cq@cutsize,
+  cone/.code={\def\cq@cutcone{#1}}, plane/.code={\def\cq@cutplane{#1}},
+  shape/.is if=cq@cutshape, shape/.default=true,
+  shape shift/.store in=\cq@cutshift, label/.is if=cq@cutlabel, label/.default=true,
+  angle=35, tilt=20, height=0.8, cone height=2, view={-125}{16}, scale=1, name=cut,
+  plane size={}, cone={}, plane={}, shape shift={0,-1.9},
+}
+\newcommand\conicCut[1][]{%
+  \begingroup
+  \pgfqkeys{/conics/cut}{#1}%
+  \pgfmathsetmacro\cq@cutr{\cq@cutH*tan(\cq@cutangle)}%
+  \pgfmathsetmacro\cq@cutsin{sin(\cq@cuttilt)}%
+  \pgfmathsetmacro\cq@cutcos{cos(\cq@cuttilt)}%
+  \ifx\cq@cutsize\@empty
+    \pgfmathsetmacro\cq@cutpw{2.5*\cq@cutr}%
+    \pgfmathsetmacro\cq@cutph{min(2.5*\cq@cutr/max(0.01,\cq@cutcos),2.1*\cq@cutH/max(0.01,\cq@cutsin))}%
+    \edef\cq@cutsize{\cq@cutpw,\cq@cutph}%
+  \fi
+  % gleich bleibender Rahmen (fuer Bildfolgen)
+  \pgfmathsetmacro\cq@cutbx{\cq@cutscale*1.5*\cq@cutr}%
+  \pgfmathsetmacro\cq@cutby{\cq@cutscale*(\cq@cutH+0.5*\cq@cutr)}%
+  \path (-\cq@cutbx,-\cq@cutby) (\cq@cutbx,\cq@cutby);
+  % Ebene als Ausdruck: Lua rechnet genau (Parabel bleibt Parabel)
+  \edef\cq@tmp{\noexpand\begin{quadricscene}[view=\cq@cutview, scale=\cq@cutscale]
+    \noexpand\quadric[type=cone, angle=\cq@cutangle, height=\cq@cutH, opacity=0.6, outline, name=cq-cone,
+      \unexpanded\expandafter{\cq@cutcone}]
+    \noexpand\quadricPlane[size={\cq@cutsize}, fill=orange!50, opacity=0.45, at={(0,0,\cq@cutheight)}, name=cq-plane,
+      \unexpanded\expandafter{\cq@cutplane}]{-sin(\cq@cuttilt),0,cos(\cq@cuttilt),(\cq@cutheight)*cos(\cq@cuttilt)}
+    \noexpand\quadricSection[name=\cq@cutname]{cq-cone}{cq-plane}
+    \noexpand\end{quadricscene}}\cq@tmp
+  \ifcq@cutshape
+    \begin{scope}[shift={($(0,-\cq@cutby)+(\cq@cutshift)$)}, scale=\cq@cutscale]
+      \pgfmathsetmacro\cq@cutbx{1.05*\cq@cutr}%
+      \edef\cq@tmp{\noexpand\conic[of=\cq@cutname, centered, show foci, clip={(-\cq@cutbx,-1.5)(\cq@cutbx,1.5)}]}%
+      \ifcsname cq@val@\cq@cutname @e\endcsname\cq@tmp\fi
+    \end{scope}%
+  \fi
+  \ifcq@cutlabel
+    \hhgym@setlang\def\cq@tmp{de}%
+    \node[conic label, align=center] at (0,-\cq@cutby-0.35)
+      {\conicRawValue{\cq@cutname}{\ifx\hhgym@lg\cq@tmp typ\else type\fi}};
+  \fi
+  \endgroup
+  \cq@takedefs}
+% \conicCutSeries[tilts={..}, sep=, ...]: mehrere Schnitte nebeneinander
+\pgfqkeys{/conics/cutseries}{
+  tilts/.store in=\cq@cstilts, heights/.store in=\cq@csheights, sep/.store in=\cq@cssep,
+  .unknown/.code={\edef\cq@tmp{\noexpand\pgfkeys{/conics/cutseries/collect={\pgfkeyscurrentname\ifx\pgfkeysnovalue#1\else={\unexpanded{#1}}\fi}}}\cq@tmp},
+  collect/.code={\edef\cq@csopts{\unexpanded\expandafter{\cq@csopts},\unexpanded{#1}}},
+}
+\newcommand\conicCutSeries[1][]{%
+  \begingroup
+  \def\cq@csopts{}\def\cq@cstilts{0,25,55,80}\def\cq@cssep{3.3}%
+  \pgfqkeys{/conics/cutseries}{#1}%
+  \foreach \cq@t [count=\cq@i from 0] in \cq@cstilts {%
+    \begin{scope}[xshift=\cq@i*\cq@cssep cm]
+      \edef\cq@tmp{\noexpand\conicCut[label,\unexpanded\expandafter{\cq@csopts}, tilt=\cq@t, name=cut\the\numexpr\cq@i+1\relax]}\cq@tmp
+    \end{scope}}%
+  \endgroup}
+\usetikzlibrary{calc}
+\endinput

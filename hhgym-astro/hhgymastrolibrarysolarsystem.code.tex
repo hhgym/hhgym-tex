@@ -1,0 +1,1426 @@
+%% hhgymastrolibrarysolarsystem.code.tex -- Bibliothek solarsystem von hhgym-astro
+%% (frueher das Paket tikz-solarsystem): Planetenbahnen und Planetenorte fuer ein
+%% beliebiges Datum, Wege, Flaechensatz, Sichtlinien, Ekliptikkarte, Werte und
+%% Tabellen. Laden: \usepackage[solarsystem]{hhgym-astro} oder
+%% \usetikzastrolibrary{solarsystem}
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Bahnelemente: E. M. Standish, "Keplerian Elements for Approximate
+%% Positions of the Major Planets" (JPL), Tabelle 1 (1800--2050).
+%% Gerechnet wird in Lua (hhgym-astro-solarsystem.lua auf hhgym-base-astro): LuaLaTeX,
+%% oder pdfLaTeX mit -shell-escape (Ergebnisse im Cache \jobname.hhlc).
+\usetikzlibrary{arrows.meta}
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\colorlet{solar-sun}{yellow!80!orange}
+\colorlet{solar-mercury}{gray!80!brown}
+\colorlet{solar-venus}{orange!60!yellow}
+\colorlet{solar-earth}{blue!70!cyan}
+\colorlet{solar-mars}{red!80!orange}
+\colorlet{solar-jupiter}{orange!45!brown!70!white}
+\colorlet{solar-saturn}{yellow!60!brown!80!white}
+\colorlet{solar-uranus}{cyan!60!teal}
+\colorlet{solar-neptune}{blue!80!white}
+\colorlet{solar-pluto}{brown!60!white}
+\colorlet{solar-ceres}{gray!70}
+\colorlet{solar-pallas}{gray!60!brown}
+\colorlet{solar-vesta}{gray!55!orange}
+\colorlet{solar-eros}{brown!50!gray}
+\colorlet{solar-eris}{gray!25}
+\colorlet{solar-haumea}{gray!35}
+\colorlet{solar-makemake}{orange!25!brown!50!white}
+\colorlet{solar-halley}{cyan!50!gray}
+\colorlet{solar-encke}{cyan!40!gray}
+\colorlet{solar-churyumov}{gray!70!black}
+\colorlet{solar-halebopp}{cyan!60!blue!60!gray}
+\colorlet{solar-moon}{gray!45}
+\colorlet{solar-io}{yellow!70!orange}
+\colorlet{solar-europa}{brown!20!white}
+\colorlet{solar-ganymede}{brown!40!gray}
+\colorlet{solar-callisto}{brown!60!black}
+\colorlet{solar-titan}{orange!70!brown}
+\colorlet{solar-comet-tail}{cyan!35!white}
+
+\tikzset{
+  solar orbit/.style={line width=0.5pt, gray!80!black},
+  solar orbit above/.style={},
+  solar orbit below/.style={dashed, hhgym hidden},
+  solar label/.style={font=\footnotesize\sffamily, inner sep=1pt},
+  solar path/.style={line width=0.6pt},
+  solar mark/.style={circle, fill, inner sep=0pt, minimum size=2.4pt},
+  solar mark label/.style={font=\scriptsize, inner sep=1pt},
+  solar nodes/.style={densely dotted, gray},
+  solar apsides/.style={densely dashed, gray},
+  solar area/.style={fill opacity=0.35, draw opacity=0.8},
+  solar tail/.style={top color=solar-comet-tail!10, bottom color=solar-comet-tail, shading angle=0, fill opacity=0.8},
+  solar sight/.style={line width=0.4pt, gray!70!black},
+  solar grid/.style={gray!60, line width=0.3pt},
+  solar ecliptic/.style={line width=0.6pt, orange!80!black},
+  solar zodiac/.style={font=\scriptsize\sffamily, gray!70!black},
+  % Piktogramme (Radius 1, mit scale vergroessern)
+  pics/solar jupiter/.style={code={
+    \begin{scope}
+      \clip (0,0) circle (1);
+      \fill[solar-jupiter!45!white] (-1,-1) rectangle (1,1);
+      \fill[solar-jupiter] (-1,0.42) rectangle (1,0.66);
+      \fill[solar-jupiter] (-1,0.30) rectangle (1,0.35);
+      \fill[solar-jupiter] (-1,0.03) rectangle (1,0.20);
+      \fill[solar-jupiter] (-1,-0.23) rectangle (1,-0.13);
+      \fill[solar-jupiter] (-1,-0.60) rectangle (1,-0.33);
+      \fill[red!60!brown] (-0.2,-0.4) ellipse (0.23 and 0.13);
+      \shade[inner color=white, outer color=black, opacity=0.25] (0,0) circle (1);
+    \end{scope}
+    \draw[line width=0.3pt] (0,0) circle (1);}},
+  pics/solar saturn/.style={code={
+    \begin{scope}[rotate=-15]
+      \draw[solar-saturn!60!black, line width=0.4pt, fill=solar-saturn!40, even odd rule]
+        (0,0) ellipse (2.3 and 0.55) (0,0) ellipse (1.6 and 0.36);
+      \begin{scope}
+        \clip (-1.2,-1.2) rectangle (1.2,0.02);
+        \fill[solar-saturn] (0,0) circle (1);
+      \end{scope}
+      \begin{scope}
+        \clip (-1.2,1.2) rectangle (1.2,0) -- (1.6,0) arc (0:180:1.6 and 0.36) -- cycle;
+        \fill[solar-saturn] (0,0) circle (1);
+        \draw[solar-saturn!60!black, line width=0.2pt]
+          (-0.95,0.3) arc (180:0:0.95 and 0.12) (-0.8,0.6) arc (180:0:0.8 and 0.1);
+      \end{scope}
+      \begin{scope}
+        \clip (-2.4,-1) rectangle (2.4,0);
+        \draw[solar-saturn!60!black, line width=0.4pt, fill=solar-saturn!40, even odd rule]
+          (0,0) ellipse (2.3 and 0.55) (0,0) ellipse (1.6 and 0.36);
+      \end{scope}
+      \begin{scope}
+        \clip (0,0) circle (1);
+        \shade[inner color=white, outer color=black, opacity=0.2] (0,0) circle (1);
+      \end{scope}
+    \end{scope}}},
+}
+
+\ExplSyntaxOn
+%--------------------------------------------------------------------------
+% Daten
+%--------------------------------------------------------------------------
+\prop_const_from_keyval:Nn \c__solar_alias_prop
+  {
+    sun = sun, sonne = sun, soleil = sun,
+    mercury = mercury, merkur = mercury, mercure = mercury,
+    venus = venus, vénus = venus,
+    earth = earth, erde = earth, terre = earth,
+    mars = mars,
+    jupiter = jupiter,
+    saturn = saturn, saturne = saturn,
+    uranus = uranus,
+    neptune = neptune, neptun = neptune,
+    pluto = pluto, pluton = pluto,
+    ceres = ceres, pallas = pallas, vesta = vesta, eros = eros, eris = eris,
+    haumea = haumea, makemake = makemake, halley = halley, 1p = halley,
+    encke = encke, 2p = encke, 67p = churyumov, churyumov = churyumov,
+    tschurjumow = churyumov, hale-bopp = halebopp, halebopp = halebopp,
+  }
+\prop_const_from_keyval:Nn \c__solar_name_de_prop
+  {
+    sun = Sonne, mercury = Merkur, venus = Venus, earth = Erde, mars = Mars,
+    jupiter = Jupiter, saturn = Saturn, uranus = Uranus, neptune = Neptun,
+    pluto = Pluto, ceres = Ceres, pallas = Pallas, vesta = Vesta, eros = Eros,
+    eris = Eris, haumea = Haumea, makemake = Makemake, halley = Halley,
+    encke = Encke, churyumov = Tschurjumow-Gerassimenko, halebopp = Hale-Bopp,
+  }
+\prop_const_from_keyval:Nn \c__solar_name_en_prop
+  {
+    sun = Sun, mercury = Mercury, venus = Venus, earth = Earth, mars = Mars,
+    jupiter = Jupiter, saturn = Saturn, uranus = Uranus, neptune = Neptune,
+    pluto = Pluto, ceres = Ceres, pallas = Pallas, vesta = Vesta, eros = Eros,
+    eris = Eris, haumea = Haumea, makemake = Makemake, halley = Halley,
+    encke = Encke, churyumov = Churyumov-Gerasimenko, halebopp = Hale-Bopp,
+  }
+\prop_const_from_keyval:Nn \c__solar_size_prop
+  {
+    sun = 0.3, mercury = 0.05, venus = 0.08, earth = 0.085, mars = 0.065,
+    jupiter = 0.17, saturn = 0.15, uranus = 0.11, neptune = 0.11, pluto = 0.045,
+    ceres = 0.035, pallas = 0.03, vesta = 0.03, eros = 0.025, eris = 0.04,
+    haumea = 0.035, makemake = 0.035, halley = 0.03, encke = 0.03,
+    churyumov = 0.03, halebopp = 0.035,
+  }
+\prop_new:N \g__solar_custom_prop   % Name (klein) -> Name|Elemente
+\prop_new:N \g__solar_cname_prop    % Name (klein) -> Anzeigename
+% Tierkreissternbilder: Anfang auf der Ekliptik (Laenge J2000, gerundet)
+\seq_const_from_clist:Nn \c__solar_zodiac_seq
+  {
+    {351.6}{Fische}{Pisces}, {28.7}{Widder}{Aries}, {53.4}{Stier}{Taurus},
+    {90.1}{Zwillinge}{Gemini}, {118.3}{Krebs}{Cancer}, {138.1}{Löwe}{Leo},
+    {174.2}{Jungfrau}{Virgo}, {217.8}{Waage}{Libra}, {241.1}{Skorpion}{Scorpius},
+    {247.7}{Schlangenträger}{Ophiuchus}, {266.3}{Schütze}{Sagittarius},
+    {299.7}{Steinbock}{Capricornus}, {327.6}{Wassermann}{Aquarius}
+  }
+
+\msg_new:nnn { hhgym-astro/solarsystem } { unknown-body }
+  { Unbekannter~Himmelskoerper~'#1'.~Erlaubt:~Sonne,~Merkur,~Venus,~Erde,~
+    Mars,~Jupiter,~Saturn,~Uranus,~Neptun,~Pluto~(auch~englisch),~Ceres,~
+    Pallas,~Vesta,~Eros,~Eris,~Haumea,~Makemake,~Halley,~Encke,~67P,~
+    Hale-Bopp~oder~ein~mit~\token_to_str:N \solarbody\ festgelegter~Koerper. }
+\msg_new:nnn { hhgym-astro/solarsystem } { unknown-quantity }
+  { Unbekannte~Groesse~'#1'~in~\token_to_str:N \solarValue. }
+
+%--------------------------------------------------------------------------
+% Variablen
+%--------------------------------------------------------------------------
+\fp_new:N \l__solar_jd_fp
+\fp_new:N \l__solar_scenejd_fp
+\fp_new:N \l__solar_X_fp   \fp_new:N \l__solar_Y_fp
+\fp_new:N \l__solar_r_fp   \fp_new:N \l__solar_k_fp   \fp_new:N \l__solar_p_fp
+\fp_new:N \l__solar_u_fp   \fp_new:N \l__solar_t_fp
+\fp_new:N \l__solar_jda_fp \fp_new:N \l__solar_jdb_fp \fp_new:N \l__solar_step_fp
+\fp_new:N \l__solar_lon_fp \fp_new:N \l__solar_lat_fp \fp_new:N \l__solar_val_fp
+\fp_new:N \l__solar_PX_fp  \fp_new:N \l__solar_PY_fp
+\fp_new:N \l__solar_QX_fp  \fp_new:N \l__solar_QY_fp
+\fp_new:N \l__solar_oldX_fp
+\tl_new:N \l__solar_key_tl
+\tl_new:N \l__solar_ckey_tl   % Name fuer Farbe, Groesse, Beschriftung
+\tl_new:N \l__solar_path_tl
+\tl_new:N \l__solar_marks_tl
+\tl_new:N \l__solar_datestr_tl
+\tl_new:N \l__solar_tmp_tl
+\bool_new:N \l__solar_vis_bool
+\bool_new:N \l__solar_prevvis_bool
+\int_new:N \l__solar_n_int
+
+%--------------------------------------------------------------------------
+% Szenen-Optionen
+%--------------------------------------------------------------------------
+\tl_new:N \l__solar_date_tl
+\tl_set:Nx \l__solar_date_tl { \int_use:N \c_sys_year_int - \int_use:N \c_sys_month_int - \int_use:N \c_sys_day_int }
+\tl_new:N \l__solar_time_tl     \tl_set:Nn \l__solar_time_tl { 0:00 }
+\tl_new:N \l__solar_jdset_tl
+\tl_new:N \l__solar_az_tl       \tl_set:Nn \l__solar_az_tl { 0 }
+\tl_new:N \l__solar_el_tl       \tl_set:Nn \l__solar_el_tl { 90 }
+\tl_new:N \l__solar_unit_tl     \tl_set:Nn \l__solar_unit_tl { 1 }
+\tl_new:N \l__solar_scale_tl    \tl_set:Nn \l__solar_scale_tl { linear }
+\tl_new:N \l__solar_scalefn_tl
+\tl_new:N \l__solar_center_tl   \tl_set:Nn \l__solar_center_tl { sun }
+\tl_new:N \l__solar_equinox_tl  \tl_set:Nn \l__solar_equinox_tl { date }
+\tl_new:N \l__solar_lang_tl     \tl_set:Nn \l__solar_lang_tl { auto }
+\tl_new:N \l__solar_digits_tl   \tl_set:Nn \l__solar_digits_tl { 2 }
+\tl_new:N \l__solar_samples_tl  \tl_set:Nn \l__solar_samples_tl { 120 }
+\bool_new:N \l__solar_labels_bool \bool_set_true:N \l__solar_labels_bool
+\tl_new:N \l__solar_scenestyle_tl
+% Himmelskarte
+\tl_new:N \l__solar_ra_tl       \tl_set:Nn \l__solar_ra_tl { 0 }
+\tl_new:N \l__solar_rb_tl       \tl_set:Nn \l__solar_rb_tl { 360 }
+\tl_new:N \l__solar_xunit_tl    \tl_set:Nn \l__solar_xunit_tl { 0.1 }
+\tl_new:N \l__solar_yunit_tl    \tl_set:Nn \l__solar_yunit_tl { 0.1 }
+\tl_new:N \l__solar_latmax_tl   \tl_set:Nn \l__solar_latmax_tl { 8 }
+\bool_new:N \l__solar_eastleft_bool \bool_set_true:N \l__solar_eastleft_bool
+
+\cs_new_protected:Npn \__solar_setbool:Nn #1#2
+  { \tl_if_eq:nnTF {#2} { false } { \bool_set_false:N #1 } { \bool_set_true:N #1 } }
+\cs_generate_variant:Nn \prop_get:NnNF { NV }
+\cs_generate_variant:Nn \str_case:nnF { V }
+\cs_new_protected:Npn \__solar_collect:Nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#3} { \pgfkeysnovalue }
+      { \tl_put_right:Nx #1 { \exp_not:o {#2} , } }
+      { \tl_put_right:Nx #1 { \exp_not:o {#2} = \exp_not:n { {#3} } , } }
+  }
+
+\pgfkeys
+  {
+    /solar/scene/.is~family, /solar/scene,
+    date/.code = { \tl_set:Nn \l__solar_date_tl {#1} \tl_clear:N \l__solar_jdset_tl },
+    time/.code = { \tl_set:Nn \l__solar_time_tl {#1} \tl_clear:N \l__solar_jdset_tl },
+    jd/.code = { \tl_set:Nn \l__solar_jdset_tl {#1} },
+    view/.code~2~args = { \tl_set:Nn \l__solar_az_tl {#1} \tl_set:Nn \l__solar_el_tl {#2} },
+    azimuth/.code = { \tl_set:Nn \l__solar_az_tl {#1} },
+    elevation/.code = { \tl_set:Nn \l__solar_el_tl {#1} },
+    unit/.code = { \tl_set:Nn \l__solar_unit_tl {#1} },
+    scale/.code = { \tl_set:Nn \l__solar_scale_tl {#1} },
+    distance~function/.code = { \tl_set:Nn \l__solar_scale_tl { function }
+                               \tl_set:Nn \l__solar_scalefn_tl {#1} },
+    center/.code = { \__solar_key:n {#1} \tl_set_eq:NN \l__solar_center_tl \l__solar_key_tl },
+    equinox/.code = { \tl_set:Nx \l__solar_equinox_tl { \str_lowercase:n {#1} } },
+    language/.code = { \tl_set:Nx \l__solar_lang_tl { \str_lowercase:n {#1} } },
+    digits/.code = { \tl_set:Nn \l__solar_digits_tl {#1} },
+    samples/.code = { \tl_set:Nn \l__solar_samples_tl {#1} },
+    labels/.code = { \__solar_setbool:Nn \l__solar_labels_bool {#1} },
+    labels/.default = true,
+    range/.code~2~args = { \tl_set:Nn \l__solar_ra_tl {#1} \tl_set:Nn \l__solar_rb_tl {#2} },
+    x~unit/.code = { \tl_set:Nn \l__solar_xunit_tl {#1} },
+    y~unit/.code = { \tl_set:Nn \l__solar_yunit_tl {#1} },
+    lat/.code = { \tl_set:Nn \l__solar_latmax_tl {#1} },
+    east~left/.code = { \__solar_setbool:Nn \l__solar_eastleft_bool {#1} },
+    east~left/.default = true,
+    .unknown/.code = { \__solar_collect:Nnn \l__solar_scenestyle_tl { \pgfkeyscurrentname } {#1} },
+  }
+\NewDocumentCommand \solarsystemset { m }
+  { \tl_clear:N \l__solar_scenestyle_tl \pgfkeys { /solar/scene, #1 } }
+
+%--------------------------------------------------------------------------
+% Befehlsoptionen
+%--------------------------------------------------------------------------
+\tl_new:N \l__solar_o_style_tl
+\tl_new:N \l__solar_o_date_tl
+\tl_new:N \l__solar_o_name_tl
+\tl_new:N \l__solar_o_label_tl
+\tl_new:N \l__solar_o_labelpos_tl
+\tl_new:N \l__solar_o_labelstyle_tl
+\tl_new:N \l__solar_o_size_tl
+\tl_new:N \l__solar_o_color_tl
+\tl_new:N \l__solar_o_image_tl
+\tl_new:N \l__solar_o_step_tl
+\tl_new:N \l__solar_o_marks_tl
+\tl_new:N \l__solar_o_extend_tl
+\tl_new:N \l__solar_o_radius_tl
+\tl_new:N \l__solar_o_store_tl
+\tl_new:N \l__solar_o_columns_tl
+\tl_new:N \l__solar_o_tail_tl
+\tl_new:N \l__solar_o_taillen_tl
+\tl_new:N \l__solar_o_phase_tl
+\bool_new:N \l__solar_o_split_bool
+\bool_new:N \l__solar_o_nodes_bool
+\bool_new:N \l__solar_o_apsides_bool
+\bool_new:N \l__solar_o_marklabels_bool
+\bool_new:N \l__solar_o_orbit_bool
+\bool_new:N \l__solar_o_table_bool
+\bool_new:N \l__solar_o_lines_bool
+
+% Sprache: auto folgt \hhgymset{language=...} bzw. babel
+\cs_new_protected:Npn \__solar_lang:
+  {
+    \str_if_eq:VnT \l__solar_lang_tl { auto }
+      { \hhgym@setlang \tl_set_eq:NN \l__solar_lang_tl \hhgym@lg }
+  }
+\cs_new_protected:Npn \__solar_opts:n #1
+  {
+    \tl_clear:N \l__solar_o_style_tl
+    \tl_clear:N \l__solar_o_date_tl
+    \tl_clear:N \l__solar_o_name_tl
+    \tl_clear:N \l__solar_o_label_tl
+    \tl_set:Nn  \l__solar_o_labelpos_tl { above }
+    \tl_clear:N \l__solar_o_labelstyle_tl
+    \tl_clear:N \l__solar_o_size_tl
+    \tl_clear:N \l__solar_o_color_tl
+    \tl_set:Nn  \l__solar_o_image_tl { auto }
+    \tl_clear:N \l__solar_o_step_tl
+    \tl_clear:N \l__solar_o_marks_tl
+    \tl_clear:N \l__solar_o_extend_tl
+    \tl_clear:N \l__solar_o_radius_tl
+    \tl_clear:N \l__solar_o_store_tl
+    \tl_set:Nn \l__solar_o_tail_tl { auto }
+    \tl_set:Nn \l__solar_o_taillen_tl { 0.6 }
+    \tl_clear:N \l__solar_o_phase_tl
+    \clist_set:Nn \l__solar_o_columns_tl { longitude, latitude, distance }
+    \bool_set_true:N  \l__solar_o_split_bool
+    \bool_set_false:N \l__solar_o_nodes_bool
+    \bool_set_false:N \l__solar_o_apsides_bool
+    \bool_set_false:N \l__solar_o_marklabels_bool
+    \bool_set_true:N  \l__solar_o_orbit_bool
+    \bool_set_true:N  \l__solar_o_table_bool
+    \bool_set_true:N  \l__solar_o_lines_bool
+    \pgfkeys { /solar/o, #1 }
+    \__solar_lang:
+  }
+\pgfkeys
+  {
+    /solar/o/.is~family, /solar/o,
+    date/.code = { \tl_set:Nn \l__solar_o_date_tl {#1} },
+    name/.code = { \tl_set:Nn \l__solar_o_name_tl {#1} },
+    label/.code = { \tl_set:Nn \l__solar_o_label_tl {#1} },
+    no~label/.code = { \tl_set:Nn \l__solar_o_label_tl { none } },
+    label~pos/.code = { \tl_set:Nn \l__solar_o_labelpos_tl {#1} },
+    label~style/.code = { \tl_set:Nn \l__solar_o_labelstyle_tl {#1} },
+    size/.code = { \tl_set:Nn \l__solar_o_size_tl {#1} },
+    color/.code = { \tl_set:Nn \l__solar_o_color_tl {#1}
+                    \tl_put_right:Nn \l__solar_o_style_tl { color = {#1} , } },
+    image/.code = { \tl_set:Nn \l__solar_o_image_tl {#1} },
+    image/.default = true,
+    split/.code = { \__solar_setbool:Nn \l__solar_o_split_bool {#1} },
+    split/.default = true,
+    nodes/.code = { \__solar_setbool:Nn \l__solar_o_nodes_bool {#1} },
+    nodes/.default = true,
+    apsides/.code = { \__solar_setbool:Nn \l__solar_o_apsides_bool {#1} },
+    apsides/.default = true,
+    orbit/.code = { \__solar_setbool:Nn \l__solar_o_orbit_bool {#1} },
+    orbit/.default = true,
+    table/.code = { \__solar_setbool:Nn \l__solar_o_table_bool {#1} },
+    table/.default = true,
+    lines/.code = { \__solar_setbool:Nn \l__solar_o_lines_bool {#1} },
+    lines/.default = true,
+    step/.code = { \tl_set:Nn \l__solar_o_step_tl {#1} },
+    marks/.code = { \tl_set:Nn \l__solar_o_marks_tl {#1} },
+    mark~labels/.code = { \__solar_setbool:Nn \l__solar_o_marklabels_bool {#1} },
+    mark~labels/.default = true,
+    extend/.code = { \tl_set:Nn \l__solar_o_extend_tl {#1} },
+    radius/.code = { \tl_set:Nn \l__solar_o_radius_tl {#1} },
+    store/.code = { \tl_set:Nn \l__solar_o_store_tl {#1} },
+    tail/.code = { \tl_set:Nn \l__solar_o_tail_tl {#1} },
+    tail/.default = true,
+    tail~length/.code = { \tl_set:Nn \l__solar_o_taillen_tl {#1} },
+    phase/.code = { \tl_set:Nn \l__solar_o_phase_tl { phase = {#1} } },
+    elongation/.code = { \tl_set:Nn \l__solar_o_phase_tl { elongation = {#1} } },
+    columns/.code = { \clist_set:Nn \l__solar_o_columns_tl {#1} },
+    language/.code = { \tl_set:Nx \l__solar_lang_tl { \str_lowercase:n {#1} } },
+    digits/.code = { \tl_set:Nn \l__solar_digits_tl {#1} },
+    equinox/.code = { \tl_set:Nx \l__solar_equinox_tl { \str_lowercase:n {#1} } },
+    time/.code = { \tl_set:Nn \l__solar_time_tl {#1} },
+    .unknown/.code = { \__solar_collect:Nnn \l__solar_o_style_tl { \pgfkeyscurrentname } {#1} },
+  }
+
+%--------------------------------------------------------------------------
+% Namen
+%--------------------------------------------------------------------------
+\cs_new_protected:Npn \__solar_key:n #1
+  {
+    \tl_set:Nx \l__solar_tmp_tl { \str_lowercase:f { \tl_to_str:n {#1} } }
+    \tl_set:Nx \l__solar_tmp_tl { \tl_trim_spaces:V \l__solar_tmp_tl }
+    \prop_get:NVNTF \c__solar_alias_prop \l__solar_tmp_tl \l__solar_key_tl
+      { \tl_set_eq:NN \l__solar_ckey_tl \l__solar_key_tl }
+      {
+        \prop_get:NVNTF \g__solar_custom_prop \l__solar_tmp_tl \l__solar_key_tl
+          { \tl_set_eq:NN \l__solar_ckey_tl \l__solar_tmp_tl }
+          {
+            \msg_error:nnn { hhgym-astro/solarsystem } { unknown-body } {#1}
+            \tl_set:Nn \l__solar_key_tl { earth }
+            \tl_set:Nn \l__solar_ckey_tl { earth }
+          }
+      }
+  }
+\cs_generate_variant:Nn \prop_get:NnNTF { NV }
+\cs_new:Npn \__solar_name:n #1
+  {
+    \prop_if_in:NnTF \g__solar_cname_prop {#1}
+      { \prop_item:Nn \g__solar_cname_prop {#1} }
+      {
+        \str_if_eq:VnTF \l__solar_lang_tl { en }
+          { \prop_item:Nn \c__solar_name_en_prop {#1} }
+          { \prop_item:Nn \c__solar_name_de_prop {#1} }
+      }
+  }
+\cs_new:Npn \__solar_size:n #1
+  { \prop_if_in:NnTF \c__solar_size_prop {#1} { \prop_item:Nn \c__solar_size_prop {#1} } { 0.03 } }
+\cs_generate_variant:Nn \__solar_size:n { V }
+\cs_generate_variant:Nn \__solar_name:n { V }
+
+%--------------------------------------------------------------------------
+% Zeit
+%--------------------------------------------------------------------------
+% #1 fp, #2 Datum JJJJ-MM-TT, #3 Uhrzeit hh:mm[:ss] (UT)
+\cs_new_protected:Npn \__solar_jd:Nnn #1#2#3
+  {
+    \__solar_call:n { jd('#2','#3') }
+    \fp_set:Nn #1 { \l__solar_res_tl }
+  }
+\cs_generate_variant:Nn \__solar_jd:Nnn { NVV }
+% Szenendatum
+\cs_new_protected:Npn \__solar_scene_jd:
+  {
+    \tl_if_empty:NTF \l__solar_jdset_tl
+      { \__solar_jd:NVV \l__solar_scenejd_fp \l__solar_date_tl \l__solar_time_tl }
+      { \fp_set:Nn \l__solar_scenejd_fp { \l__solar_jdset_tl } }
+  }
+% Datum eines Befehls: leer = Szene, +n/-n = Tage relativ zur Szene, sonst Datum
+\cs_new_protected:Npn \__solar_date_jd:Nn #1#2
+  {
+    \__solar_scene_jd:
+    \tl_if_blank:nTF {#2}
+      { \fp_set_eq:NN #1 \l__solar_scenejd_fp }
+      {
+        \tl_set:Nx \l__solar_tmp_tl { \tl_head:n {#2} }
+        \bool_lazy_or:nnTF
+          { \str_if_eq_p:Vn \l__solar_tmp_tl { + } }
+          { \str_if_eq_p:Vn \l__solar_tmp_tl { - } }
+          { \fp_set:Nn #1 { \l__solar_scenejd_fp #2 } }
+          { \__solar_jd:Nnn #1 {#2} { \l__solar_time_tl } }
+      }
+  }
+\cs_generate_variant:Nn \__solar_date_jd:Nn { NV }
+% Kalenderdatum aus JD -> \l__solar_datestr_tl
+\cs_new_protected:Npn \__solar_jd_to_date:n #1
+  {
+    \__solar_call:n { date('\fp_to_decimal:n {#1}','\l__solar_lang_tl') }
+    \tl_set_eq:NN \l__solar_datestr_tl \l__solar_res_tl
+  }
+
+%--------------------------------------------------------------------------
+% Rechnungen: hhgym-astro-solarsystem.lua (auf hhgym-base-astro) ueber \hhgym@luacall
+%--------------------------------------------------------------------------
+\tl_new:N \l__solar_res_tl
+\cs_new_protected:Npn \__solar_call:n #1
+  { \hhgym@luacall { hhgym-astro-solarsystem } {#1} \tl_set_eq:NN \l__solar_res_tl \hhgym@result }
+\cs_new:Npn \__solar_lua_eq: { \str_if_eq:VnTF \l__solar_equinox_tl { j2000 } { false } { true } }
+% Szene als Lua-Tabelle (Zentrum, Aequinoktium, Ansicht, Massstab)
+\cs_new:Npn \__solar_sc:
+  {
+    { center='\l__solar_center_tl', eq=\__solar_lua_eq:,
+      az=\fp_eval:n { \l__solar_az_tl }, el=\fp_eval:n { \l__solar_el_tl },
+      unit=\fp_eval:n { \l__solar_unit_tl }, scale='\l__solar_scale_tl',
+      fn=[[\tl_to_str:N \l__solar_scalefn_tl]] }
+  }
+% "X,Y" -> X, Y bzw. "Laenge,Breite" -> lon, lat
+\cs_new_protected:Npn \__solar_setXY:w #1 , #2 \q_stop
+  { \fp_set:Nn \l__solar_X_fp {#1} \fp_set:Nn \l__solar_Y_fp {#2} }
+\cs_new_protected:Npn \__solar_setll:w #1 , #2 \q_stop
+  { \fp_set:Nn \l__solar_lon_fp {#1} \fp_set:Nn \l__solar_lat_fp {#2} }
+% Ort eines Koerpers in der Szene -> X, Y
+\cs_new_protected:Npn \__solar_place:nn #1#2
+  {
+    \__solar_call:n { place('#1','\fp_to_decimal:n {#2}',\__solar_sc:) }
+    \exp_after:wN \__solar_setXY:w \l__solar_res_tl \q_stop
+  }
+\cs_generate_variant:Nn \__solar_place:nn { Vn, VV }
+% geozentrische ekliptikale Laenge und Breite -> lon, lat
+\cs_new_protected:Npn \__solar_geo:nn #1#2
+  {
+    \__solar_call:n { geo('#1','\fp_to_decimal:n {#2}',\__solar_lua_eq:) }
+    \exp_after:wN \__solar_setll:w \l__solar_res_tl \q_stop
+  }
+\cs_generate_variant:Nn \__solar_geo:nn { Vn, VV }
+\cs_new:Npn \__solar_XY: { ( \fp_to_decimal:n { round(\l__solar_X_fp, 4) } , \fp_to_decimal:n { round(\l__solar_Y_fp, 4) } ) }
+
+% Zahl formatieren (Komma im Deutschen)
+\cs_new:Npn \__solar_num:n #1
+  {
+    \str_if_eq:VnTF \l__solar_lang_tl { de }
+      { \__solar_comma:e { \fp_to_decimal:n { round( #1 , \l__solar_digits_tl ) + 0 } } }
+      { \fp_to_decimal:n { round( #1 , \l__solar_digits_tl ) + 0 } }
+  }
+\cs_new:Npn \__solar_comma:n #1 { \__solar_comma_aux:w #1 . \q_nil . \q_stop }
+\cs_generate_variant:Nn \__solar_comma:n { e }
+\cs_new:Npn \__solar_comma_aux:w #1 . #2 . #3 \q_stop
+  { \quark_if_nil:nTF {#2} { #1 } { #1 {,} #2 } }
+
+%--------------------------------------------------------------------------
+% Zeichenbefehle der Szene
+%--------------------------------------------------------------------------
+\cs_new_protected:Npn \__solar_draw:nn #1#2   % Stil, Pfad
+  { \use:x { \exp_not:N \draw [ \exp_not:n {#1} ] \exp_not:n {#2} ; } }
+\cs_generate_variant:Nn \__solar_draw:nn { nV, VV, xV, xx }
+
+\cs_new_protected:Npn \__solar_sun:n #1
+  {
+    \__solar_opts:n {#1}
+    \__solar_date_jd:NV \l__solar_jd_fp \l__solar_o_date_tl
+    \__solar_place:nn { sun } { \l__solar_jd_fp }
+    \tl_if_empty:NT \l__solar_o_size_tl
+      { \tl_set:Nx \l__solar_o_size_tl { \prop_item:Nn \c__solar_size_prop { sun } } }
+    \tl_if_empty:NT \l__solar_o_color_tl { \tl_set:Nn \l__solar_o_color_tl { solar-sun } }
+    \use:x
+      {
+        \exp_not:N \shade [ ball~color = \l__solar_o_color_tl , \exp_not:V \l__solar_o_style_tl ]
+          \__solar_XY: circle ( \l__solar_o_size_tl ) ;
+        \exp_not:N \coordinate
+          ( \tl_if_empty:NTF \l__solar_o_name_tl { Sun } { \exp_not:V \l__solar_o_name_tl } )
+          at \__solar_XY: ;
+      }
+    \tl_if_empty:NF \l__solar_o_label_tl
+      {
+        \tl_if_eq:NnTF \l__solar_o_label_tl { auto }
+          { \tl_set:Nx \l__solar_o_label_tl { \__solar_name:n { sun } } }
+          { }
+        \__solar_label:
+      }
+  }
+% Beschriftung bei X, Y (Abstand = size)
+\cs_new_protected:Npn \__solar_label:
+  {
+    \tl_if_eq:NnF \l__solar_o_label_tl { none }
+      {
+        \use:x
+          {
+            \exp_not:N \path \__solar_XY: node
+              [ solar~label , \l__solar_o_labelpos_tl = \l__solar_o_size_tl cm ,
+                \exp_not:V \l__solar_o_labelstyle_tl ]
+              { \exp_not:V \l__solar_o_label_tl } ;
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__solar_planet:nn #1#2
+  {
+    \__solar_opts:n {#1}
+    \__solar_key:n {#2}
+    \__solar_date_jd:NV \l__solar_jd_fp \l__solar_o_date_tl
+    \__solar_place:Vn \l__solar_key_tl { \l__solar_jd_fp }
+    \__solar_planet_draw:n {#2}
+  }
+\cs_new_protected:Npn \__solar_tail:
+  {
+    \tl_if_eq:NnT \l__solar_o_tail_tl { auto }
+      {
+        \__solar_call:n { kind('\l__solar_key_tl') }
+        \tl_if_eq:NnTF \l__solar_res_tl { comet }
+          { \tl_set:Nn \l__solar_o_tail_tl { true } }
+          { \tl_set:Nn \l__solar_o_tail_tl { false } }
+      }
+    \tl_if_eq:NnT \l__solar_o_tail_tl { true }
+      {
+        \__solar_call:n
+          { tail('\l__solar_key_tl','\fp_to_decimal:N \l__solar_jd_fp',\__solar_sc:,'\l__solar_o_taillen_tl') }
+        \tl_if_empty:NF \l__solar_res_tl
+          { \use:x { \exp_not:N \fill [ solar~ tail ] \exp_not:V \l__solar_res_tl ; } }
+      }
+  }
+\cs_new_protected:Npn \__solar_planet_draw:n #1
+  {
+    \__solar_tail:
+    \tl_if_empty:NT \l__solar_o_size_tl
+      { \tl_set:Nx \l__solar_o_size_tl { \__solar_size:V \l__solar_ckey_tl } }
+    \tl_if_empty:NT \l__solar_o_color_tl
+      { \tl_set:Nx \l__solar_o_color_tl { solar- \l__solar_ckey_tl } }
+    \tl_if_eq:NnT \l__solar_o_image_tl { auto }
+      {
+        \bool_lazy_or:nnTF
+          { \str_if_eq_p:Vn \l__solar_key_tl { jupiter } }
+          { \str_if_eq_p:Vn \l__solar_key_tl { saturn } }
+          { \tl_set:Nn \l__solar_o_image_tl { true } }
+          { \tl_set:Nn \l__solar_o_image_tl { false } }
+      }
+    \tl_if_eq:NnTF \l__solar_o_image_tl { true }
+      {
+        \use:x
+          {
+            \exp_not:N \pic [ scale = \l__solar_o_size_tl , \exp_not:V \l__solar_o_style_tl ]
+              at \__solar_XY: { solar~ \l__solar_key_tl } ;
+          }
+        \tl_if_eq:NnT \l__solar_key_tl { saturn }
+          { \tl_set:Nx \l__solar_o_size_tl { \fp_eval:n { 1.3 * \l__solar_o_size_tl } } }
+      }
+      {
+        \use:x
+          {
+            \exp_not:N \shade [ ball~color = \l__solar_o_color_tl , \exp_not:V \l__solar_o_style_tl ]
+              \__solar_XY: circle ( \l__solar_o_size_tl ) ;
+          }
+      }
+    \use:x
+      {
+        \exp_not:N \coordinate
+          ( \tl_if_empty:NTF \l__solar_o_name_tl { \tl_to_str:n {#1} } { \exp_not:V \l__solar_o_name_tl } )
+          at \__solar_XY: ;
+      }
+    \bool_if:NTF \l__solar_labels_bool
+      { \tl_if_empty:NT \l__solar_o_label_tl
+          { \tl_set:Nx \l__solar_o_label_tl { \__solar_name:V \l__solar_ckey_tl } } }
+      { \tl_if_empty:NT \l__solar_o_label_tl { \tl_set:Nn \l__solar_o_label_tl { none } } }
+    \__solar_label:
+  }
+
+% Bahn: Punkt beim Argument der Breite #1 (#2 = true: ab Perihel gezaehlt) -> X, Y
+\cs_new_protected:Npn \__solar_orbit_point:nn #1#2
+  {
+    \__solar_call:n
+      { orbitpoint('\l__solar_key_tl','\fp_to_decimal:N \l__solar_jd_fp',\__solar_sc:,#1,#2) }
+    \exp_after:wN \__solar_setXY:w \l__solar_res_tl \q_stop
+  }
+% Bahnstueck u von #1 bis #2 Grad -> \l__solar_path_tl
+\cs_new_protected:Npn \__solar_orbit_arc:nn #1#2
+  {
+    \int_set:Nn \l__solar_n_int
+      { \int_max:nn { 8 } { \fp_eval:n { ceil( \l__solar_samples_tl * (#2 - (#1)) / 360 ) } } }
+    \__solar_call:n
+      {
+        orbit('\l__solar_key_tl','\fp_to_decimal:N \l__solar_jd_fp',\__solar_sc:,
+          #1,#2,\int_use:N \l__solar_n_int)
+      }
+    \tl_set_eq:NN \l__solar_path_tl \l__solar_res_tl
+  }
+\cs_new_protected:Npn \__solar_orbit:nn #1#2
+  {
+    \__solar_opts:n {#1}
+    \__solar_key:n {#2}
+    \__solar_date_jd:NV \l__solar_jd_fp \l__solar_o_date_tl
+    \bool_if:NTF \l__solar_o_split_bool
+      {
+        \__solar_orbit_arc:nn { 0 } { 180 }
+        \__solar_draw:xV { solar~orbit , solar~orbit~above , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl
+        \__solar_orbit_arc:nn { 180 } { 360 }
+        \__solar_draw:xV { solar~orbit , solar~orbit~below , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl
+      }
+      {
+        \__solar_orbit_arc:nn { 0 } { 360 }
+        \__solar_draw:xV { solar~orbit , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl
+      }
+    \bool_if:NT \l__solar_o_nodes_bool
+      {
+        \__solar_orbit_point:nn { 0 } { false }
+        \tl_set:Nx \l__solar_path_tl { \__solar_XY: node [ solar~label , above ] { $\exp_not:N \ascnode$ } -- }
+        \__solar_orbit_point:nn { 180 } { false }
+        \tl_put_right:Nx \l__solar_path_tl { \__solar_XY: node [ solar~label , above ] { $\exp_not:N \descnode$ } }
+        \__solar_draw:nV { solar~nodes } \l__solar_path_tl
+      }
+    \bool_if:NT \l__solar_o_apsides_bool
+      {
+        \__solar_orbit_point:nn { 0 } { true }
+        \tl_set:Nx \l__solar_path_tl { \__solar_XY: node [ solar~mark ] { } node [ solar~mark~label , above ] { P } -- }
+        \__solar_orbit_point:nn { 180 } { true }
+        \tl_put_right:Nx \l__solar_path_tl { \__solar_XY: node [ solar~mark ] { } node [ solar~mark~label , above ] { A } }
+        \__solar_draw:nV { solar~apsides } \l__solar_path_tl
+      }
+  }
+\providecommand \ascnode { \mathord{\Omega} }
+\providecommand \descnode { \mathord{\rotatebox[origin=c]{180}{$\Omega$}} }
+
+% Planeten mit Bahnen
+\cs_new_protected:Npn \__solar_planets:nn #1#2
+  {
+    \clist_map_inline:nn {#2}
+      {
+        \__solar_opts:n {#1}
+        \bool_if:NT \l__solar_o_orbit_bool { \__solar_orbit:nn {#1} {##1} }
+        \__solar_planet:nn {#1} {##1}
+      }
+  }
+
+% Weg ueber eine Zeitspanne
+\cs_new_protected:Npn \__solar_span:nn #1#2
+  {
+    \__solar_date_jd:Nn \l__solar_jda_fp {#1}
+    \__solar_date_jd:Nn \l__solar_jdb_fp {#2}
+    \tl_if_empty:NTF \l__solar_o_step_tl
+      {
+        \int_set:Nn \l__solar_n_int { 150 }
+        \fp_set:Nn \l__solar_step_fp { (\l__solar_jdb_fp - \l__solar_jda_fp) / 150 }
+      }
+      {
+        \int_set:Nn \l__solar_n_int
+          { \fp_eval:n { max(1, ceil((\l__solar_jdb_fp - \l__solar_jda_fp) / (\l__solar_o_step_tl))) } }
+        \fp_set:Nn \l__solar_step_fp { (\l__solar_jdb_fp - \l__solar_jda_fp) / \l__solar_n_int }
+      }
+  }
+\cs_new_protected:Npn \__solar_path:nnnn #1#2#3#4
+  {
+    \__solar_opts:n {#1}
+    \__solar_key:n {#2}
+    \__solar_span:nn {#3} {#4}
+    \tl_clear:N \l__solar_path_tl
+    \__solar_path_call:
+    \tl_set_eq:NN \l__solar_path_tl \l__solar_res_tl
+    \tl_if_empty:NT \l__solar_o_color_tl
+      { \tl_put_left:Nx \l__solar_o_style_tl { solar- \l__solar_ckey_tl , } }
+    \__solar_draw:xV { solar~path , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl
+    \__solar_marks:n
+      { \__solar_place:Vn \l__solar_key_tl { \l__solar_t_fp } }
+  }
+% Weg jda + i * step, i = 0..n -> \l__solar_res_tl
+\cs_new_protected:Npn \__solar_path_call:
+  {
+    \__solar_call:n
+      {
+        path('\l__solar_key_tl','\fp_to_decimal:N \l__solar_jda_fp','\fp_to_decimal:N \l__solar_step_fp',
+          \int_use:N \l__solar_n_int,\__solar_sc:)
+      }
+  }
+% Marken alle n Tage; #1 setzt X, Y fuer die Zeit \l__solar_t_fp
+\cs_new_protected:Npn \__solar_marks:n #1
+  {
+    \tl_if_empty:NF \l__solar_o_marks_tl
+      {
+        \tl_clear:N \l__solar_marks_tl
+        \int_step_inline:nnn { 0 }
+          { \fp_eval:n { floor((\l__solar_jdb_fp - \l__solar_jda_fp) / (\l__solar_o_marks_tl) + 1e-9) } }
+          {
+            \fp_set:Nn \l__solar_t_fp { \l__solar_jda_fp + ##1 * (\l__solar_o_marks_tl) }
+            #1
+            \bool_if:NT \l__solar_vis_bool
+              {
+                \bool_if:NTF \l__solar_o_marklabels_bool
+                  {
+                    \__solar_jd_to_date:n { \l__solar_t_fp }
+                    \tl_put_right:Nx \l__solar_marks_tl
+                      { \__solar_XY: node [ solar~mark ] { }
+                        node [ solar~mark~label , \l__solar_o_labelpos_tl , \exp_not:V \l__solar_o_labelstyle_tl ]
+                        { \l__solar_datestr_tl } }
+                  }
+                  { \tl_put_right:Nx \l__solar_marks_tl { \__solar_XY: node [ solar~mark ] { } } }
+              }
+          }
+        \use:x
+          {
+            \exp_not:N \path [ \tl_if_empty:NTF \l__solar_o_color_tl { solar- \l__solar_ckey_tl } { \l__solar_o_color_tl } ]
+              \exp_not:V \l__solar_marks_tl ;
+          }
+      }
+  }
+\bool_set_true:N \l__solar_vis_bool
+
+% Flaechensatz
+\cs_new_protected:Npn \__solar_area:nnnn #1#2#3#4
+  {
+    \__solar_opts:n {#1}
+    \__solar_key:n {#2}
+    \__solar_span:nn {#3} {#4}
+    \__solar_place:nn { sun } { \l__solar_jda_fp }
+    \tl_set:Nx \l__solar_path_tl { \__solar_XY: }
+    \int_set:Nn \l__solar_n_int { \int_min:nn { \l__solar_n_int } { 60 } }
+    \fp_set:Nn \l__solar_step_fp { (\l__solar_jdb_fp - \l__solar_jda_fp) / \l__solar_n_int }
+    \__solar_path_call:
+    \tl_put_right:Nx \l__solar_path_tl { -- \exp_not:V \l__solar_res_tl -- cycle }
+    \tl_if_empty:NTF \l__solar_o_color_tl
+      { \tl_set:Nx \l__solar_tmp_tl { fill = solar- \l__solar_ckey_tl , draw = solar- \l__solar_ckey_tl } }
+      { \tl_set:Nx \l__solar_tmp_tl { fill = \l__solar_o_color_tl , draw = \l__solar_o_color_tl } }
+    \__solar_draw:xV { solar~area , \l__solar_tmp_tl , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl
+    \tl_if_empty:NF \l__solar_o_label_tl
+      {
+        \__solar_place:Vn \l__solar_key_tl { (\l__solar_jda_fp + \l__solar_jdb_fp) / 2 }
+        \fp_set:Nn \l__solar_PX_fp { \l__solar_X_fp } \fp_set:Nn \l__solar_PY_fp { \l__solar_Y_fp }
+        \__solar_place:nn { sun } { \l__solar_jda_fp }
+        \fp_set:Nn \l__solar_X_fp { \l__solar_X_fp + 0.62 * (\l__solar_PX_fp - \l__solar_X_fp) }
+        \fp_set:Nn \l__solar_Y_fp { \l__solar_Y_fp + 0.62 * (\l__solar_PY_fp - \l__solar_Y_fp) }
+        \use:x
+          { \exp_not:N \path \__solar_XY: node [ solar~label , \exp_not:V \l__solar_o_labelstyle_tl ]
+              { \exp_not:V \l__solar_o_label_tl } ; }
+      }
+  }
+
+% Sichtlinie von #2 nach #3
+\cs_new_protected:Npn \__solar_sight:nnn #1#2#3
+  {
+    \__solar_opts:n {#1}
+    \__solar_date_jd:NV \l__solar_jd_fp \l__solar_o_date_tl
+    \__solar_key:n {#2}
+    \__solar_place:Vn \l__solar_key_tl { \l__solar_jd_fp }
+    \fp_set_eq:NN \l__solar_PX_fp \l__solar_X_fp \fp_set_eq:NN \l__solar_PY_fp \l__solar_Y_fp
+    \__solar_key:n {#3}
+    \__solar_place:Vn \l__solar_key_tl { \l__solar_jd_fp }
+    \tl_if_empty:NF \l__solar_o_extend_tl
+      {
+        \fp_set:Nn \l__solar_r_fp
+          { sqrt((\l__solar_X_fp - \l__solar_PX_fp) ^ 2 + (\l__solar_Y_fp - \l__solar_PY_fp) ^ 2) }
+        \fp_compare:nNnT { \l__solar_r_fp } > { 1e-9 }
+          {
+            \fp_set:Nn \l__solar_k_fp { 1 + (\l__solar_o_extend_tl) / \l__solar_r_fp }
+            \fp_set:Nn \l__solar_X_fp { \l__solar_PX_fp + \l__solar_k_fp * (\l__solar_X_fp - \l__solar_PX_fp) }
+            \fp_set:Nn \l__solar_Y_fp { \l__solar_PY_fp + \l__solar_k_fp * (\l__solar_Y_fp - \l__solar_PY_fp) }
+          }
+      }
+    \tl_set:Nx \l__solar_path_tl
+      {
+        ( \fp_to_decimal:n { round(\l__solar_PX_fp, 4) } , \fp_to_decimal:n { round(\l__solar_PY_fp, 4) } )
+        -- \__solar_XY:
+        \tl_if_empty:NF \l__solar_o_label_tl
+          { node [ solar~label , pos = 1 , \l__solar_o_labelpos_tl , \exp_not:V \l__solar_o_labelstyle_tl ]
+              { \exp_not:V \l__solar_o_label_tl } }
+      }
+    \__solar_draw:xV { solar~sight , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl
+  }
+
+% Ekliptik-Achsen mit Gradangaben (Fruehlingspunkt)
+\cs_new_protected:Npn \__solar_ecliptic_point:n #1   % Laenge in Grad, Radius radius (cm)
+  {
+    \fp_set:Nn \l__solar_X_fp { \l__solar_o_radius_tl * cosd(#1 + \l__solar_az_tl) }
+    \fp_set:Nn \l__solar_Y_fp { \l__solar_o_radius_tl * sind(#1 + \l__solar_az_tl) * sind(\l__solar_el_tl) }
+  }
+\cs_new_protected:Npn \__solar_ecliptic:n #1
+  {
+    \__solar_opts:n {#1}
+    \tl_if_empty:NT \l__solar_o_radius_tl { \tl_set:Nn \l__solar_o_radius_tl { 5 } }
+    \tl_if_empty:NT \l__solar_o_step_tl { \tl_set:Nn \l__solar_o_step_tl { 90 } }
+    \tl_clear:N \l__solar_path_tl
+    \int_step_inline:nnn { 0 } { 72 }
+      {
+        \__solar_ecliptic_point:n { ##1 * 5 }
+        \tl_put_right:Nx \l__solar_path_tl { \int_compare:nNnF {##1} = { 0 } { -- } \__solar_XY: }
+      }
+    \__solar_draw:xV { solar~grid , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl
+    \tl_clear:N \l__solar_path_tl
+    \int_step_inline:nnn { 0 } { \fp_eval:n { ceil(360 / \l__solar_o_step_tl) - 1 } }
+      {
+        \__solar_ecliptic_point:n { ##1 * \l__solar_o_step_tl }
+        \tl_put_right:Nx \l__solar_path_tl
+          {
+            (0,0) -- \__solar_XY:
+            node [ solar~label , anchor = \fp_eval:n { round(atand(\l__solar_Y_fp, \l__solar_X_fp) + 180) } ]
+              { \fp_eval:n { ##1 * \l__solar_o_step_tl } $^\circ$
+                \int_compare:nNnT { ##1 } = { 0 } { ~ ($\gamma$) } }
+          }
+      }
+    \bool_if:NT \l__solar_o_lines_bool
+      { \__solar_draw:xV { solar~grid , densely~dotted , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl }
+  }
+\cs_new_protected:Npn \__solar_datecmd:n #1
+  {
+    \__solar_opts:n {#1}
+    \__solar_date_jd:NV \l__solar_jd_fp \l__solar_o_date_tl
+    \__solar_jd_to_date:n { \l__solar_jd_fp }
+    \tl_use:N \l__solar_datestr_tl
+  }
+
+%--------------------------------------------------------------------------
+% Umgebung solarsystem
+%--------------------------------------------------------------------------
+\bool_new:N \l__solar_ownpic_bool
+\cs_new_protected:Npn \__solar_bind:
+  {
+    \cs_set_eq:NN \sun \solarSun
+    \cs_set_eq:NN \orbit \solarOrbit
+    \cs_set_eq:NN \planet \solarPlanet
+    \cs_set_eq:NN \planets \solarPlanets
+    \cs_set_eq:NN \planetpath \solarPath
+    \cs_set_eq:NN \keplerarea \solarKeplerArea
+    \cs_set_eq:NN \sightline \solarSightline
+    \cs_set_eq:NN \eclipticgrid \solarEclipticGrid
+    \cs_set_eq:NN \solardate \solarDate
+  }
+\NewDocumentCommand \solarSun { O{} } { \group_begin: \__solar_sun:n {#1} \group_end: }
+\NewDocumentCommand \solarOrbit { O{} m } { \group_begin: \__solar_orbit:nn {#1} {#2} \group_end: }
+\NewDocumentCommand \solarPlanet { O{} m } { \group_begin: \__solar_planet:nn {#1} {#2} \group_end: }
+\NewDocumentCommand \solarPlanets { O{} m } { \group_begin: \__solar_planets:nn {#1} {#2} \group_end: }
+\NewDocumentCommand \solarPath { O{} m m m } { \group_begin: \__solar_path:nnnn {#1} {#2} {#3} {#4} \group_end: }
+\NewDocumentCommand \solarKeplerArea { O{} m m m } { \group_begin: \__solar_area:nnnn {#1} {#2} {#3} {#4} \group_end: }
+\NewDocumentCommand \solarSightline { O{} m m } { \group_begin: \__solar_sight:nnn {#1} {#2} {#3} \group_end: }
+\NewDocumentCommand \solarEclipticGrid { O{} } { \group_begin: \__solar_ecliptic:n {#1} \group_end: }
+\NewDocumentCommand \solarDate { O{} } { \group_begin: \__solar_datecmd:n {#1} \group_end: }
+
+\cs_new_protected:Npn \__solar_begin:n #1
+  {
+    \tl_clear:N \l__solar_scenestyle_tl
+    \pgfkeys { /solar/scene, #1 }
+    \__solar_lang:
+    \legacy_if:nTF { pgfpicture }
+      { \bool_set_false:N \l__solar_ownpic_bool
+        \use:x { \exp_not:N \begin{scope} [ \exp_not:V \l__solar_scenestyle_tl ] } }
+      { \bool_set_true:N \l__solar_ownpic_bool
+        \use:x { \exp_not:N \begin{tikzpicture} [ \exp_not:V \l__solar_scenestyle_tl ] } }
+  }
+\cs_new_protected:Npn \__solar_end:
+  { \bool_if:NTF \l__solar_ownpic_bool { \end{tikzpicture} } { \end{scope} } }
+\NewDocumentEnvironment { solarsystem } { O{} }
+  { \__solar_begin:n {#1} \__solar_bind: }
+  { \__solar_end: }
+
+%--------------------------------------------------------------------------
+% Himmelskarte (geozentrische Ekliptik-Koordinaten)
+%--------------------------------------------------------------------------
+\fp_new:N \l__solar_span_fp
+% Laenge #1, Breite #2 -> X, Y, sichtbar?
+\cs_new_protected:Npn \__solar_sky_xy:nn #1#2
+  {
+    \fp_set:Nn \l__solar_span_fp { \l__solar_rb_tl - (\l__solar_ra_tl) }
+    \fp_set:Nn \l__solar_span_fp { \l__solar_span_fp <= 0 ? \l__solar_span_fp + 360 : \l__solar_span_fp }
+    \fp_set:Nn \l__solar_u_fp { #1 - (\l__solar_ra_tl) }
+    \fp_set:Nn \l__solar_u_fp { \l__solar_u_fp - 360 * floor(\l__solar_u_fp / 360) }
+    \fp_compare:nNnTF { \l__solar_u_fp } > { \l__solar_span_fp + 1e-9 }
+      { \bool_set_false:N \l__solar_vis_bool }
+      { \bool_set_true:N \l__solar_vis_bool }
+    \bool_if:NTF \l__solar_eastleft_bool
+      { \fp_set:Nn \l__solar_X_fp { (\l__solar_span_fp - \l__solar_u_fp) * \l__solar_xunit_tl } }
+      { \fp_set:Nn \l__solar_X_fp { \l__solar_u_fp * \l__solar_xunit_tl } }
+    \fp_set:Nn \l__solar_Y_fp { (#2) * \l__solar_yunit_tl }
+  }
+\cs_new_protected:Npn \__solar_skygrid:n #1
+  {
+    \__solar_opts:n {#1}
+    \tl_if_empty:NT \l__solar_o_step_tl { \tl_set:Nn \l__solar_o_step_tl { 10 } }
+    \tl_if_empty:NT \l__solar_o_marks_tl { \tl_set:Nn \l__solar_o_marks_tl { 30 } }
+    \__solar_sky_xy:nn { \l__solar_ra_tl } { 0 }
+    \fp_set_eq:NN \l__solar_PX_fp \l__solar_X_fp
+    \__solar_sky_xy:nn { \l__solar_ra_tl + \l__solar_span_fp } { 0 }
+    \fp_set_eq:NN \l__solar_QX_fp \l__solar_X_fp
+    \tl_set:Nx \l__solar_tmp_tl
+      {
+        ( \fp_to_decimal:n { round(\l__solar_PX_fp,4) } , \fp_to_decimal:n { round(-\l__solar_latmax_tl * \l__solar_yunit_tl, 4) } )
+        rectangle
+        ( \fp_to_decimal:n { round(\l__solar_QX_fp,4) } , \fp_to_decimal:n { round(\l__solar_latmax_tl * \l__solar_yunit_tl, 4) } )
+      }
+    \tl_clear:N \l__solar_path_tl
+    \bool_if:NT \l__solar_o_lines_bool
+      {
+        % Breitenlinien
+        \int_step_inline:nnnn { - \fp_eval:n { floor(\l__solar_latmax_tl / 2) } } { 1 } { \fp_eval:n { floor(\l__solar_latmax_tl / 2) } }
+          {
+            \tl_put_right:Nx \l__solar_path_tl
+              { ( \fp_to_decimal:n { round(\l__solar_PX_fp,4) } , \fp_eval:n { ##1 * 2 * \l__solar_yunit_tl } )
+                -- ( \fp_to_decimal:n { round(\l__solar_QX_fp,4) } , \fp_eval:n { ##1 * 2 * \l__solar_yunit_tl } ) }
+          }
+      }
+    % Laengen: Linien alle step Grad, Zahlen alle marks Grad
+    \int_step_inline:nnn { 0 } { \fp_eval:n { floor(\l__solar_span_fp / \l__solar_o_step_tl + 1e-9) } }
+      {
+        \fp_set:Nn \l__solar_lon_fp { \l__solar_ra_tl + ##1 * \l__solar_o_step_tl }
+        \fp_set:Nn \l__solar_lon_fp { \l__solar_lon_fp - 360 * floor(\l__solar_lon_fp / 360) }
+        \__solar_sky_xy:nn { \l__solar_ra_tl + ##1 * \l__solar_o_step_tl } { 0 }
+        \tl_put_right:Nx \l__solar_path_tl
+          {
+            \bool_if:NT \l__solar_o_lines_bool
+              { ( \fp_to_decimal:n { round(\l__solar_X_fp,4) } , \fp_eval:n { round(- \l__solar_latmax_tl * \l__solar_yunit_tl , 4) } )
+                -- ( \fp_to_decimal:n { round(\l__solar_X_fp,4) } , \fp_eval:n { round( \l__solar_latmax_tl * \l__solar_yunit_tl , 4) } ) }
+            \fp_compare:nNnT { \l__solar_lon_fp - (\l__solar_o_marks_tl) * round(\l__solar_lon_fp / (\l__solar_o_marks_tl)) } = { 0 }
+              {
+                ( \fp_to_decimal:n { round(\l__solar_X_fp,4) } , \fp_eval:n { round(- \l__solar_latmax_tl * \l__solar_yunit_tl , 4) } )
+                node [ solar~label , below ] { \fp_eval:n { round(\l__solar_lon_fp, 1) } $^\circ$ }
+              }
+          }
+      }
+    \__solar_draw:xV { solar~grid , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl
+    \__solar_draw:xV { solar~grid , \exp_not:V \l__solar_o_style_tl } \l__solar_tmp_tl
+    \tl_set:Nx \l__solar_path_tl
+      {
+        ( \fp_to_decimal:n { round(\l__solar_PX_fp,4) } , 0 ) -- ( \fp_to_decimal:n { round(\l__solar_QX_fp,4) } , 0 )
+        \bool_if:NT \l__solar_labels_bool
+          { node [ solar~label , pos = 0 , \bool_if:NTF \l__solar_eastleft_bool { right } { left } , font = \exp_not:N \scriptsize\exp_not:N \sffamily ]
+              { \str_if_eq:VnTF \l__solar_lang_tl { en } { ecliptic } { Ekliptik } } }
+      }
+    \__solar_draw:nV { solar~ecliptic } \l__solar_path_tl
+  }
+% Tierkreis-Sternbilder unter dem Gitter
+\cs_new_protected:Npn \__solar_zodiac:n #1
+  {
+    \__solar_opts:n {#1}
+    \__solar_scene_jd:
+    \__solar_call:n { precession('\fp_to_decimal:N \l__solar_scenejd_fp',\__solar_lua_eq:) }
+    \fp_set:Nn \l__solar_p_fp { \l__solar_res_tl }
+    \tl_clear:N \l__solar_path_tl
+    \int_step_inline:nn { 13 }
+      {
+        \tl_set:Nx \l__solar_tmp_tl { \seq_item:Nn \c__solar_zodiac_seq {##1} }
+        \tl_set:Nx \l__solar_marks_tl { \seq_item:Nn \c__solar_zodiac_seq { \int_eval:n { \int_mod:nn {##1} {13} + 1 } } }
+        \fp_set:Nn \l__solar_lon_fp { \tl_item:Nn \l__solar_tmp_tl 1 + \l__solar_p_fp }
+        \fp_set:Nn \l__solar_lat_fp { \tl_item:Nn \l__solar_marks_tl 1 + \l__solar_p_fp - \l__solar_lon_fp }
+        \fp_set:Nn \l__solar_lat_fp { \l__solar_lat_fp - 360 * floor(\l__solar_lat_fp / 360) }
+        % Grenze
+        \__solar_sky_xy:nn { \l__solar_lon_fp } { 0 }
+        \bool_if:NT \l__solar_vis_bool
+          {
+            \tl_put_right:Nx \l__solar_path_tl
+              { ( \fp_to_decimal:n { round(\l__solar_X_fp,4) } , \fp_eval:n { round( \l__solar_latmax_tl * \l__solar_yunit_tl , 4) } )
+                -- ++ (0, 0.25) }
+          }
+        % Name in der Mitte
+        \__solar_sky_xy:nn { \l__solar_lon_fp + \l__solar_lat_fp / 2 } { 0 }
+        \bool_if:NT \l__solar_vis_bool
+          {
+            \tl_put_right:Nx \l__solar_path_tl
+              { ( \fp_to_decimal:n { round(\l__solar_X_fp,4) } , \fp_eval:n { round( \l__solar_latmax_tl * \l__solar_yunit_tl , 4) } )
+                node [ solar~zodiac , above , \exp_not:V \l__solar_o_labelstyle_tl ]
+                { \str_if_eq:VnTF \l__solar_lang_tl { en }
+                    { \tl_item:Nn \l__solar_tmp_tl 3 } { \tl_item:Nn \l__solar_tmp_tl 2 } } }
+          }
+      }
+    \__solar_draw:xV { solar~grid , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl
+  }
+\seq_new:N \l__solar_sky_seq
+\cs_generate_variant:Nn \seq_set_split:Nnn { NnV }
+\cs_new_protected:Npn \__solar_skypath:nnnn #1#2#3#4
+  {
+    \__solar_opts:n {#1}
+    \__solar_key:n {#2}
+    \__solar_span:nn {#3} {#4}
+    \tl_clear:N \l__solar_path_tl
+    \bool_set_false:N \l__solar_prevvis_bool
+    \__solar_call:n
+      {
+        skypath('\l__solar_key_tl','\fp_to_decimal:N \l__solar_jda_fp','\fp_to_decimal:N \l__solar_step_fp',
+          \int_use:N \l__solar_n_int,\__solar_lua_eq:)
+      }
+    \seq_set_split:NnV \l__solar_sky_seq { ; } \l__solar_res_tl
+    \seq_map_inline:Nn \l__solar_sky_seq
+      {
+        \__solar_setll:w ##1 \q_stop
+        \__solar_sky_xy:nn { \l__solar_lon_fp } { \l__solar_lat_fp }
+        \bool_if:NT \l__solar_vis_bool
+          {
+            \tl_put_right:Nx \l__solar_path_tl
+              {
+                \bool_if:NT \l__solar_prevvis_bool
+                  { \fp_compare:nNnT { abs(\l__solar_X_fp - \l__solar_oldX_fp) } < { 90 * \l__solar_xunit_tl } { -- } }
+                \__solar_XY:
+              }
+            \fp_set_eq:NN \l__solar_oldX_fp \l__solar_X_fp
+          }
+        \bool_set_eq:NN \l__solar_prevvis_bool \l__solar_vis_bool
+      }
+    \tl_if_empty:NT \l__solar_o_color_tl
+      { \tl_put_left:Nx \l__solar_o_style_tl { solar- \l__solar_ckey_tl , } }
+    \__solar_draw:xV { solar~path , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl
+    \__solar_marks:n
+      {
+        \__solar_geo:Vn \l__solar_key_tl { \l__solar_t_fp }
+        \__solar_sky_xy:nn { \l__solar_lon_fp } { \l__solar_lat_fp }
+      }
+    \bool_set_true:N \l__solar_vis_bool
+  }
+\cs_new_protected:Npn \__solar_skyplanet:nn #1#2
+  {
+    \__solar_opts:n {#1}
+    \__solar_key:n {#2}
+    \__solar_date_jd:NV \l__solar_jd_fp \l__solar_o_date_tl
+    \__solar_geo:Vn \l__solar_key_tl { \l__solar_jd_fp }
+    \__solar_sky_xy:nn { \l__solar_lon_fp } { \l__solar_lat_fp }
+    \bool_if:NT \l__solar_vis_bool
+      {
+        \tl_if_empty:NT \l__solar_o_size_tl
+          { \tl_set:Nx \l__solar_o_size_tl { \fp_eval:n { 0.6 * \__solar_size:V \l__solar_ckey_tl } } }
+        \tl_if_empty:NT \l__solar_o_image_tl { }
+        \tl_set:Nn \l__solar_o_image_tl { false }
+        \__solar_planet_draw:n {#2}
+      }
+    \bool_set_true:N \l__solar_vis_bool
+  }
+\cs_generate_variant:Nn \prop_item:Nn { NV }
+\NewDocumentCommand \solarChartGrid { O{} } { \group_begin: \__solar_skygrid:n {#1} \group_end: }
+\NewDocumentCommand \solarChartZodiac { O{} } { \group_begin: \__solar_zodiac:n {#1} \group_end: }
+\NewDocumentCommand \solarChartPath { O{} m m m } { \group_begin: \__solar_skypath:nnnn {#1} {#2} {#3} {#4} \group_end: }
+\NewDocumentCommand \solarChartPlanet { O{} m } { \group_begin: \__solar_skyplanet:nn {#1} {#2} \group_end: }
+\NewDocumentEnvironment { eclipticchart } { O{} }
+  {
+    \__solar_begin:n {#1}
+    \cs_set_eq:NN \chartgrid \solarChartGrid
+    \cs_set_eq:NN \zodiac \solarChartZodiac
+    \cs_set_eq:NN \chartpath \solarChartPath
+    \cs_set_eq:NN \chartplanet \solarChartPlanet
+    \cs_set_eq:NN \solardate \solarDate
+  }
+  { \__solar_end: }
+
+%--------------------------------------------------------------------------
+% Werte
+%--------------------------------------------------------------------------
+% Groesse #2 von Koerper #1 zur Zeit \l__solar_jd_fp -> \l__solar_val_fp / \l__solar_tmp_tl
+\cs_new_protected:Npn \__solar_value:nn #1#2
+  {
+    \tl_clear:N \l__solar_tmp_tl
+    \str_case:nnF {#2}
+      {
+        { ra~hms }
+          {
+            \__solar_val:nn {#1} { ra }
+            \fp_set:Nn \l__solar_t_fp { round(\l__solar_val_fp * 60) }
+            \fp_set:Nn \l__solar_t_fp { \l__solar_t_fp >= 1440 ? \l__solar_t_fp - 1440 : \l__solar_t_fp }
+            \tl_set:Nx \l__solar_tmp_tl
+              { \fp_eval:n { floor(\l__solar_t_fp / 60) } \exp_not:N \,h~
+                \fp_eval:n { \l__solar_t_fp - 60 * floor(\l__solar_t_fp / 60) } \exp_not:N \,min }
+          }
+        { dec~dm }
+          {
+            \__solar_val:nn {#1} { dec }
+            \fp_set:Nn \l__solar_t_fp { round(abs(\l__solar_val_fp) * 60) }
+            \tl_set:Nx \l__solar_tmp_tl
+              { \fp_compare:nNnTF { \l__solar_val_fp } < { 0 } { $-$ } { $+$ }
+                \fp_eval:n { floor(\l__solar_t_fp / 60) } $^\circ$
+                \fp_eval:n { \l__solar_t_fp - 60 * floor(\l__solar_t_fp / 60) } $'$ }
+          }
+        { jd } { \fp_set_eq:NN \l__solar_val_fp \l__solar_jd_fp }
+        { date } { \__solar_jd_to_date:n { \l__solar_jd_fp } \tl_set_eq:NN \l__solar_tmp_tl \l__solar_datestr_tl }
+      }
+      { \__solar_val:nn {#1} {#2} }
+  }
+\cs_new_protected:Npn \__solar_val:nn #1#2
+  {
+    \__solar_call:n
+      { value('#1','\tl_to_str:n {#2}','\fp_to_decimal:N \l__solar_jd_fp',\__solar_lua_eq:) }
+    \str_if_eq:VnTF \l__solar_res_tl { nan }
+      {
+        \msg_error:nnn { hhgym-astro/solarsystem } { unknown-quantity } {#2}
+        \fp_zero:N \l__solar_val_fp
+      }
+      { \fp_set:Nn \l__solar_val_fp { \l__solar_res_tl } }
+  }
+\tl_new:N \g__solar_result_tl
+\tl_new:N \g__solar_store_tl
+\bool_new:N \l__solar_raw_bool
+\NewDocumentCommand \solarValue { O{} m m }
+  { \bool_set_false:N \l__solar_raw_bool \__solar_valuecmd:nnn {#1} {#2} {#3} }
+\NewDocumentCommand \solarRawValue { O{} m m }
+  { \bool_set_true:N \l__solar_raw_bool \__solar_valuecmd:nnn {#1} {#2} {#3} }
+\cs_new_protected:Npn \__solar_valuecmd:nnn #1#2#3
+  {
+    \group_begin:
+      \__solar_opts:n {#1}
+      \__solar_key:n {#2}
+      \__solar_date_jd:NV \l__solar_jd_fp \l__solar_o_date_tl
+      \__solar_value:Vn \l__solar_key_tl {#3}
+      \tl_if_empty:NT \l__solar_tmp_tl
+        {
+          \bool_if:NTF \l__solar_raw_bool
+            { \tl_set:Nx \l__solar_tmp_tl { \fp_to_decimal:N \l__solar_val_fp } }
+            { \tl_set:Nx \l__solar_tmp_tl { \__solar_num:n { \l__solar_val_fp } } }
+        }
+      \tl_gset_eq:NN \g__solar_result_tl \l__solar_tmp_tl
+      \tl_gset_eq:NN \g__solar_store_tl \l__solar_o_store_tl
+    \group_end:
+    \tl_if_empty:NTF \g__solar_store_tl
+      { \tl_use:N \g__solar_result_tl }
+      { \exp_after:wN \tl_set_eq:NN \g__solar_store_tl \g__solar_result_tl }
+  }
+\cs_generate_variant:Nn \__solar_value:nn { Vn }
+\tl_new:N \l__solar_store_tmp_tl
+
+% Wertetabelle
+\cs_new:Npn \__solar_colhead:n #1
+  {
+    \str_if_eq:VnTF \l__solar_lang_tl { en }
+      { \str_case:nn {#1}
+          { { longitude } { longitude~($^\circ$) } { latitude } { latitude~($^\circ$) }
+            { distance } { distance~(AU) } { geo~longitude } { geoc.~longitude~($^\circ$) }
+            { geo~latitude } { geoc.~latitude~($^\circ$) } { geo~distance } { dist.~from~Earth~(AU) }
+            { elongation } { elongation~($^\circ$) } { phase } { phase } { ra } { RA~(h) }
+            { dec } { Dec~($^\circ$) } { ra~hms } { RA } { dec~dm } { Dec } { period } { period~(a) }
+            { synodic } { synodic~period~(d) } { eccentricity } { $e$ } { semimajor } { $a$~(AU) }
+            { inclination } { $i$~($^\circ$) } { node } { $\Omega$~($^\circ$) } { perihelion } { $\varpi$~($^\circ$) }
+            { x } { $x$~(AU) } { y } { $y$~(AU) } { z } { $z$~(AU) } } }
+      { \str_case:nn {#1}
+          { { longitude } { Länge~($^\circ$) } { latitude } { Breite~($^\circ$) }
+            { distance } { Abstand~(AE) } { geo~longitude } { geoz.~Länge~($^\circ$) }
+            { geo~latitude } { geoz.~Breite~($^\circ$) } { geo~distance } { Abst.~zur~Erde~(AE) }
+            { elongation } { Elongation~($^\circ$) } { phase } { Phase } { ra } { Rekt.~(h) }
+            { dec } { Dekl.~($^\circ$) } { ra~hms } { Rektaszension } { dec~dm } { Deklination }
+            { period } { Umlaufzeit~(a) } { synodic } { synod.~Umlaufzeit~(d) }
+            { eccentricity } { $e$ } { semimajor } { $a$~(AE) }
+            { inclination } { $i$~($^\circ$) } { node } { $\Omega$~($^\circ$) } { perihelion } { $\varpi$~($^\circ$) }
+            { x } { $x$~(AE) } { y } { $y$~(AE) } { z } { $z$~(AE) } } }
+  }
+\tl_new:N \l__solar_table_tl
+\NewDocumentCommand \planettable { O{} m }
+  {
+    \group_begin:
+      \__solar_opts:n {#1}
+      \__solar_date_jd:NV \l__solar_jd_fp \l__solar_o_date_tl
+      \tl_set:Nx \l__solar_table_tl
+        { \exp_not:N \begin{tabular} { l * { \clist_count:N \l__solar_o_columns_tl } { r } }
+          \exp_not:N \hline }
+      \tl_put_right:Nn \l__solar_table_tl { \str_if_eq:VnTF \l__solar_lang_tl { en } { body } { Körper } }
+      \clist_map_inline:Nn \l__solar_o_columns_tl
+        { \tl_put_right:Nn \l__solar_table_tl { & \__solar_colhead:n {##1} } }
+      \tl_put_right:Nn \l__solar_table_tl { \\ \hline }
+      \clist_map_inline:nn {#2}
+        {
+          \__solar_key:n {##1}
+          \tl_put_right:Nx \l__solar_table_tl { \__solar_name:V \l__solar_ckey_tl }
+          \clist_map_inline:Nn \l__solar_o_columns_tl
+            {
+              \__solar_value:Vn \l__solar_key_tl {####1}
+              \tl_if_empty:NT \l__solar_tmp_tl
+                { \tl_set:Nx \l__solar_tmp_tl { \__solar_num:n { \l__solar_val_fp } } }
+              \tl_put_right:Nx \l__solar_table_tl { & \exp_not:V \l__solar_tmp_tl }
+            }
+          \tl_put_right:Nn \l__solar_table_tl { \\ }
+        }
+      \tl_put_right:Nn \l__solar_table_tl { \hline \end{tabular} }
+      \tl_use:N \l__solar_table_tl
+    \group_end:
+  }
+
+%--------------------------------------------------------------------------
+% Gesamtbild wie in pst-solarsystem, aber mit eigenen Namen
+%--------------------------------------------------------------------------
+\NewDocumentCommand \solarSystem { O{} }
+  {
+    \group_begin:
+      \tl_set:Nn \l__solar_ss_planets_tl { Merkur, Venus, Erde, Mars, Jupiter, Saturn }
+      \tl_set:Nn \l__solar_ss_style_tl { }
+      \pgfkeys { /solar/ss/.cd, #1 }
+      \begin{tabular}{c}
+        \use:x
+          {
+            \exp_not:N \begin{solarsystem} [ scale = sqrt , unit = 2 , \exp_not:V \l__solar_ss_style_tl ]
+              \exp_not:N \eclipticgrid [ radius = \l__solar_ss_radius_tl ]
+              \exp_not:N \node [ font = \exp_not:N \bfseries ] at ( 0 , \fp_eval:n { \l__solar_ss_radius_tl + 0.8 } ) { \exp_not:N \solardate } ;
+              \exp_not:N \sun
+              \exp_not:N \planets { \exp_not:V \l__solar_ss_planets_tl }
+            \exp_not:N \end{solarsystem}
+          }
+        \bool_if:NT \l__solar_ss_table_bool
+          {
+            \\[2ex]
+            \use:x { \exp_not:N \planettable [ \exp_not:V \l__solar_ss_tableopts_tl ] { \exp_not:V \l__solar_ss_planets_tl } }
+          }
+      \end{tabular}
+    \group_end:
+  }
+\tl_new:N \l__solar_ss_planets_tl
+\tl_new:N \l__solar_ss_style_tl
+\tl_new:N \l__solar_ss_opts_tl
+\tl_new:N \l__solar_ss_tableopts_tl
+\tl_new:N \l__solar_ss_radius_tl \tl_set:Nn \l__solar_ss_radius_tl { 7 }
+\bool_new:N \l__solar_ss_table_bool \bool_set_true:N \l__solar_ss_table_bool
+\pgfkeys
+  {
+    /solar/ss/.is~family, /solar/ss,
+    planets/.code = { \tl_set:Nn \l__solar_ss_planets_tl {#1} },
+    table/.code = { \__solar_setbool:Nn \l__solar_ss_table_bool {#1} },
+    table/.default = true,
+    columns/.code = { \tl_put_right:Nn \l__solar_ss_tableopts_tl { columns = {#1} , } },
+    grid~radius/.code = { \tl_set:Nn \l__solar_ss_radius_tl {#1} },
+    date/.code = { \tl_put_right:Nn \l__solar_ss_style_tl { date = {#1} , }
+                   \tl_set:Nn \l__solar_date_tl {#1} \tl_clear:N \l__solar_jdset_tl },
+    time/.code = { \tl_put_right:Nn \l__solar_ss_style_tl { time = {#1} , }
+                   \tl_set:Nn \l__solar_time_tl {#1} },
+    language/.code = { \tl_set:Nx \l__solar_lang_tl { \str_lowercase:n {#1} }
+                       \tl_put_right:Nn \l__solar_ss_style_tl { language = {#1} , } },
+    digits/.code = { \tl_set:Nn \l__solar_digits_tl {#1} },
+    equinox/.code = { \tl_set:Nx \l__solar_equinox_tl { \str_lowercase:n {#1} } },
+    .unknown/.code = { \__solar_collect:Nnn \l__solar_ss_style_tl { \pgfkeyscurrentname } {#1} },
+  }
+
+%--------------------------------------------------------------------------
+% Piktogramm in jeder tikzpicture
+%--------------------------------------------------------------------------
+% eigener Kleinkoerper: \solarbody[Farbe]{Name}{q=..,e=..,i=..,node=..,peri=..,tp=JJJJ-MM-TT}
+\NewDocumentCommand \solarbody { O{gray} m m }
+  {
+    \hhgym@luacall { hhgym-astro-solarsystem } { bodyspec('\tl_to_str:n {#2}', [==[\tl_to_str:n {#3}]==]) }
+    \tl_set:Nx \l__solar_tmp_tl { \str_lowercase:f { \tl_to_str:n {#2} } }
+    \prop_gput:NVV \g__solar_custom_prop \l__solar_tmp_tl \hhgym@result
+    \prop_gput:NVn \g__solar_cname_prop \l__solar_tmp_tl {#2}
+    \cs_if_exist:cF { \token_to_str:N \color@ solar- \l__solar_tmp_tl }
+      { \colorlet { solar- \l__solar_tmp_tl } {#1} }
+  }
+\cs_generate_variant:Nn \prop_gput:Nnn { NVV , NVn }
+\prop_const_from_keyval:Nn \c__solar_image_prop
+  {
+    moon = moon, mond = moon, io = io, europa = europa, ganymede = ganymede,
+    ganymed = ganymede, callisto = callisto, kallisto = callisto, titan = titan,
+  }
+\NewDocumentCommand \planetimage { O{} m D(){0,0} }
+  {
+    \group_begin:
+      \__solar_opts:n {#1}
+      \tl_set:Nx \l__solar_tmp_tl { \str_lowercase:f { \tl_to_str:n {#2} } }
+      \prop_get:NVNTF \c__solar_image_prop \l__solar_tmp_tl \l__solar_ckey_tl
+        { \__solar_moonimage:n {#3} }
+        { \__solar_planetimage:nnn {#1} {#2} {#3} }
+    \group_end:
+  }
+\cs_new_protected:Npn \__solar_moonimage:n #1
+  {
+    \tl_if_empty:NT \l__solar_o_size_tl { \tl_set:Nn \l__solar_o_size_tl { 0.5 } }
+    \tl_if_eq:NnTF \l__solar_ckey_tl { moon }
+      {
+        \tl_if_empty:NT \l__solar_o_phase_tl
+          { \tl_set:Nn \l__solar_o_phase_tl { phase = 1 } }
+        \astro@call { moondraw( [==[ \tl_if_empty:NF \l__solar_o_date_tl { \l__solar_o_date_tl } ]==] ,
+          [==[ \l__solar_o_phase_tl , at = {(#1)}, radius = \l__solar_o_size_tl ,
+               \tl_if_empty:NF \l__solar_o_date_tl { date = \l__solar_o_date_tl } ]==] , '\hhgym@lg' ) }
+      }
+      {
+        \tl_if_empty:NT \l__solar_o_color_tl { \tl_set:Nx \l__solar_o_color_tl { solar- \l__solar_ckey_tl } }
+        \use:x { \exp_not:N \shade [ ball~color = \l__solar_o_color_tl , \exp_not:V \l__solar_o_style_tl ]
+                  (#1) circle ( \l__solar_o_size_tl ) ; }
+      }
+  }
+\cs_new_protected:Npn \__solar_planetimage:nnn #1#2#3
+  {
+      \__solar_opts:n {#1}
+      \__solar_key:n {#2}
+      \tl_if_empty:NT \l__solar_o_size_tl { \tl_set:Nn \l__solar_o_size_tl { 0.5 } }
+      \bool_lazy_or:nnTF
+        { \str_if_eq_p:Vn \l__solar_key_tl { jupiter } }
+        { \str_if_eq_p:Vn \l__solar_key_tl { saturn } }
+        {
+          \use:x { \exp_not:N \pic [ scale = \l__solar_o_size_tl , \exp_not:V \l__solar_o_style_tl ]
+                    at (#3) { solar~ \l__solar_key_tl } ; }
+        }
+        {
+          \__solar_call:n { kind('\l__solar_key_tl') }
+          \tl_if_eq:NnT \l__solar_res_tl { comet }
+            {
+              \tl_if_eq:NnT \l__solar_o_tail_tl { auto } { \tl_set:Nn \l__solar_o_tail_tl { 30 } }
+              \tl_if_eq:NnT \l__solar_o_tail_tl { true } { \tl_set:Nn \l__solar_o_tail_tl { 30 } }
+              \tl_if_eq:NnF \l__solar_o_tail_tl { false }
+                {
+                  \use:x
+                    {
+                      \exp_not:N \fill [ solar~ tail , shift = {(#3)} , rotate = \l__solar_o_tail_tl ]
+                        ( 0 , \fp_eval:n { 0.6 * \l__solar_o_size_tl } )
+                        -- ( \fp_eval:n { 8 * \l__solar_o_size_tl } , \fp_eval:n { 1.6 * \l__solar_o_size_tl } )
+                        to [ bend~left = 15 ] ( \fp_eval:n { 8 * \l__solar_o_size_tl } , \fp_eval:n { -1.6 * \l__solar_o_size_tl } )
+                        -- ( 0 , \fp_eval:n { -0.6 * \l__solar_o_size_tl } ) -- cycle ;
+                      \exp_not:N \shade [ inner~color = white , outer~color = solar-comet-tail , shift = {(#3)} ]
+                        (0,0) circle ( \fp_eval:n { 1.4 * \l__solar_o_size_tl } ) ;
+                    }
+                }
+            }
+          \tl_if_empty:NT \l__solar_o_color_tl { \tl_set:Nx \l__solar_o_color_tl { solar- \l__solar_ckey_tl } }
+          \use:x { \exp_not:N \shade [ ball~color = \l__solar_o_color_tl , \exp_not:V \l__solar_o_style_tl ]
+                    (#3) circle ( \l__solar_o_size_tl ) ; }
+        }
+  }
+\ExplSyntaxOff
+
+%--------------------------------------------------------------------------
+% Mond, Finsternisse, Ereignisse, Planetenmonde, didaktische Szenen
+% (Rechnung in hhgym-base-ephem.lua, TikZ-Code aus hhgym-astro-ephem.lua)
+%--------------------------------------------------------------------------
+\providecolor{astro-blue}{RGB}{20,120,160}
+\tikzset{
+  astro moon lit/.style={fill=yellow!12!white},
+  astro moon dark/.style={fill=gray!55!black},
+  astro moon earthshine/.style={fill=gray!35!black!80!blue},
+  astro moon eclipsed/.style={fill=red!45!brown},
+  astro moon limb/.style={draw=gray!60!black, line width=0.3pt},
+  astro moon label/.style={font=\footnotesize, inner sep=2pt},
+  astro moon orbit/.style={gray!70, line width=0.4pt, densely dashed},
+  astro sunlight/.style={-{Stealth[length=4pt]}, orange!80!black, line width=0.6pt},
+  astro earth day/.style={fill=astro-blue!55!white},
+  astro earth night/.style={fill=astro-blue!50!black},
+  astro earth axis/.style={line width=0.6pt, red!70!black},
+  astro earth equator/.style={line width=0.4pt, white, densely dotted},
+  astro sun ball/.style={ball color=yellow!90!orange},
+  astro umbra/.style={fill=gray!60!black, fill opacity=0.85},
+  astro penumbra/.style={fill=gray!35, fill opacity=0.7},
+  astro shadow ray/.style={gray!60!black, line width=0.3pt},
+  astro note/.style={font=\scriptsize\itshape, gray!70!black},
+  astro galilean/.style={fill=black},
+  astro galilean hidden/.style={fill opacity=0.25},
+  astro galilean io/.style={}, astro galilean europa/.style={},
+  astro galilean ganymede/.style={}, astro galilean callisto/.style={},
+  astro galilean label/.style={font=\scriptsize, inner sep=1.5pt},
+  astro galilean track/.style={line width=0.6pt, draw=black},
+  astro jupiter orbit/.style={gray!50, line width=0.3pt},
+  astro jupiter band/.style={fill=orange!25!brown!25!white},
+  astro chart grid/.style={gray!40, line width=0.3pt},
+  astro chart day/.style={font=\scriptsize, gray!70!black},
+  astro compass/.style={font=\scriptsize\sffamily, gray!70!black},
+  astro saturn ring/.style={fill=yellow!35!brown!35!white, draw=yellow!40!brown!70!black, line width=0.2pt},
+  astro saturn cassini/.style={draw=yellow!40!brown!60!black, line width=0.5pt},
+  astro saturn globe/.style={ball color=yellow!60!brown!80!white},
+  astro saturn globe flat/.style={fill=yellow!60!brown!80!white},
+  astro saturn ring flat/.style={draw=yellow!40!brown!70!black, line width=1pt},
+  astro saturn band/.style={fill=yellow!60!brown!50!white},
+  astro saturn moon mimas/.style={}, astro saturn moon enceladus/.style={},
+  astro saturn moon tethys/.style={}, astro saturn moon dione/.style={},
+  astro saturn moon rhea/.style={}, astro saturn moon titan/.style={},
+  astro saturn moon iapetus/.style={},
+  astro eclipse limit/.style={draw=orange!70!black, line width=0.6pt},
+  astro eclipse contour/.style={draw=orange!80!black, line width=0.35pt},
+  astro eclipse label/.style={font=\tiny\sffamily, text=orange!50!black, fill=white, fill opacity=0.7, text opacity=1, inner sep=0.5pt},
+  astro eclipse path/.style={draw=red!70!black, line width=0.4pt, fill=red!60, fill opacity=0.5},
+  astro eclipse central/.style={draw=red!60!black, line width=0.6pt},
+  astro eclipse point/.style={circle, fill=red!60!black, inner sep=0pt, minimum size=3pt},
+  astro eclipse visible/.style={fill=red!45, fill opacity=0.45},
+  astro eclipse contact/.style={draw=red!60!black, line width=0.5pt, dashed},
+  astro satellite/.style={fill=black},
+  pics/astro jupiter disk/.style={code={
+    \begin{scope}
+      \clip (0,0) ellipse[x radius=1, y radius=0.935];
+      \fill[orange!30!brown!25!white] (-1,-1) rectangle (1,1);
+      \fill[orange!45!brown!60!white] (-1,0.12) rectangle (1,0.32);
+      \fill[orange!45!brown!60!white] (-1,-0.30) rectangle (1,-0.12);
+    \end{scope}
+    \draw[orange!40!brown, line width=0.2pt] (0,0) ellipse[x radius=1, y radius=0.935];}},
+}
+% Werte
+\newcommand\astroMoonValue[3][]{\astro@call{moonvalue(\astro@str{#2},\astro@str{#3},false,'\hhgym@lg',\astro@str{#1})}}
+\newcommand\astroMoonRawValue[3][]{\astro@call{moonvalue(\astro@str{#2},\astro@str{#3},true,'\hhgym@lg',\astro@str{#1})}}
+\newcommand\astroNextMoonPhase[3][date]{\astro@call{nextphase(\astro@str{#2},\astro@str{#3},'\hhgym@lg',\astro@str{#1})}}
+\newcommand\astroMoonPhaseRows[3][]{\astro@call{phaserows(\astro@str{#2},\astro@str{#3},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroEclipseRows[4][]{\astro@call{eclipserows(\astro@str{#2},\astro@str{#3},\astro@str{#4},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroNextEclipse[3][date]{\astro@call{nexteclipse(\astro@str{#2},\astro@str{#3},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroEventRows[4][]{\astro@call{eventrows(\astro@str{#2},\astro@str{#3},\astro@str{#4},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroNextEvent[4][date]{\astro@call{nextevent(\astro@str{#2},\astro@str{#3},\astro@str{#4},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroSaturnRingValue[1]{\astro@call{saturnvalue(\astro@str{#1})}}
+% Zeichenbefehle (in einer tikzpicture)
+\newcommand\astromoon[2][]{\astro@call{moondraw(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astromoonorbit[1][]{\astro@call{moonorbit(\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroeclipse[1][]{\astro@call{eclipsescene(\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroseasons[1][]{\astro@call{seasons(\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astrojupitermoons[2][]{\astro@call{jupitermoons(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astrojupiterchart[2][]{\astro@call{jupiterchart(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astrosaturn[2][]{\astro@call{saturnview(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astrosaturnmoons[1][]{\astro@call{saturnmoons(\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astrosaturnchart[2][]{\astro@call{saturnchart(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+% Finsterniskarten (in einer mapscene von hhgym-geo) und Umstaende am Ort
+\newcommand\astroeclipsemap[2][]{\astro@call{eclipsemap(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroEclipseAt[3][magnitude]{\astro@call{eclipseat('solar',\astro@str{#2},\astro@str{#3},\astro@str{#1},'\hhgym@lg')}}
+\endinput

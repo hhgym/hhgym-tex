@@ -1,0 +1,47 @@
+%% hhgymstochasticslibrarycompare.code.tex -- Bibliothek compare von hhgym-stochastics
+%% Stichproben vergleichen: t-, F-, Vorzeichen- und Rangtests, Varianzanalyse.
+%% Rechnung in hhgym-base-samples.lua, Ausgabe in hhgym-stochastics-compare.lua.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\usetikzstochasticslibrary{data}
+\makeatletter
+
+%--------------------------------------------------------------------------
+% Stile
+%--------------------------------------------------------------------------
+\tikzset{
+  stoch group point/.style={fill opacity=0.45},
+  stoch group interval/.style={line width=1.2pt, {Bar[width=8pt]}-{Bar[width=8pt]}},
+  stoch group mean/.style={},
+  stoch group number/.style={anchor=west, xshift=6pt, inner sep=1.5pt, fill=white, fill opacity=0.8, text opacity=1, font=\scriptsize},
+  stoch group line/.style={draw=black!60, line width=0.6pt, densely dashed},
+}
+
+%--------------------------------------------------------------------------
+% Bilder und Tabellen
+%--------------------------------------------------------------------------
+\def\stoch@compdraw#1#2#3{%
+  \begingroup
+    \stoch@prepare{#2}{#3}\stoch@hashfile{#3}%
+    \protected@edef\stoch@all{cmd='#1',version='\stoch@version',\stoch@fields\stoch@datafields}%
+  \expandafter\endgroup\expandafter\stoch@compcompute\expandafter{\stoch@all}}
+\def\stoch@compcompute#1{%
+  \begingroup
+    \def\stoch@module{hhgym-stochastics-compare}\def\stoch@prefix{\jobname-stochcomp}%
+    \stoch@compute{#1}\endgroup}
+\newcommand\stochCompareTest[1][]{\stoch@picture{\stoch@compdraw{test}{CompareTest}{#1}}}
+\newcommand\stochComparePlot[1][]{\stoch@picture{\stoch@compdraw{groups}{ComparePlot}{#1}}}
+\newcommand\stochCompareTable[1][]{\stoch@picture{\stoch@compdraw{table}{CompareTable}{#1}}}
+
+%--------------------------------------------------------------------------
+% Text
+%--------------------------------------------------------------------------
+\def\stoch@compask#1#2#3#4{%
+  \begingroup\def\stoch@textmodule{hhgym-stochastics-compare}\let\stoch@morefields\stoch@datafields\stoch@hashfile{#3}%
+  \stoch@ask{#1}{#2}{#3}{#4}\endgroup}
+\newcommand\stochCompareValue[2][]{\begingroup
+  \stoch@compask{value}{CompareValue}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochCompareFormula[2][]{\begingroup
+  \stoch@compask{formula}{CompareFormula}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochStoreCompare[3][]{%
+  \stoch@compask{value}{CompareValue}{#1}{raw=true,expr=[==[#3]==]}\let#2\hhgym@result}
+\endinput

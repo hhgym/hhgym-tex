@@ -1,0 +1,40 @@
+%% hhgymspirographlibraryworksheet.code.tex -- Aufgaben mit umschaltbarer Loesung
+%%   \spirogcdtable[<Optionen>]{<Paare>}   Tabelle ggT, Umlaeufe, Boegen
+%%   \spiroeuclid[<Optionen>]{Z1}{Z2}      euklidischer Algorithmus
+%%   \spiropredict[<Optionen>]             Kurve fortsetzen (in tikzpicture)
+%%   \spiromatch[<Optionen>]{<Paare>}      Bilder und Zahnraeder zuordnen
+%% Loesungen: \hhgymset{solutions=true}.  Rechnung: hhgym-spirograph-worksheet.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{amsmath}
+\colorlet{spirosolutioncolor}{red!75!black}
+\spiro@opt{columns}{ring,wheel,gcd,turns,lobes,spins}
+\spiro@opt{given}{ring,wheel}
+\spiro@opt{count}{5}
+\spiro@opt{seed}{1}
+\spiro@opt{cut}{0.15}
+\spiro@opt{columns per row}{3}
+\spiro@switch{question}{true}
+\def\spiro@picture{scale=0.35}
+\pgfkeys{/spirograph/picture/.code={\def\spiro@picture{#1}}}
+\pgfkeys{/spirograph/solution curve/.style={spirosolutioncolor, line width=0.5pt}}
+% \spirosolution{<Text>}: mit Loesungen farbig, sonst Luecke fester Breite
+\newcommand\spirosolution[1]{\hhgymIfSolutions{\textcolor{spirosolutioncolor}{#1}}%
+  {\underline{\hbox to 2em{\hfil}}}}
+\def\spiro@question#1#2#3{\node[below] at (#1,#2) {#3};}
+\def\spiro@matchpicture#1{%
+  \expandafter\tikzpicture\expandafter[\spiro@picture]%
+    \expandafter\spirograph\expandafter[\spiro@extra#1]\endtikzpicture}
+% Textbefehl: Ergebnis steht im laufenden Text
+\def\spiro@textrun#1#2#3{%
+  \begingroup
+    \let\spiro@extra\@empty
+    \pgfqkeys{/spirograph}{#2}%
+    \spiro@compute{#1}{#3}%
+    \ifhhgym@valid\hhgym@inputhere{\hhgym@texfile}\else
+      \textcolor{red}{hhgym-spirograph: lualatex oder pdflatex -shell-escape}\fi
+  \endgroup}
+\newcommand\spirogcdtable[2][]{\spiro@textrun{gcdtable}{#1}{\spiro@arg{#2}}}
+\newcommand\spiroeuclid[3][]{\spiro@textrun{euclid}{#1}{\spiro@arg{#2}\spiro@arg{#3}}}
+\newcommand\spiromatch[2][]{\spiro@textrun{match}{#1}{\spiro@arg{#2}}}
+\newcommand\spiropredict[1][]{\spiro@run{predict}{show ring, show wheel, show pen, #1}{}}
+\endinput

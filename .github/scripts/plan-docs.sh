@@ -6,7 +6,7 @@
 # Pakete, die ein geaendertes Paket nur laden (z. B. alles, was hhgym-base
 # nutzt), werden NICHT mitgebaut. Steht in einer Commit-Nachricht des Pushs
 # "[docs all]", werden alle Dokus gebaut.
-# Ausgabe: JSON-Liste der Ordner, z. B. ["tikz-sphere"]
+# Ausgabe: JSON-Liste der Ordner, z. B. ["hhgym-sphere"]
 set -euo pipefail
 
 # alle Ordner mit mindestens einer Doku <paket>-doc-<sprache>.tex

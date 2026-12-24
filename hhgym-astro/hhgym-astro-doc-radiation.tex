@@ -1,0 +1,941 @@
+%======================================================================
+\section{\de{Bibliothek \texttt{radiation}: Strahlung und Spektren}\en{Library \texttt{radiation}: radiation and spectra}}\label{sec:radiation}
+\de{Die Bibliothek bringt die Strahlungsgesetze als Modelle für
+\cs{addastroplot} mit: Planck-Kurven in Wellenlänge und Frequenz, die
+Näherungen von Rayleigh-Jeans und Wien mit Gültigkeitsbereich, das
+Wiensche Verschiebungsgesetz, Stefan-Boltzmann, Linienprofile (Gauß,
+Lorentz, Voigt), Dopplerverschiebung und Lambert-Beer. Dazu kommen
+zusammengesetzte Spektren aus Kontinuum, Absorptions- und Emissionslinien
+(auch als spektrale Energieverteilung aus mehreren Komponenten), Farbbänder,
+die Farben von Wellenlängen und Schwarzkörpern sowie eine zweite Achse in
+Frequenz, Energie oder Wellenzahl. Die Liniendaten der Elemente stammen aus
+dem Paket \textsf{pgf-spectra} (Tabellen des NIST und von Reader und
+Corliss); \textsf{hhgym-astro} liest dessen Dateien direkt und lädt das
+Paket mit, sodass auch \cs{pgfspectra} zur Verfügung steht.}
+\en{The library provides the radiation laws as models for \cs{addastroplot}:
+Planck curves in wavelength and frequency, the Rayleigh-Jeans and Wien
+approximations with their range of validity, Wien's displacement law,
+Stefan-Boltzmann, line profiles (Gaussian, Lorentzian, Voigt), Doppler
+shift and the Beer-Lambert law. On top come composite spectra made of a
+continuum, absorption and emission lines (also as a spectral energy
+distribution of several components), colour bands, the colours of
+wavelengths and black bodies, and a second axis in frequency, energy or
+wavenumber. The line data of the elements come from the package
+\textsf{pgf-spectra} (tables by NIST and by Reader and Corliss);
+\textsf{hhgym-astro} reads its files directly and loads the package, so
+\cs{pgfspectra} is available as well.}
+
+\begin{tkzltxexample}[]
+\usepackage[radiation]{hhgym-astro}
+% \de{oder}\en{or} \usetikzastrolibrary{radiation}
+\end{tkzltxexample}
+
+\subsection{\de{Modelle}\en{Models}}
+\newcommand\radrow[1]{\texttt{#1} & \astroModelInfo[name]{#1} & \astroModelInfo[formula]{#1} & \astroModelInfo[kind]{#1}\\}
+\begin{center}\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.9cm}>{$}l<{$}>{\raggedright\arraybackslash}p{1.8cm}@{}}
+\toprule
+\de{Modell}\en{model} & \de{Bedeutung}\en{meaning} & \multicolumn{1}{l}{\de{Formel}\en{formula}} & \de{Art}\en{type}\\
+\midrule\endhead
+\radrow{planck-lambda}\radrow{planck-nu}\radrow{rayleigh-jeans-lambda}
+\radrow{rayleigh-jeans-nu}\radrow{wien-lambda}\radrow{wien-nu}
+\radrow{wien-displacement}\radrow{wien-frequency}\radrow{stefan-boltzmann}
+\radrow{luminosity}\radrow{gauss-line}\radrow{lorentz-line}\radrow{voigt-line}\radrow{curve-of-growth}
+\radrow{doppler-classical}\radrow{doppler-relativistic}\radrow{redshift}
+\radrow{lambert-beer}
+\bottomrule
+\end{longtable}
+\end{center}
+\de{Parameter: \texttt{T} (Temperatur, Vorgabe \SI{5772}{K}), \texttt{eps}
+(Emissionsgrad, Vorgabe 1, kleiner für graue Körper), \texttt{R} (Radius),
+\texttt{lambda0} (Ruhewellenlänge, Vorgabe \SI{656.28}{nm}), \texttt{fwhm}
+und \texttt{lorentz} (Halbwertsbreiten), \texttt{alpha}
+(Absorptionskoeffizient). Linienprofile sind auf das Maximum~1 normiert.
+\texttt{T=Sirius} übernimmt die Temperatur eines Objekts.}
+\en{Parameters: \texttt{T} (temperature, default \SI{5772}{K}),
+\texttt{eps} (emissivity, default 1, smaller for grey bodies), \texttt{R}
+(radius), \texttt{lambda0} (rest wavelength, default \SI{656.28}{nm}),
+\texttt{fwhm} and \texttt{lorentz} (full widths at half maximum),
+\texttt{alpha} (absorption coefficient). Line profiles are normalised to a
+maximum of~1. \texttt{T=Sirius} takes the temperature of an object.}
+
+%----------------------------------------------------------------------
+\subsection{\de{Zusätzliche Schlüssel für \cs{addastroplot}}\en{Additional keys for \cs{addastroplot}}}
+\begin{NewMacroBox}{addastroplot}{\oarg{pgfplots-Optionen}\marg{Modell und Parameter}}
+\de{Mit der Bibliothek kennt \cs{addastroplot} weitere Schlüssel. Sie
+wirken bei jedem Modell, sind aber vor allem für Spektren gedacht.}
+\en{With the library \cs{addastroplot} knows more keys. They work for every
+model but are meant mainly for spectra.}
+\begin{hhgymTable}
+\OptHead
+\TOline{spectrum}{---}{\de{statt \texttt{model}: Spektrum aus \cs{astrospectrum}}\en{instead of \texttt{model}: spectrum from \cs{astrospectrum}}}
+\TOline{part}{---}{\de{\texttt{continuum}, \texttt{transmission} oder Nummer einer Komponente}\en{\texttt{continuum}, \texttt{transmission} or number of a component}}
+\TOline{mark max}{---}{\de{Maximum markieren (Punkt auf der Kurve)}\en{mark the maximum (point on the curve)}}
+\TOline{max label}{---}{\de{Wert des Maximums anschreiben, in der angegebenen Einheit (auch \texttt{THz}, \texttt{eV}, \dots)}\en{write the value of the maximum, in the given unit (also \texttt{THz}, \texttt{eV}, \dots)}}
+\TOline{max line}{---}{\de{Lot vom Maximum auf die $x$-Achse}\en{perpendicular from the maximum to the $x$ axis}}
+\TOline{visible fill}{---}{\de{Fläche unter der Kurve im sichtbaren Bereich in Spektralfarben; Wert = Deckkraft}\en{area under the curve in the visible range in spectral colours; value = opacity}}
+\TOline{blackbody color}{---}{\de{Kurve in der Farbe des Schwarzkörpers der Temperatur \texttt{T}}\en{curve in the colour of a black body of temperature \texttt{T}}}
+\TOline{y max}{---}{\de{Kurve oberhalb dieses Werts unterbrechen (gegen sehr große Werte)}\en{interrupt the curve above this value (against very large values)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Planck-Kurven für drei Temperaturen mit Maximum, darunter die Fläche im
+sichtbaren Bereich für die Sonne:}
+\en{Planck curves for three temperatures with their maxima; below, the area
+in the visible range for the Sun:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=6.5cm, xmin=100, xmax=2500,
+    ymin=0, ymax=75, xtick distance=500, xlabel={\astroLabel{planck-lambda}{x}},
+    ylabel={\astroLabel[short]{planck-lambda}{y}}, legend pos=north east]
+  \addastroplot[astro curve]{model=planck-lambda, from=100, to=2500,
+    xlog=false, vary=T, values={4000 K, 5772 K, 7000 K},
+    mark max, max label=nm, max line}
+  \addastroplot[astro curve, draw=none, forget plot]{model=planck-lambda, T=5772 K,
+    from=300, to=800, xlog=false, visible fill=0.85, legend=false}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Die Näherungen von Rayleigh-Jeans und Wien gelten nur in einem Teil des
+Spektrums; außerhalb sind sie gepunktet, und das Protokoll enthält eine
+Warnung. \texttt{y max} unterbricht die Rayleigh-Jeans-Kurve, die bei
+kurzen Wellenlängen über alle Grenzen wächst (Ultraviolett-Katastrophe).}
+\en{The Rayleigh-Jeans and Wien approximations only hold in part of the
+spectrum; outside they are dotted and the log contains a warning.
+\texttt{y max} interrupts the Rayleigh-Jeans curve, which grows without
+bound at short wavelengths (ultraviolet catastrophe).}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=6cm, xmode=log, ymode=log,
+    xmin=100, xmax=1e5, ymin=1e-4, ymax=1e3,
+    xlabel={\astroLabel{planck-lambda}{x}},
+    ylabel={\astroLabel[short]{planck-lambda}{y}}, legend pos=south west]
+  \addastroplot[astro curve]{model=planck-lambda, T=3000 K, from=100,
+    to=1e5, legend=Planck}
+  \addastroplot[astro curve]{model=rayleigh-jeans-lambda, T=3000 K,
+    from=100, to=1e5, y max=1e4, legend=Rayleigh-Jeans}
+  \addastroplot[astro curve]{model=wien-lambda, T=3000 K, from=100,
+    to=1e5, legend=Wien}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Wellenlänge und Frequenz, zweite Achse}\en{Wavelength and frequency, second axis}}
+\de{Die Frequenzform $B_\nu$ hat ihr Maximum bei $\nu_\mathrm{max} =
+2{,}821\,k_\mathrm{B}T/h$. Rechnet man $\nu_\mathrm{max}$ in eine Wellenlänge
+um, erhält man nicht $\lambda_\mathrm{max}$: Die beiden Kurven sind
+Dichten bezüglich verschiedener Variablen ($B_\lambda\,|\mathrm{d}\lambda| =
+B_\nu\,|\mathrm{d}\nu|$), deshalb liegen ihre Maxima an verschiedenen
+Stellen des Spektrums.}
+\en{The frequency form $B_\nu$ peaks at $\nu_\mathrm{max} =
+2.821\,k_\mathrm{B}T/h$. Converting $\nu_\mathrm{max}$ into a wavelength
+does not give $\lambda_\mathrm{max}$: the two curves are densities with
+respect to different variables ($B_\lambda\,|\mathrm{d}\lambda| =
+B_\nu\,|\mathrm{d}\nu|$), so their maxima lie at different places in the
+spectrum.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=0, xmax=1200,
+    ymin=0, xlabel={\astroLabel{planck-nu}{x}},
+    ylabel={\astroLabel[short]{planck-nu}{y}}]
+  \addastroplot[astro curve]{model=planck-nu, T=5772 K, from=1, to=1200,
+    xlog=false, mark max, max label=nm, max line}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzltxexample}[]
+$\lambda_\mathrm{max} = \astroPeak{model=planck-lambda, T=5772 K}{x}$,
+$\nu_\mathrm{max} = \astroPeak{model=planck-nu, T=5772 K}{x}$,
+$c/\nu_\mathrm{max} = \astroPeak[unit=nm]{model=planck-nu, T=5772 K}{x}$
+\end{tkzltxexample}
+\de{ergibt}\en{gives}
+$\lambda_\mathrm{max} = \astroPeak{model=planck-lambda, T=5772 K}{x}$,
+$\nu_\mathrm{max} = \astroPeak{model=planck-nu, T=5772 K}{x}$,
+$c/\nu_\mathrm{max} = \astroPeak[unit=nm]{model=planck-nu, T=5772 K}{x}$.
+
+\paragraph{\texttt{astro spectral ticks=}\marg{\de{Achseneinheit}\en{axis unit}}\marg{\de{Einheit}\en{unit}}\marg{\de{Werte}\en{values}}}
+\de{pgfplots-Schlüssel: setzt Teilstriche und Beschriftungen einer Achse,
+deren Koordinaten in der \meta{Achseneinheit} laufen, an die Stellen der
+\meta{Werte} in der anderen \meta{Einheit}. Umgerechnet wird zwischen
+Wellenlänge, Frequenz, Energie und Wellenzahl ($\nu = c/\lambda$, $E =
+h\nu$, $\tilde\nu = 1/\lambda$), bei gleicher Dimension einfach
+proportional. Zusammen mit dem Stil \texttt{astro second x axis} entsteht
+eine zweite $x$-Achse am oberen Rand.}
+\en{pgfplots key: puts ticks and labels on an axis whose coordinates run in
+the \meta{axis unit} at the positions of the \meta{values} given in the other
+\meta{unit}. It converts between wavelength, frequency, energy and
+wavenumber ($\nu = c/\lambda$, $E = h\nu$, $\tilde\nu = 1/\lambda$), and
+proportionally for equal dimensions. Together with the style \texttt{astro
+second x axis} it gives a second $x$ axis at the top.}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=200, xmax=2000,
+    ymin=0, xtick distance=400, xlabel={\astroLabel{planck-lambda}{x}},
+    ylabel={\astroLabel[short]{planck-lambda}{y}}]
+  \addastroplot[astro curve]{model=planck-lambda, T=5772 K, from=200,
+    to=2000, xlog=false}
+\end{axis}
+\begin{axis}[astro axis, astro second x axis, width=11cm, height=5.5cm,
+    xmin=200, xmax=2000,
+    astro spectral ticks={nm}{eV}{0.75,1,1.5,2,3,4,6},
+    xlabel={\de{Photonenenergie}\en{photon energy} $E$ in \si{eV}}]
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Werte: \cs{astroEval}, \cs{astroPeak}}\en{Values: \cs{astroEval}, \cs{astroPeak}}}
+\hhgymMacroSection{astroEval}
+\begin{NewMacroBox}{astroEval}{\oarg{Optionen}\marg{Modell und Parameter}\marg{x}}
+\de{Wert eines Modells oder Spektrums an der Stelle \meta{x} (Zahl mit
+Einheit). \cs{astroEvalRaw} gibt die Zahl.}
+\en{Value of a model or spectrum at \meta{x} (number with unit).
+\cs{astroEvalRaw} returns the number.}
+\begin{hhgymTable}
+\OptHead
+\TOline{unit}{\de{des Modells}\en{of the model}}{\de{Einheit des Ergebnisses}\en{unit of the result}}
+\TOline{\meta{\de{wie}\en{as} \cs{astroset}}}{}{\texttt{digits}, \texttt{round}, \dots}
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{astroPeak}
+\begin{NewMacroBox}{astroPeak}{\oarg{Optionen}\marg{Modell und Parameter}\marg{x \de{oder}\en{or} y}}
+\de{Lage (\texttt{x}) oder Höhe (\texttt{y}) des Maximums; für die
+Planck-Kurven exakt, sonst numerisch im Bereich \texttt{from} bis
+\texttt{to}. Die Lage lässt sich in jede spektrale Einheit umrechnen.
+\cs{astroPeakRaw} gibt die Zahl.}
+\en{Position (\texttt{x}) or height (\texttt{y}) of the maximum; exact for
+the Planck curves, otherwise numerically in the range \texttt{from} to
+\texttt{to}. The position can be converted into any spectral unit.
+\cs{astroPeakRaw} returns the number.}
+\end{NewMacroBox}
+
+\de{Wiensches Verschiebungsgesetz und Stefan-Boltzmann-Gesetz, mit Sonne
+und Sirius als Objekte:}
+\en{Wien's displacement law and the Stefan-Boltzmann law, with the Sun and
+Sirius as objects:}
+\begin{tkzexample}[]
+\astroobject{Sirius}{type=star, temperature=9940, radius=1.71}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=6.6cm, height=5.5cm, xmode=log, ymode=log,
+    xlabel={\astroLabel[short]{wien-displacement}{x}},
+    ylabel={\astroLabel[short]{wien-displacement}{y}}]
+  \addastroplot[astro curve]{model=wien-displacement, from=2000, to=40000}
+  \addastroplot[only marks, mark=*, astro-vermillion]{
+    model=wien-displacement, from=5772, to=9940, samples=1}
+\end{axis}
+\end{tikzpicture}\hspace{4mm}%
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=6.6cm, height=5.5cm, xmode=log, ymode=log,
+    xlabel={\astroLabel[short]{luminosity}{x}},
+    ylabel={\astroLabel[short]{luminosity}{y}}, legend pos=north west,
+    legend style={font=\footnotesize}]
+  \addastroplot[astro curve]{model=luminosity, from=2000, to=40000,
+    vary=R, values={0.1 Rsun, 1 Rsun, 10 Rsun}}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Linienprofile, Doppler, Absorption}\en{Line profiles, Doppler, absorption}}
+\de{Gauß-Profile entstehen durch die thermische Bewegung der Atome
+(Dopplerverbreiterung), Lorentz-Profile durch Stöße und die endliche
+Lebensdauer der Zustände; das Voigt-Profil ist ihre Faltung und wird über
+die Faddeeva-Funktion (Näherung von Humlíček) berechnet. Bei gleicher
+Halbwertsbreite hat das Lorentz-Profil die breiteren Flügel.}
+\en{Gaussian profiles result from the thermal motion of the atoms (Doppler
+broadening), Lorentzian profiles from collisions and the finite lifetime of
+the states; the Voigt profile is their convolution and is computed via the
+Faddeeva function (Humlíček's approximation). For the same full width the
+Lorentzian has the wider wings.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=655.9, xmax=656.7,
+    xlabel={\astroLabel{gauss-line}{x}}, ylabel={$\phi$},
+    legend pos=north east, x tick label style={/pgf/number format/fixed,
+    /pgf/number format/precision=1}]
+  \addastroplot[astro curve]{model=gauss-line, from=655.9, to=656.7,
+    fwhm=0.1 nm, legend=\de{Gauß}\en{Gauss}}
+  \addastroplot[astro curve]{model=lorentz-line, from=655.9, to=656.7,
+    fwhm=0.1 nm, legend=Lorentz}
+  \addastroplot[astro curve]{model=voigt-line, from=655.9, to=656.7,
+    fwhm=0.07 nm, lorentz=0.05 nm, legend=Voigt}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Dopplerverschiebung der H$\alpha$-Linie, klassisch und relativistisch;
+die klassische Formel gilt nur für $|v_r| \ll c$:}
+\en{Doppler shift of the H$\alpha$ line, classical and relativistic; the
+classical formula only holds for $|v_r| \ll c$:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=6.6cm, height=5.5cm,
+    xlabel={$v_r$ in \si{1000 km/s}}, ylabel={\astroLabel[short]{doppler-classical}{y}},
+    legend pos=north west, legend style={font=\footnotesize}]
+  \addastroplot[astro curve]{model=doppler-classical, x unit=1000 km/s,
+    from=-150, to=150, legend=\de{klassisch}\en{classical}}
+  \addastroplot[astro curve]{model=doppler-relativistic, x unit=1000 km/s,
+    from=-150, to=150, legend=\de{relativistisch}\en{relativistic}}
+\end{axis}
+\end{tikzpicture}\hspace{4mm}%
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=6.6cm, height=5.5cm, ymin=0,
+    xlabel={\astroLabel{lambert-beer}{x}}, ylabel={$I/I_0$},
+    legend style={font=\footnotesize}]
+  \addastroplot[astro curve]{model=lambert-beer, from=0, to=5,
+    vary=alpha, values={0.5 1/cm, 1 1/cm, 2 1/cm}}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Zusammengesetzte Spektren}\en{Composite spectra}}
+\hhgymMacroSection{astrospectrum}
+\begin{NewMacroBox}{astrospectrum}{\marg{Name}\marg{Angaben}}
+\de{Legt ein Spektrum an: ein Kontinuum (oder mehrere Komponenten) mal den
+Absorptionslinien plus die Emissionslinien. Eine Absorptionslinie der
+relativen Stärke $s$ (stärkste Linie des Elements $=1$) hat im Zentrum die
+Tiefe $\texttt{depth}\cdot s$; die optischen Tiefen benachbarter Linien
+addieren sich. Emissionslinien haben die Höhe $\texttt{strength}\cdot s$
+relativ zum Kontinuum, ohne Kontinuum relativ zu~1. Das ist ein
+Darstellungsmodell für den Unterricht, keine Strahlungstransportrechnung.
+Gezeichnet wird mit \cs{addastroplot}\{\texttt{spectrum=}\meta{Name}\}, als
+Farbband mit \cs{astrospectrumband}.}
+\en{Defines a spectrum: a continuum (or several components) times the
+absorption lines plus the emission lines. An absorption line of relative
+strength $s$ (strongest line of the element $=1$) has the central depth
+$\texttt{depth}\cdot s$; the optical depths of neighbouring lines add up.
+Emission lines have the height $\texttt{strength}\cdot s$ relative to the
+continuum, without a continuum relative to~1. This is a display model for
+teaching, not a radiative transfer calculation. It is drawn with
+\cs{addastroplot}\{\texttt{spectrum=}\meta{name}\}, as a colour band with
+\cs{astrospectrumband}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{continuum}{planck}{\de{\texttt{planck}, \texttt{flat}, \texttt{power-law} (mit \texttt{k}, \texttt{lambda0}) oder \texttt{none}}\en{\texttt{planck}, \texttt{flat}, \texttt{power-law} (with \texttt{k}, \texttt{lambda0}) or \texttt{none}}}
+\TOline{T, eps, scale}{5772 K, 1, 1}{\de{Temperatur, Emissionsgrad, Faktor}\en{temperature, emissivity, factor}}
+\TOline{components}{---}{\de{mehrere Komponenten, je in Klammern: \texttt{\{\{T=5000 K, label=Stern\}, \{T=60 K, scale=3e5\}\}}}\en{several components, each in braces: \texttt{\{\{T=5000 K, label=star\}, \{T=60 K, scale=3e5\}\}}}}
+\TOline{absorption}{---}{\de{Elemente mit Absorptionslinien, z.\,B. \texttt{\{H, Na, Ca\}}}\en{elements with absorption lines, e.\,g. \texttt{\{H, Na, Ca\}}}}
+\TOline{emission}{---}{\de{Elemente mit Emissionslinien}\en{elements with emission lines}}
+\TOline{lines}{---}{\de{eigene Linien \meta{Wellenlänge}/\meta{Stärke}, z.\,B. \texttt{\{656.28/1, 486.13/0.5\}}}\en{own lines \meta{wavelength}/\meta{strength}, e.\,g. \texttt{\{656.28/1, 486.13/0.5\}}}}
+\TOline{line type}{absorption}{\de{Art der eigenen Linien (\texttt{emission} ohne Kontinuum von selbst)}\en{kind of the own lines (\texttt{emission} automatically without continuum)}}
+\TOline{depth, strength}{0.8, 1}{\de{Tiefe der Absorption, Höhe der Emission}\en{depth of absorption, height of emission}}
+\TOline{width}{0.3 nm}{\de{Halbwertsbreite der Linien}\en{full width at half maximum of the lines}}
+\TOline{profile}{gauss}{\de{\texttt{gauss}, \texttt{lorentz} oder \texttt{voigt} (mit \texttt{lorentz width})}\en{\texttt{gauss}, \texttt{lorentz} or \texttt{voigt} (with \texttt{lorentz width})}}
+\TOline{Imin}{0}{\de{nur Linien mit relativer Stärke ab diesem Wert}\en{only lines with at least this relative strength}}
+\TOline{charge}{0}{\de{Ionisationsstufe: \texttt{0} neutral, \texttt{1} einfach ionisiert, \texttt{all}}\en{ionisation stage: \texttt{0} neutral, \texttt{1} singly ionised, \texttt{all}}}
+\TOline{data}{NIST}{\de{\texttt{NIST} oder \texttt{LSE} (Reader und Corliss)}\en{\texttt{NIST} or \texttt{LSE} (Reader and Corliss)}}
+\TOline{lines from, lines to}{300 nm, 1100 nm}{\de{Bereich für die Auswahl und Normierung der Linien}\en{range for selecting and normalising the lines}}
+\TOline{z, v}{0}{\de{Rotverschiebung oder Radialgeschwindigkeit (relativistisch) der Linien}\en{redshift or radial velocity (relativistic) of the lines}}
+\TOline{shift continuum}{false}{\de{auch das Kontinuum verschieben (bei \texttt{template=quasar} von selbst)}\en{shift the continuum too (automatic with \texttt{template=quasar})}}
+\TOline{velocity width}{---}{\de{Halbwertsbreite als Geschwindigkeit, z.\,B. \texttt{3000 km/s} (statt \texttt{width})}\en{full width as a velocity, e.\,g. \texttt{3000 km/s} (instead of \texttt{width})}}
+\TOline{template}{---}{\de{\texttt{quasar}: Vorlage für Quasarspektren (Abschnitt~\ref{sec:quasar})}\en{\texttt{quasar}: template for quasar spectra (section~\ref{sec:quasar})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Sonnenähnliches Spektrum mit Wasserstoff-, Natrium- und Calciumlinien
+und darunter derselbe Stern mit $z = 0{,}01$:}
+\en{Sun-like spectrum with hydrogen, sodium and calcium lines, and below it
+the same star at $z = 0.01$:}
+\begin{tkzexample}[]
+\astrospectrum{sun}{T=5772 K, absorption={H, Na, Ca}, Imin=0.15,
+  width=0.5 nm}
+\astrospectrum{sunz}{T=5772 K, absorption={H, Na, Ca}, Imin=0.15,
+  width=0.5 nm, z=0.01}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=380, xmax=700,
+    ymin=0, xlabel={\astroLabel{planck-lambda}{x}},
+    ylabel={\astroLabel[short]{planck-lambda}{y}}, legend pos=south east]
+  \addastroplot[astro curve]{spectrum=sun, from=380, to=700,
+    samples=2000, legend=$z = 0$}
+  \addastroplot[astro curve]{spectrum=sunz, from=380, to=700,
+    samples=2000, legend=\de{$z = 0{,}01$}\en{$z = 0.01$}}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Spektrale Energieverteilung aus einem Stern und kaltem Staub; die
+Komponenten zeichnet man mit \texttt{part=1}, \texttt{part=2}. Ohne
+\texttt{legend} heißt die Gesamtkurve „Summe“.}
+\en{Spectral energy distribution of a star and cold dust; the components are
+drawn with \texttt{part=1}, \texttt{part=2}. Without \texttt{legend} the
+total curve is called “total”.}
+\begin{tkzexample}[]
+\astrospectrum{sed}{components={{T=5000 K, label=\de{Stern}\en{star}},
+  {T=60 K, scale=3e5, label=\de{Staub}\en{dust}}}}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=6cm, xmode=log, ymode=log,
+    ymin=1e-5, ymax=50, xlabel={\astroLabel{planck-lambda}{x}},
+    ylabel={\astroLabel[short]{planck-lambda}{y}}]
+  \addastroplot[astro curve, very thick]{spectrum=sed, from=100, to=1e6}
+  \addastroplot[astro curve]{spectrum=sed, part=1, from=100, to=1e6}
+  \addastroplot[astro curve]{spectrum=sed, part=2, from=100, to=1e6,
+    mark max, max label=um}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Quasarspektren}\en{Quasar spectra}}\label{sec:quasar}
+\de{Mit \texttt{template=quasar} entsteht ein typisches Quasarspektrum: ein
+Potenzgesetz-Kontinuum $f_\lambda \propto \lambda^{-1{,}56}$ (ab \SI{500}{nm}
+$\lambda^{0{,}45}$ durch die Wirtsgalaxie, normiert auf~1 bei
+\SI{145}{nm} im Ruhesystem) mit den breiten Emissionslinien Ly$\alpha$,
+N\,\textsc{v}, Si\,\textsc{iv}, C\,\textsc{iv}, C\,\textsc{iii}],
+Mg\,\textsc{ii}, H$\beta$, H$\alpha$ und den schmalen verbotenen Linien
+[O\,\textsc{ii}], [Ne\,\textsc{iii}], [O\,\textsc{iii}]. Ruhewellenlängen und
+Äquivalentbreiten sind Richtwerte, angelehnt an das SDSS-Komposit von
+Vanden Berk et~al.\ (2001). Die Breite der Linien gibt man als
+Geschwindigkeit an; sie wächst deshalb mit der Wellenlänge. Mit
+\texttt{forest} kommt der Lyman-$\alpha$-Wald dazu: zufällige, mit
+\texttt{seed} reproduzierbare Wasserstoffwolken zwischen Beobachter und
+Quasar, deren Anzahl pro Rotverschiebungsintervall wie $(1+z)^{2{,}47}$
+steigt, und die Lyman-Kante bei \SI{91.2}{nm}~$\cdot(1+z)$.
+Die Liniendaten von \textsf{pgf-spectra} reichen für Quasare nur zum Teil:
+NIST enthält nur neutrale und einfach ionisierte Atome (etwa
+\SIrange{23}{3600}{nm}), \texttt{data=LSE} auch höhere Ionisationsstufen
+wie C\,\textsc{iv} (etwa \SI{3.5}{nm} bis \SI{12}{\micro m}); verbotene Linien
+fehlen in beiden. Deshalb bringt die Vorlage eine eigene Linienliste mit.}
+\en{With \texttt{template=quasar} you get a typical quasar spectrum: a
+power-law continuum $f_\lambda \propto \lambda^{-1.56}$ (from \SI{500}{nm}
+$\lambda^{0.45}$ because of the host galaxy, normalised to~1 at
+\SI{145}{nm} in the rest frame) with the broad emission lines Ly$\alpha$,
+N\,\textsc{v}, Si\,\textsc{iv}, C\,\textsc{iv}, C\,\textsc{iii}],
+Mg\,\textsc{ii}, H$\beta$, H$\alpha$ and the narrow forbidden lines
+[O\,\textsc{ii}], [Ne\,\textsc{iii}], [O\,\textsc{iii}]. Rest wavelengths
+and equivalent widths are typical values based on the SDSS composite by
+Vanden Berk et~al.\ (2001). The line width is given as a velocity, so it
+grows with wavelength. With \texttt{forest} the Lyman-$\alpha$ forest is
+added: random hydrogen clouds between observer and quasar, reproducible
+with \texttt{seed}, whose number per redshift interval grows like
+$(1+z)^{2.47}$, and the Lyman limit at \SI{91.2}{nm}~$\cdot(1+z)$.
+The line data of \textsf{pgf-spectra} only partly suffice for quasars: NIST
+contains only neutral and singly ionised atoms (about
+\SIrange{23}{3600}{nm}), \texttt{data=LSE} also higher ionisation stages such
+as C\,\textsc{iv} (about \SI{3.5}{nm} to \SI{12}{\micro m}); forbidden lines
+are missing in both. This is why the template has its own line list.}
+
+\begin{NewMacroBox}{astrospectrum}{\marg{Name}\marg{template=quasar, \dots}}
+\de{Zusätzliche Schlüssel der Quasar-Vorlage. Zahlen sind direkt
+anzugeben; Makros werden in den Angaben nicht expandiert.}
+\en{Additional keys of the quasar template. Give numbers directly; macros
+are not expanded in the specification.}
+\begin{hhgymTable}
+\OptHead
+\TOline{z}{0}{\de{Rotverschiebung des Quasars}\en{redshift of the quasar}}
+\TOline{broad width}{4000 km/s}{\de{Halbwertsbreite der breiten Linien}\en{full width of the broad lines}}
+\TOline{narrow width}{500 km/s}{\de{Halbwertsbreite der schmalen Linien}\en{full width of the narrow lines}}
+\TOline{quasar lines}{\de{alle}\en{all}}{\de{Auswahl, z.\,B. \texttt{\{Lya, CIV, MgII\}} (Namen: Lya, NV, OI, CII, SiIV, CIV, HeII, CIII], MgII, [NeV], [OII], [NeIII], Hd, Hg, Hb, [OIII]4959, [OIII], HeI, Ha)}\en{selection, e.\,g. \texttt{\{Lya, CIV, MgII\}} (names: Lya, NV, OI, CII, SiIV, CIV, HeII, CIII], MgII, [NeV], [OII], [NeIII], Hd, Hg, Hb, [OIII]4959, [OIII], HeI, Ha)}}
+\TOline{strength}{1}{\de{Faktor für alle Emissionslinien}\en{factor for all emission lines}}
+\TOline{forest}{---}{\de{Lyman-$\alpha$-Wald einschalten}\en{switch on the Lyman-$\alpha$ forest}}
+\TOline{forest density}{1}{\de{Faktor für die Anzahl der Wolken}\en{factor for the number of clouds}}
+\TOline{forest width}{60 km/s}{\de{Halbwertsbreite der Waldlinien}\en{full width of the forest lines}}
+\TOline{seed}{1}{\de{Startwert des Zufallsgenerators}\en{seed of the random generator}}
+\TOline{lyman limit}{\de{2 mit \texttt{forest}}\en{2 with \texttt{forest}}}{\de{optische Tiefe an der Lyman-Kante}\en{optical depth at the Lyman limit}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Für die Darstellung gibt es außerdem \texttt{frame=rest} bei
+\cs{addastroplot} (Kurve über der Ruhewellenlänge), \texttt{z=} bei
+\cs{addastrodata} (Messdaten ins Ruhesystem umrechnen),
+\texttt{spectrum=} bei \cs{astrodata} (synthetische Messwerte aus einem
+Spektrum) und den pgfplots-Schlüssel \texttt{astro rest
+ticks=}\marg{z}\marg{Ruhewellenlängen} für eine zweite Achse im
+Ruhesystem.}
+\en{For display there are also \texttt{frame=rest} for \cs{addastroplot}
+(curve over the rest wavelength), \texttt{z=} for \cs{addastrodata} (convert
+measured data into the rest frame), \texttt{spectrum=} for \cs{astrodata}
+(synthetic measurements from a spectrum) and the pgfplots key \texttt{astro
+rest ticks=}\marg{z}\marg{rest wavelengths} for a second axis in the rest
+frame.}
+
+\de{Ein Quasar bei $z = 2{,}5$ mit Lyman-$\alpha$-Wald, darüber die Achse im
+Ruhesystem und dahinter verrauschte synthetische Messwerte wie aus einem
+Spektrografen:}
+\en{A quasar at $z = 2.5$ with Lyman-$\alpha$ forest, the rest-frame axis on
+top and noisy synthetic measurements as from a spectrograph behind it:}
+\begin{tkzexample}[]
+\astrospectrum{qso}{template=quasar, z=2.5, forest, seed=4}
+\astrodata{qsodata}{spectrum=qso, from=330 nm, to=920 nm, n=500,
+  noise=0.08, seed=5, errors=false}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=12cm, height=6cm, xmin=300, xmax=920,
+    ymin=0, xlabel={\de{beobachtete Wellenlänge}\en{observed wavelength}
+    $\lambda$ in \si{nm}}, ylabel={$f_\lambda$ (\de{relativ}\en{relative})}]
+  \addastrodata[sharp plot, mark=none, gray, thin]{qsodata}{legend=false}
+  \addastroplot[astro curve]{spectrum=qso, from=300, to=920,
+    samples=3000, legend=false}
+\end{axis}
+\begin{axis}[astro axis, astro second x axis, width=12cm, height=6cm,
+    xmin=300, xmax=920, astro rest ticks={2.5}{100,121.6,150,200,250},
+    xlabel={\de{Ruhewellenlänge}\en{rest wavelength} $\lambda_0$ in \si{nm}}]
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Dasselbe Spektrum im Ruhesystem und als Farbband mit beschrifteten
+Linien; ein naher Quasar bei $z = 0{,}2$ zum Vergleich:}
+\en{The same spectrum in the rest frame and as a colour band with labelled
+lines; a nearby quasar at $z = 0.2$ for comparison:}
+\begin{tkzexample}[]
+\astrospectrum{qsonear}{template=quasar, z=0.2}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=12cm, height=5.5cm, xmin=80, xmax=700,
+    ymode=log, ymin=0.05, ymax=20, xlabel={\de{Ruhewellenlänge}\en{rest wavelength}
+    $\lambda_0$ in \si{nm}}, ylabel={$f_\lambda$}, legend pos=north east]
+  \addastroplot[astro curve]{spectrum=qso, frame=rest, from=80, to=262,
+    samples=2500, legend=\de{$z = 2{,}5$}\en{$z = 2.5$}}
+  \addastroplot[astro curve]{spectrum=qsonear, frame=rest, from=80,
+    to=700, samples=2500, legend=\de{$z = 0{,}2$}\en{$z = 0.2$}}
+\end{axis}
+\end{tikzpicture}
+
+\vspace{5mm}
+\astrospectrumband[width=12cm]{qso}{from=300 nm, to=920 nm, mark lines,
+  brightness=intensity, gamma=0.6}
+\end{tkzexample}
+
+\de{Echte Spektren gibt es beim Sloan Digital Sky Survey (Abschnitt
+\ref{sec:sources}): Im SkyServer lässt sich jedes Spektrum als CSV-Datei
+laden (Spalten Wellenlänge in Å und Fluss in
+\SI{1e-17}{erg.s^{-1}.cm^{-2}.\angstrom^{-1}}). Eingelesen und ins
+Ruhesystem umgerechnet wird es so:}
+\en{Real spectra are available from the Sloan Digital Sky Survey (section
+\ref{sec:sources}): in the SkyServer every spectrum can be downloaded as a
+CSV file (columns wavelength in Å and flux in
+\SI{1e-17}{erg.s^{-1}.cm^{-2}.\angstrom^{-1}}). It is read and converted to
+the rest frame like this:}
+\begin{tkzltxexample}[]
+\astrodata{sdss}{file=spec-1234-56789-0123.csv, x=Wavelength, y=Flux,
+  x unit=AA, y unit=1e-17 erg/(s cm^2 AA)}
+\begin{tikzpicture}
+\begin{axis}[astro axis, xlabel={$\lambda_0$ in \si{\angstrom}}]
+  \addastrodata[sharp plot, mark=none, thin]{sdss}{z=2.31, legend=false}
+\end{axis}
+\end{tikzpicture}
+\end{tkzltxexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Absorptionssysteme}\en{Absorption systems}}\label{sec:absorbers}
+\de{Zwischen einer Lichtquelle und uns liegt Gas, das bei seinen
+Resonanzlinien absorbiert. \cs{astrospectrum} kennt drei Arten davon:
+\emph{interstellares} Gas der Milchstraße (bei $z = 0$, also ohne
+Rotverschiebung, auch vor jedem Sternspektrum), \emph{intergalaktisches} Gas
+(Lyman-$\alpha$- und Lyman-$\beta$-Wald, mittlere Absorption bis zum
+Gunn-Peterson-Trog) und \emph{intervenierende} Systeme, also einzelne
+Gaswolken oder Galaxien auf der Sichtlinie mit eigener Rotverschiebung
+$z_\mathrm{abs}$. Ein Absorber wird durch das Ion, die Säulendichte $N$
+(Teilchen pro Fläche entlang der Sichtlinie) und den Dopplerparameter $b$
+beschrieben. Daraus folgt die optische Tiefe jeder Linie
+\[
+  \tau(\lambda) = \tau_0\,H(a,x),\quad
+  \tau_0 = \frac{\sqrt{\pi}\,e^2}{m_e c}\,\frac{f\,\lambda_0\,N}{b}
+  = \num{1.497e-15}\,\frac{N}{\si{cm^{-2}}}\,f\,\frac{\lambda_0}{\si{\angstrom}}\,
+    \frac{\si{km/s}}{b},
+\]
+mit der Voigt-Funktion $H(a,x)$, $x = (\lambda/\lambda_0 - 1)\,c/b$ und dem
+Dämpfungsparameter $a = \Gamma\lambda_0/(4\pi b)$. Bei kleinem $N$ wächst
+die Äquivalentbreite linear mit $N$, dann sättigt die Linie, und ab etwa
+$N \approx \SI{e19}{cm^{-2}}$ (H\,\textsc{i}) bilden sich breite
+Dämpfungsflügel (DLA, gedämpfte Lyman-$\alpha$-Systeme).
+Die Liniendaten von \textsf{pgf-spectra} enthalten keine
+Oszillatorstärken. Für Absorber bringt das Paket deshalb eine eigene Tabelle
+der stärksten Resonanzlinien mit (Vakuumwellenlänge, $f$, $\Gamma$, gerundet
+nach Morton 2003, ApJS 149, 205). Für ein Ion, das dort fehlt, gibt man
+\texttt{lambda}, \texttt{f} und \texttt{gamma} selbst an.}
+\en{Between a light source and us lies gas that absorbs at its resonance
+lines. \cs{astrospectrum} knows three kinds: \emph{interstellar} gas of the
+Milky Way (at $z = 0$, i.\,e.\ not redshifted, also in front of any stellar
+spectrum), \emph{intergalactic} gas (Lyman-$\alpha$ and Lyman-$\beta$ forest,
+mean absorption up to the Gunn--Peterson trough) and \emph{intervening}
+systems, i.\,e.\ single gas clouds or galaxies on the line of sight with
+their own redshift $z_\mathrm{abs}$. An absorber is described by the ion,
+the column density $N$ (particles per area along the line of sight) and the
+Doppler parameter $b$. The optical depth of every line follows as
+\[
+  \tau(\lambda) = \tau_0\,H(a,x),\quad
+  \tau_0 = \frac{\sqrt{\pi}\,e^2}{m_e c}\,\frac{f\,\lambda_0\,N}{b}
+  = \num{1.497e-15}\,\frac{N}{\si{cm^{-2}}}\,f\,\frac{\lambda_0}{\si{\angstrom}}\,
+    \frac{\si{km/s}}{b},
+\]
+with the Voigt function $H(a,x)$, $x = (\lambda/\lambda_0 - 1)\,c/b$ and the
+damping parameter $a = \Gamma\lambda_0/(4\pi b)$. For small $N$ the
+equivalent width grows linearly with $N$, then the line saturates, and from
+about $N \approx \SI{e19}{cm^{-2}}$ (H\,\textsc{i}) broad damping wings
+appear (DLA, damped Lyman-$\alpha$ systems). The line data of
+\textsf{pgf-spectra} contain no oscillator strengths. For absorbers the
+package therefore has its own table of the strongest resonance lines (vacuum
+wavelength, $f$, $\Gamma$, rounded from Morton 2003, ApJS 149, 205). For an
+ion that is missing there, give \texttt{lambda}, \texttt{f} and
+\texttt{gamma} yourself.}
+
+\begin{NewMacroBox}{astrospectrum}{\marg{Name}\marg{absorbers=\{\dots\}, interstellar, \dots}}
+\de{Schlüssel für Absorption. Jeder Eintrag in \texttt{absorbers} steht in
+eigenen Klammern.}
+\en{Keys for absorption. Every entry of \texttt{absorbers} is in its own
+braces.}
+\begin{hhgymTable}
+\OptHead
+\TOline{absorbers}{---}{\de{Liste von Absorbern \texttt{\{\{ion=Mg II, logN=13.8, z=1.21\},\dots\}}}\en{list of absorbers \texttt{\{\{ion=Mg II, logN=13.8, z=1.21\},\dots\}}}}
+\TOline{\quad ion}{H I}{\de{Ion, auch \texttt{MgII}, \texttt{Mg 2}, \texttt{Mg+}}\en{ion, also \texttt{MgII}, \texttt{Mg 2}, \texttt{Mg+}}}
+\TOline{\quad logN}{---}{\de{$\log_{10}$ der Säulendichte in \si{cm^{-2}}}\en{$\log_{10}$ of the column density in \si{cm^{-2}}}}
+\TOline{\quad N}{---}{\de{Säulendichte, z.\,B. \texttt{3e13}, \texttt{3e17 1/m\textasciicircum2} oder als Stoffmenge \texttt{5e-11 mol/cm\textasciicircum2}}\en{column density, e.\,g. \texttt{3e13}, \texttt{3e17 1/m\textasciicircum2} or as amount of substance \texttt{5e-11 mol/cm\textasciicircum2}}}
+\TOline{\quad ew}{---}{\de{statt $N$: Äquivalentbreite der stärksten Linie im Ruhesystem, z.\,B. \texttt{0.5 AA}; $N$ folgt aus der Wachstumskurve}\en{instead of $N$: rest equivalent width of the strongest line, e.\,g. \texttt{0.5 AA}; $N$ follows from the curve of growth}}
+\TOline{\quad columns}{---}{\de{mehrere Ionen mit $\log N$: \texttt{columns=\{C IV=14.2, Si IV=13.5\}}}\en{several ions with $\log N$: \texttt{columns=\{C IV=14.2, Si IV=13.5\}}}}
+\TOline{\quad b}{20 km/s}{\de{Dopplerparameter $b = \sqrt{2kT/m + b_\mathrm{turb}^2}$}\en{Doppler parameter $b = \sqrt{2kT/m + b_\mathrm{turb}^2}$}}
+\TOline{\quad z, v}{\de{$z$ des Spektrums}\en{$z$ of the spectrum}}{\de{Rotverschiebung des Absorbers, \texttt{v} zusätzlich als Geschwindigkeit}\en{redshift of the absorber, \texttt{v} additionally as a velocity}}
+\TOline{\quad lambda, f, gamma}{---}{\de{eigene Linie (Ruhewellenlänge, Oszillatorstärke, $\Gamma$ in \si{s^{-1}})}\en{own line (rest wavelength, oscillator strength, $\Gamma$ in \si{s^{-1}})}}
+\TOline{\quad label}{\de{Ion}\en{ion}}{\de{Beschriftung für \cs{astroAbsorberLabels}}\en{label for \cs{astroAbsorberLabels}}}
+\TOline{interstellar}{---}{\de{\texttt{standard} (Na\,\textsc{i}, Ca\,\textsc{ii}, K\,\textsc{i} mit $N \propto E(B-V)$) oder Liste \texttt{\{Na I=12.5, Ca II=12.8\}}}\en{\texttt{standard} (Na\,\textsc{i}, Ca\,\textsc{ii}, K\,\textsc{i} with $N \propto E(B-V)$) or a list \texttt{\{Na I=12.5, Ca II=12.8\}}}}
+\TOline{interstellar b}{\de{je Ion}\en{per ion}}{\de{Dopplerparameter der interstellaren Linien}\en{Doppler parameter of the interstellar lines}}
+\TOline{dibs}{true}{\de{diffuse interstellare Bänder (4428, 5780, 5797, 6284, 6614\,Å) mit $W \propto E(B-V)$}\en{diffuse interstellar bands (4428, 5780, 5797, 6284, 6614\,Å) with $W \propto E(B-V)$}}
+\TOline{ebv}{---}{\de{Farbexzess $E(B-V)$ der Milchstraße; rötet das Spektrum (und skaliert \texttt{interstellar=standard}, sonst 0.1)}\en{colour excess $E(B-V)$ of the Milky Way; reddens the spectrum (and scales \texttt{interstellar=standard}, otherwise 0.1)}}
+\TOline{dust law, RV}{mw, 3.1}{\de{\texttt{mw} (Cardelli et~al.\ 1989) oder \texttt{smc} ($A_\lambda \propto \lambda^{-1{,}2}$)}\en{\texttt{mw} (Cardelli et~al.\ 1989) or \texttt{smc} ($A_\lambda \propto \lambda^{-1.2}$)}}
+\TOline{reddening}{true}{\de{\texttt{false}: \texttt{ebv} nur für die Linien, ohne Rötung}\en{\texttt{false}: \texttt{ebv} only for the lines, no reddening}}
+\TOline{host ebv, host dust law}{---, smc}{\de{Staub im Wirt bei $z$ des Spektrums}\en{dust in the host at $z$ of the spectrum}}
+\TOline{lyman beta}{true}{\de{Waldwolken absorbieren auch in Ly$\beta$}\en{forest clouds also absorb in Ly$\beta$}}
+\TOline{igm}{none}{\de{\texttt{mean}: mittlere Ly$\alpha$/Ly$\beta$-Absorption $\tau_\mathrm{eff} = 0{,}0018\,(1+z)^{3{,}92}$ (Gunn-Peterson-Trog bei $z \gtrsim 6$)}\en{\texttt{mean}: mean Ly$\alpha$/Ly$\beta$ absorption $\tau_\mathrm{eff} = 0.0018\,(1+z)^{3.92}$ (Gunn--Peterson trough at $z \gtrsim 6$)}}
+\TOline{bal}{---}{\de{BAL-Tröge \texttt{\{v min=3000 km/s, v max=15000 km/s, depth=0.7, ions=\{C IV, Si IV, N V\}\}}}\en{BAL troughs \texttt{\{v min=3000 km/s, v max=15000 km/s, depth=0.7, ions=\{C IV, Si IV, N V\}\}}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Jedes H\,\textsc{i}-System bringt seine Lyman-Serie bis Ly$\vartheta$
+und seine Lyman-Kante mit ($\sigma = \SI{6.3e-18}{cm^2}\,(\lambda/\SI{912}{\angstrom})^3$).
+Ein Quasar bei $z = 2{,}5$ mit einem DLA bei $z = 2{,}2$, einem
+C\,\textsc{iv}/Si\,\textsc{iv}-System bei $z = 2{,}3$, einer Galaxie mit
+Mg\,\textsc{ii} und Fe\,\textsc{ii} bei $z = 1{,}21$ und interstellarem Gas
+der Milchstraße:}
+\en{Every H\,\textsc{i} system comes with its Lyman series up to
+Ly$\vartheta$ and its Lyman limit ($\sigma = \SI{6.3e-18}{cm^2}\,(\lambda/\SI{912}{\angstrom})^3$).
+A quasar at $z = 2.5$ with a DLA at $z = 2.2$, a C\,\textsc{iv}/Si\,\textsc{iv}
+system at $z = 2.3$, a galaxy with Mg\,\textsc{ii} and Fe\,\textsc{ii} at
+$z = 1.21$ and interstellar gas of the Milky Way:}
+\begin{tkzexample}[]
+\astrospectrum{qsoabs}{template=quasar, z=2.5, forest, seed=4,
+  absorbers={{ion=H I, logN=20.6, b=30 km/s, z=2.2},
+    {columns={C IV=14.5, Si IV=13.9}, b=30 km/s, z=2.3},
+    {columns={Mg II=14, Fe II=13.8}, b=25 km/s, z=1.21}},
+  interstellar=standard, ebv=0.15}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=12cm, height=6.5cm, xmin=330, xmax=800,
+    ymin=0, ymax=8, xlabel={\de{beobachtete Wellenlänge}\en{observed
+    wavelength} $\lambda$ in \si{nm}},
+    ylabel={$f_\lambda$ (\de{relativ}\en{relative})}]
+  \addastroplot[astro curve]{spectrum=qsoabs, from=330, to=800,
+    samples=5000, legend=false}
+  \astroAbsorberLabels[which=intervening, show z, y=0.93,
+    min sep=90]{qsoabs}
+  \astroAbsorberLabels[which=ism, y=0.55, min sep=45]{qsoabs}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{astroAbsorberLabels}
+\begin{NewMacroBox}{astroAbsorberLabels}{\oarg{Optionen}\marg{Spektrum}}
+\de{Beschriftet in einer \texttt{axis}-Umgebung die Absorber eines Spektrums
+mit einem Strich und dem Namen des Ions (bei Dubletts an der stärksten
+Linie). Nahe Beschriftungen werden auf mehrere Höhen verteilt. Stile:
+\texttt{astro absorber tick}, \texttt{astro absorber label} und je Art
+\texttt{astro absorber ism}, \texttt{\dots\ dib}, \texttt{\dots\ intervening},
+\texttt{\dots\ bal}.}
+\en{Labels the absorbers of a spectrum inside an \texttt{axis} environment
+with a stroke and the name of the ion (for doublets at the strongest line).
+Labels close together are spread over several heights. Styles:
+\texttt{astro absorber tick}, \texttt{astro absorber label} and per kind
+\texttt{astro absorber ism}, \texttt{\dots\ dib}, \texttt{\dots\ intervening},
+\texttt{\dots\ bal}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{which}{all}{\de{\texttt{all}, \texttt{ism} (mit DIBs), \texttt{dib}, \texttt{intervening}, \texttt{bal}}\en{\texttt{all}, \texttt{ism} (with DIBs), \texttt{dib}, \texttt{intervening}, \texttt{bal}}}
+\TOline{y, length}{0.97, 0.05}{\de{Höhe und Strichlänge relativ zur Achse}\en{height and stroke length relative to the axis}}
+\TOline{min sep, levels}{4, 3}{\de{Abstand in nm, ab dem die nächste Höhe benutzt wird; Anzahl der Höhen}\en{distance in nm below which the next height is used; number of heights}}
+\TOline{show z}{false}{\de{$z$ der intervenierenden Systeme anfügen}\en{append $z$ of the intervening systems}}
+\TOline{frame}{---}{\de{\texttt{rest}: Orte im Ruhesystem des Quasars}\en{\texttt{rest}: positions in the rest frame of the quasar}}
+\TOline{from, to}{---}{\de{nur Absorber in diesem Bereich}\en{only absorbers in this range}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Sättigung des Mg\,\textsc{ii}-Dubletts: Bei kleinem $N$ ist die
+blaue Linie doppelt so tief wie die rote (Verhältnis der $f$-Werte), bei
+großem $N$ sind beide schwarz und werden nur noch breiter.}
+\en{Saturation of the Mg\,\textsc{ii} doublet: for small $N$ the blue line is
+twice as deep as the red one (ratio of the $f$ values), for large $N$ both
+are black and only grow wider.}
+\begin{tkzexample}[]
+\astrospectrum{mg12}{continuum=flat,
+  absorbers={{ion=Mg II, logN=12, b=15 km/s, z=0}}}
+\astrospectrum{mg13}{continuum=flat,
+  absorbers={{ion=Mg II, logN=13, b=15 km/s, z=0}}}
+\astrospectrum{mg14}{continuum=flat,
+  absorbers={{ion=Mg II, logN=14, b=15 km/s, z=0}}}
+\astrospectrum{mg15}{continuum=flat,
+  absorbers={{ion=Mg II, logN=15, b=15 km/s, z=0}}}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=279.4, xmax=280.6,
+    ymin=0, ymax=1.4, xlabel={$\lambda$ in \si{nm}}, ylabel={$I/I_0$},
+    legend pos=north west, legend columns=4]
+  \addastroplot[astro curve]{spectrum=mg12, from=279.4, to=280.6,
+    samples=800, legend=$\log N = 12$}
+  \addastroplot[astro curve]{spectrum=mg13, from=279.4, to=280.6,
+    samples=800, legend=$13$}
+  \addastroplot[astro curve]{spectrum=mg14, from=279.4, to=280.6,
+    samples=800, legend=$14$}
+  \addastroplot[astro curve]{spectrum=mg15, from=279.4, to=280.6,
+    samples=800, legend=$15$}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Gedämpfte Ly$\alpha$-Linien: ab $N \approx \SI{e19}{cm^{-2}}$ bestimmen
+die Dämpfungsflügel die Form.}
+\en{Damped Ly$\alpha$ lines: from $N \approx \SI{e19}{cm^{-2}}$ the damping
+wings determine the shape.}
+\begin{tkzexample}[]
+\astrospectrum{dla18}{continuum=flat, absorbers={{logN=18, b=20 km/s, z=0}}}
+\astrospectrum{dla20}{continuum=flat, absorbers={{logN=20, b=20 km/s, z=0}}}
+\astrospectrum{dla21}{continuum=flat, absorbers={{logN=21, b=20 km/s, z=0}}}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=5cm, xmin=118, xmax=125,
+    ymin=0, ymax=1.4, xlabel={$\lambda$ in \si{nm}}, ylabel={$I/I_0$},
+    legend pos=north west, legend columns=3]
+  \addastroplot[astro curve]{spectrum=dla18, from=118, to=125, samples=700,
+    legend=$10^{18}$}
+  \addastroplot[astro curve]{spectrum=dla20, from=118, to=125, samples=700,
+    legend=$10^{20}$}
+  \addastroplot[astro curve]{spectrum=dla21, from=118, to=125, samples=700,
+    legend=$10^{21}$~\si{cm^{-2}}}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Die Wachstumskurve ist das Modell \texttt{curve-of-growth} mit den
+Parametern \texttt{lambda0}, \texttt{f}, \texttt{gamma} (Vorgabe
+Ly$\alpha$) und \texttt{b}. Die Äquivalentbreite für
+$N = \SI{e14}{cm^{-2}}$ und $b = \SI{30}{km/s}$ ist
+\astroEval{model=curve-of-growth}{1e14 cm^-2}.}
+\en{The curve of growth is the model \texttt{curve-of-growth} with the
+parameters \texttt{lambda0}, \texttt{f}, \texttt{gamma} (default
+Ly$\alpha$) and \texttt{b}. The equivalent width for
+$N = \SI{e14}{cm^{-2}}$ and $b = \SI{30}{km/s}$ is
+\astroEval{model=curve-of-growth}{1e14 cm^-2}.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=10cm, height=6.5cm, xmode=log, ymode=log,
+    xlabel={\astroLabel{curve-of-growth}{x}},
+    ylabel={\astroLabel{curve-of-growth}{y}}, legend pos=north west]
+  \addastroplot[astro curve]{model=curve-of-growth, from=1e11, to=1e22,
+    xlog, samples=90, b=10 km/s, legend=$b = \SI{10}{km/s}$}
+  \addastroplot[astro curve]{model=curve-of-growth, from=1e11, to=1e22,
+    xlog, samples=90, b=40 km/s, legend=$b = \SI{40}{km/s}$}
+  \node[font=\small, rotate=38] at (axis cs:3e12,0.03) {linear};
+  \node[font=\small] at (axis cs:3e16,0.6) {\de{gesättigt}\en{saturated}};
+  \node[font=\small, rotate=30] at (axis cs:3e20,4)
+    {\de{gedämpft}\en{damped}};
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Intergalaktisches Gas bei hoher Rotverschiebung: Mit \texttt{igm=mean}
+verschluckt der Wald bei $z = 6{,}3$ fast alles Licht blauwärts von
+Ly$\alpha$ (Gunn-Peterson-Trog). Darunter ein BAL-Quasar mit breiten,
+blauverschobenen Trögen und Staub im Wirt:}
+\en{Intergalactic gas at high redshift: with \texttt{igm=mean} the forest at
+$z = 6.3$ swallows almost all light bluewards of Ly$\alpha$ (Gunn--Peterson
+trough). Below it a BAL quasar with broad, blueshifted troughs and dust in
+the host:}
+\begin{tkzexample}[]
+\astrospectrum{qso63}{template=quasar, z=6.3, igm=mean, forest, seed=2,
+  forest density=3}
+\astrospectrum{bal}{template=quasar, z=2.0,
+  bal={v min=4000 km/s, v max=16000 km/s, depth=0.85}, host ebv=0.05}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=12cm, height=4.5cm, xmin=700, xmax=1100,
+    ymin=0, xlabel={$\lambda$ in \si{nm}}, ylabel={$f_\lambda$}]
+  \addastroplot[astro curve]{spectrum=qso63, from=700, to=1100,
+    samples=3000, legend=false}
+\end{axis}
+\begin{axis}[astro axis, yshift=-5.5cm, width=12cm, height=4.5cm,
+    xmin=330, xmax=650,
+    ymin=0, xlabel={$\lambda$ in \si{nm}}, ylabel={$f_\lambda$}]
+  \addastroplot[astro curve]{spectrum=bal, from=330, to=650,
+    samples=2000, legend=false}
+  \astroAbsorberLabels[which=bal, y=0.9]{bal}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Interstellare Absorption vor einem Stern: Na\,\textsc{i}~D und
+DIBs werden mit $E(B-V)$ stärker, und der Staub rötet das ganze Spektrum.
+Die Linien bleiben fest stehen, wenn sich der Stern bewegt.}
+\en{Interstellar absorption in front of a star: Na\,\textsc{i}~D and the DIBs
+grow with $E(B-V)$, and the dust reddens the whole spectrum. The lines stay
+fixed when the star moves.}
+\begin{tkzexample}[]
+\astrospectrum{star0}{T=15000 K, absorption={He}, Imin=0.3, width=0.4 nm}
+\astrospectrum{star1}{T=15000 K, absorption={He}, Imin=0.3, width=0.4 nm,
+  v=60 km/s, interstellar=standard, ebv=0.5}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=12cm, height=5cm, xmin=560, xmax=680,
+    ymin=0, xlabel={$\lambda$ in \si{nm}},
+    ylabel={\astroLabel[short]{planck-lambda}{y}}, legend columns=2,
+    legend style={at={(0.5,1.03)}, anchor=south}]
+  \addastroplot[astro curve]{spectrum=star0, from=560, to=680,
+    samples=2500, legend=$E(B-V)=0$}
+  \addastroplot[astro curve]{spectrum=star1, from=560, to=680,
+    samples=2500, legend=\de{$E(B-V)=0{,}5$ und $v=\SI{60}{km/s}$}\en{$E(B-V)=0.5$ and $v=\SI{60}{km/s}$}}
+  \astroAbsorberLabels[which=ism, y=0.45, min sep=12]{star1}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{astroIonTableRows}
+\begin{NewMacroBox}{astroIonTableRows}{\oarg{Ionen}}
+\de{Gibt die Zeilen der Atomdatentabelle für eine \texttt{tabular} aus
+(Ion, $\lambda_0$ in Å, $f$, $\Gamma$ in \si{s^{-1}}); ohne Argument alle
+Ionen.}
+\en{Writes the rows of the atomic data table for a \texttt{tabular} (ion,
+$\lambda_0$ in Å, $f$, $\Gamma$ in \si{s^{-1}}); without argument all ions.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tabular}{lrrr}
+\toprule Ion & $\lambda_0$/Å & $f$ & $\Gamma$/\si{s^{-1}}\\ \midrule
+\astroIonTableRows[C IV, Mg II, Na I, Ca II]
+\bottomrule
+\end{tabular}
+\end{tkzexample}
+
+\de{Enthalten sind H\,\textsc{i} (Ly$\alpha$ bis Ly$\vartheta$),
+C\,\textsc{ii}, C\,\textsc{iii}, C\,\textsc{iv}, N\,\textsc{v},
+O\,\textsc{i}, O\,\textsc{vi}, Na\,\textsc{i}, Mg\,\textsc{i},
+Mg\,\textsc{ii}, Al\,\textsc{ii}, Al\,\textsc{iii}, Si\,\textsc{ii},
+Si\,\textsc{iii}, Si\,\textsc{iv}, S\,\textsc{ii}, K\,\textsc{i},
+Ca\,\textsc{ii}, Ti\,\textsc{ii}, Cr\,\textsc{ii}, Fe\,\textsc{ii},
+Ni\,\textsc{ii} und Zn\,\textsc{ii}.}
+\en{Included are H\,\textsc{i} (Ly$\alpha$ to Ly$\vartheta$),
+C\,\textsc{ii}, C\,\textsc{iii}, C\,\textsc{iv}, N\,\textsc{v},
+O\,\textsc{i}, O\,\textsc{vi}, Na\,\textsc{i}, Mg\,\textsc{i},
+Mg\,\textsc{ii}, Al\,\textsc{ii}, Al\,\textsc{iii}, Si\,\textsc{ii},
+Si\,\textsc{iii}, Si\,\textsc{iv}, S\,\textsc{ii}, K\,\textsc{i},
+Ca\,\textsc{ii}, Ti\,\textsc{ii}, Cr\,\textsc{ii}, Fe\,\textsc{ii},
+Ni\,\textsc{ii} and Zn\,\textsc{ii}.}
+
+%----------------------------------------------------------------------
+\subsection{\de{Farbbänder}\en{Colour bands}}
+\hhgymMacroSection{astrospectrumband}
+\begin{NewMacroBox}{astrospectrumband}{\oarg{Ti\emph{k}Z-Optionen}\marg{Spektrum \de{oder}\en{or} Element}\marg{Optionen}}
+\de{Zeichnet ein Spektrum als Farbband. Statt eines mit \cs{astrospectrum}
+angelegten Namens geht auch ein Element; dann entsteht ein
+Emissionsspektrum (oder mit \texttt{absorption} ein Absorptionsspektrum),
+und die Optionen von \cs{astrospectrum} gelten. Schmale Linien werden
+zusätzlich als Striche gezeichnet, damit sie nicht zwischen den
+Farbstreifen verschwinden.}
+\en{Draws a spectrum as a colour band. Instead of a name defined with
+\cs{astrospectrum} an element can be given; this yields an emission
+spectrum (or with \texttt{absorption} an absorption spectrum), and the
+options of \cs{astrospectrum} apply. Narrow lines are drawn as strokes as
+well so that they do not vanish between the colour stripes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width, height}{8cm, 0.8cm}{\de{Größe (Ti\emph{k}Z-Optionen)}\en{size (Ti\emph{k}Z options)}}
+\TOline{from, to}{380 nm, 750 nm}{\de{Bereich}\en{range}}
+\TOline{brightness}{\de{auto}\en{auto}}{\de{\texttt{transmission} (Absorption auf hellem Grund), \texttt{intensity} oder \texttt{flat}}\en{\texttt{transmission} (absorption on bright background), \texttt{intensity} or \texttt{flat}}}
+\TOline{ticks}{---}{\de{Skala in nm, z.\,B. \texttt{\{400,500,600,700\}}}\en{scale in nm, e.\,g. \texttt{\{400,500,600,700\}}}}
+\TOline{mark lines}{---}{\de{Linien oben mit dem Element beschriften}\en{label the lines at the top with the element}}
+\TOline{lines}{true}{\de{Linien als Striche (Stil \texttt{astro band line}, Linienbreite \SI{1}{pt})}\en{lines as strokes (style \texttt{astro band line}, line width \SI{1}{pt})}}
+\TOline{line gamma}{---}{\de{Helligkeit der Emissionsstriche $\propto s^\gamma$ (ohne Angabe alle gleich hell); Absorptionsstriche sind so dunkel wie die Linie tief ist}\en{brightness of the emission strokes $\propto s^\gamma$ (if not given all equally bright); absorption strokes are as dark as the line is deep}}
+\TOline{steps}{600}{\de{Anzahl der Farbstreifen}\en{number of colour stripes}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tabular}{@{}rl@{}}
+\de{Sonne}\en{Sun} & \astrospectrumband[width=9cm]{sun}{
+                         ticks={400,500,600,700}}\\[4.5mm]
+$z=0{,}01$ & \astrospectrumband[width=9cm]{sunz}{}\\[1mm]
+H  & \astrospectrumband[width=9cm, height=0.5cm]{H}{mark lines}\\[2mm]
+He & \astrospectrumband[width=9cm, height=0.5cm]{He}{}\\[1mm]
+Ne & \astrospectrumband[width=9cm, height=0.5cm]{Ne}{Imin=0.1}\\[1mm]
+Na & \astrospectrumband[width=9cm, height=0.5cm]{Na}{absorption, Imin=0.05}
+\end{tabular}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Liniendaten und \textsf{pgf-spectra}}\en{Line data and \textsf{pgf-spectra}}}
+\hhgymMacroSection{astroLineList}
+\begin{NewMacroBox}{astroLineList}{\oarg{Optionen}\marg{Element}}
+\de{Wellenlängen der Linien eines Elements in nm (aus \textsf{pgf-spectra}),
+jede mit \cs{astroLineEntry}\marg{Wellenlänge}\marg{relative Stärke} gesetzt,
+das man umdefinieren kann. \cs{astroLineCount} gibt die Anzahl.}
+\en{Wavelengths of the lines of an element in nm (from
+\textsf{pgf-spectra}), each set with \cs{astroLineEntry}\marg{wavelength}\marg{relative
+strength}, which can be redefined. \cs{astroLineCount} gives the number.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from, to}{380 nm, 750 nm}{\de{Bereich}\en{range}}
+\TOline{Imin, charge, data}{0, 0, NIST}{\de{wie bei \cs{astrospectrum}}\en{as for \cs{astrospectrum}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\de{Balmer-Linien}\en{Balmer lines}: \astroLineList[Imin=0.1]{H}~nm;
+\astroLineCount{Fe} \de{sichtbare Eisenlinien}\en{visible iron lines}.
+\end{tkzltxexample}
+\de{ergibt}\en{gives}
+\de{Balmer-Linien}\en{Balmer lines}: \astroLineList[Imin=0.1]{H}~nm;
+\astroLineCount{Fe} \de{sichtbare Eisenlinien}\en{visible iron lines}.
+
+\de{Die Befehle von \textsf{pgf-spectra} stehen unverändert zur Verfügung,
+etwa \cs{pgfspectra} für Linienspektren mit eigener Skala:}
+\en{The commands of \textsf{pgf-spectra} are available unchanged, e.\,g.
+\cs{pgfspectra} for line spectra with their own scale:}
+\begin{tkzexample}[]
+\pgfspectra[element=Hg, width=9cm, height=0.6cm, axis, axis step=50]
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Farben}\en{Colours}}
+\hhgymMacroSection{astroBlackbodyColor}
+\begin{NewMacroBox}{astroBlackbodyColor}{\marg{Temperatur}\marg{Farbname}}
+\de{Definiert die Farbe, in der ein Schwarzkörper der \meta{Temperatur} dem
+Auge erscheint (Planck-Spektrum mit den CIE-Normspektralwerten gewichtet,
+nach sRGB umgerechnet, hellste Komponente $=1$).
+\cs{astroWavelengthColor}\marg{Wellenlänge}\marg{Farbname} definiert die
+Spektralfarbe einer Wellenlänge.}
+\en{Defines the colour in which a black body of the given
+\meta{temperature} appears to the eye (Planck spectrum weighted with the CIE
+colour matching functions, converted to sRGB, brightest component $=1$).
+\cs{astroWavelengthColor}\marg{wavelength}\marg{colour name} defines the
+spectral colour of a wavelength.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\fill[black] (-0.6,-0.9) rectangle (10.4,0.7);
+\foreach \T [count=\i] in {2000,3000,4000,5000,5772,7000,10000,15000,30000} {
+  \astroBlackbodyColor{\T}{bb}
+  \fill[bb] (\i*1.2-1.2,0) circle (4.5mm);
+  \node[white, font=\scriptsize] at (\i*1.2-1.2,-0.7) {\num{\T}\,K};
+}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Aufgabe mit Lösung}\en{Exercise with solution}}
+\de{Mit \cs{hhgymset}\{\texttt{solutions}\} erscheinen die Lösungen;
+die Werte rechnet das Paket.}
+\en{With \cs{hhgymset}\{\texttt{solutions}\} the solutions appear; the
+package computes the values.}
+\begin{tkzexample}[]
+\begin{minipage}{11cm}
+\hhgymset{solutions}
+\de{Sirius hat eine Oberflächentemperatur von \SI{9940}{K}. Bei welcher
+Wellenlänge strahlt er am stärksten? \hhgymIfSolutions{\emph{Lösung:}
+$\lambda_\mathrm{max} = b/T = \astroPeak{model=planck-lambda, T=9940 K}{x}$
+(ultraviolett).}{}}
+\en{Sirius has a surface temperature of \SI{9940}{K}. At which wavelength
+does it radiate most strongly? \hhgymIfSolutions{\emph{Solution:}
+$\lambda_\mathrm{max} = b/T = \astroPeak{model=planck-lambda, T=9940 K}{x}$
+(ultraviolet).}{}}
+\end{minipage}
+\end{tkzexample}

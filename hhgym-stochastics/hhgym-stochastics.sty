@@ -1,0 +1,228 @@
+%% hhgym-stochastics.sty -- Stochastik: Baumdiagramme, Vierfeldertafeln, Einheitsquadrat
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \stochModel{<Name>}{<Modell>}   Zufallsexperiment einmal angeben
+%% \stochTree \stochTable \stochSquare \stochDoubleTree \stochOverview   Bilder
+%% \stochValue \stochRawValue \stochFormula \stochIndependence \stochIfIndependent   Text
+%% Die Rechnung erledigen hhgym-stochastics.lua, hhgym-base-probability.lua und
+%% hhgym-base-rational.lua (Bilder mit Cache \jobname-stoch<n>.tex, siehe hhgym-base).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-stochastics}[2026/12/24 v0.11 Stochastik mit TikZ]
+\RequirePackage{tikz}
+\RequirePackage{hhgym-base}[2026/12/23]
+\RequirePackage{amsmath}
+\usetikzlibrary{backgrounds}
+\hhgym@useluacall
+\def\stoch@version{0.11}
+\def\stoch@liblist{}
+\DeclareOption*{\edef\stoch@liblist{\stoch@liblist,\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{stoch1}{RGB}{0,114,178}
+\definecolor{stoch2}{RGB}{230,130,0}
+\definecolor{stoch3}{RGB}{0,150,110}
+\definecolor{stoch4}{RGB}{190,90,150}
+\definecolor{stoch5}{RGB}{190,150,0}
+\definecolor{stoch6}{RGB}{90,90,90}
+\colorlet{stochsolutioncolor}{red!75!black}
+\tikzset{
+  stoch node/.style={inner sep=2.5pt, font=\small},
+  stoch root/.style={circle, fill=black, inner sep=0pt, minimum size=3pt},
+  stoch ball/.style={circle, draw=black!70, line width=0.4pt, inner sep=1pt, minimum size=0.6cm, font=\small},
+  stoch frequency/.style={draw=black!60, fill=white, line width=0.5pt, rounded corners=2pt, align=center,
+    inner sep=2.5pt, minimum width=0.9cm, font=\small},
+  stoch lattice node/.style={circle, draw=black!70, fill=white, line width=0.5pt, inner sep=1pt, minimum size=0.6cm, font=\small},
+  stoch success/.style={}, stoch failure/.style={},      % Treffer und Nieten in Bernoulli-Ketten
+  stoch edge/.style={draw=black!75, line width=0.6pt, line cap=round, line join=round},
+  stoch probability/.style={fill=white, inner sep=1.2pt, font=\footnotesize},
+  stoch leaf/.style={inner sep=1.5pt, font=\small},
+  stoch highlight/.style={opacity=0.4, line cap=round, line join=round},
+  stoch highlight cell/.style={opacity=0.35, rounded corners=1.5pt},
+  stoch highlight node/.style={opacity=0.35},
+  stoch cell/.style={inner sep=1pt, align=center, font=\small},
+  stoch sum/.style={},
+  stoch head/.style={inner sep=1pt, font=\small},
+  stoch table line/.style={draw=black!45, line width=0.4pt},
+  stoch table rule/.style={draw=black!85, line width=0.7pt},
+  stoch table frame/.style={draw=black!85, line width=0.7pt},
+  stoch area/.style={draw=black!70, line width=0.5pt},
+  stoch square frame/.style={draw=black, line width=0.8pt},
+  stoch side/.style={inner sep=1.5pt, align=center, font=\small},
+  stoch leader/.style={draw=black!50, line width=0.3pt},
+}
+% Bausteine der Ausgabe, zum Umdefinieren
+\newcommand\stochfrac[2]{\frac{#1}{#2}}
+\newcommand\stochpercent{\,\%}
+\newcommand\stochgap[1]{\underline{\hphantom{\,#1\,}}}              % Luecke
+\newcommand\stochgapvalue[1]{\textcolor{stochsolutioncolor}{#1}}     % geloeste Luecke
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \stochset{format=.., <Befehl ohne \>={<Optionen>}}
+%--------------------------------------------------------------------------
+\newif\ifstoch@cache \stoch@cachetrue
+\def\stoch@format{auto}
+\def\stoch@digits{}
+\def\stoch@notation{auto}
+\def\stoch@complement{overline}
+\pgfqkeys{/stoch}{
+  cache/.is if=stoch@cache,
+  format/.code={\edef\stoch@format{#1}},
+  digits/.code={\edef\stoch@digits{#1}},
+  notation/.code={\edef\stoch@notation{#1}},
+  complement/.code={\edef\stoch@complement{#1}},
+  .unknown/.code={%
+    \expandafter\stoch@save\csname stoch@opt@\pgfkeyscurrentname\endcsname{#1}},
+}
+\def\stoch@save#1#2{%
+  \begingroup\stoch@freeze\protected@edef\hhgym@tmp{#2}%
+  \edef\hhgym@tmp{\endgroup\def\noexpand#1{\unexpanded\expandafter{\hhgym@tmp}}}\hhgym@tmp}
+\newcommand\stochset[1]{\pgfqkeys{/stoch}{#1}}
+\def\stoch@freeze{\hhgym@freeze\hhgym@freezeone\%\given\vert\text\$\hhgym@freezeone}
+
+%--------------------------------------------------------------------------
+% Modelle: \stochModel{<Name>}{<Angaben>}; das zuletzt angegebene gilt ohne model=
+% (global, damit Modelle auch aus Gruppen und Umgebungen heraus gelten)
+%--------------------------------------------------------------------------
+\def\stoch@current{}
+\newcommand\stochModel[2]{%
+  {\expandafter\stoch@save\csname stoch@model@\detokenize{#1}\endcsname{#2}%
+   \global\expandafter\let\csname stoch@model@\detokenize{#1}\expandafter\endcsname\csname stoch@model@\detokenize{#1}\endcsname}%
+  \xdef\stoch@current{\detokenize{#1}}}
+% \stoch@find{<Optionen>}: Name hinter model= suchen -> \stoch@name
+\edef\stoch@tmp{\detokenize{,model=}}
+\def\stoch@deffind#1{%
+  \def\stoch@find@##1#1##2,##3\@nil{\def\stoch@name{##2}}%
+  \def\stoch@find##1{%
+    \edef\hhgym@tmp{\noexpand\stoch@find@,\expandafter\stoch@zap\detokenize\expandafter{##1} \@empty#1,}%
+    \hhgym@tmp\@nil}}
+\def\stoch@zap#1 #2{#1\ifx#2\@empty\else\expandafter\stoch@zap\fi#2}
+\expandafter\stoch@deffind\expandafter{\stoch@tmp}
+\def\stoch@setspec{%
+  \stoch@find\stoch@opts
+  \ifx\stoch@name\@empty\let\stoch@name\stoch@current\fi
+  \let\stoch@spec\@empty
+  \ifx\stoch@name\@empty\else
+    \ifcsname stoch@model@\stoch@name\endcsname
+      \expandafter\let\expandafter\stoch@spec\csname stoch@model@\stoch@name\endcsname
+    \else
+      \PackageWarning{hhgym-stochastics}{Modell '\stoch@name' ist nicht angegeben (\string\stochModel)}%
+    \fi
+  \fi}
+
+%--------------------------------------------------------------------------
+% Aufruf
+%--------------------------------------------------------------------------
+% \stoch@prepare{<Befehl>}{<Optionen>}: \stoch@opts, \stoch@spec, Sprache (in einer Gruppe)
+\def\stoch@prepare#1#2{%
+  \stoch@freeze\hhgym@setlang
+  \protected@edef\stoch@opts{\ifcsname stoch@opt@stoch#1\endcsname\csname stoch@opt@stoch#1\endcsname,\fi#2}%
+  \stoch@setspec}
+\def\stoch@fields{%
+  spec=[==[\stoch@spec]==],opts=[==[\stoch@opts]==],language='\hhgym@lg',
+  format='\stoch@format',notation='\stoch@notation',complement='\stoch@complement',
+  \ifx\stoch@digits\@empty\else digits='\stoch@digits',\fi
+  \ifhhgym@solutions solutions=true,\fi}
+% \stoch@ask{<Lua-Funktion>}{<Befehl>}{<Optionen>}{<Felder>} -> \hhgym@result
+\def\stoch@ask#1#2#3#4{%
+  \begingroup\stoch@prepare{#2}{#3}%
+  \hhgym@query{\stoch@textmodule}{#1({\stoch@fields\stoch@morefields#4})}\endgroup}
+\def\stoch@textmodule{hhgym-stochastics}      % Bibliotheken koennen den Rechenkern ersetzen
+\def\stoch@morefields{}
+\def\stoch@draw#1#2#3{%
+  \begingroup
+    \stoch@prepare{#2}{#3}%
+    \protected@edef\stoch@all{cmd='#1',version='\stoch@version',\stoch@fields}%
+  \expandafter\endgroup\expandafter\stoch@compute\expandafter{\stoch@all}}
+\def\stoch@compute#1{%
+  \begingroup
+    \def\stoch@all{#1}%
+    \edef\stoch@hash{\hhgym@mdfive\stoch@all}%
+    \hhgym@luacompute{\stoch@module}{run}{\detokenize{#1}}{\stoch@hash}{\stoch@prefix}{\ifstoch@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {hhgym-stochastics: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+\def\stoch@module{hhgym-stochastics}
+\def\stoch@prefix{\jobname-stoch}
+\def\stoch@picture#1{%
+  \ifx\tikz@inside@picture\@undefined
+    \begin{tikzpicture}[baseline=(current bounding box.center)]#1\end{tikzpicture}%
+  \else#1\fi}
+\AddToHook{env/tikzpicture/begin}{\def\tikz@inside@picture{}}
+\def\stochM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
+\def\stochL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}
+\def\stochC#1#2#3#4#5#6{\pgfpathcurveto{\pgfpointxy{#1}{#2}}{\pgfpointxy{#3}{#4}}{\pgfpointxy{#5}{#6}}}
+\def\stochZ{\pgfpathclose}
+\newenvironment{stochinvisible}{\pgfsys@begininvisiblescope}{\pgfsys@endinvisiblescope}   % reveal
+\def\stochPath#1#2{\path[#1]\pgfextra{#2};}
+
+%--------------------------------------------------------------------------
+% Bilder
+%--------------------------------------------------------------------------
+\newcommand\stochTree[1][]{\stoch@picture{\stoch@draw{tree}{Tree}{#1}}}
+\newcommand\stochTable[1][]{\stoch@picture{\stoch@draw{table}{Table}{#1}}}
+\newcommand\stochSquare[1][]{\stoch@picture{\stoch@draw{square}{Square}{#1}}}
+\newcommand\stochDoubleTree[1][]{\stoch@picture{\stoch@draw{double}{DoubleTree}{#1}}}
+% Mehrere Darstellungen nebeneinander: \stochOverview[<Optionen>]{tree,table,reversed}
+\newcommand\stochOverview[2][]{%
+  \begingroup\leavevmode
+  \let\stoch@sep\@empty
+  \edef\stoch@tmp{\zap@space#2 \@empty}%
+  \@for\stoch@part:=\stoch@tmp\do{%
+    \stoch@sep\def\stoch@sep{\hspace{1em plus 1fil}}%
+    \@ifundefined{stoch@part@\stoch@part}{%
+      \PackageWarning{hhgym-stochastics}{Teil '\stoch@part' unbekannt (tree, reversed, table, square, double)}}%
+      {\csname stoch@part@\stoch@part\endcsname{#1}}}%
+  \endgroup}
+\def\stoch@part@tree#1{\stochTree[#1]}
+\def\stoch@part@reversed#1{\stochTree[#1,reversed,grow=left]}
+\def\stoch@part@table#1{\stochTable[#1]}
+\def\stoch@part@square#1{\stochSquare[#1]}
+\def\stoch@part@double#1{\stochDoubleTree[#1]}
+
+%--------------------------------------------------------------------------
+% Text
+%--------------------------------------------------------------------------
+\newcommand\stochValue[2][]{\begingroup
+  \stoch@ask{value}{Value}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochRawValue[2][]{\begingroup
+  \stoch@ask{value}{RawValue}{#1}{raw=true,expr=[==[#2]==]}\hhgym@result\endgroup}
+% speichert die Dezimalzahl: \stochStoreValue[<Optionen>]{\makro}{P(A|B)}
+\newcommand\stochStoreValue[3][]{%
+  \stoch@ask{value}{StoreValue}{#1}{raw=true,expr=[==[#3]==]}\let#2\hhgym@result}
+\newcommand\stochFormula[2][]{\begingroup
+  \stoch@ask{formula}{Formula}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochIndependence[3][]{\begingroup
+  \stoch@ask{independence}{Independence}{#1}{text=true,left=[==[#2]==],right=[==[#3]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochIfIndependent[3][]{\begingroup
+  \stoch@ask{independence}{IfIndependent}{#1}{left=[==[#2]==],right=[==[#3]==]}%
+  \edef\hhgym@tmp{\endgroup\ifnum\hhgym@result=1 \noexpand\@firstoftwo\else\noexpand\@secondoftwo\fi}\hhgym@tmp}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzstochasticslibrary[1]{%
+  \edef\stoch@tmp{#1}%
+  \@for\stoch@lib:=\stoch@tmp\do{%
+    \edef\stoch@lib{\expandafter\stoch@trim\stoch@lib\@nil}%
+    \ifx\stoch@lib\@empty\else
+      \@ifundefined{stoch@lib@\stoch@lib @loaded}{%
+        \expandafter\gdef\csname stoch@lib@\stoch@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{hhgymstochasticslibrary\stoch@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzstochasticslibrary
+\def\stoch@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\stoch@liblist\@empty\else
+  \expandafter\usetikzstochasticslibrary\expandafter{\stoch@liblist}
+\fi
+
+\endinput

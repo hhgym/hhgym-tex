@@ -1,0 +1,34 @@
+%% hhgymdescriptivelibraryworksheet.code.tex -- Bibliothek worksheet von
+%% hhgym-descriptive: Wuerfelgebaeude, Zuordnungsblaetter, leere Vorlagen.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\tdg@loadlua{worksheet}
+\tikzset{
+  dg plan cell/.style={line width=0.5pt},
+  dg plan number/.style={font=\normalsize},
+  dg blank frame/.style={line width=0.4pt},
+  dg blank title/.style={font=\normalsize, inner xsep=0pt, inner ysep=4pt},
+  dg scale bar/.style={line width=0.3pt},
+}
+\newcommand\dgNameLine{Name: \underline{\hspace{4cm}}}
+\tdg@libcmd\dgPlanNumbers{plannumbers}{1}
+% \dgWorksheet[Optionen]{multiview|isometric|cabinet|perspective|cotated|grid}
+\newcommand\tdg@blank[2][]{\tdg@add{blank}{#1}{\tdg@arg{#2}}}
+\newcommand\dgWorksheet[2][]{\begin{dgscene}[projection=none]\tdg@blank[#1]{#2}\end{dgscene}}
+% Zuordnungsblatt
+\newenvironment{dgmatchrow}{\par\noindent\centering}{\par}
+\newcommand\dgMatchItem[2]{\hspace*{0.6em plus 1fil}%
+  \begin{tabular}[b]{@{}c@{}}#2\\[2pt]\dgMatchLabel{#1}\end{tabular}\hspace*{0.6em plus 1fil}\allowbreak}
+\newcommand\dgMatchLabel[1]{(#1)}
+\newcommand\dgMatchSolution[1]{\par\noindent{\color{red!70!black}#1\par}}
+\newcommand\dgMatching[2][]{\begingroup
+  \ifluatex
+    \directlua{hhgym_match = tdg.matching([==[\detokenize{#1}]==],[==[\detokenize{#2}]==],
+      \ifhhgym@solutions true\else false\fi)
+      token.set_macro(hhgym_cct, 'tdg@match', hhgym_match, 'global')}%
+  \else
+    \hhgym@luacall{hhgym-descriptive-pdf}{matching([==[\detokenize{#1}]==],[==[\detokenize{#2}]==],
+      \ifhhgym@solutions true\else false\fi)}%
+    \global\let\tdg@match\hhgym@result
+  \fi
+  \tdg@match\endgroup}
+\endinput

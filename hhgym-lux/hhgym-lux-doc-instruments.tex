@@ -1,0 +1,304 @@
+% Bibliothek instruments (deutsch und englisch)
+%======================================================================
+\section{\de{Bibliothek \texttt{instruments}: optische Instrumente}\en{Library \texttt{instruments}: optical instruments}}\label{sec:instruments}
+\de{Jeder Befehl stellt ein ganzes Instrument aus den Bauteilen des Kerns auf
+und schickt die passenden Strahlen hindurch. Die Teile heißen nach dem
+Instrument, etwa \texttt{T-objective} und \texttt{T-eyepiece}; ihre Punkte
+(\texttt{T-objective-F'}) und Werte lassen sich weiter benutzen. Das Argument
+ist die Stelle der ersten Linse oder des Hauptspiegels.}
+\en{Every command sets up a whole instrument from the components of the core and
+sends suitable rays through it. The parts are named after the instrument, for
+example \texttt{T-objective} and \texttt{T-eyepiece}; their points
+(\texttt{T-objective-F'}) and values can be used further. The argument is the
+position of the first lens or of the primary mirror.}
+\begin{tkzltxexample}[]
+\usepackage[instruments]{hhgym-lux}
+\end{tkzltxexample}
+
+\hhgymMacroSection{luxLoupe}
+\begin{NewMacroBox}{luxLoupe}{\oarg{\de{Optionen}\en{options}}\marg{\de{Linse}\en{lens}}}
+\de{Lupe mit Gegenstand und Auge. Steht der Gegenstand in der Brennebene,
+treten die Strahlen parallel aus; näher an der Linse entsteht ein virtuelles
+Bild.}
+\en{Magnifying glass with object and eye. With the object in the focal plane the
+rays emerge parallel; closer to the lens a virtual image appears.}
+\begin{hhgymTable}
+\OptHead
+\TOline{f}{2.5}{\de{Brennweite}\en{focal length}}
+\TOline{g}{f}{\de{Gegenstandsweite}\en{object distance}}
+\TOline{object height}{0.8}{\de{Gegenstandsgröße}\en{object height}}
+\TOline{height}{3}{\de{Durchmesser der Linse}\en{diameter of the lens}}
+\TOline{near point}{25}{\de{deutliche Sehweite $s_0$}\en{near point distance $s_0$}}
+\TOline{eye distance}{1.8}{\de{Abstand des Auges von der Linse}\en{distance of the eye from the lens}}
+\TOline{eye}{true}{\de{Auge zeichnen}\en{draw the eye}}
+\TOline{\dots}{}{\texttt{rays}, \texttt{principal rays}, \texttt{bundle}, \texttt{fill}, \texttt{length} \de{wie bei}\en{as for} \cs{luxImage}}
+\end{hhgymTable}
+\de{Werte:}\en{Values:} \texttt{magnification}, \texttt{f}, \texttt{g}, \texttt{b}.
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-3}{3}]
+  \luxLoupe[name=P]{0}
+  \node at (0,-1.9) {$\Gamma=\luxValue{P}{magnification}$};
+\end{luxscene}\qquad
+\begin{luxscene}[axis={-4.7}{3}]
+  \luxLoupe[name=P, g=1.6]{0}
+  \node at (0,-1.9) {$\Gamma=\luxValue{P}{magnification}$};
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxMicroscope}
+\begin{NewMacroBox}{luxMicroscope}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objektiv}\en{objective}}}
+\de{Mikroskop: Das Objektiv entwirft ein vergrößertes reelles Zwischenbild, das
+man durch das Okular wie mit einer Lupe betrachtet.}
+\en{Microscope: the objective forms a magnified real intermediate image, which
+is viewed through the eyepiece as with a magnifying glass.}
+\begin{hhgymTable}
+\OptHead
+\TOline{f1, f2}{1, 1.6}{\de{Brennweiten von Objektiv und Okular}\en{focal lengths of objective and eyepiece}}
+\TOline{tube}{3.5}{\de{Tubuslänge: von der Brennebene des Objektivs bis zum Zwischenbild}\en{tube length: from the focal plane of the objective to the intermediate image}}
+\TOline{final}{infinity}{\de{Abstand des virtuellen Endbilds vom Okular}\en{distance of the final virtual image from the eyepiece}}
+\TOline{object height}{0.3}{\de{Gegenstandsgröße}\en{object height}}
+\TOline{height}{1.2}{\de{Durchmesser des Objektivs}\en{diameter of the objective}}
+\TOline{near point, eye}{25, true}{\de{wie bei}\en{as for} \cs{luxLoupe}}
+\TOline{\dots}{}{\texttt{bundle} (3), \texttt{fill}, \texttt{principal rays}, \dots{} \de{wie bei}\en{as for} \cs{luxImage}}
+\end{hhgymTable}
+\de{Werte:}\en{Values:} \texttt{magnification}, \texttt{objective scale},
+\texttt{eyepiece magnification}, \texttt{g}, \texttt{length}, \texttt{exit pupil}.
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-2}{9}]
+  \luxMicroscope[name=M, fill]{0}
+  \node[right] at (9.2,0) {$\Gamma=\luxValue{M}{magnification}$};
+\end{luxscene}
+\end{tkzexample}
+\de{Mit \texttt{final} liegt das Endbild im Endlichen:}
+\en{With \texttt{final} the final image is at a finite distance:}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-2}{8.6}]
+  \luxMicroscope[tube=3, final=6, object height=0.2]{0}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxTelescope}
+\begin{NewMacroBox}{luxTelescope}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objektiv oder Hauptspiegel}\en{objective or primary mirror}}}
+\de{Fernrohr für Licht aus dem Unendlichen. Linsenfernrohre: \texttt{kepler}
+(Bild umgekehrt) und \texttt{galilei} (Bild aufrecht). Spiegelteleskope:
+\texttt{newton} mit ebenem und \texttt{cassegrain} mit hyperbolischem
+Fangspiegel; ihre Spiegel sind echte Flächen, an denen jeder Strahl gespiegelt
+wird.}
+\en{Telescope for light from infinity. Refractors: \texttt{kepler} (inverted
+image) and \texttt{galilei} (upright image). Reflectors: \texttt{newton} with a
+plane and \texttt{cassegrain} with a hyperbolic secondary; their mirrors are real
+surfaces at which every ray is reflected.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{kepler}{\texttt{kepler}, \texttt{galilei}, \texttt{newton}, \texttt{cassegrain}}
+\TOline{f1, f2}{5.5, 1.4}{\de{Brennweiten von Objektiv und Okular (Spiegel: 5 und 0.7)}\en{focal lengths of objective and eyepiece (reflectors: 5 and 0.7)}}
+\TOline{height}{1.8}{\de{Öffnung (Spiegel: 2.4)}\en{aperture (reflectors: 2.4)}}
+\TOline{field angle}{0}{\de{Winkel des einfallenden Lichts zur Achse in Grad, auch mehrere: \texttt{\{0,3\}}}\en{angle of the incoming light to the axis in degrees, also several: \texttt{\{0,3\}}}}
+\TOline{n}{3}{\de{Strahlen je Bündel (Spiegel: 8)}\en{rays per bundle (reflectors: 8)}}
+\TOline{fill, arrows}{false}{\de{Bündel füllen, Pfeile}\en{fill the bundles, arrows}}
+\TOline{lead}{1.6}{\de{Länge der Strahlen vor dem Fernrohr}\en{length of the rays in front of the telescope}}
+\TOline{eye}{true}{\de{Auge zeichnen}\en{draw the eye}}
+\TOline{tube}{true}{\de{Gehäuse der Spiegelteleskope}\en{housing of the reflectors}}
+\TOline{focus height}{\texttt{height}/2+0.5}{\de{Newton: Abstand des Brennpunkts von der Achse}\en{Newton: distance of the focal point from the axis}}
+\TOline{mirror distance}{0.72\,f1}{\de{Cassegrain: Abstand der beiden Spiegel}\en{Cassegrain: distance of the two mirrors}}
+\TOline{back focus}{0.9}{\de{Cassegrain: Brennpunkt hinter dem Hauptspiegel}\en{Cassegrain: focal point behind the primary mirror}}
+\end{hhgymTable}
+\de{Werte:}\en{Values:} \texttt{magnification}, \texttt{f}
+\de{(Gesamtbrennweite des Objektivs)}\en{(total focal length of the objective)},
+\texttt{length}, \texttt{exit pupil}, \texttt{orientation}.
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-1.7}{9}]
+  \luxTelescope[name=K, field angle={0,3}]{0}
+  \node[below] at (3.5,-1) {$\Gamma=\luxValue{K}{magnification}$,
+    \luxValue{K}{orientation}};
+\end{luxscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-1.7}{6}]
+  \luxTelescope[name=G, type=galilei, field angle=2, fill]{0}
+  \node[below] at (3,-1) {$\Gamma=\luxValue{G}{magnification}$,
+    \luxValue{G}{orientation}};
+\end{luxscene}
+\end{tkzexample}
+\de{Beim Newton-Teleskop hält der Fangspiegel die mittleren Strahlen ab; beim
+Cassegrain-Teleskop verlängert er die Brennweite:}
+\en{In the Newtonian telescope the secondary blocks the central rays; in the
+Cassegrain telescope it extends the focal length:}
+\begin{tkzexample}[]
+\begin{luxscene}[scale=0.85]
+  \luxTelescope[type=newton]{0}
+\end{luxscene}\quad
+\begin{luxscene}[scale=0.85]
+  \luxTelescope[name=C, type=cassegrain]{0}
+  \node[below] at (-2,-1.5) {$f=\luxValue{C}{f}$};
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxEye}
+\begin{NewMacroBox}{luxEye}{\oarg{\de{Optionen}\en{options}}\marg{\de{Augenlinse}\en{eye lens}}}
+\de{Auge im Schnitt mit Strahlen bis zur Netzhaut, auf Wunsch mit passender
+Brille. Das kurzsichtige Auge ist zu lang, das weitsichtige zu kurz. Hornhaut
+und Linse sind zu einer idealen Linse zusammengefasst.}
+\en{Section of an eye with rays up to the retina, on request with matching
+glasses. The short-sighted eye is too long, the long-sighted one too short.
+Cornea and lens are combined into one ideal lens.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{normal}{\texttt{normal}, \texttt{myopic} \de{(kurzsichtig)}\en{(short-sighted)}, \texttt{hyperopic} \de{(weitsichtig)}\en{(long-sighted)}, \texttt{presbyopic} \de{(alterssichtig: kein Nahsehen)}\en{(no near vision)}}
+\TOline{r}{1.2}{\de{Radius des Augapfels}\en{radius of the eyeball}}
+\TOline{object}{infinity}{\de{Gegenstandsweite}\en{object distance}}
+\TOline{accommodation}{true}{\de{Linse auf nahe Gegenstände einstellen}\en{adjust the lens to near objects}}
+\TOline{glasses}{false}{\de{berechnete Brille davorsetzen}\en{add the computed glasses}}
+\TOline{glasses distance}{0.9\,r}{\de{Abstand der Brille}\en{distance of the glasses}}
+\TOline{labels}{false}{\de{Teile beschriften}\en{label the parts}}
+\TOline{n, pupil}{3, 0.85\,r}{\de{Anzahl der Strahlen, Breite des Bündels}\en{number of rays, width of the bundle}}
+\TOline{rays, fill}{true, false}{\de{Strahlen zeichnen, Bündel füllen}\en{draw the rays, fill the bundle}}
+\end{hhgymTable}
+\de{Werte:}\en{Values:} \texttt{f}, \texttt{length}, \texttt{glasses f},
+\texttt{far point} \de{(negativ: hinter dem Auge)}\en{(negative: behind the eye)}.
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxEye[labels, r=1.5]{0}
+\end{luxscene}
+\end{tkzexample}
+\de{Kurz- und Weitsichtigkeit ohne und mit Brille:}
+\en{Short and long sight without and with glasses:}
+\begin{tkzexample}[]
+\begin{luxscene}[scale=0.8]
+  \luxEye[type=myopic]{0}
+  \luxEye[type=myopic, glasses]{7.5}
+  \luxEye[type=hyperopic]{(0,-3.2)}
+  \luxEye[type=hyperopic, glasses]{(7.5,-3.2)}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxCamera}
+\begin{NewMacroBox}{luxCamera}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objektiv}\en{lens}}}
+\de{Kamera, scharf gestellt auf den Gegenstand: Der Sensor steht in der
+Bildebene.}
+\en{Camera focused on the object: the sensor is in the image plane.}
+\begin{hhgymTable}
+\OptHead
+\TOline{f, g}{1.6, 6}{\de{Brennweite, Gegenstandsweite}\en{focal length, object distance}}
+\TOline{opening}{1.1}{\de{Durchmesser der Öffnung}\en{diameter of the aperture}}
+\TOline{sensor}{1.6}{\de{Sensorhöhe}\en{sensor height}}
+\TOline{object height}{1.4}{\de{Gegenstandsgröße}\en{object height}}
+\TOline{body}{true}{\de{Gehäuse zeichnen}\en{draw the body}}
+\TOline{\dots}{}{\texttt{bundle} (3), \texttt{fill}, \texttt{principal rays}, \dots{} \de{wie bei}\en{as for} \cs{luxImage}}
+\end{hhgymTable}
+\de{Werte:}\en{Values:} \texttt{f}, \texttt{g}, \texttt{b}, \texttt{scale},
+\texttt{f-number} \de{(Blendenzahl)}\en{}.
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-6.5}{2.8}]
+  \luxCamera[name=C, fill]{0}
+  \node[right] at (3,0) {$b=\luxValue{C}{b}$, $f/\luxValue{C}{f-number}$};
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxProjector}
+\begin{NewMacroBox}{luxProjector}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objektiv}\en{projection lens}}}
+\de{Projektor: Der Kondensor lenkt das Lampenlicht durch das Dia ins Objektiv,
+das Objektiv bildet das Dia auf den Schirm ab.}
+\en{Projector: the condenser directs the light of the lamp through the slide into
+the projection lens, which images the slide onto the screen.}
+\begin{hhgymTable}
+\OptHead
+\TOline{f, b}{1.5, 7}{\de{Brennweite des Objektivs, Abstand des Schirms}\en{focal length of the lens, distance of the screen}}
+\TOline{object height}{0.7}{\de{Höhe des Dias}\en{height of the slide}}
+\TOline{lamp}{1.5}{\de{Abstand der Lampe vom Kondensor}\en{distance of the lamp from the condenser}}
+\TOline{screen}{\de{automatisch}\en{automatic}}{\de{Höhe des Schirms}\en{height of the screen}}
+\TOline{n, fill}{5, true}{\de{Anzahl der Strahlen, Lichtbündel füllen}\en{number of rays, fill the light bundle}}
+\end{hhgymTable}
+\de{Werte:}\en{Values:} \texttt{f}, \texttt{g}, \texttt{b}, \texttt{scale}.
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-4.4}{7.5}]
+  \luxProjector{0}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxFiber}
+\begin{NewMacroBox}{luxFiber}{\oarg{\de{Optionen}\en{options}}\marg{\de{Eintritt}\en{entrance}}}
+\de{Lichtleiter mit Kern und Mantel, gerade oder mit einem Bogen. Strahlen
+innerhalb des Akzeptanzwinkels bleiben im geraden Kern.}
+\en{Optical fibre with core and cladding, straight or with one bend. Rays within
+the acceptance angle stay in the straight core.}
+\begin{hhgymTable}
+\OptHead
+\TOline{core, cladding}{1.5, 1.4}{\de{Stoffe oder Brechzahlen}\en{materials or refractive indices}}
+\TOline{angles}{15}{\de{Einfallswinkel der Strahlen, auch mehrere}\en{angles of incidence of the rays, also several}}
+\TOline{length}{7}{\de{Länge}\en{length}}
+\TOline{width}{0.7}{\de{Durchmesser des Kerns}\en{diameter of the core}}
+\TOline{cladding width}{0.3}{\de{Dicke des Mantels}\en{thickness of the cladding}}
+\TOline{bend}{0}{\de{Winkel des Bogens in Grad}\en{angle of the bend in degrees}}
+\TOline{bend radius}{3}{\de{Radius des Bogens}\en{radius of the bend}}
+\TOline{lead, end}{1.3, 1.3}{\de{Länge der Strahlen davor und danach}\en{length of the rays before and after}}
+\end{hhgymTable}
+\de{Werte:}\en{Values:} \texttt{acceptance angle}, \texttt{numerical aperture},
+\texttt{critical angle}.
+\end{NewMacroBox}
+\de{Der erste Strahl wird geführt, der zweite dringt in den Mantel ein:}
+\en{The first ray is guided, the second one enters the cladding:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxFiber[name=F, angles={20,-45}]{0}
+  \node[below] at (3.5,-0.8)
+    {$\alpha_{\max}=\luxValue{F}{acceptance angle}^\circ$};
+\end{luxscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{luxscene}[scale=0.8]
+  \luxFiber[angles={8,-15}, bend=60, length=9]{0}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxMagnifier}
+\begin{NewMacroBox}{luxMagnifier}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet den Inhalt (beliebige Ti\emph{k}Z-Befehle) und darüber eine
+Handlupe, in der er vergrößert erscheint. Das ist ein reiner Zeicheneffekt ohne
+Strahlen. Der Befehl steht in jeder \texttt{tikzpicture}; die Mitte ist eine
+gewöhnliche Koordinate ohne Klammern.}
+\en{Draws the content (any Ti\emph{k}Z commands) and above it a hand lens in which
+it appears magnified. This is a pure drawing effect without rays. The command
+works in every \texttt{tikzpicture}; the centre is an ordinary coordinate without
+parentheses.}
+\begin{hhgymTable}
+\OptHead
+\TOline{r}{1.2}{\de{Radius der Lupe}\en{radius of the lens}}
+\TOline{magnification}{2}{\de{Vergrößerung}\en{magnification}}
+\TOline{handle}{-45}{\de{Richtung des Griffs}\en{direction of the handle}}
+\TOline{handle length}{1.6}{\de{Länge des Griffs}\en{length of the handle}}
+\TOline{shadow}{true}{\de{Schatten der Lupe}\en{shadow of the lens}}
+\TOline{content}{true}{\de{Inhalt auch unvergrößert zeichnen}\en{also draw the content unmagnified}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \luxMagnifier[r=1.3]{2.8,1}{
+    \draw[step=0.25, black!25] (0,0) grid (6,1.5);
+    \draw[thick, blue] plot[domain=0:6, samples=90]
+      (\x, {0.75+0.5*sin(180*\x)});
+    \fill[red] (2.5,1.25) circle[radius=0.04]
+      node[below right, scale=0.4] {Maximum};}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{luxEyeSymbol}
+\begin{NewMacroBox}{luxEyeSymbol}{\oarg{\de{Optionen}\en{options}}\marg{\de{Pupille}\en{pupil}}}
+\de{Das Augensymbol der Instrumente. \texttt{angle} ist die Richtung, in der das
+ankommende Licht läuft (0), \texttt{size} die Größe (0.6).}
+\en{The eye symbol of the instruments. \texttt{angle} is the direction in which
+the arriving light travels (0), \texttt{size} the size (0.6).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxMirror[height=1.6, between={(-2,0)}{(0,2)}]{0}
+  \luxRay[from={(-2,0)}, to=0, arrows, length=1.6]
+  \luxEyeSymbol[angle=90]{(0,1.7)}
+\end{luxscene}
+\end{tkzexample}

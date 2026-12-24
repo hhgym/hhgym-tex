@@ -1,0 +1,49 @@
+%% hhgymsetslibraryinfinite.code.tex -- Unendliche Mengen
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Bilder: \setsHotel{<neue Gaeste>}  \setsEnumerate{<Menge oder Term>}
+%% \setsDiagonal{<Zahlen>}  \setsCantor{<Abbildung in die Potenzmenge>}
+%% Texte: \setsNth{<Menge>}{<Plaetze>}  \setsIndex{<Menge>}{<Element>}
+\usetikzsetslibrary{relations}\makeatletter
+\tikzset{
+  % Hotel
+  sets room/.style={draw=black!70, fill=black!3},
+  sets room number/.style={font=\scriptsize, text=black!70, inner sep=1.5pt},
+  sets guest/.style={rounded corners=2.5pt, minimum width=13pt, minimum height=13pt, inner sep=1pt,
+    font=\scriptsize\bfseries, text=white, fill=setsmany1},
+  sets guest head/.style={circle, inner sep=0pt, minimum size=7pt, fill=setsmany1},
+  sets guest bw/.style={draw=black, fill=white, text=black},
+  sets move/.style={draw=setsmany1, -{Stealth[length=4.5pt]}, shorten <=1pt, shorten >=1pt},
+  sets building/.style={font=\small, anchor=east, inner sep=4pt},
+  sets seat target/.style={font=\scriptsize, inner sep=1pt},
+  % Abzaehlen
+  sets cell/.style={inner sep=1pt},
+  sets skipped/.style={text=black!35},
+  sets step/.style={draw=setscolor, thick, -{Stealth[length=5pt]}},
+  sets position/.style={font=\scriptsize, text=red!75!black, inner sep=1pt},
+  sets pairing/.style={draw=setscolor, {Stealth[length=4pt]}-{Stealth[length=4pt]}, shorten <=1pt, shorten >=1pt},
+  sets dots/.style={text=black!60},
+  % Diagonalverfahren
+  sets digit/.style={inner sep=0pt},
+  sets diagonal/.style={circle, draw=setscolor, thick, fill=setscolor!20, inner sep=0pt, minimum size=14pt},
+  sets new digit/.style={inner sep=0pt, text=red!75!black, font=\bfseries\boldmath},
+  sets new row/.style={draw=black!60},
+}
+\def\sets@tmpa#1{\tikzset{
+  sets guest #1/.style={fill=setsmany#1},
+  sets move #1/.style={draw=setsmany#1}}}
+\@for\sets@tmp:=1,2,3,4,5,6,7\do{\expandafter\sets@tmpa\expandafter{\sets@tmp}}
+
+\def\sets@inf#1#2#3#4{%
+  \begingroup\hhgym@setlang\def\sets@scene{}\sets@fills=0\relax
+  \sets@picture{\sets@do{inf.#1}{#2}{#3}{#4'\hhgym@lg'}}\endgroup}
+\newcommand\setsHotel[2][]{\sets@inf{hotel}{setsHotel}{#1}{\sets@arg{#2}}}
+\newcommand\setsEnumerate[2][]{\sets@inf{enumerate}{setsEnumerate}{#1}{\sets@arg{#2}}}
+\newcommand\setsDiagonal[2][]{\sets@inf{diagonal}{setsDiagonal}{#1}{\sets@arg{#2}}}
+\newcommand\setsCantor[2][]{\sets@inf{cantor}{setsCantor}{#1}{\sets@arg{#2}}}
+
+% Texte: Optionen order, zero und start wie bei \setsEnumerate
+\def\sets@infquery#1{\begingroup\hhgym@setlang\sets@query{infinite.#1}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\setsNth[3][]{\sets@infquery{nth([==[#2]==],[==[#3]==],[==[#1]==],'\hhgym@lg')}}
+\newcommand\setsIndex[3][]{\sets@infquery{index([==[#2]==],[==[#3]==],[==[#1]==])}}
+\endinput

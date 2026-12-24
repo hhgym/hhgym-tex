@@ -1,0 +1,147 @@
+% Bibliothek atmosphere (deutsch und englisch)
+%======================================================================
+\section{\de{Bibliothek \texttt{atmosphere}: Licht in der Atmosphäre}\en{Library \texttt{atmosphere}: light in the atmosphere}}\label{sec:atmosphere}
+\begin{tkzltxexample}[]
+\usepackage[atmosphere]{hhgym-lux}
+\end{tkzltxexample}
+\de{Halos an Eiskristallen, Ringe an Wassertröpfchen, Streuung und das Licht der tief stehenden Sonne. Regenbogen und Luftspiegelung stehen in \texttt{phenomena}.}
+\en{Halos from ice crystals, rings from water droplets, scattering and the light of the low sun. Rainbow and mirage are part of \texttt{phenomena}.}
+
+\hhgymMacroSection{luxHalo}
+\begin{NewMacroBox}{luxHalo}{\oarg{\de{Optionen}\en{options}}\marg{\de{Sonne}\en{sun}}}
+\de{Der Himmel um die Sonne. Abstände von der Sonne sind winkeltreu; jeder Bogen folgt aus der Brechung in Eiskristallen passender Lage.}
+\en{The sky around the sun. Distances from the sun are true angles; every arc follows from the refraction in ice crystals of suitable orientation.}
+\begin{hhgymTable}
+\OptHead
+\TOline{sun}{22}{\de{Sonnenhöhe in Grad}\en{altitude of the sun in degrees}}
+\TOline{show}{\de{Auswahl}\en{selection}}{\texttt{22}, \texttt{46}, \texttt{parhelia}, \texttt{parhelic circle}, \texttt{tangent}, \texttt{zenith}, \texttt{horizon}, \texttt{pillar}}
+\TOline{field, down}{52, auto}{\de{Ausschnitt nach oben und zur Seite, nach unten (Grad)}\en{section upwards and sideways, downwards (degrees)}}
+\TOline{size}{8}{\de{Breite in cm}\en{width in cm}}
+\TOline{labels, sky, horizon}{true}{\de{Namen, Himmel, Boden}\en{names, sky, ground}}
+\TOline{wavelengths}{\de{vier}\en{four}}{\de{gezeichnete Farben, Vorgabe \texttt{\{650,590,540,460\}}}\en{colours drawn, default \texttt{\{650,590,540,460\}}}}
+\TOline{sun size}{0.22}{\de{Radius der Sonne}\en{radius of the sun}}
+\end{hhgymTable}
+\de{Werte in Grad: \texttt{22}, \texttt{46} (Radien), \texttt{parhelia} (Azimut der Nebensonnen), \texttt{parhelia distance}, \texttt{zenith}, \texttt{horizon} (Höhe der Bögen). Zirkumzenitalbogen nur bei Sonnenhöhen unter $32^\circ$, Zirkumhorizontalbogen über $58^\circ$.}
+\en{Values in degrees: \texttt{22}, \texttt{46} (radii), \texttt{parhelia} (azimuth of the sundogs), \texttt{parhelia distance}, \texttt{zenith}, \texttt{horizon} (altitude of the arcs). Circumzenithal arc only for altitudes of the sun below $32^\circ$, circumhorizontal arc above $58^\circ$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxHalo[sun=22]{0}
+\end{luxscene}
+\end{tkzexample}
+\de{Bei hoher Sonne schließt sich der Berührungsbogen zum umschriebenen Halo:}
+\en{With a high sun the tangent arc closes to form the circumscribed halo:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxHalo[sun=65, field=60, down=60, size=7,
+    show={22,46,horizon,tangent,parhelic circle}]{0}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxIceCrystal}
+\begin{NewMacroBox}{luxIceCrystal}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}}
+\de{Der Strahl durch einen Eiskristall.}\en{The ray through an ice crystal.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{hexagon}{\de{\texttt{hexagon} (Prisma von $60^\circ$, $22^\circ$-Halo) oder \texttt{plate} ($90^\circ$, $46^\circ$-Halo, Zirkumzenitalbogen)}\en{\texttt{hexagon} ($60^\circ$ prism, $22^\circ$ halo) or \texttt{plate} ($90^\circ$, $46^\circ$ halo, circumzenithal arc)}}
+\TOline{incidence}{\de{kleinste Ablenkung}\en{minimum deviation}}{\de{Einfallswinkel}\en{angle of incidence}}
+\TOline{white, wavelength}{false, 550nm}{\de{weißes Licht, Wellenlänge}\en{white light, wavelength}}
+\TOline{entry, rotation}{0.5, 0}{\de{Eintrittsstelle auf der Fläche (0 bis 1), Drehung}\en{point of entry on the face (0 to 1), rotation}}
+\TOline{normals, labels}{false, true}{\de{Lote, Ablenkwinkel}\en{normals, angle of deviation}}
+\TOline{size, lead, length}{1.5, 1.8, 2.5}{\de{Maße in cm}\en{dimensions in cm}}
+\end{hhgymTable}
+\de{Werte: \texttt{deviation}, \texttt{minimum deviation}, \texttt{n}.}
+\en{Values: \texttt{deviation}, \texttt{minimum deviation}, \texttt{n}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxIceCrystal[normals]{0}
+  \luxIceCrystal[type=plate, white]{(7.5,0.5)}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxGlory}
+\begin{NewMacroBox}{luxGlory}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}}
+\de{Ringe an gleich großen Wassertröpfchen, gerechnet nach Mie und über die Sonnenscheibe gemittelt.}
+\en{Rings from water droplets of equal size, computed with Mie theory and averaged over the disc of the sun.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{glory}{\de{\texttt{glory} (um den eigenen Schatten), \texttt{corona} (um Sonne oder Mond), \texttt{fogbow} (Nebelbogen)}\en{\texttt{glory} (around your own shadow), \texttt{corona} (around sun or moon), \texttt{fogbow}}}
+\TOline{r, spread}{10um / 8um, 8}{\de{Tröpfchenradius (höchstens 40um), Streuung in Prozent}\en{radius of the droplets (at most 40um), spread in per cent}}
+\TOline{field}{5 / 6 / 48}{\de{Radius des Bildes in Grad}\en{radius of the picture in degrees}}
+\TOline{size, scale}{5, true}{\de{Durchmesser in cm, Winkelskala}\en{diameter in cm, scale of angles}}
+\TOline{exposure, background, gray}{1, auto, false}{\de{Belichtung, Helligkeit des Nebels, grau}\en{exposure, brightness of the fog, grey}}
+\end{hhgymTable}
+\de{Wert \texttt{red ring}: Radius des ersten roten Rings in Grad.}
+\en{Value \texttt{red ring}: radius of the first red ring in degrees.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxGlory[size=4]{0}
+  \luxGlory[type=corona, size=4]{5}
+  \luxGlory[type=fogbow, size=4]{10}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxScattering}
+\begin{NewMacroBox}{luxScattering}{\oarg{\de{Optionen}\en{options}}\marg{\de{Teilchen}\en{particle}}}
+\de{Streudiagramm: Wie viel Licht geht in welche Richtung?}\en{Scattering diagram: how much light goes in which direction?}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{rayleigh}{\de{\texttt{rayleigh} (kleine Teilchen) oder \texttt{mie}}\en{\texttt{rayleigh} (small particles) or \texttt{mie}}}
+\TOline{r, x, n}{\de{0.3um, ---, Wasser}\en{0.3um, ---, water}}{\de{Radius oder $x=2\pi r/\lambda$, Brechzahl}\en{radius or $x=2\pi r/\lambda$, refractive index}}
+\TOline{show}{total}{\de{\texttt{total}, \texttt{perpendicular}, \texttt{parallel} (Schwingung zur Streuebene)}\en{\texttt{total}, \texttt{perpendicular}, \texttt{parallel} (oscillation relative to the scattering plane)}}
+\TOline{log, decades}{\de{bei \texttt{mie}, 4}\en{for \texttt{mie}, 4}}{\de{logarithmische Skala, Zehnerpotenzen}\en{logarithmic scale, powers of ten}}
+\TOline{size, grid, labels}{5, true, true}{\de{Durchmesser, Gitter, Winkel}\en{diameter, grid, angles}}
+\end{hhgymTable}
+\de{Werte: \texttt{x}, \texttt{efficiency} (Streuquerschnitt durch Fläche), \texttt{forward ratio}.}
+\en{Values: \texttt{x}, \texttt{efficiency} (scattering cross section over area), \texttt{forward ratio}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}[scale=0.9]
+  \luxScattering[show={total,perpendicular,parallel}]{0}
+  \luxScattering[type=mie, r=0.4um]{8.4}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxSunset}
+\begin{NewMacroBox}{luxSunset}{\oarg{\de{Optionen}\en{options}}\marg{\de{Beobachter}\en{observer}}}
+\de{Der Weg des Sonnenlichts durch die Luft und seine Farbe. Die Lufthülle ist in der Skizze stark überhöht; Luftmasse und Farben sind gerechnet.}
+\en{The path of the sunlight through the air and its colour. In the sketch the atmosphere is far too thick; air mass and colours are computed.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angles}{90,30,10,0}{\de{Sonnenhöhen}\en{altitudes of the sun}}
+\TOline{haze}{0.1}{\de{Trübung durch Dunst (optische Dicke bei 550\,nm)}\en{turbidity due to haze (optical depth at 550\,nm)}}
+\TOline{show}{\de{beides}\en{both}}{\texttt{sketch}, \texttt{colors}}
+\TOline{width, size, height}{9, 9, 1.1}{\de{Breite, Erdradius, Dicke der Luftschicht in cm}\en{width, radius of the earth, thickness of the air in cm}}
+\end{hhgymTable}
+\de{Werte: \texttt{airmass 10}, \texttt{light 10} (Prozent der Helligkeit), \texttt{transmission 10 450} (Prozent bei 450\,nm). Ohne Bild: \cs{luxCalc} mit \texttt{air mass} (\texttt{sun=10}) und \texttt{rayleigh ratio} (\texttt{l1=450, l2=650}).}
+\en{Values: \texttt{airmass 10}, \texttt{light 10} (per cent of the brightness), \texttt{transmission 10 450} (per cent at 450\,nm). Without a picture: \cs{luxCalc} with \texttt{air mass} (\texttt{sun=10}) and \texttt{rayleigh ratio} (\texttt{l1=450, l2=650}).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxSunset{0}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxSkyPolarization}
+\begin{NewMacroBox}{luxSkyPolarization}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zenit}\en{zenith}}}
+\de{Polarisation des blauen Himmels: der ganze Himmel mit dem Zenit in der Mitte, Norden oben, Osten links. Die Striche zeigen Richtung und Stärke, am stärksten $90^\circ$ von der Sonne entfernt.}
+\en{Polarisation of the blue sky: the whole sky with the zenith in the centre, north at the top, east on the left. The lines show direction and strength, strongest $90^\circ$ away from the sun.}
+\begin{hhgymTable}
+\OptHead
+\TOline{sun, azimuth}{20, 180}{\de{Höhe und Azimut der Sonne}\en{altitude and azimuth of the sun}}
+\TOline{maximum}{80}{\de{größter Polarisationsgrad in Prozent}\en{largest degree of polarisation in per cent}}
+\TOline{show}{\de{beides}\en{both}}{\texttt{degree}, \texttt{lines}}
+\TOline{step, length}{15, 0.5}{\de{Abstand der Striche in Grad, größte Länge}\en{distance of the lines in degrees, largest length}}
+\TOline{size, labels}{6, true}{\de{Durchmesser, Himmelsrichtungen}\en{diameter, directions}}
+\end{hhgymTable}
+\de{Werte in Prozent: \texttt{zenith}, \texttt{angle 60} (in diesem Abstand von der Sonne).}
+\en{Values in per cent: \texttt{zenith}, \texttt{angle 60} (at this distance from the sun).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxSkyPolarization[sun=20, size=5.4]{0}
+  \luxSkyPolarization[sun=60, azimuth=220, size=5.4]{7.5}
+\end{luxscene}
+\end{tkzexample}

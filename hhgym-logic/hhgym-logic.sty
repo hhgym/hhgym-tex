@@ -1,0 +1,268 @@
+%% hhgym-logic.sty -- Aussagenlogik: Wahrheitstabellen, Terme, Karnaugh-Tafeln
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Kern: \logicTruthTable \logicStoreTable \logicFormula \logicSimplify \logicNormalForm
+%% \logicOverview \logicValue \logicRawValue \logicClassify \logicCounterexample
+%% \logicIfEquivalent \logicIfFollows \logicIfTautology \logicIfContradiction
+%% \logicIfSatisfiable. Bibliotheken: karnaugh (\logicKarnaugh \logicPrimeTable
+%% \logicCoverTable), gates (\logicCircuit \logicHalfAdder \logicFullAdder \logicGate),
+%% proofs (\logicSteps \logicTableau \logicResolution \logicResolutionTree \logicProof),
+%% diagrams (\logicSyntaxTree \logicDecisionTree \logicDecisionDiagram),
+%% predicates (\logicMatrix \logicNegation \logicPredicate \logicIfHolds
+%% \logicIfValid \logicCountermodel), sentences (\logicSentence \logicStatements
+%% \logicMathProof), worksheet (\logicTask \logicSolution \logicSheet \logicMatch
+%% \logicRandom \logicgap) und animation (\logicFrames \logicAnimate \logicSlides
+%% \logicStep).
+%% Die Rechnung erledigen hhgym-logic.lua, hhgym-base-expr.lua und hhgym-base-logic.lua
+%% (Bilder mit Cache \jobname-logic<n>.tex, siehe hhgym-base).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-logic}[2026/12/23 v0.8 Aussagenlogik mit TikZ]
+\RequirePackage{tikz}
+\RequirePackage{hhgym-base}[2026/12/23]
+\RequirePackage{amsmath}  % \text in Ausdruecken
+\hhgym@useluacall
+\def\logic@version{0.8}
+\def\logic@liblist{}
+\DeclareOption*{\edef\logic@liblist{\logic@liblist,\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{logic1}{RGB}{0,114,178}
+\definecolor{logic2}{RGB}{213,94,0}
+\definecolor{logic3}{RGB}{0,140,100}
+\definecolor{logic4}{RGB}{190,90,150}
+\definecolor{logic5}{RGB}{200,140,0}
+\definecolor{logic6}{RGB}{60,160,220}
+\definecolor{logic7}{RGB}{40,40,40}
+\colorlet{logicsolutioncolor}{red!75!black}
+\tikzset{
+  logic highlight/.style={fill=yellow!80!orange, fill opacity=0.35, rounded corners=1.5pt},
+  logic highlight row/.style={},
+  logic highlight column/.style={},
+}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \logicset{<Befehl ohne \>={<Optionen>}, symbols=..., notation=...}
+%--------------------------------------------------------------------------
+\newif\iflogic@cache \logic@cachetrue
+\newif\iflogic@implicit
+\def\logic@symbols{auto}
+\def\logic@notation{}
+\def\logic@setnotation{overline}   % bei Mengenzeichen
+\def\logic@prefix{logic}           % hhgym-sets setzt fuer seine Befehle sets ein
+\pgfqkeys{/logic}{
+  cache/.is if=logic@cache,
+  implicit/.is if=logic@implicit, implicit/.default=true,
+  notation/.code={\edef\logic@notation{#1}},
+  symbols/.code={\logic@save\logic@symbols{#1}},
+  .unknown/.code={%
+    \expandafter\logic@save\csname logic@opt@\pgfkeyscurrentname\endcsname{#1}},
+}
+\def\logic@save#1#2{%
+  \begingroup\hhgym@freeze\protected@edef\hhgym@tmp{#2}%
+  \edef\hhgym@tmp{\endgroup\def\noexpand#1{\unexpanded\expandafter{\hhgym@tmp}}}\hhgym@tmp}
+\newcommand\logicset[1]{\pgfqkeys{/logic}{#1}}
+
+%--------------------------------------------------------------------------
+% Aufruf: \logic@ask{<Lua-Funktion>}{<Befehl ohne Anfang>}{<Optionen>}{<Felder>}
+%--------------------------------------------------------------------------
+% Vorgaben des Befehls stehen vor den eigenen Optionen
+\def\logic@fields#1#2{%
+  opts=[==[\ifcsname\logic@prefix @opt@\logic@prefix#1\endcsname
+    \csname\logic@prefix @opt@\logic@prefix#1\endcsname,\fi#2]==],
+  prefix='\logic@prefix',setnotation='\logic@setnotation',symbols=[==[\logic@symbols]==],
+  \ifx\logic@notation\@empty\else notation='\logic@notation',\fi
+  \iflogic@implicit implicit=true,\fi
+  \ifhhgym@solutions solutions=true,\fi
+  \ifx\logic@upto\@empty\else upto=\logic@upto,\fi
+  \iflogic@quiet quiet=true,\fi}
+\let\logic@upto\@empty           % Zahl der gezeigten Schritte (Bibliothek animation)
+\newcount\logic@stepcount
+\newcommand\logicsteps[1]{\ifnum#1>\logic@stepcount\global\logic@stepcount=#1\relax\fi}
+\newif\iflogic@quiet
+\def\logic@ask#1#2#3#4{\hhgym@query{hhgym-logic}{#1({\logic@fields{#2}{#3}#4})}}
+\def\logic@haspackages{%
+  \ifcsname toprule\endcsname booktabs=true,\fi
+  \ifcsname longtable\endcsname longtable=true,\fi
+  \ifcsname tblr\endcsname tabularray=true,\fi}
+
+% Bausteine der Ergebnisse, zum Umdefinieren
+\newcommand\logictruth[1]{#1}
+\newcommand\logicresult[1]{\mathbf{#1}}
+\newcommand\logicgapvalue[1]{\textcolor{logicsolutioncolor}{#1}}   % \logicTruthTable[gaps]
+\newcommand\logicterm[2]{\textcolor{logic#1}{#2}}
+\newcommand\logicnone{\hhgym@setlang\def\hhgym@tmp{de}%
+  \ifx\hhgym@lg\hhgym@tmp kein Gegenbeispiel\else no counterexample\fi}
+
+%--------------------------------------------------------------------------
+% Wahrheitstabelle
+%--------------------------------------------------------------------------
+\newcommand\logicTruthTable[2][]{\begingroup\logic@table{#1}{#2}\endgroup}
+\newcount\logic@tables
+\def\logic@table#1#2{%
+  \logic@ask{table}{TruthTable}{#1}{\logic@haspackages expr=[==[#2]==]}%
+  \global\advance\logic@tables1\relax
+  \edef\logic@id{logic-\the\logic@tables-}%
+  \hhgym@result}
+% \logicStoreTable[<Optionen>]{\befehl}{<Ausdruecke>}: nur die Zeilen
+\newcommand\logicStoreTable[3][]{%
+  \logic@ask{rows}{StoreTable}{#1}{expr=[==[#3]==]}%
+  \edef#2{\unexpanded\expandafter{\hhgym@result}}}
+% Marken fuer hervorgehobene Zeilen und Spalten (zwei Laeufe noetig)
+\newcommand\logicmark[1]{\tikz[remember picture, overlay, baseline=0pt]\coordinate (\logic@id#1) at (0,0);}
+\newcommand\logicmarks[1]{\begin{tikzpicture}[remember picture, overlay, baseline=0pt]#1\end{tikzpicture}}
+% {row|column}{links}{rechts}{erste Zeile}{letzte Zeile}
+\newcommand\logicdrawmark[5]{%
+  \path[logic highlight, logic highlight #1]
+    ([xshift=-3pt, yshift=0.72\baselineskip]\logic@id#2 |- \logic@id#4) rectangle
+    ([xshift=3pt, yshift=-0.28\baselineskip]\logic@id#3 |- \logic@id#5);}
+
+%--------------------------------------------------------------------------
+% Terme
+%--------------------------------------------------------------------------
+\def\logic@formula#1#2#3#4{%
+  \hhgym@setlang
+  \logic@ask{formula}{#2}{#3}{what='#1',language='\hhgym@lg',expr=[==[#4]==]}\ensuremath{\hhgym@result}}
+\newcommand\logicSimplify[2][]{\begingroup\logic@formula{simple}{Simplify}{#1}{#2}\endgroup}
+\newcommand\logicNormalForm[2][]{\begingroup\logic@formula{canonical}{NormalForm}{#1}{#2}\endgroup}
+% Bausteine der Umwandlung (\logicNormalForm[steps], \logicSimplify[steps]), zum Umdefinieren
+\newcommand\logiclaw[1]{\text{\small\textcolor{black!60}{#1}}}
+\newcommand\logicequiv{\equiv}
+\newcommand\logicequal{=}
+\newcommand\logicnotequiv{\textcolor{red!80!black}{\not\equiv}}
+\newcommand\logicnotequal{\textcolor{red!80!black}{\neq}}
+\newcommand\logicwrong[1]{\textcolor{red!80!black}{#1}}
+\newcommand\logicstepsep{2pt}
+\newcommand\logicFormula[2][]{\begingroup\logic@formula{plain}{Formula}{#1}{#2}\endgroup}
+
+%--------------------------------------------------------------------------
+% Pruefen
+%--------------------------------------------------------------------------
+\def\logic@branch#1{% \hhgym@result #1 (z. B. =1)
+  \edef\hhgym@tmp{\endgroup\ifnum\hhgym@result#1 \noexpand\@firstoftwo\else\noexpand\@secondoftwo\fi}\hhgym@tmp}
+\newcommand\logicIfEquivalent[2]{\begingroup
+  \logic@ask{same}{IfEquivalent}{}{left=[==[#1]==],right=[==[#2]==]}\logic@branch{=1}}
+\newcommand\logicIfFollows[2]{\begingroup
+  \logic@ask{follows}{IfFollows}{}{left=[==[#1]==],right=[==[#2]==]}\logic@branch{=1}}
+\newcommand\logicIfTautology[1]{\begingroup\logic@class{#1}\logic@branch{=2}}
+\newcommand\logicIfContradiction[1]{\begingroup\logic@class{#1}\logic@branch{=0}}
+\newcommand\logicIfSatisfiable[1]{\begingroup\logic@class{#1}\logic@branch{>0}}
+\def\logic@class#1{\logic@ask{class}{Classify}{}{expr=[==[#1]==]}}
+\newcommand\logicClassify[1]{\begingroup
+  \logic@class{#1}\hhgym@setlang\def\hhgym@tmp{de}%
+  \ifx\hhgym@lg\hhgym@tmp
+    \ifcase\hhgym@result\relax Widerspruch\or erf\"ullbar, aber keine Tautologie\or Tautologie\else ??\fi
+  \else
+    \ifcase\hhgym@result\relax contradiction\or satisfiable but not a tautology\or tautology\else ??\fi
+  \fi\endgroup}
+% Gegenbeispiel zu "gleichwertig", mit Stern zu "folgt aus"
+\newcommand\logicCounterexample{\@ifstar{\logic@counter{follows=true,}}{\logic@counter{}}}
+\def\logic@counter#1{\@ifnextchar[{\logic@counter@{#1}}{\logic@counter@{#1}[]}}
+\def\logic@counter@#1[#2]#3#4{\begingroup
+  \logic@ask{counterexample}{Counterexample}{#2}{#1left=[==[#3]==],right=[==[#4]==]}\hhgym@result\endgroup}
+% \logicValue[<Optionen>]{A=1, B=0}{<Ausdruck>}
+\newcommand\logicValue[3][]{\begingroup
+  \logic@ask{value}{Value}{#1}{left=[==[#2]==],expr=[==[#3]==]}\hhgym@result\endgroup}
+\newcommand\logicRawValue[2]{\begingroup
+  \logic@ask{value}{RawValue}{}{raw=true,left=[==[#1]==],expr=[==[#2]==]}\hhgym@result\endgroup}
+
+%--------------------------------------------------------------------------
+% Uebersicht: Teile \logic@part@<name>{<Optionen>}{<Ausdruck>}; Bibliotheken
+% (auch die Bibliothek logic von hhgym-sets mit venn) ergaenzen weitere
+%--------------------------------------------------------------------------
+\def\logic@show{term,table}
+\def\logic@part@term#1#2{%
+  \logic@ask{formula}{}{#1}{what='plain',expr=[==[#2]==]}%
+  \def\logic@tmp{f}\ifx\hhgym@result\logic@tmp % Zeilennummern haben keinen Term
+    $f=\logic@formula{simple}{Simplify}{#1,colored}{#2}$%
+  \else
+    \shortstack[l]{$\hhgym@result$\\[8pt]\ensuremath{{}={}}\logic@formula{simple}{Simplify}{#1,colored}{#2}}%
+  \fi}
+\def\logic@part@table#1#2{\small\logic@table{#1}{#2}}
+\pgfqkeys{/logic/overview}{
+  show/.code={\edef\logic@show{#1}},
+  .unknown/.code={%
+    \edef\hhgym@tmp{\pgfkeyscurrentname}\def\logic@tmp{#1}\def\logic@tmpb{\pgfkeysnovalue}%
+    \edef\logic@rest{\unexpanded\expandafter{\logic@rest}\hhgym@tmp
+      \ifx\logic@tmp\logic@tmpb\else={\unexpanded{#1}}\fi,}},
+}
+\newcommand\logicOverview[2][]{\begingroup
+  \def\logic@rest{}%
+  \begingroup\hhgym@freeze
+    \ifcsname logic@opt@logicOverview\endcsname
+      \edef\hhgym@tmp{\noexpand\pgfqkeys{/logic/overview}{\unexpanded\expandafter\expandafter\expandafter{\csname logic@opt@logicOverview\endcsname}}}\hhgym@tmp
+    \fi
+    \pgfqkeys{/logic/overview}{#1}%
+    \edef\hhgym@tmp{\endgroup\def\noexpand\logic@show{\logic@show}\def\noexpand\logic@rest{\unexpanded\expandafter{\logic@rest}}}%
+  \hhgym@tmp
+  \expandafter\logic@overview\expandafter{\logic@rest}{#2}\endgroup}
+% \logic@overview{<Optionen>}{<Ausdruck>}: Teile aus \logic@show nebeneinander
+\def\logic@overview#1#2{%
+  \leavevmode\logic@quiettrue
+  \let\logic@sep\@empty
+  \edef\logic@tmp{\logic@show}%
+  \@for\logic@part:=\logic@tmp\do{%
+    \logic@sep\def\logic@sep{\hspace{1.5em plus 1fil}}%
+    \edef\logic@part{\expandafter\logic@trim\logic@part\@nil}%
+    \@ifundefined{logic@part@\logic@part}{%
+      \PackageWarning{hhgym-logic}{show=\logic@part\space unbekannt oder Bibliothek nicht geladen\MessageBreak
+        (term, table; karnaugh; circuit: Bibliothek gates;\MessageBreak venn: hhgym-sets mit Bibliothek logic)}}{%
+      \ensuremath{\vcenter{\hbox{\csname logic@part@\logic@part\endcsname{#1}{#2}}}}}}}
+
+%--------------------------------------------------------------------------
+% Bilder der Bibliotheken: \logic@draw{<cmd>}{<Befehl>}{<Optionen>}{<Felder>}
+%--------------------------------------------------------------------------
+\def\logic@draw#1#2#3#4{%
+  \begingroup
+    \hhgym@freeze
+    \protected@edef\logic@all{cmd='#1',version='\logic@version',\logic@fields{#2}{#3}#4}%
+  \expandafter\endgroup\expandafter\logic@compute\expandafter{\logic@all}}
+\def\logic@compute#1{%
+  \begingroup
+    \def\logic@all{#1}%
+    \edef\logic@hash{\hhgym@mdfive\logic@all}%
+    \hhgym@luacompute{hhgym-logic}{run}{\unexpanded{#1},}{\logic@hash}{\jobname-logic}{\iflogic@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {hhgym-logic: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+% in einer tikzpicture ohne eigene Umgebung
+\def\logic@baseline{current bounding box.center}
+\def\logic@picture#1{%
+  \ifx\tikz@inside@picture\@undefined
+    \begin{tikzpicture}[baseline=(\logic@baseline)]#1\end{tikzpicture}%
+  \else#1\fi}
+\AddToHook{env/tikzpicture/begin}{\def\tikz@inside@picture{}}
+\def\logicM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
+\def\logicL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}
+\def\logicC#1#2#3#4#5#6{\pgfpathcurveto{\pgfpointxy{#1}{#2}}{\pgfpointxy{#3}{#4}}{\pgfpointxy{#5}{#6}}}
+\def\logicZ{\pgfpathclose}
+\def\logicPath#1#2{\path[#1]\pgfextra{#2};}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzlogiclibrary[1]{%
+  \edef\logic@tmp{#1}%
+  \@for\logic@lib:=\logic@tmp\do{%
+    \edef\logic@lib{\expandafter\logic@trim\logic@lib\@nil}%
+    \ifx\logic@lib\@empty\else
+      \@ifundefined{logic@lib@\logic@lib @loaded}{%
+        \expandafter\gdef\csname logic@lib@\logic@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{hhgymlogiclibrary\logic@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzlogiclibrary
+\def\logic@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\logic@liblist\@empty\else
+  \expandafter\usetikzlogiclibrary\expandafter{\logic@liblist}
+\fi
+
+\endinput

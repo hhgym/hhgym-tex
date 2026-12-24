@@ -1,0 +1,56 @@
+%% hhgymstochasticslibrarysimulation.code.tex -- Bibliothek simulation von hhgym-stochastics
+%% Gesetz der grossen Zahlen, Grenzwertsatz, Irrfahrt, Monte-Carlo, Buffon, Ziegenproblem ...
+%% Versuche in hhgym-base-simulation.lua, Ausgabe in hhgym-stochastics-simulation.lua.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\usetikzstochasticslibrary{inference,experiments}
+\makeatletter
+\tikzset{
+  stoch run/.style={line width=0.7pt, line join=round},
+  stoch bound curve/.style={draw=black!55, line width=0.5pt, densely dashed},
+  stoch truth label/.style={anchor=south east, inner sep=1.5pt, fill=white, fill opacity=0.8, text opacity=1, font=\footnotesize},
+  stoch expected/.style={only marks, mark=*, mark size=1.7pt, black},
+  stoch simulated points/.style={only marks, mark=x, mark size=2.2pt, line width=0.7pt},
+  stoch interval run/.style={line width=0.9pt},
+  stoch walk/.style={line width=0.7pt, line join=round},
+  stoch walk start/.style={black}, stoch walk end/.style={},
+  stoch random point/.style={},
+  stoch random frame/.style={draw=black!80, line width=0.6pt},
+  stoch random border/.style={draw=black, line width=0.9pt},
+  stoch random label/.style={inner sep=2pt, font=\scriptsize},
+  stoch buffon line/.style={draw=black!70, line width=0.6pt},
+  stoch needle/.style={line width=0.8pt, line cap=round},
+  stoch door/.style={draw=black!80, line width=0.7pt, line join=round},
+  stoch door inside/.style={draw=black!80, fill=black!8, line width=0.7pt},
+  stoch door knob/.style={black!80},
+  stoch door number/.style={inner sep=0pt, font=\Large\bfseries},
+  stoch door content/.style={inner sep=0pt, font=\small},
+  stoch door choice/.style={draw=stochred, line width=1.2pt, dashed, rounded corners=2pt},
+}
+\def\stoch@simdraw#1#2#3{%
+  \begingroup
+    \stoch@prepare{#2}{#3}%
+    \protected@edef\stoch@all{cmd='#1',version='\stoch@version',\stoch@fields\stoch@morefields}%
+  \expandafter\endgroup\expandafter\stoch@simcompute\expandafter{\stoch@all}}
+\def\stoch@simcompute#1{%
+  \begingroup
+    \def\stoch@module{hhgym-stochastics-simulation}\def\stoch@prefix{\jobname-stochsim}%
+    \stoch@compute{#1}\endgroup}
+\newcommand\stochLargeNumbers[1][]{\stoch@picture{\stoch@simdraw{largenumbers}{LargeNumbers}{#1}}}
+\newcommand\stochSimulate[1][]{\stoch@picture{\stoch@simdraw{simulate}{Simulate}{#1}}}
+\newcommand\stochCentralLimit[1][]{\stoch@picture{\stoch@simdraw{centrallimit}{CentralLimit}{#1}}}
+\newcommand\stochConfidenceRuns[1][]{\stoch@picture{\stoch@simdraw{confidences}{ConfidenceRuns}{#1}}}
+\newcommand\stochWalk[1][]{\stoch@picture{\stoch@simdraw{walk}{Walk}{#1}}}
+\newcommand\stochMonteCarlo[1][]{\stoch@picture{\stoch@simdraw{montecarlo}{MonteCarlo}{#1}}}
+\newcommand\stochBuffon[1][]{\stoch@picture{\stoch@simdraw{buffon}{Buffon}{#1}}}
+\newcommand\stochMonty[1][]{\stoch@picture{\stoch@simdraw{monty}{Monty}{#1}}}
+\newcommand\stochDoors[1][]{\stoch@picture{\stoch@simdraw{doors}{Doors}{#1}}}
+\newcommand\stochBirthday[1][]{\stoch@picture{\stoch@simdraw{birthday}{Birthday}{#1}}}
+\newcommand\stochCollector[1][]{\stoch@picture{\stoch@simdraw{collector}{Collector}{#1}}}
+\def\stoch@simask#1#2#3#4{%
+  \begingroup\def\stoch@textmodule{hhgym-stochastics-simulation}%
+  \stoch@ask{#1}{#2}{#3}{#4}\endgroup}
+\newcommand\stochSimValue[2][]{\begingroup
+  \stoch@simask{value}{SimValue}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochSample[2][]{\begingroup
+  \stoch@simask{sample}{Sample}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\endinput

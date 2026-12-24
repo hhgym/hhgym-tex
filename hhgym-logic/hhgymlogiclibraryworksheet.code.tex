@@ -1,0 +1,51 @@
+%% hhgymlogiclibraryworksheet.code.tex -- Bibliothek worksheet von hhgym-logic
+%% Aufgaben mit umschaltbarer Loesung (\hhgymset{solutions=true}):
+%%   \logicTask[<Optionen>]{<Name>}          Zufallsaufgabe mit Text und Bild
+%%   \logicSolution[always]{<Name>}          Loesung dazu
+%%   \logicSheet[<Optionen>]{<Name>}         mehrere Aufgaben <Name>-1, <Name>-2, ...
+%%   \logicMatch[<Optionen>]{<Ausdruecke>}   Bilder und Ausdruecke zuordnen
+%%   \logicRandom[<Optionen>]{\befehl}       zufaelligen Term speichern
+%%   \logicgap[<Breite>]{<Text>}             Luecke, mit Loesungen der Text
+%% Task, Solution, Sheet und Match heissen in hhgym-sets gleich (\sets...).
+%% Rechnung: hhgym-logic-worksheet.lua, gemeinsamer Teil: hhgym-base/hhgym-base-worksheet.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\usetikzlogiclibrary{karnaugh,gates,proofs,diagrams,predicates,sentences}\makeatletter
+\newcommand\logicgap[2][3em]{\hhgymIfSolutions{\textcolor{logicsolutioncolor}{#2}}%
+  {\underline{\hbox to #1{\vphantom{0}\hfil}}}}
+\newcommand\logicsheetsep{\par\medskip}
+\newcommand\logicTaskHead[1]{\textbf{#1.}\enspace}
+% wie \logic@draw, aber das Ergebnis ist Text
+\def\logic@dotext#1#2#3#4{%
+  \begingroup
+    \hhgym@setlang
+    \hhgym@freeze
+    \protected@edef\logic@all{cmd='worksheet',what='#1',version='\logic@version',lang='\hhgym@lg',
+      \logic@fields{#2}{#3}args={[==[#4]==]}}%
+  \expandafter\endgroup\expandafter\logic@computetext\expandafter{\logic@all}}
+\def\logic@computetext#1{%
+  \begingroup
+    \def\logic@all{#1}%
+    \edef\logic@hash{\hhgym@mdfive\logic@all}%
+    \hhgym@luacompute{hhgym-logic}{run}{\unexpanded{#1},}{\logic@hash}{\jobname-logic}{\iflogic@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \textcolor{red}{hhgym-logic: lualatex oder pdflatex -shell-escape}%
+    \fi
+  \endgroup}
+\newcommand\logicSheet[2][]{\logic@dotext{sheet}{Sheet}{#1}{#2}}
+\newcommand\logicMatch[2][]{\logic@dotext{match}{Match}{#1}{#2}}
+% Die Optionen einer Aufgabe bleiben fuer \logicSolution gespeichert
+\newcommand\logicTask[2][]{%
+  \begingroup\hhgym@freeze
+    \protected@xdef\logic@tasktmp{\ifcsname logic@opt@logicTask\endcsname\csname logic@opt@logicTask\endcsname,\fi#1}\endgroup
+  \global\expandafter\let\csname logic@task@#2\endcsname\logic@tasktmp
+  \logic@dotext{task}{Task}{#1}{#2}}
+\newcommand\logicSolution[2][]{%
+  \@ifundefined{logic@task@#2}{\PackageError{hhgym-logic}{Aufgabe '#2' unbekannt}{}}{%
+    \edef\logic@tmpc{\noexpand\logic@dotext{solution}{Solution}%
+      {\unexpanded\expandafter\expandafter\expandafter{\csname logic@task@#2\endcsname},\unexpanded{#1}}{#2}}\logic@tmpc}}
+\newcommand\logicRandom[2][]{%
+  \hhgym@query{hhgym-logic-worksheet}{random({\logic@fields{Random}{#1}})}%
+  \edef#2{\unexpanded\expandafter{\hhgym@result}}}
+\endinput

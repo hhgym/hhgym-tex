@@ -1,0 +1,59 @@
+%% hhgymsetslibraryplane.code.tex -- Punktmengen der Ebene
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% setsscene: plane={A={x^2+y^2<4}, B={y>=x}}, domain=, y domain=, unit=, axes=, grid=,
+%% ticks=, axis names=, corners=, show sets=
+%% \setsPlane[<Optionen>]{<Mengen>}{<Ausdruck>}   Szene mit Fuellung und Rand
+%% \setsPoints \setsIfPoint \setsCondition
+\RequirePackage{amssymb}
+\sets@scenekeys{plane,domain,y domain,unit,axes,grid,ticks,axis names,corners,show sets,colored}
+\pgfqkeys{/sets/scene}{axes/.default=true, grid/.default=true, corners/.default=true,
+  show sets/.default=true, colored/.default=true}
+\tikzset{
+  sets axis/.style={draw=black!80, -{Stealth[length=5pt]}},
+  sets axis name/.style={inner sep=3pt},
+  sets tick/.style={draw=black!80},
+  sets plane grid/.style={draw=black!15, thin},
+  sets plane tick label/.style={font=\scriptsize, inner sep=1.5pt},
+  sets plane open/.style={densely dashed},
+  sets plane closed/.style={},
+  sets plane corner/.style={circle, draw, fill, solid, line width=0.8pt, inner sep=0pt, minimum size=4pt},
+  sets plane corner open/.style={fill=white},
+  sets plane line/.style={draw=setscolor, line width=3pt, line cap=round, opacity=0.6},
+  sets plane point set/.style={circle, fill=setscolor, inner sep=0pt, minimum size=7pt, opacity=0.6},
+  sets plane point/.style={circle, fill=black, draw=black, inner sep=0pt, minimum size=4pt},
+  sets plane point label/.style={anchor=south west, inner sep=2.5pt, font=\small},
+  sets point in/.style={fill=green!55!black, draw=green!40!black},
+  sets point out/.style={fill=white, draw=red!80!black, thick},
+}
+\def\sets@tmpa#1{\tikzset{sets plane set #1/.style={draw=setsmany#1}, sets plane name #1/.style={text=setsmany#1}}}
+\@for\sets@tmp:=1,2,3,4,5,6,7\do{\expandafter\sets@tmpa\expandafter{\sets@tmp}}
+% Laenge der Einheiten vor dem ersten Zeichnen setzen
+\def\sets@planeunits#1#2{\pgfsetxvec{\pgfpoint{#1cm}{0cm}}\pgfsetyvec{\pgfpoint{0cm}{#2cm}}}
+\let\sets@planebefore\sets@beforeopen
+\def\sets@beforeopen{%
+  \sets@planebefore
+  \edef\sets@tmpb{\detokenize\expandafter{\sets@scene}}%
+  \edef\sets@tmpa{\noexpand\in@{\detokenize{plane=}}{,\sets@tmpb}}\sets@tmpa
+  \ifin@
+    \sets@query{plane.units(\sets@str\sets@scene)}%
+    \expandafter\sets@planeunits\hhgym@result
+  \fi}
+\newcommand\setsPlane[3][]{%
+  \begingroup
+    \edef\sets@tmpc{\noexpand\begin{setsscene}[\ifcsname sets@opt@setsPlane\endcsname
+      \unexpanded\expandafter\expandafter\expandafter{\csname sets@opt@setsPlane\endcsname},\fi plane={\unexpanded{#2}},\unexpanded{#1}]}%
+    \sets@tmpc
+      \if\relax\detokenize{#3}\relax\else\setsFill{#3}\setsDraw{#3}\fi
+    \end{setsscene}%
+  \endgroup}
+\newcommand\setsPoints[2][]{\g@addto@macro\sets@later{\sets@do{points}{setsPoints}{#1}{\sets@arg{#2}}}}
+\newcommand\setsIfPoint[4]{%
+  \begingroup\sets@query{plane.contains(\sets@str\sets@scene,[==[#1]==],[==[#2]==])}%
+  \edef\sets@tmp{\endgroup\ifnum\hhgym@result=1 \noexpand\@firstoftwo\else\noexpand\@secondoftwo\fi}\sets@tmp{#3}{#4}}
+% \setsCondition{<Menge>}: Bedingung als Formel; mit Stern als {(x,y) | ...}
+\newcommand\setsCondition{\@ifstar{\sets@condition{,true}}{\sets@condition{}}}
+\newcommand\sets@condition[2]{%
+  \begingroup\hhgym@setlang\sets@query{plane.condition(\sets@str\sets@scene,[==[#2]==],'\hhgym@lg'#1)}%
+  \ensuremath{\hhgym@result}\endgroup}
+\endinput

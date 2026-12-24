@@ -1,0 +1,975 @@
+% Kapitel der Dokumentation zu geometry=planar, \fieldregion, \fieldanimation
+% und den Bibliotheken matter, flow, induction, hertz, worksheet
+% (wird von hhgym-fieldlines-doc-body.tex eingelesen).
+
+%======================================================================
+\section{\de{Ebene Felder und Feldbereiche}\en{Planar fields and field regions}}\label{sec:planar}
+\subsection{\de{Die Option}\en{The option} \texttt{geometry=planar}}
+\de{Normalerweise ist eine 2D-Szene der Schnitt durch eine räumliche Anordnung
+(\texttt{geometry=spatial}). Mit \texttt{geometry=planar} ist die Aufgabe wirklich
+eben: Alle Quellen reichen senkrecht zur Zeichenebene unendlich weit. Eine Ladung
+ist dann eine Linienladung mit $|\vec E|=2q/r$ und logarithmischem Potential, eine
+Spule ein Paar unendlich langer Stromschichten. Die Feldlinien sind geschlossen
+oder enden auf Ladungen, und die Liniendichte gibt die Feldstärke überall richtig
+wieder. Körper beliebiger Form (Bibliotheken \texttt{matter} und \texttt{flow})
+schalten diese Rechnung selbst ein.}
+\en{Normally a 2D scene is the section through a spatial arrangement
+(\texttt{geometry=spatial}). With \texttt{geometry=planar} the problem is truly
+planar: all sources extend infinitely far perpendicular to the drawing plane. A
+charge is then a line charge with $|\vec E|=2q/r$ and a logarithmic potential, a
+coil a pair of infinitely long current sheets. Field lines are closed or end on
+charges, and the line density shows the field strength correctly everywhere.
+Bodies of arbitrary shape (libraries \texttt{matter} and \texttt{flow}) switch
+this computation on by themselves.}
+
+\de{Zwei Magnete, links als räumlicher Schnitt, rechts eben:}
+\en{Two magnets, left as a spatial section, right planar:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-5:5, yrange=-3:3, scale=0.6]
+  \magnet(-1.6,1) \magnet[angle=90](1.6,0)
+  \fieldlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-5:5, yrange=-3:3, scale=0.6, geometry=planar]
+  \magnet(-1.6,1) \magnet[angle=90](1.6,0)
+  \fieldlines
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{fieldregion}
+\begin{NewMacroBox}{fieldregion}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{A}\texttt{)(}\meta{B}\texttt{)}}
+\de{Ein homogenes Feld, das nur im Rechteck mit den Ecken \meta{A} und \meta{B}
+besteht (nur 2D). Es wirkt auf Teilchenbahnen und Leiterschleifen.}
+\en{A uniform field that exists only in the rectangle with the corners \meta{A}
+and \meta{B} (2D only). It acts on particle trajectories and conductor loops.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{(-2,-2)}{\de{gegenüberliegende Ecken}\en{opposite corners}}
+\midrule
+\OptHead
+\TOline{B}{1}{\de{Magnetfeld; eine Zahl steht für das Feld senkrecht zur Ebene (positiv: heraus), sonst \texttt{\{x,y,z\}}}\en{magnetic field; a number is the field perpendicular to the plane (positive: out of it), otherwise \texttt{\{x,y,z\}}}}
+\TOline{E, g}{}{\de{stattdessen elektrisches Feld bzw. Schwerefeld \texttt{\{x,y\}}}\en{electric field or gravitational field \texttt{\{x,y\}} instead}}
+\TOline{grid}{0.5}{\de{Abstand der Feldzeichen}\en{spacing of the field marks}}
+\TOline{lines}{auto}{\de{Zahl der Linien bei einem Feld in der Ebene}\en{number of lines for a field in the plane}}
+\TOline{marks}{true}{\de{Feldzeichen zeichnen}\en{draw the field marks}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \fieldregion[B=-1](-2,-2)(2,2)
+  \trajectory[v={2,0}](-4,0)
+  \trajectory[v={3.5,0}, blue](-4,0)
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \fieldregion[E={0,-1}](-2,-2)(1,2)
+  \trajectory[q=-1, v={2,0}](-4,-0.5)
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Materie im Feld (Bibliothek \texttt{matter})}\en{Matter in fields (library \texttt{matter})}}\label{sec:matter}
+\de{Zum Laden siehe Abschnitt~\ref{sec:libs}. Die Körper
+werden wie Quellen in die Szene gesetzt, in beliebiger Zahl und Form; das Feld wird
+mit Randelementen berechnet (Abschnitt~\ref{sec:bem}).}
+\en{For loading see section~\ref{sec:libs}. Bodies
+are placed in the scene like sources, in any number and shape; the field is
+computed with boundary elements (section~\ref{sec:bem}).}
+
+\subsection{\de{Formen der Körper}\en{Shapes of the bodies}}\label{sec:shapes}
+\de{Alle Körper der Bibliotheken \texttt{matter} und \texttt{flow} verstehen
+dieselben Optionen. Der angegebene Punkt ist der Mittelpunkt, \texttt{angle} dreht
+den Körper, \texttt{rounding} rundet seine Ecken ab, \texttt{name} gibt ihm einen
+Namen für \cs{flValue}; Ti\emph{k}Z-Optionen wie \texttt{fill} ändern sein
+Aussehen.}
+\en{All bodies of the libraries \texttt{matter} and \texttt{flow} understand the
+same options. The given point is the centre, \texttt{angle} rotates the body,
+\texttt{rounding} rounds its corners, \texttt{name} gives it a name for
+\cs{flValue}; Ti\emph{k}Z options such as \texttt{fill} change its appearance.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}p{2.4cm}>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{6cm}@{}}
+\toprule
+\normalfont\texttt{shape=} & \de{Maße (Vorgabe)}\en{dimensions (default)} & \de{Form}\en{shape}\\
+\midrule
+circle & \texttt{radius} (1) & \de{Kreis (Vorgabe)}\en{circle (default)}\\
+ellipse & \texttt{width} (2), \texttt{height} (1) & \de{Ellipse}\en{ellipse}\\
+ring & \texttt{radius} (1), \texttt{wall} (0.3) & \de{Rohr, \texttt{wall} ist die Wandstärke nach innen}\en{tube, \texttt{wall} is the wall thickness inwards}\\
+rectangle & \texttt{width}, \texttt{height} & \de{Rechteck}\en{rectangle}\\
+box & \texttt{width}, \texttt{height}, \texttt{wall} & \de{geschlossener Rahmen}\en{closed frame}\\
+c core & \texttt{width}, \texttt{height}, \texttt{wall}, \texttt{core gap} (0.5) & \de{Rahmen mit Luftspalt rechts}\en{frame with an air gap on the right}\\
+u core & \texttt{width}, \texttt{height}, \texttt{wall} & \de{oben offener Rahmen}\en{frame open at the top}\\
+airfoil & \texttt{width}, \texttt{naca} (2412) & \de{Tragflügelprofil mit vierstelliger NACA-Nummer}\en{airfoil with a four-digit NACA number}\\
+polygon & \texttt{points=\{(x,y) (x,y) \dots\}} & \de{beliebiges Vieleck, Punkte relativ zum Ort}\en{arbitrary polygon, points relative to the position}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymMacroSection{dielectric}
+\begin{NewMacroBox}{dielectric}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Isolator mit der Permittivitätszahl \texttt{epsilon}. Seine
+Polarisationsladungen schwächen das Feld im Innern; an der Oberfläche knicken die
+Feldlinien.}
+\en{An insulator with the relative permittivity \texttt{epsilon}. Its
+polarisation charges weaken the field inside; at the surface the field lines are
+refracted.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{epsilon}{4}{\de{Permittivitätszahl}\en{relative permittivity}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[E={1,0}, lines=16]
+  \dielectric[epsilon=5, radius=1.3](0,0)
+  \equipotentials \fieldlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \charge(-1.5,0)
+  \dielectric[shape=polygon, points={(-1,-1.5) (1.5,0) (-1,1.5)},
+    rounding=0.1](1.2,0)
+  \equipotentials \fieldlines[lines=20]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{ferromagnet}
+\begin{NewMacroBox}{ferromagnet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein magnetisierbarer Körper mit der Permeabilitätszahl \texttt{mu} (linear, ohne
+Sättigung). Große Werte ziehen die Feldlinien in den Körper und schirmen
+Hohlräume ab, \texttt{mu=0} ist ein idealer Supraleiter, der das Feld verdrängt.}
+\en{A magnetisable body with the relative permeability \texttt{mu} (linear,
+without saturation). Large values pull the field lines into the body and shield
+cavities, \texttt{mu=0} is an ideal superconductor that expels the field.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{mu}{500}{\de{Permeabilitätszahl}\en{relative permeability}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Abschirmung durch ein Eisenrohr, Supraleiter, Eisenkern mit Luftspalt und Eisen
+vor einem Magneten:}
+\en{Shielding by an iron tube, superconductor, iron core with an air gap and iron
+in front of a magnet:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[B={1,0}, lines=16]
+  \ferromagnet[shape=ring, radius=1.6, wall=0.4](0,0)
+  \fieldlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[B={1,0}, lines=16]
+  \ferromagnet[mu=0, radius=1.3](0,0)
+  \fieldlines
+\end{fieldscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \coil[turns=5, length=1.5, radius=0.7, angle=90](-1.5,0)
+  \ferromagnet[shape=c core, width=4, height=4, wall=0.8,
+    core gap=0.6](0.13,0)
+  \fieldlines[lines=10]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \magnet(-2,0)
+  \ferromagnet[shape=rectangle, width=1, height=3](1,0)
+  \fieldlines[lines=12]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{conductor}
+\begin{NewMacroBox}{conductor}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Leiter beliebiger Form. Ohne weitere Angabe ist er isoliert und ungeladen.
+Mehrere Leiter dürfen in einer Szene stehen und beeinflussen einander.}
+\en{A conductor of arbitrary shape. By default it is isolated and uncharged. A
+scene may contain several conductors; they influence each other.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{neutral}{\de{ja}\en{yes}}{\de{isoliert und ungeladen}\en{isolated and uncharged}}
+\TOline{total charge}{}{\de{isoliert mit dieser Ladung}\en{isolated with this charge}}
+\TOline{potential}{}{\de{an einer Spannungsquelle mit diesem Potential}\en{connected to a source at this potential}}
+\TOline{grounded}{}{\de{geerdet (Potential 0)}\en{grounded (potential 0)}}
+\TOline{group}{}{\de{Leiter mit demselben Gruppennamen sind leitend verbunden}\en{conductors with the same group name are connected}}
+\TOline{induced}{false}{\de{influenzierte Ladungen zeigen}\en{show induced charges}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein gedrehter Leiter im homogenen Feld und ein Kondensator, der zur Hälfte mit
+einem Dielektrikum gefüllt ist. \cs{flValue}\texttt{\{A\}\{charge\}} gibt die Ladung
+eines benannten Leiters aus, \texttt{potential} sein Potential:}
+\en{A rotated conductor in a uniform field, and a capacitor half filled with a
+dielectric. \cs{flValue}\texttt{\{A\}\{charge\}} prints the charge of a named
+conductor, \texttt{potential} its potential:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[E={1,0}, lines=16]
+  \conductor[shape=rectangle, width=2.4, height=1.4, angle=20,
+    rounding=0.2, induced](0,0)
+  \equipotentials \fieldlines
+\end{fieldscene}
+\begin{tikzpicture}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \conductor[potential=1, shape=rectangle, width=5, height=0.2,
+    name=A](0,1)
+  \conductor[potential=-1, shape=rectangle, width=5, height=0.2](0,-1)
+  \dielectric[shape=rectangle, width=2.3, height=1.6](1.2,0)
+  \equipotentials \fieldlines[lines=24]
+\end{fieldscene}
+\node[fill=white] at (0,1.45)
+  {$Q=\flValue[precision=2]{A}{charge}$, $U=2$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{faradaycage}
+\begin{NewMacroBox}{faradaycage}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Faradayscher Käfig aus leitend verbundenen Stäben auf einem Kreis. Mit mehr
+Stäben wird die Abschirmung besser.}
+\en{A Faraday cage of connected bars on a circle. With more bars the shielding
+gets better.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{count}{12}{\de{Zahl der Stäbe}\en{number of bars}}
+\TOline{radius}{1.5}{\de{Radius des Käfigs}\en{radius of the cage}}
+\TOline{wire radius}{0.08}{\de{Radius eines Stabs}\en{radius of a bar}}
+\TOline{angle}{0}{\de{Lage des ersten Stabs}\en{position of the first bar}}
+\TOline{neutral, grounded, potential, total charge}{neutral}{\de{wie bei \cs{conductor}}\en{as for \cs{conductor}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[E={1,0}, lines=16]
+  \faradaycage[count=16](0,0)
+  \fieldlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \charge(-3,0)
+  \faradaycage[count=6, wire radius=0.12, angle=30](0.5,0)
+  \equipotentials \fieldlines[lines=20]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{conductingsheet}
+\begin{NewMacroBox}{conductingsheet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein dünnes, schwach leitendes Blatt (Leitpapier), auf dem Elektroden sitzen. Der
+Strom bleibt im Blatt: Die Feldlinien sind die Strombahnen, die
+Äquipotentiallinien die im Praktikum gemessenen Linien. Je Szene ist ein Blatt
+erlaubt.}
+\en{A thin, weakly conducting sheet (conductive paper) carrying electrodes. The
+current stays in the sheet: the field lines are the current paths, the
+equipotentials the lines measured in the lab. One sheet is allowed per scene.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{width, height}{6, 3}{\de{Maße des Blatts}\en{dimensions of the sheet}}
+\TOline{shape, angle, rounding, name}{rectangle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3.3:3.3, yrange=-1.8:1.8, scale=0.9]
+  \conductingsheet(0,0)
+  \conductor[potential=1, radius=0.2](-2,0)
+  \conductor[potential=-1, radius=0.2](2,0)
+  \equipotentials \fieldlines[lines=16]
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Strömung und Wärme (Bibliothek \texttt{flow})}\en{Flow and heat (library \texttt{flow})}}\label{sec:flow}
+\de{Ebene Potentialströmungen und stationäre Wärmeleitung gehorchen derselben
+Gleichung wie das elektrische Feld. Beide Felder sind eigene Felder der Szene
+(\texttt{field=flow}, \texttt{field=heat}).}
+\en{Planar potential flows and steady heat conduction obey the same equation as the
+electric field. Both are separate fields of the scene (\texttt{field=flow},
+\texttt{field=heat}).}
+
+\hhgymMacroSection{uniformflow}
+\begin{NewMacroBox}{uniformflow}{\oarg{\de{Optionen}\en{options}}}
+\de{Eine Parallelströmung.}\en{A parallel flow.}
+\begin{hhgymTable}
+\OptHead
+\TOline{speed}{1}{\de{Geschwindigkeit}\en{speed}}
+\TOline{angle}{0}{\de{Richtung in Grad}\en{direction in degrees}}
+\TOline{lines}{auto}{\de{Zahl der Stromlinien}\en{number of streamlines}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{obstacle}
+\begin{NewMacroBox}{obstacle}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein undurchlässiger Körper, der umströmt wird. Mit einer Zirkulation entsteht ein
+Auftrieb (Magnus-Effekt); \texttt{kutta} wählt sie an einem Tragflügel so, dass die
+Strömung an der Hinterkante glatt abfließt. Benannte Körper liefern die Werte
+\texttt{circulation} und \texttt{lift} (Auftrieb je Länge für die Dichte 1).}
+\en{An impermeable body in the flow. A circulation produces lift (Magnus effect);
+\texttt{kutta} chooses it for an airfoil such that the flow leaves the trailing edge
+smoothly. Named bodies provide the values \texttt{circulation} and \texttt{lift}
+(lift per length for density 1).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt (beim Profil: vorderes Viertel)}\en{centre (airfoil: quarter chord)}}
+\midrule
+\OptHead
+\TOline{circulation}{0}{\de{Zirkulation (positiv: gegen den Uhrzeigersinn)}\en{circulation (positive: counterclockwise)}}
+\TOline{kutta}{false}{\de{Zirkulation aus der Kutta-Bedingung (nur \texttt{airfoil})}\en{circulation from the Kutta condition (\texttt{airfoil} only)}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
+  \uniformflow[lines=16]
+  \obstacle(0,0)
+  \streamlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
+  \uniformflow[lines=16]
+  \obstacle[circulation=-7](0,0)
+  \streamlines
+\end{fieldscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{fieldscene}[xrange=-2.5:4, yrange=-2:2, scale=0.9]
+  \uniformflow[lines=18]
+  \obstacle[shape=airfoil, naca=2412, width=3, angle=-8, kutta,
+    name=F](0,0)
+  \pressuremap \streamlines
+\end{fieldscene}
+\node[right] at (3.8,0)
+  {$F_A/\ell = \flValue[precision=2]{F}{lift}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{flowsource}
+\begin{NewMacroBox}{flowsource}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Eine Quelle ($q>0$) oder Senke ($q<0$) der Strömung mit $v=q/(2\pi r)$.}
+\en{A source ($q>0$) or sink ($q<0$) of the flow with $v=q/(2\pi r)$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P}{(0,0)}{\de{Ort}\en{position}}
+\midrule
+\OptHead
+\TOline{q}{1}{\de{Ergiebigkeit}\en{strength}}
+\TOline{radius}{0.12}{\de{Größe des Symbols}\en{size of the symbol}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{vortex}
+\begin{NewMacroBox}{vortex}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Ein Potentialwirbel mit $v=\Gamma/(2\pi r)$.}
+\en{A potential vortex with $v=\Gamma/(2\pi r)$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P}{(0,0)}{\de{Ort}\en{position}}
+\midrule
+\OptHead
+\TOline{circulation}{1}{\de{Zirkulation $\Gamma$ (positiv: gegen den Uhrzeigersinn)}\en{circulation $\Gamma$ (positive: counterclockwise)}}
+\TOline{radius}{0.16}{\de{Größe des Symbols}\en{size of the symbol}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \flowsource[q=2](-2,0) \flowsource[q=-2](2,0)
+  \streamlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \vortex[circulation=3](-1.2,0) \vortex[circulation=-3](1.2,0)
+  \streamlines
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{streamlines}
+\begin{NewMacroBox}{streamlines}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Stromlinien; kurz für \cs{fieldlines}\texttt{[field=flow]} mit dem Stil
+\texttt{fl streamline}.}
+\en{Draws streamlines; short for \cs{fieldlines}\texttt{[field=flow]} with the style
+\texttt{fl streamline}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldlines}}\en{all options of \cs{fieldlines}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{speedmap}
+\begin{NewMacroBox}{speedmap}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Ebene nach dem Betrag der Geschwindigkeit.}
+\en{Colours the plane by the magnitude of the velocity.}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{potentialmap}}\en{all options of \cs{potentialmap}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{pressuremap}
+\begin{NewMacroBox}{pressuremap}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Ebene nach dem Druck, der nach Bernoulli dort klein ist, wo die
+Strömung schnell ist.}
+\en{Colours the plane by the pressure, which according to Bernoulli is low where the
+flow is fast.}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{potentialmap}}\en{all options of \cs{potentialmap}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
+  \uniformflow[lines=14]
+  \obstacle[shape=ellipse, width=1, height=2.4](0,0)
+  \speedmap \streamlines[black]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
+  \uniformflow[lines=14]
+  \obstacle[shape=ellipse, width=1, height=2.4](0,0)
+  \pressuremap \streamlines[black]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{heatbody}
+\begin{NewMacroBox}{heatbody}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Körper mit fester, überall gleicher Temperatur (Heizkörper, Kühlblock).}
+\en{A body with a fixed, uniform temperature (radiator, cooling block).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{temperature}{\de{frei}\en{free}}{\de{Temperatur; ohne Angabe stellt sie sich selbst ein (idealer Wärmeleiter)}\en{temperature; if not given it adjusts itself (ideal heat conductor)}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{insulator}
+\begin{NewMacroBox}{insulator}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Körper, der keine Wärme leitet.}
+\en{A body that does not conduct heat.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.8]
+  \heatbody[temperature=80, shape=rectangle, width=0.4,
+    height=4](-3,0)
+  \heatbody[temperature=20](2.5,0)
+  \insulator[shape=rectangle, width=0.3, height=2](0,-0.6)
+  \temperaturemap \isotherms \heatlines[lines=16]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{heatconductor}
+\begin{NewMacroBox}{heatconductor}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Körper, der Wärme besser oder schlechter leitet als seine Umgebung.}
+\en{A body that conducts heat better or worse than its surroundings.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{conductivity}{5}{\de{Wärmeleitfähigkeit im Verhältnis zur Umgebung}\en{thermal conductivity relative to the surroundings}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.8]
+  \heatbody[temperature=80, radius=0.7](-3,0)
+  \heatbody[temperature=20, radius=0.7](3,0)
+  \heatconductor[conductivity=100, shape=rectangle, width=3](0,0)
+  \temperaturemap \isotherms \heatlines[lines=16]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{heatsource}
+\begin{NewMacroBox}{heatsource}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Eine punktförmige Wärmequelle, mit negativer Leistung eine Wärmesenke.}
+\en{A point-like heat source; with negative power a heat sink.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P}{(0,0)}{\de{Ort}\en{position}}
+\midrule
+\OptHead
+\TOline{power}{1}{\de{Leistung}\en{power}}
+\TOline{radius}{0.12}{\de{Größe des Symbols}\en{size of the symbol}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{heatsheet}
+\begin{NewMacroBox}{heatsheet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Eine Platte mit wärmeisoliertem Rand; das Gegenstück zu \cs{conductingsheet}.}
+\en{A plate with a thermally insulated edge; the counterpart of
+\cs{conductingsheet}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{width, height}{6, 3}{\de{Maße der Platte}\en{dimensions of the plate}}
+\TOline{shape, angle, rounding, name}{rectangle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.7]
+  \heatsource[power=2](-1.2,0) \heatsource[power=-2](1.2,0)
+  \isotherms \heatlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-3.3:3.3, yrange=-1.8:1.8, scale=0.8]
+  \heatsheet(0,0)
+  \heatbody[temperature=100, radius=0.25](-2,-0.8)
+  \heatbody[temperature=0, radius=0.25](2,0.8)
+  \isotherms \heatlines[lines=14]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{heatlines}
+\begin{NewMacroBox}{heatlines}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Linien des Wärmestroms (Stil \texttt{fl heat line}).}
+\en{Draws the lines of the heat flux (style \texttt{fl heat line}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldlines}}\en{all options of \cs{fieldlines}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{isotherms}
+\begin{NewMacroBox}{isotherms}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Linien gleicher Temperatur (Stil \texttt{fl isotherm}).}
+\en{Draws lines of equal temperature (style \texttt{fl isotherm}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{equipotentials}}\en{all options of \cs{equipotentials}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{temperaturemap}
+\begin{NewMacroBox}{temperaturemap}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Ebene nach der Temperatur.}
+\en{Colours the plane by temperature.}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{potentialmap}}\en{all options of \cs{potentialmap}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.8]
+  \heatbody[temperature=60, shape=box, width=5, height=3.4,
+    wall=0.3](0,0)
+  \heatbody[temperature=10, radius=0.5](0.8,0.3)
+  \temperaturemap[colormap=viridis]
+  \isotherms[values={20,30,40,50}, white]
+  \heatlines[lines=12, black]
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Induktion (Bibliothek \texttt{induction})}\en{Induction (library \texttt{induction})}}\label{sec:induction}
+\hhgymMacroSection{inductionloop}
+\begin{NewMacroBox}{inductionloop}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Eine Leiterschleife im Magnetfeld der Szene, die verschoben (\texttt{v}) oder
+gedreht (\texttt{omega}) wird. Berechnet werden Fluss, Induktionsspannung, Strom und
+Kraft; der Pfeil des Induktionsstroms folgt der Lenzschen Regel. Liegt die Achse in
+der Zeichenebene, erscheint die Schleife als Schnitt mit zwei Leiterquerschnitten.}
+\en{A conductor loop in the magnetic field of the scene that is translated
+(\texttt{v}) or rotated (\texttt{omega}). Flux, induced voltage, current and force
+are computed; the arrow of the induced current follows Lenz's law. If the axis lies
+in the drawing plane, the loop appears as a section with two wire cross-sections.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(-3,0)}{\de{Mittelpunkt zur Zeit $t=0$}\en{centre at time $t=0$}}
+\midrule
+\OptHead
+\TOline{shape}{circle}{\de{\texttt{circle} oder \texttt{rectangle}}\en{\texttt{circle} or \texttt{rectangle}}}
+\TOline{radius}{1}{\de{Radius des Kreises}\en{radius of the circle}}
+\TOline{width, height}{2, 1.5}{\de{Seiten des Rechtecks}\en{sides of the rectangle}}
+\TOline{axis}{\{0,0,1\}}{\de{Flächennormale}\en{normal of the area}}
+\TOline{angle}{0}{\de{Drehung der Schleife um ihre Normale}\en{rotation of the loop about its normal}}
+\TOline{v}{\{0,0,0\}}{\de{Geschwindigkeit}\en{velocity}}
+\TOline{omega, phase}{0, 0}{\de{Winkelgeschwindigkeit (Grad je Zeiteinheit) und Anfangswinkel}\en{angular velocity (degrees per unit of time) and initial angle}}
+\TOline{rotation axis}{\{0,1,0\}}{\de{Drehachse}\en{axis of rotation}}
+\TOline{time}{0}{\de{gezeigter Zeitpunkt}\en{time shown}}
+\TOline{turns, resistance}{1, 1}{\de{Windungszahl und Widerstand}\en{number of turns and resistance}}
+\TOline{show v, show force}{false}{\de{Pfeile für Geschwindigkeit und Kraft}\en{arrows for velocity and force}}
+\TOline{vector length}{1}{\de{Länge dieser Pfeile}\en{length of these arrows}}
+\TOline{unknown}{false}{\de{Stromrichtung und Kraft verbergen (Arbeitsblatt)}\en{hide current direction and force (worksheet)}}
+\TOline{graph}{}{\de{Zeitbereich \texttt{a:b} für \cs{inductiongraph}}\en{time range \texttt{a:b} for \cs{inductiongraph}}}
+\TOline{name}{}{\de{Name für \cs{flValue} und \cs{inductiongraph}}\en{name for \cs{flValue} and \cs{inductiongraph}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Eine Schleife nähert sich einem Magneten und wird abgestoßen. Werte einer benannten Schleife
+sind \texttt{flux} (mit der Windungszahl multipliziert), \texttt{voltage}, \texttt{current}, \texttt{force},
+\texttt{force x}, \texttt{force y}, \texttt{force z} und \texttt{power}:}
+\en{A loop approaching a magnet is repelled. Values of a named loop are
+\texttt{flux} (times the number of turns), \texttt{voltage}, \texttt{current}, \texttt{force}, \texttt{force x},
+\texttt{force y}, \texttt{force z} and \texttt{power}:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{fieldscene}[xrange=-4:4, yrange=-2.2:2.2, scale=0.8]
+  \magnet[length=1.6](-1,0)
+  \inductionloop[axis={1,0,0}, radius=0.8, v={-1,0}, name=M,
+    show v, show force](1.2,0)
+  \fieldlines[gray]
+\end{fieldscene}
+\node[right, align=left] at (3.5,0)
+  {$\Phi=\flValue[precision=2]{M}{flux}$\\
+   $U=\flValue[precision=2]{M}{voltage}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{inductiongraph}
+\begin{NewMacroBox}{inductiongraph}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\texttt{(}\meta{P}\texttt{)}}
+\de{Zeichnet nach der Szene den zeitlichen Verlauf der Größen einer Schleife, die mit
+\texttt{name} und \texttt{graph} angelegt wurde. Jede Kurve ist auf ihren größten Wert
+normiert (\texttt{max flux}, \texttt{max voltage}, \texttt{max current}).}
+\en{After the scene, draws the quantities of a loop created with \texttt{name} and
+\texttt{graph} as functions of time. Each curve is normalised to its largest value
+(\texttt{max flux}, \texttt{max voltage}, \texttt{max current}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Name}\en{name}}{L}{\de{Name der Schleife}\en{name of the loop}}
+\TAline{P}{(4,0)}{\de{Ursprung des Diagramms}\en{origin of the diagram}}
+\midrule
+\OptHead
+\TOline{width, height}{4, 2}{\de{Maße in cm}\en{dimensions in cm}}
+\TOline{quantities}{\{flux,voltage\}}{\de{gezeigte Größen, auch \texttt{current}}\en{quantities shown, also \texttt{current}}}
+\TOline{mark}{true}{\de{gezeigten Zeitpunkt markieren}\en{mark the time shown}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Eine Schleife wird durch einen Feldbereich gezogen; im Raum dreht sich eine
+Schleife als Generator:}
+\en{A loop is pulled through a field region; in space a loop rotates as a
+generator:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{fieldscene}[xrange=-4.5:4.5, yrange=-2:2, scale=0.7]
+  \fieldregion[B=-1](-1.5,-1.5)(1.5,1.5)
+  \inductionloop[shape=rectangle, width=1.6, height=1.2, v={1,0},
+    time=2, graph=0:8, name=L, show v, show force](-4,0)
+\end{fieldscene}
+\inductiongraph{L}(4,0)
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{fieldscene}[3d, xrange=-2:2, yrange=-2:2, zrange=-2:2, scale=0.8]
+  \uniformfield[B={0,1,0}]
+  \inductionloop[shape=rectangle, axis={0,1,0}, width=2, height=2.4,
+    omega=60, time=0.7, rotation axis={0,0,1}, graph=0:6,
+    name=G](0,0,0)
+  \fieldlines[lines=9, gray]
+\end{fieldscene}
+\inductiongraph[width=5]{G}(3,0)
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{slidingrod}
+\begin{NewMacroBox}{slidingrod}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Ein Stab gleitet auf zwei Schienen durch ein homogenes Magnetfeld senkrecht zur
+Ebene. Es gilt $|U|=B\ell v$; die Kraft bremst den Stab. Benannt liefert er dieselben
+Werte wie \cs{inductionloop}.}
+\en{A rod slides on two rails through a uniform magnetic field perpendicular to the
+plane. Then $|U|=B\ell v$; the force slows the rod down. With a name it provides the
+same values as \cs{inductionloop}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P}{(0,0)}{\de{Mitte des linken Endes (Widerstand)}\en{middle of the left end (resistor)}}
+\midrule
+\OptHead
+\TOline{B}{1}{\de{Magnetfeld (positiv: aus der Ebene heraus)}\en{magnetic field (positive: out of the plane)}}
+\TOline{speed}{1}{\de{Geschwindigkeit nach rechts}\en{speed to the right}}
+\TOline{position}{2}{\de{Lage des Stabs auf den Schienen}\en{position of the rod on the rails}}
+\TOline{width, height}{4, 2}{\de{Länge und Abstand der Schienen}\en{length and distance of the rails}}
+\TOline{resistance}{1}{\de{Widerstand}\en{resistance}}
+\TOline{show v, show force}{true}{\de{Pfeile für Geschwindigkeit und Kraft}\en{arrows for velocity and force}}
+\TOline{unknown, name}{false}{\de{wie bei \cs{inductionloop}}\en{as for \cs{inductionloop}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-1:4.5, yrange=-1.6:1.6]
+  \slidingrod(0,0)
+\end{fieldscene}
+\begin{fieldscene}[xrange=-1:4.5, yrange=-1.6:1.6]
+  \slidingrod[B=-1, speed=-1, position=3](0,0)
+\end{fieldscene}
+\end{tkzexample}
+
+\de{Die Beschriftungen sind Makros und lassen sich mit \cs{renewcommand} ändern:
+\cs{flVelocityLabel}, \cs{flForceLabel}, \cs{flCurrentLabel}, \cs{flFluxLabel},
+\cs{flResistorLabel}, \cs{flVoltageLabel} und \cs{flTimeLabel}.}
+\en{The labels are macros and can be changed with \cs{renewcommand}:
+\cs{flVelocityLabel}, \cs{flForceLabel}, \cs{flCurrentLabel}, \cs{flFluxLabel},
+\cs{flResistorLabel}, \cs{flVoltageLabel} and \cs{flTimeLabel}.}
+\begin{tkzexample}[]
+\renewcommand\flVelocityLabel{$\vec v_0$}
+\renewcommand\flResistorLabel{$2\,\Omega$}
+\begin{fieldscene}[xrange=-1.2:4.5, yrange=-1.6:1.6]
+  \slidingrod(0,0)
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Strahlung und Antennen (Bibliothek \texttt{hertz})}\en{Radiation and antennas (library \texttt{hertz})}}\label{sec:hertz}
+\de{Ergänzt \cs{hertzdipole} um Bildfolge, Magnetfeld, Zonen und Strahlungsdiagramme.
+Die Befehle \cs{hertzmagnetic}, \cs{hertzmap} und \cs{hertzzones} kennen dieselben
+Optionen \texttt{wavelength} (2), \texttt{phase} (0) und \texttt{angle} (90) wie
+\cs{hertzdipole}; für eine gemeinsame Zeichnung müssen sie übereinstimmen.}
+\en{Extends \cs{hertzdipole} by picture series, magnetic field, zones and radiation
+patterns. The commands \cs{hertzmagnetic}, \cs{hertzmap} and \cs{hertzzones} know the
+same options \texttt{wavelength} (2), \texttt{phase} (0) and \texttt{angle} (90) as
+\cs{hertzdipole}; in a common drawing they must agree.}
+
+\de{Der Dipol selbst lässt sich auch räumlich zeichnen: \texttt{planes} gibt die Zahl
+der Halbebenen an, \texttt{axis} die Dipolachse, \texttt{show B} die magnetischen
+Feldlinien.}
+\en{The dipole itself can also be drawn in space: \texttt{planes} is the number of
+half-planes, \texttt{axis} the dipole axis, \texttt{show B} the magnetic field
+lines.}
+\begin{tkzexample}[]
+\begin{fieldscene}[3d, xrange=-3:3, yrange=-3:3, zrange=-3:3, scale=0.8]
+  \hertzdipole[wavelength=2.5, planes=5](0,0,0)
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{hertzseries}
+\begin{NewMacroBox}{hertzseries}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeigt den schwingenden Dipol über eine Periode, als Bildreihe oder als Animation.
+Man sieht, wie sich die Feldlinien vom Dipol ablösen.}
+\en{Shows the oscillating dipole over one period, as a series of pictures or as an
+animation. One sees how the field lines detach from the dipole.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{8}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{scene}{\{...\}}{\de{Optionen der Szenen}\en{options of the scenes}}
+\TOline{dipole}{}{\de{Optionen von \cs{hertzdipole}}\en{options of \cs{hertzdipole}}}
+\TOline{extra}{}{\de{weitere Befehle in jeder Szene}\en{further commands in every scene}}
+\TOline{mode}{filmstrip}{\de{\texttt{animate} für eine Animation}\en{\texttt{animate} for an animation}}
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldanimation}}\en{all options of \cs{fieldanimation}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\hertzseries[frames=8, columns=4,
+  scene={xrange=-2:2, yrange=-2:2, scale=0.75}]
+\end{tkzltxexample}
+\begin{center}
+\hertzseries[frames=8, columns=4,
+  scene={xrange=-2:2, yrange=-2:2, scale=0.75}]
+\end{center}
+
+\hhgymMacroSection{hertzmagnetic}
+\begin{NewMacroBox}{hertzmagnetic}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Das Magnetfeld des Dipols, das senkrecht zur Zeichenebene steht, als Punkte
+(heraus) und Kreuze (hinein).}
+\en{The magnetic field of the dipole, perpendicular to the drawing plane, as dots
+(out) and crosses (in).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt des Dipols}\en{centre of the dipole}}
+\midrule
+\OptHead
+\TOline{grid}{0.5}{\de{Abstand der Zeichen}\en{spacing of the marks}}
+\TOline{wavelength, phase, angle}{2, 0, 90}{\de{wie bei \cs{hertzdipole}}\en{as for \cs{hertzdipole}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{hertzzones}
+\begin{NewMacroBox}{hertzzones}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Kreise für die Grenze der Nahzone, $r=\lambda/2\pi$, und den Beginn der Fernzone.
+Die Beschriftung folgt der Sprache des Dokuments.}
+\en{Circles for the limit of the near zone, $r=\lambda/2\pi$, and the start of the far
+zone. The labels follow the document language.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt des Dipols}\en{centre of the dipole}}
+\midrule
+\OptHead
+\TOline{far zone}{2}{\de{Beginn der Fernzone in Wellenlängen}\en{start of the far zone in wavelengths}}
+\TOline{value label}{true}{\de{Beschriftung}\en{labels}}
+\TOline{wavelength}{2}{\de{wie bei \cs{hertzdipole}}\en{as for \cs{hertzdipole}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{hertzmap}
+\begin{NewMacroBox}{hertzmap}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Farbbild des Dipolfelds.}
+\en{A colour map of the dipole field.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt des Dipols}\en{centre of the dipole}}
+\midrule
+\OptHead
+\TOline{quantity}{magnetic}{\de{\texttt{magnetic}: $B$ mit Vorzeichen, \texttt{electric}: $|\vec E|$, \texttt{energy}: mittlerer Energiestrom mal $r^2$}\en{\texttt{magnetic}: $B$ with sign, \texttt{electric}: $|\vec E|$, \texttt{energy}: mean energy flux times $r^2$}}
+\TOline{colormap, gamma, resolution}{auto}{\de{wie bei \cs{potentialmap}}\en{as for \cs{potentialmap}}}
+\TOline{wavelength, phase, angle}{2, 0, 90}{\de{wie bei \cs{hertzdipole}}\en{as for \cs{hertzdipole}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.8]
+  \hertzmagnetic[grid=0.4](0,0)
+  \hertzdipole(0,0)
+  \hertzzones[far zone=1.2](0,0)
+\end{fieldscene}
+\begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.8]
+  \hertzmap[phase=60](0,0)
+  \hertzdipole[phase=60, black](0,0)
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{radiationpattern}
+\begin{NewMacroBox}{radiationpattern}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Das Strahlungsdiagramm eines Dipols oder einer Gruppe gleicher Dipole, in 2D als
+Schnitt, in 3D als Fläche. Benannt liefert es \texttt{directivity} (Richtfaktor) und
+\texttt{gain} (in dBi).}
+\en{The radiation pattern of a dipole or an array of equal dipoles, in 2D as a
+section, in 3D as a surface. With a name it provides \texttt{directivity} and
+\texttt{gain} (in dBi).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{radius}{2}{\de{Radius in Hauptrichtung}\en{radius in the main direction}}
+\TOline{quantity}{power}{\de{\texttt{power}: Leistung, \texttt{field}: Feldstärke}\en{\texttt{power} or \texttt{field} strength}}
+\TOline{axis}{\{0,1,0\}}{\de{Dipolachse (3D: \texttt{\{0,0,1\}})}\en{dipole axis (3D: \texttt{\{0,0,1\}})}}
+\TOline{dipole length}{0}{\de{Länge in Wellenlängen; 0: Hertzscher Dipol, 0.5: Halbwellendipol}\en{length in wavelengths; 0: Hertzian dipole, 0.5: half-wave dipole}}
+\TOline{elements}{1}{\de{Zahl der Dipole einer Gruppe}\en{number of dipoles in an array}}
+\TOline{element distance}{0.5}{\de{Abstand in Wellenlängen}\en{distance in wavelengths}}
+\TOline{element phase}{0}{\de{Phasenverschiebung benachbarter Dipole in Grad}\en{phase shift between neighbouring dipoles in degrees}}
+\TOline{array axis}{\{1,0,0\}}{\de{Richtung der Gruppe}\en{direction of the array}}
+\TOline{cut, cut position}{0, 0}{\de{3D: Winkelbereich, der herausgeschnitten wird, und seine Lage}\en{3D: angular range that is cut out, and its position}}
+\TOline{polar grid, value label}{true}{\de{Polarnetz und seine Beschriftung}\en{polar grid and its labels}}
+\TOline{colormap}{viridis}{\de{3D: Farben}\en{3D: colours}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Halbwellendipol, Gruppe aus vier Dipolen mit geschwenkter Hauptrichtung und
+aufgeschnittenes 3D-Diagramm:}
+\en{Half-wave dipole, array of four dipoles with a steered main direction, and a 3D
+pattern cut open:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{fieldscene}[xrange=-2.5:2.5, yrange=-2.5:2.5, scale=0.9]
+  \radiationpattern[dipole length=0.5, name=H](0,0)
+\end{fieldscene}
+\node at (0,-2.7) {$D=\flValue[precision=2]{H}{directivity}$};
+\end{tikzpicture}
+\begin{fieldscene}[xrange=-2.5:2.5, yrange=-2.5:2.5, scale=0.9]
+  \radiationpattern[elements=4, axis={0,0,1},
+    element phase=90](0,0)
+\end{fieldscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{fieldscene}[3d, xrange=-2.5:2.5, yrange=-2.5:2.5,
+    zrange=-2.5:2.5, scale=0.9]
+  \radiationpattern[cut=90](0,0,0)
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Arbeitsblätter (Bibliothek \texttt{worksheet})}\en{Worksheets (library \texttt{worksheet})}}\label{sec:worksheet}
+\de{Aufgabe und Lösung entstehen aus derselben Szene. Umgeschaltet wird für alle
+Pakete der Sammlung gemeinsam mit \cs{hhgymset}\texttt{\{solutions\}}. Dazu gibt es
+drei Schlüssel, die auch ohne die Bibliothek gelten:}
+\en{Task and solution come from the same scene. They are switched for all packages of
+the collection at once with \cs{hhgymset}\texttt{\{solutions\}}. Three keys also work
+without the library:}
+\begin{itemize}
+\item \de{\texttt{unknown} an einer Quelle verbirgt Vorzeichen, Pole oder
+  Stromrichtung, bis die Lösungen eingeschaltet sind. Das Fragezeichen ist
+  \cs{flunknown}.}
+  \en{\texttt{unknown} on a source hides sign, poles or current direction until the
+  solutions are switched on. The question mark is \cs{flunknown}.}
+\item \de{\texttt{solution} an einer Darstellung oder Quelle zeigt sie nur in der
+  Lösung (im Stil \texttt{fl solution}).}
+  \en{\texttt{solution} on a representation or source shows it only in the solution
+  (in the style \texttt{fl solution}).}
+\item \de{\texttt{task only} zeigt sie nur in der Aufgabe.}
+  \en{\texttt{task only} shows it only in the task.}
+\end{itemize}
+
+\hhgymMacroSection{taskpoints}
+\begin{NewMacroBox}{taskpoints}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Beschriftete Punkte, an denen der Feldvektor einzuzeichnen ist. In der Lösung
+erscheinen die Vektoren.}
+\en{Labelled points where the field vector is to be drawn. The vectors appear in the
+solution.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{(0,1) (2,0)}{\de{Liste von Punkten}\en{list of points}}
+\midrule
+\OptHead
+\TOline{labels}{A, B, C}{\de{Beschriftungen}\en{labels}}
+\TOline{label position}{above right}{\de{Lage der Beschriftung}\en{position of the label}}
+\TOline{length}{0.8}{\de{größte Pfeillänge}\en{largest arrow length}}
+\TOline{scaling}{none}{\de{wie bei \cs{fieldvectors}}\en{as for \cs{fieldvectors}}}
+\TOline{draw vectors}{true}{\de{Vektoren in der Lösung zeichnen}\en{draw the vectors in the solution}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{taskgrid}
+\begin{NewMacroBox}{taskgrid}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein Karoraster unter der Szene.}
+\en{A square grid below the scene.}
+\begin{hhgymTable}
+\OptHead
+\TOline{grid}{0.5}{\de{Kästchengröße}\en{size of the squares}}
+\TOline{major}{2}{\de{jede wievielte Linie kräftiger ist}\en{every how many lines one is stronger}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Links die Aufgabe, rechts die Lösung:}
+\en{Left the task, right the solution:}
+\begin{tkzexample}[]
+\newcommand\aufgabe{%
+  \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.75]
+    \taskgrid
+    \charge[unknown](-1.5,0) \charge[q=-1, unknown](1.5,0)
+    \fieldlines[solution]
+    \taskpoints{(0,1) (0,-2) (-3,1)}
+  \end{fieldscene}}
+\aufgabe \hspace{4mm} \hhgymset{solutions}\aufgabe
+\end{tkzexample}
+
+\de{Für Schwarzweißdruck setzt \cs{hhgymset}\texttt{\{print=bw\}} alle Farben in
+Graustufen; Äquipotentiallinien werden gestrichelt und Farbbilder grau:}
+\en{For black-and-white printing \cs{hhgymset}\texttt{\{print=bw\}} turns all colours
+into grey; equipotentials become dashed and colour maps grey:}
+\begin{tkzexample}[]
+\hhgymset{print=bw}
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.75]
+  \charge(-1.2,0) \charge[q=-1](1.2,0)
+  \equipotentials[blue] \fieldlines[red]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.75]
+  \charge(-1.2,0) \charge[q=-1](1.2,0)
+  \potentialmap \fieldlines
+\end{fieldscene}
+\end{tkzexample}

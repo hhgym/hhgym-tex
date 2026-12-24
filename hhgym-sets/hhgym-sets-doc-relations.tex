@@ -1,0 +1,304 @@
+% Abschnitt zur Bibliothek relations, eingelesen von hhgym-sets-doc-body.tex
+\section{\de{Relationen und Abbildungen}\en{Relations and functions}: \texttt{relations}}\label{sec:relations}
+\de{Diese Bibliothek zeichnet Produktmengen, Relationen, Abbildungen, Ordnungen,
+Potenzmengen und Intervalle. Sie erkennt Eigenschaften wie \emph{transitiv} oder
+\emph{injektiv} und zeigt im Bild, woran es sonst scheitert.}
+\en{This library draws product sets, relations, functions, orders, power sets and
+intervals. It recognises properties such as \emph{transitive} or \emph{injective} and
+shows in the picture what is wrong otherwise.}
+\begin{tkzltxexample}[]
+\usepackage[relations]{hhgym-sets}
+\end{tkzltxexample}
+\de{Die Bilder brauchen keine Umgebung \texttt{setsscene}. Jeder Befehl ergibt ein eigenes
+Bild, das im Text oder in einer \texttt{tikzpicture} stehen kann. Ti\emph{k}Z-Optionen wie
+\texttt{scale} sind zusätzlich erlaubt.}
+\en{The pictures do not need the environment \texttt{setsscene}. Every command yields a
+picture of its own, which can be placed in the text or in a \texttt{tikzpicture}.
+Ti\emph{k}Z options such as \texttt{scale} are allowed, too.}
+
+\subsection{\de{Mengen und Relationen eingeben}\en{Entering sets and relations}}
+\de{Mengen stehen als Aufzählung \texttt{A=\{1,2,3\}, B=\{x,y\}} im Argument. Auch
+\texttt{\{1,...,6\}} und \texttt{divisors(12)} (alle Teiler) sind möglich. Bei nur einer
+Menge genügt die Aufzählung ohne Namen. Eine Relation ist eine Liste von Paaren oder eine
+Regel mit $x$ und $y$:}
+\en{Sets are given as lists \texttt{A=\{1,2,3\}, B=\{x,y\}} in the argument. The forms
+\texttt{\{1,...,6\}} and \texttt{divisors(12)} (all divisors) are possible, too. For a
+single set the list without a name is sufficient. A relation is a list of pairs or a rule
+with $x$ and $y$:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{7.4cm}@{}}
+\toprule
+\texttt{1->a, 2->\{b,c\}}, \texttt{(1,a), (2,b)} & \de{einzelne Paare}\en{single pairs}\\
+\texttt{x < y}, \texttt{x \textbackslash le y}, \texttt{x+y=7} & \de{Vergleiche}\en{comparisons}\\
+\texttt{x \textbackslash mid y}, \texttt{x divides y} & \de{$x$ teilt $y$}\en{$x$ divides $y$}\\
+\texttt{x = y mod 3} & \de{gleicher Rest bei Division durch 3}\en{same remainder on division by 3}\\
+\texttt{x < y and x+y=7} & \de{verknüpft mit}\en{combined with} \texttt{and}, \texttt{or}, \texttt{not}\\
+\texttt{x\textasciicircum 2}, \texttt{f(x)=x\textasciicircum 2}, \texttt{y=x\textasciicircum 2} & \de{Abbildungsvorschrift}\en{rule of a function}\\
+\texttt{1->a, 2->b ; a->x, b->y} & \de{Kette: erst die eine, dann die andere}\en{chain: first the one, then the other}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{\de{Kartesisches Produkt}\en{Cartesian product}}
+\begin{NewMacroBox}{setsProduct}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mengen}\en{sets}}}
+\de{Zeichnet $A\times B$ mit $A$ nach rechts und $B$ nach oben. \texttt{pairs} schreibt die
+Paare an die Punkte, \texttt{display} wählt \texttt{grid}, \texttt{matrix} oder
+\texttt{arrows}.}
+\en{Draws $A\times B$ with $A$ to the right and $B$ upwards. \texttt{pairs} writes the pairs
+next to the points, \texttt{display} selects \texttt{grid}, \texttt{matrix} or
+\texttt{arrows}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsProduct{A={1,2,3}, B={x,y}} \quad
+\setsProduct[pairs]{A={1,2,3}, B={x,y}}
+\end{tkzexample}
+\de{Aus zwei Intervallen wird ein Rechteck. Gestrichelte Seiten gehören nicht dazu. Ein
+Intervall und eine Zahlenmenge ergeben Strecken:}
+\en{Two intervals yield a rectangle. Dashed sides do not belong to it. An interval and a
+set of numbers yield line segments:}
+\begin{tkzexample}[]
+\setsProduct{A=[1,3], B=[0,2)}
+\setsProduct{A={-1,1,2}, B=[0,2)}
+\setsProduct{A=(-2,1], B=[1,\infty)}
+\end{tkzexample}
+\begin{NewMacroBox}{setsPairs}{\oarg{\de{Relation}\en{relation}}\marg{\de{Mengen}\en{sets}}}
+\de{Schreibt die Paare als Menge, ohne Relation das ganze Produkt, auch von mehr als zwei
+Mengen.}
+\en{Writes the pairs as a set, without a relation the whole product, also of more than two
+sets.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{setsPairCount}{\oarg{\de{Relation}\en{relation}}\marg{\de{Mengen}\en{sets}}}
+\de{Gibt die Anzahl der Paare aus.}\en{Prints the number of pairs.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$A \times B = {}$\setsPairs{A={1,2}, B={x,y}} \\[3pt]
+\setsPairs[x+y=7]{1,...,6} \\[3pt]
+$|A \times B \times C| = {}$\setsPairCount{A={1,2}, B={x,y}, C={u,v,w}}
+\end{tkzexample}
+
+\subsection{\de{Relationen}\en{Relations}}
+\begin{NewMacroBox}{setsRelation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mengen}\en{sets}}\marg{\de{Relation}\en{relation}}}
+\de{Zeichnet eine Relation, auf einer Menge als Graph, zwischen zwei Mengen als Pfeilbild.}
+\en{Draws a relation, on one set as a graph, between two sets as an arrow diagram.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsRelation{1,...,6}{x \mid y} \quad
+\setsRelation[display=matrix]{1,...,6}{x \mid y} \quad
+\setsRelation[display=grid, scale=0.8]{1,...,6}{x \mid y}
+\end{tkzexample}
+\begin{hhgymTable}
+\OptHead
+\TOline{display}{graph}{\texttt{graph}, \texttt{arrows}, \texttt{matrix}, \texttt{grid}; \de{bei zwei Mengen Vorgabe \texttt{arrows}}\en{with two sets the default is \texttt{arrows}}}
+\TOline{check}{---}{\de{Eigenschaften prüfen und im Bild zeigen}\en{check properties and show them in the picture}, \texttt{\{reflexive, transitive\}}}
+\TOline{text}{true}{\de{Ergebnis von \texttt{check} unter dem Bild}\en{result of \texttt{check} below the picture}}
+\TOline{closure}{---}{\de{fehlende Paare ergänzen}\en{add missing pairs}: \texttt{reflexive}, \texttt{symmetric}, \texttt{transitive}, \texttt{equivalence}}
+\TOline{classes}{false}{\de{Äquivalenzklassen färben}\en{colour the equivalence classes}}
+\TOline{inverse}{false}{\de{Umkehrrelation}\en{inverse relation}}
+\TOline{compose}{false}{\de{Kette zu einer Relation zusammenfassen}\en{combine a chain into one relation}}
+\TOline{maps}{---}{\de{Namen über den Pfeilen}\en{names above the arrows}, \texttt{\{f,g\}}}
+\TOline{names}{---}{\de{andere Namen für die Mengen}\en{other names for the sets}}
+\TOline{entries}{01}{\de{Einträge der Matrix}\en{entries of the matrix}: \texttt{01} \de{oder}\en{or} \texttt{cross}}
+\TOline{spacing}{\de{auto}\en{auto}}{\de{Abstand der Zeilen bzw. Punkte}\en{distance of rows or points}}
+\TOline{separation}{2}{\de{Abstand der Ovale im Pfeilbild}\en{distance of the ovals in the arrow diagram}}
+\TOline{radius}{\de{auto}\en{auto}}{\de{Radius des Graphen}\en{radius of the graph}}
+\TOline{blank}{false}{\de{nur das leere Gerüst zum Ausfüllen}\en{only the empty frame to be filled in}}
+\TOline{solution}{false}{\de{Inhalt nur mit eingeschalteten Lösungen}\en{content only when solutions are switched on}}
+\end{hhgymTable}
+\de{\texttt{check} kennt \texttt{reflexive}, \texttt{irreflexive}, \texttt{symmetric},
+\texttt{antisymmetric}, \texttt{asymmetric}, \texttt{transitive}, \texttt{total},
+\texttt{equivalence}, \texttt{order}, \texttt{strictorder} und \texttt{linear}. Rot
+gestrichelt sind Pfeile, die fehlen, durchgezogen rot solche, die stören. Bei
+\emph{transitiv} sind es die Abkürzungen für je zwei aufeinanderfolgende Pfeile:}
+\en{\texttt{check} knows \texttt{reflexive}, \texttt{irreflexive}, \texttt{symmetric},
+\texttt{antisymmetric}, \texttt{asymmetric}, \texttt{transitive}, \texttt{total},
+\texttt{equivalence}, \texttt{order}, \texttt{strictorder} and \texttt{linear}. Arrows that
+are missing are dashed red, those that are in the way are solid red. For
+\emph{transitive}, the missing ones are the shortcuts for any two consecutive arrows:}
+\begin{tkzexample}[]
+\setsRelation[check=transitive]{1,2,3}{1->2, 2->3} \quad
+\setsRelation[check=antisymmetric]{1,2,3}{1->2, 2->1, 2->3} \quad
+\setsRelation[check={reflexive, symmetric}, display=matrix]
+  {1,2,3}{x \le y}
+\end{tkzexample}
+\de{\texttt{closure} ergänzt so lange Paare, bis die Eigenschaft gilt, und zeichnet sie
+gestrichelt. \texttt{classes} färbt die Klassen einer Äquivalenzrelation:}
+\en{\texttt{closure} adds pairs until the property holds and draws them dashed.
+\texttt{classes} colours the classes of an equivalence relation:}
+\begin{tkzexample}[]
+\setsRelation[closure=transitive]{1,2,3,4}{1->2, 2->3, 3->4} \quad
+\setsRelation[classes]{0,...,6}{x = y mod 3} \quad
+\setsRelation[classes, display=matrix, scale=0.8]{0,...,6}{x = y mod 3}
+\end{tkzexample}
+\begin{NewMacroBox}{setsClasses}{\marg{\de{Menge}\en{set}}\marg{\de{Relation}\en{relation}}}
+\de{Schreibt die Menge der Äquivalenzklassen.}
+\en{Writes the set of equivalence classes.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{setsProperties}{\marg{\de{Mengen}\en{sets}}\marg{\de{Relation}\en{relation}}}
+\de{Zählt alle Eigenschaften auf, die zutreffen.}
+\en{Lists all properties that hold.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{setsIfRelation}{\marg{\de{Eigenschaft}\en{property}}\marg{\de{Mengen}\en{sets}}\marg{\de{Relation}\en{relation}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Verzweigt nach einer Eigenschaft von \texttt{check}.}
+\en{Branches according to a property of \texttt{check}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsClasses{0,...,6}{x = y mod 3} \\[3pt]
+$x \mid y$: \setsProperties{1,...,6}{x \mid y} \\[3pt]
+$x \mid y$ \setsIfRelation{linear}{1,...,6}{x \mid y}{$\checkmark$}{$\times$} \quad
+$x \le y$ \setsIfRelation{linear}{1,...,6}{x \le y}{$\checkmark$}{$\times$}
+\end{tkzexample}
+
+\subsection{\de{Abbildungen}\en{Functions}}
+\begin{NewMacroBox}{setsMapping}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mengen}\en{sets}}\marg{\de{Abbildung}\en{function}}}
+\de{Zeichnet das Pfeilbild einer Abbildung. Es gelten die Optionen von
+\texttt{\textbackslash setsRelation}. \texttt{check} kennt hier \texttt{mapping},
+\texttt{injective}, \texttt{surjective}, \texttt{bijective}, \texttt{lefttotal} und
+\texttt{unique} (höchstens ein Pfeil je Element).}
+\en{Draws the arrow diagram of a function. The options are those of
+\texttt{\textbackslash setsRelation}. Here \texttt{check} knows \texttt{mapping},
+\texttt{injective}, \texttt{surjective}, \texttt{bijective}, \texttt{lefttotal} and
+\texttt{unique} (at most one arrow for each element).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsMapping[check=injective, maps=f]
+  {A={1,2,3}, B={a,b,c,d}}{1->a, 2->c, 3->d} \quad
+\setsMapping[check={injective, surjective}, maps=f]
+  {A={-2,...,2}, B={0,1,2,3,4}}{x^2} \quad
+\setsMapping[check=mapping]
+  {A={1,2,3}, B={a,b}}{1->{a,b}, 2->b}
+\end{tkzexample}
+\de{Rot sind Elemente ohne Pfeil oder mit zu vielen Pfeilen. Mehrere Abbildungen
+nacheinander trennt ein Semikolon. \texttt{compose} fasst sie zusammen,
+\texttt{inverse} kehrt die Pfeile um:}
+\en{Elements without an arrow or with too many arrows are red. Several functions in a row
+are separated by a semicolon. \texttt{compose} combines them, \texttt{inverse} reverses the
+arrows:}
+\begin{tkzexample}[]
+\setsMapping[maps={f,g}, separation=1.4]
+  {A={1,2,3}, B={a,b,c}, C={x,y}}
+  {1->a, 2->c, 3->b ; a->x, b->y, c->x} \quad
+\setsMapping[compose, maps=g \circ f, separation=1.4]
+  {A={1,2,3}, B={a,b,c}, C={x,y}}
+  {1->a, 2->c, 3->b ; a->x, b->y, c->x}
+\end{tkzexample}
+\begin{tkzexample}[]
+\setsMapping[inverse, maps=f^{-1}, check=mapping]
+  {A={1,2,3}, B={a,b,c}}{1->b, 2->c, 3->a} \quad
+\setsMapping[blank]{A={1,2,3}, B={a,b,c}}{1->b, 2->c, 3->a}
+\end{tkzexample}
+
+\subsection{\de{Ordnungen und Potenzmengen}\en{Orders and power sets}}
+\begin{NewMacroBox}{setsHasse}{\oarg{\de{Optionen}\en{options}}\marg{\de{Menge}\en{set}}\marg{\de{Ordnung}\en{order}}}
+\de{Zeichnet das Hasse-Diagramm: Das Kleinere steht unten, und nur unmittelbare Nachbarn sind
+verbunden. Es genügt, die Nachbarpaare anzugeben. \texttt{mark} hebt Elemente hervor,
+\texttt{spacing} und \texttt{separation} setzen den Abstand der Stufen und innerhalb einer
+Stufe.}
+\en{Draws the Hasse diagram: the smaller element is below, and only immediate neighbours are
+connected. It is sufficient to give the neighbouring pairs. \texttt{mark} highlights
+elements, \texttt{spacing} and \texttt{separation} set the distance of the levels and within
+a level.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsHasse{divisors(60)}{x \mid y} \quad
+\setsHasse[mark={2,3}]{2,3,4,6,8,9,12,24}{x \mid y}
+\end{tkzexample}
+\begin{NewMacroBox}{setsPowerset}{\oarg{\de{Optionen}\en{options}}\marg{\de{Menge}\en{set}}}
+\de{Zeichnet alle Teilmengen, geordnet durch $\subseteq$, für bis zu fünf Elemente. Die
+Optionen sind die von \texttt{\textbackslash setsHasse}.}
+\en{Draws all subsets, ordered by $\subseteq$, for up to five elements. The options are those
+of \texttt{\textbackslash setsHasse}.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{setsPowersetList}{\marg{\de{Menge}\en{set}}}
+\de{Schreibt die Potenzmenge als Text, für bis zu sieben Elemente.}
+\en{Writes the power set as text, for up to seven elements.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsPowerset[mark={{a},{a,b}}]{a,b,c} \quad
+\setsPowerset[blank]{a,b,c}
+\end{tkzexample}
+\begin{tkzexample}[]
+\setsPowersetList{a,b,c}
+\end{tkzexample}
+\begin{tkzexample}[]
+\setsPowerset{1,2,3,4}
+\end{tkzexample}
+
+\subsection{\de{Intervalle}\en{Intervals}}
+\begin{NewMacroBox}{setsInterval}{\oarg{\de{Optionen}\en{options}}\marg{\de{Intervalle}\en{intervals}}}
+\de{Zeichnet Intervalle über einer Zahlengeraden und mit \texttt{show} auch, was
+Mengenausdrücke daraus machen. Offene Grenzen schreibt man \texttt{(1,5)} oder
+\texttt{]1;5[}. Erlaubt sind auch \texttt{\textbackslash infty}, \texttt{sqrt(2)},
+\texttt{\textbackslash frac\{1\}\{2\}}, \texttt{\{3,5\}} und Vereinigungen mit
+\texttt{\textbackslash cup}.}
+\en{Draws intervals above a number line and, with \texttt{show}, also the results of set
+expressions. Open ends are written \texttt{(1,5)} or \texttt{]1;5[}. Also allowed are
+\texttt{\textbackslash infty}, \texttt{sqrt(2)}, \texttt{\textbackslash frac\{1\}\{2\}},
+\texttt{\{3,5\}} and unions with \texttt{\textbackslash cup}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsInterval[show={A \cap B, A \cup B, A \setminus B, \overline{A}}]
+  {A=[-2,3), B=(1,5]}
+\end{tkzexample}
+\begin{tkzexample}[]
+\setsInterval{[-2,3) \cup {5}}
+\end{tkzexample}
+\begin{tkzexample}[]
+\setsInterval[ends=brackets, brackets=outward, ticks={-3,...,5}]
+  {A=(1,\infty), B=[-2,sqrt(2)]}
+\end{tkzexample}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{---}{\de{Ausdrücke, deren Ergebnis eine eigene Zeile bekommt}\en{expressions whose results get rows of their own}}
+\TOline{ends}{dots}{\de{Grenzen als Punkte}\en{ends as dots} (\texttt{dots}) \de{oder Klammern}\en{or brackets} (\texttt{brackets})}
+\TOline{brackets}{round}{\de{offene Grenzen als}\en{open ends as} \texttt{(1;5)} (\texttt{round}) \de{oder}\en{or} \texttt{]1;5[} (\texttt{outward})}
+\TOline{separator}{\de{Sprache}\en{language}}{\texttt{semicolon} (\de{deutsch}\en{German}) \de{oder}\en{or} \texttt{comma}}
+\TOline{domain}{\de{auto}\en{auto}}{\de{Ausschnitt der Zahlengeraden}\en{visible part of the number line}, \texttt{-3:6}}
+\TOline{ticks}{\de{Grenzen}\en{ends}}{\de{beschriftete Zahlen}\en{labelled numbers}, \texttt{\{0,...,5\}}}
+\TOline{unit}{\de{auto}\en{auto}}{\de{Länge der Einheit; ohne Angabe ist die Gerade 7 breit}\en{length of the unit; by default the line is 7 wide}}
+\TOline{spacing}{0.55}{\de{Abstand der Zeilen}\en{distance of the rows}}
+\TOline{blank}{false}{\de{alle Zeilen leer}\en{all rows empty}}
+\TOline{solution}{false}{\de{Zeilen von \texttt{show} nur mit eingeschalteten Lösungen}\en{rows of \texttt{show} only when solutions are switched on}}
+\end{hhgymTable}
+\begin{NewMacroBox}{setsIntervalValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Intervalle}\en{intervals}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Schreibt das Ergebnis eines Ausdrucks. \texttt{brackets} und \texttt{separator} gelten
+auch hier und lassen sich mit \texttt{\textbackslash setsset\{setsInterval=\{..\}\}}
+vorgeben.}
+\en{Writes the result of an expression. \texttt{brackets} and \texttt{separator} apply here,
+too, and can be preset with \texttt{\textbackslash setsset\{setsInterval=\{..\}\}}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$A \cap B = {}$\setsIntervalValue{A=[-2,3), B=(1,5]}{A \cap B} \quad
+$\overline{A \cup B} = {}$\setsIntervalValue[brackets=outward]
+  {A=[-2,3), B=(1,5]}{\overline{A \cup B}}
+\end{tkzexample}
+\de{Für ein Arbeitsblatt bleibt die Zeile der Lösung leer, bis Lösungen eingeschaltet
+sind:}
+\en{On a worksheet, the row of the solution remains empty until solutions are switched on:}
+\begin{tkzexample}[]
+\newcommand\aufgabe{\setsInterval[solution, unit=0.5,
+  show={A \cap B}]{A=[-2,3), B=(1,5]}}
+\aufgabe \quad {\hhgymset{solutions=true}\aufgabe}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+\texttt{sets domain}, \texttt{sets domain 1} \dots\ \texttt{7}, \texttt{sets domain name} & \de{Ovale der Pfeilbilder und ihre Namen}\en{ovals of the arrow diagrams and their names}\\
+\texttt{sets item}, \texttt{sets node}, \texttt{sets hasse node} & \de{Elemente, Knoten des Graphen und des Hasse-Diagramms}\en{elements, nodes of the graph and of the Hasse diagram}\\
+\texttt{sets arrow}, \texttt{sets hasse line}, \texttt{sets map name} & \de{Pfeile, Verbindungen, Namen der Abbildungen}\en{arrows, connections, names of the functions}\\
+\texttt{sets marked}, \texttt{sets class 1} \dots\ \texttt{7} & \de{hervorgehobene Elemente, Klassen}\en{highlighted elements, classes}\\
+\texttt{sets wrong}, \texttt{sets missing}, \texttt{sets added} & \de{störende, fehlende und ergänzte Pfeile}\en{interfering, missing and added arrows}\\
+\texttt{sets pair}, \texttt{sets pair empty}, \texttt{sets pair label} & \de{Punkte im Gitter und ihre Namen}\en{points of the grid and their names}\\
+\texttt{sets product}, \texttt{sets product edge}, \texttt{sets product open} & \de{Rechteck, Seiten, die dazugehören oder nicht}\en{rectangle, sides that belong to it or not}\\
+\texttt{sets axis}, \texttt{sets number line}, \texttt{sets tick} & \de{Achsen}\en{axes}\\
+\texttt{sets interval}, \texttt{sets interval 1} \dots\ \texttt{7}, \texttt{sets interval result} & \de{Intervalle und Ergebnisse}\en{intervals and results}\\
+\texttt{sets end closed}, \texttt{sets end open}, \texttt{sets bracket} & \de{Grenzen}\en{ends}\\
+\texttt{sets caption} & \de{Text unter dem Bild}\en{text below the picture}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\setsRelation[sets node/.append style={fill=yellow!30},
+  sets arrow/.append style={blue}]{1,2,3,4}{x < y}
+\end{tkzexample}

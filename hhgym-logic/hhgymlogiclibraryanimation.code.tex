@@ -1,0 +1,58 @@
+%% hhgymlogiclibraryanimation.code.tex -- Bibliothek animation von hhgym-logic
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%%   \logicFrames[<Optionen>]{<Inhalt>}    Schritte nebeneinander, auch zum Drucken
+%%   \logicAnimate[<Optionen>]{<Inhalt>}   Animation im PDF (Paket animate)
+%%   \logicSlides[start=1]{<Inhalt>}       ein Schritt je Folie (Klasse beamer)
+%%   \logicStep{<Nummern>}{<Inhalt>}       nur in diesen Bildern, etwa {2-}, {1,3} oder {-2}
+%% Alle Befehle mit der Option upto laufen von selbst mit; die Zahl der Bilder ergibt sich aus
+%% der groessten Zahl der Schritte. \logicFrame ist die Bildnummer, \logicTime der Schritt ab 0.
+%% Der gemeinsame Teil steht in hhgym-base/hhgym-base-film.code.tex.
+\input{hhgym-base-film.code.tex}
+\hhgym@newfilm{logic@}{hhgym-logic}{none}{$\pgfmathprintnumber[fixed, precision=0]{\logicTime}$}{}{fps=1}
+\newcommand\logicTime{\logic@Time}
+\newcommand\logicFrame{\logic@Frame}
+% ein Bild: \logicTime -> Zahl der gezeigten Schritte
+\def\logic@shot#1{\pgfmathtruncatemacro\logic@upto{round(\logicTime)}#1}
+% Schritte zaehlen -> \logic@total
+\def\logic@countsteps#1{%
+  \global\logic@stepcount\z@
+  \setbox\z@\hbox{\def\logic@Time{0}\def\logic@Frame{1}\logic@shot{#1}}%
+  \edef\logic@total{\the\logic@stepcount}}
+\def\logic@reel#1#2#3{%
+  \begingroup
+    \logic@countsteps{#3}%
+    \edef\logic@tmp{\noexpand#1[\ifnum\logic@total>\z@ frames=\the\numexpr\logic@total+1\relax,to=\logic@total,\fi
+      \unexpanded{#2}]{\noexpand\logic@shot{\unexpanded{#3}}}}\logic@tmp
+  \endgroup}
+\newcommand\logicFrames[2][]{\logic@reel\logic@Frames{#1}{#2}}
+\newcommand\logicAnimate[2][]{\logic@reel\logic@Animate{#1}{#2}}
+\pgfkeys{/logic/slides/start/.store in=\logic@start}
+\newcommand\logicSlides[2][]{%
+  \begingroup
+    \def\logic@start{1}\pgfqkeys{/logic/slides}{#1}%
+    \logic@countsteps{#2}%
+    \@ifundefined{only}{%
+      \PackageWarning{hhgym-logic}{\string\logicSlides\space braucht die Klasse beamer}%
+      \edef\logic@Time{\logic@total}\logic@shot{#2}}{%
+      \def\logic@tmp{}\count@\z@
+      \loop
+        \edef\logic@tmp{\unexpanded\expandafter{\logic@tmp}%
+          \noexpand\only<\the\numexpr\logic@start+\count@\relax\ifnum\count@=\logic@total\space-\fi>{%
+            \def\noexpand\logic@Time{\the\count@}\def\noexpand\logic@Frame{\the\numexpr\count@+1\relax}%
+            \noexpand\logic@shot{\unexpanded{#2}}}}%
+      \ifnum\count@<\logic@total\relax\advance\count@\@ne\repeat
+      \logic@tmp}%
+  \endgroup}
+\newif\iflogic@stepin
+\def\logic@steprange#1-#2-#3\@nil{%
+  \edef\logic@stepa{\zap@space#1 \@empty}\edef\logic@stepb{\zap@space#2 \@empty}%
+  \if\relax\detokenize{#3}\relax\let\logic@stepb\logic@stepa\fi
+  \ifx\logic@stepa\@empty\def\logic@stepa{0}\fi
+  \ifx\logic@stepb\@empty\def\logic@stepb{\maxdimen}\fi
+  \ifnum\logicFrame<\logic@stepa\relax\else\ifnum\logicFrame>\logic@stepb\relax\else\logic@stepintrue\fi\fi}
+\newcommand\logicStep[2]{%
+  \logic@stepinfalse
+  \@for\logic@tmpd:=#1\do{\expandafter\logic@steprange\logic@tmpd--\@nil}%
+  \iflogic@stepin\expandafter\@firstofone\else\expandafter\@gobble\fi{#2}}
+\endinput

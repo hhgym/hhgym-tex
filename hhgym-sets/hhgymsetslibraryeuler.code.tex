@@ -1,0 +1,151 @@
+%% hhgymsetslibraryeuler.code.tex -- Euler-Diagramme
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \setsShape{<Menge>}{<TikZ-Pfad>}   eigene Formen, auch zufaellig (blob)
+%% \setsNumbers{<Zahlen>}             Zahlenbereiche N, Z, Q, R, C, H, auch Q^+ und Q^-
+%% setsscene: proportional=, empty=   Kreise oder Ellipsen mit passenden Flaechen
+\sets@scenekeys{domains,subsets,shape,zero,proportional,empty}
+\tikzset{sets subset/.style={inner sep=1pt, font=\small},
+  sets set 8/.style={}, sets set 9/.style={}, sets set 10/.style={}, sets set 11/.style={}, sets set 12/.style={},
+  sets name 8/.style={}, sets name 9/.style={}, sets name 10/.style={}, sets name 11/.style={}, sets name 12/.style={}}
+\pgfqkeys{/sets/scene}{
+  domains/.default={N,Z,Q,R},
+  proportional/.default=circles,
+}
+\newcommand\setsdomain[1]{\ensuremath{\ifdefined\mathbb\mathbb{#1}\else\mathbf{#1}\fi}}
+\def\sets@en{en}
+\DeclareRobustCommand\setsdot{\hhgym@setlang\ifx\hhgym@lg\sets@en.\else{,}\fi}
+
+%--------------------------------------------------------------------------
+% Szene: flaechentreu oder eigene Formen
+%--------------------------------------------------------------------------
+\newif\ifsets@pending
+\gdef\setsFitError{0}
+\def\sets@addtoscene#1{\xdef\sets@scene{\unexpanded\expandafter{\sets@scene}#1,}}
+\def\sets@beforeopen{%
+  \gdef\setsFitError{0}%
+  \sets@addtoscene{euler=true}%
+  \edef\sets@tmp{\detokenize\expandafter{\sets@scene}}%
+  \sets@fitfalse
+  \sets@ifin{proportional=}\sets@ifin{empty=}%
+  \ifsets@fit
+    \sets@addtoscene{fit={\unexpanded\expandafter{\sets@scenecounts}}}%
+  \fi}
+\newif\ifsets@fit
+\def\sets@ifin#1{%
+  \edef\sets@tmpa{\noexpand\in@{\detokenize{#1}}{\sets@tmp}}\sets@tmpa
+  \ifin@\sets@fittrue\fi}
+% aus der Ergebnisdatei: gefundene Formen und groesste Abweichung in Prozentpunkten
+\def\setsFitted#1#2{%
+  \xdef\sets@scene{\unexpanded\expandafter{\sets@scene}\detokenize{#1}}%
+  \gdef\setsFitError{#2}}
+% beginnt die Szene mit \setsShape, wird erst nach der letzten Form gezeichnet
+\def\sets@start{\sets@pendingtrue\sets@next}
+\def\sets@next{\@ifnextchar\setsShape{}{\sets@pendingfalse\sets@open}}
+
+%--------------------------------------------------------------------------
+% \setsShape[<Optionen>]{<Menge>}{<TikZ-Pfad>}
+%--------------------------------------------------------------------------
+\newif\ifsets@blob
+% gehoeren zum Pfad, nicht zur Linie
+\def\sets@pathkeys#1{\@for\sets@tmp:=#1\do{%
+  \edef\sets@tmp{\noexpand\pgfqkeys{/sets/shape}{%
+    \sets@tmp/.code={\noexpand\sets@pathopt{\sets@tmp}{\unexpanded{##1}}}}}\sets@tmp}}
+\sets@pathkeys{shift,xshift,yshift,scale,xscale,yscale,rotate,rotate around,xslant,yslant,%
+  rounded corners,sharp corners,tension}
+\def\sets@pathopt#1#2{%
+  \def\sets@tmpb{#2}\def\sets@tmpc{\pgfkeysnovalue}%
+  \edef\sets@pathopts{\unexpanded\expandafter{\sets@pathopts},#1\ifx\sets@tmpb\sets@tmpc\else={\unexpanded{#2}}\fi}}
+\pgfqkeys{/sets/shape}{
+  name/.code={\protected@edef\sets@shapeinfo{\sets@shapeinfo shape name \sets@shapename={#1},}},
+  name at/.code={\edef\sets@shapeinfo{\unexpanded\expandafter{\sets@shapeinfo}shape at \sets@shapename={#1},}},
+  color/.code={\edef\sets@shapeinfo{\unexpanded\expandafter{\sets@shapeinfo}shape color \sets@shapename={#1},}},
+  blob/.is if=sets@blob, blob/.default=true,
+  radius/.store in=\sets@blobradius, seed/.store in=\sets@blobseed, wobble/.store in=\sets@blobwobble,
+  .unknown/.code={%
+    \edef\sets@tmp{\pgfkeyscurrentname}%
+    \def\sets@tmpb{#1}\def\sets@tmpc{\pgfkeysnovalue}%
+    \ifx\sets@tmpb\sets@tmpc
+      \edef\sets@shapestyle{\unexpanded\expandafter{\sets@shapestyle}\sets@tmp,}%
+    \else
+      \edef\sets@shapestyle{\unexpanded\expandafter{\sets@shapestyle}\sets@tmp={\unexpanded{#1}},}%
+    \fi},
+}
+\newcommand\setsShape[3][]{%
+  \ifsets@pending
+    \begingroup
+      \sets@freeze
+      \def\sets@shapename{#2}\def\sets@shapeinfo{}\def\sets@shapestyle{}\def\sets@pathopts{}%
+      \sets@blobfalse \def\sets@blobradius{1.5}\def\sets@blobseed{1}\def\sets@blobwobble{0.25}%
+      \ifcsname sets@opt@setsShape\endcsname
+        \edef\sets@tmp{\noexpand\pgfqkeys{/sets/shape}{\unexpanded\expandafter\expandafter\expandafter{\csname sets@opt@setsShape\endcsname}}}%
+        \sets@tmp
+      \fi
+      \pgfqkeys{/sets/shape}{#1}%
+      \ifx\sets@shapestyle\@empty\else
+        \edef\sets@shapeinfo{\unexpanded\expandafter{\sets@shapeinfo}shape style #2={\unexpanded\expandafter{\sets@shapestyle}},}%
+      \fi
+      \xdef\sets@shapeinfo{\unexpanded\expandafter{\sets@shapeinfo}}%
+      \ifsets@blob
+        \sets@blobcenter#3\sets@nil
+        \xdef\sets@shapedata{blob: \sets@tmp\space\sets@blobradius\space\sets@blobseed\space\sets@blobwobble}%
+      \else
+        \sets@softpath{#3}%
+      \fi
+    \endgroup
+    \sets@addtoscene{shape #2={\sets@shapedata},\unexpanded\expandafter{\sets@shapeinfo}}%
+  \else
+    \PackageError{hhgym-sets}{\string\setsShape\space muss am Anfang der Szene stehen}%
+      {Alle Formen direkt nach \string\begin{setsscene} angeben, vor den uebrigen Befehlen.}%
+  \fi
+  \ifsets@pending\expandafter\sets@next\fi}
+\def\sets@blobcenter(#1,#2)#3\sets@nil{\edef\sets@tmp{#1 #2}}
+% Pfad von TikZ auswerten lassen und als Text ablegen
+\def\sets@pt#1{\pgf@process{#1}\the\pgf@x\space\the\pgf@y\space}
+\def\sets@softpath#1{%
+  \begin{pgfinterruptboundingbox}%
+    \pgf@process{\pgfpointtransformed{\pgfpointorigin}}\edef\sets@fr{\the\pgf@x\space\the\pgf@y\space}%
+    \pgf@process{\pgfpointtransformed{\pgfpointxy{1}{0}}}\edef\sets@fr{\sets@fr\the\pgf@x\space\the\pgf@y\space}%
+    \pgf@process{\pgfpointtransformed{\pgfpointxy{0}{1}}}\edef\sets@fr{\sets@fr\the\pgf@x\space\the\pgf@y\space}%
+    \edef\sets@tmp{\noexpand\path[save path=\noexpand\sets@soft, draw=none, fill=none
+      \unexpanded\expandafter{\sets@pathopts}] \unexpanded{#1};}\sets@tmp
+    \pgfprocessround\sets@soft\sets@soft
+    \def\pgfsyssoftpath@movetotoken##1##2{M ##1 ##2 }%
+    \def\pgfsyssoftpath@linetotoken##1##2{L ##1 ##2 }%
+    \def\pgfsyssoftpath@rectcornertoken##1##2{R ##1 ##2 }%
+    \def\pgfsyssoftpath@rectsizetoken##1##2{##1 ##2 }%
+    \def\pgfsyssoftpath@curvetosupportatoken##1##2{C ##1 ##2 }%
+    \def\pgfsyssoftpath@curvetosupportbtoken##1##2{##1 ##2 }%
+    \def\pgfsyssoftpath@curvetotoken##1##2{##1 ##2 }%
+    \def\pgfsyssoftpath@closepathtoken##1##2{Z }%
+    \def\pgfsyssoftpath@specialroundtoken##1##2{}%
+    \xdef\sets@shapedata{path: \sets@fr\sets@soft}%
+  \end{pgfinterruptboundingbox}}
+
+%--------------------------------------------------------------------------
+% \setsNumbers[<Optionen>]{<Zahlen>}: in einer Szene mit domains= oder allein
+%--------------------------------------------------------------------------
+\newcommand\setsNumbers[2][]{%
+  \ifdefined\sets@inscene
+    \setsElements[#1]{numbers={#2}}%
+  \else
+    \begingroup
+      \ifcsname sets@opt@setsNumbers\endcsname
+        \edef\sets@tmp{\noexpand\begin{setsscene}[domains,\unexpanded\expandafter\expandafter\expandafter{\csname sets@opt@setsNumbers\endcsname},\unexpanded{#1}]}%
+      \else
+        \def\sets@tmp{\begin{setsscene}[domains,#1]}%
+      \fi
+      \sets@tmp
+        \setsElements{numbers={#2}}%
+      \end{setsscene}%
+    \endgroup
+  \fi}
+
+% \setsArea[<pgf-Zahlformat>]{<Ausdruck>}: Flaeche in der letzten Szene
+\newcommand\setsArea[2][]{%
+  \begingroup
+    \sets@query{area(\sets@str\sets@scene,[==[#2]==])}%
+    \pgfkeys{/pgf/number format/.cd,fixed,precision=2,#1}%
+    \pgfmathprintnumber{\hhgym@result}%
+  \endgroup}
+\endinput

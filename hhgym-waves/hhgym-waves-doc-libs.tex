@@ -1,0 +1,1598 @@
+% Bibliotheken von hhgym-waves (deutsch und englisch)
+%======================================================================
+\section{\de{Bibliothek oscillations: Schwingungen}\en{Library oscillations}}\label{sec:oscillations}
+\de{Die Bibliothek beschreibt Schwinger mit \cs{wavedef} wie Wellen, nur mit dem
+Schlüssel \texttt{oscillator}. Alle Befehle des Kerns funktionieren weiter:
+\cs{drawwave} zeichnet das Zeitdiagramm, \cs{wavePoint}, \cs{waveMeasure} und
+\cs{waveValue} arbeiten ebenso. Die Zeit beginnt bei 0; \texttt{0.25T} meint die
+Periode der tatsächlichen Bewegung.}
+\en{The library describes oscillators with \cs{wavedef} like waves, only with the
+key \texttt{oscillator}. All commands of the core still work: \cs{drawwave}
+draws the time diagram, and \cs{wavePoint}, \cs{waveMeasure} and \cs{waveValue}
+work as before. Time starts at 0; \texttt{0.25T} refers to the period of the
+actual motion.}
+
+\subsection{\de{Schwinger beschreiben}\en{Describing oscillators}}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+oscillator & \de{\texttt{spring} (Federpendel), \texttt{pendulum} (Fadenpendel), \texttt{coupled} (gekoppelt) oder \texttt{custom}}\en{\texttt{spring}, \texttt{pendulum} (string pendulum), \texttt{coupled} or \texttt{custom}}\\
+frequency, period & \de{Eigenfrequenz oder -periode ohne Dämpfung bei kleiner Auslenkung}\en{natural frequency or period without damping for small amplitudes}\\
+mass, stiffness & \de{stattdessen Masse und Federhärte (\texttt{spring})}\en{or mass and spring constant (\texttt{spring})}\\
+length, gravity & \de{stattdessen Fadenlänge (Vorgabe 1) und Ortsfaktor (9.81) (\texttt{pendulum})}\en{or length of the string (default 1) and gravity (9.81) (\texttt{pendulum})}\\
+amplitude, angle & \de{Auslenkung zur Zeit 0; beim Fadenpendel \texttt{angle} in Grad (Vorgabe 20)}\en{displacement at time 0; for the string pendulum \texttt{angle} in degrees (default 20)}\\
+velocity & \de{Geschwindigkeit zur Zeit 0 (Fadenpendel: Grad je Zeiteinheit)}\en{velocity at time 0 (string pendulum: degrees per unit of time)}\\
+damping & \de{Abklingkonstante $\delta$; auch als \texttt{damping ratio} $D=\delta/\omega_0$ oder \texttt{quality} $Q$}\en{decay constant $\delta$; also as \texttt{damping ratio} $D=\delta/\omega_0$ or \texttt{quality} $Q$}\\
+friction & \de{trockene Reibung als Verschiebung $F_\mathrm{R}/k$ der Ruhelage (\texttt{spring})}\en{dry friction as the shift $F_\mathrm{R}/k$ of the rest position (\texttt{spring})}\\
+drive, drive frequency, drive phase & \de{Amplitude, Frequenz (Vorgabe: Eigenfrequenz) und Phase des Erregers}\en{amplitude, frequency (default: natural frequency) and phase of the exciter}\\
+acceleration & \de{Term in \texttt{x}, \texttt{v}, \texttt{t} (\texttt{custom})}\en{expression in \texttt{x}, \texttt{v}, \texttt{t} (\texttt{custom})}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\wavedef{F}{oscillator=spring, mass=0.5 kg, stiffness=20 N/m,
+  amplitude=1, damping=0.4}
+\begin{wavescene}[axes=time, length=5, x=1.8cm, x label={$t$ in s}]
+  \drawwave[envelope]{F}
+  \waveOscillator[center={(-0.9,0)}, time=0.12, project, rest]{F}
+  \wavePoint{F}{0.12}
+  \node[above] at (3.2,1) {$T=\waveValue{F}{period}$ s,
+    $Q=\waveValue[precision=1]{F}{quality}$};
+\end{wavescene}
+\end{tkzexample}
+\de{Die drei Dämpfungsfälle und trockene Reibung, bei der die Amplitude linear
+abnimmt:}
+\en{The three cases of damping, and dry friction with a linear decrease of the
+amplitude:}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=time, length=5, height=1.3]
+  \foreach \D/\c in {0.15/wavecolor, 1/orange, 2.5/violet}
+    {\drawwave[\c]{oscillator=spring, period=2, damping ratio=\D}}
+\end{wavescene}
+\begin{wavescene}[axes=time, length=6, height=1.3]
+  \drawwave[envelope]{oscillator=spring, period=1, friction=0.06}
+\end{wavescene}
+\end{tkzexample}
+\de{Bei großer Auslenkung schwingt das Fadenpendel langsamer:}
+\en{With a large amplitude the string pendulum swings more slowly:}
+\begin{tkzexample}[]
+\wavedef{K}{oscillator=pendulum, length=1 m, angle=10}
+\wavedef{G}{oscillator=pendulum, length=1 m, angle=150}
+\begin{wavescene}[axes=time, length=6, x=1.6cm, y=0.01cm, height=170,
+    y ticks=90, y label=$\varphi$, x label={$t$ in s}]
+  \drawwave[orange]{K}
+  \drawwave{G}
+  \node[right] at (0.6,215)
+    {$T(10^\circ)=\waveValue{K}{period}$ s,\quad
+     $T(150^\circ)=\waveValue{G}{period}$ s};
+\end{wavescene}
+\end{tkzexample}
+\de{Mit \texttt{custom} rechnet das Paket jede Bewegungsgleichung
+$\ddot x=a(x,\dot x,t)$, hier den Van-der-Pol-Schwinger. \texttt{step} ist die
+Schrittweite (Vorgabe 0.01).}
+\en{With \texttt{custom} the package solves any equation of motion
+$\ddot x=a(x,\dot x,t)$, here the Van der Pol oscillator. \texttt{step} is the
+step size (default 0.01).}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=time, length=24, x=0.45cm, height=2.4, x ticks=4]
+  \drawwave{oscillator=custom, acceleration={2*(1-x^2)*v-x},
+    amplitude=0.1}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveOscillator}
+\begin{NewMacroBox}{waveOscillator}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schwinger}\en{oscillator}}}
+\de{Zeichnet den Aufbau zur Zeit \texttt{time}: Feder und Körper, Fadenpendel
+oder gekoppelte Schwinger. Beim Federpendel liegt die Ruhelage in
+\texttt{center} und die Einheit ist die der $y$-Achse, sodass es neben ein
+Zeitdiagramm passt. Die Koordinate \texttt{mass} ist der Ort des Körpers.}
+\en{Draws the apparatus at the time \texttt{time}: spring and body, string
+pendulum or coupled oscillators. For the spring pendulum the rest position is
+\texttt{center} and the unit is that of the $y$ axis, so that it fits beside a
+time diagram. The coordinate \texttt{mass} is the place of the body.}
+\begin{hhgymTable}
+\OptHead
+\TOline{center}{(0,0)}{\de{Ruhelage (Federpendel) oder Aufhängung}\en{rest position (spring) or pivot}}
+\TOline{orientation}{down}{\de{Federpendel hängend oder mit \texttt{right} liegend; \texttt{floor} zeichnet die Unterlage}\en{spring pendulum hanging or, with \texttt{right}, lying; \texttt{floor} draws the ground}}
+\TOline{length, size}{\de{je nach Art}\en{by kind}}{\de{gezeichnete Länge und Größe des Körpers}\en{drawn length and size of the body}}
+\TOline{times, sep}{---}{\de{mehrere Zeitpunkte; Abstand der Bilder (Fadenpendel 0: übereinander)}\en{several instants; distance of the pictures (string pendulum 0: on top of each other)}}
+\TOline{trace}{---}{\de{Verlauf durch die Bildfolge (Federpendel)}\en{curve through the sequence (spring pendulum)}}
+\TOline{project}{---}{\de{Linie zum Punkt im Zeitdiagramm}\en{line to the point in the time diagram}}
+\TOline{velocity, displacement, forces}{---}{\de{Pfeile; \texttt{forces} zerlegt beim Fadenpendel die Gewichtskraft}\en{arrows; for the string pendulum \texttt{forces} resolves the weight}}
+\TOline{rest, angle, path}{---}{\de{Ruhelage, Winkelbogen (auch \texttt{angle=}\meta{Text}), Bahn}\en{rest position, angle arc (also \texttt{angle=}\meta{text}), path}}
+\TOline{label, labels}{---}{\de{Beschriftung des Körpers; Zeiten oder Nummern}\en{label of the body; times or numbers}}
+\TOline{scale}{1}{\de{Überhöhung der Auslenkung}\en{exaggeration of the displacement}}
+\TOline{support}{true}{\de{Halterung zeichnen}\en{draw the support}}
+\TOline{coils, width, zigzag}{9, 0.36, ---}{\de{Windungen, Breite, Zickzackfeder}\en{coils, width, zigzag spring}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \wavedef{F}{oscillator=spring, period=1, amplitude=0.8}
+  \waveOscillator[times=0:1T:0.125T, trace, size=0.45, length=1.6]{F}
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\wavedef{P}{oscillator=pendulum, length=1 m, angle=50}
+\begin{tikzpicture}
+  \waveOscillator[angle, forces, path]{P}
+  \waveOscillator[center={(6.5,0)}, times=0:0.5T:0.0625T,
+    time=0.18T, velocity]{P}
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \wavedef{F}{oscillator=spring, period=1}
+  \waveOscillator[orientation=right, floor, forces, displacement,
+    label=$m$]{F}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Erzwungene Schwingung}\en{Forced oscillation}}
+\de{Mit \texttt{drive} bewegt sich der Aufhängepunkt mit dieser Amplitude. Der
+Schwinger schaukelt sich auf, bis sich Antrieb und Dämpfung ausgleichen:}
+\en{With \texttt{drive} the point of suspension moves with this amplitude. The
+oscillation builds up until driving and damping balance:}
+\begin{tkzexample}[]
+\wavedef{E}{oscillator=spring, frequency=1, amplitude=0, drive=0.2,
+  drive frequency=1, damping ratio=0.1}
+\begin{wavescene}[axes=time, length=9]
+  \drawwave{E}
+  \waveOscillator[center={(-1,0)}, time=3.2]{E}
+  \node[above] at (4.5,1.1) {$A=\waveValue{E}{steady amplitude}$,
+    $\varphi=\waveValue{E}{phase lag}^\circ$};
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveResonance}
+\begin{NewMacroBox}{waveResonance}{\oarg{\de{Optionen}\en{options}}\marg{\de{Dämpfungsgrade}\en{damping ratios}}}
+\de{Zeichnet Resonanzkurven: Amplitude geteilt durch Erregeramplitude über
+$\omega/\omega_0$. Das Argument ist eine Liste von Dämpfungsgraden $D$ oder
+Namen von Schwingern.}
+\en{Draws resonance curves: amplitude divided by the amplitude of the exciter
+over $\omega/\omega_0$. The argument is a list of damping ratios $D$ or names of
+oscillators.}
+\begin{hhgymTable}
+\OptHead
+\TOline{phase}{---}{\de{Phasenverzögerung in Grad statt der Amplitude}\en{phase lag in degrees instead of the amplitude}}
+\TOline{max}{6}{\de{Höhe, bei der die Kurven abgeschnitten werden}\en{height at which the curves are cut off}}
+\TOline{peaks, peak line}{---}{\de{Maxima als Punkte, ihre Ortskurve}\en{maxima as points, their locus}}
+\TOline{labels}{true}{\de{Legende}\en{legend}}
+\TOline{scale}{1}{\de{Faktor für die $y$-Werte}\en{factor for the $y$ values}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=0:2.2, x=3cm, y=0.8cm,
+    y domain=0:5.3, x label=$\omega/\omega_0$, y label=$A/\hat e$]
+  \waveResonance[max=5.2, peaks, peak line]{0.1, 0.2, 0.4, 0.8}
+\end{wavescene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=0:2.2, x=3cm, y=0.016cm,
+    y domain=0:195, y ticks=90, x label=$\omega/\omega_0$,
+    y label=$\varphi$]
+  \waveResonance[phase]{0, 0.1, 0.4, 0.8}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{wavePhaseSpace}
+\begin{NewMacroBox}{wavePhaseSpace}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schwinger}\en{oscillator}}}
+\de{Zeichnet die Bahn im Phasenraum: waagerecht die Auslenkung, senkrecht die
+Geschwindigkeit geteilt durch $\omega_0$. Beide Achsen haben so dieselbe Einheit
+(Fadenpendel: Grad), und die ungedämpfte Schwingung wird ein Kreis.}
+\en{Draws the trajectory in phase space: horizontally the displacement,
+vertically the velocity divided by $\omega_0$. Both axes thus have the same unit
+(string pendulum: degrees), and the undamped oscillation becomes a circle.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{\de{1 oder 6 Perioden}\en{1 or 6 periods}}{\de{Zeitbereich (ungedämpft 1, sonst 6 Perioden)}\en{time range (1 period undamped, otherwise 6)}}
+\TOline{starts}{---}{\de{Bahnen ab diesen Punkten \texttt{\{(x,y)(x,y)\dots\}}}\en{trajectories from these points \texttt{\{(x,y)(x,y)\dots\}}}}
+\TOline{direction, direction at}{---, 0.125}{\de{Richtungspfeile, Stellen als Anteil des Zeitbereichs}\en{direction arrows, places as fractions of the time range}}
+\TOline{separatrix}{---}{\de{Grenze zwischen Schwingen und Überschlagen (Fadenpendel)}\en{border between swinging and rotating (string pendulum)}}
+\TOline{points}{---}{\de{Punkte zu diesen Zeiten}\en{points at these instants}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{P}{oscillator=pendulum, angle=30}
+\begin{wavescene}[axes=plane, domain=-180:180, height=165,
+    x=0.021cm, y=0.018cm, x ticks=90, y ticks=60,
+    x label=$\varphi$, y label=$\dot\varphi/\omega_0$]
+  \wavePhaseSpace[separatrix, direction,
+    starts={(30,0)(90,0)(150,0)(-180,60)(180,-60)}]{P}
+  \wavePhaseSpace[orange]
+    {oscillator=pendulum, angle=165, damping ratio=0.08}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveEnergy}
+\begin{NewMacroBox}{waveEnergy}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schwinger}\en{oscillator}}}
+\de{Zeichnet kinetische, potentielle und gesamte Energie über der Zeit; mit
+\texttt{axes=plane} die potentielle Energie über der Auslenkung mit dem Zustand
+zur Zeit \texttt{time}. Vorgabe ist die Energie geteilt durch die Startenergie.}
+\en{Draws kinetic, potential and total energy over time; with \texttt{axes=plane}
+the potential energy over the displacement with the state at the time
+\texttt{time}. By default the energy is divided by the initial energy.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kinetic, potential, total}{true}{\de{einzelne Kurven}\en{single curves}}
+\TOline{absolute}{---}{\de{Energie selbst statt des Verhältnisses}\en{the energy itself instead of the ratio}}
+\TOline{scale}{1}{\de{Faktor}\en{factor}}
+\TOline{labels}{true}{\de{Legende oder Beschriftung}\en{legend or labels}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=time, length=3, x=2.6cm, y=2cm,
+    y domain=0:1.1, y label=$E/E_0$]
+  \waveEnergy{oscillator=spring, period=1, damping ratio=0.05}
+\end{wavescene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=-180:180, x=0.022cm, y=1.2cm,
+    x ticks=90, y domain=0:2.1, x label=$\varphi$, y label=$E/E_0$]
+  \waveEnergy[time=0.17T]{oscillator=pendulum, angle=100}
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\de{Gekoppelte Schwinger}\en{Coupled oscillators}}
+\de{\texttt{oscillator=coupled} beschreibt gleiche Schwinger, die mit ihren
+Nachbarn gekoppelt sind.}
+\en{\texttt{oscillator=coupled} describes equal oscillators coupled to their
+neighbours.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+count & \de{Zahl der Schwinger (Vorgabe 2, höchstens 12)}\en{number of oscillators (default 2, at most 12)}\\
+layout & \de{\texttt{pendulums} (Vorgabe) oder \texttt{springs} (Kette zwischen zwei Wänden)}\en{\texttt{pendulums} (default) or \texttt{springs} (chain between two walls)}\\
+coupling & \de{Härte der Kopplungsfeder; ohne \texttt{stiffness} als Vielfaches der eigenen Rückstellung (Vorgabe 0.1, bei \texttt{springs} 1)}\en{stiffness of the coupling spring; without \texttt{stiffness} as a multiple of the own restoring force (default 0.1, for \texttt{springs} 1)}\\
+displacements & \de{Liste der Startauslenkungen; ohne Angabe ist nur der erste ausgelenkt}\en{list of initial displacements; by default only the first is displaced}\\
+mode & \de{startet die $n$-te Eigenschwingung}\en{starts the $n$-th normal mode}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{\texttt{member=K, number=2} bezeichnet den zweiten Schwinger von \texttt{K}.
+Die Energie wandert zwischen beiden Pendeln:}
+\en{\texttt{member=K, number=2} denotes the second oscillator of \texttt{K}. The
+energy moves between the two pendulums:}
+\begin{tkzexample}[]
+\wavedef{K}{oscillator=coupled, period=1, coupling=0.1}
+\begin{wavescene}[axes=time, length=11, x=0.8cm, height=1.2]
+  \drawwave[envelope]{member=K, number=1}
+  \drawwave[envelope, orange, shift=-2.6]{member=K, number=2}
+  \waveOscillator[center={(-3.6,0.8)}, labels, rest]{K}
+  \node[right] at (0,1.5)
+    {$T_\mathrm{S}=\waveValue{K}{beat period}$};
+\end{wavescene}
+\end{tkzexample}
+\de{Die Eigenschwingungen einer Kette aus drei Körpern; die Pfeile zeigen die
+Auslenkung:}
+\en{The normal modes of a chain of three bodies; the arrows show the
+displacements:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \n in {1,2,3} {%
+    \wavedef{K}{oscillator=coupled, layout=springs, count=3,
+      frequency=1, mode=\n, amplitude=0.5}
+    \waveOscillator[center={(0,-1.2*\n)}, displacement]{K}
+    \node[right] at (8,-1.2*\n)
+      {$f_\n=\waveValue{K}{mode frequency \n}$};}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSpring}
+\begin{NewMacroBox}{waveSpring}{\oarg{\de{Optionen}\en{options}}\marg{(x1,y1)(x2,y2)}}
+\de{Zeichnet eine Feder zwischen zwei Punkten für eigene Aufbauten.}
+\en{Draws a spring between two points for your own pictures.}
+\begin{hhgymTable}
+\OptHead
+\TOline{coils, width}{9, 0.36}{\de{Windungen, Breite}\en{coils, width}}
+\TOline{lead}{0.15}{\de{gerades Stück an beiden Enden}\en{straight piece at both ends}}
+\TOline{zigzag}{---}{\de{Zickzack statt Windungen}\en{zigzag instead of coils}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveSpring{(0,0)(3,0)}
+  \waveSpring[coils=14, width=0.6, thick, red!70!black]{(4,-0.5)(7,0.5)}
+  \waveSpring[zigzag, coils=7]{(8,0)(11,0)}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Werte der Schwinger}\en{Values of oscillators}}
+\de{\cs{waveValue} kennt zusätzlich:}\en{\cs{waveValue} also knows:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+\texttt{natural frequency}, \texttt{natural period} & \de{ohne Dämpfung, kleine Auslenkung}\en{without damping, small amplitude}\\
+\texttt{frequency}, \texttt{period} & \de{der tatsächlichen Bewegung}\en{of the actual motion}\\
+\texttt{damping ratio}, \texttt{quality}, \texttt{decrement}, \texttt{time constant} & \de{$D$, $Q$, logarithmisches Dekrement, $1/\delta$}\en{$D$, $Q$, logarithmic decrement, $1/\delta$}\\
+\texttt{resonance frequency}, \texttt{steady amplitude}, \texttt{phase lag} & \de{erzwungene Schwingung}\en{forced oscillation}\\
+\texttt{energy at} $t$, \texttt{kinetic energy at} $t$, \texttt{potential energy at} $t$ & \de{Energien (Masse 1, wenn keine angegeben ist)}\en{energies (mass 1 if none is given)}\\
+\texttt{displacement at} $t$, \texttt{velocity at} $t$ & \de{Auslenkung, Geschwindigkeit}\en{displacement, velocity}\\
+\texttt{mode frequency} $n$, \texttt{mode period} $n$, \texttt{beat period}, \texttt{beat frequency} & \de{gekoppelte Schwinger}\en{coupled oscillators}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\wavedef{P}{oscillator=pendulum, length=1 m, mass=0.2 kg, angle=90}
+\begin{tabular}{ll}
+  $T_0$ & \waveValue{P}{natural period} s\\
+  $T$ & \waveValue{P}{period} s\\
+  $E$ & \waveValue{P}{energy at 0} J\\
+  $\dot\varphi(T/4)$ & \waveValue[precision=1]{P}{velocity at 0.25T}
+    $^\circ$/s
+\end{tabular}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek tank: Wellenwanne}\en{Library tank: ripple tank}}\label{sec:tank}
+\de{Die Bibliothek rechnet Wellen in der Ebene: Interferenz mehrerer Quellen,
+Doppelspalt, Beugung an Öffnungen und Kanten, Brechung und Doppler-Effekt. Ein
+Wellenfeld wird mit \cs{wavedef} beschrieben oder direkt angegeben. Die Befehle
+stehen in einer \texttt{tikzpicture}; \texttt{scale}, \texttt{x} und \texttt{y}
+wirken auch auf die Farbbilder.}
+\en{The library computes waves in the plane: interference of several sources,
+double slit, diffraction at openings and edges, refraction and the Doppler
+effect. A wave field is described with \cs{wavedef} or given directly. The
+commands are used in a \texttt{tikzpicture}; \texttt{scale}, \texttt{x} and
+\texttt{y} also apply to the colour images.}
+
+\subsection{\de{Wellenfelder beschreiben}\en{Describing wave fields}}
+\de{Einer der ersten fünf Schlüssel legt die Art fest. \texttt{wavelength},
+\texttt{frequency}, \texttt{speed}, \texttt{amplitude} und \texttt{phase} gelten
+wie im Kern; ohne Angabe sind Wellenlänge und Geschwindigkeit~1.}
+\en{One of the first five keys selects the kind. \texttt{wavelength},
+\texttt{frequency}, \texttt{speed}, \texttt{amplitude} and \texttt{phase} work as
+in the core; by default wavelength and speed are~1.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+sources & \de{Zahl der Punktquellen auf der $y$-Achse oder ihre Orte \texttt{\{(0,1)(2,0)\}}}\en{number of point sources on the $y$ axis or their places \texttt{\{(0,1)(2,0)\}}}\\
+plane & \de{ebene Wellen; Liste der Richtungen in Grad}\en{plane waves; list of directions in degrees}\\
+slits & \de{Zahl der Spalte in einer Wand bei $x=0$; die ebene Welle kommt von links}\en{number of slits in a wall at $x=0$; the plane wave comes from the left}\\
+incidence & \de{Einfallswinkel an der Grenze $x=0$ zum flachen Wasser; zusammen mit \texttt{slits} schräger Einfall}\en{angle of incidence at the boundary $x=0$ to shallow water; together with \texttt{slits}, oblique incidence}\\
+moving & \de{Geschwindigkeit einer bewegten Quelle, Zahl oder \texttt{(vx,vy)}}\en{velocity of a moving source, number or \texttt{(vx,vy)}}\\
+\midrule
+spacing & \de{Abstand der Quellen (Vorgabe $2\lambda$) oder Spaltmitten ($3\lambda$)}\en{distance of the sources (default $2\lambda$) or slit centres ($3\lambda$)}\\
+phases, amplitudes & \de{Listen für einzelne Quellen oder Richtungen}\en{lists for single sources or directions}\\
+decay & \de{Abnahme $r^{-p}$ der Amplitude: 0 (Vorgabe), 0.5 Wasserwelle, 1 Kugelwelle}\en{decrease $r^{-p}$ of the amplitude: 0 (default), 0.5 water wave, 1 spherical wave}\\
+position & \de{Ort der Quelle(n), bei \texttt{moving} zur Zeit 0}\en{place of the source(s), for \texttt{moving} at time 0}\\
+start & \de{die Quellen beginnen erst zur Zeit 0}\en{the sources start at time 0}\\
+slit width & \de{Spaltbreite (Vorgabe $0{,}5\lambda$, beim Einzelspalt $2\lambda$)}\en{slit width (default $0.5\lambda$, for a single slit $2\lambda$)}\\
+openings & \de{statt \texttt{slits}: Öffnungen als Bereiche, etwa \texttt{\{-2:-1, 0:3\}}}\en{instead of \texttt{slits}: openings as ranges, such as \texttt{\{-2:-1, 0:3\}}}\\
+second speed, second wavelength & \de{Geschwindigkeit (Vorgabe $0{,}6c$) oder Wellenlänge hinter der Grenze}\en{speed (default $0.6c$) or wavelength behind the boundary}\\
+reflected & \de{reflektierte Welle an der Grenze oder vor der Wand mitrechnen}\en{include the wave reflected at the boundary or in front of the wall}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymMacroSection{waveTank}
+\begin{NewMacroBox}{waveTank}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellenfeld}\en{wave field}}}
+\de{Zeichnet das Wellenfeld von oben. \texttt{display} wählt eine oder mehrere
+Darstellungen: Wellenberge als Linien (\texttt{fronts}), Farbbild der Auslenkung
+(\texttt{snapshot}) oder der Intensität (\texttt{intensity}) und die Intensität
+am rechten Rand als Kurve (\texttt{section}).}
+\en{Draws the wave field from above. \texttt{display} selects one or more
+presentations: wave crests as lines (\texttt{fronts}), a colour image of the
+displacement (\texttt{snapshot}) or the intensity (\texttt{intensity}), and the
+intensity at the right edge as a curve (\texttt{section}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{display}{fronts}{\de{Liste aus \texttt{fronts}, \texttt{snapshot}, \texttt{intensity}, \texttt{section}}\en{list of \texttt{fronts}, \texttt{snapshot}, \texttt{intensity}, \texttt{section}}}
+\TOline{time}{0}{\de{Zeitpunkt, auch \texttt{0.25T}}\en{instant, also \texttt{0.25T}}}
+\TOline{x domain, y domain}{\de{je nach Art}\en{by kind}}{\de{Ausschnitt, etwa \texttt{-2:8}}\en{visible part, such as \texttt{-2:8}}}
+\TOline{nodal lines, antinodal lines}{---}{\de{Linien der Auslöschung und Verstärkung bei zwei Quellen oder Spalten; bei mehr Quellen Richtungen der Hauptmaxima}\en{lines of destructive and constructive interference for two sources or slits; for more sources, directions of the principal maxima}}
+\TOline{labels}{---}{\de{Gangunterschied an diesen Linien}\en{path difference at these lines}}
+\TOline{troughs}{---}{\de{auch Wellentäler zeichnen}\en{also draw the troughs}}
+\TOline{fronts}{\de{automatisch}\en{automatic}}{\de{\texttt{field}: Berge der Summe; \texttt{sources}: Kreise um jede Quelle}\en{\texttt{field}: crests of the sum; \texttt{sources}: circles around each source}}
+\TOline{rays}{---}{\de{Brechung: Strahlen, Lot und Winkel}\en{refraction: rays, normal and angles}}
+\TOline{cone, centers, velocity}{---}{\de{bewegte Quelle: Machkegel, frühere Orte, Pfeil}\en{moving source: Mach cone, earlier places, arrow}}
+\TOline{section at, section quantity, section height}{\de{rechter Rand}\en{right edge}}{\de{Ort, Größe (\texttt{intensity}, \texttt{amplitude}, \texttt{displacement}) und Höhe der Kurve}\en{place, quantity (\texttt{intensity}, \texttt{amplitude}, \texttt{displacement}) and height of the curve}}
+\TOline{samples, contrast}{240, 1}{\de{Bildpunkte je Zeile; Kontrast des Farbbilds}\en{pixels per row; contrast of the colour image}}
+\TOline{marks, frame}{true}{\de{Quellen und Rahmen zeichnen}\en{draw sources and frame}}
+\TOline{wall}{0.15$\lambda$}{\de{Dicke der Wand}\en{thickness of the wall}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Quellen im Abstand $3\lambda$ mit den Linien der Auslöschung (rot) und
+der Verstärkung (orange), rechts als Momentbild:}
+\en{Two sources at a distance of $3\lambda$ with the lines of destructive (red)
+and constructive (orange) interference, on the right as a snapshot:}
+\begin{tkzexample}[]
+\wavedef{Z}{sources=2, spacing=3}
+\begin{tikzpicture}[scale=0.72]
+  \waveTank[nodal lines, antinodal lines, labels]{Z}
+  \begin{scope}[shift={(9.6,0)}]
+    \waveTank[display=snapshot, nodal lines]{Z}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Interferenz am Doppelspalt. Rechts steht die Intensität auf einem Schirm:}
+\en{Interference at the double slit. The curve on the right is the intensity on
+a screen:}
+\begin{tkzexample}[]
+\wavedef{D}{slits=2, spacing=3, slit width=0.5}
+\begin{tikzpicture}[scale=0.62]
+  \waveTank[display={snapshot,fronts}]{D}
+  \begin{scope}[shift={(9.3,0)}]
+    \waveTank[display={intensity,section}, nodal lines]{D}
+  \end{scope}
+\end{tikzpicture}
+
+$\alpha_1=\waveValue[precision=1]{D}{maximum 1}^\circ$
+\end{tkzexample}
+\de{Beugung an einer engen und einer weiten Öffnung (Hafeneinfahrt) und an einer
+Kante:}
+\en{Diffraction at a narrow and a wide opening (harbour entrance) and at an
+edge:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+  \waveTank{slits=1, slit width=0.6}
+  \begin{scope}[shift={(8.6,0)}]
+    \waveTank[display={snapshot,fronts}]{slits=1, slit width=4}
+  \end{scope}
+  \begin{scope}[shift={(17.2,0)}]
+    \waveTank[display={snapshot,fronts}]{openings={0:100}}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Gitter mit vier Spalten und den Richtungen der Hauptmaxima:}
+\en{Grating with four slits and the directions of the principal maxima:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.24]
+  \waveTank[display={intensity,section}, antinodal lines,
+    x domain=-3:36, y domain=-14:14, wall=0.4, section height=6]
+    {slits=4, spacing=2.5, slit width=0.5}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Brechung beim Übergang ins flache Wasser und Totalreflexion. Mit
+\texttt{reflected} erscheinen die Fronten der reflektierten Welle orange:}
+\en{Refraction at the transition to shallow water, and total internal
+reflection. With \texttt{reflected} the fronts of the reflected wave are drawn
+in orange:}
+\begin{tkzexample}[]
+\wavedef{B}{incidence=45, second speed=0.6}
+\begin{tikzpicture}[scale=0.62]
+  \waveTank[rays]{B}
+  \begin{scope}[shift={(9,0)}]
+    \waveTank[rays]{incidence=50, second speed=1.6, reflected}
+  \end{scope}
+\end{tikzpicture}
+
+$\beta=\waveValue[precision=1]{B}{refraction angle}^\circ$,\quad
+$\lambda_2=\waveValue{B}{second wavelength}$
+\end{tkzexample}
+\de{Bewegte Quelle: Doppler-Effekt und, bei doppelter Wellengeschwindigkeit, der
+Machkegel:}
+\en{Moving source: the Doppler effect and, at twice the wave speed, the Mach
+cone:}
+\begin{tkzexample}[]
+\wavedef{Q}{moving=0.5}
+\wavedef{U}{moving=2, position={(3,0)}}
+\begin{tikzpicture}[scale=0.62]
+  \waveTank[centers, velocity]{Q}
+  \begin{scope}[shift={(9,0)}]
+    \waveTank[display={snapshot,fronts}, cone]{U}
+  \end{scope}
+\end{tikzpicture}
+
+$f_\mathrm{v}/f=\waveValue{Q}{frequency ahead}$,\quad
+$f_\mathrm{h}/f=\waveValue{Q}{frequency behind}$,\quad
+$\mu=\waveValue{U}{mach angle}^\circ$
+\end{tkzexample}
+
+\hhgymMacroSection{waveSection}
+\begin{NewMacroBox}{waveSection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellenfeld}\en{wave field}}}
+\de{Zeichnet Intensität, Amplitude oder Auslenkung entlang einer Geraden als
+Kurve.}
+\en{Draws intensity, amplitude or displacement along a straight line as a
+curve.}
+\begin{hhgymTable}
+\OptHead
+\TOline{at}{\de{rechter Rand}\en{right edge}}{\de{Ort der Geraden $x=\ldots$}\en{place of the line $x=\ldots$}}
+\TOline{along}{y}{\de{mit \texttt{x} verläuft die Gerade waagerecht bei $y=\texttt{at}$ (Vorgabe 0)}\en{with \texttt{x} the line is horizontal at $y=\texttt{at}$ (default 0)}}
+\TOline{quantity}{intensity}{\de{auch \texttt{amplitude}, \texttt{displacement}}\en{also \texttt{amplitude}, \texttt{displacement}}}
+\TOline{height, scale}{$\frac32\lambda$, ---}{\de{Höhe des Höchstwerts oder fester Faktor}\en{height of the maximum or fixed factor}}
+\TOline{shift, axis, fill}{0, true, ---}{\de{Verschiebung, Grundlinie, Fläche füllen}\en{shift, base line, fill the area}}
+\TOline{time, x domain, y domain}{}{\de{wie bei \cs{waveTank}}\en{as for \cs{waveTank}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Der Schirm in $10\lambda$ Abstand hinter einem Einzelspalt und einem
+Doppelspalt mit gleicher Spaltbreite:}
+\en{The screen at a distance of $10\lambda$ behind a single slit and a double slit
+of equal slit width:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5, rotate=-90]
+  \waveSection[at=10, y domain=-9:9, height=-3, orange]
+    {slits=1, slit width=1.5}
+  \waveSection[at=10, y domain=-9:9, height=-3, fill]
+    {slits=2, spacing=4, slit width=1.5}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{wavePaths}
+\begin{NewMacroBox}{wavePaths}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellenfeld}\en{wave field}}\marg{\de{Punkt}\en{point}}}
+\de{Verbindet die Quellen oder Spalte mit einem Punkt und hebt bei zwei Quellen
+den Gangunterschied hervor.}
+\en{Joins the sources or slits to a point and highlights the path difference for
+two sources.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkt}\en{point}}{(3,1)}{\de{Zahlen $(x,y)$}\en{numbers $(x,y)$}}
+\midrule
+\OptHead
+\TOline{labels}{---}{\de{Weglängen in Wellenlängen}\en{path lengths in wavelengths}}
+\TOline{label}{---}{\de{Gangunterschied; auch mit eigenem Text}\en{path difference; also with your own text}}
+\TOline{difference}{true}{\de{Gangunterschied zeichnen}\en{draw the path difference}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{Z}{sources=2, spacing=3}
+\begin{tikzpicture}[scale=0.8]
+  \waveTank[x domain=-2:7]{Z}
+  \wavePaths[labels, label]{Z}{(5.5,1.8)}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveHuygens}
+\begin{NewMacroBox}{waveHuygens}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellenfeld}\en{wave field}}}
+\de{Konstruiert die nächste Wellenfront aus Elementarwellen: bei Kreiswellen,
+ebenen Wellen, hinter Öffnungen sowie bei Brechung und Reflexion.}
+\en{Constructs the next wave front from wavelets: for circular and plane waves,
+behind openings, and for refraction and reflection.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{7}{\de{Zahl der Elementarwellen (je Öffnung)}\en{number of wavelets (per opening)}}
+\TOline{radius}{$\lambda$}{\de{Radius der Elementarwellen}\en{radius of the wavelets}}
+\TOline{at}{$2\lambda$; 0}{\de{Radius (Kreiswelle) oder Lage (ebene Welle) der alten Front}\en{radius (circular wave) or position (plane wave) of the old front}}
+\TOline{angle, size}{120, $4\lambda$}{\de{Öffnung des Kreisbogens in Grad; Breite der ebenen Front oder der Grenze}\en{opening of the arc in degrees; width of the plane front or the boundary}}
+\TOline{rays}{---}{\de{Strahlen zur neuen Front}\en{rays to the new front}}
+\TOline{reflection, refraction}{---, true}{\de{an der Grenze: reflektierte und gebrochene Front}\en{at the boundary: reflected and refracted front}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.9]
+  \waveHuygens[rays, angle=90]{sources=1}
+  \begin{scope}[shift={(5.5,0)}]
+    \waveHuygens[n=6, radius=1.4]{slits=1, slit width=2.4}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Brechung und Reflexion: Während die Front (schwarz) oben noch unterwegs ist,
+laufen unten schon Elementarwellen.}
+\en{Refraction and reflection: while the front (black) is still on its way at the
+top, wavelets already spread at the bottom.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveHuygens[n=6]{incidence=40, second speed=0.6}
+  \begin{scope}[shift={(7,0)}]
+    \waveHuygens[n=6, reflection, refraction=false]{incidence=40}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSurface}
+\begin{NewMacroBox}{waveSurface}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wellenfeld}\en{wave field}}}
+\de{Zeichnet die Wasseroberfläche räumlich.}
+\en{Draws the water surface in space.}
+\begin{hhgymTable}
+\OptHead
+\TOline{view}{\{-60\}\{35\}}{\de{Blickrichtung: Azimut und Höhe in Grad}\en{viewing direction: azimuth and elevation in degrees}}
+\TOline{height}{0.35$\lambda$}{\de{gezeichnete Höhe der Wellenberge}\en{drawn height of the crests}}
+\TOline{samples}{48}{\de{Zahl der Felder je Reihe}\en{number of cells per row}}
+\TOline{mesh}{true}{\de{Netzlinien}\en{mesh lines}}
+\TOline{quantity}{displacement}{\de{auch \texttt{intensity}, \texttt{amplitude}}\en{also \texttt{intensity}, \texttt{amplitude}}}
+\TOline{time, x domain, y domain}{}{\de{wie bei \cs{waveTank}}\en{as for \cs{waveTank}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveSurface[samples=64, view={-65}{40}]
+    {sources=2, spacing=3, decay=0.5}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Wände mit Reflexion und beliebige Becken}\en{Walls with reflection, and arbitrary basins}}\label{sec:basin}
+\de{Ohne weitere Angabe endet die einlaufende Welle an einer Wand mit Spalten. Mit
+\texttt{reflected} rechnet das Paket die zurückgeworfene Welle mit: Vor der Wand
+entsteht eine stehende Welle. Bei senkrechtem Einfall ist sie zur Zeit~0 gerade
+überall in der Ruhelage; deshalb zeigt das Beispiel \texttt{time=0.25T}.}
+\en{By default the incoming wave simply ends at a wall with slits. With
+\texttt{reflected} the package includes the wave thrown back: a standing wave forms in
+front of the wall. For normal incidence it passes through its rest position everywhere at
+time~0; the example therefore uses \texttt{time=0.25T}.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \waveTank[display=snapshot, time=0.25T, x domain=-5:6]
+    {slits=2, spacing=3, reflected}
+  \begin{scope}[shift={(12,0)}]
+    \waveTank[display=intensity, x domain=-5:6]
+      {slits=2, spacing=3, reflected, incidence=20}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Für Hindernisse, Beckenränder und ungleich tiefes Wasser gibt es \texttt{basin}.
+Hier löst das Paket die Wellengleichung auf einem Gitter. Die Wellen kommen von
+\texttt{sources} oder als ebene Welle von links (\texttt{plane}); an offenen Rändern
+laufen sie ungehindert hinaus.}
+\en{For obstacles, basin walls and water of varying depth there is \texttt{basin}. Here
+the package solves the wave equation on a grid. The waves come from \texttt{sources} or
+as a plane wave from the left (\texttt{plane}); at open edges they leave undisturbed.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+basin & \de{Becken \texttt{\{x1:x2, y1:y2\}}}\en{basin \texttt{\{x1:x2, y1:y2\}}}\\
+obstacles & \de{Hindernisse: \texttt{rect (x,y)(x,y)}, \texttt{circle (x,y) r}, \texttt{polygon (x,y)(x,y)\dots}, \texttt{line (x,y)(x,y) Dicke}}\en{obstacles: \texttt{rect (x,y)(x,y)}, \texttt{circle (x,y) r}, \texttt{polygon (x,y)(x,y)\dots}, \texttt{line (x,y)(x,y) thickness}}\\
+walls & \de{feste Ränder: Liste aus \texttt{left}, \texttt{right}, \texttt{bottom}, \texttt{top} oder \texttt{all}}\en{solid edges: list of \texttt{left}, \texttt{right}, \texttt{bottom}, \texttt{top} or \texttt{all}}\\
+depth & \de{Wassertiefe als Term in \texttt{x} und \texttt{y}, bezogen auf tiefes Wasser (1); 0 und kleiner ist Land}\en{depth of the water as an expression in \texttt{x} and \texttt{y}, relative to deep water (1); 0 and less is land}\\
+slits, openings & \de{Wand mit Spalten bei $x=0$ im Becken}\en{wall with slits at $x=0$ inside the basin}\\
+plane & \de{Richtung der ebenen Welle, $-80$ bis 80 Grad}\en{direction of the plane wave, $-80$ to 80 degrees}\\
+damping & \de{Dämpfung im ganzen Becken}\en{damping in the whole basin}\\
+start, pulse & \de{Wellen beginnen erst zur Zeit 0; ein einzelner Stoß (nur \texttt{display=snapshot})}\en{waves start at time 0; a single pulse (\texttt{display=snapshot} only)}\\
+points & \de{Gitterpunkte je Wellenlänge}\en{grid points per wavelength}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{\cs{waveTank} kennt bei Becken zusätzlich \texttt{rays=}\textit{Zahl} (Strahlen der
+ebenen Welle) und \texttt{depth lines=\{0.25,0.5\}} (Linien gleicher Tiefe).}
+\en{For basins \cs{waveTank} also knows \texttt{rays=}\textit{number} (rays of the plane
+wave) and \texttt{depth lines=\{0.25,0.5\}} (lines of equal depth).}
+
+\de{Eine Säule wirft Schatten, hinter einer Mauer laufen die Wellen um die Kante:}
+\en{A pillar casts a shadow; behind a wall the waves bend round the edge:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \waveTank[display=snapshot]
+    {basin={-4:6,-4:4}, obstacles={circle (0,0) 1.2}}
+  \begin{scope}[shift={(11,0)}]
+    \waveTank[display=intensity]
+      {basin={-4:6,-4:4}, obstacles={rect (-0.1,0)(0.1,4)}}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Vor einem Strand wird das Wasser flacher und die Welle langsamer. Schräg einlaufende
+Wellen drehen sich deshalb zum Ufer hin. Rechts umlaufen Wellen eine Insel:}
+\en{Towards a beach the water becomes shallower and the wave slower. Waves arriving
+obliquely therefore turn towards the shore. On the right, waves run round an island:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.62]
+  \waveTank[display=snapshot, rays=6, depth lines={0.25,0.5,0.75}]
+    {basin={-3:6,-4:4}, wavelength=1.3, plane=35,
+     depth={x<0 and 1 or 1-x/5.5}}
+  \begin{scope}[shift={(10,0)}]
+    \waveTank[display=snapshot]
+      {basin={-3:6,-4:4}, wavelength=1.3,
+       depth={min(1, (x-2)^2/9+y^2/9-0.05)}}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Ein Stoß in einem geschlossenen Becken zu drei Zeiten:}
+\en{A pulse in a closed basin at three instants:}
+\begin{tkzexample}[]
+\wavedef{P}{basin={0:8,0:5}, walls=all, sources={(2,2)}, pulse,
+  obstacles={line (5,0)(5,3)}}
+\begin{tikzpicture}[scale=0.52]
+  \foreach \t [count=\i from 0] in {2,5,8} {%
+    \begin{scope}[shift={(8.8*\i,0)}]
+      \waveTank[display=snapshot, time=\t]{P}
+    \end{scope}}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Werte von Wellenfeldern}\en{Values of wave fields}}
+\de{\cs{waveValue} kennt hier zusätzlich:}
+\en{\cs{waveValue} also knows:}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
+\toprule
+displacement at (x,y,t) & \de{Auslenkung; \texttt{t} darf fehlen}\en{displacement; \texttt{t} may be omitted}\\
+amplitude at (x,y), intensity at (x,y) & \de{Amplitude und ihr Quadrat}\en{amplitude and its square}\\
+path difference at (x,y) & \de{Gangunterschied zweier Quellen}\en{path difference of two sources}\\
+maximum \textrm{\textit{n}}, minimum \textrm{\textit{n}} & \de{Richtung in großer Entfernung (Grad)}\en{direction at a large distance (degrees)}\\
+slit minimum \textrm{\textit{n}} & \de{Minimum des Einzelspalts (Grad)}\en{minimum of the single slit (degrees)}\\
+depth at (x,y), speed at (x,y), wavelength at (x,y) & \de{im Becken, siehe Abschnitt~\ref{sec:basin}}\en{in a basin, see section~\ref{sec:basin}}\\
+nodal lines & \de{Zahl der Linien der Auslöschung}\en{number of lines of destructive interference}\\
+refraction angle, critical angle, second wavelength & \de{Brechung}\en{refraction}\\
+reflection factor, transmission factor & \de{Amplituden mit \texttt{reflected}}\en{amplitudes with \texttt{reflected}}\\
+frequency ahead, frequency behind, wavelength ahead, wavelength behind & \de{Doppler-Effekt}\en{Doppler effect}\\
+frequency at (x,y) & \de{Frequenz für einen ruhenden Beobachter zur Zeit 0}\en{frequency for an observer at rest at time 0}\\
+mach number, mach angle & \de{schnelle Quelle, halber Öffnungswinkel in Grad}\en{fast source, half opening angle in degrees}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\wavedef{Z}{sources=2, wavelength=3 cm, spacing=9 cm}
+\begin{tabular}{ll}
+  $\alpha_1$ (min) & $\waveValue{Z}{minimum 1}^\circ$\\
+  $\Delta s$ & \waveValue{Z}{path difference at (40 cm, 10 cm) in cm} cm\\
+  $n$ & \waveValue{Z}{nodal lines}
+\end{tabular}
+\end{tkzexample}
+\de{Die Farben der Bilder heißen \texttt{tanktrough}, \texttt{tankrest} und
+\texttt{tankcrest} (Tal, Ruhelage, Berg) sowie \texttt{tankdark} und
+\texttt{tankbright} (Intensität); \cs{colorlet} ändert sie.}
+\en{The colours of the images are \texttt{tanktrough}, \texttt{tankrest} and
+\texttt{tankcrest} (displacement), and \texttt{tankdark} and
+\texttt{tankbright} (intensity); change them with \cs{colorlet}.}
+\begin{tkzexample}[]
+\colorlet{tanktrough}{violet!80!black}
+\colorlet{tankrest}{white}
+\colorlet{tankcrest}{orange}
+\begin{tikzpicture}[scale=0.6]
+  \waveTank[display=snapshot]{plane={-30,30}}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek modes: Eigenschwingungen}\en{Library modes: normal modes}}\label{sec:modes}
+\de{Die Bibliothek rechnet Eigenschwingungen von Saite, Luftsäule, Biegestab,
+Membran und Platte. Beschrieben werden sie mit \cs{wavedef} und dem Schlüssel
+\texttt{resonator}. Saite, Luftsäule und Stab liegen auf der $x$-Achse von 0 bis
+\texttt{length}; für sie gelten auch die Befehle des Kerns. Membranen und Platten
+haben ihre Mitte im Ursprung. Die Bibliothek lädt \texttt{tank} mit.}
+\en{The library computes the normal modes of strings, air columns, bars, membranes
+and plates. They are described with \cs{wavedef} and the key \texttt{resonator}.
+Strings, air columns and bars lie on the $x$ axis from 0 to \texttt{length}; the
+commands of the core work for them, too. Membranes and plates are centred at the
+origin. The library also loads \texttt{tank}.}
+
+\subsection{\de{Resonatoren beschreiben}\en{Describing resonators}}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+resonator & \texttt{string}, \texttt{pipe} \de{(Luftsäule)}\en{(air column)}, \texttt{bar}, \texttt{membrane}\de{ oder }\en{ or }\texttt{plate}\\
+mode & \de{Nummer der Eigenschwingung; bei Kreisen \texttt{\{m,n\}} mit $m$ Knotendurchmessern, bei Rechteckmembranen Zahl der Bäuche in beiden Richtungen}\en{number of the mode; for circles \texttt{\{m,n\}} with $m$ nodal diameters, for rectangular membranes the number of antinodes in both directions}\\
+amplitude & \de{größte Auslenkung (Vorgabe 1)}\en{largest displacement (default 1)}\\
+fundamental & \de{Frequenz des Grundtons, etwa \texttt{440 Hz}}\en{frequency of the fundamental, such as \texttt{440 Hz}}\\
+\midrule
+length & \de{Länge von Saite, Luftsäule, Stab (Vorgabe 6)}\en{length of string, air column, bar (default 6)}\\
+ends & \de{ein Wort für beide Enden oder zwei wie \texttt{\{closed,open\}}. Saite: \texttt{fixed}, \texttt{free}; Luftsäule: \texttt{open}, \texttt{closed}, \texttt{stopped} (gedackt, links geschlossen); Stab: \texttt{free}, \texttt{clamped}, \texttt{supported}, \texttt{cantilever}}\en{one word for both ends or two such as \texttt{\{closed,open\}}. String: \texttt{fixed}, \texttt{free}; air column: \texttt{open}, \texttt{closed}, \texttt{stopped} (closed at the left); bar: \texttt{free}, \texttt{clamped}, \texttt{supported}, \texttt{cantilever}}\\
+speed & \de{Wellengeschwindigkeit (Vorgabe 1, Luftsäule \texttt{343.2}); stattdessen \texttt{temperature} in $^\circ$C (Luft) oder \texttt{tension} und \texttt{line density} (Saite)}\en{wave speed (default 1, air column \texttt{343.2}); instead \texttt{temperature} in $^\circ$C (air) or \texttt{tension} and \texttt{line density} (string)}\\
+quantity & \de{\texttt{pressure}: Schalldruck statt Auslenkung (Luftsäule)}\en{\texttt{pressure}: sound pressure instead of displacement (air column)}\\
+radius & \de{Rohrradius für die Mündungskorrektur; Radius der Kreisfläche (Vorgabe 2)}\en{radius of the pipe for the end correction; radius of the disc (default 2)}\\
+pluck & \de{an dieser Stelle (0 bis 1) gezupfte Saite aus \texttt{count} Teiltönen (40)}\en{string plucked at this place (0 to 1), made of \texttt{count} partials (40)}\\
+mode=\{1,2,3\}, amplitudes & \de{Summe mehrerer Eigenschwingungen (Saite, Luftsäule)}\en{sum of several modes (string, air column)}\\
+\midrule
+size & \de{Rechteck \texttt{\{a,b\}} oder Quadrat statt Kreis}\en{rectangle \texttt{\{a,b\}} or square instead of a circle}\\
+edge & \de{Rand der Platte: \texttt{free}, \texttt{clamped}, \texttt{supported}; die Rechteckplatte kennt \texttt{free} und \texttt{supported}}\en{edge of the plate: \texttt{free}, \texttt{clamped}, \texttt{supported}; rectangular plates know \texttt{free} and \texttt{supported}}\\
+mix, rotation & \de{Winkel in Grad: Mischung zweier Schwingungen gleicher Frequenz (Quadrat); Drehung der Knotenlinien (Kreis)}\en{angles in degrees: mixture of two modes of equal frequency (square); rotation of the nodal lines (circle)}\\
+thickness, modulus, density, poisson & \de{Stab und Platte: Dicke, Elastizitätsmodul, Dichte, Querkontraktionszahl (0.3)}\en{bar and plate: thickness, Young's modulus, density, Poisson's ratio (0.3)}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymMacroSection{waveResonator}
+\begin{NewMacroBox}{waveResonator}{\oarg{\de{Optionen}\en{options}}\marg{\de{Resonator}\en{resonator}}}
+\de{Zeichnet Saite, Luftsäule oder Stab mit ihren Enden und der Eigenschwingung.}
+\en{Draws a string, air column or bar with its ends and the mode.}
+\begin{hhgymTable}
+\OptHead
+\TOline{modes}{---}{\de{mehrere Eigenschwingungen untereinander, etwa \texttt{1:4}}\en{several modes one below the other, such as \texttt{1:4}}}
+\TOline{labels}{\de{bei \texttt{modes}}\en{with \texttt{modes}}}{\de{Frequenz als Vielfaches des Grundtons}\en{frequency as a multiple of the fundamental}}
+\TOline{label}{---}{\de{eigene Beschriftung}\en{your own label}}
+\TOline{nodes, antinodes, node labels}{---}{\de{Knoten und Bäuche, mit Bezeichnung}\en{nodes and antinodes, with names}}
+\TOline{time, times}{0}{\de{Zeitpunkt oder Bildfolge wie \texttt{0:0.5T:0.1T}}\en{instant or sequence such as \texttt{0:0.5T:0.1T}}}
+\TOline{envelope}{true}{\de{Gegenphase gestrichelt}\en{opposite phase, dashed}}
+\TOline{members}{---}{\de{einzelne Teiltöne einer Summe}\en{single partials of a sum}}
+\TOline{particles}{---}{\de{Luftteilchen statt der Kurve; auch ihre Zahl}\en{air particles instead of the curve; also their number}}
+\TOline{supports}{---}{\de{Auflagen an den Knoten (Stab)}\en{supports at the nodes (bar)}}
+\TOline{height, sep, scale}{}{\de{Höhe des Rohrs, Abstand der Bilder, Überhöhung}\en{height of the pipe, distance of the pictures, exaggeration}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Die ersten Eigenschwingungen einer Saite und einer gedackten Pfeife, die nur
+ungerade Vielfache des Grundtons kennt:}
+\en{The first modes of a string and of a stopped pipe, which only has odd
+multiples of the fundamental:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[x=0.75cm, y=0.45cm]
+  \waveResonator[modes=1:4, nodes]{resonator=string}
+\end{tikzpicture}\quad
+\begin{tikzpicture}[x=0.75cm, y=0.45cm]
+  \waveResonator[modes=1:4, nodes]{resonator=pipe, ends=stopped}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Auslenkung und Druck in einer offenen Pfeife: Wo die Teilchen ruhen, schwankt
+der Druck am stärksten.}
+\en{Displacement and pressure in an open pipe: where the particles are at rest, the
+pressure varies most.}
+\begin{tkzexample}[]
+\wavedef{O}{resonator=pipe, mode=2, length=8}
+\begin{tikzpicture}[y=0.5cm]
+  \waveResonator[particles=700, height=2]{O}
+  \begin{scope}[shift={(0,-2.7)}]
+    \waveResonator[nodes, label={$s$}]{O}
+  \end{scope}
+  \begin{scope}[shift={(0,-5.4)}]
+    \waveResonator[nodes, label={$p$}, orange]
+      {resonator=pipe, mode=2, length=8, quantity=pressure}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Bei Stäben sind die Obertöne keine Vielfachen des Grundtons. Links ein freier
+Stab (Xylophon) mit Auflagen an den Knoten, rechts ein einseitig eingespannter:}
+\en{The overtones of bars are not multiples of the fundamental. On the left a free
+bar (xylophone) with supports at the nodes, on the right a bar clamped at one end:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[x=0.72cm, y=0.45cm]
+  \waveResonator[modes=1:3, supports]{resonator=bar}
+\end{tikzpicture}\quad
+\begin{tikzpicture}[x=0.72cm, y=0.45cm]
+  \waveResonator[modes=1:3]{resonator=bar, ends=cantilever}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Eine bei einem Viertel ihrer Länge gezupfte Saite über eine halbe Periode:}
+\en{A string plucked at a quarter of its length during half a period:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveResonator[times=0:0.5T:0.0625T]
+    {resonator=string, pluck=0.25, length=8}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveMode}
+\begin{NewMacroBox}{waveMode}{\oarg{\de{Optionen}\en{options}}\marg{\de{Membran oder Platte}\en{membrane or plate}}}
+\de{Zeichnet die Eigenschwingung einer Fläche von oben. \texttt{display} wählt
+Farbbild der Auslenkung (\texttt{snapshot}), Knotenlinien (\texttt{nodes}) und
+Sand auf den Knotenlinien (\texttt{sand}, Chladni-Figur).}
+\en{Draws the mode of a surface from above. \texttt{display} selects a colour image
+of the displacement (\texttt{snapshot}), nodal lines (\texttt{nodes}) and sand on
+the nodal lines (\texttt{sand}, Chladni figure).}
+\begin{hhgymTable}
+\OptHead
+\TOline{display}{\{snapshot, nodes\}}{\de{Darstellungen}\en{presentations}}
+\TOline{signs}{---}{\de{Vorzeichen der Auslenkung in jedem Feld}\en{sign of the displacement in each field}}
+\TOline{label}{---}{\de{Beschriftung darunter}\en{label below}}
+\TOline{grains, width, seed}{3000, ---, 1}{\de{Zahl der Sandkörner, Breite der Linien, Zufallsfolge}\en{number of grains, width of the lines, random sequence}}
+\TOline{samples, contrast}{240, 1}{\de{Farbbild wie bei \cs{waveTank}}\en{colour image as for \cs{waveTank}}}
+\TOline{time, frame}{0, true}{\de{Zeitpunkt; Rand zeichnen}\en{instant; draw the edge}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Runde und rechteckige Membran:}
+\en{Circular and rectangular membranes:}
+\begin{tkzexample}[]
+\foreach \m/\n in {0/1, 1/1, 2/1, 0/2} {%
+  \begin{tikzpicture}[scale=0.6]
+    \waveMode[signs, label={$(\m,\n)$}]
+      {resonator=membrane, mode={\m,\n}}
+  \end{tikzpicture} }
+\begin{tikzpicture}[scale=0.6]
+  \waveMode[signs, label={$(3,2)$}]
+    {resonator=membrane, size={5,4}, mode={3,2}}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Chladni-Figuren der freien quadratischen Platte. \texttt{mode} zählt hier die
+Schwingungen nach steigender Frequenz:}
+\en{Chladni figures of the free square plate. Here \texttt{mode} counts the modes by
+increasing frequency:}
+\begin{tkzexample}[]
+\foreach \n in {1,2,3,8,10,13} {%
+  \begin{tikzpicture}[scale=0.55]
+    \waveMode[display=sand, label={$\n$}]
+      {resonator=plate, size=4, mode=\n}
+  \end{tikzpicture} }
+\end{tkzexample}
+\de{Runde Platte mit $m$ Knotendurchmessern und $n$ Knotenkreisen, daneben zwei
+gleich schnelle Schwingungen des Quadrats im Verhältnis $1:1$ gemischt:}
+\en{Circular plate with $m$ nodal diameters and $n$ nodal circles, and two modes of
+the square with equal frequency mixed $1:1$:}
+\begin{tkzexample}[]
+\foreach \m/\n in {2/0, 0/1, 3/1} {%
+  \begin{tikzpicture}[scale=0.65]
+    \waveMode[display=sand, label={$(\m,\n)$}]
+      {resonator=plate, mode={\m,\n}}
+  \end{tikzpicture} }
+\begin{tikzpicture}[scale=0.65]
+  \waveMode[display=sand]{resonator=plate, size=4, mode=6, mix=45}
+\end{tikzpicture}
+\end{tkzexample}
+\de{\cs{waveSurface} aus Abschnitt~\ref{sec:tank} zeichnet Membranen und Platten
+räumlich:}
+\en{\cs{waveSurface} from section~\ref{sec:tank} draws membranes and plates in
+space:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveSurface{resonator=membrane, mode={1,2}}
+  \begin{scope}[shift={(6,0)}]
+    \waveSurface[samples=36]{resonator=plate, size=3.4, mode=2}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveOvertones}
+\begin{NewMacroBox}{waveOvertones}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste}\en{list}}}
+\de{Vergleicht die Eigenfrequenzen mehrerer Resonatoren in Vielfachen ihres
+Grundtons.}
+\en{Compares the natural frequencies of several resonators as multiples of their
+fundamentals.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Liste}\en{list}}{S,M}{\de{Namen; Beschreibungen in geschweiften Klammern}\en{names; descriptions in braces}}
+\midrule
+\OptHead
+\TOline{max}{8}{\de{größtes Verhältnis $f/f_1$}\en{largest ratio $f/f_1$}}
+\TOline{labels}{\de{Namen}\en{names}}{\de{Beschriftung der Zeilen}\en{labels of the rows}}
+\TOline{values}{---}{\de{Verhältnisse als Zahlen}\en{ratios as numbers}}
+\TOline{length, height, sep}{10, 0.5, 0.9}{\de{Maße des Bildes}\en{dimensions of the picture}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{S}{resonator=string}
+\wavedef{G}{resonator=pipe, ends=stopped}
+\wavedef{B}{resonator=bar}
+\wavedef{M}{resonator=membrane}
+\begin{tikzpicture}
+  \waveOvertones[max=6, values]{S,G,B}
+  \begin{scope}[shift={(0,-3.4)}]
+    \waveOvertones[max=6]{M}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Werte von Resonatoren}\en{Values of resonators}}
+\de{\cs{waveValue} kennt \texttt{frequency}, \texttt{fundamental}, \texttt{period}
+und \texttt{ratio} ($f/f_1$). Bei Saite, Luftsäule und Stab gibt es
+\texttt{frequency}~\meta{n}, \texttt{ratio}~\meta{n}, \texttt{node}~\meta{n},
+\texttt{length} und \texttt{wavelength}, bei Kreisflächen \texttt{nodal
+circle}~\meta{n} (Radius).}
+\en{\cs{waveValue} knows \texttt{frequency}, \texttt{fundamental}, \texttt{period}
+and \texttt{ratio} ($f/f_1$). Strings, air columns and bars also have
+\texttt{frequency}~\meta{n}, \texttt{ratio}~\meta{n}, \texttt{node}~\meta{n},
+\texttt{length} and \texttt{wavelength}; discs have \texttt{nodal
+circle}~\meta{n} (radius).}
+\begin{tkzexample}[]
+\wavedef{G}{resonator=string, length=0.65 m, fundamental=110 Hz}
+\wavedef{P}{resonator=pipe, length=0.5 m, ends=stopped,
+  temperature=20, radius=2 cm}
+\wavedef{M}{resonator=membrane, mode={1,1}}
+\begin{tabular}{ll}
+  $c$ & \waveValue{G}{speed} m/s\\
+  $f_3$ & \waveValue{G}{frequency 3} Hz\\
+  $f_1$ & \waveValue[precision=1]{P}{frequency} Hz\\
+  $f_{11}/f_{01}$ & \waveValue{M}{ratio}
+\end{tabular}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek signals: Signale}\en{Library signals: signals}}\label{sec:signals}
+\de{Die Bibliothek behandelt Größen, die nur von der Zeit abhängen: periodische
+Signale und ihre Fourier-Reihe, Modulation und Demodulation, Abtastung und das
+Oszilloskop. Signale werden mit \cs{wavedef} beschrieben und mit \cs{drawwave}
+gezeichnet; auch \cs{wavePhasor}, \cs{waveMeasure} und die Summe \texttt{sum}
+arbeiten damit.}
+\en{The library treats quantities that only depend on time: periodic signals and
+their Fourier series, modulation and demodulation, sampling and the oscilloscope.
+Signals are described with \cs{wavedef} and drawn with \cs{drawwave};
+\cs{wavePhasor}, \cs{waveMeasure} and the sum \texttt{sum} work with them, too.}
+
+\subsection{\de{Signale beschreiben}\en{Describing signals}}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+signal & \texttt{sine}, \texttt{square}, \texttt{triangle}, \texttt{sawtooth}, \texttt{am}\de{ oder }\en{ or }\texttt{fm}\\
+frequency, period, amplitude, phase & \de{wie bei Wellen (Vorgabe 1, Phase 0)}\en{as for waves (default 1, phase 0)}\\
+offset, duty & \de{Gleichanteil; Tastgrad des Rechtecks (0.5)}\en{constant part; duty cycle of the square signal (0.5)}\\
+\midrule
+fourier & \de{Teilsumme der Fourier-Reihe einer Form (\texttt{square}, \texttt{triangle}, \texttt{sawtooth}) oder eines Signals}\en{partial sum of the Fourier series of a shape (\texttt{square}, \texttt{triangle}, \texttt{sawtooth}) or of a signal}\\
+terms & \de{Zahl der Teilschwingungen, die nicht verschwinden (5)}\en{number of non-vanishing components (5)}\\
+\midrule
+carrier & \de{Trägerfrequenz bei \texttt{am} und \texttt{fm} (10)}\en{carrier frequency for \texttt{am} and \texttt{fm} (10)}\\
+message & \de{moduliertes Signal; ohne Angabe ein Sinus mit \texttt{message frequency} (1)}\en{modulating signal; if missing, a sine with \texttt{message frequency} (1)}\\
+depth, suppressed & \de{Modulationsgrad (0.5); Träger unterdrücken (AM)}\en{modulation depth (0.5); suppress the carrier (AM)}\\
+deviation & \de{Frequenzhub (5, FM)}\en{frequency deviation (5, FM)}\\
+\midrule
+product & \de{Produkt mehrerer Signale (Mischer)}\en{product of several signals (mixer)}\\
+rectify & \de{Gleichrichtung; mit \texttt{shape=half} nur die positiven Halbwellen}\en{rectification; with \texttt{shape=half} only the positive half waves}\\
+demodulate & \de{Diode mit RC-Glied (Hüllkurvendetektor)}\en{diode with RC element (envelope detector)}\\
+lowpass & \de{RC-Tiefpass}\en{RC low-pass filter}\\
+time constant, cutoff & \de{Zeitkonstante $RC$ oder Grenzfrequenz $1/(2\pi RC)$}\en{time constant $RC$ or cutoff frequency $1/(2\pi RC)$}\\
+\midrule
+sample & \de{abgetastetes Signal}\en{sampled signal}\\
+rate & \de{Abtastrate (8 Werte je Periode)}\en{sampling rate (8 values per period)}\\
+bits, range & \de{Stufen: $2^\mathtt{bits}$ zwischen $-\mathtt{range}$ und \texttt{range} (Amplitude)}\en{levels: $2^\mathtt{bits}$ between $-\mathtt{range}$ and \texttt{range} (amplitude)}\\
+reconstruct & \de{Verlauf zwischen den Werten: \texttt{hold} (Treppe, Vorgabe), \texttt{linear}, \texttt{sinc}}\en{curve between the values: \texttt{hold} (staircase, default), \texttt{linear}, \texttt{sinc}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Eine Fourier-Reihe mit ihren Teilschwingungen und als Kette von Zeigern
+(\texttt{circles} bei \cs{wavePhasor} zeichnet für jeden Zeiger einen Kreis):}
+\en{A Fourier series with its components, and as a chain of phasors
+(\texttt{circles} in \cs{wavePhasor} draws a circle for each phasor):}
+\begin{tkzexample}[]
+\wavedef{F}{fourier=square, terms=4}
+\begin{wavescene}[axes=time, length=2, x=3cm]
+  \drawwave[gray]{signal=square}
+  \drawwave[members]{F}
+\end{wavescene}\quad
+\begin{tikzpicture}
+  \wavePhasor[time=0.1, circles]{F}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Mehr Glieder nähern den Sägezahn besser an. Das Überschwingen an der
+Sprungstelle bleibt aber bei rund 9\,\% der Sprunghöhe (Gibbs-Phänomen):}
+\en{More terms approximate the sawtooth better. The overshoot at the jump,
+however, remains about 9\,\% of the height of the jump (Gibbs phenomenon):}
+\begin{tkzexample}[]
+\foreach \n in {2, 5, 25} {%
+  \begin{wavescene}[axes=time, length=2, x=1.75cm]
+    \drawwave[gray]{signal=sawtooth}
+    \drawwave{fourier=sawtooth, terms=\n}
+  \end{wavescene} }
+\end{tkzexample}
+\de{Amplituden- und Frequenzmodulation mit derselben Botschaft:}
+\en{Amplitude and frequency modulation with the same message:}
+\begin{tkzexample}[]
+\wavedef{B}{signal=sine}
+\begin{tabular}{@{}c@{}}
+  \begin{wavescene}[axes=time, length=2, x=5cm, height=1.6]
+    \drawwave[orange]{B}
+  \end{wavescene}\\
+  \begin{wavescene}[axes=time, length=2, x=5cm, height=1.6]
+    \drawwave[envelope]{signal=am, carrier=12, message=B, depth=0.5}
+  \end{wavescene}\\
+  \begin{wavescene}[axes=time, length=2, x=5cm, height=1.6]
+    \drawwave{signal=fm, carrier=12, message=B, deviation=7}
+  \end{wavescene}
+\end{tabular}
+\end{tkzexample}
+\de{Der Hüllkurvendetektor folgt der Einhüllenden. Ist die Zeitkonstante zu groß,
+kommt er bei fallender Einhüllender nicht nach (rechts):}
+\en{The envelope detector follows the envelope. If the time constant is too large,
+it cannot follow a falling envelope (right):}
+\begin{tkzexample}[]
+\wavedef{A}{signal=am, carrier=15, depth=0.6}
+\foreach \T in {0.1, 0.8} {%
+  \begin{wavescene}[axes=time, length=2, x=2.8cm, height=1.8]
+    \drawwave[gray, thin]{A}
+    \drawwave[red]{demodulate=A, time constant=\T}
+  \end{wavescene} }
+\end{tkzexample}
+\de{Gleichrichtung und Glättung mit einem Tiefpass:}
+\en{Rectification and smoothing with a low-pass filter:}
+\begin{tkzexample}[]
+\wavedef{G}{rectify={signal=sine}}
+\begin{wavescene}[axes=time, length=3, x=2.8cm]
+  \drawwave[gray, dashed]{signal=sine}
+  \drawwave{G}
+  \drawwave[red]{lowpass=G, time constant=0.3}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSpectrum}
+\begin{NewMacroBox}{waveSpectrum}{\oarg{\de{Optionen}\en{options}}\marg{\de{Signal}\en{signal}}}
+\de{Zeichnet das Amplitudenspektrum als Linien über der Frequenz, passend zu
+\texttt{axes=plane}. Für Fourier-Reihen und Modulation wird es geschlossen
+berechnet, sonst mit der diskreten Fourier-Transformation über eine Periode.}
+\en{Draws the amplitude spectrum as lines over the frequency, to be used with
+\texttt{axes=plane}. For Fourier series and modulation it is computed in closed
+form, otherwise with the discrete Fourier transform over one period.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{\de{Szene}\en{scene}}{\de{Frequenzbereich}\en{range of frequencies}}
+\TOline{labels, unit}{---}{\de{Frequenz an jeder Linie, etwa in \texttt{kHz}}\en{frequency at each line, for example in \texttt{kHz}}}
+\TOline{dots, mean}{---}{\de{Punkte an den Spitzen; Linie für den Gleichanteil}\en{dots at the tips; line for the constant part}}
+\TOline{relative, power}{---}{\de{größte Linie gleich 1; Quadrat der Amplitude}\en{largest line equal to 1; square of the amplitude}}
+\TOline{threshold}{0.005}{\de{kleinere Linien weglassen (Anteil der größten)}\en{leave out smaller lines (fraction of the largest)}}
+\TOline{window}{\de{Periode}\en{period}}{\de{ausgewertete Dauer}\en{evaluated duration}}
+\TOline{shift, scale}{0, 1}{\de{Linien verschieben (Vergleich zweier Spektren), überhöhen}\en{shift the lines (to compare two spectra), exaggerate}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Rechteck und Dreieck enthalten nur ungerade Vielfache der Grundfrequenz:}
+\en{Square and triangle signals only contain odd multiples of the fundamental:}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=0:12, x=0.8cm, y=2cm,
+    y domain=0:1.4, x label={$f/f_1$}, y label={$A$}]
+  \waveSpectrum[shift=-0.1]{signal=square}
+  \waveSpectrum[orange, shift=0.1]{signal=triangle}
+\end{wavescene}
+\end{tkzexample}
+\de{Bei der Amplitudenmodulation mit einem Ton entstehen zwei Seitenlinien, bei der
+Frequenzmodulation viele:}
+\en{Amplitude modulation with one tone yields two side lines, frequency modulation
+yields many:}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=0:20, x=0.31cm, y=2cm, x ticks=5,
+    y domain=0:1.2, x label={$f$}, y label={$A$}]
+  \waveSpectrum[labels]{signal=am, carrier=10, message frequency=2}
+\end{wavescene}
+\begin{wavescene}[axes=plane, domain=0:20, x=0.31cm, y=2cm, x ticks=5,
+    y domain=0:1.2, x label={$f$}, y label={$A$}]
+  \waveSpectrum{signal=fm, carrier=10, deviation=4}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSamples}
+\begin{NewMacroBox}{waveSamples}{\oarg{\de{Optionen}\en{options}}\marg{\de{Signal}\en{signal}}}
+\de{Zeichnet die Abtastwerte eines Signals.}
+\en{Draws the samples of a signal.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rate, bits, range}{\de{Signal}\en{signal}}{\de{wie in der Beschreibung}\en{as in the description}}
+\TOline{stems}{true}{\de{Striche zur Zeitachse}\en{lines to the time axis}}
+\TOline{levels}{---}{\de{Stufen der Quantisierung als Linien}\en{quantisation levels as lines}}
+\TOline{codes}{---}{\de{Nummer der Stufe als Dualzahl}\en{number of the level in binary}}
+\TOline{domain}{\de{Szene}\en{scene}}{\de{Zeitbereich}\en{range of times}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Abtastung mit drei Bit und das Treppensignal des Wandlers:}
+\en{Sampling with three bits and the staircase signal of the converter:}
+\begin{tkzexample}[]
+\wavedef{S}{signal=sine, frequency=0.5, amplitude=2}
+\wavedef{D}{sample=S, rate=8, bits=3}
+\begin{wavescene}[axes=time, length=2, x=6cm, height=2.4]
+  \drawwave[gray]{S}
+  \drawwave{D}
+  \waveSamples[levels, codes]{D}
+\end{wavescene}
+\end{tkzexample}
+\de{Ist die Abtastrate kleiner als die doppelte Signalfrequenz, täuschen die Werte
+eine langsamere Schwingung vor (Aliasing):}
+\en{If the sampling rate is less than twice the signal frequency, the samples feign a
+slower oscillation (aliasing):}
+\begin{tkzexample}[]
+\wavedef{S}{signal=sine, frequency=9}
+\wavedef{D}{sample=S, rate=10, reconstruct=sinc}
+\begin{wavescene}[axes=time, length=2, x=6cm]
+  \drawwave[gray, thin]{S}
+  \drawwave[red]{D}
+  \waveSamples[stems=false]{D}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveScope}
+\begin{NewMacroBox}{waveScope}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Signalen}\en{list of signals}}}
+\de{Zeichnet den Schirm eines Oszilloskops mit $10\times8$ Teilungen und bis zu vier
+Kanälen. Der Befehl steht in einer \texttt{tikzpicture}-Umgebung. Auch Wellen
+(am Ort $x=0$) und Schwinger sind erlaubt.}
+\en{Draws the screen of an oscilloscope with $10\times8$ divisions and up to four
+channels. The command is used in a \texttt{tikzpicture} environment. Waves (at
+$x=0$) and oscillators are allowed, too.}
+\begin{hhgymTable}
+\OptHead
+\TOline{time/div}{\de{Viertelperiode}\en{quarter period}}{\de{Zeit je Teilung, etwa \texttt{0.2 ms}}\en{time per division, such as \texttt{0.2 ms}}}
+\TOline{volts/div}{\de{automatisch}\en{automatic}}{\de{Spannung je Teilung; für jeden Kanal eine Angabe wie \texttt{\{1 V, 0.5 V\}}}\en{voltage per division; one value per channel such as \texttt{\{1 V, 0.5 V\}}}}
+\TOline{position}{0}{\de{Lage der Nulllinien in Teilungen, je Kanal}\en{position of the zero lines in divisions, per channel}}
+\TOline{trigger, trigger level}{---, 0}{\de{steigender Durchgang (\texttt{falling}: fallender) des ersten Kanals in der Bildmitte; Schwelle}\en{rising edge (\texttt{falling}: falling edge) of the first channel at the centre; level}}
+\TOline{time}{0}{\de{Zeit am linken Bildrand}\en{time at the left edge}}
+\TOline{sum, channels}{---, true}{\de{Summe der ersten beiden Kanäle in dieser Höhe; Kanäle selbst zeichnen}\en{sum of the first two channels at this position; draw the channels themselves}}
+\TOline{xy, duration}{---}{\de{XY-Betrieb: Kanal 1 waagerecht, Kanal 2 senkrecht; Dauer}\en{XY mode: channel 1 horizontal, channel 2 vertical; duration}}
+\TOline{cursors, level cursors}{---}{\de{zwei Zeiten ab dem linken Bildrand; zwei Spannungen von Kanal 1; mit angezeigter Differenz}\en{two times from the left edge; two voltages of channel 1; the difference is displayed}}
+\TOline{readout, labels}{---, true}{\de{Einstellungen unter dem Schirm; Kanalnummern an den Nulllinien}\en{settings below the screen; channel numbers at the zero lines}}
+\TOline{light}{---}{\de{heller Schirm für den Druck}\en{light screen for printing}}
+\TOline{division, center}{0.6, \{(0,0)\}}{\de{Größe einer Teilung; Mitte des Schirms}\en{size of a division; centre of the screen}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Kanäle mit Zeit- und Spannungscursor:}
+\en{Two channels with time and voltage cursors:}
+\begin{tkzexample}[]
+\wavedef{X}{signal=sine, frequency=1 kHz, amplitude=2 V}
+\wavedef{Y}{signal=square, frequency=2 kHz, amplitude=0.5 V}
+\begin{tikzpicture}
+  \waveScope[time/div=0.2 ms, volts/div={1 V, 0.5 V},
+      position={1.2,-2.8}, readout,
+      cursors={0.25 ms, 1.25 ms}, level cursors={-2,2}]{X,Y}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Heller Schirm als Ableseübung und die Summe zweier Signale:}
+\en{Light screen as a reading exercise, and the sum of two signals:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveScope[light, readout, division=0.55, trigger,
+      time/div=5 ms, volts/div=2 V]
+    {{signal=sine, frequency=50 Hz, amplitude=6 V}}
+\end{tikzpicture}\quad
+\begin{tikzpicture}
+  \waveScope[readout, division=0.55, position={2.8,1}, sum=-2,
+      volts/div=1]
+    {{signal=sine}, {signal=sine, frequency=3, amplitude=0.6}}
+\end{tikzpicture}
+\end{tkzexample}
+\de{XY-Betrieb: Eine Lissajous-Figur verrät das Frequenzverhältnis und die Phase.
+Legt man die Botschaft waagerecht und das modulierte Signal senkrecht an, entsteht
+das Modulationstrapez, aus dem sich der Modulationsgrad ablesen lässt:}
+\en{XY mode: a Lissajous figure reveals the ratio of the frequencies and the phase.
+With the message horizontal and the modulated signal vertical, the modulation
+trapezoid appears, from which the modulation depth can be read:}
+\begin{tkzexample}[]
+\wavedef{B}{signal=sine}
+\begin{tikzpicture}
+  \waveScope[xy, division=0.55, volts/div=0.33]
+    {{signal=sine, frequency=2}, {signal=sine, frequency=3, phase=90}}
+\end{tikzpicture}\quad
+\begin{tikzpicture}
+  \waveScope[xy, division=0.55, volts/div=0.5]
+    {B, {signal=am, carrier=40, message=B, depth=0.5}}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Werte von Signalen}\en{Values of signals}}
+\de{\cs{waveValue} kennt für Signale außer \texttt{frequency} und \texttt{period}:}
+\en{For signals, \cs{waveValue} knows in addition to \texttt{frequency} and
+\texttt{period}:}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+min, max, peak to peak & \de{Extremwerte und ihr Abstand}\en{extreme values and their distance}\\
+mean, rms & \de{Mittelwert, Effektivwert}\en{mean, root mean square}\\
+harmonic 3 & \de{Amplitude der dritten Harmonischen}\en{amplitude of the third harmonic}\\
+modulation index, bandwidth & \de{Modulationsgrad oder -index, Bandbreite (FM: Carson-Regel)}\en{modulation depth or index, bandwidth (FM: Carson's rule)}\\
+time constant, cutoff & \de{Filter}\en{filter}\\
+nyquist frequency, alias frequency & \de{halbe Abtastrate, scheinbare Frequenz}\en{half the sampling rate, apparent frequency}\\
+levels, step, bit rate & \de{Zahl und Höhe der Stufen, Bitrate}\en{number and height of the levels, bit rate}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzltxexample}[]
+\wavedef{U}{signal=sine, frequency=50 Hz, amplitude=325 V}
+$U_\mathrm{eff}=\waveValue{U}{rms}\,\mathrm{V}$,
+$f'=\waveValue{sample={signal=sine, frequency=9}, rate=10}
+  {alias frequency}$
+\end{tkzltxexample}
+\begin{center}
+\wavedef{U}{signal=sine, frequency=50 Hz, amplitude=325 V}
+$U_\mathrm{eff}=\waveValue{U}{rms}\,\mathrm{V}$,\quad
+$f'=\waveValue{sample={signal=sine, frequency=9}, rate=10}{alias frequency}$
+\end{center}
+
+\de{Stile: \texttt{wave spectral line}, \texttt{wave spectral dot}, \texttt{wave spectral
+label}, \texttt{wave sample}, \texttt{wave sample stem}, \texttt{wave sample code},
+\texttt{wave level line}; am Oszilloskop \texttt{wave scope case}, \texttt{screen},
+\texttt{grid}, \texttt{axis}, \texttt{trace}, \texttt{cursor}, \texttt{value} und
+\texttt{readout} (jeweils mit \texttt{wave scope} davor). Die Kanalfarben heißen
+\texttt{wavescope1} bis \texttt{wavescope4}.}
+\en{Styles: \texttt{wave spectral line}, \texttt{wave spectral dot}, \texttt{wave
+spectral label}, \texttt{wave sample}, \texttt{wave sample stem}, \texttt{wave sample
+code}, \texttt{wave level line}; for the oscilloscope \texttt{wave scope case},
+\texttt{screen}, \texttt{grid}, \texttt{axis}, \texttt{trace}, \texttt{cursor},
+\texttt{value} and \texttt{readout} (each preceded by \texttt{wave scope}). The colours
+of the channels are \texttt{wavescope1} to \texttt{wavescope4}.}
+
+%======================================================================
+\section{\de{Bibliothek moire: Moiré-Muster}\en{Library moire: moiré patterns}}\label{sec:moire}
+\de{Zwei feine Gitter übereinander erzeugen grobe Streifen. Die Bibliothek zeichnet die
+Gitter und berechnet die Lage der Streifen. Gitter werden mit \cs{wavedef} beschrieben:}
+\en{Two fine grids on top of each other produce coarse fringes. The library draws the
+grids and computes the position of the fringes. Grids are described with \cs{wavedef}:}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+grid & \texttt{lines}, \texttt{circles}, \texttt{radial} \de{(Strahlen)}\en{(rays)}, \texttt{fresnel} \de{(Zonenplatte)}\en{(zone plate)}, \texttt{dots} \de{(Punktgitter)}\en{(lattice of dots)}, \texttt{random} \de{(Zufallspunkte)}\en{(random dots)}\\
+spacing & \de{Gitterabstand (0.2); bei \texttt{fresnel} der Radius der ersten Zone}\en{grid spacing (0.2); for \texttt{fresnel} the radius of the first zone}\\
+ratio & \de{dunkler Anteil (0.5)}\en{dark fraction (0.5)}\\
+angle, shift, scale & \de{Drehung in Grad, Verschiebung wie \texttt{\{0.5,0\}}, Vergrößerung}\en{rotation in degrees, shift such as \texttt{\{0.5,0\}}, magnification}\\
+count & \de{Zahl der Strahlen (60) oder der Zufallspunkte auf $12\times12$ (3000)}\en{number of rays (60) or of random dots on $12\times12$ (3000)}\\
+seed, width & \de{Zufallsfolge und Radius der Zufallspunkte (1, 0.03)}\en{random sequence and radius of the random dots (1, 0.03)}\\
+sheet & \de{Gitter nur auf einem Blatt dieser Größe wie \texttt{\{4,3\}}}\en{grid only on a sheet of this size such as \texttt{\{4,3\}}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymMacroSection{waveMoire}
+\begin{NewMacroBox}{waveMoire}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Gittern}\en{list of grids}}}
+\de{Zeichnet die Gitter übereinander. Der Befehl steht in einer
+\texttt{tikzpicture}-Umgebung.}
+\en{Draws the grids on top of each other. The command is used in a \texttt{tikzpicture}
+environment.}
+\begin{hhgymTable}
+\OptHead
+\TOline{size}{\{6,4\}}{\de{Breite und Höhe des Ausschnitts}\en{width and height of the section}}
+\TOline{radius}{---}{\de{stattdessen runder Ausschnitt}\en{circular section instead}}
+\TOline{center}{\{0,0\}}{\de{Mitte des Ausschnitts}\en{centre of the section}}
+\TOline{fringes}{---}{\de{Mitten der hellen Streifen der ersten beiden Gitter}\en{centres of the bright fringes of the first two grids}}
+\TOline{frame}{true}{\de{Rand zeichnen}\en{draw the edge}}
+\TOline{samples}{180}{\de{Feinheit der Streifenlinien}\en{resolution of the fringe lines}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Blätter mit gleichen Liniengittern, um $8^\circ$ gedreht. \cs{waveValue} kennt mit
+\texttt{moire=\{A,B\}} den Streifenabstand (\texttt{fringe spacing}), seine Richtung
+(\texttt{fringe angle}) und die Vergrößerung (\texttt{magnification}), bei Strahlengittern
+die Zahl der Streifen (\texttt{fringe count}):}
+\en{Two sheets with equal line grids, rotated by $8^\circ$. With \texttt{moire=\{A,B\}},
+\cs{waveValue} knows the \texttt{fringe spacing}, the \texttt{fringe angle} and the
+\texttt{magnification}, and for ray grids the \texttt{fringe count}:}
+\begin{tkzexample}[]
+\wavedef{A}{grid=lines, spacing=0.15, sheet={5,3.4}, shift={-1.2,0}}
+\wavedef{B}{grid=lines, spacing=0.15, sheet={5,3.4}, shift={1.2,0},
+  angle=8}
+\begin{tikzpicture}
+  \waveMoire[size={8.4,4.2}, frame=false, fringes]{A,B}
+\end{tikzpicture}\quad
+$D=\waveValue{moire={A,B}}{fringe spacing}$
+\end{tkzexample}
+\de{Kreisgitter als Modell zweier Quellen: Die hellen Streifen liegen wie die Maxima in der
+Wellenwanne. Rechts zwei Strahlengitter mit 60 und 54 Strahlen:}
+\en{Circular grids as a model of two sources: the bright fringes lie like the maxima in
+the ripple tank. On the right two ray grids with 60 and 54 rays:}
+\begin{tkzexample}[]
+\wavedef{A}{grid=circles, spacing=0.25, shift={0,0.75}}
+\wavedef{B}{grid=circles, spacing=0.25, shift={0,-0.75}}
+\begin{tikzpicture}
+  \waveMoire[size={4,4}, center={2,0}]{A,B}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[size={4,4}, center={2,0}, fringes]{A,B}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=radial}, {grid=radial, count=54}}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Verschobene Zonenplatten ergeben gerade Streifen. Zufallspunkte zeigen Glass-Muster:
+Kreise bei einer Drehung, Strahlen bei einer Vergrößerung.}
+\en{Shifted zone plates yield straight fringes. Random dots show Glass patterns: circles
+for a rotation, rays for a magnification.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=fresnel, spacing=0.5, shift={-0.3,0}},
+    {grid=fresnel, spacing=0.5, shift={0.3,0}}}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=random}, {grid=random, angle=5}}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=random}, {grid=random, scale=1.06}}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Stile: \texttt{wave moire grid} für alle Gitter, \texttt{wave moire 1} bis \texttt{3}
+für die einzelnen, dazu \texttt{wave moire sheet}, \texttt{wave moire fringe} und
+\texttt{wave moire frame}. So lassen sich die Gitter färben:}
+\en{Styles: \texttt{wave moire grid} for all grids, \texttt{wave moire 1} to \texttt{3} for
+the single ones, and \texttt{wave moire sheet}, \texttt{wave moire fringe} and
+\texttt{wave moire frame}. This is how to colour the grids:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[wave moire 1/.style={fill=waveblue},
+    wave moire 2/.style={fill=orange}]
+  \waveMoire[size={8,2.4}]{{grid=dots, spacing=0.16},
+    {grid=dots, spacing=0.16, angle=6}}
+\end{tikzpicture}
+\end{tkzexample}
+
+\input{hhgym-waves-doc-more}
+%======================================================================
+\section{\de{Bibliothek worksheet: Arbeitsblätter}\en{Library worksheet: worksheets}}\label{sec:worksheet}
+\subsection{\de{Lösungen ein- und ausblenden}\en{Showing and hiding solutions}}
+\de{Alle Zeichenbefehle kennen auch ohne die Bibliothek den Schalter \texttt{solution}. Solche Teile
+erscheinen nur nach \cs{hhgymset}\{\texttt{solutions=true}\}; sonst bleibt ihr
+Platz frei. Text schaltet \cs{hhgymIfSolutions}\marg{mit}\marg{ohne}.}
+\en{Even without the library, all drawing commands know the switch \texttt{solution}. Such parts appear
+only after \cs{hhgymset}\{\texttt{solutions=true}\}; otherwise their space is
+kept free. Text is switched by \cs{hhgymIfSolutions}\marg{with}\marg{without}.}
+\begin{tkzexample}[]
+\wavedef{A}{wavelength=4}
+\wavedef{B}{wavelength=2, amplitude=0.6}
+\newcommand\aufgabe{%
+  \begin{wavescene}[length=5.5, height=1.7, grid, x ticks=0.5,
+      y ticks=0.5, tick labels=false]
+    \drawwave[wave1, thick]{A}
+    \drawwave[wave2, thick]{B}
+    \drawwave[solution]{sum={A,B}}
+  \end{wavescene}}
+\begin{tabular}{cc}
+  \aufgabe & {\hhgymset{solutions=true}\aufgabe}
+\end{tabular}
+\end{tkzexample}
+
+
+\hhgymMacroSection{waveTask}
+\begin{NewMacroBox}{waveTask}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt eine Aufgabe mit zufälligen Zahlen, je nach Typ mit Bild, in der Sprache des
+Dokuments. Der Befehl steht im Text. Gleiche \texttt{seed} ergibt immer dieselbe Aufgabe.}
+\en{Writes an exercise with random numbers, depending on the type with a picture, in the
+language of the document. The command is used in the text. The same \texttt{seed} always
+yields the same exercise.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{\de{zufällig}\en{random}}{\de{Aufgabentyp, siehe unten}\en{type of exercise, see below}}
+\TOline{seed}{1}{\de{Zufallszahl}\en{random number}}
+\TOline{case}{---}{\de{\texttt{open} oder \texttt{closed} (Typ \texttt{pipe})}\en{\texttt{open} or \texttt{closed} (type \texttt{pipe})}}
+\TOline{picture}{below}{\de{Bild darunter, \texttt{right} oder \texttt{none}}\en{picture below, \texttt{right} or \texttt{none}}}
+\TOline{blanks}{---}{\de{Lücken für die Ergebnisse}\en{blanks for the results}}
+\TOline{number, points}{---}{\de{Nummer und Punktzahl}\en{number and points}}
+\TOline{space}{---}{\de{Platz zum Rechnen, etwa \texttt{2cm}}\en{space for the calculation, such as \texttt{2cm}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
+\toprule
+\normalfont\de{Typ}\en{type} & \de{Aufgabe}\en{exercise}\\
+\midrule
+read & \de{Momentbild ablesen, Frequenz berechnen}\en{read a snapshot, compute the frequency}\\
+speed & \de{Wellenlänge und Laufzeit von Schall}\en{wavelength and travel time of sound}\\
+superposition & \de{Summe zweier Wellen zeichnen}\en{draw the sum of two waves}\\
+standing & \de{stehende Welle auf einem Seil}\en{standing wave on a string}\\
+beat, doppler, pipe & \de{Schwebung, Doppler-Effekt, Orgelpfeife}\en{beats, Doppler effect, organ pipe}\\
+spring, pendulum & \de{Feder- und Fadenpendel}\en{spring and string pendulum}\\
+refraction, interference & \de{Brechung von Wasserwellen, Maxima zweier Erreger}\en{refraction of water waves, maxima of two exciters}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzltxexample}[]
+\waveTask[type=standing, seed=2, picture=right, blanks]{A}
+\end{tkzltxexample}
+\waveTask[type=standing, seed=2, picture=right, blanks]{A}
+
+\hhgymMacroSection{waveSolution}
+\begin{NewMacroBox}{waveSolution}{\oarg{always}\marg{\de{Name}\en{name}}}
+\de{Schreibt den Lösungsweg der Aufgabe mit diesem Namen, wenn \texttt{solutions=true}
+gilt, mit \texttt{always} immer. Er kann auch am Ende des Dokuments stehen.}
+\en{Writes the solution of the exercise with this name if \texttt{solutions=true} holds,
+and always with \texttt{always}. It can also be placed at the end of the document.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\waveTask[type=doppler, seed=3]{B}
+\waveSolution[always]{B}
+\end{tkzltxexample}
+\waveTask[type=doppler, seed=3]{B}
+\waveSolution[always]{B}
+
+\hhgymMacroSection{waveSheet}
+\begin{NewMacroBox}{waveSheet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt mehrere nummerierte Aufgaben. Sie heißen \meta{Name}\texttt{-1},
+\meta{Name}\texttt{-2} und so weiter. Übrige Optionen gehen an \cs{waveTask}.}
+\en{Writes several numbered exercises. They are called \meta{name}\texttt{-1},
+\meta{name}\texttt{-2} and so on. Other options are passed on to \cs{waveTask}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{types}{\de{alle}\en{all}}{\de{Liste der Typen, sonst zufällige Reihenfolge}\en{list of types, otherwise in random order}}
+\TOline{n}{4}{\de{Zahl der Aufgaben (Vorgabe mit \texttt{types}: eine je Typ)}\en{number of exercises (default with \texttt{types}: one per type)}}
+\TOline{seed, start}{1, 1}{\de{Zufallszahl, erste Nummer}\en{random number, first number}}
+\TOline{steps}{---}{\de{Lösungsweg nach jeder Aufgabe, wenn Lösungen sichtbar sind}\en{solution after each exercise if solutions are visible}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\hhgymset{solutions=true}
+\waveSheet[types={spring, superposition, refraction}, seed=5, steps]{C}
+\end{tkzltxexample}
+{\hhgymset{solutions=true}
+\waveSheet[types={spring, superposition, refraction}, seed=5, steps]{C}}
+
+\hhgymMacroSection{waveBlank}
+\begin{NewMacroBox}{waveBlank}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}\marg{\de{Größe}\en{quantity}}}
+\de{Lücke, in der mit Lösungen der Wert wie bei \cs{waveValue} steht. \texttt{width} ist
+ihre Breite (3em), \texttt{unit} eine Einheit, die immer zu sehen ist.}
+\en{Blank which, with solutions, contains the value as in \cs{waveValue}. \texttt{width} is
+its width (3em), \texttt{unit} a unit that is always visible.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\wavedef{W}{frequency=680 Hz, speed=340 m/s}
+$\lambda=$\waveBlank[unit=cm]{W}{wavelength}\qquad
+{\hhgymset{solutions=true}$\lambda=$\waveBlank[unit=cm]{W}{wavelength}}
+\end{tkzltxexample}
+\begin{center}
+\wavedef{W}{frequency=680 Hz, speed=340 m/s}
+$\lambda=$\waveBlank[unit=cm]{W}{wavelength}\qquad
+{\hhgymset{solutions=true}$\lambda=$\waveBlank[unit=cm]{W}{wavelength}}
+\end{center}
+
+\hhgymMacroSection{waveTable}
+\begin{NewMacroBox}{waveTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Wellen}\en{list of waves}}}
+\de{Tabelle mit einer Zeile je Welle, in der ein Teil der Werte fehlt.}
+\en{Table with one row per wave in which some of the values are missing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{\{wavelength, frequency, speed\}}{\de{Größen von \cs{waveValue}, auch mit Einheit wie \texttt{wavelength in cm}}\en{quantities of \cs{waveValue}, also with a unit such as \texttt{wavelength in cm}}}
+\TOline{given}{\de{erste zwei}\en{first two}}{\de{gegebene Größen oder \texttt{random}}\en{given quantities or \texttt{random}}}
+\TOline{known, seed}{2, 1}{\de{bei \texttt{random}: Werte je Zeile, Zufallszahl}\en{with \texttt{random}: values per row, random number}}
+\TOline{names}{---}{\de{erste Spalte mit den Namen}\en{first column with the names}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\newcommand\tabelle{\waveTable[given=random,
+  columns={wavelength in cm, frequency in Hz, speed in m/s, period in s}]
+  {{wavelength=85 cm, speed=340 m/s}, {wavelength=50 cm, frequency=10 Hz},
+   {speed=3 m/s, frequency=4 Hz}}}
+\tabelle\par\medskip {\hhgymset{solutions=true}\tabelle}
+\end{tkzltxexample}
+\begin{center}\small
+\newcommand\tabelle{\waveTable[given=random,
+  columns={wavelength in cm, frequency in Hz, speed in m/s, period in s}]
+  {{wavelength=85 cm, speed=340 m/s}, {wavelength=50 cm, frequency=10 Hz},
+   {speed=3 m/s, frequency=4 Hz}}}
+\tabelle\par\medskip {\hhgymset{solutions=true}\tabelle}
+\end{center}
+
+\hhgymMacroSection{waveMatch}
+\begin{NewMacroBox}{waveMatch}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Wellen}\en{list of waves}}}
+\de{Bilder in zufälliger Reihenfolge, denen die Angaben zuzuordnen sind.}
+\en{Pictures in random order to which the data are to be matched.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{\{wavelength, amplitude\}}{\de{angegebene Größen}\en{quantities shown}}
+\TOline{scene}{\de{Raster}\en{grid}}{\de{Optionen der Bilder, etwa \texttt{axes=time}}\en{options of the pictures, such as \texttt{axes=time}}}
+\TOline{columns, seed}{3, 1}{\de{Bilder je Zeile, Zufallszahl}\en{pictures per row, random number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\waveMatch[seed=2]{{wavelength=2}, {wavelength=1, amplitude=0.5},
+  {wavelength=2, amplitude=0.5}}
+\end{tkzltxexample}
+\waveMatch[seed=2]{{wavelength=2}, {wavelength=1, amplitude=0.5},
+  {wavelength=2, amplitude=0.5}}
+
+\hhgymMacroSection{wavePaper}
+\begin{NewMacroBox}{wavePaper}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ecke}\en{corner}}\marg{\de{Ecke}\en{corner}}}
+\de{Zeichenpapier zwischen zwei Ecken: \texttt{type=mm} (Vorgabe), \texttt{square} oder
+\texttt{dots}. \texttt{step} ist der Linienabstand (0.1, sonst 0.5).}
+\en{Drawing paper between two corners: \texttt{type=mm} (default), \texttt{square} or
+\texttt{dots}. \texttt{step} is the distance of the lines (0.1, otherwise 0.5).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \wavePaper{(0,0)}{(5,2)}
+  \begin{scope}[shift={(0,1)}]
+    \drawwave[domain=0:5]{wavelength=2.5, amplitude=0.7}
+  \end{scope}
+  \wavePaper[type=square]{(5.5,0)}{(8.5,2)}
+  \wavePaper[type=dots]{(9,0)}{(12,2)}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bibliothek animation: Bildfolgen}\en{Library animation: film strips}}\label{sec:animation}
+\hhgymMacroSection{waveFrames}
+\begin{NewMacroBox}{waveFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet denselben Inhalt mehrmals nebeneinander. Darin ist \cs{waveTime} eine Zahl,
+die von \texttt{from} bis \texttt{to} läuft, und \cs{waveFrame} die Nummer des Bildes.
+Für Bruchteile der Periode schreibt man \texttt{time=\cs{waveTime} T}.}
+\en{Draws the same content several times side by side. In it, \cs{waveTime} is a number that
+runs from \texttt{from} to \texttt{to}, and \cs{waveFrame} the number of the picture. For
+fractions of the period, write \texttt{time=\cs{waveTime} T}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{waveTime}}\en{range of \cs{waveTime}}}
+\TOline{cyclic}{false}{\de{letztes Bild, das dem ersten gleicht, weglassen}\en{omit the last picture, which equals the first}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{options}{---}{\de{Optionen der Umgebung}\en{options of the environment}}
+\TOline{environment}{wavescene}{\de{auch \texttt{tikzpicture}; mit \texttt{none} enthält der Inhalt ganze Bilder}\en{also \texttt{tikzpicture}; with \texttt{none} the content consists of whole pictures}}
+\TOline{frame}{\de{gemessen}\en{measured}}{\de{gleiche Bildgröße für alle, etwa \texttt{\{(0,-1)(6,1)\}}}\en{the same size for all pictures, such as \texttt{\{(0,-1)(6,1)\}}}}
+\TOline{back}{---}{\de{hin und zurück}\en{forth and back}}
+\TOline{labels, label}{---}{\de{Zeit oder eigener Text unter jedem Bild}\en{time or your own text below each picture}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\waveFrames[frames=3, to=0.25, labels,
+    options={length=4, x=0.8cm, tick labels=false}]
+  {\drawwave[time=\waveTime T, members]
+     {standing={wavelength=2, amplitude=0.6}, at=4}}
+\end{tkzexample}
+
+\hhgymMacroSection{waveAnimate}
+\begin{NewMacroBox}{waveAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus mit dem Paket \textsf{animate} ein bewegtes Bild. Es läuft in
+PDF-Betrachtern mit JavaScript, etwa im Adobe Reader; andere zeigen das erste Bild. Die
+Optionen sind dieselben, mit anderen Vorgaben:}
+\en{Turns it into a moving picture with the package \textsf{animate}. It runs in PDF viewers
+with JavaScript, such as Adobe Reader; others show the first picture. The options are the
+same, with other defaults:}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames, cyclic}{24, true}{\de{Bilder einer Schleife}\en{pictures of a loop}}
+\TOline{fps}{12}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen von \textsf{animate}}\en{options of \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Eine stehende Welle und ein Gitter, das sich um einen Gitterabstand verschiebt. Die
+Moiré-Streifen wandern dabei viel weiter:}
+\en{A standing wave, and a grid that moves by one grid spacing. The moiré fringes move much
+further:}
+\begin{tkzexample}[]
+\waveAnimate[frames=16, options={length=6, height=1.3}]
+  {\drawwave[time=\waveTime T, members]
+     {standing={wavelength=3, amplitude=0.6}, at=6}
+   \waveEnd{6}}
+\waveAnimate[frames=16, to=0.2, environment=tikzpicture]
+  {\waveMoire[size={4,2.6}]{{grid=lines, shift={\waveTime,0}},
+     {grid=lines, spacing=0.22}}}
+\end{tkzexample}

@@ -1,0 +1,271 @@
+%% hhgym-lux.sty -- Optik mit TikZ
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Kern: Linsen, Spiegel, Prismen, Platten und andere Koerper; Strahlen und
+%% Buendel mit echter Brechung; Bildkonstruktion; Werte.
+%% Bibliotheken: \usetikzluxlibrary{...} oder \usepackage[...]{hhgym-lux}.
+%% Die Rechnung erledigt hhgym-lux.lua (Cache \jobname-lx<n>.tex, siehe
+%% hhgym-base) mit hhgym-base-optics.lua und hhgym-base-color.lua.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-lux}[2026/12/24 v0.7 Optik mit TikZ]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+\RequirePackage{hhgym-base}
+\hhgym@useluacall
+\def\lx@version{0.7}
+\def\lx@liblist{}
+\def\lx@libs{}% geladene Bibliotheken mit Lua-Teil (hhgym-lux-<name>.lua)
+\DeclareOption*{\edef\lx@liblist{\lx@liblist,\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{luxglass}{RGB}{150,200,225}
+\definecolor{luxray}{RGB}{205,50,30}
+\definecolor{luxblue}{RGB}{20,120,160}
+\tikzset{
+  % Bauteile
+  lux glass/.style={draw=luxblue!80!black, fill=luxglass, fill opacity=0.45, line join=round},
+  lux lens/.style={},
+  lux lens plane/.style={draw=luxblue!80!black, thin, densely dashed},
+  lux lens arrow/.style={draw=luxblue!80!black, thick, {Stealth[length=7pt]}-{Stealth[length=7pt]}},
+  lux diverging/.style={{Stealth[length=7pt,reversed]}-{Stealth[length=7pt,reversed]}},
+  lux principal plane/.style={draw=black!60, densely dotted},
+  lux mirror/.style={draw=black!80, line width=1.4pt, line cap=round, line join=round},
+  lux bw/.code={\ifhhgym@bw\pgfkeysalso{/tikz/#1}\fi},   % Zusatz nur im Schwarzweissdruck
+  lux hatch/.style={draw=black!55, line width=0.4pt},
+  lux medium/.style={fill=luxglass, fill opacity=0.25},
+  lux dense/.style={fill opacity=0.5},
+  lux surface/.style={draw=luxblue!80!black, thick},
+  lux screen/.style={draw=black!75, line width=2pt},
+  lux aperture/.style={draw=black!85, line width=2.6pt},
+  lux axis/.style={draw=black!65, dash pattern=on 7pt off 2pt on 1pt off 2pt, line width=0.4pt},
+  % Gegenstand und Bild
+  lux object/.style={draw, color=green!45!black, very thick, -{Stealth[length=6pt]}},
+  lux virtual object/.style={densely dashed},
+  lux image/.style={draw, color=violet!80!black, very thick, -{Stealth[length=6pt]}},
+  lux virtual image/.style={densely dashed},
+  lux intermediate image/.style={draw=violet!50},
+  lux focus/.style={circle, inner sep=0pt, minimum size=3.2pt, fill=black},
+  % Strahlen
+  lux ray/.style={draw, color=luxray, line width=0.6pt, line join=round},
+  lux principal ray/.style={draw, color=luxray, line width=0.7pt, line join=round},
+  lux parallel ray/.style={draw, color=red!80!black},
+  lux center ray/.style={draw, color=orange!90!black},
+  lux focal ray/.style={draw, color=blue!70!black},
+  lux curvature ray/.style={draw, color=green!50!black},
+  lux white ray/.style={draw=black!55, line width=1.1pt, line join=round},
+  lux spectrum/.style={line width=0.1pt, line join=round},
+  lux beam/.style={fill=luxray, fill opacity=0.18, draw=none},
+  lux virtual ray/.style={draw=black!55, line width=0.4pt, densely dashed},
+  lux construction/.style={draw=black!45, line width=0.4pt, densely dotted},
+  lux ray tip/.style={solid, -{Stealth[length=5pt,width=4pt]}},
+  lux source/.style={circle, inner sep=0pt, minimum size=5pt, fill=yellow!90!orange, draw=orange!80!black},
+  % Lote, Winkel, Masse, Text
+  lux normal/.style={draw=black!60, line width=0.4pt, dash pattern=on 4pt off 2pt},
+  lux angle/.style={draw=black!80, line width=0.4pt},
+  lux angle label/.style={font=\footnotesize, inner sep=0pt},
+  lux dim/.style={draw=black!80, line width=0.4pt, {Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}},
+  lux dim line/.style={draw=black!50, line width=0.3pt},
+  lux dim label/.style={fill=white, font=\small, inner sep=1.5pt, text=black},
+  lux label/.style={font=\small, inner sep=3pt, text=black},
+}
+\providecommand\luxdeg[1]{\pgfmathprintnumber[fixed,precision=1]{#1}^\circ}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \luxset{<Schluessel>}
+%--------------------------------------------------------------------------
+%   Szene: medium, wavelength, dispersion, box, sign, colors, axis, cache
+%   <Befehl ohne \>={<Optionen>}: Standardoptionen dieses Befehls
+\newif\iflx@cache \lx@cachetrue
+\def\lx@scene{}
+\def\lx@axis{}
+\def\lx@tikz{}
+\def\lx@addscene#1#2{\protected@edef\lx@scene{\lx@scene,#1={#2}}}
+\pgfqkeys{/lux}{
+  medium/.code={\lx@addscene{medium}{#1}},
+  wavelength/.code={\lx@addscene{wavelength}{#1}},
+  dispersion/.code={\lx@addscene{dispersion}{#1}},
+  box/.code={\lx@addscene{box}{#1}},
+  sign/.code={\lx@addscene{sign}{#1}},
+  colors/.code={\lx@addscene{colors}{#1}},
+  axis/.code={\def\lx@axis{#1}},
+  cache/.is if=lx@cache,
+  .unknown/.code={%
+    \protected@edef\lx@tmp{#1}%
+    \ifcsname\pgfkeyscurrentname\endcsname
+      \expandafter\let\csname lx@opt@\pgfkeyscurrentname\endcsname\lx@tmp
+    \else
+      \ifx\lx@tmp\pgfkeysnovalue@text
+        \edef\lx@tmp{\pgfkeyscurrentname}%
+      \else
+        \edef\lx@tmp{\pgfkeyscurrentname={\unexpanded\expandafter{\lx@tmp}}}%
+      \fi
+      \edef\lx@tikz{\unexpanded\expandafter{\lx@tikz},\unexpanded\expandafter{\lx@tmp}}%
+    \fi},
+}
+\newcommand\luxset[1]{\pgfqkeys{/lux}{#1}}
+
+%--------------------------------------------------------------------------
+% Szene
+%--------------------------------------------------------------------------
+% \lx@defs sammelt die Befehle der Szene; jeder neue Befehl kennt alle
+% vorigen. Nach der Szene bleiben sie fuer \luxValue erhalten.
+\def\lx@defs{}
+\def\lx@spectra{}   % Spektren, Filter und Farben (Bibliothek color) gelten im ganzen Dokument
+\newif\iflx@ownpic
+\newif\iflx@inscene
+\newenvironment{luxscene}[1][]{%
+  \pgfqkeys{/lux}{#1}%
+  \edef\lx@tmp{[\unexpanded\expandafter{\lx@tikz}]}%
+  \ifpgfpicture\lx@ownpicfalse\expandafter\scope\lx@tmp
+  \else\lx@ownpictrue\expandafter\tikzpicture\lx@tmp\fi
+  \lx@inscenetrue
+  \gdef\lx@defs{}\global\let\lx@lastscene\lx@scene
+  \ifx\lx@axis\@empty\else\expandafter\luxAxis\lx@axis\fi
+  \ignorespaces
+}{%
+  \iflx@ownpic\endtikzpicture\else\endscope\fi}
+\def\lx@lastscene{}
+
+%--------------------------------------------------------------------------
+% Zeichenbefehle: \lx@do{<Lua-Befehl>}{<TeX-Name>}{<Optionen>}{<Lua-Argumente>}
+%--------------------------------------------------------------------------
+\def\lx@arg#1{[==[#1]==],}
+\def\lx@prefix{\jobname-lx}
+\def\lx@do#1#2#3#4{%
+  \begingroup
+    \hhgym@setlang
+    \protected@edef\lx@this{{'#1',%
+      [==[\ifcsname lx@opt@#2\endcsname\csname lx@opt@#2\endcsname,\fi#3]==],{#4}},}%
+    \protected@edef\lx@all{cmd='#1', version='\lx@version', libs='\lx@libs',
+      scene=[==[\lx@scene]==],
+      defs={\unexpanded\expandafter{\lx@spectra}\unexpanded\expandafter{\lx@defs}},
+      opts=[==[\ifcsname lx@opt@#2\endcsname\csname lx@opt@#2\endcsname,\fi#3]==],
+      args={#4}, lang='\hhgym@lg'%
+      \ifhhgym@bw, bw=true\fi
+      \ifhhgym@solutions, solutions=true\fi}%
+    \xdef\lx@defs{\unexpanded\expandafter{\lx@defs}\unexpanded\expandafter{\lx@this}}%
+    \edef\lx@hash{\hhgym@mdfive\lx@all}%
+    \hhgym@luacompute{hhgym-lux}{run}{\unexpanded\expandafter{\lx@all},}%
+      {\lx@hash}{\lx@prefix}{\iflx@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {hhgym-lux: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+% \lx@new{<TeX-Name>}{<Lua-Befehl>}{<Zahl der Argumente>}
+\def\lx@new#1#2#3{%
+  \ifcase#3
+    \expandafter\newcommand\csname#1\endcsname[1][]{\lx@do{#2}{#1}{##1}{}}%
+  \or
+    \expandafter\newcommand\csname#1\endcsname[2][]{\lx@do{#2}{#1}{##1}{\lx@arg{##2}}}%
+  \or
+    \expandafter\newcommand\csname#1\endcsname[3][]{\lx@do{#2}{#1}{##1}{\lx@arg{##2}\lx@arg{##3}}}%
+  \or
+    \expandafter\newcommand\csname#1\endcsname[4][]{\lx@do{#2}{#1}{##1}{\lx@arg{##2}\lx@arg{##3}\lx@arg{##4}}}%
+  \fi}
+% Dateien gehen mit ihrer Pruefsumme in die Angaben ein: neue Messwerte, neue Rechnung
+\def\lx@filehash{}
+\def\lx@addfile#1{\edef\lx@filehash{\lx@filehash\pdf@filemdfivesum{#1}}}
+\pgfkeys{/lux/files/.is family, /lux/files/.unknown/.code={},
+  /lux/files/.cd, file/.code={\lx@addfile{#1}}, detector/.code={\lx@addfile{#1}},
+  background/.code={\lx@addfile{#1}}, data/.code={\lx@addfile{#1}}}
+% wie \lx@new mit einem Argument, fuer Befehle mit dem Schluessel data
+\def\lx@newdata#1#2{%
+  \expandafter\newcommand\csname#1\endcsname[2][]{%
+    \begingroup
+      \def\lx@filehash{}\pgfqkeys{/lux/files}{##1}%
+      \edef\lx@tmp{\endgroup\noexpand\lx@do{#2}{#1}%
+        {\unexpanded{##1}\ifx\lx@filehash\@empty\else,filehash=\lx@filehash\fi}}%
+    \lx@tmp{\lx@arg{##2}}}}
+\lx@new{luxLens}{lens}{1}
+\lx@new{luxMirror}{mirror}{1}
+\lx@new{luxPrism}{prism}{1}
+\lx@new{luxPlate}{plate}{1}
+\lx@new{luxBall}{ball}{1}
+\lx@new{luxMedium}{medium}{1}
+\lx@new{luxInterface}{interface}{1}
+\lx@new{luxScreen}{screen}{1}
+\lx@new{luxAperture}{aperture}{1}
+\lx@new{luxAxis}{axis}{2}
+\lx@new{luxDim}{dim}{3}
+\lx@new{luxObject}{object}{1}
+\lx@new{luxImage}{image}{2}
+\lx@new{luxPreimage}{preimage}{2}
+\lx@new{luxRay}{ray}{0}
+\lx@new{luxBeam}{beam}{0}
+
+%--------------------------------------------------------------------------
+% Werte
+%--------------------------------------------------------------------------
+\def\lx@query#1#2{%
+  \hhgym@setlang
+  \begingroup
+    \protected@edef\lx@all{value({\unexpanded\expandafter{\lx@spectra}\unexpanded\expandafter{\lx@defs}},[==[\lx@lastscene]==],[==[#1]==],[==[#2]==],'\hhgym@lg','\lx@libs')}%
+    \edef\lx@all{\detokenize\expandafter{\lx@all}}%
+    \hhgym@luacall{hhgym-lux}{\lx@all}%
+  \endgroup}
+\def\lx@querycalc#1#2{%
+  \begingroup
+    \protected@edef\lx@all{calc([==[#1]==],[==[#2]==],'\lx@libs')}%
+    \edef\lx@all{\detokenize\expandafter{\lx@all}}%
+    \hhgym@luacall{hhgym-lux}{\lx@all}%
+  \endgroup}
+\def\lx@print#1{%
+  \def\luxtext##1{##1}%
+  \def\luxnum##1{\pgfmathprintnumber[fixed,precision=2,#1]{##1}}%
+  \hhgym@result}
+\def\lx@raw{\def\luxtext##1{##1}\def\luxnum##1{##1}\hhgym@result}
+\def\lx@store#1{%
+  \begingroup\def\luxtext##1{\unexpanded{##1}}\def\luxnum##1{##1}%
+  \edef\lx@tmp{\endgroup\def\noexpand#1{\hhgym@result}}\lx@tmp}
+% \luxValue[<pgf-Zahlformat>]{<Bauteil>}{<Groesse>}: letzte (oder laufende) Szene
+\newcommand\luxValue[3][]{\begingroup\lx@query{#2}{#3}\lx@print{#1}\endgroup}
+\newcommand\luxRawValue[2]{\begingroup\lx@query{#1}{#2}\lx@raw\endgroup}
+\newcommand\luxStore[3]{\lx@query{#2}{#3}\lx@store#1}
+% \luxCalc[<pgf-Zahlformat>]{<Groesse>}{<Optionen>}: Formeln ohne Szene
+\newcommand\luxCalc[3][]{\begingroup\lx@querycalc{#2}{#3}\lx@print{#1}\endgroup}
+\newcommand\luxRawCalc[2]{\begingroup\lx@querycalc{#1}{#2}\lx@raw\endgroup}
+\newcommand\luxStoreCalc[3]{\lx@querycalc{#2}{#3}\lx@store#1}
+% \luxDefineColor[vivid|cie]{<Wellenlaenge in nm>}{<Farbname>}
+\newcommand\luxDefineColor[3][vivid]{%
+  \hhgym@luacall{hhgym-lux}{rgb('\detokenize\expandafter{\expanded{#2}}','#1')}%
+  \begingroup\edef\lx@tmp{\endgroup\noexpand\definecolor{#3}{rgb}{\hhgym@result}}\lx@tmp}
+
+% Farbkarte (PNG aus Lua): Datei, linke untere Ecke, Breite, Hoehe im Koordinatensystem
+\newcommand\luxFieldImage[5]{%
+  \begin{pgfscope}
+    \pgfpointxy{1}{0}\pgf@xa=\pgf@x\pgf@ya=\pgf@y
+    \pgfpointxy{0}{1}\pgf@xb=\pgf@x\pgf@yb=\pgf@y
+    \pgftransformshift{\pgfpointxy{#2}{#3}}%
+    \pgftransformcm{\strip@pt\pgf@xa}{\strip@pt\pgf@ya}%
+                   {\strip@pt\pgf@xb}{\strip@pt\pgf@yb}{\pgfpointorigin}%
+    \pgftext[left,bottom]{\includegraphics[interpolate=true,width=#4pt,height=#5pt]{#1}}%
+  \end{pgfscope}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzluxlibrary[1]{%
+  \edef\lx@tmp{#1}%
+  \@for\lx@lib:=\lx@tmp\do{%
+    \edef\lx@lib{\expandafter\lx@trim\lx@lib\@nil}%
+    \ifx\lx@lib\@empty\else
+      \@ifundefined{lx@lib@\lx@lib @loaded}{%
+        \expandafter\gdef\csname lx@lib@\lx@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{hhgymluxlibrary\lx@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzluxlibrary
+\def\lx@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\lx@liblist\@empty\else
+  \expandafter\usetikzluxlibrary\expandafter{\lx@liblist}
+\fi
+
+\endinput

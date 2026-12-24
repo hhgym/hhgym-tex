@@ -1,0 +1,57 @@
+%% hhgymfieldlineslibrarymatter.code.tex -- Bibliothek matter von hhgym-fieldlines
+%% Materie im Feld: Dielektrika, Eisenkerne und Abschirmungen, Leiter
+%% beliebiger Form, Faradayscher Kaefig, Blech mit Elektroden. Alles im ebenen
+%% Problem (geometry=planar, wird automatisch gesetzt).
+%% Rechnung: hhgym-fieldlines-planar.lua (Randelemente)
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\tikzset{
+  fl dielectric/.style={fill=cyan!18,draw=cyan!50!black,line width=0.6pt},
+  fl ferromagnet/.style={fill=gray!35,draw=gray!50!black,line width=0.6pt},
+  fl conductor body/.style={fill=orange!45!gray!45,draw=black!75,line width=0.7pt},
+  fl sheet/.style={fill=yellow!12,draw=black!70,line width=0.8pt},
+}
+\pgfkeys{
+  /fieldlines/epsilon/.code={\pgfmathsetmacro\fl@eps{#1}},
+  /fieldlines/mu/.code={\pgfmathsetmacro\fl@eps{#1}},
+  /fieldlines/potential/.code={\def\fl@bmode{potential}\pgfmathsetmacro\fl@U{#1}},
+  /fieldlines/group/.code={\edef\fl@bextra{\fl@bextra,group='#1'}},
+}
+% Zustand eines Leiters in Koerperbefehlen (sonst fuer \conductingsphere)
+\def\fl@condkeys{total charge/.code={\def\fl@bmode{charged}\pgfmathsetmacro\fl@Q{##1}},
+  grounded/.code={\def\fl@bmode{grounded}},neutral/.code={\def\fl@bmode{neutral}}}
+\newcommand\fl@dielectric[1][]{\fl@body{E}{interface}{4}{}{#1}}
+\newcommand\fl@ferromagnet[1][]{\fl@body{B}{interface}{500}{}{#1}}
+\newcommand\fl@conductorcmd[1][]{%
+  \edef\fl@tmp{\unexpanded{\fl@body{E}{neutral}{1}}{\unexpanded\expandafter{\fl@condkeys}}}%
+  \fl@tmp{#1}}
+\newcommand\fl@csheet[1][]{\fl@body{E}{sheet}{1}{shape=rectangle,width=6,height=3}{#1}}
+% Kaefig aus count Staeben auf einem Kreis, leitend verbunden
+\newcount\fl@cagecount
+\newcommand\fl@cage[1][]{\fl@cage@i{#1}}
+\def\fl@cage@i#1(#2){\begingroup
+  \global\advance\fl@cagecount\@ne
+  \def\fl@lcount{12}\def\fl@r{1.5}\def\fl@wr{0.08}\def\fl@cang{0}\def\fl@style{}%
+  \def\fl@bmode{neutral}\def\fl@U{0}\def\fl@Q{0}\let\fl@name\@empty
+  \edef\fl@tmp{\noexpand\pgfqkeys{/fieldlines}{\unexpanded\expandafter{\fl@condkeys},
+    angle/.code={\noexpand\pgfmathsetmacro\noexpand\fl@cang{\unexpanded{##1}}},\unexpanded{#1}}}\fl@tmp
+  \fl@coordto{#2}\fl@cx\fl@cy\fl@cz
+  \pgfmathtruncatemacro\fl@cagen{\fl@lcount}%
+  \edef\fl@cagekeys{radius=\fl@wr,group=cage\the\fl@cagecount,name=\fl@name,\unexpanded\expandafter{\fl@style}}%
+  \let\fl@cagemode\fl@bmode\let\fl@cageU\fl@U\let\fl@cageQ\fl@Q
+  \count@=0
+  \loop\ifnum\count@<\fl@cagen\relax
+    \pgfmathsetmacro\fl@bx{\fl@cx+\fl@r*cos(\fl@cang+360*\the\count@/\fl@cagen)}%
+    \pgfmathsetmacro\fl@by{\fl@cy+\fl@r*sin(\fl@cang+360*\the\count@/\fl@cagen)}%
+    \edef\fl@tmp{\noexpand\fl@body{E}{\fl@cagemode}{1}{}{%
+      \unexpanded\expandafter{\fl@cagekeys},fl cage state={\fl@cageU}{\fl@cageQ}}(\fl@bx,\fl@by)}%
+    \fl@tmp
+    \advance\count@\@ne
+  \repeat
+  \endgroup\ignorespaces}
+\pgfkeys{/fieldlines/fl cage state/.code 2 args={\def\fl@U{#1}\def\fl@Q{#2}}}
+\fl@libcmd\dielectric\fl@dielectric
+\fl@libcmd\ferromagnet\fl@ferromagnet
+\fl@libcmd\conductor\fl@conductorcmd
+\fl@libcmd\faradaycage\fl@cage
+\fl@libcmd\conductingsheet\fl@csheet
+\endinput

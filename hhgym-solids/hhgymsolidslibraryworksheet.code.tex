@@ -1,0 +1,65 @@
+%% hhgymsolidslibraryworksheet.code.tex -- Bibliothek worksheet von hhgym-solids
+%% Ansichten, Bauplaene von Wuerfelgebaeuden, Wuerfelnetz-Raetsel. Was zur Loesung
+%% gehoert, erscheint mit \hhgymset{solutions}. Dazu im Kern: Schluessel solution
+%% und task only an jedem Objekt, Karopapier (grid paper), projection=oblique.
+%% Rechnung: hhgym-solids-worksheet.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{amssymb}
+\usetikzsolidslibrary{polyhedra}
+\directlua{tsolids.uselib('worksheet')}
+\tikzset{
+  solid cube net/.style={draw, line width=0.5pt, fill=solidcolor!15!white},
+  solid net dice/.style={font=\footnotesize},
+  solid net blank/.style={font=\footnotesize},
+  solid task label/.style={anchor=north east, inner sep=0pt, font=\footnotesize},
+  solid solution mark/.style={anchor=north east, inner sep=0pt, text=red!80!black},
+  solid plan cell/.style={draw, line width=0.4pt},
+  solid plan number/.style={font=\small},
+  solid plan solution/.style={font=\small, text=red!80!black},
+  solid view label/.style={font=\footnotesize},
+}
+\def\tsolids@lualib#1{\begingroup\hhgym@setlang
+  \directlua{tsolids.lang='\hhgym@lg' tex.sprint(#1)}\endgroup}
+\newcommand\solidCubeNet[2][]{\tsolids@lualib{tsolids.cubenet([==[#2]==],[==[\detokenize{#1}]==],\tsolids@env)}}
+\newcommand\solidNetPuzzle[1][]{\tsolids@lualib{tsolids.netpuzzle([==[\detokenize{#1}]==],\tsolids@env)}}
+\newcommand\solidPlan[2][]{\tsolids@lualib{tsolids.plan([==[\detokenize{#2}]==],[==[\detokenize{#1}]==],\tsolids@env)}}
+% \solidViews[views={front,left,top}, scale=, grid=, empty, labels, style={..}]{<Koerper>}
+\pgfkeys{/tsolids/views/.cd,
+  views/.store in=\tsolids@vw@views, scale/.store in=\tsolids@vw@scale,
+  grid/.store in=\tsolids@vw@grid, columns/.store in=\tsolids@vw@cols,
+  hidden edges/.store in=\tsolids@vw@hidden, solid/.store in=\tsolids@vw@solid,
+  empty/.is if=tsolids@vw@empty, labels/.is if=tsolids@vw@labels}
+\newif\iftsolids@vw@empty
+\newif\iftsolids@vw@labels
+\newcount\tsolids@vw@n
+\newcommand\solidViews[2][]{%
+  \begingroup
+    \def\tsolids@vw@views{front,left,top}\def\tsolids@vw@scale{0.5}\def\tsolids@vw@grid{1}%
+    \def\tsolids@vw@cols{2}\def\tsolids@vw@hidden{densely dashed}\def\tsolids@vw@solid{mode=flat}%
+    \tsolids@vw@emptyfalse\tsolids@vw@labelstrue
+    \pgfqkeys{/tsolids/views}{#1}%
+    \iftsolids@vw@empty\ifhhgym@solutions\tsolids@vw@emptyfalse\fi\fi
+    \hhgym@setlang
+    \def\tsolids@vw@body{}\tsolids@vw@n=0
+    \@for\tsolids@vw@v:=\tsolids@vw@views\do{%
+      \advance\tsolids@vw@n1
+      \ifnum\tsolids@vw@n>1
+        \ifnum\numexpr\tsolids@vw@n-1-(\tsolids@vw@n-1)/\tsolids@vw@cols*\tsolids@vw@cols\relax=0
+          \g@addto@macro\tsolids@vw@body{\\[4pt]}\else
+          \ifnum\tsolids@vw@cols=2 \ifodd\tsolids@vw@n\g@addto@macro\tsolids@vw@body{\\[4pt]}\else\g@addto@macro\tsolids@vw@body{&}\fi
+          \else\g@addto@macro\tsolids@vw@body{&}\fi\fi\fi
+      \edef\tsolids@tmp{\noexpand\g@addto@macro\noexpand\tsolids@vw@body{\noexpand\tsolids@oneview{\tsolids@vw@v}{#2}}}\tsolids@tmp}%
+    \edef\tsolids@tmp{\noexpand\begin{tabular}{@{}*{\tsolids@vw@cols}{c}@{}}}%
+    \tsolids@tmp\tsolids@vw@body\end{tabular}%
+  \endgroup}
+\def\tsolids@oneview#1#2{%
+  \begin{tabular}[b]{@{}c@{}}%
+  \edef\tsolids@tmp{\noexpand\begin{solidscene}[view=#1,light=none,margin=0,scale=\tsolids@vw@scale,
+    window={\directlua{tex.sprint(tsolids.viewwindow([==[#2]==],'#1',\tsolids@vw@grid))}},
+    grid paper=\tsolids@vw@grid*\tsolids@vw@scale,hidden edges=\tsolids@vw@hidden]}\tsolids@tmp
+    \iftsolids@vw@empty\else
+      \edef\tsolids@tmp{\noexpand\solid[of=#2,fill=white,opacity=0.01,edge width=0.8,\tsolids@vw@solid]{copy}}\tsolids@tmp\fi
+  \end{solidscene}%
+  \iftsolids@vw@labels\\{\footnotesize\directlua{tex.sprint(tsolids.viewname('#1','\hhgym@lg'))}}\fi
+  \end{tabular}}
+\endinput

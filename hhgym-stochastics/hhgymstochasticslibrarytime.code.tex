@@ -1,0 +1,54 @@
+%% hhgymstochasticslibrarytime.code.tex -- Bibliothek time von hhgym-stochastics
+%% Zufallsprozesse in stetiger Zeit: Poisson-Prozess, Warteschlange, Brownsche Bewegung.
+%% Rechnung in hhgym-base-timeprocess.lua, Ausgabe in hhgym-stochastics-time.lua.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\usetikzstochasticslibrary{inference}
+\makeatletter
+
+%--------------------------------------------------------------------------
+% Stile
+%--------------------------------------------------------------------------
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  stoch time path/.style={line width=0.8pt, line join=round},
+  stoch time mean/.style={draw=black!75, line width=0.8pt, dashed},
+  stoch time band/.style={draw=none, fill opacity=0.2},
+  stoch time guide/.style={draw=black!60, line width=0.6pt, densely dotted},
+  stoch time number/.style={right, inner sep=2pt, font=\footnotesize, black},
+  stoch time line/.style={draw=black!60, line width=0.5pt},
+  stoch time event/.style={line width=1pt},
+  stoch time hit/.style={},
+  stoch queue state/.style={circle, draw=black!75, line width=0.6pt, minimum size=8mm, inner sep=1pt, fill=stoch1!12},
+  stoch queue dots/.style={minimum size=8mm, inner sep=1pt},
+  stoch queue arrow/.style={-{Stealth[length=5pt]}, line width=0.6pt},
+}
+
+%--------------------------------------------------------------------------
+% Bilder und Tabellen
+%--------------------------------------------------------------------------
+\def\stoch@timedraw#1#2#3{%
+  \begingroup
+    \stoch@prepare{#2}{#3}%
+    \protected@edef\stoch@all{cmd='#1',version='\stoch@version',\stoch@fields}%
+  \expandafter\endgroup\expandafter\stoch@timecompute\expandafter{\stoch@all}}
+\def\stoch@timecompute#1{%
+  \begingroup
+    \def\stoch@module{hhgym-stochastics-time}\def\stoch@prefix{\jobname-stochtime}%
+    \stoch@compute{#1}\endgroup}
+\newcommand\stochPoissonProcess[1][]{\stoch@picture{\stoch@timedraw{poisson}{PoissonProcess}{#1}}}
+\newcommand\stochQueue[1][]{\stoch@picture{\stoch@timedraw{queue}{Queue}{#1}}}
+\newcommand\stochBrownian[1][]{\stoch@picture{\stoch@timedraw{brownian}{Brownian}{#1}}}
+
+%--------------------------------------------------------------------------
+% Text
+%--------------------------------------------------------------------------
+\def\stoch@timeask#1#2#3#4{%
+  \begingroup\def\stoch@textmodule{hhgym-stochastics-time}%
+  \stoch@ask{#1}{#2}{#3}{#4}\endgroup}
+\newcommand\stochTimeValue[2][]{\begingroup
+  \stoch@timeask{value}{TimeValue}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochTimeFormula[2][]{\begingroup
+  \stoch@timeask{formula}{TimeFormula}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochStoreTime[3][]{%
+  \stoch@timeask{value}{TimeValue}{#1}{raw=true,expr=[==[#3]==]}\let#2\hhgym@result}
+\endinput

@@ -1,4 +1,4 @@
--- hhgym-base.lua -- Grundfunktionen der tikz-hhgym-Pakete: Optionen, Zahlen, Ausgabe
+-- hhgym-base.lua -- Grundfunktionen der hhgym-tex-Pakete: Optionen, Zahlen, Ausgabe
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 --   local K = require('hhgym-base')

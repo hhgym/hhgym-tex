@@ -1,0 +1,419 @@
+% Abschnitte zu den Bibliotheken fit, compare und time, eingelesen von hhgym-stochastics-doc-body.tex
+%======================================================================
+\section{\de{Verteilungen an Daten anpassen}\en{Fitting distributions to data}: \texttt{fit}}\label{sec:fit}
+\begin{tkzltxexample}[]
+\usepackage[fit]{hhgym-stochastics}
+\end{tkzltxexample}
+\de{Die Bibliothek \texttt{fit} lädt \texttt{data} mit. Sie schätzt die Parameter einer Verteilung aus einem Datensatz, legt
+die Kurve über das Histogramm und prüft mit Q-Q-Diagramm, $\chi^2$-Test und Kolmogorow-Smirnow-Test, wie gut sie passt.}
+\en{The library \texttt{fit} also loads \texttt{data}. It estimates the parameters of a distribution from a data set, draws
+the curve over the histogram and checks the fit with a Q--Q plot, the $\chi^2$ test and the Kolmogorov--Smirnov test.}
+
+\de{Alle Befehle dieses Abschnitts kennen die folgenden Optionen. Mehrere Verteilungen werden durch Kommas getrennt.}
+\en{All commands of this section know the following options. Several distributions are separated by commas.}
+\begin{hhgymTable}
+\OptHead
+\TOline{data}{\de{letzter}\en{last}}{\de{Datensatz aus \texttt{\textbackslash stochData}, auch aus einer CSV-Datei}\en{data set of \texttt{\textbackslash stochData}, also from a CSV file}}
+\TOline{fit}{normal}{\de{Verteilungen}\en{distributions}, \texttt{\{normal,gamma\}}}
+\TOline{fit}{---}{\de{mit festen Parametern}\en{with fixed parameters}, \texttt{\{normal=\{mu=3,sigma=2\}\}}, \texttt{\{binomial=\{n=10\}\}}}
+\TOline{method}{likelihood}{\de{größte Wahrscheinlichkeit der Daten oder \texttt{moments}: Mittelwert und Varianz}\en{maximum likelihood or \texttt{moments}: mean and variance}}
+\TOline{classes}{\de{automatisch}\en{automatic}}{\de{Klassen für Histogramm und $\chi^2$-Test}\en{classes for histogram and $\chi^2$ test}}
+\TOline{least}{5}{\de{kleinste erwartete Häufigkeit im $\chi^2$-Test, kleinere Klassen werden zusammengefasst}\en{least expected frequency in the $\chi^2$ test, smaller classes are merged}}
+\end{hhgymTable}
+\de{Möglich sind \texttt{normal}, \texttt{exponential}, \texttt{gamma}, \texttt{weibull}, \texttt{lognormal},
+\texttt{logistic}, \texttt{laplace}, \texttt{gumbel}, \texttt{cauchy}, \texttt{rayleigh}, \texttt{maxwell}, \texttt{pareto},
+\texttt{beta} und \texttt{continuous uniform}, für Anzahlen \texttt{poisson}, \texttt{binomial} (mit \texttt{n}),
+\texttt{geometric}, \texttt{bernoulli} und \texttt{uniform}.}
+\en{The names are \texttt{normal}, \texttt{exponential}, \texttt{gamma}, \texttt{weibull}, \texttt{lognormal},
+\texttt{logistic}, \texttt{laplace}, \texttt{gumbel}, \texttt{cauchy}, \texttt{rayleigh}, \texttt{maxwell}, \texttt{pareto},
+\texttt{beta} and \texttt{continuous uniform}, for counts \texttt{poisson}, \texttt{binomial} (with \texttt{n}),
+\texttt{geometric}, \texttt{bernoulli} and \texttt{uniform}.}
+
+\de{Das Beispiel enthält 30 Lebensdauern in Jahren und die Zahl der Anrufe in 100 Minuten:}
+\en{The example contains 30 lifetimes in years and the number of calls in 100 minutes:}
+\begin{tkzltxexample}[]
+\stochData{L}{2.1,0.7,3.9,1.2,5.6,2.8,1.9,4.4,0.9,3.1,2.5,7.8,1.6,3.5,2.2,
+  4.9,1.1,6.3,2.9,3.3,1.4,2.0,5.1,3.7,0.5,2.6,8.9,1.8,4.1,3.0}
+\stochData{T}{counts={0=9,1=21,2=29,3=18,4=14,5=6,6=2,8=1}}
+\end{tkzltxexample}
+\stochData{L}{2.1,0.7,3.9,1.2,5.6,2.8,1.9,4.4,0.9,3.1,2.5,7.8,1.6,3.5,2.2,4.9,1.1,6.3,2.9,3.3,1.4,2.0,5.1,3.7,0.5,2.6,8.9,1.8,4.1,3.0}%
+\stochData{T}{counts={0=9,1=21,2=29,3=18,4=14,5=6,6=2,8=1}}
+
+\subsection{\de{Bilder}\en{Pictures}}
+\begin{NewMacroBox}{stochFitPlot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet das Histogramm der Daten und darüber die angepassten Verteilungen.}
+\en{Draws the histogram of the data and the fitted distributions on top.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{density}{\de{\texttt{relative}, \texttt{absolute}: Häufigkeiten; \texttt{cumulative}: Summenkurve}\en{\texttt{relative}, \texttt{absolute}: frequencies; \texttt{cumulative}: cumulative curve}}
+\TOline{legend}{true}{\de{Legende}\en{legend}}
+\TOline{colors}{---}{\de{Farben}\en{colours}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochFitPlot[data=L, fit={normal,gamma}, classes=8, width=8cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochFitPlot[data=T, fit=poisson, width=7.5cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochFitPlot[data=L, fit={normal,gamma}, show=cumulative, width=8cm]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochQQPlot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet zu jedem Wert das Quantil, das nach der Verteilung zu erwarten wäre. Passt die Verteilung, liegen
+die Punkte nahe an der Geraden. Punkte außerhalb des Bandes sind auffällig.}
+\en{Draws for every value the quantile that the distribution would predict. If the distribution fits, the points are close to
+the line. Points outside the band are conspicuous.}
+\begin{hhgymTable}
+\OptHead
+\TOline{band}{---}{\de{Wahrscheinlichkeit, mit der ein einzelner Punkt im Band liegt}\en{probability of a single point being inside the band}, \texttt{0.95}}
+\TOline{style}{qq}{\de{\texttt{pp}: Wahrscheinlichkeiten statt Quantile}\en{\texttt{pp}: probabilities instead of quantiles}}
+\TOline{line}{true}{\de{Gerade}\en{line}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochQQPlot[data=L, fit=normal, band=0.95, width=6cm]
+\stochQQPlot[data=L, fit=gamma, band=0.95, width=6cm]
+\end{tkzexample}
+
+\subsection{\de{Tabellen}\en{Tables}}
+\begin{NewMacroBox}{stochFitTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Vergleicht die angepassten Verteilungen oder zeigt die Klassen des $\chi^2$-Tests.}
+\en{Compares the fitted distributions or shows the classes of the $\chi^2$ test.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{---}{\de{Spalten aus}\en{columns out of} \texttt{parameters}, \texttt{loglik}, \texttt{aic}, \texttt{bic}, \texttt{D}, \texttt{p D}, \texttt{chi}, \texttt{df}, \texttt{p}, \texttt{mean}, \texttt{sd}}
+\TOline{show}{---}{\de{\texttt{classes}: beobachtete und erwartete Häufigkeiten}\en{\texttt{classes}: observed and expected frequencies}}
+\TOline{gaps}{---}{\de{Lücken für Aufgaben}\en{gaps for exercises}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochFitTable[data=L, fit={normal,gamma,weibull,exponential},
+  show={parameters,aic,D}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochFitTable[data=T, fit=poisson, show=classes]
+\end{tkzexample}
+
+\subsection{\de{Werte im Text}\en{Values in the text}}
+\begin{NewMacroBox}{stochFitValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt einen Wert der Anpassung aus: einen Parameter wie \texttt{mu} oder \texttt{lambda}, \texttt{parameters}, eine Spalte
+der Tabelle, \texttt{P(X<=5)} oder \texttt{quantile 0.9}.}
+\en{Prints a value of the fit: a parameter such as \texttt{mu} or \texttt{lambda}, \texttt{parameters}, a column of the table,
+\texttt{P(X<=5)} or \texttt{quantile 0.9}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochFitValue[data=L, fit=gamma]{parameters}$ \qquad
+$\stochFitValue[data=L, fit=gamma]{P(X<=5)}$
+\end{tkzexample}
+\begin{NewMacroBox}{stochFitFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt die Rechnung dazu aus.}
+\en{Writes out the calculation.}
+\begin{hhgymTable}
+\OptHead
+\TOline{terms}{3}{\de{ausgeschriebene Summanden}\en{number of summands written out}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochFitFormula[data=T, fit=poisson]{lambda}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochFitFormula[data=T, fit=poisson]{chi}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochFitFormula[data=T, fit=poisson]{df}$ \qquad
+$\stochFitFormula[data=T, fit=poisson]{p}$
+\end{tkzexample}
+\begin{NewMacroBox}{stochStoreFit}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Größe}\en{quantity}}}
+\de{Speichert den ungerundeten Wert in einem Makro.}
+\en{Stores the unrounded value in a macro.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochStoreFit[data=L, fit=gamma]{\q}{quantile 0.9}
+\pgfmathprintnumber[fixed, precision=2]{\q}
+\end{tkzexample}
+\begin{NewMacroBox}{stochFitVariable}{\oarg{\de{Optionen}\en{options}}\marg{X}}
+\de{Macht aus der angepassten Verteilung eine Zufallsgröße für alle Befehle aus Abschnitt~\ref{sec:distributions}.}
+\en{Turns the fitted distribution into a random variable for all commands of section~\ref{sec:distributions}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochFitVariable[data=L, fit=gamma]{X}
+\stochPlot[variable=X, mark={>6}, width=6cm, height=4cm]
+$\stochValue{P(X>6)}$
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Stichproben vergleichen}\en{Comparing samples}: \texttt{compare}}\label{sec:compare}
+\begin{tkzltxexample}[]
+\usepackage[compare]{hhgym-stochastics}
+\end{tkzltxexample}
+\de{Die Bibliothek \texttt{compare} lädt \texttt{data} mit. Sie vergleicht zwei oder mehr Stichproben mit den üblichen Tests.}
+\en{The library \texttt{compare} also loads \texttt{data}. It compares two or more samples with the usual tests.}
+
+\subsection{\de{Tests und Angaben}\en{Tests and data}}
+\begin{hhgymTable}
+\OptHead
+\TOline{data}{---}{\de{Datensätze}\en{data sets}, \texttt{\{A,B\}}}
+\TOline{samples}{---}{\de{oder die Werte selbst}\en{or the values themselves}, \texttt{\{\{3,5,4\},\{6,5,7\}\}}}
+\TOline{n, mean, sd}{---}{\de{oder nur Kennzahlen}\en{or only the measures}, \texttt{n=\{40,50\}, mean=\{5.2,4.8\}, sd=\{1,1.2\}}}
+\TOline{n, k}{---}{\de{Treffer für den Vergleich zweier Anteile}\en{successes for the comparison of two proportions}}
+\TOline{test}{welch}{\de{Test aus der folgenden Tabelle; bei mehr als zwei Stichproben \texttt{anova}}\en{test from the following table; \texttt{anova} for more than two samples}}
+\TOline{side}{two}{\texttt{left}, \texttt{right}, \texttt{two}}
+\TOline{alpha}{0.05}{\de{Signifikanzniveau}\en{significance level}}
+\TOline{difference}{0}{\de{Unterschied unter $H_0$}\en{difference under $H_0$}}
+\TOline{sigma}{---}{\de{bekannte Standardabweichungen für \texttt{z}}\en{known standard deviations for \texttt{z}}, \texttt{\{1,1.2\}}}
+\TOline{method}{---}{\de{Rangtests: \texttt{exact} oder \texttt{normal}}\en{rank tests: \texttt{exact} or \texttt{normal}}}
+\TOline{names}{---}{\de{Beschriftung der Stichproben}\en{labels of the samples}}
+\end{hhgymTable}
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+\texttt{t}, \texttt{welch} & \de{Mittelwerte, gleiche oder beliebige Varianzen}\en{means, equal or arbitrary variances}\\
+\texttt{z} & \de{Mittelwerte, Standardabweichungen bekannt}\en{means, standard deviations known}\\
+\texttt{paired} & \de{Mittelwert der Differenzen verbundener Werte}\en{mean of the differences of paired values}\\
+\texttt{variance} & \de{F-Test, Varianzen}\en{F test, variances}\\
+\texttt{proportions} & \de{zwei Anteile}\en{two proportions}\\
+\texttt{correlation} & \de{Korrelation verbundener Werte}\en{correlation of paired values}\\
+\texttt{sign}, \texttt{wilcoxon} & \de{verbundene Werte ohne Normalverteilung}\en{paired values without normal distribution}\\
+\texttt{mannwhitney} & \de{zwei Stichproben ohne Normalverteilung (U-Test)}\en{two samples without normal distribution (U test)}\\
+\texttt{anova} & \de{Mittelwerte mehrerer Gruppen (Varianzanalyse)}\en{means of several groups (analysis of variance)}\\
+\texttt{kruskal} & \de{mehrere Gruppen ohne Normalverteilung (Kruskal-Wallis)}\en{several groups without normal distribution (Kruskal--Wallis)}\\
+\bottomrule\end{tabular}\end{center}
+\de{Die Beispiele benutzen drei Gruppen und einen Vergleich vorher/nachher:}
+\en{The examples use three groups and a comparison before/after:}
+\begin{tkzltxexample}[]
+\stochData{A}{12,15,11,18,14,16,13,17}  \stochData{B}{10,13,9,14,12,11,15}
+\stochData{C}{14,19,17,20,16,18}
+\stochData{V}{72,68,75,80,66,71,77,69}  \stochData{N}{70,65,76,74,66,68,72,64}
+\end{tkzltxexample}
+\stochData{A}{12,15,11,18,14,16,13,17}\stochData{B}{10,13,9,14,12,11,15}\stochData{C}{14,19,17,20,16,18}%
+\stochData{V}{72,68,75,80,66,71,77,69}\stochData{N}{70,65,76,74,66,68,72,64}
+
+\subsection{\de{Bilder}\en{Pictures}}
+\begin{NewMacroBox}{stochCompareTest}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Verteilung der Testgröße unter $H_0$ mit dem Ablehnungsbereich und dem beobachteten Wert. Die
+Optionen für das Aussehen sind die von \texttt{\textbackslash stochTest}.}
+\en{Draws the distribution of the test statistic under $H_0$ with the critical region and the observed value. The options
+for the appearance are those of \texttt{\textbackslash stochTest}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochCompareTest[data={A,B}, test=t, width=9cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochCompareTest[data={A,B}, test=mannwhitney, width=9cm]
+\end{tkzexample}
+\begin{NewMacroBox}{stochComparePlot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Mittelwerte mit ihren Konfidenzintervallen.}
+\en{Draws the means with their confidence intervals.}
+\begin{hhgymTable}
+\OptHead
+\TOline{level}{0.95}{\de{Vertrauensniveau}\en{confidence level}}
+\TOline{points}{true}{\de{einzelne Werte}\en{single values}}
+\TOline{grand}{false}{\de{Gesamtmittelwert}\en{grand mean}}
+\TOline{connect}{false}{\de{Mittelwerte verbinden}\en{connect the means}}
+\TOline{numbers}{true}{\de{Mittelwerte anschreiben}\en{print the means}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochComparePlot[data={A,B,C}, grand, width=8cm]
+\end{tkzexample}
+
+\subsection{\de{Tabellen}\en{Tables}}
+\begin{NewMacroBox}{stochCompareTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Rechentabelle zum Test: Varianzanalyse, Ränge, Differenzen oder Kennzahlen.}
+\en{Draws the table belonging to the test: analysis of variance, ranks, differences or measures.}
+\begin{hhgymTable}
+\OptHead
+\TOline{gaps}{---}{\de{Lücken für Aufgaben}\en{gaps for exercises}}
+\TOline{orientation}{---}{\de{\texttt{vertical}: Stichproben als Spalten}\en{\texttt{vertical}: samples as columns}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochCompareTable[data={A,B,C}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochCompareTable[data={A,B}, test=mannwhitney]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochCompareTable[data={V,N}, test=wilcoxon]
+\end{tkzexample}
+
+\subsection{\de{Werte und Rechnungen im Text}\en{Values and calculations in the text}}
+\begin{NewMacroBox}{stochCompareValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt \texttt{hypotheses}, \texttt{statistic}, \texttt{p-value}, \texttt{df}, \texttt{region}, \texttt{decision}, \texttt{interval}
+(Konfidenzintervall des Unterschieds), \texttt{d} (Effektstärke), \texttt{eta} oder weitere Zwischenwerte aus.}
+\en{Prints \texttt{hypotheses}, \texttt{statistic}, \texttt{p-value}, \texttt{df}, \texttt{region}, \texttt{decision}, \texttt{interval}
+(confidence interval of the difference), \texttt{d} (effect size), \texttt{eta} or further intermediate values.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$K=\stochCompareValue[data={A,B}, test=t]{region}$:
+\stochCompareValue[data={A,B}, test=t]{decision}
+\end{tkzexample}
+\begin{NewMacroBox}{stochCompareFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt die Rechnung aus, zusätzlich auch \texttt{pooled} (gemeinsame Varianz).}
+\en{Writes out the calculation, additionally \texttt{pooled} (pooled variance).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochCompareFormula[data={A,B}, test=t]{hypotheses}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCompareFormula[data={A,B}, test=t]{pooled}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCompareFormula[data={A,B}, test=t]{statistic}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCompareFormula[data={V,N}, test=sign, side=right]{p-value}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCompareFormula[k={45,30}, n={100,100}, test=proportions]{statistic}$
+\end{tkzexample}
+\begin{NewMacroBox}{stochStoreCompare}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Größe}\en{quantity}}}
+\de{Speichert den ungerundeten Wert in einem Makro.}
+\en{Stores the unrounded value in a macro.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochStoreCompare[data={A,B,C}]{\pw}{p-value}
+\pgfmathprintnumber[fixed, precision=4]{\pw}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Zufallsprozesse in der Zeit}\en{Random processes in time}: \texttt{time}}\label{sec:time}
+\begin{tkzltxexample}[]
+\usepackage[time]{hhgym-stochastics}
+\end{tkzltxexample}
+\de{Die Bibliothek \texttt{time} lädt \texttt{inference} mit. Sie zeichnet und berechnet Vorgänge, die zu beliebigen Zeiten
+stattfinden: zufällige Ereignisse (Poisson-Prozess), Warteschlangen und die Brownsche Bewegung. Prozesse in Schritten
+behandelt \texttt{processes}. Alle Bilder sind mit \texttt{seed} wiederholbar.}
+\en{The library \texttt{time} also loads \texttt{inference}. It draws and computes processes in continuous time: random events
+(Poisson process), queues and Brownian motion. Processes in steps are covered by \texttt{processes}. All pictures can be
+reproduced with \texttt{seed}.}
+
+\subsection{\de{Poisson-Prozess}\en{Poisson process}}
+\begin{NewMacroBox}{stochPoissonProcess}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Zahl $N(t)$ der Ereignisse bis zur Zeit $t$.}
+\en{Draws the number $N(t)$ of events up to time $t$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rate}{1}{\de{mittlere Zahl der Ereignisse je Zeiteinheit}\en{mean number of events per unit of time}}
+\TOline{time}{10}{\de{Dauer}\en{duration}}
+\TOline{runs}{1}{\de{Anzahl der Durchläufe}\en{number of runs}}
+\TOline{show}{path}{\de{\texttt{points}: Ereignisse auf Zeitachsen}\en{\texttt{points}: events on time axes}}
+\TOline{mean}{false}{\de{Erwartungswert}\en{expected value}}
+\TOline{level}{---}{\de{Band, in dem $N(t)$ mit dieser Wahrscheinlichkeit liegt}\en{band that contains $N(t)$ with this probability}}
+\TOline{events}{---}{\de{eigene Zeitpunkte}\en{given times}, \texttt{\{0.4,1.1,2.7\}}}
+\TOline{numbers}{false}{\de{bei \texttt{points}: Anzahl}\en{with \texttt{points}: number of events}}
+\TOline{seed}{1}{\de{Startwert}\en{seed}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochPoissonProcess[rate=2, time=8, runs=3, mean, level=0.95, width=8cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochPoissonProcess[rate=1.5, runs=4, show=points, numbers, width=9cm]
+\end{tkzexample}
+
+\subsection{\de{Warteschlangen}\en{Queues}}
+\begin{NewMacroBox}{stochQueue}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Zahl $N(t)$ der Kunden im System. Ankünfte und Bedienungen sind zufällig mit festen mittleren Raten.}
+\en{Draws the number $N(t)$ of customers in the system. Arrivals and services are random with fixed mean rates.}
+\begin{hhgymTable}
+\OptHead
+\TOline{arrival}{---}{\de{Ankunftsrate $\lambda$}\en{arrival rate $\lambda$}}
+\TOline{service}{---}{\de{Bedienrate $\mu$ eines Schalters}\en{service rate $\mu$ of one server}}
+\TOline{servers}{1}{\de{Anzahl $c$ der Schalter}\en{number $c$ of servers}}
+\TOline{capacity}{---}{\de{größte Kundenzahl $K$; weitere Kunden gehen}\en{largest number $K$ of customers; others leave}}
+\TOline{show}{path}{\de{\texttt{distribution}: Wahrscheinlichkeiten $p_n$ auf lange Sicht; \texttt{states}: Zustände mit Raten}\en{\texttt{distribution}: long-run probabilities $p_n$; \texttt{states}: states with rates}}
+\TOline{mean}{false}{\de{mittlere Kundenzahl $L$}\en{mean number $L$ of customers}}
+\TOline{time, runs, seed}{10, 1, 1}{\de{wie oben}\en{as above}}
+\TOline{start}{0}{\de{Kunden am Anfang}\en{customers at the beginning}}
+\TOline{customers}{---}{\de{\texttt{states}: letzter gezeichneter Zustand}\en{\texttt{states}: last state drawn}}
+\TOline{labels}{---}{\de{\texttt{states}: \texttt{numbers} schreibt Zahlen statt $\lambda$, $\mu$}\en{\texttt{states}: \texttt{numbers} prints numbers instead of $\lambda$, $\mu$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochQueue[arrival=4, service=5, time=12, mean, seed=3, width=6.5cm]
+\stochQueue[arrival=4, service=5, show=distribution, mean, width=6.5cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochQueue[arrival=4, service=3, servers=2, show=states]
+\end{tkzexample}
+
+\subsection{\de{Brownsche Bewegung}\en{Brownian motion}}
+\begin{NewMacroBox}{stochBrownian}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Wege der Brownschen Bewegung, auch mit Drift, als geometrische Bewegung (Modell für Aktienkurse) oder als Brücke
+mit festem Ende.}
+\en{Draws paths of Brownian motion, also with drift, as a geometric motion (model of share prices) or as a bridge with a fixed
+end.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{standard}{\texttt{geometric}, \texttt{bridge}}
+\TOline{drift}{0}{\de{Drift $\mu$}\en{drift $\mu$}}
+\TOline{volatility}{1}{\de{Volatilität $\sigma$}\en{volatility $\sigma$}}
+\TOline{start}{0}{\de{Startwert, bei \texttt{geometric} 1}\en{initial value, 1 for \texttt{geometric}}}
+\TOline{finish}{0}{\de{Endwert der Brücke}\en{final value of the bridge}}
+\TOline{time, runs, seed}{1, 1, 1}{\de{wie oben}\en{as above}}
+\TOline{steps}{400}{\de{Schritte je Weg}\en{steps per path}}
+\TOline{mean, level}{---}{\de{Erwartungswert und Band}\en{expected value and band}}
+\TOline{barrier}{---}{\de{Schranke; der erste Treffer jedes Weges wird markiert}\en{barrier; the first hit of every path is marked}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochBrownian[runs=5, time=2, level=0.95, width=8cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochBrownian[kind=geometric, start=100, drift=0.05, volatility=0.2,
+  time=3, runs=4, mean, level=0.9, width=8cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochBrownian[kind=bridge, runs=6, width=6.5cm]
+\stochBrownian[barrier=1, runs=3, seed=5, width=6.5cm]
+\end{tkzexample}
+
+\subsection{\de{Werte und Rechnungen im Text}\en{Values and calculations in the text}}
+\begin{NewMacroBox}{stochTimeValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt einen Wert aus. Den Prozess wählt \texttt{process=poisson}, \texttt{queue} oder \texttt{brownian}; meist geht er schon aus
+den übrigen Optionen hervor.}
+\en{Prints a value. The process is chosen by \texttt{process=poisson}, \texttt{queue} or \texttt{brownian}; usually it is
+clear from the other options.}
+\begin{hhgymTable}
+\OptHead
+\TOline{N(2), N(1,3)}{---}{\de{Ereignisse bis 2 und zwischen 1 und 3}\en{events up to 2 and between 1 and 3}: \texttt{P(N(2)=3)}, \texttt{E(N(1,3))}}
+\TOline{T, T\_3}{---}{\de{Wartezeit bis zum ersten und dritten Ereignis}\en{waiting time for the first and third event}: \texttt{P(T>1)}}
+\TOline{B(2), X(2)}{---}{\de{Ort der Brownschen Bewegung}\en{position of the Brownian motion}: \texttt{P(B(2)>1)}, \texttt{V(B(2))}}
+\TOline{hit 1}{---}{\de{Wahrscheinlichkeit, die Schranke 1 bis \texttt{time} zu erreichen}\en{probability of reaching the barrier 1 up to \texttt{time}}}
+\TOline{rho, p 3}{---}{\de{Auslastung, Wahrscheinlichkeit für 3 Kunden}\en{utilization, probability of 3 customers}}
+\TOline{L, Lq, W, Wq}{---}{\de{mittlere Kundenzahl und Zeit, im System und in der Schlange}\en{mean number of customers and time, in the system and in the queue}}
+\TOline{wait, loss}{---}{\de{Wahrscheinlichkeit, warten zu müssen oder abgewiesen zu werden}\en{probability of having to wait or being rejected}}
+\TOline{P(N>=3), P(Tq>1)}{---}{\de{Kundenzahl, Zeit in der Schlange \texttt{Tq} und im System \texttt{T}}\en{number of customers, time in the queue \texttt{Tq} and in the system \texttt{T}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochTimeValue[rate=2]{P(N(3)=5)}$ \qquad
+$\stochTimeValue[drift=0.3, time=2]{hit 1}$
+\end{tkzexample}
+\begin{NewMacroBox}{stochTimeFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt die Rechnung aus.}
+\en{Writes out the calculation.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochTimeFormula[rate=2]{P(N(3)=5)}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochTimeFormula[arrival=4, service=5]{L}$ \qquad
+$\stochTimeFormula[arrival=4, service=5]{P(N>=3)}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochTimeFormula[process=brownian]{P(B(2)>1)}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochTimeFormula[process=brownian, time=2]{hit 1}$
+\end{tkzexample}
+\begin{NewMacroBox}{stochStoreTime}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Größe}\en{quantity}}}
+\de{Speichert den ungerundeten Wert in einem Makro.}
+\en{Stores the unrounded value in a macro.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochStoreTime[arrival=4, service=5]{\w}{Wq}
+\pgfmathprintnumber[fixed, precision=1]{\w}
+\end{tkzexample}

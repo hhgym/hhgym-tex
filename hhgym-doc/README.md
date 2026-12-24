@@ -1,4 +1,4 @@
-# hhgym-doc – einheitliche Dokumentation für alle Pakete der Sammlung tikz-hhgym
+# hhgym-doc – einheitliche Dokumentation für alle Pakete der Sammlung hhgym-tex
 
 Klasse tkz-doc, Grundfarbe hhgym-blau RGB(20,120,160), gemeinsame Titelseite.
 Jedes Paket liefert nur sein eigenes Titelbild (mit dem Paket selbst gezeichnet).
@@ -20,7 +20,7 @@ Jedes Paket liefert nur sein eigenes Titelbild (mit dem Paket selbst gezeichnet)
 
 Beispiele: tkzexample (Bild + Code), tkzltxexample (nur Code, z. B. für Text).
 Befehle/Umgebungen: NewMacroBox, NewEnvBox aus tkz-doc.
-Weitere Schlüssel: author=..., collection=... (Vorgabe „tikz-hhgym“), license=...
+Weitere Schlüssel: author=..., collection=... (Vorgabe „hhgym-tex“), license=...
 
 ## Befehlskästen (tkz-doc)
 Jeder Befehl bekommt einen eigenen Abschnitt und einen `NewMacroBox`

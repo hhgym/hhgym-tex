@@ -1,0 +1,39 @@
+%% hhgymlogiclibrarysentences.code.tex -- Aussagen als Saetze, Beweise als Text
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \logicSentence[sentences={A=es *regnet*, B=die Strasse *ist* nass}]{A \to B}   Satz mit Punkt
+%% \logicSentence*[..]{..}                 zum Einbauen, ohne grossen Anfang und Punkt
+%% \logicStatements[sentences={..}]        Liste der Aussagen
+%% \logicMathProof[type=direct|indirect|contradiction, sentences={..}]{A \to B}{<Schritte>}
+%% Rechnung: hhgym-logic-sentences.lua
+\makeatletter
+\def\logic@text#1#2#3#4{% <Funktion>{<Befehl>}{<Optionen>}{<Felder>}
+  \hhgym@setlang
+  \hhgym@query{hhgym-logic-sentences}{#1({\logic@fields{#2}{#3}language='\hhgym@lg',#4})}}
+\newcommand\logicSentence{\@ifstar{\logic@sentence{inline=true,}}{\logic@sentence{}}}
+\def\logic@sentence#1{\@ifnextchar[{\logic@sentence@{#1}}{\logic@sentence@{#1}[]}}
+\def\logic@sentence@#1[#2]#3{\begingroup
+  \logic@text{sentence}{Sentence}{#2}{#1expr=[==[#3]==]}\hhgym@result\endgroup}
+\newcommand\logicStatements[1][]{\begingroup
+  \logic@text{legend}{Statements}{#1}{expr=''}\hhgym@result\endgroup}
+\newcommand\logicMathProof[3][]{\begingroup
+  \logic@text{proof}{MathProof}{#1}{expr=[==[#2]==]}%
+  \expandafter\logic@mathproof\hhgym@result{#3}\endgroup}
+\def\logic@mathproof#1#2#3#4#5#6{%
+  \par\noindent\logicproofhead{\logicclaimname}#1\par
+  \noindent\logicproofhead{#2}%
+  \ifnum#5<0
+    #3 #6 #4\logicqed
+  \else
+    \logic@tmpcount=#5\relax
+    \loop\ifnum\logic@tmpcount>\z@\par\noindent\rule{0pt}{\logiclineheight}\hrulefill\advance\logic@tmpcount\m@ne\repeat
+  \fi\par}
+\newcount\logic@tmpcount
+% Bausteine, zum Umdefinieren
+\newcommand\logicstatement[2]{\mbox{#1: #2}}
+\newcommand\logicstatementsep{;\quad}
+\newcommand\logicproofhead[1]{\textbf{#1.}\enspace}
+\newcommand\logicclaimname{\def\hhgym@tmp{de}\ifx\hhgym@lg\hhgym@tmp Behauptung\else Claim\fi}
+\newcommand\logicqed{\hspace*{1em plus 1fill}\mbox{\fboxsep\z@\fbox{\rule{\z@}{1.2ex}\rule{1.2ex}{\z@}}}}
+\newcommand\logiclineheight{7mm}
+\endinput

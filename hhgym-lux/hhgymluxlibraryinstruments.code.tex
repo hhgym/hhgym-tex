@@ -1,0 +1,65 @@
+%% hhgym-lux, Bibliothek instruments: optische Instrumente
+%% Lupe, Mikroskop, Fernrohre, Auge, Kamera, Projektor, Lichtleiter,
+%% Vergroesserungsglas ueber beliebigem Inhalt. Rechnung: hhgym-lux-instruments.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\edef\lx@libs{\lx@libs,instruments}
+\tikzset{
+  lux housing/.style={draw=black!70, line width=0.9pt, line join=round},
+  lux camera body/.style={},
+  lux eye/.style={draw=black!85, line width=0.8pt, line cap=round},
+  lux eye iris/.style={fill=luxblue!75!black},
+  lux eyeball/.style={draw=black!75, line width=0.8pt, fill=luxglass!18},
+  lux cornea/.style={draw=black!75, line width=0.8pt},
+  lux retina/.style={draw=red!60!black, line width=1.8pt},
+  lux iris/.style={draw=luxblue!80!black, line width=1.8pt},
+  lux optic nerve/.style={draw=orange!65!black, line width=4pt},
+  lux pointer/.style={draw=black!60, line width=0.3pt},
+  lux beam 1/.style={}, lux beam 2/.style={color=blue!70!black}, lux beam 3/.style={color=green!50!black},
+  lux beam fill 1/.style={}, lux beam fill 2/.style={fill=blue!70!black}, lux beam fill 3/.style={fill=green!50!black},
+  lux lamp ray/.style={color=orange!85!black}, lux lamp beam/.style={fill=yellow, fill opacity=0.35},
+  lux cladding/.style={draw=black!55, fill=black!12},
+  lux core/.style={},
+  lux magnifier/.style={draw=black!75, line width=2.4pt},
+  lux magnifier glass/.style={fill=white},
+  lux magnifier handle/.style={draw=brown!60!black, line width=6pt, line cap=round},
+  lux magnifier shadow/.style={fill=black, fill opacity=0.18},
+}
+\lx@new{luxEyeSymbol}{eyesymbol}{1}
+\lx@new{luxLoupe}{loupe}{1}
+\lx@new{luxMicroscope}{microscope}{1}
+\lx@new{luxTelescope}{telescope}{1}
+\lx@new{luxEye}{eye}{1}
+\lx@new{luxCamera}{camera}{1}
+\lx@new{luxProjector}{projector}{1}
+\lx@new{luxFiber}{fiber}{1}
+
+% \luxMagnifier[<Optionen>]{<Mitte>}{<TikZ-Inhalt>}: zeichnet den Inhalt und
+% darueber eine Handlupe, in der er vergroessert erscheint. Nur ein Zeicheneffekt.
+\pgfqkeys{/lux/magnifier}{
+  r/.store in=\lx@magr, magnification/.store in=\lx@mags,
+  handle/.store in=\lx@magh, handle length/.store in=\lx@magl,
+  shadow/.is if=lx@magshadow, content/.is if=lx@magcontent,
+}
+\newif\iflx@magshadow
+\newif\iflx@magcontent
+\newcommand\luxMagnifier[3][]{%
+  \begingroup
+  \lx@magshadowtrue\lx@magcontenttrue
+  \pgfqkeys{/lux/magnifier}{r=1.2, magnification=2, handle=-45, handle length=1.6, #1}%
+  \iflx@magcontent\begin{scope}#3\end{scope}\fi
+  \iflx@magshadow
+    \path[lux magnifier shadow] ([shift={(0.15,-0.15)}]#2) circle[radius=\lx@magr];
+  \fi
+  \draw[lux magnifier handle] ([shift={(\lx@magh:\lx@magr+0.1)}]#2) -- ([shift={(\lx@magh:\lx@magr+\lx@magl)}]#2);
+  \path[lux magnifier glass] (#2) circle[radius=\lx@magr];
+  \begin{scope}
+    \clip (#2) circle[radius=\lx@magr];
+    \path (#2); \pgfgetlastxy\lx@magx\lx@magy
+    \begin{scope}[shift={(\lx@magx,\lx@magy)}, scale=\lx@mags, shift={(-\lx@magx,-\lx@magy)}, transform shape]
+      #3
+    \end{scope}
+  \end{scope}
+  \path[lux glass, fill opacity=0.12, draw=none] (#2) circle[radius=\lx@magr];
+  \draw[lux magnifier] (#2) circle[radius=\lx@magr];
+  \endgroup}
+\endinput

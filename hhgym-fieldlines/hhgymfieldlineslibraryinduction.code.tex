@@ -1,0 +1,125 @@
+%% hhgymfieldlineslibraryinduction.code.tex -- Bibliothek induction von hhgym-fieldlines
+%% Fluss, Induktionsspannung und Lenzsche Regel: \inductionloop, \slidingrod in
+%% der Szene, \inductiongraph danach.  Rechnung: hhgym-fieldlines-induction.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\tikzset{
+  fl loop/.style={draw=orange!85!black,line width=1.4pt,line join=round},
+  fl loop section/.style={line width=0.6pt,densely dotted},
+  fl loop wire/.style={draw=orange!85!black,fill=white,line width=0.8pt},
+  fl loop mark/.style={orange!70!black},
+  fl induced current/.style={},
+  fl velocity/.style={draw,line width=1.1pt,-{Stealth[length=6pt,width=5pt]},blue!75!black},
+  fl force/.style={draw,line width=1.1pt,-{Stealth[length=6pt,width=5pt]},green!45!black},
+  fl vector label/.style={font=\small,inner sep=2pt},
+  fl rail/.style={draw=orange!85!black,line width=1.2pt},
+  fl rod/.style={draw=black!80,line width=3pt,line cap=round},
+  fl resistor/.style={draw=black,fill=white,line width=0.7pt},
+  fl graph axis/.style={->,line width=0.5pt},
+  fl graph flux/.style={draw=blue!70!black,line width=0.9pt},
+  fl graph voltage/.style={draw=red!80!black,line width=0.9pt},
+  fl graph current/.style={draw=orange!85!black,line width=0.9pt,densely dashed},
+  fl graph mark/.style={draw=black!60,densely dashed,line width=0.5pt},
+  fl graph label/.style={font=\footnotesize,inner sep=2pt},
+}
+\newcommand\flVelocityLabel{$\vec v$}
+\newcommand\flForceLabel{$\vec F$}
+\newcommand\flCurrentLabel{$I$}
+\newcommand\flResistorLabel{$R$}
+\newcommand\flFluxLabel{$\Phi$}
+\newcommand\flVoltageLabel{$U$}
+\newcommand\flTimeLabel{$t$}
+\fl@num{omega}\fl@omega
+\fl@num{resistance}\fl@resist
+\fl@num{position}\fl@pos
+\fl@num{vector length}\fl@veclen
+\fl@bool{show v}{showv}
+\fl@bool{show force}{showf}
+\newif\iffl@showv \newif\iffl@showf
+\pgfkeys{
+  /fieldlines/rotation axis/.code={\fl@coordto{#1}\fl@rx\fl@ry\fl@rz},
+  /fieldlines/graph/.code={\fl@range#1\@nil\fl@ga\fl@gb\def\fl@graph{{\fl@ga,\fl@gb}}},
+}
+\def\fl@hidden{\iffl@unknown\ifhhgym@solutions false\else true\fi\else false\fi}
+\newcommand\fl@indloop[1][]{\fl@indloop@i{#1}}
+\def\fl@indloop@i#1(#2){\begingroup
+  \def\fl@style{}\def\fl@shape{circle}\def\fl@r{1}\def\fl@width{2}\def\fl@height{1.5}%
+  \def\fl@vx{0}\def\fl@vy{0}\def\fl@vz{0}\def\fl@ax{0}\def\fl@ay{0}\def\fl@az{1}%
+  \def\fl@omega{0}\def\fl@phase{0}\def\fl@rx{0}\def\fl@ry{1}\def\fl@rz{0}\def\fl@cang{0}%
+  \def\fl@turns{1}\def\fl@resist{1}\def\fl@time{0}\def\fl@graph{nil}\let\fl@name\@empty
+  \def\fl@veclen{1}\fl@showvfalse\fl@showffalse\fl@unknownfalse
+  \pgfqkeys{/fieldlines}{angle/.code={\pgfmathsetmacro\fl@cang{##1}},#1}%
+  \fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \fl@addrequest{fl loop}{kind='induction',shape='\fl@shape',r=\fl@r,w=\fl@width,
+    h=\fl@height,p={\fl@px,\fl@py,\fl@pz},v={\fl@vx,\fl@vy,\fl@vz},
+    axis={\fl@ax,\fl@ay,\fl@az},angle=\fl@cang,omega=\fl@omega,phase=\fl@phase,
+    rotaxis={\fl@rx,\fl@ry,\fl@rz},turns=\fl@turns,res=\fl@resist,time=\fl@time,
+    graph=\fl@graph,name='\fl@name',len=\fl@veclen,showv=\fl@bstr{showv},
+    showf=\fl@bstr{showf},hide=\fl@hidden}%
+  \endgroup\ignorespaces}
+% \slidingrod[B,speed,position,width (Schienen),height (Abstand)](links Mitte)
+\newcommand\fl@slidingrod[1][]{\fl@slidingrod@i{#1}}
+\def\fl@slidingrod@i#1(#2){\begingroup
+  \def\fl@Bz{1}\def\fl@speed{1}\def\fl@pos{2}\def\fl@width{4}\def\fl@height{2}%
+  \def\fl@resist{1}\def\fl@veclen{1}\fl@showvtrue\fl@showftrue\let\fl@name\@empty
+  \def\fl@style{}\def\fl@grid{0.5}\fl@unknownfalse
+  \pgfqkeys{/fieldlines}{B/.code={\pgfmathsetmacro\fl@Bz{##1}},#1}%
+  \fl@coordto{#2}\fl@px\fl@py\fl@pz
+  \pgfmathsetmacro\fl@cx{\fl@px+\fl@width}%
+  \pgfmathsetmacro\fl@cy{\fl@py-0.7*\fl@height}\pgfmathsetmacro\fl@dy{\fl@py+0.7*\fl@height}%
+  \pgfmathsetmacro\fl@bx{\fl@px+0.25*\fl@height}%
+  \iffl@show
+    \edef\fl@tmp{\noexpand\fl@region@i{B=\fl@Bz,grid=\fl@grid}(\fl@bx,\fl@cy)(\fl@cx,\fl@dy)}\fl@tmp
+  \fi
+  \fl@addrequest{fl rod}{kind='slidingrod',B=\fl@Bz,speed=\fl@speed,x=\fl@pos,
+    w=\fl@width,h=\fl@height,p={\fl@px,\fl@py,0},res=\fl@resist,name='\fl@name',
+    len=\fl@veclen,showv=\fl@bstr{showv},showf=\fl@bstr{showf},hide=\fl@hidden}%
+  \endgroup\ignorespaces}
+\pgfkeys{/fieldlines/speed/.code={\pgfmathsetmacro\fl@speed{#1}}}
+\fl@libcmd\inductionloop\fl@indloop
+\fl@libcmd\slidingrod\fl@slidingrod
+% \inductiongraph[<Optionen>]{<Name>}(<Ort>): Diagramm einer Schleife mit graph=
+\pgfkeys{/fieldlines/graphic/.is family,/fieldlines/graphic/.cd,
+  width/.store in=\fl@gw,height/.store in=\fl@gh,
+  quantities/.store in=\fl@gq,mark/.is if=fl@gmark,mark/.default=true,
+  .unknown/.code={\fl@addgstyle{#1}}}
+\newif\iffl@gmark
+\def\fl@addgstyle#1{\edef\fl@gstyle{\unexpanded\expandafter{\fl@gstyle},\pgfkeyscurrentname
+  \ifx\pgfkeyscurrentvalue\pgfkeysnovalue@text\else={\unexpanded{#1}}\fi}}
+\def\fl@gname@flux{\flFluxLabel}
+\def\fl@gname@voltage{\flVoltageLabel}
+\def\fl@gname@current{\flCurrentLabel}
+\newcommand\inductiongraph[2][]{\fl@indgraph{#1}{#2}}
+\def\fl@indgraph#1#2(#3){\begingroup
+  \def\fl@gw{4}\def\fl@gh{2}\def\fl@gq{flux,voltage}\fl@gmarktrue\def\fl@gstyle{}%
+  \pgfqkeys{/fieldlines/graphic}{#1}%
+  \ifcsname fl@val@#2@graph flux\endcsname
+    \pgfmathsetmacro\fl@gwn{\fl@gw}\pgfmathsetmacro\fl@ghn{\fl@gh/2}%
+    \edef\fl@tmp{\noexpand\scope[shift={(#3)}\unexpanded\expandafter{\fl@gstyle}]}\fl@tmp
+      \draw[fl graph axis] (0,0)--(\fl@gwn+0.35,0) node[fl graph label,right]{\flTimeLabel};
+      \draw[fl graph axis] (0,-\fl@ghn-0.1)--(0,\fl@ghn+0.35);
+      \edef\fl@gta{\csname fl@val@#2@t from\endcsname}\edef\fl@gtb{\csname fl@val@#2@t to\endcsname}%
+      \iffl@gmark
+        \pgfmathsetmacro\fl@gtm{(\csname fl@val@#2@t mark\endcsname-(\fl@gta))/((\fl@gtb)-(\fl@gta))}%
+        \pgfmathparse{\fl@gtm>=0&&\fl@gtm<=1?1:0}%
+        \ifnum\pgfmathresult=1
+          \draw[fl graph mark] (\fl@gtm*\fl@gwn,-\fl@ghn)--(\fl@gtm*\fl@gwn,\fl@ghn);
+        \fi
+      \fi
+      \def\fl@gx{0}%
+      \expandafter\fl@gloop\expandafter{\fl@gq}{#2}%
+    \endscope
+  \else
+    \PackageWarning{hhgym-fieldlines}{Schleife `#2' ohne graph=<von>:<bis>}%
+  \fi
+  \endgroup}
+\def\fl@gloop#1#2{%
+  \@for\fl@gone:=#1\do{\edef\fl@gone{\expandafter\fl@trim\fl@gone\@nil}%
+    \begingroup
+      \edef\fl@tmp{\noexpand\draw[fl graph \fl@gone,x=\fl@gwn cm,y=\fl@ghn cm]
+        \csname fl@val@#2@graph \fl@gone\endcsname;}\fl@tmp
+      \path (\fl@gx,\fl@ghn+0.4) node[fl graph label,anchor=south west,fl graph \fl@gone,draw=none,
+        inner xsep=0pt]{\tikz[baseline=-0.6ex]\draw[fl graph \fl@gone] (0,0)--(0.35,0);\,%
+        \csname fl@gname@\fl@gone\endcsname};
+    \endgroup
+    \pgfmathsetmacro\fl@gx{\fl@gx+0.95}}}
+\endinput

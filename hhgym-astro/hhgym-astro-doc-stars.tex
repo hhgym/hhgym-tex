@@ -1,0 +1,296 @@
+%======================================================================
+\section{\de{Bibliothek \texttt{stars}: Sterne}\en{Library \texttt{stars}: stars}}\label{sec:stars}
+%======================================================================
+\de{Die Bibliothek zeichnet das Hertzsprung-Russell-Diagramm (Temperatur
+und Leuchtkraft) und das Farben-Helligkeits-Diagramm ($B-V$ und $M_V$) mit
+Linien gleichen Radius, Hauptreihe, Spektralklassen und einem
+schematischen Entwicklungsweg der Sonne, dazu das $P$-$\dot P$-Diagramm der
+Pulsare. Mitgeliefert ist eine Liste von 40 bekannten Sternen mit
+gerundeten Literaturwerten (Richtwerte für den Unterricht; für genaue
+Arbeiten eigene Daten mit \cs{addastrodata} einlesen). Modelle für
+\cs{addastroplot}: Masse-Leuchtkraft- und Masse-Radius-Beziehung,
+Hauptreihen-Lebensdauer, Anfangsmassenfunktion, Lane-Emden-Gleichung
+(Polytropen), Supernova-Lichtkurven, Cepheiden und Entfernungsmodul.
+Gerechnet wird in \texttt{hhgym-base-stars.lua}.}
+\en{The library draws the Hertzsprung-Russell diagram (temperature and
+luminosity) and the colour-magnitude diagram ($B-V$ and $M_V$) with lines
+of equal radius, main sequence, spectral classes and a schematic
+evolutionary track of the Sun, plus the $P$-$\dot P$ diagram of pulsars. A
+list of 40 well-known stars with rounded literature values is included
+(guide values for teaching; for exact work read your own data with
+\cs{addastrodata}). Models for \cs{addastroplot}: mass-luminosity and
+mass-radius relation, main-sequence lifetime, initial mass function,
+Lane-Emden equation (polytropes), supernova light curves, Cepheids and
+distance modulus. The computations are in \texttt{hhgym-base-stars.lua}.}
+
+\begin{tkzltxexample}[]
+\usepackage[stars]{hhgym-astro}
+% \de{oder}\en{or} \usetikzastrolibrary{stars}
+\end{tkzltxexample}
+
+\de{Umrechnungen: Der Radius folgt aus $L = 4\pi R^2\sigma T^4$, also
+$R/R_\odot = \sqrt{L/L_\odot}\,(T_\odot/T)^2$. Für das
+Farben-Helligkeits-Diagramm wird $M_V = M_{\mathrm{bol},\odot} -
+2{,}5\lg(L/L_\odot) - BC_V(T)$ mit $M_{\mathrm{bol},\odot} = 4{,}74$ und der
+bolometrischen Korrektur nach Flower (1996) in der Form von Torres (2010)
+gerechnet, der Farbindex $B-V$ aus der Temperatur nach der Tabelle von
+Pecaut \& Mamajek (2013) für Hauptreihensterne. Für Riesen ist das eine
+Näherung.}
+\en{Conversions: the radius follows from $L = 4\pi R^2\sigma T^4$, i.\,e.
+$R/R_\odot = \sqrt{L/L_\odot}\,(T_\odot/T)^2$. For the colour-magnitude
+diagram $M_V = M_{\mathrm{bol},\odot} - 2.5\lg(L/L_\odot) - BC_V(T)$ is used
+with $M_{\mathrm{bol},\odot} = 4.74$ and the bolometric correction of Flower
+(1996) as given by Torres (2010); the colour index $B-V$ comes from the
+temperature after the table of Pecaut \& Mamajek (2013) for main-sequence
+stars. For giants this is an approximation.}
+
+\hhgymMacroSection[subsection]{astrohrd}
+\begin{NewMacroBox}{astrohrd}{\oarg{\de{Optionen}\en{options}}}
+\de{Hertzsprung-Russell-Diagramm als pgfplots-Achse in einer
+\texttt{tikzpicture}. Die Sterne werden in ihrer Schwarzkörperfarbe
+gezeichnet. Eigene Sterne sind Objekte vom Typ \texttt{star}
+(\cs{astroobject}) mit zwei von \texttt{temperature},
+\texttt{luminosity}, \texttt{radius}.}
+\en{Hertzsprung-Russell diagram as a pgfplots axis inside a
+\texttt{tikzpicture}. Stars are drawn in their black-body colour. Own stars
+are objects of type \texttt{star} (\cs{astroobject}) with two of
+\texttt{temperature}, \texttt{luminosity}, \texttt{radius}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{theory}{\de{\texttt{theory} ($T$, $L$) oder \texttt{observed} ($B-V$, $M_V$)}\en{\texttt{theory} ($T$, $L$) or \texttt{observed} ($B-V$, $M_V$)}}
+\TOline{stars}{all}{\de{\texttt{all}, \texttt{labelled}, \texttt{none} oder Namen \texttt{\{Wega; Rigel\}}}\en{\texttt{all}, \texttt{labelled}, \texttt{none} or names \texttt{\{Vega; Rigel\}}}}
+\TOline{labels}{auto}{\de{\texttt{auto} (ausgewählte), \texttt{true}, \texttt{false}}\en{\texttt{auto} (selected), \texttt{true}, \texttt{false}}}
+\TOline{objects}{---}{\de{eigene Sterne \texttt{\{A; B\}}}\en{own stars \texttt{\{A; B\}}}}
+\TOline{radii}{true}{\de{Linien gleichen Radius oder Liste in $R_\odot$}\en{lines of equal radius or list in $R_\odot$}}
+\TOline{main sequence}{true}{\de{Hauptreihe (Masse-Leuchtkraft-Beziehung)}\en{main sequence (mass-luminosity relation)}}
+\TOline{masses}{---}{\de{Massen auf der Hauptreihe: \texttt{true} oder Liste}\en{masses on the main sequence: \texttt{true} or list}}
+\TOline{classes, regions}{true, false}{\de{Spektralklassen oben, Bereiche beschriften}\en{spectral classes on top, label regions}}
+\TOline{track}{---}{\de{\texttt{sun}: schematischer Entwicklungsweg}\en{\texttt{sun}: schematic evolutionary track}}
+\TOline{colors, star size}{true, 1.8pt}{\de{Schwarzkörperfarben, Punktgröße}\en{black-body colours, point size}}
+\TOline{xmin, xmax, ymin, ymax}{\de{je nach Typ}\en{by type}}{\de{Achsenbereich}\en{axis range}}
+\TOline{width, height, title, axis}{11cm, 9cm}{\de{Größe, Titel, weitere pgfplots-Optionen}\en{size, title, further pgfplots options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrohrd[masses, regions, width=11cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Farben-Helligkeits-Diagramm, nur ausgewählte Sterne und ein eigener
+Stern:}
+\en{Colour-magnitude diagram with selected stars and an own star:}
+
+\begin{tkzexample}[]
+\astroobject{X}{type=star, temperature=8000,
+  luminosity=30, label={Stern X}}
+\begin{tikzpicture}
+  \astrohrd[type=observed, stars=labelled,
+    objects={X}, width=10cm, height=8cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Schematischer Entwicklungsweg eines Sterns mit einer Sonnenmasse
+(Hauptreihe, Unterriese, Roter Riese, Heliumblitz, Horizontalast,
+Asymptotischer Riesenast, Planetarischer Nebel, Weißer Zwerg). Der Weg ist
+eine Skizze, keine Modellrechnung; echte Entwicklungswege (z.\,B. MIST)
+liest man mit \cs{addastrodata} ein (Abschnitt~\ref{sec:sources}).}
+\en{Schematic evolutionary track of a star of one solar mass (main
+sequence, subgiant, red giant, helium flash, horizontal branch, asymptotic
+giant branch, planetary nebula, white dwarf). The track is a sketch, not a
+model computation; real tracks (e.g. MIST) can be read with
+\cs{addastrodata} (section~\ref{sec:sources}).}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrohrd[stars={Sonne; Sirius B; Arktur}, track=sun,
+    radii={0.01,1,100}, width=10cm, height=8cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroppdot}
+\begin{NewMacroBox}{astroppdot}{\oarg{\de{Optionen}\en{options}}}
+\de{$P$-$\dot P$-Diagramm der Pulsare mit Linien gleicher Feldstärke $B =
+3{,}2\cdot 10^{19}\,\mathrm{G}\sqrt{P\dot P/\mathrm s}$, gleichen
+charakteristischen Alters $\tau = P/(2\dot P)$ und der Todeslinie
+$B/P^2 = 0{,}17\cdot 10^{12}\,\mathrm{G/s^2}$ (Bhattacharya et~al.\ 1992).
+Zehn bekannte Pulsare sind eingetragen; weitere Pulsare (ATNF-Katalog, Abschnitt~\ref{sec:sources}) mit \cs{addastrodata}.}
+\en{$P$-$\dot P$ diagram of pulsars with lines of equal field strength $B =
+3.2\cdot 10^{19}\,\mathrm{G}\sqrt{P\dot P/\mathrm s}$, equal characteristic
+age $\tau = P/(2\dot P)$ and the death line $B/P^2 = 0.17\cdot
+10^{12}\,\mathrm{G/s^2}$ (Bhattacharya et~al.\ 1992). Ten well-known
+pulsars are shown; add more pulsars (ATNF catalogue, section~\ref{sec:sources})
+with \cs{addastrodata}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{field, field lines}{true, \{1e8,1e10,1e12,1e14\}}{\de{Linien gleicher Feldstärke (G)}\en{lines of equal field (G)}}
+\TOline{age, age lines}{true, \{1e3,1e5,1e7,1e9\}}{\de{Linien gleichen Alters (Jahre)}\en{lines of equal age (years)}}
+\TOline{death, pulsars}{true}{\de{Todeslinie, eingebaute Pulsare}\en{death line, built-in pulsars}}
+\TOline{xmin, xmax, ymin, ymax}{1e-3, 20, 1e-21, 1e-9}{\de{Achsenbereich}\en{axis range}}
+\TOline{width, height, axis}{11cm, 8cm}{\de{Größe, weitere pgfplots-Optionen}\en{size, further pgfplots options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astroppdot[width=11cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroStar}
+\begin{NewMacroBox}{astroStar}{\oarg{\de{Feld}\en{field}}\marg{\de{Stern}\en{star}}}
+\de{Werte eines Sterns der Liste oder eines eigenen Objekts:
+\texttt{luminosity} (Vorgabe), \texttt{temperature}, \texttt{radius},
+\texttt{class} (Spektraltyp), \texttt{bv}, \texttt{mv}, \texttt{bc}.}
+\en{Values of a star of the list or an own object: \texttt{luminosity}
+(default), \texttt{temperature}, \texttt{radius}, \texttt{class} (spectral
+type), \texttt{bv}, \texttt{mv}, \texttt{bc}.}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+Beteigeuze: \astroStar[temperature]{Beteigeuze},
+\astroStar{Beteigeuze}, \astroStar[radius]{Beteigeuze};
+Sirius B: \astroStar[radius]{Sirius B},
+\astroStar[class]{Sirius B}.
+\end{tkzltxexample}
+\begin{center}
+\de{Beteigeuze}\en{Betelgeuse}: \astroStar[temperature]{Beteigeuze},
+\astroStar{Beteigeuze}, \astroStar[radius]{Beteigeuze};
+Sirius B: \astroStar[radius]{Sirius B},
+\astroStar[class]{Sirius B}.
+\end{center}
+
+\subsection{\de{Modelle}\en{Models}}
+\de{Die Modelle zeichnet man mit \cs{addastroplot} in eine eigene Achse;
+\cs{astroModelInfo} zeigt Formel und Quelle.}
+\en{The models are drawn with \cs{addastroplot} into an own axis;
+\cs{astroModelInfo} shows formula and source.}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\de{Modell}\en{model} & \de{Parameter}\en{parameters} & \de{Inhalt}\en{content}\\
+\midrule
+\texttt{mass-luminosity} & \texttt{a} (0) & \de{$L(M)$ stückweise oder $M^a$}\en{$L(M)$ piecewise or $M^a$}\\
+\texttt{mass-radius} & --- & $R(M)$\\
+\texttt{ms-lifetime} & --- & \de{Hauptreihen-Lebensdauer}\en{main-sequence lifetime}\\
+\texttt{stefan-boltzmann-radius} & \texttt{radius} & $L(T)$ \de{bei festem}\en{at fixed} $R$\\
+\texttt{imf} & \texttt{kind} (0, 1, 2) & \de{Salpeter, Kroupa, Chabrier}\en{Salpeter, Kroupa, Chabrier}\\
+\texttt{lane-emden} & \texttt{n} & $\theta(\xi)$\\
+\texttt{polytrope-density} & \texttt{n} & $\rho/\rho_c$ \de{über}\en{over} $r/R$\\
+\texttt{sn-ia-arnett} & \texttt{nickel}, \texttt{taum} & \de{Typ Ia, Arnett}\en{type Ia, Arnett}\\
+\texttt{ni-co-decay} & \texttt{nickel} & \de{Zerfallsleistung}\en{decay power}\\
+\texttt{sn-iip-template} & \texttt{plateau}, \texttt{length}, \texttt{nickel} & \de{Typ II-P (Vorlage)}\en{type II-P (template)}\\
+\texttt{cepheid-pl} & \texttt{band} (0: V, 1: K) & $M(P)$, Benedict et~al.\ (2007)\\
+\texttt{distance-modulus} & --- & $m-M$ \de{über}\en{over} $d$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\de{Masse-Leuchtkraft-Beziehung: stückweise (Duric 2004) und als reines
+Potenzgesetz $L \propto M^{3{,}5}$; daneben die Hauptreihen-Lebensdauer.}
+\en{Mass-luminosity relation: piecewise (Duric 2004) and as a pure power
+law $L \propto M^{3.5}$; next to it the main-sequence lifetime.}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, xmode=log, ymode=log, width=6.5cm,
+    xlabel={$M/M_\odot$}, ylabel={$L/L_\odot$}, legend pos=north west,
+    legend style={font=\scriptsize}]
+  \addastroplot[astro curve]{model=mass-luminosity, from=0.1, to=50,
+    x unit=Msun, y unit=Lsun, legend=\de{stückweise}\en{piecewise}}
+  \addastroplot[astro curve]{model=mass-luminosity, from=0.1, to=50,
+    x unit=Msun, y unit=Lsun, a=3.5, legend=$M^{3{,}5}$}
+\end{axis}
+\begin{axis}[astro axis, xmode=log, ymode=log, width=6.5cm,
+    xshift=7.5cm, xlabel={$M/M_\odot$}, ylabel={$t$ (a)}]
+  \addastroplot[astro curve]{model=ms-lifetime, from=0.1, to=50,
+    x unit=Msun, y unit=yr}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Lane-Emden-Gleichung für einige Polytropenindizes (numerisch mit
+Runge-Kutta); $n = 1{,}5$ beschreibt vollkonvektive Sterne und
+nichtrelativistische Weiße Zwerge, $n = 3$ das Eddington-Standardmodell.}
+\en{Lane-Emden equation for some polytropic indices (numerically with
+Runge-Kutta); $n = 1.5$ describes fully convective stars and
+non-relativistic white dwarfs, $n = 3$ Eddington's standard model.}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=6.5cm, ymin=0, xlabel={$\xi$},
+    ylabel={$\theta$}, legend style={font=\scriptsize}]
+  \foreach \n in {0,1,1.5,3,5} {
+    \edef\x{\noexpand\addastroplot[astro curve]{model=lane-emden,
+      from=0, to=10, n=\n, legend={$n=\n$}}}\x }
+\end{axis}
+\begin{axis}[astro axis, width=6.5cm, xshift=7.5cm, ymin=0,
+    xlabel={$r/R$}, ylabel={$\rho/\rho_c$}, legend style={font=\scriptsize}]
+  \foreach \n in {1,1.5,3} {
+    \edef\x{\noexpand\addastroplot[astro curve]{model=polytrope-density,
+      from=0, to=1, n=\n, legend={$n=\n$}}}\x }
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Supernovae: Typ Ia nach dem Arnett-Modell mit dem Zerfall
+$^{56}$Ni\,$\to$\,$^{56}$Co\,$\to$\,$^{56}$Fe; gestrichelt die
+Zerfallsleistung (vollständiger Einfang der Gammastrahlung). Typ II-P ist
+eine gekennzeichnete Vorlage, keine Modellrechnung.}
+\en{Supernovae: type Ia after the Arnett model with the decay
+$^{56}$Ni\,$\to$\,$^{56}$Co\,$\to$\,$^{56}$Fe; dashed the decay power (full
+trapping of the gamma rays). Type II-P is a marked template, not a model
+computation.}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, ymode=log, width=11cm, height=6cm,
+    ymin=1e33, ymax=3e36, xlabel={$t$ (d)}, ylabel={$L$ (W)},
+    legend pos=north east, legend style={font=\scriptsize}]
+  \addastroplot[astro curve]{model=sn-ia-arnett, from=0, to=250,
+    x unit=d, samples=250, legend={Ia, $0{,}6\,M_\odot$ Ni}}
+  \addastroplot[astro curve]{model=ni-co-decay, from=0, to=250,
+    x unit=d, legend=\de{Zerfall}\en{decay}}
+  \addastroplot[astro curve]{model=sn-iip-template, from=0, to=250,
+    x unit=d, samples=250, legend=\de{II-P (Vorlage)}\en{II-P (template)}}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Perioden-Leuchtkraft-Beziehung der Cepheiden (Leavitt-Gesetz) im
+V- und K-Band:}
+\en{Period-luminosity relation of Cepheids (Leavitt law) in the V and K
+band:}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, xmode=log, y dir=reverse, width=8cm,
+    height=6cm, xlabel={$P$ (d)}, ylabel={$M$},
+    legend pos=south east, legend style={font=\scriptsize}]
+  \addastroplot[astro curve]{model=cepheid-pl, from=1, to=100,
+    x unit=d, legend=$M_V$}
+  \addastroplot[astro curve]{model=cepheid-pl, from=1, to=100,
+    x unit=d, band=1, legend=$M_K$}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\de{\texttt{astro hrd radius}, \texttt{astro hrd radius label},
+\texttt{astro hrd class}, \texttt{astro hrd region}, \texttt{astro hrd main
+sequence}, \texttt{astro hrd mass}, \texttt{astro hrd mass label},
+\texttt{astro hrd track}, \texttt{astro hrd track jump}, \texttt{astro hrd
+track label}, \texttt{astro hrd star}, \texttt{astro hrd star label};
+\texttt{astro ppdot field}, \texttt{astro ppdot age}, \texttt{astro ppdot
+death} (je mit \texttt{\dots\ label}), \texttt{astro ppdot pulsar},
+\texttt{astro ppdot pulsar label}.}
+\en{\texttt{astro hrd radius}, \texttt{astro hrd radius label},
+\texttt{astro hrd class}, \texttt{astro hrd region}, \texttt{astro hrd main
+sequence}, \texttt{astro hrd mass}, \texttt{astro hrd mass label},
+\texttt{astro hrd track}, \texttt{astro hrd track jump}, \texttt{astro hrd
+track label}, \texttt{astro hrd star}, \texttt{astro hrd star label};
+\texttt{astro ppdot field}, \texttt{astro ppdot age}, \texttt{astro ppdot
+death} (each with \texttt{\dots\ label}), \texttt{astro ppdot pulsar},
+\texttt{astro ppdot pulsar label}.}

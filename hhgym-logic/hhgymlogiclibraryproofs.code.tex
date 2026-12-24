@@ -1,0 +1,47 @@
+%% hhgymlogiclibraryproofs.code.tex -- Beweise
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \logicSteps[<Optionen>]{<Aussage> \\ <Aussage>: <Grund> \\ ..}  eigene Umformungen pruefen
+%% \logicTableau[<Optionen>]{<Voraussetzungen> \vdash <Schluss>}   Wahrheitsbaum
+%% \logicResolution[<Optionen>]{..}  \logicResolutionTree[<Optionen>]{..}
+%% \logicProof[<Optionen>]{<Zeile>: <Regel> \\ > <Zeile>: <Regel> \\ ..}
+%%      natuerliches Schliessen nach Fitch, > je Tiefe eines Teilbeweises
+%% Rechnung: hhgym-logic-proofs.lua (Texte), hhgym-logic-tree.lua (Bilder)
+\makeatletter
+\tikzset{
+  logic tree formula/.style={inner sep=1.5pt, font=\small},
+  logic tree branch/.style={draw=black!70, line width=0.5pt, line cap=round},
+  logic tree closed/.style={inner sep=1.5pt, font=\small, text=logic2},
+  logic tree open/.style={inner sep=1.5pt, font=\small, text=logic1},
+  logic tree clause/.style={inner sep=2.5pt, font=\small},
+}
+\def\logic@proof#1#2#3#4{% <Funktion>{<Befehl>}{<Optionen>}{<Eingabe>}
+  \hhgym@setlang\let\\\relax
+  \hhgym@query{hhgym-logic-proofs}{#1({\logic@fields{#2}{#3}language='\hhgym@lg',expr=[==[#4]==]})}}
+\newcommand\logicSteps[2][]{\begingroup
+  \logic@proof{steps}{Steps}{#1}{#2}\logic@proofresult\endgroup}
+\newcommand\logicResolution[2][]{\begingroup
+  \logic@proof{resolution}{Resolution}{#1}{#2}\logic@proofresult\endgroup}
+\newcommand\logicProof[2][]{\begingroup
+  \logic@proof{proof}{Proof}{#1}{#2}\def\arraystretch{1.2}\logic@proofresult\endgroup}
+\def\logic@proofresult{\ensuremath{\hhgym@result}}
+\newcommand\logicTableau[2][]{\begingroup\logic@tree{tableau}{Tableau}{#1}{#2}\endgroup}
+\newcommand\logicResolutionTree[2][]{\begingroup\logic@tree{resolution}{ResolutionTree}{#1}{#2}\endgroup}
+\def\logic@tree#1#2#3#4{%
+  \hhgym@setlang
+  \logic@picture{\logic@draw{tree}{#2}{#3}{kind='#1',language='\hhgym@lg',expr=[==[#4]==]}}}
+% Bausteine, zum Umdefinieren
+\newcommand\logictreeline[3]{% {Nummer}{Formel}{entstanden aus}
+  {\scriptstyle\textcolor{black!55}{#1}}\;#2\if\relax\detokenize{#3}\relax\else\;{\scriptstyle\textcolor{black!55}{(#3)}}\fi}
+\newcommand\logicclosed[1]{\times\,{\scriptstyle #1}}      % Zeilen, die sich widersprechen
+\newcommand\logicopen[1]{\circ\;{\scriptstyle #1}}         % Belegung des offenen Asts
+\newcommand\logicemptyclause{\mathord{\hbox{\vrule\@width.4pt\vbox{\hrule\@height.4pt\@width1.3ex\kern1.3ex\hrule\@height.4pt}\vrule\@width.4pt}}}
+\newcommand\logicreason[1]{\text{\small\textcolor{black!60}{#1}}}
+% senkrechter Strich eines Teilbeweises; #1 = 1: Anfang, oben gekuerzt
+\newcommand\logicbar[1]{\hbox{\vrule\@width.5pt
+  \@height\dimexpr\ht\@arstrutbox\ifnum#1=1 -2.5pt\fi\relax\@depth\dp\@arstrutbox\kern6pt}}
+% Annahme oder letzte Voraussetzung: waagerechter Strich darunter
+\newcommand\logicassumed[1]{%
+  \setbox\z@\hbox{$#1$}%
+  \rlap{\hskip-6pt\vrule\@width\dimexpr\wd\z@+10pt\relax\@height\dimexpr.5pt-\dp\@arstrutbox\relax\@depth\dp\@arstrutbox}\box\z@}
+\endinput

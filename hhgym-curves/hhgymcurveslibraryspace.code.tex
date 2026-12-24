@@ -1,0 +1,37 @@
+%% hhgymcurveslibraryspace.code.tex -- Bibliothek space von hhgym-curves
+%% Raumkurven: Umgebung spacecurvescene (Ansicht view={az}{el}), Frenet-Rahmen,
+%% Schmiegebene, Projektionen, Tangentenflaeche, Schlauch.
+%% Rechnung: hhgym-curves-space.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\tikzset{
+  curve tangent vector/.style={draw=orange!90!black, thick, -{Stealth[length=5pt]}},
+  curve normal vector/.style={draw=green!50!black, thick, -{Stealth[length=5pt]}},
+  curve binormal vector/.style={draw=violet!80!black, thick, -{Stealth[length=5pt]}},
+  curve plane/.style={draw=black!50, fill=black!20, fill opacity=0.4, line width=0.3pt},
+  curve surface/.style={fill opacity=0.85, line width=0.2pt},
+  curve shadow/.style={draw=black!45, semithick, line join=round},
+  curve axes/.style={draw=black!70, -{Stealth[length=5pt]}},
+}
+% \begin{spacecurvescene}[view={az}{el}, TikZ-Optionen]: Punkte (x,y,z) wie in TikZ
+\pgfqkeys{/curves/scene}{
+  view/.code={\def\cv@view{#1}},
+  scale/.code={\def\cv@scenescale{#1}},
+  .unknown/.code={%
+    \edef\cv@tmp{\noexpand\pgfkeysalso{/curves/scene/collect={\pgfkeyscurrentname=\unexpanded{#1}}}}\cv@tmp},
+  collect/.code={\g@addto@macro\cv@sceneopts{,#1}},
+}
+\newenvironment{spacecurvescene}[1][]{%
+  \begingroup
+  \def\cv@scenescale{1}\gdef\cv@sceneopts{}%
+  \pgfqkeys{/curves/scene}{#1}%
+  \hhgym@luacall{hhgym-curves-space}{vectors([==[\cv@view]==],\cv@scenescale)}%
+  \edef\cv@tmp{\noexpand\begin{scope}[\hhgym@result\unexpanded\expandafter{\cv@sceneopts}]}\cv@tmp
+  \ignorespaces
+}{\end{scope}\endgroup}
+\cv@new{curveFrame}{frame}{2}
+\cv@new{curvePlane}{spaceplane}{2}
+\cv@new{curveProjection}{spaceprojection}{1}
+\cv@new{curveSurface}{spacesurface}{1}
+\cv@new{curveTube}{spacetube}{1}
+\newcommand\curveAxes[1][]{\cv@do{spaceaxes}{curveAxes}{#1}{}}
+\endinput

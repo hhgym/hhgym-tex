@@ -1,0 +1,114 @@
+% Bibliothek objectives (deutsch und englisch)
+%======================================================================
+\section{\de{Bibliothek \texttt{objectives}: Objektive}\en{Library \texttt{objectives}: camera lenses}}\label{sec:objectives}
+\begin{tkzltxexample}[]
+\usepackage[objectives]{hhgym-lux}
+\end{tkzltxexample}
+\de{Objektive aus mehreren Gläsern. Jede Fläche hat Radius, Abstand und Glas; die Strahlen werden an jeder Fläche nach dem Brechungsgesetz gerechnet. Daraus folgen Hauptebenen, Pupillen, Vignettierung und Abbildungsfehler.}
+\en{Lenses made of several glasses. Every surface has a radius, a distance and a glass; the rays are computed at each surface with the law of refraction. Principal planes, pupils, vignetting and aberrations follow from this.}
+
+\hhgymMacroSection{luxObjective}
+\begin{NewMacroBox}{luxObjective}{\oarg{\de{Optionen}\en{options}}\marg{\de{Stelle}\en{position}}}
+\de{Zeichnet ein Objektiv; die Stelle ist der Scheitel der ersten Fläche. Es ist zugleich ein Bauteil: \cs{luxRay} und \cs{luxBeam} laufen hindurch, \cs{luxImage} bildet mit seinen Hauptebenen ab.}
+\en{Draws a lens; the position is the vertex of the first surface. It is a component as well: \cs{luxRay} and \cs{luxBeam} pass through it, \cs{luxImage} uses its principal planes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{triplet}{\texttt{triplet}, \texttt{tessar}, \texttt{gauss}, \texttt{achromat}, \texttt{telephoto}, \texttt{retrofocus}}
+\TOline{f, fnumber}{\de{4, ganz offen}\en{4, wide open}}{\de{Brennweite in cm der Zeichnung, Blendenzahl}\en{focal length in cm of the drawing, f-number}}
+\TOline{surfaces}{---}{\de{eigene Flächen \texttt{\{\{R\}\{d\}\{Glas\}\{h\}, ...\}}: Radius, Abstand zur nächsten, Glas danach (leer: Luft), halbe Höhe}\en{own surfaces \texttt{\{\{R\}\{d\}\{glass\}\{h\}, ...\}}: radius, distance to the next one, glass behind it (empty: air), half height}}
+\TOline{stop after, stop distance}{\de{eingebaut}\en{built in}}{\de{Blende hinter dieser Fläche und Abstand dazu}\en{stop behind this surface and distance to it}}
+\TOline{field, rays}{---, 5}{\de{Bildwinkel in Grad, etwa \texttt{\{0,20\}}; Strahlen je Bündel}\en{field angles in degrees, for example \texttt{\{0,20\}}; rays per beam}}
+\TOline{fill, blocked}{false, true}{\de{Bündel füllen; abgeschattete Strahlen punktiert}\en{fill the beams; blocked rays dotted}}
+\TOline{planes, pupils}{false}{\de{Hauptebenen $H$, $H'$; Eintritts- und Austrittspupille}\en{principal planes $H$, $H'$; entrance and exit pupil}}
+\TOline{housing, iris}{false, true}{\de{Fassung, Blende}\en{mount, stop}}
+\TOline{focal points, axis, image plane}{\de{false, true, auto}\en{false, true, auto}}{\de{Brennpunkte, Achse, Bildebene}\en{focal points, axis, image plane}}
+\TOline{opening, height, lead, length}{---, ---, 1.5, 0}{\de{Blendendurchmesser, Höhe der Linsen, Strahllänge davor und hinter der Bildebene}\en{diameter of the stop, height of the lenses, ray length in front and behind the image plane}}
+\end{hhgymTable}
+\de{Werte: \texttt{f}, \texttt{fnumber}, \texttt{maximum opening}, \texttt{entrance pupil}, \texttt{exit pupil}, \texttt{stop diameter}, \texttt{back focus}, \texttt{length}, \texttt{total length}; \texttt{open 20} ist der freie Anteil der Pupille bei $20^\circ$, \texttt{falloff 20} die Helligkeit am Bildrand.}
+\en{Values: \texttt{f}, \texttt{fnumber}, \texttt{maximum opening}, \texttt{entrance pupil}, \texttt{exit pupil}, \texttt{stop diameter}, \texttt{back focus}, \texttt{length}, \texttt{total length}; \texttt{open 20} is the free part of the pupil at $20^\circ$, \texttt{falloff 20} the brightness towards the edge of the image.}
+\end{NewMacroBox}
+\de{Ein Triplet nach Cooke. Schräge Bündel werden von den Fassungen beschnitten:}
+\en{A Cooke triplet. Oblique beams are cut off by the mounts:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxObjective[name=O, f=6, fnumber=5, field={0,20}, fill]{0}
+  \node at (3,-2.6) {$f=\luxValue{O}{f}\,\mathrm{cm}$,
+    $D=\luxValue{O}{entrance pupil}\,\mathrm{cm}$};
+\end{luxscene}
+\end{tkzexample}
+\de{Doppel-Gauß-Objektiv mit Hauptebenen und Pupillen:}\en{Double Gauss lens with principal planes and pupils:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxObjective[type=gauss, f=6, fnumber=2.4, field={0,14}, fill,
+    planes, pupils]{0}
+\end{luxscene}
+\end{tkzexample}
+\de{Beim Teleobjektiv liegen die Hauptebenen weit vorn, es ist kürzer als seine Brennweite. Das Weitwinkel in Retrofokus-Bauart lässt hinten Platz für einen Spiegel:}
+\en{In the telephoto lens the principal planes lie far in front, it is shorter than its focal length. The retrofocus wide-angle lens leaves room for a mirror behind it:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxObjective[type=telephoto, f=8, field={0,5}, planes, housing]{0}
+  \luxObjective[type=retrofocus, f=3, field={0,25}, planes]{(0,-4)}
+\end{luxscene}
+\end{tkzexample}
+\de{Bildkonstruktion mit einem Objektiv und ein eigenes Objektiv aus zwei verkitteten Gläsern:}
+\en{Image construction with a lens and a lens of your own made of two cemented glasses:}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-8.5}{8}, scale=0.8]
+  \luxObjective[name=O, f=3, iris=false, axis=false]{0}
+  \luxObject[name=G]{-6.5}
+  \luxImage[name=B, principal rays]{O}{G}
+\end{luxscene}
+\begin{luxscene}[scale=0.8]
+  \luxObjective[field=0, surfaces={{5}{0.9}{BK7}{1.4},
+    {-3.4}{0.3}{F2}{1.4}, {-13}{0}}]{0}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxLensPlot}
+\begin{NewMacroBox}{luxLensPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objektiv}\en{lens}}\marg{\de{Stelle}\en{position}}}
+\de{Schaubilder zu einem benannten Objektiv.}\en{Diagrams for a named lens.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{spot}{\texttt{spot} \de{(Punktbild)}\en{(spot diagram)}, \texttt{pupil} \de{(freie Pupille)}\en{(free pupil)}, \texttt{falloff} \de{(Randabfall)}\en{(falloff)}, \texttt{aberration} \de{(Öffnungsfehler in drei Farben)}\en{(spherical aberration in three colours)}}
+\TOline{field}{0, 10, 20}{\de{Bildwinkel für \texttt{spot} und \texttt{pupil}}\en{field angles for \texttt{spot} and \texttt{pupil}}}
+\TOline{focal length}{50mm}{\de{wirkliche Brennweite für die Maßstäbe}\en{real focal length for the scales}}
+\TOline{focus, n}{0, 13}{\de{Verschiebung der Bildebene in mm; Strahlen je Durchmesser}\en{shift of the image plane in mm; rays per diameter}}
+\TOline{size, spacing, width, height}{\de{je nach Bild}\en{depends}}{\de{Maße in cm}\en{dimensions in cm}}
+\TOline{max field, range}{25, auto}{\de{größter Winkel, Bereich der waagrechten Achse}\en{largest angle, range of the horizontal axis}}
+\end{hhgymTable}
+\de{Werte: \texttt{spot 10} (mittlerer Radius in µm bei $10^\circ$), \texttt{airy} (Beugungsscheibchen in µm).}
+\en{Values: \texttt{spot 10} (rms radius in µm at $10^\circ$), \texttt{airy} (Airy disc in µm).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxObjective[name=O, fnumber=4, draw=false]{0}
+  \luxLensPlot[show=pupil, field={0,12,20}]{O}{0}
+  \luxLensPlot[show=spot, field={0,10,20}]{O}{(0,-3.4)}
+  \luxLensPlot[show=falloff, height=2.4]{O}{(8.5,-1)}
+  \luxLensPlot[show=aberration, height=2.4]{O}{(9.5,-5)}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxDepthOfField}
+\begin{NewMacroBox}{luxDepthOfField}{\oarg{\de{Optionen}\en{options}}\marg{\de{Stelle}\en{position}}}
+\de{Schärfentiefe: Skizze (nicht maßstäblich) mit Nah- und Fernpunkt und die wirklichen Bereiche für mehrere Blendenzahlen.}
+\en{Depth of field: sketch (not to scale) with near and far point and the real ranges for several f-numbers.}
+\begin{hhgymTable}
+\OptHead
+\TOline{f, fnumber}{50mm, 4}{\de{Brennweite, Blendenzahl}\en{focal length, f-number}}
+\TOline{distance}{3m}{\de{eingestellte Entfernung}\en{focused distance}}
+\TOline{circle}{0.03mm}{\de{zulässiger Unschärfekreis}\en{permitted circle of confusion}}
+\TOline{show}{sketch}{\de{\texttt{sketch}, \texttt{scale} oder beides}\en{\texttt{sketch}, \texttt{scale} or both}}
+\TOline{compare}{---}{\de{Blendenzahlen für \texttt{scale}}\en{f-numbers for \texttt{scale}}}
+\TOline{max distance, width, bar height}{auto, 8, 0.42}{\de{Ende der Skala, Maße}\en{end of the scale, dimensions}}
+\end{hhgymTable}
+\de{Werte in m: \texttt{near}, \texttt{far}, \texttt{depth}, \texttt{hyperfocal}. Ohne Bild: \cs{luxCalc} mit \texttt{near point}, \texttt{far point}, \texttt{hyperfocal distance}.}
+\en{Values in m: \texttt{near}, \texttt{far}, \texttt{depth}, \texttt{hyperfocal}. Without a picture: \cs{luxCalc} with \texttt{near point}, \texttt{far point}, \texttt{hyperfocal distance}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxDepthOfField[name=D, f=50mm, distance=3m,
+    show={sketch,scale}, compare={2,4,8,16}]{0}
+\end{luxscene}
+\end{tkzexample}

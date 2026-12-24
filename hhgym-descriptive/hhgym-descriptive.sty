@@ -1,0 +1,351 @@
+%% hhgym-descriptive.sty -- Darstellende Geometrie mit TikZ
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% Mehrtafelprojektion (Grund-, Auf-, Seitenriss, Seitenrisse fuer wahre
+%% Laengen und Flaechen), Axonometrie (isometrisch, dimetrisch nach DIN 5,
+%% trimetrisch, Pohlke), schiefe Parallelprojektion (Kavalier, Kabinett,
+%% Militaer), Zentralprojektion (Flucht-, Distanzpunkte, Horizont), kotierte
+%% Projektion (Dachausmittlung, Gelaendeschnitt), Schatten bei Parallel- und
+%% Zentralbeleuchtung, Hilfen fuer den Unterricht.  Die Rechnung erledigt
+%% hhgym-descriptive.lua: LuaLaTeX direkt, pdfLaTeX ueber texlua
+%% (-shell-escape) oder aus dem Zwischenspeicher.  Ist hhgym-solids geladen,
+%% stehen (mit LuaLaTeX) alle seine Koerper zur Verfuegung.
+%% Bibliotheken: \usetikzdescriptivelibrary{cut,monge,dimension,perspective,
+%%   terrain,worksheet} oder als Paketoptionen.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-descriptive}[2026/12/22 v0.2 Darstellende Geometrie mit TikZ]
+\RequirePackage{hhgym-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\newif\iftdg@force \tdg@forcefalse
+\DeclareOption{recompute}{\tdg@forcetrue}
+\DeclareOption{solutions}{\AtEndOfPackage{\hhgymset{solutions=true}}}
+\def\tdg@liblist{}
+\DeclareOption*{\edef\tdg@liblist{\ifx\tdg@liblist\@empty\else\tdg@liblist,\fi\CurrentOption}}
+\ProcessOptions\relax
+
+\ifluatex
+  \directlua{tdg = require('hhgym-descriptive')}
+\else
+  \hhgym@useluacall
+\fi
+% geladene Rechenkerne der Bibliotheken (fuer texlua)
+\def\tdg@lualibs{}
+\def\tdg@loadlua#1{%
+  \ifluatex\directlua{tdg.library('#1')}\else
+    \g@addto@macro\tdg@lualibs{tdg.library('#1') }\fi}
+
+%--------------------------------------------------------------------------
+% Stile
+%--------------------------------------------------------------------------
+\definecolor{dgblue}{RGB}{20,120,160}
+\def\dgPointRadius{1.3pt}
+\tikzset{
+  dg picture/.style={line cap=round, line join=round},
+  dg visible/.style={line width=0.8pt},
+  dg hidden/.style={line width=0.45pt, dash pattern=on 2.4pt off 1.6pt, hhgym hidden},
+  dg hidden line/.style={},
+  dg line/.style={line width=0.8pt},
+  dg face/.style={},
+  dg projector/.style={line width=0.25pt, black!45},
+  dg construction/.style={line width=0.3pt, black!60},
+  dg miter/.style={line width=0.3pt, black!60},
+  dg fold/.style={line width=0.5pt},
+  dg fold label/.style={font=\footnotesize, inner sep=1.5pt},
+  dg label/.style={font=\footnotesize, inner sep=1.6pt},
+  dg free label/.style={font=\footnotesize},
+  dg view name/.style={font=\small\itshape, text=black!70},
+  dg point/.style={fill=black},
+  dg hidden point/.style={fill=white, draw=black, line width=0.4pt},
+  dg shadow point/.style={fill=black!70},
+  dg light ray/.style={line width=0.3pt, black!65},
+  dg self shadow/.style={fill=black!22, draw=black!22},
+  dg cast shadow/.style={fill=black!45, draw=black!45, line width=0.4pt},
+  dg axis/.style={line width=0.5pt},
+  dg axis label/.style={font=\footnotesize, inner sep=1.5pt},
+  dg horizon/.style={line width=0.4pt, black!70},
+  dg vanishing point/.style={fill=red!70!black},
+  dg vanishing line/.style={line width=0.25pt, red!50!black!60},
+  dg contour/.style={line width=0.4pt, brown!70!black},
+  dg contour major/.style={line width=0.7pt},
+  dg contour label/.style={font=\tiny, inner sep=1pt, text=brown!50!black},
+  dg height label/.style={font=\tiny, inner sep=1pt, fill=white, fill opacity=0.8, text opacity=1},
+  dg section line/.style={line width=0.6pt, dash pattern=on 6pt off 2pt on 1pt off 2pt},
+  dg profile/.style={line width=0.9pt},
+  dg profile fill/.style={fill=brown!15},
+  dg profile grid/.style={line width=0.2pt, black!35},
+  dg tick/.style={line width=0.5pt},
+  dg slope line/.style={line width=0.6pt, double, double distance=1pt},
+  dg paper/.style={line width=0.2pt, black!18},
+  dg paper dot/.style={fill=black!40},
+  dg current/.style={red!80!black},
+  dg intersection curve/.style={},
+  dg solution/.style={red!70!black},
+}
+% Flaeche: Farbe, Helligkeit in Prozent, Stil, Pfad
+\newcommand\dgFace[4]{%
+  \colorlet{tdg@c}{#1}%
+  \ifnum#2<100 \colorlet{tdg@c}{tdg@c!#2!black}\fi
+  \fill[fill=tdg@c, draw=tdg@c, line width=0.15pt, #3] #4;}
+% Hoehenangaben (kotierte Projektion)
+\newcommand\dgHeight[1]{\pgfmathprintnumber[fixed, precision=2]{#1}}
+% Namen der Risse
+\newcommand\dgViewName[2]{%
+  \ifcase#2\relax\or\dgNameTop\or\dgNameFront\or\dgNameSide\else\dgNameAux{#2}\fi}
+\newcommand\dgNameTop{Grundriss}
+\newcommand\dgNameFront{Aufriss}
+\newcommand\dgNameSide{Seitenriss}
+\newcommand\dgNameAux[1]{#1.\,Riss}
+\def\tdg@english{%
+  \renewcommand\dgNameTop{top view}%
+  \renewcommand\dgNameFront{front view}%
+  \renewcommand\dgNameSide{side view}%
+  \renewcommand\dgNameAux[1]{auxiliary view ##1}}
+\AtBeginDocument{%
+  \hhgym@setlang
+  \ifluatex\directlua{tdg.setlang('\hhgym@lg')}\else
+    \def\tdg@tmp{de}\ifx\hhgym@lg\tdg@tmp\else\tdg@english\fi\fi}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen
+%--------------------------------------------------------------------------
+% wirken bis zum Ende der TeX-Gruppe
+\def\tdg@defaults{}
+\def\tdg@soliddefaults{}
+\newcommand\dgset[1]{\edef\tdg@defaults{\unexpanded\expandafter{\tdg@defaults}#1,}}
+\newcommand\dgsolidset[1]{\edef\tdg@soliddefaults{\unexpanded\expandafter{\tdg@soliddefaults}#1,}}
+% Loesungen: \hhgymset{solutions=true|false}, \hhgymIfSolutions (hhgym-base)
+\newcounter{tdg@scene}
+\def\tdg@prefix{\jobname-dg}
+
+% Uebergabe an Lua: LuaLaTeX sofort, sonst als Programmtext gesammelt
+\def\tdg@prog{}
+\ifluatex
+  \def\tdg@add#1#2#3{%
+    \begingroup
+      \protected@edef\tdg@o{#2}%
+      \protected@edef\tdg@a{#3}%
+      \directlua{tdg.scene:add('#1', [==[\unexpanded\expandafter{\tdg@o}]==]
+        \unexpanded\expandafter{\tdg@a})}%
+    \endgroup}
+\else
+  \def\tdg@add#1#2#3{%
+    \begingroup
+      \protected@edef\tdg@o{#2}%
+      \protected@edef\tdg@a{#3}%
+      \xdef\tdg@prog{\unexpanded\expandafter{\tdg@prog}%
+        tdg.scene:add('#1', [==[\unexpanded\expandafter{\tdg@o}]==]
+        \unexpanded\expandafter{\tdg@a})\noexpand\tdg@nl}%
+    \endgroup}
+\fi
+\def\tdg@arg#1{,[==[#1]==]}
+% \tdg@libcmd{\dgName}{<Lua-Art>}{<Zahl der Argumente>}: Befehl einer Bibliothek
+% \dgName[Optionen]{..}{..}, in dgscene verfuegbar
+\def\tdg@libcommands{}
+\def\tdg@libcmd#1#2#3{%
+  \edef\tdg@tmp{tdg@\expandafter\@gobble\string#1}%
+  \expandafter\tdg@@libcmd\csname\tdg@tmp\endcsname{#1}{#2}{#3}}
+\def\tdg@@libcmd#1#2#3#4{%
+  \ifcase#4\relax
+    \newcommand#1[1][]{\tdg@add{#3}{##1}{}}\or
+    \newcommand#1[2][]{\tdg@add{#3}{##1}{\tdg@arg{##2}}}\or
+    \newcommand#1[3][]{\tdg@add{#3}{##1}{\tdg@arg{##2}\tdg@arg{##3}}}\or
+    \newcommand#1[4][]{\tdg@add{#3}{##1}{\tdg@arg{##2}\tdg@arg{##3}\tdg@arg{##4}}}\fi
+  \g@addto@macro\tdg@libcommands{\let#2#1}}
+
+\newcommand\tdg@solid[2][]{\tdg@add{solid}{\tdg@soliddefaults#1}{\tdg@arg{#2}}}
+\newcommand\tdg@roof[2][]{\tdg@add{roof}{\tdg@soliddefaults#1}{\tdg@arg{#2}}}
+\newcommand\tdg@point[3][]{\tdg@add{point}{#1}{\tdg@arg{#2}\tdg@arg{#3}}}
+\newcommand\tdg@line[2][]{\tdg@add{line}{#1}{\tdg@arg{#2}}}
+\newcommand\tdg@polygon[2][]{\tdg@add{polygon}{#1}{\tdg@arg{#2}}}
+\newcommand\tdg@intersection[4][]{\tdg@add{intersection}{#1}{\tdg@arg{#2}\tdg@arg{#3}\tdg@arg{#4}}}
+\newcommand\tdg@aux[1][]{\tdg@add{auxview}{#1}{}}
+\newcommand\tdg@projector[2][]{\tdg@add{projector}{#1}{\tdg@arg{#2}}}
+\newcommand\tdg@vanishing[2][]{\tdg@add{vanishing}{#1}{\tdg@arg{#2}}}
+\newcommand\tdg@shadowpoint[2][]{\tdg@add{shadowpoint}{#1}{\tdg@arg{#2}}}
+\newcommand\tdg@terrain[2][]{\tdg@add{terrain}{#1}{\tdg@arg{#2}}}
+\newcommand\tdg@profile[3][]{\tdg@add{profile}{#1}{\tdg@arg{#2}\tdg@arg{#3}}}
+\newcommand\tdg@graduate[2][]{\tdg@add{graduate}{#1}{\tdg@arg{#2}}}
+\newcommand\tdg@planecontours[2][]{\tdg@add{planecontours}{#1}{\tdg@arg{#2}}}
+\newcommand\tdg@axes[1][]{\tdg@add{axes}{#1}{}}
+\newcommand\tdg@label[3][]{\tdg@add{label}{#1}{\tdg@arg{#2},[==[\detokenize{#3}]==]}}
+\newcommand\tdg@step[1]{\tdg@add{step}{}{\tdg@arg{#1}}}
+\newcommand\tdg@tikz[2][]{\tdg@add{tikz}{#1}{,[==[\detokenize{#2}]==]}}
+\newcommand\tdg@circle[2][]{\tdg@add{circle}{#1}{\tdg@arg{#2}}}
+
+\newenvironment{dgscene}[1][]{%
+  \begingroup
+  \stepcounter{tdg@scene}%
+  \protected@edef\tdg@sceneopts{\tdg@defaults#1}%
+  \ifluatex
+    \directlua{tdg.solutions = \ifhhgym@solutions true\else false\fi}%
+    \directlua{tdg.begin_scene([==[\unexpanded\expandafter{\tdg@sceneopts}]==])}%
+  \else
+    \xdef\tdg@prog{tdg.solutions = \ifhhgym@solutions true\else false\fi
+      \noexpand\tdg@nl tdg.begin_scene([==[\unexpanded\expandafter{\tdg@sceneopts}]==])\noexpand\tdg@nl}%
+  \fi
+  \let\dgSolid\tdg@solid
+  \let\dgRoof\tdg@roof
+  \let\dgPoint\tdg@point
+  \let\dgLine\tdg@line
+  \let\dgPolygon\tdg@polygon
+  \let\dgIntersection\tdg@intersection
+  \let\dgAuxView\tdg@aux
+  \let\dgProjector\tdg@projector
+  \let\dgVanishingPoint\tdg@vanishing
+  \let\dgShadowPoint\tdg@shadowpoint
+  \let\dgTerrain\tdg@terrain
+  \let\dgProfile\tdg@profile
+  \let\dgGraduate\tdg@graduate
+  \let\dgPlaneContours\tdg@planecontours
+  \let\dgAxes\tdg@axes
+  \let\dgLabel\tdg@label
+  \let\dgStep\tdg@step
+  \let\dgTikz\tdg@tikz
+  \let\dgCircle\tdg@circle
+  \tdg@libcommands
+  \ignorespaces
+}{%
+  \ifluatex
+    \directlua{tdg.finish('\tdg@prefix\arabic{tdg@scene}.tex',
+      \iftdg@force true\else false\fi)}%
+  \else
+    \tdg@pdffinish
+  \fi
+  \endgroup
+}
+% pdfLaTeX: Szene als \jobname-dg<n>.lua schreiben und mit texlua rechnen,
+% wenn sie sich geaendert hat; ohne -shell-escape gilt der Zwischenspeicher
+% (z. B. eines Laufs mit LuaLaTeX).
+\def\tdg@md{}
+\def\tdg@pdffinish{%
+  \xdef\tdg@file{\tdg@prefix\arabic{tdg@scene}}%
+  \edef\tdg@old{\pdf@filemdfivesum{\tdg@file.lua}}%
+  \immediate\openout\hhgym@out=\tdg@file.lua\relax
+  \begingroup
+    \newlinechar=`\^^J\def\tdg@nl{^^J}%
+    \immediate\write\hhgym@out{%
+      if not tdg then kpse.set_program_name('luatex')^^J%
+      tdg = require('hhgym-descriptive') end^^J%
+      \tdg@lualibs^^J%
+      tdg.setlang('\hhgym@lg')^^J%
+      \tdg@prog
+      if not tdg_values then tdg.finish('\tdg@file.tex', \iftdg@force true\else false\fi) end}%
+  \endgroup
+  \immediate\closeout\hhgym@out
+  \xdef\tdg@md{\pdf@filemdfivesum{\tdg@file.lua}}%
+  \let\tdg@run\@empty
+  \iftdg@force\def\tdg@run{1}\fi
+  \ifx\tdg@md\tdg@old\else\def\tdg@run{1}\fi
+  \IfFileExists{\tdg@file.tex}{}{\def\tdg@run{1}}%
+  \ifx\tdg@run\@empty\else
+    \ifnum\pdf@shellescape=\@ne
+      \immediate\write18{texlua \tdg@file.lua}%
+    \else
+      \ifx\tdg@old\@empty
+        \PackageWarning{hhgym-descriptive}{Szene \arabic{tdg@scene} aus dem Zwischenspeicher
+          (falls\MessageBreak vorhanden); neu rechnen: LuaLaTeX oder -shell-escape}%
+      \else
+        \PackageWarning{hhgym-descriptive}{Szene \arabic{tdg@scene} hat sich geaendert;\MessageBreak
+          neu rechnen: LuaLaTeX oder -shell-escape}%
+      \fi
+    \fi
+  \fi
+  \IfFileExists{\tdg@file.tex}{\begingroup\hhgym@stdcatcodes\input{\tdg@file.tex}\endgroup}{%
+    \PackageError{hhgym-descriptive}{Kein Bild \tdg@file.tex}{Einmal mit lualatex oder pdflatex -shell-escape uebersetzen.}}}
+
+% Alle Schritte einer Szene (steps=all|beamer): \dgStepFrame{<k>}{<n>}{<Bild>}
+\newcommand\dgStepFrame[3]{#3\hspace{1em}}
+\newcommand\dgStepsBeamer{%
+  \def\dgStepFrame##1##2##3{%
+    \ifnum##1=##2\relax\only<##1->{##3}\else\only<##1>{##3}\fi}}
+
+% Werte (nach der Szene)
+\ifluatex
+  \newcommand\dgRawValue[2]{\directlua{tex.sprint(tdg.value([==[#1]==], [==[#2]==]))}}
+  \def\tdg@getvalue#1#2{\edef\tdg@v{\dgRawValue{#1}{#2}}}
+\else
+  \newcommand\dgRawValue[2]{\tdg@getvalue{#1}{#2}\tdg@v}
+  \def\tdg@getvalue#1#2{%
+    \hhgym@luacall{hhgym-descriptive}{filevalue('\tdg@file.lua','\tdg@md',[==[#1]==],[==[#2]==])}%
+    \let\tdg@v\hhgym@result}
+\fi
+\newcommand\dgValue[3][]{\begingroup
+  \tdg@getvalue{#2}{#3}%
+  \pgfkeys{/pgf/number format/.cd,fixed,precision=2,#1}%
+  \pgfmathprintnumber{\tdg@v}\endgroup}
+
+%--------------------------------------------------------------------------
+% Bildfolgen: Animation (Paket animate) oder Filmstreifen zum Drucken
+%--------------------------------------------------------------------------
+% \dgAnimation[from=,to=,frames=,fps=,mode=animate|filmstrip,...]{\t}{<Bild>}
+\newif\iftdg@anstrip
+\newif\iftdg@ancyclic
+\pgfkeys{/hhgym-descriptive/animation/.is family,/hhgym-descriptive/animation/.cd,
+  from/.store in=\tdg@anfrom, to/.store in=\tdg@anto,
+  frames/.store in=\tdg@anframes, fps/.store in=\tdg@anfps,
+  options/.store in=\tdg@anoptions, columns/.store in=\tdg@ancols,
+  sep/.store in=\tdg@ansep, label/.code={\def\tdg@anlabel##1{#1}},
+  mode/.is choice,
+  mode/animate/.code={\tdg@anstripfalse}, mode/filmstrip/.code={\tdg@anstriptrue},
+  cyclic/.is if=tdg@ancyclic, cyclic/.default=true,
+  from=0,to=360,frames=12,fps=8,options={controls,loop},
+  columns=4,sep=1em,label={},mode=animate,cyclic=false}
+\newcommand\dgAnimation[3][]{\begingroup
+  \pgfqkeys{/hhgym-descriptive/animation}{#1}%
+  \pgfmathtruncatemacro\tdg@ann{\tdg@anframes}%
+  % cyclic: letztes Bild = erstes Bild weglassen (volle Umdrehung)
+  \pgfmathsetmacro\tdg@anstep{\ifnum\tdg@ann>1
+    ((\tdg@anto)-(\tdg@anfrom))/(\tdg@ann\iftdg@ancyclic\else-1\fi)\else 0\fi}%
+  \pgfmathsetmacro\tdg@anstart{\tdg@anfrom}%
+  \iftdg@anstrip
+    \par\noindent\tdg@anstripgo{#2}{#3}\par
+  \else
+    \@ifundefined{animateinline}{\PackageError{hhgym-descriptive}{\string\dgAnimation\space
+      braucht \string\usepackage{animate}}{Oder mode=filmstrip benutzen.}}{}%
+    \edef\tdg@tmp{\noexpand\begin{animateinline}[\unexpanded\expandafter{\tdg@anoptions}]{\tdg@anfps}}%
+    \tdg@tmp
+    \edef\tdg@tmp{\noexpand\multiframe{\tdg@ann}{itdgAnim=0+1}}%
+    \tdg@tmp{\pgfmathsetmacro#2{\tdg@anstart+\itdgAnim*\tdg@anstep}#3}%
+    \end{animateinline}%
+  \fi
+  \endgroup}
+\newcount\tdg@ancount
+\newsavebox\tdg@anbox
+\long\def\tdg@anstripgo#1#2{%
+  \tdg@ancount=0
+  \begingroup\lineskip=\tdg@ansep\relax\centering
+  \loop\ifnum\tdg@ancount<\tdg@ann\relax
+    \pgfmathsetmacro#1{\tdg@anstart+\the\tdg@ancount*\tdg@anstep}%
+    \sbox\tdg@anbox{\begin{tabular}[b]{@{}c@{}}#2\\[2pt]\tdg@anlabel{#1}\end{tabular}}%
+    \usebox\tdg@anbox
+    \advance\tdg@ancount\@ne
+    \ifnum\tdg@ancount<\tdg@ann\relax
+      \pgfmathtruncatemacro\tdg@tmp{mod(\the\tdg@ancount,\tdg@ancols)}%
+      \ifnum\tdg@tmp=0 \par\else\hspace{\tdg@ansep}\fi
+    \fi
+  \repeat
+  \par\endgroup}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzdescriptivelibrary[1]{%
+  \@for\tdg@lib:=#1\do{%
+    \edef\tdg@lib{\expandafter\tdg@trim\tdg@lib\@nil}%
+    \ifx\tdg@lib\@empty\else
+      \@ifundefined{tdg@lib@\tdg@lib @loaded}{%
+        \expandafter\gdef\csname tdg@lib@\tdg@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{hhgymdescriptivelibrary\tdg@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzdescriptivelibrary
+\def\tdg@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\tdg@liblist\@empty\else
+  \AtEndOfPackage{\expandafter\usetikzdescriptivelibrary\expandafter{\tdg@liblist}}
+\fi
+
+\endinput
