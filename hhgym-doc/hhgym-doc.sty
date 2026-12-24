@@ -18,6 +18,9 @@
 \RequirePackage{iftex}
 \RequirePackage{tkzexample}
 \RequirePackage{makeidx}
+\RequirePackage{multicol}
+\RequirePackage{needspace}
+\RequirePackage{etoolbox}
 \makeindex
 
 %--------------------------------------------------------------- Farben
@@ -135,8 +138,18 @@
 \newcommand\hhgym@idxlib[1]{\index{#1@\texttt{#1} (\hhgym@ifen{library}{Bibliothek})}}
 \let\hhgym@NewMacroBox\NewMacroBox
 \renewcommand\NewMacroBox[2]{\hhgym@idxmacro{#1}\hhgym@NewMacroBox{#1}{#2}}
+% kuerzere Titelzeile: \begin{..}[<options>] ... \end{..}
+\patchcmd\NewEnvBox{\meta{environment contents}}{\dots}{}{%
+  \PackageWarning{hhgym-doc}{Titelzeile von NewEnvBox nicht angepasst}}
 \let\hhgym@NewEnvBox\NewEnvBox
 \renewcommand\NewEnvBox[1]{\hhgym@idxenv{#1}\hhgym@NewEnvBox{#1}}
+% Verzeichnis zweispaltig (tkz-doc setzt es einspaltig)
+\renewenvironment{theindex}
+  {\section*{\indexname}\markboth{\indexname}{\indexname}%
+   \setlength\columnsep{35pt}\begin{multicols}{2}%
+   \parindent=0pt \parskip=0pt plus .3pt \parfillskip=0pt plus 1fil
+   \raggedright\let\item\@idxitem}
+  {\end{multicols}}
 \newcommand\hhgymIndex{%
   \clearpage
   \phantomsection\addcontentsline{toc}{section}{\hhgym@ifen{Index of commands}{Befehlsindex}}%
@@ -188,9 +201,12 @@
 \newcommand\ValHead{\hhgym@ifen{\hhgymHead{Value}{Unit}{Meaning}}%
   {\hhgymHead{Wert}{Einheit}{Bedeutung}}}
 % Abschnittstitel mit Befehlsnamen (ohne Probleme in Lesezeichen)
+% \needspace haelt die Ueberschrift mit dem Anfang des Kastens zusammen
 \newcommand\hhgymMacroSection[2][subsection]{%
+  \needspace{8\baselineskip}%
   \csname #1\endcsname{\texorpdfstring{\tkzcname{#2}}{\textbackslash #2}}}
 \newcommand\hhgymEnvSection[2][subsection]{%
+  \needspace{8\baselineskip}%
   \csname #1\endcsname{\hhgym@ifen{\texorpdfstring{Environment \texttt{#2}}{Environment #2}}%
     {\texorpdfstring{Umgebung \texttt{#2}}{Umgebung #2}}}}
 
