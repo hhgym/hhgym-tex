@@ -1,0 +1,306 @@
+%% hhgym-relativity.sty -- Spezielle Relativitaetstheorie mit TikZ
+%%
+%% Version und Datum: \ProvidesPackage (unten), einzige Stelle
+%% Teil der Sammlung hhgym-tex: https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig
+%%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
+%% Vorlage: Die Abbildungen gehen auf das Skript "Relativitaetstheorie" von
+%%   Peter Kreissig zurueck (Physik, Heinrich-Hertz-Gymnasium). Sie sind neu
+%%   programmiert und lassen sich ueber Optionen aendern.
+%% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
+%%
+%% Kern: Minkowski-Diagramme mit beliebig vielen Bezugssystemen, Ereignisse,
+%% Weltlinien, Lichtsignale, Lichtkegel, Ableselinien, Werte.
+%% Die Rechnung erledigt hhgym-relativity.lua (Cache \jobname-rl<n>.tex, siehe
+%% hhgym-base) mit hhgym-base-relativity.lua.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-relativity}[2026/12/24 v0.1 Spezielle Relativitaetstheorie mit TikZ]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+\RequirePackage{hhgym-base}[2026/12/24]
+\hhgym@useluacall
+\hhgym@setversion\rl@version{hhgym-relativity}
+\def\rl@liblist{}
+\def\rl@libs{}% geladene Bibliotheken mit Lua-Teil (hhgym-relativity-<name>.lua)
+\DeclareOption*{\edef\rl@liblist{\rl@liblist,\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{relblue}{RGB}{20,95,170}
+\definecolor{relgreen}{RGB}{20,125,70}
+\definecolor{relred}{RGB}{205,40,30}
+\tikzset{
+  % Bezugssysteme in der Reihenfolge von frames={...}
+  rel frame 1/.style={black},
+  rel frame 2/.style={relblue},
+  rel frame 3/.style={relgreen},
+  rel frame 4/.style={violet!80!black},
+  rel frame 5/.style={orange!85!black},
+  rel frame 6/.style={brown!80!black},
+  % Achsen und Gitter
+  rel axis/.style={draw, line width=0.8pt},
+  rel axis tip/.style={-{Stealth[length=6pt,width=5pt]}},
+  rel axis label/.style={inner sep=3pt, align=center},
+  rel tick/.style={draw, line width=0.5pt},
+  rel tick label/.style={font=\scriptsize, inner sep=3.5pt},
+  rel grid/.style={draw, line width=0.3pt},
+  rel grid line/.style={draw opacity=0.22},
+  % Ereignisse, Linien
+  rel event/.style={circle, inner sep=0pt, minimum size=4pt, fill},
+  rel label/.style={font=\small, inner sep=3pt},
+  rel worldline/.style={draw, line width=1pt, line join=round},
+  rel forbidden/.style={relred!55!black, densely dashed},
+  rel mark/.style={circle, inner sep=0pt, minimum size=3pt, fill=white, draw},
+  rel mark label/.style={font=\scriptsize, inner sep=3pt},
+  rel isotemporal/.style={draw, line width=0.6pt, densely dashed},
+  rel isopositional/.style={draw, line width=0.6pt, densely dashed},
+  % Licht
+  rel light/.style={draw=orange!90!black, line width=0.8pt},
+  rel signal/.style={draw, relred, line width=0.8pt, -{Stealth[length=5.5pt,width=4.5pt]}},
+  rel tachyon/.style={line width=1pt},
+  rel signal label/.style={relred},
+  rel future/.style={fill=orange, fill opacity=0.16},
+  rel past/.style={fill=orange, fill opacity=0.08},
+  rel region label/.style={font=\small},
+  % Ablesen
+  rel readoff/.style={draw, line width=0.6pt, densely dotted},
+  rel compass/.style={draw, line width=0.6pt, dashed, -{Stealth[length=5pt,width=4pt]}},
+  rel foot/.style={circle, inner sep=0pt, minimum size=3.4pt, fill=white, draw},
+  rel value/.style={font=\small, inner sep=4pt},
+  % Koerper
+  rel rod/.style={draw, line width=2.4pt, line cap=butt},
+  rel rod end/.style={},
+  rel rod area/.style={fill, fill opacity=0.1},
+}
+\providecommand\relnum[1]{\pgfmathprintnumber[fixed,precision=2]{#1}}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \relset{<Schluessel>}
+%--------------------------------------------------------------------------
+%   Szene: frames, v, rest, x, t, unit, c, x unit, t unit, axes, ticks,
+%          tick labels, grid, grid step
+%   <Befehl ohne \>={<Optionen>}: Standardoptionen dieses Befehls
+%   Alles andere geht als TikZ-Option an das Bild.
+\newif\ifrl@cache \rl@cachetrue
+\def\rl@scene{}
+\def\rl@tikz{}
+\def\rl@unit{1}
+\def\rl@addscene#1#2{\protected@edef\rl@scene{\rl@scene,#1={#2}}}
+\def\rl@scenekeys#1{\@for\rl@k:=#1\do{%
+  \edef\rl@tmp{\noexpand\pgfqkeys{/rel}{\rl@k/.code={\noexpand\rl@addscene{\rl@k}{####1}}}}\rl@tmp}}
+\rl@scenekeys{frames,v,rest,x,t,c,x unit,t unit,time axis,axes,ticks,tick labels,grid,grid step}
+\pgfqkeys{/rel}{
+  grid/.default=rest,
+  unit/.code={\pgfmathparse{#1}\edef\rl@unit{\pgfmathresult}\rl@addscene{unit}{\rl@unit}},
+  cache/.is if=rl@cache,
+  .unknown/.code={%
+    \protected@edef\rl@tmp{#1}%
+    \ifcsname\pgfkeyscurrentname\endcsname
+      \expandafter\let\csname rl@opt@\pgfkeyscurrentname\endcsname\rl@tmp
+    \else
+      \ifx\rl@tmp\pgfkeysnovalue@text
+        \edef\rl@tmp{\pgfkeyscurrentname}%
+      \else
+        \edef\rl@tmp{\pgfkeyscurrentname={\unexpanded\expandafter{\rl@tmp}}}%
+      \fi
+      \edef\rl@tikz{\unexpanded\expandafter{\rl@tikz},\unexpanded\expandafter{\rl@tmp}}%
+    \fi},
+}
+\newcommand\relset[1]{\pgfqkeys{/rel}{#1}}
+
+%--------------------------------------------------------------------------
+% Szene
+%--------------------------------------------------------------------------
+% \rl@defs sammelt die Befehle der Szene; jeder neue Befehl kennt alle
+% vorigen. Nach der Szene bleiben sie fuer \relValue erhalten.
+\def\rl@defs{}
+\def\rl@lastscene{}
+\newif\ifrl@ownpic
+\newenvironment{spacetimescene}[1][]{%
+  \pgfqkeys{/rel}{#1}%
+  \edef\rl@tmp{[x=\rl@unit cm,y=\rl@unit cm,\unexpanded\expandafter{\rl@tikz}]}%
+  \ifpgfpicture\rl@ownpicfalse\expandafter\scope\rl@tmp
+  \else\rl@ownpictrue\expandafter\tikzpicture\rl@tmp\fi
+  \gdef\rl@defs{}\global\let\rl@lastscene\rl@scene
+  \rl@do{axes}{rl@axes}{}{}%
+  \ignorespaces
+}{%
+  \ifrl@ownpic\endtikzpicture\else\endscope\fi}
+
+%--------------------------------------------------------------------------
+% Zeichenbefehle: \rl@do{<Lua-Befehl>}{<TeX-Name>}{<Optionen>}{<Lua-Argumente>}
+%--------------------------------------------------------------------------
+\def\rl@arg#1{[==[#1]==],}
+\def\rl@prefix{\jobname-rl}
+\def\rl@do#1#2#3#4{%
+  \begingroup
+    \hhgym@setlang
+    \protected@edef\rl@this{{'#1',%
+      [==[\ifcsname rl@opt@#2\endcsname\csname rl@opt@#2\endcsname,\fi#3]==],{#4}},}%
+    \protected@edef\rl@all{cmd='#1', version='\rl@version', libs='\rl@libs',
+      scene=[==[\rl@scene]==],
+      defs={\unexpanded\expandafter{\rl@defs}},
+      opts=[==[\ifcsname rl@opt@#2\endcsname\csname rl@opt@#2\endcsname,\fi#3]==],
+      args={#4}, lang='\hhgym@lg'%
+      \ifhhgym@solutions, solutions=true\fi}%
+    \xdef\rl@defs{\unexpanded\expandafter{\rl@defs}\unexpanded\expandafter{\rl@this}}%
+    \edef\rl@hash{\hhgym@mdfive\rl@all}%
+    \hhgym@luacompute{hhgym-relativity}{run}{\unexpanded\expandafter{\rl@all},}%
+      {\rl@hash}{\rl@prefix}{\ifrl@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {hhgym-relativity: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+% Bausteine der Ergebnisdateien
+\def\rlM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
+\def\rlL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}
+\def\rlC#1#2#3#4#5#6{\pgfpathcurveto{\pgfpointxy{#1}{#2}}{\pgfpointxy{#3}{#4}}{\pgfpointxy{#5}{#6}}}
+\def\rlZ{\pgfpathclose}
+\def\rlPath#1#2{\path[#1]\pgfextra{#2};}
+% \rl@new{<TeX-Name>}{<Lua-Befehl>}{<Zahl der Argumente>}
+\def\rl@new#1#2#3{%
+  \ifcase#3\or
+    \expandafter\newcommand\csname#1\endcsname[2][]{\rl@do{#2}{#1}{##1}{\rl@arg{##2}}}%
+  \or
+    \expandafter\newcommand\csname#1\endcsname[3][]{\rl@do{#2}{#1}{##1}{\rl@arg{##2}\rl@arg{##3}}}%
+  \or
+    \expandafter\newcommand\csname#1\endcsname[4][]{\rl@do{#2}{#1}{##1}{\rl@arg{##2}\rl@arg{##3}\rl@arg{##4}}}%
+  \fi}
+\rl@new{relEvent}{event}{2}
+\rl@new{relMeeting}{meeting}{3}
+\rl@new{relWorldline}{worldline}{2}
+\rl@new{relSignal}{signal}{3}
+\rl@new{relIsotemporal}{isotemporal}{1}
+\rl@new{relIsopositional}{isopositional}{1}
+\rl@new{relCone}{cone}{1}
+\rl@new{relReadoff}{readoff}{1}
+\rl@new{relRod}{rod}{2}
+
+%--------------------------------------------------------------------------
+% Werte
+%--------------------------------------------------------------------------
+\def\rl@query#1#2{%
+  \hhgym@setlang
+  \begingroup
+    \protected@edef\rl@all{value({\unexpanded\expandafter{\rl@defs}},[==[\rl@lastscene]==],[==[#1]==],[==[#2]==],'\hhgym@lg','\rl@libs')}%
+    \edef\rl@all{\detokenize\expandafter{\rl@all}}%
+    \hhgym@luacall{hhgym-relativity}{\rl@all}%
+  \endgroup}
+\def\rl@querycalc#1#2{%
+  \begingroup
+    \protected@edef\rl@all{calc([==[#1]==],[==[#2]==],'\rl@libs')}%
+    \edef\rl@all{\detokenize\expandafter{\rl@all}}%
+    \hhgym@luacall{hhgym-relativity}{\rl@all}%
+  \endgroup}
+\def\rl@print#1{%
+  \def\reltext##1{##1}%
+  \def\relval##1{\pgfmathprintnumber[fixed,precision=2,#1]{##1}}%
+  \hhgym@result}
+\def\rl@raw{\def\reltext##1{##1}\def\relval##1{##1}\hhgym@result}
+\def\rl@store#1{%
+  \begingroup\def\reltext##1{\unexpanded{##1}}\def\relval##1{##1}%
+  \edef\rl@tmp{\endgroup\def\noexpand#1{\hhgym@result}}\rl@tmp}
+% \relValue[<pgf-Zahlformat>]{<Name>}{<Groesse> in <System>}: letzte (oder laufende) Szene
+\newcommand\relValue[3][]{\begingroup\rl@query{#2}{#3}\rl@print{#1}\endgroup}
+\newcommand\relRawValue[2]{\begingroup\rl@query{#1}{#2}\rl@raw\endgroup}
+\newcommand\relStore[3]{\rl@query{#2}{#3}\rl@store#1}
+% \relCalc[<pgf-Zahlformat>]{<Groesse>}{<Optionen>}: Formeln ohne Diagramm
+\newcommand\relCalc[3][]{\begingroup\rl@querycalc{#2}{#3}\rl@print{#1}\endgroup}
+\newcommand\relRawCalc[2]{\begingroup\rl@querycalc{#1}{#2}\rl@raw\endgroup}
+\newcommand\relStoreCalc[3]{\rl@querycalc{#2}{#3}\rl@store#1}
+
+%--------------------------------------------------------------------------
+% Derselbe Vorgang aus mehreren Systemen
+%--------------------------------------------------------------------------
+% \relViews[<Szene>]{S, S'={<weitere Optionen>}}{<Inhalt>}
+\def\rl@viewsep{\qquad}
+\pgfqkeys{/rel}{separator/.code={\def\rl@viewsep{#1}}}
+\pgfkeys{/rel/views/.is family, /rel/views/.unknown/.code={%
+  \edef\rl@view{\pgfkeyscurrentname}%
+  \protected@edef\rl@tmp{#1}%
+  \ifx\rl@tmp\pgfkeysnovalue@text\let\rl@tmp\@empty\fi
+  \ifrl@firstview\else\rl@viewsep\fi \rl@firstviewfalse
+  \begingroup
+  \edef\rl@tmp{\endgroup
+    \noexpand\begin{spacetimescene}[\unexpanded\expandafter{\rl@viewopts},rest={\rl@view},\unexpanded\expandafter{\rl@tmp}]}%
+  \rl@tmp \rl@viewbody \end{spacetimescene}}}
+\newif\ifrl@firstview
+\newcommand\relViews[3][]{%
+  \begingroup
+    \def\rl@viewopts{#1}\def\rl@viewbody{#3}\rl@firstviewtrue
+    \pgfqkeys{/rel}{#1}\def\rl@tikz{}\def\rl@scene{}%
+    \leavevmode\pgfqkeys{/rel/views}{#2}%
+  \endgroup}
+
+%--------------------------------------------------------------------------
+% Fertige Abbildung: Signal und Antwort (nach P. Kreissig)
+%--------------------------------------------------------------------------
+\newif\ifrl@readoff
+\pgfqkeys{/rel/echo}{
+  v/.store in=\rl@ev, send/.store in=\rl@esend, rest/.store in=\rl@erest,
+  height/.store in=\rl@eheight, station/.store in=\rl@estation, ship/.store in=\rl@eship,
+  readoff/.is if=rl@readoff, readoff/.default=true,
+  .unknown/.code={\edef\rl@tmp{\pgfkeyscurrentname\ifx\pgfkeyscurrentvalue\pgfkeysnovalue@text\else={\unexpanded{#1}}\fi}%
+    \edef\rl@eopts{\unexpanded\expandafter{\rl@eopts},\unexpanded\expandafter{\rl@tmp}}},
+}
+\newcommand\relEcho[1][]{%
+  \begingroup
+    \def\rl@ev{0.6}\def\rl@esend{1}\def\rl@erest{S}\def\rl@eheight{6}%
+    \def\rl@estation{}\def\rl@eship{}\def\rl@eopts{}\rl@readofftrue
+    \ifcsname rl@opt@relEcho\endcsname
+      \expandafter\let\expandafter\rl@tmp\csname rl@opt@relEcho\endcsname
+      \edef\rl@tmp{\noexpand\pgfqkeys{/rel/echo}{\unexpanded\expandafter{\rl@tmp}}}\rl@tmp\fi
+    \pgfqkeys{/rel/echo}{#1}%
+    \hhgym@luacall{hhgym-relativity}{echowindow([==[\rl@ev]==],[==[\rl@esend]==],[==[\rl@erest]==],[==[\rl@eheight]==])}%
+    \let\rl@tmpc\hhgym@result
+    % Beschriftungen auf der Seite ohne Achsenzahlen
+    \def\rl@tmpb{S}\pgfmathparse{\rl@ev<0}%
+    \ifnum\pgfmathresult=1 \def\rl@tmpa{right}\def\rl@tmpd{left}\else\def\rl@tmpa{left}\def\rl@tmpd{right}\fi
+    \ifx\rl@erest\rl@tmpb
+      \let\rl@pa\rl@tmpa \edef\rl@pb{below \rl@tmpa}\edef\rl@pc{above \rl@tmpa}%
+    \else
+      \let\rl@pa\rl@tmpd \edef\rl@pb{below \rl@tmpa}\let\rl@pc\rl@tmpd
+    \fi
+    \edef\rl@tmp{\noexpand\begin{spacetimescene}[\rl@tmpc,
+      frames={S={title={\unexpanded\expandafter{\rl@estation}}},
+        S'={v=\rl@ev,title={\unexpanded\expandafter{\rl@eship}}}},
+      rest=\rl@erest\unexpanded\expandafter{\rl@eopts}]}%
+    \rl@tmp
+      \relEvent[frame=S', label position=\rl@pa]{E1}{(0,\rl@esend)}%
+      \relSignal[event position=\rl@pb]{E1}{S}{E2}%
+      \relSignal[event position=\rl@pc]{E2}{S'}{E3}%
+      \ifrl@readoff
+        \def\rl@tmpb{S}%
+        \ifx\rl@erest\rl@tmpb \relReadoff[frame=S', to=t, arc]{E2}%
+        \else \relReadoff[frame=S, to=t, arc]{E3}\fi
+      \fi
+    \end{spacetimescene}%
+  \endgroup}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzrelativitylibrary[1]{%
+  \edef\rl@tmp{#1}%
+  \@for\rl@lib:=\rl@tmp\do{%
+    \edef\rl@lib{\expandafter\rl@trim\rl@lib\@nil}%
+    \ifx\rl@lib\@empty\else
+      \@ifundefined{rl@lib@\rl@lib @loaded}{%
+        \expandafter\gdef\csname rl@lib@\rl@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{hhgymrelativitylibrary\rl@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzrelativitylibrary
+\def\rl@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\rl@liblist\@empty\else
+  \expandafter\usetikzrelativitylibrary\expandafter{\rl@liblist}
+\fi
+
+\endinput

@@ -1,0 +1,43 @@
+-- hhgym-base-relativity.lua -- Spezielle Relativitaetstheorie: Formeln ohne Zeichnung
+-- Copyright (C) 2026. LPPL 1.3c oder spaeter.
+--
+-- Einheiten mit c = 1: Geschwindigkeiten als Bruchteil von c, Zeiten als Laengen c*t.
+-- Ereignisse {x, t}. Ein Bezugssystem ist { v =, x0 =, t0 = }: Geschwindigkeit und
+-- Ursprung im Grundsystem.
+--
+--   local R = require('hhgym-base-relativity')
+--   R.gamma(v), R.add(u, v), R.relative(u, v) (u aus Sicht von v), R.rapidity(v),
+--   R.doppler(v)            Faktor k der Empfangsabstaende, v > 0: Entfernung
+--   R.boost(e, v)           Lorentz-Transformation in ein System mit Geschwindigkeit v
+--   R.tosys(F, e), R.fromsys(F, e)   Grundsystem -> F und zurueck
+--   R.compose(F, v, x0, t0) System, das sich in F mit v bewegt (Ursprung in F-Koordinaten)
+--   R.interval(a, b)        s^2 = dt^2 - dx^2, dazu 'time', 'space' oder 'light'
+local R = {}
+local sqrt, abs, log = math.sqrt, math.abs, math.log
+
+function R.gamma(v) return 1 / sqrt(1 - v * v) end
+function R.add(u, v) return (u + v) / (1 + u * v) end
+function R.relative(u, v) return (u - v) / (1 - u * v) end
+function R.rapidity(v) return 0.5 * log((1 + v) / (1 - v)) end
+function R.doppler(v) return sqrt((1 + v) / (1 - v)) end
+function R.boost(e, v)
+  local g = R.gamma(v)
+  return { g * (e[1] - v * e[2]), g * (e[2] - v * e[1]) }
+end
+function R.tosys(F, e) return R.boost({ e[1] - F.x0, e[2] - F.t0 }, F.v) end
+function R.fromsys(F, e)
+  local p = R.boost(e, -F.v)
+  return { p[1] + F.x0, p[2] + F.t0 }
+end
+function R.compose(F, v, x0, t0)
+  local o = R.fromsys(F, { x0 or 0, t0 or 0 })
+  return { v = R.add(v, F.v), x0 = o[1], t0 = o[2] }
+end
+function R.interval(a, b)
+  local dx, dt = b[1] - a[1], b[2] - a[2]
+  local s2 = dt * dt - dx * dx
+  local eps = 1e-9 * (dt * dt + dx * dx)
+  return s2, abs(s2) <= eps and "light" or (s2 > 0 and "time" or "space")
+end
+
+return R

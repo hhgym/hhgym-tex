@@ -1,0 +1,56 @@
+# hhgym-relativity
+
+**Raumzeitdiagramme der Relativitätstheorie: Einen Vorgang einmal beschreiben und aus jedem Bezugssystem zeichnen.**
+
+In der Relativitätstheorie hängt es vom Bezugssystem ab, welche Ereignisse
+gleichzeitig sind, wie lang ein Raumschiff ist und wie schnell eine Uhr geht.
+Ein Minkowski-Diagramm zeigt das auf einen Blick, von Hand ist es aber mühsam
+zu zeichnen: Achsen, Maßstäbe und Schnittpunkte müssen zueinander passen.
+
+Mit hhgym-relativity beschreibt man den Vorgang einmal, mit Ereignissen,
+Weltlinien und Lichtsignalen. Alle Lagen rechnet das Paket mit der
+Lorentz-Transformation aus. Eine einzige Option bestimmt, welches Bezugssystem
+rechtwinklig erscheint. Ändert man die Geschwindigkeit, passen sich Achsen,
+Schnittpunkte und Zahlen an.
+
+## Dokumentation
+
+- Deutsch: [hhgym-relativity-doc-de.pdf](hhgym-relativity-doc-de.pdf)
+- English: [hhgym-relativity-doc-en.pdf](hhgym-relativity-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-relativity}
+```
+
+```latex
+\begin{spacetimescene}[v=0.6, rest=S, x=-1:4, t=-1:6]
+  \relEvent[frame=S']{E1}{(0,1)}   % eine Stunde Bordzeit
+  \relSignal{E1}{S}{E2}            % Licht zur Station
+  \relSignal{E2}{S'}{E3}           % Antwort zum Raumschiff
+\end{spacetimescene}
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
+
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+
+## Herkunft und Lizenz
+
+Die Vorlagen stammen von **Peter Kreißig**: Seinem Skript „Relativitätstheorie“
+folgen viele Abbildungen, ebenso der Gedanke, jeden Vorgang aus beiden
+Bezugssystemen zu zeigen, und der Zirkelbogen zum Ablesen. Die Abbildungen sind
+neu programmiert; Texte und Aufgaben des Skripts sind nicht enthalten.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
+Lizenz: LPPL 1.3c oder später.

@@ -1,0 +1,612 @@
+% hhgym-relativity: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-relativity}
+\end{tkzltxexample}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
+\textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
+nötig ist. Jeder Befehl wird in \texttt{\textbackslash jobname-rl<n>.tex}
+zwischengespeichert und nur neu gerechnet, wenn sich seine Eingaben ändern.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX}
+(recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
+\texttt{pdflatex -shell-escape}. Every command is cached in
+\texttt{\textbackslash jobname-rl<n>.tex} and only recomputed when its input
+changes.}
+
+%======================================================================
+\section{\de{Diagramm und Bezugssysteme}\en{Diagram and frames of reference}}\label{sec:scene}
+\de{Ein Diagramm ist eine Umgebung \texttt{spacetimescene}. Sie zeichnet die Achsen
+aller Bezugssysteme; die Befehle darin ergänzen Ereignisse, Linien und Licht. Die
+Zeitachse zeigt nach oben. Geschwindigkeiten sind Bruchteile der
+Lichtgeschwindigkeit $c$. Ohne weitere Angabe gilt $c=1$, zum Beispiel mit
+Lichtjahren und Jahren; Licht läuft im Diagramm immer unter $45^\circ$.}
+\en{A diagram is an environment \texttt{spacetimescene}. It draws the axes of all
+frames of reference; the commands inside add events, lines and light. The time axis
+points upwards. Speeds are fractions of the speed of light $c$. By default $c=1$,
+for example with light years and years; light always runs at $45^\circ$ in the
+diagram.}
+
+\hhgymEnvSection{spacetimescene}
+\begin{NewEnvBox}{spacetimescene}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet das Diagramm. Die Umgebung ist selbst ein Bild; innerhalb einer
+\texttt{tikzpicture} wird sie zu einem Teil davon. Unbekannte Optionen gehen als
+Ti\emph{k}Z-Optionen an das Bild.}
+\en{Draws the diagram. The environment is a picture of its own; inside a
+\texttt{tikzpicture} it becomes a part of it. Unknown options are passed to the
+picture as Ti\emph{k}Z options.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{v}{---}{\de{kurz für zwei Systeme $S$ und $S'$, wobei sich $S'$ mit $v$ bewegt}\en{short for two frames $S$ and $S'$, where $S'$ moves with $v$}}
+\TOenvline{frames}{S}{\de{Liste der Bezugssysteme, siehe unten}\en{list of frames of reference, see below}}
+\TOenvline{rest}{\de{erstes System}\en{first frame}}{\de{dieses System erscheint rechtwinklig}\en{this frame appears with perpendicular axes}}
+\TOenvline{x, t}{-1:5}{\de{Ausschnitt \texttt{von:bis}, gemessen im rechtwinkligen System}\en{visible range \texttt{from:to}, measured in the perpendicular frame}}
+\TOenvline{unit}{1}{\de{Zentimeter je Längeneinheit}\en{centimetres per unit of length}}
+\TOenvline{c}{1}{\de{Lichtgeschwindigkeit in den Einheiten der Achsen, z.\,B. 0.3 für Meter und Nanosekunden}\en{speed of light in the units of the axes, e.g. 0.3 for metres and nanoseconds}}
+\TOenvline{x unit, t unit}{---}{\de{Einheiten an den Achsen des rechtwinkligen Systems}\en{units at the axes of the perpendicular frame}}
+\TOenvline{time axis}{t}{\de{\texttt{ct} beschriftet die Zeitachsen mit $ct$}\en{\texttt{ct} labels the time axes with $ct$}}
+\TOenvline{axes}{all}{\de{Systeme, deren Achsen erscheinen: \texttt{all}, \texttt{none} oder Liste}\en{frames whose axes are shown: \texttt{all}, \texttt{none} or a list}}
+\TOenvline{ticks}{auto}{\de{Abstand der Teilstriche: Zahl, \texttt{x:t} oder \texttt{none}}\en{distance of the ticks: number, \texttt{x:t} or \texttt{none}}}
+\TOenvline{tick labels}{all}{\de{Systeme mit Zahlen an den Achsen}\en{frames with numbers at the axes}}
+\TOenvline{grid}{none}{\de{Gitter der genannten Systeme; ohne Wert das des rechtwinkligen Systems}\en{grid of the given frames; without a value that of the perpendicular frame}}
+\TOenvline{grid step}{\de{wie \texttt{ticks}}\en{same as \texttt{ticks}}}{\de{Maschenweite}\en{mesh size}}
+\TOenvline{cache}{true}{\de{Ergebnisse zwischenspeichern}\en{cache the results}}
+\end{hhgymTable}
+\end{NewEnvBox}
+
+\begin{tkzexample}[]
+\begin{spacetimescene}[v=0.6, x=-1:4, t=-1:4]
+\end{spacetimescene}\qquad
+\begin{spacetimescene}[v=0.6, rest=S', x=-2:3, t=-1:4, grid={S,S'}]
+\end{spacetimescene}
+\end{tkzexample}
+\de{Beide Diagramme zeigen dieselben zwei Systeme. Links ruht $S$, rechts $S'$.}
+\en{Both diagrams show the same two frames. On the left $S$ is at rest, on the
+right $S'$.}
+
+\subsection{\de{Bezugssysteme}\en{Frames of reference}}\label{sec:frames}
+\de{\texttt{frames=\{S, S'=\{v=0.6\}\}} nennt die Systeme und in geschweiften Klammern
+ihre Eigenschaften. Das erste ist das Grundsystem und ruht. Der Name ist frei
+wählbar. Er bezeichnet zugleich die Weltlinie des Ursprungs, also eines Körpers,
+der im System bei $x=0$ ruht.}
+\en{\texttt{frames=\{S, S'=\{v=0.6\}\}} names the frames and, in braces, their
+properties. The first one is the base frame and is at rest. Names can be chosen
+freely. A name also denotes the world line of the origin, that is of a body at rest
+at $x=0$ in this frame.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}p{3.6cm}>{\raggedright\arraybackslash}p{9cm}@{}}
+\toprule
+v & \de{Geschwindigkeit, negativ nach links}\en{speed, negative to the left}\\
+relative to & \de{System, auf das sich \texttt{v} und \texttt{origin} beziehen}\en{frame to which \texttt{v} and \texttt{origin} refer}\\
+origin & \de{Ereignis \texttt{\{x,t\}}, in dem der Ursprung liegt}\en{event \texttt{\{x,t\}} where the origin lies}\\
+title & \de{Zusatz an der Zeitachse, z.\,B. Raumschiff}\en{addition at the time axis, e.g. spaceship}\\
+x label, t label & \de{eigene Achsenbeschriftung}\en{axis labels of your own}\\
+x axis, t axis & \de{Achse nur im Bereich \texttt{a:b} zeichnen}\en{draw the axis only in the range \texttt{a:b}}\\
+ticks, tick labels & \de{Teilstriche und Zahlen nur dieses Systems}\en{ticks and numbers of this frame only}\\
+color & \de{Farbe des Systems}\en{colour of the frame}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\ifhhgymen
+\begin{tkzexample}[]
+\begin{spacetimescene}[x=-1:6, t=-1:6, frames={
+    E={title=Earth},
+    A={v=0.4, title=ship A},
+    B={v=0.4, relative to=A, title=ship B, color=red!70!black}},
+  tick labels=E]
+\end{spacetimescene}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\begin{spacetimescene}[x=-1:6, t=-1:6, frames={
+    E={title=Erde},
+    A={v=0.4, title=Schiff A},
+    B={v=0.4, relative to=A, title=Schiff B, color=red!70!black}},
+  tick labels=E]
+\end{spacetimescene}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection{relset}
+\begin{NewMacroBox}{relset}{\marg{\de{Einstellungen}\en{settings}}}
+\de{Setzt Voreinstellungen bis zum Ende der Gruppe: alle Optionen von
+\texttt{spacetimescene} und, unter dem Namen eines Befehls ohne Rückstrich, dessen
+Standardoptionen.}
+\en{Sets defaults until the end of the group: all options of
+\texttt{spacetimescene} and, under the name of a command without the backslash, the
+default options of that command.}
+\begin{hhgymTable}
+\OptHead
+\TOline{relSignal, \dots}{---}{\de{Standardoptionen eines Befehls, z.\,B. \texttt{relSignal=\{thick\}}}\en{default options of a command, e.g. \texttt{relSignal=\{thick\}}}}
+\TOline{separator}{\cs{qquad}}{\de{Abstand der Diagramme bei \cs{relViews}}\en{space between the diagrams of \cs{relViews}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+{\relset{x=-1:3, t=-1:3, ticks=none, relSignal={very thick, blue}}
+\begin{spacetimescene}[v=0.3] \relSignal{O}{right}{} \end{spacetimescene}
+\begin{spacetimescene}[v=0.7] \relSignal{O}{right}{} \end{spacetimescene}}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Ereignisse}\en{Events}}\label{sec:events}
+\hhgymMacroSection{relEvent}
+\begin{NewMacroBox}{relEvent}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Ereignis}\en{event}}}
+\de{Markiert ein Ereignis und gibt ihm einen Namen. Unter dem Namen steht es allen
+weiteren Befehlen und als Ti\emph{k}Z-Koordinate zur Verfügung. Ein Name wie
+\texttt{E1} erscheint als $E_1$.}
+\en{Marks an event and gives it a name. Under this name it is available to all
+further commands and as a Ti\emph{k}Z coordinate. A name such as \texttt{E1} is
+shown as $E_1$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Name}\en{name}}{E1}{\de{Name, auch leer}\en{name, may be empty}}
+\TAline{\de{Ereignis}\en{event}}{(2,3)}{\de{Schreibweisen siehe Tabelle unten}\en{see the table below for the notations}}
+\midrule
+\OptHead
+\TOline{frame}{\de{erstes System}\en{first frame}}{\de{System der Koordinaten, bestimmt auch die Farbe}\en{frame of the coordinates, also determines the colour}}
+\TOline{label}{\de{Name}\en{name}}{\de{Beschriftung, \texttt{label=\{\}} lässt sie weg}\en{label, \texttt{label=\{\}} omits it}}
+\TOline{label position}{right}{\de{Lage der Beschriftung}\en{position of the label}}
+\TOline{dot}{true}{\de{Punkt zeichnen}\en{draw the dot}}
+\TOline{solution}{---}{\de{nur bei eingeschalteten Lösungen zeichnen, siehe Abschnitt~\ref{sec:common}}\en{draw only when solutions are switched on, see section~\ref{sec:common}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Ereignisse schreibt man so:}\en{Events are written like this:}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}p{3.6cm}>{\raggedright\arraybackslash}p{9cm}@{}}
+\toprule
+(2,3) & \de{Ort und Zeit im System aus \texttt{frame}}\en{place and time in the frame given by \texttt{frame}}\\
+S':(0,1) & \de{Ort und Zeit im System $S'$}\en{place and time in the frame $S'$}\\
+E1 & \de{ein benanntes Ereignis; \texttt{O} ist der Ursprung}\en{a named event; \texttt{O} is the origin}\\
+S'@2 & \de{Ereignis auf einer Weltlinie, wenn die mitgeführte Uhr 2 anzeigt}\en{event on a world line when the clock carried along shows 2}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\begin{spacetimescene}[v=0.5, x=-1:5, t=-1:5]
+  \relEvent{A}{(1,3)}
+  \relEvent[frame=S']{B}{(1,3)}
+  \relEvent[label=$t'{=}2$, red, label position=left]{C}{S'@2}
+  \draw[dotted, thick] (A) -- (B);
+\end{spacetimescene}
+\end{tkzexample}
+
+\hhgymMacroSection{relMeeting}
+\begin{NewMacroBox}{relMeeting}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Weltlinie}\en{world line}}\marg{\de{Weltlinie}\en{world line}}}
+\de{Markiert das Ereignis, in dem sich zwei Weltlinien treffen. Optionen wie bei
+\cs{relEvent}, dazu:}
+\en{Marks the event where two world lines meet. Options as for \cs{relEvent},
+and:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Name}\en{name}}{T}{\de{Name des Ereignisses}\en{name of the event}}
+\TAline{\de{Weltlinie}\en{world line}}{A}{\de{Name einer Weltlinie oder eines Bezugssystems}\en{name of a world line or of a frame}}
+\midrule
+\OptHead
+\TOline{number}{1}{\de{welches Treffen, der Zeit nach gezählt}\en{which meeting, counted in time}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{spacetimescene}[x=-1:5, t=-1:5]
+  \relWorldline[blue]{A}{v=0.5, through=(0,0)}
+  \relWorldline[red]{B}{v=-0.4, through=(4,0)}
+  \relMeeting{T}{A}{B}
+\end{spacetimescene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Weltlinien und Körper}\en{World lines and bodies}}\label{sec:worldlines}
+\hhgymMacroSection{relWorldline}
+\begin{NewMacroBox}{relWorldline}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Beschreibung}\en{description}}}
+\de{Zeichnet eine Weltlinie. Der Name kann leer sein. Linien mit $|v|>c$ kann kein
+Körper durchlaufen; sie erscheinen im Stil \texttt{rel forbidden}.}
+\en{Draws a world line. The name may be empty. No body can follow lines with
+$|v|>c$; they appear in the style \texttt{rel forbidden}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Beschreibung}\en{description}}{x=3}{\de{ruht im System \texttt{frame} bei $x=3$}\en{at rest at $x=3$ in the frame \texttt{frame}}}
+\TAline{}{v=0.5, through=E}{\de{gleichförmig bewegt, durch ein Ereignis}\en{moves uniformly, through an event}}
+\TAline{}{events=\{O,A,B\}}{\de{geradlinig von Ereignis zu Ereignis}\en{straight from event to event}}
+\TAline{}{x=\{0.2*t\^{}2\}}{\de{gekrümmt, $x$ als Term in $t$}\en{curved, $x$ as an expression in $t$}}
+\midrule
+\OptHead
+\TOline{frame}{\de{erstes System}\en{first frame}}{\de{System der Angaben}\en{frame of the data}}
+\TOline{from, to}{---}{\de{Anfang und Ende: Zeit oder Ereignis}\en{start and end: time or event}}
+\TOline{marks}{---}{\de{Marken im Abstand dieser Eigenzeit}\en{marks at intervals of this proper time}}
+\TOline{mark labels}{false}{\de{Marken mit der Eigenzeit beschriften; ein Wert wie \texttt{left} gibt die Lage an}\en{label the marks with the proper time; a value such as \texttt{left} gives the position}}
+\TOline{label, label position}{---}{\de{Beschriftung am oberen Ende}\en{label at the upper end}}
+\TOline{samples}{200}{\de{Stützstellen gekrümmter Linien}\en{sampling points of curved lines}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{spacetimescene}[x=-1:6, t=-1:6]
+  \relWorldline[blue, label=$A$]{A}{x=1}
+  \relWorldline[red, marks=1, mark labels, label=$B$]{B}{v=0.6, through=(2,0)}
+  \relWorldline[green!50!black, from=0, label=$C$]{C}{x={sqrt(4+t^2)-2}}
+\end{spacetimescene}\quad
+\begin{spacetimescene}[x=-1:4, t=-1:8, unit=0.78]
+  \relWorldline[orange, marks=1, mark labels]{Z}{events={O,(2.4,4),(0,8)}}
+\end{spacetimescene}
+\end{tkzexample}
+
+\hhgymMacroSection{relRod}
+\begin{NewMacroBox}{relRod}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{von:bis}\en{from:to}}}
+\de{Zeichnet einen ausgedehnten Körper, der im System \texttt{frame} zwischen zwei
+Orten ruht. Er überstreicht im Diagramm einen Streifen. Seine Enden heißen als
+Weltlinien \texttt{\meta{Name}-left} und \texttt{\meta{Name}-right}.}
+\en{Draws an extended body that rests between two places in the frame
+\texttt{frame}. In the diagram it sweeps out a strip. As world lines, its ends are
+called \texttt{\meta{name}-left} and \texttt{\meta{name}-right}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{von:bis}\en{from:to}}{0:2}{\de{Orte der Enden im eigenen System}\en{places of the ends in its own frame}}
+\midrule
+\OptHead
+\TOline{frame}{\de{erstes System}\en{first frame}}{\de{Ruhesystem des Körpers}\en{rest frame of the body}}
+\TOline{at}{---}{\de{Zeiten, zu denen der Körper selbst als dicker Strich erscheint}\en{times at which the body itself is shown as a thick line}}
+\TOline{at frame}{\de{wie \texttt{frame}}\en{same as \texttt{frame}}}{\de{System, in dem diese Zeiten gelten}\en{frame in which these times are measured}}
+\TOline{fill, ends}{true}{\de{Streifen füllen, Weltlinien der Enden zeichnen}\en{fill the strip, draw the world lines of the ends}}
+\TOline{label}{---}{\de{Beschriftung am rechten Ende}\en{label at the right end}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Derselbe Stab der Länge 2, einmal gleichzeitig in $S'$ (blau) und einmal
+gleichzeitig in $S$ (rot) betrachtet. In $S$ ist er nur 1,6 lang:}
+\en{The same rod of length 2, seen simultaneously in $S'$ (blue) and simultaneously
+in $S$ (red). In $S$ it is only 1.6 long:}
+\begin{tkzexample}[]
+\begin{spacetimescene}[v=0.6, x=-1:5, t=-1:4]
+  \relRod[frame=S', at=0]{L}{0:2}
+  \relRod[frame=S', at=2, at frame=S, fill=false, ends=false, red]{K}{0:2}
+  \draw[red] (K-left-1) -- (K-right-1)
+    node[midway, above] {$\relValue{K}{length}$};
+\end{spacetimescene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Licht}\en{Light}}\label{sec:light}
+\hhgymMacroSection{relSignal}
+\begin{NewMacroBox}{relSignal}{\oarg{\de{Optionen}\en{options}}\marg{\de{Start}\en{start}}\marg{\de{Ziel}\en{target}}\marg{\de{Name}\en{name}}}
+\de{Sendet ein Lichtsignal aus. Das Paket berechnet, wann es sein Ziel erreicht,
+markiert die Ankunft und gibt ihr den Namen.}
+\en{Emits a light signal. The package computes when it reaches its target, marks the
+arrival and gives it the name.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Start}\en{start}}{E1}{\de{Ereignis}\en{event}}
+\TAline{\de{Ziel}\en{target}}{S}{\de{Weltlinie, Ereignis oder \texttt{left} und \texttt{right} für einen freien Strahl}\en{world line, event, or \texttt{left} and \texttt{right} for a free ray}}
+\TAline{\de{Name}\en{name}}{E2}{\de{Name der Ankunft, auch leer}\en{name of the arrival, may be empty}}
+\midrule
+\OptHead
+\TOline{direction}{---}{\de{\texttt{left} oder \texttt{right}, falls beide Richtungen möglich sind; sonst zählt das frühere Treffen}\en{\texttt{left} or \texttt{right} if both directions are possible; otherwise the earlier meeting counts}}
+\TOline{backward}{false}{\de{rückwärts: Wann musste das Signal am Ziel starten, um am Start anzukommen?}\en{backwards: when did the signal have to leave the target to arrive at the start?}}
+\TOline{speed}{1}{\de{Geschwindigkeit des Signals im System \texttt{frame}}\en{speed of the signal in the frame \texttt{frame}}}
+\TOline{label, label position}{---, above}{\de{Text entlang des Signals}\en{text along the signal}}
+\TOline{event label, event position}{\de{Name}\en{name}, right}{\de{Beschriftung der Ankunft und ihre Lage}\en{label of the arrival and its position}}
+\TOline{dot}{true}{\de{Punkt an der Ankunft}\en{dot at the arrival}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\ifhhgymen
+\begin{tkzexample}[]
+\begin{spacetimescene}[x=-1:5, t=-1:7]
+  \relWorldline[blue]{M}{x=3}
+  \relSignal[label=light]{O}{M}{A}
+  \relSignal[event position=left]{A}{S}{B}
+  \relSignal[backward, blue, event position=left]{(3,4.5)}{S}{C}
+\end{spacetimescene}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\begin{spacetimescene}[x=-1:5, t=-1:7]
+  \relWorldline[blue]{M}{x=3}
+  \relSignal[label=Licht]{O}{M}{A}
+  \relSignal[event position=left]{A}{S}{B}
+  \relSignal[backward, blue, event position=left]{(3,4.5)}{S}{C}
+\end{spacetimescene}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection{relCone}
+\begin{NewMacroBox}{relCone}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ereignis}\en{event}}}
+\de{Zeichnet den Lichtkegel eines Ereignisses. Innerhalb liegen Zukunft und
+Vergangenheit, außerhalb alles, was das Ereignis weder beeinflussen kann noch von
+ihm beeinflusst wird.}
+\en{Draws the light cone of an event. Inside lie its future and its past, outside
+everything that can neither influence the event nor be influenced by it.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ereignis}\en{event}}{O}{\de{Spitze des Kegels}\en{apex of the cone}}
+\midrule
+\OptHead
+\TOline{fill}{false}{\de{Zukunft und Vergangenheit färben}\en{fill future and past}}
+\TOline{labels}{false}{\de{Bereiche beschriften; eigene Texte als Liste in geschweiften Klammern}\en{label the regions; your own texts as a list in braces}}
+\TOline{part}{both}{\de{nur \texttt{future} oder nur \texttt{past}}\en{only \texttt{future} or only \texttt{past}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Nach P.~Kreißig:}\en{After P.~Kreißig:}
+\begin{tkzexample}[]
+\begin{spacetimescene}[x=-3:3, t=-3:3, ticks=none]
+  \relCone[fill, labels]{O}
+\end{spacetimescene}\qquad
+\begin{spacetimescene}[x=-1:5, t=-1:5]
+  \relEvent[label position=below]{A}{(2,1)}
+  \relCone[fill, part=future]{A}
+\end{spacetimescene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Gleichzeitig, am selben Ort, abgelesen}\en{Simultaneous, at the same place, read off}}\label{sec:lines}
+\hhgymMacroSection{relIsotemporal}
+\begin{NewMacroBox}{relIsotemporal}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ereignis}\en{event}}}
+\de{Zeichnet die Isotemporale durch ein Ereignis: alle Ereignisse, die im System
+\texttt{frame} gleichzeitig mit ihm sind. Sie verläuft parallel zur $x$-Achse
+dieses Systems.}
+\en{Draws the isotemporal through an event: all events that are simultaneous with it
+in the frame \texttt{frame}. It is parallel to the $x$-axis of this frame.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ereignis}\en{event}}{A}{\de{ein Ereignis der Linie}\en{an event of the line}}
+\midrule
+\OptHead
+\TOline{frame}{\de{erstes System}\en{first frame}}{\de{Bezugssystem}\en{frame of reference}}
+\TOline{range}{---}{\de{nur dieser Bereich \texttt{von:bis} der $x$-Werte}\en{only this range \texttt{from:to} of $x$ values}}
+\TOline{label, label position}{---}{\de{Beschriftung am Ende}\en{label at the end}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{spacetimescene}[v=0.4, x=-1:5, t=-1:5]
+  \relEvent[label position=above]{A}{(2,3)}
+  \relIsotemporal[label=$t{=}3$]{A}
+  \relIsotemporal[frame=S', label={$t'{=}\relValue{A}{t in S'}$}]{A}
+\end{spacetimescene}
+\end{tkzexample}
+
+\hhgymMacroSection{relIsopositional}
+\begin{NewMacroBox}{relIsopositional}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ereignis}\en{event}}}
+\de{Zeichnet die Isopositionale durch ein Ereignis: alle Ereignisse, die im System
+\texttt{frame} am selben Ort stattfinden. Argument und Optionen wie bei
+\cs{relIsotemporal}; \texttt{range} meint hier die Zeit.}
+\en{Draws the isopositional through an event: all events that take place at the same
+position in the frame \texttt{frame}. Argument and options as for
+\cs{relIsotemporal}; here \texttt{range} refers to time.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{spacetimescene}[v=0.4, x=-1:5, t=-1:5]
+  \relEvent{A}{(2,3)}
+  \relIsopositional[range=0:4.5]{A}
+  \relIsopositional[frame=S', range=0:4]{A}
+\end{spacetimescene}
+\end{tkzexample}
+
+\hhgymMacroSection{relReadoff}
+\begin{NewMacroBox}{relReadoff}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ereignis}\en{event}}}
+\de{Liest die Koordinaten eines Ereignisses an den Achsen eines Systems ab. Die
+Teilstriche schräger Achsen liegen weiter auseinander. Mit \texttt{arc} überträgt
+deshalb ein Zirkelbogen den Wert auf die rechtwinklige Achse, wo man ihn mit dem
+gewöhnlichen Maßstab ablesen kann (nach P.~Kreißig). Das geht, wenn beide Systeme
+denselben Ursprung haben.}
+\en{Reads off the coordinates of an event on the axes of a frame. The ticks of
+oblique axes are farther apart. With \texttt{arc}, a compass arc therefore transfers
+the value to the perpendicular axis, where it can be read off with the usual scale
+(after P.~Kreißig). This works if both frames have the same origin.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ereignis}\en{event}}{E2}{\de{abgelesenes Ereignis}\en{event to be read off}}
+\midrule
+\OptHead
+\TOline{frame}{\de{erstes System}\en{first frame}}{\de{System, dessen Koordinaten gesucht sind}\en{frame whose coordinates are wanted}}
+\TOline{to}{both}{\de{nur \texttt{t} oder nur \texttt{x} ablesen}\en{read off only \texttt{t} or only \texttt{x}}}
+\TOline{arc}{false}{\de{Zirkelbogen zur rechtwinkligen Achse}\en{compass arc to the perpendicular axis}}
+\TOline{values}{true}{\de{Werte an die Achse schreiben}\en{write the values at the axis}}
+\TOline{x text, t text}{\de{Wert}\en{value}}{\de{eigener Text statt der Zahl}\en{your own text instead of the number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relset{v=0.6, x=-1:5, t=-1:5, tick labels=none}
+\begin{spacetimescene}
+  \relEvent{A}{(3,4)}
+  \relReadoff{A}
+  \relReadoff[frame=S']{A}
+\end{spacetimescene}\qquad
+\begin{spacetimescene}
+  \relEvent{A}{(1,3)}
+  \relReadoff[frame=S', to=t, arc]{A}
+\end{spacetimescene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Ein Vorgang, mehrere Sichten}\en{One process, several views}}\label{sec:views}
+\hhgymMacroSection{relViews}
+\begin{NewMacroBox}{relViews}{\oarg{\de{Optionen}\en{options}}\marg{\de{Systeme}\en{frames}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet denselben Inhalt für jedes der genannten Systeme, das dabei jeweils
+rechtwinklig erscheint. Hinter jedem System können eigene Optionen stehen, meist der
+Ausschnitt.}
+\en{Draws the same content for each of the given frames, which then appears with
+perpendicular axes. Each frame may be followed by its own options, usually the
+visible range.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Systeme}\en{frames}}{S, S'=\{x=-4:2\}}{\de{Liste, wahlweise mit Optionen}\en{list, optionally with options}}
+\TAline{\de{Inhalt}\en{content}}{\cs{relEvent}\dots}{\de{Befehle wie in \texttt{spacetimescene}}\en{commands as in \texttt{spacetimescene}}}
+\midrule
+\OptHead
+\TOline{\de{alle Optionen von \texttt{spacetimescene}}\en{all options of \texttt{spacetimescene}}}{---}{\de{gelten für alle Diagramme}\en{apply to all diagrams}}
+\TOline{separator}{\cs{qquad}}{\de{steht zwischen den Diagrammen}\en{is placed between the diagrams}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Ereignisse, die in $S$ gleichzeitig sind, in $S'$ aber nicht:}
+\en{Two events that are simultaneous in $S$ but not in $S'$:}
+\begin{tkzexample}[]
+\relViews[v=0.5, x=-1:4, t=-2:3]{S, S'}{%
+  \relEvent[label position=above]{A}{(0.5,1.5)}
+  \relEvent[label position=above]{B}{(2.5,1.5)}
+  \relIsotemporal{A}
+  \relIsotemporal[frame=S']{A}
+  \relIsotemporal[frame=S']{B}}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Werte}\en{Values}}\label{sec:values}
+\hhgymMacroSection{relValue}
+\begin{NewMacroBox}{relValue}{\oarg{\de{Zahlformat}\en{number format}}\marg{\de{Name}\en{name}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt eine berechnete Größe der laufenden oder letzten Szene aus, auf zwei
+Nachkommastellen gerundet. Ein Zusatz wie \texttt{t in S'} nennt das System, sonst
+gilt das erste. \cs{relRawValue}\marg{Name}\marg{Größe} liefert die rohe Zahl zum
+Weiterrechnen, \cs{relStore}\meta{\textbackslash Makro}\marg{Name}\marg{Größe}
+speichert sie in einem Makro.}
+\en{Prints a computed quantity of the current or last scene, rounded to two
+decimals. An addition such as \texttt{t in S'} names the frame, otherwise the first
+one is used. \cs{relRawValue}\marg{name}\marg{quantity} returns the raw number for
+further computation, \cs{relStore}\meta{\textbackslash macro}\marg{name}\marg{quantity}
+stores it in a macro.}
+\begin{hhgymTable}
+\hhgymHead{\de{Größe}\en{Quantity}}{\de{Name}\en{Name}}{\de{Bedeutung}\en{Meaning}}
+\TOline{x, t}{E1}{\de{Ort und Zeit eines Ereignisses}\en{place and time of an event}}
+\TOline{dx, dt}{E1,E2}{\de{räumlicher und zeitlicher Abstand zweier Ereignisse}\en{distance in space and time of two events}}
+\TOline{interval, kind}{E1,E2}{\de{$(c\,\Delta t)^2-\Delta x^2$ und seine Art, z.\,B. zeitartig}\en{$(c\,\Delta t)^2-\Delta x^2$ and its kind, e.g. timelike}}
+\TOline{proper time}{E1,E2}{\de{Eigenzeit zwischen den Ereignissen; auch für begrenzte Weltlinien}\en{proper time between the events; also for bounded world lines}}
+\TOline{proper length}{E1,E2}{\de{Eigenlänge; auch für Körper}\en{proper length; also for bodies}}
+\TOline{length}{\de{Körper}\en{body}}{\de{Länge im genannten System}\en{length in the given frame}}
+\TOline{v, gamma, rapidity}{\de{System, Weltlinie}\en{frame, world line}}{\de{Geschwindigkeit, Lorentzfaktor, Rapidität}\en{speed, Lorentz factor, rapidity}}
+\TOline{angle}{\de{System, Weltlinie}\en{frame, world line}}{\de{Winkel zur Zeitachse in Grad}\en{angle to the time axis in degrees}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{spacetimescene}[v=0.6, x=-1:4, t=-1:5]
+  \relEvent{A}{(3,5)}
+  \relEvent{B}{(2,1)}
+  \node[right, align=left] at (0,-2) {$t'_A=\relValue{A}{t in S'}$,
+    \ $\Delta t=\relValue{B,A}{dt}$: \relValue{B,A}{kind}, \
+    $\gamma=\relValue{S'}{gamma}$};
+\end{spacetimescene}
+\end{tkzexample}
+\begin{tkzltxexample}[]
+\relRawValue{A}{t in S'}         \relStore\zeit{A}{t in S'}  \zeit
+\end{tkzltxexample}
+
+\hhgymMacroSection{relCalc}
+\begin{NewMacroBox}{relCalc}{\oarg{\de{Zahlformat}\en{number format}}\marg{\de{Größe}\en{quantity}}\marg{\de{Angaben}\en{data}}}
+\de{Rechnet eine Formel ohne Diagramm aus. \cs{relRawCalc}\marg{Größe}\marg{Angaben}
+liefert die rohe Zahl,
+\cs{relStoreCalc}\meta{\textbackslash Makro}\marg{Größe}\marg{Angaben} speichert sie.}
+\en{Evaluates a formula without a diagram. \cs{relRawCalc}\marg{quantity}\marg{data}
+returns the raw number,
+\cs{relStoreCalc}\meta{\textbackslash macro}\marg{quantity}\marg{data} stores it.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{gamma}{v=0.6}{\de{Lorentzfaktor $1/\sqrt{1-v^2/c^2}$}\en{Lorentz factor $1/\sqrt{1-v^2/c^2}$}}
+\TAline{contraction}{v=0.6}{\de{Verkürzungsfaktor $\sqrt{1-v^2/c^2}$}\en{contraction factor $\sqrt{1-v^2/c^2}$}}
+\TAline{rapidity, angle}{v=0.6}{\de{Rapidität, Winkel der Achsen in Grad}\en{rapidity, angle of the axes in degrees}}
+\TAline{doppler}{v=0.6}{\de{Dopplerfaktor $\sqrt{(1+v/c)/(1-v/c)}$}\en{Doppler factor $\sqrt{(1+v/c)/(1-v/c)}$}}
+\TAline{add}{u=0.5, v=0.6}{\de{Addition der Geschwindigkeiten}\en{addition of velocities}}
+\TAline{x', t'}{v=0.6, x=3, t=5}{\de{Lorentz-Transformation mit $c=1$}\en{Lorentz transformation with $c=1$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\tikz\node[align=left] {$\gamma(0.99\,c)=\relCalc{gamma}{v=0.99}$\\
+  $0.5\,c\oplus 0.6\,c=\relCalc[precision=3]{add}{u=0.5, v=0.6}\,c$\\
+  $t'=\relCalc{t'}{v=0.6, x=3, t=5}$};
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Fertige Abbildung: Signal und Antwort}\en{Ready-made figure: signal and reply}}\label{sec:echo}
+\hhgymMacroSection{relEcho}
+\begin{NewMacroBox}{relEcho}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein Raumschiff fliegt an einer Station vorbei, sendet kurz danach ein Signal
+($E_1$), die Station antwortet sofort ($E_2$), und das Schiff empfängt die Antwort
+($E_3$). Ohne Optionen entsteht die Fassung nach P.~Kreißig. Ausschnitt, Schnittpunkte
+und Ablesebogen folgen aus den Angaben. Weitere Optionen gehen an
+\texttt{spacetimescene}.}
+\en{A spaceship passes a station and shortly afterwards sends a signal ($E_1$), the
+station replies at once ($E_2$), and the ship receives the reply ($E_3$). Without
+options you get the version after P.~Kreißig. Visible range, intersections and
+compass arc follow from the data. Further options are passed to
+\texttt{spacetimescene}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v}{0.6}{\de{Geschwindigkeit des Schiffs}\en{speed of the ship}}
+\TOline{send}{1}{\de{Bordzeit beim Senden}\en{time on board when sending}}
+\TOline{rest}{S}{\de{\texttt{S} für die Sicht der Station, \texttt{S'} für die des Schiffs}\en{\texttt{S} for the view of the station, \texttt{S'} for that of the ship}}
+\TOline{readoff}{true}{\de{Ablesebogen: Empfangszeit im jeweils anderen System}\en{compass arc: time of reception in the other frame}}
+\TOline{height}{6}{\de{Höhe des Ausschnitts in Zentimetern}\en{height of the visible range in centimetres}}
+\TOline{station, ship}{---}{\de{Texte an den Zeitachsen}\en{texts at the time axes}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\ifhhgymen
+\begin{tkzexample}[]
+\relEcho[station=station, ship=ship, grid]\quad
+\relEcho[station=station, ship=ship, grid, rest=S']
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\relEcho[station=Station, ship=Schiff, grid]\quad
+\relEcho[station=Station, ship=Schiff, grid, rest=S']
+\end{tkzexample}
+\fi
+\de{Dieselbe Abbildung mit anderen Werten:}\en{The same figure with other values:}
+\begin{tkzexample}[]
+\relEcho[v=0.3, send=2]\quad \relEcho[v=-0.5, readoff=false]
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das
+ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil,
+\texttt{.append style} ergänzt ihn. Die Bezugssysteme erhalten ihre Farbe der Reihe
+nach aus \texttt{rel frame 1} bis \texttt{rel frame 6}.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for
+the whole document or until the end of the group: \texttt{.style} replaces a style,
+\texttt{.append style} adds to it. The frames of reference take their colours in turn
+from \texttt{rel frame 1} to \texttt{rel frame 6}.}
+\begin{hhgymStyles}
+\hhgymStyle{text}{rel frame 1}{black}{\de{erstes System}\en{first frame}}
+\hhgymStyle{text}{rel frame 2}{relblue}{\de{zweites System}\en{second frame}}
+\hhgymStyle{text}{rel frame 3}{relgreen}{\de{drittes System}\en{third frame}}
+\hhgymStyle{text}{rel frame 4}{violet!80!black}{\de{viertes System}\en{fourth frame}}
+\hhgymStyle{text}{rel frame 5}{orange!85!black}{\de{fünftes System}\en{fifth frame}}
+\hhgymStyle{text}{rel frame 6}{brown!80!black}{\de{sechstes System}\en{sixth frame}}
+\hhgymStyle{line}{rel axis}{draw, line width=0.8pt}{\de{Achsen}\en{axes}}
+\hhgymStyle{line}{rel axis tip}{-\{Stealth[length=6pt,width=5pt]\}}{\de{Pfeilspitze der Achsen}\en{arrow tip of the axes}}
+\hhgymStyle{text}{rel axis label}{inner sep=3pt, align=center}{\de{Achsenbeschriftung}\en{axis labels}}
+\hhgymStyle{line}{rel tick}{draw, line width=0.5pt}{\de{Teilstriche}\en{ticks}}
+\hhgymStyle{text}{rel tick label}{font=\textbackslash scriptsize, inner sep=3.5pt}{\de{Zahlen an den Achsen}\en{numbers at the axes}}
+\hhgymStyle{line}{rel grid}{draw, line width=0.3pt}{\de{Gitter}\en{grid}}
+\hhgymStyle{none}{rel grid line}{draw opacity=0.22}{\de{Deckkraft des Gitters}\en{opacity of the grid}}
+\hhgymStyle{dot}{rel event}{circle, inner sep=0pt, minimum size=4pt, fill}{\de{Ereignisse}\en{events}}
+\hhgymStyle{text}{rel label}{font=\textbackslash small, inner sep=3pt}{\de{Beschriftungen}\en{labels}}
+\hhgymStyle{line}{rel worldline}{draw, line width=1pt, line join=round}{\de{Weltlinien}\en{world lines}}
+\hhgymStyle{line}{rel forbidden}{relred!55!black, densely dashed}{\de{Weltlinien mit $|v|>c$}\en{world lines with $|v|>c$}}
+\hhgymStyle{dot}{rel mark}{circle, inner sep=0pt, minimum size=3pt, fill=white, draw}{\de{Eigenzeitmarken}\en{proper time marks}}
+\hhgymStyle{text}{rel mark label}{font=\textbackslash scriptsize, inner sep=3pt}{\de{Zahlen der Eigenzeitmarken}\en{numbers of the proper time marks}}
+\hhgymStyle{line}{rel isotemporal}{draw, line width=0.6pt, densely dashed}{\de{Isotemporalen}\en{isotemporals}}
+\hhgymStyle{line}{rel isopositional}{draw, line width=0.6pt, densely dashed}{\de{Isopositionalen}\en{isopositionals}}
+\hhgymStyle{line}{rel light}{draw=orange!90!black, line width=0.8pt}{\de{Rand des Lichtkegels}\en{boundary of the light cone}}
+\hhgymStyle{line}{rel signal}{draw, relred, line width=0.8pt, -\{Stealth[\dots]\}}{\de{Signale}\en{signals}}
+\hhgymStyle{line}{rel tachyon}{line width=1pt}{\de{Zusatz für Signale schneller als Licht}\en{addition for signals faster than light}}
+\hhgymStyle{text}{rel signal label}{relred}{\de{Text am Signal}\en{text at the signal}}
+\hhgymStyle{area}{rel future}{fill=orange, fill opacity=0.16}{\de{Zukunft}\en{future}}
+\hhgymStyle{area}{rel past}{fill=orange, fill opacity=0.08}{\de{Vergangenheit}\en{past}}
+\hhgymStyle{text}{rel region label}{font=\textbackslash small}{\de{Namen der Bereiche}\en{names of the regions}}
+\hhgymStyle{line}{rel readoff}{draw, line width=0.6pt, densely dotted}{\de{Ableselinien}\en{read-off lines}}
+\hhgymStyle{line}{rel compass}{draw, line width=0.6pt, dashed, -\{Stealth[\dots]\}}{\de{Zirkelbogen}\en{compass arc}}
+\hhgymStyle{dot}{rel foot}{circle, inner sep=0pt, minimum size=3.4pt, fill=white, draw}{\de{Anfang des Zirkelbogens}\en{start of the compass arc}}
+\hhgymStyle{text}{rel value}{font=\textbackslash small, inner sep=4pt}{\de{abgelesene Werte}\en{values read off}}
+\hhgymStyle{line}{rel rod}{draw, line width=2.4pt, line cap=butt}{\de{Körper zu einer Zeit}\en{body at one time}}
+\hhgymStyle{none}{rel rod end}{}{\de{Zusatz für die Weltlinien der Enden}\en{addition for the world lines of the ends}}
+\hhgymStyle{area}{rel rod area}{fill, fill opacity=0.1}{\de{überstrichener Streifen}\en{strip swept out}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{rel frame 2/.style={red!75!black},
+  rel event/.append style={minimum size=6pt},
+  rel signal/.append style={orange, line width=1.6pt},
+  rel compass/.append style={solid}}
+\relEcho}
+\end{tkzexample}
+
+\hhgymCommon{settings}
