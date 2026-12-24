@@ -3,6 +3,11 @@
 %% Rechnung in hhgym-distributions.lua, Ausgabe in tikz-stochastics-distributions.lua.
 %% Copyright (C) 2026. LPPL 1.3c oder spaeter.
 \RequirePackage{pgfplots}
+% Zahlen an den Achsen: Dezimalkomma in deutschen Dokumenten, 10 000 mit schmalem Abstand
+\def\stoch@axisnumbers{%
+  \hhgym@setlang\def\stoch@tmp{en}%
+  \pgfkeys{/pgf/number format/.cd, 1000 sep={\,}, min exponent for 1000 sep=4}%
+  \ifx\hhgym@lg\stoch@tmp\pgfkeys{/pgf/number format/dec sep={.}}\else\pgfkeys{/pgf/number format/dec sep={{,}}}\fi}
 \pgfplotsset{compat=1.18}
 
 %--------------------------------------------------------------------------
@@ -31,7 +36,8 @@
 % Stile
 %--------------------------------------------------------------------------
 \pgfplotsset{
-  stoch axis/.style={width=9.5cm, height=6cm, axis lines=left, axis line style={-stealth},
+  stoch axis/.style={
+    /utils/exec=\stoch@axisnumbers,width=9.5cm, height=6cm, axis lines=left, axis line style={-stealth},
     tick align=outside, tick label style={font=\footnotesize}, label style={font=\small},
     xlabel style={at={(ticklabel* cs:1)}, anchor=north west, inner sep=2pt},
     ylabel style={at={(ticklabel* cs:1)}, rotate=-90, anchor=south west, inner sep=2pt},

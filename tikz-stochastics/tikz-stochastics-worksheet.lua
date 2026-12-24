@@ -455,12 +455,16 @@ end
 ------------------------------------------------------------------------
 -- 7. Markow-Ketten
 ------------------------------------------------------------------------
-local function twostate(a, b) return ("states={A,B},matrix={{%s,%s},{%s,%s}},convention=rows"):format(fmt(a), fmt(1 - a), fmt(1 - b), fmt(b)) end
+-- Matrix wie im Dokument ueblich: deutsch spaltenweise, englisch zeilenweise
+local function twostate(a, b, en)
+  if not en then return ("states={A,B},matrix={{%s,%s},{%s,%s}},convention=columns"):format(fmt(a), fmt(1 - b), fmt(1 - a), fmt(b)) end
+  return ("states={A,B},matrix={{%s,%s},{%s,%s}},convention=rows"):format(fmt(a), fmt(1 - a), fmt(1 - b), fmt(b))
+end
 function tasks.chain(r, en)
   local a, b = r.int(5, 9), r.int(2, 8)
   if a + b == 10 then b = b + 1 end
   a, b = a / 10, b / 10
-  local c = twostate(a, b) .. ",start=A"
+  local c = twostate(a, b, en) .. ",start=A"
   local text = en and ("Customers choose shop $A$ or $B$ every week. " .. pct(100 * a, en) .. " of the customers of $A$ and " .. pct(100 * b, en) .. " of the customers of $B$ stay with their shop, the others change. Complete the transition graph. At the beginning all customers are in $A$. Calculate")
     or ("Die Kundschaft wählt jede Woche Laden $A$ oder $B$. Von der Kundschaft von $A$ bleiben " .. pct(100 * a, en) .. ", von der Kundschaft von $B$ bleiben " .. pct(100 * b, en) .. " bei ihrem Laden, die übrigen wechseln. Ergänze den Übergangsgraphen. Am Anfang sind alle bei $A$. Berechne")
   text = text .. parts(en and { "the distribution after two weeks,", "the stationary distribution." } or { "die Verteilung nach zwei Wochen,", "die stationäre Verteilung." })
@@ -576,8 +580,8 @@ function kinds.chain(r, en, n)
     local a, b = r.int(1, 9) / 10, r.int(1, 9) / 10
     if a + b ~= 1 and not seen[a .. "/" .. b] then
       seen[a .. "/" .. b] = true
-      local c = twostate(a, b) .. ",format=decimal"
-      T[#T + 1] = { "\\stochChainGraph[" .. c .. "]", "$\\stochChainMatrix[" .. (en and twostate(a, b) or ("states={A,B},matrix={{%s,%s},{%s,%s}},convention=columns"):format(fmt(a), fmt(1 - b), fmt(1 - a), fmt(b))) .. "]$" }
+      local c = twostate(a, b, en) .. ",format=decimal"
+      T[#T + 1] = { "\\stochChainGraph[" .. c .. "]", "$\\stochChainMatrix[" .. twostate(a, b, en) .. "]$" }
     end
   end
   return T
