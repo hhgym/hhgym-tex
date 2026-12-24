@@ -67,6 +67,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-inference.lua` | Beurteilende Statistik: Binomial-, Gauß-, t- und χ²-Test (Ablehnungsbereich, Fehler, Güte, p-Wert), Prognose- und Konfidenzintervalle (Wilson, Wald, Clopper-Pearson, Mittelwert), Stichprobenumfang; genutzt von tikz-stochastics |
 | `hhgym-combinatorics.lua` | Abzählen mit beliebig großen Zahlen: Fakultät, Binomialkoeffizient, Auswahlen mit und ohne Reihenfolge und Wiederholung, Anordnungen, Aufzählen aller Auswahlen; genutzt von tikz-stochastics |
 | `hhgym-simulation.lua` | Zufallsversuche: Ziehen aus beliebigen Verteilungen, Irrfahrt, Buffon, Ziegenproblem, Geburtstage, Sammelbilder, Verteilung einer Summe; genutzt von tikz-stochastics |
+| `hhgym-statistics.lua` | beschreibende Statistik: Kennzahlen, Quartile, Klassen, Korrelation, Regression; genutzt von tikz-stochastics |
 | `hhgym-laws.lua` | Aussagen Schritt für Schritt in die disjunktive oder konjunktive Normalform umwandeln, mit Gesetzesnamen auf Deutsch und Englisch; genutzt von tikz-logic |
 | `hhgym-worksheet.lua` | Aufgaben mit Zufallszahlen: Würfel mit fester Startzahl, Text, Bild, Lücken, Lösung und ganze Blätter aus einer Tabelle von Aufgabentypen; genutzt von tikz-waves und tikz-sets |
 | `hhgym-film.code.tex` | Bildfolgen und Animationen (`\hhgym@newfilm` legt `\<name>Frames`, `\<name>Animate`, `\<name>Time` und `\<name>Frame` an) mit gemeinsamem, selbst gemessenem Ausschnitt; genutzt von tikz-lux, tikz-waves und tikz-sets |

@@ -1,9 +1,9 @@
-# tikz-stochastics 0.5
+# tikz-stochastics 0.6
 
 Schulstochastik mit LaTeX und TikZ. Ein Zufallsexperiment wird einmal angegeben; daraus
 entstehen Baumdiagramm, umgekehrter Baum, Vierfeldertafel, Einheitsquadrat und Doppelbaum.
 Eigenständige Neuentwicklung, angeregt durch tkz-bernoulli, mptrees, pst-func,
-JeuxCartes und pst-poker.
+JeuxCartes, pst-poker, luastats und statistics.
 
 - `\stochModel`: Wahrscheinlichkeiten und Häufigkeiten in beliebiger Kombination, auch
   bedingt (`P(T|K)=95\%`), Zerlegungen, Unabhängigkeit; Urnen mit und ohne Zurücklegen,
@@ -40,6 +40,11 @@ JeuxCartes und pst-poker.
   Konfidenzintervalle, Irrfahrt, Monte-Carlo-Methode (π und Flächen), Buffons Nadeln,
   Ziegenproblem, Geburtstagsproblem, Sammelbilder; Zahlen im Text (`\stochSample`,
   `\stochSimValue`); wiederholbar über `seed`.
+- Bibliothek `data`: Datensätze (`\stochData`) aus Listen, Anzahlen, Klassen, Wertepaaren oder
+  CSV-Dateien; Häufigkeitstabellen, Säulen-, Balken-, Kreis- und Stängel-Blatt-Diagramme,
+  flächentreue Histogramme, Summenkurven, Boxplots, Punktdiagramme; Streudiagramme mit
+  Ausgleichskurven (linear, Potenzen, exponentiell und mehr) und Korrelation; Kennzahlen und
+  Rechnungen im Text (`\stochDataValue`, `\stochDataFormula`).
 - Schreibweise `P_B(A)` oder `P(A|B)`, Brüche, Dezimalzahlen oder Prozente; Lücken für
   Aufgaben (`gaps`) mit Lösungen.
 
@@ -77,9 +82,16 @@ $\stochCounting[n=49, k=6]{formula}$
 \stochCentralLimit[uniform=1..6]  \stochMonteCarlo[points=1000]  \stochMonty
 ```
 
+```latex
+\usepackage[data]{tikz-stochastics}
+\stochData{A}{3,2,1,4,2,3,3,5}   \stochData{G}{file=klasse.csv, column=Größe}
+\stochFrequencyTable[data=A]  \stochBoxplot[data=G]  $\stochDataFormula[data=A]{mean}$
+\stochScatter[file=klasse.csv, x=Größe, y=Masse, fit]
+```
+
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`; danach reicht auch
 `pdflatex` ohne `-shell-escape`. Braucht `hhgym-base`;
-die Bibliotheken `distributions`, `inference` und `simulation` laden pgfplots.
+die Bibliotheken `distributions`, `inference`, `simulation` und `data` laden pgfplots.
 
 Doku: `tikz-stochastics-doc-de.pdf` (deutsch) und `tikz-stochastics-doc-en.pdf` (englisch)
 mit gemeinsamem Inhalt in `tikz-stochastics-doc-body.tex`.

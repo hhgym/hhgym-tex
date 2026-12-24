@@ -23,7 +23,7 @@ Die Bibliothek \texttt{experiments} (Abschnitt~\ref{sec:experiments}) zeichnet M
 Spielkarten, Lottoscheine und Galtonbretter und rechnet mit Abzählverfahren.
 Die Bibliothek \texttt{simulation} (Abschnitt~\ref{sec:simulation}) führt Zufallsversuche durch, vom Gesetz der
 großen Zahlen bis zum Ziegenproblem.
-Bibliotheken für Daten und Aufgabenblätter sollen folgen. Das Paket ist eine
+Die Bibliothek \texttt{data} wertet Daten aus, auch aus CSV-Dateien (Abschnitt~\ref{sec:data}). Eine Bibliothek für Aufgabenblätter soll folgen. Das Paket ist eine
 Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es wurde mit Hilfe von
 Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c oder später.}
 \en{The library \texttt{distributions} (section~\ref{sec:distributions}) adds random variables: column
@@ -35,7 +35,7 @@ prediction and confidence intervals, $t$ test and $\chi^2$ test. The library
 lottery tickets and Galton boards and offers counting methods.
 The library \texttt{simulation}
 (section~\ref{sec:simulation}) carries out random experiments, from the law of large numbers to the Monty Hall
-problem. Libraries for data and worksheets are to follow. The package is a new development;
+problem. The library \texttt{data} evaluates data, also from CSV files (section~\ref{sec:data}). A library for worksheets is to follow. The package is a new development;
 section~\ref{sec:models} lists related packages. It was developed with the help of Claude (AI
 assistant by Anthropic). License: LPPL 1.3c or later.}
 
@@ -533,6 +533,7 @@ $\stochIndependence[outcomes={1,...,6}, draws=2]{1:6}{sum=7}$
 \input{tikz-stochastics-doc-inference}
 \input{tikz-stochastics-doc-experiments}
 \input{tikz-stochastics-doc-simulation}
+\input{tikz-stochastics-doc-data}
 %======================================================================
 \section{\de{Gemeinsame Optionen}\en{Common options}}
 \begin{NewMacroBox}{stochset}{\marg{\de{Vorgaben}\en{defaults}}}
@@ -657,6 +658,23 @@ crosses a line with probability $\frac{2l}{\pi d}$. In the Monty Hall problem wi
 by the host, staying wins with $\frac1m$ and switching with $\frac{m-1}{m(m-1-j)}$. A collection of $m$ cards takes
 $m\left(1+\frac12+\dots+\frac1m\right)$ purchases on average.}
 
+\de{Die Varianz ist die mittlere quadratische Abweichung vom Mittelwert, $s^2=\frac1n\sum(x_i-\overline{x})^2$. Schätzt
+man die Varianz einer Grundgesamtheit aus einer Stichprobe, teilt man durch $n-1$ (\texttt{divisor=n-1}). Für Quartile
+gibt es mehrere Regeln. \texttt{rank} nimmt den Wert mit dem Rang $\lceil np\rceil$ und mittelt zwei Werte, wenn
+$np$ ganzzahlig ist. \texttt{halves} ist der Median der unteren und oberen Hälfte ohne die Mitte, \texttt{hinges} mit der
+Mitte, und \texttt{linear} interpoliert zwischen den Rängen wie viele Tabellenkalkulationen. Bei Klassen nimmt das
+Paket an, dass sich die Werte gleichmäßig über die Klasse verteilen. Die Ausgleichsgerade $y=mx+b$ macht die Summe der
+quadrierten Abweichungen $\sum(y_i-mx_i-b)^2$ möglichst klein; das ergibt $m=\frac{s_{xy}}{s_x^2}$ und
+$b=\overline{y}-m\,\overline{x}$. Exponential- und Potenzfunktionen werden an die logarithmierten Werte angepasst.}
+\en{The variance is the mean squared deviation from the mean, $s^2=\frac1n\sum(x_i-\overline{x})^2$. If the variance of a
+population is estimated from a sample, one divides by $n-1$ (\texttt{divisor=n-1}). There are several rules for
+quartiles. \texttt{rank} takes the value with rank $\lceil np\rceil$ and averages two values if $np$ is an integer.
+\texttt{halves} is the median of the lower and upper half without the middle, \texttt{hinges} with the middle, and
+\texttt{linear} interpolates between the ranks like many spreadsheets. For classes, the package assumes that the values
+are spread evenly over the class. The regression line $y=mx+b$ minimizes the sum of squared deviations
+$\sum(y_i-mx_i-b)^2$, which gives $m=\frac{s_{xy}}{s_x^2}$ and $b=\overline{y}-m\,\overline{x}$. Exponential and power
+functions are fitted to the logarithms of the values.}
+
 \de{In mehrstufigen Experimenten zählt das Paket alle Pfade ab. Zähler und Nenner dürfen bis zu 18
 Stellen haben; darüber rechnet es mit Dezimalzahlen weiter.}
 \en{In multi-stage experiments, the package enumerates all paths. Numerators and denominators may
@@ -683,14 +701,18 @@ Pfadenden, benannte Knoten) und aus dem METAPOST-Paket \textsf{mptrees} (freie B
 Äste, verkürzter Binomialbaum). Für die Verteilungen war \textsf{pst-func} von Herbert Voß
 Anregung (Säulen oder Kurve, kumuliert, standardisiert, Werte über den Säulen). Kartenreihe, Fächer, zufällige Hand und
 kleine Karten im Text sind von \textsf{JeuxCartes} angeregt, Vierfarbenblatt und Farbsymbole im Text von
-\textsf{pst-poker}; die Karten selbst sind neu gezeichnet.}
+\textsf{pst-poker}; die Karten selbst sind neu gezeichnet.
+Für die Datenauswertung waren \textsf{luastats} (Kennzahlen, Regression), \textsf{statistics} (Tabellen, Klassen,
+flächentreues Histogramm) und die Boxplots von \textsf{pgfplots} Anregung.}
 \en{The package has no single model; the code is new. Ideas for the trees are taken from
 \textsf{tkz-bernoulli} by Cédric Pierquet (Bernoulli tree from $n$ and $p$, values of $X$ at the ends
 of the paths, named nodes) and from the METAPOST package \textsf{mptrees} (free trees, shapes of the
 branches, recombining binomial tree). The distributions were inspired by \textsf{pst-func} by Herbert
 Voß (columns or curve, cumulative, standardized, values above the columns). Rows, fans and random hands of cards
 and small cards in the text were inspired by \textsf{JeuxCartes}, the four-colour deck and suit symbols in the text
-by \textsf{pst-poker}; the cards themselves are newly drawn.}
+by \textsf{pst-poker}; the cards themselves are newly drawn.
+The evaluation of data was inspired by \textsf{luastats} (measures, regression), \textsf{statistics} (tables, classes,
+histogram with areas) and the boxplots of \textsf{pgfplots}.}
 
 %======================================================================
 \section{\de{Das Titelbild}\en{The title picture}}
