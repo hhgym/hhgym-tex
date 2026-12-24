@@ -1,0 +1,181 @@
+% hhgym-descriptive, Bibliothek / library terrain
+\hhgymLibrarySection{terrain}{\de{Gelände, Erdbau, Dächer}\en{terrain, earthwork, roofs}}\label{sec:terrain}
+
+\hhgymMacroSection{dgTerrainFunction}
+\begin{NewMacroBox}{dgTerrainFunction}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Gelände aus einer Funktion $z=f(x,y)$: Höhenlinien in der kotierten Projektion, Grundlage für die folgenden Befehle. Winkel in Grad. Gelände aus gezeichneten Höhenlinien (\cs{dgTerrain}) wird für die Fläche glatt interpoliert; einzelne Höhenpunkte ergänzt dort der Schlüssel \texttt{spots=\{(x,y,z) \dots\}}.}
+\en{Terrain from a function $z=f(x,y)$: contour lines in the cotated projection, basis for the following commands. Angles in degrees. Terrain given by contour lines (\cs{dgTerrain}) is interpolated smoothly for the surface; the key \texttt{spots=\{(x,y,z) \dots\}} adds single spot heights there.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Term}\en{expression}}{2+0.3*x}{\de{Ausdruck in \texttt{x} und \texttt{y}}\en{expression in \texttt{x} and \texttt{y}}}
+\midrule
+\OptHead
+\TOline{domain}{\{0,0,8,6\}}{\de{Gebiet \texttt{\{x0,y0,x1,y1\}}}\en{domain \texttt{\{x0,y0,x1,y1\}}}}
+\TOline{step}{1}{\de{Abstand der Höhenlinien}\en{contour interval}}
+\TOline{samples}{50}{\de{Raster für die Höhenlinien}\en{grid for the contours}}
+\TOline{name}{terrain}{\de{Name}\en{name}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{dgTerrainSurface}
+\begin{NewMacroBox}{dgTerrainSurface}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet das Gelände als Fläche im Raum (nicht in der kotierten Projektion), mit Höhenlinien und wahlweise als Block. \cs{dgValue}\texttt{\{terrain height\}\{x,y\}} gibt die Höhe an einer Stelle.}
+\en{Draws the terrain as a surface in space (not in the cotated projection), with contour lines and optionally as a block. \cs{dgValue}\texttt{\{terrain height\}\{x,y\}} gives the height at a point.}
+\begin{hhgymTable}
+\OptHead
+\TOline{grid}{22}{\de{Zahl der Maschen}\en{number of meshes}}
+\TOline{base}{---}{\de{Unterkante des Blocks}\en{bottom of the block}}
+\TOline{exaggeration, reference}{1, 0}{\de{Überhöhung, bezogen auf diese Höhe}\en{vertical exaggeration, relative to this height}}
+\TOline{contours}{true}{\de{Höhenlinien auf der Fläche}\en{contour lines on the surface}}
+\TOline{fill, colors}{green!18, ---}{\de{eine Farbe bzw. Farben für die Höhenstufen}\en{one colour or colours for the height layers}}
+\TOline{side fill}{---}{\de{Farbe der Blockseiten}\en{colour of the block sides}}
+\TOline{of}{---}{\de{Name des Geländes}\en{name of the terrain}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=cotated, scale=0.6]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+\end{dgscene}\quad
+\begin{dgscene}[projection=orthographic, view={-60}{35}, scale=0.6]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+  \dgTerrainSurface[base=0, colors={green!30,yellow!35,brown!35}]
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgEarthwork}
+\begin{NewMacroBox}{dgEarthwork}{\oarg{\de{Optionen}\en{options}}\marg{\de{Planum}\en{platform}}}
+\de{Legt eine waagerechte Ebene ins Gelände und ermittelt Einschnitt und Damm: Böschungskanten, Schnittlinie mit dem Gelände, Böschungshöhenlinien und Schraffen. Danach geben \cs{dgValue}\texttt{\{cut volume\}\{\}} und \cs{dgValue}\texttt{\{fill volume\}\{\}} Abtrag und Auftrag.}
+\en{Puts a horizontal platform into the terrain and finds cut and fill: slope edges, intersection with the terrain, slope contours and hachures. Afterwards \cs{dgValue}\texttt{\{cut volume\}\{\}} and \cs{dgValue}\texttt{\{fill volume\}\{\}} give the volumes.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Planum}\en{platform}}{(3,2)(6,2)\dots}{\de{Ecken des Planums}\en{vertices of the platform}}
+\midrule
+\OptHead
+\TOline{height}{0}{\de{Höhe des Planums}\en{height of the platform}}
+\TOline{cut, fill}{1, 1.5}{\de{Böschungsneigung $1:n$ im Einschnitt und im Damm}\en{slope $1:n$ in cut and fill}}
+\TOline{step}{\de{Gelände}\en{terrain}}{\de{Abstand der Böschungshöhenlinien}\en{interval of the slope contours}}
+\TOline{contours, hachures}{true}{\de{Höhenlinien, Schraffen}\en{contours, hachures}}
+\TOline{hachure distance}{0.25}{\de{Abstand der Schraffen}\en{distance of the hachures}}
+\TOline{label}{true}{\de{Höhe des Planums anschreiben}\en{write the height of the platform}}
+\TOline{of, name}{---, earthwork}{\de{Gelände, Name}\en{terrain, name}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=cotated, scale=0.75]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+  \dgEarthwork[height=3.5, cut=1, fill=1.5]
+    {(3,2.5)(6,2.5)(6,4.5)(3,4.5)}
+\end{dgscene}\quad
+\begin{dgscene}[projection=orthographic, view={-60}{35}, scale=0.6]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+  \dgEarthwork[height=3.5, cut=1, fill=1.5]
+    {(3,2.5)(6,2.5)(6,4.5)(3,4.5)}
+  \dgTerrainSurface[base=0]
+\end{dgscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=cotated, scale=0.5]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+  \dgEarthwork[height=3.5, cut=1, fill=1.5]
+    {(3,2.5)(6,2.5)(6,4.5)(3,4.5)}
+\end{dgscene}\quad
+\begin{minipage}[b]{5cm}
+\de{Abtrag}\en{Cut}: \dgValue{cut volume}{},\\
+\de{Auftrag}\en{Fill}: \dgValue{fill volume}{},\\
+$z(2,3)=\dgValue{terrain height}{2,3}$
+\end{minipage}
+\end{tkzexample}
+
+\subsection{\de{Dächer mit Überstand und verschiedenen Traufhöhen}\en{Roofs with overhang and different eaves heights}}
+
+\de{Mit dieser Bibliothek kennt \cs{dgRoof} weitere Schlüssel: \texttt{overhang} (Überstand an den Traufen), \texttt{gable overhang} (am Ortgang, Vorgabe wie \texttt{overhang}) und \texttt{eaves=\{\dots\}} mit einer Traufhöhe je Kante.}
+\en{With this library \cs{dgRoof} knows further keys: \texttt{overhang} (at the eaves), \texttt{gable overhang} (at the verge, default as \texttt{overhang}) and \texttt{eaves=\{\dots\}} with one eaves height per edge.}
+
+\begin{tkzexample}[]
+\begin{dgscene}[view={-55}{28}, projection=orthographic, shading, scale=0.6]
+  \dgRoof[pitch={40,90,40,90}, eaves={2,2,3,2}, overhang=0.5,
+    fill=orange!30]{(0,0)(7,0)(7,5)(0,5)}
+\end{dgscene}\quad
+\begin{dgscene}[projection=cotated, scale=0.6]
+  \dgRoof[pitch=40, eaves={2,3,2,2.5}, heights]{(0,0)(7,0)(7,5)(0,5)}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgDormer}
+\begin{NewMacroBox}{dgDormer}{\oarg{\de{Optionen}\en{options}}\marg{\de{Dach}\en{roof}}}
+\de{Setzt eine Gaube auf eine Dachfläche; die Kehlen mit dem Dach werden berechnet.}
+\en{Puts a dormer on a roof face; the valleys with the roof are computed.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Dach}\en{roof}}{R}{\de{Name eines Dachs (\cs{dgRoof} oder \texttt{house})}\en{name of a roof (\cs{dgRoof} or \texttt{house})}}
+\midrule
+\OptHead
+\TOline{edge}{1}{\de{Nummer der Traufkante}\en{number of the eaves edge}}
+\TOline{at}{0.5}{\de{Lage längs der Kante (0 bis 1)}\en{position along the edge (0 to 1)}}
+\TOline{width, height}{1.2, 0.9}{\de{Breite und Höhe der Gaubenfront}\en{width and height of the front}}
+\TOline{inset}{0.6}{\de{Abstand der Front von der Traufe}\en{distance of the front from the eaves}}
+\TOline{type}{gable}{\de{\texttt{gable} (Giebel), \texttt{hip} (Walm), \texttt{shed} (Schlepp), \texttt{flat}}\en{\texttt{gable}, \texttt{hip}, \texttt{shed}, \texttt{flat}}}
+\TOline{pitch}{\de{45, Schlepp 15}\en{45, shed 15}}{\de{Neigung des Gaubendachs}\en{pitch of the dormer roof}}
+\TOline{fill}{\de{Dach}\en{roof}}{\de{Farbe}\en{colour}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[view={-55}{28}, projection=orthographic, shading, scale=0.6]
+  \dgRoof[h=2.5, pitch=40, overhang=0.4, fill=orange!30, name=R]
+    {(0,0)(8,0)(8,5)(5,5)(5,8)(0,8)}
+  \dgDormer[at=0.3]{R}
+  \dgDormer[at=0.75, type=shed, height=0.7]{R}
+\end{dgscene}\quad
+\begin{dgscene}[projection=cotated, scale=0.5]
+  \dgRoof[h=2.5, pitch=40, overhang=0.4, fill=orange!30, name=R]
+    {(0,0)(8,0)(8,5)(5,5)(5,8)(0,8)}
+  \dgDormer[at=0.3]{R}
+  \dgDormer[at=0.75, type=shed, height=0.7]{R}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg cut slope}, \texttt{dg fill slope}, \texttt{dg platform} & \de{Einschnitt, Damm, Planum}\en{cut, fill, platform}\\
+\texttt{dg daylight line}, \texttt{dg slope edge}, \texttt{dg slope contour}, \texttt{dg hachure} & \de{Schnittlinie mit dem Gelände, Kanten, Höhenlinien, Schraffen}\en{intersection with the terrain, edges, contours, hachures}\\
+\texttt{dg terrain outline} & \de{Rand der Geländefläche}\en{outline of the terrain surface}\\
+\bottomrule\end{tabularx}\end{center}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{dg cut slope}{fill=orange!18}{\de{Einschnittböschung}\en{cut slope}}
+\hhgymStyle{area}{dg fill slope}{fill=green!16}{\de{Dammböschung}\en{fill slope}}
+\hhgymStyle{area}{dg platform}{fill=black!8, draw=black, line width=0.9pt}{\de{Plattform}\en{platform}}
+\hhgymStyle{line}{dg daylight line}{line width=0.6pt, dash pattern=on 4pt off 1.5pt}{\de{Böschungsfuß und Verschneidung mit dem Gelände}\en{line where slope and terrain meet}}
+\hhgymStyle{line}{dg slope contour}{line width=0.35pt, brown!80!black}{\de{Höhenlinien der Böschung}\en{contour lines of the slope}}
+\hhgymStyle{line}{dg slope edge}{line width=0.5pt}{\de{Kanten zwischen Böschungen}\en{edges between slopes}}
+\hhgymStyle{line}{dg terrain outline}{line width=0.35pt, green!30!black}{\de{Rand des Geländes}\en{border of the terrain}}
+\hhgymStyle{line}{dg hachure}{line width=0.2pt}{\de{Böschungsschraffen}\en{hachures}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{dg fill slope/.append style={fill=orange!50},
+  dg hachure/.append style={draw=red, very thick}}
+\begin{dgscene}[projection=cotated, scale=0.75]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+  \dgEarthwork[height=3.5, cut=1, fill=1.5]
+    {(3,2.5)(6,2.5)(6,4.5)(3,4.5)}
+\end{dgscene}\quad
+\begin{dgscene}[projection=orthographic, view={-60}{35}, scale=0.6]
+  \dgTerrainFunction[domain={0,0,9,7}, step=0.5]
+    {2+0.3*x+0.8*sin(40*y)}
+  \dgEarthwork[height=3.5, cut=1, fill=1.5]
+    {(3,2.5)(6,2.5)(6,4.5)(3,4.5)}
+  \dgTerrainSurface[base=0]
+\end{dgscene}}
+\end{tkzexample}

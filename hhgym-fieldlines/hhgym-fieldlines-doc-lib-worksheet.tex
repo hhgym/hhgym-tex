@@ -1,0 +1,100 @@
+% hhgym-fieldlines, Bibliothek / library worksheet
+\hhgymLibrarySection{worksheet}{\de{Arbeitsblätter}\en{worksheets}}\label{sec:worksheet}
+\de{Aufgabe und Lösung entstehen aus derselben Szene. Umgeschaltet wird für alle
+Pakete der Sammlung gemeinsam mit \cs{hhgymset}\texttt{\{solutions\}}. Dazu gibt es
+drei Schlüssel, die auch ohne die Bibliothek gelten:}
+\en{Task and solution come from the same scene. They are switched for all packages of
+the collection at once with \cs{hhgymset}\texttt{\{solutions\}}. Three keys also work
+without the library:}
+\begin{itemize}
+\item \de{\texttt{unknown} an einer Quelle verbirgt Vorzeichen, Pole oder
+  Stromrichtung, bis die Lösungen eingeschaltet sind. Das Fragezeichen ist
+  \cs{flunknown}.}
+  \en{\texttt{unknown} on a source hides sign, poles or current direction until the
+  solutions are switched on. The question mark is \cs{flunknown}.}
+\item \de{\texttt{solution} an einer Darstellung oder Quelle zeigt sie nur in der
+  Lösung (im Stil \texttt{fl solution}).}
+  \en{\texttt{solution} on a representation or source shows it only in the solution
+  (in the style \texttt{fl solution}).}
+\item \de{\texttt{task only} zeigt sie nur in der Aufgabe.}
+  \en{\texttt{task only} shows it only in the task.}
+\end{itemize}
+
+\hhgymMacroSection{taskpoints}
+\begin{NewMacroBox}{taskpoints}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Beschriftete Punkte, an denen der Feldvektor einzuzeichnen ist. In der Lösung
+erscheinen die Vektoren.}
+\en{Labelled points where the field vector is to be drawn. The vectors appear in the
+solution.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{(0,1) (2,0)}{\de{Liste von Punkten}\en{list of points}}
+\midrule
+\OptHead
+\TOline{labels}{A, B, C}{\de{Beschriftungen}\en{labels}}
+\TOline{label position}{above right}{\de{Lage der Beschriftung}\en{position of the label}}
+\TOline{length}{0.8}{\de{größte Pfeillänge}\en{largest arrow length}}
+\TOline{scaling}{none}{\de{wie bei \cs{fieldvectors}}\en{as for \cs{fieldvectors}}}
+\TOline{draw vectors}{true}{\de{Vektoren in der Lösung zeichnen}\en{draw the vectors in the solution}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{taskgrid}
+\begin{NewMacroBox}{taskgrid}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein Karoraster unter der Szene.}
+\en{A square grid below the scene.}
+\begin{hhgymTable}
+\OptHead
+\TOline{grid}{0.5}{\de{Kästchengröße}\en{size of the squares}}
+\TOline{major}{2}{\de{jede wievielte Linie kräftiger ist}\en{every how many lines one is stronger}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Links die Aufgabe, rechts die Lösung:}
+\en{Left the task, right the solution:}
+\begin{tkzexample}[]
+\newcommand\aufgabe{%
+  \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.75]
+    \taskgrid
+    \charge[unknown](-1.5,0) \charge[q=-1, unknown](1.5,0)
+    \fieldlines[solution]
+    \taskpoints{(0,1) (0,-2) (-3,1)}
+  \end{fieldscene}}
+\aufgabe \hspace{4mm} \hhgymset{solutions}\aufgabe
+\end{tkzexample}
+
+\de{Für Schwarzweißdruck setzt \cs{hhgymset}\texttt{\{print=bw\}} alle Farben in
+Graustufen; Äquipotentiallinien werden gestrichelt und Farbbilder grau:}
+\en{For black-and-white printing \cs{hhgymset}\texttt{\{print=bw\}} turns all colours
+into grey; equipotentials become dashed and colour maps grey:}
+\begin{tkzexample}[]
+\hhgymset{print=bw}
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.75]
+  \charge(-1.2,0) \charge[q=-1](1.2,0)
+  \equipotentials[blue] \fieldlines[red]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.75]
+  \charge(-1.2,0) \charge[q=-1](1.2,0)
+  \potentialmap \fieldlines
+\end{fieldscene}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{fdot}{fl task point}{fill=black}{\de{Punkte der Aufgabe}\en{points of the exercise}}
+\hhgymStyle{text}{fl task label}{font=\textbackslash footnotesize, inner sep=2pt}{\de{Namen der Punkte}\en{names of the points}}
+\hhgymStyle{line}{fl task grid}{draw=gray!45, line width=0.25pt}{\de{feine Gitterlinien}\en{fine grid lines}}
+\hhgymStyle{line}{fl task grid major}{draw=gray!75, line width=0.4pt}{\de{grobe Gitterlinien}\en{major grid lines}}
+\hhgymStyle{line}{fl task vector}{red!80!black}{\de{Feldvektoren der Lösung}\en{field vectors of the solution}}
+\hhgymStyle{line}{fl solution}{red!80!black}{\de{Lösungen}\en{solutions}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{fl task grid/.append style={draw=orange!60},
+  fl task point/.append style={fill=blue}}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.75]
+  \taskgrid
+  \charge(-1.5,0) \charge[q=-1](1.5,0)
+  \taskpoints{(0,1) (0,-2) (-3,1)}
+\end{fieldscene}}
+\end{tkzexample}

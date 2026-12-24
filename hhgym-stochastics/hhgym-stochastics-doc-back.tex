@@ -1,0 +1,196 @@
+% hhgym-stochastics: Hintergrund / background
+%======================================================================
+\section{\de{Mathematischer Hintergrund}\en{Mathematical background}}
+\de{Zwei Ereignisse zerlegen die Ergebnismenge in vier Bereiche, $n$ Ereignisse in $2^n$. Jede
+Angabe ist eine lineare Gleichung für die Wahrscheinlichkeiten dieser Bereiche. So bedeutet
+$P_K(T)=0{,}95$, dass $P(K\cap T)-0{,}95\cdot P(K)=0$ ist. Das Paket löst das Gleichungssystem
+mit exakten Brüchen. Eine gesuchte Wahrscheinlichkeit ist bestimmt, wenn sie für alle Lösungen
+denselben Wert hat. Widersprechen sich zwei Angaben oder wird ein Bereich negativ, nennt die
+Log-Datei den Grund.}
+\en{Two events divide the sample space into four regions, $n$ events into $2^n$. Every piece of
+data is a linear equation for the probabilities of these regions. For example, $P(T\mid K)=0.95$
+means that $P(K\cap T)-0.95\cdot P(K)=0$. The package solves the system of equations with exact
+fractions. A probability is determined if it has the same value for all solutions. If two pieces of
+data contradict each other or a region becomes negative, the log file gives the reason.}
+
+\de{Der umgekehrte Baum benutzt den Satz von Bayes. Am Ast von $T$ zu $K$ steht}
+\en{The inverted tree uses Bayes' theorem. The branch from $T$ to $K$ carries}
+\[\stochFormula[model=test, bayes, symbols=false]{P(K|T)}.\]
+\de{Die Binomialverteilung wird für große $n$ nicht über Fakultäten berechnet, sondern nach C.~Loader über
+die Abweichung vom Erwartungswert. Summen laufen über die unvollständige Beta- und Gammafunktion, zum Beispiel
+$P(X\le k)=I_{1-p}(n-k,k+1)$. So bleibt das Ergebnis auch bei $n=100\,000$ schnell und auf mindestens zehn
+Stellen genau. Kleine Fälle rechnet das Paket mit exakten Brüchen.}
+\en{For large $n$, the binomial distribution is not computed by factorials but, following C.~Loader, by the
+deviation from the expected value. Sums use the incomplete beta and gamma functions, for example
+$P(X\le k)=I_{1-p}(n-k,k+1)$. Thus the result is fast and correct to at least ten digits even for
+$n=100\,000$. Small cases are computed with exact fractions.}
+
+\de{Die Schiefe ist $E\left(\left(\frac{X-\mu}{\sigma}\right)^3\right)$, die Wölbung
+$E\left(\left(\frac{X-\mu}{\sigma}\right)^4\right)$. Der Exzess zieht davon den Wert 3 der Normalverteilung ab. Die
+erzeugenden Funktionen sind $G_X(z)=E(z^X)$ und $M_X(t)=E(e^{tX})$. Ihre Ableitungen liefern die Momente:
+$M_X^{(k)}(0)=E(X^k)$. Die charakteristische Funktion $\varphi_X(t)=E(e^{itX})$ existiert immer. Wo es keine einfache
+Formel gibt, berechnet das Paket Integrale mit doppelt exponentieller Substitution und dreht den Weg bei langsam
+fallenden Dichten in die komplexe Ebene.}
+\en{The skewness is $E\left(\left(\frac{X-\mu}{\sigma}\right)^3\right)$, the kurtosis
+$E\left(\left(\frac{X-\mu}{\sigma}\right)^4\right)$. The excess subtracts from it the value 3 of the normal
+distribution. The generating functions are $G_X(z)=E(z^X)$ and $M_X(t)=E(e^{tX})$. Their derivatives yield the moments:
+$M_X^{(k)}(0)=E(X^k)$. The characteristic function $\varphi_X(t)=E(e^{itX})$ always exists. Where there is no simple
+formula, the package computes integrals with a double exponential substitution and, for slowly decreasing densities,
+rotates the path into the complex plane.}
+
+\de{Beim Binomialtest ist der kritische Wert die erste Zahl, von der ab die Wahrscheinlichkeit unter $H_0$ höchstens
+$\alpha$ beträgt, zum Beispiel rechtsseitig das kleinste $c$ mit $P_{p_0}(X\ge c)\le\alpha$. Weil $X$ nur ganze
+Zahlen annimmt, ist der tatsächliche Fehler meist kleiner als $\alpha$. Zweiseitig wird $\alpha$ halbiert, und
+der $p$-Wert ist das Doppelte der kleineren Seite. Test und $p$-Wert führen so immer zur gleichen Entscheidung.
+Bei \texttt{critical=optimal} wird $H_0$ dort verworfen, wo die Trefferzahl unter $H_1$ wahrscheinlicher ist.}
+\en{In the binomial test, the critical value is the first number from which on the probability under $H_0$ is at
+most $\alpha$, for example right-sided the smallest $c$ with $P_{p_0}(X\ge c)\le\alpha$. As $X$ only takes
+integer values, the actual error is usually smaller than $\alpha$. In the two-sided case, $\alpha$ is halved
+and the $p$-value is twice the smaller side. Thus test and $p$-value always lead to the same decision. With
+\texttt{critical=optimal}, $H_0$ is rejected where the number of successes is more probable under $H_1$.}
+
+\de{Das Konfidenzintervall \texttt{wilson} enthält alle $p$, in deren Prognoseintervall die beobachtete relative
+Häufigkeit $h$ liegt. Man löst dazu die quadratische Gleichung $(h-p)^2=z^2\,p(1-p)/n$ mit den Lösungen}
+\en{The confidence interval \texttt{wilson} contains all $p$ whose prediction interval contains the observed
+relative frequency $h$. It results from the quadratic equation $(h-p)^2=z^2\,p(1-p)/n$ with the solutions}
+\[p_{1,2}=\frac{h+\frac{z^2}{2n}\pm z\sqrt{\frac{h(1-h)}{n}+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}}.\]
+\de{\texttt{wald} ersetzt unter der Wurzel $p$ durch $h$ und ist für kleine $n$ und für $h$ nahe 0 oder 1 ungenau.
+\texttt{exact} (Clopper-Pearson) rechnet mit der Binomialverteilung und hält die Sicherheit immer ein, ist dafür
+etwas breiter.}
+\en{\texttt{wald} replaces $p$ by $h$ under the root and is inaccurate for small $n$ and for $h$ close to 0 or 1.
+\texttt{exact} (Clopper--Pearson) uses the binomial distribution and always keeps the confidence level, but is
+slightly wider.}
+
+\de{Die Abzählverfahren folgen aus der Produktregel. Mit Reihenfolge und Wiederholung gibt es an jeder der $k$
+Stellen $n$ Möglichkeiten, also $n^k$. Ohne Wiederholung sind es $n(n-1)\cdots(n-k+1)=\frac{n!}{(n-k)!}$. Spielt
+die Reihenfolge keine Rolle, gehören je $k!$ dieser Auswahlen zusammen, das ergibt $\binom nk$. Ohne Reihenfolge,
+aber mit Wiederholung, schreibt man die Auswahl als Folge aus $k$ Punkten und $n-1$ Trennstrichen; es gibt
+$\binom{n+k-1}{k}$ solche Folgen. Ein Wort mit $n$ Buchstaben, in dem die Buchstaben $k_1,k_2,\dots$-mal
+vorkommen, hat $\frac{n!}{k_1!\,k_2!\cdots}$ Anordnungen. Im Pascalschen Dreieck und auf dem Galtonbrett ist
+$\binom nk$ die Zahl der Wege; aus $\binom nk=\binom{n-1}{k-1}+\binom{n-1}{k}$ folgt die Additionsregel.}
+\en{The counting methods follow from the product rule. If the order matters and repetition is allowed, there are $n$
+possibilities at each of the $k$ positions, hence $n^k$. Without repetition there are
+$n(n-1)\cdots(n-k+1)=\frac{n!}{(n-k)!}$. If the order does not matter, $k!$ of these selections belong together,
+which gives $\binom nk$. Unordered selections with repetition can be written as a sequence of $k$ dots and $n-1$
+bars; there are $\binom{n+k-1}{k}$ such sequences. A word with $n$ letters, in which the letters occur
+$k_1,k_2,\dots$ times, has $\frac{n!}{k_1!\,k_2!\cdots}$ arrangements. In Pascal's triangle and on the Galton board,
+$\binom nk$ is the number of paths; $\binom nk=\binom{n-1}{k-1}+\binom{n-1}{k}$ yields the addition rule.}
+
+\de{Die Simulationen benutzen einen Zufallszahlengenerator, der aus dem Startwert eine feste Folge gleichverteilter
+Zahlen $u\in(0,1)$ berechnet. Den Wert einer Zufallsgröße liefert daraus die Umkehrung der Verteilungsfunktion,
+also das kleinste $x$ mit $P(X\le x)\ge u$. Nach dem $\sqrt n$-Gesetz sinkt der Fehler einer relativen Häufigkeit wie
+$\sqrt{p(1-p)/n}$: Für eine Stelle mehr braucht man hundertmal so viele Versuche. Bei Buffon trifft eine Nadel der
+Länge $l\le d$ eine Linie mit der Wahrscheinlichkeit $\frac{2l}{\pi d}$. Beim Ziegenproblem mit $m$ Türen, von denen
+der Spielleiter $j$ öffnet, gewinnt Bleiben mit $\frac1m$ und Wechseln mit $\frac{m-1}{m(m-1-j)}$. Für $m$
+Sammelbilder braucht man im Mittel $m\left(1+\frac12+\dots+\frac1m\right)$ Käufe.}
+\en{The simulations use a random number generator that computes a fixed sequence of uniformly distributed numbers
+$u\in(0,1)$ from the seed. The value of a random variable is then given by the inverse of the distribution function,
+the smallest $x$ with $P(X\le x)\ge u$. By the square root law, the error of a relative frequency decreases like
+$\sqrt{p(1-p)/n}$: one more decimal place needs a hundred times as many trials. A Buffon needle of length $l\le d$
+crosses a line with probability $\frac{2l}{\pi d}$. In the Monty Hall problem with $m$ doors, $j$ of which are opened
+by the host, staying wins with $\frac1m$ and switching with $\frac{m-1}{m(m-1-j)}$. A collection of $m$ cards takes
+$m\left(1+\frac12+\dots+\frac1m\right)$ purchases on average.}
+
+\de{Die Varianz ist die mittlere quadratische Abweichung vom Mittelwert, $s^2=\frac1n\sum(x_i-\overline{x})^2$. Schätzt
+man die Varianz einer Grundgesamtheit aus einer Stichprobe, teilt man durch $n-1$ (\texttt{divisor=n-1}). Für Quartile
+gibt es mehrere Regeln. \texttt{rank} nimmt den Wert mit dem Rang $\lceil np\rceil$ und mittelt zwei Werte, wenn
+$np$ ganzzahlig ist. \texttt{halves} ist der Median der unteren und oberen Hälfte ohne die Mitte, \texttt{hinges} mit der
+Mitte, und \texttt{linear} interpoliert zwischen den Rängen wie viele Tabellenkalkulationen. Bei Klassen nimmt das
+Paket an, dass sich die Werte gleichmäßig über die Klasse verteilen. Die Ausgleichsgerade $y=mx+b$ macht die Summe der
+quadrierten Abweichungen $\sum(y_i-mx_i-b)^2$ möglichst klein; das ergibt $m=\frac{s_{xy}}{s_x^2}$ und
+$b=\overline{y}-m\,\overline{x}$. Exponential- und Potenzfunktionen werden an die logarithmierten Werte angepasst.}
+\en{The variance is the mean squared deviation from the mean, $s^2=\frac1n\sum(x_i-\overline{x})^2$. If the variance of a
+population is estimated from a sample, one divides by $n-1$ (\texttt{divisor=n-1}). There are several rules for
+quartiles. \texttt{rank} takes the value with rank $\lceil np\rceil$ and averages two values if $np$ is an integer.
+\texttt{halves} is the median of the lower and upper half without the middle, \texttt{hinges} with the middle, and
+\texttt{linear} interpolates between the ranks like many spreadsheets. For classes, the package assumes that the values
+are spread evenly over the class. The regression line $y=mx+b$ minimizes the sum of squared deviations
+$\sum(y_i-mx_i-b)^2$, which gives $m=\frac{s_{xy}}{s_x^2}$ and $b=\overline{y}-m\,\overline{x}$. Exponential and power
+functions are fitted to the logarithms of the values.}
+
+\de{Bei einer Markow-Kette hängt der nächste Zustand nur vom jetzigen ab. Ist $p_{ij}$ die Wahrscheinlichkeit für den
+Schritt von $i$ nach $j$, dann ist $P(X_{n+1}=j)=\sum_i P(X_n=i)\,p_{ij}$. Eine stationäre Verteilung $v$ ändert sich
+dabei nicht mehr, sie löst $v_j=\sum_i v_i\,p_{ij}$ mit $\sum_j v_j=1$. Kann man von jedem Zustand in jeden gelangen, ist sie
+eindeutig, und $1/v_j$ ist die mittlere Rückkehrzeit nach $j$. Gegen sie streben die Verteilungen, wenn die Kette
+außerdem die Periode 1 hat. Die Wahrscheinlichkeit $h_i$, von $i$ aus das Ziel zu erreichen, und die mittlere Schrittzahl
+$m_i$ folgen aus dem ersten Schritt: $h_i=\sum_j p_{ij}h_j$ und $m_i=1+\sum_j p_{ij}m_j$, am Ziel ist $h=1$ und $m=0$. Man
+nennt das die Mittelwertsregeln. Erreicht die Kette das Ziel nicht sicher, ist $m_i$ unendlich.}
+\en{In a Markov chain, the next state depends only on the present one. If $p_{ij}$ is the probability of the step from
+$i$ to $j$, then $P(X_{n+1}=j)=\sum_i P(X_n=i)\,p_{ij}$. A stationary distribution $v$ does not change any more; it solves
+$v_j=\sum_i v_i\,p_{ij}$ with $\sum_j v_j=1$. If every state can be reached from every other, it is unique, and $1/v_j$ is
+the mean return time to $j$. The distributions converge to it if the chain also has period 1. The probability $h_i$ of
+reaching the target from $i$ and the mean number of steps $m_i$ follow from the first step: $h_i=\sum_j p_{ij}h_j$ and
+$m_i=1+\sum_j p_{ij}m_j$, with $h=1$ and $m=0$ at the target. If the chain does not reach the target with certainty,
+$m_i$ is infinite.}
+
+\de{Zwei Zufallsgrößen sind unabhängig, wenn in jeder Zelle der Tabelle das Produkt der Randwerte steht:
+$P(X=x,Y=y)=P(X=x)\cdot P(Y=y)$. Die Kovarianz $\operatorname{Cov}(X,Y)=E(XY)-E(X)E(Y)$ ist dann 0. Umgekehrt folgt aus
+Kovarianz 0 keine Unabhängigkeit. Immer gilt $E(X+Y)=E(X)+E(Y)$, für die Varianz dagegen
+$V(X+Y)=V(X)+V(Y)+2\operatorname{Cov}(X,Y)$. Der Korrelationskoeffizient
+$\varrho=\frac{\operatorname{Cov}(X,Y)}{\sigma(X)\,\sigma(Y)}$ liegt zwischen $-1$ und 1. Bei der zweidimensionalen
+Normalverteilung ist $Y$ unter der Bedingung $X=x$ normalverteilt mit dem Erwartungswert
+$\mu_Y+\varrho\frac{\sigma_Y}{\sigma_X}(x-\mu_X)$ und der Standardabweichung $\sigma_Y\sqrt{1-\varrho^2}$.}
+\en{Two random variables are independent if every cell of the table is the product of the marginal values:
+$P(X=x,Y=y)=P(X=x)\cdot P(Y=y)$. The covariance $\operatorname{Cov}(X,Y)=E(XY)-E(X)E(Y)$ is 0 in this case. Conversely, a
+covariance of 0 does not imply independence. $E(X+Y)=E(X)+E(Y)$ always holds, but for the variance
+$V(X+Y)=V(X)+V(Y)+2\operatorname{Cov}(X,Y)$. The correlation coefficient
+$\varrho=\frac{\operatorname{Cov}(X,Y)}{\sigma(X)\,\sigma(Y)}$ is between $-1$ and 1. For the bivariate normal
+distribution, $Y$ given $X=x$ is normally distributed with the expected value
+$\mu_Y+\varrho\frac{\sigma_Y}{\sigma_X}(x-\mu_X)$ and the standard deviation $\sigma_Y\sqrt{1-\varrho^2}$.}
+
+\de{Beim schrittweisen Ändern von Vermutungen wird jede Wahrscheinlichkeit mit der Wahrscheinlichkeit der Beobachtung
+multipliziert und durch die Summe aller Produkte geteilt. Die Reihenfolge der Beobachtungen ist für das Endergebnis
+egal. Für das Verhältnis zweier Vermutungen gilt \glqq neues Verhältnis = altes Verhältnis mal Bayes-Faktor\grqq. Eine
+Beta-Verteilung mit $a$ und $b$ wird nach $k$ Treffern in $n$ Versuchen zur Beta-Verteilung mit $a+k$ und $b+n-k$. Eine
+Gamma-Verteilung für den Mittelwert $\lambda$ erhält zur Form die Summe der Anzahlen und zur Rate die Zahl der
+Beobachtungen dazu. Bei der Normalverteilung addieren sich die Kehrwerte der Varianzen.}
+\en{When hypotheses are updated step by step, every probability is multiplied by the probability of the observation and
+divided by the sum of all products. The order of the observations does not matter for the final result. For the ratio of
+two hypotheses, the new ratio is the old ratio times the Bayes factor. A beta distribution with $a$ and $b$ becomes the
+beta distribution with $a+k$ and $b+n-k$ after $k$ successes in $n$ trials. For a gamma distribution of the mean
+$\lambda$, the sum of the counts is added to the shape and the number of observations to the rate. For the normal
+distribution, the reciprocals of the variances are added.}
+
+\de{Beim Anpassen einer Verteilung wählt \texttt{fit} die Parameter so, dass die beobachteten Werte möglichst wahrscheinlich
+sind: Die Log-Likelihood $\ell=\sum\ln f(x_i)$ wird maximal. Bei der Normalverteilung ergibt das $\hat\mu=\overline{x}$ und
+$\hat\sigma^2=\frac1n\sum(x_i-\overline{x})^2$, bei der Poisson-Verteilung $\hat\lambda=\overline{x}$. Verteilungen mit $k$ Parametern
+vergleicht man mit $\mathrm{AIC}=2k-2\ell$; der kleinste Wert ist der beste. Der $\chi^2$-Test hat bei $m$ Klassen $m-1-k$
+Freiheitsgrade. $D$ ist der größte Abstand zwischen der Summenkurve der Daten und der Verteilungsfunktion. Sein p-Wert gilt
+genau nur, wenn die Parameter nicht aus denselben Daten geschätzt wurden; sonst ist er zu groß.}
+\en{When a distribution is fitted, \texttt{fit} chooses the parameters that make the observed values as likely as possible: the
+log-likelihood $\ell=\sum\ln f(x_i)$ is maximized. For the normal distribution, this gives $\hat\mu=\overline{x}$ and
+$\hat\sigma^2=\frac1n\sum(x_i-\overline{x})^2$, for the Poisson distribution $\hat\lambda=\overline{x}$. Distributions with $k$ parameters
+are compared by $\mathrm{AIC}=2k-2\ell$; the smallest value is the best. With $m$ classes, the $\chi^2$ test has $m-1-k$ degrees
+of freedom. $D$ is the largest distance between the cumulative curve of the data and the distribution function. Its p-value
+is exact only if the parameters were not estimated from the same data; otherwise it is too large.}
+
+\de{Der $t$-Test vergleicht den Unterschied der Mittelwerte mit seinem Standardfehler. Der Welch-Test setzt keine gleichen
+Varianzen voraus und ist deshalb die Vorgabe. Die Varianzanalyse zerlegt die gesamte Streuung in die Streuung zwischen den
+Gruppen und innerhalb der Gruppen, $SS=SS_z+SS_i$, und vergleicht die mittleren Quadrate $F=\frac{SS_z/(g-1)}{SS_i/(n-g)}$ bei $g$
+Gruppen. Die Rangtests ersetzen die Werte durch ihre Plätze in der geordneten Liste und kommen ohne Normalverteilung aus.
+Unter $H_0$ ist jede Verteilung der Ränge auf die Gruppen gleich wahrscheinlich; bei kleinen Stichproben zählt das Paket alle ab.}
+\en{The $t$ test compares the difference of the means with its standard error. Welch's test does not assume equal variances
+and is therefore the default. The analysis of variance splits the total variation into the variation between and within the
+groups, $SS=SS_b+SS_w$, and compares the mean squares $F=\frac{SS_b/(g-1)}{SS_w/(n-g)}$ for $g$ groups. Rank tests replace the
+values by their positions in the ordered list and need no normal distribution. Under $H_0$, every assignment of the ranks to the
+groups is equally likely; for small samples, the package counts all of them.}
+
+\de{Beim Poisson-Prozess mit der Rate $\lambda$ ist die Zahl der Ereignisse in einem Zeitraum der Länge $t$ Poisson-verteilt mit
+dem Mittelwert $\lambda t$, und die Abstände sind exponentialverteilt mit dem Mittelwert $1/\lambda$. Bei einer Warteschlange mit $c$
+Schaltern ist $\varrho=\frac{\lambda}{c\mu}$ die Auslastung. Nur für $\varrho<1$ stellt sich eine feste Verteilung ein; bei einem
+Schalter ist $p_n=(1-\varrho)\varrho^n$. Mittlere Kundenzahl und mittlere Zeit hängen über die Formel von Little $L=\lambda W$
+zusammen. Die Brownsche Bewegung $B(t)$ ist normalverteilt mit Erwartungswert 0 und Varianz $t$. Nach dem Spiegelungsprinzip
+erreicht sie die Schranke $a>0$ bis zur Zeit $t$ mit der Wahrscheinlichkeit $2\,P(B(t)>a)$. Mit Drift ist $X(t)=x_0+\mu t+\sigma B(t)$,
+die geometrische Bewegung ist $X(t)=x_0\,e^{(\mu-\sigma^2/2)t+\sigma B(t)}$. Die gezeichneten Wege verbinden endlich viele Punkte.}
+\en{For a Poisson process with rate $\lambda$, the number of events in a period of length $t$ has a Poisson distribution with mean
+$\lambda t$, and the gaps have an exponential distribution with mean $1/\lambda$. For a queue with $c$ servers,
+$\varrho=\frac{\lambda}{c\mu}$ is the utilization. Only for $\varrho<1$ does a fixed distribution develop; for one server it is
+$p_n=(1-\varrho)\varrho^n$. The mean number of customers and the mean time are related by Little's formula $L=\lambda W$. Brownian
+motion $B(t)$ is normally distributed with expected value 0 and variance $t$. By the reflection principle, it reaches the barrier
+$a>0$ up to time $t$ with probability $2\,P(B(t)>a)$. With drift, $X(t)=x_0+\mu t+\sigma B(t)$; the geometric motion is
+$X(t)=x_0\,e^{(\mu-\sigma^2/2)t+\sigma B(t)}$. The paths drawn connect finitely many points.}
+
+\de{In mehrstufigen Experimenten zählt das Paket alle Pfade ab. Zähler und Nenner dürfen bis zu 18
+Stellen haben; darüber rechnet es mit Dezimalzahlen weiter.}
+\en{In multi-stage experiments, the package enumerates all paths. Numerators and denominators may
+have up to 18 digits; beyond that, it continues with decimal numbers.}

@@ -1,0 +1,90 @@
+% hhgym-curves, Bibliothek / library linkages
+\hhgymLibrarySection{linkages}{\de{Gelenkgetriebe}\en{linkages}}\label{sec:linkages}
+\de{\texttt{linkage=}\meta{Art} beschreibt die Bahn des Koppelpunkts; der
+Parameter ist der Kurbelwinkel in Grad.}
+\en{\texttt{linkage=}\meta{kind} describes the path of the coupler point; the
+parameter is the crank angle in degrees.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}p{2.1cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{6cm}@{}}
+\toprule
+\normalfont\de{Art}\en{kind} & \de{Größen (Vorgabe)}\en{sizes (default)} & \de{Bedeutung}\en{meaning}\\
+\midrule
+fourbar & \texttt{a=1, b=3, c=2.5, d=3} & \de{Viergelenk: Kurbel $a$, Koppel $b$, Schwinge $c$, Gestell $d$}\en{four-bar linkage: crank $a$, coupler $b$, rocker $c$, ground $d$}\\
+slider & \texttt{a=1, b=3, e=0} & \de{Schubkurbel: Kurbel, Pleuel, Versatz}\en{slider-crank: crank, rod, offset}\\
+chebyshev & \texttt{a=2.5, b=1, c=2.5, d=2} & \de{Tschebyscheff: angenäherte Gerade}\en{Chebyshev: approximate straight line}\\
+hoeken & \texttt{a=1, b=2.5, c=2.5, d=2} & \de{Hoecken: angenäherte Gerade}\en{Hoecken: approximate straight line}\\
+watt & \texttt{a=2, b=1.2, c=2, d=4.176} & \de{Watt: Lemniskatenlenker}\en{Watt's linkage, lemniscate-like curve}\\
+peaucellier & \texttt{l=3, s=1.2, d=1} & \de{Peaucellier: exakte Gerade; Arme $l$, Raute $s$, Kurbel $d$}\en{Peaucellier: exact straight line; arms $l$, rhombus $s$, crank $d$}\\
+trammel & \texttt{a=2.6, b=1.2} & \de{Ellipsenzirkel mit Halbachsen $a$, $b$}\en{trammel (ellipsograph) with semi-axes $a$, $b$}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{\texttt{point=(u,v)} legt den Koppelpunkt fest: $u$ längs der Koppel, $v$
+senkrecht dazu. \texttt{branch=open}, \texttt{crossed} oder \texttt{both} wählt
+die Montageart. Lässt sich das Getriebe nur in einem Teil des Kurbelwinkels
+schließen, bestimmt das Paket die Grenzen selbst.}
+\en{\texttt{point=(u,v)} fixes the coupler point: $u$ along the coupler, $v$
+perpendicular to it. \texttt{branch=open}, \texttt{crossed} or \texttt{both}
+selects the assembly mode. If the linkage closes only for part of the crank
+angle, the package determines the limits itself.}
+
+\hhgymMacroSection{drawlinkage}
+\begin{NewMacroBox}{drawlinkage}{\oarg{\de{Optionen}\en{options}}\marg{\de{Getriebekurve}\en{linkage curve}}\marg{\de{Winkel}\en{angles}}}
+\de{Zeichnet das Getriebe bei diesen Kurbelwinkeln.}
+\en{Draws the linkage at these crank angles.}
+\begin{hhgymTable}
+\OptHead
+\TOline{ground}{true}{\de{Gestelllinie zeichnen}\en{draw the ground line}}
+\TOline{branch}{\de{wie Kurve}\en{as curve}}{\de{\texttt{open} oder \texttt{crossed}}\en{\texttt{open} or \texttt{crossed}}}
+\TOline{name}{---}{\de{Koppelpunkt benennen}\en{name the coupler point}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.85]
+  \curvedef{V}{linkage=fourbar, point=(1.5,1.2)}
+  \drawcurve{V}  \drawlinkage{V}{65}
+  \begin{scope}[xshift=5.6cm]
+    \curvedef{H}{linkage=chebyshev}
+    \drawcurve{H}  \drawlinkage{H}{40}
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+    \curvedef{P}{linkage=peaucellier}
+    \drawcurve[domain=-50:50]{P}  \drawlinkage{P}{35}
+  \end{scope}
+  \begin{scope}[yshift=-5.4cm, xshift=2cm]
+    \curvedef{T}{linkage=trammel, a=2.4}
+    \drawcurve{T}  \drawlinkage{T}{50}
+  \end{scope}
+  \begin{scope}[yshift=-5.4cm, xshift=6cm]
+    \curvedef{S}{linkage=slider, point=(1.5,0.5)}
+    \drawcurve{S}  \drawlinkage{S}{60}
+  \end{scope}
+  \begin{scope}[yshift=-5.4cm, xshift=11cm]
+    \curvedef{W}{linkage=watt}
+    \drawcurve{W}  \drawlinkage{W}{20}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{linkage bar}{draw=black!75, line width=1.6pt, line cap=round, line join=round}{\de{Grundstil der Stangen}\en{base style of the bars}}
+\hhgymStyle{line}{linkage crank}{linkage bar, draw=orange!85!black}{\de{Kurbel}\en{crank}}
+\hhgymStyle{area}{linkage coupler}{linkage bar, draw=curvecolor!80!black, fill=curvecolor!20, fill opacity=0.6}{\de{Koppel}\en{coupler}}
+\hhgymStyle{line}{linkage ground}{draw=black!55, densely dashed}{\de{Gestell}\en{ground link}}
+\hhgymStyle{line}{linkage guide}{draw=black!45, line width=0.4pt}{\de{Führungsbahnen}\en{guides}}
+\hhgymStyle{dot}{linkage joint}{fill=white, draw=black, minimum size=4.4pt}{\de{bewegliche Gelenke}\en{moving joints}}
+\hhgymStyle{dot}{linkage pivot}{fill=black, minimum size=5pt}{\de{feste Gelenke}\en{fixed pivots}}
+\hhgymStyle{area}{linkage slider}{draw=black, fill=black!15}{\de{Schieber}\en{slider}}
+\hhgymStyle{dot}{linkage tracer}{fill=red!75!black, minimum size=4.6pt}{\de{Zeichenpunkt}\en{tracing point}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \tikzset{linkage crank/.append style={draw=red},
+    linkage coupler/.append style={fill=orange!50},
+    linkage pivot/.append style={fill=blue}}
+  \curvedef{V}{linkage=fourbar, point=(1.5,1.2)}
+  \drawcurve{V}  \drawlinkage{V}{65}
+\end{tikzpicture}
+\end{tkzexample}

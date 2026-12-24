@@ -1,0 +1,60 @@
+% hhgym-waves, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Bildfolgen}\en{picture sequences}}\label{sec:animation}
+\hhgymMacroSection{waveFrames}
+\begin{NewMacroBox}{waveFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet denselben Inhalt mehrmals nebeneinander. Darin ist \cs{waveTime} eine Zahl,
+die von \texttt{from} bis \texttt{to} läuft, und \cs{waveFrame} die Nummer des Bildes.
+Für Bruchteile der Periode schreibt man \texttt{time=\cs{waveTime} T}.}
+\en{Draws the same content several times side by side. In it, \cs{waveTime} is a number that
+runs from \texttt{from} to \texttt{to}, and \cs{waveFrame} the number of the picture. For
+fractions of the period, write \texttt{time=\cs{waveTime} T}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{waveTime}}\en{range of \cs{waveTime}}}
+\TOline{cyclic}{false}{\de{letztes Bild, das dem ersten gleicht, weglassen}\en{omit the last picture, which equals the first}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{options}{---}{\de{Optionen der Umgebung}\en{options of the environment}}
+\TOline{environment}{wavescene}{\de{auch \texttt{tikzpicture}; mit \texttt{none} enthält der Inhalt ganze Bilder}\en{also \texttt{tikzpicture}; with \texttt{none} the content consists of whole pictures}}
+\TOline{frame}{\de{gemessen}\en{measured}}{\de{gleiche Bildgröße für alle, etwa \texttt{\{(0,-1)(6,1)\}}}\en{the same size for all pictures, such as \texttt{\{(0,-1)(6,1)\}}}}
+\TOline{back}{---}{\de{hin und zurück}\en{forth and back}}
+\TOline{labels, label}{---}{\de{Zeit oder eigener Text unter jedem Bild}\en{time or your own text below each picture}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\waveFrames[frames=3, to=0.25, labels,
+    options={length=4, x=0.8cm, tick labels=false}]
+  {\drawwave[time=\waveTime T, members]
+     {standing={wavelength=2, amplitude=0.6}, at=4}}
+\end{tkzexample}
+
+\hhgymMacroSection{waveAnimate}
+\begin{NewMacroBox}{waveAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus mit dem Paket \textsf{animate} ein bewegtes Bild. Es läuft in
+PDF-Betrachtern mit JavaScript, etwa im Adobe Reader; andere zeigen das erste Bild. Die
+Optionen sind dieselben, mit anderen Vorgaben:}
+\en{Turns it into a moving picture with the package \textsf{animate}. It runs in PDF viewers
+with JavaScript, such as Adobe Reader; others show the first picture. The options are the
+same, with other defaults:}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames, cyclic}{24, true}{\de{Bilder einer Schleife}\en{pictures of a loop}}
+\TOline{fps}{12}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen von \textsf{animate}}\en{options of \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Eine stehende Welle und ein Gitter, das sich um einen Gitterabstand verschiebt. Die
+Moiré-Streifen wandern dabei viel weiter:}
+\en{A standing wave, and a grid that moves by one grid spacing. The moiré fringes move much
+further:}
+\begin{tkzexample}[]
+\waveAnimate[frames=16, options={length=6, height=1.3}]
+  {\drawwave[time=\waveTime T, members]
+     {standing={wavelength=3, amplitude=0.6}, at=6}
+   \waveEnd{6}}
+\waveAnimate[frames=16, to=0.2, environment=tikzpicture]
+  {\waveMoire[size={4,2.6}]{{grid=lines, shift={\waveTime,0}},
+     {grid=lines, spacing=0.22}}}
+\end{tkzexample}
+
+% Zusammenspiel, Hintergrund, Vergleich, Titelbild (deutsch und englisch)

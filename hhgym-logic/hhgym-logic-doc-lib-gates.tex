@@ -1,0 +1,115 @@
+% hhgym-logic, Bibliothek / library gates
+\hhgymLibrarySection{gates}{\de{Schaltnetze}\en{logic circuits}}\label{sec:gates}
+\begin{NewMacroBox}{logicCircuit}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdrücke}\en{expressions}}}
+\de{Zeichnet das Schaltnetz zu einem Ausdruck. Kommas trennen mehrere Ausdrücke; jeder
+bekommt einen Ausgang. Gleiche Teilausdrücke werden nur einmal gebaut und verzweigt. Das
+Paket ordnet Gatter und Leitungen selbst an und prüft alle Belegungen. Die Eingänge laufen
+links als senkrechte Schienen; ein Punkt verbindet, eine Kreuzung ohne Punkt nicht.}
+\en{Draws the circuit of an expression. Several expressions are separated by commas; each
+gets an output. Equal subexpressions are built only once and branched. The package places
+gates and wires by itself and checks all assignments. The inputs run as vertical rails on the
+left; a dot connects, a crossing without a dot does not.}
+\begin{hhgymTable}
+\OptHead
+\TOline{gates}{iec}{\de{Symbole: \texttt{iec} (Rechtecke) oder \texttt{us}}\en{symbols: \texttt{iec} (rectangles) or \texttt{us}}}
+\TOline{negation}{gate}{\de{\texttt{circle}: Verneinung als Kreis am Gatter}\en{\texttt{circle}: negation as a circle at the next gate}}
+\TOline{basis}{---}{\de{\texttt{nand} oder \texttt{nor}: nur solche Gatter}\en{\texttt{nand} or \texttt{nor}: only such gates}}
+\TOline{fan in}{---}{\de{höchste Zahl der Eingänge je Gatter}\en{maximal number of inputs of a gate}}
+\TOline{outputs}{f}{\de{Namen der Ausgänge}\en{names of the outputs}}
+\TOline{signals}{---}{\de{Belegung \texttt{\{A=1, B=0\}}; färbt die Leitungen}\en{assignment \texttt{\{A=1, B=0\}}; colours the wires}}
+\TOline{subterms}{false}{\de{Teilausdruck über jedem Gatter}\en{subexpression above each gate}}
+\TOline{simplified}{false}{\de{zuerst vereinfachen}\en{simplify first}}
+\TOline{blank}{false}{\de{leere Gatter zum Beschriften}\en{empty gates to be labelled}}
+\TOline{solution}{false}{\de{wie \texttt{blank}, außer mit \texttt{solutions=true}}\en{like \texttt{blank}, except with \texttt{solutions=true}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicCircuit{(A \land B) \lor (\neg A \land C)}
+\quad
+\logicCircuit[gates=us]{(A \land B) \lor (\neg A \land C)}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicCircuit[gates=us, negation=circle]
+  {(A \land \neg B) \lor \neg (B \lor C), A nand B}
+\quad
+\logicCircuit[subterms]{(A \lor B) \land \neg C}
+\end{tkzexample}
+\de{Folgerung und Äquivalenz haben kein eigenes Gatter. $A \to B$ wird zu $\neg A \lor B$, und
+$A \leftrightarrow B$ wird zu XNOR. Aus \texttt{m(\ldots)} entsteht die kürzeste Form.}
+\en{Implication and equivalence have no gate of their own. $A \to B$ becomes $\neg A \lor B$,
+and $A \leftrightarrow B$ becomes XNOR. \texttt{m(\ldots)} yields the shortest form.}
+
+\subsection{\de{Nur NAND oder nur NOR}\en{Only NAND or only NOR}}
+\de{Mit \texttt{basis=nand} oder \texttt{basis=nor} besteht das Netz nur aus einer Sorte
+Gatter. Ein Gatter mit verbundenen Eingängen verneint:}
+\en{With \texttt{basis=nand} or \texttt{basis=nor} the circuit consists of one kind of gate
+only. A gate with connected inputs negates:}
+\begin{tkzexample}[]
+\logicCircuit[basis=nand]{(A \land B) \lor (\neg A \land C)}
+\quad
+\logicCircuit[basis=nand, gates=us]{A xor B}
+\end{tkzexample}
+
+\subsection{\de{Addierer und Signale}\en{Adders and signals}}
+\begin{NewMacroBox}{logicHalfAdder}{\oarg{\de{Optionen}\en{options}}}
+\de{Halbaddierer mit Summe $S$ und Übertrag $C$. \texttt{\textbackslash logicFullAdder}
+zeichnet den Volladdierer mit den Eingängen \texttt{A}, \texttt{B}, \texttt{C\_\{in\}}. Alle
+Optionen von \texttt{\textbackslash logicCircuit} gelten.}
+\en{Half adder with sum $S$ and carry $C$. \texttt{\textbackslash logicFullAdder} draws the
+full adder with the inputs \texttt{A}, \texttt{B}, \texttt{C\_\{in\}}. All options of
+\texttt{\textbackslash logicCircuit} can be used.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicHalfAdder
+\qquad
+\logicFullAdder[signals={A=1, B=0, C_{in}=1}]
+\end{tkzexample}
+\de{Bei \texttt{signals} sind Leitungen mit dem Wert 1 dick und orange, die übrigen blau. An
+den Ausgängen steht das Ergebnis.}
+\en{With \texttt{signals}, wires with the value 1 are thick and orange, the others are blue.
+The outputs show the result.}
+
+\subsection{\de{Einzelne Symbole}\en{Single symbols}}
+\begin{NewMacroBox}{logicGate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Zeichnet ein Symbol: \texttt{and}, \texttt{or}, \texttt{not}, \texttt{nand},
+\texttt{nor}, \texttt{xor} oder \texttt{xnor}. Es gelten \texttt{gates}, \texttt{fan in},
+\texttt{blank} und \texttt{solution}.}
+\en{Draws a symbol: \texttt{and}, \texttt{or}, \texttt{not}, \texttt{nand}, \texttt{nor},
+\texttt{xor} or \texttt{xnor}. The options \texttt{gates}, \texttt{fan in}, \texttt{blank} and
+\texttt{solution} can be used.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\newcommand\zeile[1]{\texttt{#1} & \logicGate{#1} & \logicGate[gates=us]{#1}}
+\begin{tabular}{ccc@{\qquad}ccc}
+  \zeile{and} & \zeile{nand} \\[14pt]
+  \zeile{or} & \zeile{nor} \\[14pt]
+  \zeile{xor} & \zeile{xnor} \\[14pt]
+  \zeile{not} &
+\end{tabular}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{logic wire}{draw=black, line width=0.5pt, line cap=round}{\de{Leitungen}\en{wires}}
+\hhgymStyle{line}{logic wire on}{draw=logic2, line width=1.1pt}{\de{Leitungen mit Wert 1}\en{wires with value 1}}
+\hhgymStyle{line}{logic wire off}{draw=logic1}{\de{Leitungen mit Wert 0}\en{wires with value 0}}
+\hhgymStyle{area}{logic junction}{fill=black}{\de{Verzweigungspunkte}\en{junctions}}
+\hhgymStyle{area}{logic junction on}{fill=logic2}{\de{Verzweigung mit Wert 1}\en{junction with value 1}}
+\hhgymStyle{area}{logic junction off}{fill=logic1}{\de{Verzweigung mit Wert 0}\en{junction with value 0}}
+\hhgymStyle{area}{logic gate}{draw=black, fill=white, line width=0.7pt}{\de{Grundstil der Gatter}\en{base style of the gates}}
+\hhgymStyle{none}{logic gate and}{\de{leer}\en{empty}}{\de{Zusatz für UND-Gatter}\en{addition for AND gates}}
+\hhgymStyle{none}{logic gate or}{\de{leer}\en{empty}}{\de{Zusatz für ODER-Gatter}\en{addition for OR gates}}
+\hhgymStyle{none}{logic gate not}{\de{leer}\en{empty}}{\de{Zusatz für NICHT-Gatter}\en{addition for NOT gates}}
+\hhgymStyle{none}{logic gate nand}{\de{leer}\en{empty}}{\de{Zusatz für NAND-Gatter}\en{addition for NAND gates}}
+\hhgymStyle{none}{logic gate nor}{\de{leer}\en{empty}}{\de{Zusatz für NOR-Gatter}\en{addition for NOR gates}}
+\hhgymStyle{none}{logic gate xor}{\de{leer}\en{empty}}{\de{Zusatz für XOR-Gatter}\en{addition for XOR gates}}
+\hhgymStyle{none}{logic gate xnor}{\de{leer}\en{empty}}{\de{Zusatz für XNOR-Gatter}\en{addition for XNOR gates}}
+\hhgymStyle{text}{logic gate label}{inner sep=0pt, font=\textbackslash small}{\de{Zeichen im Gatter}\en{symbol inside the gate}}
+\hhgymStyle{text}{logic input}{inner sep=2pt, anchor=south, font=\textbackslash small}{\de{Namen der Eingänge}\en{names of the inputs}}
+\hhgymStyle{text}{logic output}{inner sep=2pt, anchor=west, font=\textbackslash small}{\de{Namen der Ausgänge}\en{names of the outputs}}
+\hhgymStyle{text}{logic subterm}{inner sep=1.5pt, inner xsep=0pt, anchor=south west, font=\textbackslash scriptsize, text=black!65}{\de{Teilterme an den Leitungen}\en{subterms at the wires}}
+\end{hhgymStyles}
+\begin{tkzexample}[]
+\logicFullAdder[gates=us, logic gate/.append style={fill=logic1!12},
+  logic gate xor/.style={fill=logic5!30}]
+\end{tkzexample}

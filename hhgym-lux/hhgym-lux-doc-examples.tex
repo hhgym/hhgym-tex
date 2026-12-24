@@ -1,0 +1,135 @@
+% hhgym-lux: ausgearbeitete Beispiele / worked examples
+%======================================================================
+\section{\de{Beispiele}\en{Examples}}\label{sec:examples}
+\subsection{\de{Verschiedene Linsen hintereinander}\en{Different lenses in a row}}
+\de{Ideale und echte Linsen, Formen und Gläser lassen sich beliebig mischen.
+Jeder Strahl wird durch alle Linsen gerechnet. Hier folgen auf eine
+plankonvexe Linse aus BK7 eine Zerstreuungslinse aus Flintglas und eine ideale
+Sammellinse:}
+\en{Ideal and real lenses, shapes and glasses can be mixed freely. Every ray is
+traced through all lenses. Here a plano-convex lens made of BK7 is followed by
+a diverging lens made of flint glass and an ideal converging lens:}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-4}{8.5}]
+  \luxLens[f=4, glass=BK7, shape=plano-convex]{0}
+  \luxLens[f=-5, glass=F2]{1.6}
+  \luxLens[f=3]{4}
+  \luxBeam[from={(-4,0)}, width=2, n=7, length=4.6]
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Virtueller Gegenstand}\en{Virtual object}}
+\de{Die erste Linse würde das helle Zwischenbild erzeugen. Die zweite Linse
+steht aber davor: Für sie ist das Zwischenbild ein \textbf{virtueller
+Gegenstand} (virtuelles Urbild) mit negativer Gegenstandsweite. Mit $g=-1$ und
+$f=-4$ entsteht ein reelles Bild etwas weiter rechts:}
+\en{The first lens would produce the pale intermediate image. The second lens,
+however, stands in front of it: for this lens the intermediate image is a
+\textbf{virtual object} with a negative object distance. With $g=-1$ and $f=-4$
+a real image arises a little further to the right:}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-6.5}{5}]
+  \luxLens[name=A, f=2]{0}
+  \luxLens[name=B, f=-4]{2}
+  \luxObject[name=G, label=$G$]{-6}
+  \luxImage[principal rays, label=$B$]{A,B}{G}
+  \node[right, align=left] at (5.2,0)
+    {$b=\luxValue{G''}{b}$, $\beta=\luxValue{G''}{scale}$\\
+     \luxValue{G''}{type}, \luxValue{G''}{orientation}};
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Virtuelle Bilder}\en{Virtual images}}
+\de{Eine Zerstreuungslinse und eine Sammellinse als Lupe. Zwischenbild und
+Endbild sind beide virtuell und deshalb gestrichelt, ebenso die rückwärtigen
+Verlängerungen der Strahlen:}
+\en{A diverging lens and a converging lens used as a magnifier. The intermediate
+and the final image are both virtual and therefore dashed, as are the backward
+extensions of the rays:}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-6.5}{5}]
+  \luxLens[name=A, f=-3]{0}
+  \luxLens[name=B, f=6, glass=BK7]{2}
+  \luxObject[name=G, label=$G$]{-3}
+  \luxImage[principal rays, label=$B$]{A,B}{G}
+  \node[right, align=left] at (5.2,0)
+    {$b=\luxValue{G''}{b}$, $\beta=\luxValue{G''}{scale}$\\
+     \luxValue{G''}{type}, \luxValue{G''}{orientation}};
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Drei Linsen, ein Bild}\en{Three lenses, one image}}
+\de{\cs{luxImage} nimmt beliebig viele Linsen. Das Bündel zeigt, wie das Licht
+von der Pfeilspitze über zwei Zwischenbilder zum Endbild läuft:}
+\en{\cs{luxImage} accepts any number of lenses. The bundle shows how light from
+the tip of the arrow travels via two intermediate images to the final image:}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-3.4}{10.6}]
+  \luxLens[name=L1, f=1.2, height=1.3]{0}
+  \luxLens[name=L2, f=1, height=2.4]{4}
+  \luxLens[name=L3, f=1.1, height=2.8]{8}
+  \luxObject[name=G, height=0.4]{-2.6}
+  \luxImage[bundle=5, fill, length=0.4]{L1,L2,L3}{G}
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Strahlaufweitung}\en{Beam expander}}
+\de{Fallen die Brennpunkte einer Zerstreuungs- und einer Sammellinse zusammen,
+bleibt ein Parallelbündel parallel und wird im Verhältnis der Brennweiten
+breiter, hier dreifach:}
+\en{If the focal points of a diverging and a converging lens coincide, a
+parallel bundle stays parallel and is widened by the ratio of the focal
+lengths, here by a factor of three:}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-3}{8}]
+  \luxLens[name=A, f=-2, height=1.6]{0}
+  \luxLens[name=B, f=6, height=3.4]{4}
+  \luxBeam[from={(-3,0)}, width=0.9, n=5, fill, length=4]
+  \luxDim[offset=-2]{A}{B}{$f_2-|f_1|$}
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Linse und Spiegel}\en{Lens and mirror}}
+\de{Auch Linsen und Spiegel lassen sich mischen. Licht aus dem Brennpunkt einer
+Linse verlässt sie parallel, ein Hohlspiegel sammelt es auf einem kleinen
+Empfänger in seinem Brennpunkt:}
+\en{Lenses and mirrors can be mixed as well. Light from the focal point of a
+lens leaves it parallel, a concave mirror collects it on a small detector in its
+focal point:}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-3}{6.4}]
+  \luxLens[name=L, f=2.5, height=2.6]{0}
+  \luxMirror[name=M, type=parabolic, f=2, height=3.4]{6}
+  \luxScreen[height=0.3]{M-F}
+  \luxBeam[from=L-F, towards={(0,-1.2)}{(0,1.2)}, n=6, fill, source]
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Spektrum auf dem Schirm}\en{Spectrum on a screen}}
+\de{Das Prisma zerlegt weißes Licht. Der Faktor \texttt{dispersion} verstärkt die Zerlegung für die Zeichnung:}
+\en{The prism splits white light. The factor \texttt{dispersion} increases the
+splitting for the drawing:}
+\begin{tkzexample}[]
+\begin{luxscene}[dispersion=1.5]
+  \luxPrism[name=P, glass=SF10]{0}
+  \luxAperture[height=2, opening=0.25, angle=27]{(-2.4,-0.61)}
+  \luxScreen[height=3, angle=-35]{(4.2,-2.1)}
+  \luxRay[white, from={(-4,-1.43)}, angle=27, length=6]
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Lichtleiter}\en{Light guide}}
+\de{In einem Glasstab wird das Licht durch Totalreflexion geführt. Bei $n=1{,}5$
+in Luft gilt das für jeden Strahl, der durch die Stirnfläche eintritt: Er
+trifft die Längsseite mit mindestens $48{,}2^\circ$ zum Lot, der Grenzwinkel ist
+$41{,}8^\circ$.}
+\en{In a glass rod, light is guided by total reflection. For $n=1.5$ in air this
+holds for every ray entering through the end face: it hits the long side at
+$48.2^\circ$ or more to the normal, the critical angle is $41.8^\circ$.}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxMedium[n=1.5]{(0,-0.4)(9,0.4)}
+  \luxRay[from={(-1.5,-0.9)}, to={(0,0)}, wavelength=640, length=1.5]
+  \luxRay[from={(-1.5,0.4)}, to={(0,0)}, wavelength=470, length=1.5]
+\end{luxscene}
+\end{tkzexample}

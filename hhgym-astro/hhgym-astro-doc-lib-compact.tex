@@ -1,0 +1,349 @@
+% hhgym-astro, Bibliothek / library compact
+\hhgymLibrarySection{compact}{\de{kompakte Objekte und Gravitation}\en{compact objects and gravity}}\label{sec:compact}
+%======================================================================
+\de{Die Bibliothek zeigt Gravitationslinsen (Bilder einer Quelle am
+Himmel, Strahlengang, Mikrolinsen-Lichtkurven), die Gravitationswelle
+einer Verschmelzung zweier Schwarzer Löcher, das Masse-Radius-Diagramm
+Weißer Zwerge und Neutronensterne sowie das effektive Potential der
+Schwarzschild-Metrik. Raumzeitdiagramme (Minkowski, Penrose,
+Kruskal) gehören in das Paket \textsf{hhgym-relativity}. Gerechnet wird in
+\texttt{hhgym-base-compact.lua}.}
+\en{The library shows gravitational lenses (images of a source in the sky,
+ray path, microlensing light curves), the gravitational wave of a merger of
+two black holes, the mass-radius diagram of white dwarfs and neutron stars
+and the effective potential of the Schwarzschild metric. Spacetime diagrams
+(Minkowski, Penrose, Kruskal) belong to the package
+\textsf{hhgym-relativity}. The computations are in
+\texttt{hhgym-base-compact.lua}.}
+
+\begin{tkzltxexample}[]
+\usepackage[compact]{hhgym-astro}
+% \de{oder}\en{or} \usetikzastrolibrary{compact}
+\end{tkzltxexample}
+
+\hhgymMacroSection[subsection]{astrolensimages}
+\begin{NewMacroBox}{astrolensimages}{\oarg{\de{Optionen}\en{options}}}
+\de{Bilder einer kreisförmigen Quelle hinter einer Linse, in Einheiten des
+Einstein-Radius $\theta_E = \sqrt{\frac{4GM}{c^2}\frac{D_{ls}}{D_lD_s}}$.
+Für die Punktlinse gilt die Linsengleichung $\beta = \theta -
+\theta_E^2/\theta$ mit zwei Bildern, für die singulär isotherme Kugel
+(\texttt{sis}) $\beta = \theta - \theta_E\,\mathrm{sgn}\,\theta$; das
+zweite Bild gibt es dort nur innerhalb des Einstein-Rings. Jeder
+Randpunkt der Quelle wird abgebildet; liegt die Linse vor der Quelle,
+entsteht ein Einstein-Ring. Zeichnet in eine \texttt{tikzpicture}.}
+\en{Images of a circular source behind a lens, in units of the Einstein
+radius $\theta_E = \sqrt{\frac{4GM}{c^2}\frac{D_{ls}}{D_lD_s}}$. For the
+point lens the lens equation is $\beta = \theta - \theta_E^2/\theta$ with
+two images, for the singular isothermal sphere (\texttt{sis})
+$\beta = \theta - \theta_E\,\mathrm{sgn}\,\theta$; there the second image
+exists only inside the Einstein ring. Every boundary point of the source is
+mapped; if the lens is in front of the source, an Einstein ring appears.
+Draws into a \texttt{tikzpicture}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{lens}{point}{\texttt{point} \de{oder}\en{or} \texttt{sis}}
+\TOline{x, y}{0.3, 0}{\de{Ort der Quelle in $\theta_E$}\en{source position in $\theta_E$}}
+\TOline{radius}{0.12}{\de{Radius der Quelle in $\theta_E$}\en{source radius in $\theta_E$}}
+\TOline{scale, extent}{1.6, 2.4}{\de{cm je $\theta_E$, halbe Länge der Achsen}\en{cm per $\theta_E$, half length of the axes}}
+\TOline{grid, labels, values}{true, true, false}{\de{Achsen, Beschriftung, $\beta$ und Verstärkung $A$}\en{axes, labels, $\beta$ and magnification $A$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrolensimages[x=0.4, values, scale=1.2]
+  \begin{scope}[xshift=6cm]
+  \astrolensimages[x=0.04, radius=0.15, labels=false, scale=1.2]
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astrolensgeometry}
+\begin{NewMacroBox}{astrolensgeometry}{\oarg{\de{Optionen}\en{options}}}
+\de{Strahlengang einer Punktlinse (Winkel stark übertrieben): Beobachter,
+Linse und Quelle mit den beiden Lichtwegen, den scheinbaren Richtungen
+der Bilder und den Winkeln $\theta$ und $\beta$.}
+\en{Ray path of a point lens (angles greatly exaggerated): observer, lens
+and source with both light paths, the apparent directions of the images and
+the angles $\theta$ and $\beta$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{beta}{0.5}{\de{Ort der Quelle in $\theta_E$}\en{source position in $\theta_E$}}
+\TOline{length, lensat}{10, 0.5}{\de{Abstand Beobachter-Quelle (cm), $D_l/D_s$}\en{distance observer-source (cm), $D_l/D_s$}}
+\TOline{height}{1}{\de{Höhe des Einstein-Rings in der Linsenebene (cm)}\en{height of the Einstein ring in the lens plane (cm)}}
+\TOline{angles}{true}{\de{Winkel und Abstände}\en{angles and distances}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrolensgeometry[beta=0.6]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astromicrolensing}
+\begin{NewMacroBox}{astromicrolensing}{\oarg{\de{Optionen}\en{options}}}
+\de{Lichtkurven nach Paczyński (1986): Die Quelle zieht im Abstand $u_0$
+(in $\theta_E$) an der Linse vorbei, $u(t) = \sqrt{u_0^2 +
+(t-t_0)^2/t_E^2}$, die Verstärkung ist $A = (u^2+2)/(u\sqrt{u^2+4})$.
+Rechts eine Skizze der Bahnen. Messpunkte (etwa OGLE) mit \texttt{data}.}
+\en{Light curves after Paczyński (1986): the source passes the lens at
+distance $u_0$ (in $\theta_E$), $u(t) = \sqrt{u_0^2 + (t-t_0)^2/t_E^2}$,
+the magnification is $A = (u^2+2)/(u\sqrt{u^2+4})$. On the right a sketch of
+the tracks. Measurements (e.\,g. OGLE) with \texttt{data}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{u0}{\{0.1,0.3,0.5,1\}}{\de{Stoßparameter}\en{impact parameters}}
+\TOline{tE, trange}{1, 2}{\de{Einstein-Zeit (Tage; 1: Zeit in $t_E$), halber Zeitbereich in $t_E$}\en{Einstein time (days; 1: time in $t_E$), half time range in $t_E$}}
+\TOline{magnitudes}{false}{\de{Helligkeitsänderung in mag statt $A$}\en{brightness change in mag instead of $A$}}
+\TOline{tracks, track scale}{true, 0.75}{\de{Skizze der Bahnen, Maßstab (cm je $\theta_E$)}\en{sketch of the tracks, scale (cm per $\theta_E$)}}
+\TOline{data}{---}{\de{Datensätze (Zeit in Tagen)}\en{data sets (time in days)}}
+\TOline{width, height, title, axis}{11cm, 7cm}{\de{Größe, Titel, weitere pgfplots-Optionen}\en{size, title, further pgfplots options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astromicrolensing[width=10cm, height=6cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astrochirp}
+\begin{NewMacroBox}{astrochirp}{\oarg{\de{Optionen}\en{options}}}
+\de{Gravitationswelle der Verschmelzung zweier Schwarzer Löcher (Vorgabe:
+GW150914 mit $36$ und $29\,M_\odot$ in 410\,Mpc). Die Spiralphase folgt
+der Näherung führender Ordnung (Peters \& Mathews 1963) mit der
+Chirp-Masse $\mathcal M = (m_1m_2)^{3/5}/(m_1+m_2)^{1/5}$ bis zur
+innersten stabilen Kreisbahn; Verschmelzung und Abklingen der
+Quasinormalmode (Berti et~al.\ 2006) sind schematisch angesetzt, keine
+numerische Relativität.}
+\en{Gravitational wave of the merger of two black holes (default:
+GW150914 with $36$ and $29\,M_\odot$ at 410\,Mpc). The inspiral follows the
+leading-order approximation (Peters \& Mathews 1963) with the chirp mass
+$\mathcal M = (m_1m_2)^{3/5}/(m_1+m_2)^{1/5}$ up to the innermost stable
+circular orbit; merger and ringdown of the quasi-normal mode (Berti
+et~al.\ 2006) are schematic, not numerical relativity.}
+\begin{hhgymTable}
+\OptHead
+\TOline{m1, m2, distance}{36, 29, 410}{\de{Massen ($M_\odot$), Entfernung (Mpc)}\en{masses ($M_\odot$), distance (Mpc)}}
+\TOline{quantity}{strain}{\de{\texttt{strain} ($h$) oder \texttt{frequency} ($f$)}\en{\texttt{strain} ($h$) or \texttt{frequency} ($f$)}}
+\TOline{from, to}{0.2, 0.05}{\de{Zeit vor und nach der Verschmelzung (s)}\en{time before and after the merger (s)}}
+\TOline{phases}{true}{\de{Phasen beschriften}\en{label the phases}}
+\TOline{width, height, title, axis}{11cm, 7cm}{\de{wie oben}\en{as above}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrochirp[height=5.5cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrochirp[quantity=frequency, width=7cm, height=5cm]
+  \begin{scope}[xshift=8.2cm]
+  \astrochirp[m1=1.4, m2=1.3, distance=40, from=0.02, to=0.002,
+    phases=false, width=7cm, height=5cm, title={\de{zwei Neutronensterne}\en{two neutron stars}}]
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astromassradius}
+\begin{NewMacroBox}{astromassradius}{\oarg{\de{Optionen}\en{options}}}
+\de{Masse-Radius-Diagramm kompakter Sterne. \texttt{type=wd}: Weiße Zwerge
+nach Nauenberg (1972) mit der Chandrasekhar-Masse $M_\mathrm{Ch} =
+5{,}836/\mu_e^2\,M_\odot$ und gemessenen Weißen Zwergen. \texttt{type=ns}:
+Neutronensterne aus der Tolman-Oppenheimer-Volkoff-Gleichung, numerisch
+(Runge-Kutta) für Zustandsgleichungen als stückweise Polytrope nach Read
+et~al.\ (2009), mit den Grenzen Schwarzes Loch ($R = 2GM/c^2$),
+Buchdahl ($9/4$) und Kausalität ($\approx 2{,}9$) sowie Messungen von
+NICER (Miller et~al.\ 2019, 2021; Choudhury et~al.\ 2024).}
+\en{Mass-radius diagram of compact stars. \texttt{type=wd}: white dwarfs
+after Nauenberg (1972) with the Chandrasekhar mass $M_\mathrm{Ch} =
+5.836/\mu_e^2\,M_\odot$ and measured white dwarfs. \texttt{type=ns}:
+neutron stars from the Tolman-Oppenheimer-Volkoff equation, numerically
+(Runge-Kutta) for equations of state as piecewise polytropes after Read
+et~al.\ (2009), with the limits black hole ($R = 2GM/c^2$), Buchdahl
+($9/4$) and causality ($\approx 2.9$) and measurements by NICER (Miller
+et~al.\ 2019, 2021; Choudhury et~al.\ 2024).}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{ns}{\texttt{ns} \de{oder}\en{or} \texttt{wd}}
+\TOline{eos}{\{SLy; APR4; MPA1; H4; WFF1; MS1\}}{\de{Zustandsgleichungen der Neutronensterne}\en{equations of state of the neutron stars}}
+\TOline{mue}{2}{\de{Nukleonen je Elektron (Liste möglich)}\en{nucleons per electron (list possible)}}
+\TOline{limits, measured}{true}{\de{Grenzen, Messwerte}\en{limits, measurements}}
+\TOline{xmin, xmax, ymax}{\de{je nach Typ}\en{by type}}{\de{Achsenbereich}\en{axis range}}
+\TOline{data, width, height, title, axis}{}{\de{wie oben}\en{as above}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astromassradius
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astromassradius[type=wd, mue={2,2.15}, height=6cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroeffpotential}
+\begin{NewMacroBox}{astroeffpotential}{\oarg{\de{Optionen}\en{options}}\marg{\de{Drehimpulse $\ell$}\en{angular momenta $\ell$}}}
+\de{Effektives Potential der Schwarzschild-Metrik für Teilchen,
+$V = \frac12[(1 - r_s/r)(1 + \ell^2r_s^2/r^2) - 1]$ mit $\ell =
+L/(mcr_s)$, oder für Licht (\texttt{type=photon}),
+$V_\gamma = (1 - r_s/r)/r^2$. Stabile Kreisbahnen (gefüllt) und
+instabile (offen) sind markiert; unterhalb von $\ell = \sqrt3$ gibt es
+keine Kreisbahn, die innerste stabile liegt bei $3\,r_s$ (ISCO), die
+Photonensphäre bei $1{,}5\,r_s$. \texttt{newton} vergleicht mit dem
+Newtonschen Potential.}
+\en{Effective potential of the Schwarzschild metric for particles,
+$V = \frac12[(1 - r_s/r)(1 + \ell^2r_s^2/r^2) - 1]$ with $\ell =
+L/(mcr_s)$, or for light (\texttt{type=photon}),
+$V_\gamma = (1 - r_s/r)/r^2$. Stable circular orbits (filled) and unstable
+ones (open) are marked; below $\ell = \sqrt3$ there is no circular orbit,
+the innermost stable one is at $3\,r_s$ (ISCO), the photon sphere at
+$1.5\,r_s$. \texttt{newton} compares with the Newtonian potential.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{massive}{\texttt{massive} \de{oder}\en{or} \texttt{photon}}
+\TOline{newton, isco, circular}{false, true, true}{\de{Vergleich, ISCO-Linie, Kreisbahnen}\en{comparison, ISCO line, circular orbits}}
+\TOline{xmax, logx, ymin, ymax}{30, true}{\de{Achsenbereich}\en{axis range}}
+\TOline{width, height, title, axis}{11cm, 7cm}{\de{wie oben}\en{as above}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astroeffpotential[newton, width=8cm, height=6cm]{1.5, 1.732, 2, 2.5}
+  \begin{scope}[xshift=9.3cm]
+  \astroeffpotential[type=photon, width=5.5cm, height=6cm]{}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroCompact}
+\begin{NewMacroBox}{astroCompact}{\oarg{\de{Feld}\en{field}}\marg{\de{Optionen}\en{options}}}
+\de{Werte: \texttt{einstein radius} (Vorgabe; \texttt{M} in $M_\odot$,
+\texttt{Dl}, \texttt{Ds} in kpc), \texttt{einstein time} (dazu \texttt{v}
+in km/s), \texttt{magnification} (\texttt{u}, \texttt{lens}),
+\texttt{schwarzschild radius} (\texttt{M}), \texttt{chandrasekhar}
+(\texttt{mue}), \texttt{wd radius} (\texttt{M}), \texttt{ns max mass},
+\texttt{ns radius} (\texttt{eos}, \texttt{M}), \texttt{chirp mass},
+\texttt{isco frequency}, \texttt{ringdown frequency} (\texttt{m1},
+\texttt{m2}).}
+\en{Values: \texttt{einstein radius} (default; \texttt{M} in $M_\odot$,
+\texttt{Dl}, \texttt{Ds} in kpc), \texttt{einstein time} (plus \texttt{v}
+in km/s), \texttt{magnification} (\texttt{u}, \texttt{lens}),
+\texttt{schwarzschild radius} (\texttt{M}), \texttt{chandrasekhar}
+(\texttt{mue}), \texttt{wd radius} (\texttt{M}), \texttt{ns max mass},
+\texttt{ns radius} (\texttt{eos}, \texttt{M}), \texttt{chirp mass},
+\texttt{isco frequency}, \texttt{ringdown frequency} (\texttt{m1},
+\texttt{m2}).}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+$\theta_E$ = \astroCompact{M=0.3, Dl=4, Ds=8},
+$t_E$ = \astroCompact[einstein time]{M=0.3, v=150};
+$r_s$: \astroCompact[schwarzschild radius]{M=1},
+Sgr A*: \astroCompact[schwarzschild radius]{M=4.3e6};
+$M_\mathrm{Ch}$ = \astroCompact[chandrasekhar]{};
+SLy: \astroCompact[ns max mass]{eos=SLy},
+$R_{1{,}4}$ = \astroCompact[ns radius]{eos=SLy, M=1.4};
+GW150914: $\mathcal M$ = \astroCompact[chirp mass]{},
+$f_\mathrm{ISCO}$ = \astroCompact[isco frequency]{}.
+\end{tkzltxexample}
+\begin{center}
+$\theta_E$ = \astroCompact{M=0.3, Dl=4, Ds=8},
+$t_E$ = \astroCompact[einstein time]{M=0.3, v=150};
+$r_s$: \astroCompact[schwarzschild radius]{M=1},
+Sgr A*: \astroCompact[schwarzschild radius]{M=4.3e6};
+$M_\mathrm{Ch}$ = \astroCompact[chandrasekhar]{};
+SLy: \astroCompact[ns max mass]{eos=SLy},
+$R_{1{,}4}$ = \astroCompact[ns radius]{eos=SLy, M=1.4};
+GW150914: $\mathcal M$ = \astroCompact[chirp mass]{},
+$f_\mathrm{ISCO}$ = \astroCompact[isco frequency]{}.
+\end{center}
+
+\subsection{\de{Modelle}\en{Models}}
+\de{Für \cs{addastroplot}: \texttt{microlensing} ($A(t)$; \texttt{t0},
+\texttt{tE}, \texttt{u0}), \texttt{lens-magnification} ($A(u)$),
+\texttt{wd-mass-radius} (\texttt{mue}), \texttt{gw-frequency} ($f$ über
+der Zeit bis zur Verschmelzung; \texttt{Mc}),
+\texttt{schwarzschild-potential} (\texttt{l}). Eine Mikrolinsen-Lichtkurve
+lässt sich mit \cs{astrofit} an Messdaten anpassen:}
+\en{For \cs{addastroplot}: \texttt{microlensing} ($A(t)$; \texttt{t0},
+\texttt{tE}, \texttt{u0}), \texttt{lens-magnification} ($A(u)$),
+\texttt{wd-mass-radius} (\texttt{mue}), \texttt{gw-frequency} ($f$ over
+the time to merger; \texttt{Mc}), \texttt{schwarzschild-potential}
+(\texttt{l}). A microlensing light curve can be fitted to measurements with
+\cs{astrofit}:}
+
+\begin{tkzexample}[]
+\astrodata{ogle}{model=microlensing, t0=3 d, tE=18 d, u0=0.25,
+  from=-40 d, to=45 d, n=40, noise=0.08, seed=2}
+\astrofit{oglefit}{data=ogle, model=microlensing, t0=0 d, tE=10 d, u0=0.5}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=10cm, height=5.5cm, xlabel={$t$ (d)},
+    ylabel={$A$}, legend style={font=\scriptsize},
+    title={$t_E$ = \astroFitValue{oglefit}{tE},
+      $u_0$ = \astroFitValue{oglefit}{u0}}]
+  \addastrodata{ogle}{}
+  \addastroplot[astro curve]{fit=oglefit, from=-40, to=45}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{astro lens axis}{gray!60, thin}{\de{optische Achse}\en{optical axis}}
+\hhgymStyle{line}{astro lens ring}{astro-blue, densely dashed}{\de{Einstein-Ring}\en{Einstein ring}}
+\hhgymStyle{line}{astro lens caustic}{astro-vermillion, densely dotted}{\de{Kaustik}\en{caustic}}
+\hhgymStyle{line}{astro lens source}{gray, dashed}{\de{Umriss der Quelle}\en{outline of the source}}
+\hhgymStyle{area}{astro lens image}{fill=astro-orange!80, draw=astro-orange!60!black, line width=0.3pt}{\de{Bilder der Quelle}\en{images of the source}}
+\hhgymStyle{area}{astro lens lens}{fill=black}{\de{Linse}\en{lens}}
+\hhgymStyle{area}{astro lens sourcept}{fill=astro-orange}{\de{Ort der Quelle}\en{position of the source}}
+\hhgymStyle{text}{astro lens label}{font=\textbackslash scriptsize, inner sep=2pt}{\de{Beschriftungen}\en{labels}}
+\hhgymStyle{line}{astro lens plane}{gray, thin}{\de{Linsen- und Quellenebene}\en{lens and source plane}}
+\hhgymStyle{line}{astro lens ray}{astro-blue, thick}{\de{Lichtweg}\en{light path}}
+\hhgymStyle{line}{astro lens apparent}{astro-blue!60, densely dashed}{\de{scheinbare Richtung}\en{apparent direction}}
+\hhgymStyle{line}{astro lens angle}{thin}{\de{Winkelbögen}\en{angle arcs}}
+\hhgymStyle{line}{astro lens dim}{gray, \{Stealth[length=3pt]\}-\{Stealth[length=3pt]\}}{\de{Entfernungen}\en{distances}}
+\hhgymStyle{line}{astro lens curve}{thick, mark=none}{\de{Lichtkurve der Linse}\en{light curve of the lens}}
+\hhgymStyle{line}{astro lens data}{mark=*, mark size=1pt, black}{\de{Messwerte}\en{data}}
+\hhgymStyle{line}{astro lens track}{thick}{\de{Grundstil der Bahnen der Quelle}\en{base style of the source tracks}}
+\hhgymStyle{line}{astro lens track 1}{astro-blue}{\de{1. Bahn der Quelle}\en{source track 1}}
+\hhgymStyle{line}{astro lens track 2}{astro-vermillion}{\de{2. Bahn der Quelle}\en{source track 2}}
+\hhgymStyle{line}{astro lens track 3}{astro-green}{\de{3. Bahn der Quelle}\en{source track 3}}
+\hhgymStyle{line}{astro lens track 4}{astro-purple}{\de{4. Bahn der Quelle}\en{source track 4}}
+\hhgymStyle{line}{astro lens track 5}{astro-orange}{\de{5. Bahn der Quelle}\en{source track 5}}
+\hhgymStyle{line}{astro lens track 6}{astro-sky}{\de{6. Bahn der Quelle}\en{source track 6}}
+\hhgymStyle{line}{astro gw strain}{astro-blue, thin, mark=none}{\de{Gravitationswellensignal}\en{gravitational wave signal}}
+\hhgymStyle{line}{astro gw phase}{gray, densely dotted}{\de{Grenzen der Phasen}\en{borders of the phases}}
+\hhgymStyle{text}{astro gw phase label}{font=\textbackslash scriptsize, text=gray!60!black, inner sep=2pt}{\de{Namen der Phasen}\en{names of the phases}}
+\hhgymStyle{line}{astro mr curve}{thick, mark=none}{\de{Masse-Radius-Kurven}\en{mass-radius curves}}
+\hhgymStyle{line}{astro mr limit}{gray, densely dashed}{\de{Grenzmasse}\en{limiting mass}}
+\hhgymStyle{text}{astro mr limit label}{font=\textbackslash scriptsize, text=gray!60!black, inner sep=2pt}{\de{Beschriftung der Grenzmasse}\en{label of the limiting mass}}
+\hhgymStyle{area}{astro mr bh}{fill=gray!35}{\de{Bereich der Schwarzen Löcher}\en{region of black holes}}
+\hhgymStyle{area}{astro mr buchdahl}{fill=gray!22}{\de{Buchdahl-Grenze}\en{Buchdahl limit}}
+\hhgymStyle{area}{astro mr causal}{fill=gray!10}{\de{Kausalitätsgrenze}\en{causality limit}}
+\hhgymStyle{text}{astro mr data label}{font=\textbackslash tiny, anchor=south west, inner sep=1.5pt}{\de{Namen der Sterne}\en{names of the stars}}
+\hhgymStyle{line}{astro gr curve}{thick, mark=none}{\de{Effektives Potential}\en{effective potential}}
+\hhgymStyle{line}{astro gr newton}{gray, dashed, mark=none}{\de{Vergleich nach Newton}\en{Newtonian comparison}}
+\hhgymStyle{fdot}{astro gr mark}{fill=black}{\de{Kreisbahnen}\en{circular orbits}}
+\hhgymStyle{text}{astro gr mark label}{font=\textbackslash scriptsize, inner sep=2pt}{\de{Beschriftung der Kreisbahnen}\en{labels of the circular orbits}}
+\hhgymStyle{line}{astro gr isco}{gray, densely dotted}{\de{innerste stabile Kreisbahn}\en{innermost stable circular orbit}}
+\hhgymStyle{none}{astro mr data}{black, mark=*, mark size=1.3pt, error bars/.cd, x dir=both, y dir=both, x explicit, y explicit, /pgfplots/.cd}{\de{Messwerte von Sternen}\en{measured stars}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{astro mr causal/.append style={fill=orange!50},
+  astro mr data label/.append style={text=blue, font=\bfseries},
+  astro mr curve/.append style={draw=red, very thick}}
+\begin{tikzpicture}
+  \astromassradius
+\end{tikzpicture}}
+\end{tkzexample}

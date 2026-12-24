@@ -1,0 +1,807 @@
+% hhgym-lux: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{amsmath, graphicx}{\de{für einige Bibliotheken}\en{for some libraries}}
+\hhgymNeed{animate}{\de{für die Bibliothek \texttt{animation}}\en{for the library \texttt{animation}}}
+\hhgymNeed{hhgym-astro}{\de{nur für die Bibliothek \texttt{astro}}\en{only for the library \texttt{astro}}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-lux}
+\end{tkzltxexample}
+\de{Bibliotheken lädt man als Paketoption oder später in der Präambel, siehe
+Abschnitt~\ref{sec:libs}.}
+\en{Libraries are loaded as package options or later in the preamble, see
+section~\ref{sec:libs}.}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
+\textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
+nötig ist. Jeder Befehl wird in \texttt{\textbackslash jobname-lx<n>.tex}
+zwischengespeichert und nur neu gerechnet, wenn sich etwas ändert.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX}
+(recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
+\texttt{pdflatex -shell-escape}. Every command is cached in
+\texttt{\textbackslash jobname-lx<n>.tex} and only recomputed when something
+changes.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Die Szene}\en{The scene}}
+\begin{NewEnvBox}{luxscene}{\oarg{\de{Optionen}\en{options}}}
+\de{Umgebung für einen Aufbau. Sie öffnet selbst eine \texttt{tikzpicture};
+steht sie schon in einer, wird sie ein \texttt{scope}. Gewöhnliche
+Ti\emph{k}Z-Befehle dürfen dazwischen stehen.}
+\en{Environment for one setup. It opens a \texttt{tikzpicture} itself; inside an
+existing one it becomes a \texttt{scope}. Ordinary Ti\emph{k}Z commands may be
+mixed in.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{axis}{---}{\de{optische Achse von \texttt{\{x1\}\{x2\}}}\en{optical axis from \texttt{\{x1\}\{x2\}}}}
+\TOenvline{medium}{vacuum}{\de{Stoff der Umgebung}\en{surrounding medium}}
+\TOenvline{wavelength}{587.56}{\de{Wellenlänge in nm für einfarbige Strahlen und Werte}\en{wavelength in nm for monochromatic rays and for values}}
+\TOenvline{dispersion}{1}{\de{Faktor, der die Farbzerlegung übertreibt}\en{factor that exaggerates dispersion}}
+\TOenvline{box}{---}{\de{Rechteck \texttt{\{(x1,y1)(x2,y2)\}}, an dessen Rand Strahlen enden}\en{rectangle \texttt{\{(x1,y1)(x2,y2)\}} at whose border rays end}}
+\TOenvline{sign}{school}{\de{Vorzeichen: \texttt{school} oder \texttt{cartesian} (Abschnitt~\ref{sec:sign})}\en{sign convention: \texttt{school} or \texttt{cartesian} (section~\ref{sec:sign})}}
+\TOenvline{colors}{vivid}{\de{Spektralfarben: \texttt{vivid} (kräftig) oder \texttt{cie} (nach dem Normalbeobachter)}\en{spectral colours: \texttt{vivid} or \texttt{cie} (standard observer)}}
+\TOenvline{cache}{true}{\de{Zwischenspeicher benutzen}\en{use the cache}}
+\TOenvline{\dots}{---}{\de{weitere Optionen gehen an Ti\emph{k}Z, etwa \texttt{scale=0.8}}\en{further options are passed to Ti\emph{k}Z, for example \texttt{scale=0.8}}}
+\end{hhgymTable}
+\end{NewEnvBox}
+
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-4}{6}]
+  \luxLens[name=L, f=3, glass=BK7, height=3]{0}
+  \luxBeam[from={(-4,0)}, width=2.4, n=9, length=5.5]
+  \draw[<-, >=stealth] (3,-0.1) -- (3,-1.2) node[below, font=\small] {$F'$};
+\end{luxscene}
+\end{tkzexample}
+
+\de{Regeln für alle Befehle:}\en{Rules for all commands:}
+\begin{itemize}
+\item \de{Ein \textbf{Punkt} ist eine Zahl (Stelle auf der $x$-Achse), \texttt{(x,y)} oder der Name eines Punktes aus \textsf{hhgym-lux} wie \texttt{L-north}. In Optionen gehört \texttt{(x,y)} in geschweifte Klammern.}
+  \en{A \textbf{point} is a number (place on the $x$-axis), \texttt{(x,y)} or the name of a point of \textsf{hhgym-lux} such as \texttt{L-north}. In options, put \texttt{(x,y)} in braces.}
+\item \de{Ein Strahl kennt alle Bauteile, die \textbf{vor} ihm stehen. Bauteile also zuerst. Aufbauten, die sich nicht beeinflussen sollen, bekommen je eine eigene Szene.}
+  \en{A ray knows all components given \textbf{before} it. So place the components first. Setups that must not influence each other get a scene of their own.}
+\item \de{Winkel sind in Grad. Mit \texttt{angle} dreht man ein Bauteil gegen den Uhrzeigersinn.}
+  \en{Angles are in degrees. \texttt{angle} rotates a component counter-clockwise.}
+\item \de{Alle Befehle kennen \texttt{name}, \texttt{label}, \texttt{label position}, \texttt{draw=false} (rechnen, aber nicht zeichnen) und \texttt{solution} (Abschnitt~\ref{sec:didactics}).}
+  \en{All commands know \texttt{name}, \texttt{label}, \texttt{label position}, \texttt{draw=false} (compute but do not draw) and \texttt{solution} (section~\ref{sec:didactics}).}
+\item \de{Optionen, die das Paket nicht kennt, gehen als Ti\emph{k}Z-Optionen an die Zeichnung.}
+  \en{Options unknown to the package are passed on as Ti\emph{k}Z options.}
+\end{itemize}
+
+\hhgymMacroSection{luxset}
+\begin{NewMacroBox}{luxset}{\marg{\de{Optionen}\en{options}}}
+\de{Voreinstellungen bis zum Ende der Gruppe: alle Optionen der Szene sowie
+Vorgaben für einzelne Befehle in der Form \texttt{luxLens=\{\dots\}}.}
+\en{Defaults until the end of the group: all scene options and defaults for
+single commands in the form \texttt{luxLens=\{\dots\}}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\luxset{luxLens={height=2.4, symbol=arrow}, luxRay={arrows}}
+\begin{luxscene}[axis={-3}{7}]
+  \luxLens[f=2]{0}
+  \luxLens[f=-3]{3}
+  \luxRay[from={(-3,0.8)}, length=4]
+  \luxRay[from={(-3,-0.8)}, length=4]
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Stoffe}\en{Materials}}\label{sec:materials}
+\de{Die Optionen \texttt{glass} und \texttt{n} sind gleichbedeutend. Erlaubt sind}
+\en{The options \texttt{glass} and \texttt{n} mean the same. Allowed are}
+\begin{itemize}
+\item \de{ein \textbf{Name}:}\en{a \textbf{name}:}
+  \texttt{BK7} (\texttt{crown}, \texttt{glass}), \texttt{F2} (\texttt{flint}), \texttt{SF10}, \texttt{SF15}, \texttt{N-K5}, \texttt{N-BAK4}, \texttt{N-SK16}, \texttt{N-SF5}, \texttt{N-SF11}, \texttt{N-LASF9}, \texttt{silica}, \texttt{water}, \texttt{ethanol}, \texttt{glycerol}, \texttt{pmma}, \texttt{polycarbonate}, \texttt{sapphire}, \texttt{diamond}, \texttt{air}, \texttt{vacuum}\de{; auch deutsche Namen wie \texttt{Wasser}}\en{},
+\item \de{eine \textbf{Zahl} wie \texttt{1.5} (ohne Farbzerlegung),}\en{a \textbf{number} such as \texttt{1.5} (no dispersion),}
+\item \de{\texttt{1.6/40}: Brechzahl $n_d$ und Abbe-Zahl $V_d$.}\en{\texttt{1.6/40}: index $n_d$ and Abbe number $V_d$.}
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\de{Stoff}\en{material} & $n_F$ (486.1\,nm) & $n_d$ (587.6\,nm) & $n_C$ (656.3\,nm)\\
+\midrule
+\texttt{water} & \luxCalc[precision=4]{index}{glass=water, wavelength=486.13} & \luxCalc[precision=4]{index}{glass=water, wavelength=587.56} & \luxCalc[precision=4]{index}{glass=water, wavelength=656.28}\\
+\texttt{silica} & \luxCalc[precision=4]{index}{glass=silica, wavelength=486.13} & \luxCalc[precision=4]{index}{glass=silica, wavelength=587.56} & \luxCalc[precision=4]{index}{glass=silica, wavelength=656.28}\\
+\texttt{BK7} & \luxCalc[precision=4]{index}{glass=BK7, wavelength=486.13} & \luxCalc[precision=4]{index}{glass=BK7, wavelength=587.56} & \luxCalc[precision=4]{index}{glass=BK7, wavelength=656.28}\\
+\texttt{F2} & \luxCalc[precision=4]{index}{glass=F2, wavelength=486.13} & \luxCalc[precision=4]{index}{glass=F2, wavelength=587.56} & \luxCalc[precision=4]{index}{glass=F2, wavelength=656.28}\\
+\texttt{SF10} & \luxCalc[precision=4]{index}{glass=SF10, wavelength=486.13} & \luxCalc[precision=4]{index}{glass=SF10, wavelength=587.56} & \luxCalc[precision=4]{index}{glass=SF10, wavelength=656.28}\\
+\texttt{sapphire} & \luxCalc[precision=4]{index}{glass=sapphire, wavelength=486.13} & \luxCalc[precision=4]{index}{glass=sapphire, wavelength=587.56} & \luxCalc[precision=4]{index}{glass=sapphire, wavelength=656.28}\\
+\texttt{diamond} & \luxCalc[precision=4]{index}{glass=diamond, wavelength=486.13} & \luxCalc[precision=4]{index}{glass=diamond, wavelength=587.56} & \luxCalc[precision=4]{index}{glass=diamond, wavelength=656.28}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{\de{Linsen}\en{Lenses}}
+\hhgymMacroSection{luxLens}
+\begin{NewMacroBox}{luxLens}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}}
+\de{Ohne Angaben zum Glas entsteht eine \textbf{ideale dünne Linse}: Sie bricht
+an der Mittelebene und bildet fehlerfrei ab. Sobald \texttt{glass}, \texttt{R1},
+\texttt{R2}, \texttt{shape}, \texttt{thickness} oder \texttt{type=real}
+angegeben ist, wird eine \textbf{echte Linse} aus zwei Kugelflächen gerechnet,
+mit Farb- und Öffnungsfehler. Die Radien ergeben sich dann aus \texttt{f}, oder
+umgekehrt.}
+\en{Without glass data you get an \textbf{ideal thin lens}: it refracts at its
+central plane and has no aberrations. As soon as \texttt{glass}, \texttt{R1},
+\texttt{R2}, \texttt{shape}, \texttt{thickness} or \texttt{type=real} is given,
+a \textbf{real lens} with two spherical surfaces is computed, including
+chromatic and spherical aberration. The radii then follow from \texttt{f}, or
+vice versa.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Mitte}\en{centre}}{0}{\de{Punkt}\en{point}}
+\midrule
+\OptHead
+\TOline{f}{2}{\de{Brennweite, negativ bei Zerstreuungslinsen}\en{focal length, negative for diverging lenses}}
+\TOline{height}{3}{\de{Durchmesser}\en{diameter}}
+\TOline{glass, n}{BK7}{\de{Stoff (Abschnitt~\ref{sec:materials})}\en{material (section~\ref{sec:materials})}}
+\TOline{R1, R2}{---}{\de{Radien der linken und rechten Fläche, \texttt{inf} für eben; Vorzeichen siehe Abschnitt~\ref{sec:sign}}\en{radii of the left and right surface, \texttt{inf} for plane; signs see section~\ref{sec:sign}}}
+\TOline{shape}{---}{\texttt{plano-convex}, \texttt{convex-plano}, \texttt{plano-concave}, \texttt{concave-plano}}
+\TOline{thickness}{\de{automatisch}\en{automatic}}{\de{Dicke auf der Achse}\en{thickness on the axis}}
+\TOline{edge}{0.12}{\de{Dicke der dünnsten Stelle, wenn \texttt{thickness} fehlt}\en{thickness of the thinnest part if \texttt{thickness} is missing}}
+\TOline{k1, k2}{0}{\de{Kegelschnittkonstanten für asphärische Flächen}\en{conic constants for aspheric surfaces}}
+\TOline{type}{\de{automatisch}\en{automatic}}{\texttt{thin}, \texttt{real}}
+\TOline{symbol}{glass}{\de{\texttt{arrow}: Doppelpfeil statt Linsenform}\en{\texttt{arrow}: double arrow instead of the lens shape}}
+\TOline{plane}{true}{\de{Mittelebene einer dünnen Linse zeichnen}\en{draw the central plane of a thin lens}}
+\TOline{planes}{false}{\de{Hauptebenen zeichnen}\en{draw the principal planes}}
+\TOline{focal points}{false}{\de{Brennpunkte markieren; eigene Texte: \texttt{\{\{$F_1$\}\{$F_2$\}\}}}\en{mark the focal points; own texts: \texttt{\{\{$F_1$\}\{$F_2$\}\}}}}
+\TOline{angle}{0}{\de{Drehung}\en{rotation}}
+\end{hhgymTable}
+\de{Punkte einer Linse \texttt{L}:}\en{Points of a lens \texttt{L}:} \texttt{L}, \texttt{L-F}, \texttt{L-F'}, \texttt{L-north}, \texttt{L-south};
+\de{bei echten Linsen auch}\en{for real lenses also} \texttt{L-H}, \texttt{L-H'} \de{(Hauptpunkte)}\en{(principal points)}, \texttt{L-west}, \texttt{L-east}.
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxLens[f=2, label=$f{=}2$]{0}
+  \luxLens[f=-2, label=$f{=}{-}2$]{1.6}
+  \luxLens[f=2, symbol=arrow]{3}
+  \luxLens[f=4, glass=BK7, shape=plano-convex]{4.6}
+  \luxLens[f=-4, glass=F2]{6.4}
+  \luxLens[R1=2.5, R2=-4, glass=BK7]{8.2}
+\end{luxscene}
+\end{tkzexample}
+
+\de{Bei einer echten Linse treffen sich die Randstrahlen vor dem Brennpunkt
+(Öffnungsfehler). Eine asphärische Fläche kann das beheben: Für eine
+plankonvexe Linse, deren gewölbte Seite zum Brennpunkt zeigt, ist es die
+Hyperbel mit $k=-n^2$.}
+\en{In a real lens the outer rays meet in front of the focal point (spherical
+aberration). An aspheric surface can cure this: for a plano-convex lens whose
+curved side faces the focal point it is the hyperbola with $k=-n^2$.}
+\begin{tkzexample}[]
+\begin{tabular}{c}
+\begin{luxscene}[axis={-2}{5}]
+  \luxLens[R1=inf, R2=2, n=1.5, height=2.6]{0}
+  \luxBeam[from={(-2,0)}, width=2.2, n=11, length=5]
+\end{luxscene}\\[2mm]
+\begin{luxscene}[axis={-2}{5}]
+  \luxLens[R1=inf, R2=2, k2=-2.25, n=1.5, height=2.6]{0}
+  \luxBeam[from={(-2,0)}, width=2.2, n=11, length=5]
+\end{luxscene}
+\end{tabular}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Spiegel}\en{Mirrors}}
+\hhgymMacroSection{luxMirror}
+\begin{NewMacroBox}{luxMirror}{\oarg{\de{Optionen}\en{options}}\marg{\de{Scheitel}\en{vertex}}}
+\de{Ebener, kugelförmiger oder parabolischer Spiegel. Die spiegelnde Seite
+zeigt nach links; die Rückseite ist schraffiert und lässt kein Licht durch.}
+\en{Plane, spherical or parabolic mirror. The reflecting side faces left; the
+back is hatched and opaque.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Scheitel}\en{vertex}}{0}{\de{Punkt}\en{point}}
+\midrule
+\OptHead
+\TOline{type}{plane}{\texttt{plane}, \texttt{concave}, \texttt{convex}, \texttt{parabolic}\de{; mit \texttt{f} oder \texttt{R} kugelförmig}\en{; spherical if \texttt{f} or \texttt{R} is given}}
+\TOline{f}{2}{\de{Brennweite: positiv hohl, negativ erhaben}\en{focal length: positive concave, negative convex}}
+\TOline{R}{---}{\de{Radius statt Brennweite}\en{radius instead of focal length}}
+\TOline{k}{0}{\de{Kegelschnittkonstante ($-1$: Parabel)}\en{conic constant ($-1$: parabola)}}
+\TOline{ideal}{false}{\de{fehlerfrei an der Scheitelebene spiegeln}\en{reflect without aberrations at the vertex plane}}
+\TOline{height}{3}{\de{Durchmesser}\en{diameter}}
+\TOline{hole}{0}{\de{Durchmesser einer Bohrung in der Mitte}\en{diameter of a hole in the centre}}
+\TOline{angle}{0}{\de{Drehung}\en{rotation}}
+\TOline{between}{---}{\de{\texttt{\{A\}\{C\}}: so drehen, dass Licht vom Punkt $A$ zum Punkt $C$ gespiegelt wird}\en{\texttt{\{A\}\{C\}}: rotate such that light from point $A$ is reflected to point $C$}}
+\TOline{hatch}{true}{\de{Rückseite schraffieren}\en{hatch the back}}
+\TOline{two sided}{false}{\de{beide Seiten spiegeln}\en{both sides reflect}}
+\TOline{focal points}{false}{\de{Brennpunkt markieren}\en{mark the focal point}}
+\TOline{center}{false}{\de{Krümmungsmittelpunkt markieren}\en{mark the centre of curvature}}
+\end{hhgymTable}
+\de{Punkte:}\en{Points:} \texttt{M}, \texttt{M-F}, \texttt{M-C}, \texttt{M-north}, \texttt{M-south}.
+\end{NewMacroBox}
+
+\de{Der Kugelspiegel sammelt achsferne Strahlen vor dem Brennpunkt, der
+Parabolspiegel alle im Brennpunkt:}
+\en{A spherical mirror collects off-axis rays in front of the focal point, a
+parabolic mirror collects all of them in the focal point:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxMirror[f=1.6, height=4.6, focal points]{0}
+  \luxBeam[from={(-3.4,0)}, width=4.2, n=10, length=2]
+\end{luxscene}\qquad
+\begin{luxscene}
+  \luxMirror[type=parabolic, f=1.6, height=4.6, focal points]{0}
+  \luxBeam[from={(-3.4,0)}, width=4.2, n=10, length=2]
+\end{luxscene}
+\end{tkzexample}
+\de{Zwei Spiegel lenken einen Strahl um (Periskop); \texttt{between} findet die
+Neigung:}
+\en{Two mirrors redirect a ray (periscope); \texttt{between} finds the tilt:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxMirror[name=S1, height=1.6, between={(-3,0)}{(0,2.5)}]{(0,0)}
+  \luxMirror[name=S2, height=1.6, between={(0,0)}{(3,2.5)}]{(0,2.5)}
+  \luxRay[from={(-3,0)}, to=S1, arrows, length=3]
+\end{luxscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Prismen, Platten und andere Körper}\en{Prisms, plates and other bodies}}
+\hhgymMacroSection{luxPrism}
+\begin{NewMacroBox}{luxPrism}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schwerpunkt}\en{centroid}}}
+\de{Gleichschenkliges Prisma mit der brechenden Kante oben. Punkte:
+\texttt{P}, \texttt{P-A} (Kante), \texttt{P-B}, \texttt{P-C}.}
+\en{Isosceles prism with the refracting edge on top. Points:
+\texttt{P}, \texttt{P-A} (edge), \texttt{P-B}, \texttt{P-C}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{apex}{60}{\de{brechender Winkel}\en{refracting angle}}
+\TOline{height}{2.6}{\de{Höhe}\en{height}}
+\TOline{side}{---}{\de{Schenkellänge statt Höhe}\en{length of the legs instead of the height}}
+\TOline{glass, n}{BK7}{\de{Stoff}\en{material}}
+\TOline{angle}{0}{\de{Drehung}\en{rotation}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxPrism[glass=SF10]{(0,0)}
+  \luxRay[white, from={(-4,-1.2)}, angle=22, length=4]
+\end{luxscene}\qquad
+% Umkehrprisma / retroreflecting prism
+\begin{luxscene}
+  \luxPrism[apex=90, height=1.6, angle=-90]{0}
+  \luxBeam[from={(-2.9,0.8)}, width=0.8, n=3, length=2.4, arrows]
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxPlate}
+\begin{NewMacroBox}{luxPlate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}}
+\de{Planparallele Platte. Punkte: \texttt{P}, \texttt{P-west}, \texttt{P-east}, \texttt{P-north}, \texttt{P-south}.}
+\en{Plane-parallel plate. Points: \texttt{P}, \texttt{P-west}, \texttt{P-east}, \texttt{P-north}, \texttt{P-south}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{thickness}{1}{\de{Dicke}\en{thickness}}
+\TOline{height}{3}{\de{Höhe}\en{height}}
+\TOline{glass, n}{BK7}{\de{Stoff}\en{material}}
+\TOline{angle}{0}{\de{Drehung}\en{rotation}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxPlate[n=1.5, thickness=1.6, angle=35]{0}
+  \luxRay[from={(-3.5,0)}, extend=6, normals, angles=values, mark hits=1,
+    length=3.5]
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxBall}
+\begin{NewMacroBox}{luxBall}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}}
+\de{Kugel (Wassertropfen, Kugellinse) oder Halbkreiskörper, wie er auf der
+optischen Scheibe benutzt wird.}
+\en{Ball (water drop, ball lens) or a semicircular block as used on the optical
+disc.}
+\begin{hhgymTable}
+\OptHead
+\TOline{r}{1.5}{\de{Radius}\en{radius}}
+\TOline{half}{false}{\de{Halbkreis: Rundung links, ebene Seite durch die Mitte}\en{semicircle: round side on the left, plane side through the centre}}
+\TOline{glass, n}{BK7}{\de{Stoff}\en{material}}
+\TOline{angle}{0}{\de{Drehung}\en{rotation}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Links ein Wassertropfen mit einem Teil des reflektierten Lichts, rechts
+Totalreflexion im Halbkreiskörper:}
+\en{On the left a water drop with part of the reflected light, on the right
+total reflection in the semicircular block:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxBall[r=1.5, glass=water]{0}
+  \luxRay[from={(-3,1.25)}, partial reflections, min intensity=0.003,
+    length=2]
+  \luxBall[half, r=1.8, n=1.5, angle=90]{(7,0)}
+  \foreach \w in {25,38,50}
+    {\luxRay[from={(7-3*sin(\w),-3*cos(\w))}, to=7, length=2.6]}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxMedium}
+\begin{NewMacroBox}{luxMedium}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ecken}\en{corners}}}
+\de{Beliebiger Körper mit geraden Kanten. Zwei Punkte \texttt{(x1,y1)(x2,y2)}
+ergeben ein Rechteck, mehr Punkte ein Vieleck. Option: \texttt{glass} oder
+\texttt{n} (Vorgabe \texttt{water}).}
+\en{Any body with straight edges. Two points \texttt{(x1,y1)(x2,y2)} give a
+rectangle, more points a polygon. Option: \texttt{glass} or \texttt{n} (default
+\texttt{water}).}
+\end{NewMacroBox}
+\de{Eine Lampe unter Wasser. Ab dem Grenzwinkel wird das Licht vollständig
+reflektiert:}
+\en{A lamp under water. Beyond the critical angle the light is totally
+reflected:}
+\begin{tkzexample}[]
+\begin{luxscene}[box={(-4,-2)(4,1.6)}]
+  \luxMedium[glass=water]{(-4,-2)(4,0)}
+  \luxBeam[from={(-2,-1.9)}, angle=62, spread=80, n=9, source]
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxInterface}
+\begin{NewMacroBox}{luxInterface}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}}
+\de{Ebene Grenzfläche zwischen zwei Stoffen, für Bilder zum Brechungsgesetz.}
+\en{Plane interface between two materials, for pictures of the law of refraction.}
+\begin{hhgymTable}
+\OptHead
+\TOline{above, below}{air, water}{\de{Stoffe}\en{materials}}
+\TOline{width, height}{6, 4}{\de{Größe der Zeichnung}\en{size of the drawing}}
+\TOline{labels}{false}{\de{Stoffe beschriften; eigene Texte: \texttt{\{\{oben\}\{unten\}\}}}\en{label the materials; own texts: \texttt{\{\{top\}\{bottom\}\}}}}
+\TOline{angle}{0}{\de{Drehung}\en{rotation}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxInterface[labels]{0}
+  \luxRay[from={(-2,2)}, to=0, normals, angles, arrows, length=2.3]
+  \luxInterface[above=water, below=air, labels]{7}
+  \luxRay[from={(4.8,1.6)}, to=7, normals, angles, arrows, length=2.7]
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxAperture}
+\begin{NewMacroBox}{luxAperture}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}}
+\de{Lochblende. Optionen: \texttt{opening} (1), \texttt{height} (3),
+\texttt{angle}. Punkte: \texttt{B-upper}, \texttt{B-lower} an der Öffnung.}
+\en{Aperture stop. Options: \texttt{opening} (1), \texttt{height} (3),
+\texttt{angle}. Points: \texttt{B-upper}, \texttt{B-lower} at the opening.}
+\end{NewMacroBox}
+\hhgymMacroSection{luxScreen}
+\begin{NewMacroBox}{luxScreen}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}}
+\de{Schirm, an dem Strahlen enden. Optionen: \texttt{height} (3), \texttt{angle}.}
+\en{Screen that stops the rays. Options: \texttt{height} (3), \texttt{angle}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-5}{5.5}]
+  \luxLens[name=L, f=2.5]{0}
+  \luxAperture[opening=1.4]{1.5}
+  \luxScreen[label=$S$]{5}
+  \luxBeam[from=-5, towards={L-south}{L-north}, n=9, source]
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\cs{luxAxis}, \cs{luxDim}}
+\begin{NewMacroBox}{luxAxis}{\oarg{\de{Optionen}\en{options}}\marg{\de{Anfang}\en{start}}\marg{\de{Ende}\en{end}}}
+\de{Zeichnet eine optische Achse zwischen zwei Punkten.}
+\en{Draws an optical axis between two points.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{luxDim}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}\marg{\de{Text}\en{text}}}
+\de{Maßpfeil zwischen zwei Punkten. \texttt{offset} ($-0{,}8$) ist der Abstand
+von der Strecke, positiv nach oben.}
+\en{Dimension arrow between two points. \texttt{offset} ($-0.8$) is the distance
+from the segment, positive upwards.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxAxis{-3}{5}
+  \luxLens[name=L, f=2.4, height=2.4, focal points]{0}
+  \luxDim[offset=-1.6]{L}{L-F'}{$f$}
+  \luxDim[offset=0.6]{L-south}{L-north}{$D$}
+\end{luxscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bildkonstruktion}\en{Image construction}}
+\subsection{\cs{luxObject}, \cs{luxImage}}
+\begin{NewMacroBox}{luxObject}{\oarg{\de{Optionen}\en{options}}\marg{\de{Fußpunkt}\en{base point}}}
+\de{Gegenstandspfeil. Optionen: \texttt{height} (1, negativ nach unten),
+\texttt{angle}, \texttt{virtual} (siehe unten). Punkte: \texttt{G}, \texttt{G-top}.}
+\en{Object arrow. Options: \texttt{height} (1, negative downwards),
+\texttt{angle}, \texttt{virtual} (see below). Points: \texttt{G}, \texttt{G-top}.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{luxImage}{\oarg{\de{Optionen}\en{options}}\marg{\de{Linse oder Spiegel}\en{lens or mirror}}\marg{\de{Gegenstand}\en{object}}}
+\de{Zeichnet das Bild nach der Abbildungsgleichung und auf Wunsch die
+Konstruktionsstrahlen. Mehrere Bauteile nacheinander trennt man mit Komma:
+\texttt{\{L1,L2\}}. Virtuelle Bilder sind gestrichelt. Das Bild von \texttt{G}
+heißt \texttt{G'}, nach zwei Linsen \texttt{G''}; seine Spitze \texttt{G'-top}.}
+\en{Draws the image according to the lens equation and, on request, the
+construction rays. Several components in a row are separated by commas:
+\texttt{\{L1,L2\}}. Virtual images are dashed. The image of \texttt{G} is called
+\texttt{G'}, after two lenses \texttt{G''}; its tip \texttt{G'-top}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{principal rays}{false}{\de{Parallel-, Mittelpunkt- und Brennpunktstrahl}\en{parallel, central and focal ray}}
+\TOline{rays}{---}{\de{Auswahl aus \texttt{parallel}, \texttt{center}, \texttt{focal} und \texttt{curvature} (Spiegel: durch den Krümmungsmittelpunkt)}\en{selection of \texttt{parallel}, \texttt{center}, \texttt{focal} and \texttt{curvature} (mirrors: through the centre of curvature)}}
+\TOline{bundle}{---}{\de{Anzahl der Strahlen eines Bündels, das die Linse ausfüllt}\en{number of rays of a bundle that fills the lens}}
+\TOline{fill}{false}{\de{Bündel farbig füllen}\en{fill the bundle}}
+\TOline{length}{\de{automatisch}\en{automatic}}{\de{Länge der Strahlen über das Bild hinaus}\en{length of the rays beyond the image}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-6}{5.5}]
+  \luxLens[name=L, f=2, height=3.6, focal points]{0}
+  \luxObject[name=G, height=1.2, label=$G$]{-5}
+  \luxImage[principal rays, label=$B$]{L}{G}
+  \luxDim[offset=-2.2]{G}{L}{$g$}
+  \luxDim[offset=-2.2]{L}{G'}{$b$}
+\end{luxscene}
+\end{tkzexample}
+\de{Lupe und Zerstreuungslinse geben virtuelle Bilder:}
+\en{A magnifying glass and a diverging lens give virtual images:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxAxis{-3.6}{3}
+  \luxLens[name=L, f=2, focal points, height=3.6]{0}
+  \luxObject[name=G, height=0.8]{-1.2}
+  \luxImage[principal rays, length=2.6]{L}{G}
+  \luxAxis{4}{11}
+  \luxLens[name=K, f=-2, focal points]{8}
+  \luxObject[name=H, height=1.1]{4.6}
+  \luxImage[principal rays, length=2.6]{K}{H}
+\end{luxscene}
+\end{tkzexample}
+\de{Hohl- und Wölbspiegel. Gezeichnet wird wie im Unterricht: die Strahlen
+knicken an der Scheitelebene.}
+\en{Concave and convex mirror. As usual in class, the rays bend at the vertex
+plane.}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxAxis{-5}{0.5}
+  \luxMirror[name=M, f=1.5, height=4, focal points, center]{0}
+  \luxObject[name=G, height=0.9]{-4.4}
+  \luxImage[rays={parallel,focal,curvature}]{M}{G}
+  \luxAxis{2.6}{8}
+  \luxMirror[name=W, f=-1.5, height=3.4, focal points]{6}
+  \luxObject[name=H, height=1.2]{3.4}
+  \luxImage[principal rays, length=2.6]{W}{H}
+\end{luxscene}
+\end{tkzexample}
+\de{Zwei Linsen nacheinander, mit einem gefüllten Bündel:}
+\en{Two lenses in a row, with a filled bundle:}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-4.5}{8.5}]
+  \luxLens[name=L1, f=1.8]{0}
+  \luxLens[name=L2, f=1.2, height=3.6]{5}
+  \luxObject[name=G, height=0.6]{-4}
+  \luxImage[bundle=5, fill]{L1,L2}{G}
+\end{luxscene}
+\end{tkzexample}
+\de{Ein \textbf{virtueller Gegenstand} liegt hinter der Linse: Das Licht läuft
+schon auf ihn zu, bevor es die Linse trifft. Nach einer anderen Linse geschieht
+das von selbst; mit \texttt{virtual} gibt man ihn direkt vor
+(Gegenstandsweite $g<0$):}
+\en{A \textbf{virtual object} lies behind the lens: the light already converges
+towards it before it reaches the lens. After another lens this happens by itself;
+with \texttt{virtual} it is given directly (object distance $g<0$):}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-3}{5}]
+  \luxLens[name=L, f=3]{0}
+  \luxObject[name=G, virtual, label=$G$]{4}
+  \luxImage[principal rays, label=$B$]{L}{G}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxPreimage}
+\begin{NewMacroBox}{luxPreimage}{\oarg{\de{Optionen}\en{options}}\marg{\de{Linse oder Spiegel}\en{lens or mirror}}\marg{\de{Bild}\en{image}}}
+\de{Die umgekehrte Aufgabe: Man gibt das Bild vor, das Paket sucht das Urbild
+und zeichnet beide. Das Bild ist ein Punkt oder ein Pfeil von \cs{luxObject}
+(\texttt{draw=false}, damit er nicht doppelt erscheint). Liegt es vor der Linse,
+ist es virtuell. Das Urbild heißt \texttt{G}, sein Bild \texttt{G'}.}
+\en{The inverse problem: the image is given, and the package finds the object and
+draws both. The image is a point or an arrow from \cs{luxObject}
+(\texttt{draw=false}, so that it is not drawn twice). If it lies in front of the
+lens, it is virtual. The object is called \texttt{G}, its image \texttt{G'}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{G}{\de{Name des Urbilds}\en{name of the object}}
+\TOline{height}{1}{\de{Höhe des Bildes, wenn nur ein Punkt angegeben ist}\en{height of the image if only a point is given}}
+\TOline{object label}{---}{\de{Beschriftung des Urbilds}\en{label of the object}}
+\TOline{image label}{---}{\de{Beschriftung des Bildes}\en{label of the image}}
+\TOline{\dots}{}{\texttt{principal rays}, \texttt{rays}, \texttt{bundle}, \texttt{fill}, \texttt{length} \de{wie bei}\en{as for} \cs{luxImage}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Wo muss der Gegenstand stehen, damit das Bild 4 hinter der Linse scharf ist?
+Und wo bei einem virtuellen Bild 3 vor der Linse?}
+\en{Where must the object be placed for a sharp image 4 behind the lens? And
+where for a virtual image 3 in front of the lens?}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-5}{5}, scale=0.75]
+  \luxLens[name=L, f=2, focal points]{0}
+  \luxPreimage[principal rays, height=-1, object label=$G$,
+    image label=$B$]{L}{4}
+\end{luxscene}\quad
+\begin{luxscene}[axis={-4}{3}, scale=0.75]
+  \luxLens[name=L, f=2, focal points]{0}
+  \luxPreimage[principal rays, height=1.6, object label=$G$,
+    image label=$B$]{L}{-3}
+\end{luxscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Strahlen}\en{Rays}}
+\hhgymMacroSection{luxRay}
+\begin{NewMacroBox}{luxRay}{\oarg{\de{Optionen}\en{options}}}
+\de{Verfolgt einen Lichtstrahl durch alle bisher aufgestellten Bauteile.
+Punkte: \texttt{r-start}, \texttt{r-1}, \texttt{r-2}, \dots{} (Treffer),
+\texttt{r-end}.}
+\en{Traces a light ray through all components placed so far. Points:
+\texttt{r-start}, \texttt{r-1}, \texttt{r-2}, \dots{} (hits), \texttt{r-end}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{-5}{\de{Startpunkt}\en{start}}
+\TOline{angle}{0}{\de{Richtung}\en{direction}}
+\TOline{to}{---}{\de{Punkt, auf den der Strahl zielt (statt \texttt{angle})}\en{point the ray aims at (instead of \texttt{angle})}}
+\TOline{length}{3}{\de{Länge des letzten Stücks (ohne \texttt{box})}\en{length of the last segment (without \texttt{box})}}
+\TOline{wavelength}{---}{\de{Wellenlänge in nm oder Liste; färbt die Strahlen}\en{wavelength in nm or a list; colours the rays}}
+\TOline{white}{false}{\de{weißes Licht, wird in Farben zerlegt}\en{white light, split into colours}}
+\TOline{range, samples}{\{400\}\{690\}, 24}{\de{Bereich und Feinheit des weißen Lichts}\en{range and resolution of white light}}
+\TOline{arrows}{false}{\de{Richtungspfeile; \texttt{0.3} setzt sie an diese Stelle jedes Stücks}\en{direction arrows; \texttt{0.3} puts them at this place of every segment}}
+\TOline{partial reflections}{false}{\de{auch den reflektierten Anteil verfolgen; Deckkraft nach der Intensität}\en{also trace the reflected part; opacity according to intensity}}
+\TOline{min intensity}{0.02}{\de{schwächere Teilstrahlen weglassen}\en{omit weaker partial rays}}
+\TOline{max hits}{60}{\de{Höchstzahl der Treffer}\en{maximum number of hits}}
+\TOline{normals}{false}{\de{Einfallslote zeichnen; eine Zahl gibt ihre Länge an}\en{draw the normals; a number sets their length}}
+\TOline{angles}{false}{\de{Winkel zum Lot mit $\alpha,\beta,\dots$; \texttt{values} schreibt die Werte}\en{angles to the normal with $\alpha,\beta,\dots$; \texttt{values} prints the values}}
+\TOline{angle labels}{---}{\de{eigene Bezeichnungen, z.\,B. \texttt{\{\textbackslash varepsilon,\textbackslash varepsilon'\}}}\en{own labels, e.g. \texttt{\{\textbackslash varepsilon,\textbackslash varepsilon'\}}}}
+\TOline{angle radius}{0.55}{\de{Radius der Winkelbögen}\en{radius of the angle arcs}}
+\TOline{mark hits}{\de{alle}\en{all}}{\de{Lote und Winkel nur an diesen Treffern}\en{normals and angles only at these hits}}
+\TOline{extend}{---}{\de{einfallenden Strahl gestrichelt verlängern}\en{extend the incoming ray, dashed}}
+\TOline{virtual}{---}{\de{austretenden Strahl gestrichelt rückwärts verlängern}\en{extend the outgoing ray backwards, dashed}}
+\TOline{source}{false}{\de{Lichtquelle zeichnen}\en{draw a light source}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxPrism[name=P, n=1.5]{0}
+  \luxRay[name=r, from={(-3.2,-0.8)}, angle=18.59, normals=0.8, angles,
+    extend=4, virtual=3, arrows, length=3]
+\end{luxscene}
+\end{tkzexample}
+\de{Mit \texttt{wavelength} erscheinen einzelne Farben; \texttt{dispersion=6}
+übertreibt den Farbfehler einer Linse:}
+\en{\texttt{wavelength} shows single colours; \texttt{dispersion=6} exaggerates
+the chromatic aberration of a lens:}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-3}{5}, dispersion=6]
+  \luxLens[f=3, glass=SF10]{0}
+  \luxRay[from={(-3,1)}, wavelength={440,550,650}, length=5.5]
+  \luxRay[from={(-3,-1)}, wavelength={440,550,650}, length=5.5]
+\end{luxscene}
+\end{tkzexample}
+\de{An jeder Glasfläche wird auch ein kleiner Teil reflektiert:}
+\en{At every glass surface a small part is also reflected:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxPlate[n=1.5, height=5, thickness=1.6, angle=90]{0}
+  \luxRay[from={(-2.6,2.4)}, to={(-0.9,0.8)}, partial reflections,
+    min intensity=0.0005, length=2.3]
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxBeam}
+\begin{NewMacroBox}{luxBeam}{\oarg{\de{Optionen}\en{options}}}
+\de{Bündel aus mehreren Strahlen: parallel oder von einem Punkt aus. Alle
+Optionen von \cs{luxRay} gelten auch hier.}
+\en{Bundle of several rays: parallel or from one point. All options of
+\cs{luxRay} are valid here as well.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{7}{\de{Anzahl der Strahlen}\en{number of rays}}
+\TOline{width}{2}{\de{Breite des Parallelbündels}\en{width of the parallel bundle}}
+\TOline{spread}{---}{\de{Öffnungswinkel oder \texttt{\{w1\}\{w2\}} um die Richtung: Bündel von einem Punkt}\en{opening angle or \texttt{\{w1\}\{w2\}} about the direction: bundle from a point}}
+\TOline{towards}{---}{\de{\texttt{\{A\}\{B\}}: Bündel von einem Punkt zwischen $A$ und $B$}\en{\texttt{\{A\}\{B\}}: bundle from a point between $A$ and $B$}}
+\TOline{fill}{false}{\de{Fläche füllen; \texttt{only}: nur die Randstrahlen zeichnen}\en{fill the area; \texttt{only}: draw only the marginal rays}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-4}{6}]
+  \luxLens[name=L, f=2, height=2.6]{0}
+  \luxBeam[from=-4, towards={L-south}{L-north}, n=21, fill=only, source,
+    length=6]
+\end{luxscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Werte}\en{Values}}\label{sec:values}
+\hhgymMacroSection{luxValue}
+\begin{NewMacroBox}{luxValue}{\oarg{\de{Zahlformat}\en{number format}}\marg{\de{Name}\en{name}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt einen Wert der laufenden oder zuletzt gezeichneten Szene aus (Vorgabe:
+höchstens zwei Nachkommastellen; Optionen von \cs{pgfmathprintnumber}).
+\cs{luxRawValue}\marg{Name}\marg{Größe} gibt die rohe Zahl aus,
+\cs{luxStore}\marg{\textbackslash makro}\marg{Name}\marg{Größe} speichert sie.}
+\en{Prints a value of the current or most recent scene (default: at most two
+decimals; options of \cs{pgfmathprintnumber}).
+\cs{luxRawValue}\marg{name}\marg{quantity} prints the raw number,
+\cs{luxStore}\marg{\textbackslash macro}\marg{name}\marg{quantity} stores it.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Linse, Spiegel}\en{lens, mirror}}{f}{\texttt{f}, \texttt{D} \de{(Brechkraft in Dioptrien, Einheit cm)}\en{(power in dioptres, unit cm)}, \texttt{n}, \texttt{R1}, \texttt{R2}, \texttt{thickness}, \texttt{height}; \de{Spiegel}\en{mirror}: \texttt{R}}
+\TAline{\de{Bild}\en{image}}{b}{\de{mit dem Namen der Linse oder des Bildes}\en{with the name of the lens or of the image}: \texttt{g}, \texttt{b}, \texttt{G}, \texttt{B}, \texttt{scale} ($\beta$), \texttt{type} \de{(reell, virtuell)}\en{(real, virtual)}, \texttt{orientation} \de{(aufrecht, umgekehrt)}\en{(upright, inverted)}}
+\TAline{L1,L2}{f}{\de{Linsensystem}\en{lens system}: \texttt{f}, \texttt{D}, \texttt{back focus}}
+\TAline{\de{Körper}\en{body}}{n}{\texttt{n}, \texttt{critical angle}, \texttt{brewster angle}; \de{Prisma}\en{prism}: \texttt{minimum deviation}}
+\TAline{\de{Strahl}\en{ray}}{in 1}{\texttt{in 1}, \texttt{out 1} \de{(Winkel zum Lot am 1.\ Treffer)}\en{(angles to the normal at hit 1)}, \texttt{reflectance 1}, \texttt{deviation}, \texttt{direction}, \texttt{hits}, \texttt{optical length}}
+\TAline{\de{Instrument}\en{instrument}}{magnification}{\de{siehe Abschnitte}\en{see sections}~\ref{sec:instruments}, \ref{sec:phenomena}, \ref{sec:waves}, \ref{sec:polarization}}
+\TAline{\de{Spektrum, Farbe}\en{spectrum, colour}}{x}{\de{siehe Abschnitt}\en{see section}~\ref{sec:color}}
+\TAline{\de{Punkt}\en{point}}{x}{\texttt{x}, \texttt{y}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}[axis={-4}{7}]
+  \luxLens[name=L, f=2]{0}
+  \luxObject[name=G]{-3}
+  \luxImage[principal rays]{L}{G}
+  \node[right, align=left] at (7.3,0.4)
+    {$b=\luxValue{L}{b}$\\ $\beta=\luxValue{L}{scale}$\\
+     \luxValue{L}{type}, \luxValue{L}{orientation}};
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxCalc}
+\begin{NewMacroBox}{luxCalc}{\oarg{\de{Zahlformat}\en{number format}}\marg{\de{Größe}\en{quantity}}\marg{\de{Optionen}\en{options}}}
+\de{Rechnet eine Formel ohne Szene aus. Alle Größen verstehen
+\texttt{wavelength}. \cs{luxRawCalc} gibt die rohe Zahl aus, und
+\cs{luxStoreCalc}\marg{\textbackslash makro} mit denselben beiden Argumenten
+speichert sie.}
+\en{Evaluates a formula without a scene. All quantities understand
+\texttt{wavelength}. \cs{luxRawCalc} prints the raw number, and
+\cs{luxStoreCalc}\marg{\textbackslash macro} with the same two arguments stores
+it.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{index}{glass}{\de{Brechzahl}\en{refractive index}}
+\TAline{abbe}{glass}{\de{Abbe-Zahl}\en{Abbe number}}
+\TAline{refraction}{angle, from, to}{\de{Brechungswinkel}\en{angle of refraction}}
+\TAline{critical angle}{from, to}{\de{Grenzwinkel der Totalreflexion}\en{critical angle of total reflection}}
+\TAline{brewster angle}{from, to}{\de{Brewster-Winkel}\en{Brewster angle}}
+\TAline{reflectance}{angle, from, to}{\de{reflektierter Anteil; \texttt{polarization=s} oder \texttt{p}}\en{reflected part; \texttt{polarization=s} or \texttt{p}}}
+\TAline{minimum deviation}{apex, glass}{\de{kleinste Ablenkung im Prisma}\en{minimum deviation of a prism}}
+\TAline{focal length}{R1, R2, glass}{\de{Brennweite, auch \texttt{thickness}, \texttt{medium}}\en{focal length, also \texttt{thickness}, \texttt{medium}}}
+\TAline{image}{f, g}{\de{Bildweite}\en{image distance}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Brechzahl von SF10, Brechungswinkel in Wasser, Grenzwinkel von Diamant,
+Reflexion an Glas und Brennweite einer dünnen Linse:}
+\en{Index of SF10, angle of refraction in water, critical angle of diamond,
+reflection at glass and focal length of a thin lens:}
+\begin{tkzexample}[]
+\begin{tabular}{ll}
+$n_F$ (SF10) & $\luxCalc[precision=4]{index}{glass=SF10,
+  wavelength=486.1}$\\
+$\beta$ ($45^\circ$, H$_2$O) & $\luxCalc{refraction}{angle=45,
+  to=water}^\circ$\\
+$\alpha_g$ (C) & $\luxCalc{critical angle}{from=diamond}^\circ$\\
+$R$ ($n=1.5$) & $\luxCalc[precision=3]{reflectance}{to=1.5}$\\
+$f$ ($R_1=R_2=10$) & $\luxCalc{focal length}{R1=10, R2=10, n=1.5}$
+\end{tabular}
+\end{tkzexample}
+
+\hhgymMacroSection{luxDefineColor}
+\begin{NewMacroBox}{luxDefineColor}{\oarg{vivid\textbar cie}\marg{\de{Wellenlänge in nm}\en{wavelength in nm}}\marg{\de{Farbname}\en{colour name}}}
+\de{Definiert die Farbe einer Wellenlänge zum Weiterverwenden.}
+\en{Defines the colour of a wavelength for further use.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[x=0.03cm]
+  \foreach \w in {400,410,...,690} {
+    \luxDefineColor{\w}{licht}
+    \fill[licht] (\w,0) rectangle +(10.2,0.8);
+    \luxDefineColor[cie]{\w}{licht}
+    \fill[licht] (\w,-1) rectangle +(10.2,0.8);
+  }
+  \foreach \w in {400,500,600,700}
+    \node[below, font=\footnotesize] at (\w,-1) {\w};
+\end{tikzpicture}
+\end{tkzexample}
+
+% Bibliothek instruments (deutsch und englisch)
+%======================================================================
+\section{\de{Unterricht und Aussehen}\en{Teaching and appearance}}\label{sec:didactics}
+\subsection{\de{Arbeitsblätter mit Lösung}\en{Worksheets with solutions}}
+\de{Alle Befehle kennen den Schalter \texttt{solution}. Solche Teile erscheinen
+nur nach \cs{hhgymset}\{\texttt{solutions=true}\}. Damit Aufgabe und Lösung
+gleich groß sind, legt man die Bildgröße selbst fest. Fertige Aufgaben mit
+Rechenweg liefert die Bibliothek \texttt{worksheet} (Abschnitt~\ref{sec:worksheet}).}
+\en{All commands know the switch \texttt{solution}. They are drawn only when
+solutions are switched on by \cs{hhgymset}\{\texttt{solutions=true}\}. To give exercise and solution the same
+size, set the size of the picture yourself. The library \texttt{worksheet}
+(section~\ref{sec:worksheet}) provides complete exercises with worked solutions.}
+\begin{tkzexample}[]
+\newcommand\aufgabe{%
+  \begin{luxscene}[axis={-3.6}{3.4}, scale=0.85]
+    \useasboundingbox (-3.6,-2) rectangle (3.4,2);
+    \luxLens[name=L, f=1.2, focal points]{0}
+    \luxObject[name=G]{-3}
+    \luxImage[principal rays, solution]{L}{G}
+  \end{luxscene}}
+\begin{tabular}{cc}
+  \aufgabe & {\hhgymset{solutions=true}\aufgabe}
+\end{tabular}
+\end{tkzexample}
+
+\subsection{\de{Schwarzweißdruck}\en{Black-and-white printing}}
+\de{Mit \texttt{print=bw} unterscheiden sich Farben durch die Strichart: rot
+durchgezogen, grün gestrichelt, blau gepunktet.}
+\en{With \texttt{print=bw} colours are told apart by the line style: red solid,
+green dashed, blue dotted.}
+\begin{tkzexample}[]
+{\hhgymset{print=bw}
+\begin{luxscene}
+  \luxPrism[glass=SF10, height=2]{0}
+  \luxRay[wavelength={450,550,650}, from={(-3,-0.9)}, angle=22, length=3.5]
+\end{luxscene}}
+\end{tkzexample}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das
+ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil,
+\texttt{.append style} ergänzt ihn. Die Probe zeigt den Stil an einem einfachen
+Stück; ein Strich steht dort, wo ein Stil allein nichts zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the
+whole document or until the end of the group: \texttt{.style} replaces a style,
+\texttt{.append style} adds to it. The sample shows the style on a simple piece; a
+dash marks styles that draw nothing on their own.}
+\begin{hhgymStyles}
+\hhgymStyle{area}{lux glass}{draw=luxblue!80!black, fill=luxglass, fill opacity=0.45, line join=round}{\de{Glaskörper}\en{glass bodies}}
+\hhgymStyle{none}{lux lens}{\de{leer}\en{empty}}{\de{Zusatz für Linsen}\en{addition for lenses}}
+\hhgymStyle{line}{lux lens plane}{draw=luxblue!80!black, thin, densely dashed}{\de{Mittelebene der Linse}\en{central plane of the lens}}
+\hhgymStyle{line}{lux lens arrow}{draw=luxblue!80!black, thick, \{Stealth[length=7pt]\}-\{Stealth[length=7pt]\}}{\de{Linse als Pfeil}\en{lens as an arrow}}
+\hhgymStyle{line}{lux diverging}{\{Stealth[length=7pt, reversed]\}-\{Stealth[length=7pt, reversed]\}}{\de{Spitzen bei Zerstreuungslinsen}\en{tips for diverging lenses}}
+\hhgymStyle{line}{lux principal plane}{draw=black!60, densely dotted}{\de{Hauptebenen}\en{principal planes}}
+\hhgymStyle{line}{lux mirror}{draw=black!80, line width=1.4pt, line cap=round, line join=round}{\de{Spiegel}\en{mirrors}}
+\hhgymStyle{line}{lux hatch}{draw=black!55, line width=0.4pt}{\de{Schraffur auf der Rückseite}\en{hatching on the back}}
+\hhgymStyle{area}{lux medium}{fill=luxglass, fill opacity=0.25}{\de{Stoffe mit eigener Brechzahl}\en{media with their own refractive index}}
+\hhgymStyle{none}{lux dense}{fill opacity=0.5}{\de{Zusatz für das dichtere Medium}\en{addition for the denser medium}}
+\hhgymStyle{line}{lux surface}{draw=luxblue!80!black, thick}{\de{Grenzfläche}\en{interface}}
+\hhgymStyle{line}{lux screen}{draw=black!75, line width=2pt}{\de{Schirm}\en{screen}}
+\hhgymStyle{line}{lux aperture}{draw=black!85, line width=2.6pt}{\de{Blende}\en{aperture}}
+\hhgymStyle{line}{lux axis}{draw=black!65, dash pattern=on 7pt off 2pt on 1pt off 2pt, line width=0.4pt}{\de{optische Achse}\en{optical axis}}
+\hhgymStyle{line}{lux object}{draw, color=green!45!black, very thick, -\{Stealth[length=6pt]\}}{\de{Gegenstand}\en{object}}
+\hhgymStyle{line}{lux virtual object}{densely dashed}{\de{Zusatz für virtuelle Gegenstände}\en{addition for virtual objects}}
+\hhgymStyle{line}{lux image}{draw, color=violet!80!black, very thick, -\{Stealth[length=6pt]\}}{\de{Bild}\en{image}}
+\hhgymStyle{line}{lux virtual image}{densely dashed}{\de{Zusatz für virtuelle Bilder}\en{addition for virtual images}}
+\hhgymStyle{line}{lux intermediate image}{draw=violet!50}{\de{Zusatz für Zwischenbilder}\en{addition for intermediate images}}
+\hhgymStyle{dot}{lux focus}{circle, inner sep=0pt, minimum size=3.2pt, fill=black}{\de{Brennpunkte}\en{focal points}}
+\hhgymStyle{line}{lux ray}{draw, color=luxray, line width=0.6pt, line join=round}{\de{Strahlen}\en{rays}}
+\hhgymStyle{line}{lux principal ray}{draw, color=luxray, line width=0.7pt, line join=round}{\de{Hauptstrahlen der Bildkonstruktion}\en{principal rays of the image construction}}
+\hhgymStyle{line}{lux parallel ray}{draw, color=red!80!black}{\de{Parallelstrahl}\en{parallel ray}}
+\hhgymStyle{line}{lux center ray}{draw, color=orange!90!black}{\de{Mittelpunktstrahl}\en{central ray}}
+\hhgymStyle{line}{lux focal ray}{draw, color=blue!70!black}{\de{Brennpunktstrahl}\en{focal ray}}
+\hhgymStyle{line}{lux curvature ray}{draw, color=green!50!black}{\de{Strahl durch den Krümmungsmittelpunkt}\en{ray through the centre of curvature}}
+\hhgymStyle{line}{lux white ray}{draw=black!55, line width=1.1pt, line join=round}{\de{weißes Licht}\en{white light}}
+\hhgymStyle{line}{lux spectrum}{line width=0.1pt, line join=round}{\de{Spektralfarben nach der Zerlegung}\en{spectral colours after dispersion}}
+\hhgymStyle{area}{lux beam}{fill=luxray, fill opacity=0.18, draw=none}{\de{gefüllte Bündel}\en{filled bundles}}
+\hhgymStyle{line}{lux virtual ray}{draw=black!55, line width=0.4pt, densely dashed}{\de{rückwärtige Verlängerungen}\en{backward extensions}}
+\hhgymStyle{line}{lux construction}{draw=black!45, line width=0.4pt, densely dotted}{\de{Hilfslinien}\en{construction lines}}
+\hhgymStyle{line}{lux ray tip}{solid, -\{Stealth[length=5pt, width=4pt]\}}{\de{Pfeile auf den Strahlen}\en{arrows on the rays}}
+\hhgymStyle{dot}{lux source}{circle, inner sep=0pt, minimum size=5pt, fill=yellow!90!orange, draw=orange!80!black}{\de{Lichtquelle}\en{light source}}
+\hhgymStyle{line}{lux normal}{draw=black!60, line width=0.4pt, dash pattern=on 4pt off 2pt}{\de{Lot}\en{normal}}
+\hhgymStyle{line}{lux angle}{draw=black!80, line width=0.4pt}{\de{Winkelbögen}\en{angle arcs}}
+\hhgymStyle{text}{lux angle label}{font=\textbackslash footnotesize, inner sep=0pt}{\de{Beschriftung der Winkel}\en{angle labels}}
+\hhgymStyle{line}{lux dim}{draw=black!80, line width=0.4pt, \{Stealth[length=4.5pt]\}-\{Stealth[length=4.5pt]\}}{\de{Maßpfeile}\en{dimension arrows}}
+\hhgymStyle{line}{lux dim line}{draw=black!50, line width=0.3pt}{\de{Maßhilfslinien}\en{extension lines}}
+\hhgymStyle{text}{lux dim label}{fill=white, font=\textbackslash small, inner sep=1.5pt, text=black}{\de{Beschriftung der Maße}\en{dimension labels}}
+\hhgymStyle{text}{lux label}{font=\textbackslash small, inner sep=3pt, text=black}{\de{Beschriftungen}\en{labels}}
+\end{hhgymStyles}
+\begin{tkzexample}[]
+{\tikzset{lux glass/.append style={fill=orange!40, draw=orange!60!black}}
+\begin{luxscene}
+  \luxPrism[glass=SF10, height=2]{0}
+  \luxRay[wavelength={450,550,650}, from={(-3,-0.9)}, angle=22, length=3.5]
+\end{luxscene}}
+\end{tkzexample}

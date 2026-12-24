@@ -1,0 +1,162 @@
+% hhgym-hyperbolic, Bibliothek / library isometries
+\hhgymLibrarySection{isometries}{\de{Isometrien}\en{isometries}}\label{sec:isometries}
+\de{Jede Isometrie der hyperbolischen Ebene ist eine Drehung, eine Verschiebung, eine
+Grenzdrehung (Drehung um einen Fernpunkt), eine Spiegelung oder eine
+Gleitspiegelung.}
+\en{Every isometry of the hyperbolic plane is a rotation, a translation, a limit
+rotation (rotation about an ideal point), a reflection or a glide reflection.}
+
+\hhgymMacroSection{geoIsometry}
+\begin{NewMacroBox}{geoIsometry}{\marg{g}\marg{\de{Art}\en{kind}}}
+\de{Gibt einer Isometrie den Namen $g$.}\en{Gives an isometry the name $g$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rotation=\{M\}\{w\}}{---}{\de{Drehung um $M$ um $w$ Grad}\en{rotation about $M$ by $w$ degrees}}
+\TOline{translation=\{A\}\{B\}\{d\}}{---}{\de{Verschiebung längs $AB$ um $d$}\en{translation along $AB$ by $d$}}
+\TOline{parabolic=\{U\}\{s\}}{---}{\de{Grenzdrehung um den Fernpunkt $U$; $s$ ist die Verschiebung in der Halbebene mit $U=\infty$}\en{limit rotation about the ideal point $U$; $s$ is the shift in the half-plane with $U=\infty$}}
+\TOline{reflection=\{A\}\{B\}}{---}{\de{Spiegelung an $AB$}\en{reflection in $AB$}}
+\TOline{glide=\{A\}\{B\}\{d\}}{---}{\de{Gleitspiegelung längs $AB$}\en{glide reflection along $AB$}}
+\TOline{map=\{A\}\{B\}\{C\}\{D\}}{---}{\de{bildet $A$ auf $C$ und den Strahl $AB$ auf den Strahl $CD$ ab}\en{maps $A$ to $C$ and the ray $AB$ to the ray $CD$}}
+\TOline{compose=\{g,h\}}{---}{\de{Verkettung $g\circ h$: erst $h$, dann $g$}\en{composition $g\circ h$: first $h$, then $g$}}
+\TOline{inverse=g, power=\{g\}\{t\}}{---}{\de{Umkehrung; Potenz $g^t$, auch mit gebrochenem $t$}\en{inverse; power $g^t$, also for fractional $t$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{geoFlow}
+\begin{NewMacroBox}{geoFlow}{\oarg{\de{Optionen}\en{options}}\marg{g}}
+\de{Schar der Kurven, auf denen die Punkte wandern: Kreise, Horozyklen oder
+Abstandslinien. \texttt{count} (4) ist ihre Zahl, \texttt{step} (0.5) ihr Abstand.}
+\en{Family of curves on which the points move: circles, horocycles or equidistant
+curves. \texttt{count} (4) is their number, \texttt{step} (0.5) their distance.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{geoOrbit}
+\begin{NewMacroBox}{geoOrbit}{\oarg{\de{Optionen}\en{options}}\marg{g}\marg{P}}
+\de{Bahn des Punktes $P$: die Bilder $g^k(P)$.}\en{Orbit of the point $P$: the images $g^k(P)$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from, to}{-3, 3}{\de{Bereich von $k$}\en{range of $k$}}
+\TOline{path}{---}{\de{Weg zwischen den Bildern zeichnen}\en{draw the path between the images}}
+\TOline{curve}{---}{\de{ganze Fixkurve durch $P$ zeichnen}\en{draw the whole invariant curve through $P$}}
+\TOline{name}{---}{\de{Bilder als Punkte \meta{name}$k$ ablegen}\en{store the images as points \meta{name}$k$}}
+\TOline{dot style}{---}{\de{Aussehen der Punkte}\en{style of the dots}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{geoFixed}
+\begin{NewMacroBox}{geoFixed}{\oarg{\de{Optionen}\en{options}}\marg{g}}
+\de{Zeichnet Achse und Fixpunkte. \texttt{name=\{U,V\}} legt die Fernpunkte der Achse
+bzw.\ den Fixpunkt als Punkte ab.}
+\en{Draws the axis and the fixed points. \texttt{name=\{U,V\}} stores the ideal points of
+the axis or the fixed point as points.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{M}{0.2,0.1}\geoPoint{P}{0.6,0.1}
+  \geoIsometry{g}{rotation={M}{40}}
+  \geoFlow{g}\geoOrbit[from=0, to=5, path, red, thick]{g}{P}\geoFixed{g}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[radius=2]
+  \geoIdealPoint{U}{60}\geoPoint{P}{-0.4,0.3}
+  \geoIsometry{g}{parabolic={U}{0.8}}
+  \geoFlow{g}\geoOrbit[path, red, thick]{g}{P}\geoFixed{g}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.4,-0.2}\geoPoint{B}{0.4,0.1}\geoPoint{P}{-0.2,0.3}
+  \geoIsometry{g}{translation={A}{B}{0.6}}
+  \geoFlow{g}\geoOrbit[path, red, thick]{g}{P}\geoFixed{g}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoTransform}
+\begin{NewMacroBox}{geoTransform}{\oarg{power=\meta{t}}\marg{g}\marg{\de{Code}\en{code}}}
+\de{Zeichnet den Code, abgebildet mit $g$ bzw.\ $g^t$.}
+\en{Draws the code mapped by $g$ or $g^t$.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{geoApply}
+\begin{NewMacroBox}{geoApply}{\oarg{power=\meta{t}}\marg{A',B',\dots}\marg{A,B,\dots}\marg{g}}
+\de{Bildet Punkte ab.}\en{Maps points.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2.3]
+  \geoPoint{A}{-0.4,-0.2}\geoPoint{B}{0.4,0.1}
+  \geoIsometry{g}{glide={A}{B}{0.8}}
+  \geoPoint{P}{-0.2,0}\geoPoint{Q}{-0.05,0.35}\geoPoint{R}{0.1,0.1}
+  \foreach \k in {-2,...,2}
+    {\geoTransform[power=\k]{g}{\geoTriangle[fill=orange!40]{P}{Q}{R}}}
+  \geoFixed[blue]{g}
+  \geoApply{P',Q'}{P,Q}{g}
+  \geoLabel{Q}{$Q$}\geoLabel{Q'}{$Q'$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoMirrors}
+\begin{NewMacroBox}{geoMirrors}{\oarg{at=\meta{P}}\marg{A}\marg{B}\marg{C}\marg{D}\marg{g}}
+\de{Zerlegt eine Drehung, Verschiebung oder Grenzdrehung in zwei Spiegelungen: erst an
+$AB$, dann an $CD$ (Fernpunkte der Spiegelachsen). Die erste Achse geht durch $P$. Die
+Achsen schneiden sich im Drehpunkt, sind überparallel oder treffen sich im
+Fernpunkt.}
+\en{Writes a rotation, translation or limit rotation as two reflections: first in $AB$,
+then in $CD$ (ideal points of the mirrors). The first mirror passes through $P$. The
+mirrors meet in the centre, are ultraparallel or meet in the ideal point.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2.2]
+  \geoPoint{M}{-0.1,-0.2}\geoPoint{P}{0.5,-0.2}
+  \geoIsometry{g}{rotation={M}{80}}
+  \geoMirrors[at=P]{A}{B}{C}{D}{g}
+  \geoLine[blue]{A}{B}\geoLine[blue]{C}{D}
+  \geoPoint{Q}{0.4,-0.5}\geoReflect{Q1}{Q}{A}{B}\geoReflect{Q2}{Q1}{C}{D}
+  \geoCircleArc[red, ->]{M}{Q}{Q2}
+  \geoDot{M,Q,Q1,Q2}
+  \geoLabel{M}{$M$}\geoLabel{Q}{$Q$}\geoLabel{Q1}{$Q_1$}\geoLabel{Q2}{$g(Q)$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoIsometryData}
+\begin{NewMacroBox}{geoIsometryData}{\marg{n}\marg{g}}
+\de{Art und Größen einer Isometrie.}\en{Kind and data of an isometry.}
+\begin{hhgymTable}
+\ValHead
+\TAline{n-type}{---}{\de{Name der Art}\en{name of the kind}}
+\TAline{n-angle}{\de{Grad}\en{degrees}}{\de{Drehwinkel}\en{angle of rotation}}
+\TAline{n-length}{\de{Länge}\en{length}}{\de{Verschiebungslänge}\en{translation length}}
+\TAline{n-trace}{---}{\de{$|\operatorname{Spur}|$ der normierten Matrix: $<2$ Drehung, $=2$ Grenzdrehung, $>2$ Verschiebung}\en{$|\operatorname{trace}|$ of the normalised matrix: $<2$ rotation, $=2$ limit rotation, $>2$ translation}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2.1]
+  \geoPoint{A}{-0.4,-0.2}\geoPoint{B}{0.4,0.1}
+  \geoIsometry{r}{rotation={A}{180}}\geoIsometry{s}{rotation={B}{180}}
+  \geoIsometry{t}{compose={s,r}}
+  \geoFixed[red]{t}\geoDot{A,B}\geoLabel{A}{$A$}\geoLabel{B}{$B$}
+  \geoIsometryData{t}{t}\geoDistance{ab}{A}{B}
+  \geoTikz{\node[align=center] at (0,-2.6) {$s\circ r$: \geoValue{t-type}\\
+    $\geoValue{t-length}=2\cdot AB=2\cdot\geoValue{ab}$};}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{hyp orbit}{line width=0.5pt}{\de{Bahnkurve}\en{orbit curve}}
+\hhgymStyle{dot}{hyp orbit dot}{minimum size=3.2pt}{\de{Punkte der Bahn}\en{points of the orbit}}
+\hhgymStyle{line}{hyp flow}{gray!70, line width=0.35pt}{\de{Flusslinien der Isometrie}\en{flow lines of the isometry}}
+\hhgymStyle{line}{hyp fixed}{line width=0.9pt}{\de{Achse der Isometrie}\en{axis of the isometry}}
+\hhgymStyle{dot}{hyp fixed dot}{draw, fill=white, minimum size=4pt}{\de{Fixpunkte}\en{fixed points}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{hyp fixed/.append style={draw=red, very thick},
+  hyp fixed dot/.append style={fill=orange}}
+\begin{hyperbolicscene}[radius=2.3]
+  \geoPoint{A}{-0.4,-0.2}\geoPoint{B}{0.4,0.1}
+  \geoIsometry{g}{glide={A}{B}{0.8}}
+  \geoPoint{P}{-0.2,0}\geoPoint{Q}{-0.05,0.35}\geoPoint{R}{0.1,0.1}
+  \foreach \k in {-2,...,2}
+    {\geoTransform[power=\k]{g}{\geoTriangle[fill=orange!40]{P}{Q}{R}}}
+  \geoFixed[blue]{g}
+  \geoApply{P',Q'}{P,Q}{g}
+  \geoLabel{Q}{$Q$}\geoLabel{Q'}{$Q'$}
+\end{hyperbolicscene}}
+\end{tkzexample}

@@ -1,0 +1,89 @@
+% hhgym-solids, Bibliothek / library textures
+\hhgymLibrarySection{textures}{\de{Text und Bilder auf Flächen}\en{text and images on surfaces}}\label{sec:textures}
+\hhgymMacroSection{solidWrap}
+\begin{NewMacroBox}{solidWrap}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}\marg{\de{Inhalt}\en{content}}}
+\de{Legt Text, Formeln, Ti\emph{k}Z-Bilder oder \cs{includegraphics} auf eine
+gekrümmte Fläche. Verdeckte Teile verschwinden richtig. Ort und Größe
+stehen in Flächenkoordinaten (Abschnitt~\ref{sec:surfaces}).}
+\en{Puts text, formulas, Ti\emph{k}Z pictures or \cs{includegraphics} on a
+curved surface. Hidden parts vanish correctly. Position and size are given
+in surface coordinates (section~\ref{sec:surfaces}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Z}{\de{Name eines runden Körpers (nicht geschnitten oder verknüpft)}\en{name of a round solid (not cut or combined)}}
+\TAline{\de{Inhalt}\en{content}}{TEXT}{\de{Text oder Bild, oder ein Name aus \cs{solidSaveImage}}\en{text or image, or a name from \cs{solidSaveImage}}}
+\midrule
+\OptHead
+\TOline{at}{\{-60, \de{Mitte}\en{middle}\}}{\de{Mitte des Bildes in $(u,v)$}\en{centre of the image in $(u,v)$}}
+\TOline{width}{1.5}{\de{Breite auf der Fläche; die Höhe folgt aus dem Seitenverhältnis}\en{width on the surface; the height follows from the aspect ratio}}
+\TOline{u range, v range}{---}{\de{statt dessen genaue Bereiche}\en{exact ranges instead}}
+\TOline{repeat, repeat step}{1, ---}{\de{rundum wiederholen; Abstand in $u$}\en{repeat around the surface; spacing in $u$}}
+\TOline{shaded}{false}{\de{Bild mit der Fläche schattieren}\en{shade the image with the surface}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=Z, r=1, h=2.4, fill=red!30]{cylinder}
+  \solidWrap[width=1.8]{Z}{\sffamily\bfseries Suppe}
+\end{solidscene}\quad
+\begin{solidscene}
+  \solid[name=K, r=1.4, fill=yellow!40, edges=false]{sphere}
+  \solidWrap[at={-60,15}, width=2.2]{K}{$e^{i\pi}+1=0$}
+\end{solidscene}\quad
+\begin{solidscene}
+  \solid[name=T, fill=orange!40, edges=false]{torus}
+  \solidWrap[repeat=3, width=2.6, at={-60,60}]{T}{\sffamily TORUS}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidFaceImage}
+\begin{NewMacroBox}{solidFaceImage}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}\marg{\de{Flächen}\en{faces}}\marg{\de{Inhalt}\en{content}}}
+\de{Legt einen Inhalt auf ebene Flächen eines Polyeders. Die Flächennummern
+zeigt \texttt{numbers=faces}.}
+\en{Puts a content on plane faces of a polyhedron. The face numbers are shown
+by \texttt{numbers=faces}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Flächen}\en{faces}}{\{2,3\}}{\de{eine oder mehrere Nummern}\en{one or several numbers}}
+\TAline{\de{Inhalt}\en{content}}{\$\cs{sum}\$}{\de{Text oder Bild}\en{text or image}}
+\midrule
+\OptHead
+\TOline{fit}{contain}{\de{\texttt{contain} (ganz sichtbar), \texttt{cover} (füllt die Fläche, Rand abgeschnitten), \texttt{stretch} (verzerrt)}\en{\texttt{contain} (fully visible), \texttt{cover} (fills the face, border cut off), \texttt{stretch} (distorted)}}
+\TOline{scale}{0.8 / 1}{\de{Größe (0.8 bei \texttt{contain})}\en{size (0.8 with \texttt{contain})}}
+\TOline{rotate}{0}{\de{Drehung in der Fläche (Grad)}\en{rotation within the face (degrees)}}
+\TOline{shaded}{false}{\de{Bild schattieren}\en{shade the image}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=W, a=2.4, fill=yellow!40]{cube}
+  \solidFaceImage{W}{3}{\Huge$\sum$}
+  \solidFaceImage[fit=stretch]{W}{4}{%
+    \tikz\draw[red, thick] (0,0) grid (3,3) (1.5,1.5) circle (1.4);}
+  \solidFaceImage[rotate=20]{W}{2}{\sffamily TOP}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidSaveImage}
+\begin{NewMacroBox}{solidSaveImage}{\marg{Name}\marg{\de{Inhalt}\en{content}}}
+\de{Speichert einen Inhalt unter einem Namen, um ihn mehrfach oder in vielen
+Szenen zu benutzen; er wird nur einmal in die PDF-Datei geschrieben.}
+\en{Saves a content under a name to use it several times or in many scenes;
+it is written to the PDF file only once.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{pi}{\de{Name des Bildes}\en{name of the image}}
+\TAline{\de{Inhalt}\en{content}}{\$\cs{pi}\$}{\de{Text oder Bild}\en{text or image}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\solidSaveImage{pi}{\color{red!70!black}$\pi$}
+\begin{solidscene}
+  \solid[name=O, a=2.4]{octahedron}
+  \solidFaceImage[scale=0.5]{O}{1,2,3,4,5,6,7,8}{pi}
+  \solid[name=K, r=1, at={4,0,0}, fill=white, edges=false]{sphere}
+  \solidWrap[width=0.8, repeat=6, at={0,0}]{K}{pi}
+\end{solidscene}
+\end{tkzexample}
+
+%----------------------------------------------------------------------

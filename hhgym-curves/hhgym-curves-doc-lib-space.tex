@@ -1,0 +1,175 @@
+% hhgym-curves, Bibliothek / library space
+\hhgymLibrarySection{space}{\de{Raumkurven}\en{space curves}}\label{sec:space}
+\hhgymEnvSection{spacecurvescene}
+\begin{NewEnvBox}{spacecurvescene}{\oarg{\de{Optionen}\en{options}}}
+\de{Stellt die räumlichen Achsen ein. Innerhalb der Umgebung sind auch
+gewöhnliche Ti\emph{k}Z-Koordinaten \texttt{(x,y,z)} räumlich.
+\cs{drawcurve}, \cs{curvePoint}, \cs{curveTangent}, \cs{curveNormal},
+\cs{curveOsculating} und \cs{curveValue} arbeiten auch mit Raumkurven.}
+\en{Sets up the spatial axes. Inside the environment, ordinary Ti\emph{k}Z
+coordinates \texttt{(x,y,z)} are spatial as well. \cs{drawcurve},
+\cs{curvePoint}, \cs{curveTangent}, \cs{curveNormal}, \cs{curveOsculating} and
+\cs{curveValue} also work with space curves.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{view}{\{30\}\{25\}}{\de{Azimut und Höhe in Grad}\en{azimuth and elevation in degrees}}
+\TOenvline{scale}{1}{\de{Maßstab}\en{scale}}
+\TOenvline{\dots}{---}{\de{weitere Optionen gehen an den \texttt{scope}}\en{further options are passed to the \texttt{scope}}}
+\end{hhgymTable}
+\end{NewEnvBox}
+
+\subsection{\cs{curveAxes}, \cs{curveProjection}}
+\begin{NewMacroBox}{curveAxes}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Koordinatenachsen.}\en{Draws coordinate axes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{length}{2}{\de{Länge oder Liste \texttt{\{3,3,2\}}}\en{length or list \texttt{\{3,3,2\}}}}
+\TOline{labels}{$x,y,z$}{\de{eigene Liste oder \texttt{false}}\en{your own list or \texttt{false}}}
+\TOline{origin}{(0,0,0)}{\de{Ursprung}\en{origin}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{NewMacroBox}{curveProjection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Raumkurve}\en{space curve}}}
+\de{Zeichnet die senkrechte Projektion auf eine Koordinatenebene.}
+\en{Draws the orthogonal projection onto a coordinate plane.}
+\begin{hhgymTable}
+\OptHead
+\TOline{plane}{xy}{\de{\texttt{xy}, \texttt{xz} oder \texttt{yz}}\en{\texttt{xy}, \texttt{xz} or \texttt{yz}}}
+\TOline{offset}{0}{\de{Lage der Ebene auf der dritten Achse}\en{position of the plane on the third axis}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{spacecurvescene}[view={55}{25}, scale=0.9]
+    \curvedef{V}{viviani}
+    \curveAxes[length=2.8]
+    \curveProjection[offset=-2.4]{V}
+    \curveProjection[plane=yz, offset=-2.4, orange]{V}
+    \drawcurve[very thick, halo]{V}
+  \end{spacecurvescene}
+  \begin{scope}[xshift=7.5cm]
+    \begin{spacecurvescene}[view={0}{75}, scale=0.9]
+      \drawcurve[halo=0.15, line width=2pt]{torus knot, p=2, q=5}
+    \end{spacecurvescene}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Die Option \texttt{halo} von \cs{drawcurve} unterbricht an jeder Kreuzung
+den hinteren Zug; der Wert ist die halbe Lücke.}
+\en{The option \texttt{halo} of \cs{drawcurve} interrupts the rear strand at
+every crossing; its value is half the gap.}
+
+\subsection{\cs{curveFrame}, \cs{curvePlane}}
+\begin{NewMacroBox}{curveFrame}{\oarg{\de{Optionen}\en{options}}\marg{\de{Raumkurve}\en{space curve}}\marg{\de{Stellen}\en{places}}}
+\de{Zeichnet das begleitende Dreibein aus Tangenten-, Hauptnormalen- und
+Binormalenvektor (Frenet-Rahmen).}
+\en{Draws the moving trihedron of tangent, principal normal and binormal vector
+(Frenet frame).}
+\begin{hhgymTable}
+\OptHead
+\TOline{length}{1}{\de{Länge der Vektoren}\en{length of the vectors}}
+\TOline{vectors}{TNB}{\de{Auswahl, z.\,B. \texttt{TN}}\en{selection, e.g. \texttt{TN}}}
+\TOline{labels}{---}{\de{Vektoren beschriften}\en{label the vectors}}
+\TOline{point, name}{true, ---}{\de{Punkt zeichnen, benennen}\en{draw the point, name it}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{NewMacroBox}{curvePlane}{\oarg{\de{Optionen}\en{options}}\marg{\de{Raumkurve}\en{space curve}}\marg{\de{Stellen}\en{places}}}
+\de{Zeichnet eine Ebene des Dreibeins als Quadrat.}
+\en{Draws a plane of the trihedron as a square.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{osculating}{\de{\texttt{osculating} (Schmiegebene), \texttt{normal} (Normalebene), \texttt{rectifying} (Streckebene)}\en{\texttt{osculating}, \texttt{normal} or \texttt{rectifying} plane}}
+\TOline{size}{1}{\de{halbe Seitenlänge}\en{half the side length}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{H}{helix, r=1.6, h=1.4, turns=2}
+  \begin{spacecurvescene}[view={40}{28}]
+    \curvePlane[size=1.3]{H}{420}
+    \curveOsculating[center]{H}{420}
+    \drawcurve[very thick]{H}
+    \curveFrame[labels, length=1.2]{H}{420}
+  \end{spacecurvescene}
+  \node[right, align=left] at (3.2,1.4)
+    {$\kappa=\curveValue{H}{curvature at 420}$\\
+     $\tau=\curveValue{H}{torsion at 420}$\\
+     $L=\curveValue{H}{length}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\cs{curveSurface}, \cs{curveTube}}
+\begin{NewMacroBox}{curveSurface}{\oarg{\de{Optionen}\en{options}}\marg{\de{Raumkurve}\en{space curve}}}
+\de{Zeichnet eine Regelfläche längs der Kurve, schattiert und nach der Tiefe
+sortiert.}
+\en{Draws a ruled surface along the curve, shaded and sorted by depth.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{tangent}{\de{\texttt{tangent}, \texttt{normal}, \texttt{binormal} (Gerade in dieser Richtung) oder \texttt{cone} (zum Punkt \texttt{point})}\en{\texttt{tangent}, \texttt{normal}, \texttt{binormal} (line in this direction) or \texttt{cone} (to the point \texttt{point})}}
+\TOline{from, to}{0, 1.5}{\de{Abschnitt der Geraden}\en{section of the line}}
+\TOline{color}{\de{gelb}\en{yellow}}{\de{Farbe}\en{colour}}
+\TOline{n, m}{72, 6}{\de{Netz längs und quer}\en{mesh along and across}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{NewMacroBox}{curveTube}{\oarg{\de{Optionen}\en{options}}\marg{\de{Raumkurve}\en{space curve}}}
+\de{Zeichnet einen Schlauch um die Kurve.}\en{Draws a tube around the curve.}
+\begin{hhgymTable}
+\OptHead
+\TOline{radius}{0.2}{\de{Radius}\en{radius}}
+\TOline{color}{curvecolor}{\de{Farbe}\en{colour}}
+\TOline{n, m}{140, 14}{\de{Netz längs und quer}\en{mesh along and across}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{spacecurvescene}[view={30}{35}]
+    \curveSurface[to=1.8]{helix, r=1, h=1.6, turns=1}
+    \drawcurve[very thick]{helix, r=1, h=1.6, turns=1}
+  \end{spacecurvescene}
+  \begin{scope}[xshift=6.5cm, yshift=0.6cm]
+    \begin{spacecurvescene}[view={0}{60}, scale=0.8]
+      \curveTube[radius=0.28, color=orange!90!red]{torus knot}
+    \end{spacecurvescene}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Raumkurven im Katalog}\en{Space curves in the catalogue}}
+\curveCatalog[space]\allnames
+\def\docpic#1{\begin{tikzpicture}[scale=0.55, baseline=(current bounding box.center)]
+  \path[use as bounding box] (-3,-2.2) rectangle (3,2.8);
+  \begin{spacecurvescene}[view={40}{30}, scale=0.95]\drawcurve[thick, halo]{#1}\end{spacecurvescene}
+  \end{tikzpicture}}
+\begingroup\hhgymset{language=\de{de}\en{en}}%
+\makeatletter\@for\n:=\allnames\do{\expandafter\docCurve\expandafter{\n}}\makeatother
+\endgroup
+
+% Unterricht, Zusammenspiel, Hintergrund, Vergleich, Titelbild (deutsch und englisch)
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{curve tangent vector}{draw=orange!90!black, thick, -\{Stealth[length=5pt]\}}{\de{Tangentenvektor}\en{tangent vector}}
+\hhgymStyle{line}{curve normal vector}{draw=green!50!black, thick, -\{Stealth[length=5pt]\}}{\de{Hauptnormalenvektor}\en{principal normal vector}}
+\hhgymStyle{line}{curve binormal vector}{draw=violet!80!black, thick, -\{Stealth[length=5pt]\}}{\de{Binormalenvektor}\en{binormal vector}}
+\hhgymStyle{area}{curve plane}{draw=black!50, fill=black!20, fill opacity=0.4, line width=0.3pt}{\de{Ebenen des Dreibeins}\en{planes of the frame}}
+\hhgymStyle{area}{curve surface}{fill opacity=0.85, line width=0.2pt}{\de{Flächen und Röhren}\en{surfaces and tubes}}
+\hhgymStyle{line}{curve shadow}{draw=black!45, semithick, line join=round}{\de{Projektionen auf die Koordinatenebenen}\en{projections onto the coordinate planes}}
+\hhgymStyle{line}{curve axes}{draw=black!70, -\{Stealth[length=5pt]\}}{\de{räumliche Achsen}\en{axes in space}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{curve plane/.append style={fill=orange!50},
+  curve tangent vector/.append style={draw=red, very thick}}
+\begin{tikzpicture}
+  \curvedef{H}{helix, r=1.6, h=1.4, turns=2}
+  \begin{spacecurvescene}[view={40}{28}]
+    \curvePlane[size=1.3]{H}{420}
+    \curveOsculating[center]{H}{420}
+    \drawcurve[very thick]{H}
+    \curveFrame[labels, length=1.2]{H}{420}
+  \end{spacecurvescene}
+  \node[right, align=left] at (3.2,1.4)
+    {$\kappa=\curveValue{H}{curvature at 420}$\\
+     $\tau=\curveValue{H}{torsion at 420}$\\
+     $L=\curveValue{H}{length}$};
+\end{tikzpicture}}
+\end{tkzexample}

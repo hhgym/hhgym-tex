@@ -1,49 +1,59 @@
-# hhgym-doc – einheitliche Dokumentation für alle Pakete der Sammlung hhgym-tex
+# hhgym-doc
 
-Klasse tkz-doc, Grundfarbe hhgym-blau RGB(20,120,160), gemeinsame Titelseite.
-Jedes Paket liefert nur sein eigenes Titelbild (mit dem Paket selbst gezeichnet).
+**Einheitliche Dokumentation für alle Pakete der Sammlung hhgym-tex**
+
+Klasse `tkz-doc`, Grundfarbe hhgymblau RGB (20, 120, 160), gemeinsame Titelseite,
+Vorseite, Tabellen und Verzeichnisse. Version und Datum liest die Dokumentation aus
+der Zeile `\ProvidesPackage` des Pakets; sie stehen nur dort.
+
+## Gerüst einer Dokumentation
 
 ```latex
 \documentclass{tkz-doc}
 \usepackage[ngerman]{babel}
 \usepackage{hhgym-doc}
-\usepackage{<paket>}
+\usepackage[<alle Bibliotheken>]{hhgym-xyz}
 \usepackage{hyperref}
-\hhgymDocSetup{name=<paket>, version=<x.y>, date=<Datum>,
-  subtitle={<Untertitel>}, engine={lualatex oder pdflatex -shell-escape}}
-\hhgymTitleImage{<Zeichnung, die zeigt, was das Paket kann>}
+\hhgymDocSetup{name=hhgym-xyz, language=de, subtitle={<ein Satz>}}
+\hhgymTitleImage{\input{hhgym-xyz-doc-titlepic}}
 \begin{document}
 \hhgymTitlePage
-\tableofcontents
-...
+\input{hhgym-xyz-doc-body}
+\end{document}
 ```
 
-Beispiele: tkzexample (Bild + Code), tkzltxexample (nur Code, z. B. für Text).
-Befehle/Umgebungen: NewMacroBox, NewEnvBox aus tkz-doc.
-Weitere Schlüssel: author=..., collection=... (Vorgabe „hhgym-tex“), license=...
+`hhgym-xyz-doc-en.tex` unterscheidet sich nur in babel, `language=en` und dem
+Untertitel. Den gemeinsamen Text schreibt man mit `\de{…}` und `\en{…}`; Beispiele,
+die sich unterscheiden, mit `\ifhhgymen … \else … \fi` um die ganze Umgebung.
 
-## Befehlskästen (tkz-doc)
-Jeder Befehl bekommt einen eigenen Abschnitt und einen `NewMacroBox`
-(Umgebungen: `NewEnvBox`), darin Argumente und Optionen:
+| Datei | Inhalt |
+|---|---|
+| `…-doc-titlepic.tex` | das eine Titelbild |
+| `…-doc-body.tex` | Reihenfolge der Teile, Versionsgeschichte |
+| `…-doc-preface.tex` | Vorseite: `\hhgymPreface[origin={…}, sources={…}]{…}` |
+| `…-doc-core.tex` | Installation und Laden, Kern, gemeinsame Einstellungen, Stile |
+| `…-doc-libs.tex`, `…-doc-lib-<name>.tex` | Übersicht der Bibliotheken, je Bibliothek eine Datei |
+| `…-doc-back.tex` | mathematischer Hintergrund |
+| `…-doc-examples.tex` | ausgearbeitete Beispiele |
+| `…-doc-related.tex` | Zusammenspiel, verwandte Pakete, Datenquellen |
 
-```latex
-\hhgymMacroSection{geoPoint}
-\begin{NewMacroBox}{geoPoint}{\oarg{Optionen}\marg{P}\marg{Länge,Breite}}
-Beschreibung.
-\begin{hhgymTable}
-\ArgHead
-\TAline{P}{A}{Name des Punktes}
-\midrule
-\OptHead
-\TOline{frame}{world}{Bezugssystem}
-\end{hhgymTable}
-\end{NewMacroBox}
-```
-In `NewEnvBox` `\TOenvline` statt `\TOline`. Weitere Kopfzeilen: `\ValHead`,
-`\hhgymHead{..}{..}{..}`. Die Tabelle bricht zeilenweise über Seiten um.
+## Bausteine
 
-## Version 1.1 (2026-12-14)
+| Befehl | Zweck |
+|---|---|
+| `hhgymNeeds`, `\hhgymNeed{Paket}{wofür}` | Kasten „Benötigt“ |
+| `\hhgymCommon{install}`, `\hhgymCommon{settings}` | gemeinsame Texte aus `hhgym-doc-common.tex` |
+| `hhgymLibraries`, `\hhgymLibrary{Name}{Inhalt}` | Tabelle der Bibliotheken |
+| `\hhgymLibrarySection{Name}{Titel}` | Überschrift „Bibliothek Name: Titel“ |
+| `\hhgymMacroSection{Befehl}`, `NewMacroBox`, `NewEnvBox` | Abschnitt und Kasten je Befehl oder Umgebung |
+| `hhgymTable` mit `\ArgHead`, `\TAline`, `\OptHead`, `\TOline`, `\TOenvline`, `\ValHead` | Tabellen im Kasten: Name, Vorgabe, Bedeutung |
+| `hhgymStyles`, `\hhgymStyle{Art}{Stil}{Vorgabe}{Bedeutung}` | Stiltabelle mit Probe; Art ist `line`, `area`, `text`, `dot`, `fdot`, `ball`, `dark`, `darktext` oder `none` |
+| `tkzexample`, `tkzltxexample` | Beispiel mit Bild; nur Quelltext |
+| `\hhgymTitleCode`, `\hhgymIndex` | Quelltext des Titelbilds, Befehlsindex |
+| `hhgymHistory`, `\hhgymVersion{x.y}{JJJJ-MM-TT}{Text}` | Versionsgeschichte |
 
-Neuer Schlüssel `language=de|en` in `\hhgymDocSetup`: englische Tabellenköpfe
-(Argument/Example/Meaning, Option/Default) und „Environment“ für englische Dokus.
-Voreinstellung `de`, also abwärtskompatibel.
+Jeder Befehl und jede Stiltabelle bekommt mindestens ein Beispiel.
+
+## Lizenz
+
+LPPL 1.3c oder später.

@@ -1,38 +1,64 @@
-# hhgym-curves 0.1
+# hhgym-curves
 
-Ebene Kurven und Raumkurven mit TikZ. Eigenständige Neuentwicklung; einzelne
-Themen kennt man aus pst-plot, pst-func, pst-bezier und ähnlichen Paketen.
+**Kurven einmal beschreiben und dann zeichnen, untersuchen und weiterverwenden.**
 
-- Kurven angeben: explizit, parametrisch, polar, implizit, komplex, als Strecke
-  oder aus dem Katalog (45 ebene, 8 räumliche Kurven, `\curveCatalog`); eigene
-  Namen mit `\curvedef`, zeichnen mit `\drawcurve` (auch Färbung nach Krümmung).
-- Abgeleitete Kurven: Evolute, Evolvente, Parallel-, Fußpunkt- und
-  Radialkurve, Inversion, Konchoide, Kaustik (Spiegelung und Brechung),
-  Hüllkurve einer Schar.
-- Geometrie am Punkt: `\curvePoint`, `\curveDots`, `\curveTangent`,
-  `\curveNormal`, `\curveOsculating`, `\curveComb`, `\curveSpecial` (Scheitel,
-  Wendepunkte, Spitzen, …), `\curveIntersections`, `\curvePedal`,
-  `\curveUnwind`, `\curveRays`, `\curveStrings`.
-- Scharen: `\drawfamily`, `\drawlevels`, `\drawtrajectories`.
-- Werte: `\curveValue`, `\curveRawValue`, `\curveStore` (Länge, Fläche,
-  Krümmung, …).
+Eine Kurve ist für hhgym-curves mehr als eine Punktfolge. Man beschreibt sie
+als Parameterkurve, Polarkurve, Funktionsgraph, implizite Gleichung oder
+komplexen Ausdruck, oder man nimmt eine der bekannten Kurven aus dem Katalog.
+Mit dem Namen der Kurve zeichnen kurze Befehle dann Tangenten, Normalen und
+Krümmungskreise, markieren Scheitel und Wendepunkte und geben Länge, Fläche
+und Krümmung als Zahl aus.
+
+Aus einer Kurve entstehen weitere: Evolute und Evolvente, Parallel- und
+Fußpunktkurve, Kaustik und Einhüllende einer Schar. Auch diese sind wieder
+Kurven, die man benennen, zeichnen und untersuchen kann. So wird sichtbar,
+dass die helle Linie in der Kaffeetasse eine Kaustik ist und die rutschende
+Leiter eine Astroide einhüllt.
+
+Das Paket gibt glatte Bézierkurven mit wenigen Stützstellen aus. Die Bilder
+bleiben klein und lassen sich beliebig vergrößern. Bibliotheken ergänzen
+Rollkurven, Gelenkgetriebe, Bézierkurven und Raumkurven.
+
+## Dokumentation
+
+- Deutsch: [hhgym-curves-doc-de.pdf](hhgym-curves-doc-de.pdf)
+- English: [hhgym-curves-doc-en.pdf](hhgym-curves-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-curves}
+\usepackage[roulettes,linkages]{hhgym-curves}   % oder gleich mit Bibliotheken
+\usetikzcurveslibrary{space}   % oder später in der Präambel
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
+
+## Bibliotheken
 
 | Bibliothek | Inhalt |
 |---|---|
-| `roulettes` | `\drawroulette`: Kurven rollen auf Geraden und Kurven |
-| `linkages` | `\drawlinkage`: Gelenkgetriebe und ihre Koppelkurven |
-| `bezier` | `\bezierConstruction` (de Casteljau), `\bezierPolygon`, `\bezierSplit`, `\bezierElevate`, `\bezierHodograph`, `\bezierBasis` |
-| `space` | Umgebung `spacecurvescene`; `\curveFrame`, `\curvePlane`, `\curveProjection`, `\curveSurface`, `\curveTube`, `\curveAxes` |
+| `roulettes` | Rollkurven beliebiger Kurven |
+| `linkages` | Viergelenk, Koppelkurven |
+| `bezier` | Konstruktion nach de Casteljau, Basisfunktionen, Knoten |
+| `space` | Frenet-Rahmen, Krümmung und Windung, Schläuche |
 
-```latex
-\usepackage[roulettes,space]{hhgym-curves}  % oder \usetikzcurveslibrary{…}
-```
+## Benötigt
 
-Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jede Figur
-wird in `\jobname-cv<n>.tex` zwischengespeichert; danach reicht auch
-`pdflatex` ohne `-shell-escape`. Braucht `hhgym-base`.
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| amsmath | Formeln des Katalogs |
 
-Doku: `hhgym-curves-doc-de.pdf` (deutsch) und `hhgym-curves-doc-en.pdf`
-(englisch) mit gemeinsamem Inhalt in `hhgym-curves-doc-body.tex`.
+## Herkunft und Lizenz
 
+Neuentwicklung. Einzelne Themen behandeln auch pst-bezier, pst-plot, pst-func
+und pst-knot; ihr Code wurde nicht übernommen.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
 Lizenz: LPPL 1.3c oder später.

@@ -1,0 +1,531 @@
+% hhgym-astro, Bibliothek / library orbits
+\hhgymLibrarySection{orbits}{\de{Bahnen}\en{orbits}}\label{sec:orbits}
+\de{Die Bibliothek zeichnet Kepler-Bahnen (Kreis, Ellipse, Parabel,
+Hyperbel) mit Brennpunkten, Achsen und Apsiden, setzt Körper zu einem
+Zeitpunkt mit Fahrstrahl und Geschwindigkeitspfeil auf die Bahn, zeigt den
+Flächensatz, den Hohmann-Transfer, die Lagrange-Punkte mit dem
+Roche-Potential und Bahnen eines Probekörpers im Feld mehrerer Massen
+(numerisch). Dazu kommen Modelle für \cs{addastroplot}: Vis-viva-Gleichung,
+effektives Potential, Keplergleichung, Abstand, Geschwindigkeit und wahre
+Anomalie über der Zeit, Hohmann-$\Delta v$, Roche-Potential und
+Roche-Volumen. Gerechnet wird in \texttt{hhgym-base-orbits.lua}.}
+\en{The library draws Kepler orbits (circle, ellipse, parabola, hyperbola)
+with foci, axes and apsides, places bodies on the orbit at a given time with
+radius vector and velocity arrow, shows the area law, the Hohmann transfer,
+the Lagrange points with the Roche potential and orbits of a test particle
+in the field of several masses (numerically). On top come models for
+\cs{addastroplot}: vis-viva equation, effective potential, Kepler's
+equation, distance, speed and true anomaly over time, Hohmann $\Delta v$,
+Roche potential and Roche lobe. The computations are in
+\texttt{hhgym-base-orbits.lua}.}
+
+\begin{tkzltxexample}[]
+\usepackage[orbits]{hhgym-astro}
+% \de{oder}\en{or} \usetikzastrolibrary{orbits}
+\end{tkzltxexample}
+
+\de{Alle Zeichenbefehle stehen in einer \texttt{tikzpicture}. Der Maßstab
+ist \texttt{unit} (Ti\emph{k}Z-Einheiten je Längeneinheit, Vorgabe 1) mit
+\texttt{length unit} (Vorgabe \texttt{au}); unbekannte Optionen sind
+Ti\emph{k}Z-Optionen. Die Sonne bzw. der Zentralkörper steht im Ursprung.}
+\en{All drawing commands are used inside a \texttt{tikzpicture}. The scale
+is \texttt{unit} (Ti\emph{k}Z units per length unit, default 1) with
+\texttt{length unit} (default \texttt{au}); unknown options are Ti\emph{k}Z
+options. The Sun or central body is at the origin.}
+
+%----------------------------------------------------------------------
+\subsection{\de{Kepler-Bahnen}\en{Kepler orbits}}
+\hhgymMacroSection[subsubsection]{astroorbitdef}
+\begin{NewMacroBox}{astroorbitdef}{\marg{Name}\marg{\de{Angaben}\en{specification}}}
+\de{Legt eine Bahn fest. Entweder durch die Form (\texttt{a} und
+\texttt{e}, \texttt{rp} und \texttt{e}, \texttt{rp} und \texttt{ra} oder
+\texttt{p} und \texttt{e}) oder durch einen Startpunkt (\texttt{r},
+\texttt{v}, \texttt{gamma}).}
+\en{Defines an orbit. Either by its shape (\texttt{a} and \texttt{e},
+\texttt{rp} and \texttt{e}, \texttt{rp} and \texttt{ra} or \texttt{p} and
+\texttt{e}) or by a starting point (\texttt{r}, \texttt{v},
+\texttt{gamma}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, e}{---, 0}{\de{große Halbachse, Exzentrizität ($e = 1$ Parabel, $e > 1$ Hyperbel)}\en{semi-major axis, eccentricity ($e = 1$ parabola, $e > 1$ hyperbola)}}
+\TOline{rp, ra, p}{---}{\de{Perizentrum-, Apozentrumsabstand, Halbparameter}\en{pericentre and apocentre distance, semi-latus rectum}}
+\TOline{r, v, gamma}{---}{\de{Abstand, Geschwindigkeit und Bahnwinkel (gegen die Senkrechte zum Fahrstrahl, Grad) am Startpunkt auf der $x$-Achse}\en{distance, speed and flight path angle (against the normal of the radius vector, degrees) at the starting point on the $x$ axis}}
+\TOline{mass}{1 Msun}{\de{Zentralmasse}\en{central mass}}
+\TOline{omega}{0}{\de{Drehung der Apsidenlinie in Grad}\en{rotation of the line of apsides in degrees}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{astroorbit}
+\begin{NewMacroBox}{astroorbit}{\oarg{\de{Optionen}\en{options}}\marg{Name}}
+\de{Zeichnet die Bahn (Stil \texttt{astro orbit}) und legt die Koordinaten
+\texttt{(\meta{Name}-F)} (Brennpunkt), \texttt{-F2}, \texttt{-C}
+(Mittelpunkt), \texttt{-P} (Perizentrum), \texttt{-A} (Apozentrum) und
+\texttt{-B} (Nebenscheitel) an.}
+\en{Draws the orbit (style \texttt{astro orbit}) and defines the coordinates
+\texttt{(\meta{name}-F)} (focus), \texttt{-F2}, \texttt{-C} (centre),
+\texttt{-P} (pericentre), \texttt{-A} (apocentre) and \texttt{-B} (end of
+minor axis).}
+\begin{hhgymTable}
+\OptHead
+\TOline{unit, length unit}{1, au}{\de{Maßstab}\en{scale}}
+\TOline{focus, focus size}{true, 2pt}{\de{Zentralkörper im Brennpunkt}\en{central body at the focus}}
+\TOline{axes}{false}{\de{große und kleine Achse}\en{major and minor axis}}
+\TOline{semi axes}{false}{\de{Halbachsen $a$, $b$ beschriftet}\en{semi-axes $a$, $b$ labelled}}
+\TOline{apsides}{false}{\de{Perizentrum P und Apozentrum A}\en{pericentre P and apocentre A}}
+\TOline{center, second focus}{false}{\de{Mittelpunkt und zweiter Brennpunkt}\en{centre and second focus}}
+\TOline{asymptotes}{false}{\de{Asymptoten der Hyperbel}\en{asymptotes of the hyperbola}}
+\TOline{r max, nu max}{6 rp, ---}{\de{Ausdehnung offener Bahnen; bei Ellipsen mit größerem Apozentrum wird nur der Bogen bis \texttt{r max} gezeichnet}\en{extent of open orbits; for ellipses with a larger apocentre only the arc up to \texttt{r max} is drawn}}
+\TOline{name, samples}{Name, 200}{\de{Name der Koordinaten, Punkte}\en{name of the coordinates, points}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroorbitdef{ell}{a=1.5 au, e=0.6, omega=15}
+\astroorbitdef{par}{rp=0.6 au, e=1}
+\astroorbitdef{hyp}{rp=0.6 au, e=1.6}
+\begin{tikzpicture}
+  \astroorbit[unit=2, axes, semi axes, apsides, center, second focus]{ell}
+  \astroorbit[unit=2, green!50!black, r max=2.5 au]{par}
+  \astroorbit[unit=2, red!70!black, r max=2.5 au]{hyp}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Bahnformen aus dem Startpunkt: Ein Körper in \SI{1}{au} Abstand mit
+verschiedenen Geschwindigkeiten senkrecht zum Fahrstrahl (Kreisbahn bei
+\SI{29.8}{km/s}, Fluchtgeschwindigkeit \SI{42.1}{km/s}):}
+\en{Orbit shapes from the starting point: a body at \SI{1}{au} with
+different speeds perpendicular to the radius vector (circular orbit at
+\SI{29.8}{km/s}, escape speed \SI{42.1}{km/s}):}
+\begin{tkzexample}[]
+\astroorbitdef{v20}{r=1 au, v=20 km/s}
+\astroorbitdef{v25}{r=1 au, v=25 km/s}
+\astroorbitdef{v30}{r=1 au, v=29.78 km/s}
+\astroorbitdef{v36}{r=1 au, v=36 km/s}
+\astroorbitdef{v42}{r=1 au, v=42.12 km/s}
+\astroorbitdef{v48}{r=1 au, v=48 km/s}
+\begin{tikzpicture}
+  \foreach \n/\c in {v20/blue, v25/cyan!70!black, v30/black,
+      v36/orange, v42/green!50!black, v48/red} {
+    \edef\x{\noexpand\astroorbit[unit=1.3, \c, r max=4 au,
+      focus=false]{\n}}\x
+  }
+  \fill[astro orbit focus] (0,0) circle[radius=2pt];
+  \fill (1.3,0) circle[radius=1.5pt] node[right] {$r_0$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{astroorbitpoint}
+\begin{NewMacroBox}{astroorbitpoint}{\oarg{\de{Optionen}\en{options}}\marg{Name}}
+\de{Setzt einen Körper an seinen Ort auf der Bahn und legt die Koordinate
+\texttt{(\meta{Name}-X)} an (oder mit \texttt{name=}).}
+\en{Places a body at its position on the orbit and defines the coordinate
+\texttt{(\meta{name}-X)} (or with \texttt{name=}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{t}{---}{\de{Zeit seit dem Perizentrum, z.\,B.\ \texttt{100 d}}\en{time since pericentre, e.\,g.\ \texttt{100 d}}}
+\TOline{phase}{---}{\de{Bruchteil der Umlaufzeit}\en{fraction of the period}}
+\TOline{nu, M, E}{0}{\de{wahre, mittlere, exzentrische Anomalie in Grad}\en{true, mean, eccentric anomaly in degrees}}
+\TOline{radius}{false}{\de{Fahrstrahl (Stil \texttt{astro radius vector})}\en{radius vector (style \texttt{astro radius vector})}}
+\TOline{velocity, velocity scale}{false, 0.05}{\de{Geschwindigkeitspfeil, Länge je km/s}\en{velocity arrow, length per km/s}}
+\TOline{components}{false}{\de{zusätzlich radiale und tangentiale Komponente}\en{radial and tangential component as well}}
+\TOline{label, label pos, mark, name}{---}{\de{Beschriftung, Punkt, Name}\en{label, dot, name}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroorbitdef{k}{a=1.2 au, e=0.55}
+\begin{tikzpicture}
+  \astroorbit[unit=2.5, apsides]{k}
+  \foreach \p in {0,0.1,...,0.9} {
+    \edef\x{\noexpand\astroorbitpoint[unit=2.5, phase=\p, velocity,
+      velocity scale=0.025]{k}}\x
+  }
+  \astroorbitpoint[unit=2.5, phase=0.15, radius, velocity, components,
+    velocity scale=0.025, label=$\vec v$, label pos=above right]{k}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Optionen und Namen werden unverändert an Lua weitergegeben, Makros
+darin also nicht aufgelöst. In einer \cs{foreach}-Schleife baut man den
+Befehl darum mit \cs{edef} zusammen: \texttt{\textbackslash edef\textbackslash x\{\textbackslash noexpand\textbackslash astroorbitpoint[phase=\textbackslash p]\{k\}\}\textbackslash x}.
+So geht es bei allen Befehlen der Bibliothek.}
+\en{Options and names are passed to Lua unchanged, so macros in them are
+not expanded. Inside a \cs{foreach} loop, build the command with
+\cs{edef}: \texttt{\textbackslash edef\textbackslash x\{\textbackslash noexpand\textbackslash astroorbitpoint[phase=\textbackslash p]\{k\}\}\textbackslash x}.
+This works for all commands of the library.}
+
+%----------------------------------------------------------------------
+\subsection{\de{Flächensatz}\en{Area law}}
+\hhgymMacroSection[subsubsection]{astroorbitsectors}
+\begin{NewMacroBox}{astroorbitsectors}{\oarg{\de{Optionen}\en{options}}\marg{Name}}
+\de{Teilt die Umlaufzeit in \texttt{n} (8) gleiche Abschnitte und füllt
+jeden \texttt{every}-ten (2) Sektor (Stil \texttt{astro sector}); die
+Punkte markieren gleiche Zeitabstände. Option \texttt{start}: Beginn als
+Bruchteil der Periode.}
+\en{Divides the period into \texttt{n} (8) equal parts and fills every
+\texttt{every}-th (2) sector (style \texttt{astro sector}); the dots mark
+equal time steps. Option \texttt{start}: beginning as a fraction of the
+period.}
+\end{NewMacroBox}
+\hhgymMacroSection[subsubsection]{astroorbitarea}
+\begin{NewMacroBox}{astroorbitarea}{\oarg{\de{Optionen}\en{options}}\marg{Name}}
+\de{Füllt den Sektor zwischen \texttt{from} und \texttt{to} (Bruchteile der
+Periode oder \texttt{\{t=..\}}, \texttt{\{nu=..\}}), mit \texttt{label}.}
+\en{Fills the sector between \texttt{from} and \texttt{to} (fractions of the
+period or \texttt{\{t=..\}}, \texttt{\{nu=..\}}), with \texttt{label}.}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroorbitdef{c}{a=1 au, e=0.7}
+\begin{tikzpicture}
+  \astroorbitsectors[unit=2.6, n=12]{c}
+  \astroorbitarea[unit=2.6, from=0.45, to=0.55, label=$A$,
+    fill=red!25, draw=red!70]{c}
+  \astroorbitarea[unit=2.6, from=-0.05, to=0.05, label=$A$,
+    fill=red!25, draw=red!70]{c}
+  \astroorbit[unit=2.6, apsides]{c}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Werte}\en{Values}}
+\hhgymMacroSection[subsubsection]{astroOrbitValue}
+\begin{NewMacroBox}{astroOrbitValue}{\oarg{unit=..}\marg{Name}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt eine Größe der Bahn mit Einheit; \cs{astroOrbitRawValue} gibt
+die Zahl. \texttt{r at \meta{Ort}}, \texttt{v at \meta{Ort}}, \texttt{nu at
+\meta{Ort}}, \texttt{t at \meta{Ort}} mit einer Ortsangabe wie bei
+\cs{astroorbitpoint}, z.\,B.\ \texttt{v at phase=0.25}.}
+\en{Writes a quantity of the orbit with unit; \cs{astroOrbitRawValue} gives
+the number. \texttt{r at \meta{position}}, \texttt{v at \meta{position}},
+\texttt{nu at \meta{position}}, \texttt{t at \meta{position}} with a
+position as for \cs{astroorbitpoint}, e.\,g.\ \texttt{v at phase=0.25}.}
+\begin{hhgymTable}
+\ValHead
+\TAline{a, b, p, rp, ra}{au}{\de{Halbachsen, Halbparameter, Apsidenabstände}\en{semi-axes, semi-latus rectum, apsidal distances}}
+\TAline{e, kind}{}{\de{Exzentrizität, Bahnform}\en{eccentricity, kind of orbit}}
+\TAline{period, n}{d, deg/d}{\de{Umlaufzeit, mittlere Bewegung}\en{period, mean motion}}
+\TAline{vp, va, vinf}{km/s}{\de{Geschwindigkeit im Peri-, Apozentrum, im Unendlichen}\en{speed at peri-, apocentre, at infinity}}
+\TAline{energy, h}{km$^2$/s$^2$, km$^2$/s}{\de{spezifische Energie und spezifischer Drehimpuls}\en{specific energy and specific angular momentum}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\astroorbitdef{mars}{a=1.5237 au, e=0.0934}
+Mars: $T = \astroOrbitValue{mars}{period}
+  = \astroOrbitValue[unit=yr]{mars}{period}$,
+$v_\mathrm{P} = \astroOrbitValue{mars}{vp}$,
+$v_\mathrm{A} = \astroOrbitValue{mars}{va}$,
+$r(t = \SI{100}{d}) = \astroOrbitValue{mars}{r at t=100 d}$.
+\end{tkzltxexample}
+\astroorbitdef{mars}{a=1.5237 au, e=0.0934}
+\begin{center}\begin{minipage}{\linewidth}
+Mars: $T = \astroOrbitValue{mars}{period}
+  = \astroOrbitValue[unit=yr]{mars}{period}$,
+$v_\mathrm{P} = \astroOrbitValue{mars}{vp}$,
+$v_\mathrm{A} = \astroOrbitValue{mars}{va}$,
+$r(t = \SI{100}{d}) = \astroOrbitValue{mars}{r at t=100 d}$.
+\end{minipage}\end{center}
+
+%----------------------------------------------------------------------
+\subsection{\de{Modelle}\en{Models}}
+\newcommand\orbrow[1]{\texttt{#1} & \astroModelInfo[name]{#1} & \astroModelInfo[formula]{#1} & \astroModelInfo[kind]{#1}\\}
+\begin{center}\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.9cm}>{$}l<{$}>{\raggedright\arraybackslash}p{1.8cm}@{}}
+\toprule
+\de{Modell}\en{model} & \de{Bedeutung}\en{meaning} & \multicolumn{1}{l}{\de{Formel}\en{formula}} & \de{Art}\en{type}\\
+\midrule\endhead
+\orbrow{vis-viva}\orbrow{effective-potential}\orbrow{centrifugal-potential}
+\orbrow{orbit-energy}\orbrow{kepler-equation}\orbrow{true-anomaly}
+\orbrow{orbit-radius}\orbrow{orbit-speed}\orbrow{hohmann-dv}\orbrow{hohmann-time}
+\orbrow{roche-potential}\orbrow{roche-lobe}
+\bottomrule
+\end{longtable}
+\end{center}
+\de{Parameter: \texttt{mass} (\SI{1}{M_\odot}), \texttt{a}
+(\SI{1}{au}), \texttt{e} (0,5), \texttt{r1} (\SI{1}{au}), \texttt{q}
+(0,3). Dazu passen \texttt{kepler-period}, \texttt{circular-velocity} und
+\texttt{escape-velocity} aus dem Kern.}
+\en{Parameters: \texttt{mass} (\SI{1}{M_\odot}), \texttt{a} (\SI{1}{au}),
+\texttt{e} (0.5), \texttt{r1} (\SI{1}{au}), \texttt{q} (0.3). Related are
+\texttt{kepler-period}, \texttt{circular-velocity} and
+\texttt{escape-velocity} from the core.}
+
+\de{Effektives Potential: Ein Körper mit der Energie $\varepsilon$ pendelt
+zwischen den Schnittpunkten mit der Kurve, also zwischen Perihel und Aphel.}
+\en{Effective potential: a body with energy $\varepsilon$ oscillates
+between the intersections with the curve, i.\,e.\ between perihelion and
+aphelion.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=6cm, ymin=-1400, ymax=1200,
+    xlabel={\astroLabel{effective-potential}{x}},
+    ylabel={\astroLabel[short]{effective-potential}{y}}, legend pos=north east]
+  \addastroplot[astro curve]{model=effective-potential, from=0.15, to=5,
+    a=1.5 au, e=0.6, samples=300, legend=$V_\mathrm{eff}$}
+  \addastroplot[astro curve]{model=gravity-potential, from=0.15, to=5,
+    M=1 Msun, x unit=au, legend=$-GM/r$}
+  \addastroplot[astro curve]{model=centrifugal-potential, from=0.15, to=5,
+    a=1.5 au, e=0.6, legend=$L^2/(2m^2r^2)$}
+  \addastroplot[astro curve, thick]{model=orbit-energy, from=0.6, to=2.4,
+    a=1.5 au, legend=$\varepsilon$}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Keplergleichung und wahre Anomalie: Bei großer Exzentrizität läuft der
+Körper im Perihel (bei $t = 0$ und $t = T$) schnell.}
+\en{Kepler's equation and true anomaly: for a large eccentricity the body
+moves fast at perihelion (at $t = 0$ and $t = T$).}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=6.5cm, height=6cm, xmin=0, xmax=360,
+    ymin=0, ymax=360, xtick={0,90,...,360}, ytick={0,90,...,360},
+    xlabel={$M$ in Grad}, ylabel={$E$ in Grad}, legend pos=south east]
+  \addastroplot[astro curve]{model=kepler-equation, from=0, to=360,
+    vary=e, values={0,0.5,0.9}}
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=6.5cm, height=6cm, xmin=0, xmax=687,
+    xlabel={$t$ in d}, ylabel={$r$ in au}]
+  \addastroplot[astro curve]{model=orbit-radius, from=0, to=687,
+    a=1.5237 au, e=0.4, legend=false}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Hohmann-Transfer}\en{Hohmann transfer}}
+\hhgymMacroSection[subsubsection]{astrohohmann}
+\begin{NewMacroBox}{astrohohmann}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Start- und Zielbahn (Kreise), die halbe Transferellipse (Stil
+\texttt{astro transfer}) und legt \texttt{(H-1)} (Start) und
+\texttt{(H-2)} (Ankunft) an.}
+\en{Draws initial and target orbit (circles), half of the transfer ellipse
+(style \texttt{astro transfer}) and defines \texttt{(H-1)} (departure) and
+\texttt{(H-2)} (arrival).}
+\begin{hhgymTable}
+\OptHead
+\TOline{r1, r2, mass}{1 au, 1.524 au, 1 Msun}{\de{Bahnradien, Zentralmasse}\en{orbit radii, central mass}}
+\TOline{start}{0}{\de{Richtung des Starts in Grad}\en{direction of departure in degrees}}
+\TOline{dv arrows, dv scale}{false, 0.2}{\de{Pfeile für $\Delta v_1$, $\Delta v_2$ (Länge je km/s)}\en{arrows for $\Delta v_1$, $\Delta v_2$ (length per km/s)}}
+\TOline{target at start}{false}{\de{Ort des Ziels beim Start (Phasenwinkel)}\en{position of the target at departure (phase angle)}}
+\TOline{labels, name, unit}{false, H, 1}{\de{Beschriftung, Name, Maßstab}\en{labels, name, scale}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{astroHohmannValue}
+\begin{NewMacroBox}{astroHohmannValue}{\oarg{unit=..}\marg{r1=.., r2=.., mass=..}\marg{\de{Größe}\en{quantity}}}
+\de{Größen: \texttt{dv1}, \texttt{dv2}, \texttt{dv} (Summe), \texttt{time}
+(Flugzeit), \texttt{a}, \texttt{e} (Transferbahn), \texttt{v1}, \texttt{v2}
+(Kreisbahnen), \texttt{vp}, \texttt{va}, \texttt{synodic} (synodische
+Periode, Startfenster), \texttt{phase} (Phasenwinkel des Ziels beim
+Start). \cs{astroHohmannRawValue} gibt die Zahl.}
+\en{Quantities: \texttt{dv1}, \texttt{dv2}, \texttt{dv} (sum),
+\texttt{time} (transfer time), \texttt{a}, \texttt{e} (transfer orbit),
+\texttt{v1}, \texttt{v2} (circular orbits), \texttt{vp}, \texttt{va},
+\texttt{synodic} (synodic period, launch windows), \texttt{phase} (phase
+angle of the target at departure). \cs{astroHohmannRawValue} gives the
+number.}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrohohmann[unit=2, r1=1 au, r2=1.524 au, start=-90, dv arrows,
+    dv scale=0.3, target at start, labels]
+  \node[right, font=\small, align=left] at (3.4,0) {%
+    $\Delta v_1 = \astroHohmannValue{r2=1.524 au}{dv1}$\\
+    $\Delta v_2 = \astroHohmannValue{r2=1.524 au}{dv2}$\\
+    $t = \astroHohmannValue{r2=1.524 au}{time}$\\
+    \de{Phasenwinkel}\en{phase angle}
+      $\astroHohmannValue{r2=1.524 au}{phase}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=5.5cm, xmode=log,
+    xlabel={$r_2/r_1$}, ylabel={\astroLabel[short]{hohmann-dv}{y}}]
+  \addastroplot[astro curve]{model=hohmann-dv, from=1, to=100, xlog,
+    r1=1 au, legend=false}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Das gesamte $\Delta v$ hat bei $r_2/r_1 \approx 15{,}6$ ein Maximum;
+für noch fernere Ziele wird es wieder kleiner.}
+\en{The total $\Delta v$ has a maximum at $r_2/r_1 \approx 15.6$; for even
+more distant targets it becomes smaller again.}
+
+%----------------------------------------------------------------------
+\subsection{\de{Lagrange-Punkte und Roche-Potential}\en{Lagrange points and Roche potential}}
+\hhgymMacroSection[subsubsection]{astrolagrange}
+\begin{NewMacroBox}{astrolagrange}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet im mitrotierenden System zweier Körper (Massenverhältnis
+$q = M_2/M_1$, Abstand = \texttt{unit}) die Höhenlinien des Roche-Potentials
+\[\Phi = -\frac{1-\mu}{r_1} - \frac{\mu}{r_2} - \frac{x^2+y^2}{2},\qquad
+\mu = \frac{M_2}{M_1+M_2},\]
+die Grenze des Roche-Volumens (durch $L_1$, Stil \texttt{astro roche lobe})
+und die fünf Lagrange-Punkte. Koordinaten: \texttt{(L1)} bis
+\texttt{(L5)}, \texttt{(L-M1)}, \texttt{(L-M2)}, \texttt{(L-S)}
+(Schwerpunkt).}
+\en{Draws in the corotating frame of two bodies (mass ratio $q = M_2/M_1$,
+separation = \texttt{unit}) the contours of the Roche potential
+\[\Phi = -\frac{1-\mu}{r_1} - \frac{\mu}{r_2} - \frac{x^2+y^2}{2},\qquad
+\mu = \frac{M_2}{M_1+M_2},\]
+the boundary of the Roche lobe (through $L_1$, style \texttt{astro roche
+lobe}) and the five Lagrange points. Coordinates: \texttt{(L1)} to
+\texttt{(L5)}, \texttt{(L-M1)}, \texttt{(L-M2)}, \texttt{(L-S)} (centre of
+mass).}
+\begin{hhgymTable}
+\OptHead
+\TOline{q, unit}{0.3, 3}{\de{Massenverhältnis, Abstand in Ti\emph{k}Z-Einheiten}\en{mass ratio, separation in Ti\emph{k}Z units}}
+\TOline{contours, levels}{true, auto}{\de{Höhenlinien; \texttt{levels=\{-1.8,-1.7\}} eigene Werte}\en{contours; \texttt{levels=\{-1.8,-1.7\}} own values}}
+\TOline{roche lobe}{true}{\de{Linie durch $L_1$ hervorheben}\en{highlight the contour through $L_1$}}
+\TOline{box, grid}{\{-1.6,1.6,-1.4,1.4\}, 140}{\de{Bereich (Einheiten des Abstands), Gitter}\en{range (units of the separation), grid}}
+\TOline{points, labels, bodies, body size}{true, true, true, 3}{\de{Lagrange-Punkte, Beschriftung, Körper}\en{Lagrange points, labels, bodies}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrolagrange[unit=3.2, q=0.2]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{astroLagrangeValue}
+\begin{NewMacroBox}{astroLagrangeValue}{\marg{q}\marg{L1..L5}\marg{x|y|phi|d2|lobe|lobe2}}
+\de{Ort ($x$, $y$ in Einheiten des Abstands, Schwerpunkt im Ursprung),
+Potential, Abstand vom kleineren Körper (\texttt{d2}) und Radius des
+Roche-Volumens nach Eggleton für den größeren (\texttt{lobe}) bzw. kleineren
+Körper (\texttt{lobe2}).}
+\en{Position ($x$, $y$ in units of the separation, centre of mass at the
+origin), potential, distance from the smaller body (\texttt{d2}) and Roche
+lobe radius after Eggleton for the larger (\texttt{lobe}) or smaller body
+(\texttt{lobe2}).}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\de{Erde--Mond}\en{Earth--Moon} ($q = 0.0123$): $L_1$
+\astroLagrangeValue{0.0123}{L1}{d2}, $L_2$ \astroLagrangeValue{0.0123}{L2}{d2}
+\de{Abstände vom Mond}\en{distances from the Moon}.
+\end{tkzltxexample}
+\begin{center}\begin{minipage}{\linewidth}
+\de{Erde--Mond}\en{Earth--Moon} ($q = 0.0123$): $L_1$
+\astroLagrangeValue{0.0123}{L1}{d2}, $L_2$ \astroLagrangeValue{0.0123}{L2}{d2}
+\de{Abstände vom Mond}\en{distances from the Moon}.
+\end{minipage}\end{center}
+
+\de{Abfragen sind nicht expandierbar. Wird ein Wert als Koordinate
+gebraucht, legt \cs{astroStore}\marg{Makro}\marg{Abfrage} ihn vorher in
+einem Makro ab:}
+\en{Queries are not expandable. If a value is needed as a coordinate,
+\cs{astroStore}\marg{macro}\marg{query} stores it in a macro first:}
+\begin{tkzexample}[]
+\astroStore{\Lx}{\astroLagrangeRawValue{0.3}{L1}{x}}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=11cm, height=5.5cm, ymin=-4, ymax=-1.4,
+    restrict y to domain=-20:0,
+    xmin=-1.6, xmax=1.6, xlabel={$x/d$}, ylabel={$\Phi$}]
+  \addastroplot[astro curve]{model=roche-potential, from=-1.6, to=1.6,
+    q=0.3, samples=600, legend=false}
+  \draw[densely dotted] (axis cs:\Lx,-4) -- (axis cs:\Lx,-1.4)
+    node[below right, font=\small] {$L_1$};
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Bahnen im Feld mehrerer Massen}\en{Orbits in the field of several masses}}
+\hhgymMacroSection[subsubsection]{astrotrajectory}
+\begin{NewMacroBox}{astrotrajectory}{\oarg{\de{Optionen}\en{options}}}
+\de{Rechnet die Bahn eines Probekörpers im Feld fester Massen (Runge-Kutta
+Dormand-Prince) und zeichnet sie (Stil \texttt{astro trajectory}). Die
+Rechnung endet nach \texttt{time} oder wenn der Körper eine Oberfläche
+trifft.}
+\en{Computes the path of a test particle in the field of fixed masses
+(Runge--Kutta Dormand--Prince) and draws it (style \texttt{astro
+trajectory}). The computation ends after \texttt{time} or when the body hits
+a surface.}
+\begin{hhgymTable}
+\OptHead
+\TOline{bodies}{\{m=1 Mearth\}}{\de{Massen \texttt{\{\{m=.., x=.., y=.., R=..\},…\}}}\en{masses \texttt{\{\{m=.., x=.., y=.., R=..\},…\}}}}
+\TOline{start, velocity}{\{1,0\}, \{0,1\}}{\de{Startort (Längeneinheit) und -geschwindigkeit (\texttt{velocity unit}, km/s)}\en{start position (length unit) and velocity (\texttt{velocity unit}, km/s)}}
+\TOline{time}{1 d}{\de{Rechendauer}\en{duration}}
+\TOline{draw bodies, rmax, samples}{false, ---, 400}{\de{Körper zeichnen, Abbruchradius, Punkte}\en{draw the bodies, cut-off radius, points}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Newtons Kanonenkugel: Abschuss waagerecht in \SI{400}{km} Höhe mit
+verschiedenen Geschwindigkeiten.}
+\en{Newton's cannonball: horizontal launch at \SI{400}{km} height with
+different speeds.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \v/\c in {5/red, 6.5/orange, 7.67/black, 9/blue,
+      10.5/cyan!70!black} {
+    \edef\x{\noexpand\astrotrajectory[length unit=km, unit=0.00025,
+      bodies={{m=1 Mearth, R=6371 km}}, start={0, 6771},
+      velocity={\v, 0}, time=0.6 d, rmax=30000 km, \c]}\x
+  }
+  \filldraw[astro body] (0,0) circle[radius=1.593];
+  \node[font=\small] at (0,0) {\de{Erde}\en{Earth}};
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Vorbeiflug an einem Planeten (Swing-by) im Ruhesystem des Planeten:}
+\en{Fly-by of a planet (swing-by) in the rest frame of the planet:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \y in {100,150,200,300} {
+    \edef\x{\noexpand\astrotrajectory[length unit=Mm, unit=0.012,
+      bodies={{m=1 Mjup, R=71.5 Mm}}, start={-450, -\y},
+      velocity={30, 0}, time=1 d, rmax=700 Mm]}\x
+  }
+  \filldraw[astro body] (0,0) circle[radius=0.858];
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{astro orbit}{line width=0.7pt, astro-blue!80!black}{\de{Bahn}\en{orbit}}
+\hhgymStyle{line}{astro orbit axis}{densely dashed, gray, line width=0.4pt}{\de{Hauptachse der Bahn}\en{major axis of the orbit}}
+\hhgymStyle{line}{astro orbit semiaxis}{gray!70!black, line width=0.5pt}{\de{Halbachsen}\en{semi-axes}}
+\hhgymStyle{text}{astro orbit label}{font=\textbackslash small, inner sep=2pt}{\de{Beschriftungen}\en{labels}}
+\hhgymStyle{fdot}{astro orbit focus}{fill=orange!90!yellow}{\de{Zentralkörper im Brennpunkt}\en{central body in the focus}}
+\hhgymStyle{area}{astro orbit center}{fill=gray}{\de{Mittelpunkt der Bahn}\en{centre of the orbit}}
+\hhgymStyle{fdot}{astro orbit second focus}{draw=gray}{\de{zweiter Brennpunkt}\en{second focus}}
+\hhgymStyle{fdot}{astro orbit point}{fill=black}{\de{Periapsis und Apoapsis}\en{periapsis and apoapsis}}
+\hhgymStyle{area}{astro orbit body}{fill=astro-blue}{\de{umlaufender Körper}\en{orbiting body}}
+\hhgymStyle{area}{astro orbit target}{fill=red!70!black}{\de{Ziel beim Transfer}\en{target of the transfer}}
+\hhgymStyle{line}{astro radius vector}{gray!70!black, line width=0.5pt}{\de{Radiusvektor}\en{radius vector}}
+\hhgymStyle{line}{astro velocity}{-\{Stealth[length=4pt]\}, line width=0.8pt, red!75!black}{\de{Geschwindigkeit}\en{velocity}}
+\hhgymStyle{line}{astro velocity component}{-\{Stealth[length=3pt]\}, densely dashed, red!60!black, line width=0.5pt}{\de{Komponenten der Geschwindigkeit}\en{components of the velocity}}
+\hhgymStyle{area}{astro sector}{fill=astro-blue!25, draw=astro-blue!70, line width=0.3pt}{\de{überstrichene Flächen}\en{areas swept out}}
+\hhgymStyle{text}{astro sector label}{font=\textbackslash small}{\de{Beschriftung der Flächen}\en{labels of the areas}}
+\hhgymStyle{line}{astro transfer}{line width=0.8pt, red!75!black, densely dashed}{\de{Transferbahn}\en{transfer orbit}}
+\hhgymStyle{line}{astro dv}{-\{Stealth[length=4pt]\}, line width=1pt, orange!85!black}{\de{Geschwindigkeitsänderung}\en{change of velocity}}
+\hhgymStyle{line}{astro contour}{gray!70, line width=0.35pt}{\de{Äquipotentiallinien}\en{equipotential lines}}
+\hhgymStyle{line}{astro roche lobe}{astro-blue, line width=0.9pt}{\de{Roche-Grenze}\en{Roche lobe}}
+\hhgymStyle{dot}{astro lagrange point}{cross out, draw=red!75!black, line width=0.7pt, minimum size=4pt, inner sep=0pt}{\de{Lagrange-Punkte}\en{Lagrange points}}
+\hhgymStyle{text}{astro lagrange label}{font=\textbackslash small, inner sep=2pt}{\de{Namen der Lagrange-Punkte}\en{names of the Lagrange points}}
+\hhgymStyle{area}{astro body 1}{fill=orange!90!yellow}{\de{1. Körper}\en{body 1}}
+\hhgymStyle{area}{astro body 2}{fill=astro-blue}{\de{2. Körper}\en{body 2}}
+\hhgymStyle{area}{astro body}{fill=astro-blue!30, draw=astro-blue}{\de{Himmelskörper}\en{body}}
+\hhgymStyle{line}{astro trajectory}{line width=0.7pt, red!75!black}{\de{Bahn im rotierenden System}\en{trajectory in the rotating frame}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{astro sector/.append style={fill=orange!50},
+  astro orbit label/.append style={text=blue, font=\bfseries},
+  astro orbit/.append style={draw=red, very thick}}
+\astroorbitdef{c}{a=1 au, e=0.7}
+\begin{tikzpicture}
+  \astroorbitsectors[unit=2.6, n=12]{c}
+  \astroorbitarea[unit=2.6, from=0.45, to=0.55, label=$A$,
+    fill=red!25, draw=red!70]{c}
+  \astroorbitarea[unit=2.6, from=-0.05, to=0.05, label=$A$,
+    fill=red!25, draw=red!70]{c}
+  \astroorbit[unit=2.6, apsides]{c}
+\end{tikzpicture}}
+\end{tkzexample}

@@ -1,0 +1,86 @@
+% hhgym-logic, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Bildfolgen}\en{picture sequences}}\label{sec:animation}
+\de{Viele Befehle können ihr Ergebnis Schritt für Schritt zeigen. Die Option \texttt{upto} nennt die Zahl
+der gezeigten Schritte; das Übrige bleibt frei, die Größe ändert sich nicht:}
+\en{Many commands can show their result step by step. The option \texttt{upto} gives the number of steps
+shown; the rest remains empty, the size does not change:}
+\begin{tkzexample}[]
+\logicTableau[upto=1]{A \to B, B \to C \vdash A \to C} \qquad
+\logicTableau[upto=2]{A \to B, B \to C \vdash A \to C}
+\end{tkzexample}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{5.4cm}p{7.4cm}@{}}
+\toprule
+\normalfont\de{Befehl}\en{command} & \de{ein Schritt}\en{one step}\\
+\midrule
+\textbackslash logicTruthTable & \de{eine Spalte}\en{one column}\\
+\textbackslash logicSteps, \textbackslash logicNegation[steps], \textbackslash logicNormalForm[steps], \textbackslash logicSimplify[steps] & \de{eine Umformung}\en{one transformation}\\
+\textbackslash logicKarnaugh & \de{ein Block}\en{one block}\\
+\textbackslash logicPrimeTable & \de{eine Stufe des Zusammenfassens}\en{one stage of combining}\\
+\textbackslash logicCoverTable & \de{Kreuze, einzige Kreuze, dann je ein Primterm}\en{crosses, only crosses, then one prime implicant each}\\
+\textbackslash logicTableau & \de{eine Zerlegung}\en{one decomposition}\\
+\textbackslash logicResolution, \textbackslash logicResolutionTree & \de{eine neue Klausel}\en{one new clause}\\
+\textbackslash logicProof & \de{eine Zeile nach den Voraussetzungen}\en{one line after the premises}\\
+\textbackslash logicCircuit[signals] & \de{eine Stufe von Gattern}\en{one level of gates}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{NewMacroBox}{logicFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Setzt alle Schritte nebeneinander, auch zum Drucken. Die Zahl der Bilder findet das Paket selbst;
+\texttt{upto} schreibt man hier nicht.}
+\en{Places all steps side by side, also for printing. The package finds the number of pictures by itself;
+\texttt{upto} is not given here.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{labels}{false}{\de{Nummer des Schritts unter jedem Bild}\en{number of the step below each picture}}
+\TOline{sep}{\textbackslash quad}{\de{Abstand}\en{distance}}
+\TOline{frames}{\de{alle}\en{all}}{\de{Zahl der Bilder}\en{number of pictures}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicFrames[labels, sep=\qquad]{\logicTableau{A \to B, A \vdash B}}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicFrames[columns=2]{\logicCircuit[signals={A=1,B=0,C=1}]
+  {(A \land B) \lor (\neg A \lor C)}}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicFrames[columns=1]{\logicPrimeTable{m(0,1,5,7)}}
+\end{tkzexample}
+\begin{NewMacroBox}{logicAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus mit dem Paket \textsf{animate} ein bewegtes Bild. Es läuft in Programmen mit JavaScript,
+etwa Adobe Acrobat; andere zeigen das erste Bild. \texttt{fps} (1) ist die Zahl der Bilder je Sekunde,
+\texttt{back} läuft hin und zurück, \texttt{animate} nimmt Optionen des Pakets
+(\texttt{\{controls,loop\}}).}
+\en{Turns it into a moving picture with the package \textsf{animate}. It runs in programs with JavaScript
+such as Adobe Acrobat; others show the first picture. \texttt{fps} (1) is the number of pictures per
+second, \texttt{back} runs back and forth, \texttt{animate} takes options of the package
+(\texttt{\{controls,loop\}}).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicAnimate{\logicKarnaugh{m(0,1,2,5,6,7)}}
+\end{tkzexample}
+\begin{NewMacroBox}{logicSlides}{\oarg{start=1}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt in der Klasse \textsf{beamer} auf jeder Folie einen Schritt mehr. \texttt{start} ist die Nummer der
+ersten Folie. Ohne \textsf{beamer} erscheint das fertige Bild.}
+\en{Shows one more step on every slide in the class \textsf{beamer}. \texttt{start} is the number of the first
+slide. Without \textsf{beamer}, the complete picture is shown.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\begin{frame}{Resolution}
+  \logicSlides{\logicResolutionTree{A \lor B, A \to C, B \to C \vdash C}}
+\end{frame}
+\end{tkzltxexample}
+\begin{NewMacroBox}{logicStep}{\marg{\de{Nummern}\en{numbers}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt den Inhalt nur in bestimmten Bildern, gezählt ab 1, etwa \texttt{\{2-\}}, \texttt{\{1,3\}} oder
+\texttt{\{-2\}}. \texttt{\textbackslash logicFrame} ist die Bildnummer, \texttt{\textbackslash logicTime} der
+Schritt ab 0.}
+\en{Shows the content only in certain pictures, counted from 1, such as \texttt{\{2-\}}, \texttt{\{1,3\}} or
+\texttt{\{-2\}}. \texttt{\textbackslash logicFrame} is the number of the picture,
+\texttt{\textbackslash logicTime} the step from 0.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicFrames{\shortstack{\logicTruthTable{A \to B}\\
+  \logicStep{1}{$A \to B$?}\logicStep{2-}{$\neg A \lor B$}}}
+\end{tkzexample}

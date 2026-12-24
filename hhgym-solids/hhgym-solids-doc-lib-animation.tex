@@ -1,0 +1,64 @@
+% hhgym-solids, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Bildfolgen und Animationen}\en{film strips and animations}}\label{sec:animation}
+\hhgymMacroSection{solidFrames}
+\begin{NewMacroBox}{solidFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Szene}\en{scene}}}
+\de{Filmstreifen: zeichnet die Szene mehrfach; das Makro läuft dabei von
+\texttt{from} bis \texttt{to}. Alle Bilder haben denselben Ausschnitt.}
+\en{Film strip: draws the scene several times while the macro runs from
+\texttt{from} to \texttt{to}. All pictures share the same window.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Makro}\en{macro}}{\cs{t}}{\de{Name der Laufvariablen}\en{name of the running variable}}
+\TAline{\de{Szene}\en{scene}}{\de{Szene mit \cs{t}}\en{scene with \cs{t}}}{\de{eine \texttt{solidscene}}\en{a \texttt{solidscene}}}
+\midrule
+\OptHead
+\TOline{from, to}{0, 1}{\de{Bereich}\en{range}}
+\TOline{frames, columns}{4, 4}{\de{Zahl der Bilder, Spalten}\en{number of pictures, columns}}
+\TOline{cyclic}{false}{\de{letztes Bild weglassen, wenn es gleich dem ersten wäre}\en{omit the last picture if it equals the first one}}
+\TOline{labels}{---}{\de{Unterschrift, darf das Makro enthalten}\en{caption, may contain the macro}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\solidFrames[to=0.9, labels={$t=\t$}]{\t}{%
+  \begin{solidscene}[scale=0.55]
+    \solid[a=1.4, unfold=\t, fill=orange!50]{cube}
+  \end{solidscene}}
+\end{tkzexample}
+
+\hhgymMacroSection{solidAnimate}
+\begin{NewMacroBox}{solidAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Szene}\en{scene}}}
+\de{Dieselbe Folge als Animation im PDF (Paket \textsf{animate}; läuft in
+Programmen mit JavaScript, etwa Adobe Acrobat, KDE Okular oder PDF-XChange).}
+\en{The same sequence as an animation in the PDF (package \textsf{animate};
+runs in viewers with JavaScript such as Adobe Acrobat, KDE Okular or
+PDF-XChange).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Makro, Szene}\en{macro, scene}}{\cs{t}, \dots}{\de{wie bei \cs{solidFrames}}\en{as for \cs{solidFrames}}}
+\midrule
+\OptHead
+\TOline{from, to, cyclic}{0, 1, false}{\de{wie bei \cs{solidFrames}}\en{as for \cs{solidFrames}}}
+\TOline{frames, fps}{24, 12}{\de{Zahl der Bilder, Bilder je Sekunde}\en{number of pictures, pictures per second}}
+\TOline{back}{false}{\de{vorwärts und wieder zurück}\en{forwards and back again}}
+\TOline{options}{controls,loop}{\de{Optionen von \textsf{animate}}\en{options of \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Eine wandernde Schnittebene, ein drehender Körper und ein Würfel, der
+sich entfaltet:}
+\en{A moving cutting plane, a rotating solid and a cube that unfolds:}
+\begin{tkzexample}[]
+\solidAnimate[from=5.7, to=0.3, frames=12, fps=6, back,
+    options={autoplay,loop}]{\t}{%
+  \begin{solidscene}[scale=0.6]
+    \solid[name=S, a=2, fill=hhgymblau!30!white]{cube}
+    \solidCut[section fill=orange]{S}{x+y+z=\t}
+  \end{solidscene}}\quad
+\solidAnimate[to=72, cyclic, frames=12, options={autoplay,loop}]{\t}{%
+  \begin{solidscene}[scale=0.6]
+    \solid[rotate z=\t, fill=green!45]{icosahedron}
+  \end{solidscene}}\quad
+\solidAnimate[frames=12, fps=6, back, options={autoplay,loop}]{\t}{%
+  \begin{solidscene}[scale=0.6]
+    \solid[a=1.2, unfold=\t, fill=yellow!60]{cube}
+  \end{solidscene}}
+\end{tkzexample}

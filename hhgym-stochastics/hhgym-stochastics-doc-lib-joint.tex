@@ -1,0 +1,213 @@
+% hhgym-stochastics, Bibliothek / library joint
+\hhgymLibrarySection{joint}{\de{zwei Zufallsgrößen}\en{two random variables}}\label{sec:joint}
+\begin{tkzltxexample}[]
+\usepackage[joint]{hhgym-stochastics}
+\end{tkzltxexample}
+\de{Die Bibliothek \texttt{joint} lädt \texttt{inference} mit. Sie behandelt zwei Zufallsgrößen gemeinsam: Tabelle mit
+Randverteilungen, räumliches Säulendiagramm, Kovarianz, Korrelation, Unabhängigkeit und die Verteilung von
+Ausdrücken wie $X+Y$. Gerechnet wird mit exakten Brüchen, solange die Angaben es erlauben.}
+\en{The library \texttt{joint} also loads \texttt{inference}. It treats two random variables together: table with
+marginal distributions, three-dimensional column chart, covariance, correlation, independence and the distribution of
+expressions such as $X+Y$. It uses exact fractions as long as the data allow it.}
+
+\subsection{\de{Paare angeben}\en{Defining pairs}}
+\begin{NewMacroBox}{stochJoint}{\marg{X,Y}\marg{\de{Angaben}\en{data}}}
+\de{Speichert ein Paar mit frei gewählten Namen. Alle weiteren Befehle benutzen das letzte Paar oder das mit
+\texttt{joint=\{X,Y\}} gewählte. Dort darf statt des Namens auch die Angabe selbst stehen; die Zufallsgrößen heißen
+dann $X$ und $Y$. Es gibt vier Arten von Angaben:}
+\en{Stores a pair with freely chosen names. All other commands use the last pair or the one chosen by
+\texttt{joint=\{X,Y\}}. Instead of the name, the data can be given there as well; the random variables are then called
+$X$ and $Y$. There are four kinds of data:}
+\begin{hhgymTable}
+\OptHead
+\TOline{table}{---}{\de{Tabelle, Zeile für Zeile; die Zeilen gehören zu $X$. Ganze Zahlen gelten als Anzahlen}\en{table, row by row; the rows belong to $X$. Integers are taken as counts}}
+\TOline{X, Y}{0, 1, \dots}{\de{mit \texttt{table}: Werte}\en{with \texttt{table}: values}, \texttt{X=\{0,1,3\}}}
+\TOline{X, Y}{---}{\de{mit einem Experiment}\en{with an experiment}: \texttt{sum}, \texttt{product}, \texttt{difference}, \texttt{max}, \texttt{min}, \texttt{count r}, \texttt{draw 1} \de{oder Gewinne}\en{or gains} \texttt{\{\{r=2\}=5,else=-1\}}}
+\TOline{X, Y}{---}{\de{unabhängige Verteilungen}\en{independent distributions}, \texttt{X=\{binomial=\{n=3,p=1/2\}\}}}
+\TOline{normal}{---}{\de{zweidimensionale Normalverteilung}\en{bivariate normal distribution}, \texttt{\{mu=\{170,65\},sigma=\{8,10\},rho=0.6\}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Fehlen \texttt{X} und \texttt{Y} ganz, nimmt das Paket die mit \texttt{\textbackslash stochVariable} angegebenen
+Zufallsgrößen dieses Namens und behandelt sie als unabhängig.}
+\en{If \texttt{X} and \texttt{Y} are missing, the package takes the random variables of these names given by
+\texttt{\textbackslash stochVariable} and treats them as independent.}
+\begin{tkzexample}[]
+\stochJoint{X,Y}{outcomes={1,...,4}, draws=2, X=sum, Y=max}
+\stochJoint{A,B}{A={0,1}, B={1,2,5},
+  table={{0.1,0.2,0.1},{0.3,0.2,0.1}}}
+\stochJoint{G,M}{normal={mu={170,65}, sigma={8,10}, rho=0.6}}
+\stochJointTable[joint={X,Y}]
+\end{tkzexample}
+
+\subsection{\de{Tabelle}\en{Table}}
+\begin{NewMacroBox}{stochJointTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Tabelle der gemeinsamen Verteilung mit den Randverteilungen.}
+\en{Draws the table of the joint distribution with the marginal distributions.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{joint}{\de{\texttt{rows}, \texttt{columns}: bedingte Verteilungen; \texttt{products}: Produkte der Randwerte}\en{\texttt{rows}, \texttt{columns}: conditional distributions; \texttt{products}: products of the marginal values}}
+\TOline{mark}{---}{\de{Ereignisse färben}\en{colour events}, \texttt{\{X+Y<=3\}}}
+\TOline{margins}{true}{\de{Randverteilungen}\en{marginal distributions}}
+\TOline{gaps}{---}{\de{Lücken; \texttt{computed}: nur die Randverteilungen}\en{gaps; \texttt{computed}: only the marginal distributions}}
+\TOline{x range, y range}{---}{\de{Ausschnitt}\en{section}, \texttt{\{0..5\}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochJointTable[joint={A,B}, gaps=computed]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochJointTable[joint={A,B}, show=rows, digits=2]
+\end{tkzexample}
+\de{Mit \texttt{show=products} sieht man, wie die Tabelle bei Unabhängigkeit aussähe:}
+\en{With \texttt{show=products} one can see what the table would look like for independent variables:}
+\begin{tkzexample}[]
+\stochJointTable[joint={A,B}, mark={A+B<=2}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochJointTable[joint={A,B}, show=products]
+\end{tkzexample}
+
+\subsection{\de{Bilder}\en{Pictures}}
+\begin{NewMacroBox}{stochJointPlot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die gemeinsame Verteilung.}
+\en{Draws the joint distribution.}
+\begin{hhgymTable}
+\OptHead
+\TOline{style}{columns}{\de{\texttt{field}: gefärbte Felder, \texttt{bubbles}: Kreise; Normalverteilung: \texttt{surface} oder \texttt{contours}}\en{\texttt{field}: coloured cells, \texttt{bubbles}: circles; normal distribution: \texttt{surface} or \texttt{contours}}}
+\TOline{mark}{---}{\de{Ereignisse färben}\en{colour events}, \texttt{\{X=Y\}}}
+\TOline{margins}{false}{\de{Randverteilungen neben \texttt{field} und \texttt{bubbles}}\en{marginal distributions beside \texttt{field} and \texttt{bubbles}}}
+\TOline{numbers}{auto}{\de{Wahrscheinlichkeiten anschreiben}\en{write the probabilities}}
+\TOline{view}{\{32\}\{28\}}{\de{Blickrichtung: Drehung und Höhe in Grad}\en{view: rotation and elevation in degrees}}
+\TOline{unit, height}{auto, 3}{\de{Breite eines Felds (bei \texttt{surface} des Bodens) und Höhe in cm}\en{width of a cell (of the floor for \texttt{surface}) and height in cm}}
+\TOline{gap}{0.25}{\de{Lücke zwischen den Säulen}\en{gap between the columns}}
+\TOline{contours}{0.5, 0.9, 0.99}{\de{Anteile innerhalb der Ellipsen}\en{shares inside the ellipses}}
+\TOline{line}{false}{\de{Gerade der bedingten Erwartungswerte bei \texttt{contours}}\en{line of the conditional expected values for \texttt{contours}}}
+\TOline{grid}{36}{\de{Feinheit von \texttt{surface}}\en{fineness of \texttt{surface}}}
+\TOline{x range, y range}{---}{\de{Ausschnitt}\en{section}, \texttt{\{150..190\}}}
+\TOline{colors}{---}{\de{Farben der Grundfläche und der Ereignisse}\en{colours of the base and of the events}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochJointPlot[joint={X,Y}, mark={X=5}] \quad
+\stochJointPlot[joint={X,Y}, style=field, margins, unit=0.7]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochJointPlot[joint={A,B}, style=bubbles, unit=1.2] \qquad
+\stochJointPlot[joint={X={binomial={n=6,p=0.5}},
+  Y={poisson=2}}, y range={0..7}, view={50}{35}]
+\end{tkzexample}
+\de{Bei der Normalverteilung ist die Dichte eine Glocke. Die Höhenlinien sind Ellipsen, die den angeschriebenen
+Anteil aller Wertepaare umschließen:}
+\en{The density of the normal distribution is a bell. The contour lines are ellipses that enclose the given share of all
+pairs of values:}
+\begin{tkzexample}[]
+\stochJointPlot[joint={G,M}, mark={G>180}, unit=4.6]
+\stochJointPlot[joint={G,M}, style=contours, line,
+  width=5.5cm, height=5.5cm]
+\end{tkzexample}
+
+\subsection{\de{Werte und Rechnungen}\en{Values and calculations}}
+\begin{NewMacroBox}{stochJointValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Schreibt einen Wert. In Ereignissen bedeutet das Komma \glqq und\grqq, außerdem gehen \texttt{and}, \texttt{or} und
+\texttt{not}. Alle Größen dürfen hinter einem Strich eine Bedingung haben.}
+\en{Writes a value. In events, the comma means ``and''; \texttt{and}, \texttt{or} and \texttt{not} are possible
+too. All quantities may have a condition behind a bar.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}ll@{}}
+\toprule
+P(X=1,Y=2){\normalfont, }P(X+Y<=3){\normalfont, }P(X=1|Y=2) & \de{Wahrscheinlichkeiten}\en{probabilities}\\
+E(X){\normalfont, }E(X*Y){\normalfont, }E(X|Y=2) & \de{Erwartungswerte}\en{expected values}\\
+V(X+Y){\normalfont, }sigma(X) & \de{Varianz und Standardabweichung}\en{variance and standard deviation}\\
+Cov(X,Y){\normalfont, }corr(X,Y) & \de{Kovarianz und Korrelationskoeffizient}\en{covariance and correlation coefficient}\\
+independent & \de{\glqq unabhängig\grqq{} oder \glqq abhängig\grqq}\en{``independent'' or ``dependent''}\\
+density(x,y) & \de{Dichte der Normalverteilung}\en{density of the normal distribution}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$P(X=5)=\stochJointValue[joint={X,Y}]{P(X=5)}$, \quad
+$\varrho\approx\stochJointValue[joint={X,Y}]{corr(X,Y)}$, \quad
+$A$, $B$: \stochJointValue[joint={A,B}]{independent}
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochJointFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Schreibt die ganze Rechnung. Lange Summen kürzt das Paket ab; \texttt{terms} (6) ist die Zahl der Summanden, die
+noch ausgeschrieben werden. \cs{stochStoreJoint}\oarg{Optionen}\marg{Makro}\marg{Ausdruck} speichert den Wert als
+Dezimalzahl.}
+\en{Writes the whole calculation. Long sums are shortened; \texttt{terms} (6) is the number of summands that are still
+written in full. \cs{stochStoreJoint}\oarg{options}\marg{macro}\marg{expression} stores the value as a decimal number.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\stochset{stochJointFormula={joint={A,B}}}
+$\stochJointFormula{E(A)}$, \quad $\stochJointFormula{P(A=1|B=5)}$
+
+$\stochJointFormula{Cov(A,B)}$
+
+$\stochJointFormula{V(A+B)}$
+
+$\stochJointFormula{independent}$
+\end{tkzltxexample}
+{\setlength\parindent{0pt}\setlength\parskip{6pt}%
+\stochset{stochJointFormula={joint={A,B}}}
+$\stochJointFormula{E(A)}$, \quad $\stochJointFormula{P(A=1|B=5)}$
+
+$\stochJointFormula{Cov(A,B)}$
+
+$\stochJointFormula{V(A+B)}$
+
+$\stochJointFormula{independent}$
+\par}
+\begin{tkzexample}[]
+\stochset{stochJointFormula={joint={G,M}}}
+$\stochJointFormula{E(M|G=180)}$, \quad
+$\stochJointFormula{P(M>80|G=180)}$, \quad
+$\stochJointFormula{P(G>=180,M<=70)}$
+\end{tkzexample}
+
+\subsection{\de{Summen und andere Ausdrücke}\en{Sums and other expressions}}
+\de{\texttt{\textbackslash stochVariable} macht aus dem Paar eine neue Zufallsgröße. \texttt{function} ist ein Ausdruck
+in beiden Namen, \texttt{joint} wählt das Paar, und \texttt{given} setzt eine Bedingung. Danach gehen alle Befehle
+der Bibliothek \texttt{distributions}. Bei der Normalverteilung sind lineare Ausdrücke möglich; sie sind wieder
+normalverteilt.}
+\en{\texttt{\textbackslash stochVariable} turns the pair into a new random variable. \texttt{function} is an expression in
+both names, \texttt{joint} chooses the pair, and \texttt{given} sets a condition. Then all commands of the library
+\texttt{distributions} can be used. For the normal distribution, linear expressions are possible; they are normally
+distributed again.}
+\begin{tkzexample}[]
+\stochJoint{U,V}{U={uniform=1..6}, V={uniform=1..6}}
+\stochVariable{S}{joint={U,V}, function=U+V}
+\stochVariable{W}{joint={U,V}, function=U, given={U+V=5}}
+\stochPlot[variable=S, mark={S>=10}, width=7cm, height=4cm] \quad
+\stochDistributionTable[variable=W]
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochFormula{E(S)}$, \quad $\stochFormula{P(S>=10)}$
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{stoch floor}{fill=black!4, draw=black!55, line width=0.4pt}{\de{Boden im Raumbild}\en{floor of the 3D picture}}
+\hhgymStyle{line}{stoch wall}{draw=black!35, line width=0.3pt}{\de{Wände im Raumbild}\en{walls of the 3D picture}}
+\hhgymStyle{line}{stoch wall line}{draw=black!20, line width=0.3pt}{\de{Linien auf den Wänden}\en{lines on the walls}}
+\hhgymStyle{text}{stoch tick}{inner sep=2pt, font=\textbackslash footnotesize}{\de{Zahlen an den Achsen}\en{numbers at the axes}}
+\hhgymStyle{text}{stoch axis name}{inner sep=2pt, font=\textbackslash small}{\de{Namen der Achsen}\en{names of the axes}}
+\hhgymStyle{line}{stoch block}{draw=black!70, line width=0.3pt, line join=round}{\de{Säulen im Raumbild}\en{columns of the 3D picture}}
+\hhgymStyle{text}{stoch block number}{above, inner sep=1.5pt, font=\textbackslash scriptsize}{\de{Zahlen über den Säulen}\en{numbers above the columns}}
+\hhgymStyle{line}{stoch facet}{draw=black!55, line width=0.15pt, line join=round}{\de{Flächenstücke der Dichte}\en{facets of the density}}
+\hhgymStyle{line}{stoch field}{draw=black!25, line width=0.3pt}{\de{Felder der Wärmekarte}\en{cells of the heat map}}
+\hhgymStyle{line}{stoch field line}{draw=black!15, line width=0.3pt}{\de{Linien zwischen den Feldern}\en{lines between the cells}}
+\hhgymStyle{text}{stoch field number}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Zahlen in den Feldern}\en{numbers in the cells}}
+\hhgymStyle{area}{stoch bubble}{draw=black!65, line width=0.3pt, fill opacity=0.75}{\de{Blasen}\en{bubbles}}
+\hhgymStyle{line}{stoch margin}{draw=black!65, line width=0.3pt}{\de{Randverteilungen}\en{marginal distributions}}
+\hhgymStyle{line}{stoch line}{line width=0.9pt, black!75, dashed}{\de{Regressionsgerade}\en{regression line}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{stoch tick/.append style={text=blue, font=\bfseries},
+  stoch wall line/.append style={draw=red, very thick},
+  stoch floor/.append style={fill=orange!50}}
+\stochJointPlot[joint={A,B}, style=bubbles, unit=1.2] \qquad
+\stochJointPlot[joint={X={binomial={n=6,p=0.5}},
+  Y={poisson=2}}, y range={0..7}, view={50}{35}]}
+\end{tkzexample}

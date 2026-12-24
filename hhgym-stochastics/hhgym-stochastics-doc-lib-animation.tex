@@ -1,0 +1,106 @@
+% hhgym-stochastics, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Schritt für Schritt und Animationen}\en{step by step and animations}}\label{sec:animation}
+\subsection{\de{Bäume und Tafeln aufbauen}\en{Building up trees and tables}}
+\de{Die Option \texttt{reveal} von \cs{stochTree} und \cs{stochTable} gehört zum Grundpaket.
+\texttt{reveal=2} zeigt nur die ersten beiden Schritte; das Bild behält seine Größe. Beim Baum ist jede
+Stufe ein Schritt, danach folgt jede Spalte aus \texttt{show}. In der Tafel erscheinen zuerst die
+Angaben, dann je Schritt ein Feld, das sich aus seiner Zeile oder Spalte ergibt.}
+\en{The option \texttt{reveal} of \cs{stochTree} and \cs{stochTable} belongs to the core package.
+\texttt{reveal=2} only shows the first two steps; the picture keeps its size. In a tree, every stage is
+one step, followed by every column of \texttt{show}. In a table, the given values appear first, then one
+cell per step that follows from its row or column.}
+\begin{tkzexample}[]
+\stochTree[model=test, show=probabilities, reveal=1] \quad
+\stochTree[model=test, show=probabilities, reveal=2]
+\end{tkzexample}
+\de{In \textsf{beamer} legt \texttt{reveal=beamer} jeden Schritt auf eine eigene Folie.
+\texttt{reveal=beamer+3} beginnt drei Folien später, etwa für ein zweites Bild:}
+\en{In \textsf{beamer}, \texttt{reveal=beamer} puts every step on a slide of its own.
+\texttt{reveal=beamer+3} begins three slides later, for example for a second picture:}
+\begin{tkzltxexample}[]
+\begin{frame}
+  \stochTree[model=test, show=probabilities, reveal=beamer]
+  \stochTable[model=test, reveal=beamer+3]
+\end{frame}
+\end{tkzltxexample}
+
+\subsection{\de{Bildfolgen}\en{Sequences of pictures}}
+\begin{tkzltxexample}[]
+\usepackage[animation]{hhgym-stochastics}
+\end{tkzltxexample}
+\begin{NewMacroBox}{stochFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Setzt denselben Inhalt mehrmals nebeneinander. Er steht in einer \texttt{tikzpicture}. Darin läuft
+\cs{stochTime} von \texttt{from} bis \texttt{to}, und \cs{stochFrame} ist die Nummer des Bildes. Alle
+Bilder haben denselben Ausschnitt.}
+\en{Typesets the same content several times side by side. It is placed in a \texttt{tikzpicture}. Inside,
+\cs{stochTime} runs from \texttt{from} to \texttt{to}, and \cs{stochFrame} is the number of the picture.
+All pictures show the same section.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{---}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von \texttt{\textbackslash stochTime}}\en{range of \texttt{\textbackslash stochTime}}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{labels}{---}{\de{Beschriftung unter den Bildern}\en{labels below the pictures}}
+\TOline{back}{false}{\de{hin und zurück}\en{forwards and backwards}}
+\TOline{frame}{\de{gemessen}\en{measured}}{\de{Ausschnitt}\en{section}, \texttt{\{(0,0)(4,3)\}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\stochFrames[frames=6, columns=3, labels={(\stochFrame)}]{%
+  \stochTable[n(A)=30, n(B)=40, n(A \cap B)=12, total=100,
+    reveal=\stochFrame, cell width=0.95, sum label=$\Sigma$]}
+\end{tkzltxexample}
+\begin{center}
+\stochFrames[frames=6, columns=3, labels={(\stochFrame)}]{%
+  \stochTable[n(A)=30, n(B)=40, n(A \cap B)=12, total=100,
+    reveal=\stochFrame, cell width=0.95, sum label=$\Sigma$]}
+\end{center}
+\begin{tkzltxexample}[]
+\stochFrames[frames=3, from=0.2, to=0.8, columns=3,
+  labels={$p=\pgfmathprintnumber{\stochTime}$}]{%
+  \stochPlot[binomial={n=10,p=\stochTime}, range={0..10},
+    width=5cm, height=4cm]}
+\end{tkzltxexample}
+\begin{center}
+\stochFrames[frames=3, from=0.2, to=0.8, columns=3,
+  labels={$p=\pgfmathprintnumber{\stochTime}$}]{%
+  \stochPlot[binomial={n=10,p=\stochTime}, range={0..10}, width=5cm, height=4cm]}
+\end{center}
+
+\begin{NewMacroBox}{stochStep}{\marg{\de{Nummern}\en{numbers}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt den Inhalt nur in diesen Bildern einer Folge: \texttt{2} (nur im zweiten), \texttt{2-} (ab dem
+zweiten), \texttt{-2} (bis zum zweiten) oder eine Liste wie \texttt{1,3-4}.}
+\en{Shows the content only in these pictures of a sequence: \texttt{2} (only the second), \texttt{2-}
+(from the second on), \texttt{-2} (up to the second) or a list such as \texttt{1,3-4}.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\stochFrames[frames=3, columns=3]{%
+  \stochTree[urn={r=3,b=2}, draws=2]
+  \stochStep{2-}{\draw[red, thick] (stoch-1) circle[radius=.3];}
+  \stochStep{3}{\draw[red, thick] (stoch-1-2) circle[radius=.3];}}
+\end{tkzltxexample}
+\begin{center}
+\stochFrames[frames=3, columns=3]{%
+  \stochTree[urn={r=3,b=2}, draws=2]
+  \stochStep{2-}{\draw[red, thick] (stoch-1) circle[radius=.3];}
+  \stochStep{3}{\draw[red, thick] (stoch-1-2) circle[radius=.3];}}
+\end{center}
+
+\begin{NewMacroBox}{stochAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht aus denselben Angaben eine Animation im PDF (Paket \textsf{animate}). Sie läuft in Betrachtern
+mit JavaScript, etwa Adobe Acrobat; andere zeigen das erste Bild. \texttt{fps} (12) ist die Zahl der
+Bilder je Sekunde, \texttt{animate} (\texttt{controls,loop}) enthält Optionen von \textsf{animate}.}
+\en{Turns the same data into an animation in the PDF (package \textsf{animate}). It runs in viewers with
+JavaScript such as Adobe Acrobat; others show the first picture. \texttt{fps} (12) is the number of
+pictures per second, \texttt{animate} (\texttt{controls,loop}) contains options of \textsf{animate}.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\stochAnimate[frames=8, fps=2]{%
+  \stochChainGraph[matrix={{0.9,0.1},{0.4,0.6}}, states={A,B},
+    convention=rows, start=A, distribution=\stochFrame, weights]}
+\end{tkzltxexample}
+\begin{center}
+\stochAnimate[frames=8, fps=2]{%
+  \stochChainGraph[matrix={{0.9,0.1},{0.4,0.6}}, states={A,B},
+    convention=rows, start=A, distribution=\stochFrame, weights]}
+\end{center}

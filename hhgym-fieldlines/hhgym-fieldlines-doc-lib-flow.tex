@@ -1,0 +1,323 @@
+% hhgym-fieldlines, Bibliothek / library flow
+\hhgymLibrarySection{flow}{\de{Strömung und Wärme}\en{flow and heat}}\label{sec:flow}
+\de{Ebene Potentialströmungen und stationäre Wärmeleitung gehorchen derselben
+Gleichung wie das elektrische Feld. Beide Felder sind eigene Felder der Szene
+(\texttt{field=flow}, \texttt{field=heat}).}
+\en{Planar potential flows and steady heat conduction obey the same equation as the
+electric field. Both are separate fields of the scene (\texttt{field=flow},
+\texttt{field=heat}).}
+
+\hhgymMacroSection{uniformflow}
+\begin{NewMacroBox}{uniformflow}{\oarg{\de{Optionen}\en{options}}}
+\de{Eine Parallelströmung.}\en{A parallel flow.}
+\begin{hhgymTable}
+\OptHead
+\TOline{speed}{1}{\de{Geschwindigkeit}\en{speed}}
+\TOline{angle}{0}{\de{Richtung in Grad}\en{direction in degrees}}
+\TOline{lines}{auto}{\de{Zahl der Stromlinien}\en{number of streamlines}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{obstacle}
+\begin{NewMacroBox}{obstacle}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein undurchlässiger Körper, der umströmt wird. Mit einer Zirkulation entsteht ein
+Auftrieb (Magnus-Effekt); \texttt{kutta} wählt sie an einem Tragflügel so, dass die
+Strömung an der Hinterkante glatt abfließt. Benannte Körper liefern die Werte
+\texttt{circulation} und \texttt{lift} (Auftrieb je Länge für die Dichte 1).}
+\en{An impermeable body in the flow. A circulation produces lift (Magnus effect);
+\texttt{kutta} chooses it for an airfoil such that the flow leaves the trailing edge
+smoothly. Named bodies provide the values \texttt{circulation} and \texttt{lift}
+(lift per length for density 1).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt (beim Profil: vorderes Viertel)}\en{centre (airfoil: quarter chord)}}
+\midrule
+\OptHead
+\TOline{circulation}{0}{\de{Zirkulation (positiv: gegen den Uhrzeigersinn)}\en{circulation (positive: counterclockwise)}}
+\TOline{kutta}{false}{\de{Zirkulation aus der Kutta-Bedingung (nur \texttt{airfoil})}\en{circulation from the Kutta condition (\texttt{airfoil} only)}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
+  \uniformflow[lines=16]
+  \obstacle(0,0)
+  \streamlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
+  \uniformflow[lines=16]
+  \obstacle[circulation=-7](0,0)
+  \streamlines
+\end{fieldscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{fieldscene}[xrange=-2.5:4, yrange=-2:2, scale=0.9]
+  \uniformflow[lines=18]
+  \obstacle[shape=airfoil, naca=2412, width=3, angle=-8, kutta,
+    name=F](0,0)
+  \pressuremap \streamlines
+\end{fieldscene}
+\node[right] at (3.8,0)
+  {$F_A/\ell = \flValue[precision=2]{F}{lift}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{flowsource}
+\begin{NewMacroBox}{flowsource}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Eine Quelle ($q>0$) oder Senke ($q<0$) der Strömung mit $v=q/(2\pi r)$.}
+\en{A source ($q>0$) or sink ($q<0$) of the flow with $v=q/(2\pi r)$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P}{(0,0)}{\de{Ort}\en{position}}
+\midrule
+\OptHead
+\TOline{q}{1}{\de{Ergiebigkeit}\en{strength}}
+\TOline{radius}{0.12}{\de{Größe des Symbols}\en{size of the symbol}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{vortex}
+\begin{NewMacroBox}{vortex}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Ein Potentialwirbel mit $v=\Gamma/(2\pi r)$.}
+\en{A potential vortex with $v=\Gamma/(2\pi r)$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P}{(0,0)}{\de{Ort}\en{position}}
+\midrule
+\OptHead
+\TOline{circulation}{1}{\de{Zirkulation $\Gamma$ (positiv: gegen den Uhrzeigersinn)}\en{circulation $\Gamma$ (positive: counterclockwise)}}
+\TOline{radius}{0.16}{\de{Größe des Symbols}\en{size of the symbol}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \flowsource[q=2](-2,0) \flowsource[q=-2](2,0)
+  \streamlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \vortex[circulation=3](-1.2,0) \vortex[circulation=-3](1.2,0)
+  \streamlines
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{streamlines}
+\begin{NewMacroBox}{streamlines}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Stromlinien; kurz für \cs{fieldlines}\texttt{[field=flow]} mit dem Stil
+\texttt{fl streamline}.}
+\en{Draws streamlines; short for \cs{fieldlines}\texttt{[field=flow]} with the style
+\texttt{fl streamline}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldlines}}\en{all options of \cs{fieldlines}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{speedmap}
+\begin{NewMacroBox}{speedmap}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Ebene nach dem Betrag der Geschwindigkeit.}
+\en{Colours the plane by the magnitude of the velocity.}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{potentialmap}}\en{all options of \cs{potentialmap}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{pressuremap}
+\begin{NewMacroBox}{pressuremap}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Ebene nach dem Druck, der nach Bernoulli dort klein ist, wo die
+Strömung schnell ist.}
+\en{Colours the plane by the pressure, which according to Bernoulli is low where the
+flow is fast.}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{potentialmap}}\en{all options of \cs{potentialmap}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
+  \uniformflow[lines=14]
+  \obstacle[shape=ellipse, width=1, height=2.4](0,0)
+  \speedmap \streamlines[black]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
+  \uniformflow[lines=14]
+  \obstacle[shape=ellipse, width=1, height=2.4](0,0)
+  \pressuremap \streamlines[black]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{heatbody}
+\begin{NewMacroBox}{heatbody}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Körper mit fester, überall gleicher Temperatur (Heizkörper, Kühlblock).}
+\en{A body with a fixed, uniform temperature (radiator, cooling block).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{temperature}{\de{frei}\en{free}}{\de{Temperatur; ohne Angabe stellt sie sich selbst ein (idealer Wärmeleiter)}\en{temperature; if not given it adjusts itself (ideal heat conductor)}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{insulator}
+\begin{NewMacroBox}{insulator}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Körper, der keine Wärme leitet.}
+\en{A body that does not conduct heat.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.8]
+  \heatbody[temperature=80, shape=rectangle, width=0.4,
+    height=4](-3,0)
+  \heatbody[temperature=20](2.5,0)
+  \insulator[shape=rectangle, width=0.3, height=2](0,-0.6)
+  \temperaturemap \isotherms \heatlines[lines=16]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{heatconductor}
+\begin{NewMacroBox}{heatconductor}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Körper, der Wärme besser oder schlechter leitet als seine Umgebung.}
+\en{A body that conducts heat better or worse than its surroundings.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{conductivity}{5}{\de{Wärmeleitfähigkeit im Verhältnis zur Umgebung}\en{thermal conductivity relative to the surroundings}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.8]
+  \heatbody[temperature=80, radius=0.7](-3,0)
+  \heatbody[temperature=20, radius=0.7](3,0)
+  \heatconductor[conductivity=100, shape=rectangle, width=3](0,0)
+  \temperaturemap \isotherms \heatlines[lines=16]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{heatsource}
+\begin{NewMacroBox}{heatsource}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Eine punktförmige Wärmequelle, mit negativer Leistung eine Wärmesenke.}
+\en{A point-like heat source; with negative power a heat sink.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P}{(0,0)}{\de{Ort}\en{position}}
+\midrule
+\OptHead
+\TOline{power}{1}{\de{Leistung}\en{power}}
+\TOline{radius}{0.12}{\de{Größe des Symbols}\en{size of the symbol}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{heatsheet}
+\begin{NewMacroBox}{heatsheet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Eine Platte mit wärmeisoliertem Rand; das Gegenstück zu \cs{conductingsheet}.}
+\en{A plate with a thermally insulated edge; the counterpart of
+\cs{conductingsheet}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{width, height}{6, 3}{\de{Maße der Platte}\en{dimensions of the plate}}
+\TOline{shape, angle, rounding, name}{rectangle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.7]
+  \heatsource[power=2](-1.2,0) \heatsource[power=-2](1.2,0)
+  \isotherms \heatlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-3.3:3.3, yrange=-1.8:1.8, scale=0.8]
+  \heatsheet(0,0)
+  \heatbody[temperature=100, radius=0.25](-2,-0.8)
+  \heatbody[temperature=0, radius=0.25](2,0.8)
+  \isotherms \heatlines[lines=14]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{heatlines}
+\begin{NewMacroBox}{heatlines}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Linien des Wärmestroms (Stil \texttt{fl heat line}).}
+\en{Draws the lines of the heat flux (style \texttt{fl heat line}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldlines}}\en{all options of \cs{fieldlines}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{isotherms}
+\begin{NewMacroBox}{isotherms}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Linien gleicher Temperatur (Stil \texttt{fl isotherm}).}
+\en{Draws lines of equal temperature (style \texttt{fl isotherm}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{equipotentials}}\en{all options of \cs{equipotentials}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{temperaturemap}
+\begin{NewMacroBox}{temperaturemap}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Ebene nach der Temperatur.}
+\en{Colours the plane by temperature.}
+\begin{hhgymTable}
+\OptHead
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{potentialmap}}\en{all options of \cs{potentialmap}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.8]
+  \heatbody[temperature=60, shape=box, width=5, height=3.4,
+    wall=0.3](0,0)
+  \heatbody[temperature=10, radius=0.5](0.8,0.3)
+  \temperaturemap[colormap=viridis]
+  \isotherms[values={20,30,40,50}, white]
+  \heatlines[lines=12, black]
+\end{fieldscene}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{fl streamline}{blue!65!black}{\de{Stromlinien}\en{streamlines}}
+\hhgymStyle{area}{fl obstacle}{fill=gray!45, draw=black!75, line width=0.7pt}{\de{umströmte Körper}\en{obstacles}}
+\hhgymStyle{ball}{fl flow source}{ball color=blue!55!cyan}{\de{Quelle}\en{source}}
+\hhgymStyle{ball}{fl flow sink}{ball color=blue!25!gray}{\de{Senke}\en{sink}}
+\hhgymStyle{line}{fl vortex}{draw=violet!80!black, line width=0.8pt, -\{Stealth[length=3.5pt, width=3pt]\}}{\de{Wirbel}\en{vortex}}
+\hhgymStyle{line}{fl isotherm}{densely dashed, black!60}{\de{Isothermen}\en{isotherms}}
+\hhgymStyle{line}{fl heat line}{red!75!black}{\de{Wärmestromlinien}\en{heat flow lines}}
+\hhgymStyle{area}{fl heat body}{fill=red!45, draw=black!75, line width=0.7pt}{\de{Körper mit fester Temperatur}\en{bodies of fixed temperature}}
+\hhgymStyle{area}{fl hot}{fill=red!55}{\de{warme Körper}\en{hot bodies}}
+\hhgymStyle{area}{fl cold}{fill=blue!40}{\de{kalte Körper}\en{cold bodies}}
+\hhgymStyle{area}{fl heat conductor}{fill=brown!30, draw=brown!60!black, line width=0.6pt}{\de{gut leitende Einschlüsse}\en{well conducting inclusions}}
+\hhgymStyle{area}{fl insulator}{fill=gray!22, draw=black!75, line width=0.7pt}{\de{Dämmstoffe}\en{insulators}}
+\hhgymStyle{ball}{fl heat source}{ball color=red!85!black}{\de{Wärmequelle}\en{heat source}}
+\hhgymStyle{ball}{fl heat sink}{ball color=blue!70!cyan}{\de{Wärmesenke}\en{heat sink}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{fl isotherm/.append style={draw=red, very thick},
+  fl heat conductor/.append style={fill=orange!50}}
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.8]
+  \heatbody[temperature=80, radius=0.7](-3,0)
+  \heatbody[temperature=20, radius=0.7](3,0)
+  \heatconductor[conductivity=100, shape=rectangle, width=3](0,0)
+  \temperaturemap \isotherms \heatlines[lines=16]
+\end{fieldscene}}
+\end{tkzexample}

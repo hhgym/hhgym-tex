@@ -1,0 +1,97 @@
+% hhgym-spirograph, Bibliothek / library harmonograph
+\hhgymLibrarySection{harmonograph}{\de{Pendelfiguren}\en{pendulum figures}}\label{sec:harmonograph}
+\hhgymMacroSection{harmonograph}
+\begin{NewMacroBox}{harmonograph}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein Harmonograph zeichnet mit Pendeln, deren Schwingungen langsam abklingen.
+Jeder Schlüssel \texttt{pendulum …} fügt ein Pendel hinzu, seine vier Werte sind
+Amplitude, Frequenz, Phase (Grad) und Dämpfung:
+$x(t)=A\,\mathrm e^{-\delta t}\sin(2\pi f t+\varphi)$. Fehlende Werte sind 1, 1, 0
+und \texttt{damping}.}
+\en{A harmonograph draws with pendulums whose oscillations slowly decay. Every key
+\texttt{pendulum …} adds a pendulum; its four values are amplitude, frequency,
+phase (degrees) and damping:
+$x(t)=A\,\mathrm e^{-\delta t}\sin(2\pi f t+\varphi)$. Missing values are 1, 1, 0
+and \texttt{damping}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{pendulum x}{---}{\de{Pendel in $x$-Richtung, z.\,B. \texttt{\{2, 3, 90, 0.02\}}}\en{pendulum in the $x$ direction, e.\,g. \texttt{\{2, 3, 90, 0.02\}}}}
+\TOline{pendulum y}{---}{\de{Pendel in $y$-Richtung}\en{pendulum in the $y$ direction}}
+\TOline{pendulum rotary}{---}{\de{kreisendes Pendel (negative Frequenz: im Uhrzeigersinn)}\en{rotary pendulum (negative frequency: clockwise)}}
+\TOline{damping}{\de{0; 0.03 ohne Pendel}\en{0; 0.03 without pendulums}}{\de{Dämpfung $\delta$ der Pendel ohne eigenen Wert}\en{damping $\delta$ of pendulums without their own value}}
+\TOline{table rate}{0}{\de{Drehzahl des Zeichentischs}\en{rotation rate of the drawing table}}
+\TOline{time}{auto}{\de{Dauer; \texttt{auto}: bis die Amplitude auf 5\,\% gefallen ist, ohne Dämpfung bis zum Schließen}\en{duration; \texttt{auto}: until the amplitude has dropped to 5\,\%, without damping until the curve closes}}
+\TOline{fade, rainbow, progress}{}{\de{wie bei \cs{spirograph}}\en{as for \cs{spirograph}}}
+\TOline{show box}{false}{\de{Rahmen der größten Ausschläge}\en{frame of the maximum amplitudes}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Ohne Pendel zeichnet \cs{harmonograph} eine Beispielfigur. Reizvoll sind
+Frequenzen, die fast ein einfaches Verhältnis haben:}
+\en{Without pendulums, \cs{harmonograph} draws a sample figure. Frequencies that
+are almost in a simple ratio give the most attractive results:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.8]
+  \harmonograph[line width=0.25pt, blue!70!black]
+  \harmonograph[pendulum x={2,2,0,0.02}, pendulum y={2,3,90,0.02},
+    pendulum rotary={1,1.003,0,0.01}, time=60, fade,
+    line width=0.3pt, at={(7.5,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \harmonograph[pendulum rotary={1.6,1,0,0.03},
+    pendulum rotary={1.2,-3.005,0,0.03}, rainbow, line width=0.3pt]
+  \harmonograph[pendulum x={2.5,2,90,0.03}, pendulum y={1.5,2,0,0.03},
+    table rate=0.02, line width=0.3pt, teal, at={(6.5,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{lissajous}
+\begin{NewMacroBox}{lissajous}{\oarg{\de{Optionen}\en{options}}\marg{a}\marg{b}}
+\de{Lissajous-Figur $x=\frac w2\sin(2\pi at+\varphi)$, $y=\frac h2\sin(2\pi bt)$,
+auf Wunsch gedämpft und mit den beiden erzeugenden Kreisen.}
+\en{Lissajous figure $x=\frac w2\sin(2\pi at+\varphi)$,
+$y=\frac h2\sin(2\pi bt)$, optionally damped and with the two generating circles.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{a, b}{3, 2}{\de{Frequenzen in $x$- und $y$-Richtung}\en{frequencies in the $x$ and $y$ direction}}
+\midrule
+\OptHead
+\TOline{width, height}{4, 4}{\de{Breite $w$ und Höhe $h$}\en{width $w$ and height $h$}}
+\TOline{phase}{90}{\de{Phasenverschiebung $\varphi$ in Grad}\en{phase shift $\varphi$ in degrees}}
+\TOline{damping}{0}{\de{Dämpfung}\en{damping}}
+\TOline{show box}{false}{\de{umgebendes Rechteck}\en{surrounding rectangle}}
+\TOline{show construction}{false}{\de{Kreise oben und links mit Projektionslinien (Stile \texttt{construction}, \texttt{projector})}\en{circles above and on the left with projection lines (styles \texttt{construction}, \texttt{projector})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.8]
+  \lissajous[show construction, show box, progress=0.6, thick]{3}{2}
+  \lissajous[damping=0.1, rainbow, at={(5.2,2.6)}]{3}{4}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Dieselben Frequenzen mit verschiedenen Phasen:}
+\en{The same frequencies with different phases:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \p [count=\i from 0] in {0,15,30,45} {
+    \lissajous[width=2.4, height=2.4, phase=\p, blue, show box,
+      at={(3*\i,0)}]{1}{2}
+    \node at (3*\i,-1.6) {$\varphi=\p^\circ$};
+  }
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle[{draw=black!40, line width=0.4pt}]{line}{box}{draw=black!40, line width=0.4pt}{\de{Rahmen der Projektion}\en{frame of the projection}}
+\hhgymStyle[{draw=black!55, line width=0.4pt}]{line}{construction}{draw=black!55, line width=0.4pt}{\de{Kreise der Konstruktion}\en{circles of the construction}}
+\hhgymStyle[{draw=blue!60!black, dashed, line width=0.4pt}]{line}{projector}{draw=blue!60!black, dashed, line width=0.4pt}{\de{Projektionslinien}\en{projection lines}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\spirographset{construction/.style={draw=red, very thick}}
+\begin{tikzpicture}[scale=0.8]
+  \lissajous[show construction, show box, progress=0.6, thick]{3}{2}
+  \lissajous[damping=0.1, rainbow, at={(5.2,2.6)}]{3}{4}
+\end{tikzpicture}}
+\end{tkzexample}

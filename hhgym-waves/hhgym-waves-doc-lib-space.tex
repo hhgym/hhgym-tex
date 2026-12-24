@@ -1,0 +1,232 @@
+% hhgym-waves, Bibliothek / library space
+\hhgymLibrarySection{space}{\de{Wellen im Raum}\en{waves in space}}\label{sec:space}
+\de{Kugelwellen, Wasserwellen im Schnitt und Erdbebenwellen. Bis auf \cs{waveWater},
+\cs{waveTravelTimes} und \cs{waveSeismogram}, die in \texttt{wavescene} stehen, genügt eine
+\texttt{tikzpicture}.}
+\en{Spherical waves, water waves in cross-section and seismic waves. Except for
+\cs{waveWater}, \cs{waveTravelTimes} and \cs{waveSeismogram}, which belong in a
+\texttt{wavescene}, a \texttt{tikzpicture} is sufficient.}
+
+\hhgymMacroSection{waveSphere}
+\begin{NewMacroBox}{waveSphere}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}}
+\de{Kugelwelle einer Punktquelle mit einem ausgeschnittenen Achtel. Die Amplitude fällt wie
+$1/r$; das Bild schwächt sie sanfter ab, damit die äußeren Berge sichtbar bleiben.}
+\en{Spherical wave of a point source with one octant cut out. The amplitude falls as $1/r$;
+the picture fades it more gently so that the outer crests remain visible.}
+\begin{hhgymTable}
+\OptHead
+\TOline{display}{snapshot}{\de{\texttt{snapshot}, \texttt{fronts} oder \texttt{intensity}}\en{\texttt{snapshot}, \texttt{fronts} or \texttt{intensity}}}
+\TOline{radius}{3$\lambda$}{\de{Radius der gezeichneten Kugel}\en{radius of the sphere drawn}}
+\TOline{time}{0}{\de{Zeitpunkt}\en{instant}}
+\TOline{view}{\{35\}\{25\}}{\de{Blickrichtung (Azimut, Höhe)}\en{direction of view (azimuth, elevation)}}
+\TOline{cut, axes, source}{true, ---, true}{\de{Ausschnitt, Achsen, Quelle}\en{cut-out, axes, source}}
+\TOline{contrast}{1}{\de{Kontrast der Farben}\en{contrast of the colours}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{S}{wavelength=0.7}
+\begin{tikzpicture}
+  \waveSphere{S}
+  \waveSphere[display=fronts, axes, center={(5.4,0)}]{S}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveInverseSquare}
+\begin{NewMacroBox}{waveInverseSquare}{\oarg{\de{Optionen}\en{options}}}
+\de{Abstandsgesetz: Dieselbe Leistung verteilt sich im doppelten Abstand auf vier, im
+dreifachen auf neun gleich große Felder. Optionen: \texttt{n} (Zahl der Flächen, 3),
+\texttt{size} (0.9), \texttt{spacing} (2.2), \texttt{view}, \texttt{labels}.}
+\en{Inverse-square law: at twice the distance the same power is spread over four, at three
+times the distance over nine cells of equal size. Options: \texttt{n} (number of areas, 3),
+\texttt{size} (0.9), \texttt{spacing} (2.2), \texttt{view}, \texttt{labels}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveInverseSquare
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveWater}
+\begin{NewMacroBox}{waveWater}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wasserwelle}\en{water wave}}}
+\de{Wasserwelle im Schnitt mit den Bahnen der Teilchen. Die Beschreibung \texttt{water}
+nimmt \texttt{wavelength} oder \texttt{frequency}, dazu \texttt{depth} (ohne Angabe tiefes
+Wasser), \texttt{amplitude} (0.3) und \texttt{gravity}; die Geschwindigkeit folgt daraus.
+Längen gelten in Metern. In tiefem Wasser sind die Bahnen Kreise, in flachem Ellipsen, die
+am Grund zu Strecken werden.}
+\en{Water wave in cross-section with the paths of the particles. The description
+\texttt{water} takes \texttt{wavelength} or \texttt{frequency}, and \texttt{depth} (deep
+water by default), \texttt{amplitude} (0.3) and \texttt{gravity}; the speed follows from
+them. Lengths are in metres. In deep water the paths are circles, in shallow water ellipses
+that flatten to line segments at the bottom.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns, rows}{5, 4}{\de{Zahl der gezeigten Teilchen}\en{number of particles shown}}
+\TOline{orbits, particles}{true}{\de{Bahnen und Teilchen zeichnen}\en{draw paths and particles}}
+\TOline{arrows, rest, layers}{---}{\de{Geschwindigkeiten, Ruhelagen, Schichten}\en{velocities, rest positions, layers}}
+\TOline{depth}{\de{Wassertiefe}\en{water depth}}{\de{gezeichnete Tiefe}\en{depth drawn}}
+\TOline{time}{0}{\de{Zeitpunkt}\en{instant}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tabular}{l}
+\begin{wavescene}[length=11, axes=none]
+  \waveWater{water, wavelength=5, amplitude=0.3}
+\end{wavescene}\\[2mm]
+\begin{wavescene}[length=11, axes=none]
+  \waveWater[arrows, layers]{water, wavelength=5, depth=1, amplitude=0.2}
+\end{wavescene}
+\end{tabular}
+\end{tkzexample}
+\de{Zusätzliche Werte: \texttt{group speed}, \texttt{steepness} (Höhe durch Wellenlänge),
+\texttt{orbit width at z} und \texttt{orbit height at z} in der Tiefe $z$. Ein Tsunami mit
+200\,km Wellenlänge über 4\,km tiefem Meer:}
+\en{Additional values: \texttt{group speed}, \texttt{steepness} (height over wavelength),
+\texttt{orbit width at z} and \texttt{orbit height at z} at the depth $z$. A tsunami with a
+wavelength of 200\,km in an ocean 4\,km deep:}
+\begin{tkzexample}[]
+\wavedef{T}{water, wavelength=200 km, depth=4 km}
+$c=\waveValue[precision=0]{T}{speed in km/h}\,\mathrm{km/h}$
+\end{tkzexample}
+
+\hhgymMacroSection{waveBlock}
+\begin{NewMacroBox}{waveBlock}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Verformung eines Gesteinsblocks durch Erdbebenwellen: \texttt{P} (Längswelle),
+\texttt{S} (Querwelle, senkrecht schwingend), \texttt{SH} (waagerecht schwingend),
+\texttt{Rayleigh} und \texttt{Love} (Oberflächenwellen). Rote Pfeile zeigen die
+Schwingungsrichtung, der graue Pfeil die Ausbreitung.}
+\en{Deformation of a block of rock by seismic waves: \texttt{P} (longitudinal), \texttt{S}
+(transverse, vertical motion), \texttt{SH} (horizontal motion), \texttt{Rayleigh} and
+\texttt{Love} (surface waves). Red arrows show the direction of motion, the grey arrow the
+direction of propagation.}
+\begin{hhgymTable}
+\OptHead
+\TOline{size}{\{7,1.8,1.8\}}{\de{Länge, Breite, Höhe in cm}\en{length, width, height in cm}}
+\TOline{wavelength, amplitude}{3, 0.18}{\de{in cm; die Verformung ist stark übertrieben}\en{in cm; the deformation is strongly exaggerated}}
+\TOline{time}{0}{\de{Zeitpunkt in Perioden, auch \texttt{0.25T}}\en{instant in periods, also \texttt{0.25T}}}
+\TOline{grid, view}{0.2, \{-65\}\{25\}}{\de{Maschenweite, Blickrichtung}\en{mesh size, direction of view}}
+\TOline{arrows, label}{true, ---}{\de{Pfeile, Beschriftung}\en{arrows, label}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.9]
+  \waveBlock[label=P]{P}
+  \waveBlock[label=S, center={(7.4,0)}]{S}
+  \waveBlock[label=Rayleigh, center={(0,-3.8)}]{Rayleigh}
+  \waveBlock[label=Love, center={(7.4,-3.8)}]{Love}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveEarth}
+\begin{NewMacroBox}{waveEarth}{\oarg{\de{Optionen}\en{options}}}
+\de{Wege der Erdbebenwellen durch das Erdinnere, berechnet mit den Geschwindigkeiten des
+Erdmodells PREM. Kernwellen heißen \texttt{PKP} (durch den äußeren Kern), \texttt{PKIKP}
+(auch durch den inneren) und \texttt{SKS}, am Kern reflektierte \texttt{PcP} und
+\texttt{ScS}. Der Herd liegt an der Oberfläche.}
+\en{Paths of seismic waves through the interior of the Earth, computed with the velocities of
+the Earth model PREM. Core waves are called \texttt{PKP} (through the outer core),
+\texttt{PKIKP} (also through the inner core) and \texttt{SKS}, waves reflected at the core
+\texttt{PcP} and \texttt{ScS}. The focus is at the surface.}
+\begin{hhgymTable}
+\OptHead
+\TOline{phases}{\{P,PKP,PKIKP\}}{\de{gezeichnete Wellen}\en{waves to draw}}
+\TOline{step, distances}{10, ---}{\de{Strahlen alle 10 Grad Entfernung oder zu diesen Entfernungen}\en{rays every 10 degrees of distance or to these distances}}
+\TOline{shadow}{---}{\de{Schattenzone der P-Wellen}\en{shadow zone of the P waves}}
+\TOline{layers}{---}{\de{Mantel und Kern beschriften}\en{label mantle and core}}
+\TOline{stations}{---}{\de{Messstationen in diesen Entfernungen (Koordinaten \texttt{station-1}, \dots; Herd: \texttt{focus})}\en{stations at these distances (coordinates \texttt{station-1}, \dots; focus: \texttt{focus})}}
+\TOline{radius, source, both}{3, 90, true}{\de{Radius in cm, Winkel des Herds, beide Seiten}\en{radius in cm, angle of the focus, both sides}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.9]
+  \waveEarth[shadow, layers]
+  \waveEarth[phases={S,SKS}, both=false, stations={60}, center={(7.3,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveTravelTimes}
+\begin{NewMacroBox}{waveTravelTimes}{\oarg{\de{Optionen}\en{options}}}
+\de{Laufzeitkurven: Zeit in Minuten über der Entfernung in Grad
+($1^\circ\approx111$\,km). \texttt{phases} wählt die Wellen, \texttt{delay=\{40,60\}} misst
+den zeitlichen Abstand von P und S in diesen Entfernungen.}
+\en{Travel-time curves: time in minutes over the distance in degrees
+($1^\circ\approx111$\,km). \texttt{phases} selects the waves, \texttt{delay=\{40,60\}}
+measures the delay between P and S at these distances.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=0:180, y domain=0:28, x=0.055cm,
+    y=0.2cm, x ticks=30, y ticks=5, x label=$\Delta$, y label={$t$ in min}]
+  \waveTravelTimes[delay=60]
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSeismogram}
+\begin{NewMacroBox}{waveSeismogram}{\oarg{\de{Optionen}\en{options}}\marg{\de{Entfernung}\en{distance}}}
+\de{Schematisches Seismogramm in einer Entfernung in Grad, Zeit in Minuten. Die Einsätze von
+P, S und Oberflächenwellen (L) sind berechnet, die Form der Ausschläge ist nur
+nachempfunden. Optionen: \texttt{seed}, \texttt{noise} (0.02), \texttt{scale},
+\texttt{shift}, \texttt{labels}, \texttt{surface}.}
+\en{Schematic seismogram at a distance in degrees, time in minutes. The arrivals of P, S and
+surface waves (L) are computed, the shape of the signal is only imitated. Options:
+\texttt{seed}, \texttt{noise} (0.02), \texttt{scale}, \texttt{shift}, \texttt{labels},
+\texttt{surface}.}
+\end{NewMacroBox}
+\de{Die Welle \texttt{seismic} liefert die Zahlen dazu in Sekunden: Laufzeiten
+(\texttt{P at 60}), den Abstand von S und P (\texttt{delay at 60}) und daraus die Entfernung
+des Herds in Grad (\texttt{distance for 400}):}
+\en{The wave \texttt{seismic} provides the numbers in seconds: travel times (\texttt{P at
+60}), the delay between S and P (\texttt{delay at 60}) and, from it, the distance of the focus
+in degrees (\texttt{distance for 400}):}
+\begin{tkzexample}[]
+\begin{tabular}{l}
+\begin{wavescene}[axes=time, length=40, x=0.28cm, height=1, x ticks=5,
+    y ticks=false, x label={$t$ in min}]
+  \waveSeismogram{45}
+\end{wavescene}\\
+$t_\mathrm S-t_\mathrm P=
+  \waveValue[precision=0]{seismic}{delay at 45}\,\mathrm s$,\quad
+$400\,\mathrm s$: $\waveValue[precision=0]{seismic}{distance for 400}^\circ$
+\end{tabular}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{ball}{wave ball}{ball color=wavecolor!55, draw=black!70, line width=0.4pt}{\de{Kugelwelle}\en{spherical wave}}
+\hhgymStyle{line}{wave ball edge}{draw=black!70, line width=0.4pt, line join=round}{\de{Schnittkanten der Kugelwelle}\en{cut edges of the spherical wave}}
+\hhgymStyle{line}{wave sphere axis}{draw=black, -\{Stealth[length=5pt]\}}{\de{Achsen im Raum}\en{axes in space}}
+\hhgymStyle{area}{wave area}{fill=wavecolor, fill opacity=0.35, draw=wavecolor!60!black, line width=0.7pt}{\de{Flächen beim Abstandsgesetz}\en{areas of the inverse-square law}}
+\hhgymStyle{line}{wave area line}{draw=wavecolor!60!black, line width=0.4pt}{\de{Teilung der Flächen}\en{division of the areas}}
+\hhgymStyle{line}{wave ray line}{draw=black!65, line width=0.4pt}{\de{Strahlen zu den Flächen}\en{rays to the areas}}
+\hhgymStyle{area}{wave water}{fill=wavecolor!18}{\de{Wasser}\en{water}}
+\hhgymStyle{line}{wave water layer}{draw=wavecolor!55, thin}{\de{Schichten im Wasser}\en{layers in the water}}
+\hhgymStyle{line}{wave orbit}{draw=black!45, line width=0.4pt}{\de{Teilchenbahnen im Wasser}\en{particle orbits in the water}}
+\hhgymStyle{line}{wave block}{draw=black!75, line width=0.2pt, line join=round}{\de{Kanten des Gesteinsblocks}\en{edges of the rock block}}
+\hhgymStyle{area}{wave block top}{fill=brown!22}{\de{Oberseite des Blocks}\en{top of the block}}
+\hhgymStyle{area}{wave block front}{fill=brown!42}{\de{Vorderseite des Blocks}\en{front of the block}}
+\hhgymStyle{area}{wave block side}{fill=brown!58}{\de{Seitenfläche des Blocks}\en{side of the block}}
+\hhgymStyle{line}{wave block motion}{draw=red!80!black, very thick, \{Stealth[length=5pt]\}-\{Stealth[length=5pt]\}}{\de{Bewegungsrichtung der Teilchen}\en{direction of particle motion}}
+\hhgymStyle{area}{wave earth mantle}{fill=orange!18}{\de{Erdmantel}\en{Earth's mantle}}
+\hhgymStyle{area}{wave earth core}{fill=orange!45, draw=black!50, line width=0.3pt}{\de{äußerer Erdkern}\en{outer core}}
+\hhgymStyle{area}{wave earth inner core}{fill=orange!75, draw=black!50, line width=0.3pt}{\de{innerer Erdkern}\en{inner core}}
+\hhgymStyle{line}{wave earth edge}{draw=black, line width=0.8pt}{\de{Erdoberfläche}\en{Earth's surface}}
+\hhgymStyle{text}{wave earth label}{font=\textbackslash scriptsize, inner sep=1.5pt, fill=white, fill opacity=0.75, text opacity=1}{\de{Beschriftung der Schichten}\en{labels of the layers}}
+\hhgymStyle{line}{wave earth shadow}{draw=black!65, line width=2.4pt}{\de{Schattenzone}\en{shadow zone}}
+\hhgymStyle{dot}{wave earthquake}{star, star points=7, star point ratio=2.2, fill=red!85!black, draw=black, line width=0.3pt, inner sep=0pt, minimum size=9pt}{\de{Erdbebenherd}\en{earthquake focus}}
+\hhgymStyle{dot}{wave station}{regular polygon, regular polygon sides=3, fill=green!50!black, draw=black, line width=0.3pt, inner sep=0pt, minimum size=7pt, \dots}{\de{Messstationen}\en{stations}}
+\hhgymStyle{line}{wave seismic P}{draw=waveseismicP, line width=0.6pt, line join=round}{\de{P-Wellen}\en{P waves}}
+\hhgymStyle{line}{wave seismic PK}{draw=waveseismicP!60!black, line width=0.6pt, line join=round, wave bw=densely dashed}{\de{P-Wellen durch den äußeren Kern}\en{P waves through the outer core}}
+\hhgymStyle{line}{wave seismic PI}{draw=violet!80!black, line width=0.6pt, line join=round, wave bw=dash dot}{\de{P-Wellen durch den inneren Kern}\en{P waves through the inner core}}
+\hhgymStyle{line}{wave seismic S}{draw=waveseismicS, line width=0.6pt, line join=round, wave bw=dashed}{\de{S-Wellen}\en{S waves}}
+\hhgymStyle{line}{wave seismic SK}{draw=orange!90!black, line width=0.6pt, line join=round, wave bw=densely dotted}{\de{S-Wellen, im Kern als P-Wellen}\en{S waves, P waves in the core}}
+\hhgymStyle{line}{wave seismogram}{draw=black, line width=0.35pt, line join=round}{\de{Seismogramm}\en{seismogram}}
+\hhgymStyle{line}{wave arrival}{draw=red!80!black, thick}{\de{Ankunftszeiten}\en{arrival times}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{wave earth mantle/.append style={fill=orange!50},
+  wave seismic P/.append style={draw=red, very thick},
+  wave earth label/.append style={text=blue, font=\bfseries}}
+\begin{tikzpicture}[scale=0.9]
+  \waveEarth[shadow, layers]
+  \waveEarth[phases={S,SKS}, both=false, stations={60}, center={(7.3,0)}]
+\end{tikzpicture}}
+\end{tkzexample}

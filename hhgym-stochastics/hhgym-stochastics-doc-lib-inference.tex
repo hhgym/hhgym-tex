@@ -1,0 +1,381 @@
+% hhgym-stochastics, Bibliothek / library inference
+% Bibliothek inference
+\hhgymLibrarySection{inference}{\de{Tests und Intervalle}\en{tests and intervals}}\label{sec:inference}
+\begin{tkzltxexample}[]
+\usepackage[inference]{hhgym-stochastics}
+\end{tkzltxexample}
+\de{Die Bibliothek \texttt{inference} lädt \texttt{distributions} mit. Sie berechnet und zeichnet
+Hypothesentests, Prognose- und Konfidenzintervalle.}
+\en{The library \texttt{inference} also loads \texttt{distributions}. It computes and draws hypothesis
+tests, prediction intervals and confidence intervals.}
+
+\subsection{\de{Tests angeben}\en{Describing tests}}
+\begin{NewMacroBox}{stochHypothesis}{\marg{\de{Name}\en{name}}\marg{\de{Angaben}\en{data}}}
+\de{Speichert einen Test. Alle Befehle dieses Abschnitts benutzen den zuletzt angegebenen oder den mit
+\texttt{test=<Name>} gewählten. Einzelne Angaben lassen sich in den Optionen ändern. Man kann einen Test
+auch ganz in die Optionen schreiben.}
+\en{Stores a test. All commands of this section use the one given last or the one chosen by
+\texttt{test=<name>}. Single entries can be changed in the options. A test may also be written completely
+into the options.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{---}{\de{Stichprobenumfang}\en{sample size}}
+\TOline{p0}{---}{\de{Binomialtest: Wert der Nullhypothese}\en{binomial test: value of the null hypothesis}}
+\TOline{p1}{---}{\de{angenommener wahrer Wert, liefert $\beta$}\en{assumed true value, yields $\beta$}}
+\TOline{mu0, mu1}{---}{\de{dasselbe für einen Erwartungswert}\en{the same for an expected value}}
+\TOline{sigma}{---}{\de{bekannte Standardabweichung: Gauß-Test}\en{known standard deviation: $z$ test}}
+\TOline{sd}{---}{\de{Standardabweichung der Stichprobe: $t$-Test}\en{standard deviation of the sample: $t$ test}}
+\TOline{side}{auto}{\texttt{left}, \texttt{right}, \texttt{two}; \de{auto: nach $H_1$, sonst zweiseitig}\en{auto: from $H_1$, otherwise two-sided}}
+\TOline{alpha}{5\,\%}{\de{Signifikanzniveau}\en{significance level}}
+\TOline{critical}{---}{\de{vorgegebener kritischer Wert, zweiseitig \texttt{\{a,b\}}; \texttt{optimal}}\en{given critical value, two-sided \texttt{\{a,b\}}; \texttt{optimal}}}
+\TOline{alternative}{false}{\de{Alternativtest: $H_0\colon p=p_0$ gegen $H_1\colon p=p_1$}\en{two simple hypotheses: $H_0\colon p=p_0$, $H_1\colon p=p_1$}}
+\TOline{method}{exact}{\de{\texttt{normal}: Grenzen aus $\mu\pm z\sigma$}\en{\texttt{normal}: bounds from $\mu\pm z\sigma$}}
+\TOline{correction}{false}{\de{dabei Stetigkeitskorrektur}\en{with continuity correction}}
+\TOline{observed}{---}{\de{beobachtete Trefferzahl}\en{observed number of successes}}
+\TOline{mean}{---}{\de{beobachteter Mittelwert}\en{observed mean}}
+\TOline{data}{---}{\de{Messreihe statt \texttt{n}, \texttt{mean} und \texttt{sd}}\en{series of measurements instead of \texttt{n}, \texttt{mean} and \texttt{sd}}}
+\TOline{counts}{---}{\de{Häufigkeiten: $\chi^2$-Test}\en{counts: $\chi^2$ test}}
+\TOline{probabilities}{---}{\de{erwartete Anteile, sonst alle gleich}\en{expected proportions, otherwise all equal}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochHypothesis{T}{n=100, p0=0.5, p1=0.6, alpha=0.05, observed=57}
+$\stochTestText{hypotheses}$, \quad $K=\stochTestText{region}$
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochTest}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Verteilung unter $H_0$ mit dem Ablehnungsbereich. Mit \texttt{p1} oder \texttt{mu1} kommt
+die Verteilung unter $H_1$ dazu. Dunkel gefärbt sind die Fehler 1.~Art ($\alpha$) und 2.~Art ($\beta$).}
+\en{Draws the distribution under $H_0$ with the rejection region. With \texttt{p1} or \texttt{mu1} the
+distribution under $H_1$ is added. The type~I error ($\alpha$) and the type~II error ($\beta$) are shown
+in dark colours.}
+\begin{hhgymTable}
+\OptHead
+\TOline{test}{---}{\de{Name des Tests}\en{name of the test}}
+\TOline{decision}{true}{\de{Beschriftung der Entscheidung}\en{label of the decision}}
+\TOline{legend}{true}{\de{Legende; auch eigene Texte}\en{legend; also own texts}}
+\TOline{range}{auto}{\de{gezeigter Bereich}\en{displayed range}, \texttt{\{30..70\}}}
+\TOline{format}{decimal}{\de{\texttt{percent} für Prozente}\en{\texttt{percent} for percentages}}
+\TOline{colors}{---}{\de{Farben von $H_0$ und $H_1$}\en{colours of $H_0$ and $H_1$}}
+\TOline{digits}{4}{\de{Nachkommastellen}\en{decimal places}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochTest[width=10cm]
+\end{tkzexample}
+\de{Ein zweiseitiger Test. Auf jeder Seite liegt höchstens $\alpha/2$:}
+\en{A two-sided test. Each side contains at most $\alpha/2$:}
+\begin{tkzexample}[]
+\stochTest[n=50, p0=0.4, alpha=0.05, format=percent, width=10cm]
+\end{tkzexample}
+\de{Beim Alternativtest macht \texttt{critical=optimal} die Summe $\alpha+\beta$ so klein wie möglich:}
+\en{For two simple hypotheses, \texttt{critical=optimal} makes the sum $\alpha+\beta$ as small as
+possible:}
+\begin{tkzexample}[]
+\stochTest[n=20, p0=1/6, p1=0.3, critical=optimal, width=10cm]
+\end{tkzexample}
+\de{Gauß-Test für einen Mittelwert:}
+\en{$z$ test for a mean:}
+\begin{tkzexample}[]
+\stochTest[n=25, mu0=50, mu1=48, sigma=4, mean=48.9, width=10cm]
+\end{tkzexample}
+
+\subsection{\de{Fehler und Güte}\en{Errors and power}}
+\begin{NewMacroBox}{stochErrorTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Tabelle der vier Fälle mit den Wahrscheinlichkeiten. Mit \texttt{decision} wird die
+getroffene Entscheidung hervorgehoben; \texttt{cell width} und \texttt{cell height} ändern die Größe.}
+\en{Table of the four cases with the probabilities. With \texttt{decision}, the decision made is
+highlighted; \texttt{cell width} and \texttt{cell height} change the size.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochErrorTable[test=T, decision]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochPowerCurve}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet, wie wahrscheinlich der Test $H_0$ verwirft, abhängig vom wahren Wert.}
+\en{Draws how likely the test rejects $H_0$, depending on the true value.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{power}{\de{\texttt{operating}: Operationscharakteristik, \texttt{error}: Fehler 1.\ und 2.~Art}\en{\texttt{operating}: operating characteristic, \texttt{error}: type I and II errors}}
+\TOline{n}{---}{\de{auch mehrere Umfänge}\en{also several sizes}, \texttt{\{50,100\}}}
+\TOline{mark}{p1}{\de{Stellen mit abgelesenem Wert}\en{positions with the value shown}}
+\TOline{range}{auto}{\de{Bereich des wahren Wertes}\en{range of the true value}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochPowerCurve[test=T, n={50,100,200}, range={0.4..0.8}, width=10cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochPowerCurve[test=T, show=operating, width=7cm, height=5cm]
+\stochPowerCurve[test=T, show=error, width=7cm, height=5cm]
+\end{tkzexample}
+
+\subsection{\de{Ergebnisse und Rechnungen im Text}\en{Results and calculations in the text}}
+\begin{NewMacroBox}{stochTestText}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Setzt ein Ergebnis des Tests:}
+\en{Typesets a result of the test:}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\texttt{hypotheses} & \de{beide Hypothesen}\en{both hypotheses}\\
+\texttt{region, acceptance} & \de{Ablehnungs- und Annahmebereich}\en{rejection and acceptance region}\\
+\texttt{critical} & \de{kritischer Wert}\en{critical value}\\
+\texttt{alpha, beta, power} & \de{tatsächliche Fehler und Güte}\en{actual errors and power}\\
+\texttt{p-value} & \de{$p$-Wert der Beobachtung}\en{$p$-value of the observation}\\
+\texttt{statistic, df, n} & \de{Prüfgröße, Freiheitsgrade, Umfang}\en{test statistic, degrees of freedom, size}\\
+\texttt{rule, decision} & \de{Entscheidungsregel und Entscheidung}\en{decision rule and decision}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\stochTestText{rule} \stochTestText{decision}
+Fehler / errors: $\alpha=\stochTestText{alpha}$, $\beta=\stochTestText{beta}$
+\end{tkzltxexample}
+\begin{center}
+\stochTestText{rule} \stochTestText{decision}\\
+Fehler / errors: $\alpha=\stochTestText{alpha}$, $\beta=\stochTestText{beta}$
+\end{center}
+
+\begin{NewMacroBox}{stochTestFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt die Rechnung zu \texttt{alpha}, \texttt{beta}, \texttt{power}, \texttt{critical},
+\texttt{p-value} oder \texttt{statistic}.}
+\en{Writes the calculation of \texttt{alpha}, \texttt{beta}, \texttt{power}, \texttt{critical},
+\texttt{p-value} or \texttt{statistic}.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\[\stochTestFormula{critical}\]
+\[\stochTestFormula{alpha}\]
+\[\stochTestFormula{beta}\]
+\[\stochTestFormula{p-value}\]
+\[\stochTestFormula[method=normal]{critical}\]
+\end{tkzltxexample}
+\[\stochTestFormula{critical}\]
+\[\stochTestFormula{alpha}\]
+\[\stochTestFormula{beta}\]
+\[\stochTestFormula{p-value}\]
+\[\stochTestFormula[method=normal]{critical}\]
+
+\begin{NewMacroBox}{stochStoreTest}{\oarg{\de{Optionen}\en{options}}\marg{\textbackslash\de{makro}\en{macro}}\marg{\de{Größe}\en{quantity}}}
+\de{Speichert eine Größe als Dezimalzahl mit Punkt zum Weiterrechnen.}
+\en{Stores a quantity as a decimal number with a point for further computations.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochStoreTest[test=T]{\grenze}{critical}
+\stochPlot[binomial={n=100,p=0.5}, mark={>=\grenze}, legend, width=9cm]
+\end{tkzexample}
+
+\subsection{\de{$t$-Test und $\chi^2$-Test}\en{$t$ test and $\chi^2$ test}}
+\de{Ist die Standardabweichung nur aus der Messreihe bekannt, hat die Prüfgröße eine $t$-Verteilung.}
+\en{If the standard deviation is only known from the measurements, the test statistic has a $t$
+distribution.}
+\begin{tkzexample}[]
+\stochHypothesis{M}{mu0=10, data={10.2,9.8,10.6,10.9,10.4,10.1}}
+\stochTest[width=10cm, height=5.5cm]
+\end{tkzexample}
+\begin{tkzltxexample}[]
+\[\stochTestFormula{statistic}\]
+\end{tkzltxexample}
+\[\stochTestFormula{statistic}\]
+\de{Mit \texttt{mu1} gibt es auch beim $t$-Test den Fehler 2.~Art und die Gütefunktion. Ist $\mu_1$ der wahre
+Mittelwert, dann hat die Prüfgröße eine nichtzentrale $t$-Verteilung mit
+$\delta=(\mu_1-\mu_0)\sqrt{n}/s$. Dabei steht $s$ für die wahre Standardabweichung.}
+\en{With \texttt{mu1}, the type II error and the power function are available for the $t$ test, too. If $\mu_1$ is
+the true mean, the test statistic has a noncentral $t$ distribution with
+$\delta=(\mu_1-\mu_0)\sqrt{n}/s$. Here, $s$ is taken as the true standard deviation.}
+\begin{tkzexample}[]
+\stochHypothesis{N}{n=12, mu0=50, mu1=52, sd=3}
+\stochTest[width=8.5cm, height=5cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochPowerCurve[test=N, n={6,12,24}, width=9cm, height=5cm]
+\end{tkzexample}
+\de{Eine einfache Liste in \texttt{counts} prüft, ob eine Verteilung passt (Anpassungstest), eine Liste
+von Zeilen prüft, ob zwei Merkmale unabhängig sind.}
+\en{A simple list in \texttt{counts} tests whether a distribution fits (goodness of fit), a list of rows
+tests whether two attributes are independent.}
+\begin{NewMacroBox}{stochCountTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Tabelle der beobachteten und erwarteten Häufigkeiten eines $\chi^2$-Tests. Bei zwei Merkmalen stehen
+die erwarteten Werte in Klammern.}
+\en{Table of the observed and expected counts of a $\chi^2$ test. For two attributes, the expected values are
+shown in parentheses.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{observed, expected}{\de{auch}\en{also} \texttt{contributions}}
+\TOline{rows, columns}{---}{\de{Namen der Zeilen und Spalten}\en{names of the rows and columns}}
+\TOline{digits}{2}{\de{Nachkommastellen}\en{decimal places}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochCountTable[counts={18,22,15,20,25,20},
+  show={observed,expected,contributions}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochHypothesis{U}{counts={{30,20},{15,35}}}
+\stochCountTable[rows={A,B}, columns={+,--}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochTest[width=10cm, height=5cm]
+\end{tkzexample}
+\begin{tkzltxexample}[]
+\[\stochTestFormula{statistic}\]
+\[\stochTestFormula{p-value}\]
+\end{tkzltxexample}
+{\small\[\stochTestFormula{statistic}\]}
+\[\stochTestFormula{p-value}\]
+
+\subsection{\de{Prognoseintervalle}\en{Prediction intervals}}
+\begin{NewMacroBox}{stochPrognosis}{\oarg{\de{Optionen}\en{options}}}
+\de{Bekannt ist $p$. Gezeigt wird, welche Trefferzahlen in einer Stichprobe zu erwarten sind.}
+\en{The value $p$ is known. Shown are the numbers of successes to be expected in a sample.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n, p}{---}{\de{Umfang und Trefferwahrscheinlichkeit}\en{size and probability of a success}}
+\TOline{level}{95\,\%}{\de{Sicherheitswahrscheinlichkeit}\en{confidence level}}
+\TOline{z}{---}{\de{stattdessen Vielfaches von $\sigma$}\en{multiple of $\sigma$ instead}, \texttt{1.96}}
+\TOline{method}{sigma}{\de{\texttt{exact}: kleinster Bereich um $\mu$ mit mindestens dieser Wahrscheinlichkeit}\en{\texttt{exact}: smallest region around $\mu$ with at least this probability}}
+\TOline{relative}{false}{\de{relative Häufigkeiten}\en{relative frequencies}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochPrognosis[n=100, p=0.4, width=9cm]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochFunnel}{\oarg{\de{Optionen}\en{options}}}
+\de{Prognoseintervalle der relativen Häufigkeit für wachsendes $n$. Die Breite nimmt mit $1/\sqrt n$ ab.
+\texttt{level} darf eine Liste sein, \texttt{mark} zeichnet Stichproben $(n,h)$ ein.}
+\en{Prediction intervals of the relative frequency for increasing $n$. The width decreases like $1/\sqrt n$.
+\texttt{level} may be a list, \texttt{mark} adds samples $(n,h)$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochFunnel[p=0.4, level={0.9,0.99}, range={10..800},
+  mark={(100,0.45),(300,0.42),(600,0.34)}, width=10cm]
+\end{tkzexample}
+
+\subsection{\de{Konfidenzintervalle}\en{Confidence intervals}}
+\begin{NewMacroBox}{stochConfidence}{\oarg{\de{Optionen}\en{options}}}
+\de{Bekannt ist die Stichprobe, gesucht wird $p$ oder $\mu$. Eine Liste in \texttt{k}, \texttt{method} oder
+\texttt{level} zeichnet mehrere Intervalle untereinander.}
+\en{The sample is known, $p$ or $\mu$ is wanted. A list in \texttt{k}, \texttt{method} or \texttt{level}
+draws several intervals below each other.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n, k}{---}{\de{Umfang und Trefferzahl, statt \texttt{k} auch \texttt{h}}\en{size and number of successes, or \texttt{h} instead of \texttt{k}}}
+\TOline{mean, sigma}{---}{\de{Mittelwert bei bekanntem $\sigma$}\en{mean with known $\sigma$}}
+\TOline{mean, sd}{---}{\de{Mittelwert mit $t$-Verteilung, auch \texttt{data}}\en{mean with $t$ distribution, also \texttt{data}}}
+\TOline{level, z}{95\,\%}{\de{wie oben}\en{as above}}
+\TOline{method}{wilson}{\de{\texttt{wald}: einfache Näherung, \texttt{exact}: Clopper-Pearson}\en{\texttt{wald}: simple approximation, \texttt{exact}: Clopper--Pearson}}
+\TOline{p, mu0}{---}{\de{wahrer Wert; Intervalle, die ihn verfehlen, wechseln die Farbe}\en{true value; intervals missing it change the colour}}
+\TOline{names}{---}{\de{eigene Beschriftungen}\en{own labels}}
+\TOline{labels}{auto}{\de{Grenzen anschreiben}\en{show the bounds}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochConfidence[n=100, k=42, method={wilson,wald,exact}, width=10cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochConfidence[n=100, k={42,51,38,55,30}, p=0.4, width=10cm]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochConfidenceEllipse}{\oarg{\de{Optionen}\en{options}}}
+\de{Die Ellipse enthält alle Paare $(p,h)$, die zueinander passen. Waagerecht liest man zu $h$ das
+Konfidenzintervall ab, senkrecht zu $p$ das Prognoseintervall.}
+\en{The ellipse contains all pairs $(p,h)$ that are compatible. Horizontally, one reads off the confidence
+interval of $h$, vertically the prediction interval of $p$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochConfidenceEllipse[n=50, h=0.42, p=0.7]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochInterval}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Werte im Text. Mit \texttt{p} entsteht ein Prognoseintervall, mit \texttt{k}, \texttt{h}, \texttt{mean}
+oder \texttt{data} ein Konfidenzintervall. Größen: \texttt{interval}, \texttt{lower}, \texttt{upper},
+\texttt{length}, \texttt{center}, \texttt{formula}; bei Prognosen auch \texttt{integers} und
+\texttt{probability}. \texttt{\textbackslash stochStoreInterval} speichert eine Zahl wie
+\texttt{\textbackslash stochStoreTest}.}
+\en{Values in the text. With \texttt{p}, a prediction interval is computed, with \texttt{k}, \texttt{h},
+\texttt{mean} or \texttt{data} a confidence interval. Quantities: \texttt{interval}, \texttt{lower},
+\texttt{upper}, \texttt{length}, \texttt{center}, \texttt{formula}; for predictions also \texttt{integers}
+and \texttt{probability}. \texttt{\textbackslash stochStoreInterval} stores a number like
+\texttt{\textbackslash stochStoreTest}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochInterval[n=100,p=0.4]{integers}$, \quad
+$\stochInterval[n=100,k=42]{interval}$, \quad
+\stochStoreInterval[n=100,k=42]{\oben}{upper}\oben
+\end{tkzexample}
+\begin{tkzltxexample}[]
+\[\stochInterval[n=100, p=0.4]{formula}\]
+\[\stochInterval[n=100, k=42]{formula}\]
+\[\stochInterval[n=100, k=42, method=wald]{formula}\]
+\[\stochInterval[n=100, k=42, method=exact]{formula}\]
+\[\stochInterval[n=25, mean=48.2, sigma=4]{formula}\]
+\end{tkzltxexample}
+\[\stochInterval[n=100, p=0.4]{formula}\]
+\[\stochInterval[n=100, k=42]{formula}\]
+\[\stochInterval[n=100, k=42, method=wald]{formula}\]
+\[\stochInterval[n=100, k=42, method=exact]{formula}\]
+\[\stochInterval[n=25, mean=48.2, sigma=4]{formula}\]
+
+\subsection{\de{Stichprobenumfang}\en{Sample size}}
+\begin{NewMacroBox}{stochSampleSize}{\oarg{\de{Optionen}\en{options}}\marg{n \textbar\ formula}}
+\de{Kleinster nötiger Umfang. Mit \texttt{length} für ein Konfidenzintervall dieser Länge (ohne \texttt{p}
+im ungünstigsten Fall $p=0{,}5$, mit \texttt{sigma} für einen Mittelwert), sonst für einen Test, der
+\texttt{alpha} und \texttt{beta} einhält.}
+\en{Smallest size needed. With \texttt{length} for a confidence interval of this length (without \texttt{p}
+in the worst case $p=0.5$, with \texttt{sigma} for a mean), otherwise for a test that complies with
+\texttt{alpha} and \texttt{beta}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochSampleSize[length=0.04]{n}$: \quad
+$\stochSampleSize[length=0.04]{formula}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochSampleSize[p0=0.5, p1=0.6, alpha=0.05, beta=0.1]{formula}$
+\end{tkzexample}
+
+\subsection{\de{Aussehen}\en{Look}}
+\de{Stile der Tests: \texttt{stoch null}, \texttt{stoch alternative}, \texttt{stoch alpha},
+\texttt{stoch beta}, \texttt{stoch critical line}, \texttt{stoch decision}, \texttt{stoch observed} und
+\texttt{stoch observed line}. Stile der Intervalle: \texttt{stoch interval}, \texttt{stoch bound},
+\texttt{stoch true line}, \texttt{stoch funnel}, \texttt{stoch sample} und \texttt{stoch ellipse}.}
+\en{Styles of the tests: \texttt{stoch null}, \texttt{stoch alternative}, \texttt{stoch alpha},
+\texttt{stoch beta}, \texttt{stoch critical line}, \texttt{stoch decision}, \texttt{stoch observed} and
+\texttt{stoch observed line}. Styles of the intervals: \texttt{stoch interval}, \texttt{stoch bound},
+\texttt{stoch true line}, \texttt{stoch funnel}, \texttt{stoch sample} and \texttt{stoch ellipse}.}
+\begin{tkzexample}[]
+\tikzset{stoch critical line/.append style={draw=red, solid}}
+\stochTest[n=40, p0=0.3, side=left, colors={teal}, width=9cm,
+  height=5cm]
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{stoch null}{draw=black!45, line width=0.2pt, fill opacity=0.25, draw opacity=0.5}{\de{Verteilung unter $H_0$}\en{distribution under $H_0$}}
+\hhgymStyle{area}{stoch alternative}{draw=black!45, line width=0.2pt, fill opacity=0.25, draw opacity=0.5}{\de{Verteilung unter $H_1$}\en{distribution under $H_1$}}
+\hhgymStyle{area}{stoch alpha}{draw=black!65, line width=0.2pt, fill opacity=0.9}{\de{Fehler 1.~Art}\en{type I error}}
+\hhgymStyle{area}{stoch beta}{draw=black!65, line width=0.2pt, fill opacity=0.65}{\de{Fehler 2.~Art}\en{type II error}}
+\hhgymStyle{line}{stoch outline}{line width=0.4pt, fill=none}{\de{Umriss der Verteilung}\en{outline of the distribution}}
+\hhgymStyle{line}{stoch outside}{stoch bar}{\de{Balken außerhalb des Bereichs}\en{bars outside the region}}
+\hhgymStyle{line}{stoch critical line}{draw=black, line width=0.7pt, dashed}{\de{kritischer Wert}\en{critical value}}
+\hhgymStyle{text}{stoch decision}{inner xsep=4pt, inner ysep=1pt, font=\textbackslash scriptsize}{\de{Annehmen und Ablehnen}\en{accept and reject}}
+\hhgymStyle{line}{stoch observed line}{draw=stochsolutioncolor, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{Pfeil zum beobachteten Wert}\en{arrow to the observed value}}
+\hhgymStyle{text}{stoch observed}{above, inner sep=1.5pt, fill=white, fill opacity=0.8, text opacity=1, font=\textbackslash footnotesize, text=stochsolutioncolor}{\de{beobachteter Wert}\en{observed value}}
+\hhgymStyle{line}{stoch level line}{draw=black!55, line width=0.5pt, densely dotted}{\de{Signifikanzniveau}\en{significance level}}
+\hhgymStyle{line}{stoch guide}{draw=black!55, line width=0.4pt, densely dashed}{\de{Hilfslinien}\en{guide lines}}
+\hhgymStyle{text}{stoch value}{inner sep=2.5pt, fill=white, fill opacity=0.8, text opacity=1, font=\textbackslash scriptsize}{\de{Werte an der Kurve}\en{values at the curve}}
+\hhgymStyle{line}{stoch interval}{line width=1.4pt, \{Bar[width=6pt]\}-\{Bar[width=6pt]\}}{\de{Vertrauensintervalle}\en{confidence intervals}}
+\hhgymStyle{text}{stoch bound}{inner xsep=0pt, inner ysep=3.5pt, font=\textbackslash scriptsize}{\de{Grenzen der Intervalle}\en{bounds of the intervals}}
+\hhgymStyle{line}{stoch true line}{draw=black!80, line width=0.7pt, dashed}{\de{wahrer Wert}\en{true value}}
+\hhgymStyle{area}{stoch funnel}{fill opacity=0.25, line width=0.7pt}{\de{Trichter der Sigma-Umgebungen}\en{funnel of the sigma intervals}}
+\hhgymStyle{line}{stoch sample}{black}{\de{Stichprobe}\en{sample}}
+\hhgymStyle{area}{stoch ellipse}{fill opacity=0.15, line width=0.9pt}{\de{Vertrauensellipse}\en{confidence ellipse}}
+\hhgymStyle{line}{stoch error cell}{opacity=0.3, rounded corners=1.5pt}{\de{Felder mit Fehlentscheidungen}\en{cells with wrong decisions}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{stoch guide/.append style={draw=red, very thick},
+  stoch value/.append style={text=blue, font=\bfseries},
+  stoch ellipse/.append style={fill=orange!50}}
+\stochConfidenceEllipse[n=50, h=0.42, p=0.7]}
+\end{tkzexample}

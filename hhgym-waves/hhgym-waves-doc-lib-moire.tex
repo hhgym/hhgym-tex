@@ -1,0 +1,121 @@
+% hhgym-waves, Bibliothek / library moire
+\hhgymLibrarySection{moire}{\de{Moiré-Muster}\en{moiré patterns}}\label{sec:moire}
+\de{Zwei feine Gitter übereinander erzeugen grobe Streifen. Die Bibliothek zeichnet die
+Gitter und berechnet die Lage der Streifen. Gitter werden mit \cs{wavedef} beschrieben:}
+\en{Two fine grids on top of each other produce coarse fringes. The library draws the
+grids and computes the position of the fringes. Grids are described with \cs{wavedef}:}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+grid & \texttt{lines}, \texttt{circles}, \texttt{radial} \de{(Strahlen)}\en{(rays)}, \texttt{fresnel} \de{(Zonenplatte)}\en{(zone plate)}, \texttt{dots} \de{(Punktgitter)}\en{(lattice of dots)}, \texttt{random} \de{(Zufallspunkte)}\en{(random dots)}\\
+spacing & \de{Gitterabstand (0.2); bei \texttt{fresnel} der Radius der ersten Zone}\en{grid spacing (0.2); for \texttt{fresnel} the radius of the first zone}\\
+ratio & \de{dunkler Anteil (0.5)}\en{dark fraction (0.5)}\\
+angle, shift, scale & \de{Drehung in Grad, Verschiebung wie \texttt{\{0.5,0\}}, Vergrößerung}\en{rotation in degrees, shift such as \texttt{\{0.5,0\}}, magnification}\\
+count & \de{Zahl der Strahlen (60) oder der Zufallspunkte auf $12\times12$ (3000)}\en{number of rays (60) or of random dots on $12\times12$ (3000)}\\
+seed, width & \de{Zufallsfolge und Radius der Zufallspunkte (1, 0.03)}\en{random sequence and radius of the random dots (1, 0.03)}\\
+sheet & \de{Gitter nur auf einem Blatt dieser Größe wie \texttt{\{4,3\}}}\en{grid only on a sheet of this size such as \texttt{\{4,3\}}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymMacroSection{waveMoire}
+\begin{NewMacroBox}{waveMoire}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Gittern}\en{list of grids}}}
+\de{Zeichnet die Gitter übereinander. Der Befehl steht in einer
+\texttt{tikzpicture}-Umgebung.}
+\en{Draws the grids on top of each other. The command is used in a \texttt{tikzpicture}
+environment.}
+\begin{hhgymTable}
+\OptHead
+\TOline{size}{\{6,4\}}{\de{Breite und Höhe des Ausschnitts}\en{width and height of the section}}
+\TOline{radius}{---}{\de{stattdessen runder Ausschnitt}\en{circular section instead}}
+\TOline{center}{\{0,0\}}{\de{Mitte des Ausschnitts}\en{centre of the section}}
+\TOline{fringes}{---}{\de{Mitten der hellen Streifen der ersten beiden Gitter}\en{centres of the bright fringes of the first two grids}}
+\TOline{frame}{true}{\de{Rand zeichnen}\en{draw the edge}}
+\TOline{samples}{180}{\de{Feinheit der Streifenlinien}\en{resolution of the fringe lines}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Blätter mit gleichen Liniengittern, um $8^\circ$ gedreht. \cs{waveValue} kennt mit
+\texttt{moire=\{A,B\}} den Streifenabstand (\texttt{fringe spacing}), seine Richtung
+(\texttt{fringe angle}) und die Vergrößerung (\texttt{magnification}), bei Strahlengittern
+die Zahl der Streifen (\texttt{fringe count}):}
+\en{Two sheets with equal line grids, rotated by $8^\circ$. With \texttt{moire=\{A,B\}},
+\cs{waveValue} knows the \texttt{fringe spacing}, the \texttt{fringe angle} and the
+\texttt{magnification}, and for ray grids the \texttt{fringe count}:}
+\begin{tkzexample}[]
+\wavedef{A}{grid=lines, spacing=0.15, sheet={5,3.4}, shift={-1.2,0}}
+\wavedef{B}{grid=lines, spacing=0.15, sheet={5,3.4}, shift={1.2,0},
+  angle=8}
+\begin{tikzpicture}
+  \waveMoire[size={8.4,4.2}, frame=false, fringes]{A,B}
+\end{tikzpicture}\quad
+$D=\waveValue{moire={A,B}}{fringe spacing}$
+\end{tkzexample}
+\de{Kreisgitter als Modell zweier Quellen: Die hellen Streifen liegen wie die Maxima in der
+Wellenwanne. Rechts zwei Strahlengitter mit 60 und 54 Strahlen:}
+\en{Circular grids as a model of two sources: the bright fringes lie like the maxima in
+the ripple tank. On the right two ray grids with 60 and 54 rays:}
+\begin{tkzexample}[]
+\wavedef{A}{grid=circles, spacing=0.25, shift={0,0.75}}
+\wavedef{B}{grid=circles, spacing=0.25, shift={0,-0.75}}
+\begin{tikzpicture}
+  \waveMoire[size={4,4}, center={2,0}]{A,B}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[size={4,4}, center={2,0}, fringes]{A,B}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=radial}, {grid=radial, count=54}}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Verschobene Zonenplatten ergeben gerade Streifen. Zufallspunkte zeigen Glass-Muster:
+Kreise bei einer Drehung, Strahlen bei einer Vergrößerung.}
+\en{Shifted zone plates yield straight fringes. Random dots show Glass patterns: circles
+for a rotation, rays for a magnification.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=fresnel, spacing=0.5, shift={-0.3,0}},
+    {grid=fresnel, spacing=0.5, shift={0.3,0}}}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=random}, {grid=random, angle=5}}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \waveMoire[radius=2]{{grid=random}, {grid=random, scale=1.06}}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Stile: \texttt{wave moire grid} für alle Gitter, \texttt{wave moire 1} bis \texttt{3}
+für die einzelnen, dazu \texttt{wave moire sheet}, \texttt{wave moire fringe} und
+\texttt{wave moire frame}. So lassen sich die Gitter färben:}
+\en{Styles: \texttt{wave moire grid} for all grids, \texttt{wave moire 1} to \texttt{3} for
+the single ones, and \texttt{wave moire sheet}, \texttt{wave moire fringe} and
+\texttt{wave moire frame}. This is how to colour the grids:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[wave moire 1/.style={fill=waveblue},
+    wave moire 2/.style={fill=orange}]
+  \waveMoire[size={8,2.4}]{{grid=dots, spacing=0.16},
+    {grid=dots, spacing=0.16, angle=6}}
+\end{tikzpicture}
+\end{tkzexample}
+
+% Bibliotheken chaos, acoustics, space, data (deutsch und englisch)
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{wave moire grid}{fill=black}{\de{Linien der Gitter}\en{lines of the grids}}
+\hhgymStyle{none}{wave moire 1 \dots\ 3}{\de{leer}\en{empty}}{\de{Zusatz für Gitter 1 bis 3}\en{addition for grid 1 to 3}}
+\hhgymStyle{none}{wave moire sheet}{\de{leer}\en{empty}}{\de{Hintergrund}\en{background}}
+\hhgymStyle{line}{wave moire frame}{draw=black!60}{\de{Rahmen}\en{frame}}
+\hhgymStyle{line}{wave moire fringe}{draw=red!85!black, very thick, line join=round}{\de{berechnete Moiré-Streifen}\en{computed moiré fringes}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{wave moire grid/.append style={fill=orange!50},
+  wave moire frame/.append style={draw=red, very thick}}
+\begin{tikzpicture}[wave moire 1/.style={fill=waveblue},
+    wave moire 2/.style={fill=orange}]
+  \waveMoire[size={8,2.4}]{{grid=dots, spacing=0.16},
+    {grid=dots, spacing=0.16, angle=6}}
+\end{tikzpicture}}
+\end{tkzexample}

@@ -1,0 +1,143 @@
+% hhgym-fractal, Bibliothek / library dimension
+\hhgymLibrarySection{dimension}{\de{Box-Counting}\en{box counting}}\de{Die Box-Dimension misst man, indem man Gitter mit immer kleinerer Weite
+$\varepsilon$ über die Figur legt und die getroffenen Kästchen $N(\varepsilon)$
+zählt. Die Figur bestimmt \texttt{of}: ein Befehl des Pakets ohne Rückstrich, dessen
+Optionen und Punkte man wie gewohnt angibt. Möglich sind}
+\en{The box dimension is measured by laying grids of ever smaller mesh $\varepsilon$
+over the figure and counting the boxes $N(\varepsilon)$ that are hit. The figure is
+given by \texttt{of}: a command of the package without backslash, whose options and
+points are given as usual. Possible are}
+\texttt{kochcurve}, \texttt{kochsnowflake}, \texttt{cantorset},
+\texttt{sierpinskitriangle}, \texttt{sierpinskicarpet}, \texttt{lsystem},
+\texttt{ifsfractal}, \texttt{henonmap}, \texttt{fractaltree},
+\texttt{pythagorastree}, \texttt{apolloniangasket}, \texttt{fractalprofile},
+\texttt{fibonacciword}, \texttt{fibonaccisnowflake}, \texttt{hilbertcurve},
+\texttt{peanocurve}, \texttt{kleinianlimitset}, \texttt{mandelbrot},
+\texttt{juliaset}, \texttt{burningship} \de{und}\en{and}
+\texttt{escapefractal}\de{ (hier zählt der Rand der Menge)}\en{ (here the boundary of
+the set is counted)}. \de{Eigene Daten gibt man mit \texttt{of=polyline} oder
+\texttt{of=points} an, z.\,B. eine Küstenlinie.}\en{Your own data are given with
+\texttt{of=polyline} or \texttt{of=points}, e.\,g. a coastline.}
+
+\hhgymMacroSection{boxcounting}
+\begin{NewMacroBox}{boxcounting}{\oarg{\de{Optionen}\en{options}}\parg{\dots}}
+\de{Zeichnet die Figur mit Gitter und färbt die getroffenen Kästchen.}
+\en{Draws the figure with a grid and colours the boxes that are hit.}
+\begin{hhgymTable}
+\OptHead
+\TOline{of}{kochcurve}{\de{Figur}\en{figure}}
+\TOline{n}{16}{\de{Kästchen auf der längeren Seite}\en{boxes along the longer side}}
+\TOline{grid, show boxes}{true}{\de{Gitter und Kästchen zeichnen}\en{draw grid and boxes}}
+\TOline{data}{---}{\de{Punkte \texttt{\{x,y; x,y; …\}} bei \texttt{polyline}, \texttt{points}}\en{points \texttt{\{x,y; x,y; …\}} for \texttt{polyline}, \texttt{points}}}
+\TOline{file}{---}{\de{Datei mit einem Punkt je Zeile; Leerzeile: neuer Linienzug}\en{file with one point per line; empty line: new polyline}}
+\TOline{closed}{false}{\de{Linienzug schließen}\en{close the polyline}}
+\midrule
+\ValHead
+\TOline{boxes, n, epsilon}{---}{\de{getroffene Kästchen, Teilung, Gitterweite}\en{boxes hit, division, mesh}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \n [count=\i from 0] in {3,9,27} {
+    \boxcounting[of=kochcurve, n=\n, xshift=4*\i cm](0,0)(3.7,0)
+    \node[below] at (4*\i+1.85,0) {$N=\fractalRawValue{boxes}$};
+  }
+  \begin{scope}[yshift=-3.4cm]
+    \boxcounting[of=mandelbrot, n=24, scale=1.25, xshift=2.1cm](-2.1,-1.2)(0.7,1.2)
+    \boxcounting[of=ifsfractal, n=20, points=8000](4.9,-1.5)(6.9,1.5)
+    \boxcounting[of=polyline, n=10, closed, xshift=8.5cm, yshift=-1.5cm,
+      data={0,0.5; 1,0; 1.6,0.6; 2.8,0.2; 3,1.4; 2.2,1.6; 2.4,2.8; 1.2,2.4;
+        0.6,2.9; 0.8,1.6; 0,1.5}]
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{boxcountingplot}
+\begin{NewMacroBox}{boxcountingplot}{\oarg{\de{Optionen}\en{options}}\parg{\dots}}
+\de{Doppelt logarithmisches Diagramm der Zählung mit Ausgleichsgerade
+(kleinste Quadrate); ihre Steigung ist die Box-Dimension. Punkte in runden Klammern
+gehören zur Figur, das Diagramm verschiebt man mit \texttt{shift}.}
+\en{Double logarithmic diagram of the counts with a regression line (least squares);
+its slope is the box dimension. Points in parentheses belong to the figure; the
+diagram is moved with \texttt{shift}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{sizes}{\{2,4,8,16,32,64\}}{\de{Teilungen $n=1/\varepsilon$}\en{divisions $n=1/\varepsilon$}}
+\TOline{fit range}{\de{alle}\en{all}}{\de{\texttt{\{a:b\}}: nur Gitter mit $a\le n\le b$ für die Gerade}\en{\texttt{\{a:b\}}: use only grids with $a\le n\le b$ for the line}}
+\TOline{fit line}{true}{\de{\texttt{solutions}: Gerade nur mit Lösungen zeigen}\en{\texttt{solutions}: show the line only with solutions}}
+\TOline{width, height}{6, 4.5}{\de{Größe des Diagramms}\en{size of the diagram}}
+\TOline{grid}{true}{\de{Gitterlinien}\en{grid lines}}
+\midrule
+\ValHead
+\TOline{dimension}{---}{\de{Steigung $D$}\en{slope $D$}}
+\TOline{intercept, r2}{---}{\de{Achsenabschnitt, Bestimmtheitsmaß}\en{intercept, coefficient of determination}}
+\TOline{n1, N1, n2, \dots}{---}{\de{Teilungen und Anzahlen}\en{divisions and counts}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \boxcountingplot[of=sierpinskitriangle, sizes={2,4,8,16,32,64,128},
+    width=4.2, height=3.6]
+  \boxcountingplot[of=mandelbrot, pixels=700, sizes={2,4,8,16,32,64,128},
+    fit range={8:64}, width=4.2, height=3.6, xshift=6.8cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Die Werte hängen von der Lage und den Weiten der Gitter ab. Zur Figur
+passende Teilungen (Potenzen von 3 bei Koch und Teppich, von 2 beim
+Sierpinski-Dreieck) kommen dem genauen Wert am nächsten. Sehr feine Gitter sehen
+nur noch die Strecken der gezeichneten Stufe, deshalb die Option
+\texttt{fit range}.}
+\en{The values depend on the position and mesh of the grids. Divisions matching the
+figure (powers of 3 for Koch and carpet, of 2 for the Sierpinski triangle) come
+closest to the exact value. Very fine grids only see the segments of the drawn level,
+hence the option \texttt{fit range}.}
+
+\hhgymMacroSection{boxcountingtable}
+\begin{NewMacroBox}{boxcountingtable}{\oarg{\de{Optionen}\en{options}}\parg{\dots}}
+\de{Tabelle der Zählung (außerhalb einer \texttt{tikzpicture}). Die letzte Spalte
+enthält die Steigung zwischen zwei Zeilen.}
+\en{Table of the counts (outside a \texttt{tikzpicture}). The last column contains the
+slope between two rows.}
+\begin{hhgymTable}
+\OptHead
+\TOline{of, sizes, data, file}{}{\de{wie oben}\en{as above}}
+\TOline{hide}{none}{\de{Spalten \texttt{count}, \texttt{log}, \texttt{slope} leer lassen, bis \texttt{solutions} an ist}\en{leave the columns \texttt{count}, \texttt{log}, \texttt{slope} empty until \texttt{solutions} is on}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\boxcountingtable[of=sierpinskicarpet, sizes={3,9,27,81}]
+\boxcountingtable[of=kochcurve, sizes={3,9,27,81}, hide={log,slope}]
+\end{tkzltxexample}
+\begin{center}\small
+\boxcountingtable[of=sierpinskicarpet, sizes={3,9,27,81}]
+
+\medskip
+\boxcountingtable[of=kochcurve, sizes={3,9,27,81}, hide={log,slope}]
+\end{center}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{fractal box}{fill=orange!35}{\de{gezählte Kästchen}\en{counted boxes}}
+\hhgymStyle{text}{fractal axis}{draw=black, line width=0.5pt, -\{Stealth[length=5pt]\}, font=\textbackslash small}{\de{Achsen des Diagramms}\en{axes of the diagram}}
+\hhgymStyle{text}{fractal tick label}{font=\textbackslash footnotesize, inner sep=1.5pt}{\de{Zahlen an den Achsen}\en{numbers at the axes}}
+\hhgymStyle{line}{fractal fit}{draw=red!80!black, line width=0.8pt}{\de{Ausgleichsgerade}\en{regression line}}
+\hhgymStyle{text}{fractal fit label}{above left, text=red!80!black, font=\textbackslash small, fill=white, inner sep=2pt}{\de{Beschriftung der Ausgleichsgeraden}\en{label of the regression line}}
+\hhgymStyle{dot}{fractal data point}{circle, fill=fractal-blue, inner sep=0pt, minimum size=4pt}{\de{Messpunkte}\en{data points}}
+\hhgymStyle{area}{fractal data unused}{fill=white, draw=fractal-blue}{\de{nicht benutzte Messpunkte}\en{unused data points}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{fractal axis/.append style={text=blue, font=\bfseries},
+  fractal fit/.append style={draw=red, very thick},
+  fractal data unused/.append style={fill=orange!50}}
+\begin{tikzpicture}
+  \boxcountingplot[of=sierpinskitriangle, sizes={2,4,8,16,32,64,128},
+    width=4.2, height=3.6]
+  \boxcountingplot[of=mandelbrot, pixels=700, sizes={2,4,8,16,32,64,128},
+    fit range={8:64}, width=4.2, height=3.6, xshift=6.8cm]
+\end{tikzpicture}}
+\end{tkzexample}

@@ -1,53 +1,71 @@
-# hhgym-conics 0.2
+# hhgym-conics
 
-Kegelschnitte und Quadriken mit TikZ. Neufassung der Ideen von
-pst-hyperboloid und pst-ellipsoid (und mehr), ohne PSTricks-Code und ohne
-PSTricks-Namen. Entwickelt mit Hilfe von Claude (Anthropic).
+**Kegelschnitte in der Ebene und Quadriken im Raum, mit allem, was in der Schule und im Studium dazugehört.**
 
-- Ebene Kegelschnitte: `\conic` (Normalform, Brennpunkte, Brennpunkt +
-  Leitlinie + e, allgemeine Gleichung, fünf Punkte) mit Brennpunkten,
-  Scheiteln, Achsen, Leitlinien, Asymptoten, Haupt-/Nebenkreis,
-  Brennpunktsehne, Tangenten, Normalen, Brennstrahlen, Gärtnerkonstruktion,
-  Schmiegkreisen, Evolute, Tangenten von einem Punkt, Polare; Werte mit
-  `\conicRawValue`/`\conicValue` (Art, a, b, c, e, p, Normalform, Gleichung …).
-- Räumliche Szenen: Umgebung `quadricscene` mit `\quadric` (Ellipsoid, Kugel,
-  ein-/zweischaliges Hyperboloid, Kegel, Paraboloid, Sattel, Zylinder;
-  schattiert, Schachbrett, Schnitte, Ausschnitte, Erzeugende, Fadenmodell,
-  Nabelpunkte, Kreisschnitte), `\quadricPlane`, `\quadricSection` (Art wird
-  erkannt), `\quadricPoint`, `\quadricLine`, `\quadricCircle`,
-  `\quadricCurve`, `\quadricAxes`, `\quadricTikz`; Verdeckung exakt.
-- Dandelin-Kugeln: `\dandelin` (3D, Ellipse/Parabel/Hyperbel, Punkt P mit
-  Mantellinie, Werte |PF1|+|PF2|) und `\dandelinsection` (ebenes Schnittbild).
+Eine Ellipse kann man durch ihre Halbachsen beschreiben, durch zwei
+Brennpunkte, durch Brennpunkt, Leitlinie und Exzentrizität, durch eine
+Gleichung zweiten Grades oder durch fünf Punkte. hhgym-conics versteht alle
+diese Angaben, erkennt die Art des Kegelschnitts selbst und zeichnet auf
+Wunsch Brennpunkte, Achsen, Asymptoten, Tangenten, Brennstrahlen oder die
+Gärtnerkonstruktion dazu.
 
-Bibliotheken (`\usepackage[intersections,physics]{hhgym-conics}` oder
-`\usetikzconicslibrary{...}`):
+Im Raum zeichnet das Paket Ellipsoide, Hyperboloide, Kegel, Paraboloide und
+Zylinder als schattierte Flächen mit richtiger Verdeckung. Ebene Schnitte
+werden berechnet und als Kegelschnitt erkannt. Die Dandelin-Kugeln zeigen,
+warum der Schnitt eines Kegels Brennpunkte hat, und zwar räumlich und als
+ebenes Schnittbild.
 
-- `intersections`: `\conicLine`, `\conicIntersection` (auch gemeinsame
-  Tangenten), `\conicPencil`
-- `projective`: `\conicPascal`, `\conicBrianchon`, `\conicPolar`, `\conicPole`,
-  `\conicPolarTriangle`, `\conicSteiner`, `\conicImage`, `\conicProjection`
-- `constructions`: `\conicFolding`, `\conicString`, `\conicTrammel`,
-  `\conicTwoCircles`, `\conicPointwise`, `\conicDirector`
-- `physics`: `\conicOrbit`, `\conicProjectile`, `\conicCannon`, `\conicRays`
-- `quadrics`: `\quadricClassify`, `\quadricIntersection`,
-  `\quadricTangentPlane`, `\quadricPolarPlane`
-- `ruled`: `\ruledSurface`, `\ruledPoint`, `\ruledUnroll`
-- `worksheet`: `\conicSheet`, `\conicTask`, `\conicSolution`, `\conicGrid`,
-  `\conicCut`, `\conicCutSeries`
-- `links`: `\conicToCurve` (hhgym-curves), `\sphericalConic` (hhgym-sphere),
-  `\planetOrbits`
+Bibliotheken führen weiter: zu den Sätzen von Pascal und Brianchon, zu
+Ellipsenzirkeln, zu Planetenbahnen und Parabolspiegeln, zu Regelflächen und zu
+fertigen Arbeitsblättern. Alle berechneten Größen, etwa Exzentrizität oder
+Flächeninhalt, lassen sich im Text abfragen. Bild und Rechnung passen dadurch
+immer zusammen.
 
-Im Kern neu: benannte Kegelschnitte (`name=K`, `\conic[of=K]`), Quadriken aus
-ihrer Gleichung mit Hauptachsen, Bildfolgen mit `\conicanimation`.
+## Dokumentation
 
-Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jede Figur
-wird in `\jobname-cn<n>.tex` zwischengespeichert; danach reicht auch
-`pdflatex` ohne `-shell-escape`.
+- Deutsch: [hhgym-conics-doc-de.pdf](hhgym-conics-doc-de.pdf)
+- English: [hhgym-conics-doc-en.pdf](hhgym-conics-doc-en.pdf)
 
-Dateien: hhgym-conics.sty, hhgym-conics.lua, hhgym-conics-algebra.lua, je Bibliothek
-hhgymconicslibrary<name>.code.tex und hhgym-conics-<name>.lua, Doku deutsch
-(hhgym-conics-doc-de.tex/.pdf) und englisch (hhgym-conics-doc-en.tex/.pdf) mit
-gemeinsamem Inhalt hhgym-conics-doc-body.tex und hhgym-conics-doc-libs.tex, Titelbild
-hhgym-conics-doc-titlepic.tex, hhgym-doc.sty v1.1 (nur für die Doku).
+## Laden
 
+```latex
+\usepackage{hhgym-conics}
+\usepackage[intersections,projective]{hhgym-conics}   % oder gleich mit Bibliotheken
+\usetikzconicslibrary{links}   % oder später in der Präambel
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
+
+## Bibliotheken
+
+| Bibliothek | Inhalt |
+|---|---|
+| `intersections` | Kegelschnitt mit Gerade oder Kegelschnitt, Büschel |
+| `projective` | Pascal, Brianchon, Pol und Polare, Projektionen |
+| `constructions` | Papierfalten, Fadenkonstruktion, Ellipsenzirkel, Leitkreis |
+| `physics` | Kepler-Bahnen, Wurfparabeln, Spiegel |
+| `quadrics` | Hauptachsen, Tangentialebenen, Schnittkurven |
+| `ruled` | Wendelfläche, Möbiusband, Konoide, Abwicklungen |
+| `worksheet` | Aufgaben zu Kegelschnitten mit Lösung |
+| `links` | Kegelschnitte als Kurven, auf der Kugel, als Planetenbahnen |
+
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| animate | nur für Animationen |
+| [hhgym-curves](../hhgym-curves/), [hhgym-sphere](../hhgym-sphere/), [hhgym-astro](../hhgym-astro/) | nur für die Bibliothek `links`, je nach Befehl |
+
+## Herkunft und Lizenz
+
+pst-hyperboloid und pst-ellipsoid von Manuel Luque und Herbert Voß. Ihre Ideen
+sind für TikZ neu umgesetzt, ohne PSTricks-Code.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
 Lizenz: LPPL 1.3c oder später.

@@ -1,0 +1,180 @@
+% hhgym-waves, Bibliothek / library chaos
+\hhgymLibrarySection{chaos}{\de{nichtlineare Schwingungen}\en{nonlinear oscillations}}\label{sec:chaos}
+\de{Hier folgen Schwinger, deren Rückstellkraft nicht zur Auslenkung proportional ist.
+Mit Antrieb können sie sich chaotisch bewegen: Die Gleichung ist eindeutig, trotzdem
+führen fast gleiche Anfangswerte bald zu ganz verschiedenen Bewegungen. Die Bibliothek
+lädt \texttt{oscillations}; alle Befehle von dort gelten auch hier.}
+\en{This library adds oscillators whose restoring force is not proportional to the
+displacement. When driven, they can move chaotically: the equation is deterministic, but
+almost equal initial values soon lead to very different motions. The library loads
+\texttt{oscillations}; all its commands work here, too.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{8.5cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung (Vorgabe)}\en{meaning (default)}\\
+\midrule
+oscillator=duffing & $\ddot x+2\delta\dot x+a\,x+b\,x^3=F\cos\Omega t$\\
+\quad linear, cubic & \de{$a$ ($-1$) und $b$ (1); mit $a<0$ gibt es zwei Ruhelagen}\en{$a$ ($-1$) and $b$ (1); with $a<0$ there are two equilibria}\\
+\quad damping, force & \de{$\delta$ (0.15) und $F$ (0)}\en{$\delta$ (0.15) and $F$ (0)}\\
+\quad drive omega & \de{$\Omega$ (1.2); auch \texttt{drive frequency}}\en{$\Omega$ (1.2); also \texttt{drive frequency}}\\
+oscillator=vanderpol & $\ddot x-\mu(1-x^2)\dot x+x=F\cos\Omega t$\\
+\quad nonlinearity & $\mu$ (1)\\
+amplitude, velocity & \de{Anfangswerte von $x$ und $\dot x$}\en{initial values of $x$ and $\dot x$}\\
+\midrule
+oscillator=double pendulum & \de{Doppelpendel mit zwei Massen an masselosen Stangen}\en{double pendulum with two masses on massless rods}\\
+\quad angles, velocities & \de{Anfangswinkel und Winkelgeschwindigkeiten in Grad}\en{initial angles and angular velocities in degrees}\\
+\quad lengths, masses, gravity & \de{Längen, Massen, Fallbeschleunigung}\en{lengths, masses, gravitational acceleration}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Eine Kugel zwischen zwei Mulden, periodisch angestoßen: Sie springt unregelmäßig hin und
+her. Rechts dieselbe Bewegung im Phasenraum:}
+\en{A ball between two wells, driven periodically: it jumps back and forth irregularly. On
+the right the same motion in phase space:}
+\begin{tkzexample}[]
+\wavedef{D}{oscillator=duffing, force=0.5}
+\begin{wavescene}[axes=time, length=60, x=0.13cm, x ticks=10, height=1.6]
+  \drawwave{D}
+\end{wavescene}
+\begin{wavescene}[axes=plane, domain=-1.6:1.6, height=1.3, x=1.2cm,
+    y=1.2cm, x label=$x$, y label=$\dot x$]
+  \wavePhaseSpace[domain=0:200, line width=0.2pt]{D}
+\end{wavescene}
+\end{tkzexample}
+\de{Beim Doppelpendel zeichnet \cs{waveOscillator} auch die Bahn der unteren Masse.
+\texttt{trail colors} färbt sie nach der Zeit:}
+\en{For the double pendulum \cs{waveOscillator} also draws the path of the lower mass.
+\texttt{trail colors} colours it by time:}
+\begin{tkzexample}[]
+\wavedef{A}{oscillator=double pendulum, angles={120,130}}
+\begin{tikzpicture}
+  \waveOscillator[time=5, trail, trail colors=20]{A}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{wavePoincare}
+\begin{NewMacroBox}{wavePoincare}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schwinger}\en{oscillators}}}
+\de{Poincaré-Schnitt: Der Zustand $(x,\dot x)$ wird einmal je Periode des Antriebs als Punkt
+gezeichnet. Eine periodische Bewegung ergibt wenige Punkte, eine chaotische ein fein
+gegliedertes Muster. Beim Doppelpendel zählt jeder Durchgang der oberen Stange durch die
+Senkrechte; aufgetragen sind Winkel und Winkelgeschwindigkeit der unteren.}
+\en{Poincaré section: the state $(x,\dot x)$ is drawn as a point once per period of the
+drive. A periodic motion gives a few points, a chaotic one a finely structured pattern. For
+the double pendulum every passage of the upper rod through the vertical counts; the angle
+and angular velocity of the lower rod are plotted.}
+\begin{hhgymTable}
+\OptHead
+\TOline{count, skip}{1500, 50}{\de{Zahl der Punkte; vorher ausgelassene Perioden}\en{number of points; periods skipped before}}
+\TOline{phase}{0}{\de{Phase des Antriebs beim Schnitt, in Grad}\en{phase of the drive at the section, in degrees}}
+\TOline{starts}{---}{\de{weitere Anfangswerte \texttt{\{(x,v)(x,v)\}}}\en{more initial values \texttt{\{(x,v)(x,v)\}}}}
+\TOline{size}{\de{automatisch}\en{automatic}}{\de{Größe der Punkte}\en{size of the points}}
+\TOline{steps}{100}{\de{Rechenschritte je Periode}\en{steps per period}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=-1.6:1.6, height=1.1, x=2.6cm,
+    y=2.6cm, x ticks=0.5, y ticks=0.5, x label=$x$, y label=$\dot x$]
+  \wavePoincare[count=4000]{oscillator=duffing, force=0.5}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveBifurcation}
+\begin{NewMacroBox}{waveBifurcation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schwinger}\en{oscillator}}}
+\de{Feigenbaum-Diagramm: für viele Werte eines Parameters die Punkte des
+Poincaré-Schnitts. Man sieht, wie sich die Periode verdoppelt, bis Chaos entsteht.}
+\en{Bifurcation diagram: the points of the Poincaré section for many values of a parameter.
+It shows how the period doubles until chaos sets in.}
+\begin{hhgymTable}
+\OptHead
+\TOline{parameter}{force}{\de{Schlüssel, der verändert wird}\en{key that is varied}}
+\TOline{range}{\de{Szene}\en{scene}}{\de{Bereich \texttt{von:bis}}\en{range \texttt{from:to}}}
+\TOline{steps}{240}{\de{Zahl der Parameterwerte}\en{number of parameter values}}
+\TOline{count, skip}{60, 100}{\de{Punkte je Wert; ausgelassene Perioden}\en{points per value; periods skipped}}
+\TOline{follow}{---}{\de{beim Endzustand des vorigen Werts weiterrechnen}\en{continue from the final state of the previous value}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=0.2:0.65, height=1.6, x=22cm,
+    y=1.3cm, x ticks=0.1, x label=$F$, y label=$x$]
+  \waveBifurcation{oscillator=duffing}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSeparation}
+\begin{NewMacroBox}{waveSeparation}{\oarg{\de{Optionen}\en{options}}\marg{A,B}}
+\de{Abstand zweier Bewegungen über der Zeit, als Zehnerlogarithmus. Bei Chaos wächst er im
+Mittel geradlinig. \texttt{slope} zeichnet die Gerade zum größten Lyapunow-Exponenten.}
+\en{Distance of two motions over time, as a decimal logarithm. For chaos it grows linearly on
+average. \texttt{slope} draws the line that belongs to the largest Lyapunov exponent.}
+\end{NewMacroBox}
+\de{Zwei Doppelpendel, die sich am Anfang nur um $0{,}001^\circ$ unterscheiden:}
+\en{Two double pendulums that differ by only $0.001^\circ$ at the start:}
+\begin{tkzexample}[]
+\wavedef{A}{oscillator=double pendulum, angles={120,130}}
+\wavedef{B}{oscillator=double pendulum, angles={120,130.001}}
+\begin{wavescene}[axes=time, length=12, x=0.7cm, y domain=-6:2,
+    y=0.4cm, y label=$\lg d$]
+  \waveSeparation[slope]{A,B}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveBentResonance}
+\begin{NewMacroBox}{waveBentResonance}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schwinger}\en{oscillators}}}
+\de{Resonanzkurve des Duffing-Schwingers mit einer Ruhelage (harmonische Näherung). Bei
+harter Feder (\texttt{cubic} positiv) neigt sie sich nach rechts. Wo drei Amplituden
+möglich sind, ist die mittlere instabil und gestrichelt; die Schwingung springt.}
+\en{Resonance curve of the Duffing oscillator with one equilibrium (harmonic approximation).
+For a hardening spring (positive \texttt{cubic}) it leans to the right. Where three
+amplitudes are possible, the middle one is unstable and dashed; the oscillation jumps.}
+\begin{hhgymTable}
+\OptHead
+\TOline{backbone}{---}{\de{Eigenfrequenz in Abhängigkeit von der Amplitude}\en{natural frequency as a function of the amplitude}}
+\TOline{jumps}{---}{\de{Sprünge als Pfeile}\en{jumps as arrows}}
+\TOline{unstable}{true}{\de{instabilen Ast zeichnen}\en{draw the unstable branch}}
+\TOline{max}{\de{automatisch}\en{automatic}}{\de{größte Amplitude}\en{largest amplitude}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{H}{oscillator=duffing, linear=1, cubic=0.3, damping=0.05, force=0.3}
+\wavedef{L}{oscillator=duffing, linear=1, cubic=0, damping=0.05, force=0.3}
+\begin{wavescene}[axes=plane, domain=0:3, y domain=0:4, x=2.8cm,
+    x label=$\Omega$, y label=$A$]
+  \waveBentResonance[black!40]{L}
+  \waveBentResonance[backbone, jumps]{H}
+\end{wavescene}
+\end{tkzexample}
+\de{Zusätzliche Werte für \cs{waveValue}: \texttt{lyapunov} (größter Lyapunow-Exponent,
+positiv bei Chaos), \texttt{well} und \texttt{barrier} (Ruhelage und Höhe der Schwelle),
+\texttt{drive period}; beim Doppelpendel \texttt{angle 1 at t}, \texttt{angle 2 at t} und
+\texttt{energy at t}.}
+\en{Additional values for \cs{waveValue}: \texttt{lyapunov} (largest Lyapunov exponent,
+positive for chaos), \texttt{well} and \texttt{barrier} (equilibrium and height of the
+barrier), \texttt{drive period}; for the double pendulum \texttt{angle 1 at t}, \texttt{angle
+2 at t} and \texttt{energy at t}.}
+\begin{tkzexample}[]
+$F=0.5$: $\lambda=\waveValue[precision=2]
+  {oscillator=duffing, force=0.5}{lyapunov}$,\quad
+$F=0.2$: $\lambda=\waveValue[precision=2]
+  {oscillator=duffing, force=0.2}{lyapunov}$
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{wave rod line}{line width=1.2pt}{\de{Stangen des Doppelpendels}\en{rods of the double pendulum}}
+\hhgymStyle{line}{wave trail}{draw=wavecolor, line width=0.6pt, line join=round}{\de{Spur der Bewegung}\en{trail of the motion}}
+\hhgymStyle{line}{wave poincare}{draw=wavecolor, line width=0.8pt, line cap=round}{\de{Punkte im Poincaré-Schnitt}\en{points of the Poincaré section}}
+\hhgymStyle{line}{wave bifurcation}{draw=wavecolor, line width=0.45pt, line cap=round}{\de{Punkte im Bifurkationsdiagramm}\en{points of the bifurcation diagram}}
+\hhgymStyle{line}{wave separation}{draw=wavecolor, thick, line join=round}{\de{Abstand zweier Bahnen}\en{distance of two trajectories}}
+\hhgymStyle{line}{wave separation slope}{draw=red!80!black, thick, densely dashed}{\de{Gerade zum Ljapunow-Exponenten}\en{line of the Lyapunov exponent}}
+\hhgymStyle{line}{wave unstable}{densely dotted}{\de{instabile Äste}\en{unstable branches}}
+\hhgymStyle{line}{wave backbone}{draw=black!55, densely dashed}{\de{Skelettlinie der Resonanzkurve}\en{backbone of the resonance curve}}
+\hhgymStyle{line}{wave jump}{draw=black!70, -\{Stealth[length=5pt]\}}{\de{Sprünge der Amplitude}\en{jumps of the amplitude}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{wave trail/.append style={draw=red, very thick}}
+\wavedef{A}{oscillator=double pendulum, angles={120,130}}
+\begin{tikzpicture}
+  \waveOscillator[time=5, trail, trail colors=20]{A}
+\end{tikzpicture}}
+\end{tkzexample}

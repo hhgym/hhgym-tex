@@ -1,0 +1,278 @@
+% hhgym-sets, Bibliothek / library euler
+\hhgymLibrarySection{euler}{\de{Euler-Diagramme}\en{Euler diagrams}}\label{sec:euler}
+\de{Ein Euler-Diagramm zeigt nur die Bereiche, die es wirklich gibt. Teilmengen
+liegen ineinander, und Mengen ohne gemeinsame Elemente liegen getrennt. Die
+Bibliothek zeichnet solche Diagramme mit eigenen Formen, ordnet Zahlen in die
+Zahlenbereiche ein und findet Kreise oder Ellipsen, deren Flächen zu den Anzahlen
+passen. Alle Befehle der vorigen Abschnitte gelten unverändert.}
+\en{An Euler diagram only shows the regions that really exist. Subsets lie inside
+each other, and sets without common elements are separated. The library draws such
+diagrams with shapes of your own, sorts numbers into the number domains, and finds
+circles or ellipses whose areas match given numbers. All commands of the previous
+sections work as before.}
+\begin{tkzltxexample}[]
+\usepackage[euler]{hhgym-sets}
+\end{tkzltxexample}
+
+\subsection{\de{Zahlenbereiche}\en{Number domains}}
+\begin{NewMacroBox}{setsNumbers}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Zeichnet die Zahlenbereiche ineinander und setzt jede Zahl in den kleinsten
+Bereich, zu dem sie gehört. Zahlen schreibt man als \texttt{-3}, \texttt{1/2},
+\texttt{0.75}, \texttt{sqrt(2)}, \texttt{pi}, \texttt{2+3i} oder in \LaTeX{} als
+\texttt{\textbackslash frac\{1\}\{2\}}, \texttt{\textbackslash sqrt\{2\}},
+\texttt{0.\textbackslash overline\{3\}}. Ein Dezimalkomma braucht Klammern:
+\texttt{\{0,75\}}. Allein ergibt der Befehl ein fertiges Bild, und die
+Optionen sind die von \texttt{setsscene}. In einer Szene mit \texttt{domains} trägt er
+Zahlen ein; dann gelten die Optionen von \texttt{\textbackslash setsElements}.}
+\en{Draws the number domains inside each other and puts every number into the
+smallest domain it belongs to. Numbers are written as \texttt{-3}, \texttt{1/2},
+\texttt{0.75}, \texttt{sqrt(2)}, \texttt{pi}, \texttt{2+3i} or in \LaTeX{} as
+\texttt{\textbackslash frac\{1\}\{2\}}, \texttt{\textbackslash sqrt\{2\}},
+\texttt{0.\textbackslash overline\{3\}}. On its own the command
+gives a complete picture, and its options are those of \texttt{setsscene}. Inside a
+scene with \texttt{domains} it adds numbers; its options are then those of
+\texttt{\textbackslash setsElements}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domains}{N,Z,Q,R}{\de{gezeigte Bereiche aus}\en{domains shown, out of} \texttt{N}, \texttt{Z}, \texttt{Q}, \texttt{R}, \texttt{C}, \texttt{H} \de{und}\en{and} \texttt{Z\^{}+}, \texttt{Z\^{}-}, \texttt{Q\^{}+}, \texttt{Q\^{}-}, \texttt{R\^{}+}, \texttt{R\^{}-}}
+\TOline{subsets}{---}{\de{Teilmengen, die im Bild ihren Namen bekommen; mit \texttt{=Text} einen eigenen}\en{subsets that are labelled in the picture; with \texttt{=text} a name of your own}}
+\TOline{shape}{rounded}{\texttt{rounded}, \texttt{rectangle}, \texttt{ellipse}, \texttt{circle}}
+\TOline{zero}{true}{\de{Null gehört zu $\mathbb{N}$, $\mathbb{Z}^+$, $\mathbb{Q}^+$ und $\mathbb{R}^+$}\en{zero belongs to $\mathbb{N}$, $\mathbb{Z}^+$, $\mathbb{Q}^+$ and $\mathbb{R}^+$}}
+\TOline{names}{---}{\de{andere Namen von innen nach außen; sonst}\en{other names from the inside out; otherwise} $\mathbb{N}$, $\mathbb{Z}$, \dots}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsNumbers{7, 12, 0, -3, 1/2, 0.75,
+  0.\overline{3}, sqrt(2), pi, sqrt(9), -8/4}
+\end{tkzexample}
+\de{Entscheidend ist der Wert und nicht die Schreibweise: $\sqrt9$ steht bei den
+natürlichen, $-\frac84$ bei den ganzen Zahlen. Mit komplexen Zahlen und Ellipsen:}
+\en{The value decides, not the notation: $\sqrt9$ is among the natural numbers and
+$-\frac84$ among the integers. With complex numbers and ellipses:}
+\begin{tkzexample}[]
+\setsNumbers[domains={N,Z,Q,R,C}, shape=ellipse,
+  scale=0.9]{7, -3, 1/2, sqrt(2), pi, 2+3i, i}
+\end{tkzexample}
+\de{\textbf{Vorzeichen.} \texttt{Q\^{}+} sind die nicht negativen rationalen Zahlen, also die
+Bruchzahlen der Schule. Sie enthalten $\mathbb{N}$, aber von $\mathbb{Z}$ nur diesen Teil. Bereiche
+mit Vorzeichen liegen deshalb rechts und links einer senkrechten Linie:}
+\en{\textbf{Signs.} \texttt{Q\^{}+} contains the non-negative rational numbers, the
+fractions known from school. It contains $\mathbb{N}$ but only this part of $\mathbb{Z}$. Domains
+with a sign therefore lie to the right and left of a vertical line:}
+\begin{tkzexample}[]
+\setsNumbers[domains={N,Z,Q^+,Q}]
+  {3, 0, -1, -7, 1/2, 2/3, -3/4, 7/2}
+\end{tkzexample}
+\begin{tkzexample}[]
+\setsNumbers[domains={N,Z^-,Z,Q^+,Q^-,Q,R^+,R^-,R}]
+  {3, 0, -1, -7, 1/2, -3/4, pi, -sqrt(3)}
+\end{tkzexample}
+\de{Mit \texttt{zero=false} gehört die Null weder zu den positiven noch zu den negativen
+Zahlen. Sind beide im Bild, bekommt sie einen eigenen Streifen:}
+\en{With \texttt{zero=false}, zero belongs neither to the positive nor to the negative
+numbers. If both are shown, it gets a strip of its own:}
+\begin{tkzexample}[]
+\setsNumbers[domains={N,Z^-,Z}, zero=false]
+  {3, 12, 0, -1, -7}
+\end{tkzexample}
+\de{\textbf{Quaternionen} schreibt man mit den Einheiten \texttt{i}, \texttt{j} und
+\texttt{k}. \texttt{subsets} beschriftet Teilmengen, und die Zahlen weichen der
+Beschriftung aus:}
+\en{\textbf{Quaternions} are written with the units \texttt{i}, \texttt{j} and
+\texttt{k}. \texttt{subsets} labels subsets, and the numbers keep clear of the
+labels:}
+\begin{tkzexample}[]
+\setsNumbers[domains={N,Z,Q,R,C,H}, scale=0.85,
+  subsets={R \setminus Q, C \setminus R}]
+  {3, -1, 1/2, sqrt(2), pi, i, 2+i, j, 1+2i-j+k}
+\end{tkzexample}
+\de{In einer Szene heißen die Mengen \texttt{N}, \texttt{Q\^{}+} und so weiter. So lassen sich Bereiche wie die irrationalen Zahlen färben:}
+\en{Inside a scene the sets are called \texttt{N}, \texttt{Q\^{}+} and so on. This way regions such as the irrational numbers can be coloured:}
+\begin{tkzexample}[]
+\begin{setsscene}[domains={N,Z,Q,R}, shape=rectangle,
+  subsets={R \setminus Q=irrational}]
+  \setsFill[orange!25]{R \setminus Q}
+  \setsFill[blue!12]{Q}
+  \setsNumbers{5, -2, 3/4, sqrt(5), \sqrt{16}, 2^(1/2)}
+\end{setsscene}
+
+$\mathbb{R}\setminus\mathbb{Q}$: $\setsMembers{R \setminus Q}$
+\end{tkzexample}
+\de{Für ein Arbeitsblatt stehen die Zahlen mit der Option \texttt{solution} nur in
+der Lösung (\texttt{\textbackslash hhgymset\{solutions=true\}}):}
+\en{For a worksheet, the option \texttt{solution} shows the numbers in the solution
+only (\texttt{\textbackslash hhgymset\{solutions=true\}}):}
+\begin{tkzexample}[]
+\begin{setsscene}[domains, scale=0.7]
+  \setsNumbers[solution]{4, -1, 2/3, pi}
+\end{setsscene}
+\end{tkzexample}
+
+\subsection{\de{Eigene Formen}\en{Shapes of your own}}
+\begin{NewMacroBox}{setsShape}{\oarg{\de{Optionen}\en{options}}\marg{\de{Menge}\en{set}}\marg{\de{Pfad}\en{path}}}
+\de{Gibt einer Menge eine beliebige geschlossene Form. Der Pfad ist ein gewöhnlicher
+Ti\emph{k}Z-Pfad: Kreis, Ellipse, Rechteck, Vieleck oder eine glatte Linie durch
+Punkte mit \texttt{plot[smooth cycle]}. Alle \texttt{\textbackslash setsShape} stehen am
+Anfang der Szene. Fehlt \texttt{sets}, nennen die Formen die Mengen; Mengen aus
+\texttt{sets} ohne eigene Form bleiben Kreise. Ein Pfad darf aus mehreren Teilen
+bestehen, Löcher haben und sich selbst schneiden. Was er zweimal umschließt, liegt
+außerhalb (Gerade-ungerade-Regel). Weitere Optionen gelten für die Linie, zum
+Beispiel \texttt{dashed}.}
+\en{Gives a set any closed shape. The path is an ordinary Ti\emph{k}Z path: circle,
+ellipse, rectangle, polygon or a smooth line through points with
+\texttt{plot[smooth cycle]}. All \texttt{\textbackslash setsShape} commands are placed at the
+beginning of the scene. Without \texttt{sets} the shapes name the sets; sets listed
+in \texttt{sets} without a shape remain circles. A path may consist of several parts,
+have holes and cross itself. What it encloses twice lies outside (even-odd rule).
+Further options apply to the line, for example \texttt{dashed}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{\de{Menge}\en{set}}{\de{gezeichneter Name}\en{name to be drawn}}
+\TOline{name at}{\de{automatisch}\en{automatic}}{\de{Winkel des Namens oder Punkt \texttt{\{(x,y)\}}}\en{angle of the name or point \texttt{\{(x,y)\}}}}
+\TOline{color}{---}{\de{Farbe von Linie und durchscheinender Füllung}\en{colour of the line and a translucent filling}}
+\TOline{rotate, scale, \dots}{---}{\de{Verschieben, Drehen, Strecken und \texttt{rounded corners} verändern die Form selbst}\en{shifting, rotating, scaling and \texttt{rounded corners} change the shape itself}}
+\TOline{blob}{false}{\de{zufällige glatte Form; statt des Pfads steht der Mittelpunkt \texttt{(x,y)}}\en{random smooth shape; the centre \texttt{(x,y)} replaces the path}}
+\TOline{seed}{1}{\de{Nummer der Zufallsform}\en{number of the random shape}}
+\TOline{radius}{1.5}{\de{Größe: Die Form hat die Fläche des Kreises mit diesem Radius}\en{size: the shape has the area of the circle with this radius}}
+\TOline{wobble}{0.25}{\de{Unregelmäßigkeit von 0 (Kreis) bis 0.8}\en{irregularity from 0 (circle) to 0.8}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}
+  \setsShape{A}{plot[smooth cycle] coordinates
+    {(0,0) (2,-1) (4,0) (3,2) (1,2)}}
+  \setsShape[color=red!70!black, rounded corners=8pt]
+    {B}{(3,0) rectangle (6,2)}
+  \setsShape[dashed, name=Band]{C}{(2,2.6) ellipse
+    [x radius=1.6, y radius=1, rotate=20]}
+  \setsFill[blue!30]{A \cap B}
+  \setsFill{C \setminus A}
+\end{setsscene}
+\end{tkzexample}
+\de{Zufallsformen sehen aus wie von Hand gezeichnet. Eine andere Nummer gibt eine
+andere Form:}
+\en{Random shapes look as if drawn by hand. Another number gives another shape:}
+\begin{tkzexample}[]
+\begin{setsscene}
+  \setsShape[blob, seed=3, name=Fauna]{T}{(0,0)}
+  \setsShape[blob, seed=5, name=Aqua]{W}{(2,0)}
+  \setsShape[blob, seed=8, radius=0.6,
+    name=Canis]{H}{(-0.5,-0.1)}
+  \setsFill[green!25]{T \cap W}
+  \setsElements{T={Lama,Hai,Rex}, W={Hai,Boot}, H={Rex}}
+\end{setsscene}
+\end{tkzexample}
+\de{Zerfällt ein Bereich in mehrere Stücke, werden alle gefüllt. Anzahl und
+Beschriftung stehen im größten Stück; mit \texttt{every piece} beschriftet
+\texttt{\textbackslash setsLabel} jedes.}
+\en{If a region splits into several pieces, all of them are filled. Numbers and labels
+are placed in the largest piece; with \texttt{every piece},
+\texttt{\textbackslash setsLabel} labels each one.}
+\begin{tkzexample}[]
+\begin{setsscene}
+  \setsShape{A}{(0,1) rectangle (5,2)}
+  \setsShape{B}{(1,0) -- (4,0) -- (4,3) -- (3,3)
+    -- (3,0.5) -- (2,0.5) -- (2,3) -- (1,3) -- cycle}
+  \setsFill{A \cap B}
+  \setsLabel[every piece]{A \setminus B}{$x$}
+\end{setsscene}
+\end{tkzexample}
+
+\begin{NewMacroBox}{setsArea}{\oarg{\de{Zahlformat}\en{number format}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Fläche eines Bereichs der letzten Szene in Quadrateinheiten, bei allen Formen.}
+\en{Area of a region of the last scene in square units, for all shapes.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}
+  \setsShape{A}{(0,0) -- (4,0) -- (0,3) -- cycle}
+  \setsShape{B}{(0,0) circle [radius=2]}
+  \setsFill{A \cap B}
+\end{setsscene}
+
+$A$: \setsArea{A}, $A\cap B$: \setsArea[precision=3]{A \cap B}
+\end{tkzexample}
+
+\subsection{\de{Flächen passend zu den Anzahlen}\en{Areas matching the numbers}}
+\de{Mit \texttt{proportional} sucht das Paket Kreise, deren Bereiche so groß sind wie
+die Anzahlen in \texttt{counts}. Diese stehen als Option der Szene. Bei zwei Mengen
+gelingt das genau. Bei drei Mengen reichen Kreise oft nicht aus; dann nennt die
+Log-Datei die Abweichung, und \texttt{\textbackslash setsFitError} enthält sie in
+Prozentpunkten. Ellipsen (\texttt{proportional=ellipses}) sind genauer und treffen
+drei Mengen meist genau. Der größte Kreis bekommt den Radius \texttt{radius}.}
+\en{With \texttt{proportional} the package looks for circles whose regions are as large
+as the numbers in \texttt{counts}, which are given as an option of the scene. For two
+sets this works exactly. For three sets circles often do not suffice; the log file
+then states the deviation, and \texttt{\textbackslash setsFitError} contains it in
+percentage points. Ellipses (\texttt{proportional=ellipses}) are more accurate and
+usually match three sets exactly. The largest circle gets the radius \texttt{radius}.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{proportional}{---}{\texttt{circles} \de{(Vorgabe ohne Wert) oder}\en{(default without a value) or} \texttt{ellipses}}
+\TOenvline{empty}{---}{\de{Ausdrücke, deren Bereiche es nicht geben soll; Größen spielen dann keine Rolle}\en{expressions whose regions shall not exist; sizes do not matter then}}
+\end{hhgymTable}
+\begin{tkzexample}[]
+\begin{setsscene}[proportional,
+  counts={A=20, B=10, A \cap B=5}]
+\end{setsscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C}, proportional, radius=1.4,
+  counts={A=20, B=15, C=12, A \cap B=5, A \cap C=4,
+    B \cap C=3, A \cap B \cap C=2}]
+\end{setsscene}
+\par \setsFitError
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C}, proportional=ellipses,
+  radius=1.4,
+  counts={A=20, B=15, C=12, A \cap B=5, A \cap C=4,
+    B \cap C=3, A \cap B \cap C=2}]
+\end{setsscene}
+\par \setsFitError
+\end{tkzexample}
+\de{Sind keine Anzahlen bekannt, genügt \texttt{empty}. Man nennt die leeren
+Bereiche, und das Paket ordnet die Kreise passend an. Teilmenge $A\subset B$ heißt
+\texttt{A \textbackslash setminus B}, disjunkt heißt \texttt{B \textbackslash cap C}:}
+\en{If no numbers are known, \texttt{empty} suffices. One lists the empty regions, and
+the package arranges the circles accordingly. The subset $A\subset B$ is written
+\texttt{A \textbackslash setminus B}, disjoint sets are written \texttt{B \textbackslash cap C}:}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C}, radius=1.2,
+  empty={A \setminus B, B \cap C}]
+\end{setsscene}
+\begin{setsscene}[sets={A,B,C}, radius=1.2,
+  empty={B \setminus A, C \setminus A, B \cap C}]
+\end{setsscene}
+\end{tkzexample}
+\de{Manche Lagen gibt es weder mit Kreisen noch mit Ellipsen, etwa wenn zwei
+getrennte Mengen eine dritte vollständig ausfüllen. Dann steht ein Hinweis in der
+Log-Datei, und \texttt{\textbackslash setsShape} hilft weiter. Gemeinsame Kanten sind dabei
+erlaubt:}
+\en{Some configurations exist neither with circles nor with ellipses, for example if two
+separate sets fill a third one completely. The log file then contains a message, and
+\texttt{\textbackslash setsShape} helps. Shared edges are allowed there:}
+\begin{tkzexample}[]
+\begin{setsscene}[universe=false]
+  \setsShape[name=$\mathbb{Z}$]{Z}{(0,0) rectangle (4,2)}
+  \setsShape[name=$2k$, name at=270]{G}{(0,0) rectangle (2,2)}
+  \setsShape[name=$2k+1$, name at=270]{U}{(2,0) rectangle (4,2)}
+  \setsFill[blue!15]{G}
+  \setsElements{Z={-2,-1,0,1,2,3}, G={-2,0,2}, U={-1,1,3}}
+\end{setsscene}
+\end{tkzexample}
+
+% Bibliothek many, gemeinsamer Text beider Sprachen
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{text}{sets subset}{inner sep=1pt, font=\textbackslash small}{\de{Namen von Teilmengen}\en{names of subsets}}
+\hhgymStyle{none}{sets set 8 \dots\ 12}{\de{leer}\en{empty}}{\de{Zusatz für die 8. bis 12. Menge}\en{addition for set 8 to 12}}
+\hhgymStyle{none}{sets name 8 \dots\ 12}{\de{leer}\en{empty}}{\de{Zusatz für den Namen der 8. bis 12. Menge}\en{addition for the name of set 8 to 12}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{sets subset/.append style={text=blue, font=\bfseries}}
+\setsNumbers[domains={N,Z,Q,R,C,H}, scale=0.85,
+  subsets={R \setminus Q, C \setminus R}]
+  {3, -1, 1/2, sqrt(2), pi, i, 2+i, j, 1+2i-j+k}}
+\end{tkzexample}

@@ -1,0 +1,190 @@
+% hhgym-lux, Bibliothek / library worksheet
+\hhgymLibrarySection{worksheet}{\de{Arbeitsblätter}\en{worksheets}}\label{sec:worksheet}
+\begin{tkzltxexample}[]
+\usepackage[worksheet]{hhgym-lux}
+\end{tkzltxexample}
+\de{Die Bibliothek erfindet Aufgaben mit passenden Zahlen, zeichnet das Bild dazu und
+schreibt den Rechenweg. Dieselbe Quelle ergibt Aufgabenblatt und Lösungsblatt:
+\cs{hhgymset}\{\texttt{solutions=true}\} schaltet alle Lösungen ein. Gleicher
+\texttt{seed} heißt gleiche Aufgabe; ein anderer \texttt{seed} liefert neue Zahlen, zum
+Beispiel für eine zweite Gruppe. Texte erscheinen in der Sprache des Dokuments.}
+\en{The library invents exercises with suitable numbers, draws the picture and writes
+the worked solution. The same source gives the exercise sheet and the solution sheet:
+\cs{hhgymset}\{\texttt{solutions=true}\} switches all solutions on. The same
+\texttt{seed} means the same exercise; another \texttt{seed} gives new numbers, for
+example for a second group. The texts appear in the language of the document.}
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+\de{Art}\en{type} & \texttt{case} & \de{gesucht}\en{to find}\\
+\midrule
+\texttt{lens} \textsuperscript{B} & \texttt{real}, \texttt{virtual}, \texttt{diverging} & \de{Bildweite, Bildgröße, Art des Bildes}\en{image distance, size and kind of image}\\
+\texttt{mirror} \textsuperscript{B} & \texttt{real}, \texttt{virtual} & \de{dasselbe am Hohlspiegel}\en{the same for a concave mirror}\\
+\texttt{focal length} & & \de{Brennweite und Brechkraft aus $g$ und $b$}\en{focal length and power from $g$ and $b$}\\
+\texttt{lens maker} & & \de{Brennweite aus Radien und Brechzahl}\en{focal length from radii and index}\\
+\texttt{refraction} \textsuperscript{B} & \texttt{into}, \texttt{out} & \de{Brechungswinkel}\en{angle of refraction}\\
+\texttt{critical angle} & & \de{Grenzwinkel der Totalreflexion}\en{critical angle}\\
+\texttt{prism} & & \de{kleinste Ablenkung}\en{minimum deviation}\\
+\texttt{telescope} & \texttt{kepler}, \texttt{galilei} & \de{Vergrößerung und Länge}\en{magnification and length}\\
+\texttt{microscope} & & \de{Gesamtvergrößerung}\en{total magnification}\\
+\texttt{glasses} & & \de{Brille bei Kurzsichtigkeit}\en{glasses for a short-sighted eye}\\
+\texttt{double slit} \textsuperscript{B} & \texttt{spacing}, \texttt{wavelength} & \de{Streifenabstand oder Wellenlänge}\en{fringe spacing or wavelength}\\
+\texttt{grating} & & \de{Winkel und höchste Ordnung}\en{angle and highest order}\\
+\texttt{coating} & & \de{Dicke einer Entspiegelung}\en{thickness of an antireflection coating}\\
+\texttt{brewster} & & \de{Brewster-Winkel}\en{Brewster angle}\\
+\texttt{malus} & & \de{Intensität hinter zwei Polarisatoren}\en{intensity behind two polarisers}\\
+\texttt{gaussian beam} & & \de{Rayleigh-Länge, Strahlradius}\en{Rayleigh length, beam radius}\\
+\texttt{resonator} & \texttt{stable}, \texttt{unstable} & \de{Stabilität, Modenabstand}\en{stability, mode spacing}\\
+\texttt{depth of field} & & \de{Nah- und Fernpunkt}\en{near and far point}\\
+\texttt{resolution} & & \de{Auflösung eines Fernrohrs, Doppelstern}\en{resolution of a telescope, double star}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{\textsuperscript{B} mit Bild; das Schirmbild am Doppelspalt braucht die Bibliothek
+\texttt{waves}.}
+\en{\textsuperscript{B} with picture; the pattern of the double slit needs the library
+\texttt{waves}.}
+
+\hhgymMacroSection{luxTask}
+\begin{NewMacroBox}{luxTask}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt eine Aufgabe.}\en{Writes an exercise.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{lens}{\de{Art, siehe Tabelle}\en{type, see the table}}
+\TOline{case}{\de{zufällig}\en{random}}{\de{Fall, siehe Tabelle}\en{case, see the table}}
+\TOline{seed}{1}{\de{Startwert der Zufallszahlen}\en{start value of the random numbers}}
+\TOline{picture}{none}{\texttt{below}, \texttt{right} \de{oder}\en{or} \texttt{none}}
+\TOline{blanks}{false}{\de{Antwortzeile mit Lücken; mit Lösungen stehen dort die Ergebnisse}\en{answer line with gaps; with solutions it shows the results}}
+\TOline{paper}{---}{\de{Papier hinter dem Bild:}\en{paper behind the picture:} \texttt{mm}, \texttt{square}, \texttt{dots}}
+\TOline{scale}{0.7}{\de{Maßstab des Bildes, mit \texttt{paper} 1 (Zentimeter in echter Größe)}\en{scale of the picture, with \texttt{paper} 1 (centimetres in true size)}}
+\TOline{width}{\de{Zeile}\en{line}}{\de{Breite des Textes}\en{width of the text}}
+\end{hhgymTable}
+\de{Die Größen der Aufgabe liefert \cs{luxValue}, etwa \texttt{f}, \texttt{g}, \texttt{b},
+\texttt{G}, \texttt{B} bei \texttt{lens}.}
+\en{\cs{luxValue} gives the quantities of the exercise, for example \texttt{f},
+\texttt{g}, \texttt{b}, \texttt{G}, \texttt{B} for \texttt{lens}.}
+\end{NewMacroBox}
+\de{Dieselbe Aufgabe ohne und mit Lösung:}
+\en{The same exercise without and with solution:}
+\begin{tkzexample}[]
+\newcommand\linse{\luxTask[type=lens, case=real, seed=5, blanks,
+  picture=below, scale=0.45, width=6cm]{A}}
+\linse\qquad{\hhgymset{solutions=true}\linse}
+\end{tkzexample}
+\de{Zum Konstruieren auf Millimeterpapier in echter Größe:}
+\en{For a construction on graph paper in true size:}
+\begin{tkzexample}[]
+\luxTask[type=mirror, case=virtual, seed=2, picture=right, paper,
+  width=12cm]{H}
+\end{tkzexample}
+
+\hhgymMacroSection{luxSolution}
+\begin{NewMacroBox}{luxSolution}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt den Rechenweg einer Aufgabe, aber nur, wenn Lösungen eingeschaltet sind.}
+\en{Writes the worked solution of an exercise, but only if solutions are switched on.}
+\begin{hhgymTable}
+\OptHead
+\TOline{always}{false}{\de{auch ohne \texttt{solutions}, etwa für ein Musterbeispiel}\en{also without \texttt{solutions}, for example for a model solution}}
+\end{hhgymTable}
+\de{Aufgaben eines Blatts heißen \texttt{\textit{Blatt}-1}, \texttt{\textit{Blatt}-2}
+usw. Schrift: \cs{luxSolutionStyle}.}
+\en{Exercises of a sheet are called \texttt{\textit{sheet}-1},
+\texttt{\textit{sheet}-2} and so on. Font: \cs{luxSolutionStyle}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{minipage}{12cm}
+  \luxTask[type=refraction, case=into, seed=3, picture=right]{R}
+  \luxSolution[always]{R}
+\end{minipage}
+\end{tkzexample}
+
+\hhgymMacroSection{luxSheet}
+\begin{NewMacroBox}{luxSheet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt ein nummeriertes Aufgabenblatt mit Lücken für die Ergebnisse.}
+\en{Writes a numbered sheet of exercises with gaps for the results.}
+\begin{hhgymTable}
+\OptHead
+\TOline{types}{lens}{\de{Arten \texttt{\{lens,glasses\}}, der Reihe nach wiederholt, oder \texttt{all}}\en{types \texttt{\{lens,glasses\}}, repeated in this order, or \texttt{all}}}
+\TOline{n, seed}{6, 1}{\de{Zahl der Aufgaben, Startwert}\en{number of exercises, start value}}
+\TOline{steps}{false}{\de{Lösungen mit Rechenweg statt nur Ergebnissen}\en{solutions with all steps instead of the results only}}
+\TOline{blanks}{true}{\de{Lücken}\en{gaps}}
+\TOline{picture, paper, scale}{none}{\de{wie bei}\en{as for} \cs{luxTask}}
+\TOline{width}{---}{\de{feste Breite; das Blatt ist dann ein Block ohne Seitenumbruch}\en{fixed width; the sheet is then a block without page breaks}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\luxSheet[types={focal length,glasses,telescope}, n=3, seed=7,
+  width=12cm]{Blatt}
+\end{tkzexample}
+\de{Dasselbe Blatt mit Lösungen und Rechenweg:}
+\en{The same sheet with solutions and all steps:}
+\begin{tkzexample}[]
+\hhgymset{solutions=true}
+\luxSheet[types={focal length,glasses,telescope}, n=3, seed=7,
+  steps, width=12cm]{Blatt}
+\end{tkzexample}
+
+\hhgymMacroSection{luxBlank}
+\begin{NewMacroBox}{luxBlank}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bauteil}\en{component}}\marg{\de{Größe}\en{quantity}}}
+\de{Lücke für einen Wert, den \cs{luxValue} kennt; mit Lösungen steht der Wert da. So
+werden aus eigenen Szenen Aufgaben. Farbe und Linie:}
+\en{Gap for a value known to \cs{luxValue}; with solutions the value is shown. This turns
+your own scenes into exercises. Colour and line:} \cs{luxAnswer}, \cs{luxGap}.
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{1.6cm}{\de{Breite der Lücke}\en{width of the gap}}
+\TOline{unit}{---}{\de{Einheit dahinter}\en{unit after it}}
+\TOline{precision}{2}{\de{Nachkommastellen}\en{decimal places}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\newcommand\system{%
+  \begin{tabular}{c}
+    \begin{luxscene}[axis={-3.4}{6.4}, scale=0.6]
+      \useasboundingbox (-3.5,-2.1) rectangle (6.5,1.5);
+      \luxLens[name=L, f=2]{0}\luxLens[name=M, f=3]{1.5}
+      \luxObject[name=G]{-3}
+      \luxImage[name=B, solution]{L,M}{G}
+    \end{luxscene}\\
+    $b_2=\luxBlank[unit=cm]{B}{b}$, $f=\luxBlank[unit=cm]{L,M}{f}$
+  \end{tabular}}
+\system{\hhgymset{solutions=true}\system}
+\end{tkzexample}
+
+\hhgymMacroSection{luxPaper}
+\begin{NewMacroBox}{luxPaper}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ecke}\en{corner}}\marg{\de{Ecke}\en{corner}}}
+\de{Papier als Untergrund für Konstruktionen, zuerst in die Szene zu setzen.}
+\en{Paper as background for constructions, to be placed first in the scene.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{mm}{\texttt{mm}, \texttt{square} \de{(Karos)}\en{(squares)}, \texttt{dots}}
+\TOline{step}{0.5}{\de{Abstand der Karos und Punkte}\en{distance of the squares and dots}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxPaper{(0,0)}{(3.5,2)}
+  \luxPaper[type=square]{(4,0)}{(7.5,2)}
+  \luxPaper[type=dots]{(8,0)}{(11.5,2)}
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{lux paper fine}{draw=orange!45, line width=0.12pt}{\de{feine Linien des Millimeterpapiers}\en{fine lines of graph paper}}
+\hhgymStyle{line}{lux paper medium}{draw=orange!60, line width=0.25pt}{\de{mittlere Linien}\en{medium lines}}
+\hhgymStyle{line}{lux paper thick}{draw=orange!80, line width=0.45pt}{\de{dicke Linien}\en{thick lines}}
+\hhgymStyle{line}{lux paper square}{draw=black!25, line width=0.25pt}{\de{Kästchenpapier}\en{squared paper}}
+\hhgymStyle{fdot}{lux paper dot}{fill=black!45}{\de{Punktpapier}\en{dotted paper}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{lux paper fine/.append style={draw=red, very thick},
+  lux paper dot/.append style={fill=orange}}
+\begin{luxscene}
+  \luxPaper{(0,0)}{(3.5,2)}
+  \luxPaper[type=square]{(4,0)}{(7.5,2)}
+  \luxPaper[type=dots]{(8,0)}{(11.5,2)}
+\end{luxscene}}
+\end{tkzexample}

@@ -86,7 +86,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-polarization.lua` | Polarisation mit Stokes-Vektoren und Müller-Matrizen; doppelbrechende Kristalle |
 | `hhgym-base-optics.lua` | Strahlenoptik: Glaskatalog mit Sellmeier-Formeln, Brechungsgesetz, Fresnel-Formeln, Grenz- und Brewster-Winkel, Prisma, Matrizenoptik dicker Linsen, Abbildungsgleichung, Strahlverfolgung durch Strecken, Kreise und Kegelschnitte, Regenbogenwinkel, gekrümmte Strahlen bei veränderlicher Brechzahl; Beugung an Spalten, Lochblende und Kante im Fern- und Nahfeld, Gitterwinkel, dünne Schichten; genutzt von hhgym-lux |
 
-Lua-Module werden in den Rechenkernen mit `require('hhgym-…')` geladen und
+Lua-Module werden in den Rechenkernen mit `require('hhgym-base-…')` geladen und
 über kpathsea gefunden (unter LuaLaTeX und unter `texlua`).
 
 Rechenkern eines Pakets aufrufen (TeX-Seite):

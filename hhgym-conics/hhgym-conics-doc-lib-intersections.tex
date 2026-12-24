@@ -1,0 +1,132 @@
+% hhgym-conics, Bibliothek / library intersections
+\hhgymLibrarySection{intersections}{\de{Schnitte und Büschel}\en{intersections and pencils}}\hhgymMacroSection{conicLine}
+\begin{NewMacroBox}{conicLine}{\oarg{\de{Optionen}\en{options}}\marg{K}\marg{(A)(B)}}
+\de{Zeichnet die Gerade $AB$ und ihre Schnittpunkte mit \meta{K}. Der Wert
+\texttt{typ} sagt, ob sie Sekante, Tangente oder Passante ist.}
+\en{Draws the line $AB$ and its intersections with \meta{K}. The value
+\texttt{type} tells whether it is a secant, a tangent or a passing line.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{line}{\de{Koordinaten \meta{name}\texttt{-1}, \texttt{-2}, Sehnenmitte \texttt{-M}}\en{coordinates \meta{name}\texttt{-1}, \texttt{-2}, midpoint of the chord \texttt{-M}}}
+\TOline{chord}{---}{\de{Sehne hervorheben (Stil \texttt{conic chord})}\en{highlight the chord (style \texttt{conic chord})}}
+\TOline{labels, label pos}{---}{\de{Punkte beschriften, auch mit eigener Liste}\en{label the points, also with an own list}}
+\TOline{clip}{---}{\de{Rechteck, auf das gezeichnet wird, wie bei \cs{conic}}\en{rectangle to draw in, as with \cs{conic}}}
+\end{hhgymTable}
+\de{Werte: \texttt{type}, \texttt{typ}, \texttt{count}, \texttt{x1}, \texttt{y1}, \texttt{x2}, \texttt{y2}, \texttt{chord} (Sehnenlänge).}
+\en{Values: \texttt{type}, \texttt{typ}, \texttt{count}, \texttt{x1}, \texttt{y1}, \texttt{x2}, \texttt{y2}, \texttt{chord} (chord length).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=ellipse, a=2.4, b=1.3, name=K]
+  \conicLine[name=g, chord, labels]{K}{(-2.5,-1)(2.5,1)}
+  \conicLine[name=t]{K}{(-2,1.3)(2,1.3)}
+  \conicLine[name=p]{K}{(-2,1.9)(2,1.9)}
+  \foreach \n/\y in {g/0.95, t/1.3, p/1.9}
+    \node[right, font=\small] at (2.9,\y) {\conicRawValue{\n}{typ}};
+  \node[below, font=\small] at (0,-1.4)
+    {$|P_1P_2| = \conicValue[precision=2]{g}{chord}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicIntersection}
+\begin{NewMacroBox}{conicIntersection}{\oarg{\de{Optionen}\en{options}}\marg{K1}\marg{K2}}
+\de{Schnittpunkte zweier Kegelschnitte (höchstens vier), auf Wunsch mit den
+gemeinsamen Tangenten. Berührungen werden mit ihrer Vielfachheit erkannt.}
+\en{Intersections of two conics (at most four), on request with the common
+tangents. Points of contact are recognised with their multiplicity.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{S}{\de{Koordinaten \meta{name}\texttt{-1} …}\en{coordinates \meta{name}\texttt{-1} …}}
+\TOline{labels, label pos}{---}{\de{Punkte beschriften}\en{label the points}}
+\TOline{tangents}{---}{\de{gemeinsame Tangenten; Berührpunkte \meta{name}\texttt{-T1a}, \texttt{-T1b} …}\en{common tangents; points of contact \meta{name}\texttt{-T1a}, \texttt{-T1b} …}}
+\TOline{touch points}{---}{\de{Berührpunkte zeichnen}\en{draw the points of contact}}
+\TOline{chords}{---}{\de{Verbindungsgeraden der Schnittpunkte}\en{lines joining the intersections}}
+\TOline{diagonal triangle}{---}{\de{gemeinsames Polardreieck (bei vier Schnittpunkten), Ecken \texttt{-D1} …}\en{common polar triangle (four intersections), vertices \texttt{-D1} …}}
+\TOline{points, clip}{true, ---}{\de{Punkte zeichnen; Rechteck}\en{draw points; rectangle}}
+\end{hhgymTable}
+\de{Werte: \texttt{count}, \texttt{x1}, \texttt{y1} …, \texttt{multiplicities}, \texttt{complex} (nichtreelle), \texttt{infinite} (unendlich ferne Schnittpunkte), \texttt{tangents} (Zahl der gemeinsamen Tangenten).}
+\en{Values: \texttt{count}, \texttt{x1}, \texttt{y1} …, \texttt{multiplicities}, \texttt{complex} (non-real), \texttt{infinite} (intersections at infinity), \texttt{tangents} (number of common tangents).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=ellipse, a=2.3, b=1.1, name=A]
+  \conic[type=ellipse, a=2, b=1, rotate=75, center=(0.3,0.1),
+    red!70!black, name=B]
+  \conicIntersection[labels, tangents, touch points, chords,
+    clip={(-3,-2.6)(3,2.6)}]{A}{B}
+  \begin{scope}[xshift=6.5cm]
+    \conic[type=circle, radius=1.2, name=C]
+    \conic[type=parabola, p=0.6, rotate=90, vertex=(0,-1.2),
+      clip={(-2,-2)(2,2)}, red!70!black, name=P]
+    \conicIntersection[labels, name=T]{C}{P}
+    \node[font=\small] at (0,-2.3) {(\conicRawValue{T}{multiplicities})};
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicPencil}
+\begin{NewMacroBox}{conicPencil}{\oarg{\de{Optionen}\en{options}}\marg{K1}\marg{K2}}
+\de{Kegelschnittbüschel $\cos w\cdot K_1+\sin w\cdot K_2=0$: alle Kegelschnitte
+durch die vier Grundpunkte. Statt \meta{K1} dürfen auch vier Punkte stehen, das
+zweite Argument bleibt dann leer.}
+\en{Pencil of conics $\cos w\cdot K_1+\sin w\cdot K_2=0$: all conics through the four
+base points. Instead of \meta{K1} four points may be given; the second argument is
+then empty.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{12}{\de{Zahl gleichmäßig verteilter Mitglieder ($w$ von $0^\circ$ bis $180^\circ$)}\en{number of evenly distributed members ($w$ from $0^\circ$ to $180^\circ$)}}
+\TOline{angles, lambda}{---}{\de{eigene Werte für $w$ in Grad bzw. $\lambda=\tan w$}\en{own values of $w$ in degrees or $\lambda=\tan w$}}
+\TOline{members}{true}{\de{Mitglieder zeichnen}\en{draw the members}}
+\TOline{degenerate}{---}{\de{zerfallende Mitglieder (Geradenpaare)}\en{degenerate members (pairs of lines)}}
+\TOline{through}{---}{\de{Mitglied durch einen Punkt, benannt \meta{name}\texttt{-through1} …; \texttt{through style}}\en{member through a point, named \meta{name}\texttt{-through1} …; \texttt{through style}}}
+\TOline{base points}{true}{\de{Grundpunkte zeichnen, \meta{name}\texttt{-B1} …}\en{draw base points, \meta{name}\texttt{-B1} …}}
+\TOline{register}{---}{\de{Mitglieder als \meta{name}\texttt{-1} … benennen}\en{name the members \meta{name}\texttt{-1} …}}
+\TOline{name, clip}{pencil, \de{passend}\en{automatic}}{\de{Name, Rechteck}\en{name, rectangle}}
+\end{hhgymTable}
+\de{Werte: \texttt{base points}, \texttt{degenerate} (Zahl), \texttt{degenerate 1} … (Winkel $w$).}
+\en{Values: \texttt{base points}, \texttt{degenerate} (number), \texttt{degenerate 1} … (angle $w$).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicPencil[n=18, degenerate, through={(0,2.2)},
+    clip={(-2.8,-2.5)(2.8,2.5)}]{(-1,-1)(1.2,-1)(1,1)(-1,0.8)}{}
+  \begin{scope}[xshift=6.3cm]
+    \conicPencil[n=18, degenerate, clip={(-2.8,-2.5)(2.8,2.5)}]
+      {type=circle, radius=0.5, center={(-1,0)}}
+      {type=circle, radius=0.5, center={(1,0)}}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Rechts ein hyperbolisches Kreisbüschel: Die beiden Kreise schneiden sich
+nicht reell, das zerfallende Mitglied ist ihre Potenzgerade.}
+\en{On the right a hyperbolic pencil of circles: the circles have no real
+intersections, the degenerate member is their radical axis.}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{conic intersection}{fill=red!75!black}{\de{Schnittpunkte}\en{intersections}}
+\hhgymStyle{line}{conic line}{draw=black!75}{\de{Geraden}\en{lines}}
+\hhgymStyle{line}{conic chord}{draw=red!75!black, very thick}{\de{Sehne}\en{chord}}
+\hhgymStyle{line}{conic chord line}{draw=black!50, densely dashed}{\de{gemeinsame Sehnen}\en{common chords}}
+\hhgymStyle{fdot}{conic touch point}{fill=orange!85!black}{\de{Berührpunkte}\en{points of contact}}
+\hhgymStyle{line}{conic polar triangle}{draw=teal!80!black, thick}{\de{Polardreieck}\en{polar triangle}}
+\hhgymStyle{fdot}{conic pole}{fill=teal!80!black}{\de{Pol}\en{pole}}
+\hhgymStyle{line}{conic pencil}{draw=coniccolor!75, line width=0.35pt, line join=round}{\de{Kegelschnitte des Büschels}\en{conics of the pencil}}
+\hhgymStyle{line}{conic pencil degenerate}{draw=black!65, densely dashed}{\de{zerfallende Kegelschnitte}\en{degenerate conics}}
+\hhgymStyle{line}{conic pencil member}{draw=red!75!black, thick, line join=round}{\de{hervorgehobener Kegelschnitt}\en{emphasised conic}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{conic pencil/.append style={draw=red, very thick},
+  conic intersection/.append style={fill=orange!50}}
+\begin{tikzpicture}
+  \conicPencil[n=18, degenerate, through={(0,2.2)},
+    clip={(-2.8,-2.5)(2.8,2.5)}]{(-1,-1)(1.2,-1)(1,1)(-1,0.8)}{}
+  \begin{scope}[xshift=6.3cm]
+    \conicPencil[n=18, degenerate, clip={(-2.8,-2.5)(2.8,2.5)}]
+      {type=circle, radius=0.5, center={(-1,0)}}
+      {type=circle, radius=0.5, center={(1,0)}}
+  \end{scope}
+\end{tikzpicture}}
+\end{tkzexample}

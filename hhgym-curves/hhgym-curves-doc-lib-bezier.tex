@@ -1,0 +1,161 @@
+% hhgym-curves, Bibliothek / library bezier
+\hhgymLibrarySection{bezier}{\de{Bézier- und B-Spline-Kurven}\en{Bézier and B-spline curves}}\label{sec:bezier}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+bezier=\{(\dots)(\dots)\dots\} & \de{Bézierkurve beliebigen Grades, $t$ von 0 bis 1}\en{Bézier curve of any degree, $t$ from 0 to 1}\\
+bspline=\{(\dots)(\dots)\dots\} & \de{B-Spline-Kurve durch die Endpunkte}\en{B-spline curve through the end points}\\
+weights=\{1,2,\dots\} & \de{Gewichte (rationale Kurven, NURBS)}\en{weights (rational curves, NURBS)}\\
+degree=3 & \de{Grad der B-Spline-Kurve}\en{degree of the B-spline curve}\\
+knots=\{\dots\}, uniform & \de{eigener Knotenvektor, gleichabständige Knoten}\en{your own knot vector, equidistant knots}\\
+closed & \de{geschlossene B-Spline-Kurve}\en{closed B-spline curve}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{\cs{bezierPolygon}, \cs{bezierConstruction}}
+\begin{NewMacroBox}{bezierPolygon}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\de{Zeichnet das Kontrollpolygon.}\en{Draws the control polygon.}
+\begin{hhgymTable}
+\OptHead
+\TOline{labels}{---}{\de{$P_0,P_1,\dots$ oder eigene Liste}\en{$P_0,P_1,\dots$ or your own list}}
+\TOline{hull}{---}{\de{konvexe Hülle füllen}\en{fill the convex hull}}
+\TOline{knots}{---}{\de{Knoten auf der B-Spline-Kurve markieren}\en{mark the knots on the B-spline curve}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{NewMacroBox}{bezierConstruction}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{t}}
+\de{Zeichnet das Verfahren von de Casteljau: Jede Strecke wird im Verhältnis
+$t:(1-t)$ geteilt, bis ein Punkt übrig bleibt.}
+\en{Draws de Casteljau's algorithm: every segment is divided in the ratio
+$t:(1-t)$ until one point remains.}
+\begin{hhgymTable}
+\OptHead
+\TOline{polygon}{true}{\de{Kontrollpolygon zeichnen}\en{draw the control polygon}}
+\TOline{labels, hull}{---}{\de{wie oben}\en{as above}}
+\TOline{levels}{\de{alle}\en{all}}{\de{nur die ersten Stufen}\en{only the first levels}}
+\TOline{name}{---}{\de{Kurvenpunkt benennen}\en{name the curve point}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{B}{bezier={(0,0)(0.6,2.6)(3.6,3)(4.6,0.4)}}
+  \drawcurve[very thick]{B}
+  \bezierConstruction[labels]{B}{0.45}
+  \begin{scope}[xshift=6.8cm]
+    \curvedef{S}{bspline={(0,0)(0.5,2.4)(2,2.8)(2.6,0.4)(4.4,0.2)(4.8,2.4)}}
+    \bezierPolygon[hull, knots]{S}
+    \drawcurve[very thick]{S}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Gewichte ziehen die Kurve an einen Kontrollpunkt heran; mit
+$w=\cos45^\circ$ entsteht ein exakter Viertelkreis (rot):}
+\en{Weights pull the curve towards a control point; $w=\cos45^\circ$ yields an
+exact quarter circle (red):}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \w in {0,0.3,1.5,4}
+    {\drawcurve[thin]{bezier={(2.6,0)(2.6,2.6)(0,2.6)}, weights={1,\w,1}}}
+  \drawcurve[red, very thick]
+    {bezier={(2.6,0)(2.6,2.6)(0,2.6)}, weights={1,cos(45),1}}
+  \bezierPolygon{bezier={(2.6,0)(2.6,2.6)(0,2.6)}}
+  \begin{scope}[xshift=6cm, yshift=0.2cm]
+    \curvedef{G}{bspline={(0,0)(1,2.6)(3,1)(4.6,2.4)(4,-0.2)}, closed}
+    \bezierPolygon[knots]{G}
+    \drawcurve[very thick]{G}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\cs{bezierSplit}, \cs{bezierElevate}, \cs{bezierHodograph}}
+\begin{NewMacroBox}{bezierSplit}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{t}}
+\de{Teilt die Bézierkurve bei $t$ und zeichnet beide Teile mit ihren
+Kontrollpolygonen. \cs{bezierElevate}\marg{Kurve}\marg{n} erhöht den Grad um
+$n$ Stufen, ohne die Kurve zu ändern, und zeichnet die neuen Polygone.}
+\en{Splits the Bézier curve at $t$ and draws both parts with their control
+polygons. \cs{bezierElevate}\marg{curve}\marg{n} raises the degree by $n$ steps
+without changing the curve and draws the new polygons.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{t}{0.4}{\de{Teilungsparameter}\en{parameter of the split}}
+\TAline{n}{3}{\de{Zahl der Stufen}\en{number of steps}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{NewMacroBox}{bezierHodograph}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\de{Zeichnet die Ableitung der Bézierkurve, vom Ursprung aus abgetragen.}
+\en{Draws the derivative of the Bézier curve, starting at the origin.}
+\begin{hhgymTable}
+\OptHead
+\TOline{scale}{1}{\de{Maßstab}\en{scale}}
+\TOline{vectors}{---}{\de{Vektoren zu den Kontrollpunkten}\en{vectors to the control points}}
+\TOline{at}{---}{\de{Geschwindigkeitsvektor zu diesen Parametern}\en{velocity vector at these parameters}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.8]
+  \curvedef{B}{bezier={(0,0)(0.6,2.6)(3.6,3)(4.6,0.4)}}
+  \bezierSplit{B}{0.4}
+  \begin{scope}[xshift=5.6cm]
+    \drawcurve[very thick]{B}
+    \bezierPolygon{B}
+    \bezierElevate{B}{3}
+  \end{scope}
+  \begin{scope}[xshift=11.2cm, yshift=1.4cm]
+    \bezierHodograph[scale=0.35, vectors, at=0.45]{B}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{bezierBasis}
+\begin{NewMacroBox}{bezierBasis}{\oarg{\de{Optionen}\en{options}}\marg{\de{Grad oder Kurve}\en{degree or curve}}}
+\de{Zeichnet die Bernsteinpolynome dieses Grades oder die Basisfunktionen einer
+B-Spline-Kurve.}
+\en{Draws the Bernstein polynomials of this degree or the basis functions of a
+B-spline curve.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width, height}{5, 3}{\de{Größe des Diagramms}\en{size of the diagram}}
+\TOline{labels}{---}{\de{Funktionen beschriften}\en{label the functions}}
+\TOline{at}{---}{\de{Werte an diesen Stellen markieren}\en{mark the values at these places}}
+\TOline{axes}{true}{\de{Achsen zeichnen}\en{draw the axes}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \bezierBasis[labels, at=0.45]{3}
+  \begin{scope}[xshift=6.8cm]
+    \bezierBasis[labels]
+      {bspline={(0,0)(0,0)(0,0)(0,0)(0,0)(0,0)(0,0)}, degree=2}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{bezier polygon}{draw=black!50, semithick}{\de{Kontrollpolygon}\en{control polygon}}
+\hhgymStyle{dot}{bezier control}{fill=white, draw=black, minimum size=4.4pt}{\de{Kontrollpunkte}\en{control points}}
+\hhgymStyle{area}{bezier hull}{fill=curvecolor!12}{\de{konvexe Hülle}\en{convex hull}}
+\hhgymStyle{line}{bezier step}{semithick}{\de{Strecken der Zwischenstufen}\en{segments of the intermediate steps}}
+\hhgymStyle{dot}{bezier step dot}{minimum size=3.2pt}{\de{Punkte der Zwischenstufen}\en{points of the intermediate steps}}
+\hhgymStyle{dot}{bezier result}{fill=red!75!black, minimum size=5pt}{\de{Kurvenpunkt der Konstruktion}\en{resulting point of the construction}}
+\hhgymStyle{line}{bezier part}{thick}{\de{Teilkurven nach dem Zerlegen}\en{parts after subdivision}}
+\hhgymStyle{line}{bezier basis}{thick}{\de{Bernstein- und B-Spline-Basis}\en{Bernstein and B-spline basis}}
+\hhgymStyle{line}{bezier axes}{draw=black, -\{Stealth[length=5pt]\}}{\de{Achsen des Basisbilds}\en{axes of the basis plot}}
+\hhgymStyle{dot}{bezier knot}{fill=curvecolor!70!black, minimum size=3.6pt}{\de{Knoten des B-Splines}\en{knots of the B-spline}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{bezier hull/.append style={fill=orange!50},
+  bezier polygon/.append style={draw=red, very thick},
+  bezier control/.append style={fill=orange}}
+\begin{tikzpicture}
+  \curvedef{B}{bezier={(0,0)(0.6,2.6)(3.6,3)(4.6,0.4)}}
+  \drawcurve[very thick]{B}
+  \bezierConstruction[labels]{B}{0.45}
+  \begin{scope}[xshift=6.8cm]
+    \curvedef{S}{bspline={(0,0)(0.5,2.4)(2,2.8)(2.6,0.4)(4.4,0.2)(4.8,2.4)}}
+    \bezierPolygon[hull, knots]{S}
+    \drawcurve[very thick]{S}
+  \end{scope}
+\end{tikzpicture}}
+\end{tkzexample}

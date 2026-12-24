@@ -1,0 +1,203 @@
+% hhgym-conics, Bibliothek / library quadrics
+\hhgymLibrarySection{quadrics}{\de{Quadriken}\en{quadrics}}\subsection{\de{Quadriken aus ihrer Gleichung}\en{Quadrics from their equation}}\label{sec:quadeq}
+\de{Mit \texttt{equation} zeichnet \cs{quadric} jede Fläche zweiten Grades
+$Ax^2+By^2+Cz^2+Dxy+Exz+Fyz+Gx+Hy+Iz+J=0$. Das Paket führt die
+Hauptachsentransformation durch und bestimmt Art, Mittelpunkt, Halbachsen und
+Hauptachsen. \texttt{principal axes} zeichnet die Achsen $\xi$, $\eta$, $\zeta$
+(Länge: \texttt{axis length}). \texttt{height} und \texttt{size} begrenzen die Fläche
+wie sonst. Zerfallende Quadriken erscheinen als Ebenen (\texttt{size=\{b,h\}}).}
+\en{With \texttt{equation}, \cs{quadric} draws every surface of second degree
+$Ax^2+By^2+Cz^2+Dxy+Exz+Fyz+Gx+Hy+Iz+J=0$. The package performs the principal axis
+transformation and determines kind, centre, semi-axes and principal axes.
+\texttt{principal axes} draws the axes $\xi$, $\eta$, $\zeta$ (length: \texttt{axis
+length}). \texttt{height} and \texttt{size} bound the surface as usual. Degenerate
+quadrics appear as planes (\texttt{size=\{w,h\}}).}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{25}, scale=0.8]
+    \quadric[equation={2,2,2,-1,-1,-1,0,0,-2,-1}, principal axes, opacity=0.6,
+      name=Q]
+  \end{quadricscene}
+  \node[right, align=left, font=\small] at (3,0.2)
+    {$\conicRawValue{Q}{equation}$\\[2pt] \conicRawValue{Q}{typ}:
+     $\conicRawValue{Q}{normalform}$\\[4pt]
+     $\lambda_1=\conicValue{Q}{lambda1}$, $\lambda_2=\conicValue{Q}{lambda2}$,
+     $\lambda_3=\conicValue{Q}{lambda3}$\\
+     $\zeta$: $\conicRawValue{Q}{axis3}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Alle Werte: \texttt{type}, \texttt{typ}, \texttt{normalform}, \texttt{equation},
+\texttt{lambda1} … \texttt{lambda3} (Eigenwerte, absteigend), \texttt{rank},
+\texttt{cx}, \texttt{cy}, \texttt{cz}, \texttt{axis1} … \texttt{axis3} (Richtungen von
+$\xi$, $\eta$, $\zeta$), \texttt{a}, \texttt{b}, \texttt{c}. Neu sind auch die Typen
+\texttt{hyperbolic cylinder} ($x^2/a^2-y^2/b^2=1$; \texttt{height}, \texttt{z range},
+\texttt{size}) und \texttt{parabolic cylinder} ($z=c\,x^2/a^2$; \texttt{height} oder
+\texttt{y range}, \texttt{size}).}
+\en{All values: \texttt{type}, \texttt{typ}, \texttt{normalform}, \texttt{equation},
+\texttt{lambda1} … \texttt{lambda3} (eigenvalues, descending), \texttt{rank},
+\texttt{cx}, \texttt{cy}, \texttt{cz}, \texttt{axis1} … \texttt{axis3} (directions of
+$\xi$, $\eta$, $\zeta$), \texttt{a}, \texttt{b}, \texttt{c}. Also new are the types
+\texttt{hyperbolic cylinder} ($x^2/a^2-y^2/b^2=1$; \texttt{height}, \texttt{z range},
+\texttt{size}) and \texttt{parabolic cylinder} ($z=c\,x^2/a^2$; \texttt{height} or
+\texttt{y range}, \texttt{size}).}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{25}, scale=0.7]
+    \quadric[equation={0,0,0,1,0,0,0,0,0,-0.4}, height=1.5, name=A]
+  \end{quadricscene}
+  \begin{scope}[xshift=5cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.7]
+      \quadric[type=parabolic cylinder, a=1.2, height=1.6, name=B]
+    \end{quadricscene}
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.7]
+      \quadric[equation={1,-1,0,0,0,0,0,0,0,0}, size={3,3}, name=C]
+    \end{quadricscene}
+  \end{scope}
+  \foreach \n/\x in {A/0, C/10}
+    \node[font=\footnotesize, align=center] at (\x,-2.2)
+      {$\conicRawValue{\n}{equation}$\\ \conicRawValue{\n}{typ}};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{quadricClassify}
+\begin{NewMacroBox}{quadricClassify}{\oarg{name=\meta{\de{Name}\en{name}}}\marg{A,B,\dots,J}}
+\de{Dieselbe Rechnung ohne Zeichnung, in \texttt{tikzpicture} oder im Text; die
+Werte stehen danach unter dem Namen (Vorgabe \texttt{Q}) bereit.}
+\en{The same computation without drawing, in \texttt{tikzpicture} or in the text; the
+values are then available under the name (default \texttt{Q}).}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\quadricClassify[name=q]{1,2,0,2,0,0,0,0,-1,0}%
+$\conicRawValue{q}{equation}$: \conicRawValue{q}{typ},
+$\conicRawValue{q}{normalform}$
+\end{tkzltxexample}
+\begin{center}
+\quadricClassify[name=q]{1,2,0,2,0,0,0,0,-1,0}%
+$\conicRawValue{q}{equation}$: \conicRawValue{q}{typ}, $\conicRawValue{q}{normalform}$
+\end{center}
+
+\hhgymMacroSection{quadricIntersection}
+\begin{NewMacroBox}{quadricIntersection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Fläche 1}\en{surface 1}}\marg{\de{Fläche 2}\en{surface 2}}}
+\de{In \texttt{quadricscene}: Schnittkurve zweier benannter Quadriken (im
+Allgemeinen eine Raumkurve vierter Ordnung). Eine der beiden Flächen darf auch eine
+Regelfläche oder eine Ebene sein. Die Kurve liegt auf dem gezeichneten Teil beider
+Flächen.}
+\en{In \texttt{quadricscene}: intersection curve of two named quadrics (in general a
+space curve of degree four). One of the surfaces may also be a ruled surface or a
+plane. The curve lies on the drawn part of both surfaces.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{s}{\de{Name für die Werte \texttt{length} (Länge) und \texttt{components} (zusammenhängende Teile)}\en{name for the values \texttt{length} and \texttt{components} (connected parts)}}
+\TOline{mesh}{\{160,80\}}{\de{Suchraster auf der ersten Fläche}\en{search grid on the first surface}}
+\TOline{\de{sonst}\en{others}}{---}{\de{Ti\emph{k}Z-Optionen der Kurve (Stil \texttt{quadric intersection})}\en{Ti\emph{k}Z options of the curve (style \texttt{quadric intersection})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Das Fenster von Viviani (Kugel und Zylinder berühren sich in einem Punkt), zwei
+Rohre und Kugel mit Kegel:}
+\en{Viviani's window (sphere and cylinder touch in one point), two pipes, and sphere
+with cone:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{25}, scale=0.85]
+    \quadric[type=sphere, r=2, opacity=0.55, name=A]
+    \quadric[type=cylinder, a=1, b=1, center={(1,0,0)}, height=2.2,
+      fill=orange!60, opacity=0.5, name=B]
+    \quadricIntersection[name=v]{A}{B}
+  \end{quadricscene}
+  \begin{scope}[xshift=5cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.85]
+      \quadric[type=cylinder, a=1.2, b=1.2, height=1.8, name=A]
+      \quadric[type=cylinder, a=0.8, b=0.8, rotate={0,90,0}, height=2,
+        fill=orange!60, name=B]
+      \quadricIntersection[name=w]{A}{B}
+    \end{quadricscene}
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.85]
+      \quadric[type=sphere, r=1.6, name=A]
+      \quadric[type=cone, angle=30, center={(0.4,0,-0.6)}, z range={0,2.8},
+        fill=orange!60, name=B]
+      \quadricIntersection{A}{B}
+    \end{quadricscene}
+  \end{scope}
+  \node[font=\small] at (0,-2.5) {$L=\conicValue{v}{length}$};
+  \node[font=\small] at (5,-2.5) {\conicRawValue{w}{components}};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{quadricTangentPlane}
+\begin{NewMacroBox}{quadricTangentPlane}{\oarg{\de{Optionen}\en{options}}\marg{\de{Quadrik}\en{quadric}}\marg{\de{Punkt}\en{point}}}
+\de{Tangentialebene in einem Punkt. Der Punkt wird durch zwei Flächenparameter
+\texttt{u,v} gegeben (Winkel $u$; bei Kugel und Ellipsoid Breite $v$, sonst Höhe) oder
+durch \texttt{(x,y,z)} und dann auf die Fläche verschoben.}
+\en{Tangent plane in a point. The point is given by two surface parameters \texttt{u,v}
+(angle $u$; latitude $v$ for sphere and ellipsoid, otherwise height) or by
+\texttt{(x,y,z)} and then moved onto the surface.}
+\begin{hhgymTable}
+\OptHead
+\TOline{size, fill, opacity}{\{2.4,2.4\}, orange!45, 0.5}{\de{wie bei \cs{quadricPlane}}\en{as with \cs{quadricPlane}}}
+\TOline{normal}{---}{\de{Normalenvektor (Länge)}\en{normal vector (length)}}
+\TOline{section}{---}{\de{Schnitt der Ebene mit der Fläche: beim einschaligen Hyperboloid und beim Sattel die beiden Erzeugenden}\en{section of the plane with the surface: for the one-sheet hyperboloid and the saddle the two rulings}}
+\TOline{label, label pos, name}{---, ---, T}{\de{Beschriftung und Name; Koordinaten \texttt{-P}, \texttt{-n}}\en{label and name; coordinates \texttt{-P}, \texttt{-n}}}
+\TOline{plane}{true}{\de{Ebene zeichnen}\en{draw the plane}}
+\end{hhgymTable}
+\de{Werte: \texttt{equation}, \texttt{normal}, \texttt{x}, \texttt{y}, \texttt{z}.}
+\en{Values: \texttt{equation}, \texttt{normal}, \texttt{x}, \texttt{y}, \texttt{z}.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{quadricPolarPlane}
+\begin{NewMacroBox}{quadricPolarPlane}{\oarg{\de{Optionen}\en{options}}\marg{\de{Quadrik}\en{quadric}}\marg{(x,y,z)}}
+\de{Polarebene eines Punkts. Liegt er außerhalb, schneidet sie die Quadrik in der
+Berührkurve des Tangentialkegels. Optionen: \texttt{rays} (16 Mantellinien),
+\texttt{plane}, \texttt{size}, \texttt{fill}, \texttt{opacity}, \texttt{label},
+\texttt{name} (\texttt{polar}); Wert \texttt{equation}.}
+\en{Polar plane of a point. If the point lies outside, the plane meets the quadric in the
+contact curve of the tangent cone. Options: \texttt{rays} (16 generators),
+\texttt{plane}, \texttt{size}, \texttt{fill}, \texttt{opacity}, \texttt{label},
+\texttt{name} (\texttt{polar}); value \texttt{equation}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={25}{20}, scale=0.8]
+    \quadric[type=hyperboloid, a=1, c=1, height=1.8, name=H]
+    \quadricTangentPlane[section, normal, label=$P$, size={3,3.4}]{H}{20,0.3}
+  \end{quadricscene}
+  \begin{scope}[xshift=4.8cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.9]
+      \quadric[type=ellipsoid, a=1.6, b=1.2, c=1, name=A]
+      \quadricTangentPlane[normal, name=T]{A}{(1,1,1)}
+    \end{quadricscene}
+    \node[font=\small] at (0,-2.1) {$\conicRawValue{T}{equation}$};
+  \end{scope}
+  \begin{scope}[xshift=9.8cm]
+    \begin{quadricscene}[view={-50}{15}, scale=0.9]
+      \quadric[type=ellipsoid, a=1.6, b=1.2, c=1, name=A]
+      \quadricPolarPlane[label=$P$, opacity=0.4]{A}{(1,-1,2.3)}
+    \end{quadricscene}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{quadric intersection}{draw=red!75!black, very thick, line join=round}{\de{Schnittkurve zweier Flächen}\en{intersection curve of two surfaces}}
+\hhgymStyle{line}{quadric normal}{draw=green!45!black, thick}{\de{Flächennormale}\en{surface normal}}
+\hhgymStyle{line}{quadric contact curve}{draw=teal!80!black, very thick, line join=round}{\de{Berührkurve}\en{contact curve}}
+\hhgymStyle{line}{quadric tangent ray}{draw=orange!85!black, line width=0.35pt}{\de{Tangenten vom Pol aus}\en{tangents from the pole}}
+\hhgymStyle{fdot}{conic pole}{fill=teal!80!black}{\de{Pol}\en{pole}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{quadric intersection/.append style={draw=blue, line width=2pt}}
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{25}, scale=0.85]
+    \quadric[type=cylinder, a=1.2, b=1.2, height=1.8, name=A]
+    \quadric[type=cylinder, a=0.8, b=0.8, rotate={0,90,0}, height=2,
+      fill=orange!60, name=B]
+    \quadricIntersection{A}{B}
+  \end{quadricscene}
+\end{tikzpicture}}
+\end{tkzexample}

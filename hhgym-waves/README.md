@@ -1,49 +1,73 @@
-# hhgym-waves 0.7
+# hhgym-waves
 
-Schwingungen und Wellen mit TikZ, gerechnet aus Wellenlänge, Frequenz,
-Geschwindigkeit, Amplitude und Phase. Eigenständige Neuentwicklung.
+**Schwingungen und Wellen, gezeichnet aus Wellenlänge, Frequenz und Amplitude.**
 
-- Wellen benennen mit `\wavedef`: sinusförmig, Rechteck, Dreieck, Sägezahn,
-  gedämpft, Wellenberg (`pulse`), Wellengruppe (`packet`, auch mit Dispersion),
-  Überlagerung (`sum`), Reflexion (`reflect`), stehende Welle (`standing`),
-  eigener Term (`u={…}`). Angaben mit Einheit wie `440 Hz` sind möglich.
-- Umgebung `wavescene` mit Orts- oder Zeitachse; `\drawwave`,
-  `\waveSnapshots`, `\waveEnvelope`, `\waveNodes`, `\waveEnd`, `\wavePoint`,
-  `\waveMeasure`, `\waveAddition`, `\wavePhasor`, `\waveParticles`,
-  `\waveDensity`.
-- Werte: `\waveValue`, `\waveRawValue`, `\waveStore` (Wellenlänge, Periode,
-  Schwebungsfrequenz, Gruppengeschwindigkeit, Auslenkung an einer Stelle, …).
+Eine Welle hat zwei Bilder: das Momentbild entlang des Weges und das
+Zeitdiagramm an einem Ort. Beide werden gern verwechselt. In hhgym-waves
+beschreibt man die Welle einmal durch ihre physikalischen Größen und ruft dann
+jedes Bild mit einem kurzen Befehl ab. So sieht man, wie beide
+zusammengehören.
+
+Wellen lassen sich überlagern und an festen oder losen Enden zurückwerfen.
+Stehende Wellen, Schwebungen und Wellengruppen entstehen dabei von selbst,
+ebenso Knoten, Bäuche und Einhüllende. Teilchen des Trägers, Verdichtungen und
+Zeiger zeigen, was sich bei Quer- und Längswellen wirklich bewegt. Alle Werte
+stehen auch als Zahlen bereit.
+
+Die Bibliotheken behandeln Pendel und Resonanz, die Wellenwanne mit
+Interferenz und Beugung, Eigenschwingungen von Saiten und Platten,
+Fourier-Reihen und Oszilloskop, Akustik, Chaos und Wellen im Raum.
+Arbeitsblätter und Animationen runden das Paket ab. Um Licht kümmert sich das
+Schwesterpaket hhgym-lux.
+
+## Dokumentation
+
+- Deutsch: [hhgym-waves-doc-de.pdf](hhgym-waves-doc-de.pdf)
+- English: [hhgym-waves-doc-en.pdf](hhgym-waves-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-waves}
+\usepackage[oscillations,tank]{hhgym-waves}   % oder gleich mit Bibliotheken
+\usetikzwaveslibrary{animation}   % oder später in der Präambel
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
+
+## Bibliotheken
 
 | Bibliothek | Inhalt |
 |---|---|
-| `oscillations` | Feder- und Fadenpendel (auch mit großer Auslenkung), Dämpfung, trockene Reibung, erzwungene Schwingung, gekoppelte Schwinger, eigene Bewegungsgleichung: `\waveOscillator`, `\waveSpring`, `\wavePhaseSpace`, `\waveEnergy`, `\waveResonance` |
-| `tank` | Wellenwanne: Interferenz von Quellen, Doppelspalt und Gitter, Beugung an Öffnungen und Kanten, Brechung und Totalreflexion, Doppler-Effekt und Machkegel, Huygens, Gangunterschied; Reflexion vor Spaltwänden; Becken mit Hindernissen, festen Rändern und flacher werdendem Wasser; als Wellenfronten, Momentbild, Intensität, Schnitt oder Oberfläche: `\waveTank`, `\waveSection`, `\wavePaths`, `\waveHuygens`, `\waveSurface` |
-| `modes` | Eigenschwingungen von Saite, Luftsäule (Auslenkung, Druck, Teilchen), Biegestab, Membran und Platte; Knotenlinien, Chladni-Figuren, gezupfte Saite, Obertöne im Vergleich: `\waveResonator`, `\waveMode`, `\waveOvertones` (lädt `tank`) |
-| `signals` | Fourier-Reihen und Spektrum, Amplituden- und Frequenzmodulation, Demodulation, Gleichrichtung, Tiefpass, Abtastung mit Quantisierung und Aliasing, Oszilloskop mit Trigger, Cursorn und XY-Betrieb: `\waveSpectrum`, `\waveSamples`, `\waveScope` |
-| `moire` | Überlagerte Linien-, Kreis-, Strahlen-, Zonen- und Punktgitter, Glass-Muster, berechnete Streifen und ihr Abstand: `\waveMoire` |
-| `chaos` | Nichtlineare Schwingungen: Duffing-, Van-der-Pol-Schwinger und Doppelpendel, Poincaré-Schnitt, Bifurkationsdiagramm, Lyapunow-Exponent, geneigte Resonanzkurve: `\wavePoincare`, `\waveBifurcation`, `\waveSeparation`, `\waveBentResonance` (lädt `oscillations`) |
-| `acoustics` | Schallquellen und Pegel in dB, Pegelskala, Hörfläche mit Kurven gleicher Lautstärke, Schwebungen zum Anhören (WAV), Kundtsches Rohr: `\waveLevels`, `\waveHearing`, `\waveBeatZones`, `\waveSound`, `\waveKundt` (lädt `modes`) |
-| `space` | Kugelwellen, Abstandsgesetz, Wasserwellen mit Teilchenbahnen, Erdbebenwellen im Block und durch die Erde (PREM), Laufzeiten, Seismogramm: `\waveSphere`, `\waveInverseSquare`, `\waveWater`, `\waveBlock`, `\waveEarth`, `\waveTravelTimes`, `\waveSeismogram` |
-| `data` | Messwerte aus CSV-Dateien zeichnen, auf dem Oszilloskop zeigen, zerlegen und mit Ausgleichskurven vergleichen (Schwingung, Exponentialkurve, Gerade, Spalt, Doppelspalt): `\waveLoad`, `\waveData`, `\waveResiduals` (lädt `signals`) |
-| `worksheet` | Zufallsaufgaben mit Bild und Lösungsweg (11 Typen, deutsch und englisch), Lücken, Wertetabellen, Zuordnen, Zeichenpapier: `\waveTask`, `\waveSolution`, `\waveSheet`, `\waveBlank`, `\waveTable`, `\waveMatch`, `\wavePaper` |
-| `animation` | Bildfolgen und bewegte Bilder (Paket `animate`): `\waveFrames`, `\waveAnimate` |
+| `oscillations` | Pendel, Dämpfung, Resonanz, gekoppelte Pendel, Phasenraum |
+| `tank` | Interferenz, Doppelspalt, Beugung, Brechung, Doppler-Effekt |
+| `modes` | Saiten, Pfeifen, Stäbe, Membranen, Platten |
+| `signals` | Fourier-Reihen, Modulation, Abtastung, Oszilloskop |
+| `moire` | Muster aus überlagerten Rastern |
+| `chaos` | nichtlineare Schwingungen und Chaos |
+| `acoustics` | Schallpegel, Hören, Tonleitern |
+| `space` | Kugel-, Wasser- und Erdbebenwellen |
+| `data` | Messwerte aus Dateien, Anpassung |
+| `worksheet` | Aufgaben mit Zufallswerten und Lösungen |
+| `animation` | Filmstreifen und Animationen |
 
-```latex
-\usepackage[oscillations,modes]{hhgym-waves}  % oder \usetikzwaveslibrary{…}
-\begin{wavescene}[length=6]
-  \wavedef{A}{wavelength=3, amplitude=0.7}
-  \drawwave[members, envelope, time=0.1T]{standing=A, at=6, end=fixed}
-  \waveEnd{6}
-\end{wavescene}
-```
+## Benötigt
 
-Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
-speichert sein Ergebnis in `\jobname-wv<n>.tex`; danach reicht auch `pdflatex`
-ohne `-shell-escape`. Farbbilder der Wellenwanne liegen daneben als PNG. Braucht `hhgym-base`.
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| amsmath | Beschriftungen |
+| animate | für die Bibliothek `animation` |
 
-Wellenoptik gehört zu hhgym-lux.
+## Herkunft und Lizenz
 
-Doku: `hhgym-waves-doc-de.pdf` (deutsch) und `hhgym-waves-doc-en.pdf` (englisch)
-mit gemeinsamem Inhalt in `hhgym-waves-doc-body.tex`.
+Neuentwicklung. Verwandte Themen behandeln pst-massspring, pst-chladni,
+pst-osci, pst-am und pst-moire. Von ihnen kamen Anregungen, aber kein Code.
 
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
 Lizenz: LPPL 1.3c oder später.

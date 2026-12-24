@@ -1,48 +1,68 @@
-# hhgym-geo 0.3
+# hhgym-geo
 
-Weltkarten, Kartennetzentwürfe und Globen mit TikZ. Neufassung der Ideen von
-pst-geo, ohne PSTricks-Code und ohne PSTricks-Namen.
+**Landkarten und Globen in über dreißig Entwürfen, gezeichnet aus freien Kartendaten.**
 
-- Umgebung `mapscene` mit über 30 Entwürfen (Mercator, Robinson, Mollweide,
-  Equal Earth, Winkel-Tripel, Kegel- und Azimutalentwürfe, Globus,
-  Perspektive, Goode und andere unterbrochene Entwürfe, Dymaxion …), freiem
-  Mittelmeridian, Ausschnitten (`region`) und automatischer Datenauflösung.
-- Entwürfe erklärt: Konstruktionsskizze (Kugel mit Zylinder, Kegel, Ebene oder
-  Ikosaeder und Projektionsstrahlen), Formeln, Eigenschaften, Steckbriefe,
-  Tissotsche Indikatrix mit Zahlenwerten, Verzerrungskarten, Vergleichstabelle.
-- Land, Meer, Seen, Flüsse, Küsten, Grenzen; Länder (deutsche/englische Namen,
-  ISO-Codes, Kontinente, politisch eingefärbt); Verwaltungsgebiete aller Länder.
-- Themenkarten: Flächenfärbung (Einwohner, Dichte, BIP, Einkommen … oder eigene
-  Daten/CSV), Legende, Kreis- und Säulendiagramme, proportionale Symbole.
-- Physische Karten: Höhen- und Tiefenschichten, Gipfel, Namen; Klimazonen
-  (Köppen-Geiger, Beleuchtungszonen), Zeitzonen, Meeresströmungen, Windgürtel,
-  historische Grenzen vom Jahr 1 bis 1994 (Cliopatria oder OpenHistoricalMap,
-  auch eigene GeoJSON-Dateien).
-- Städte (rund 1250, mit deutschen Namen), Punkte, Beschriftungen,
-  TikZ-Koordinaten `(map-Name)`; Orthodromen, Loxodromen, Großkreise,
-  Entfernungskreise, Kugelkappen, Polygone.
-- Tag-Nacht-Grenze mit Dämmerung, Weg des Sonnenbildpunkts (Analemma),
-  Sonnenstand an einem Ort, Plattengrenzen.
-- Arbeitsblätter: stumme Karten, Ortsquiz mit Lösungsliste, Lösungsschalter
-  über `\hhgymset{solutions}`; Animationen (Paket animate).
-- Zusammenspiel: Karte auf der Kugel von hhgym-sphere, Finsterniskarten von
-  hhgym-astro.
+Eine Kugel lässt sich nicht verzerrungsfrei auf ein Blatt legen. Darum gibt es
+so viele Kartennetzentwürfe, und darum lohnt es sich, sie zu vergleichen.
+hhgym-geo zeichnet dieselbe Karte in jedem dieser Entwürfe, vom Mercator-Netz
+bis zum Dymaxion-Ikosaeder, und als Globus in Parallel- oder
+Zentralperspektive. Zu jedem Entwurf gibt es auf Wunsch Konstruktionsskizze,
+Formeln und Verzerrungsbild.
 
-Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jede Karte
-wird in `\jobname-map<n>.tex` zwischengespeichert; danach reicht auch
-`pdflatex` ohne `-shell-escape`. Unter pdflatex wird jede Karte sofort als
-PDF-Formular ausgegeben, so dass auch mehrere große Karten auf eine Seite passen.
+Die Karte baut man aus Schichten auf: Meer, Land, Flüsse, Grenzen, Gradnetz,
+Städte. Darauf liegen Großkreise und Loxodromen, Entfernungskreise, die
+Tag-Nacht-Grenze zu einem beliebigen Datum oder die Ränder der Erdplatten.
+Entfernungen, Kurswinkel und Flächen misst das Paket auf der Kugel.
 
-Dateien: hhgym-geo.sty, hhgym-geo.lua, hhgym-geo-proj.lua, hhgym-geo-thematic.lua,
-hhgym-geo-physical.lua, hhgym-geo-data-*.lua, Doku hhgym-geo-doc-de/en.tex/.pdf
-(mit hhgym-geo-doc-*.tex).
+Themenkarten färben Länder nach Zahlen ein, physische Karten zeigen Höhen und
+Tiefen, weitere Schichten Klima, Zeitzonen, Strömungen, Winde und historische
+Grenzen. Für den Unterricht gibt es stumme Karten und Ortsquiz mit Lösungen.
+Alle Kartendaten liegen dem Paket bei; ihre Quellen nennt.
 
-Daten: Natural Earth (gemeinfrei), ETOPO (NOAA, gemeinfrei), Köppen-Geiger nach
-Rubel u. a. 2017, Plattengrenzen aus pst-geo (LPPL). Historische Grenzen:
-hhgym-geo-data-clio*.lua aus Cliopatria (Seshat Global History Databank,
-https://github.com/Seshat-Global-History-Databank/cliopatria, CC BY 4.0;
-verändert: einzelne Jahre ausgewählt, vereinfacht), hhgym-geo-data-ohm*.lua aus
-OpenHistoricalMap (https://www.openhistoricalmap.org, gemeinfrei, CC0).
-Die GPL-lizenzierten Karten von historical-basemaps liegen nicht bei, lassen
-sich aber als GeoJSON-Datei einlesen (`\mapHistorical[file=...]`).
-Lizenz des Pakets: LPPL 1.3c oder später.
+## Dokumentation
+
+- Deutsch: [hhgym-geo-doc-de.pdf](hhgym-geo-doc-de.pdf)
+- English: [hhgym-geo-doc-en.pdf](hhgym-geo-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-geo}
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
+
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| amsmath, array | Formeln und Tabellen |
+| animate | nur für Animationen |
+| [hhgym-sphere](../hhgym-sphere/), [hhgym-astro](../hhgym-astro/) | wahlweise |
+
+## Daten
+
+Natural Earth (gemeinfrei), ETOPO (NOAA, gemeinfrei), Köppen-Geiger nach Rubel
+u. a. 2017, Plattengrenzen aus pst-geo (LPPL). Historische Grenzen:
+`hhgym-geo-data-clio*.lua` aus Cliopatria
+([Seshat Global History Databank](https://github.com/Seshat-Global-History-Databank/cliopatria),
+CC BY 4.0; verändert: einzelne Jahre ausgewählt, vereinfacht),
+`hhgym-geo-data-ohm*.lua` aus [OpenHistoricalMap](https://www.openhistoricalmap.org)
+(gemeinfrei, CC0). Die GPL-lizenzierten Karten von historical-basemaps liegen
+nicht bei, lassen sich aber als GeoJSON-Datei einlesen
+(`\mapHistorical[file=...]`).
+
+## Herkunft und Lizenz
+
+pst-geo von Manuel Luque, Giuseppe Matarazzo und Herbert Voß. Die Ideen sind
+für TikZ neu umgesetzt, ohne PSTricks-Code; übernommen sind nur die
+Plattengrenzen.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
+Lizenz: LPPL 1.3c oder später.

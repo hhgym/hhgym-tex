@@ -1,0 +1,152 @@
+% hhgym-geo: Zusammenspiel, Verwandtes / interplay, related packages
+%======================================================================
+\section{\de{Zusammenspiel mit anderen Paketen}\en{Interplay with other packages}}\label{sec:interplay}
+\de{\textsf{hhgym-geo} baut wie alle Pakete der Sammlung auf \textsf{hhgym-base}
+auf (wird automatisch geladen). Abschnitt~\ref{sec:common} nennt die gemeinsamen Einstellungen.}
+\en{Like all packages of the collection, \textsf{hhgym-geo} is built on
+\textsf{hhgym-base} (loaded automatically). Section~\ref{sec:common} lists the common settings.}
+\begin{itemize}
+\item \de{Gemeinsame Rechenkerne: \textsf{hhgym-base-astro} (Sonnenstand, Sternzeit),
+  \textsf{hhgym-base-view} (Blickrichtung der Konstruktionsskizzen).}
+  \en{Shared computing cores: \textsf{hhgym-base-astro} (position of the Sun,
+  sidereal time), \textsf{hhgym-base-view} (view direction of the construction
+  sketches).}
+\end{itemize}
+
+\subsection{\de{Globus mit hhgym-sphere}\en{Globe with hhgym-sphere}}
+\de{\textsf{hhgym-sphere} zeichnet Konstruktionen auf der Kugel
+(Großkreise, sphärische Dreiecke, Winkel). Eine \texttt{mapscene} mit der
+Option \texttt{sphere} innerhalb einer \texttt{spherescene} übernimmt deren
+Blickrichtung und Radius: die Karte liegt dann genau auf der Kugel. Die
+Länge entspricht dem Azimut, die Breite der Höhe von \textsf{hhgym-sphere}.
+Mit \texttt{shade=false} bleibt die Karte sichtbar; die Konstruktionen der
+\texttt{spherescene} liegen darüber.}
+\en{\textsf{hhgym-sphere} draws constructions on the sphere (great circles,
+spherical triangles, angles). A \texttt{mapscene} with the option
+\texttt{sphere} inside a \texttt{spherescene} takes over its view direction
+and radius: the map then lies exactly on the sphere. Longitude corresponds to
+the azimuth, latitude to the elevation of \textsf{hhgym-sphere}. With
+\texttt{shade=false} the map stays visible; the constructions of the
+\texttt{spherescene} are drawn on top.}
+
+\begin{tkzexample}[]
+\begin{spherescene}[view={-20}{35}, radius=2.4, shade=false]
+  \begin{mapscene}[sphere]
+    \mapOcean \mapLand \mapGrid[step=30]
+  \end{mapscene}
+  \geoPoint{B}{13.4,52.5}  \geoPoint{N}{-74,40.7}
+  \geoPoint{R}{-43.2,-22.9}
+  \geoTriangle[red, thick, fill=red!15, fill opacity=0.5]{B}{N}{R}
+  \geoAngle[label=$\beta$]{N}{B}{R}
+  \geoDot{B,N,R}
+\end{spherescene}
+\end{tkzexample}
+
+\subsection{\de{Finsternispfade mit hhgym-astro}\en{Eclipse paths with hhgym-astro}}
+\de{Die Bibliothek \texttt{solarsystem} von \textsf{hhgym-astro} rechnet
+Sonnen- und Mondfinsternisse; \cs{astroeclipsemap} zeichnet in einer
+\texttt{mapscene} das Gebiet, in dem eine Finsternis sichtbar ist, mit
+Zentrallinie und Grenzen. Sonnenstand und Sternzeit kommen in beiden Paketen
+aus demselben Kern \textsf{hhgym-base-astro}; der Himmel über einem Ort
+(Bibliothek \texttt{sky}) und die Karte passen also zusammen.}
+\en{The library \texttt{solarsystem} of \textsf{hhgym-astro} computes solar
+and lunar eclipses; \cs{astroeclipsemap} draws, inside a \texttt{mapscene},
+the area where an eclipse is visible, with central line and limits. Position
+of the Sun and sidereal time come from the same core \textsf{hhgym-base-astro} in
+both packages, so the sky above a place (library \texttt{sky}) and the map
+agree.}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={-10}{50}, radius=2.4cm]
+  \mapOcean \mapLand \mapGrid[step=15, draw=gray!40]
+  \astroeclipsemap[type=solar]{2026-08-12}
+  \mapCity[labels=false]{Madrid, Reykjavik}
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Vergleich mit pst-geo}\en{Comparison with pst-geo}}\label{sec:pstgeo}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.4\linewidth}>{\raggedright\arraybackslash}p{0.53\linewidth}@{}}
+\toprule
+\textsf{pst-geo} & \textsf{hhgym-geo}\\
+\midrule
+\de{Weltkarte}\en{world map}, \texttt{type=1}…\texttt{8} & \texttt{mapscene}, \texttt{projection=…} (\de{über 30 Entwürfe, auch}\en{more than 30 projections, also} \texttt{1}…\texttt{8})\\
+\texttt{limiteL}, \texttt{longitude0}, \texttt{latitude0} & \texttt{center}, \texttt{parallels}, \texttt{region}\\
+\de{Karten hoher Auflösung nach Kontinenten}\en{high-resolution maps by continent} & \texttt{resolution=medium}, \texttt{region}\\
+\de{Globus}\en{globe} (\texttt{THETA}, \texttt{PHI}, \texttt{Dobs}, \texttt{Decran}) & \texttt{orthographic}, \texttt{perspective}, \texttt{distance}, \texttt{view}\\
+\texttt{rivers}, \texttt{borders}, \texttt{capitals}, \texttt{cities} & \cs{mapRivers}, \cs{mapBorders}, \cs{mapCities}\\
+\de{Ort mit Beschriftung, Knoten an Ort}\en{place with label, node at place} & \cs{mapCity}, \cs{mapLabel}, \cs{mapPoint}\\
+\de{Meridian und Breitenkreis hervorheben}\en{highlight meridian and parallel} & \cs{mapMeridian}, \cs{mapParallel}\\
+\de{Tag und Nacht am Globus}\en{day and night on the globe} & \cs{mapNight} (\de{jeder Entwurf, Dämmerung}\en{any projection, twilight})\\
+\de{Erdbebenwellen (Epizentrum)}\en{earthquake waves (epicentre)} & \cs{mapCircle}\texttt{[waves=…]}\\
+\de{Rücken, Gräben, Transformstörungen}\en{ridges, trenches, transform faults} & \cs{mapPlates}\\
+--- & \de{Länder, Verwaltungsgebiete, Routen, Polygone, Tissot, Messen, Maßstab, Ausschnitte, Themenkarten, Relief, Klima, Zeitzonen, Strömungen, Winde, historische Grenzen, Entwürfe erklärt, Quiz, Animation}\en{countries, administrative areas, routes, polygons, Tissot, measuring, scale bar, regional maps, thematic maps, relief, climate, time zones, currents, winds, historical borders, projections explained, quizzes, animation}\\
+\bottomrule
+\end{tabular}
+
+%======================================================================
+\section{\de{Daten und Lizenz}\en{Data and license}}\label{sec:daten}
+\begin{tabular}{@{}>{\ttfamily}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}@{}}
+\toprule
+hhgym-geo-data-110m.lua & \de{Land, Küsten, Grenzen, Flüsse, Seen, Länder (1:110\,Mio.)}\en{land, coasts, borders, rivers, lakes, countries (1:110\,M)}\\
+hhgym-geo-data-50m.lua & \de{dasselbe in 1:50\,Mio.}\en{the same at 1:50\,M}\\
+hhgym-geo-data-places.lua & \de{Städte (Name englisch und deutsch, Land, Lage, Hauptstadt, Einwohner)}\en{cities (English and German name, country, position, capital, population)}\\
+hhgym-geo-data-states.lua & \de{Verwaltungsgebiete ausgewählter Länder}\en{administrative areas of selected countries}\\
+hhgym-geo-data-admin1.lua & \de{Verwaltungsgebiete aller übrigen Länder}\en{administrative areas of all other countries}\\
+hhgym-geo-data-stats.lua & \de{Einwohner, BIP, Fläche, Einkommens- und Entwicklungsgruppe je Land}\en{population, GDP, area, income and economy group per country}\\
+hhgym-geo-data-names.lua & \de{Gipfel, Gebirge, Landschaften, Meere}\en{peaks, mountain ranges, regions, seas}\\
+hhgym-geo-data-relief.lua & \de{Höhen- und Tiefenschichten}\en{elevation and depth layers}\\
+hhgym-geo-data-koppen.lua & \de{Klimaklassen nach Köppen-Geiger}\en{Köppen-Geiger climate classes}\\
+hhgym-geo-data-timezones.lua & \de{Zeitzonen}\en{time zones}\\
+hhgym-geo-data-currents.lua & \de{Meeresströmungen}\en{ocean currents}\\
+hhgym-geo-data-clio\meta{\de{Jahr}\en{year}}.lua & \de{historische Grenzen aus Cliopatria (20 Jahre von 1 bis 1994)}\en{historical borders from Cliopatria (20 years from 1 to 1994)}\\
+hhgym-geo-data-ohm\meta{\de{Jahr}\en{year}}.lua & \de{historische Grenzen aus OpenHistoricalMap (dieselben Jahre)}\en{historical borders from OpenHistoricalMap (the same years)}\\
+hhgym-geo-data-plates.lua & \de{Plattengrenzen}\en{plate boundaries}\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\de{\textbf{Quellen.} Küsten, Land, Gewässer, Länder, Verwaltungsgebiete,
+Städte, Zeitzonen, Namen und Länderdaten stammen aus \emph{Natural Earth}
+(\url{https://www.naturalearthdata.com}, gemeinfrei). Höhen und Tiefen sind
+aus ETOPO (NOAA, gemeinfrei; Raster mit 10 Bogenminuten) abgeleitet, die
+Klimaklassen aus der Köppen-Geiger-Karte von Rubel, Brugger, Haslinger und
+Auer (2017, 1986–2010). Die historischen Grenzen stammen aus zwei Quellen:
+\emph{Cliopatria} der Seshat Global History Databank (Scientific
+Data 12, 2025, doi:10.1038/s41597-025-04516-9;
+\url{https://github.com/Seshat-Global-History-Databank/cliopatria}), lizenziert
+unter CC~BY~4.0 (\url{https://creativecommons.org/licenses/by/4.0/});
+verändert: Stände einzelner Jahre ausgewählt, zusammengefasste Reiche
+weggelassen und Linien vereinfacht. Bei Karten daraus bitte Cliopatria als
+Quelle nennen. Die zweite Quelle ist \emph{OpenHistoricalMap}
+(\url{https://www.openhistoricalmap.org}, Staatsgrenzen, gemeinfrei nach CC0;
+Stand Dezember 2026). Die Jahreskarten von \emph{historical-basemaps} stehen
+unter der GPL und liegen nicht bei, lassen sich aber mit \texttt{file}
+einlesen (\cs{mapHistorical}).
+Die Plattengrenzen stammen aus \textsf{pst-geo} (LPPL), die Meeresströmungen
+sind nach Lehrbuchkarten vereinfacht gezeichnet. Grenzen und Namen folgen
+den Quellen und sagen nichts über strittige Gebiete aus.}
+\en{\textbf{Sources.} Coasts, land, waters, countries, administrative areas,
+cities, time zones, names and country data are from \emph{Natural Earth}
+(\url{https://www.naturalearthdata.com}, public domain). Elevations and
+depths are derived from ETOPO (NOAA, public domain; 10 arc-minute grid), the
+climate classes from the Köppen-Geiger map of Rubel, Brugger, Haslinger and
+Auer (2017, 1986–2010). The historical borders come from two sources:
+\emph{Cliopatria} of the Seshat Global History Databank
+(Scientific Data 12, 2025, doi:10.1038/s41597-025-04516-9;
+\url{https://github.com/Seshat-Global-History-Databank/cliopatria}), licensed
+under CC~BY~4.0 (\url{https://creativecommons.org/licenses/by/4.0/});
+changed: states of single years selected, aggregated empires left out and
+lines simplified. Please credit Cliopatria for maps made from it. The second
+source is \emph{OpenHistoricalMap} (\url{https://www.openhistoricalmap.org},
+national borders, public domain under CC0; state of December 2026). The
+yearly maps of \emph{historical-basemaps} are under the GPL and are not
+included, but can be read with \texttt{file} (\cs{mapHistorical}). The
+plate boundaries are from \textsf{pst-geo} (LPPL), the ocean currents are
+simplified after textbook maps. Borders and names follow the sources and
+say nothing about disputed areas.}
+
+\de{Das Paket selbst steht unter der LaTeX Project Public License,
+Version~1.3c oder später.}
+\en{The package itself is licensed under the LaTeX Project Public License,
+version~1.3c or later.}

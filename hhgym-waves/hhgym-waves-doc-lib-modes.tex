@@ -1,0 +1,260 @@
+% hhgym-waves, Bibliothek / library modes
+\hhgymLibrarySection{modes}{\de{Eigenschwingungen}\en{normal modes}}\label{sec:modes}
+\de{Die Bibliothek rechnet Eigenschwingungen von Saite, Luftsäule, Biegestab,
+Membran und Platte. Beschrieben werden sie mit \cs{wavedef} und dem Schlüssel
+\texttt{resonator}. Saite, Luftsäule und Stab liegen auf der $x$-Achse von 0 bis
+\texttt{length}; für sie gelten auch die Befehle des Kerns. Membranen und Platten
+haben ihre Mitte im Ursprung. Die Bibliothek lädt \texttt{tank} mit.}
+\en{The library computes the normal modes of strings, air columns, bars, membranes
+and plates. They are described with \cs{wavedef} and the key \texttt{resonator}.
+Strings, air columns and bars lie on the $x$ axis from 0 to \texttt{length}; the
+commands of the core work for them, too. Membranes and plates are centred at the
+origin. The library also loads \texttt{tank}.}
+
+\subsection{\de{Resonatoren beschreiben}\en{Describing resonators}}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+resonator & \texttt{string}, \texttt{pipe} \de{(Luftsäule)}\en{(air column)}, \texttt{bar}, \texttt{membrane}\de{ oder }\en{ or }\texttt{plate}\\
+mode & \de{Nummer der Eigenschwingung; bei Kreisen \texttt{\{m,n\}} mit $m$ Knotendurchmessern, bei Rechteckmembranen Zahl der Bäuche in beiden Richtungen}\en{number of the mode; for circles \texttt{\{m,n\}} with $m$ nodal diameters, for rectangular membranes the number of antinodes in both directions}\\
+amplitude & \de{größte Auslenkung (Vorgabe 1)}\en{largest displacement (default 1)}\\
+fundamental & \de{Frequenz des Grundtons, etwa \texttt{440 Hz}}\en{frequency of the fundamental, such as \texttt{440 Hz}}\\
+\midrule
+length & \de{Länge von Saite, Luftsäule, Stab (Vorgabe 6)}\en{length of string, air column, bar (default 6)}\\
+ends & \de{ein Wort für beide Enden oder zwei wie \texttt{\{closed,open\}}. Saite: \texttt{fixed}, \texttt{free}; Luftsäule: \texttt{open}, \texttt{closed}, \texttt{stopped} (gedackt, links geschlossen); Stab: \texttt{free}, \texttt{clamped}, \texttt{supported}, \texttt{cantilever}}\en{one word for both ends or two such as \texttt{\{closed,open\}}. String: \texttt{fixed}, \texttt{free}; air column: \texttt{open}, \texttt{closed}, \texttt{stopped} (closed at the left); bar: \texttt{free}, \texttt{clamped}, \texttt{supported}, \texttt{cantilever}}\\
+speed & \de{Wellengeschwindigkeit (Vorgabe 1, Luftsäule \texttt{343.2}); stattdessen \texttt{temperature} in $^\circ$C (Luft) oder \texttt{tension} und \texttt{line density} (Saite)}\en{wave speed (default 1, air column \texttt{343.2}); instead \texttt{temperature} in $^\circ$C (air) or \texttt{tension} and \texttt{line density} (string)}\\
+quantity & \de{\texttt{pressure}: Schalldruck statt Auslenkung (Luftsäule)}\en{\texttt{pressure}: sound pressure instead of displacement (air column)}\\
+radius & \de{Rohrradius für die Mündungskorrektur; Radius der Kreisfläche (Vorgabe 2)}\en{radius of the pipe for the end correction; radius of the disc (default 2)}\\
+pluck & \de{an dieser Stelle (0 bis 1) gezupfte Saite aus \texttt{count} Teiltönen (40)}\en{string plucked at this place (0 to 1), made of \texttt{count} partials (40)}\\
+mode=\{1,2,3\}, amplitudes & \de{Summe mehrerer Eigenschwingungen (Saite, Luftsäule)}\en{sum of several modes (string, air column)}\\
+\midrule
+size & \de{Rechteck \texttt{\{a,b\}} oder Quadrat statt Kreis}\en{rectangle \texttt{\{a,b\}} or square instead of a circle}\\
+edge & \de{Rand der Platte: \texttt{free}, \texttt{clamped}, \texttt{supported}; die Rechteckplatte kennt \texttt{free} und \texttt{supported}}\en{edge of the plate: \texttt{free}, \texttt{clamped}, \texttt{supported}; rectangular plates know \texttt{free} and \texttt{supported}}\\
+mix, rotation & \de{Winkel in Grad: Mischung zweier Schwingungen gleicher Frequenz (Quadrat); Drehung der Knotenlinien (Kreis)}\en{angles in degrees: mixture of two modes of equal frequency (square); rotation of the nodal lines (circle)}\\
+thickness, modulus, density, poisson & \de{Stab und Platte: Dicke, Elastizitätsmodul, Dichte, Querkontraktionszahl (0.3)}\en{bar and plate: thickness, Young's modulus, density, Poisson's ratio (0.3)}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymMacroSection{waveResonator}
+\begin{NewMacroBox}{waveResonator}{\oarg{\de{Optionen}\en{options}}\marg{\de{Resonator}\en{resonator}}}
+\de{Zeichnet Saite, Luftsäule oder Stab mit ihren Enden und der Eigenschwingung.}
+\en{Draws a string, air column or bar with its ends and the mode.}
+\begin{hhgymTable}
+\OptHead
+\TOline{modes}{---}{\de{mehrere Eigenschwingungen untereinander, etwa \texttt{1:4}}\en{several modes one below the other, such as \texttt{1:4}}}
+\TOline{labels}{\de{bei \texttt{modes}}\en{with \texttt{modes}}}{\de{Frequenz als Vielfaches des Grundtons}\en{frequency as a multiple of the fundamental}}
+\TOline{label}{---}{\de{eigene Beschriftung}\en{your own label}}
+\TOline{nodes, antinodes, node labels}{---}{\de{Knoten und Bäuche, mit Bezeichnung}\en{nodes and antinodes, with names}}
+\TOline{time, times}{0}{\de{Zeitpunkt oder Bildfolge wie \texttt{0:0.5T:0.1T}}\en{instant or sequence such as \texttt{0:0.5T:0.1T}}}
+\TOline{envelope}{true}{\de{Gegenphase gestrichelt}\en{opposite phase, dashed}}
+\TOline{members}{---}{\de{einzelne Teiltöne einer Summe}\en{single partials of a sum}}
+\TOline{particles}{---}{\de{Luftteilchen statt der Kurve; auch ihre Zahl}\en{air particles instead of the curve; also their number}}
+\TOline{supports}{---}{\de{Auflagen an den Knoten (Stab)}\en{supports at the nodes (bar)}}
+\TOline{height, sep, scale}{}{\de{Höhe des Rohrs, Abstand der Bilder, Überhöhung}\en{height of the pipe, distance of the pictures, exaggeration}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Die ersten Eigenschwingungen einer Saite und einer gedackten Pfeife, die nur
+ungerade Vielfache des Grundtons kennt:}
+\en{The first modes of a string and of a stopped pipe, which only has odd
+multiples of the fundamental:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[x=0.75cm, y=0.45cm]
+  \waveResonator[modes=1:4, nodes]{resonator=string}
+\end{tikzpicture}\quad
+\begin{tikzpicture}[x=0.75cm, y=0.45cm]
+  \waveResonator[modes=1:4, nodes]{resonator=pipe, ends=stopped}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Auslenkung und Druck in einer offenen Pfeife: Wo die Teilchen ruhen, schwankt
+der Druck am stärksten.}
+\en{Displacement and pressure in an open pipe: where the particles are at rest, the
+pressure varies most.}
+\begin{tkzexample}[]
+\wavedef{O}{resonator=pipe, mode=2, length=8}
+\begin{tikzpicture}[y=0.5cm]
+  \waveResonator[particles=700, height=2]{O}
+  \begin{scope}[shift={(0,-2.7)}]
+    \waveResonator[nodes, label={$s$}]{O}
+  \end{scope}
+  \begin{scope}[shift={(0,-5.4)}]
+    \waveResonator[nodes, label={$p$}, orange]
+      {resonator=pipe, mode=2, length=8, quantity=pressure}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Bei Stäben sind die Obertöne keine Vielfachen des Grundtons. Links ein freier
+Stab (Xylophon) mit Auflagen an den Knoten, rechts ein einseitig eingespannter:}
+\en{The overtones of bars are not multiples of the fundamental. On the left a free
+bar (xylophone) with supports at the nodes, on the right a bar clamped at one end:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[x=0.72cm, y=0.45cm]
+  \waveResonator[modes=1:3, supports]{resonator=bar}
+\end{tikzpicture}\quad
+\begin{tikzpicture}[x=0.72cm, y=0.45cm]
+  \waveResonator[modes=1:3]{resonator=bar, ends=cantilever}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Eine bei einem Viertel ihrer Länge gezupfte Saite über eine halbe Periode:}
+\en{A string plucked at a quarter of its length during half a period:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveResonator[times=0:0.5T:0.0625T]
+    {resonator=string, pluck=0.25, length=8}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveMode}
+\begin{NewMacroBox}{waveMode}{\oarg{\de{Optionen}\en{options}}\marg{\de{Membran oder Platte}\en{membrane or plate}}}
+\de{Zeichnet die Eigenschwingung einer Fläche von oben. \texttt{display} wählt
+Farbbild der Auslenkung (\texttt{snapshot}), Knotenlinien (\texttt{nodes}) und
+Sand auf den Knotenlinien (\texttt{sand}, Chladni-Figur).}
+\en{Draws the mode of a surface from above. \texttt{display} selects a colour image
+of the displacement (\texttt{snapshot}), nodal lines (\texttt{nodes}) and sand on
+the nodal lines (\texttt{sand}, Chladni figure).}
+\begin{hhgymTable}
+\OptHead
+\TOline{display}{\{snapshot, nodes\}}{\de{Darstellungen}\en{presentations}}
+\TOline{signs}{---}{\de{Vorzeichen der Auslenkung in jedem Feld}\en{sign of the displacement in each field}}
+\TOline{label}{---}{\de{Beschriftung darunter}\en{label below}}
+\TOline{grains, width, seed}{3000, ---, 1}{\de{Zahl der Sandkörner, Breite der Linien, Zufallsfolge}\en{number of grains, width of the lines, random sequence}}
+\TOline{samples, contrast}{240, 1}{\de{Farbbild wie bei \cs{waveTank}}\en{colour image as for \cs{waveTank}}}
+\TOline{time, frame}{0, true}{\de{Zeitpunkt; Rand zeichnen}\en{instant; draw the edge}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Runde und rechteckige Membran:}
+\en{Circular and rectangular membranes:}
+\begin{tkzexample}[]
+\foreach \m/\n in {0/1, 1/1, 2/1, 0/2} {%
+  \begin{tikzpicture}[scale=0.6]
+    \waveMode[signs, label={$(\m,\n)$}]
+      {resonator=membrane, mode={\m,\n}}
+  \end{tikzpicture} }
+\begin{tikzpicture}[scale=0.6]
+  \waveMode[signs, label={$(3,2)$}]
+    {resonator=membrane, size={5,4}, mode={3,2}}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Chladni-Figuren der freien quadratischen Platte. \texttt{mode} zählt hier die
+Schwingungen nach steigender Frequenz:}
+\en{Chladni figures of the free square plate. Here \texttt{mode} counts the modes by
+increasing frequency:}
+\begin{tkzexample}[]
+\foreach \n in {1,2,3,8,10,13} {%
+  \begin{tikzpicture}[scale=0.55]
+    \waveMode[display=sand, label={$\n$}]
+      {resonator=plate, size=4, mode=\n}
+  \end{tikzpicture} }
+\end{tkzexample}
+\de{Runde Platte mit $m$ Knotendurchmessern und $n$ Knotenkreisen, daneben zwei
+gleich schnelle Schwingungen des Quadrats im Verhältnis $1:1$ gemischt:}
+\en{Circular plate with $m$ nodal diameters and $n$ nodal circles, and two modes of
+the square with equal frequency mixed $1:1$:}
+\begin{tkzexample}[]
+\foreach \m/\n in {2/0, 0/1, 3/1} {%
+  \begin{tikzpicture}[scale=0.65]
+    \waveMode[display=sand, label={$(\m,\n)$}]
+      {resonator=plate, mode={\m,\n}}
+  \end{tikzpicture} }
+\begin{tikzpicture}[scale=0.65]
+  \waveMode[display=sand]{resonator=plate, size=4, mode=6, mix=45}
+\end{tikzpicture}
+\end{tkzexample}
+\de{\cs{waveSurface} aus Abschnitt~\ref{sec:tank} zeichnet Membranen und Platten
+räumlich:}
+\en{\cs{waveSurface} from section~\ref{sec:tank} draws membranes and plates in
+space:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveSurface{resonator=membrane, mode={1,2}}
+  \begin{scope}[shift={(6,0)}]
+    \waveSurface[samples=36]{resonator=plate, size=3.4, mode=2}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveOvertones}
+\begin{NewMacroBox}{waveOvertones}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste}\en{list}}}
+\de{Vergleicht die Eigenfrequenzen mehrerer Resonatoren in Vielfachen ihres
+Grundtons.}
+\en{Compares the natural frequencies of several resonators as multiples of their
+fundamentals.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Liste}\en{list}}{S,M}{\de{Namen; Beschreibungen in geschweiften Klammern}\en{names; descriptions in braces}}
+\midrule
+\OptHead
+\TOline{max}{8}{\de{größtes Verhältnis $f/f_1$}\en{largest ratio $f/f_1$}}
+\TOline{labels}{\de{Namen}\en{names}}{\de{Beschriftung der Zeilen}\en{labels of the rows}}
+\TOline{values}{---}{\de{Verhältnisse als Zahlen}\en{ratios as numbers}}
+\TOline{length, height, sep}{10, 0.5, 0.9}{\de{Maße des Bildes}\en{dimensions of the picture}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{S}{resonator=string}
+\wavedef{G}{resonator=pipe, ends=stopped}
+\wavedef{B}{resonator=bar}
+\wavedef{M}{resonator=membrane}
+\begin{tikzpicture}
+  \waveOvertones[max=6, values]{S,G,B}
+  \begin{scope}[shift={(0,-3.4)}]
+    \waveOvertones[max=6]{M}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Werte von Resonatoren}\en{Values of resonators}}
+\de{\cs{waveValue} kennt \texttt{frequency}, \texttt{fundamental}, \texttt{period}
+und \texttt{ratio} ($f/f_1$). Bei Saite, Luftsäule und Stab gibt es
+\texttt{frequency}~\meta{n}, \texttt{ratio}~\meta{n}, \texttt{node}~\meta{n},
+\texttt{length} und \texttt{wavelength}, bei Kreisflächen \texttt{nodal
+circle}~\meta{n} (Radius).}
+\en{\cs{waveValue} knows \texttt{frequency}, \texttt{fundamental}, \texttt{period}
+and \texttt{ratio} ($f/f_1$). Strings, air columns and bars also have
+\texttt{frequency}~\meta{n}, \texttt{ratio}~\meta{n}, \texttt{node}~\meta{n},
+\texttt{length} and \texttt{wavelength}; discs have \texttt{nodal
+circle}~\meta{n} (radius).}
+\begin{tkzexample}[]
+\wavedef{G}{resonator=string, length=0.65 m, fundamental=110 Hz}
+\wavedef{P}{resonator=pipe, length=0.5 m, ends=stopped,
+  temperature=20, radius=2 cm}
+\wavedef{M}{resonator=membrane, mode={1,1}}
+\begin{tabular}{ll}
+  $c$ & \waveValue{G}{speed} m/s\\
+  $f_3$ & \waveValue{G}{frequency 3} Hz\\
+  $f_1$ & \waveValue[precision=1]{P}{frequency} Hz\\
+  $f_{11}/f_{01}$ & \waveValue{M}{ratio}
+\end{tabular}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{wave resonator envelope}{draw=wavecolor!55, thick, densely dashed, line join=round}{\de{Einhüllende im Resonator}\en{envelope in the resonator}}
+\hhgymStyle{line}{wave pipe}{draw=black, line width=1.2pt, line cap=round}{\de{Wände der Pfeife}\en{walls of the pipe}}
+\hhgymStyle{line}{wave pipe end}{draw=black, line width=2pt, line cap=round}{\de{geschlossenes Ende}\en{closed end}}
+\hhgymStyle{area}{wave pipe fill}{fill=black!4}{\de{Inneres der Pfeife}\en{inside of the pipe}}
+\hhgymStyle{dot}{wave air}{fill=wavecolor, minimum size=1.7pt}{\de{Luftteilchen}\en{air particles}}
+\hhgymStyle{line}{wave bar}{line width=3pt, line cap=butt}{\de{schwingender Stab}\en{vibrating bar}}
+\hhgymStyle{line}{wave bar rest}{draw=black!25, line width=3pt}{\de{Ruhelage des Stabs}\en{rest position of the bar}}
+\hhgymStyle{dot}{wave bar support}{regular polygon, regular polygon sides=3, anchor=corner 1, inner sep=0pt, minimum size=8pt, draw=black, fill=black!25, \dots}{\de{Auflager des Stabs}\en{supports of the bar}}
+\hhgymStyle{line}{wave membrane edge}{draw=black, line width=1.6pt}{\de{Rand der Membran}\en{edge of the membrane}}
+\hhgymStyle{line}{wave plate edge}{draw=black, line width=0.6pt}{\de{Rand der Platte}\en{edge of the plate}}
+\hhgymStyle{area}{wave plate fill}{fill=wavecolor!75!black}{\de{Fläche der Platte}\en{area of the plate}}
+\hhgymStyle{line}{wave nodal curve}{draw=red!80!black, thick, line join=round}{\de{Knotenlinien}\en{nodal lines}}
+\hhgymStyle{dark}{wave sand}{draw=yellow!35!white, line width=0.9pt, line cap=round}{\de{Sand auf der Platte}\en{sand on the plate}}
+\hhgymStyle{text}{wave sign}{font=\textbackslash small, inner sep=0pt, fill=white, fill opacity=0.75, text opacity=1, circle}{\de{Vorzeichen der Bereiche}\en{signs of the regions}}
+\hhgymStyle{line}{wave overtone}{draw=wavecolor, line width=1.6pt}{\de{Linien der Obertöne}\en{lines of the overtones}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{wave plate fill/.append style={fill=orange!50},
+  wave plate edge/.append style={draw=red, very thick},
+  wave sand/.append style={draw=yellow}}
+\foreach \n in {1,2,3,8,10,13} {%
+  \begin{tikzpicture}[scale=0.55]
+    \waveMode[display=sand, label={$\n$}]
+      {resonator=plate, size=4, mode=\n}
+  \end{tikzpicture} }}
+\end{tkzexample}

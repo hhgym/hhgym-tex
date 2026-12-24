@@ -1,0 +1,83 @@
+% hhgym-hyperbolic, Bibliothek / library worksheet
+\hhgymLibrarySection{worksheet}{\de{Arbeitsblätter}\en{worksheets}}\label{sec:worksheet}
+\de{Was zur Lösung gehört, erscheint nur nach
+\cs{hhgymset}\{\texttt{solutions}\}. So entstehen Aufgabe und Lösung aus derselben
+Quelle. \cs{hhgymset}\{\texttt{print=bw}\} setzt alle Farben in Graustufen. Die ersten
+drei Hilfen gehören zum Kern, die beiden letzten Befehle zur Bibliothek
+\texttt{worksheet}.}
+\en{Everything that belongs to the solution appears only after
+\cs{hhgymset}\{\texttt{solutions}\}. Task and solution thus come from the same source.
+\cs{hhgymset}\{\texttt{print=bw}\} turns all colours into shades of gray. The first
+three tools belong to the core, the last two commands to the library
+\texttt{worksheet}.}
+
+\hhgymMacroSection{geoSolution}
+\begin{NewMacroBox}{geoSolution}{\marg{\de{Code}\en{code}}}
+\de{Führt \cs{geo}-Befehle nur in der Lösung aus (Stil \texttt{hyp solution}). Für
+einzelne Zeichenbefehle genügt die Option \texttt{solution}.}
+\en{Executes \cs{geo} commands only in the solution (style \texttt{hyp solution}). For
+single drawing commands the option \texttt{solution} is sufficient.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{geoBlank}
+\begin{NewMacroBox}{geoBlank}{\oarg{\de{Breite}\en{width}}\marg{n}}
+\de{Lücke der angegebenen Breite (1.2cm), in der Lösung der Messwert \texttt{n}. Der
+Befehl gilt auch außerhalb von Szenen.}
+\en{Gap of the given width (1.2cm), in the solution the measured value \texttt{n}. The
+command also works outside scenes.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\newcommand\Aufgabe{\begin{hyperbolicscene}[radius=1.9]
+  \geoPoint{A}{-0.55,-0.35}\geoPoint{B}{0.6,-0.3}\geoPoint{C}{0,0.55}
+  \geoTriangle[thick]{A}{B}{C}\geoDot{A,B,C}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}
+  \geoSolution{\geoFoot{F}{C}{A}{B}\geoSegment{C}{F}\geoRightAngle{B}{F}{C}}
+  \geoArea{F}{A,B,C}
+  \geoTikz{\node at (0,-2.3) {$F=\geoBlank{F}$};}
+\end{hyperbolicscene}}
+\Aufgabe\quad {\hhgymset{solutions}\Aufgabe}
+\end{tkzexample}
+
+\hhgymMacroSection{hypBlankModels}
+\begin{NewMacroBox}{hypBlankModels}{\oarg{\de{Szenenoptionen}\en{scene options}}\marg{\de{Anzahl}\en{number}}}
+\de{Leere Modelle mit blassem Netz zum Zeichnen. \texttt{worksheet grid} nimmt
+Optionen von \cs{geoGrid}.}
+\en{Empty models with a pale grid for drawing. \texttt{worksheet grid} takes options of
+\cs{geoGrid}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\hypBlankModels[radius=1.7]{2}
+\hypBlankModels[halfplane, x range={-2}{2}, y max=3,
+  worksheet grid={horocycles, horocycle step=0.5}]{1}
+\end{tkzexample}
+
+\hhgymMacroSection{hypTriangleTask}
+\begin{NewMacroBox}{hypTriangleTask}{\oarg{\de{Optionen}\en{options}}\marg{n}}
+\de{Rechenaufgabe zu einem zufälligen Dreieck. Die Werte stehen danach auch unter
+\meta{n}\texttt{-a} usw.}
+\en{Exercise about a random triangle. Afterwards the values are also available as
+\meta{n}\texttt{-a} etc.}
+\begin{hhgymTable}
+\OptHead
+\TOline{given}{SAS}{\de{gegebene Größen: \texttt{SSS}, \texttt{SAS}, \texttt{ASA}, \texttt{AAA}}\en{given parts: \texttt{SSS}, \texttt{SAS}, \texttt{ASA}, \texttt{AAA}}}
+\TOline{seed}{1}{\de{Startwert des Zufalls}\en{random seed}}
+\TOline{picture}{true}{\de{maßstäbliches Bild daneben}\en{picture to scale next to it}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\hypTriangleTask[seed=4]{s}
+
+{\hhgymset{solutions}\hypTriangleTask[given=AAA, seed=3]{s}}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{hyp worksheet grid}{gray!45, line width=0.25pt}{\de{Gitter des Arbeitsblatts}\en{grid of the worksheet}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{hyp worksheet grid/.append style={draw=red, very thick}}
+\hypBlankModels[radius=1.7]{2}
+\hypBlankModels[halfplane, x range={-2}{2}, y max=3,
+  worksheet grid={horocycles, horocycle step=0.5}]{1}}
+\end{tkzexample}

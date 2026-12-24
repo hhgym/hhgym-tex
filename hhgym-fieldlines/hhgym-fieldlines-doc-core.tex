@@ -1,0 +1,1685 @@
+% hhgym-fieldlines: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{animate}{\de{nur für Animationen}\en{only for animations}}
+\hhgymNeed{luadraw}{\de{wahlweise, für eigene Lua-Zeichnungen (Abschnitt~\ref{sec:luadraw})}\en{optional, for your own Lua drawings (section~\ref{sec:luadraw})}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-fieldlines}
+\end{tkzltxexample}
+\de{Bibliotheken lädt man als Paketoption oder später in der Präambel, siehe
+Abschnitt~\ref{sec:libs}.}
+\en{Libraries are loaded as package options or later in the preamble, see
+section~\ref{sec:libs}.}
+\de{Das Paket lädt nur Ti\emph{k}Z und \textsf{hhgym-base}. Gerechnet wird in
+Lua (\texttt{hhgym-fieldlines.lua}):}
+\en{The package loads only Ti\emph{k}Z and \textsf{hhgym-base}. All
+computations are done in Lua (\texttt{hhgym-fieldlines.lua}):}
+\begin{itemize}
+\item \de{mit \textbf{LuaLaTeX} direkt (empfohlen),}
+  \en{with \textbf{LuaLaTeX} directly (recommended),}
+\item \de{mit \textbf{pdfLaTeX} über \texttt{texlua}; dazu muss mit
+  \texttt{pdflatex -shell-escape} übersetzt werden.}
+  \en{with \textbf{pdfLaTeX} via \texttt{texlua}; this needs
+  \texttt{pdflatex -shell-escape}.}
+\end{itemize}
+\de{Jede Szene wird in \texttt{\meta{jobname}-fl\meta{n}.tex} zwischengespeichert
+und nur neu gerechnet, wenn sich ihr Inhalt ändert (Abschnitt~\ref{sec:cache}).
+Optional steht unter LuaLaTeX der Rechenkern als Lua-Bibliothek für
+\textsf{luadraw} bereit (Abschnitt~\ref{sec:luadraw}).}
+\en{Each scene is cached in \texttt{\meta{jobname}-fl\meta{n}.tex} and is
+only recomputed when its content changes (section~\ref{sec:cache}).
+Optionally, under LuaLaTeX the computing core is available as a Lua library
+for \textsf{luadraw} (section~\ref{sec:luadraw}).}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Grundprinzip}\en{Basic principle}}
+\de{Eine Zeichnung ist eine Umgebung \texttt{fieldscene}. Darin stehen die
+\emph{Quellen} (\cs{charge}, \cs{coil} \dots) und die gewünschten
+\emph{Darstellungen} (\cs{fieldlines}, \cs{equipotentials} \dots). Am Ende der
+Umgebung rechnet Lua die ganze Szene auf einmal.}
+\en{A drawing is a \texttt{fieldscene} environment. It contains the
+\emph{sources} (\cs{charge}, \cs{coil} \dots) and the desired
+\emph{representations} (\cs{fieldlines}, \cs{equipotentials} \dots). At the
+end of the environment Lua computes the whole scene at once.}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.8]
+  \charge(-1.5,0)
+  \charge[q=-1](1.5,0)
+  \fieldlines[red]
+  \equipotentials[blue, dashed]
+\end{fieldscene}
+\end{tkzexample}
+
+\begin{itemize}
+\item \de{\texttt{fieldscene} kann innerhalb einer \texttt{tikzpicture} stehen
+  oder für sich allein; dann öffnet sie selbst eine \texttt{tikzpicture}.}
+  \en{\texttt{fieldscene} can be used inside a \texttt{tikzpicture} or on
+  its own; then it opens a \texttt{tikzpicture} itself.}
+\item \de{Quellen werden global gesammelt. Sie dürfen also auch aus einer
+  \cs{foreach}-Schleife kommen.}
+  \en{Sources are collected globally, so they may also come from a
+  \cs{foreach} loop.}
+\item \de{Gezeichnet wird erst am Ende der Umgebung, in der Reihenfolge der
+  Darstellungen; die Quellen liegen obenauf. Eigene Beschriftungen deshalb
+  \emph{nach} \texttt{\textbackslash{}end\{fieldscene\}} setzen.}
+  \en{Drawing happens only at the end of the environment, in the order of the
+  representations; the sources lie on top. So put your own labels
+  \emph{after} \texttt{\textbackslash{}end\{fieldscene\}}.}
+\item \de{Ohne Darstellungsbefehl zeichnet die Szene Feldlinien mit den
+  Grundeinstellungen.}
+  \en{Without any representation command the scene draws field lines with
+  the default settings.}
+\item \de{Koordinaten schreibt man \texttt{(x,y)} oder \texttt{(x,y,z)};
+  fehlt $z$, gilt $z=0$. Zahlen und Koordinaten dürfen pgfmath-Ausdrücke
+  sein. Unbekannte Optionen sind Ti\emph{k}Z-Optionen für das Symbol bzw.\
+  die Linien (z.\,B. \texttt{ball color=orange}, \texttt{thick}).}
+  \en{Coordinates are written \texttt{(x,y)} or \texttt{(x,y,z)}; if $z$ is
+  missing, $z=0$. Numbers and coordinates may be pgfmath expressions. Unknown
+  options are Ti\emph{k}Z options for the symbol or the lines (e.\,g.\
+  \texttt{ball color=orange}, \texttt{thick}).}
+\end{itemize}
+
+\de{Elektrische, magnetische und Gravitationsquellen dürfen in einer Szene
+gemischt werden; die Felder werden getrennt geführt. Welches Feld eine
+Darstellung zeigt, wählt ihre Option \texttt{field} (\texttt{auto},
+\texttt{electric}, \texttt{magnetic}, \texttt{gravity}, \texttt{flow}, \texttt{heat}). Mit \texttt{auto}
+gilt das erste Feld mit echten Quellen in der Reihenfolge elektrisch,
+magnetisch, Gravitation. Teilchenbahnen spüren alle Felder zugleich.}
+\en{Electric, magnetic and gravitational sources may be mixed in one scene;
+the fields are kept separately. Which field a representation shows is chosen
+by its option \texttt{field} (\texttt{auto}, \texttt{electric},
+\texttt{magnetic}, \texttt{gravity}, \texttt{flow}, \texttt{heat}). With \texttt{auto} the first field with
+real sources is used, in the order electric, magnetic, gravity. Particle
+trajectories feel all fields at once.}
+
+%======================================================================
+\section{\de{Szenen}\en{Scenes}}
+\hhgymEnvSection{fieldscene}
+\begin{NewEnvBox}{fieldscene}{\oarg{\de{Optionen}\en{options}}}
+\de{Sammelt Quellen und Darstellungen und zeichnet sie am Ende gemeinsam. In 2D
+ist die Zeichnung der Schnitt durch die Ebene $z=0$; mit \texttt{3d} werden die
+Feldlinien räumlich verfolgt, mit der Blickrichtung \texttt{view} projiziert und
+zusammen mit den Quellen nach der Tiefe sortiert.}
+\en{Collects sources and representations and draws them together at the end.
+In 2D the drawing is the section by the plane $z=0$; with \texttt{3d} the field
+lines are traced in space, projected with the viewing direction \texttt{view}
+and sorted by depth together with the sources.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{xrange}{-5:5}{\de{Bereich in $x$ (Zeichen- und Rechenbereich)}\en{range in $x$ (drawing and computing range)}}
+\TOenvline{yrange}{-4:4}{\de{Bereich in $y$}\en{range in $y$}}
+\TOenvline{zrange}{-4:4}{\de{Bereich in $z$ (nur 3D)}\en{range in $z$ (3D only)}}
+\TOenvline{3d}{false}{\de{räumliche Darstellung}\en{spatial representation}}
+\TOenvline{view}{\{20\}\{20\}}{\de{Blickrichtung \{Azimut\}\{Höhe\} in Grad wie in allen hhgym-Paketen; ohne \texttt{view} gilt eine mit \cs{tdplotsetmaincoords} gesetzte Richtung, falls \textsf{tikz-3dplot} geladen ist}\en{viewing direction \{azimuth\}\{elevation\} in degrees as in all hhgym packages; without \texttt{view} a direction set with \cs{tdplotsetmaincoords} is used if \textsf{tikz-3dplot} is loaded}}
+\TOenvline{axes}{false}{\de{Koordinatenachsen in 3D (Stil \texttt{fl axis})}\en{coordinate axes in 3D (style \texttt{fl axis})}}
+\TOenvline{clip}{true}{\de{in 2D auf den Bereich beschneiden}\en{clip to the range in 2D}}
+\TOenvline{sources}{true}{\de{Quellen zeichnen}\en{draw the sources}}
+\TOenvline{cache}{true}{\de{Cache-Dateien benutzen}\en{use cache files}}
+\TOenvline{cache prefix}{\meta{jobname}-fl}{\de{Name der Cache-Dateien}\en{name of the cache files}}
+\TOenvline{margin}{auto}{\de{so weit werden Feldlinien außerhalb des Bereichs verfolgt, als Bruchteil der Bildgröße; \texttt{auto} folgt geschlossenen Linien weit nach außen}\en{how far field lines are traced beyond the range, as a fraction of the picture size; \texttt{auto} follows closed lines far outside}}
+\TOenvline{geometry}{spatial}{\de{\texttt{planar}: wirklich ebenes Problem (Abschnitt~\ref{sec:planar})}\en{\texttt{planar}: truly planar problem (section~\ref{sec:planar})}}
+\TOenvline{tolerance}{0.0005}{\de{Genauigkeit beim Ausdünnen der Punkte (relativ)}\en{accuracy when thinning the points (relative)}}
+\TOenvline{\meta{\de{TikZ-Option}\en{TikZ option}}}{}{\de{alle übrigen Optionen gehen an den Ti\emph{k}Z-Scope (z.\,B. \texttt{scale}, \texttt{rotate})}\en{all other options go to the Ti\emph{k}Z scope (e.\,g.\ \texttt{scale}, \texttt{rotate})}}
+\end{hhgymTable}
+\end{NewEnvBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[3d, view={25}{20}, axes, scale=0.7,
+    xrange=-3:3, yrange=-3:3, zrange=-3:3]
+  \charge(0,-1.4,0)
+  \charge[q=-1](0,1.4,0)
+  \equipotentials[blue!50, plane=xy]
+  \fieldlines[lines=14, red!70!black]
+\end{fieldscene}
+\hspace{1cm}
+\begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.7,
+    clip=false, sources=false, rotate=30]
+  \charge(0,-1.4) \charge[q=-1](0,1.4)
+  \fieldlines[lines=14, red!70!black]
+  \draw[gray] (-3,-3) rectangle (3,3);
+\end{fieldscene}
+\end{tkzexample}
+
+\de{Die Projektion ist dieselbe wie bei \cs{tdplotsetmaincoords} und
+\texttt{tdplot\_main\_coords}. Eigene Zeichnungen in diesem Stil passen also
+genau zur Szene:}
+\en{The projection is the same as with \cs{tdplotsetmaincoords} and
+\texttt{tdplot\_main\_coords}. Your own drawings in that style therefore fit
+the scene exactly:}
+\begin{tkzexample}[]
+\tdplotsetmaincoords{65}{115}
+\begin{tikzpicture}[scale=0.8]
+\begin{fieldscene}[3d, xrange=-3:3, yrange=-3:3, zrange=-3:3]
+  \coil[axis={0,0,1}, radius=1, length=2, turns=5](0,0,0)
+  \fieldlines[lines=12]
+\end{fieldscene}
+\draw[tdplot_main_coords, ->, thick]
+  (0,0,-3)--(0,0,3.3) node[above]{$z$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{fieldlinesset}
+\begin{NewMacroBox}{fieldlinesset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen für alle folgenden Szenen, Quellen und Darstellungen
+(lokal zur Gruppe). Es gelten alle Optionen dieser Dokumentation.}
+\en{Sets defaults for all following scenes, sources and representations
+(local to the group). All options of this documentation can be used.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Optionen}\en{options}}{lines=12}{\de{beliebige Optionen}\en{any options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \fieldlinesset{xrange=-2.5:2.5, yrange=-2:2, scale=0.6,
+    lines=10, arrows={0.25,0.75}}
+  \begin{fieldscene}
+    \charge(-1,0) \charge(1,0)
+  \end{fieldscene}
+  \begin{scope}[xshift=3.6cm]
+    \begin{fieldscene}
+      \charge(-1,0) \charge[q=-2](1,0)
+    \end{fieldscene}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Punktquellen, Spulen und Leiter}\en{Point sources, coils and wires}}
+\hhgymMacroSection{charge}
+\begin{NewMacroBox}{charge}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
+\de{Eine Punktladung, gezeichnet als Kugel mit Vorzeichen. Feldlinien beginnen
+an positiven Ladungen und enden an negativen. Mit \texttt{hollow} ist die Ladung
+eine leitende Hohlkugel: Außen wirkt sie wie eine Punktladung, innen ist sie
+feldfrei.}
+\en{A point charge, drawn as a ball with its sign. Field lines start at
+positive charges and end at negative ones. With \texttt{hollow} the charge is a
+conducting hollow sphere: outside it acts like a point charge, inside it is
+field-free.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{x,y[,z]}{(-1.5,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{q}{1}{\de{Ladung (positiv oder negativ)}\en{charge (positive or negative)}}
+\TOline{radius}{0.15}{\de{Radius der Kugel; hier beginnen bzw. enden die Feldlinien}\en{radius of the ball; field lines start or end here}}
+\TOline{label}{\meta{\de{Vorzeichen}\en{sign}}}{\de{Beschriftung der Kugel (Stil \texttt{fl sign}); leer: keine}\en{label of the ball (style \texttt{fl sign}); empty: none}}
+\TOline{hollow}{false}{\de{leitende Hohlkugel (Radius \texttt{radius})}\en{conducting hollow sphere (radius \texttt{radius})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Mehr als zwei Ladungen sind kein Problem: Hier sind es drei Ladungen
+unterschiedlicher Größe. Die Zahl der Linien ist proportional zur Ladung.}
+\en{More than two charges are no problem: here are three charges of
+different size. The number of lines is proportional to the charge.}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.75]
+  \charge[q=2, label=$Q$](-1.8,-0.8)
+  \charge[q=-1](1.8,-0.8)
+  \charge[q=-1, ball color=orange](0,1.6)
+  \equipotentials[gray!70]
+  \fieldlines[red!70!black]
+\end{fieldscene}
+\end{tkzexample}
+
+\de{Ein Plattenkondensator aus vielen kleinen Ladungen, erzeugt mit
+\cs{foreach}, und eine geladene Hohlkugel:}
+\en{A parallel-plate capacitor made of many small charges, created with
+\cs{foreach}, and a charged hollow sphere:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \foreach \x in {-2.5,-2.25,...,2.5}{
+    \charge[q=0.3, radius=0.08](\x,0.8)
+    \charge[q=-0.3, radius=0.08](\x,-0.8)}
+  \fieldlines[lines=5, proportional=false, no arrows,
+    blue!60!black]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
+  \charge[q=2, radius=1.2, hollow, ball color=red!20](0,0)
+  \equipotentials[gray]
+  \fieldlines[lines=6]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mass}
+\begin{NewMacroBox}{mass}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
+\de{Eine Masse als homogene Kugel: Außen wirkt sie wie eine Punktmasse, innen
+wächst die Feldstärke linear, das Potential bleibt endlich. Alle Feldlinien
+enden in den Massen (Gravitation zieht nur an).}
+\en{A mass as a homogeneous ball: outside it acts like a point mass, inside
+the field strength grows linearly and the potential stays finite. All field
+lines end in the masses (gravity only attracts).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{x,y[,z]}{(-1.5,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{m}{1}{\de{Masse (positiv)}\en{mass (positive)}}
+\TOline{radius}{0.2}{\de{Radius der Kugel}\en{radius of the ball}}
+\TOline{label}{}{\de{Beschriftung der Kugel}\en{label of the ball}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Erde und Mond (Massenverhältnis etwa $81:1$, Abstand gestaucht) und drei
+Massen mit Vektorpfeilen. Am Punkt, an dem sich die Anziehungskräfte aufheben,
+laufen Feldlinien zusammen.}
+\en{Earth and Moon (mass ratio about $81:1$, distance compressed) and three
+masses with vector arrows. At the point where the attractions cancel, field
+lines meet.}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \mass[m=8.1, radius=0.5, ball color=blue!60](-1.5,0)
+  \mass[m=0.1, radius=0.14, ball color=gray!40](2.5,0)
+  \equipotentials[values={-0.5,-0.75,-1,-1.5,
+    -2,-2.5,-3,-4,-6,-8,-12}, green!50!black]
+  \fieldlines[lines=2, arrows={0.6}]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \mass[m=2](-1.5,-0.5)
+  \mass(1.5,-0.8)
+  \mass[m=1.5, label=$M$](0.5,1.6)
+  \fieldvectors[orange!80!black, grid=0.45]
+  \equipotentials[gray]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{coil}
+\begin{NewMacroBox}{coil}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
+\de{Eine Zylinderspule. Die Koordinate ist der Mittelpunkt, die Achse zeigt in
+Richtung des Nordpols (Rechte-Hand-Regel für $I>0$). In 2D muss die Achse in
+der Zeichenebene liegen; die Spule erscheint dann im Schnitt: Die Drähte sind
+Kreise mit Punkt (Strom aus der Ebene heraus) oder Kreuz (in die Ebene
+hinein).}
+\en{A solenoid. The coordinate is the centre; the axis points towards the
+north pole (right-hand rule for $I>0$). In 2D the axis must lie in the drawing
+plane; the coil then appears in section: the wires are circles with a dot
+(current out of the plane) or a cross (into the plane).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{x,y[,z]}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{angle}{0}{\de{Richtung der Achse in der $xy$-Ebene (Grad)}\en{direction of the axis in the $xy$-plane (degrees)}}
+\TOline{axis}{\{1,0,0\}}{\de{Richtung der Achse im Raum (3D)}\en{direction of the axis in space (3D)}}
+\TOline{radius}{1}{\de{Radius}\en{radius}}
+\TOline{length}{2}{\de{Länge}\en{length}}
+\TOline{turns}{6}{\de{Zahl der Windungen}\en{number of turns}}
+\TOline{I}{1}{\de{Strom je Windung (negativ: umgekehrte Richtung)}\en{current per turn (negative: opposite direction)}}
+\TOline{wire radius}{0.08}{\de{Radius der Drahtquerschnitte in 2D}\en{radius of the wire cross-sections in 2D}}
+\TOline{outline}{false}{\de{Umriss der Spule in 2D (Stil \texttt{fl coil body})}\en{outline of the coil in 2D (style \texttt{fl coil body})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \coil[angle=90, turns=8, length=3, radius=1, outline](0,0)
+  \fieldlines[lines=10]
+\end{fieldscene}
+\begin{fieldscene}[3d, view={25}{20}, scale=0.6,
+    xrange=-3:3, yrange=-3:3, zrange=-3:3]
+  \coil[axis={0,0,1}, turns=4, length=1.5](0,0,0)
+  \fieldlines[lines=10]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{currentloop}
+\begin{NewMacroBox}{currentloop}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
+\de{Eine einzelne kreisförmige Windung (Ringstrom). Ihr Feld wird exakt mit
+den vollständigen elliptischen Integralen berechnet.}
+\en{A single circular turn (current loop). Its field is computed exactly with
+the complete elliptic integrals.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{x,y[,z]}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{angle, axis}{0, \{1,0,0\}}{\de{Richtung der Achse wie bei \cs{coil}}\en{direction of the axis as for \cs{coil}}}
+\TOline{radius}{1}{\de{Radius}\en{radius}}
+\TOline{I}{1}{\de{Strom}\en{current}}
+\TOline{wire radius}{0.08}{\de{Radius der Drahtquerschnitte in 2D}\en{radius of the wire cross-sections in 2D}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Zwei Ringströme im Abstand des Radius ergeben das Helmholtz-Spulenpaar
+(fertig als \cs{helmholtz}); bei Gegenstrom heben sich die Felder in der Mitte
+auf.}
+\en{Two current loops at a distance equal to their radius form a Helmholtz
+pair (ready-made as \cs{helmholtz}); with opposite currents the fields cancel
+in the middle.}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \currentloop[radius=1.4](-0.7,0)
+  \currentloop[radius=1.4](0.7,0)
+  \fieldlines[lines=9, arrows={0.25}]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \currentloop[radius=1.4](-0.7,0)
+  \currentloop[radius=1.4, I=-1](0.7,0)
+  \fieldlines[lines=9, arrows={0.25}]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{magnet}
+\begin{NewMacroBox}{magnet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
+\de{Ein Stabmagnet, modelliert als dicht gewickelte Spule mit 12~Windungen. Die
+Achse zeigt vom Süd- zum Nordpol.}
+\en{A bar magnet, modelled as a densely wound coil with 12 turns. The axis
+points from the south to the north pole.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{x,y[,z]}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{angle, axis}{0, \{1,0,0\}}{\de{Richtung der Achse wie bei \cs{coil}}\en{direction of the axis as for \cs{coil}}}
+\TOline{length}{2}{\de{Länge}\en{length}}
+\TOline{width}{0.6}{\de{Dicke}\en{thickness}}
+\TOline{strength}{1}{\de{Stärke (wie der Strom einer Spule mit 12 Windungen); negativ tauscht die Pole}\en{strength (like the current of a coil with 12 turns); negative swaps the poles}}
+\TOline{pole labels}{true}{\de{Pole mit N und S beschriften}\en{label the poles N and S}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Zwei Magnete ziehen sich an, der dritte steht schräg; daneben ein Magnet im
+Raum mit beliebiger Achse.}
+\en{Two magnets attract each other, the third is tilted; next to it a magnet
+in space with an arbitrary axis.}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \magnet(-1.6,0)
+  \magnet(1.6,0)
+  \magnet[angle=60, length=1.4, strength=0.7](0,-2)
+  \fieldlines[lines=8]
+\end{fieldscene}
+\begin{fieldscene}[3d, view={35}{20}, scale=0.6,
+    xrange=-3:3, yrange=-3:3, zrange=-3:3]
+  \magnet[axis={1,1,0.5}, length=2, width=0.7](0,-0.5,0)
+  \fieldlines[lines=10, blue!60!black]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{wire}
+\begin{NewMacroBox}{wire}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y}\texttt{)}
+  \de{oder}\en{or} \oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P1}\texttt{)(}\meta{P2}\texttt{)}}
+\de{Ein gerader Leiter. Mit einem Punkt ist er unendlich lang und parallel zur
+$z$-Achse; $I>0$ fließt in Richtung $+z$ (in 2D aus der Zeichenebene heraus).
+Mit zwei Punkten ist es ein endliches Leiterstück (nur 3D, Gesetz von
+Biot-Savart).}
+\en{A straight wire. With one point it is infinitely long and parallel to the
+$z$-axis; $I>0$ flows in the direction $+z$ (in 2D out of the drawing plane).
+With two points it is a finite piece of wire (3D only, Biot--Savart law).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{x,y}{(0,0)}{\de{Durchstoßpunkt des unendlichen Leiters}\en{point where the infinite wire pierces the plane}}
+\TAline{P1, P2}{(0,0,-2)(0,0,2)}{\de{Enden des Leiterstücks}\en{ends of the wire piece}}
+\midrule
+\OptHead
+\TOline{I}{1}{\de{Strom}\en{current}}
+\TOline{radius}{---}{\de{Größe des Symbols in 2D}\en{size of the symbol in 2D}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Drei parallele Leiter, der mittlere mit doppeltem Gegenstrom; daneben ein
+Stromstück im Raum:}
+\en{Three parallel wires, the middle one with twice the opposite current; next
+to it a piece of wire in space:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \wire(-2,0) \wire[I=-2](0,0) \wire(2,0)
+  \fieldlines[lines=6, spacing=0.3]
+\end{fieldscene}
+\begin{fieldscene}[3d, view={30}{15}, scale=0.6,
+    xrange=-3:3, yrange=-3:3, zrange=-3:3]
+  \wire[I=3](0,0,-2)(0,0,2)
+  \fieldlines[lines=8, spacing=0.6, orange!70!black]
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Ausgedehnte Quellen und homogene Felder}\en{Extended sources and uniform fields}}
+\de{Stäbe, Platten und Ringe sind elektrische Quellen. Eine Platte besteht intern
+aus vielen parallelen Stabladungen, das Feld eines Rings wird über das
+elliptische Integral~$K$ berechnet.}
+\en{Rods, plates and rings are electric sources. A plate consists internally
+of many parallel line charges; the field of a ring is computed with the
+elliptic integral~$K$.}
+
+\hhgymMacroSection{rod}
+\begin{NewMacroBox}{rod}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{A}\texttt{)(}\meta{B}\texttt{)}
+  \de{oder}\en{or} \oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Ein geladener Stab. Mit zwei Endpunkten ist er endlich lang (in 2D muss er
+in der Ebene liegen). Mit einem Punkt ist er in 2D unendlich lang und steht
+senkrecht auf der Zeichenebene.}
+\en{A charged rod. With two end points it has finite length (in 2D it must
+lie in the plane). With one point it is infinitely long in 2D and stands
+perpendicular to the drawing plane.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{(-2,0)(2,0)}{\de{Endpunkte}\en{end points}}
+\TAline{P}{(0,0)}{\de{Durchstoßpunkt des unendlichen Stabs}\en{point where the infinite rod pierces the plane}}
+\midrule
+\OptHead
+\TOline{q}{1}{\de{Gesamtladung; beim unendlichen Stab Ladung je Längeneinheit}\en{total charge; for the infinite rod charge per unit length}}
+\TOline{radius}{0.06}{\de{Dicke des Symbols}\en{thickness of the symbol}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \rod[q=2](-2,-0.5)(2,-0.5)
+  \charge[q=-1](0,1.8)
+  \equipotentials[gray]
+  \fieldlines[lines=6]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \rod[q=1](-1.5,0)
+  \rod[q=-1](1.5,0)
+  \equipotentials[gray]
+  \fieldlines[lines=10]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{plate}
+\begin{NewMacroBox}{plate}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Eine gleichmäßig geladene rechteckige Platte mit Mittelpunkt \meta{M}.
+Zwei Platten mit entgegengesetzter Ladung ergeben einen Kondensator (fertig als
+\cs{capacitor}).}
+\en{A uniformly charged rectangular plate with centre \meta{M}. Two plates
+with opposite charge make a capacitor (ready-made as \cs{capacitor}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{q}{1}{\de{Gesamtladung}\en{total charge}}
+\TOline{width}{4}{\de{Breite}\en{width}}
+\TOline{depth}{= width}{\de{Ausdehnung senkrecht zur Zeichenebene (2D) bzw. zweite Kantenlänge (3D)}\en{extent perpendicular to the drawing plane (2D) or second side length (3D)}}
+\TOline{thickness}{0.1}{\de{Dicke}\en{thickness}}
+\TOline{angle, axis}{90, \{0,1,0\}}{\de{Richtung der Normalen}\en{direction of the normal}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Eine geladene Platte allein und eine Platte im Raum mit Feldlinien auf beiden
+Seiten:}
+\en{A single charged plate and a plate in space with field lines on both
+sides:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \plate[q=3, width=3](0,0)
+  \charge[q=-1](2.5,2)
+  \fieldlines[lines=4]
+\end{fieldscene}
+\begin{fieldscene}[3d, view={30}{20}, scale=0.6,
+    xrange=-3:3, yrange=-3:3, zrange=-3:3]
+  \plate[q=4, width=2.5, axis={0,0,1}](0,0,0)
+  \fieldlines[lines=4, red!70!black]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{ringcharge}
+\begin{NewMacroBox}{ringcharge}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein gleichmäßig geladener Ring mit Mittelpunkt \meta{M}. In 2D erscheint er
+im Schnitt als zwei Ladungen.}
+\en{A uniformly charged ring with centre \meta{M}. In 2D it appears in section
+as two charges.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{q}{1}{\de{Gesamtladung}\en{total charge}}
+\TOline{radius}{1}{\de{Radius}\en{radius}}
+\TOline{angle, axis}{0, \{1,0,0\}}{\de{Richtung der Achse}\en{direction of the axis}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \ringcharge[q=2, radius=1.5](0,0)
+  \equipotentials[blue!50]
+  \fieldlines[lines=6]
+\end{fieldscene}
+\begin{fieldscene}[3d, view={30}{25}, scale=0.6,
+    xrange=-3:3, yrange=-3:3, zrange=-3:3]
+  \ringcharge[q=2, radius=1.5, axis={0,0,1}](0,0,0)
+  \fieldlines[lines=6]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{uniformfield}
+\begin{NewMacroBox}{uniformfield}{\oarg{\de{Optionen}\en{options}}}
+\de{Legt ein homogenes Feld über die ganze Szene; es überlagert sich mit den
+Feldern der übrigen Quellen. Ein Magnetfeld senkrecht zur Zeichenebene erscheint
+in 2D als Punkte bzw.\ Kreuze.}
+\en{Puts a uniform field over the whole scene; it is superposed on the fields
+of the other sources. A magnetic field perpendicular to the drawing plane
+appears in 2D as dots or crosses.}
+\begin{hhgymTable}
+\OptHead
+\TOline{E, B, g}{E=\{1,0\}}{\de{Art und Feldvektor \texttt{\{x,y\}} oder \texttt{\{x,y,z\}}}\en{kind and field vector \texttt{\{x,y\}} or \texttt{\{x,y,z\}}}}
+\TOline{lines}{auto}{\de{Zahl eigener Feldlinien; ohne Angabe nur dann welche, wenn die Szene keine anderen Quellen desselben Feldes hat; \texttt{lines=0} schaltet sie ab}\en{number of own field lines; by default only if the scene has no other sources of the same field; \texttt{lines=0} switches them off}}
+\TOline{marks}{true}{\de{2D: Feld senkrecht zur Ebene als Punkte/Kreuze zeigen}\en{2D: show a field perpendicular to the plane as dots/crosses}}
+\TOline{grid}{0.8}{\de{Abstand dieser Zeichen}\en{spacing of these marks}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.6]
+  \uniformfield[E={1,0.3}, lines=8]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.6]
+  \uniformfield[B={0,0,-1}, grid=0.5]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.6]
+  \uniformfield[E={1,0}]
+  \charge(0,0)
+  \fieldlines[lines=10]
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Leiter und Influenz}\en{Conductors and induced charges}}
+\de{Die Felder werden mit Spiegelladungen berechnet. Die Feldlinien enden
+senkrecht auf der Leiteroberfläche, das Innere bleibt feldfrei. Auf der
+Oberfläche erscheinen die influenzierten Ladungen als Plus- und Minuszeichen,
+deren Deckkraft der Flächenladungsdichte folgt. Eine Szene darf mehrere Kugeln und
+Ebenen enthalten, die einander beeinflussen (Reihe von Spiegelladungen); Kugeln
+dürfen sich dabei nicht berühren. Neben Kugeln werden ausgedehnte Quellen durch
+Punktladungen angenähert. Leiter anderer Form liefert die Bibliothek \texttt{matter}
+(Abschnitt~\ref{sec:matter}).}
+\en{The fields are computed with image charges. Field lines end perpendicular
+to the conductor surface; the interior stays field-free. On the surface the
+induced charges appear as plus and minus signs whose opacity follows the
+surface charge density. A scene may contain several spheres and planes that influence
+each other (series of image charges); spheres must not touch. Next to spheres,
+extended sources are approximated by point charges. Conductors of other shapes are
+provided by the library \texttt{matter} (section~\ref{sec:matter}).}
+
+\hhgymMacroSection{groundplane}
+\begin{NewMacroBox}{groundplane}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Eine geerdete leitende Ebene durch den Punkt \meta{P}. Die Normale zeigt zur
+Seite mit den Ladungen; die andere Seite bleibt feldfrei.}
+\en{A grounded conducting plane through the point \meta{P}. The normal points
+to the side with the charges; the other side stays field-free.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P}{(0,0)}{\de{Punkt der Ebene}\en{point of the plane}}
+\midrule
+\OptHead
+\TOline{angle, axis}{90, \{0,1,0\}}{\de{Richtung der Normalen}\en{direction of the normal}}
+\TOline{induced}{true}{\de{influenzierte Ladungen zeigen}\en{show induced charges}}
+\TOline{induced spacing}{auto}{\de{Abstand dieser Zeichen}\en{spacing of these marks}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-1:4, scale=0.6]
+  \charge(0,1.8)
+  \groundplane(0,0)
+  \fieldlines[lines=14]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-1:4, yrange=-2.5:2.5, scale=0.6]
+  \charge(1.5,0.8) \charge[q=-1](2.5,-1)
+  \groundplane[angle=0, induced=false](0,0)
+  \fieldlines[lines=10]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{conductingsphere}
+\begin{NewMacroBox}{conductingsphere}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Eine leitende Kugel, geerdet, isoliert und ungeladen oder isoliert mit einer
+Gesamtladung.}
+\en{A conducting sphere, grounded, isolated and uncharged, or isolated with a
+total charge.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{radius}{1}{\de{Radius}\en{radius}}
+\TOline{grounded}{\de{ja}\en{yes}}{\de{Kugel geerdet}\en{sphere grounded}}
+\TOline{neutral}{}{\de{Kugel isoliert und ungeladen}\en{sphere isolated and uncharged}}
+\TOline{total charge}{}{\de{Kugel isoliert mit Gesamtladung $Q$}\en{sphere isolated with total charge $Q$}}
+\TOline{induced}{true}{\de{influenzierte Ladungen zeigen}\en{show induced charges}}
+\TOline{induced spacing}{auto}{\de{Abstand dieser Zeichen}\en{spacing of these marks}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Eine ungeladene Kugel im homogenen Feld und neben einer Punktladung:}
+\en{An uncharged sphere in a uniform field and next to a point charge:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[E={1,0}, lines=14]
+  \conductingsphere[radius=1.1, neutral](0,0)
+  \equipotentials[gray]
+  \fieldlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \charge(-2.6,0)
+  \conductingsphere[radius=1, neutral](1,0)
+  \fieldlines[lines=14]
+\end{fieldscene}
+\end{tkzexample}
+
+\de{Mehrere Leiter: zwei Kugeln über einer Ebene, eine geerdet und eine ungeladen,
+und eine Ladung in der Ecke zweier Ebenen:}
+\en{Several conductors: two spheres above a plane, one grounded and one uncharged,
+and a charge in the corner of two planes:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-2.5:3, scale=0.6]
+  \charge(0,1.5)
+  \conductingsphere(-2,0) \conductingsphere[neutral, radius=0.7](2,0)
+  \groundplane(0,-2)
+  \equipotentials[gray] \fieldlines[lines=20]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-0.6:4.5, yrange=-0.6:4.5, scale=0.6]
+  \charge(1.5,1)
+  \groundplane(0,0) \groundplane[angle=0](0,0)
+  \equipotentials[gray] \fieldlines[lines=16]
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Darstellungen}\en{Representations}}
+\hhgymMacroSection{fieldlines}
+\begin{NewMacroBox}{fieldlines}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Feldlinien. Bei Ladungen beginnen die Linien an den positiven
+Ladungen; an den negativen kommen nur noch Linien hinzu, die nicht schon von
+einer positiven stammen. So gibt die Liniendichte das Feld richtig wieder. Bei
+Massen enden alle Linien in den Massen.}
+\en{Draws field lines. With charges, lines start at the positive charges; at
+the negative ones only those lines are added that do not already come from a
+positive charge. So the line density shows the field correctly. With masses,
+all lines end in the masses.}
+\begin{hhgymTable}
+\OptHead
+\TOline{lines}{8}{\de{elektrisch/Gravitation: Linien je Einheitsladung bzw. -masse; magnetisch: Linien je Spule, Magnet oder Leiter}\en{electric/gravity: lines per unit charge or mass; magnetic: lines per coil, magnet or wire}}
+\TOline{proportional}{true}{\de{Linienzahl proportional zu $|q|$ bzw. $m$; sonst \texttt{lines} Linien an jeder Quelle}\en{number of lines proportional to $|q|$ or $m$; otherwise \texttt{lines} lines at every source}}
+\TOline{start angle}{0}{\de{Drehung der Startpunkte um eine Ladung (Grad, 2D), gemessen gegen die Richtung zur nächsten Ladung}\en{rotation of the start points around a charge (degrees, 2D), measured against the direction to the nearest charge}}
+\TOline{start points}{}{\de{eigene Startpunkte, z.\,B. \texttt{\{(0,1) (0,2)\}}; die Linien laufen in beide Richtungen}\en{own start points, e.\,g.\ \texttt{\{(0,1) (0,2)\}}; the lines run in both directions}}
+\TOline{arrows}{\{0.5\}}{\de{Lage der Pfeile als Bruchteil der Länge}\en{position of the arrows as a fraction of the length}}
+\TOline{no arrows}{}{\de{keine Pfeile}\en{no arrows}}
+\TOline{spread}{0.9}{\de{magnetisch: Startpunkte über diesen Anteil des Querschnitts}\en{magnetic: start points over this fraction of the cross-section}}
+\TOline{spacing}{0.4}{\de{Leiter: Abstand der Startpunkte}\en{wires: spacing of the start points}}
+\TOline{step}{auto}{\de{größte Schrittweite (Vorgabe 1\,\% der Bildgröße)}\en{largest step (default 1\,\% of the picture size)}}
+\TOline{max length}{auto}{\de{größte Länge einer Linie (Vorgabe 4-fache Bildgröße)}\en{largest length of a line (default 4 times the picture size)}}
+\TOline{max steps}{6000}{\de{größte Zahl von Schritten}\en{largest number of steps}}
+\TOline{field}{auto}{\de{\texttt{electric}, \texttt{magnetic}, \texttt{gravity}}\en{\texttt{electric}, \texttt{magnetic}, \texttt{gravity}}}
+\TOline{on surface}{false}{\de{3D: Linien auf die Fläche von \cs{potentialsurface} legen}\en{3D: put the lines on the surface of \cs{potentialsurface}}}
+\TOline{\meta{\de{TikZ-Option}\en{TikZ option}}}{}{\de{Stil der Linien (z.\,B. \texttt{red}, \texttt{thick})}\en{style of the lines (e.\,g.\ \texttt{red}, \texttt{thick})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Links Linien nur an der großen Ladung (\texttt{proportional=false}) mit
+gedrehten Startpunkten, rechts eigene Startpunkte bei einer Spule:}
+\en{Left: lines with rotated start points, the same number at each charge
+(\texttt{proportional=false}); right: own start points for a coil:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
+  \charge[q=3](-1,0) \charge[q=-1](1.2,0)
+  \fieldlines[lines=8, proportional=false, start angle=22.5,
+    arrows={0.2,0.8}, thick]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
+  \coil[angle=90, length=2, turns=6](0,0)
+  \fieldlines[start points={(0,0) (0.4,0) (0.75,0) (1.2,0) (1.8,0)},
+    blue!70!black]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{equipotentials}
+\begin{NewMacroBox}{equipotentials}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Äquipotentiallinien (nur elektrische Felder und Gravitation). In 3D
+liegen sie in einer Koordinatenebene.}
+\en{Draws equipotential lines (electric fields and gravity only). In 3D they
+lie in a coordinate plane.}
+\begin{hhgymTable}
+\OptHead
+\TOline{values}{auto}{\de{Potentialwerte; ohne Angabe eine Auswahl zwischen $0{,}1$ und $5$ (mal größter Ladung bzw. Masse), bei Ladungen beider Vorzeichen auch $0$}\en{potential values; by default a selection between $0.1$ and $5$ (times the largest charge or mass), with charges of both signs also $0$}}
+\TOline{count}{12}{\de{Zahl der automatisch gewählten Werte}\en{number of automatically chosen values}}
+\TOline{factor}{1}{\de{alle Werte damit multiplizieren}\en{multiply all values by this}}
+\TOline{resolution}{auto}{\de{Gitterweite (Vorgabe 0{,}8\,\% der Bildgröße)}\en{grid width (default 0.8\,\% of the picture size)}}
+\TOline{plane}{xy}{\de{3D: Ebene der Linien (\texttt{xy}, \texttt{xz}, \texttt{yz})}\en{3D: plane of the lines (\texttt{xy}, \texttt{xz}, \texttt{yz})}}
+\TOline{at}{0}{\de{3D: Lage der Ebene (z.\,B. $z$-Wert bei \texttt{plane=xy})}\en{3D: position of the plane (e.\,g.\ $z$ value for \texttt{plane=xy})}}
+\TOline{field, on surface}{auto, false}{\de{wie bei \cs{fieldlines}}\en{as for \cs{fieldlines}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
+  \charge[q=2](-1,0) \charge[q=-1](1,0)
+  \equipotentials[values={-1,-0.5,0,0.5,1,2,4}, thick, violet]
+\end{fieldscene}
+\begin{fieldscene}[3d, view={20}{15}, scale=0.6,
+    xrange=-3:3, yrange=-3:3, zrange=-2.5:2.5]
+  \mass[m=3, radius=0.35](-1,0,0)
+  \mass[radius=0.22](1.8,0,0)
+  \equipotentials[plane=xz, gray]
+  \fieldlines[lines=6, brown!70!black]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{fieldvectors}
+\begin{NewMacroBox}{fieldvectors}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Vektorpfeile auf einem Gitter.}
+\en{Draws vector arrows on a grid.}
+\begin{hhgymTable}
+\OptHead
+\TOline{grid}{0.5}{\de{Gitterabstand}\en{grid spacing}}
+\TOline{arrow length}{0.4}{\de{größte Pfeillänge}\en{largest arrow length}}
+\TOline{scaling}{log}{\de{\texttt{log}: Länge wächst logarithmisch mit der Feldstärke, \texttt{linear}: proportional, \texttt{none}: alle gleich lang}\en{\texttt{log}: length grows logarithmically with the field strength, \texttt{linear}: proportionally, \texttt{none}: all of the same length}}
+\TOline{min distance}{auto}{\de{Mindestabstand zu den Quellen}\en{minimum distance to the sources}}
+\TOline{plane, at}{xy, 0}{\de{3D: Ebene der Pfeile}\en{3D: plane of the arrows}}
+\TOline{field}{auto}{\de{wie bei \cs{fieldlines}}\en{as for \cs{fieldlines}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein Quadrupol mit logarithmisch skalierten Pfeilen und das Magnetfeld eines
+Leiters mit gleich langen Pfeilen:}
+\en{A quadrupole with logarithmically scaled arrows and the magnetic field of
+a wire with arrows of equal length:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
+  \charge(-1,-1) \charge(1,1)
+  \charge[q=-1](-1,1) \charge[q=-1](1,-1)
+  \fieldvectors[gray, grid=0.4]
+  \fieldlines[lines=10, arrows={0.3}]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
+  \wire(0,0)
+  \fieldvectors[scaling=none, grid=0.6, blue]
+\end{fieldscene}
+\end{tkzexample}
+
+\de{Spulen, Magnete und Leiter lassen sich mischen. Magnetische Feldlinien werden auch
+außerhalb des Bildes verfolgt, bis sie sich schließen. Im ebenen Schnitt mehrerer
+räumlicher Quellen müssen sie nicht geschlossen sein; sie enden dann nach einem
+Umlauf. Mit \texttt{geometry=planar} (Abschnitt~\ref{sec:planar}) schließen sie sich
+immer.}
+\en{Coils, magnets and wires can be mixed. Magnetic field lines are also followed
+outside the picture until they close. In the plane section of several spatial sources
+they need not be closed; they then end after one turn. With \texttt{geometry=planar}
+(section~\ref{sec:planar}) they always close.}
+
+%======================================================================
+\section{\de{Teilchenbahnen}\en{Particle trajectories}}
+\hhgymMacroSection{trajectory}
+\begin{NewMacroBox}{trajectory}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{\de{Start}\en{start}}\texttt{)}}
+\de{Verfolgt ein Teilchen der Ladung $q$ und Masse $m$ mit der Bewegungsgleichung
+$m\,\ddot{\vec r}=q\,(\vec E+\dot{\vec r}\times\vec B)+m\,\vec g$
+(Runge-Kutta 4.~Ordnung). Die Bahn endet nach der Zeit \texttt{time}, am Rand
+oder auf einem Körper. In 2D bleibt die Bahn in der Ebene.}
+\en{Follows a particle of charge $q$ and mass $m$ with the equation of motion
+$m\,\ddot{\vec r}=q\,(\vec E+\dot{\vec r}\times\vec B)+m\,\vec g$ (fourth-order
+Runge--Kutta). The trajectory ends after the time \texttt{time}, at the border
+or on a body. In 2D it stays in the plane.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Start}\en{start}}{(0,-2)}{\de{Startpunkt}\en{start point}}
+\midrule
+\OptHead
+\TOline{q, m}{1, 1}{\de{Ladung und Masse (für reine Gravitation \texttt{q=0})}\en{charge and mass (for pure gravity \texttt{q=0})}}
+\TOline{v}{\{1,0,0\}}{\de{Anfangsgeschwindigkeit \texttt{\{vx,vy[,vz]\}}}\en{initial velocity \texttt{\{vx,vy[,vz]\}}}}
+\TOline{time}{10}{\de{Dauer}\en{duration}}
+\TOline{time step}{auto}{\de{Zeitschritt (Vorgabe \texttt{time}/4000)}\en{time step (default \texttt{time}/4000)}}
+\TOline{arrows}{\{0.5\}}{\de{Pfeile auf der Bahn}\en{arrows on the trajectory}}
+\TOline{mark start}{false}{\de{Startpunkt markieren}\en{mark the start point}}
+\TOline{particle}{false}{\de{Teilchen am Ende als Kugel zeichnen (für Animationen)}\en{draw the particle as a ball at the end (for animations)}}
+\TOline{particle radius}{0.1}{\de{Größe dieser Kugel}\en{size of this ball}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Fadenstrahlrohr und Wien-Filter: Im homogenen Magnetfeld laufen Elektronen
+auf Kreisen. Bei gekreuzten Feldern fliegt nur das Teilchen mit $v=E/B$
+geradeaus.}
+\en{Fine beam tube and Wien filter: in a uniform magnetic field electrons move
+on circles. In crossed fields only the particle with $v=E/B$ flies straight
+on.}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[B={0,0,1}, grid=0.6]
+  \trajectory[q=-1, v={2,0}, mark start](0,-2)
+  \trajectory[q=-1, v={1,0}, blue](0,-2)
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-2:2, scale=0.6]
+  \uniformfield[E={0,1}, lines=0]
+  \uniformfield[B={0,0,1}, grid=0.5]
+  \trajectory[v={1,0}](-4,0)
+  \trajectory[v={1.5,0}, red](-4,0)
+  \trajectory[v={0.6,0}, blue](-4,0)
+\end{fieldscene}
+\end{tkzexample}
+
+\de{Ablenkung im Kondensator (Braunsche Röhre) und Satellitenbahnen:}
+\en{Deflection in a capacitor (cathode ray tube) and satellite orbits:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-2:2, scale=0.6]
+  \capacitor[q=6, width=3, gap=1.5](0,0)
+  \fieldlines[lines=2, gray, no arrows]
+  \trajectory[q=-1, v={3,0}](-4,0.2)
+  \trajectory[q=-1, v={4,0}, blue](-4,0.2)
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \mass[m=3, radius=0.35](0,0)
+  \trajectory[q=0, v={0,1}, time=40](3,0)
+  \trajectory[q=0, v={0,1.2}, time=40, red](2,0)
+  \trajectory[q=0, v={0,0.6}, time=40, blue](2.5,0)
+\end{fieldscene}
+\end{tkzexample}
+
+\de{Im Raum: eine Schraubenbahn im Magnetfeld längs der $z$-Achse.}
+\en{In space: a helix in a magnetic field along the $z$-axis.}
+\begin{tkzexample}[]
+\begin{fieldscene}[3d, view={30}{15}, axes, scale=0.6,
+    xrange=-2:2, yrange=-2:2, zrange=-2:3]
+  \uniformfield[B={0,0,2}, lines=0]
+  \trajectory[q=1, v={1.5,0,0.25}, time=16, mark start, red](0,0,-1.5)
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Potential als Farbbild und Gebirge}\en{Potential as colour map and landscape}}
+\hhgymMacroSection{potentialmap}
+\begin{NewMacroBox}{potentialmap}{\oarg{\de{Optionen}\en{options}}}
+\de{Unterlegt eine 2D-Szene mit dem Potential als Farbbild (eine PNG-Datei neben
+den Cache-Dateien).}
+\en{Underlays a 2D scene with the potential as a colour map (a PNG file next
+to the cache files).}
+\begin{hhgymTable}
+\OptHead
+\TOline{colormap}{auto}{\de{\texttt{bwr} (Vorgabe elektrisch), \texttt{viridis} (Vorgabe Gravitation), \texttt{jet}, \texttt{hot}, \texttt{gray}, \texttt{terrain}}\en{\texttt{bwr} (default electric), \texttt{viridis} (default gravity), \texttt{jet}, \texttt{hot}, \texttt{gray}, \texttt{terrain}}}
+\TOline{min, max}{auto}{\de{Wertebereich der Farben}\en{value range of the colours}}
+\TOline{gamma}{0.6}{\de{Kontrast; kleiner hebt schwache Werte hervor}\en{contrast; smaller values emphasise weak values}}
+\TOline{resolution}{auto}{\de{Pixelgröße}\en{pixel size}}
+\TOline{field}{auto}{\de{elektrisch oder Gravitation}\en{electric or gravity}}
+\TOline{\meta{\de{TikZ-Option}\en{TikZ option}}}{}{\de{z.\,B. \texttt{opacity=0.7}}\en{e.\,g.\ \texttt{opacity=0.7}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \charge(-1.5,0) \charge[q=-1](1.5,0)
+  \potentialmap
+  \equipotentials[black!40]
+  \fieldlines[lines=6, no arrows]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \mass[m=2](-1.5,0.5) \mass(1.5,-0.5)
+  \potentialmap[colormap=hot, gamma=0.4]
+  \fieldlines[lines=4, white]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{potentialsurface}
+\begin{NewMacroBox}{potentialsurface}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet in einer 3D-Szene das Potential der Quellen in der Ebene $z=0$ als
+Fläche $z=s\cdot V(x,y)$: Bei Massen entsteht der Potentialtrichter, bei
+Ladungen ein Gebirge mit Tälern. Die Höhe wird auf \texttt{zrange} (oder
+\texttt{min}, \texttt{max}) begrenzt. Mit der Option \texttt{on surface} liegen
+Feldlinien, Äquipotentiallinien und Quellen auf der Fläche.}
+\en{Draws, in a 3D scene, the potential of the sources in the plane $z=0$ as
+the surface $z=s\cdot V(x,y)$: masses give the potential funnel, charges a
+landscape with valleys. The height is limited to \texttt{zrange} (or
+\texttt{min}, \texttt{max}). With the option \texttt{on surface}, field lines,
+equipotentials and sources lie on the surface.}
+\begin{hhgymTable}
+\OptHead
+\TOline{height scale}{1}{\de{Faktor $s$}\en{factor $s$}}
+\TOline{samples}{40}{\de{Gitterpunkte je Richtung}\en{grid points per direction}}
+\TOline{colormap}{terrain}{\de{Farben nach der Höhe}\en{colours by height}}
+\TOline{min, max}{zrange}{\de{Höhenbereich}\en{height range}}
+\TOline{field}{auto}{\de{elektrisch oder Gravitation}\en{electric or gravity}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[3d, view={-55}{35}, scale=0.5,
+    xrange=-4:4, yrange=-4:4, zrange=-3:0.2]
+  \mass[m=2](-1.4,0) \mass(1.8,0.6)
+  \potentialsurface[samples=40]
+  \equipotentials[on surface, black]
+\end{fieldscene}
+\begin{fieldscene}[3d, view={-50}{30}, scale=0.55,
+    xrange=-3:3, yrange=-3:3, zrange=-2:2]
+  \charge(-1.2,0) \charge[q=-1](1.2,0)
+  \potentialsurface[colormap=bwr, height scale=0.8]
+  \fieldlines[on surface, lines=8, no arrows]
+\end{fieldscene}
+\end{tkzexample}
+
+\de{Statt des Potentials zeigt \cs{potentialmap} mit \texttt{quantity=magnitude} auch
+den Betrag des Feldes, etwa die Flussdichte einer Spule (mit \texttt{pressure} den
+Druck einer Strömung):}
+\en{Instead of the potential, \cs{potentialmap} with \texttt{quantity=magnitude} shows
+the magnitude of the field, e.\,g.\ the flux density of a coil (with \texttt{pressure}
+the pressure of a flow):}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \coil[length=2.4, turns=8](0,0)
+  \potentialmap[quantity=magnitude, colormap=viridis]
+  \fieldlines[lines=8, white]
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Hertzscher Dipol und elektromagnetische Welle}\en{Hertzian dipole and electromagnetic wave}}
+\hhgymMacroSection{hertzdipole}
+\begin{NewMacroBox}{hertzdipole}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Momentaufnahme der elektrischen Feldlinien eines schwingenden Dipols. Im
+Nahfeld ergibt das die Linien des statischen Dipols, außen die abgelösten
+Wirbel (Abschnitt~\ref{sec:math}).}
+\en{Snapshot of the electric field lines of an oscillating dipole. In the near
+field this gives the lines of the static dipole, further out the detached
+vortices (section~\ref{sec:math}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt des Dipols}\en{centre of the dipole}}
+\midrule
+\OptHead
+\TOline{wavelength}{2}{\de{Wellenlänge}\en{wavelength}}
+\TOline{phase}{0}{\de{Phase in Grad}\en{phase in degrees}}
+\TOline{angle}{90}{\de{Richtung der Dipolachse}\en{direction of the dipole axis}}
+\TOline{values}{auto}{\de{Höhenwerte der Linien}\en{contour values of the lines}}
+\TOline{length}{0.4}{\de{Länge des Dipolsymbols}\en{length of the dipole symbol}}
+\TOline{axis, planes, show B}{\{0,0,1\}, 4, true}{\de{3D: Dipolachse, Zahl der Halbebenen, magnetische Feldlinien (Abschnitt~\ref{sec:hertz})}\en{3D: dipole axis, number of half-planes, magnetic field lines (section~\ref{sec:hertz})}}
+\TOline{resolution}{auto}{\de{Gitterweite}\en{grid width}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-5:5, yrange=-4:4, scale=0.45]
+  \hertzdipole[wavelength=4, phase=40](0,0)
+\end{fieldscene}
+\begin{fieldscene}[xrange=-5:5, yrange=-4:4, scale=0.45]
+  \hertzdipole[wavelength=3, phase=130, angle=0, blue!70!black](0,0)
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{emwave}
+\begin{NewMacroBox}{emwave}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{\de{Start}\en{start}}\texttt{)}}
+\de{Eine ebene elektromagnetische Welle mit $\vec E$ (rot) und $\vec B$ (blau). In
+2D wird nur $\vec E$ gezeichnet.}
+\en{A plane electromagnetic wave with $\vec E$ (red) and $\vec B$ (blue). In
+2D only $\vec E$ is drawn.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Start}\en{start}}{(0,0,0)}{\de{Anfang der Achse}\en{start of the axis}}
+\midrule
+\OptHead
+\TOline{direction}{\{1,0,0\}}{\de{Ausbreitungsrichtung}\en{direction of propagation}}
+\TOline{polarization}{\{0,0,1\}}{\de{Richtung von $\vec E$}\en{direction of $\vec E$}}
+\TOline{length}{6}{\de{Länge}\en{length}}
+\TOline{wavelength}{2}{\de{Wellenlänge}\en{wavelength}}
+\TOline{amplitude}{1}{\de{Amplitude}\en{amplitude}}
+\TOline{phase}{0}{\de{Phase in Grad}\en{phase in degrees}}
+\TOline{vectors per wavelength}{8}{\de{Pfeile je Wellenlänge}\en{arrows per wavelength}}
+\TOline{show B}{true}{\de{$\vec B$ zeichnen}\en{draw $\vec B$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[3d, view={30}{20}, scale=0.6,
+    xrange=-1:7, yrange=-2:2, zrange=-2:2]
+  \emwave[length=6, wavelength=3](0,0,0)
+\end{fieldscene}
+\begin{fieldscene}[xrange=-0.5:6.5, yrange=-1.5:1.5, scale=0.6]
+  \emwave[length=6, wavelength=2, polarization={0,1,0},
+    vectors per wavelength=12, phase=90](0,0)
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Fertige Anordnungen}\en{Ready-made set-ups}}
+\hhgymMacroSection{capacitor}
+\begin{NewMacroBox}{capacitor}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Plattenkondensator aus zwei Platten mit $+q$ oben und $-q$ unten (bei
+\texttt{angle=0}).}
+\en{A parallel-plate capacitor of two plates with $+q$ on top and $-q$ below
+(for \texttt{angle=0}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{q}{1}{\de{Ladung einer Platte}\en{charge of one plate}}
+\TOline{width}{4}{\de{Breite der Platten}\en{width of the plates}}
+\TOline{gap}{1.6}{\de{Plattenabstand}\en{distance of the plates}}
+\TOline{angle}{0}{\de{Drehung}\en{rotation}}
+\TOline{depth, thickness}{width, 0.1}{\de{wie bei \cs{plate}}\en{as for \cs{plate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \capacitor[q=4, width=4, gap=2](0,0)
+  \equipotentials[gray]
+  \fieldlines[lines=3]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \capacitor[q=4, width=3, gap=1.2, angle=-30](0,0)
+  \fieldlines[lines=3, red!70!black]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{helmholtz}
+\begin{NewMacroBox}{helmholtz}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Zwei Ringströme im Abstand ihres Radius (Helmholtz-Spulenpaar); innen ist das
+Feld nahezu homogen.}
+\en{Two current loops at a distance equal to their radius (Helmholtz pair);
+inside, the field is nearly uniform.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{radius}{1.5}{\de{Radius}\en{radius}}
+\TOline{I}{1}{\de{Strom}\en{current}}
+\TOline{angle}{0}{\de{Richtung der Achse}\en{direction of the axis}}
+\TOline{anti}{false}{\de{kehrt den zweiten Strom um (Anti-Helmholtz)}\en{reverses the second current (anti-Helmholtz)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \helmholtz[radius=2](0,0)
+  \fieldlines[lines=8]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \helmholtz[radius=2, anti](0,0)
+  \fieldlines[lines=8]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{earthmoon}
+\begin{NewMacroBox}{earthmoon}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{\de{Erde}\en{Earth}}\texttt{)}}
+\de{Erde und Mond mit dem Massenverhältnis $81:1$ (Stile \texttt{fl earth},
+\texttt{fl moon}).}
+\en{Earth and Moon with the mass ratio $81:1$ (styles \texttt{fl earth},
+\texttt{fl moon}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Erde}\en{Earth}}{(-2.5,0)}{\de{Mittelpunkt der Erde}\en{centre of the Earth}}
+\midrule
+\OptHead
+\TOline{distance}{5}{\de{Abstand Erde--Mond}\en{Earth--Moon distance}}
+\TOline{angle}{0}{\de{Richtung zum Mond}\en{direction to the Moon}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:5, yrange=-3:3, scale=0.6]
+  \earthmoon[distance=6](-2.5,0)
+  \potentialmap[colormap=viridis]
+  \fieldlines[lines=2, white]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{currentbalance}
+\begin{NewMacroBox}{currentbalance}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Stromwaage: ein Leiter im homogenen Magnetfeld mit dem Kraftpfeil
+$\vec F=I\,\vec\ell\times\vec B$. Eine reine Ti\emph{k}Z-Zeichnung, auch außerhalb
+von \texttt{fieldscene}.}
+\en{Current balance: a wire in a uniform magnetic field with the force arrow
+$\vec F=I\,\vec\ell\times\vec B$. A pure Ti\emph{k}Z drawing, also outside
+\texttt{fieldscene}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mitte des Leiters}\en{centre of the wire}}
+\midrule
+\OptHead
+\TOline{I}{1}{\de{Strom (Vorzeichen gibt die Richtung)}\en{current (the sign gives the direction)}}
+\TOline{B}{1}{\de{Feld senkrecht zur Ebene (Vorzeichen: heraus/hinein)}\en{field perpendicular to the plane (sign: out/in)}}
+\TOline{length}{3}{\de{Länge des Feldbereichs}\en{length of the field region}}
+\TOline{height}{2}{\de{Höhe des Feldbereichs}\en{height of the field region}}
+\TOline{force scale}{0.5}{\de{Länge des Kraftpfeils je Einheit}\en{length of the force arrow per unit}}
+\TOline{grid}{0.5}{\de{Abstand der Feldzeichen}\en{spacing of the field marks}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \currentbalance[I=1, B=1, length=3, height=2](0,0)
+  \currentbalance[I=-1, B=1, length=3, height=2, force scale=0.3](5,0)
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Feldstärke und Werte}\en{Field strength and values}}
+\hhgymMacroSection{fieldstrength}
+\begin{NewMacroBox}{fieldstrength}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Zeichnet den Feldvektor am Punkt \meta{P} mit seinem Betrag als Beschriftung.}
+\en{Draws the field vector at the point \meta{P} with its magnitude as a
+label.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P}{(0,1)}{\de{Punkt}\en{point}}
+\midrule
+\OptHead
+\TOline{field}{auto}{\de{wie bei \cs{fieldlines}}\en{as for \cs{fieldlines}}}
+\TOline{vector scale}{1}{\de{Länge je Feldeinheit}\en{length per unit of field}}
+\TOline{length}{---}{\de{feste Länge}\en{fixed length}}
+\TOline{digits}{2}{\de{Nachkommastellen der Beschriftung}\en{decimal places of the label}}
+\TOline{comma}{true}{\de{Dezimalkomma}\en{decimal comma}}
+\TOline{value label}{true}{\de{Betrag anschreiben}\en{print the magnitude}}
+\TOline{name}{}{\de{Name für \cs{flValue}}\en{name for \cs{flValue}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \helmholtz[radius=2](0,0)
+  \fieldlines[lines=8]
+  \fieldstrength[vector scale=0.6](0,0)
+  \fieldstrength[vector scale=0.6, comma=false, digits=3](0,2)
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{flValue}
+\begin{NewMacroBox}{flValue}{\oarg{\de{Format}\en{format}}\marg{\de{Name}\en{name}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt nach der Szene einen Wert der Sonde \cs{fieldstrength}\texttt{[name=\meta{Name}]}
+mit \cs{pgfmathprintnumber} aus. \cs{flRawValue}\marg{Name}\marg{Größe} gibt die
+rohe Zahl aus (etwa zum Weiterrechnen).}
+\en{After the scene, prints a value of the probe
+\cs{fieldstrength}\texttt{[name=\meta{name}]} with \cs{pgfmathprintnumber}.
+\cs{flRawValue}\marg{name}\marg{quantity} gives the raw number (e.\,g.\ for
+further computations).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Format}\en{format}}{precision=3}{\de{Zahlformat wie bei \cs{pgfmathprintnumber}}\en{number format as for \cs{pgfmathprintnumber}}}
+\TAline{\de{Name}\en{name}}{P}{\de{Name der Sonde}\en{name of the probe}}
+\TAline{\de{Größe}\en{quantity}}{abs}{\de{siehe unten}\en{see below}}
+\midrule
+\ValHead
+\TOline{abs}{---}{\de{Betrag}\en{magnitude}}
+\TOline{x, y, z}{---}{\de{Komponenten}\en{components}}
+\TOline{angle}{\de{Grad}\en{degrees}}{\de{Richtung in der $xy$-Ebene}\en{direction in the $xy$-plane}}
+\TOline{potential}{---}{\de{Potential am Punkt; auch für benannte Leiter}\en{potential at the point; also for named conductors}}
+\TOline{charge}{---}{\de{Ladung eines benannten Leiters}\en{charge of a named conductor}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.75]
+  \charge(-1,0)
+  \charge[q=-1](1,0)
+  \fieldlines[lines=10]
+  \fieldstrength[name=P, vector scale=1.5, value label=false](0,1)
+\end{fieldscene}
+\node[right, align=left] at (2.6,0)
+  {$|\vec E| = \flValue[precision=3]{P}{abs}$\\
+   $E_x = \flValue[precision=3]{P}{x}$\\
+   $E_y = \flValue[precision=3]{P}{y}$\\
+   $\alpha = \flValue[precision=1]{P}{angle}^\circ$\\
+   \de{roh}\en{raw}: \flRawValue{P}{abs}};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{flProbeFormat}
+\begin{NewMacroBox}{flProbeFormat}{\marg{\de{Zahl}\en{number}}\marg{E|B|G}}
+\de{Setzt die Beschriftung von \cs{fieldstrength}. Vorgabe ist \texttt{\$\#1\$}; das
+zweite Argument nennt das Feld. Mit \cs{renewcommand} lässt sie sich ändern.}
+\en{Typesets the label of \cs{fieldstrength}. The default is \texttt{\$\#1\$}; the
+second argument names the field. It can be changed with \cs{renewcommand}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Zahl}\en{number}}{0,71}{\de{formatierter Betrag}\en{formatted magnitude}}
+\TAline{E|B|G}{E}{\de{Feld: elektrisch, magnetisch, Gravitation}\en{field: electric, magnetic, gravity}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\renewcommand\flProbeFormat[2]{$|\vec #2|=#1$}
+\begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.75]
+  \charge(-1,0) \charge[q=-1](1,0)
+  \fieldlines[lines=10, gray]
+  \fieldstrength[vector scale=1.5](0,1)
+  \fieldstrength[vector scale=1.5](-1.8,-1)
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Animationen}\en{Animations}}
+\hhgymMacroSection{fieldanimation}
+\begin{NewMacroBox}{fieldanimation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Bild}\en{picture}}}
+\de{Wiederholt ein Bild und lässt dabei eine Größe laufen, die unter dem Namen
+\meta{Makro} benutzt wird. Es entsteht eine Animation (Paket \textsf{animate} laden;
+sie läuft im Adobe Reader und anderen Programmen mit JavaScript) oder für den Druck
+eine Bildreihe. Jedes Bild wird einmal gerechnet und landet im Cache.}
+\en{Repeats a picture while a quantity, used under the name \meta{macro}, runs. The
+result is an animation (load the package \textsf{animate}; it runs in Adobe Reader and
+other viewers with JavaScript) or, for printing, a series of pictures. Each picture is
+computed once and stored in the cache.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Makro}\en{macro}}{\textbackslash t}{\de{Name der laufenden Größe}\en{name of the running quantity}}
+\TAline{\de{Bild}\en{picture}}{\de{Szene}\en{scene}}{\de{beliebiges Bild}\en{any picture}}
+\midrule
+\OptHead
+\TOline{from, to}{0, 1}{\de{Anfangs- und Endwert}\en{first and last value}}
+\TOline{frames}{12}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{cyclic}{false}{\de{letztes Bild weglassen, weil es dem ersten gleicht}\en{omit the last picture because it equals the first}}
+\TOline{mode}{animate}{\de{\texttt{filmstrip} für eine Bildreihe}\en{\texttt{filmstrip} for a series of pictures}}
+\TOline{fps}{8}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{options}{\{controls,loop\}}{\de{Optionen von \textsf{animate}}\en{options of \textsf{animate}}}
+\TOline{columns, sep}{4, 1em}{\de{Bildreihe: Bilder je Zeile, Abstand}\en{series: pictures per row, distance}}
+\TOline{label}{}{\de{Bildreihe: Unterschrift, \texttt{\#1} ist der Wert}\en{series: caption, \texttt{\#1} is the value}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\fieldanimation[from=0.4, to=6.4, frames=16]{\T}{%
+  \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+    \uniformfield[B={0,0,1}, grid=0.6]
+    \trajectory[q=-1, v={2,0}, time=\T, particle](0,-2)
+  \end{fieldscene}}
+\end{tkzltxexample}
+\begin{center}
+\fieldanimation[from=0.4, to=6.4, frames=16]{\T}{%
+  \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+    \uniformfield[B={0,0,1}, grid=0.6]
+    \trajectory[q=-1, v={2,0}, time=\T, particle](0,-2)
+  \end{fieldscene}}
+\end{center}
+\begin{tkzltxexample}[]
+\fieldanimation[mode=filmstrip, from=-1.5, to=1.5, frames=4,
+    label={$q=\pgfmathprintnumber[fixed]{#1}$}]{\x}{%
+  \begin{fieldscene}[xrange=-2.4:2.4, yrange=-2:2, scale=0.65]
+    \charge(-1.2,0) \charge[q=\x](1.2,0)
+    \fieldlines[lines=10]
+  \end{fieldscene}}
+\end{tkzltxexample}
+\begin{center}
+\fieldanimation[mode=filmstrip, from=-1.5, to=1.5, frames=4,
+    label={$q=\pgfmathprintnumber[fixed]{#1}$}]{\x}{%
+  \begin{fieldscene}[xrange=-2.4:2.4, yrange=-2:2, scale=0.65]
+    \charge(-1.2,0) \charge[q=\x](1.2,0)
+    \fieldlines[lines=10]
+  \end{fieldscene}}
+\end{center}
+
+% Kapitel der Dokumentation zu geometry=planar, \fieldregion, \fieldanimation
+% und den Bibliotheken matter, flow, induction, hertz, worksheet
+% (wird von hhgym-fieldlines-doc-body.tex eingelesen).
+
+%======================================================================
+\section{\de{Ebene Felder und Feldbereiche}\en{Planar fields and field regions}}\label{sec:planar}
+\subsection{\de{Die Option}\en{The option} \texttt{geometry=planar}}
+\de{Normalerweise ist eine 2D-Szene der Schnitt durch eine räumliche Anordnung
+(\texttt{geometry=spatial}). Mit \texttt{geometry=planar} ist die Aufgabe wirklich
+eben: Alle Quellen reichen senkrecht zur Zeichenebene unendlich weit. Eine Ladung
+ist dann eine Linienladung mit $|\vec E|=2q/r$ und logarithmischem Potential, eine
+Spule ein Paar unendlich langer Stromschichten. Die Feldlinien sind geschlossen
+oder enden auf Ladungen, und die Liniendichte gibt die Feldstärke überall richtig
+wieder. Körper beliebiger Form (Bibliotheken \texttt{matter} und \texttt{flow})
+schalten diese Rechnung selbst ein.}
+\en{Normally a 2D scene is the section through a spatial arrangement
+(\texttt{geometry=spatial}). With \texttt{geometry=planar} the problem is truly
+planar: all sources extend infinitely far perpendicular to the drawing plane. A
+charge is then a line charge with $|\vec E|=2q/r$ and a logarithmic potential, a
+coil a pair of infinitely long current sheets. Field lines are closed or end on
+charges, and the line density shows the field strength correctly everywhere.
+Bodies of arbitrary shape (libraries \texttt{matter} and \texttt{flow}) switch
+this computation on by themselves.}
+
+\de{Zwei Magnete, links als räumlicher Schnitt, rechts eben:}
+\en{Two magnets, left as a spatial section, right planar:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-5:5, yrange=-3:3, scale=0.6]
+  \magnet(-1.6,1) \magnet[angle=90](1.6,0)
+  \fieldlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-5:5, yrange=-3:3, scale=0.6, geometry=planar]
+  \magnet(-1.6,1) \magnet[angle=90](1.6,0)
+  \fieldlines
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{fieldregion}
+\begin{NewMacroBox}{fieldregion}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{A}\texttt{)(}\meta{B}\texttt{)}}
+\de{Ein homogenes Feld, das nur im Rechteck mit den Ecken \meta{A} und \meta{B}
+besteht (nur 2D). Es wirkt auf Teilchenbahnen und Leiterschleifen.}
+\en{A uniform field that exists only in the rectangle with the corners \meta{A}
+and \meta{B} (2D only). It acts on particle trajectories and conductor loops.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{(-2,-2)}{\de{gegenüberliegende Ecken}\en{opposite corners}}
+\midrule
+\OptHead
+\TOline{B}{1}{\de{Magnetfeld; eine Zahl steht für das Feld senkrecht zur Ebene (positiv: heraus), sonst \texttt{\{x,y,z\}}}\en{magnetic field; a number is the field perpendicular to the plane (positive: out of it), otherwise \texttt{\{x,y,z\}}}}
+\TOline{E, g}{}{\de{stattdessen elektrisches Feld bzw. Schwerefeld \texttt{\{x,y\}}}\en{electric field or gravitational field \texttt{\{x,y\}} instead}}
+\TOline{grid}{0.5}{\de{Abstand der Feldzeichen}\en{spacing of the field marks}}
+\TOline{lines}{auto}{\de{Zahl der Linien bei einem Feld in der Ebene}\en{number of lines for a field in the plane}}
+\TOline{marks}{true}{\de{Feldzeichen zeichnen}\en{draw the field marks}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \fieldregion[B=-1](-2,-2)(2,2)
+  \trajectory[v={2,0}](-4,0)
+  \trajectory[v={3.5,0}, blue](-4,0)
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \fieldregion[E={0,-1}](-2,-2)(1,2)
+  \trajectory[q=-1, v={2,0}](-4,-0.5)
+\end{fieldscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Lua-Schnittstelle und luadraw}\en{Lua interface and luadraw}}\label{sec:luadraw}
+\de{Unter LuaLaTeX lässt sich der Rechenkern direkt aus Lua benutzen, zum
+Beispiel in einer \textsf{luadraw}-Umgebung. Mit
+\texttt{require('hhgym-fieldlines')} erhält man das Modul:}
+\en{Under LuaLaTeX the computing core can be used directly from Lua, for
+example in a \textsf{luadraw} environment. \texttt{require('hhgym-fieldlines')}
+returns the module:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash\ttfamily}p{7cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+\normalfont\de{Funktion}\en{function} & \de{Bedeutung}\en{meaning}\\
+\midrule
+fl.scene\{dim=, box=\} & \de{neue Szene; \texttt{dim} ist 2 oder 3, \texttt{box=\{x1,x2,y1,y2,z1,z2\}}, \texttt{geometry='planar'} für ebene Felder}\en{new scene; \texttt{dim} is 2 or 3, \texttt{box=\{x1,x2,y1,y2,z1,z2\}}, \texttt{geometry='planar'} for planar fields}\\
+sc:charge\{q=, at=, radius=\} & \de{Ladung (\texttt{at} als \texttt{\{x,y,z\}}, luadraw-Punkt oder komplexe Zahl)}\en{charge (\texttt{at} as \texttt{\{x,y,z\}}, luadraw point or complex number)}\\
+sc:mass\{m=, at=, radius=\} & \de{Masse}\en{mass}\\
+sc:coil\{at=, axis=, angle=, radius=, length=, turns=, I=\} & \de{Spule}\en{coil}\\
+sc:currentloop\{at=, axis=, radius=, I=\} & \de{Ringstrom}\en{current loop}\\
+sc:magnet\{at=, axis=, length=, width=, strength=\} & \de{Stabmagnet}\en{bar magnet}\\
+sc:wire\{at=\}, sc:wire\{from=, to=, I=\} & \de{Leiter}\en{wire}\\
+sc:rod\{q=, from=, to=\}, sc:rod\{q=, at=\} & \de{Stabladung}\en{line charge}\\
+sc:plate\{q=, at=, axis=|angle=, width=, depth=, thickness=\} & \de{Platte}\en{plate}\\
+sc:ringcharge\{q=, at=, axis=, radius=\} & \de{Ringladung}\en{ring charge}\\
+sc:uniform\{E=|B=|g=, lines=\} & \de{homogenes Feld}\en{uniform field}\\
+sc:groundplane\{at=, axis=|angle=\} & \de{geerdete Ebene}\en{grounded plane}\\
+sc:conductingsphere\{at=, radius=, neutral=, Q=\} & \de{leitende Kugel}\en{conducting sphere}\\
+sc:fieldregion\{B=|E=|g=, from=, to=\} & \de{Feldbereich}\en{field region}\\
+sc:body\{field=, mode=, eps=, shape=, at=, ...\} & \de{Körper; \texttt{field} ist \texttt{'E'}, \texttt{'B'}, \texttt{'W'} (Strömung) oder \texttt{'T'} (Wärme), \texttt{mode} ist \texttt{'interface'}, \texttt{'neutral'}, \texttt{'grounded'}, \texttt{'charged'} (\texttt{Q}), \texttt{'potential'} (\texttt{U}) oder \texttt{'obstacle'}}\en{body; \texttt{field} is \texttt{'E'}, \texttt{'B'}, \texttt{'W'} (flow) or \texttt{'T'} (heat), \texttt{mode} is \texttt{'interface'}, \texttt{'neutral'}, \texttt{'grounded'}, \texttt{'charged'} (\texttt{Q}), \texttt{'potential'} (\texttt{U}) or \texttt{'obstacle'}}\\
+sc:trajectory\{q=, m=, v=, at=, time=\} & \de{Teilchenbahn als Punktliste}\en{particle trajectory as a list of points}\\
+sc:fieldlines\{...\}, sc:equipotentials\{...\} & \de{Linien als Liste von Punktlisten}\en{lines as a list of point lists}\\
+sc:vectors\{...\} & \de{Vektorpfeile als Liste von Punktpaaren}\en{vector arrows as a list of point pairs}\\
+sc:field(x,y,z), sc:potential(x,y,z) & \de{Feldvektor bzw. Potential}\en{field vector or potential}\\
+sc:Draw(g, \{...\}) & \de{alles in den luadraw-Graphen \texttt{g} zeichnen}\en{draw everything into the luadraw graph \texttt{g}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Ist \textsf{luadraw} geladen, sind die Punkte der Listen luadraw-Punkte
+(\texttt{pt3d} in 3D, komplexe Zahlen in 2D). Sie lassen sich direkt an
+\texttt{g:Dpolyline3d}, \texttt{g:addPolyline} (für \texttt{g:Dscene3d}) oder
+\texttt{g:Dpolyline} geben. Ohne luadraw sind es Tabellen \texttt{\{x,y,z\}}. Die
+Optionen heißen wie in \LaTeX, nur ohne Leerzeichen: \texttt{lines},
+\texttt{proportional}, \texttt{startangle}, \texttt{starts}, \texttt{arrows},
+\texttt{spread}, \texttt{spacing}, \texttt{step}, \texttt{maxlength},
+\texttt{values}, \texttt{factor}, \texttt{resolution}, \texttt{plane},
+\texttt{at}, \texttt{grid}, \texttt{length}, \texttt{scaling},
+\texttt{mindist} und \texttt{style} (Ti\emph{k}Z-Optionen als Zeichenkette).}
+\en{If \textsf{luadraw} is loaded, the points of the lists are luadraw points
+(\texttt{pt3d} in 3D, complex numbers in 2D). They can be passed directly to
+\texttt{g:Dpolyline3d}, \texttt{g:addPolyline} (for \texttt{g:Dscene3d}) or
+\texttt{g:Dpolyline}. Without luadraw they are tables \texttt{\{x,y,z\}}. The
+options have the same names as in \LaTeX, only without spaces:
+\texttt{lines}, \texttt{proportional}, \texttt{startangle}, \texttt{starts},
+\texttt{arrows}, \texttt{spread}, \texttt{spacing}, \texttt{step},
+\texttt{maxlength}, \texttt{values}, \texttt{factor}, \texttt{resolution},
+\texttt{plane}, \texttt{at}, \texttt{grid}, \texttt{length},
+\texttt{scaling}, \texttt{mindist} and \texttt{style} (Ti\emph{k}Z options as a
+string).}
+
+\de{\texttt{sc:Draw(g, \{fieldlines=..., equipotentials=..., vectors=...,}
+\texttt{trajectories=..., surface=..., probes=..., sources=true\})} zeichnet mit
+denselben Stilen wie die \LaTeX-Schnittstelle, samt Tiefensortierung in 3D. Jeder
+Eintrag kann eine Optionstabelle oder eine Liste von Optionstabellen sein. Die
+Projektion kommt aus dem luadraw-Graphen.}
+\en{\texttt{sc:Draw(g, \{fieldlines=..., equipotentials=..., vectors=...,}
+\texttt{trajectories=..., surface=..., probes=..., sources=true\})} draws with the
+same styles as the \LaTeX\ interface, including depth sorting in 3D. Each entry
+may be an option table or a list of option tables. The projection comes from
+the luadraw graph.}
+
+\ifluatex
+\begin{tkzltxexample}[]
+\begin{luadraw}{name=fl_ld3d}
+local ld = luadraw
+local M = ld.pt3d.M
+local fl = require('hhgym-fieldlines')
+local g = ld.graph3d:new{window3d={-3,3,-3,3,-3,3},
+  viewdir={35,65}, size={9,7}}
+local sc = fl.scene{dim=3, box={-3,3,-3,3,-3,3}}
+sc:charge{q=1, at=M(0,-1.4,0)}
+sc:charge{q=-1, at=M(0,1.4,0)}
+sc:charge{q=1, at=M(0,0,2)}
+g:Dpolyline3d({{M(-3,0,0),M(3,0,0)},{M(0,-3,0),M(0,3,0)},
+  {M(0,0,-3),M(0,0,3)}}, false, '->,gray')
+sc:Draw(g, {fieldlines={lines=12, style='red!70!black'},
+            equipotentials={plane='xy', style='blue!50'}})
+g:Show()
+\end{luadraw}
+\end{tkzltxexample}
+\begin{center}
+\begin{luadraw}{name=fl_ld3d}
+local ld = luadraw
+local M = ld.pt3d.M
+local fl = require('hhgym-fieldlines')
+local g = ld.graph3d:new{window3d={-3,3,-3,3,-3,3},
+  viewdir={35,65}, size={9,7}}
+local sc = fl.scene{dim=3, box={-3,3,-3,3,-3,3}}
+sc:charge{q=1, at=M(0,-1.4,0)}
+sc:charge{q=-1, at=M(0,1.4,0)}
+sc:charge{q=1, at=M(0,0,2)}
+g:Dpolyline3d({{M(-3,0,0),M(3,0,0)},{M(0,-3,0),M(0,3,0)},
+  {M(0,0,-3),M(0,0,3)}}, false, '->,gray')
+sc:Draw(g, {fieldlines={lines=12, style='red!70!black'},
+            equipotentials={plane='xy', style='blue!50'}})
+g:Show()
+\end{luadraw}
+\end{center}
+
+\de{Die Feldlinien lassen sich auch als Daten holen und selbst zeichnen:}
+\en{The field lines can also be fetched as data and drawn by yourself:}
+\begin{tkzltxexample}[]
+\begin{luadraw}{name=fl_ld2d}
+local ld = luadraw
+local Z = ld.cpx.Z
+local fl = require('hhgym-fieldlines')
+local g = ld.graph:new{window={-4,4,-3,3}, size={9,6.5}}
+local sc = fl.scene{dim=2, box={-4,4,-3,3}}
+for k = 0, 4 do
+  local a = 2*math.pi*k/5
+  sc:mass{m=1, at=Z(2*math.cos(a), 2*math.sin(a))}
+end
+g:Dpolyline(sc:fieldlines{lines=6}, false, 'gray')
+sc:Draw(g, {equipotentials={values={-1.5,-2,-2.5,-3,-4},
+            style='blue'}})
+g:Show()
+\end{luadraw}
+\end{tkzltxexample}
+\begin{center}
+\begin{luadraw}{name=fl_ld2d}
+local ld = luadraw
+local Z = ld.cpx.Z
+local fl = require('hhgym-fieldlines')
+local g = ld.graph:new{window={-4,4,-3,3}, size={9,6.5}}
+local sc = fl.scene{dim=2, box={-4,4,-3,3}}
+for k = 0, 4 do
+  local a = 2*math.pi*k/5
+  sc:mass{m=1, at=Z(2*math.cos(a), 2*math.sin(a))}
+end
+g:Dpolyline(sc:fieldlines{lines=6}, false, 'gray')
+sc:Draw(g, {equipotentials={values={-1.5,-2,-2.5,-3,-4},
+            style='blue'}})
+g:Show()
+\end{luadraw}
+\end{center}
+\else
+\de{\emph{(Die luadraw-Beispiele erscheinen nur, wenn die Dokumentation mit
+LuaLaTeX übersetzt wird.)}}
+\en{\emph{(The luadraw examples appear only when the documentation is
+compiled with LuaLaTeX.)}}
+\fi
+
+%======================================================================
+\section{\de{Übersetzen und Cache}\en{Compiling and cache}}\label{sec:cache}
+\begin{itemize}
+\item \de{\texttt{lualatex datei} rechnet direkt.}
+  \en{\texttt{lualatex file} computes directly.}
+\item \de{\texttt{pdflatex -shell-escape datei} ruft für jede Szene
+  \texttt{texlua} auf.}
+  \en{\texttt{pdflatex -shell-escape file} calls \texttt{texlua} for each
+  scene.}
+\item \de{Jede Szene schreibt \texttt{\meta{jobname}-fl\meta{n}.tex} (die
+  Ti\emph{k}Z-Daten) mit einer MD5-Prüfsumme der Eingaben. Nur geänderte Szenen
+  werden neu gerechnet; mit vorhandenem Cache läuft auch \texttt{pdflatex} ohne
+  \texttt{-shell-escape}.}
+  \en{Each scene writes \texttt{\meta{jobname}-fl\meta{n}.tex} (the Ti\emph{k}Z
+  data) with an MD5 checksum of the input. Only changed scenes are
+  recomputed; with the cache present, \texttt{pdflatex} also runs without
+  \texttt{-shell-escape}.}
+\item \de{Fehlen die Daten, zeichnet die Szene einen roten Hinweis.}
+  \en{If the data are missing, the scene draws a red note.}
+\end{itemize}
+
+\section{\de{Grenzen}\en{Limitations}}
+\begin{itemize}
+\item \de{In 2D liegen alle Quellen in der Ebene $z=0$. Die Achsen von Spulen und
+  Magneten liegen in der Ebene, Leiter stehen senkrecht darauf.}
+  \en{In 2D all sources lie in the plane $z=0$. The axes of coils and magnets
+  lie in the plane, wires stand perpendicular to it.}
+\item \de{Im räumlichen Schnitt mehrerer Spulen oder Magnete müssen Feldlinien nicht
+  geschlossen sein (der Schnitt eines räumlichen Feldes ist nicht quellenfrei).}
+  \en{In the plane section of several coils or magnets, field lines need not
+  be closed (the section of a spatial field is not source-free).}
+\item \de{Die Tiefensortierung in 3D arbeitet mit kurzen Linienstücken. An sehr
+  engen Durchdringungen können kleine Fehler sichtbar werden.}
+  \en{Depth sorting in 3D works with short line pieces. Very tight
+  interpenetrations may show small errors.}
+\item \de{Äquipotentialflächen in 3D werden als Linien in einer Ebene gezeigt.}
+  \en{Equipotential surfaces in 3D are shown as lines in a plane.}
+\item \de{Körper beliebiger Form (\texttt{matter}, \texttt{flow}) gibt es nur im ebenen
+  Problem; \cs{groundplane} lässt sich mit ihnen nicht kombinieren (stattdessen einen
+  breiten \cs{conductor} nehmen). Alle Körper einer Szene haben zusammen höchstens 900
+  Randelemente.}
+  \en{Bodies of arbitrary shape (\texttt{matter}, \texttt{flow}) exist only in the
+  planar problem; \cs{groundplane} cannot be combined with them (use a wide
+  \cs{conductor} instead). All bodies of a scene together have at most 900 boundary
+  elements.}
+\item \de{Ferromagnete sind linear, ohne Sättigung und Hysterese; Ströme und Magnete
+  dürfen nicht im Innern eines magnetisierbaren Körpers liegen.}
+  \en{Ferromagnets are linear, without saturation and hysteresis; currents and magnets
+  must not lie inside a magnetisable body.}
+\item \de{Strömungen sind reibungsfrei; Grenzschicht, Ablösung und Widerstand fehlen.}
+  \en{Flows are frictionless; boundary layer, separation and drag are missing.}
+\item \de{In 2D bleiben Teilchenbahnen in der Ebene: Kraftanteile senkrecht zur
+  Ebene werden weggelassen.}
+  \en{In 2D particle trajectories stay in the plane: force components
+  perpendicular to the plane are dropped.}
+\end{itemize}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das
+ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil,
+\texttt{.append style} ergänzt ihn. Die Probe zeigt den Stil an einem einfachen
+Stück; ein Strich steht dort, wo ein Stil allein nichts zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the
+whole document or until the end of the group: \texttt{.style} replaces a style,
+\texttt{.append style} adds to it. The sample shows the style on a simple piece; a
+dash marks styles that draw nothing on their own.}
+\begin{hhgymStyles}
+\hhgymStyle{line}{fl field line}{draw, line width=0.6pt, line join=round, line cap=round}{\de{Feldlinien}\en{field lines}}
+\hhgymStyle{line}{fl arrow}{-\{Stealth[length=5pt, width=3.6pt, inset=1.2pt]\}}{\de{Pfeile auf den Feldlinien}\en{arrows on field lines}}
+\hhgymStyle{line}{fl equipotential}{draw, line width=0.5pt, blue!70!black, line join=round}{\de{Äquipotentiallinien}\en{equipotential lines}}
+\hhgymStyle{line}{fl vector}{draw, line width=0.5pt, -\{Stealth[length=3pt, width=2.4pt]\}}{\de{Feldvektoren}\en{field vectors}}
+\hhgymStyle{ball}{fl positive charge}{ball color=red!85!black}{\de{positive Ladungen}\en{positive charges}}
+\hhgymStyle{ball}{fl negative charge}{ball color=blue!85!black}{\de{negative Ladungen}\en{negative charges}}
+\hhgymStyle{ball}{fl neutral charge}{ball color=gray}{\de{ungeladene Kugeln}\en{neutral spheres}}
+\hhgymStyle{ball}{fl mass}{ball color=brown!60!black}{\de{Massen}\en{masses}}
+\hhgymStyle{darktext}{fl sign}{text=white, font=\textbackslash bfseries\textbackslash footnotesize, inner sep=0pt}{\de{Vorzeichen in den Ladungen}\en{signs inside the charges}}
+\hhgymStyle{darktext}{fl label}{text=white, font=\textbackslash footnotesize, inner sep=0pt}{\de{Beschriftung in den Körpern}\en{labels inside the bodies}}
+\hhgymStyle{area}{fl wire}{draw=black, fill=white, line width=0.6pt}{\de{Leiter im Querschnitt}\en{wire cross-sections}}
+\hhgymStyle{line}{fl wire mark}{black}{\de{Punkt oder Kreuz im Leiter}\en{dot or cross in the wire}}
+\hhgymStyle{line}{fl wire 3d}{draw=orange!80!black, line width=1.6pt, line cap=round}{\de{Leiter im Raum}\en{wires in space}}
+\hhgymStyle{area}{fl coil}{draw=red!75!black, fill=white, line width=0.5pt}{\de{Windungen im Querschnitt}\en{coil turns in cross-section}}
+\hhgymStyle{line}{fl coil mark}{red!75!black}{\de{Punkt oder Kreuz in der Windung}\en{dot or cross in the turn}}
+\hhgymStyle{line}{fl coil body}{draw=gray, dashed, line width=0.4pt}{\de{Umriss der Spule}\en{outline of the coil}}
+\hhgymStyle{line}{fl coil 3d}{draw=red!75!black, line width=1.2pt, line cap=round}{\de{Spulen im Raum}\en{coils in space}}
+\hhgymStyle{line}{fl current}{-\{Stealth[length=6pt, width=5pt]\}}{\de{Pfeil der Stromrichtung}\en{arrow of the current direction}}
+\hhgymStyle{area}{fl magnet north}{fill=red!75!black, draw=black, line width=0.4pt, line join=round}{\de{Nordpol}\en{north pole}}
+\hhgymStyle{area}{fl magnet south}{fill=green!45!black, draw=black, line width=0.4pt, line join=round}{\de{Südpol}\en{south pole}}
+\hhgymStyle{darktext}{fl pole label}{text=white, font=\textbackslash bfseries\textbackslash sffamily\textbackslash small}{\de{Buchstaben der Pole}\en{letters of the poles}}
+\hhgymStyle{line}{fl axis}{-\textgreater{}, line width=0.5pt}{\de{Achsen}\en{axes}}
+\hhgymStyle{line}{fl box}{draw=gray, line width=0.3pt}{\de{Rahmen der Szene}\en{frame of the scene}}
+\hhgymStyle{area}{fl positive rod}{fill=red!80!black, draw=black, line width=0.3pt}{\de{positiver Stab}\en{positive rod}}
+\hhgymStyle{area}{fl negative rod}{fill=blue!80!black, draw=black, line width=0.3pt}{\de{negativer Stab}\en{negative rod}}
+\hhgymStyle{area}{fl neutral rod}{fill=gray, draw=black, line width=0.3pt}{\de{ungeladener Stab}\en{neutral rod}}
+\hhgymStyle{line}{fl positive rod 3d}{draw=red!80!black, line width=2.4pt, line cap=round}{\de{positiver Stab im Raum}\en{positive rod in space}}
+\hhgymStyle{line}{fl negative rod 3d}{draw=blue!80!black, line width=2.4pt, line cap=round}{\de{negativer Stab im Raum}\en{negative rod in space}}
+\hhgymStyle{line}{fl neutral rod 3d}{draw=gray, line width=2.4pt, line cap=round}{\de{ungeladener Stab im Raum}\en{neutral rod in space}}
+\hhgymStyle{area}{fl positive plate}{fill=red!80!black, draw=black, line width=0.3pt}{\de{positive Platte}\en{positive plate}}
+\hhgymStyle{area}{fl negative plate}{fill=blue!80!black, draw=black, line width=0.3pt}{\de{negative Platte}\en{negative plate}}
+\hhgymStyle{area}{fl neutral plate}{fill=gray, draw=black, line width=0.3pt}{\de{ungeladene Platte}\en{neutral plate}}
+\hhgymStyle{area}{fl positive plate 3d}{fill=red!70, fill opacity=0.6, draw=red!50!black, line width=0.4pt}{\de{positive Platte im Raum}\en{positive plate in space}}
+\hhgymStyle{area}{fl negative plate 3d}{fill=blue!70, fill opacity=0.6, draw=blue!50!black, line width=0.4pt}{\de{negative Platte im Raum}\en{negative plate in space}}
+\hhgymStyle{area}{fl neutral plate 3d}{fill=gray!60, fill opacity=0.6, draw=black, line width=0.4pt}{\de{ungeladene Platte im Raum}\en{neutral plate in space}}
+\hhgymStyle{line}{fl positive ring 3d}{draw=red!80!black, line width=2pt}{\de{positiver Ring im Raum}\en{positive ring in space}}
+\hhgymStyle{line}{fl negative ring 3d}{draw=blue!80!black, line width=2pt}{\de{negativer Ring im Raum}\en{negative ring in space}}
+\hhgymStyle{line}{fl neutral ring 3d}{draw=gray, line width=2pt}{\de{ungeladener Ring im Raum}\en{neutral ring in space}}
+\hhgymStyle{none}{fl hollow}{\de{leer}\en{empty}}{\de{Zusatz für Hohlkugeln}\en{addition for hollow spheres}}
+\hhgymStyle{ball}{fl earth}{ball color=blue!55!cyan}{\de{Erde}\en{Earth}}
+\hhgymStyle{ball}{fl moon}{ball color=gray!35}{\de{Mond}\en{Moon}}
+\hhgymStyle{fdot}{fl field mark}{draw=gray!70, fill=white, line width=0.4pt}{\de{Zeichen für ein Feld senkrecht zum Bild}\en{marks of a field perpendicular to the page}}
+\hhgymStyle{line}{fl field mark sym}{gray!70}{\de{Punkt oder Kreuz darin}\en{dot or cross inside}}
+\hhgymStyle{area}{fl conductor}{fill=gray!25, draw=none}{\de{leitende Körper}\en{conducting bodies}}
+\hhgymStyle{line}{fl conductor edge}{draw=gray!50!black, line width=1.2pt}{\de{Rand des Leiters}\en{edge of the conductor}}
+\hhgymStyle{area}{fl conductor 3d}{fill=gray!40, fill opacity=0.7, draw=gray!50!black}{\de{leitende Platte im Raum}\en{conducting plate in space}}
+\hhgymStyle{ball}{fl conductor sphere}{ball color=gray!35}{\de{leitende Kugel}\en{conducting sphere}}
+\hhgymStyle{text}{fl induced positive}{text=red!80!black, font=\textbackslash scriptsize\textbackslash bfseries, inner sep=0pt}{\de{positive Influenzladung}\en{positive induced charge}}
+\hhgymStyle{text}{fl induced negative}{text=blue!80!black, font=\textbackslash scriptsize\textbackslash bfseries, inner sep=0pt}{\de{negative Influenzladung}\en{negative induced charge}}
+\hhgymStyle{line}{fl trajectory}{draw, line width=0.9pt, orange!85!black, line join=round}{\de{Teilchenbahnen}\en{particle trajectories}}
+\hhgymStyle{fdot}{fl start mark}{fill=black}{\de{Startpunkt der Bahn}\en{start of the trajectory}}
+\hhgymStyle{none}{fl particle}{\de{leer}\en{empty}}{\de{Teilchen}\en{particle}}
+\hhgymStyle{none}{fl map}{\de{leer}\en{empty}}{\de{Farbbild des Potentials}\en{colour map of the potential}}
+\hhgymStyle{line}{fl surface}{draw=black!40, line width=0.15pt, line join=round}{\de{Potentialgebirge}\en{potential landscape}}
+\hhgymStyle{line}{fl hertz}{draw, line width=0.5pt, red!70!black, line join=round}{\de{elektrische Feldlinien des Dipols}\en{electric field lines of the dipole}}
+\hhgymStyle{line}{fl hertz B}{draw, line width=0.6pt, blue!75!black, line join=round}{\de{magnetische Feldlinien des Dipols}\en{magnetic field lines of the dipole}}
+\hhgymStyle{line}{fl dipole}{draw, line width=1.5pt, gray!40!black}{\de{schwingender Dipol}\en{oscillating dipole}}
+\hhgymStyle{none}{fl wave}{\de{leer}\en{empty}}{\de{Grundstil der Welle}\en{base style of the wave}}
+\hhgymStyle{line}{fl wave axis}{draw, line width=0.5pt, -\textgreater{}}{\de{Ausbreitungsachse der Welle}\en{axis of propagation}}
+\hhgymStyle{line}{fl wave E}{draw, line width=0.9pt, red!80!black}{\de{elektrisches Feld der Welle}\en{electric field of the wave}}
+\hhgymStyle{line}{fl wave B}{draw, line width=0.9pt, blue!80!black}{\de{magnetisches Feld der Welle}\en{magnetic field of the wave}}
+\hhgymStyle{line}{fl wave vector}{line width=0.5pt, -\{Stealth[length=3pt, width=2.4pt]\}}{\de{Feldpfeile der Welle}\en{field arrows of the wave}}
+\hhgymStyle{line}{fl probe}{draw, line width=0.9pt, -\{Stealth[length=5pt, width=4pt]\}, green!40!black}{\de{Pfeil der Feldstärke}\en{arrow of the field strength}}
+\hhgymStyle{fdot}{fl probe point}{fill=black}{\de{Messpunkt}\en{probe point}}
+\hhgymStyle{text}{fl probe label}{font=\textbackslash footnotesize, inner sep=2pt, green!30!black}{\de{Wert am Messpunkt}\en{value at the probe point}}
+\hhgymStyle{area}{fl balance field}{fill=gray!12, draw=gray, dashed}{\de{Feld der Stromwaage}\en{field of the current balance}}
+\hhgymStyle{line}{fl balance wire}{draw, line width=1.4pt, orange!80!black}{\de{Leiter der Stromwaage}\en{wire of the current balance}}
+\hhgymStyle{line}{fl balance force}{draw, line width=1.2pt, -\{Stealth[length=6pt, width=5pt]\}, green!40!black}{\de{Kraftpfeil der Stromwaage}\en{force arrow of the current balance}}
+\hhgymStyle{text}{fl balance label}{font=\textbackslash small}{\de{Beschriftung der Stromwaage}\en{labels of the current balance}}
+\hhgymStyle{area}{fl field region}{fill=gray!10, draw=gray, densely dashed, line width=0.5pt}{\de{begrenzter Feldbereich}\en{bounded field region}}
+\hhgymStyle{area}{fl electric region}{fill=orange!7}{\de{Bereich mit elektrischem Feld}\en{region with an electric field}}
+\hhgymStyle{line}{fl region line}{draw=gray!80, line width=0.4pt, -\{Stealth[length=4pt, width=3pt]\}}{\de{Feldpfeile im Bereich}\en{field arrows in the region}}
+\hhgymStyle{ball}{fl unknown charge}{ball color=gray!60}{\de{unbekannte Ladung}\en{unknown charge}}
+\hhgymStyle{area}{fl unknown magnet}{fill=gray!55, draw=black, line width=0.4pt, line join=round}{\de{unbekannter Magnet}\en{unknown magnet}}
+\hhgymStyle{text}{fl body label}{font=\textbackslash small}{\de{Namen neben den Körpern}\en{names next to the bodies}}
+\end{hhgymStyles}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \tikzset{fl positive charge/.append style={ball color=orange},
+    fl negative charge/.append style={ball color=teal},
+    fl field line/.append style={line width=0.8pt},
+    fl arrow/.append style={red}}
+  \begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.7]
+    \charge(-1.2,0) \charge[q=-1](1.2,0)
+    \fieldlines[lines=10]
+  \end{fieldscene}
+\end{tikzpicture}
+\end{tkzexample}

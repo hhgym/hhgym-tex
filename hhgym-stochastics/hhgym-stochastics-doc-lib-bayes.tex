@@ -1,0 +1,171 @@
+% hhgym-stochastics, Bibliothek / library bayes
+\hhgymLibrarySection{bayes}{\de{Vermutungen Schritt für Schritt ändern}\en{updating beliefs step by step}}\label{sec:bayes}
+\begin{tkzltxexample}[]
+\usepackage[bayes]{hhgym-stochastics}
+\end{tkzltxexample}
+\de{Ist die Münze gezinkt? Ist die Person nach dem zweiten positiven Test wirklich krank? Man beginnt mit
+Wahrscheinlichkeiten für alle Vermutungen und rechnet sie nach jeder Beobachtung mit dem Satz von Bayes um. Das
+Ergebnis eines Schritts ist der Anfang des nächsten.}
+\en{Is the coin loaded? Is the person really sick after the second positive test? One starts with probabilities for all
+hypotheses and updates them after every observation by Bayes' theorem. The result of one step is the beginning of the
+next one.}
+
+\subsection{\de{Vermutungen und Beobachtungen angeben}\en{Giving hypotheses and observations}}
+\begin{NewMacroBox}{stochBelief}{\marg{\de{Name}\en{name}}\marg{\de{Angaben}\en{data}}}
+\de{Speichert Vermutungen, Anfangswahrscheinlichkeiten und Beobachtungen. Alle weiteren Befehle benutzen die letzte
+Angabe oder die mit \texttt{belief} gewählte. \texttt{data} und \texttt{prior} kann man dort ändern.}
+\en{Stores hypotheses, initial probabilities and observations. All other commands use the last data or the one chosen by
+\texttt{belief}. \texttt{data} and \texttt{prior} can be changed there.}
+\begin{hhgymTable}
+\OptHead
+\TOline{hypotheses}{$H_1$, \dots}{\de{Namen der Vermutungen}\en{names of the hypotheses}}
+\TOline{prior}{\de{gleich}\en{equal}}{\de{Wahrscheinlichkeiten am Anfang; andere Summen als 1 gelten als Gewichte}\en{initial probabilities; sums other than 1 are taken as weights}}
+\TOline{data}{---}{\de{Beobachtungen der Reihe nach}\en{observations in order}, \texttt{\{K*3,Z\}}}
+\TOline{p, outcomes}{---, 1, 0}{\de{Trefferwahrscheinlichkeit je Vermutung und Namen für Treffer und Niete}\en{probability of success for every hypothesis and names of success and failure}}
+\TOline{likelihood}{---}{\de{Wahrscheinlichkeiten aller Beobachtungen je Vermutung}\en{probabilities of all observations for every hypothesis}, \texttt{\{\{r=3/4,b\},\{r=1/2,b\}\}}}
+\TOline{test}{---}{\de{Diagnosetest mit den Beobachtungen \texttt{+} und \texttt{-}}\en{diagnostic test with the observations \texttt{+} and \texttt{-}}, \texttt{\{prevalence=0.01, sensitivity=.., specificity=..\}}}
+\TOline{models}{---}{\de{eine Verteilung je Vermutung}\en{one distribution for every hypothesis}, \texttt{\{\{poisson=2\},\{poisson=4\}\}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochBelief{M}{hypotheses={fair,gezinkt}, prior={0.9,0.1},
+  p={0.5,0.8}, outcomes={K,Z}, data={K*4,Z,K}}
+\stochBelief{T}{test={prevalence=0.01, sensitivity=0.95,
+  specificity=0.9}, data={+,+,+}}
+\stochBeliefPlot[belief=M, width=7cm, height=4.5cm]
+\end{tkzexample}
+
+\subsection{\de{Tabellen}\en{Tables}}
+\begin{NewMacroBox}{stochBeliefTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeigt die Wahrscheinlichkeiten nach jeder Beobachtung, mit \texttt{show=step} die Rechnung eines einzelnen Schritts.}
+\en{Shows the probabilities after every observation, with \texttt{show=step} the calculation of a single step.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{steps}{\texttt{step}: \de{ein Schritt mit Produkten und Summe}\en{one step with products and total}}
+\TOline{step}{\de{letzter}\en{last}}{\de{welcher Schritt}\en{which step}}
+\TOline{mark}{false}{\de{wahrscheinlichste Vermutung färben}\en{colour the most probable hypothesis}}
+\TOline{gaps}{---}{\de{Lücken wie bei anderen Tabellen}\en{gaps as in other tables}}
+\TOline{labels}{---}{\de{andere Namen}\en{other names}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochBeliefTable[belief=M, mark] \quad
+\stochBeliefTable[belief=M, show=step, step=1]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochBeliefTable[belief=T, format=percent, gaps=2] \quad
+\stochBeliefTable[likelihood={{r=3/4,b},{r=1/2,b},{r=1/4,b}},
+  data={r,r,b}]
+\end{tkzexample}
+
+\subsection{\de{Bilder}\en{Pictures}}
+\begin{NewMacroBox}{stochBeliefPlot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeigt, wie sich die Wahrscheinlichkeiten ändern. Andere Optionen gehen an die \textsf{pgfplots}-Achse.}
+\en{Shows how the probabilities change. Other options are passed on to the \textsf{pgfplots} axis.}
+\begin{hhgymTable}
+\OptHead
+\TOline{style}{auto}{\texttt{bars} \de{(bis 12 Schritte)}\en{(up to 12 steps)}, \texttt{lines}}
+\TOline{numbers}{auto}{\de{Werte in den Säulen}\en{values inside the bars}}
+\TOline{legend, colors}{---}{\de{Legende und Farben}\en{legend and colours}}
+\TOline{steps}{\de{Anfang, Ende}\en{start, end}}{\de{gezeigte Schritte bei Dichten}\en{steps shown for densities}, \texttt{\{0,5,20\}}}
+\TOline{level}{---}{\de{Bereich mit dieser Wahrscheinlichkeit färben (Dichten)}\en{colour the interval with this probability (densities)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochBeliefPlot[p={0.1,0.3,0.5,0.7,0.9}, style=lines,
+  data={1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1}, width=8cm, height=4.5cm]
+\end{tkzexample}
+
+\subsection{\de{Unbekannter Wert mit einer Dichte}\en{Unknown value with a density}}
+\de{Kommt jeder Wert infrage, beschreibt eine Dichte das Vorwissen. Das Paket kennt drei Fälle, in denen die Form der
+Verteilung erhalten bleibt:}
+\en{If every value is possible, a density describes the previous knowledge. The package knows three cases in which the
+form of the distribution is preserved:}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}lll@{}}
+\toprule
+\normalfont\de{Angabe}\en{data} & \de{gesucht}\en{unknown} & \de{Beobachtungen}\en{observations}\\
+\midrule
+beta=\{a=2,b=2\} & \de{Trefferwahrscheinlichkeit $p$}\en{probability of success $p$} & \de{1 und 0}\en{1 and 0}\\
+gamma=\{shape=2,rate=1\} & \de{Mittelwert $\lambda$ der Poisson-Verteilung}\en{mean $\lambda$ of the Poisson distribution} & \de{Anzahlen}\en{counts}\\
+normal=\{mu=100,sigma=10\}, s=5 & \de{Erwartungswert $\mu$}\en{expected value $\mu$} & \de{Messwerte}\en{measurements}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{\texttt{s} ist die Standardabweichung einer Messung. Statt \texttt{data} genügen auch \texttt{n} und \texttt{successes} (bei \texttt{beta}) oder \texttt{n} und \texttt{sum}.}
+\en{\texttt{s} is the standard deviation of one measurement. Instead of \texttt{data}, \texttt{n} and \texttt{successes} (for \texttt{beta}) or \texttt{n} and \texttt{sum} are sufficient.}
+\begin{tkzexample}[]
+\stochBelief{q}{beta={a=2,b=2}, data={1,0,1,1,0,1,1,1,0,1}}
+\stochBeliefPlot[steps={0,2,5,10}, level=0.95,
+  width=8cm, height=4.5cm]
+\end{tkzexample}
+
+\subsection{\de{Werte und Rechnungen}\en{Values and calculations}}
+\begin{NewMacroBox}{stochBeliefValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt einen Wert; \texttt{step} wählt den Schritt (sonst der letzte).}
+\en{Writes a value; \texttt{step} chooses the step (otherwise the last one).}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}l>{\raggedright\arraybackslash}p{9cm}@{}}
+\toprule
+posterior H{\normalfont, }prior H & \de{Wahrscheinlichkeit der Vermutung nach und vor der Beobachtung}\en{probability of the hypothesis after and before the observation}\\
+evidence & \de{Wahrscheinlichkeit der Beobachtung}\en{probability of the observation}\\
+predict x & \de{Wahrscheinlichkeit, als Nächstes \texttt{x} zu beobachten}\en{probability of observing \texttt{x} next}\\
+odds H1:H2 & \de{Verhältnis zweier Vermutungen}\en{ratio of two hypotheses}\\
+factor H1:H2 & \de{Bayes-Faktor: wie stark die Daten dieses Verhältnis ändern}\en{Bayes factor: how much the data change this ratio}\\
+best{\normalfont, }n & \de{wahrscheinlichste Vermutung, Zahl der Beobachtungen}\en{most probable hypothesis, number of observations}\\
+\midrule
+mean{\normalfont, }sd{\normalfont, }mode & \de{Kenngrößen der Dichte}\en{measures of the density}\\
+interval & \de{Bereich mit der Wahrscheinlichkeit \texttt{level} (0,95)}\en{interval with probability \texttt{level} (0.95)}\\
+P(p>0.5) & \de{Wahrscheinlichkeit eines Bereichs}\en{probability of a range}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochBeliefValue[belief=M]{best}: \quad
+$\stochBeliefValue[belief=M]{posterior fair}$; \quad
+$p\in\stochBeliefValue[belief=q]{interval}$
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochBeliefFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt die Rechnung mit denselben Größen. Bei Dichten zeigt \texttt{posterior} die neuen Parameter.
+\cs{stochStoreBelief}\oarg{Optionen}\marg{Makro}\marg{Größe} speichert den Wert als Dezimalzahl.}
+\en{Writes the calculation for the same quantities. For densities, \texttt{posterior} shows the new parameters.
+\cs{stochStoreBelief}\oarg{options}\marg{macro}\marg{quantity} stores the value as a decimal number.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+$\displaystyle\stochBeliefFormula[belief=T, format=percent,
+  step=1]{posterior K}$
+
+$\displaystyle\stochBeliefFormula[belief=T, format=percent,
+  step=2]{posterior K}$
+
+$\displaystyle\stochBeliefFormula[belief=M, step=2]{factor gezinkt:fair}$,
+\quad $\stochBeliefFormula[belief=q]{posterior}$,
+\quad $\displaystyle\stochBeliefFormula[belief=q]{mean}$
+\end{tkzltxexample}
+{\setlength\parindent{0pt}\setlength\parskip{6pt}%
+$\displaystyle\stochBeliefFormula[belief=T, format=percent,
+  step=1]{posterior K}$
+
+$\displaystyle\stochBeliefFormula[belief=T, format=percent,
+  step=2]{posterior K}$
+
+$\displaystyle\stochBeliefFormula[belief=M, step=2]{factor gezinkt:fair}$,
+\quad $\stochBeliefFormula[belief=q]{posterior}$,
+\quad $\displaystyle\stochBeliefFormula[belief=q]{mean}$
+\par}
+
+% Abschnitte zu den Bibliotheken fit, compare und time, eingelesen von hhgym-stochastics-doc-body.tex
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{text}{stoch bar number}{inner sep=0pt, font=\textbackslash scriptsize}{\de{Zahlen in den Balken}\en{numbers in the bars}}
+\hhgymStyle{line}{stoch course}{line width=0.8pt, mark=*, mark size=1.4pt}{\de{Verlauf der Wahrscheinlichkeiten}\en{course of the probabilities}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{stoch course/.append style={draw=red, very thick}}
+\stochBeliefPlot[p={0.1,0.3,0.5,0.7,0.9}, style=lines,
+  data={1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1}, width=8cm, height=4.5cm]}
+\end{tkzexample}

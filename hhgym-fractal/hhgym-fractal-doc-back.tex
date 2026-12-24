@@ -1,0 +1,234 @@
+% hhgym-fractal: Hintergrund / background
+\section{\de{Mathematischer Hintergrund}\en{Mathematical background}}
+\subsection{\de{Selbstähnlichkeit und Dimension}\en{Self-similarity and dimension}}
+\de{Eine Menge heißt \emph{selbstähnlich}, wenn sie aus $N$ Kopien von sich
+selbst besteht, die jeweils um einen Faktor $r<1$ verkleinert sind. Bei
+einer Strecke ($N=2$, $r=\frac12$), einem Quadrat ($N=4$, $r=\frac12$) und
+einem Würfel ($N=8$, $r=\frac12$) gilt $N=(1/r)^D$ mit der gewohnten
+Dimension $D=1,2,3$. Für selbstähnliche Mengen definiert man daher die
+\emph{Ähnlichkeitsdimension}}
+\en{A set is called \emph{self-similar} if it consists of $N$ copies of itself,
+each scaled down by a factor $r<1$. For a segment ($N=2$, $r=\frac12$), a square
+($N=4$, $r=\frac12$) and a cube ($N=8$, $r=\frac12$) we have $N=(1/r)^D$ with
+the usual dimension $D=1,2,3$. For self-similar sets one therefore defines the
+\emph{similarity dimension}}
+\[ D=\frac{\log N}{\log(1/r)}. \]
+\de{Sind die Faktoren $r_1,\dots,r_N$ verschieden, ist $D$ die Lösung der
+Moran-Gleichung $\sum_i r_i^D=1$. Das Paket löst sie für jedes IFS
+(\cs{ifsfractal}, Wert \texttt{dimension}). Einige Werte:}
+\en{If the factors $r_1,\dots,r_N$ differ, $D$ is the solution of Moran's
+equation $\sum_i r_i^D=1$. The package solves it for every IFS
+(\cs{ifsfractal}, value \texttt{dimension}). Some values:}
+\begin{center}\small
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+\de{Menge}\en{set} & $N$ & $r$ & $D$ & \\
+\midrule
+\de{Cantor-Menge}\en{Cantor set} & 2 & $1/3$ & $\log2/\log3\approx\pgfmathprintnumber{0.631}$ & \cs{cantorset}\\
+\de{Koch-Kurve}\en{Koch curve} & 4 & $1/3$ & $\log4/\log3\approx\pgfmathprintnumber{1.262}$ & \cs{kochcurve}\\
+\de{Sierpinski-Dreieck}\en{Sierpinski triangle} & 3 & $1/2$ & $\log3/\log2\approx\pgfmathprintnumber{1.585}$ & \cs{sierpinskitriangle}\\
+\de{Sierpinski-Teppich}\en{Sierpinski carpet} & 8 & $1/3$ & $\log8/\log3\approx\pgfmathprintnumber{1.893}$ & \cs{sierpinskicarpet}\\
+\de{Vicsek-Fraktal}\en{Vicsek fractal} & 5 & $1/3$ & $\log5/\log3\approx\pgfmathprintnumber{1.465}$ & \texttt{mask=101010101}\\
+\de{Drachenkurve (Rand: 1,524)}\en{dragon curve (boundary: 1.524)} & 2 & $1/\sqrt2$ & 2 & \texttt{preset=dragon}\\
+\de{Apollonisches Netz}\en{Apollonian gasket} & --- & --- & $\approx\pgfmathprintnumber{1.3057}$ & \cs{apolloniangasket}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Bei der Koch-Schneeflocke wächst der Umfang in jeder Stufe um den Faktor
+$\frac43$ über alle Grenzen, die Fläche strebt dagegen gegen $\frac85$ der
+Fläche des Startdreiecks.}
+\en{For the Koch snowflake the perimeter grows by the factor $\frac43$ in each
+level beyond all bounds, while the area tends to $\frac85$ of the area of the
+start triangle.}
+
+\subsection{\de{Iterierte Funktionensysteme}\en{Iterated function systems}}
+\de{Ein IFS besteht aus kontrahierenden Abbildungen $w_1,\dots,w_N$ der Ebene.
+Der Hutchinson-Operator $W(A)=w_1(A)\cup\dots\cup w_N(A)$ ist auf den
+kompakten Mengen (mit dem Hausdorff-Abstand) selbst kontrahierend; nach dem
+Banachschen Fixpunktsatz hat er genau einen Fixpunkt $F=W(F)$, den
+\emph{Attraktor}, und $W^n(A)\to F$ für jede Startmenge $A$. Das ist die
+„Kopiermaschine“ (\texttt{mode=copies}). Beim \emph{Chaosspiel}
+(\texttt{mode=dots}) wählt man stattdessen in jedem Schritt zufällig eine
+Abbildung $w_i$ (mit Wahrscheinlichkeit $p_i$) und wendet sie auf den
+aktuellen Punkt an; die Punktfolge füllt den Attraktor dicht aus. Die
+Wahrscheinlichkeiten beeinflussen nur die Verteilung der Punkte, nicht
+die Menge. Ohne Angabe wählt das Paket $p_i\sim|\det w_i|$.}
+\en{An IFS consists of contracting maps $w_1,\dots,w_N$ of the plane. The
+Hutchinson operator $W(A)=w_1(A)\cup\dots\cup w_N(A)$ is itself contracting on
+the compact sets (with the Hausdorff distance); by Banach's fixed point theorem it
+has exactly one fixed point $F=W(F)$, the \emph{attractor}, and $W^n(A)\to F$ for
+every start set $A$. This is the “copy machine” (\texttt{mode=copies}). In the
+\emph{chaos game} (\texttt{mode=dots}) one instead chooses a map $w_i$ at random
+in every step (with probability $p_i$) and applies it to the current point; the
+sequence of points fills the attractor densely. The probabilities only influence
+the distribution of the points, not the set. If they are not given, the package
+chooses $p_i\sim|\det w_i|$.}
+
+\subsection{\de{Mandelbrot- und Julia-Mengen}\en{Mandelbrot and Julia sets}}
+\de{Für $f_c(z)=z^2+c$ ist die gefüllte Julia-Menge $K_c$ die Menge der
+Startwerte $z_0$ mit beschränkter Bahn $z_{n+1}=f_c(z_n)$, die
+Mandelbrot-Menge $M$ die Menge der $c$, für die die Bahn von $z_0=0$
+beschränkt bleibt. Ist einmal $|z_n|>2$ (und $|z_n|\ge|c|$), so wächst die
+Bahn über alle Grenzen, denn $|z_{n+1}|\ge|z_n|^2-|c|\ge|z_n|(|z_n|-1)$.
+Daher genügt ein Fluchtradius $R\ge2$. $K_c$ ist genau dann zusammenhängend,
+wenn $c\in M$ (Satz von Fatou und Julia); sonst zerfällt sie in Staub.
+Die Hauptkardioide von $M$ enthält die $c$ mit anziehendem Fixpunkt, der
+große Kreis links ($|c+1|<\frac14$) die mit anziehendem 2-Zyklus; das
+Programm überspringt diese Bereiche.}
+\en{For $f_c(z)=z^2+c$ the filled Julia set $K_c$ is the set of start values $z_0$
+with bounded orbit $z_{n+1}=f_c(z_n)$, the Mandelbrot set $M$ is the set of $c$
+for which the orbit of $z_0=0$ stays bounded. Once $|z_n|>2$ (and $|z_n|\ge|c|$),
+the orbit grows beyond all bounds, since
+$|z_{n+1}|\ge|z_n|^2-|c|\ge|z_n|(|z_n|-1)$. Hence an escape radius $R\ge2$ is
+enough. $K_c$ is connected if and only if $c\in M$ (theorem of Fatou and Julia);
+otherwise it is dust. The main cardioid of $M$ contains the $c$ with an
+attracting fixed point, the big disc on the left ($|c+1|<\frac14$) those with an
+attracting 2-cycle; the program skips these regions.}
+
+\de{Die \emph{glatte Färbung} ersetzt die Schrittzahl $n$ beim Verlassen
+des Kreises mit Radius $R$ durch}
+\en{The \emph{smooth colouring} replaces the step count $n$ at leaving the circle
+of radius $R$ by}
+\[ \mu = n+1-\log_d\frac{\log|z_n|}{\log R}, \]
+\de{was Farbsprünge vermeidet; deshalb ist der Fluchtradius standardmäßig 100.
+Die Menge selbst wird mit \texttt{inside color} gefüllt.}
+\en{which avoids colour steps; this is why the escape radius is 100 by default.
+The set itself is filled with \texttt{inside color}.}
+
+\subsection{\de{Die logistische Abbildung}\en{The logistic map}}
+\de{$x_{n+1}=r\,x_n(1-x_n)$ beschreibt begrenztes Wachstum in diskreten
+Schritten. Für $1<r<3$ strebt $x_n$ gegen den Fixpunkt $1-\frac1r$, bei
+$r=3$ wird er instabil und es entsteht ein 2-Zyklus, bei
+$r=1+\sqrt6\approx3{,}449$ ein 4-Zyklus usw. Die Abstände dieser
+Periodenverdopplungen schrumpfen mit dem Faktor der Feigenbaum-Konstante
+$\delta\approx4{,}6692$; ab $r_\infty\approx3{,}5699$ ist das Verhalten
+(meist) chaotisch, durchsetzt von periodischen Fenstern (z.\,B. dem
+3-Fenster bei $r=1+\sqrt8\approx3{,}828$). Das Spinnwebdiagramm zeigt die
+Iteration grafisch: senkrecht zum Graphen, waagrecht zur Winkelhalbierenden.}
+\en{$x_{n+1}=r\,x_n(1-x_n)$ describes bounded growth in discrete steps. For
+$1<r<3$, $x_n$ tends to the fixed point $1-\frac1r$; at $r=3$ it becomes unstable
+and a 2-cycle appears, at $r=1+\sqrt6\approx3.449$ a 4-cycle, and so on. The
+distances of these period doublings shrink by the Feigenbaum constant
+$\delta\approx4.6692$; beyond $r_\infty\approx3.5699$ the behaviour is (mostly)
+chaotic, interspersed with periodic windows (e.\,g. the 3-window at
+$r=1+\sqrt8\approx3.828$). The cobweb diagram shows the iteration graphically:
+vertically to the graph, horizontally to the diagonal.}
+
+\subsection{\de{Lindenmayer-Systeme}\en{Lindenmayer systems}}
+\de{Aristid Lindenmayer beschrieb 1968 das Wachstum von Algen mit
+Ersetzungsregeln, die in jedem Schritt \emph{gleichzeitig} auf alle Zeichen
+angewandt werden. Zusammen mit der Schildkrötengrafik entstehen daraus
+Kurven, deren Länge mit jeder Stufe um einen festen Faktor wächst, während
+die Ausdehnung beschränkt bleibt. Raumfüllende Kurven wie die von Hilbert
+und Peano laufen durch jeden Punkt eines Quadrats (Dimension 2).}
+\en{In 1968 Aristid Lindenmayer described the growth of algae with rewriting rules
+applied to all symbols \emph{simultaneously} in each step. Together with turtle
+graphics they produce curves whose length grows by a fixed factor in each level
+while their extent stays bounded. Space-filling curves such as Hilbert's and
+Peano's pass through every point of a square (dimension 2).}
+
+\subsection{\de{Apollonisches Netz}\en{Apollonian gasket}}
+\de{Für vier sich paarweise berührende Kreise mit Krümmungen $k_i=\pm1/r_i$
+(negativ für einen umschließenden Kreis) gilt der Satz von Descartes}
+\en{For four mutually tangent circles with curvatures $k_i=\pm1/r_i$ (negative for
+an enclosing circle), Descartes' theorem states}
+\[ (k_1+k_2+k_3+k_4)^2=2\,(k_1^2+k_2^2+k_3^2+k_4^2), \]
+\de{und entsprechend für die mit den Krümmungen gewichteten Mittelpunkte
+$k_iz_i$ als komplexe Zahlen. Kennt man drei Kreise und einen vierten,
+so ist der zweite Kreis, der die drei berührt, $k_4'=2(k_1+k_2+k_3)-k_4$,
+$k_4'z_4'=2(k_1z_1+k_2z_2+k_3z_3)-k_4z_4$. So berechnet das Paket alle
+Kreise exakt ohne Gleichungslösen. Mit $k_1=k_2=2$ und dem Außenkreis
+$k=-1$ sind alle Krümmungen ganzzahlig.}
+\en{and likewise for the centres weighted by the curvatures, $k_iz_i$, as complex
+numbers. Knowing three circles and a fourth one, the second circle touching the
+three is $k_4'=2(k_1+k_2+k_3)-k_4$, $k_4'z_4'=2(k_1z_1+k_2z_2+k_3z_3)-k_4z_4$.
+This is how the package computes all circles exactly without solving equations.
+With $k_1=k_2=2$ and the outer circle $k=-1$ all curvatures are integers.}
+
+\subsection{\de{Goldener Winkel und Zufallsfraktale}\en{Golden angle and random fractals}}
+\de{Der goldene Winkel $\varphi=360^\circ\,(2-\Phi)\approx137{,}508^\circ$
+mit $\Phi=\frac{1+\sqrt5}2$ ist „möglichst irrational“; deshalb füllen die
+Punkte der Phyllotaxis die Scheibe gleichmäßig, und man sieht Spiralen,
+deren Anzahlen aufeinanderfolgende Fibonacci-Zahlen sind (z.\,B. 21 und 34).
+Schon kleine Abweichungen (137,3°) erzeugen sichtbare Speichen.}
+\en{The golden angle $\varphi=360^\circ\,(2-\Phi)\approx137.508^\circ$ with
+$\Phi=\frac{1+\sqrt5}2$ is “as irrational as possible”; therefore the points of the
+phyllotaxis fill the disc evenly, and one sees spirals whose numbers are
+consecutive Fibonacci numbers (e.\,g. 21 and 34). Small deviations (137.3°)
+already produce visible spokes.}
+
+\de{Bei der Mittelpunktverschiebung wird die Streuung in jeder Stufe mit
+$2^{-H}$ multipliziert. Das ergibt (näherungsweise) eine fraktionale
+Brownsche Bewegung mit Hurst-Exponent $H\in(0,1)$; ihr Graph hat die
+Dimension $2-H$, eine Landschaft die Dimension $3-H$. Mandelbrot hat mit
+solchen Modellen die Frage „Wie lang ist die Küste Britanniens?“ beantwortet.}
+\en{In midpoint displacement the spread is multiplied by $2^{-H}$ in every level.
+This gives (approximately) a fractional Brownian motion with Hurst exponent
+$H\in(0,1)$; its graph has dimension $2-H$, a landscape dimension $3-H$.
+Mandelbrot used such models to answer the question “How long is the coast of
+Britain?”.}
+
+\subsection{\de{Box-Dimension}\en{Box dimension}}
+\de{Für beliebige beschränkte Mengen zählt man die Kästchen $N(\varepsilon)$ eines
+Gitters der Weite $\varepsilon$, die die Menge treffen, und setzt}
+\en{For arbitrary bounded sets one counts the boxes $N(\varepsilon)$ of a grid of mesh
+$\varepsilon$ that meet the set and defines}
+\[ D=\lim_{\varepsilon\to0}\frac{\log N(\varepsilon)}{\log(1/\varepsilon)}. \]
+\de{In der Praxis trägt man $\log N$ gegen $\log(1/\varepsilon)$ auf; aus
+$N\approx C\,\varepsilon^{-D}$ wird eine Gerade mit der Steigung $D$. Bei
+selbstähnlichen Mengen ohne wesentliche Überlappung stimmt $D$ mit der
+Ähnlichkeitsdimension überein. Der Rand der Mandelbrot-Menge hat die Dimension 2
+(Shishikura 1998); gemessene Werte liegen deutlich darunter, weil die Verfeinerung
+sehr langsam sichtbar wird.}
+\en{In practice one plots $\log N$ against $\log(1/\varepsilon)$; $N\approx
+C\,\varepsilon^{-D}$ becomes a line of slope $D$. For self-similar sets without
+essential overlap $D$ agrees with the similarity dimension. The boundary of the
+Mandelbrot set has dimension 2 (Shishikura 1998); measured values are clearly smaller
+because the refinement becomes visible only very slowly.}
+
+\subsection{\de{Menger-Schwamm}\en{Menger sponge}}
+\de{In jeder Stufe bleiben 20 von 27 Teilwürfeln. Volumen und Oberfläche eines
+Schwamms der Kantenlänge 1 sind}
+\en{In every level 20 of 27 subcubes remain. Volume and surface of a sponge of edge
+length 1 are}
+\[ V_n=\left(\tfrac{20}{27}\right)^n\to0,\qquad
+   O_n=2\left(\tfrac{20}{9}\right)^n+4\left(\tfrac{8}{9}\right)^n\to\infty, \]
+\de{die Dimension ist $\log20/\log3\approx2{,}727$. Beim Sierpinski-Tetraeder
+dagegen bleibt die Oberfläche in jeder Stufe gleich, das Volumen halbiert sich, und
+die Dimension ist genau 2.}
+\en{the dimension is $\log20/\log3\approx2.727$. For the Sierpinski tetrahedron,
+however, the surface stays the same in every level, the volume is halved, and the
+dimension is exactly 2.}
+
+\subsection{\de{Lyapunov-Exponent}\en{Lyapunov exponent}}
+\de{Der Exponent misst, wie schnell sich benachbarte Bahnen entfernen:}
+\en{The exponent measures how fast neighbouring orbits separate:}
+\[ \lambda=\lim_{N\to\infty}\frac1N\sum_{n=1}^N\log\bigl|r_n(1-2x_n)\bigr|. \]
+\de{Für $\lambda<0$ laufen die Bahnen in einen Zyklus, für $\lambda>0$ ist die
+Folge chaotisch.}
+\en{For $\lambda<0$ the orbits run into a cycle, for $\lambda>0$ the sequence is
+chaotic.}
+
+\subsection{\de{Kreisspiegelungen und Kleinsche Gruppen}\en{Circle inversions and Kleinian groups}}
+\de{Die Spiegelung am Kreis mit Mitte $m$ und Radius $r$ ist
+$z\mapsto m+r^2/\overline{(z-m)}$; sie bildet Kreise auf Kreise (oder Geraden) ab.
+Zwei Spiegelungen hintereinander ergeben eine Möbius-Abbildung
+$z\mapsto\frac{az+b}{cz+d}$. Eine diskrete Gruppe solcher Abbildungen heißt
+Kleinsche Gruppe; die Häufungspunkte ihrer Bahnen bilden die \emph{Grenzmenge}.
+Bei \cs{kleinianlimitset} sind $t_a=\mathrm{Sp}\,a$ und $t_b=\mathrm{Sp}\,b$ gegeben,
+und $t_{ab}$ löst}
+\en{The inversion in the circle with centre $m$ and radius $r$ is
+$z\mapsto m+r^2/\overline{(z-m)}$; it maps circles to circles (or lines). Two
+inversions in succession give a Möbius map $z\mapsto\frac{az+b}{cz+d}$. A discrete
+group of such maps is called a Kleinian group; the accumulation points of its orbits
+form the \emph{limit set}. For \cs{kleinianlimitset}, $t_a=\mathrm{tr}\,a$ and
+$t_b=\mathrm{tr}\,b$ are given, and $t_{ab}$ solves}
+\[ t_{ab}^2-t_at_b\,t_{ab}+t_a^2+t_b^2=0; \]
+\de{das ist die Bedingung dafür, dass der Kommutator $aba^{-1}b^{-1}$ die Spur
+$-2$ hat, also genau einen Fixpunkt. Für $t_a=t_b=2$ entsteht das apollonische
+Netz, für $t_a=t_b=2\sqrt2$ ein Kreis. Nicht zu allen Spuren gehört eine diskrete
+Gruppe; dann läuft die Kurve wild durcheinander.}
+\en{this is the condition for the commutator $aba^{-1}b^{-1}$ to have trace $-2$, that
+is exactly one fixed point. For $t_a=t_b=2$ the result is the Apollonian gasket, for
+$t_a=t_b=2\sqrt2$ a circle. Not all traces belong to a discrete group; otherwise the
+curve becomes a tangle.}

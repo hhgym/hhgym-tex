@@ -1,0 +1,224 @@
+% hhgym-conics, Bibliothek / library physics
+\hhgymLibrarySection{physics}{\de{Physik}\en{physics}}\hhgymMacroSection{conicOrbit}
+\begin{NewMacroBox}{conicOrbit}{\oarg{\de{Optionen}\en{options}}}
+\de{Keplerbahn um einen Zentralkörper im Brennpunkt. Zeiten zählen ab dem Perihel, bei
+Ellipsen in Umlaufzeiten: \texttt{0.5} ist das Aphel.}
+\en{Kepler orbit about a central body in the focus. Times count from perihelion, for
+ellipses in orbital periods: \texttt{0.5} is the aphelion.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, e}{2.5, 0.5}{\de{große Halbachse, Exzentrizität; statt \texttt{a} auch \texttt{p} oder Perihelabstand \texttt{rp}. $e\ge1$ gibt Parabel und Hyperbel}\en{semi-major axis, eccentricity; instead of \texttt{a} also \texttt{p} or perihelion distance \texttt{rp}. $e\ge1$ gives parabola and hyperbola}}
+\TOline{center, rotate}{(0,0), 0}{\de{Ort des Zentralkörpers, Richtung zum Perihel}\en{position of the central body, direction to perihelion}}
+\TOline{sectors}{---}{\de{Zahl gleich großer Sektoren (zweites Keplersches Gesetz)}\en{number of sectors of equal area (Kepler's second law)}}
+\TOline{sectors at, sector time}{---, 1/12}{\de{einzelne Sektoren ab diesen Zeiten, Dauer}\en{single sectors from these times, duration}}
+\TOline{sector colors}{\de{zwei Farben}\en{two colours}}{\de{abwechselnde Füllfarben}\en{alternating fill colours}}
+\TOline{at, equal steps}{---}{\de{Planet zu diesen Zeiten; Orte in gleichen Zeitabständen}\en{planet at these times; positions at equal time intervals}}
+\TOline{velocity at, velocity scale}{---}{\de{Geschwindigkeitspfeile, Maßstab}\en{velocity arrows, scale}}
+\TOline{radius at, axis, apsides}{---}{\de{Fahrstrahlen, Apsidenlinie, Perihel und Aphel}\en{radius vectors, line of apsides, perihelion and aphelion}}
+\TOline{labels, body}{---, true}{\de{Namen von Zentralkörper, Perihel, Aphel; Zentralkörper zeichnen}\en{names of central body, perihelion, aphelion; draw the central body}}
+\TOline{mu, t max, nu max}{$4\pi^2$, ---}{\de{Gravitationsparameter; gezeichneter Bereich bei $e\ge1$ (Zeit bzw. Winkel)}\en{gravitational parameter; range drawn for $e\ge1$ (time or angle)}}
+\end{hhgymTable}
+\de{Mit $\mu=4\pi^2$ und $a$ in Astronomischen Einheiten ist \texttt{T} die
+Umlaufzeit in Jahren. Werte: \texttt{T}, \texttt{rp}, \texttt{ra}, \texttt{vp},
+\texttt{va}, \texttt{vinf}, \texttt{sector area}, \texttt{r1}, \texttt{nu1} … (zu
+\texttt{at}), \texttt{v1} … (zu \texttt{velocity at}). Die Bahn ist ein benannter
+Kegelschnitt (\texttt{name}, Vorgabe \texttt{orbit}); Koordinaten \texttt{-S},
+\texttt{-peri}, \texttt{-apo}, \texttt{-1} …}
+\en{With $\mu=4\pi^2$ and $a$ in astronomical units, \texttt{T} is the period in years.
+Values: \texttt{T}, \texttt{rp}, \texttt{ra}, \texttt{vp}, \texttt{va}, \texttt{vinf},
+\texttt{sector area}, \texttt{r1}, \texttt{nu1} … (for \texttt{at}), \texttt{v1} … (for
+\texttt{velocity at}). The orbit is a named conic (\texttt{name}, default
+\texttt{orbit}); coordinates \texttt{-S}, \texttt{-peri}, \texttt{-apo}, \texttt{-1} …}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicOrbit[a=2.2, e=0.6, sectors=12, labels, velocity at={0,0.2,0.5}]
+  \begin{scope}[xshift=7cm]
+    \foreach \e/\c in {0/black, 0.5/coniccolor, 1/orange!80!black,
+        1.6/red!70!black}
+      {\conicOrbit[rp=0.8, e=\e, nu max=105, draw=\c, name=k]}
+    \conicOrbit[rp=0.8, e=1.6, nu max=105, equal steps=9, draw=none]
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicProjectile}
+\begin{NewMacroBox}{conicProjectile}{\oarg{\de{Optionen}\en{options}}}
+\de{Wurfparabeln ohne Luftwiderstand, in Metern und Sekunden. Alle Bahnen gleicher
+Anfangsgeschwindigkeit haben dieselbe Leitlinie, ihre Brennpunkte liegen auf einem
+Kreis um den Abwurfpunkt, und dieser ist der Brennpunkt der Hüllparabel.}
+\en{Projectile parabolas without air resistance, in metres and seconds. All
+trajectories with equal initial speed share the directrix, their foci lie on a circle
+about the launch point, which is the focus of the enveloping parabola.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v, angles}{10, 45}{\de{Anfangsgeschwindigkeit, ein oder mehrere Wurfwinkel}\en{initial speed, one or several launch angles}}
+\TOline{height, g}{0, 9.81}{\de{Abwurfhöhe, Fallbeschleunigung}\en{launch height, gravitational acceleration}}
+\TOline{unit, start}{0.5, (0,0)}{\de{Zeichnung: Einheiten je Meter, Fußpunkt}\en{drawing: units per metre, base point}}
+\TOline{envelope, directrix}{---}{\de{Hüllparabel, gemeinsame Leitlinie}\en{enveloping parabola, common directrix}}
+\TOline{focus, foci, apex}{---}{\de{Brennpunkte, dazu ihr Kreis, Scheitel}\en{foci, also their circle, vertices}}
+\TOline{velocity, velocity scale}{---}{\de{Pfeil der Anfangsgeschwindigkeit}\en{arrow of the initial velocity}}
+\TOline{time marks, ground}{---, true}{\de{Orte im Zeitabstand, Boden}\en{positions at time intervals, ground}}
+\end{hhgymTable}
+\de{Werte je Bahn $i$: \texttt{range $i$}, \texttt{height $i$}, \texttt{time $i$}, \texttt{speed $i$} (Auftreffgeschwindigkeit); \texttt{R}$\;=v^2/g$. Koordinaten \meta{name}\texttt{-O}, \texttt{-A$i$} (Scheitel), \texttt{-E$i$} (Auftreffpunkt), \texttt{-F$i$}.}
+\en{Values per trajectory $i$: \texttt{range $i$}, \texttt{height $i$}, \texttt{time $i$}, \texttt{speed $i$} (impact speed); \texttt{R}$\;=v^2/g$. Coordinates \meta{name}\texttt{-O}, \texttt{-A$i$} (vertex), \texttt{-E$i$} (point of impact), \texttt{-F$i$}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicProjectile[v=10, angles={15,30,45,60,75}, envelope, directrix, foci,
+    unit=0.45]
+  \begin{scope}[xshift=7.4cm]
+    \conicProjectile[v=8, angles=50, height=3, unit=0.4, time marks=0.1,
+      velocity, name=w]
+    \node[below, font=\small] at (w-E1)
+      {\conicValue[precision=1]{w}{range 1}\,m};
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicCannon}
+\begin{NewMacroBox}{conicCannon}{\oarg{\de{Optionen}\en{options}}}
+\de{Newtons Kanone: waagerechter Schuss von einem hohen Berg. Die Geschwindigkeiten
+sind Vielfache der Kreisbahngeschwindigkeit; ab $\sqrt2$ entkommt das Geschoss.}
+\en{Newton's cannon: horizontal shot from a high mountain. The speeds are multiples of
+the circular orbit speed; from $\sqrt2$ on the projectile escapes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{radius, height}{1.2, 0.3}{\de{Planetenradius, Berghöhe}\en{radius of the planet, height of the mountain}}
+\TOline{speeds}{0.6 \dots\ 1.6}{\de{Liste der Geschwindigkeiten}\en{list of speeds}}
+\TOline{limit}{3.2 \texttt{radius}}{\de{nur bis zu diesem Abstand zeichnen}\en{draw only up to this distance}}
+\TOline{colors, planet, mountain, center}{---}{\de{Farben der Bahnen, Stil des Planeten, Berg, Mittelpunkt}\en{colours of the orbits, style of the planet, mountain, centre}}
+\end{hhgymTable}
+\de{Werte: \texttt{type $i$}, \texttt{typ $i$} (Einschlag, Umlauf, entkommt), \texttt{e $i$}.}
+\en{Values: \texttt{type $i$}, \texttt{typ $i$} (impact, orbit, escape), \texttt{e $i$}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicCannon[limit=3, speeds={0.7,0.85,0.93,1,1.12,1.4142136,1.7}, name=N]
+  \foreach \i [count=\y] in {1,...,7}
+    \node[right, font=\footnotesize] at (4,2-0.5*\y)
+      {$e=\conicValue[precision=2]{N}{e \i}$: \conicRawValue{N}{typ \i}};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{conicRays}
+\begin{NewMacroBox}{conicRays}{\oarg{\de{Optionen}\en{options}}\marg{K1,K2,…}}
+\de{Lichtstrahlen, die an Kegelschnitten gespiegelt werden. Bei mehreren Spiegeln
+trifft jeder Strahl sie der Reihe nach. Ein Spiegel reicht nur so weit, wie er
+gezeichnet ist (\texttt{t range}, \texttt{branches} von \cs{conic}).}
+\en{Light rays reflected by conics. With several mirrors each ray meets them in the
+given order. A mirror extends only as far as it is drawn (\texttt{t range},
+\texttt{branches} of \cs{conic}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{source}{F1}{\de{Lichtquelle: \texttt{F1}, \texttt{F2} oder ein Punkt}\en{light source: \texttt{F1}, \texttt{F2} or a point}}
+\TOline{n, angles}{9, \{0,360\}}{\de{Zahl der Strahlen, Winkelbereich; \texttt{angle=\{..\}} nennt einzelne Richtungen}\en{number of rays, range of angles; \texttt{angle=\{..\}} lists single directions}}
+\TOline{parallel}{---}{\de{stattdessen paralleles Licht in dieser Richtung, Breite \texttt{width=\{w$_1$,w$_2$\}}, Beginn auf der Höhe von \texttt{start}}\en{instead parallel light in this direction, width \texttt{width=\{w$_1$,w$_2$\}}, starting level with \texttt{start}}}
+\TOline{towards, distance}{---}{\de{stattdessen Strahlen, die auf einen Punkt oder Brennpunkt zielen, aus dieser Entfernung}\en{instead rays aiming at a point or focus, from this distance}}
+\TOline{bounces}{\de{Zahl der Spiegel}\en{number of mirrors}}{\de{Zahl der Reflexionen}\en{number of reflections}}
+\TOline{length}{\de{passend}\en{automatic}}{\de{Länge nach der letzten Reflexion}\en{length after the last reflection}}
+\TOline{travel, wavefront}{---}{\de{Strahlen nach dieser Gesamtlänge abbrechen; ihre Enden verbinden}\en{stop the rays after this total length; join their ends}}
+\TOline{virtual, virtual length}{---}{\de{rückwärtige Verlängerungen gestrichelt}\en{backward extensions dashed}}
+\TOline{caustic}{---}{\de{Ellipse: konfokale Einhüllende aller Sehnen}\en{ellipse: confocal envelope of all chords}}
+\TOline{arrows, points, clip}{---}{\de{Pfeile, Auftreffpunkte, Rechteck}\en{arrows, points of incidence, rectangle}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Parabolspiegel, Flüstergalerie (alle Strahlen von $F_1$ treffen sich in $F_2$)
+und die äußere Seite der Hyperbel (Licht, das auf $F_2$ zielt, wird nach $F_1$
+gespiegelt):}
+\en{Parabolic mirror, whispering gallery (all rays from $F_1$ meet in $F_2$) and the
+outer side of the hyperbola (light aiming at $F_2$ is reflected to $F_1$):}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=parabola, p=1, t range={-1.7,1.7}, very thick, foci, name=P]
+  \conicRays[parallel=180, start={(3.2,0)}, width={-1.5,1.5}, n=7, arrows,
+    length=0.9]{P}
+  \begin{scope}[xshift=5.6cm]
+    \conic[type=ellipse, a=1.9, b=1.3, very thick, foci, name=E]
+    \conicRays[n=14, length=0, arrows]{E}
+    \draw[conic ray] (E-F2) circle (1.5pt);
+  \end{scope}
+  \begin{scope}[xshift=9.6cm]
+    \conic[type=hyperbola, a=0.7, c=1.2, branches=right, very thick,
+      foci, t range={-60,60}, name=H]
+    \conicRays[towards=F2, angles={130,230}, n=5, distance=2.4, length=2,
+      virtual, virtual length=0.8, arrows]{H}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Schallfront in der Flüstergalerie nach gleichen Laufwegen; darunter
+Ellipsenbillard: Alle Sehnen einer Bahn berühren denselben konfokalen Kegelschnitt,
+eine Ellipse oder, wenn die Bahn zwischen den Brennpunkten hindurchgeht, eine Hyperbel:}
+\en{Sound front in the whispering gallery after equal path lengths; below, elliptic
+billiards: all chords of a path touch the same confocal conic, an ellipse or, if the path
+passes between the foci, a hyperbola:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \s [count=\i from 0] in {0.7, 1.9, 3.1}{
+    \begin{scope}[xshift=4.3*\i cm]
+      \conic[type=ellipse, a=1.9, b=1.4, foci, name=E]
+      \conicRays[n=90, travel=\s, wavefront, draw=orange!40]{E}
+    \end{scope}}
+  \begin{scope}[xshift=1.8cm, yshift=-3.3cm]
+    \conic[type=ellipse, a=2, b=1.4, foci, name=E]
+    \conicRays[source={(2,0)}, angle=125, bounces=40, caustic, length=0]{E}
+  \end{scope}
+  \begin{scope}[xshift=7cm, yshift=-3.3cm]
+    \conic[type=ellipse, a=2, b=1.4, foci, name=E]
+    \conicRays[source={(0.3,0)}, angle=65, bounces=40, caustic, length=0]{E}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Zwei Spiegel hintereinander: das Cassegrain-Teleskop. Der Brennpunkt des
+Hauptspiegels (Parabel) ist zugleich ein Brennpunkt des Fangspiegels (Hyperbel), das
+Licht sammelt sich im anderen:}
+\en{Two mirrors in sequence: the Cassegrain telescope. The focus of the primary mirror
+(parabola) is also a focus of the secondary (hyperbola); the light gathers in the
+other one:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=parabola, p=10, t range={-2,2}, very thick, name=A]
+  \conic[foci={(-0.8,0)(5,0)}, type=hyperbola, a=1.7, branches=right,
+    t range={-22,22}, very thick, name=B]
+  \foreach \s in {1,-1}
+    {\conicRays[parallel=180, start={(8,0)}, width={0.7*\s,1.9*\s}, n=4,
+      length=4.7]{A,B}}
+  \fill[red!70!black] (-0.8,0) circle (1.5pt) node[left, font=\small] {$F'$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{conic orbit}{draw=coniccolor, thick, line join=round}{\de{Bahn}\en{orbit}}
+\hhgymStyle{line}{conic sector}{draw=black!50, line width=0.3pt, line join=round}{\de{überstrichene Flächen}\en{areas swept out}}
+\hhgymStyle{dot}{conic central body}{fill=yellow!70!orange, draw=orange!70!black, minimum size=8pt}{\de{Zentralkörper}\en{central body}}
+\hhgymStyle{dot}{conic planet}{fill=blue!65!black, minimum size=4.5pt}{\de{Planet}\en{planet}}
+\hhgymStyle{dot}{conic planet step}{fill=black!70, minimum size=2.2pt}{\de{Orte in gleichen Zeitabständen}\en{positions at equal time steps}}
+\hhgymStyle{line}{conic velocity}{draw=red!75!black, thick, -\{Stealth[length=5pt]\}}{\de{Geschwindigkeitspfeile}\en{velocity arrows}}
+\hhgymStyle{line}{conic trajectory}{draw=coniccolor, thick, line join=round}{\de{Wurfbahnen}\en{trajectories}}
+\hhgymStyle{line}{conic envelope}{draw=red!70!black, thick, dashed}{\de{Einhüllende der Wurfbahnen}\en{envelope of the trajectories}}
+\hhgymStyle{line}{conic ground}{draw=brown!60!black, very thick}{\de{Boden}\en{ground}}
+\hhgymStyle{area}{conic planet body}{fill=coniccolor!30, draw=coniccolor!70!black}{\de{Himmelskörper bei Newtons Kanone}\en{body in Newton's cannon}}
+\hhgymStyle{area}{conic mountain}{fill=brown!55!black, draw=brown!40!black, line join=round}{\de{Berg bei Newtons Kanone}\en{mountain in Newton's cannon}}
+\hhgymStyle{area}{conic impact}{fill=red!75!black}{\de{Aufschlagpunkte}\en{points of impact}}
+\hhgymStyle{line}{conic ray}{draw=orange!90!black, line width=0.45pt, line join=round}{\de{Strahlen}\en{rays}}
+\hhgymStyle{none}{conic ray arrow}{postaction=\{decorate, decoration=\{markings, mark=at position 0.55 with \{\textbackslash arrow\{Stealth[length=4pt]\}\}\}\}}{\de{Pfeil in der Mitte der Strahlen}\en{arrow in the middle of the rays}}
+\hhgymStyle{line}{conic virtual ray}{draw=orange!90!black, line width=0.35pt, densely dashed}{\de{rückwärtige Verlängerungen}\en{backward extensions}}
+\hhgymStyle{dot}{conic source}{fill=yellow!80!orange, draw=orange!60!black, minimum size=5pt}{\de{Lichtquelle}\en{light source}}
+\hhgymStyle{line}{conic wavefront}{draw=violet!75!black, thick, line join=round}{\de{Wellenfronten}\en{wave fronts}}
+\hhgymStyle{line}{conic caustic}{draw=violet!75!black, thick, dashed}{\de{Kaustik}\en{caustic}}
+\hhgymStyle{fdot}{conic touch point}{fill=orange!85!black}{\de{Berührpunkte}\en{points of contact}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{conic planet body/.append style={fill=orange!50},
+  conic trajectory/.append style={draw=red, very thick}}
+\begin{tikzpicture}
+  \conicCannon[limit=3, speeds={0.7,0.85,0.93,1,1.12,1.4142136,1.7}, name=N]
+  \foreach \i [count=\y] in {1,...,7}
+    \node[right, font=\footnotesize] at (4,2-0.5*\y)
+      {$e=\conicValue[precision=2]{N}{e \i}$: \conicRawValue{N}{typ \i}};
+\end{tikzpicture}}
+\end{tkzexample}

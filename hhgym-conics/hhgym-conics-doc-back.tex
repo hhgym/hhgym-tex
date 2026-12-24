@@ -1,0 +1,280 @@
+% hhgym-conics: Hintergrund / background
+\section{\de{Mathematischer Hintergrund}\en{Mathematical background}}\label{sec:math}
+\subsection{\de{Kegelschnitte}\en{Conic sections}}
+\de{Ein Kegelschnitt ist die Menge der Punkte $P$, deren Abstand zu einem
+festen Punkt $F$ (Brennpunkt) das $e$-fache ihres Abstands zu einer festen
+Geraden $\ell$ (Leitlinie) ist:
+\[ |PF| = e\cdot d(P,\ell), \qquad e\ge 0 . \]
+Für $e<1$ ist das eine Ellipse, für $e=1$ eine Parabel, für $e>1$ eine
+Hyperbel. Ellipse und Hyperbel haben einen Mittelpunkt und lassen sich so
+legen, dass}
+\en{A conic section is the set of points $P$ whose distance to a fixed point
+$F$ (focus) is $e$ times their distance to a fixed line $\ell$ (directrix):
+\[ |PF| = e\cdot d(P,\ell), \qquad e\ge 0 . \]
+For $e<1$ this is an ellipse, for $e=1$ a parabola, for $e>1$ a hyperbola.
+Ellipse and hyperbola have a centre and can be placed such that}
+\[
+\frac{x^2}{a^2}+\frac{y^2}{b^2}=1,\qquad
+\frac{x^2}{a^2}-\frac{y^2}{b^2}=1,\qquad
+y^2=2px .
+\]
+\de{Mit der linearen Exzentrizität $c$ ($c^2=a^2-b^2$ bzw. $c^2=a^2+b^2$)
+liegen die Brennpunkte bei $(\pm c,0)$, die Leitlinien bei $x=\pm a^2/c$, und
+es ist $e=c/a$. Der Halbparameter (halbe Brennpunktsehne) ist $p=b^2/a$; bei
+der Parabel liegt der Brennpunkt bei $(p/2,0)$, die Leitlinie bei $x=-p/2$.
+Daraus folgen die Brennpunkteigenschaften $|PF_1|+|PF_2|=2a$ (Ellipse) und
+$\bigl||PF_1|-|PF_2|\bigr|=2a$ (Hyperbel).}
+\en{With the linear eccentricity $c$ ($c^2=a^2-b^2$ or $c^2=a^2+b^2$) the foci
+lie at $(\pm c,0)$, the directrices at $x=\pm a^2/c$, and $e=c/a$. The
+semi-latus rectum is $p=b^2/a$; for the parabola the focus lies at $(p/2,0)$,
+the directrix at $x=-p/2$. This yields the focal properties
+$|PF_1|+|PF_2|=2a$ (ellipse) and $\bigl||PF_1|-|PF_2|\bigr|=2a$ (hyperbola).}
+
+\de{\textbf{Parametrisierung.} \textsf{hhgym-conics} benutzt}
+\en{\textbf{Parametrisation.} \textsf{hhgym-conics} uses}
+\[
+(a\cos t,\ b\sin t),\qquad
+\Bigl(\frac{a}{\cos t},\ b\tan t\Bigr),\qquad
+\Bigl(\frac{t^2}{2p},\ t\Bigr).
+\]
+\de{Bei der Hyperbel liefert $t\in(-90^\circ,90^\circ)$ den rechten,
+$t\in(90^\circ,270^\circ)$ den linken Ast; so beschreibt ein einziger Winkel
+beide Äste.}
+\en{For the hyperbola $t\in(-90^\circ,90^\circ)$ gives the right branch,
+$t\in(90^\circ,270^\circ)$ the left one; so a single angle describes both
+branches.}
+
+\de{\textbf{Allgemeine Gleichung.} $Ax^2+Bxy+Cy^2+Dx+Ey+F=0$ wird mit den
+Matrizen}
+\en{\textbf{General equation.} $Ax^2+Bxy+Cy^2+Dx+Ey+F=0$ is classified with the
+matrices}
+\[
+M=\begin{pmatrix}A&B/2\\B/2&C\end{pmatrix},\qquad
+\hat M=\begin{pmatrix}A&B/2&D/2\\B/2&C&E/2\\D/2&E/2&F\end{pmatrix}
+\]
+\de{eingeordnet: Ist $\det\hat M=0$, ist der Kegelschnitt entartet
+(Geradenpaar, Punkt); sonst ist er für $\det M>0$ eine Ellipse (oder leer),
+für $\det M<0$ eine Hyperbel und für $\det M=0$ eine Parabel. Der Mittelpunkt
+löst $M\,(x,y)^T=-(D/2,E/2)^T$, die Eigenvektoren von $M$ geben die
+Achsenrichtungen, die Eigenwerte die Halbachsen. Die Polare eines Punktes
+$Q$ ist die Gerade $\hat M\,(q_1,q_2,1)^T$; sie schneidet den Kegelschnitt in
+den Berührpunkten der Tangenten von $Q$. Fünf Punkte in allgemeiner Lage
+bestimmen genau einen Kegelschnitt: Die Koeffizienten sind (bis auf einen
+Faktor) die Unterdeterminanten des $5\times6$-Gleichungssystems.}
+\en{If $\det\hat M=0$ the conic is degenerate (pair of lines, point); otherwise
+it is an ellipse (or empty) for $\det M>0$, a hyperbola for $\det M<0$ and a
+parabola for $\det M=0$. The centre solves $M\,(x,y)^T=-(D/2,E/2)^T$, the
+eigenvectors of $M$ give the directions of the axes, the eigenvalues the
+semi-axes. The polar of a point $Q$ is the line $\hat M\,(q_1,q_2,1)^T$; it
+meets the conic in the points of contact of the tangents from $Q$. Five points
+in general position determine exactly one conic: the coefficients are (up to a
+factor) the minors of the $5\times6$ linear system.}
+
+\de{\textbf{Krümmung und Evolute.} Für eine Kurve $\vec x(t)$ ist der
+Krümmungsmittelpunkt}
+\en{\textbf{Curvature and evolute.} For a curve $\vec x(t)$ the centre of
+curvature is}
+\[
+\vec m(t)=\vec x+\frac{\dot x^2+\dot y^2}{\dot x\ddot y-\dot y\ddot x}
+\begin{pmatrix}-\dot y\\ \dot x\end{pmatrix}.
+\]
+\de{Die Evolute der Ellipse ist die gestreckte Astroide
+$(ax)^{2/3}+(by)^{2/3}=(a^2-b^2)^{2/3}$, die der Parabel die Neilsche Parabel.
+Die Ableitungen rechnet das Paket numerisch, damit derselbe Code für beliebige
+Parameterkurven taugt.}
+\en{The evolute of the ellipse is the stretched astroid
+$(ax)^{2/3}+(by)^{2/3}=(a^2-b^2)^{2/3}$, that of the parabola the semicubical
+parabola. The package computes the derivatives numerically, so that the same
+code works for arbitrary parametric curves.}
+
+\subsection{\de{Quadriken und ebene Schnitte}\en{Quadrics and plane sections}}
+\de{Eine Quadrik ist die Nullstellenmenge eines Polynoms zweiten Grades in
+$x,y,z$. Nach einer Bewegung hat jede nicht entartete Quadrik eine der
+Normalformen aus der Tabelle bei \cs{quadric}. Intern schreibt das Paket
+alle Typen einheitlich als
+\[ \lambda_1x^2+\lambda_2y^2+\lambda_3z^2+gz+k=0 . \]
+Setzt man eine Ebene $\vec x=\vec p_0+s\vec u+t\vec v$ ein, so entsteht eine
+Gleichung zweiten Grades in $s,t$: \emph{Jeder ebene Schnitt einer Quadrik
+ist ein Kegelschnitt.} Dieser wird wie oben eingeordnet und parametrisiert.
+Ein Strahl $\vec p+\tau\vec d$ zum Betrachter ergibt eine quadratische
+Gleichung in $\tau$; hat sie eine positive Lösung im gezeichneten Bereich, ist
+der Punkt $\vec p$ verdeckt.}
+\en{A quadric is the zero set of a polynomial of degree two in $x,y,z$. After a
+rigid motion every non-degenerate quadric has one of the normal forms in the
+table at \cs{quadric}. Internally the package writes all types uniformly as
+\[ \lambda_1x^2+\lambda_2y^2+\lambda_3z^2+gz+k=0 . \]
+Substituting a plane $\vec x=\vec p_0+s\vec u+t\vec v$ gives an equation of
+degree two in $s,t$: \emph{every plane section of a quadric is a conic.} It is
+classified and parametrised as above. A ray $\vec p+\tau\vec d$ towards the
+viewer gives a quadratic equation in $\tau$; if it has a positive solution in
+the drawn part, the point $\vec p$ is hidden.}
+
+\de{\textbf{Regelflächen.} Durch jeden Punkt des einschaligen Hyperboloids
+gehen zwei Geraden, die ganz auf der Fläche liegen:
+\[ \vec x(s)=\begin{pmatrix}a\cos\varphi\\ b\sin\varphi\\0\end{pmatrix}
++s\begin{pmatrix}-a\sin\varphi\\ b\cos\varphi\\ \pm c\end{pmatrix}. \]
+Verbindet man die Punkte zweier gleicher Kreise (Radius $R$, Abstand $H$), die
+um den Winkel $\theta$ gegeneinander verdreht sind, so liegen die Strecken auf
+einem Hyperboloid mit der Taillenweite $a=R\,|\cos(\theta/2)|$ und
+$c=\frac{H}{2}\,a/\sqrt{R^2-a^2}$ (Schlüssel \texttt{twist}). Die
+Sattelfläche $z=c\,(X^2-Y^2)=c\,(X-Y)(X+Y)$ mit $X=x/a$, $Y=y/b$ enthält die
+Geraden $X-Y=k$ und $X+Y=k$.}
+\en{\textbf{Ruled surfaces.} Through every point of the one-sheet hyperboloid
+pass two lines lying entirely on the surface:
+\[ \vec x(s)=\begin{pmatrix}a\cos\varphi\\ b\sin\varphi\\0\end{pmatrix}
++s\begin{pmatrix}-a\sin\varphi\\ b\cos\varphi\\ \pm c\end{pmatrix}. \]
+If you join the points of two equal circles (radius $R$, distance $H$) that are
+turned against each other by the angle $\theta$, the segments lie on a
+hyperboloid with waist $a=R\,|\cos(\theta/2)|$ and $c=\frac{H}{2}\,a/\sqrt{R^2-a^2}$
+(key \texttt{twist}). The saddle $z=c\,(X^2-Y^2)=c\,(X-Y)(X+Y)$ with $X=x/a$,
+$Y=y/b$ contains the lines $X-Y=k$ and $X+Y=k$.}
+
+\de{\textbf{Kreisschnitte und Nabelpunkte.} Für $a>b>c$ schneidet die Kugel
+$x^2+y^2+z^2=b^2$ das Ellipsoid in zwei Ebenen durch den Mittelpunkt:
+subtrahiert man die Gleichungen, bleibt
+$x^2\bigl(\frac1{a^2}-\frac1{b^2}\bigr)+z^2\bigl(\frac1{c^2}-\frac1{b^2}\bigr)=0$,
+also $z=\pm\frac{c}{a}\sqrt{\frac{a^2-b^2}{b^2-c^2}}\;x$. Jede dazu parallele
+Ebene schneidet ebenfalls in einem Kreis. Die Kreise werden kleiner und
+schrumpfen in den vier Nabelpunkten
+\[ N=\Bigl(\pm a\sqrt{\tfrac{a^2-b^2}{a^2-c^2}},\ 0,\ \pm c\sqrt{\tfrac{b^2-c^2}{a^2-c^2}}\Bigr) \]
+zu Punkten; dort ist die Krümmung in allen Richtungen gleich.}
+\en{\textbf{Circular sections and umbilics.} For $a>b>c$ the sphere
+$x^2+y^2+z^2=b^2$ meets the ellipsoid in two planes through the centre:
+subtracting the equations leaves
+$x^2\bigl(\frac1{a^2}-\frac1{b^2}\bigr)+z^2\bigl(\frac1{c^2}-\frac1{b^2}\bigr)=0$,
+so $z=\pm\frac{c}{a}\sqrt{\frac{a^2-b^2}{b^2-c^2}}\;x$. Every plane parallel to
+these also cuts in a circle. The circles get smaller and shrink to points at the
+four umbilics
+\[ N=\Bigl(\pm a\sqrt{\tfrac{a^2-b^2}{a^2-c^2}},\ 0,\ \pm c\sqrt{\tfrac{b^2-c^2}{a^2-c^2}}\Bigr), \]
+where the curvature is the same in all directions.}
+
+\subsection{\de{Der Satz von Dandelin}\en{Dandelin's theorem}}
+\de{Germinal Pierre Dandelin (1822) bewies, dass die ebenen Schnitte eines
+Kreiskegels genau die Kurven mit der Brennpunkteigenschaft sind. Eine Kugel,
+die den Kegel längs eines Kreises $k_1$ und die Ebene im Punkt $F_1$ berührt,
+liefert für jeden Punkt $P$ der Schnittkurve zwei Tangentenabschnitte von $P$
+an die Kugel: $|PF_1|$ in der Ebene und $|PQ_1|$ auf der Mantellinie durch
+$P$. Tangentenabschnitte von einem Punkt an eine Kugel sind gleich lang,
+also $|PF_1|=|PQ_1|$. Bei der Ellipse liegt eine zweite Kugel auf der
+anderen Seite der Ebene, und es ist
+\[ |PF_1|+|PF_2| = |PQ_1|+|PQ_2| = |Q_1Q_2| , \]
+der Abstand der beiden Berührkreise längs einer Mantellinie – unabhängig von
+$P$. Bei der Hyperbel liegen die Kugeln in verschiedenen Kegelhälften, und
+die Differenz ist konstant. Die Ebenen der Berührkreise schneiden die
+Schnittebene in den Leitlinien; daraus folgt auch $|PF|=e\cdot d(P,\ell)$ mit
+\[ e=\frac{\sin\beta}{\cos\alpha}. \]
+Für die Kugeln mit Mittelpunkt $(0,0,z_0)$ gilt $|z_0|\sin\alpha=|z_0-h|\cos\beta$
+(Abstand zum Kegel gleich Abstand zur Ebene); die Lösungen sind
+$z_0=h\cos\beta/(\cos\beta\pm\sin\alpha)$.}
+\en{Germinal Pierre Dandelin (1822) proved that the plane sections of a circular
+cone are exactly the curves with the focal property. A sphere touching the cone
+along a circle $k_1$ and the plane at the point $F_1$ gives, for every point
+$P$ of the section curve, two tangent segments from $P$ to the sphere:
+$|PF_1|$ in the plane and $|PQ_1|$ on the generator through $P$. Tangent
+segments from a point to a sphere have equal length, so $|PF_1|=|PQ_1|$. For
+the ellipse a second sphere lies on the other side of the plane, and
+\[ |PF_1|+|PF_2| = |PQ_1|+|PQ_2| = |Q_1Q_2| , \]
+the distance of the two contact circles along a generator – independent of
+$P$. For the hyperbola the spheres lie in different nappes, and the difference
+is constant. The planes of the contact circles meet the cutting plane in the
+directrices; this also gives $|PF|=e\cdot d(P,\ell)$ with
+\[ e=\frac{\sin\beta}{\cos\alpha}. \]
+For the spheres with centre $(0,0,z_0)$ we have $|z_0|\sin\alpha=|z_0-h|\cos\beta$
+(distance to the cone equals distance to the plane); the solutions are
+$z_0=h\cos\beta/(\cos\beta\pm\sin\alpha)$.}
+
+\subsection{\de{Büschel, Schnittpunkte und Projektivitäten}\en{Pencils, intersections and projectivities}}
+\de{In homogenen Koordinaten $X=(x,y,1)^T$ lautet ein Kegelschnitt $X^T\hat MX=0$. Zwei
+Kegelschnitte $\hat M_1,\hat M_2$ schneiden sich nach dem Satz von Bézout in vier Punkten
+(komplexe, unendlich ferne und mehrfache mitgezählt). Das Paket setzt eine rationale
+Parametrisierung des ersten in die Gleichung des zweiten ein und löst die entstehende
+Gleichung vierten Grades. Alle Kegelschnitte durch die vier Punkte bilden das Büschel
+$\hat M_1+\lambda\hat M_2$; seine zerfallenden Mitglieder sind die Lösungen der kubischen
+Gleichung $\det(\hat M_1+\lambda\hat M_2)=0$.}
+\en{In homogeneous coordinates $X=(x,y,1)^T$ a conic reads $X^T\hat MX=0$. By Bézout's
+theorem two conics $\hat M_1,\hat M_2$ meet in four points (counting complex and multiple
+points and those at infinity). The package inserts a rational parametrisation of the
+first into the equation of the second and solves the resulting quartic. All conics
+through the four points form the pencil $\hat M_1+\lambda\hat M_2$; its degenerate members
+are the solutions of the cubic $\det(\hat M_1+\lambda\hat M_2)=0$.}
+
+\de{Eine Gerade $\ell$ berührt den Kegelschnitt genau dann, wenn $\ell^T\hat M^{*}\ell=0$ ist
+($\hat M^{*}$ ist die Adjunkte). Gemeinsame Tangenten sind deshalb Schnittpunkte der dualen
+Kegelschnitte, und fünf Tangenten bestimmen einen Kegelschnitt wie fünf Punkte. Eine
+projektive Abbildung $X\mapsto HX$ macht aus $\hat M$ die Matrix $H^{-T}\hat MH^{-1}$, also
+wieder einen Kegelschnitt; ob es eine Ellipse, Parabel oder Hyperbel ist, hängt davon ab,
+ob das Urbild der Ferngeraden ihn in null, einem oder zwei Punkten trifft.}
+\en{A line $\ell$ touches the conic if and only if $\ell^T\hat M^{*}\ell=0$ ($\hat M^{*}$ is the
+adjugate). Common tangents are therefore intersections of the dual conics, and five
+tangents determine a conic just as five points do. A projective map $X\mapsto HX$ turns
+$\hat M$ into $H^{-T}\hat MH^{-1}$, again a conic; whether it is an ellipse, a parabola or a
+hyperbola depends on whether the preimage of the line at infinity meets it in zero, one or
+two points.}
+
+\subsection{\de{Bahnen und Spiegel}\en{Orbits and mirrors}}
+\de{Unter der Kraft $\mu/r^2$ ist die Bahn ein Kegelschnitt mit dem Zentralkörper im
+Brennpunkt, $r=p/(1+e\cos\nu)$. Der Fahrstrahl überstreicht in gleichen Zeiten gleiche
+Flächen. Den Ort zur Zeit $t$ liefert die Keplersche Gleichung}
+\en{Under the force $\mu/r^2$ the orbit is a conic with the central body in the focus,
+$r=p/(1+e\cos\nu)$. The radius vector sweeps equal areas in equal times. The position at
+time $t$ follows from Kepler's equation}
+\[ M=2\pi\,\frac{t}{T}=E-e\sin E,\qquad T=2\pi\sqrt{a^3/\mu},\qquad
+v^2=\mu\Bigl(\frac2r-\frac1a\Bigr) \]
+\de{(numerisch gelöst; bei der Hyperbel mit $e\sinh H-H$, bei der Parabel mit der
+Barkerschen Gleichung). Die Tangente an einen Kegelschnitt halbiert den Winkel zwischen den
+Brennstrahlen bzw. seinen Nebenwinkel. Darum wird Licht aus einem Brennpunkt der Ellipse in
+den anderen gespiegelt, bei der Parabel wird es achsenparallel, und bei der Hyperbel
+scheint es aus dem anderen Brennpunkt zu kommen.}
+\en{(solved numerically; for the hyperbola with $e\sinh H-H$, for the parabola with
+Barker's equation). The tangent of a conic bisects the angle between the focal radii or its
+supplement. Hence light from one focus of an ellipse is reflected into the other, for the
+parabola it becomes parallel to the axis, and for the hyperbola it seems to come from the
+other focus.}
+
+\subsection{\de{Hauptachsentransformation}\en{Principal axis transformation}}
+\de{Die Gleichung einer Quadrik lautet $\vec x^TS\vec x+\vec g^T\vec x+J=0$ mit einer
+symmetrischen Matrix $S$. Ihre Eigenwerte $\lambda_i$ sind reell, die Eigenvektoren
+paarweise senkrecht: Das sind die Hauptachsen. Gibt es eine Lösung von
+$2S\vec m=-\vec g$, so ist $\vec m$ der Mittelpunkt und es bleibt
+$\sum\lambda_i\xi_i^2+k=0$, sonst entsteht ein Paraboloid oder ein parabolischer Zylinder.
+Die Vorzeichen der $\lambda_i$ und von $k$ bestimmen die Art. Die Tangentialebene in
+$\vec p$ und allgemein die Polarebene eines Punkts entsteht wie in der Ebene durch
+„halbes Einsetzen“: $\vec p^{\,T}S\vec x+\frac12\vec g^T(\vec x+\vec p)+J=0$.}
+\en{The equation of a quadric is $\vec x^TS\vec x+\vec g^T\vec x+J=0$ with a symmetric
+matrix $S$. Its eigenvalues $\lambda_i$ are real, the eigenvectors pairwise perpendicular:
+these are the principal axes. If $2S\vec m=-\vec g$ has a solution, $\vec m$ is the centre
+and $\sum\lambda_i\xi_i^2+k=0$ remains; otherwise a paraboloid or a parabolic cylinder
+results. The signs of the $\lambda_i$ and of $k$ determine the kind. The tangent plane at
+$\vec p$, and in general the polar plane of a point, arises as in the plane by
+``half inserting'': $\vec p^{\,T}S\vec x+\frac12\vec g^T(\vec x+\vec p)+J=0$.}
+
+\subsection{\de{Regelflächen und Abwicklung}\en{Ruled surfaces and development}}
+\de{Für $\vec x(u,v)=\vec c(u)+v\,\vec r(u)$ mit $|\vec r|=1$ ist die Gaußsche Krümmung}
+\en{For $\vec x(u,v)=\vec c(u)+v\,\vec r(u)$ with $|\vec r|=1$ the Gaussian curvature is}
+\[ K=-\frac{\det(\vec c\,',\vec r,\vec r\,')^2}{|\vec x_u\times\vec x_v|^4}\le0 . \]
+\de{Die Fläche ist genau dann abwickelbar, wenn $\det(\vec c\,',\vec r,\vec r\,')=0$ ist; das
+sind Zylinder, Kegel und Tangentenflächen. Beim Abwickeln bleiben Längen und Winkel in der
+Fläche erhalten. Das Paket überträgt schrittweise benachbarte Erzeugende in die Ebene.
+Beim Kegel mit der Mantellinie $s$ und dem Radius $r$ entsteht ein Kreisausschnitt mit dem
+Winkel $360^\circ\cdot r/s$. Die Striktionslinie verbindet die Punkte, in denen
+benachbarte Erzeugende einander am nächsten kommen.}
+\en{The surface is developable if and only if $\det(\vec c\,',\vec r,\vec r\,')=0$; these are
+cylinders, cones and tangent developables. Developing preserves lengths and angles within
+the surface. The package transfers neighbouring rulings step by step into the plane. A cone
+with slant height $s$ and radius $r$ gives a circular sector with angle $360^\circ\cdot r/s$.
+The line of striction joins the points where neighbouring rulings come closest.}
+
+\subsection{\de{Darstellung}\en{Rendering}}
+\de{Die Flächen werden in kleine Vierecke zerlegt, mit dem Lambertschen
+Gesetz und einem Glanzlicht schattiert und von hinten nach vorn gezeichnet
+(Maleralgorithmus). Durchscheinende Flächen werden nach ihrem vordersten bzw.
+hintersten Eckpunkt einsortiert, damit Kugeln in einem Kegel richtig
+erscheinen. Bei sich durchdringenden Flächen kann die Sortierung an
+einzelnen Stellen falsch sein; ein feineres \texttt{mesh} hilft. Linien und
+Punkte werden dagegen exakt geprüft (siehe oben).}
+\en{The surfaces are split into small quadrilaterals, shaded with Lambert's law
+and a highlight and drawn from back to front (painter's algorithm).
+Translucent surfaces are sorted by their nearest or farthest vertex, so that
+spheres inside a cone look right. With interpenetrating surfaces the sorting
+can be wrong in places; a finer \texttt{mesh} helps. Lines and points, on the
+other hand, are tested exactly (see above).}

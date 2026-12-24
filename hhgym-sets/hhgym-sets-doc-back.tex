@@ -1,0 +1,265 @@
+% hhgym-sets: Hintergrund / background
+%======================================================================
+\section{\de{Mathematischer Hintergrund}\en{Mathematical background}}\label{sec:math}
+\subsection{\de{Grundbereiche}\en{Elementary regions}}
+\de{Bei $n$ Mengen liegt ein Punkt in jeder Menge entweder drin oder nicht. Es
+gibt deshalb $2^n$ Grundbereiche. Ein Venn-Diagramm zeigt sie alle, ein
+Euler-Diagramm nur die nicht leeren. Jeder Mengenausdruck ist eine Vereinigung
+von Grundbereichen. Zwei Ausdrücke sind genau dann gleich, wenn sie dieselben
+Grundbereiche enthalten. So lassen sich Gesetze wie die von De Morgan am Bild
+prüfen:}
+\en{With $n$ sets a point lies either inside or outside of every set. Hence there
+are $2^n$ elementary regions. A Venn diagram shows all of them, an Euler diagram
+only the non-empty ones. Every set expression is a union of elementary regions.
+Two expressions are equal if and only if they contain the same elementary regions.
+Laws such as those of De Morgan can thus be checked with a picture:}
+\[ \overline{A\cup B}=\overline A\cap\overline B,\qquad
+   \overline{A\cap B}=\overline A\cup\overline B. \]
+\de{Kreise reichen nur bis zu drei Mengen: $n$ Kreise zerlegen die Ebene in
+höchstens $n^2-n+2$ Gebiete, vier Kreise also in 14 statt der nötigen 16. Im
+Bild fehlen die Bereiche, die nur zu zwei gegenüberliegenden Kreisen gehören:}
+\en{Circles suffice only for up to three sets: $n$ circles divide the plane into at
+most $n^2-n+2$ regions, so four circles yield 14 instead of the required 16. The
+picture lacks the regions that belong only to two opposite circles:}
+\begin{tkzexample}[]
+\begin{setsscene}[sets={A,B,C,D}, radius=1.3]
+  \setsFill{(A \cap C) \cup (B \cap D)}
+\end{setsscene}
+\end{tkzexample}
+\de{Zwei Ellipsen schneiden sich in bis zu vier Punkten statt in zwei. $n$ Ellipsen
+ergeben deshalb höchstens $2n(n-1)+2$ Gebiete. Das sind 42 bei fünf Mengen, wo 32 nötig
+sind, aber nur 62 bei sechs Mengen, wo man 64 braucht. Ellipsen reichen also genau bis
+$n=5$. Die Konstruktionen von Venn und Edwards lassen sich dagegen beliebig fortsetzen.
+
+Im Raum zerlegen $n$ Kugeln alles in höchstens $n(n^2-3n+8)/3$ Gebiete. Das sind 16 bei vier
+Mengen, genau so viele wie nötig, aber nur 30 statt 32 bei fünf. Kugeln reichen also eine Menge
+weiter als Kreise.
+
+Ein drehsymmetrisches Venn-Diagramm aus $n$ gleichen Kurven kann es nur geben, wenn
+$n$ eine Primzahl ist: Die $\binom nk$ Bereiche, die zu genau $k$ Mengen gehören,
+gehen bei der Drehung in Gruppen zu je $n$ ineinander über, also muss $n$ für
+$0<k<n$ jede der Zahlen $\binom nk$ teilen. J.~Griggs, C.~Killian und C.~Savage
+zeigten 2004, dass es zu jeder Primzahl ein solches Diagramm gibt. Die Kurve für
+$n=7$ wurde für dieses Paket berechnet: Eine Suche liefert die Reihenfolge der
+Kreuzungen, eine Optimierung macht die kleinsten Bereiche möglichst groß. Gespeichert
+ist ihr Radius als Fourierreihe des Winkels. Abschnitt~\ref{sec:many} zeigt die
+Bilder.}
+\en{Two ellipses meet in up to four points instead of two. Hence $n$ ellipses yield at
+most $2n(n-1)+2$ regions. This is 42 for five sets, where 32 are required, but only 62
+for six sets, where 64 are needed. Ellipses thus suffice exactly up to $n=5$. The
+constructions of Venn and Edwards, however, can be continued indefinitely.
+
+In space, $n$ spheres divide everything into at most $n(n^2-3n+8)/3$ regions. This is 16 for
+four sets, exactly as many as required, but only 30 instead of 32 for five. Spheres thus
+suffice for one set more than circles.
+
+A rotationally symmetric Venn diagram of $n$ equal curves can only exist if $n$ is
+prime: the rotation permutes the $\binom nk$ regions that belong to exactly $k$ sets in
+groups of $n$, so $n$ must divide every number $\binom nk$ with $0<k<n$. J.~Griggs,
+C.~Killian and C.~Savage showed in 2004 that such a diagram exists for every prime. The
+curve for $n=7$ was computed for this package: a search yields the order of the
+crossings, and an optimisation makes the smallest regions as large as possible. Its
+radius is stored as a Fourier series in the angle. Section~\ref{sec:many} shows the
+pictures.}
+
+\subsection{\de{Aussagenlogik}\en{Propositional logic}}
+\de{Jeder Grundbereich eines Venn-Diagramms gehört zu genau einer Zeile der
+Wahrheitstabelle und zu genau einem Feld der Karnaugh-Tafel. In der Tafel unterscheiden
+sich Nachbarfelder in nur einer Variablen, auch über den Rand hinweg. Zwei Nachbarn mit
+dem Wert 1 lassen sich deshalb zusammenfassen:
+$(X\land Y)\lor(X\land\neg Y)=X$. Ein Block aus $2^k$ Feldern spart $k$ Variablen. Das
+Paket bestimmt alle größten Blöcke nach Quine und McCluskey und sucht darunter die
+kleinste Auswahl, die alle Einsen überdeckt. Manchmal gibt es mehrere kürzeste Formen;
+gezeigt wird eine davon.
+
+Bei Syllogismen machen \emph{alle} und \emph{keine} Bereiche leer, \emph{einige} verlangt
+einen bewohnten Bereich. Ein Schluss ist gültig, wenn es keine Verteilung gibt, bei der
+die Voraussetzungen stimmen und der Schluss nicht. Von den 256 Formen mit zwei
+Voraussetzungen sind so 15 gültig. Mit \texttt{nonempty} sind es 24, weil aus
+\emph{alle} dann auch \emph{einige} folgt.}
+\en{Every elementary region of a Venn diagram belongs to exactly one row of the truth table
+and to exactly one cell of the Karnaugh map. In the map, neighbouring cells differ in only
+one variable, even across the edge. Two neighbours with the value 1 can therefore be
+combined: $(X\land Y)\lor(X\land\neg Y)=X$. A block of $2^k$ cells saves $k$ variables. The
+package determines all largest blocks by the method of Quine and McCluskey and searches
+them for the smallest selection that covers all ones. Sometimes there are several shortest
+forms; one of them is shown.
+
+In syllogisms, \emph{all} and \emph{no} make regions empty, while \emph{some} requires an
+occupied region. A conclusion is valid if there is no distribution for which the premises
+are true and the conclusion is not. Of the 256 forms with two premises, 15 are valid in
+this sense. With \texttt{nonempty} there are 24, because \emph{all} then implies
+\emph{some}.}
+
+\subsection{\de{Relationen und Abbildungen}\en{Relations and functions}}
+\de{Eine Relation zwischen $A$ und $B$ ist eine Teilmenge von $A\times B$. Wegen
+$|A\times B|=|A|\cdot|B|$ gibt es davon $2^{|A|\cdot|B|}$. Auf einer Menge heißt sie
+\emph{reflexiv}, wenn jedes Element mit sich selbst in Relation steht, \emph{symmetrisch},
+wenn mit $(x,y)$ auch $(y,x)$ dazugehört, \emph{antisymmetrisch}, wenn beides nur für $x=y$
+vorkommt, und \emph{transitiv}, wenn aus $(x,y)$ und $(y,z)$ auch $(x,z)$ folgt.
+Reflexive, symmetrische und transitive Relationen sind Äquivalenzrelationen; sie zerlegen
+die Menge in Klassen. Reflexive, antisymmetrische und transitive sind Ordnungen.
+
+Bei einer Abbildung gehört zu jedem $x\in A$ genau ein $y\in B$. Sie ist \emph{injektiv},
+wenn kein $y$ zweimal getroffen wird, \emph{surjektiv}, wenn jedes $y$ getroffen wird, und
+\emph{bijektiv}, wenn beides gilt. Nur dann ist die Umkehrrelation wieder eine Abbildung.
+
+Ein Hasse-Diagramm lässt alle Paare weg, die aus der Reflexivität und der Transitivität
+folgen. Jedes Element steht so hoch, wie die längste Kette unter ihm lang ist. Die
+Potenzmenge einer Menge mit $n$ Elementen hat $2^n$ Elemente, denn jedes Element kann in
+einer Teilmenge liegen oder nicht. Ihr Diagramm hat $n\,2^{n-1}$ Verbindungen.
+
+Bei Intervallen zerlegen alle vorkommenden Grenzen die Zahlengerade in Punkte und offene
+Lücken. Auf jedem dieser Stücke ist ein Mengenausdruck überall wahr oder überall falsch;
+geprüft wird deshalb ein Wert je Stück. Das Ergebnis ist genau, auch an den Rändern.}
+\en{A relation between $A$ and $B$ is a subset of $A\times B$. As
+$|A\times B|=|A|\cdot|B|$, there are $2^{|A|\cdot|B|}$ of them. On one set, it is called
+\emph{reflexive} if every element is related to itself, \emph{symmetric} if with $(x,y)$ it
+also contains $(y,x)$, \emph{antisymmetric} if both occur only for $x=y$, and
+\emph{transitive} if $(x,y)$ and $(y,z)$ imply $(x,z)$. Reflexive, symmetric and transitive
+relations are equivalence relations; they divide the set into classes. Reflexive,
+antisymmetric and transitive ones are orders.
+
+A function assigns exactly one $y\in B$ to every $x\in A$. It is \emph{injective} if no $y$
+is hit twice, \emph{surjective} if every $y$ is hit, and \emph{bijective} if both hold. Only
+then is the inverse relation a function again.
+
+A Hasse diagram omits all pairs that follow from reflexivity and transitivity. Every
+element is placed as high as the longest chain below it is long. The power set of a set
+with $n$ elements has $2^n$ elements, because every element may or may not belong to a
+subset. Its diagram has $n\,2^{n-1}$ connections.
+
+With intervals, all ends divide the number line into points and open gaps. On each of these
+pieces, a set expression is either true everywhere or false everywhere; therefore one value
+for each piece is checked. The result is exact, also at the ends.}
+
+\subsection{\de{Anzahlen}\en{Numbers}}
+\de{Jede Angabe ist eine lineare Gleichung für die Anzahlen der Grundbereiche. Das
+Paket löst dieses Gleichungssystem mit dem Gauß-Verfahren und nutzt zusätzlich,
+dass Anzahlen nicht negativ sind: Ist eine Summe von Grundbereichen null, sind sie
+alle leer. Bei drei Mengen führt das auf die Siebformel}
+\en{Every given number is a linear equation for the numbers of the elementary
+regions. The package solves this system of equations by Gaussian elimination and
+also uses that numbers are not negative: if a sum of elementary regions is zero, all
+of them are empty. For three sets this leads to the inclusion--exclusion principle}
+\[ |A\cup B\cup C|=|A|+|B|+|C|-|A\cap B|-|A\cap C|-|B\cap C|+|A\cap B\cap C|. \]
+\de{Ein Element, das in genau $k$ der Mengen liegt, wird dabei
+$\binom k1-\binom k2+\binom k3-\dots=1$ Mal gezählt, denn $(1-1)^k=0$. Deshalb gilt die Formel
+für beliebig viele Mengen.}
+\en{An element that lies in exactly $k$ of the sets is counted
+$\binom k1-\binom k2+\binom k3-\dots=1$ time, because $(1-1)^k=0$. Hence the formula holds for any
+number of sets.}
+
+\subsection{\de{Teiler und Primfaktoren}\en{Divisors and prime factors}}
+\de{Enthält $a$ den Primfaktor $p$ genau $r$-mal und $b$ genau $s$-mal, so stehen $\min(r,s)$
+Faktoren $p$ im Schnitt und $\max(r,s)$ in der Vereinigung. Daraus folgen
+$\operatorname{ggT}(a,b)$ und $\operatorname{kgV}(a,b)$ als Produkte der Faktoren im Schnitt und in
+der Vereinigung und wegen $\min(r,s)+\max(r,s)=r+s$ auch
+$\operatorname{ggT}(a,b)\cdot\operatorname{kgV}(a,b)=a\cdot b$. Die gemeinsamen Teiler sind genau die
+Teiler des ggT: $T_a\cap T_b=T_{\operatorname{ggT}(a,b)}$. Streng genommen sind Primfaktoren mit
+Wiederholung keine Menge, sondern eine Multimenge.}
+\en{If $a$ contains the prime factor $p$ exactly $r$ times and $b$ exactly $s$ times, then
+$\min(r,s)$ factors $p$ are in the intersection and $\max(r,s)$ in the union. This yields
+$\gcd(a,b)$ and $\operatorname{lcm}(a,b)$ as the products of the factors in the intersection and in
+the union and, because of $\min(r,s)+\max(r,s)=r+s$, also
+$\gcd(a,b)\cdot\operatorname{lcm}(a,b)=a\cdot b$. The common divisors are exactly the divisors of the
+gcd: $D_a\cap D_b=D_{\gcd(a,b)}$. Strictly speaking, prime factors with repetition are not a set
+but a multiset.}
+
+\subsection{\de{Unendliche Mengen}\en{Infinite sets}}
+\de{Zwei Mengen heißen gleichmächtig, wenn es eine bijektive Abbildung zwischen ihnen gibt. Eine
+Menge heißt abzählbar unendlich, wenn sie gleichmächtig zu $\mathbb N$ ist. Für die ganzen Zahlen
+steht $z>0$ auf Platz $2z$ und $z\le0$ auf Platz $1-2z$. Im Gitter liegen vor der Diagonale mit
+Zeile plus Spalte $=s$ genau $\frac{(s-2)(s-1)}2$ Felder, daraus folgt der Platz jedes Paares. Bei
+den Brüchen zählen nur gekürzte Felder; das Paket geht den Weg dafür Schritt für Schritt.}
+\en{Two sets have the same cardinality if there is a bijection between them. A set is countably
+infinite if it has the same cardinality as $\mathbb N$. For the integers, $z>0$ is in place $2z$ and
+$z\le0$ in place $1-2z$. In the grid there are exactly $\frac{(s-2)(s-1)}2$ cells before the
+diagonal with row plus column $=s$, which yields the place of every pair. For fractions only reduced
+cells count; the package follows the path step by step.}
+
+\de{Die Zahl $x$ des Diagonalverfahrens weicht von der $n$-ten Zahl an der $n$-ten Stelle ab. Da
+sie nur die beiden Ziffern der Regel enthält, ist auch ihre Dezimaldarstellung eindeutig, solange
+nicht 0 und 9 gewählt sind (wegen $0{,}0999\ldots=0{,}1$). Ebenso kann $D=\{x\in A\mid x\notin
+f(x)\}$ kein Wert von $f$ sein: Aus $D=f(d)$ folgte $d\in D$ genau dann, wenn $d\notin D$. Deshalb
+hat die Potenzmenge jeder Menge mehr Elemente als die Menge selbst.}
+\en{The number $x$ of the diagonal argument differs from the $n$th number in the $n$th place. As it
+contains only the two digits of the rule, its decimal representation is unique unless 0 and 9 are
+chosen (because of $0.0999\ldots=0.1$). In the same way $D=\{x\in A\mid x\notin f(x)\}$ cannot be a
+value of $f$: from $D=f(d)$ it would follow that $d\in D$ if and only if $d\notin D$. Therefore the
+power set of every set has more elements than the set itself.}
+
+\subsection{\de{Punktmengen}\en{Sets of points}}
+\de{Jeder Vergleich hat die Form $f(x,y)<0$, $\le0$ oder $=0$. Die Kurven $f(x,y)=0$ zerlegen den
+Ausschnitt in Flächen, Bögen und Ecken. Auf jedem dieser Stücke ändert sich kein Vorzeichen,
+also genügt ein Punkt, um zu entscheiden, ob das Stück zur Menge gehört. Daraus folgt auch, ob
+ein Rand durchgezogen oder gestrichelt ist. Geraden sind genau, andere Kurven werden auf einem
+Raster gesucht, mit dem Newton-Verfahren auf die Kurve gezogen und durch Bézierkurven
+beschrieben. Einzelheiten, die kleiner sind als ein Hundertstel des Ausschnitts, können
+fehlen, ebenso Bedingungen ohne Vorzeichenwechsel wie $x^2\le0$.}
+\en{Every comparison has the form $f(x,y)<0$, $\le0$ or $=0$. The curves $f(x,y)=0$ divide the
+window into faces, arcs and corners. No sign changes on any of these pieces, so one point
+suffices to decide whether the piece belongs to the set. This also tells whether a boundary is
+solid or dashed. Straight lines are exact; other curves are located on a grid, moved onto the
+curve with Newton's method and described by Bézier curves. Details smaller than one hundredth
+of the window may be missing, and so may conditions without a change of sign such as
+$x^2\le0$.}
+
+\subsection{\de{Ränder}\en{Boundaries}}
+\de{Alle Kreise werden an ihren Schnittpunkten in Bögen zerlegt. Ein Bogen gehört
+zum Rand eines Bereichs, wenn der Ausdruck auf seinen beiden Seiten verschiedene
+Wahrheitswerte hat. Diese Bögen werden zu geschlossenen Zügen verkettet. Die Ränder
+sind deshalb glatte Kurven und keine Streckenzüge. Den Flächeninhalt liefert die
+Formel von Green:}
+\en{All circles are divided into arcs at their intersections. An arc belongs to the
+boundary of a region if the expression has different truth values on its two sides.
+These arcs are chained to closed loops. The boundaries are therefore smooth curves
+and not polygons. The area follows from Green's formula:}
+\[ F=\frac12\oint (x\,dy-y\,dx). \]
+\de{Beschriftungen stehen im Mittelpunkt des größten Kreises, der in den Bereich
+passt.}
+\en{Labels are placed at the centre of the largest circle that fits into the
+region.}
+
+\subsection{\de{Flächentreue Euler-Diagramme}\en{Area-proportional Euler diagrams}}
+\de{Zwei Kreise mit den Radien $r$ und $s$ und dem Abstand $d$ überlappen sich in einem
+Zweieck. Mit $x=\frac{d^2+r^2-s^2}{2d}$ hat es die Fläche}
+\en{Two circles with radii $r$ and $s$ at distance $d$ overlap in a lens. With
+$x=\frac{d^2+r^2-s^2}{2d}$ its area is}
+\[ F=r^2\arccos\frac{x}{r}+s^2\arccos\frac{d-x}{s}-d\sqrt{r^2-x^2}. \]
+\de{Die Radien folgen aus den Anzahlen, und $d$ liefert eine Intervallhalbierung, denn
+$F$ fällt mit wachsendem Abstand. Drei Kreise haben neun Zahlen (Mittelpunkte und
+Radien), von denen Verschieben und Drehen drei verbrauchen. Übrig bleiben sechs Größen
+für sieben Bereiche. Deshalb gibt es im Allgemeinen keine genaue Lösung mit Kreisen.
+Drei Ellipsen haben zwölf freie Größen. Das Paket verschiebt und streckt die Formen mit
+dem Verfahren von Levenberg und Marquardt, bis die Summe der quadrierten Abweichungen
+am kleinsten ist. Die angegebene Abweichung ist der größte Unterschied zwischen dem
+Anteil eines Bereichs an der Gesamtfläche und seinem Anteil an der Gesamtzahl.}
+\en{The radii follow from the numbers, and $d$ is found by bisection because $F$
+decreases with growing distance. Three circles have nine parameters (centres and
+radii), three of which are used up by shifting and rotating. Six remain for seven
+regions, so in general there is no exact solution with circles. Three ellipses have
+twelve free parameters. The package moves and stretches the shapes with the
+Levenberg--Marquardt algorithm until the sum of the squared deviations is smallest.
+The deviation reported is the largest difference between a region's share of the total
+area and its share of the total number.}
+
+\subsection{\de{Zahlenbereiche}\en{Number domains}}
+\de{Es gilt $\mathbb{N}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}\subset\mathbb{C}\subset\mathbb{H}$.
+Die Bruchzahlen $\mathbb{Q}^+$ passen nicht in diese Kette, denn
+$\mathbb{Z}\cap\mathbb{Q}^+=\mathbb{N}$ und weder $\mathbb{Z}\subset\mathbb{Q}^+$ noch
+$\mathbb{Q}^+\subset\mathbb{Z}$. Ein Rechner arbeitet mit gerundeten Zahlen und kann Irrationalität nicht beweisen. Das
+Paket nennt eine Zahl aus Ziffern und Grundrechenarten rational. Kommen Wurzeln,
+Potenzen oder Funktionen vor, sucht es einen Bruch mit einem Nenner bis 1000, der auf
+etwa zwölf Stellen passt. Findet es keinen, gilt die Zahl als irrational. Für
+Schulaufgaben reicht das; besondere Fälle ordnet man mit
+\texttt{\textbackslash setsElements} von Hand ein.}
+\en{We have $\mathbb{N}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}\subset\mathbb{C}\subset\mathbb{H}$.
+The non-negative rational numbers $\mathbb{Q}^+$ do not fit into this chain, because
+$\mathbb{Z}\cap\mathbb{Q}^+=\mathbb{N}$ and neither $\mathbb{Z}\subset\mathbb{Q}^+$ nor
+$\mathbb{Q}^+\subset\mathbb{Z}$. A computer works with rounded numbers and cannot prove irrationality. The package calls
+a number built from digits and basic arithmetic rational. If roots, powers or functions
+occur, it looks for a fraction with a denominator up to 1000 that agrees to about twelve
+digits. If there is none, the number is taken as irrational. This suffices for school
+exercises; special cases can be placed by hand with
+\texttt{\textbackslash setsElements}.}

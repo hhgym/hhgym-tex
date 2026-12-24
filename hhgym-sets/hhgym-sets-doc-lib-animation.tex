@@ -1,0 +1,80 @@
+% hhgym-sets, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Bildfolgen und Animationen}\en{film strips and animations}}\label{sec:animation}
+\de{Ein Inhalt wird mehrmals gezeichnet, während \cs{setsTime} von \texttt{from} bis
+\texttt{to} läuft. \cs{setsFrame} ist die Nummer des Bildes ab 1. Beide lassen sich in
+Optionen und Koordinaten verwenden.}
+\en{A content is drawn several times while \cs{setsTime} runs from \texttt{from} to
+\texttt{to}. \cs{setsFrame} is the number of the picture starting at 1. Both can be used in
+options and coordinates.}
+\begin{tkzltxexample}[]
+\usepackage[animation]{hhgym-sets}
+\end{tkzltxexample}
+
+\hhgymMacroSection{setsFrames}
+\begin{NewMacroBox}{setsFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Setzt die Bilder nebeneinander. Der Inhalt steht in einer Umgebung \texttt{setsscene}.
+Alle Bilder bekommen denselben Ausschnitt.}
+\en{Places the pictures side by side. The content is put into an environment
+\texttt{setsscene}. All pictures get the same extent.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames, columns}{4, 4}{\de{Zahl der Bilder, Bilder je Zeile}\en{number of pictures, pictures per row}}
+\TOline{from, to}{0, 1}{\de{Werte von \cs{setsTime}}\en{values of \cs{setsTime}}}
+\TOline{cyclic}{---}{\de{ohne das letzte Bild, das dem ersten gleicht}\en{without the last picture, which equals the first}}
+\TOline{back}{---}{\de{hin und zurück}\en{forth and back}}
+\TOline{options}{---}{\de{Optionen der Umgebung}\en{options of the environment}}
+\TOline{environment}{setsscene}{\de{\texttt{tikzpicture} für Bilder ohne Szene oder \texttt{none}}\en{\texttt{tikzpicture} for pictures without a scene or \texttt{none}}}
+\TOline{labels}{---}{\de{Beschriftung, ohne Wert \cs{setsTime}}\en{label, without a value \cs{setsTime}}}
+\TOline{frame}{\de{gemessen}\en{measured}}{\de{fester Ausschnitt}\en{fixed extent}, \texttt{\{(-2,-2)(2,2)\}}}
+\TOline{clip}{true}{\de{am festen Ausschnitt abschneiden}\en{clip at the fixed extent}}
+\TOline{separator}{\cs{quad}}{\de{zwischen den Bildern}\en{between the pictures}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Kreise nähern sich, und der Schnitt wächst:}
+\en{Two circles approach each other, and the intersection grows:}
+\begin{tkzexample}[]
+\setsFrames[frames=4, from=1.3, to=0.4,
+    labels={$d=\pgfmathprintnumber[fixed, precision=1]{\setsTime}$},
+    options={radius=0.7, distance=\setsTime, universe=false}]
+  {\setsFill{A \cap B}}
+\end{tkzexample}
+\de{Mit \texttt{environment=tikzpicture} laufen auch Befehle ohne Szene, hier drehen sich
+Kugeln (Bibliothek \texttt{spheres}):}
+\en{With \texttt{environment=tikzpicture} commands without a scene work, too; here spheres
+rotate (library \texttt{spheres}):}
+\begin{tkzexample}[]
+\setsFrames[frames=4, to=90, environment=tikzpicture]
+  {\setsSpheres[radius=0.7, view={\setsTime}{20}]{(A \cap B) \setminus C}}
+\end{tkzexample}
+
+\hhgymMacroSection{setsStep}
+\begin{NewMacroBox}{setsStep}{\marg{\de{Bilder}\en{pictures}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet den Inhalt nur in den genannten Bildern: \texttt{3}, \texttt{2-}, \texttt{-2},
+\texttt{1,3-4}. So entsteht eine Lösung Schritt für Schritt.}
+\en{Draws the content only in the given pictures: \texttt{3}, \texttt{2-}, \texttt{-2},
+\texttt{1,3-4}. This builds up a solution step by step.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsFrames[frames=3, labels={\setsFrame.},
+    options={sets={A,B,C}, radius=1, margin=0.3}]{%
+  \setsStep{1-2}{\setsFill[blue!20]{A}}
+  \setsStep{2}{\setsFill[orange!50]{B \cap C}}
+  \setsStep{3}{\setsFill{A \cup (B \cap C)}}}
+\end{tkzexample}
+
+\hhgymMacroSection{setsAnimate}
+\begin{NewMacroBox}{setsAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus mit dem Paket \textsf{animate} ein bewegtes Bild. Es läuft in Programmen mit
+JavaScript wie dem Adobe Reader; andere zeigen das erste Bild. Die Optionen sind dieselben,
+\texttt{frames} ist mit 24 vorbelegt. Dazu kommen \texttt{fps} (12 Bilder je Sekunde) und
+\texttt{animate} mit Optionen des Pakets (\texttt{\{controls,loop\}}).}
+\en{Turns it into a moving picture with the package \textsf{animate}. It runs in programs with
+JavaScript such as Adobe Reader; others show the first picture. The options are the same,
+\texttt{frames} is preset to 24. In addition there are \texttt{fps} (12 pictures per second)
+and \texttt{animate} with options of the package (\texttt{\{controls,loop\}}).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsAnimate[frames=10, back, from=1.8, to=0.6,
+    options={radius=1, distance=\setsTime, universe=false}]
+  {\setsFill{A \cap B}}
+\end{tkzexample}

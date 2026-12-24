@@ -1,0 +1,334 @@
+% hhgym-waves, Bibliothek / library signals
+\hhgymLibrarySection{signals}{\de{Signale}\en{signals}}\label{sec:signals}
+\de{Die Bibliothek behandelt Größen, die nur von der Zeit abhängen: periodische
+Signale und ihre Fourier-Reihe, Modulation und Demodulation, Abtastung und das
+Oszilloskop. Signale werden mit \cs{wavedef} beschrieben und mit \cs{drawwave}
+gezeichnet; auch \cs{wavePhasor}, \cs{waveMeasure} und die Summe \texttt{sum}
+arbeiten damit.}
+\en{The library treats quantities that only depend on time: periodic signals and
+their Fourier series, modulation and demodulation, sampling and the oscilloscope.
+Signals are described with \cs{wavedef} and drawn with \cs{drawwave};
+\cs{wavePhasor}, \cs{waveMeasure} and the sum \texttt{sum} work with them, too.}
+
+\subsection{\de{Signale beschreiben}\en{Describing signals}}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+signal & \texttt{sine}, \texttt{square}, \texttt{triangle}, \texttt{sawtooth}, \texttt{am}\de{ oder }\en{ or }\texttt{fm}\\
+frequency, period, amplitude, phase & \de{wie bei Wellen (Vorgabe 1, Phase 0)}\en{as for waves (default 1, phase 0)}\\
+offset, duty & \de{Gleichanteil; Tastgrad des Rechtecks (0.5)}\en{constant part; duty cycle of the square signal (0.5)}\\
+\midrule
+fourier & \de{Teilsumme der Fourier-Reihe einer Form (\texttt{square}, \texttt{triangle}, \texttt{sawtooth}) oder eines Signals}\en{partial sum of the Fourier series of a shape (\texttt{square}, \texttt{triangle}, \texttt{sawtooth}) or of a signal}\\
+terms & \de{Zahl der Teilschwingungen, die nicht verschwinden (5)}\en{number of non-vanishing components (5)}\\
+\midrule
+carrier & \de{Trägerfrequenz bei \texttt{am} und \texttt{fm} (10)}\en{carrier frequency for \texttt{am} and \texttt{fm} (10)}\\
+message & \de{moduliertes Signal; ohne Angabe ein Sinus mit \texttt{message frequency} (1)}\en{modulating signal; if missing, a sine with \texttt{message frequency} (1)}\\
+depth, suppressed & \de{Modulationsgrad (0.5); Träger unterdrücken (AM)}\en{modulation depth (0.5); suppress the carrier (AM)}\\
+deviation & \de{Frequenzhub (5, FM)}\en{frequency deviation (5, FM)}\\
+\midrule
+product & \de{Produkt mehrerer Signale (Mischer)}\en{product of several signals (mixer)}\\
+rectify & \de{Gleichrichtung; mit \texttt{shape=half} nur die positiven Halbwellen}\en{rectification; with \texttt{shape=half} only the positive half waves}\\
+demodulate & \de{Diode mit RC-Glied (Hüllkurvendetektor)}\en{diode with RC element (envelope detector)}\\
+lowpass & \de{RC-Tiefpass}\en{RC low-pass filter}\\
+time constant, cutoff & \de{Zeitkonstante $RC$ oder Grenzfrequenz $1/(2\pi RC)$}\en{time constant $RC$ or cutoff frequency $1/(2\pi RC)$}\\
+\midrule
+sample & \de{abgetastetes Signal}\en{sampled signal}\\
+rate & \de{Abtastrate (8 Werte je Periode)}\en{sampling rate (8 values per period)}\\
+bits, range & \de{Stufen: $2^\mathtt{bits}$ zwischen $-\mathtt{range}$ und \texttt{range} (Amplitude)}\en{levels: $2^\mathtt{bits}$ between $-\mathtt{range}$ and \texttt{range} (amplitude)}\\
+reconstruct & \de{Verlauf zwischen den Werten: \texttt{hold} (Treppe, Vorgabe), \texttt{linear}, \texttt{sinc}}\en{curve between the values: \texttt{hold} (staircase, default), \texttt{linear}, \texttt{sinc}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Eine Fourier-Reihe mit ihren Teilschwingungen und als Kette von Zeigern
+(\texttt{circles} bei \cs{wavePhasor} zeichnet für jeden Zeiger einen Kreis):}
+\en{A Fourier series with its components, and as a chain of phasors
+(\texttt{circles} in \cs{wavePhasor} draws a circle for each phasor):}
+\begin{tkzexample}[]
+\wavedef{F}{fourier=square, terms=4}
+\begin{wavescene}[axes=time, length=2, x=3cm]
+  \drawwave[gray]{signal=square}
+  \drawwave[members]{F}
+\end{wavescene}\quad
+\begin{tikzpicture}
+  \wavePhasor[time=0.1, circles]{F}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Mehr Glieder nähern den Sägezahn besser an. Das Überschwingen an der
+Sprungstelle bleibt aber bei rund 9\,\% der Sprunghöhe (Gibbs-Phänomen):}
+\en{More terms approximate the sawtooth better. The overshoot at the jump,
+however, remains about 9\,\% of the height of the jump (Gibbs phenomenon):}
+\begin{tkzexample}[]
+\foreach \n in {2, 5, 25} {%
+  \begin{wavescene}[axes=time, length=2, x=1.75cm]
+    \drawwave[gray]{signal=sawtooth}
+    \drawwave{fourier=sawtooth, terms=\n}
+  \end{wavescene} }
+\end{tkzexample}
+\de{Amplituden- und Frequenzmodulation mit derselben Botschaft:}
+\en{Amplitude and frequency modulation with the same message:}
+\begin{tkzexample}[]
+\wavedef{B}{signal=sine}
+\begin{tabular}{@{}c@{}}
+  \begin{wavescene}[axes=time, length=2, x=5cm, height=1.6]
+    \drawwave[orange]{B}
+  \end{wavescene}\\
+  \begin{wavescene}[axes=time, length=2, x=5cm, height=1.6]
+    \drawwave[envelope]{signal=am, carrier=12, message=B, depth=0.5}
+  \end{wavescene}\\
+  \begin{wavescene}[axes=time, length=2, x=5cm, height=1.6]
+    \drawwave{signal=fm, carrier=12, message=B, deviation=7}
+  \end{wavescene}
+\end{tabular}
+\end{tkzexample}
+\de{Der Hüllkurvendetektor folgt der Einhüllenden. Ist die Zeitkonstante zu groß,
+kommt er bei fallender Einhüllender nicht nach (rechts):}
+\en{The envelope detector follows the envelope. If the time constant is too large,
+it cannot follow a falling envelope (right):}
+\begin{tkzexample}[]
+\wavedef{A}{signal=am, carrier=15, depth=0.6}
+\foreach \T in {0.1, 0.8} {%
+  \begin{wavescene}[axes=time, length=2, x=2.8cm, height=1.8]
+    \drawwave[gray, thin]{A}
+    \drawwave[red]{demodulate=A, time constant=\T}
+  \end{wavescene} }
+\end{tkzexample}
+\de{Gleichrichtung und Glättung mit einem Tiefpass:}
+\en{Rectification and smoothing with a low-pass filter:}
+\begin{tkzexample}[]
+\wavedef{G}{rectify={signal=sine}}
+\begin{wavescene}[axes=time, length=3, x=2.8cm]
+  \drawwave[gray, dashed]{signal=sine}
+  \drawwave{G}
+  \drawwave[red]{lowpass=G, time constant=0.3}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSpectrum}
+\begin{NewMacroBox}{waveSpectrum}{\oarg{\de{Optionen}\en{options}}\marg{\de{Signal}\en{signal}}}
+\de{Zeichnet das Amplitudenspektrum als Linien über der Frequenz, passend zu
+\texttt{axes=plane}. Für Fourier-Reihen und Modulation wird es geschlossen
+berechnet, sonst mit der diskreten Fourier-Transformation über eine Periode.}
+\en{Draws the amplitude spectrum as lines over the frequency, to be used with
+\texttt{axes=plane}. For Fourier series and modulation it is computed in closed
+form, otherwise with the discrete Fourier transform over one period.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{\de{Szene}\en{scene}}{\de{Frequenzbereich}\en{range of frequencies}}
+\TOline{labels, unit}{---}{\de{Frequenz an jeder Linie, etwa in \texttt{kHz}}\en{frequency at each line, for example in \texttt{kHz}}}
+\TOline{dots, mean}{---}{\de{Punkte an den Spitzen; Linie für den Gleichanteil}\en{dots at the tips; line for the constant part}}
+\TOline{relative, power}{---}{\de{größte Linie gleich 1; Quadrat der Amplitude}\en{largest line equal to 1; square of the amplitude}}
+\TOline{threshold}{0.005}{\de{kleinere Linien weglassen (Anteil der größten)}\en{leave out smaller lines (fraction of the largest)}}
+\TOline{window}{\de{Periode}\en{period}}{\de{ausgewertete Dauer}\en{evaluated duration}}
+\TOline{shift, scale}{0, 1}{\de{Linien verschieben (Vergleich zweier Spektren), überhöhen}\en{shift the lines (to compare two spectra), exaggerate}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Rechteck und Dreieck enthalten nur ungerade Vielfache der Grundfrequenz:}
+\en{Square and triangle signals only contain odd multiples of the fundamental:}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=0:12, x=0.8cm, y=2cm,
+    y domain=0:1.4, x label={$f/f_1$}, y label={$A$}]
+  \waveSpectrum[shift=-0.1]{signal=square}
+  \waveSpectrum[orange, shift=0.1]{signal=triangle}
+\end{wavescene}
+\end{tkzexample}
+\de{Bei der Amplitudenmodulation mit einem Ton entstehen zwei Seitenlinien, bei der
+Frequenzmodulation viele:}
+\en{Amplitude modulation with one tone yields two side lines, frequency modulation
+yields many:}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=0:20, x=0.31cm, y=2cm, x ticks=5,
+    y domain=0:1.2, x label={$f$}, y label={$A$}]
+  \waveSpectrum[labels]{signal=am, carrier=10, message frequency=2}
+\end{wavescene}
+\begin{wavescene}[axes=plane, domain=0:20, x=0.31cm, y=2cm, x ticks=5,
+    y domain=0:1.2, x label={$f$}, y label={$A$}]
+  \waveSpectrum{signal=fm, carrier=10, deviation=4}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSamples}
+\begin{NewMacroBox}{waveSamples}{\oarg{\de{Optionen}\en{options}}\marg{\de{Signal}\en{signal}}}
+\de{Zeichnet die Abtastwerte eines Signals.}
+\en{Draws the samples of a signal.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rate, bits, range}{\de{Signal}\en{signal}}{\de{wie in der Beschreibung}\en{as in the description}}
+\TOline{stems}{true}{\de{Striche zur Zeitachse}\en{lines to the time axis}}
+\TOline{levels}{---}{\de{Stufen der Quantisierung als Linien}\en{quantisation levels as lines}}
+\TOline{codes}{---}{\de{Nummer der Stufe als Dualzahl}\en{number of the level in binary}}
+\TOline{domain}{\de{Szene}\en{scene}}{\de{Zeitbereich}\en{range of times}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Abtastung mit drei Bit und das Treppensignal des Wandlers:}
+\en{Sampling with three bits and the staircase signal of the converter:}
+\begin{tkzexample}[]
+\wavedef{S}{signal=sine, frequency=0.5, amplitude=2}
+\wavedef{D}{sample=S, rate=8, bits=3}
+\begin{wavescene}[axes=time, length=2, x=6cm, height=2.4]
+  \drawwave[gray]{S}
+  \drawwave{D}
+  \waveSamples[levels, codes]{D}
+\end{wavescene}
+\end{tkzexample}
+\de{Ist die Abtastrate kleiner als die doppelte Signalfrequenz, täuschen die Werte
+eine langsamere Schwingung vor (Aliasing):}
+\en{If the sampling rate is less than twice the signal frequency, the samples feign a
+slower oscillation (aliasing):}
+\begin{tkzexample}[]
+\wavedef{S}{signal=sine, frequency=9}
+\wavedef{D}{sample=S, rate=10, reconstruct=sinc}
+\begin{wavescene}[axes=time, length=2, x=6cm]
+  \drawwave[gray, thin]{S}
+  \drawwave[red]{D}
+  \waveSamples[stems=false]{D}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveScope}
+\begin{NewMacroBox}{waveScope}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Signalen}\en{list of signals}}}
+\de{Zeichnet den Schirm eines Oszilloskops mit $10\times8$ Teilungen und bis zu vier
+Kanälen. Der Befehl steht in einer \texttt{tikzpicture}-Umgebung. Auch Wellen
+(am Ort $x=0$) und Schwinger sind erlaubt.}
+\en{Draws the screen of an oscilloscope with $10\times8$ divisions and up to four
+channels. The command is used in a \texttt{tikzpicture} environment. Waves (at
+$x=0$) and oscillators are allowed, too.}
+\begin{hhgymTable}
+\OptHead
+\TOline{time/div}{\de{Viertelperiode}\en{quarter period}}{\de{Zeit je Teilung, etwa \texttt{0.2 ms}}\en{time per division, such as \texttt{0.2 ms}}}
+\TOline{volts/div}{\de{automatisch}\en{automatic}}{\de{Spannung je Teilung; für jeden Kanal eine Angabe wie \texttt{\{1 V, 0.5 V\}}}\en{voltage per division; one value per channel such as \texttt{\{1 V, 0.5 V\}}}}
+\TOline{position}{0}{\de{Lage der Nulllinien in Teilungen, je Kanal}\en{position of the zero lines in divisions, per channel}}
+\TOline{trigger, trigger level}{---, 0}{\de{steigender Durchgang (\texttt{falling}: fallender) des ersten Kanals in der Bildmitte; Schwelle}\en{rising edge (\texttt{falling}: falling edge) of the first channel at the centre; level}}
+\TOline{time}{0}{\de{Zeit am linken Bildrand}\en{time at the left edge}}
+\TOline{sum, channels}{---, true}{\de{Summe der ersten beiden Kanäle in dieser Höhe; Kanäle selbst zeichnen}\en{sum of the first two channels at this position; draw the channels themselves}}
+\TOline{xy, duration}{---}{\de{XY-Betrieb: Kanal 1 waagerecht, Kanal 2 senkrecht; Dauer}\en{XY mode: channel 1 horizontal, channel 2 vertical; duration}}
+\TOline{cursors, level cursors}{---}{\de{zwei Zeiten ab dem linken Bildrand; zwei Spannungen von Kanal 1; mit angezeigter Differenz}\en{two times from the left edge; two voltages of channel 1; the difference is displayed}}
+\TOline{readout, labels}{---, true}{\de{Einstellungen unter dem Schirm; Kanalnummern an den Nulllinien}\en{settings below the screen; channel numbers at the zero lines}}
+\TOline{light}{---}{\de{heller Schirm für den Druck}\en{light screen for printing}}
+\TOline{division, center}{0.6, \{(0,0)\}}{\de{Größe einer Teilung; Mitte des Schirms}\en{size of a division; centre of the screen}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Kanäle mit Zeit- und Spannungscursor:}
+\en{Two channels with time and voltage cursors:}
+\begin{tkzexample}[]
+\wavedef{X}{signal=sine, frequency=1 kHz, amplitude=2 V}
+\wavedef{Y}{signal=square, frequency=2 kHz, amplitude=0.5 V}
+\begin{tikzpicture}
+  \waveScope[time/div=0.2 ms, volts/div={1 V, 0.5 V},
+      position={1.2,-2.8}, readout,
+      cursors={0.25 ms, 1.25 ms}, level cursors={-2,2}]{X,Y}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Heller Schirm als Ableseübung und die Summe zweier Signale:}
+\en{Light screen as a reading exercise, and the sum of two signals:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveScope[light, readout, division=0.55, trigger,
+      time/div=5 ms, volts/div=2 V]
+    {{signal=sine, frequency=50 Hz, amplitude=6 V}}
+\end{tikzpicture}\quad
+\begin{tikzpicture}
+  \waveScope[readout, division=0.55, position={2.8,1}, sum=-2,
+      volts/div=1]
+    {{signal=sine}, {signal=sine, frequency=3, amplitude=0.6}}
+\end{tikzpicture}
+\end{tkzexample}
+\de{XY-Betrieb: Eine Lissajous-Figur verrät das Frequenzverhältnis und die Phase.
+Legt man die Botschaft waagerecht und das modulierte Signal senkrecht an, entsteht
+das Modulationstrapez, aus dem sich der Modulationsgrad ablesen lässt:}
+\en{XY mode: a Lissajous figure reveals the ratio of the frequencies and the phase.
+With the message horizontal and the modulated signal vertical, the modulation
+trapezoid appears, from which the modulation depth can be read:}
+\begin{tkzexample}[]
+\wavedef{B}{signal=sine}
+\begin{tikzpicture}
+  \waveScope[xy, division=0.55, volts/div=0.33]
+    {{signal=sine, frequency=2}, {signal=sine, frequency=3, phase=90}}
+\end{tikzpicture}\quad
+\begin{tikzpicture}
+  \waveScope[xy, division=0.55, volts/div=0.5]
+    {B, {signal=am, carrier=40, message=B, depth=0.5}}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Werte von Signalen}\en{Values of signals}}
+\de{\cs{waveValue} kennt für Signale außer \texttt{frequency} und \texttt{period}:}
+\en{For signals, \cs{waveValue} knows in addition to \texttt{frequency} and
+\texttt{period}:}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+min, max, peak to peak & \de{Extremwerte und ihr Abstand}\en{extreme values and their distance}\\
+mean, rms & \de{Mittelwert, Effektivwert}\en{mean, root mean square}\\
+harmonic 3 & \de{Amplitude der dritten Harmonischen}\en{amplitude of the third harmonic}\\
+modulation index, bandwidth & \de{Modulationsgrad oder -index, Bandbreite (FM: Carson-Regel)}\en{modulation depth or index, bandwidth (FM: Carson's rule)}\\
+time constant, cutoff & \de{Filter}\en{filter}\\
+nyquist frequency, alias frequency & \de{halbe Abtastrate, scheinbare Frequenz}\en{half the sampling rate, apparent frequency}\\
+levels, step, bit rate & \de{Zahl und Höhe der Stufen, Bitrate}\en{number and height of the levels, bit rate}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzltxexample}[]
+\wavedef{U}{signal=sine, frequency=50 Hz, amplitude=325 V}
+$U_\mathrm{eff}=\waveValue{U}{rms}\,\mathrm{V}$,
+$f'=\waveValue{sample={signal=sine, frequency=9}, rate=10}
+  {alias frequency}$
+\end{tkzltxexample}
+\begin{center}
+\wavedef{U}{signal=sine, frequency=50 Hz, amplitude=325 V}
+$U_\mathrm{eff}=\waveValue{U}{rms}\,\mathrm{V}$,\quad
+$f'=\waveValue{sample={signal=sine, frequency=9}, rate=10}{alias frequency}$
+\end{center}
+
+\de{Stile: \texttt{wave spectral line}, \texttt{wave spectral dot}, \texttt{wave spectral
+label}, \texttt{wave sample}, \texttt{wave sample stem}, \texttt{wave sample code},
+\texttt{wave level line}; am Oszilloskop \texttt{wave scope case}, \texttt{screen},
+\texttt{grid}, \texttt{axis}, \texttt{trace}, \texttt{cursor}, \texttt{value} und
+\texttt{readout} (jeweils mit \texttt{wave scope} davor). Die Kanalfarben heißen
+\texttt{wavescope1} bis \texttt{wavescope4}.}
+\en{Styles: \texttt{wave spectral line}, \texttt{wave spectral dot}, \texttt{wave
+spectral label}, \texttt{wave sample}, \texttt{wave sample stem}, \texttt{wave sample
+code}, \texttt{wave level line}; for the oscilloscope \texttt{wave scope case},
+\texttt{screen}, \texttt{grid}, \texttt{axis}, \texttt{trace}, \texttt{cursor},
+\texttt{value} and \texttt{readout} (each preceded by \texttt{wave scope}). The colours
+of the channels are \texttt{wavescope1} to \texttt{wavescope4}.}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{wave spectral line}{draw=wavecolor, line width=1.6pt}{\de{Linien des Spektrums}\en{lines of the spectrum}}
+\hhgymStyle{fdot}{wave spectral dot}{fill=wavecolor}{\de{Spitzen der Linien}\en{tips of the lines}}
+\hhgymStyle{text}{wave spectral label}{font=\textbackslash scriptsize, above, inner sep=2pt}{\de{Beschriftung der Linien}\en{labels of the lines}}
+\hhgymStyle{dot}{wave sample}{fill=red!80!black, minimum size=3.4pt}{\de{Abtastwerte}\en{samples}}
+\hhgymStyle{line}{wave sample stem}{draw=red!80!black, line width=0.5pt}{\de{Linien zu den Abtastwerten}\en{stems of the samples}}
+\hhgymStyle{text}{wave sample code}{font=\textbackslash tiny\textbackslash ttfamily, inner sep=2.5pt, rotate=0}{\de{Binärzahlen}\en{binary codes}}
+\hhgymStyle{line}{wave level line}{draw=black!25, very thin}{\de{Quantisierungsstufen}\en{quantisation levels}}
+\hhgymStyle{area}{wave scope case}{fill=black!12, draw=black!60, rounded corners=3pt}{\de{Gehäuse des Oszilloskops}\en{case of the oscilloscope}}
+\hhgymStyle{area}{wave scope screen}{fill=black!88!blue, draw=black}{\de{Bildschirm}\en{screen}}
+\hhgymStyle{dark}{wave scope grid}{draw=white!38!black, line width=0.25pt}{\de{Raster}\en{grid}}
+\hhgymStyle{dark}{wave scope axis}{draw=white!55!black, line width=0.4pt}{\de{Mittelachsen}\en{centre axes}}
+\hhgymStyle{dark}{wave scope tick}{draw=white!55!black, line width=0.3pt}{\de{Teilstriche}\en{ticks}}
+\hhgymStyle{line}{wave scope trace}{line width=1pt, line join=round}{\de{Grundstil der Kurven}\en{base style of the traces}}
+\hhgymStyle{line}{wave scope 1}{draw=wavescope1}{\de{Farbe von Kanal 1}\en{colour of channel 1}}
+\hhgymStyle{line}{wave scope 2}{draw=wavescope2, wave bw=densely dashed}{\de{Farbe von Kanal 2}\en{colour of channel 2}}
+\hhgymStyle{line}{wave scope 3}{draw=wavescope3, wave bw=densely dotted}{\de{Farbe von Kanal 3}\en{colour of channel 3}}
+\hhgymStyle{line}{wave scope 4}{draw=wavescope4, wave bw=dash dot}{\de{Farbe von Kanal 4}\en{colour of channel 4}}
+\hhgymStyle{dark}{wave scope cursor}{draw=white!85!black, densely dashed, line width=0.6pt}{\de{Cursor}\en{cursors}}
+\hhgymStyle{text}{wave scope value}{font=\textbackslash scriptsize, text=white, fill=black!88!blue, anchor=north east, inner sep=1pt}{\de{Messwerte im Bild}\en{measured values}}
+\hhgymStyle{text}{wave scope mark}{font=\textbackslash tiny\textbackslash bfseries, anchor=east, inner sep=1pt}{\de{Nullmarken der Kanäle}\en{zero marks of the channels}}
+\hhgymStyle{none}{wave scope text 1 \dots\ 4}{\de{leer}\en{empty}}{\de{Zusatz für den Text von Kanal 1 bis 4}\en{addition for the text of channel 1 to 4}}
+\hhgymStyle{text}{wave scope readout}{font=\textbackslash scriptsize\textbackslash sffamily, fill=black!88!blue, text=white, inner sep=2pt, rounded corners=1pt}{\de{Anzeige der Einstellungen}\en{readout of the settings}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{wave level line/.append style={draw=red, very thick},
+  wave sample code/.append style={text=blue, font=\bfseries},
+  wave sample/.append style={fill=orange}}
+\wavedef{S}{signal=sine, frequency=0.5, amplitude=2}
+\wavedef{D}{sample=S, rate=8, bits=3}
+\begin{wavescene}[axes=time, length=2, x=6cm, height=2.4]
+  \drawwave[gray]{S}
+  \drawwave{D}
+  \waveSamples[levels, codes]{D}
+\end{wavescene}}
+\end{tkzexample}

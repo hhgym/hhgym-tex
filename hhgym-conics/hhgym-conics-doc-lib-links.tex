@@ -1,0 +1,116 @@
+% hhgym-conics, Bibliothek / library links
+\hhgymLibrarySection{links}{\de{Verbindung zu anderen Paketen}\en{links to other packages}}\hhgymMacroSection{conicToCurve}
+\begin{NewMacroBox}{conicToCurve}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurvenname}\en{curve name}}\marg{K}}
+\de{Macht aus einem Kegelschnitt eine benannte Kurve von \textsf{hhgym-curves} (das
+Dokument lädt \textsf{hhgym-curves}). Damit stehen dort Evolute, Krümmungskamm,
+Parallelkurven, Fußpunktkurven, Kaustiken, Bogenlängen usw. bereit. Optionen:
+\texttt{t range}, bei Hyperbeln \texttt{branch=right|left}.}
+\en{Turns a conic into a named curve of \textsf{hhgym-curves} (the document loads
+\textsf{hhgym-curves}). Evolute, curvature comb, parallel curves, pedal curves, caustics,
+arc lengths etc. are then available. Options: \texttt{t range}, for hyperbolas
+\texttt{branch=right|left}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conic[type=ellipse, a=2, b=1.2, rotate=15, foci, name=K]
+  \conicToCurve{k}{K}
+  \drawcurve[violet]{evolute=k}
+  \curveComb{k}
+  \begin{scope}[xshift=7cm]
+    \conic[type=ellipse, a=2, b=1.2, name=K]
+    \conicToCurve{k}{K}
+    \foreach \d in {-0.6,-0.4,-0.2,0.2,0.4}
+      {\drawcurve[thin]{parallel=k, d=\d}}
+    \node[font=\small] at (0,-2.2) {$L=\curveValue{k}{length}$};
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{sphericalConic}
+\begin{NewMacroBox}{sphericalConic}{\oarg{\de{Optionen}\en{options}}}
+\de{Sphärische Ellipse in einer \texttt{spherescene} von \textsf{hhgym-sphere} (das
+Dokument lädt \textsf{hhgym-sphere}): Schnitt der Kugel mit einem elliptischen Kegel um
+den Kugelmittelpunkt. Auch hier ist die Summe der Abstände (Großkreisbögen) zu den
+Brennpunkten konstant.}
+\en{Spherical ellipse in a \texttt{spherescene} of \textsf{hhgym-sphere} (the document
+loads \textsf{hhgym-sphere}): intersection of the sphere with an elliptic cone about its
+centre. Here too the sum of the distances (great circle arcs) to the foci is constant.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, b}{40, 25}{\de{Halbachsen als Winkel (kleiner als $90^\circ$)}\en{semi-axes as angles (less than $90^\circ$)}}
+\TOline{center, rotate}{\{0,0\}, 0}{\de{Mittelpunkt \texttt{\{Länge,Breite\}}, Drehung gegen Osten}\en{centre \texttt{\{longitude,latitude\}}, rotation from east}}
+\TOline{foci, string at}{---}{\de{Brennpunkte; Faden zum Punkt mit diesem Parameter}\en{foci; string to the point with this parameter}}
+\TOline{antipodal}{---}{\de{auch die Kurve auf der Gegenseite}\en{also the curve on the opposite side}}
+\TOline{n, name}{72, kegel}{\de{Zahl der Stützpunkte; Name der Punkte \texttt{-F1}, \texttt{-F2}, \texttt{-M}, \texttt{-P}}\en{number of points; name of the points \texttt{-F1}, \texttt{-F2}, \texttt{-M}, \texttt{-P}}}
+\end{hhgymTable}
+\de{Werte: \texttt{c} (Brennweite), \texttt{sum} $=2a$, beide in Grad.}
+\en{Values: \texttt{c} (focal distance), \texttt{sum} $=2a$, both in degrees.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{spherescene}[view={20}{25}, radius=2]
+    \geoGrid
+    \sphericalConic[center={20,30}, a=45, b=25, rotate=30, foci, string at=70]
+  \end{spherescene}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{planetOrbits}
+\begin{NewMacroBox}{planetOrbits}{\oarg{\de{Optionen}\en{options}}\marg{\de{Planeten}\en{planets}}}
+\de{Wahre Bahnellipsen der Planeten um die Sonne in Astronomischen Einheiten, mit den
+Bahnelementen, die auch \textsf{hhgym-astro} (Bibliothek \texttt{solarsystem}) benutzt. Die
+kleinen Bahnneigungen sind weggelassen. Namen: \texttt{mercury} … \texttt{neptune},
+\texttt{pluto}, \texttt{ceres}, \texttt{halley} …; jede Bahn ist danach ein benannter
+Kegelschnitt.}
+\en{True elliptic orbits of the planets around the Sun in astronomical units, with the
+orbital elements also used by \textsf{hhgym-astro} (library \texttt{solarsystem}). The
+small inclinations are omitted. Names: \texttt{mercury} … \texttt{neptune},
+\texttt{pluto}, \texttt{ceres}, \texttt{halley} …; every orbit is then a named conic.}
+\begin{hhgymTable}
+\OptHead
+\TOline{unit}{1}{\de{Einheiten je AE}\en{units per AU}}
+\TOline{date, time}{2027-01-01, 0:00}{\de{Zeitpunkt der Planetenorte (UT)}\en{time of the positions (UT)}}
+\TOline{labels, positions}{---, true}{\de{Namen, Planeten zeichnen}\en{names, draw the planets}}
+\TOline{apsides, axis}{---}{\de{Perihel und Aphel, Apsidenlinie}\en{perihelion and aphelion, line of apsides}}
+\TOline{sector days}{---}{\de{überstrichene Fläche der nächsten Tage}\en{area swept in the next days}}
+\end{hhgymTable}
+\de{Werte je Planet: \texttt{e}, \texttt{aAU}, \texttt{perihelion}, \texttt{aphelion},
+\texttt{r} (Abstand), \texttt{nu} (wahre Anomalie). Koordinaten: \texttt{sun},
+\meta{\de{Name}\en{name}}, \texttt{-peri}, \texttt{-apo}.}
+\en{Values per planet: \texttt{e}, \texttt{aAU}, \texttt{perihelion}, \texttt{aphelion},
+\texttt{r} (distance), \texttt{nu} (true anomaly). Coordinates: \texttt{sun},
+\meta{name}, \texttt{-peri}, \texttt{-apo}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \planetOrbits[unit=1.5, date=2027-02-19, labels, apsides, sector days=30]
+    {mercury,venus,earth,mars}
+  \draw[red!70!black, dashed] (earth) -- (mars);
+  \node[right, font=\small, align=left] at (3.2,0)
+    {$e=\conicValue[precision=4]{mars}{e}$\\
+     $r=\conicValue[precision=3]{mars}{r}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{planet orbit}{draw=coniccolor, semithick}{\de{Planetenbahnen}\en{planetary orbits}}
+\hhgymStyle{dot}{planet body}{fill=blue!65!black, minimum size=4pt}{\de{Planeten}\en{planets}}
+\hhgymStyle{dot}{planet apsis}{fill=white, draw=coniccolor, minimum size=3pt}{\de{Perihel und Aphel}\en{perihelion and aphelion}}
+\hhgymStyle{dot}{planet sun}{fill=yellow!70!orange, draw=orange!70!black, minimum size=7pt}{\de{Sonne}\en{Sun}}
+\hhgymStyle{area}{planet sector}{draw=black!40, fill=orange!35, line width=0.3pt}{\de{überstrichene Flächen}\en{areas swept out}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{planet orbit/.append style={draw=red, very thick},
+  planet sector/.append style={fill=orange!50},
+  planet apsis/.append style={fill=orange}}
+\begin{tikzpicture}
+  \planetOrbits[unit=1.5, date=2027-02-19, labels, apsides, sector days=30]
+    {mercury,venus,earth,mars}
+  \draw[red!70!black, dashed] (earth) -- (mars);
+  \node[right, font=\small, align=left] at (3.2,0)
+    {$e=\conicValue[precision=4]{mars}{e}$\\
+     $r=\conicValue[precision=3]{mars}{r}$};
+\end{tikzpicture}}
+\end{tkzexample}

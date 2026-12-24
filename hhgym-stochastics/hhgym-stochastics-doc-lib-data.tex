@@ -1,0 +1,330 @@
+% hhgym-stochastics, Bibliothek / library data
+% Bibliothek data
+\hhgymLibrarySection{data}{\de{Daten auswerten}\en{evaluating data}}\label{sec:data}
+\begin{tkzltxexample}[]
+\usepackage[data]{hhgym-stochastics}
+\end{tkzltxexample}
+\de{Die Bibliothek \texttt{data} lädt \texttt{inference} mit. Ein Datensatz wird einmal angegeben oder aus einer
+CSV-Datei gelesen. Daraus entstehen Häufigkeitstabellen, Diagramme, Kennzahlen und Rechnungen.}
+\en{The library \texttt{data} also loads \texttt{inference}. A data set is given once or read from a CSV file.
+Frequency tables, diagrams, measures and calculations are derived from it.}
+
+\subsection{\de{Datensätze}\en{Data sets}}
+\begin{NewMacroBox}{stochData}{\marg{\de{Name}\en{name}}\marg{\de{Angaben}\en{data}}}
+\de{Speichert einen Datensatz. Die Angaben sind im einfachsten Fall eine Liste aus Zahlen oder Wörtern, sonst eine
+der folgenden Optionen. Alle weiteren Befehle benutzen den letzten Datensatz oder den mit \texttt{data}
+gewählten. Die Optionen der Tabelle gehen auch direkt in jedem Befehl.}
+\en{Stores a data set. In the simplest case, the data are a list of numbers or words, otherwise one of the
+following options. All other commands use the last data set or the one chosen by \texttt{data}. The options of the
+table can also be used directly in every command.}
+\begin{hhgymTable}
+\OptHead
+\TOline{values}{---}{\de{Liste der Werte}\en{list of values}, \texttt{\{3,5,2\}}}
+\TOline{counts}{---}{\de{Werte mit Anzahl}\en{values with counts}, \texttt{\{1=4,2=9\}}}
+\TOline{classdata}{---}{\de{Klassen mit Anzahl}\en{classes with counts}, \texttt{\{0..10=4,10..20=9\}}}
+\TOline{pairs}{---}{\de{Wertepaare}\en{pairs of values}, \texttt{\{(1,2),(2,5)\}}}
+\TOline{x, y}{---}{\de{Wertepaare als zwei Listen oder zwei Spalten der Datei}\en{pairs as two lists or two columns of the file}}
+\TOline{file}{---}{\de{CSV-Datei}\en{CSV file}}
+\TOline{column}{1}{\de{Spalte: Name oder Nummer}\en{column: name or number}}
+\TOline{where}{---}{\de{nur Zeilen mit}\en{only rows with}, \texttt{\{Klasse=7a\}}}
+\TOline{sep}{auto}{\de{Trennzeichen der Datei}\en{separator of the file}}
+\TOline{header}{auto}{\de{\texttt{false}: Datei ohne Kopfzeile}\en{\texttt{false}: file without a header}}
+\TOline{skip}{0}{\de{Zeilen am Anfang überspringen}\en{skip lines at the beginning}}
+\TOline{pointlabels}{---}{\de{Namen der Punkte: Liste oder Spalte}\en{names of the points: list or column}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochData{N}{3,2,1,4,2,3,3,5,2,3,1,4,2,3,2,4,3,6,2,3}
+\stochData{F}{counts={Rad=11,Bus=8,Bahn=5,Fuß=4}}
+\stochData{W}{classdata={0..5=6, 5..10=12, 10..20=9, 20..40=3}}
+$\stochDataList[data=N]$
+\end{tkzexample}
+\de{Die Beispieldatei \texttt{hhgym-stochastics-doc-class.csv} beginnt mit den Zeilen
+\texttt{Name;Klasse;Größe;Masse;Note} und \texttt{Anna;7a;152;38,6;4}. Zahlen mit Dezimalkomma werden
+erkannt, leere Felder und \texttt{NA} ausgelassen. Ändert sich die Datei, werden die Bilder neu berechnet.}
+\en{The file \texttt{hhgym-stochastics-doc-class.csv} is an example. It begins with
+\texttt{Name;Klasse;\allowbreak Größe;Masse;Note} and \texttt{Anna;7a;152;38,6;4} (name, class, height, mass, grade). Numbers
+with a decimal comma are recognized; empty fields and \texttt{NA} are left out. If the file changes, the pictures
+are computed again.}
+\begin{tkzexample}[]
+\stochData{Ga}{file=hhgym-stochastics-doc-class.csv, sep=;,
+  column=Größe, where={Klasse=7a}}
+\stochData{Gb}{file=hhgym-stochastics-doc-class.csv, sep=;,
+  column=Größe, where={Klasse=7b}}
+\stochData{G}{file=hhgym-stochastics-doc-class.csv, sep=;, column=Größe}
+\stochData{GM}{file=hhgym-stochastics-doc-class.csv, sep=;,
+  x=Größe, y=Masse, pointlabels=Name}
+$\stochDataList[data=Ga]$
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochDataList}{\oarg{\de{Optionen}\en{options}}}
+\de{Schreibt die Werte in den Text: mit \texttt{sorted} der Größe nach, mit \texttt{terms} höchstens so viele.}
+\en{Writes the values into the text: \texttt{sorted} by size, with \texttt{terms} at most that many.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochDataList[data=G, sorted, terms=8]$
+\end{tkzexample}
+
+\subsection{\de{Tabellen}\en{Tables}}
+\begin{NewMacroBox}{stochFrequencyTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet eine Häufigkeitstabelle.}\en{Draws a frequency table.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{\texttt{\{absolute, relative\}}}{\de{Zeilen, auch}\en{rows, also} \texttt{percent}, \texttt{cumulative}, \texttt{relative cumulative}, \texttt{decreasing}, \texttt{tally}, \texttt{angle}, \texttt{density}, \texttt{center}}
+\TOline{classes}{---}{\de{Klassen: Anzahl, Grenzen}\en{classes: number, limits} \texttt{\{0,5,10\}} \de{oder}\en{or} \texttt{\{0..5,5..10\}}}
+\TOline{width of classes}{---}{\de{Klassenbreite; Beginn mit \texttt{start}}\en{class width; first limit by \texttt{start}}}
+\TOline{brackets}{---}{\de{\texttt{outward} für}\en{\texttt{outward} for} $[0;\,5[$}
+\TOline{orientation}{auto}{\texttt{horizontal}, \texttt{vertical}}
+\TOline{columns}{---}{\de{Umbruch nach so vielen Spalten}\en{break after that many columns}}
+\TOline{sums}{true}{\de{Summenspalte}\en{column with the sums}}
+\TOline{order}{---}{\de{Wörter ordnen: \texttt{size}, \texttt{name} oder Liste}\en{order of words: \texttt{size}, \texttt{name} or a list}}
+\TOline{names}{---}{\de{eigene Kopfeinträge}\en{own labels}}
+\TOline{gaps}{---}{\de{Lücken: Anzahl oder \texttt{all}; Auswahl mit \texttt{seed}}\en{gaps: number or \texttt{all}; choice by \texttt{seed}}}
+\TOline{hide}{---}{\de{einzelne Lücken, Merkmal:Angabe}\en{single gaps, value:row}, \texttt{\{2:1\}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochFrequencyTable[data=N,
+  show={tally, absolute, relative, percent, cumulative}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochFrequencyTable[data=G, width of classes=5, brackets=outward]
+\quad \stochFrequencyTable[data=F, orientation=vertical, gaps=3]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochSummaryTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Stellt die Kennzahlen eines oder mehrerer Datensätze zusammen. \texttt{measures} wählt die Kennzahlen aus der
+Tabelle bei \texttt{\textbackslash stochDataValue}, \texttt{orientation=vertical} vertauscht Zeilen und Spalten.}
+\en{Collects the measures of one or more data sets. \texttt{measures} selects the measures from the table at
+\texttt{\textbackslash stochDataValue}, \texttt{orientation=vertical} swaps rows and columns.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochSummaryTable[data={Ga,Gb,G}, names={7a,7b,alle}]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochStemLeaf}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet ein Stängel-Blatt-Diagramm; zwei Datensätze stehen Rücken an Rücken. \texttt{unit} ist der
+Stellenwert der Blätter, \texttt{split} teilt jeden Stängel in zwei Zeilen, \texttt{legend=false} lässt die
+Erklärung weg.}
+\en{Draws a stem-and-leaf diagram; two data sets are placed back to back. \texttt{unit} is the place value of the
+leaves, \texttt{split} divides each stem into two rows, \texttt{legend=false} omits the explanation.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochStemLeaf[data=G, split] \qquad
+\stochStemLeaf[data={Ga,Gb}, names={7a,7b}]
+\end{tkzexample}
+
+\subsection{\de{Diagramme für ein Merkmal}\en{Diagrams for one variable}}
+\de{Mehrere Datensätze nennt man als Liste, zum Beispiel \texttt{data=\{A,B\}}. Bei allen Diagrammen gibt es
+\texttt{colors}, \texttt{names} und \texttt{legend}. Unbekannte Optionen gehen an die \textsf{pgfplots}-Achse.}
+\en{Several data sets are given as a list, for example \texttt{data=\{A,B\}}. All diagrams have the options
+\texttt{colors}, \texttt{names} and \texttt{legend}. Unknown options are passed to the \textsf{pgfplots} axis.}
+\begin{NewMacroBox}{stochDataPlot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Säulen, Balken, Stäbe oder einen Streckenzug.}\en{Draws columns, bars, sticks or a line.}
+\begin{hhgymTable}
+\OptHead
+\TOline{style}{bars}{\texttt{horizontal}, \texttt{stacked}, \texttt{sticks}, \texttt{polygon}}
+\TOline{show}{absolute}{\de{\texttt{relative} für relative Häufigkeiten}\en{\texttt{relative} for relative frequencies}}
+\TOline{numbers}{false}{\de{Zahlen an den Säulen}\en{numbers at the columns}}
+\TOline{classes}{---}{\de{in Klassen einteilen}\en{group into classes}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochDataPlot[data=N, numbers, width=7cm, height=5cm]
+\stochDataPlot[data=F, style=horizontal, order=size, numbers, width=7cm]
+\end{tkzexample}
+\de{Zwei Klassen im Vergleich, die Noten direkt angegeben:}
+\en{Two classes in comparison, with the grades given directly:}
+\begin{tkzexample}[]
+\stochData{7a}{counts={1=2,2=8,3=9,4=5,5=1}}
+\stochData{7b}{counts={1=4,2=6,3=7,4=6,5=2}}
+\stochDataPlot[data={7a,7b}, show=relative, format=percent]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochPie}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet ein Kreisdiagramm. Die Sektoren heißen \texttt{stoch-1}, \texttt{stoch-2} und so weiter.}
+\en{Draws a pie chart. The labels are nodes called \texttt{stoch-1}, \texttt{stoch-2} and so on.}
+\begin{hhgymTable}
+\OptHead
+\TOline{style}{circle}{\de{\texttt{donut} (Ring), \texttt{strip} (Streifen)}\en{\texttt{donut}, \texttt{strip}}}
+\TOline{show}{\texttt{\{names, percent\}}}{\de{Beschriftung, auch}\en{labels, also} \texttt{absolute}, \texttt{relative}, \texttt{angle}}
+\TOline{radius}{1.8}{\de{Radius in cm}\en{radius in cm}}
+\TOline{explode}{---}{\de{Sektoren herausziehen}\en{pull out sectors}, \texttt{\{Bus\}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochPie[data=F] \quad
+\stochPie[data=F, style=donut, explode=Rad, show={names,angle}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochPie[data=F, style=strip]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochHistogram}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet ein Histogramm. In der Vorgabe ist die Fläche einer Säule die relative Häufigkeit, sodass auch
+ungleich breite Klassen richtig dargestellt werden. Klassen wählt man wie in der Häufigkeitstabelle.}
+\en{Draws a histogram. By default, the area of a column is the relative frequency, so that classes of different
+width are represented correctly, too. The classes are chosen as in the frequency table.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{density}{\de{Höhe: Dichte,}\en{height: density,} \texttt{absolute}, \texttt{relative}}
+\TOline{numbers}{false}{\de{Anzahlen über den Säulen}\en{counts above the columns}}
+\TOline{normal}{false}{\de{Normalverteilung mit gleichem $\overline{x}$ und $s$}\en{normal distribution with the same $\overline{x}$ and $s$}}
+\TOline{polygon}{false}{\de{Häufigkeitspolygon}\en{frequency polygon}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochHistogram[data=W, numbers, width=7.4cm, height=5.2cm]
+\stochHistogram[data=G, width of classes=5, show=absolute, normal,
+  width=7.4cm, height=5.2cm]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochCumulative}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Summenkurve: eine Treppe für einzelne Werte und einen Streckenzug für Klassen. \texttt{mark}
+liest Quantile ab, zum Beispiel \texttt{\{q1,median,0.9\}}. \texttt{show=absolute} zeigt Anzahlen.}
+\en{Draws the cumulative frequencies: steps for single values and a line for classes. \texttt{mark} reads off
+quantiles, for example \texttt{\{q1,median,0.9\}}. \texttt{show=absolute} shows counts.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochCumulative[data=G, mark={q1,median,q3}, width=7.4cm]
+\stochCumulative[data=W, mark=0.5, width=7.4cm]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochBoxplot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Boxplots untereinander auf einer Achse.}\en{Draws boxplots on a common axis.}
+\begin{hhgymTable}
+\OptHead
+\TOline{whiskers}{range}{\de{\texttt{tukey}: höchstens 1{,}5 Boxlängen, weitere Werte als Ausreißer; auch eigener Faktor}\en{\texttt{tukey}: at most 1.5 box lengths, other values as outliers; also an own factor}}
+\TOline{five}{---}{\de{fertige Kennzahlen}\en{given measures}, \texttt{\{1,3,4,6,9\}}}
+\TOline{quartiles}{rank}{\de{Berechnung der Quartile, siehe unten}\en{how quartiles are computed, see below}}
+\TOline{orientation}{horizontal}{\texttt{vertical}}
+\TOline{numbers}{false}{\de{Kennzahlen anschreiben}\en{print the measures}}
+\TOline{mean}{false}{\de{Mittelwert als Kreuz}\en{mean as a cross}}
+\TOline{points}{false}{\de{einzelne Werte zeigen}\en{show the single values}}
+\TOline{range}{auto}{\de{gezeigter Bereich}\en{displayed range}, \texttt{\{0..10\}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochBoxplot[data={Ga,Gb}, names={7a,7b}, numbers, mean]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochBoxplot[values={2,3,3,4,5,5,6,7,15}, whiskers=tukey, width=7cm]
+\stochBoxplot[five={{1,3,4,6,9},{2,4,5,5.5,8}}, names={A,B},
+  orientation=vertical]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochDotPlot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet für jeden Wert einen Punkt; \texttt{mean} zeigt den Mittelwert.}
+\en{Draws a dot for every value; \texttt{mean} shows the mean.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochDotPlot[data=N, mean]
+\end{tkzexample}
+
+\subsection{\de{Zwei Merkmale: Regression und Korrelation}\en{Two variables: regression and correlation}}
+\begin{NewMacroBox}{stochScatter}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet ein Streudiagramm mit Ausgleichskurven.}\en{Draws a scatter diagram with fitted curves.}
+\begin{hhgymTable}
+\OptHead
+\TOline{fit}{---}{\texttt{linear}, \texttt{proportional}, \texttt{quadratic}, \texttt{cubic}, \texttt{poly4}, \texttt{exponential}, \texttt{power}, \texttt{logarithmic}; \de{auch mehrere}\en{also several}}
+\TOline{equation}{true}{\de{Gleichung in der Legende}\en{equation in the legend}}
+\TOline{residuals}{false}{\de{Abweichungen; mit \texttt{squares} als Quadrate}\en{deviations; with \texttt{squares} as squares}}
+\TOline{center}{false}{\de{Schwerpunkt}\en{centre} $(\overline{x}\mid\overline{y})$}
+\TOline{labels}{true}{\de{Namen der Punkte}\en{names of the points}}
+\TOline{domain}{auto}{\de{Bereich der $x$-Achse}\en{range of the $x$ axis}, \texttt{\{0..10\}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochScatter[data=GM, fit, center, labels=false]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochData{P}{x={1,2,3,4,5,6}, y={1.4,3.1,2.6,5.2,8.9,11.5},
+  pointlabels={A,B,C,D,E,F}}
+\stochScatter[data=P, fit, residuals=squares, width=7.2cm]
+\stochScatter[data=P, fit={quadratic,exponential}, width=7.2cm]
+\end{tkzexample}
+
+\subsection{\de{Kennzahlen und Rechnungen im Text}\en{Measures and calculations in the text}}
+\begin{NewMacroBox}{stochDataValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kennzahl}\en{measure}}}
+\de{Gibt eine Kennzahl aus. \texttt{digits} legt die Nachkommastellen fest.}
+\en{Prints a measure. \texttt{digits} sets the number of decimal places.}
+
+\begin{tabular}{@{}lp{7.6cm}@{}}\toprule
+\texttt{n}, \texttt{sum}, \texttt{min}, \texttt{max}, \texttt{range} & \de{Anzahl, Summe, Minimum, Maximum, Spannweite}\en{number, sum, minimum, maximum, range}\\
+\texttt{mean}, \texttt{median}, \texttt{mode} & \de{Mittelwert, Median, Modus}\en{mean, median, mode}\\
+\texttt{geometric}, \texttt{harmonic} & \de{geometrisches und harmonisches Mittel}\en{geometric and harmonic mean}\\
+\texttt{q1}, \texttt{q3}, \texttt{iqr}, \texttt{quantile 0.9} & \de{Quartile, Quartilsabstand, Quantil}\en{quartiles, interquartile range, quantile}\\
+\texttt{variance}, \texttt{sd}, \texttt{cv} & \de{Varianz, Standardabweichung, Variationskoeffizient}\en{variance, standard deviation, coefficient of variation}\\
+\texttt{deviation}, \texttt{mad} & \de{mittlere Abweichung, Median der Abweichungen vom Median}\en{mean deviation, median of the deviations from the median}\\
+\texttt{skewness}, \texttt{kurtosis} & \de{Schiefe, Exzess}\en{skewness, excess kurtosis}\\
+\texttt{outliers} & \de{Ausreißer (1{,}5-facher Quartilsabstand)}\en{outliers (1.5 times the interquartile range)}\\
+\texttt{count >=3}, \texttt{share Bus} & \de{absolute und relative Häufigkeit}\en{absolute and relative frequency}\\
+\texttt{z 170} & \de{standardisierter Wert}\en{standardized value}\\\midrule
+\texttt{mean x}, \texttt{sd y} & \de{Kennzahlen eines der beiden Merkmale}\en{measures of one of the two variables}\\
+\texttt{covariance}, \texttt{correlation}, \texttt{spearman} & \de{Kovarianz, Korrelation, Rangkorrelation}\en{covariance, correlation, rank correlation}\\
+\texttt{slope}, \texttt{intercept}, \texttt{regression} & \de{Steigung, Achsenabschnitt, Term der Ausgleichskurve (\texttt{fit})}\en{slope, intercept, term of the fitted curve (\texttt{fit})}\\
+\texttt{determination}, \texttt{predict 170} & \de{Bestimmtheitsmaß, Vorhersage}\en{coefficient of determination, prediction}\\\bottomrule
+\end{tabular}
+
+\begin{hhgymTable}
+\OptHead
+\TOline{divisor}{n}{\de{\texttt{n-1} für die Stichprobenvarianz}\en{\texttt{n-1} for the sample variance}}
+\TOline{quartiles}{rank}{\texttt{halves}, \texttt{hinges}, \texttt{linear}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochDataValue[data=G]{mean}$, $\stochDataValue[data=G]{q3}$,
+$\stochDataValue[data=N]{share >=3}$, $\stochDataValue[data=F]{mode}$,
+$\stochDataValue[data=GM]{predict 170}$
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochDataFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kennzahl}\en{measure}}}
+\de{Schreibt die Rechnung aus: für \texttt{mean}, \texttt{variance}, \texttt{sd}, \texttt{median}, \texttt{q1},
+\texttt{q3}, \texttt{range}, \texttt{iqr}, \texttt{z}, \texttt{correlation}, \texttt{slope}, \texttt{intercept}
+und \texttt{regression}. Bei den anderen Kennzahlen stehen Zeichen und Wert. \texttt{terms} ist die größte Zahl
+der Summanden.}
+\en{Writes out the calculation: for \texttt{mean}, \texttt{variance}, \texttt{sd}, \texttt{median}, \texttt{q1},
+\texttt{q3}, \texttt{range}, \texttt{iqr}, \texttt{z}, \texttt{correlation}, \texttt{slope}, \texttt{intercept}
+and \texttt{regression}. For the other measures, symbol and value are printed. \texttt{terms} is the largest
+number of summands.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\displaystyle \stochDataFormula[data=N]{mean}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\displaystyle \stochDataFormula[values={7,3,4,6}, divisor=n-1]{sd}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochDataFormula[data=G]{median}$, \quad
+$\displaystyle \stochDataFormula[data=P]{correlation}$
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{text}{stoch caption}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Text unter dem Bild}\en{text below the picture}}
+\hhgymStyle{none}{stoch class bar}{\de{leer}\en{empty}}{\de{Zusatz für Klassenbalken}\en{addition for class bars}}
+\hhgymStyle{line}{stoch polygon}{line width=0.9pt, line join=round, mark=*, mark size=1.5pt}{\de{Häufigkeitspolygon}\en{frequency polygon}}
+\hhgymStyle{text}{stoch number inside}{inner sep=1pt, font=\textbackslash scriptsize}{\de{Zahlen in den Balken}\en{numbers inside the bars}}
+\hhgymStyle{area}{stoch slice}{draw=black!70, line width=0.4pt, line join=round, fill opacity=0.6}{\de{Sektoren im Kreisdiagramm}\en{slices of the pie chart}}
+\hhgymStyle{text}{stoch slice label}{inner sep=1pt, align=center, font=\textbackslash footnotesize}{\de{Beschriftung der Sektoren}\en{labels of the slices}}
+\hhgymStyle{text}{stoch stem}{inner sep=0pt, font=\textbackslash small}{\de{Stämme im Stängel-Blatt-Diagramm}\en{stems of the stem-and-leaf plot}}
+\hhgymStyle{text}{stoch leaf}{inner sep=0pt, font=\textbackslash small}{\de{Ergebnisse am Ende der Pfade}\en{outcomes at the ends of the paths}}
+\hhgymStyle{line}{stoch whisker}{draw=black!80, line width=0.6pt}{\de{Antennen im Boxplot}\en{whiskers of the box plot}}
+\hhgymStyle{line}{stoch box plot}{draw=black!80, line width=0.6pt}{\de{Kasten im Boxplot}\en{box of the box plot}}
+\hhgymStyle{line}{stoch median}{draw=black, line width=1.4pt}{\de{Median}\en{median}}
+\hhgymStyle{line}{stoch outlier}{draw=black!80, line width=0.6pt}{\de{Ausreißer}\en{outliers}}
+\hhgymStyle{dot}{stoch mean mark}{cross out, draw=stochsolutioncolor, line width=1.1pt, inner sep=0pt, minimum size=5pt}{\de{Zeichen für den Mittelwert}\en{mark of the mean}}
+\hhgymStyle{line}{stoch data point}{black!75}{\de{einzelne Werte}\en{single values}}
+\hhgymStyle{none}{stoch data dot}{\de{leer}\en{empty}}{\de{Zusatz für Punktdiagramme}\en{addition for dot plots}}
+\hhgymStyle{line}{stoch scatter}{only marks, mark=*, mark size=1.7pt}{\de{Punktwolke}\en{scatter plot}}
+\hhgymStyle{line}{stoch residual}{draw=black!60, line width=0.5pt}{\de{Residuen}\en{residuals}}
+\hhgymStyle{area}{stoch residual square}{fill opacity=0.15, draw=black!40, line width=0.3pt}{\de{Residuenquadrate}\en{squares of the residuals}}
+\hhgymStyle{text}{stoch point label}{above right, inner sep=1.5pt, font=\textbackslash scriptsize}{\de{Namen der Punkte}\en{names of the points}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\stochData{X}{3,2,1,4,2,3,3,5,2,3,1,4,2,3,2,4,3,12}%
+ \tikzset{stoch box plot/.append style={fill=orange!50},
+  stoch median/.append style={draw=red, very thick}}
+\stochBoxplot[data=X]}
+\end{tkzexample}

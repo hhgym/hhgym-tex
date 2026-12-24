@@ -1,0 +1,141 @@
+% hhgym-fieldlines: Hintergrund / background
+%======================================================================
+\section{\de{Mathematischer Hintergrund}\en{Mathematical background}}\label{sec:math}
+\subsection{\de{Felder und Potentiale}\en{Fields and potentials}}
+\de{Alle Quellen sitzen im Raum; die 2D-Darstellung ist der Schnitt in der Ebene
+$z=0$. Das entspricht dem Lehrbuchbild: Ladungen sind Kugeln und keine unendlich
+langen Linien. Alle Konstanten sind 1:}
+\en{All sources sit in space; the 2D representation is the section in the
+plane $z=0$. This matches the textbook picture: charges are balls, not
+infinitely long lines. All constants are 1:}
+\[
+  \vec E=\sum_i q_i\frac{\vec r-\vec r_i}{|\vec r-\vec r_i|^3},\quad
+  \varphi=\sum_i\frac{q_i}{|\vec r-\vec r_i|},\qquad
+  \vec g=-\sum_i m_i\frac{\vec r-\vec r_i}{|\vec r-\vec r_i|^3},\quad
+  V=-\sum_i\frac{m_i}{|\vec r-\vec r_i|}.
+\]
+\de{Innerhalb einer Masse (homogene Kugel vom Radius $R$) gilt
+$\vec g=-m\,(\vec r-\vec r_i)/R^3$. Stäbe werden geschlossen integriert, Platten
+als Folge paralleler Stäbe, Ringe über das vollständige elliptische
+Integral~$K$.}
+\en{Inside a mass (homogeneous ball of radius $R$),
+$\vec g=-m\,(\vec r-\vec r_i)/R^3$. Rods are integrated in closed form,
+plates as a sequence of parallel rods, rings with the complete elliptic
+integral~$K$.}
+
+\subsection{\de{Magnetfelder}\en{Magnetic fields}}
+\de{Das Feld einer kreisförmigen Windung vom Radius $a$ ist in Zylinderkoordinaten
+$(\rho,z)$ um ihre Achse}
+\en{The field of a circular turn of radius $a$ in cylindrical coordinates
+$(\rho,z)$ about its axis is}
+\begin{align*}
+  B_z&=\frac{I}{\sqrt{(a+\rho)^2+z^2}}\Bigl(K(k)+\frac{a^2-\rho^2-z^2}{(a-\rho)^2+z^2}E(k)\Bigr),\\
+  B_\rho&=\frac{I\,z/\rho}{\sqrt{(a+\rho)^2+z^2}}\Bigl(-K(k)+\frac{a^2+\rho^2+z^2}{(a-\rho)^2+z^2}E(k)\Bigr)
+\end{align*}
+\de{mit $k^2=4a\rho/((a+\rho)^2+z^2)$ und den vollständigen elliptischen Integralen
+$K$, $E$ (berechnet mit dem arithmetisch-geometrischen Mittel). Eine Spule ist
+eine Folge von Windungen, ein Magnet eine dicht gewickelte Spule. Gerade Leiter
+folgen aus dem Gesetz von Biot-Savart: $|\vec B|=2I/d$ für den unendlichen Leiter.}
+\en{with $k^2=4a\rho/((a+\rho)^2+z^2)$ and the complete elliptic integrals $K$,
+$E$ (computed with the arithmetic-geometric mean). A coil is a sequence of
+turns, a magnet a densely wound coil. Straight wires follow from the
+Biot--Savart law: $|\vec B|=2I/d$ for the infinite wire.}
+
+\subsection{\de{Feldlinien}\en{Field lines}}
+\de{Eine Feldlinie löst $\mathrm d\vec r/\mathrm ds=\vec F/|\vec F|$. Sie wird mit dem
+Runge-Kutta-Verfahren 4.~Ordnung integriert; nahe den Quellen wird die
+Schrittweite kleiner. Die Punkte werden danach bis auf \texttt{tolerance}
+ausgedünnt. Äquipotentiallinien sind Höhenlinien des Potentials auf einem Gitter
+(Marching Squares).}
+\en{A field line solves $\mathrm d\vec r/\mathrm ds=\vec F/|\vec F|$. It is
+integrated with the fourth-order Runge--Kutta method; near the sources the step
+gets smaller. Afterwards the points are thinned down to \texttt{tolerance}.
+Equipotentials are contour lines of the potential on a grid (marching
+squares).}
+
+\subsection{\de{Spiegelladungen}\en{Image charges}}
+\de{Vor einer geerdeten Ebene wirkt eine Ladung $q$ wie das Paar aus $q$ und der
+gespiegelten Ladung $-q$. Für eine geerdete Kugel (Radius $R$, Mittelpunkt $M$) und
+eine Ladung $q$ im Abstand $d$ sitzt die Spiegelladung $q'=-qR/d$ im Abstand
+$R^2/d$ von $M$ auf derselben Geraden. Für eine isolierte Kugel kommt im
+Mittelpunkt die Ladung $Q-\sum q'$ hinzu, für ein homogenes Feld ein Dipol. Die
+influenzierte Flächenladung ist $\sigma=E_n/(4\pi)$. Bei mehreren Leitern wird jede
+Spiegelladung an den übrigen Leitern erneut gespiegelt, bis die Beiträge
+verschwinden; die Ladungen isolierter Kugeln folgen aus einem kleinen linearen
+Gleichungssystem.}
+\en{In front of a grounded plane a charge $q$ acts like the pair of $q$ and the
+mirrored charge $-q$. For a grounded sphere (radius $R$, centre $M$) and a
+charge $q$ at distance $d$, the image charge $q'=-qR/d$ sits at distance $R^2/d$
+from $M$ on the same line. For an isolated sphere the charge $Q-\sum q'$ is
+added at the centre, for a uniform field a dipole. The induced surface charge
+is $\sigma=E_n/(4\pi)$. With several conductors every image charge is mirrored again at
+the other conductors until the contributions vanish; the charges of isolated spheres
+follow from a small linear system.}
+
+\subsection{\de{Ebene Felder und Randelemente}\en{Planar fields and boundary elements}}\label{sec:bem}
+\de{Mit \texttt{geometry=planar} gilt $\vec E=2q\,\vec r/r^2$ und $\varphi=-2q\ln r$.
+Der Rand jedes Körpers wird in Strecken mit konstanter Flächenladung $\sigma$ zerlegt,
+deren Feld geschlossen bekannt ist. An einer Grenzfläche zwischen
+$\varepsilon_a$ (außen) und $\varepsilon_i$ (innen) muss
+$\varepsilon E_n$ stetig sein, das ergibt}
+\en{With \texttt{geometry=planar}, $\vec E=2q\,\vec r/r^2$ and $\varphi=-2q\ln r$. The
+boundary of every body is divided into segments with constant surface charge $\sigma$
+whose field is known in closed form. At an interface between $\varepsilon_a$ (outside)
+and $\varepsilon_i$ (inside) $\varepsilon E_n$ must be continuous, which gives}
+\[
+  \sigma=\frac{1}{2\pi}\,\frac{\varepsilon_i-\varepsilon_a}{\varepsilon_i+\varepsilon_a}\,E_n
+\]
+\de{mit dem Feld $E_n$ aller übrigen Ladungen, also ein lineares Gleichungssystem. Auf
+einem Leiter ist stattdessen das Potential konstant, und entweder sein Wert oder die
+Gesamtladung ist vorgegeben. Strömung und Wärmeleitung führen auf dasselbe System (ein
+Hindernis hat $\varepsilon_i=0$). In Eisen treten an die Stelle der Ladungen
+Magnetisierungsströme auf der Oberfläche. Die Zirkulation am Tragflügel folgt aus der
+Kutta-Bedingung, der Auftrieb nach Kutta und Joukowski aus $F_A/\ell=-\varrho v\Gamma$.
+Der Druck ist nach Bernoulli $p=p_0-\frac{\varrho}{2}v^2$.}
+\en{with the field $E_n$ of all other charges, i.\,e.\ a linear system. On a conductor
+the potential is constant instead, and either its value or the total charge is given.
+Flow and heat conduction lead to the same system (an obstacle has
+$\varepsilon_i=0$). In iron, magnetisation currents on the surface take the place of
+the charges. The circulation of an airfoil follows from the Kutta condition, the lift
+from Kutta--Joukowski, $F_A/\ell=-\varrho v\Gamma$. By Bernoulli the pressure is
+$p=p_0-\frac{\varrho}{2}v^2$.}
+
+\subsection{\de{Induktion}\en{Induction}}
+\de{Der Fluss $\Phi=\int\vec B\cdot\mathrm d\vec A$ durch eine Schleife wird in homogenen
+Feldern und Feldbereichen exakt aus der überdeckten Fläche berechnet, sonst durch
+Summieren über die Schleifenfläche. Daraus folgen}
+\en{The flux $\Phi=\int\vec B\cdot\mathrm d\vec A$ through a loop is computed exactly from
+the covered area in uniform fields and field regions, otherwise by summation over the
+area of the loop. Then}
+\[
+  U=-N\,\frac{\mathrm d\Phi}{\mathrm dt},\qquad I=\frac UR,\qquad
+  \vec F=N I\oint\mathrm d\vec\ell\times\vec B .
+\]
+\de{Das Eigenfeld des Induktionsstroms (Selbstinduktion) wird vernachlässigt.}
+\en{The field of the induced current itself (self-induction) is neglected.}
+
+\subsection{\de{Hertzscher Dipol}\en{Hertzian dipole}}
+\de{Die elektrischen Feldlinien eines schwingenden Dipols sind Höhenlinien von}
+\en{The electric field lines of an oscillating dipole are contour lines of}
+\[
+  \Psi=\sin^2\vartheta\,\Bigl(\frac{\cos(kr-\varphi)}{kr}-\sin(kr-\varphi)\Bigr),
+  \qquad k=\frac{2\pi}{\lambda}.
+\]
+\de{Für $kr\ll1$ überwiegt der erste Summand (statischer Dipol), für $kr\gg1$ der
+zweite: Die Linien schnüren sich ab und wandern als geschlossene Wirbel nach
+außen.}
+\en{For $kr\ll1$ the first term dominates (static dipole), for $kr\gg1$ the
+second: the lines pinch off and travel outwards as closed vortices.}
+
+\de{Ein Strahlungsdiagramm zeigt das Fernfeld über dem Winkel $\vartheta$ zur
+Dipolachse. Für einen Dipol der Länge $\ell$ und $n$ Dipole im Abstand $d$ mit der
+Phasenverschiebung $\delta$ (Winkel $\gamma$ zur Gruppenachse) ist}
+\en{A radiation pattern shows the far field over the angle $\vartheta$ to the dipole
+axis. For a dipole of length $\ell$ and $n$ dipoles at distance $d$ with the phase
+shift $\delta$ (angle $\gamma$ to the array axis)}
+\[
+  |E|\propto\left|\frac{\cos\bigl(\frac{k\ell}2\cos\vartheta\bigr)-\cos\frac{k\ell}2}{\sin\vartheta}\right|
+  \cdot\left|\frac{\sin(n\psi/2)}{n\sin(\psi/2)}\right|,\qquad \psi=kd\cos\gamma+\delta .
+\]
+\de{Für $\ell\to0$ bleibt vom ersten Faktor $\sin\vartheta$.}
+\en{For $\ell\to0$ the first factor becomes $\sin\vartheta$.}

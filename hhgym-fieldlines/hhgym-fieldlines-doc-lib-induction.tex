@@ -1,0 +1,179 @@
+% hhgym-fieldlines, Bibliothek / library induction
+\hhgymLibrarySection{induction}{\de{Induktion}\en{induction}}\label{sec:induction}
+\hhgymMacroSection{inductionloop}
+\begin{NewMacroBox}{inductionloop}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Eine Leiterschleife im Magnetfeld der Szene, die verschoben (\texttt{v}) oder
+gedreht (\texttt{omega}) wird. Berechnet werden Fluss, Induktionsspannung, Strom und
+Kraft; der Pfeil des Induktionsstroms folgt der Lenzschen Regel. Liegt die Achse in
+der Zeichenebene, erscheint die Schleife als Schnitt mit zwei Leiterquerschnitten.}
+\en{A conductor loop in the magnetic field of the scene that is translated
+(\texttt{v}) or rotated (\texttt{omega}). Flux, induced voltage, current and force
+are computed; the arrow of the induced current follows Lenz's law. If the axis lies
+in the drawing plane, the loop appears as a section with two wire cross-sections.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(-3,0)}{\de{Mittelpunkt zur Zeit $t=0$}\en{centre at time $t=0$}}
+\midrule
+\OptHead
+\TOline{shape}{circle}{\de{\texttt{circle} oder \texttt{rectangle}}\en{\texttt{circle} or \texttt{rectangle}}}
+\TOline{radius}{1}{\de{Radius des Kreises}\en{radius of the circle}}
+\TOline{width, height}{2, 1.5}{\de{Seiten des Rechtecks}\en{sides of the rectangle}}
+\TOline{axis}{\{0,0,1\}}{\de{Flächennormale}\en{normal of the area}}
+\TOline{angle}{0}{\de{Drehung der Schleife um ihre Normale}\en{rotation of the loop about its normal}}
+\TOline{v}{\{0,0,0\}}{\de{Geschwindigkeit}\en{velocity}}
+\TOline{omega, phase}{0, 0}{\de{Winkelgeschwindigkeit (Grad je Zeiteinheit) und Anfangswinkel}\en{angular velocity (degrees per unit of time) and initial angle}}
+\TOline{rotation axis}{\{0,1,0\}}{\de{Drehachse}\en{axis of rotation}}
+\TOline{time}{0}{\de{gezeigter Zeitpunkt}\en{time shown}}
+\TOline{turns, resistance}{1, 1}{\de{Windungszahl und Widerstand}\en{number of turns and resistance}}
+\TOline{show v, show force}{false}{\de{Pfeile für Geschwindigkeit und Kraft}\en{arrows for velocity and force}}
+\TOline{vector length}{1}{\de{Länge dieser Pfeile}\en{length of these arrows}}
+\TOline{unknown}{false}{\de{Stromrichtung und Kraft verbergen (Arbeitsblatt)}\en{hide current direction and force (worksheet)}}
+\TOline{graph}{}{\de{Zeitbereich \texttt{a:b} für \cs{inductiongraph}}\en{time range \texttt{a:b} for \cs{inductiongraph}}}
+\TOline{name}{}{\de{Name für \cs{flValue} und \cs{inductiongraph}}\en{name for \cs{flValue} and \cs{inductiongraph}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Eine Schleife nähert sich einem Magneten und wird abgestoßen. Werte einer benannten Schleife
+sind \texttt{flux} (mit der Windungszahl multipliziert), \texttt{voltage}, \texttt{current}, \texttt{force},
+\texttt{force x}, \texttt{force y}, \texttt{force z} und \texttt{power}:}
+\en{A loop approaching a magnet is repelled. Values of a named loop are
+\texttt{flux} (times the number of turns), \texttt{voltage}, \texttt{current}, \texttt{force}, \texttt{force x},
+\texttt{force y}, \texttt{force z} and \texttt{power}:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{fieldscene}[xrange=-4:4, yrange=-2.2:2.2, scale=0.8]
+  \magnet[length=1.6](-1,0)
+  \inductionloop[axis={1,0,0}, radius=0.8, v={-1,0}, name=M,
+    show v, show force](1.2,0)
+  \fieldlines[gray]
+\end{fieldscene}
+\node[right, align=left] at (3.5,0)
+  {$\Phi=\flValue[precision=2]{M}{flux}$\\
+   $U=\flValue[precision=2]{M}{voltage}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{inductiongraph}
+\begin{NewMacroBox}{inductiongraph}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\texttt{(}\meta{P}\texttt{)}}
+\de{Zeichnet nach der Szene den zeitlichen Verlauf der Größen einer Schleife, die mit
+\texttt{name} und \texttt{graph} angelegt wurde. Jede Kurve ist auf ihren größten Wert
+normiert (\texttt{max flux}, \texttt{max voltage}, \texttt{max current}).}
+\en{After the scene, draws the quantities of a loop created with \texttt{name} and
+\texttt{graph} as functions of time. Each curve is normalised to its largest value
+(\texttt{max flux}, \texttt{max voltage}, \texttt{max current}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Name}\en{name}}{L}{\de{Name der Schleife}\en{name of the loop}}
+\TAline{P}{(4,0)}{\de{Ursprung des Diagramms}\en{origin of the diagram}}
+\midrule
+\OptHead
+\TOline{width, height}{4, 2}{\de{Maße in cm}\en{dimensions in cm}}
+\TOline{quantities}{\{flux,voltage\}}{\de{gezeigte Größen, auch \texttt{current}}\en{quantities shown, also \texttt{current}}}
+\TOline{mark}{true}{\de{gezeigten Zeitpunkt markieren}\en{mark the time shown}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Eine Schleife wird durch einen Feldbereich gezogen; im Raum dreht sich eine
+Schleife als Generator:}
+\en{A loop is pulled through a field region; in space a loop rotates as a
+generator:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{fieldscene}[xrange=-4.5:4.5, yrange=-2:2, scale=0.7]
+  \fieldregion[B=-1](-1.5,-1.5)(1.5,1.5)
+  \inductionloop[shape=rectangle, width=1.6, height=1.2, v={1,0},
+    time=2, graph=0:8, name=L, show v, show force](-4,0)
+\end{fieldscene}
+\inductiongraph{L}(4,0)
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{fieldscene}[3d, xrange=-2:2, yrange=-2:2, zrange=-2:2, scale=0.8]
+  \uniformfield[B={0,1,0}]
+  \inductionloop[shape=rectangle, axis={0,1,0}, width=2, height=2.4,
+    omega=60, time=0.7, rotation axis={0,0,1}, graph=0:6,
+    name=G](0,0,0)
+  \fieldlines[lines=9, gray]
+\end{fieldscene}
+\inductiongraph[width=5]{G}(3,0)
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{slidingrod}
+\begin{NewMacroBox}{slidingrod}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\de{Ein Stab gleitet auf zwei Schienen durch ein homogenes Magnetfeld senkrecht zur
+Ebene. Es gilt $|U|=B\ell v$; die Kraft bremst den Stab. Benannt liefert er dieselben
+Werte wie \cs{inductionloop}.}
+\en{A rod slides on two rails through a uniform magnetic field perpendicular to the
+plane. Then $|U|=B\ell v$; the force slows the rod down. With a name it provides the
+same values as \cs{inductionloop}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P}{(0,0)}{\de{Mitte des linken Endes (Widerstand)}\en{middle of the left end (resistor)}}
+\midrule
+\OptHead
+\TOline{B}{1}{\de{Magnetfeld (positiv: aus der Ebene heraus)}\en{magnetic field (positive: out of the plane)}}
+\TOline{speed}{1}{\de{Geschwindigkeit nach rechts}\en{speed to the right}}
+\TOline{position}{2}{\de{Lage des Stabs auf den Schienen}\en{position of the rod on the rails}}
+\TOline{width, height}{4, 2}{\de{Länge und Abstand der Schienen}\en{length and distance of the rails}}
+\TOline{resistance}{1}{\de{Widerstand}\en{resistance}}
+\TOline{show v, show force}{true}{\de{Pfeile für Geschwindigkeit und Kraft}\en{arrows for velocity and force}}
+\TOline{unknown, name}{false}{\de{wie bei \cs{inductionloop}}\en{as for \cs{inductionloop}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-1:4.5, yrange=-1.6:1.6]
+  \slidingrod(0,0)
+\end{fieldscene}
+\begin{fieldscene}[xrange=-1:4.5, yrange=-1.6:1.6]
+  \slidingrod[B=-1, speed=-1, position=3](0,0)
+\end{fieldscene}
+\end{tkzexample}
+
+\de{Die Beschriftungen sind Makros und lassen sich mit \cs{renewcommand} ändern:
+\cs{flVelocityLabel}, \cs{flForceLabel}, \cs{flCurrentLabel}, \cs{flFluxLabel},
+\cs{flResistorLabel}, \cs{flVoltageLabel} und \cs{flTimeLabel}.}
+\en{The labels are macros and can be changed with \cs{renewcommand}:
+\cs{flVelocityLabel}, \cs{flForceLabel}, \cs{flCurrentLabel}, \cs{flFluxLabel},
+\cs{flResistorLabel}, \cs{flVoltageLabel} and \cs{flTimeLabel}.}
+\begin{tkzexample}[]
+\renewcommand\flVelocityLabel{$\vec v_0$}
+\renewcommand\flResistorLabel{$2\,\Omega$}
+\begin{fieldscene}[xrange=-1.2:4.5, yrange=-1.6:1.6]
+  \slidingrod(0,0)
+\end{fieldscene}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{fl loop}{draw=orange!85!black, line width=1.4pt, line join=round}{\de{Leiterschleife}\en{conducting loop}}
+\hhgymStyle{line}{fl loop section}{line width=0.6pt, densely dotted}{\de{Schnitt durch die Schleife}\en{section through the loop}}
+\hhgymStyle{area}{fl loop wire}{draw=orange!85!black, fill=white, line width=0.8pt}{\de{Leiter im Querschnitt}\en{wire in cross-section}}
+\hhgymStyle{line}{fl loop mark}{orange!70!black}{\de{Punkt oder Kreuz im Leiter}\en{dot or cross in the wire}}
+\hhgymStyle{none}{fl induced current}{\de{leer}\en{empty}}{\de{Pfeil des Induktionsstroms}\en{arrow of the induced current}}
+\hhgymStyle{line}{fl velocity}{draw, line width=1.1pt, -\{Stealth[length=6pt, width=5pt]\}, blue!75!black}{\de{Geschwindigkeit}\en{velocity}}
+\hhgymStyle{line}{fl force}{draw, line width=1.1pt, -\{Stealth[length=6pt, width=5pt]\}, green!45!black}{\de{Kraft}\en{force}}
+\hhgymStyle{text}{fl vector label}{font=\textbackslash small, inner sep=2pt}{\de{Beschriftung der Pfeile}\en{labels of the arrows}}
+\hhgymStyle{line}{fl rail}{draw=orange!85!black, line width=1.2pt}{\de{Schienen}\en{rails}}
+\hhgymStyle{line}{fl rod}{draw=black!80, line width=3pt, line cap=round}{\de{bewegter Stab}\en{moving rod}}
+\hhgymStyle{area}{fl resistor}{draw=black, fill=white, line width=0.7pt}{\de{Widerstand}\en{resistor}}
+\hhgymStyle{line}{fl graph axis}{-\textgreater{}, line width=0.5pt}{\de{Achsen der Zeitdiagramme}\en{axes of the time graphs}}
+\hhgymStyle{line}{fl graph flux}{draw=blue!70!black, line width=0.9pt}{\de{Kurve des Flusses}\en{curve of the flux}}
+\hhgymStyle{line}{fl graph voltage}{draw=red!80!black, line width=0.9pt}{\de{Kurve der Spannung}\en{curve of the voltage}}
+\hhgymStyle{line}{fl graph current}{draw=orange!85!black, line width=0.9pt, densely dashed}{\de{Kurve der Stromstärke}\en{curve of the current}}
+\hhgymStyle{line}{fl graph mark}{draw=black!60, densely dashed, line width=0.5pt}{\de{markierter Zeitpunkt}\en{marked instant}}
+\hhgymStyle{text}{fl graph label}{font=\textbackslash footnotesize, inner sep=2pt}{\de{Beschriftung der Zeitdiagramme}\en{labels of the time graphs}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{fl rail/.append style={draw=red, very thick},
+  fl resistor/.append style={fill=orange!50},
+  fl vector label/.append style={text=blue, font=\bfseries}}
+\renewcommand\flVelocityLabel{$\vec v_0$}
+\renewcommand\flResistorLabel{$2\,\Omega$}
+\begin{fieldscene}[xrange=-1.2:4.5, yrange=-1.6:1.6]
+  \slidingrod(0,0)
+\end{fieldscene}}
+\end{tkzexample}

@@ -1,83 +1,76 @@
-# hhgym-sets 0.12
+# hhgym-sets
 
-Mengendiagramme mit TikZ. Einen Bereich beschreibt ein Mengenausdruck wie
-`(A \cap B) \setminus C`; das Paket berechnet seinen genauen Rand. Eigenständige
-Neuentwicklung, angeregt durch pst-venn und venndiagram.
+**Mengen im Bild: Ein Ausdruck genügt, und der richtige Bereich wird gefüllt.**
 
-- Umgebung `setsscene` mit einem, zwei oder drei Kreisen oder frei angeordneten
-  Kreisen (Teilmengen, disjunkte Mengen), Grundmenge, Namen und Farben.
-- Bereiche: `\setsFill` (Farbe, Muster, Verlauf), `\setsDraw` (Rand),
-  `\setsLabel` (Text an der freiesten Stelle), `\setsCoordinate`.
-- Ausdrücke in LaTeX (`\cap`, `\cup`, `\setminus`, `\triangle`, `\overline{A}`),
-  in Wörtern (`A and not B`) oder mit Zeichen (`A ∩ B`).
-- Anzahlen: `\setsCounts{all=28, M=15, P=12, M \cap P=5}` ergänzt alle übrigen
-  und meldet Widersprüche; `\setsValue`, `\setsRawValue`, `\setsStore` geben
-  Werte im Text aus.
-- Elemente: `\setsElements{A={1,2,3}, B={2,4}}` sortiert sie in die Bereiche;
-  `\setsMembers{A \cap B}` schreibt sie als Menge.
-- Bibliothek `euler`: `\setsShape` gibt einer Menge jede geschlossene Form
-  (beliebiger TikZ-Pfad oder zufällige Freiform); `\setsNumbers{7, -3, 1/2,
-  sqrt(2)}` sortiert Zahlen in ℕ, ℤ, ℚ, ℝ, ℂ, ℍ ein, auch in
-  ℤ⁺, ℤ⁻, ℚ⁺ (Bruchzahlen), ℚ⁻, ℝ⁺, ℝ⁻; `subsets` beschriftet Teilmengen; `proportional` findet Kreise
-  oder Ellipsen mit passenden Flächen, `empty` die Lage; `\setsArea`.
-- Bibliothek `many`: Venn-Diagramme mit vier bis sieben Mengen als Ellipsen, nach
-  Venn oder Edwards, aus sechs Dreiecken, mit Sinuskurven oder drehsymmetrisch
-  (`layout=`); kleine Bereiche werden mit einer Linie von außen beschriftet.
-- Bibliothek `logic`: lädt das Paket `hhgym-logic`; `\setsTruthTable`, `\setsKarnaugh`,
-  `\setsSimplify`, `\setsNormalForm`, `\setsFormula` und `\setsIfEquivalent` sind andere
-  Namen für dessen Befehle; `\setsOverview` zeigt Term, Tabelle,
-  Tafel und Venn-Diagramm in gleichen Farben, `\setsLaw` Gesetze wie De Morgan als
-  Bildpaar, `\setsSyllogism` prüft Schlüsse; `layout=carroll` zeichnet
-  Carroll-Diagramme für zwei bis fünf Mengen.
-- Bibliothek `relations`: `\setsProduct` (Gitter, Rechteck aus Intervallen), `\setsRelation`
-  (Graph, Pfeilbild, Matrix, Gitter; Hüllen, Äquivalenzklassen), `\setsMapping` (Verkettung,
-  Umkehrung), `\setsHasse`, `\setsPowerset`, `\setsInterval` (Schnitt, Vereinigung usw. auf
-  der Zahlengeraden); `check=` prüft Eigenschaften wie transitiv oder injektiv und zeigt,
-  woran es scheitert; dazu Mengen, Klassen und Intervalle als Text.
-- Bibliothek `plane`: Mengen als Lösungsmengen von Ungleichungen und Gleichungen in der Ebene
-  (`\setsPlane`, `plane=` in `setsscene`), Ränder durchgezogen oder gestrichelt, je nachdem ob
-  sie dazugehören; `\setsPoints` und `\setsIfPoint` prüfen Punkte.
-- Bibliothek `divisors`: `\setsFactors` zeigt Primfaktoren, Teiler oder Vielfache im
-  Venn-Diagramm mit ggT und kgV; `\setsDivisors`, `\setsPrimes`, `\setsMultiples` schreiben die
-  Mengen in Klammern, `\setsGcd`, `\setsLcm`, `\setsFactorization` die Werte.
-- Bibliothek `counting`: `\setsInclusion` zeigt die Siebformel Schritt für Schritt,
-  `\setsTally`, wie oft jeder Bereich gezählt ist.
-- Bibliothek `infinite`: `\setsHotel` zeichnet Hilberts Hotel mit einem, mehreren oder
-  unendlich vielen neuen Gästen und Bussen, `\setsEnumerate` zählt ℤ, ℕ×ℕ, die Brüche oder
-  Terme ab, `\setsDiagonal` und `\setsCantor` zeigen Cantors Diagonalverfahren;
-  `\setsNth` und `\setsIndex` schreiben Elemente und Plätze.
-- Bibliothek `upset`: `\setsUpset` vergleicht viele Mengen, jeder Schnitt ist eine Säule; Daten
-  als Anzahlen, Elemente oder Umfrage aus einer CSV-Datei, sortiert, gefiltert, hervorgehoben;
-  `\setsUpsetValue` schreibt Anzahlen und Anteile.
-- Bibliothek `spheres`: `\setsSpheres` zeichnet Mengen als Kugeln im Raum, vier Kugeln mit
-  allen 16 Bereichen; Teilkörper zu einem Ausdruck, durchscheinend, aufgeschnitten (`cut=`)
-  oder auseinandergezogen (`explode=`); `section=` in `setsscene` zeigt ebene Schnitte.
-- Bibliothek `worksheet`: `\setsTask` schreibt Zufallsaufgaben aus 24 Typen (Bereiche färben,
-  Umfragen, Zahlenbereiche, Gesetze, Relationen, Abbildungen, Intervalle ...) mit Bild,
-  `\setsSolution` die Lösung mit Begründung, `\setsSheet` ein ganzes Blatt; `\setsMatch`
-  lässt Bilder zuordnen, `\setsBlank` setzt Lücken. `\hhgymset{solutions=true}` zeigt alle Lösungen.
-- Bibliothek `animation`: `\setsFrames` zeigt Bildfolgen, `\setsAnimate` macht daraus eine
-  Animation im PDF, `\setsStep` baut Lösungen Schritt für Schritt auf.
-- Bibliothek `venndiagram`: Umgebungen, Befehle und Optionen des gleichnamigen
-  Pakets; alte Dokumente laufen mit `\usepackage[venndiagram]{hhgym-sets}` weiter.
-- `\setsExpr` setzt Ausdrücke als Formel, `\setsset` ändert Vorgaben.
+In einem Mengendiagramm hat jeder Bereich eine Beschreibung, zum Beispiel `(A
+\textbackslash cap B) \textbackslash setminus C`. Genau diese Beschreibung
+nimmt hhgym-sets als Eingabe. Das Paket berechnet den Rand des Bereichs und
+füllt, umrandet, schraffiert oder beschriftet ihn. Für jeden Bereich genügt
+derselbe Befehl.
+
+Das Paket rechnet auch mit. Aus einigen Anzahlen ergänzt es die übrigen und
+meldet Widersprüche. Elemente sortiert es selbst in den richtigen Bereich ein.
+Ergebnisse wie |A ∪ B| oder die Elemente einer Schnittmenge lassen sich im
+Text abrufen.
+
+Der Kern zeichnet Diagramme mit bis zu drei Kreisen. Die Bibliotheken reichen
+weit darüber hinaus: Venn-Diagramme mit bis zu sieben Mengen, flächentreue
+Diagramme, Relationen und Abbildungen, Punktmengen in der Ebene, Teiler und
+Primfaktoren, die Siebformel, Hilberts Hotel, dazu Arbeitsblätter und
+Animationen.
+
+## Dokumentation
+
+- Deutsch: [hhgym-sets-doc-de.pdf](hhgym-sets-doc-de.pdf)
+- English: [hhgym-sets-doc-en.pdf](hhgym-sets-doc-en.pdf)
+
+## Laden
 
 ```latex
 \usepackage{hhgym-sets}
-\begin{setsscene}[sets={A,B,C}, universe=$\Omega$]
-  \setsFill[blue!30]{(A \cap B) \setminus C}
-  \setsLabel{A \cap B \cap C}{$x$}
-\end{setsscene}
+\usepackage[euler,many]{hhgym-sets}   % oder gleich mit Bibliotheken
+\usetikzsetslibrary{venndiagram}   % oder später in der Präambel
 ```
 
-Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jeder Befehl
-speichert sein Ergebnis in `\jobname-sets<n>.tex`; danach reicht auch `pdflatex`
-ohne `-shell-escape`. Braucht `hhgym-base`, die Bibliotheken `logic` und
-`worksheet` auch `hhgym-logic`, `animation` das Paket animate.
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
 
-Doku: `hhgym-sets-doc-de.pdf` (deutsch) und `hhgym-sets-doc-en.pdf` (englisch)
-mit gemeinsamem Inhalt in `hhgym-sets-doc-body.tex`, `hhgym-sets-doc-euler.tex`, `hhgym-sets-doc-many.tex`,
-`hhgym-sets-doc-logic.tex`, `hhgym-sets-doc-relations.tex`, `hhgym-sets-doc-plane.tex`, `hhgym-sets-doc-spheres.tex` und `hhgym-sets-doc-worksheet.tex`. Der Abschnitt „Umstieg von
-venndiagram“ übersetzt alle Befehle dieses Pakets.
+## Bibliotheken
 
+| Bibliothek | Inhalt |
+|---|---|
+| `euler` | beliebige Formen, Zahlenbereiche, flächentreue Diagramme |
+| `many` | Venn-Diagramme mit vier bis sieben Mengen |
+| `logic` | Wahrheitstabellen, Gesetze im Bild, Syllogismen (lädt hhgym-logic) |
+| `relations` | Produkte, Relationen, Abbildungen, Potenzmenge, Intervalle |
+| `plane` | Punktmengen aus Ungleichungen |
+| `divisors` | Teilermengen, ggT und kgV |
+| `counting` | Siebformel Schritt für Schritt |
+| `infinite` | Hilberts Hotel, Abzählen, Cantors Verfahren |
+| `upset` | UpSet-Diagramme |
+| `spheres` | Venn-Diagramme aus Kugeln |
+| `worksheet` | Aufgaben mit Zufallswerten und Lösungen |
+| `animation` | Schritt für Schritt, Filmstreifen |
+| `venndiagram` | Befehle des gleichnamigen Pakets |
+
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| amsmath | Text in Ausdrücken |
+| [hhgym-logic](../hhgym-logic/) | nur für die Bibliothek `logic` |
+| animate | für die Bibliothek `animation` |
+
+## Herkunft und Lizenz
+
+Neuentwicklung. Vorbilder sind venndiagram (TikZ) und pst-venn (PSTricks), für
+Euler-Diagramme eulerr und eulerAPE, für UpSet-Diagramme die Arbeit von Lex
+und anderen. Fremder Code wurde nicht übernommen.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
 Lizenz: LPPL 1.3c oder später.

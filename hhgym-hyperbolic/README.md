@@ -1,36 +1,65 @@
-# hhgym-hyperbolic 0.2
+# hhgym-hyperbolic
 
-Hyperbolische Geometrie mit TikZ, Gegenstück zu hhgym-sphere (gleiche
-`\geo...`-Befehle, Umgebung `hyperbolicscene`).
+**Geometrie, in der die Winkelsumme kleiner als 180° ist: Konstruktionen in sechs Modellen.**
 
-- Modelle: Poincaré-Scheibe (`poincare`), Klein-Scheibe (`klein`), Halbebene
-  (`halfplane`), Streifen (`band`), räumlich Hyperboloid (`hyperboloid`) und
-  Halbkugel (`hemisphere`) mit berechneter Verdeckung, Modellebenen und
-  Projektionsstrahlen; Umrechnung mit `\geoCoordinates`.
-- Konstruktionen: Punkte und Fernpunkte, Geraden, Strecken, Strahlen, Kreise,
-  Horozyklen, Abstandslinien, Lote, gemeinsames Lot, Pol und Polare,
-  Halbierende, besondere Punkte des Dreiecks, Schnittpunkte, freie Kurven,
-  Winkel, Vielecke, automatische Beschriftung.
-- Messen (Länge, Winkel, Defekt, Fläche) und Dreiecke auflösen
-  (`\hypSolveTriangle`).
-- Regelmäßige Parkettierungen {p,q} (`\geoTiling`, Idee aus pst-hypertiling),
-  auch mit eigenem Motiv; Animation oder Filmstreifen mit `\hypAnimate`.
+In der hyperbolischen Ebene gibt es zu einer Geraden durch einen Punkt viele
+Parallelen, und große Dreiecke haben winzige Winkel. Vorstellen kann man sich
+das nur in Modellen. hhgym-hyperbolic zeichnet in sechs davon: in den
+Kreisscheiben von Poincaré und Klein, in der Halbebene, im Streifen und
+räumlich auf Hyperboloid und Halbkugel.
+
+Man konstruiert wie mit Zirkel und Lineal: Punkte festlegen, Geraden ziehen,
+Lote fällen, Kreise schlagen, Winkel antragen. Gerechnet wird unabhängig vom
+Modell. Darum lässt sich dieselbe Konstruktion ohne Änderung in ein anderes
+Modell übertragen, und Längen, Winkel und Flächen bleiben dabei gleich. Die
+Befehle heißen wie in hhgym-sphere. So kann man die Geometrie der Kugel und
+die hyperbolische Geometrie nebeneinanderstellen.
+
+Bibliotheken zeichnen Parkettierungen mit eigenen Motiven, Isometrien mit
+ihren Bahnen, den Vergleich mehrerer Modelle, fertige Szenen für den
+Unterricht und Arbeitsblätter.
+
+## Dokumentation
+
+- Deutsch: [hhgym-hyperbolic-doc-de.pdf](hhgym-hyperbolic-doc-de.pdf)
+- English: [hhgym-hyperbolic-doc-en.pdf](hhgym-hyperbolic-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-hyperbolic}
+\usepackage[tilings,isometries]{hhgym-hyperbolic}   % oder gleich mit Bibliotheken
+\usetikzhyperboliclibrary{worksheet}   % oder später in der Präambel
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
+
+## Bibliotheken
 
 | Bibliothek | Inhalt |
 |---|---|
-| `tilings` | `\geoTriangleTiling` (Dreiecksgruppen p, q, r, auch unendlich), `\geoShapeTiling` (verformte Kacheln), eigene Motive |
-| `isometries` | `\geoIsometry`, `\geoApply`, `\geoTransform`, `\geoOrbit`, `\geoFlow`, `\geoFixed`, `\geoMirrors`, `\geoIsometryData` |
-| `compare` | `\hypCompare` (Modelle nebeneinander), `\hypLift` (Schale und Modellebenen) |
-| `scenes` | `\hypAngleSum`, `\hypParallels`, `\hypQuadrilateral`, `\hypPythagoras`, `\hypCircles` |
-| `worksheet` | `\hypBlankModels`, `\hypTriangleTask`; Lösungen mit `\hhgymset{solutions}` |
+| `tilings` | Dreiecksgruppen, eigene Motive, verformte Kacheln |
+| `isometries` | benannte Isometrien, Bahnen, Fixkurven |
+| `compare` | eine Konstruktion in mehreren Modellen |
+| `scenes` | Winkelsumme, Parallelen und weitere fertige Szenen |
+| `worksheet` | Leere Modelle, Netze, Lösungen |
 
-```latex
-\usepackage[tilings,isometries]{hhgym-hyperbolic}  % oder \usetikzhyperboliclibrary{…}
-```
+## Benötigt
 
-Übersetzen: `lualatex` oder `pdflatex -shell-escape` (Ergebnisse werden in
-`\jobname-hyp<n>.tex` zwischengespeichert). Voraussetzung: TikZ und hhgym-base;
-`\hypAnimate` als Animation braucht das Paket animate.
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| animate | nur für Animationen |
 
-Dokumentation: `hhgym-hyperbolic-doc-de.pdf` und `hhgym-hyperbolic-doc-en.pdf`.
-Entwickelt mit Hilfe von Claude (Anthropic). Lizenz: LPPL 1.3c oder später.
+## Herkunft und Lizenz
+
+Die Idee der Parkettierungen `\geoTiling` stammt aus pst-hypertiling. Alles
+andere ist eine Neuentwicklung; PSTricks-Code wurde nicht verwendet.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
+Lizenz: LPPL 1.3c oder später.

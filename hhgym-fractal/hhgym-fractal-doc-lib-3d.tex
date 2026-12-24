@@ -1,0 +1,172 @@
+% hhgym-fractal, Bibliothek / library 3d
+\hhgymLibrarySection{3d}{\de{räumliche Fraktale}\en{fractals in space}}\de{Alle Figuren haben die Kantenlänge bzw. Größe \texttt{size} (Vorgabe 4), den
+Mittelpunkt \texttt{(x,y)} und die Ansicht
+\texttt{view=\{\meta{az}\}\{\meta{el}\}}. Die Flächen werden von hinten nach
+vorn als Vektorgrafik gezeichnet. Bei mehr als etwa 12\,000 Flächen (oder mit
+\texttt{mode=image}) rechnet das Paket ein Pixelbild mit Tiefenpuffer;
+\texttt{mode=vector} erzwingt die Vektorgrafik. \texttt{mesh} zeichnet die Kanten,
+\texttt{shade} (0 bis 1, Vorgabe 0.55) stellt die Schattierung ein, mehrere
+\texttt{colors} ergeben einen Verlauf nach der Höhe.}
+\en{All figures have the edge length or size \texttt{size} (default 4), the centre
+\texttt{(x,y)} and the view \texttt{view=\{\meta{az}\}\{\meta{el}\}}. The faces are
+drawn from back to front as vector graphics. With more than about 12\,000 faces (or
+with \texttt{mode=image}) the package computes a raster image with a depth buffer;
+\texttt{mode=vector} forces vector graphics. \texttt{mesh} draws the edges,
+\texttt{shade} (0 to 1, default 0.55) sets the shading, and several \texttt{colors}
+give a gradient by height.}
+
+\hhgymMacroSection{mengersponge}
+\begin{NewMacroBox}{mengersponge}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
+\de{Menger-Schwamm und andere Würfel-Fraktale; \cs{cubefractal} ist derselbe
+Befehl unter neutralem Namen.}
+\en{Menger sponge and other cube fractals; \cs{cubefractal} is the same command under
+a neutral name.}
+\begin{hhgymTable}
+\OptHead
+\TOline{depth}{2}{\de{Stufe (Menger: höchstens 4)}\en{level (Menger: at most 4)}}
+\TOline{type}{menger}{\de{\texttt{menger}, \texttt{cross}, \texttt{corners} (Cantor-Staub), \texttt{vicsek}, \texttt{mosely}}\en{\texttt{menger}, \texttt{cross}, \texttt{corners} (Cantor dust), \texttt{vicsek}, \texttt{mosely}}}
+\TOline{mask}{---}{\de{eigene Regel: $n$ Schichten von unten nach oben mit je $n\times n$ Zeichen 0/1}\en{your own rule: $n$ layers from bottom to top with $n\times n$ symbols 0/1 each}}
+\TOline{cut}{none}{\de{\texttt{diagonal} oder \texttt{\{a,b,c,d\}}: nur den Teil $ax+by+cz\le d$ des Würfels $[0,1]^3$ zeichnen}\en{\texttt{diagonal} or \texttt{\{a,b,c,d\}}: draw only the part $ax+by+cz\le d$ of the cube $[0,1]^3$}}
+\TOline{cut color}{orange}{\de{Farbe der Schnittfläche}\en{colour of the cut face}}
+\TOline{view, size}{\{30\}\{25\}, 4}{\de{Ansicht, Kantenlänge}\en{view, edge length}}
+\midrule
+\ValHead
+\TOline{dimension, pieces}{---}{\de{Dimension, Zahl der Würfel}\en{dimension, number of cubes}}
+\TOline{volume, surface}{---}{\de{Volumen und Oberfläche für Kantenlänge 1}\en{volume and surface for edge length 1}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \mengersponge[depth=1, size=2.7, mesh]
+  \mengersponge[depth=2, size=2.7, xshift=4.4cm]
+  \mengersponge[depth=3, size=2.7, xshift=8.8cm]
+  \node[align=center, font=\small] at (4.4,-2.2)
+    {$D=\fractalValue[precision=3]{dimension}$,\quad
+     $V_3=\fractalValue[precision=3]{volume}$,\quad
+     $O_3=\fractalValue[precision=3]{surface}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Schneidet man den Schwamm durch die Mitte senkrecht zur Raumdiagonale, so
+zeigt die Schnittfläche sechszackige Sterne:}
+\en{Cutting the sponge through its centre perpendicular to the space diagonal gives a
+cut face with six-pointed stars:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \mengersponge[depth=3, cut=diagonal, view={45}{35.264}, size=4.4]
+  \cubefractal[type=cross, depth=3, size=3.6, xshift=5cm, palette=copper]
+  \cubefractal[mask={1111,1001,1001,1111; 1001,0000,0000,1001;
+    1001,0000,0000,1001; 1111,1001,1001,1111}, depth=1, size=2.2, mesh,
+    xshift=8.7cm, colors={orange}]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{sierpinskitetrahedron}
+\begin{NewMacroBox}{sierpinskitetrahedron}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
+\de{Sierpinski-Tetraeder. Genauso arbeiten \cs{sierpinskioctahedron} und, mit
+quadratischer Grundfläche, \cs{sierpinskipyramid}. An jeder Ecke sitzt eine halb so
+große Kopie. Die Ecken der Hülle heißen \texttt{(fractal-1)},
+\texttt{(fractal-2)}, …}
+\en{Sierpinski tetrahedron; \cs{sierpinskipyramid} (square base) and
+\cs{sierpinskioctahedron} work alike. Each vertex carries a copy of half the size.
+The vertices of the hull are called \texttt{(fractal-1)}, \texttt{(fractal-2)}, …}
+\begin{hhgymTable}
+\OptHead
+\TOline{depth}{4}{\de{Stufe (Oktaeder: 3)}\en{level (octahedron: 3)}}
+\TOline{type}{tetrahedron}{\de{\texttt{tetrahedron}, \texttt{pyramid}, \texttt{octahedron}}\en{\texttt{tetrahedron}, \texttt{pyramid}, \texttt{octahedron}}}
+\TOline{color by}{\de{Höhe}\en{height}}{\de{\texttt{part}: eine Farbe je Teil der ersten Stufe}\en{\texttt{part}: one colour per part of the first level}}
+\TOline{view, size}{\{25\}\{20\}, 4}{\de{Ansicht, Kantenlänge}\en{view, edge length}}
+\midrule
+\ValHead
+\TOline{dimension, pieces}{---}{\de{Dimension, Zahl der Teile}\en{dimension, number of parts}}
+\TOline{volume, surface}{---}{\de{Anteil am Startkörper}\en{fraction of the initial solid}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \sierpinskitetrahedron[color by=part,
+    colors={red!80!black,orange,green!60!black,hhgymblau}]
+  \node[above] at (fractal-4) {$S$};
+  \sierpinskipyramid[size=3.6, xshift=4.4cm, palette=sunset]
+  \sierpinskioctahedron[size=2.9, xshift=9.2cm, mesh]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{hilbertspacecurve}
+\begin{NewMacroBox}{hilbertspacecurve}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
+\de{Raumfüllende Hilbert-Kurve durch die Mitten von $2^n\times2^n\times2^n$
+Würfeln.}
+\en{Space-filling Hilbert curve through the centres of $2^n\times2^n\times2^n$ cubes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{depth}{2}{\de{Stufe (höchstens 4)}\en{level (at most 4)}}
+\TOline{tube width}{\de{auto}\en{auto}}{\de{Linienbreite in pt}\en{line width in pt}}
+\TOline{casing}{0.6}{\de{weißer Rand in pt (zeigt, was vorn liegt)}\en{white border in pt (shows what is in front)}}
+\TOline{fade}{0.35}{\de{Aufhellen nach hinten (0 bis 1)}\en{lightening towards the back (0 to 1)}}
+\TOline{view, size}{\{25\}\{20\}, 4}{\de{Ansicht, Kantenlänge}\en{view, edge length}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \hilbertspacecurve[depth=1, size=2.8, palette=rainbow]
+  \hilbertspacecurve[depth=2, size=2.8, palette=rainbow, xshift=4.4cm]
+  \hilbertspacecurve[depth=3, size=2.8, palette=rainbow, xshift=8.8cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{spacelsystem}
+\begin{NewMacroBox}{spacelsystem}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
+\de{Räumliches L-System, vor allem für Pflanzen. Die Schildkröte startet im Punkt
+\texttt{(x,y)} nach oben. Zu den Zeichen von \cs{lsystem} kommen \texttt{\&} und
+\texttt{\textasciicircum} (oder \texttt{d}, \texttt{u}: nach unten und oben
+neigen), \texttt{<} und \texttt{>} (um die eigene Achse rollen) und \texttt{!}
+(dünner). Striche zeichnen \texttt{F} und \texttt{G}.}
+\en{L-system in space, mainly for plants. The turtle starts at \texttt{(x,y)}
+upwards. In addition to the symbols of \cs{lsystem} there are \texttt{\&} and
+\texttt{\textasciicircum} (or \texttt{d}, \texttt{u}: pitch down and up), \texttt{<}
+and \texttt{>} (roll about the own axis) and \texttt{!} (thinner). \texttt{F} and
+\texttt{G} draw.}
+\begin{hhgymTable}
+\OptHead
+\TOline{preset}{tree}{\de{\texttt{tree}, \texttt{bush}, \texttt{conifer}, \texttt{random tree}, \texttt{pythagoras cross}}\en{\texttt{tree}, \texttt{bush}, \texttt{conifer}, \texttt{random tree}, \texttt{pythagoras cross}}}
+\TOline{axiom, rules, angle, depth}{}{\de{wie bei \cs{lsystem}, auch Zufallsregeln}\en{as for \cs{lsystem}, random rules included}}
+\TOline{ratio}{\de{je System}\en{per system}}{\de{Längenverhältnis je Verzweigung}\en{length ratio per branching}}
+\TOline{trunk width, width ratio}{\de{je System}\en{per system}}{\de{Stammbreite in pt, Verhältnis je Verzweigung}\en{trunk width in pt, ratio per branching}}
+\TOline{random, seed}{0, 1}{\de{zufällige Abweichung der Winkel, Startwert}\en{random deviation of the angles, seed}}
+\TOline{leaves, leaf symbols}{true, L}{\de{Blätter zeichnen, Zeichen für Blätter}\en{draw leaves, symbols for leaves}}
+\TOline{leaf size, leaf color}{0.04, \de{grün}\en{green}}{\de{Größe (Anteil von \texttt{size}), Farbe}\en{size (fraction of \texttt{size}), colour}}
+\TOline{view, size}{\{30\}\{12\}, 4}{\de{Ansicht, größte Ausdehnung}\en{view, largest extent}}
+\midrule
+\ValHead
+\TOline{segments, leaves}{---}{\de{Zahl der Strecken und Blätter}\en{number of segments and leaves}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \spacelsystem[preset=tree]
+  \spacelsystem[preset=conifer, xshift=4.1cm]
+  \spacelsystem[preset=random tree, seed=5, xshift=7.8cm,
+    leaf color=orange!80!red]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{fractal solid}{line width=0.1pt, line join=round}{\de{Flächen räumlicher Fraktale}\en{faces of fractals in space}}
+\hhgymStyle{line}{fractal tube}{draw=fractalcolor, line cap=round}{\de{Röhren räumlicher Kurven}\en{tubes of curves in space}}
+\hhgymStyle{dark}{fractal casing}{draw=white, line cap=butt}{\de{heller Rand der Röhren an Überkreuzungen}\en{light casing of tubes at crossings}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{fractal tube/.append style={draw=red, very thick},
+  fractal casing/.append style={draw=yellow}}
+\begin{tikzpicture}
+  \hilbertspacecurve[depth=1, size=2.8, palette=rainbow]
+  \hilbertspacecurve[depth=2, size=2.8, palette=rainbow, xshift=4.4cm]
+  \hilbertspacecurve[depth=3, size=2.8, palette=rainbow, xshift=8.8cm]
+\end{tikzpicture}}
+\end{tkzexample}

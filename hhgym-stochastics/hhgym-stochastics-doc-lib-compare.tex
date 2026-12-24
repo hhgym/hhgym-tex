@@ -1,0 +1,148 @@
+% hhgym-stochastics, Bibliothek / library compare
+\hhgymLibrarySection{compare}{\de{Stichproben vergleichen}\en{comparing samples}}\label{sec:compare}
+\begin{tkzltxexample}[]
+\usepackage[compare]{hhgym-stochastics}
+\end{tkzltxexample}
+\de{Die Bibliothek \texttt{compare} lädt \texttt{data} mit. Sie vergleicht zwei oder mehr Stichproben mit den üblichen Tests.}
+\en{The library \texttt{compare} also loads \texttt{data}. It compares two or more samples with the usual tests.}
+
+\subsection{\de{Tests und Angaben}\en{Tests and data}}
+\begin{hhgymTable}
+\OptHead
+\TOline{data}{---}{\de{Datensätze}\en{data sets}, \texttt{\{A,B\}}}
+\TOline{samples}{---}{\de{oder die Werte selbst}\en{or the values themselves}, \texttt{\{\{3,5,4\},\{6,5,7\}\}}}
+\TOline{n, mean, sd}{---}{\de{oder nur Kennzahlen}\en{or only the measures}, \texttt{n=\{40,50\}, mean=\{5.2,4.8\}, sd=\{1,1.2\}}}
+\TOline{n, k}{---}{\de{Treffer für den Vergleich zweier Anteile}\en{successes for the comparison of two proportions}}
+\TOline{test}{welch}{\de{Test aus der folgenden Tabelle; bei mehr als zwei Stichproben \texttt{anova}}\en{test from the following table; \texttt{anova} for more than two samples}}
+\TOline{side}{two}{\texttt{left}, \texttt{right}, \texttt{two}}
+\TOline{alpha}{0.05}{\de{Signifikanzniveau}\en{significance level}}
+\TOline{difference}{0}{\de{Unterschied unter $H_0$}\en{difference under $H_0$}}
+\TOline{sigma}{---}{\de{bekannte Standardabweichungen für \texttt{z}}\en{known standard deviations for \texttt{z}}, \texttt{\{1,1.2\}}}
+\TOline{method}{---}{\de{Rangtests: \texttt{exact} oder \texttt{normal}}\en{rank tests: \texttt{exact} or \texttt{normal}}}
+\TOline{names}{---}{\de{Beschriftung der Stichproben}\en{labels of the samples}}
+\end{hhgymTable}
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+\texttt{t}, \texttt{welch} & \de{Mittelwerte, gleiche oder beliebige Varianzen}\en{means, equal or arbitrary variances}\\
+\texttt{z} & \de{Mittelwerte, Standardabweichungen bekannt}\en{means, standard deviations known}\\
+\texttt{paired} & \de{Mittelwert der Differenzen verbundener Werte}\en{mean of the differences of paired values}\\
+\texttt{variance} & \de{F-Test, Varianzen}\en{F test, variances}\\
+\texttt{proportions} & \de{zwei Anteile}\en{two proportions}\\
+\texttt{correlation} & \de{Korrelation verbundener Werte}\en{correlation of paired values}\\
+\texttt{sign}, \texttt{wilcoxon} & \de{verbundene Werte ohne Normalverteilung}\en{paired values without normal distribution}\\
+\texttt{mannwhitney} & \de{zwei Stichproben ohne Normalverteilung (U-Test)}\en{two samples without normal distribution (U test)}\\
+\texttt{anova} & \de{Mittelwerte mehrerer Gruppen (Varianzanalyse)}\en{means of several groups (analysis of variance)}\\
+\texttt{kruskal} & \de{mehrere Gruppen ohne Normalverteilung (Kruskal-Wallis)}\en{several groups without normal distribution (Kruskal--Wallis)}\\
+\bottomrule\end{tabular}\end{center}
+\de{Die Beispiele benutzen drei Gruppen und einen Vergleich vorher/nachher:}
+\en{The examples use three groups and a comparison before/after:}
+\begin{tkzltxexample}[]
+\stochData{A}{12,15,11,18,14,16,13,17}  \stochData{B}{10,13,9,14,12,11,15}
+\stochData{C}{14,19,17,20,16,18}
+\stochData{V}{72,68,75,80,66,71,77,69}  \stochData{N}{70,65,76,74,66,68,72,64}
+\end{tkzltxexample}
+\stochData{A}{12,15,11,18,14,16,13,17}\stochData{B}{10,13,9,14,12,11,15}\stochData{C}{14,19,17,20,16,18}%
+\stochData{V}{72,68,75,80,66,71,77,69}\stochData{N}{70,65,76,74,66,68,72,64}
+
+\subsection{\de{Bilder}\en{Pictures}}
+\begin{NewMacroBox}{stochCompareTest}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Verteilung der Testgröße unter $H_0$ mit dem Ablehnungsbereich und dem beobachteten Wert. Die
+Optionen für das Aussehen sind die von \texttt{\textbackslash stochTest}.}
+\en{Draws the distribution of the test statistic under $H_0$ with the critical region and the observed value. The options
+for the appearance are those of \texttt{\textbackslash stochTest}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochCompareTest[data={A,B}, test=t, width=9cm]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochCompareTest[data={A,B}, test=mannwhitney, width=9cm]
+\end{tkzexample}
+\begin{NewMacroBox}{stochComparePlot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Mittelwerte mit ihren Konfidenzintervallen.}
+\en{Draws the means with their confidence intervals.}
+\begin{hhgymTable}
+\OptHead
+\TOline{level}{0.95}{\de{Vertrauensniveau}\en{confidence level}}
+\TOline{points}{true}{\de{einzelne Werte}\en{single values}}
+\TOline{grand}{false}{\de{Gesamtmittelwert}\en{grand mean}}
+\TOline{connect}{false}{\de{Mittelwerte verbinden}\en{connect the means}}
+\TOline{numbers}{true}{\de{Mittelwerte anschreiben}\en{print the means}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochComparePlot[data={A,B,C}, grand, width=8cm]
+\end{tkzexample}
+
+\subsection{\de{Tabellen}\en{Tables}}
+\begin{NewMacroBox}{stochCompareTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Rechentabelle zum Test: Varianzanalyse, Ränge, Differenzen oder Kennzahlen.}
+\en{Draws the table belonging to the test: analysis of variance, ranks, differences or measures.}
+\begin{hhgymTable}
+\OptHead
+\TOline{gaps}{---}{\de{Lücken für Aufgaben}\en{gaps for exercises}}
+\TOline{orientation}{---}{\de{\texttt{vertical}: Stichproben als Spalten}\en{\texttt{vertical}: samples as columns}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochCompareTable[data={A,B,C}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochCompareTable[data={A,B}, test=mannwhitney]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochCompareTable[data={V,N}, test=wilcoxon]
+\end{tkzexample}
+
+\subsection{\de{Werte und Rechnungen im Text}\en{Values and calculations in the text}}
+\begin{NewMacroBox}{stochCompareValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt \texttt{hypotheses}, \texttt{statistic}, \texttt{p-value}, \texttt{df}, \texttt{region}, \texttt{decision}, \texttt{interval}
+(Konfidenzintervall des Unterschieds), \texttt{d} (Effektstärke), \texttt{eta} oder weitere Zwischenwerte aus.}
+\en{Prints \texttt{hypotheses}, \texttt{statistic}, \texttt{p-value}, \texttt{df}, \texttt{region}, \texttt{decision}, \texttt{interval}
+(confidence interval of the difference), \texttt{d} (effect size), \texttt{eta} or further intermediate values.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$K=\stochCompareValue[data={A,B}, test=t]{region}$:
+\stochCompareValue[data={A,B}, test=t]{decision}
+\end{tkzexample}
+\begin{NewMacroBox}{stochCompareFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt die Rechnung aus, zusätzlich auch \texttt{pooled} (gemeinsame Varianz).}
+\en{Writes out the calculation, additionally \texttt{pooled} (pooled variance).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochCompareFormula[data={A,B}, test=t]{hypotheses}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCompareFormula[data={A,B}, test=t]{pooled}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCompareFormula[data={A,B}, test=t]{statistic}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCompareFormula[data={V,N}, test=sign, side=right]{p-value}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCompareFormula[k={45,30}, n={100,100}, test=proportions]{statistic}$
+\end{tkzexample}
+\begin{NewMacroBox}{stochStoreCompare}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Größe}\en{quantity}}}
+\de{Speichert den ungerundeten Wert in einem Makro.}
+\en{Stores the unrounded value in a macro.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochStoreCompare[data={A,B,C}]{\pw}{p-value}
+\pgfmathprintnumber[fixed, precision=4]{\pw}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{none}{stoch group point}{fill opacity=0.45}{\de{einzelne Werte der Gruppen}\en{single values of the groups}}
+\hhgymStyle{line}{stoch group interval}{line width=1.2pt, \{Bar[width=8pt]\}-\{Bar[width=8pt]\}}{\de{Vertrauensintervalle der Gruppen}\en{confidence intervals of the groups}}
+\hhgymStyle{none}{stoch group mean}{\de{leer}\en{empty}}{\de{Mittelwerte der Gruppen}\en{means of the groups}}
+\hhgymStyle{text}{stoch group number}{anchor=west, xshift=6pt, inner sep=1.5pt, fill=white, fill opacity=0.8, text opacity=1, font=\textbackslash scriptsize}{\de{Zahlen neben den Gruppen}\en{numbers next to the groups}}
+\hhgymStyle{line}{stoch group line}{draw=black!60, line width=0.6pt, densely dashed}{\de{Gesamtmittel}\en{overall mean}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{stoch group interval/.append style={draw=red, very thick},
+  stoch group number/.append style={text=blue, font=\bfseries}}
+\stochComparePlot[data={A,B,C}]}
+\end{tkzexample}

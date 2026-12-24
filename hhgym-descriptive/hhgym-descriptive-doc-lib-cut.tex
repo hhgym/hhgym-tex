@@ -1,0 +1,230 @@
+% hhgym-descriptive, Bibliothek / library cut
+\hhgymLibrarySection{cut}{\de{Schnitte, Durchdringungen, Abwicklungen}\en{sections, interpenetrations, developments}}\label{sec:cut}
+
+\hhgymMacroSection{dgBoolean}
+\begin{NewMacroBox}{dgBoolean}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verknüpfung}\en{operation}}\marg{\de{Körper}\en{solids}}}
+\de{Verknüpft Körper zu einem neuen, der die alten ersetzt. Die Durchdringungskurve wird als eigene Kante gezeichnet (Stil \texttt{dg intersection curve}); die Sichtbarkeit gilt für den Ergebniskörper.}
+\en{Combines solids into a new one that replaces them. The intersection curve is drawn as an edge of its own (style \texttt{dg intersection curve}); visibility refers to the resulting solid.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Verknüpfung}\en{operation}}{union}{\de{\texttt{union} oder \texttt{interpenetration}, \texttt{difference} (erster minus alle weiteren), \texttt{intersection}}\en{\texttt{union} or \texttt{interpenetration}, \texttt{difference} (first minus all others), \texttt{intersection}}}
+\TAline{\de{Körper}\en{solids}}{A,B}{\de{Namen (Option \texttt{name} von \cs{dgSolid})}\en{names (option \texttt{name} of \cs{dgSolid})}}
+\midrule
+\OptHead
+\TOline{name}{\de{erster}\en{first}}{\de{Name des Ergebnisses}\en{name of the result}}
+\TOline{fill}{---}{\de{Farbe des ganzen Ergebnisses (sonst behält jede Fläche ihre Farbe)}\en{colour of the whole result (otherwise every face keeps its colour)}}
+\TOline{keep}{false}{\de{die Ausgangskörper stehen lassen}\en{keep the original solids}}
+\TOline{curve style}{---}{\de{zusätzlicher Stil der Durchdringungskurve}\en{extra style of the intersection curve}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein Rohrabzweig (zwei Zylinder) und die Durchdringung einer Pyramide mit einem Prisma:}
+\en{A pipe branch (two cylinders) and a pyramid penetrated by a prism:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=orthographic, view={-50}{25}, scale=0.8]
+  \dgSolid[name=A, r=1, h=4, rotate y=90, at={-2,0,0}, fill=cyan!30]{cylinder}
+  \dgSolid[name=B, r=0.7, h=2.2, fill=orange!40]{cylinder}
+  \dgBoolean{union}{A,B}
+\end{dgscene}\quad
+\begin{dgscene}[projection=multiview, views={front,top}, scale=0.8]
+  \dgSolid[name=P, n=4, r=1.6, h=3, phase=20]{pyramid}
+  \dgSolid[name=Q, n=3, r=0.6, h=4, rotate y=90, at={-2,0,1}]{prism}
+  \dgBoolean[curve style=red]{interpenetration}{P,Q}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgDrill}
+\begin{NewMacroBox}{dgDrill}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Bohrt ein Loch in einen Körper, durchgehend oder als Sackloch.}
+\en{Drills a hole into a solid, all the way through or as a blind hole.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name des Körpers}\en{name of the solid}}
+\midrule
+\OptHead
+\TOline{r}{0.5}{\de{Radius (beim Vieleck: Umkreis)}\en{radius (polygon: circumscribed circle)}}
+\TOline{at}{\{0,0,0\}}{\de{Punkt auf der Bohrachse; beim Sackloch die Bohrstelle an der Oberfläche}\en{point on the axis; for a blind hole the place on the surface}}
+\TOline{axis}{z}{\de{\texttt{x}, \texttt{y}, \texttt{z} oder ein Vektor \texttt{\{a,b,c\}}}\en{\texttt{x}, \texttt{y}, \texttt{z} or a vector \texttt{\{a,b,c\}}}}
+\TOline{depth}{---}{\de{Tiefe des Sacklochs; ohne Angabe durchgehend}\en{depth of the blind hole; through hole if missing}}
+\TOline{shape, sides}{---}{\de{\texttt{shape=square} oder \texttt{sides=6}: eckiges Loch}\en{\texttt{shape=square} or \texttt{sides=6}: polygonal hole}}
+\TOline{n}{48}{\de{Facetten der Bohrung}\en{facets of the hole}}
+\TOline{name}{---}{\de{Name der Bohrung, z.\,B. für \cs{dgDiameter}}\en{name of the hole, e.\,g. for \cs{dgDiameter}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[shading]
+  \dgSolid[a=3, b=2.4, c=2, name=Q, fill=cyan!30]{cuboid}
+  \dgDrill[r=0.6, at={1.5,1.2,0}]{Q}
+  \dgDrill[r=0.4, axis=x, at={0,1.2,1}]{Q}
+\end{dgscene}\quad
+\begin{dgscene}[projection=multiview, views={front,top}, scale=0.8]
+  \dgSolid[a=3, b=2.4, c=2, name=Q]{cuboid}
+  \dgDrill[r=0.6, at={0.8,1.2,2}, depth=1.2]{Q}
+  \dgDrill[r=0.5, at={2.2,1.2,2}, sides=6]{Q}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgCut}
+\begin{NewMacroBox}{dgCut}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Schneidet einen Körper mit einer Ebene. Ein Teil bleibt stehen, die Schnittfläche wird geschlossen und auf Wunsch unter 45° schraffiert (DIN ISO 128); ein zweiter Körper bekommt von selbst die Gegenrichtung. \cs{dgValue}\texttt{\{section area\}\{Q\}} gibt den Flächeninhalt.}
+\en{Cuts a solid with a plane. One part remains, the section is closed and hatched at 45° on request (DIN ISO 128); a second solid automatically gets the opposite direction. \cs{dgValue}\texttt{\{section area\}\{Q\}} gives the area.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name des Körpers}\en{name of the solid}}
+\midrule
+\OptHead
+\TOline{x, y, z}{---}{\de{achsenparallele Ebene, z.\,B. \texttt{y=1.2}}\en{plane parallel to the axes, e.\,g. \texttt{y=1.2}}}
+\TOline{through}{---}{\de{Ebene durch drei Punkte \texttt{\{A,B,C\}} oder \texttt{\{(0,0,1),\dots\}}}\en{plane through three points \texttt{\{A,B,C\}} or \texttt{\{(0,0,1),\dots\}}}}
+\TOline{normal, point}{---}{\de{Ebene durch Normale und Punkt}\en{plane by normal and point}}
+\TOline{keep}{-}{\de{\texttt{-}/\texttt{+}: Teil mit kleineren/größeren Werten, \texttt{both}: nichts abschneiden, nur die Schnittfigur zeichnen, oder ein Punkt im bleibenden Teil}\en{\texttt{-}/\texttt{+}: part with smaller/larger values, \texttt{both}: cut nothing off, only draw the section, or a point in the remaining part}}
+\TOline{hatch}{true}{\de{Schraffur (bei \texttt{keep=both} Vorgabe \texttt{false})}\en{hatching (default \texttt{false} for \texttt{keep=both})}}
+\TOline{hatch angle, hatch distance, hatch style}{45, 0.16, ---}{\de{Winkel, Abstand (cm), Stil}\en{angle, distance (cm), style}}
+\TOline{section fill}{\de{Körper}\en{solid}}{\de{Farbe der Schnittfläche}\en{colour of the section}}
+\TOline{name}{---}{\de{Name der Schnittfigur}\en{name of the section}}
+\TOline{names}{---}{\de{Namen für die Ecken der Schnittfigur}\en{names for the vertices of the section}}
+\TOline{only}{---}{\de{Schnitt nur in diesem Riss zeigen, z.\,B. \texttt{only=front} (Vollschnitt im Aufriss, Grundriss ungeschnitten)}\en{show the cut only in this view, e.\,g. \texttt{only=front} (full section in the front view, uncut top view)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=cabinet]
+  \dgSolid[a=3, b=2.4, c=2, name=Q]{cuboid}
+  \dgDrill[r=0.6, at={1.5,1.2,2}, depth=1]{Q}
+  \dgCut[y=1.2, keep=+, section fill=orange!20]{Q}
+\end{dgscene}\quad
+\begin{dgscene}[scale=0.9]
+  \dgSolid[a=2.5, name=W]{cube}
+  \dgCut[through={(1.25,0,0),(2.5,0,1.25),(0,1.25,0)}, keep=both,
+    hatch, names={P,Q,R,S,T,U}]{W}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgTrueShape}
+\begin{NewMacroBox}{dgTrueShape}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schnitt}\en{section}}}
+\de{Zeichnet eine ebene Figur in wahrer Gestalt neben das Bild: die Schnittfigur eines Körpers oder ein Vieleck aus benannten Punkten.}
+\en{Draws a plane figure in true shape next to the picture: the section of a solid or a polygon of named points.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Schnitt}\en{section}}{Q}{\de{Name aus \cs{dgCut} oder Punkte \texttt{A,B,C,\dots}}\en{name from \cs{dgCut} or points \texttt{A,B,C,\dots}}}
+\midrule
+\OptHead
+\TOline{at}{\de{rechts}\en{right}}{\de{Lage links unten (Bildkoordinaten)}\en{position of the lower left corner (picture coordinates)}}
+\TOline{below, gap}{false, 1}{\de{unter statt neben das Bild; Abstand}\en{below instead of beside the picture; gap}}
+\TOline{rotate}{0}{\de{Drehung in der Zeichenebene}\en{rotation in the drawing plane}}
+\TOline{points}{---}{\de{benannte Punkte mit eintragen}\en{also mark these named points}}
+\TOline{hatch}{true}{\de{Schraffur, dazu \texttt{hatch angle}, \texttt{hatch distance}}\en{hatching, with \texttt{hatch angle}, \texttt{hatch distance}}}
+\TOline{label}{\de{wahre Gestalt}\en{true shape}}{\de{Beschriftung oder \texttt{none}}\en{label or \texttt{none}}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, scale=0.9]
+  \dgSolid[r=1, h=3, name=Z]{cylinder}
+  \dgCut[through={(-1,0,1.2),(1,0,2.6),(-1,1,1.2)}]{Z}
+  \dgTrueShape{Z}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgDevelopment}
+\begin{NewMacroBox}{dgDevelopment}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Wickelt den Mantel eines Prismas, einer Pyramide, eines Zylinders oder Kegels in die Ebene ab, auch wenn der Körper schräg geschnitten, durchbohrt oder mit einem anderen verbunden ist. \cs{dgValue}\texttt{\{development area\}\{Q\}} gibt die Mantelfläche.}
+\en{Develops the lateral surface of a prism, pyramid, cylinder or cone into the plane, also when the solid is cut obliquely, drilled or joined with another one. \cs{dgValue}\texttt{\{development area\}\{Q\}} gives the lateral area.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name des Körpers}\en{name of the solid}}
+\midrule
+\OptHead
+\TOline{of}{---}{\de{nach einer Verknüpfung: welcher Ausgangskörper abgewickelt wird}\en{after a Boolean operation: which original solid is developed}}
+\TOline{start}{1}{\de{Kante, an der aufgeschnitten wird}\en{edge where the surface is cut open}}
+\TOline{generators}{\de{12 (rund)}\en{12 (round)}}{\de{Zahl der Mantellinien}\en{number of generators}}
+\TOline{numbers}{false}{\de{Mantellinien nummerieren, auch in den Rissen}\en{number the generators, also in the views}}
+\TOline{caps}{false}{\de{Grund-, Deck- und Schnittflächen anfügen}\en{attach base, top and section}}
+\TOline{tabs, tab width}{false, 0.35}{\de{Klebelaschen}\en{glue tabs}}
+\TOline{points}{---}{\de{Punkte des Mantels mit übertragen}\en{also transfer points of the surface}}
+\TOline{at, below, gap, rotate}{---}{\de{Lage wie bei \cs{dgTrueShape}}\en{position as for \cs{dgTrueShape}}}
+\TOline{label}{\de{Abwicklung}\en{development}}{\de{Beschriftung oder \texttt{none}}\en{label or \texttt{none}}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein schräg geschnittenes Rohr und ein schräg geschnittener Kegel. Mit \texttt{projection=none} erscheint nur die Abwicklung:}
+\en{An obliquely cut pipe and an obliquely cut cone. With \texttt{projection=none} only the development appears:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, scale=0.75]
+  \dgSolid[r=1, h=3, name=Z]{cylinder}
+  \dgCut[through={(-1,0,1.2),(1,0,2.6),(-1,1,1.2)}]{Z}
+  \dgDevelopment[numbers]{Z}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=none, scale=0.9]
+  \dgSolid[r=1, h=2.5, name=K]{cone}
+  \dgCut[through={(-1,0,0.6),(1,0,1.4),(-1,1,0.6)}]{K}
+  \dgDevelopment[caps]{K}
+\end{dgscene}\quad
+\begin{dgscene}[projection=none, scale=0.7]
+  \dgSolid[a=1.5, n=5, h=2, name=P]{prism}
+  \dgDevelopment[caps, tabs]{P}
+\end{dgscene}
+\end{tkzexample}
+
+\de{Der Rohrabzweig mit den Zuschnitten für beide Rohre:}
+\en{The pipe branch with the patterns for both pipes:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front}, scale=0.65]
+  \dgSolid[name=A, r=1, h=4, rotate y=90, at={-2,0,0}]{cylinder}
+  \dgSolid[name=B, r=0.7, h=2.2]{cylinder}
+  \dgBoolean[name=T]{union}{A,B}
+  \dgDevelopment[of=B, label=B]{T}
+  \dgDevelopment[of=A, label=A]{T}
+\end{dgscene}
+\end{tkzexample}
+
+\de{Zusätzliche Körperart: \texttt{pipe} (Rohr) mit \texttt{r=1}, \texttt{ri} (innerer Radius, Vorgabe $0{,}7\,r$) und \texttt{h=2}.}
+\en{Additional kind of solid: \texttt{pipe} with \texttt{r=1}, \texttt{ri} (inner radius, default $0.7\,r$) and \texttt{h=2}.}
+
+\begin{tkzexample}[]
+\begin{dgscene}[shading, scale=0.8]
+  \dgSolid[r=1, ri=0.7, h=2, name=R, fill=gray!40]{pipe}
+  \dgSolid[r=1, at={3.4,0,1}, name=K, fill=orange!40]{sphere}
+  \dgCut[x=3.6]{K}
+\end{dgscene}\quad $A=\dgValue{section area}{K}$
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg intersection curve}, \texttt{dg cut line} & \de{Durchdringungskurve, Schnittfigur}\en{intersection curve, section}\\
+\texttt{dg hatch}, \texttt{dg true shape} & \de{Schraffur, wahre Gestalt}\en{hatching, true shape}\\
+\texttt{dg development}, \texttt{dg generator}, \texttt{dg fold edge}, \texttt{dg tab} & \de{Abwicklung, Mantellinien, Biegekanten, Laschen}\en{development, generators, fold edges, tabs}\\
+\bottomrule\end{tabularx}\end{center}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{dg cut line}{line width=0.8pt, red!75!black}{\de{Schnittlinie}\en{cutting line}}
+\hhgymStyle{line}{dg hatch}{line width=0.25pt}{\de{Schraffur}\en{hatching}}
+\hhgymStyle{line}{dg true shape}{draw, line width=0.8pt}{\de{wahre Gestalt der Schnittfläche}\en{true shape of the section}}
+\hhgymStyle{line}{dg development}{draw, line width=0.8pt}{\de{Umriss der Abwicklung}\en{outline of the development}}
+\hhgymStyle{line}{dg generator}{line width=0.25pt, black!55}{\de{Mantellinien}\en{generators}}
+\hhgymStyle{line}{dg fold edge}{line width=0.4pt, dash pattern=on 5pt off 1.5pt on 0.6pt off 1.5pt}{\de{Faltkanten}\en{fold edges}}
+\hhgymStyle{area}{dg tab}{line width=0.4pt, fill=black!8}{\de{Klebelaschen}\en{glue tabs}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{dg development/.append style={draw=red, very thick},
+  dg tab/.append style={fill=orange!50}}
+\begin{dgscene}[projection=none, scale=0.9]
+  \dgSolid[r=1, h=2.5, name=K]{cone}
+  \dgCut[through={(-1,0,0.6),(1,0,1.4),(-1,1,0.6)}]{K}
+  \dgDevelopment[caps]{K}
+\end{dgscene}\quad
+\begin{dgscene}[projection=none, scale=0.7]
+  \dgSolid[a=1.5, n=5, h=2, name=P]{prism}
+  \dgDevelopment[caps, tabs]{P}
+\end{dgscene}}
+\end{tkzexample}

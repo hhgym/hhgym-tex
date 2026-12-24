@@ -1,0 +1,296 @@
+% hhgym-logic, Bibliothek / library predicates
+\hhgymLibrarySection{predicates}{\de{Quantoren}\en{quantifiers}}\label{sec:predicates}
+\de{Die Bibliothek \texttt{predicates} rechnet mit Aussagen über einem kleinen endlichen Bereich.
+Man schreibt sie so:}
+\en{The library \texttt{predicates} computes with statements about a small finite domain. They are
+written as follows:}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{\de{Eingabe}\en{Input}} & \textbf{\de{Bedeutung}\en{Meaning}}\\
+\midrule
+\texttt{\textbackslash forall s \textbackslash exists k: H(s,k)} & \logicPredicate{\forall s \exists k: H(s,k)}\\
+\texttt{\textbackslash exists s \textbackslash exists k \textbackslash neq s: H(s,k)} & \logicPredicate{\exists s \exists k \neq s: H(s,k)}\\
+\texttt{\textbackslash forall x: (P(x) \textbackslash to \textbackslash exists y: H(x,y))} & \logicPredicate{\forall x: (P(x) \to \exists y: H(x,y))}\\
+\texttt{\textbackslash forall x \textbackslash in \textbackslash mathbb\{Q\}: x\textasciicircum 2 > 0} & \logicPredicate{\forall x \in \mathbb{Q}: x^2 > 0}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Die Zeichen $\forall$, $\exists$ und $\neq$ darf man auch direkt als Unicode eingeben. Nach dem Doppelpunkt reicht ein Quantor bis zum Ende
+der Aussage oder der Klammer. Eine Bedingung wie $k \neq s$ steht direkt an der Variablen oder nach einem Komma.}
+\en{The characters $\forall$, $\exists$ and $\neq$ can also be entered directly as Unicode. After the colon, a quantifier extends to the end of
+the statement or of the parenthesis. A condition such as $k \neq s$ follows the variable directly or after a comma.}
+
+\subsection{\de{Aussagen als Matrix}\en{Statements as a matrix}}
+\begin{NewMacroBox}{logicMatrix}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussage}\en{statement}}}
+\de{Zeichnet eine Matrix, in der die Aussage wahr ist, mit möglichst wenigen gefüllten Feldern.
+Die Aussage enthält ein Prädikat mit zwei Stellen (drei und vier: Abschnitt~\ref{sec:manyvars}). Die erste Stelle gehört zu den Spalten, die
+zweite zu den Zeilen. Darunter stehen die Aussage und eine Beschreibung, die das Paket selbst
+findet.}
+\en{Draws a matrix in which the statement is true, with as few filled cells as possible. The
+statement contains a predicate with two arguments (three and four: section~\ref{sec:manyvars}). The first argument belongs to the columns, the
+second to the rows. The statement and a description, which the package finds by itself, are written
+below.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{\{a,b,c,d,e\}}{\de{Elemente, höchstens zehn; \texttt{names} ändert die Anzeige}\en{elements, at most ten; \texttt{names} changes the display}}
+\TOline{column label}{}{\de{Text über den Spalten; ohne Angabe die Variable}\en{text above the columns; the variable by default}}
+\TOline{row label}{}{\de{Text neben den Zeilen}\en{text beside the rows}}
+\TOline{columns}{}{\de{Variable, die zu den Spalten gehört}\en{variable that belongs to the columns}}
+\TOline{variant}{1}{\de{eine andere kleinste Füllung wählen}\en{choose another smallest filling}}
+\TOline{fill}{---}{\de{eigene Füllung \texttt{\{(a,b),(c,c)\}}; wird geprüft}\en{filling of your own \texttt{\{(a,b),(c,c)\}}; it is checked}}
+\TOline{caption}{---}{\de{Zeile unter der Matrix, etwa \texttt{Fall A}}\en{line below the matrix, such as \texttt{Case A}}}
+\TOline{show}{\de{alles}\en{all}}{\de{\texttt{formula}, \texttt{description} oder \texttt{none}}\en{\texttt{formula}, \texttt{description} or \texttt{none}}}
+\TOline{description}{}{\de{eigene Beschreibung}\en{description of your own}}
+\TOline{lines}{}{\de{Schreiblinien; bei leeren Einträgen immer}\en{writing lines; always with empty entries}}
+\TOline{diagonal}{false}{\de{Diagonale grau unterlegen}\en{shade the diagonal}}
+\TOline{size}{0.42}{\de{Breite eines Felds in cm}\en{width of a cell in cm}}
+\TOline{blank}{false}{\de{alles leer oder nur \texttt{\{matrix, formula, description\}}}\en{everything empty or only \texttt{\{matrix, formula, description\}}}}
+\TOline{solution}{false}{\de{wie \texttt{blank}, außer mit \texttt{solutions=true}}\en{like \texttt{blank}, except with \texttt{solutions=true}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Im folgenden Beispiel bedeutet $H(s,k)$: „$s$ schenkt $k$ ein Geschenk“. Mit
+\texttt{\textbackslash logicset} gelten die Beschriftungen für alle Matrizen:}
+\en{In the following example, $H(s,k)$ means: “$s$ gives a present to $k$”. With
+\texttt{\textbackslash logicset} the labels hold for all matrices
+(\emph{Schenkender}: giver, \emph{Beschenkter}: receiver, \emph{Fall}: case):}
+\begin{tkzexample}[]
+\logicset{logicMatrix={column label=Schenkender, row label=Beschenkter}}
+\logicMatrix[caption=Fall A]{\forall s \exists k: H(s,k)}
+\logicMatrix[caption=Fall B]{\forall k \exists s: H(s,k)}
+\logicMatrix[caption=Fall C]{\exists s \forall k: H(s,k)}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicMatrix{\forall s: H(s,s)}
+\logicMatrix
+  {(\forall s \exists k: H(s,k)) \land (\forall k \exists s: H(s,k))}
+\logicMatrix[variant=2]{\forall s \exists k: H(s,k)}
+\end{tkzexample}
+\de{Ist eine eigene Füllung falsch, erscheint die Aussage rot, und die Log-Datei nennt ein
+Element, an dem sie scheitert. Mit \texttt{\textbackslash land} und \texttt{\textbackslash neg}
+findet man Gegenbeispiele, etwa eine Matrix, in der jeder jemanden beschenkt, aber niemand von
+allen beschenkt wird:}
+\en{If your own filling is wrong, the statement is shown in red, and the log file gives an element
+for which it fails. \texttt{\textbackslash land} and \texttt{\textbackslash neg} help to find
+counterexamples, such as a matrix in which everybody gives something to somebody, but nobody
+receives something from everybody:}
+\begin{tkzexample}[]
+\logicMatrix[fill={(a,b), (b,b), (d,e)}]{\forall s \exists k: H(s,k)}
+\quad
+\logicMatrix[domain={1,2,3}, show=none, size=0.6]
+  {(\forall s \exists k: H(s,k)) \land \neg \exists k \forall s: H(s,k)}
+\end{tkzexample}
+\de{Für Arbeitsblätter bleiben mit \texttt{blank} oder \texttt{solution} Teile frei. Dieselbe Zeile zeigt mit
+\texttt{solutions=true} die Lösung:}
+\en{For worksheets, \texttt{blank} or \texttt{solution} leave parts empty. The same line shows the
+solution with \texttt{solutions=true}:}
+\begin{tkzexample}[]
+\newcommand\aufgabe{\logicMatrix[solution, caption=C]
+  {\exists s \forall k: H(s,k)}}
+\aufgabe \quad {\hhgymset{solutions=true}\aufgabe} \quad
+\logicMatrix[blank={formula, description}, caption=D]
+  {\exists k \forall s: H(s,k)}
+\end{tkzexample}
+\de{Die Stile heißen \texttt{logic matrix filled}, \texttt{logic matrix grid}, \texttt{logic matrix
+diagonal}, \texttt{logic matrix header}, \texttt{logic matrix label}, \texttt{logic matrix caption},
+\texttt{logic matrix text} und \texttt{logic matrix line}:}
+\en{The styles are called \texttt{logic matrix filled}, \texttt{logic matrix grid}, \texttt{logic
+matrix diagonal}, \texttt{logic matrix header}, \texttt{logic matrix label}, \texttt{logic matrix
+caption}, \texttt{logic matrix text} and \texttt{logic matrix line}:}
+\begin{tkzexample}[]
+\tikzset{logic matrix filled/.style={fill=logic2!70}}
+\logicMatrix[diagonal, description=$a$ und $b$ gegenseitig]
+  {\forall s \forall k: (H(s,k) \to H(k,s)) \land H(a,b)}
+\end{tkzexample}
+
+\subsection{\de{Drei und vier Variablen}\en{Three and four variables}}\label{sec:manyvars}
+\de{Hat das Prädikat drei Stellen, zeichnet \texttt{\textbackslash logicMatrix} für jeden Wert der
+dritten eine eigene Matrix. Bei vier Stellen entsteht eine Matrix aus Matrizen: Die dritte Stelle
+zählt die Spalten, die vierte die Zeilen dieser großen Matrix. \texttt{domains} gibt einer
+Variablen einen eigenen Bereich.}
+\en{If the predicate has three arguments, \texttt{\textbackslash logicMatrix} draws a separate matrix
+for each value of the third one. With four arguments there is a matrix of matrices: the third
+argument counts the columns, the fourth one the rows of this large matrix. \texttt{domains} gives a
+variable a domain of its own.}
+\begin{center}\small
+\begin{tabular}{@{}llp{7.2cm}@{}}
+\toprule
+\texttt{domains} & \texttt{\{g=\{Buch,Ball\}\}} & \de{eigene Bereiche einzelner Variablen}\en{domains of single variables}\\
+\texttt{layout} & \texttt{row} & \de{\texttt{row}: nebeneinander, \texttt{stack}: räumlich (nur drei Stellen)}\en{\texttt{row}: side by side, \texttt{stack}: in space (three arguments only)}\\
+\texttt{wrap} & \de{alle}\en{all} & \de{Zahl der Matrizen je Zeile bei drei Stellen}\en{number of matrices per row with three arguments}\\
+\texttt{layer label} & & \de{Text vor dem Wert der dritten Stelle}\en{text before the value of the third argument}\\
+\texttt{block label} & & \de{Text vor dem Wert der vierten Stelle}\en{text before the value of the fourth argument}\\
+\texttt{columns}, \texttt{rows}, & & \\[-2pt] \texttt{layers} & & \de{Variablen, die zu Spalten, Zeilen und Matrizen gehören}\en{variables that belong to columns, rows and matrices}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Die Geschenke zeigen, wie die Zahl der Variablen das Bild verändert. \textbf{Zwei Variablen:}
+$H(s,k)$ bedeutet „$s$ schenkt $k$ ein Geschenk“. Jeder schenkt jemandem etwas:}
+\en{The presents show how the number of variables changes the picture. \textbf{Two variables:}
+$H(s,k)$ means “$s$ gives a present to $k$”. Everybody gives something to somebody:}
+\begin{tkzexample}[]
+\logicset{logicMatrix={domain={a,b,c,d},
+  column label=Schenkender, row label=Beschenkter}}
+\logicMatrix{\forall s \exists k: H(s,k)}
+\end{tkzexample}
+\de{\textbf{Drei Variablen:} $G(s,k,g)$ bedeutet „$s$ schenkt $k$ das Geschenk $g$“. Oben schenkt
+wieder jeder jemandem etwas, unten gibt es ein Geschenk, das jeder jemandem schenkt:}
+\en{\textbf{Three variables:} $G(s,k,g)$ means “$s$ gives the present $g$ to $k$”
+(\emph{Buch}: book, \emph{Ball}: ball, \emph{Spiel}: game). At the top, everybody again gives something
+to somebody; at the bottom, there is a present that everybody gives to somebody:}
+\begin{tkzexample}[]
+\logicset{logicMatrix={domain={a,b,c,d}, domains={g={Buch,Ball,Spiel}},
+  column label=Schenkender, row label=Beschenkter}}
+\logicMatrix{\forall s \exists k \exists g: G(s,k,g)}\\[8pt]
+\logicMatrix{\exists g \forall s \exists k: G(s,k,g)}
+\end{tkzexample}
+\de{Mit \texttt{layout=stack} liegen dieselben Matrizen übereinander. So sieht man, was
+„übereinandergelegt“ in der Beschreibung heißt: Von oben gesehen ist keine Spalte leer.}
+\en{With \texttt{layout=stack}, the same matrices lie on top of each other. This shows what “laid on
+top of each other” in the description means: seen from above, no column is empty.}
+\begin{tkzexample}[]
+\logicset{logicMatrix={domain={a,b,c,d}, domains={g={Buch,Ball,Spiel}},
+  column label=Schenkender, row label=Beschenkter, layout=stack}}
+\logicMatrix{\forall s \exists k \exists g: G(s,k,g)}\quad
+\logicMatrix{\exists s \exists g \forall k: G(s,k,g)}
+\end{tkzexample}
+\de{\textbf{Vier Variablen:} $S(s,k,g,t)$ bedeutet „$s$ schenkt $k$ am Tag $t$ das Geschenk $g$“. Jeder
+schenkt an jedem Tag jemandem etwas:}
+\en{\textbf{Four variables:} $S(s,k,g,t)$ means “$s$ gives the present $g$ to $k$ on day $t$”
+(\emph{Mo}: Monday, \emph{Di}: Tuesday). Everybody gives something to somebody on every day:}
+\begin{tkzexample}[]
+\logicset{logicMatrix={domain={a,b,c,d}, column label=Schenkender,
+  row label=Beschenkter, domains={g={Buch,Ball,Spiel}, t={Mo,Di}}}}
+\logicMatrix{\forall s \forall t \exists k \exists g: S(s,k,g,t)}
+\end{tkzexample}
+\de{Alle übrigen Optionen gelten auch hier. In \texttt{fill} stehen dann drei oder vier Werte,
+etwa \texttt{(a,b,Buch)}. Mit \texttt{blank} oder \texttt{solution} füllen Schülerinnen und Schüler
+die Matrizen selbst aus:}
+\en{All other options are available as well. \texttt{fill} then takes three or four values, such as
+\texttt{(a,b,Buch)}. With \texttt{blank} or \texttt{solution}, pupils fill in the matrices
+themselves:}
+\begin{tkzexample}[]
+\newcommand\aufgabe{\logicMatrix[solution, domain={a,b,c},
+  domains={g={Buch,Ball}}, layer label=Geschenk]
+  {\exists g \exists s \forall k: G(s,k,g)}}
+\aufgabe \quad {\hhgymset{solutions=true}\aufgabe}
+\end{tkzexample}
+\de{Auch bei zwei Stellen darf eine Variable einen eigenen Bereich haben. Die Matrix ist dann nicht
+quadratisch. $P(x,y)$ bedeutet hier „$x$ trinkt gern $y$“:}
+\en{With two arguments, a variable may have its own domain, too. Then the matrix is not square. Here
+$P(x,y)$ means “$x$ likes to drink $y$” (\emph{Tee}: tea, \emph{Saft}: juice):}
+\begin{tkzexample}[]
+\logicMatrix[domains={y={Tee,Saft}}]{\forall x \exists y: P(x,y)}\quad
+\logicMatrix[domains={y={Tee,Saft}}]{\exists y \forall x: P(x,y)}
+\end{tkzexample}
+\de{Für jede Reihenfolge von drei Quantoren und für häufige mit vier findet das Paket eine
+Beschreibung. Sonst steht ein Hinweis in der Log-Datei, und \texttt{description} setzt einen eigenen
+Text. Mehr als vier Stellen zeichnet das Paket nicht. Eigene Stile haben die schrägen Ebenen,
+\texttt{logic matrix layer}, und ihre Verbindungen, \texttt{logic matrix edge}.}
+\en{The package finds a description for every order of three quantifiers and for common ones with
+four. Otherwise there is a note in the log file, and \texttt{description} sets a text of your own.
+More than four arguments are not drawn. The slanted planes and their connections have styles of
+their own, \texttt{logic matrix layer} and \texttt{logic matrix edge}.}
+
+\subsection{\de{Quantoren verneinen}\en{Negating quantifiers}}
+\begin{NewMacroBox}{logicNegation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussage}\en{statement}}}
+\de{Verneint eine Aussage und zieht die Verneinung ganz nach innen. Mit \texttt{steps} erscheint
+jeder Schritt mit seinem Grund; \texttt{laws}, \texttt{blank} und \texttt{solution} wirken wie bei
+\texttt{\textbackslash logicNormalForm}. Vergleiche wie $<$, $\leq$, $=$ und $\in$ kehren sich um.
+\texttt{\textbackslash logicPredicate} setzt eine Aussage ohne Rechnung.}
+\en{Negates a statement and moves the negation inwards completely. With \texttt{steps}, each step is
+shown with its reason; \texttt{laws}, \texttt{blank} and \texttt{solution} work as with
+\texttt{\textbackslash logicNormalForm}. Comparisons such as $<$, $\leq$, $=$ and $\in$ are reversed.
+\texttt{\textbackslash logicPredicate} typesets a statement without computation.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicNegation{\forall x \exists y: P(x,y)} \\[8pt]
+\logicNegation[steps]
+  {\forall x \in \mathbb{Q}\ \exists n \in \mathbb{N}: n > x} \\[8pt]
+\logicNegation[steps]{\forall x: (P(x) \to \exists y: H(x,y))}
+\end{tkzexample}
+
+\de{\texttt{\textbackslash exists!} bedeutet \emph{genau ein}. Alle Befehle dieses Abschnitts verstehen es.
+Beim Verneinen wird es zuerst ausgeschrieben:}
+\en{\texttt{\textbackslash exists!} means \emph{exactly one}. All commands of this section understand it.
+For the negation, it is written out first:}
+\begin{tkzexample}[]
+\logicNegation[steps]{\exists! x: P(x)} \\[8pt]
+\logicMatrix[domain={a,b,c,d}, caption={}]
+  {\forall s \exists! k \neq s: H(s,k)}
+\end{tkzexample}
+
+\subsection{\de{Schlüsse und Gegenbeispiele}\en{Inferences and counterexamples}}\label{sec:countermodel}
+\begin{NewMacroBox}{logicCountermodel}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussagen}\en{statements} \textbackslash vdash \de{Schluss}\en{conclusion}}}
+\de{Sucht zu einem falschen Schluss ein möglichst kleines Gegenbeispiel: eine Grundmenge $D$ und
+Mengen zu den Prädikaten, sodass die Aussagen links wahr sind und der Schluss falsch ist. Freie Namen
+wie $s$ stehen für feste Elemente. \texttt{max} ist die größte Zahl von Elementen (4), \texttt{domain}
+gibt ihnen Namen.}
+\en{Searches for a counterexample to a wrong inference that is as small as possible: a domain $D$ and
+sets for the predicates such that the statements on the left are true and the conclusion is false. Free
+names such as $s$ denote fixed elements. \texttt{max} is the largest number of elements (4),
+\texttt{domain} names them.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicCountermodel{\forall x \exists y: R(x,y)
+  \vdash \exists y \forall x: R(x,y)} \\[4pt]
+\logicCountermodel{\forall x: (P(x) \to Q(x)), Q(s) \vdash P(s)} \\[4pt]
+\logicCountermodel[domain={Anna,Ben}]{\exists x: P(x),
+  \exists x: Q(x) \vdash \exists x: (P(x) \land Q(x))} \\[4pt]
+\logicCountermodel{\exists y \forall x: R(x,y)
+  \vdash \forall x \exists y: R(x,y)}
+\end{tkzexample}
+\begin{NewMacroBox}{logicIfValid}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussagen}\en{statements} \textbackslash vdash \de{Schluss}\en{conclusion}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Führt \meta{ja} aus, wenn der Schluss sicher gilt. Das weiß das Paket, wenn eine bekannte Zahl von
+Elementen zur Prüfung genügt: bei einstelligen Prädikaten ohne Gleichheit und wenn nach dem Ordnen kein
+$\exists$ hinter einem $\forall$ steht. In den übrigen Fällen steht eine Meldung in der Log-Datei, und
+\meta{nein} wird ausgeführt.}
+\en{Executes \meta{yes} if the inference is certainly valid. The package knows this if a known number of
+elements suffices for the check: for predicates with one argument without equality, and if no $\exists$
+follows a $\forall$ after sorting. In the other cases the log file contains a message, and \meta{no} is
+executed.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\newcommand\pruefe[1]{$\logicIfValid{#1}{\checkmark}{\times}$}
+\pruefe{\forall x: (P(x) \to Q(x)), P(s) \vdash Q(s)} \qquad
+\pruefe{\exists x: P(x) \vdash \exists! x: P(x)}
+\end{tkzexample}
+
+\subsection{\de{Aussagen auswerten}\en{Evaluating statements}}
+\begin{NewMacroBox}{logicIfHolds}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aussage}\en{statement}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Prüft eine Aussage über dem Bereich \texttt{domain}. \texttt{relations} legt fest, für welche
+Elemente oder Paare die Prädikate gelten.}
+\en{Checks a statement over \texttt{domain}. \texttt{relations} determines for which elements or
+pairs the predicates hold.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicset{logicIfHolds={domain={1,2,3},
+  relations={K={(1,2),(1,3),(2,3)}, P={1,2}}}}
+$\logicPredicate{\forall x \exists y: K(x,y)}$:
+  \logicIfHolds{\forall x \exists y: K(x,y)}{1}{0} \\[3pt]
+$\logicPredicate{\forall x: (P(x) \to \exists y: K(x,y))}$:
+  \logicIfHolds{\forall x: (P(x) \to \exists y: K(x,y))}{1}{0}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{logic matrix grid}{draw=black, line width=0.5pt}{\de{Gitter der Matrix}\en{grid of the matrix}}
+\hhgymStyle{area}{logic matrix filled}{fill=logic1}{\de{erfüllte Felder}\en{cells where the predicate holds}}
+\hhgymStyle{area}{logic matrix diagonal}{fill=black!12}{\de{Diagonale}\en{diagonal}}
+\hhgymStyle{none}{logic matrix layer}{fill=white, fill opacity=0.8}{\de{Schichten bei drei Variablen}\en{layers for three variables}}
+\hhgymStyle{line}{logic matrix edge}{draw=black!45, line width=0.4pt, dash pattern=on 1.5pt off 1.5pt}{\de{Verbindung der Schichten}\en{edges joining the layers}}
+\hhgymStyle{text}{logic matrix header}{inner sep=2pt, font=\textbackslash small}{\de{Elemente am Rand}\en{elements at the border}}
+\hhgymStyle{text}{logic matrix label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Beschriftungen}\en{labels}}
+\hhgymStyle{text}{logic matrix caption}{inner sep=1pt, font=\textbackslash small}{\de{Text unter der Matrix}\en{text below the matrix}}
+\hhgymStyle{text}{logic matrix text}{inner sep=1pt, anchor=base, font=\textbackslash small}{\de{Einträge der Felder}\en{entries of the cells}}
+\hhgymStyle{line}{logic matrix line}{draw=black, line width=0.4pt}{\de{Achsen und Hilfslinien}\en{axes and auxiliary lines}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{logic matrix label/.append style={text=blue, font=\bfseries},
+  logic matrix grid/.append style={draw=red, very thick},
+  logic matrix filled/.append style={fill=orange!50}}
+\logicNegation[steps]{\exists! x: P(x)} \\[8pt]
+\logicMatrix[domain={a,b,c,d}, caption={}]
+  {\forall s \exists! k \neq s: H(s,k)}}
+\end{tkzexample}

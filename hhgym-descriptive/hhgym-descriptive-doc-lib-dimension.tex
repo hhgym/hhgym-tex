@@ -1,0 +1,189 @@
+% hhgym-descriptive, Bibliothek / library dimension
+\hhgymLibrarySection{dimension}{\de{Bemaßung}\en{dimensioning}}\label{sec:dimension}
+
+\de{Maße, Mittellinien und Schnittverlauf nach DIN~406 bzw. DIN ISO 128/129. Die Maßzahl wird aus den räumlichen Punkten berechnet und mit \texttt{dimension factor} (Szenenschlüssel, Vorgabe 10: Zentimeter zu Millimeter) malgenommen. Pfeilspitze, Zahl und Zeichen stehen in \cs{dgDimArrow}, \cs{dgDimText}\marg{Zahl}, \cs{dgDiameterSign} und \cs{dgRadiusSign} und lassen sich mit \cs{renewcommand} ändern.}
+\en{Dimensions, centre lines and section line according to DIN~406 and DIN ISO 128/129. The value is computed from the points in space and multiplied by \texttt{dimension factor} (scene key, default 10: centimetres to millimetres). Arrow tip, number and signs live in \cs{dgDimArrow}, \cs{dgDimText}\marg{number}, \cs{dgDiameterSign} and \cs{dgRadiusSign} and can be changed with \cs{renewcommand}.}
+
+\hhgymMacroSection{dgDimension}
+\begin{NewMacroBox}{dgDimension}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Längenmaß zwischen zwei Punkten, bei mehreren Punkten als Maßkette.}
+\en{Linear dimension between two points, a chain for more points.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B}{\de{zwei oder mehr Punkte}\en{two or more points}}
+\midrule
+\OptHead
+\TOline{view}{front}{\de{Riss (\texttt{front}, \texttt{top}, \texttt{left}, Nummer)}\en{view (\texttt{front}, \texttt{top}, \texttt{left}, number)}}
+\TOline{offset}{\de{auto}\en{auto}}{\de{Abstand der Maßlinie (cm); negativ: andere Seite}\en{distance of the dimension line (cm); negative: other side}}
+\TOline{direction}{aligned}{\de{\texttt{aligned}, \texttt{horizontal}, \texttt{vertical}}\en{\texttt{aligned}, \texttt{horizontal}, \texttt{vertical}}}
+\TOline{baseline}{false}{\de{Bezugsbemaßung statt Kette}\en{baseline dimensioning instead of a chain}}
+\TOline{along}{---}{\de{in räumlichen Bildern: Richtung der Maßhilfslinien (\texttt{x}, \texttt{y}, \texttt{z}, Vektor)}\en{in pictorial views: direction of the extension lines (\texttt{x}, \texttt{y}, \texttt{z}, vector)}}
+\TOline{text}{---}{\de{eigener Text statt der berechneten Zahl}\en{own text instead of the computed number}}
+\TOline{text at}{0.5}{\de{Lage der Zahl auf der Maßlinie}\en{position of the number on the dimension line}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=front, labels=false]
+  \dgSolid[a=4, b=1, c=2]{cuboid}
+  \dgDimension[direction=horizontal]{(0,0,0),(1,0,0),(2.5,0,0),(4,0,0)}
+  \dgDimension{(4,0,0),(4,0,2)}
+\end{dgscene}\qquad
+\begin{dgscene}[labels=false]
+  \dgSolid[a=3, b=2, c=1.5, names={A,B,C,D,E,F,G,H}]{cuboid}
+  \dgDimension{A,B} \dgDimension{B,C} \dgDimension[along=y]{C,G}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgDiameter}
+\begin{NewMacroBox}{dgDiameter}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Durchmesser eines runden Körpers oder einer Bohrung. Wo der Kreis als Rechteck erscheint, wird das Maß an die Mantellinien gesetzt. \cs{dgRadius} arbeitet genauso mit dem Radius.}
+\en{Diameter of a round solid or a hole. Where the circle appears as a rectangle the dimension is attached to the outlines. \cs{dgRadius} works alike with the radius.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{b}{\de{Name eines Zylinders, Kegels, einer Kugel, einer Bohrung oder ein Mittelpunkt (mit \texttt{r})}\en{name of a cylinder, cone, sphere, hole, or a centre point (with \texttt{r})}}
+\midrule
+\OptHead
+\TOline{view}{top}{\de{Riss (\texttt{front}, \texttt{top}, \texttt{left}, Nummer)}\en{view (\texttt{front}, \texttt{top}, \texttt{left}, number)}}
+\TOline{angle}{45}{\de{Richtung der Maßlinie im Kreis}\en{direction of the dimension line in the circle}}
+\TOline{r}{---}{\de{Radius, wenn nur ein Punkt gegeben ist}\en{radius if only a point is given}}
+\TOline{inside}{\de{auto}\en{auto}}{\de{Zahl innen oder außen}\en{number inside or outside}}
+\TOline{offset, top}{0.8, false}{\de{Abstand am Rechteck, oben statt unten}\en{distance at the rectangle, above instead of below}}
+\TOline{text}{---}{\de{eigener Text statt der berechneten Zahl}\en{own text instead of the computed number}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{dgRadius}
+\begin{NewMacroBox}{dgRadius}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Radius, mit denselben Optionen wie \cs{dgDiameter}.}\en{Radius, with the same options as \cs{dgDiameter}.}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, labels=false, gap=2]
+  \dgSolid[r=1.2, h=1.6, name=Z]{cylinder}
+  \dgDrill[r=0.5, name=b]{Z}
+  \dgDiameter[view=front]{Z} \dgRadius[view=top, angle=30]{Z}
+  \dgDiameter[view=top, angle=135]{b}
+  \dgCenterLines{Z}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgAngle}
+\begin{NewMacroBox}{dgAngle}{\oarg{\de{Optionen}\en{options}}\marg{A,S,B}}
+\de{Winkelmaß mit Bogen.}
+\en{Angular dimension with arc.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A,S,B}{E,F,A}{\de{Scheitel in der Mitte}\en{vertex in the middle}}
+\midrule
+\OptHead
+\TOline{view}{front}{\de{Riss (\texttt{front}, \texttt{top}, \texttt{left}, Nummer)}\en{view (\texttt{front}, \texttt{top}, \texttt{left}, number)}}
+\TOline{r}{0.7}{\de{Radius des Maßbogens}\en{radius of the arc}}
+\TOline{text}{---}{\de{eigener Text statt der berechneten Zahl}\en{own text instead of the computed number}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=front, labels=false]
+  \dgSolid[a=3, b=1, c=2, names={A,B,C,D,E,F}]{wedge}
+  \dgAngle[r=1]{(3,0,0),(0,0,2),(0,0,0)}
+  \dgAngle[r=1]{(0,0,0),(3,0,0),(0,0,2)}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgCenterLine}
+\begin{NewMacroBox}{dgCenterLine}{\oarg{\de{Optionen}\en{options}}\marg{A,B}}
+\de{Eine Mittellinie durch zwei Punkte. \cs{dgCenterLines}\marg{Körper} zeichnet alle Achsen und Mittenkreuze eines Körpers mit seinen Bohrungen (\texttt{all}: aller runden Körper) in jedem Riss.}
+\en{A centre line through two points. \cs{dgCenterLines}\marg{solid} draws all axes and centre marks of a solid with its holes (\texttt{all}: of all round solids) in every view.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A,B}{A,B}{\de{Punkte der Achse}\en{points of the axis}}
+\midrule
+\OptHead
+\TOline{extend}{0.3}{\de{Überstand (cm)}\en{extension (cm)}}
+\TOline{view}{\de{alle}\en{all}}{\de{nur in diesem Riss}\en{only in this view}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{dgCenterLines}
+\begin{NewMacroBox}{dgCenterLines}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Alle Mittellinien eines Körpers; Optionen \texttt{views}, \texttt{extend}, \texttt{style}.}\en{All centre lines of a solid; options \texttt{views}, \texttt{extend}, \texttt{style}.}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, labels=false,
+    scale=0.8]
+  \dgSolid[a=4, b=2, c=1.2, name=Q]{cuboid}
+  \dgDrill[r=0.5, at={1,1,0}]{Q} \dgDrill[r=0.5, at={3,1,0}]{Q}
+  \dgCenterLines{Q}
+  \dgCenterLine[view=top]{(0,1,0),(4,1,0)}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgSectionLine}
+\begin{NewMacroBox}{dgSectionLine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Schnittverlauf mit dicken Enden, Pfeilen in Blickrichtung und Buchstaben; der Schnitt bekommt die Überschrift \mbox{A--A}. Mehr als zwei Punkte ergeben einen geknickten Verlauf.}
+\en{Section line with thick ends, arrows in viewing direction and letters; the section gets the heading \mbox{A--A}. More than two points give an offset section line.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{P,Q}{\de{Verlauf der Schnittebene}\en{course of the cutting plane}}
+\midrule
+\OptHead
+\TOline{view}{top}{\de{Riss mit dem Schnittverlauf}\en{view with the section line}}
+\TOline{label}{A}{\de{Buchstabe}\en{letter}}
+\TOline{side}{1}{\de{\texttt{-1}: andere Blickrichtung}\en{\texttt{-1}: opposite viewing direction}}
+\TOline{title view}{front}{\de{Riss mit der Überschrift}\en{view with the heading}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein vollständig bemaßtes Werkstück im Vollschnitt:}
+\en{A completely dimensioned work piece in full section:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, labels=false,
+    gap=1.6]
+  \dgSolid[a=4, b=2.4, c=1.5, name=Q, names={A,B,C,D,E,F,G,H}]{cuboid}
+  \dgDrill[r=0.6, at={1.2,1.2,0}, name=b]{Q}
+  \dgDrill[r=0.3, at={3.2,1.2,1.5}, depth=1, name=c]{Q}
+  \dgCut[y=1.2, keep=+, only=front]{Q}
+  \dgDimension{A,B} \dgDimension{A,E} \dgDimension[view=top]{B,C}
+  \dgDiameter[view=top]{b} \dgDiameter[view=top]{c}
+  \dgCenterLines{Q}
+  \dgSectionLine{(-0.5,1.2,0),(4.5,1.2,0)}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg dimension}, \texttt{dg extension line}, \texttt{dg dimension text} & \de{Maßlinie, Maßhilfslinie, Maßzahl}\en{dimension line, extension line, number}\\
+\texttt{dg center line} & \de{Mittellinie}\en{centre line}\\
+\texttt{dg cutting line}, \texttt{dg cutting end}, \texttt{dg section label} & \de{Schnittverlauf}\en{section line}\\
+\bottomrule\end{tabularx}\end{center}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{dg dimension}{line width=0.25pt}{\de{Maßlinien}\en{dimension lines}}
+\hhgymStyle{line}{dg extension line}{line width=0.25pt}{\de{Maßhilfslinien}\en{extension lines}}
+\hhgymStyle{text}{dg dimension text}{font=\textbackslash footnotesize, inner sep=1.5pt}{\de{Maßzahlen}\en{dimension texts}}
+\hhgymStyle{line}{dg center line}{line width=0.25pt, dash pattern=on 7pt off 1.5pt on 0.8pt off 1.5pt}{\de{Mittellinien}\en{centre lines}}
+\hhgymStyle{line}{dg cutting line}{line width=0.3pt, dash pattern=on 7pt off 1.5pt on 0.8pt off 1.5pt}{\de{Schnittverlauf, dünner Teil}\en{section line, thin part}}
+\hhgymStyle{line}{dg cutting end}{line width=1.1pt, line cap=butt}{\de{Enden des Schnittverlaufs}\en{ends of the section line}}
+\hhgymStyle{text}{dg section label}{font=\textbackslash normalsize, inner sep=2pt}{\de{Buchstaben am Schnittverlauf}\en{letters at the section line}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{dg dimension/.append style={draw=red, very thick},
+  dg dimension text/.append style={text=blue, font=\bfseries}}
+\begin{dgscene}[projection=multiview, views={front,top}, labels=false, gap=2]
+  \dgSolid[r=1.2, h=1.6, name=Z]{cylinder}
+  \dgDrill[r=0.5, name=b]{Z}
+  \dgDiameter[view=front]{Z} \dgRadius[view=top, angle=30]{Z}
+  \dgDiameter[view=top, angle=135]{b}
+  \dgCenterLines{Z}
+\end{dgscene}}
+\end{tkzexample}

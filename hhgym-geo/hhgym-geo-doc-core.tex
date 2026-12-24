@@ -1,0 +1,2696 @@
+% hhgym-geo: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{amsmath, array}{\de{Formeln und Tabellen}\en{formulas and tables}}
+\hhgymNeed{animate}{\de{nur für Animationen}\en{only for animations}}
+\hhgymNeed{hhgym-sphere, hhgym-astro}{\de{wahlweise, siehe Abschnitt~\ref{sec:interplay}}\en{optional, see section~\ref{sec:interplay}}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-geo}
+\end{tkzltxexample}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
+\textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
+nötig ist. Jedes Bild wird in \texttt{\textbackslash jobname-map<n>.tex}
+zwischengespeichert und nur neu gerechnet, wenn sich etwas ändert.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX}
+(recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
+\texttt{pdflatex -shell-escape}. Every picture is cached in
+\texttt{\textbackslash jobname-map<n>.tex} and only recomputed when something
+changes.}
+
+%======================================================================
+\section{\de{Grundidee}\en{Basic idea}}
+\de{Eine Karte steht in der Umgebung \texttt{mapscene}. Sie legt Entwurf,
+Mittelpunkt, Ausschnitt und Größe fest; die Befehle darin (\cs{mapLand},
+\cs{mapCoast}, \cs{mapCity}, …) zeichnen Schicht für Schicht in der
+Reihenfolge, in der sie stehen, und gelten nur innerhalb der Umgebung.}
+\en{A map is placed in the environment \texttt{mapscene}. It sets the
+projection, centre, region and size; the commands inside (\cs{mapLand},
+\cs{mapCoast}, \cs{mapCity}, …) draw layer by layer in the order in which
+they appear, and they exist only inside the environment.}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=9cm]
+  \mapOcean
+  \mapLand
+  \mapCoast
+  \mapGrid
+  \mapCity{Berlin, Kairo, Peking, Rio de Janeiro}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\de{Orte werden als Name (deutsch oder englisch, aus der Städteliste), als
+Paar \meta{Länge}\texttt{,}\meta{Breite} in Grad oder als vorher mit
+\cs{mapPoint} vereinbarter Name angegeben (Abschnitt~\ref{sec:orte}).
+Östliche Länge und nördliche Breite sind positiv. Alle Winkel sind in Grad.}
+\en{Places are given as a name (German or English, from the list of cities),
+as a pair \meta{longitude}\texttt{,}\meta{latitude} in degrees or as a name
+defined before with \cs{mapPoint} (section~\ref{sec:orte}). East longitude
+and north latitude are positive. All angles are in degrees.}
+
+%======================================================================
+\section{\de{Die Karte}\en{The map}}
+\hhgymEnvSection{mapscene}
+\begin{NewEnvBox}{mapscene}
+\de{Enthält eine Karte. Steht sie nicht in einer \texttt{tikzpicture}, öffnet sie
+selbst eine; sonst ist sie ein \texttt{scope}. Andere Optionen gehen an diesen
+Ti\emph{k}Z-\texttt{scope} (z.\,B.\ \texttt{shift}, \texttt{rotate}).
+Der Ursprung $(0,0)$ ist der Kartenmittelpunkt, bei Ausschnitten die Mitte des
+Rahmens.}
+\en{Contains a map. If it is not inside a \texttt{tikzpicture}, it opens one
+itself; otherwise it is a \texttt{scope}. Other options are passed to this
+Ti\emph{k}Z \texttt{scope} (e.\,g.\ \texttt{shift}, \texttt{rotate}). The
+origin $(0,0)$ is the centre of the map, for regional maps the centre of the
+frame.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{projection}{equirectangular}{\de{Entwurf, siehe Abschnitt~\ref{tab:proj}}\en{projection, see section~\ref{tab:proj}}}
+\TOenvline{center=\{$\lambda_0$\}\{$\varphi_0$\}}{\{0\}\{0\}}{\de{Mittelmeridian und Mittelbreite (bei Kegel- und Azimutalentwürfen der Mittelpunkt)}\en{central meridian and latitude (centre of conic and azimuthal projections)}}
+\TOenvline{center lon, center lat}{0}{\de{einzeln}\en{separately}}
+\TOenvline{view=\{$\lambda_0$\}\{$\varphi_0$\}}{---}{\de{Globus von dort (wie bei \textsf{hhgym-sphere}); setzt \texttt{orthographic}}\en{globe seen from there (as in \textsf{hhgym-sphere}); sets \texttt{orthographic}}}
+\TOenvline{sphere}{---}{\de{Blickrichtung und Radius der umgebenden \texttt{spherescene} übernehmen}\en{take view and radius from the surrounding \texttt{spherescene}}}
+\TOenvline{parallels=\{$\varphi_1$\}\{$\varphi_2$\}}{---}{\de{Schnittkreise der Kegelentwürfe; Bezugsbreite bei Bonne}\en{standard parallels of conic projections; reference latitude for Bonne}}
+\TOenvline{standard parallel}{---}{\de{eine Bezugsbreite (z.\,B.\ für \texttt{equirectangular}, \texttt{lambert}, \texttt{bonne})}\en{one reference latitude (e.\,g.\ for \texttt{equirectangular}, \texttt{lambert}, \texttt{bonne})}}
+\TOenvline{width}{12cm}{\de{Breite der Karte (Zahl ohne Einheit: cm)}\en{width of the map (number without unit: cm)}}
+\TOenvline{height}{---}{\de{Höhe der Karte; mit \texttt{width} zusammen: passt in beide}\en{height of the map; together with \texttt{width}: fits into both}}
+\TOenvline{radius}{3cm}{\de{Erdradius in der Zeichnung (Vorgabe für Azimutalentwürfe)}\en{Earth radius in the drawing (default for azimuthal projections)}}
+\TOenvline{region=\{W\}\{S\}\{O\}\{N\}}{---}{\de{Ausschnitt: westlichste Länge, südlichste Breite, östlichste Länge, nördlichste Breite; Mittelpunkt und Kegelschnittkreise werden dann passend gewählt}\en{region: westernmost longitude, southernmost latitude, easternmost longitude, northernmost latitude; centre and standard parallels are then chosen to fit}}
+\TOenvline{lat range=\{$\varphi_S$\}\{$\varphi_N$\}}{---}{\de{Breitenbereich (z.\,B.\ Mercator ohne Antarktis)}\en{latitude range (e.\,g.\ Mercator without Antarctica)}}
+\TOenvline{resolution}{auto}{\de{\texttt{low} (1:110\,Mio.), \texttt{medium} (1:50\,Mio.) oder \texttt{auto} (nach Maßstab)}\en{\texttt{low} (1:110\,M), \texttt{medium} (1:50\,M) or \texttt{auto} (from the scale)}}
+\TOenvline{tilt}{0}{\de{Drehung der Azimutalentwürfe um den Mittelpunkt (Grad)}\en{rotation of azimuthal projections about the centre (degrees)}}
+\TOenvline{distance}{3}{\de{Abstand des Auges vom Erdmittelpunkt in Erdradien; setzt \texttt{projection=perspective}}\en{distance of the eye from the Earth's centre in Earth radii; sets \texttt{projection=perspective}}}
+\TOenvline{clip radius}{\de{je nach Entwurf}\en{depends}}{\de{Winkelradius (Grad) des gezeigten Gebiets der Azimutalentwürfe}\en{angular radius (degrees) of the area shown by azimuthal projections}}
+\TOenvline{back}{false}{\de{Globus: verdeckte Linien gestrichelt durchscheinend zeigen}\en{globe: show hidden lines dashed and faint}}
+\TOenvline{history source}{cliopatria}{\de{Quelle der historischen Grenzen: \texttt{cliopatria} oder \texttt{ohm} (\cs{mapHistorical})}\en{source of the historical borders: \texttt{cliopatria} or \texttt{ohm} (\cs{mapHistorical})}}
+\TOenvline{language}{auto}{\de{\texttt{de} oder \texttt{en}: Länder- und Städtenamen, Gradbeschriftung (O/E); \texttt{auto} folgt babel bzw. \cs{hhgymset}}\en{\texttt{de} or \texttt{en}: names of countries and cities, degree labels (O/E); \texttt{auto} follows babel or \cs{hhgymset}}}
+\TOenvline{step}{1}{\de{Schrittweite (Grad) beim Verdichten von Linien}\en{step (degrees) for densifying lines}}
+\TOenvline{min distance}{0.4pt}{\de{kleinster Punktabstand in der Ausgabe}\en{smallest distance of output points}}
+\TOenvline{min ring}{0.3pt}{\de{kleinere Inseln und Seen entfallen}\en{smaller islands and lakes are dropped}}
+\TOenvline{pdf form}{true}{\de{pdf\LaTeX: Karte sofort als PDF-Formular ausgeben (spart Speicher)}\en{pdf\LaTeX: ship the map at once as a PDF form (saves memory)}}
+\TOenvline{cache}{true}{\de{Zwischenspeicher benutzen}\en{use the cache}}
+\end{hhgymTable}
+\end{NewEnvBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mollweide, center={150}{0}, width=9cm]
+  \mapOcean \mapLand \mapCoast \mapGrid[step=30]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\de{Mit \texttt{region} entsteht ein Ausschnitt mit Rahmen; alles wird am Rahmen
+abgeschnitten.}
+\en{With \texttt{region} you get a regional map with a frame; everything is
+clipped at the frame.}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, width=8cm,
+                 region={-12}{34}{35}{62}, resolution=medium]
+  \mapOcean \mapLand \mapLakes \mapRivers \mapBorders \mapCoast
+  \mapGrid[step=10, labels]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\subsection{\de{Die Entwürfe}\en{The projections}}\label{tab:proj}
+\de{Die folgende Tabelle erzeugt \cs{mapProjectionTable}
+(Abschnitt~\ref{sec:entwuerfe}); in der ersten Spalte steht der Name für
+\texttt{projection=}. Daneben gelten weitere Namen und Abkürzungen, z.\,B.\
+\texttt{plate carree}, \texttt{gall-peters}, \texttt{lcc},
+\texttt{aeqd}, \texttt{fuller}, sowie die Nummern \texttt{1} bis \texttt{8}
+der Typen von \textsf{pst-geo}.}
+\en{The following table is produced by \cs{mapProjectionTable}
+(section~\ref{sec:entwuerfe}); the first column holds the name for
+\texttt{projection=}. Other names and abbreviations are accepted as well,
+e.\,g.\ \texttt{plate carree}, \texttt{gall-peters}, \texttt{lcc},
+\texttt{aeqd}, \texttt{fuller}, and the numbers \texttt{1} to \texttt{8} of
+the types of \textsf{pst-geo}.}
+
+\medskip
+\mapProjectionTable
+
+\medskip
+\noindent\foreach \p in {equirectangular, mercator, miller, lambert, gall peters,
+  behrmann, central cylindrical, gall stereographic, sinusoidal, mollweide,
+  robinson, equal earth, eckert iv, collignon, kavrayskiy, aitoff,
+  winkel tripel, hammer, bonne, albers, lambert conic, equidistant conic,
+  orthographic, perspective, stereographic, gnomonic, azimuthal equidistant,
+  lambert azimuthal, goode, interrupted mollweide, interrupted sinusoidal,
+  dymaxion}{%
+\begin{tikzpicture}[baseline=(current bounding box.north)]
+\begin{mapscene}[projection=\p, width=4.6cm, center={15}{40}]
+  \mapOcean\mapLand[fill=map-land!80!orange]\mapGrid[step=30]\mapOutline
+\end{mapscene}
+\node[font=\scriptsize\ttfamily, anchor=north] at (current bounding box.south) {\p};
+\end{tikzpicture}\hfill\allowbreak}
+
+\hhgymMacroSection{mapset}
+\begin{NewMacroBox}{mapset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen für alle folgenden Karten (lokal zur Gruppe).}
+\en{Sets defaults for all following maps (local to the group).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Optionen}\en{options}}{projection=…}{\de{alle Optionen von \texttt{mapscene}}\en{all options of \texttt{mapscene}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{center}
+\mapset{projection=orthographic, radius=1.6cm}
+\begin{mapscene}[center={0}{90}]
+  \mapOcean \mapLand \mapGrid \mapOutline
+\end{mapscene}\quad
+\begin{mapscene}[center={0}{-90}]
+  \mapOcean \mapLand \mapGrid \mapOutline
+\end{mapscene}
+\end{center}
+\end{tkzexample}
+
+\hhgymMacroSection{basicWorldMap}
+\begin{NewMacroBox}{basicWorldMap}{\oarg{\de{Optionen}\en{options}}}
+\de{Eine fertige Karte in einem Befehl: Meer, Land, Seen, Grenzen, Küsten,
+Gradnetz und Umriss (entspricht \cs{mapBasemap} in einer \texttt{mapscene}).}
+\en{A complete map in one command: sea, land, lakes, borders, coasts,
+graticule and outline (the same as \cs{mapBasemap} in a \texttt{mapscene}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Optionen}\en{options}}{---}{\de{Optionen von \texttt{mapscene}}\en{options of \texttt{mapscene}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\basicWorldMap[projection=winkel tripel, width=9cm]
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Grundschichten}\en{Base layers}}
+\de{Alle Zeichenbefehle nehmen als Optionen beliebige Ti\emph{k}Z-Schlüssel
+(\texttt{fill=…}, \texttt{draw=…}, \texttt{line width=…}, \texttt{opacity=…},
+\texttt{dashed}, …); sie ergänzen den jeweiligen Grundstil
+(Abschnitt~\ref{sec:stile}). Jeder Befehl kennt außerdem die Option
+\texttt{solution}: dann zeichnet er nur, wenn Lösungen eingeschaltet sind
+(Abschnitt~\ref{sec:didaktik}).}
+\en{All drawing commands accept arbitrary Ti\emph{k}Z keys as options
+(\texttt{fill=…}, \texttt{draw=…}, \texttt{line width=…}, \texttt{opacity=…},
+\texttt{dashed}, …); they extend the respective base style
+(section~\ref{sec:stile}). Every command also knows the option
+\texttt{solution}: then it draws only when solutions are switched on
+(section~\ref{sec:didaktik}).}
+
+\hhgymMacroSection{mapOcean}
+\begin{NewMacroBox}{mapOcean}{\oarg{\de{Stil}\en{style}}}
+\de{Füllt die ganze Karte (das Bild der Erdkugel) mit der Meeresfarbe.}
+\en{Fills the whole map (the image of the globe) with the sea colour.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Stil}\en{style}}{map ocean}{\de{Ti\emph{k}Z-Optionen, z.\,B.\ \texttt{ball color=…} für einen Globus}\en{Ti\emph{k}Z options, e.\,g.\ \texttt{ball color=…} for a globe}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={-60}{10}, radius=1.8cm]
+  \mapOcean[ball color=map-ocean]
+  \mapLand
+\end{mapscene}
+\begin{mapscene}[projection=hammer, width=5cm]
+  \mapOcean[top color=blue!25, bottom color=blue!5]
+  \mapLand
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapOutline}
+\begin{NewMacroBox}{mapOutline}{\oarg{\de{Stil}\en{style}}}
+\de{Zieht den Rand der Karte nach: den Umriss des Entwurfs bzw.\ den Rahmen eines
+Ausschnitts.}
+\en{Draws the edge of the map: the outline of the projection or the frame of a
+regional map.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Stil}\en{style}}{map outline}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=bonne, width=4cm]
+  \mapLand \mapOutline[draw=red, line width=1pt]
+\end{mapscene}
+\begin{mapscene}[projection=goode, width=5cm]
+  \mapLand \mapOutline[draw=red, line width=1pt]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapShade}
+\begin{NewMacroBox}{mapShade}{\oarg{\de{Stil}\en{style}}}
+\de{Legt eine kreisförmige Schattierung über die Karte; beim Globus entsteht so
+der Eindruck einer Kugel. Gehört ans Ende, nach allen Flächen.}
+\en{Puts a circular shading over the map; on a globe this gives the
+impression of a sphere. Belongs at the end, after all areas.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Stil}\en{style}}{map shade}{\de{Schattierung, Vorgabe \texttt{inner color=white, outer color=black, opacity=0.22}}\en{shading, default \texttt{inner color=white, outer color=black, opacity=0.22}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={20}{10}, radius=1.8cm]
+  \mapOcean \mapLand \mapCoast
+  \mapShade
+\end{mapscene}
+\begin{mapscene}[projection=orthographic, center={20}{10}, radius=1.8cm]
+  \mapOcean \mapLand \mapCoast
+  \mapShade[inner color=yellow, outer color=black, opacity=0.4]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapLand}
+\begin{NewMacroBox}{mapLand}{\oarg{\de{Stil}\en{style}}}
+\de{Füllt alle Landflächen (Kontinente und Inseln).}
+\en{Fills all land areas (continents and islands).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Stil}\en{style}}{map land}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=equal earth, width=8cm]
+  \mapOcean[fill=black!80]
+  \mapLand[fill=green!50!black]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapLakes}
+\begin{NewMacroBox}{mapLakes}{\oarg{\de{Stil}\en{style}}}
+\de{Füllt die großen Seen.}
+\en{Fills the large lakes.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Stil}\en{style}}{map lakes}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={25}{-12}{40}{4}, projection=mercator,
+                 width=4cm, resolution=medium]
+  \mapOcean \mapLand \mapLakes[fill=blue!60] \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapCoast}
+\begin{NewMacroBox}{mapCoast}{\oarg{\de{Stil}\en{style}}}
+\de{Zeichnet die Küstenlinien.}
+\en{Draws the coastlines.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Stil}\en{style}}{map coast}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=gall stereographic, width=8cm]
+  \mapCoast[draw=blue, line width=0.4pt]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapRivers}
+\begin{NewMacroBox}{mapRivers}{\oarg{\de{Stil}\en{style}}}
+\de{Zeichnet die großen Flüsse (bei \texttt{resolution=medium} deutlich mehr).}
+\en{Draws the large rivers (many more with \texttt{resolution=medium}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Stil}\en{style}}{map rivers}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={-80}{-35}{-34}{8}, projection=sinusoidal,
+                 width=4cm, resolution=medium]
+  \mapOcean \mapLand \mapRivers[line width=0.5pt] \mapCoast \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapBorders}
+\begin{NewMacroBox}{mapBorders}{\oarg{\de{Stil}\en{style}}}
+\de{Zeichnet die Grenzen zwischen den Ländern (nur Landgrenzen).}
+\en{Draws the borders between countries (land borders only).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Stil}\en{style}}{map borders}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={-20}{-36}{52}{38}, projection=lambert azimuthal,
+                 width=4.5cm]
+  \mapOcean \mapLand \mapBorders[draw=red, dashed] \mapCoast \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapBasemap}
+\begin{NewMacroBox}{mapBasemap}{\oarg{\de{Optionen des Gradnetzes}\en{options of the graticule}}}
+\de{Kurzform für \cs{mapOcean}, \cs{mapLand}, \cs{mapLakes}, \cs{mapBorders},
+\cs{mapCoast}, \cs{mapGrid}\oarg{Optionen} und \cs{mapOutline}.}
+\en{Short form of \cs{mapOcean}, \cs{mapLand}, \cs{mapLakes}, \cs{mapBorders},
+\cs{mapCoast}, \cs{mapGrid}\oarg{options} and \cs{mapOutline}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Optionen}\en{options}}{---}{\de{gehen an \cs{mapGrid}, z.\,B.\ \texttt{labels}, \texttt{step=…}}\en{passed to \cs{mapGrid}, e.\,g.\ \texttt{labels}, \texttt{step=…}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=eckert iv, width=8cm]
+  \mapBasemap[step=30, labels]
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Länder und Verwaltungsgebiete}\en{Countries and administrative areas}}
+\hhgymMacroSection{mapCountry}
+\begin{NewMacroBox}{mapCountry}{\oarg{\de{Optionen}\en{options}}\marg{\de{Länder}\en{countries}}}
+\de{Füllt Länder. Ein Land wird über seinen deutschen oder englischen Namen,
+den ISO-Code mit drei oder zwei Buchstaben angegeben; ein Kontinent
+(\texttt{Europe}, \texttt{Africa}, \texttt{Asia}, \texttt{North America},
+\texttt{South America}, \texttt{Oceania}, \texttt{Antarctica}) wählt alle seine
+Länder, \texttt{all} alle Länder. \cs{mapCountries} ist derselbe Befehl.}
+\en{Fills countries. A country is given by its German or English name or by
+its three- or two-letter ISO code; a continent (\texttt{Europe},
+\texttt{Africa}, \texttt{Asia}, \texttt{North America}, \texttt{South America},
+\texttt{Oceania}, \texttt{Antarctica}) selects all its countries,
+\texttt{all} all countries. \cs{mapCountries} is the same command.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Länder}\en{countries}}{DEU, Frankreich}{\de{Liste, durch Kommas getrennt}\en{comma-separated list}}
+\midrule
+\OptHead
+\TOline{political}{---}{\de{jedes Land in einer von sieben Farben (Nachbarn verschieden)}\en{each country in one of seven colours (neighbours differ)}}
+\TOline{outline}{---}{\de{Ländergrenzen ziehen; mit Wert: Stil dafür}\en{draw country borders; with a value: their style}}
+\TOline{labels}{---}{\de{Ländernamen schreiben}\en{write country names}}
+\TOline{quiz}{---}{\de{statt der Namen Nummern (Abschnitt~\ref{sec:didaktik})}\en{numbers instead of names (section~\ref{sec:didaktik})}}
+\TOline{label style}{map country label}{\de{Stil der Namen}\en{style of the names}}
+\TOline{\meta{Ti\emph{k}Z}}{map country}{\de{Füllung usw.}\en{fill etc.}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={-11}{35}{30}{58}, projection=albers,
+                 width=8cm]
+  \mapOcean \mapLand
+  \mapCountry[fill=hhgymblau!50, outline, labels]
+    {Deutschland, FRA, Polen, IT, Spanien}
+  \mapCoast \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=9cm]
+  \mapOcean
+  \mapCountry[political]{all}
+  \mapCountry[fill=red!70]{Africa}
+  \mapBorders[draw=white] \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapStates}
+\begin{NewMacroBox}{mapStates}{\oarg{\de{Optionen}\en{options}}\marg{\de{Gebiete}\en{areas}}}
+\de{Füllt Verwaltungsgebiete erster Ordnung (Bundesländer, Kantone, Staaten,
+Provinzen, Regionen, Départements …). Die Bundesländer (\texttt{DEU}), die
+österreichischen Länder (\texttt{AUT}) und die Schweizer Kantone
+(\texttt{CHE}) liegen in hoher Auflösung bei, die Staaten bzw.\ Provinzen
+der USA, Kanadas, Australiens, Brasiliens, Chinas, Indiens, Indonesiens,
+Russlands und Südafrikas in mittlerer. Seit Version~0.2 kommen alle übrigen
+Länder der Welt hinzu (Natural Earth 1:10\,Mio., vereinfacht). Ein Gebiet
+wird über den Ländercode (alle Gebiete), seinen Namen (z.\,B.\
+\texttt{Bayern}, deutsch oder englisch) oder sein Kürzel (\texttt{BY})
+gewählt.}
+\en{Fills first-order administrative areas (German Länder, cantons, states,
+provinces, regions, départements …). The German Länder (\texttt{DEU}), the
+Austrian Länder (\texttt{AUT}) and the Swiss cantons (\texttt{CHE}) come in
+high resolution, the states or provinces of the USA, Canada, Australia,
+Brazil, China, India, Indonesia, Russia and South Africa in medium
+resolution. Since version~0.2 all other countries of the world are included
+as well (Natural Earth 1:10\,M, simplified). An area is selected by the
+country code (all its areas), its name (e.\,g.\ \texttt{Bayern}, German or
+English) or its code (\texttt{BY}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Gebiete}\en{areas}}{DEU}{\de{Liste, durch Kommas getrennt}\en{comma-separated list}}
+\midrule
+\OptHead
+\TOline{political}{---}{\de{jedes Gebiet in einer anderen Farbe}\en{each area in another colour}}
+\TOline{outline}{---}{\de{Grenzen ziehen; mit Wert: Stil dafür}\en{draw borders; with a value: their style}}
+\TOline{labels}{---}{\de{Namen schreiben; \texttt{labels=code}: Kürzel}\en{write names; \texttt{labels=code}: codes}}
+\TOline{quiz}{---}{\de{statt der Namen Nummern}\en{numbers instead of names}}
+\TOline{label style}{map country label}{\de{Stil der Namen}\en{style of the names}}
+\TOline{\meta{Ti\emph{k}Z}}{map states}{\de{Füllung usw.}\en{fill etc.}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={5.5}{47}{15.5}{55.2},
+                 width=6cm, resolution=medium]
+  \mapOcean \mapLand
+  \mapStates[political, outline, labels=code]{DEU}
+  \mapStates[fill=hhgymblau!60]{Berlin, Brandenburg}
+  \mapCoast \mapGrid[step=2, labels] \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={-5.5}{41.2}{9.8}{51.3},
+                 width=5.5cm]
+  \mapOcean \mapLand
+  \mapStates[political, outline={draw=white, line width=0.2pt}]{FRA}
+  \mapCoast \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=lambert conic, region={6.5}{36.5}{18.6}{47.2},
+                 width=4.5cm]
+  \mapOcean \mapLand
+  \mapStates[political, outline]{Italien}
+  \mapCoast \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Gradnetz}\en{Graticule}}
+\hhgymMacroSection{mapGrid}
+\begin{NewMacroBox}{mapGrid}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Meridiane und Breitenkreise, auf Wunsch mit Gradzahlen. Bei
+Ausschnitten stehen die Zahlen am Rahmen, bei Weltkarten am Rand (bzw.\ am
+Äquator), beim Globus am Äquator und am Mittelmeridian.}
+\en{Draws meridians and parallels, optionally with degree labels. On regional
+maps the labels are at the frame, on world maps at the edge (or at the
+equator), on a globe at the equator and the central meridian.}
+\begin{hhgymTable}
+\OptHead
+\TOline{step}{30}{\de{Abstand der Linien (Grad)}\en{spacing of the lines (degrees)}}
+\TOline{lon step, lat step}{30}{\de{einzeln für Meridiane und Breitenkreise}\en{separately for meridians and parallels}}
+\TOline{labels}{---}{\de{Gradzahlen schreiben}\en{write degree labels}}
+\TOline{label style}{map grid label}{\de{Stil der Zahlen}\en{style of the labels}}
+\TOline{lon labels at}{\de{Rand}\en{edge}}{\de{Breite, an der die Längen stehen}\en{latitude where the longitudes are written}}
+\TOline{lat labels at}{\de{Rand}\en{edge}}{\de{Länge, an der die Breiten stehen}\en{longitude where the latitudes are written}}
+\TOline{no lines}{---}{\de{nur die Zahlen}\en{only the labels}}
+\TOline{\meta{Ti\emph{k}Z}}{map grid}{\de{Linienstil}\en{line style}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, width=8cm, lat range={-60}{80}]
+  \mapOcean \mapLand
+  \mapGrid[lon step=60, lat step=20, labels, draw=gray, dashed]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapMeridian}
+\begin{NewMacroBox}{mapMeridian}{\oarg{\de{Optionen}\en{options}}\marg{\de{Länge}\en{longitude}}}
+\de{Zeichnet einen Meridian.}
+\en{Draws a meridian.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Länge}\en{longitude}}{13.4}{\de{Länge in Grad}\en{longitude in degrees}}
+\midrule
+\OptHead
+\TOline{from, to}{\de{Pol}\en{pole}}{\de{nur zwischen diesen Breiten}\en{only between these latitudes}}
+\TOline{\meta{Ti\emph{k}Z}}{map meridian}{\de{Linienstil}\en{line style}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={13}{35}, radius=1.6cm]
+  \mapOcean \mapLand \mapGrid[step=15]
+  \mapMeridian{13.4}
+  \mapMeridian[from=0, to=60, draw=blue, line width=1.5pt]{60}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapParallel}
+\begin{NewMacroBox}{mapParallel}{\oarg{\de{Optionen}\en{options}}\marg{\de{Breite}\en{latitude}}}
+\de{Zeichnet einen Breitenkreis.}
+\en{Draws a parallel.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Breite}\en{latitude}}{52.5}{\de{Breite in Grad}\en{latitude in degrees}}
+\midrule
+\OptHead
+\TOline{from, to}{\de{ganz}\en{whole}}{\de{nur zwischen diesen Längen}\en{only between these longitudes}}
+\TOline{\meta{Ti\emph{k}Z}}{map parallel}{\de{Linienstil}\en{line style}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={13}{35}, radius=2cm]
+  \mapOcean \mapLand \mapGrid[step=15]
+  \mapMeridian{13.4}
+  \mapParallel{52.5}
+  \mapParallel[from=-20, to=60, draw=blue, line width=1.5pt]{0}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapTropics}
+\begin{NewMacroBox}{mapTropics}{\oarg{\de{Stil}\en{style}}}
+\de{Zeichnet den Äquator, die Wendekreise ($\pm23{,}44^\circ$) und die
+Polarkreise ($\pm66{,}56^\circ$) in den Stilen \texttt{map equator},
+\texttt{map tropic} und \texttt{map polar circle}.}
+\en{Draws the equator, the tropics ($\pm23.44^\circ$) and the polar circles
+($\pm66.56^\circ$) in the styles \texttt{map equator}, \texttt{map tropic}
+and \texttt{map polar circle}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Stil}\en{style}}{---}{\de{Zusatz für alle drei Stile}\en{addition to all three styles}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=kavrayskiy, width=8cm]
+  \mapOcean \mapLand \mapTropics \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapTissot}
+\begin{NewMacroBox}{mapTissot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Tissotsche Indikatrix: gleich große Kreise auf der Kugel in
+einem regelmäßigen Gitter. An ihrer Verzerrung sieht man die Eigenschaften
+des Entwurfs (flächentreu: gleich große Flächen, winkeltreu: Kreise bleiben
+Kreise). Zahlenwerte liefert \cs{mapTissotAt}
+(Abschnitt~\ref{sec:entwuerfe}).}
+\en{Draws Tissot's indicatrix: equal circles on the sphere in a regular grid.
+Their distortion shows the properties of the projection (equal-area: equal
+areas, conformal: circles stay circles). Numbers are given by
+\cs{mapTissotAt} (section~\ref{sec:entwuerfe}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{step}{30}{\de{Abstand der Kreismitten (Grad)}\en{spacing of the centres (degrees)}}
+\TOline{radius}{3}{\de{Radius (Grad, oder mit \texttt{km})}\en{radius (degrees, or with \texttt{km})}}
+\TOline{\meta{Ti\emph{k}Z}}{map tissot}{\de{Füllung}\en{fill}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, width=4.2cm]
+  \mapOcean \mapLand[fill=white] \mapTissot \mapOutline
+\end{mapscene}\quad
+\begin{mapscene}[projection=mollweide, width=5cm]
+  \mapOcean \mapLand[fill=white] \mapTissot \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Orte}\en{Places}}\label{sec:orte}
+\de{Ein Ort kann auf drei Arten angegeben werden:}
+\en{A place can be given in three ways:}
+\begin{itemize}
+\item \de{als Stadtname aus der beigefügten Liste (rund 1250 Städte, alle
+  Hauptstädte), deutsch oder englisch, Groß- und Kleinschreibung egal:
+  \texttt{Berlin}, \texttt{München}/\texttt{Munich}, \texttt{Rom},
+  \texttt{Kapstadt}. Bei gleichen Namen gewinnt die Hauptstadt bzw.\ die
+  größere Stadt.}
+  \en{as a city name from the enclosed list (about 1250 cities, all
+  capitals), German or English, case does not matter: \texttt{Berlin},
+  \texttt{München}/\texttt{Munich}, \texttt{Rome}, \texttt{Cape Town}. For
+  equal names the capital or the larger city wins.}
+\item \de{als \meta{Länge}\texttt{,}\meta{Breite} in Grad, auch mit
+  Himmelsrichtung oder Minuten: \texttt{13.4,52.5},
+  \texttt{13:24E,52:31N}, \texttt{(2.35,48.86)}.}
+  \en{as \meta{longitude}\texttt{,}\meta{latitude} in degrees, also with
+  compass letters or minutes: \texttt{13.4,52.5}, \texttt{13:24E,52:31N},
+  \texttt{(2.35,48.86)}.}
+\item \de{als Name eines vorher mit \cs{mapPoint} gesetzten Punktes.}
+  \en{as the name of a point defined before with \cs{mapPoint}.}
+\end{itemize}
+\de{In Listen (z.\,B.\ \cs{mapCity}\marg{Liste}) trennen Kommas die Orte; zwei
+Zahlen hintereinander gelten als ein Ort. Mit Strichpunkten als Trenner ist
+die Liste eindeutig: \texttt{\{Berlin; 2.35,48.86; Rom\}}.}
+\en{In lists (e.\,g.\ \cs{mapCity}\marg{list}) commas separate the places; two
+numbers in a row count as one place. With semicolons as separators the list
+is unambiguous: \texttt{\{Berlin; 2.35,48.86; Rome\}}.}
+
+\hhgymMacroSection{mapPoint}
+\begin{NewMacroBox}{mapPoint}{\marg{Name}\marg{\de{Ort}\en{place}}}
+\de{Vereinbart einen Punkt, der später unter seinem Namen benutzt werden kann,
+und setzt die Ti\emph{k}Z-Koordinate \texttt{(map-}\meta{Name}\texttt{)}.
+Zeichnet nichts.}
+\en{Defines a point that can later be used by its name and sets the
+Ti\emph{k}Z coordinate \texttt{(map-}\meta{name}\texttt{)}. Draws nothing.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{Mitte}{\de{Name des Punktes}\en{name of the point}}
+\TAline{\de{Ort}\en{place}}{10.45,51.16}{\de{Ort (siehe oben)}\en{place (see above)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={3}{46}{17}{56}, projection=lambert conic,
+                 width=4cm]
+  \mapOcean \mapLand \mapBorders \mapCoast
+  \mapPoint{M}{10:27E,51:10N}
+  \mapDot{M}
+  \mapTikz{\draw[red,->] (map-M) -- ++(1,1) node[right] {M};}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapCoordinate}
+\begin{NewMacroBox}{mapCoordinate}{\marg{Name}\marg{\de{Ort}\en{place}}}
+\de{Setzt nur die Ti\emph{k}Z-Koordinate \texttt{(map-}\meta{Name}\texttt{)} an
+einem Ort, z.\,B.\ für eigene Beschriftungen mit \cs{mapTikz}.}
+\en{Only sets the Ti\emph{k}Z coordinate \texttt{(map-}\meta{name}\texttt{)}
+at a place, e.\,g.\ for own labels with \cs{mapTikz}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{K}{\de{Name der Koordinate (ohne \texttt{map-})}\en{name of the coordinate (without \texttt{map-})}}
+\TAline{\de{Ort}\en{place}}{Kairo}{\de{Ort}\en{place}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={30}{20}, radius=1.6cm]
+  \mapOcean \mapLand
+  \mapCoordinate{K}{Kairo}
+  \mapTikz{\fill[red] (map-K) circle (2pt);
+           \draw (map-K) -- (2.4,1) node[right] {Cairo};}
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapCity}
+\begin{NewMacroBox}{mapCity}{\oarg{\de{Optionen}\en{options}}\marg{\de{Orte}\en{places}}}
+\de{Setzt Punkte mit Namen. Hauptstädte erhalten ein Quadrat
+(\texttt{map capital dot}), andere Städte einen Kreis (\texttt{map city dot}).
+Jede Stadt steht danach als Koordinate \texttt{(}\meta{Name}\texttt{)}
+bereit.}
+\en{Places dots with names. Capitals get a square (\texttt{map capital dot}),
+other cities a circle (\texttt{map city dot}). Afterwards each city is
+available as the coordinate \texttt{(}\meta{name}\texttt{)}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Berlin, Paris}{\de{Liste von Orten}\en{list of places}}
+\midrule
+\OptHead
+\TOline{pos}{right}{\de{Lage des Namens: \texttt{above}, \texttt{below}, \texttt{left}, \texttt{right}, \texttt{above left}, …}\en{position of the name: \texttt{above}, \texttt{below}, \texttt{left}, \texttt{right}, \texttt{above left}, …}}
+\TOline{text}{\de{Stadtname}\en{city name}}{\de{eigener Text (für alle Orte der Liste)}\en{own text (for all places of the list)}}
+\TOline{labels}{true}{\de{\texttt{false}: ohne Namen}\en{\texttt{false}: without names}}
+\TOline{quiz}{---}{\de{Nummern statt Namen (Abschnitt~\ref{sec:didaktik})}\en{numbers instead of names (section~\ref{sec:didaktik})}}
+\TOline{label style}{map city label}{\de{Stil der Namen}\en{style of the names}}
+\TOline{dot}{true}{\de{\texttt{false}: ohne Punkt}\en{\texttt{false}: without dot}}
+\TOline{dot style}{---}{\de{Zusatzstil der Punkte}\en{additional style of the dots}}
+\TOline{back}{---}{\de{auf der Globusrückseite blass zeigen (mit \texttt{back})}\en{show faint on the back of the globe (with \texttt{back})}}
+\TOline{\meta{Ti\emph{k}Z}}{---}{\de{Zusatzstil der Punkte}\en{additional style of the dots}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={-10}{36}{30}{60}, projection=albers,
+                 width=8cm]
+  \mapOcean \mapLand \mapBorders \mapCoast
+  \mapCity{Berlin, Hamburg, München, Wien, Zürich}
+  \mapCity[pos=left]{Paris, London}
+  \mapCity[text=Frankfurt, pos=above, fill=blue]{8.68,50.11}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapCities}
+\begin{NewMacroBox}{mapCities}{\oarg{\de{Optionen}\en{options}}}
+\de{Setzt viele Städte aus der Liste auf einmal, die größten zuerst.}
+\en{Places many cities from the list at once, the largest first.}
+\begin{hhgymTable}
+\OptHead
+\TOline{min population}{0}{\de{nur Städte ab dieser Einwohnerzahl}\en{only cities with at least this population}}
+\TOline{capitals}{---}{\de{nur Hauptstädte}\en{only capitals}}
+\TOline{country}{\de{alle}\en{all}}{\de{nur Städte dieser Länder (ISO-Codes, z.\,B.\ \texttt{\{DEU,AUT\}})}\en{only cities of these countries (ISO codes, e.\,g.\ \texttt{\{DEU,AUT\}})}}
+\TOline{max}{\de{alle}\en{all}}{\de{höchstens so viele Städte}\en{at most this many cities}}
+\TOline{rank}{10}{\de{nur Städte bis zu diesem Rang (1 = sehr bedeutend)}\en{only cities up to this rank (1 = very important)}}
+\TOline{labels}{true}{\de{Namen schreiben}\en{write names}}
+\TOline{quiz}{---}{\de{Nummern statt Namen}\en{numbers instead of names}}
+\TOline{pos, label style, dot, dot style}{}{\de{wie bei \cs{mapCity}}\en{as for \cs{mapCity}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=9cm]
+  \mapOcean \mapLand
+  \mapCities[min population=15000000, label style={font=\tiny}]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={5.5}{47}{15.5}{55.2}, projection=lambert conic,
+                 width=5cm]
+  \mapOcean \mapLand \mapBorders \mapCoast
+  \mapCities[country=DEU, min population=500000,
+             label style={font=\tiny\sffamily}]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapDot}
+\begin{NewMacroBox}{mapDot}{\oarg{\de{Stil}\en{style}}\marg{\de{Orte}\en{places}}}
+\de{Setzt nur Punkte, ohne Namen.}
+\en{Places dots only, without names.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Rom; 0,0}{\de{Liste von Orten}\en{list of places}}
+\midrule
+\OptHead
+\TOline{back}{---}{\de{auch auf der Globusrückseite (blass)}\en{also on the back of the globe (faint)}}
+\TOline{\meta{Ti\emph{k}Z}}{map dot}{\de{Form des Punktes (ein Ti\emph{k}Z-Knoten)}\en{shape of the dot (a Ti\emph{k}Z node)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=equal earth, width=6cm]
+  \mapOcean \mapLand
+  \mapDot{0,0; 90,0; 180,0; -90,0}
+  \mapDot[star, star points=5, fill=red, minimum size=6pt]{0,51.48}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapLabel}
+\begin{NewMacroBox}{mapLabel}{\oarg{\de{Stil}\en{style}}\marg{\de{Ort}\en{place}}\marg{Text}}
+\de{Schreibt einen Text an einen Ort (Ti\emph{k}Z-Knoten, mittig).}
+\en{Writes a text at a place (Ti\emph{k}Z node, centred).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ort}\en{place}}{-30,30}{\de{Ort}\en{place}}
+\TAline{Text}{Atlantik}{\de{beliebiger Text}\en{any text}}
+\midrule
+\OptHead
+\TOline{\meta{Ti\emph{k}Z}}{map label}{\de{Knotenstil, z.\,B.\ \texttt{rotate}, \texttt{anchor}}\en{node style, e.\,g.\ \texttt{rotate}, \texttt{anchor}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=winkel tripel, width=8cm]
+  \mapOcean \mapLand
+  \mapLabel[font=\bfseries\small]{20,5}{Africa}
+  \mapLabel[font=\bfseries\small]{-60,-12}{South America}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Wege, Kreise und Polygone}\en{Routes, circles and polygons}}
+\hhgymMacroSection{mapRoute}
+\begin{NewMacroBox}{mapRoute}{\oarg{\de{Stil}\en{style}}\marg{A}\marg{B}}
+\de{Zeichnet die kürzeste Verbindung (Orthodrome, Großkreisbogen) von $A$ nach $B$.}
+\en{Draws the shortest connection (orthodrome, great circle arc) from $A$ to $B$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{Berlin}{\de{Orte}\en{places}}
+\midrule
+\OptHead
+\TOline{\meta{Ti\emph{k}Z}}{map route}{\de{Linienstil, z.\,B.\ \texttt{->}}\en{line style, e.\,g.\ \texttt{->}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=7cm]
+  \mapOcean \mapLand
+  \mapRoute[->]{Frankfurt}{Singapur}
+  \mapRoute[->]{Frankfurt}{Los Angeles}
+  \mapCity[labels=false]{Frankfurt, Singapur, Los Angeles}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapRhumbLine}
+\begin{NewMacroBox}{mapRhumbLine}{\oarg{\de{Stil}\en{style}}\marg{A}\marg{B}}
+\de{Zeichnet die Loxodrome (Kurslinie mit festem Kurswinkel) von $A$ nach $B$;
+in der Mercator-Karte ist sie eine Gerade.}
+\en{Draws the rhumb line (loxodrome, line of constant course) from $A$ to
+$B$; on the Mercator map it is a straight line.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{Berlin}{\de{Orte}\en{places}}
+\midrule
+\OptHead
+\TOline{\meta{Ti\emph{k}Z}}{map rhumb}{\de{Linienstil}\en{line style}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, width=4.2cm, lat range={-60}{80}]
+  \mapOcean \mapLand
+  \mapRoute{Berlin}{San Francisco}
+  \mapRhumbLine{Berlin}{San Francisco}
+  \mapCity[labels=false]{Berlin; San Francisco}
+  \mapOutline
+\end{mapscene}\quad
+\begin{mapscene}[projection=orthographic, center={-50}{60}, radius=2cm]
+  \mapOcean \mapLand \mapGrid[step=15]
+  \mapRoute{Berlin}{San Francisco}
+  \mapRhumbLine{Berlin}{San Francisco}
+  \mapCity[labels=false]{Berlin; San Francisco}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapGreatCircle}
+\begin{NewMacroBox}{mapGreatCircle}{\oarg{\de{Stil}\en{style}}\marg{A}\marg{B}}
+\de{Zeichnet den ganzen Großkreis durch $A$ und $B$.}
+\en{Draws the whole great circle through $A$ and $B$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{Berlin}{\de{zwei verschiedene, nicht gegenüberliegende Orte}\en{two different, not antipodal places}}
+\midrule
+\OptHead
+\TOline{\meta{Ti\emph{k}Z}}{map route}{\de{Linienstil}\en{line style}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=sinusoidal, width=8cm]
+  \mapOcean \mapLand
+  \mapGreatCircle{Berlin}{Tokio}
+  \mapGreatCircle[blue]{Kapstadt}{Lima}
+  \mapCity{Berlin, Tokio, Kapstadt, Lima}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapCircle}
+\begin{NewMacroBox}{mapCircle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}\marg{Radius}}
+\de{Zeichnet einen Kreis auf der Erdkugel (alle Punkte im gleichen Abstand von
+der Mitte), etwa für Reichweiten oder die Wellen eines Erdbebens.}
+\en{Draws a circle on the globe (all points at the same distance from the
+centre), e.\,g.\ for ranges or the waves of an earthquake.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Mitte}\en{centre}}{Berlin}{\de{Ort}\en{place}}
+\TAline{Radius}{1000km}{\de{Winkelradius in Grad, oder mit \texttt{km}, \texttt{m}, \texttt{sm} (Seemeilen)}\en{angular radius in degrees, or with \texttt{km}, \texttt{m}, \texttt{sm} (nautical miles)}}
+\midrule
+\OptHead
+\TOline{waves}{1}{\de{so viele gleichabständige Kreise bis zum Radius}\en{this many equally spaced circles up to the radius}}
+\TOline{fill}{---}{\de{Kreisfläche füllen (Farbe/Stil)}\en{fill the disc (colour/style)}}
+\TOline{\meta{Ti\emph{k}Z}}{map circle}{\de{Linienstil}\en{line style}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=azimuthal equidistant, center={142.4}{38.3},
+                 radius=1.2cm]
+  \mapOcean \mapLand \mapGrid
+  \mapCircle[waves=5]{142.4,38.3}{10000km}
+  \mapDot[fill=red]{142.4,38.3}
+  \mapOutline
+\end{mapscene}\quad
+\begin{mapscene}[projection=robinson, width=5cm]
+  \mapOcean \mapLand
+  \mapCircle[fill=red!30, fill opacity=0.6]{Berlin}{4000km}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapCap}
+\begin{NewMacroBox}{mapCap}{\oarg{\de{Stil}\en{style}}\marg{\de{Mitte}\en{centre}}\marg{Radius}}
+\de{Füllt eine Kugelkappe (die Fläche innerhalb von \cs{mapCircle}).}
+\en{Fills a spherical cap (the area inside \cs{mapCircle}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Mitte}\en{centre}}{0,90}{\de{Ort}\en{place}}
+\TAline{Radius}{23.44}{\de{wie bei \cs{mapCircle}}\en{as for \cs{mapCircle}}}
+\midrule
+\OptHead
+\TOline{\meta{Ti\emph{k}Z}}{map cap}{\de{Füllung}\en{fill}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=miller, width=8cm]
+  \mapOcean \mapLand
+  \mapCap[fill=cyan, fill opacity=0.4]{0,90}{23.44}
+  \mapCap[fill=cyan, fill opacity=0.4]{0,-90}{23.44}
+  \mapCap[fill=orange, fill opacity=0.4]{-150,0}{40}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapPolygon}
+\begin{NewMacroBox}{mapPolygon}{\oarg{\de{Optionen}\en{options}}\marg{\de{Orte}\en{places}}}
+\de{Zeichnet ein geschlossenes Vieleck auf der Kugel; die Seiten sind
+Großkreisbögen (Vorgabe), Loxodromen oder in Länge und Breite gerade.}
+\en{Draws a closed polygon on the sphere; the sides are great circle arcs
+(default), rhumb lines or straight in longitude and latitude.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Berlin; Kairo; Moskau}{\de{Ecken}\en{vertices}}
+\midrule
+\OptHead
+\TOline{edges}{great}{\de{\texttt{great}, \texttt{rhumb} oder \texttt{straight}}\en{\texttt{great}, \texttt{rhumb} or \texttt{straight}}}
+\TOline{fill}{---}{\de{Fläche füllen}\en{fill the area}}
+\TOline{\meta{Ti\emph{k}Z}}{map polygon}{\de{Linienstil}\en{line style}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={-60}{25}, radius=1.8cm]
+  \mapOcean \mapLand
+  \mapPolygon[fill=red!40, fill opacity=0.7]
+    {-80.19,25.77; -66.1,18.47; -64.78,32.3}
+  \mapOutline
+\end{mapscene}\quad
+\begin{mapscene}[projection=lambert azimuthal, center={0}{90},
+                 radius=1cm]
+  \mapOcean \mapLand
+  \mapPolygon[edges=straight, fill=blue!30, fill opacity=0.6]
+    {-180,70; -60,70; 60,70}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapPolyline}
+\begin{NewMacroBox}{mapPolyline}{\oarg{\de{Optionen}\en{options}}\marg{\de{Orte}\en{places}}}
+\de{Wie \cs{mapPolygon}, aber offen: ein Linienzug von Ort zu Ort, etwa eine
+Reiseroute.}
+\en{Like \cs{mapPolygon}, but open: a path from place to place, e.\,g.\ a
+travel route.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Lissabon, Madrid}{\de{Ecken}\en{vertices}}
+\midrule
+\OptHead
+\TOline{edges}{great}{\de{\texttt{great}, \texttt{rhumb} oder \texttt{straight}}\en{\texttt{great}, \texttt{rhumb} or \texttt{straight}}}
+\TOline{\meta{Ti\emph{k}Z}}{map polygon}{\de{Linienstil, z.\,B.\ \texttt{->}}\en{line style, e.\,g.\ \texttt{->}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=equal earth, width=8cm]
+  \mapOcean \mapLand
+  \mapPolyline[draw=red, line width=1pt, ->]
+    {Lissabon, Kapstadt, Mumbai, Singapur, Sydney}
+  \mapCity[labels=false]{Lissabon, Kapstadt, Mumbai, Singapur, Sydney}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Erde und Sonne, Erdkruste}\en{Earth and Sun, Earth's crust}}
+\hhgymMacroSection{mapNight}
+\begin{NewMacroBox}{mapNight}{\oarg{\de{Optionen}\en{options}}}
+\de{Legt einen Schatten über den Teil der Erde, auf dem es zum angegebenen
+Zeitpunkt (Weltzeit) Nacht ist. Der Bildpunkt der Sonne wird mit dem
+gemeinsamen Rechenkern \textsf{hhgym-base-astro} berechnet (auf etwa
+$0{,}01^\circ$ genau) und steht danach als Ort \texttt{subsolar} bereit;
+\cs{mapValue}\texttt{\{subsolar\}} schreibt ihn aus.}
+\en{Puts a shadow over the part of the Earth where it is night at the given
+time (UT). The subsolar point is computed by the shared core
+\textsf{hhgym-base-astro} (to about $0.01^\circ$) and is afterwards available as
+the place \texttt{subsolar}; \cs{mapValue}\texttt{\{subsolar\}} writes it.}
+\begin{hhgymTable}
+\OptHead
+\TOline{date}{\de{heute}\en{today}}{\de{Datum \meta{Jahr}\texttt{-}\meta{Monat}\texttt{-}\meta{Tag}}\en{date \meta{year}\texttt{-}\meta{month}\texttt{-}\meta{day}}}
+\TOline{time}{12:00}{\de{Weltzeit \texttt{hh:mm}}\en{universal time \texttt{hh:mm}}}
+\TOline{twilight}{---}{\de{Dämmerung: drei weitere Stufen bis $-18^\circ$ Sonnenhöhe}\en{twilight: three more steps down to $-18^\circ$ solar altitude}}
+\TOline{terminator}{---}{\de{Tag-Nacht-Grenze als Linie (mit Wert: Stil)}\en{day–night line as a line (with a value: style)}}
+\TOline{sun}{---}{\de{Bildpunkt der Sonne zeigen (mit Wert: Stil)}\en{show the subsolar point (with a value: style)}}
+\TOline{name}{subsolar}{\de{Name des Wertes}\en{name of the value}}
+\TOline{\meta{Ti\emph{k}Z}}{map night}{\de{Füllung des Schattens}\en{fill of the shadow}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=equirectangular, width=8cm]
+  \mapOcean \mapLand
+  \mapNight[date=2026-06-21, time=06:00, twilight, sun, terminator]
+  \mapGrid \mapOutline
+\end{mapscene}
+\end{tkzexample}
+\de{Am 21.\,6.\,2026 um 6:00 Weltzeit steht die Sonne senkrecht über
+\mapValue{subsolar}.}
+\en{On 21 June 2026 at 6:00 UT the Sun is overhead at \mapValue{subsolar}.}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={10}{50}, radius=1.6cm]
+  \mapOcean \mapLand \mapGrid[step=30]
+  \mapNight[date=2026-12-21, time=15:00]
+  \mapCity[labels=false]{Berlin}
+\end{mapscene}\quad
+\begin{mapscene}[projection=orthographic, center={10}{50}, radius=1.6cm]
+  \mapOcean \mapLand \mapGrid[step=30]
+  \mapNight[date=2026-06-21, time=19:30]
+  \mapCity[labels=false]{Berlin}
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapPlates}
+\begin{NewMacroBox}{mapPlates}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Grenzen der Lithosphärenplatten: mittelozeanische Rücken
+(\texttt{map ridge}), Tiefseegräben (\texttt{map trench}) und
+Transformstörungen (\texttt{map transform}).}
+\en{Draws the boundaries of the lithospheric plates: mid-ocean ridges
+(\texttt{map ridge}), trenches (\texttt{map trench}) and transform faults
+(\texttt{map transform}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{ridge}{---}{\de{Zusatzstil der Rücken}\en{additional style of the ridges}}
+\TOline{trench}{---}{\de{Zusatzstil der Gräben}\en{additional style of the trenches}}
+\TOline{transform}{---}{\de{Zusatzstil der Transformstörungen}\en{additional style of the transform faults}}
+\TOline{\meta{Ti\emph{k}Z}}{---}{\de{Zusatzstil für alle drei}\en{additional style for all three}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, center={150}{0}, width=9cm]
+  \mapOcean \mapLand[fill=white]
+  \mapPlates[line width=0.8pt, trench={densely dashed}]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+% Sonnenstand (Teil von hhgym-geo-doc-body.tex)
+\hhgymMacroSection{mapSubsolarPath}
+\begin{NewMacroBox}{mapSubsolarPath}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet den Weg des Bildpunkts der Sonne. Vorgabe: übers Jahr, jeden Tag
+zur selben Weltzeit; es entsteht die Acht des Analemmas zwischen den
+Wendekreisen, deren Breite die Zeitgleichung zeigt. Mit \texttt{mode=day}
+wandert der Bildpunkt an einem Tag einmal um die Erde.}
+\en{Draws the path of the subsolar point. Default: over the year, every day at
+the same universal time; this gives the figure eight of the analemma between
+the tropics, whose width shows the equation of time. With \texttt{mode=day}
+the subsolar point travels once around the Earth in one day.}
+\begin{hhgymTable}
+\OptHead
+\TOline{date}{\de{heute}\en{today}}{\de{Jahr (bzw.\ Tag bei \texttt{mode=day})}\en{year (or day with \texttt{mode=day})}}
+\TOline{time}{12:00}{\de{Weltzeit}\en{universal time}}
+\TOline{mode}{year}{\de{\texttt{year} oder \texttt{day}}\en{\texttt{year} or \texttt{day}}}
+\TOline{days}{2}{\de{Schrittweite in Tagen}\en{step in days}}
+\TOline{marks}{---}{\de{den 21.\ jedes Monats markieren und beschriften}\en{mark and label the 21st of each month}}
+\TOline{label style}{map subsolar label}{\de{Stil der Monatsnamen}\en{style of the month names}}
+\TOline{\meta{Ti\emph{k}Z}}{map subsolar path}{\de{Linienstil}\en{line style}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=equirectangular, region={-15}{-28}{15}{28},
+                 width=5cm]
+  \mapOcean \mapLand \mapGrid[step=10, labels]
+  \mapTropics
+  \mapSubsolarPath[date=2026, marks]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=8cm]
+  \mapOcean \mapLand
+  \mapNight[date=2026-12-21, time=10:00, sun]
+  \mapSubsolarPath[mode=day, date=2026-12-21, dashed]
+  \mapSubsolarPath[mode=day, date=2026-06-21, dashed]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapSunPosition}
+\begin{NewMacroBox}{mapSunPosition}{\oarg{\de{Optionen}\en{options}}\marg{Name}\marg{\de{Ort}\en{place}}}
+\de{Berechnet Höhe und Azimut der Sonne an einem Ort zur angegebenen Weltzeit
+(Rechenkern \textsf{hhgym-base-astro}, wie in \textsf{hhgym-astro}). Nach der Karte
+liefert \cs{mapValue} die Werte \meta{Name}\texttt{-altitude},
+\texttt{-azimuth} (von Nord über Ost), \texttt{-declination},
+\texttt{-noon} (Mittagshöhe $90^\circ-|\varphi-\delta|$),
+\texttt{-latitude} und \texttt{-longitude}. Zeichnet nichts.}
+\en{Computes altitude and azimuth of the Sun at a place for the given
+universal time (core \textsf{hhgym-base-astro}, as in \textsf{hhgym-astro}). After
+the map, \cs{mapValue} gives the values \meta{name}\texttt{-altitude},
+\texttt{-azimuth} (from north via east), \texttt{-declination},
+\texttt{-noon} (noon altitude $90^\circ-|\varphi-\delta|$),
+\texttt{-latitude} and \texttt{-longitude}. Draws nothing.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{b}{\de{Name der Werte}\en{name of the values}}
+\TAline{\de{Ort}\en{place}}{Berlin}{\de{Ort}\en{place}}
+\midrule
+\OptHead
+\TOline{date}{\de{heute}\en{today}}{\de{Datum}\en{date}}
+\TOline{time}{12:00}{\de{Weltzeit}\en{universal time}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={13}{45}, radius=1.5cm]
+  \mapOcean \mapLand
+  \mapNight[date=2026-06-21, time=11:00]
+  \mapCity[labels=false]{Berlin}
+  \mapSunPosition[date=2026-06-21, time=11:00]{b}{Berlin}
+\end{mapscene}
+\quad\begin{tabular}[b]{@{}ll@{}}
+h & \mapValue{b-altitude}\\
+A & \mapValue{b-azimuth}\\
+$\delta$ & \mapValue{b-declination}\\
+$h_{\max}$ & \mapValue{b-noon}
+\end{tabular}
+\end{tkzexample}
+
+
+%======================================================================
+\section{\de{Messen}\en{Measuring}}
+\hhgymMacroSection{mapDistance}
+\begin{NewMacroBox}{mapDistance}{\oarg{\de{Optionen}\en{options}}\marg{Name}\marg{A}\marg{B}}
+\de{Berechnet die Entfernung längs des Großkreises (Erdradius 6371\,km) und den
+Anfangskurs. Nach der Karte liefert \cs{mapValue}\marg{Name} die Entfernung
+in km, \cs{mapValue}\texttt{\{}\meta{Name}\texttt{-deg\}} den Winkel und
+\cs{mapValue}\texttt{\{}\meta{Name}\texttt{-course\}} den Kurs (von Nord
+über Ost).}
+\en{Computes the distance along the great circle (Earth radius 6371\,km) and
+the initial course. After the map, \cs{mapValue}\marg{name} gives the
+distance in km, \cs{mapValue}\texttt{\{}\meta{name}\texttt{-deg\}} the angle
+and \cs{mapValue}\texttt{\{}\meta{name}\texttt{-course\}} the course (from
+north via east).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{d}{\de{Name des Wertes}\en{name of the value}}
+\TAline{A, B}{Berlin}{\de{Orte}\en{places}}
+\midrule
+\OptHead
+\TOline{digits}{0}{\de{Nachkommastellen der km-Angabe}\en{decimals of the km value}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, region={-130}{20}{20}{65},
+                 width=7cm]
+  \mapOcean \mapLand
+  \mapRoute{Berlin}{San Francisco}
+  \mapRhumbLine{Berlin}{San Francisco}
+  \mapDistance{g}{Berlin}{San Francisco}
+  \mapRhumbDistance{l}{Berlin}{San Francisco}
+  \mapCity{Berlin}\mapCity[pos=left]{San Francisco}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+\de{Ergebnis: Großkreis \mapValue{g}, Abflugkurs \mapValue{g-course};
+Loxodrome \mapValue{l}, fester Kurs \mapValue{l-course}.}
+\en{Result: great circle \mapValue{g}, initial course \mapValue{g-course};
+rhumb line \mapValue{l}, constant course \mapValue{l-course}.}
+
+\hhgymMacroSection{mapRhumbDistance}
+\begin{NewMacroBox}{mapRhumbDistance}{\oarg{\de{Optionen}\en{options}}\marg{Name}\marg{A}\marg{B}}
+\de{Wie \cs{mapDistance}, aber längs der Loxodrome (der Kurs ist dann fest).}
+\en{Like \cs{mapDistance}, but along the rhumb line (the course is then constant).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{l}{\de{Name des Wertes}\en{name of the value}}
+\TAline{A, B}{Berlin}{\de{Orte}\en{places}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, width=5cm, lat range={-60}{75}]
+  \mapOcean \mapLand
+  \mapRhumbLine{Lissabon}{Tokio}
+  \mapRhumbDistance{lt}{Lissabon}{Tokio}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+\de{Lissabon–Tokio längs der Loxodrome: \mapValue{lt} bei festem Kurs \mapValue{lt-course}.}
+\en{Lisbon–Tokyo along the rhumb line: \mapValue{lt} at the constant course \mapValue{lt-course}.}
+
+\hhgymMacroSection{mapValue}
+\begin{NewMacroBox}{mapValue}{\marg{Name}}
+\de{Schreibt einen berechneten Wert (formatiert, mit Einheit). Werte stehen
+nach dem Ende der Karte bereit, in der sie berechnet wurden.}
+\en{Writes a computed value (formatted, with unit). Values are available after
+the end of the map in which they were computed.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{g}{\de{Name aus \cs{mapDistance}, \cs{mapRhumbDistance}, \cs{mapNight}, \cs{mapMeasure}, \cs{mapTissotAt}, \cs{mapSunPosition}, \cs{mapZoneTime} …}\en{name from \cs{mapDistance}, \cs{mapRhumbDistance}, \cs{mapNight}, \cs{mapMeasure}, \cs{mapTissotAt}, \cs{mapSunPosition}, \cs{mapZoneTime} …}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\pgfmathparse{\mapRawValue{g}/900}
+Berlin--San Francisco, 900\,km/h:
+\pgfmathprintnumber[precision=1]{\pgfmathresult}\,h
+\end{tkzexample}
+
+\hhgymMacroSection{mapRawValue}
+\begin{NewMacroBox}{mapRawValue}{\marg{Name}}
+\de{Wie \cs{mapValue}, aber die bloße Zahl ohne Einheit (Punkt als
+Dezimaltrenner), z.\,B.\ für \cs{pgfmathparse}.}
+\en{Like \cs{mapValue}, but the bare number without unit (point as decimal
+separator), e.\,g.\ for \cs{pgfmathparse}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{g}{\de{Name des Wertes}\en{name of the value}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+km: \mapRawValue{g}; \ $^\circ$: \mapRawValue{g-course}
+\end{tkzexample}
+
+\hhgymMacroSection{mapMeasure}
+\begin{NewMacroBox}{mapMeasure}{\oarg{\de{Optionen}\en{options}}\marg{Name}\marg{A}\marg{B}}
+\de{Berechnet wie \cs{mapDistance} eine Entfernung, aber ohne Karte, irgendwo im
+Text.}
+\en{Computes a distance like \cs{mapDistance}, but without a map, anywhere in
+the text.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{bt}{\de{Name des Wertes}\en{name of the value}}
+\TAline{A, B}{Berlin}{\de{Orte}\en{places}}
+\midrule
+\OptHead
+\TOline{digits}{0}{\de{Nachkommastellen}\en{decimals}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\mapMeasure{bt}{Berlin}{Tokio}\mapMeasure{bk}{Berlin}{Kapstadt}
+Berlin--Tokyo: \mapValue{bt}, Berlin--Cape Town: \mapValue{bk}.
+\end{tkzexample}
+
+\hhgymMacroSection{mapScalebar}
+\begin{NewMacroBox}{mapScalebar}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet eine Maßstabsleiste. Der Maßstab gilt in Ost-West-Richtung in der
+Mitte der Karte bzw.\ des Ausschnitts (bei großen Gebieten ändert er sich
+über die Karte).}
+\en{Draws a scale bar. The scale holds in east–west direction in the middle of
+the map or region (for large areas it varies across the map).}
+\begin{hhgymTable}
+\OptHead
+\TOline{length}{\de{rund}\en{round}}{\de{Länge in km (Vorgabe: eine runde Zahl, etwa ein Viertel der Kartenbreite)}\en{length in km (default: a round number, about a quarter of the map width)}}
+\TOline{segments}{4}{\de{Zahl der Abschnitte}\en{number of segments}}
+\TOline{at}{\de{links unten}\en{lower left}}{\de{Ti\emph{k}Z-Punkt für das linke Ende}\en{Ti\emph{k}Z point for the left end}}
+\TOline{label style}{map scalebar label}{\de{Stil der Zahlen}\en{style of the numbers}}
+\TOline{\meta{Ti\emph{k}Z}}{map scalebar}{\de{Stil der Leiste}\en{style of the bar}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={5}{54}{16}{58.5}, projection=lambert conic,
+                 width=6cm, resolution=medium]
+  \mapOcean \mapLand \mapBorders \mapCoast
+  \mapCity{Kopenhagen}
+  \mapScalebar
+  \mapScalebar[length=100, segments=2, at={(0.5,0.8)}]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Eigene Zeichnungen}\en{Own drawings}}
+\hhgymMacroSection{mapTikz}
+\begin{NewMacroBox}{mapTikz}{\marg{Ti\emph{k}Z-Code}}
+\de{Fügt Ti\emph{k}Z-Code an dieser Stelle der Schichtenfolge ein. Darin stehen
+die Koordinaten \texttt{(map-}\meta{Name}\texttt{)} aus \cs{mapPoint},
+\cs{mapCoordinate} und \cs{mapCity} zur Verfügung. Code, der nach der Karte
+in derselben \texttt{tikzpicture} steht, kann sie ebenfalls benutzen.}
+\en{Inserts Ti\emph{k}Z code at this point of the sequence of layers. The
+coordinates \texttt{(map-}\meta{name}\texttt{)} from \cs{mapPoint},
+\cs{mapCoordinate} and \cs{mapCity} can be used in it. Code after the map in
+the same \texttt{tikzpicture} can use them as well.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Ti\emph{k}Z-Code}{\textbackslash draw …;}{\de{beliebiger Code}\en{any code}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{mapscene}[projection=orthographic, center={0}{30}, radius=1.6cm]
+  \mapOcean \mapLand
+  \mapCoordinate{A}{Accra}
+  \mapCoordinate{L}{London}
+  \mapTikz{\draw[->, thick, red] (map-A) to[bend left] (map-L);}
+\end{mapscene}
+\draw[gray] (map-L) -- (2.6,1.4) node[right] {London};
+\end{tikzpicture}
+\end{tkzexample}
+
+% Kartennetzentwuerfe erklaert (Teil von hhgym-geo-doc-body.tex)
+%======================================================================
+\section{\de{Kartennetzentwürfe erklärt}\en{Map projections explained}}\label{sec:entwuerfe}
+\subsection{\de{Mathematischer Hintergrund}\en{Mathematical background}}
+\de{Ein Kartennetzentwurf bildet die Kugel (Länge $\lambda$, Breite
+$\varphi$, Radius~1) auf die Ebene ab: $(\lambda,\varphi)\mapsto(x,y)$.
+Keine solche Abbildung ist zugleich längen-, flächen- und winkeltreu (Gauß,
+Theorema egregium); jeder Entwurf verzerrt. Wie stark, sagt die
+\textbf{Tissotsche Indikatrix}: ein unendlich kleiner Kreis um einen Punkt
+wird zu einer Ellipse mit den Halbachsen $a\ge b$. Mit den Maßstäben längs
+des Meridians und längs des Breitenkreises}
+\en{A map projection maps the sphere (longitude $\lambda$, latitude
+$\varphi$, radius~1) to the plane: $(\lambda,\varphi)\mapsto(x,y)$. No such
+map preserves lengths, areas and angles at the same time (Gauss, Theorema
+egregium); every projection distorts. How much is told by \textbf{Tissot's
+indicatrix}: an infinitesimal circle around a point becomes an ellipse with
+semi-axes $a\ge b$. With the scale factors along the meridian and along the
+parallel}
+\[
+h=\sqrt{x_\varphi^2+y_\varphi^2},\qquad
+k=\frac{\sqrt{x_\lambda^2+y_\lambda^2}}{\cos\varphi},\qquad
+s=\frac{|x_\lambda y_\varphi-x_\varphi y_\lambda|}{\cos\varphi}=a\,b
+\]
+\de{gilt $a+b=\sqrt{h^2+k^2+2s}$ und $a-b=\sqrt{h^2+k^2-2s}$. Daraus folgen
+der \textbf{Flächenmaßstab} $s=ab$ und die \textbf{größte Winkelverzerrung}
+$2\omega$ mit $\sin\omega=\frac{a-b}{a+b}$. Damit lassen sich die Entwürfe
+einteilen:}
+\en{holds $a+b=\sqrt{h^2+k^2+2s}$ and $a-b=\sqrt{h^2+k^2-2s}$. This gives
+the \textbf{area scale} $s=ab$ and the \textbf{maximum angular distortion}
+$2\omega$ with $\sin\omega=\frac{a-b}{a+b}$. The projections can then be
+classified:}
+\begin{itemize}
+\item \de{\textbf{winkeltreu} (konform): $a=b$ überall, Kreise bleiben
+  Kreise (Mercator, stereographisch, Lambertsche Kegelprojektion);}
+  \en{\textbf{conformal}: $a=b$ everywhere, circles stay circles (Mercator,
+  stereographic, Lambert conformal conic);}
+\item \de{\textbf{flächentreu} (äquivalent): $ab=1$ überall (Lambert, Gall-Peters,
+  Mollweide, Sinusoidal, Equal Earth, Albers, Lambertsche Azimutalprojektion);}
+  \en{\textbf{equal-area}: $ab=1$ everywhere (Lambert, Gall-Peters,
+  Mollweide, sinusoidal, Equal Earth, Albers, Lambert azimuthal);}
+\item \de{\textbf{abstandstreu}: $h=1$ oder $k=1$ längs einer Schar von Linien
+  (Plattkarte, abstandstreue Kegel- und Azimutalprojektion);}
+  \en{\textbf{equidistant}: $h=1$ or $k=1$ along a family of lines (plate
+  carrée, equidistant conic and azimuthal);}
+\item \de{\textbf{vermittelnd}: weder winkel- noch flächentreu, aber beides
+  in Maßen (Miller, Robinson, Winkel-Tripel).}
+  \en{\textbf{compromise}: neither conformal nor equal-area, but both in
+  moderation (Miller, Robinson, Winkel tripel).}
+\end{itemize}
+\de{Nach der Abbildungsfläche unterscheidet man \textbf{Zylinder-},
+\textbf{Kegel-} und \textbf{Azimutalentwürfe} (Ebene). Echte
+Zylinderentwürfe haben gerade, gleichabständige Meridiane; unechte
+(pseudozylindrische) haben gerade Breitenkreise, aber gekrümmte Meridiane.
+Nur wenige Entwürfe sind \emph{perspektivisch}, also eine echte Projektion
+mit Strahlen aus einem Punkt (gnomonisch, stereographisch, orthographisch,
+Zentralzylinder); die übrigen sind nur nach dem Muster der Fläche gebaut.
+Die Skizzen von \cs{mapProjectionSketch} zeigen echte Strahlen nur bei
+perspektivischen Entwürfen, sonst Zuordnungspfeile.}
+\en{By the developable surface one distinguishes \textbf{cylindrical},
+\textbf{conic} and \textbf{azimuthal} projections (plane). True cylindrical
+projections have straight, equally spaced meridians; pseudocylindrical ones
+have straight parallels but curved meridians. Only a few projections are
+\emph{perspective}, i.\,e.\ a true projection with rays from one point
+(gnomonic, stereographic, orthographic, central cylindrical); the others are
+only built after the pattern of the surface. The sketches of
+\cs{mapProjectionSketch} show real rays only for perspective projections,
+otherwise assignment arrows.}
+
+\de{\textsf{hhgym-geo} rechnet $h$, $k$, $a$, $b$, $s$ und $\omega$ für jeden
+Entwurf numerisch (zentrale Differenzen); die mittleren Verzerrungen über
+die ganze Erde sind mit $\cos\varphi$ gewichtete Mittel auf einem
+$5^\circ$-Raster: $\bar\omega$ in Grad und $\Delta A$ als mittlere
+Abweichung des Flächenmaßstabs vom Mittelwert in Prozent.}
+\en{\textsf{hhgym-geo} computes $h$, $k$, $a$, $b$, $s$ and $\omega$ for every
+projection numerically (central differences); the mean distortions over the
+whole Earth are means weighted with $\cos\varphi$ on a $5^\circ$ grid:
+$\bar\omega$ in degrees and $\Delta A$ as the mean deviation of the area
+scale from its mean, in per cent.}
+
+\subsection{\de{Befehle}\en{Commands}}
+\hhgymMacroSection{mapProjectionSketch}
+\begin{NewMacroBox}{mapProjectionSketch}{\oarg{\de{Optionen}\en{options}}\marg{\de{Entwurf}\en{projection}}}
+\de{Zeichnet die Konstruktion eines Entwurfs in einer räumlichen Skizze:
+Erdkugel mit Gradnetz, Abbildungsfläche (Zylinder, Kegel, Ebene oder
+Ikosaeder), die Berührlinien bzw.\ Schnittkreise (rot), Projektionsstrahlen
+bzw.\ Zuordnungspfeile und das Bild des Gradnetzes auf der Fläche. Bei
+unecht zylindrischen und abgeleiteten Entwürfen steht neben der Kugel ein
+kleines Bild des Netzes. Steht außerhalb einer Karte; öffnet selbst eine
+\texttt{tikzpicture}, wenn nötig.}
+\en{Draws the construction of a projection in a three-dimensional sketch:
+globe with graticule, developable surface (cylinder, cone, plane or
+icosahedron), the lines of contact or secant circles (red), projection rays
+or assignment arrows and the image of the graticule on the surface. For
+pseudocylindrical and derived projections a small picture of the net stands
+next to the globe. Used outside a map; opens a \texttt{tikzpicture} itself if
+needed.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Entwurf}\en{projection}}{mercator}{\de{Name wie bei \texttt{projection=}}\en{name as for \texttt{projection=}}}
+\midrule
+\OptHead
+\TOline{radius}{2cm}{\de{Kugelradius}\en{radius of the globe}}
+\TOline{view=\{az\}\{el\}}{\{-55\}\{15\}}{\de{Blickrichtung (Ebene: Höhe 30, Ikosaeder: 20)}\en{view direction (plane: elevation 30, icosahedron: 20)}}
+\TOline{ray lon}{\de{Blick+40}\en{view+40}}{\de{Länge, an der die Strahlen gezeichnet werden}\en{longitude at which the rays are drawn}}
+\TOline{lats}{\de{je nach Entwurf}\en{depends}}{\de{Breiten der Strahlen, z.\,B.\ \texttt{\{0,30,60\}}}\en{latitudes of the rays, e.\,g.\ \texttt{\{0,30,60\}}}}
+\TOline{parallels=\{$\varphi_1$\}\{$\varphi_2$\}}{\de{je nach Entwurf}\en{depends}}{\de{Schnittkreise bei Kegel und Zylinder}\en{secant circles for cone and cylinder}}
+\TOline{\meta{Ti\emph{k}Z}}{map sketch}{\de{Stil der ganzen Skizze; Einzelteile über die Stile \texttt{map sketch …}}\en{style of the whole sketch; parts via the styles \texttt{map sketch …}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\mapProjectionSketch[radius=1.4cm]{mercator}\quad
+\mapProjectionSketch[radius=1.4cm]{lambert conic}\quad
+\mapProjectionSketch[radius=1.4cm]{stereographic}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\mapProjectionSketch[radius=1.4cm, view={-30}{25}, lats={75,50,30}]{gnomonic}\quad
+\mapProjectionSketch[radius=1.2cm]{dymaxion}
+\end{tkzexample}
+
+\hhgymMacroSection{mapProjectionInfo}
+\begin{NewMacroBox}{mapProjectionInfo}{\marg{\de{Entwurf}\en{projection}}\marg{\de{Feld}\en{field}}}
+\de{Schreibt eine Angabe zum Entwurf in der eingestellten Sprache.}
+\en{Writes a piece of information about the projection in the current language.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Entwurf}\en{projection}}{mollweide}{\de{Name}\en{name}}
+\TAline{\de{Feld}\en{field}}{name}{\texttt{name}, \texttt{class}, \texttt{property}, \texttt{inventor}, \texttt{year}, \texttt{surface}, \texttt{note}, \texttt{x}, \texttt{y}, \texttt{aux}, \texttt{formula}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\mapProjectionInfo{mollweide}{name}: \mapProjectionInfo{mollweide}{class},
+\mapProjectionInfo{mollweide}{property}
+(\mapProjectionInfo{mollweide}{inventor}, \mapProjectionInfo{mollweide}{year})
+\end{tkzexample}
+
+\hhgymMacroSection{mapProjectionFormula}
+\begin{NewMacroBox}{mapProjectionFormula}{\marg{\de{Entwurf}\en{projection}}}
+\de{Setzt die Abbildungsgleichungen des Entwurfs als abgesetzte Formel
+($\lambda$ ist die Länge relativ zum Mittelmeridian).}
+\en{Typesets the equations of the projection as a displayed formula
+($\lambda$ is the longitude relative to the central meridian).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Entwurf}\en{projection}}{mercator}{\de{Name}\en{name}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{minipage}{9cm}
+\mapProjectionFormula{mercator}
+\mapProjectionFormula{albers}
+\end{minipage}
+\end{tkzexample}
+
+\hhgymMacroSection{mapProjectionDistortion}
+\begin{NewMacroBox}{mapProjectionDistortion}{\marg{\de{Entwurf}\en{projection}}\marg{\de{Maß}\en{measure}}}
+\de{Mittlere Verzerrung des Entwurfs über die ganze Erde (siehe oben):
+\texttt{angle} liefert $\bar\omega$ in Grad, \texttt{area} die mittlere
+Flächenabweichung $\Delta A$ in Prozent.}
+\en{Mean distortion of the projection over the whole Earth (see above):
+\texttt{angle} gives $\bar\omega$ in degrees, \texttt{area} the mean area
+deviation $\Delta A$ in per cent.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Entwurf}\en{projection}}{robinson}{\de{Name}\en{name}}
+\TAline{\de{Maß}\en{measure}}{angle}{\texttt{angle} \de{oder}\en{or} \texttt{area}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tabular}{lrr}
+ & $\bar\omega$ & $\Delta A$\\
+Mercator & \mapProjectionDistortion{mercator}{angle}
+         & \mapProjectionDistortion{mercator}{area}\\
+Robinson & \mapProjectionDistortion{robinson}{angle}
+         & \mapProjectionDistortion{robinson}{area}\\
+Equal Earth & \mapProjectionDistortion{equal earth}{angle}
+            & \mapProjectionDistortion{equal earth}{area}
+\end{tabular}
+\end{tkzexample}
+
+\hhgymMacroSection{mapProjectionTable}
+\begin{NewMacroBox}{mapProjectionTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Setzt eine Tabelle der Entwürfe mit Schlüssel, Name, Art, Eigenschaft
+und Urheber (siehe Abschnitt~\ref{tab:proj}).}
+\en{Typesets a table of the projections with key, name, class, property and
+author (see section~\ref{tab:proj}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{list}{\de{alle}\en{all}}{\de{nur diese Entwürfe, z.\,B.\ \texttt{\{mercator, robinson\}}}\en{only these projections, e.\,g.\ \texttt{\{mercator, robinson\}}}}
+\TOline{distortion}{---}{\de{zusätzlich die mittleren Verzerrungen $\bar\omega$ und $\Delta A$}\en{additionally the mean distortions $\bar\omega$ and $\Delta A$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{minipage}{\linewidth}
+\mapProjectionTable[distortion, list={equirectangular, mercator, lambert,
+  miller, mollweide, robinson, winkel tripel, equal earth, goode}]
+\end{minipage}
+\end{tkzexample}
+
+\hhgymMacroSection{mapProjectionCard}
+\begin{NewMacroBox}{mapProjectionCard}{\oarg{\de{Optionen der Skizze}\en{sketch options}}\marg{\de{Entwurf}\en{projection}}}
+\de{Ein Steckbrief des Entwurfs über die ganze Textbreite: links die
+Konstruktionsskizze, rechts die Weltkarte mit Tissotschen Ellipsen, darunter
+Name, Art, Eigenschaft, Urheber, eine Bemerkung und die Formeln.}
+\en{A fact sheet of the projection over the full text width: left the
+construction sketch, right the world map with Tissot ellipses, below name,
+class, property, author, a remark and the formulas.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Entwurf}\en{projection}}{mercator}{\de{Name}\en{name}}
+\midrule
+\OptHead
+\TOline{\meta{\de{Skizze}\en{sketch}}}{---}{\de{gehen an \cs{mapProjectionSketch}}\en{passed to \cs{mapProjectionSketch}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{minipage}{\linewidth}
+\mapProjectionCard{mollweide}
+\end{minipage}
+\end{tkzexample}
+
+\hhgymMacroSection{mapTissotAt}
+\begin{NewMacroBox}{mapTissotAt}{\oarg{\de{Optionen}\en{options}}\marg{Name}\marg{\de{Ort}\en{place}}}
+\de{Berechnet in einer Karte die Tissotsche Indikatrix an einem Ort. Danach
+liefert \cs{mapValue} die Werte \meta{Name}\texttt{-h}, \texttt{-k},
+\texttt{-a}, \texttt{-b}, \texttt{-s} (Flächenmaßstab) und \texttt{-omega}
+(größte Winkelverzerrung $2\omega$). Die Maßstäbe beziehen sich auf den
+Maßstab~1 des Entwurfs (am Äquator bzw.\ im Mittelpunkt). Zeichnet nichts.}
+\en{Computes Tissot's indicatrix at a place inside a map. Afterwards
+\cs{mapValue} gives the values \meta{name}\texttt{-h}, \texttt{-k},
+\texttt{-a}, \texttt{-b}, \texttt{-s} (area scale) and \texttt{-omega}
+(maximum angular distortion $2\omega$). The scales refer to the scale~1 of
+the projection (at the equator or the centre). Draws nothing.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{t}{\de{Name der Werte}\en{name of the values}}
+\TAline{\de{Ort}\en{place}}{Berlin}{\de{Ort}\en{place}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, width=3cm]
+  \mapOcean \mapLand \mapTissot[step=30]
+  \mapTissotAt{m}{Berlin}
+\end{mapscene}
+\begin{mapscene}[projection=robinson, width=4cm]
+  \mapOcean \mapLand \mapTissot[step=30]
+  \mapTissotAt{r}{Berlin}
+\end{mapscene}
+\quad\begin{tabular}[b]{@{}lll@{}}
+ & Mercator & Robinson\\
+$h$ & \mapValue{m-h} & \mapValue{r-h}\\
+$k$ & \mapValue{m-k} & \mapValue{r-k}\\
+$s=ab$ & \mapValue{m-s} & \mapValue{r-s}\\
+$2\omega$ & \mapValue{m-omega} & \mapValue{r-omega}
+\end{tabular}
+\end{tkzexample}
+
+\hhgymMacroSection{mapDistortion}
+\begin{NewMacroBox}{mapDistortion}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Karte nach der Verzerrung: Flächenmaßstab $s$ (Blau: zu klein,
+Weiß: richtig, Rot: zu groß) oder größte Winkelverzerrung $2\omega$ (Gelb bis
+Rot). Die Farbstufen stehen danach für \cs{mapLegend} bereit.}
+\en{Colours the map by its distortion: area scale $s$ (blue: too small,
+white: true, red: too large) or maximum angular distortion $2\omega$ (yellow
+to red). The colour classes are then available for \cs{mapLegend}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{measure}{angle}{\texttt{angle} \de{oder}\en{or} \texttt{area}}
+\TOline{cell step}{5}{\de{Rasterweite in Grad}\en{grid spacing in degrees}}
+\TOline{breaks}{\de{je nach Maß}\en{depends}}{\de{Klassengrenzen}\en{class limits}}
+\TOline{colors}{\de{je nach Maß}\en{depends}}{\de{eigene Farben, z.\,B.\ \texttt{\{white, red\}}}\en{own colours, e.\,g.\ \texttt{\{white, red\}}}}
+\TOline{normalize}{true}{\de{Flächenmaßstab auf seinen Mittelwert beziehen}\en{relate the area scale to its mean}}
+\TOline{\meta{Ti\emph{k}Z}}{map distortion}{\de{Zusatzstil der Zellen}\en{additional style of the cells}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, width=4.5cm, lat range={-80}{80}]
+  \mapDistortion[measure=area] \mapCoast \mapOutline \mapLegend
+\end{mapscene}
+\begin{mapscene}[projection=mollweide, width=5.5cm]
+  \mapDistortion[measure=angle] \mapCoast \mapOutline
+  \mapLegend[position=south east]
+\end{mapscene}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Steckbriefe der Entwürfe}\en{Fact sheets of the projections}}
+\de{Für jeden Entwurf der folgenden Übersicht: Konstruktion, Weltkarte mit
+Tissotschen Ellipsen ($30^\circ$-Raster), Eigenschaften und Formeln. Rote
+Linien in den Skizzen sind längentreue Berühr- oder Schnittlinien.}
+\en{For each projection of the following overview: construction, world map
+with Tissot ellipses ($30^\circ$ grid), properties and formulas. Red lines in
+the sketches are true-length lines of contact or secant lines.}
+
+\subsubsection{\de{Zylinderentwürfe}\en{Cylindrical projections}}
+\foreach \p in {equirectangular, mercator, miller, lambert, gall peters,
+  central cylindrical}{\mapProjectionCard{\p}\bigskip}
+
+\subsubsection{\de{Kegelentwürfe}\en{Conic projections}}
+\foreach \p in {lambert conic, albers, equidistant conic}{\mapProjectionCard{\p}\bigskip}
+
+\subsubsection{\de{Azimutalentwürfe}\en{Azimuthal projections}}
+\foreach \p in {gnomonic, stereographic, orthographic, azimuthal equidistant,
+  lambert azimuthal}{\mapProjectionCard{\p}\bigskip}
+
+\subsubsection{\de{Unecht zylindrische Entwürfe}\en{Pseudocylindrical projections}}
+\foreach \p in {sinusoidal, mollweide, robinson, eckert iv, equal earth}{\mapProjectionCard{\p}\bigskip}
+
+\subsubsection{\de{Abgeleitete und besondere Entwürfe}\en{Derived and special projections}}
+\foreach \p in {winkel tripel, hammer, aitoff, bonne}{\mapProjectionCard{\p}\bigskip}
+
+\de{\textbf{Unterbrochene Entwürfe.} Goodes Homolosine-Entwurf setzt den
+Sinusoidal-Entwurf (bis $\pm40^\circ44'$) und den Mollweide-Entwurf
+(darüber) flächentreu zusammen und unterbricht die Karte in den Ozeanen;
+jeder Lappen hat seinen eigenen Mittelmeridian. Ebenso gibt es den
+unterbrochenen Mollweide- und Sinusoidal-Entwurf. Flächen, Linien und
+Gradnetz werden an den Schnitten richtig getrennt.}
+\en{\textbf{Interrupted projections.} Goode's homolosine projection joins the
+sinusoidal projection (up to $\pm40^\circ44'$) and the Mollweide projection
+(above) to an equal-area map and interrupts it in the oceans; each lobe has
+its own central meridian. The interrupted Mollweide and sinusoidal
+projections work the same way. Areas, lines and graticule are split
+correctly at the cuts.}
+
+\mapProjectionCard{goode}\bigskip
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=interrupted mollweide, width=4.5cm]
+  \mapOcean \mapLand \mapGrid[step=30] \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=interrupted sinusoidal, width=4.5cm]
+  \mapOcean \mapLand \mapGrid[step=30] \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\de{\textbf{Dymaxion.} Buckminster Fullers Karte faltet ein Ikosaeder auf,
+das so liegt, dass fast alle Kanten im Meer verlaufen. \textsf{hhgym-geo}
+projiziert jedes der 20 Dreiecke gnomonisch (aus dem Kugelmittelpunkt) auf
+seine Ikosaederfläche und legt die Dreiecke zu einem Netz aus; Fuller selbst
+benutzte je Dreieck eine etwas flächentreuere Abbildung. Die Skizze zeigt das
+Ikosaeder um die Kugel.}
+\en{\textbf{Dymaxion.} Buckminster Fuller's map unfolds an icosahedron placed
+so that nearly all edges run through the sea. \textsf{hhgym-geo} projects each
+of the 20 triangles gnomonically (from the centre of the sphere) onto its
+icosahedron face and lays the triangles out as a net; Fuller himself used a
+slightly more equal-area mapping per triangle. The sketch shows the
+icosahedron around the globe.}
+
+\mapProjectionCard{dymaxion}\bigskip
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=dymaxion, width=9cm]
+  \mapOcean
+  \mapCountry[political]{all}
+  \mapCoast[line width=0.2pt]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+% Themenkarten (Teil von hhgym-geo-doc-body.tex)
+%======================================================================
+\section{\de{Themenkarten}\en{Thematic maps}}\label{sec:thema}
+\de{Themenkarten zeigen Daten auf der Karte: als Flächenfarbe
+(Choroplethenkarte), als Diagramm an einem Ort oder als Kreis, dessen
+Fläche zum Wert proportional ist. Für alle Länder liegen Einwohnerzahl,
+Bruttoinlandsprodukt, Fläche sowie Einkommens- und Entwicklungsgruppe bei
+(Natural Earth, Stand der Quelle etwa 2019); eigene Daten werden als Liste
+\texttt{\meta{Land}=\meta{Wert}} oder aus einer CSV-Datei gelesen.}
+\en{Thematic maps show data on the map: as the colour of areas (choropleth
+map), as a chart at a place or as a circle whose area is proportional to the
+value. Population, gross domestic product, area as well as income and
+economy group are included for all countries (Natural Earth, data as of about
+2019); own data are read as a list \texttt{\meta{country}=\meta{value}} or
+from a CSV file.}
+
+\hhgymMacroSection{mapChoropleth}
+\begin{NewMacroBox}{mapChoropleth}{\oarg{\de{Optionen}\en{options}}\marg{\de{Daten}\en{data}}}
+\de{Färbt Länder oder Verwaltungsgebiete nach einem Wert. Die Werte werden
+in Klassen eingeteilt; jede Klasse bekommt eine Farbe aus der Palette. Die
+Klassen stehen danach für \cs{mapLegend} bereit.}
+\en{Colours countries or administrative areas by a value. The values are
+divided into classes; each class gets a colour from the palette. The classes
+are then available for \cs{mapLegend}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Daten}\en{data}}{population}{\de{Stichwort \texttt{population}, \texttt{density}, \texttt{gdp}, \texttt{gdp per capita}, \texttt{area}, \texttt{income}, \texttt{economy}; oder eine Liste \texttt{DEU=83, FRA=68, …} (Länder über Namen oder ISO-Code, Gebiete über Name oder Kürzel); leer bei \texttt{file}}\en{keyword \texttt{population}, \texttt{density}, \texttt{gdp}, \texttt{gdp per capita}, \texttt{area}, \texttt{income}, \texttt{economy}; or a list \texttt{DEU=83, FRA=68, …} (countries by name or ISO code, areas by name or code); empty with \texttt{file}}}
+\midrule
+\OptHead
+\TOline{file}{---}{\de{CSV-Datei mit Zeilen \meta{Name}\texttt{,}\meta{Wert} (oder \texttt{;})}\en{CSV file with lines \meta{name}\texttt{,}\meta{value} (or \texttt{;})}}
+\TOline{level}{countries}{\texttt{countries} \de{oder}\en{or} \texttt{states}}
+\TOline{country}{---}{\de{bei \texttt{states}: nur diese Länder}\en{with \texttt{states}: only these countries}}
+\TOline{only}{---}{\de{nur diese Länder bzw.\ Kontinente}\en{only these countries or continents}}
+\TOline{classes}{5}{\de{Zahl der Klassen}\en{number of classes}}
+\TOline{method}{quantile}{\de{\texttt{quantile} (gleich viele je Klasse), \texttt{equal} (gleich breit), \texttt{log} (logarithmisch), \texttt{jenks} (natürliche Brüche)}\en{\texttt{quantile} (equal counts), \texttt{equal} (equal width), \texttt{log} (logarithmic), \texttt{jenks} (natural breaks)}}
+\TOline{breaks}{---}{\de{eigene Klassengrenzen, z.\,B.\ \texttt{\{10,50,100\}}}\en{own class limits, e.\,g.\ \texttt{\{10,50,100\}}}}
+\TOline{exact}{---}{\de{Grenzen nicht auf zwei Ziffern runden}\en{do not round limits to two digits}}
+\TOline{palette}{blues}{\texttt{blues}, \texttt{greens}, \texttt{reds}, \texttt{oranges}, \texttt{purples}, \texttt{greys}, \texttt{ylorrd}, \texttt{ylgnbu}, \texttt{viridis}, \texttt{rdbu}, \texttt{brbg}, \texttt{rdylgn}, \texttt{hhgym}}
+\TOline{colors}{---}{\de{eigene Farben, z.\,B.\ \texttt{\{white, red!50, red\}}}\en{own colours, e.\,g.\ \texttt{\{white, red!50, red\}}}}
+\TOline{reverse}{---}{\de{Palette umkehren}\en{reverse the palette}}
+\TOline{categories}{---}{\de{Werte als Kategorien (eine Farbe je Wert)}\en{values as categories (one colour per value)}}
+\TOline{missing}{map no data}{\de{Stil der Länder ohne Wert}\en{style of countries without value}}
+\TOline{no missing}{---}{\de{Länder ohne Wert nicht zeichnen}\en{do not draw countries without value}}
+\TOline{no legend missing}{---}{\de{„keine Daten“ nicht in die Legende}\en{no “no data” entry in the legend}}
+\TOline{outline}{---}{\de{Grenzen ziehen; mit Wert: Stil dafür}\en{draw borders; with a value: their style}}
+\TOline{labels}{---}{\de{Namen schreiben}\en{write names}}
+\TOline{title}{\de{je nach Daten}\en{depends}}{\de{Titel der Legende}\en{title of the legend}}
+\TOline{\meta{Ti\emph{k}Z}}{map choropleth}{\de{Zusatzstil der Flächen}\en{additional style of the areas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=equal earth, width=10cm]
+  \mapOcean[fill=white]
+  \mapChoropleth[palette=ylorrd, method=log, classes=6]{density}
+  \mapOutline
+  \mapLegend[position=south west]
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=10cm]
+  \mapOcean[fill=white]
+  \mapChoropleth{income}
+  \mapOutline
+  \mapLegend[position=south west]
+\end{mapscene}
+\end{tkzexample}
+
+\de{Eigene Werte für Verwaltungsgebiete, hier die Einwohner der Bundesländer
+in Millionen:}
+\en{Own values for administrative areas, here the population of the German
+Länder in millions:}
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={5.5}{47}{15.5}{55.2},
+                 width=5.5cm]
+  \mapOcean
+  \mapChoropleth[level=states, country=DEU, palette=greens, classes=4,
+    title={Mio.}]{BW=11.1, BY=13.2, BE=3.9, BB=2.6, HB=0.7, HH=1.9,
+    HE=6.4, MV=1.6, NI=8.1, NW=18.1, RP=4.2, SL=1, SN=4.1, ST=2.2,
+    SH=3, TH=2.1}
+  \mapOutline
+  \mapLegend[position=north west]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapLegend}
+\begin{NewMacroBox}{mapLegend}{\oarg{\de{Optionen}\en{options}}}
+\de{Setzt eine Legende in eine Ecke der Karte. Sie enthält die Einträge des
+letzten Befehls, der eine Legende vorbereitet (\cs{mapChoropleth},
+\cs{mapSymbols}, \cs{mapDistortion}, \cs{mapRelief}, \cs{mapClimateZones},
+\cs{mapCurrents}, \cs{mapWinds} …), und eigene Einträge.}
+\en{Puts a legend into a corner of the map. It contains the entries of the
+last command that prepares a legend (\cs{mapChoropleth}, \cs{mapSymbols},
+\cs{mapDistortion}, \cs{mapRelief}, \cs{mapClimateZones}, \cs{mapCurrents},
+\cs{mapWinds} …) and own entries.}
+\begin{hhgymTable}
+\OptHead
+\TOline{position}{south west}{\texttt{south west}, \texttt{south east}, \texttt{north west}, \texttt{north east}}
+\TOline{at}{---}{\de{eigener Ti\emph{k}Z-Punkt (dann mit \texttt{position} als Anker)}\en{own Ti\emph{k}Z point (then with \texttt{position} as anchor)}}
+\TOline{columns}{1}{\de{Spalten}\en{columns}}
+\TOline{title}{\de{vom Befehl}\en{from the command}}{\de{Titel}\en{title}}
+\TOline{entries}{---}{\de{eigene Einträge \meta{Farbe/Stil}\texttt{/}\meta{Text}, mit \texttt{line:}, \texttt{arrow:}, \texttt{dot:} oder \texttt{box:} davor für die Art des Zeichens}\en{own entries \meta{colour/style}\texttt{/}\meta{text}, preceded by \texttt{line:}, \texttt{arrow:}, \texttt{dot:} or \texttt{box:} for the kind of symbol}}
+\TOline{no auto}{---}{\de{nur die eigenen Einträge}\en{only the own entries}}
+\TOline{\meta{Ti\emph{k}Z}}{map legend}{\de{Stil des Kastens}\en{style of the box}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Die Texte setzen \cs{mapLegendTitle}\marg{Titel} und
+\cs{mapLegendText}\marg{Text}; beide können mit \cs{renewcommand} geändert
+werden.}
+\en{The texts are set by \cs{mapLegendTitle}\marg{title} and
+\cs{mapLegendText}\marg{text}; both can be changed with \cs{renewcommand}.}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, region={-12}{35}{32}{60}, width=6cm]
+  \mapOcean \mapLand \mapBorders
+  \mapCountry[fill=orange!60]{DEU, FRA, ITA, NLD, BEL, LUX}
+  \mapRoute[red, thick]{Berlin}{Lissabon}
+  \mapCity[labels=false]{Berlin, Lissabon}
+  \mapOutline
+  \mapLegend[position=north west, title={EU 1957}, columns=1,
+    entries={orange!60/founding members, line:{red, thick}/route,
+             dot:black/city}]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapPie}
+\begin{NewMacroBox}{mapPie}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ort}\en{place}}\marg{\de{Werte}\en{values}}}
+\de{Setzt ein Kreisdiagramm an einen Ort.}
+\en{Puts a pie chart at a place.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ort}\en{place}}{Berlin}{\de{Ort}\en{place}}
+\TAline{\de{Werte}\en{values}}{30,50,20}{\de{Anteile (beliebige positive Zahlen)}\en{shares (any positive numbers)}}
+\midrule
+\OptHead
+\TOline{radius}{0.3cm}{\de{Radius}\en{radius}}
+\TOline{scale}{---}{\de{Radius $=$ \texttt{scale}$\cdot\sqrt{\text{Summe}}$ (Fläche proportional zur Summe)}\en{radius $=$ \texttt{scale}$\cdot\sqrt{\text{sum}}$ (area proportional to the sum)}}
+\TOline{palette, colors}{\de{Okabe-Ito}\en{Okabe-Ito}}{\de{Farben der Stücke}\en{colours of the slices}}
+\TOline{start}{90}{\de{Startwinkel (Grad), im Uhrzeigersinn}\en{start angle (degrees), clockwise}}
+\TOline{percent}{---}{\de{Prozente an die Stücke schreiben}\en{write percentages at the slices}}
+\TOline{text}{---}{\de{Beschriftung unter dem Diagramm}\en{label below the chart}}
+\TOline{\meta{Ti\emph{k}Z}}{map pie}{\de{Zusatzstil der Stücke}\en{additional style of the slices}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{mapBars}
+\begin{NewMacroBox}{mapBars}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ort}\en{place}}\marg{\de{Werte}\en{values}}}
+\de{Setzt ein kleines Säulendiagramm auf einen Ort (Grundlinie am Ort).}
+\en{Puts a small bar chart on a place (base line at the place).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ort}\en{place}}{Paris}{\de{Ort}\en{place}}
+\TAline{\de{Werte}\en{values}}{3,5,2}{\de{Säulenhöhen}\en{bar heights}}
+\midrule
+\OptHead
+\TOline{scale}{0.1cm}{\de{Höhe je Einheit}\en{height per unit}}
+\TOline{bar width}{3pt}{\de{Breite einer Säule}\en{width of one bar}}
+\TOline{palette, colors}{\de{Okabe-Ito}\en{Okabe-Ito}}{\de{Farben der Säulen}\en{colours of the bars}}
+\TOline{text}{---}{\de{Beschriftung unter dem Diagramm}\en{label below the chart}}
+\TOline{\meta{Ti\emph{k}Z}}{map bar}{\de{Zusatzstil der Säulen}\en{additional style of the bars}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein Beispiel mit erfundenen Werten für vier Kategorien A bis D:}
+\en{An example with made-up values for four categories A to D:}
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={-10}{36}{25}{58}, width=7cm]
+  \mapOcean \mapLand \mapBorders
+  \mapPie[scale=0.9mm, text=DE, colors={teal, cyan, orange, gray}]
+    {10,51}{44,24,9,23}
+  \mapPie[scale=0.9mm, text=FR, colors={teal, cyan, orange, gray}]
+    {2.5,46.5}{11,9,67,13}
+  \mapPie[scale=0.9mm, text=PL, colors={teal, cyan, orange, gray}]
+    {19,52}{6,11,0,83}
+  \mapBars[scale=0.4mm, text=ES, colors={teal, cyan, orange, gray}]
+    {-3.7,40}{35,25,20,20}
+  \mapOutline
+  \mapLegend[position=north west, no auto, columns=2,
+    entries={teal/A, cyan/B, orange/C, gray/D}]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapSymbols}
+\begin{NewMacroBox}{mapSymbols}{\oarg{\de{Optionen}\en{options}}\marg{\de{Daten}\en{data}}}
+\de{Setzt Kreise, deren Fläche proportional zum Wert ist, auf die
+Landesmitten (oder an beliebige Orte). Drei Referenzkreise stehen danach für
+\cs{mapLegend} bereit.}
+\en{Puts circles whose area is proportional to the value at the centres of
+countries (or at any places). Three reference circles are then available for
+\cs{mapLegend}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Daten}\en{data}}{population}{\de{Stichwort wie bei \cs{mapChoropleth} oder Liste \meta{Land oder Ort}\texttt{=}\meta{Wert}}\en{keyword as for \cs{mapChoropleth} or list \meta{country or place}\texttt{=}\meta{value}}}
+\midrule
+\OptHead
+\TOline{radius}{0.5cm}{\de{Radius des größten Kreises}\en{radius of the largest circle}}
+\TOline{max value}{\de{größter Wert}\en{largest value}}{\de{Wert, der zu \texttt{radius} gehört (für vergleichbare Karten)}\en{value belonging to \texttt{radius} (for comparable maps)}}
+\TOline{only}{---}{\de{nur diese Länder bzw.\ Kontinente}\en{only these countries or continents}}
+\TOline{legend values}{\de{automatisch}\en{automatic}}{\de{Werte der Referenzkreise}\en{values of the reference circles}}
+\TOline{unit}{---}{\de{Einheit hinter den Werten}\en{unit after the values}}
+\TOline{title}{\de{je nach Daten}\en{depends}}{\de{Titel der Legende}\en{title of the legend}}
+\TOline{\meta{Ti\emph{k}Z}}{map symbol}{\de{Zusatzstil der Kreise}\en{additional style of the circles}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=10cm]
+  \mapOcean \mapLand
+  \mapSymbols[radius=0.8cm]{population}
+  \mapOutline
+  \mapLegend[position=south west]
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, region={-10}{36}{24}{60}, width=6cm]
+  \mapOcean \mapLand \mapBorders
+  \mapSymbols[radius=0.5cm, fill=blue!50, unit=Mio., title={}]
+    {Berlin=3.9, Paris=2.1, London=8.9, Madrid=3.3, Rom=2.8, Wien=2}
+  \mapOutline
+  \mapLegend[position=north west]
+\end{mapscene}
+\end{tkzexample}
+
+% Physische Karten, Klima, Zeitzonen, Stroemungen, Winde, Geschichte
+% (Teil von hhgym-geo-doc-body.tex)
+%======================================================================
+\section{\de{Physische Karten}\en{Physical maps}}
+\hhgymMacroSection{mapRelief}
+\begin{NewMacroBox}{mapRelief}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Höhenschichten auf dem Land (0, 200, 500, 1000, 2000, 3000,
+4000, 5000\,m) und Tiefenschichten im Meer (0, 200, 1000, 2000 … 6000\,m) in
+den üblichen Atlasfarben. Ersetzt \cs{mapOcean} und \cs{mapLand}. Die
+Schichten stehen danach für \cs{mapLegend} bereit. Die Daten haben eine
+Auflösung von etwa $1/6^\circ$; sie eignen sich für Welt- und
+Kontinentkarten, nicht für kleine Ausschnitte.}
+\en{Draws elevation layers on land (0, 200, 500, 1000, 2000, 3000, 4000,
+5000\,m) and depth layers in the sea (0, 200, 1000, 2000 … 6000\,m) in the
+usual atlas colours. Replaces \cs{mapOcean} and \cs{mapLand}. The layers are
+then available for \cs{mapLegend}. The data have a resolution of about
+$1/6^\circ$; they are suitable for world and continent maps, not for small
+regions.}
+\begin{hhgymTable}
+\OptHead
+\TOline{heights}{true}{\de{\texttt{false}: keine Höhenschichten}\en{\texttt{false}: no elevation layers}}
+\TOline{depths}{true}{\de{\texttt{false}: keine Tiefenschichten}\en{\texttt{false}: no depth layers}}
+\TOline{levels}{\de{alle}\en{all}}{\de{nur diese Stufen, z.\,B.\ \texttt{\{200,1000,3000\}}}\en{only these levels, e.\,g.\ \texttt{\{200,1000,3000\}}}}
+\TOline{title}{\de{Höhen und Tiefen}\en{Elevation and depth}}{\de{Titel der Legende}\en{title of the legend}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=winkel tripel, width=11cm]
+  \mapRelief
+  \mapGrid[step=30, draw=white, line width=0.2pt]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert azimuthal, region={-25}{33}{45}{72},
+                 width=7cm]
+  \mapRelief[levels={200,500,1000,2000,3000}]
+  \mapBorders[draw=black!40, line width=0.2pt]
+  \mapOutline
+  \mapLegend[position=north west, columns=2]
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapPeaks}
+\begin{NewMacroBox}{mapPeaks}{\oarg{\de{Optionen}\en{options}}}
+\de{Setzt Berggipfel (Dreieck, Name und Höhe).}
+\en{Places mountain peaks (triangle, name and elevation).}
+\begin{hhgymTable}
+\OptHead
+\TOline{min elevation}{0}{\de{nur Gipfel ab dieser Höhe (m)}\en{only peaks at least this high (m)}}
+\TOline{rank}{10}{\de{nur Gipfel bis zu diesem Rang (1 = sehr bekannt)}\en{only peaks up to this rank (1 = very well known)}}
+\TOline{list}{---}{\de{nur diese Gipfel, z.\,B.\ \texttt{\{Mount Everest, Zugspitze\}}}\en{only these peaks, e.\,g.\ \texttt{\{Mount Everest, Zugspitze\}}}}
+\TOline{max}{\de{alle}\en{all}}{\de{höchstens so viele (die höchsten)}\en{at most this many (the highest)}}
+\TOline{labels}{true}{\de{Namen schreiben}\en{write names}}
+\TOline{elevation}{true}{\de{Höhe hinter den Namen}\en{elevation after the name}}
+\TOline{quiz}{---}{\de{Nummern statt Namen}\en{numbers instead of names}}
+\TOline{pos, label style}{}{\de{wie bei \cs{mapCity}}\en{as for \cs{mapCity}}}
+\TOline{\meta{Ti\emph{k}Z}}{map peak}{\de{Stil des Dreiecks}\en{style of the triangle}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{mapNames}
+\begin{NewMacroBox}{mapNames}{\oarg{\de{Optionen}\en{options}}}
+\de{Schreibt Namen von Meeren, Gebirgen und Landschaften (Natural Earth,
+in der eingestellten Sprache, soweit vorhanden).}
+\en{Writes names of seas, mountain ranges and regions (Natural Earth, in the
+current language where available).}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{ocean}{\de{Liste aus}\en{list of} \texttt{ocean}, \texttt{sea}, \texttt{range}, \texttt{desert}, \texttt{plateau}, \texttt{basin}, \texttt{plain}, \texttt{peninsula}, \texttt{island}, \texttt{continent}, \texttt{depression}, \texttt{valley}, \texttt{region}}
+\TOline{rank}{3}{\de{nur Namen bis zu diesem Rang (größere Zahl: mehr Namen)}\en{only names up to this rank (larger number: more names)}}
+\TOline{list}{---}{\de{nur diese Namen}\en{only these names}}
+\TOline{label style}{map name}{\de{Zusatzstil; Meere: \texttt{map water name}, Land: \texttt{map land name}}\en{additional style; seas: \texttt{map water name}, land: \texttt{map land name}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert azimuthal, region={60}{5}{110}{45},
+                 width=7cm]
+  \mapOcean \mapRelief[depths=false]
+  \mapNames[type={range, desert}, rank=2]
+  \mapNames[type={ocean, sea}, rank=2]
+  \mapPeaks[list={Mount Everest, K2}, pos=right]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Klima, Zeit, Meer und Luft}\en{Climate, time, sea and air}}
+\hhgymMacroSection{mapClimateZones}
+\begin{NewMacroBox}{mapClimateZones}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Klimazonen: die effektive Klimaklassifikation nach
+Köppen-Geiger (30 Klassen oder 5 Hauptgruppen A tropisch, B trocken,
+C warm-gemäßigt, D kalt-gemäßigt, E polar; Daten Rubel u.\,a.\ 2017,
+1986–2010) oder die mathematischen Beleuchtungszonen (Tropen, gemäßigte
+Zonen, Polarzonen, getrennt durch Wende- und Polarkreise). Die Zonen
+stehen danach für \cs{mapLegend} bereit.}
+\en{Colours the climate zones: the effective climate classification after
+Köppen-Geiger (30 classes or 5 main groups A tropical, B arid, C temperate,
+D cold, E polar; data Rubel et al.\ 2017, 1986–2010) or the mathematical
+solar zones (tropics, temperate zones, polar zones, separated by tropics and
+polar circles). The zones are then available for \cs{mapLegend}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{scheme}{koppen}{\de{\texttt{koppen} (Klassen), \texttt{groups} (Hauptgruppen) oder \texttt{solar} (Beleuchtungszonen)}\en{\texttt{koppen} (classes), \texttt{groups} (main groups) or \texttt{solar} (solar zones)}}
+\TOline{list}{\de{alle}\en{all}}{\de{nur diese Klassen oder Gruppen, z.\,B.\ \texttt{\{Cfb, Dfb\}} oder \texttt{\{B\}}}\en{only these classes or groups, e.\,g.\ \texttt{\{Cfb, Dfb\}} or \texttt{\{B\}}}}
+\TOline{title}{\de{je nach Schema}\en{depends}}{\de{Titel der Legende}\en{title of the legend}}
+\TOline{\meta{Ti\emph{k}Z}}{map climate}{\de{Zusatzstil der Flächen}\en{additional style of the areas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=11cm]
+  \mapOcean[fill=white]
+  \mapClimateZones[scheme=groups]
+  \mapCoast[line width=0.2pt]
+  \mapOutline
+  \mapLegend[position=south west]
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={-12}{34}{35}{62},
+                 width=6.5cm]
+  \mapOcean[fill=white]
+  \mapClimateZones
+  \mapCoast[line width=0.2pt] \mapBorders[draw=white, line width=0.2pt]
+  \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=mollweide, width=4.5cm]
+  \mapClimateZones[scheme=solar]
+  \mapCoast[line width=0.2pt] \mapTropics \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapTimeZones}
+\begin{NewMacroBox}{mapTimeZones}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Zeitzonen (Stand Natural Earth) in drei sich abwechselnden
+Farben und schreibt den Abstand zur Weltzeit an.}
+\en{Colours the time zones (as of Natural Earth) in three alternating colours
+and writes the offset from universal time.}
+\begin{hhgymTable}
+\OptHead
+\TOline{colors}{map-tz-1 … 3}{\de{eigene Farben}\en{own colours}}
+\TOline{outline}{---}{\de{Grenzen der Zonen ziehen}\en{draw zone borders}}
+\TOline{labels}{---}{\de{Abstand zur Weltzeit schreiben}\en{write offset from UT}}
+\TOline{label at}{75}{\de{Breite der Beschriftung}\en{latitude of the labels}}
+\TOline{utc}{---}{\de{„UTC+1“ statt „+1“}\en{“UTC+1” instead of “+1”}}
+\TOline{\meta{Ti\emph{k}Z}}{map time zone}{\de{Zusatzstil der Flächen}\en{additional style of the areas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=miller, width=11cm, lat range={-60}{80}]
+  \mapOcean
+  \mapTimeZones[labels, label at=72]
+  \mapCoast[line width=0.2pt]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapZoneTime}
+\begin{NewMacroBox}{mapZoneTime}{\oarg{\de{Optionen}\en{options}}\marg{Name}\marg{\de{Ort}\en{place}}}
+\de{Bestimmt die Zeitzone eines Ortes. \cs{mapValue}\marg{Name} schreibt sie
+(z.\,B.\ UTC+5:30), \cs{mapRawValue}\marg{Name} gibt die Stunden als Zahl.
+Zeichnet nichts.}
+\en{Determines the time zone of a place. \cs{mapValue}\marg{name} writes it
+(e.\,g.\ UTC+5:30), \cs{mapRawValue}\marg{name} gives the hours as a number.
+Draws nothing.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{z}{\de{Name des Wertes}\en{name of the value}}
+\TAline{\de{Ort}\en{place}}{Delhi}{\de{Ort}\en{place}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=4cm]
+  \mapOcean \mapLand
+  \mapZoneTime{z1}{Delhi} \mapZoneTime{z2}{Kathmandu}
+  \mapZoneTime{z3}{Berlin}
+\end{mapscene}
+Delhi \mapValue{z1}, Kathmandu \mapValue{z2}, Berlin \mapValue{z3}
+\end{tkzexample}
+
+\hhgymMacroSection{mapCurrents}
+\begin{NewMacroBox}{mapCurrents}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die großen Meeresströmungen als Pfeile: warme rot, kalte blau
+(vereinfacht nach Lehrbuchkarten). Die beiden Arten stehen danach für
+\cs{mapLegend} bereit.}
+\en{Draws the major ocean currents as arrows: warm ones red, cold ones blue
+(simplified after textbook maps). The two kinds are then available for
+\cs{mapLegend}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{which}{all}{\texttt{all}, \texttt{warm} \de{oder}\en{or} \texttt{cold}}
+\TOline{list}{---}{\de{nur diese Strömungen, z.\,B.\ \texttt{\{Golfstrom, Humboldtstrom\}}}\en{only these currents, e.\,g.\ \texttt{\{Gulf Stream, Humboldt Current\}}}}
+\TOline{labels}{---}{\de{Namen schreiben}\en{write names}}
+\TOline{quiz}{---}{\de{Nummern statt Namen}\en{numbers instead of names}}
+\TOline{warm, cold}{---}{\de{Zusatzstile}\en{additional styles}}
+\TOline{\meta{Ti\emph{k}Z}}{---}{\de{Zusatzstil für beide}\en{additional style for both}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=11cm]
+  \mapOcean \mapLand
+  \mapCurrents
+  \mapOutline
+  \mapLegend[position=south west]
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert azimuthal, region={-85}{0}{10}{68},
+                 width=6cm]
+  \mapOcean \mapLand
+  \mapCurrents[labels, line width=1.2pt]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection{mapWinds}
+\begin{NewMacroBox}{mapWinds}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die planetarische Zirkulation in einem einfachen Modell:
+Druckgürtel (äquatoriale Tiefdruckrinne bzw.\ ITC, subtropischer
+Hochdruckgürtel, subpolare Tiefdruckrinne, polares Hoch) und die
+Windgürtel dazwischen (Passate, Westwinde, polare Ostwinde) mit Ablenkung
+durch die Corioliskraft. Im Nordsommer wandern die Gürtel nach Norden.}
+\en{Draws the general circulation in a simple model: pressure belts
+(equatorial low or ITCZ, subtropical high, subpolar low, polar high) and the
+wind belts in between (trade winds, westerlies, polar easterlies) with
+deflection by the Coriolis force. In northern summer the belts move north.}
+\begin{hhgymTable}
+\OptHead
+\TOline{season}{annual}{\de{\texttt{annual}, \texttt{january} oder \texttt{july} (Verschiebung $-3^\circ$ bzw.\ $+12^\circ$ statt $+5^\circ$)}\en{\texttt{annual}, \texttt{january} or \texttt{july} (shift $-3^\circ$ or $+12^\circ$ instead of $+5^\circ$)}}
+\TOline{shift}{\de{je nach Jahreszeit}\en{depends}}{\de{eigene Verschiebung der ITC (Grad)}\en{own shift of the ITCZ (degrees)}}
+\TOline{lon step}{30}{\de{Abstand der Pfeile (Grad)}\en{spacing of the arrows (degrees)}}
+\TOline{belts}{true}{\de{Druckgürtel zeichnen}\en{draw pressure belts}}
+\TOline{arrows}{true}{\de{Windpfeile zeichnen}\en{draw wind arrows}}
+\TOline{labels}{---}{\de{Gürtel benennen}\en{name the belts}}
+\TOline{label lon}{\de{Mitte}\en{centre}}{\de{Länge der Beschriftung}\en{longitude of the labels}}
+\TOline{wind, low, high}{---}{\de{Zusatzstile von Pfeilen, Tief- und Hochdruckgürteln}\en{additional styles of arrows, low and high belts}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=equirectangular, width=11cm]
+  \mapOcean \mapLand[fill=white]
+  \mapWinds[labels, label lon=-150]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={20}{10}, radius=2cm]
+  \mapOcean \mapLand
+  \mapWinds[season=january, lon step=20]
+  \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=orthographic, center={20}{10}, radius=2cm]
+  \mapOcean \mapLand
+  \mapWinds[season=july, lon step=20]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Historische Grenzen}\en{Historical borders}}
+\hhgymMacroSection{mapHistorical}
+\begin{NewMacroBox}{mapHistorical}{\oarg{\de{Optionen}\en{options}}\marg{\de{Länder}\en{countries}}}
+\de{Zeichnet Staaten mit ihren Grenzen in einem früheren Jahr. Zwei Quellen
+liegen bei (Abschnitt~\ref{sec:daten}): \emph{Cliopatria} (Standard, CC~BY~4.0,
+weltweit vollständig) und \emph{OpenHistoricalMap} (gemeinfrei, mit Lücken).
+Beide gibt es für die Jahre 1, 500, 1000, 1200, 1400, 1500, 1600, 1700,
+1789, 1815, 1848, 1871, 1880, 1900, 1914, 1920, 1938, 1945, 1960 und 1994;
+für andere Jahre nimmt das Paket das nächstgelegene (mit Warnung),
+\cs{mapValue}\texttt{\{historical-year\}} schreibt es,
+\cs{mapValue}\texttt{\{historical-count\}} die Zahl der gezeichneten Staaten.
+Die Namen sind englisch wie in der Quelle. Mit \texttt{file} liest der Befehl
+stattdessen eine eigene GeoJSON-Datei.}
+\en{Draws states with their borders in an earlier year. Two sources are
+included (section~\ref{sec:daten}): \emph{Cliopatria} (default, CC~BY~4.0,
+complete worldwide) and \emph{OpenHistoricalMap} (public domain, with gaps).
+Both exist for the years 1, 500, 1000, 1200, 1400, 1500, 1600, 1700, 1789,
+1815, 1848, 1871, 1880, 1900, 1914, 1920, 1938, 1945, 1960 and 1994; for
+other years the package takes the nearest one (with a warning),
+\cs{mapValue}\texttt{\{historical-year\}} writes it,
+\cs{mapValue}\texttt{\{historical-count\}} the number of states drawn. The
+names are English as in the source. With \texttt{file} the command reads
+your own GeoJSON file instead.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Länder}\en{countries}}{all}{\de{\texttt{all} oder Namen, z.\,B.\ \texttt{\{German Empire, Austria-Hungary\}}; ein Reichsname trifft auch seine Kolonien und Teile (\texttt{British Empire})}\en{\texttt{all} or names, e.\,g.\ \texttt{\{German Empire, Austria-Hungary\}}; the name of an empire also matches its colonies and parts (\texttt{British Empire})}}
+\midrule
+\OptHead
+\TOline{year}{1914}{\de{Jahr}\en{year}}
+\TOline{source}{cliopatria}{\de{\texttt{cliopatria} oder \texttt{ohm} (OpenHistoricalMap); Standard für die ganze Karte mit \texttt{history source} bei \texttt{mapscene} oder \cs{mapset}}\en{\texttt{cliopatria} or \texttt{ohm} (OpenHistoricalMap); default for the whole map with \texttt{history source} at \texttt{mapscene} or \cs{mapset}}}
+\TOline{file}{---}{\de{eigene GeoJSON-Datei (Polygone und Multipolygone)}\en{own GeoJSON file (polygons and multipolygons)}}
+\TOline{name key}{\de{automatisch}\en{automatic}}{\de{Eigenschaft mit dem Namen (sonst \texttt{NAME}, \texttt{Name}, \texttt{name}, \dots)}\en{property holding the name (otherwise \texttt{NAME}, \texttt{Name}, \texttt{name}, \dots)}}
+\TOline{sub key}{\de{automatisch}\en{automatic}}{\de{Eigenschaft mit dem Oberstaat (sonst \texttt{SUBJECTO}, \texttt{MemberOf})}\en{property holding the sovereign state (otherwise \texttt{SUBJECTO}, \texttt{MemberOf})}}
+\TOline{from key}{\de{automatisch}\en{automatic}}{\de{Eigenschaft mit dem Anfangsjahr (sonst \texttt{FromYear}, \texttt{start\_date}); nur mit \texttt{year} wird danach gefiltert}\en{property holding the first year (otherwise \texttt{FromYear}, \texttt{start\_date}); only with \texttt{year} is it used as a filter}}
+\TOline{to key}{\de{automatisch}\en{automatic}}{\de{Eigenschaft mit dem Endjahr (sonst \texttt{ToYear}, \texttt{end\_date})}\en{property holding the last year (otherwise \texttt{ToYear}, \texttt{end\_date})}}
+\TOline{political}{---}{\de{in verschiedenen Farben (Nachbarn verschieden)}\en{in different colours (neighbours differ)}}
+\TOline{outline}{---}{\de{Grenzen ziehen; mit Wert: Stil dafür}\en{draw borders; with a value: their style}}
+\TOline{labels}{---}{\de{Namen schreiben}\en{write names}}
+\TOline{name}{historical}{\de{Name der Werte (\meta{name}\texttt{-year}, \meta{name}\texttt{-count})}\en{name of the values (\meta{name}\texttt{-year}, \meta{name}\texttt{-count})}}
+\TOline{\meta{Ti\emph{k}Z}}{map historical}{\de{Füllung usw.}\en{fill etc.}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Europa 1914 und 1920 aus Cliopatria:}
+\en{Europe in 1914 and 1920 from Cliopatria:}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={-10}{35}{40}{62},
+                 width=5.4cm]
+  \mapOcean
+  \mapHistorical[year=1914, political, outline={draw=white, line width=0.2pt}]{all}
+  \mapHistorical[year=1914, fill=red!60, labels,
+    label style={font=\tiny\bfseries}]{German Empire, Austria-Hungary}
+  \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=lambert conic, region={-10}{35}{40}{62},
+                 width=5.4cm]
+  \mapOcean
+  \mapHistorical[year=1920, political, outline={draw=white, line width=0.2pt}]{all}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\de{Die Welt um 1500 und die Kolonialreiche 1914. Cliopatria verzeichnet nur
+Staaten; Gebiete ohne staatliche Herrschaft bleiben leer:}
+\en{The world around 1500 and the colonial empires in 1914. Cliopatria only
+records states; areas without state rule stay empty:}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=6.3cm]
+  \mapOcean \mapLand[fill=gray!15]
+  \mapHistorical[year=1500, political, outline={draw=white, line width=0.1pt}]{all}
+  \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=robinson, width=6.3cm]
+  \mapOcean \mapLand[fill=gray!15]
+  \mapHistorical[year=1914, fill=red!55]{British Empire, Commonwealth of Australia}
+  \mapHistorical[year=1914, fill=blue!50]{French Third Republic}
+  \mapHistorical[year=1914, fill=orange!70]{German Empire}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\de{Dieselben Jahre aus OpenHistoricalMap, gewählt mit \texttt{history
+source=ohm}. Was dort noch nicht erfasst ist, bleibt leer:}
+\en{The same years from OpenHistoricalMap, chosen with \texttt{history
+source=ohm}. What is not yet mapped there stays empty:}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={-10}{35}{40}{62},
+                 width=5.4cm, history source=ohm]
+  \mapOcean \mapLand[fill=gray!15]
+  \mapHistorical[year=1880, political, outline={draw=white, line width=0.2pt},
+    name=ohm1880]{all}
+  \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=robinson, width=5.4cm]
+  \mapOcean \mapLand[fill=gray!15]
+  \mapHistorical[source=ohm, year=1700, political]{all}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\de{Weltweit enthält OpenHistoricalMap für 1880
+\mapValue{ohm1880-count}~Staaten.}
+\en{Worldwide OpenHistoricalMap holds for 1880
+\mapValue{ohm1880-count}~states.}
+
+\de{\textbf{Eigene Daten.} Jede GeoJSON-Datei mit Polygonen lässt sich
+einlesen, etwa die Jahreskarten von \emph{historical-basemaps}
+(\url{https://github.com/aourednik/historical-basemaps}). Diese stehen unter
+der GNU GPL~3.0, die nicht mit der LPPL verträglich ist; sie liegen deshalb
+nicht bei. Wer sie nutzen will, lädt z.\,B.\ \texttt{world\_1914.geojson}
+herunter und schreibt
+\texttt{\textbackslash mapHistorical[file=world\_1914.geojson, political]\{all\}}.
+Die Namen stehen dort in \texttt{NAME}, der Oberstaat in \texttt{SUBJECTO};
+beides findet das Paket von selbst. Ein kleines Beispiel mit einer eigenen
+Datei, die Jahresangaben enthält:}
+\en{\textbf{Own data.} Any GeoJSON file with polygons can be read, for
+instance the yearly maps of \emph{historical-basemaps}
+(\url{https://github.com/aourednik/historical-basemaps}). They are licensed
+under the GNU GPL~3.0, which is not compatible with the LPPL, so they are
+not included. To use them, download e.\,g.\ \texttt{world\_1914.geojson}
+and write
+\texttt{\textbackslash mapHistorical[file=world\_1914.geojson, political]\{all\}}.
+The names are in \texttt{NAME} there, the sovereign state in
+\texttt{SUBJECTO}; the package finds both by itself. A small example with an
+own file that contains years:}
+
+\begin{filecontents*}[overwrite]{hhgym-geo-doc-demo.geojson}
+{"type": "FeatureCollection", "features": [
+ {"type": "Feature", "properties": {"Land": "Nordland", "von": 1800, "bis": 1900},
+  "geometry": {"type": "Polygon", "coordinates":
+   [[[5,50],[15,50],[15,56],[5,56],[5,50]]]}},
+ {"type": "Feature", "properties": {"Land": "Großnordland", "von": 1901, "bis": 2000},
+  "geometry": {"type": "Polygon", "coordinates":
+   [[[0,47],[20,47],[20,58],[0,58],[0,47]]]}}]}
+\end{filecontents*}
+
+\begin{tkzltxexample}[]
+% Datei hhgym-geo-doc-demo.geojson (mit filecontents geschrieben):
+% {"type": "FeatureCollection", "features": [
+%  {"type": "Feature", "properties": {"Land": "Nordland", "von": 1800, "bis": 1900},
+%   "geometry": {"type": "Polygon", "coordinates":
+%    [[[5,50],[15,50],[15,56],[5,56],[5,50]]]}}, ...]}
+\begin{mapscene}[projection=lambert conic, region={-10}{40}{30}{62}, width=5cm]
+  \mapOcean \mapLand
+  \mapHistorical[file=hhgym-geo-doc-demo.geojson, name key=Land,
+    from key=von, to key=bis, year=1850, fill=red!40, labels]{all}
+  \mapOutline
+\end{mapscene}
+\end{tkzltxexample}
+\begin{center}
+\begin{mapscene}[projection=lambert conic, region={-10}{40}{30}{62}, width=5cm]
+  \mapOcean \mapLand
+  \mapHistorical[file=hhgym-geo-doc-demo.geojson, name key=Land,
+    from key=von, to key=bis, year=1850, fill=red!40, labels]{all}
+  \mapOutline
+\end{mapscene}\quad
+\begin{mapscene}[projection=lambert conic, region={-10}{40}{30}{62}, width=5cm]
+  \mapOcean \mapLand
+  \mapHistorical[file=hhgym-geo-doc-demo.geojson, name key=Land,
+    from key=von, to key=bis, year=1950, fill=blue!40, labels]{all}
+  \mapOutline
+\end{mapscene}
+\end{center}
+
+% Arbeitsblaetter und Animation (Teil von hhgym-geo-doc-body.tex)
+%======================================================================
+\section{\de{Arbeitsblätter mit Lösungen}\en{Worksheets with solutions}}\label{sec:didaktik}
+\de{Wie in allen Paketen der Sammlung schaltet
+\cs{hhgymset}\texttt{\{solutions=true\}} die Lösungen ein (Vorgabe:
+aus). In einer Karte gibt es dafür drei Werkzeuge:}
+\en{As in all packages of the collection,
+\cs{hhgymset}\texttt{\{solutions=true\}} switches solutions on (default:
+off). Inside a map there are three tools for this:}
+\begin{itemize}
+\item \de{die Option \texttt{solution} bei jedem Zeichenbefehl: er zeichnet
+  nur mit Lösungen, zusätzlich im Stil \texttt{map solution};}
+  \en{the option \texttt{solution} for every drawing command: it draws only
+  with solutions, additionally in the style \texttt{map solution};}
+\item \de{\cs{mapSolution}\marg{Befehle} für ganze Gruppen von Befehlen;}
+  \en{\cs{mapSolution}\marg{commands} for whole groups of commands;}
+\item \de{die Option \texttt{quiz} bei \cs{mapCity}, \cs{mapCities},
+  \cs{mapCountry}, \cs{mapStates}, \cs{mapPeaks} und \cs{mapCurrents}: statt
+  der Namen stehen Nummern (oder Buchstaben) in der Karte, mit Lösungen
+  zusätzlich die Namen in Rot; \cs{mapQuizList} setzt die passende Liste
+  zum Ausfüllen.}
+  \en{the option \texttt{quiz} for \cs{mapCity}, \cs{mapCities},
+  \cs{mapCountry}, \cs{mapStates}, \cs{mapPeaks} and \cs{mapCurrents}:
+  numbers (or letters) appear in the map instead of names, with solutions
+  additionally the names in red; \cs{mapQuizList} typesets the matching list
+  to fill in.}
+\end{itemize}
+\de{Eine stumme Karte ist einfach eine Karte ohne Namen.}
+\en{A blank map is simply a map without names.}
+
+\hhgymMacroSection{mapSolution}
+\begin{NewMacroBox}{mapSolution}{\marg{\de{Befehle}\en{commands}}}
+\de{Führt die Befehle nur aus, wenn Lösungen eingeschaltet sind. Nur in einer
+\texttt{mapscene}.}
+\en{Executes the commands only when solutions are switched on. Only inside a
+\texttt{mapscene}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Befehle}\en{commands}}{\textbackslash mapRoute…}{\de{beliebige Kartenbefehle}\en{any map commands}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Aufgabe: Zeichne die kürzeste Flugroute von Frankfurt nach Tokio ein und
+bestimme die Länge. Links ohne, rechts mit Lösungen:}
+\en{Task: draw the shortest flight route from Frankfurt to Tokyo and determine
+its length. Left without, right with solutions:}
+\begin{tkzexample}[]
+\begin{mapscene}[projection=orthographic, center={70}{55}, radius=1.6cm]
+  \mapOcean \mapLand \mapGrid[step=30]
+  \mapCity[labels=false]{Frankfurt, Tokio}
+  \mapSolution{\mapRoute[red, thick]{Frankfurt}{Tokio}}
+\end{mapscene}\quad
+\hhgymset{solutions=true}%
+\begin{mapscene}[projection=orthographic, center={70}{55}, radius=1.6cm]
+  \mapOcean \mapLand \mapGrid[step=30]
+  \mapCity[labels=false]{Frankfurt, Tokio}
+  \mapSolution{\mapRoute[red, thick]{Frankfurt}{Tokio}
+    \mapDistance{ft}{Frankfurt}{Tokio}}
+  \mapLabel[solution, font=\scriptsize]{100,25}{\mapValue{ft}}
+\end{mapscene}
+\end{tkzexample}
+
+\de{Aufgabe zum Gradnetz: Gib die Lage der Punkte an.}
+\en{Graticule exercise: give the position of the points.}
+\begin{tkzexample}[]
+\hhgymset{solutions=true}%
+\begin{mapscene}[projection=equirectangular, region={-20}{30}{40}{60},
+                 width=6cm]
+  \mapOcean \mapLand[fill=white] \mapGrid[step=10, labels]
+  \mapCity[quiz=letters]{Berlin, Madrid, Moskau}
+  \mapOutline
+\end{mapscene}
+\quad\begin{minipage}[b]{4.5cm}
+\mapQuizList[mode=coordinates, columns=1]
+\end{minipage}
+\end{tkzexample}
+
+\hhgymMacroSection{mapQuizList}
+\begin{NewMacroBox}{mapQuizList}{\oarg{\de{Optionen}\en{options}}}
+\de{Setzt nach einer Karte die Liste der Quiz-Nummern: mit Lücken zum
+Ausfüllen, mit Lösungen gefüllt. Danach ist die Liste leer (außer mit
+\texttt{keep}).}
+\en{After a map, typesets the list of quiz numbers: with blanks to fill in,
+filled with solutions. Afterwards the list is empty (unless \texttt{keep}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{mode}{names}{\de{\texttt{names}: Namen gesucht; \texttt{coordinates}: Lage gesucht; \texttt{locate}: Name und Lage vorgegeben (Ort in der Karte suchen)}\en{\texttt{names}: names wanted; \texttt{coordinates}: position wanted; \texttt{locate}: name and position given (find the place on the map)}}
+\TOline{columns}{2}{\de{Spalten}\en{columns}}
+\TOline{blank}{\de{Linie}\en{line}}{\de{Lücke}\en{blank}}
+\TOline{keep}{---}{\de{Liste nicht leeren}\en{do not empty the list}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Die Nummern setzt \cs{mapQuizMark}\marg{Nummer}, die Lösungen
+\cs{mapQuizSolution}\marg{Text} (Farbe \texttt{map-solution}); beide lassen
+sich mit \cs{renewcommand} ändern. Die Option \texttt{quiz} nimmt
+\texttt{numbers} (Vorgabe) oder \texttt{letters}; mit \texttt{quiz start}
+beginnt die Zählung bei einer anderen Zahl.}
+\en{The numbers are set by \cs{mapQuizMark}\marg{number}, the solutions by
+\cs{mapQuizSolution}\marg{text} (colour \texttt{map-solution}); both can be
+changed with \cs{renewcommand}. The option \texttt{quiz} takes
+\texttt{numbers} (default) or \texttt{letters}; with \texttt{quiz start}
+counting begins at another number.}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=lambert conic, region={-11}{35}{30}{60},
+                 width=6cm]
+  \mapOcean \mapLand \mapBorders
+  \mapCity[quiz]{Paris, Madrid, Rom, Wien, Warschau, Oslo}
+  \mapOutline
+\end{mapscene}
+\quad\begin{minipage}[b]{5cm}
+\mapQuizList[columns=1]
+\end{minipage}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\hhgymset{solutions=true}%
+\begin{mapscene}[projection=lambert conic, region={5.5}{47}{15.5}{55.2},
+                 width=5cm]
+  \mapOcean \mapLand
+  \mapStates[outline, quiz, label style={font=\tiny}]{DEU}
+  \mapOutline
+\end{mapscene}
+\quad\begin{minipage}[b]{6cm}\footnotesize
+\mapQuizList[columns=2]
+\end{minipage}
+\end{tkzexample}
+
+\de{\textbf{Entwürfe vergleichen.} Dieselbe Erde in zwei Entwürfen mit
+gleichen Tissot-Kreisen; die Aufgabe ist, die Eigenschaften abzulesen, die
+Lösung schreibt sie darunter:}
+\en{\textbf{Comparing projections.} The same Earth in two projections with
+equal Tissot circles; the task is to read off the properties, the solution
+writes them below:}
+\begin{tkzexample}[]
+\hhgymset{solutions=true}%
+\begin{tabular}{cc}
+\begin{mapscene}[projection=gall peters, width=4.6cm]
+  \mapOcean \mapLand \mapTissot[step=30, radius=6]
+\end{mapscene} &
+\begin{mapscene}[projection=stereographic, center={0}{90}, radius=0.9cm,
+                 clip radius=90]
+  \mapOcean \mapLand \mapTissot[step=30, radius=6]
+\end{mapscene}\\
+\hhgymIfSolutions{\mapQuizSolution{\mapProjectionInfo{gall peters}{property}}}{} &
+\hhgymIfSolutions{\mapQuizSolution{\mapProjectionInfo{stereographic}{property}}}{}
+\end{tabular}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Animationen}\en{Animations}}
+\hhgymMacroSection{mapAnimate}
+\begin{NewMacroBox}{mapAnimate}{\oarg{\de{Optionen}\en{options}}\marg{n}\marg{\de{Variable}\en{variable}\texttt{=}Start\texttt{+}\de{Schritt}\en{step}}\marg{\de{Inhalt}\en{content}}}
+\de{Erzeugt eine Animation aus $n$ Bildern mit dem Paket \textsf{animate}
+(muss geladen sein). Die Variable folgt den Regeln von \cs{multiframe}: ihr
+Name beginnt mit \texttt{r} (Dezimalzahl) oder \texttt{i} (ganze Zahl),
+z.\,B.\ \texttt{rLon=0+15}; im Inhalt steht sie als \cs{rLon} bereit. Jedes
+Bild ist eine eigene Karte mit eigenem Zwischenspeicher. Die Animation
+läuft im PDF-Betrachter (Acrobat, Okular, PDF.js mit JavaScript).}
+\en{Creates an animation of $n$ frames with the package \textsf{animate}
+(must be loaded). The variable follows the rules of \cs{multiframe}: its
+name starts with \texttt{r} (decimal number) or \texttt{i} (integer), e.\,g.\
+\texttt{rLon=0+15}; in the content it is available as \cs{rLon}. Every frame
+is a map of its own with its own cache. The animation plays in the PDF viewer
+(Acrobat, Okular, PDF.js with JavaScript).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{n}{24}{\de{Zahl der Bilder}\en{number of frames}}
+\TAline{\de{Variable}\en{variable}}{rLon=0+15}{\de{wie bei \cs{multiframe}; mehrere durch Kommas}\en{as for \cs{multiframe}; several separated by commas}}
+\TAline{\de{Inhalt}\en{content}}{\textbackslash begin\{mapscene\}…}{\de{ein Bild}\en{one frame}}
+\midrule
+\OptHead
+\TOline{fps}{6}{\de{Bilder je Sekunde}\en{frames per second}}
+\TOline{controls}{---}{\de{Bedienknöpfe zeigen}\en{show control buttons}}
+\TOline{loop, palindrome}{---}{\de{endlos bzw.\ vor und zurück}\en{endless or back and forth}}
+\TOline{autoplay}{---}{\de{sofort starten}\en{start at once}}
+\TOline{options}{---}{\de{weitere Optionen für \texttt{animateinline}}\en{further options for \texttt{animateinline}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein sich drehender Globus mit Tag und Nacht am 21.\,12.\ (Weltzeit 12 Uhr):}
+\en{A rotating globe with day and night on 21 December (12:00 UT):}
+\begin{tkzexample}[]
+\mapAnimate[fps=6, controls, loop]{24}{rLon=0+15}{%
+  \begin{mapscene}[view={\rLon}{20}, radius=1.6cm]
+    \mapOcean \mapLand \mapGrid[step=30]
+    \mapNight[date=2026-12-21, time=12:00]
+    \mapOutline
+  \end{mapscene}}
+\end{tkzexample}
+
+\de{Die Tag-Nacht-Grenze im Lauf des Jahres, jeweils am 21.\ eines Monats um
+12 Uhr Weltzeit (die Variable \cs{iM} zählt die Monate):}
+\en{The day–night line over the year, each on the 21st of a month at 12:00 UT
+(the variable \cs{iM} counts the months):}
+\begin{tkzexample}[]
+\mapAnimate[fps=2, controls, loop]{12}{iM=1+1}{%
+  \begin{mapscene}[projection=robinson, width=6cm]
+    \mapOcean \mapLand
+    \mapNight[date=2026-\iM-21, time=12:00, twilight, sun]
+    \mapTropics \mapOutline
+  \end{mapscene}}
+\end{tkzexample}
+
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:stile}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das
+ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil,
+\texttt{.append style} ergänzt ihn. Die Probe zeigt den Stil an einem einfachen
+Stück; ein Strich steht dort, wo ein Stil allein nichts zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the
+whole document or until the end of the group: \texttt{.style} replaces a style,
+\texttt{.append style} adds to it. The sample shows the style on a simple piece; a
+dash marks styles that draw nothing on their own.}
+\begin{hhgymStyles}
+\hhgymStyle{area}{map ocean}{fill=map-ocean}{\de{Meer}\en{ocean}}
+\hhgymStyle{line}{map outline}{draw=black!70, line width=0.6pt}{\de{Rand der Karte}\en{outline of the map}}
+\hhgymStyle{area}{map shade}{inner color=white, outer color=black, opacity=0.22}{\de{Schattierung des Globus}\en{shading of the globe}}
+\hhgymStyle{area}{map land}{fill=map-land}{\de{Land}\en{land}}
+\hhgymStyle{area}{map lakes}{fill=map-lake}{\de{Seen}\en{lakes}}
+\hhgymStyle{line}{map coast}{draw=map-coast, line width=0.3pt, line join=round}{\de{Küsten}\en{coasts}}
+\hhgymStyle{line}{map rivers}{draw=map-river, line width=0.3pt, line join=round}{\de{Flüsse}\en{rivers}}
+\hhgymStyle{line}{map borders}{draw=map-border, line width=0.25pt, line join=round}{\de{Grenzen}\en{borders}}
+\hhgymStyle{area}{map country}{fill=orange!60}{\de{gefüllte Länder}\en{filled countries}}
+\hhgymStyle{line}{map country outline}{draw=black!60, line width=0.3pt, line join=round}{\de{Rand gefüllter Länder}\en{outline of filled countries}}
+\hhgymStyle{text}{map country label}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=1pt, align=center}{\de{Ländernamen}\en{names of countries}}
+\hhgymStyle{area}{map states}{fill=map-land}{\de{Bundesstaaten und Provinzen}\en{states and provinces}}
+\hhgymStyle{area}{map color 1}{fill=map-1}{\de{Farbe 1 für die Einfärbung der Länder}\en{colour 1 for colouring countries}}
+\hhgymStyle{area}{map color 2}{fill=map-2}{\de{Farbe 2 für die Einfärbung der Länder}\en{colour 2 for colouring countries}}
+\hhgymStyle{area}{map color 3}{fill=map-3}{\de{Farbe 3 für die Einfärbung der Länder}\en{colour 3 for colouring countries}}
+\hhgymStyle{area}{map color 4}{fill=map-4}{\de{Farbe 4 für die Einfärbung der Länder}\en{colour 4 for colouring countries}}
+\hhgymStyle{area}{map color 5}{fill=map-5}{\de{Farbe 5 für die Einfärbung der Länder}\en{colour 5 for colouring countries}}
+\hhgymStyle{area}{map color 6}{fill=map-6}{\de{Farbe 6 für die Einfärbung der Länder}\en{colour 6 for colouring countries}}
+\hhgymStyle{area}{map color 7}{fill=map-7}{\de{Farbe 7 für die Einfärbung der Länder}\en{colour 7 for colouring countries}}
+\hhgymStyle{line}{map grid}{draw=gray!70, line width=0.25pt}{\de{Gradnetz}\en{graticule}}
+\hhgymStyle{text}{map grid label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=2pt, text=black!75}{\de{Gradzahlen}\en{degree numbers}}
+\hhgymStyle{line}{map meridian}{draw=red!80!black, line width=0.6pt}{\de{hervorgehobene Meridiane}\en{emphasised meridians}}
+\hhgymStyle{line}{map parallel}{draw=red!80!black, line width=0.6pt}{\de{hervorgehobene Breitenkreise}\en{emphasised parallels}}
+\hhgymStyle{line}{map equator}{draw=red!70!black, line width=0.5pt}{\de{Äquator}\en{equator}}
+\hhgymStyle{line}{map tropic}{draw=orange!80!black, line width=0.4pt, dashed}{\de{Wendekreise}\en{tropics}}
+\hhgymStyle{line}{map polar circle}{draw=blue!70!black, line width=0.4pt, dashed}{\de{Polarkreise}\en{polar circles}}
+\hhgymStyle{dot}{map dot}{circle, fill=black, inner sep=0pt, minimum size=2.6pt}{\de{Punkte}\en{dots}}
+\hhgymStyle{dot}{map city dot}{circle, fill=red!75!black, draw=white, line width=0.3pt, inner sep=0pt, minimum size=3pt}{\de{Städte}\en{cities}}
+\hhgymStyle{dot}{map capital dot}{rectangle, fill=red!75!black, draw=white, line width=0.3pt, inner sep=0pt, minimum size=3.4pt}{\de{Hauptstädte}\en{capitals}}
+\hhgymStyle{text}{map city label}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=1.5pt}{\de{Städtenamen}\en{names of cities}}
+\hhgymStyle{text}{map label}{font=\textbackslash footnotesize\textbackslash sffamily, inner sep=1pt}{\de{Beschriftungen}\en{labels}}
+\hhgymStyle{line}{map route}{draw=red!80!black, line width=0.8pt}{\de{Großkreiswege}\en{great-circle routes}}
+\hhgymStyle{line}{map rhumb}{draw=blue!70!black, line width=0.8pt, densely dashed}{\de{Loxodromen}\en{rhumb lines}}
+\hhgymStyle{line}{map circle}{draw=red!70!black, line width=0.5pt}{\de{Kreise auf der Erde}\en{circles on the Earth}}
+\hhgymStyle{area}{map cap}{fill=red!40, fill opacity=0.5}{\de{gefüllte Kreise}\en{filled circles}}
+\hhgymStyle{line}{map polygon}{draw=black, line width=0.6pt}{\de{Polygone}\en{polygons}}
+\hhgymStyle{area}{map tissot}{fill=red!60, fill opacity=0.6}{\de{Tissot-Indikatrizen}\en{Tissot indicatrices}}
+\hhgymStyle{area}{map night}{fill=black, fill opacity=0.28}{\de{Nachtseite}\en{night side}}
+\hhgymStyle{line}{map terminator}{draw=black!70, line width=0.4pt}{\de{Tag-Nacht-Grenze}\en{day-night line}}
+\hhgymStyle{dot}{map sun}{circle, fill=yellow!90!orange, draw=orange!70!black, inner sep=0pt, minimum size=5pt}{\de{Punkt unter der Sonne}\en{subsolar point}}
+\hhgymStyle{line}{map ridge}{draw=red!80!black, line width=0.6pt}{\de{Rücken (auseinanderdriftende Platten)}\en{ridges (diverging plates)}}
+\hhgymStyle{line}{map trench}{draw=green!40!black, line width=0.6pt}{\de{Tiefseegräben}\en{trenches}}
+\hhgymStyle{line}{map transform}{draw=orange!90!black, line width=0.5pt}{\de{Transformstörungen}\en{transform faults}}
+\hhgymStyle{line}{map back}{dashed, opacity=0.4, hhgym hidden}{\de{Linien auf der Rückseite des Globus}\en{lines on the far side of the globe}}
+\hhgymStyle{none}{map back dot}{opacity=0.4}{\de{Punkte auf der Rückseite}\en{dots on the far side}}
+\hhgymStyle{line}{map scalebar}{draw=black, line width=0.3pt}{\de{Umriss des Maßstabs}\en{outline of the scale bar}}
+\hhgymStyle{area}{map scalebar dark}{fill=black}{\de{dunkle Felder des Maßstabs}\en{dark fields of the scale bar}}
+\hhgymStyle{none}{map scalebar light}{fill=white}{\de{helle Felder des Maßstabs}\en{light fields of the scale bar}}
+\hhgymStyle{text}{map scalebar label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1.5pt}{\de{Zahlen am Maßstab}\en{numbers at the scale bar}}
+\hhgymStyle{none}{map solution}{\de{leer}\en{empty}}{\de{Lösungen}\en{solutions}}
+\hhgymStyle{dark}{map choropleth}{draw=white, line width=0.15pt}{\de{Rand der Flächenfärbung}\en{borders of the choropleth}}
+\hhgymStyle{area}{map no data}{fill=gray!25}{\de{Länder ohne Daten}\en{countries without data}}
+\hhgymStyle{text}{map legend}{fill=white, fill opacity=0.85, text opacity=1, inner sep=3pt, rounded corners=1pt, font=\textbackslash scriptsize\textbackslash sffamily}{\de{Kasten der Legende}\en{box of the legend}}
+\hhgymStyle{line}{map legend box}{draw=black!50, line width=0.2pt}{\de{Farbfelder der Legende}\en{colour fields of the legend}}
+\hhgymStyle{line}{map legend line}{line width=0.8pt}{\de{Linien in der Legende}\en{lines in the legend}}
+\hhgymStyle{dark}{map pie}{draw=white, line width=0.3pt}{\de{Kreisdiagramme}\en{pie charts}}
+\hhgymStyle{text}{map pie label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=0.5pt}{\de{Beschriftung der Kreisdiagramme}\en{labels of the pie charts}}
+\hhgymStyle{dark}{map bar}{draw=white, line width=0.2pt}{\de{Säulen}\en{bars}}
+\hhgymStyle{line}{map bar axis}{draw=black, line width=0.3pt}{\de{Grundlinie der Säulen}\en{base line of the bars}}
+\hhgymStyle{text}{map chart label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt}{\de{Beschriftung der Diagramme}\en{labels of the charts}}
+\hhgymStyle{area}{map symbol}{fill=red!70!black, fill opacity=0.55, draw=red!40!black, line width=0.3pt}{\de{abgestufte Symbole}\en{proportional symbols}}
+\hhgymStyle{none}{map distortion}{\de{leer}\en{empty}}{\de{Flächen der Verzerrungskarte}\en{areas of the distortion map}}
+\hhgymStyle{none}{map relief}{\de{leer}\en{empty}}{\de{Höhenschichten}\en{elevation layers}}
+\hhgymStyle{area}{map peak}{fill=black}{\de{Berggipfel}\en{mountain peaks}}
+\hhgymStyle{text}{map peak label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt}{\de{Namen der Gipfel}\en{names of the peaks}}
+\hhgymStyle{text}{map name}{inner sep=0.5pt, align=center}{\de{Namen auf der Karte}\en{names on the map}}
+\hhgymStyle{text}{map water name}{font=\textbackslash scriptsize\textbackslash itshape, text=blue!50!black}{\de{Namen von Gewässern}\en{names of waters}}
+\hhgymStyle{text}{map land name}{font=\textbackslash scriptsize\textbackslash scshape, text=black!75}{\de{Namen von Landschaften}\en{names of land areas}}
+\hhgymStyle{none}{map climate}{\de{leer}\en{empty}}{\de{Klimazonen}\en{climate zones}}
+\hhgymStyle{dark}{map time zone}{draw=white, line width=0.2pt}{\de{Zeitzonen}\en{time zones}}
+\hhgymStyle{line}{map time zone outline}{draw=black!50, line width=0.2pt}{\de{Rand der Zeitzonen}\en{outline of the time zones}}
+\hhgymStyle{text}{map time zone label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt}{\de{Uhrzeiten der Zonen}\en{times of the zones}}
+\hhgymStyle{line}{map warm current}{draw=red!75!black, line width=0.9pt, -\{Stealth[length=4pt]\}}{\de{warme Meeresströmungen}\en{warm ocean currents}}
+\hhgymStyle{line}{map cold current}{draw=blue!70!black, line width=0.9pt, -\{Stealth[length=4pt]\}}{\de{kalte Meeresströmungen}\en{cold ocean currents}}
+\hhgymStyle{text}{map current label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt, fill=white, fill opacity=0.6, text opacity=1}{\de{Namen der Strömungen}\en{names of the currents}}
+\hhgymStyle{text}{map warm label}{text=red!60!black}{\de{Zusatz für warme Strömungen}\en{addition for warm currents}}
+\hhgymStyle{text}{map cold label}{text=blue!60!black}{\de{Zusatz für kalte Strömungen}\en{addition for cold currents}}
+\hhgymStyle{line}{map wind}{draw=black!80, line width=0.6pt, -\{Stealth[length=3.5pt]\}}{\de{Windpfeile}\en{wind arrows}}
+\hhgymStyle{line}{map low belt}{draw=blue!60!black, line width=0.5pt, dashed}{\de{Tiefdruckgürtel}\en{low-pressure belts}}
+\hhgymStyle{line}{map high belt}{draw=red!60!black, line width=0.5pt, dashed}{\de{Hochdruckgürtel}\en{high-pressure belts}}
+\hhgymStyle{text}{map high label}{font=\textbackslash scriptsize\textbackslash sffamily\textbackslash bfseries, text=red!60!black, inner sep=1pt}{\de{Zeichen für Hochdruck}\en{letters for high pressure}}
+\hhgymStyle{text}{map low label}{font=\textbackslash scriptsize\textbackslash sffamily\textbackslash bfseries, text=blue!60!black, inner sep=1pt}{\de{Zeichen für Tiefdruck}\en{letters for low pressure}}
+\hhgymStyle{text}{map wind label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt, fill=white, fill opacity=0.7, text opacity=1}{\de{Namen der Windgürtel}\en{names of the wind belts}}
+\hhgymStyle{area}{map historical}{fill=map-land}{\de{Gebiete in historischen Grenzen}\en{areas with historical borders}}
+\hhgymStyle{line}{map subsolar path}{draw=orange!80!black, line width=0.7pt}{\de{Weg des Sonnenhöchststands}\en{path of the subsolar point}}
+\hhgymStyle{text}{map subsolar label}{font=\textbackslash tiny, inner sep=1.5pt}{\de{Beschriftung dieses Wegs}\en{labels of this path}}
+\hhgymStyle{line}{map sketch}{line cap=round, line join=round}{\de{Grundstil der Konstruktionsskizze}\en{base style of the construction sketch}}
+\hhgymStyle{ball}{map sketch sphere}{ball color=map-ocean!70!white, opacity=0.6}{\de{Kugel der Skizze}\en{sphere of the sketch}}
+\hhgymStyle{line}{map sketch outline}{draw=black!70, line width=0.5pt}{\de{Umriss der Kugel}\en{outline of the sphere}}
+\hhgymStyle{line}{map sketch grid}{draw=black!30, line width=0.2pt}{\de{Gradnetz der Kugel}\en{graticule of the sphere}}
+\hhgymStyle{line}{map sketch hidden}{densely dashed, opacity=0.6, hhgym hidden}{\de{verdeckte Linien der Skizze}\en{hidden lines of the sketch}}
+\hhgymStyle{area}{map sketch surface}{fill=hhgym-sketch, fill opacity=0.22}{\de{Zylinder, Kegel oder Ebene}\en{cylinder, cone or plane}}
+\hhgymStyle{line}{map sketch surface edge}{draw=hhgym-sketch!70!black, line width=0.5pt}{\de{Rand dieser Fläche}\en{edge of this surface}}
+\hhgymStyle{line}{map sketch standard}{draw=red!75!black, line width=0.9pt}{\de{längentreue Kreise}\en{standard parallels}}
+\hhgymStyle{line}{map sketch image}{draw=hhgym-sketch!60!black, line width=0.35pt}{\de{Bild des Gradnetzes}\en{image of the graticule}}
+\hhgymStyle{line}{map sketch ray}{draw=orange!85!black, line width=0.55pt}{\de{Projektionsstrahlen}\en{projection rays}}
+\hhgymStyle{line}{map sketch ray inner}{draw=orange!85!black, line width=0.35pt, densely dotted}{\de{Strahlen im Innern der Kugel}\en{rays inside the sphere}}
+\hhgymStyle{line}{map sketch map arrow}{draw=orange!85!black, line width=0.5pt, -\textgreater{}}{\de{Pfeile bei rechnerischen Entwürfen}\en{arrows for computed projections}}
+\hhgymStyle{fdot}{map sketch point}{fill=black}{\de{Punkte der Skizze}\en{points of the sketch}}
+\hhgymStyle{text}{map sketch label}{font=\textbackslash scriptsize, inner sep=1.5pt}{\de{Beschriftung der Skizze}\en{labels of the sketch}}
+\end{hhgymStyles}
+\de{Auch die Farben haben Namen: \texttt{map-ocean}, \texttt{map-land}, \texttt{map-coast},
+\texttt{map-lake}, \texttt{map-river}, \texttt{map-border}, \texttt{map-1} bis \texttt{map-7},
+\texttt{map-tz-1} bis \texttt{map-tz-3} und \texttt{map-solution}. Man ändert sie mit
+\cs{colorlet} oder \cs{definecolor}:}
+\en{The colours have names, too: \texttt{map-ocean}, \texttt{map-land}, \texttt{map-coast},
+\texttt{map-lake}, \texttt{map-river}, \texttt{map-border}, \texttt{map-1} to \texttt{map-7},
+\texttt{map-tz-1} to \texttt{map-tz-3} and \texttt{map-solution}. Change them with
+\cs{colorlet} or \cs{definecolor}:}
+\begin{tkzexample}[]
+\colorlet{map-land}{white}
+\colorlet{map-ocean}{hhgymblau!25}
+\tikzset{map coast/.style={draw=hhgymblau!70!black, line width=0.4pt}}
+\begin{mapscene}[projection=equal earth, width=7cm]
+  \mapOcean \mapLand \mapCoast \mapOutline
+\end{mapscene}
+\end{tkzexample}

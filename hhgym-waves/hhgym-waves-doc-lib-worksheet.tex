@@ -1,0 +1,200 @@
+% hhgym-waves, Bibliothek / library worksheet
+\hhgymLibrarySection{worksheet}{\de{Arbeitsblätter}\en{worksheets}}\label{sec:worksheet}
+\subsection{\de{Lösungen ein- und ausblenden}\en{Showing and hiding solutions}}
+\de{Alle Zeichenbefehle kennen auch ohne die Bibliothek den Schalter \texttt{solution}. Solche Teile
+erscheinen nur nach \cs{hhgymset}\{\texttt{solutions=true}\}; sonst bleibt ihr
+Platz frei. Text schaltet \cs{hhgymIfSolutions}\marg{mit}\marg{ohne}.}
+\en{Even without the library, all drawing commands know the switch \texttt{solution}. Such parts appear
+only after \cs{hhgymset}\{\texttt{solutions=true}\}; otherwise their space is
+kept free. Text is switched by \cs{hhgymIfSolutions}\marg{with}\marg{without}.}
+\begin{tkzexample}[]
+\wavedef{A}{wavelength=4}
+\wavedef{B}{wavelength=2, amplitude=0.6}
+\newcommand\aufgabe{%
+  \begin{wavescene}[length=5.5, height=1.7, grid, x ticks=0.5,
+      y ticks=0.5, tick labels=false]
+    \drawwave[wave1, thick]{A}
+    \drawwave[wave2, thick]{B}
+    \drawwave[solution]{sum={A,B}}
+  \end{wavescene}}
+\begin{tabular}{cc}
+  \aufgabe & {\hhgymset{solutions=true}\aufgabe}
+\end{tabular}
+\end{tkzexample}
+
+
+\hhgymMacroSection{waveTask}
+\begin{NewMacroBox}{waveTask}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt eine Aufgabe mit zufälligen Zahlen, je nach Typ mit Bild, in der Sprache des
+Dokuments. Der Befehl steht im Text. Gleiche \texttt{seed} ergibt immer dieselbe Aufgabe.}
+\en{Writes an exercise with random numbers, depending on the type with a picture, in the
+language of the document. The command is used in the text. The same \texttt{seed} always
+yields the same exercise.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{\de{zufällig}\en{random}}{\de{Aufgabentyp, siehe unten}\en{type of exercise, see below}}
+\TOline{seed}{1}{\de{Zufallszahl}\en{random number}}
+\TOline{case}{---}{\de{\texttt{open} oder \texttt{closed} (Typ \texttt{pipe})}\en{\texttt{open} or \texttt{closed} (type \texttt{pipe})}}
+\TOline{picture}{below}{\de{Bild darunter, \texttt{right} oder \texttt{none}}\en{picture below, \texttt{right} or \texttt{none}}}
+\TOline{blanks}{---}{\de{Lücken für die Ergebnisse}\en{blanks for the results}}
+\TOline{number, points}{---}{\de{Nummer und Punktzahl}\en{number and points}}
+\TOline{space}{---}{\de{Platz zum Rechnen, etwa \texttt{2cm}}\en{space for the calculation, such as \texttt{2cm}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
+\toprule
+\normalfont\de{Typ}\en{type} & \de{Aufgabe}\en{exercise}\\
+\midrule
+read & \de{Momentbild ablesen, Frequenz berechnen}\en{read a snapshot, compute the frequency}\\
+speed & \de{Wellenlänge und Laufzeit von Schall}\en{wavelength and travel time of sound}\\
+superposition & \de{Summe zweier Wellen zeichnen}\en{draw the sum of two waves}\\
+standing & \de{stehende Welle auf einem Seil}\en{standing wave on a string}\\
+beat, doppler, pipe & \de{Schwebung, Doppler-Effekt, Orgelpfeife}\en{beats, Doppler effect, organ pipe}\\
+spring, pendulum & \de{Feder- und Fadenpendel}\en{spring and string pendulum}\\
+refraction, interference & \de{Brechung von Wasserwellen, Maxima zweier Erreger}\en{refraction of water waves, maxima of two exciters}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzltxexample}[]
+\waveTask[type=standing, seed=2, picture=right, blanks]{A}
+\end{tkzltxexample}
+\waveTask[type=standing, seed=2, picture=right, blanks]{A}
+
+\hhgymMacroSection{waveSolution}
+\begin{NewMacroBox}{waveSolution}{\oarg{always}\marg{\de{Name}\en{name}}}
+\de{Schreibt den Lösungsweg der Aufgabe mit diesem Namen, wenn \texttt{solutions=true}
+gilt, mit \texttt{always} immer. Er kann auch am Ende des Dokuments stehen.}
+\en{Writes the solution of the exercise with this name if \texttt{solutions=true} holds,
+and always with \texttt{always}. It can also be placed at the end of the document.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\waveTask[type=doppler, seed=3]{B}
+\waveSolution[always]{B}
+\end{tkzltxexample}
+\waveTask[type=doppler, seed=3]{B}
+\waveSolution[always]{B}
+
+\hhgymMacroSection{waveSheet}
+\begin{NewMacroBox}{waveSheet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Schreibt mehrere nummerierte Aufgaben. Sie heißen \meta{Name}\texttt{-1},
+\meta{Name}\texttt{-2} und so weiter. Übrige Optionen gehen an \cs{waveTask}.}
+\en{Writes several numbered exercises. They are called \meta{name}\texttt{-1},
+\meta{name}\texttt{-2} and so on. Other options are passed on to \cs{waveTask}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{types}{\de{alle}\en{all}}{\de{Liste der Typen, sonst zufällige Reihenfolge}\en{list of types, otherwise in random order}}
+\TOline{n}{4}{\de{Zahl der Aufgaben (Vorgabe mit \texttt{types}: eine je Typ)}\en{number of exercises (default with \texttt{types}: one per type)}}
+\TOline{seed, start}{1, 1}{\de{Zufallszahl, erste Nummer}\en{random number, first number}}
+\TOline{steps}{---}{\de{Lösungsweg nach jeder Aufgabe, wenn Lösungen sichtbar sind}\en{solution after each exercise if solutions are visible}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\hhgymset{solutions=true}
+\waveSheet[types={spring, superposition, refraction}, seed=5, steps]{C}
+\end{tkzltxexample}
+{\hhgymset{solutions=true}
+\waveSheet[types={spring, superposition, refraction}, seed=5, steps]{C}}
+
+\hhgymMacroSection{waveBlank}
+\begin{NewMacroBox}{waveBlank}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}\marg{\de{Größe}\en{quantity}}}
+\de{Lücke, in der mit Lösungen der Wert wie bei \cs{waveValue} steht. \texttt{width} ist
+ihre Breite (3em), \texttt{unit} eine Einheit, die immer zu sehen ist.}
+\en{Blank which, with solutions, contains the value as in \cs{waveValue}. \texttt{width} is
+its width (3em), \texttt{unit} a unit that is always visible.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\wavedef{W}{frequency=680 Hz, speed=340 m/s}
+$\lambda=$\waveBlank[unit=cm]{W}{wavelength}\qquad
+{\hhgymset{solutions=true}$\lambda=$\waveBlank[unit=cm]{W}{wavelength}}
+\end{tkzltxexample}
+\begin{center}
+\wavedef{W}{frequency=680 Hz, speed=340 m/s}
+$\lambda=$\waveBlank[unit=cm]{W}{wavelength}\qquad
+{\hhgymset{solutions=true}$\lambda=$\waveBlank[unit=cm]{W}{wavelength}}
+\end{center}
+
+\hhgymMacroSection{waveTable}
+\begin{NewMacroBox}{waveTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Wellen}\en{list of waves}}}
+\de{Tabelle mit einer Zeile je Welle, in der ein Teil der Werte fehlt.}
+\en{Table with one row per wave in which some of the values are missing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{\{wavelength, frequency, speed\}}{\de{Größen von \cs{waveValue}, auch mit Einheit wie \texttt{wavelength in cm}}\en{quantities of \cs{waveValue}, also with a unit such as \texttt{wavelength in cm}}}
+\TOline{given}{\de{erste zwei}\en{first two}}{\de{gegebene Größen oder \texttt{random}}\en{given quantities or \texttt{random}}}
+\TOline{known, seed}{2, 1}{\de{bei \texttt{random}: Werte je Zeile, Zufallszahl}\en{with \texttt{random}: values per row, random number}}
+\TOline{names}{---}{\de{erste Spalte mit den Namen}\en{first column with the names}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\newcommand\tabelle{\waveTable[given=random,
+  columns={wavelength in cm, frequency in Hz, speed in m/s, period in s}]
+  {{wavelength=85 cm, speed=340 m/s}, {wavelength=50 cm, frequency=10 Hz},
+   {speed=3 m/s, frequency=4 Hz}}}
+\tabelle\par\medskip {\hhgymset{solutions=true}\tabelle}
+\end{tkzltxexample}
+\begin{center}\small
+\newcommand\tabelle{\waveTable[given=random,
+  columns={wavelength in cm, frequency in Hz, speed in m/s, period in s}]
+  {{wavelength=85 cm, speed=340 m/s}, {wavelength=50 cm, frequency=10 Hz},
+   {speed=3 m/s, frequency=4 Hz}}}
+\tabelle\par\medskip {\hhgymset{solutions=true}\tabelle}
+\end{center}
+
+\hhgymMacroSection{waveMatch}
+\begin{NewMacroBox}{waveMatch}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste von Wellen}\en{list of waves}}}
+\de{Bilder in zufälliger Reihenfolge, denen die Angaben zuzuordnen sind.}
+\en{Pictures in random order to which the data are to be matched.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{\{wavelength, amplitude\}}{\de{angegebene Größen}\en{quantities shown}}
+\TOline{scene}{\de{Raster}\en{grid}}{\de{Optionen der Bilder, etwa \texttt{axes=time}}\en{options of the pictures, such as \texttt{axes=time}}}
+\TOline{columns, seed}{3, 1}{\de{Bilder je Zeile, Zufallszahl}\en{pictures per row, random number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\waveMatch[seed=2]{{wavelength=2}, {wavelength=1, amplitude=0.5},
+  {wavelength=2, amplitude=0.5}}
+\end{tkzltxexample}
+\waveMatch[seed=2]{{wavelength=2}, {wavelength=1, amplitude=0.5},
+  {wavelength=2, amplitude=0.5}}
+
+\hhgymMacroSection{wavePaper}
+\begin{NewMacroBox}{wavePaper}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ecke}\en{corner}}\marg{\de{Ecke}\en{corner}}}
+\de{Zeichenpapier zwischen zwei Ecken: \texttt{type=mm} (Vorgabe), \texttt{square} oder
+\texttt{dots}. \texttt{step} ist der Linienabstand (0.1, sonst 0.5).}
+\en{Drawing paper between two corners: \texttt{type=mm} (default), \texttt{square} or
+\texttt{dots}. \texttt{step} is the distance of the lines (0.1, otherwise 0.5).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \wavePaper{(0,0)}{(5,2)}
+  \begin{scope}[shift={(0,1)}]
+    \drawwave[domain=0:5]{wavelength=2.5, amplitude=0.7}
+  \end{scope}
+  \wavePaper[type=square]{(5.5,0)}{(8.5,2)}
+  \wavePaper[type=dots]{(9,0)}{(12,2)}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{wave paper 1}{draw=orange!75!black, opacity=0.3, line width=0.1pt}{\de{Linienart 1 des Millimeterpapiers}\en{line type 1 of the graph paper}}
+\hhgymStyle{line}{wave paper 2}{draw=orange!75!black, opacity=0.45, line width=0.25pt}{\de{Linienart 2 des Millimeterpapiers}\en{line type 2 of the graph paper}}
+\hhgymStyle{line}{wave paper 3}{draw=orange!75!black, opacity=0.65, line width=0.5pt}{\de{Linienart 3 des Millimeterpapiers}\en{line type 3 of the graph paper}}
+\hhgymStyle{line}{wave paper square}{draw=black!35, line width=0.25pt}{\de{Kästchenpapier}\en{squared paper}}
+\hhgymStyle{dot}{wave paper dot}{fill=black!55, minimum size=1pt}{\de{Punktpapier}\en{dotted paper}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{wave paper 2/.append style={draw=red, very thick},
+  wave paper dot/.append style={fill=orange}}
+\begin{tikzpicture}
+  \wavePaper{(0,0)}{(5,2)}
+  \begin{scope}[shift={(0,1)}]
+    \drawwave[domain=0:5]{wavelength=2.5, amplitude=0.7}
+  \end{scope}
+  \wavePaper[type=square]{(5.5,0)}{(8.5,2)}
+  \wavePaper[type=dots]{(9,0)}{(12,2)}
+\end{tikzpicture}}
+\end{tkzexample}

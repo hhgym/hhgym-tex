@@ -1,3 +1,219 @@
+% hhgym-spirograph: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{hhgym-sphere}{\de{nur für die Bibliothek \texttt{sphere}}\en{only for the library \texttt{sphere}}}
+\hhgymNeed{animate}{\de{für die Bibliothek \texttt{animation}}\en{for the library \texttt{animation}}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-spirograph}
+\end{tkzltxexample}
+\de{Bibliotheken lädt man als Paketoption oder später in der Präambel, siehe
+Abschnitt~\ref{sec:libs}.}
+\en{Libraries are loaded as package options or later in the preamble, see
+section~\ref{sec:libs}.}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
+\textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
+nötig ist. Jedes Bild wird in \texttt{\textbackslash jobname-sp<n>.tex}
+zwischengespeichert und nur neu gerechnet, wenn sich etwas ändert.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX}
+(recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
+\texttt{pdflatex -shell-escape}. Every picture is cached in
+\texttt{\textbackslash jobname-sp<n>.tex} and only recomputed when something
+changes.}
+
+\section{\de{Befehle}\en{Commands}}
+\de{Alle Befehle werden in einer \texttt{tikzpicture} benutzt. Längen sind
+Ti\emph{k}Z-Einheiten (normal cm); \texttt{scale} wirkt wie gewohnt.
+Unbekannte Optionen sind Ti\emph{k}Z-Optionen und gelten für die Kurve
+(z.\,B.~\texttt{blue}, \texttt{thick}, \texttt{fill=…}).}
+\en{All commands are used inside a \texttt{tikzpicture}. Lengths are
+Ti\emph{k}Z units (cm by default); \texttt{scale} works as usual. Unknown
+options are Ti\emph{k}Z options and apply to the curve
+(e.\,g.~\texttt{blue}, \texttt{thick}, \texttt{fill=…}).}
+
+\hhgymMacroSection{spirograph}
+\begin{NewMacroBox}{spirograph}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Kurve, die ein Stift im Loch eines Zahnrads beschreibt, das
+innen in einem Zahnkranz (\texttt{inside}), außen an einem Zahnrad
+(\texttt{outside}) oder auf einer Zahnstange (\texttt{rack}) abrollt.
+Die Teilkreisradien sind $R=\tfrac12 m Z_1$ und $r=\tfrac12 m Z_2$
+(Modul $m$, Zähnezahlen $Z_1$, $Z_2$).}
+\en{Draws the curve traced by a pen in a hole of a wheel that rolls inside a
+ring (\texttt{inside}), outside a fixed wheel (\texttt{outside}) or along a
+rack (\texttt{rack}). The pitch radii are $R=\tfrac12 m Z_1$ and
+$r=\tfrac12 m Z_2$ (module $m$, numbers of teeth $Z_1$, $Z_2$).}
+\begin{hhgymTable}
+\hhgymHead{\de{Zahnräder}\en{Gears}}{\de{Vorgabe}\en{Default}}{\de{Bedeutung}\en{Meaning}}
+\TOline{ring teeth}{96}{\de{Zähne $Z_1$ des festen Zahnkranzes bzw. Zahnrads}\en{teeth $Z_1$ of the fixed ring or wheel}}
+\TOline{wheel teeth}{36}{\de{Zähne $Z_2$ des rollenden Rads}\en{teeth $Z_2$ of the rolling wheel}}
+\TOline{module}{0.1}{\de{Modul $m$: Teilkreisdurchmesser je Zahn (in Ti\emph{k}Z-Einheiten)}\en{module $m$: pitch diameter per tooth (in Ti\emph{k}Z units)}}
+\TOline{inside}{\de{gesetzt}\en{set}}{\de{Rad rollt innen im Zahnkranz (Hypotrochoide)}\en{wheel rolls inside the ring (hypotrochoid)}}
+\TOline{outside}{}{\de{Rad rollt außen am festen Rad (Epitrochoide)}\en{wheel rolls outside the fixed wheel (epitrochoid)}}
+\TOline{rack}{}{\de{Rad rollt auf einer Zahnstange (Trochoide)}\en{wheel rolls along a rack (trochoid)}}
+\TOline{around}{}{\de{der Kranz rollt um das feste Rad; der Stift sitzt auf einer Platte am Kranz}\en{the ring rolls around the fixed wheel; the pen sits on a plate fixed to the ring}}
+\TOline{mode}{inside}{\de{dasselbe als Wert: \texttt{inside}, \texttt{outside}, \texttt{rack}, \texttt{around}}\en{the same as a value: \texttt{inside}, \texttt{outside}, \texttt{rack}, \texttt{around}}}
+\TOline{pressure angle}{20}{\de{Eingriffswinkel in Grad; bestimmt, wie schräg die Zahnflanken sind}\en{pressure angle in degrees; sets the slope of the tooth flanks}}
+\TOline{tooth profile}{trapezoid}{\de{Zahnform: \texttt{trapezoid} oder \texttt{involute} (echte Evolventenflanken)}\en{tooth form: \texttt{trapezoid} or \texttt{involute} (true involute flanks)}}
+\TOline{involute}{}{\de{kurz für \texttt{tooth profile=involute}}\en{short for \texttt{tooth profile=involute}}}
+\TOline{even teeth}{false}{\de{ungerade Zähnezahlen um 1 verkleinern (macht \textsf{pst-spirograph} immer)}\en{reduce odd numbers of teeth by 1 (\textsf{pst-spirograph} always does this)}}
+\TOline{start tooth}{0}{\de{Rad um so viele Zähne verdreht einsetzen}\en{insert the wheel turned by that many teeth}}
+\midrule
+\hhgymHead{\de{Stift}\en{Pen}}{\de{Vorgabe}\en{Default}}{\de{Bedeutung}\en{Meaning}}
+\TOline{hole}{0}{\de{Loch $0$ (außen) bis $8$ (innen); die Löcher liegen auf einer Spirale}\en{hole $0$ (outer) to $8$ (inner); the holes lie on a spiral}}
+\TOline{holes}{---}{\de{Liste von Löchern, z.\,B. \texttt{\{0,4,8\}}: je eine Kurve}\en{list of holes, e.\,g. \texttt{\{0,4,8\}}: one curve each}}
+\TOline{hole count}{9}{\de{Zahl der Löcher im Rad}\en{number of holes in the wheel}}
+\TOline{hole layout}{spiral}{\de{\texttt{original}: Löcher wie in \textsf{pst-spirograph}, $d_k=r(1-\frac k9)$, je $60^\circ$ weiter}\en{\texttt{original}: holes as in \textsf{pst-spirograph}, $d_k=r(1-\frac k9)$, $60^\circ$ apart}}
+\TOline{original holes}{}{\de{kurz für \texttt{hole layout=original}}\en{short for \texttt{hole layout=original}}}
+\TOline{pen}{---}{\de{statt eines Lochs: Abstand $d$ des Stifts vom Mittelpunkt als Vielfaches von $r$}\en{instead of a hole: distance $d$ of the pen from the centre as a multiple of $r$}}
+\TOline{pen angle}{0}{\de{zusätzliche Drehung des Lochs im Rad (Grad)}\en{extra rotation of the hole in the wheel (degrees)}}
+\TOline{arm}{auto}{\de{Arm als Platte zeichnen: \texttt{auto} nur, wenn der Stift außerhalb des Rads liegt; \texttt{true}, \texttt{false}}\en{draw the arm as a plate: \texttt{auto} only if the pen lies outside the wheel; \texttt{true}, \texttt{false}}}
+\TOline{arm width}{0.2}{\de{Breite des Arms als Vielfaches von $r$}\en{width of the arm as a multiple of $r$}}
+\midrule
+\hhgymHead{\de{Bereich}\en{Range}}{\de{Vorgabe}\en{Default}}{\de{Bedeutung}\en{Meaning}}
+\TOline{start}{0}{\de{Winkel (Grad), bei dem der Radmittelpunkt beginnt; bei \texttt{rack} die Startposition}\en{angle (degrees) at which the wheel centre starts; for \texttt{rack} the start position}}
+\TOline{turns}{auto}{\de{Umläufe des Radmittelpunkts; \texttt{auto} schließt die Kurve. Bei \texttt{rack}: Umdrehungen des Rads (Vorgabe 3)}\en{turns of the wheel centre; \texttt{auto} closes the curve. For \texttt{rack}: revolutions of the wheel (default 3)}}
+\TOline{progress}{1}{\de{Anteil des Wegs von $0$ bis $1$, z.\,B. für Animationen}\en{fraction of the path from $0$ to $1$, e.\,g. for animations}}
+\TOline{rack length}{---}{\de{Länge des Wegs auf der Zahnstange (statt \texttt{turns})}\en{length of the path along the rack (instead of \texttt{turns})}}
+\TOline{samples}{24}{\de{Bézierbögen je Umdrehung des Rads}\en{Bézier arcs per revolution of the wheel}}
+\midrule
+\hhgymHead{\de{Darstellung}\en{Display}}{\de{Vorgabe}\en{Default}}{\de{Bedeutung}\en{Meaning}}
+\TOline{show ring}{false}{\de{Zahnkranz, festes Rad bzw. Zahnstange zeichnen}\en{draw the ring, fixed wheel or rack}}
+\TOline{show wheel}{false}{\de{rollendes Rad mit Löchern an der Endstellung zeichnen}\en{draw the rolling wheel with its holes at the end position}}
+\TOline{show pen}{false}{\de{Stift (Punkt) mit Arm zum Radmittelpunkt}\en{pen (dot) with an arm to the wheel centre}}
+\TOline{show holes}{true}{\de{Löcher im Rad zeichnen}\en{draw the holes in the wheel}}
+\TOline{show teeth}{true}{\de{Zähne zeichnen; \texttt{false} gibt glatte Kreise}\en{draw teeth; \texttt{false} gives plain circles}}
+\TOline{show circles}{false}{\de{Teilkreise, Bahn des Radmittelpunkts}\en{pitch circles, path of the wheel centre}}
+\TOline{show curve}{true}{\de{Kurve zeichnen}\en{draw the curve}}
+\TOline{show all}{}{\texttt{show ring, show wheel, show pen}}
+\TOline{snapshot}{---}{\de{\texttt{snapshot=$t$}: \texttt{turns=$t$} und \texttt{show all}}\en{\texttt{snapshot=$t$}: \texttt{turns=$t$} and \texttt{show all}}}
+\TOline{copies}{1}{\de{Zahl der gedrehten Kopien der Kurve}\en{number of rotated copies of the curve}}
+\TOline{copy angle}{auto}{\de{Drehwinkel zwischen den Kopien; \texttt{auto} setzt die Kopien zwischen die Bögen}\en{rotation between copies; \texttt{auto} puts the copies between the lobes}}
+\TOline{copy teeth}{---}{\de{stattdessen: Rad je Kopie um so viele Zähne versetzen (Vorgabe 1 bei unrunden Formen)}\en{instead: shift the wheel by that many teeth per copy (default 1 for non-circular shapes)}}
+\TOline{colors}{---}{\de{Farbliste, reihum für die Kurven (Löcher, Kopien)}\en{list of colours, used in turn for the curves (holes, copies)}}
+\TOline{rainbow}{0}{\de{Kurve in so vielen Abschnitten mit Regenbogenfarben (ohne Wert: 90)}\en{curve in that many pieces with rainbow colours (without value: 90)}}
+\TOline{rainbow saturation}{0.85}{\de{Sättigung der Regenbogenfarben}\en{saturation of the rainbow colours}}
+\TOline{rainbow brightness}{0.8}{\de{Helligkeit der Regenbogenfarben}\en{brightness of the rainbow colours}}
+\TOline{fade}{---}{\de{Kurve wird bis zu dieser Deckkraft blasser (ohne Wert: 0.15)}\en{curve fades to this opacity (without value: 0.15)}}
+\TOline{fixed box}{false}{\de{Bildgröße des ganzen Ablaufs, unabhängig von \texttt{progress}}\en{picture size of the whole motion, independent of \texttt{progress}}}
+\TOline{at}{(0,0)}{\de{Mittelpunkt des Zahnkranzes, z.\,B. \texttt{at=\{(3,0)\}}}\en{centre of the ring, e.\,g. \texttt{at=\{(3,0)\}}}}
+\TOline{rotate}{0}{\de{Drehung der ganzen Figur (Grad)}\en{rotation of the whole figure (degrees)}}
+\TOline{\meta{TikZ}}{every curve}{\de{jede andere Option gilt für die Kurve}\en{every other option applies to the curve}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\subsection{\de{Zähne und Löcher}\en{Teeth and holes}}
+\de{Ohne Optionen rollt ein Rad mit 36 Zähnen in einem Kranz mit 96 Zähnen;
+der Stift steckt im äußersten Loch. Die Kurve schließt sich nach drei
+Umläufen und hat acht Bögen.}
+\en{Without options a wheel with 36 teeth rolls in a ring with 96 teeth, with
+the pen in the outermost hole. The curve closes after three turns and has
+eight lobes.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spirograph
+  \spirograph[at={(11,0)}, hole=5, blue, show ring]
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Mit \texttt{holes} werden mehrere Löcher auf einmal gezeichnet, mit
+\texttt{colors} jedes in einer eigenen Farbe.}
+\en{\texttt{holes} draws several holes at once, \texttt{colors} gives each its
+own colour.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \spirograph[ring teeth=120, wheel teeth=48, holes={0,2,4,6,8},
+    colors={red,orange,green!60!black,blue,violet}]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Momentaufnahmen}\en{Snapshots}}
+\de{\texttt{turns} begrenzt die Kurve; mit \texttt{snapshot} sieht man Rad und
+Stift an der Stelle, an der der Stift gerade ist. Die Zähne greifen immer
+richtig ineinander.}
+\en{\texttt{turns} limits the curve; with \texttt{snapshot} you see the wheel
+and the pen where the pen is at that moment. The teeth always mesh.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.3]
+  \foreach \t [count=\i from 0] in {0.15,0.6,1.4,3} {
+    \spirograph[at={(\i*11.2,0)}, snapshot=\t, hole=3, show circles]
+  }
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Außen abrollen: Epitrochoiden}\en{Rolling outside: epitrochoids}}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \spirograph[outside, ring teeth=40, wheel teeth=24, hole=1,
+    snapshot=1.7, thick, blue]
+  \spirograph[outside, ring teeth=40, wheel teeth=24, hole=1,
+    at={(9.5,0)}, blue, fill=blue!10, even odd rule]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Zahnstange}\en{Rack}}
+\de{Auf der Zahnstange liegt die Teilgerade auf der $x$-Achse; \texttt{start}
+ist die Anfangsposition des Radmittelpunkts.}
+\en{The pitch line of the rack is the $x$ axis; \texttt{start} is the initial
+position of the wheel centre.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.65]
+  \spirograph[rack, wheel teeth=24, hole=0, turns=2.3,
+    show all, show circles]
+  \spirograph[rack, wheel teeth=24, hole=6, turns=2.3, blue]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Kopien und Farben}\en{Copies and colours}}
+\de{Am Spielzeug dreht man das Rad nach einer fertigen Kurve um ein paar Zähne
+weiter. \texttt{copies} macht das: Die Kopien werden um
+\texttt{copy angle} gedreht, ohne Angabe genau zwischen die Bögen.}
+\en{With the toy you turn the wheel on by a few teeth after a finished curve.
+\texttt{copies} does this: the copies are rotated by \texttt{copy angle},
+by default exactly between the lobes.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+  \spirograph[ring teeth=96, wheel teeth=60, hole=1, copies=4,
+    colors={red!80!black, orange, teal, blue}]
+  \spirograph[ring teeth=96, wheel teeth=60, hole=1, copies=12,
+    copy angle=5, at={(10.5,0)}, line width=0.3pt, violet]
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{\texttt{rainbow} teilt die Kurve in Abschnitte mit wechselndem Farbton;
+so sieht man, in welcher Reihenfolge der Stift zeichnet.}
+\en{\texttt{rainbow} splits the curve into pieces with changing hue, which
+shows the order in which the pen draws.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+  \spirograph[ring teeth=105, wheel teeth=45, hole=1, rainbow]
+  \spirograph[outside, ring teeth=48, wheel teeth=30, hole=0,
+    rainbow=60, rainbow saturation=0.6, at={(11,0)}, line width=1pt]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Eingriffswinkel und Modul}\en{Pressure angle and module}}
+\de{Der Eingriffswinkel ändert nur das Aussehen der Zähne, nicht die Kurve.
+Ein größerer Modul gibt größere Zähne und bei gleicher Zähnezahl ein
+größeres Bild.}
+\en{The pressure angle changes only the look of the teeth, not the curve. A
+larger module gives larger teeth and, for the same numbers of teeth, a
+larger picture.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \foreach \a [count=\i from 0] in {0,20,30} {
+    \spirograph[ring teeth=24, wheel teeth=10, module=0.25, hole=4,
+      pressure angle=\a, snapshot=0.3, at={(\i*7.4,0)}]
+    \node at (\i*7.4,-3.8) {\a$^\circ$};
+  }
+\end{tikzpicture}
+\end{tkzexample}
+
 % Gemeinsamer Text der deutschen und englischen Dokumentation (neue Teile des
 % Kerns). \de{...} erscheint nur deutsch, \en{...} nur englisch.
 \subsection{\de{Zahnform und Löcher wie im Original}\en{Tooth profile and original holes}}
@@ -54,5 +270,213 @@ around the fixed wheel.}
   \spirograph[ring teeth=105, wheel teeth=45, hole=1, fade, thick]
   \spirograph[ring teeth=105, wheel teeth=45, hole=1, progress=0.6,
     show all, at={(13,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+
+
+\hhgymMacroSection{trochoid}
+\begin{NewMacroBox}{trochoid}{\oarg{\de{Optionen}\en{options}}\marg{R}\marg{r}\marg{d}}
+\de{Rollkurve mit beliebigen Radien: Ein Kreis vom Radius $r$ rollt innen
+(\texttt{inside}) oder außen (\texttt{outside}) auf einem Kreis vom Radius
+$R$ oder auf einer Geraden (\texttt{rack}); der Stift hat den Abstand $d$
+vom Mittelpunkt des rollenden Kreises. Kreise ohne Zähne und ohne Löcher.
+\texttt{turns=auto} schließt die Kurve, wenn $R/r$ ein Bruch mit Nenner
+höchstens 1000 ist.}
+\en{Roulette with arbitrary radii: a circle of radius $r$ rolls inside
+(\texttt{inside}) or outside (\texttt{outside}) a circle of radius $R$ or
+along a line (\texttt{rack}); the pen is at distance $d$ from the centre of
+the rolling circle. Circles without teeth and holes. \texttt{turns=auto}
+closes the curve if $R/r$ is a fraction with denominator at most 1000.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{R}{4}{\de{Radius des festen Kreises}\en{radius of the fixed circle}}
+\TAline{r}{1}{\de{Radius des rollenden Kreises}\en{radius of the rolling circle}}
+\TAline{d}{1}{\de{Abstand des Stifts vom Mittelpunkt; $d=r$ gibt Zykloiden mit Spitzen}\en{distance of the pen from the centre; $d=r$ gives cycloids with cusps}}
+\midrule
+\OptHead
+\TOline{inside, outside, rack}{inside}{\de{wie bei \cs{spirograph}}\en{as for \cs{spirograph}}}
+\TOline{pen angle, start, turns}{}{\de{wie bei \cs{spirograph}}\en{as for \cs{spirograph}}}
+\TOline{show \dots, copies, colors, rainbow, at, rotate}{}{\de{wie bei \cs{spirograph}}\en{as for \cs{spirograph}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+  \trochoid[show circles, show wheel, show pen, turns=0.85, thick]{4}{1}{1}
+  \trochoid[at={(9,0)}, blue, thick]{3}{1}{1}
+  \trochoid[at={(16,0)}, outside, red, thick]{1}{1}{1}
+  \node at (0,-5) {astroid}; \node at (9,-5) {deltoid};
+  \node at (16,-5) {cardioid};
+\end{tikzpicture}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.55]
+  \trochoid[show circles, show wheel, show pen, turns=0.85, thick]{4}{1}{1}
+  \trochoid[at={(9,0)}, blue, thick]{3}{1}{1}
+  \trochoid[at={(16,0)}, outside, red, thick]{1}{1}{1}
+  \node at (0,-5) {Astroide}; \node at (9,-5) {Deltoide};
+  \node at (16,-5) {Kardioide};
+\end{tikzpicture}
+\end{tkzexample}
+\fi
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \trochoid[show ring, show wheel, show pen, show circles, turns=0.6,
+    thick, teal]{4}{2}{1.5}
+  \trochoid[rack, show all, show circles, turns=1.6, thick,
+    at={(-4,-6.5)}]{0}{1}{1}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Beim ersten Bild ist $R=2r$: Die Kurve ist eine Ellipse mit den Halbachsen
+$r+d$ und $r-d$. Beim zweiten Bild ($d=r$, Gerade) entsteht die gewöhnliche
+Zykloide; bei \texttt{rack} wird $R$ nicht benutzt.}
+\en{In the first picture $R=2r$: the curve is an ellipse with semi-axes $r+d$
+and $r-d$. The second picture ($d=r$, line) shows the common cycloid; with
+\texttt{rack}, $R$ is not used.}
+
+\hhgymMacroSection{spirogear}
+\begin{NewMacroBox}{spirogear}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet ein einzelnes Zahnrad (mit Löchern) oder mit \texttt{internal}
+einen Zahnkranz. Mittelpunkt bei \texttt{at}; der Teilkreisradius ist
+$\tfrac12 m Z$.}
+\en{Draws a single gear wheel (with holes) or, with \texttt{internal}, a ring.
+Centre at \texttt{at}; the pitch radius is $\tfrac12 m Z$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{teeth}{24}{\de{Zähnezahl $Z$}\en{number of teeth $Z$}}
+\TOline{module}{0.1}{\de{Modul $m$}\en{module $m$}}
+\TOline{internal}{false}{\de{Innenverzahnung (Zahnkranz)}\en{internal teeth (ring)}}
+\TOline{gear angle}{0}{\de{Drehung des Rads in Grad}\en{rotation of the gear in degrees}}
+\TOline{pressure angle}{20}{\de{Eingriffswinkel}\en{pressure angle}}
+\TOline{tooth profile, hole layout}{trapezoid, spiral}{\de{wie bei \cs{spirograph}}\en{as for \cs{spirograph}}}
+\TOline{shape}{---}{\de{unrunde Form, siehe Abschnitt~\ref{sec:shapes}}\en{non-circular shape, see section~\ref{sec:shapes}}}
+\TOline{show holes, hole count}{true, 9}{\de{Löcher}\en{holes}}
+\TOline{show teeth}{true}{\de{Zähne oder glatter Kreis}\en{teeth or plain circle}}
+\TOline{show circles}{false}{\de{Teilkreis gestrichelt}\en{dashed pitch circle}}
+\TOline{at, rotate}{(0,0), 0}{\de{Lage}\en{position}}
+\TOline{\meta{TikZ}}{every gear}{\de{jede andere Option gilt für das Rad}\en{every other option applies to the gear}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Zwei Räder greifen ineinander, wenn ihr Abstand die Summe der
+Teilkreisradien ist und das eine um eine halbe Zahnteilung gedreht ist.}
+\en{Two gears mesh when their distance is the sum of the pitch radii and one
+of them is turned by half a tooth pitch.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \spirogear[teeth=30, module=0.15, show circles]
+  \spirogear[teeth=18, module=0.15, at={(3.6,0)}, gear angle=10,
+    fill=green!25, show circles]
+  \spirogear[teeth=40, module=0.15, internal, at={(8.5,0)},
+    fill=gray!20, show circles]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{spirographset}
+\begin{NewMacroBox}{spirographset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen für alle folgenden Befehle (lokal zur Gruppe).
+Ti\emph{k}Z-Optionen für die Kurve setzt man hier über den Stil
+\texttt{curve}.}
+\en{Sets defaults for all following commands (local to the group). Ti\emph{k}Z
+options for the curve are set here through the style \texttt{curve}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Optionen}\en{options}}{module=0.08}{\de{alle Optionen von \cs{spirograph}}\en{all options of \cs{spirograph}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \spirographset{ring teeth=80, wheel teeth=30, module=0.12,
+    curve/.style={blue!70!black, line width=0.4pt}, show ring}
+  \spirograph[hole=1]
+  \spirograph[hole=6, at={(11,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{spirographRawValue}
+\begin{NewMacroBox}{spirographRawValue}{\marg{Name}}
+\de{Gibt eine Kennzahl der zuletzt gezeichneten Kurve aus (expandierbar).}
+\en{Returns a characteristic number of the last curve drawn (expandable).}
+\begin{hhgymTable}
+\hhgymHead{Name}{\de{Beispiel}\en{Example}}{\de{Bedeutung}\en{Meaning}}
+\TAline{lobes}{8}{\de{Zahl der Bögen $Z_1/g$, $g=\operatorname{ggT}(Z_1,Z_2)$}\en{number of lobes $Z_1/g$, $g=\gcd(Z_1,Z_2)$}}
+\TAline{turns}{3}{\de{Umläufe des Radmittelpunkts bis zum Schließen $Z_2/g$}\en{turns of the wheel centre until the curve closes, $Z_2/g$}}
+\TAline{spins}{5}{\de{Umdrehungen des Rads um sich selbst, $(Z_1\mp Z_2)/g$}\en{revolutions of the wheel about itself, $(Z_1\mp Z_2)/g$}}
+\TAline{gcd}{12}{\de{$g=\operatorname{ggT}(Z_1,Z_2)$}\en{$g=\gcd(Z_1,Z_2)$}}
+\TAline{R, r, d}{4.8}{\de{Radien und Stiftabstand}\en{radii and pen distance}}
+\TAline{ratio}{2.6667}{$R/r$}
+\TAline{length}{59.3}{\de{Länge der gezeichneten Kurve}\en{length of the curve drawn}}
+\end{hhgymTable}
+\de{\cs{spirographValue}\oarg{Zahlformat}\marg{Name} setzt den Wert mit
+\cs{pgfmathprintnumber}.}
+\en{\cs{spirographValue}\oarg{number format}\marg{name} typesets the value with
+\cs{pgfmathprintnumber}.}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spirograph[ring teeth=84, wheel teeth=36, hole=2, show ring]
+  \node[align=left, anchor=west] at (5,0) {%
+    $Z_1=84$, $Z_2=36$\\
+    lobes: \spirographRawValue{lobes}\\
+    turns: \spirographRawValue{turns}\\
+    revolutions of the wheel: \spirographRawValue{spins}\\
+    $R=\spirographValue{R}$, $r=\spirographRawValue{r}$,
+    $d=\spirographRawValue{d}$};
+\end{tikzpicture}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spirograph[ring teeth=84, wheel teeth=36, hole=2, show ring]
+  \node[align=left, anchor=west] at (5,0) {%
+    $Z_1=84$, $Z_2=36$\\
+    Bögen: \spirographRawValue{lobes}\\
+    Umläufe: \spirographRawValue{turns}\\
+    Umdrehungen des Rads: \spirographRawValue{spins}\\
+    $R=\spirographValue{R}$, $r=\spirographRawValue{r}$,
+    $d=\spirographRawValue{d}$};
+\end{tikzpicture}
+\end{tkzexample}
+\fi
+
+% Gemeinsamer Text (deutsch/englisch): Bibliotheken
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:stile}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das
+ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil,
+\texttt{.append style} ergänzt ihn. Die Probe zeigt den Stil an einem einfachen
+Stück; ein Strich steht dort, wo ein Stil allein nichts zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the
+whole document or until the end of the group: \texttt{.style} replaces a style,
+\texttt{.append style} adds to it. The sample shows the style on a simple piece; a
+dash marks styles that draw nothing on their own.}
+\begin{hhgymStyles}
+\hhgymStyle[{draw, line width=0.6pt, red, line join=round}]{line}{curve}{draw, line width=0.6pt, red, line join=round}{\de{gezeichnete Kurve}\en{the curve drawn}}
+\hhgymStyle[{draw=black!60, fill=black!8, line width=0.4pt, even odd rule}]{area}{ring}{draw=black!60, fill=black!8, line width=0.4pt, even odd rule}{\de{Zahnkranz}\en{toothed ring}}
+\hhgymStyle[{draw=black!60, fill=cyan!25, fill opacity=0.6, line width=0.4pt, even odd rule}]{area}{wheel}{draw=black!60, fill=cyan!25, fill opacity=0.6, line width=0.4pt, even odd rule}{\de{Rad}\en{wheel}}
+\hhgymStyle[{draw=black!50, fill=white, line width=0.3pt}]{area}{holes style}{draw=black!50, fill=white, line width=0.3pt}{\de{Löcher im Rad}\en{holes of the wheel}}
+\hhgymStyle[{fill=red!80!black, draw=black!70, line width=0.3pt}]{area}{pen hole}{fill=red!80!black, draw=black!70, line width=0.3pt}{\de{Loch mit dem Stift}\en{hole with the pen}}
+\hhgymStyle[{draw=black!70, line width=0.5pt}]{line}{pen arm}{draw=black!70, line width=0.5pt}{\de{Arm zum Stift als Linie}\en{arm to the pen as a line}}
+\hhgymStyle[{draw=black!60, fill=cyan!25, fill opacity=0.6, line width=0.4pt}]{area}{arm style}{draw=black!60, fill=cyan!25, fill opacity=0.6, line width=0.4pt}{\de{Arm als Platte}\en{arm as a plate}}
+\hhgymStyle[{draw=black!70, fill=yellow!60!orange!70, line width=0.4pt}]{area}{screw}{draw=black!70, fill=yellow!60!orange!70, line width=0.4pt}{\de{Schraube des Arms}\en{screw of the arm}}
+\hhgymStyle[{draw=black!45, dashed, line width=0.4pt}]{line}{circles}{draw=black!45, dashed, line width=0.4pt}{\de{Teilkreise und Hilfskreise}\en{pitch circles and auxiliary circles}}
+\hhgymStyle[{draw=black!60, fill=orange!25, line width=0.4pt, even odd rule}]{area}{gear}{draw=black!60, fill=orange!25, line width=0.4pt, even odd rule}{\de{Zahnrad von \cs{spirogear}}\en{gear of \cs{spirogear}}}
+\end{hhgymStyles}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.6]
+  \spirograph[ring teeth=64, wheel teeth=24, module=0.15, hole=2,
+    snapshot=1.6, show circles, line width=1.2pt, orange!90!black,
+    ring/.style={fill=gray!25, draw=gray},
+    wheel/.style={fill=green!30, draw=green!40!black},
+    pen hole/.style={fill=orange}, circles/.style={densely dotted, blue}]
 \end{tikzpicture}
 \end{tkzexample}

@@ -1,0 +1,450 @@
+% hhgym-logic: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{amsmath}{\de{Text in Ausdrücken}\en{text in expressions}}
+\hhgymNeed{animate}{\de{für die Bibliothek \texttt{animation}}\en{for the library \texttt{animation}}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-logic}
+\end{tkzltxexample}
+\de{Bibliotheken lädt man als Paketoption oder später in der Präambel, siehe
+Abschnitt~\ref{sec:libs}.}
+\en{Libraries are loaded as package options or later in the preamble, see
+section~\ref{sec:libs}.}
+\de{Die zweite Zeile lädt zusätzlich Bibliotheken; die dritte lädt eine später in der
+Präambel. Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
+\textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape} nötig ist.
+Die Ergebnisse werden gespeichert, sodass danach auch \texttt{pdflatex} allein genügt.}
+\en{The second line also loads libraries; the third one loads one later in the preamble.
+All computations are done in Lua: directly with \textbf{LuaLaTeX} (recommended), or with
+\textbf{pdfLaTeX} via \texttt{texlua}, which needs \texttt{pdflatex -shell-escape}. The
+results are stored, so that \texttt{pdflatex} alone is sufficient afterwards.}
+
+\de{Bei einem Fehler steht \texttt{??} im Dokument und der Grund in der Log-Datei nach
+\texttt{hhgym-logic Warnung}, etwa: Klammer nicht geschlossen, Variable unbekannt oder
+Option unbekannt.}
+\en{In case of an error, the document shows \texttt{??} and the log file gives the reason
+(in German) after \texttt{hhgym-logic Warnung}, for example a missing parenthesis, an
+unknown variable or an unknown option.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Aussagen schreiben}\en{Writing propositions}}\label{sec:expr}
+\de{Ausdrücke darf man in \LaTeX, in Wörtern oder mit Zeichen eingeben und mischen:}
+\en{Expressions can be entered in \LaTeX, in words or with characters, which may be
+mixed:}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\de{nicht}\en{not} & \texttt{\textbackslash neg}, \texttt{\textbackslash overline\{A\}} & \texttt{not}, \texttt{!}, \texttt{\textasciitilde}, \texttt{A'}\\
+\de{und}\en{and} & \texttt{\textbackslash land}, \texttt{\textbackslash cap}, \texttt{\textbackslash cdot} & \texttt{and}, \texttt{*}, \texttt{\&}, \texttt{\&\&}\\
+\de{nicht beide}\en{not both} (NAND) & \texttt{\textbackslash uparrow}, \texttt{\textbackslash barwedge} & \texttt{nand}\\
+\de{oder}\en{or} & \texttt{\textbackslash lor}, \texttt{\textbackslash cup} & \texttt{or}, \texttt{+}, \texttt{|}, \texttt{||}\\
+\de{keines von beiden}\en{neither} (NOR) & \texttt{\textbackslash downarrow} & \texttt{nor}\\
+\de{entweder oder}\en{exclusive or} & \texttt{\textbackslash oplus}, \texttt{\textbackslash veebar} & \texttt{xor}\\
+\de{beide oder keines}\en{both or neither} (XNOR) & \texttt{\textbackslash odot} & \texttt{xnor}\\
+\de{wenn, dann}\en{if, then} & \texttt{\textbackslash to}, \texttt{\textbackslash Rightarrow} & \texttt{implies}, \texttt{->}, \texttt{=>}\\
+\de{umgekehrt}\en{converse} & \texttt{\textbackslash leftarrow} & \texttt{<-}\\
+\de{genau dann, wenn}\en{if and only if} & \texttt{\textbackslash leftrightarrow}, \texttt{\textbackslash iff}, \texttt{\textbackslash equiv} & \texttt{iff}, \texttt{<->}, \texttt{=}\\
+\de{wahr, falsch}\en{true, false} & \texttt{\textbackslash top}, \texttt{\textbackslash bot} & \texttt{1}, \texttt{0}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Auch \texttt{und}, \texttt{oder}, \texttt{nicht} und die Unicode-Zeichen sind erlaubt.
+Am stärksten bindet \emph{nicht}, dann \emph{und} mit NAND, dann alle übrigen von links
+nach rechts, dann die Folgerung und zuletzt die Äquivalenz. Mischt man \emph{oder} mit NOR
+oder XOR ohne Klammern, nennt die Log-Datei die gewählte Lesart.}
+\en{Unicode characters are accepted, too. \emph{Not} binds most strongly, then \emph{and}
+with NAND, then all others from left to right, then implication and finally equivalence. If
+\emph{or} is mixed with NOR or XOR without parentheses, the log file states how the
+expression was read.}
+
+\de{Variablen haben beliebig lange Namen, auch mit Index: \texttt{A}, \texttt{AB},
+\texttt{p\_1}, \texttt{regen}. Mit der Option \texttt{implicit} hat jede Variable nur einen
+Buchstaben, und \texttt{AB} heißt \emph{A und B}. Statt eines Ausdrucks nennt
+\texttt{m(0,2,5)} die Nummern der Zeilen mit dem Wert 1 und \texttt{M(0,2,5)} die der
+Zeilen mit dem Wert 0. Die erste Variable ist dabei die höchste Stelle der Dualzahl.}
+\en{Variables have names of any length, also with an index: \texttt{A}, \texttt{AB},
+\texttt{p\_1}, \texttt{rain}. With the option \texttt{implicit}, every variable has one
+letter only, and \texttt{AB} means \emph{A and B}. Instead of an expression,
+\texttt{m(0,2,5)} lists the numbers of the rows with the value 1 and \texttt{M(0,2,5)}
+those with the value 0. The first variable is the most significant binary digit.}
+
+\subsection{\de{Gemeinsame Optionen}\en{Common options}}\label{sec:options}
+\begin{NewMacroBox}{logicset}{\marg{\de{Vorgaben}\en{defaults}}}
+\de{Ändert Vorgaben bis zum Ende der Gruppe. Die Optionen \texttt{symbols},
+\texttt{notation}, \texttt{implicit} und \texttt{cache} gelten für alle Befehle. Vorgaben
+eines einzelnen Befehls stehen unter seinem Namen.}
+\en{Changes defaults until the end of the group. The options \texttt{symbols},
+\texttt{notation}, \texttt{implicit} and \texttt{cache} hold for all commands. Defaults of a
+single command are given under its name.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+{\logicset{logicTruthTable={steps, rules=booktabs}, symbols=algebra}
+ \logicTruthTable{\neg A \land B}}
+\qquad \logicTruthTable{\neg A \land B}
+\end{tkzexample}
+\de{Diese Optionen verstehen alle Befehle, bei denen sie Sinn haben:}
+\en{These options are understood by all commands for which they make sense:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{9cm}@{}}
+\toprule
+\texttt{variables} & \de{alle}\en{all} & \de{Variablen und ihre Reihenfolge}\en{variables and their order}, \texttt{\{C,A,B\}}\\
+\texttt{names} & --- & \de{andere Namen zum Anzeigen, auch}\en{other names to be displayed, also} \texttt{\{\textbackslash textbf\{A\},\$\textbackslash beta\$\}}\\
+\texttt{implicit} & false & \texttt{AB} \de{heißt}\en{means} \emph{A} \de{und}\en{and} \emph{B}\\
+\texttt{symbols} & auto & \texttt{logic} ($\land,\lor,\neg$), \texttt{sets} ($\cap,\cup$), \texttt{algebra} ($A\,B+C$); \texttt{auto}: \de{wie eingegeben}\en{as in the input}\\
+\texttt{notation} & --- & \de{Verneinung}\en{negation}: \texttt{neg}, \texttt{overline}, \texttt{prime}, \texttt{c}\\
+\texttt{dont care} & --- & \de{beliebige Werte als Zeilennummern oder Ausdruck}\en{arbitrary values as row numbers or an expression}\\
+\texttt{form} & dnf & \texttt{dnf} (\de{Oder von Und-Termen}\en{or of and-terms}), \texttt{cnf} (\de{Und von Oder-Termen}\en{and of or-terms})\\
+\texttt{values} & 0,1 & \de{Zeichen für falsch und wahr}\en{signs for false and true}, \texttt{\{f,w\}}\\
+\texttt{first} & 0 & \texttt{1}: \de{Tabelle beginnt mit lauter wahren Variablen}\en{the table starts with all variables true}\\
+\texttt{blank} & false & \de{nur das leere Gerüst für Arbeitsblätter}\en{only the empty frame for worksheets}\\
+\texttt{solution} & false & \de{Einträge nur mit}\en{entries only with} \texttt{\textbackslash hhgymset\{solutions\}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Einzelne Zeichen ändert eine Liste mit den Namen \texttt{and}, \texttt{or},
+\texttt{not}, \texttt{xor}, \texttt{nand}, \texttt{nor}, \texttt{xnor}, \texttt{imp},
+\texttt{rep} und \texttt{iff}. Mit \texttt{base} wählt man den Satz für die übrigen:}
+\en{Single symbols are changed by a list with the names \texttt{and}, \texttt{or},
+\texttt{not}, \texttt{xor}, \texttt{nand}, \texttt{nor}, \texttt{xnor}, \texttt{imp},
+\texttt{rep} and \texttt{iff}. \texttt{base} selects the set for the others:}
+\begin{tkzexample}[]
+\logicFormula[symbols={and=\cdot, or=+, not=\sim}]
+  {(A \land B) \lor \neg C}
+\qquad
+\logicFormula[implicit]{AB + A'C}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Wahrheitstabellen}\en{Truth tables}}
+\subsection{\de{Tabelle setzen}\en{Typesetting a table}}
+\begin{NewMacroBox}{logicTruthTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdrücke}\en{expressions}}}
+\de{Setzt die Wahrheitstabelle eines oder mehrerer Ausdrücke mit zusammen bis zu acht
+Variablen. Kommas trennen die Ausdrücke.}
+\en{Typesets the truth table of one or several expressions with up to eight variables
+altogether. The expressions are separated by commas.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{false}{\de{eine Spalte für jeden Teilausdruck}\en{a column for every partial expression}}
+\TOline{index}{false}{\de{Spalte mit der Zeilennummer; ein Wert ist ihre Überschrift}\en{column with the row number; a value is its heading}}
+\TOline{simplified}{false}{\de{zusätzliche Spalte mit der kürzesten Form}\en{additional column with the shortest form}}
+\TOline{rules}{lines}{\texttt{lines}, \texttt{booktabs}, \texttt{none}}
+\TOline{table}{array}{\texttt{array}, \texttt{tabular}, \texttt{longtable}, \texttt{tblr}, \texttt{longtblr}}
+\TOline{tblr}{---}{\de{Angaben für \textsf{tabularray}}\en{settings for \textsf{tabularray}}}
+\TOline{highlight}{---}{\de{Zeilen hervorheben: Nummern, ein Ausdruck oder \texttt{differences}}\en{highlight rows: numbers, an expression or \texttt{differences}}}
+\TOline{highlight columns}{---}{\de{Spalten hervorheben, von links gezählt}\en{highlight columns, counted from the left}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicTruthTable{A nand B, A nor B, A xor B}
+\qquad
+\logicTruthTable[steps, index]{(A \lor B) \to C}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicTruthTable[simplified, values={f,w}, first=1]
+  {(A \land B) \lor (A \land \neg B)}
+\qquad
+\logicTruthTable[blank, steps]{A \land \neg B}
+\end{tkzexample}
+
+\subsection{\de{Zeilen und Spalten hervorheben}\en{Highlighting rows and columns}}
+\de{\texttt{highlight=differences} markiert die Zeilen, in denen die Ausdrücke
+verschieden sind. Die Markierung zeichnet Ti\emph{k}Z über die Tabelle; sie stimmt erst
+nach dem zweiten Lauf. Ihr Aussehen bestimmen die Stile \texttt{logic highlight},
+\texttt{logic highlight row} und \texttt{logic highlight column}.}
+\en{\texttt{highlight=differences} marks the rows in which the expressions differ. The
+marks are drawn over the table by Ti\emph{k}Z; they are correct after the second run. Their
+look is determined by the styles \texttt{logic highlight}, \texttt{logic highlight row} and
+\texttt{logic highlight column}.}
+\begin{tkzexample}[]
+\logicTruthTable[highlight=differences]{A \to B, B \to A}
+\qquad
+\logicTruthTable[highlight={0,3}, highlight columns=3]
+  {A \land B, A \lor B}
+\end{tkzexample}
+
+\subsection{\de{Lückentabellen}\en{Tables with gaps}}
+\de{\texttt{gaps} lässt ein Drittel der Einträge frei, \texttt{gaps=5} genau fünf. \texttt{seed} wählt
+andere Stellen. Mit \texttt{solutions=true} erscheinen die fehlenden Einträge farbig.}
+\en{\texttt{gaps} leaves a third of the entries empty, \texttt{gaps=5} exactly five. \texttt{seed}
+chooses other places. With \texttt{solutions=true} the missing entries appear in colour.}
+\begin{tkzexample}[]
+\newcommand\aufgabe{\logicTruthTable[steps, gaps=5, seed=2]
+  {\neg A \lor B}}
+\aufgabe \qquad {\hhgymset{solutions=true}\aufgabe}
+\end{tkzexample}
+
+\subsection{booktabs}
+\de{Mit \texttt{rules=booktabs} bekommt die Tabelle die Linien des Pakets
+\textsf{booktabs}, das man selbst lädt. Senkrechte Linien entfallen dabei.}
+\en{With \texttt{rules=booktabs} the table gets the rules of the package
+\textsf{booktabs}, which you load yourself. There are no vertical lines then.}
+\begin{tkzexample}[]
+\logicTruthTable[rules=booktabs]{A \to B, \neg A \lor B}
+\end{tkzexample}
+
+\subsection{tabularray}
+\de{\texttt{table=tblr} setzt die Tabelle mit \textsf{tabularray}, das man ebenfalls
+selbst lädt. Alles in \texttt{tblr} geht unverändert an die Umgebung.}
+\en{\texttt{table=tblr} typesets the table with \textsf{tabularray}, which you also load
+yourself. Everything in \texttt{tblr} is passed to the environment unchanged.}
+\begin{tkzexample}[]
+\logicTruthTable[table=tblr, tblr={row{1}={hhgymblau!20},
+  column{3}={fg=red!70!black}}]{A \to B}
+\end{tkzexample}
+\de{Lange Tabellen setzen \texttt{table=longtable} (Paket \textsf{longtable}) und
+\texttt{table=longtblr} über mehrere Seiten; der Kopf wiederholt sich dabei. Fehlt ein
+Paket, erscheint die gewöhnliche Tabelle und ein Hinweis in der Log-Datei.}
+\en{Long tables are broken across pages by \texttt{table=longtable} (package
+\textsf{longtable}) and \texttt{table=longtblr}; the heading is repeated. If a package is
+missing, the ordinary table appears, and a message is written to the log file.}
+
+\subsection{\de{Zeilen für eigene Tabellen}\en{Rows for tables of your own}}
+\begin{NewMacroBox}{logicStoreTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{\textbackslash befehl}\en{\textbackslash command}}\marg{\de{Ausdrücke}\en{expressions}}}
+\de{Speichert nur die Zeilen der Tabelle in einem Befehl, ohne Umgebung und ohne Linien.
+Jede Zeile endet mit \texttt{\textbackslash\textbackslash}. Mit \texttt{part=head} oder
+\texttt{part=body} erhält man nur den Kopf oder nur die Werte.}
+\en{Stores only the rows of the table in a command, without an environment and without
+rules. Every row ends with \texttt{\textbackslash\textbackslash}. \texttt{part=head} or
+\texttt{part=body} yields the heading or the values only.}
+\end{NewMacroBox}
+\de{\textsf{tabularray} muss den gespeicherten Inhalt vor dem Setzen auflösen. Dazu nennt
+man den Befehl in der Option \texttt{expand}:}
+\en{\textsf{tabularray} has to expand the stored content before typesetting. To this end the
+command is given in the option \texttt{expand}:}
+\begin{tkzexample}[]
+\logicStoreTable{\zeilen}{A \to B}
+\begin{tblr}[expand=\zeilen]{colspec={cc|c}, hline{2}={solid}}
+\zeilen
+\end{tblr}
+\qquad
+\logicStoreTable[part=body]{\werte}{A \to B, B \to A}
+\begin{tabular}{cccc}
+\toprule
+$A$ & $B$ & \multicolumn{2}{c}{$\to$, $\leftarrow$}\\
+\midrule
+\werte
+\bottomrule
+\end{tabular}
+\end{tkzexample}
+
+\subsection{\de{Aussehen der Werte}\en{Look of the values}}
+\de{Die Werte stehen in \texttt{\textbackslash logictruth} (Variablen und Zwischenschritte)
+und \texttt{\textbackslash logicresult} (Ergebnisse). Beide darf man umdefinieren:}
+\en{The values are typeset by \texttt{\textbackslash logictruth} (variables and intermediate
+steps) and \texttt{\textbackslash logicresult} (results). Both may be redefined:}
+\begin{tkzexample}[]
+\renewcommand\logicresult[1]{\textcolor{hhgymblau}{\mathbf{#1}}}
+\logicTruthTable[steps]{A \land \neg B}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Terme}\en{Terms}}
+\begin{NewMacroBox}{logicFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Schreibt den Ausdruck unverändert, aber mit den gewählten Zeichen.}
+\en{Writes the expression unchanged, but with the chosen symbols.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{logicSimplify}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Schreibt eine kürzeste Form des Ausdrucks mit bis zu sechs Variablen: zuerst möglichst
+wenige Terme, dann möglichst kurze. Mit \texttt{colored} haben die Terme die Farben ihrer
+Blöcke in der Karnaugh-Tafel. Mit \texttt{steps} erscheint der Rechenweg, wie in
+Abschnitt~\ref{sec:steps}.}
+\en{Writes a shortest form of the expression with up to six variables: first as few terms as
+possible, then terms as short as possible. With \texttt{colored}, the terms have the colours
+of their blocks in the Karnaugh map. \texttt{steps} shows the calculation, as in
+section~\ref{sec:steps}.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{logicNormalForm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Schreibt die vollständige disjunktive Normalform, mit \texttt{form=cnf} die
+konjunktive. Den Rechenweg zeigt Abschnitt~\ref{sec:steps}.}
+\en{Writes the complete disjunctive normal form, with \texttt{form=cnf} the conjunctive
+one. Section~\ref{sec:steps} shows the calculation.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicFormula{(A or B) and not (A and B)} \\[3pt]
+\logicSimplify{(A \land B) \lor (A \land \neg B \land C)} \\[3pt]
+\logicSimplify[implicit, colored]{AB + A'C + BC} \\[3pt]
+\logicSimplify[form=cnf]{A \leftrightarrow B} \\[3pt]
+\logicNormalForm{A \to B} \\[3pt]
+\logicNormalForm[form=cnf]{A nor B} \\[3pt]
+\logicSimplify[dont care={1,3}]{m(4,5,7)}
+\end{tkzexample}
+
+\subsection{\de{Umwandlung in eine Normalform}\en{Conversion into a normal form}}\label{sec:steps}
+\de{Mit \texttt{steps} zeigt \texttt{\textbackslash logicNormalForm} den ganzen Weg: Zuerst
+werden Folgerung, Äquivalenz und andere Verknüpfungen durch \emph{und}, \emph{oder} und
+\emph{nicht} ersetzt, dann wandert die Verneinung nach innen, und zuletzt wird
+ausmultipliziert. Rechts steht das benutzte Gesetz. Jeder Schritt wird mit der
+Wahrheitstabelle geprüft.}
+\en{With \texttt{steps}, \texttt{\textbackslash logicNormalForm} shows the complete way: first,
+implication, equivalence and other connectives are replaced by \emph{and}, \emph{or} and
+\emph{not}, then the negation moves inwards, and finally the expression is expanded. The law
+used is given on the right. Each step is checked with the truth table.}
+\begin{hhgymTable}
+\OptHead
+\TOline{form}{dnf}{\de{\texttt{dnf} disjunktiv, \texttt{cnf} konjunktiv}\en{\texttt{dnf} disjunctive, \texttt{cnf} conjunctive}}
+\TOline{steps}{false}{\de{Schritte zeigen}\en{show the steps}}
+\TOline{canonical}{true}{\de{vollständige Form; \texttt{false}: aufhören, sobald eine Normalform erreicht ist}\en{complete form; \texttt{false}: stop as soon as a normal form is reached}}
+\TOline{laws}{true}{\de{Namen der Gesetze zeigen}\en{show the names of the laws}}
+\TOline{blank}{false}{\de{nur die erste Zeile zeigen, für Arbeitsblätter}\en{show only the first line, for worksheets}}
+\TOline{solution}{false}{\de{wie \texttt{blank}, außer mit \texttt{solutions=true}}\en{like \texttt{blank}, except with \texttt{solutions=true}}}
+\end{hhgymTable}
+\begin{tkzexample}[]
+\logicNormalForm[steps, canonical=false]{\neg (A \to B) \lor (B \land C)}
+\end{tkzexample}
+\de{Auch \texttt{\textbackslash logicSimplify} kennt \texttt{steps}. Der Weg endet bei der
+kürzesten Form; \emph{Konsens} fügt dabei einen Term hinzu, der aus zwei anderen folgt und
+danach andere überflüssig macht:}
+\en{\texttt{\textbackslash logicSimplify} accepts \texttt{steps}, too. The way ends at the
+shortest form; \emph{consensus} adds a term that follows from two others and makes other terms
+redundant afterwards:}
+\begin{tkzexample}[]
+\logicSimplify[steps]{(A \to B) \land (A \lor B)} \\[8pt]
+\logicSimplify[steps]{A \lor (\neg A \land B)}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicNormalForm[steps, canonical=false, form=cnf]
+  {\neg (A \to B) \lor (B \land C)}
+\end{tkzexample}
+\de{Beide Ergebnisse sind Normalformen, aber nicht vollständig, weil nicht in jedem Term jede
+Variable steht. Ohne \texttt{canonical=false} werden die fehlenden Variablen ergänzt, etwa
+$A \equiv (A \land B) \lor (A \land \neg B)$:}
+\en{Both results are normal forms, but not complete, because not every term contains every
+variable. Without \texttt{canonical=false} the missing variables are added, for example
+$A \equiv (A \land B) \lor (A \land \neg B)$:}
+\begin{tkzexample}[]
+\logicNormalForm[steps]{A \to B} \\[8pt]
+\logicNormalForm[steps, form=cnf]{A \land (B \to A)}
+\end{tkzexample}
+\de{Das Aussehen ändern \texttt{\textbackslash logiclaw} (Name des Gesetzes),
+\texttt{\textbackslash logicequiv} ($\equiv$), \texttt{\textbackslash logicequal} ($=$, bei
+\texttt{symbols=algebra} und \texttt{sets}) und \texttt{\textbackslash logicstepsep}
+(Zeilenabstand). Entstehen beim Ausmultiplizieren mehr als 128 Terme, meldet das Paket
+das und zeigt \texttt{??}.}
+\en{The appearance is changed by \texttt{\textbackslash logiclaw} (name of the law),
+\texttt{\textbackslash logicequiv} ($\equiv$), \texttt{\textbackslash logicequal} ($=$, for
+\texttt{symbols=algebra} and \texttt{sets}) and \texttt{\textbackslash logicstepsep} (line
+spacing). If the expansion yields more than 128 terms, the package writes a message and shows
+\texttt{??}.}
+\begin{tkzexample}[]
+\logicNormalForm[steps, canonical=false, implicit]{(A+B)(A'+C)}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Aussagen prüfen}\en{Checking propositions}}
+\begin{NewMacroBox}{logicIfEquivalent}{\marg{\de{Ausdruck}\en{expression}}\marg{\de{Ausdruck}\en{expression}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Prüft, ob beide Ausdrücke immer denselben Wert haben.}
+\en{Checks whether both expressions always have the same value.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{logicIfFollows}{\marg{\de{Voraussetzungen}\en{premises}}\marg{\de{Schluss}\en{conclusion}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Prüft, ob der Schluss immer wahr ist, wenn alle Voraussetzungen wahr sind. Kommas
+trennen die Voraussetzungen.}
+\en{Checks whether the conclusion is always true if all premises are true. The premises are
+separated by commas.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$A \to B$ \logicIfEquivalent{A \to B}{\neg B \to \neg A}
+  {$\equiv$}{$\not\equiv$} $\neg B \to \neg A$, \quad
+$A \to B,\; B$ \logicIfFollows{A \to B, B}{A}
+  {$\models$}{$\not\models$} $A$
+\end{tkzexample}
+
+\begin{NewMacroBox}{logicCounterexample}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Nennt die erste Belegung, bei der zwei Ausdrücke verschieden sind. Die Sternform
+\texttt{\textbackslash logicCounterexample*} erwartet Voraussetzungen und Schluss und nennt
+eine Belegung, bei der nur der Schluss falsch ist. Gibt es keine, steht dort der Text aus
+\texttt{\textbackslash logicnone}.}
+\en{Gives the first assignment for which two expressions differ. The starred form
+\texttt{\textbackslash logicCounterexample*} expects premises and a conclusion and gives an
+assignment for which only the conclusion is false. If there is none, the text of
+\texttt{\textbackslash logicnone} appears.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicCounterexample{A \to B}{B \to A} \\[3pt]
+\logicCounterexample*[values={f,w}]{A \to B, B}{A} \\[3pt]
+\logicCounterexample{A \to B}{\neg A \lor B}
+\end{tkzexample}
+
+\begin{NewMacroBox}{logicClassify}{\marg{\de{Ausdruck}\en{expression}}}
+\de{Schreibt, ob die Aussage eine Tautologie, ein Widerspruch oder nur erfüllbar ist, in
+der Sprache des Dokuments.}
+\en{Writes whether the proposition is a tautology, a contradiction or only satisfiable, in
+the language of the document.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{logicIfTautology}{\marg{\de{Ausdruck}\en{expression}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Verzweigt danach, ob die Aussage immer wahr ist. Für
+„immer falsch“ gibt es \texttt{\textbackslash logicIfContradiction}, für „mindestens einmal
+wahr“ \texttt{\textbackslash logicIfSatisfiable}.}
+\en{Branches depending on whether the proposition is always true. Likewise,
+\texttt{\textbackslash logicIfContradiction} asks for always false and
+\texttt{\textbackslash logicIfSatisfiable} for true at least once.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicClassify{A \lor \neg A}, \quad \logicClassify{A \land \neg A},
+\quad \logicClassify{A \to B} \\[3pt]
+\logicIfTautology{((A \to B) \to A) \to A}{$\models$}{$\not\models$},
+\quad \logicIfContradiction{A \land B}{0}{?},
+\quad \logicIfSatisfiable{A \land B}{1}{0}
+\end{tkzexample}
+
+\begin{NewMacroBox}{logicValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Belegung}\en{assignment}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Gibt den Wert des Ausdrucks bei einer Belegung an. \texttt{\textbackslash logicRawValue}
+liefert immer 0 oder 1 ohne Formatierung.}
+\en{Gives the value of the expression for an assignment.
+\texttt{\textbackslash logicRawValue} always returns 0 or 1 without formatting.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicValue{A=1, B=0}{A \to B}, \quad
+\logicValue[values={f,w}]{A=0, B=0}{A nor B}, \quad
+\logicRawValue{A=1, B=1}{A nand B}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Alles auf einen Blick}\en{Everything at a glance}}
+\begin{NewMacroBox}{logicOverview}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Stellt Term, Wahrheitstabelle und Karnaugh-Tafel nebeneinander. Die Farben gehören
+überall zu denselben Termen. \texttt{show} wählt aus \texttt{term}, \texttt{table},
+\texttt{karnaugh} und \texttt{circuit} (mit den Bibliotheken) aus. Lädt man \textsf{hhgym-sets} mit der Bibliothek
+\texttt{logic}, gibt es auch \texttt{venn}.}
+\en{Places term, truth table and Karnaugh map side by side. The colours belong to the same
+terms everywhere. \texttt{show} selects from \texttt{term}, \texttt{table},
+\texttt{karnaugh} and \texttt{circuit} (with the libraries). If \textsf{hhgym-sets} is loaded with the library
+\texttt{logic}, there is also \texttt{venn}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicOverview{(A \land B) \lor (\neg A \land C)}
+\end{tkzexample}
+\begin{tkzexample}[]
+\logicOverview[show={table, karnaugh, circuit}]{A \land (B \lor C)}
+\end{tkzexample}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das
+ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil,
+\texttt{.append style} ergänzt ihn. Die Probe zeigt den Stil an einem einfachen
+Stück; ein Strich steht dort, wo ein Stil allein nichts zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the
+whole document or until the end of the group: \texttt{.style} replaces a style,
+\texttt{.append style} adds to it. The sample shows the style on a simple piece; a
+dash marks styles that draw nothing on their own.}
+\begin{hhgymStyles}
+\hhgymStyle{area}{logic highlight}{fill=yellow!80!orange, fill opacity=0.35, rounded corners=1.5pt}{\de{hervorgehobene Zellen}\en{highlighted cells}}
+\hhgymStyle{none}{logic highlight row}{\de{leer}\en{empty}}{\de{Zusatz für hervorgehobene Zeilen}\en{addition for highlighted rows}}
+\hhgymStyle{none}{logic highlight column}{\de{leer}\en{empty}}{\de{Zusatz für hervorgehobene Spalten}\en{addition for highlighted columns}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{logic highlight/.append style={fill=orange, draw=red}}
+\logicTruthTable[highlight=2]{A \to B}}
+\end{tkzexample}

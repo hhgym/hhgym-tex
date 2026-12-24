@@ -1,0 +1,84 @@
+% hhgym-doc-common.tex -- Abschnitte, die in jeder Dokumentation gleich sind.
+% Aufruf: \hhgymCommon{install}, \hhgymCommon{engine}, \hhgymCommon{settings}
+\hhgymIfPart{install}
+\subsection{\de{Installation}\en{Installation}}
+\de{Alle Pakete liegen im Repository
+\href{https://github.com/hhgym/hhgym-tex}{github.com/hhgym/hhgym-tex}. Es kommt
+als Ganzes in den persönlichen TeX-Baum; TeX findet die Dateien dann von
+selbst:}
+\en{All packages live in the repository
+\href{https://github.com/hhgym/hhgym-tex}{github.com/hhgym/hhgym-tex}. Put it as a
+whole into your personal TeX tree; TeX then finds the files by itself:}
+\begin{tkzltxexample}[very small]
+git clone https://github.com/hhgym/hhgym-tex.git \
+  "$(kpsewhich -var-value TEXMFHOME)/tex/latex/hhgym-tex"
+\end{tkzltxexample}
+\de{Ohne Git lädt man das Repository als ZIP-Datei und entpackt es an dieselbe
+Stelle. Bei MiKTeX trägt man den Ordner als eigene Wurzel ein.}
+\en{Without Git, download the repository as a ZIP file and unpack it in the same
+place. With MiKTeX, add the folder as a root directory of its own.}
+\fi
+%
+\hhgymIfPart{settings}
+\section{\de{Gemeinsame Einstellungen}\en{Common settings}}\label{sec:common}
+\de{Diese Einstellungen gelten für alle Pakete der Sammlung zugleich. Sie stammen
+aus \textsf{hhgym-base}, das jedes Paket selbst lädt.}
+\en{These settings apply to all packages of the collection at once. They come from
+\textsf{hhgym-base}, which every package loads by itself.}
+
+\hhgymMacroSection{hhgymset}
+\begin{NewMacroBox}{hhgymset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt gemeinsame Einstellungen bis zum Ende der Gruppe, in der Präambel für
+das ganze Dokument.}
+\en{Sets common options until the end of the group, or for the whole document
+when used in the preamble.}
+\begin{hhgymTable}
+\OptHead
+\TOline{language}{auto}{\de{Sprache aller Beschriftungen: \texttt{de}, \texttt{en} oder \texttt{auto} (folgt \textsf{babel})}\en{language of all labels: \texttt{de}, \texttt{en} or \texttt{auto} (follows \textsf{babel})}}
+\TOline{solutions}{false}{\de{Lösungen zeigen}\en{show solutions}}
+\TOline{print}{color}{\de{\texttt{bw} setzt alle Farben in Graustufen, für den Schwarzweißdruck}\en{\texttt{bw} turns all colours into grey for black-and-white printing}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\newcommand\balken{\tikz{\fill[red] (0,0) rectangle (1,.5);
+  \fill[yellow] (1,0) rectangle (2,.5); \fill[blue] (2,0) rectangle (3,.5);}}
+\balken \qquad {\hhgymset{print=bw}\balken}
+\end{tkzexample}
+
+\hhgymMacroSection{hhgymIfSolutions}
+\begin{NewMacroBox}{hhgymIfSolutions}{\marg{\de{mit Lösung}\en{with solution}}\marg{\de{ohne Lösung}\en{without solution}}}
+\de{Setzt den ersten Text, wenn \texttt{solutions=true} gilt, sonst den zweiten. So
+entstehen Aufgabenblatt und Lösungsblatt aus derselben Datei.}
+\en{Typesets the first text if \texttt{solutions=true} is set, otherwise the
+second one. This way the worksheet and its solution come from the same file.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\newcommand\frage{$7\cdot 8=
+  \hhgymIfSolutions{\textcolor{red}{56}}{\underline{\qquad}}$}
+\frage \qquad {\hhgymset{solutions=true}\frage}
+\end{tkzexample}
+
+\subsection{\de{Gemeinsame Namen}\en{Common names}}
+\begin{itemize}
+\item \de{Werte fragt jedes Paket mit \cs{\meta{x}Value} (gerundet, in der Schreibweise der
+  Sprache) und \cs{\meta{x}RawValue} (rohe Zahl zum Weiterrechnen) ab, zum Beispiel
+  \cs{conicValue} und \cs{conicRawValue}.}
+  \en{Every package returns values with \cs{\meta{x}Value} (rounded, in the notation of the
+  language) and \cs{\meta{x}RawValue} (raw number for further computation), for example
+  \cs{conicValue} and \cs{conicRawValue}.}
+\item \de{Die Blickrichtung heißt in allen räumlichen Bildern \texttt{view=\{\meta{az}\}\{\meta{el}\}}:
+  Azimut und Höhe in Grad.}
+  \en{The viewing direction is \texttt{view=\{\meta{az}\}\{\meta{el}\}} in all pictures of
+  space: azimuth and elevation in degrees.}
+\end{itemize}
+
+\subsection{\de{Verdeckte Linien}\en{Hidden lines}}
+\de{In räumlichen Bildern tragen verdeckte Linien zusätzlich den Stil
+\texttt{hhgym hidden}. Er ist zunächst leer; wer ihn ändert, ändert die
+verdeckten Linien in allen Paketen:}
+\en{In pictures of space, hidden lines also carry the style \texttt{hhgym hidden}.
+It is empty at first; changing it changes the hidden lines of all packages:}
+\begin{tkzltxexample}[]
+\tikzset{hhgym hidden/.style={densely dotted}}
+\end{tkzltxexample}
+\fi

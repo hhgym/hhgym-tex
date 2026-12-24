@@ -1,0 +1,73 @@
+% hhgym-spirograph, Bibliothek / library shapes
+\hhgymLibrarySection{shapes}{\de{unrunde Kränze und Räder}\en{non-circular rings and wheels}}\label{sec:shapes}
+\de{Mit der Bibliothek \texttt{shapes} bekommen \cs{spirograph} und
+\cs{spirogear} zusätzliche Schlüssel. Der Umfang bleibt durch Zähnezahl und Modul
+festgelegt, nur die Form ändert sich; Zähne, Löcher, Momentaufnahmen und das
+automatische Schließen arbeiten wie bei runden Rädern.}
+\en{With the library \texttt{shapes}, \cs{spirograph} and \cs{spirogear} get
+additional keys. The perimeter is still given by the number of teeth and the
+module, only the shape changes; teeth, holes, snapshots and automatic closing
+work as for circular wheels.}
+\begin{hhgymTable}
+\hhgymHead{\de{Schlüssel}\en{Key}}{\de{Vorgabe}\en{Default}}{\de{Bedeutung}\en{Meaning}}
+\TOline{ring shape}{\de{Kreis}\en{circle}}{\de{Form des Kranzes (oder des festen Rads bei \texttt{outside})}\en{shape of the ring (or of the fixed wheel with \texttt{outside})}}
+\TOline{wheel shape}{\de{Kreis}\en{circle}}{\de{Form des rollenden Rads}\en{shape of the rolling wheel}}
+\TOline{shape}{\de{Kreis}\en{circle}}{\de{Form bei \cs{spirogear}}\en{shape for \cs{spirogear}}}
+\midrule
+\hhgymHead{\de{Form}\en{Shape}}{\de{Parameter}\en{Parameters}}{\de{Bedeutung}\en{Meaning}}
+\TOline{stadium}{ratio=2}{\de{Rennbahn; \texttt{ratio} = Länge : Breite}\en{racetrack; \texttt{ratio} = length : width}}
+\TOline{ellipse, oval}{ratio=1.5}{\de{Ellipse mit diesem Achsenverhältnis}\en{ellipse with this axis ratio}}
+\TOline{triangle, square}{rounding=0.4}{\de{abgerundetes Drei- und Viereck; \texttt{rounding} von 0 (spitz) bis 1 (Kreis)}\en{rounded triangle and square; \texttt{rounding} from 0 (sharp) to 1 (circle)}}
+\TOline{polygon}{sides=3, rounding=0.4}{\de{abgerundetes regelmäßiges Vieleck}\en{rounded regular polygon}}
+\TOline{reuleaux}{sides=3, rounding=0.3}{\de{Gleichdick mit ungerader Eckenzahl}\en{curve of constant width with an odd number of corners}}
+\TOline{wave}{lobes=3, amplitude=0.08}{\de{Kurvenscheibe $r=1+a\cos n\varphi$}\en{cam $r=1+a\cos n\varphi$}}
+\end{hhgymTable}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.45]
+  \spirograph[ring shape={stadium, ratio=1.8}, ring teeth=130,
+    wheel teeth=36, hole=1, snapshot=2.6]
+  \spirograph[ring shape={triangle, rounding=0.5}, ring teeth=120,
+    wheel teeth=32, show ring, rainbow, at={(16,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.48]
+  \spirograph[wheel shape={ellipse, ratio=1.5}, ring teeth=105,
+    wheel teeth=48, hole=0, snapshot=2.3, involute]
+  \spirograph[ring shape={ellipse, ratio=1.3}, ring teeth=110,
+    wheel shape={reuleaux, rounding=0.4}, wheel teeth=40,
+    snapshot=4, blue, at={(14.5,0)}]
+\end{tikzpicture}
+\end{tkzexample}
+\de{Das Rad muss überall stärker gekrümmt sein als der Kranz. Ist das nicht der
+Fall, schreibt das Paket eine Warnung ins Log und zeichnet trotzdem. Dann hilft
+ein kleineres Rad oder ein größeres \texttt{rounding}. Mit \texttt{outside} und
+\texttt{rack} rollen unrunde Räder auch außen und auf der Zahnstange:}
+\en{The wheel must be more strongly curved than the ring everywhere. If it is
+not, the package writes a warning to the log and draws the picture anyway. A
+smaller wheel or a larger \texttt{rounding} helps. With \texttt{outside} and
+\texttt{rack}, non-circular wheels also roll outside and on a rack:}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.42]
+  \spirograph[outside, ring shape={square, rounding=0.5},
+    ring teeth=60, wheel teeth=24, snapshot=1.6]
+  \spirograph[rack, wheel shape={square, rounding=0.4}, wheel teeth=40,
+    turns=1.4, show all, show circles, at={(9,-2)}]
+\end{tikzpicture}
+\end{tkzexample}
+\de{Bei runden Rädern sind weitergedrehte Kopien gedrehte Bilder derselben Kurve.
+Bei unrunden Formen entsteht jedes Mal eine andere Kurve; \texttt{copies} versetzt
+das Rad deshalb um \texttt{copy teeth} Zähne.}
+\en{For circular wheels, shifted copies are rotated images of the same curve. For
+non-circular shapes every shift gives a different curve; \texttt{copies}
+therefore shifts the wheel by \texttt{copy teeth} teeth.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=0.5]
+  \spirograph[ring shape={stadium, ratio=1.7}, ring teeth=108,
+    wheel teeth=36, hole=1, copies=9, copy teeth=2, show ring,
+    line width=0.4pt, blue!70!black]
+  \foreach \f [count=\i from 0] in
+    {{square}, {reuleaux}, {{wave, lobes=5, amplitude=0.05}}}
+    {\spirogear[shape=\f, teeth=30, at={(10+3.8*\i,0)}]}
+\end{tikzpicture}
+\end{tkzexample}

@@ -1,37 +1,69 @@
-# hhgym-spirograph 0.2
+# hhgym-spirograph
 
-Spirograph-Kurven mit TikZ: Ein Zahnrad mit Löchern rollt innen in einem
-Zahnkranz (Hypotrochoide), außen an einem Zahnrad (Epitrochoide) oder auf
-einer Zahnstange (Trochoide), oder der Kranz rollt um ein festes Rad; der Stift
-im gewählten Loch oder auf einem Arm zeichnet die Kurve.
+**Das Zeichenspielzeug aus Zahnrad und Stift, mit der Mathematik dahinter.**
 
-- `\spirograph`: Zahnräder (Trapez- oder Evolventenzähne), Löcher, Stift,
-  Hilfskreise, Momentaufnahmen, automatisches Schließen über den ggT, Kopien,
-  Regenbogenfarben, Kennzahlen (`\spirographValue`)
-- `\trochoid` für beliebige Radien, `\spirogear` für einzelne Zahnräder
+Ein kleines Zahnrad mit Löchern rollt in einem Zahnkranz, ein Stift steckt in
+einem der Löcher, und auf dem Papier entsteht ein Stern. Viele kennen dieses
+Spielzeug. hhgym-spirograph zeichnet seine Kurven und auf Wunsch auch Kranz,
+Rad, Löcher und Stift, sogar mitten in der Bewegung.
+
+Wie beim Spielzeug gibt man die Zahl der Zähne und das Loch an. Das Paket
+rechnet aus, nach wie vielen Umläufen sich die Kurve schließt und wie viele
+Bögen sie hat. Dahinter steckt der größte gemeinsame Teiler der beiden
+Zähnezahlen. Damit eignet sich das Thema von der fünften Klasse bis zur
+Untersuchung von Parameterkurven. Für die reine Mathematik gibt es Rollkurven
+mit beliebigen Radien.
+
+Bibliotheken gehen über das Spielzeug hinaus: ovale und dreieckige Kränze,
+Räder in Rädern, ein Gummiband zwischen zwei Rädern, der Harmonograph mit
+seinen Pendeln, Rollkurven auf der Kugel, Animationen und Aufgaben mit
+Lösungen.
+
+## Dokumentation
+
+- Deutsch: [hhgym-spirograph-doc-de.pdf](hhgym-spirograph-doc-de.pdf)
+- English: [hhgym-spirograph-doc-en.pdf](hhgym-spirograph-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-spirograph}
+\usepackage[shapes,nested]{hhgym-spirograph}   % oder gleich mit Bibliotheken
+\usetikzspirographlibrary{worksheet}   % oder später in der Präambel
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
+
+## Bibliotheken
 
 | Bibliothek | Inhalt |
 |---|---|
-| `shapes` | unrunde Kränze und Räder: Rennbahn, Ellipse, Dreieck, Viereck, Vieleck, Gleichdick, Welle |
-| `nested` | `\spironested`: Räder in Rädern |
-| `rubberband` | `\spirorubberband`: Gummiband zwischen zwei Zahnrädern in 3D |
-| `harmonograph` | `\harmonograph`, `\lissajous`: Pendelfiguren mit Dämpfung |
-| `sphere` | `\sphericaltrochoid`: Rollkurven auf der Kugel (mit hhgym-sphere) |
-| `animation` | `\spirographframes`, `\spirographanimate` (mit animate) |
-| `worksheet` | `\spirogcdtable`, `\spiroeuclid`, `\spiropredict`, `\spiromatch`: Aufgaben mit umschaltbarer Lösung |
+| `shapes` | ovale, dreieckige und eigene Formen |
+| `nested` | Räder, die in Rädern rollen |
+| `rubberband` | Gummiband zwischen zwei Rädern, auch räumlich |
+| `harmonograph` | Harmonograph und Lissajous-Figuren mit Dämpfung |
+| `sphere` | ein Kreis rollt auf der Kugel |
+| `animation` | das rollende Rad Schritt für Schritt |
+| `worksheet` | ggT und Zahl der Bögen, Kurven vorhersagen |
 
-```latex
-\usepackage[shapes,harmonograph]{hhgym-spirograph} % oder \usetikzspirographlibrary{…}
-```
+## Benötigt
 
-Neufassung der Ideen von pst-spirograph und pst-sphericaltrochoid, ohne
-PSTricks-Code und -Namen.
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| [hhgym-sphere](../hhgym-sphere/) | nur für die Bibliothek `sphere` |
+| animate | für die Bibliothek `animation` |
 
-Übersetzen: `lualatex` oder `pdflatex -shell-escape`. Jedes Bild wird in
-`\jobname-sp<n>.tex` zwischengespeichert; danach reicht auch `pdflatex` ohne
-`-shell-escape`. Benötigt TikZ und `hhgym-base`.
+## Herkunft und Lizenz
 
-Doku: `hhgym-spirograph-doc-de.pdf` (deutsch), `hhgym-spirograph-doc-en.pdf`
-(englisch); gemeinsame Teile in `hhgym-spirograph-doc-core/-libs/-math.tex`.
+pst-spirograph von Manuel Luque und Herbert Voß, für die Kugel
+pst-sphericaltrochoid. Die Ideen sind für TikZ neu umgesetzt, ohne
+PSTricks-Code.
 
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
 Lizenz: LPPL 1.3c oder später.

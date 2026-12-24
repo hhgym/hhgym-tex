@@ -1,0 +1,149 @@
+% hhgym-sets, Bibliothek / library plane
+\hhgymLibrarySection{plane}{\de{Punktmengen in der Ebene}\en{sets of points in the plane}}\label{sec:plane}
+\de{Mit dieser Bibliothek sind die Mengen Lösungsmengen von Ungleichungen oder Gleichungen mit
+$x$ und $y$. Alle Befehle für Bereiche gelten weiter: Schnitt, Vereinigung und Differenz
+werden gefüllt, umrandet und beschriftet. Ränder, die dazugehören, sind durchgezogen, die
+übrigen gestrichelt.}
+\en{With this library the sets are solution sets of inequalities or equations in $x$ and $y$. All
+commands for regions still work: intersection, union and difference are filled, outlined and
+labelled. Boundaries that belong to the set are solid, the others are dashed.}
+\begin{tkzltxexample}[]
+\usepackage[plane]{hhgym-sets}
+\end{tkzltxexample}
+
+\hhgymMacroSection{setsPlane}
+\begin{NewMacroBox}{setsPlane}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mengen}\en{sets}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Zeichnet Achsen und alle Mengen, füllt den Ausdruck und umrandet ihn. Jede Menge hat die Form
+\texttt{Name=\{Bedingung\}}. Ist der Ausdruck leer, erscheinen nur die Mengen.}
+\en{Draws axes and all sets, fills the expression and outlines it. Every set has the form
+\texttt{name=\{condition\}}. If the expression is empty, only the sets appear.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{-4:4}{\de{Bereich der $x$-Achse}\en{range of the $x$-axis}}
+\TOline{y domain}{\de{wie domain}\en{as domain}}{\de{Bereich der $y$-Achse}\en{range of the $y$-axis}}
+\TOline{unit}{\de{auto}\en{auto}}{\de{Länge einer Einheit in cm, auch \texttt{\{1,0.5\}} für $x$ und $y$; ohne Angabe wird das Bild höchstens 7\,cm breit}\en{length of a unit in cm, also \texttt{\{1,0.5\}} for $x$ and $y$; if omitted, the picture is at most 7\,cm wide}}
+\TOline{axes, grid}{true, false}{\de{Achsen und Gitter}\en{axes and grid}}
+\TOline{ticks}{\de{auto}\en{auto}}{\de{Abstand der Zahlen, \texttt{2} oder \texttt{\{2,5\}}; \texttt{false} ohne}\en{distance of the numbers, \texttt{2} or \texttt{\{2,5\}}; \texttt{false} for none}}
+\TOline{axis names}{\{x,y\}}{\de{Namen der Achsen}\en{names of the axes}}
+\TOline{colors}{---}{\de{Mengen zusätzlich leicht einfärben}\en{also shade the sets lightly}}
+\TOline{colored}{true}{\de{farbige Ränder und Namen}\en{coloured boundaries and names}}
+\TOline{show sets}{true}{\de{Ränder und Namen der Mengen; \texttt{solution}: nur mit Lösungen}\en{boundaries and names of the sets; \texttt{solution}: only with solutions}}
+\TOline{names at}{\de{auto}\en{auto}}{\de{Plätze der Namen, \texttt{\{(1,2),(3,0)\}}}\en{places of the names, \texttt{\{(1,2),(3,0)\}}}}
+\TOline{corners}{false}{\de{Ecken markieren: voll gehört dazu, leer nicht}\en{mark corners: filled ones belong to the set, empty ones do not}}
+\TOline{universe}{false}{\de{Rahmen um den Ausschnitt}\en{frame around the window}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsPlane[domain=-3:3]{A={x^2+y^2<=4}, B={y>x/2}}{A \cap B}
+\quad
+\setsPlane[domain=-3:3, grid, corners]{A={x^2+y^2<=4},
+  B={y>x/2}}{A \setminus B}
+\end{tkzexample}
+\de{Bedingungen verwenden \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}, \texttt{=} und
+\texttt{!=} oder \texttt{\textbackslash le}, \texttt{\textbackslash ge}, auch als Kette wie
+\texttt{-1<=x<2}. Mehrere Bedingungen verbinden \texttt{and} oder ein Komma, \texttt{or} und
+\texttt{not}. Erlaubt sind \texttt{2x}, \texttt{xy}, \texttt{|x|}, \texttt{sqrt},
+\texttt{sin} (im Bogenmaß), \texttt{\textbackslash frac} und die übrigen Funktionen. So wird ein
+System von Ungleichungen zu einem Vieleck:}
+\en{Conditions use \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}, \texttt{=} and
+\texttt{!=} or \texttt{\textbackslash le}, \texttt{\textbackslash ge}, also as a chain such as
+\texttt{-1<=x<2}. Several conditions are combined with \texttt{and} or a comma, \texttt{or} and
+\texttt{not}. You can write \texttt{2x}, \texttt{xy}, \texttt{|x|}, \texttt{sqrt},
+\texttt{sin} (in radians), \texttt{\textbackslash frac} and the other functions. A system of
+inequalities thus becomes a polygon:}
+\begin{tkzexample}[]
+\setsPlane[domain=0:10, y domain=0:8, unit=0.6]{A={x>=0, y>=0},
+  B={x+2y<=12}, C={3x+y<=18}}{A \cap B \cap C}
+\end{tkzexample}
+\de{Mit \texttt{=} entstehen Kurven. Ihr Schnitt mit einer Fläche ist ein Stück der Kurve, der
+Schnitt zweier Kurven besteht aus einzelnen Punkten:}
+\en{With \texttt{=} you obtain curves. Their intersection with an area is a piece of the curve, the
+intersection of two curves consists of single points:}
+\begin{tkzexample}[]
+\setsPlane[domain=-3:3]{D={|x|+|y|<=2}, g={y=x/2+1}}{D \cap g}
+\quad
+\setsPlane[domain=-3:3]{k={x^2+y^2=4}, g={y=x}}{k \cap g}
+\end{tkzexample}
+
+\subsection{\de{Als Szene}\en{As a scene}}
+\de{\cs{setsPlane} ist eine Kurzform. Mit dem Schlüssel \texttt{plane} lassen sich
+\cs{setsFill}, \cs{setsDraw}, \cs{setsLabel}, \cs{setsCoordinate} und eigene
+Ti\emph{k}Z-Befehle kombinieren. Koordinaten sind die Werte von $x$ und $y$. \cs{setsDraw}
+kennt hier auch die Option \texttt{corners}.}
+\en{\cs{setsPlane} is a short form. With the key \texttt{plane} you can combine \cs{setsFill},
+\cs{setsDraw}, \cs{setsLabel}, \cs{setsCoordinate} and Ti\emph{k}Z commands of your own.
+Coordinates are the values of $x$ and $y$. Here \cs{setsDraw} also accepts the option
+\texttt{corners}.}
+\begin{tkzexample}[]
+\begin{setsscene}[plane={A={y>=x^2-2}, B={y<x+1}}, domain=-3:3,
+    y domain=-3:4]
+  \setsFill{A \cap B}
+  \setsFill[orange!40]{A \setminus B}
+  \setsLabel[place={(2.4,-1.5)}]{A \cap B}{$A \cap B$}
+\end{setsscene}
+\end{tkzexample}
+
+\hhgymMacroSection{setsPoints}
+\begin{NewMacroBox}{setsPoints}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Zeichnet Punkte in die Szene, mit oder ohne Namen. \texttt{check=}\meta{Ausdruck} färbt
+Punkte der Menge grün (Stil \texttt{sets point in}) und lässt die übrigen leer (Stil
+\texttt{sets point out}). Mit \texttt{solution} erscheint diese Prüfung nur mit Lösungen, die
+Punkte selbst immer.}
+\en{Draws points in the scene, with or without names. \texttt{check=}\meta{expression} colours
+points of the set green (style \texttt{sets point in}) and leaves the others empty (style
+\texttt{sets point out}). With \texttt{solution} this check only appears with solutions, the
+points themselves always.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{setsscene}[plane={A={y>=x^2-2}, B={y<x+1}}, domain=-3:3]
+  \setsPoints[check=A \cap B]{P=(0,0), Q=(1,2), R=(-1,-1)}
+\end{setsscene}
+\end{tkzexample}
+
+\hhgymMacroSection{setsIfPoint}
+\begin{NewMacroBox}{setsIfPoint}{\marg{\de{Ausdruck}\en{expression}}\marg{\de{Punkt}\en{point}}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Prüft, ob ein Punkt zur Menge gehört. Der Befehl bezieht sich wie \cs{setsCondition} auf die
+letzte Szene.}
+\en{Checks whether a point belongs to the set. Like \cs{setsCondition}, the command refers to the
+last scene.}
+\end{NewMacroBox}
+\hhgymMacroSection{setsCondition}
+\begin{NewMacroBox}{setsCondition}{\marg{\de{Menge}\en{set}}}
+\de{Setzt die Bedingung einer Menge als Formel, mit Stern in der Schreibweise
+$\{(x,y)\mid\dots\}$.}
+\en{Typesets the condition of a set as a formula, with a star in the notation
+$\{(x,y)\mid\dots\}$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\setsPlane[domain=-2:2, unit=0.7]{A={x^2+y^2<4}, B={y>=x}}{A \cap B}
+\quad $A=\setsCondition*{A}$, \quad $B$: \setsCondition{B},
+\quad $(0,2)$ \setsIfPoint{A \cap B}{(0,2)}{$\in$}{$\notin$} $A \cap B$
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{sets axis}{draw=black!80, -\{Stealth[length=5pt]\}}{\de{Achsen}\en{axes}}
+\hhgymStyle{text}{sets axis name}{inner sep=3pt}{\de{Namen der Achsen}\en{names of the axes}}
+\hhgymStyle{line}{sets tick}{draw=black!80}{\de{Teilstriche}\en{ticks}}
+\hhgymStyle{line}{sets plane grid}{draw=black!15, thin}{\de{Gitter der Ebene}\en{grid of the plane}}
+\hhgymStyle{text}{sets plane tick label}{font=\textbackslash scriptsize, inner sep=1.5pt}{\de{Zahlen an den Achsen}\en{numbers at the axes}}
+\hhgymStyle{line}{sets plane open}{densely dashed}{\de{Rand, der nicht dazugehört}\en{border not included}}
+\hhgymStyle{none}{sets plane closed}{\de{leer}\en{empty}}{\de{Rand, der dazugehört}\en{border included}}
+\hhgymStyle{dot}{sets plane corner}{circle, draw, fill, solid, line width=0.8pt, inner sep=0pt, minimum size=4pt}{\de{Eckpunkte}\en{corners}}
+\hhgymStyle{none}{sets plane corner open}{fill=white}{\de{Eckpunkte, die nicht dazugehören}\en{corners not included}}
+\hhgymStyle{line}{sets plane line}{draw=setscolor, line width=3pt, line cap=round, opacity=0.6}{\de{Punktmengen auf einer Linie}\en{sets on a line}}
+\hhgymStyle{dot}{sets plane point set}{circle, fill=setscolor, inner sep=0pt, minimum size=7pt, opacity=0.6}{\de{einzelne Punkte einer Menge}\en{isolated points of a set}}
+\hhgymStyle{dot}{sets plane point}{circle, fill=black, draw=black, inner sep=0pt, minimum size=4pt}{\de{eigene Punkte}\en{own points}}
+\hhgymStyle{text}{sets plane point label}{anchor=south west, inner sep=2.5pt, font=\textbackslash small}{\de{Namen eigener Punkte}\en{names of own points}}
+\hhgymStyle{fdot}{sets point in}{fill=green!55!black, draw=green!40!black}{\de{Punkte in der Menge}\en{points in the set}}
+\hhgymStyle{fdot}{sets point out}{fill=white, draw=red!80!black, thick}{\de{Punkte außerhalb der Menge}\en{points outside the set}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{sets axis/.append style={draw=red, very thick},
+  sets plane tick label/.append style={text=blue, font=\bfseries},
+  sets plane point set/.append style={fill=orange}}
+\setsPlane[domain=-3:3]{D={|x|+|y|<=2}, g={y=x/2+1}}{D \cap g}
+\quad
+\setsPlane[domain=-3:3]{k={x^2+y^2=4}, g={y=x}}{k \cap g}}
+\end{tkzexample}

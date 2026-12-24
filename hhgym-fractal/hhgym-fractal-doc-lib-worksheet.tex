@@ -1,0 +1,130 @@
+% hhgym-fractal, Bibliothek / library worksheet
+\hhgymLibrarySection{worksheet}{\de{Arbeitsblätter}\en{worksheets}}\de{Lösungen erscheinen in Rot, sobald \cs{hhgymset}\{\texttt{solutions}\}
+gesetzt ist. Aufgaben- und Lösungsblatt entstehen so aus demselben Text.}
+\en{Solutions appear in red as soon as \cs{hhgymset}\{\texttt{solutions}\} is set. The
+worksheet and its solution thus come from the same source.}
+
+\hhgymMacroSection{fractalsteps}
+\begin{NewMacroBox}{fractalsteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeichenbefehle}\en{drawing commands}}}
+\de{Zeichnet dieselbe Figur in mehreren Stufen nebeneinander (in einer
+\texttt{tikzpicture}). In jedem Feld ist \texttt{depth} schon gesetzt; \cs{step}
+enthält die Stufe. Versteckte Stufen erscheinen als leeres Feld, auf Wunsch mit
+Raster zum Selberzeichnen.}
+\en{Draws the same figure in several levels side by side (inside a
+\texttt{tikzpicture}). In every field \texttt{depth} is already set; \cs{step}
+contains the level. Hidden levels appear as empty fields, optionally with a grid for
+drawing by hand.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from, to}{0, 3}{\de{Stufen}\en{levels}}
+\TOline{columns}{4}{\de{Spalten}\en{columns}}
+\TOline{width, height, gap}{3, 3, 0.5}{\de{Größe der Felder, Abstand}\en{size of the fields, gap}}
+\TOline{hide}{}{\de{Liste versteckter Stufen, z.\,B. \texttt{\{2,3\}}}\en{list of hidden levels, e.\,g. \texttt{\{2,3\}}}}
+\TOline{grid}{none}{\de{\texttt{square} oder \texttt{triangular}: Raster in leeren Feldern}\en{\texttt{square} or \texttt{triangular}: grid in empty fields}}
+\TOline{grid step}{0.5}{\de{Kantenlänge des Rasters}\en{edge length of the grid}}
+\TOline{frame}{hidden}{\de{\texttt{all}: Rahmen um alle Felder}\en{\texttt{all}: frame around all fields}}
+\TOline{labels, label}{true, \$n=\#1\$}{\de{Beschriftung}\en{labels}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \fractalsteps[hide={2}, grid=triangular, grid step=1/3, height=2.6]
+    {\sierpinskitriangle(0,0)(3,0)(1.5,2.598)}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Dasselbe mit Lösung:}\en{The same with the solution:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \hhgymset{solutions}
+  \fractalsteps[hide={2}, grid=triangular, grid step=1/3, height=2.6]
+    {\sierpinskitriangle(0,0)(3,0)(1.5,2.598)}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{fractaltable}
+\begin{NewMacroBox}{fractaltable}{\oarg{\de{Optionen}\en{options}}}
+\de{Tabelle zu Anzahl, Länge, Gesamtlänge, Fläche und Volumen je Stufe
+(außerhalb einer \texttt{tikzpicture}). Brüche sind exakt. $a$ ist die Seitenlänge
+der Startfigur, $A_0$ ihre Fläche (bei Körpern Oberfläche), $V_0$ ihr Volumen.}
+\en{Table of number, length, total length, area and volume per level (outside a
+\texttt{tikzpicture}). Fractions are exact. $a$ is the side length of the initial
+figure, $A_0$ its area (surface for solids), $V_0$ its volume.}
+\begin{hhgymTable}
+\OptHead
+\TOline{of}{snowflake}{\de{\texttt{koch}, \texttt{snowflake}, \texttt{sierpinski}, \texttt{carpet}, \texttt{cantor}, \texttt{menger}, \texttt{tetrahedron}}\en{\texttt{koch}, \texttt{snowflake}, \texttt{sierpinski}, \texttt{carpet}, \texttt{cantor}, \texttt{menger}, \texttt{tetrahedron}}}
+\TOline{from, to}{0, 4}{\de{Stufen (höchstens 8)}\en{levels (at most 8)}}
+\TOline{columns}{\de{alle}\en{all}}{\de{Auswahl aus \texttt{count}, \texttt{length}, \texttt{total}, \texttt{area}, \texttt{volume}}\en{selection of \texttt{count}, \texttt{length}, \texttt{total}, \texttt{area}, \texttt{volume}}}
+\TOline{given}{1}{\de{so viele Zeilen sind schon ausgefüllt}\en{this many rows are already filled in}}
+\TOline{general term}{false}{\de{Zeile für den allgemeinen Term}\en{row for the general term}}
+\TOline{format}{fraction}{\de{\texttt{fraction}, \texttt{decimal} oder \texttt{both}}\en{\texttt{fraction}, \texttt{decimal} or \texttt{both}}}
+\TOline{a, unit, digits}{---, ---, 3}{\de{Zahlenwert für $a$ mit Einheit, Nachkommastellen}\en{numerical value of $a$ with unit, decimals}}
+\midrule
+\ValHead
+\TOline{count, length, \dots}{---}{\de{Werte der letzten Stufe}\en{values of the last level}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\fractaltable[to=3, general term]
+
+{\hhgymset{solutions}\fractaltable[to=3, general term]}
+
+{\hhgymset{solutions}\fractaltable[of=menger, to=2, a=3, unit=cm, given=2]}
+\end{tkzltxexample}
+\begin{center}\small
+\fractaltable[to=3, general term]
+
+\medskip
+{\hhgymset{solutions}\fractaltable[to=3, general term]}
+
+\medskip
+{\hhgymset{solutions}\fractaltable[of=menger, to=2, a=3, unit=cm, given=2]}
+\end{center}
+
+\hhgymMacroSection{orbittable}
+\begin{NewMacroBox}{orbittable}{\oarg{\de{Optionen}\en{options}}}
+\de{Tabelle zum Rechnen von Hand: die Bahn $z_{n+1}=z_n^2+c$ mit Betrag. Damit prüft
+man, ob $c$ zur Mandelbrot-Menge gehört.}
+\en{Table for calculating by hand: the orbit $z_{n+1}=z_n^2+c$ with its modulus. It is
+used to check whether $c$ belongs to the Mandelbrot set.}
+\begin{hhgymTable}
+\OptHead
+\TOline{c}{\{-1,0\}}{\de{Parameter; ist alles reell, wird reell gerechnet}\en{parameter; if everything is real, the table is real}}
+\TOline{start}{\{0,0\}}{\de{Startwert $z_0$}\en{start value $z_0$}}
+\TOline{steps, given}{5, 1}{\de{Schritte, ausgefüllte Zeilen}\en{steps, rows filled in}}
+\TOline{digits}{3}{\de{Nachkommastellen}\en{decimals}}
+\midrule
+\ValHead
+\TOline{escape}{---}{\de{erstes $n$ mit $|z_n|>2$ (sonst $-1$)}\en{first $n$ with $|z_n|>2$ (otherwise $-1$)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\orbittable[c={0,1}, steps=4]\qquad
+{\hhgymset{solutions}\orbittable[c={0,1}, steps=4]}\qquad
+{\hhgymset{solutions}\orbittable[c={0.5,0}, steps=4]}
+\end{tkzltxexample}
+\begin{center}\small
+\orbittable[c={0,1}, steps=4]\qquad
+{\hhgymset{solutions}\orbittable[c={0,1}, steps=4]}\qquad
+{\hhgymset{solutions}\orbittable[c={0.5,0}, steps=4]}
+\end{center}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{text}{fractal step label}{below=3pt, font=\textbackslash small}{\de{Beschriftung der Stufen}\en{labels of the steps}}
+\hhgymStyle{line}{fractal step frame}{draw=black!50, line width=0.4pt}{\de{Rahmen um eine Stufe}\en{frame around a step}}
+\hhgymStyle{line}{fractal task grid}{draw=black!30, line width=0.3pt}{\de{Kästchen im Aufgabenblatt}\en{grid of the worksheet}}
+\hhgymStyle{line}{fractal solution}{red!80!black}{\de{Lösungen}\en{solutions}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{fractal task grid/.append style={draw=red, very thick},
+  fractal step label/.append style={text=blue, font=\bfseries}}
+\begin{tikzpicture}
+  \fractalsteps[hide={2}, grid=triangular, grid step=1/3, height=2.6]
+    {\sierpinskitriangle(0,0)(3,0)(1.5,2.598)}
+\end{tikzpicture}}
+\end{tkzexample}

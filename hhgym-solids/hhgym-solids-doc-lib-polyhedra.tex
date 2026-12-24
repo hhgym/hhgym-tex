@@ -1,0 +1,115 @@
+% hhgym-solids, Bibliothek / library polyhedra
+\hhgymLibrarySection{polyhedra}{\de{weitere Polyeder}\en{more polyhedra}}\label{sec:polyhedra}
+\de{Die Bibliothek ergänzt Arten für \cs{solid} und \cs{solidNet}. Wie bei den
+übrigen Polyedern ist \texttt{a} die Kantenlänge; alle Abwandlungen,
+Schnitte und Werte gelten auch hier.}
+\en{The library adds kinds for \cs{solid} and \cs{solidNet}. As for the other
+polyhedra \texttt{a} is the edge length; all modifications, sections and
+values work here too.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\de{Gruppe}\en{group} & \de{Arten}\en{kinds}\\
+\midrule
+\de{Johnson-Körper}\en{Johnson solids} & \texttt{J1} \dots\ \texttt{J92}, \texttt{johnson[number=37]}, \de{oder der englische Name}\en{or the name}, \de{z.\,B.}\en{e.g.} \texttt{pentagonal rotunda}\\
+\de{Catalanische Körper}\en{Catalan solids} & \texttt{rhombic dodecahedron}, \texttt{rhombic triacontahedron}, \texttt{triakis tetrahedron}, \texttt{triakis octahedron}, \texttt{tetrakis hexahedron}, \texttt{triakis icosahedron}, \texttt{pentakis dodecahedron}, \texttt{deltoidal icositetrahedron}, \texttt{deltoidal hexecontahedron}, \texttt{disdyakis dodecahedron}, \texttt{disdyakis triacontahedron}, \texttt{pentagonal icositetrahedron}, \texttt{pentagonal hexecontahedron}\\
+\de{Kepler-Poinsot}\en{Kepler--Poinsot} & \texttt{small stellated dodecahedron}, \texttt{great stellated dodecahedron}, \texttt{great dodecahedron}, \texttt{great icosahedron}\\
+\de{Verbundkörper}\en{compounds} & \texttt{stella octangula}, \texttt{five tetrahedra}, \texttt{ten tetrahedra}, \texttt{five cubes}, \texttt{five octahedra}, \texttt{cube and octahedron}, \texttt{dodecahedron and icosahedron}\\
+\de{Zonoeder}\en{zonohedra} & \texttt{zonohedron[vectors=\{(1,0,0),\dots\}]}, \texttt{polar zonohedron[n=, h=]}, \texttt{rhombic icosahedron}, \texttt{bilinski dodecahedron}, \texttt{elongated dodecahedron}, \texttt{rhombohedron}\\
+\de{Sterne}\en{stars} & \texttt{eschers solid}, \texttt{triambic icosahedron}\\
+\de{Besondere}\en{special} & \texttt{trapezohedron[n=]}, \texttt{csaszar}, \texttt{szilassi}, \texttt{schoenhardt polyhedron}, \texttt{hull[points=\{(0,0,0),\dots\}]}, \texttt{cubes[heights=\dots]}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\hhgymMacroSection{solidJohnsonName}
+\begin{NewMacroBox}{solidJohnsonName}{\marg{\de{Nummer}\en{number}}}
+\de{Schreibt den Namen des Johnson-Körpers mit dieser Nummer.}
+\en{Prints the name of the Johnson solid with this number.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Nummer}\en{number}}{37}{\de{1 bis 92}\en{1 to 92}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\foreach \n in {6,17,37,72,84,91}{%
+  \begin{tabular}[b]{@{}c@{}}
+  \begin{solidscene}[scale=0.7]
+    \solid[color by=type]{J\n}
+  \end{solidscene}\\
+  \parbox{2.3cm}{\centering\tiny J\n: \solidJohnsonName{\n}}
+  \end{tabular}}
+\end{tkzexample}
+
+\de{\textbf{Catalanische Körper und Zonoeder:}}
+\en{\textbf{Catalan solids and zonohedra:}}
+\begin{tkzexample}[]
+\foreach \k in {rhombic dodecahedron, deltoidal icositetrahedron,
+    pentagonal hexecontahedron, polar zonohedron}{%
+  \begin{solidscene}[scale=0.55]
+    \solid[fill=orange!50]{\k}
+  \end{solidscene}\ }
+\end{tkzexample}
+
+\de{\textbf{Sterne und Verbundkörper.} Die Flächen durchdringen sich;
+gezeichnet wird die sichtbare Außenhaut, bei Verbundkörpern in der Farbe des
+Teilkörpers. Die Option \texttt{stellate} (ohne Wert) verlängert bei jedem konvexen
+Körper die Nachbarflächen jeder Fläche bis zu einer Spitze.}
+\en{\textbf{Stars and compounds.} The faces penetrate each other; the visible
+outer skin is drawn, for compounds in the colour of the component. For every
+convex solid the option \texttt{stellate} (without a value) extends the
+neighbours of each face up to an apex.}
+\begin{tkzexample}[]
+\foreach \k in {small stellated dodecahedron,
+    great stellated dodecahedron, great dodecahedron,
+    great icosahedron}{%
+  \begin{solidscene}[scale=0.9, hidden edges=none]
+    \solid[fill=yellow!70!orange, edge width=0.4]{\k}
+  \end{solidscene}\ }
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.9]
+  \solid[color by=part]{stella octangula}
+\end{solidscene}
+\begin{solidscene}[scale=0.9]
+  \solid[color by=part]{five tetrahedra}
+\end{solidscene}
+\begin{solidscene}[scale=0.8]
+  \solid[stellate, fill=green!40]{octahedron}
+\end{solidscene}
+\end{tkzexample}
+
+\de{\textbf{Polyeder mit Loch und ohne Dreieckszerlegung.} Das
+Császár-Polyeder hat keine Diagonalen, beim Szilassi-Polyeder berührt jede
+der sieben Flächen jede andere; das Schönhardt-Polyeder lässt sich nicht
+ohne zusätzliche Ecken in Tetraeder zerlegen.}
+\en{\textbf{Polyhedra with a hole and without triangulation.} The Császár
+polyhedron has no diagonals, in the Szilassi polyhedron each of the seven
+faces touches every other one; the Schönhardt polyhedron cannot be divided
+into tetrahedra without extra vertices.}
+\begin{tkzexample}[]
+\foreach \k in {csaszar, szilassi, schoenhardt polyhedron}{%
+  \begin{solidscene}[scale=0.8]
+    \solid[color by=index]{\k}
+  \end{solidscene}\quad}
+\end{tkzexample}
+
+\de{\textbf{Würfelgebäude.} \texttt{cubes} baut aus einem Bauplan:
+\texttt{heights} nennt je Reihe von hinten nach vorn die Zahl der
+gestapelten Würfel, \texttt{a} die Kantenlänge eines Würfels.
+\textbf{Konvexe Hülle:} \texttt{hull} umschließt beliebige Punkte.}
+\en{\textbf{Cube buildings.} \texttt{cubes} builds from a plan:
+\texttt{heights} gives the number of stacked cubes row by row from back to
+front, \texttt{a} is the edge length of one cube. \textbf{Convex hull:}
+\texttt{hull} encloses arbitrary points.}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.8]
+  \solid[heights={{3,2,1},{2,1,0},{1,0,0}}, fill=yellow!60]{cubes}
+\end{solidscene}\quad
+\begin{solidscene}[scale=0.8]
+  \solid[points={(0,0,0),(3,0,0),(2,3,0),(0,2,1),(1,1,3),(3,2,2)},
+    fill=hhgymblau!40!white]{hull}
+\end{solidscene}
+\end{tkzexample}
+
+%----------------------------------------------------------------------

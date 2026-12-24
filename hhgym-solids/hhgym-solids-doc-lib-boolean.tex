@@ -1,0 +1,115 @@
+% hhgym-solids, Bibliothek / library boolean
+\hhgymLibrarySection{boolean}{\de{zusammengesetzte Körper}\en{combined solids}}\label{sec:boolean}
+\hhgymMacroSection{solidCombine}
+\begin{NewMacroBox}{solidCombine}{\oarg{\de{Optionen}\en{options}}\marg{Name}\marg{\de{Ausdruck}\en{expression}}}
+\de{Verknüpft benannte Körper der Szene zu einem neuen Körper: \texttt{+}
+vereinigt, \texttt{-} zieht ab, \texttt{*} bildet den Durchschnitt; dazu
+Klammern. \texttt{*} bindet stärker. Die Ausgangskörper verschwinden. Der neue
+Körper lässt sich wie jeder andere schneiden, messen und beschriften.}
+\en{Combines named solids of the scene into a new solid: \texttt{+} is the
+union, \texttt{-} subtracts, \texttt{*} is the intersection; parentheses are
+allowed, \texttt{*} binds stronger. The original solids disappear. The new
+solid can be cut, measured and labelled like any other.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{K}{\de{Name des neuen Körpers}\en{name of the new solid}}
+\TAline{\de{Ausdruck}\en{expression}}{W - Z}{\de{Körpernamen mit \texttt{+ - *} und Klammern}\en{names of solids with \texttt{+ - *} and parentheses}}
+\midrule
+\OptHead
+\TOline{keep}{false}{\de{Ausgangskörper stehen lassen}\en{keep the original solids}}
+\TOline{color by=part}{\de{ein}\en{on}}{\de{jede Fläche behält die Farbe ihres Ausgangskörpers; mit \texttt{fill} einfarbig}\en{every face keeps the colour of its original solid; one colour with \texttt{fill}}}
+\TOline{fill, opacity, \dots}{---}{\de{Aussehen wie bei \cs{solid}}\en{appearance as for \cs{solid}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=W, a=3, center, fill=hhgymblau!30!white]{cube}
+  \solid[name=Z, r=0.9, h=4, center, fill=orange!70]{cylinder}
+  \solidCombine{K}{W - Z}
+\end{solidscene}\quad
+\begin{solidscene}
+  \solid[name=W, a=2.4, center, fill=yellow!60]{cube}
+  \solid[name=O, r=1.6, fill=red!45]{sphere}
+  \solidCombine{L}{W * O}
+\end{solidscene}
+\end{tkzexample}
+\de{Der durchbohrte Würfel hat das Volumen
+\solidValue[precision=2]{K}{volume} (genau $27-3\pi\cdot0{,}81\approx19{,}37$)
+und das Geschlecht \solidRawValue{K}{genus}.}
+\en{The drilled cube has the volume \solidValue[precision=2]{K}{volume}
+(exactly $27-3\pi\cdot0.81\approx19.37$) and the genus
+\solidRawValue{K}{genus}.}
+
+\de{\textbf{Arten mit Booleschen Operationen.} Ohne eigene Zwischenkörper geht es mit
+diesen Arten von \cs{solid}:}
+\en{\textbf{Kinds with Boolean operations.} These kinds of \cs{solid} need no
+auxiliary solids:}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\de{Art}\en{kind} & \de{Optionen (Vorgabe)}\en{options (default)}\\
+\midrule
+\texttt{boolean} & \texttt{expression=A-B, A=\{cube, a=3\}, B=\{cylinder, r=1, h=4\}}\\
+\texttt{drilled cube} & \texttt{a} (3), \texttt{r} (a/4), \texttt{axes=z|x|xy|xyz} (z), \texttt{square} (\de{eckige Bohrung}\en{square holes})\\
+\texttt{steinmetz} & \texttt{r} (1.5), \texttt{cylinders=2|3} (2); \de{auch}\en{also} \texttt{bicylinder}, \texttt{tricylinder}\\
+\texttt{reuleaux tetrahedron} & \texttt{a} (2)\\
+\texttt{lens} & \texttt{r} (2), \texttt{d} (2.4, \de{Mittenabstand}\en{distance of the centres})\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.8]
+  \solid[axes=xyz, r=0.7, fill=orange!50]{drilled cube}
+\end{solidscene}
+\begin{solidscene}[scale=0.8]
+  \solid[r=1.5, fill=hhgymblau!50!white]{steinmetz}
+\end{solidscene}
+\begin{solidscene}[scale=0.8]
+  \solid[cylinders=3, fill=green!40]{steinmetz}
+\end{solidscene}
+\begin{solidscene}[scale=0.8]
+  \solid[fill=yellow!60]{reuleaux tetrahedron}
+\end{solidscene}
+\begin{solidscene}[scale=0.8]
+  \solid[fill=cyan!30]{lens}
+\end{solidscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[expression=A+B-C, A={cuboid, a=4, b=3, c=1},
+    B={cylinder, r=1, h=2.5, at={2,1.5,0}, fill=orange!60},
+    C={cylinder, r=0.6, h=4, at={2,1.5,-0.5}}]{boolean}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidIntersection}
+\begin{NewMacroBox}{solidIntersection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid} A}\marg{\de{Körper}\en{solid} B}}
+\de{Zeichnet die Durchdringungskurve zweier Körper. Mit \texttt{name=} stehen
+danach die Werte \texttt{length} (Gesamtlänge) und \texttt{curves} (Zahl der
+Kurven) bereit.}
+\en{Draws the intersection curve of two solids. With \texttt{name=} the values
+\texttt{length} (total length) and \texttt{curves} (number of curves) are
+available afterwards.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{Z1, Z2}{\de{Namen zweier Körper der Szene}\en{names of two solids of the scene}}
+\midrule
+\OptHead
+\TOline{color, width}{red, 1.2}{\de{Aussehen wie bei \cs{solidPath}}\en{appearance as for \cs{solidPath}}}
+\TOline{name}{---}{\de{Name für die Werte}\en{name for the values}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=Z1, r=1, h=4, center, opacity=0.5]{cylinder}
+  \solid[name=Z2, r=0.7, h=4, center, rotate y=90,
+    opacity=0.5, fill=orange]{cylinder}
+  \solidIntersection[name=k]{Z1}{Z2}
+\end{solidscene}
+\begin{tabular}[b]{l}
+\de{Kurven}\en{curves}: \solidRawValue{k}{curves}\\
+\de{Länge}\en{length}: \solidValue[precision=2]{k}{length}
+\end{tabular}
+\end{tkzexample}
+
+%----------------------------------------------------------------------

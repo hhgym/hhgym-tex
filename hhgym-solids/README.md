@@ -1,57 +1,74 @@
-# hhgym-solids 0.2
+# hhgym-solids
 
-Räumliche Körper mit TikZ und luadraw, in der Art von pst-solides3d,
-pst-shell und pst-rubans, aber ohne PSTricks-Code und ohne PSTricks-Namen.
+**Körper im Raum: schneiden, aufklappen, durchbohren und ausmessen.**
 
-- Umgebung `solidscene` (Blickrichtung, Zentralprojektion, Licht mit
-  Lambert-Schattierung und Glanzlicht, verdeckte Kanten gestrichelt/aus).
-- `\solid{typ}`: Würfel, Quader, Spat, Keil, platonische und archimedische
-  Körper, Prismen, Antiprismen, Pyramiden, Doppelpyramiden,
-  Pyramidenstümpfe, Zylinder, Kegel, Kegelstumpf, Rohr, Kugel, Halbkugel,
-  Kugelkappe, Torus, geodätische Kugel, Rotationskörper (r(z) oder Profil),
-  Flächen z=f(x,y), Parameterflächen, Sattel, eigene Ecken/Flächen,
-  OBJ/OFF-Dateien. Eckennamen, Färbung nach Flächentyp/-nummer.
-- Abwandlungen: Dual, Ecken abschneiden, Kanten brechen, Pyramiden
-  aufsetzen, Gerüst (Rahmen), Flächen entfernen, Aufklappen.
-- `\solidCut`: ebene Schnitte (Ebene als Gleichung, drei Punkte oder Punkt +
-  Normale), Teil behalten/abheben, Schnittfläche gefärbt und benannt,
-  Werte (Schnittfläche, Volumen beider Teile).
-- Weitere Objekte: `\solidPlane`, `\solidPoint`, `\solidPath`,
-  `\solidCurve`, `\solidCircle`, `\solidRightAngle`, `\solidLabel`,
-  `\solidFaceText`, `\solidAxes`, `\solidTikz`; Verdeckung beachtet.
-- `\solidNet`: Netze mit Klebelaschen, Faltlinien, Nummern.
-- `\solidRawValue`/`\solidValue`: Ecken, Kanten, Flächen, Euler, Oberfläche,
-  Volumen.
-- Szene: Schrägbild auf Karopapier, mehrere farbige Lichter, Schraffur für
-  den Schwarzweißdruck, Objekte nur in Aufgabe oder nur in Lösung.
-- Schnitte auch durch nicht konvexe und durchbohrte Körper.
-- Bibliotheken (`\usepackage[boolean,measure]{hhgym-solids}`, `all` für alle):
-  - `boolean`: Vereinigung, Differenz, Durchschnitt (`\solidCombine`),
-    Durchdringungskurven, durchbohrter Würfel, Steinmetz-Körper.
-  - `polyhedra`: 92 Johnson-Körper, catalanische Körper, Kepler-Poinsot-Sterne,
-    Verbundkörper, Zonoeder, Császár, Szilassi, Würfelgebäude, konvexe Hülle.
-  - `surfaces`: Quadriken, Möbiusband, Kleinsche Flasche, Minimalflächen,
-    Knoten, Federn, Oloid; Kurven, Gradnetz und Großkreise auf Flächen.
-  - `textures`: Text und Bilder auf ebenen und gekrümmten Flächen.
-  - `shells`: Muscheln und Schneckenhäuser; `ribbons`: Bänder, Doppelhelix.
-  - `measure`: Längen, Winkel, Flächenwinkel, Höhen, Neigung, Diagonalen.
-  - `worksheet`: Ansichten, Baupläne, Würfelnetze und Netz-Rätsel mit Lösungen.
-  - `animation`: Animationen (Paket animate) und Filmstreifen.
-- Lua-Schnittstelle `require('hhgym-solids')` für eigene luadraw-Grafiken.
+Mit hhgym-solids zeichnet man räumliche Körper so einfach wie sonst einen
+Kreis. Ein Befehl mit dem Namen des Körpers genügt, vom Würfel über alle
+platonischen und archimedischen Körper bis zu Torus, Rotationskörper und
+Funktionsfläche. Verdeckte Kanten, Licht und Schattierung ergeben sich von
+selbst.
 
-Übersetzen: nur `lualatex`. Benötigt luadraw ab Version 3.8
-(https://github.com/pfradin/luadraw; falls nicht in der TeX-Distribution:
-Inhalt von `files/` nach `~/texmf/tex/lualatex/luadraw/` kopieren).
-Jede Szene wird in `\jobname-sol<n>.tkz` zwischengespeichert (MD5-Prüfung)
-und nur bei Änderungen neu berechnet; Paketoption `recompute` erzwingt das.
-Kleine Szenen zeichnet luadraw exakt, große (über 400 Flächen) ein schneller
-eigener Maleralgorithmus.
+Jeder Körper lässt sich verändern: abstumpfen, durch seinen dualen Körper
+ersetzen, zu einem Rahmen aushöhlen oder halb aufklappen. Ebenen schneiden
+ihn, und das Paket berechnet und färbt die Schnittfläche. Netze mit
+Klebelaschen kann man ausdrucken und basteln. Volumen, Oberfläche und die Zahl
+der Ecken, Kanten und Flächen stehen als Werte bereit.
 
-Dateien: hhgym-solids.sty, hhgym-solids.lua, je Bibliothek
-hhgymsolidslibrary<name>.code.tex (meist mit hhgym-solids-<name>.lua), Doku deutsch
-(hhgym-solids-doc-de.tex/.pdf) und englisch (hhgym-solids-doc-en.tex/.pdf) mit
-gemeinsamem Inhalt hhgym-solids-doc-body.tex und hhgym-solids-doc-libs.tex, Titelseite
-hhgym-solids-doc-title.tex und Titelbild hhgym-solids-doc-titlepic.tex,
-hhgym-doc.sty (nur für die Doku).
+Das Paket baut auf luadraw auf und verbirgt dessen Lua-Code hinter
+gewöhnlichen LaTeX-Befehlen. Wer mehr will, kommt an den Rechenkern heran.
+Bibliotheken ergänzen Bohrungen und Durchdringungen, viele weitere Polyeder,
+besondere Flächen, Text und Bilder auf Flächen, Maße, Arbeitsblätter und
+Animationen.
 
+## Dokumentation
+
+- Deutsch: [hhgym-solids-doc-de.pdf](hhgym-solids-doc-de.pdf)
+- English: [hhgym-solids-doc-en.pdf](hhgym-solids-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-solids}
+\usepackage[boolean,polyhedra]{hhgym-solids}   % oder gleich mit Bibliotheken
+\usetikzsolidslibrary{animation}   % oder später in der Präambel
+```
+
+Übersetzen: nur `lualatex`.
+
+## Bibliotheken
+
+| Bibliothek | Inhalt |
+|---|---|
+| `boolean` | Vereinigung, Differenz, Durchschnitt, Bohrungen, Schnittkurven |
+| `polyhedra` | Johnson- und catalanische Körper, Sterne, Zonoeder, Würfelgebäude |
+| `surfaces` | Quadriken, besondere Flächen, Knoten, Kurven auf Flächen |
+| `textures` | Text und Bilder auf ebenen und gekrümmten Flächen |
+| `shells` | Muscheln und Schneckenhäuser |
+| `ribbons` | Bänder auf Flächen, Doppelhelix |
+| `measure` | Längen, Winkel, Höhen, Diagonalen |
+| `worksheet` | Ansichten, Baupläne, Würfelnetz-Rätsel |
+| `animation` | Filmstreifen und Animationen |
+
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| luadraw | ab Version 3.8, zeichnet die Körper |
+| animate | für die Bibliothek `animation` |
+
+Fehlt luadraw in der TeX-Verteilung, kopiert man den Inhalt von `files/` aus
+[github.com/pfradin/luadraw](https://github.com/pfradin/luadraw) nach
+`~/texmf/tex/lualatex/luadraw/`.
+
+## Herkunft und Lizenz
+
+pst-solides3d von Jean-Paul Vignault, Manuel Luque und Arnaud Schmittbuhl, für
+TikZ neu geschrieben ohne PSTricks-Code; Muscheln und Bänder folgen den Ideen
+von pst-shell und pst-rubans. Gezeichnet wird mit luadraw von Patrick Fradin.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
 Lizenz: LPPL 1.3c oder später.

@@ -1,0 +1,139 @@
+% hhgym-solids, Bibliothek / library worksheet
+\hhgymLibrarySection{worksheet}{\de{Arbeitsblätter}\en{worksheets}}\label{sec:worksheet}
+\de{Alles, was zur Lösung gehört, erscheint erst mit
+\texttt{\textbackslash hhgymset\{solutions\}}. In jeder Szene, auch ohne
+diese Bibliothek, gibt es an jedem Objekt die Schlüssel \texttt{solution} (nur mit
+Lösungen zeichnen) und \texttt{task only} (nur ohne Lösungen).}
+\en{Everything that belongs to the solution only appears with
+\texttt{\textbackslash hhgymset\{solutions\}}. In every scene, even without this
+library, each object knows the keys \texttt{solution} (draw only with
+solutions) and \texttt{task only} (only without solutions).}
+\begin{tkzexample}[]
+\newcommand\aufgabe{\begin{solidscene}[projection=oblique,
+    grid paper=0.5]
+  \solid[a=3, names=auto, fill=white]{cube}
+  \solidPath[solution, color=red]{A,G}
+\end{solidscene}}
+\aufgabe\quad\hhgymset{solutions}\aufgabe\hhgymset{solutions=false}
+\end{tkzexample}
+
+\hhgymMacroSection{solidViews}
+\begin{NewMacroBox}{solidViews}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Vorder-, Seiten- und Draufsicht eines früher gezeichneten, benannten
+Körpers auf Karopapier, angeordnet wie im Dreitafelbild (Seitenansicht von
+links rechts neben der Vorderansicht).}
+\en{Front, side and top view of a named solid drawn earlier, on squared
+paper, arranged in first-angle projection (view from the left to the right
+of the front view).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{G}{\de{Name eines Körpers aus einer früheren Szene}\en{name of a solid of an earlier scene}}
+\midrule
+\OptHead
+\TOline{views}{\de{alle drei}\en{all three}}{\texttt{\{front,left,top\}}; \de{auch \texttt{right}, \texttt{back}, \texttt{bottom}}\en{also \texttt{right}, \texttt{back}, \texttt{bottom}}}
+\TOline{empty}{false}{\de{leeres Karopapier; gefüllt mit \texttt{solutions}}\en{empty squared paper; filled in with \texttt{solutions}}}
+\TOline{scale, grid}{0.5, 1}{\de{Maßstab; Karogröße in Einheiten des Körpers}\en{scale; size of the squares in units of the solid}}
+\TOline{columns}{2}{\de{Zahl der Spalten}\en{number of columns}}
+\TOline{labels}{true}{\de{Namen der Ansichten}\en{names of the views}}
+\TOline{hidden edges}{densely dashed}{\de{verdeckte Kanten, \texttt{none} für keine}\en{hidden edges, \texttt{none} for none}}
+\TOline{solid}{---}{\de{weitere Optionen des Körpers}\en{further options of the solid}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.8]
+  \solid[name=G, heights={{3,2},{1,0}}, fill=yellow!60]{cubes}
+\end{solidscene}\quad
+\solidViews{G}\quad\solidViews[empty, labels=false]{G}
+\end{tkzexample}
+
+\hhgymMacroSection{solidPlan}
+\begin{NewMacroBox}{solidPlan}{\oarg{\de{Optionen}\en{options}}\marg{\de{Gebäude}\en{building}}}
+\de{Bauplan eines Würfelgebäudes: Blick von oben mit der Zahl der Würfel in
+jedem Feld.}
+\en{Plan of a cube building: seen from above with the number of cubes in
+every square.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Gebäude}\en{building}}{G}{\de{Name eines Körpers \texttt{cubes} oder direkt \texttt{\{3,2\},\{1,0\}}}\en{name of a solid \texttt{cubes} or directly \texttt{\{3,2\},\{1,0\}}}}
+\midrule
+\OptHead
+\TOline{empty}{false}{\de{leeres Gitter; Zahlen erst mit \texttt{solutions}}\en{empty grid; numbers only with \texttt{solutions}}}
+\TOline{zeros}{false}{\de{leere Felder mit 0 zeigen}\en{show empty squares with 0}}
+\TOline{a}{0.6}{\de{Feldgröße in cm}\en{size of a square in cm}}
+\TOline{front}{true}{\de{„vorn“ anschreiben}\en{write “front”}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\solidPlan{G}\qquad\solidPlan[empty]{G}\qquad
+\hhgymset{solutions}\solidPlan[empty]{G}\hhgymset{solutions=false}\qquad
+\solidPlan[zeros]{{2,1,2},{1,0,1}}
+\end{tkzexample}
+
+\hhgymMacroSection{solidCubeNet}
+\begin{NewMacroBox}{solidCubeNet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Nummer}\en{number}}}
+\de{Eines der 11 Würfelnetze.}
+\en{One of the 11 nets of the cube.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Nummer}\en{number}}{4}{\de{1 bis 11; mit \texttt{wrong} 1 bis 24}\en{1 to 11; with \texttt{wrong} 1 to 24}}
+\midrule
+\OptHead
+\TOline{dice}{false}{\de{Augenzahlen eintragen: drei als Aufgabe, alle sechs mit \texttt{solutions}}\en{enter dice numbers: three as a task, all six with \texttt{solutions}}}
+\TOline{wrong}{false}{\de{einer der 24 Sechslinge, die kein Würfelnetz sind}\en{one of the 24 hexominoes that are no net of a cube}}
+\TOline{a}{0.6}{\de{Feldgröße in cm}\en{size of a square in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\foreach \n in {1,...,11}{\solidCubeNet[a=0.25]{\n}\ }
+\end{tkzexample}
+\begin{tkzexample}[]
+\solidCubeNet[dice]{4}\qquad
+\hhgymset{solutions}\solidCubeNet[dice]{4}\hhgymset{solutions=false}\qquad
+\solidCubeNet[wrong]{5}
+\end{tkzexample}
+
+\hhgymMacroSection{solidNetPuzzle}
+\begin{NewMacroBox}{solidNetPuzzle}{\oarg{\de{Optionen}\en{options}}}
+\de{„Welche Figuren sind Würfelnetze?“ Mischt echte Netze und andere
+Sechslinge; mit \texttt{solutions} steht $\checkmark$ oder $\times$ daneben.}
+\en{“Which figures are nets of a cube?” Mixes true nets and other
+hexominoes; with \texttt{solutions} each is marked $\checkmark$ or $\times$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{count, columns}{6, 3}{\de{Zahl der Figuren, Spalten}\en{number of figures, columns}}
+\TOline{nets}{\de{die Hälfte}\en{half}}{\de{Zahl der echten Netze}\en{number of true nets}}
+\TOline{seed}{1}{\de{andere Zahl, andere Auswahl}\en{another number, another choice}}
+\TOline{a}{0.5}{\de{Feldgröße in cm}\en{size of a square in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\solidNetPuzzle[seed=3, columns=6, a=0.28]
+\end{tkzexample}
+\begin{tkzexample}[]
+\hhgymset{solutions}%
+\solidNetPuzzle[seed=3, columns=6, a=0.28]%
+\hhgymset{solutions=false}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{solid cube net}{draw, line width=0.5pt, fill=solidcolor!15!white}{\de{Würfelnetze}\en{cube nets}}
+\hhgymStyle{text}{solid net dice}{font=\textbackslash footnotesize}{\de{Augenzahlen im Würfelnetz}\en{spots in a cube net}}
+\hhgymStyle{text}{solid net blank}{font=\textbackslash footnotesize}{\de{leere Felder im Würfelnetz}\en{blank fields in a cube net}}
+\hhgymStyle{text}{solid task label}{anchor=north east, inner sep=0pt, font=\textbackslash footnotesize}{\de{Nummer der Aufgabe}\en{exercise number}}
+\hhgymStyle{text}{solid solution mark}{anchor=north east, inner sep=0pt, text=red!80!black}{\de{Lösungszeichen}\en{solution mark}}
+\hhgymStyle{line}{solid plan cell}{draw, line width=0.4pt}{\de{Felder des Bauplans}\en{cells of the building plan}}
+\hhgymStyle{text}{solid plan number}{font=\textbackslash small}{\de{Höhenzahlen im Bauplan}\en{heights in the building plan}}
+\hhgymStyle{text}{solid plan solution}{font=\textbackslash small, text=red!80!black}{\de{Höhenzahlen als Lösung}\en{heights as solution}}
+\hhgymStyle{text}{solid view label}{font=\textbackslash footnotesize}{\de{Namen der Ansichten}\en{names of the views}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{solid cube net/.append style={fill=orange!50},
+  solid task label/.append style={text=blue, font=\bfseries}}
+\hhgymset{solutions}%
+\solidNetPuzzle[seed=3, columns=6, a=0.28]%
+\hhgymset{solutions=false}}
+\end{tkzexample}

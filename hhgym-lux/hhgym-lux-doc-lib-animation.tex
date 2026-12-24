@@ -1,0 +1,87 @@
+% hhgym-lux, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Bildfolgen}\en{picture sequences}}\label{sec:animation}
+\begin{tkzltxexample}[]
+\usepackage[animation]{hhgym-lux}
+\end{tkzltxexample}
+\de{Beide Befehle zeichnen eine Szene mehrmals. Darin läuft \cs{luxTime} von
+\texttt{from} bis \texttt{to}, und \cs{luxFrame} ist die Nummer des Bildes ab 1. Der
+Inhalt steht ohne \texttt{luxscene}. Alle Bilder haben denselben Ausschnitt, sodass
+nichts springt.}
+\en{Both commands draw a scene several times. In it \cs{luxTime} runs from
+\texttt{from} to \texttt{to}, and \cs{luxFrame} is the number of the picture, starting
+with 1. The content is given without \texttt{luxscene}. All pictures show the same
+section, so that nothing jumps.}
+
+\hhgymMacroSection{luxFrames}
+\begin{NewMacroBox}{luxFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt der Szene}\en{content of the scene}}}
+\de{Bilder nebeneinander, auch für den Druck.}
+\en{Pictures side by side, also for printing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Anzahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von}\en{range of} \cs{luxTime}}
+\TOline{cyclic}{false}{\de{letztes Bild weglassen, wenn es dem ersten gliche (Perioden)}\en{omit the last picture if it equals the first one (periods)}}
+\TOline{back}{false}{\de{danach zurücklaufen}\en{run back afterwards}}
+\TOline{frame}{\de{gemessen}\en{measured}}{\de{Ausschnitt}\en{section} \texttt{\{(x1,y1)(x2,y2)\}}}
+\TOline{clip}{true}{\de{bei \texttt{frame} am Rand abschneiden}\en{with \texttt{frame}: cut off at the border}}
+\TOline{options}{---}{\de{Optionen für}\en{options for} \texttt{luxscene}}
+\TOline{columns, sep}{4, \cs{quad}}{\de{Bilder je Zeile, Abstand}\en{pictures per row, distance}}
+\TOline{labels}{---}{\de{Text unter jedem Bild; ohne Wert $t=\dots$}\en{text below each picture; without a value $t=\dots$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Der Gegenstand wandert auf die Linse zu:}
+\en{The object moves towards the lens:}
+\begin{tkzexample}[]
+\luxFrames[frames=6, columns=3, from=5, to=1, options={scale=0.4},
+  frame={(-5.4,-2.4)(6,2.4)},
+  labels={$g=\pgfmathprintnumber{\luxTime}$}]{%
+  \luxAxis{-5.3}{5.9}
+  \luxLens[name=L, f=1.5, focal points]{0}
+  \luxObject[name=G]{-\luxTime}
+  \luxImage[principal rays]{L}{G}}
+\end{tkzexample}
+\de{Eine Wellenfront läuft durch den Doppelspalt (Bibliothek \texttt{waves}):}
+\en{Wave fronts pass a double slit (library \texttt{waves}):}
+\begin{tkzexample}[]
+\luxFrames[frames=4, cyclic, labels, options={scale=0.55}]{%
+  \luxWaveField[time=\luxTime, spacing=1.6, wavelength=0.8,
+    length=4, height=3]{0}}
+\end{tkzexample}
+\de{Mit \cs{luxFrame} entsteht eine Konstruktion Schritt für Schritt:}
+\en{With \cs{luxFrame} a construction is built up step by step:}
+\begin{tkzexample}[]
+\luxFrames[frames=3, options={scale=0.5}, columns=3,
+  frame={(-4.6,-2)(4.6,2)}, labels={\luxFrame.}]{%
+  \luxAxis{-4.5}{4.5}
+  \luxLens[name=L, f=2, focal points]{0}
+  \luxObject[name=G]{-4}
+  \ifnum\luxFrame<3
+    \luxRay[from=G-top, angle=0, length=5]
+    \ifnum\luxFrame=2 \luxRay[from=G-top, to={(0,0)}, length=5]\fi
+  \else
+    \luxImage[principal rays]{L}{G}
+  \fi}
+\end{tkzexample}
+
+\hhgymMacroSection{luxAnimate}
+\begin{NewMacroBox}{luxAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt der Szene}\en{content of the scene}}}
+\de{Animation im PDF mit dem Paket \textsf{animate}. Sie läuft in Programmen mit
+JavaScript wie Adobe Acrobat Reader; andere zeigen das erste Bild.}
+\en{Animation in the PDF with the package \textsf{animate}. It runs in programs with
+JavaScript such as Adobe Acrobat Reader; others show the first picture.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames, fps}{24, 12}{\de{Anzahl der Bilder, Bilder pro Sekunde}\en{number of pictures, pictures per second}}
+\TOline{animate}{controls,loop}{\de{Optionen für}\en{options for} \textsf{animate}}
+\TOline{from, to, cyclic, back, frame, clip, options}{}{\de{wie bei}\en{as for} \cs{luxFrames}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Eine Linse wandert durch ein Parallelbündel und zurück:}
+\en{A lens moves through a parallel bundle and back:}
+\begin{tkzexample}[]
+\luxAnimate[frames=16, back, from=-1, to=2]{%
+  \luxLens[name=L, f=2]{\luxTime}
+  \luxBeam[from={(-3,0)}, width=2, length=5]}
+\end{tkzexample}
+
+% Unterricht, Zusammenspiel, Hintergrund, Vergleich, Titelbild (deutsch und englisch)

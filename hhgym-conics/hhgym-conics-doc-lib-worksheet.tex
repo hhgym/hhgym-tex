@@ -1,0 +1,167 @@
+% hhgym-conics, Bibliothek / library worksheet
+\hhgymLibrarySection{worksheet}{\de{Arbeitsblätter}\en{worksheets}}\de{Lösungen erscheinen in allen Paketen der Sammlung nur nach
+\cs{hhgymset}\texttt{\{solutions\}}. Auch \cs{conic} kennt dafür den Schlüssel
+\texttt{solution}: Der Kegelschnitt wird nur in der Lösung gezeichnet.}
+\en{In all packages of the collection solutions appear only after
+\cs{hhgymset}\texttt{\{solutions\}}. \cs{conic} also has the key \texttt{solution} for
+this: the conic is drawn only in the solution.}
+
+\hhgymMacroSection{conicSheet}
+\begin{NewMacroBox}{conicSheet}{\oarg{\de{Optionen}\en{options}}}
+\de{Aufgabentabelle „Welcher Kegelschnitt ist das?“ mit zufälligen Gleichungen mit
+ganzzahligen Koeffizienten.}
+\en{Table of exercises ``Which conic is this?'' with random equations with integer
+coefficients.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n, seed}{6, 1}{\de{Zahl der Aufgaben, Startwert (gleicher Wert, gleiche Aufgaben)}\en{number of exercises, seed (same value, same exercises)}}
+\TOline{kind}{random}{\de{\texttt{ellipse}, \texttt{hyperbola}, \texttt{parabola}, \texttt{circle}, \texttt{random} oder eine Liste, die reihum gilt}\en{\texttt{ellipse}, \texttt{hyperbola}, \texttt{parabola}, \texttt{circle}, \texttt{random} or a list used in turn}}
+\TOline{shift}{true}{\de{verschobene Mittelpunkte}\en{shifted centres}}
+\TOline{rotate}{false}{\de{gedrehte Kegelschnitte mit $xy$-Glied; \texttt{mixed}: jede zweite Aufgabe}\en{rotated conics with an $xy$ term; \texttt{mixed}: every second exercise}}
+\TOline{name}{task}{\de{die Kegelschnitte heißen \meta{name}\texttt{-1} …}\en{the conics are called \meta{name}\texttt{-1} …}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\conicSheet[n=3, seed=4]
+
+{\hhgymset{solutions}\conicSheet[n=4, seed=4, rotate=mixed]}
+\end{tkzltxexample}
+\begin{center}\small
+\conicSheet[n=3, seed=4]
+
+\bigskip
+{\hhgymset{solutions}\conicSheet[n=4, seed=4, rotate=mixed]}
+\end{center}
+
+\hhgymMacroSection{conicTask}
+\begin{NewMacroBox}{conicTask}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Eine einzelne Aufgabe zum freien Gebrauch: legt einen zufälligen Kegelschnitt
+\meta{Name} an, ohne ihn zu zeichnen; Optionen \texttt{kind}, \texttt{seed},
+\texttt{shift}, \texttt{rotate}. Der Wert \texttt{equation} hat ganzzahlige
+Koeffizienten.}
+\en{A single exercise for free use: creates a random conic \meta{name} without drawing
+it; options \texttt{kind}, \texttt{seed}, \texttt{shift}, \texttt{rotate}. The value
+\texttt{equation} has integer coefficients.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{conicSolution}
+\begin{NewMacroBox}{conicSolution}{\oarg{always}\marg{K}}
+\de{Lösungsweg vom Typ der Gleichung über quadratische Ergänzung oder Drehung bis zu
+den Brennpunkten, für jeden benannten Kegelschnitt. Erscheint nur mit
+\cs{hhgymset}\texttt{\{solutions\}} oder mit \texttt{always}.}
+\en{Worked solution from the type of the equation via completing the square or rotation
+to the foci, for any named conic. Appears only with \cs{hhgymset}\texttt{\{solutions\}}
+or with \texttt{always}.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{conicGrid}
+\begin{NewMacroBox}{conicGrid}{\oarg{\de{Optionen}\en{options}}\marg{(x$_1$,y$_1$)(x$_2$,y$_2$)}}
+\de{Karoraster mit Achsen zum Einzeichnen; \texttt{step} (1), \texttt{axes},
+\texttt{labels}.}
+\en{Squared grid with axes to draw in; \texttt{step} (1), \texttt{axes},
+\texttt{labels}.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\hhgymset{solutions}
+\conicTask[kind=ellipse, seed=3]{K}
+\begin{tikzpicture}[scale=0.45, baseline=(current bounding box.center)]
+  \conicGrid{(-7,-4)(4,4)}
+  \conic[of=K, solution, foci]
+\end{tikzpicture}\quad
+\conicSolution{K}
+
+\conicTask[kind=hyperbola, seed=5, rotate]{H}\conicSolution{H}
+\end{tkzltxexample}
+\begin{center}\hhgymset{solutions}%
+\conicTask[kind=ellipse, seed=3]{K}%
+\begin{tikzpicture}[scale=0.45, baseline=(current bounding box.center)]
+  \conicGrid{(-7,-4)(4,4)}
+  \conic[of=K, solution, foci]
+\end{tikzpicture}\quad
+\conicSolution{K}
+
+\bigskip
+\conicTask[kind=hyperbola, seed=5, rotate]{H}\conicSolution{H}
+\end{center}
+
+\hhgymMacroSection{conicCut}
+\begin{NewMacroBox}{conicCut}{\oarg{\de{Optionen}\en{options}}}
+\de{Doppelkegel mit einer Schnittebene, deren Neigung und Höhe sich ändern lassen.
+Der Kegel hat den halben Öffnungswinkel $\alpha$, die Ebene geht im Abstand
+\texttt{height} von der Spitze durch die Achse und ist um $\beta$ geneigt:
+$e=\sin\beta/\cos\alpha$.}
+\en{Double cone with a cutting plane whose inclination and height can be varied. The cone
+has half opening angle $\alpha$; the plane meets the axis at distance \texttt{height} from
+the apex and is inclined by $\beta$: $e=\sin\beta/\cos\alpha$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle, tilt, height}{35, 20, 0.8}{$\alpha$, $\beta$, \de{Höhe}\en{height}}
+\TOline{cone height}{2}{\de{Höhe jeder Kegelhälfte}\en{height of each half of the cone}}
+\TOline{shape, shape shift}{false, \{0,-1.9\}}{\de{wahre Gestalt des Schnitts darunter, Abstand}\en{true shape of the section below, distance}}
+\TOline{label}{false}{\de{Art des Schnitts darunter schreiben}\en{write the kind of the section below}}
+\TOline{view, scale}{\{-125\}\{16\}, 1}{\de{Ansicht}\en{view}}
+\TOline{cone, plane, plane size}{---}{\de{Optionen für \cs{quadric} und \cs{quadricPlane}, Größe der Ebene}\en{options for \cs{quadric} and \cs{quadricPlane}, size of the plane}}
+\TOline{name}{cut}{\de{Name des Schnitts (Werte wie bei \cs{conic})}\en{name of the section (values as with \cs{conic})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{conicCutSeries}
+\begin{NewMacroBox}{conicCutSeries}{\oarg{\de{Optionen}\en{options}}}
+\de{Mehrere Schnitte nebeneinander: \texttt{tilts} (Vorgabe \texttt{\{0,25,55,80\}}),
+\texttt{sep} (3.3) und alle Optionen von \cs{conicCut}. Die Schnitte heißen
+\texttt{cut1}, \texttt{cut2} …}
+\en{Several sections side by side: \texttt{tilts} (default \texttt{\{0,25,55,80\}}),
+\texttt{sep} (3.3) and all options of \cs{conicCut}. The sections are called
+\texttt{cut1}, \texttt{cut2} …}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \conicCutSeries[shape, scale=0.8]
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Eine wandernde Ebene als Bildfolge; mit \texttt{height=0} geht sie durch die Spitze
+und der Schnitt zerfällt in zwei Geraden:}
+\en{A moving plane as a sequence of pictures; with \texttt{height=0} it passes through the
+apex and the section degenerates into two lines:}
+\begin{tkzltxexample}[]
+\conicanimation[from=-1, to=1, frames=5, columns=5, sep=0.2em,
+  mode=filmstrip, label={$h=\pgfmathprintnumber{#1}$}]{\h}{%
+  \begin{tikzpicture}
+    \conicCut[tilt=75, height=\h, scale=0.55]
+  \end{tikzpicture}}
+\end{tkzltxexample}
+\conicanimation[from=-1, to=1, frames=5, columns=5, sep=0.2em,
+  mode=filmstrip, label={$h=\pgfmathprintnumber{#1}$}]{\h}{%
+  \begin{tikzpicture}
+    \conicCut[tilt=75, height=\h, scale=0.55]
+  \end{tikzpicture}}
+
+\subsection{\de{Aussehen der Texte}\en{Look of the texts}}
+\de{Diese Befehle lassen sich mit \cs{renewcommand} ändern: \cs{conicSheetStyle} und
+\cs{conicSolutionStyle} (Schriftgröße von Blatt und Lösung), \cs{conicSolutionText}
+(Farbe der Lösung) und \cs{conicBlank}\marg{\de{Breite}\en{width}} (Lücke zum Ausfüllen).}
+\en{These commands can be changed with \cs{renewcommand}: \cs{conicSheetStyle} and
+\cs{conicSolutionStyle} (font size of sheet and solution), \cs{conicSolutionText}
+(colour of the solution) and \cs{conicBlank}\marg{width} (gap to fill in).}
+\begin{tkzexample}[]
+$a=$ \conicBlank{2cm} \qquad
+{\renewcommand\conicSolutionText[1]{\textcolor{teal}{\textbf{#1}}}%
+ $a=$ \conicSolutionText{3}}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{conic task grid}{draw=gray!45, line width=0.25pt}{\de{Gitter im Arbeitsblatt}\en{grid of the worksheet}}
+\hhgymStyle{line}{conic task axis}{draw=black, -\{Stealth[length=5pt]\}}{\de{Achsen im Arbeitsblatt}\en{axes of the worksheet}}
+\hhgymStyle{text}{conic task label}{font=\textbackslash tiny, inner sep=1.5pt}{\de{Zahlen im Arbeitsblatt}\en{numbers of the worksheet}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{conic task grid/.append style={draw=orange},
+  conic task axis/.append style={draw=red, very thick},
+  conic task label/.append style={text=blue, font=\bfseries\tiny}}
+\begin{tikzpicture}[scale=0.6]
+  \conicGrid{(-4,-2)(4,3)}
+\end{tikzpicture}}
+\end{tkzexample}

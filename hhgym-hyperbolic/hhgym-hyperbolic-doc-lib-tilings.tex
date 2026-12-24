@@ -1,0 +1,120 @@
+% hhgym-hyperbolic, Bibliothek / library tilings
+\hhgymLibrarySection{tilings}{\de{Parkettierungen}\en{tilings}}\label{sec:tilings}
+\hhgymMacroSection{geoTriangleTiling}
+\begin{NewMacroBox}{geoTriangleTiling}{\oarg{\de{Optionen}\en{options}}\marg{p}\marg{q}\marg{r}}
+\de{Parkettierung der Dreiecksgruppe $(p,q,r)$: Das Dreieck mit den Winkeln $\pi/p$,
+$\pi/q$, $\pi/r$ wird an seinen Seiten gespiegelt, bis die Ebene gefüllt ist.
+Nötig ist $\frac1p+\frac1q+\frac1r<1$. Mit \texttt{inf} liegt die Ecke im Unendlichen.
+Die Ecken heißen \texttt{T1}, \texttt{T2}, \texttt{T3}, ein innerer Punkt
+\texttt{T0}.}
+\en{Tiling of the triangle group $(p,q,r)$: the triangle with angles $\pi/p$,
+$\pi/q$, $\pi/r$ is reflected in its sides until the plane is filled. This needs
+$\frac1p+\frac1q+\frac1r<1$. With \texttt{inf} the vertex is an ideal point. The
+vertices are called \texttt{T1}, \texttt{T2}, \texttt{T3}, an inner point
+\texttt{T0}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{depth}{auto}{\de{Zahl der Schritte oder \texttt{auto}}\en{number of steps or \texttt{auto}}}
+\TOline{resolution}{0.1}{\de{kleinste Dreiecksgröße im Bild in cm}\en{smallest triangle size in the picture in cm}}
+\TOline{triangles}{true}{\de{Seiten zeichnen}\en{draw the sides}}
+\TOline{fills}{---}{\de{Füllfarben; \texttt{\{blue\}} füllt nur die ungespiegelten Dreiecke}\en{fill colours; \texttt{\{blue\}} fills only the unreflected triangles}}
+\TOline{color by}{parity}{\de{\texttt{parity}, \texttt{level} (Zahl der Spiegelungen) oder \texttt{cell}}\en{\texttt{parity}, \texttt{level} (number of reflections) or \texttt{cell}}}
+\TOline{cell}{1}{\de{Dreiecke um die Bilder dieser Ecke gleich färben, benachbarte Zellen verschieden}\en{equal colour around the images of this vertex, neighbouring cells differ}}
+\TOline{motif}{---}{\de{eigenes Motiv im Grunddreieck}\en{custom motif in the base triangle}}
+\TOline{group}{full}{\de{\texttt{rotation}: Motiv nur in den ungespiegelten Dreiecken}\en{\texttt{rotation}: motif only in the unreflected triangles}}
+\TOline{base, base style}{false}{\de{Grunddreieck hervorheben}\en{highlight the base triangle}}
+\TOline{name}{T}{\de{Name der Ecken}\en{name of the vertices}}
+\TOline{rotate, max tiles, on}{---}{\de{wie bei \cs{geoTiling}}\en{as for \cs{geoTiling}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2.1]
+  \geoTriangleTiling[fills={hhgymblau, white}, base,
+    base style={red, line width=1.4pt}]{2}{3}{7}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[radius=2.1]
+  \geoTriangleTiling[fills={red!50, yellow!60, blue!40, green!40}, cell=1,
+    gray!60]{7}{2}{3}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[radius=2.1]
+  \geoTriangleTiling[fills={orange!60}]{inf}{inf}{inf}
+\end{hyperbolicscene}
+\end{tkzexample}
+\de{Die Gruppe $(2,3,\infty)$ ist die Modulgruppe; in der Halbebene entsteht ihr
+bekanntes Bild:}
+\en{The group $(2,3,\infty)$ is the modular group; the half-plane shows its well-known
+picture:}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[halfplane, x range={-3}{3}, y max=2.4]
+  \geoTriangleTiling[fills={hhgymblau!50}]{inf}{2}{3}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[band, x range={-3}{3}, unit=0.8]
+  \geoTriangleTiling[fills={hhgymblau!50}]{2}{4}{5}
+\end{hyperbolicscene}
+
+\begin{hyperbolicscene}[hyperboloid, radius=0.8, view={-60}{32}]
+  \geoTriangleTiling[fills={hhgymblau!50, white}, resolution=0.2]{2}{4}{5}
+\end{hyperbolicscene}\quad
+\begin{hyperbolicscene}[hemisphere, radius=2.2]
+  \geoTriangleTiling[fills={hhgymblau!50, white}, resolution=0.15]{2}{4}{5}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\subsection{\de{Eigene Motive}\en{Custom motifs}}\label{sec:motif}
+\de{Ein Motiv ist beliebiger Code aus \cs{geo}-Befehlen. Konstruktionen werden einmal in
+der Grundkachel ausgeführt, alles Gezeichnete wird mit jeder Abbildung der Gruppe
+wiederholt. Links entsteht aus den Loten von \texttt{T0} auf die Seiten eine
+Parkettierung aus drei Arten von Vielecken; rechts bewegt sich ein gezeichnetes Blatt
+nur mit den Drehungen der Gruppe.}
+\en{A motif is any code made of \cs{geo} commands. Constructions are carried out once in
+the base tile, everything drawn is repeated with every element of the group. On the
+left the perpendiculars from \texttt{T0} to the sides form a tiling with three kinds of
+polygons; on the right a drawn leaf moves only with the rotations of the group.}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2.6]
+  \geoTriangleTiling[gray!40, motif={
+    \geoFoot{Fa}{T0}{T2}{T3}\geoFoot{Fb}{T0}{T3}{T1}\geoFoot{Fc}{T0}{T1}{T2}
+    \geoPolyline[hhgymblau, line width=0.8pt]{Fa,T0,Fb}
+    \geoSegment[hhgymblau, line width=0.8pt]{T0}{Fc}}]{6}{2}{4}
+\end{hyperbolicscene}\quad
+\begin{hyperbolicscene}[radius=2.6]
+  \geoTriangleTiling[group=rotation, triangles=false, motif={
+    \geoCurve[closed, fill=green!50!black, no line]{(T1) (0.15,0.02)
+      (0.36,0.05) (0.52,0.24) (0.3,0.2) (0.12,0.1)}
+    \geoCurve[white]{(T1) (0.2,0.08) (0.5,0.22)}}]{5}{2}{4}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoShapeTiling}
+\begin{NewMacroBox}{geoShapeTiling}{\oarg{\de{Optionen}\en{options}}\marg{p}\marg{q}\marg{(s,h) \dots}}
+\de{Verformt die Kanten der Parkettierung $\{p,q\}$ wie in den Bildern von
+M.\,C.~Escher. Angegeben wird die halbe Kante von der Ecke ($s=0$) bis zur Kantenmitte
+($s=1$); $h$ ist der Abstand von der Kante, positiv nach außen. Die andere Hälfte
+entsteht durch Punktspiegelung an der Kantenmitte, deshalb passen alle Kacheln
+aneinander.}
+\en{Deforms the edges of the tiling $\{p,q\}$ as in the pictures of M.\,C.~Escher. Half
+an edge is given from the vertex ($s=0$) to the edge midpoint ($s=1$); $h$ is the
+distance from the edge, positive outwards. The other half is obtained by a point
+reflection in the edge midpoint, so all tiles fit together.}
+\begin{hhgymTable}
+\OptHead
+\TOline{fills}{---}{\de{Füllfarben}\en{fill colours}}
+\TOline{color by}{neighbour}{\de{\texttt{neighbour} oder \texttt{level}}\en{\texttt{neighbour} or \texttt{level}}}
+\TOline{straight}{---}{\de{Streckenzug statt glatter Kurve}\en{segments instead of a smooth curve}}
+\TOline{outlines}{true}{\de{Ränder zeichnen}\en{draw the outlines}}
+\TOline{motif}{---}{\de{Motiv, wird in jeder Kachel $p$-mal gedreht}\en{motif, rotated $p$ times in every tile}}
+\TOline{motif once}{---}{\de{Motiv je Kachel nur einmal}\en{motif only once per tile}}
+\TOline{depth, resolution, name, rotate, on}{---}{\de{wie oben}\en{as above}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2.7]
+  \geoShapeTiling[fills={teal!60, orange!50, white, red!40}, resolution=0.15,
+    motif={\geoCurve{(0,0) (0.15,0.05) (0.3,0)}\geoPoint{E}{0.32,0.08}
+      \geoCircle[fill=black]{E}{0.06}}]{4}{5}{(0.3,0.3) (0.6,0.25) (0.8,-0.1)}
+\end{hyperbolicscene}\quad
+\begin{hyperbolicscene}[radius=2.7]
+  \geoShapeTiling[straight, fills={hhgymblau!70, hhgymblau!15},
+    resolution=0.15]{6}{4}{(0.5,0.3)}
+\end{hyperbolicscene}
+\end{tkzexample}

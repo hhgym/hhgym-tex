@@ -1,0 +1,598 @@
+% hhgym-stochastics: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{amsmath}{\de{Formeln}\en{formulas}}
+\hhgymNeed{pgfplots}{\de{für die Bibliothek \texttt{distributions}}\en{for the library \texttt{distributions}}}
+\hhgymNeed{animate}{\de{für die Bibliothek \texttt{animation}}\en{for the library \texttt{animation}}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-stochastics}
+\end{tkzltxexample}
+\de{Bibliotheken lädt man als Paketoption oder später in der Präambel, siehe
+Abschnitt~\ref{sec:libs}.}
+\en{Libraries are loaded as package options or later in the preamble, see
+section~\ref{sec:libs}.}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit \textbf{pdfLaTeX}
+über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape} nötig ist. Die Ergebnisse werden
+gespeichert, sodass danach auch \texttt{pdflatex} allein genügt. Bei einem Fehler steht
+\texttt{??} im Dokument und der Grund in der Log-Datei nach
+\texttt{hhgym-stochastics Warnung}.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX} (recommended), or with
+\textbf{pdfLaTeX} via \texttt{texlua}, which needs \texttt{pdflatex -shell-escape}. The results
+are stored, so that \texttt{pdflatex} alone is sufficient afterwards. In case of an error, the
+document shows \texttt{??} and the log file gives the reason (in German) after
+\texttt{hhgym-stochastics Warnung}.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Ein Beispiel}\en{An example}}
+\de{Ein Test erkennt 95\,\% der Kranken, schlägt aber auch bei 10\,\% der Gesunden an. Krank
+ist 1\,\% der Bevölkerung. Wie wahrscheinlich ist jemand mit positivem Test krank?}
+\en{A test detects 95\,\% of the sick, but is also positive for 10\,\% of the healthy. 1\,\% of
+the population is sick. How likely is a person with a positive test to be sick?}
+\begin{tkzltxexample}[leave comments]
+\stochModel{test}{P(K)=1\%, P(T|K)=95\%, P(T|\overline{K})=10\%}
+\end{tkzltxexample}
+\stochModel{test}{P(K)=1\%, P(T|K)=95\%, P(T|\overline{K})=10\%}
+\begin{tkzexample}[]
+\stochTree[highlight=T] \quad \stochTree[reversed]
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochFormula{P(K|T)}$
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Das Zufallsexperiment angeben}\en{Describing the experiment}}\label{sec:model}
+\begin{NewMacroBox}{stochModel}{\marg{\de{Name}\en{name}}\marg{\de{Angaben}\en{data}}}
+\de{Speichert ein Zufallsexperiment. Alle Befehle benutzen das zuletzt angegebene Modell oder
+das mit \texttt{model=<Name>} gewählte. Modelle gelten im ganzen folgenden Dokument, auch wenn sie
+in einer Gruppe oder Umgebung angegeben wurden. Stehen Angaben direkt in den Optionen eines Befehls,
+gelten nur sie.}
+\en{Stores a random experiment. All commands use the model given last or the one chosen by
+\texttt{model=<name>}. Models are available in the whole following document, even if they were given
+inside a group or an environment. If the data are given directly in the options of a command, only these
+are used.}
+\begin{hhgymTable}
+\OptHead
+\TOline{P(..)}{---}{\de{Wahrscheinlichkeit eines Ereignisses, auch bedingt}\en{probability of an event, also conditional}}
+\TOline{n(..)}{---}{\de{absolute Häufigkeit}\en{absolute frequency}}
+\TOline{total}{---}{\de{Gesamtzahl}\en{total number}}
+\TOline{independent}{---}{\de{unabhängige Ereignisse}\en{independent events}, \texttt{\{A,B\}}}
+\TOline{events}{---}{\de{Reihenfolge der Ereignisse, Zerlegungen}\en{order of the events, partitions}}
+\TOline{urn}{---}{\de{Inhalt einer Urne}\en{contents of an urn}, \texttt{\{r=3,b=2\}}}
+\TOline{outcomes}{---}{\de{Ausgänge, die sich in jeder Stufe wiederholen}\en{outcomes that are the same in every stage}}
+\TOline{draws}{1}{\de{Anzahl der Züge oder Würfe}\en{number of draws or throws}}
+\TOline{replace}{true}{\de{\texttt{false}: ohne Zurücklegen}\en{\texttt{false}: without replacement}}
+\TOline{merge}{---}{\de{nur diese Ausgänge unterscheiden}\en{distinguish only these outcomes}}
+\TOline{stages}{---}{\de{verschiedene Ausgänge je Stufe}\en{different outcomes for each stage}}
+\TOline{bernoulli}{---}{\de{Bernoulli-Kette}\en{Bernoulli trials}, \texttt{\{n=3,p=1/4\}}}
+\TOline{success}{\de{T}\en{S}}{\de{Name des Treffers}\en{name of a success}}
+\TOline{failure}{---}{\de{Name der Niete}\en{name of a failure}}
+\TOline{tree}{---}{\de{freier Baum}\en{free tree}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\subsection{\de{Ereignisse und Angaben}\en{Events and data}}
+\de{Ereignisse haben Namen wie \texttt{A}, \texttt{M\_1} oder \texttt{krank}. Das Gegenereignis
+heißt \texttt{\textbackslash overline\{A\}}. Man verknüpft mit \texttt{\textbackslash cap} und
+\texttt{\textbackslash cup} oder mit \texttt{and}, \texttt{or}, \texttt{not}. Bedingte
+Wahrscheinlichkeiten schreibt man \texttt{P(A|B)} oder \texttt{P\_B(A)}. Zahlen sind Brüche
+\texttt{2/5}, Dezimalzahlen \texttt{0.4} oder Prozente \texttt{40\textbackslash \%}. Vor dem
+Prozentzeichen steht wie immer in \TeX\ ein Rückstrich.}
+\en{Events have names such as \texttt{A}, \texttt{M\_1} or \texttt{sick}. The complement is
+\texttt{\textbackslash overline\{A\}}. Events are combined with \texttt{\textbackslash cap} and
+\texttt{\textbackslash cup} or with \texttt{and}, \texttt{or}, \texttt{not}. Conditional
+probabilities are written \texttt{P(A|B)} or \texttt{P\_B(A)}. Numbers are fractions
+\texttt{2/5}, decimals \texttt{0.4} or percentages \texttt{40\textbackslash \%}. As always in
+\TeX, the percent sign needs a backslash.}
+
+\de{Welche Angaben man macht, ist gleichgültig. Das Paket findet alles, was daraus folgt; was
+nicht bestimmt ist, bleibt leer.}
+\en{It does not matter which data are given. The package finds everything that follows from
+them; what is not determined stays empty.}
+\begin{tkzexample}[]
+\stochTable[P(A \cup B)=0.7, P(B)=0.5, P(A \cap B)=0.1]
+\quad
+\stochTable[n(A)=30, n(B)=40, n(A \cap B)=12, total=100]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochTable[P(A)=0.3, P(B)=0.6]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochTree[P(A)=0.3, P(B)=0.6, independent={A,B}]
+\end{tkzexample}
+\de{\texttt{events} legt die Reihenfolge fest. Eine Liste in Klammern ist eine Zerlegung in
+mehr als zwei Teile, hier drei Maschinen:}
+\en{\texttt{events} determines the order. A list in braces is a partition into more than two
+parts, here three machines:}
+\begin{tkzexample}[]
+\stochModel{fabrik}{events={{M_1,M_2,M_3},F},
+  P(M_1)=0.5, P(M_2)=0.3, P(F|M_1)=0.02, P(F|M_2)=0.03, P(F|M_3)=0.05}
+\stochTree[show=probabilities] \quad \stochTable
+\end{tkzexample}
+
+\subsection{\de{Urnen und mehrstufige Experimente}\en{Urns and multi-stage experiments}}
+\begin{tkzexample}[]
+\stochTree[urn={r=3,b=2}, draws=2, replace=false,
+  colors={r=red!50,b=blue!30}, show=products]
+\quad
+\stochTree[urn={r=3,b=2,g=4}, draws=2, merge={r}]
+\end{tkzexample}
+\de{Bei \texttt{outcomes} sind Ausgänge ohne Angabe gleich wahrscheinlich; sind einige
+Wahrscheinlichkeiten angegeben, teilen sich die übrigen den Rest.}
+\en{For \texttt{outcomes}, outcomes without a number are equally likely; if some probabilities
+are given, the others share the rest.}
+\begin{tkzexample}[]
+\stochTree[outcomes={A=1/2,B,C}, draws=1]
+\quad
+\stochTree[stages={{Z,W},{1,...,3}}, show=paths]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochTable[outcomes={1,...,4}, draws=2, highlight={sum=5}]
+\end{tkzexample}
+\de{\texttt{bernoulli} erlaubt auch Buchstaben: Ohne \texttt{p} steht $p$ und $1-p$ an den
+Ästen. \texttt{show=count} schreibt die Anzahl $X$ der Treffer an die Pfade.}
+\en{\texttt{bernoulli} also accepts letters: without \texttt{p}, the branches carry $p$ and
+$1-p$. \texttt{show=count} writes the number $X$ of successes at the paths.}
+\begin{tkzexample}[]
+\stochTree[bernoulli={n=2}, show={products,count}]
+\quad
+\stochTree[bernoulli={n=2,p=1/6}, success=6, show=count]
+\end{tkzexample}
+\de{\texttt{stage index} nummeriert die Stufen. Die Stile \texttt{stoch success} und
+\texttt{stoch failure} gestalten Treffer und Nieten:}
+\en{\texttt{stage index} numbers the stages. The styles \texttt{stoch success} and
+\texttt{stoch failure} design successes and failures:}
+\begin{tkzexample}[]
+\tikzset{stoch success/.style={circle, fill=green!25},
+  stoch failure/.style={circle, fill=red!15}}
+\stochTree[bernoulli={n=2,p=1/4}, success=T, failure=N, stage index]
+\end{tkzexample}
+
+\subsection{\de{Freie Bäume}\en{Free trees}}
+\de{\texttt{tree} beschreibt einen beliebigen Baum: Name, Doppelpunkt, Wahrscheinlichkeit, dann
+in eckigen Klammern die folgenden Äste. Fehlt an einer Verzweigung genau eine
+Wahrscheinlichkeit, wird sie ergänzt. Buchstaben stehen zwischen Dollarzeichen.}
+\en{\texttt{tree} describes an arbitrary tree: name, colon, probability, then the following
+branches in brackets. If exactly one probability is missing at a fork, it is added. Letters are
+put between dollar signs.}
+\begin{tkzexample}[]
+\stochTree[tree={A:1/3[C:1/2, D], B[C:1/4, D, E:1/4]}, show=paths]
+\quad
+\stochTree[tree={A:$a$[C:$c$, D:$d$], B:$b$}]
+\end{tkzexample}
+
+\subsection{\de{Ereignisse in mehrstufigen Experimenten}\en{Events in multi-stage experiments}}\label{sec:events}
+\de{Für Urnen, Bernoulli-Ketten und freie Bäume beschreibt man Ereignisse so. Alle Formen
+lassen sich mit \texttt{and}, \texttt{or}, \texttt{not} und Klammern verknüpfen.}
+\en{For urns, Bernoulli trials and free trees, events are described as follows. All forms can be
+combined with \texttt{and}, \texttt{or}, \texttt{not} and parentheses.}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\texttt{r} & \de{r kommt mindestens einmal vor}\en{r occurs at least once}\\
+\texttt{r=1}, \texttt{r>=2}, \texttt{r=1..3} & \de{Anzahl von r}\en{number of r}\\
+\texttt{(r,b)}, \texttt{(r,*)} & \de{genaue Reihenfolge; der Stern steht für alles}\en{exact order; the asterisk stands for anything}\\
+\texttt{1:r} & \de{r in der ersten Stufe}\en{r in the first stage}\\
+\texttt{same}, \texttt{distinct} & \de{alle Stufen gleich, alle verschieden}\en{all stages equal, all different}\\
+\texttt{X=2} & \de{Anzahl der Treffer (\texttt{bernoulli})}\en{number of successes (\texttt{bernoulli})}\\
+\texttt{sum=7}, \texttt{max=6}, \texttt{min>1} & \de{bei Zahlen: Summe, größter, kleinster Wert}\en{for numbers: sum, largest, smallest value}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\stochModel{urne}{urn={r=3,b=2}, draws=3, replace=false}
+$P(\text{r=2}) = \stochValue{r=2}$, \quad
+$\stochValue{r>=1 and not 1:r}$, \quad
+$\stochValue[outcomes={1,...,6}, draws=2]{sum>=10}$, \quad
+$\stochValue{P(3:b|1:r)}$
+\end{tkzexample}
+\de{In einer Bernoulli-Kette heißt \texttt{\textbackslash overline\{T\}} \emph{mindestens eine
+Niete}. Das Gegenteil von \emph{mindestens ein Treffer} ist \texttt{X=0} oder \texttt{not T}.}
+\en{In Bernoulli trials, \texttt{\textbackslash overline\{S\}} means \emph{at least one failure}.
+The opposite of \emph{at least one success} is \texttt{X=0} or \texttt{not S}.}
+
+%======================================================================
+\section{\de{Baumdiagramme}\en{Tree diagrams}}
+\subsection{\de{Baum zeichnen}\en{Drawing a tree}}
+\begin{NewMacroBox}{stochTree}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet das Baumdiagramm des Modells, allein im Text oder in einer
+\texttt{tikzpicture}. Unbekannte Optionen gehen an Ti\emph{k}Z.}
+\en{Draws the tree diagram of the model, in the text or inside a \texttt{tikzpicture}. Unknown
+options are passed to Ti\emph{k}Z.}
+\begin{hhgymTable}
+\OptHead
+\TOline{reversed}{false}{\de{umgekehrter Baum}\en{inverted tree}}
+\TOline{order}{---}{\de{Reihenfolge der Merkmale}\en{order of the events}, \texttt{\{T,K\}}}
+\TOline{grow}{right}{\texttt{right}, \texttt{left}, \texttt{down}, \texttt{up}}
+\TOline{show}{---}{\de{Spalten an den Pfadenden, siehe unten}\en{columns at the ends of the paths, see below}}
+\TOline{highlight}{---}{\de{Ereignisse, deren Pfade farbig werden}\en{events whose paths are coloured}}
+\TOline{prune}{false}{\de{nur Pfade der hervorgehobenen Ereignisse}\en{only paths of the highlighted events}}
+\TOline{frequencies}{false}{\de{Häufigkeiten in den Knoten (mit \texttt{total})}\en{frequencies in the nodes (with \texttt{total})}}
+\TOline{probabilities}{true}{\de{Wahrscheinlichkeiten an den Ästen}\en{probabilities at the branches}}
+\TOline{reduce}{false}{\de{Brüche an den Ästen kürzen}\en{reduce the fractions at the branches}}
+\TOline{edges}{straight}{\texttt{straight}, \texttt{curved}, \texttt{elbow}}
+\TOline{label pos}{0.6}{\de{Lage der Wahrscheinlichkeit am Ast}\en{position of the probability on the branch}}
+\TOline{stage index}{false}{\de{Nummer der Stufe als Index, $T_1$, $T_2$}\en{number of the stage as index, $S_1$, $S_2$}}
+\TOline{colors}{---}{\de{Füllfarben der Knoten}\en{fill colours of the nodes}, \texttt{\{r=red\}}}
+\TOline{labels}{---}{\de{andere Namen}\en{other names}, \texttt{\{K=krank\}}}
+\TOline{root}{---}{\de{Text an der Wurzel}\en{text at the root}}
+\TOline{lattice}{false}{\de{gleiche Zustände zusammenlegen}\en{join equal states}}
+\TOline{gaps}{---}{\de{Lücken, Abschnitt~\ref{sec:gaps}}\en{gaps, section~\ref{sec:gaps}}}
+\TOline{reveal}{---}{\de{nur die ersten Schritte, Abschnitt~\ref{sec:animation}}\en{only the first steps, section~\ref{sec:animation}}}
+\TOline{level distance}{auto}{\de{Länge der Stufen, auch als Liste}\en{length of the stages, also as a list}}
+\TOline{sibling distance}{auto}{\de{Abstand der Pfadenden}\en{distance of the path ends}}
+\TOline{name}{stoch}{\de{Anfang der Knotennamen}\en{first part of the node names}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochTree[model=test, grow=down, show=probabilities,
+  labels={K=krank, \overline{K}=gesund, T=positiv, \overline{T}=negativ}]
+\end{tkzexample}
+
+\subsection{\de{Umgekehrter Baum}\en{Inverted tree}}
+\de{\texttt{reversed} vertauscht die Reihenfolge der Merkmale und berechnet alle
+Wahrscheinlichkeiten neu. Mit \texttt{order} wählt man bei mehr Merkmalen eine beliebige
+Reihenfolge.}
+\en{\texttt{reversed} swaps the order of the events and recomputes all probabilities.
+\texttt{order} chooses any order if there are more events.}
+\begin{tkzexample}[]
+\stochTree[model=fabrik] \quad
+\stochTree[model=fabrik, reversed, grow=left]
+\end{tkzexample}
+
+\subsection{\de{Pfade beschriften}\en{Labelling the paths}}
+\de{\texttt{show} nennt die Spalten in der gewünschten Reihenfolge: \texttt{paths} (Pfad),
+\texttt{probabilities}, \texttt{products} (Rechnung nach der Pfadregel), \texttt{equations},
+\texttt{frequencies} und \texttt{count}.}
+\en{\texttt{show} lists the columns in the desired order: \texttt{paths}, \texttt{probabilities},
+\texttt{products} (calculation by the path rule), \texttt{equations}, \texttt{frequencies} and
+\texttt{count}.}
+\begin{tkzexample}[]
+\stochTree[urn={r=3,b=2}, draws=2, replace=false, show={paths,products}]
+\quad
+\stochTree[model=test, show=equations]
+\end{tkzexample}
+
+\subsection{\de{Ereignisse hervorheben und Baum verkürzen}\en{Highlighting events and pruning}}
+\de{Kommas trennen mehrere Ereignisse, die verschiedene Farben bekommen.}
+\en{Commas separate several events, which get different colours.}
+\begin{tkzexample}[]
+\stochTree[urn={r=3,b=2}, draws=2, highlight={same,(b,*)}]
+\quad
+\stochTree[urn={r=3,b=2,g=4}, draws=3, replace=false,
+  highlight=distinct, prune, show=probabilities]
+\end{tkzexample}
+
+\subsection{\de{Häufigkeitsbaum}\en{Frequency tree}}
+\begin{tkzexample}[]
+\stochTree[model=test, total=10000, frequencies, grow=down]
+\quad
+\stochTree[model=test, total=10000, frequencies, probabilities=false]
+\end{tkzexample}
+
+\subsection{\de{Verkürzter Binomialbaum}\en{Recombining binomial tree}}
+\de{\texttt{lattice} legt Pfade mit gleich vielen Treffern zusammen. \texttt{nodes} schreibt in
+die Knoten die Trefferzahl (\texttt{count}), die Anzahl der Pfade (\texttt{paths}, das
+Pascalsche Dreieck) oder die Wahrscheinlichkeit (\texttt{probability}).}
+\en{\texttt{lattice} joins paths with the same number of successes. \texttt{nodes} writes the
+number of successes (\texttt{count}), the number of paths (\texttt{paths}, Pascal's triangle) or
+the probability (\texttt{probability}) into the nodes.}
+\begin{tkzexample}[]
+\stochTree[bernoulli={n=4,p=1/3}, lattice, show=equations,
+  highlight={X=2}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochTree[bernoulli={n=4}, lattice, nodes=paths, grow=down,
+  probabilities=false, sibling distance=1, level distance=1]
+\end{tkzexample}
+
+\subsection{\de{Aussehen und Weiterzeichnen}\en{Look and further drawing}}
+\de{Knoten heißen nach ihrem Weg: \texttt{stoch-1-2} ist der zweite Ast nach dem ersten. Mit
+\texttt{name=u} beginnen die Namen mit \texttt{u}. Das Aussehen bestimmen die Stile
+\texttt{stoch node}, \texttt{stoch edge}, \texttt{stoch probability}, \texttt{stoch leaf},
+\texttt{stoch ball}, \texttt{stoch frequency}, \texttt{stoch root} und \texttt{stoch highlight}.}
+\en{Nodes are named by their path: \texttt{stoch-1-2} is the second branch after the first one.
+With \texttt{name=u}, the names start with \texttt{u}. The look is determined by the styles
+\texttt{stoch node}, \texttt{stoch edge}, \texttt{stoch probability}, \texttt{stoch leaf},
+\texttt{stoch ball}, \texttt{stoch frequency}, \texttt{stoch root} and \texttt{stoch highlight}.}
+\begin{tkzexample}[]
+\begin{tikzpicture}[stoch edge/.append style={hhgymblau, ->},
+  stoch probability/.append style={sloped, fill=yellow!20}]
+  \stochTree[name=u, urn={r=3,b=2}, draws=2]
+  \draw[red, thick] (u-1-2) circle[radius=0.3];
+  \draw[red, <-] (u-1-2.east)++(0.2,0) -- ++(0.8,0)
+    node[right] {$P = \stochValue[urn={r=3,b=2}, draws=2]{(r,b)}$};
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochTree[model=test, edges=curved] \quad
+\stochTree[model=test, edges=elbow]
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Vierfeldertafel und größere Tafeln}\en{Two-way tables}}
+\begin{NewMacroBox}{stochTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Tafel zu zwei Merkmalen oder zwei Stufen. Das erste Merkmal steht links. Sind
+Anzahlen oder \texttt{total} bekannt, stehen Häufigkeiten in der Tafel, sonst
+Wahrscheinlichkeiten.}
+\en{Draws the table of two events or two stages. The first one is on the left. If counts or
+\texttt{total} are known, the table contains frequencies, otherwise probabilities.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{auto}{\texttt{probabilities}, \texttt{frequencies}, \texttt{symbols}, \texttt{rows}, \texttt{columns}; \de{auch mehrere}\en{also several}}
+\TOline{order}{---}{\de{Merkmal der Zeilen, der Spalten}\en{event of the rows, of the columns}}
+\TOline{transpose}{false}{\de{Zeilen und Spalten vertauschen}\en{swap rows and columns}}
+\TOline{highlight}{---}{\de{Ereignisse, deren Felder farbig werden}\en{events whose cells are coloured}}
+\TOline{sums}{true}{\de{Randsummen}\en{marginal sums}}
+\TOline{sum label}{\de{Summe}\en{Total}}{\de{Überschrift der Summen}\en{heading of the sums}}
+\TOline{gaps}{---}{\de{Lücken, Abschnitt~\ref{sec:gaps}}\en{gaps, section~\ref{sec:gaps}}}
+\TOline{reveal}{---}{\de{nur die ersten Schritte, Abschnitt~\ref{sec:animation}}\en{only the first steps, section~\ref{sec:animation}}}
+\TOline{cell width}{auto}{\de{Breite der Felder in cm; ebenso}\en{width of the cells in cm; likewise} \texttt{cell height}, \texttt{head width}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochModel{klasse}{n(M \cap S)=8, n(M)=15, n(S)=14, total=28}
+\stochTable[highlight={M \cup S}] \quad
+\stochTable[show={probabilities,symbols}, format=fraction]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochTable[order={S,M}, show={frequencies,rows},
+  format=percent, digits=0]
+\end{tkzexample}
+\de{\texttt{rows} und \texttt{columns} geben die Anteile an der Zeile oder Spalte an, also
+bedingte Wahrscheinlichkeiten. Bei drei Merkmalen wählt \texttt{order} zwei davon aus. Größere
+Tafeln entstehen von selbst:}
+\en{\texttt{rows} and \texttt{columns} give the shares of the row or column, that is, conditional
+probabilities. If there are three events, \texttt{order} selects two of them. Larger tables come
+about automatically:}
+\begin{tkzexample}[]
+\stochTable[outcomes={1,...,6}, draws=2, sums=false,
+  highlight={sum=7, same}, cell width=0.8]
+\end{tkzexample}
+\de{Die Felder heißen \texttt{stoch-1-2} (Zeile, Spalte), Summen \texttt{stoch-1-s} und
+\texttt{stoch-s-2}. Stile: \texttt{stoch cell}, \texttt{stoch sum}, \texttt{stoch head},
+\texttt{stoch table line}, \texttt{stoch table rule}, \texttt{stoch table frame},
+\texttt{stoch highlight cell}.}
+\en{The cells are named \texttt{stoch-1-2} (row, column), sums \texttt{stoch-1-s} and
+\texttt{stoch-s-2}. Styles: \texttt{stoch cell}, \texttt{stoch sum}, \texttt{stoch head},
+\texttt{stoch table line}, \texttt{stoch table rule}, \texttt{stoch table frame},
+\texttt{stoch highlight cell}.}
+
+%======================================================================
+\section{\de{Einheitsquadrat und Doppelbaum}\en{Unit square and double tree}}
+\subsection{\de{Einheitsquadrat}\en{Unit square}}
+\begin{NewMacroBox}{stochSquare}{\oarg{\de{Optionen}\en{options}}}
+\de{Teilt ein Quadrat der Fläche 1: Die Breiten sind die Wahrscheinlichkeiten des ersten
+Merkmals, die Höhen die bedingten Wahrscheinlichkeiten des zweiten. Jede Fläche ist die
+Wahrscheinlichkeit eines Pfades. In zu kleinen Flächen entfällt die Beschriftung.}
+\en{Divides a square of area 1: the widths are the probabilities of the first event, the heights
+the conditional probabilities of the second one. Every area is the probability of a path. Areas
+that are too small stay without a label.}
+\begin{hhgymTable}
+\OptHead
+\TOline{size}{4.5}{\de{Seitenlänge in cm}\en{length of the sides in cm}}
+\TOline{areas}{probabilities}{\de{Beschriftung}\en{labels}: \texttt{paths}, \texttt{probabilities}, \texttt{frequencies}, \texttt{none}}
+\TOline{highlight}{---}{\de{Ereignisse mit kräftiger Farbe}\en{events in a strong colour}}
+\TOline{order}{---}{\de{Reihenfolge der Merkmale; ebenso}\en{order of the events; likewise} \texttt{reversed}}
+\TOline{gaps}{---}{\de{Lücken, Abschnitt~\ref{sec:gaps}}\en{gaps, section~\ref{sec:gaps}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochModel{quadrat}{P(A)=0.4, P(B|A)=0.7, P(B|\overline{A})=0.2}
+\stochSquare[size=3.6, areas={paths,probabilities}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochSquare[size=3.6, reversed, highlight=A]
+\end{tkzexample}
+\de{Bei unabhängigen Ereignissen verläuft die Trennlinie auf gleicher Höhe:}
+\en{For independent events, the dividing line is at the same height:}
+\begin{tkzexample}[]
+\stochSquare[P(A)=0.4, P(B)=0.7, independent={A,B}, size=3.6]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochSquare[model=fabrik, size=3.6, areas=none]
+\end{tkzexample}
+
+\subsection{\de{Doppelbaum}\en{Double tree}}
+\begin{NewMacroBox}{stochDoubleTree}{\oarg{\de{Optionen}\en{options}}}
+\de{Verbindet den Baum und seine Umkehrung: oben beginnt das erste Merkmal, unten das zweite,
+in der Mitte stehen die gemeinsamen Pfade. Mit \texttt{total} oder Anzahlen enthalten die Knoten
+Häufigkeiten. Es gelten die Optionen \texttt{highlight}, \texttt{order}, \texttt{gaps},
+\texttt{probabilities}, \texttt{edges}, die Abstände und \texttt{grow=right}.}
+\en{Joins the tree and its inversion: the first event starts at the top, the second one at the
+bottom, the common paths are in the middle. With \texttt{total} or counts, the nodes contain
+frequencies. The options \texttt{highlight}, \texttt{order}, \texttt{gaps},
+\texttt{probabilities}, \texttt{edges}, the distances and \texttt{grow=right} are available.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochDoubleTree[model=test, total=10000, highlight={K \cap T}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochDoubleTree[model=klasse, probabilities=false]
+\end{tkzexample}
+
+\subsection{\de{Mehrere Bilder nebeneinander}\en{Several pictures side by side}}
+\begin{NewMacroBox}{stochOverview}{\oarg{\de{Optionen}\en{options}}\marg{\de{Teile}\en{parts}}}
+\de{Setzt Darstellungen nebeneinander. Teile: \texttt{tree}, \texttt{table}, \texttt{reversed}
+(umgekehrter Baum, der nach links wächst), \texttt{square}, \texttt{double}. Die Optionen gelten
+für alle Teile.}
+\en{Puts representations side by side. Parts: \texttt{tree}, \texttt{table}, \texttt{reversed}
+(inverted tree that grows to the left), \texttt{square}, \texttt{double}. The options hold for all
+parts.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochOverview[model=quadrat, highlight={A \cap B},
+  level distance=1.65]{tree,table,reversed}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Werte und Rechnungen im Text}\en{Values and calculations in the text}}
+\subsection{\de{Einzelne Werte}\en{Single values}}
+\begin{NewMacroBox}{stochValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ereignis}\en{event}}}
+\de{Gibt eine Wahrscheinlichkeit \texttt{P(A)}, \texttt{P(A|B)}, \texttt{P\_B(A)} oder eine
+Häufigkeit \texttt{n(A)} aus. \texttt{P( )} darf fehlen.}
+\en{Prints a probability \texttt{P(A)}, \texttt{P(A|B)}, \texttt{P\_B(A)} or a frequency
+\texttt{n(A)}. \texttt{P( )} may be omitted.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochValue[model=test]{P(K|T)}, \quad
+\stochValue[model=test, format=decimal, digits=2]{P(K|T)}, \quad
+\stochValue[model=test, format=fraction]{P(K|T)}, \quad
+\stochValue[model=klasse]{n(\overline{M} \cap S)}
+\end{tkzexample}
+\begin{NewMacroBox}{stochRawValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ereignis}\en{event}}}
+\de{Gibt die ungerundete Dezimalzahl mit Punkt aus, zum Weiterrechnen.
+\texttt{\textbackslash stochStoreValue} speichert sie in einem Makro.}
+\en{Prints the unrounded decimal number with a point, for further computations.
+\texttt{\textbackslash stochStoreValue} stores it in a macro.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{stochStoreValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Ereignis}\en{event}}}
+\de{Beispiel: ein Balken, dessen Länge die Wahrscheinlichkeit ist.}
+\en{Example: a bar whose length is the probability.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochRawValue[model=test]{P(K|T)} \quad
+\stochStoreValue[model=test]{\anteil}{P(K|T)}
+\tikz{\fill[stoch1] (0,0) rectangle (5*\anteil,0.3);
+  \draw (0,0) rectangle (5,0.3);}
+\end{tkzexample}
+
+\subsection{\de{Rechenwege}\en{Calculations}}
+\begin{NewMacroBox}{stochFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ereignis}\en{event}}}
+\de{Schreibt die Rechnung aus: Pfadregeln, totale Wahrscheinlichkeit, Additionssatz und bedingte
+Wahrscheinlichkeit.}
+\en{Writes out the calculation: path rules, total probability, addition rule and conditional
+probability.}
+\begin{hhgymTable}
+\OptHead
+\TOline{bayes}{false}{\de{Zähler und Nenner nach dem Satz von Bayes ausschreiben}\en{write out numerator and denominator by Bayes' theorem}}
+\TOline{symbols}{true}{\de{Formel mit Buchstaben vor den Zahlen}\en{formula with letters before the numbers}}
+\TOline{name}{---}{\de{Name des Ereignisses}\en{name of the event}, \texttt{E}}
+\TOline{terms}{6}{\de{längere Summen mit Punkten abkürzen}\en{abbreviate longer sums by dots}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\[\stochFormula[model=test]{P(T)}\]
+{\footnotesize\[\stochFormula[model=test, bayes]{P(K|T)}\]}
+\[\stochFormula[model=quadrat]{A \cup B}\]
+\[\stochFormula[urn={r=3,b=2}, draws=2, replace=false, name=E]{r=1}\]
+\end{tkzltxexample}
+\[\stochFormula[model=test]{P(T)}\]
+{\de{\footnotesize}\en{\scriptsize}\[\stochFormula[model=test, bayes]{P(K|T)}\]}
+\[\stochFormula[model=quadrat]{A \cup B}\]
+\[\stochFormula[urn={r=3,b=2}, draws=2, replace=false, name=E]{r=1}\]
+
+\subsection{\de{Unabhängigkeit}\en{Independence}}
+\begin{NewMacroBox}{stochIndependence}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}}
+\de{Vergleicht $P(A)\cdot P(B)$ mit $P(A\cap B)$ und schreibt die Rechnung.}
+\en{Compares $P(A)\cdot P(B)$ with $P(A\cap B)$ and writes the calculation.}
+\end{NewMacroBox}
+\begin{NewMacroBox}{stochIfIndependent}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}\marg{\de{ja}\en{yes}}\marg{\de{nein}\en{no}}}
+\de{Verzweigt danach, ob die Ereignisse unabhängig sind. Verglichen werden die exakten Brüche.}
+\en{Branches depending on whether the events are independent. The exact fractions are compared.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochIndependence[model=quadrat]{A}{B}$: \
+\stochIfIndependent[model=quadrat]{A}{B}{ja / yes}{nein / no}
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochIndependence[outcomes={1,...,6}, draws=2]{1:6}{sum=7}$
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Gemeinsame Optionen}\en{Common options}}
+\begin{NewMacroBox}{stochset}{\marg{\de{Vorgaben}\en{defaults}}}
+\de{Ändert Vorgaben bis zum Ende der Gruppe. Vorgaben eines einzelnen Befehls stehen unter
+seinem Namen.}
+\en{Changes defaults until the end of the group. Defaults of a single command are given under its
+name.}
+\begin{hhgymTable}
+\OptHead
+\TOline{format}{auto}{\texttt{fraction}, \texttt{decimal}, \texttt{percent}; \texttt{auto}: \de{wie eingegeben}\en{as in the input}}
+\TOline{digits}{4 / 2}{\de{Nachkommastellen für Dezimalzahlen und Prozente}\en{decimal places for decimals and percentages}}
+\TOline{notation}{auto}{\texttt{index}: $P_B(A)$, \texttt{bar}: $P(A\mid B)$; \de{\texttt{auto}: deutsch \texttt{index}, sonst \texttt{bar}}\en{\texttt{auto}: \texttt{index} for German, otherwise \texttt{bar}}}
+\TOline{complement}{overline}{\texttt{overline}, \texttt{prime}, \texttt{c}, \texttt{neg}}
+\TOline{cache}{true}{\de{Bilder aus dem letzten Lauf übernehmen}\en{reuse the pictures of the last run}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+{\stochset{notation=bar, format=decimal, complement=c,
+   stochTree={grow=down, highlight=T}}
+ \stochTree[model=test] \quad $\stochFormula[model=test]{P(K|T)}$}
+\end{tkzexample}
+\de{\texttt{format}, \texttt{digits}, \texttt{notation} und \texttt{complement} sind auch Optionen
+der einzelnen Befehle. Brüche setzt \texttt{\textbackslash stochfrac}, das Prozentzeichen
+\texttt{\textbackslash stochpercent}; beide darf man umdefinieren.}
+\en{\texttt{format}, \texttt{digits}, \texttt{notation} and \texttt{complement} are also options of
+the single commands. Fractions are typeset by \texttt{\textbackslash stochfrac}, the percent sign
+by \texttt{\textbackslash stochpercent}; both may be redefined.}
+
+\subsection{\de{Lücken für Aufgaben}\en{Gaps for exercises}}\label{sec:gaps}
+\de{\texttt{gaps=4} lässt vier zufällige Werte frei, \texttt{gaps} ein Drittel, \texttt{gaps=all}
+alle und \texttt{gaps=computed} alle, die nicht angegeben sind. \texttt{seed} wählt andere Stellen.
+Mit \texttt{\textbackslash hhgymset\{solutions=true\}} erscheinen die fehlenden Werte farbig.}
+\en{\texttt{gaps=4} leaves four random values empty, \texttt{gaps} a third of them,
+\texttt{gaps=all} all and \texttt{gaps=computed} all that are not given. \texttt{seed} chooses other
+places. With \texttt{\textbackslash hhgymset\{solutions=true\}} the missing values appear in colour.}
+\begin{tkzexample}[]
+\stochTree[model=test, gaps=computed]
+\stochTable[model=klasse, gaps=5, seed=2]
+\end{tkzexample}
+\begin{tkzexample}[]
+{\hhgymset{solutions=true}
+ \stochTree[model=test, gaps=computed]
+ \stochTable[model=klasse, gaps=5, seed=2]}
+\end{tkzexample}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das
+ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil,
+\texttt{.append style} ergänzt ihn. Die Probe zeigt den Stil an einem einfachen
+Stück; ein Strich steht dort, wo ein Stil allein nichts zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the
+whole document or until the end of the group: \texttt{.style} replaces a style,
+\texttt{.append style} adds to it. The sample shows the style on a simple piece; a
+dash marks styles that draw nothing on their own.}
+\begin{hhgymStyles}
+\hhgymStyle{text}{stoch node}{inner sep=2.5pt, font=\textbackslash small}{\de{Knoten des Baums}\en{nodes of the tree}}
+\hhgymStyle{dot}{stoch root}{circle, fill=black, inner sep=0pt, minimum size=3pt}{\de{Wurzel}\en{root}}
+\hhgymStyle{text}{stoch ball}{circle, draw=black!70, line width=0.4pt, inner sep=1pt, minimum size=0.6cm, font=\textbackslash small}{\de{Knoten als Kugeln}\en{nodes as balls}}
+\hhgymStyle{text}{stoch frequency}{draw=black!60, fill=white, line width=0.5pt, rounded corners=2pt, align=center, inner sep=2.5pt, minimum width=0.9cm, font=\textbackslash small}{\de{Knoten mit absoluten Häufigkeiten}\en{nodes with absolute frequencies}}
+\hhgymStyle{text}{stoch lattice node}{circle, draw=black!70, fill=white, line width=0.5pt, inner sep=1pt, minimum size=0.6cm, font=\textbackslash small}{\de{Knoten im verdichteten Baum}\en{nodes of the condensed tree}}
+\hhgymStyle{none}{stoch success}{\de{leer}\en{empty}}{\de{Zusatz für Treffer}\en{addition for successes}}
+\hhgymStyle{none}{stoch failure}{\de{leer}\en{empty}}{\de{Zusatz für Nieten}\en{addition for failures}}
+\hhgymStyle{line}{stoch edge}{draw=black!75, line width=0.6pt, line cap=round, line join=round}{\de{Äste}\en{edges}}
+\hhgymStyle{text}{stoch probability}{fill=white, inner sep=1.2pt, font=\textbackslash footnotesize}{\de{Wahrscheinlichkeiten an den Ästen}\en{probabilities at the edges}}
+\hhgymStyle{text}{stoch leaf}{inner sep=1.5pt, font=\textbackslash small}{\de{Ergebnisse am Ende der Pfade}\en{outcomes at the ends of the paths}}
+\hhgymStyle{line}{stoch highlight}{opacity=0.4, line cap=round, line join=round}{\de{hervorgehobene Pfade}\en{highlighted paths}}
+\hhgymStyle{line}{stoch highlight cell}{opacity=0.35, rounded corners=1.5pt}{\de{hervorgehobene Zellen}\en{highlighted cells}}
+\hhgymStyle{none}{stoch highlight node}{opacity=0.35}{\de{hervorgehobene Knoten}\en{highlighted nodes}}
+\hhgymStyle{text}{stoch cell}{inner sep=1pt, align=center, font=\textbackslash small}{\de{Einträge der Tafel}\en{entries of the table}}
+\hhgymStyle{none}{stoch sum}{\de{leer}\en{empty}}{\de{Zusatz für Summen}\en{addition for sums}}
+\hhgymStyle{text}{stoch head}{inner sep=1pt, font=\textbackslash small}{\de{Kopfzeile und Kopfspalte}\en{header row and column}}
+\hhgymStyle{line}{stoch table line}{draw=black!45, line width=0.4pt}{\de{dünne Linien der Tafel}\en{thin lines of the table}}
+\hhgymStyle{line}{stoch table rule}{draw=black!85, line width=0.7pt}{\de{Linien vor den Summen}\en{rules before the sums}}
+\hhgymStyle{line}{stoch table frame}{draw=black!85, line width=0.7pt}{\de{Rahmen der Tafel}\en{frame of the table}}
+\hhgymStyle{line}{stoch area}{draw=black!70, line width=0.5pt}{\de{Flächen im Einheitsquadrat}\en{areas of the unit square}}
+\hhgymStyle{line}{stoch square frame}{draw=black, line width=0.8pt}{\de{Rahmen des Einheitsquadrats}\en{frame of the unit square}}
+\hhgymStyle{text}{stoch side}{inner sep=1.5pt, align=center, font=\textbackslash small}{\de{Beschriftung der Seiten}\en{labels of the sides}}
+\hhgymStyle{line}{stoch leader}{draw=black!50, line width=0.3pt}{\de{Hinweislinien}\en{leader lines}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{stoch probability/.append style={text=blue, font=\bfseries},
+  stoch edge/.append style={draw=red, very thick},
+  stoch root/.append style={fill=orange}}
+\stochTree[P(A)=0.3, P(B)=0.6, independent={A,B}]}
+\end{tkzexample}

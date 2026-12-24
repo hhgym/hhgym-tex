@@ -1,0 +1,84 @@
+% hhgym-hyperbolic, Bibliothek / library compare
+\hhgymLibrarySection{compare}{\de{Modellvergleich}\en{comparing models}}\label{sec:compare}
+\hhgymMacroSection{hypCompare}
+\begin{NewMacroBox}{hypCompare}{\oarg{\de{Optionen}\en{options}}\marg{\de{Konstruktion}\en{construction}}}
+\de{Zeichnet eine Konstruktion in mehreren Modellen nebeneinander. Unbekannte Optionen
+gelten für alle Szenen.}
+\en{Draws a construction in several models side by side. Unknown options are passed to all
+scenes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{models}{\{poincare, klein, halfplane\}}{\de{Liste der Modelle}\en{list of models}}
+\TOline{columns}{3}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{sep}{0.6}{\de{Abstand in cm}\en{gap in cm}}
+\TOline{captions}{true}{\de{Namen der Modelle darunter}\en{names of the models below}}
+\TOline{input}{poincare}{\de{Modell der Koordinaten}\en{model of the coordinates}}
+\TOline{connect}{---}{\de{Punkte, deren Bilder verbunden werden}\en{points whose images are connected}}
+\TOline{connect style}{---}{\de{Aussehen dieser Linien}\en{style of these lines}}
+\TOline{klein options, \dots}{---}{\de{Szenenoptionen für ein einzelnes Modell}\en{scene options for a single model}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\hypCompare[models={poincare,klein,halfplane,band,hyperboloid,hemisphere},
+  poincare options={radius=1.9}, klein options={radius=1.9},
+  halfplane options={x range={-2.2}{2.2}, y max=3.8},
+  band options={x range={-2.2}{2.2}}]{%
+  \geoPoint{A}{-0.45,-0.3}\geoPoint{B}{0.45,-0.25}\geoPoint{C}{-0.05,0.5}
+  \geoLine[gray]{A}{B}
+  \geoTriangle[thick, blue, fill=blue!20]{A}{B}{C}
+  \geoIncenter{I}{A}{B}{C}\geoFoot{F}{I}{A}{B}\geoCircleThrough[red]{I}{F}
+  \geoDot{A,B,C}\geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}}
+\end{tkzexample}
+
+\de{In jedem Bild heißen die Punkte auch \texttt{(poincare-A)}, \texttt{(klein-A)} usw.;
+\texttt{connect} verbindet sie. Poincaré- und Klein-Bild eines Punktes liegen auf
+demselben Strahl vom Mittelpunkt:}
+\en{In each picture the points are also called \texttt{(poincare-A)}, \texttt{(klein-A)}
+etc.; \texttt{connect} joins them. The Poincaré and Klein images of a point lie on the
+same ray from the centre:}
+\begin{tkzexample}[]
+\hypCompare[models={poincare,klein}, sep=1.2, connect={A,B},
+    connect style=red]{%
+  \geoPoint{A}{0.3,0.55}\geoPoint{B}{0.4,-0.4}
+  \geoLine[blue, thick]{A}{B}\geoDot{A,B}
+  \geoLabel[prefer=180]{A}{$A$}\geoLabel[prefer=180]{B}{$B$}}
+\end{tkzexample}
+
+\hhgymMacroSection{hypLift}
+\begin{NewMacroBox}{hypLift}{\oarg{\de{Optionen}\en{options}}\marg{\de{Konstruktion}\en{construction}}}
+\de{Zeichnet eine Konstruktion auf die Schale und in die Modellebenen und verbindet
+Punkte durch Projektionsstrahlen.}
+\en{Draws a construction on the surface and in the model planes and connects points by
+projection rays.}
+\begin{hhgymTable}
+\OptHead
+\TOline{shell}{hemisphere}{\de{\texttt{hemisphere} oder \texttt{hyperboloid}}\en{\texttt{hemisphere} or \texttt{hyperboloid}}}
+\TOline{planes}{poincare}{\de{Liste aus \texttt{poincare}, \texttt{klein}, \texttt{halfplane}}\en{list of \texttt{poincare}, \texttt{klein}, \texttt{halfplane}}}
+\TOline{rays}{---}{\de{Punkte mit Projektionsstrahlen}\en{points with projection rays}}
+\TOline{labels}{false}{\de{Beschriftungen auch in den Ebenen}\en{labels also in the planes}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\newcommand\Figur{\geoPoint{A}{0.4,-0.55}\geoPoint{B}{-0.4,-0.5}\geoPoint{C}{0.1,0.2}
+  \geoTriangle[thick, blue, fill=blue!20]{A}{B}{C}
+  \geoDot{A,B,C}\geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}}
+\hypLift[planes=poincare, rays={A,B,C}, radius=2, view={-60}{25}]{\Figur}\quad
+\hypLift[shell=hyperboloid, planes={poincare,klein}, rays={A,B}, radius=1.1,
+  height=2.4, view={-60}{15}]{\Figur}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{text}{hyp caption}{font=\textbackslash small, below, inner sep=4pt}{\de{Name unter jedem Modell}\en{name below each model}}
+\hhgymStyle{line}{hyp connect}{gray, line width=0.4pt, densely dashed}{\de{Linien zwischen gleichen Punkten}\en{lines joining equal points}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{hyp caption/.append style={text=blue, font=\bfseries},
+  hyp connect/.append style={draw=red, very thick}}
+\hypCompare[models={poincare,klein}, sep=1.2, connect={A,B},
+    connect style=red]{%
+  \geoPoint{A}{0.3,0.55}\geoPoint{B}{0.4,-0.4}
+  \geoLine[blue, thick]{A}{B}\geoDot{A,B}
+  \geoLabel[prefer=180]{A}{$A$}\geoLabel[prefer=180]{B}{$B$}}}
+\end{tkzexample}

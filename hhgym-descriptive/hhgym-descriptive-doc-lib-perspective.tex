@@ -1,0 +1,107 @@
+% hhgym-descriptive, Bibliothek / library perspective
+\hhgymLibrarySection{perspective}{\de{Verfahren der Zentralprojektion}\en{methods of central projection}}\label{sec:methods}
+
+\hhgymMacroSection{dgPerspective}
+\begin{NewMacroBox}{dgPerspective}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Zeichnet zu einem Körper die Konstruktion seiner Perspektive mit Grundriss, Bildtafel und Auge. Die Teile belegen fünf Schritte: Grundriss mit Auge, Fluchtpunkte (beim Durchschnittverfahren der Seitenriss), Spurpunkte mit wahren Höhen bzw. Messpunkte, Linien zu den Fluchtpunkten, Sehstrahlen. Die Bildtafel muss lotrecht stehen (\texttt{vertical picture}, Vorgabe).}
+\en{Draws the construction of the perspective of a solid with plan, picture plane and eye. The parts occupy five steps: plan with eye, vanishing points (side view for the intersection method), trace points with true heights or measuring points, lines to the vanishing points, sight rays. The picture plane must be vertical (\texttt{vertical picture}, default).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name des Körpers}\en{name of the solid}}
+\midrule
+\OptHead
+\TOline{method}{architect}{\de{\texttt{architect} (Architektenverfahren), \texttt{intersection} (Durchschnittverfahren), \texttt{measuring} (Messpunktverfahren)}\en{\texttt{architect} (architect's method), \texttt{intersection} (intersection method), \texttt{measuring} (measuring points)}}
+\TOline{points}{\de{auto}\en{auto}}{\de{nur diese Punkte konstruieren}\en{construct only these points}}
+\TOline{gap}{1}{\de{Abstand zwischen Bild und Grundriss}\en{gap between picture and plan}}
+\TOline{plan at}{---}{\de{Höhe der Bildtafelspur in der Zeichnung}\en{height of the picture plane trace in the drawing}}
+\TOline{solution}{---}{\de{nur mit Lösung zeigen}\en{show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Das Architektenverfahren:}
+\en{The architect's method:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=perspective, eye={1,-7,3}, target={1,0,0},
+    distance=5, scale=0.6]
+  \dgSolid[a=2.4, b=2, c=1.6, rotate=35, at={0.5,0,0}, name=Q]{cuboid}
+  \dgPerspective{Q}
+\end{dgscene}
+\end{tkzexample}
+
+\de{Das Durchschnittverfahren und das Messpunktverfahren für denselben Quader:}
+\en{The intersection method and the measuring point method for the same cuboid:}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=perspective, eye={1,-7,3}, target={1,0,0},
+    distance=5, scale=0.6]
+  \dgSolid[a=2.4, b=2, c=1.6, rotate=35, at={0.5,0,0}, name=Q]{cuboid}
+  \dgPerspective[method=intersection]{Q}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=perspective, eye={1,-7,3}, target={1,0,0},
+    distance=5, scale=0.6]
+  \dgSolid[a=2.4, b=2, c=1.6, rotate=35, at={0.5,0,0}, name=Q]{cuboid}
+  \dgPerspective[method=measuring]{Q}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgMirror}
+\begin{NewMacroBox}{dgMirror}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ebene}\en{plane}}}
+\de{Spiegelt die Szene an einer Ebene: Wasserfläche, Wandspiegel. Das Spiegelbild erscheint nur innerhalb des Spiegels und nur für Punkte vor ihm.}
+\en{Reflects the scene in a plane: water surface, wall mirror. The image appears only inside the mirror and only for points in front of it.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ebene}\en{plane}}{z=0}{\de{\texttt{x=}, \texttt{y=}, \texttt{z=} (unbegrenzt) oder die Ecken des Spiegels}\en{\texttt{x=}, \texttt{y=}, \texttt{z=} (unbounded) or the vertices of the mirror}}
+\midrule
+\OptHead
+\TOline{of}{\de{alle}\en{all}}{\de{nur diese Körper spiegeln}\en{reflect only these solids}}
+\TOline{points}{---}{\de{für diese Punkte Lot, Fußpunkt und Spiegelpunkt zeichnen}\en{draw perpendicular, foot and mirror point for these points}}
+\TOline{window}{---}{\de{Rand für \texttt{z=0} usw.}\en{boundary for \texttt{z=0} etc.}}
+\TOline{edges, hidden}{true, false}{\de{Rahmen; verdeckte Kanten im Spiegelbild}\en{frame; hidden edges in the reflection}}
+\TOline{reflection style}{---}{\de{zusätzlicher Stil (Vorgabe \texttt{dg reflection}: Deckkraft 0{,}45)}\en{extra style (default \texttt{dg reflection}: opacity 0.45)}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=perspective, eye={2,-8,2.5}, distance=6, scale=0.9]
+  \dgSolid[a=3, b=2, h=1.5, fill=orange!30]{house}
+  \dgMirror{z=0}
+\end{dgscene}\quad
+\begin{dgscene}[projection=perspective, eye={-4,-7,2.5}, distance=7, scale=0.8]
+  \dgSolid[a=1, b=1, c=1.5, fill=orange!30, names={-,-,-,-,E}]{cuboid}
+  \dgMirror[points=E]{(3,-1,0),(3,3,0),(3,3,2.5),(3,-1,2.5)}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg plan}, \texttt{dg picture plane}, \texttt{dg sight ray} & \de{Grundriss, Bildtafel, Sehstrahlen}\en{plan, picture plane, sight rays}\\
+\texttt{dg true height}, \texttt{dg measuring line} & \de{wahre Höhen, Messlinien}\en{true heights, measuring lines}\\
+\texttt{dg mirror}, \texttt{dg mirror edge}, \texttt{dg reflection} & \de{Spiegel, Rahmen, Spiegelbild}\en{mirror, frame, reflection}\\
+\bottomrule\end{tabularx}\end{center}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{dg plan}{line width=0.5pt}{\de{Grundriss im Verfahren}\en{plan used by the method}}
+\hhgymStyle{line}{dg picture plane}{line width=0.9pt}{\de{Bildebene}\en{picture plane}}
+\hhgymStyle{line}{dg sight ray}{line width=0.25pt, orange!80!black}{\de{Sehstrahlen}\en{sight rays}}
+\hhgymStyle{line}{dg true height}{line width=1pt, blue!60!black}{\de{wahre Höhen}\en{true heights}}
+\hhgymStyle{line}{dg measuring line}{line width=0.25pt, green!45!black}{\de{Messlinien}\en{measuring lines}}
+\hhgymStyle{area}{dg mirror}{fill=cyan!8}{\de{Spiegelfläche}\en{mirror surface}}
+\hhgymStyle{line}{dg mirror edge}{line width=0.8pt}{\de{Rand des Spiegels}\en{edge of the mirror}}
+\hhgymStyle{none}{dg reflection}{opacity=0.45}{\de{Spiegelbild}\en{reflected image}}
+\hhgymStyle{fdot}{dg cover point}{fill=white, draw=black, line width=0.4pt}{\de{Deckpunkte}\en{coincident points}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{dg picture plane/.append style={draw=red, very thick}}
+\begin{dgscene}[projection=perspective, eye={1,-7,3}, target={1,0,0},
+    distance=5, scale=0.6]
+  \dgSolid[a=2.4, b=2, c=1.6, rotate=35, at={0.5,0,0}, name=Q]{cuboid}
+  \dgPerspective{Q}
+\end{dgscene}}
+\end{tkzexample}

@@ -1,0 +1,1455 @@
+% hhgym-hyperbolic: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{animate}{\de{nur für Animationen}\en{only for animations}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-hyperbolic}
+\end{tkzltxexample}
+\de{Bibliotheken lädt man als Paketoption oder später in der Präambel, siehe
+Abschnitt~\ref{sec:libs}.}
+\en{Libraries are loaded as package options or later in the preamble, see
+section~\ref{sec:libs}.}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit
+\textbf{pdfLaTeX} über \texttt{texlua}, wozu \texttt{pdflatex -shell-escape}
+nötig ist. Jede Szene wird in \texttt{\textbackslash jobname-hyp<n>.tex}
+zwischengespeichert und nur neu gerechnet, wenn sie sich ändert.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX}
+(recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
+\texttt{pdflatex -shell-escape}. Every scene is cached in
+\texttt{\textbackslash jobname-hyp<n>.tex} and only recomputed when it changes.}
+
+% gemeinsame Optionen der Zeichenbefehle
+\newcommand\DrawOpts{%
+  \TOline{back}{true}{\de{räumliche Modelle: \texttt{false} lässt verdeckte Teile weg}\en{spatial models: \texttt{false} omits hidden parts}}
+  \TOline{on}{---}{\de{räumliche Modelle: \texttt{klein}, \texttt{poincare} oder \texttt{halfplane} zeichnet in die Modellebene}\en{spatial models: \texttt{klein}, \texttt{poincare} or \texttt{halfplane} draws in that model plane}}
+  \TOline{layer}{front}{\de{Ebene: \texttt{fill}, \texttt{front} oder \texttt{top}}\en{layer: \texttt{fill}, \texttt{front} or \texttt{top}}}
+  \TOline{weight}{1}{\de{Gewicht der Kurve beim Ausweichen der Beschriftungen}\en{weight of the curve when labels avoid it}}
+  \TOline{solution}{---}{\de{nur in der Lösung zeichnen, siehe Abschnitt~\ref{sec:worksheet}}\en{draw only in the solution, see section~\ref{sec:worksheet}}}
+  \TOline{\meta{TikZ}}{hyp line}{\de{jede andere Option ist eine Ti\emph{k}Z-Option}\en{any other option is a Ti\emph{k}Z option}}}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Grundidee}\en{Main idea}}
+\de{Eine Szene steht in der Umgebung \texttt{hyperbolicscene}, innerhalb einer
+\texttt{tikzpicture} oder allein. Darin werden zuerst Punkte erzeugt, dann
+gezeichnet und gemessen. Das Modell wählt eine Option der Szene. Hier steht
+dieselbe Konstruktion in einem Makro und erscheint in vier Modellen. Mit
+\texttt{input=poincare} gelten ihre Koordinaten überall in der
+Poincaré-Scheibe.}
+\en{A scene is written in the environment \texttt{hyperbolicscene}, inside a
+\texttt{tikzpicture} or on its own. Points are created first, then drawn and
+measured. An option of the scene selects the model. Here the same construction is
+stored in a macro and shown in four models. With \texttt{input=poincare} its
+coordinates always refer to the Poincaré disk.}
+
+\begin{tkzltxexample}[]
+\hyperbolicset{input=poincare}
+\newcommand\Konstruktion{%
+  \geoPoint{A}{-0.45,-0.3} \geoPoint{B}{0.55,-0.25}
+  \geoPoint{C}{0.05,0.6}
+  \geoLine[gray]{A}{B}
+  \geoTriangle[blue, thick, fill=blue!15]{A}{B}{C}
+  \geoCircumcenter{M}{A}{B}{C} \geoCircleThrough[red]{M}{A}
+  \geoAngle[label=$\alpha$]{B}{A}{C} \geoAngle[label=$\beta$]{C}{B}{A}
+  \geoAngle[label=$\gamma$]{A}{C}{B}
+  \geoDot{A,B,C,M}
+  \geoLabel{A}{$A$} \geoLabel{B}{$B$} \geoLabel{C}{$C$} \geoLabel{M}{$M$}
+  \geoTriangleData{t}{A}{B}{C}}
+\begin{hyperbolicscene}[radius=2.6]\Konstruktion\end{hyperbolicscene}\quad
+\begin{hyperbolicscene}[klein, radius=2.6]\Konstruktion\end{hyperbolicscene}
+
+\begin{hyperbolicscene}[halfplane, x range={-3}{3}, y max=3.2]
+  \Konstruktion\geoAxes\end{hyperbolicscene}\quad
+\begin{hyperbolicscene}[hyperboloid, view={-70}{28}]
+  \Konstruktion\end{hyperbolicscene}
+
+$\alpha+\beta+\gamma = 180^\circ - \geoValue{t-defect}^\circ$,
+$F=\geoValue{t-area}$
+\end{tkzltxexample}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\hyperbolicset{input=poincare}
+\newcommand\Konstruktion{%
+  \geoPoint{A}{-0.45,-0.3} \geoPoint{B}{0.55,-0.25}
+  \geoPoint{C}{0.05,0.6}
+  \geoLine[gray]{A}{B}
+  \geoTriangle[blue, thick, fill=blue!15]{A}{B}{C}
+  \geoCircumcenter{M}{A}{B}{C} \geoCircleThrough[red]{M}{A}
+  \geoAngle[label=$\alpha$]{B}{A}{C} \geoAngle[label=$\beta$]{C}{B}{A}
+  \geoAngle[label=$\gamma$]{A}{C}{B}
+  \geoDot{A,B,C,M}
+  \geoLabel{A}{$A$} \geoLabel{B}{$B$} \geoLabel{C}{$C$} \geoLabel{M}{$M$}
+  \geoTriangleData{t}{A}{B}{C}}
+\begin{hyperbolicscene}[radius=2.6]\Konstruktion\end{hyperbolicscene}\quad
+\begin{hyperbolicscene}[klein, radius=2.6]\Konstruktion\end{hyperbolicscene}
+
+\begin{hyperbolicscene}[halfplane, x range={-3}{3}, y max=3.2]
+  \Konstruktion\geoAxes\end{hyperbolicscene}\quad
+\begin{hyperbolicscene}[hyperboloid, view={-70}{28}]
+  \Konstruktion\end{hyperbolicscene}
+
+$\alpha+\beta+\gamma = 180^\circ - \geoValue{t-defect}^\circ$,
+$F=\geoValue{t-area}$
+\end{minipage}\end{center}
+
+\de{Die Krümmung ist $-1$. Längen sind hyperbolische Längen, Winkel stehen in
+Grad, Flächen im Bogenmaß des Defekts.}
+\en{The curvature is $-1$. Lengths are hyperbolic lengths, angles are in degrees,
+areas equal the defect in radians.}
+
+%======================================================================
+\section{\de{Die Szene}\en{The scene}}
+\hhgymEnvSection{hyperbolicscene}
+\begin{NewEnvBox}{hyperbolicscene}
+\de{Enthält eine Konstruktion. Steht sie nicht in einer \texttt{tikzpicture},
+öffnet sie selbst eine. Unbekannte Optionen gehen an den Ti\emph{k}Z-\texttt{scope}
+(z.\,B.\ \texttt{shift}).}
+\en{Contains a construction. Outside a \texttt{tikzpicture} it opens one itself.
+Unknown options are passed to the Ti\emph{k}Z \texttt{scope} (e.\,g.\
+\texttt{shift}).}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{model}{poincare}{\texttt{poincare}, \texttt{klein}, \texttt{halfplane}, \texttt{band}, \texttt{hyperboloid} \de{oder}\en{or} \texttt{hemisphere}; \de{kurz auch nur der Name}\en{the bare name works too}}
+\TOenvline{input}{\de{Modell}\en{model}}{\de{Modell, in dem Koordinaten angegeben werden}\en{model in which coordinates are given}}
+\TOenvline{radius}{3, 1.2, 2.4}{\de{Radius der Scheibe, Einheit beim Hyperboloid, Radius der Halbkugel (cm)}\en{radius of the disk, unit of the hyperboloid, radius of the hemisphere (cm)}}
+\TOenvline{unit}{1}{\de{Halbebene und Streifen: Einheit in cm}\en{half-plane and band: unit in cm}}
+\TOenvline{x range=\{$a$\}\{$b$\}}{\{-4\}\{4\}}{\de{Halbebene und Streifen: sichtbarer Bereich}\en{half-plane and band: visible range}}
+\TOenvline{y max}{4}{\de{Halbebene: sichtbarer Bereich $0\le y\le y_{\max}$}\en{half-plane: visible range $0\le y\le y_{\max}$}}
+\TOenvline{height}{3}{\de{Hyperboloid: Schale bis zur Höhe $t$}\en{hyperboloid: sheet up to the height $t$}}
+\TOenvline{view=\{$A$\}\{$h$\}}{\{-60\}\{20\}}{\de{räumliche Modelle: Azimut und Höhe des Betrachters in Grad, auch $h<0$}\en{spatial models: azimuth and elevation of the viewer in degrees, $h<0$ is allowed}}
+\TOenvline{klein plane, poincare plane}{false}{\de{räumliche Modelle: diese Modellebene zeigen}\en{spatial models: show this model plane}}
+\TOenvline{halfplane plane}{false}{\de{Halbkugel: Tafel der Halbebene bei $x=-1$}\en{hemisphere: board of the half-plane at $x=-1$}}
+\TOenvline{halfplane size=\{$b$\}\{$h$\}}{\{3\}\{3\}}{\de{halbe Breite und Höhe dieser Tafel}\en{half width and height of this board}}
+\TOenvline{klein height}{0}{\de{Halbkugel: Höhe der Klein-Ebene}\en{hemisphere: height of the Klein plane}}
+\TOenvline{axes}{false}{\de{Achsen wie \cs{geoAxes}}\en{axes as with \cs{geoAxes}}}
+\TOenvline{boundary}{true}{\de{Rand des Modells}\en{boundary of the model}}
+\TOenvline{fill plane}{true}{\de{Modellfläche füllen (\texttt{hyp plane} bzw.\ \texttt{hyp surface})}\en{fill the model (\texttt{hyp plane} or \texttt{hyp surface})}}
+\TOenvline{plane style}{---}{\de{zusätzliche Optionen für diese Fläche}\en{additional options for this area}}
+\TOenvline{hidden}{true}{\de{verdeckte Teile gestrichelt zeigen (\texttt{hyp back})}\en{show hidden parts dashed (\texttt{hyp back})}}
+\TOenvline{scene name}{---}{\de{Punkte zusätzlich als \texttt{(\meta{Name}-P)} ablegen}\en{also store points as \texttt{(\meta{name}-P)}}}
+\TOenvline{digits}{2}{\de{Nachkommastellen von \cs{geoValue}}\en{decimals of \cs{geoValue}}}
+\TOenvline{label font}{\cs{small}}{\de{Schrift der Beschriftungen}\en{font of the labels}}
+\TOenvline{cache}{true}{\de{Zwischendateien benutzen}\en{use cache files}}
+\TOenvline{cache prefix}{\cs{jobname}\texttt{-hyp}}{\de{Anfang ihrer Namen}\en{prefix of their names}}
+\end{hhgymTable}
+\end{NewEnvBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=1.6, plane style={fill=yellow!10}]
+  \geoPoint{A}{0.2,0.3} \geoDot{A} \geoLabel{A}{$A$}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[halfplane, x range={-2}{2}, y max=2.5,
+    unit=0.8, fill plane=false]
+  \geoPoint{A}{0,1} \geoDot{A} \geoLabel{A}{$i$}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[hyperboloid, radius=0.8, height=2.2,
+    view={-60}{15}, axes]
+  \geoPoint{A}{0.4,0} \geoDot{A}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{hyperbolicset}
+\begin{NewMacroBox}{hyperbolicset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen für alle folgenden Szenen (lokal zur Gruppe). In der
+Szene heißt der Befehl auch \cs{geoset}.}
+\en{Sets defaults for all following scenes (local to the group). Inside a scene the
+command is also called \cs{geoset}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\hyperbolicset{klein, radius=1.5}
+\begin{hyperbolicscene}
+  \geoPoint{A}{-0.6,0} \geoPoint{B}{0.6,0.3} \geoSegment[blue]{A}{B}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[poincare]
+  \geoPoint{A}{-0.6,0} \geoPoint{B}{0.6,0.3} \geoSegment[blue]{A}{B}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\de{Jeder Punkt $P$ steht nach der Szene als Ti\emph{k}Z-Koordinate
+\texttt{(geo-P)} zur Verfügung, der Mittelpunkt der Scheibe (in der Halbebene der
+Punkt $i$) als \texttt{(geo-O)}.}
+\en{After the scene every point $P$ is available as Ti\emph{k}Z coordinate
+\texttt{(geo-P)}, the centre of the disk (in the half-plane the point $i$) as
+\texttt{(geo-O)}.}
+
+%======================================================================
+\section{\de{Die Modelle}\en{The models}}\label{sec:models}
+\de{Intern liegt jeder Punkt in der Poincaré-Scheibe als komplexe Zahl $z$ mit
+$|z|<1$ vor; Fernpunkte haben $|z|=1$. Die anderen Modelle entstehen durch}
+\en{Internally every point is a complex number $z$ with $|z|<1$ in the Poincaré
+disk; ideal points have $|z|=1$. The other models are given by}
+\begin{gather*}
+k=\frac{2z}{1+|z|^2}\ \text{(Klein)},\qquad
+w=i\,\frac{1+z}{1-z}\ \text{(\de{Halbebene}\en{half-plane})},\qquad
+s=\ln\frac{1+z}{1-z}\ \text{(\de{Streifen}\en{band})},\\
+(x,y,t)=\frac{(2\operatorname{Re}z,\ 2\operatorname{Im}z,\ 1+|z|^2)}{1-|z|^2}\
+\text{(\de{Hyperboloid}\en{hyperboloid})},\\
+(x,y,z)=\frac{(2\operatorname{Re}z,\ 2\operatorname{Im}z,\ 1-|z|^2)}{1+|z|^2}\
+\text{(\de{Halbkugel}\en{hemisphere})}.
+\end{gather*}
+
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & \de{winkeltreu}\en{conformal} & \de{Geraden}\en{lines} & \de{Kreise}\en{circles}\\
+\midrule
+\texttt{poincare} & \de{ja}\en{yes} & \de{Kreisbögen senkrecht zum Rand}\en{arcs orthogonal to the boundary} & \de{Kreise}\en{circles}\\
+\texttt{klein} & \de{nein}\en{no} & \de{Sehnen}\en{chords} & \de{Ellipsen}\en{ellipses}\\
+\texttt{halfplane} & \de{ja}\en{yes} & \de{Halbkreise und Senkrechte}\en{semicircles and verticals} & \de{Kreise}\en{circles}\\
+\texttt{band} & \de{ja}\en{yes} & \de{Mittellinie, Senkrechte, andere Kurven}\en{centre line, verticals, other curves} & \de{Ovale}\en{ovals}\\
+\texttt{hyperboloid} & \de{nein}\en{no} & \de{Schnitte mit Ebenen durch $0$}\en{sections with planes through $0$} & \de{ebene Schnitte}\en{plane sections}\\
+\texttt{hemisphere} & \de{ja}\en{yes} & \de{senkrechte Halbkreise}\en{vertical semicircles} & \de{Kreise}\en{circles}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{\de{Der Streifen}\en{The band}}
+\de{Der Streifen $|y|<\pi/2$ ist winkeltreu. Seine Mittellinie ist eine Gerade, auf
+der die $x$-Koordinate die hyperbolische Länge ist; Verschiebungen längs dieser
+Geraden sind gewöhnliche Verschiebungen des Bildes. Waagerechte Linien sind ihre
+Abstandslinien.}
+\en{The band $|y|<\pi/2$ is conformal. Its centre line is a hyperbolic line on
+which the $x$ coordinate is the hyperbolic length; translations along this line
+are ordinary translations of the picture. Horizontal lines are its equidistant
+curves.}
+
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[band, x range={-3.5}{3.5}, axes]
+  \geoGrid[strip, step=0.5]
+  \geoPoint{A}{-2.5,-0.5} \geoPoint{B}{2,0.4} \geoPoint{C}{0,1.2}
+  \geoTriangle[thick, blue, fill=blue!15]{A}{B}{C}
+  \geoIdealPoint{U}{1} \geoIdealPoint[lower]{V}{2.5}
+  \geoLine[red]{U}{V}
+  \geoDot{A,B,C} \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}
+  \geoLabel{U}{$U$}\geoLabel{V}{$V$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\subsection{\de{Hyperboloid und Verdeckung}\en{Hyperboloid and hidden parts}}\label{sec:hyperboloid}
+\de{Im Hyperboloid-Modell ist die Ebene die Schale $t^2-x^2-y^2=1$, $t>0$.
+Projiziert man sie vom Punkt $(0,0,-1)$ aus auf die Ebene $t=0$, entsteht das
+Poincaré-Modell, vom Ursprung aus auf die Ebene $t=1$ das Klein-Modell. Für jeden
+Punkt wird berechnet, ob ihn die Schale oder eine gezeigte Modellebene verdeckt.
+Kurven, Strahlen und Achsen wechseln genau an dieser Stelle in den Stil
+\texttt{hyp back}; Flächen werden dort geteilt. Durch die Öffnung sieht man
+ungehindert auf die Innenseite, die mit \texttt{hyp surface inside} dunkler
+gefüllt ist.}
+\en{In the hyperboloid model the plane is the sheet $t^2-x^2-y^2=1$, $t>0$.
+Projecting it from $(0,0,-1)$ onto the plane $t=0$ gives the Poincaré model,
+projecting from the origin onto the plane $t=1$ the Klein model. For every point
+the package computes whether the sheet or a visible model plane hides it. Curves,
+rays and axes switch to the style \texttt{hyp back} exactly there; filled areas
+are split. Through the opening one sees the inner side, which is filled darker with
+\texttt{hyp surface inside}.}
+
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[hyperboloid, radius=1.7, height=2.4,
+    view={-60}{18}, klein plane, poincare plane, axes]
+  \geoPoint[poincare]{A}{0.5,-0.25}  \geoPoint[poincare]{B}{-0.25,-0.45}
+  \geoSegment[blue, thick]{A}{B}
+  \geoSegment[blue, on=klein]{A}{B}
+  \geoSegment[red, on=poincare]{A}{B}
+  \geoProjection{klein}{A,B}
+  \geoProjection[red]{poincare}{A,B}
+  \geoDot{A,B} \geoLabel{A}{$A$} \geoLabel{B}{$B$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\de{Mit \texttt{hidden=false} und deckender Fläche wirkt die Schale undurchsichtig;
+von unten ($h<0$) sieht man nur die Außenseite.}
+\en{With \texttt{hidden=false} and an opaque area the sheet looks solid; from below
+($h<0$) only the outer side is visible.}
+
+\begin{tkzexample}[]
+\newcommand\Ring{\geoPoint[polar]{O}{0,0}
+  \geoCircle[thick, red, fill=red!30]{O}{1.1}
+  \geoIdealPoint[angle]{U}{-60}\geoIdealPoint[angle]{V}{70}
+  \geoLine[thick, blue]{U}{V}}
+\begin{hyperbolicscene}[hyperboloid, radius=0.8, view={-60}{25}]
+  \Ring\end{hyperbolicscene}\quad
+\begin{hyperbolicscene}[hyperboloid, radius=0.8, view={-60}{25},
+    hidden=false, plane style={fill opacity=1}]
+  \Ring\end{hyperbolicscene}\quad
+\begin{hyperbolicscene}[hyperboloid, radius=0.8, view={-60}{-25}]
+  \Ring\end{hyperbolicscene}
+\end{tkzexample}
+
+\subsection{\de{Die Halbkugel}\en{The hemisphere}}
+\de{Die Halbkugel verbindet alle Modelle: Senkrecht nach unten projiziert ergibt
+sie die Klein-Scheibe, vom Südpol $(0,0,-1)$ aus die Poincaré-Scheibe und vom
+Randpunkt $(1,0,0)$ aus auf die Ebene $x=-1$ die Halbebene.}
+\en{The hemisphere connects all models: projected vertically it gives the Klein
+disk, from the south pole $(0,0,-1)$ the Poincaré disk, and from the boundary point
+$(1,0,0)$ onto the plane $x=-1$ the half-plane.}
+
+\begin{tkzexample}[]
+\newcommand\Dreieck{\geoTriangle[thick, blue, fill=blue!20]{A}{B}{C}}
+\begin{hyperbolicscene}[hemisphere, input=poincare, radius=1.7,
+    view={40}{18}, halfplane plane, halfplane size={2}{2.6},
+    klein plane, klein height=-0.7]
+  \geoPoint{A}{-0.5,-0.2}\geoPoint{B}{0.1,-0.3}\geoPoint{C}{-0.1,0.4}
+  \Dreieck
+  \geoDrawOn{halfplane}{\Dreieck} \geoDrawOn{klein}{\Dreieck}
+  \geoProjection[red]{halfplane}{A,B,C}
+  \geoProjection{klein}{A,B,C}
+  \geoDot{A,B,C}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoDrawOn}
+\begin{NewMacroBox}{geoDrawOn}{\marg{\de{Modell}\en{model}}\marg{\de{Code}\en{code}}}
+\de{Zeichnet alles im Code in die Modellebene \texttt{klein}, \texttt{poincare}
+oder \texttt{halfplane} (nur Halbkugel), wie die Option \texttt{on} bei jedem
+einzelnen Befehl. Ein Beispiel steht oben.}
+\en{Draws everything in the code in the model plane \texttt{klein},
+\texttt{poincare} or \texttt{halfplane} (hemisphere only), like the option
+\texttt{on} for every single command. An example is shown above.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{geoProjection}
+\begin{NewMacroBox}{geoProjection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Modell}\en{model}}\marg{A,B,\dots}}
+\de{Projektionsstrahlen der Punkte zu einer Modellebene (Stil \texttt{hyp projection}).}
+\en{Projection rays of the points to a model plane (style \texttt{hyp projection}).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[hemisphere, radius=1.8, poincare plane]
+  \geoPoint{A}{0.5,-0.4}\geoPoint{B}{-0.5,-0.6}
+  \geoSegment[blue, thick]{A}{B}\geoSegment[red, on=poincare]{A}{B}
+  \geoProjection[red]{poincare}{A,B} \geoDot{A,B}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoModelPlane}
+\begin{NewMacroBox}{geoModelPlane}{\oarg{\de{Optionen}\en{options}}\marg{\de{Modell}\en{model}}}
+\de{Zeigt eine Modellebene, wie die Szenenoptionen \texttt{klein plane} usw.}
+\en{Shows a model plane, like the scene options \texttt{klein plane} etc.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[hyperboloid, radius=1.3, height=2.2, view={-60}{15}]
+  \geoModelPlane[fill=yellow!20]{klein}
+  \geoModelPlane{poincare}
+  \geoPoint{A}{0.5,-0.3} \geoDot{A}\geoDot[on=klein]{A}\geoDot[on=poincare]{A}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoAxes}
+\begin{NewMacroBox}{geoAxes}{\oarg{\de{Optionen}\en{options}}}
+\de{Achsen: in der Scheibe zwei Durchmesser, in Halbebene und Streifen
+Skalenstriche, räumlich die drei Achsen.}
+\en{Axes: two diameters in the disk, ticks in half-plane and band, three axes in
+the spatial models.}
+\begin{hhgymTable}
+\OptHead
+\TOline{step}{1}{\de{Abstand der Striche}\en{distance of the ticks}}
+\TOline{cone}{---}{\de{Hyperboloid: Asymptotenkegel $t^2=x^2+y^2$}\en{hyperboloid: asymptotic cone $t^2=x^2+y^2$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[hyperboloid, radius=1.1, height=2.8, view={-55}{24},
+    poincare plane]
+  \geoAxes[cone]
+  \geoPoint{O}{0,0}
+  \geoCircle[red, fill=red!15]{O}{1.2}
+  \geoCircle[red, on=poincare]{O}{1.2}
+  \geoPoint[poincare]{A}{0.6,0} \geoPoint[poincare]{B}{-0.2,0.6}
+  \geoLine[blue, thick]{A}{B} \geoLine[blue, on=poincare]{A}{B}
+  \geoProjection[blue]{poincare}{A,B}
+  \geoDot{A,B}\geoLabel{A}{$A$}\geoLabel{B}{$B$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoCoordinates}
+\begin{NewMacroBox}{geoCoordinates}{\oarg{\de{Modell}\en{model}}\marg{n}\marg{P}}
+\de{Rechnet die Koordinaten von $P$ in ein Modell um (Vorgabe: Modell der Szene).}
+\en{Converts the coordinates of $P$ to a model (default: model of the scene).}
+\begin{hhgymTable}
+\ValHead
+\TAline{n-x, n-y}{---}{\de{Koordinaten im gewählten Modell}\en{coordinates in the chosen model}}
+\TAline{n-t, n-z}{---}{\de{dritte Koordinate auf Hyperboloid bzw.\ Halbkugel}\en{third coordinate on hyperboloid or hemisphere}}
+\TAline{n-r, n-phi}{---}{\de{Abstand vom Mittelpunkt und Winkel in Grad}\en{distance from the centre and angle in degrees}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\begin{hyperbolicscene}[radius=1.5]
+  \geoPoint{A}{0.3,0.4}
+  \geoCoordinates[klein]{k}{A}   \geoCoordinates[halfplane]{h}{A}
+  \geoCoordinates[hyperboloid]{q}{A}
+  \geoDot{A}\geoLabel{A}{$A$}
+\end{hyperbolicscene}
+Klein $(\geoValue{k-x}, \geoValue{k-y})$,
+$w=(\geoValue{h-x}, \geoValue{h-y})$,
+$(x,y,t)=(\geoValue{q-x}, \geoValue{q-y}, \geoValue{q-t})$,
+$r=\geoValue{k-r}$
+\end{tkzltxexample}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\begin{hyperbolicscene}[radius=1.5]
+  \geoPoint{A}{0.3,0.4}
+  \geoCoordinates[klein]{k}{A}   \geoCoordinates[halfplane]{h}{A}
+  \geoCoordinates[hyperboloid]{q}{A}
+  \geoDot{A}\geoLabel{A}{$A$}
+\end{hyperbolicscene}
+Klein $(\geoValue{k-x}, \geoValue{k-y})$,
+$w=(\geoValue{h-x}, \geoValue{h-y})$,
+$(x,y,t)=(\geoValue{q-x}, \geoValue{q-y}, \geoValue{q-t})$,
+$r=\geoValue{k-r}$
+\end{minipage}\end{center}
+
+%======================================================================
+\section{\de{Punkte}\en{Points}}
+\de{Zahlen dürfen Ausdrücke sein, z.\,B.\ \texttt{sqrt(2)/2} oder
+\texttt{tanh(1/2)}. Winkelfunktionen rechnen in Grad; außerdem gibt es
+\texttt{sinh}, \texttt{cosh}, \texttt{tanh}, ihre Umkehrungen \texttt{asinh},
+\texttt{acosh}, \texttt{atanh} sowie \texttt{exp}, \texttt{ln} und \texttt{inf}.}
+\en{Numbers may be expressions, e.\,g.\ \texttt{sqrt(2)/2} or
+\texttt{tanh(1/2)}. Trigonometric functions use degrees; \texttt{sinh},
+\texttt{cosh}, \texttt{tanh}, their inverses \texttt{asinh}, \texttt{acosh},
+\texttt{atanh} as well as \texttt{exp}, \texttt{ln} and \texttt{inf} are
+available.}
+
+\hhgymMacroSection{geoPoint}
+\begin{NewMacroBox}{geoPoint}{\oarg{\de{Optionen}\en{options}}\marg{P}\marg{x,\,y}}
+\de{Legt einen Punkt an.}\en{Defines a point.}
+\begin{hhgymTable}
+\OptHead
+\TOline{poincare, klein, halfplane, band}{\de{Szene}\en{scene}}{\de{Modell der Koordinaten}\en{model of the coordinates}}
+\TOline{hyperboloid, hemisphere}{---}{\de{$x$ und $y$ des Punktes auf der Schale}\en{$x$ and $y$ of the point on the surface}}
+\TOline{polar}{---}{\de{Abstand $x$ vom Mittelpunkt, Winkel $y$ in Grad}\en{distance $x$ from the centre, angle $y$ in degrees}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{0.5,0.2}                 % poincare
+  \geoPoint[klein]{B}{0.5,0.2}           % klein
+  \geoPoint[halfplane]{C}{-1,0.5}        % halfplane
+  \geoPoint[polar]{D}{1.5,120}           % r=1.5, 120°
+  \geoPoint[hyperboloid]{E}{0,-1}        % (x,y)
+  \geoDot{A,B,C,D,E}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}
+  \geoLabel{D}{$D$}\geoLabel{E}{$E$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoIdealPoint}
+\begin{NewMacroBox}{geoIdealPoint}{\oarg{\de{Optionen}\en{options}}\marg{P}\marg{\de{Wert}\en{value}}}
+\de{Legt einen Fernpunkt auf dem Rand an. Der Wert ist ein Winkel, in Halbebene
+und Streifen die Stelle $x$ auf dem Rand oder \texttt{inf}.}
+\en{Defines an ideal point on the boundary. The value is an angle; in half-plane and
+band it is the position $x$ on the boundary or \texttt{inf}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{---}{\de{Wert ist in jedem Modell ein Winkel}\en{the value is an angle in every model}}
+\TOline{halfplane, band}{---}{\de{Wert gilt in diesem Modell}\en{the value refers to this model}}
+\TOline{lower}{---}{\de{Streifen: unterer statt oberer Rand}\en{band: lower instead of upper boundary}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoIdealPoint{U}{20} \geoIdealPoint{V}{140} \geoIdealPoint{W}{260}
+  \geoTriangle[fill=orange!20]{U}{V}{W}
+  \geoPoint[polar]{P}{1,0} \geoDot{P} \geoLabel{P}{$P$}
+  \geoLabel{U}{$U$} \geoLabel{V}{$V$} \geoLabel{W}{$W$}
+  \geoArea{F}{U,V,W}
+\end{hyperbolicscene}
+\end{tkzexample}
+\de{Das ideale Dreieck hat die Winkelsumme $0$ und die Fläche $\pi$ (gemessen:}\en{The ideal triangle has angle sum $0$ and area $\pi$ (measured:} \geoValue{F}).
+
+\hhgymMacroSection{geoMidpoint}
+\begin{NewMacroBox}{geoMidpoint}{\marg{M}\marg{A}\marg{B}}
+\de{Mittelpunkt der Strecke $AB$.}\en{Midpoint of the segment $AB$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.75,-0.2} \geoPoint{B}{0.3,0.4}
+  \geoMidpoint{M}{A}{B}
+  \geoSegment{A}{B}
+  \geoDot{A,B}\geoDot[red]{M}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{M}{$M$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoPointOnArc}
+\begin{NewMacroBox}{geoPointOnArc}{\marg{X}\marg{A}\marg{B}\marg{t}}
+\de{Punkt beim Anteil $t$ der Strecke $AB$; auch \cs{geoPointOnSegment}. Ist $B$
+ein Fernpunkt, ist $t$ der Abstand von $A$.}
+\en{Point at the fraction $t$ of the segment $AB$; also \cs{geoPointOnSegment}. If
+$B$ is an ideal point, $t$ is the distance from $A$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.8,-0.1} \geoPoint{B}{0.6,0.3}
+  \geoSegment{A}{B}
+  \geoPointOnArc{X1}{A}{B}{0.25} \geoPointOnArc{X2}{A}{B}{0.5}
+  \geoPointOnArc{X3}{A}{B}{0.75}
+  \geoDot{A,B}\geoDot[red]{X1,X2,X3}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoPointAtDistance}
+\begin{NewMacroBox}{geoPointAtDistance}{\marg{X}\marg{A}\marg{B}\marg{d}}
+\de{Punkt auf dem Strahl von $A$ durch $B$ im Abstand $d$ von $A$.}
+\en{Point on the ray from $A$ through $B$ at distance $d$ from $A$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.3,-0.3} \geoPoint{B}{0.1,0.1}
+  \geoRay{A}{B}
+  \geoPointAtDistance{X1}{A}{B}{1} \geoPointAtDistance{X2}{A}{B}{2}
+  \geoPointAtDistance{X3}{A}{B}{3}
+  \geoDot{A,B}\geoDot[red]{X1,X2,X3}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}
+  \geoLabel{X1}{$1$}\geoLabel{X2}{$2$}\geoLabel{X3}{$3$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoDestination}
+\begin{NewMacroBox}{geoDestination}{\oarg{\de{Optionen}\en{options}}\marg{X}\marg{A}\marg{\de{Winkel}\en{angle}}\marg{d}}
+\de{Punkt im Abstand $d$ von $A$ in einer Richtung, gegen den Uhrzeigersinn ab der
+Waagerechten des Bildes. Klein, Hyperboloid und Halbkugel übernehmen die Richtung
+der Poincaré-Scheibe.}
+\en{Point at distance $d$ from $A$ in a direction, counterclockwise from the
+horizontal of the picture. Klein, hyperboloid and hemisphere use the direction of
+the Poincaré disk.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{---}{\de{Winkel ab der Richtung von $A$ zu diesem Punkt}\en{angle from the direction of $A$ to this point}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.2,-0.1} \geoPoint{B}{0.5,-0.5}
+  \geoDestination{D1}{A}{0}{1.2}  \geoDestination{D2}{A}{90}{1.2}
+  \geoDestination[from=B]{D3}{A}{60}{1.2}
+  \geoSegment{A}{D1}\geoSegment{A}{D2}\geoSegment[red]{A}{D3}
+  \geoSegment[dashed]{A}{B}\geoAngle[label=$60^\circ$]{B}{A}{D3}
+  \geoDot{A,B,D1,D2,D3}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{D1}{$D_1$}
+  \geoLabel{D2}{$D_2$}\geoLabel{D3}{$D_3$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoCopy}
+\begin{NewMacroBox}{geoCopy}{\marg{Q}\marg{P}}
+\de{Gibt dem Punkt $P$ den weiteren Namen $Q$.}\en{Gives the point $P$ the additional name $Q$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoTiling[depth=1, name=P, gray]{6}{4}
+  \geoCopy{A}{P1} \geoCopy{B}{P3}
+  \geoSegment[red, thick]{A}{B}
+  \geoDot{A,B}\geoLabel{A}{$A$}\geoLabel{B}{$B$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Konstruktionen}\en{Constructions}}
+\hhgymMacroSection{geoEnds}
+\begin{NewMacroBox}{geoEnds}{\marg{U}\marg{V}\marg{A}\marg{B}}
+\de{Die Fernpunkte der Geraden $AB$; $U$ liegt auf der Seite von $A$. Die Geraden
+durch $P$ und $U$ bzw.\ $V$ sind die Grenzparallelen zu $AB$ durch $P$.}
+\en{The ideal points of the line $AB$; $U$ lies on the side of $A$. The lines
+through $P$ and $U$ or $V$ are the limiting parallels to $AB$ through $P$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2.2]
+  \geoPoint{A}{-0.6,-0.35}  \geoPoint{B}{0.6,-0.25}  \geoPoint{P}{0,0.35}
+  \geoEnds{U}{V}{A}{B}
+  \geoLine[thick]{A}{B}
+  \geoLine[red]{P}{U}  \geoLine[red]{P}{V}
+  \geoFoot{F}{P}{A}{B}  \geoSegment[dashed]{P}{F}
+  \geoAngle[label=$\Pi$, radius=0.6]{F}{P}{V}
+  \geoRightAngle{A}{F}{P}
+  \geoDot{A,B,P,F}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{P}{$P$}\geoLabel{F}{$F$}
+  \geoLabel{U}{$U$}\geoLabel{V}{$V$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoIntersection}
+\begin{NewMacroBox}{geoIntersection}{\marg{X}\marg{Y}\marg{A}\marg{B}\marg{C}\marg{D}}
+\de{Schnittpunkt der Geraden $AB$ und $CD$, mit denselben Argumenten wie in
+\textsf{hhgym-sphere}. Dort ist $Y$ der Gegenpunkt von $X$; hier gibt es nur einen
+Schnittpunkt, und $Y$ ist derselbe Punkt wie $X$. $Y$ darf fehlen:
+\cs{geoIntersection}\marg{X}\marg{A}\marg{B}\marg{C}\marg{D}. Parallele Geraden
+schneiden sich in ihrem gemeinsamen Fernpunkt, bei überparallelen gibt es eine
+Warnung.}
+\en{Intersection of the lines $AB$ and $CD$, with the same arguments as in
+\textsf{hhgym-sphere}. There $Y$ is the antipode of $X$; here only one intersection
+exists, and $Y$ is the same point as $X$. $Y$ may be omitted:
+\cs{geoIntersection}\marg{X}\marg{A}\marg{B}\marg{C}\marg{D}. Parallel lines meet in
+their common ideal point, ultraparallel lines give a warning.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.7,-0.3} \geoPoint{B}{0.6,0.2}
+  \geoPoint{C}{-0.4,0.6}  \geoPoint{D}{0.3,-0.6}
+  \geoLine{A}{B} \geoLine{C}{D}
+  \geoIntersection{X}{Y}{A}{B}{C}{D}
+  \geoIdealPoint{U}{100} \geoLine[blue]{C}{U}
+  \geoDot{A,B,C,D}\geoDot[red]{X}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}\geoLabel{D}{$D$}
+  \geoLabel{X}{$X$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoCommonPerpendicular}
+\begin{NewMacroBox}{geoCommonPerpendicular}{\marg{F}\marg{G}\marg{A}\marg{B}\marg{C}\marg{D}}
+\de{Fußpunkte $F$ auf $AB$ und $G$ auf $CD$ des gemeinsamen Lotes zweier
+überparalleler Geraden; $FG$ ist ihr kürzester Abstand.}
+\en{Feet $F$ on $AB$ and $G$ on $CD$ of the common perpendicular of two ultraparallel
+lines; $FG$ is their shortest distance.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.6,-0.4}\geoPoint{B}{0.5,-0.5}
+  \geoPoint{C}{-0.5,0.5}\geoPoint{D}{0.6,0.3}
+  \geoLine{A}{B}\geoLine{C}{D}
+  \geoCommonPerpendicular{F}{G}{A}{B}{C}{D}
+  \geoSegment[red, thick]{F}{G}
+  \geoRightAngle{B}{F}{G}\geoRightAngle{F}{G}{D}
+  \geoDot{F,G}\geoLabel{F}{$F$}\geoLabel{G}{$G$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoCircleIntersection}
+\begin{NewMacroBox}{geoCircleIntersection}{\marg{X}\marg{Y}\marg{M1}\marg{r1}\marg{M2}\marg{r2}}
+\de{Schnittpunkte zweier Kreise.}\en{Intersections of two circles.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{M}{-0.3,0} \geoPoint{N}{0.3,0.1}
+  \geoCircle{M}{1} \geoCircle{N}{0.8}
+  \geoCircleIntersection{X}{Y}{M}{1}{N}{0.8}
+  \geoDot{M,N}\geoDot[red]{X,Y}
+  \geoLabel{M}{$M$}\geoLabel{N}{$N$}\geoLabel{X}{$X$}\geoLabel{Y}{$Y$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoLineCircleIntersection}
+\begin{NewMacroBox}{geoLineCircleIntersection}{\marg{X}\marg{Y}\marg{A}\marg{B}\marg{M}\marg{r}}
+\de{Schnittpunkte der Geraden $AB$ mit dem Kreis um $M$ mit Radius $r$.}
+\en{Intersections of the line $AB$ with the circle about $M$ of radius $r$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{M}{0,0.2} \geoPoint{A}{-0.6,-0.2} \geoPoint{B}{0.6,0}
+  \geoCircle{M}{0.9} \geoLine{A}{B}
+  \geoLineCircleIntersection{X}{Y}{A}{B}{M}{0.9}
+  \geoDot{M,A,B}\geoDot[red]{X,Y}
+  \geoLabel{M}{$M$}\geoLabel{A}{$A$}\geoLabel{B}{$B$}
+  \geoLabel{X}{$X$}\geoLabel{Y}{$Y$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoPole}
+\begin{NewMacroBox}{geoPole}{\marg{K}\marg{A}\marg{B}}
+\de{Pol der Geraden $AB$, wie in \textsf{hhgym-sphere}. Er liegt außerhalb der
+Ebene: im Klein-Modell als Schnittpunkt der Tangenten in den Fernpunkten, in der
+Poincaré-Scheibe als Mittelpunkt des Kreises, der die Gerade trägt, in der
+Halbebene als Mittelpunkt des Halbkreises. Alle Geraden durch den Pol stehen im
+Klein-Modell senkrecht auf $AB$. $K$ dient \cs{geoFoot} und \cs{geoPolarCircle} als
+Argument und darf markiert und beschriftet werden.}
+\en{Pole of the line $AB$, as in \textsf{hhgym-sphere}. It lies outside the plane: in
+the Klein model it is the intersection of the tangents at the ideal points, in the
+Poincaré disk the centre of the circle carrying the line, in the half-plane the
+centre of the semicircle. In the Klein model all lines through the pole are
+perpendicular to $AB$. $K$ is used as argument of \cs{geoFoot} and
+\cs{geoPolarCircle} and may be marked and labelled.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{geoPolarCircle}
+\begin{NewMacroBox}{geoPolarCircle}{\oarg{\de{Optionen}\en{options}}\marg{K}}
+\de{Zeichnet die Gerade mit dem Pol $K$.}\en{Draws the line with pole $K$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[klein, radius=1.7]
+  \geoPoint{A}{-0.7,-0.5}\geoPoint{B}{0.5,-0.7}\geoPoint{P}{0.1,0.3}
+  \geoPole{K}{A}{B} \geoPolarCircle[thick]{K}
+  \geoEnds{U}{V}{A}{B} \geoFoot{F}{P}{K}
+  \geoSegment[red]{P}{F}
+  \geoTikz{\draw[gray, dashed] (geo-U)--(geo-K)--(geo-V) (geo-F)--(geo-K);}
+  \geoDot{P,F,K}\geoLabel{P}{$P$}\geoLabel{F}{$F$}\geoLabel{K}{$K$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoFoot}
+\begin{NewMacroBox}{geoFoot}{\marg{F}\marg{P}\marg{K}}
+\de{Lotfußpunkt von $P$ auf der Geraden mit dem Pol $K$, wie in
+\textsf{hhgym-sphere}. Kürzer geht es mit zwei Punkten der Geraden:
+\cs{geoFoot}\marg{F}\marg{P}\marg{A}\marg{B}.}
+\en{Foot of the perpendicular from $P$ to the line with pole $K$, as in
+\textsf{hhgym-sphere}. Two points of the line are shorter:
+\cs{geoFoot}\marg{F}\marg{P}\marg{A}\marg{B}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[halfplane, x range={-3}{3}, y max=3]
+  \geoPoint{A}{-2,0.5} \geoPoint{B}{2,0.5} \geoPoint{P}{0.8,2.2}
+  \geoLine{A}{B}
+  \geoFoot{F}{P}{A}{B} \geoSegment[red]{P}{F} \geoRightAngle{B}{F}{P}
+  \geoDot{A,B,P,F}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{P}{$P$}\geoLabel{F}{$F$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoPerpendicular}
+\begin{NewMacroBox}{geoPerpendicular}{\marg{U}\marg{V}\marg{P}\marg{A}\marg{B}}
+\de{Fernpunkte des Lotes durch $P$ auf $AB$ (auch wenn $P$ auf $AB$ liegt).}
+\en{Ideal points of the perpendicular through $P$ to $AB$ (also if $P$ lies on $AB$).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.6,-0.4} \geoPoint{B}{0.6,-0.2}
+  \geoPoint{P}{0.1,0.5} \geoPoint{Q}{-0.2,-0.35}
+  \geoLine{A}{B}
+  \geoPerpendicular{U}{V}{P}{A}{B} \geoLine[red]{U}{V}
+  \geoPerpendicular{S}{T}{Q}{A}{B} \geoLine[blue]{S}{T}
+  \geoDot{A,B,P,Q}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{P}{$P$}\geoLabel{Q}{$Q$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoBisector}
+\begin{NewMacroBox}{geoBisector}{\marg{U}\marg{V}\marg{A}\marg{B}}
+\de{Fernpunkte der Mittelsenkrechten von $AB$.}\en{Ideal points of the perpendicular bisector of $AB$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[klein, radius=2]
+  \geoPoint{A}{-0.6,-0.3} \geoPoint{B}{0.5,0.2}
+  \geoSegment[thick]{A}{B}
+  \geoBisector{U}{V}{A}{B} \geoLine[red]{U}{V}
+  \geoMidpoint{M}{A}{B}
+  \geoDot{A,B,M}\geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{M}{$M$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoAngleBisector}
+\begin{NewMacroBox}{geoAngleBisector}{\marg{U}\marg{V}\marg{A}\marg{B}\marg{C}}
+\de{Fernpunkte der Halbierenden des Winkels $\angle ABC$; $V$ liegt im Winkelfeld.}
+\en{Ideal points of the bisector of $\angle ABC$; $V$ lies inside the angle.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{0.6,-0.3} \geoPoint{B}{-0.5,-0.2} \geoPoint{C}{0.2,0.6}
+  \geoRay{B}{A} \geoRay{B}{C}
+  \geoAngleBisector{U}{V}{A}{B}{C} \geoRay[red]{B}{V}
+  \geoAngle[radius=0.6]{A}{B}{V} \geoAngle[radius=0.7]{V}{B}{C}
+  \geoDot{A,B,C}\geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoCircumcenter}
+\begin{NewMacroBox}{geoCircumcenter}{\marg{M}\marg{A}\marg{B}\marg{C}}
+\de{Umkreismittelpunkt. Er fehlt, wenn $A$, $B$, $C$ auf einem Horozyklus oder einer
+Abstandslinie liegen (Warnung). Ebenso \cs{geoIncenter} (Inkreismittelpunkt),
+\cs{geoCentroid} (Schwerpunkt) und \cs{geoOrthocenter} (Höhenschnittpunkt, existiert
+nicht immer).}
+\en{Circumcentre. It does not exist if $A$, $B$, $C$ lie on a horocycle or an
+equidistant curve (warning). Likewise \cs{geoIncenter}, \cs{geoCentroid} and
+\cs{geoOrthocenter} (does not always exist).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.6,-0.4} \geoPoint{B}{0.55,-0.35} \geoPoint{C}{0.25,0.3}
+  \geoTriangle[thick]{A}{B}{C}
+  \geoOrthocenter{H}{A}{B}{C}
+  \geoFoot{Fa}{A}{B}{C}\geoFoot{Fb}{B}{C}{A}\geoFoot{Fc}{C}{A}{B}
+  \geoSegment[red]{A}{Fa}\geoSegment[red]{B}{Fb}\geoSegment[red]{C}{Fc}
+  \geoDot{A,B,C}\geoDot[red]{H}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}\geoLabel{H}{$H$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2.6]
+  \geoPoint{A}{-0.55,-0.35} \geoPoint{B}{0.6,-0.3} \geoPoint{C}{-0.05,0.6}
+  \geoTriangle[thick]{A}{B}{C}
+  \geoBisector{U1}{V1}{A}{B} \geoBisector{U2}{V2}{B}{C}
+  \geoBisector{U3}{V3}{C}{A}
+  \geoLine[red!60]{U1}{V1} \geoLine[red!60]{U2}{V2} \geoLine[red!60]{U3}{V3}
+  \geoCircumcenter{M}{A}{B}{C} \geoCircleThrough[red]{M}{A}
+  \geoIncenter{I}{A}{B}{C} \geoFoot{F}{I}{A}{B}
+  \geoCircleThrough[blue]{I}{F}
+  \geoCentroid{S}{A}{B}{C}
+  \geoDot{A,B,C}\geoDot[red]{M}\geoDot[blue]{I}\geoDot[green!50!black]{S}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}
+  \geoLabel{M}{$M$}\geoLabel{I}{$I$}\geoLabel{S}{$S$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoReflect}
+\begin{NewMacroBox}{geoReflect}{\marg{X}\marg{P}\marg{A}\marg{B}}
+\de{Spiegelbild von $P$ an der Geraden $AB$ (im Poincaré-Modell eine Inversion).}
+\en{Mirror image of $P$ in the line $AB$ (an inversion in the Poincaré model).}
+\end{NewMacroBox}
+
+\hhgymMacroSection{geoPointReflect}
+\begin{NewMacroBox}{geoPointReflect}{\marg{X}\marg{P}\marg{M}}
+\de{Punktspiegelung an $M$.}\en{Point reflection in $M$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.6,-0.3} \geoPoint{B}{-0.2,-0.5} \geoPoint{C}{-0.35,0.05}
+  \geoPoint{M}{0.05,0}
+  \geoTriangle[fill=blue!15]{A}{B}{C}
+  \geoPointReflect{A'}{A}{M} \geoPointReflect{B'}{B}{M}
+  \geoPointReflect{C'}{C}{M}
+  \geoTriangle[fill=red!15]{A'}{B'}{C'}
+  \geoSegment[dashed]{A}{A'} \geoSegment[dashed]{B}{B'}
+  \geoSegment[dashed]{C}{C'}
+  \geoDot{M}\geoLabel{M}{$M$}
+  \geoLabel{A}{$A$}\geoLabel{A'}{$A'$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoRotate}
+\begin{NewMacroBox}{geoRotate}{\marg{X}\marg{P}\marg{M}\marg{\de{Winkel}\en{angle}}}
+\de{Drehung von $P$ um $M$ (Grad, gegen den Uhrzeigersinn).}
+\en{Rotation of $P$ about $M$ (degrees, counterclockwise).}
+\end{NewMacroBox}
+
+\hhgymMacroSection{geoTranslate}
+\begin{NewMacroBox}{geoTranslate}{\marg{X}\marg{P}\marg{A}\marg{B}\marg{d}}
+\de{Verschiebung von $P$ längs der Geraden $AB$ um $d$ in Richtung von $A$ nach $B$.
+Punkte neben der Achse wandern auf Abstandslinien. Das Beispiel zeigt auch
+\cs{geoReflect} und \cs{geoRotate}. Mehr bietet die Bibliothek \texttt{isometries}.}
+\en{Translation of $P$ along the line $AB$ by $d$ in the direction from $A$ to $B$.
+Points off the axis move on equidistant curves. The example also shows
+\cs{geoReflect} and \cs{geoRotate}. The library \texttt{isometries} offers more.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[halfplane, x range={-3}{3}, y max=3.4]
+  \geoPoint{A}{-1,1}  \geoPoint{B}{1,1}  \geoPoint{P}{0,2.2}
+  \geoLine[thick]{A}{B}
+  \geoTranslate{P1}{P}{A}{B}{0.8}  \geoTranslate{P2}{P}{A}{B}{-0.8}
+  \geoReflect{Q}{P}{A}{B}  \geoRotate{R}{P}{A}{90}
+  \geoSegment[blue,->]{P}{P1} \geoSegment[blue,->]{P}{P2}
+  \geoSegment[dashed]{P}{Q}  \geoCircleArc[short, red, ->]{A}{P}{R}
+  \geoDot{A,B,P,P1,P2,Q,R}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{P}{$P$}\geoLabel{Q}{$Q$}
+  \geoLabel{R}{$R$}\geoLabel{P1}{$P_1$}\geoLabel{P2}{$P_2$}
+  \geoAxes
+\end{hyperbolicscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Zeichnen}\en{Drawing}}
+\de{Alle Zeichenbefehle nehmen Ti\emph{k}Z-Optionen und die folgenden gemeinsamen
+Optionen.}
+\en{All drawing commands accept Ti\emph{k}Z options and the following common
+options.}
+\begin{hhgymTable}
+\OptHead
+\def\ActivBoxName{geoSegment}\DrawOpts
+\end{hhgymTable}
+
+\hhgymMacroSection{geoLine}
+\begin{NewMacroBox}{geoLine}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}}
+\de{Die ganze Gerade durch $A$ und $B$ (Punkte oder Fernpunkte).}
+\en{The whole line through $A$ and $B$ (points or ideal points).}
+\begin{hhgymTable}
+\OptHead
+\TOline{label}{---}{\de{Beschriftung in der Mitte von $AB$}\en{label in the middle of $AB$}}
+\TOline{label style}{---}{\de{Ti\emph{k}Z-Optionen der Beschriftung}\en{Ti\emph{k}Z options of the label}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.3,-0.2} \geoPoint{B}{0.3,0.1}
+  \geoIdealPoint{U}{100}
+  \geoLine[thick, label=$g$]{A}{B}
+  \geoLine[blue]{A}{U}
+  \geoDot{A,B}\geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{U}{$U$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoSegment}
+\begin{NewMacroBox}{geoSegment}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}}
+\de{Strecke $AB$; auch \cs{geoArc} wie in \textsf{hhgym-sphere}. Optionen wie bei \cs{geoLine}.}
+\en{Segment $AB$; also \cs{geoArc} as in \textsf{hhgym-sphere}. Options as for \cs{geoLine}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[halfplane, x range={-2.5}{2.5}, y max=2.5]
+  \geoPoint{A}{-1.5,0.6} \geoPoint{B}{1.2,1} \geoPoint{C}{-1.5,2}
+  \geoSegment[thick, label=$c$]{A}{B}
+  \geoSegment[blue, ->]{A}{C}
+  \geoDot{A,B,C}\geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoRay}
+\begin{NewMacroBox}{geoRay}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}}
+\de{Strahl von $A$ durch $B$ bis zum Rand.}\en{Ray from $A$ through $B$ to the boundary.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.2,-0.2}
+  \geoPoint[polar]{B1}{0.8,0}\geoPoint[polar]{B2}{0.8,90}
+  \geoPoint[polar]{B3}{0.8,200}
+  \geoRay[->]{A}{B1}\geoRay[->]{A}{B2}\geoRay[->]{A}{B3}
+  \geoDot{A}\geoLabel{A}{$A$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoPolygon}
+\begin{NewMacroBox}{geoPolygon}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C,\dots}}
+\de{Vieleck, auch mit Fernpunkten als Ecken.
+\cs{geoTriangle}\marg{A}\marg{B}\marg{C} ist die Kurzform für Dreiecke,
+\cs{geoPolyline} zeichnet einen offenen Streckenzug.}
+\en{Polygon, also with ideal points as vertices.
+\cs{geoTriangle}\marg{A}\marg{B}\marg{C} is the short form for triangles,
+\cs{geoPolyline} draws an open chain of segments.}
+\begin{hhgymTable}
+\OptHead
+\TOline{fill}{---}{\de{Füllfarbe}\en{fill colour}}
+\TOline{no line}{---}{\de{nur füllen}\en{fill only}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint[polar]{A}{1.6,90}  \geoPoint[polar]{B}{1.6,162}
+  \geoPoint[polar]{C}{1.6,234} \geoPoint[polar]{D}{1.6,306}
+  \geoPoint[polar]{E}{1.6,18}
+  \geoPolygon[thick, fill=green!15]{A,B,C,D,E}
+  \geoPolyline[red, thick]{A,C,E,B,D}
+  \geoArea{F}{A,B,C,D,E}
+  \geoTikz{\node at (0,-2.4) {$F=\geoValue{F}$};}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoCurve}
+\begin{NewMacroBox}{geoCurve}{\oarg{\de{Optionen}\en{options}}\marg{(x,y) (A) \dots}}
+\de{Glatte Kurve durch Punkte, die als Koordinaten im Eingabemodell oder als Namen in
+Klammern stehen. Sie verträgt sich mit allen Isometrien und ist deshalb die
+Grundlage für Motive in Parkettierungen.}
+\en{Smooth curve through points given as coordinates in the input model or as names in
+parentheses. It is compatible with all isometries and hence the basis for motifs in
+tilings.}
+\begin{hhgymTable}
+\OptHead
+\TOline{closed}{---}{\de{geschlossene Kurve}\en{closed curve}}
+\TOline{fill}{---}{\de{Füllfarbe (mit \texttt{closed})}\en{fill colour (with \texttt{closed})}}
+\TOline{straight}{---}{\de{Strecken statt glatter Bögen}\en{segments instead of smooth arcs}}
+\TOline{no line}{---}{\de{nur füllen}\en{fill only}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\newcommand\Blatt{\geoPoint{A}{0,-0.6}
+  \geoCurve[closed, fill=green!40, thick]{(A) (0.35,-0.1) (0.2,0.5) (0,0.7)
+    (-0.25,0.4) (-0.3,-0.1)}
+  \geoCurve[straight]{(A) (0.05,0) (0,0.7)}}
+\hyperbolicset{input=poincare}
+\begin{hyperbolicscene}[radius=1.6]\Blatt\end{hyperbolicscene}
+\begin{hyperbolicscene}[klein, radius=1.6]\Blatt\end{hyperbolicscene}
+\begin{hyperbolicscene}[halfplane, x range={-2}{2}, y max=2.4]
+  \Blatt\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoAngle}
+\begin{NewMacroBox}{geoAngle}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}\marg{C}}
+\de{Winkelbogen bei $B$ zwischen den Strahlen nach $A$ und $C$. \cs{geoRightAngle}
+zeichnet das Zeichen für den rechten Winkel.}
+\en{Angle mark at $B$ between the rays to $A$ and $C$. \cs{geoRightAngle} draws the
+mark of a right angle.}
+\begin{hhgymTable}
+\OptHead
+\TOline{label}{---}{\de{Beschriftung im Winkelfeld}\en{label inside the angle}}
+\TOline{label style}{hyp angle label}{\de{Ti\emph{k}Z-Optionen der Beschriftung}\en{Ti\emph{k}Z options of the label}}
+\TOline{radius}{0.5}{\de{ungefährer Radius im Bild in cm}\en{approximate radius in the picture in cm}}
+\TOline{hyperbolic radius}{---}{\de{Radius als hyperbolische Länge}\en{radius as hyperbolic length}}
+\TOline{fill}{---}{\de{Winkelfeld füllen}\en{fill the angle}}
+\TOline{right}{---}{\de{Zeichen für den rechten Winkel}\en{mark of a right angle}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.5,-0.3} \geoPoint{B}{0.6,-0.2} \geoPoint{C}{0,0.5}
+  \geoTriangle{A}{B}{C}
+  \geoAngle[label=$\alpha$, fill=red!20]{B}{A}{C}
+  \geoAngle[label=$\beta$, radius=0.8, blue]{C}{B}{A}
+  \geoAngle[label=$\gamma$, hyperbolic radius=0.25, fill=green!20]{A}{C}{B}
+  \geoFoot{F}{C}{A}{B} \geoSegment[dashed]{C}{F} \geoRightAngle{B}{F}{C}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoDot}
+\begin{NewMacroBox}{geoDot}{\oarg{\de{Optionen}\en{options}}\marg{A,B,\dots}}
+\de{Markiert Punkte (Stil \texttt{hyp dot}).}\en{Marks points (style \texttt{hyp dot}).}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoTiling[depth=1, name=P, gray]{5}{4}
+  \geoDot{P1,P2}
+  \geoDot[fill=red, minimum size=5pt]{P3,P4}
+  \geoDot[draw, fill=white]{P5,P0}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoLabel}
+\begin{NewMacroBox}{geoLabel}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{Text}}
+\de{Beschriftet einen Punkt. Ohne \texttt{pos} sucht das Paket die Stelle, an der am
+wenigsten Linien, Punkte und Beschriftungen liegen.
+\cs{geoArcLabel}\marg{A}\marg{B}\marg{Text} beschriftet die Mitte von $AB$.}
+\en{Labels a point. Without \texttt{pos} the package looks for the place with the
+fewest lines, dots and labels. \cs{geoArcLabel}\marg{A}\marg{B}\marg{Text} labels the
+middle of $AB$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{pos}{---}{\de{\texttt{above}, \texttt{below left}, \dots, ein Winkel oder \texttt{center}}\en{\texttt{above}, \texttt{below left}, \dots, an angle or \texttt{center}}}
+\TOline{prefer}{---}{\de{bevorzugte Richtung in Grad}\en{preferred direction in degrees}}
+\TOline{distance}{2.3pt}{\de{Abstand vom Punkt}\en{distance from the point}}
+\TOline{\meta{TikZ}}{hyp label}{\de{Ti\emph{k}Z-Optionen des Knotens}\en{Ti\emph{k}Z options of the node}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.5,-0.3} \geoPoint{B}{0.6,-0.2} \geoPoint{C}{0,0.5}
+  \geoTriangle{A}{B}{C} \geoDot{A,B,C}
+  \geoLabel{A}{$A$}
+  \geoLabel[pos=above, red]{B}{$B$ (above)}
+  \geoLabel[prefer=0, font=\large]{C}{$C$}
+  \geoArcLabel[blue]{A}{B}{$c$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoCoordinate}
+\begin{NewMacroBox}{geoCoordinate}{\oarg{on=\dots}\marg{\de{Name}\en{name}}\marg{A}}
+\de{Ti\emph{k}Z-Koordinate \texttt{(geo-Name)} für den Punkt $A$, räumlich auch in
+einer Modellebene.}
+\en{Ti\emph{k}Z coordinate \texttt{(geo-name)} for the point $A$, in spatial models
+also in a model plane.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{hyperbolicscene}[radius=1.8]
+  \geoPoint{A}{0.4,0.3} \geoDot{A} \geoCoordinate{P}{A}
+\end{hyperbolicscene}
+\draw[->, red] (geo-P) -- ++(2.5,0.5) node[right] {$A$};
+\draw[->, blue] (geo-O) -- (geo-A);
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{geoTikz}
+\begin{NewMacroBox}{geoTikz}{\oarg{layer=\dots}\marg{Code}}
+\de{Beliebiger Ti\emph{k}Z-Code; die Koordinaten \texttt{(geo-P)} sind darin schon bekannt.}
+\en{Arbitrary Ti\emph{k}Z code; the coordinates \texttt{(geo-P)} are already known.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.5,-0.2} \geoPoint{B}{0.5,0.3}
+  \geoSegment{A}{B} \geoDistance{d}{A}{B}
+  \geoTikz{\draw[orange, thick] (geo-A) -- (geo-B);
+    \node[below=3mm] at (geo-B) {$d=\geoValue{d}$};}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Kreise, Horozyklen und Abstandslinien}\en{Circles, horocycles and equidistant curves}}
+\de{In der hyperbolischen Ebene gibt es drei Arten von „Kreisen“: Kreise (fester
+Abstand von einem Mittelpunkt), Horozyklen (Kreise um einen Fernpunkt) und
+Abstandslinien (fester Abstand von einer Geraden). In der Poincaré-Scheibe und der
+Halbebene sind alle drei euklidische Kreise oder Kreisbögen.}
+\en{The hyperbolic plane has three kinds of ``circles'': circles (constant distance
+from a centre), horocycles (circles about an ideal point) and equidistant curves or
+hypercycles (constant distance from a line). In the Poincaré disk and the half-plane
+all three are Euclidean circles or arcs.}
+
+\hhgymMacroSection{geoCircle}
+\begin{NewMacroBox}{geoCircle}{\oarg{\de{Optionen}\en{options}}\marg{M}\marg{r}}
+\de{Kreis um $M$ mit hyperbolischem Radius $r$; \texttt{fill} füllt ihn.
+\cs{geoCircleThrough}\marg{M}\marg{P} zeichnet den Kreis um $M$ durch $P$.}
+\en{Circle about $M$ with hyperbolic radius $r$; \texttt{fill} fills it.
+\cs{geoCircleThrough}\marg{M}\marg{P} draws the circle about $M$ through $P$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{M}{0,0} \geoPoint{N}{0.55,0.2} \geoPoint{P}{0.75,0.2}
+  \geoCircle{M}{0.5} \geoCircle{M}{1} \geoCircle{M}{1.5}
+  \geoCircle[red, fill=red!10]{N}{0.6}
+  \geoCircleThrough[blue]{N}{P}
+  \geoDot{M,N,P}\geoLabel{M}{$M$}\geoLabel{N}{$N$}\geoLabel{P}{$P$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoCircleArc}
+\begin{NewMacroBox}{geoCircleArc}{\oarg{\de{Optionen}\en{options}}\marg{M}\marg{A}\marg{B}}
+\de{Kreisbogen um $M$ von $A$ bis zur Richtung von $B$, gegen den Uhrzeigersinn.}
+\en{Arc about $M$ from $A$ to the direction of $B$, counterclockwise.}
+\begin{hhgymTable}
+\OptHead
+\TOline{cw}{---}{\de{im Uhrzeigersinn}\en{clockwise}}
+\TOline{short}{---}{\de{der kürzere der beiden Bögen}\en{the shorter of the two arcs}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{M}{0,-0.1} \geoPoint{A}{0.5,-0.1} \geoPoint{B}{-0.1,0.4}
+  \geoCircleArc[red, thick, ->]{M}{A}{B}
+  \geoCircleArc[blue, cw, ->]{M}{A}{B}
+  \geoSegment[dashed]{M}{A}\geoSegment[dashed]{M}{B}
+  \geoDot{M,A,B}\geoLabel{M}{$M$}\geoLabel{A}{$A$}\geoLabel{B}{$B$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoHorocycle}
+\begin{NewMacroBox}{geoHorocycle}{\oarg{\de{Optionen}\en{options}}\marg{U}\marg{P}}
+\de{Horozyklus um den Fernpunkt $U$ durch $P$; \texttt{fill} füllt ihn.}
+\en{Horocycle about the ideal point $U$ through $P$; \texttt{fill} fills it.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[halfplane, x range={-3}{3}, y max=3]
+  \geoIdealPoint{U}{inf} \geoIdealPoint{V}{1}
+  \geoPoint{P}{1,1.5} \geoPoint{Q}{1,0.6}
+  \geoHorocycle[red]{U}{P}
+  \geoHorocycle[blue, fill=blue!10]{V}{P}
+  \geoHorocycle[blue]{V}{Q}
+  \geoDot{P,Q}\geoLabel{P}{$P$}\geoLabel{Q}{$Q$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoHypercycle}
+\begin{NewMacroBox}{geoHypercycle}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}\marg{d}}
+\de{Abstandslinie zur Geraden $AB$; $d>0$ liegt links von $A\to B$.}
+\en{Equidistant curve of the line $AB$; $d>0$ lies to the left of $A\to B$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2.4]
+  \geoPoint{A}{-0.5,-0.1} \geoPoint{B}{0.5,-0.1}
+  \geoLine[thick]{A}{B}
+  \geoHypercycle[blue]{A}{B}{0.6} \geoHypercycle[blue]{A}{B}{-0.6}
+  \geoIdealPoint{U}{90} \geoPoint{P}{0,0.25}
+  \geoHorocycle[red, fill=red!10]{U}{P}
+  \geoPoint{M}{-0.25,-0.55} \geoCircle[green!50!black, fill=green!10]{M}{0.5}
+  \geoDot{A,B,P,M}
+  \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{P}{$P$}\geoLabel{U}{$U$}
+  \geoLabel{M}{$M$}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoGrid}
+\begin{NewMacroBox}{geoGrid}{\oarg{\de{Optionen}\en{options}}}
+\de{Netz zur Orientierung (Stil \texttt{hyp grid}).}\en{Grid for orientation (style \texttt{hyp grid}).}
+\begin{hhgymTable}
+\OptHead
+\TOline{(\de{ohne}\en{none})}{---}{\de{Kreise um \texttt{center} und Geraden durch ihn}\en{circles about \texttt{center} and lines through it}}
+\TOline{lines}{---}{\de{Lote zu einer Geraden und ihre Abstandslinien}\en{perpendiculars of a line and its equidistant curves}}
+\TOline{horocycles}{---}{\de{Halbebene: Horozyklen um $\infty$ und senkrechte Geraden}\en{half-plane: horocycles about $\infty$ and vertical lines}}
+\TOline{strip}{---}{\de{Streifen: Lote zur Mittellinie und Abstandslinien}\en{band: perpendiculars of the centre line and equidistant curves}}
+\TOline{step}{0.5}{\de{hyperbolischer Abstand der Linien}\en{hyperbolic distance of the lines}}
+\TOline{angle step}{15}{\de{Winkel zwischen den Geraden}\en{angle between the lines}}
+\TOline{horocycle step}{1}{\de{Abstand der senkrechten Geraden}\en{distance of the vertical lines}}
+\TOline{max}{3}{\de{größter Abstand vom Mittelpunkt}\en{largest distance from the centre}}
+\TOline{center}{\de{Mitte}\en{centre}}{\de{Mittelpunkt des Netzes}\en{centre of the grid}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=1.9]
+  \geoGrid[step=0.5]
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[klein, radius=1.9]
+  \geoGrid[lines, step=0.5]
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[halfplane, x range={-2}{2}, y max=3]
+  \geoGrid[horocycles, step=0.5, horocycle step=0.5]
+\end{hyperbolicscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Regelmäßige Parkettierungen}\en{Regular tilings}}
+\hhgymMacroSection{geoTiling}
+\begin{NewMacroBox}{geoTiling}{\oarg{\de{Optionen}\en{options}}\marg{p}\marg{q}}
+\de{Parkettierung $\{p,q\}$ aus regelmäßigen $p$-Ecken, von denen $q$ an jeder Ecke
+zusammenstoßen; hyperbolisch für $\frac1p+\frac1q<\frac12$. Jedes Vieleck zerfällt in
+$2p$ Dreiecke aus Mitte, Ecke und Seitenmitte, abwechselnd Motiv A und Motiv B.}
+\en{Tiling $\{p,q\}$ by regular $p$-gons, $q$ at each vertex; hyperbolic for
+$\frac1p+\frac1q<\frac12$. Each polygon splits into $2p$ triangles formed by centre,
+vertex and edge midpoint, alternately motif A and motif B.}
+\begin{hhgymTable}
+\OptHead
+\TOline{depth}{4}{\de{Zahl der Schritte, oder \texttt{auto}: bis die Kacheln kleiner als \texttt{resolution} sind}\en{number of steps, or \texttt{auto}: until tiles are smaller than \texttt{resolution}}}
+\TOline{resolution}{0.1}{\de{kleinste Kachelgröße im Bild in cm (\texttt{depth=auto})}\en{smallest tile size in the picture in cm (\texttt{depth=auto})}}
+\TOline{type}{reflect}{\de{\texttt{reflect}: Spiegelung an den Seiten; \texttt{midpoint}: Punktspiegelung an den Seitenmitten}\en{\texttt{reflect}: reflection in the sides; \texttt{midpoint}: point reflection in the edge midpoints}}
+\TOline{polygons}{true}{\de{Ränder zeichnen}\en{draw the outlines}}
+\TOline{base, base style}{true}{\de{Grundvieleck hervorheben}\en{highlight the base polygon}}
+\TOline{fills}{---}{\de{Liste von Füllfarben}\en{list of fill colours}}
+\TOline{color by}{level}{\de{\texttt{level}: nach Ring; \texttt{parity}: nach Zahl der Spiegelungen; \texttt{neighbour}: Nachbarn verschieden (genügend Farben nötig)}\en{\texttt{level}: by ring; \texttt{parity}: by number of reflections; \texttt{neighbour}: neighbours differ (needs enough colours)}}
+\TOline{motif A, motif B, motifs}{false}{\de{diese Dreiecke füllen}\en{fill these triangles}}
+\TOline{motif A style}{red!70!black}{\de{Aussehen; ebenso \texttt{motif B style}}\en{appearance; likewise \texttt{motif B style}}}
+\TOline{motif}{---}{\de{eigenes Motiv: \cs{geo}-Befehle, siehe Abschnitt~\ref{sec:motif}}\en{custom motif: \cs{geo} commands, see section~\ref{sec:motif}}}
+\TOline{rotate}{0}{\de{Drehung in Grad}\en{rotation in degrees}}
+\TOline{min size}{0}{\de{Kacheln nahe am Rand der Scheibe weglassen}\en{omit tiles near the boundary of the disk}}
+\TOline{max tiles}{20000}{\de{Höchstzahl}\en{maximal number}}
+\TOline{name}{---}{\de{Ecken als \meta{name}\texttt{1}, \dots, Mitte \meta{name}\texttt{0}}\en{vertices \meta{name}\texttt{1}, \dots, centre \meta{name}\texttt{0}}}
+\TOline{on}{---}{\de{in eine Modellebene zeichnen}\en{draw in a model plane}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoTiling[depth=4, fills={orange!45,yellow!30}]{7}{3}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[radius=2]
+  \geoTiling[depth=4, motifs, polygons=false, base=false]{6}{4}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[radius=2]
+  \geoTiling[depth=5, type=midpoint, motif A style={fill=teal!60}, blue]{5}{4}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\de{Mit \texttt{depth=auto} füllt die Parkettierung in jedem Modell den ganzen
+sichtbaren Bereich:}
+\en{With \texttt{depth=auto} the tiling fills the visible area in every model:}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[klein, radius=1.6]
+  \geoTiling[depth=auto, fills={cyan!30,white}, color by=parity]{4}{5}
+\end{hyperbolicscene}
+\begin{hyperbolicscene}[halfplane, x range={-2.2}{2.2}, y max=2.6]
+  \geoTiling[depth=auto, fills={cyan!30,white}, color by=parity]{4}{5}
+\end{hyperbolicscene}
+
+\begin{hyperbolicscene}[hyperboloid, radius=1, view={-60}{30}, height=3.2]
+  \geoTiling[depth=auto, fills={cyan!30,white}, color by=parity]{4}{5}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2.2]
+  \geoTiling[depth=3, gray, name=P, base=false]{8}{3}
+  \geoPolygon[thick, blue, fill=blue!10]{P1,P3,P5,P7}
+  \geoAngle[label=$\alpha$]{P7}{P1}{P3}
+  \geoMeasureAngle{w}{P7}{P1}{P3}
+\end{hyperbolicscene}
+\end{tkzexample}
+\de{Der Innenwinkel des Vierecks beträgt}\en{The angle of the quadrilateral is} $\geoValue{w}^\circ$.
+
+%======================================================================
+\section{\de{Animation}\en{Animation}}
+\hhgymMacroSection{hypAnimate}
+\begin{NewMacroBox}{hypAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\textbackslash t}\marg{\de{Bild}\en{picture}}}
+\de{Setzt eine Bildfolge, in der das Makro \cs{t} von \texttt{from} bis \texttt{to}
+läuft: als Animation (Paket \textsf{animate}, Anzeige z.\,B.\ in Adobe Reader) oder
+als Filmstreifen zum Drucken.}
+\en{Typesets a sequence of pictures in which the macro \cs{t} runs from \texttt{from} to
+\texttt{to}: as an animation (package \textsf{animate}, shown e.\,g.\ in Adobe Reader)
+or as a film strip for printing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{t}}\en{range of \cs{t}}}
+\TOline{frames}{12}{\de{Zahl der Bilder}\en{number of frames}}
+\TOline{cyclic}{false}{\de{letztes Bild weglassen (Umlauf)}\en{omit the last frame (full turn)}}
+\TOline{mode}{animate}{\de{\texttt{animate} oder \texttt{filmstrip}}\en{\texttt{animate} or \texttt{filmstrip}}}
+\TOline{fps, options}{8}{\de{Bilder je Sekunde, Optionen für \textsf{animate}}\en{frames per second, options for \textsf{animate}}}
+\TOline{columns, sep, label}{4, 1em}{\de{Filmstreifen: Spalten, Abstand, Text (\texttt{\#1}: Wert)}\en{film strip: columns, gap, text (\texttt{\#1}: value)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\hypAnimate[mode=filmstrip, frames=4, label={$t=\pgfmathprintnumber{#1}$}]{\t}{%
+  \begin{hyperbolicscene}[radius=1.4]
+    \geoPoint{A}{-0.6,-0.3}\geoPoint{B}{0.6,-0.1}
+    \geoIsometry{g}{translation={A}{B}{2.4}}\geoFixed[gray]{g}
+    \geoPoint{C}{-0.6,0.1}\geoPoint{D}{-0.4,-0.2}
+    \geoTransform[power=\t]{g}{\geoTriangle[fill=orange!50]{A}{D}{C}}
+  \end{hyperbolicscene}}
+\end{tkzltxexample}
+{\hypAnimate[mode=filmstrip, frames=4, label={$t=\pgfmathprintnumber{#1}$}]{\t}{%
+  \begin{hyperbolicscene}[radius=1.4]
+    \geoPoint{A}{-0.6,-0.3}\geoPoint{B}{0.6,-0.1}
+    \geoIsometry{g}{translation={A}{B}{2.4}}\geoFixed[gray]{g}
+    \geoPoint{C}{-0.6,0.1}\geoPoint{D}{-0.4,-0.2}
+    \geoTransform[power=\t]{g}{\geoTriangle[fill=orange!50]{A}{D}{C}}
+  \end{hyperbolicscene}}}
+
+\de{Dieselbe Technik als Animation, hier mit dem Defekt eines wachsenden Dreiecks:}
+\en{The same technique as an animation, here with the defect of a growing triangle:}
+\begin{tkzltxexample}[]
+\hypAnimate[from=0.3, to=3, frames=12, fps=4]{\t}{%
+  \begin{tikzpicture}
+    \useasboundingbox (-2.6,-3.6) rectangle (2.6,2.6);
+    \hypAngleSum[size=\t]
+  \end{tikzpicture}}
+\end{tkzltxexample}
+\begin{center}
+\hypAnimate[from=0.3, to=3, frames=12, fps=4]{\t}{%
+  \begin{tikzpicture}
+    \useasboundingbox (-2.6,-3.6) rectangle (2.6,2.6);
+    \hypAngleSum[size=\t]
+  \end{tikzpicture}}
+\end{center}
+
+%======================================================================
+\section{\de{Messen}\en{Measuring}}
+\hhgymMacroSection{geoDistance}
+\begin{NewMacroBox}{geoDistance}{\marg{n}\marg{A}\marg{B}}
+\de{Abstand von $A$ und $B$ ($\infty$ bei Fernpunkten), abrufbar mit \cs{geoValue}\marg{n}.}
+\en{Distance of $A$ and $B$ ($\infty$ for ideal points), available as \cs{geoValue}\marg{n}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.5,-0.2} \geoPoint{B}{0.5,-0.2} \geoPoint{C}{0.9,-0.2}
+  \geoSegment{A}{C}
+  \geoDistance{ab}{A}{B} \geoDistance{bc}{B}{C}
+  \geoDot{A,B,C}\geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}
+  \geoTikz{\node[align=left] at (0,1)
+    {$AB=\geoValue{ab}$\\ $BC=\geoValue{bc}$};}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoMeasureAngle}
+\begin{NewMacroBox}{geoMeasureAngle}{\marg{n}\marg{A}\marg{B}\marg{C}}
+\de{Winkel bei $B$ in Grad.}\en{Angle at $B$ in degrees.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.5,-0.3} \geoPoint{B}{0.6,-0.2} \geoPoint{C}{0,0.5}
+  \geoTriangle{A}{B}{C}
+  \geoMeasureAngle{a}{B}{A}{C}
+  \geoAngle[label=$\geoValue{a}^\circ$, radius=0.7]{B}{A}{C}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoArea}
+\begin{NewMacroBox}{geoArea}{\marg{n}\marg{A,B,C,\dots}}
+\de{Flächeninhalt $F=(n-2)\pi-\sum\alpha_i$ eines Vielecks; \texttt{n-defect} ist der
+Defekt in Grad.}
+\en{Area $F=(n-2)\pi-\sum\alpha_i$ of a polygon; \texttt{n-defect} is the defect in
+degrees.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoIdealPoint{U}{90} \geoIdealPoint{V}{210} \geoIdealPoint{W}{330}
+  \geoPoint{A}{-0.3,-0.2} \geoPoint{B}{0.3,-0.2} \geoPoint{C}{0,0.3}
+  \geoTriangle[fill=orange!20]{U}{V}{W}
+  \geoTriangle[fill=blue!25]{A}{B}{C}
+  \geoArea{F1}{U,V,W} \geoArea{F2}{A,B,C}
+  \geoTikz{\node[align=left] at (0,-2.5)
+    {$F_1=\geoValue{F1}$, $F_2=\geoValue{F2}
+     =\geoValue{F2-defect}^\circ$};}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoTriangleData}
+\begin{NewMacroBox}{geoTriangleData}{\marg{n}\marg{A}\marg{B}\marg{C}}
+\de{Alle Größen eines Dreiecks.}\en{All data of a triangle.}
+\begin{hhgymTable}
+\ValHead
+\TAline{n-a, n-b, n-c}{\de{Länge}\en{length}}{\de{Seiten gegenüber $A$, $B$, $C$}\en{sides opposite $A$, $B$, $C$}}
+\TAline{n-alpha, n-beta, n-gamma}{\de{Grad}\en{degrees}}{\de{Winkel}\en{angles}}
+\TAline{n-defect}{\de{Grad}\en{degrees}}{$180^\circ-\alpha-\beta-\gamma$}
+\TAline{n-area}{\de{Fläche}\en{area}}{\de{Defekt im Bogenmaß}\en{defect in radians}}
+\TAline{n-perimeter}{\de{Länge}\en{length}}{\de{Umfang}\en{perimeter}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2]
+  \geoPoint{A}{-0.5,-0.3} \geoPoint{B}{0.6,-0.2} \geoPoint{C}{0,0.5}
+  \geoTriangle{A}{B}{C}
+  \geoTriangleData{t}{A}{B}{C}
+  \geoArcLabel{B}{C}{$\geoValue{t-a}$}\geoArcLabel{C}{A}{$\geoValue{t-b}$}
+  \geoArcLabel{A}{B}{$\geoValue{t-c}$}
+  \geoTikz{\node[font=\footnotesize] at (0,-2.4)
+    {$\alpha=\geoValue{t-alpha}^\circ$, $\beta=\geoValue{t-beta}^\circ$,
+     $\gamma=\geoValue{t-gamma}^\circ$, $F=\geoValue{t-area}$};}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{geoValue}
+\begin{NewMacroBox}{geoValue}{\marg{n}}
+\de{Gerundeter Messwert, auch außerhalb der Szene. \cs{geoRawValue}\marg{n} liefert den
+genauen Wert für Rechnungen.}
+\en{Rounded value, also outside the scene. \cs{geoRawValue}\marg{n} gives the exact value
+for computations.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{hyperbolicscene}[radius=2, digits=4]
+  \geoPoint{A}{0,0} \geoPoint{B}{0.5,0}
+  \geoSegment{A}{B} \geoDistance{d}{A}{B}
+  \geoTikz{\pgfmathsetmacro\dd{2*\geoRawValue{d}}
+    \node at (0,-2.4) {$d=\geoValue{d}$, $2d=\dd$};}
+\end{hyperbolicscene}
+\end{tkzexample}
+
+\hhgymMacroSection{hypSolveTriangle}
+\begin{NewMacroBox}{hypSolveTriangle}{\oarg{digits=\dots}\marg{n}\marg{\de{Angaben}\en{data}}}
+\de{Löst ein Dreieck aus drei der Größen \texttt{a}, \texttt{b}, \texttt{c},
+\texttt{alpha}, \texttt{beta}, \texttt{gamma}; in der Szene auch
+\cs{geoSolveTriangle}. Anders als in der euklidischen Ebene legen auch drei Winkel das
+Dreieck fest. Ergebnisse: \texttt{n-a}, \dots, \texttt{n-gamma}, \texttt{n-defect},
+\texttt{n-area}, Zahl der Lösungen \texttt{n-solutions}; eine zweite Lösung heißt
+\meta{n}\texttt{2}.}
+\en{Solves a triangle from three of the quantities \texttt{a}, \texttt{b}, \texttt{c},
+\texttt{alpha}, \texttt{beta}, \texttt{gamma}; inside a scene also
+\cs{geoSolveTriangle}. Unlike in the Euclidean plane, three angles determine the
+triangle. Results: \texttt{n-a}, \dots, \texttt{n-gamma}, \texttt{n-defect},
+\texttt{n-area}, number of solutions \texttt{n-solutions}; a second solution is called
+\meta{n}\texttt{2}.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\hypSolveTriangle{w}{alpha=30, beta=40, gamma=50}
+$a=\geoValue{w-a}$, $b=\geoValue{w-b}$, $c=\geoValue{w-c}$, $F=\geoValue{w-area}$
+
+\hypSolveTriangle{s}{a=1, b=1.5, alpha=30}
+\geoValue{s-solutions}: $c_1=\geoValue{s-c}$, $c_2=\geoValue{s2-c}$
+\end{tkzltxexample}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\hypSolveTriangle{w}{alpha=30, beta=40, gamma=50}
+$a=\geoValue{w-a}$, $b=\geoValue{w-b}$, $c=\geoValue{w-c}$, $F=\geoValue{w-area}$
+
+\hypSolveTriangle{s}{a=1, b=1.5, alpha=30}
+\geoValue{s-solutions}: $c_1=\geoValue{s-c}$, $c_2=\geoValue{s2-c}$
+\end{minipage}\end{center}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das
+ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil,
+\texttt{.append style} ergänzt ihn. Die Probe zeigt den Stil an einem einfachen
+Stück; ein Strich steht dort, wo ein Stil allein nichts zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the
+whole document or until the end of the group: \texttt{.style} replaces a style,
+\texttt{.append style} adds to it. The sample shows the style on a simple piece; a
+dash marks styles that draw nothing on their own.}
+\begin{hhgymStyles}
+\hhgymStyle{line}{hyp line}{line width=0.6pt}{\de{Geraden, Strecken und Kurven}\en{lines, segments and curves}}
+\hhgymStyle{line}{hyp boundary}{line width=0.8pt}{\de{Rand des Modells}\en{boundary of the model}}
+\hhgymStyle{none}{hyp plane}{fill=white}{\de{Fläche des Modells}\en{area of the model}}
+\hhgymStyle{area}{hyp surface}{fill=gray!20, fill opacity=0.5}{\de{Hyperboloid und Halbkugel}\en{hyperboloid and hemisphere}}
+\hhgymStyle{area}{hyp surface inside}{fill=gray!45}{\de{Innenseite der räumlichen Fläche}\en{inside of the surface in space}}
+\hhgymStyle{line}{hyp solution}{red!80!black}{\de{Lösungen}\en{solutions}}
+\hhgymStyle{area}{hyp model plane}{draw=gray, fill=gray!10, fill opacity=0.6}{\de{Ebene des ebenen Modells im Raum}\en{plane of the flat model in space}}
+\hhgymStyle{line}{hyp back}{dashed, opacity=0.5, hhgym hidden}{\de{verdeckte Linien}\en{hidden lines}}
+\hhgymStyle{none}{hyp back fill}{opacity=0.35}{\de{verdeckte Füllungen}\en{hidden fills}}
+\hhgymStyle{none}{hyp back label}{opacity=0.55}{\de{verdeckte Beschriftungen}\en{hidden labels}}
+\hhgymStyle{none}{hyp back dot}{opacity=0.5}{\de{verdeckte Punkte}\en{hidden dots}}
+\hhgymStyle{line}{hyp grid}{gray!60, line width=0.3pt}{\de{Gitternetz}\en{grid}}
+\hhgymStyle{dot}{hyp dot}{circle, fill=black, inner sep=0pt, minimum size=3.2pt}{\de{Punkte}\en{dots}}
+\hhgymStyle{dot}{hyp small dot}{circle, fill, inner sep=0pt, minimum size=2pt}{\de{kleine Punkte}\en{small dots}}
+\hhgymStyle{text}{hyp label}{font=\textbackslash hyp@labelfont, inner sep=1pt}{\de{Beschriftungen}\en{labels}}
+\hhgymStyle{line}{hyp angle}{line width=0.5pt}{\de{Winkelbögen}\en{angle arcs}}
+\hhgymStyle{text}{hyp angle label}{font=\textbackslash footnotesize}{\de{Beschriftung der Winkel}\en{angle labels}}
+\hhgymStyle{line}{hyp projection}{gray, line width=0.4pt, densely dotted}{\de{Projektionslinien}\en{projection lines}}
+\hhgymStyle{line}{hyp axis}{-\textgreater{}, gray, line width=0.4pt}{\de{Achsen des räumlichen Modells}\en{axes of the model in space}}
+\hhgymStyle{text}{hyp axis label}{font=\textbackslash footnotesize, text=gray, anchor=north west, inner sep=1pt}{\de{Beschriftung der Achsen}\en{labels of the axes}}
+\hhgymStyle{line}{hyp cone}{gray!50, dashed, line width=0.3pt}{\de{Asymptotenkegel}\en{asymptotic cone}}
+\hhgymStyle{line}{hyp tick}{line width=0.4pt}{\de{Teilstriche}\en{ticks}}
+\hhgymStyle{text}{hyp tick label}{font=\textbackslash scriptsize, inner sep=1pt}{\de{Zahlen an den Teilstrichen}\en{numbers at the ticks}}
+\hhgymStyle{line}{hyp tiling}{line width=0.3pt}{\de{Kanten der Parkettierung}\en{edges of the tiling}}
+\hhgymStyle{line}{hyp tiling base}{line width=1pt}{\de{Ausgangsvieleck der Parkettierung}\en{base polygon of the tiling}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{hyp tiling/.append style={draw=red, very thick},
+  hyp label/.append style={text=blue, font=\bfseries},
+  hyp dot/.append style={fill=orange}}
+\begin{hyperbolicscene}[radius=2]
+  \geoTiling[depth=1, name=P, gray]{6}{4}
+  \geoCopy{A}{P1} \geoCopy{B}{P3}
+  \geoSegment[red, thick]{A}{B}
+  \geoDot{A,B}\geoLabel{A}{$A$}\geoLabel{B}{$B$}
+\end{hyperbolicscene}}
+\end{tkzexample}

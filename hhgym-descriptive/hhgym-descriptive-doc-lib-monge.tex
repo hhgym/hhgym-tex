@@ -1,0 +1,232 @@
+% hhgym-descriptive, Bibliothek / library monge
+\hhgymLibrarySection{monge}{\de{Konstruktionen im Mehrtafelbild}\en{constructions in multiview drawings}}\label{sec:monge}
+
+\de{Die Spuren und Schatten beziehen sich auf die Bildtafeln $\pi_1$ (Grundriss) und $\pi_2$ (Aufriss). Ihre Lage legen die Szenenschlüssel \texttt{pi1} (Höhe $z$) und \texttt{pi2} ($y$-Wert) fest. Mit \texttt{pi1=0, pi2=0} liegt die Rissachse genau dort, wo sich die Tafeln schneiden; Punkte vor der Aufrisstafel haben dann negatives $y$.}
+\en{Traces and shadows refer to the projection planes $\pi_1$ (top view) and $\pi_2$ (front view). The scene keys \texttt{pi1} (height $z$) and \texttt{pi2} ($y$ value) set their position. With \texttt{pi1=0, pi2=0} the folding line lies exactly where the planes meet; points in front of the vertical plane then have negative $y$.}
+
+\hhgymMacroSection{dgTracePoints}
+\begin{NewMacroBox}{dgTracePoints}{\oarg{\de{Optionen}\en{options}}\marg{A,B}}
+\de{Spurpunkte einer Geraden: Durchstoßpunkte mit Grundriss- und Aufrisstafel.}
+\en{Trace points of a line: the points where it meets the horizontal and the vertical plane.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A,B}{A,B}{\de{zwei Punkte der Geraden}\en{two points of the line}}
+\midrule
+\OptHead
+\TOline{names}{\{H,V\}}{\de{Namen für ersten und zweiten Spurpunkt (\texttt{-} lässt einen weg)}\en{names of the horizontal and vertical trace (\texttt{-} skips one)}}
+\TOline{extend}{true}{\de{Gerade bis zu den Spurpunkten verlängern}\en{extend the line to the trace points}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,2.4} \dgPoint{B}{2,-2,1} \dgLine[label=g]{A,B}
+  \dgTracePoints{A,B} \dgProjector{A,B,H,V}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgTraceLines}
+\begin{NewMacroBox}{dgTraceLines}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C}}
+\de{Spurgeraden einer Ebene mit ihrem Schnittpunkt auf der Rissachse.}
+\en{Trace lines of a plane with their common point on the folding line.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A,B,C}{A,B,C}{\de{drei Punkte der Ebene}\en{three points of the plane}}
+\midrule
+\OptHead
+\TOline{names}{\{e\_1,e\_2\}}{\de{Namen; ein dritter benennt den Achsenpunkt}\en{names; a third one names the point on the folding line}}
+\TOline{margin}{0.5}{\de{Überstand über die Zeichnung}\en{extension beyond the drawing}}
+\TOline{reach}{3}{\de{wie weit der Achsenpunkt höchstens entfernt sein darf (Vielfaches der Bildbreite)}\en{how far away the point on the folding line may be (multiple of the picture width)}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,1} \dgPoint{B}{2,-2.4,0.6} \dgPoint{C}{1.5,-0.5,2}
+  \dgPolygon{A,B,C} \dgTraceLines{A,B,C}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgCoverLine}
+\begin{NewMacroBox}{dgCoverLine}{\oarg{\de{Optionen}\en{options}}\marg{P,Q}\marg{A,B,C}}
+\de{Schnittpunkt Gerade--Ebene mit dem Deckgeradenverfahren. Die Deckgerade $s$ der Ebene fällt in einem Riss mit der Geraden zusammen; im anderen schneidet sie die Gerade im gesuchten Punkt. Die drei Teile (Deckgerade, Schnittpunkt, Sichtbarkeit) belegen drei aufeinanderfolgende Schritte (\cs{dgStep}).}
+\en{Intersection of line and plane by the coincident-line method. The line $s$ of the plane coincides with the given line in one view; in the other view it meets it in the wanted point. The three parts (line $s$, intersection, visibility) occupy three consecutive steps (\cs{dgStep}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{P,Q}{P,Q}{\de{Punkte der Geraden}\en{points of the line}}
+\TAline{A,B,C}{A,B,C}{\de{Dreieck der Ebene}\en{triangle of the plane}}
+\midrule
+\OptHead
+\TOline{view}{front}{\de{Riss, in dem sich die Geraden decken (\texttt{front} oder \texttt{top})}\en{view in which the lines coincide (\texttt{front} or \texttt{top})}}
+\TOline{names}{\{1,2,S\}}{\de{Hilfspunkte und Schnittpunkt}\en{auxiliary points and intersection}}
+\TOline{label}{s}{\de{Name der Deckgeraden}\en{name of the coincident line}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,1} \dgPoint{B}{3,-2.4,0.6} \dgPoint{C}{1.5,-0.5,2.4}
+  \dgPolygon{A,B,C}
+  \dgPoint{P}{0,-2,2.2} \dgPoint{Q}{3,-0.6,0.9}
+  \dgLine[label=g, label at=0.05]{P,Q}
+  \dgCoverLine{P,Q}{A,B,C}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgRotate}
+\begin{NewMacroBox}{dgRotate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Dreht Punkte um eine Achse, wahlweise bis die Strecke parallel zu einer Bildtafel liegt. Der Drehwinkel steht danach in \cs{dgValue}\texttt{\{rotation angle\}\{\}}.}
+\en{Rotates points about an axis, optionally until the segment is parallel to a projection plane. Afterwards \cs{dgValue}\texttt{\{rotation angle\}\{\}} holds the angle.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B}{\de{Punkte, als Streckenzug verbunden}\en{points, connected as a path}}
+\midrule
+\OptHead
+\TOline{axis}{z}{\de{Richtung der Achse: \texttt{x}, \texttt{y}, \texttt{z}}\en{direction of the axis: \texttt{x}, \texttt{y}, \texttt{z}}}
+\TOline{at}{\de{1. Punkt}\en{1st point}}{\de{Punkt auf der Achse}\en{point on the axis}}
+\TOline{angle}{---}{\de{fester Winkel in Grad}\en{fixed angle in degrees}}
+\TOline{to}{frontal}{\de{sonst: drehen bis \texttt{frontal} (parallel zu $\pi_2$) oder \texttt{horizontal}}\en{otherwise: rotate until \texttt{frontal} (parallel to $\pi_2$) or \texttt{horizontal}}}
+\TOline{names}{\{A0,B0\}}{\de{Namen der gedrehten Punkte}\en{names of the rotated points}}
+\TOline{arcs, draw}{true}{\de{Drehbögen, gedrehte Strecke zeichnen}\en{draw arcs, rotated segment}}
+\TOline{label}{---}{\de{Name der gedrehten Strecke}\en{name of the rotated segment}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,0.5} \dgPoint{B}{2,-2.4,2} \dgLine{A,B}
+  \dgRotate[at=A, to=frontal, label=\ell]{A,B}
+  \dgProjector{B0,A,B}
+\end{dgscene}\quad $\varphi=\dgValue[precision=1]{rotation angle}{}$°
+\end{tkzexample}
+
+\hhgymMacroSection{dgRabatment}
+\begin{NewMacroBox}{dgRabatment}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Klappt eine Ebene um eine Höhen- oder Frontlinie parallel zur Bildtafel; das Vieleck erscheint in wahrer Größe.}
+\en{Folds a plane about a horizontal or frontal line parallel to the projection plane; the polygon appears in true size.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B,C}{\de{Ecken eines ebenen Vielecks}\en{vertices of a plane polygon}}
+\midrule
+\OptHead
+\TOline{hinge}{horizontal}{\de{Drehachse: Höhenlinie, \texttt{frontal} (Frontlinie) oder zwei Punkte \texttt{\{A,B\}}}\en{hinge: horizontal line, \texttt{frontal} line or two points \texttt{\{A,B\}}}}
+\TOline{through}{\de{1. Punkt}\en{1st point}}{\de{Punkt auf der Achse}\en{point on the hinge}}
+\TOline{side}{1}{\de{\texttt{-1}: auf die andere Seite klappen}\en{\texttt{-1}: fold to the other side}}
+\TOline{view}{top}{\de{Riss bei Achse aus zwei Punkten (\texttt{front} oder \texttt{top})}\en{view for a hinge through two points (\texttt{front} or \texttt{top})}}
+\TOline{names}{\{A0,\dots\}}{\de{Namen der umgeklappten Punkte}\en{names of the folded points}}
+\TOline{arcs, label}{true, h/f}{\de{Bögen bzw. Lote, Name der Achse}\en{arcs or perpendiculars, name of the hinge}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1.5,1} \dgPoint{B}{3,-2.4,0.6} \dgPoint{C}{1.5,-0.5,2.4}
+  \dgPolygon{A,B,C} \dgRabatment{A,B,C}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgTrueLength}
+\begin{NewMacroBox}{dgTrueLength}{\oarg{\de{Optionen}\en{options}}\marg{A,B}}
+\de{Wahre Länge einer Strecke mit dem Differenzdreieck oder durch Drehen; der Wert steht in \cs{dgValue}\texttt{\{true length\}\{\}}.}
+\en{True length of a segment by the difference triangle or by rotation; the value is in \cs{dgValue}\texttt{\{true length\}\{\}}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A,B}{A,B}{\de{Endpunkte}\en{end points}}
+\midrule
+\OptHead
+\TOline{method}{triangle}{\de{\texttt{triangle} oder \texttt{rotation}}\en{\texttt{triangle} or \texttt{rotation}}}
+\TOline{view}{top}{\de{Riss, an den das Dreieck gelegt wird}\en{view to which the triangle is attached}}
+\TOline{side}{1}{\de{\texttt{-1}: andere Seite}\en{\texttt{-1}: other side}}
+\TOline{label}{\cs{ell}}{\de{Name der wahren Länge}\en{name of the true length}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,0.5} \dgPoint{B}{2,-2.4,2} \dgLine{A,B}
+  \dgTrueLength{A,B}
+\end{dgscene}\quad $\ell=\dgValue{true length}{}$
+\end{tkzexample}
+
+\hhgymMacroSection{dgShadowLine}
+\begin{NewMacroBox}{dgShadowLine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Schlagschatten einer Strecke oder eines Streckenzugs auf Boden, Wand und alle Körper, mit Knicken an den Kanten. Braucht die Szenenoption \texttt{shadows}.}
+\en{Cast shadow of a segment or path on ground, wall and all solids, with breaks at the edges. Needs the scene option \texttt{shadows}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B}{\de{zwei oder mehr Punkte}\en{two or more points}}
+\midrule
+\OptHead
+\TOline{cycle}{false}{\de{Streckenzug schließen}\en{close the path}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[shadows, light={1,0.6,-1}, scale=0.9]
+  \dgSolid[a=2, b=2, c=1, fill=cyan!20]{cuboid}
+  \dgSolid[a=1, b=1, c=2, at={2.5,1,0}, fill=yellow!40]{cuboid}
+  \dgPoint{A}{-1,0.4,0} \dgPoint{B}{-1,0.4,3} \dgLine{A,B}
+  \dgShadowLine{A,B}
+\end{dgscene}
+\end{tkzexample}
+
+\hhgymMacroSection{dgShadowConstruction}
+\begin{NewMacroBox}{dgShadowConstruction}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Konstruiert die Schatten von Punkten in Grund- und Aufriss: Risse des Lichtstrahls, Spurpunkt, Ordnungslinie. Das Licht ist das der Szene (Vorgabe hier \texttt{\{1,1,-1\}}, also 45° in beiden Rissen).}
+\en{Constructs the shadows of points in top and front view: images of the light ray, trace point, projector. The light is that of the scene (default here \texttt{\{1,1,-1\}}, i.\,e. 45° in both views).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B}{\de{benannte Punkte}\en{named points}}
+\midrule
+\OptHead
+\TOline{names}{---}{\de{Namen der Schattenpunkte}\en{names of the shadow points}}
+\TOline{auxiliary}{false}{\de{auch den Hilfsschatten auf der anderen Tafel (Knickpunkt)}\en{also the auxiliary shadow on the other plane (break point)}}
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1.5,1} \dgPoint{B}{1,-0.6,2.6} \dgLine{A,B}
+  \dgShadowConstruction[auxiliary]{A,B}
+\end{dgscene}
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg trace}, \texttt{dg trace point}, \texttt{dg extension} & \de{Spuren, Verlängerung}\en{traces, extension}\\
+\texttt{dg cover line}, \texttt{dg cover point} & \de{Deckgerade}\en{coincident line}\\
+\texttt{dg rotated line}, \texttt{dg rotated point}, \texttt{dg rotation arc}, \texttt{dg hinge} & \de{Drehung und Umklappung}\en{rotation and rabatment}\\
+\texttt{dg shadow line}, \texttt{dg light image} & \de{Schatten einer Strecke, Risse des Lichtstrahls}\en{shadow of a segment, images of the light ray}\\
+\bottomrule\end{tabularx}\end{center}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{dg extension}{line width=0.4pt}{\de{Verlängerungen}\en{extensions}}
+\hhgymStyle{line}{dg trace}{line width=0.7pt, blue!60!black}{\de{Spurgeraden}\en{traces}}
+\hhgymStyle{fdot}{dg trace point}{fill=blue!60!black}{\de{Spurpunkte}\en{trace points}}
+\hhgymStyle{fdot}{dg cover point}{fill=white, draw=black, line width=0.4pt}{\de{Deckpunkte}\en{coincident points}}
+\hhgymStyle{line}{dg cover line}{line width=0.5pt, green!45!black}{\de{Deckgeraden}\en{coincident lines}}
+\hhgymStyle{line}{dg rotation arc}{line width=0.3pt, black!60}{\de{Drehbögen}\en{rotation arcs}}
+\hhgymStyle{fdot}{dg rotated point}{fill=red!70!black}{\de{gedrehte Punkte}\en{rotated points}}
+\hhgymStyle{line}{dg rotated line}{line width=0.8pt, red!70!black}{\de{gedrehte Strecken}\en{rotated segments}}
+\hhgymStyle{line}{dg hinge}{line width=0.5pt, dash pattern=on 6pt off 2pt on 1pt off 2pt}{\de{Drehachse}\en{hinge line}}
+\hhgymStyle{line}{dg shadow line}{line width=0.9pt, black!70}{\de{Schatten von Strecken}\en{shadows of segments}}
+\hhgymStyle{line}{dg light image}{line width=0.35pt, orange!80!black}{\de{Risse der Lichtstrahlen}\en{views of the light rays}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{dg extension/.append style={draw=red, very thick},
+  dg trace point/.append style={fill=orange}}
+\begin{dgscene}[projection=multiview, views={front,top}, pi1=0, pi2=0]
+  \dgPoint{A}{0,-1,2.4} \dgPoint{B}{2,-2,1} \dgLine[label=g]{A,B}
+  \dgTracePoints{A,B} \dgProjector{A,B,H,V}
+\end{dgscene}}
+\end{tkzexample}

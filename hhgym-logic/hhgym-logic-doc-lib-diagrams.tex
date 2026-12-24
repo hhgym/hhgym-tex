@@ -1,0 +1,90 @@
+% hhgym-logic, Bibliothek / library diagrams
+\hhgymLibrarySection{diagrams}{\de{Bäume und Entscheidungsdiagramme}\en{trees and decision diagrams}}\label{sec:diagrams}
+\begin{NewMacroBox}{logicSyntaxTree}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Zeichnet den Aufbau eines Ausdrucks als Baum. Die zuletzt ausgeführte Verknüpfung steht
+oben. \texttt{subterms} schreibt ganze Teilausdrücke in den Baum. \texttt{signals} rechnet mit
+einer Belegung: Neben jedem Knoten steht sein Wert, und Kanten mit dem Wert 1 sind orange.
+\texttt{blank} zeichnet leere Kreise.}
+\en{Draws the structure of an expression as a tree. The connective that is evaluated last is at
+the top. \texttt{subterms} writes whole subexpressions into the tree. \texttt{signals} computes
+with an assignment: the value is written next to each node, and edges with the value 1 are
+orange. \texttt{blank} draws empty circles.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicSyntaxTree{(A \lor B) \to \neg C}
+\quad
+\logicSyntaxTree[signals={A=1, B=0, C=1}]{(A \lor B) \to \neg C}
+\quad
+\logicSyntaxTree[subterms]{(A \lor B) \to \neg C}
+\end{tkzexample}
+
+\begin{NewMacroBox}{logicDecisionTree}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Fragt die Variablen der Reihe nach ab, höchstens fünf. Gestrichelt geht es bei 0 weiter,
+durchgezogen bei 1. \texttt{\textbackslash logicDecisionDiagram} fasst gleiche Teile zusammen und
+lässt überflüssige Fragen weg. So entsteht das reduzierte geordnete Entscheidungsdiagramm
+(ROBDD), hier für bis zu zehn Variablen.}
+\en{Asks for the variables one after the other, at most five. The dashed edge is taken for 0, the
+solid one for 1. \texttt{\textbackslash logicDecisionDiagram} merges equal parts and omits
+unnecessary questions. This gives the reduced ordered decision diagram (ROBDD), here for up to ten
+variables.}
+\begin{hhgymTable}
+\OptHead
+\TOline{variables}{---}{\de{Reihenfolge der Fragen}\en{order of the questions}}
+\TOline{order}{---}{\de{\texttt{auto}: Reihenfolge mit den wenigsten Knoten (Diagramm, bis sechs Variablen)}\en{\texttt{auto}: order with the fewest nodes (diagram, up to six variables)}}
+\TOline{signals}{---}{\de{Belegung \texttt{\{A=1, B=0\}}; hebt den Weg hervor}\en{assignment \texttt{\{A=1, B=0\}}; highlights the path}}
+\TOline{labels}{true}{\de{0 und 1 an den Kanten}\en{0 and 1 at the edges}}
+\TOline{blank}{false}{\de{leere Knoten}\en{empty nodes}}
+\TOline{solution}{false}{\de{wie \texttt{blank}, außer mit \texttt{solutions=true}}\en{like \texttt{blank}, except with \texttt{solutions=true}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\logicDecisionTree{(A \lor B) \land C}
+\quad
+\logicDecisionDiagram{(A \lor B) \land C}
+\quad
+\logicDecisionDiagram[signals={A=0, B=1, C=1}]{(A \lor B) \land C}
+\end{tkzexample}
+\de{Die Größe hängt von der Reihenfolge der Variablen ab:}
+\en{The size depends on the order of the variables:}
+\begin{tkzexample}[]
+\newcommand\f{(A \land B) \lor (C \land D) \lor (E \land F)}
+\logicDecisionDiagram[variables={A,C,E,B,D,F}]{\f}
+\qquad
+\logicDecisionDiagram[order=auto]{\f}
+\end{tkzexample}
+\de{Die Stile heißen \texttt{logic syntax operator}, \texttt{logic syntax variable},
+\texttt{logic syntax subterm}, \texttt{logic value}, \texttt{logic decision node},
+\texttt{logic decision result}, \texttt{logic edge 0}, \texttt{logic edge 1}, \texttt{logic edge on}
+und \texttt{logic edge label}. In \texttt{\textbackslash logicOverview} heißen die Teile
+\texttt{syntax} und \texttt{decision}.}
+\en{The styles are called \texttt{logic syntax operator}, \texttt{logic syntax variable},
+\texttt{logic syntax subterm}, \texttt{logic value}, \texttt{logic decision node},
+\texttt{logic decision result}, \texttt{logic edge 0}, \texttt{logic edge 1}, \texttt{logic edge on}
+and \texttt{logic edge label}. The parts of \texttt{\textbackslash logicOverview} are called
+\texttt{syntax} and \texttt{decision}.}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{logic tree branch}{draw=black!70, line width=0.5pt, line cap=round}{\de{Äste von Bäumen}\en{branches of trees}}
+\hhgymStyle{text}{logic syntax operator}{circle, draw=black, fill=white, line width=0.6pt, inner sep=0pt, minimum size=0.56cm, font=\textbackslash small}{\de{Knoten der Verknüpfungen}\en{operator nodes}}
+\hhgymStyle{text}{logic syntax variable}{inner sep=1.5pt, font=\textbackslash small}{\de{Variablen im Syntaxbaum}\en{variables in the syntax tree}}
+\hhgymStyle{text}{logic syntax subterm}{inner sep=2pt, font=\textbackslash small}{\de{Teilterme im Syntaxbaum}\en{subterms in the syntax tree}}
+\hhgymStyle{text}{logic value}{inner sep=1pt, font=\textbackslash scriptsize\textbackslash bfseries, text=logic2}{\de{Wahrheitswerte an den Knoten}\en{truth values at the nodes}}
+\hhgymStyle{text}{logic decision node}{circle, draw=black, fill=white, line width=0.6pt, inner sep=0pt, minimum size=0.56cm, font=\textbackslash small}{\de{Knoten im Entscheidungsdiagramm}\en{nodes of the decision diagram}}
+\hhgymStyle{text}{logic decision result}{rectangle, draw=black, fill=black!8, line width=0.6pt, inner sep=0pt, minimum size=0.48cm, font=\textbackslash small}{\de{Endknoten 0 und 1}\en{terminal nodes 0 and 1}}
+\hhgymStyle{line}{logic edge}{line width=0.6pt, line cap=round, line join=round}{\de{Grundstil der Kanten}\en{base style of the edges}}
+\hhgymStyle{line}{logic edge 0}{logic edge, draw=black, dash pattern=on 2.5pt off 2pt}{\de{Kante für 0}\en{edge for 0}}
+\hhgymStyle{line}{logic edge 1}{logic edge, draw=black}{\de{Kante für 1}\en{edge for 1}}
+\hhgymStyle{line}{logic edge on}{draw=logic2, line width=1.3pt}{\de{Weg der gewählten Belegung}\en{path of the chosen assignment}}
+\hhgymStyle{text}{logic edge label}{fill=white, inner sep=0.8pt, font=\textbackslash scriptsize}{\de{Beschriftung der Kanten}\en{edge labels}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{logic edge/.append style={draw=red, very thick},
+  logic edge label/.append style={text=blue, font=\bfseries}}
+\logicDecisionTree{(A \lor B) \land C}
+\quad
+\logicDecisionDiagram{(A \lor B) \land C}
+\quad
+\logicDecisionDiagram[signals={A=0, B=1, C=1}]{(A \lor B) \land C}}
+\end{tkzexample}

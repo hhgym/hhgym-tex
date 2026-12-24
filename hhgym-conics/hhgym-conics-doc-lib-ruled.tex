@@ -1,0 +1,204 @@
+% hhgym-conics, Bibliothek / library ruled
+\hhgymLibrarySection{ruled}{\de{Regelflächen}\en{ruled surfaces}}\hhgymMacroSection{ruledSurface}
+\begin{NewMacroBox}{ruledSurface}{\oarg{\de{Optionen}\en{options}}}
+\de{In \texttt{quadricscene}: Regelfläche $\vec x(u,v)=\vec c(u)+v\,\vec r(u)$ mit der
+Leitkurve $\vec c$ und den Erzeugenden in Richtung $\vec r$. Ausdrücke hängen von
+\texttt{u} (oder \texttt{t}) ab, Winkel in Grad. Verdeckte Linien werden wie bei
+Quadriken gestrichelt.}
+\en{In \texttt{quadricscene}: ruled surface $\vec x(u,v)=\vec c(u)+v\,\vec r(u)$ with
+directrix $\vec c$ and rulings in direction $\vec r$. Expressions depend on \texttt{u}
+(or \texttt{t}), angles in degrees. Hidden lines are dashed as with quadrics.}
+\begin{hhgymTable}
+\hhgymHead{type}{\de{Schlüssel}\en{keys}}{\de{Fläche}\en{surface}}
+\TOline{helicoid}{pitch=2, turns=1}{\de{Wendelfläche}\en{helicoid}}
+\TOline{moebius}{radius=1.6, twists=1}{\de{Möbiusband (halbe Drehungen)}\en{Möbius strip (half twists)}}
+\TOline{pluecker}{c=0.8, folds=2}{\de{Plückersches Konoid $z=c\sin(nu)$}\en{Plücker's conoid $z=c\sin(nu)$}}
+\TOline{conoid}{height function}{\de{gerades Konoid mit eigener Höhe $z(u)$}\en{right conoid with own height $z(u)$}}
+\TOline{circular conoid}{radius=1, distance=2.5, top=1.2}{\de{Konoid zwischen Kreis und Strecke}\en{conoid between a circle and a segment}}
+\TOline{whitney}{}{\de{Whitneyscher Regenschirm}\en{Whitney umbrella}}
+\TOline{quadrilateral}{corners=\{4 \de{Punkte}\en{points}\}}{\de{Sattelfläche im windschiefen Viereck}\en{hyperbolic paraboloid in a skew quadrilateral}}
+\TOline{tangent developable}{curve}{\de{Tangentenfläche einer Raumkurve}\en{tangent developable of a space curve}}
+\TOline{cone, cylinder}{curve, apex | direction}{\de{Kegel bzw. Zylinder über einer Kurve}\en{cone or cylinder over a curve}}
+\midrule
+\OptHead
+\TOline{directrix}{---}{\de{eigene Leitkurve \texttt{\{x,y,z\}}, dazu \texttt{direction} oder \texttt{second directrix}}\en{own directrix \texttt{\{x,y,z\}}, with \texttt{direction} or \texttt{second directrix}}}
+\TOline{curve}{\de{Schraubenlinie}\en{helix}}{\de{Raumkurve als \texttt{\{x(t),y(t),z(t)\}} oder Name aus dem Katalog von \textsf{hhgym-curves} (\texttt{helix}, \texttt{viviani} …, mit dessen Parametern)}\en{space curve as \texttt{\{x(t),y(t),z(t)\}} or name from the catalogue of \textsf{hhgym-curves} (\texttt{helix}, \texttt{viviani} …, with its parameters)}}
+\TOline{u range, v range}{\de{je Typ}\en{per type}}{\de{Bereiche; $v$ bei \texttt{second directrix} von 0 bis 1}\en{ranges; $v$ from 0 to 1 with \texttt{second directrix}}}
+\TOline{rulings, ruling style}{---}{\de{Zahl der Erzeugenden}\en{number of rulings}}
+\TOline{show directrix, striction}{---}{\de{Leitkurve, Striktionslinie}\en{directrix, line of striction}}
+\TOline{cut, cut above}{---}{\de{\texttt{\{a,b,c,d\}}: nur $ax+by+cz\le d$ bzw. $\ge d$}\en{\texttt{\{a,b,c,d\}}: only $ax+by+cz\le d$ or $\ge d$}}
+\TOline{scale, center}{1, (0,0,0)}{\de{Größe, Lage}\en{size, position}}
+\TOline{fill, inner color, opacity, mesh, checker, outline}{\dots}{\de{wie bei \cs{quadric}; \texttt{mesh=\{72,12\}}}\en{as with \cs{quadric}; \texttt{mesh=\{72,12\}}}}
+\end{hhgymTable}
+\de{Werte (\texttt{name}, Vorgabe \texttt{R}): \texttt{type}, \texttt{typ} (abwickelbar
+oder nicht), \texttt{K} (Gaußsche Krümmung in der Mitte). \cs{quadricSection}\marg{R}\marg{Ebene}
+und \cs{quadricIntersection} (Bibliothek \texttt{quadrics}) nehmen auch Regelflächen.}
+\en{Values (\texttt{name}, default \texttt{R}): \texttt{type}, \texttt{typ} (developable
+or not), \texttt{K} (Gaussian curvature in the middle). \cs{quadricSection}\marg{R}\marg{plane}
+and \cs{quadricIntersection} (library \texttt{quadrics}) also accept ruled surfaces.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \o [count=\i from 0] in {{type=helicoid, turns=1.5, rulings=36},
+      {type=moebius, rulings=40}, {type=pluecker, folds=2, rulings=48},
+      {type=pluecker, folds=3, rulings=60},
+      {type=circular conoid, rulings=30, show directrix, scale=0.85},
+      {type=whitney, rulings=16},
+      {type=quadrilateral, rulings=12, mesh={24,24}},
+      {type=tangent developable, rulings=36, show directrix, scale=0.8}}{
+    \pgfmathsetmacro\x{3.6*mod(\i,4)} \pgfmathsetmacro\y{-3.7*int(\i/4)}
+    \begin{scope}[shift={(\x,\y)}]
+      \begin{quadricscene}[view={35}{25}, scale=0.75]
+        \expandafter\ruledSurface\expanded{[\o, name=R]}
+      \end{quadricscene}
+      \node[font=\scriptsize] at (0,-1.8) {\conicRawValue{R}{typ}};
+    \end{scope}}
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Eigene Leitkurven: Verbindet man zwei Kreise mit einer Verdrehung, entsteht das
+einschalige Hyperboloid; seine Striktionslinie ist der Kehlkreis. Daneben ein Kegel
+über einer Wellenlinie, ein Konoid mit eigener Höhenfunktion und der Schnitt
+eines Plückerschen Konoids mit einer Ebene:}
+\en{Own directrices: joining two circles with a twist gives the one-sheet hyperboloid;
+its line of striction is the throat circle. Next to it a cone over a wavy line, a conoid
+with its own height function and the section of a Plücker conoid with a plane:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{25}, scale=0.8]
+    \ruledSurface[directrix={1.2*cos(u),1.2*sin(u),-1.3},
+      second directrix={1.2*cos(u+110),1.2*sin(u+110),1.3},
+      rulings=30, striction]
+  \end{quadricscene}
+  \begin{scope}[xshift=3.6cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.8]
+      \ruledSurface[type=cone, curve={1.2*cos(t),1.2*sin(t),0.3*sin(4*t)-1},
+        apex={(0,0,1.6)}, rulings=48, show directrix=false]
+    \end{quadricscene}
+  \end{scope}
+  \begin{scope}[xshift=7.2cm]
+    \begin{quadricscene}[view={35}{25}, scale=0.8]
+      \ruledSurface[type=conoid, height function={u/180-1}, u range={0,360},
+        rulings=36]
+    \end{quadricscene}
+  \end{scope}
+  \begin{scope}[xshift=11cm]
+    \begin{quadricscene}[view={35}{35}, scale=0.8]
+      \ruledSurface[type=pluecker, name=P]
+      \quadricSection{P}{1,0,1,0.4}
+    \end{quadricscene}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{ruledPoint}
+\begin{NewMacroBox}{ruledPoint}{\oarg{\de{Optionen}\en{options}}\marg{\de{Fläche}\en{surface}}\marg{u,v}}
+\de{Flächenpunkt einer Regelfläche mit \texttt{plane} (Tangentialebene, \texttt{size},
+\texttt{fill}, \texttt{opacity}), \texttt{normal}, \texttt{ruling} (Erzeugende durch den
+Punkt), \texttt{label}, \texttt{label pos}, \texttt{name}. Wert \texttt{K}: Gaußsche
+Krümmung in diesem Punkt.}
+\en{Point on a ruled surface with \texttt{plane} (tangent plane, \texttt{size},
+\texttt{fill}, \texttt{opacity}), \texttt{normal}, \texttt{ruling} (the ruling through the
+point), \texttt{label}, \texttt{label pos}, \texttt{name}. Value \texttt{K}: Gaussian
+curvature at this point.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={35}{35}]
+    \ruledSurface[type=helicoid, turns=1, name=W]
+    \ruledPoint[plane, normal, ruling, label=$P$, name=P]{W}{205,1}
+  \end{quadricscene}
+  \node[right, font=\small] at (3,0) {$K(P)=\conicValue[precision=3]{P}{K}$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{ruledUnroll}
+\begin{NewMacroBox}{ruledUnroll}{\oarg{\de{Optionen}\en{options}}}
+\de{Abwicklung einer abwickelbaren Regelfläche (Zylinder, Kegel, Tangentenfläche) in
+die Zeichenebene, längentreu. Die Fläche wird mit denselben Schlüsseln beschrieben
+wie bei \cs{ruledSurface}, auch \texttt{cut}. Nicht abwickelbare Flächen meldet das
+Paket.}
+\en{Development of a developable ruled surface (cylinder, cone, tangent developable) into
+the drawing plane, preserving lengths. The surface is described with the same keys as in
+\cs{ruledSurface}, including \texttt{cut}. The package reports surfaces that are not
+developable.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rulings, ruling style}{---}{\de{Erzeugende einzeichnen}\en{draw rulings}}
+\TOline{base curve}{---}{\de{Bild der Leitkurve}\en{image of the directrix}}
+\TOline{start}{90}{\de{Richtung der ersten Erzeugenden}\en{direction of the first ruling}}
+\TOline{samples}{720}{\de{Rechenschritte}\en{number of steps}}
+\TOline{name}{U}{\de{Name; Ecken \texttt{-A}, \texttt{-B} (erste), \texttt{-D}, \texttt{-C} (letzte Erzeugende), \texttt{-O} Beginn der Leitkurve (Kegel: Spitze)}\en{name; corners \texttt{-A}, \texttt{-B} (first), \texttt{-D}, \texttt{-C} (last ruling), \texttt{-O} start of the directrix (cone: apex)}}
+\end{hhgymTable}
+\de{Werte: \texttt{area}, \texttt{lower length}, \texttt{upper length} (Längen der
+Ränder), \texttt{angle} (Drehung der Erzeugenden, beim Kegel der Mittelpunktswinkel).}
+\en{Values: \texttt{area}, \texttt{lower length}, \texttt{upper length} (lengths of the
+edges), \texttt{angle} (rotation of the rulings, for a cone the central angle).}
+\end{NewMacroBox}
+\de{Der schräg geschnittene Zylinder (Ofenrohr) wird zu einer Sinuslinie:}
+\en{The obliquely cut cylinder (stove pipe) becomes a sine curve:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={-50}{20}, scale=0.9]
+    \ruledSurface[type=cylinder, curve={cos(t),sin(t),0}, cut={0.6,0,1,1.3},
+      rulings=24]
+  \end{quadricscene}
+  \begin{scope}[xshift=2.4cm, scale=1.2]
+    \ruledUnroll[type=cylinder, curve={cos(t),sin(t),0}, cut={0.6,0,1,1.3},
+      rulings=24, name=Z]
+    \draw[|<->|] ([yshift=-3mm]Z-A) -- node[below, font=\small]
+      {$2\pi r=\conicValue[precision=2]{Z}{lower length}$} ([yshift=-3mm]Z-D);
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\medskip\de{Kegelstumpf mit schrägem Schnitt und Tangentenfläche einer Schraubenlinie, die
+sich in einen Kreisring abwickelt:}
+\en{Obliquely cut cone, and the tangent developable of a helix, which unrolls into an
+annulus:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \begin{quadricscene}[view={-50}{20}, scale=0.8]
+    \ruledSurface[type=cone, curve={1.2*cos(t),1.2*sin(t),0}, apex={(0,0,2.4)},
+      cut={0.5,0,1,1.2}, rulings=24]
+  \end{quadricscene}
+  \begin{scope}[xshift=3cm, yshift=1.6cm, scale=0.9]
+    \ruledUnroll[type=cone, curve={1.2*cos(t),1.2*sin(t),0}, apex={(0,0,2.4)},
+      cut={0.5,0,1,1.2}, rulings=24, start=-160, name=K]
+    \fill (K-O) circle (1.2pt) node[above, font=\small]
+      {$\conicValue[precision=1]{K}{angle}^\circ$};
+  \end{scope}
+  \begin{scope}[xshift=9.5cm]
+    \ruledUnroll[type=tangent developable, curve={0.8*cos(t),0.8*sin(t),t/400},
+      v range={0,1.4}, rulings=36, base curve]
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{ruled directrix}{draw=red!75!black, very thick, line join=round}{\de{Leitkurven}\en{directrices}}
+\hhgymStyle{line}{ruled striction}{draw=green!45!black, very thick, line join=round}{\de{Kehllinie}\en{line of striction}}
+\hhgymStyle{line}{ruled ruling}{draw=red!75!black, thick}{\de{hervorgehobene Erzeugende}\en{emphasised rulings}}
+\hhgymStyle{line}{ruled normal}{draw=green!45!black, thick}{\de{Normalen längs einer Erzeugenden}\en{normals along a ruling}}
+\hhgymStyle{area}{ruled development}{draw=black!75, fill=coniccolor!18, line join=round}{\de{Abwicklung}\en{development}}
+\hhgymStyle{line}{ruled development ruling}{draw=black!45, line width=0.3pt}{\de{Erzeugende in der Abwicklung}\en{rulings in the development}}
+\hhgymStyle{line}{quadric intersection}{draw=red!75!black, very thick, line join=round}{\de{Schnittkurve zweier Flächen}\en{intersection curve of two surfaces}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{ruled development/.append style={fill=orange!50},
+  ruled development ruling/.append style={draw=red, very thick}}
+\begin{tikzpicture}
+  \begin{quadricscene}[view={-50}{20}, scale=0.9]
+    \ruledSurface[type=cylinder, curve={cos(t),sin(t),0}, cut={0.6,0,1,1.3},
+      rulings=24]
+  \end{quadricscene}
+  \begin{scope}[xshift=2.4cm, scale=1.2]
+    \ruledUnroll[type=cylinder, curve={cos(t),sin(t),0}, cut={0.6,0,1,1.3},
+      rulings=24, name=Z]
+    \draw[|<->|] ([yshift=-3mm]Z-A) -- node[below, font=\small]
+      {$2\pi r=\conicValue[precision=2]{Z}{lower length}$} ([yshift=-3mm]Z-D);
+  \end{scope}
+\end{tikzpicture}}
+\end{tkzexample}

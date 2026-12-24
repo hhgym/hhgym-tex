@@ -1,50 +1,65 @@
-# hhgym-fractal 0.2
+# hhgym-fractal
 
-Fraktale mit TikZ. Neufassung der Ideen von pst-fractal (und mehr), ohne
-PSTricks-Code und ohne PSTricks-Namen.
+**Fraktale vom Sierpinski-Dreieck bis zur Mandelbrot-Menge, samt ihren Kennzahlen.**
 
-- Fluchtzeit-Fraktale: `\mandelbrot`, `\juliaset`, `\escapefractal`
-  (Potenzen, Burning Ship, Tricorn, Celtic, Phoenix, McMullen, Newton, eigene
-  Formel …), `\burningship`, `\buddhabrot`; acht Färbungen, eigene Paletten
-  (`\definefractalpalette`), Druckstil schwarzweiß, Antialiasing; Ergebnis als
-  PNG in echten Koordinaten.
-- Dynamische Systeme: `\fractalorbit`, `\bifurcationdiagram`,
-  `\cobwebdiagram`, `\henonmap`, `\lyapunovfractal`.
-- IFS: `\ifsfractal` (14 fertige Systeme wie Farn, Drachen, Lévy, Vicsek,
-  eigene Abbildungen; Punkte, Bild oder Kopien; Moran-Dimension).
-- Klassische Mengen: `\cantorset`, `\sierpinskitriangle`,
-  `\sierpinskicarpet`, `\kochcurve`, `\kochsnowflake`,
-  `\apolloniangasket`.
-- Raumfüllende Kurven: `\hilbertcurve`, `\peanocurve`, `\moorecurve`,
-  `\zordercurve`.
-- L-Systeme (`\lsystem`, über 30 Vorlagen, Zufallsregeln, Blätter), Fibonacci-Wort und -Schneeflocke.
-- Bäume: `\pythagorastree`, `\fractaltree`; `\phyllotaxis`.
-- Zufallsfraktale: `\fractalprofile`, `\fractallandscape`.
-- Bibliotheken (`\usetikzfractallibrary{…}` oder Paketoption):
-  - `zoom`: `\fractalzoom`, `\mandelbrotjulia`, `\juliamap`,
-    `\fractalanimation`
-  - `3d`: `\mengersponge`, `\cubefractal`, `\sierpinskitetrahedron`,
-    `\sierpinskipyramid`, `\sierpinskioctahedron`, `\hilbertspacecurve`,
-    `\spacelsystem`
-  - `kleinian`: `\inversionfractal`, `\schottkycircles`,
-    `\kleinianlimitset`, `\trianglegroup`
-  - `dimension`: `\boxcounting`, `\boxcountingplot`, `\boxcountingtable`
-  - `worksheet`: `\fractalsteps`, `\fractaltable`, `\orbittable` (Lösungen
-    mit `\hhgymset{solutions}`)
-- Kennzahlen (Dimension, Länge, Fläche …) mit `\fractalValue`.
+Fraktale entstehen aus einfachen Regeln, die man immer wieder anwendet.
+hhgym-fractal macht diese Regeln sichtbar. Ein Befehl genügt für Koch-Kurve,
+Sierpinski-Dreieck, Farn oder Pythagoras-Baum, und mit der Option `depth`
+sieht man jede Stufe einzeln. Eigene Ersetzungsregeln, Abbildungen und Formeln
+sind genauso möglich wie die bekannten Beispiele.
 
-Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jede Figur
-wird in `\jobname-fr<n>.tex` (ggf. mit PNG) zwischengespeichert; danach reicht
-auch `pdflatex` ohne `-shell-escape`. Einfache Fraktale rechnet das Paket dann
-sogar ohne Cache direkt in TeX (`engine=tex`).
+Mandelbrot- und Julia-Mengen rechnet das Paket Bildpunkt für Bildpunkt aus und
+legt sie als Bild ab, das in jede TikZ-Zeichnung passt. Bahnen einzelner
+Punkte, Spinnwebdiagramm und Feigenbaum-Diagramm zeigen, wie aus einer
+schlichten Iteration Chaos entsteht.
 
-Geändert gegenüber 0.1: Das Newton-Verfahren rechnet ohne `power` jetzt mit
-`z^3-1`.
+Zu den meisten Figuren liefert das Paket Zahlen: fraktale Dimension, Längen,
+Flächen, Zahl der Teile. Damit lassen sich Aufgaben stellen und Lösungen
+prüfen. Bibliotheken ergänzen Zoomfolgen, räumliche Fraktale,
+Kreisspiegelungen, Box-Counting und Arbeitsblätter.
 
-Dateien: hhgym-fractal.sty, hhgym-fractal.lua, hhgym-fractal-tex.tex, je Bibliothek
-hhgymfractallibrary<name>.code.tex und hhgym-fractal-<name>.lua; Doku deutsch
-(hhgym-fractal-doc-de.tex/.pdf) und englisch (hhgym-fractal-doc-en.tex/.pdf) mit
-gemeinsamem Inhalt hhgym-fractal-doc-body.tex und hhgym-fractal-doc-libs.tex, Titelbild
-hhgym-fractal-doc-titlepic.tex, hhgym-doc.sty v1.1 (nur für die Doku).
+## Dokumentation
 
+- Deutsch: [hhgym-fractal-doc-de.pdf](hhgym-fractal-doc-de.pdf)
+- English: [hhgym-fractal-doc-en.pdf](hhgym-fractal-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-fractal}
+\usepackage[zoom,3d]{hhgym-fractal}   % oder gleich mit Bibliotheken
+\usetikzfractallibrary{worksheet}   % oder später in der Präambel
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
+
+## Bibliotheken
+
+| Bibliothek | Inhalt |
+|---|---|
+| `zoom` | Zoomfolgen, Julia-Menge zu einem Punkt, Animation |
+| `3d` | Menger-Schwamm, Sierpinski-Tetraeder und mehr |
+| `kleinian` | Spiegelungen, Grenzmengen, Dreiecksgruppen |
+| `dimension` | Dimension auszählen, Ausgleichsgerade |
+| `worksheet` | Iterationsschritte, Längen und Flächen mit Lösung |
+
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| animate | nur für Animationen |
+
+## Herkunft und Lizenz
+
+pst-fractal von Herbert Voß, Manuel Luque und Jürgen Gilg. Alle Figuren jenes
+Pakets gibt es auch hier; sie sind für TikZ neu geschrieben, ohne
+PSTricks-Code.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
 Lizenz: LPPL 1.3c oder später.

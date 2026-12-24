@@ -1,20 +1,24 @@
 %% hhgym-doc.sty -- gemeinsames Aussehen der Paketdokumentationen
-%% (Klasse tkz-doc, Grundfarbe hhgym-blau RGB 20,120,160, eigene Titelseite)
+%% (Klasse tkz-doc, Grundfarbe hhgym-blau RGB 20,120,160)
+%%
+%% Teil der Sammlung hhgym-tex, https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig (Heinrich-Hertz-Gymnasium Berlin)
 %% Copyright (C) 2026. LPPL 1.3c oder spaeter.
 %%
-%% Benutzung:
+%% Benutzung (siehe README.md):
 %%   \documentclass{tkz-doc}
-%%   \usepackage{hhgym-doc}
-%%   \hhgymDocSetup{name=hhgym-sphere, version=0.1, date=13.12.2026,
-%%     subtitle={Sphaerische Geometrie mit TikZ}, author={...},
-%%     language=de}   % oder en: englische Kopfzeilen in den Tabellen
-%%   \hhgymTitleImage{<TikZ-Code oder anderes Material>}
-%%   \begin{document} \hhgymTitlePage ...
+%%   \usepackage[ngerman]{babel} ... \usepackage{hhgym-doc} \usepackage{hhgym-xy}
+%%   \hhgymDocSetup{name=hhgym-xy, language=de, subtitle={<ein Satz>}}
+%%   \hhgymTitleImage{<eine Abbildung>}
+%%   \begin{document} \hhgymTitlePage \hhgymPreface[..]{..} \tableofcontents ...
+%% Version und Datum kommen aus \ProvidesPackage des Pakets.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-doc}[2026/12/14 v1.1 Titelseite und Farben fuer tkz-doc]
+\ProvidesPackage{hhgym-doc}[2026/12/24 v2.0 Gemeinsames Aussehen der Dokumentationen]
 \RequirePackage{tikz}
 \RequirePackage{iftex}
 \RequirePackage{tkzexample}
+\RequirePackage{makeidx}
+\makeindex
 
 %--------------------------------------------------------------- Farben
 \definecolor{hhgymblau}{RGB}{20,120,160}
@@ -56,10 +60,12 @@
 %--------------------------------------------------------------- Angaben
 \def\hhgym@name{Paket}
 \def\hhgym@version{}
-\def\hhgym@date{\today}
+\def\hhgym@date{}
 \def\hhgym@subtitle{}
-\def\hhgym@author{}
+\def\hhgym@author{Marcel Pietschmann, Peter Krei\ss ig}
+\def\hhgym@school{Heinrich-Hertz-Gymnasium Berlin}
 \def\hhgym@collection{hhgym-tex}
+\def\hhgym@url{https://github.com/hhgym/hhgym-tex}
 \def\hhgym@license{LaTeX Project Public License 1.3c}
 \def\hhgym@engine{}
 \def\hhgym@image{}
@@ -76,6 +82,8 @@
   engine/.store in=\hhgym@engine}
 \newcommand\hhgymDocSetup[1]{%
   \pgfqkeys{/hhgymdoc}{#1}%
+  \hhgym@readversion
+  \hhgym@deflang
   \edef\tkznameofpack{\hhgym@name}%
   \edef\tkzversionofpack{\hhgym@version}%
   \edef\tkzversionofdoc{\hhgym@version}%
@@ -86,6 +94,58 @@
 \newcommand\hhgymTitleImage[1]{\def\hhgym@image{#1}}
 \providecommand\tkznameofpack{}
 \gdef\tkznamecollection{hhgym-tex}
+% Text nur in einer Sprache: \de{...}, \en{...}
+% Beispiele (verbatim) je Sprache: \ifhhgymen ... \else ... \fi um die ganze Umgebung
+\newif\ifhhgymen
+\def\hhgym@deflang{%
+  \long\def\de##1{##1}\long\def\en##1{}%
+  \hhgymenfalse
+  \ifx\hhgym@lang\hhgym@en\hhgymentrue\long\def\de##1{}\long\def\en##1{##1}\fi}
+\def\hhgym@en{en}
+% Version und Datum aus \ProvidesPackage{<name>}[JJJJ/MM/TT vX.Y ...]
+\def\hhgym@readversion{%
+  \ifcsname ver@\hhgym@name.sty\endcsname
+    \edef\hhgym@tmp{\csname ver@\hhgym@name.sty\endcsname}%
+    \expandafter\hhgym@splitver\hhgym@tmp\space\space\@nil
+  \fi}
+\def\hhgym@splitver#1/#2/#3 v#4 #5\@nil{%
+  \ifx\hhgym@version\@empty\def\hhgym@version{#4}\fi
+  \ifx\hhgym@date\@empty\def\hhgym@date{\hhgym@longdate{#1}{#2}{#3}}\fi}
+\newcommand\hhgym@longdate[3]{%
+  \ifx\hhgym@lang\hhgym@en
+    \number#3~\ifcase#2\or January\or February\or March\or April\or May\or June\or July\or
+      August\or September\or October\or November\or December\fi~#1%
+  \else
+    \number#3.~\ifcase#2\or Januar\or Februar\or M\"arz\or April\or Mai\or Juni\or Juli\or
+      August\or September\or Oktober\or November\or Dezember\fi~#1%
+  \fi}
+
+%--------------------------------------------------------------- Teile, Verzeichnis
+% \part ohne eigene Seite; Befehlsindex nur mit Befehlen, Umgebungen, Bibliotheken
+\def\partheadstartvskip{\clearpage}
+\def\partheadmidvskip{\par\nobreak\vskip 6pt}
+\def\partheadendvskip{\par\nobreak\vskip 18pt}
+\def\raggedpart{\raggedright}
+\AtBeginDocument{%
+  \renewcommand*\Imacro[1]{}\renewcommand*\Ienv[1]{}%
+  \renewcommand*\IoptName[2]{\texttt{#2}}\renewcommand*\IoptNameEnv[2]{\texttt{#2}}%
+  \renewcommand*\IargName[2]{\texttt{#2}}\renewcommand*\IargNameEnv[2]{\texttt{#2}}}
+\newcommand\hhgym@idxmacro[1]{\index{#1@\texttt{\string\textbackslash\space#1}}}
+\newcommand\hhgym@idxenv[1]{\index{#1@\texttt{#1} (\hhgym@ifen{environment}{Umgebung})}}
+\newcommand\hhgym@idxlib[1]{\index{#1@\texttt{#1} (\hhgym@ifen{library}{Bibliothek})}}
+\let\hhgym@NewMacroBox\NewMacroBox
+\renewcommand\NewMacroBox[2]{\hhgym@idxmacro{#1}\hhgym@NewMacroBox{#1}{#2}}
+\let\hhgym@NewEnvBox\NewEnvBox
+\renewcommand\NewEnvBox[1]{\hhgym@idxenv{#1}\hhgym@NewEnvBox{#1}}
+\newcommand\hhgymIndex{%
+  \clearpage
+  \phantomsection\addcontentsline{toc}{section}{\hhgym@ifen{Index of commands}{Befehlsindex}}%
+  \renewcommand\indexname{\hhgym@ifen{Index of commands}{Befehlsindex}}%
+  \printindex}
+\providecommand\phantomsection{}
+% Ueberschrift einer Bibliothek: \hhgymLibrarySection{<Name>}{<Titel>}
+\newcommand\hhgymLibrarySection[2]{%
+  \section{\hhgym@ifen{Library}{Bibliothek} \texttt{#1}: #2}\hhgym@idxlib{#1}\label{sec:lib-#1}}
 
 %------------------------------------------- Tabellen in NewMacroBox/NewEnvBox
 % Muster wie in den Dokus von tkz-euclide/tkz-elements:
@@ -120,7 +180,6 @@
   {\hhgym@rule{0.8pt}\par}
 \newcommand\hhgymHead[3]{\hhgym@row{\bfseries #1}{\bfseries #2}{\bfseries #3}\midrule}
 % Sprache der Kopfzeilen: \hhgymDocSetup{language=en} fuer Englisch
-\def\hhgym@en{en}
 \newcommand\hhgym@ifen[2]{\ifx\hhgym@lang\hhgym@en#1\else#2\fi}
 \newcommand\ArgHead{\hhgym@ifen{\hhgymHead{Argument}{Example}{Meaning}}%
   {\hhgymHead{Argument}{Beispiel}{Bedeutung}}}
@@ -136,40 +195,161 @@
     {\texorpdfstring{Umgebung \texttt{#2}}{Umgebung #2}}}}
 
 %--------------------------------------------------------------- Titelseite
+% Eine Abbildung (hoechstens 142 mm x 135 mm, sonst verkleinert), kurzer Text,
+% unten rechts Schule, Datum und Version, Link.
+\newsavebox\hhgym@imgbox
+\newcommand\hhgym@fit[2]{% #1 Hoechstbreite, #2 Hoechsthoehe, Inhalt in \hhgym@imgbox
+  \ifdim\dimexpr\ht\hhgym@imgbox+\dp\hhgym@imgbox\relax>#2\relax
+    \sbox\hhgym@imgbox{\resizebox{!}{#2}{\usebox\hhgym@imgbox}}\fi
+  \ifdim\wd\hhgym@imgbox>#1\relax
+    \sbox\hhgym@imgbox{\resizebox{#1}{!}{\usebox\hhgym@imgbox}}\fi
+  \usebox\hhgym@imgbox}
 \newcommand\hhgymTitlePage{%
   \begin{titlepage}
   \thispagestyle{empty}%
+  \sbox\hhgym@imgbox{\hhgym@image}%
   \begin{tikzpicture}[remember picture, overlay]
-    % Hintergrund und Band
     \fill[hhgymblau!7] (current page.south west) rectangle (current page.north east);
     \fill[hhgymblau] (current page.south west) rectangle
       ([xshift=32mm]current page.north west);
     \fill[hhgymblau!55] ([xshift=32mm]current page.south west) rectangle
       ([xshift=34mm]current page.north west);
-    % Sammlungsname senkrecht im Band
     \node[rotate=90, anchor=east, text=white, font=\bfseries\fontsize{28}{28}\selectfont]
       at ([xshift=16mm, yshift=-25mm]current page.north west) {\hhgym@collection};
-    % Paketname
-    \node[anchor=north west, text=hhgymblau, font=\bfseries\ttfamily\fontsize{40}{44}\selectfont]
-      (name) at ([xshift=48mm, yshift=-38mm]current page.north west) {\hhgym@name};
-    \draw[hhgymblau, line width=1.2pt] ([yshift=-3mm]name.south west) -- ++(130mm,0);
-    \node[anchor=north west, text width=130mm, text=black!80,
-      font=\fontsize{17}{21}\selectfont] (sub) at ([yshift=-7mm]name.south west)
-      {\raggedright\hhgym@subtitle};
-    % Bild
-    \node[anchor=center] at ([xshift=17mm, yshift=-12mm]current page.center)
-      {\hhgym@image};
-    % Fussblock
-    \node[anchor=south west, text=hhgymblau, font=\large, align=left]
-      at ([xshift=48mm, yshift=28mm]current page.south west)
-      {\ifx\hhgym@version\@empty\else\textbf{Version \hhgym@version}\\\fi
-       \hhgym@date
-       \ifx\hhgym@author\@empty\else\\\hhgym@author\fi};
-    \node[anchor=south east, text=black!60, font=\small, align=right]
-      at ([xshift=-15mm, yshift=28mm]current page.south east)
-      {\ifx\hhgym@engine\@empty\else\hhgym@engine\\\fi\hhgym@license};
+    \node[anchor=north west, inner sep=0pt, text=hhgymblau, font=\bfseries\ttfamily\fontsize{36}{40}\selectfont]
+      (name) at ([xshift=50mm, yshift=-36mm]current page.north west) {\hhgym@name};
+    \draw[hhgymblau, line width=1.2pt] ([yshift=-4mm]name.south west) -- ++(142mm,0);
+    \node[anchor=north west, inner sep=0pt, text width=142mm, text=black!80,
+      font=\fontsize{16}{21}\selectfont] at ([yshift=-9mm]name.south west)
+      {\raggedright\hyphenpenalty=10000 \hhgym@subtitle};
+    \node[anchor=center, inner sep=0pt] at ([xshift=16mm, yshift=-14mm]current page.center)
+      {\hhgym@fit{142mm}{135mm}};
+    \node[anchor=south east, inner sep=0pt, text=hhgymblau, font=\large, align=right]
+      at ([xshift=-18mm, yshift=22mm]current page.south east)
+      {\textbf{\hhgym@school}\\[2pt]
+       \hhgym@date\ifx\hhgym@version\@empty\else\ \textperiodcentered\ Version \hhgym@version\fi\\[2pt]
+       \href{\hhgym@url}{\normalfont\ttfamily\normalsize github.com/hhgym/hhgym-tex}};
   \end{tikzpicture}
   \end{titlepage}%
   \setcounter{page}{1}}
+
+%--------------------------------------------------------------- Vorseite
+% \hhgymPreface[origin={<Vorlagen>}, thanks={<weitere Quellen>}]{<Erklaerung des Pakets>}
+\def\hhgym@origin{}\def\hhgym@sources{}
+\pgfkeys{/hhgymdoc/preface/.cd,
+  origin/.store in=\hhgym@origin, sources/.store in=\hhgym@sources}
+\newcommand\hhgym@credit[2]{\par\noindent
+  \begin{tabular}[t]{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{hhgymblau}}p{36mm}%
+    >{\raggedright\arraybackslash}p{\dimexpr\linewidth-36mm-2\tabcolsep\relax}@{}}#1&#2\end{tabular}\par\vskip3pt}
+\newcommand\hhgymPreface[2][]{%
+  \begingroup
+  \pgfqkeys{/hhgymdoc/preface}{#1}%
+  \clearpage\thispagestyle{empty}%
+  {\color{hhgymblau}\bfseries\ttfamily\fontsize{26}{30}\selectfont\hhgym@name\par
+   \vskip4pt\hrule height 1.2pt\vskip8pt}%
+  {\large\color{black!70}\raggedright\hyphenpenalty=10000 \hhgym@subtitle\par}\vskip10pt
+  \parskip=6pt plus 2pt
+  #2\par
+  \vskip10pt plus 1fill
+  {\color{hhgymblau}\hrule height 0.6pt}\vskip6pt
+  \parskip=0pt \small
+  \hhgym@credit{\hhgym@ifen{Ideas and development}{Idee und Entwicklung}}%
+    {Marcel Pietschmann \hhgym@ifen{and}{und} Peter Krei\ss ig, \hhgym@school}%
+  \ifx\hhgym@origin\@empty\else
+    \hhgym@credit{\hhgym@ifen{Models}{Vorlagen}}{\hhgym@origin}\fi
+  \ifx\hhgym@sources\@empty\else
+    \hhgym@credit{\hhgym@ifen{Data}{Daten}}{\hhgym@sources}\fi
+  \hhgym@credit{\hhgym@ifen{Use of AI}{Einsatz von KI}}%
+    {\hhgym@ifen{Code and documentation were written with the help of Claude, the AI assistant by Anthropic.}%
+     {Programm und Dokumentation sind mit Hilfe von Claude entstanden, dem KI-Assistenten von Anthropic.}}%
+  \hhgym@credit{\hhgym@ifen{Collection}{Sammlung}}{\href{\hhgym@url/tree/main/\hhgym@name}%
+    {\texttt{github.com/hhgym/hhgym-tex}}, \hhgym@ifen{folder}{Ordner} \texttt{\hhgym@name}}%
+  \hhgym@credit{\hhgym@ifen{License}{Lizenz}}{\hhgym@license\ \hhgym@ifen{or later}{oder sp\"ater}}%
+  \clearpage\endgroup}
+
+%--------------------------------------------------------------- Bausteine
+% Kasten "Benoetigt": \begin{hhgymNeeds} \hhgymNeed{<Paket>}{<wofuer>} ... \end{hhgymNeeds}
+\newenvironment{hhgymNeeds}
+  {\begin{mdframed}[linewidth=0.8pt, linecolor=hhgymblau, backgroundcolor=hhgymblau!4,
+     innertopmargin=6pt, innerbottommargin=6pt, skipabove=8pt, skipbelow=8pt]%
+   \parskip=0pt\noindent{\color{hhgymblau}\bfseries\hhgym@ifen{Requirements}{Ben\"otigt}}\par\smallskip}
+  {\end{mdframed}}
+\newcommand\hhgymNeed[2]{\par\noindent
+  \begin{tabular}{@{}>{\sffamily\raggedright\arraybackslash}p{0.27\linewidth}%
+    >{\small\raggedright\arraybackslash}p{\dimexpr0.73\linewidth-2\tabcolsep\relax}@{}}#1&#2\end{tabular}\par\vskip2pt}
+% gemeinsame Abschnitte (Text in hhgym-doc-common.tex)
+\newcommand\hhgymCommon[1]{\def\hhgym@part{#1}\input{hhgym-doc-common}}
+\newcommand\hhgymIfPart[1]{\def\hhgym@tmp{#1}\ifx\hhgym@tmp\hhgym@part}
+% Tabelle der Bibliotheken: \begin{hhgymLibraries} \hhgymLibrary{<Name>}{<Inhalt>} ...
+\newenvironment{hhgymLibraries}
+  {\par\medskip\hhgym@wa=0.2\linewidth \hhgym@wb=0.6\linewidth
+   \hhgym@wc=\dimexpr\linewidth-\hhgym@wa-\hhgym@wb-4\tabcolsep\relax
+   \baselineskip=0pt \lineskip=1pt \lineskiplimit=0pt \parskip=0pt
+   \def\midrule{\hhgym@rule{0.4pt}}%
+   \hhgym@rule{0.8pt}%
+   \hhgymHead{\hhgym@ifen{Library}{Bibliothek}}{\hhgym@ifen{Content}{Inhalt}}{\hhgym@ifen{Section}{Abschnitt}}}
+  {\hhgym@rule{0.8pt}\par\medskip}
+\newcommand\hhgymLibrary[2]{\hhgym@row{\texttt{#1}}{#2}{\ref{sec:lib-#1}}}
+% Versionsgeschichte: \begin{hhgymHistory} \hhgymVersion{<x.y>}{<Datum>}{<Text>} ...
+\newenvironment{hhgymHistory}
+  {\par\medskip\hhgym@wa=0.12\linewidth \hhgym@wb=0.2\linewidth
+   \hhgym@wc=\dimexpr\linewidth-\hhgym@wa-\hhgym@wb-4\tabcolsep\relax
+   \baselineskip=0pt \lineskip=2pt \lineskiplimit=0pt \parskip=0pt
+   \def\midrule{\hhgym@rule{0.4pt}}%
+   \hhgym@rule{0.8pt}%
+   \hhgymHead{Version}{\hhgym@ifen{Date}{Datum}}{\hhgym@ifen{Changes}{\"Anderungen}}}
+  {\hhgym@rule{0.8pt}\par\medskip}
+\newcommand\hhgymVersion[3]{\hhgym@row{#1}{\hhgym@verdate#2\@nil}{#3}}
+\def\hhgym@verdate#1-#2-#3\@nil{\hhgym@ifen{#1-#2-#3}{\number#3.\,\number#2.\,#1}}
+
+%--------------------------------------------------------------- Stiltabellen
+% \begin{hhgymStyles} \hhgymStyle{<Art>}{<Stil>}{<Vorgabe>}{<Bedeutung>} ... \end{hhgymStyles}
+% <Art>: line, area, text, dot (Probe hell), dark (helle Linie auf dunklem Grund), none
+\newdimen\hhgym@wd
+\newenvironment{hhgymStyles}
+  {\par\medskip\hhgym@wa=0.25\linewidth \hhgym@wb=0.11\linewidth \hhgym@wc=0.3\linewidth
+   \hhgym@wd=\dimexpr\linewidth-\hhgym@wa-\hhgym@wb-\hhgym@wc-6\tabcolsep\relax
+   \baselineskip=0pt \lineskip=1pt \lineskiplimit=0pt \parskip=0pt
+   \hhgym@rule{0.8pt}%
+   \hhgym@stylerow{\bfseries\hhgym@ifen{Style}{Stil}}{\bfseries\hhgym@ifen{Sample}{Probe}}%
+     {\bfseries\hhgym@ifen{Default}{Vorgabe}}{\bfseries\hhgym@ifen{Meaning}{Bedeutung}}%
+   \hhgym@rule{0.4pt}}
+  {\hhgym@rule{0.8pt}\par\medskip}
+\newcommand\hhgym@stylerow[4]{\par\noindent
+  \begin{tabular}{@{}>{\footnotesize\raggedright\arraybackslash}p{\hhgym@wa}%
+    >{\footnotesize\raggedright\arraybackslash}p{\hhgym@wb}%
+    >{\scriptsize\raggedright\arraybackslash}p{\hhgym@wc}%
+    >{\footnotesize\raggedright\arraybackslash}p{\hhgym@wd}@{}}#1&#2&#3&#4\end{tabular}\par}
+% \hhgymStyle[<Schluessel der Probe>]...: falls der Stil nicht unter /tikz/ liegt
+\newcommand\hhgymStyle[5][]{%
+  \def\hhgym@tmp{#1}%
+  \ifx\hhgym@tmp\@empty\else\tikzset{hhgym doc sample/.style={#1}}\fi
+  \hhgym@stylerow{\texttt{#3}}%
+    {\ifx\hhgym@tmp\@empty\hhgymSample{#2}{#3}\else\hhgymSample{#2}{hhgym doc sample}\fi}%
+    {\texttt{#4}}{#5}}
+\newcommand\hhgymSample[2]{%
+  \def\hhgym@tmp{none}\edef\hhgym@tmpb{#1}%
+  \ifx\hhgym@tmp\hhgym@tmpb ---\else
+    \sbox\hhgym@imgbox{\csname hhgym@sample@#1\endcsname{#2}}%
+    \hhgym@fit{0.95\hhgym@wb}{11pt}%
+  \fi}
+\newcommand\hhgym@sample@line[1]{\tikz[baseline=-3pt]\draw[#1] (0,0) -- (1.2,0);}
+\newcommand\hhgym@sample@area[1]{\tikz[baseline=0pt]\path[#1] (0,0) rectangle (1.2,0.28);}
+\newcommand\hhgym@sample@dark[1]{\tikz[baseline=-3pt]{\fill[black!60] (0,-0.14) rectangle (1.2,0.14);\draw[#1] (0.1,0) -- (1.1,0);}}
+\newcommand\hhgym@sample@text[1]{\tikz[baseline=-3pt]\path (0,0) node[#1] {Abc 12};}
+\newcommand\hhgym@sample@darktext[1]{\tikz[baseline=-3pt]{\fill[black!60] (-0.6,-0.2) rectangle (0.6,0.2);\path (0,0) node[#1] {Abc 12};}}
+\newcommand\hhgym@sample@dot[1]{\tikz[baseline=-3pt]\path (0,0) node[#1] {};}
+\newcommand\hhgym@sample@fdot[1]{\tikz[baseline=-3pt]\path[#1] (0,0) circle[radius=2.2pt];}
+\newcommand\hhgym@sample@ball[1]{\tikz[baseline=-3pt]\path[#1] (0,0) circle[radius=5pt];}
+
+%--------------------------------------------------------------- Titelbild erklaeren
+% Abschnitt mit dem Quelltext von <name>-doc-titlepic.tex
+\RequirePackage{fancyvrb}
+\newcommand\hhgymTitleCode{%
+  \section{\hhgym@ifen{The title picture}{Das Titelbild}}\label{sec:titlepic}%
+  \hhgym@ifen{This code draws the picture on the title page:}%
+    {So entsteht das Bild auf der Titelseite:}\par
+  \VerbatimInput[fontsize=\small, frame=single, rulecolor=\color{hhgymblau},
+    framesep=6pt]{\hhgym@name-doc-titlepic.tex}}
 
 \endinput

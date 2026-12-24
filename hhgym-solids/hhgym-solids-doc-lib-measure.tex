@@ -1,0 +1,211 @@
+% hhgym-solids, Bibliothek / library measure
+\hhgymLibrarySection{measure}{\de{Maße in der Szene}\en{measures in the scene}}\label{sec:measure}
+\de{Alle Befehle rechnen das Maß selbst aus. Gemeinsame Optionen:
+\texttt{symbol} (schreibt $h=3$ statt $3$), \texttt{label} (eigener Text,
+\texttt{none} für keinen), \texttt{digits} (Nachkommastellen, Vorgabe 2),
+\texttt{unit}, \texttt{color}, \texttt{name} (speichert den Wert als
+\texttt{value}) und \texttt{ask}: statt der Zahl steht ein Fragezeichen, bis
+\texttt{\textbackslash hhgymset\{solutions\}} die Lösungen einschaltet.}
+\en{All commands compute the measure themselves. Common options:
+\texttt{symbol} (writes $h=3$ instead of $3$), \texttt{label} (own text,
+\texttt{none} for no text), \texttt{digits} (decimals, default 2),
+\texttt{unit}, \texttt{color}, \texttt{name} (stores the value as
+\texttt{value}) and \texttt{ask}: a question mark replaces the number until
+\texttt{\textbackslash hhgymset\{solutions\}} switches the solutions on.}
+
+\hhgymMacroSection{solidLength}
+\begin{NewMacroBox}{solidLength}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}}
+\de{Maßlinie neben der Strecke $AB$ mit der wahren Länge.}
+\en{Dimension line beside the segment $AB$ with its true length.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{A, Q.7}{\de{Punkte}\en{points}}
+\midrule
+\OptHead
+\TOline{offset}{0.55}{\de{Abstand von der Strecke in cm; 0: auf der Strecke}\en{distance from the segment in cm; 0: on the segment}}
+\TOline{swap}{false}{\de{auf die andere Seite}\en{to the other side}}
+\TOline{sloped}{true}{\de{Zahl mit der Linie drehen}\en{rotate the number with the line}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=Q, a=4, b=2, c=1.5, names=auto, opacity=0.6]{cuboid}
+  \solidLength[offset=0.8, symbol=a]{A}{B}
+  \solidLength[offset=0.8, unit=cm]{B}{C}
+  \solidLength[offset=0.8, ask, symbol=c]{C}{G}
+\end{solidscene}
+\hhgymset{solutions}
+\begin{solidscene}[scale=0.7]
+  \solid[a=4, b=2, c=1.5, names=auto, opacity=0.6]{cuboid}
+  \solidLength[offset=0.8, ask, symbol=c]{C}{G}
+\end{solidscene}
+\hhgymset{solutions=false}
+\end{tkzexample}
+
+\hhgymMacroSection{solidAngle}
+\begin{NewMacroBox}{solidAngle}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{S}\marg{B}}
+\de{Winkel $ASB$ mit Scheitel $S$, als Bogen in der Ebene der drei Punkte.}
+\en{Angle $ASB$ with vertex $S$, as an arc in the plane of the three points.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, S, B}{B, A, G}{\de{Punkte, Scheitel in der Mitte}\en{points, vertex in the middle}}
+\midrule
+\OptHead
+\TOline{radius}{0.5}{\de{Radius des Bogens}\en{radius of the arc}}
+\TOline{fill}{red!30!white}{\de{Farbe des Winkelfelds oder \texttt{none}}\en{colour of the sector or \texttt{none}}}
+\TOline{label distance}{---}{\de{Abstand der Zahl als Vielfaches von \texttt{radius}}\en{distance of the number as a multiple of \texttt{radius}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[a=3, names=auto, opacity=0.5]{cube}
+  \solidPath[color=red]{A,G}
+  \solidPath[color=red]{A,C}
+  \solidAngle[radius=1.2, fill=yellow, symbol=\alpha]{C}{A}{G}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidFaceAngle}
+\begin{NewMacroBox}{solidFaceAngle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}\marg{A}\marg{B}}
+\de{Winkel zwischen den beiden Flächen, die sich in der Kante $AB$ treffen
+(im Innern des Körpers gemessen, senkrecht zur Kante).}
+\en{Angle between the two faces meeting in the edge $AB$ (measured inside
+the solid, perpendicular to the edge).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{T.1, T.2}{\de{Endpunkte einer Kante}\en{end points of an edge}}
+\midrule
+\OptHead
+\TOline{at}{0.5}{\de{Stelle auf der Kante (0 bis 1)}\en{position on the edge (0 to 1)}}
+\TOline{legs}{true}{\de{Schenkel zeichnen}\en{draw the legs}}
+\TOline{radius, fill}{0.5, red!30!white}{\de{wie bei \cs{solidAngle}}\en{as for \cs{solidAngle}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=1.2]
+  \solid[name=T, a=3, opacity=0.5]{tetrahedron}
+  \solidFaceAngle[radius=0.8, name=phi]{T}{T.1}{T.2}
+\end{solidscene}
+\end{tkzexample}
+\de{Beim Tetraeder ist $\cos\varphi=\frac13$, also
+$\varphi\approx\solidValue[precision=2]{phi}{value}^\circ$.}
+\en{In the tetrahedron $\cos\varphi=\frac13$, so
+$\varphi\approx\solidValue[precision=2]{phi}{value}^\circ$.}
+
+\hhgymMacroSection{solidHeight}
+\begin{NewMacroBox}{solidHeight}{\oarg{\de{Optionen}\en{options}}\marg{S}\marg{\de{Ebene}\en{plane}}}
+\de{Lot vom Punkt $S$ auf eine Ebene mit rechtem Winkel am Fußpunkt.}
+\en{Perpendicular from the point $S$ to a plane with a right angle at its
+foot.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{S}{S}{\de{Punkt}\en{point}}
+\TAline{\de{Ebene}\en{plane}}{P.f1}{\de{Fläche eines Körpers oder Ebene wie bei \cs{solidCut}}\en{face of a solid or a plane as for \cs{solidCut}}}
+\midrule
+\OptHead
+\TOline{foot, foot pos}{---, S}{\de{Name des Fußpunkts, Seite der Beschriftung}\en{name of the foot, side of its label}}
+\TOline{towards}{---}{\de{Punkt, zu dem der rechte Winkel zeigt}\en{point to which the right angle points}}
+\TOline{mark}{true}{\de{rechten Winkel zeichnen}\en{draw the right angle}}
+\TOline{pos}{E}{\de{Seite der Zahl}\en{side of the number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=P, n=4, a=3, h=3, names=auto, opacity=0.5]{pyramid}
+  \solidHeight[foot=F, symbol=h, towards=C, name=h]{S}{A,B,C}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidInclination}
+\begin{NewMacroBox}{solidInclination}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}\marg{\de{Ebene}\en{plane}}}
+\de{Neigungswinkel der Geraden $AB$ gegen eine Ebene, Scheitel $A$; die
+senkrechte Projektion von $AB$ wird mitgezeichnet
+(\texttt{projection=false} schaltet sie ab).}
+\en{Angle between the line $AB$ and a plane, vertex $A$; the orthogonal
+projection of $AB$ is drawn too (\texttt{projection=false} switches it off).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{A, S}{\de{Punkte}\en{points}}
+\TAline{\de{Ebene}\en{plane}}{A,B,C}{\de{wie bei \cs{solidHeight}}\en{as for \cs{solidHeight}}}
+\midrule
+\OptHead
+\TOline{radius, fill}{0.5, red!30!white}{\de{wie bei \cs{solidAngle}}\en{as for \cs{solidAngle}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=P, n=4, a=3, h=3, names=auto, opacity=0.5]{pyramid}
+  \solidInclination[radius=0.9, symbol=\alpha, fill=yellow]{A}{S}{A,B,C}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidDiagonals}
+\begin{NewMacroBox}{solidDiagonals}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Zeichnet Diagonalen eines Polyeders. Mit \texttt{name=} stehen
+\texttt{number} und \texttt{longest} bereit.}
+\en{Draws diagonals of a polyhedron. With \texttt{name=} the values
+\texttt{number} and \texttt{longest} are available.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name}\en{name}}
+\midrule
+\OptHead
+\TOline{type}{space}{\de{\texttt{space} (Raumdiagonalen), \texttt{face} (Flächendiagonalen), \texttt{all}}\en{\texttt{space} (space diagonals), \texttt{face} (face diagonals), \texttt{all}}}
+\TOline{longest}{false}{\de{nur die längsten}\en{only the longest ones}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=Q, a=4, b=2, c=1.5, opacity=0.4]{cuboid}
+  \solidDiagonals[type=face, color=hhgymblau]{Q}
+  \solidDiagonals[name=d]{Q}
+\end{solidscene}
+$d=\solidValue[precision=2]{d}{longest}$
+\end{tkzexample}
+
+\hhgymMacroSection{solidEdgeLengths}
+\begin{NewMacroBox}{solidEdgeLengths}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Schreibt an die Kanten ihre Längen.}
+\en{Writes their lengths at the edges.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{K}{\de{Name}\en{name}}
+\midrule
+\OptHead
+\TOline{unique}{false}{\de{jede Länge nur einmal}\en{each length only once}}
+\TOline{hidden}{false}{\de{auch an verdeckte Kanten}\en{at hidden edges too}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=K, a=4, b=2, c=1.5]{wedge}
+  \solidEdgeLengths{K}
+\end{solidscene}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{solid dimension line}{draw, line width=0.4pt, \{Stealth[length=4pt]\}-\{Stealth[length=4pt]\}}{\de{Maßlinie}\en{dimension line}}
+\hhgymStyle{line}{solid extension line}{draw, line width=0.3pt, black!60}{\de{Maßhilfslinie}\en{extension line}}
+\hhgymStyle{text}{solid dimension label}{midway, fill=white, inner sep=1pt, font=\textbackslash footnotesize}{\de{Maßzahl}\en{dimension text}}
+\hhgymStyle{text}{solid edge length}{font=\textbackslash footnotesize, inner sep=1pt}{\de{Kantenlänge an der Kante}\en{length written at an edge}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{solid dimension label/.append style={text=blue, font=\bfseries},
+  solid dimension line/.append style={draw=red, very thick}}
+\begin{solidscene}
+  \solid[name=Q, a=4, b=2, c=1.5, names=auto, opacity=0.6]{cuboid}
+  \solidLength[offset=0.8, symbol=a]{A}{B}
+  \solidLength[offset=0.8, unit=cm]{B}{C}
+  \solidLength[offset=0.8, ask, symbol=c]{C}{G}
+\end{solidscene}
+\hhgymset{solutions}
+\begin{solidscene}[scale=0.7]
+  \solid[a=4, b=2, c=1.5, names=auto, opacity=0.6]{cuboid}
+  \solidLength[offset=0.8, ask, symbol=c]{C}{G}
+\end{solidscene}
+\hhgymset{solutions=false}}
+\end{tkzexample}

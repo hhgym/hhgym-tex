@@ -1,0 +1,359 @@
+% hhgym-waves, Bibliothek / library oscillations
+\hhgymLibrarySection{oscillations}{\de{Schwingungen}\en{oscillations}}\label{sec:oscillations}
+\de{Die Bibliothek beschreibt Schwinger mit \cs{wavedef} wie Wellen, nur mit dem
+Schlüssel \texttt{oscillator}. Alle Befehle des Kerns funktionieren weiter:
+\cs{drawwave} zeichnet das Zeitdiagramm, \cs{wavePoint}, \cs{waveMeasure} und
+\cs{waveValue} arbeiten ebenso. Die Zeit beginnt bei 0; \texttt{0.25T} meint die
+Periode der tatsächlichen Bewegung.}
+\en{The library describes oscillators with \cs{wavedef} like waves, only with the
+key \texttt{oscillator}. All commands of the core still work: \cs{drawwave}
+draws the time diagram, and \cs{wavePoint}, \cs{waveMeasure} and \cs{waveValue}
+work as before. Time starts at 0; \texttt{0.25T} refers to the period of the
+actual motion.}
+
+\subsection{\de{Schwinger beschreiben}\en{Describing oscillators}}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+oscillator & \de{\texttt{spring} (Federpendel), \texttt{pendulum} (Fadenpendel), \texttt{coupled} (gekoppelt) oder \texttt{custom}}\en{\texttt{spring}, \texttt{pendulum} (string pendulum), \texttt{coupled} or \texttt{custom}}\\
+frequency, period & \de{Eigenfrequenz oder -periode ohne Dämpfung bei kleiner Auslenkung}\en{natural frequency or period without damping for small amplitudes}\\
+mass, stiffness & \de{stattdessen Masse und Federhärte (\texttt{spring})}\en{or mass and spring constant (\texttt{spring})}\\
+length, gravity & \de{stattdessen Fadenlänge (Vorgabe 1) und Ortsfaktor (9.81) (\texttt{pendulum})}\en{or length of the string (default 1) and gravity (9.81) (\texttt{pendulum})}\\
+amplitude, angle & \de{Auslenkung zur Zeit 0; beim Fadenpendel \texttt{angle} in Grad (Vorgabe 20)}\en{displacement at time 0; for the string pendulum \texttt{angle} in degrees (default 20)}\\
+velocity & \de{Geschwindigkeit zur Zeit 0 (Fadenpendel: Grad je Zeiteinheit)}\en{velocity at time 0 (string pendulum: degrees per unit of time)}\\
+damping & \de{Abklingkonstante $\delta$; auch als \texttt{damping ratio} $D=\delta/\omega_0$ oder \texttt{quality} $Q$}\en{decay constant $\delta$; also as \texttt{damping ratio} $D=\delta/\omega_0$ or \texttt{quality} $Q$}\\
+friction & \de{trockene Reibung als Verschiebung $F_\mathrm{R}/k$ der Ruhelage (\texttt{spring})}\en{dry friction as the shift $F_\mathrm{R}/k$ of the rest position (\texttt{spring})}\\
+drive, drive frequency, drive phase & \de{Amplitude, Frequenz (Vorgabe: Eigenfrequenz) und Phase des Erregers}\en{amplitude, frequency (default: natural frequency) and phase of the exciter}\\
+acceleration & \de{Term in \texttt{x}, \texttt{v}, \texttt{t} (\texttt{custom})}\en{expression in \texttt{x}, \texttt{v}, \texttt{t} (\texttt{custom})}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\wavedef{F}{oscillator=spring, mass=0.5 kg, stiffness=20 N/m,
+  amplitude=1, damping=0.4}
+\begin{wavescene}[axes=time, length=5, x=1.8cm, x label={$t$ in s}]
+  \drawwave[envelope]{F}
+  \waveOscillator[center={(-0.9,0)}, time=0.12, project, rest]{F}
+  \wavePoint{F}{0.12}
+  \node[above] at (3.2,1) {$T=\waveValue{F}{period}$ s,
+    $Q=\waveValue[precision=1]{F}{quality}$};
+\end{wavescene}
+\end{tkzexample}
+\de{Die drei Dämpfungsfälle und trockene Reibung, bei der die Amplitude linear
+abnimmt:}
+\en{The three cases of damping, and dry friction with a linear decrease of the
+amplitude:}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=time, length=5, height=1.3]
+  \foreach \D/\c in {0.15/wavecolor, 1/orange, 2.5/violet}
+    {\drawwave[\c]{oscillator=spring, period=2, damping ratio=\D}}
+\end{wavescene}
+\begin{wavescene}[axes=time, length=6, height=1.3]
+  \drawwave[envelope]{oscillator=spring, period=1, friction=0.06}
+\end{wavescene}
+\end{tkzexample}
+\de{Bei großer Auslenkung schwingt das Fadenpendel langsamer:}
+\en{With a large amplitude the string pendulum swings more slowly:}
+\begin{tkzexample}[]
+\wavedef{K}{oscillator=pendulum, length=1 m, angle=10}
+\wavedef{G}{oscillator=pendulum, length=1 m, angle=150}
+\begin{wavescene}[axes=time, length=6, x=1.6cm, y=0.01cm, height=170,
+    y ticks=90, y label=$\varphi$, x label={$t$ in s}]
+  \drawwave[orange]{K}
+  \drawwave{G}
+  \node[right] at (0.6,215)
+    {$T(10^\circ)=\waveValue{K}{period}$ s,\quad
+     $T(150^\circ)=\waveValue{G}{period}$ s};
+\end{wavescene}
+\end{tkzexample}
+\de{Mit \texttt{custom} rechnet das Paket jede Bewegungsgleichung
+$\ddot x=a(x,\dot x,t)$, hier den Van-der-Pol-Schwinger. \texttt{step} ist die
+Schrittweite (Vorgabe 0.01).}
+\en{With \texttt{custom} the package solves any equation of motion
+$\ddot x=a(x,\dot x,t)$, here the Van der Pol oscillator. \texttt{step} is the
+step size (default 0.01).}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=time, length=24, x=0.45cm, height=2.4, x ticks=4]
+  \drawwave{oscillator=custom, acceleration={2*(1-x^2)*v-x},
+    amplitude=0.1}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveOscillator}
+\begin{NewMacroBox}{waveOscillator}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schwinger}\en{oscillator}}}
+\de{Zeichnet den Aufbau zur Zeit \texttt{time}: Feder und Körper, Fadenpendel
+oder gekoppelte Schwinger. Beim Federpendel liegt die Ruhelage in
+\texttt{center} und die Einheit ist die der $y$-Achse, sodass es neben ein
+Zeitdiagramm passt. Die Koordinate \texttt{mass} ist der Ort des Körpers.}
+\en{Draws the apparatus at the time \texttt{time}: spring and body, string
+pendulum or coupled oscillators. For the spring pendulum the rest position is
+\texttt{center} and the unit is that of the $y$ axis, so that it fits beside a
+time diagram. The coordinate \texttt{mass} is the place of the body.}
+\begin{hhgymTable}
+\OptHead
+\TOline{center}{(0,0)}{\de{Ruhelage (Federpendel) oder Aufhängung}\en{rest position (spring) or pivot}}
+\TOline{orientation}{down}{\de{Federpendel hängend oder mit \texttt{right} liegend; \texttt{floor} zeichnet die Unterlage}\en{spring pendulum hanging or, with \texttt{right}, lying; \texttt{floor} draws the ground}}
+\TOline{length, size}{\de{je nach Art}\en{by kind}}{\de{gezeichnete Länge und Größe des Körpers}\en{drawn length and size of the body}}
+\TOline{times, sep}{---}{\de{mehrere Zeitpunkte; Abstand der Bilder (Fadenpendel 0: übereinander)}\en{several instants; distance of the pictures (string pendulum 0: on top of each other)}}
+\TOline{trace}{---}{\de{Verlauf durch die Bildfolge (Federpendel)}\en{curve through the sequence (spring pendulum)}}
+\TOline{project}{---}{\de{Linie zum Punkt im Zeitdiagramm}\en{line to the point in the time diagram}}
+\TOline{velocity, displacement, forces}{---}{\de{Pfeile; \texttt{forces} zerlegt beim Fadenpendel die Gewichtskraft}\en{arrows; for the string pendulum \texttt{forces} resolves the weight}}
+\TOline{rest, angle, path}{---}{\de{Ruhelage, Winkelbogen (auch \texttt{angle=}\meta{Text}), Bahn}\en{rest position, angle arc (also \texttt{angle=}\meta{text}), path}}
+\TOline{label, labels}{---}{\de{Beschriftung des Körpers; Zeiten oder Nummern}\en{label of the body; times or numbers}}
+\TOline{scale}{1}{\de{Überhöhung der Auslenkung}\en{exaggeration of the displacement}}
+\TOline{support}{true}{\de{Halterung zeichnen}\en{draw the support}}
+\TOline{coils, width, zigzag}{9, 0.36, ---}{\de{Windungen, Breite, Zickzackfeder}\en{coils, width, zigzag spring}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \wavedef{F}{oscillator=spring, period=1, amplitude=0.8}
+  \waveOscillator[times=0:1T:0.125T, trace, size=0.45, length=1.6]{F}
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\wavedef{P}{oscillator=pendulum, length=1 m, angle=50}
+\begin{tikzpicture}
+  \waveOscillator[angle, forces, path]{P}
+  \waveOscillator[center={(6.5,0)}, times=0:0.5T:0.0625T,
+    time=0.18T, velocity]{P}
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \wavedef{F}{oscillator=spring, period=1}
+  \waveOscillator[orientation=right, floor, forces, displacement,
+    label=$m$]{F}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Erzwungene Schwingung}\en{Forced oscillation}}
+\de{Mit \texttt{drive} bewegt sich der Aufhängepunkt mit dieser Amplitude. Der
+Schwinger schaukelt sich auf, bis sich Antrieb und Dämpfung ausgleichen:}
+\en{With \texttt{drive} the point of suspension moves with this amplitude. The
+oscillation builds up until driving and damping balance:}
+\begin{tkzexample}[]
+\wavedef{E}{oscillator=spring, frequency=1, amplitude=0, drive=0.2,
+  drive frequency=1, damping ratio=0.1}
+\begin{wavescene}[axes=time, length=9]
+  \drawwave{E}
+  \waveOscillator[center={(-1,0)}, time=3.2]{E}
+  \node[above] at (4.5,1.1) {$A=\waveValue{E}{steady amplitude}$,
+    $\varphi=\waveValue{E}{phase lag}^\circ$};
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveResonance}
+\begin{NewMacroBox}{waveResonance}{\oarg{\de{Optionen}\en{options}}\marg{\de{Dämpfungsgrade}\en{damping ratios}}}
+\de{Zeichnet Resonanzkurven: Amplitude geteilt durch Erregeramplitude über
+$\omega/\omega_0$. Das Argument ist eine Liste von Dämpfungsgraden $D$ oder
+Namen von Schwingern.}
+\en{Draws resonance curves: amplitude divided by the amplitude of the exciter
+over $\omega/\omega_0$. The argument is a list of damping ratios $D$ or names of
+oscillators.}
+\begin{hhgymTable}
+\OptHead
+\TOline{phase}{---}{\de{Phasenverzögerung in Grad statt der Amplitude}\en{phase lag in degrees instead of the amplitude}}
+\TOline{max}{6}{\de{Höhe, bei der die Kurven abgeschnitten werden}\en{height at which the curves are cut off}}
+\TOline{peaks, peak line}{---}{\de{Maxima als Punkte, ihre Ortskurve}\en{maxima as points, their locus}}
+\TOline{labels}{true}{\de{Legende}\en{legend}}
+\TOline{scale}{1}{\de{Faktor für die $y$-Werte}\en{factor for the $y$ values}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=0:2.2, x=3cm, y=0.8cm,
+    y domain=0:5.3, x label=$\omega/\omega_0$, y label=$A/\hat e$]
+  \waveResonance[max=5.2, peaks, peak line]{0.1, 0.2, 0.4, 0.8}
+\end{wavescene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=0:2.2, x=3cm, y=0.016cm,
+    y domain=0:195, y ticks=90, x label=$\omega/\omega_0$,
+    y label=$\varphi$]
+  \waveResonance[phase]{0, 0.1, 0.4, 0.8}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{wavePhaseSpace}
+\begin{NewMacroBox}{wavePhaseSpace}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schwinger}\en{oscillator}}}
+\de{Zeichnet die Bahn im Phasenraum: waagerecht die Auslenkung, senkrecht die
+Geschwindigkeit geteilt durch $\omega_0$. Beide Achsen haben so dieselbe Einheit
+(Fadenpendel: Grad), und die ungedämpfte Schwingung wird ein Kreis.}
+\en{Draws the trajectory in phase space: horizontally the displacement,
+vertically the velocity divided by $\omega_0$. Both axes thus have the same unit
+(string pendulum: degrees), and the undamped oscillation becomes a circle.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{\de{1 oder 6 Perioden}\en{1 or 6 periods}}{\de{Zeitbereich (ungedämpft 1, sonst 6 Perioden)}\en{time range (1 period undamped, otherwise 6)}}
+\TOline{starts}{---}{\de{Bahnen ab diesen Punkten \texttt{\{(x,y)(x,y)\dots\}}}\en{trajectories from these points \texttt{\{(x,y)(x,y)\dots\}}}}
+\TOline{direction, direction at}{---, 0.125}{\de{Richtungspfeile, Stellen als Anteil des Zeitbereichs}\en{direction arrows, places as fractions of the time range}}
+\TOline{separatrix}{---}{\de{Grenze zwischen Schwingen und Überschlagen (Fadenpendel)}\en{border between swinging and rotating (string pendulum)}}
+\TOline{points}{---}{\de{Punkte zu diesen Zeiten}\en{points at these instants}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{P}{oscillator=pendulum, angle=30}
+\begin{wavescene}[axes=plane, domain=-180:180, height=165,
+    x=0.021cm, y=0.018cm, x ticks=90, y ticks=60,
+    x label=$\varphi$, y label=$\dot\varphi/\omega_0$]
+  \wavePhaseSpace[separatrix, direction,
+    starts={(30,0)(90,0)(150,0)(-180,60)(180,-60)}]{P}
+  \wavePhaseSpace[orange]
+    {oscillator=pendulum, angle=165, damping ratio=0.08}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveEnergy}
+\begin{NewMacroBox}{waveEnergy}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schwinger}\en{oscillator}}}
+\de{Zeichnet kinetische, potentielle und gesamte Energie über der Zeit; mit
+\texttt{axes=plane} die potentielle Energie über der Auslenkung mit dem Zustand
+zur Zeit \texttt{time}. Vorgabe ist die Energie geteilt durch die Startenergie.}
+\en{Draws kinetic, potential and total energy over time; with \texttt{axes=plane}
+the potential energy over the displacement with the state at the time
+\texttt{time}. By default the energy is divided by the initial energy.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kinetic, potential, total}{true}{\de{einzelne Kurven}\en{single curves}}
+\TOline{absolute}{---}{\de{Energie selbst statt des Verhältnisses}\en{the energy itself instead of the ratio}}
+\TOline{scale}{1}{\de{Faktor}\en{factor}}
+\TOline{labels}{true}{\de{Legende oder Beschriftung}\en{legend or labels}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=time, length=3, x=2.6cm, y=2cm,
+    y domain=0:1.1, y label=$E/E_0$]
+  \waveEnergy{oscillator=spring, period=1, damping ratio=0.05}
+\end{wavescene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{wavescene}[axes=plane, domain=-180:180, x=0.022cm, y=1.2cm,
+    x ticks=90, y domain=0:2.1, x label=$\varphi$, y label=$E/E_0$]
+  \waveEnergy[time=0.17T]{oscillator=pendulum, angle=100}
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\de{Gekoppelte Schwinger}\en{Coupled oscillators}}
+\de{\texttt{oscillator=coupled} beschreibt gleiche Schwinger, die mit ihren
+Nachbarn gekoppelt sind.}
+\en{\texttt{oscillator=coupled} describes equal oscillators coupled to their
+neighbours.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
+\toprule
+\normalfont\de{Schlüssel}\en{key} & \de{Bedeutung}\en{meaning}\\
+\midrule
+count & \de{Zahl der Schwinger (Vorgabe 2, höchstens 12)}\en{number of oscillators (default 2, at most 12)}\\
+layout & \de{\texttt{pendulums} (Vorgabe) oder \texttt{springs} (Kette zwischen zwei Wänden)}\en{\texttt{pendulums} (default) or \texttt{springs} (chain between two walls)}\\
+coupling & \de{Härte der Kopplungsfeder; ohne \texttt{stiffness} als Vielfaches der eigenen Rückstellung (Vorgabe 0.1, bei \texttt{springs} 1)}\en{stiffness of the coupling spring; without \texttt{stiffness} as a multiple of the own restoring force (default 0.1, for \texttt{springs} 1)}\\
+displacements & \de{Liste der Startauslenkungen; ohne Angabe ist nur der erste ausgelenkt}\en{list of initial displacements; by default only the first is displaced}\\
+mode & \de{startet die $n$-te Eigenschwingung}\en{starts the $n$-th normal mode}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{\texttt{member=K, number=2} bezeichnet den zweiten Schwinger von \texttt{K}.
+Die Energie wandert zwischen beiden Pendeln:}
+\en{\texttt{member=K, number=2} denotes the second oscillator of \texttt{K}. The
+energy moves between the two pendulums:}
+\begin{tkzexample}[]
+\wavedef{K}{oscillator=coupled, period=1, coupling=0.1}
+\begin{wavescene}[axes=time, length=11, x=0.8cm, height=1.2]
+  \drawwave[envelope]{member=K, number=1}
+  \drawwave[envelope, orange, shift=-2.6]{member=K, number=2}
+  \waveOscillator[center={(-3.6,0.8)}, labels, rest]{K}
+  \node[right] at (0,1.5)
+    {$T_\mathrm{S}=\waveValue{K}{beat period}$};
+\end{wavescene}
+\end{tkzexample}
+\de{Die Eigenschwingungen einer Kette aus drei Körpern; die Pfeile zeigen die
+Auslenkung:}
+\en{The normal modes of a chain of three bodies; the arrows show the
+displacements:}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \foreach \n in {1,2,3} {%
+    \wavedef{K}{oscillator=coupled, layout=springs, count=3,
+      frequency=1, mode=\n, amplitude=0.5}
+    \waveOscillator[center={(0,-1.2*\n)}, displacement]{K}
+    \node[right] at (8,-1.2*\n)
+      {$f_\n=\waveValue{K}{mode frequency \n}$};}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSpring}
+\begin{NewMacroBox}{waveSpring}{\oarg{\de{Optionen}\en{options}}\marg{(x1,y1)(x2,y2)}}
+\de{Zeichnet eine Feder zwischen zwei Punkten für eigene Aufbauten.}
+\en{Draws a spring between two points for your own pictures.}
+\begin{hhgymTable}
+\OptHead
+\TOline{coils, width}{9, 0.36}{\de{Windungen, Breite}\en{coils, width}}
+\TOline{lead}{0.15}{\de{gerades Stück an beiden Enden}\en{straight piece at both ends}}
+\TOline{zigzag}{---}{\de{Zickzack statt Windungen}\en{zigzag instead of coils}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveSpring{(0,0)(3,0)}
+  \waveSpring[coils=14, width=0.6, thick, red!70!black]{(4,-0.5)(7,0.5)}
+  \waveSpring[zigzag, coils=7]{(8,0)(11,0)}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Werte der Schwinger}\en{Values of oscillators}}
+\de{\cs{waveValue} kennt zusätzlich:}\en{\cs{waveValue} also knows:}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+\texttt{natural frequency}, \texttt{natural period} & \de{ohne Dämpfung, kleine Auslenkung}\en{without damping, small amplitude}\\
+\texttt{frequency}, \texttt{period} & \de{der tatsächlichen Bewegung}\en{of the actual motion}\\
+\texttt{damping ratio}, \texttt{quality}, \texttt{decrement}, \texttt{time constant} & \de{$D$, $Q$, logarithmisches Dekrement, $1/\delta$}\en{$D$, $Q$, logarithmic decrement, $1/\delta$}\\
+\texttt{resonance frequency}, \texttt{steady amplitude}, \texttt{phase lag} & \de{erzwungene Schwingung}\en{forced oscillation}\\
+\texttt{energy at} $t$, \texttt{kinetic energy at} $t$, \texttt{potential energy at} $t$ & \de{Energien (Masse 1, wenn keine angegeben ist)}\en{energies (mass 1 if none is given)}\\
+\texttt{displacement at} $t$, \texttt{velocity at} $t$ & \de{Auslenkung, Geschwindigkeit}\en{displacement, velocity}\\
+\texttt{mode frequency} $n$, \texttt{mode period} $n$, \texttt{beat period}, \texttt{beat frequency} & \de{gekoppelte Schwinger}\en{coupled oscillators}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\wavedef{P}{oscillator=pendulum, length=1 m, mass=0.2 kg, angle=90}
+\begin{tabular}{ll}
+  $T_0$ & \waveValue{P}{natural period} s\\
+  $T$ & \waveValue{P}{period} s\\
+  $E$ & \waveValue{P}{energy at 0} J\\
+  $\dot\varphi(T/4)$ & \waveValue[precision=1]{P}{velocity at 0.25T}
+    $^\circ$/s
+\end{tabular}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{wave mass}{draw=black, fill=wavecolor!35, line width=0.6pt}{\de{Klotz am Federpendel}\en{block of the spring pendulum}}
+\hhgymStyle{dot}{wave bob}{circle, draw=black, fill=wavecolor!70, line width=0.6pt, inner sep=0pt}{\de{Pendelkörper}\en{pendulum bob}}
+\hhgymStyle{line}{wave string}{draw=black!85, line width=0.7pt}{\de{Pendelfaden}\en{pendulum string}}
+\hhgymStyle{dot}{wave pivot}{circle, fill=black, inner sep=0pt, minimum size=3pt}{\de{Aufhängepunkt}\en{pivot}}
+\hhgymStyle{area}{wave support}{pattern=north east lines, pattern color=black!70}{\de{Schraffur der Aufhängung}\en{hatching of the support}}
+\hhgymStyle{line}{wave support line}{draw=black, thick}{\de{Kante der Aufhängung}\en{edge of the support}}
+\hhgymStyle{none}{wave ghost}{opacity=0.35}{\de{blasse Zwischenlagen}\en{pale intermediate positions}}
+\hhgymStyle{line}{wave rest line}{draw=black!50, densely dashed}{\de{Ruhelage}\en{rest position}}
+\hhgymStyle{line}{wave path}{draw=black!45, densely dotted}{\de{Bahn des Pendelkörpers}\en{path of the bob}}
+\hhgymStyle{line}{wave force}{draw=orange!85!black, thick, -\{Stealth[length=5pt]\}}{\de{Kraftpfeile}\en{force arrows}}
+\hhgymStyle{line}{wave force part}{draw=orange!85!black, densely dashed, -\{Stealth[length=4.5pt]\}}{\de{Kraftkomponenten}\en{force components}}
+\hhgymStyle{area}{wave exciter}{draw=black!80, fill=black!20}{\de{Erreger}\en{exciter}}
+\hhgymStyle{line}{wave trace}{draw=wavecolor, thick}{\de{Schreibspur}\en{trace}}
+\hhgymStyle{line}{wave separatrix}{draw=red!75!black, thick, densely dashed}{\de{Separatrix}\en{separatrix}}
+\hhgymStyle{line}{wave kinetic}{draw=wave1, thick, wave bw=dashed}{\de{kinetische Energie}\en{kinetic energy}}
+\hhgymStyle{line}{wave potential}{draw=wave2, thick, wave bw=densely dotted}{\de{potentielle Energie}\en{potential energy}}
+\hhgymStyle{line}{wave total}{draw=black, thick}{\de{Gesamtenergie}\en{total energy}}
+\hhgymStyle{line}{wave peak line}{draw=black!55, densely dashed}{\de{Lage des Maximums}\en{position of the maximum}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{wave support/.append style={fill=orange!50},
+  wave support line/.append style={draw=red, very thick}}
+\begin{tikzpicture}
+  \wavedef{F}{oscillator=spring, period=1}
+  \waveOscillator[orientation=right, floor, forces, displacement,
+    label=$m$]{F}
+\end{tikzpicture}}
+\end{tkzexample}

@@ -1,0 +1,631 @@
+% hhgym-astro: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{pgfplots, siunitx}{\de{Diagramme und Zahlen mit Einheiten}\en{diagrams and numbers with units}}
+\hhgymNeed{hhgym-sphere}{\de{nur für die Bibliothek \texttt{sky}}\en{only for the library \texttt{sky}}}
+\hhgymNeed{pgf-spectra}{\de{nur für die Bibliothek \texttt{radiation}}\en{only for the library \texttt{radiation}}}
+\hhgymNeed{hhgym-geo}{\de{nur für Finsterniskarten}\en{only for eclipse maps}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-astro}
+\end{tkzltxexample}
+\de{Bibliotheken lädt man als Paketoption oder später in der Präambel, siehe
+Abschnitt~\ref{sec:libs}.}
+\en{Libraries are loaded as package options or later in the preamble, see
+section~\ref{sec:libs}.}
+\de{Das Paket lädt Ti\emph{k}Z, pgfplots (\texttt{compat=1.18}) und siunitx.
+Gerechnet wird in Lua:}
+\en{The package loads Ti\emph{k}Z, pgfplots (\texttt{compat=1.18}) and
+siunitx. All computations are done in Lua:}
+\begin{itemize}
+\item \de{mit \textbf{LuaLaTeX} direkt (empfohlen),}
+  \en{with \textbf{LuaLaTeX} directly (recommended),}
+\item \de{mit \textbf{pdfLaTeX} über \texttt{texlua}; dazu muss mit
+  \texttt{pdflatex -shell-escape} übersetzt werden. Die Ergebnisse stehen
+  im Zwischenspeicher \texttt{\textbackslash jobname.hhlc}.}
+  \en{with \textbf{pdfLaTeX} via \texttt{texlua}; this needs
+  \texttt{pdflatex -shell-escape}. Results are cached in
+  \texttt{\textbackslash jobname.hhlc}.}
+\end{itemize}
+\de{Zahlen setzt siunitx; Dezimalkomma und Ziffernabstände stellt man wie
+gewohnt mit \cs{sisetup} ein (diese Doku: \texttt{locale=DE}).}
+\en{Numbers are typeset by siunitx; decimal marker and digit grouping are set
+with \cs{sisetup} as usual.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\hhgymMacroSection{astroset}
+\begin{NewMacroBox}{astroset}{\marg{Optionen}}
+\de{Voreinstellungen für alle Befehle; gelten bis zum Ende der Gruppe.
+Sprache, Lösungen und Schwarzweißdruck stellt man für alle Pakete der
+Sammlung gemeinsam mit \cs{hhgymset} ein.}
+\en{Defaults for all commands; they last until the end of the group.
+Language, solutions and black-and-white printing are set for all packages of
+the collection with \cs{hhgymset}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{3}{\de{signifikante Stellen bzw. Nachkommastellen}\en{significant figures or decimal places}}
+\TOline{round}{figures}{\texttt{figures}, \texttt{places} \de{oder}\en{or} \texttt{none}}
+\TOline{number options}{---}{\de{weitere siunitx-Optionen, z.\,B. \texttt{exponent-mode=scientific}}\en{further siunitx options, e.\,g. \texttt{exponent-mode=scientific}}}
+\TOline{uncertainty digits}{1}{\de{Stellen der Unsicherheit bei \cs{astroFitResult}}\en{digits of the uncertainty in \cs{astroFitResult}}}
+\TOline{language}{auto}{\texttt{de}, \texttt{en} \de{oder}\en{or} \texttt{auto} (\cs{hhgymset}, babel)}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+%----------------------------------------------------------------------
+\subsection{\de{Einheiten}\en{Units}}
+\de{Größen schreibt man als Zahl mit Einheit, etwa \texttt{1.2 Msun},
+\texttt{5772 K}, \texttt{70 km/(s Mpc)} oder \texttt{3e8 m/s}. Einheiten
+werden mit Leerzeichen, \texttt{*} oder \texttt{.} multipliziert, mit
+\texttt{/} geteilt, mit \texttt{\textasciicircum} potenziert (\texttt{m\textasciicircum-3}, \texttt{s\textasciicircum(1/2)});
+Klammern gruppieren. SI-Einheiten erlauben die üblichen Vorsilben
+(\texttt{km}, \texttt{nm}, \texttt{um} oder \texttt{µm}, \texttt{GHz},
+\texttt{kpc}, \texttt{Myr}). Gerechnet wird intern in SI; jede Umrechnung
+prüft die Dimension. Gesetzt werden Einheiten mit siunitx.}
+\en{Quantities are written as a number with a unit, e.\,g. \texttt{1.2 Msun},
+\texttt{5772 K}, \texttt{70 km/(s Mpc)} or \texttt{3e8 m/s}. Units are
+multiplied with a space, \texttt{*} or \texttt{.}, divided with \texttt{/} and
+raised to a power with \texttt{\textasciicircum} (\texttt{m\textasciicircum-3}, \texttt{s\textasciicircum(1/2)}); parentheses
+group. SI units accept the usual prefixes (\texttt{km}, \texttt{nm},
+\texttt{um} or \texttt{µm}, \texttt{GHz}, \texttt{kpc}, \texttt{Myr}).
+Internally everything is SI; every conversion checks the dimension. Units are
+typeset with siunitx.}
+
+\begin{center}\small
+\begin{longtable}{@{}>{\ttfamily}p{4.2cm}p{9.2cm}@{}}
+\toprule
+\de{Symbol}\en{symbol} & \de{Einheit}\en{unit}\\
+\midrule
+m, au \de{(auch AU, AE)}\en{(also AU, AE)}, pc, ly \de{(Lj)}\en{(Lj)}, AA & \de{Meter, Astronomische Einheit, Parsec, Lichtjahr, Ångström}\en{metre, astronomical unit, parsec, light-year, ångström}\\
+Rsun, Rearth, Rjup, Rmoon & \de{Radien von Sonne, Erde, Jupiter, Mond}\en{radii of Sun, Earth, Jupiter, Moon}\\
+g, t, Da, Msun, Mearth, Mjup, Mmoon & \de{Gramm, Tonne, Dalton, Massen von Sonne, Erde, Jupiter, Mond}\en{gram, tonne, dalton, masses of Sun, Earth, Jupiter, Moon}\\
+s, min, h, d, yr \de{(a)}\en{(a)} & \de{Sekunde, Minute, Stunde, Tag, julianisches Jahr}\en{second, minute, hour, day, Julian year}\\
+K, A, mol & Kelvin, Ampere, Mol\\
+Hz, N, Pa, J, W, C, V, T, eV & \de{abgeleitete SI-Einheiten, Elektronvolt}\en{derived SI units, electronvolt}\\
+erg, G \de{(gauss)}\en{(gauss)}, Jy, Lsun, c & \de{Erg, Gauß, Jansky, Sonnenleuchtkraft, Lichtgeschwindigkeit}\en{erg, gauss, jansky, solar luminosity, speed of light}\\
+rad, deg, arcmin, arcsec, mas, sr & \de{Winkel}\en{angles}\\
+\%, 1, 1000 & \de{Prozent, dimensionslos, Zahlfaktor (\texttt{1000 km/s})}\en{per cent, dimensionless, numerical factor (\texttt{1000 km/s})}\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\hhgymMacroSection{astroConvert}
+\begin{NewMacroBox}{astroConvert}{\oarg{Optionen}\marg{Größe}\marg{Einheit}}
+\de{Rechnet eine Größe in eine andere Einheit um und setzt das Ergebnis mit
+siunitx. \cs{astroConvertRaw}\marg{Größe}\marg{Einheit} gibt nur die Zahl
+aus (zum Weiterrechnen, z.\,B. in pgfmath). \cs{astroUnit}\marg{Einheit}
+setzt eine Einheit.}
+\en{Converts a quantity to another unit and typesets the result with
+siunitx. \cs{astroConvertRaw}\marg{quantity}\marg{unit} returns the bare
+number (for further computations, e.\,g. in pgfmath).
+\cs{astroUnit}\marg{unit} typesets a unit.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Größe}\en{quantity}}{1 pc}{\de{Zahl mit Einheit}\en{number with unit}}
+\TAline{\de{Einheit}\en{unit}}{ly}{\de{Zieleinheit}\en{target unit}}
+\midrule
+\OptHead
+\TOline{\meta{\de{wie}\en{as} \cs{astroset}}}{}{\de{z.\,B. \texttt{digits=5}}\en{e.\,g. \texttt{digits=5}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\astroConvert{1 pc}{ly}, \astroConvert[digits=6]{1 au}{km},
+\astroConvert{70 km/(s Mpc)}{1/Gyr},
+\astroUnit{W m^-2 nm^-1}
+\end{tkzltxexample}
+\de{ergibt}\en{gives}
+\astroConvert{1 pc}{ly}, \astroConvert[digits=6]{1 au}{km},
+\astroConvert{70 km/(s Mpc)}{1/Gyr}, \astroUnit{W m^-2 nm^-1}.
+\de{Passen die Dimensionen nicht zusammen (\texttt{\{1 kg\}\{m\}}), bricht
+\LaTeX\ mit einer Fehlermeldung ab.}
+\en{If the dimensions do not match (\texttt{\{1 kg\}\{m\}}), \LaTeX\ stops
+with an error message.}
+
+%----------------------------------------------------------------------
+\subsection{\de{Naturkonstanten}\en{Physical constants}}
+\hhgymMacroSection{astroConstant}
+\begin{NewMacroBox}{astroConstant}{\oarg{Optionen}\marg{Name}}
+\de{Setzt eine Konstante mit Einheit. Weitere Angaben liefern\\
+\cs{astroConstantRaw}\marg{Name}: die Zahl in SI,\\
+\cs{astroConstantSymbol}\marg{Name}: das Formelzeichen,\\
+\cs{astroConstantName}\marg{Name}: die Bezeichnung,\\
+\cs{astroConstantSource}\marg{Name}: die Quelle.}
+\en{Typesets a constant with its unit. More information comes from\\
+\cs{astroConstantRaw}\marg{name}: the number in SI,\\
+\cs{astroConstantSymbol}\marg{name}: the symbol,\\
+\cs{astroConstantName}\marg{name}: the name,\\
+\cs{astroConstantSource}\marg{name}: the source.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{G}{\de{siehe Tabelle}\en{see table}}
+\midrule
+\OptHead
+\TOline{unit}{\de{SI}\en{SI}}{\de{andere Einheit, z.\,B. \texttt{unit=km/s}}\en{another unit, e.\,g. \texttt{unit=km/s}}}
+\TOline{\meta{\de{wie}\en{as} \cs{astroset}}}{}{\texttt{digits}, \texttt{round}, \dots}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+$c = \astroConstant[unit=km/s, digits=6]{c}$,
+$\astroConstantSymbol{Msun} = \astroConstant{Msun}$
+\end{tkzltxexample}
+\de{ergibt}\en{gives}
+$c = \astroConstant[unit=km/s, digits=6]{c}$,
+$\astroConstantSymbol{Msun} = \astroConstant{Msun}$.
+
+\de{Die Tabelle ist mit \cs{astroConstantSymbol}, \cs{astroConstantName},
+\cs{astroConstant} und \cs{astroConstantSource} gesetzt. Exakt sind die
+Werte, die das SI seit 2019 festlegt; die übrigen stammen aus CODATA 2018,
+die nominellen Sonnen- und Planetenwerte aus der IAU-Resolution 2015 B3.}
+\en{The table is typeset with \cs{astroConstantSymbol},
+\cs{astroConstantName}, \cs{astroConstant} and \cs{astroConstantSource}.
+Values fixed by the SI since 2019 are exact; the others come from CODATA 2018,
+the nominal solar and planetary values from IAU Resolution 2015 B3.}
+\newcommand\constrow[1]{\texttt{#1} & $\astroConstantSymbol{#1}$ & \astroConstantName{#1} & \astroConstant[digits=6]{#1} & \astroConstantSource{#1}\\}
+\begin{center}\footnotesize
+\begin{longtable}{@{}ll>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}
+\toprule
+Name & & \de{Bedeutung}\en{meaning} & \de{Wert}\en{value} & \de{Quelle}\en{source}\\
+\midrule\endhead
+\constrow{c}\constrow{G}\constrow{h}\constrow{hbar}\constrow{kB}\constrow{e}
+\constrow{NA}\constrow{sigma}\constrow{wien}\constrow{arad}\constrow{Rgas}
+\constrow{me}\constrow{mp}\constrow{mn}\constrow{u}\constrow{eps0}\constrow{mu0}
+\constrow{au}\constrow{pc}\constrow{ly}\constrow{yr}
+\constrow{GMsun}\constrow{Msun}\constrow{Rsun}\constrow{Lsun}\constrow{Tsun}\constrow{Ssun}
+\constrow{GMearth}\constrow{Mearth}\constrow{Rearth}\constrow{GMjup}\constrow{Mjup}\constrow{Rjup}
+\constrow{Mmoon}\constrow{Rmoon}\constrow{Tcmb}
+\bottomrule
+\end{longtable}
+\end{center}
+
+%----------------------------------------------------------------------
+\subsection{\de{Himmelskörper}\en{Celestial bodies}}
+\hhgymMacroSection{astroobject}
+\begin{NewMacroBox}{astroobject}{\marg{Name}\marg{Eigenschaften}}
+\de{Legt ein Objekt an, das alle späteren Befehle kennen (auch als Wert eines
+Modellparameters, z.\,B. \texttt{M=Sirius}). Fertig vorhanden sind
+\texttt{Sun}, \texttt{Earth}, \texttt{Moon}, \texttt{Jupiter} (auch
+\texttt{Sonne}, \texttt{Erde}, \texttt{Mond}). Zahlen ohne Einheit gelten in
+der Vorgabeeinheit des Typs (Stern: $M_\odot$, $R_\odot$, $L_\odot$, K;
+Planet: $M_\oplus$, $R_\oplus$, AE, d; Galaxie: $M_\odot$, kpc, Mpc).
+Fehlt eine von Leuchtkraft, Radius und Temperatur, wird sie über das
+Stefan-Boltzmann-Gesetz $L=4\pi R^2\sigma T^4$ ergänzt.}
+\en{Defines an object known to all later commands (also as the value of a
+model parameter, e.\,g. \texttt{M=Sirius}). Predefined are \texttt{Sun},
+\texttt{Earth}, \texttt{Moon}, \texttt{Jupiter}. Numbers without a unit are
+taken in the default unit of the type (star: $M_\odot$, $R_\odot$,
+$L_\odot$, K; planet: $M_\oplus$, $R_\oplus$, au, d; galaxy: $M_\odot$, kpc,
+Mpc). If one of luminosity, radius and temperature is missing, it is
+completed with the Stefan-Boltzmann law $L=4\pi R^2\sigma T^4$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{type}{---}{\texttt{star}, \texttt{planet}, \texttt{moon}, \texttt{galaxy}}
+\TOline{like}{---}{\de{Werte eines anderen Objekts übernehmen}\en{copy the values of another object}}
+\TOline{label}{\meta{Name}}{\de{Name für Beschriftungen}\en{name for labels}}
+\TOline{mass, radius}{---}{\de{Masse, Radius}\en{mass, radius}}
+\TOline{temperature, luminosity}{---}{\de{effektive Temperatur, Leuchtkraft}\en{effective temperature, luminosity}}
+\TOline{distance}{---}{\de{Entfernung vom Beobachter}\en{distance from the observer}}
+\TOline{semimajor, period}{---}{\de{große Halbachse, Umlaufzeit}\en{semi-major axis, orbital period}}
+\TOline{eccentricity, inclination, albedo}{---}{\de{Bahnform, Bahnneigung, Albedo}\en{orbit shape, inclination, albedo}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{astroObjectValue}
+\begin{NewMacroBox}{astroObjectValue}{\oarg{Optionen}\marg{Objekt}\marg{Größe}}
+\de{Setzt eine Größe eines Objekts. Neben den Eigenschaften oben gibt es
+die abgeleiteten Größen \texttt{gravity} (Fallbeschleunigung an der
+Oberfläche), \texttt{escape velocity}, \texttt{density} (mittlere Dichte)
+und \texttt{flux} (Strahlungsflussdichte beim Beobachter).
+\cs{astroObjectRawValue} gibt die Zahl aus, \cs{astroObjectName} den Namen.}
+\en{Typesets a quantity of an object. Besides the properties above there are
+the derived quantities \texttt{gravity} (surface gravity), \texttt{escape
+velocity}, \texttt{density} (mean density) and \texttt{flux} (flux at the
+observer). \cs{astroObjectRawValue} returns the number, \cs{astroObjectName}
+the name.}
+\begin{hhgymTable}
+\OptHead
+\TOline{unit}{\de{Vorgabe des Typs}\en{default of the type}}{\de{Einheit der Ausgabe}\en{unit of the output}}
+\TOline{\meta{\de{wie}\en{as} \cs{astroset}}}{}{\texttt{digits}, \dots}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\astroobject{Sirius}{type=star, mass=2.06, radius=1.71, temperature=9940}
+\de{Sirius A: $L = \astroObjectValue{Sirius}{luminosity}
+  = \astroObjectValue[unit=W]{Sirius}{luminosity}$,
+  $g = \astroObjectValue{Sirius}{gravity}$.
+  Erde: $\bar\rho = \astroObjectValue[unit=g/cm^3]{Earth}{density}$,
+  $v_\mathrm{esc} = \astroObjectValue{Earth}{escape velocity}$.}
+\en{Sirius A: $L = \astroObjectValue{Sirius}{luminosity}
+  = \astroObjectValue[unit=W]{Sirius}{luminosity}$,
+  $g = \astroObjectValue{Sirius}{gravity}$.
+  Earth: $\bar\rho = \astroObjectValue[unit=g/cm^3]{Earth}{density}$,
+  $v_\mathrm{esc} = \astroObjectValue{Earth}{escape velocity}$.}
+\end{tkzltxexample}
+\astroobject{Sirius}{type=star, mass=2.06, radius=1.71, temperature=9940}
+\de{Sirius A: $L = \astroObjectValue{Sirius}{luminosity}
+  = \astroObjectValue[unit=W]{Sirius}{luminosity}$,
+  $g = \astroObjectValue{Sirius}{gravity}$.
+  Erde: $\bar\rho = \astroObjectValue[unit=g/cm^3]{Earth}{density}$,
+  $v_\mathrm{esc} = \astroObjectValue{Earth}{escape velocity}$.}
+\en{Sirius A: $L = \astroObjectValue{Sirius}{luminosity}
+  = \astroObjectValue[unit=W]{Sirius}{luminosity}$,
+  $g = \astroObjectValue{Sirius}{gravity}$.
+  Earth: $\bar\rho = \astroObjectValue[unit=g/cm^3]{Earth}{density}$,
+  $v_\mathrm{esc} = \astroObjectValue{Earth}{escape velocity}$.}
+
+%======================================================================
+\section{\de{Diagramme mit pgfplots}\en{Diagrams with pgfplots}}
+\de{Funktionsdiagramme entstehen in einer gewöhnlichen
+\texttt{axis}-Umgebung von pgfplots. Achsen, logarithmische und umgekehrte
+Skalen, Legenden, Gitter und Teilabbildungen (\texttt{groupplots}) stellt man
+wie gewohnt mit pgfplots ein; \textsf{hhgym-astro} liefert die Kurven und
+Messpunkte. Der Stil \texttt{astro axis} wählt eine Farbfolge nach Okabe und
+Ito, die auch bei Farbfehlsichtigkeit unterscheidbar bleibt, und wechselt
+zugleich die Strichart, damit die Kurven auch schwarzweiß
+(\cs{hhgymset}\{\texttt{print=bw}\}) zu unterscheiden sind.}
+\en{Function diagrams are made in an ordinary pgfplots \texttt{axis}
+environment. Axes, logarithmic and reversed scales, legends, grids and
+subplots (\texttt{groupplots}) are set up with pgfplots as usual;
+\textsf{hhgym-astro} provides the curves and data points. The style
+\texttt{astro axis} selects a colour sequence after Okabe and Ito that stays
+distinguishable for colour-blind readers and changes the dash pattern at the
+same time, so that the curves are distinguishable in black and white too
+(\cs{hhgymset}\{\texttt{print=bw}\}).}
+
+\hhgymMacroSection{addastroplot}
+\begin{NewMacroBox}{addastroplot}{\oarg{pgfplots-Optionen}\marg{Modell und Parameter}}
+\de{Zeichnet eine Modellkurve (oder eine Schar) als \cs{addplot+}. Die
+Kurve wird in Lua mit $\ge 200$ Punkten abgetastet, an Knicken verfeinert und
+an Polstellen und nicht definierten Stellen unterbrochen; Werte werden nie
+durch plausibel aussehende Ersatzwerte gefüllt.}
+\en{Draws a model curve (or a family) as \cs{addplot+}. The curve is sampled
+in Lua with $\ge 200$ points, refined at kinks and interrupted at poles and
+undefined points; values are never replaced by plausible-looking
+substitutes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{model}{---}{\de{Name des Modells (Abschnitt~\ref{sec:models})}\en{name of the model (section~\ref{sec:models})}}
+\TOline{fit}{---}{\de{statt \texttt{model}: Kurve einer Anpassung}\en{instead of \texttt{model}: curve of a fit}}
+\TOline{from, to}{---}{\de{Bereich der unabhängigen Größe, Zahl in \texttt{x unit} oder mit Einheit}\en{range of the independent variable, number in \texttt{x unit} or with unit}}
+\TOline{x unit, y unit}{\de{des Modells}\en{of the model}}{\de{Einheiten der Achsen}\en{units of the axes}}
+\TOline{samples}{200}{\de{Anzahl der Stützstellen}\en{number of samples}}
+\TOline{xlog}{\de{auto}\en{auto}}{\de{logarithmisch abtasten (von selbst ab \texttt{to/from} $\ge 100$)}\en{sample logarithmically (automatic for \texttt{to/from} $\ge 100$)}}
+\TOline{ylog}{false}{\de{Werte $\le 0$ auslassen (für \texttt{ymode=log})}\en{omit values $\le 0$ (for \texttt{ymode=log})}}
+\TOline{\meta{Parameter}}{\de{Vorgabe}\en{default}}{\de{z.\,B. \texttt{M=2 Msun}, \texttt{M=Sirius}}\en{e.\,g. \texttt{M=2 Msun}, \texttt{M=Sirius}}}
+\TOline{vary, values}{---}{\de{Schar: Parameter und Liste seiner Werte}\en{family: parameter and list of its values}}
+\TOline{legend}{\de{bei Scharen}\en{for families}}{\de{\texttt{true}, \texttt{false} oder Text}\en{\texttt{true}, \texttt{false} or text}}
+\TOline{y scale}{1}{\de{Faktor für die Kurve}\en{factor for the curve}}
+\TOline{extrapolate}{true}{\de{Teil außerhalb des Gültigkeitsbereichs gepunktet zeichnen (\texttt{false}: weglassen)}\en{draw the part outside the range of validity dotted (\texttt{false}: omit)}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{astroLabel}
+\begin{NewMacroBox}{astroLabel}{\oarg{Optionen}\marg{Modell}\marg{x \de{oder}\en{or} y}}
+\de{Achsenbeschriftung aus Name, Formelzeichen und Einheit des Modells.}
+\en{Axis label from the name, symbol and unit of the model.}
+\begin{hhgymTable}
+\OptHead
+\TOline{unit}{\de{des Modells}\en{of the model}}{\de{andere Einheit (wie \texttt{x unit})}\en{another unit (as \texttt{x unit})}}
+\TOline{short}{---}{\de{nur Formelzeichen und Einheit}\en{only symbol and unit}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=9cm, height=6cm, xmode=log, ymode=log,
+    xlabel={\astroLabel{kepler-period}{x}},
+    ylabel={\astroLabel{kepler-period}{y}},
+    legend pos=north west]
+  \addastroplot[astro curve]{model=kepler-period, from=0.1, to=40,
+    vary=M, values={0.5 Msun, 1 Msun, 2 Msun}}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Gültigkeitsbereiche: Das Hubble-Lemaître-Gesetz $v=H_0 d$ gilt nur für
+$v\ll c$. Der Teil der Kurve jenseits von $v=0{,}1\,c$ erscheint gepunktet,
+und das Log enthält eine Warnung.}
+\en{Ranges of validity: the Hubble-Lemaître law $v=H_0 d$ holds only for
+$v\ll c$. The part of the curve beyond $v=0.1\,c$ appears dotted, and the
+log contains a warning.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=9cm, height=5.5cm,
+    xlabel={\astroLabel{hubble-law}{x}},
+    ylabel={\astroLabel[short, unit=1000 km/s]{hubble-law}{y}},
+    legend pos=north west]
+  \addastroplot[astro curve]{model=hubble-law, from=0, to=1000,
+    y unit=1000 km/s, vary=H0, values={67 km/(s Mpc), 73 km/(s Mpc)}}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Modelle}\en{Models}}\label{sec:models}
+\de{Jedes Modell hat einen Namen, eine Art (exaktes Gesetz, Näherung oder
+empirische Beziehung), Parameter mit dokumentierten Vorgaben, die Formel, die
+Quelle und gegebenenfalls einen Gültigkeitsbereich. Der Kern enthält die
+Grundmodelle; die Bibliotheken bringen weitere mit. \cs{astroModels} nennt
+alle bekannten Modelle: \astroModels.}
+\en{Every model has a name, a type (exact law, approximation or empirical
+relation), parameters with documented defaults, the formula, the reference
+and, where needed, a range of validity. The core contains the basic models;
+the libraries add more. \cs{astroModels} lists all known models:
+\astroModels.}
+\newcommand\modelrow[1]{\texttt{#1} & \astroModelInfo[name]{#1} & \astroModelInfo[formula]{#1} & \astroModelInfo[kind]{#1}\\}
+\begin{center}\footnotesize
+\begin{tabular}{@{}ll>{$}l<{$}>{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+\de{Modell}\en{model} & \de{Bedeutung}\en{meaning} & \multicolumn{1}{l}{\de{Formel}\en{formula}} & \de{Art}\en{type}\\
+\midrule
+\modelrow{kepler-period}\modelrow{circular-velocity}\modelrow{escape-velocity}
+\modelrow{gravity-force}\modelrow{gravity-potential}\modelrow{flux}
+\modelrow{hubble-law}\modelrow{power-law}\modelrow{linear}
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Die allgemeinen Modelle \texttt{power-law} und \texttt{linear} rechnen
+ohne Einheiten mit den Zahlen der Achsen bzw. des Datensatzes.}
+\en{The general models \texttt{power-law} and \texttt{linear} work without
+units on the numbers of the axes or of the data set.}
+
+\hhgymMacroSection{astroModelInfo}
+\begin{NewMacroBox}{astroModelInfo}{\oarg{Angabe}\marg{Modell}}
+\de{Gibt Angaben zu einem Modell aus: \texttt{all} (Vorgabe, als Tabelle),
+\texttt{name}, \texttt{formula}, \texttt{kind}, \texttt{parameters},
+\texttt{validity}, \texttt{reference}.}
+\en{Prints information about a model: \texttt{all} (default, as a table),
+\texttt{name}, \texttt{formula}, \texttt{kind}, \texttt{parameters},
+\texttt{validity}, \texttt{reference}.}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\astroModelInfo{hubble-law}
+\end{tkzltxexample}
+\astroModelInfo{hubble-law}
+
+%----------------------------------------------------------------------
+\subsection{\de{Messdaten}\en{Measured data}}
+\hhgymMacroSection{astrodata}
+\begin{NewMacroBox}{astrodata}{\marg{Name}\marg{Angaben}}
+\de{Legt einen Datensatz an: aus einer Datei (\texttt{file}) oder
+synthetisch aus einem Modell (\texttt{model}, Abschnitt~\ref{sec:synth}).
+Dateien sind Tabellen mit Komma, Semikolon, Tabulator oder Leerzeichen als
+Trenner (wird erkannt), optional mit Kopfzeile; Zeilen mit \texttt{\#} am
+Anfang sind Kommentare. Spalten wählt man über den Namen der Kopfzeile oder
+die Nummer.}
+\en{Defines a data set: from a file (\texttt{file}) or synthetically from a
+model (\texttt{model}, section~\ref{sec:synth}). Files are tables separated
+by comma, semicolon, tab or space (detected automatically), optionally with
+a header line; lines starting with \texttt{\#} are comments. Columns are
+selected by their header name or number.}
+\begin{hhgymTable}
+\OptHead
+\TOline{file}{---}{\de{Datei (relativ zum Dokument oder im TeX-Suchpfad)}\en{file (relative to the document or in the TeX search path)}}
+\TOline{x, y}{1, 2}{\de{Spalten der Werte}\en{columns of the values}}
+\TOline{ex, ey}{---}{\de{Spalten symmetrischer Unsicherheiten}\en{columns of symmetric uncertainties}}
+\TOline{ex-, ex+, ey-, ey+}{---}{\de{Spalten unsymmetrischer Unsicherheiten}\en{columns of asymmetric uncertainties}}
+\TOline{x unit, y unit}{1}{\de{Einheiten in der Datei}\en{units in the file}}
+\TOline{sep}{auto}{\texttt{comma}, \texttt{semicolon}, \texttt{tab}, \texttt{space}}
+\TOline{decimal}{.}{\de{\texttt{,} für Dezimalkomma (mit \texttt{sep=semicolon})}\en{\texttt{,} for a decimal comma (with \texttt{sep=semicolon})}}
+\TOline{header}{auto}{\de{Kopfzeile vorhanden}\en{header line present}}
+\TOline{skip, comment}{0, \#}{\de{Zeilen am Anfang überspringen, Kommentarzeichen}\en{lines to skip at the start, comment character}}
+\TOline{label}{---}{\de{Text für die Legende}\en{text for the legend}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{addastrodata}
+\begin{NewMacroBox}{addastrodata}{\oarg{pgfplots-Optionen}\marg{Name}\marg{Optionen}}
+\de{Zeichnet einen Datensatz als Messpunkte mit Fehlerbalken (falls
+vorhanden), umgerechnet in die Einheiten der Achsen.}
+\en{Draws a data set as points with error bars (if present), converted to
+the units of the axes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{x unit, y unit}{\de{des Datensatzes}\en{of the data set}}{\de{Einheiten der Achsen}\en{units of the axes}}
+\TOline{errors}{true}{\de{Fehlerbalken zeichnen}\en{draw error bars}}
+\TOline{legend}{\de{auto}\en{auto}}{\de{\texttt{false} oder Text; synthetische Daten werden immer als solche bezeichnet}\en{\texttt{false} or text; synthetic data are always labelled as such}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Die Datei \texttt{hhgym-astro-planets.csv} enthält große Halbachse (AE)
+und Umlaufzeit (Jahre) der acht Planeten:}
+\en{The file \texttt{hhgym-astro-planets.csv} contains semi-major axis (au)
+and orbital period (years) of the eight planets:}
+\begin{tkzltxexample}[]
+\astrodata{planets}{file=hhgym-astro-planets.csv, x=a, y=T,
+  x unit=au, y unit=yr, label=\de{Planeten}\en{planets}}
+\end{tkzltxexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=9cm, height=6cm, xmode=log, ymode=log,
+    xlabel={\astroLabel[short, unit=km]{kepler-period}{x}},
+    ylabel={\astroLabel[short, unit=d]{kepler-period}{y}},
+    legend pos=north west]
+  \addastroplot[astro curve]{model=kepler-period, from=0.3, to=40,
+    x unit=km, y unit=d, from=3e7 km, to=6e9 km, legend=true}
+  \addastrodata{planets}{x unit=km, y unit=d}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+
+%----------------------------------------------------------------------
+\subsection{\de{Synthetische Messwerte}\en{Synthetic data}}\label{sec:synth}
+\de{Für Arbeitsblätter und Regressionsaufgaben erzeugt \cs{astrodata} mit
+\texttt{model=\dots} künstliche Messwerte: Modellwerte an gleichmäßig
+verteilten Stellen plus normalverteiltes Rauschen. Der Zufallsgenerator ist
+in Lua selbst geschrieben; derselbe \texttt{seed} gibt deshalb in jeder
+TeX-Version dieselben Werte. Synthetische Daten tragen in der Legende immer
+den Zusatz „synthetische Daten“, damit sie nicht für echte
+Beobachtungen gehalten werden.}
+\en{For worksheets and regression exercises \cs{astrodata} with
+\texttt{model=\dots} creates artificial data: model values at evenly spaced
+points plus normally distributed noise. The random generator is written in
+Lua itself, so the same \texttt{seed} gives the same values in every TeX
+version. Synthetic data always carry the note “synthetic data” in the
+legend, so that they are not mistaken for real observations.}
+\begin{hhgymTable}
+\OptHead
+\TOline{model, \meta{Parameter}}{---}{\de{Modell und Parameter wie bei \cs{addastroplot}}\en{model and parameters as for \cs{addastroplot}}}
+\TOline{from, to, n}{1, 10, 10}{\de{Bereich und Anzahl der Punkte}\en{range and number of points}}
+\TOline{xlog}{false}{\de{Punkte logarithmisch verteilen}\en{distribute points logarithmically}}
+\TOline{noise}{5\textbackslash\%}{\de{Streuung: \texttt{3\textbackslash\%} relativ, \texttt{500 km/s} absolut, Zahl absolut in \texttt{y unit}}\en{scatter: \texttt{3\textbackslash\%} relative, \texttt{500 km/s} absolute, number absolute in \texttt{y unit}}}
+\TOline{relative noise}{---}{\de{relativ als Zahl, z.\,B. \texttt{0.03}}\en{relative as a number, e.\,g. \texttt{0.03}}}
+\TOline{x noise}{---}{\de{relative Streuung auch in $x$}\en{relative scatter in $x$ as well}}
+\TOline{seed}{1}{\de{Startwert des Zufallsgenerators}\en{seed of the random generator}}
+\TOline{errors}{true}{\de{Streuung als Fehlerbalken speichern}\en{store the scatter as error bars}}
+\TOline{x unit, y unit}{\de{des Modells}\en{of the model}}{\de{Einheiten der erzeugten Werte}\en{units of the generated values}}
+\end{hhgymTable}
+
+%----------------------------------------------------------------------
+\subsection{\de{Anpassung an Messwerte}\en{Fitting}}
+\hhgymMacroSection{astrofit}
+\begin{NewMacroBox}{astrofit}{\marg{Name}\marg{Angaben}}
+\de{Passt freie Parameter eines Modells nach der Methode der kleinsten
+Quadrate an einen Datensatz an (Levenberg-Marquardt). Haben die Daten
+Unsicherheiten in $y$, wird gewichtet ($\chi^2$); sonst werden die
+Parameterfehler aus der Streuung der Residuen geschätzt. Die Startwerte sind
+die angegebenen oder die Vorgaben des Modells.}
+\en{Fits free parameters of a model to a data set by least squares
+(Levenberg-Marquardt). If the data have uncertainties in $y$, the fit is
+weighted ($\chi^2$); otherwise the parameter errors are estimated from the
+scatter of the residuals. Start values are the given ones or the model
+defaults.}
+\begin{hhgymTable}
+\OptHead
+\TOline{data}{---}{\de{Datensatz}\en{data set}}
+\TOline{model}{---}{\de{Modell}\en{model}}
+\TOline{free}{\de{alle}\en{all}}{\de{freie Parameter, z.\,B. \texttt{free=\{A,k\}}}\en{free parameters, e.\,g. \texttt{free=\{A,k\}}}}
+\TOline{\meta{Parameter}}{\de{Vorgabe}\en{default}}{\de{feste Werte bzw. Startwerte}\en{fixed values or start values}}
+\TOline{weights}{true}{\de{Unsicherheiten als Gewichte benutzen}\en{use uncertainties as weights}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{astroFitValue}
+\begin{NewMacroBox}{astroFitValue}{\oarg{Optionen}\marg{Anpassung}\marg{Angabe}}
+\de{Ergebnis einer Anpassung: ein Parameter (\texttt{M}), sein Fehler
+(\texttt{error M}) oder eine Kennzahl: \texttt{chi2}, \texttt{redchi2}
+($\chi^2$ pro Freiheitsgrad), \texttt{dof}, \texttt{n}, \texttt{r2}
+(Bestimmtheitsmaß). \cs{astroFitResult} setzt Wert und Fehler als
+$(x\pm\Delta x)$, \cs{astroFitRawValue} gibt die Zahl aus.}
+\en{Result of a fit: a parameter (\texttt{M}), its error (\texttt{error M})
+or a figure of merit: \texttt{chi2}, \texttt{redchi2} ($\chi^2$ per degree of
+freedom), \texttt{dof}, \texttt{n}, \texttt{r2} (coefficient of
+determination). \cs{astroFitResult} typesets value and error as
+$(x\pm\Delta x)$, \cs{astroFitRawValue} returns the number.}
+\begin{hhgymTable}
+\OptHead
+\TOline{unit}{\de{des Parameters}\en{of the parameter}}{\de{Einheit der Ausgabe}\en{unit of the output}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection{addastroresiduals}
+\begin{NewMacroBox}{addastroresiduals}{\oarg{pgfplots-Optionen}\marg{Anpassung}\marg{Optionen}}
+\de{Zeichnet die Residuen (Messwert minus angepasstes Modell) in den
+Einheiten des Datensatzes, z.\,B. in einem zweiten Diagramm darunter.}
+\en{Draws the residuals (measured value minus fitted model) in the units of
+the data set, e.\,g. in a second diagram below.}
+\end{NewMacroBox}
+
+\de{Beispiel: ein synthetisches Hubble-Diagramm mit Anpassung von $H_0$.}
+\en{Example: a synthetic Hubble diagram with a fit of $H_0$.}
+\begin{tkzexample}[]
+\astrodata{hub}{model=hubble-law, H0=72 km/(s Mpc), from=15 Mpc,
+  to=400 Mpc, n=14, noise=1500 km/s, seed=3}
+\astrofit{hubfit}{data=hub, model=hubble-law}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=9cm, height=5.5cm, name=main,
+    xticklabels={}, xmin=0, xmax=420,
+    ylabel={\astroLabel[short]{hubble-law}{y}}, legend pos=north west]
+  \addastrodata{hub}{}
+  \addastroplot[astro curve]{fit=hubfit, from=0, to=420}
+\end{axis}
+\begin{axis}[astro axis, width=9cm, height=3.2cm, xmin=0, xmax=420,
+    at={(main.south west)}, anchor=north west, yshift=-2pt,
+    xlabel={\astroLabel[short]{hubble-law}{x}}, ylabel={$\Delta v$}, ytick={-3000,0,3000}]
+  \addplot[gray, forget plot] coordinates {(0,0) (420,0)};
+  \addastroresiduals{hubfit}{}
+\end{axis}
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzltxexample}[]
+$H_0 = \astroFitResult{hubfit}{H0}$,
+$\chi^2/\nu = \astroFitValue[digits=2]{hubfit}{redchi2}$
+\end{tkzltxexample}
+\de{ergibt}\en{gives}
+$H_0 = \astroFitResult{hubfit}{H0}$,
+$\chi^2/\nu = \astroFitValue[digits=2]{hubfit}{redchi2}$.
+
+\de{Mit dem allgemeinen Potenzgesetz lässt sich das dritte Keplersche Gesetz
+aus den Planetendaten bestimmen; die Lösung erscheint nur mit
+\cs{hhgymset}\{\texttt{solutions}\}.}
+\en{With the general power law Kepler's third law can be determined from the
+planetary data; the solution only appears with
+\cs{hhgymset}\{\texttt{solutions}\}.}
+\begin{tkzexample}[]
+\astrofit{kep}{data=planets, model=power-law, free={A,k}}
+\hhgymset{solutions}
+\de{Ansatz $T = A\,a^k$:
+  \hhgymIfSolutions{$k = \astroFitResult{kep}{k}$,
+  $A = \astroFitResult{kep}{A}$}{$k = \dots$}}
+\en{Ansatz $T = A\,a^k$:
+  \hhgymIfSolutions{$k = \astroFitResult{kep}{k}$,
+  $A = \astroFitResult{kep}{A}$}{$k = \dots$}}
+\end{tkzexample}
+
+\hhgymMacroSection{astroexport}
+\begin{NewMacroBox}{astroexport}{\marg{Datei}\marg{Modell und Parameter}}
+\de{Schreibt Kurvenpunkte als CSV-Datei (Kopfzeile mit Formelzeichen und
+Einheiten), etwa für eine Wertetabelle oder eine Tabellenkalkulation.
+Schlüssel wie bei \cs{addastroplot} (ohne Scharen).}
+\en{Writes curve points to a CSV file (header with symbols and units), e.\,g.
+for a table of values or a spreadsheet. Keys as for \cs{addastroplot}
+(without families).}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\astroexport{hhgym-astro-kepler.csv}{model=kepler-period, M=1 Msun,
+  from=0.5 au, to=5 au, samples=4, x unit=au, y unit=d}
+\VerbatimInput{hhgym-astro-kepler.csv}
+\end{tkzltxexample}
+\astroexport{hhgym-astro-kepler.csv}{model=kepler-period, M=1 Msun,
+  from=0.5 au, to=5 au, samples=4, x unit=au, y unit=d}
+\VerbatimInput[fontsize=\small]{hhgym-astro-kepler.csv}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das
+ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil,
+\texttt{.append style} ergänzt ihn. Die Probe zeigt den Stil an einem einfachen
+Stück; ein Strich steht dort, wo ein Stil allein nichts zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the
+whole document or until the end of the group: \texttt{.style} replaces a style,
+\texttt{.append style} adds to it. The sample shows the style on a simple piece; a
+dash marks styles that draw nothing on their own.}
+\begin{hhgymStyles}
+\hhgymStyle{none}{astro extrapolated}{densely dotted, thin}{\de{Modell außerhalb der Messwerte}\en{model outside the data}}
+\hhgymStyle{none}{astro axis}{cycle list name=astro, every axis plot/.append style=\{thick\}, every axis plot post/.append style=\{mark size=1.6pt\}, \dots}{\de{Achsen mit pgfplots}\en{pgfplots axis}}
+\hhgymStyle{none}{astro curve}{mark=none}{\de{Modellkurven}\en{model curves}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\pgfplotsset{astro axis/.append style={axis background/.style={fill=yellow!10}},
+  astro curve/.append style={red, very thick}}
+\begin{tikzpicture}
+\begin{axis}[astro axis, width=9cm, height=5cm, xmode=log, ymode=log,
+    xlabel={\astroLabel{kepler-period}{x}},
+    ylabel={\astroLabel{kepler-period}{y}}]
+  \addastroplot[astro curve]{model=kepler-period, from=0.3, to=40, xlog}
+\end{axis}
+\end{tikzpicture}}
+\end{tkzexample}

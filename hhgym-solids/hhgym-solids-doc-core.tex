@@ -1,0 +1,1323 @@
+% hhgym-solids: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{anderes geht nicht}\en{no other engine}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{luadraw}{\de{ab Version 3.8, zeichnet die Körper}\en{version 3.8 or later, draws the solids}}
+\hhgymNeed{animate}{\de{für die Bibliothek \texttt{animation}}\en{for the library \texttt{animation}}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-solids}
+\end{tkzltxexample}
+\de{Bibliotheken lädt man als Paketoption oder später in der Präambel, siehe
+Abschnitt~\ref{sec:libs}.}
+\en{Libraries are loaded as package options or later in the preamble, see
+section~\ref{sec:libs}.}
+\de{Das Paket braucht \textbf{LuaLaTeX} und lädt Ti\emph{k}Z und
+\textsf{luadraw} (ab Version~3.8, mit der Option \texttt{3d}). Ist
+\textsf{luadraw} in der eigenen \TeX-Installation noch nicht vorhanden,
+kopiert man den Ordner \texttt{files} von
+\url{https://github.com/pfradin/luadraw} nach
+\texttt{texmf/tex/lualatex/luadraw}. Jede Szene wird in
+\texttt{\textbackslash jobname-sol<n>.tkz} zwischengespeichert und nur neu
+gerechnet, wenn sich ihr Inhalt (oder \texttt{hhgym-solids.lua}) ändert. Mit
+der Paketoption \texttt{recompute} wird alles neu gerechnet.}
+\en{The package needs \textbf{LuaLaTeX} and loads Ti\emph{k}Z and
+\textsf{luadraw} (version~3.8 or later, with the option \texttt{3d}). If
+\textsf{luadraw} is not yet part of your \TeX\ installation, copy the folder
+\texttt{files} of \url{https://github.com/pfradin/luadraw} to
+\texttt{texmf/tex/lualatex/luadraw}. Every scene is cached in
+\texttt{\textbackslash jobname-sol<n>.tkz} and only recomputed when its
+content (or \texttt{hhgym-solids.lua}) changes. The package option
+\texttt{recompute} recomputes everything.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Szenen}\en{Scenes}}
+\de{Alle räumlichen Objekte stehen in einer Umgebung \texttt{solidscene}. Sie
+ist selbst ein vollständiges Bild (eine \texttt{tikzpicture}) und steht im
+Text, in einer Abbildung oder in einem Ti\emph{k}Z-Knoten. Die Befehle in
+der Umgebung werden zuerst nur gesammelt; am Ende rechnet Lua die ganze
+Szene: Körper werden aufgebaut, abgewandelt und geschnitten, Flächen
+beleuchtet, und \textsf{luadraw} zeichnet alles mit richtiger Verdeckung.
+Beschriftungen liegen obenauf.}
+\en{All spatial objects are placed in a \texttt{solidscene} environment. It
+is a complete picture of its own (a \texttt{tikzpicture}) and can stand in
+the text, in a figure or in a Ti\emph{k}Z node. The commands inside the
+environment are only collected at first; at the end Lua computes the whole
+scene: solids are built, modified and cut, faces are lit, and
+\textsf{luadraw} draws everything with correct hiding. Labels lie on top.}
+
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=W, a=3, names=auto, fill=orange!60]{cube}
+  \solidPath[color=red, width=1.2]{A,G}
+\end{solidscene}\quad
+\begin{solidscene}
+  \solid[fill=yellow!70, numbers=faces]{dodecahedron}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Optionen, Zahlen und Punkte}\en{Options, numbers and points}}
+\de{Optionen sind Listen \texttt{Schlüssel=Wert}; Werte mit Kommas stehen in
+geschweiften Klammern (\texttt{shift=\{1,2,0\}}). Zahlen dürfen Rechenausdrücke
+in Lua-Schreibweise sein: \texttt{sqrt(2)}, \texttt{2*pi}, \texttt{x\textasciicircum 2},
+\texttt{sin(30)}, \texttt{cos}, \texttt{tan}, \texttt{atan} (in Grad wie in Ti\emph{k}Z und allen hhgym-Paketen; \texttt{rad(x)} und \texttt{deg(x)} rechnen um),
+\texttt{exp}, \texttt{ln}, \texttt{abs}, \texttt{sinh} usw.
+Winkel von Drehungen und Blickrichtungen werden in Grad angegeben. Makros in
+den Optionen, etwa die Variable einer \cs{foreach}-Schleife, werden vorher
+expandiert.}
+\en{Options are lists \texttt{key=value}; values containing commas are put in
+braces (\texttt{shift=\{1,2,0\}}). Numbers may be expressions in Lua
+notation: \texttt{sqrt(2)}, \texttt{2*pi}, \texttt{x\textasciicircum 2},
+\texttt{sin(30)}, \texttt{cos}, \texttt{tan}, \texttt{atan} (in degrees as in Ti\emph{k}Z and all hhgym packages; \texttt{rad(x)} and \texttt{deg(x)} convert),
+\texttt{exp}, \texttt{ln}, \texttt{abs}, \texttt{sinh} and so on.
+Angles of rotations and viewing directions are given in degrees. Macros in
+the options, such as the variable of a \cs{foreach} loop, are expanded
+first.}
+
+\de{Wo ein \textbf{Punkt} verlangt ist, gibt es diese Formen:}
+\en{Wherever a \textbf{point} is expected, these forms are allowed:}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\de{Form}\en{form} & \de{Bedeutung}\en{meaning}\\
+\midrule
+\texttt{(1,2,3)} & \de{Koordinaten}\en{coordinates}\\
+\texttt{A} & \de{benannter Punkt (\cs{solidPoint}, Eckennamen, Schnittpunkte)}\en{named point (\cs{solidPoint}, vertex names, section points)}\\
+\texttt{W.3} & \de{Ecke Nr.~3 des Körpers \texttt{W}}\en{vertex no.~3 of the solid \texttt{W}}\\
+\texttt{W.f2} & \de{Schwerpunkt der Fläche Nr.~2 von \texttt{W}}\en{centroid of face no.~2 of \texttt{W}}\\
+\texttt{W.c} & \de{Mittelpunkt (Eckenmittel) von \texttt{W}}\en{centre (mean of the vertices) of \texttt{W}}\\
+\texttt{K.uv(30,45)} & \de{Punkt auf der Fläche des runden Körpers \texttt{K} (Abschnitt~\ref{sec:surfaces})}\en{point on the surface of the round solid \texttt{K} (section~\ref{sec:surfaces})}\\
+\texttt{A!0.5!G} & \de{Teilungspunkt $A+0{,}5\,(G-A)$}\en{dividing point $A+0.5\,(G-A)$}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{\de{Koordinaten und Blickrichtung}\en{Coordinates and viewing direction}}
+\de{Die $z$-Achse zeigt nach oben. \texttt{view=\{\meta{az}\}\{\meta{el}\}} gibt die
+Richtung zum Betrachter an, wie in allen hhgym-Paketen: der Azimut \meta{az}
+ist der Winkel in der $xy$-Ebene von der $x$-Achse aus, die Höhe \meta{el}
+der Winkel über der $xy$-Ebene (\meta{el}$=0$: waagerecht, \meta{el}$=90$: von
+oben). An luadraw geht daraus \texttt{viewdir=\{az, 90-el\}}. Die Vorgabe
+\texttt{\{-60\}\{25\}} zeigt einen Würfel $ABCDEFGH$ mit $A$ im Ursprung so,
+wie man ihn aus der Schule kennt: $A$ vorn links, $B$ vorn rechts. Projiziert
+wird parallel oder zentral (\texttt{projection=central}).}
+\en{The $z$-axis points upwards. \texttt{view=\{\meta{az}\}\{\meta{el}\}} gives the
+direction towards the viewer, as in all hhgym packages: the azimuth \meta{az}
+is the angle in the $xy$-plane measured from the $x$-axis, the elevation
+\meta{el} the angle above the $xy$-plane (\meta{el}$=0$: horizontal,
+\meta{el}$=90$: from above). luadraw receives \texttt{viewdir=\{az, 90-el\}}.
+The default \texttt{\{-60\}\{25\}} shows a cube $ABCDEFGH$ with $A$ at the
+origin as it is drawn at school: $A$ front left, $B$ front right. The
+projection is parallel or central (\texttt{projection=central}).}
+
+\begin{tkzexample}[]
+\foreach \v in {{-60}{25},{-30}{20},{20}{30},{-90}{0}}{%
+  \begin{solidscene}[view={\v}, scale=0.6]
+    \solidAxes[length=2.6, labels={$x$,$y$,$z$}]
+    \solid[a=1.6, names=auto, fill=hhgymblau!30!white]{cube}
+  \end{solidscene}\quad}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Die Szene}\en{The scene}}\label{sec:scene}
+\hhgymEnvSection{solidscene}
+\begin{NewEnvBox}{solidscene}{\oarg{\de{Optionen}\en{options}}}
+\de{Sammelt Körper und weitere Objekte und zeichnet sie am Ende als ein Bild.
+In der Umgebung gibt es \cs{solid}, \cs{solidCut}, \cs{solidPlane},
+\cs{solidPoint}, \cs{solidPath}, \cs{solidCurve}, \cs{solidCircle},
+\cs{solidRightAngle}, \cs{solidLabel}, \cs{solidFaceText}, \cs{solidAxes}
+und \cs{solidTikz}.}
+\en{Collects solids and further objects and draws them as one picture at the
+end. Inside the environment there are \cs{solid}, \cs{solidCut},
+\cs{solidPlane}, \cs{solidPoint}, \cs{solidPath}, \cs{solidCurve},
+\cs{solidCircle}, \cs{solidRightAngle}, \cs{solidLabel}, \cs{solidFaceText},
+\cs{solidAxes} and \cs{solidTikz}.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{view}{\{-60\}\{25\}}{\de{Blickrichtung \{Azimut\}\{Höhe\} in Grad; auch \texttt{front}, \texttt{back}, \texttt{left}, \texttt{right} (\texttt{side}), \texttt{top}, \texttt{bottom}, \texttt{iso}}\en{viewing direction \{azimuth\}\{elevation\} in degrees; also \texttt{front}, \texttt{back}, \texttt{left}, \texttt{right} (\texttt{side}), \texttt{top}, \texttt{bottom}, \texttt{iso}}}
+\TOenvline{projection}{parallel}{\de{\texttt{parallel}, \texttt{central} oder \texttt{oblique} (Schrägbild)}\en{\texttt{parallel}, \texttt{central} or \texttt{oblique}}}
+\TOenvline{oblique}{\{0.5\}\{45\}}{\de{Schrägbild: Verkürzung und Winkel der Tiefenlinien; auch \texttt{oblique factor}, \texttt{oblique angle}}\en{oblique projection: factor and angle of the depth lines; also \texttt{oblique factor}, \texttt{oblique angle}}}
+\TOenvline{grid paper}{---}{\de{Karopapier hinter dem Bild, Karogröße in cm (Stil \texttt{solid grid paper})}\en{squared paper behind the picture, size of the squares in cm (style \texttt{solid grid paper})}}
+\TOenvline{distance}{15}{\de{Abstand des Auges bei Zentralprojektion}\en{distance of the eye for central projection}}
+\TOenvline{scale}{1}{\de{Maßstab: 1 Einheit = \texttt{scale} cm}\en{scale: 1 unit = \texttt{scale} cm}}
+\TOenvline{light}{default}{\de{Licht: \texttt{default} (von vorn links oben), \texttt{viewer} (vom Auge), \texttt{none} (ohne Schattierung) oder eine Richtung \{x,y,z\}}\en{light: \texttt{default} (from front upper left), \texttt{viewer} (from the eye), \texttt{none} (no shading) or a direction \{x,y,z\}}}
+\TOenvline{lights}{---}{\de{mehrere Lichter: \{\{x,y,z\}:Stärke:Farbe, \dots\}; statt der Richtung auch \texttt{viewer}, \texttt{default} oder \texttt{point\{x,y,z\}} (Lampe an einem Ort)}\en{several lights: \{\{x,y,z\}:strength:colour, \dots\}; instead of the direction also \texttt{viewer}, \texttt{default} or \texttt{point\{x,y,z\}} (lamp at a place)}}
+\TOenvline{shading}{color}{\de{\texttt{hatch} oder \texttt{cross hatch}: Schraffur statt Farbe}\en{\texttt{hatch} or \texttt{cross hatch}: hatching instead of colour}}
+\TOenvline{hatch \dots}{---}{\de{\texttt{distance}, \texttt{direction}, \texttt{angle}, \texttt{color}, \texttt{width}, \texttt{background} der Schraffur}\en{\texttt{distance}, \texttt{direction}, \texttt{angle}, \texttt{color}, \texttt{width}, \texttt{background} of the hatching}}
+\TOenvline{ambient}{0.45}{\de{Grundhelligkeit (0 bis 1)}\en{ambient brightness (0 to 1)}}
+\TOenvline{specular}{0}{\de{Stärke des Glanzlichts}\en{strength of the highlight}}
+\TOenvline{hidden edges}{densely dashed}{\de{verdeckte Kanten und Linien: \texttt{dashed}, \texttt{densely dashed}, \texttt{loosely dashed}, \texttt{dotted}, \texttt{dash dot}, ein Muster wie \texttt{\{3pt\}\{1pt\}} oder \texttt{none}}\en{hidden edges and lines: \texttt{dashed}, \texttt{densely dashed}, \texttt{loosely dashed}, \texttt{dotted}, \texttt{dash dot}, a pattern such as \texttt{\{3pt\}\{1pt\}} or \texttt{none}}}
+\TOenvline{hidden scale}{0.6}{\de{Strichstärke verdeckter Linien relativ zu sichtbaren}\en{line width of hidden lines relative to visible ones}}
+\TOenvline{edge color}{black}{\de{Kantenfarbe aller Körper}\en{edge colour of all solids}}
+\TOenvline{edge width}{0.6}{\de{Kantenstärke in pt}\en{edge width in pt}}
+\TOenvline{method}{auto}{\de{\texttt{exact} (luadraw, auch für sich durchdringende Körper), \texttt{painter} (schnell, Maleralgorithmus), \texttt{auto}}\en{\texttt{exact} (luadraw, also for interpenetrating solids), \texttt{painter} (fast, painter's algorithm), \texttt{auto}}}
+\TOenvline{exact limit}{400}{\de{bei \texttt{auto}: höchstens so viele Flächen für \texttt{exact}}\en{with \texttt{auto}: at most this many faces for \texttt{exact}}}
+\TOenvline{margin}{0.3}{\de{Rand in cm (ein Wert oder \{l,r,o,u\})}\en{margin in cm (one value or \{l,r,t,b\})}}
+\TOenvline{background}{---}{\de{Hintergrundfarbe}\en{background colour}}
+\TOenvline{solid style}{---}{\de{Optionen für alle Körper dieser Szene}\en{options for all solids of this scene}}
+\TOenvline{box}{\de{automatisch}\en{automatic}}{\de{Raumbereich \{x$_1$,x$_2$,y$_1$,y$_2$,z$_1$,z$_2$\}, in dem Ebenen gezeichnet werden}\en{region \{x$_1$,x$_2$,y$_1$,y$_2$,z$_1$,z$_2$\} in which planes are drawn}}
+\TOenvline{box margin}{0.6}{\de{Zuschlag zum automatischen Raumbereich}\en{extra space around the automatic region}}
+\TOenvline{window}{\de{automatisch}\en{automatic}}{\de{Bildausschnitt \{x$_1$,x$_2$,y$_1$,y$_2$\} in Bildkoordinaten}\en{picture window \{x$_1$,x$_2$,y$_1$,y$_2$\} in picture coordinates}}
+\TOenvline{picture options}{---}{\de{Optionen für die \texttt{tikzpicture}, z.\,B. \texttt{baseline}}\en{options for the \texttt{tikzpicture}, e.\,g. \texttt{baseline}}}
+\end{hhgymTable}
+\de{\cs{solidsceneset}\marg{Optionen} setzt Voreinstellungen für alle
+folgenden Szenen, \cs{solidset}\marg{Optionen} für alle folgenden Körper.}
+\en{\cs{solidsceneset}\marg{options} sets defaults for all following scenes,
+\cs{solidset}\marg{options} for all following solids.}
+\end{NewEnvBox}
+
+\de{\textbf{Licht.} Jede Fläche wird nach dem Lambertschen Gesetz
+beleuchtet: Helligkeit $=$ \texttt{ambient} $+ (1-$\texttt{ambient}$)\cdot
+\max(0,\vec n\cdot\vec l)$, dazu auf Wunsch ein Glanzlicht.}
+\en{\textbf{Light.} Each face is lit according to Lambert's law: brightness
+$=$ \texttt{ambient} $+ (1-$\texttt{ambient}$)\cdot\max(0,\vec n\cdot\vec l)$,
+plus an optional highlight.}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.8]
+  \solid[r=1.4, fill=orange]{sphere}
+\end{solidscene}
+\begin{solidscene}[scale=0.8, light={0,-1,0.2}, ambient=0.2]
+  \solid[r=1.4, fill=orange]{sphere}
+\end{solidscene}
+\begin{solidscene}[scale=0.8, specular=0.7]
+  \solid[r=1.4, fill=orange]{sphere}
+\end{solidscene}
+\begin{solidscene}[scale=0.8, light=none]
+  \solid[r=1.4, fill=orange, edges=false]{sphere}
+\end{solidscene}
+\end{tkzexample}
+
+\de{\textbf{Mehrere Lichter, Schraffur, Schwarzweiß.} Für den Druck ohne Farbe
+gibt es zwei Wege: \texttt{shading=hatch} schraffiert die Flächen umso
+dichter, je dunkler sie sind, und
+\texttt{\textbackslash hhgymset\{print=bw\}} setzt alles in Graustufen.}
+\en{\textbf{Several lights, hatching, black and white.} There are two ways to
+print without colour: \texttt{shading=hatch} hatches the faces the more
+densely the darker they are, and
+\texttt{\textbackslash hhgymset\{print=bw\}} turns everything into grey.}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.8, ambient=0.15, specular=0.3,
+    lights={{1,0,0.3}:0.8:red, {-1,-1,1}:0.8:blue!50!white}]
+  \solid[r=1.4, fill=white, edges=false]{sphere}
+\end{solidscene}
+\begin{solidscene}[scale=0.8, shading=hatch]
+  \solid[a=1.3]{dodecahedron}
+\end{solidscene}
+\begin{solidscene}[scale=0.8, shading=cross hatch, light={1,-1,1.5}]
+  \solid[r=1.4]{sphere}
+\end{solidscene}
+{\hhgymset{print=bw}%
+\begin{solidscene}[scale=0.8]
+  \solid[a=1.6, color by=type]{cuboctahedron}
+\end{solidscene}}
+\end{tkzexample}
+
+\de{\textbf{Schrägbild.} \texttt{projection=oblique} zeichnet wie auf dem
+Schulheft: Breite und Höhe in wahrer Größe, Tiefenlinien unter $45^\circ$
+auf die Hälfte verkürzt.}
+\en{\textbf{Oblique projection.} \texttt{projection=oblique} draws as in a school
+exercise book: width and height in true size, depth lines at $45^\circ$
+shortened to one half.}
+\begin{tkzexample}[]
+\begin{solidscene}[projection=oblique, grid paper=0.5]
+  \solid[a=3, names=auto, opacity=0.8]{cube}
+\end{solidscene}\quad
+\begin{solidscene}[projection=oblique, oblique={0.7}{30}]
+  \solid[n=6, a=1.2, h=2.5, fill=orange!50]{prism}
+\end{solidscene}
+\end{tkzexample}
+
+\de{\textbf{Zentralprojektion und Hintergrund.}}
+\en{\textbf{Central projection and background.}}
+\begin{tkzexample}[]
+\begin{solidscene}[projection=central, distance=9, view={-55}{28},
+    background=hhgymblau!8]
+  \solid[a=3, names=auto, fill=yellow!60]{cube}
+  \solid[shift={4,0,0}, n=6, a=1.2, h=3, fill=red!45]{prism}
+\end{solidscene}
+\end{tkzexample}
+
+\de{\textbf{Exakt oder schnell.} \texttt{method=exact} übergibt alle Flächen
+und Linien an \textsf{luadraw} (\cs{Dscene3d}): Flächen werden an anderen
+Flächen zerteilt, sodass auch sich durchdringende Körper richtig erscheinen.
+Bei sehr vielen Flächen (Kugeln, Tori, Flächenstücke) wird das langsam und
+die Ausgabe groß; dann wählt \texttt{auto} den Maleralgorithmus:
+Flächen nach der Tiefe sortiert, Kanten, Linien und Punkte stückweise durch
+Strahltest auf Verdeckung geprüft. Hier durchdringen sich Würfel und
+Oktaeder:}
+\en{\textbf{Exact or fast.} \texttt{method=exact} passes all faces and lines
+to \textsf{luadraw} (\cs{Dscene3d}): faces are split at other faces so that
+interpenetrating solids are shown correctly too. With very many faces
+(spheres, tori, surface patches) this becomes slow and the output large; then
+\texttt{auto} chooses the painter's algorithm: faces sorted by depth, edges,
+lines and points tested piecewise for being hidden by a ray test. Here a
+cube and an octahedron interpenetrate:}
+\begin{tkzexample}[]
+\begin{solidscene}[method=exact]
+  \solid[a=2.4, center, fill=yellow!70]{cube}
+  \solid[a=3.4, fill=red!50]{octahedron}
+\end{solidscene}
+\begin{solidscene}[method=painter]
+  \solid[a=2.4, center, fill=yellow!70]{cube}
+  \solid[a=3.4, fill=red!50]{octahedron}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidsceneset}
+\begin{NewMacroBox}{solidsceneset}{\marg{\de{Optionen}\en{options}}}
+\de{Hängt Optionen an die Voreinstellungen aller folgenden Szenen an (in
+einer Gruppe nur bis zu deren Ende).}
+\en{Appends options to the defaults of all following scenes (inside a group
+only until its end).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Optionen}\en{options}}{view=\{-40\}\{20\}}{\de{beliebige Optionen von \texttt{solidscene}}\en{any options of \texttt{solidscene}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begingroup
+\solidsceneset{view={-35}{15}, scale=0.7, specular=0.4}
+\begin{solidscene}\solid[fill=green!50]{icosahedron}\end{solidscene}
+\begin{solidscene}\solid[fill=green!50]{cuboctahedron}\end{solidscene}
+\endgroup
+\end{tkzexample}
+
+\hhgymMacroSection{solidset}
+\begin{NewMacroBox}{solidset}{\marg{\de{Optionen}\en{options}}}
+\de{Hängt Optionen an die Voreinstellungen aller folgenden Körper (\cs{solid}
+und \cs{solidNet}) an.}
+\en{Appends options to the defaults of all following solids (\cs{solid} and
+\cs{solidNet}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Optionen}\en{options}}{fill=red!40}{\de{beliebige Optionen von \cs{solid}}\en{any options of \cs{solid}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begingroup
+\solidset{fill=red!45, edge color=red!40!black, hidden edges=none}
+\begin{solidscene}[scale=0.7]
+  \solid{tetrahedron}
+  \solid[shift={3,0,0}]{octahedron}
+\end{solidscene}
+\endgroup
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Körper}\en{Solids}}\label{sec:solid}
+\hhgymMacroSection{solid}
+\begin{NewMacroBox}{solid}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Ein Körper aus dem Katalog (Abschnitte~\ref{sec:cat1}--\ref{sec:cat5}).
+Er wird zuerst gebaut, dann abgewandelt (Abschnitt~\ref{sec:mod}), dann
+skaliert, gedreht und verschoben. Bei den Arten kommt es auf
+Groß-/Kleinschreibung, Leerzeichen und Bindestriche nicht an; viele haben
+auch deutsche Namen (\texttt{würfel}, \texttt{quader}, \texttt{kegel}
+\dots).}
+\en{A solid from the catalogue (sections~\ref{sec:cat1}--\ref{sec:cat5}). It
+is built first, then modified (section~\ref{sec:mod}), then scaled, rotated
+and shifted. Case, spaces and hyphens do not matter in the kind; many kinds
+also have German names (\texttt{würfel}, \texttt{quader}, \texttt{kegel}
+\dots).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Art}\en{kind}}{cube}{\de{Name des Körpers}\en{name of the solid}}
+\midrule
+\OptHead
+\TOline{name}{solid<n>}{\de{Name für Schnitte, Punkte (\texttt{W.3}), Netze und Werte}\en{name for cuts, points (\texttt{W.3}), nets and values}}
+\TOline{\de{Maße}\en{sizes}}{---}{\de{je nach Art: \texttt{a}, \texttt{b}, \texttt{c}, \texttt{r}, \texttt{R}, \texttt{h}, \texttt{n} \dots{} (Katalog)}\en{depending on the kind: \texttt{a}, \texttt{b}, \texttt{c}, \texttt{r}, \texttt{R}, \texttt{h}, \texttt{n} \dots{} (catalogue)}}
+\midrule
+\TOline{fill}{\de{hellblau}\en{light blue}}{\de{Farbe der Außenseite}\en{colour of the outside}}
+\TOline{inner fill}{\de{aufgehellt}\en{lightened}}{\de{Farbe der Innenseite (bei offenen Körpern sichtbar)}\en{colour of the inside (visible for open solids)}}
+\TOline{opacity}{1}{\de{Deckkraft der Flächen}\en{opacity of the faces}}
+\TOline{color by}{---}{\de{\texttt{index} (Farben der Reihe nach), \texttt{type} (nach Eckenzahl der Fläche), \texttt{x}, \texttt{y}, \texttt{z} (Farbverlauf)}\en{\texttt{index} (colours in turn), \texttt{type} (by number of vertices of the face), \texttt{x}, \texttt{y}, \texttt{z} (gradient)}}
+\TOline{face colors}{---}{\de{Farbliste für \texttt{index} und \texttt{type}}\en{colour list for \texttt{index} and \texttt{type}}}
+\TOline{palette}{\de{4 Farben}\en{4 colours}}{\de{Farbliste für \texttt{color by=x|y|z}}\en{colour list for \texttt{color by=x|y|z}}}
+\TOline{face fill}{---}{\de{einzelne Flächen: \texttt{\{3:red, 5:blue\}}}\en{single faces: \texttt{\{3:red, 5:blue\}}}}
+\TOline{face opacity}{---}{\de{Deckkraft einzelner Flächen: \texttt{\{2:0.3\}}}\en{opacity of single faces: \texttt{\{2:0.3\}}}}
+\midrule
+\TOline{mode}{shaded}{\de{\texttt{shaded}, \texttt{flat} (ohne Licht), \texttt{wireframe} (nur Kanten, verdeckte gestrichelt), \texttt{none} (unsichtbar)}\en{\texttt{shaded}, \texttt{flat} (no light), \texttt{wireframe} (edges only, hidden ones dashed), \texttt{none} (invisible)}}
+\TOline{edges}{true}{\de{Kanten zeichnen}\en{draw edges}}
+\TOline{edge color, edge width}{black, 0.6}{\de{Farbe und Stärke (pt) der Kanten}\en{colour and width (pt) of the edges}}
+\TOline{hidden edges}{\de{wie Szene}\en{as scene}}{\de{verdeckte Kanten dieses Körpers (Stil oder \texttt{none})}\en{hidden edges of this solid (style or \texttt{none})}}
+\TOline{crease}{1 / 30}{\de{nur Kanten mit größerem Knickwinkel (Grad) zeichnen; 30 bei runden Körpern}\en{only draw edges with a larger dihedral bend (degrees); 30 for round solids}}
+\TOline{outline}{\de{rund: true}\en{round: true}}{\de{Umriss (Silhouette) zeichnen}\en{draw the outline (silhouette)}}
+\TOline{grid}{false}{\de{alle Netzlinien zeichnen (runde Körper, Flächen)}\en{draw all mesh lines (round solids, surfaces)}}
+\midrule
+\TOline{names}{---}{\de{Eckennamen \texttt{\{A,B,\dots\}} oder \texttt{auto}; sie werden zu benannten Punkten}\en{vertex names \texttt{\{A,B,\dots\}} or \texttt{auto}; they become named points}}
+\TOline{numbers}{---}{\de{\texttt{vertices}, \texttt{faces} oder \texttt{both}: Nummern anzeigen}\en{\texttt{vertices}, \texttt{faces} or \texttt{both}: show numbers}}
+\TOline{label font, label color}{\textbackslash small}{\de{Schrift und Farbe der Eckennamen}\en{font and colour of the vertex names}}
+\TOline{label distance}{0.08}{\de{Abstand der Namen von der Ecke}\en{distance of the names from the vertex}}
+\TOline{hidden labels}{true}{\de{Namen verdeckter Ecken blass zeigen}\en{show names of hidden vertices faintly}}
+\TOline{dots, dot color, dot scale}{---}{\de{Ecken als Punkte}\en{vertices as dots}}
+\midrule
+\TOline{scale}{1}{\de{Streckung um den Ursprung}\en{scaling about the origin}}
+\TOline{rotate x, rotate y, rotate z}{0}{\de{Drehung um die Achse (Grad), in der angegebenen Reihenfolge}\en{rotation about the axis (degrees), in the given order}}
+\TOline{rotate}{---}{\de{\{Winkel, x, y, z\}: Drehung um die Achse durch 0}\en{\{angle, x, y, z\}: rotation about the axis through 0}}
+\TOline{axis}{---}{\de{\{x,y,z\}: die $z$-Achse des Körpers in diese Richtung drehen}\en{\{x,y,z\}: turn the solid's $z$-axis into this direction}}
+\TOline{center}{---}{\de{Körper zuerst in den Ursprung schieben}\en{first move the solid to the origin}}
+\TOline{shift, at}{---}{\de{Verschiebung \{x,y,z\} oder Punkt}\en{shift \{x,y,z\} or point}}
+\midrule
+\TOline{dual, truncate, chamfer, kis, frame, remove faces, unfold}{---}{\de{Abwandlungen, Abschnitt~\ref{sec:mod}}\en{modifications, section~\ref{sec:mod}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein erstes Beispiel mit Lage, Farben und Beschriftung:}
+\en{A first example with position, colours and labels:}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-50}{28}]
+  \solid[name=P, n=6, a=1, h=2.5, fill=yellow!60,
+      numbers=vertices]{prism}
+  \solid[shift={3.5,0,0}, rotate z=30, n=5, a=1.6, h=2.5,
+    color by=index,
+        face colors={red!50,orange!70,yellow!70,green!50,cyan!50,
+          blue!40},
+    names=auto]{pyramid}
+  \solid[shift={7,0,0.6}, axis={1,0,1}, r=0.6, h=2.2,
+      fill=violet!45]{cylinder}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Quader, Würfel und Verwandte}\en{Cuboids, cubes and relatives}}\label{sec:cat1}
+\de{Würfel, Quader, Spat und Keil haben eine Ecke $A$ im Ursprung und ihre
+Grundfläche in der $xy$-Ebene; \texttt{names=auto} benennt die Ecken wie in
+der Schule: $ABCD$ unten gegen den Uhrzeigersinn, $EFGH$ darüber.}
+\en{Cube, cuboid, parallelepiped and wedge have a vertex $A$ at the origin and
+their base in the $xy$-plane; \texttt{names=auto} names the vertices as at
+school: $ABCD$ at the bottom counter-clockwise, $EFGH$ above.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X l@{}}
+\toprule
+\de{Art}\en{kind} & \de{Maße (Vorgabe)}\en{sizes (default)} & \de{Ecken}\en{vertices}\\
+\midrule
+\texttt{cube} (\texttt{würfel}) & \texttt{a} (2) & $A\dots H$\\
+\texttt{cuboid} (\texttt{quader}, \texttt{box}) & \texttt{a, b, c} (3, 2, 1.5) & $A\dots H$\\
+\texttt{parallelepiped} (\texttt{spat}) & \texttt{u, v, w} (\{3,0,0\}, \{1,2,0\}, \{0.5,0.5,2\}) & $A\dots H$\\
+\texttt{wedge} (\texttt{keil}) & \texttt{a, b, c} (3, 2, 1.5) & $A\dots F$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.7]
+  \solid[a=2, names=auto]{cube}
+  \solid[shift={3.5,0,0}, a=3, b=2, c=1.5, fill=orange!50]{cuboid}
+  \solid[shift={8,0,0}, fill=green!40]{parallelepiped}
+  \solid[shift={13,0,0}, names=auto, fill=red!40]{wedge}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Prismen und Pyramiden}\en{Prisms and pyramids}}\label{sec:cat2}
+\de{Die Grundfläche liegt in der $xy$-Ebene, ihr Mittelpunkt im Ursprung.
+Statt eines regelmäßigen $n$-Ecks kann jede Grundfläche als Punktliste
+\texttt{base=\{(x,y),\dots\}} angegeben werden. \texttt{direction} macht
+Prismen schief, \texttt{apex} Pyramiden.}
+\en{The base lies in the $xy$-plane with its centre at the origin. Instead of
+a regular $n$-gon any base can be given as a point list
+\texttt{base=\{(x,y),\dots\}}. \texttt{direction} makes prisms oblique,
+\texttt{apex} pyramids.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\de{Art}\en{kind} & \de{Maße (Vorgabe)}\en{sizes (default)}\\
+\midrule
+\texttt{prism} (\texttt{prisma}) & \de{\texttt{n} (6), Seite \texttt{a} (1) oder Umkreisradius \texttt{r}, Höhe \texttt{h} (2), \texttt{base}, \texttt{direction} \{x,y,z\}, \texttt{phase} (Drehung der Grundfläche), \texttt{open} (ohne Deckel)}\en{\texttt{n} (6), side \texttt{a} (1) or circumradius \texttt{r}, height \texttt{h} (2), \texttt{base}, \texttt{direction} \{x,y,z\}, \texttt{phase} (rotation of the base), \texttt{open} (without lids)}\\
+\texttt{antiprism} & \de{\texttt{n} (5), \texttt{a} (1.2) oder \texttt{r}, \texttt{h} (für gleichseitige Dreiecke)}\en{\texttt{n} (5), \texttt{a} (1.2) or \texttt{r}, \texttt{h} (for equilateral triangles)}\\
+\texttt{pyramid} (\texttt{pyramide}) & \de{\texttt{n} (4), \texttt{a} (2) oder \texttt{r}, \texttt{h} (2.5), \texttt{base}, \texttt{apex} \{x,y,z\}, \texttt{phase}, \texttt{open}; Ecken $A,B,\dots,S$}\en{\texttt{n} (4), \texttt{a} (2) or \texttt{r}, \texttt{h} (2.5), \texttt{base}, \texttt{apex} \{x,y,z\}, \texttt{phase}, \texttt{open}; vertices $A,B,\dots,S$}\\
+\texttt{truncated pyramid} (\texttt{pyramidenstumpf}) & \de{\texttt{n} (4), \texttt{a1}/\texttt{a2} (3/1.5) oder \texttt{r1}/\texttt{r2}, \texttt{h} (2)}\en{\texttt{n} (4), \texttt{a1}/\texttt{a2} (3/1.5) or \texttt{r1}/\texttt{r2}, \texttt{h} (2)}\\
+\texttt{bipyramid} (\texttt{doppelpyramide}) & \de{\texttt{n} (5), \texttt{a} (1.5) oder \texttt{r}, \texttt{h} (1.6, je Hälfte)}\en{\texttt{n} (5), \texttt{a} (1.5) or \texttt{r}, \texttt{h} (1.6, per half)}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.7]
+  \solid[n=3, a=2, h=2.5, names=auto, fill=yellow!60]{prism}
+  \solid[shift={2.5,0,0},
+      base={(0,0),(2,0),(2,1),(1,1),(1,2),(0,2)}, h=1,
+    direction={0.6,0.4,1}, fill=red!40]{prism}
+  \solid[shift={7.5,0,0}, n=7, a=1, fill=green!45,
+      color by=type]{antiprism}
+\end{solidscene}
+
+\begin{solidscene}[scale=0.7]
+  \solid[apex={1,0.5,2.5}, names=auto, fill=orange!50]{pyramid}
+  \solid[shift={4.5,0,0}, n=6, a1=2, a2=1, h=1.5,
+      fill=cyan!40]{truncated pyramid}
+  \solid[shift={9,0,1.6}, n=4, fill=violet!40]{bipyramid}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Platonische Körper}\en{Platonic solids}}\label{sec:cat3}
+\de{\texttt{tetrahedron}, \texttt{octahedron}, \texttt{dodecahedron},
+\texttt{icosahedron} (deutsch \texttt{tetraeder}, \texttt{oktaeder},
+\texttt{dodekaeder}, \texttt{ikosaeder}) und der Würfel. Das Maß ist die
+Kantenlänge \texttt{a}. Das Tetraeder steht mit einer Fläche auf der
+$xy$-Ebene (Ecken $A,B,C,D$), das Oktaeder hat seine Ecken auf den Achsen,
+Dodekaeder und Ikosaeder haben den Mittelpunkt im Ursprung.}
+\en{\texttt{tetrahedron}, \texttt{octahedron}, \texttt{dodecahedron},
+\texttt{icosahedron} (German \texttt{tetraeder}, \texttt{oktaeder},
+\texttt{dodekaeder}, \texttt{ikosaeder}) and the cube. The size is the edge
+length \texttt{a}. The tetrahedron stands on the $xy$-plane with one face
+(vertices $A,B,C,D$), the octahedron has its vertices on the axes,
+dodecahedron and icosahedron are centred at the origin.}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.7, specular=0.3]
+  \solid[a=2.5, names=auto, fill=red!50]{tetrahedron}
+  \solid[shift={4.5,0,1.8}, a=2.5, fill=yellow!70]{octahedron}
+  \solid[shift={9,0,1.6}, a=1.4, fill=green!50]{dodecahedron}
+  \solid[shift={13.5,0,1.6}, a=1.8,
+      fill=hhgymblau!50!white]{icosahedron}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Archimedische Körper}\en{Archimedean solids}}\label{sec:cat4}
+\de{Die Daten stammen aus dem Modul \texttt{luadraw\_polyhedrons}; Maß ist die
+Kantenlänge \texttt{a} (Vorgabe 1), der Mittelpunkt liegt im Ursprung.
+\texttt{color by=type} färbt nach der Eckenzahl der Flächen.}
+\en{The data come from the module \texttt{luadraw\_polyhedrons}; the size is
+the edge length \texttt{a} (default 1), the centre is at the origin.
+\texttt{color by=type} colours by the number of vertices of the faces.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\de{Art}\en{kind} & \de{Name}\en{name}\\
+\midrule
+\texttt{cuboctahedron} & \de{Kuboktaeder}\en{cuboctahedron}\\
+\texttt{icosidodecahedron} & \de{Ikosidodekaeder}\en{icosidodecahedron}\\
+\texttt{truncated tetrahedron}, \texttt{truncated cube}, \texttt{truncated octahedron} & \de{Tetra-, Hexa-, Oktaederstumpf}\en{truncated tetrahedron, cube, octahedron}\\
+\texttt{truncated dodecahedron}, \texttt{truncated icosahedron} & \de{Dodekaeder-, Ikosaederstumpf (Fußball)}\en{truncated dodecahedron, icosahedron (football)}\\
+\texttt{rhombicuboctahedron}, \texttt{rhombicosidodecahedron} & \de{Rhombenkuboktaeder, Rhombenikosidodekaeder}\en{rhombicuboctahedron, rhombicosidodecahedron}\\
+\texttt{truncated cuboctahedron}, \texttt{truncated icosidodecahedron} & \de{Großes Rhombenkub-, Rhombenikosidodekaeder}\en{great rhombicuboctahedron, rhombicosidodecahedron}\\
+\texttt{snub cube}, \texttt{snub dodecahedron} & \de{abgeschrägtes Hexaeder, Dodekaeder (\texttt{\dots right}: Spiegelbild)}\en{snub cube, snub dodecahedron (\texttt{\dots right}: mirror image)}\\
+\texttt{small stellated dodecahedron}, \texttt{octahemioctahedron} & \de{zwei Sternkörper}\en{two star polyhedra}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{tkzexample}[]
+\foreach \k in {cuboctahedron, icosidodecahedron,
+    truncated tetrahedron,
+  truncated cube, truncated octahedron, truncated dodecahedron,
+  truncated icosahedron, rhombicuboctahedron,
+      rhombicosidodecahedron,
+  truncated cuboctahedron, truncated icosidodecahedron, snub cube,
+  snub dodecahedron, small stellated dodecahedron}{%
+  \begin{tabular}{@{}c@{}}
+  \begin{solidscene}[scale=0.42, margin=0.1]
+    \solid[color by=type, hidden edges=none, edge width=0.4,
+      face colors={orange!70!yellow, hhgymblau!45!white,
+          green!45!white}]{\k}
+  \end{solidscene}\\[-2pt]\tiny\k
+  \end{tabular}}
+\end{tkzexample}
+
+\subsection{\de{Runde Körper}\en{Round solids}}\label{sec:cat5}
+\de{Runde Körper sind fein facettiert (\texttt{n} Teile ringsum, \texttt{m}
+Teile auf dem Meridian). Gezeichnet werden nur Knickkanten (\texttt{crease})
+und der Umriss; \texttt{grid} zeigt das Netz. Die Achse ist die $z$-Achse,
+die Grundfläche liegt in der $xy$-Ebene, Kugeln und Tori haben den
+Mittelpunkt im Ursprung.}
+\en{Round solids are finely faceted (\texttt{n} parts around, \texttt{m} parts
+along the meridian). Only crease edges (\texttt{crease}) and the outline are
+drawn; \texttt{grid} shows the mesh. The axis is the $z$-axis, the base lies
+in the $xy$-plane, spheres and tori are centred at the origin.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\de{Art}\en{kind} & \de{Maße (Vorgabe)}\en{sizes (default)}\\
+\midrule
+\texttt{cylinder} (\texttt{zylinder}) & \texttt{r} (1), \texttt{h} (2.5), \texttt{n} (48), \texttt{open}\\
+\texttt{cone} (\texttt{kegel}) & \texttt{r} (1.2), \texttt{h} (2.5), \texttt{n}, \texttt{open}\\
+\texttt{frustum} (\texttt{kegelstumpf}) & \texttt{r1} (1.5), \texttt{r2} (0.8), \texttt{h} (2), \texttt{n}, \texttt{open}\\
+\texttt{tube} (\texttt{hohlzylinder}, \texttt{ring}) & \de{innen \texttt{r} (0.7), außen \texttt{R} (1.2), \texttt{h} (1.5), \texttt{n}}\en{inner \texttt{r} (0.7), outer \texttt{R} (1.2), \texttt{h} (1.5), \texttt{n}}\\
+\texttt{sphere} (\texttt{kugel}) & \texttt{r} (1.5), \texttt{n} (36), \texttt{m} (18)\\
+\texttt{hemisphere} (\texttt{halbkugel}) & \texttt{r} (1.5), \texttt{n}, \texttt{m} (9), \texttt{open}\\
+\texttt{cap} (\texttt{kugelkappe}) & \de{Kugelradius \texttt{r} (1.5), Kappenhöhe \texttt{h} (0.8), \texttt{n}, \texttt{m}, \texttt{open}}\en{sphere radius \texttt{r} (1.5), cap height \texttt{h} (0.8), \texttt{n}, \texttt{m}, \texttt{open}}\\
+\texttt{torus} & \de{Mittenradius \texttt{R} (1.6), Rohrradius \texttt{r} (0.55), \texttt{n} (36), \texttt{m} (18)}\en{centre radius \texttt{R} (1.6), tube radius \texttt{r} (0.55), \texttt{n} (36), \texttt{m} (18)}\\
+\texttt{geodesic} (\texttt{geode}) & \de{Radius \texttt{r} (1.5), Frequenz \texttt{frequency} (3): unterteiltes Ikosaeder}\en{radius \texttt{r} (1.5), \texttt{frequency} (3): subdivided icosahedron}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.6, view={-60}{22}]
+  \solid[fill=yellow!60]{cylinder}
+  \solid[shift={3.5,0,0}, fill=red!45]{cone}
+  \solid[shift={7.5,0,0}, fill=green!45]{frustum}
+  \solid[shift={11.5,0,0}, fill=orange!60,
+      inner fill=orange!20]{tube}
+\end{solidscene}
+
+\begin{solidscene}[scale=0.52, view={-60}{22}]
+  \solid[shift={0,0,1.5}, fill=hhgymblau!50!white]{sphere}
+  \solid[shift={4,0,0}, fill=violet!45]{hemisphere}
+  \solid[shift={8,0,0}, fill=cyan!45]{cap}
+  \solid[shift={12,0,1.5}, frequency=2, fill=white,
+      color by=type]{geodesic}
+\end{solidscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-60}{30}, specular=0.5, scale=0.8]
+  \solid[fill=orange!90!red]{torus}
+  \solid[shift={5,0,0}, R=1.4, r=0.4, n=24, m=12, grid, fill=white,
+    rotate x=60]{torus}
+  \solid[shift={9,0,-1}, open, fill=green!50,
+      inner fill=red!40]{cone}
+  \solid[shift={12,0,-1}, open, fill=yellow!60,
+      inner fill=hhgymblau!40]{cylinder}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Flächen und Rotationskörper}\en{Surfaces and solids of revolution}}\label{sec:cat6}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\de{Art}\en{kind} & \de{Maße}\en{sizes}\\
+\midrule
+\texttt{surface} (\texttt{graph}) & \de{$z=f(x,y)$: \texttt{f}, \texttt{x range} (\{-2,2\}), \texttt{y range} (wie \texttt{x range}), \texttt{grid} (\{20,20\})}\en{$z=f(x,y)$: \texttt{f}, \texttt{x range} (\{-2,2\}), \texttt{y range} (as \texttt{x range}), \texttt{grid} (\{20,20\})}\\
+\texttt{parametric} & \de{$(x,y,z)(u,v)$: \texttt{x}, \texttt{y}, \texttt{z}, \texttt{u range}, \texttt{v range} (\{0,1\}), \texttt{grid} (\{24,24\}), \texttt{wrap u}, \texttt{wrap v} (geschlossen)}\en{$(x,y,z)(u,v)$: \texttt{x}, \texttt{y}, \texttt{z}, \texttt{u range}, \texttt{v range} (\{0,1\}), \texttt{grid} (\{24,24\}), \texttt{wrap u}, \texttt{wrap v} (closed)}\\
+\texttt{revolution} & \de{um die $z$-Achse: Radius \texttt{r} als Funktion von \texttt{z} mit \texttt{z range} oder Profil \texttt{profile=\{(r,z),\dots\}}; \texttt{n}, \texttt{m}, \texttt{open}}\en{about the $z$-axis: radius \texttt{r} as a function of \texttt{z} with \texttt{z range} or a profile \texttt{profile=\{(r,z),\dots\}}; \texttt{n}, \texttt{m}, \texttt{open}}\\
+\texttt{saddle} (\texttt{sattel}) & $z=(x^2-y^2)/2$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-50}{30}]
+  \solid[f=sin(deg(x))*cos(deg(y)), x range={-3,3}, grid={30,30}, color by=z,
+    palette={blue,cyan,yellow,red}, edges=false]{surface}
+  \solidAxes[negative, length={3.6,3.6,1.8}]
+\end{solidscene}
+\begin{solidscene}[view={-50}{20}, specular=0.5]
+  \solid[x={(2+0.5*cos(v))*cos(u)}, y={(2+0.5*cos(v))*sin(u)},
+    z={0.5*sin(v)+0.3*rad(u)}, u range={0,720}, v range={0,360},
+    grid={80,16}, wrap v, fill=orange, edges=false]{parametric}
+\end{solidscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-60}{18}]
+  \solid[r=1+0.3*sin(deg(3*z)), z range={0,3},
+      fill=violet!45]{revolution}
+  \solid[shift={3.5,0,0},
+      profile={(0,0),(1.2,0),(1.2,0.3),(0.3,0.6),
+    (0.2,1.8),(0.9,2.6),(0.8,3)}, open, fill=yellow!60,
+        inner fill=red!40]{revolution}
+  \solid[shift={7,0,1}, grid, fill=green!40, crease=90]{saddle}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Eigene Körper und Dateien}\en{Own solids and files}}\label{sec:cat7}
+\de{\texttt{custom} baut einen Körper aus \texttt{vertices=\{(x,y,z),\dots\}}
+und \texttt{faces=\{\{1,2,3\},\dots\}} (Ecken ab 1 gezählt; mit
+\texttt{index from zero} ab 0). Die Flächen werden nach außen orientiert
+(\texttt{orient=false} schaltet das ab). \texttt{file} liest eine Datei im
+OBJ- oder OFF-Format: \texttt{file=\{modell.obj\}}.}
+\en{\texttt{custom} builds a solid from \texttt{vertices=\{(x,y,z),\dots\}} and
+\texttt{faces=\{\{1,2,3\},\dots\}} (vertices counted from 1; with
+\texttt{index from zero} from 0). The faces are oriented outwards
+(\texttt{orient=false} switches this off). \texttt{file} reads a file in OBJ
+or OFF format: \texttt{file=\{model.obj\}}.}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-50}{25}]
+  \solid[vertices={(0,0,0),(3,0,0),(3,2,0),(0,2,0),(1,1,2),(2,1,2)},
+    faces={{1,2,3,4},{1,2,6,5},{2,3,6},{3,4,5,6},{4,1,5}},
+    fill=orange!50, numbers=both]{custom}
+\end{solidscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Abwandlungen}\en{Modifications}}\label{sec:mod}
+\de{Die Abwandlungen wirken in dieser Reihenfolge: \texttt{dual},
+\texttt{truncate}, \texttt{chamfer}, \texttt{kis}, dann Lage
+(\texttt{scale}, Drehungen, \texttt{shift}), dann \texttt{unfold},
+\texttt{remove faces} und \texttt{frame}. Sie setzen konvexe (oder
+sternförmige) Polyeder voraus.}
+\en{The modifications act in this order: \texttt{dual}, \texttt{truncate},
+\texttt{chamfer}, \texttt{kis}, then position (\texttt{scale}, rotations,
+\texttt{shift}), then \texttt{unfold}, \texttt{remove faces} and
+\texttt{frame}. They assume convex (or star-shaped) polyhedra.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\de{Option}\en{option} & \de{Wirkung}\en{effect}\\
+\midrule
+\texttt{dual}, \texttt{dual scale} & \de{dualer Körper (Polarität an der Kantenmittelkugel); Streckung}\en{dual solid (polarity in the midsphere); scaling}\\
+\texttt{truncate=t} & \de{Ecken abstumpfen: Schnitt im Bruchteil $t$ jeder Kante ($0<t\le\frac12$; $t=\frac12$ ergibt z.\,B. aus dem Würfel das Kuboktaeder)}\en{truncate vertices: cut at the fraction $t$ of every edge ($0<t\le\frac12$; $t=\frac12$ turns the cube into the cuboctahedron)}\\
+\texttt{chamfer=t} & \de{Kanten brechen: Flächen um $t$ zum Mittelpunkt verkleinert, Kanten und Ecken werden neue Flächen}\en{chamfer edges: faces shrunk by $t$ towards their centre, edges and vertices become new faces}\\
+\texttt{stellate} & \de{ohne Wert: Sternform, jede Fläche durch die Verlängerung ihrer Nachbarflächen ersetzt; mit Zahl wie \texttt{kis}}\en{without a value: stellation, each face replaced by the extensions of its neighbours; with a number like \texttt{kis}}\\
+\texttt{kis=h} & \de{auf jede Fläche eine Pyramide der Höhe $h$ (negativ: nach innen)}\en{a pyramid of height $h$ on every face (negative: inwards)}\\
+\texttt{frame=t}, \texttt{frame faces} & \de{Flächen als Rahmen mit Loch (Lochgröße $t$), nur für die genannten Flächen}\en{faces as frames with a hole (hole size $t$), only for the listed faces}\\
+\texttt{remove faces=\{1,3\}} & \de{Flächen weglassen (Blick ins Innere)}\en{omit faces (look inside)}\\
+\texttt{unfold=t}, \texttt{root} & \de{zum Bruchteil $t$ aufklappen (0: zu, 1: flaches Netz); Grundfläche \texttt{root} (Nummer, Vorgabe die unterste)}\en{unfold to the fraction $t$ (0: closed, 1: flat net); base face \texttt{root} (number, default the lowest)}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{\de{Dual}\en{Dual}}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-55}{20}]
+  \solid[a=3, center, fill=yellow!60, opacity=0.35,
+      hidden edges=none]{cube}
+  \solid[a=3, center, dual, fill=red!55]{cube}
+  \solid[shift={4.5,0,0}, a=1.6, fill=green!45, opacity=0.35,
+      hidden edges=none]{dodecahedron}
+  \solid[shift={4.5,0,0}, a=1.6, dual,
+      fill=hhgymblau!60!white]{dodecahedron}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Abstumpfen und Kantenbrechen}\en{Truncation and chamfering}}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.8, view={-55}{25}]
+  \foreach \t/\x in {0.15/0, 0.33/3.3, 0.5/6.6}{%
+    \solid[a=2.4, shift={\x,0,0}, truncate=\t, color by=type,
+      face colors={yellow!70, red!50}, hidden edges=none]{cube}}
+  \solid[a=2.4, shift={9.9,0,0}, chamfer=0.25, color by=type,
+    face colors={yellow!70, red!50, hhgymblau!45!white},
+        hidden edges=none]{cube}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Pyramiden aufsetzen}\en{Capping with pyramids}}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-55}{25}, specular=0.3]
+  \solid[a=2, center, kis=1, fill=orange!70]{cube}
+  \solid[shift={4,0,0}, a=1.4, kis=1.2, fill=yellow!70,
+      hidden edges=none]{dodecahedron}
+  \solid[shift={8,0,0}, a=1.9, kis=-0.4, fill=green!50,
+      hidden edges=none]{icosahedron}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Sternformen}\en{Stellation}}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.7, hidden edges=none]
+  \solid[stellate, fill=orange!60]{octahedron}
+\end{solidscene}
+\begin{solidscene}[scale=0.7, hidden edges=none]
+  \solid[a=1, stellate, fill=yellow!70]{dodecahedron}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Rahmen und offene Körper}\en{Frames and open solids}}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-55}{28}]
+  \solid[a=1.5, frame=0.6, fill=cyan!60, inner fill=red!40,
+      hidden edges=none]{dodecahedron}
+  \solid[shift={4,0,-1.2}, a=2.4, remove faces={2}, fill=yellow!60,
+    inner fill=hhgymblau!35, numbers=faces]{cube}
+  \solid[shift={8,0,0}, a=2.4, center, frame=0.5, frame faces={2,3},
+    fill=orange!60, inner fill=yellow!40]{cube}
+\end{solidscene}
+\end{tkzexample}
+
+\subsection{\de{Aufklappen}\en{Unfolding}}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-60}{30}, scale=0.5]
+  \foreach \t/\x in {0.2/0, 0.5/5.5, 0.85/12}{%
+    \solid[a=2, shift={\x,0,0}, unfold=\t, color by=index,
+      face colors={red!50,yellow!70,green!50,hhgymblau!45!white,
+        orange!70,violet!40}]{cube}}
+\end{solidscene}
+\begin{solidscene}[view={-70}{32}]
+  \solid[a=1.3, unfold=0.55, color by=index,
+    face colors={hhgymblau!55!white, orange!80!yellow,
+      green!45!white, red!45!white, yellow!80!white}]{dodecahedron}
+\end{solidscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Ebene Schnitte}\en{Plane sections}}\label{sec:cut}
+\hhgymMacroSection{solidCut}
+\begin{NewMacroBox}{solidCut}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}\marg{\de{Ebene}\en{plane}}}
+\de{Schneidet den benannten Körper mit einer Ebene. Behalten wird der Teil
+unterhalb (\texttt{below}), oberhalb (\texttt{above}) oder beide Teile;
+„oben“ ist die Seite, in die die nach oben gerichtete Normale zeigt (bei
+senkrechten Ebenen: $+y$, sonst $+x$). Die Schnittfläche schließt die Teile
+und wird gefärbt. Der zweite Teil bei \texttt{keep=both} heißt
+\texttt{<Name>'}. Mehrere Schnitte nacheinander sind möglich. Auch
+nicht konvexe und durchbohrte Körper werden richtig geschnitten; die
+Schnittfläche darf aus mehreren Teilen bestehen und Löcher haben.}
+\en{Cuts the named solid with a plane. The part below (\texttt{below}), above
+(\texttt{above}) or both parts are kept; “above” is the side into which the
+upward normal points (for vertical planes: $+y$, else $+x$). The section
+closes the parts and is coloured. With \texttt{keep=both} the second part is
+called \texttt{<name>'}. Several cuts in a row are possible. Non-convex solids
+and solids with holes are cut correctly too; the section may consist of
+several parts and have holes.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{W}{\de{Name eines vorher definierten Körpers}\en{name of a solid defined before}}
+\TAline{\de{Ebene}\en{plane}}{x+y+z=4}{\de{Gleichung}\en{equation}}
+\TAline{}{1,1,1,-4}{\de{$a,b,c,d$ für $ax+by+cz+d=0$}\en{$a,b,c,d$ for $ax+by+cz+d=0$}}
+\TAline{}{E,B,D}{\de{drei Punkte}\en{three points}}
+\TAline{}{(0,0,1),(0,1,1)}{\de{Punkt und Normalenvektor}\en{point and normal vector}}
+\midrule
+\OptHead
+\TOline{keep}{below}{\de{\texttt{below}, \texttt{above}, \texttt{both} oder \texttt{none} (nur die Schnittfläche)}\en{\texttt{below}, \texttt{above}, \texttt{both} or \texttt{none} (section only)}}
+\TOline{gap}{0}{\de{Teile entlang der Normalen auseinanderrücken}\en{move the parts apart along the normal}}
+\TOline{open}{false}{\de{Teile nicht mit der Schnittfläche schließen}\en{do not close the parts with the section}}
+\TOline{section fill}{red!65!white}{\de{Farbe der Schnittfläche}\en{colour of the section}}
+\TOline{section edge color}{red!60!black}{\de{Farbe des Schnittrands}\en{colour of the section border}}
+\TOline{section width}{1}{\de{Stärke des Schnittrands (pt)}\en{width of the section border (pt)}}
+\TOline{section outline}{true}{\de{Schnittrand zeichnen}\en{draw the section border}}
+\TOline{section opacity}{1}{\de{Deckkraft bei \texttt{keep=none}}\en{opacity with \texttt{keep=none}}}
+\TOline{section names}{---}{\de{Namen der Schnittpunkte \{P,Q,\dots\} (werden benannte Punkte)}\en{names of the section points \{P,Q,\dots\} (become named points)}}
+\TOline{show plane, plane style}{false}{\de{Schnittebene zeichnen; Optionen wie bei \cs{solidPlane}}\en{draw the cutting plane; options as for \cs{solidPlane}}}
+\TOline{other fill}{---}{\de{Farbe des zweiten Teils}\en{colour of the second part}}
+\end{hhgymTable}
+\de{Werte nach dem Schnitt: \texttt{section area}, \texttt{section vertices}, \texttt{section parts},
+\texttt{volume above}, \texttt{volume below}, \texttt{original volume}
+(Abschnitt~\ref{sec:values}).}
+\en{Values after the cut: \texttt{section area}, \texttt{section vertices}, \texttt{section parts},
+\texttt{volume above}, \texttt{volume below}, \texttt{original volume}
+(section~\ref{sec:values}).}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=W1, a=3, names=auto, fill=hhgymblau!30!white]{cube}
+  \solidCut[section fill=orange!90!yellow,
+    section names={P,Q,R,S,T,U}]{W1}{1,-1,1,-1.5}
+\end{solidscene}
+\begin{solidscene}
+  \solid[name=W2, a=3, names=auto, fill=hhgymblau!30!white]{cube}
+  \solidCut[keep=both, gap=1.5, section fill=yellow]{W2}{E,B,D}
+\end{solidscene}
+\end{tkzexample}
+\de{Links ist die Schnittfläche ein regelmäßiges Sechseck aus Kantenmitten
+mit dem Inhalt \solidValue[precision=3]{W1}{section area}
+($=\frac{27}{4}\sqrt3$). Rechts ist sie ein gleichseitiges Dreieck mit dem
+Inhalt \solidValue[precision=3]{W2}{section area}; die abgeschnittene Ecke
+hat das Volumen \solidValue[precision=3]{W2}{volume below}, der Rest
+\solidValue[precision=3]{W2}{volume above}.}
+\en{On the left the section is a regular hexagon made of edge midpoints with
+the area \solidValue[precision=3]{W1}{section area}
+($=\frac{27}{4}\sqrt3$). On the right it is an equilateral triangle with the
+area \solidValue[precision=3]{W2}{section area}; the corner cut off has the
+volume \solidValue[precision=3]{W2}{volume below}, the rest
+\solidValue[precision=3]{W2}{volume above}.}
+
+\de{\textbf{Nicht konvexe Körper.} Ein L-Prisma, ein Rohr und ein Torus:}
+\en{\textbf{Non-convex solids.} An L-shaped prism, a tube and a torus:}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.9]
+  \solid[name=L, h=2, base={(0,0),(3,0),(3,1),(1,1),(1,3),(0,3)}]{prism}
+  \solidCut[section names={P,Q,R,S,T,U}]{L}{x+y+2*z=4.5}
+\end{solidscene}
+\begin{solidscene}[scale=0.9]
+  \solid[name=Ro, r=0.6, R=1.2, n=36]{tube}
+  \solidCut[keep=both, gap=0.8, section fill=yellow]{Ro}{1,1,0,0}
+\end{solidscene}
+\begin{solidscene}[scale=0.8]
+  \solid[name=To]{torus}
+  \solidCut[section fill=orange]{To}{0,1,0,0.3}
+\end{solidscene}
+\end{tkzexample}
+
+\de{\textbf{Kegelschnitte.} Ein Kegel, viermal geschnitten:}
+\en{\textbf{Conic sections.} A cone, cut four times:}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-60}{18}, scale=0.75]
+  \solid[name=K1, r=1.5, h=3, n=64, fill=yellow!60]{cone}
+  \solidCut[section fill=red!60]{K1}{0,0,1,-1.4}
+  \solid[name=K2, shift={3.6,0,0}, r=1.5, h=3, n=64,
+      fill=yellow!60]{cone}
+  \solidCut[section fill=red!60]{K2}{(3.6,0,1.4),(0.5,0,1)}
+  \solid[name=K3, shift={7.2,0,0}, r=1.5, h=3, n=64,
+      fill=yellow!60]{cone}
+  \solidCut[section fill=red!60]{K3}{(7.2,-0.5,1.5),(2,0,1)}
+  \solid[name=K4, shift={10.8,0,0}, r=1.5, h=3, n=64,
+      fill=yellow!60]{cone}
+  \solidCut[section fill=red!60]{K4}{(11.3,0,0),(1,0,0)}
+\end{solidscene}
+\end{tkzexample}
+
+\de{\textbf{Pyramidenstumpf und Restpyramide} und ein Zylinder mit
+Ellipsenschnitt samt Ebene:}
+\en{\textbf{Frustum and remaining pyramid} and a cylinder with an elliptic
+section including the plane:}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-60}{25}]
+  \solid[name=P, n=4, a=3, h=3.5, names=auto,
+      fill=orange!45]{pyramid}
+  \solidCut[keep=both, gap=1, section fill=yellow!70]{P}{z=1.8}
+  \solid[name=Z, shift={5.5,0,0}, r=1.2, h=3,
+      fill=green!40]{cylinder}
+  \solidCut[keep=below, show plane, plane style={fill=yellow!60,
+      opacity=0.3,
+    size={4,3.4}, center={(5.5,0,1.5)}},
+        section fill=red!55]{Z}{(5.5,0,1.5),(1,0,2)}
+\end{solidscene}
+\end{tkzexample}
+\de{Die Ellipse hat den Inhalt \solidValue[precision=3]{Z}{section area}
+(genau: $\pi\cdot1{,}2\cdot1{,}2\cdot\frac{\sqrt5}{2}\approx5{,}058$; der
+Unterschied kommt von der Facettierung).}
+\en{The ellipse has the area \solidValue[precision=3]{Z}{section area}
+(exactly: $\pi\cdot1.2\cdot1.2\cdot\frac{\sqrt5}{2}\approx5.058$; the
+difference comes from the faceting).}
+
+%======================================================================
+\section{\de{Weitere Objekte}\en{Further objects}}\label{sec:objects}
+\hhgymMacroSection{solidPlane}
+\begin{NewMacroBox}{solidPlane}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ebene}\en{plane}}}
+\de{Eine Ebene (Schreibweisen wie bei \cs{solidCut}). Ohne \texttt{size} wird
+sie auf den Raumbereich der Szene zugeschnitten, mit \texttt{size} ist sie ein
+Rechteck um den Fußpunkt des Szenenmittelpunkts (oder um \texttt{center}).}
+\en{A plane (notations as for \cs{solidCut}). Without \texttt{size} it is
+clipped to the region of the scene, with \texttt{size} it is a rectangle
+around the foot of the scene centre (or around \texttt{center}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ebene}\en{plane}}{z=1}{\de{Gleichung, $a,b,c,d$, drei Punkte oder Punkt und Normale}\en{equation, $a,b,c,d$, three points or point and normal}}
+\midrule
+\OptHead
+\TOline{fill}{\de{gelb}\en{yellow}}{\de{Farbe}\en{colour}}
+\TOline{opacity}{0.45}{\de{Deckkraft}\en{opacity}}
+\TOline{size}{---}{\de{\{Breite, Höhe\} des Rechtecks}\en{\{width, height\} of the rectangle}}
+\TOline{center}{---}{\de{Punkt, um den das Rechteck liegt}\en{point around which the rectangle lies}}
+\TOline{scale}{1}{\de{Streckung der zugeschnittenen Ebene}\en{scaling of the clipped plane}}
+\TOline{border, border color}{true, black!60}{\de{Rand zeichnen}\en{draw the border}}
+\TOline{shaded}{false}{\de{Ebene beleuchten}\en{light the plane}}
+\TOline{label}{---}{\de{Beschriftung an einer Ecke}\en{label at a corner}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}[method=exact]
+  \solid[r=1.4, fill=orange!70, n=24, m=12]{sphere}
+  \solidPlane[fill=hhgymblau!50, size={5,4}, label={$E$}]{z=0.6}
+\end{solidscene}
+\begin{solidscene}[box={-2,2,-2,2,-1,2.5}]
+  \solidPlane[fill=red!50]{x+y+z=1}
+  \solidPlane[fill=green!50]{(0,0,0),(1,-1,0)}
+  \solidAxes
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidPoint}
+\begin{NewMacroBox}{solidPoint}{\oarg{\de{Optionen}\en{options}}\marg{Name}\marg{\de{Punkt}\en{point}}}
+\de{Definiert einen benannten Punkt und zeichnet ihn (verdeckte Punkte hohl).}
+\en{Defines a named point and draws it (hidden points hollow).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{M}{\de{Name, später als Punkt verwendbar}\en{name, usable as a point later}}
+\TAline{\de{Punkt}\en{point}}{A!0.5!G}{\de{jede Punktform aus Abschnitt~1.3}\en{any point form from section~1.3}}
+\midrule
+\OptHead
+\TOline{color}{black}{\de{Farbe von Punkt und Name}\en{colour of dot and name}}
+\TOline{label}{\$Name\$}{\de{Beschriftung; \texttt{show label=false} lässt sie weg}\en{label; \texttt{show label=false} omits it}}
+\TOline{pos}{NE}{\de{Lage der Beschriftung: N, NE, E, SE, S, SW, W, NW, center}\en{position of the label: N, NE, E, SE, S, SW, W, NW, center}}
+\TOline{distance}{0.08}{\de{Abstand der Beschriftung}\en{distance of the label}}
+\TOline{dot scale}{1}{\de{Größe}\en{size}}
+\TOline{no dot}{false}{\de{nur definieren, nicht zeichnen}\en{define only, do not draw}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[a=3, names=auto, fill=yellow!40, opacity=0.7]{cube}
+  \solidPoint[color=red, pos=N]{M}{A!0.5!G}
+  \solidPoint[color=hhgymblau, pos=E]{N}{B!0.5!G}
+  \solidPath[color=red, width=1]{A,G}
+  \solidPath[color=hhgymblau, width=1]{M,N}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidPath}
+\begin{NewMacroBox}{solidPath}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Streckenzug durch Punkte; mit \texttt{cycle} (als Option oder letztes
+Element) geschlossen, mit \texttt{fill} ein Vieleck. Verdeckte Teile werden
+nach \texttt{hidden} gezeichnet.}
+\en{Polyline through points; closed with \texttt{cycle} (as an option or as the
+last item), a polygon with \texttt{fill}. Hidden parts are drawn according to
+\texttt{hidden}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,W.5,cycle}{\de{Liste von Punkten}\en{list of points}}
+\midrule
+\OptHead
+\TOline{color}{black}{\de{Farbe}\en{colour}}
+\TOline{width}{0.8}{\de{Strichstärke (pt)}\en{line width (pt)}}
+\TOline{style}{solid}{\de{Strichart wie bei \texttt{hidden edges}}\en{dash style as for \texttt{hidden edges}}}
+\TOline{hidden}{\de{wie Szene}\en{as scene}}{\de{Stil verdeckter Teile oder \texttt{none}}\en{style of hidden parts or \texttt{none}}}
+\TOline{cycle}{false}{\de{schließen}\en{close}}
+\TOline{fill, fill opacity}{---, 0.6}{\de{Vieleck füllen}\en{fill the polygon}}
+\TOline{arrow, <->}{---}{\de{Pfeil am Ende bzw. an beiden Enden}\en{arrow at the end or at both ends}}
+\TOline{arrow scale}{1}{\de{Größe der Pfeilspitzen}\en{size of the arrow heads}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[a=3, names=auto, fill=white, opacity=0.6]{cube}
+  \solidPath[color=red!70!black, fill=red!50, cycle, width=1]{A,C,H}
+  \solidPath[color=hhgymblau, width=1, arrow]{B,(1.5,1.5,1.5)}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidCurve}
+\begin{NewMacroBox}{solidCurve}{\oarg{\de{Optionen}\en{options}}\marg{x(t), y(t), z(t)}}
+\de{Raumkurve mit dem Parameter \texttt{t} (Lua-Ausdrücke, Bogenmaß).
+Optionen wie bei \cs{solidPath}, dazu:}
+\en{Space curve with the parameter \texttt{t} (Lua expressions, radians).
+Options as for \cs{solidPath}, plus:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{x(t), y(t), z(t)}{cos(t), sin(t), t/4}{\de{Koordinatenfunktionen}\en{coordinate functions}}
+\midrule
+\OptHead
+\TOline{t range}{\{0,1\}}{\de{Parameterbereich}\en{parameter range}}
+\TOline{samples}{100}{\de{Zahl der Teilstücke}\en{number of pieces}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-60}{20}]
+  \solid[r=1, h=4, fill=yellow!50, opacity=0.8]{cylinder}
+  \solidCurve[color=red, width=1.2, t range={0,720}, samples=200]
+    {cos(t), sin(t), t/180}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidCircle}
+\begin{NewMacroBox}{solidCircle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mitte}\en{centre}}\marg{Radius}\marg{Normale}}
+\de{Kreis im Raum; Optionen wie bei \cs{solidPath} und \texttt{samples} (72).}
+\en{Circle in space; options as for \cs{solidPath} and \texttt{samples} (72).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Mitte}\en{centre}}{(0,0,0)}{\de{Mittelpunkt}\en{centre}}
+\TAline{Radius}{2}{\de{Radius}\en{radius}}
+\TAline{Normale}{(0,0,1)}{\de{Normalenvektor der Kreisebene}\en{normal vector of the circle's plane}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[r=2, fill=hhgymblau!25!white]{sphere}
+  \solidCircle[color=red, width=1]{(0,0,0)}{2}{(0,0,1)}
+  \solidCircle[color=green!50!black, width=1]{(0,0,0)}{2}{(1,1,0)}
+  \solidCircle[color=orange!90!black,
+      width=1]{(0,0,1.2)}{1.6}{(0,0,1)}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidRightAngle}
+\begin{NewMacroBox}{solidRightAngle}{\oarg{\de{Optionen}\en{options}}\marg{B}\marg{A}\marg{C}}
+\de{Winkelmarke (Parallelogramm) am Scheitel $A$ zwischen $AB$ und $AC$.}
+\en{Angle mark (parallelogram) at the vertex $A$ between $AB$ and $AC$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{B, A, C}{S,F,A}{\de{Punkte, Scheitel in der Mitte}\en{points, vertex in the middle}}
+\midrule
+\OptHead
+\TOline{size}{0.3}{\de{Seitenlänge}\en{side length}}
+\TOline{color, width}{black, 0.5}{\de{Farbe, Strichstärke}\en{colour, width}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[n=4, a=3, h=3, names=auto, fill=orange!35,
+      opacity=0.8]{pyramid}
+  \solidPoint[show label=false, no dot]{F}{(0,0,0)}
+  \solidPath[color=red, width=1]{S,F}
+  \solidPath[color=red, width=1]{F,A!0.5!B}
+  \solidRightAngle[color=red]{S}{F}{A!0.5!B}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidLabel}
+\begin{NewMacroBox}{solidLabel}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkt}\en{point}}\marg{Text}}
+\de{Beschriftung an einem Punkt, immer sichtbar.}
+\en{Label at a point, always visible.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkt}\en{point}}{W.f2}{\de{Ankerpunkt}\en{anchor point}}
+\TAline{Text}{\$a\$}{\de{beliebiger Text}\en{any text}}
+\midrule
+\OptHead
+\TOline{pos}{center}{\de{N, NE, E, \dots, center}\en{N, NE, E, \dots, center}}
+\TOline{distance}{0}{\de{Abstand}\en{distance}}
+\TOline{font, color}{\textbackslash small}{\de{Schrift, Farbe}\en{font, colour}}
+\TOline{node}{---}{\de{weitere Ti\emph{k}Z-Knotenoptionen}\en{further Ti\emph{k}Z node options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[a=3, b=2, c=1.5, names=auto, fill=yellow!50]{cuboid}
+  \solidLabel[pos=S, distance=0.1]{A!0.5!B}{$a=3$}
+  \solidLabel[pos=SE, distance=0.1]{B!0.5!C}{$b=2$}
+  \solidLabel[pos=E, distance=0.1]{C!0.5!G}{$c=1{,}5$}
+  \solidLabel[node={fill=white, draw,
+      rounded corners}]{(1.5,1,1.5)}{Deckel}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidFaceText}
+\begin{NewMacroBox}{solidFaceText}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}\marg{\de{Fläche}\en{face}}\marg{Text}}
+\de{Text, der in der Ebene einer Fläche liegt (perspektivisch verzerrt). Die
+Flächennummern zeigt \texttt{numbers=faces}. Der Text erscheint nur auf
+sichtbaren Flächen.}
+\en{Text lying in the plane of a face (distorted in perspective). The face
+numbers are shown by \texttt{numbers=faces}. The text only appears on visible
+faces.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{W}{\de{Name}\en{name}}
+\TAline{\de{Fläche}\en{face}}{2}{\de{Flächennummer}\en{face number}}
+\TAline{Text}{Hallo}{\de{Text}\en{text}}
+\midrule
+\OptHead
+\TOline{font, color}{\textbackslash bfseries}{\de{Schrift, Farbe}\en{font, colour}}
+\TOline{scale}{1}{\de{Größe}\en{size}}
+\TOline{rotate}{0}{\de{Drehung in der Fläche (Grad)}\en{rotation in the face (degrees)}}
+\TOline{direction}{---}{\de{Richtung \{x,y,z\} der Grundlinie}\en{direction \{x,y,z\} of the baseline}}
+\TOline{shift}{---}{\de{Verschiebung \{u,v\} in der Fläche}\en{shift \{u,v\} in the face}}
+\TOline{hidden}{false}{\de{auch auf abgewandten Flächen}\en{also on faces turned away}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}[view={-55}{28}]
+  \solid[name=D, a=3, fill=red!60, edge color=red!30!black]{cube}
+  \solidFaceText[font=\Huge\bfseries, color=white]{D}{4}{1}
+  \solidFaceText[font=\Huge\bfseries, color=white]{D}{3}{2}
+  \solidFaceText[font=\Huge\bfseries, color=white]{D}{2}{3}
+  \solid[name=I, shift={6.5,0,1.5}, a=2, fill=yellow!60,
+      numbers=faces]{icosahedron}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidAxes}
+\begin{NewMacroBox}{solidAxes}{\oarg{\de{Optionen}\en{options}}}
+\de{Koordinatenachsen mit Pfeilen, wahlweise mit Skala.}
+\en{Coordinate axes with arrows, optionally with ticks.}
+\begin{hhgymTable}
+\OptHead
+\TOline{length}{\de{bis über die Körper}\en{beyond the solids}}{\de{eine Länge oder \{x,y,z\}}\en{one length or \{x,y,z\}}}
+\TOline{origin}{(0,0,0)}{\de{Ursprung}\en{origin}}
+\TOline{negative}{false}{\de{Achsen auch ins Negative}\en{axes also into the negative}}
+\TOline{labels}{\{\$x\$,\$y\$,\$z\$\}}{\de{Achsennamen}\en{axis names}}
+\TOline{ticks}{---}{\de{Abstand der Skalenstriche}\en{distance of the ticks}}
+\TOline{tick labels}{true}{\de{Skalenstriche beschriften}\en{label the ticks}}
+\TOline{color, width}{black, 0.5}{\de{Farbe, Strichstärke}\en{colour, width}}
+\TOline{hidden}{true}{\de{verdeckte Teile gestrichelt}\en{hidden parts dashed}}
+\TOline{arrow scale}{0.8}{\de{Pfeilgröße}\en{arrow size}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solidAxes[ticks=1, length=4]
+  \solid[shift={1,1,0}, a=2, b=1, c=2, names=auto,
+      fill=green!40]{cuboid}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidTikz}
+\begin{NewMacroBox}{solidTikz}{\marg{\de{Ti\emph{k}Z-Code}\en{Ti\emph{k}Z code}}}
+\de{Beliebiger Ti\emph{k}Z-Code, der obenauf gezeichnet wird; darin gelten
+räumliche Koordinaten \texttt{(x,y,z)} (nur bei Parallelprojektion genau).}
+\en{Any Ti\emph{k}Z code, drawn on top; spatial coordinates \texttt{(x,y,z)} can
+be used in it (exact for parallel projection only).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Code}\en{code}}{\textbackslash draw\dots;}{\de{Ti\emph{k}Z-Befehle}\en{Ti\emph{k}Z commands}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[a=3, fill=yellow!40]{cube}
+  \solidTikz{\draw[red, very thick, ->] (3,0,0) -- (3,3,3)
+      node[midway, sloped, above] {\small Diagonale};
+    \fill[hhgymblau] (1.5,1.5,3) circle (2pt) node[above] {$M$};}
+\end{solidscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Netze}\en{Nets}}\label{sec:net}
+\hhgymMacroSection{solidNet}
+\begin{NewMacroBox}{solidNet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art oder Name}\en{kind or name}}}
+\de{Zeichnet das ebene Netz eines konvexen Polyeders als eigene
+\texttt{tikzpicture} (außerhalb einer Szene). Das Argument ist eine Art aus
+dem Katalog (mit allen Maßen und Abwandlungen als Optionen) oder der Name
+eines früher gezeichneten Körpers. Das Netz entsteht aus einem Spannbaum der
+Flächen, ausgehend von der Grundfläche \texttt{root}. Einen halb geöffneten
+Körper im Raum zeigt \texttt{unfold} (Abschnitt~\ref{sec:mod}).}
+\en{Draws the plane net of a convex polyhedron as a \texttt{tikzpicture} of its
+own (outside a scene). The argument is a kind from the catalogue (with all
+sizes and modifications as options) or the name of a solid drawn earlier. The
+net comes from a spanning tree of the faces, starting at the base face
+\texttt{root}. A half-open solid in space is shown by \texttt{unfold}
+(section~\ref{sec:mod}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Art oder Name}\en{kind or name}}{cube}{\de{Katalogname oder Körpername}\en{catalogue name or name of a solid}}
+\midrule
+\OptHead
+\TOline{scale}{1}{\de{Maßstab (1 Einheit = 1\,cm)}\en{scale (1 unit = 1\,cm)}}
+\TOline{root}{\de{unterste Fläche}\en{lowest face}}{\de{Nummer der Grundfläche}\en{number of the base face}}
+\TOline{rotate}{0}{\de{Drehung des Netzes (Grad)}\en{rotation of the net (degrees)}}
+\TOline{tabs}{false}{\de{Klebelaschen (Stil \texttt{solid net tab})}\en{glue tabs (style \texttt{solid net tab})}}
+\TOline{tab width, tab length}{0.25, 0.6}{\de{Laschenbreite; Anteil der Kante}\en{tab width; fraction of the edge}}
+\TOline{fold lines}{false}{\de{Faltkanten gestrichelt (Stil \texttt{solid net fold})}\en{fold edges dashed (style \texttt{solid net fold})}}
+\TOline{numbers}{false}{\de{Flächennummern (Stil \texttt{solid net number})}\en{face numbers (style \texttt{solid net number})}}
+\TOline{edge numbers}{false}{\de{zusammengehörige Kanten gleich nummeriert}\en{matching edges numbered alike}}
+\TOline{fill, face colors, color by}{\de{hellblau}\en{light blue}}{\de{Farben wie bei \cs{solid}}\en{colours as for \cs{solid}}}
+\TOline{edge color, edge width}{black, 0.6}{\de{Kanten}\en{edges}}
+\TOline{name}{---}{\de{Werte unter diesem Namen speichern}\en{store values under this name}}
+\TOline{picture options}{---}{\de{Optionen der \texttt{tikzpicture}}\en{options of the \texttt{tikzpicture}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\solidNet[fill=orange!30]{cube}\qquad
+\solidNet[a=1.2, numbers, fold lines]{octahedron}
+\end{tkzexample}
+\begin{tkzexample}[]
+\solidNet[scale=0.9, tabs, color by=type, numbers,
+  face colors={hhgymblau!30!white,
+      orange!45!white}]{truncated octahedron}
+\end{tkzexample}
+\begin{tkzexample}[]
+\solidNet[n=5, a=1.2, h=2, tabs, edge numbers,
+    fill=green!25]{pyramid}\qquad
+\solidNet[a=0.9, fill=yellow!40, rotate=18]{dodecahedron}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Werte}\en{Values}}\label{sec:values}
+\hhgymMacroSection{solidRawValue}
+\begin{NewMacroBox}{solidRawValue}{\marg{Name}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt eine Größe eines benannten Körpers aus (nach seiner Szene; bis zu
+sechs Nachkommastellen, ohne Formatierung).}
+\en{Prints a quantity of a named solid (after its scene; up to six decimals,
+without formatting).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{W}{\de{Name des Körpers}\en{name of the solid}}
+\TAline{\de{Größe}\en{quantity}}{volume}{\de{siehe unten}\en{see below}}
+\midrule
+\ValHead
+\TVline{volume}{---}{\de{Volumen (0 bei offenen Körpern)}\en{volume (0 for open solids)}}
+\TVline{area}{---}{\de{Oberfläche}\en{surface area}}
+\TVline{vertices, edges, faces}{---}{\de{Zahl der Ecken, Kanten, Flächen}\en{number of vertices, edges, faces}}
+\TVline{euler}{---}{\de{Euler-Charakteristik $e-k+f$}\en{Euler characteristic $v-e+f$}}
+\TVline{genus}{---}{\de{Geschlecht: Zahl der Durchbohrungen}\en{genus: number of holes through the solid}}
+\TVline{closed}{---}{\de{1, wenn geschlossen}\en{1 if closed}}
+\TVline{section area}{---}{\de{Inhalt der Schnittfläche}\en{area of the section}}
+\TVline{section parts}{---}{\de{Zahl der getrennten Teile der Schnittfläche}\en{number of separate parts of the section}}
+\TVline{section vertices}{---}{\de{Eckenzahl der Schnittfläche}\en{number of vertices of the section}}
+\TVline{volume above, volume below}{---}{\de{Volumen der Teile}\en{volume of the parts}}
+\TVline{original volume}{---}{\de{Volumen vor dem Schnitt}\en{volume before the cut}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.6]
+  \solid[name=F, color by=type]{truncated icosahedron}
+\end{solidscene}
+\begin{tabular}[b]{l}
+\de{Ecken}\en{vertices}: \solidRawValue{F}{vertices}\\
+\de{Kanten}\en{edges}: \solidRawValue{F}{edges}\\
+\de{Flächen}\en{faces}: \solidRawValue{F}{faces}\\
+Euler: \solidRawValue{F}{euler}
+\end{tabular}
+\end{tkzexample}
+
+\hhgymMacroSection{solidValue}
+\begin{NewMacroBox}{solidValue}{\oarg{\de{Zahlformat}\en{number format}}\marg{Name}\marg{\de{Größe}\en{quantity}}}
+\de{Wie \cs{solidRawValue}, aber mit \cs{pgfmathprintnumber} gesetzt.}
+\en{Like \cs{solidRawValue}, but typeset with \cs{pgfmathprintnumber}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Zahlformat}\en{number format}}{precision=2}{\de{Optionen von \texttt{/pgf/number format}}\en{options of \texttt{/pgf/number format}}}
+\TAline{Name, \de{Größe}\en{quantity}}{K, volume}{\de{wie bei \cs{solidRawValue}}\en{as for \cs{solidRawValue}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.6]
+  \solid[name=K, r=2, n=72, m=36, fill=orange!60]{sphere}
+\end{solidscene}
+\begin{minipage}[b]{6cm}
+$V\approx\solidValue[precision=3]{K}{volume}$\\
+$\frac43\pi r^3\approx33{,}510$\\
+$O\approx\solidValue[precision=3]{K}{area}$\\
+$4\pi r^2\approx50{,}265$
+\end{minipage}
+\end{tkzexample}
+
+% hhgym-solids: Abschnitt Bibliotheken, zweisprachig (eingelesen von hhgym-solids-doc-body.tex)
+%======================================================================
+\section{\de{Die Lua-Schnittstelle}\en{The Lua interface}}\label{sec:lua}
+\de{Der Kern ist ein Lua-Modul. In eigenen \texttt{luadraw}-Umgebungen lädt
+man es mit \texttt{require} und benutzt seine Funktionen zusammen mit den
+Methoden von \textsf{luadraw}. Polyeder sind Tabellen
+\texttt{\{vertices=\{\dots\}, facets=\{\{1,2,3\},\dots\}\}} wie in
+\textsf{luadraw}; Optionen werden als Zeichenkette oder Tabelle übergeben.}
+\en{The core is a Lua module. In your own \texttt{luadraw} environments you
+load it with \texttt{require} and use its functions together with the methods
+of \textsf{luadraw}. Polyhedra are tables
+\texttt{\{vertices=\{\dots\}, facets=\{\{1,2,3\},\dots\}\}} as in
+\textsf{luadraw}; options are passed as a string or a table.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\de{Funktion}\en{function} & \de{Ergebnis}\en{result}\\
+\midrule
+\texttt{sol.make(kind, opts)} & \de{Körper samt Abwandlungen und Lage (wie \cs{solid}); \texttt{opts} aus \texttt{sol.parsekeys(\textquotesingle a=2, truncate=0.3\textquotesingle)}}\en{solid with modifications and position (as \cs{solid}); \texttt{opts} from \texttt{sol.parsekeys(\textquotesingle a=2, truncate=0.3\textquotesingle)}}\\
+\texttt{sol.build(kind, opts)} & \de{nur der Grundkörper}\en{the basic solid only}\\
+\texttt{sol.truncate(P,t)}, \texttt{sol.chamfer(P,t)} & \de{Abstumpfen, Kantenbrechen}\en{truncation, chamfering}\\
+\texttt{sol.dual(P)}, \texttt{sol.kis(P,h)} & \de{Dual, Pyramiden aufsetzen}\en{dual, capping with pyramids}\\
+\texttt{sol.frame(P,t)}, \texttt{sol.removefaces(P,list)} & \de{Rahmen, Flächen entfernen}\en{frame, remove faces}\\
+\texttt{sol.cut(P,plane)} & \de{Flächenlisten beider Teile und die Schnittfläche}\en{facet lists of both parts and the section}\\
+\texttt{sol.plane(spec)} & \de{Ebene \{A,n\} aus einer Schreibweise wie bei \cs{solidCut}}\en{plane \{A,n\} from a notation as for \cs{solidCut}}\\
+\texttt{sol.volume(P)}, \texttt{sol.area(P)} & \de{Volumen, Oberfläche}\en{volume, surface area}\\
+\texttt{sol.facets2poly(F)}, \texttt{sol.poly2facets(P)} & \de{Umwandlungen}\en{conversions}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{tkzltxexample}[]
+\begin{luadraw}{name=demo}
+local ld, sol = luadraw, require 'hhgym-solids'
+local g = ld.graph3d:new{viewdir={-60,65}, window={-3,3,-2.5,3},
+    size={6,6}}
+local P = sol.make('cube', sol.parsekeys('a=2, center,
+    truncate=0.3'))
+g:Dscene3d(g:addPoly(P, {color='orange', edge=true}))
+g:Dlabel3d('$V='..string.format('%.3f', sol.volume(P))..'$',
+  ld.pt3d.M(0,0,2.8), {})
+g:Show()
+\end{luadraw}
+\end{tkzltxexample}
+\begin{center}
+\begin{luadraw}{name=demo-out}
+local ld, sol = luadraw, require 'hhgym-solids'
+local g = ld.graph3d:new{viewdir={-60,65}, window={-3,3,-2.5,3}, size={6,6}}
+local P = sol.make('cube', sol.parsekeys('a=2, center, truncate=0.3'))
+g:Dscene3d(g:addPoly(P, {color='orange', edge=true}))
+g:Dlabel3d('$V='..string.format('%.3f', sol.volume(P))..'$',
+  ld.pt3d.M(0,0,2.8), {})
+g:Show()
+\end{luadraw}
+\end{center}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das
+ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil,
+\texttt{.append style} ergänzt ihn. Die Probe zeigt den Stil an einem einfachen
+Stück; ein Strich steht dort, wo ein Stil allein nichts zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the
+whole document or until the end of the group: \texttt{.style} replaces a style,
+\texttt{.append style} adds to it. The sample shows the style on a simple piece; a
+dash marks styles that draw nothing on their own.}
+\begin{hhgymStyles}
+\hhgymStyle{area}{solid net tab}{fill=black!8, draw=black!60, line width=0.4pt}{\de{Klebelaschen im Netz}\en{glue tabs of a net}}
+\hhgymStyle{line}{solid net fold}{draw=black!55, dashed, line width=0.4pt}{\de{Faltkanten im Netz}\en{fold lines of a net}}
+\hhgymStyle{text}{solid net number}{font=\textbackslash footnotesize\textbackslash bfseries, text=solidcolor!60!black}{\de{Nummern der Flächen im Netz}\en{face numbers in a net}}
+\hhgymStyle{text}{solid net edge number}{font=\textbackslash tiny, text=red!60!black}{\de{Nummern der Kanten im Netz}\en{edge numbers in a net}}
+\hhgymStyle{dark}{solid grid paper}{draw=cyan!35!white, line width=0.2pt}{\de{Kästchenpapier}\en{squared paper}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{solid net number/.append style={text=blue, font=\bfseries},
+  solid net fold/.append style={draw=red, very thick}}
+\solidNet[fill=orange!30]{cube}\qquad
+\solidNet[a=1.2, numbers, fold lines]{octahedron}}
+\end{tkzexample}

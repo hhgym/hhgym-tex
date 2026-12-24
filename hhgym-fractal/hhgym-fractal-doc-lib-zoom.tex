@@ -1,0 +1,173 @@
+% hhgym-fractal, Bibliothek / library zoom
+\hhgymLibrarySection{zoom}{\de{Zoomfolgen, Julia-Mengen, Animation}\en{zoom sequences, Julia sets, animation}}\hhgymMacroSection{fractalzoom}
+\begin{NewMacroBox}{fractalzoom}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\de{Folge von Vergrößerungen um einen Zielpunkt. In jedem Bild zeigt ein Rahmen
+den nächsten Ausschnitt. Alle Optionen von \cs{escapefractal} gelten; die
+Punkte legen den ersten Ausschnitt fest. Die Bilder heißen \texttt{(zoom-1)},
+\texttt{(zoom-2)}, … und sind Ti\emph{k}Z-Knoten in ihrer Bildmitte.}
+\en{Sequence of magnifications around a target point. In every image a frame
+shows the next section. All options of \cs{escapefractal} apply; the points
+give the first section. The images are called \texttt{(zoom-1)},
+\texttt{(zoom-2)}, …, Ti\emph{k}Z nodes at the centre of each image.}
+\begin{hhgymTable}
+\OptHead
+\TOline{target}{\{-0.7436\dots,0.1318\dots\}}{\de{Zielpunkt}\en{target point}}
+\TOline{factor}{8}{\de{Vergrößerung von Bild zu Bild}\en{magnification from image to image}}
+\TOline{frames, columns}{4, 4}{\de{Zahl der Bilder und Spalten}\en{number of images and columns}}
+\TOline{width, gap}{3.2, 0.5}{\de{Breite eines Bildes, Abstand}\en{width of an image, gap}}
+\TOline{at}{\{0,0\}}{\de{linke untere Ecke des ersten Bildes}\en{lower left corner of the first image}}
+\TOline{iteration growth}{2}{\de{Faktor, um den \texttt{iterations} je Bild wächst}\en{factor by which \texttt{iterations} grows per image}}
+\TOline{normalize}{true}{\de{Palette in jedem Bild ganz ausnutzen}\en{use the full palette in every image}}
+\TOline{frame, connect}{true}{\de{Rahmen und Verbindungslinien}\en{frames and connecting lines}}
+\TOline{label}{factor}{\de{\texttt{factor}, \texttt{width} (Breite des Ausschnitts), \texttt{number} oder \texttt{none}}\en{\texttt{factor}, \texttt{width} (width of the section), \texttt{number} or \texttt{none}}}
+\midrule
+\ValHead
+\TOline{factor, section}{---}{\de{gesamte Vergrößerung, Breite des letzten Ausschnitts}\en{total magnification, width of the last section}}
+\TOline{iterations}{---}{\de{Schrittzahl im letzten Bild}\en{iterations in the last image}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \fractalzoom[palette=magma, pixels=220, width=3, gap=0.4]
+\end{tikzpicture}
+\end{tkzexample}
+
+\de{Gerechnet wird mit doppelter Genauigkeit; bis zu einer Ausschnittsbreite von
+etwa $10^{-12}$ (Vergrößerung $10^{12}$) ist das Bild richtig. Darunter
+warnt das Paket.}
+\en{Computations use double precision; down to a section width of about $10^{-12}$
+(magnification $10^{12}$) the image is correct. Below that the package warns.}
+
+\hhgymMacroSection{mandelbrotjulia}
+\begin{NewMacroBox}{mandelbrotjulia}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\de{Links die Mandelbrot-Menge mit markiertem Punkt $c$, rechts die Julia-Menge
+$J_c$. Die Knoten heißen \texttt{(mandelbrot)}, \texttt{(julia)} und
+\texttt{(c)}. Mit \texttt{type} geht das für jeden Typ von
+\cs{escapefractal}. Die Beschriftung setzt \cs{tfPairLabel}.}
+\en{On the left the Mandelbrot set with a marked point $c$, on the right the Julia
+set $J_c$. The nodes are called \texttt{(mandelbrot)}, \texttt{(julia)} and
+\texttt{(c)}. With \texttt{type} this works for every type of
+\cs{escapefractal}. The labels are set by \cs{tfPairLabel}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{c}{\{-0.12,0.74\}}{\de{Parameter $c$}\en{parameter $c$}}
+\TOline{width, gap}{5, 1}{\de{Breite eines Bildes, Abstand}\en{width of an image, gap}}
+\TOline{at}{\{0,0\}}{\de{linke untere Ecke}\en{lower left corner}}
+\TOline{orbit}{0}{\de{so viele Schritte der Bahn von $0$ einzeichnen}\en{draw this many steps of the orbit of $0$}}
+\TOline{julia iterations}{\texttt{iterations}}{\de{Schrittzahl der Julia-Menge}\en{iterations of the Julia set}}
+\TOline{julia width}{3.3}{\de{Breite des Julia-Ausschnitts}\en{width of the Julia section}}
+\TOline{labels}{true}{\de{Beschriftung}\en{labels}}
+\midrule
+\ValHead
+\TOline{connected}{---}{\de{1: $c$ liegt (nach 1000 Schritten) in der Menge, $J_c$ hängt zusammen}\en{1: $c$ is in the set (after 1000 steps), $J_c$ is connected}}
+\TOline{escape}{---}{\de{Schrittzahl bis zur Flucht}\en{number of steps until escape}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \mandelbrotjulia[c={-0.12,0.74}, orbit=24, palette=ocean, pixels=300,
+    iterations=200]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{juliamap}
+\begin{NewMacroBox}{juliamap}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\de{Atlas der Julia-Mengen: über jedem Feld eines Gitters in der $c$-Ebene
+steht die Julia-Menge zum Mittelpunkt des Feldes. Aus der Ferne erkennt man die
+Mandelbrot-Menge.}
+\en{Atlas of Julia sets: every field of a grid in the $c$ plane shows the Julia set
+of the centre of the field. From a distance one recognises the Mandelbrot set.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns, rows}{12, \de{passend}\en{fitting}}{\de{Zahl der Felder}\en{number of fields}}
+\TOline{pixels}{600}{\de{Breite des ganzen Bildes}\en{width of the whole image}}
+\TOline{iterations}{60}{\de{Schrittzahl}\en{iterations}}
+\TOline{julia width}{3.4}{\de{Ausschnitt jeder Julia-Menge}\en{section of each Julia set}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}[scale=2.6]
+  \juliamap[columns=18, pixels=900, print style=solid](-2.1,-1.2)(0.7,1.2)
+  \draw[red!80!black, thick] (-2.1,-1.2) rectangle (0.7,1.2);
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{fractalanimation}
+\begin{NewMacroBox}{fractalanimation}{\oarg{\de{Optionen}\en{options}}\marg{\textbackslash t}\marg{\de{Bild}\en{picture}}}
+\de{Bildfolge, in der das Makro \cs{t} von \texttt{from} bis \texttt{to}
+läuft, als Animation (Paket \textsf{animate}, muss geladen sein) oder als
+Filmstreifen zum Drucken. Die Optionen sind dieselben wie bei
+\cs{fieldanimation} aus \textsf{hhgym-fieldlines}. Einen Zoom erhält man mit den
+Optionen \texttt{target} und \texttt{zoom} von \cs{mandelbrot}.}
+\en{Sequence of pictures in which the macro \cs{t} runs from \texttt{from} to
+\texttt{to}, as an animation (package \textsf{animate}, which must be loaded) or as
+a film strip for printing. The options are the same as for \cs{fieldanimation} of
+\textsf{hhgym-fieldlines}. A zoom uses the options \texttt{target} and \texttt{zoom}
+of \cs{mandelbrot}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{t}}\en{range of \cs{t}}}
+\TOline{frames, fps}{12, 8}{\de{Bilder, Bilder je Sekunde}\en{frames, frames per second}}
+\TOline{cyclic}{false}{\de{letztes Bild weglassen (Umlauf)}\en{omit the last frame (cycle)}}
+\TOline{mode}{animate}{\de{\texttt{animate} oder \texttt{filmstrip}}\en{\texttt{animate} or \texttt{filmstrip}}}
+\TOline{columns, sep}{4, 1em}{\de{Spalten und Abstand im Filmstreifen}\en{columns and gap of the film strip}}
+\TOline{label}{}{\de{Beschriftung im Filmstreifen, \texttt{\#1} ist der Wert}\en{label in the film strip, \texttt{\#1} is the value}}
+\TOline{options}{controls, loop}{\de{Optionen für \texttt{animateinline}}\en{options for \texttt{animateinline}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\fractalanimation[from=0, to=12, frames=25, fps=6]{\t}{%
+  \begin{tikzpicture}
+    \mandelbrot[target={-0.743643887,0.131825904}, zoom=2^\t,
+      iterations=100+40*\t, normalize, pixels=160, palette=magma]
+  \end{tikzpicture}}
+\end{tkzltxexample}
+\begin{center}
+\fractalanimation[from=0, to=12, frames=25, fps=6]{\t}{%
+  \begin{tikzpicture}
+    \mandelbrot[target={-0.743643887,0.131825904}, zoom=2^\t,
+      iterations=100+40*\t, normalize, pixels=160, palette=magma]
+  \end{tikzpicture}}
+\end{center}
+
+\de{Als Filmstreifen: Der Parameter $c=0{,}7885\,e^{i\varphi}$ läuft auf einem
+Kreis, die Julia-Menge verändert sich stetig.}
+\en{As a film strip: the parameter $c=0.7885\,e^{i\varphi}$ runs on a circle and the
+Julia set changes continuously.}
+\begin{tkzltxexample}[]
+\fractalanimation[mode=filmstrip, from=0, to=180, frames=8,
+  label={$\varphi=\pgfmathprintnumber[precision=0]{#1}^\circ$}]{\t}{%
+  \begin{tikzpicture}[scale=0.85]
+    \juliaset[c={0.7885*cos(\t),0.7885*sin(\t)}, pixels=170, palette=twilight]
+  \end{tikzpicture}}
+\end{tkzltxexample}
+\fractalanimation[mode=filmstrip, from=0, to=180, frames=8,
+  label={$\varphi=\pgfmathprintnumber[precision=0]{#1}^\circ$}]{\t}{%
+  \begin{tikzpicture}[scale=0.85]
+    \juliaset[c={0.7885*cos(\t),0.7885*sin(\t)}, pixels=170, palette=twilight]
+  \end{tikzpicture}}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{fractal zoom image}{draw=black!70, line width=0.4pt}{\de{Bilder der Zoomfolge}\en{images of the zoom sequence}}
+\hhgymStyle{line}{fractal zoom frame}{draw=red!85!black, line width=0.7pt}{\de{Rahmen um den nächsten Ausschnitt}\en{frame around the next section}}
+\hhgymStyle{line}{fractal zoom line}{draw=red!85!black, line width=0.4pt}{\de{Verbindung zum nächsten Bild}\en{lines to the next image}}
+\hhgymStyle{text}{fractal zoom label}{below=2pt, font=\textbackslash footnotesize, inner sep=1pt}{\de{Beschriftung der Bilder}\en{labels of the images}}
+\hhgymStyle{dot}{fractal c point}{circle, fill=red!85!black, draw=white, line width=0.4pt, inner sep=0pt, minimum size=4.5pt}{\de{Punkt $c$ in der Mandelbrot-Menge}\en{point $c$ in the Mandelbrot set}}
+\hhgymStyle{line}{fractal pair arrow}{draw=red!85!black, line width=0.8pt, -\{Stealth[length=5pt]\}, shorten \textless{}=1pt}{\de{Pfeil von $c$ zur Julia-Menge}\en{arrow from $c$ to the Julia set}}
+\hhgymStyle{dark}{fractal pair orbit}{draw=white, line width=0.4pt}{\de{Bahn von $c$}\en{orbit of $c$}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{fractal zoom image/.append style={draw=red, very thick},
+  fractal zoom label/.append style={text=blue, font=\bfseries},
+  fractal pair orbit/.append style={draw=yellow}}
+\begin{tikzpicture}
+  \mandelbrotjulia[c={-0.12,0.74}, orbit=24, palette=ocean, pixels=300,
+    iterations=200]
+\end{tikzpicture}}
+\end{tkzexample}

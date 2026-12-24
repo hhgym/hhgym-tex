@@ -1,0 +1,113 @@
+% hhgym-descriptive, Bibliothek / library worksheet
+\hhgymLibrarySection{worksheet}{\de{Würfelgebäude und Arbeitsblätter}\en{cube buildings and worksheets}}\label{sec:worksheet}
+
+\de{Die Körperart \texttt{cubes} baut Würfelgebäude aus einem Bauplan: \texttt{heights=\{\{3,2\},\{1,0\}\}} nennt die Höhen zeilenweise, die erste Zeile liegt hinten, wie auf dem Papier. \texttt{random=\{nx,ny,max\}} mit \texttt{seed} würfelt einen Plan aus (gleicher Startwert, gleiches Gebäude), \texttt{a} ist die Kantenlänge, \texttt{joints=false} lässt die Fugen weg. \cs{dgValue}\texttt{\{cube count\}\{Q\}} zählt die Würfel.}
+\en{The kind \texttt{cubes} builds cube buildings from a plan: \texttt{heights=\{\{3,2\},\{1,0\}\}} lists the heights row by row, the first row lies at the back, as on paper. \texttt{random=\{nx,ny,max\}} with \texttt{seed} makes a random plan (same seed, same building), \texttt{a} is the edge length, \texttt{joints=false} drops the joints. \cs{dgValue}\texttt{\{cube count\}\{Q\}} counts the cubes.}
+
+\hhgymMacroSection{dgPlanNumbers}
+\begin{NewMacroBox}{dgPlanNumbers}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Schreibt in den Grundriss die Höhen des Bauplans. Mit \texttt{solution} erscheinen sie nur auf dem Lösungsblatt.}
+\en{Writes the heights of the plan into the top view. With \texttt{solution} they appear only on the solution sheet.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{Q}{\de{Name eines Körpers \texttt{cubes}}\en{name of a solid \texttt{cubes}}}
+\midrule
+\OptHead
+\TOline{style, solution}{---}{\de{Stil; nur mit Lösung zeigen}\en{style; show only with solutions}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{dgscene}[hidden=none, scale=0.8]
+  \dgSolid[heights={{3,2},{1,0}}, name=Q, fill=cyan!20]{cubes}
+\end{dgscene}\quad
+\begin{dgscene}[projection=top, hidden=none, scale=0.8]
+  \dgSolid[heights={{3,2},{1,0}}, name=Q]{cubes}
+  \dgPlanNumbers{Q}
+\end{dgscene}\quad
+\begin{dgscene}[projection=multiview, hidden=none, scale=0.5]
+  \dgSolid[random={3,3,3}, seed=4, name=Q]{cubes}
+\end{dgscene}\quad
+\dgValue[precision=0]{cube count}{Q} \de{Würfel}\en{cubes}
+\end{tkzexample}
+
+\hhgymMacroSection{dgMatching}
+\begin{NewMacroBox}{dgMatching}{\oarg{\de{Optionen}\en{options}}\marg{\de{Pläne}\en{plans}}}
+\de{Ein Zuordnungsblatt: oben die Körper 1, 2, \dots, unten ihre Dreitafelbilder oder Baupläne a, b, \dots\ in gemischter Reihenfolge. Mit eingeschalteten Lösungen steht die Zuordnung darunter. Steht außerhalb von \texttt{dgscene}.}
+\en{A matching sheet: the solids 1, 2, \dots\ on top, below their three-view drawings or plans a, b, \dots\ in random order. With solutions switched on the answer is printed below. Used outside \texttt{dgscene}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Pläne}\en{plans}}{\{2,1\},\{1,0\}; \dots}{\de{Baupläne, mit \texttt{;} getrennt; auch \texttt{random=\dots} oder ganze Befehle \cs{dgSolid}}\en{plans separated by \texttt{;}, also \texttt{random=\dots} or whole commands \cs{dgSolid}}}
+\midrule
+\OptHead
+\TOline{seed}{1}{\de{Startwert für die Reihenfolge}\en{seed for the order}}
+\TOline{task}{views}{\de{\texttt{views} (Risse) oder \texttt{plan} (Baupläne)}\en{\texttt{views} or \texttt{plan}}}
+\TOline{projection}{isometric}{\de{Darstellung der Körper}\en{projection of the solids}}
+\TOline{scale}{0.6}{\de{Maßstab}\en{scale}}
+\TOline{hidden}{none}{\de{verdeckte Kanten in den Rissen}\en{hidden edges in the views}}
+\TOline{options}{---}{\de{weitere Szenenoptionen für die Körper}\en{further scene options for the solids}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzltxexample}[]
+\begingroup\hhgymset{solutions=true}
+\dgMatching[seed=3, scale=0.5]{ {2,1},{1,0} ; {1,2},{1,0} ; {1,1},{2,0} }
+\endgroup
+\end{tkzltxexample}
+\begin{center}
+\begingroup\hhgymset{solutions=true}
+\dgMatching[seed=3, scale=0.5]{ {2,1},{1,0} ; {1,2},{1,0} ; {1,1},{2,0} }
+\endgroup
+\end{center}
+
+\hhgymMacroSection{dgWorksheet}
+\begin{NewMacroBox}{dgWorksheet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Leere Vorlage zum Zeichnen von Hand. Steht außerhalb von \texttt{dgscene}.}
+\en{Blank template for drawing by hand. Used outside \texttt{dgscene}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Art}\en{kind}}{multiview}{\de{\texttt{multiview}, \texttt{isometric}, \texttt{cabinet}, \texttt{perspective}, \texttt{cotated}, \texttt{grid}}\en{\texttt{multiview}, \texttt{isometric}, \texttt{cabinet}, \texttt{perspective}, \texttt{cotated}, \texttt{grid}}}
+\midrule
+\OptHead
+\TOline{size}{\{12,9\}}{\de{Breite und Höhe (cm)}\en{width and height (cm)}}
+\TOline{step}{0.5}{\de{Rasterweite (\texttt{isometric}: 1)}\en{grid width (\texttt{isometric}: 1)}}
+\TOline{grid, frame}{true}{\de{Raster, Rahmen}\en{grid, frame}}
+\TOline{title}{---}{\de{Überschrift links}\en{heading on the left}}
+\TOline{name line}{false}{\de{Namenszeile rechts (\cs{dgNameLine})}\en{line for the name on the right (\cs{dgNameLine})}}
+\TOline{origin}{---}{\de{\texttt{multiview}: Schnittpunkt der Rissachsen}\en{\texttt{multiview}: crossing of the folding lines}}
+\TOline{miter, view names}{true}{\de{\texttt{multiview}: 45°-Linie, Rissnamen}\en{\texttt{multiview}: 45° line, view names}}
+\TOline{horizon, vanishing points}{---}{\de{\texttt{perspective}: Höhe des Horizonts, $x$-Werte der Fluchtpunkte}\en{\texttt{perspective}: height of the horizon, $x$ values of the vanishing points}}
+\TOline{factor}{0.5}{\de{\texttt{cabinet}: Verkürzung}\en{\texttt{cabinet}: foreshortening}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\dgWorksheet[size={7,5}]{multiview}\quad
+\dgWorksheet[size={4,5}]{isometric}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\dgWorksheet[size={7,4}, grid=false]{perspective}\quad
+\dgWorksheet[size={4,4}]{cabinet}
+\end{tkzexample}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}X@{}}\toprule
+\de{Stil}\en{style} & \de{für}\en{for}\\\midrule
+\texttt{dg plan cell}, \texttt{dg plan number} & \de{Bauplan}\en{plan}\\
+\texttt{dg blank frame}, \texttt{dg blank title}, \texttt{dg scale bar} & \de{Rahmen, Überschrift, Maßstab der Vorlagen}\en{frame, heading, scale bar of the templates}\\
+\bottomrule\end{tabularx}\end{center}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{dg plan cell}{line width=0.5pt}{\de{Felder des Bauplans}\en{cells of the building plan}}
+\hhgymStyle{text}{dg plan number}{font=\textbackslash normalsize}{\de{Zahlen im Bauplan}\en{numbers in the building plan}}
+\hhgymStyle{line}{dg blank frame}{line width=0.4pt}{\de{Rahmen leerer Felder}\en{frame of blank fields}}
+\hhgymStyle{text}{dg blank title}{font=\textbackslash normalsize, inner xsep=0pt, inner ysep=4pt}{\de{Überschrift der Vorlage}\en{title of the template}}
+\hhgymStyle{line}{dg scale bar}{line width=0.3pt}{\de{Maßstabsleiste}\en{scale bar}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{dg blank frame/.append style={draw=red, very thick}}
+\dgWorksheet[size={7,5}]{multiview}\quad
+\dgWorksheet[size={4,5}]{isometric}}
+\end{tkzexample}

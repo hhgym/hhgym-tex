@@ -1,0 +1,87 @@
+% hhgym-curves, Bibliothek / library roulettes
+\hhgymLibrarySection{roulettes}{\de{Rollkurven}\en{roulettes}}\label{sec:roulettes}
+\de{Eine Kurve rollt ohne Gleiten auf einer festen Kurve; ein mitgeführter
+Punkt beschreibt eine Rollkurve. Beide Kurven dürfen beliebig sein, das Paket
+gleicht die Bogenlängen ab.}
+\en{A curve rolls without slipping on a fixed curve; a point carried along
+describes a roulette. Both curves may be arbitrary, the package matches the arc
+lengths.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}
+\toprule
+roulette & \de{Schalter für die Kurvenart in \cs{curvedef}}\en{switch for the kind of curve in \cs{curvedef}}\\
+fixed=\meta{\de{Kurve}\en{curve}} & \de{feste Kurve}\en{fixed curve}\\
+rolling=\meta{\de{Kurve}\en{curve}} & \de{rollende Kurve in ihrer Ausgangslage}\en{rolling curve in its own coordinates}\\
+point=(x,y) & \de{mitgeführter Punkt im System der rollenden Kurve (Vorgabe Ursprung)}\en{carried point in the coordinates of the rolling curve (default origin)}\\
+side=left & \de{Lage der rollenden Kurve: \texttt{left} oder \texttt{right} von der Laufrichtung der festen. Bei gegen den Uhrzeigersinn durchlaufenen Kurven ist \texttt{left} innen, \texttt{right} außen.}\en{position of the rolling curve: \texttt{left} or \texttt{right} of the direction of the fixed one. For counterclockwise curves \texttt{left} is inside, \texttt{right} is outside.}\\
+turns=1 & \de{Umläufe um eine geschlossene feste Kurve}\en{number of turns around a closed fixed curve}\\
+start, contact & \de{Parameter des ersten Berührpunkts auf fester und rollender Kurve}\en{parameters of the first point of contact on the fixed and the rolling curve}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymMacroSection{drawroulette}
+\begin{NewMacroBox}{drawroulette}{\oarg{\de{Optionen}\en{options}}\marg{\de{Rollkurve}\en{roulette}}\marg{\de{Stellen}\en{places}}}
+\de{Zeichnet die feste Kurve und die rollende Kurve in den angegebenen Lagen
+(Parameter der festen Kurve). Die Rollkurve selbst zeichnet \cs{drawcurve}.}
+\en{Draws the fixed curve and the rolling curve in the given positions
+(parameter of the fixed curve). The roulette itself is drawn by
+\cs{drawcurve}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{fixed, roller, arm, contact}{true}{\de{feste Kurve, rollende Kurve, Arm zum Punkt, Berührpunkt zeichnen}\en{draw fixed curve, rolling curve, arm to the point, point of contact}}
+\TOline{name, label}{---}{\de{mitgeführten Punkt benennen bzw. beschriften}\en{name or label the carried point}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{L}{line={(0,0)(9.5,0)}}
+  \curvedef{K}{circle, r=0.7}
+  \curvedef{R}{roulette, fixed=L, rolling=K, point=(1,0)}
+  \drawroulette{R}{0.07,0.3,0.55}
+  \drawcurve[red!75!black, thick]{R}
+\end{tikzpicture}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{E}{ellipse, a=2, b=1.1}
+  \curvedef{K}{circle, r=0.42}
+  \curvedef{R}{roulette, fixed=E, rolling=K, side=right, point=(0.42,0)}
+  \drawroulette{R}{40,130,250}
+  \drawcurve[red!75!black, thick]{R}
+  \begin{scope}[xshift=7cm, yshift=-1cm, scale=0.85]
+    \curvedef{L}{line={(-3.4,0)(3.4,0)}}
+    \curvedef{P}{parabola, p=1.4, domain=-3.4:3.4}
+    \curvedef{C}{roulette, fixed=L, rolling=P, start=0.5, point=(0,0.7)}
+    \drawroulette{C}{0.5,0.72}
+    \drawcurve[red!75!black, thick]{C}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+\de{Rollt eine Parabel auf einer Geraden, so beschreibt ihr Brennpunkt eine
+Kettenlinie (rechts). Zahnräder und Spirograph-Muster zeichnet
+\textsf{hhgym-spirograph}.}
+\en{When a parabola rolls on a line, its focus describes a catenary (right).
+Gears and spirograph patterns are drawn by \textsf{hhgym-spirograph}.}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{curve fixed}{draw=black, thick}{\de{feste Kurve}\en{fixed curve}}
+\hhgymStyle{area}{curve roller}{draw=black!60, fill=black!8, fill opacity=0.5, semithick}{\de{rollender Kreis}\en{rolling circle}}
+\hhgymStyle{line}{curve arm}{draw=red!75!black, semithick}{\de{Arm zum Zeichenpunkt}\en{arm to the tracing point}}
+\hhgymStyle{dot}{curve contact}{fill=black, minimum size=2.6pt}{\de{Berührpunkt}\en{point of contact}}
+\hhgymStyle{dot}{curve tracer}{fill=red!75!black, minimum size=4pt}{\de{Zeichenpunkt}\en{tracing point}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{curve fixed/.append style={draw=red, very thick},
+  curve roller/.append style={fill=orange!50},
+  curve contact/.append style={fill=orange}}
+\begin{tikzpicture}
+  \curvedef{L}{line={(0,0)(9.5,0)}}
+  \curvedef{K}{circle, r=0.7}
+  \curvedef{R}{roulette, fixed=L, rolling=K, point=(1,0)}
+  \drawroulette{R}{0.07,0.3,0.55}
+  \drawcurve[red!75!black, thick]{R}
+\end{tikzpicture}}
+\end{tkzexample}

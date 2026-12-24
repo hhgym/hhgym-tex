@@ -1,0 +1,241 @@
+% hhgym-fieldlines, Bibliothek / library matter
+\hhgymLibrarySection{matter}{\de{Materie im Feld}\en{matter in fields}}\label{sec:matter}
+\de{Zum Laden siehe Abschnitt~\ref{sec:libs}. Die Körper
+werden wie Quellen in die Szene gesetzt, in beliebiger Zahl und Form; das Feld wird
+mit Randelementen berechnet (Abschnitt~\ref{sec:bem}).}
+\en{For loading see section~\ref{sec:libs}. Bodies
+are placed in the scene like sources, in any number and shape; the field is
+computed with boundary elements (section~\ref{sec:bem}).}
+
+\subsection{\de{Formen der Körper}\en{Shapes of the bodies}}\label{sec:shapes}
+\de{Alle Körper der Bibliotheken \texttt{matter} und \texttt{flow} verstehen
+dieselben Optionen. Der angegebene Punkt ist der Mittelpunkt, \texttt{angle} dreht
+den Körper, \texttt{rounding} rundet seine Ecken ab, \texttt{name} gibt ihm einen
+Namen für \cs{flValue}; Ti\emph{k}Z-Optionen wie \texttt{fill} ändern sein
+Aussehen.}
+\en{All bodies of the libraries \texttt{matter} and \texttt{flow} understand the
+same options. The given point is the centre, \texttt{angle} rotates the body,
+\texttt{rounding} rounds its corners, \texttt{name} gives it a name for
+\cs{flValue}; Ti\emph{k}Z options such as \texttt{fill} change its appearance.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily}p{2.4cm}>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{6cm}@{}}
+\toprule
+\normalfont\texttt{shape=} & \de{Maße (Vorgabe)}\en{dimensions (default)} & \de{Form}\en{shape}\\
+\midrule
+circle & \texttt{radius} (1) & \de{Kreis (Vorgabe)}\en{circle (default)}\\
+ellipse & \texttt{width} (2), \texttt{height} (1) & \de{Ellipse}\en{ellipse}\\
+ring & \texttt{radius} (1), \texttt{wall} (0.3) & \de{Rohr, \texttt{wall} ist die Wandstärke nach innen}\en{tube, \texttt{wall} is the wall thickness inwards}\\
+rectangle & \texttt{width}, \texttt{height} & \de{Rechteck}\en{rectangle}\\
+box & \texttt{width}, \texttt{height}, \texttt{wall} & \de{geschlossener Rahmen}\en{closed frame}\\
+c core & \texttt{width}, \texttt{height}, \texttt{wall}, \texttt{core gap} (0.5) & \de{Rahmen mit Luftspalt rechts}\en{frame with an air gap on the right}\\
+u core & \texttt{width}, \texttt{height}, \texttt{wall} & \de{oben offener Rahmen}\en{frame open at the top}\\
+airfoil & \texttt{width}, \texttt{naca} (2412) & \de{Tragflügelprofil mit vierstelliger NACA-Nummer}\en{airfoil with a four-digit NACA number}\\
+polygon & \texttt{points=\{(x,y) (x,y) \dots\}} & \de{beliebiges Vieleck, Punkte relativ zum Ort}\en{arbitrary polygon, points relative to the position}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymMacroSection{dielectric}
+\begin{NewMacroBox}{dielectric}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Isolator mit der Permittivitätszahl \texttt{epsilon}. Seine
+Polarisationsladungen schwächen das Feld im Innern; an der Oberfläche knicken die
+Feldlinien.}
+\en{An insulator with the relative permittivity \texttt{epsilon}. Its
+polarisation charges weaken the field inside; at the surface the field lines are
+refracted.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{epsilon}{4}{\de{Permittivitätszahl}\en{relative permittivity}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[E={1,0}, lines=16]
+  \dielectric[epsilon=5, radius=1.3](0,0)
+  \equipotentials \fieldlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \charge(-1.5,0)
+  \dielectric[shape=polygon, points={(-1,-1.5) (1.5,0) (-1,1.5)},
+    rounding=0.1](1.2,0)
+  \equipotentials \fieldlines[lines=20]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{ferromagnet}
+\begin{NewMacroBox}{ferromagnet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein magnetisierbarer Körper mit der Permeabilitätszahl \texttt{mu} (linear, ohne
+Sättigung). Große Werte ziehen die Feldlinien in den Körper und schirmen
+Hohlräume ab, \texttt{mu=0} ist ein idealer Supraleiter, der das Feld verdrängt.}
+\en{A magnetisable body with the relative permeability \texttt{mu} (linear,
+without saturation). Large values pull the field lines into the body and shield
+cavities, \texttt{mu=0} is an ideal superconductor that expels the field.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{mu}{500}{\de{Permeabilitätszahl}\en{relative permeability}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Abschirmung durch ein Eisenrohr, Supraleiter, Eisenkern mit Luftspalt und Eisen
+vor einem Magneten:}
+\en{Shielding by an iron tube, superconductor, iron core with an air gap and iron
+in front of a magnet:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[B={1,0}, lines=16]
+  \ferromagnet[shape=ring, radius=1.6, wall=0.4](0,0)
+  \fieldlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[B={1,0}, lines=16]
+  \ferromagnet[mu=0, radius=1.3](0,0)
+  \fieldlines
+\end{fieldscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \coil[turns=5, length=1.5, radius=0.7, angle=90](-1.5,0)
+  \ferromagnet[shape=c core, width=4, height=4, wall=0.8,
+    core gap=0.6](0.13,0)
+  \fieldlines[lines=10]
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \magnet(-2,0)
+  \ferromagnet[shape=rectangle, width=1, height=3](1,0)
+  \fieldlines[lines=12]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{conductor}
+\begin{NewMacroBox}{conductor}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Leiter beliebiger Form. Ohne weitere Angabe ist er isoliert und ungeladen.
+Mehrere Leiter dürfen in einer Szene stehen und beeinflussen einander.}
+\en{A conductor of arbitrary shape. By default it is isolated and uncharged. A
+scene may contain several conductors; they influence each other.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{neutral}{\de{ja}\en{yes}}{\de{isoliert und ungeladen}\en{isolated and uncharged}}
+\TOline{total charge}{}{\de{isoliert mit dieser Ladung}\en{isolated with this charge}}
+\TOline{potential}{}{\de{an einer Spannungsquelle mit diesem Potential}\en{connected to a source at this potential}}
+\TOline{grounded}{}{\de{geerdet (Potential 0)}\en{grounded (potential 0)}}
+\TOline{group}{}{\de{Leiter mit demselben Gruppennamen sind leitend verbunden}\en{conductors with the same group name are connected}}
+\TOline{induced}{false}{\de{influenzierte Ladungen zeigen}\en{show induced charges}}
+\TOline{shape, angle, rounding, name}{circle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\de{Ein gedrehter Leiter im homogenen Feld und ein Kondensator, der zur Hälfte mit
+einem Dielektrikum gefüllt ist. \cs{flValue}\texttt{\{A\}\{charge\}} gibt die Ladung
+eines benannten Leiters aus, \texttt{potential} sein Potential:}
+\en{A rotated conductor in a uniform field, and a capacitor half filled with a
+dielectric. \cs{flValue}\texttt{\{A\}\{charge\}} prints the charge of a named
+conductor, \texttt{potential} its potential:}
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[E={1,0}, lines=16]
+  \conductor[shape=rectangle, width=2.4, height=1.4, angle=20,
+    rounding=0.2, induced](0,0)
+  \equipotentials \fieldlines
+\end{fieldscene}
+\begin{tikzpicture}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \conductor[potential=1, shape=rectangle, width=5, height=0.2,
+    name=A](0,1)
+  \conductor[potential=-1, shape=rectangle, width=5, height=0.2](0,-1)
+  \dielectric[shape=rectangle, width=2.3, height=1.6](1.2,0)
+  \equipotentials \fieldlines[lines=24]
+\end{fieldscene}
+\node[fill=white] at (0,1.45)
+  {$Q=\flValue[precision=2]{A}{charge}$, $U=2$};
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{faradaycage}
+\begin{NewMacroBox}{faradaycage}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein Faradayscher Käfig aus leitend verbundenen Stäben auf einem Kreis. Mit mehr
+Stäben wird die Abschirmung besser.}
+\en{A Faraday cage of connected bars on a circle. With more bars the shielding
+gets better.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{count}{12}{\de{Zahl der Stäbe}\en{number of bars}}
+\TOline{radius}{1.5}{\de{Radius des Käfigs}\en{radius of the cage}}
+\TOline{wire radius}{0.08}{\de{Radius eines Stabs}\en{radius of a bar}}
+\TOline{angle}{0}{\de{Lage des ersten Stabs}\en{position of the first bar}}
+\TOline{neutral, grounded, potential, total charge}{neutral}{\de{wie bei \cs{conductor}}\en{as for \cs{conductor}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \uniformfield[E={1,0}, lines=16]
+  \faradaycage[count=16](0,0)
+  \fieldlines
+\end{fieldscene}
+\begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
+  \charge(-3,0)
+  \faradaycage[count=6, wire radius=0.12, angle=30](0.5,0)
+  \equipotentials \fieldlines[lines=20]
+\end{fieldscene}
+\end{tkzexample}
+
+\hhgymMacroSection{conductingsheet}
+\begin{NewMacroBox}{conductingsheet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Ein dünnes, schwach leitendes Blatt (Leitpapier), auf dem Elektroden sitzen. Der
+Strom bleibt im Blatt: Die Feldlinien sind die Strombahnen, die
+Äquipotentiallinien die im Praktikum gemessenen Linien. Je Szene ist ein Blatt
+erlaubt.}
+\en{A thin, weakly conducting sheet (conductive paper) carrying electrodes. The
+current stays in the sheet: the field lines are the current paths, the
+equipotentials the lines measured in the lab. One sheet is allowed per scene.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
+\midrule
+\OptHead
+\TOline{width, height}{6, 3}{\de{Maße des Blatts}\en{dimensions of the sheet}}
+\TOline{shape, angle, rounding, name}{rectangle, 0, 0}{\de{Form (Abschnitt~\ref{sec:shapes})}\en{shape (section~\ref{sec:shapes})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{fieldscene}[xrange=-3.3:3.3, yrange=-1.8:1.8, scale=0.9]
+  \conductingsheet(0,0)
+  \conductor[potential=1, radius=0.2](-2,0)
+  \conductor[potential=-1, radius=0.2](2,0)
+  \equipotentials \fieldlines[lines=16]
+\end{fieldscene}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{fl dielectric}{fill=cyan!18, draw=cyan!50!black, line width=0.6pt}{\de{Dielektrikum}\en{dielectric}}
+\hhgymStyle{area}{fl ferromagnet}{fill=gray!35, draw=gray!50!black, line width=0.6pt}{\de{Eisenkern}\en{iron core}}
+\hhgymStyle{area}{fl conductor body}{fill=orange!45!gray!45, draw=black!75, line width=0.7pt}{\de{Leiter beliebiger Form}\en{conductors of any shape}}
+\hhgymStyle{area}{fl sheet}{fill=yellow!12, draw=black!70, line width=0.8pt}{\de{leitende Bleche}\en{conducting sheets}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{fl sheet/.append style={fill=orange!50}}
+\begin{fieldscene}[xrange=-3.3:3.3, yrange=-1.8:1.8, scale=0.9]
+  \conductingsheet(0,0)
+  \conductor[potential=1, radius=0.2](-2,0)
+  \conductor[potential=-1, radius=0.2](2,0)
+  \equipotentials \fieldlines[lines=16]
+\end{fieldscene}}
+\end{tkzexample}

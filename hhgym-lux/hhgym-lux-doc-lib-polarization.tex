@@ -1,0 +1,262 @@
+% hhgym-lux, Bibliothek / library polarization
+\hhgymLibrarySection{polarization}{\de{Polarisation}\en{polarisation}}\label{sec:polarization}
+\begin{tkzltxexample}[]
+\usepackage[polarization]{hhgym-lux}
+\end{tkzltxexample}
+\de{Winkel von Schwingungsrichtungen zählen von der Waagrechten ($x$) gegen den
+Uhrzeigersinn, wenn man dem Licht entgegenblickt; $90^\circ$ ist senkrecht.
+Rechtszirkular heißt: Der Feldvektor dreht sich bei diesem Blick im Uhrzeigersinn.}
+\en{Angles of the direction of oscillation are measured from the horizontal ($x$)
+counterclockwise when looking towards the source; $90^\circ$ is vertical. Right
+circular means that the field vector turns clockwise in this view.}
+
+\hhgymMacroSection{luxPolarization}
+\begin{NewMacroBox}{luxPolarization}{\oarg{\de{Optionen}\en{options}}\marg{\de{Stelle}\en{position}}}
+\de{Licht läuft durch eine Kette aus Polarisatoren und Platten. Zwischen ihnen
+erscheint die Schwingungsrichtung; Länge und Zahlen folgen aus der Rechnung.}
+\en{Light passes a chain of polarisers and plates. The direction of oscillation is
+shown between them; lengths and numbers are computed.}
+\begin{hhgymTable}
+\OptHead
+\TOline{light}{unpolarized}{\de{Winkel (linear), \texttt{right}, \texttt{left} (zirkular), \texttt{\{Winkel\}\{Elliptizität\}}}\en{angle (linear), \texttt{right}, \texttt{left} (circular), \texttt{\{angle\}\{ellipticity\}}}}
+\TOline{chain}{\de{P, A}\en{P, A}}{\de{Glieder der Kette, siehe unten}\en{elements of the chain, see below}}
+\TOline{intensities}{false}{\de{Intensitäten als Vielfache von $I_0$}\en{intensities as multiples of $I_0$}}
+\TOline{wave, cycles}{false, 2}{\de{Momentbild der Welle statt Pfeilen, Wellen je Abschnitt}\en{snapshot of the wave instead of arrows, waves per section}}
+\TOline{spacing, radius}{2.6, 0.95}{\de{Abstand und Größe der Scheiben}\en{distance and size of the discs}}
+\TOline{start, end}{\de{auto}\en{auto}}{\de{Länge vor der ersten und nach der letzten Scheibe}\en{length before the first and after the last disc}}
+\TOline{state size}{0.75}{\de{Länge der Feldpfeile bei $I_0$}\en{length of the field arrows at $I_0$}}
+\TOline{labels, angles}{true}{\de{Namen (auch \texttt{\{P\}\{A\}}) und Winkel}\en{names (also \texttt{\{P\}\{A\}}) and angles}}
+\TOline{extinction}{0}{\de{durchgelassener Anteil der falschen Richtung}\en{transmitted part of the wrong direction}}
+\end{hhgymTable}
+\de{Glieder:}\en{Elements:} \texttt{polarizer=90}, \texttt{halfwave=45},
+\texttt{quarterwave=45} \de{(Winkel der schnellen Achse)}\en{(angle of the fast axis)},
+\texttt{retarder=\{45\}\{120\}} \de{(Achse, Phasenverschiebung)}\en{(axis, phase shift)},
+\texttt{rotator=30} \de{(optisch aktiver Stoff)}\en{(optically active substance)},
+\texttt{depolarizer}, \texttt{screen}. \de{Werte:}\en{Values:} \texttt{intensity},
+\texttt{angle}, \texttt{ellipticity}, \texttt{degree} \de{am Ende, mit Nummer hinter
+diesem Glied, etwa \texttt{intensity 1}.}\en{at the end, with a number behind that
+element, for example \texttt{intensity 1}.}
+\end{NewMacroBox}
+\de{Ein dritter Polarisator zwischen zwei gekreuzten lässt wieder Licht durch:}
+\en{A third polariser between two crossed ones lets light pass again:}
+\begin{tkzexample}[]
+\begin{luxscene}[scale=0.9]
+  \luxPolarization[chain={polarizer=90, polarizer=0, screen},
+    intensities]{(0,0)}
+  \luxPolarization[name=D, intensities,
+    chain={polarizer=90, polarizer=45, polarizer=0, screen}]{(0,-3.6)}
+\end{luxscene}
+\end{tkzexample}
+\de{Eine $\lambda/4$-Platte macht aus linearem Licht zirkulares, eine
+$\lambda/2$-Platte dreht die Schwingungsrichtung:}
+\en{A quarter-wave plate turns linear light into circular light, a half-wave plate
+rotates the direction of oscillation:}
+\begin{tkzexample}[]
+\begin{luxscene}[scale=0.9]
+  \luxPolarization[wave, chain={polarizer=45, quarterwave=0, screen},
+    spacing=3.6]{(0,0)}
+  \luxPolarization[wave, light=90, chain={halfwave=45, screen},
+    spacing=3.6]{(0,-3.6)}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxPolarizationState}
+\begin{NewMacroBox}{luxPolarizationState}{\oarg{\de{Optionen}\en{options}}\marg{\de{Stelle}\en{position}}}
+\de{Die Schwingungsellipse mit Drehsinn, dem Licht entgegengesehen.}
+\en{The polarisation ellipse with its sense of rotation, looking towards the source.}
+\begin{hhgymTable}
+\OptHead
+\TOline{phase, amplitudes}{0, \{1\}\{1\}}{\de{$E_y$ bleibt um diesen Winkel hinter $E_x$ zurück; Amplituden}\en{$E_y$ lags behind $E_x$ by this angle; amplitudes}}
+\TOline{angle, ellipticity}{0, 0}{\de{Hauptachse und Elliptizitätswinkel ($45$: rechtszirkular)}\en{main axis and ellipticity angle ($45$: right circular)}}
+\TOline{light, chain}{unpolarized}{\de{wie bei}\en{as for} \cs{luxPolarization}: \de{Zustand hinter der Kette}\en{state behind the chain}}
+\TOline{size}{1}{\de{Größe}\en{size}}
+\TOline{axes, box, angles}{true, false, false}{\de{Achsen, umschriebenes Rechteck, Hauptachsen mit Winkel $\psi$}\en{axes, enclosing rectangle, main axes with angle $\psi$}}
+\TOline{title}{false}{\de{Art der Polarisation oder eigener Text}\en{kind of polarisation or your own text}}
+\end{hhgymTable}
+\de{Werte wie oben.}\en{Values as above.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \foreach \d [count=\i] in {0,45,90,180,270}
+    {\luxPolarizationState[phase=\d, box, title=$\d^\circ$,
+      size=0.8]{(2.6*\i,0)}}
+\end{luxscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxPolarizationState[name=Z, light=20, chain={retarder={60}{70}},
+    angles, title, size=1.2]{(0,0)}
+  \node[right, align=left] at (2.6,0) {$\psi=\luxValue{Z}{angle}^\circ$\\
+    $\chi=\luxValue{Z}{ellipticity}^\circ$};
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxMalus}
+\begin{NewMacroBox}{luxMalus}{\oarg{\de{Optionen}\en{options}}\marg{\de{Stelle}\en{position}}}
+\de{Intensität hinter einem Polarisator über dem Winkel (Gesetz von Malus).}
+\en{Intensity behind a polariser over the angle (Malus's law).}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{---}{\de{markierter Winkel; Wert \texttt{intensity}}\en{marked angle; value \texttt{intensity}}}
+\TOline{between}{false}{\de{gedrehter Polarisator zwischen zwei gekreuzten}\en{rotated polariser between two crossed ones}}
+\TOline{range, width, height}{180, 6, 2.8}{\de{Winkelbereich und Größe}\en{range of angles and size}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxMalus[angle=30, width=4.4]{(0,0)}
+  \luxMalus[between, width=4.4]{(7.2,0)}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxBrewster}
+\begin{NewMacroBox}{luxBrewster}{\oarg{\de{Optionen}\en{options}}\marg{\de{Stelle}\en{position}}}
+\de{Reflexion und Brechung mit Schwingungsrichtungen: Punkte schwingen senkrecht zur
+Zeichenebene, Doppelpfeile in ihr; ihre Größe folgt den Fresnelschen Formeln (im
+reflektierten Strahl verstärkt). Ohne \texttt{angle} trifft das Licht im
+Brewster-Winkel auf.}
+\en{Reflection and refraction with directions of oscillation: dots oscillate
+perpendicular to the drawing plane, double arrows within it; their size follows the
+Fresnel equations (enlarged in the reflected ray). Without \texttt{angle} the light
+arrives at the Brewster angle.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{Brewster}{\de{Einfallswinkel}\en{angle of incidence}}
+\TOline{above, below}{air, 1.5}{\de{Stoffe oder Brechzahlen}\en{materials or refractive indices}}
+\TOline{light}{unpolarized}{\texttt{unpolarized}, \texttt{s}, \texttt{p}}
+\TOline{angles}{true}{\de{Winkel; \texttt{values} schreibt Zahlen, \texttt{\{a\}\{b\}} eigene Namen}\en{angles; \texttt{values} writes numbers, \texttt{\{a\}\{b\}} your own names}}
+\TOline{labels, normal}{true}{\de{Brechzahlen, Lot}\en{refractive indices, normal}}
+\TOline{length, width, depth}{2.8, 6.4, 2.4}{\de{Strahllänge, Breite und Tiefe des Körpers}\en{ray length, width and depth of the body}}
+\end{hhgymTable}
+\de{Werte:}\en{Values:} \texttt{brewster angle}, \texttt{refraction}, \texttt{Rs},
+\texttt{Rp}, \texttt{reflectance}, \texttt{transmittance}, \texttt{degree}
+\de{(Polarisationsgrad des reflektierten Lichts)}\en{(degree of polarisation of the
+reflected light)}.
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}[scale=0.85]
+  \luxBrewster[name=B, below=water]{(0,0)}
+  \luxBrewster[angle=35, angles=values]{(7.2,0)}
+\end{luxscene}
+
+$\alpha_\mathrm{B}=\luxValue{B}{brewster angle}^\circ$,
+$R_\mathrm{s}=\luxValue[precision=3]{B}{Rs}$
+\end{tkzexample}
+
+\hhgymMacroSection{luxReflectance}
+\begin{NewMacroBox}{luxReflectance}{\oarg{\de{Optionen}\en{options}}\marg{\de{Stelle}\en{position}}}
+\de{Reflexionsgrad über dem Einfallswinkel für beide Schwingungsrichtungen.}
+\en{Reflectance over the angle of incidence for both directions of oscillation.}
+\begin{hhgymTable}
+\OptHead
+\TOline{above, below}{air, 1.5}{\de{Stoffe oder Brechzahlen}\en{materials or refractive indices}}
+\TOline{show}{\{s,p\}}{\de{auch \texttt{mean} (unpolarisiert), \texttt{Ts}, \texttt{Tp} (durchgelassen)}\en{also \texttt{mean} (unpolarised), \texttt{Ts}, \texttt{Tp} (transmitted)}}
+\TOline{marks, legend}{true}{\de{Brewster- und Grenzwinkel, Legende}\en{Brewster and critical angle, legend}}
+\TOline{width, height}{6, 3.6}{\de{Größe}\en{size}}
+\end{hhgymTable}
+\de{Werte:}\en{Values:} \texttt{brewster angle}, \texttt{critical angle}, \texttt{normal reflectance}.
+\end{NewMacroBox}
+\de{Von Luft in Glas und von Glas in Luft, hier mit Totalreflexion:}
+\en{From air into glass and from glass into air, here with total reflection:}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxReflectance[width=4, height=3, show={s,p,mean}]{(0,0)}
+  \luxReflectance[width=4, height=3, above=1.5, below=air]{(7.2,0)}
+\end{luxscene}
+\end{tkzexample}
+
+\hhgymMacroSection{luxBirefringence}
+\begin{NewMacroBox}{luxBirefringence}{\oarg{\de{Optionen}\en{options}}\marg{\de{Stelle}\en{position}}}
+\de{Doppelbrechung in einer Kristallplatte (Stelle: Auftreffpunkt). Die optische Achse
+liegt in der Zeichenebene und ist strichpunktiert.}
+\en{Double refraction in a crystal plate (position: point of incidence). The optic
+axis lies in the drawing plane and is shown dash-dotted.}
+\begin{hhgymTable}
+\OptHead
+\TOline{crystal}{calcite}{\texttt{calcite}, \texttt{quartz}, \texttt{ice}, \texttt{rutile}, \texttt{magnesium fluoride}, \texttt{tourmaline} \de{oder}\en{or} \texttt{\{no\}\{ne\}}}
+\TOline{axis}{45}{\de{Winkel der optischen Achse zum Lot}\en{angle of the optic axis to the normal}}
+\TOline{angle}{0}{\de{Einfallswinkel}\en{angle of incidence}}
+\TOline{thickness, width}{3, 4}{\de{Dicke und Breite der Platte}\en{thickness and width of the plate}}
+\TOline{length}{2}{\de{Strahllänge vor und hinter der Platte}\en{ray length in front of and behind the plate}}
+\TOline{labels, symbols, axis lines}{true}{\de{Namen, Schwingungsrichtungen, Achse}\en{names, directions of oscillation, axis}}
+\end{hhgymTable}
+\de{Werte:}\en{Values:} \texttt{no}, \texttt{ne}, \texttt{n} \de{(ao. Strahl)}\en{(e-ray)},
+\texttt{ordinary angle}, \texttt{extraordinary angle}, \texttt{walk-off}, \texttt{separation}.
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{luxscene}
+  \luxBirefringence[name=K, width=2.8]{(0,0)}
+  \node[right, align=left] at (7,0) {Calcit\\
+    $\varrho=\luxValue{K}{walk-off}^\circ$\\
+    $\Delta=\luxValue{K}{separation}\,\mathrm{cm}$};
+\end{luxscene}
+\end{tkzexample}
+
+\subsection{\de{Formeln mit \cs{luxCalc}}\en{Formulas with \cs{luxCalc}}}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\texttt{malus} & \texttt{angle} & \de{durchgelassener Anteil}\en{transmitted part}\\
+\texttt{polarized intensity} & \texttt{light}, \texttt{chain} & \de{Intensität hinter der Kette}\en{intensity behind the chain}\\
+\texttt{plate thickness} & \texttt{crystal}, \texttt{retardation}, \texttt{order} & \de{Dicke in \textmu m; \texttt{retardation} in Wellen}\en{thickness in \textmu m; \texttt{retardation} in waves}\\
+\texttt{retardation} & \texttt{crystal}, \texttt{thickness=16um} & \de{Verzögerung in Wellen}\en{retardation in waves}\\
+\texttt{walk-off} & \texttt{crystal}, \texttt{axis} & \de{Winkel zwischen den Strahlen}\en{angle between the rays}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\begin{tabular}{ll}
+$\cos^2 30^\circ$ & $\luxCalc{malus}{angle=30}$\\
+Quarz, $\lambda/4$ & $\luxCalc[precision=1]{plate thickness}{crystal=quartz,
+  retardation=0.25, wavelength=589}\,$\textmu m\\
+P, $\lambda/4$, A & $\luxCalc{polarized intensity}{chain={polarizer=0,
+  quarterwave=45, polarizer=90}}\,I_0$
+\end{tabular}
+\end{tkzexample}
+
+% Bibliothek color (deutsch und englisch)
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{lux graph axis}{draw=black!75, line width=0.4pt}{\de{Achsen der Diagramme}\en{axes of the diagrams}}
+\hhgymStyle{line}{lux graph arrow}{-\{Stealth[length=4.5pt]\}}{\de{Pfeilspitzen der Achsen}\en{arrow tips of the axes}}
+\hhgymStyle{text}{lux tick label}{font=\textbackslash footnotesize, inner sep=1.5pt, text=black}{\de{Zahlen an den Achsen}\en{numbers at the axes}}
+\hhgymStyle{line}{lux polarization ray}{draw=luxray, line width=0.9pt}{\de{Lichtstrahl}\en{light ray}}
+\hhgymStyle{line}{lux dark ray}{draw=black!45, line width=0.4pt, densely dotted}{\de{gelöschtes Licht}\en{extinguished light}}
+\hhgymStyle{line}{lux field}{draw=blue!75!black, line width=0.9pt}{\de{Feldvektor}\en{field vector}}
+\hhgymStyle{line}{lux field arrow}{\{Stealth[length=4.5pt]\}-\{Stealth[length=4.5pt]\}}{\de{Spitzen des Feldvektors}\en{tips of the field vector}}
+\hhgymStyle{line}{lux field turn}{-\{Stealth[length=5.5pt]\}, line join=round}{\de{Drehsinn}\en{sense of rotation}}
+\hhgymStyle{line}{lux field line}{draw=blue!60!black, draw opacity=0.45, line width=0.3pt}{\de{Feldlinien der Welle}\en{field lines of the wave}}
+\hhgymStyle{line}{lux field wave}{draw=blue!75!black, line width=0.9pt, line join=round}{\de{Feldkurve der Welle}\en{field curve of the wave}}
+\hhgymStyle{area}{lux polarizer disc}{draw=black!75, fill=black!25, fill opacity=0.7, line width=0.6pt}{\de{Scheibe des Polarisators}\en{disc of the polariser}}
+\hhgymStyle{line}{lux polarizer line}{draw=black!55, line width=0.3pt}{\de{Linien auf der Scheibe}\en{lines on the disc}}
+\hhgymStyle{line}{lux polarizer axis}{draw=black!85, line width=1pt}{\de{Durchlassrichtung}\en{transmission axis}}
+\hhgymStyle{area}{lux retarder disc}{draw=luxblue!80!black, fill=luxglass, fill opacity=0.7, line width=0.6pt}{\de{Verzögerungsplatte}\en{retarder}}
+\hhgymStyle{area}{lux depolarizer disc}{draw=black!60, fill=black!8, fill opacity=0.8, line width=0.6pt}{\de{Depolarisator}\en{depolariser}}
+\hhgymStyle{line}{lux fast axis}{draw=luxblue!60!black, line width=0.8pt, densely dashed}{\de{schnelle Achse}\en{fast axis}}
+\hhgymStyle{area}{lux screen plate}{draw=black!75, fill=yellow!12, fill opacity=0.9, line width=0.6pt}{\de{Schirm im Raumbild}\en{screen in the 3D picture}}
+\hhgymStyle{line}{lux state axis}{draw=black!55, line width=0.4pt, -\{Stealth[length=4pt]\}}{\de{Achsen des Polarisationszustands}\en{axes of the polarisation state}}
+\hhgymStyle{line}{lux curve}{draw=black!85, line width=0.9pt, line join=round}{\de{Grundstil der Kurven}\en{base style of the curves}}
+\hhgymStyle{line}{lux curve s}{draw=red!80!black}{\de{Reflexion, senkrecht}\en{reflectance, perpendicular}}
+\hhgymStyle{line}{lux curve p}{draw=blue!75!black, lux bw=densely dashdotted}{\de{Reflexion, parallel}\en{reflectance, parallel}}
+\hhgymStyle{line}{lux curve mean}{draw=black!60, densely dashed}{\de{Reflexion, unpolarisiert}\en{reflectance, unpolarised}}
+\hhgymStyle{line}{lux curve Ts}{draw=red!80!black, densely dashed}{\de{Transmission, senkrecht}\en{transmittance, perpendicular}}
+\hhgymStyle{line}{lux curve Tp}{draw=blue!75!black, densely dashed}{\de{Transmission, parallel}\en{transmittance, parallel}}
+\hhgymStyle{fdot}{lux curve point}{fill=red!80!black}{\de{markierte Punkte}\en{marked points}}
+\hhgymStyle{fdot}{lux polarization dot}{fill=black}{\de{Schwingung senkrecht zum Bild}\en{vibration perpendicular to the page}}
+\hhgymStyle{line}{lux polarization arrow}{draw=black, line width=0.6pt, \{Stealth[length=3.2pt]\}-\{Stealth[length=3.2pt]\}}{\de{Schwingung in der Bildebene}\en{vibration in the page}}
+\hhgymStyle{area}{lux crystal}{draw=luxblue!80!black, fill=luxglass, fill opacity=0.45, line join=round}{\de{Kristall}\en{crystal}}
+\hhgymStyle{line}{lux optic axis}{draw=luxblue!70, line width=0.3pt, dash pattern=on 5pt off 2pt on 1pt off 2pt}{\de{optische Achse des Kristalls}\en{optic axis of the crystal}}
+\hhgymStyle{line}{lux ordinary ray}{draw=red!80!black}{\de{ordentlicher Strahl}\en{ordinary ray}}
+\hhgymStyle{line}{lux extraordinary ray}{draw=blue!75!black}{\de{außerordentlicher Strahl}\en{extraordinary ray}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{lux tick label/.append style={text=blue, font=\bfseries},
+  lux graph axis/.append style={draw=red, very thick},
+  lux curve point/.append style={fill=orange}}
+\begin{luxscene}
+  \luxMalus[angle=30, width=4.4]{(0,0)}
+  \luxMalus[between, width=4.4]{(7.2,0)}
+\end{luxscene}}
+\end{tkzexample}

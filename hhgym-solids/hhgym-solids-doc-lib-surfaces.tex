@@ -1,0 +1,164 @@
+% hhgym-solids, Bibliothek / library surfaces
+\hhgymLibrarySection{surfaces}{\de{Flächen, Knoten, Kurven auf Flächen}\en{surfaces, knots, curves on surfaces}}\label{sec:surfaces}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\de{Gruppe}\en{group} & \de{Arten mit ihren Maßen}\en{kinds with their sizes}\\
+\midrule
+\de{Quadriken}\en{quadrics} & \texttt{ellipsoid} (\texttt{a,b,c}), \texttt{hyperboloid} (\texttt{a,b,c,h}), \texttt{two sheet hyperboloid} (\texttt{a,b,c,h}), \texttt{paraboloid} (\texttt{a,b,h}), \texttt{hyperbolic paraboloid} (\texttt{a,b,h}), \texttt{double cone} (\texttt{r,h}), \texttt{elliptic cylinder} (\texttt{a,b,h})\\
+\de{einseitig}\en{one-sided} & \texttt{moebius strip} (\texttt{R,width,twists}), \texttt{klein bottle}, \texttt{figure eight klein bottle}, \texttt{roman surface}, \texttt{boy surface}\\
+\de{Minimalflächen}\en{minimal surfaces} & \texttt{helicoid} (\texttt{r,h,turns}), \texttt{catenoid} (\texttt{a,h}), \texttt{enneper}, \texttt{scherk}\\
+\de{weitere}\en{others} & \texttt{pseudosphere}, \texttt{dini}, \texttt{monkey saddle}, \texttt{superellipsoid} (\texttt{a,b,c,p,q}), \texttt{capsule} (\texttt{r,h}), \texttt{oloid} (\texttt{r}), \texttt{sphericon} (\texttt{r})\\
+\de{Schläuche}\en{tubes} & \texttt{pipe} (\texttt{x,y,z} \de{als Funktionen von}\en{as functions of} \texttt{t}, \texttt{t range}, \texttt{r}, \texttt{closed}), \texttt{spring} (\texttt{r,h,turns,thickness}), \texttt{knot} (\texttt{curve} = \de{Name aus}\en{name from} \textsf{hhgym-curves}, \texttt{thickness})\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{tkzexample}[]
+\foreach \k in {ellipsoid, hyperboloid, two sheet hyperboloid,
+    hyperbolic paraboloid, double cone}{%
+  \begin{solidscene}[scale=0.65]
+    \solid[fill=hhgymblau!45!white]{\k}
+  \end{solidscene}\ }
+\end{tkzexample}
+\begin{tkzexample}[]
+\foreach \k in {moebius strip, klein bottle, boy surface, enneper,
+    helicoid}{%
+  \begin{solidscene}[scale=0.6]
+    \solid[fill=orange!60, inner fill=yellow!50]{\k}
+  \end{solidscene}\ }
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{solidscene}[scale=0.8, specular=0.4]
+  \solid[curve=torus knot, thickness=0.35, fill=red!60]{knot}
+\end{solidscene}
+\begin{solidscene}[scale=0.8]
+  \solid[r=0.8, h=3, turns=6, fill=black!25]{spring}
+\end{solidscene}
+\begin{solidscene}[scale=0.8]
+  \solid[fill=green!45]{oloid}
+\end{solidscene}
+\begin{solidscene}[scale=0.8]
+  \solid[p=0.8, fill=violet!40]{superellipsoid}
+\end{solidscene}
+\end{tkzexample}
+
+\de{\textbf{Flächenkoordinaten.} Runde Körper und Flächen haben Parameter
+$(u,v)$: bei Kugel, Ellipsoid, Zylinder, Kegel und Torus ist $u$ der
+Drehwinkel um die Achse in Grad; $v$ ist bei Kugel und Ellipsoid die
+Breite, beim Torus der Winkel um den Schlauch, bei Zylinder und Kegel die
+Höhe. Mit der Punktform \texttt{K.uv(u,v)} liegt ein Punkt genau auf der
+Fläche von \texttt{K}.}
+\en{\textbf{Surface coordinates.} Round solids and surfaces have parameters
+$(u,v)$: for sphere, ellipsoid, cylinder, cone and torus $u$ is the angle
+about the axis in degrees; $v$ is the latitude for sphere and ellipsoid, the
+angle around the tube for the torus and the height for cylinder and cone.
+The point form \texttt{K.uv(u,v)} is a point exactly on the surface of
+\texttt{K}.}
+
+\hhgymMacroSection{solidSurfaceCurve}
+\begin{NewMacroBox}{solidSurfaceCurve}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}\marg{u(t), v(t)}}
+\de{Kurve auf einer Fläche, gegeben durch ihre Flächenkoordinaten.}
+\en{Curve on a surface, given by its surface coordinates.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{T}{\de{Name eines runden Körpers}\en{name of a round solid}}
+\TAline{u(t), v(t)}{2*t, 3*t}{\de{Funktionen von \texttt{t}}\en{functions of \texttt{t}}}
+\midrule
+\OptHead
+\TOline{t range}{\{0,360\}}{\de{Parameterbereich}\en{parameter range}}
+\TOline{samples}{160}{\de{Zahl der Teilstrecken}\en{number of segments}}
+\TOline{lift}{0.02}{\de{Abstand von der Fläche}\en{distance from the surface}}
+\TOline{color, width, \dots}{---}{\de{wie bei \cs{solidPath}}\en{as for \cs{solidPath}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=T, fill=hhgymblau!25!white, edges=false]{torus}
+  \solidSurfaceCurve[color=red, width=1.2]{T}{2*t, 5*t}
+\end{solidscene}
+\begin{solidscene}
+  \solid[name=Z, r=1, h=2.5, opacity=0.8, fill=yellow!50]{cylinder}
+  \solidSurfaceCurve[t range={0,720}, color=blue]{Z}{t, 2.5*t/720}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidGraticule}
+\begin{NewMacroBox}{solidGraticule}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Netz der Koordinatenlinien, auf der Kugel das Gradnetz.}
+\en{Net of coordinate lines, on the sphere the graticule.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper}\en{solid}}{K}{\de{Name eines runden Körpers}\en{name of a round solid}}
+\midrule
+\OptHead
+\TOline{step}{\de{1/12 des Bereichs}\en{1/12 of the range}}{\de{Abstand der Linien}\en{spacing of the lines}}
+\TOline{u step, v step}{---}{\de{einzeln für beide Scharen}\en{separately for both families}}
+\TOline{color, width}{---, 0.3}{\de{wie bei \cs{solidPath}}\en{as for \cs{solidPath}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}[hidden edges=none]
+  \solid[name=K, r=1.6, edges=false, fill=cyan!25]{sphere}
+  \solidGraticule[step=15, color=black!60]{K}
+\end{solidscene}
+\end{tkzexample}
+
+\hhgymMacroSection{solidGreatCircle}
+\begin{NewMacroBox}{solidGreatCircle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kugel}\en{sphere}}\marg{A}\marg{B}}
+\de{Großkreisbogen von A nach B auf einer Kugel. Mit \texttt{name=} stehen
+\texttt{length} und \texttt{angle} (Grad) bereit.}
+\en{Great circle arc from A to B on a sphere. With \texttt{name=} the values
+\texttt{length} and \texttt{angle} (degrees) are available.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{A, B}{K.uv(13,52)}{\de{Punkte auf der Kugel}\en{points on the sphere}}
+\midrule
+\OptHead
+\TOline{full}{false}{\de{ganzer Großkreis}\en{whole great circle}}
+\TOline{long}{false}{\de{der längere der beiden Bögen}\en{the longer one of the two arcs}}
+\TOline{name}{---}{\de{Name für die Werte}\en{name for the values}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[name=E, r=1.8, edges=false, fill=cyan!25]{sphere}
+  \solidGraticule[step=30, color=black!50]{E}
+  \solidPoint{B}{E.uv(-20,52)}
+  \solidPoint{N}{E.uv(-85,10)}
+  \solidGreatCircle[full, color=black!50]{E}{B}{N}
+  \solidGreatCircle[name=g, color=red, width=1.4]{E}{B}{N}
+\end{solidscene}
+\begin{tabular}[b]{l}
+\de{Winkel}\en{angle}: \solidValue[precision=1]{g}{angle}$^\circ$\\
+\de{Länge}\en{length}: \solidValue[precision=2]{g}{length}
+\end{tabular}
+\end{tkzexample}
+
+\hhgymMacroSection{solidSpaceCurve}
+\begin{NewMacroBox}{solidSpaceCurve}{\oarg{\de{Optionen}\en{options}}\marg{Name}}
+\de{Raumkurve aus dem Katalog von \textsf{hhgym-curves} (\texttt{helix},
+\texttt{conical helix}, \texttt{viviani}, \texttt{loxodrome}, \texttt{torus knot},
+\dots) mit deren Parametern. Dieselben Namen nimmt \texttt{curve=} der Art
+\texttt{knot}.}
+\en{Space curve from the catalogue of \textsf{hhgym-curves} (\texttt{helix},
+\texttt{conical helix}, \texttt{viviani}, \texttt{loxodrome}, \texttt{torus knot},
+\dots) with its parameters. The option \texttt{curve=} of the kind
+\texttt{knot} takes the same names.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{viviani}{\de{Name der Raumkurve}\en{name of the space curve}}
+\midrule
+\OptHead
+\TOline{t range, samples}{---, 240}{\de{Parameterbereich, Teilstrecken}\en{parameter range, segments}}
+\TOline{at}{\{0,0,0\}}{\de{Verschiebung}\en{shift}}
+\TOline{r, h, p, q, \dots}{---}{\de{Parameter der Kurve}\en{parameters of the curve}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{solidscene}
+  \solid[r=2, edges=false, opacity=0.5, fill=cyan!30]{sphere}
+  \solidSpaceCurve[r=2, color=red, width=1.4]{viviani}
+\end{solidscene}
+\end{tkzexample}
+
+%----------------------------------------------------------------------

@@ -1,62 +1,69 @@
-# hhgym-descriptive 0.2
+# hhgym-descriptive
 
-Darstellende Geometrie mit TikZ. Erweiterungspaket der Sammlung
-hhgym-tex; nutzt auf Wunsch alle Körper von hhgym-solids.
+**Räumliche Körper in allen Bildern der darstellenden Geometrie, vom Dreitafelbild bis zur Perspektive.**
 
-- Umgebung `dgscene` mit `projection=`:
-  - `multiview`: Zwei-/Dreitafelbild (europäisch/amerikanisch), Rissachsen,
-    Ordnungslinien mit 45°-Linie oder Viertelkreisen, Rissnamen;
-    `\dgAuxView`: Seitenrisse für wahre Länge, Ebene als Gerade, wahre Gestalt.
-  - `isometric`, `dimetric` (DIN 5), `trimetric`, `orthographic`, `pohlke`.
-  - `cavalier`, `cabinet` (Schrägbild), `oblique`, `military`.
-  - `perspective`: 1/2/3 Fluchtpunkte, Horizont, Hauptpunkt, Distanzpunkte,
-    Fluchtstrahlen, `\dgVanishingPoint`.
-  - `cotated`: Grundriss mit Koten, `\dgGraduate`, `\dgPlaneContours`,
-    `\dgRoof` (Dachausmittlung, auch mit Giebeln), `\dgTerrain` + `\dgProfile`
-    (Geländeschnitt).
-- Exakte Sichtbarkeit (sichtbar durchgezogen, verdeckt gestrichelt),
-  Flächen nach Tiefe geordnet, Abtönung nach dem Licht.
-- Schatten (`shadows`): Eigen- und Schlagschatten auf Boden, Wand und Körper,
-  Parallel- (`light`) oder Zentralbeleuchtung (`light point`),
-  `\dgShadowPoint` mit Lichtstrahl; in jeder Projektion, auch in Rissen.
-- Körper: `\dgSolid` (Würfel, Quader, Prisma, Pyramide, Stumpf, Zylinder,
-  Kegel, Kugel, Keil, Haus, eigene Polyeder; mit hhgym-solids alle dortigen),
-  `\dgPoint`, `\dgLine`, `\dgPolygon`, `\dgIntersection` (Durchstoßpunkt),
-  `\dgLabel`, `\dgAxes`, `\dgTikz` (benannte Punkte als TikZ-Koordinaten).
-- Unterricht: `\dgStep` + `step=k` (Konstruktion Schritt für Schritt),
-  Lösungsschalter (`solution`, `solution views`, `\dgSolutions`,
-  `\dgIfSolutions`, Paketoption `solutions`), Papier `grid`/`iso`/`isodots`.
-- `\dgCircle` (Kreis in jeder Projektion, Acht-Punkte-Konstruktion), `steps=all|beamer`
-  (alle Schritte aus einer Szene, Beamer-Überlagerungen), `\dgAnimation`
-  (Animation oder Filmstreifen), exakte Umrisse von Kugel, Zylinder, Kegel,
-  Beschriftung weicht Linien und Namen aus.
-- Bibliotheken (`\usetikzdescriptivelibrary{...}` oder als Paketoption):
-  - `cut`: `\dgBoolean` (Durchdringung, Differenz, Schnittmenge), `\dgDrill`,
-    `\dgCut` mit Schraffur, `\dgTrueShape`, `\dgDevelopment`, Körper `pipe`.
-  - `monge`: `\dgTracePoints`, `\dgTraceLines`, `\dgCoverLine`, `\dgRotate`,
-    `\dgRabatment`, `\dgTrueLength`, `\dgShadowLine`, `\dgShadowConstruction`.
-  - `dimension`: `\dgDimension`, `\dgDiameter`, `\dgRadius`, `\dgAngle`,
-    `\dgCenterLine(s)`, `\dgSectionLine` (nach DIN 406).
-  - `perspective`: `\dgPerspective` (Architekten-, Durchschnitt-,
-    Messpunktverfahren), `\dgMirror`.
-  - `terrain`: `\dgTerrainFunction`, `\dgTerrainSurface`, `\dgEarthwork`
-    (Einschnitt und Damm), `\dgDormer`, Dächer mit Überstand und Traufhöhen.
-  - `worksheet`: Würfelgebäude (`cubes`), `\dgPlanNumbers`, `\dgMatching`,
-    `\dgWorksheet`.
-- Werte: `\dgRawValue`/`\dgValue` (Länge, Neigung, Winkel, Fläche, Volumen,
-  Achsenwinkel/-verkürzung, Intervall, Firsthöhe).
+Die darstellende Geometrie zeigt einen Körper auf einem ebenen Blatt so, dass
+man ihn sich vorstellen oder ausmessen kann. In hhgym-descriptive beschreibt
+man den Körper nur einmal räumlich. Daraus entstehen Grund-, Auf- und
+Seitenriss, Axonometrie, Schrägbild, Perspektive oder kotierte Projektion, je
+nachdem, welche Projektion man wählt.
 
-Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Jede Szene wird in `\jobname-dg<n>.tex`
-zwischengespeichert (MD5-Prüfung); Paketoption `recompute` rechnet alles neu.
+Welche Kante sichtbar ist, muss niemand angeben. Das Paket zerlegt jede Kante
+an allen Stellen, an denen sich die Sichtbarkeit ändern kann, und prüft jedes
+Stück einzeln. Sichtbare Kanten erscheinen durchgezogen, verdeckte
+gestrichelt. Dazu kommen Ordnungslinien, Rissachsen, Fluchtpunkte, Horizont,
+Höhenlinien und Schatten.
 
-Dateien: hhgym-descriptive.sty, hhgym-descriptive.lua, hhgym-descriptive-pdf.lua,
-je Bibliothek hhgymdescriptivelibrary<name>.code.tex und
-hhgym-descriptive-<name>.lua, dazu hhgym-base; Doku deutsch
-(hhgym-descriptive-doc-de.tex/.pdf) und englisch (hhgym-descriptive-doc-en.tex/.pdf)
-mit gemeinsamem Inhalt hhgym-descriptive-doc-body.tex und
-hhgym-descriptive-doc-libs.tex, Titelseite
-hhgym-descriptive-doc-title.tex, Titelbild hhgym-descriptive-doc-titlepic.tex,
-hhgym-doc.sty (nur für die Doku). Die Doku lädt zusätzlich hhgym-solids
-(und damit luadraw) für ein Beispiel.
+Für den Unterricht lassen sich Konstruktionen Schritt für Schritt zeigen,
+Lösungen ein- und ausschalten und Bilder auf Kästchen- oder Isometriepapier
+setzen. Bibliotheken ergänzen Durchdringungen und Abwicklungen, Konstruktionen
+in Rissen, Bemaßung, Verfahren der Perspektive, Dächer und Gelände sowie
+Arbeitsblätter. Ist hhgym-solids geladen, stehen alle seine Körper zur
+Verfügung.
 
+## Dokumentation
+
+- Deutsch: [hhgym-descriptive-doc-de.pdf](hhgym-descriptive-doc-de.pdf)
+- English: [hhgym-descriptive-doc-en.pdf](hhgym-descriptive-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-descriptive}
+\usepackage[cut,monge]{hhgym-descriptive}   % oder gleich mit Bibliotheken
+\usetikzdescriptivelibrary{worksheet}   % oder später in der Präambel
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
+
+## Bibliotheken
+
+| Bibliothek | Inhalt |
+|---|---|
+| `cut` | Durchdringung, Bohrung, Schnitt, wahre Gestalt, Abwicklung |
+| `monge` | Spuren, Deckgeraden, Drehung, Umklappung, Schatten in Rissen |
+| `dimension` | Bemaßung, Mittellinien, Schnittverlauf |
+| `perspective` | Durchschnitts- und Fluchtpunktverfahren, Messpunkte, Spiegelung |
+| `terrain` | Gelände, Damm und Einschnitt, Dächer, Gauben (lädt `cut`) |
+| `worksheet` | Würfelgebäude, Zuordnungsblätter, Vorlagen |
+
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| animate | nur für Animationen |
+| [hhgym-solids](../hhgym-solids/) | wahlweise, für den großen Körperkatalog (LuaLaTeX) |
+
+## Herkunft und Lizenz
+
+Neuentwicklung ohne Vorlage unter den PSTricks-Paketen. Bemaßung und
+Linienarten folgen DIN 406 und DIN ISO 128, die dimetrische Ansicht DIN 5.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
 Lizenz: LPPL 1.3c oder später.

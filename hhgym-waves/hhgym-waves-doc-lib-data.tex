@@ -1,0 +1,148 @@
+% hhgym-waves, Bibliothek / library data
+\hhgymLibrarySection{data}{\de{Messwerte}\en{measured data}}\label{sec:data}
+\de{Messreihen aus Textdateien lassen sich zeichnen, auf dem Oszilloskop zeigen, in ein
+Spektrum zerlegen und mit einer Ausgleichskurve vergleichen. Die Bibliothek lädt
+\texttt{signals}.}
+\en{Measured series from text files can be drawn, shown on the oscilloscope, decomposed into a
+spectrum and compared with a fitted curve. The library loads \texttt{signals}.}
+
+\hhgymMacroSection{waveLoad}
+\begin{NewMacroBox}{waveLoad}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Datei}\en{file}}}
+\de{Lädt eine Messreihe unter einem Namen, der wie eine Welle zu benutzen ist. Die erste
+Spalte ist die Zeit oder der Ort. Trennzeichen (Semikolon, Komma, Tabulator, Leerzeichen),
+Dezimalkomma und Kopfzeilen werden erkannt. Ändert sich die Datei, rechnet das Paket neu.
+Zwischen den Messpunkten verbindet es geradlinig, außerhalb ist der Wert 0.}
+\en{Loads a measured series under a name that is used like a wave. The first column is the
+time or the place. Separators (semicolon, comma, tab, space), decimal commas and header lines
+are recognized. When the file changes, the package computes again. Between the measured points
+it interpolates linearly; outside the value is 0.}
+\begin{hhgymTable}
+\OptHead
+\TOline{column}{2}{\de{Nummer oder Name der Spalte mit den Werten}\en{number or name of the column with the values}}
+\TOline{x scale, scale}{1}{\de{Faktoren für die erste Spalte und die Werte}\en{factors for the first column and the values}}
+\TOline{x shift, shift}{0}{\de{Verschiebungen (nach den Faktoren)}\en{shifts (after the factors)}}
+\TOline{domain}{---}{\de{nur diesen Bereich verwenden}\en{use only this range}}
+\TOline{interpolate}{---}{\de{\texttt{smooth}: glatt verbinden}\en{\texttt{smooth}: connect smoothly}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Die Beispieldateien liegen dem Paket bei. Ihre Werte sind keine echten Messungen, sondern
+berechnet und mit zufälligen Abweichungen versehen. Eine Reihe auf dem Oszilloskop und ihr
+Spektrum:}
+\en{The example files come with the package. Their values are not real measurements but
+computed ones with random deviations. A series on the oscilloscope, and its spectrum:}
+\begin{tkzexample}[]
+\waveLoad{M}{hhgym-waves-pendulum.csv}
+\waveLoad[column=U, scale=2]{U}{hhgym-waves-pendulum.csv}
+\begin{tikzpicture}[scale=0.8]
+  \waveScope[time/div=1, volts/div=2]{M,U}
+\end{tikzpicture}\quad
+\begin{wavescene}[axes=plane, domain=0:2, y domain=0:2, x=2.6cm,
+    y=1.4cm, x ticks=0.5, x label=$f$, y label=$\hat y$]
+  \waveSpectrum{M}
+\end{wavescene}
+\end{tkzexample}
+
+\hhgymMacroSection{waveData}
+\begin{NewMacroBox}{waveData}{\oarg{\de{Optionen}\en{options}}\marg{\de{Messreihe}\en{series}}}
+\de{Zeichnet die Messpunkte.}
+\en{Draws the measured points.}
+\begin{hhgymTable}
+\OptHead
+\TOline{mark}{---}{\de{\texttt{dot} oder \texttt{cross} statt kleiner Kreise}\en{\texttt{dot} or \texttt{cross} instead of small circles}}
+\TOline{line}{false}{\de{Punkte verbinden; mit \texttt{marks} zusätzlich zeichnen}\en{connect the points; with \texttt{marks} draw them as well}}
+\TOline{every}{1}{\de{nur jeden $n$-ten Punkt}\en{only every $n$th point}}
+\TOline{domain}{\de{Szene}\en{scene}}{\de{gezeichneter Bereich}\en{range to draw}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zur Messreihe berechnet \texttt{fit=}\textit{Name} eine Ausgleichskurve (kleinste
+Quadrate). Sie ist wieder eine Welle. \texttt{shape} wählt die Form:}
+\en{For a series, \texttt{fit=}\textit{name} computes a fitted curve (least squares). It is a
+wave again. \texttt{shape} selects its form:}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.9cm}>{\ttfamily\raggedright\arraybackslash}p{5cm}@{}}
+\toprule
+\normalfont\texttt{shape} & \de{Kurve}\en{curve} & \normalfont\de{Werte}\en{values}\\
+\midrule
+sine & $A\sin(2\pi ft+\varphi)+y_0$ & amplitude, frequency, period, phase, offset\\
+damped & $A\,e^{-\delta t}\sin(2\pi ft+\varphi)+y_0$ & \normalfont\de{dazu}\en{also} \texttt{damping}\\
+exponential & $A\,e^{-\delta t}+y_0$ & amplitude, damping, offset\\
+line & $y_0+m\,t$ & offset, slope\\
+slit & \de{Beugung am Einzelspalt}\en{diffraction at a single slit} & amplitude, center, width, offset\\
+double slit & \de{Interferenz am Doppelspalt}\en{interference at a double slit} & \normalfont\de{dazu}\en{also} \texttt{fringe spacing}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{\texttt{width} ist der Abstand der ersten Nullstelle von der Mitte. \texttt{domain}
+beschränkt die Punkte, \texttt{guess=\{frequency=2\}} gibt Startwerte vor. Jeder Wert hat
+eine Standardunsicherheit aus der Streuung der Punkte, etwa \texttt{uncertainty frequency};
+dazu kommen \texttt{residual} (mittlere Abweichung) und \texttt{r squared}. Eine Messreihe
+selbst kennt \texttt{count}, \texttt{start}, \texttt{end}, \texttt{duration}, \texttt{rate},
+\texttt{min}, \texttt{max}, \texttt{mean} und \texttt{position of max}.}
+\en{\texttt{width} is the distance of the first zero from the centre. \texttt{domain} restricts
+the points, \texttt{guess=\{frequency=2\}} sets starting values. Every value has a standard
+uncertainty from the scatter of the points, such as \texttt{uncertainty frequency}; in
+addition there are \texttt{residual} (root mean square deviation) and \texttt{r squared}. A
+series itself knows \texttt{count}, \texttt{start}, \texttt{end}, \texttt{duration},
+\texttt{rate}, \texttt{min}, \texttt{max}, \texttt{mean} and \texttt{position of max}.}
+\begin{tkzexample}[]
+\waveLoad{M}{hhgym-waves-pendulum.csv}
+\wavedef{F}{fit=M, shape=damped}
+\begin{tabular}{l}
+\begin{wavescene}[axes=time, length=12, x=0.95cm, y=0.45cm, height=5]
+  \drawwave[orange]{F}
+  \waveData{M}
+\end{wavescene}\\
+$f=\waveValue[precision=4]{F}{frequency}\pm
+  \waveValue[precision=4]{F}{uncertainty frequency}$,\quad
+$\delta=\waveValue[precision=3]{F}{damping}\pm
+  \waveValue[precision=3]{F}{uncertainty damping}$
+\end{tabular}
+\end{tkzexample}
+\de{Eine Intensitätsverteilung hinter einem Doppelspalt:}
+\en{An intensity distribution behind a double slit:}
+\begin{tkzexample}[]
+\waveLoad{I}{hhgym-waves-slits.csv}
+\wavedef{G}{fit=I, shape=double slit}
+\begin{tabular}{l}
+\begin{wavescene}[domain=-12:12, x=0.48cm, y=0.04cm, y domain=0:90,
+    x ticks=4, y ticks=20, y label=$I$]
+  \drawwave[orange]{G}
+  \waveData[mark=dot]{I}
+\end{wavescene}\\
+$\Delta x=\waveValue{G}{fringe spacing}$
+\end{tabular}
+\end{tkzexample}
+
+\hhgymMacroSection{waveResiduals}
+\begin{NewMacroBox}{waveResiduals}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausgleichskurve}\en{fitted curve}}}
+\de{Zeichnet die Abweichungen der Messpunkte von der Ausgleichskurve. \texttt{scale}
+vergrößert sie, \texttt{sticks=false} lässt die Striche weg; sonst wie \cs{waveData}.}
+\en{Draws the deviations of the measured points from the fitted curve. \texttt{scale}
+magnifies them, \texttt{sticks=false} omits the lines; otherwise like \cs{waveData}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\waveLoad{M}{hhgym-waves-pendulum.csv}
+\begin{wavescene}[axes=time, length=12, x=0.95cm, y=2cm, height=0.5,
+    y ticks=0.5]
+  \waveResiduals{fit=M, shape=damped}
+\end{wavescene}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{dot}{wave data mark}{circle, inner sep=0pt, minimum size=2.6pt, draw=wavecolor!70!black, fill=white, line width=0.4pt}{\de{Messpunkte}\en{data points}}
+\hhgymStyle{dot}{wave data dot}{fill=wavecolor!70!black, minimum size=2pt}{\de{Messpunkte als Punkte}\en{data as dots}}
+\hhgymStyle{dot}{wave data cross}{cross out, minimum size=3pt}{\de{Messpunkte als Kreuze}\en{data as crosses}}
+\hhgymStyle{line}{wave data line}{draw=wavecolor!70!black, line width=0.5pt, line join=round}{\de{Verbindung der Messpunkte}\en{line joining the data}}
+\hhgymStyle{line}{wave data stick}{draw=black!50, line width=0.4pt}{\de{Stäbe der Messwerte}\en{sticks of the data}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{wave data stick/.append style={draw=red, very thick},
+  wave data mark/.append style={fill=orange}}
+\waveLoad{M}{hhgym-waves-pendulum.csv}
+\begin{wavescene}[axes=time, length=12, x=0.95cm, y=2cm, height=0.5,
+    y ticks=0.5]
+  \waveResiduals{fit=M, shape=damped}
+\end{wavescene}}
+\end{tkzexample}

@@ -1,0 +1,184 @@
+% hhgym-waves, Bibliothek / library acoustics
+\hhgymLibrarySection{acoustics}{\de{Akustik}\en{acoustics}}\label{sec:acoustics}
+\de{Schallpegel, Hörfläche, Schwebungen zum Anhören und das Kundtsche Rohr. Die Bibliothek
+lädt \texttt{modes}. Ihre Bilder stehen in einer \texttt{tikzpicture}, die Beschriftung
+folgt der Sprache des Dokuments.}
+\en{Sound levels, the hearing area, audible beats and Kundt's tube. The library loads
+\texttt{modes}. Its pictures are used in a \texttt{tikzpicture}; the labels follow the
+language of the document.}
+
+\subsection{\de{Schallquellen}\en{Sound sources}}
+\de{\texttt{sound=point} (oder nur \texttt{sound}) beschreibt eine Punktquelle, deren Pegel
+bei jeder Verdopplung des Abstands um 6\,dB sinkt; bei \texttt{sound=line}, etwa einer
+Straße, sind es 3\,dB. \cs{drawwave} zeichnet den Pegel über dem Abstand.}
+\en{\texttt{sound=point} (or just \texttt{sound}) describes a point source whose level drops
+by 6\,dB with every doubling of the distance; for \texttt{sound=line}, such as a road, it is
+3\,dB. \cs{drawwave} plots the level over the distance.}
+\begin{center}\small
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+level, distance & \de{Pegel in dB (80) im Abstand (1)}\en{level in dB (80) at the distance (1)}\\
+levels & \de{Pegel mehrerer Quellen, die sich addieren}\en{levels of several sources to be added}\\
+power & \de{statt \texttt{level}: Schallleistung, etwa \texttt{0.01 W}}\en{instead of \texttt{level}: sound power, such as \texttt{0.01 W}}\\
+space=half & \de{Abstrahlung nur in den Halbraum}\en{radiation into a half space only}\\
+\midrule
+level at r, intensity at r, pressure at r & \de{Werte im Abstand $r$ (dB, W/m$^2$, Pa)}\en{values at the distance $r$ (dB, W/m$^2$, Pa)}\\
+distance for L & \de{Abstand mit dem Pegel $L$}\en{distance with the level $L$}\\
+total level, power, power level & \de{Summenpegel, Leistung, Leistungspegel}\en{total level, power, power level}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\wavedef{Q}{sound, level=94, distance=1}
+\begin{tabular}{l}
+\begin{wavescene}[axes=plane, domain=0.5:20, y domain=0:100, x=0.4cm,
+    y=0.035cm, x ticks=5, y ticks=20, x label={$r$ in m}, y label={$L$ in dB}]
+  \drawwave{Q}
+  \drawwave[orange, dashed]{sound=line, level=94, distance=1}
+\end{wavescene}\\
+$L(10\,\mathrm m)=\waveValue{Q}{level at 10}\,\mathrm{dB}$,\quad
+$80\,\mathrm{dB}+80\,\mathrm{dB}=
+  \waveValue[precision=1]{sound, levels={80,80}}{total level}\,\mathrm{dB}$
+\end{tabular}
+\end{tkzexample}
+
+\hhgymMacroSection{waveLevels}
+\begin{NewMacroBox}{waveLevels}{\oarg{\de{Optionen}\en{options}}\marg{\de{Einträge}\en{entries}}}
+\de{Skala des Schallpegels mit Beispielen. Ein leeres Argument nimmt eine eingebaute Liste,
+eigene Einträge haben die Form \texttt{60/Gespräch}. Die Pegel der Beispiele sind Richtwerte.}
+\en{Scale of sound levels with examples. An empty argument uses a built-in list, your own
+entries have the form \texttt{60/talking}. The levels of the examples are rough values.}
+\begin{hhgymTable}
+\OptHead
+\TOline{intensity}{---}{\de{auch die Intensität anschreiben}\en{also show the intensity}}
+\TOline{mark}{---}{\de{Pegel hervorheben}\en{emphasize a level}}
+\TOline{max, height, width}{130, 7, 0.6}{\de{Ende der Skala, Höhe und Breite}\en{end of the scale, height and width}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveLevels[intensity]{}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveHearing}
+\begin{NewMacroBox}{waveHearing}{\oarg{\de{Optionen}\en{options}}}
+\de{Hörfläche mit Hörschwelle, Schmerzgrenze, Kurven gleicher Lautstärke (ISO~226) sowie
+den ungefähren Bereichen von Sprache und Musik.}
+\en{Hearing area with the threshold of hearing, the threshold of pain, equal-loudness
+contours (ISO~226) and the approximate ranges of speech and music.}
+\begin{hhgymTable}
+\OptHead
+\TOline{phon}{\{20,40,60,80\}}{\de{Kurven gleicher Lautstärke oder \texttt{none}}\en{equal-loudness contours or \texttt{none}}}
+\TOline{points}{---}{\de{Punkte \texttt{\{\{440 Hz,60,Text\},\dots\}}}\en{points \texttt{\{\{440 Hz,60,text\},\dots\}}}}
+\TOline{speech, music}{true}{\de{Bereiche zeichnen}\en{draw the ranges}}
+\TOline{threshold, pain}{true, 125}{\de{Hörschwelle; Schmerzgrenze in dB oder \texttt{none}}\en{threshold of hearing; threshold of pain in dB or \texttt{none}}}
+\TOline{grid, labels}{true}{\de{Gitter, Beschriftung}\en{grid, labels}}
+\TOline{width, height}{10, 6.5}{\de{Größe in cm}\en{size in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveHearing[points={{440 Hz,75,$a'$}}]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveBeatZones}
+\begin{NewMacroBox}{waveBeatZones}{\oarg{\de{Optionen}\en{options}}\marg{\de{Frequenz}\en{frequency}}}
+\de{Was man bei zwei Tönen nahe der angegebenen Frequenz (in Hz) hört: bis etwa 15\,Hz
+Unterschied eine Schwebung, dann einen rauen Klang, oberhalb der Frequenzgruppe zwei Töne.
+Die Grenzen sind fließend. \texttt{marks} markiert Werte, \texttt{max} legt das Ende fest.}
+\en{What one hears for two tones near the given frequency (in Hz): beats up to a difference
+of about 15\,Hz, then a rough sound, and two tones beyond the critical band. The limits are
+gradual. \texttt{marks} marks values, \texttt{max} sets the end.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveBeatZones[marks={4,40}]{440}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{waveSound}
+\begin{NewMacroBox}{waveSound}{\oarg{\de{Optionen}\en{options}}\marg{\de{Welle}\en{wave}}}
+\de{Macht eine Welle hörbar: Das Paket schreibt eine WAV-Datei. Ist \textsf{attachfile2}
+geladen, liegt sie im PDF und öffnet sich mit Doppelklick auf das Symbol, sonst mit
+\textsf{hyperref} als Verweis auf die Datei neben dem PDF. Ob ein Betrachter den Ton
+abspielt, hängt vom Programm ab. Frequenzen gelten in Hz.}
+\en{Makes a wave audible: the package writes a WAV file. If \textsf{attachfile2} is loaded, it
+is embedded in the PDF and opens with a double click on the symbol; otherwise
+\textsf{hyperref} links to the file next to the PDF. Whether a viewer plays the sound depends
+on the program. Frequencies are in Hz.}
+\begin{hhgymTable}
+\OptHead
+\TOline{duration, start}{3, 0}{\de{Dauer und Beginn in Sekunden}\en{duration and start in seconds}}
+\TOline{volume}{0.8}{\de{Lautstärke von 0 bis 1}\en{volume from 0 to 1}}
+\TOline{rate}{22050}{\de{Abtastrate in Hz}\en{sampling rate in Hz}}
+\TOline{text}{---}{\de{Text statt des Symbols}\en{text instead of the symbol}}
+\TOline{file}{\de{automatisch}\en{automatic}}{\de{Name der Datei}\en{name of the file}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\wavedef{B}{sum={{wavelength=1, frequency=440},
+  {wavelength=1, frequency=444}}}
+\waveSound{B}\quad \waveSound[text={440 Hz + 444 Hz}]{B}
+\end{tkzexample}
+
+\hhgymMacroSection{waveKundt}
+\begin{NewMacroBox}{waveKundt}{\oarg{\de{Optionen}\en{options}}\marg{\de{Luftsäule}\en{air column}}}
+\de{Kundtsches Rohr mit Lautsprecher, Stempel und Korkmehl. Die Luftsäule wird wie in
+Abschnitt~\ref{sec:modes} beschrieben. Das Mehl bleibt in den Knoten der Bewegung liegen;
+ihr Abstand ist $\lambda/2$.}
+\en{Kundt's tube with loudspeaker, piston and cork dust. The air column is described as in
+section~\ref{sec:modes}. The dust stays at the nodes of the motion; their distance is
+$\lambda/2$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{curve}{---}{\de{Einhüllende der Auslenkung}\en{envelope of the displacement}}
+\TOline{measure, label}{true, $\lambda/2$}{\de{Maß zwischen zwei Knoten und seine Beschriftung}\en{measure between two nodes and its label}}
+\TOline{dust, ripples, grains}{true}{\de{Häufchen, Rippen, einzelne Körner}\en{heaps, ripples, single grains}}
+\TOline{speaker, piston}{true}{\de{Lautsprecher und Stempel zeichnen}\en{draw loudspeaker and piston}}
+\TOline{height}{1.2}{\de{Höhe des Rohrs}\en{height of the tube}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \waveKundt[curve]{resonator=pipe, ends=closed, length=10, mode=4}
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{wave hearing grid}{draw=black!12, very thin}{\de{feines Gitter der Hörfläche}\en{fine grid of the hearing area}}
+\hhgymStyle{line}{wave hearing major}{draw=black!28}{\de{Hauptlinien des Gitters}\en{major grid lines}}
+\hhgymStyle{line}{wave hearing contour}{draw=wavecolor, line width=0.7pt}{\de{Kurven gleicher Lautstärke}\en{equal-loudness contours}}
+\hhgymStyle{text}{wave hearing contour label}{font=\textbackslash scriptsize, fill=white, fill opacity=0.8, text opacity=1, inner sep=1pt, text=wavecolor!80!black}{\de{Phonzahlen}\en{phon values}}
+\hhgymStyle{line}{wave hearing threshold}{draw=black, very thick}{\de{Hörschwelle}\en{threshold of hearing}}
+\hhgymStyle{line}{wave hearing pain}{draw=red!80!black, very thick}{\de{Schmerzgrenze}\en{threshold of pain}}
+\hhgymStyle{area}{wave hearing music}{fill=orange!22}{\de{Bereich der Musik}\en{range of music}}
+\hhgymStyle{area}{wave hearing speech}{fill=orange!55}{\de{Bereich der Sprache}\en{range of speech}}
+\hhgymStyle{text}{wave hearing label}{font=\textbackslash footnotesize, inner sep=2pt}{\de{Namen der Bereiche}\en{names of the ranges}}
+\hhgymStyle{dot}{wave hearing point}{fill=red!80!black, minimum size=4.5pt}{\de{eingetragene Töne}\en{marked tones}}
+\hhgymStyle{line}{wave level pointer}{draw=black!60, thin}{\de{Zeiger am Pegelbalken}\en{pointers at the level bar}}
+\hhgymStyle{text}{wave level label}{font=\textbackslash footnotesize, anchor=west, inner sep=2pt}{\de{Beispiele am Pegelbalken}\en{examples at the level bar}}
+\hhgymStyle{fdot}{wave level mark}{draw=black, line width=1.6pt}{\de{Marken am Pegelbalken}\en{marks at the level bar}}
+\hhgymStyle{area}{wave zone 1}{fill=wavecolor!45}{\de{Zone 1, etwa beim Entfernungsgesetz}\en{zone 1, for example of distance}}
+\hhgymStyle{area}{wave zone 2}{fill=orange!40}{\de{Zone 2, etwa beim Entfernungsgesetz}\en{zone 2, for example of distance}}
+\hhgymStyle{area}{wave zone 3}{fill=green!50!black!22}{\de{Zone 3, etwa beim Entfernungsgesetz}\en{zone 3, for example of distance}}
+\hhgymStyle{text}{wave zone label}{font=\textbackslash footnotesize, inner sep=2pt}{\de{Namen der Zonen}\en{names of the zones}}
+\hhgymStyle{fdot}{wave zone mark}{draw=red!80!black, very thick}{\de{Grenze zwischen Zonen}\en{border between zones}}
+\hhgymStyle{area}{wave kundt tube}{draw=black!75, line width=1pt, fill=wavecolor!5}{\de{Kundtsches Rohr}\en{Kundt's tube}}
+\hhgymStyle{area}{wave dust}{fill=brown!55}{\de{Korkmehl}\en{cork dust}}
+\hhgymStyle{dot}{wave grain}{circle, inner sep=0pt, minimum size=1.1pt, fill=brown!75!black}{\de{einzelne Körner}\en{single grains}}
+\hhgymStyle{line}{wave ripple}{draw=brown!75!black, line width=0.35pt}{\de{Rippen im Korkmehl}\en{ripples in the dust}}
+\hhgymStyle{area}{wave speaker}{draw=black, fill=black!25, line width=0.6pt}{\de{Lautsprecher}\en{loudspeaker}}
+\hhgymStyle{area}{wave kundt piston}{draw=black, fill=black!45, line width=0.5pt}{\de{Kolben im Rohr}\en{piston in the tube}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{wave zone label/.append style={text=blue, font=\bfseries},
+  wave zone 1/.append style={fill=orange!50},
+  wave zone mark/.append style={fill=orange}}
+\begin{tikzpicture}
+  \waveBeatZones[marks={4,40}]{440}
+\end{tikzpicture}}
+\end{tkzexample}

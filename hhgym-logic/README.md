@@ -1,67 +1,69 @@
-# hhgym-logic 0.8
+# hhgym-logic
 
-Aussagenlogik mit LaTeX und TikZ. Aus einem Ausdruck wie `(A \lor B) \to C` entstehen
-Wahrheitstabelle, kürzeste Form, Normalformen und Karnaugh-Tafel. Eigenständige
-Neuentwicklung, angeregt durch truthtable und boolalg.
+**Aussagenlogik, die rechnet: ein Ausdruck, viele Darstellungen.**
 
-- Ausdrücke in LaTeX (`\land`, `\lor`, `\neg`, `\to`), in Wörtern (`A nand not B`) oder mit
-  Zeichen (`!A & B | C`); mit `implicit` auch `AB + A'C`. Neben und, oder, nicht gibt es
-  NAND, NOR, XOR, XNOR, Folgerung und Äquivalenz.
-- `\logicTruthTable`: Wahrheitstabelle mit Teilausdrücken (`steps`), Zeilennummern
-  (`index`), kürzester Form (`simplified`), hervorgehobenen Zeilen und Spalten
-  (`highlight`), Linien von booktabs (`rules=booktabs`) oder gesetzt mit tabularray
-  (`table=tblr`).
-- `\logicStoreTable{\zeilen}{...}` speichert nur die Tabellenzeilen für eigene Tabellen
-  mit `tblr`, `tabular` oder `longtable`.
-- `\logicSimplify`, `\logicNormalForm`, `\logicFormula`: Terme.
-- `\logicNormalForm[steps]` wandelt Schritt für Schritt in die disjunktive oder konjunktive
-  Normalform um und nennt zu jedem Schritt das Gesetz; `\logicSimplify[steps]` zeigt den Weg
-  zur kürzesten Form.
-- `\logicIfEquivalent`, `\logicIfFollows`, `\logicIfTautology`, `\logicClassify`,
-  `\logicCounterexample`, `\logicValue`: Aussagen prüfen.
-- `\logicOverview`: Term, Tabelle und Tafel nebeneinander in gleichen Farben.
-- Bibliothek `karnaugh`: `\logicKarnaugh` für bis zu sechs Variablen mit berechneten oder
-  eigenen Blöcken; `\logicPrimeTable` und `\logicCoverTable` zeigen das Verfahren von Quine
-  und McCluskey als Tabellen.
-- Bibliothek `gates`: `\logicCircuit` zeichnet das Schaltnetz zu einem Ausdruck, mit Gattern
-  nach IEC oder in US-Form, auch nur aus NAND oder NOR und mit eingefärbten Signalen;
-  `\logicHalfAdder`, `\logicFullAdder`, `\logicGate`.
-- Bibliothek `proofs`: `\logicSteps` prüft eigene Umformungen und nennt das Gesetz,
-  `\logicTableau` zeichnet Wahrheitsbäume, `\logicResolution` und `\logicResolutionTree`
-  zeigen eine Widerlegung, `\logicProof` setzt natürliches Schließen nach Fitch und prüft
-  jede Zeile, auch indirekte Beweise, Widerspruchsbeweise und Beweise mit Quantoren.
-- Bibliothek `diagrams`: `\logicSyntaxTree`, `\logicDecisionTree` und
-  `\logicDecisionDiagram` (reduziertes Entscheidungsdiagramm, auch mit der günstigsten
-  Reihenfolge der Variablen).
-- Bibliothek `predicates`: `\logicMatrix` zeichnet zu einer Aussage wie
-  `\forall s \exists k: H(s,k)` eine Matrix mit möglichst wenigen Feldern, mit Beschreibung
-  und als Arbeitsblatt; bei drei Variablen wie `G(s,k,g)` stehen die Matrizen nebeneinander
-  oder räumlich übereinander, bei vier als Matrix aus Matrizen; `\logicNegation` verneint Quantoren Schritt für Schritt,
-  `\logicIfHolds` wertet über einem endlichen Bereich aus, `\logicCountermodel` sucht zu falschen
-  Schlüssen ein kleinstes Gegenbeispiel; auch `\exists!` für genau ein.
-- Bibliothek `sentences`: `\logicSentence` schreibt eine Aussage als deutschen oder englischen
-  Satz, `\logicMathProof` setzt direkte, indirekte und Widerspruchsbeweise in Sätzen.
-- Bibliothek `worksheet`: `\logicTask`, `\logicSolution` und `\logicSheet` schreiben
-  Zufallsaufgaben aus 22 Typen mit Lösungen, darunter Übersetzen und Logikrätsel, `\logicMatch` Bilder zum Zuordnen,
-  `\logicRandom` zufällige Terme. Lückentabellen: `\logicTruthTable[gaps]`.
-- Bibliothek `animation`: `\logicFrames`, `\logicAnimate` und `\logicSlides` (beamer) zeigen
-  Wahrheitsbäume, Beweise, Quine-McCluskey, Signale und mehr Schritt für Schritt.
+Wer eine Wahrheitstabelle von Hand setzt, tippt viele Zeichen und macht leicht
+Fehler. hhgym-logic nimmt nur den Ausdruck entgegen, etwa `(A \textbackslash
+lor B) \textbackslash to C`, und rechnet die Tabelle aus. Aus derselben
+Eingabe entstehen der gesetzte Term, die kürzeste Form, die Normalformen und
+mit den Bibliotheken Karnaugh-Tafel, Schaltnetz und Entscheidungsdiagramm.
+
+Das Paket kann auch urteilen. Es prüft, ob zwei Aussagen gleichwertig sind, ob
+eine Aussage immer wahr ist und ob ein Schluss gilt. Gilt er nicht, nennt es
+ein Gegenbeispiel. Umformungen, Tableaus, Resolution und natürliches Schließen
+erscheinen Schritt für Schritt, und Aussagen mit Quantoren wertet das Paket
+über endlichen Bereichen aus.
+
+Im Unterricht helfen Tabellen mit Lücken, Aufgaben mit Zufallswerten samt
+Lösung, Sätze in Worten und Bildfolgen für den Beamer. Alle Darstellungen
+eines Ausdrucks benutzen dieselben Farben, damit man zusammengehörige Teile
+wiederfindet.
+
+## Dokumentation
+
+- Deutsch: [hhgym-logic-doc-de.pdf](hhgym-logic-doc-de.pdf)
+- English: [hhgym-logic-doc-en.pdf](hhgym-logic-doc-en.pdf)
+
+## Laden
 
 ```latex
-\usepackage{booktabs}
-\usepackage[karnaugh]{hhgym-logic}
-\logicTruthTable[rules=booktabs, steps]{(A \lor B) \to C}
-\logicKarnaugh{(A \land B) \lor \neg C}
+\usepackage{hhgym-logic}
+\usepackage[karnaugh,gates]{hhgym-logic}   % oder gleich mit Bibliotheken
+\usetikzlogiclibrary{animation}   % oder später in der Präambel
 ```
 
-Venn-Diagramme zu Aussagen, Gesetze im Bild und Syllogismen zeichnet `hhgym-sets` mit der
-Bibliothek `logic`, die dieses Paket lädt.
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
+werden zwischengespeichert; danach reicht auch `pdflatex` ohne
+`-shell-escape`.
 
-Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`; danach reicht auch
-`pdflatex` ohne `-shell-escape`. Braucht `hhgym-base`; `booktabs`, `longtable` und
-`tabularray` lädt man bei Bedarf selbst; `animation` lädt `animate`.
+## Bibliotheken
 
-Doku: `hhgym-logic-doc-de.pdf` (deutsch) und `hhgym-logic-doc-en.pdf` (englisch) mit
-gemeinsamem Inhalt in `hhgym-logic-doc-body.tex`.
+| Bibliothek | Inhalt |
+|---|---|
+| `karnaugh` | Karnaugh-Tafeln, Primterme und Überdeckung |
+| `gates` | Schaltnetze aus Ausdrücken, Addierer, Gatter |
+| `proofs` | Umformungen, Tableaus, Resolution, natürliches Schließen |
+| `diagrams` | Syntaxbaum, Entscheidungsbaum, Entscheidungsdiagramm |
+| `predicates` | Aussagen mit Quantoren über endlichen Bereichen, Gegenmodelle |
+| `sentences` | Aussagen in Worten, Beweistexte |
+| `worksheet` | Aufgaben mit Zufallswerten und Lösungen, Rätsel |
+| `animation` | Schritt für Schritt, Filmstreifen, Folien |
 
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| amsmath | Text in Ausdrücken |
+| animate | für die Bibliothek `animation` |
+
+## Herkunft und Lizenz
+
+Neuentwicklung. Anregungen kamen von truthtable (Dominic Flück) und boolalg
+(Param Srivastava). Es gibt kein PSTricks-Vorbild.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
 Lizenz: LPPL 1.3c oder später.
