@@ -1,0 +1,74 @@
+%% tikzstochasticslibraryprocesses.code.tex -- Bibliothek processes von tikz-stochastics
+%% Markow-Ketten: Uebergangsgraph, Matrix, Zustaende nach n Schritten, stationaere
+%% Verteilung, absorbierende Zustaende. Rechnung in hhgym-markov.lua, Ausgabe in
+%% tikz-stochastics-processes.lua.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\usetikzstochasticslibrary{inference}
+\makeatletter
+\usetikzlibrary{arrows.meta}
+
+%--------------------------------------------------------------------------
+% Ketten: \stochChain{wetter}{S={S=0.8,R=0.2}, R={S=0.4,R=0.6}, start=S} (global)
+%--------------------------------------------------------------------------
+\def\stoch@chains{}
+\def\stoch@chaincurrent{}
+\newcommand\stochChain[2]{%
+  \edef\stoch@tmp{\detokenize{#1}}%
+  \ifcsname stoch@chain@\stoch@tmp\endcsname\else
+    \xdef\stoch@chains{\unexpanded\expandafter{\stoch@chains}\noexpand\stoch@chainfield{\stoch@tmp}}%
+  \fi
+  {\expandafter\stoch@save\csname stoch@chain@\stoch@tmp\endcsname{#2}%
+   \global\expandafter\let\csname stoch@chain@\stoch@tmp\expandafter\endcsname\csname stoch@chain@\stoch@tmp\endcsname}%
+  \global\let\stoch@chaincurrent\stoch@tmp}
+\def\stoch@chainfield#1{{name=[==[#1]==],text=[==[\csname stoch@chain@#1\endcsname]==]},}
+\def\stoch@chainfields{chains={\stoch@chains},chain=[==[\stoch@chaincurrent]==],}
+
+%--------------------------------------------------------------------------
+% Stile
+%--------------------------------------------------------------------------
+\tikzset{
+  stoch state/.style={circle, draw=black!80, line width=0.7pt, fill=stoch1!12, align=center, inner sep=0pt},
+  stoch absorbing state/.style={double, double distance=1.2pt},
+  stoch marked state/.style={draw=stochsolutioncolor, line width=1.3pt},
+  stoch transition/.style={draw=black!75, line width=0.7pt, -{Stealth[length=5pt]}, shorten >=1pt},
+  stoch marked transition/.style={draw=stochsolutioncolor, line width=1.4pt},
+  stoch transition label/.style={midway, fill=white, inner sep=1.5pt, font=\footnotesize},
+  stoch loop label/.style={midway, inner sep=2pt, font=\footnotesize},
+  stoch chain line/.style={line width=0.9pt, line join=round, mark size=1.5pt},
+  stoch chain run/.style={line width=0.7pt, line join=round, mark size=1.2pt},
+}
+
+%--------------------------------------------------------------------------
+% Bilder
+%--------------------------------------------------------------------------
+\def\stoch@chaindraw#1#2#3{%
+  \begingroup
+    \stoch@prepare{#2}{#3}%
+    \protected@edef\stoch@all{cmd='#1',version='\stoch@version',\stoch@fields\stoch@chainfields}%
+  \expandafter\endgroup\expandafter\stoch@chaincompute\expandafter{\stoch@all}}
+\def\stoch@chaincompute#1{%
+  \begingroup
+    \def\stoch@module{tikz-stochastics-processes}\def\stoch@prefix{\jobname-stochchain}%
+    \stoch@compute{#1}\endgroup}
+\newcommand\stochChainGraph[1][]{\stoch@picture{\stoch@chaindraw{graph}{ChainGraph}{#1}}}
+\newcommand\stochChainTable[1][]{\stoch@picture{\stoch@chaindraw{table}{ChainTable}{#1}}}
+\newcommand\stochChainSteps[1][]{\stoch@picture{\stoch@chaindraw{steps}{ChainSteps}{#1}}}
+\newcommand\stochChainPlot[1][]{\stoch@picture{\stoch@chaindraw{plot}{ChainPlot}{#1}}}
+\newcommand\stochChainRun[1][]{\stoch@picture{\stoch@chaindraw{run}{ChainRun}{#1}}}
+\newcommand\stochChainTree[1][]{\stoch@picture{\stoch@chaindraw{tree}{ChainTree}{#1}}}
+
+%--------------------------------------------------------------------------
+% Text
+%--------------------------------------------------------------------------
+\def\stoch@chainask#1#2#3#4{%
+  \begingroup\def\stoch@textmodule{tikz-stochastics-processes}\let\stoch@morefields\stoch@chainfields
+  \stoch@ask{#1}{#2}{#3}{#4}\endgroup}
+\newcommand\stochChainMatrix[1][]{\begingroup
+  \stoch@chainask{matrixtext}{ChainMatrix}{#1}{expr=[==[]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochChainValue[2][]{\begingroup
+  \stoch@chainask{value}{ChainValue}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochChainFormula[2][]{\begingroup
+  \stoch@chainask{formula}{ChainFormula}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochChainSample[2][]{\begingroup
+  \stoch@chainask{sample}{ChainSample}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\endinput

@@ -23,7 +23,7 @@ Die Bibliothek \texttt{experiments} (Abschnitt~\ref{sec:experiments}) zeichnet M
 Spielkarten, Lottoscheine und Galtonbretter und rechnet mit Abzählverfahren.
 Die Bibliothek \texttt{simulation} (Abschnitt~\ref{sec:simulation}) führt Zufallsversuche durch, vom Gesetz der
 großen Zahlen bis zum Ziegenproblem.
-Die Bibliothek \texttt{data} wertet Daten aus, auch aus CSV-Dateien (Abschnitt~\ref{sec:data}). Eine Bibliothek für Aufgabenblätter soll folgen. Das Paket ist eine
+Die Bibliothek \texttt{data} wertet Daten aus, auch aus CSV-Dateien (Abschnitt~\ref{sec:data}), und \texttt{processes} behandelt Markow-Ketten (Abschnitt~\ref{sec:processes}). Eine Bibliothek für Aufgabenblätter soll folgen. Das Paket ist eine
 Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es wurde mit Hilfe von
 Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c oder später.}
 \en{The library \texttt{distributions} (section~\ref{sec:distributions}) adds random variables: column
@@ -35,7 +35,7 @@ prediction and confidence intervals, $t$ test and $\chi^2$ test. The library
 lottery tickets and Galton boards and offers counting methods.
 The library \texttt{simulation}
 (section~\ref{sec:simulation}) carries out random experiments, from the law of large numbers to the Monty Hall
-problem. The library \texttt{data} evaluates data, also from CSV files (section~\ref{sec:data}). A library for worksheets is to follow. The package is a new development;
+problem. The library \texttt{data} evaluates data, also from CSV files (section~\ref{sec:data}), and \texttt{processes} covers Markov chains (section~\ref{sec:processes}). A library for worksheets is to follow. The package is a new development;
 section~\ref{sec:models} lists related packages. It was developed with the help of Claude (AI
 assistant by Anthropic). License: LPPL 1.3c or later.}
 
@@ -534,6 +534,7 @@ $\stochIndependence[outcomes={1,...,6}, draws=2]{1:6}{sum=7}$
 \input{tikz-stochastics-doc-experiments}
 \input{tikz-stochastics-doc-simulation}
 \input{tikz-stochastics-doc-data}
+\input{tikz-stochastics-doc-processes}
 %======================================================================
 \section{\de{Gemeinsame Optionen}\en{Common options}}
 \begin{NewMacroBox}{stochset}{\marg{\de{Vorgaben}\en{defaults}}}
@@ -675,6 +676,21 @@ are spread evenly over the class. The regression line $y=mx+b$ minimizes the sum
 $\sum(y_i-mx_i-b)^2$, which gives $m=\frac{s_{xy}}{s_x^2}$ and $b=\overline{y}-m\,\overline{x}$. Exponential and power
 functions are fitted to the logarithms of the values.}
 
+\de{Bei einer Markow-Kette hängt der nächste Zustand nur vom jetzigen ab. Ist $p_{ij}$ die Wahrscheinlichkeit für den
+Schritt von $i$ nach $j$, dann ist $P(X_{n+1}=j)=\sum_i P(X_n=i)\,p_{ij}$. Eine stationäre Verteilung $v$ ändert sich
+dabei nicht mehr, sie löst $v_j=\sum_i v_i\,p_{ij}$ mit $\sum_j v_j=1$. Kann man von jedem Zustand in jeden gelangen, ist sie
+eindeutig, und $1/v_j$ ist die mittlere Rückkehrzeit nach $j$. Gegen sie streben die Verteilungen, wenn die Kette
+außerdem die Periode 1 hat. Die Wahrscheinlichkeit $h_i$, von $i$ aus das Ziel zu erreichen, und die mittlere Schrittzahl
+$m_i$ folgen aus dem ersten Schritt: $h_i=\sum_j p_{ij}h_j$ und $m_i=1+\sum_j p_{ij}m_j$, am Ziel ist $h=1$ und $m=0$. Man
+nennt das die Mittelwertsregeln. Erreicht die Kette das Ziel nicht sicher, ist $m_i$ unendlich.}
+\en{In a Markov chain, the next state depends only on the present one. If $p_{ij}$ is the probability of the step from
+$i$ to $j$, then $P(X_{n+1}=j)=\sum_i P(X_n=i)\,p_{ij}$. A stationary distribution $v$ does not change any more; it solves
+$v_j=\sum_i v_i\,p_{ij}$ with $\sum_j v_j=1$. If every state can be reached from every other, it is unique, and $1/v_j$ is
+the mean return time to $j$. The distributions converge to it if the chain also has period 1. The probability $h_i$ of
+reaching the target from $i$ and the mean number of steps $m_i$ follow from the first step: $h_i=\sum_j p_{ij}h_j$ and
+$m_i=1+\sum_j p_{ij}m_j$, with $h=1$ and $m=0$ at the target. If the chain does not reach the target with certainty,
+$m_i$ is infinite.}
+
 \de{In mehrstufigen Experimenten zählt das Paket alle Pfade ab. Zähler und Nenner dürfen bis zu 18
 Stellen haben; darüber rechnet es mit Dezimalzahlen weiter.}
 \en{In multi-stage experiments, the package enumerates all paths. Numerators and denominators may
@@ -698,7 +714,7 @@ in the same way. Language, solutions and printing in shades of grey are controll
 \de{Das Paket hat kein einzelnes Vorbild; der Code ist neu. Anregungen für die Bäume stammen aus
 \textsf{tkz-bernoulli} von Cédric Pierquet (Bernoulli-Baum aus $n$ und $p$, Werte von $X$ an den
 Pfadenden, benannte Knoten) und aus dem METAPOST-Paket \textsf{mptrees} (freie Bäume, Formen der
-Äste, verkürzter Binomialbaum). Für die Verteilungen war \textsf{pst-func} von Herbert Voß
+Äste, verkürzter Binomialbaum, gerichtete Graphen mit Wahrscheinlichkeiten). Für die Verteilungen war \textsf{pst-func} von Herbert Voß
 Anregung (Säulen oder Kurve, kumuliert, standardisiert, Werte über den Säulen). Kartenreihe, Fächer, zufällige Hand und
 kleine Karten im Text sind von \textsf{JeuxCartes} angeregt, Vierfarbenblatt und Farbsymbole im Text von
 \textsf{pst-poker}; die Karten selbst sind neu gezeichnet.
@@ -707,7 +723,7 @@ flächentreues Histogramm) und die Boxplots von \textsf{pgfplots} Anregung.}
 \en{The package has no single model; the code is new. Ideas for the trees are taken from
 \textsf{tkz-bernoulli} by Cédric Pierquet (Bernoulli tree from $n$ and $p$, values of $X$ at the ends
 of the paths, named nodes) and from the METAPOST package \textsf{mptrees} (free trees, shapes of the
-branches, recombining binomial tree). The distributions were inspired by \textsf{pst-func} by Herbert
+branches, recombining binomial tree, directed graphs with probabilities). The distributions were inspired by \textsf{pst-func} by Herbert
 Voß (columns or curve, cumulative, standardized, values above the columns). Rows, fans and random hands of cards
 and small cards in the text were inspired by \textsf{JeuxCartes}, the four-colour deck and suit symbols in the text
 by \textsf{pst-poker}; the cards themselves are newly drawn.

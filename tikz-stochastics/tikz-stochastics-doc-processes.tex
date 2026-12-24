@@ -1,0 +1,238 @@
+%======================================================================
+% Bibliothek processes
+\section{\de{Markow-Ketten}\en{Markov chains}}\label{sec:processes}
+\begin{tkzltxexample}[]
+\usepackage[processes]{tikz-stochastics}
+\end{tkzltxexample}
+\de{Die Bibliothek \texttt{processes} lädt \texttt{inference} mit. Eine Markow-Kette wird einmal angegeben. Daraus
+entstehen Übergangsgraph, Übergangsmatrix, die Verteilung nach $n$ Schritten, die stationäre Verteilung und die
+Rechnungen zu absorbierenden Zuständen. Gerechnet wird mit exakten Brüchen, solange sie nicht zu groß werden.}
+\en{The library \texttt{processes} also loads \texttt{inference}. A Markov chain is given once. The transition graph,
+the transition matrix, the distribution after $n$ steps, the stationary distribution and the calculations for
+absorbing states are derived from it. The package uses exact fractions as long as they do not become too large.}
+
+\subsection{\de{Ketten angeben}\en{Defining chains}}
+\begin{NewMacroBox}{stochChain}{\marg{\de{Name}\en{name}}\marg{\de{Angaben}\en{data}}}
+\de{Speichert eine Kette. Die Übergänge schreibt man als \texttt{A->B=0.3} oder gesammelt für einen Zustand als
+\texttt{A=\{B=0.3,C=0.7\}}. Fehlt der Pfeil eines Zustands auf sich selbst, bekommt er den Rest bis 1. Ein Zustand
+ohne Pfeile ist absorbierend. Alle weiteren Befehle benutzen die letzte Kette oder die mit \texttt{chain}
+gewählte; die Angaben gehen auch direkt in jedem Befehl.}
+\en{Stores a chain. Transitions are written as \texttt{A->B=0.3} or, collected for one state, as
+\texttt{A=\{B=0.3,C=0.7\}}. If the arrow of a state to itself is missing, it gets the remainder to 1. A state
+without arrows is absorbing. All other commands use the last chain or the one chosen by \texttt{chain}; the data can
+also be given directly in every command.}
+\begin{hhgymTable}
+\OptHead
+\TOline{start}{---}{\de{Startzustand oder Startverteilung}\en{initial state or distribution}, \texttt{A}, \texttt{\{A=1/2,B=1/2\}}, \texttt{\{0.2,0.8\}}}
+\TOline{matrix}{---}{\de{Übergangsmatrix, Zeile für Zeile}\en{transition matrix, row by row}, \texttt{\{\{0.8,0.4\},\{0.2,0.6\}\}}}
+\TOline{states}{A, B, \dots}{\de{Namen und Reihenfolge der Zustände}\en{names and order of the states}}
+\TOline{convention}{auto}{\de{\texttt{columns}: Spalten haben die Summe 1; \texttt{rows}: Zeilen}\en{\texttt{columns}: columns have the sum 1; \texttt{rows}: rows}}
+\TOline{walk}{---}{\de{Irrfahrt auf ganzen Zahlen}\en{random walk on integers}, \texttt{0..4}}
+\TOline{p}{1/2}{\de{Wahrscheinlichkeit für einen Schritt nach oben}\en{probability of a step upwards}}
+\TOline{ends}{absorbing}{\de{Rand der Irrfahrt; \texttt{reflecting} wirft zurück}\en{ends of the walk; \texttt{reflecting} throws back}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Ohne \texttt{convention} schreibt das Paket Matrizen in deutschen Dokumenten spaltenweise, also
+$v_{n+1}=M\cdot v_n$, und in englischen zeilenweise, also $v_{n+1}=v_n\cdot P$. Bei einer eingegebenen Matrix
+entscheiden die Summen, was gemeint ist. Haben Zeilen und Spalten die Summe 1, gilt die Schreibweise der Sprache.}
+\en{Without \texttt{convention}, the package writes matrices by rows in English documents, that is
+$v_{n+1}=v_n\cdot P$, and by columns in German ones, that is $v_{n+1}=M\cdot v_n$. For a given matrix, the sums decide
+which one is meant. If both rows and columns have the sum 1, the convention of the language holds.}
+\begin{tkzexample}[]
+\stochChain{W}{Sonne={Sonne=0.8,Regen=0.2},
+  Regen={Sonne=0.4,Regen=0.6}, start=Sonne}
+\stochChain{K}{A={A=1/2,B=1/4,C=1/4}, B={A=1/3,C=2/3},
+  C={A=1/2,B=1/2}, start=A}
+\stochChain{V}{matrix={{0.7,0.1,0.2,0.1},{0.1,0.6,0.1,0.2},
+  {0.1,0.2,0.5,0.3},{0.1,0.1,0.2,0.4}}, start={0.4,0.3,0.2,0.1}}
+\stochChain{S}{walk=0..4, p=1/3, start=2}
+\stochChainGraph[chain=W] \quad \stochChainGraph[chain=K]
+\end{tkzexample}
+
+\subsection{\de{Übergangsgraph}\en{Transition graph}}
+\begin{NewMacroBox}{stochChainGraph}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet den Übergangsgraphen. Absorbierende Zustände haben einen doppelten Rand. Die Knoten heißen
+\texttt{stoch-1}, \texttt{stoch-2} und so weiter; \texttt{name} ändert den Anfang.}
+\en{Draws the transition graph. Absorbing states have a double border. The nodes are called \texttt{stoch-1},
+\texttt{stoch-2} and so on; \texttt{name} changes the first part.}
+\begin{hhgymTable}
+\OptHead
+\TOline{layout}{auto}{\texttt{circle}, \texttt{line}}
+\TOline{at}{---}{\de{eigene Lage einzelner Zustände}\en{own positions of states}, \texttt{\{A=\{0,2\}\}}}
+\TOline{distance}{auto}{\de{Abstand der Zustände in cm}\en{distance of the states in cm}}
+\TOline{radius, bend, angle}{auto}{\de{Radius in cm, Krümmung der Pfeile, Winkel des ersten Zustands}\en{radius in cm, bend of the arrows, angle of the first state}}
+\TOline{highlight}{---}{\de{Zustände hervorheben}\en{highlight states}, \texttt{\{A,B\}}}
+\TOline{path}{---}{\de{Weg hervorheben}\en{highlight a path}, \texttt{\{A,B,C\}}}
+\TOline{distribution}{---}{\de{Verteilung nach so vielen Schritten eintragen; auch \texttt{stationary}, \texttt{limit}}\en{show the distribution after that many steps; also \texttt{stationary}, \texttt{limit}}}
+\TOline{classes}{false}{\de{Klassen färben}\en{colour the classes}}
+\TOline{weights}{false}{\de{Pfeildicke nach Wahrscheinlichkeit}\en{line width by probability}}
+\TOline{probabilities}{true}{\de{Wahrscheinlichkeiten an den Pfeilen}\en{probabilities at the arrows}}
+\TOline{loops}{true}{\de{Schleifen; \texttt{all}: auch bei absorbierenden Zuständen}\en{loops; \texttt{all}: also at absorbing states}}
+\TOline{gaps}{---}{\de{Lücken: Anzahl oder \texttt{all}}\en{gaps: number or \texttt{all}}}
+\TOline{labels}{---}{\de{andere Beschriftung}\en{other labels}, \texttt{\{A=\$S\_1\$\}}}
+\TOline{colors}{---}{\de{Füllfarben der Zustände}\en{fill colours of the states}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochChainGraph[chain=V] \qquad
+\stochChainGraph[chain=K, path={A,B,C}, gaps=3]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochChainGraph[chain=S, classes]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochChainGraph[chain=W, distribution=0, weights] \quad
+\stochChainGraph[chain=W, distribution=2, weights]
+\end{tkzexample}
+
+\subsection{\de{Übergangsmatrix}\en{Transition matrix}}
+\begin{NewMacroBox}{stochChainTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Matrix als Tabelle mit den Namen der Zustände. \texttt{power=n} zeigt die Matrix für $n$ Schritte,
+\texttt{highlight} färbt die Übergänge aus einem Zustand, \texttt{gaps} lässt Lücken. \texttt{order} ordnet die
+Zustände, mit \texttt{canonical} stehen die vorübergehenden zuerst.}
+\en{Draws the matrix as a table with the names of the states. \texttt{power=n} shows the matrix for $n$ steps,
+\texttt{highlight} colours the transitions from a state, \texttt{gaps} leaves gaps. \texttt{order} arranges the
+states, with \texttt{canonical} the transient ones come first.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochChainTable[chain=W, highlight=Regen] \quad
+\stochChainTable[chain=K, power=2]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochChainTable[chain=S, order=canonical]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochChainMatrix}{\oarg{\de{Optionen}\en{options}}}
+\de{Schreibt die Matrix in eine Formel; \texttt{power} und \texttt{order} wie oben.}
+\en{Writes the matrix into a formula; \texttt{power} and \texttt{order} as above.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$M=\stochChainMatrix[chain=V, convention=columns]$, \quad
+$P=\stochChainMatrix[chain=V, convention=rows]$
+\end{tkzexample}
+
+\subsection{\de{Zustände nach $n$ Schritten}\en{States after $n$ steps}}
+\begin{NewMacroBox}{stochChainSteps}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet eine Tabelle der Verteilungen. \texttt{steps} ist die letzte Schrittzahl (Vorgabe 5) oder eine Liste wie
+\texttt{\{0,1,2,10\}}. \texttt{limit} fügt die Grenzverteilung an, \texttt{orientation=horizontal} vertauscht Zeilen
+und Spalten.}
+\en{Draws a table of the distributions. \texttt{steps} is the last number of steps (default 5) or a list such as
+\texttt{\{0,1,2,10\}}. \texttt{limit} appends the limiting distribution, \texttt{orientation=horizontal} swaps rows
+and columns.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochChainSteps[chain=W, limit]
+\stochChainSteps[chain=V, steps={0,1,2,10}, digits=2]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochChainPlot}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet, wie sich die Verteilung entwickelt. Unbekannte Optionen gehen an die \textsf{pgfplots}-Achse.}
+\en{Draws how the distribution develops. Unknown options are passed to the \textsf{pgfplots} axis.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{10}{\de{Zahl der Schritte}\en{number of steps}}
+\TOline{style}{lines}{\de{\texttt{bars} für gestapelte Säulen}\en{\texttt{bars} for stacked columns}}
+\TOline{limit}{false}{\de{Grenzwerte als Linien}\en{limits as lines}}
+\TOline{colors, legend}{---}{\de{Farben; Texte der Legende oder \texttt{false}}\en{colours; texts of the legend or \texttt{false}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochChainPlot[chain=V, limit, width=6.4cm]
+\stochChainPlot[chain=S, style=bars, steps=12, width=6.4cm]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochChainTree}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die ersten Schritte als Baum. \texttt{steps} ist die Zahl der Stufen (Vorgabe 2). Bei einer
+Startverteilung beginnt der Baum mit der Stufe für den Start. Weitere Optionen wie bei
+\texttt{\textbackslash stochTree}.}
+\en{Draws the first steps as a tree. \texttt{steps} is the number of stages (default 2). For an initial distribution,
+the tree begins with the stage of the initial state. Further options as for \texttt{\textbackslash stochTree}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochChainTree[chain=W, show=products]
+\stochChainTree[chain=W, start={Sonne=0.5,Regen=0.5}, steps=1]
+\end{tkzexample}
+
+\subsection{\de{Zufällige Wege}\en{Random paths}}
+\begin{NewMacroBox}{stochChainRun}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet simulierte Wege der Kette: \texttt{steps} Schritte (Vorgabe 30), \texttt{runs} Wege (Vorgabe 1),
+Startwert \texttt{seed}.}
+\en{Draws simulated paths of the chain: \texttt{steps} steps (default 30), \texttt{runs} paths (default 1), seed
+\texttt{seed}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochChainRun[chain=W, width=7cm]
+\stochChainRun[chain=S, runs=3, steps=12, seed=5, width=7cm]
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochChainSample}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schritte}\en{steps}}}
+\de{Schreibt einen simulierten Weg in den Text; gleicher \texttt{seed}, gleicher Weg wie im Bild.}
+\en{Writes a simulated path into the text; the same \texttt{seed} gives the same path as in the picture.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochChainSample[chain=K, seed=2]{15}$
+\end{tkzexample}
+
+\subsection{\de{Werte und Rechnungen im Text}\en{Values and calculations in the text}}
+\begin{NewMacroBox}{stochChainValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt einen Wert aus. Ohne \texttt{from} wird über den Start gemittelt. Als Ziel geht auch eine Menge wie
+\texttt{\{A,B\}}.}
+\en{Prints a value. Without \texttt{from}, the average over the start is taken. The target can also be a set such as
+\texttt{\{A,B\}}.}
+
+\begin{tabular}{@{}lp{7.6cm}@{}}\toprule
+\texttt{P(X\_3=A)}, \texttt{P(X\_1=A,X\_3=B)} & \de{Wahrscheinlichkeit nach dem Start}\en{probability for the given start}\\
+\texttt{P(X\_3=A|X\_1=B)} & \de{bedingte Wahrscheinlichkeit}\en{conditional probability}\\
+\texttt{path \{A,B,B\}} & \de{Wahrscheinlichkeit eines Weges}\en{probability of a path}\\
+\texttt{distribution 3}, \texttt{matrix 3} & \de{Verteilung und Matrix nach 3 Schritten}\en{distribution and matrix after 3 steps}\\
+\texttt{stationary}, \texttt{stationary A} & \de{stationäre Verteilung oder ein Wert daraus}\en{stationary distribution or one of its values}\\
+\texttt{limit}, \texttt{limit A} & \de{Grenzverteilung für den Start}\en{limiting distribution for the start}\\
+\texttt{reach A from B} & \de{Wahrscheinlichkeit, $A$ jemals zu erreichen}\en{probability of ever reaching $A$}\\
+\texttt{reach A from B in 5} & \de{höchstens 5 Schritte}\en{at most 5 steps}\\
+\texttt{steps to A from B} & \de{mittlere Schrittzahl bis $A$; ohne \texttt{to A} bis zur Absorption}\en{mean number of steps to $A$; without \texttt{to A} until absorption}\\
+\texttt{return A} & \de{mittlere Rückkehrzeit}\en{mean return time}\\
+\texttt{visits A from B} & \de{mittlere Zahl der Besuche von $A$ vor der Absorption}\en{mean number of visits to $A$ before absorption}\\
+\texttt{absorbing}, \texttt{recurrent}, \texttt{transient} & \de{absorbierende, wiederkehrende, vorübergehende Zustände}\en{absorbing, recurrent and transient states}\\
+\texttt{classes}, \texttt{period A} & \de{Klassen, Periode}\en{classes, period}\\\bottomrule
+\end{tabular}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochChainValue[chain=W]{P(X_3=Regen)}$, \quad
+$\stochChainValue[chain=S]{reach 4 from 2}$, \quad
+$\stochChainValue[chain=S]{steps from 2}$, \quad
+$\stochChainValue[chain=S]{absorbing}$, \quad
+$\stochChainValue[chain=S]{transient}$
+\end{tkzexample}
+
+\begin{NewMacroBox}{stochChainFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt die Rechnung aus: Matrix mal Vektor, Pfadregeln oder das Gleichungssystem mit seiner Lösung.
+\texttt{power} rechnet eine Verteilung mit der Potenz der Matrix. \texttt{symbol} und \texttt{vector} ändern
+die Namen von Matrix und Verteilung.}
+\en{Writes out the calculation: matrix times vector, path rules or the system of equations with its solution.
+\texttt{power} computes a distribution with the power of the matrix. \texttt{symbol} and \texttt{vector} change
+the names of matrix and distribution.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochChainFormula[chain=W]{distribution 2}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochChainFormula[chain=W, power]{distribution 5}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochChainFormula[chain=W]{P(X_2=Regen)}$
+\end{tkzexample}
+\de{Stationäre Verteilung:}\en{Stationary distribution:}
+\begin{tkzexample}[]
+$\stochChainFormula[chain=K]{stationary}$
+\end{tkzexample}
+\de{Ein Spieler hat 2 Chips und gewinnt jedes Spiel mit der Wahrscheinlichkeit $\frac13$. Er hört bei 0 oder 4 Chips
+auf. Mit welcher Wahrscheinlichkeit erreicht er 4 Chips, und wie viele Spiele dauert es im Mittel?}
+\en{A player has 2 chips and wins each game with probability $\frac13$. The player stops at 0 or 4 chips. What is the
+probability of reaching 4 chips, and how many games does it take on average?}
+\begin{tkzexample}[]
+$\stochChainFormula[chain=S]{reach 4 from 2}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochChainFormula[chain=S]{steps from 2}$
+\end{tkzexample}
+

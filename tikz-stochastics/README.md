@@ -1,4 +1,4 @@
-# tikz-stochastics 0.6
+# tikz-stochastics 0.7
 
 Schulstochastik mit LaTeX und TikZ. Ein Zufallsexperiment wird einmal angegeben; daraus
 entstehen Baumdiagramm, umgekehrter Baum, Vierfeldertafel, Einheitsquadrat und Doppelbaum.
@@ -45,6 +45,10 @@ JeuxCartes, pst-poker, luastats und statistics.
   flächentreue Histogramme, Summenkurven, Boxplots, Punktdiagramme; Streudiagramme mit
   Ausgleichskurven (linear, Potenzen, exponentiell und mehr) und Korrelation; Kennzahlen und
   Rechnungen im Text (`\stochDataValue`, `\stochDataFormula`).
+- Bibliothek `processes`: Markow-Ketten (`\stochChain`) mit Übergangsgraph, Übergangsmatrix
+  (spalten- oder zeilenweise), Verteilung nach n Schritten als Tabelle, Diagramm und Baum,
+  stationärer Verteilung und Grenzverteilung, absorbierenden Zuständen (Wahrscheinlichkeit
+  und mittlere Schrittzahl), Klassen, simulierten Wegen und Rechnungen im Text.
 - Schreibweise `P_B(A)` oder `P(A|B)`, Brüche, Dezimalzahlen oder Prozente; Lücken für
   Aufgaben (`gaps`) mit Lösungen.
 
@@ -89,9 +93,15 @@ $\stochCounting[n=49, k=6]{formula}$
 \stochScatter[file=klasse.csv, x=Größe, y=Masse, fit]
 ```
 
+```latex
+\usepackage[processes]{tikz-stochastics}
+\stochChain{W}{S={S=0.8,R=0.2}, R={S=0.4,R=0.6}, start=S}
+\stochChainGraph  \stochChainPlot[limit]  $\stochChainFormula{stationary}$
+```
+
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`; danach reicht auch
 `pdflatex` ohne `-shell-escape`. Braucht `hhgym-base`;
-die Bibliotheken `distributions`, `inference`, `simulation` und `data` laden pgfplots.
+die Bibliotheken `distributions`, `inference`, `simulation`, `data` und `processes` laden pgfplots.
 
 Doku: `tikz-stochastics-doc-de.pdf` (deutsch) und `tikz-stochastics-doc-en.pdf` (englisch)
 mit gemeinsamem Inhalt in `tikz-stochastics-doc-body.tex`.
