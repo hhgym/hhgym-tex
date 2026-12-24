@@ -1166,6 +1166,7 @@ L.independence = M.independence
 
 -- Bausteine fuer weitere Bibliotheken (inference)
 L.tools = { number = number, prob = prob, amount = amount, rel = rel, neg = neg, chain = chain, support = support,
-  gridtable = gridtable, nice = nice, coords = coords, close = close, numbers = numbers, fixed = fixed }
+  gridtable = gridtable, nice = nice, coords = coords, close = close, numbers = numbers, fixed = fixed,
+  read = read, own = own, experiment = experiment }
 
 return L

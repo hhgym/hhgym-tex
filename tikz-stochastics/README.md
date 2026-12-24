@@ -1,4 +1,4 @@
-# tikz-stochastics 0.4
+# tikz-stochastics 0.5
 
 Schulstochastik mit LaTeX und TikZ. Ein Zufallsexperiment wird einmal angegeben; daraus
 entstehen Baumdiagramm, umgekehrter Baum, Vierfeldertafel, Einheitsquadrat und Doppelbaum.
@@ -35,6 +35,11 @@ JeuxCartes und pst-poker.
   Lottoschein, Galtonbrett und Pascalsches Dreieck; Ergebnismengen (`\stochSampleSpace`,
   `\stochOutcomes`) und Abzählverfahren (`\stochCounting`, `\stochCountingTable`,
   `\stochBoxes`) mit beliebig großen Zahlen.
+- Bibliothek `simulation`: Gesetz der großen Zahlen, simulierte Zufallsgrößen neben der
+  Verteilung, zentraler Grenzwertsatz, Galtonbrett mit vielen Kugeln, viele
+  Konfidenzintervalle, Irrfahrt, Monte-Carlo-Methode (π und Flächen), Buffons Nadeln,
+  Ziegenproblem, Geburtstagsproblem, Sammelbilder; Zahlen im Text (`\stochSample`,
+  `\stochSimValue`); wiederholbar über `seed`.
 - Schreibweise `P_B(A)` oder `P(A|B)`, Brüche, Dezimalzahlen oder Prozente; Lücken für
   Aufgaben (`gaps`) mit Lösungen.
 
@@ -66,9 +71,15 @@ $\stochFormula{P(15<=X<=25)}$
 $\stochCounting[n=49, k=6]{formula}$
 ```
 
+```latex
+\usepackage[simulation]{tikz-stochastics}
+\stochLargeNumbers[p=1/6, runs=3, level=0.95]
+\stochCentralLimit[uniform=1..6]  \stochMonteCarlo[points=1000]  \stochMonty
+```
+
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`; danach reicht auch
 `pdflatex` ohne `-shell-escape`. Braucht `hhgym-base`;
-die Bibliotheken `distributions` und `inference` laden pgfplots.
+die Bibliotheken `distributions`, `inference` und `simulation` laden pgfplots.
 
 Doku: `tikz-stochastics-doc-de.pdf` (deutsch) und `tikz-stochastics-doc-en.pdf` (englisch)
 mit gemeinsamem Inhalt in `tikz-stochastics-doc-body.tex`.

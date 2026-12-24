@@ -29,7 +29,7 @@ keys("wheel", "show;result;radius;pointer;start")
 keys("cards", "arrangement;deck;back;fourcolor;overlap;angle;gap;columns")
 keys("minicard", "fourcolor")
 keys("lotto", "n;k;columns;drawn;matches")
-keys("galton", "rows;p;path;show;fill;pegs")
+keys("galton", "rows;p;path;show;fill;balls")
 keys("pascal", "rows;show;mark;add;sums;modulo;frame")
 keys("outcomes", "show;heads;highlight;cell;axis labels")
 keys("boxes", "names;result;contents")
@@ -578,7 +578,8 @@ function X.draw_galton(q, m, o)
   local p = m.p and (Q.parse(strip(m.p)) or error("p=" .. m.p .. " nicht lesbar", 0)) or Q.new(1, 2)
   local pv = Q.value(p)
   if pv <= 0 or pv >= 1 then error("p muss zwischen 0 und 1 liegen", 0) end
-  local dx, dy, H = 0.7, 0.6, 1.5
+  local balls = m.balls and whole(m, "balls", 100, 1, 100000)
+  local dx, dy, H = 0.7, 0.6, balls and 2.4 or 1.5
   local L, w = {}, {}
   local path = type(m.path) == "string" and m.path:upper():gsub("[^LR]", "") or nil
   if m.path == "random" then
@@ -591,7 +592,37 @@ function X.draw_galton(q, m, o)
   for k = 0, n do top = max(top, w[k]) end
   local yb = -(n - 1) * dy - 0.35
   local function bx(k) return (k - n / 2) * dx end
-  if bool(m.fill, true) then
+  local count = {}
+  for k = 0, n do count[k] = 0 end
+  if balls then
+    -- Kugeln fallen lassen und in den Faechern stapeln; bei sehr vielen Kugeln Balken
+    for _ = 1, balls do
+      local k = 0
+      for _ = 1, n do if m.rng.uniform() < pv then k = k + 1 end end
+      count[k] = count[k] + 1
+    end
+    local most = 0
+    for k = 0, n do most = max(most, count[k]) end
+    local c = 1
+    while c <= 7 and ceil(most / c) * (dx - 0.06) / c > H - 0.05 do c = c + 1 end
+    local s = (dx - 0.06) / c
+    local scale = balls * top / (0.92 * H)          -- Hoehe zu Anzahl, falls Balken
+    if c <= 7 then scale = c / s else scale = max(scale, most / (0.97 * H)) end
+    for k = 0, n do
+      local left = bx(k) - dx / 2 + 0.03
+      if c <= 7 then
+        for i = 0, count[k] - 1 do
+          o:emit("\\path[stoch galton ball] " .. o:co { left + (i % c + 0.5) * s, yb - H + (i // c + 0.5) * s } .. " circle[radius=" .. f4(0.47 * s) .. "];")
+        end
+      elseif count[k] > 0 then
+        o:emit("\\path[stoch galton bar] " .. o:co { left, yb - H } .. " rectangle " .. o:co { left + dx - 0.06, yb - H + count[k] / scale } .. ";")
+      end
+      if bool(m.fill, false) then
+        local y = yb - H + balls * w[k] / scale
+        if y < yb + 0.1 then o:emit("\\draw[stoch galton expected] " .. o:co { left, y } .. " -- " .. o:co { left + dx - 0.06, y } .. ";") end
+      end
+    end
+  elseif bool(m.fill, true) then
     for k = 0, n do
       if w[k] / top > 0.004 then
         o:emit("\\path[stoch galton fill] " .. o:co { bx(k) - dx / 2 + 0.03, yb - H } .. " rectangle " .. o:co { bx(k) + dx / 2 - 0.03, yb - H + 0.88 * H * w[k] / top } .. ";")
@@ -617,13 +648,14 @@ function X.draw_galton(q, m, o)
   if not path then o:emit("\\path[stoch galton ball] " .. o:co { 0, 0.42 } .. " circle[radius=0.13];") end
   local mm = { format = m.format or "fraction", digits = m.digits or (m.format and 3 or nil), de = m.de }
   local y = yb - H - 0.18
-  for _, what in ipairs(list(type(m.show) == "string" and m.show or "numbers")) do
+  for _, what in ipairs(list(type(m.show) == "string" and m.show or balls and "counts" or "numbers")) do
     for k = 0, n do
       local t
       if what == "numbers" then t = "$" .. k .. "$"
+      elseif what == "counts" then t = "$" .. count[k] .. "$"
       elseif what == "paths" then t = "$" .. tostring(C.binomial(n, k)) .. "$"
       elseif what == "probabilities" then t = "$" .. (M.number(Q.new(C.binomial(n, k):number()) * p ^ k * (Q.new(1) - p) ^ (n - k), mm)) .. "$"
-      elseif what ~= "none" then error("show=" .. what .. " unbekannt (numbers, paths, probabilities, none)", 0) end
+      elseif what ~= "none" then error("show=" .. what .. " unbekannt (numbers, paths, counts, probabilities, none)", 0) end
       if t then o:node("stoch galton label", { bx(k), y }, t) end
     end
     y = y - (what == "probabilities" and mm.format == "fraction" and 0.52 or 0.36)

@@ -21,7 +21,9 @@ Die Bibliothek \texttt{inference} (Abschnitt~\ref{sec:inference}) rechnet und ze
 beiden Fehlerarten, Prognose- und Konfidenzintervalle, $t$- und $\chi^2$-Test.
 Die Bibliothek \texttt{experiments} (Abschnitt~\ref{sec:experiments}) zeichnet Münzen, Würfel, Urnen, Glücksräder,
 Spielkarten, Lottoscheine und Galtonbretter und rechnet mit Abzählverfahren.
-Bibliotheken für Simulationen, Daten und Aufgabenblätter sollen folgen. Das Paket ist eine
+Die Bibliothek \texttt{simulation} (Abschnitt~\ref{sec:simulation}) führt Zufallsversuche durch, vom Gesetz der
+großen Zahlen bis zum Ziegenproblem.
+Bibliotheken für Daten und Aufgabenblätter sollen folgen. Das Paket ist eine
 Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es wurde mit Hilfe von
 Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c oder später.}
 \en{The library \texttt{distributions} (section~\ref{sec:distributions}) adds random variables: column
@@ -31,7 +33,9 @@ approximation and tables as in a formula booklet. The library
 prediction and confidence intervals, $t$ test and $\chi^2$ test. The library
 \texttt{experiments} (section~\ref{sec:experiments}) draws coins, dice, urns, wheels of fortune, playing cards,
 lottery tickets and Galton boards and offers counting methods.
-Libraries for simulations, data and worksheets are to follow. The package is a new development;
+The library \texttt{simulation}
+(section~\ref{sec:simulation}) carries out random experiments, from the law of large numbers to the Monty Hall
+problem. Libraries for data and worksheets are to follow. The package is a new development;
 section~\ref{sec:models} lists related packages. It was developed with the help of Claude (AI
 assistant by Anthropic). License: LPPL 1.3c or later.}
 
@@ -528,6 +532,7 @@ $\stochIndependence[outcomes={1,...,6}, draws=2]{1:6}{sum=7}$
 \input{tikz-stochastics-doc-distributions}
 \input{tikz-stochastics-doc-inference}
 \input{tikz-stochastics-doc-experiments}
+\input{tikz-stochastics-doc-simulation}
 %======================================================================
 \section{\de{Gemeinsame Optionen}\en{Common options}}
 \begin{NewMacroBox}{stochset}{\marg{\de{Vorgaben}\en{defaults}}}
@@ -636,6 +641,21 @@ which gives $\binom nk$. Unordered selections with repetition can be written as 
 bars; there are $\binom{n+k-1}{k}$ such sequences. A word with $n$ letters, in which the letters occur
 $k_1,k_2,\dots$ times, has $\frac{n!}{k_1!\,k_2!\cdots}$ arrangements. In Pascal's triangle and on the Galton board,
 $\binom nk$ is the number of paths; $\binom nk=\binom{n-1}{k-1}+\binom{n-1}{k}$ yields the addition rule.}
+
+\de{Die Simulationen benutzen einen Zufallszahlengenerator, der aus dem Startwert eine feste Folge gleichverteilter
+Zahlen $u\in(0,1)$ berechnet. Den Wert einer Zufallsgröße liefert daraus die Umkehrung der Verteilungsfunktion,
+also das kleinste $x$ mit $P(X\le x)\ge u$. Nach dem $\sqrt n$-Gesetz sinkt der Fehler einer relativen Häufigkeit wie
+$\sqrt{p(1-p)/n}$: Für eine Stelle mehr braucht man hundertmal so viele Versuche. Bei Buffon trifft eine Nadel der
+Länge $l\le d$ eine Linie mit der Wahrscheinlichkeit $\frac{2l}{\pi d}$. Beim Ziegenproblem mit $m$ Türen, von denen
+der Spielleiter $j$ öffnet, gewinnt Bleiben mit $\frac1m$ und Wechseln mit $\frac{m-1}{m(m-1-j)}$. Für $m$
+Sammelbilder braucht man im Mittel $m\left(1+\frac12+\dots+\frac1m\right)$ Käufe.}
+\en{The simulations use a random number generator that computes a fixed sequence of uniformly distributed numbers
+$u\in(0,1)$ from the seed. The value of a random variable is then given by the inverse of the distribution function,
+the smallest $x$ with $P(X\le x)\ge u$. By the square root law, the error of a relative frequency decreases like
+$\sqrt{p(1-p)/n}$: one more decimal place needs a hundred times as many trials. A Buffon needle of length $l\le d$
+crosses a line with probability $\frac{2l}{\pi d}$. In the Monty Hall problem with $m$ doors, $j$ of which are opened
+by the host, staying wins with $\frac1m$ and switching with $\frac{m-1}{m(m-1-j)}$. A collection of $m$ cards takes
+$m\left(1+\frac12+\dots+\frac1m\right)$ purchases on average.}
 
 \de{In mehrstufigen Experimenten zählt das Paket alle Pfade ab. Zähler und Nenner dürfen bis zu 18
 Stellen haben; darüber rechnet es mit Dezimalzahlen weiter.}

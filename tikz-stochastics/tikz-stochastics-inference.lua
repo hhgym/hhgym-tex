@@ -523,6 +523,7 @@ local function plotter(m)
 end
 local function color(m, i) return m.fills[i] or hue(i) end
 local function percent(m) return m.format == "percent" end
+F.tools = { axis = axis, ticks = ticks, plotter = plotter, color = color, percent = percent, level = level, ptext = ptext, value = value }
 
 function F.draw_test(q, t, m, o)
   local T = maketest(gather(q, t, m))
