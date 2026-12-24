@@ -961,7 +961,7 @@ local function draw_generating(vars, m, o, kind)
   if #A == 0 then o:emit("\\node[red] at (0,0) {??};") return end
   local v = kind == "pgf" and "z" or "t"
   local opt = { "stoch axis", "xmin=" .. G.num(a), "xmax=" .. G.num(b), "ymin=" .. G.num(kind == "cf" and lo * 1.1 or 0), "ymax=" .. G.num(hi * 1.1) }
-  if kind == "cf" then opt[#opt + 1] = "axis x line=middle, axis y line=middle, xlabel style={at={(ticklabel* cs:1)}, anchor=north east}, ylabel style={at={(ticklabel* cs:1)}, anchor=west}" end
+  if kind == "cf" then opt[#opt + 1] = "axis x line=middle, axis y line=middle, xlabel style={at={(ticklabel* cs:1)}, anchor=south east, yshift=4pt}, ylabel style={at={(ticklabel* cs:1)}, anchor=west}" end
   opt[#opt + 1] = "xlabel={$" .. v .. "$}, ylabel={$" .. head(kind, #vars == 1 and vars[1].var_name or "X", nil, m) .. "$}"
   if m.rest ~= "" then opt[#opt + 1] = m.rest end
   o:emit("\\begin{axis}[" .. table.concat(opt, ", ") .. "]")
