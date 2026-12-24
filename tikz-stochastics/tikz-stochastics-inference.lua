@@ -631,8 +631,13 @@ function F.testplot(T, m, o)
     local rej = m.de and "$H_0$ verwerfen" or "reject $H_0$"
     local y = num(top * 1.16)
     local function put(st, x, s) A[#A + 1] = "\\node[stoch decision, " .. st .. "] at (axis cs:" .. num(x) .. "," .. y .. ") {" .. s .. "};" end
-    if T.lo then put("anchor=east", T.lo + h, rej) end
-    if T.hi then put("anchor=west", T.hi - h, rej) end
+    -- schmaler Bereich am Rand: Beschriftung zweizeilig, damit sie nicht in die Legende ragt
+    local function side(st, x, w)
+      if w >= 0.36 * (xmax - xmin) then return put("anchor=" .. st, x, rej) end
+      A[#A + 1] = "\\node[stoch decision, align=center, inner xsep=2pt, anchor=north " .. st .. "] at (axis cs:" .. num(x) .. "," .. num(top * 1.22) .. ") {" .. (rej:gsub(" ", "\\\\", 1)) .. "};"
+    end
+    if T.lo then side("east", T.lo + h, T.lo + h - xmin) end
+    if T.hi then side("west", T.hi - h, xmax - T.hi + h) end
     if T.lo and T.hi then put("anchor=center", (T.lo + T.hi) / 2, keep)
     elseif T.hi then put("anchor=east", T.hi - h, keep) else put("anchor=west", T.lo + h, keep) end
   end
