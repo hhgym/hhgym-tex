@@ -24,7 +24,7 @@ local close = function(a, b) return a == b or abs(a) ~= inf and abs(b) ~= inf an
 ------------------------------------------------------------------------
 -- 1. Zufallsgroessen lesen
 ------------------------------------------------------------------------
-local own = { values = true, density = true, of = true, gain = true, multinomial = true }
+local own = { values = true, density = true, of = true, gain = true, multinomial = true, ["function"] = true, joint = true, given = true }
 for k in pairs(V.names) do own[k] = true end
 local experiment = D.set(P.keys .. ";model")
 local known = D.set("variable;domain;show;style;mark;range;mean;sigma;approximation;correction;standardized;"
@@ -62,12 +62,8 @@ local function fromvalues(text, name)
   return V.custom(T, style or "fraction")
 end
 -- Zufallsgroesse aus einem mehrstufigen Experiment: of=sum|max|min|count r, gain={{r=2}=5,else=-1}
-local function fromexperiment(map, spec, q, name)
-  local model = P.model(spec, { warn = warn, language = q.language })
-  if not model or model.kind ~= "tree" then
-    warn(name .. ": of und gain brauchen ein mehrstufiges Experiment (urn, outcomes, bernoulli, ..)") return nil
-  end
-  local T, style = {}, nil
+-- Wert eines Blatts nach of oder gain: Funktion (Blatt) -> Bruch oder nil; "draw 2" = Wert der 2. Stufe
+local function leafvalue(model, map, name)
   local rules, other = {}, nil
   if map.gain then
     for _, it in ipairs(K.parse(strip(map.gain)).order) do
@@ -80,44 +76,63 @@ local function fromexperiment(map, spec, q, name)
         rules[#rules + 1] = { E, x }
       end
     end
+    return function(l)
+      for _, r in ipairs(rules) do if model:holds(r[1], l) then return r[2] end end
+      return other or Q.new(0)
+    end
   end
-  local kind, what = nil, nil
-  if map.of then kind, what = strip(map.of):match("^(%a+)%s*(.-)$") end
-  for _, l in ipairs(model.leaves) do
-    if not l.P then warn(name .. ": die Wahrscheinlichkeiten sind keine Zahlen") return nil end
-    local x
-    if map.gain then
-      for _, r in ipairs(rules) do if not x and model:holds(r[1], l) then x = r[2] end end
-      x = x or other or Q.new(0)
-    elseif kind == "count" then
+  local kind, what = strip(map.of):match("^(%a+)%s*(.-)$")
+  return function(l)
+    if kind == "count" then
       local k = 0
       for _, s in ipairs(l.path) do if s == what then k = k + 1 end end
-      x = Q.new(k)
-    else
-      for _, s in ipairs(l.path) do
-        local v = number(s)
-        if not v then warn(name .. ": of=" .. tostring(kind) .. " braucht Zahlen als Ausgaenge") return nil end
-        if not x then x = v
-        elseif kind == "sum" then x = x + v
-        elseif kind == "max" then if Q.cmp(v, x) > 0 then x = v end
-        elseif kind == "min" then if Q.cmp(v, x) < 0 then x = v end
-        elseif kind == "product" then x = x * v
-        elseif kind == "difference" then x = x - v if Q.cmp(x, 0) < 0 and #l.path == 2 then x = -x end
-        else warn(name .. ": of=" .. tostring(kind) .. " unbekannt (sum, product, difference, max, min, count r)") return nil end
-      end
+      return Q.new(k)
     end
-    T[#T + 1] = { x = Q.value(x), xq = x, p = l.P }
+    local x
+    for i, s in ipairs(kind == "draw" and { l.path[tonumber(what) or 1] or "?" } or l.path) do
+      local v = number(s)
+      if not v then warn(name .. ": of=" .. tostring(kind) .. " braucht Zahlen als Ausgaenge") return nil end
+      if not x then x = v
+      elseif kind == "sum" then x = x + v
+      elseif kind == "max" then if Q.cmp(v, x) > 0 then x = v end
+      elseif kind == "min" then if Q.cmp(v, x) < 0 then x = v end
+      elseif kind == "product" then x = x * v
+      elseif kind == "difference" then x = x - v if Q.cmp(x, 0) < 0 and #l.path == 2 then x = -x end
+      else warn(name .. ": of=" .. tostring(kind) .. " unbekannt (sum, product, difference, max, min, count r, draw 1)") return nil end
+    end
+    return x
   end
+end
+-- Schreibweise der Wahrscheinlichkeiten eines Experiments
+local function leafstyle(model)
   for _, l in ipairs(model.leaves) do
     local n = l.node
-    while n and n.parent do style = style or n.style n = n.parent end
+    while n and n.parent do if n.style then return n.style end n = n.parent end
   end
-  return V.custom(T, style or "fraction")
+end
+local function fromexperiment(map, spec, q, name)
+  local model = P.model(spec, { warn = warn, language = q.language })
+  if not model or model.kind ~= "tree" then
+    warn(name .. ": of und gain brauchen ein mehrstufiges Experiment (urn, outcomes, bernoulli, ..)") return nil
+  end
+  local T, f = {}, leafvalue(model, map, name)
+  if not f then return nil end
+  for _, l in ipairs(model.leaves) do
+    if not l.P then warn(name .. ": die Wahrscheinlichkeiten sind keine Zahlen") return nil end
+    local x = f(l)
+    if not x then return nil end
+    T[#T + 1] = { x = Q.value(x), xq = x, p = l.P }
+  end
+  return V.custom(T, leafstyle(model) or "fraction")
 end
 local function build(name, text, spec, q)
   local map = K.parse(text).map
   local d
-  if map.values then d = fromvalues(map.values, name)
+  if map["function"] then
+    -- Funktion zweier Zufallsgroessen: \stochJoint, Bibliothek joint
+    local ok, e = pcall(function() return require("tikz-stochastics-joint").derive(map, q, name) end)
+    if ok then d = e else warn("Zufallsgroesse " .. name .. ": " .. tostring(e)) return nil end
+  elseif map.values then d = fromvalues(map.values, name)
   elseif map.of or map.gain then
     local set = {}
     for _, it in ipairs(K.parse(text).order) do if experiment[it.k] and it.k ~= "model" then set[#set + 1] = it.raw end end
@@ -1422,6 +1437,7 @@ L.independence = M.independence
 -- Bausteine fuer weitere Bibliotheken (inference)
 L.tools = { number = number, prob = prob, amount = amount, rel = rel, neg = neg, chain = chain, support = support,
   gridtable = gridtable, nice = nice, coords = coords, close = close, numbers = numbers, fixed = fixed,
-  read = read, own = own, experiment = experiment }
+  read = read, own = own, experiment = experiment, build = build, leafvalue = leafvalue, leafstyle = leafstyle,
+  eventtex = eventtex, symbols = moments }
 
 return L

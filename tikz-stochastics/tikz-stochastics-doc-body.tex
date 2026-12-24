@@ -23,7 +23,9 @@ Die Bibliothek \texttt{experiments} (Abschnitt~\ref{sec:experiments}) zeichnet M
 Spielkarten, Lottoscheine und Galtonbretter und rechnet mit Abzählverfahren.
 Die Bibliothek \texttt{simulation} (Abschnitt~\ref{sec:simulation}) führt Zufallsversuche durch, vom Gesetz der
 großen Zahlen bis zum Ziegenproblem.
-Die Bibliothek \texttt{data} wertet Daten aus, auch aus CSV-Dateien (Abschnitt~\ref{sec:data}), und \texttt{processes} behandelt Markow-Ketten (Abschnitt~\ref{sec:processes}). Für den Unterricht gibt es \texttt{worksheet} mit Zufallsaufgaben und Lösungen (Abschnitt~\ref{sec:worksheet}) und \texttt{animation} für Bildfolgen (Abschnitt~\ref{sec:animation}). Das Paket ist eine
+Die Bibliothek \texttt{data} wertet Daten aus, auch aus CSV-Dateien (Abschnitt~\ref{sec:data}), und \texttt{processes} behandelt Markow-Ketten (Abschnitt~\ref{sec:processes}).
+Mit \texttt{joint} untersucht man zwei Zufallsgrößen gemeinsam (Abschnitt~\ref{sec:joint}), mit \texttt{bayes} ändert man
+Vermutungen nach jeder Beobachtung (Abschnitt~\ref{sec:bayes}). Für den Unterricht gibt es \texttt{worksheet} mit Zufallsaufgaben und Lösungen (Abschnitt~\ref{sec:worksheet}) und \texttt{animation} für Bildfolgen (Abschnitt~\ref{sec:animation}). Das Paket ist eine
 Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es wurde mit Hilfe von
 Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c oder später.}
 \en{The library \texttt{distributions} (section~\ref{sec:distributions}) adds random variables: column
@@ -36,7 +38,9 @@ prediction and confidence intervals, $t$ test and $\chi^2$ test. The library
 lottery tickets and Galton boards and offers counting methods.
 The library \texttt{simulation}
 (section~\ref{sec:simulation}) carries out random experiments, from the law of large numbers to the Monty Hall
-problem. The library \texttt{data} evaluates data, also from CSV files (section~\ref{sec:data}), and \texttt{processes} covers Markov chains (section~\ref{sec:processes}). For teaching, there are \texttt{worksheet} with random exercises and solutions (section~\ref{sec:worksheet}) and \texttt{animation} for sequences of pictures (section~\ref{sec:animation}). The package is a new development;
+problem. The library \texttt{data} evaluates data, also from CSV files (section~\ref{sec:data}), and \texttt{processes} covers Markov chains (section~\ref{sec:processes}).
+The library \texttt{joint} treats two random variables together (section~\ref{sec:joint}), and \texttt{bayes} updates
+hypotheses after every observation (section~\ref{sec:bayes}). For teaching, there are \texttt{worksheet} with random exercises and solutions (section~\ref{sec:worksheet}) and \texttt{animation} for sequences of pictures (section~\ref{sec:animation}). The package is a new development;
 section~\ref{sec:models} lists related packages. It was developed with the help of Claude (AI
 assistant by Anthropic). License: LPPL 1.3c or later.}
 
@@ -538,6 +542,7 @@ $\stochIndependence[outcomes={1,...,6}, draws=2]{1:6}{sum=7}$
 \input{tikz-stochastics-doc-simulation}
 \input{tikz-stochastics-doc-data}
 \input{tikz-stochastics-doc-processes}
+\input{tikz-stochastics-doc-joint}
 \input{tikz-stochastics-doc-worksheet}
 %======================================================================
 \section{\de{Gemeinsame Optionen}\en{Common options}}
@@ -707,6 +712,34 @@ the mean return time to $j$. The distributions converge to it if the chain also 
 reaching the target from $i$ and the mean number of steps $m_i$ follow from the first step: $h_i=\sum_j p_{ij}h_j$ and
 $m_i=1+\sum_j p_{ij}m_j$, with $h=1$ and $m=0$ at the target. If the chain does not reach the target with certainty,
 $m_i$ is infinite.}
+
+\de{Zwei Zufallsgrößen sind unabhängig, wenn in jeder Zelle der Tabelle das Produkt der Randwerte steht:
+$P(X=x,Y=y)=P(X=x)\cdot P(Y=y)$. Die Kovarianz $\operatorname{Cov}(X,Y)=E(XY)-E(X)E(Y)$ ist dann 0. Umgekehrt folgt aus
+Kovarianz 0 keine Unabhängigkeit. Immer gilt $E(X+Y)=E(X)+E(Y)$, für die Varianz dagegen
+$V(X+Y)=V(X)+V(Y)+2\operatorname{Cov}(X,Y)$. Der Korrelationskoeffizient
+$\varrho=\frac{\operatorname{Cov}(X,Y)}{\sigma(X)\,\sigma(Y)}$ liegt zwischen $-1$ und 1. Bei der zweidimensionalen
+Normalverteilung ist $Y$ unter der Bedingung $X=x$ normalverteilt mit dem Erwartungswert
+$\mu_Y+\varrho\frac{\sigma_Y}{\sigma_X}(x-\mu_X)$ und der Standardabweichung $\sigma_Y\sqrt{1-\varrho^2}$.}
+\en{Two random variables are independent if every cell of the table is the product of the marginal values:
+$P(X=x,Y=y)=P(X=x)\cdot P(Y=y)$. The covariance $\operatorname{Cov}(X,Y)=E(XY)-E(X)E(Y)$ is 0 in this case. Conversely, a
+covariance of 0 does not imply independence. $E(X+Y)=E(X)+E(Y)$ always holds, but for the variance
+$V(X+Y)=V(X)+V(Y)+2\operatorname{Cov}(X,Y)$. The correlation coefficient
+$\varrho=\frac{\operatorname{Cov}(X,Y)}{\sigma(X)\,\sigma(Y)}$ is between $-1$ and 1. For the bivariate normal
+distribution, $Y$ given $X=x$ is normally distributed with the expected value
+$\mu_Y+\varrho\frac{\sigma_Y}{\sigma_X}(x-\mu_X)$ and the standard deviation $\sigma_Y\sqrt{1-\varrho^2}$.}
+
+\de{Beim schrittweisen Ändern von Vermutungen wird jede Wahrscheinlichkeit mit der Wahrscheinlichkeit der Beobachtung
+multipliziert und durch die Summe aller Produkte geteilt. Die Reihenfolge der Beobachtungen ist für das Endergebnis
+egal. Für das Verhältnis zweier Vermutungen gilt \glqq neues Verhältnis = altes Verhältnis mal Bayes-Faktor\grqq. Eine
+Beta-Verteilung mit $a$ und $b$ wird nach $k$ Treffern in $n$ Versuchen zur Beta-Verteilung mit $a+k$ und $b+n-k$. Eine
+Gamma-Verteilung für den Mittelwert $\lambda$ erhält zur Form die Summe der Anzahlen und zur Rate die Zahl der
+Beobachtungen dazu. Bei der Normalverteilung addieren sich die Kehrwerte der Varianzen.}
+\en{When hypotheses are updated step by step, every probability is multiplied by the probability of the observation and
+divided by the sum of all products. The order of the observations does not matter for the final result. For the ratio of
+two hypotheses, the new ratio is the old ratio times the Bayes factor. A beta distribution with $a$ and $b$ becomes the
+beta distribution with $a+k$ and $b+n-k$ after $k$ successes in $n$ trials. For a gamma distribution of the mean
+$\lambda$, the sum of the counts is added to the shape and the number of observations to the rate. For the normal
+distribution, the reciprocals of the variances are added.}
 
 \de{In mehrstufigen Experimenten zählt das Paket alle Pfade ab. Zähler und Nenner dürfen bis zu 18
 Stellen haben; darüber rechnet es mit Dezimalzahlen weiter.}

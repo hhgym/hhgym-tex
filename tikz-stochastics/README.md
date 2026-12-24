@@ -1,4 +1,4 @@
-# tikz-stochastics 0.9
+# tikz-stochastics 0.10
 
 Schulstochastik mit LaTeX und TikZ. Ein Zufallsexperiment wird einmal angegeben; daraus
 entstehen Baumdiagramm, umgekehrter Baum, Vierfeldertafel, Einheitsquadrat und Doppelbaum.
@@ -54,7 +54,13 @@ JeuxCartes, pst-poker, luastats und statistics.
   (spalten- oder zeilenweise), Verteilung nach n Schritten als Tabelle, Diagramm und Baum,
   stationärer Verteilung und Grenzverteilung, absorbierenden Zuständen (Wahrscheinlichkeit
   und mittlere Schrittzahl), Klassen, simulierten Wegen und Rechnungen im Text.
-- Bibliothek `worksheet`: Zufallsaufgaben aus 21 Typen mit Bild und ausgeschriebener Lösung
+- Bibliothek `joint`: zwei Zufallsgrößen (`\stochJoint`) aus Tabelle, Experiment, unabhängigen
+  Verteilungen oder als zweidimensionale Normalverteilung; Tabelle mit Randverteilungen,
+  Säulen, Felder, Kreise, Glocke und Höhenlinien; Kovarianz, Korrelation, Unabhängigkeit,
+  bedingte Verteilungen; Verteilung von `X+Y` und anderen Ausdrücken (`function`).
+- Bibliothek `bayes`: Vermutungen mit jeder Beobachtung ändern (`\stochBelief`): Tabellen,
+  Verlauf, Bayes-Faktor, Vorhersage; Dichten für p, λ und μ mit Beta-, Gamma- und Normalverteilung.
+- Bibliothek `worksheet`: Zufallsaufgaben aus 30 Typen (auch im Abiturstil) mit Bild und ausgeschriebener Lösung
   (`\stochTask`, `\stochSolution`), nummerierte Aufgabenblätter (`\stochSheet`), Bilder und
   Beschreibungen zuordnen (`\stochMatch`), Lücken im Text (`\stochBlank`, `\stochTextGap`).
 - Bibliothek `animation`: Bildfolgen und Animationen (`\stochFrames`, `\stochAnimate`,

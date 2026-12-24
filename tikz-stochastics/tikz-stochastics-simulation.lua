@@ -71,7 +71,7 @@ local function interval(s, a, b)
 end
 -- Zufallsgroesse aus den Optionen oder die zuletzt angegebene
 local function variable(q, m)
-  local vars = U.read({ opts = m.dist, spec = q.spec, vars = q.vars, current = q.current, language = q.language, format = q.format })
+  local vars = U.read({ opts = m.dist, spec = q.spec, vars = q.vars, joints = q.joints, jointcurrent = q.jointcurrent, current = q.current, language = q.language, format = q.format })
   local d = vars[1] or error("keine Zufallsgroesse angegeben", 0)
   return d
 end

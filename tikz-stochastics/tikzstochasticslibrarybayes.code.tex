@@ -1,0 +1,48 @@
+%% tikzstochasticslibrarybayes.code.tex -- Bibliothek bayes von tikz-stochastics
+%% Vermutungen aendern sich mit jeder Beobachtung: Tabellen, Verlauf, Dichten, Rechnungen.
+%% Rechnung in hhgym-bayes.lua, Ausgabe in tikz-stochastics-bayes.lua.
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\usetikzstochasticslibrary{inference}
+\makeatletter
+
+%--------------------------------------------------------------------------
+% \stochBelief{M}{hypotheses={fair,gezinkt},prior={0.9,0.1},p={0.5,0.8},outcomes={K,Z},data={K,K}}
+%--------------------------------------------------------------------------
+\def\stoch@priors{}
+\def\stoch@priorcurrent{}
+\newcommand\stochBelief[2]{%
+  \edef\stoch@tmp{\detokenize{#1}}%
+  \ifcsname stoch@prior@\stoch@tmp\endcsname\else
+    \xdef\stoch@priors{\unexpanded\expandafter{\stoch@priors}\noexpand\stoch@priorfield{\stoch@tmp}}%
+  \fi
+  {\expandafter\stoch@save\csname stoch@prior@\stoch@tmp\endcsname{#2}%
+   \global\expandafter\let\csname stoch@prior@\stoch@tmp\expandafter\endcsname\csname stoch@prior@\stoch@tmp\endcsname}%
+  \global\let\stoch@priorcurrent\stoch@tmp}
+\def\stoch@priorfield#1{{name=[==[#1]==],text=[==[\csname stoch@prior@#1\endcsname]==]},}
+\def\stoch@bayesfields{priors={\stoch@priors},priorcurrent=[==[\stoch@priorcurrent]==],}
+
+\tikzset{
+  stoch bar number/.style={inner sep=0pt, font=\scriptsize},
+  stoch course/.style={line width=0.8pt, mark=*, mark size=1.4pt},
+}
+\def\stoch@bayesdraw#1#2#3{%
+  \begingroup
+    \stoch@prepare{#2}{#3}%
+    \protected@edef\stoch@all{cmd='#1',version='\stoch@version',\stoch@fields\stoch@bayesfields}%
+  \expandafter\endgroup\expandafter\stoch@bayescompute\expandafter{\stoch@all}}
+\def\stoch@bayescompute#1{%
+  \begingroup
+    \def\stoch@module{tikz-stochastics-bayes}\def\stoch@prefix{\jobname-stochbay}%
+    \stoch@compute{#1}\endgroup}
+\newcommand\stochBeliefTable[1][]{\stoch@picture{\stoch@bayesdraw{table}{BeliefTable}{#1}}}
+\newcommand\stochBeliefPlot[1][]{\stoch@picture{\stoch@bayesdraw{plot}{BeliefPlot}{#1}}}
+\def\stoch@bayesask#1#2#3#4{%
+  \begingroup\def\stoch@textmodule{tikz-stochastics-bayes}\let\stoch@morefields\stoch@bayesfields
+  \stoch@ask{#1}{#2}{#3}{#4}\endgroup}
+\newcommand\stochBeliefValue[2][]{\begingroup
+  \stoch@bayesask{value}{BeliefValue}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochBeliefFormula[2][]{\begingroup
+  \stoch@bayesask{formula}{BeliefFormula}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochStoreBelief[3][]{%
+  \stoch@bayesask{value}{BeliefValue}{#1}{raw=true,expr=[==[#3]==]}\let#2\hhgym@result}
+\endinput

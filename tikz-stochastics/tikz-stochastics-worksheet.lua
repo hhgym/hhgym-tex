@@ -488,6 +488,297 @@ function tasks.absorbing(r, en)
     res("a)", "h_{" .. s .. "}", "Chain", c, "reach " .. n .. " from " .. s), res("b)", "m_{" .. s .. "}", "Chain", c, "steps from " .. s) }
 end
 
+------------------------------------------------------------------------
+-- 8. Zwei Zufallsgroessen, Vermutungen, weitere Verteilungen (nur mit type)
+------------------------------------------------------------------------
+local special = {}
+-- gemeinsame Verteilung, Kovarianz, Unabhaengigkeit; case = yes oder no
+function special.joint(r, en)
+  local yes = r.case and r.case == "yes" or not r.case and r.pick{ true, false }
+  local a = r.pick{ 2, 3, 4, 5, 6, 7, 8 }
+  local b = r.pick{ { 2, 3, 5 }, { 5, 3, 2 }, { 3, 4, 3 }, { 2, 6, 2 }, { 4, 2, 4 }, { 1, 5, 4 } }
+  local R = { {}, {} }                       -- in Hundertsteln
+  for k = 1, 3 do R[1][k], R[2][k] = a * b[k], (10 - a) * b[k] end
+  if not yes then
+    local i, k = r.pick{ { 1, 2 }, { 1, 3 }, { 2, 3 } }, nil
+    i, k = i[1], i[2]
+    local d = r.int(1, math.max(1, math.min(R[1][i], R[2][k], 8) - 1))
+    R[1][i], R[2][i], R[1][k], R[2][k] = R[1][i] - d, R[2][i] + d, R[1][k] + d, R[2][k] - d
+  end
+  local X1, Y1 = r.pick{ { 0, 1 }, { 1, 2 }, { -1, 1 } }, r.pick{ { 0, 1, 2 }, { 1, 2, 3 }, { -1, 0, 1 }, { 0, 2, 4 } }
+  local rows = {}
+  for i = 1, 2 do local z = {} for k = 1, 3 do z[k] = fmt(R[i][k] / 100) end rows[i] = "{" .. join(z) .. "}" end
+  local j = "joint={X={" .. join(X1) .. "},Y={" .. join(Y1) .. "},table={" .. join(rows) .. "}}"
+  local text = (en and "The table shows the joint distribution of $X$ and $Y$. Add the marginal distributions."
+    or "Die Tabelle zeigt die gemeinsame Verteilung von $X$ und $Y$. Ergänze die Randverteilungen.") ..
+    parts(en and { "Calculate $E(X)$ and $E(Y)$.", "Calculate the covariance.", "Are $X$ and $Y$ independent?" }
+      or { "Berechne $E(X)$ und $E(Y)$.", "Berechne die Kovarianz.", "Sind $X$ und $Y$ unabhängig?" })
+  local o = j .. ",digits=4"
+  local yn = yes and (en and "independent" or "unabhängig") or (en and "dependent" or "abhängig")
+  return text, "\\stochJointTable[" .. j .. ",gaps=computed]", {
+    res("a)", "E(X)", "Joint", o, "E(X)"), res(nil, "E(Y)", "Joint", o, "E(Y)"), res("b)", "\\operatorname{Cov}(X,Y)", "Joint", o, "Cov(X,Y)"),
+    { part = "c)", label = "$X$, $Y$", text = yn, width = "6em", full = "$\\stochJointFormula[" .. o .. "]{independent}$, " .. (en and "so they are " or "also ") .. yn .. "." } }
+end
+
+-- Verteilung der Summe zweier Gluecksraeder
+function special.sum(r, en)
+  local function wheel()
+    local n = r.pick{ 2, 3, 4 }
+    local a = r.int(1, n - 1)
+    return r.int(0, 2), a, n
+  end
+  local x, a, n = wheel()
+  local y, b, k = wheel()
+  local dx, dy = r.int(1, 2), r.int(1, 2)
+  local j = ("joint={X={values={%d=%d/%d,%d=%d/%d}},Y={values={%d=%d/%d,%d=%d/%d}}}"):format(x, a, n, x + dx, n - a, n, y, b, k, y + dy, k - b, k)
+  local v = "function=X+Y," .. j .. ",variable=S,format=fraction"
+  local function w(name, u, p, q, d) return "$P(" .. name .. "=" .. u .. ")=\\stochfrac{" .. p // gcd(p, q) .. "}{" .. q // gcd(p, q) .. "}$" .. (en and " and " or " und ") .. "$P(" .. name .. "=" .. u + d .. ")=\\stochfrac{" .. (q - p) // gcd(q - p, q) .. "}{" .. q // gcd(q - p, q) .. "}$" end
+  local c = x + y + math.min(dx, dy)
+  local text = (en and "Two wheels of fortune are spun independently of each other. The first one shows $X$ with " .. w("X", x, a, n, dx) .. ", the second one shows $Y$ with " .. w("Y", y, b, k, dy) .. ". Let $S=X+Y$. Complete the table."
+    or "Zwei Glücksräder werden unabhängig voneinander gedreht. Das erste zeigt $X$ mit " .. w("X", x, a, n, dx) .. ", das zweite zeigt $Y$ mit " .. w("Y", y, b, k, dy) .. ". Es ist $S=X+Y$. Ergänze die Tabelle.") ..
+    parts(en and { "Calculate $P(S\\ge " .. c .. ")$.", "Calculate $E(S)$ and $V(S)$." } or { "Berechne $P(S\\ge " .. c .. ")$.", "Berechne $E(S)$ und $V(S)$." })
+  return text, "\\stochDistributionTable[" .. v .. ",gaps=all]", { res("a)", "P(S\\ge " .. c .. ")", "", v, "P(S>=" .. c .. ")"),
+    res("b)", "E(S)", "", v, "E(S)"), res(nil, "V(S)", "", v, "V(S)") }
+end
+
+-- Vermutung mit jeder Beobachtung aendern; case = coin, test oder urn
+function special.update(r, en, m, q)
+  local case = r.case or r.pick{ "coin", "test", "urn" }
+  if case ~= "coin" and case ~= "test" and case ~= "urn" then warn("update: case = coin, test oder urn") case = "coin" end
+  local b, text, h, seen
+  local n = 2
+  if case == "test" then
+    local p, s, f = r.pick{ 0.5, 1, 2, 5 }, r.int(90, 98), r.int(2, 9)
+    b = ("test={prevalence=%s\\%%,sensitivity=%d\\%%,false=%d\\%%},data={+,+},format=percent"):format(fmt(p), s, f)
+    h, seen = "K", "+,+"
+    text = en and ("$" .. "%s of the population have a disease ($K$). A test is positive for %s of the sick and for %s of the healthy. A person is tested twice, and the results are independent of each other for a given state of health. Both tests are positive.")
+      or "%s der Bevölkerung haben eine Krankheit ($K$). Ein Test ist bei %s der Kranken und bei %s der Gesunden positiv. Eine Person wird zweimal getestet, die Ergebnisse sind bei gleichem Gesundheitszustand unabhängig voneinander. Beide Tests sind positiv."
+    text = text:gsub("^%$", ""):format(pct(p, en), pct(s, en), pct(f, en))
+  elseif case == "coin" then
+    n = 3
+    local g, p = r.pick{ 0.6, 0.7, 0.75, 0.8, 0.9 }, r.pick{ 0.1, 0.2, 0.25, 0.5 }
+    local H, Z = en and "H" or "K", en and "T" or "Z"
+    local L = r.pick{ { H, H, H }, { H, H, Z }, { H, Z, H } }
+    h, seen = "G", join(L)
+    b = "hypotheses={G,\\overline{G}},prior={" .. fmt(p) .. "," .. fmt(1 - p) .. "},p={" .. fmt(g) .. ",0.5},outcomes={" .. H .. "," .. Z .. "},data={" .. seen .. "},format=decimal"
+    text = en and ("A coin is loaded ($G$) with probability $" .. dec(p, en) .. "$ and then shows heads ($H$) with probability $" .. dec(g, en) .. "$. Otherwise it is fair. It is tossed three times and shows $" .. seen .. "$.")
+      or ("Eine Münze ist mit der Wahrscheinlichkeit $" .. dec(p, en) .. "$ gezinkt ($G$) und zeigt dann mit der Wahrscheinlichkeit $" .. dec(g, en) .. "$ Kopf ($K$). Sonst ist sie fair. Sie wird dreimal geworfen und zeigt $" .. seen .. "$.")
+  else
+    local a, c = r.int(5, 8), r.int(2, 4)
+    local L = r.pick{ { "r", "r" }, { "r", "b" }, { "b", "b" } }
+    h, seen = "A", join(L)
+    b = "hypotheses={A,B},p={" .. a .. "/10," .. c .. "/10},outcomes={r,b},data={" .. seen .. "},format=fraction"
+    text = en and ("Urn $A$ contains " .. a .. " red ($r$) and " .. 10 - a .. " blue ($b$) balls, urn $B$ contains " .. c .. " red and " .. 10 - c .. " blue ones. An urn is chosen at random. Two balls are drawn from it with replacement, with the result $" .. seen .. "$.")
+      or ("Urne $A$ enthält " .. a .. " rote ($r$) und " .. 10 - a .. " blaue ($b$) Kugeln, Urne $B$ enthält " .. c .. " rote und " .. 10 - c .. " blaue. Eine Urne wird zufällig gewählt. Daraus werden zwei Kugeln mit Zurücklegen gezogen, das Ergebnis ist $" .. seen .. "$.")
+  end
+  text = text .. (en and " Complete the table: how does the probability of $" .. h .. "$ change with every observation?" or " Ergänze die Tabelle: Wie ändert sich die Wahrscheinlichkeit für $" .. h .. "$ mit jeder Beobachtung?")
+  local L = {}
+  for k = 1, n do
+    local o = b .. ",step=" .. k
+    local short = {}
+    for s in seen:gmatch("[^,]+") do if #short < k then short[#short + 1] = s end end
+    L[k] = res(nil, cond(h, join(short), q, en), "Belief", o, "posterior " .. h)
+  end
+  return text, "\\stochBeliefTable[" .. b .. ",gaps=all]", L
+end
+
+-- Poisson-Verteilung
+function special.poisson(r, en)
+  local c = r.pick{ { "In einer Telefonzentrale gehen im Mittel %s Anrufe pro Stunde ein.", "A call centre receives %s calls per hour on average.", "Anrufe", "calls" },
+    { "An einer Kreuzung kommen im Mittel %s Autos pro Minute an.", "%s cars per minute arrive at a crossroads on average.", "Autos", "cars", "Minute" },
+    { "Ein Zählrohr registriert im Mittel %s Zerfälle pro Sekunde.", "A Geiger counter registers %s decays per second on average.", "Zerfälle", "decays", "Sekunde" } }
+  local unit = c[5] or "Stunde"
+  local uen = ({ Stunde = "hour", Minute = "minute", Sekunde = "second" })[unit]
+  local l = r.pick{ 1.5, 2, 2.5, 3, 4, 5 }
+  local k, a, t = r.int(1, 4), math.floor(l) + r.int(0, 2), r.int(2, 3)
+  local v = "poisson=" .. fmt(l) .. ",format=decimal,digits=4"
+  local v2 = "poisson=" .. fmt(l * t) .. ",variable=Y,format=decimal,digits=4"
+  local text = (en and c[2] or c[1]):format("$" .. dec(l, en) .. "$") .. (en and " The number $X$ is Poisson distributed. Calculate the probability that" or " Die Anzahl $X$ ist Poisson-verteilt. Berechne die Wahrscheinlichkeit für") ..
+    parts(en and { "there are exactly " .. k .. " in one " .. uen .. ",", "there are more than " .. a .. " in one " .. uen .. ",", "there are at most " .. t .. " in " .. t .. " " .. uen .. "s ($Y$)." }
+      or { "genau " .. k .. " in einer " .. unit .. ",", "mehr als " .. a .. " in einer " .. unit .. ",", "höchstens " .. t .. " in " .. t .. " " .. unit .. "n ($Y$)." })
+  return text, nil, { res("a)", "P(X=" .. k .. ")", "", v, "P(X=" .. k .. ")"), res("b)", "P(X>" .. a .. ")", "", v, "P(X>" .. a .. ")"), res("c)", "P(Y\\le " .. t .. ")", "", v2, "P(Y<=" .. t .. ")") }
+end
+
+-- Warten auf den ersten Treffer
+function special.geometric(r, en)
+  local p = r.pick{ "1/6", "0.1", "0.2", "0.25", "0.3", "0.05" }
+  local k = r.int(2, 6)
+  local v = "geometric={p=" .. p .. "},format=decimal,digits=4"
+  local pt = p == "1/6" and "$\\stochfrac{1}{6}$" or "$" .. dec(tonumber(p), en) .. "$"
+  local text = (en and "Every packet contains a prize with probability " .. pt .. ". Packets are opened one after the other until the first prize appears. $X$ is the number of the packet with the first prize. Calculate"
+    or "Jede Packung enthält mit der Wahrscheinlichkeit " .. pt .. " einen Gewinn. Es wird nacheinander geöffnet, bis der erste Gewinn kommt. $X$ ist die Nummer der Packung mit dem ersten Gewinn. Berechne") ..
+    parts{ "$P(X=" .. k .. ")$,", "$P(X\\le " .. k .. ")$,", "$E(X)$." }
+  local sol = { res("a)", "P(X=" .. k .. ")", "", v, "P(X=" .. k .. ")"), res("b)", "P(X\\le " .. k .. ")", "", v, "P(X<=" .. k .. ")"), res("c)", "E(X)", "", v, "E(X)") }
+  sol[2].full = "$\\displaystyle P(X\\le " .. k .. ")=1-\\left(1-" .. pt:gsub("%$", "") .. "\\right)^{" .. k .. "}\\approx " .. sol[2].value .. "$"
+  return text, nil, sol
+end
+
+-- Lebensdauer mit Exponentialverteilung
+function special.exponential(r, en)
+  local mean = r.pick{ 2, 4, 5, 8, 10 }
+  local s, t = r.int(1, 4), r.int(2, 6)
+  local v = "exponential=1/" .. mean .. ",format=decimal,digits=4"
+  local text = (en and "The lifetime $X$ of a component (in years) is exponentially distributed with mean $" .. mean .. "$. Calculate the probability that"
+    or "Die Lebensdauer $X$ eines Bauteils (in Jahren) ist exponentialverteilt mit dem Mittelwert $" .. mean .. "$. Berechne") ..
+    parts(en and { "it fails within " .. t .. " years,", "a component that has already worked for " .. s .. (s == 1 and " year" or " years") .. " works for at least " .. t .. " more years.", "After what time have half of the components failed?" }
+      or { "die Wahrscheinlichkeit, dass es in den ersten " .. t .. " Jahren ausfällt,", "die Wahrscheinlichkeit, dass es nach " .. s .. (s == 1 and " Jahr" or " Jahren") .. " Betrieb noch mindestens " .. t .. " Jahre hält,", "die Zeit, nach der die Hälfte der Bauteile ausgefallen ist." })
+  local sol = { res("a)", "P(X\\le " .. t .. ")", "", v, "P(X<=" .. t .. ")"), res("b)", en and "P(X\\ge " .. s + t .. "\\mid X\\ge " .. s .. ")" or "P_{X\\ge " .. s .. "}(X\\ge " .. s + t .. ")", "", v, "P(X>=" .. s + t .. "|X>=" .. s .. ")"),
+    { part = "c)", sym = "t", value = "\\stochValue[" .. v .. ",digits=2]{median(X)}", full = "$t=" .. mean .. "\\ln 2\\approx\\stochValue[" .. v .. ",digits=2]{median(X)}$" } }
+  sol.picture = true
+  return text, "\\hhgymIfSolutions{\\stochPlot[" .. v .. ",mark={X<=" .. t .. "},width=7cm,height=4cm]}{}", sol
+end
+
+-- Dichte mit Parameter; case = linear oder quadratic
+function special.density(r, en)
+  local case = r.case or r.pick{ "linear", "quadratic" }
+  local a = r.pick{ 2, 3, 4, 5, 6 }
+  local b = r.int(1, a - 1)
+  local function fr(p, q)
+    p, q = math.floor(p), math.floor(q)
+    local g = gcd(p, q)
+    return q == g and tostring(p // g) or "\\stochfrac{" .. p // g .. "}{" .. q // g .. "}"
+  end
+  local lin = case == "linear"
+  if not lin and case ~= "quadratic" then warn("density: case = linear oder quadratic") end
+  local f = lin and "c\\cdot x" or "c\\cdot x\\cdot(" .. a .. "-x)"
+  local cq = lin and { 2, a * a } or { 6, a ^ 3 }
+  local prim = lin and "\\stochfrac{x^2}{2}" or (a == 2 and "" or a % 2 == 0 and a // 2 or "\\stochfrac{" .. a .. "}{2}") .. "x^2-\\stochfrac{x^3}{3}"
+  local all = lin and fr(a * a, 2) or fr(a ^ 3, 6)
+  local pb = lin and { b * b, a * a } or { 3 * a * b * b - 2 * b ^ 3, a ^ 3 }
+  local e = lin and { 2 * a, 3 } or { a, 2 }
+  local text = (en and "The function $f(x)=" .. f .. "$ for $0\\le x\\le " .. a .. "$ and $f(x)=0$ otherwise is to be a probability density function." or
+    "Die Funktion $f(x)=" .. f .. "$ für $0\\le x\\le " .. a .. "$ und $f(x)=0$ sonst soll eine Dichte sein.") ..
+    parts(en and { "Determine $c$.", "Calculate $P(X\\le " .. b .. ")$.", "Calculate $E(X)$." } or { "Bestimme $c$.", "Berechne $P(X\\le " .. b .. ")$.", "Berechne $E(X)$." })
+  local c = fr(cq[1], cq[2])
+  local sol = { lit("a)", "c", c, "\\int_0^{" .. a .. "}f(x)\\,dx=c\\cdot\\left[" .. prim .. "\\right]_0^{" .. a .. "}=c\\cdot " .. all .. "=1\\iff c=" .. c),
+    lit("b)", "P(X\\le " .. b .. ")", fr(pb[1], pb[2]), "P(X\\le " .. b .. ")=\\int_0^{" .. b .. "}f(x)\\,dx=" .. fr(pb[1], pb[2])),
+    lit("c)", "E(X)", fr(e[1], e[2]), "E(X)=\\int_0^{" .. a .. "}x\\cdot f(x)\\,dx=" .. fr(e[1], e[2])) }
+  sol.picture = true
+  local d = "density={" .. (lin and "2*x/" .. a * a or "6*x*(" .. a .. "-x)/" .. a * a * a) .. "},domain={0.." .. a .. "}"
+  return text, "\\hhgymIfSolutions{\\stochPlot[" .. d .. ",mark={X<=" .. b .. "},width=7cm,height=4cm]}{}", sol
+end
+
+-- Kenngroessen mit Schiefe
+function special.skewness(r, en)
+  local x = r.some({ 0, 1, 2, 3, 4, 6 }, 3)
+  table.sort(x)
+  local p = r.pick{ { 0.5, 0.3, 0.2 }, { 0.2, 0.3, 0.5 }, { 0.6, 0.3, 0.1 }, { 0.1, 0.4, 0.5 }, { 0.25, 0.5, 0.25 }, { 0.7, 0.2, 0.1 } }
+  local v = ("values={%d=%s,%d=%s,%d=%s},format=decimal"):format(x[1], fmt(p[1]), x[2], fmt(p[2]), x[3], fmt(p[3]))
+  local text = (en and "The table shows the distribution of $X$. Calculate the expected value, the standard deviation and the skewness. Is the distribution skewed to the left or to the right?"
+    or "Die Tabelle zeigt die Verteilung von $X$. Berechne Erwartungswert, Standardabweichung und Schiefe. Ist die Verteilung linksschief oder rechtsschief?")
+  local mu, s3 = 0, 0
+  for i = 1, 3 do mu = mu + x[i] * p[i] end
+  for i = 1, 3 do s3 = s3 + (x[i] - mu) ^ 3 * p[i] end
+  local w = math.abs(s3) < 1e-9 and (en and "symmetric" or "symmetrisch") or s3 > 0 and (en and "skewed to the right" or "rechtsschief") or (en and "skewed to the left" or "linksschief")
+  local sk = res(nil, en and "\\text{skewness}" or "\\text{Schiefe}", "", v, "skewness(X)")
+  return text, "\\stochDistributionTable[" .. v .. "]", { res(nil, "E(X)", "", v, "E(X)"), res(nil, "\\sigma(X)", "", v, "sigma(X)"), sk,
+    { label = en and "The distribution is" or "Die Verteilung ist", text = w, width = "8em", full = (en and "The distribution is " or "Die Verteilung ist ") .. w .. "." } }
+end
+
+------------------------------------------------------------------------
+-- 9. Pruefungsaufgaben: ein Sachverhalt, mehrere Teile (nur mit type)
+------------------------------------------------------------------------
+local exams = {}
+local function testtext(t, w) return "\\stochTestText[" .. t .. "]{" .. w .. "}" end
+-- Produktion mit zwei Maschinen
+function exams.factory(r, en, q)
+  local c = r.pick{ { 60, 2, 7, 4 }, { 70, 2, 12, 5 }, { 80, 1, 6, 2 }, { 75, 2, 6, 3 }, { 50, 1, 5, 3 }, { 90, 1, 11, 2 } }
+  local p = c[4] / 100
+  local n = r.pick{ 50, 100 }
+  local k = math.max(1, math.floor(n * p + 0.5))
+  local N = r.pick{ 200, 300 }
+  local tree = ("P(A)=%d\\%%,P(D|A)=%d\\%%,P(D|\\overline{A})=%d\\%%,format=percent"):format(c[1], c[2], c[3])
+  local v = "binomial={n=" .. n .. ",p=" .. fmt(p) .. "},format=decimal,digits=4"
+  local t = "n=" .. N .. ",p0=" .. fmt(p) .. ",alpha=0.05,side=right"
+  local text = en and ("A company produces screws. Machine $A$ makes " .. pct(c[1], en) .. " of them, the rest comes from machine $B$. " .. pct(c[2], en) .. " of the screws from $A$ and " .. pct(c[3], en) .. " of those from $B$ are defective ($D$).")
+    or ("Ein Betrieb stellt Schrauben her. " .. pct(c[1], en) .. " kommen von Maschine $A$, der Rest von Maschine $B$. Von $A$ sind " .. pct(c[2], en) .. " der Schrauben defekt ($D$), von $B$ sind es " .. pct(c[3], en) .. ".")
+  text = text .. parts(en and { "Show that " .. pct(c[4], en) .. " of all screws are defective.", "A screw is defective. Calculate the probability that it comes from $A$.",
+      n .. " screws are packed in a box. Calculate the probability that at most " .. k .. " of them are defective ($X$).", "How many screws must be taken at least, so that there is at least one defective one with a probability of at least " .. pct(95, en) .. "?",
+      "After some time the company suspects that the share of defective screws has risen. It tests $H_0$: $p\\le " .. dec(p, en) .. "$ with " .. N .. " screws at the " .. pct(5, en) .. " level. Determine the decision rule." }
+    or { "Zeige, dass insgesamt " .. pct(c[4], en) .. " der Schrauben defekt sind.", "Eine Schraube ist defekt. Berechne die Wahrscheinlichkeit, dass sie von $A$ kommt.",
+      "In einer Schachtel sind " .. n .. " Schrauben. Berechne die Wahrscheinlichkeit, dass höchstens " .. k .. " davon defekt sind ($X$).", "Wie viele Schrauben muss man mindestens entnehmen, um mit einer Wahrscheinlichkeit von mindestens " .. pct(95, en) .. " mindestens eine defekte zu finden?",
+      "Später vermutet der Betrieb, dass der Anteil defekter Schrauben gestiegen ist. Er testet $H_0$: $p\\le " .. dec(p, en) .. "$ mit " .. N .. " Schrauben auf dem Niveau " .. pct(5, en) .. ". Bestimme den Ablehnungsbereich." })
+  return text, "\\stochTree[" .. tree .. ",gaps=all]", { res("a)", "P(D)", "", tree, "P(D)"), res("b)", cond("A", "D", q, en), "", tree, "P(A|D)"), res("c)", "P(X\\le " .. k .. ")", "", v, "P(X<=" .. k .. ")"),
+    { part = "d)", sym = "n", value = "\\stochTrials[p=" .. fmt(p) .. "]{0.95}", full = "$\\displaystyle\\stochTrials[p=" .. fmt(p) .. ",formula]{0.95}$" },
+    { part = "e)", sym = "K", value = testtext(t, "region"), width = "7em", full = "$K=" .. testtext(t, "region") .. "$" } }
+end
+-- Umfrage vor einer Wahl
+function exams.election(r, en)
+  local p = r.pick{ 0.3, 0.35, 0.4, 0.45 }
+  local n = r.pick{ 25, 50 }
+  local k = math.floor(n * p) + r.int(1, 3)
+  local N = r.pick{ 500, 800, 1000 }
+  local h = math.floor(N * (p + r.pick{ -0.03, 0.02, 0.04 }) + 0.5)
+  local len = r.pick{ 0.02, 0.04 }
+  local v = "binomial={n=" .. n .. ",p=" .. fmt(p) .. "},format=decimal,digits=4"
+  local I = "n=" .. N .. ",p=" .. fmt(p) .. ",z=1.96"
+  local c = "n=" .. N .. ",k=" .. h .. ",z=1.96,method=wald"
+  local s = "length=" .. fmt(len) .. ",z=1.96"
+  local text = en and ("At the last election a party received " .. pct(100 * p, en) .. " of the votes.") or ("Eine Partei erhielt bei der letzten Wahl " .. pct(100 * p, en) .. " der Stimmen.")
+  text = text .. parts(en and { n .. " voters are chosen at random. Calculate the probability that at least " .. k .. " of them voted for the party ($X$).",
+      "Assume that nothing has changed. Which numbers of supporters are to be expected with a probability of about " .. pct(95, en) .. " in a survey of " .. N .. " people (radius $1.96\\,\\sigma$)?",
+      "In the survey, " .. h .. " of " .. N .. " people name the party. Calculate an approximate " .. pct(95, en) .. " confidence interval (with $h$ instead of $p$ under the root).",
+      "How many people must be asked, so that such an interval is not longer than $" .. dec(len, en) .. "$ in any case?" }
+    or { n .. " Personen, die gewählt haben, werden zufällig ausgewählt. Berechne die Wahrscheinlichkeit, dass mindestens " .. k .. " davon für die Partei gestimmt haben ($X$).",
+      "Angenommen, die Stimmung ist unverändert. Mit welchen Anzahlen ist bei einer Umfrage unter " .. N .. " Personen mit einer Wahrscheinlichkeit von etwa " .. pct(95, en) .. " zu rechnen (Radius $1{,}96\\,\\sigma$)?",
+      "Bei der Umfrage nennen " .. h .. " von " .. N .. " Personen die Partei. Berechne näherungsweise ein " .. pct(95, en) .. "-Konfidenzintervall (mit $h$ statt $p$ unter der Wurzel).",
+      "Wie viele Personen muss man befragen, damit ein solches Intervall in jedem Fall höchstens die Länge $" .. dec(len, en) .. "$ hat?" })
+  return text, nil, { res("a)", "P(X\\ge " .. k .. ")", "", v, "P(X>=" .. k .. ")"),
+    { part = "b)", text = "$\\stochInterval[" .. I .. "]{integers}$", label = en and "Expected numbers" or "Erwartete Anzahlen", width = "8em", full = "$\\displaystyle\\stochInterval[" .. I .. "]{formula}$, " .. (en and "so the numbers " or "also die Anzahlen ") .. "$\\stochInterval[" .. I .. "]{integers}$" },
+    { part = "c)", text = "$\\stochInterval[" .. c .. "]{interval}$", label = en and "interval" or "Intervall", width = "8em", full = "$\\displaystyle\\stochInterval[" .. c .. "]{formula}$" },
+    { part = "d)", sym = "n", value = "\\stochSampleSize[" .. s .. "]{n}", full = "$\\displaystyle\\stochSampleSize[" .. s .. "]{formula}$" } }
+end
+-- Gluecksrad auf dem Schulfest
+function exams.fair(r, en)
+  local a = r.pick{ 36, 45, 60, 72, 90 }                 -- Winkel des Hauptgewinns
+  local b = r.pick{ 90, 120, 135 }
+  local win, small, stake = r.pick{ 5, 6, 8, 10 }, r.pick{ 1, 2 }, r.pick{ 2, 3 }
+  local g = 360 - a - b
+  local v = ("values={%d=%d/360,%d=%d/360,%d=%d/360},format=fraction"):format(-stake, g, small - stake, b, win - stake, a)
+  local n = r.pick{ 10, 20 }
+  local p = gcd(a, 360)
+  local ps = a // p .. "/" .. 360 // p
+  local k = math.max(1, math.floor(n * a / 360 + 0.5))
+  local B = "binomial={n=" .. n .. ",p=" .. ps .. "},variable=Y,format=decimal,digits=4"
+  local E = (win * a + small * b) / 360
+  local function money(x) return "$" .. x .. "$~" .. (en and "euros" or "Euro") end
+  local text = en and ("At a school party there is a wheel of fortune. A sector of $" .. a .. "^\\circ$ pays " .. money(win) .. ", a sector of $" .. b .. "^\\circ$ pays $" .. small .. "$~" .. (small == 1 and "euro" or "euros") .. ", the rest pays nothing. A game costs " .. money(stake) .. ". $X$ is the gain of the player after subtracting the stake.")
+    or ("Auf einem Schulfest steht ein Glücksrad. Ein Feld mit $" .. a .. "^\\circ$ zahlt " .. money(win) .. " aus, ein Feld mit $" .. b .. "^\\circ$ zahlt " .. money(small) .. ", der Rest nichts. Ein Spiel kostet " .. money(stake) .. ". $X$ ist der Gewinn nach Abzug des Einsatzes.")
+  text = text .. parts(en and { "Complete the table and calculate $E(X)$.", "For which stake would the game be fair?", "Calculate the probability that " .. n .. " games yield the main prize at least " .. (k == 1 and "once" or k .. " times") .. " ($Y$).", "How many games are needed at least, to win the main prize at least once with a probability of at least " .. pct(90, en) .. "?" }
+    or { "Ergänze die Tabelle und berechne $E(X)$.", "Bei welchem Einsatz wäre das Spiel fair?", "Berechne die Wahrscheinlichkeit, bei " .. n .. " Spielen mindestens " .. k .. "-mal den Hauptgewinn zu erhalten ($Y$).", "Wie viele Spiele sind mindestens nötig, um mit einer Wahrscheinlichkeit von mindestens " .. pct(90, en) .. " mindestens einmal den Hauptgewinn zu erhalten?" })
+  local s, cut = fmt(E, 2), math.abs(E * 100 - math.floor(E * 100 + 0.5)) > 1e-9
+  local z = dec(tonumber(s), en)
+  return text, "\\stochDistributionTable[" .. v .. ",gaps=all]", { res("a)", "E(X)", "", v, "E(X)"),
+    { part = "b)", label = en and "stake" or "Einsatz", text = "$" .. z .. "$~" .. (en and "euros" or "Euro"), full = "$\\stochfrac{" .. a .. "}{360}\\cdot " .. win .. "+\\stochfrac{" .. b .. "}{360}\\cdot " .. small .. (cut and "\\approx " or "=") .. z .. "$, " .. (en and "so a stake of " or "also ein Einsatz von ") .. (cut and (en and "about " or "etwa ") or "") .. "$" .. z .. "$~" .. (en and "euros" or "Euro") },
+    res("c)", "P(Y\\ge " .. k .. ")", "", B, "P(Y>=" .. k .. ")"),
+    { part = "d)", sym = "n", value = "\\stochTrials[p=" .. ps .. "]{0.9}", full = "$\\displaystyle\\stochTrials[p=" .. ps .. ",formula]{0.9}$" } }
+end
+-- Diagnosetest
+function exams.clinic(r, en, q)
+  local p, s, f = r.pick{ 1, 2, 4, 5 }, r.int(90, 98), r.int(2, 8)
+  local n = r.pick{ 100, 200 }
+  local k = math.floor(n * s / 100) - r.int(1, 3)
+  local tree = ("P(K)=%d\\%%,P(T|K)=%d\\%%,P(T|\\overline{K})=%d\\%%,format=percent"):format(p, s, f)
+  local b = ("test={prevalence=%d\\%%,sensitivity=%d\\%%,false=%d\\%%},data={+,+},format=percent"):format(p, s, f)
+  local v = "binomial={n=" .. n .. ",p=" .. fmt(s / 100) .. "},format=decimal"
+  local text = en and (pct(p, en) .. " of the population have a disease ($K$). A test is positive ($T$) for " .. pct(s, en) .. " of the sick, but also for " .. pct(f, en) .. " of the healthy.")
+    or (pct(p, en) .. " der Bevölkerung haben eine Krankheit ($K$). Ein Test ist bei " .. pct(s, en) .. " der Kranken positiv ($T$), aber auch bei " .. pct(f, en) .. " der Gesunden.")
+  text = text .. parts(en and { "Complete the tree diagram and calculate $P(T)$.", "A test is positive. Calculate the probability that the person is sick.",
+      "The test is repeated for this person, independently of the first result, and is positive again. Calculate the new probability.", n .. " sick persons are tested. Calculate the expected value and the standard deviation of the number $X$ of positive tests.", "Calculate the probability that at least " .. k .. " of these tests are positive." }
+    or { "Ergänze das Baumdiagramm und berechne $P(T)$.", "Ein Test ist positiv. Berechne die Wahrscheinlichkeit, dass die Person krank ist.",
+      "Der Test wird bei dieser Person unabhängig vom ersten Ergebnis wiederholt und ist wieder positiv. Berechne die neue Wahrscheinlichkeit.", "Es werden " .. n .. " Kranke getestet. Berechne Erwartungswert und Standardabweichung der Anzahl $X$ der positiven Tests.", "Berechne die Wahrscheinlichkeit, dass mindestens " .. k .. " dieser Tests positiv sind." })
+  return text, "\\stochTree[" .. tree .. ",gaps=all]", { res("a)", "P(T)", "", tree, "P(T)"), res("b)", cond("K", "T", q, en), "", tree, "P(K|T)"),
+    res("c)", cond("K", "+,+", q, en), "Belief", b, "posterior K"), res("d)", "E(X)", "", v, "E(X)"), res(nil, "\\sigma(X)", "", v .. ",digits=2", "sigma(X)"),
+    res("e)", "P(X\\ge " .. k .. ")", "", v .. ",digits=4", "P(X>=" .. k .. ")") }
+end
+function special.exam(r, en, m, q)
+  local case = r.case or r.pick{ "factory", "election", "fair", "clinic" }
+  if not exams[case] then warn("exam: case = factory, election, fair oder clinic") case = "factory" end
+  local text, pic, sol = exams[case](r, en, q)
+  return (text:gsub(" \\mbox{(%a%))}", "\\par\\noindent\\mbox{%1}")), pic, sol
+end
+for k, f in pairs(special) do tasks[k] = f end
+
 -- eine Rechnung moeglichst nicht umbrechen
 for name, f in pairs(tasks) do
   tasks[name] = function(...)
@@ -496,12 +787,12 @@ for name, f in pairs(tasks) do
     return text, pic, sol
   end
 end
-local B = W.new{ stem = "stoch", package = "tikz-stochastics", tasks = tasks, warn = warn,
+local B = W.new{ special = special, stem = "stoch", package = "tikz-stochastics", tasks = tasks, warn = warn,
   color = "stochsolutioncolor", blank = "\\stochTextGap", separator = "; \\enspace ", before = "\\smallskip", style = "\\raggedright\\lineskiplimit2pt\\lineskip4pt " }
 X.tasks, X.make = tasks, B.make
 
 ------------------------------------------------------------------------
--- 8. Zuordnen: Bilder A, B, ... zu Beschreibungen 1, 2, ...
+-- 10. Zuordnen: Bilder A, B, ... zu Beschreibungen 1, 2, ...
 ------------------------------------------------------------------------
 local kinds = {}      -- <art>(r, en, n, items) -> { {Bild, Beschreibung}, .. }
 local function take(L, r, n) return r.some(L, math.min(n, #L)) end
