@@ -1,0 +1,60 @@
+%% tikzstochasticslibraryworksheet.code.tex -- Bibliothek worksheet von tikz-stochastics
+%% Aufgaben mit umschaltbarer Loesung (\hhgymset{solutions=true}):
+%%   \stochTask[<Optionen>]{<Name>}        Zufallsaufgabe mit Text und Bild
+%%   \stochSolution[always]{<Name>}        Loesungsweg dazu
+%%   \stochSheet[<Optionen>]{<Name>}       mehrere Aufgaben <Name>-1, <Name>-2, ...
+%%   \stochMatch[<Optionen>]               Bilder und Beschreibungen zuordnen
+%%   \stochBlank[<Optionen>]{<Ausdruck>}   Luecke mit dem Wert von \stochValue
+%%   \stochTextGap[<Breite>]{<Text>}       Luecke mit beliebigem Text
+%% Rechnung: tikz-stochastics-worksheet.lua, gemeinsamer Teil: hhgym-base/hhgym-worksheet.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\usetikzstochasticslibrary{experiments,data,processes}
+\makeatletter
+\newcommand\stochTextGap[2][3em]{\hhgymIfSolutions{\textcolor{stochsolutioncolor}{#2}}%
+  {\underline{\hbox to #1{\vphantom{0}\hfil}}}}
+\newcommand\stochsheetsep{\par\medskip}
+\newcommand\stochTaskHead[1]{\textbf{#1.}\enspace}
+
+% Rechnung in einer Loesung: passt sie in eine Zeile, wird sie nicht umbrochen
+\newcommand\stochsolutionpart[1]{%
+  \begingroup\setbox\z@\hbox{#1}%
+  \ifdim\wd\z@>.9\linewidth\relax\relpenalty=500 \binoppenalty=700 #1\else\box\z@\fi\endgroup}
+
+% \stoch@dotext{<cmd>}{<Befehl>}{<Optionen>}{<Argument>}: Text aus Lua setzen
+\def\stoch@dotext#1#2#3#4{%
+  \begingroup
+    \stoch@freeze\hhgym@setlang
+    \protected@edef\stoch@all{cmd='#1',version='\stoch@version',lang='\hhgym@lg',notation='\stoch@notation',
+      opts=[==[\ifcsname stoch@opt@stoch#2\endcsname\csname stoch@opt@stoch#2\endcsname,\fi#3]==],
+      args={[==[#4]==]}\ifhhgym@solutions,solutions=true\fi,}%
+  \expandafter\endgroup\expandafter\stoch@computetext\expandafter{\stoch@all}}
+\def\stoch@computetext#1{%
+  \begingroup
+    \def\stoch@all{#1}%
+    \edef\stoch@hash{\hhgym@mdfive\stoch@all}%
+    \hhgym@luacompute{tikz-stochastics-worksheet}{run}{\detokenize{#1}}{\stoch@hash}{\jobname-stochws}{\ifstoch@cache}%
+    \ifhhgym@valid
+      \relpenalty=10000 \binoppenalty=10000
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \textcolor{red}{tikz-stochastics: lualatex oder pdflatex -shell-escape}%
+    \fi
+  \endgroup}
+
+\newcommand\stochSheet[2][]{\stoch@dotext{sheet}{Sheet}{#1}{#2}}
+\newcommand\stochMatch[1][]{\stoch@dotext{match}{Match}{#1}{}}
+% Die Optionen einer Aufgabe bleiben fuer \stochSolution gespeichert
+\newcommand\stochTask[2][]{%
+  \begingroup\stoch@freeze
+    \protected@xdef\stoch@tasktmp{\ifcsname stoch@opt@stochTask\endcsname\csname stoch@opt@stochTask\endcsname,\fi#1}\endgroup
+  \global\expandafter\let\csname stoch@task@#2\endcsname\stoch@tasktmp
+  \stoch@dotext{task}{Task}{#1}{#2}}
+\newcommand\stochSolution[2][]{%
+  \@ifundefined{stoch@task@#2}{\PackageError{tikz-stochastics}{Aufgabe '#2' unbekannt}{}}{%
+    \edef\stoch@tmpc{\noexpand\stoch@dotext{solution}{Solution}%
+      {\unexpanded\expandafter\expandafter\expandafter{\csname stoch@task@#2\endcsname},\unexpanded{#1}}{#2}}\stoch@tmpc}}
+% Breite der Luecke: \stochset{blank width=4em}
+\def\stoch@blankwidth{3em}
+\pgfqkeys{/stoch}{blank width/.store in=\stoch@blankwidth}
+\newcommand\stochBlank[2][]{\stochTextGap[\stoch@blankwidth]{\stochValue[#1]{#2}}}
+\endinput

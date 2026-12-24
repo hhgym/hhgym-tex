@@ -512,6 +512,20 @@ function L.draw_plot(vars, m, o)
   local opt = { "stoch axis", "xmin=" .. G.num(tx(xmin)), "xmax=" .. G.num(tx(xmax)), "ymin=0", "ymax=" .. G.num(ymax) }
   local rest = K.parse(m.rest).map
   if ticks and not rest.xtick then
+    -- schmale Bilder: ganze Zahlen ausduennen, damit sich die Beschriftung nicht ueberdeckt
+    local wide = type(rest.width) == "string" and tonumber(rest.width:match("^%s*([%d.]+)%s*cm%s*$"))
+    local whole, digits = true, 1
+    for _, x in ipairs(ticks) do whole = whole and x == floor(x) digits = max(digits, #fmt(x)) end
+    if wide and whole and #ticks > 2 then
+      local per = max(0.5, wide - 1.7) / (tx(xmax) - tx(xmin))
+      local s = 1
+      for _, k in ipairs{ 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000 } do s = k if k * per >= 0.17 * digits + 0.08 then break end end
+      if ticks[2] - ticks[1] < s then
+        local Y = {}
+        for x = math.ceil(ticks[1] / s) * s, ticks[#ticks], s do Y[#Y + 1] = floor(x) end
+        if #Y > 1 then ticks = Y end
+      end
+    end
     local X, T = {}, {}
     for _, x in ipairs(ticks) do
       X[#X + 1] = G.num(x)
@@ -800,6 +814,9 @@ local function mentions(q)
   local opts = K.parse(q.opts or "").map
   for k in pairs(own) do if opts[k] then return type(opts.variable) == "string" and strip(opts.variable) or "X" end end
   for k in pairs(experiment) do if opts[k] then return nil end end
+  for _, it in ipairs(K.parse(q.opts or "").order) do if it.v and P.split(it.k) then return nil end end
+  -- ein Ereignis einer Zufallsgroesse enthaelt immer einen Vergleich, P(S|G) meint also das Modell
+  if e:find("^%s*P") and not e:find("[=<>]") and not e:find("\\[lgn]e") and not e:find("\\in%f[%A]") then return nil end
   local hit
   for _, v in ipairs(q.vars or {}) do
     if e:find("%f[%w_\\]" .. v.name:gsub("%p", "%%%0") .. "%f[^%w_]") and (not hit or #v.name > #hit) then hit = v.name end

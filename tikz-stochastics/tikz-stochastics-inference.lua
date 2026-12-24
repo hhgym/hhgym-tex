@@ -467,8 +467,8 @@ function F.samplesize(q)
       if not form then return fmt(r.n, 0), r.n end
       local z = N(r.z, m, 2)
       local l = N(r.length, m, 8)
-      if t.sigma then return "n \\ge \\left(\\frac{2\\cdot " .. z .. "\\cdot " .. N(r.s, m) .. "}{" .. l .. "}\\right)^2\\approx " .. N(r.exact, m, 2) .. words(m.de and ", also " or ", hence ") .. "n=" .. fmt(r.n, 0) end
-      return "n \\ge \\left(\\frac{2\\cdot " .. z .. "}{" .. l .. "}\\right)^2\\cdot " .. N(r.p, m, 6) .. "\\cdot " .. N(1 - r.p, m, 6) .. "\\approx " .. N(r.exact, m, 2) .. words(m.de and ", also " or ", hence ") .. "n=" .. fmt(r.n, 0)
+      if t.sigma then return "n \\ge \\left(\\frac{2\\cdot " .. z .. "\\cdot " .. N(r.s, m) .. "}{" .. l .. "}\\right)^2\\approx " .. N(r.exact, m, 2) .. words(m.de and ", also " or ", hence ") .. "n=" .. N(r.n, m) end
+      return "n \\ge \\left(\\frac{2\\cdot " .. z .. "}{" .. l .. "}\\right)^2\\cdot " .. N(r.p, m, 6) .. "\\cdot " .. N(1 - r.p, m, 6) .. "\\approx " .. N(r.exact, m, 2) .. words(m.de and ", also " or ", hence ") .. "n=" .. N(r.n, m)
     end
     t = gather(q, t, m)
     local o = { side = t.side, alpha = value(t.alpha, "alpha") or 0.05, beta = value(t.beta, "beta") }
@@ -480,7 +480,7 @@ function F.samplesize(q)
       local T = r.test
       return "n=" .. fmt(r.n, 0) .. "\\colon\\ K=" .. regiontex(T, m) .. ",\\quad \\alpha\\approx " .. (P1(T.alpha, m)) .. ",\\quad \\beta\\approx " .. (P1(T.beta, m))
     end
-    return "n \\ge \\left(\\frac{(" .. N(r.za, m, 3) .. "+" .. N(r.zb, m, 3) .. ")\\cdot " .. N(o.sigma, m) .. "}{" .. ptext(I.value(o.mu1), m) .. "-" .. U.neg(ptext(I.value(o.mu0), m)) .. "}\\right)^2\\approx " .. N(r.exact, m, 2) .. words(m.de and ", also " or ", hence ") .. "n=" .. fmt(r.n, 0)
+    return "n \\ge \\left(\\frac{(" .. N(r.za, m, 3) .. "+" .. N(r.zb, m, 3) .. ")\\cdot " .. N(o.sigma, m) .. "}{" .. ptext(I.value(o.mu1), m) .. "-" .. U.neg(ptext(I.value(o.mu0), m)) .. "}\\right)^2\\approx " .. N(r.exact, m, 2) .. words(m.de and ", also " or ", hence ") .. "n=" .. N(r.n, m)
   end)
   if not ok then report(s) return "\\text{??}" end
   return s

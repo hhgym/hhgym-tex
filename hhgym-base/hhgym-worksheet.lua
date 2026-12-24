@@ -6,11 +6,13 @@
 --        quelle(seed) liefert eine Funktion fuer Zufallszahlen in [0,1)
 --   B = W.new{ stem="wave", tasks=.., warn=.., color="wavesolutioncolor", blank="\\wvblank", .. }
 --   B.task(q, out), B.solution(q, out), B.sheet(q, out)   schreiben LaTeX-Text nach out:emit
+--        before=".."  LaTeX-Code vor jeder Loesung, style=".." am Anfang ihres Absatzes
 --        special={typ=true}: Typen, die nur mit type bzw. types drankommen
 --        q = {opts=, args={name}, lang=, solutions=}
 -- Eine Aufgabe tasks.<name>(r, en, m, q) gibt zurueck: Text, Bild (LaTeX) oder nil, Liste der
 -- Ergebnisse. Ergebnis: W.eq("Groesse=Formel", Wert) oder {label=.., text=..} fuer Worte.
--- r.case ist die Option case. Liste.picture = true: die Loesung zeigt auch das Bild.
+-- Jedes Ergebnis darf part="a)" (Aufgabenteil) und full=".." (fertiger LaTeX-Text der Loesung)
+-- haben. r.case ist die Option case. Liste.picture = true: die Loesung zeigt auch das Bild.
 local W = {}
 local K = require("hhgym-base")
 local D = require("hhgym-draw")
@@ -91,9 +93,10 @@ function W.new(o)
       local L = {}
       for i, e in ipairs(sol) do
         local width = e.width and "[" .. e.width .. "]" or ""
-        if e.text then L[i] = "\\mbox{" .. e.label .. ":\\enspace}" .. o.blank .. width .. "{" .. e.text .. "}"
-        elseif e.long then L[i] = "\\mbox{$" .. e.sym .. "=$\\,}" .. o.blank .. width .. "{$" .. e.value .. "$}"
-        else L[i] = "\\mbox{$" .. e.sym .. "=$\\," .. o.blank .. width .. "{$" .. e.value .. "$}}" end
+        if e.part and e.text and not e.label then L[i] = "\\mbox{" .. e.part .. "\\enspace}" .. o.blank .. width .. "{" .. e.text .. "}"
+        elseif e.text then L[i] = "\\mbox{" .. (e.part and e.part .. "~" or "") .. e.label .. ":\\enspace}" .. o.blank .. width .. "{" .. e.text .. "}"
+        elseif e.long then L[i] = "\\mbox{" .. (e.part and e.part .. "~" or "") .. "$" .. e.sym .. "=$\\,}" .. o.blank .. width .. "{$" .. e.value .. "$}"
+        else L[i] = "\\mbox{" .. (e.part and e.part .. "~" or "") .. "$" .. e.sym .. "=$\\," .. o.blank .. width .. "{$" .. e.value .. "$}}" end
       end
       out:emit("\\par\\smallskip{\\raggedright\\noindent " .. table.concat(L, "\\quad ") .. "\\par}")
     end
@@ -106,9 +109,9 @@ function W.new(o)
     local text, pic, sol = B.make(m, en, q)
     if not text then return end
     for i, e in ipairs(sol) do
-      L[i] = e.text and (e.label .. ": " .. e.text) or "$" .. e.sym .. "=" .. (e.formula and e.formula .. "=" or "") .. e.value .. "$"
+      L[i] = (e.part and e.part .. "~" or "") .. (e.full or e.text and (e.label and e.label .. ": " or "") .. e.text or "$" .. e.sym .. "=" .. (e.formula and e.formula .. "=" or "") .. e.value .. "$")
     end
-    out:emit("\\par{\\noindent\\color{" .. o.color .. "}" .. (en and "Solution" or "Lösung") ..
+    out:emit("\\par" .. (o.before or "") .. "{\\noindent" .. (o.style or "") .. "\\color{" .. o.color .. "}" .. (en and "Solution" or "Lösung") ..
       (m.number and " " .. tostring(m.number) or "") .. ": " .. table.concat(L, o.separator or ", "))
     if #sol == 0 and q.solutions then out:emit(en and "see the picture." or "siehe Bild.") end
     if pic and not q.solutions and (#sol == 0 or sol.picture) then

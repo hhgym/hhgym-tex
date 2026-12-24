@@ -21,7 +21,7 @@ local list, strip = P.list, K.stripbraces
 -- 1. Eingabe
 ------------------------------------------------------------------------
 local known = D.set(P.keys .. ";model;format;digits;notation;complement;reduce;labels;colors;name;"
-  .. "reversed;order;grow;level distance;sibling distance;edges;show;highlight;probabilities;label pos;"
+  .. "reversed;order;reveal;grow;level distance;sibling distance;edges;show;highlight;probabilities;label pos;"
   .. "stage index;frequencies;prune;lattice;nodes;root;gaps;seed;"
   .. "cell width;cell height;head width;transpose;sums;sum label;size;areas;"
   .. "bayes;symbols;terms;equation;parts;prefix")
@@ -231,6 +231,26 @@ end
 local function hue(i) return "stoch" .. ((i - 1) % 6 + 1) end
 
 M.gapper, M.hue = gapper, hue
+
+-- Schritte: reveal=2 zeichnet alles nach Schritt 2 unsichtbar (die Groesse bleibt),
+-- reveal=beamer legt Schritt k auf Folie k. step(k, f) fuehrt f mit den Ausgaben von Schritt k aus.
+local function stepper(m, o)
+  local v = m.reveal
+  if v == nil or v == true or v == "all" or v == "false" then return function(_, f) f() end end
+  local first = type(v) == "string" and v:match("^%s*beamer%s*%+?%s*(%d*)%s*$")
+  if first then
+    first = tonumber(first) or 0
+    return function(k, f)
+      if k + first <= 1 then return f() end
+      o:emit("\\uncover<" .. k + first .. "->{") f() o:emit("}")
+    end
+  end
+  local n = R.num(v, 1)
+  return function(k, f)
+    if k <= n + 1e-6 then return f() end
+    o:emit("\\begin{stochinvisible}") f() o:emit("\\end{stochinvisible}")
+  end
+end
 
 local function ordering(model, m, only)
   local o = model:order(list(m.order), only)
@@ -451,7 +471,8 @@ local function drawtree(model, m, o)
   local rl = m.root
   if rl == nil and freq then rl = amount(root.n, m) end
   rl = rl and rl ~= "false" and rl ~= true and rl or ""
-  for _, n in ipairs(nodes) do
+  local step = stepper(m, o)
+  for _, n in ipairs(nodes) do step(n.depth or 0, function()
     local p = dir.at(x[n.depth], (n.c - 1) * sd)
     if not n.parent then o:node((rl == "" and "stoch root" or freq and "stoch frequency" or "stoch node") .. ", name=" .. n.id, p, rl)
     else
@@ -462,15 +483,17 @@ local function drawtree(model, m, o)
       if model.success then style = style .. (n.label == model.success and ", stoch success" or ", stoch failure") end
       o:node(style .. ", name=" .. n.id, p, t)
     end
-  end
+  end) end
+  local deepest = 0
+  for _, n in ipairs(leaves) do deepest = max(deepest, n.depth) end
   -- Hervorhebung unter den Aesten
   if #E > 0 then
     o:emit("\\begin{pgfonlayer}{background}")
     for i, e in ipairs(E) do
       for _, n in ipairs(nodes) do
-        if n.parent and model:covers(e, n) then
+        if n.parent and model:covers(e, n) then step(n.depth, function()
           edge(o, m, dir, n.parent.id, n.id, "stoch highlight, draw=" .. hue(i) .. ", line width=" .. fmt(max(2, 6 - 2 * (i - 1))) .. "pt")
-        end
+        end) end
       end
     end
     o:emit("\\end{pgfonlayer}")
@@ -478,22 +501,21 @@ local function drawtree(model, m, o)
   local labelled = K.bool(m.probabilities, true)
   local pos = fmt(R.num(m["label pos"], 0.6))
   for _, n in ipairs(nodes) do
-    if n.parent then
+    if n.parent then step(n.depth, function()
       local t = n.slot()
       edge(o, m, dir, n.parent.id, n.id, "stoch edge", labelled and t ~= "" and { pos = pos, text = "$" .. t .. "$" } or nil)
-    end
+    end) end
   end
   -- Spalten hinter den Pfadenden; jede beginnt hinter der breitesten Zelle davor
   local minus = (dir.a1 == 180 or dir.a1 == -90) and "-" or ""
   local column = 0
-  local deepest = 0
-  for _, n in ipairs(leaves) do deepest = max(deepest, n.depth) end
   for _, w in ipairs(list(m.show)) do
     local f = shows[w]
     if not f then warn("show=" .. w .. " unbekannt (paths, probabilities, products, equations, frequencies, count)")
     elseif w == "count" and not model.success then warn("show=count gibt es nur mit bernoulli")
     else
       column = column + 1
+      step(deepest + column, function()
       o:emit("\\begin{scope}[local bounding box=" .. o.name .. "-column" .. column .. "]")
       for _, n in ipairs(leaves) do
         local at
@@ -510,6 +532,7 @@ local function drawtree(model, m, o)
         o:emit("\\node[stoch leaf, anchor=" .. dir.into .. "] at " .. at .. " {$" .. f(model, n, m) .. "$};")
       end
       o:emit("\\end{scope}")
+      end)
     end
   end
 end
@@ -517,6 +540,34 @@ end
 ------------------------------------------------------------------------
 -- 4. Tafel
 ------------------------------------------------------------------------
+-- Schritt, in dem ein Feld erscheint: Angaben zuerst, dann jeweils ein Feld, das sich in seiner
+-- Zeile oder Spalte aus den anderen ergibt, zuletzt der Rest der Reihe nach
+local function fillorder(nr, nc, given)
+  local S, k, open = {}, 1, 0
+  for i = 1, nr do S[i] = {} for j = 1, nc do
+    if given(i, j) then S[i][j] = 1 else open = open + 1 end
+  end end
+  if open == nr * nc then      -- ohne Angaben: erst das Innere, dann die Summen
+    for i = 1, nr do for j = 1, nc do S[i][j] = (i < nr and j < nc) and 1 or (j == nc and i < nr) and 2 or i < nr and 1 or j < nc and 3 or 4 end end
+    return S
+  end
+  local function alone(i, j)
+    local a, b = true, true
+    for q = 1, nc do if q ~= j and not S[i][q] then a = false end end
+    for q = 1, nr do if q ~= i and not S[q][j] then b = false end end
+    return a or b
+  end
+  while open > 0 do
+    local x, y
+    for i = 1, nr do for j = 1, nc do if not x and not S[i][j] and alone(i, j) then x, y = i, j end end end
+    if not x then for i = 1, nr do for j = 1, nc do if not x and not S[i][j] then x, y = i, j end end end end
+    k = k + 1
+    S[x][y] = k
+    open = open - 1
+  end
+  return S
+end
+
 -- Zeilen- und Spaltenmerkmal: Raster mit Knoten cell[i][j], rows[i], cols[j]
 local function grid(model, m)
   local o = ordering(model, m, m.order ~= nil)
@@ -590,6 +641,16 @@ local function drawtable(model, m, o)
     end
     return L
   end
+  local step = stepper(m, o)
+  local when
+  if m.reveal then
+    when = fillorder(nr + (sums and 1 or 0), nc + (sums and 1 or 0), function(i, j)
+      if model.kind ~= "cells" then return false end
+      if i > nr and j > nc then return true end
+      if i <= nr and j <= nc then return isgiven(model, G.cell[i][j], true) end
+      return isgiven(model, i <= nr and G.rows[i] or G.cols[j])
+    end)
+  end
   local T = {}
   for i = 1, nr + (sums and 1 or 0) do
     T[i] = {}
@@ -636,8 +697,10 @@ local function drawtable(model, m, o)
     for j, L in ipairs(r) do
       local t = {}
       for k, f in ipairs(L) do local s = f() t[k] = s == "" and "" or "$" .. s .. "$" end
-      o:node("stoch cell" .. ((i > nr or j > nc) and ", stoch sum" or "") .. ", name=" .. o.name .. "-" .. (i > nr and "s" or i) .. "-" .. (j > nc and "s" or j),
-        { hw + (j - 0.5) * cw, -hh - (i - 0.5) * ch }, table.concat(t, "\\\\"))
+      step(when and when[i][j] or 0, function()
+        o:node("stoch cell" .. ((i > nr or j > nc) and ", stoch sum" or "") .. ", name=" .. o.name .. "-" .. (i > nr and "s" or i) .. "-" .. (j > nc and "s" or j),
+          { hw + (j - 0.5) * cw, -hh - (i - 0.5) * ch }, table.concat(t, "\\\\"))
+      end)
     end
   end
   for j = 2, #heads do
