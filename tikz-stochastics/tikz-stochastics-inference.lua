@@ -523,12 +523,15 @@ local function plotter(m)
 end
 local function color(m, i) return m.fills[i] or hue(i) end
 local function percent(m) return m.format == "percent" end
-F.tools = { axis = axis, ticks = ticks, plotter = plotter, color = color, percent = percent, level = level, ptext = ptext, value = value }
+F.tools = { axis = axis, ticks = ticks, plotter = plotter, color = color, percent = percent, level = level, ptext = ptext, value = value, joined = joined, decision = decision, words = words }
 
-function F.draw_test(q, t, m, o)
-  local T = maketest(gather(q, t, m))
+function F.draw_test(q, t, m, o) F.testplot(maketest(gather(q, t, m)), m, o) end
+-- Verteilung der Pruefgroesse mit Ablehnungsbereich; T.symbol und T.legend fuer andere Tests (Bibliothek compare)
+function F.testplot(T, m, o)
   local d, e = T.null, T.alt
   local disc = d.discrete
+  local step = 1                         -- Abstand der Werte, bei Rangsummen auch 1/2
+  if d.points then for i = 2, #d.points do step = min(step, d.points[i] - d.points[i - 1]) end end
   -- gezeigter Bereich
   local a, b = d:range()
   if e then local u, v = e:range() a, b = min(a, u), max(b, v) end
@@ -543,29 +546,29 @@ function F.draw_test(q, t, m, o)
     if bool(m.decision, true) then
       for _ = 1, 3 do
         local w = b - a
-        if T.lo and T.lo - a < 0.2 * w and T.kind ~= "chi" then a = T.lo - 0.24 * w end
+        if T.lo and T.lo - a < 0.2 * w and T.kind ~= "chi" and d.lo ~= 0 then a = T.lo - 0.24 * w end
         if T.hi and b - T.hi < 0.2 * w then b = T.hi + 0.24 * w end
       end
     end
     if disc then a, b = floor(a), ceil(b) end
   end
-  if T.kind == "chi" then a = 0 end
+  if T.kind == "chi" or d.lo == 0 and not disc then a = 0 end
   local xmin, xmax = disc and a - 0.75 or a, disc and b + 0.75 or b
   local A, add = plotter(m)
   local c0, c1 = color(m, 1), color(m, 2)
   local top = 0
-  local s = T.kind == "chi" and "" or sym(T)
-  local n0 = T.kind == "chi" and "$\\chi^2_{" .. fmt(T.df, 0) .. "}$" or T.kind == "student" and "$t_{" .. N(T.df, m) .. "}$" or "$H_0\\colon " .. s .. "=" .. ptext(T.v0, m) .. "$"
+  local s = (T.kind == "chi" or T.legend) and "" or sym(T)
+  local n0 = T.legend or T.kind == "chi" and "$\\chi^2_{" .. fmt(T.df, 0) .. "}$" or T.kind == "student" and "$t_{" .. N(T.df, m) .. "}$" or "$H_0\\colon " .. s .. "=" .. ptext(T.v0, m) .. "$"
   local n1 = e and "$H_1\\colon " .. s .. "=" .. ptext(T.v1, m) .. "$"
   local va, ca = P1(T.alpha, m)
   local na = "$\\alpha" .. rel(ca) .. va .. "$"
   local vb, cb if e then vb, cb = P1(T.beta, m) end
   local nb = e and "$\\beta" .. rel(cb) .. vb .. "$"
   if disc then
-    local bw = value(m["bar width"], "bar width") or 1
+    local bw = value(m["bar width"], "bar width") or step
     local function split2(f)
       local R, S = {}, {}
-      for k = max(0, a), min(T.n, b) do
+      for _, k in ipairs(U.support(f, max(f.lo, a), min(f.hi, b))) do
         local y = f:f(k)
         top = max(top, y)
         if T.rejects(k) then R[#R + 1] = { k, y } else S[#S + 1] = { k, y } end
@@ -598,7 +601,7 @@ function F.draw_test(q, t, m, o)
     for _, C in ipairs { C0, C1 or {} } do for _, p in ipairs(C) do H[#H + 1] = p[2] end end
     table.sort(H)
     top = H[#H]
-    if T.kind == "chi" and T.df < 3 then top = min(top, 2 * H[floor(#H * 0.9)]) end
+    if (T.kind == "chi" or d.lo == 0) and (T.df or 3) < 3 then top = min(top, 2 * H[floor(#H * 0.9)]) end
     local function area(st, c, f, u, v, text)
       u, v = max(u, xmin), min(v, xmax)
       if v <= u then return end
@@ -616,7 +619,7 @@ function F.draw_test(q, t, m, o)
   end
   if top <= 0 then top = 1 end
   -- kritische Werte und Entscheidung
-  local h = disc and 0.5 or 0
+  local h = disc and step / 2 or 0
   local cuts = {}
   if T.lo then cuts[1] = T.lo + h end
   if T.hi then cuts[#cuts + 1] = T.hi - h end
@@ -643,8 +646,8 @@ function F.draw_test(q, t, m, o)
     ticks(opt, m, "x", a, b, b - a)
   else ticks(opt, m, "x", xmin, xmax, 8) end
   ticks(opt, m, "y", 0, top, 5, percent(m) and disc)
-  local xl = disc and "k" or T.kind == "normal" and "\\bar x" or T.kind == "student" and "t" or "\\chi^2"
-  opt[#opt + 1] = "xlabel={$" .. xl .. "$}, ylabel={$" .. (disc and "P(X=k)" or T.kind == "normal" and "f(\\bar x)" or "f(" .. xl .. ")") .. "$}"
+  local xl = T.symbol or disc and "k" or T.kind == "normal" and "\\bar x" or T.kind == "student" and "t" or "\\chi^2"
+  opt[#opt + 1] = "xlabel={$" .. xl .. "$}, ylabel={$" .. (disc and (T.symbol and "P(" .. (T.variable or T.symbol:upper()) .. "=" .. T.symbol .. ")" or "P(X=k)") or T.kind == "normal" and "f(\\bar x)" or "f(" .. xl .. ")") .. "$}"
   axis(o, opt, A, m)
 end
 

@@ -15,7 +15,7 @@ computed with exact fractions, contradictions are reported in the log file. Sing
 complete calculations can be used in the text.}
 
 \de{Die Bibliothek \texttt{distributions} (Abschnitt~\ref{sec:distributions}) ergänzt Zufallsgrößen:
-Säulendiagramme, Histogramme und Dichten von 26 Verteilungen mit ihren Formeln,
+Säulendiagramme, Histogramme und Dichten von 30 Verteilungen mit ihren Formeln,
 Erwartungswert, Schiefe, Wölbung, erzeugende und charakteristische Funktion, die Näherung durch die Normalverteilung und Tabellen wie in der Formelsammlung.
 Die Bibliothek \texttt{inference} (Abschnitt~\ref{sec:inference}) rechnet und zeichnet Hypothesentests mit
 beiden Fehlerarten, Prognose- und Konfidenzintervalle, $t$- und $\chi^2$-Test.
@@ -25,11 +25,13 @@ Die Bibliothek \texttt{simulation} (Abschnitt~\ref{sec:simulation}) führt Zufal
 großen Zahlen bis zum Ziegenproblem.
 Die Bibliothek \texttt{data} wertet Daten aus, auch aus CSV-Dateien (Abschnitt~\ref{sec:data}), und \texttt{processes} behandelt Markow-Ketten (Abschnitt~\ref{sec:processes}).
 Mit \texttt{joint} untersucht man zwei Zufallsgrößen gemeinsam (Abschnitt~\ref{sec:joint}), mit \texttt{bayes} ändert man
-Vermutungen nach jeder Beobachtung (Abschnitt~\ref{sec:bayes}). Für den Unterricht gibt es \texttt{worksheet} mit Zufallsaufgaben und Lösungen (Abschnitt~\ref{sec:worksheet}) und \texttt{animation} für Bildfolgen (Abschnitt~\ref{sec:animation}). Das Paket ist eine
+Vermutungen nach jeder Beobachtung (Abschnitt~\ref{sec:bayes}). Die Bibliothek \texttt{fit} passt Verteilungen an Daten an
+(Abschnitt~\ref{sec:fit}), \texttt{compare} vergleicht Stichproben mit $t$-, $F$- und Rangtests (Abschnitt~\ref{sec:compare}), und
+\texttt{time} behandelt Poisson-Prozess, Warteschlangen und Brownsche Bewegung (Abschnitt~\ref{sec:time}). Für den Unterricht gibt es \texttt{worksheet} mit Zufallsaufgaben und Lösungen (Abschnitt~\ref{sec:worksheet}) und \texttt{animation} für Bildfolgen (Abschnitt~\ref{sec:animation}). Das Paket ist eine
 Neuentwicklung; Abschnitt~\ref{sec:models} nennt verwandte Pakete. Es wurde mit Hilfe von
 Claude (KI-Assistent von Anthropic) entwickelt. Lizenz: LPPL 1.3c oder später.}
 \en{The library \texttt{distributions} (section~\ref{sec:distributions}) adds random variables: column
-charts, histograms and densities of 26 distributions with their formulas, expected value, skewness, kurtosis,
+charts, histograms and densities of 30 distributions with their formulas, expected value, skewness, kurtosis,
 generating and characteristic function, the normal
 approximation and tables as in a formula booklet. The library
 \texttt{inference} (section~\ref{sec:inference}) computes and draws hypothesis tests with both types of errors,
@@ -40,7 +42,9 @@ The library \texttt{simulation}
 (section~\ref{sec:simulation}) carries out random experiments, from the law of large numbers to the Monty Hall
 problem. The library \texttt{data} evaluates data, also from CSV files (section~\ref{sec:data}), and \texttt{processes} covers Markov chains (section~\ref{sec:processes}).
 The library \texttt{joint} treats two random variables together (section~\ref{sec:joint}), and \texttt{bayes} updates
-hypotheses after every observation (section~\ref{sec:bayes}). For teaching, there are \texttt{worksheet} with random exercises and solutions (section~\ref{sec:worksheet}) and \texttt{animation} for sequences of pictures (section~\ref{sec:animation}). The package is a new development;
+hypotheses after every observation (section~\ref{sec:bayes}). The library \texttt{fit} fits distributions to data
+(section~\ref{sec:fit}), \texttt{compare} compares samples with $t$, $F$ and rank tests (section~\ref{sec:compare}), and
+\texttt{time} covers the Poisson process, queues and Brownian motion (section~\ref{sec:time}). For teaching, there are \texttt{worksheet} with random exercises and solutions (section~\ref{sec:worksheet}) and \texttt{animation} for sequences of pictures (section~\ref{sec:animation}). The package is a new development;
 section~\ref{sec:models} lists related packages. It was developed with the help of Claude (AI
 assistant by Anthropic). License: LPPL 1.3c or later.}
 
@@ -543,6 +547,7 @@ $\stochIndependence[outcomes={1,...,6}, draws=2]{1:6}{sum=7}$
 \input{tikz-stochastics-doc-data}
 \input{tikz-stochastics-doc-processes}
 \input{tikz-stochastics-doc-joint}
+\input{tikz-stochastics-doc-fit}
 \input{tikz-stochastics-doc-worksheet}
 %======================================================================
 \section{\de{Gemeinsame Optionen}\en{Common options}}
@@ -740,6 +745,45 @@ two hypotheses, the new ratio is the old ratio times the Bayes factor. A beta di
 beta distribution with $a+k$ and $b+n-k$ after $k$ successes in $n$ trials. For a gamma distribution of the mean
 $\lambda$, the sum of the counts is added to the shape and the number of observations to the rate. For the normal
 distribution, the reciprocals of the variances are added.}
+
+\de{Beim Anpassen einer Verteilung wählt \texttt{fit} die Parameter so, dass die beobachteten Werte möglichst wahrscheinlich
+sind: Die Log-Likelihood $\ell=\sum\ln f(x_i)$ wird maximal. Bei der Normalverteilung ergibt das $\hat\mu=\overline{x}$ und
+$\hat\sigma^2=\frac1n\sum(x_i-\overline{x})^2$, bei der Poisson-Verteilung $\hat\lambda=\overline{x}$. Verteilungen mit $k$ Parametern
+vergleicht man mit $\mathrm{AIC}=2k-2\ell$; der kleinste Wert ist der beste. Der $\chi^2$-Test hat bei $m$ Klassen $m-1-k$
+Freiheitsgrade. $D$ ist der größte Abstand zwischen der Summenkurve der Daten und der Verteilungsfunktion. Sein p-Wert gilt
+genau nur, wenn die Parameter nicht aus denselben Daten geschätzt wurden; sonst ist er zu groß.}
+\en{When a distribution is fitted, \texttt{fit} chooses the parameters that make the observed values as likely as possible: the
+log-likelihood $\ell=\sum\ln f(x_i)$ is maximized. For the normal distribution, this gives $\hat\mu=\overline{x}$ and
+$\hat\sigma^2=\frac1n\sum(x_i-\overline{x})^2$, for the Poisson distribution $\hat\lambda=\overline{x}$. Distributions with $k$ parameters
+are compared by $\mathrm{AIC}=2k-2\ell$; the smallest value is the best. With $m$ classes, the $\chi^2$ test has $m-1-k$ degrees
+of freedom. $D$ is the largest distance between the cumulative curve of the data and the distribution function. Its p-value
+is exact only if the parameters were not estimated from the same data; otherwise it is too large.}
+
+\de{Der $t$-Test vergleicht den Unterschied der Mittelwerte mit seinem Standardfehler. Der Welch-Test setzt keine gleichen
+Varianzen voraus und ist deshalb die Vorgabe. Die Varianzanalyse zerlegt die gesamte Streuung in die Streuung zwischen den
+Gruppen und innerhalb der Gruppen, $SS=SS_z+SS_i$, und vergleicht die mittleren Quadrate $F=\frac{SS_z/(g-1)}{SS_i/(n-g)}$ bei $g$
+Gruppen. Die Rangtests ersetzen die Werte durch ihre Plätze in der geordneten Liste und kommen ohne Normalverteilung aus.
+Unter $H_0$ ist jede Verteilung der Ränge auf die Gruppen gleich wahrscheinlich; bei kleinen Stichproben zählt das Paket alle ab.}
+\en{The $t$ test compares the difference of the means with its standard error. Welch's test does not assume equal variances
+and is therefore the default. The analysis of variance splits the total variation into the variation between and within the
+groups, $SS=SS_b+SS_w$, and compares the mean squares $F=\frac{SS_b/(g-1)}{SS_w/(n-g)}$ for $g$ groups. Rank tests replace the
+values by their positions in the ordered list and need no normal distribution. Under $H_0$, every assignment of the ranks to the
+groups is equally likely; for small samples, the package counts all of them.}
+
+\de{Beim Poisson-Prozess mit der Rate $\lambda$ ist die Zahl der Ereignisse in einem Zeitraum der Länge $t$ Poisson-verteilt mit
+dem Mittelwert $\lambda t$, und die Abstände sind exponentialverteilt mit dem Mittelwert $1/\lambda$. Bei einer Warteschlange mit $c$
+Schaltern ist $\varrho=\frac{\lambda}{c\mu}$ die Auslastung. Nur für $\varrho<1$ stellt sich eine feste Verteilung ein; bei einem
+Schalter ist $p_n=(1-\varrho)\varrho^n$. Mittlere Kundenzahl und mittlere Zeit hängen über die Formel von Little $L=\lambda W$
+zusammen. Die Brownsche Bewegung $B(t)$ ist normalverteilt mit Erwartungswert 0 und Varianz $t$. Nach dem Spiegelungsprinzip
+erreicht sie die Schranke $a>0$ bis zur Zeit $t$ mit der Wahrscheinlichkeit $2\,P(B(t)>a)$. Mit Drift ist $X(t)=x_0+\mu t+\sigma B(t)$,
+die geometrische Bewegung ist $X(t)=x_0\,e^{(\mu-\sigma^2/2)t+\sigma B(t)}$. Die gezeichneten Wege verbinden endlich viele Punkte.}
+\en{For a Poisson process with rate $\lambda$, the number of events in a period of length $t$ has a Poisson distribution with mean
+$\lambda t$, and the gaps have an exponential distribution with mean $1/\lambda$. For a queue with $c$ servers,
+$\varrho=\frac{\lambda}{c\mu}$ is the utilization. Only for $\varrho<1$ does a fixed distribution develop; for one server it is
+$p_n=(1-\varrho)\varrho^n$. The mean number of customers and the mean time are related by Little's formula $L=\lambda W$. Brownian
+motion $B(t)$ is normally distributed with expected value 0 and variance $t$. By the reflection principle, it reaches the barrier
+$a>0$ up to time $t$ with probability $2\,P(B(t)>a)$. With drift, $X(t)=x_0+\mu t+\sigma B(t)$; the geometric motion is
+$X(t)=x_0\,e^{(\mu-\sigma^2/2)t+\sigma B(t)}$. The paths drawn connect finitely many points.}
 
 \de{In mehrstufigen Experimenten zählt das Paket alle Pfade ab. Zähler und Nenner dürfen bis zu 18
 Stellen haben; darüber rechnet es mit Dezimalzahlen weiter.}

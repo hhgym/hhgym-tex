@@ -852,7 +852,7 @@ local function where(d, k, m)
   if b == -1 then return m.de and "existiert nicht" or "does not exist" end
   if not b then return "" end
   if b == inf then return m.de and "alle $t$" or "all $t$" end
-  return b == 0 and "$t\\le 0$" or d.name == "logistic" and "$|t|<" .. (amount(b, m)) .. "$" or "$t<" .. (amount(b, m)) .. "$"
+  return b == 0 and "$t\\le 0$" or (d.name == "logistic" or d.name == "laplace") and "$|t|<" .. (amount(b, m)) .. "$" or "$t<" .. (amount(b, m)) .. "$"
 end
 function L.draw_properties(vars, m, o)
   local show = list(m.show)

@@ -173,12 +173,12 @@ local function parse(name, text)
   for i, e in ipairs(V) do V[i] = all and plain(e) or trim(strip(e)) end
   return setvalues(d, V)
 end
-local function read(q)
+local function read(q, extra)            -- extra: weitere Optionen einer anderen Bibliothek
   for _, k in ipairs { "opts", "expr" } do q[k] = M.clean(q[k]) end
   local m, set, rest = {}, {}, {}
   for _, it in ipairs(K.parse(q.opts or "").order) do
     if datakeys[it.k] then set[#set + 1] = it.raw
-    elseif known[it.k] then m[it.k] = it.v == nil and true or it.v
+    elseif known[it.k] or extra and extra[it.k] then m[it.k] = it.v == nil and true or it.v
     else rest[#rest + 1] = it.raw end
   end
   m.rest = table.concat(rest, ",")
@@ -193,7 +193,7 @@ local function read(q)
   m.q = m.quartiles and trim(m.quartiles) or "rank"
   local E = {}
   if #set > 0 then E[1] = parse("", table.concat(set, ","))
-  elseif not m.five then
+  elseif not m.five and not (extra and extra.free and extra.free(m)) then
     local names = type(m.data) == "string" and list(m.data) or { q.dataset }
     for _, n in ipairs(names) do
       local hit
@@ -536,6 +536,7 @@ function X.draw_dataplot(E, m, o)
       if names then add("stoch bar, area legend, fill=" .. c1, "coordinates {(0,-1)}", outside(title(d, m, i))) end
     end
   end
+  if m.overlay then top = m.overlay(add, C[1].pos, C[#C].pos, top, total and E[1].n or 1) end
   local a, b = C[1].pos - 0.65 * gap, C[#C].pos + 0.65 * gap
   local u, v = flat and "y" or "x", flat and "x" or "y"
   local opt = { "stoch axis", u .. "min=" .. num(a), u .. "max=" .. num(b), v .. "min=0", v .. "max=" .. num(1.13 * top) }
@@ -670,6 +671,11 @@ function X.draw_histogram(E, m, o)
       end
     end
   end
+  if m.overlay then
+    local C = classes(E[1], m)
+    local w = C[1].hi - C[1].lo
+    top = m.overlay(add, a, b, top, show == "density" and 1 or show == "relative" and w or w * E[1].n)
+  end
   local pad = 0.04 * (b - a)
   local opt = { "stoch axis", "xmin=" .. num(a - pad), "xmax=" .. num(b + pad), "ymin=0", "ymax=" .. num(1.13 * top) }
   local C = classes(E[1], m)
@@ -724,6 +730,7 @@ function X.draw_cumulative(E, m, o)
       A[#A + 1] = "\\node[stoch value, " .. (#list(m.mark) * #E > 1 and "rotate=90, " or "") .. "anchor=south west] at (axis cs:" .. num(x) .. ",0) {$" .. N(x, m) .. "$};"
     end
   end
+  if m.overlay then m.overlay(add, a, b, top, total and E[1].n or 1) end
   local opt = { "stoch axis", "xmin=" .. num(a), "xmax=" .. num(b), "ymin=0", "ymax=" .. num(1.08 * top) }
   ticks(opt, m, "x", a, b, 8)
   ticks(opt, m, "y", 0, top, total and 5 or 4, percent(m) and not total)
@@ -1132,6 +1139,8 @@ function X.formula(q)
 end
 
 ------------------------------------------------------------------------
+X.tools = { read = read, nr = nr, N = N, raw = raw, word = word, outside = outside, title = title, sep = sep, sample = sample,
+  classes = classes, plain = plain, one = one, neg = neg, dotted = dotted, rel = rel }
 local free = { frequency = true, summary = true, stemleaf = true, pie = true }
 function X.run(q)
   local o = D.output("stoch")

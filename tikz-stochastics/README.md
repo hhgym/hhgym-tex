@@ -1,4 +1,4 @@
-# tikz-stochastics 0.10
+# tikz-stochastics 0.11
 
 Schulstochastik mit LaTeX und TikZ. Ein Zufallsexperiment wird einmal angegeben; daraus
 entstehen Baumdiagramm, umgekehrter Baum, Vierfeldertafel, Einheitsquadrat und Doppelbaum.
@@ -18,7 +18,7 @@ JeuxCartes, pst-poker, luastats und statistics.
   `\stochOverview{tree,table,reversed}` setzt Bilder nebeneinander.
 - `\stochValue`, `\stochFormula`, `\stochIndependence`, `\stochIfIndependent`: Werte und
   ganze Rechnungen im Text (Pfadregeln, totale Wahrscheinlichkeit, Satz von Bayes).
-- Bibliothek `distributions`: Zufallsgrößen (`\stochVariable`) aus 26 Verteilungen (von der
+- Bibliothek `distributions`: Zufallsgrößen (`\stochVariable`) aus 30 Verteilungen (von der
   Bernoulli- bis zur Bose-Einstein- und Vasicek-Verteilung, mit Formelkatalog), eigenen
   Tabellen, eigenen Dichten oder einem Experiment (Augensumme, Gewinn); `\stochPlot` zeichnet
   Säulen, Histogramm, Dichte und kumulierte Verteilung mit Bereichen, σ-Umgebungen und
@@ -60,6 +60,14 @@ JeuxCartes, pst-poker, luastats und statistics.
   bedingte Verteilungen; Verteilung von `X+Y` und anderen Ausdrücken (`function`).
 - Bibliothek `bayes`: Vermutungen mit jeder Beobachtung ändern (`\stochBelief`): Tabellen,
   Verlauf, Bayes-Faktor, Vorhersage; Dichten für p, λ und μ mit Beta-, Gamma- und Normalverteilung.
+- Bibliothek `fit`: Verteilungen an Daten anpassen (19 Verteilungen, Maximum-Likelihood oder
+  Momente): Kurve über dem Histogramm, Q-Q-Diagramm mit Band, Vergleichstabelle (AIC, D),
+  χ²- und Kolmogorow-Smirnow-Test; die Anpassung als Zufallsgröße weiterverwenden.
+- Bibliothek `compare`: Stichproben vergleichen: t-, Welch-, z-, F-Test, verbundene Werte,
+  Anteile, Korrelation, Vorzeichen-, Wilcoxon- und Mann-Whitney-Test, Varianzanalyse,
+  Kruskal-Wallis; Testbild, Mittelwerte mit Intervallen, Rechentabellen und Rechnungen im Text.
+- Bibliothek `time`: Zufallsprozesse in der Zeit: Poisson-Prozess, Warteschlangen (mehrere
+  Schalter, begrenzte Plätze), Brownsche Bewegung (mit Drift, geometrisch, Brücke, Schranke).
 - Bibliothek `worksheet`: Zufallsaufgaben aus 30 Typen (auch im Abiturstil) mit Bild und ausgeschriebener Lösung
   (`\stochTask`, `\stochSolution`), nummerierte Aufgabenblätter (`\stochSheet`), Bilder und
   Beschreibungen zuordnen (`\stochMatch`), Lücken im Text (`\stochBlank`, `\stochTextGap`).
@@ -116,6 +124,13 @@ $\stochCounting[n=49, k=6]{formula}$
 ```
 
 ```latex
+\usepackage[fit,compare,time]{tikz-stochastics}
+\stochFitPlot[data=G, fit={normal,gamma}]  \stochQQPlot[data=G, fit=normal, band=0.95]
+\stochCompareTest[data={A,B}, test=t]  \stochCompareTable[data={A,B,C}]
+\stochQueue[arrival=4, service=5, mean]  $\stochTimeFormula[rate=2]{P(N(3)=5)}$
+```
+
+```latex
 \usepackage[worksheet,animation]{tikz-stochastics}
 \stochSheet[types={urn,bayes,binomial}, seed=3, blanks]{A}
 \hhgymset{solutions=true}  \stochSolution{A-1}
@@ -125,7 +140,7 @@ $\stochCounting[n=49, k=6]{formula}$
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`; danach reicht auch
 `pdflatex` ohne `-shell-escape`. Braucht `hhgym-base`;
 die Bibliotheken `distributions`, `inference`, `simulation`, `data`,
-`processes` und `worksheet` laden pgfplots, `animation` lädt animate.
+`processes`, `joint`, `bayes`, `fit`, `compare`, `time` und `worksheet` laden pgfplots, `animation` lädt animate.
 
 Doku: `tikz-stochastics-doc-de.pdf` (deutsch) und `tikz-stochastics-doc-en.pdf` (englisch)
 mit gemeinsamem Inhalt in `tikz-stochastics-doc-body.tex`.

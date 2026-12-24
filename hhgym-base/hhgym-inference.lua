@@ -46,6 +46,11 @@ end
 ------------------------------------------------------------------------
 -- Rand des Ablehnungsbereichs mit hoechstens a in diesem Teil
 local function lower(d, a)
+  if d.points then                       -- Wertetabelle, auch mit halben Zahlen
+    local c
+    for _, x in ipairs(d.points) do if d:cdf(x) <= a * (1 + 1e-12) then c = x else break end end
+    return c
+  end
   local c = d:quantile(a)
   if d.discrete then
     if d:cdf(c) > a * (1 + 1e-12) then c = c - 1 end
@@ -54,6 +59,11 @@ local function lower(d, a)
   return c
 end
 local function upper(d, a)
+  if d.points then
+    local c
+    for i = #d.points, 1, -1 do if d:sf(d.points[i] - 1e-6) <= a * (1 + 1e-12) then c = d.points[i] else break end end
+    return c
+  end
   if not d.discrete then
     -- ueber die obere Flaeche, damit kleine a genau bleiben
     return d:quantile(1 - a)
@@ -63,7 +73,7 @@ local function upper(d, a)
   if c > d.hi then return nil end
   return floor(c)
 end
-local function upperp(d, x) return d.discrete and d:sf(x - 1) or d:sf(x) end      -- P(X >= x)
+local function upperp(d, x) return d.points and d:sf(x - 1e-6) or d.discrete and d:sf(x - 1) or d:sf(x) end      -- P(X >= x)
 local function regionp(d, lo, hi)
   return (lo and d:cdf(lo) or 0) + (hi and upperp(d, hi) or 0)
 end
@@ -115,6 +125,8 @@ local function finish(T, o)
   end
   return T
 end
+-- I.finish(T, {alpha=, critical=}): Ablehnungsbereich, Fehler und P-Wert zu T = {null=, side=, x=, kind=}
+I.finish = finish
 local function sided(o, a, b)
   local s = o.side
   if s == "both" then s = "two" end

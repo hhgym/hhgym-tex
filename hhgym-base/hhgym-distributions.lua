@@ -610,6 +610,51 @@ function make_.logistic(o)
     tails = function(x) local z = (x - mu) / s return 1 / (1 + exp(-z)), 1 / (1 + exp(z)) end,
     mean = mu, var = (pi * s) ^ 2 / 3, mode = mu }
 end
+function make_.laplace(o)
+  local mu = (o.mu or o.mean) and param(o, "mu", { "mean" }) or 0
+  local s = (o.s or o.scale) and param(o, "s", { "scale" }) or 1
+  if s <= 0 then bad("s muss positiv sein") end
+  return { lo = -inf, hi = inf, mu = mu, s = s, median0 = mu,
+    density = function(x) return exp(-abs(x - mu) / s) / (2 * s) end,
+    tails = function(x)
+      local u = exp(-abs(x - mu) / s) / 2
+      if x > mu then return 1 - u, u end
+      return u, 1 - u
+    end,
+    mean = mu, var = 2 * s * s, mode = mu }
+end
+function make_.rayleigh(o)
+  local s = (o.sigma or o.s or o.scale) and param(o, "sigma", { "s", "scale" }) or 1
+  if s <= 0 then bad("sigma muss positiv sein") end
+  return { lo = 0, hi = inf, sigma = s,
+    density = function(x) return x / (s * s) * exp(-(x / s) ^ 2 / 2) end,
+    tails = function(x) return igamma(1, (x / s) ^ 2 / 2) end,
+    mean = s * sqrt(pi / 2), var = (2 - pi / 2) * s * s, mode = s }
+end
+-- Betrag der Geschwindigkeit: sigma = sqrt(k T / m)
+function make_.maxwell(o)
+  local s = (o.sigma or o.s or o.scale) and param(o, "sigma", { "s", "scale" }) or 1
+  if s <= 0 then bad("sigma muss positiv sein") end
+  return { lo = 0, hi = inf, sigma = s,
+    density = function(x) return sqrt(2 / pi) * x * x / s ^ 3 * exp(-(x / s) ^ 2 / 2) end,
+    tails = function(x) return igamma(1.5, (x / s) ^ 2 / 2) end,
+    mean = 2 * s * sqrt(2 / pi), var = (3 - 8 / pi) * s * s, mode = sqrt(2) * s }
+end
+-- Maximum vieler Werte: P(X<=x) = exp(-exp(-(x-mu)/beta))
+function make_.gumbel(o)
+  local mu = o.mu and param(o, "mu") or 0
+  local b = (o.beta or o.s or o.scale) and param(o, "beta", { "s", "scale" }) or 1
+  if b <= 0 then bad("beta muss positiv sein") end
+  return { lo = -inf, hi = inf, mu = mu, beta = b, median0 = mu - b * log(log(2)),
+    density = function(x) local z = (x - mu) / b if z < -700 then return 0 end return exp(-z - exp(-z)) / b end,
+    tails = function(x)
+      local z = (x - mu) / b
+      if z < -700 then return 0, 1 end
+      local u, l = igamma(1, exp(-z))
+      return l, u
+    end,
+    mean = mu + b * 0.57721566490153286, var = (pi * b) ^ 2 / 6, mode = mu }
+end
 function make_.weibull(o)
   local k = param(o, "shape", { "k" })
   local l = o.rate and 1 / param(o, "rate") or (o.scale or o.lambda) and param(o, "scale", { "lambda" }) or 1

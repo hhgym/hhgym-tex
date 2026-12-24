@@ -176,6 +176,10 @@ function shape.lognormal(d)
   local w = exp(d.sigma ^ 2)
   return (w + 2) * sqrt(w - 1), w ^ 4 + 2 * w ^ 3 + 3 * w * w - 6
 end
+function shape.laplace() return 0, 3 end
+function shape.rayleigh() return 2 * sqrt(pi) * (pi - 3) / (4 - pi) ^ 1.5, -(6 * pi ^ 2 - 24 * pi + 16) / (4 - pi) ^ 2 end
+function shape.maxwell() return 2 * sqrt(2) * (16 - 5 * pi) / (3 * pi - 8) ^ 1.5, 4 * (40 * pi - 96 - 3 * pi ^ 2) / (3 * pi - 8) ^ 2 end
+function shape.gumbel() return 12 * sqrt(6) * zeta(3) / pi ^ 3, 12 / 5 end
 function shape.logistic() return 0, 6 / 5 end
 function shape.weibull(d)
   if d.shape > 5 then return nil end           -- Ausloeschung: numerisch
@@ -246,6 +250,10 @@ function entropy.normal(d) return 0.5 * log(2 * pi * d.sigma ^ 2) + 0.5 end
 function entropy.exponential(d) return 1 - log(d.lambda) end
 function entropy.triangular(d) return 0.5 + log((d.b - d.a) / 2) end
 function entropy.lognormal(d) return d.mu + 0.5 + 0.5 * log(2 * pi) + log(d.sigma) end
+function entropy.laplace(d) return 1 + log(2 * d.s) end
+function entropy.rayleigh(d) return 1 + log(d.sigma / sqrt(2)) + euler / 2 end
+function entropy.maxwell(d) return log(d.sigma * sqrt(2 * pi)) + euler - 0.5 end
+function entropy.gumbel(d) return log(d.beta) + euler + 1 end
 function entropy.logistic(d) return log(d.s) + 2 end
 function entropy.weibull(d) return euler * (1 - 1 / d.shape) + log(d.scale / d.shape) + 1 end
 function entropy.pareto(d) return log(d.min / d.shape) + 1 / d.shape + 1 end
@@ -293,6 +301,27 @@ function E.normal(d, s) return cexp(s * d.mu + s * s * (d.sigma ^ 2 / 2)) end
 function E.exponential(d, s) return d.lambda / (d.lambda - s) end
 function E.gamma(d, s) return cpow(1 - s * (d.var / d.mean), -d.mean ^ 2 / d.var) end
 E["chi squared"] = E.gamma
+function E.laplace(d, s) return cexp(s * d.mu) / (1 - s * s * d.s ^ 2) end
+-- fuer negative reelle s heben sich grosse Terme auf, dann wird numerisch integriert
+function E.rayleigh(d, s)
+  local x = d.sigma * s[1]
+  if s[2] ~= 0 or x < -3 then return nil end
+  return z(1 + x * exp(x * x / 2) * sqrt(2 * pi) * (V.phi(x)))
+end
+function E.maxwell(d, s)
+  local x = d.sigma * s[1]
+  if s[2] ~= 0 or x < -3 then return nil end
+  return z(2 * (1 + x * x) * exp(x * x / 2) * (V.phi(x)) + sqrt(2 / pi) * x)
+end
+-- Gamma(1 - beta s)
+function E.gumbel(d, s)
+  local w, f = 1 - s * d.beta, z(1)
+  while w[1] < 15 do f = f * w w = w + 1 end
+  local i = 1 / w
+  local q = i * i
+  local l = (w - 0.5) * clog(w) - w + 0.5 * log(2 * pi) + i * (1 / 12 + q * (-1 / 360 + q * (1 / 1260 + q * (-1 / 1680 + q * (1 / 1188)))))
+  return cexp(l + s * d.mu) / f
+end
 function E.logistic(d, s)
   local w = pi * d.s * s
   if size(w) < 1e-8 then return cexp(d.mu * s) end
@@ -345,6 +374,7 @@ end
 local limit = {
   exponential = function(d) return d.lambda end, gamma = function(d) return d.mean / d.var end,
   ["chi squared"] = function() return 0.5 end, logistic = function(d) return 1 / d.s end,
+  laplace = function(d) return 1 / d.s end, gumbel = function(d) return 1 / d.beta end,
   ["negative binomial"] = function(d) return -log(1 - d.p) end, logarithmic = function(d) return -log(d.p) end,
   weibull = function(d) return d.shape > 1 and inf or d.shape == 1 and 1 / d.scale or 0 end,
   ["bose einstein"] = function(d) return 1 / d.scale end,
@@ -368,7 +398,7 @@ function C.mgf(d, t)
     -- am Rand kann der Wert noch endlich sein; das wird nicht unterschieden
     return inf
   end
-  if t < 0 and d.name == "logistic" and -t >= b then return inf end
+  if t < 0 and (d.name == "logistic" or d.name == "laplace") and -t >= b then return inf end
   if G[d.name] then return G[d.name](d, z(exp(t)))[1] end
   local v = E[d.name] and E[d.name](d, z(t))
   if v then return v[1] end
@@ -619,6 +649,25 @@ S.fisher = {
   cdf = "I_{\\frac{mx}{mx+n}}\\left(\\frac{m}{2},\\frac{n}{2}\\right)", mean = "\\frac{n}{n-2}", var = "\\frac{2n^2(m+n-2)}{m(n-2)^2(n-4)}",
   cv = "\\sqrt{\\frac{2(m+n-2)}{m(n-4)}}", skewness = "\\frac{(2m+n-2)\\sqrt{8(n-4)}}{(n-6)\\sqrt{m(m+n-2)}}",
   excess = "\\frac{12\\left(m(5n-22)(m+n-2)+(n-4)(n-2)^2\\right)}{m(n-6)(n-8)(m+n-2)}", mode = "\\frac{m-2}{m}\\cdot\\frac{n}{n+2}" }
+S.laplace = {
+  point = "\\frac{1}{2s}\\,e^{-|x-\\mu|/s}", cdf = "\\frac{1}{2}+\\frac{1}{2}\\operatorname{sgn}(x-\\mu)\\left(1-e^{-|x-\\mu|/s}\\right)", mean = "\\mu", var = "2s^2",
+  cv = "\\frac{\\sqrt{2}\\,s}{\\mu}", skewness = "0", excess = "3", mode = "\\mu", median = "\\mu", entropy = "1+\\ln(2s)",
+  mgf = "\\frac{e^{\\mu t}}{1-s^2t^2}", cf = "\\frac{e^{i\\mu t}}{1+s^2t^2}" }
+S.rayleigh = {
+  point = "\\frac{x}{\\sigma^2}\\,e^{-\\frac{x^2}{2\\sigma^2}}", cdf = "1-e^{-\\frac{x^2}{2\\sigma^2}}", mean = "\\sigma\\sqrt{\\frac{\\pi}{2}}",
+  var = "\\frac{4-\\pi}{2}\\,\\sigma^2", cv = "\\sqrt{\\frac{4-\\pi}{\\pi}}", skewness = "\\frac{2\\sqrt{\\pi}\\,(\\pi-3)}{(4-\\pi)^{3/2}}",
+  excess = "-\\frac{6\\pi^2-24\\pi+16}{(4-\\pi)^2}", mode = "\\sigma", median = "\\sigma\\sqrt{2\\ln 2}", entropy = "1+\\ln\\frac{\\sigma}{\\sqrt{2}}+\\frac{\\gamma}{2}",
+  mgf = "1+\\sigma t\\,e^{\\sigma^2t^2/2}\\sqrt{2\\pi}\\,\\Phi(\\sigma t)" }
+S.maxwell = {
+  point = "\\sqrt{\\frac{2}{\\pi}}\\cdot\\frac{x^2}{\\sigma^3}\\,e^{-\\frac{x^2}{2\\sigma^2}}",
+  cdf = "2\\,\\Phi\\left(\\frac{x}{\\sigma}\\right)-1-\\sqrt{\\frac{2}{\\pi}}\\cdot\\frac{x}{\\sigma}\\,e^{-\\frac{x^2}{2\\sigma^2}}", mean = "2\\sigma\\sqrt{\\frac{2}{\\pi}}",
+  var = "\\frac{3\\pi-8}{\\pi}\\,\\sigma^2", cv = "\\sqrt{\\frac{3\\pi-8}{8}}", skewness = "\\frac{2\\sqrt{2}\\,(16-5\\pi)}{(3\\pi-8)^{3/2}}",
+  excess = "\\frac{4(40\\pi-96-3\\pi^2)}{(3\\pi-8)^2}", mode = "\\sqrt{2}\\,\\sigma", entropy = "\\ln\\left(\\sigma\\sqrt{2\\pi}\\right)+\\gamma-\\frac{1}{2}",
+  mgf = "2(1+\\sigma^2t^2)\\,e^{\\sigma^2t^2/2}\\,\\Phi(\\sigma t)+\\sqrt{\\frac{2}{\\pi}}\\,\\sigma t" }
+S.gumbel = {
+  point = "\\frac{1}{\\beta}\\,e^{-\\left(z+e^{-z}\\right)},\\ z=\\frac{x-\\mu}{\\beta}", cdf = "\\exp\\left(-e^{-(x-\\mu)/\\beta}\\right)", mean = "\\mu+\\gamma\\beta",
+  var = "\\frac{\\pi^2\\beta^2}{6}", skewness = "\\frac{12\\sqrt{6}\\,\\zeta(3)}{\\pi^3}", excess = "\\frac{12}{5}", mode = "\\mu", median = "\\mu-\\beta\\ln(\\ln 2)",
+  entropy = "\\ln\\beta+\\gamma+1", mgf = "\\Gamma(1-\\beta t)\\,e^{\\mu t}", cf = "\\Gamma(1-i\\beta t)\\,e^{i\\mu t}" }
 S.logistic = {
   point = "\\frac{e^{-(x-\\mu)/s}}{s\\left(1+e^{-(x-\\mu)/s}\\right)^2}", cdf = "\\frac{1}{1+e^{-(x-\\mu)/s}}", mean = "\\mu", var = "\\frac{\\pi^2s^2}{3}",
   cv = "\\frac{\\pi s}{\\sqrt{3}\\,\\mu}", skewness = "0", excess = "\\frac{6}{5}", mode = "\\mu", median = "\\mu", entropy = "2+\\ln s",
