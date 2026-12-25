@@ -360,7 +360,47 @@ end
 -- Aufruf von TeX aus
 --------------------------------------------------------------------------------
 E.commands = {}      -- name -> { args = Zahl oder nil, free = true (Punkte entstehen erst), run = function(F, P, O) }
-local general = D.set("labels;pos;dist;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;print;name;construct;foot;label;save code;statement;paper")
+local general = D.set("labels;pos;dist;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;print;name;construct;foot;label;save code;statement;paper;blanks")
+
+-- blanks: Luecken statt der Beschriftungen, mit solutions der Text in Rot.
+-- true (alles ausser den Punktnamen), points, all oder einzelne Namen, dazu width=12mm
+local RED = "\\textcolor{red!75!black}"
+function E.gaps(O, q)
+  local v = O.blanks
+  if v == nil or v ~= true and tostring(v) ~= "points" and tostring(v) ~= "all" and not tostring(v):find("[=,]") and not K.bool(v, true) then return nil end
+  local G = { names = {}, used = {}, width = "8mm", solved = q.solutions }
+  if v == true or v == "true" then G.texts = true return G end
+  for k, x in pairs(K.parse(K.stripbraces(tostring(v))).map) do
+    k = trim(k)
+    if k == "width" then G.width = tostring(x):match("^%s*(%d*%.?%d+%s*%a%a)%s*$") or error("blanks: width braucht eine Laenge wie 12mm", 0)
+    elseif k == "all" then G.texts, G.points = true, true
+    elseif k == "points" then G.points = true
+    elseif k == "texts" then G.texts = true
+    else G.names[k] = true end
+  end
+  if not G.texts and not G.points and not next(G.names) then G.texts = true end
+  return G
+end
+-- Luecke fuer den Text s der Groesse k
+local function gap(G, k, s, point)
+  if G.names[k] then G.used[k] = true
+  elseif not (point and G.points or not point and G.texts) then return s end
+  return G.solved and RED .. "{" .. s .. "}" or "\\underline{\\hspace{" .. G.width .. "}}"
+end
+-- fn auf den Text anwenden, der in einer geloesten Luecke steht; eine leere Luecke bleibt
+function E.within(s, fn)
+  local mark, rest = s:match("^(\1%d+\2)(.*)$")
+  mark, rest = mark or "", rest or s
+  if rest:find("^\\underline{\\hspace{[^{}]*}}$") then return s end
+  local own = rest:sub(1, #RED) == RED and rest:match("^%b{}$", #RED + 1)
+  if own then return mark .. RED .. "{" .. fn(own:sub(2, -2)) .. "}" end
+  return fn(s)
+end
+local function unusedgaps(q, O)
+  for k in pairs(O.gaps and O.gaps.names or {}) do
+    if not O.gaps.used[k] and q.opts:find("blanks") then warn("\\euclid" .. (q.name or "") .. ": blanks: Beschriftung " .. k .. " gibt es hier nicht") end
+  end
+end
 
 -- Vorgaben und eigene Optionen; unbekannte gehen als TikZ-Optionen an die Hauptlinie
 local function options(q, known)
@@ -372,6 +412,7 @@ local function options(q, known)
   return O
 end
 local function common(q, O)
+  O.gaps = nil
   q.values = K.bool(O.values, false)
   q.digits = num(O.digits, 2)
   q.unit = O.unit == nil and "cm" or O.unit == true and "" or O.unit
@@ -380,6 +421,7 @@ local function common(q, O)
   local r = O["right angle"]
   q.right = (r == nil or r == true or r == "dot") and "dot" or (r == "square" and "square") or false
   q.upto = O.step ~= nil and O.step ~= true and num(O.step) or nil
+  O.gaps = E.gaps(O, q)
 end
 
 -- Zahl fuer Beschriftungen in der Schreibweise der Sprache
@@ -415,6 +457,7 @@ local function labeller(O)
       if O.place and O.place.map[k] then O.place.map[k].used = true end
       return nil
     end
+    if O.gaps then v = gap(O.gaps, k, v, pointkey(k)) end
     return E.mark(O.place, k, v)
   end, false, m
 end
@@ -489,6 +532,7 @@ function E.run(q)
       end
     end
     c.run(f, P, O)
+    unusedgaps(q, O)
     if O.place and q.opts:find("=") then -- nur eigene Angaben melden, keine Voreinstellungen
       for k, p in pairs(O.place.map) do
         if not p.used and labelmode(O) ~= "none" and not q.defaults:find(k .. "%s*=") then
@@ -526,6 +570,7 @@ function E.run(q)
   end
   scene.tex[#scene.tex + 1] = here
   tex.sprint("\\gdef\\euclidStepCount{" .. f.steps .. "}")
+  E.maxstep = max(E.maxstep or 1, f.steps)       -- fuer \euclidSteps
   for _, l in ipairs(f.lines) do
     if not q.upto or l[1] <= q.upto then
       scene.tex[#scene.tex + 1] = l[2]
@@ -542,7 +587,9 @@ function E.text(name, q)
   local ok, s = pcall(function()
     local O = options(q, t.known)
     common(q, O)
-    return t.run(q, O)
+    local s = t.run(q, O)
+    unusedgaps(q, O)
+    return s
   end)
   if not ok then warn("\\euclid" .. q.name .. ": " .. tostring(s)) s = "\\textbf{??}" end
   tex.sprint(s)

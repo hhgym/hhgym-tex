@@ -1,0 +1,132 @@
+% hhgym-euclid, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Filme und Schritte}\en{Films and steps}}\label{sec:animation}
+\de{Die Bibliothek setzt eine Figur mehrmals und ändert dabei einen Wert. Daraus wird ein Film im PDF, eine Bildfolge zum Drucken oder
+eine Folge von Folien. Filme brauchen einen PDF-Betrachter mit JavaScript, etwa den Adobe Reader; andere zeigen das erste Bild.}
+\en{The library typesets a figure several times and changes a value. The result is a film in the PDF, a sequence of pictures for
+printing or a sequence of slides. Films need a PDF viewer with JavaScript, such as Adobe Reader; others show the first picture.}
+
+\hhgymMacroSection{euclidFilm}
+\begin{NewMacroBox}{euclidFilm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Ein fertiger Film. Mit Stern, also \cs{euclidFilm}\texttt{*}, entstehen vier Bilder nebeneinander zum Drucken. Jeder Film braucht
+die Bibliothek mit seinem Befehl.}
+\en{A ready-made film. With a star, that is \cs{euclidFilm}\texttt{*}, four pictures side by side are made for printing. Each film
+needs the library of its command.}
+\begin{hhgymTable}
+\OptHead
+\TOline{figure}{---}{\de{Optionen für den Befehl der Figur, etwa \texttt{figure=\{values\}}}\en{options for the command of the figure, such as \texttt{figure=\{values\}}}}
+\TOline{from, to}{\de{je Film}\en{per film}}{\de{Bereich des Wertes, der sich ändert}\en{range of the value that changes}}
+\TOline{frames}{\de{je Film}\en{per film}}{\de{Zahl der Bilder, mit Stern 4}\en{number of pictures, 4 with the star}}
+\TOline{\dots}{}{\de{alle Optionen von \cs{euclidAnimate}, mit Stern die von \cs{euclidFrames}}\en{all options of \cs{euclidAnimate}, with the star those of \cs{euclidFrames}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\de{Name}\en{Name} & \de{Was sich bewegt}\en{What moves} & \de{Befehl (Bibliothek)}\en{Command (library)}\\
+\midrule
+\texttt{unit circle} & \de{$P$ läuft um den Kreis, der Graph wächst}\en{$P$ runs around the circle, the graph grows} & \cs{euclidTrigGraph} (\texttt{trig})\\
+\texttt{thales} & \de{$C$ wandert auf dem Thaleskreis}\en{$C$ moves on the Thales circle} & \cs{euclidThales} (\texttt{circles})\\
+\texttt{inscribed angle} & \de{$C$ wandert, die Winkel bleiben gleich}\en{$C$ moves, the angles stay the same} & \cs{euclidInscribedAngle} (\texttt{circles})\\
+\texttt{euler line} & \de{$C$ wandert, die Euler-Gerade folgt}\en{$C$ moves, the Euler line follows} & \cs{euclidEulerLine} (\texttt{centers})\\
+\texttt{nine-point circle} & \de{$C$ wandert, der Feuerbachkreis folgt}\en{$C$ moves, the nine-point circle follows} & \cs{euclidNinePointCircle} (\texttt{centers})\\
+\texttt{shear} & \de{das Dreieck wird geschert}\en{the triangle is sheared} & \cs{euclidMapping} (\texttt{polygons})\\
+\texttt{cavalieri} & \de{die Schnittebene steigt}\en{the plane of section rises} & \cs{euclidCavalieri} (\texttt{space})\\
+\texttt{net} & \de{der Kegel wird abgewickelt}\en{the cone is unrolled} & \cs{euclidSolidNet} (\texttt{space})\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[vbox]
+\euclidFilm{unit circle}
+
+\euclidFilm{thales}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidFilm*[frames=3, figure={length=2.8}]{thales}
+
+\euclidFilm*[frames=3, separator=\ , figure={radius=1.4, values}]{inscribed angle}
+
+\euclidFilm*[columns=2, frames=2]{cavalieri}
+\end{tkzexample}
+
+\hhgymMacroSection{euclidFrames}
+\begin{NewMacroBox}{euclidFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet denselben Inhalt mehrmals nebeneinander. Darin läuft \cs{euclidTime} von \texttt{from} bis \texttt{to}, und
+\cs{euclidFrame} ist die Nummer des Bildes. Der Inhalt steht in einer Umgebung \texttt{euclidscene}. Befehle der Bibliothek
+\texttt{space} setzen eigene Bilder und brauchen \texttt{environment=none}.}
+\en{Draws the same content several times side by side. In it, \cs{euclidTime} runs from \texttt{from} to \texttt{to}, and
+\cs{euclidFrame} is the number of the picture. The content is placed in an environment \texttt{euclidscene}. Commands of the library
+\texttt{space} make pictures of their own and need \texttt{environment=none}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{euclidTime}}\en{range of \cs{euclidTime}}}
+\TOline{options}{---}{\de{Optionen von \texttt{euclidscene}, auch mit \cs{euclidTime}}\en{options of \texttt{euclidscene}, also with \cs{euclidTime}}}
+\TOline{environment}{euclidscene}{\de{\texttt{none}: Inhalt ohne Umgebung setzen}\en{\texttt{none}: typeset the content without an environment}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{separator}{\cs{quad}}{\de{Abstand zwischen den Bildern}\en{space between the pictures}}
+\TOline{labels, label}{---}{\de{Wert von \cs{euclidTime} oder eigener Text unter jedem Bild}\en{value of \cs{euclidTime} or your own text below each picture}}
+\TOline{back, cyclic}{false}{\de{hin und zurück; ohne das letzte Bild, wenn es dem ersten gleicht}\en{forth and back; without the last picture if it equals the first}}
+\TOline{frame}{\de{gemessen}\en{measured}}{\de{fester Ausschnitt, etwa \texttt{\{(0,-1)(6,4)\}}; ohne Angabe passt er für alle Bilder}\en{fixed window, such as \texttt{\{(0,-1)(6,4)\}}; without it the window fits all pictures}}
+\TOline{clip}{true}{\de{bei \texttt{frame} Überstehendes abschneiden}\en{with \texttt{frame}: cut off what sticks out}}
+\TOline{same size}{true}{\de{bei \texttt{environment=none} alle Bilder gleich groß setzen}\en{with \texttt{environment=none}: give all pictures the same size}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidFrames[from=2, to=3.6, frames=3, labels]
+  {\euclidTriangle[a=2, b=\euclidTime, c=3]{A,B,C}}
+\end{tkzexample}
+\de{Karopapier richtet sich nach der einzelnen Figur. In einem Film gibt man ihm mit \texttt{paper=\{window=\{\dots\}\}} einen festen
+Ausschnitt, siehe Abschnitt~\ref{sec:paper}.}
+\en{Squared paper follows the single figure. In a film give it a fixed window with \texttt{paper=\{window=\{\dots\}\}}, see
+section~\ref{sec:paper}.}
+
+\hhgymMacroSection{euclidAnimate}
+\begin{NewMacroBox}{euclidAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus mit dem Paket \textsf{animate} einen Film. Die Optionen sind die von \cs{euclidFrames}, dazu:}
+\en{Turns it into a film with the package \textsf{animate}. The options are those of \cs{euclidFrames}, and in addition:}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{24}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{fps}{12}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen von \textsf{animate}}\en{options of \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Befehle lassen sich in einem Film verbinden, hier das Dreieck und eine Seitenhalbierende:}
+\en{Two commands can be combined in one film, here the triangle and a median:}
+\begin{tkzexample}[vbox]
+\euclidAnimate[from=2.2, to=4.4, frames=13, back]
+  {\euclidTriangle[a=3, b=\euclidTime, c=4]{A,B,C}
+   \euclidMedian{C,A,B}}
+\end{tkzexample}
+
+\hhgymMacroSection{euclidSteps}
+\begin{NewMacroBox}{euclidSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt alle Schritte einer Figur nebeneinander. Das geht bei jedem Befehl mit der Option \texttt{step}; die Zahl der Schritte
+ergibt sich von selbst. Es gelten die Optionen von \cs{euclidFrames}.}
+\en{Shows all steps of a figure side by side. This works for every command with the option \texttt{step}; the number of steps is found
+automatically. The options of \cs{euclidFrames} apply.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{3}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{label}{---}{\de{Text unter jedem Bild, \cs{euclidFrame} ist seine Nummer}\en{text below each picture, \cs{euclidFrame} is its number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidSteps[columns=2, label=(\euclidFrame)]
+  {\euclidConstruct[a=2.4, b=3, c=3.4]{A,B,C}}
+\end{tkzexample}
+
+\hhgymMacroSection{euclidSlides}
+\begin{NewMacroBox}{euclidSlides}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt in der Klasse \textsf{beamer} auf jeder Folie einen Schritt mehr.}
+\en{In the class \textsf{beamer}, shows one more step on each slide.}
+\begin{hhgymTable}
+\OptHead
+\TOline{start}{1}{\de{Folie des ersten Schritts}\en{slide of the first step}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{verbatim}
+\begin{frame}{Thales}
+  \euclidSlides{\euclidThales[figure=proof]{A,B}}
+\end{frame}
+\end{verbatim}

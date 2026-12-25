@@ -13,6 +13,7 @@
 \newif\ifhhgym@fcyclic
 \newif\ifhhgym@fback
 \newif\ifhhgym@fclip
+\newif\ifhhgym@fsame
 \def\hhgym@ftrue{true}\def\hhgym@ffalse{false}\def\hhgym@fnone{none}
 \pgfkeys{/hhgym/film/.is family, /hhgym/film/.cd,
   frames/.code={\pgfmathtruncatemacro\hhgym@fn{#1}},
@@ -21,6 +22,7 @@
   back/.is if=hhgym@fback, back/.default=true,        % hin und zurueck
   clip/.is if=hhgym@fclip, clip/.default=true,
   frame/.store in=\hhgym@fframe,
+  same size/.is if=hhgym@fsame, same size/.default=true, % bei environment=none: gleich grosse Kaesten
   options/.code={\def\hhgym@fopts{#1}},
   environment/.store in=\hhgym@fenv,
   columns/.store in=\hhgym@fcols,
@@ -34,7 +36,7 @@
 }
 \def\hhgym@fsetup#1#2#3#4#5{% Stamm, Pakete, Umgebung, Beschriftung, Vorgaben und Optionen
   \def\hhgym@fstem{#1}\def\hhgym@fpkgs{#2}\def\hhgym@fenv{#3}\def\hhgym@fstdlabel{#4}%
-  \def\hhgym@ffrom{0}\def\hhgym@fto{1}\hhgym@fcyclicfalse\hhgym@fbackfalse\hhgym@fcliptrue
+  \def\hhgym@ffrom{0}\def\hhgym@fto{1}\hhgym@fcyclicfalse\hhgym@fbackfalse\hhgym@fcliptrue\hhgym@fsamefalse
   \def\hhgym@fframe{}\def\hhgym@fopts{}\def\hhgym@fcols{4}\def\hhgym@fsep{\quad}\def\hhgym@flabel{}%
   \def\hhgym@ffps{12}\def\hhgym@fanimate{controls,loop}%
   \pgfqkeys{/hhgym/film}{#5}%
@@ -66,7 +68,7 @@
 \def\hhgym@film#1#2{%
   \begingroup
     \hhgym@fvalue{#1}%
-    \ifx\hhgym@fenv\hhgym@fnone#2\else
+    \ifx\hhgym@fenv\hhgym@fnone\hhgym@fbox{#2}\else
       \hhgym@fhooks
       \edef\hhgym@ftmp{\noexpand\begin{\hhgym@fenv}[\unexpanded\expandafter{\hhgym@fopts}]}\hhgym@ftmp
       #2%
@@ -80,8 +82,25 @@
   \ifdim\pgf@picminy<\hhgym@fya\global\hhgym@fya\pgf@picminy\fi
   \ifdim\pgf@picmaxx>\hhgym@fxb\global\hhgym@fxb\pgf@picmaxx\fi
   \ifdim\pgf@picmaxy>\hhgym@fyb\global\hhgym@fyb\pgf@picmaxy\fi}
+\let\hhgym@fbox\@firstofone
+\def\hhgym@fsamebox#1{%
+  \setbox\z@\hbox{#1}\ht\z@\hhgym@fya\dp\z@\hhgym@fyb
+  \leavevmode\hbox to\hhgym@fxa{\box\z@\hss}}
+\def\hhgym@fprebox#1{%
+  \global\hhgym@fxa\z@\global\hhgym@fya\z@\global\hhgym@fyb\z@
+  \begingroup
+    \hhgym@fk\z@
+    \loop\ifnum\hhgym@fk<\hhgym@fn\relax
+      \setbox\z@\hbox{\hhgym@film{\the\hhgym@fk}{#1}}%
+      \ifdim\wd\z@>\hhgym@fxa\global\hhgym@fxa\wd\z@\fi
+      \ifdim\ht\z@>\hhgym@fya\global\hhgym@fya\ht\z@\fi
+      \ifdim\dp\z@>\hhgym@fyb\global\hhgym@fyb\dp\z@\fi
+      \advance\hhgym@fk\@ne
+    \repeat
+  \endgroup
+  \let\hhgym@fbox\hhgym@fsamebox}
 \def\hhgym@fprerun#1{%
-  \ifx\hhgym@fenv\hhgym@fnone\else\ifx\hhgym@fframe\@empty
+  \ifx\hhgym@fenv\hhgym@fnone\ifhhgym@fsame\hhgym@fprebox{#1}\fi\else\ifx\hhgym@fframe\@empty
     \global\hhgym@fxa=16000pt \global\hhgym@fya=16000pt \global\hhgym@fxb=-16000pt \global\hhgym@fyb=-16000pt
     \def\hhgym@frestore{}%
     \edef\hhgym@ftmp{\hhgym@fpkgs}%

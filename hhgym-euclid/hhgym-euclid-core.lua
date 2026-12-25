@@ -215,8 +215,10 @@ local function anglename(P, i)
   return "$" .. g .. "$"
 end
 local function equals(text, value) -- $c$ und 6 cm -> $c=6 cm$
-  local inner = text:match("^%$(.*)%$$")
-  return inner and "$" .. inner .. "=" .. value .. "$" or text .. " $=" .. value .. "$"
+  return E.within(text, function(s)
+    local inner = s:match("^%$(.*)%$$")
+    return inner and "$" .. inner .. "=" .. value .. "$" or s .. " $=" .. value .. "$"
+  end)
 end
 -- given={c,alpha} oder given (alles Angegebene) -> Menge
 local function pick(v, all)

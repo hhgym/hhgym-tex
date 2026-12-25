@@ -11,7 +11,8 @@ an Geraden und Parallelen und die Beweisfiguren zur Winkelsumme.
 
 Alle Punkte haben feste Namen. Jede Figur lässt sich deshalb mit tkz-euclide
 oder TikZ weiterzeichnen und beschriften. `show points` zeigt alle Punkte mit
-Namen, `paper` legt Karo-, Punkt- oder Millimeterpapier unter die Figur, `show code` zeigt den tkz-elements- und tkz-euclide-Code der Figur.
+Namen, `paper` legt Karo-, Punkt- oder Millimeterpapier unter die Figur, `blanks` macht aus den Beschriftungen Lücken zum Ausfüllen,
+`show code` zeigt den tkz-elements- und tkz-euclide-Code der Figur.
 
 ## Dokumentation
 
@@ -22,7 +23,7 @@ Namen, `paper` legt Karo-, Punkt- oder Millimeterpapier unter die Figur, `show c
 
 ```latex
 \usepackage{hhgym-euclid}
-\usepackage[constructions,loci,trig,surveying,intercept,pythagoras,circles,centers,polygons,classics,space]{hhgym-euclid}   % oder gleich mit Bibliotheken
+\usepackage[constructions,loci,trig,surveying,intercept,pythagoras,circles,centers,polygons,classics,space,animation]{hhgym-euclid}   % oder gleich mit Bibliotheken
 \usetikzeuclidlibrary{trig}       % oder später in der Präambel
 
 \begin{euclidscene}
@@ -48,6 +49,7 @@ Namen, `paper` legt Karo-, Punkt- oder Millimeterpapier unter die Figur, `show c
 | `polygons` | Vierecke mit Diagonalen, Winkeln und Symmetrien, Haus der Vierecke, Flächenformeln durch Zerlegen und Ergänzen, Kreisfläche aus Sektoren, zusammengesetzte Flächen mit Umfang und Inhalt, Kreisausschnitt, Kreisabschnitt und Kreisring, π nach Archimedes, regelmäßige Vielecke mit Konstruktion von Quadrat, Fünfeck und Sechseck, Spiegelung, Drehung, Punktspiegelung, Verschiebung, Gleitspiegelung, Scherung und ihre Verkettung |
 | `classics` | Sätze von Ceva, Menelaos, Napoleon, Morley und Varignon, Simson-Gerade, Schmetterlingssatz, Kreis des Apollonios, Dreiteilung des Winkels nach Archimedes, Tangram, Inversion am Kreis, Problem des Apollonios, Satz von Pappos, Heronformel mit Beweisen und Rechenweg, kürzester Weg, Satz von Pick mit Spiegelung |
 | `space` | Körper: Prinzip von Cavalieri, Begründung der Volumenformeln, Kugel, Körpernetze (auch halb aufgeklappt), Stützdreiecke für Diagonalen, Höhen und Neigungswinkel, Eulerscher Polyedersatz, platonische und duale Körper, Guldinsche Regeln, Dandelin-Kugeln, kürzester Weg auf einem Körper |
+| `animation` | fertige Filme (Einheitskreis mit wachsendem Graphen, Thaleskreis, Euler-Gerade, Cavalieri und weitere), eigene Filme und Bildfolgen, alle Schritte nebeneinander oder auf Folien |
 
 ## Schwarzweißdruck
 
@@ -63,6 +65,7 @@ Schraffuren. Nur für dieses Paket: `\euclidset{print=bw}`, für eine Figur: `[p
 | tkz-euclide | zeichnet |
 | listings | setzt den gezeigten Code |
 | [hhgym-solids](../hhgym-solids/) (mit luadraw), [hhgym-conics](../hhgym-conics/) | nur für die Bibliothek `space` |
+| animate | nur für die Bibliothek `animation` |
 
 ## Herkunft und Lizenz
 

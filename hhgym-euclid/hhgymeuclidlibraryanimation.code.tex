@@ -1,0 +1,82 @@
+%% hhgymeuclidlibraryanimation.code.tex -- Filme, Bildfolgen und Schritte
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \euclidFrames[<Optionen>]{<Inhalt>}    Bilder nebeneinander (auch zum Drucken)
+%% \euclidAnimate[<Optionen>]{<Inhalt>}   Animation im PDF (Paket animate)
+%% \euclidTime, \euclidFrame              laufender Wert von from bis to, Nummer des Bildes
+%% \euclidFilm[<Optionen>]{<Name>}        fertiger Film; mit Stern als Bildfolge
+%% \euclidSteps[<Optionen>]{<Inhalt>}     alle Schritte (step) nebeneinander
+%% \euclidSlides[start=1]{<Inhalt>}       ein Schritt je Folie (Klasse beamer)
+%% Der Inhalt steht in euclidscene; Befehle der Bibliothek space brauchen environment=none.
+%% Der gemeinsame Teil steht in hhgym-base/hhgym-base-film.code.tex.
+\input{hhgym-base-film.code.tex}
+\hhgym@newfilm{euclid}{hhgym-euclid}{euclidscene}%
+  {$\pgfmathprintnumber[fixed, precision=2]{\euclidTime}$}{same size}{}
+
+%--------------------------------------------------------------------------
+% Fertige Filme
+%--------------------------------------------------------------------------
+% \euclid@deffilm{<Name>}{<Befehl ohne \euclid>}{<Bibliothek>}{<Optionen>}{<Inhalt>}
+\def\euclid@deffilm#1#2#3#4#5{%
+  \@namedef{euclid@film@#1}{#5}\@namedef{euclid@filmopt@#1}{#4}\@namedef{euclid@filmlib@#1}{{#2}{#3}}}
+\def\euclid@ffigure{}
+\pgfkeys{/hhgym/film/figure/.code={\def\euclid@ffigure{#1}}}
+\euclid@deffilm{unit circle}{TrigGraph}{trig}{from=0, to=360, frames=37, columns=1}%
+  {\euclidTrigGraph[angle=\euclidTime, trace, \euclid@ffigure]{sin}}
+\euclid@deffilm{thales}{Thales}{circles}{from=20, to=160, frames=25, back}%
+  {\euclidThales[angle=\euclidTime, \euclid@ffigure]{A,B}}
+\euclid@deffilm{inscribed angle}{InscribedAngle}{circles}{from=-55, to=55, frames=25, back}%
+  {\euclidInscribedAngle[theorem=central, angles=\euclidTime, \euclid@ffigure]{A,B}}
+\euclid@deffilm{euler line}{EulerLine}{centers}{from=0.6, to=4.4, frames=25, back}%
+  {\euclidPoints[labels=none]{A=(0,0), B=(5,0), C=(\euclidTime,3.6)}\euclidEulerLine[\euclid@ffigure]{A,B,C}}
+\euclid@deffilm{nine-point circle}{NinePointCircle}{centers}{from=0.6, to=4.4, frames=25, back}%
+  {\euclidPoints[labels=none]{A=(0,0), B=(5,0), C=(\euclidTime,3.6)}\euclidNinePointCircle[\euclid@ffigure]{A,B,C}}
+\euclid@deffilm{shear}{Mapping}{polygons}{from=0, to=1.2, frames=25, back}%
+  {\euclidMapping[kind=shear, factor=\euclidTime, \euclid@ffigure]{A,B,C}}
+\euclid@deffilm{cavalieri}{Cavalieri}{space}{from=0.08, to=0.92, frames=19, back, environment=none}%
+  {\euclidCavalieri[at=\euclidTime, \euclid@ffigure]{pyramid}}
+\euclid@deffilm{net}{SolidNet}{space}{from=0, to=1, frames=19, back, environment=none}%
+  {\euclidSolidNet[unfold=\euclidTime, net=false, \euclid@ffigure]{cone}}
+\newcommand\euclidFilm{\@ifstar{\euclid@film\euclidFrames{frames=4, back=false}}{\euclid@film\euclidAnimate{}}}
+\def\euclid@film#1#2{\@ifnextchar[{\euclid@film@{#1}{#2}}{\euclid@film@{#1}{#2}[]}}
+\def\euclid@film@#1#2[#3]#4{%
+  \@ifundefined{euclid@film@#4}{%
+    \PackageError{hhgym-euclid}{Film #4 unbekannt}{Es gibt unit circle, thales, inscribed angle, euler line,
+      nine-point circle, shear, cavalieri, net.}}{%
+    \expandafter\expandafter\expandafter\euclid@filmneeds\csname euclid@filmlib@#4\endcsname{#4}{%
+      \begingroup
+        \def\euclid@ffigure{}%
+        \edef\euclid@tmp{\unexpanded{#1}[\unexpanded\expandafter\expandafter\expandafter{\csname euclid@filmopt@#4\endcsname},
+          \unexpanded{#2,#3}]{\unexpanded\expandafter\expandafter\expandafter{\csname euclid@film@#4\endcsname}}}%
+        \euclid@tmp
+      \endgroup}}}
+\def\euclid@filmneeds#1#2#3#4{\@ifundefined{euclid#1}{%
+  \PackageError{hhgym-euclid}{Film #3 braucht die Bibliothek #2}{\string\usetikzeuclidlibrary{#2} in der Praeambel}}{#4}}
+
+%--------------------------------------------------------------------------
+% Schritte
+%--------------------------------------------------------------------------
+\def\euclid@shot#1{\edef\euclid@tmp{\noexpand\euclidset{step=\euclidFrame}}\euclid@tmp#1}
+\def\euclid@countsteps#1{% -> \euclid@steps
+  \directlua{euclid.maxstep = 1}%
+  \begingroup\setbox\z@\hbox{#1}\endgroup
+  \edef\euclid@steps{\directlua{tex.sprint(euclid.maxstep)}}}
+\newcommand\euclidSteps[2][]{\begingroup
+  \euclid@countsteps{#2}%
+  \edef\euclid@tmp{\noexpand\euclidFrames[environment=none, frames=\euclid@steps, from=1, to=\euclid@steps, columns=3,
+    \unexpanded{#1}]{\unexpanded{\euclid@shot{#2}}}}\euclid@tmp
+  \endgroup}
+\pgfkeys{/euclid slides/start/.store in=\euclid@start}
+\newcommand\euclidSlides[2][]{\begingroup
+  \def\euclid@start{1}\pgfqkeys{/euclid slides}{#1}%
+  \euclid@countsteps{#2}%
+  \@ifundefined{only}{\PackageWarning{hhgym-euclid}{\string\euclidSlides\space braucht die Klasse beamer}#2}{%
+    \def\euclid@slides{}\count@\@ne
+    \loop
+      \edef\euclid@slides{\unexpanded\expandafter{\euclid@slides}%
+        \noexpand\only<\the\numexpr\euclid@start+\count@-1\relax\ifnum\count@=\euclid@steps\space-\fi>{%
+          \def\noexpand\euclidFrame{\the\count@}\unexpanded{\euclid@shot{#2}}}}%
+    \ifnum\count@<\euclid@steps\relax\advance\count@\@ne\repeat
+    \euclid@slides}%
+  \endgroup}
+\endinput

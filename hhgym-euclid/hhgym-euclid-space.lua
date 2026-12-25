@@ -212,6 +212,7 @@ local function command(name, known, fn)
     end
     if O.print == "bw" or O.print == "color" then put("}%") end
     token.set_macro("euclidStepCount", tostring(steps), "global")
+    E.maxstep = max(E.maxstep or 1, steps)
     local run = {}
     for i, l in ipairs(t) do run[i] = l:gsub("%%$", "") end
     local out = table.concat(run, " ")
