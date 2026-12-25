@@ -63,7 +63,8 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-numbersets.lua` | Zahlen (auch in LaTeX) den Bereichen ℕ, ℤ, ℚ, ℝ, ℂ, ℍ zuordnen; genutzt von hhgym-sets |
 | `hhgym-base-venn.lua` | Kurven für Venn-Diagramme mit drei bis sieben Mengen (Ellipsen, Venn, Edwards, Dreiecke, Sinuskurven, drehsymmetrisch, Carroll); genutzt von hhgym-sets |
 | `hhgym-base-logic.lua` | Aussagenlogik: Terme vereinfachen (Quine-McCluskey, mit beliebigen Werten), Normalformen, Teilausdrücke, Syllogismen prüfen; genutzt von hhgym-logic und hhgym-sets |
-| `hhgym-base-rational.lua` | Exakte Brüche: lesen (Brüche, Dezimalzahlen, Prozente), rechnen, vergleichen; bei zu großen Zahlen weiter mit Dezimalzahlen; genutzt von hhgym-stochastics |
+| `hhgym-base-rational.lua` | Exakte Brüche: lesen (Brüche, Dezimalzahlen, Prozente), rechnen, vergleichen; bei zu großen Zahlen weiter mit Dezimalzahlen; genutzt von hhgym-stochastics und hhgym-arithmetic |
+| `hhgym-base-numerals.lua` | Zahlen Ziffer für Ziffer: lesen (auch Perioden), runden, verschieben, in LaTeX setzen, Zahlwörter (de, en), römische Zahlen; genutzt von hhgym-arithmetic |
 | `hhgym-base-probability.lua` | Zufallsexperimente: Wahrscheinlichkeiten aus unvollständigen Angaben, mehrstufige Experimente, Ereignisse wie `r=2` oder `sum>=10`, bedingte Wahrscheinlichkeit, Bäume in beliebiger Reihenfolge; genutzt von hhgym-stochastics |
 | `hhgym-base-distributions.lua` | Verteilungen (30 Verteilungen von Bernoulli bis Vasicek, auch die nichtzentrale t-Verteilung, eigene Tabellen und Dichten): Wahrscheinlichkeit, beide Ränder, Quantile, Kennzahlen, Ereignisse als Vereinigung von Intervallen; genutzt von hhgym-stochastics |
 | `hhgym-base-characteristics.lua` | Kenngrößen aller Verteilungen: Momente, Variationskoeffizient, Schiefe, Wölbung, Modus, Entropie, momenterzeugende, wahrscheinlichkeitserzeugende und charakteristische Funktion, dazu die Formeln in LaTeX; genutzt von hhgym-stochastics |

@@ -1,0 +1,62 @@
+# hhgym-arithmetic
+
+**Zahlen und Rechnen im Bild: vom Zahlenstrahl bis zur Stellenwerttafel.**
+
+In den Klassen 5 bis 7 geht es um Zahlen: wo sie auf dem Zahlenstrahl liegen,
+was jede Ziffer wert ist, wie man rundet und vergleicht. hhgym-arithmetic
+zeichnet die Bilder dazu. Man gibt die Zahl an, das Paket erledigt Teilung,
+Beschriftung und Rechnung.
+
+Gerechnet wird genau: 0,1 ist ein Zehntel und kein gerundeter Wert, Brüche
+bleiben Brüche, und Perioden bekommen ihren Strich. Jedes Bild gibt es
+vollständig, mit Lücken, leer und mit Lösungen in Rot, dazu schrittweise und
+für den Schwarzweißdruck.
+
+## Dokumentation
+
+- Deutsch: [hhgym-arithmetic-doc-de.pdf](hhgym-arithmetic-doc-de.pdf)
+- English: [hhgym-arithmetic-doc-en.pdf](hhgym-arithmetic-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-arithmetic}
+
+\arithNumberLine[to=2, ticks=1/4, mark={A=1.5}]
+\arithPlaceValue{30472; 5.08}
+\arithRound[equation]{347}{10}
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`.
+
+## Befehle
+
+| Befehl | Inhalt |
+|---|---|
+| `\arithNumberLine` | Zahlenstrahl mit Marken, Lücken, Sprüngen und Lupe |
+| `\arithRoundingLine` | Runden am Zahlenstrahl |
+| `\arithPlaceValue` | Stellenwerttafel mit Ziffern, Plättchen, Zahlwörtern |
+| `\arithRegroup` | Bündeln und Entbündeln |
+| `\arithShift` | mal und durch 10, 100, 1000 |
+| `\arithNeighbours` | Vorgänger, Nachfolger, Nachbarzehner |
+| `\arithValue`, `\arithRound`, `\arithExpanded`, `\arithWords`, `\arithRoman`, `\arithFromRoman`, `\arithCompare`, `\arithOrder` | Zahlen im Text |
+
+Bibliotheken für schriftliches Rechnen, Brüche, Prozente, Größen und Gleichungen
+sind geplant.
+
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| amsmath | Formeln |
+
+## Herkunft und Lizenz
+
+Neuentwicklung. Fremder Code wurde nicht übernommen.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
+Lizenz: LPPL 1.3c oder später.

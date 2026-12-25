@@ -1,0 +1,223 @@
+%% hhgym-arithmetic.sty -- Zahlen und Rechnen im Bild
+%%
+%% Version und Datum: \ProvidesPackage (unten), einzige Stelle
+%% Teil der Sammlung hhgym-tex: https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig
+%%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
+%% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
+%%
+%% Kern: Zahlenstrahl mit Marken, Spruengen und Lupe, Stellenwerttafel mit
+%% Ziffern und Plaettchen, Buendeln, Verschieben der Ziffern, Runden,
+%% Nachbarzahlen, Zahlwoerter, roemische Zahlen.
+%% Die Rechnung erledigen hhgym-arithmetic.lua und hhgym-base-numerals.lua
+%% (Cache \jobname-arith<n>.tex, siehe hhgym-base).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-arithmetic}[2026/12/25 v0.1 Zahlen und Rechnen im Bild]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+\RequirePackage{hhgym-base}[2026/12/24]
+\RequirePackage{amsmath}
+\hhgym@useluacall
+\hhgym@setversion\arith@version{hhgym-arithmetic}
+\def\arith@liblist{}
+\DeclareOption*{\edef\arith@liblist{\arith@liblist,\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{arithblue}{RGB}{20,120,160}
+\colorlet{arithcolor}{arithblue}
+\definecolor{arithplace0}{RGB}{0,140,70}     % Einer
+\definecolor{arithplace1}{RGB}{0,90,190}     % Zehner
+\definecolor{arithplace2}{RGB}{205,40,40}    % Hunderter
+\tikzset{
+  % Zahlenstrahl
+  arith axis/.style={draw=black, line width=0.8pt},
+  arith arrow/.style={-{Stealth[length=7pt]}},
+  arith both arrows/.style={{Stealth[length=7pt]}-{Stealth[length=7pt]}},
+  arith tick/.style={draw=black, line width=0.8pt},
+  arith subtick/.style={draw=black, line width=0.4pt},
+  arith tick label/.style={inner sep=1pt, font=\small},
+  arith mark/.style={fill=arithcolor, draw=none},
+  arith mark label/.style={inner sep=1.5pt, text=arithcolor},
+  arith mark line/.style={draw=arithcolor, line width=0.4pt},
+  arith interval/.style={draw=arithcolor!55, line width=3pt, line cap=round},
+  arith jump/.style={draw=arithcolor, line width=0.8pt, -{Stealth[length=5pt]}},
+  arith jump back/.style={},
+  arith jump label/.style={inner sep=1.5pt, font=\small, text=arithcolor},
+  arith zoom area/.style={fill=arithcolor!10},
+  arith zoom line/.style={draw=arithcolor!70, line width=0.4pt, densely dashed},
+  arith answer/.style={inner sep=1pt, anchor=west},
+  arith round down/.style={draw=arithcolor!55, line width=3pt},
+  arith round up/.style={draw=orange!80, line width=3pt},
+  arith round arrow/.style={draw=red!80!black, line width=1pt, -{Stealth[length=6pt]}},
+  arith statement/.style={inner sep=2pt},
+  arith grid/.style={draw=arithcolor!25, line width=0.3pt},
+  % Stellenwerttafel
+  arith table/.style={draw=black!70, line width=0.5pt},
+  arith table frame/.style={draw=black, line width=0.9pt},
+  arith head/.style={fill=arithcolor!15},
+  arith head label/.style={inner sep=1pt, font=\small, align=center},
+  arith comma/.style={draw=black, line width=1.6pt},
+  arith digit/.style={inner sep=1pt},
+  arith digit new/.style={text=orange!85!black},
+  arith counter/.style={fill=arithcolor, draw=arithcolor!60!black, line width=0.3pt},
+  arith counter moved/.style={fill=orange!85, draw=orange!50!black},
+  arith counter 0/.style={fill=arithplace0, draw=arithplace0!60!black},
+  arith counter 1/.style={fill=arithplace1, draw=arithplace1!60!black},
+  arith counter 2/.style={fill=arithplace2, draw=arithplace2!60!black},
+  arith bundle/.style={draw=orange!85!black, line width=0.7pt, rounded corners=2pt},
+  arith exchange/.style={draw=orange!85!black, line width=0.8pt, -{Stealth[length=5pt]}},
+  arith shift/.style={draw=arithcolor, line width=0.8pt, -{Stealth[length=5pt]}},
+  arith note/.style={inner sep=2pt, font=\small, anchor=west},
+  arith words/.style={inner sep=2pt, font=\small, align=left},
+  % gemeinsam
+  arith solution/.style={text=red!80!black},
+  arith solution mark/.style={fill=red!80!black, draw=none},
+  arith solution line/.style={draw=red!80!black},
+  arith covered/.style={transparency group, opacity=0},
+}
+% Schwarzweissdruck: was nur an der Farbe zu erkennen ist, bekommt eine andere Form
+\def\arith@bwstyles{\tikzset{
+  arith counter moved/.append style={fill=white, draw=black, line width=0.8pt},
+  arith counter 0/.append style={fill=white, draw=black},
+  arith counter 1/.append style={fill=black!45, draw=black},
+  arith counter 2/.append style={fill=black, draw=black},
+  arith round up/.append style={draw=black!80, densely dotted},
+  arith round down/.append style={draw=black!35},
+  arith jump back/.append style={densely dashed},
+  arith digit new/.append style={font=\bfseries},
+  arith solution mark/.append style={fill=white, draw=black, line width=0.8pt}}}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \arithset{<Befehl ohne \>={<Optionen>}, color=..., group=...}
+%--------------------------------------------------------------------------
+\newif\ifarith@cache \arith@cachetrue
+\def\arith@group{auto}
+\pgfqkeys{/arith}{
+  color/.code={\colorlet{arithcolor}{#1}},
+  cache/.is if=arith@cache,
+  group/.is choice,
+  group/auto/.code={\def\arith@group{auto}},
+  group/none/.code={\def\arith@group{none}},
+  group/space/.code={\def\arith@group{space}},
+  group/comma/.code={\def\arith@group{comma}},
+  .unknown/.code={%
+    \begingroup\hhgym@freeze\protected@edef\arith@tmp{#1}%
+    \edef\arith@tmp{\endgroup\def\noexpand\arith@tmp{\unexpanded\expandafter{\arith@tmp}}}\arith@tmp
+    \expandafter\let\csname arith@opt@\pgfkeyscurrentname\endcsname\arith@tmp},
+}
+\newcommand\arithset[1]{\pgfqkeys{/arith}{#1}}
+\def\arith@default#1{\ifcsname arith@opt@#1\endcsname\csname arith@opt@#1\endcsname,\fi}
+
+%--------------------------------------------------------------------------
+% Zeichnen: \arith@draw{<Befehl ohne \>}{<Optionen>}{<Argumente>}
+%--------------------------------------------------------------------------
+\def\arith@arg#1{[==[#1]==],}
+\def\arith@draw#1#2#3{%
+  \begingroup
+    \hhgym@setlang
+    \ifhhgym@bw\arith@bwstyles\fi
+    \begingroup
+    \hhgym@freeze
+    \protected@edef\arith@all{cmd='#1', version='\arith@version', lang='\hhgym@lg', group='\arith@group',
+      opts=[==[\arith@default{#1}#2]==], args={#3}\ifhhgym@solutions, solutions=true\fi}%
+    \expandafter\endgroup\expandafter\arith@picture\expandafter{\arith@all}%
+  \endgroup}
+\def\arith@picture#1{%
+  \ifx\tikz@inside@picture\@undefined
+    \begin{tikzpicture}[baseline=(current bounding box.center)]\arith@compute{#1}\end{tikzpicture}%
+  \else\arith@compute{#1}\fi}
+\def\arith@compute#1{%
+  \begingroup
+    \def\arith@all{#1}%
+    \edef\arith@hash{\hhgym@mdfive\arith@all}%
+    \hhgym@luacompute{hhgym-arithmetic}{run}{\unexpanded{#1},}%
+      {\arith@hash}{\jobname-arith}{\ifarith@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {hhgym-arithmetic: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+\AddToHook{env/tikzpicture/begin}{\def\tikz@inside@picture{}}
+% Bausteine der Ergebnisdateien
+\def\arithM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
+\def\arithL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}
+\def\arithC#1#2#3#4#5#6{\pgfpathcurveto{\pgfpointxy{#1}{#2}}{\pgfpointxy{#3}{#4}}{\pgfpointxy{#5}{#6}}}
+\def\arithZ{\pgfpathclose}
+\def\arithPath#1#2{\path[#1]\pgfextra{#2};}
+
+% \arithgap{<Inhalt>}: leeres Kaestchen, mit Loesungen der Inhalt in derselben Groesse
+\newlength\arithgapwidth \setlength\arithgapwidth{1.8em}
+\newsavebox\arith@box
+\newcommand\arithgap[1]{%
+  \begingroup
+    \sbox\arith@box{#1}%
+    \dimen@=1.5\wd\arith@box
+    \ifdim\dimen@<\arithgapwidth\dimen@=\arithgapwidth\fi
+    \dimen@ii=\ht\arith@box \ifdim\dimen@ii<1.7ex\dimen@ii=1.7ex\fi
+    \fboxsep=1.5pt\fboxrule=0.4pt
+    \framebox{\vphantom{\usebox\arith@box}\rule{0pt}{\dimen@ii}\hbox to\dimen@{\hss
+      \ifhhgym@solutions\arithsolution{#1}\fi\hss}}%
+  \endgroup}
+\newcommand\arithsolution[1]{\tikz[baseline=(arith@s.base)]\node[inner sep=0pt, outer sep=0pt, arith solution] (arith@s) {#1};}
+
+%--------------------------------------------------------------------------
+% Bilder
+%--------------------------------------------------------------------------
+\newcommand\arithNumberLine[1][]{\arith@draw{arithNumberLine}{#1}{}}
+\newcommand\arithRoundingLine[3][]{\arith@draw{arithRoundingLine}{#1}{\arith@arg{#2}\arith@arg{#3}}}
+\newcommand\arithPlaceValue[2][]{\arith@draw{arithPlaceValue}{#1}{\arith@arg{#2}}}
+\newcommand\arithRegroup[2][]{\arith@draw{arithRegroup}{#1}{\arith@arg{#2}}}
+\newcommand\arithShift[3][]{\arith@draw{arithShift}{#1}{\arith@arg{#2}\arith@arg{#3}}}
+\newcommand\arithNeighbours[2][]{\arith@draw{arithNeighbours}{#1}{\arith@arg{#2}}}
+
+%--------------------------------------------------------------------------
+% Texte
+%--------------------------------------------------------------------------
+\def\arith@text#1#2#3{%
+  \begingroup
+    \hhgym@setlang
+    \hhgym@query{hhgym-arithmetic}{text('#1',[==[\arith@default{#1}#2]==],{#3},'\hhgym@lg','\arith@group')}%
+    \hhgym@result
+  \endgroup}
+\newcommand\arithValue[2][]{\arith@text{arithValue}{#1}{\arith@arg{#2}}}
+\newcommand\arithRound[3][]{\arith@text{arithRound}{#1}{\arith@arg{#2}\arith@arg{#3}}}
+\newcommand\arithExpanded[2][]{\arith@text{arithExpanded}{#1}{\arith@arg{#2}}}
+\newcommand\arithWords[2][]{\arith@text{arithWords}{#1}{\arith@arg{#2}}}
+\newcommand\arithRoman[2][]{\arith@text{arithRoman}{#1}{\arith@arg{#2}}}
+\newcommand\arithFromRoman[2][]{\arith@text{arithFromRoman}{#1}{\arith@arg{#2}}}
+\newcommand\arithCompare[3][]{\arith@text{arithCompare}{#1}{\arith@arg{#2}\arith@arg{#3}}}
+\newcommand\arithOrder[2][]{\arith@text{arithOrder}{#1}{\arith@arg{#2}}}
+% rohe Zahl; \arithStore{\makro}{<Term>} legt sie in einem Makro ab
+\def\arith@raw#1{\hhgym@query{hhgym-arithmetic}{raw([==[#1]==])}}
+\newcommand\arithRawValue[1]{\arith@raw{#1}\hhgym@result}
+\newcommand\arithStore[2]{\arith@raw{#2}\edef#1{\hhgym@result}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzarithmeticlibrary[1]{%
+  \edef\arith@tmp{#1}%
+  \@for\arith@lib:=\arith@tmp\do{%
+    \edef\arith@lib{\expandafter\arith@trim\arith@lib\@nil}%
+    \ifx\arith@lib\@empty\else
+      \@ifundefined{arith@lib@\arith@lib @loaded}{%
+        \IfFileExists{hhgymarithmeticlibrary\arith@lib.code.tex}{%
+          \expandafter\gdef\csname arith@lib@\arith@lib @loaded\endcsname{}%
+          \makeatletter
+          \input{hhgymarithmeticlibrary\arith@lib.code.tex}%
+          \makeatother
+        }{\PackageError{hhgym-arithmetic}{Bibliothek '\arith@lib' gibt es nicht}{}}%
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzarithmeticlibrary
+\def\arith@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\arith@liblist\@empty\else
+  \expandafter\usetikzarithmeticlibrary\expandafter{\arith@liblist}
+\fi
+
+\endinput

@@ -10,6 +10,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 
 | Paket | Kurzbeschreibung | Doku |
 |---|---|---|
+| [hhgym-arithmetic](hhgym-arithmetic/) | Zahlen und Rechnen im Bild: vom Zahlenstrahl bis zur Stellenwerttafel. | [de](hhgym-arithmetic/hhgym-arithmetic-doc-de.pdf), [en](hhgym-arithmetic/hhgym-arithmetic-doc-en.pdf) |
 | [hhgym-astro](hhgym-astro/) | Himmel, Sterne und Strahlung in Diagrammen, die aus physikalischen Größen und echten Daten gerechnet werden. | [de](hhgym-astro/hhgym-astro-doc-de.pdf), [en](hhgym-astro/hhgym-astro-doc-en.pdf) |
 | [hhgym-conics](hhgym-conics/) | Kegelschnitte in der Ebene und Quadriken im Raum, mit allem, was in der Schule und im Studium dazugehört. | [de](hhgym-conics/hhgym-conics-doc-de.pdf), [en](hhgym-conics/hhgym-conics-doc-en.pdf) |
 | [hhgym-curves](hhgym-curves/) | Kurven einmal beschreiben und dann zeichnen, untersuchen und weiterverwenden. | [de](hhgym-curves/hhgym-curves-doc-de.pdf), [en](hhgym-curves/hhgym-curves-doc-en.pdf) |
@@ -76,7 +77,7 @@ TEXINPUTS=/pfad/zu/hhgym-tex//: LUAINPUTS=/pfad/zu/hhgym-tex//: lualatex datei.t
 
 - Werte: `\<präfix>Value{…}` gibt formatiert aus (meist mit optionalem Zahlformat), `\<präfix>RawValue{…}` die rohe Zahl
   (`\geoValue`, `\conicValue`, `\dgValue`, `\solidValue`, `\mapValue`, `\fractalValue`,
-  `\solarValue`, `\spirographValue`, `\flValue`, `\curveValue`, `\waveValue`, `\luxValue`, `\setsValue`, `\logicValue`, `\relValue`, `\euclidValue`, jeweils mit `…RawValue`).
+  `\solarValue`, `\spirographValue`, `\flValue`, `\curveValue`, `\waveValue`, `\luxValue`, `\setsValue`, `\logicValue`, `\relValue`, `\euclidValue`, `\arithValue`, jeweils mit `…RawValue`).
 - Rechenausdrücke in Optionen: Winkelfunktionen (`sin`, `cos`, `tan`, `asin`, `atan` …) rechnen in allen
   Paketen in Grad wie TikZ; `rad(x)` und `deg(x)` rechnen um.
 - Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`, `spacecurvescene`, `wavescene`, `luxscene`, `setsscene`, `spacetimescene`, `euclidscene`),

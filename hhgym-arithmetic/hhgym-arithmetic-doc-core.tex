@@ -1,0 +1,646 @@
+% hhgym-arithmetic: Kern / core
+% Beispiele in Zeilenbreite: \par trennt Bilder / examples as wide as the text
+\pgfkeys{/tkzexample/wide/.style={vbox, pre={\setlength\parskip{8pt}}}}
+% Optionen, die viele Befehle teilen / options shared by many commands
+\newcommand\arithDocPicture{%
+\TOline{grid}{false}{\de{Karogitter hinter dem Bild, 5\,mm wie im Rechenheft}\en{squared paper behind the picture, 5\,mm}}
+\TOline{grid step}{0.5}{\de{Kästchengröße in cm}\en{size of the squares in cm}}
+\TOline{step}{---}{\de{nur die ersten Schritte zeigen; das Bild bleibt gleich groß}\en{show only the first steps; the picture keeps its size}}
+\TOline{name}{arith}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen, zum Beispiel \texttt{scale=0.8}}\en{Ti\emph{k}Z options, e.\,g. \texttt{scale=0.8}}}}
+\newcommand\arithDocTable{%
+\TOline{highest}{\de{passend}\en{fitting}}{\de{höchste Stelle, zum Beispiel \texttt{1000}}\en{highest place, e.\,g. \texttt{1000}}}
+\TOline{lowest}{\de{passend}\en{fitting}}{\de{niedrigste Stelle, zum Beispiel \texttt{0.01}}\en{lowest place, e.\,g. \texttt{0.01}}}
+\TOline{head}{short}{\de{Kopfzeilen, auch mehrere: \texttt{classes}, \texttt{short}, \texttt{names}, \texttt{values}, \texttt{powers}; \texttt{none}}\en{header rows, one or more of \texttt{classes}, \texttt{short}, \texttt{names}, \texttt{values}, \texttt{powers}; \texttt{none}}}
+\TOline{column width}{\de{passend}\en{fitting}}{\de{Spaltenbreite in cm}\en{width of the columns in cm}}
+\TOline{row height}{\de{passend}\en{fitting}}{\de{kleinste Zeilenhöhe in cm}\en{minimum height of the rows in cm}}
+\TOline{comma}{true}{\de{dicke Linie zwischen Einern und Zehnteln; \texttt{none}}\en{thick line between ones and tenths; \texttt{none}}}}
+\newcommand\arithDocColors{\TOline{colors}{---}{\de{\texttt{places}: Einer grün, Zehner blau, Hunderter rot, in jeder Dreiergruppe gleich}\en{\texttt{places}: ones green, tens blue, hundreds red, the same in every group of three}}}
+\newcommand\arithDocGroup{\TOline{group}{auto}{\de{Dreiergruppen wie bei \cs{arithset}}\en{groups of three as in \cs{arithset}}}}
+\newcommand\arithDocGap{\TOline{gap}{false}{\de{Ergebnis als Kästchen; \texttt{solutions} füllt es}\en{result as an empty box; \texttt{solutions} fills it}}}
+\newcommand\arithDocEquation{\TOline{equation}{false}{\de{die Zahl und das Rechenzeichen davor setzen}\en{put the number and the relation in front}}}
+\newcommand\arithDocNumber{\de{Zahl}\en{number}}
+\newcommand\arithDocNumbers{\de{Zahlen}\en{numbers}}
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{amsmath}{\de{Formeln}\en{formulas}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-arithmetic}
+\end{tkzltxexample}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit \textbf{pdfLaTeX} über
+\texttt{texlua}, wozu \texttt{pdflatex -shell-escape} nötig ist. Jedes Bild wird in
+\texttt{\textbackslash jobname-arith<n>.tex} gespeichert und nur neu berechnet, wenn sich seine
+Eingaben ändern. Hinweise, etwa auf eine unlesbare Zahl, stehen in der Log-Datei nach
+\texttt{hhgym-arithmetic Warnung}.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX} (recommended), or with
+\textbf{pdfLaTeX} via \texttt{texlua}, which needs \texttt{pdflatex -shell-escape}. Every picture is
+stored in \texttt{\textbackslash jobname-arith<n>.tex} and only recomputed when its input changes.
+Messages, for example about an unreadable number, are written (in German) to the log file after
+\texttt{hhgym-arithmetic Warnung}.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Zahlen eingeben}\en{Entering numbers}}\label{sec:input}
+\de{Alle Befehle verstehen dieselben Schreibweisen. Listen trennt man mit Kommas oder mit
+Semikolons. Mit Semikolon darf das Komma in den Zahlen stehen.}
+\en{All commands understand the same notations. Lists are separated by commas or by semicolons. With
+semicolons, numbers may contain a decimal comma.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{ganze Zahl}\en{integer}}{30472}{\de{beliebig viele Ziffern, auch negativ}\en{any number of digits, also negative}}
+\TAline{\de{Dezimalzahl}\en{decimal}}{5.08}{\de{auch \texttt{5,08}; Nullen am Ende bleiben stehen}\en{also \texttt{5,08}; trailing zeros are kept}}
+\TAline{\de{Periode}\en{repeating}}{0.1(6)}{\de{die Periode in Klammern: $0{,}1\overline{6}$}\en{the repeating part in parentheses: $0.1\overline{6}$}}
+\TAline{\de{Bruch}\en{fraction}}{3/4}{\de{gemischte Zahl: \texttt{1 3/4}}\en{mixed number: \texttt{1 3/4}}}
+\TAline{\de{Prozent}\en{percent}}{35\textbackslash\%}{\de{gleich $0{,}35$}\en{equal to $0.35$}}
+\TAline{\de{Term}\en{term}}{3/4+1/2}{\de{mit \texttt{+ - * /} und Klammern}\en{with \texttt{+ - * /} and parentheses}}
+\end{hhgymTable}
+\de{Stellen gibt man mit ihrem Wert an: \texttt{100} sind die Hunderter, \texttt{0.01} die
+Hundertstel.}
+\en{Places are given by their value: \texttt{100} means the hundreds, \texttt{0.01} the
+hundredths.}
+
+\hhgymMacroSection{arithset}
+\begin{NewMacroBox}{arithset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen bis zum Ende der Gruppe, in der Präambel für das ganze Dokument.}
+\en{Sets defaults until the end of the group, or for the whole document when used in the preamble.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{arithblue}{\de{Grundfarbe von Marken, Sprüngen und Tabellenköpfen}\en{main colour of marks, jumps and table heads}}
+\TOline{group}{auto}{\de{Dreiergruppen: \texttt{auto} (Sprache), \texttt{none}, \texttt{space}, \texttt{comma}}\en{groups of three: \texttt{auto} (language), \texttt{none}, \texttt{space}, \texttt{comma}}}
+\TOline{cache}{true}{\de{Bilder nur bei Änderungen neu berechnen}\en{recompute pictures only after changes}}
+\TOline{\de{Befehlsname}\en{command name}}{---}{\de{Optionen, die bei jedem Aufruf dieses Befehls gelten; der Name steht ohne \texttt{\textbackslash}}\en{options for every use of this command; the name is written without \texttt{\textbackslash}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithset{color=violet, group=none, arithNumberLine={width=8, ticks=500}}
+\arithNumberLine[to=2000, mark={A=1250}]
+\end{tkzexample}
+
+\subsection{\de{Gemeinsame Optionen der Bilder}\en{Common options of the pictures}}
+\de{Diese Optionen kennt jeder Befehl, der ein Bild zeichnet. Steht er in einer
+\texttt{tikzpicture}, zeichnet er dort hinein, sonst öffnet er selbst eine.}
+\en{Every command that draws a picture knows these options. Inside a \texttt{tikzpicture} it draws
+there, otherwise it opens one by itself.}
+\begin{tkzexample}[wide]
+\arithNumberLine[to=20, width=8, grid, jumps={2,+5,+8}, step=2]\par
+\begin{tikzpicture}
+  \arithNumberLine[name=L, width=8, mark={A=7}]
+  \draw[<-, red] (L-A) ++(0,0.7) -- ++(0,0.5) node[above] {$A$};
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Zahlenstrahl}\en{Number line}}
+\hhgymMacroSection{arithNumberLine}
+\begin{NewMacroBox}{arithNumberLine}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet einen Zahlenstrahl oder, wenn er bei einer negativen Zahl beginnt, eine Zahlengerade.
+Koordinaten: \texttt{\meta{name}-start}, \texttt{-end}, die Marken mit ihrem Namen oder ihrer Nummer
+und die Scheitel der Sprünge \texttt{-jump-1}, \texttt{-jump-2}.}
+\en{Draws a number ray or, if it starts at a negative number, a number line. Coordinates:
+\texttt{\meta{name}-start}, \texttt{-end}, the marks by their name or number, and the tops of the
+jumps \texttt{-jump-1}, \texttt{-jump-2}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{0}{\de{erste Zahl}\en{first number}}
+\TOline{to}{10}{\de{letzte Zahl}\en{last number}}
+\TOline{width}{10}{\de{Länge zwischen beiden in cm}\en{length between them in cm}}
+\TOline{ticks}{\de{passend}\en{fitting}}{\de{Abstand der Teilstriche als Zahl oder Bruch; \texttt{none} lässt sie weg}\en{distance of the ticks, a number or a fraction; \texttt{none}}}
+\TOline{subticks}{1}{\de{jeden Abschnitt in so viele Teile teilen}\en{divide every section into this many parts}}
+\TOline{labels}{all}{\de{\texttt{all}, \texttt{none} oder eine Liste von Zahlen}\en{\texttt{all}, \texttt{none} or a list of numbers}}
+\TOline{format}{auto}{\de{\texttt{fraction}, \texttt{mixed}, \texttt{decimal}, \texttt{percent}; \texttt{auto} folgt der Teilung}\en{\texttt{fraction}, \texttt{mixed}, \texttt{decimal}, \texttt{percent}; \texttt{auto} follows the ticks}}
+\TOline{reduce}{true}{\de{Brüche der Teilung kürzen}\en{reduce the fractions at the ticks}}
+\TOline{arrows}{auto}{\de{\texttt{right}, \texttt{both}, \texttt{none}}\en{\texttt{right}, \texttt{both}, \texttt{none}}}
+\TOline{gaps}{---}{\de{Kästchen statt Zahlen: Anzahl, \texttt{all} oder Liste von Zahlen}\en{boxes instead of numbers: how many, \texttt{all}, or a list of numbers}}
+\TOline{seed}{1}{\de{Startzahl für die Auswahl der Lücken}\en{seed for the choice of the gaps}}
+\TOline{mark}{---}{\de{Marken: \texttt{\{3/4, A=1.5\}}}\en{marks: \texttt{\{3/4, A=1.5\}}}}
+\TOline{mark labels}{auto}{\de{\texttt{name}, \texttt{value}, \texttt{both}, \texttt{none}; mit \texttt{auto} der Name, sonst der Wert}\en{\texttt{name}, \texttt{value}, \texttt{both}, \texttt{none}; \texttt{auto}: name, otherwise value}}
+\TOline{mark position}{above}{\de{\texttt{above} oder \texttt{below}; mit Sprüngen \texttt{below}}\en{\texttt{above} or \texttt{below}; with jumps \texttt{below}}}
+\TOline{mark style}{dot}{\de{\texttt{dot}, \texttt{arrow}, \texttt{cross}}\en{\texttt{dot}, \texttt{arrow}, \texttt{cross}}}
+\TOline{find}{---}{\de{Marken, die nur mit \texttt{solutions} erscheinen}\en{marks that only appear with \texttt{solutions}}}
+\TOline{answers}{false}{\de{Zeile zum Eintragen der markierten Zahlen}\en{line for writing down the marked numbers}}
+\TOline{interval}{---}{\de{Abschnitte hervorheben: \texttt{\{200:350\}}}\en{highlight sections: \texttt{\{200:350\}}}}
+\TOline{jumps}{---}{\de{Sprünge: Startzahl, dann \texttt{+5}, \texttt{-3} oder \texttt{+5*4}}\en{jumps: first number, then \texttt{+5}, \texttt{-3} or \texttt{+5*4}}}
+\TOline{jump labels}{all}{\de{\texttt{none} lässt die Beschriftung weg}\en{\texttt{none} omits the labels}}
+\TOline{jump gaps}{---}{\de{Kästchen statt Beschriftung: \texttt{all} oder Nummern}\en{boxes instead of labels: \texttt{all} or numbers of jumps}}
+\TOline{zoom}{---}{\de{Ausschnitte vergrößern: \texttt{\{1.2:1.3\}}, mehrere ineinander}\en{magnify sections: \texttt{\{1.2:1.3\}}, several nested ones}}
+\TOline{zoom ticks}{\de{Zehntel}\en{tenths}}{\de{Teilung der Ausschnitte}\en{ticks of the magnified sections}}
+\TOline{zoom subticks}{1}{\de{feine Teilung der Ausschnitte}\en{subdivision of the magnified sections}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\subsubsection{\de{Teilung und Beschriftung}\en{Ticks and labels}}
+\de{Ohne Angaben wählt der Befehl eine Teilung mit höchstens zehn Abschnitten. Passen die Zahlen nicht
+nebeneinander, beschriftet er nur jeden zweiten, fünften oder zehnten Strich.}
+\en{Without further options the command chooses at most ten sections. If the numbers do not fit side by
+side, only every second, fifth or tenth tick is labelled.}
+\begin{tkzexample}[wide]
+\arithNumberLine[width=8, to=600]\par
+\arithNumberLine[width=8, from=-4, to=4, ticks=1, subticks=2]\par
+\arithNumberLine[width=8, to=1, ticks=0.1, subticks=10, labels={0,0.5,1}]
+\end{tkzexample}
+\de{Eine Teilung in Brüchen beschriftet die Striche mit Brüchen:}
+\en{Ticks given as a fraction are labelled with fractions:}
+\begin{tkzexample}[wide]
+\arithNumberLine[width=8, to=2, ticks=1/4]\par
+\arithNumberLine[width=8, to=2, ticks=1/4, reduce=false]\par
+\arithNumberLine[width=8, to=2, ticks=1/4, format=mixed]\par
+\arithNumberLine[width=8, to=1, ticks=1/5, format=percent, arrows=none]
+\end{tkzexample}
+
+\subsubsection{\de{Marken}\en{Marks}}
+\begin{tkzexample}[wide]
+\arithNumberLine[width=8, to=2, ticks=1, subticks=4, mark={3/4, A=1.5}]\par
+\arithNumberLine[width=8, from=-5, to=5, ticks=1,
+  mark={A=-3.4, B=1.2, C=1.4}, mark labels=both, mark style=cross]\par
+\arithNumberLine[width=8, to=40, mark={12,31}, mark style=arrow]\par
+\arithNumberLine[width=8, to=1000, interval={200:350}, mark={250},
+  mark position=below]
+\end{tkzexample}
+
+\subsubsection{\de{Ablesen und Eintragen}\en{Reading and marking}}
+\de{Mit \texttt{gaps} fehlen Zahlen am Strahl, mit \texttt{answers} trägt man die markierten Zahlen
+ein, mit \texttt{find} markiert man selbst. \texttt{solutions} zeigt alles in Rot.}
+\en{With \texttt{gaps}, numbers are missing at the line; with \texttt{answers}, the marked numbers are
+written down; with \texttt{find}, pupils mark the numbers themselves. \texttt{solutions} shows
+everything in red.}
+\begin{tkzexample}[wide]
+\newcommand\aufgabe{%
+  \arithNumberLine[width=8, to=1, ticks=0.1, gaps=3, seed=4]\par
+  \arithNumberLine[width=8, to=50, ticks=10, subticks=10,
+    mark={A=13, B=38}, answers]\par
+  \arithNumberLine[width=8, to=2, ticks=1, subticks=4, find={C=5/4}]\par}
+\aufgabe
+\hhgymset{solutions}\aufgabe
+\end{tkzexample}
+
+\subsubsection{\de{Sprünge}\en{Jumps}}
+\de{Sprünge zeigen Addition, Subtraktion und Vielfache. Ohne Teilstriche entsteht der leere
+Zahlenstrahl, an dem nur die Landestellen stehen.}
+\en{Jumps show addition, subtraction and multiples. Without ticks you get the empty number line with
+numbers only where the jumps land.}
+\begin{tkzexample}[wide]
+\arithNumberLine[width=8, to=20, ticks=5, subticks=5, 
+  jumps={2,+5*2,+3,-4}]\par
+\arithNumberLine[width=8, from=30, to=80, ticks=none, jumps={38,+2,+20,+5}]\par
+\arithNumberLine[width=8, to=12, jumps={0,+3*4}, jump gaps={2,4}]\par
+\arithNumberLine[width=8, to=12, jumps={0,+4*3}, jump labels=none]
+\end{tkzexample}
+
+\subsubsection{\de{Lupe}\en{Magnifier}}
+\begin{tkzexample}[wide]
+\arithNumberLine[width=8, to=2, ticks=1, subticks=10,
+  zoom={1.2:1.3}, zoom ticks=0.02, zoom subticks=2, mark={P=1.24}]
+\end{tkzexample}
+
+\hhgymMacroSection{arithRoundingLine}
+\begin{NewMacroBox}{arithRoundingLine}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}\marg{\de{Stelle}\en{place}}}
+\de{Zeigt die Zahl zwischen ihren Nachbarn, die beiden Hälften in zwei Farben und den Pfeil zur
+gerundeten Zahl. Koordinaten: \texttt{\meta{name}-number} und \texttt{-rounded}.}
+\en{Shows the number between its neighbours, the two halves in two colours and the arrow to the rounded
+number. Coordinates: \texttt{\meta{name}-number} and \texttt{-rounded}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\arithDocNumber}{347}{\de{Zahl}\en{number}}
+\TAline{\de{Stelle}\en{place}}{10}{\de{auf diese Stelle runden}\en{round to this place}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{10}{\de{Länge in cm}\en{length in cm}}
+\TOline{labels}{ends}{\de{\texttt{ends}: Enden und Mitte; \texttt{all}: alle Striche}\en{\texttt{ends}: ends and middle; \texttt{all}: all ticks}}
+\TOline{format}{auto}{\de{Schreibweise an den Strichen wie bei \cs{arithNumberLine}}\en{notation at the ticks as in \cs{arithNumberLine}}}
+\TOline{subticks}{1}{\de{feine Teilung}\en{subdivision}}
+\TOline{statement}{false}{\de{Ergebnis unter das Bild schreiben}\en{write the result below the picture}}
+\TOline{blank}{false}{\de{ohne Pfeil und Ergebnis; \texttt{solutions} zeigt beides}\en{without arrow and result; \texttt{solutions} shows both}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithRoundingLine[width=8, statement]{347}{10}\par
+\arithRoundingLine[width=8, labels=all, subticks=2]{2.835}{0.1}\par
+\arithRoundingLine[width=8, statement, blank]{6512}{1000}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Stellenwerttafel}\en{Place value table}}
+\hhgymMacroSection{arithPlaceValue}
+\begin{NewMacroBox}{arithPlaceValue}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumbers}}
+\de{Trägt eine oder mehrere Zahlen in eine Stellenwerttafel ein, eine Zahl je Zeile. Die Tafel reicht
+bis zu den hundert Billionen und bis zu den Millionsteln. Mit \texttt{3|14|2} gibt man die Anzahl in
+jeder Spalte selbst an, auch mehr als neun. Jedes Feld ist eine Koordinate
+\texttt{\meta{name}-\meta{Zeile}-\meta{Stelle}}; die Stelle ist der Exponent, für die Zehntel
+\texttt{m1}.}
+\en{Enters one or more numbers into a place value table, one number per row. The table reaches up to
+hundred trillions and down to millionths. With \texttt{3|14|2} you give the count in each column
+yourself, even more than nine. Every cell is a coordinate
+\texttt{\meta{name}-\meta{row}-\meta{place}}; the place is the exponent, \texttt{m1} for the tenths.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\arithDocNumbers}{342; 5.08}{\de{Liste oder leer}\en{list or empty}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{digits}{\de{\texttt{digits}, \texttt{counters} (Plättchen) oder \texttt{both}}\en{\texttt{digits}, \texttt{counters} or \texttt{both}}}
+\TOline{numbers}{none}{\de{Spalte mit der Zahl: \texttt{left} oder \texttt{right}}\en{column with the number: \texttt{left} or \texttt{right}}}
+\TOline{words}{false}{\de{Spalte mit dem Zahlwort}\en{column with the number in words}}
+\TOline{words width}{5}{\de{ihre Breite in cm}\en{its width in cm}}
+\TOline{blank}{---}{\de{leer lassen: \texttt{digits}, \texttt{counters}, \texttt{numbers}, \texttt{words}; ohne Wert alles}\en{leave empty: \texttt{digits}, \texttt{counters}, \texttt{numbers}, \texttt{words}; without a value everything}}
+\TOline{gaps}{---}{\de{einzelne Felder leer lassen: Anzahl, \texttt{all} oder \texttt{\{\meta{Zeile}:\meta{Stelle}\}}}\en{leave single cells empty: how many, \texttt{all}, or \texttt{\{\meta{row}:\meta{place}\}}}}
+\TOline{seed}{1}{\de{Startzahl für die Auswahl der Lücken}\en{seed for the choice of the gaps}}
+\TOline{rows}{---}{\de{Zahl der Zeilen, mit leeren aufgefüllt}\en{number of rows, filled up with empty ones}}
+\arithDocTable
+\arithDocColors
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithPlaceValue{30472; 5.08}\par
+\arithPlaceValue[head={classes,short}, numbers=left]{7030472; 512}\par
+\arithPlaceValue[head=names, show=both, highest=100]{342; 205}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithPlaceValue[show=counters, colors=places, head={short,values}]{3|14|2}
+\qquad
+\arithPlaceValue[head=powers, lowest=0.01, comma=none]{342}
+\end{tkzexample}
+\de{Zum Ausfüllen: einzelne Lücken, leere Spalten oder leere Zeilen.}
+\en{To be filled in: single gaps, empty columns or empty rows.}
+\begin{tkzexample}[wide]
+\arithPlaceValue[gaps={1:10, 2:1}, numbers=right]{347; 582}
+\qquad
+\arithPlaceValue[highest=1000, rows=3, row height=0.8, column width=0.8]{}\par
+\arithPlaceValue[words, words width=4, blank=words]{342; 1205}\par
+\hhgymset{solutions}
+\arithPlaceValue[words, words width=4, blank=words]{342; 1205}
+\end{tkzexample}
+
+\hhgymMacroSection{arithRegroup}
+\begin{NewMacroBox}{arithRegroup}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Bündelt oder entbündelt in der Stellenwerttafel: Zehn Plättchen einer Stelle werden zu einem der
+nächsthöheren und umgekehrt. Jeder Tausch bekommt eine eigene Zeile. Fehlt beim Entbündeln in einer
+Spalte ein Plättchen, holt der Befehl es zuerst aus der nächsthöheren.}
+\en{Bundles or unbundles in the place value table: ten counters of one place become one of the next
+higher place, and vice versa. Every exchange gets a row of its own. If a column has no counter to
+unbundle, the command first takes one from the next higher place.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\arithDocNumber}{2|14|13}{\de{Zahl oder Anzahlen je Stelle}\en{number or counts per place}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{mode}{bundle}{\de{\texttt{bundle} (bündeln) oder \texttt{unbundle}; mit \texttt{at} ist \texttt{unbundle} voreingestellt}\en{\texttt{bundle} or \texttt{unbundle}; with \texttt{at} the default is \texttt{unbundle}}}
+\TOline{at}{\de{alle}\en{all}}{\de{Stellen, an denen getauscht wird; beim Entbündeln sonst \texttt{10}}\en{places where to exchange; \texttt{10} when unbundling}}
+\TOline{show}{counters}{\de{\texttt{counters} oder \texttt{digits}}\en{\texttt{counters} or \texttt{digits}}}
+\TOline{notes}{true}{\de{den Tausch rechts notieren}\en{write the exchange on the right}}
+\TOline{blank}{false}{\de{nur die erste Zeile; \texttt{solutions} zeigt alles}\en{only the first row; \texttt{solutions} shows everything}}
+\arithDocTable
+\arithDocColors
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithRegroup{2|14|13}
+\qquad
+\arithRegroup[mode=unbundle, at=10]{302}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithRegroup[show=digits]{2|14|13}
+\qquad
+\arithRegroup[colors=places, notes=false]{1|12}
+\qquad
+\arithRegroup[blank]{1|12}
+\end{tkzexample}
+
+\hhgymMacroSection{arithShift}
+\begin{NewMacroBox}{arithShift}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}\marg{\de{Faktor}\en{factor}}}
+\de{Multipliziert oder dividiert mit einer Zehnerpotenz: Jede Ziffer rückt in eine andere Spalte, das
+Komma bleibt stehen. Neue Nullen sind hervorgehoben. Felder haben die Koordinaten
+\texttt{\meta{name}-1-\meta{Stelle}} und \texttt{-2-\meta{Stelle}}.}
+\en{Multiplies or divides by a power of ten: every digit moves to another column, the decimal point
+stays. New zeros are highlighted. Cells have the coordinates
+\texttt{\meta{name}-1-\meta{place}} and \texttt{-2-\meta{place}}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\arithDocNumber}{4.07}{\de{Zahl ohne Periode}\en{number without a repeating part}}
+\TAline{\de{Faktor}\en{factor}}{*100}{\de{\texttt{*10}, \texttt{*100}, \texttt{:10}, \texttt{:1000}}\en{\texttt{*10}, \texttt{*100}, \texttt{:10}, \texttt{:1000}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{numbers}{none}{\de{Spalte mit den Zahlen: \texttt{left} oder \texttt{right}}\en{column with the numbers: \texttt{left} or \texttt{right}}}
+\TOline{notes}{true}{\de{Rechnung rechts notieren}\en{write the operation on the right}}
+\TOline{blank}{false}{\de{zweite Zeile leer; \texttt{solutions} füllt sie}\en{second row empty; \texttt{solutions} fills it}}
+\arithDocTable
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithShift[numbers=left]{4.07}{*1000}
+\qquad
+\arithShift{35}{:100}\par
+\arithShift[blank, head=names]{0.6}{*10}
+\end{tkzexample}
+
+\hhgymMacroSection{arithNeighbours}
+\begin{NewMacroBox}{arithNeighbours}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumbers}}
+\de{Tabelle mit Vorgänger und Nachfolger, Nachbarzehnern, Nachbarhundertern und so weiter. Ist die Zahl
+selbst ein Zehner, sind ihre Nachbarzehner der vorige und der nächste.}
+\en{Table of the previous and next number, the neighbouring tens, hundreds and so on. If the number is
+itself a multiple of ten, its neighbours are the previous and the next multiple.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\arithDocNumbers}{347,1299}{\de{eine Zahl je Zeile}\en{one number per row}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{places}{1,10,100}{\de{Stellen, auch \texttt{0.1}}\en{places, also \texttt{0.1}}}
+\TOline{head}{short}{\de{\texttt{short}, \texttt{names} oder \texttt{none}}\en{\texttt{short}, \texttt{names} or \texttt{none}}}
+\TOline{row height}{0.6}{\de{kleinste Zeilenhöhe in cm}\en{minimum height of the rows in cm}}
+\TOline{blank}{false}{\de{nur die Zahlen in der Mitte}\en{only the numbers in the middle}}
+\TOline{gaps}{---}{\de{Zahl der leeren Felder oder \texttt{all}}\en{number of empty cells or \texttt{all}}}
+\TOline{seed}{1}{\de{Startzahl für die Auswahl der Lücken}\en{seed for the choice of the gaps}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithNeighbours{347,1299,350}\par
+\arithNeighbours[places={1,10}, head=names, gaps=4, seed=2]{58,601}\par
+\hhgymset{solutions}
+\arithNeighbours[places={0.1,1}, blank]{3.47}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Zahlen im Text}\en{Numbers in the text}}
+\de{Diese Befehle liefern Text oder eine Formel und gehen in Absätzen, Formeln und Tabellen.}
+\en{These commands give text or a formula and work in paragraphs, formulas and tables.}
+
+\hhgymMacroSection{arithValue}
+\begin{NewMacroBox}{arithValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{term}}}
+\de{Rechnet einen Term genau aus und setzt ihn in der Schreibweise der Sprache.}
+\en{Evaluates a term exactly and prints it in the notation of the language.}
+\begin{hhgymTable}
+\OptHead
+\TOline{format}{auto}{\de{\texttt{fraction}, \texttt{mixed}, \texttt{decimal}, \texttt{percent}; \texttt{auto} wie eingegeben}\en{\texttt{fraction}, \texttt{mixed}, \texttt{decimal}, \texttt{percent}; \texttt{auto} as entered}}
+\TOline{reduce}{true}{\de{einen eingegebenen Bruch kürzen}\en{reduce a fraction that was entered}}
+\TOline{digits}{---}{\de{auf so viele Stellen nach dem Komma runden}\en{round to this many decimal places}}
+\arithDocGap
+\arithDocGroup
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithValue{3/4+1/2}, \arithValue[format=mixed]{3/4+1/2}\\
+\arithValue[format=decimal]{1/7}, \arithValue[format=decimal, digits=2]{1/7}\\
+\arithValue[format=percent]{3/8}, \arithValue[reduce=false]{6/8}\\
+$12\cdot 12=\arithValue[gap]{12*12}$, \arithValue{1234567.89}
+\end{tkzexample}
+
+\hhgymMacroSection{arithRound}
+\begin{NewMacroBox}{arithRound}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}\marg{\de{Stelle}\en{place}}}
+\de{Rundet auf eine Stelle, ab 5 aufwärts. Nullen, die zur Genauigkeit gehören, bleiben stehen.}
+\en{Rounds to a place, 5 is rounded up. Zeros that show the precision are kept.}
+\begin{hhgymTable}
+\OptHead
+\arithDocEquation
+\arithDocGap
+\TOline{format}{decimal}{\de{Schreibweise wie bei \cs{arithValue}}\en{notation as in \cs{arithValue}}}
+\arithDocGroup
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithRound{347}{10}, \arithRound[equation]{2.98}{0.1}\\
+\arithRound[equation]{84512}{1000}, \arithRound[equation, gap]{3.449}{0.1}
+\end{tkzexample}
+
+\hhgymMacroSection{arithExpanded}
+\begin{NewMacroBox}{arithExpanded}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Zerlegt eine Zahl in ihre Stellenwerte.}
+\en{Splits a number into its place values.}
+\begin{hhgymTable}
+\OptHead
+\TOline{form}{products}{\de{\texttt{products}, \texttt{values}, \texttt{powers} oder \texttt{places}}\en{\texttt{products}, \texttt{values}, \texttt{powers} or \texttt{places}}}
+\arithDocEquation
+\arithDocGap
+\arithDocGroup
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithExpanded[equation]{30472}\\
+\arithExpanded[form=values]{30472}\\
+\arithExpanded[form=powers]{5.08}\\
+\arithExpanded[form=places]{5.08}
+\end{tkzexample}
+
+\hhgymMacroSection{arithWords}
+\begin{NewMacroBox}{arithWords}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Schreibt eine Zahl in Worten, deutsch oder englisch je nach Sprache des Dokuments.}
+\en{Writes a number in words, in German or English depending on the language of the document.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{\de{wie eingegeben}\en{as entered}}{\de{\texttt{mixed}, \texttt{fraction}, \texttt{decimal} oder \texttt{percent}}\en{\texttt{mixed}, \texttt{fraction}, \texttt{decimal} or \texttt{percent}}}
+\arithDocGap
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithWords{1230472}, \arithWords{3/4}, \arithWords{5.08}\\
+\arithWords[kind=mixed]{7/4}, {\hhgymset{language=en}\arithWords{342}}
+\end{tkzexample}
+
+\hhgymMacroSection{arithRoman}
+\begin{NewMacroBox}{arithRoman}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Schreibt eine Zahl von 1 bis 3999 mit römischen Zahlzeichen.}
+\en{Writes a number from 1 to 3999 in Roman numerals.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{false}{\de{die Zerlegung zeigen}\en{show how it is composed}}
+\arithDocEquation
+\arithDocGap
+\arithDocGroup
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithRoman{2026}, \arithRoman[equation, steps]{1994}\\
+\arithRoman[equation, gap]{49}
+\end{tkzexample}
+
+\hhgymMacroSection{arithFromRoman}
+\begin{NewMacroBox}{arithFromRoman}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeichen}\en{numeral}}}
+\de{Liest eine römische Zahl. Falsch gebildete Zahlen wie IIX meldet der Befehl in der Log-Datei.}
+\en{Reads a Roman numeral. Malformed ones such as IIX are reported in the log file.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{false}{\de{die Zerlegung zeigen}\en{show how it is composed}}
+\arithDocEquation
+\arithDocGap
+\arithDocGroup
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFromRoman{MMXXVI}, \arithFromRoman[equation, steps]{CDXLIV}\\
+\arithFromRoman[equation, gap]{XCIX}
+\end{tkzexample}
+
+\hhgymMacroSection{arithCompare}
+\begin{NewMacroBox}{arithCompare}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}\marg{\arithDocNumber}}
+\de{Setzt das richtige Zeichen $<$, $>$ oder $=$ zwischen zwei Zahlen.}
+\en{Puts the right sign $<$, $>$ or $=$ between two numbers.}
+\begin{hhgymTable}
+\OptHead
+\TOline{gap}{false}{\de{Kästchen statt des Zeichens}\en{box instead of the sign}}
+\TOline{format}{auto}{\de{Schreibweise wie bei \cs{arithValue}}\en{notation as in \cs{arithValue}}}
+\arithDocGroup
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithCompare{3/4}{0.7}, \arithCompare{0.3}{0.30}\\
+\arithCompare[gap]{3/4}{2/3}\\
+{\hhgymset{solutions}\arithCompare[gap]{3/4}{2/3}}
+\end{tkzexample}
+
+\hhgymMacroSection{arithOrder}
+\begin{NewMacroBox}{arithOrder}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumbers}}
+\de{Ordnet Zahlen der Größe nach.}
+\en{Puts numbers in order.}
+\begin{hhgymTable}
+\OptHead
+\TOline{descending}{false}{\de{mit der größten beginnen}\en{start with the largest}}
+\TOline{gap}{false}{\de{ein Kästchen für jede Zahl}\en{a box for every number}}
+\TOline{format}{auto}{\de{Schreibweise wie bei \cs{arithValue}}\en{notation as in \cs{arithValue}}}
+\arithDocGroup
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithOrder{0.3, 1/4, 0.25, 2/7}\\
+\arithOrder[descending]{-3, 5, -7}\\
+\arithOrder[gap]{0.3, 0.03, 0.33}
+\end{tkzexample}
+
+\hhgymMacroSection{arithRawValue}
+\begin{NewMacroBox}{arithRawValue}{\marg{\de{Term}\en{term}}}
+\de{Gibt eine rohe Zahl mit Dezimalpunkt aus, zum Beispiel für Ti\emph{k}Z.}
+\en{Gives a raw number with a decimal point, for example for Ti\emph{k}Z.}
+\end{NewMacroBox}
+\hhgymMacroSection{arithStore}
+\begin{NewMacroBox}{arithStore}{\marg{\de{Makro}\en{macro}}\marg{\de{Term}\en{term}}}
+\de{Speichert die rohe Zahl in einem Makro.}
+\en{Stores the raw number in a macro.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Makro}\en{macro}}{\textbackslash x}{\de{Name des Makros}\en{name of the macro}}
+\TAline{\de{Term}\en{term}}{3/4+1/8}{\de{Rechnung wie bei \cs{arithValue}}\en{computation as in \cs{arithValue}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\arithRawValue{3/4+1/8}\par
+\arithStore{\x}{3*(1/2+1/4)}
+\tikz\draw[|-|] (0,0) -- (\x,0);
+\end{tkzexample}
+
+\hhgymMacroSection{arithgap}
+\begin{NewMacroBox}{arithgap}{\marg{\de{Inhalt}\en{content}}}
+\de{Ein Kästchen zum Ausfüllen. Es wächst mit dem Inhalt; \cs{arithgapwidth} ist die kleinste Breite.
+Mit \texttt{solutions} steht der Inhalt in Rot darin, und das Kästchen bleibt gleich groß.}
+\en{A box to be filled in. It grows with its content; \cs{arithgapwidth} is the minimum width. With
+\texttt{solutions} the content is shown in red, and the box keeps its size.}
+\end{NewMacroBox}
+\hhgymMacroSection{arithsolution}
+\begin{NewMacroBox}{arithsolution}{\marg{\de{Inhalt}\en{content}}}
+\de{Setzt den Inhalt im Stil der Lösungen.}
+\en{Prints the content in the style of solutions.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+$7\cdot 8=\arithgap{56}$ \qquad
+{\hhgymset{solutions}$7\cdot 8=\arithgap{56}$} \qquad
+{\setlength\arithgapwidth{4em}$7\cdot 8=\arithgap{56}$} \qquad
+$7\cdot 8=\arithsolution{56}$
+\end{tkzexample}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das ganze Dokument oder
+bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil, \texttt{.append style} ergänzt ihn. Die
+Probe zeigt den Stil an einem einfachen Stück; ein Strich steht dort, wo ein Stil allein nichts
+zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the whole document or
+until the end of the group: \texttt{.style} replaces a style, \texttt{.append style} adds to it. The
+sample shows the style on a simple piece; a dash marks styles that draw nothing on their own.}
+
+\subsection{\de{Zahlenstrahl}\en{Number line}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{arith axis}{draw=black, line width=0.8pt}{\de{Achse}\en{axis}}
+\hhgymStyle{none}{arith arrow}{-\{Stealth[length=7pt]\}}{\de{Pfeilspitze}\en{arrow tip}}
+\hhgymStyle{none}{arith both arrows}{\{Stealth[length=7pt]\}-\{Stealth[length=7pt]\}}{\de{Spitzen an beiden Enden}\en{tips at both ends}}
+\hhgymStyle{line}{arith tick}{draw=black, line width=0.8pt}{\de{Teilstriche}\en{ticks}}
+\hhgymStyle{line}{arith subtick}{draw=black, line width=0.4pt}{\de{feine Teilstriche}\en{small ticks}}
+\hhgymStyle{text}{arith tick label}{inner sep=1pt, font=\textbackslash small}{\de{Zahlen am Strahl}\en{numbers at the line}}
+\hhgymStyle{fdot}{arith mark}{fill=arithcolor, draw=none}{\de{Marken}\en{marks}}
+\hhgymStyle{text}{arith mark label}{inner sep=1.5pt, text=arithcolor}{\de{ihre Beschriftung}\en{their labels}}
+\hhgymStyle{line}{arith mark line}{draw=arithcolor, line width=0.4pt}{\de{Hilfslinien der Marken}\en{lines of the marks}}
+\hhgymStyle{line}{arith interval}{draw=arithcolor!55, line width=3pt, line cap=round}{\de{hervorgehobene Abschnitte}\en{highlighted sections}}
+\hhgymStyle{line}{arith jump}{draw=arithcolor, line width=0.8pt, -\{Stealth[length=5pt]\}}{\de{Sprünge}\en{jumps}}
+\hhgymStyle{none}{arith jump back}{\de{leer}\en{empty}}{\de{Zusatz für Sprünge nach links}\en{addition for jumps to the left}}
+\hhgymStyle{text}{arith jump label}{inner sep=1.5pt, font=\textbackslash small, text=arithcolor}{\de{ihre Beschriftung}\en{their labels}}
+\hhgymStyle{area}{arith zoom area}{fill=arithcolor!10}{\de{Fläche der Lupe}\en{area of the magnifier}}
+\hhgymStyle{line}{arith zoom line}{draw=arithcolor!70, line width=0.4pt, densely dashed}{\de{ihre Ränder}\en{its borders}}
+\hhgymStyle{text}{arith answer}{inner sep=1pt, anchor=west}{\de{Antwortzeile}\en{answer line}}
+\hhgymStyle{line}{arith round down}{draw=arithcolor!55, line width=3pt}{\de{Hälfte zum Abrunden}\en{half that is rounded down}}
+\hhgymStyle{line}{arith round up}{draw=orange!80, line width=3pt}{\de{Hälfte zum Aufrunden}\en{half that is rounded up}}
+\hhgymStyle{line}{arith round arrow}{draw=red!80!black, line width=1pt, -\{Stealth[length=6pt]\}}{\de{Pfeil zur gerundeten Zahl}\en{arrow to the rounded number}}
+\hhgymStyle{text}{arith statement}{inner sep=2pt}{\de{Ergebnis unter dem Bild}\en{result below the picture}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith axis/.append style={line width=1.5pt},
+  arith jump back/.style={red, densely dashed},
+  arith tick label/.append style={font=\bfseries}}
+\arithNumberLine[width=8, to=10, jumps={1,+7,-3}]
+\end{tkzexample}
+
+\subsection{\de{Tafeln und Lösungen}\en{Tables and solutions}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{arith table}{draw=black!70, line width=0.5pt}{\de{innere Linien}\en{inner lines}}
+\hhgymStyle{line}{arith table frame}{draw=black, line width=0.9pt}{\de{Rahmen}\en{frame}}
+\hhgymStyle{area}{arith head}{fill=arithcolor!15}{\de{Kopfzeile}\en{header row}}
+\hhgymStyle{text}{arith head label}{inner sep=1pt, font=\textbackslash small, align=center}{\de{ihr Text}\en{its text}}
+\hhgymStyle{line}{arith comma}{draw=black, line width=1.6pt}{\de{Linie am Komma}\en{line at the decimal point}}
+\hhgymStyle{text}{arith digit}{inner sep=1pt}{\de{Ziffern}\en{digits}}
+\hhgymStyle{text}{arith digit new}{text=orange!85!black}{\de{neue und geänderte Ziffern}\en{new and changed digits}}
+\hhgymStyle{fdot}{arith counter}{fill=arithcolor, draw=arithcolor!60!black, line width=0.3pt}{\de{Plättchen}\en{counters}}
+\hhgymStyle{fdot}{arith counter moved}{fill=orange!85, draw=orange!50!black}{\de{getauschte Plättchen}\en{exchanged counters}}
+\hhgymStyle{fdot}{arith counter 0}{fill=arithplace0, draw=arithplace0!60!black}{\de{Einer}\en{ones}}
+\hhgymStyle{fdot}{arith counter 1}{fill=arithplace1, draw=arithplace1!60!black}{\de{Zehner}\en{tens}}
+\hhgymStyle{fdot}{arith counter 2}{fill=arithplace2, draw=arithplace2!60!black}{\de{Hunderter}\en{hundreds}}
+\hhgymStyle{line}{arith bundle}{draw=orange!85!black, line width=0.7pt, rounded corners=2pt}{\de{Rand um zehn Plättchen}\en{border around ten counters}}
+\hhgymStyle{line}{arith exchange}{draw=orange!85!black, line width=0.8pt, -\{Stealth[length=5pt]\}}{\de{Pfeil beim Tauschen}\en{arrow of an exchange}}
+\hhgymStyle{line}{arith shift}{draw=arithcolor, line width=0.8pt, -\{Stealth[length=5pt]\}}{\de{Pfeile beim Verschieben}\en{arrows of a shift}}
+\hhgymStyle{text}{arith note}{inner sep=2pt, font=\textbackslash small, anchor=west}{\de{Notizen rechts}\en{notes on the right}}
+\hhgymStyle{text}{arith words}{inner sep=2pt, font=\textbackslash small, align=left}{\de{Zahlwörter}\en{number words}}
+\hhgymStyle{text}{arith solution}{text=red!80!black}{\de{Lösungen}\en{solutions}}
+\hhgymStyle{fdot}{arith solution mark}{fill=red!80!black, draw=none}{\de{Marken und Plättchen der Lösung}\en{marks and counters of the solution}}
+\hhgymStyle{line}{arith solution line}{draw=red!80!black}{\de{ihre Linien}\en{their lines}}
+\hhgymStyle{line}{arith grid}{draw=arithcolor!25, line width=0.3pt}{\de{Karogitter}\en{squared paper}}
+\hhgymStyle{none}{arith covered}{transparency group, opacity=0}{\de{Teile nach dem gezeigten Schritt}\en{parts after the step shown}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith head/.style={fill=yellow!40},
+  arith counter/.append style={fill=teal},
+  arith digit/.append style={font=\large}}
+\arithPlaceValue[show=both]{253}
+\end{tkzexample}
+\de{Mit \texttt{print=bw} unterscheiden sich Plättchen, Rundungshälften und Sprünge durch ihre Form
+statt durch die Farbe:}
+\en{With \texttt{print=bw}, counters, halves and jumps differ in their form instead of their colour:}
+\begin{tkzexample}[wide]
+\hhgymset{print=bw}
+\arithPlaceValue[show=counters, colors=places]{253}
+\qquad
+\arithRegroup{1|12}\par
+\arithRoundingLine[width=8]{347}{10}
+\end{tkzexample}
