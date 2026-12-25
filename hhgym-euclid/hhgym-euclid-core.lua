@@ -12,6 +12,36 @@ local function z(n) return "z." .. key(n) end
 local function fail(s) error(s, 0) end
 
 --------------------------------------------------------------------------------
+-- Teile, die auch die Bibliotheken benutzen
+--------------------------------------------------------------------------------
+-- Text unter die Figur; list = Punkte, die ihre Groesse bestimmen
+function E.below(f, O, list, lines, room)
+  if O.statement ~= nil and not K.bool(O.statement, true) then return end
+  local x1, x2, y = math.huge, -math.huge, math.huge
+  for _, n in ipairs(list) do
+    local p = E.point(n)
+    x1, x2, y = min(x1, p.re), max(x2, p.re), min(y, p.im)
+  end
+  f:tex(("\\node[euclid statement] at (%s,%s) {%s};"):format(short((x1 + x2) / 2, 3), short(y - (room or 0.5), 3), table.concat(lines, "\\\\")))
+end
+-- rechter Winkel XSY; tkz-euclide braucht die Schenkel gegen den Uhrzeigersinn
+function E.square(f, X, S, Y, size)
+  if E.cross(S, X, Y) < 0 then X, Y = Y, X end
+  f:tex("\\tkzMarkRightAngle[german, euclid angle, size=" .. (size or 0.35) .. "](" .. X .. "," .. S .. "," .. Y .. ")")
+end
+function E.origin(O)
+  local p = type(O.at) == "string" and K.splittop(O.at:match("^%((.*)%)$") or O.at) or { 0, 0 }
+  return "point:new(" .. number(num(p[1], 0)) .. ", " .. number(num(p[2], 0)) .. ")"
+end
+-- Masspfeil im Abstand d neben AB (negativ: andere Seite)
+function F:measure(A, B, d, text, style)
+  local a = ("($(%s)!%scm!-90:(%s)$)"):format(A, short(d), B)
+  local b = ("($(%s)!%scm!90:(%s)$)"):format(B, short(d), A)
+  self:tex(("\\draw[euclid extension] (%s) -- %s (%s) -- %s;"):format(A, a, B, b))
+  self:tex("\\draw" .. opt("euclid measure", style) .. " " .. a .. " -- " .. (text and "node[euclid measure label] {" .. text .. "} " or "") .. b .. ";")
+end
+
+--------------------------------------------------------------------------------
 -- Dreiecke aus Angaben
 --------------------------------------------------------------------------------
 local sides, angles = { "a", "b", "c" }, { "alpha", "beta", "gamma" }
@@ -246,7 +276,7 @@ function E.build(f, P, O, default)
   f:triangle(P[1], P[2], P[3])
 end
 E.trianglekeys = parts
-E.sidename, E.anglename = sidename, anglename
+E.sidename, E.anglename, E.equals = sidename, anglename, equals
 C.triangle = { args = 3, free = true, known = D.set(parts), run = function(f, P, O)
   local sol, kind, given, role = solve(O)
   if not sol then
@@ -758,8 +788,5 @@ C.measure = { args = 2, known = D.set("offset"), run = function(f, P, O)
   if t == nil and E.labelmode(O) then t = nil
   elseif t == nil or t == true then t = "$" .. E.length(f.q, dist(A, B)) .. "$"
   elseif f.q.values then t = equals(t, E.length(f.q, dist(A, B))) end
-  local a = ("($(%s)!%scm!-90:(%s)$)"):format(A, short(d), B)
-  local b = ("($(%s)!%scm!90:(%s)$)"):format(B, short(d), A)
-  f:tex(("\\draw[euclid extension] (%s) -- %s (%s) -- %s;"):format(A, a, B, b))
-  f:tex("\\draw" .. opt("euclid measure", O.rest) .. " " .. a .. " -- " .. (t and "node[euclid measure label] {" .. t .. "} " or "") .. b .. ";")
+  f:measure(A, B, d, t, O.rest)
 end }

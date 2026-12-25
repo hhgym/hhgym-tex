@@ -22,20 +22,11 @@ local function greek(O)
   local function name(i, d) return t[i] and trim((t[i]:gsub("%$", ""))) or d end
   return name(1, "\\alpha"), name(2, "\\beta")
 end
+local below, square, origin = E.below, E.square, E.origin
 -- "=0{,}5" oder "\approx 0{,}77"
 local function eq(q, x, d)
   d = d or q.digits
   return (abs(tonumber(short(x, d)) - x) < 1e-7 and "=" or "\\approx ") .. E.show(q, x, d)
-end
--- Text unter die Figur; list = Punkte, die ihre Groesse bestimmen
-local function below(f, O, list, lines, room)
-  if O.statement ~= nil and not K.bool(O.statement, true) then return end
-  local x1, x2, y = math.huge, -math.huge, math.huge
-  for _, n in ipairs(list) do
-    local p = E.point(n)
-    x1, x2, y = min(x1, p.re), max(x2, p.re), min(y, p.im)
-  end
-  U.node(f, "euclid statement", (x1 + x2) / 2, y - (room or 0.5), table.concat(lines, "\\\\"))
 end
 local function fill(f, style, ...) f:tex("\\tkzFillPolygon" .. opt(style) .. "(" .. table.concat({ ... }, ",") .. ")") end
 local function outline(f, style, ...) f:tex("\\tkzDrawPolygon" .. opt(style) .. "(" .. table.concat({ ... }, ",") .. ")") end
@@ -48,15 +39,6 @@ end
 -- nur Text
 local function name(f, fn, A, B, t, P)
   if E.dist(A, B) > 0.02 then f:segmentlabel(A, B, t, P, fn and "euclid label, euclid " .. fn .. " label" or nil) end
-end
--- rechter Winkel XSY; tkz-euclide braucht die Schenkel gegen den Uhrzeigersinn
-local function square(f, X, S, Y, size)
-  if E.cross(S, X, Y) < 0 then X, Y = Y, X end
-  f:tex("\\tkzMarkRightAngle[german, euclid angle, size=" .. (size or 0.35) .. "](" .. X .. "," .. S .. "," .. Y .. ")")
-end
-local function origin(O)
-  local p = type(O.at) == "string" and K.splittop(O.at:match("^%((.*)%)$") or O.at) or { 0, 0 }
-  return "point:new(" .. number(num(p[1], 0)) .. ", " .. number(num(p[2], 0)) .. ")"
 end
 local function angletext(f, text, k, s, w)
   return text(k, "$" .. s .. (f.q.values and "=" .. E.degrees(f.q, w) or "") .. "$")
