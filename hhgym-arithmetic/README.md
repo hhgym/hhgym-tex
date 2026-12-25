@@ -43,7 +43,7 @@ für den Schwarzweißdruck.
 
 ## Bibliotheken
 
-`\usepackage[written,fractions,proportion,units,mental,factors,integers,equations,animation,bases,binomial]{hhgym-arithmetic}` lädt sie.
+`\usepackage[written,fractions,proportion,units,mental,factors,integers,equations,roots,historic,animation,bases,binomial]{hhgym-arithmetic}` lädt sie.
 
 | Bibliothek | Inhalt |
 |---|---|
@@ -55,6 +55,8 @@ für den Schwarzweißdruck.
 | `factors` | Teiler, Primfaktoren, ggT und kgV, euklidischer Algorithmus: `\arithFactorize`, `\arithGcd`, `\arithLcm`, `\arithFactorTree`, `\arithDivisorPairs`, `\arithDivisibility`, `\arithNumberChart`, `\arithEuclid`, `\arithEuclidSquares` |
 | `integers` | negative Zahlen: `\arithThermometer`, `\arithElevation`, `\arithAccount`, `\arithIntegerArrows`, `\arithCounters`, `\arithSignCalculate`, `\arithSignPattern` |
 | `equations` | lineare Gleichungen: `\arithSolve`, `\arithEquationScale`, `\arithEquationBar`, `\arithOperatorChain` |
+| `roots` | Quadratwurzeln mit dem Heron-Verfahren: `\arithHeron`, `\arithHeronSquares` |
+| `historic` | Rechnen früher und anderswo: `\arithAbacus`, `\arithCountingBoard`, `\arithNapier`, `\arithLattice`, `\arithDoubling`, `\arithSlideRule` |
 | `animation` | Schritte nebeneinander, als Film im PDF oder auf Folien, fertige Filme: `\arithSteps`, `\arithPlay`, `\arithSlides`, `\arithFilm`, `\arithFrames`, `\arithAnimate` |
 | `bases` | Zahlensysteme zu beliebiger Basis: `\arithBase`, `\arithBaseExpanded`, `\arithBaseDivision`, `\arithBasePlaces`, `\arithBaseGroups`, `\arithBaseTable`, `\arithBaseOperations` |
 | `binomial` | binomische Formeln, höhere Potenzen, mehrere Summanden, Pascalsches Dreieck: `\arithExpand`, `\arithAreaModel`, `\arithBinomialFormula`, `\arithCube`, `\arithPowerArea`, `\arithPascal`, `\arithPascalPyramid` |

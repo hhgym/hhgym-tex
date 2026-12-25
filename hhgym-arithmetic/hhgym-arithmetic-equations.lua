@@ -151,7 +151,7 @@ local function solve(e, F)
 end
 T.equation = { parse = equation, solve = solve }
 
-T.textknown.arithSolve = D.set("step;layout;operations;check;gap;blank;format;solution")
+T.textknown.arithSolve = D.set("step;highlight;layout;operations;check;gap;blank;format;solution")
 T.texts.arithSolve = function(a, mm, F, lang)
   if mm.format == "decimal" then F.format = "decimal" elseif mm.format ~= "fraction" and mm.format ~= "mixed" then F.format = nil end
   local de = lang == "de"

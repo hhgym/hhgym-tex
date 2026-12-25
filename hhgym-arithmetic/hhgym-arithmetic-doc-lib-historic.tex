@@ -1,0 +1,219 @@
+% hhgym-arithmetic, Bibliothek / library historic
+\hhgymLibrarySection{historic}{\de{Rechnen früher und anderswo}\en{Calculating in other times and places}}\label{sec:historic}
+\de{Rechengeräte und Verfahren aus verschiedenen Zeiten und Ländern: Abakus, Rechnen auf den Linien, Rechenstäbchen,
+Gittermultiplikation, Verdoppeln und Halbieren, Rechenschieber. Alle Befehle kennen \texttt{step}; mit der Bibliothek
+\texttt{animation} werden daraus Filme.}
+\en{Devices and methods from different times and countries: abacus, counting board, Napier's rods, lattice multiplication, doubling
+and halving, slide rule. All commands know \texttt{step}; the library \texttt{animation} turns them into films.}
+\newcommand\arithDocResultBlank{%
+\TOline{statement}{false}{\de{Rechnung darunter schreiben}\en{write the calculation below}}
+\TOline{gap}{false}{\de{nur die Ergebnisse leer lassen; \texttt{solutions} trägt sie ein}\en{leave only the results empty; \texttt{solutions} fills them in}}}
+\newcommand\arithDocAllBlank{%
+\TOline{blank}{false}{\de{alles Gesuchte leer lassen; \texttt{solutions} trägt es ein}\en{leave everything to be found empty; \texttt{solutions} fills it in}}}
+
+\subsection{\de{Zahlen legen}\en{Laying out numbers}}
+\hhgymMacroSection{arithAbacus}
+\begin{NewMacroBox}{arithAbacus}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Eine natürliche Zahl auf dem Abakus. Es zählen die farbigen Kugeln, die am Steg liegen, beim Rechenrahmen die links
+geschobenen. Eine Kugel über dem Steg gilt fünf.}
+\en{A natural number on the abacus. The coloured beads next to the beam count, on the counting frame those pushed to the left. A
+bead above the beam is worth five.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{soroban}{\de{\texttt{soroban}: japanisch, 1 und 4 Kugeln; \texttt{suanpan}: chinesisch, 2 und 5 Kugeln; \texttt{frame}: Rechenrahmen mit zehn Kugeln je Stab}\en{\texttt{soroban}: Japanese, 1 and 4 beads; \texttt{suanpan}: Chinese, 2 and 5 beads; \texttt{frame}: counting frame with ten beads on each rod}}
+\TOline{rods}{\de{automatisch}\en{automatic}}{\de{Zahl der Stäbe}\en{number of rods}}
+\TOline{digits}{true}{\de{Ziffern anschreiben}\en{write the digits}}
+\TOline{gap}{false}{\de{Ziffern als Kästchen}\en{digits as empty boxes}}
+\TOline{blank}{false}{\de{Kugeln in Ruhelage, zum Einzeichnen; \texttt{solutions} zeigt sie in Rot}\en{beads at rest, to be drawn in; \texttt{solutions} shows them in red}}
+\TOline{size}{0.36}{\de{Kugelhöhe in cm}\en{height of a bead in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithAbacus{1759}\qquad
+\arithAbacus[kind=suanpan, rods=4]{1759}\par\medskip
+\arithAbacus[kind=frame, size=0.3]{1759}\qquad
+\arithAbacus[gap, rods=3]{286}
+\end{tkzexample}
+
+\hhgymMacroSection{arithCountingBoard}
+\begin{NewMacroBox}{arithCountingBoard}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahl oder Summe}\en{number or sum}}}
+\de{Rechnen auf den Linien, wie es Adam Ries lehrte. Ein Rechenpfennig auf einer Linie gilt 1, 10, 100 oder 1000, einer dazwischen
+5, 50 oder 500. Das Kreuz markiert die Tausenderlinie. Bei einer Summe steht jede Zahl in einem eigenen Feld.}
+\en{Calculating on the lines, as taught by Adam Ries. A counter on a line is worth 1, 10, 100 or 1000, a counter in between 5, 50 or
+500. The cross marks the line for thousands. In a sum every number has a field of its own.}
+\begin{hhgymTable}
+\OptHead
+\TOline{labels}{true}{\de{Linien beschriften}\en{label the lines}}
+\TOline{values}{false}{\de{Werte statt römischer Zahlzeichen}\en{values instead of Roman numerals}}
+\TOline{width}{3}{\de{Breite eines Feldes in cm}\en{width of a field in cm}}
+\TOline{height}{0.8}{\de{Abstand der Linien in cm}\en{distance of the lines in cm}}
+\arithDocResultBlank
+\TOline{blank}{false}{\de{ohne Rechenpfennige, zum Einzeichnen}\en{without counters, to be drawn in}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithCountingBoard[height=0.7]{1759}\quad
+\arithCountingBoard[height=0.7, width=2.5, values, statement]{267+386}
+\end{tkzexample}
+
+\subsection{\de{Multiplizieren mit Stäbchen und Gitter}\en{Multiplying with rods and lattice}}
+\hhgymMacroSection{arithNapier}
+\begin{NewMacroBox}{arithNapier}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahl oder Produkt}\en{number or product}}}
+\de{Napiersche Rechenstäbchen: Jedes trägt eine Einmaleinsreihe, Zehner und Einer durch einen Schrägstrich getrennt. Für ein Produkt
+legt man die Stäbchen des ersten Faktors nebeneinander und liest in den Zeilen des zweiten Faktors ab; schräg nebeneinander
+stehende Ziffern werden addiert. Bei einer einzelnen Zahl stehen nur die Stäbchen da, zum Ausschneiden auch
+\texttt{\textbackslash arithNapier\{123456789\}}.}
+\en{Napier's rods: each one carries a times table, tens and ones separated by a diagonal line. For a product, place the rods of the
+first factor side by side and read the rows of the second factor; digits next to each other along a diagonal are added. A single
+number gives just the rods, for cutting out also \texttt{\textbackslash arithNapier\{123456789\}}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rows}{all}{\de{mit \texttt{used} nur die gebrauchten Zeilen}\en{with \texttt{used} only the rows needed}}
+\TOline{highlight rows}{true}{\de{gebrauchte Zeilen umrahmen}\en{frame the rows needed}}
+\TOline{results}{true}{\de{Teilprodukte neben die Zeilen schreiben}\en{write the partial products next to the rows}}
+\TOline{cell}{0.7}{\de{Feldgröße in cm}\en{size of the cells in cm}}
+\arithDocResultBlank
+\arithDocAllBlank
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithNapier[cell=0.6, statement]{347*26}\qquad
+\arithNapier[rows=used, gap, statement]{58*47}
+\end{tkzexample}
+
+\hhgymMacroSection{arithLattice}
+\begin{NewMacroBox}{arithLattice}{\oarg{\de{Optionen}\en{options}}\marg{\de{Produkt}\en{product}}}
+\de{Gittermultiplikation. In jedem Feld steht das Produkt zweier Ziffern. Addiert wird schräg, von rechts unten nach links oben; das
+Ergebnis liest man links herunter und dann unten nach rechts.}
+\en{Lattice multiplication. Every cell holds the product of two digits. The digits are added along the diagonals, from the lower
+right to the upper left; the result is read down the left side and then along the bottom.}
+\begin{hhgymTable}
+\OptHead
+\TOline{carries}{true}{\de{kleine Übertragsziffern zeigen}\en{show small carried digits}}
+\TOline{cell}{0.9}{\de{Feldgröße in cm}\en{size of the cells in cm}}
+\TOline{gaps}{---}{\de{einzelne Felder leer: Anzahl oder Liste der Nummern in Klammern, zeilenweise gezählt}\en{some cells empty: their number, or a list of positions in braces, counted row by row}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\arithDocResultBlank
+\arithDocAllBlank
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithLattice[statement]{347*26}\qquad
+\arithLattice[gaps=3, gap]{58*47}\qquad
+\arithLattice[blank]{63*29}
+\end{tkzexample}
+
+\subsection{\de{Verdoppeln und Halbieren}\en{Doubling and halving}}
+\hhgymMacroSection{arithDoubling}
+\begin{NewMacroBox}{arithDoubling}{\oarg{\de{Optionen}\en{options}}\marg{\de{Produkt oder Quotient}\en{product or quotient}}}
+\de{Multiplizieren wie im alten Ägypten: 1 und der zweite Faktor werden verdoppelt. Die markierten Zeilen ergeben links zusammen den
+ersten Faktor, rechts das Produkt. Beim Teilen wählt man die Zeilen so, dass rechts möglichst viel vom Dividenden zusammenkommt. Mit
+\texttt{method=halving} wird links halbiert und rechts verdoppelt; Zeilen mit einer geraden Zahl links werden gestrichen.}
+\en{Multiplication as in ancient Egypt: 1 and the second factor are doubled. In the marked rows the left numbers add up to the first
+factor, the right ones to the product. For division, choose the rows so that the right numbers make up as much of the dividend as
+possible. With \texttt{method=halving} the left side is halved and the right side doubled; rows with an even number on the left are
+crossed out.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{doubling}{\de{\texttt{doubling} oder, nur beim Multiplizieren, \texttt{halving}}\en{\texttt{doubling} or, only for multiplication, \texttt{halving}}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl oder Liste der Nummern in Klammern, ab der zweiten Zeile gezählt}\en{some gaps: their number, or a list of positions in braces, counted from the second row}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\TOline{row height}{0.55}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\arithDocResultBlank
+\arithDocAllBlank
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithDoubling[statement]{13*24}\qquad
+\arithDoubling[method=halving, statement]{13*24}\par\medskip
+\arithDoubling[statement]{317:24}\qquad
+\arithDoubling[gaps=3, gap, statement]{21*15}
+\end{tkzexample}
+
+\subsection{\de{Rechenschieber}\en{Slide rule}}
+\hhgymMacroSection{arithSlideRule}
+\begin{NewMacroBox}{arithSlideRule}{\oarg{\de{Optionen}\en{options}}\marg{\de{Rechnung}\en{calculation}}}
+\de{Rechnungen sind \texttt{2*3}, \texttt{8:5}, \texttt{3\^{}2} und \texttt{sqrt(20)}. Beim Multiplizieren und Dividieren
+verschiebt man die Zunge mit der Skala $C$ gegen die Skala $D$; Quadrate und Wurzeln liest man zwischen $D$ und $A$ ab. Der
+Rechenschieber zeigt nur die Ziffernfolge. Das Komma setzt man mit einem Überschlag; unter der Skala steht deshalb zum Beispiel 1,75
+für 17,5.}
+\en{Calculations are \texttt{2*3}, \texttt{8:5}, \texttt{3\^{}2} and \texttt{sqrt(20)}. For multiplication and division the slide with
+scale $C$ is moved along scale $D$; squares and roots are read between $D$ and $A$. A slide rule only shows the digits. The decimal
+point is placed with an estimate; this is why the reading may be 1.75 for 17.5.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{8}{\de{Länge der Skala in cm; die Zunge kann bis zu dieser Länge überstehen}\en{length of the scale in cm; the slide may stick out by up to this length}}
+\TOline{marks}{true}{\de{abgelesene Stellen markieren}\en{mark the readings}}
+\TOline{cursor}{true}{\de{Läufer zeichnen}\en{draw the cursor}}
+\TOline{slide}{1}{\de{Lage der Zunge zwischen 0 (Ruhelage) und 1 (Ziel), für Filme}\en{position of the slide between 0 (at rest) and 1 (target), for films}}
+\TOline{digits}{3}{\de{Zahl der abgelesenen Ziffern}\en{number of digits read}}
+\TOline{statement}{false}{\de{Rechnung darunter schreiben}\en{write the calculation below}}
+\TOline{gap}{false}{\de{Ergebnis als Kästchen; \texttt{solutions} füllt es}\en{result as an empty box; \texttt{solutions} fills it}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithSlideRule[statement]{2*3}\par\medskip
+\arithSlideRule[width=6, statement]{2.5*7}\par\medskip
+\arithSlideRule[statement]{sqrt(20)}
+\end{tkzexample}
+
+\subsection{\de{Stile zu dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{text}{arith historic text}{inner sep=0pt}{\de{Rechnung unter dem Bild}\en{calculation below the picture}}
+\hhgymStyle{area}{arith abacus back}{fill=black!4, draw=none}{\de{Hintergrund}\en{background}}
+\hhgymStyle{line}{arith abacus frame}{draw=brown!60!black, line width=2pt}{\de{Rahmen}\en{frame}}
+\hhgymStyle{area}{arith abacus beam}{fill=brown!60!black, draw=none}{\de{Steg}\en{beam}}
+\hhgymStyle{line}{arith abacus rod}{draw=black!60, line width=0.9pt}{\de{Stäbe}\en{rods}}
+\hhgymStyle{area}{arith abacus bead}{fill=brown!45, draw=brown!50!black, line width=0.4pt, rounded corners=2.5pt}{\de{Kugeln}\en{beads}}
+\hhgymStyle{area}{arith abacus active}{fill=arithcolor!70, draw=arithcolor!50!black}{\de{Zusatz für zählende Kugeln}\en{added for beads that count}}
+\hhgymStyle{area}{arith abacus solution}{fill=red!60, draw=red!50!black}{\de{Zusatz für Lösungen}\en{added for solutions}}
+\hhgymStyle{text}{arith abacus digit}{inner sep=1pt}{\de{Ziffern}\en{digits}}
+\hhgymStyle{line}{arith board line}{draw=black, line width=0.7pt}{\de{Linien}\en{lines}}
+\hhgymStyle{line}{arith board divider}{draw=black!50, line width=0.5pt, densely dashed}{\de{Trennlinie zwischen den Feldern}\en{line between the fields}}
+\hhgymStyle{area}{arith board counter}{fill=arithcolor!70, draw=arithcolor!50!black, line width=0.5pt}{\de{Rechenpfennige}\en{counters}}
+\hhgymStyle{area}{arith board solution}{fill=red!60, draw=red!50!black}{\de{Zusatz für Lösungen}\en{added for solutions}}
+\hhgymStyle{text}{arith board cross}{inner sep=0pt, font=\textbackslash small}{\de{Kreuz der Tausenderlinie}\en{cross on the line for thousands}}
+\hhgymStyle{text}{arith board label}{inner sep=1pt, font=\textbackslash small}{\de{Beschriftung der Linien}\en{labels of the lines}}
+\hhgymStyle{text}{arith board space}{text=black!55, font=\textbackslash scriptsize}{\de{Zusatz für die Zwischenräume}\en{added for the spaces}}
+\hhgymStyle{text}{arith board number}{inner sep=1pt}{\de{Zahlen darunter}\en{numbers below}}
+\hhgymStyle{area}{arith napier rod}{fill=brown!12, draw=black, line width=0.7pt}{\de{Stäbchen}\en{rods}}
+\hhgymStyle{area}{arith napier head}{fill=brown!35, draw=black, line width=0.7pt}{\de{Kopf der Stäbchen}\en{head of the rods}}
+\hhgymStyle{line}{arith napier line}{draw=black!70, line width=0.4pt}{\de{Linien im Stäbchen}\en{lines on the rods}}
+\hhgymStyle{text}{arith napier digit}{inner sep=0pt, font=\textbackslash bfseries\textbackslash boldmath}{\de{Kopfziffern und Zeilennummern}\en{digits at the head and row numbers}}
+\hhgymStyle{text}{arith napier number}{inner sep=0pt, font=\textbackslash small}{\de{Zahlen der Reihen}\en{numbers of the tables}}
+\hhgymStyle{line}{arith napier row}{draw=orange!85!black, line width=1.6pt}{\de{Rahmen der gebrauchten Zeilen}\en{frame of the rows needed}}
+\hhgymStyle{text}{arith napier result}{inner sep=1pt}{\de{Teilprodukte}\en{partial products}}
+\hhgymStyle{line}{arith lattice frame}{draw=black, line width=0.9pt}{\de{Rand des Gitters}\en{border of the lattice}}
+\hhgymStyle{line}{arith lattice line}{draw=black, line width=0.6pt}{\de{Gitterlinien}\en{lines of the lattice}}
+\hhgymStyle{line}{arith lattice diagonal}{draw=black!50, line width=0.5pt}{\de{Diagonalen}\en{diagonals}}
+\hhgymStyle{text}{arith lattice factor}{inner sep=0pt, font=\textbackslash bfseries\textbackslash boldmath}{\de{Ziffern der Faktoren}\en{digits of the factors}}
+\hhgymStyle{text}{arith lattice number}{inner sep=0pt, font=\textbackslash small}{\de{Ziffern in den Feldern}\en{digits in the cells}}
+\hhgymStyle{text}{arith lattice result}{inner sep=0pt, text=arithcolor, font=\textbackslash bfseries\textbackslash boldmath}{\de{Ergebnisziffern}\en{digits of the result}}
+\hhgymStyle{line}{arith lattice gap}{draw=black!70, line width=0.4pt}{\de{Kästchen für das Ergebnis}\en{boxes for the result}}
+\hhgymStyle{text}{arith lattice carry}{inner sep=0pt, text=black!60, font=\textbackslash tiny}{\de{Übertragsziffern}\en{carried digits}}
+\hhgymStyle{text}{arith doubling number}{inner sep=1pt}{\de{Zahlen}\en{numbers}}
+\hhgymStyle{text}{arith doubling mark}{inner sep=0pt, text=orange!85!black, font=\textbackslash bfseries\textbackslash boldmath}{\de{Sterne an den gewählten Zeilen}\en{stars at the chosen rows}}
+\hhgymStyle{line}{arith doubling strike}{draw=red!70!black, line width=0.8pt}{\de{gestrichene Zeilen}\en{rows crossed out}}
+\hhgymStyle{area}{arith slide body}{fill=yellow!12, draw=black, line width=0.7pt}{\de{Körper des Rechenschiebers}\en{body of the slide rule}}
+\hhgymStyle{area}{arith slide tongue}{fill=white, draw=black, line width=0.7pt}{\de{Zunge}\en{slide}}
+\hhgymStyle{line}{arith slide tick}{draw=black, line width=0.35pt}{\de{Striche}\en{ticks}}
+\hhgymStyle{text}{arith slide number}{inner sep=0.5pt, font=\textbackslash scriptsize}{\de{Zahlen der Skalen}\en{numbers of the scales}}
+\hhgymStyle{text}{arith slide name}{inner sep=1pt, font=\textbackslash small}{\de{Namen der Skalen}\en{names of the scales}}
+\hhgymStyle{area}{arith slide mark}{fill=arithcolor, draw=none}{\de{Punkte an den abgelesenen Stellen}\en{dots at the readings}}
+\hhgymStyle{area}{arith slide mark result}{fill=orange!85!black}{\de{Zusatz für das Ergebnis}\en{added for the result}}
+\hhgymStyle{text}{arith slide reading}{inner sep=1pt, text=arithcolor}{\de{abgelesene Zahlen}\en{readings}}
+\hhgymStyle{text}{arith slide result}{text=orange!85!black}{\de{Zusatz für das Ergebnis}\en{added for the result}}
+\hhgymStyle{area}{arith slide cursor}{fill=arithcolor, fill opacity=0.12, draw=arithcolor!60!black, draw opacity=0.6, line width=0.5pt}{\de{Läufer}\en{cursor}}
+\hhgymStyle{line}{arith slide hair}{draw=red!80!black, line width=0.6pt}{\de{Strich des Läufers}\en{hairline}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith abacus active/.append style={fill=violet!50},
+  arith lattice result/.append style={text=violet}}
+\arithAbacus[rods=3]{274}\qquad \arithLattice{34*56}
+\end{tkzexample}

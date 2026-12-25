@@ -3,7 +3,7 @@
 -- Wird von hhgym-arithmetic-fractions.lua geladen und nutzt T.fractions.
 return function(T)
 local K, D, N, R, warn, F = T.K, T.D, T.N, T.R, T.warn, T.fractions
-local max, min, floor, ceil = math.max, math.min, math.floor, math.ceil
+local max, min, floor, ceil, abs = math.max, math.min, math.floor, math.ceil, math.abs
 local trim, gcd = K.trim, F.gcd
 local LIMIT = 10 ^ 12                                  -- groesser wird keine Zahl
 local function m(s) return "$" .. s .. "$" end
@@ -11,29 +11,45 @@ local function lcm(a, b) return a // gcd(a, b) * b end
 
 ------------------------------------------------------------------------
 -- Term lesen: Summe von Produkten.  { {sign=1, {op="*", f=..}, {op=":", f=..}}, ... }
+-- eine Klammer mit Rechnung steht als {op=, g=<Term>} an der Stelle eines Bruchs
 ------------------------------------------------------------------------
-local function parse(s)
+local parse
+function parse(s)
   s = (s or ""):gsub("\\cdot%s*", "*"):gsub("\\times%s*", "*"):gsub("\\div%s*", ":")
   s = s:gsub("·", "*"):gsub("×", "*"):gsub("÷", ":"):gsub("−", "-")
-  if s:find("%((%D)") or s:find("%([^)]*[%+%-%*:]") then warn("Klammern in '" .. s .. "' werden nicht unterstuetzt") return nil end
+  s = s:gsub("\\left%s*%(", "("):gsub("\\right%s*%)", ")")
   local L, sign, op, buf, ok = {}, 1, nil, "", true
+  local depth, inner, group = 0, "", nil
   local function flush()
-    if trim(buf) == "" then return false end
-    local f = F.read(trim(buf))
+    if not group and trim(buf) == "" then return false end
+    if group and trim(buf) ~= "" then ok = false end
+    local f = not group and F.read(trim(buf)) or nil
     if not op then L[#L + 1] = { sign = sign } end
-    table.insert(L[#L], { op = op or "*", f = f })
-    buf = ""
+    table.insert(L[#L], { op = op or "*", f = f, g = group })
+    buf, group = "", nil
     return true
   end
   for c in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-    if c:find("^[%+%-%*:]$") then
+    if c == "(" then
+      if depth > 0 then inner = inner .. c elseif trim(buf) ~= "" or group then ok = false end
+      depth = depth + 1
+    elseif c == ")" then
+      depth = depth - 1
+      if depth > 0 then inner = inner .. c
+      elseif depth < 0 then ok = false break
+      else
+        if inner:find("[%+%-%*:%(]") then group = parse(inner) if not group then return nil end else buf = inner end
+        inner = ""
+      end
+    elseif depth > 0 then inner = inner .. c
+    elseif c:find("^[%+%-%*:]$") then
       if flush() then
         if c == "+" or c == "-" then op, sign = nil, c == "-" and -1 or 1 else op = c end
       elseif c == "-" and #L == 0 and sign == 1 then sign = -1
       else ok = false end
     else buf = buf .. c end
   end
-  if not flush() then ok = false end
+  if depth ~= 0 or not flush() then ok = false end
   if not ok or #L == 0 then warn("Rechnung '" .. s .. "' nicht lesbar") return nil end
   return L
 end
@@ -42,7 +58,16 @@ end
 -- Rechenweg: Liste von Formeln, dazu das Ergebnis n/d.
 -- o = {lang=, frac=, steps=, factors=, cancel=, product=, mixed=, gap=, gaps=, seed=}
 ------------------------------------------------------------------------
-local function chain(L, o)
+local function leaf(f, o)                             -- Zahl, wie sie geschrieben wurde
+  local FR = o.frac or "\\frac"
+  if f.kind == "mixed" then
+    local z = f.n // f.d
+    return (z > 0 and z or "") .. (f.n % f.d > 0 and FR .. "{" .. f.n % f.d .. "}{" .. f.d .. "}" or "")
+  end
+  if f.kind == "decimal" or f.kind == "percent" then return N.tex(f.z, { lang = o.lang, format = f.kind == "percent" and "percent" or nil }) end
+  return f.d == 1 and tostring(f.n) or FR .. "{" .. f.n .. "}{" .. f.d .. "}"
+end
+local function flat(L, o)
   local S, FR = {}, o.frac or "\\frac"
   local dot, colon = "\\cdot ", o.lang == "de" and "\\mathbin{:}" or "\\div "
   -- Zahlen spaeterer Schritte tragen Marken, damit daraus Luecken werden koennen
@@ -72,13 +97,7 @@ local function chain(L, o)
       if x.op == ":" and x.f.n == 0 then warn("Durch null kann man nicht teilen") return nil end
     end
   end
-  push(sum(L, function(t) return prod(t, function(f)
-    if f.kind == "mixed" then
-      local z = f.n // f.d
-      return (z > 0 and z or "") .. (f.n % f.d > 0 and FR .. "{" .. f.n % f.d .. "}{" .. f.d .. "}" or "")
-    end
-    if f.kind == "decimal" or f.kind == "percent" then return N.tex(f.z, { lang = o.lang, format = f.kind == "percent" and "percent" or nil }) end
-    return fr(f.n, f.d) end) end))
+  push(sum(L, function(t) return prod(t, function(f) return leaf(f, o) end) end))
   if conv then push(sum(L, function(t) return prod(t, function(f) return fr(f.n, f.d, b) end) end)) end
 
   local n, d
@@ -167,6 +186,66 @@ local function chain(L, o)
   push(sg .. fr(a, d, b))
   local last = sg .. fr(a, d, b)
   if mixed and d > 1 and a > d then last = sg .. b(a // d) .. FR .. "{" .. b(a % d) .. "}{" .. b(d) .. "}" push(last) end
+  return S, n, d, last
+end
+-- Klammern von innen nach aussen: alle innersten Klammern werden gleichzeitig ausgerechnet
+local function chain(L, o)
+  local S, n, d, last
+  local T0, mixed = {}, o.mixed
+  local function nested(X) for _, t in ipairs(X) do for _, x in ipairs(t) do if x.g then return true end end end end
+  local function look(X) for _, t in ipairs(X) do for _, x in ipairs(t) do
+    if x.g then look(x.g) elseif x.f.kind == "mixed" and mixed == nil then mixed = true end end end end
+  local function show(X, at)
+    local s = {}
+    for i, t in ipairs(X) do
+      s[#s + 1] = t.sign < 0 and "-" or i > 1 and "+" or ""
+      for k, x in ipairs(t) do
+        if k > 1 then s[#s + 1] = x.op == ":" and (o.lang == "de" and "\\mathbin{:}" or "\\div ") or "\\cdot " end
+        if x.g then
+          local c = x.steps and x.steps[min(at, #x.steps)] or show(x.g, at)
+          local bare = c:gsub("[\1\2]", "")            -- ein einzelner Bruch braucht keine Klammer
+          s[#s + 1] = (bare:find("^\\d?frac%b{}%b{}$") or bare:find("^%d+$")) and c or "\\left(" .. c .. "\\right)"
+        else s[#s + 1] = leaf(x.f, o) end
+      end
+    end
+    return table.concat(s)
+  end
+  local function add(x) if not T0[#T0] or T0[#T0]:gsub("[\1\2]", "") ~= x:gsub("[\1\2]", "") then T0[#T0 + 1] = x end end
+  look(L)
+  local fine = true
+  while nested(L) do
+    add(show(L, 1))
+    local long = 1
+    local function work(X)                             -- innerste Klammern rechnen
+      for _, t in ipairs(X) do for _, x in ipairs(t) do
+        if x.g then
+          if nested(x.g) then work(x.g)
+          else
+            local s, a, c = flat(x.g, setmetatable({ mixed = false }, { __index = o }))
+            if not s then fine = false return end
+            x.steps, x.n, x.d = s, a, c
+            long = max(long, #s)
+          end
+        end
+      end end
+    end
+    work(L)
+    if not fine then return nil end
+    for i = 2, long - 1 do add(show(L, i)) end
+    local function put(X)                              -- Ergebnis einsetzen, Minuszeichen vor das Produkt
+      for _, t in ipairs(X) do for _, x in ipairs(t) do
+        if x.steps then
+          if x.n < 0 then t.sign = -t.sign end
+          x.f, x.g, x.steps = { n = abs(x.n), d = x.d, kind = "fraction" }, nil, nil
+        elseif x.g then put(x.g) end
+      end end
+    end
+    put(L)
+  end
+  S, n, d, last = flat(L, setmetatable({ mixed = mixed }, { __index = o }))
+  if not S then return nil end
+  for _, x in ipairs(S) do add(x) end
+  S = T0
   if not o.steps then S = { S[1], last } end
   -- Luecken
   if o.gaps then
@@ -183,7 +262,7 @@ local function chain(L, o)
 end
 F.parse, F.chain = parse, chain
 
-T.textknown.arithFractionCalculate = D.set("steps;layout;factors;cancel;denominator;mixed;gap;gaps;seed;step")
+T.textknown.arithFractionCalculate = D.set("steps;layout;factors;cancel;denominator;mixed;gap;gaps;seed;step;highlight")
 T.texts.arithFractionCalculate = function(a, mm, _, lang)
   local L = parse(a[1])
   if not L then return "?" end
@@ -200,6 +279,7 @@ T.texts.arithFractionCalculate = function(a, mm, _, lang)
   local s = { S[1] .. (lines and "&" or "") }
   for i = 2, #S do
     local t = "{}=" .. S[i]
+    if i == upto and K.bool(mm.highlight, false) then t = "\\arithCurrent{" .. t .. "}" end
     if i > upto then t = "\\phantom{" .. t .. "}" end
     s[#s + 1] = (lines and i > 2 and "\\\\[1ex]&" or "") .. t
   end

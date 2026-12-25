@@ -33,7 +33,7 @@
 % Inhalt #1 im Schritt \arithFrame
 \def\arith@shot#1{%
   \edef\arith@stepopts{step=\arithFrame,\ifarith@highlight highlight,\fi}%
-  \edef\arith@textstep{,\arithFrame}%
+  \edef\arith@textstep{,\arithFrame\ifarith@highlight,true\fi}%
   #1}
 \def\arith@countsteps#1{% -> \arith@steps
   \gdef\arith@steps{1}%
@@ -83,13 +83,15 @@
   {\arithThermometer[from=-12, to=12, statement, \arith@ffigure]{\arithTime}}
 \arith@deffilm{zoom}{arithNumberLine}{}{from=0, to=3, frames=4, fps=1}%
   {\arithNumberLine[from=0, to=1, ticks=\ifcase\numexpr\arithFrame-1\relax 1\or 1/2\or 1/4\else 1/8\fi, format=fraction, width=9, \arith@ffigure]}
+\arith@deffilm{slide rule}{arithSlideRule}{historic}{from=0, to=1, frames=17, fps=6, columns=1}%
+  {\arithSlideRule[slide=\arithTime, \arith@ffigure]{2*3}}
 % Bilder der Fassung mit Stern, wenn es nicht 4 sind
-\@namedef{arith@filmstar@fractions}{5}\@namedef{arith@filmstar@percent}{5}\@namedef{arith@filmstar@thermometer}{5}
+\@namedef{arith@filmstar@slide rule}{3}\@namedef{arith@filmstar@fractions}{5}\@namedef{arith@filmstar@percent}{5}\@namedef{arith@filmstar@thermometer}{5}
 \newcommand\arithFilm{\@ifstar{\arith@film\arithFrames{back=false, frames=\arith@fstar}}{\arith@film\arithAnimate{}}}
 \def\arith@film#1#2{\@ifnextchar[{\arith@film@{#1}{#2}}{\arith@film@{#1}{#2}[]}}
 \def\arith@film@#1#2[#3]#4{%
   \@ifundefined{arith@film@#4}{%
-    \PackageError{hhgym-arithmetic}{Film #4 unbekannt}{Es gibt refine, fractions, percent, clock, thermometer, zoom.}}{%
+    \PackageError{hhgym-arithmetic}{Film #4 unbekannt}{Es gibt refine, fractions, percent, clock, thermometer, zoom, slide rule.}}{%
     \expandafter\expandafter\expandafter\arith@filmneeds\csname arith@filmlib@#4\endcsname{#4}{%
       \begingroup
         \def\arith@ffigure{}%
