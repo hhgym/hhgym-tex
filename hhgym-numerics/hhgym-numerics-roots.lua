@@ -37,7 +37,7 @@ function T.quantity(spec, what, C)
       local e = r.rec[n + 1]
       if n == 0 then a, b = r.a0, r.b0 elseif e then a, b = e.a, e.b elseif n > #r.rec then warn("numValue: Schritt " .. n .. " gibt es nicht") end
     end
-    if name == "interval" then return 0, C.lang and m_(T.interval(C, (T.short(a, C.digits or 6, C.lang)), (T.short(b, C.digits or 6, C.lang)))) or "0" end
+    if name == "interval" then return 0, C.lang and "\\ensuremath{" .. T.interval(C, (T.short(a, C.digits or 6, C.lang)), (T.short(b, C.digits or 6, C.lang))) .. "}" or "0" end
     return name == "a" and a or name == "b" and b or b - a
   end
   warn("numValue: Groesse '" .. what .. "' unbekannt")
