@@ -63,7 +63,7 @@ end
 function N.parse(s, quiet)
   if type(s) == "table" then return s end
   local t = K.stripbraces(tostring(s)):gsub("^%$(.*)%$$", "%1"):gsub("\\[,;:!]", ""):gsub("~", " "):gsub("−", "-")
-  t = trim((t:gsub("{,}", ","):gsub("\\overline%s*{(%d+)}", "(%1)"):gsub("\\%%", "%%")))
+  t = trim((t:gsub("{,}", ","):gsub("\\overline%s*{(%d+)}", "(%1)"):gsub("\\%%", "%%"):gsub("%s*percent%s*$", "%%")))
   local neg = false
   local body = t
   local sg, rest = t:match("^([%+%-])%s*(.*)$")

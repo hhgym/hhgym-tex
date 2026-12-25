@@ -1,0 +1,269 @@
+% hhgym-arithmetic, Bibliothek / library proportion
+\hhgymLibrarySection{proportion}{\de{Dreisatz, Prozent, Zuordnungen}\en{Rule of three, percentages, relations}}\label{sec:proportion}
+\de{Dreisatz mit Rechenpfeilen, doppelter Zahlenstrahl, Prozentrechnung im Bild und als Rechenweg, dazu Zuordnungen als Tabelle,
+Pfeilbild und Graph. Gerechnet wird genau, Perioden bekommen ihren Strich. \texttt{digits} rundet berechnete Werte, ein
+gerundeter Wert steht nach $\approx$. Statt \texttt{15\textbackslash\%} kann man auch \texttt{15 percent} schreiben.}
+\en{Rule of three with arrows, double number line, percentages as pictures and as calculations, and relations as a table, an arrow
+diagram and a graph. The computation is exact, repeating decimals get their bar. \texttt{digits} rounds computed values, a rounded
+value follows $\approx$. Instead of \texttt{15\textbackslash\%} you can also write \texttt{15 percent}.}
+\newcommand\arithDocUnits{%
+\TOline{heads}{---}{\de{Namen der beiden Größen: \texttt{\{Menge,Preis\}}}\en{names of the two quantities: \texttt{\{amount,price\}}}}
+\TOline{units}{---}{\de{Einheiten hinter den Werten: \texttt{\{kg,Euro\}}}\en{units after the values: \texttt{\{kg,euros\}}}}}
+\newcommand\arithDocDigits{%
+\TOline{digits}{---}{\de{berechnete Werte mit so vielen Nachkommastellen}\en{computed values with this many decimal places}}}
+\newcommand\arithDocNumFormat{%
+\TOline{format}{decimal}{\de{berechnete Werte auch als \texttt{fraction} oder \texttt{mixed}, wenn \texttt{digits} fehlt}\en{computed values also as \texttt{fraction} or \texttt{mixed} if \texttt{digits} is not given}}}
+\newcommand\arithDocKind{%
+\TOline{kind}{---}{\de{\texttt{proportional} oder \texttt{inverse} (antiproportional); berechnet fehlende Werte}\en{\texttt{proportional} or \texttt{inverse}; computes missing values}}}
+
+\subsection{\de{Dreisatz}\en{Rule of three}}
+\hhgymMacroSection{arithRuleOfThree}
+\begin{NewMacroBox}{arithRuleOfThree}{\oarg{\de{Optionen}\en{options}}\marg{a}\marg{b}\marg{c}}
+\de{Zu \texttt{a} gehört \texttt{b}, gesucht ist der Wert zu \texttt{c}. Die Tabelle geht über eine Zwischenzeile, die Pfeile zeigen
+die Rechnung auf beiden Seiten.}
+\en{\texttt{b} belongs to \texttt{a}, the value for \texttt{c} is wanted. The table uses an intermediate row, the arrows show the
+calculation on both sides.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{proportional}{\de{oder \texttt{inverse} für antiproportional}\en{or \texttt{inverse}}}
+\TOline{via}{1}{\de{Wert der Zwischenzeile, bei Prozenten 1\,\%; \texttt{gcd} nimmt den größten gemeinsamen Teiler, \texttt{none} lässt die Zeile weg}\en{value of the intermediate row, with percentages 1\,\%; \texttt{gcd} takes the greatest common divisor, \texttt{none} leaves the row out}}
+\arithDocUnits
+\arithDocDigits
+\arithDocNumFormat
+\TOline{arrows}{true}{\de{Rechenpfeile zeichnen}\en{draw the arrows}}
+\TOline{blank}{false}{\de{berechnete Werte leer, Pfeile mit Kästchen; \texttt{solutions} füllt alles}\en{computed values empty, arrows with boxes; \texttt{solutions} fills everything}}
+\TOline{gap}{false}{\de{nur das Ergebnis leer}\en{only the result empty}}
+\TOline{statement}{false}{\de{Rechnung darunter schreiben}\en{write the calculation below}}
+\TOline{row height}{0.7}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\TOline{column width}{\de{automatisch}\en{automatic}}{\de{Spaltenbreite in cm}\en{width of the columns in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\ifhhgymen
+\begin{tkzexample}[wide]
+\arithRuleOfThree[heads={amount,price}, units={kg,euros}, digits=2,
+  statement]{3}{4.50}{5}\par
+\arithRuleOfThree[kind=inverse, heads={pumps,hours}]{4}{6}{3}\quad
+\arithRuleOfThree{100 percent}{80}{15 percent}
+\end{tkzexample}
+\else
+\begin{tkzexample}[wide]
+\arithRuleOfThree[heads={Menge,Preis}, units={kg,Euro}, digits=2,
+  statement]{3}{4,50}{5}\par
+\arithRuleOfThree[kind=inverse, heads={Pumpen,Stunden}]{4}{6}{3}\quad
+\arithRuleOfThree{100 percent}{80}{15 percent}
+\end{tkzexample}
+\fi
+\begin{tkzexample}[wide]
+\arithRuleOfThree[via=gcd, blank]{12}{18}{8}\quad
+\arithRuleOfThree[via=none]{3}{4}{5}
+\end{tkzexample}
+
+\hhgymMacroSection{arithDoubleLine}
+\begin{NewMacroBox}{arithDoubleLine}{\oarg{\de{Optionen}\en{options}}\marg{a}\marg{b}\marg{\arithDocNumbers}}
+\de{Doppelter Zahlenstrahl zu einer proportionalen Zuordnung: Oben stehen \texttt{a} und die weiteren Zahlen, darunter die
+zugehörigen Werte.}
+\en{Double number line for a proportional relation: \texttt{a} and the other numbers above, the values that belong to them below.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{10}{\de{Länge in cm}\en{length in cm}}
+\TOline{to}{\de{automatisch}\en{automatic}}{\de{Ende des oberen Strahls}\en{end of the upper line}}
+\TOline{ticks}{\de{automatisch}\en{automatic}}{\de{Abstand der kleinen Striche auf dem oberen Strahl oder \texttt{none}}\en{distance of the small ticks on the upper line, or \texttt{none}}}
+\arithDocUnits
+\arithDocDigits
+\arithDocNumFormat
+\TOline{arrows}{false}{\de{Rechenpfeile vom gegebenen Paar zur ersten weiteren Zahl}\en{arrows from the given pair to the first other number}}
+\TOline{blank}{false}{\de{berechnete Werte als Kästchen}\en{computed values as empty boxes}}
+\TOline{gap}{false}{\de{nur der letzte Wert als Kästchen}\en{only the last value as an empty box}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithDoubleLine[width=8]{3}{4.5}{1; 5}\par
+\arithDoubleLine[width=8, arrows, gap]{100 percent}{80}{15 percent}
+\end{tkzexample}
+
+\subsection{\de{Prozentrechnung}\en{Percentages}}
+\de{Zwei der drei Angaben genügen, die dritte wird berechnet: Prozentsatz \texttt{p}, Grundwert \texttt{G} und Prozentwert
+\texttt{W}. Gleichbedeutend sind \texttt{percent}, \texttt{base} und \texttt{value}. In englischen Dokumenten heißen die Größen
+$p$, $B$ und $P$.}
+\en{Two of the three quantities are enough, the third one is computed: the rate \texttt{p}, the base \texttt{B} and the percentage
+\texttt{P}. The names \texttt{percent}, \texttt{base} and \texttt{value} mean the same. In German documents the quantities are called
+$p$, $G$ and $W$; both spellings work everywhere.}
+\newcommand\arithDocUnit{\TOline{unit}{---}{\de{Einheit hinter Grundwert und Prozentwert}\en{unit after base and percentage}}}
+\hhgymMacroSection{arithPercentBar}
+\begin{NewMacroBox}{arithPercentBar}{\oarg{\de{Optionen}\en{options}}\marg{\de{zwei Angaben}\en{two quantities}}}
+\de{Prozentstreifen: oben die Prozente, unten die Werte. Mehr als 100\,\% sind möglich.}
+\en{Percentage bar: percentages above, values below. More than 100\,\% are possible.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{10}{\de{Länge in cm}\en{length in cm}}
+\TOline{height}{0.8}{\de{Höhe in cm}\en{height in cm}}
+\TOline{ticks}{10}{\de{Abstand der Teilstriche in Prozent, über 200\,\% 50, oder \texttt{none}}\en{distance of the ticks in percent, above 200\,\% 50, or \texttt{none}}}
+\TOline{labels}{false}{\de{auch die Teilstriche beschriften}\en{label the ticks as well}}
+\TOline{names}{false}{\de{Formelbuchstaben davor schreiben}\en{put the letters of the quantities in front}}
+\arithDocUnit
+\arithDocDigits
+\TOline{blank}{false}{\de{nicht färben, Gesuchtes als Kästchen; \texttt{solutions} füllt beides}\en{uncoloured, the wanted quantity as an empty box; \texttt{solutions} fills both}}
+\TOline{gap}{false}{\de{nur das Gesuchte als Kästchen}\en{only the wanted quantity as an empty box}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithPercentBar[width=8, labels]{p=15, G=80}\par
+\arithPercentBar[width=8, names, gap]{W=36, p=45}\par
+\arithPercentBar[width=8]{p=120, G=50}
+\end{tkzexample}
+
+\hhgymMacroSection{arithPercentCalculate}
+\begin{NewMacroBox}{arithPercentCalculate}{\oarg{\de{Optionen}\en{options}}\marg{\de{zwei Angaben}\en{two quantities}}}
+\de{Der Rechenweg im Text, mit der Formel, mit einer Dezimalzahl oder über 1\,\%.}
+\en{The calculation in the text, with the formula, with a decimal or by way of 1\,\%.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{formula}{\de{oder \texttt{decimal}, \texttt{rule} (Dreisatz)}\en{or \texttt{decimal}, \texttt{rule} (rule of three)}}
+\TOline{layout}{line}{\de{eine Zeile oder mit \texttt{lines} untereinander}\en{one line, or with \texttt{lines} one step per line}}
+\TOline{letters}{true}{\de{die Formel mit Buchstaben zeigen}\en{show the formula with letters}}
+\TOline{steps}{true}{\de{Zwischenschritte zeigen}\en{show the intermediate steps}}
+\arithDocUnit
+\arithDocDigits
+\arithDocGap
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithPercentCalculate{p=15, G=80}\par
+\arithPercentCalculate{W=12, G=80}\par
+\arithPercentCalculate[method=decimal]{W=12, p=15}\par\medskip
+\arithPercentCalculate[layout=lines]{p=15, G=80}\qquad
+\arithPercentCalculate[layout=lines, method=rule]{p=15, G=80}\qquad
+\arithPercentCalculate[layout=lines, method=rule, gap]{W=12, G=80}
+\end{tkzexample}
+
+\hhgymMacroSection{arithPercentChange}
+\begin{NewMacroBox}{arithPercentChange}{\oarg{\de{Optionen}\en{options}}\marg{\de{Wert}\en{value}}\marg{\de{Änderung in Prozent}\en{change in percent}}}
+\de{Zunahme oder Abnahme um einen Prozentsatz, mit dem Vergleich zum alten Wert.}
+\en{Increase or decrease by a percentage, compared with the old value.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{7}{\de{Länge des längeren Streifens in cm}\en{length of the longer bar in cm}}
+\TOline{height}{0.6}{\de{Höhe der Streifen in cm}\en{height of the bars in cm}}
+\arithDocUnit
+\arithDocDigits
+\TOline{blank}{false}{\de{neuen Streifen weglassen, Ergebnis als Kästchen; \texttt{solutions} füllt beides}\en{leave the new bar out, result as an empty box; \texttt{solutions} fills both}}
+\TOline{gap}{false}{\de{nur das Ergebnis als Kästchen}\en{only the result as an empty box}}
+\TOline{statement}{false}{\de{Rechnung mit dem Wachstumsfaktor darunter}\en{calculation with the growth factor below}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithPercentChange[statement]{80}{+15}\par
+\arithPercentChange[statement]{80}{-25}
+\end{tkzexample}
+
+\subsection{\de{Zuordnungen}\en{Relations}}
+\de{Alle drei Befehle lesen dieselbe Liste: \texttt{2=3; 4=6}. Mit \texttt{kind} genügt ein Paar, zu den übrigen Zahlen berechnet das
+Paket den zweiten Wert. Paare, die nicht zu \texttt{kind} passen, meldet es. \texttt{blank} lässt genau die berechneten Werte frei.}
+\en{All three commands read the same list: \texttt{2=3; 4=6}. With \texttt{kind} one pair is enough, the package computes the second
+value for the other numbers. It reports pairs that do not match \texttt{kind}. \texttt{blank} leaves exactly the computed values out.}
+\hhgymMacroSection{arithRelationTable}
+\begin{NewMacroBox}{arithRelationTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Paare}\en{pairs}}}
+\de{Wertetabelle einer Zuordnung.}
+\en{Table of values of a relation.}
+\begin{hhgymTable}
+\OptHead
+\arithDocKind
+\arithDocUnits
+\arithDocDigits
+\arithDocNumFormat
+\TOline{direction}{rows}{\de{Größen in Zeilen oder mit \texttt{columns} in Spalten}\en{quantities in rows, or with \texttt{columns} in columns}}
+\TOline{check}{false}{\de{Zeile zur Prüfung: \texttt{quotient} oder \texttt{product}, ohne Wert je nach \texttt{kind}}\en{row for checking: \texttt{quotient} or \texttt{product}, without a value according to \texttt{kind}}}
+\TOline{blank}{false}{\de{berechnete Werte leer; \texttt{solutions} trägt sie ein}\en{computed values empty; \texttt{solutions} fills them in}}
+\TOline{row height}{0.7}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\TOline{column width}{\de{automatisch}\en{automatic}}{\de{Spaltenbreite in cm}\en{width of the columns in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithRelationTable[kind=proportional, check]{2=3; 4; 6; 10}\quad
+\arithRelationTable[kind=inverse, blank]{2=12; 3; 4; 6}\par
+\arithRelationTable[check=quotient, direction=columns]{1=2; 3=5; 4=8}
+\end{tkzexample}
+
+\hhgymMacroSection{arithRelationArrows}
+\begin{NewMacroBox}{arithRelationArrows}{\oarg{\de{Optionen}\en{options}}\marg{\de{Paare}\en{pairs}}}
+\de{Pfeilbild einer Zuordnung. Gleiche Werte stehen nur einmal da.}
+\en{Arrow diagram of a relation. Equal values appear only once.}
+\begin{hhgymTable}
+\OptHead
+\arithDocKind
+\arithDocUnits
+\arithDocDigits
+\arithDocNumFormat
+\TOline{width}{5}{\de{Breite des Bildes in cm}\en{width of the picture in cm}}
+\TOline{distance}{0.65}{\de{Abstand der Zahlen in cm}\en{distance of the numbers in cm}}
+\TOline{blank}{false}{\de{berechnete Werte als Kästchen, ihre Pfeile fehlen; \texttt{solutions} ergänzt beides}\en{computed values as empty boxes without arrows; \texttt{solutions} adds both}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithRelationArrows[heads={$x$,$x^2$}]{-2=4; -1=1; 0=0; 1=1; 2=4}\qquad
+\arithRelationArrows[kind=proportional, blank, width=4]{2=3; 4; 6}
+\end{tkzexample}
+
+\hhgymMacroSection{arithRelationGraph}
+\begin{NewMacroBox}{arithRelationGraph}{\oarg{\de{Optionen}\en{options}}\marg{\de{Paare}\en{pairs}}}
+\de{Graph einer Zuordnung für Werte ab null. Die Achsen teilt das Paket selbst ein.}
+\en{Graph of a relation for values from zero on. The package chooses the scale of the axes.}
+\begin{hhgymTable}
+\OptHead
+\arithDocKind
+\TOline{heads}{\{\$x\$,\$y\$\}}{\de{Namen der Achsen}\en{names of the axes}}
+\TOline{units}{---}{\de{Einheiten, sie stehen hinter den Namen}\en{units, written after the names}}
+\TOline{width}{7}{\de{Länge der waagerechten Achse in cm}\en{length of the horizontal axis in cm}}
+\TOline{height}{5}{\de{Länge der senkrechten Achse in cm}\en{length of the vertical axis in cm}}
+\TOline{to}{\de{automatisch}\en{automatic}}{\de{größte Werte beider Achsen: \texttt{\{10,20\}}}\en{largest values of both axes: \texttt{\{10,20\}}}}
+\TOline{ticks}{\de{automatisch}\en{automatic}}{\de{Abstände der Teilstriche: \texttt{\{1,5\}}}\en{distances of the ticks: \texttt{\{1,5\}}}}
+\TOline{line}{\de{mit \texttt{kind}}\en{with \texttt{kind}}}{\de{Gerade oder Hyperbel zeichnen, ohne \texttt{kind} die Punkte verbinden}\en{draw the line or hyperbola, without \texttt{kind} connect the points}}
+\TOline{points}{true}{\de{Punkte zeichnen}\en{draw the points}}
+\TOline{read}{---}{\de{zu diesen Zahlen Ableselinien zeichnen}\en{draw lines for reading off at these numbers}}
+\TOline{paper}{true}{\de{Gitter hinter dem Graphen}\en{grid behind the graph}}
+\TOline{blank}{false}{\de{nur die Achsen; \texttt{solutions} zeichnet den Graphen}\en{only the axes; \texttt{solutions} draws the graph}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithRelationGraph[kind=proportional, width=5, height=3.5,
+  read=6]{2=3; 4; 8}\quad
+\arithRelationGraph[kind=inverse, width=5, height=3.5]{2=12; 3; 4; 6; 8}
+\end{tkzexample}
+
+\subsection{\de{Stile zu Dreisatz, Prozent und Zuordnungen}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{arith rule arrow}{draw=orange!85!black, line width=0.8pt, -\{Stealth[length=5pt]\}}{\de{Rechenpfeile}\en{arrows for calculations}}
+\hhgymStyle{text}{arith rule label}{inner sep=1.5pt, font=\textbackslash small, text=orange!70!black}{\de{Text an den Pfeilen}\en{text at the arrows}}
+\hhgymStyle{text}{arith rule text}{inner sep=1pt}{\de{Rechnung unter dem Bild}\en{calculation below the picture}}
+\hhgymStyle{line}{arith double tick}{draw=black!60, line width=0.4pt}{\de{kleine Striche}\en{small ticks}}
+\hhgymStyle{line}{arith double guide}{draw=arithcolor, line width=0.5pt, densely dashed}{\de{Verbindung beider Strahlen}\en{connection of both lines}}
+\hhgymStyle{line}{arith double given}{solid, line width=0.8pt}{\de{Zusatz beim gegebenen Paar}\en{added for the given pair}}
+\hhgymStyle{area}{arith percent base}{fill=arithcolor!12}{\de{Grundwert}\en{base}}
+\hhgymStyle{area}{arith percent part}{fill=arithcolor!50}{\de{Prozentwert}\en{percentage}}
+\hhgymStyle{area}{arith percent solution}{fill=red!45}{\de{Färbung der Lösung}\en{colouring of the solution}}
+\hhgymStyle{area}{arith percent more}{fill=orange!55}{\de{Zunahme}\en{increase}}
+\hhgymStyle{area}{arith percent less}{fill=orange!18, draw=black!60, densely dashed}{\de{Abnahme}\en{decrease}}
+\hhgymStyle{line}{arith percent outline}{draw=black, line width=0.9pt}{\de{Rand der Streifen}\en{border of the bars}}
+\hhgymStyle{line}{arith percent tick}{draw=black!55, line width=0.3pt}{\de{Teilstriche}\en{ticks}}
+\hhgymStyle{line}{arith percent guide}{draw=black!60, line width=0.5pt, densely dashed}{\de{Hilfslinie bei 100\,\%}\en{guide line at 100\,\%}}
+\hhgymStyle{text}{arith percent label}{inner sep=1pt}{\de{Beschriftung}\en{labels}}
+\hhgymStyle{text}{arith percent minor}{inner sep=1pt, font=\textbackslash footnotesize, text=black!65}{\de{Beschriftung der Teilstriche}\en{labels of the ticks}}
+\hhgymStyle{area}{arith relation set}{draw=arithcolor, line width=0.8pt, fill=arithcolor!6}{\de{Ovale im Pfeilbild}\en{ovals of the arrow diagram}}
+\hhgymStyle{line}{arith relation arrow}{draw=black, line width=0.6pt, -\{Stealth[length=5pt]\}}{\de{Pfeile im Pfeilbild}\en{arrows of the arrow diagram}}
+\hhgymStyle{line}{arith graph axis}{-\{Stealth[length=6pt]\}}{\de{Zusatz für Achsen mit Pfeil}\en{added for axes with an arrow}}
+\hhgymStyle{line}{arith graph grid}{draw=black!20, line width=0.4pt}{\de{Gitter}\en{grid}}
+\hhgymStyle{line}{arith graph line}{draw=arithcolor, line width=1pt}{\de{Graph}\en{graph}}
+\hhgymStyle{line}{arith graph read}{draw=orange!85!black, line width=0.8pt, densely dashed}{\de{Ableselinien}\en{lines for reading off}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith percent part/.style={fill=green!60!black!50},
+  arith rule arrow/.append style={draw=violet}}
+\arithPercentBar[width=6]{p=40, G=200}\quad \arithRuleOfThree{2}{5}{3}
+\end{tkzexample}

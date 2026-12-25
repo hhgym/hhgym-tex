@@ -43,16 +43,17 @@ für den Schwarzweißdruck.
 
 ## Bibliotheken
 
-`\usepackage[written,fractions,bases,binomial]{hhgym-arithmetic}` lädt sie.
+`\usepackage[written,fractions,proportion,bases,binomial]{hhgym-arithmetic}` lädt sie.
 
 | Bibliothek | Inhalt |
 |---|---|
 | `written` | schriftliches Rechnen, halbschriftliche Verfahren, Malkreuz, Überschlag: `\arithAdd`, `\arithSubtract`, `\arithMultiply`, `\arithDivide`, `\arithPartial`, `\arithCross`, `\arithEstimate` |
 | `fractions` | Brüche darstellen, vergleichen, erweitern, kürzen, mit Brüchen rechnen, Hunderterfeld: `\arithFraction`, `\arithFractionWall`, `\arithFractionCompare`, `\arithFractionExtend`, `\arithFractionReduce`, `\arithExtend`, `\arithReduce`, `\arithHundredField`, `\arithFractionForms`, `\arithFractionCalculate`, `\arithFractionAdd`, `\arithFractionSubtract`, `\arithFractionMultiply`, `\arithFractionDivide` |
+| `proportion` | Dreisatz, Prozentrechnung, Zuordnungen: `\arithRuleOfThree`, `\arithDoubleLine`, `\arithPercentBar`, `\arithPercentCalculate`, `\arithPercentChange`, `\arithRelationTable`, `\arithRelationArrows`, `\arithRelationGraph` |
 | `bases` | Zahlensysteme zu beliebiger Basis: `\arithBase`, `\arithBaseExpanded`, `\arithBaseDivision`, `\arithBasePlaces`, `\arithBaseGroups`, `\arithBaseTable`, `\arithBaseOperations` |
 | `binomial` | binomische Formeln, höhere Potenzen, mehrere Summanden, Pascalsches Dreieck: `\arithExpand`, `\arithAreaModel`, `\arithBinomialFormula`, `\arithCube`, `\arithPowerArea`, `\arithPascal`, `\arithPascalPyramid` |
 
-Bibliotheken für Prozente, Größen und Gleichungen
+Bibliotheken für Größen und Gleichungen
 sind geplant.
 
 ## Benötigt
