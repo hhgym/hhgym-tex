@@ -27,7 +27,7 @@ local tables = { "z", "L", "T", "C" }
 local function newscene(pid)
   local env = setmetatable({}, { __index = _G })
   for _, t in ipairs(tables) do env[t] = {} end
-  return { pid = pid, env = env, lua = {}, seen = {}, tex = {}, names = {}, labelled = {}, marked = {} }
+  return { pid = pid, env = env, lua = {}, seen = {}, tex = {}, names = {}, labelled = {}, marked = {}, placed = {}, at = {}, moved = {} }
 end
 function E.scene() return scene end
 
@@ -83,6 +83,12 @@ function F:lua(line)
   if not f then error("Lua-Zeile nicht lesbar: " .. line .. " (" .. tostring(err) .. ")", 0) end
   local ok, msg = pcall(f)
   if not ok then error((tostring(msg):gsub("^.-tkz%-elements: ", "")), 0) end
+  -- ein Punkt bekommt einen neuen Ort: alles davon Abhaengige neu rechnen
+  local target = line:match("^(z%.[%w_]+) = ")
+  if target then
+    if scene.placed[target] then scene.seen = {} end
+    scene.placed[target] = true
+  end
   scene.seen[line] = true
   scene.lua[#scene.lua + 1] = line
 end
@@ -332,6 +338,16 @@ function E.run(q)
   end)
   if not ok then return failed(q, tostring(err)) end
   coordinates(f.new_)
+  -- Ein Name kann im selben Bild ein zweites Mal vergeben werden. \tkzGetNodes kennt nur
+  -- den letzten Ort; E.write setzt solche Punkte deshalb vor jedem Befehl neu.
+  local here = {}
+  for _, n in ipairs(f.new_) do
+    local p, old = Z(n), scene.at[n]
+    if old and (abs(old.re - p.re) > 1e-6 or abs(old.im - p.im) > 1e-6) then scene.moved[n] = true end
+    scene.at[n] = p
+    here[#here + 1] = { n, p.re, p.im }
+  end
+  scene.tex[#scene.tex + 1] = here
   tex.sprint("\\gdef\\euclidStepCount{" .. f.steps .. "}")
   for _, l in ipairs(f.lines) do
     if not q.upto or l[1] <= q.upto then
@@ -339,6 +355,20 @@ function E.run(q)
       sprint(l[2])
     end
   end
+end
+
+-- Befehle, die Text statt einer Figur setzen: E.texts[name](q, O) ergibt den Text
+E.texts = {}
+function E.text(name, q)
+  q.defaults, q.opts, q.arg = clean(q.defaults), clean(q.opts), clean(q.arg)
+  local t = E.texts[name]
+  local ok, s = pcall(function()
+    local O = options(q, t.known)
+    common(q, O)
+    return t.run(q, O)
+  end)
+  if not ok then warn("\\euclid" .. q.name .. ": " .. tostring(s)) s = "\\textbf{??}" end
+  tex.sprint(s)
 end
 
 --------------------------------------------------------------------------------
@@ -431,7 +461,7 @@ local function styles(lines)
   local function scan(s)
     for a in s:gmatch("%[(.-)%]") do for _, k in ipairs(K.splittop(a)) do
       k = trim(k)
-      if k:match("^euclid [%a ]+$") and not seen[k] then seen[k] = true queue[#queue + 1] = k end
+      if k:match("^euclid [%w ]+$") and not seen[k] then seen[k] = true queue[#queue + 1] = k end
     end end
   end
   for _, l in ipairs(lines) do scan(l) end
@@ -451,8 +481,15 @@ local function styles(lines)
 end
 function E.write(file)
   file = scene.save or file
+  local body = {}
+  for _, l in ipairs(scene.tex) do
+    if type(l) == "string" then body[#body + 1] = l
+    else for _, p in ipairs(l) do
+      if scene.moved[p[1]] then body[#body + 1] = ("\\coordinate (%s) at (%s,%s);"):format(p[1], short(p[2], 5), short(p[3], 5)) end
+    end end
+  end
   local t, marks = {}, {}
-  local st = styles(scene.tex)
+  local st = styles(body)
   if #st > 0 then
     t[1] = "\\tikzset{"
     for _, s in ipairs(st) do t[#t + 1] = s end
@@ -466,7 +503,7 @@ function E.write(file)
   t[#t + 1] = "}%"
   t[#t + 1] = "\\begin{tikzpicture}" .. ((scene.options or "") ~= "" and "[" .. scene.options .. "]" or "")
   t[#t + 1] = "  \\tkzGetNodes"
-  for _, l in ipairs(scene.tex) do t[#t + 1] = "  " .. l end
+  for _, l in ipairs(body) do t[#t + 1] = "  " .. l end
   t[#t + 1] = "\\end{tikzpicture}"
   local h, err = io.open(file, "w")
   if not h then return warn("Code laesst sich nicht schreiben: " .. tostring(err)) end

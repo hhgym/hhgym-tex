@@ -11,11 +11,12 @@
 %% \euclidPerpendicularBisector \euclidMedian \euclidAngleBisector \euclidAltitude
 %% \euclidPerpendicular \euclidParallel \euclidAngle \euclidAnglePair \euclidAngleSum
 %% \euclidMeasure \euclidValue \euclidRawValue \euclidStepCount
+%% Bibliotheken (Paketoption oder \usetikzeuclidlibrary): trig
 %%
 %% tkz-elements rechnet, tkz-euclide zeichnet; den Code dafuer schreiben
 %% hhgym-euclid.lua und hhgym-euclid-core.lua. Nur LuaLaTeX.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-euclid}[2026/12/25 v0.1 Schulgeometrie mit tkz-elements und tkz-euclide]
+\ProvidesPackage{hhgym-euclid}[2026/12/25 v0.2 Schulgeometrie mit tkz-elements und tkz-euclide]
 \RequirePackage{iftex}
 \ifluatex\else
   \PackageError{hhgym-euclid}{Dieses Paket braucht LuaLaTeX (this package needs LuaLaTeX)}%
@@ -30,6 +31,9 @@
 \RequirePackage{hhgym-base}[2026/12/24]
 \input{hhgym-base-listing.code.tex}
 \hhgym@setversion\euclid@version{hhgym-euclid}
+\def\euclid@liblist{}
+\DeclareOption*{\edef\euclid@liblist{\euclid@liblist,\CurrentOption}}
+\ProcessOptions\relax
 \directlua{euclid = require("hhgym-euclid")}
 
 %--------------------------------------------------------------------------
@@ -201,4 +205,39 @@
 \newcommand\euclidRawValue[1]{\directlua{euclid.raw("\luaescapestring{#1}")}}
 \newcommand\euclidValue[2][]{\begingroup\hhgym@setlang
   \directlua{euclid.formatted("\luaescapestring{#2}", "\luaescapestring{#1}", "\hhgym@lg")}\endgroup}
+
+% Befehle, die Text statt einer Figur setzen: #1 Lua-Funktion, #2 Name, #3 Optionen, #4 Argument
+\def\euclid@text#1#2#3#4{\begingroup
+  \hhgym@setlang
+  \ifcsname euclid@opt@euclid#2\endcsname
+    \edef\euclid@defaults{\unexpanded\expandafter{\euclid@defaults}%
+      \unexpanded\expandafter\expandafter\expandafter{\csname euclid@opt@euclid#2\endcsname}}\fi
+  \protected@edef\euclid@o{#3}\protected@edef\euclid@a{#4}\protected@edef\euclid@d{\euclid@defaults}%
+  \directlua{euclid.text("#1", {name="#2", lang="\hhgym@lg",
+    solutions=\ifhhgym@solutions true\else false\fi,
+    defaults="\luaescapestring{\detokenize\expandafter{\euclid@d}}",
+    opts="\luaescapestring{\detokenize\expandafter{\euclid@o}}",
+    arg="\luaescapestring{\detokenize\expandafter{\euclid@a}}"})}%
+  \endgroup}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzeuclidlibrary[1]{%
+  \edef\euclid@tmp{#1}%
+  \@for\euclid@lib:=\euclid@tmp\do{%
+    \edef\euclid@lib{\expandafter\euclid@trim\euclid@lib\@nil}%
+    \ifx\euclid@lib\@empty\else
+      \@ifundefined{euclid@lib@\euclid@lib @loaded}{%
+        \expandafter\gdef\csname euclid@lib@\euclid@lib @loaded\endcsname{}%
+        \makeatletter
+        \input{hhgymeuclidlibrary\euclid@lib.code.tex}%
+        \makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzeuclidlibrary
+\def\euclid@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\euclid@liblist\@empty\else
+  \expandafter\usetikzeuclidlibrary\expandafter{\euclid@liblist}
+\fi
 \endinput

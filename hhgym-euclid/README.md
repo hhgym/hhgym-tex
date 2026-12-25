@@ -1,6 +1,6 @@
 # hhgym-euclid
 
-**Schulgeometrie: Dreiecke, Linien und Winkel aus den Angaben der Aufgabe.**
+**Schulgeometrie: vom Dreieck aus den Angaben der Aufgabe bis zum Einheitskreis.**
 
 Eine Geometrieaufgabe nennt drei Größen, etwa zwei Seiten und einen Winkel.
 hhgym-euclid nimmt sie so entgegen und zeichnet das Dreieck, auf Wunsch auch
@@ -22,6 +22,8 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 
 ```latex
 \usepackage{hhgym-euclid}
+\usepackage[trig]{hhgym-euclid}   % oder gleich mit Bibliotheken
+\usetikzeuclidlibrary{trig}       % oder später in der Präambel
 
 \begin{euclidscene}
   \euclidTriangle[a=3, b=4, c=5, values]{A,B,C}
@@ -30,6 +32,12 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 ```
 
 Übersetzen: nur mit `lualatex`.
+
+## Bibliotheken
+
+| Bibliothek | Inhalt |
+|---|---|
+| `trig` | Einheitskreis mit sin, cos, tan, cot, sec, csc, verknüpfte Graphen, Bogenmaß, besondere Winkel, Symmetrien, Gleichungen, Wirkung von a, b, c, d |
 
 ## Benötigt
 
