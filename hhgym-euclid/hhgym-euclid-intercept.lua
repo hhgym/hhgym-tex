@@ -23,10 +23,7 @@ local function over(A, B, c)
   return c and "\\textcolor{" .. colours[c] .. "}{" .. s .. "}" or s
 end
 local function frac(a, b) return "\\dfrac{" .. a .. "}{" .. b .. "}" end
-local function eq(q, x, d)
-  d = d or q.digits
-  return (abs(tonumber(short(x, d)) - x) < 1e-7 and "=" or "\\approx ") .. E.show(q, x, d)
-end
+local eq = E.eq
 local function length(q, x) -- "=3 cm" oder "\approx 3,33 cm"
   return eq(q, x) .. (q.unit ~= "" and "\\,\\mathrm{" .. q.unit .. "}" or "")
 end

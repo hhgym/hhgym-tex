@@ -33,6 +33,14 @@ function E.origin(O)
   local p = type(O.at) == "string" and K.splittop(O.at:match("^%((.*)%)$") or O.at) or { 0, 0 }
   return "point:new(" .. number(num(p[1], 0)) .. ", " .. number(num(p[2], 0)) .. ")"
 end
+-- "=0{,}5" oder "\approx 0{,}77"
+function E.eq(q, x, d)
+  d = d or q.digits
+  return (abs(tonumber(short(x, d)) - x) < 1e-7 and "=" or "\\approx ") .. E.show(q, x, d)
+end
+function E.inner(s) return s:match("^%$(.*)%$$") or s end   -- $a$ -> a
+function E.fill(f, style, ...) f:tex("\\tkzFillPolygon" .. opt(style) .. "(" .. table.concat({ ... }, ",") .. ")") end
+function E.outline(f, style, ...) f:tex("\\tkzDrawPolygon" .. opt(style) .. "(" .. table.concat({ ... }, ",") .. ")") end
 -- Masspfeil im Abstand d neben AB (negativ: andere Seite)
 function F:measure(A, B, d, text, style)
   local a = ("($(%s)!%scm!-90:(%s)$)"):format(A, short(d), B)

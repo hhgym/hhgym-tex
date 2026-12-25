@@ -23,13 +23,7 @@ local function greek(O)
   return name(1, "\\alpha"), name(2, "\\beta")
 end
 local below, square, origin = E.below, E.square, E.origin
--- "=0{,}5" oder "\approx 0{,}77"
-local function eq(q, x, d)
-  d = d or q.digits
-  return (abs(tonumber(short(x, d)) - x) < 1e-7 and "=" or "\\approx ") .. E.show(q, x, d)
-end
-local function fill(f, style, ...) f:tex("\\tkzFillPolygon" .. opt(style) .. "(" .. table.concat({ ... }, ",") .. ")") end
-local function outline(f, style, ...) f:tex("\\tkzDrawPolygon" .. opt(style) .. "(" .. table.concat({ ... }, ",") .. ")") end
+local eq, fill, outline = E.eq, E.fill, E.outline
 -- Strecke mit Text; fn = sin, cos, ... bestimmt die Farbe, P liegt auf der anderen Seite
 local function part(f, fn, A, B, t, P, pos)
   if E.dist(A, B) < 0.02 then return end
@@ -367,7 +361,7 @@ end }
 local words = {
   opposite = { "Gegenkathete", "opposite" }, adjacent = { "Ankathete", "adjacent" }, hypotenuse = { "Hypotenuse", "hypotenuse" },
 }
-local function inner(s) return s:match("^%$(.*)%$$") or s end
+local inner = E.inner
 C.righttriangle = { args = 3, free = true, known = D.set("a;b;c;alpha;beta;at;angle;sides;functions;statement"), run = function(f, P, O)
   local q = f.q
   O.gamma = "90"
