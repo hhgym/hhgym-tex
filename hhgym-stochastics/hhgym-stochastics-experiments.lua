@@ -662,65 +662,18 @@ function X.draw_galton(q, m, o)
   end
 end
 
-local function pairsof(s)          -- {4:2,5:1}
-  local T = {}
-  for _, e in ipairs(list(type(s) == "string" and s or nil)) do
-    local a, b = e:match("^%s*(%d+)%s*:%s*(%d+)%s*$")
-    if a then T[#T + 1] = { math.tointeger(tonumber(a)), math.tointeger(tonumber(b)) }
-    else
-      a = e:match("^%s*(%d+)%s*$")
-      if a then for j = 0, tonumber(a) do T[#T + 1] = { math.tointeger(tonumber(a)), j } end
-      else warn("Pascalsches Dreieck: '" .. e .. "' nicht lesbar (Zeile:Stelle)") end
-    end
-  end
-  return T
-end
-function X.draw_pascal(q, m, o)
+function X.draw_pascal(q, m, o)          -- gezeichnet von hhgym-base-pascal
+  local P = require("hhgym-base-pascal")
   local n = whole(m, "rows", 5, 0, 60)
   local show = m.show or "numbers"
   if show ~= "numbers" and show ~= "binomials" and show ~= "none" then error("show=" .. show .. " unbekannt (numbers, binomials, none)", 0) end
-  local mod = m.modulo and whole(m, "modulo", 2, 2, 100)
-  local big = #tostring(C.binomial(n, n // 2))
-  local dx = show == "none" and 0.3 or show == "binomials" and 1 or max(0.8, 0.19 * big + 0.35)
-  local dy = show == "none" and 0.27 or show == "binomials" and 0.85 or m.add and 0.95 or 0.62
-  local function at(i, j) return { (j - i / 2) * dx, -i * dy } end
   local marks = {}
-  for _, e in ipairs(pairsof(m.mark)) do marks[e[1] .. ":" .. e[2]] = m.map[1] and strip(m.map[1]) or "stoch2" end
-  for i = 0, n do
-    for j = 0, i do
-      local p = at(i, j)
-      local v = C.binomial(i, j)
-      local c = marks[i .. ":" .. j]
-      if mod then
-        local r = 0
-        for d in tostring(v):gmatch("%d") do r = (r * 10 + tonumber(d)) % mod end
-        if r ~= 0 then c = m.map[floor(r)] and strip(m.map[floor(r)]) or hue(floor(r)) end
-      end
-      if show == "none" then
-        if c then
-          local w = dx / 2
-          o:rect("stoch pascal tile, fill=" .. c, p[1] - w, p[2] - dy / 2, p[1] + w, p[2] + dy / 2)
-        else o:co(p) end
-      else
-        o:node("stoch pascal" .. (bool(m.frame, false) and ", stoch pascal frame" or "") .. (c and ", stoch pascal mark, fill=" .. c .. "!35" or "") .. ", name=" .. o.name .. "-" .. i .. "-" .. j, p,
-          show == "binomials" and "$\\binom{" .. i .. "}{" .. j .. "}$" or "$" .. (decimal(v:number(), 0, m.de)) .. "$")
-      end
-    end
-    if bool(m.sums, false) and show ~= "none" then
-      o:node("stoch pascal sum, anchor=west", { n * dx / 2 + 0.6, -i * dy }, "$" .. (i == 0 and "1" or "2^{" .. i .. "}=" .. (decimal(2 ^ i, 0, m.de))) .. "$")
-    end
-  end
-  if show ~= "none" then
-    for _, e in ipairs(pairsof(m.add)) do
-      local i, j = e[1], e[2]
-      if i >= 1 and i <= n and j >= 1 and j <= i - 1 then
-        o:emit("\\draw[stoch pascal arrow] (" .. o.name .. "-" .. i - 1 .. "-" .. j - 1 .. ") -- (" .. o.name .. "-" .. i .. "-" .. j .. ");")
-        o:emit("\\draw[stoch pascal arrow] (" .. o.name .. "-" .. i - 1 .. "-" .. j .. ") -- (" .. o.name .. "-" .. i .. "-" .. j .. ");")
-        local a, b = at(i - 1, j - 1), at(i - 1, j)
-        o:node("stoch pascal plus", { (a[1] + b[1]) / 2, a[2] }, "$+$")
-      else warn("add={" .. i .. ":" .. j .. "}: hier wird nichts addiert") end
-    end
-  end
+  for _, e in ipairs(P.pairs(m.mark, warn)) do marks[e[1] .. ":" .. e[2]] = m.map[1] and strip(m.map[1]) or "stoch2" end
+  P.draw(o, { rows = n, show = show, modulo = m.modulo and whole(m, "modulo", 2, 2, 100), mark = marks, add = P.pairs(m.add, warn),
+    sums = bool(m.sums, false), frame = bool(m.frame, false), style = "stoch pascal", name = o.name, warn = warn,
+    number = function(v) return "$" .. (decimal(v:number(), 0, m.de)) .. "$" end,
+    power = function(i) return (decimal(2 ^ i, 0, m.de)) end,
+    color = function(r) return m.map[r] and strip(m.map[r]) or hue(r) end })
 end
 
 ------------------------------------------------------------------------

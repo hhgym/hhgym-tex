@@ -41,6 +41,15 @@ für den Schwarzweißdruck.
 | `\arithNeighbours` | Vorgänger, Nachfolger, Nachbarzehner |
 | `\arithValue`, `\arithRound`, `\arithExpanded`, `\arithWords`, `\arithRoman`, `\arithFromRoman`, `\arithCompare`, `\arithOrder` | Zahlen im Text |
 
+## Bibliotheken
+
+`\usepackage[bases,binomial]{hhgym-arithmetic}` lädt sie.
+
+| Bibliothek | Inhalt |
+|---|---|
+| `bases` | Zahlensysteme zu beliebiger Basis: `\arithBase`, `\arithBaseExpanded`, `\arithBaseDivision`, `\arithBasePlaces`, `\arithBaseGroups`, `\arithBaseTable`, `\arithBaseOperations` |
+| `binomial` | binomische Formeln, höhere Potenzen, mehrere Summanden, Pascalsches Dreieck: `\arithExpand`, `\arithAreaModel`, `\arithBinomialFormula`, `\arithCube`, `\arithPowerArea`, `\arithPascal`, `\arithPascalPyramid` |
+
 Bibliotheken für schriftliches Rechnen, Brüche, Prozente, Größen und Gleichungen
 sind geplant.
 

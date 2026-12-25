@@ -83,7 +83,17 @@ function T.set(s) local S = {} for _, x in ipairs(K.splittop(type(s) == "string"
 require("hhgym-arithmetic-line")(T)
 require("hhgym-arithmetic-places")(T)
 
+-- Befehle der Bibliotheken: ihr Rechenteil wird erst bei Bedarf geladen
+local parts = { arithExpand = "binomial", arithAreaModel = "binomial", arithBinomialFormula = "binomial", arithPowerArea = "binomial",
+  arithCube = "binomial", arithPascal = "binomial", arithPascalPyramid = "binomial" }
+local loaded = {}
+local function need(cmd)
+  local p = parts[cmd] or cmd:find("^arithBase") and "bases"
+  if p and not loaded[p] then loaded[p] = true; require("hhgym-arithmetic-" .. p)(T) end
+end
+
 function T.run(q)
+  need(q.cmd)
   local f = T.cmd[q.cmd]
   local m, rest = D.split(q.opts, D.set(common .. ";" .. (T.known[q.cmd] or "")))
   local o = D.output("arith")
@@ -106,6 +116,7 @@ end
 -- Texte
 ------------------------------------------------------------------------
 local X = {}
+T.texts, T.textknown = X, {}
 local textkeys = D.set("format;group;reduce;digits;equation;gap;form;steps;descending;kind")
 local function places(lang, k) return T.placeshort(lang, k) end
 
@@ -115,6 +126,7 @@ local function result(m, s, lhs, rel)
   if lhs and K.bool(m.equation, false) then s = "\\ensuremath{" .. lhs .. (rel or "=") .. "{}}" .. s end
   return s
 end
+T.result = result
 local function mathy(s) return "\\ensuremath{" .. s .. "}" end
 
 function X.arithValue(a, m, F)
@@ -205,7 +217,8 @@ function X.arithOrder(a, m, F)
 end
 
 function T.text(cmd, opts, args, lang, group)
-  local m, rest = D.split(opts, textkeys)
+  need(cmd)
+  local m, rest = D.split(opts, T.textknown[cmd] or textkeys)
   if rest ~= "" then warn("\\" .. cmd .. ": Option '" .. rest .. "' unbekannt") end
   local F = { lang = lang, group = type(m.group) == "string" and m.group or group, format = m.format }
   if m.reduce then F.reduce = K.bool(m.reduce, true) end

@@ -1,0 +1,208 @@
+% hhgym-arithmetic, Bibliothek / library bases
+\hhgymLibrarySection{bases}{\de{Zahlensysteme}\en{Number systems}}\label{sec:bases}
+\de{Dualzahlen, Hexadezimalzahlen und jede andere Basis von 2 bis 1000: umrechnen, darstellen, rechnen.
+Statt der Zahl versteht jede Angabe einer Basis auch \texttt{bin}, \texttt{oct}, \texttt{dec} und
+\texttt{hex}. Bis zur Basis 36 dienen A bis Z als Ziffern nach der 9. Bei größeren Basen schreibt man
+die Ziffern als Dezimalzahlen mit senkrechten Strichen dazwischen, etwa \texttt{1|23|45} zur Basis 60.}
+\en{Binary and hexadecimal numbers and every other base from 2 to 1000: converting, showing, calculating.
+Wherever a base is expected, \texttt{bin}, \texttt{oct}, \texttt{dec} and \texttt{hex} work as well. Up to
+base 36, A to Z serve as digits after 9. For larger bases the digits are written as decimal numbers separated
+by vertical bars, such as \texttt{1|23|45} in base 60.}
+\newcommand\arithDocBlank{%
+\TOline{blank}{false}{\de{Gesuchtes leer lassen; \texttt{solutions} trägt es ein}\en{leave everything to be found empty; \texttt{solutions} fills it in}}
+\TOline{gaps}{---}{\de{nur einzelne Lücken: Anzahl oder Liste der Nummern in Klammern}\en{only some gaps: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}}
+\newcommand\arithDocStatement{\TOline{statement}{false}{\de{Ergebnis als Gleichung unter das Bild schreiben}\en{write the result as an equation below the picture}}}
+
+\subsection{\de{Umrechnen im Text}\en{Converting in the text}}
+\hhgymMacroSection{arithBase}
+\begin{NewMacroBox}{arithBase}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Rechnet eine Zahl in ein anderes System um, auch mit Nachkommastellen und Perioden. Die Vorsilben
+\texttt{0b}, \texttt{0o} und \texttt{0x} werden erkannt.}
+\en{Converts a number to another system, including fractional parts and repeating digits. The prefixes
+\texttt{0b}, \texttt{0o} and \texttt{0x} are recognised.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{10}{\de{Basis der Eingabe}\en{base of the input}}
+\TOline{to}{2}{\de{Basis des Ergebnisses}\en{base of the result}}
+\arithDocEquation
+\arithDocGap
+\TOline{index}{true}{\de{Basis als Index anhängen, bei Dezimalzahlen nur in Gleichungen}\en{append the base as an index, for decimal numbers only in equations}}
+\TOline{group}{\de{4 bei Basis 2}\en{4 for base 2}}{\de{Ziffern in Gruppen dieser Größe, 0 schaltet ab}\en{digits in groups of this size, 0 turns it off}}
+\TOline{digits}{60}{\de{höchstens so viele Nachkommastellen, wenn keine Periode gefunden ist}\en{at most this many fractional digits if no repetition has been found}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithBase[equation]{27}, \quad \arithBase[to=16, equation]{48879}, \quad
+\arithBase[from=16, equation]{2F}\\
+\arithBase[equation]{0.1}, \quad \arithBase[to=3, equation]{1/3}, \quad
+\arithBase[to=60, equation]{5025}\\
+\arithBase[from=60, to=10, equation]{1|23|45}, \quad
+\arithBase[to=hex, equation, gap]{255}
+\end{tkzexample}
+
+\hhgymMacroSection{arithBaseExpanded}
+\begin{NewMacroBox}{arithBaseExpanded}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Schreibt eine Zahl als Summe ihrer Stellenwerte und rechnet sie aus.}
+\en{Writes a number as the sum of its place values and evaluates it.}
+\begin{hhgymTable}
+\OptHead
+\TOline{base}{2}{\de{Basis der Zahl}\en{base of the number}}
+\TOline{form}{powers}{\de{\texttt{powers}: Potenzen, \texttt{products}: ausgerechnete Stellenwerte, \texttt{values}: nur die Summanden}\en{\texttt{powers}: powers, \texttt{products}: evaluated place values, \texttt{values}: only the summands}}
+\TOline{zeros}{true}{\de{Stellen mit der Ziffer 0 mitschreiben}\en{include places with the digit 0}}
+\TOline{value}{true}{\de{den Wert dahinter setzen}\en{append the value}}
+\arithDocEquation
+\TOline{gap}{false}{\de{den Wert als Kästchen; \texttt{solutions} füllt es}\en{the value as an empty box; \texttt{solutions} fills it}}
+\TOline{group}{\de{4 bei Basis 2}\en{4 for base 2}}{\de{Zifferngruppen der Zahl davor}\en{digit groups of the number in front}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithBaseExpanded[equation]{11011}\\
+\arithBaseExpanded[base=16, form=products, equation]{1F}\\
+\arithBaseExpanded[form=values, equation, gap]{101101}
+\end{tkzexample}
+
+\subsection{\de{Umrechnen im Bild}\en{Converting in a picture}}
+\hhgymMacroSection{arithBaseDivision}
+\begin{NewMacroBox}{arithBaseDivision}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Umrechnen durch fortgesetztes Teilen: Die Reste, von unten nach oben gelesen, sind die Ziffern. Für
+die Stellen nach dem Komma wird mit der Basis multipliziert; dort liest man von oben nach unten.}
+\en{Converting by repeated division: the remainders, read from bottom to top, are the digits. The fractional
+part is multiplied by the base instead and read from top to bottom.}
+\begin{hhgymTable}
+\OptHead
+\TOline{to}{2}{\de{neue Basis}\en{new base}}
+\TOline{arrow}{true}{\de{Leserichtung als Pfeil}\en{arrow for the reading direction}}
+\TOline{digits}{8}{\de{höchstens so viele Zeilen nach dem Komma}\en{at most this many rows for the fractional part}}
+\TOline{row height}{0.5}{\de{Zeilenabstand in cm}\en{distance of the rows in cm}}
+\arithDocBlank
+\arithDocStatement
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithBaseDivision[statement]{27}\qquad
+\arithBaseDivision[to=16, statement]{1000}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithBaseDivision[statement]{5.375}\par
+\arithBaseDivision[blank, statement]{13}
+\end{tkzexample}
+
+\hhgymMacroSection{arithBaseGroups}
+\begin{NewMacroBox}{arithBaseGroups}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Ist eine Basis eine Potenz der anderen, geht das Umrechnen ziffernweise: Vier Dualziffern sind eine
+Hexadezimalziffer, drei eine Oktalziffer. Ergänzte Nullen erscheinen grau.}
+\en{If one base is a power of the other, numbers are converted digit by digit: four binary digits make one
+hexadecimal digit, three make one octal digit. Added zeros are grey.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{2}{\de{Basis der Eingabe}\en{base of the input}}
+\TOline{to}{16}{\de{Basis des Ergebnisses}\en{base of the result}}
+\arithDocBlank
+\arithDocStatement
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithBaseGroups[statement]{1101011111}\qquad
+\arithBaseGroups[from=16, to=2, blank]{2F.8}
+\end{tkzexample}
+
+\subsection{\de{Tafeln}\en{Tables}}
+\hhgymMacroSection{arithBasePlaces}
+\begin{NewMacroBox}{arithBasePlaces}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumbers}}
+\de{Stellenwerttafel zu einer beliebigen Basis. Die Zahlen gibt man im Zehnersystem an oder, mit
+\texttt{from}, in einem anderen. Ohne Zahlen entsteht eine leere Tafel.}
+\en{Place value table for any base. The numbers are given in the decimal system or, with \texttt{from}, in
+another one. Without numbers the table is empty.}
+\begin{hhgymTable}
+\OptHead
+\TOline{base}{2}{\de{Basis der Tafel}\en{base of the table}}
+\TOline{from}{10}{\de{Basis der Eingabe}\en{base of the input}}
+\TOline{head}{\{powers,values\}}{\de{Kopfzeilen: Potenzen, Werte; \texttt{none}}\en{header rows: powers, values; \texttt{none}}}
+\TOline{show}{digits}{\de{\texttt{counters}: Plättchen statt Ziffern, bis zur Basis 16}\en{\texttt{counters}: counters instead of digits, up to base 16}}
+\TOline{numbers}{left}{\de{Spalte mit der Dezimalzahl: \texttt{left}, \texttt{right}, \texttt{none}}\en{column with the decimal number: \texttt{left}, \texttt{right}, \texttt{none}}}
+\TOline{highest, lowest}{\de{passend}\en{fitting}}{\de{Hochzahl der ersten und der letzten Stelle}\en{exponent of the first and of the last place}}
+\TOline{rows}{\de{passend}\en{fitting}}{\de{Zahl der Zeilen; überzählige bleiben leer}\en{number of rows; additional ones stay empty}}
+\TOline{column width}{\de{passend}\en{fitting}}{\de{Spaltenbreite in cm}\en{width of the columns in cm}}
+\TOline{row height}{\de{passend}\en{fitting}}{\de{kleinste Zeilenhöhe in cm}\en{minimum height of the rows in cm}}
+\TOline{blank}{---}{\de{leer lassen: \texttt{digits}, \texttt{numbers} oder beides (ohne Wert)}\en{leave empty: \texttt{digits}, \texttt{numbers} or both (no value)}}
+\TOline{gaps}{---}{\de{einzelne Ziffern weglassen: Anzahl oder Liste der Nummern in Klammern}\en{leave out some digits: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithBasePlaces{27; 5.25}\par
+\arithBasePlaces[base=16, numbers=right]{255; 4096}\par
+\arithBasePlaces[base=5, show=counters, head=values]{23; 119}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithBasePlaces[from=2, blank=numbers]{1011; 11100}\qquad
+\arithBasePlaces[highest=3, rows=2]{}
+\end{tkzexample}
+
+\hhgymMacroSection{arithBaseTable}
+\begin{NewMacroBox}{arithBaseTable}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumbers}}
+\de{Dieselben Zahlen in mehreren Systemen nebeneinander. \texttt{0:16} steht für alle Zahlen von 0 bis 16.}
+\en{The same numbers in several systems side by side. \texttt{0:16} means all numbers from 0 to 16.}
+\begin{hhgymTable}
+\OptHead
+\TOline{bases}{\{10,2,8,16\}}{\de{die Systeme; das erste bleibt immer sichtbar}\en{the systems; the first one always stays visible}}
+\TOline{columns}{1}{\de{Tafel in so viele Teile zerlegen}\en{split the table into this many parts}}
+\TOline{direction}{vertical}{\de{\texttt{horizontal}: ein System je Zeile}\en{\texttt{horizontal}: one system per row}}
+\TOline{head}{\de{Basis}\en{base}}{\de{\texttt{names}: dezimal, dual, oktal, hexadezimal}\en{\texttt{names}: decimal, binary, octal, hexadecimal}}
+\TOline{pad}{false}{\de{mit führenden Nullen gleich lang schreiben}\en{leading zeros up to equal length}}
+\TOline{row height}{0.5}{\de{kleinste Zeilenhöhe in cm}\en{minimum height of the rows in cm}}
+\arithDocBlank
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithBaseTable[columns=2]{0:15}\par
+\arithBaseTable[bases={10,2}, direction=horizontal,
+  head=names, pad, gaps=3]{0:7}
+\end{tkzexample}
+
+\hhgymMacroSection{arithBaseOperations}
+\begin{NewMacroBox}{arithBaseOperations}{\oarg{\de{Optionen}\en{options}}}
+\de{Einmaleins und Einspluseins eines Zahlensystems.}
+\en{Multiplication and addition table of a number system.}
+\begin{hhgymTable}
+\OptHead
+\TOline{base}{2}{\de{Basis}\en{base}}
+\TOline{operation}{*}{\de{\texttt{+} für die Additionstafel}\en{\texttt{+} for the addition table}}
+\TOline{first, last}{0, \de{Basis}\en{base}${}-1$}{\de{erste und letzte Zeile, dezimal; ohne Angabe höchstens bis 15}\en{first and last row, decimal; by default at most 15}}
+\TOline{mark}{---}{\de{Rechnungen hervorheben: \texttt{\{3:4\}}, Zeile und Spalte in der gewählten Basis}\en{highlight calculations: \texttt{\{3:4\}}, row and column in the chosen base}}
+\TOline{cell}{\de{passend}\en{fitting}}{\de{Breite der Felder in cm}\en{width of the cells in cm}}
+\arithDocBlank
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithBaseOperations[operation=+]\quad \arithBaseOperations\quad
+\arithBaseOperations[base=5, first=1, mark={3:4}]\par
+\arithBaseOperations[base=8, first=1, gaps=12]
+\end{tkzexample}
+
+\subsection{\de{Stile der Zahlensysteme}\en{Styles of the number systems}}
+\de{Die Tafeln verwenden außerdem die Stile aus Abschnitt~\ref{sec:styles}.}
+\en{The tables also use the styles of section~\ref{sec:styles}.}
+\begin{hhgymStyles}
+\hhgymStyle{text}{arith base row}{inner sep=1pt}{\de{Zeilen der Divisionen}\en{rows of the divisions}}
+\hhgymStyle{text}{arith base digit}{text=arithcolor}{\de{Reste}\en{remainders}}
+\hhgymStyle{line}{arith read arrow}{draw=orange!85!black, line width=1pt, -\{Stealth[length=6pt]\}}{\de{Leserichtung}\en{reading direction}}
+\hhgymStyle{area}{arith base group}{draw=black!70, fill=arithcolor!12, line width=0.5pt, rounded corners=2pt}{\de{Ziffern einer Gruppe}\en{digits of a group}}
+\hhgymStyle{area}{arith base result}{draw=black!70, fill=orange!20, line width=0.5pt, rounded corners=2pt}{\de{zugehörige Ziffer}\en{digit it stands for}}
+\hhgymStyle{line}{arith base link}{draw=black!70, line width=0.5pt, -\{Stealth[length=4pt]\}}{\de{Verbindung}\en{connection}}
+\hhgymStyle{text}{arith base zero}{text=black!40}{\de{ergänzte Nullen}\en{added zeros}}
+\hhgymStyle{area}{arith base line}{fill=orange!25}{\de{hervorgehobene Zeile und Spalte}\en{highlighted row and column}}
+\hhgymStyle{line}{arith head line}{draw=arithcolor!15, line width=1pt}{\de{verdeckt die Linie im Kopf der Zahlenspalte}\en{covers the line in the header of the number column}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith base group/.append style={fill=yellow!40},
+  arith base result/.append style={fill=teal!30},
+  arith base zero/.style={text=red}}
+\arithBaseGroups[to=8]{1101011}
+\end{tkzexample}

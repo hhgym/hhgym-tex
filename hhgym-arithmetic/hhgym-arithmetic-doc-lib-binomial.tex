@@ -1,0 +1,265 @@
+% hhgym-arithmetic, Bibliothek / library binomial
+\hhgymLibrarySection{binomial}{\de{Binomische Formeln}\en{Binomial formulas}}\label{sec:binomial}
+\de{Klammern ausmultiplizieren, im Text und als Fläche oder Körper: die drei binomischen Formeln, Potenzen
+mit beliebiger Hochzahl, Klammern mit mehreren Summanden, das Pascalsche Dreieck und sein Gegenstück für drei
+Summanden. Gleichartige Teilprodukte haben im Bild und in der Formel dieselbe Farbe.}
+\en{Expanding brackets, in the text and as areas or solids: the three binomial formulas, powers with any
+exponent, brackets with several terms, Pascal's triangle and its counterpart for three terms. Like products have
+the same colour in the picture and in the formula.}
+
+\de{Summanden stehen als Liste mit Kommas: \texttt{a,b} für $a+b$, \texttt{2x,-3y} für $2x-3y$, auch
+\texttt{x\textasciicircum 2}, \texttt{1/2x} oder \texttt{40,7}. In den Bildern sind die Summanden Längen und
+deshalb positiv. Ein Ausdruck wie \texttt{a-b} gilt als ein Summand.}
+\en{The terms are given as a list with commas: \texttt{a,b} for $a+b$, \texttt{2x,-3y} for $2x-3y$, also
+\texttt{x\textasciicircum 2}, \texttt{1/2x} or \texttt{40,7}. In the pictures the terms are lengths and therefore
+positive. An expression such as \texttt{a-b} counts as one term.}
+\newcommand\arithDocLengths{\TOline{lengths}{\de{Beispiel}\en{example}}{\de{Längen der Summanden, der Reihe nach \texttt{\{3,2\}} oder mit Namen \texttt{\{a=3,b=2\}}; es zählt nur ihr Verhältnis}\en{lengths of the terms, in order \texttt{\{3,2\}} or by name \texttt{\{a=3,b=2\}}; only their ratio matters}}}
+\newcommand\arithDocLabels{\TOline{labels}{true}{\de{Teile beschriften; \texttt{none}}\en{label the parts; \texttt{none}}}}
+\newcommand\arithDocOrder{\TOline{order}{\de{passend}\en{fitting}}{\de{\texttt{powers}: reine Potenzen zuerst, Vorgabe ab drei Summanden; \texttt{letters}: nach Buchstaben}\en{\texttt{powers}: pure powers first, default from three terms on; \texttt{letters}: by letters}}}
+\newcommand\arithDocSum{\de{Summanden}\en{terms}}
+\newcommand\arithDocExp{\de{Hochzahl}\en{exponent}}
+
+\subsection{\de{Ausmultiplizieren im Text}\en{Expanding in the text}}
+\hhgymMacroSection{arithExpand}
+\begin{NewMacroBox}{arithExpand}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocSum}\marg{\arithDocExp}}
+\de{Rechnet eine Potenz aus. Steht im zweiten Argument eine Liste statt einer Hochzahl, ist es die zweite
+Klammer eines Produkts.}
+\en{Expands a power. If the second argument is a list instead of an exponent, it is the second bracket of a
+product.}
+\begin{hhgymTable}
+\OptHead
+\arithDocEquation
+\TOline{steps}{false}{\de{Zwischenschritt mitschreiben}\en{include the intermediate step}}
+\arithDocGap
+\arithDocOrder
+\arithDocGroup
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithExpand[equation]{a,b}{2}, \quad \arithExpand[equation]{a,b,c}{2}\\
+\arithExpand[equation, steps]{2x,-3y}{2}\\
+\arithExpand[equation, steps]{x,2}{x,-5}\\
+\arithExpand[equation]{a,b}{5}\\
+\arithExpand[equation, gap]{a,b}{a,-b}
+\end{tkzexample}
+
+\subsection{\de{Rechtecke}\en{Rectangles}}
+\hhgymMacroSection{arithAreaModel}
+\begin{NewMacroBox}{arithAreaModel}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocSum}\marg{\arithDocSum}}
+\de{Zerlegt ein Rechteck mit den Seiten $a+b+\dots$ und $c+d+\dots$ in die Teilprodukte. Ein leeres zweites
+Argument bedeutet das Quadrat der ersten Klammer. Mit Zahlen entsteht das Malkreuz.}
+\en{Divides a rectangle with sides $a+b+\dots$ and $c+d+\dots$ into the partial products. An empty second
+argument means the square of the first bracket. With numbers, this is the grid method of multiplication.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{5}{\de{Breite in cm}\en{width in cm}}
+\arithDocLengths
+\arithDocLabels
+\TOline{sides}{true}{\de{Seiten bemaßen; \texttt{none}}\en{dimension the sides; \texttt{none}}}
+\arithDocBlank
+\arithDocStatement
+\arithDocOrder
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithAreaModel[width=4, statement]{a,b}{c,d}\par
+\arithAreaModel[width=4, statement]{a,b,c}{}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithAreaModel[width=4, statement]{40,7}{20,3}\quad
+\arithAreaModel[width=4, blank, statement]{2x,3}{x,5}
+\end{tkzexample}
+
+\hhgymMacroSection{arithBinomialFormula}
+\begin{NewMacroBox}{arithBinomialFormula}{\oarg{\de{Optionen}\en{options}}\marg{1|2|3}}
+\de{Die drei binomischen Formeln: 1 zerlegt $(a+b)^2$, 2 zeigt $(a-b)^2$ als Rest des Quadrats $a^2$, 3 legt
+$a^2-b^2$ zu einem Rechteck um.}
+\en{The three binomial formulas: 1 divides $(a+b)^2$, 2 shows $(a-b)^2$ as what is left of the square $a^2$,
+3 rearranges $a^2-b^2$ into a rectangle.}
+\begin{hhgymTable}
+\OptHead
+\TOline{names}{\{a,b\}}{\de{die beiden Summanden, auch \texttt{\{2x,3\}}}\en{the two terms, also \texttt{\{2x,3\}}}}
+\arithDocLengths
+\TOline{size}{4, 3.4}{\de{Seite des Quadrats in cm; bei \texttt{show=equation} 2}\en{side of the square in cm; 2 with \texttt{show=equation}}}
+\TOline{show}{---}{\de{Formel 2: \texttt{equation} als Bildgleichung; Formel 3: nur \texttt{start} oder \texttt{result}}\en{formula 2: \texttt{equation} as an equation of pictures; formula 3: only \texttt{start} or \texttt{result}}}
+\arithDocLabels
+\TOline{blank}{false}{\de{Teilflächen und Ergebnis leer lassen; \texttt{solutions} trägt sie ein}\en{leave parts and result empty; \texttt{solutions} fills them in}}
+\arithDocStatement
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithBinomialFormula[size=3.4, statement]{1}\quad
+\arithBinomialFormula[size=3.4, statement]{2}
+\end{tkzexample}
+\de{Zieht man in der zweiten Formel zweimal $ab$ ab, ist das kleine Quadrat $b^2$ doppelt abgezogen und muss
+einmal wieder dazu:}
+\en{Subtracting $ab$ twice in the second formula removes the small square $b^2$ twice, so it has to be added
+once:}
+\begin{tkzexample}[wide]
+\arithBinomialFormula[show=equation, size=1.6]{2}\par
+\arithBinomialFormula[size=2.6, statement]{3}
+\end{tkzexample}
+
+\subsection{\de{Höhere Potenzen}\en{Higher powers}}
+\hhgymMacroSection{arithCube}
+\begin{NewMacroBox}{arithCube}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocSum}}
+\de{Zerlegt den Würfel mit der Kante $a+b$ in acht Quader, bei drei Summanden in 27. Für die vierte Potenz
+stehen zwei solche Würfel nebeneinander, einer mal $a$ und einer mal $b$.}
+\en{Divides the cube with edge $a+b$ into eight boxes, with three terms into 27. For the fourth power there are
+two such cubes side by side, one times $a$ and one times $b$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{explode}{0}{\de{Abstand der Teile, ohne Wert 0.35}\en{distance of the parts, 0.35 without a value}}
+\TOline{show}{cube}{\de{\texttt{pieces}: jede Sorte einmal mit ihrer Anzahl; \texttt{both}}\en{\texttt{pieces}: every kind once with its number; \texttt{both}}}
+\TOline{kind}{sum}{\de{\texttt{difference}: $a^3-b^3$ in drei Quadern}\en{\texttt{difference}: $a^3-b^3$ as three boxes}}
+\TOline{power}{3}{\de{Hochzahl ab 3; für jede weitere Klammer mehr Würfel}\en{exponent from 3 on; more cubes for every further bracket}}
+\TOline{size}{3}{\de{Kante in cm, ab \texttt{power=4} Vorgabe 2}\en{edge in cm, default 2 from \texttt{power=4} on}}
+\arithDocLengths
+\TOline{view}{\{30\}\{25\}}{\de{Blickrichtung: Azimut und Höhe; Kanten sind bei Azimut 0 bis 90 beschriftet}\en{viewing direction: azimuth and elevation; edges are labelled for azimuth 0 to 90}}
+\arithDocLabels
+\arithDocStatement
+\arithDocOrder
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithCube[size=2.4]{a,b}\qquad
+\arithCube[size=2.4, explode, statement]{a,b}\par
+\arithCube[size=2.4, show=pieces]{a,b}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithCube[size=2.4, kind=difference, explode, statement]{a,b}\qquad
+\arithCube[size=2.4, explode=0.3]{a,b,c}
+\end{tkzexample}
+\de{Für $(a-b)^3$ nimmt man den Würfel $a^3$ und teilt seine Kante in $a-b$ und $b$. Die vierte Potenz in zwei
+Würfeln:}
+\en{For $(a-b)^3$ take the cube $a^3$ and divide its edge into $a-b$ and $b$. The fourth power in two cubes:}
+\begin{tkzexample}[wide]
+\arithCube[size=2.4]{a-b,b}\par
+\arithCube[power=4, explode=0.2, statement]{a,b}
+\end{tkzexample}
+
+\hhgymMacroSection{arithPowerArea}
+\begin{NewMacroBox}{arithPowerArea}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocSum}\marg{\arithDocExp}}
+\de{Stellt jede Potenz als Fläche dar: $(a+b)^4$ ist ein Quadrat mit der Seite $(a+b)^2$, $(a+b)^3$ ein Rechteck
+aus $(a+b)^2$ und $a+b$. Die Farben zählen die gleichartigen Felder; das sind die Zahlen im Pascalschen Dreieck.}
+\en{Shows any power as an area: $(a+b)^4$ is a square with side $(a+b)^2$, $(a+b)^3$ a rectangle with sides
+$(a+b)^2$ and $a+b$. The colours count the like cells; these are the numbers in Pascal's triangle.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{7}{\de{Breite in cm}\en{width in cm}}
+\arithDocLengths
+\TOline{labels}{true}{\de{Felder beschriften, wo der Platz reicht; \texttt{none}}\en{label the cells where there is room; \texttt{none}}}
+\TOline{sides}{true}{\de{Seiten bemaßen; \texttt{none}}\en{dimension the sides; \texttt{none}}}
+\arithDocStatement
+\arithDocOrder
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithPowerArea[width=6, statement]{a,b}{4}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithPowerArea[width=4.5, labels=none, sides=none]{a,b}{6}\qquad
+\arithPowerArea[width=4.5, labels=none, sides=none]{a,b,c}{4}
+\end{tkzexample}
+
+\subsection{\de{Pascalsches Dreieck und Pyramide}\en{Pascal's triangle and pyramid}}
+\hhgymMacroSection{arithPascal}
+\begin{NewMacroBox}{arithPascal}{\oarg{\de{Optionen}\en{options}}}
+\de{Pascalsches Dreieck, auf Wunsch mit den ausgerechneten Potenzen daneben. Einträge nennt man als
+\texttt{Zeile:Stelle}, beide ab 0. Das Dreieck in \textsf{hhgym-stochastics} (\cs{stochPascal}) benutzt dieselbe
+Zeichnung.}
+\en{Pascal's triangle, if desired with the expanded powers next to it. Entries are given as
+\texttt{row:position}, both counted from 0. The triangle in \textsf{hhgym-stochastics} (\cs{stochPascal}) uses the
+same drawing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rows}{5}{\de{Nummer der letzten Zeile, bis 60}\en{number of the last row, up to 60}}
+\TOline{show}{numbers}{\de{\texttt{binomials}: Binomialkoeffizienten; \texttt{none}: nur das Muster}\en{\texttt{binomials}: binomial coefficients; \texttt{none}: only the pattern}}
+\TOline{expansion}{false}{\de{$(a+b)^n$ neben jede Zeile schreiben, bis Zeile 8}\en{write $(a+b)^n$ next to every row, up to row 8}}
+\TOline{names}{\{a,b\}}{\de{Summanden dafür, auch \texttt{\{a,-b\}}}\en{terms for it, also \texttt{\{a,-b\}}}}
+\TOline{mark}{---}{\de{Einträge hervorheben: \texttt{\{4:2,5:3=red\}}}\en{highlight entries: \texttt{\{4:2,5:3=red\}}}}
+\TOline{add}{---}{\de{Entstehung als Summe zeigen: \texttt{\{4:2\}}}\en{show how an entry is added up: \texttt{\{4:2\}}}}
+\TOline{sums}{false}{\de{Zeilensummen}\en{sums of the rows}}
+\TOline{modulo}{---}{\de{nach dem Rest färben, zum Beispiel \texttt{2}}\en{colour by remainder, e.\,g. \texttt{2}}}
+\TOline{frame}{false}{\de{Kreise um die Zahlen}\en{circles around the numbers}}
+\TOline{blank}{false}{\de{alle Zahlen außer den Einsen leer lassen; \texttt{solutions} trägt sie ein}\en{leave all numbers but the ones empty; \texttt{solutions} fills them in}}
+\TOline{gaps}{---}{\de{nur einzelne Lücken: Anzahl oder Liste der Nummern in Klammern}\en{only some gaps: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithPascal[expansion, mark={4:2}, add={4:2}]
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithPascal[rows=4, blank, sums]\quad
+\arithPascal[rows=15, show=none, modulo=2]
+\end{tkzexample}
+
+\hhgymMacroSection{arithPascalPyramid}
+\begin{NewMacroBox}{arithPascalPyramid}{\oarg{\de{Optionen}\en{options}}}
+\de{Das Gegenstück für drei Summanden: Jede Schicht der Pyramide enthält die Vorzahlen von $(a+b+c)^n$. Jede Zahl
+ist die Summe der bis zu drei Zahlen, die in der Schicht darüber um sie herum liegen.}
+\en{The counterpart for three terms: every layer of the pyramid contains the coefficients of $(a+b+c)^n$. Every
+number is the sum of the up to three numbers around it in the layer above.}
+\begin{hhgymTable}
+\OptHead
+\TOline{layers}{0:3}{\de{Schichten $n$, auch als Liste \texttt{\{2,4\}}, bis 12}\en{layers $n$, also as a list \texttt{\{2,4\}}, up to 12}}
+\TOline{show}{numbers}{\de{\texttt{terms}: ganze Glieder; \texttt{both}: Zahl und Buchstaben}\en{\texttt{terms}: complete terms; \texttt{both}: number and letters}}
+\TOline{names}{\{a,b,c\}}{\de{die drei Summanden}\en{the three terms}}
+\TOline{columns}{4}{\de{Schichten je Zeile}\en{layers per row}}
+\TOline{blank}{false}{\de{alle Zahlen außer den Einsen leer lassen; \texttt{solutions} trägt sie ein}\en{leave all numbers but the ones empty; \texttt{solutions} fills them in}}
+\TOline{gaps}{---}{\de{nur einzelne Lücken: Anzahl oder Liste der Nummern in Klammern}\en{only some gaps: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithPascalPyramid[layers=1:3]\par
+\arithPascalPyramid[layers=3, show=both]\par
+\arithExpand[equation]{a,b,c}{3}
+\end{tkzexample}
+
+\subsection{\de{Stile der binomischen Formeln}\en{Styles of the binomial formulas}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{arith part 1}{fill=arithpart1!35}{\de{Farbe der ersten Sorte}\en{colour of the first kind}}
+\hhgymStyle{area}{arith part 2}{fill=arithpart2!35}{\de{der zweiten Sorte}\en{of the second kind}}
+\hhgymStyle{area}{arith part 3}{fill=arithpart3!35}{\de{der dritten Sorte}\en{of the third kind}}
+\hhgymStyle{area}{arith part 4}{fill=arithpart4!30}{\de{der vierten Sorte}\en{of the fourth kind}}
+\hhgymStyle{area}{arith part 5}{fill=arithpart5!30}{\de{der fünften Sorte}\en{of the fifth kind}}
+\hhgymStyle{area}{arith part 6}{fill=arithpart6!35}{\de{der sechsten Sorte}\en{of the sixth kind}}
+\hhgymStyle{area}{arith part 7}{fill=arithpart7!30}{\de{der siebten Sorte}\en{of the seventh kind}}
+\hhgymStyle{area}{arith part 8}{fill=arithpart8!30}{\de{der achten Sorte, danach wieder von vorn}\en{of the eighth kind, then starting again}}
+\hhgymStyle{line}{arith cell}{draw=black!80, line width=0.5pt, line join=round}{\de{Rand der Teile}\en{border of the parts}}
+\hhgymStyle{line}{arith cell frame}{draw=black, line width=1pt, line join=round}{\de{Rand der ganzen Figur}\en{border of the whole figure}}
+\hhgymStyle{text}{arith cell label}{inner sep=1pt}{\de{Beschriftung der Teile}\en{labels of the parts}}
+\hhgymStyle{line}{arith dimension}{draw=black!70, line width=0.5pt, \{|[width=4pt]\}-\{|[width=4pt]\}}{\de{Maßlinien}\en{dimension lines}}
+\hhgymStyle{text}{arith dimension label}{inner sep=1.5pt}{\de{ihre Beschriftung}\en{their labels}}
+\hhgymStyle{text}{arith term}{inner sep=2pt, rounded corners=2pt}{\de{farbig hinterlegte Glieder}\en{terms on coloured ground}}
+\hhgymStyle{line}{arith removed}{draw=black!60, line width=0.5pt, densely dashed}{\de{weggenommenes Quadrat}\en{removed square}}
+\hhgymStyle{line}{arith ghost}{draw=black!35, line width=0.4pt, densely dashed}{\de{ganzes Quadrat in der Bildgleichung}\en{whole square in the equation of pictures}}
+\hhgymStyle{text}{arith operator}{inner sep=0pt, font=\textbackslash large}{\de{Rechenzeichen zwischen Bildern}\en{operators between pictures}}
+\hhgymStyle{none}{arith face top}{\de{leer}\en{empty}}{\de{Oberseite der Quader}\en{top face of the boxes}}
+\hhgymStyle{none}{arith face front}{postaction=\{fill=black, fill opacity=0.1\}}{\de{Vorderseite}\en{front face}}
+\hhgymStyle{none}{arith face side}{postaction=\{fill=black, fill opacity=0.2\}}{\de{Seitenfläche}\en{side face}}
+\hhgymStyle{text}{arith pascal}{inner sep=1.5pt, minimum size=0.52cm, font=\textbackslash small}{\de{Zahlen im Dreieck}\en{numbers in the triangle}}
+\hhgymStyle{none}{arith pascal frame}{circle, draw=black!55, line width=0.4pt}{\de{Kreise von \texttt{frame}}\en{circles of \texttt{frame}}}
+\hhgymStyle{none}{arith pascal mark}{circle}{\de{hervorgehobene Zahlen}\en{highlighted numbers}}
+\hhgymStyle{none}{arith pascal tile}{draw=white, line width=0.2pt}{\de{Felder von \texttt{show=none}}\en{tiles of \texttt{show=none}}}
+\hhgymStyle{text}{arith pascal sum}{inner sep=0pt, font=\textbackslash small, text=black!75}{\de{Zeilensummen, Potenzen}\en{sums of the rows, powers}}
+\hhgymStyle{line}{arith pascal arrow}{draw=orange!85!black, line width=0.6pt, -\{Stealth[length=3.5pt]\}}{\de{Pfeile von \texttt{add}}\en{arrows of \texttt{add}}}
+\hhgymStyle{text}{arith pascal plus}{inner sep=0pt, font=\textbackslash scriptsize, text=orange!85!black}{\de{Pluszeichen von \texttt{add}}\en{plus sign of \texttt{add}}}
+\hhgymStyle{area}{arith pyramid layer}{draw=arithcolor!70, fill=arithcolor!8, line width=0.5pt, rounded corners=4pt}{\de{Schicht der Pyramide}\en{layer of the pyramid}}
+\hhgymStyle{text}{arith pyramid term}{inner sep=0pt, font=\textbackslash scriptsize, text=black!65}{\de{Buchstaben bei \texttt{show=both}}\en{letters with \texttt{show=both}}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith part 1/.style={fill=yellow!60},
+  arith part 2/.style={fill=teal!40},
+  arith part 3/.style={fill=magenta!30}}
+\arithBinomialFormula[size=3, statement]{1}\qquad
+\hhgymset{print=bw}\arithBinomialFormula[size=3, statement]{1}
+\end{tkzexample}
