@@ -22,8 +22,8 @@ Schnittpunkte und Zahlen an.
 
 ```latex
 \usepackage{hhgym-relativity}
-\usepackage[construction,clocks,scenes,ether,optics]{hhgym-relativity}   % oder gleich mit Bibliotheken
-\usetikzrelativitylibrary{construction,clocks,scenes,ether,optics}   % oder später in der Präambel
+\usepackage[construction,clocks,scenes,ether,optics,dynamics]{hhgym-relativity}   % oder gleich mit Bibliotheken
+\usetikzrelativitylibrary{construction,clocks,scenes,ether,optics,dynamics}   % oder später in der Präambel
 ```
 
 ```latex
@@ -47,6 +47,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | `scenes` | Zwillinge mit Grußsignalen, Panzer und Graben, Garage, Raumschiffe, Geschwindigkeitsaddition, Hyperlicht, Flotte, Myonen |
 | `ether` | Interferometer von Michelson und Morley, Streifenverschiebung, Ätherwind, Lichtwege, Aberration, Versuch von Fizeau, Tabelle der Experimente |
 | `optics` | Dopplereffekt, Wellenfronten, Spektrallinien, gebündeltes Licht, Sternenhimmel aus dem Raumschiff, Terrell-Drehung, Aussehen schneller Körper |
+| `dynamics` | Lorentzfaktor, Energie und Impuls, Versuch von Bertozzi, Bahn im Magnetfeld, Stöße und Zerfälle, Compton-Effekt, gleichmäßig beschleunigte Rakete, Bells Raumschiffe |
 
 ## Benötigt
 

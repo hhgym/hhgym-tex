@@ -1,0 +1,373 @@
+% hhgym-relativity, Bibliothek / library dynamics
+\hhgymLibrarySection{dynamics}{\de{Energie, Impuls, Beschleunigung}\en{Energy, momentum, acceleration}}\label{sec:dynamics}
+\de{Weshalb kein Körper schneller als Licht wird, wie Energie und Impuls zusammenhängen, was bei
+Stößen geschieht und wie eine gleichmäßig beschleunigte Rakete fliegt. Die
+Grenzgeschwindigkeit der Elektronen, die Bahn im Magnetfeld, der Impulsvergleich und die
+kinetische Energie folgen P.~Kreißig. Mit $m$ ist immer die Masse in Ruhe gemeint; die
+dynamische Masse des Skripts gibt es als Option.}
+\en{Why no body becomes faster than light, how energy and momentum are related, what happens in
+collisions and how a uniformly accelerated rocket moves. The limiting speed of the electrons,
+the path in the magnetic field, the comparison of momenta and the kinetic energy follow
+P.~Kreißig. The symbol $m$ always denotes the mass at rest; the dynamic mass of the course notes
+is available as an option.}
+
+\subsection{\cs{relSpeedCurve}: \de{Größen über der Geschwindigkeit}\en{quantities against speed}}
+\begin{NewMacroBox}{relSpeedCurve}{\oarg{\de{Optionen}\en{options}}}
+\de{Trägt eine Größe über $v/c$ auf und vergleicht sie mit der klassischen Physik.}
+\en{Plots a quantity against $v/c$ and compares it with classical physics.}
+\begin{hhgymTable}
+\OptHead
+\TOline{quantity}{gamma}{\de{\texttt{gamma} Lorentzfaktor, \texttt{contraction} Länge, \texttt{kinetic} kinetische Energie, \texttt{momentum} Impuls, \texttt{mass} dynamische Masse}\en{\texttt{gamma} Lorentz factor, \texttt{contraction} length, \texttt{kinetic} kinetic energy, \texttt{momentum} momentum, \texttt{mass} dynamic mass}}
+\TOline{mark}{---}{\de{Wert für diese Geschwindigkeit ablesen}\en{read off the value for this speed}}
+\TOline{max}{---}{\de{Ende der senkrechten Achse}\en{end of the vertical axis}}
+\TOline{classical}{true}{\de{klassische Kurve}\en{classical curve}}
+\TOline{labels}{true}{\de{Legende}\en{legend}}
+\TOline{width, height}{7, 4.5}{\de{Größe in cm}\en{size in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relSpeedCurve[mark=0.8, width=5.5]\quad
+\relSpeedCurve[quantity=kinetic, width=5.5]
+\end{tkzexample}
+\begin{tkzexample}[]
+\relSpeedCurve[quantity=momentum, width=5.5]\quad
+\relSpeedCurve[quantity=contraction, width=5.5]
+\end{tkzexample}
+
+\subsection{\cs{relBertozzi}: \de{Grenzgeschwindigkeit der Elektronen}\en{limiting speed of electrons}}
+\begin{NewMacroBox}{relBertozzi}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeigt $v^2/c^2$ über der kinetischen Energie. Die Punkte sind die Messwerte von W.~Bertozzi
+(American Journal of Physics 32, 1964, S.~551). Der fünfte liegt bei 15\,MeV und erscheint mit
+\texttt{max=16}.}
+\en{Shows $v^2/c^2$ against kinetic energy. The points are the values measured by W.~Bertozzi
+(American Journal of Physics 32, 1964, p.~551). The fifth lies at 15\,MeV and appears with
+\texttt{max=16}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{max}{5}{\de{größte Energie in MeV}\en{largest energy in MeV}}
+\TOline{mass}{0.511}{\de{Ruheenergie des Teilchens in MeV}\en{rest energy of the particle in MeV}}
+\TOline{data}{Bertozzi}{\de{eigene Punkte \texttt{(Energie, $v^2/c^2$)(\dots)} oder \texttt{none}}\en{points of your own \texttt{(energy, $v^2/c^2$)(\dots)} or \texttt{none}}}
+\TOline{mark}{---}{\de{Wert für diese Energie ablesen}\en{read off the value for this energy}}
+\TOline{labels}{true}{\de{Legende}\en{legend}}
+\TOline{width, height}{8, 4.5}{\de{Größe in cm}\en{size in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relBertozzi
+\end{tkzexample}
+\de{Für Protonen mit der Ruheenergie 938\,MeV:}
+\en{For protons with the rest energy 938\,MeV:}
+\begin{tkzexample}[]
+\relBertozzi[mass=938, max=2000, data=none, mark=500]
+\end{tkzexample}
+\de{\cs{relCalc} liefert die Geschwindigkeit mit \texttt{speed} und \texttt{classical speed}, hier
+für Elektronen mit 40\,MeV:}
+\en{\cs{relCalc} returns the speed with \texttt{speed} and \texttt{classical speed}, here for
+electrons of 40\,MeV:}
+\begin{tkzltxexample}[]
+$v=\relCalc[precision=5]{speed}{energy=40}\,c$
+$v=\relCalc[precision=1]{classical speed}{energy=40}\,c$
+\end{tkzltxexample}
+\begin{center}
+$v=\relCalc[precision=5]{speed}{energy=40}\,c$\de{ und klassisch }\en{ and classically }$v=\relCalc[precision=1]{classical speed}{energy=40}\,c$
+\end{center}
+
+\subsection{\cs{relMagneticTrack}: \de{Bahn im Magnetfeld}\en{path in the magnetic field}}
+\begin{NewMacroBox}{relMagneticTrack}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein schnelles Teilchen fliegt senkrecht zu den Feldlinien ein. Beide Halbkreise haben
+denselben Maßstab. Das Feld zeigt in die Zeichenebene hinein.}
+\en{A fast particle enters perpendicular to the field lines. Both semicircles have the same
+scale. The field points into the plane of the drawing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{energy}{10}{\de{kinetische Energie in MeV}\en{kinetic energy in MeV}}
+\TOline{field}{2}{\de{Feldstärke in T}\en{field strength in T}}
+\TOline{mass}{0.511}{\de{Ruheenergie in MeV}\en{rest energy in MeV}}
+\TOline{charge}{-1}{\de{nur das Vorzeichen zählt; der Betrag ist eine Elementarladung}\en{only the sign matters; the amount is one elementary charge}}
+\TOline{classical}{true}{\de{klassische Bahn}\en{classical path}}
+\TOline{values}{true}{\de{Radien nennen}\en{state the radii}}
+\TOline{names}{---}{\de{zwei eigene Texte}\en{two texts of your own}}
+\TOline{width}{6}{\de{Durchmesser der größeren Bahn in cm}\en{diameter of the larger path in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relMagneticTrack[width=5, unit=0.85]\quad
+\relMagneticTrack[energy=1, charge=1, width=4.4, unit=0.85]
+\end{tkzexample}
+\de{Die Radien in cm gibt es auch mit \texttt{\textbackslash relCalc\{radius\}\{energy=10, field=2\}}
+und \texttt{classical radius}.}
+\en{The radii in cm are also available with \texttt{\textbackslash relCalc\{radius\}\{energy=10,
+field=2\}} and \texttt{classical radius}.}
+
+\subsection{\cs{relMomentum}: \de{Impuls quer zur Bewegung}\en{momentum perpendicular to the motion}}
+\begin{NewMacroBox}{relMomentum}{\oarg{\de{Optionen}\en{options}}}
+\de{Eine Kugel dringt in eine Mauer ein. Das Loch ist in beiden Systemen gleich tief, also ist
+auch der Impuls $p_y$ gleich, obwohl die Kugel in $S'$ langsamer auf die Mauer zufliegt. Die
+Neigung der Bahn ist nur angedeutet.}
+\en{A ball penetrates a wall. The hole has the same depth in both frames, so the momentum $p_y$
+is the same too, although in $S'$ the ball approaches the wall more slowly. The slope of the path
+is only indicated.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v}{0.6}{\de{Geschwindigkeit von $S'$}\en{speed of $S'$}}
+\TOline{distance, time}{100, 4}{\de{Weg $\Delta y$ in m und Zeit $\Delta t$ in s}\en{distance $\Delta y$ in m and time $\Delta t$ in s}}
+\TOline{mass}{1}{\de{Masse in kg}\en{mass in kg}}
+\TOline{dynamic}{false}{\de{mit der dynamischen Masse rechnen wie im Skript}\en{compute with the dynamic mass as in the course notes}}
+\TOline{values}{true}{\de{Rechnung zeigen}\en{show the calculation}}
+\TOline{names}{---}{\de{zwei eigene Texte}\en{two texts of your own}}
+\TOline{height, gap}{2.8, 2.6}{\de{Höhe der Bahn, Abstand der Bilder in cm}\en{height of the path, distance of the pictures in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relMomentum
+\end{tkzexample}
+\de{Mit der dynamischen Masse und einer höheren Geschwindigkeit nach links:}
+\en{With the dynamic mass and a higher speed to the left:}
+\begin{tkzexample}[]
+\relMomentum[dynamic, v=-0.8]
+\end{tkzexample}
+
+\subsection{\cs{relEnergyTriangle}: \de{Energie und Impuls im Dreieck}\en{energy and momentum in a triangle}}
+\begin{NewMacroBox}{relEnergyTriangle}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet das rechtwinklige Dreieck zu $E^2=(pc)^2+(mc^2)^2$. Der Zirkelbogen trägt die
+Ruheenergie auf der Seite $E$ ab; der Rest ist die kinetische Energie.}
+\en{Draws the right triangle for $E^2=(pc)^2+(mc^2)^2$. The compass arc marks off the rest energy
+on the side $E$; the remainder is the kinetic energy.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v}{0.8}{\de{Geschwindigkeit}\en{speed}}
+\TOline{values}{false}{\de{Werte in Vielfachen von $mc^2$}\en{values in multiples of $mc^2$}}
+\TOline{labels}{true}{\de{Beschriftung}\en{labels}}
+\TOline{size}{5}{\de{Länge der Seite $E$ in cm}\en{length of the side $E$ in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relEnergyTriangle[v=0.6, values, size=4]\qquad
+\relEnergyTriangle[v=0.95, values]
+\end{tkzexample}
+
+\subsection{\cs{relMassShell}: \de{Energie und Impuls im Diagramm}\en{energy and momentum in the diagram}}
+\begin{NewMacroBox}{relMassShell}{\oarg{\de{Optionen}\en{options}}}
+\de{Zu jeder Masse gehört eine Hyperbel. Beim Wechsel des Bezugssystems wandert ein Teilchen auf
+seiner Hyperbel. Lichtteilchen liegen auf den Geraden $E=|p|c$.}
+\en{Each mass has its hyperbola. When the frame of reference changes, a particle moves along its
+hyperbola. Particles of light lie on the lines $E=|p|c$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{masses}{1, 2}{\de{Massen}\en{masses}}
+\TOline{mark}{---}{\de{Teilchen der ersten Masse mit dieser Geschwindigkeit}\en{particle of the first mass with this speed}}
+\TOline{classical}{false}{\de{klassische Parabel $mc^2+\frac{p^2}{2m}$}\en{classical parabola $mc^2+\frac{p^2}{2m}$}}
+\TOline{max}{3}{\de{größter Impuls}\en{largest momentum}}
+\TOline{labels}{true}{\de{Massen nennen}\en{state the masses}}
+\TOline{width, height}{7, ---}{\de{Größe in cm}\en{size in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relMassShell[width=5.5]\quad
+\relMassShell[masses=1, classical, mark=0.8, width=5.5]
+\end{tkzexample}
+
+\subsection{\cs{relCollision}: \de{Stöße und Zerfälle}\en{collisions and decays}}
+\begin{NewMacroBox}{relCollision}{\oarg{\de{Optionen}\en{options}}}
+\de{Rechnet einen Vorgang auf einer Geraden mit Energie- und Impulserhaltung durch. Links stehen
+die Körper vorher und nachher, rechts liegen ihre Impulse und Energien als Pfeile aneinander,
+nachher gestrichelt. Massen und Energien haben dieselbe beliebige Einheit.}
+\en{Computes a process on a straight line with conservation of energy and momentum. On the left
+are the bodies before and after, on the right their momenta and energies are joined as arrows,
+dashed after the process. Masses and energies have the same arbitrary unit.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{stick}{\de{\texttt{stick} bleiben zusammen, \texttt{elastic} elastisch, \texttt{decay} Zerfall, \texttt{photons} Zerstrahlung in zwei Lichtteilchen}\en{\texttt{stick} stay together, \texttt{elastic} elastic, \texttt{decay} decay, \texttt{photons} annihilation into two particles of light}}
+\TOline{m1, m2}{1, 1}{\de{Massen; beim Zerfall die der Teile, auch 0}\en{masses; for a decay those of the parts, also 0}}
+\TOline{v1, v2}{0.8, 0}{\de{Geschwindigkeiten vorher, \texttt{v1} größer als \texttt{v2}}\en{speeds before, \texttt{v1} greater than \texttt{v2}}}
+\TOline{mass, v}{3, 0}{\de{Masse und Geschwindigkeit vor dem Zerfall}\en{mass and speed before the decay}}
+\TOline{frame}{lab}{\de{\texttt{cm} für das Schwerpunktsystem oder die Geschwindigkeit eines anderen Systems}\en{\texttt{cm} for the centre-of-mass frame or the speed of another frame}}
+\TOline{show}{all}{\de{\texttt{scene} nur Körper, \texttt{vectors} nur Diagramm}\en{\texttt{scene} only bodies, \texttt{vectors} only the diagram}}
+\TOline{values}{true}{\de{Zahlen}\en{numbers}}
+\TOline{names}{---}{\de{zwei eigene Texte}\en{two texts of your own}}
+\TOline{height, gap}{4.6, 0.9}{\de{Höhe, Abstand der Bilder in cm}\en{height, distance of the pictures in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Zwei Körper der Masse 1 bleiben zusammen. Die neue Masse ist größer als 2, denn die
+kinetische Energie steckt jetzt im Körper:}
+\en{Two bodies of mass 1 stay together. The new mass is greater than 2, because the kinetic
+energy is now inside the body:}
+\begin{tkzexample}[]
+\relCollision
+\end{tkzexample}
+\de{Derselbe Stoß im Schwerpunktsystem:}
+\en{The same collision in the centre-of-mass frame:}
+\begin{tkzexample}[]
+\relCollision[frame=cm]
+\end{tkzexample}
+\de{Ein elastischer Stoß und ein Zerfall in ein Lichtteilchen und einen Körper:}
+\en{An elastic collision and a decay into a particle of light and a body:}
+\begin{tkzexample}[]
+\relCollision[kind=elastic, m2=3]
+\end{tkzexample}
+\begin{tkzexample}[]
+\relCollision[kind=decay, mass=2, m1=0, m2=1]
+\end{tkzexample}
+\de{Einzelne Werte: \texttt{invariant mass} die Masse des Gesamtsystems, \texttt{collision energy}
+die Gesamtenergie, \texttt{final speed} die Geschwindigkeit des Schwerpunkts.}
+\en{Single values: \texttt{invariant mass} the mass of the whole system, \texttt{collision energy}
+the total energy, \texttt{final speed} the speed of the centre of mass.}
+\begin{tkzltxexample}[]
+$M=\relCalc{invariant mass}{m1=1, m2=1, v1=0.8, v2=-0.8}$
+\end{tkzltxexample}
+\begin{center}
+$M=\relCalc{invariant mass}{m1=1, m2=1, v1=0.8, v2=-0.8}$
+\end{center}
+
+\subsection{\cs{relCompton}: \de{Compton-Effekt}\en{Compton effect}}
+\begin{NewMacroBox}{relCompton}{\oarg{\de{Optionen}\en{options}}}
+\de{Licht trifft ein ruhendes Elektron. Die neue Wellenlänge, der Winkel $\varphi$ und die
+Geschwindigkeit des Elektrons folgen aus dem Streuwinkel $\vartheta$.}
+\en{Light hits an electron at rest. The new wavelength, the angle $\varphi$ and the speed of the
+electron follow from the scattering angle $\vartheta$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{60}{\de{Streuwinkel in Grad; negativ: nach unten}\en{scattering angle in degrees; negative: downwards}}
+\TOline{wavelength}{2.43}{\de{Wellenlänge in pm}\en{wavelength in pm}}
+\TOline{energy}{---}{\de{stattdessen die Energie in keV}\en{instead the energy in keV}}
+\TOline{values}{true}{\de{Zahlen}\en{numbers}}
+\TOline{size}{2.6}{\de{Länge der Strahlen in cm}\en{length of the rays in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relCompton[size=2.2]\quad \relCompton[angle=135, energy=100, size=2.2]
+\end{tkzexample}
+\de{Dazu berechnet \cs{relCalc} \texttt{compton wavelength}, \texttt{recoil angle} und
+\texttt{recoil speed} mit denselben Optionen.}
+\en{In addition \cs{relCalc} computes \texttt{compton wavelength}, \texttt{recoil angle} and
+\texttt{recoil speed} with the same options.}
+
+\subsection{\cs{relRocket}: \de{gleichmäßig beschleunigte Rakete}\en{uniformly accelerated rocket}}
+\begin{NewMacroBox}{relRocket}{\oarg{\de{Optionen}\en{options}}}
+\de{Die Besatzung spürt immer dieselbe Beschleunigung. Im Raumzeitdiagramm ist die Weltlinie eine
+Hyperbel. Die Punkte zeigen die Uhr an Bord in Jahren, Längen stehen in Lichtjahren. Was hinter
+dem Horizont geschieht, erfährt die Besatzung nicht, solange sie weiter beschleunigt.}
+\en{The crew always feels the same acceleration. In the spacetime diagram the world line is a
+hyperbola. The dots show the clock on board in years, lengths are in light years. As long as the
+crew keeps accelerating, it never learns what happens behind the horizon.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a}{1}{\de{Beschleunigung in Vielfachen von $g=9{,}81\,\frac{\text{m}}{\text{s}^2}$}\en{acceleration in multiples of $g=9.81\,\frac{\text{m}}{\text{s}^2}$}}
+\TOline{time}{2}{\de{Ende des Flugs, Zeit an Bord}\en{end of the flight, time on board}}
+\TOline{from}{0}{\de{Anfang; negativ: erst bremsen, dann beschleunigen}\en{beginning; negative: first slow down, then accelerate}}
+\TOline{marks}{0.5}{\de{Abstand der Zeitmarken, 0 für keine}\en{interval of the time marks, 0 for none}}
+\TOline{mark labels}{true}{\de{Zahlen an den Marken}\en{numbers at the marks}}
+\TOline{signals}{0}{\de{Abstand der Funksprüche von der Erde}\en{interval of the radio messages from the Earth}}
+\TOline{horizon}{true}{\de{Horizont zeichnen}\en{draw the horizon}}
+\TOline{at}{---}{\de{Achsen des Systems $S'$, in dem die Rakete zu dieser Bordzeit ruht}\en{axes of the frame $S'$ in which the rocket is at rest at this time on board}}
+\TOline{rest}{S}{\de{mit \texttt{at} auch \texttt{S'}}\en{with \texttt{at} also \texttt{S'}}}
+\TOline{names}{---}{\de{zwei eigene Texte: Rakete, Horizont}\en{two texts of your own: rocket, horizon}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Rechts funkt die Erde jedes Vierteljahr. Die grauen Funksprüche holen die Rakete nie ein:}
+\en{On the right the Earth sends a message every quarter of a year. The grey messages never catch
+up with the rocket:}
+\begin{tkzexample}[]
+\relRocket[unit=1.1]\quad \relRocket[time=1.5, signals=0.25, unit=1.6]
+\end{tkzexample}
+\de{Die Rakete zur Bordzeit 0,8 Jahre, links von der Erde aus gesehen, rechts aus ihrem
+augenblicklichen Ruhesystem:}
+\en{The rocket at the time 0.8 years on board, on the left seen from the Earth, on the right from
+the frame in which it is momentarily at rest:}
+\begin{tkzexample}[]
+\relRocket[time=1.5, at=0.8, unit=1.8]\quad
+\relRocket[time=1.5, at=0.8, rest=S', unit=1.8]
+\end{tkzexample}
+
+\subsection{\cs{relRocketCurve}, \cs{relRocketTable}: \de{Geschwindigkeit und Reisezeit}\en{speed and travel time}}
+\begin{NewMacroBox}{relRocketCurve}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeigt die Geschwindigkeit der Rakete über der Zeit. Klassisch wäre $c$ bei $a=g$ nach knapp
+einem Jahr erreicht.}
+\en{Shows the speed of the rocket against time. Classically, $c$ would be reached after almost one
+year for $a=g$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a}{1}{\de{Beschleunigung in Vielfachen von $g$}\en{acceleration in multiples of $g$}}
+\TOline{max}{4}{\de{Ende der Zeitachse in Jahren}\en{end of the time axis in years}}
+\TOline{proper}{true}{\de{auch über der Zeit an Bord}\en{also against the time on board}}
+\TOline{labels}{true}{\de{Legende}\en{legend}}
+\TOline{width, height}{8, 4.5}{\de{Größe in cm}\en{size in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relRocketCurve
+\end{tkzexample}
+\begin{NewMacroBox}{relRocketTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Setzt eine Tabelle mit Zeiten, Strecke und Geschwindigkeit.}
+\en{Typesets a table with times, distance and speed.}
+\begin{hhgymTable}
+\OptHead
+\TOline{times}{1,2,5,10,20}{\de{Zeiten an Bord in Jahren}\en{times on board in years}}
+\TOline{a}{1}{\de{Beschleunigung in Vielfachen von $g$}\en{acceleration in multiples of $g$}}
+\TOline{brake}{false}{\de{auf der zweiten Hälfte bremsen und am Ziel anhalten}\en{slow down during the second half and stop at the destination}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relRocketTable\par\bigskip \relRocketTable[brake, times={5,10,20}]
+\end{tkzexample}
+\de{Dieselben Optionen kennen die Werte \texttt{rocket distance}, \texttt{rocket time} und
+\texttt{rocket speed} von \cs{relCalc}; die Zeit an Bord heißt dort \texttt{time}.}
+\en{The values \texttt{rocket distance}, \texttt{rocket time} and \texttt{rocket speed} of
+\cs{relCalc} accept the same options; there the time on board is called \texttt{time}.}
+
+\subsection{\cs{relBell}: \de{zwei Raumschiffe und ein Seil}\en{two spaceships and a rope}}
+\begin{NewMacroBox}{relBell}{\oarg{\de{Optionen}\en{options}}}
+\de{Zwei Raumschiffe starten gleichzeitig und beschleunigen gleich, dazwischen hängt ein Seil. In
+$S$ bleibt der Abstand gleich (graue Linien). Im System des hinteren Schiffs (rote Linien) wächst
+er, und das Seil reißt. Mit \texttt{kind=rigid} beschleunigt das vordere Schiff gerade so viel
+schwächer, dass der Abstand für die Besatzung gleich bleibt.}
+\en{Two spaceships start simultaneously with the same acceleration and a rope between them. In $S$
+the distance stays the same (grey lines). In the frame of the rear ship (red lines) it grows, and
+the rope breaks. With \texttt{kind=rigid} the acceleration of the front ship is smaller by just
+the amount that keeps the distance constant for the crew.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{rope}{\de{\texttt{rope} gleiche Beschleunigung, \texttt{rigid} gleicher Eigenabstand}\en{\texttt{rope} same acceleration, \texttt{rigid} same proper distance}}
+\TOline{distance}{1}{\de{Abstand $l_0$ beim Start in Vielfachen von $c^2/a$}\en{distance $l_0$ at the start in multiples of $c^2/a$}}
+\TOline{time}{1.1}{\de{Zeit an Bord des hinteren Schiffs in Vielfachen von $c/a$}\en{time on board the rear ship in multiples of $c/a$}}
+\TOline{marks}{3}{\de{Zahl der gezeigten Zeitpunkte nach dem Start}\en{number of moments shown after the start}}
+\TOline{lab}{true}{\de{Abstand in $S$ zeigen}\en{show the distance in $S$}}
+\TOline{values}{true}{\de{Längen nennen}\en{state the lengths}}
+\TOline{names}{---}{\de{zwei eigene Texte}\en{two texts of your own}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relBell[unit=1.3]\quad \relBell[kind=rigid, unit=1.4]
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{rel exact}{draw=relred, line width=1.3pt}{\de{relativistische Kurven}\en{relativistic curves}}
+\hhgymStyle{line}{rel classic}{draw=relblue, line width=0.9pt, dashed}{\de{klassische Kurven}\en{classical curves}}
+\hhgymStyle{line}{rel limit}{draw, line width=0.5pt, densely dotted}{\de{Grenzen und Hilfslinien}\en{limits and auxiliary lines}}
+\hhgymStyle{dot}{rel data}{circle, minimum size=4.5pt, draw, fill=yellow!85!orange, \dots}{\de{Messwerte}\en{measured values}}
+\hhgymStyle{line}{rel path}{draw, line width=0.7pt, densely dashed}{\de{Bahn der Kugel}\en{path of the ball}}
+\hhgymStyle{line}{rel rest energy}{draw=relblue, line width=1.8pt}{\de{Ruheenergie}\en{rest energy}}
+\hhgymStyle{line}{rel momentum side}{draw=relgreen, line width=1.8pt}{\de{Impuls}\en{momentum}}
+\hhgymStyle{line}{rel kinetic}{draw=relred, line width=1.8pt}{\de{kinetische Energie}\en{kinetic energy}}
+\hhgymStyle{line}{rel shell}{draw=relred, line width=1.1pt}{\de{Hyperbeln der Massen}\en{hyperbolas of the masses}}
+\hhgymStyle{line}{rel light cone}{draw=orange!90!black, line width=0.7pt}{\de{Lichtteilchen}\en{particles of light}}
+\hhgymStyle{line}{rel vector}{draw, line width=1.1pt, -\{Stealth[\dots]\}}{\de{Pfeile für Energie und Impuls; dazu \texttt{rel vector 1} bis \texttt{3}}\en{arrows for energy and momentum; in addition \texttt{rel vector 1} to \texttt{3}}}
+\hhgymStyle{line}{rel recoil}{draw=relblue, line width=1.1pt, -\{Stealth[\dots]\}}{\de{Rückstoß des Elektrons}\en{recoil of the electron}}
+\hhgymStyle{line}{rel horizon}{draw=orange!90!black, line width=0.8pt, dashed}{\de{Horizont}\en{horizon}}
+\hhgymStyle{line}{rel lost signal}{draw=black!45, densely dashed}{\de{Funksprüche, die nie ankommen}\en{messages that never arrive}}
+\hhgymStyle{line}{rel rope}{draw=relred, line width=1pt}{\de{Seil im System des Schiffs}\en{rope in the frame of the ship}}
+\end{hhgymStyles}
+\de{Weitere Stile: \texttt{rel rocket line} für die Weltlinien der Raketen, \texttt{rel rope lab}
+für das Seil in $S$, \texttt{rel track} für die Bahn im Magnetfeld, \texttt{rel vector after} für
+die Pfeile nach dem Stoß. Füllungen sind \texttt{rel field}, \texttt{rel wall}, \texttt{rel hole}
+und \texttt{rel ball 1} bis \texttt{3}.}
+\en{Further styles: \texttt{rel rocket line} for the world lines of the rockets, \texttt{rel rope
+lab} for the rope in $S$, \texttt{rel track} for the path in the magnetic field, \texttt{rel vector
+after} for the arrows after the collision. Fills are \texttt{rel field}, \texttt{rel wall},
+\texttt{rel hole} and \texttt{rel ball 1} to \texttt{3}.}
+\begin{tkzexample}[]
+{\tikzset{rel ball 1/.style={fill=green!30},
+  rel ball 2/.style={fill=orange!50}}
+\relCollision[kind=photons, v1=0.6, v2=-0.6, show=scene]}
+\end{tkzexample}

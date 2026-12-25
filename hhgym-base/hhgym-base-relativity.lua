@@ -23,6 +23,13 @@
 --                           Richtung a = 0 bewegt
 --   R.seen(x, d, v)         Ort, an dem ein mit v bewegter Punkt gesehen wird: x sein Ort jetzt,
 --                           d der Abstand seiner Bahn vom Beobachter (bei x = 0)
+--   R.kinspeed(T)           Geschwindigkeit zur kinetischen Energie T (in Einheiten m c^2)
+--   R.particle(m, v)        { m =, p =, E = } mit c = 1; R.combine(...) Summe mehrerer Teilchen,
+--                           m ist dann die invariante Masse; R.move(q, v) dasselbe Teilchen in
+--                           einem System mit der Geschwindigkeit v
+--   R.elastic(a, b)         gerader elastischer Stoss, R.split(q, m1, m2) Zerfall in zwei Teile
+--   R.compton(e, a)         Energie nach Compton-Streuung um a (Einheiten m c^2), Rueckstosswinkel
+--   R.accelerated(a, s)     x, t, v nach der Eigenzeit s bei der Eigenbeschleunigung a
 --   R.galilei               dieselben Funktionen fuer die Galilei-Transformation
 --                           (absolute Zeit, Geschwindigkeiten addieren sich)
 local R = {}
@@ -91,6 +98,43 @@ end
 function R.seen(x, d, v)
   local g2 = 1 / (1 - v * v)
   return g2 * (x - v * sqrt(x * x + d * d / g2))
+end
+
+-- Energie, Impuls und Stoesse laengs einer Geraden (c = 1)
+function R.kinspeed(T) return sqrt(T * (T + 2)) / (T + 1) end
+function R.particle(m, v) local g = R.gamma(v) return { m = m, p = g * m * v, E = g * m } end
+function R.combine(...)
+  local p, E = 0, 0
+  for _, q in ipairs{ ... } do p, E = p + q.p, E + q.E end
+  return { m = sqrt(math.max(0, E * E - p * p)), p = p, E = E }
+end
+function R.move(q, v)
+  local b = R.boost({ q.p, q.E }, v)
+  return { m = q.m, p = b[1], E = b[2] }
+end
+function R.split(q, m1, m2)                   -- das erste Teil fliegt nach links
+  local M = q.m
+  local k = math.max(0, (M * M - (m1 + m2) ^ 2) * (M * M - (m1 - m2) ^ 2))
+  k = sqrt(k) / (2 * M)
+  local u = -q.p / q.E
+  return R.move({ m = m1, p = -k, E = sqrt(m1 * m1 + k * k) }, u), R.move({ m = m2, p = k, E = sqrt(m2 * m2 + k * k) }, u)
+end
+function R.elastic(a, b)                      -- im Schwerpunktsystem kehren sich die Impulse um
+  local s = R.combine(a, b)
+  local w = s.p / s.E
+  local x, y = R.move(a, w), R.move(b, w)
+  x.p, y.p = -x.p, -y.p
+  return R.move(x, -w), R.move(y, -w)
+end
+function R.compton(e, a)
+  local s = e / (1 + e * (1 - math.cos(a)))
+  return s, math.atan(s * math.sin(a), e - s * math.cos(a))
+end
+
+-- gleichmaessig beschleunigte Bewegung, Start in Ruhe bei x = t = 0
+function R.accelerated(a, s)
+  local e, i = math.exp(a * s), math.exp(-a * s)
+  return ((e + i) / 2 - 1) / a, (e - i) / 2 / a, (e - i) / (e + i)
 end
 
 return R

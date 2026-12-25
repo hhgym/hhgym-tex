@@ -1,0 +1,73 @@
+%% hhgymrelativitylibrarydynamics.code.tex -- Bibliothek dynamics von hhgym-relativity:
+%% Lorentzfaktor, Energie, Impuls, Versuch von Bertozzi, Bahn im Magnetfeld, Stoesse,
+%% Compton-Effekt, gleichmaessig beschleunigte Rakete.
+%% Grenzgeschwindigkeit, Magnetfeld, Impulsvergleich und kinetische Energie folgen dem
+%% Skript "Relativitaetstheorie" von Peter Kreissig.
+%% Rechnung: hhgym-relativity-dynamics.lua, Bausteine: hhgym-relativity-parts.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\edef\rl@libs{\ifx\rl@libs\@empty\else\rl@libs,\fi dynamics}
+\tikzset{
+  % Kurven
+  rel exact/.style={draw=relred, line width=1.3pt},
+  rel classic/.style={draw=relblue, line width=0.9pt, dashed},
+  rel limit/.style={draw, line width=0.5pt, densely dotted},
+  rel data/.style={circle, inner sep=0pt, minimum size=4.5pt, draw, fill=yellow!85!orange},
+  % Magnetfeld
+  rel field/.style={fill=relgreen!10},
+  rel field mark/.style={draw=relgreen!70, line width=0.4pt},
+  rel track/.style={-{Stealth[length=6pt,width=5pt]}},
+  % Impulsvergleich
+  rel wall/.style={draw, line width=0.6pt, fill=brown!35},
+  rel hole/.style={draw, line width=0.6pt, fill=white},
+  rel path/.style={draw, line width=0.7pt, densely dashed},
+  % Energie und Impuls
+  rel triangle/.style={draw, line width=1pt, line join=round},
+  rel rest energy/.style={draw=relblue, line width=1.8pt},
+  rel momentum side/.style={draw=relgreen, line width=1.8pt},
+  rel kinetic/.style={draw=relred, line width=1.8pt},
+  rel shell/.style={draw=relred, line width=1.1pt},
+  rel light cone/.style={draw=orange!90!black, line width=0.7pt},
+  % Stoesse
+  rel ball/.style={draw, line width=0.6pt},
+  rel ball 1/.style={fill=relblue!45},
+  rel ball 2/.style={fill=relred!45},
+  rel ball 3/.style={fill=violet!40},
+  rel vector/.style={draw, line width=1.1pt, -{Stealth[length=6pt,width=5pt]}},
+  rel vector 1/.style={relblue},
+  rel vector 2/.style={relred},
+  rel vector 3/.style={violet!80!black},
+  rel vector after/.style={densely dashed},
+  rel photon/.style={},
+  rel recoil/.style={draw=relblue, line width=1.1pt, -{Stealth[length=6pt,width=5pt]}},
+  % Rakete
+  rel rocket line/.style={relblue, line width=1.2pt},
+  rel horizon/.style={draw=orange!90!black, line width=0.8pt, dashed},
+  rel lost signal/.style={draw=black!45, densely dashed},
+  rel rope/.style={draw=relred, line width=1pt},
+  rel rope lab/.style={draw=black!60, line width=0.8pt},
+}
+% Einheiten der Achsen in \relRocket
+\protected\def\relYears{\hhgym@setlang\def\rl@tmp{de}\ifx\hhgym@lg\rl@tmp a\else y\fi}
+\protected\def\relLightyears{\hhgym@setlang\def\rl@tmp{de}\ifx\hhgym@lg\rl@tmp Lj\else ly\fi}
+\rl@newfigure{relSpeedCurve}{speedcurve}
+\rl@newfigure{relBertozzi}{bertozzi}
+\rl@newfigure{relMagneticTrack}{magnetictrack}
+\rl@newfigure{relMomentum}{momentum}
+\rl@newfigure{relEnergyTriangle}{energytriangle}
+\rl@newfigure{relMassShell}{massshell}
+\rl@newfigure{relCollision}{collision}
+\rl@newfigure{relCompton}{compton}
+\rl@newfigure{relRocket}{rocket}
+\rl@newfigure{relRocketCurve}{rocketcurve}
+\rl@newfigure{relBell}{bell}
+% \relRocketTable[<a, times, brake>]: Reisezeiten der Rakete
+\newcommand\relRocketTable[1][]{%
+  \begingroup
+    \hhgym@setlang
+    \protected@edef\rl@tmp{\ifcsname rl@opt@relRocketTable\endcsname\csname rl@opt@relRocketTable\endcsname,\fi#1}%
+    \edef\rl@tmp{call('\rl@libs','rockettable',[==[\detokenize\expandafter{\rl@tmp}]==],'\hhgym@lg')}%
+    \hhgym@luacall{hhgym-relativity}{\rl@tmp}%
+    \edef\rl@tmp{\noexpand\begin{tabular}{rrrl}\unexpanded\expandafter{\hhgym@result}}%
+    \rl@tmp\hline\end{tabular}%
+  \endgroup}
+\endinput
