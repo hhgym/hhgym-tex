@@ -100,7 +100,7 @@ local function analyse(P)
   return r
 end
 local sidekeys = { "a", "b", "c", "d" }
-C.quadrilateral = { args = 4, free = true, known = D.set("kind;a;b;c;h;alpha;at;diagonals;symmetry;angles;marks;statement"), run = function(f, P, O)
+C.quadrilateral = { args = 4, free = true, known = D.set("kind;a;b;c;h;alpha;at;diagonals;parallels;symmetry;angles;marks;statement"), run = function(f, P, O)
   local q = f.q
   local kind = given(O.kind)
   if kind and not kinds[kind] then fail("kind: square, rectangle, rhombus, parallelogram, kite, trapezoid, isosceles oder general, nicht " .. kind) end
@@ -127,6 +127,16 @@ C.quadrilateral = { args = 4, free = true, known = D.set("kind;a;b;c;h;alpha;at;
     for i = 1, 4 do if abs(angle(P[(i + 2) % 4 + 1], P[i], P[i % 4 + 1]) - 90) < 0.01 then f:angle(P[(i + 2) % 4 + 1], P[i], P[i % 4 + 1], {}) end end
   end
   outline(f, opt("euclid side", O.rest):sub(2, -2), table.unpack(P))
+  if yes(O.parallels) then
+    local m = 0
+    for i = 1, 2 do
+      local A, B, X, Y = P[i], P[i + 1], P[i + 2], P[(i + 2) % 4 + 1]
+      if abs(math.sin(dir(A, B) - dir(X, Y))) < 1e-3 then
+        m = m + 1
+        f:segment("euclid parallel sides " .. m, A, B) f:segment("euclid parallel sides " .. m, X, Y)
+      end
+    end
+  end
   for i = 1, 4 do
     local a, b = P[i], P[i % 4 + 1]
     f:segmentlabel(a, b, quantity(f, text, find, sidekeys[i], sidekeys[i], E.length(q, r.sides[i])), P[(i + 1) % 4 + 1], nil, yes(O.symmetry) and "0.3" or nil)
@@ -207,7 +217,7 @@ local house = { -- Mitte x, Zeile, Ecken
 local order = { "square", "rectangle", "rhombus", "isosceles", "parallelogram", "kite", "trapezoid", "general" }
 local down = { { "square", "rectangle" }, { "square", "rhombus" }, { "rectangle", "isosceles" }, { "rectangle", "parallelogram" }, { "rhombus", "parallelogram" },
   { "rhombus", "kite" }, { "isosceles", "trapezoid" }, { "parallelogram", "trapezoid" }, { "trapezoid", "general" }, { "kite", "general" } }
-C.quadrilateralhouse = { raw = true, known = D.set("at;highlight;symmetry;lines;height"), run = function(f, _, O)
+C.quadrilateralhouse = { raw = true, known = D.set("at;highlight;symmetry;lines;height;diagonals;parallels;equal sides"), run = function(f, _, O)
   local text, find = E.labeller(O), set(O.find)
   local high = set(O.highlight)
   for _, s in ipairs({ high, find }) do for k in pairs(s) do if not kinds[k] then fail(k .. " unbekannt (square, rectangle, rhombus, isosceles, parallelogram, kite, trapezoid, general)") end end end
@@ -227,6 +237,44 @@ C.quadrilateralhouse = { raw = true, known = D.set("at;highlight;symmetry;lines;
     local t = {}
     for j = 3, 6 do t[j - 2] = ("(%s,%s)"):format(short(x + house[k][j][1]), short(y + house[k][j][2])) end
     f:tex("\\draw" .. opt("euclid house shape", high[k] and "euclid house highlight" or nil, O.rest) .. " " .. table.concat(t, " -- ") .. " -- cycle;")
+    -- Eigenschaften aus den Ecken: parallele Paare, gleich lange Seiten
+    local p = { table.unpack(house[k], 3, 6) }
+    local function at(j, s, l) -- Stelle s auf der Seite j, um l nach links versetzt
+      local a, b = p[j], p[j % 4 + 1]
+      local dx, dy = b[1] - a[1], b[2] - a[2]
+      local d = sqrt(dx * dx + dy * dy)
+      return ("(%s,%s)"):format(short(x + a[1] + s * dx - l * dy / d, 3), short(y + a[2] + s * dy + l * dx / d, 3)), d
+    end
+    if yes(O.diagonals) then
+      f:tex("\\draw[euclid quadrilateral diagonal] " .. t[1] .. " -- " .. t[3] .. " " .. t[2] .. " -- " .. t[4] .. ";")
+    end
+    if yes(O.parallels) then
+      local m = 0
+      for j = 1, 2 do
+        local a, b, c, d = p[j], p[j + 1], p[j + 2], p[(j + 2) % 4 + 1]
+        if abs((b[1] - a[1]) * (d[2] - c[2]) - (b[2] - a[2]) * (d[1] - c[1])) < 1e-6 then
+          m = m + 1
+          f:tex("\\draw[euclid parallel sides " .. m .. "] " .. t[j] .. " -- " .. t[j + 1] .. " " .. t[j + 2] .. " -- " .. t[(j + 2) % 4 + 1] .. ";")
+        end
+      end
+    end
+    if yes(O["equal sides"]) then
+      local len, seen, m = {}, {}, 0
+      for j = 1, 4 do local _ _, len[j] = at(j, 0, 0) end
+      for j = 1, 4 do if not seen[j] then
+        local g = { j }
+        for i = j + 1, 4 do if not seen[i] and abs(len[i] - len[j]) < 1e-6 then g[#g + 1] = i seen[i] = true end end
+        if #g > 1 then
+          m = m + 1
+          local s = {}
+          for _, i in ipairs(g) do for n = 1, m do
+            local u = 0.5 + (n - (m + 1) / 2) * 0.07 / len[i]
+            s[#s + 1] = at(i, u, 0.09) .. " -- " .. at(i, u, -0.09)
+          end end
+          f:tex("\\draw[euclid mark] " .. table.concat(s, " ") .. ";")
+        end
+      end end
+    end
     if yes(O.symmetry) then
       for _, a in ipairs(axes[k] or {}) do
         f:tex(("\\draw[euclid symmetry axis] (%s,%s) -- (%s,%s);"):format(short(x - a[1] * .72), short(y - a[2] * .62), short(x + a[1] * .72), short(y + a[2] * .62)))
@@ -532,10 +580,10 @@ end }
 -- Abbildungen
 --------------------------------------------------------------------------------
 local figure_ = { { 0.6, 0.3 }, { 2.3, 0.6 }, { 1.1, 2 }, { 0.2, 1.4 } }
-C.mapping = { free = true, known = D.set("kind;axis;center;vector;angle;image;lines;at;statement"), run = function(f, P, O)
+C.mapping = { free = true, known = D.set("kind;axis;center;vector;angle;factor;image;lines;at;statement"), run = function(f, P, O)
   local q = f.q
   local kind = given(O.kind) or "reflection"
-  if not ({ reflection = 1, rotation = 1, translation = 1, ["point reflection"] = 1, glide = 1 })[kind] then fail("kind: reflection, rotation, point reflection, translation oder glide, nicht " .. kind) end
+  if not ({ reflection = 1, rotation = 1, translation = 1, ["point reflection"] = 1, glide = 1, shear = 1 })[kind] then fail("kind: reflection, rotation, point reflection, translation, glide oder shear, nicht " .. kind) end
   if #P < 1 then fail("mindestens ein Punkt erwartet") end
   if not present(P) then
     if #P > 4 then fail("Das Beispiel hat hoechstens 4 Punkte; sonst die Punkte vorher anlegen") end
@@ -554,9 +602,9 @@ C.mapping = { free = true, known = D.set("kind;axis;center;vector;angle;image;li
   end
   local x0, y0, x1 = E.point(P[1]).re, E.point(P[1]).im, -math.huge
   for _, n in ipairs(P) do x1 = max(x1, E.point(n).re) end
-  local lines = {}
+  local lines, after = {}, nil                 -- after: Linien ueber den Figuren
   local function images(object, args) f:lua(("%s = %s(%s)"):format(table.concat(to, ", "), object, (args and args .. ", " or "") .. table.concat(from, ", "))) f:new(table.unpack(W)) end
-  if kind == "reflection" or kind == "glide" then
+  if kind == "reflection" or kind == "glide" or kind == "shear" then
     local t = given(O.axis) and K.splittop(K.stripbraces(O.axis))
     if t and #t ~= 2 then fail("axis: zwei Punkte erwartet, zum Beispiel {G,H} oder {(3,0),(3.5,2)}") end
     local G = {}
@@ -568,7 +616,10 @@ C.mapping = { free = true, known = D.set("kind;axis;center;vector;angle;image;li
         if not E.point(s) then fail("Punkt " .. s .. " der Achse gibt es nicht") end
         G[i] = s
       else
-        if not s then x, y = x1 + 1 + (i - 1) * 0.35, y0 - 0.3 + (i - 1) * 2.2 end
+        if not s then
+          if kind == "shear" then x, y = x0 - 0.6 + (i - 1) * 4.2, y0 - 0.8
+          else x, y = x1 + 1 + (i - 1) * 0.35, y0 - 0.3 + (i - 1) * 2.2 end
+        end
         G[i] = free(i == 1 and "G" or "H")
         f:lua(("%s = point:new(%s, %s)"):format(z(G[i]), number(x), number(y))) f:new(G[i])
       end
@@ -577,8 +628,30 @@ C.mapping = { free = true, known = D.set("kind;axis;center;vector;angle;image;li
     f:next()
     longline(f, "euclid map axis", G[1], G[2], 0.3)
     f:segmentlabel(G[1], G[2], text("g", "$g$"), P[1], nil, "1.1")
-    images(f:line(G[1], G[2]) .. ":reflection")
-    if kind == "glide" then
+    if kind ~= "shear" then images(f:line(G[1], G[2]) .. ":reflection") end
+    if kind == "shear" then
+      local m = O.factor == nil and O.angle ~= nil and math.tan(rad(num(O.angle, 40))) or num(O.factor, 0.8)
+      local far, h = 1, -1
+      for i, n in ipairs(P) do
+        local F = "F_" .. suffix(n)
+        f:lua(("%s = %s:projection(%s)"):format(z(F), f:line(G[1], G[2]), z(n))) f:new(F)
+        f:lua(("%s = %s + %s * point:new(0, -1) * (%s - %s)"):format(to[i], from[i], number(m), from[i], z(F))) f:new(W[i])
+        if dist(n, F) > h + 1e-6 then far, h = i, dist(n, F) end
+      end
+      f:next()
+      local n, F = P[far], "F_" .. suffix(P[far])
+      local at = f.step
+      if on(O.lines) then after = function()
+        f.step = at
+        for i, p in ipairs(P) do if dist(p, W[i]) > 0.05 then f:segment("euclid map arrow", p, W[i]) end end
+        if h > 0.05 and abs(m) > 1e-3 then
+          f:segment("euclid helper", F, n) f:segment("euclid helper", F, W[far])
+          E.square(f, n, F, dist(F, G[2]) > 0.05 and G[2] or G[1], 0.22)
+          f:angle(n, F, W[far], { fill = fills[1], text = quantity(f, text, find, "angle", "\\varphi", E.degrees(q, deg(math.atan(abs(m))))) })
+        end
+      end end
+      lines = { "$\\overline{" .. E.mathname(n) .. E.mathname(W[far]) .. "}=" .. E.show(q, abs(m)) .. "\\cdot d(" .. E.mathname(n) .. ",g)$" .. (#P > 2 and (de(f) and ", der Flächeninhalt bleibt gleich" or ", the area stays the same") or "") }
+    elseif kind == "glide" then
       local s = num(O.vector, 1.5)
       for i = 1, #P do f:lua(("%s = %s + %s * (%s - %s)"):format(to[i], to[i], number(s / dist(G[1], G[2])), z(G[2]), z(G[1]))) f:new(W[i]) end
       lines = { de(f) and "Gleitspiegelung: spiegeln und an der Achse entlang verschieben" or "glide reflection: reflect and move along the axis" }
@@ -646,9 +719,10 @@ C.mapping = { free = true, known = D.set("kind;axis;center;vector;angle;image;li
   draw(W, "euclid map image", opt("euclid side", O.rest):sub(2, -2))
   f.step = 1
   draw(P, "euclid map original", "euclid side")
+  if after then after() f.step = 1 f:points(nil, table.unpack(P)) f.step = f.steps f:points(nil, table.unpack(W)) end
   f.step = f.steps
   local all = { table.unpack(P) }
   for _, n in ipairs(W) do all[#all + 1] = n end
-  low(f, all)(O, lines, 0.7)
+  low(f, all)(O, lines, kind == "shear" and 1.3 or 0.7)
 end }
 return E

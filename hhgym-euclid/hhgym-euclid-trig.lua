@@ -163,10 +163,21 @@ local function wedge(f, S, sweep, size, text, o)
       n3(sweep), min(200, floor(abs(sweep) / 6)), n3(a), n3(0.6 * size), short(0.4 * size / sweep, 6)), "shift={(O)}, -{Latex[length=1.4mm]}")
   end
   if text then
+    local marked, place = text, nil
+    text, place = E.take(text)
     local wide = min(abs(sweep), 360)
     local w = a + (sweep > 0 and wide or -wide) / 2
     local inside = wide * size > (#text > 8 and 40 or 24) and #text:gsub("\\%a+", "x"):gsub("[%${}^ ]", "") < 4
-    f:tex(("\\node[euclid label] at ($(O)+(%s:%s)$) {%s};"):format(n3(w), n3(inside and 0.62 * size or size + (#text > 9 and 0.38 or 0.22)), text))
+    local d = inside and 0.62 * size or size + (#text > 9 and 0.38 or 0.22)
+    if place and not place.all then
+      local x = tonumber(place.pos)
+      if place.pos and not x then text = marked             -- Richtung: siehe E.placeline
+      else
+        if x then w = a + (sweep > 0 and 0 or -wide) + x * wide end
+        d = place.dist or d
+      end
+    end
+    f:tex(("\\node[euclid label] at ($(O)+(%s:%s)$) {%s};"):format(n3(w), n3(d), text))
   end
 end
 -- Name eines Kreispunkts nach aussen

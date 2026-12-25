@@ -82,6 +82,7 @@ and \texttt{C'} are allowed.}
 \begin{hhgymTable}
 \OptHead
 \TOline{labels}{true}{\de{Beschriftung: \texttt{none}, \texttt{points} oder eigene Texte, siehe Abschnitt~\ref{sec:labels}}\en{labels: \texttt{none}, \texttt{points} or texts of your own, see section~\ref{sec:labels}}}
+\TOline{pos, dist}{}{\de{Lage und Abstand einzelner Beschriftungen, siehe Abschnitt~\ref{sec:places}}\en{place and distance of single labels, see section~\ref{sec:places}}}
 \TOline{values}{false}{\de{Größen mit Zahlenwert}\en{quantities with their values}}
 \TOline{digits}{2}{\de{Nachkommastellen (Winkel höchstens eine)}\en{decimal places (angles one at most)}}
 \TOline{unit}{cm}{\de{Längeneinheit, \texttt{none} für keine}\en{unit of length, \texttt{none} for no unit}}
@@ -93,10 +94,10 @@ and \texttt{C'} are allowed.}
 \TOline{save code}{\de{keine}\en{none}}{\de{Datei für den Code}\en{file for the code}}
 \TOline{language}{\cs{hhgymset}}{\de{Sprache der Texte: \texttt{de} oder \texttt{en}}\en{language of the texts: \texttt{de} or \texttt{en}}}
 \end{hhgymTable}
-\de{\texttt{show points}, \texttt{show code}, \texttt{save code} und \texttt{language} gelten bei jedem
+\de{\texttt{pos}, \texttt{dist}, \texttt{show points}, \texttt{show code}, \texttt{save code} und \texttt{language} gelten bei jedem
 Zeichenbefehl und stehen deshalb nicht mehr in den einzelnen Tabellen. Alle anderen Optionen, die
 ein Befehl kennt, nennt seine Tabelle.}
-\en{\texttt{show points}, \texttt{show code}, \texttt{save code} and \texttt{language} work for every
+\en{\texttt{pos}, \texttt{dist}, \texttt{show points}, \texttt{show code}, \texttt{save code} and \texttt{language} work for every
 drawing command and are therefore not repeated in the single tables. All other options a command
 knows are listed in its table.}
 
@@ -159,6 +160,39 @@ labelled with \textsf{tkz-euclide} or Ti\emph{k}Z:}
   \tkzLabelSegment[below](A,H_C){$q$}
   \tkzLabelSegment[below, red](H_C,B){$p$}
 \end{euclidscene}
+\end{tkzexample}
+
+\subsection{\de{Beschriftungen verschieben}\en{Moving labels}}\label{sec:places}
+\de{\texttt{pos=\{\dots\}} sagt, wo eine Beschriftung steht, \texttt{dist=\{\dots\}}, wie weit sie entfernt ist. Links stehen
+dieselben Namen wie bei \texttt{labels}. Das geht bei jedem Zeichenbefehl.}
+\en{\texttt{pos=\{\dots\}} tells where a label is placed, \texttt{dist=\{\dots\}} how far away it is. On the left there are the same
+names as for \texttt{labels}. This works for every drawing command.}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lp{0.38\linewidth}p{0.36\linewidth}@{}}
+\toprule
+ & \texttt{pos} & \texttt{dist}\\
+\midrule
+\de{Strecke}\en{segment} & \de{Stelle von 0 bis 1, von links gezählt, bei senkrechten Strecken von unten. \texttt{0.3 from B} zählt vom Punkt $B$ aus, \texttt{B} allein heißt nahe bei $B$. Eine Richtung wie \texttt{below} wählt die Seite}\en{place from 0 to 1, counted from the left, for vertical segments from below. \texttt{0.3 from B} counts from the point $B$, \texttt{B} alone means close to $B$. A direction such as \texttt{below} chooses the side} & \de{Abstand von der Strecke, negativ auf der anderen Seite}\en{distance from the segment, negative on the other side}\\
+\de{Punkt}\en{point} & \de{Richtung wie \texttt{above} oder \texttt{below left} oder ein Winkel in Grad}\en{direction such as \texttt{above} or \texttt{below left} or an angle in degrees} & \de{Abstand vom Punkt}\en{distance from the point}\\
+\de{Winkel}\en{angle} & \de{Stelle zwischen den Schenkeln von 0 bis 1, gegen den Uhrzeigersinn}\en{place between the sides from 0 to 1, counterclockwise} & \de{Abstand vom Scheitel}\en{distance from the vertex}\\
+\de{andere Texte}\en{other texts} & \de{Richtung, in die der Text rückt}\en{direction in which the text moves} & \de{wie weit er rückt, Vorgabe \texttt{3mm}}\en{how far it moves, default \texttt{3mm}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Längen ohne Einheit sind Zentimeter, möglich sind auch \texttt{mm} und \texttt{pt}. Ein einzelner Wert, etwa
+\texttt{dist=2mm}, gilt für alle Punkte und Strecken. Gibt es eine Beschriftung nicht, steht das in der Log-Datei.}
+\en{Lengths without a unit are centimetres, \texttt{mm} and \texttt{pt} are possible, too. A single value such as
+\texttt{dist=2mm} applies to all points and segments. If a label does not exist, the log file says so.}
+\begin{tkzexample}[vbox]
+\euclidTriangle[a=3, b=3.4, c=4.2, angles=all]{A,B,C}\quad
+\euclidTriangle[a=3, b=3.4, c=4.2, angles=all,
+  pos={c=0.2, a=0.3 from C, C=30, beta=0.7},
+  dist={c=3mm, b=-1mm, A=2mm, alpha=1.2}]{A,B,C}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidTriangle[a=3, b=3.4, c=4.2,
+  pos={c=B, a=above right}]{A,B,C}\quad
+\euclidTriangle[a=3, b=3.4, c=4.2, dist=2mm]{A,B,C}
 \end{tkzexample}
 
 \subsection{\de{Alle Punkte mit Namen zeigen}\en{Showing all points with their names}}\label{sec:points}

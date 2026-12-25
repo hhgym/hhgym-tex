@@ -99,7 +99,10 @@ function F:new(...)
     scene.names[n] = true
   end
 end
-function F:tex(line) self.lines[#self.lines + 1] = { self.step, line } end
+function F:tex(line)
+  if line:find("\1", 1, true) then line = E.placeline(line) end
+  self.lines[#self.lines + 1] = { self.step, line }
+end
 function F:next() self.step = self.step + 1 self.steps = max(self.steps, self.step) end
 -- Tabelle nur einmal anlegen: F:object("L", "AB", 'line:new(z.A, z.B)') -> "L.AB"
 function F:object(t, name, code) self:lua(t .. "." .. name .. " = " .. code) return t .. "." .. name end
@@ -128,9 +131,141 @@ local eight = { [0] = "right", "above right", "above", "above left", "left", "be
 local function side(w) return eight[math.floor(deg(w) / 45 + 0.5) % 8] end
 E.side = side
 
+--------------------------------------------------------------------------------
+-- Lage der Beschriftungen: pos={c=0.3, A=below, alpha=0.4}, dist={c=3mm}
+--------------------------------------------------------------------------------
+-- Der Text einer Groesse mit pos oder dist traegt eine unsichtbare Marke \1<Nr>\2. Wer den Text
+-- setzt, nimmt sie mit E.take heraus; bei allen uebrigen Zeilen macht das E.placeline.
+local places = {}
+local angles_ = {}
+for i, w in pairs(eight) do angles_[w] = 45 * i end
+local function length_(s, name)
+  local x, u = tostring(s):match("^%s*(%-?[%d%.]+)%s*(%a*)%s*$")
+  local k = ({ [""] = 1, cm = 1, mm = 0.1, pt = 2.54 / 72.27 })[u or "?"]
+  if not tonumber(x) or not k then error("dist: Laenge wie 3mm oder 0.3 erwartet, nicht " .. tostring(s) .. (name and " bei " .. name or ""), 0) end
+  return tonumber(x) * k
+end
+function E.placement(O)
+  if O.pos == nil and O.dist == nil then return nil end
+  local P = { map = {} }
+  local function read(v, field)
+    if v == nil or v == true then return end
+    v = tostring(v)
+    if not v:find("=") then
+      if field == "pos" then error("pos: Liste wie {c=0.3, A=below} erwartet, nicht " .. v, 0) end
+      P.all = length_(v)
+      return
+    end
+    for k, x in pairs(K.parse(v).map) do
+      P.map[k] = P.map[k] or { key = k }
+      P.map[k][field] = field == "dist" and length_(x, k) or trim(tostring(x))
+    end
+  end
+  read(O.pos, "pos") read(O.dist, "dist")
+  places = {}
+  return P
+end
+-- Marke an den Text der Groesse k haengen, hinter ein Dollarzeichen am Anfang
+function E.mark(P, k, s)
+  if not P or not s then return s end
+  local p = P.map[k]
+  if p then p.used = true elseif P.all then p = { key = k, dist = P.all, all = true } else return s end
+  places[#places + 1] = p
+  local m = "\1" .. #places .. "\2"
+  return s:sub(1, 1) == "$" and "$" .. m .. s:sub(2) or m .. s
+end
+function E.take(s) -- Text ohne Marke, Angaben zur Lage
+  if not s then return s end
+  local n = s:match("\1(%d+)\2")
+  return n and s:gsub("\1%d+\2", "") or s, n and places[tonumber(n)] or nil
+end
+local function fail_pos(p, what) error("pos: " .. p.key .. "=" .. p.pos .. " passt nicht; erwartet wird " .. what, 0) end
+-- Stelle auf der Strecke von A nach B: 0.3 zaehlt von links (oder unten), "0.3 from B" oder "B" vom Punkt aus
+function E.fraction(p, A, B)
+  local x, n = p.pos:match("^(%-?[%d%.]+)%s+from%s+(%S+)$")
+  if not x then if tonumber(p.pos) then x = p.pos elseif Z(p.pos) then x, n = "0.2", p.pos end end
+  x = tonumber(x)
+  if not x then fail_pos(p, "eine Zahl von 0 bis 1, ein Punkt, 0.3 from A oder eine Richtung wie below") end
+  local first
+  if n then
+    if not Z(n) then error("pos: Punkt " .. n .. " gibt es nicht", 0) end
+    first = dist(n, A) <= dist(n, B)
+  else
+    local a, b = Z(A), Z(B)
+    first = a.re < b.re - 1e-6 or abs(a.re - b.re) <= 1e-6 and a.im < b.im
+  end
+  return first and x or 1 - x
+end
+local function cm(x) return short(x, 3) .. "cm" end
+-- Richtung in Grad aus below, above right, ... oder einer Zahl
+local function bearing(p, default)
+  if not p.pos then return default end
+  return angles_[p.pos] or tonumber(p.pos) or fail_pos(p, "eine Richtung wie below left oder ein Winkel in Grad")
+end
+E.bearing, E.bearings = bearing, angles_
+-- Zeile mit Marke: die Angaben in die Optionen des Textes eintragen
+function E.placeline(line)
+  local at = line:find("\1", 1, true)
+  local _, p = E.take(line)
+  local function clean(s) return (s:gsub("\1%d+\2", "")) end
+  if not p or p.all or line:find("\\foreach") or line:find("euclid statement", 1, true) then return clean(line) end
+  -- Ende der Optionen des Textes suchen; hat er keine, bekommt er welche
+  local head, start, i = line:sub(1, at), nil, 1
+  while true do
+    local a, b = head:find("node", i, true)
+    local c, d = head:find("\\tkzLabel%a+", i)
+    if c and (not a or c < a) then a, b = c, d end
+    if not a then break end
+    start, i = b, b + 1
+  end
+  if not start then return clean(line) end
+  local opts = line:match("^%b[]", start + 1)
+  local before, after = line:sub(1, start), line:sub(start + 1 + #(opts or ""))
+  opts = opts and opts:sub(2, -2) or ""
+  local extra = {}
+  local path = before:match("%-%- node$") or before:match("tkzLabelSegment$")
+  if path then
+    local A, B = after:match("^%(([^,()]+),([^,()]+)%)")
+    if not A then A, B = before:match("%(([^()]+)%) %-%- node$"), after:match("%(([^()]+)%);$") end
+    local known = A and B and Z(A) and Z(B)
+    if angles_[p.pos] then extra[1] = p.pos
+    elseif p.pos then extra[1] = "pos=" .. short(known and E.fraction(p, A, B) or tonumber(p.pos) or fail_pos(p, "eine Zahl von 0 bis 1"), 3) end
+    if p.dist then
+      local side_ = angles_[p.pos] and p.pos
+      for _, o in ipairs(K.splittop(opts)) do o = trim(o) if angles_[o] and not side_ then side_ = o end end
+      side_ = side_ or "above"
+      if p.dist < 0 then side_ = eight[(angles_[side_] / 45 + 4) % 8] end
+      extra[#extra + 1] = side_ .. "=" .. cm(abs(p.dist))
+    end
+  elseif before:match("tkzLabelAngle$") then
+    if p.dist then extra[1] = "dist=" .. short(p.dist, 3) end
+  else
+    local w, d = after:match("^ at %(%$%(O%)%+%((%-?[%d%.]+):([%d%.]+)%)%$%)")
+    if w and not angles_[p.pos] then
+      after = after:gsub("^( at %(%$%(O%)%+%()[^)]*", function(s) return s .. short(bearing(p, tonumber(w)), 3) .. ":" .. short(p.dist or tonumber(d), 3) end)
+    else
+      local own                                             -- Richtung, die der Text schon hat
+      for _, o in ipairs(K.splittop(opts)) do own = angles_[trim(o)] or own end
+      extra[1] = "shift={(" .. short(bearing(p, own or 90), 3) .. ":" .. cm(p.dist or 0.3) .. ")}"
+    end
+  end
+  return clean(before .. opt(opts, table.unpack(extra)) .. after)
+end
+
 function F:segment(style, A, B, extra) self:tex("\\tkzDrawSegment" .. opt(style, extra) .. "(" .. A .. "," .. B .. ")") end
 function F:pointlabel(name, text, where, style)
   if not text then return end
+  local place
+  text, place = E.take(text)
+  if place then
+    if place.pos and not angles_[place.pos] then
+      local w = bearing(place)
+      where = ("anchor=%s, shift={(%s:%s)}"):format(short((w + 180) % 360, 3), short(w, 3), cm(place.dist or 0))
+    elseif place.pos or place.dist then
+      where = place.pos or angles_[where] and where or "above right"
+      if place.dist then where = where .. "=" .. cm(place.dist) end
+    end
+  end
   self:tex("\\tkzLabelPoint" .. opt(style or "euclid label", where) .. "(" .. name .. "){" .. text .. "}")
   if self.q.upto and self.step > self.q.upto then return end   -- Schritt wird nicht gezeichnet
   scene.marked[name] = true
@@ -146,12 +281,19 @@ end
 -- Beschriftung einer Strecke auf der Seite, die von P wegzeigt
 function F:segmentlabel(A, B, text, P, style, pos)
   if not text then return end
+  local place
+  text, place = E.take(text)
   local w = dir(A, B) + math.pi / 2
   if P and cross(A, B, P) > 0 then w = w + math.pi end
+  if place and place.dist and place.dist < 0 then w = w + math.pi end -- andere Seite
   -- breiter Text an einer leicht geneigten Strecke: schraeg ansetzen, sonst schneidet sie ihn
   local where = side(w)
   if (where == "above" or where == "below") and textsize(text) * abs(math.cos(w)) > 0.1 then
     where = where .. (math.cos(w) > 0 and " right" or " left")
+  end
+  if place then
+    if angles_[place.pos] then where = place.pos elseif place.pos then pos = short(E.fraction(place, A, B), 3) end
+    if place.dist then where = where .. "=" .. cm(abs(place.dist)) end
   end
   self:tex("\\tkzLabelSegment" .. opt(style or "euclid label", pos and "pos=" .. pos, where)
     .. "(" .. A .. "," .. B .. "){" .. text .. "}")
@@ -165,6 +307,8 @@ end
 -- o: text, size, style, fill (Stil der Fuellung), right = dot|square|false, arc
 function F:angle(B, A, C, o)
   o = o or {}
+  local text, place = E.take(o.text)
+  if place and place.all then place = nil end
   if not o.reflex and cross(A, B, C) < 0 then B, C = C, B end
   local w = angle(B, A, C)
   if o.reflex then w = (deg(dir(A, C) - dir(A, B))) % 360 end
@@ -174,10 +318,23 @@ function F:angle(B, A, C, o)
   -- Text zwischen die Schenkel: room = kleinster Abstand vom Scheitel, along = halbe Tiefe
   local half = math.sin(rad(min(w, 180) / 2))
   local middle = dir(A, B) + rad(w / 2)
-  local hw, hh = textsize(o.text)
+  local hw, hh = textsize(text)
   local zoom = self.q.scale or 1               -- Text wird nicht mit skaliert
   hw, hh = hw / zoom, hh / zoom
   local along = hw * abs(math.cos(middle)) + hh * abs(math.sin(middle))
+  local function label(style, d)
+    if not text then return end
+    if place and angles_[place.pos] then text = o.text        -- Verschiebung: siehe E.placeline
+    elseif place then
+      d = place.dist or d
+      if place.pos then
+        local x = tonumber(place.pos) or fail_pos(place, "eine Zahl von 0 bis 1 oder eine Richtung wie below")
+        self:tex(("\\node%s at ($(%s)+(%s:%s)$) {%s};"):format(opt(style), A, short(deg(dir(A, B)) + x * w, 3), short(d, 3), text))
+        return
+      end
+    end
+    self:tex("\\tkzLabelAngle" .. opt(style, "dist=" .. short(d)) .. arg .. "{" .. text .. "}")
+  end
   local room = 0
   for _, d in ipairs({ dir(A, B), dir(A, C) }) do
     room = max(room, (hw * abs(math.sin(d)) + hh * abs(math.cos(d)) + 0.04) / half)
@@ -187,9 +344,7 @@ function F:angle(B, A, C, o)
     if o.fill then self:tex("\\tkzFillAngle" .. opt(o.fill, "size=" .. short(size)) .. arg) end
     self:tex("\\tkzMarkRightAngle" .. opt(right == "dot" and "german" or nil, o.style or "euclid angle",
       "size=" .. short(right == "dot" and size or 0.6 * size)) .. arg)
-    if o.text then
-      self:tex("\\tkzLabelAngle" .. opt("euclid label", "dist=" .. short(max(room, size + along + 0.03))) .. arg .. "{" .. o.text .. "}")
-    end
+    label("euclid label", max(room, size + along + 0.03))
     return
   end
   local small = hw * zoom < 0.13                    -- kurzer Text steht im Bogen, langer davor
@@ -198,16 +353,14 @@ function F:angle(B, A, C, o)
   if o.text and dist_ + along > size - 0.02 then dist_ = max(room, size + along + 0.05) end
   if o.fill then self:tex("\\tkzFillAngle" .. opt(o.fill, "size=" .. short(size)) .. arg) end
   self:tex("\\tkzMarkAngle" .. opt(o.style or "euclid angle", o.arc and "arc=" .. o.arc, "size=" .. short(size)) .. arg)
-  if o.text then
-    self:tex("\\tkzLabelAngle" .. opt(o.labelstyle or "euclid label", "dist=" .. short(dist_)) .. arg .. "{" .. o.text .. "}")
-  end
+  label(o.labelstyle or "euclid label", dist_)
 end
 
 --------------------------------------------------------------------------------
 -- Aufruf von TeX aus
 --------------------------------------------------------------------------------
 E.commands = {}      -- name -> { args = Zahl oder nil, free = true (Punkte entstehen erst), run = function(F, P, O) }
-local general = D.set("labels;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;name;construct;foot;label;save code;statement")
+local general = D.set("labels;pos;dist;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;name;construct;foot;label;save code;statement")
 
 -- Vorgaben und eigene Optionen; unbekannte gehen als TikZ-Optionen an die Hauptlinie
 local function options(q, known)
@@ -257,9 +410,12 @@ local function labeller(O)
   if mode == "none" then return function() return nil end, true, m end
   return function(k, default)
     local v = m[k]
-    if v == nil then return (mode ~= "points" or pointkey(k)) and default or nil end
-    if v == true or v == "" then return nil end
-    return v
+    if v == nil then v = (mode ~= "points" or pointkey(k)) and default or nil end
+    if not v or v == true or v == "" then
+      if O.place and O.place.map[k] then O.place.map[k].used = true end
+      return nil
+    end
+    return E.mark(O.place, k, v)
   end, false, m
 end
 E.labeller = labeller
@@ -321,6 +477,7 @@ function E.run(q)
     import(q.coords)
     local O = options(q, c.known)
     common(q, O)
+    O.place = E.placement(O)
     f.O = O
     local P = c.raw and q.arg or names(q.arg)
     if not c.raw then
@@ -332,6 +489,13 @@ function E.run(q)
       end
     end
     c.run(f, P, O)
+    if O.place and q.opts:find("=") then -- nur eigene Angaben melden, keine Voreinstellungen
+      for k, p in pairs(O.place.map) do
+        if not p.used and labelmode(O) ~= "none" and not q.defaults:find(k .. "%s*=") then
+          warn("\\euclid" .. (q.name or "") .. ": pos/dist: Beschriftung " .. k .. " gibt es hier nicht")
+        end
+      end
+    end
     if q.upto then -- gleicher Ausschnitt fuer jeden Schritt
       local x1, y1, x2, y2 = math.huge, math.huge, -math.huge, -math.huge
       local function add(n) local p = Z(n) x1, y1, x2, y2 = min(x1, p.re), min(y1, p.im), max(x2, p.re), max(y2, p.im) end

@@ -73,7 +73,7 @@ local function projections(f, P, M, letter)      -- Fusspunkte von M auf den Sei
 end
 -- Linien des Kerns im eigenen Stil; label=true schreibt h_a, s_a, w_alpha dazu
 local function coreline(f, O, cmd, args, style)
-  C[cmd].run(f, args, { construct = O.construct, label = O.label or "false", labels = O.labels, marks = "false", foot = O.foot, rest = style })
+  C[cmd].run(f, args, { construct = O.construct, label = O.label or "false", labels = O.labels, place = O.place, marks = "false", foot = O.foot, rest = style })
 end
 local function around(P, i) return { P[i], P[i % 3 + 1], P[(i + 1) % 3 + 1] } end
 local function halves(f, P, M)
@@ -459,7 +459,7 @@ C.comparetriangles = { args = 3, free = true, known = D.set("kind;angles;a;b;gap
     local Q = {}
     for j = 1, 3 do Q[j] = P[j] .. (P[j]:find("_") and "" or "_") .. i end
     local o = { a = number(a), b = number(b), gamma = number(e.g), at = "(" .. number(e.x) .. "," .. number(y0) .. ")",
-      tag = tag, plain = P, labels = O.labels, lines = O.lines, marks = "false", radius = "false", contacts = "false", rest = O.rest, label = "false" }
+      tag = tag, plain = P, labels = O.labels, place = O.place, lines = O.lines, marks = "false", radius = "false", contacts = "false", rest = O.rest, label = "false" }
     C[kind].run(f, Q, o)
     f.step = i > 1 and i or 1
   end

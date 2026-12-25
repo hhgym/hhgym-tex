@@ -60,6 +60,7 @@ end
 function E.inside(f, U, V, t, X, long, o)
   if not t then return end
   o = o or {}
+  local plain, place = E.take(t)
   local up = cross(U, V, X) > 0
   if o.out then up = not up end
   if not long then
@@ -70,7 +71,16 @@ function E.inside(f, U, V, t, X, long, o)
   end
   local p = o.pos
   if E.point(U).re > E.point(V).re + 1e-6 then U, V, up, p = V, U, not up, p and 1 - p end
-  f:tex(("\\path (%s) -- node%s {%s} (%s);"):format(U, opt("euclid label", "sloped", up and "above" or "below", p and "pos=" .. short(p)), t, V))
+  local gap = ""
+  if place and (place.pos or place.dist) and not (place.pos and E.bearings[place.pos]) then
+    if place.pos then p = E.fraction(place, U, V) end
+    if place.dist then
+      if place.dist < 0 then up = not up end
+      gap = "=" .. short(abs(place.dist), 3) .. "cm"
+    end
+    t = plain
+  end
+  f:tex(("\\path (%s) -- node%s {%s} (%s);"):format(U, opt("euclid label", "sloped", (up and "above" or "below") .. gap, p and "pos=" .. short(p)), t, V))
 end
 -- Bogen von J nach L ueber der Strecke JL, side = 1 links, -1 rechts; ohne Anfangspunkt
 function E.halfarc(J, L, side)
@@ -82,7 +92,18 @@ function F:measure(A, B, d, text, style)
   local a = ("($(%s)!%scm!-90:(%s)$)"):format(A, short(d), B)
   local b = ("($(%s)!%scm!90:(%s)$)"):format(B, short(d), A)
   self:tex(("\\draw[euclid extension] (%s) -- %s (%s) -- %s;"):format(A, a, B, b))
-  self:tex("\\draw" .. opt("euclid measure", style) .. " " .. a .. " -- " .. (text and "node[euclid measure label] {" .. text .. "} " or "") .. b .. ";")
+  local where = ""
+  local place
+  text, place = E.take(text)
+  if place and not place.all then
+    local w = deg(dir(A, B)) + (d > 0 and -90 or 90)    -- vom Pfeil nach aussen
+    if place.pos and E.bearings[place.pos] then where = (", shift={(%s:%scm)}"):format(E.bearings[place.pos], short(place.dist or 0.3, 3))
+    else
+      if place.pos then where = ", pos=" .. short(E.fraction(place, A, B), 3) end
+      if place.dist then where = where .. (", shift={(%s:%scm)}"):format(short(w, 3), short(place.dist, 3)) end
+    end
+  end
+  self:tex("\\draw" .. opt("euclid measure", style) .. " " .. a .. " -- " .. (text and "node[euclid measure label" .. where .. "] {" .. text .. "} " or "") .. b .. ";")
 end
 
 --------------------------------------------------------------------------------
