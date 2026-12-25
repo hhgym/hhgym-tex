@@ -1,4 +1,5 @@
 -- hhgym-arithmetic-fractions.lua -- Brueche darstellen, vergleichen, erweitern und kuerzen
+-- Rechnen mit Bruechen: hhgym-arithmetic-fractions-calc.lua
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 return function(T)
 local K, D, N, Q, R, warn = T.K, T.D, T.N, T.Q, T.R, T.warn
@@ -597,4 +598,5 @@ T.cmd.arithFractionForms = function(_, mm, C, a)
   o:line("arith table frame", { 0, -0.55 }, { xr, -0.55 })
   o:rect("arith table frame", 0, yb, xr, 0)
 end
+require("hhgym-arithmetic-fractions-calc")(T)
 end

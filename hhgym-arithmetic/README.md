@@ -48,11 +48,11 @@ für den Schwarzweißdruck.
 | Bibliothek | Inhalt |
 |---|---|
 | `written` | schriftliches Rechnen, halbschriftliche Verfahren, Malkreuz, Überschlag: `\arithAdd`, `\arithSubtract`, `\arithMultiply`, `\arithDivide`, `\arithPartial`, `\arithCross`, `\arithEstimate` |
-| `fractions` | Brüche darstellen, vergleichen, erweitern und kürzen, Hunderterfeld: `\arithFraction`, `\arithFractionWall`, `\arithFractionCompare`, `\arithFractionExtend`, `\arithFractionReduce`, `\arithExtend`, `\arithReduce`, `\arithHundredField`, `\arithFractionForms` |
+| `fractions` | Brüche darstellen, vergleichen, erweitern, kürzen, mit Brüchen rechnen, Hunderterfeld: `\arithFraction`, `\arithFractionWall`, `\arithFractionCompare`, `\arithFractionExtend`, `\arithFractionReduce`, `\arithExtend`, `\arithReduce`, `\arithHundredField`, `\arithFractionForms`, `\arithFractionCalculate`, `\arithFractionAdd`, `\arithFractionSubtract`, `\arithFractionMultiply`, `\arithFractionDivide` |
 | `bases` | Zahlensysteme zu beliebiger Basis: `\arithBase`, `\arithBaseExpanded`, `\arithBaseDivision`, `\arithBasePlaces`, `\arithBaseGroups`, `\arithBaseTable`, `\arithBaseOperations` |
 | `binomial` | binomische Formeln, höhere Potenzen, mehrere Summanden, Pascalsches Dreieck: `\arithExpand`, `\arithAreaModel`, `\arithBinomialFormula`, `\arithCube`, `\arithPowerArea`, `\arithPascal`, `\arithPascalPyramid` |
 
-Bibliotheken für das Rechnen mit Brüchen, Prozente, Größen und Gleichungen
+Bibliotheken für Prozente, Größen und Gleichungen
 sind geplant.
 
 ## Benötigt

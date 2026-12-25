@@ -8,11 +8,17 @@
 %% \arithFractionReduce{8/12}           Kuerzen im Bild;    \arithReduce{8/12}    im Text
 %% \arithHundredField{35\%}             Hunderterfeld
 %% \arithFractionForms{3/4;0,2;35\%}    Tabelle Bruch, Dezimalzahl, Prozent
+%% \arithFractionAdd{1/2+1/3}           Addition im Bild;  \arithFractionSubtract{3/4-1/3}
+%% \arithFractionMultiply{2/3*4/5}      Anteil vom Anteil; \arithFractionDivide{3/4:1/8}  Messen, Teilen
+%% \arithFractionCalculate{2/3+1/4}     Rechenweg im Text
 %% Rechnung: hhgym-arithmetic-fractions.lua
 \tikzset{
   arith fraction part/.style={fill=arithcolor!50},
   arith fraction part 2/.style={fill=orange!55},
   arith fraction part solution/.style={fill=red!45},
+  arith fraction base/.style={fill=arithcolor!18},
+  arith fraction removed/.style={fill=orange!18},
+  arith cancel/.style={draw=red!80!black, line width=0.5pt},
   arith fraction empty/.style={fill=none},
   arith fraction outline/.style={draw=black, line width=0.9pt, line join=round},
   arith fraction line/.style={draw=black, line width=0.6pt, line join=round},
@@ -32,6 +38,9 @@
   arith fraction part/.append style={fill=black!35},
   arith fraction part 2/.append style={fill=black!15},
   arith fraction part solution/.append style={fill=black!50},
+  arith fraction base/.append style={fill=black!12},
+  arith fraction removed/.append style={fill=black!12},
+  arith cancel/.append style={draw=black},
   arith wall 1/.append style={fill=white}, arith wall 2/.append style={fill=black!10},
   arith wall 3/.append style={fill=white}, arith wall 4/.append style={fill=black!10},
   arith wall 5/.append style={fill=white}, arith wall 6/.append style={fill=black!10}}}
@@ -44,4 +53,15 @@
 \newcommand\arithFractionForms[2][]{\arith@draw{arithFractionForms}{#1}{\arith@arg{#2}}}
 \newcommand\arithExtend[3][]{\arith@text{arithExtend}{#1}{\arith@arg{#2}\arith@arg{#3}}}
 \newcommand\arithReduce[2][]{\arith@text{arithReduce}{#1}{\arith@arg{#2}}}
+\newcommand\arithFractionAdd[2][]{\arith@draw{arithFractionAdd}{#1}{\arith@arg{#2}}}
+\newcommand\arithFractionSubtract[2][]{\arith@draw{arithFractionSubtract}{#1}{\arith@arg{#2}}}
+\newcommand\arithFractionMultiply[2][]{\arith@draw{arithFractionMultiply}{#1}{\arith@arg{#2}}}
+\newcommand\arithFractionDivide[2][]{\arith@draw{arithFractionDivide}{#1}{\arith@arg{#2}}}
+\newcommand\arithFractionCalculate[2][]{\arith@text{arithFractionCalculate}{#1}{\arith@arg{#2}}}
+%% gekuerzte Zahl: durchgestrichen, der Rest steht darueber (Zaehler) oder darunter (Nenner)
+\newcommand\arith@strike[1]{\mathpalette\arith@strike@{#1}}
+\newcommand\arith@strike@[2]{\tikz[baseline=(arithn.base)]{\node[inner sep=0pt, outer sep=0pt] (arithn) {$\m@th#1#2$};
+  \draw[arith cancel] ([shift={(-0.4pt,-0.6pt)}]arithn.south west) -- ([shift={(0.4pt,0.6pt)}]arithn.north east);}}
+\newcommand\arithcancelup[2]{\overset{\scriptscriptstyle #2}{\arith@strike{#1}}}
+\newcommand\arithcanceldown[2]{\underset{\scriptscriptstyle #2}{\arith@strike{#1}}}
 \endinput

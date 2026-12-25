@@ -1,10 +1,10 @@
 % hhgym-arithmetic, Bibliothek / library fractions
 \hhgymLibrarySection{fractions}{\de{Brüche}\en{Fractions}}\label{sec:fractions}
-\de{Brüche als Teil eines Ganzen oder einer Menge, auf der Bruchstreifen-Tafel und im Hunderterfeld, dazu Vergleichen, Erweitern
-und Kürzen. Eingeben kann man \texttt{3/4}, \texttt{1 3/4}, \texttt{0,4} und \texttt{35\textbackslash\%}. Ein Bruch wird so
+\de{Brüche als Teil eines Ganzen oder einer Menge, auf der Bruchstreifen-Tafel und im Hunderterfeld, dazu Vergleichen, Erweitern,
+Kürzen und die vier Grundrechenarten. Eingeben kann man \texttt{3/4}, \texttt{1 3/4}, \texttt{0,4} und \texttt{35\textbackslash\%}. Ein Bruch wird so
 gezeichnet, wie er dasteht: \texttt{6/8} hat acht Teile. Bei unechten Brüchen entstehen mehrere Ganze.}
-\en{Fractions as part of a whole or of a set, on the fraction wall and in the hundred square, together with comparing, extending
-and reducing. You can enter \texttt{3/4}, \texttt{1 3/4}, \texttt{0.4} and \texttt{35\textbackslash\%}. A fraction is drawn the
+\en{Fractions as part of a whole or of a set, on the fraction wall and in the hundred square, together with comparing, extending,
+reducing and the four operations. You can enter \texttt{3/4}, \texttt{1 3/4}, \texttt{0.4} and \texttt{35\textbackslash\%}. A fraction is drawn the
 way it is written: \texttt{6/8} has eight parts. Improper fractions produce several wholes.}
 \newcommand\arithDocShape[2]{%
 \TOline{shape}{#1}{#2}
@@ -169,6 +169,119 @@ $=$ in between.}
 \arithReduce[equation, gap]{15/20}
 \end{tkzexample}
 
+\subsection{\de{Mit Brüchen rechnen: der Rechenweg}\en{Calculating with fractions: the steps}}
+\hhgymMacroSection{arithFractionCalculate}
+\begin{NewMacroBox}{arithFractionCalculate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Rechnung}\en{calculation}}}
+\de{Setzt eine Rechnung mit allen Zwischenschritten in den Text: Hauptnenner, Kehrwert, Kürzen vor dem Ausrechnen, Ergebnis.
+Rechenzeichen sind \texttt{+}, \texttt{-}, \texttt{*} und \texttt{:}, Punkt- geht vor Strichrechnung. Gemischte Zahlen,
+Dezimalzahlen und natürliche Zahlen sind erlaubt, Klammern nicht.}
+\en{Sets a calculation with all intermediate steps in the text: common denominator, reciprocal, cancelling before multiplying,
+result. The operators are \texttt{+}, \texttt{-}, \texttt{*} and \texttt{:}; multiplication and division come first. Mixed numbers,
+decimals and whole numbers are allowed, parentheses are not.}
+\begin{hhgymTable}
+\OptHead
+\TOline{layout}{line}{\de{alles in einer Zeile oder mit \texttt{lines} ein Schritt je Zeile}\en{everything in one line, or with \texttt{lines} one step per line}}
+\TOline{steps}{true}{\de{Zwischenschritte zeigen}\en{show the intermediate steps}}
+\TOline{factors}{false}{\de{beim Erweitern die Faktoren zeigen}\en{show the factors when extending}}
+\TOline{denominator}{lcm}{\de{gemeinsamer Nenner: \texttt{lcm} (Hauptnenner) oder \texttt{product} (Produkt der Nenner)}\en{common denominator: \texttt{lcm} (least common one) or \texttt{product} (product of the denominators)}}
+\TOline{cancel}{\de{automatisch}\en{automatic}}{\de{vor dem Ausrechnen kürzen, außer bei \texttt{gaps}}\en{cancel before multiplying, except with \texttt{gaps}}}
+\TOline{mixed}{\de{automatisch}\en{automatic}}{\de{Ergebnis als gemischte Zahl; ohne Angabe, wenn die Aufgabe eine enthält}\en{result as a mixed number; by default if the task contains one}}
+\TOline{gap}{false}{\de{Ergebnis als Kästchen; \texttt{solutions} füllt es}\en{result as an empty box; \texttt{solutions} fills it}}
+\TOline{gaps}{---}{\de{Zahlen der Zwischenschritte als Kästchen: Anzahl oder \texttt{all}}\en{numbers of the steps as empty boxes: how many, or \texttt{all}}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\TOline{step}{---}{\de{nur die ersten Teile der Gleichungskette zeigen; der Platz bleibt frei}\en{show only the first parts of the chain; the space is kept}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFractionCalculate{2/3+1/4}\par
+\arithFractionCalculate{1/2+2/3*3/4}\par
+\arithFractionCalculate[gap, steps=false]{5/6-3/8}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithFractionCalculate[layout=lines, factors]{5/6+3/8}\qquad
+\arithFractionCalculate[layout=lines]{14/15:21/25}\qquad
+\arithFractionCalculate[layout=lines]{1 1/2*2 1/4}\par\bigskip
+\arithFractionCalculate[layout=lines, gaps=all]{3/4-1/6}
+\end{tkzexample}
+
+\subsection{\de{Mit Brüchen rechnen: die Bilder}\en{Calculating with fractions: the pictures}}
+\de{Jedes Bild nimmt eine Rechnung mit zwei Brüchen. Mit \texttt{blank} bleibt die Ergebnisfigur leer, mit \texttt{gap} nur das
+Ergebnis. Mit \texttt{statement} steht der Rechenweg darunter, bei Lücken nur die Aufgabe.}
+\en{Every picture takes a calculation with two fractions. With \texttt{blank} the figure of the result stays empty, with \texttt{gap}
+only the result. With \texttt{statement} the steps are written below, or just the task if there are gaps.}
+\newcommand\arithDocCalc{%
+\TOline{blank}{false}{\de{Ergebnisfigur nicht färben, Ergebnis als Kästchen; \texttt{solutions} füllt beides}\en{figure of the result uncoloured, result as an empty box; \texttt{solutions} fills both}}
+\TOline{gap}{false}{\de{nur das Ergebnis als Kästchen}\en{only the result as an empty box}}
+\TOline{statement}{false}{\de{Rechenweg darunter schreiben}\en{write the steps below}}
+\arithDocPicture}
+\newcommand\arithDocFracSum{%
+\arithDocShape{rectangle}{\de{\texttt{rectangle}, \texttt{circle}, \texttt{bar}}\en{\texttt{rectangle}, \texttt{circle}, \texttt{bar}}}
+\arithDocCalc}
+\hhgymMacroSection{arithFractionAdd}
+\begin{NewMacroBox}{arithFractionAdd}{\oarg{\de{Optionen}\en{options}}\marg{\de{Rechnung}\en{calculation}}}
+\de{Addition: oben die Brüche, darunter beide mit gemeinsamer Teilung und die Summe. Streifen stehen untereinander.}
+\en{Addition: the fractions on top, below them both with a common division and the sum. Bars are placed one below the other.}
+\begin{hhgymTable}
+\OptHead
+\arithDocFracSum
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFractionAdd[statement]{1/2+1/3}\par
+\arithFractionAdd[shape=circle]{3/4+5/6}\par
+\arithFractionAdd[shape=bar]{1/4+1/6}
+\end{tkzexample}
+
+\hhgymMacroSection{arithFractionSubtract}
+\begin{NewMacroBox}{arithFractionSubtract}{\oarg{\de{Optionen}\en{options}}\marg{\de{Rechnung}\en{calculation}}}
+\de{Subtraktion: Im Ergebnis bleibt das Weggenommene blass sichtbar.}
+\en{Subtraction: in the result the part taken away stays faintly visible.}
+\begin{hhgymTable}
+\OptHead
+\arithDocFracSum
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFractionSubtract[statement]{3/4-1/3}\par
+\arithFractionSubtract[shape=bar, blank]{3/4-1/3}
+\end{tkzexample}
+
+\hhgymMacroSection{arithFractionMultiply}
+\begin{NewMacroBox}{arithFractionMultiply}{\oarg{\de{Optionen}\en{options}}\marg{\de{Rechnung}\en{calculation}}}
+\de{Multiplikation als Anteil vom Anteil: Der zweite Faktor liegt in Spalten, vom gefärbten Teil nimmt der erste Faktor Zeilen.}
+\en{Multiplication as a part of a part: the second factor lies in columns, the first factor takes rows of the coloured part.}
+\begin{hhgymTable}
+\OptHead
+\TOline{size}{2.4}{\de{Breite eines Ganzen in cm}\en{width of a whole in cm}}
+\TOline{height}{\de{wie \texttt{size}}\en{like \texttt{size}}}{\de{Höhe eines Ganzen in cm}\en{height of a whole in cm}}
+\arithDocCalc
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFractionMultiply[statement]{2/3*4/5}\par
+\arithFractionMultiply[size=1.6]{3/2*5/4}
+\end{tkzexample}
+
+\hhgymMacroSection{arithFractionDivide}
+\begin{NewMacroBox}{arithFractionDivide}{\oarg{\de{Optionen}\en{options}}\marg{\de{Rechnung}\en{calculation}}}
+\de{Division. \texttt{measure} fragt, wie oft der zweite Bruch in den ersten passt; ein Rest wird als Anteil am ganzen Stück
+beschriftet. \texttt{share} teilt den Bruch in gleiche Teile.}
+\en{Division. \texttt{measure} asks how often the second fraction fits into the first one; a rest is labelled as part of a whole
+piece. \texttt{share} divides the fraction into equal parts.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{\de{automatisch}\en{automatic}}{\de{\texttt{share}, wenn ein Bruch durch eine natürliche Zahl geteilt wird, sonst \texttt{measure}}\en{\texttt{share} if a fraction is divided by a whole number, otherwise \texttt{measure}}}
+\TOline{size}{\de{automatisch}\en{automatic}}{\de{Breite eines Ganzen in cm: 6, bei \texttt{share} 2.4}\en{width of a whole in cm: 6, with \texttt{share} 2.4}}
+\TOline{height}{\de{automatisch}\en{automatic}}{\de{Höhe in cm: 0.6, bei \texttt{share} wie \texttt{size}}\en{height in cm: 0.6, with \texttt{share} like \texttt{size}}}
+\arithDocCalc
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFractionDivide[statement]{3/4:1/8}\par
+\arithFractionDivide[statement]{3/4:2/3}\par
+\arithFractionDivide[statement]{3/4:2}
+\end{tkzexample}
+
 \subsection{\de{Bruch, Dezimalzahl, Prozent}\en{Fraction, decimal, percentage}}
 \hhgymMacroSection{arithHundredField}
 \begin{NewMacroBox}{arithHundredField}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
@@ -217,6 +330,9 @@ $=$ in between.}
 \hhgymStyle{area}{arith fraction part}{fill=arithcolor!50}{\de{gefärbte Teile}\en{coloured parts}}
 \hhgymStyle{area}{arith fraction part 2}{fill=orange!55}{\de{gefärbte Teile des zweiten Bruchs}\en{coloured parts of the second fraction}}
 \hhgymStyle{area}{arith fraction part solution}{fill=red!45}{\de{gefärbte Teile der Lösung}\en{coloured parts of the solution}}
+\hhgymStyle{area}{arith fraction base}{fill=arithcolor!18}{\de{Teil, von dem ein Anteil genommen wird}\en{part of which a part is taken}}
+\hhgymStyle{area}{arith fraction removed}{fill=orange!18}{\de{Weggenommenes}\en{part taken away}}
+\hhgymStyle{line}{arith cancel}{draw=red!80!black, line width=0.5pt}{\de{Strich beim Kürzen}\en{stroke for cancelling}}
 \hhgymStyle{none}{arith fraction empty}{fill=none}{\de{nicht markierte Teile der Tafel}\en{unmarked parts of the wall}}
 \hhgymStyle{line}{arith fraction outline}{draw=black, line width=0.9pt, line join=round}{\de{Rand der Figur}\en{border of the figure}}
 \hhgymStyle{line}{arith fraction line}{draw=black, line width=0.6pt, line join=round}{\de{Teilungslinien}\en{dividing lines}}
