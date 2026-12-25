@@ -1,0 +1,243 @@
+% hhgym-arithmetic, Bibliothek / library fractions
+\hhgymLibrarySection{fractions}{\de{Brüche}\en{Fractions}}\label{sec:fractions}
+\de{Brüche als Teil eines Ganzen oder einer Menge, auf der Bruchstreifen-Tafel und im Hunderterfeld, dazu Vergleichen, Erweitern
+und Kürzen. Eingeben kann man \texttt{3/4}, \texttt{1 3/4}, \texttt{0,4} und \texttt{35\textbackslash\%}. Ein Bruch wird so
+gezeichnet, wie er dasteht: \texttt{6/8} hat acht Teile. Bei unechten Brüchen entstehen mehrere Ganze.}
+\en{Fractions as part of a whole or of a set, on the fraction wall and in the hundred square, together with comparing, extending
+and reducing. You can enter \texttt{3/4}, \texttt{1 3/4}, \texttt{0.4} and \texttt{35\textbackslash\%}. A fraction is drawn the
+way it is written: \texttt{6/8} has eight parts. Improper fractions produce several wholes.}
+\newcommand\arithDocShape[2]{%
+\TOline{shape}{#1}{#2}
+\TOline{size}{\de{automatisch}\en{automatic}}{\de{Durchmesser oder Breite in cm: 2, beim Streifen 5}\en{diameter or width in cm: 2, for bars 5}}
+\TOline{height}{\de{automatisch}\en{automatic}}{\de{Höhe von Rechteck und Streifen in cm}\en{height of rectangles and bars in cm}}
+\TOline{start}{90}{\de{Winkel, bei dem der Kreis beginnt; gezählt wird im Uhrzeigersinn}\en{angle at which the circle starts; parts are counted clockwise}}}
+\newcommand\arithDocSet{%
+\TOline{total}{\de{Nenner}\en{denominator}}{\de{bei \texttt{set}: Zahl der Gegenstände, ein Vielfaches des Nenners}\en{with \texttt{set}: number of objects, a multiple of the denominator}}
+\TOline{columns}{\de{automatisch}\en{automatic}}{\de{bei \texttt{set}: Gegenstände je Reihe}\en{with \texttt{set}: objects per row}}
+\TOline{object}{circle}{\de{bei \texttt{set}: \texttt{circle}, \texttt{square}, \texttt{triangle}}\en{with \texttt{set}: \texttt{circle}, \texttt{square}, \texttt{triangle}}}
+\TOline{groups}{\de{automatisch}\en{automatic}}{\de{bei \texttt{set}: gleiche Teile einrahmen, wenn sie mehr als einen Gegenstand haben}\en{with \texttt{set}: frame equal parts if they contain more than one object}}}
+\newcommand\arithDocFrac{\de{Bruch}\en{fraction}}
+
+\subsection{\de{Brüche darstellen}\en{Showing fractions}}
+\hhgymMacroSection{arithFraction}
+\begin{NewMacroBox}{arithFraction}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocFrac}}
+\de{Zeichnet einen Bruch als gefärbten Teil einer Figur.}
+\en{Draws a fraction as the coloured part of a figure.}
+\begin{hhgymTable}
+\OptHead
+\arithDocShape{circle}{\de{\texttt{circle}, \texttt{rectangle}, \texttt{bar} (Streifen), \texttt{polygon} (Vieleck, ab 3 Teilen), \texttt{set} (Menge)}\en{\texttt{circle}, \texttt{rectangle}, \texttt{bar}, \texttt{polygon} (from 3 parts on), \texttt{set}}}
+\TOline{parts}{\de{automatisch}\en{automatic}}{\de{Einteilung des Rechtecks, Spalten mal Zeilen: \texttt{4x3}}\en{division of the rectangle, columns times rows: \texttt{4x3}}}
+\arithDocSet
+\TOline{labels}{false}{\de{jeden Teil beschriften, nicht bei \texttt{set}}\en{label every part, not with \texttt{set}}}
+\TOline{pick}{\de{die ersten}\en{the first ones}}{\de{gefärbte Teile auswählen: \texttt{\{1,4\}} oder \texttt{random}}\en{choose the coloured parts: \texttt{\{1,4\}} or \texttt{random}}}
+\TOline{seed}{1}{\de{andere zufällige Auswahl}\en{another random choice}}
+\TOline{blank}{false}{\de{nichts färben; \texttt{solutions} färbt die Teile}\en{leave everything uncoloured; \texttt{solutions} colours the parts}}
+\TOline{statement}{false}{\de{Bruch darunter schreiben}\en{write the fraction below}}
+\TOline{format}{\de{automatisch}\en{automatic}}{\de{Schreibweise darunter: \texttt{fraction}, \texttt{mixed}, \texttt{both}, \texttt{decimal}, \texttt{percent}}\en{notation below: \texttt{fraction}, \texttt{mixed}, \texttt{both}, \texttt{decimal}, \texttt{percent}}}
+\TOline{gap}{false}{\de{diesen Bruch, bei \texttt{set} das Ergebnis, als Kästchen}\en{this fraction, with \texttt{set} the result, as an empty box}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFraction[statement]{3/4}\quad
+\arithFraction[shape=rectangle, statement]{5/12}\quad
+\arithFraction[shape=polygon, labels]{4/6}\par
+\arithFraction[shape=bar, statement]{3/5}\quad
+\arithFraction[shape=set, total=12, statement]{3/4}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithFraction[statement, format=both]{7/4}\par
+\arithFraction[blank, statement]{3/8}\quad
+\arithFraction[statement, gap, pick=random]{5/8}\quad
+\arithFraction[shape=set, total=15, object=triangle, statement, gap]{2/3}
+\end{tkzexample}
+
+\subsection{\de{Brüche vergleichen}\en{Comparing fractions}}
+\hhgymMacroSection{arithFractionWall}
+\begin{NewMacroBox}{arithFractionWall}{\oarg{\de{Optionen}\en{options}}\marg{\de{Nenner}\en{denominators}}}
+\de{Bruchstreifen-Tafel. \texttt{1:8} steht für alle Nenner von 1 bis 8, eine Auswahl schreibt man als Liste.}
+\en{Fraction wall. \texttt{1:8} means all denominators from 1 to 8, a selection is written as a list.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{10}{\de{Breite in cm}\en{width in cm}}
+\TOline{row height}{0.7}{\de{Höhe eines Streifens in cm}\en{height of a strip in cm}}
+\TOline{mark}{---}{\de{einen Bruch bis 1 färben: in jeder Zeile, in der er sich legen lässt}\en{colour a fraction up to 1: in every row in which it can be laid}}
+\TOline{colors}{true}{\de{Zeilen färben, wenn nichts markiert ist}\en{colour the rows if nothing is marked}}
+\TOline{labels}{true}{\de{Teile beschriften}\en{label the parts}}
+\TOline{blank}{false}{\de{ohne Beschriftung; \texttt{solutions} trägt sie ein}\en{without labels; \texttt{solutions} fills them in}}
+\TOline{gaps}{---}{\de{nur einige Beschriftungen weglassen: Anzahl oder \texttt{all}}\en{leave out only some labels: their number or \texttt{all}}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFractionWall[width=8]{1:8}\par
+\arithFractionWall[width=8, mark=3/4]{4,8,12}
+\end{tkzexample}
+
+\hhgymMacroSection{arithFractionCompare}
+\begin{NewMacroBox}{arithFractionCompare}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocFrac}\marg{\arithDocFrac}}
+\de{Stellt zwei Brüche an gleich großen Figuren dar, Streifen untereinander, andere Figuren nebeneinander mit dem Zeichen $<$, $>$
+oder $=$ dazwischen.}
+\en{Shows two fractions with figures of equal size, bars one below the other, other figures side by side with the sign $<$, $>$ or
+$=$ in between.}
+\begin{hhgymTable}
+\OptHead
+\arithDocShape{bar}{\de{Figur wie bei \cs{arithFraction}}\en{figure as for \cs{arithFraction}}}
+\arithDocSet
+\TOline{common}{false}{\de{beide Figuren im gemeinsamen Nenner unterteilen}\en{divide both figures by the common denominator}}
+\TOline{statement}{\de{automatisch}\en{automatic}}{\de{Vergleich darunter schreiben; bei Streifen mit \texttt{gap} immer}\en{write the comparison below; for bars with \texttt{gap} always}}
+\TOline{gap}{false}{\de{Zeichen als Kästchen; \texttt{solutions} füllt es}\en{sign as an empty box; \texttt{solutions} fills it}}
+\TOline{blank}{false}{\de{nichts färben; \texttt{solutions} färbt die Teile}\en{leave everything uncoloured; \texttt{solutions} colours the parts}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFractionCompare{3/4}{2/3}\par
+\arithFractionCompare[common, statement]{3/4}{2/3}\par
+\arithFractionCompare[shape=circle, gap]{3/4}{2/3}
+\end{tkzexample}
+\de{Beim Rechteck teilt der eine Nenner die Spalten und der andere die Zeilen. So haben beide Figuren dasselbe Raster:}
+\en{With rectangles one denominator divides the columns and the other one the rows, so both figures get the same grid:}
+\begin{tkzexample}[wide]
+\arithFractionCompare[shape=rectangle, common, statement]{3/4}{2/3}
+\end{tkzexample}
+
+\subsection{\de{Erweitern und Kürzen}\en{Extending and reducing}}
+\newcommand\arithDocRefine{%
+\arithDocShape{rectangle}{\de{\texttt{rectangle}, \texttt{circle}, \texttt{bar}, \texttt{polygon}}\en{\texttt{rectangle}, \texttt{circle}, \texttt{bar}, \texttt{polygon}}}
+\TOline{labels}{true}{\de{Brüche an die Figuren schreiben}\en{write the fractions next to the figures}}
+\TOline{statement}{false}{\de{Rechnung darunter schreiben}\en{write the calculation below}}
+\TOline{blank}{false}{\de{zweite Figur nicht färben, Ergebnis als Kästchen; \texttt{solutions} füllt beides}\en{second figure uncoloured, result as an empty box; \texttt{solutions} fills both}}
+\arithDocPicture}
+\hhgymMacroSection{arithFractionExtend}
+\begin{NewMacroBox}{arithFractionExtend}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocFrac}\marg{\de{Zahl}\en{number}}}
+\de{Erweitern im Bild: Jeder Teil wird feiner unterteilt, die gefärbte Fläche bleibt.}
+\en{Extending in a picture: every part is divided further, the coloured area stays the same.}
+\begin{hhgymTable}
+\OptHead
+\arithDocRefine
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFractionExtend[statement]{2/3}{4}\par
+\arithFractionExtend[shape=circle, blank]{3/4}{2}
+\end{tkzexample}
+
+\hhgymMacroSection{arithFractionReduce}
+\begin{NewMacroBox}{arithFractionReduce}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocFrac}}
+\de{Kürzen im Bild: Teile werden zusammengefasst.}
+\en{Reducing in a picture: parts are put together.}
+\begin{hhgymTable}
+\OptHead
+\TOline{by}{\de{ggT}\en{gcd}}{\de{Zahl, durch die gekürzt wird}\en{number to divide by}}
+\arithDocRefine
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFractionReduce[shape=bar, statement]{6/10}\par
+\arithFractionReduce[shape=circle, by=2]{8/12}
+\end{tkzexample}
+
+\hhgymMacroSection{arithExtend}
+\begin{NewMacroBox}{arithExtend}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocFrac}\marg{\de{Zahl}\en{number}}}
+\de{Erweitern im Text.}
+\en{Extending in the text.}
+\begin{hhgymTable}
+\OptHead
+\arithDocEquation
+\TOline{steps}{false}{\de{Rechnung in Zähler und Nenner zeigen, zusammen mit \texttt{equation}}\en{show the calculation in numerator and denominator, together with \texttt{equation}}}
+\arithDocGap
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{arithReduce}
+\begin{NewMacroBox}{arithReduce}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocFrac}}
+\de{Kürzen im Text, ohne Angabe vollständig.}
+\en{Reducing in the text, completely by default.}
+\begin{hhgymTable}
+\OptHead
+\TOline{by}{\de{ggT}\en{gcd}}{\de{Zahl, durch die gekürzt wird}\en{number to divide by}}
+\arithDocEquation
+\TOline{steps}{false}{\de{Rechnung in Zähler und Nenner zeigen, zusammen mit \texttt{equation}}\en{show the calculation in numerator and denominator, together with \texttt{equation}}}
+\arithDocGap
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithExtend[equation, steps]{2/3}{4}, \quad
+\arithReduce[equation, steps]{18/24}, \quad
+\arithReduce[equation, by=2]{8/12}, \quad
+\arithReduce[equation, gap]{15/20}
+\end{tkzexample}
+
+\subsection{\de{Bruch, Dezimalzahl, Prozent}\en{Fraction, decimal, percentage}}
+\hhgymMacroSection{arithHundredField}
+\begin{NewMacroBox}{arithHundredField}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Hunderterfeld: Jedes Kästchen ist ein Hundertstel, also ein Prozent. Bruchteile eines Kästchens werden anteilig gefärbt, über
+100\,\% entstehen mehrere Felder.}
+\en{Hundred square: every cell is one hundredth, that is one percent. Fractions of a cell are coloured proportionally; above
+100\,\% there are several squares.}
+\begin{hhgymTable}
+\OptHead
+\TOline{size}{3}{\de{Seite des Feldes in cm}\en{side of the square in cm}}
+\TOline{direction}{rows}{\de{zeilenweise färben oder spaltenweise mit \texttt{columns}}\en{colour row by row, or with \texttt{columns} column by column}}
+\TOline{statement}{false}{\de{Hundertstelbruch, Dezimalzahl und Prozent darunter}\en{hundredths, decimal and percentage below}}
+\TOline{gap}{false}{\de{diese als Kästchen}\en{these as empty boxes}}
+\TOline{blank}{false}{\de{nichts färben; \texttt{solutions} färbt das Feld}\en{leave everything uncoloured; \texttt{solutions} colours the square}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithHundredField[statement]{0,35}\qquad
+\arithHundredField[direction=columns, statement]{1/8}
+\end{tkzexample}
+
+\hhgymMacroSection{arithFractionForms}
+\begin{NewMacroBox}{arithFractionForms}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumbers}}
+\de{Tabelle derselben Zahlen in mehreren Schreibweisen. Zahlen mit Dezimalkomma trennt man durch Semikolons.}
+\en{Table of the same numbers in several notations. Separate numbers with a decimal comma by semicolons.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{\de{drei Spalten}\en{three columns}}{\de{Spalten als Liste: \texttt{fraction}, \texttt{decimal}, \texttt{percent} (diese drei ohne Angabe), \texttt{hundredths}, \texttt{picture}}\en{columns as a list: \texttt{fraction}, \texttt{decimal}, \texttt{percent} (these three by default), \texttt{hundredths}, \texttt{picture}}}
+\TOline{blank}{false}{\de{in jeder Zeile nur eine Angabe; \texttt{solutions} ergänzt die übrigen}\en{only one entry per row; \texttt{solutions} adds the others}}
+\TOline{given}{random}{\de{welche Spalte dann ausgefüllt ist}\en{which column is then filled in}}
+\TOline{seed}{1}{\de{andere zufällige Auswahl}\en{another random choice}}
+\TOline{column width}{\de{automatisch}\en{automatic}}{\de{Spaltenbreite in cm}\en{width of the columns in cm}}
+\TOline{row height}{1}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFractionForms[columns={fraction,hundredths,decimal,percent,picture}]
+  {3/4; 0,2; 7/20; 1/3}\par
+\arithFractionForms[blank]{3/4; 0,2; 7/20}
+\end{tkzexample}
+
+\subsection{\de{Stile der Brüche}\en{Styles of the fractions}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{arith fraction part}{fill=arithcolor!50}{\de{gefärbte Teile}\en{coloured parts}}
+\hhgymStyle{area}{arith fraction part 2}{fill=orange!55}{\de{gefärbte Teile des zweiten Bruchs}\en{coloured parts of the second fraction}}
+\hhgymStyle{area}{arith fraction part solution}{fill=red!45}{\de{gefärbte Teile der Lösung}\en{coloured parts of the solution}}
+\hhgymStyle{none}{arith fraction empty}{fill=none}{\de{nicht markierte Teile der Tafel}\en{unmarked parts of the wall}}
+\hhgymStyle{line}{arith fraction outline}{draw=black, line width=0.9pt, line join=round}{\de{Rand der Figur}\en{border of the figure}}
+\hhgymStyle{line}{arith fraction line}{draw=black, line width=0.6pt, line join=round}{\de{Teilungslinien}\en{dividing lines}}
+\hhgymStyle{line}{arith fraction subline}{draw=black!65, line width=0.3pt}{\de{feine Teilung}\en{fine division}}
+\hhgymStyle{line}{arith fraction object}{draw=black, line width=0.5pt}{\de{Gegenstände einer Menge}\en{objects of a set}}
+\hhgymStyle{line}{arith fraction group}{draw=black!60, line width=0.5pt, densely dashed, rounded corners=3pt}{\de{Rahmen um gleiche Teile}\en{frames around equal parts}}
+\hhgymStyle{line}{arith fraction guide}{draw=red!80!black, line width=0.7pt, densely dashed}{\de{Hilfslinien}\en{guide lines}}
+\hhgymStyle{text}{arith fraction label}{inner sep=0.5pt, font=\textbackslash small}{\de{Beschriftung der Teile}\en{labels of the parts}}
+\hhgymStyle{text}{arith fraction text}{inner sep=1pt}{\de{Brüche an der Figur}\en{fractions next to the figure}}
+\hhgymStyle{text}{arith fraction relation}{inner sep=0pt, font=\textbackslash large}{\de{Zeichen zwischen zwei Figuren}\en{sign between two figures}}
+\hhgymStyle{text}{arith fraction note}{inner sep=1pt, font=\textbackslash small}{\de{Text am Pfeil}\en{text at the arrow}}
+\hhgymStyle{area}{arith wall 1}{fill=red!25}{\de{Zeile 1, 7, \dots{} der Tafel}\en{row 1, 7, \dots{} of the wall}}
+\hhgymStyle{area}{arith wall 2}{fill=orange!35}{\de{Zeile 2, 8, \dots}\en{row 2, 8, \dots}}
+\hhgymStyle{area}{arith wall 3}{fill=yellow!40}{\de{Zeile 3, 9, \dots}\en{row 3, 9, \dots}}
+\hhgymStyle{area}{arith wall 4}{fill=green!25}{\de{Zeile 4, 10, \dots}\en{row 4, 10, \dots}}
+\hhgymStyle{area}{arith wall 5}{fill=cyan!25}{\de{Zeile 5, 11, \dots}\en{row 5, 11, \dots}}
+\hhgymStyle{area}{arith wall 6}{fill=violet!25}{\de{Zeile 6, 12, \dots}\en{row 6, 12, \dots}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith fraction part/.style={fill=yellow!70!orange},
+  arith fraction outline/.append style={line width=1.5pt}}
+\arithFraction[shape=polygon]{5/8}\qquad
+\hhgymset{print=bw}\arithFractionCompare[size=4]{5/8}{3/4}
+\end{tkzexample}

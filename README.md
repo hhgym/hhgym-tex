@@ -10,7 +10,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 
 | Paket | Kurzbeschreibung | Doku |
 |---|---|---|
-| [hhgym-arithmetic](hhgym-arithmetic/) | Zahlen und Rechnen im Bild: vom Zahlenstrahl bis zur Stellenwerttafel. | [de](hhgym-arithmetic/hhgym-arithmetic-doc-de.pdf), [en](hhgym-arithmetic/hhgym-arithmetic-doc-en.pdf) |
+| [hhgym-arithmetic](hhgym-arithmetic/) | Das Paket für die Arithmetik: Zahlen und Rechnen im Bild. | [de](hhgym-arithmetic/hhgym-arithmetic-doc-de.pdf), [en](hhgym-arithmetic/hhgym-arithmetic-doc-en.pdf) |
 | [hhgym-astro](hhgym-astro/) | Himmel, Sterne und Strahlung in Diagrammen, die aus physikalischen Größen und echten Daten gerechnet werden. | [de](hhgym-astro/hhgym-astro-doc-de.pdf), [en](hhgym-astro/hhgym-astro-doc-en.pdf) |
 | [hhgym-conics](hhgym-conics/) | Kegelschnitte in der Ebene und Quadriken im Raum, mit allem, was in der Schule und im Studium dazugehört. | [de](hhgym-conics/hhgym-conics-doc-de.pdf), [en](hhgym-conics/hhgym-conics-doc-en.pdf) |
 | [hhgym-curves](hhgym-curves/) | Kurven einmal beschreiben und dann zeichnen, untersuchen und weiterverwenden. | [de](hhgym-curves/hhgym-curves-doc-de.pdf), [en](hhgym-curves/hhgym-curves-doc-en.pdf) |

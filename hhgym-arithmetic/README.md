@@ -1,11 +1,11 @@
 # hhgym-arithmetic
 
-**Zahlen und Rechnen im Bild: vom Zahlenstrahl bis zur Stellenwerttafel.**
+**Das Paket für die Arithmetik: Zahlen und Rechnen im Bild.**
 
-In den Klassen 5 bis 7 geht es um Zahlen: wo sie auf dem Zahlenstrahl liegen,
-was jede Ziffer wert ist, wie man rundet und vergleicht. hhgym-arithmetic
-zeichnet die Bilder dazu. Man gibt die Zahl an, das Paket erledigt Teilung,
-Beschriftung und Rechnung.
+hhgym-arithmetic ist ein Paket für die Arithmetik. Es zeichnet, wo Zahlen auf
+dem Zahlenstrahl liegen und was jede Ziffer wert ist, setzt Rechnungen Schritt
+für Schritt und stellt Brüche dar. Man gibt die Zahl oder die Aufgabe an, das
+Paket erledigt Teilung, Beschriftung und Rechnung.
 
 Gerechnet wird genau: 0,1 ist ein Zehntel und kein gerundeter Wert, Brüche
 bleiben Brüche, und Perioden bekommen ihren Strich. Jedes Bild gibt es
@@ -43,15 +43,16 @@ für den Schwarzweißdruck.
 
 ## Bibliotheken
 
-`\usepackage[written,bases,binomial]{hhgym-arithmetic}` lädt sie.
+`\usepackage[written,fractions,bases,binomial]{hhgym-arithmetic}` lädt sie.
 
 | Bibliothek | Inhalt |
 |---|---|
 | `written` | schriftliches Rechnen, halbschriftliche Verfahren, Malkreuz, Überschlag: `\arithAdd`, `\arithSubtract`, `\arithMultiply`, `\arithDivide`, `\arithPartial`, `\arithCross`, `\arithEstimate` |
+| `fractions` | Brüche darstellen, vergleichen, erweitern und kürzen, Hunderterfeld: `\arithFraction`, `\arithFractionWall`, `\arithFractionCompare`, `\arithFractionExtend`, `\arithFractionReduce`, `\arithExtend`, `\arithReduce`, `\arithHundredField`, `\arithFractionForms` |
 | `bases` | Zahlensysteme zu beliebiger Basis: `\arithBase`, `\arithBaseExpanded`, `\arithBaseDivision`, `\arithBasePlaces`, `\arithBaseGroups`, `\arithBaseTable`, `\arithBaseOperations` |
 | `binomial` | binomische Formeln, höhere Potenzen, mehrere Summanden, Pascalsches Dreieck: `\arithExpand`, `\arithAreaModel`, `\arithBinomialFormula`, `\arithCube`, `\arithPowerArea`, `\arithPascal`, `\arithPascalPyramid` |
 
-Bibliotheken für Brüche, Prozente, Größen und Gleichungen
+Bibliotheken für das Rechnen mit Brüchen, Prozente, Größen und Gleichungen
 sind geplant.
 
 ## Benötigt

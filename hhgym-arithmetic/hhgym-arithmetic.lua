@@ -87,10 +87,10 @@ require("hhgym-arithmetic-places")(T)
 local parts = { arithExpand = "binomial", arithAreaModel = "binomial", arithBinomialFormula = "binomial", arithPowerArea = "binomial",
   arithCube = "binomial", arithPascal = "binomial", arithPascalPyramid = "binomial",
   arithAdd = "written", arithSubtract = "written", arithMultiply = "written", arithDivide = "written", arithPartial = "written",
-  arithCross = "written", arithEstimate = "written" }
+  arithCross = "written", arithEstimate = "written", arithHundredField = "fractions", arithExtend = "fractions", arithReduce = "fractions" }
 local loaded = {}
 local function need(cmd)
-  local p = parts[cmd] or cmd:find("^arithBase") and "bases"
+  local p = parts[cmd] or cmd:find("^arithBase") and "bases" or cmd:find("^arithFraction") and "fractions"
   if p and not loaded[p] then loaded[p] = true; require("hhgym-arithmetic-" .. p)(T) end
 end
 
