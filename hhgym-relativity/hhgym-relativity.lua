@@ -326,12 +326,20 @@ end
 local function textat(o, style, p, angle, text)
   o:node(join(style, "anchor=" .. K.fmt((tonumber(angle) + 180) % 360, 2)), p, text)
 end
+-- label position: Seite, steht sie fest? auto:<Seite> ist nur ein Vorschlag
+local function position(m, default)
+  local s = str(m["label position"])
+  if not s then return default, false end
+  local a = s:match("^auto:?(.*)$")
+  if a then return a ~= "" and trim(a) or default, false end
+  return s, true
+end
 -- Beschriftung am Ende eines Linienzugs
 local function endlabel(o, m, q, text, style)
   if not text or text == "" or not q then return end
   local a, b = q[#q - 1], q[#q]
-  local pos = str(m["label position"])
-  if pos then o:node(join(style, pos), b, text) else textat(o, style, b, dir(a, b), text) end
+  local pos, fixed = position(m)
+  if pos then o:node(join(style, pos), b, text, fixed) else textat(o, style, b, dir(a, b), text) end
 end
 local function number(x) return "$\\relnum{" .. K.fmt(x, 6) .. "}$" end
 -- Beschriftung eines Ereignisses: label={} laesst sie weg
@@ -346,7 +354,9 @@ local function drawevent(W, o, m, name, e, rest, style)
   if not inside(W, p) then return end
   if K.bool(m.dot, true) then o:node(join("rel event", style, rest), p, "") end
   local l = eventlabel(m, name)
-  if l ~= "" then o:node(join("rel label", style, rest, str(m["label position"], "right")), p, l) end
+  if l ~= "" then
+    local pos, fixed = position(m, "right")
+    o:node(join("rel label", style, rest, pos), p, l, fixed) end
 end
 T.clip, T.runs, T.trace, T.halfplane, T.rect, T.centroid = clip, runs, trace, halfplane, rect, centroid
 T.inside, T.sides, T.textat, T.endlabel, T.number, T.drawevent = inside, sides, textat, endlabel, number, drawevent
@@ -820,23 +830,47 @@ local function loadlibs(libs)
 end
 -- Funktion T[name] einer Bibliothek aufrufen (laedt sie vorher)
 function T.call(libs, name, ...) loadlibs(libs) return T[name](...) end
-local function build(defs, scene, flags)
+local function build(defs, scene, flags, each)
   local W = newscene(scene, flags)
   for _, d in ipairs(defs or {}) do
     local c = cmd[d[1]]
-    if c then c.build(W, split(d[2], c.opts), d[3] or {}) end
+    if c then
+      local m, rest = split(d[2], c.opts)
+      local e = c.build(W, m, d[3] or {})
+      if each then each(W, c, e, m, rest) end
+    end
   end
   return W
 end
 T.build = build
 
+-- Beschriftungen, die ausweichen duerfen, und Linien, die kaum stoeren
+local Labels = require("hhgym-base-labels")
+local free = { ["rel label"] = { size = 9, sep = 3 }, ["rel value"] = { size = 9, sep = 4 },
+  ["rel age"] = { size = 7, sep = 3 }, ["rel mark label"] = { size = 7, sep = 3 },
+  ["rel tick label"] = { size = 7, sep = 3.5, drop = true } }
+local soft = { { "rel grid", 0.03 }, { "rel paper", 0 }, { "rel greeting", 0.25 }, { "rel tick", 0 }, { "rel jump", 0 } }
+local function recorder(o, W) Labels.record(o, { unit = W.unit, styles = free, soft = soft, box = W.box }) end
 function T.run(q)
   loadlibs(q.libs)
   local o = D.output("rl")
   local c = cmd[q.cmd]
   local W = build(q.defs, q.scene, q)
   local m, rest = split(q.opts, c.opts)
+  local free = str(W.m.axes) ~= "none" and K.bool(W.m["arrange labels"], true)
+  if free then recorder(o, W) end
   c.draw(W, c.build(W, m, q.args or {}), m, rest, o)
+  if free and o:movable() then               -- was die frueheren Befehle gezeichnet haben
+    local before = {}
+    build(q.defs, q.scene, q, function(V, d, e, dm, drest)
+      local p = D.output("rl")
+      recorder(p, V)
+      d.draw(V, e, dm, drest, p)
+      Labels.arrange(p, before)
+      before[#before + 1] = p
+    end)
+    Labels.arrange(o, before)
+  end
   o:write(q, K.bool(m.solution, false))
 end
 

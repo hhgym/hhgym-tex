@@ -243,7 +243,7 @@ local function strip(W, o, r, style, name)
     local thin = r.x2 == r.x1                -- einzelne Linie: Name am unteren Ende
     local y = thin and B[2] or B[4]
     local c = (a[1] + b[1]) / 2 + u * (y - (a[2] + b[2]) / 2)
-    o:node(join("rel label", style, thin and "below" or "above"), { max(B[1], min(B[3], c)), y + (thin and 0 or 0.32 / W.unit) }, name) end
+    o:node(join("rel label", style, thin and "below" or "above"), { max(B[1], min(B[3], c)), y + (thin and 0 or 0.32 / W.unit) }, name, true) end
 end
 function cmd.passage.draw(W, z, m, rest, o)
   local v = moving(W, "relPassage")
