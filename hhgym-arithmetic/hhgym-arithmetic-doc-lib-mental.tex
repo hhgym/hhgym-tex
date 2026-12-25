@@ -1,0 +1,194 @@
+% hhgym-arithmetic, Bibliothek / library mental
+\hhgymLibrarySection{mental}{\de{Rechenfiguren}\en{Number puzzles and calculation diagrams}}\label{sec:mental}
+\de{Rechenstrich, Rechenbaum, Zahlenmauer, Rechendreieck, Zauberquadrat und Einmaleinstafel. Bei Zahlenmauer, Rechendreieck und
+Zauberquadrat achtet \texttt{gaps} darauf, dass sich die leeren Felder eindeutig ausfüllen lassen: \texttt{gaps=3} lässt drei
+Felder frei, \texttt{gaps} ohne Wert so viele wie möglich. \texttt{seed} würfelt eine andere Auswahl.}
+\en{Empty number line, calculation tree, number wall, number triangle, magic square and times table. For number walls, number
+triangles and magic squares, \texttt{gaps} makes sure that there is exactly one way to fill the empty fields: \texttt{gaps=3} leaves
+three fields empty, \texttt{gaps} without a value as many as possible. \texttt{seed} picks another selection.}
+\newcommand\arithDocPuzzle{%
+\TOline{gaps}{---}{\de{eindeutig lösbare Lücken: Anzahl, Liste der Nummern in Klammern oder ohne Wert so viele wie möglich}\en{gaps with a unique solution: their number, a list of positions in braces, or without a value as many as possible}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}}
+\newcommand\arithDocOperation{\TOline{operation}{+}{\de{mit \texttt{*} wird multipliziert}\en{with \texttt{*} the numbers are multiplied}}}
+
+\subsection{\de{Rechenstrich}\en{Empty number line}}
+\hhgymMacroSection{arithJumpLine}
+\begin{NewMacroBox}{arithJumpLine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aufgabe}\en{task}}}
+\de{Addition oder Subtraktion in Sprüngen. Die Sprünge sind nicht maßstäblich, größere sind nur etwas breiter.}
+\en{Addition or subtraction in jumps. The jumps are not to scale, larger ones are just a little wider.}
+\begin{hhgymTable}
+\OptHead
+\TOline{jumps}{\de{automatisch}\en{automatic}}{\de{eigene Sprünge, zum Beispiel \texttt{\{3,235\}}; sonst einer je Stelle}\en{your own jumps, e.\,g. \texttt{\{3,235\}}; otherwise one for each place}}
+\TOline{method}{jumps}{\de{\texttt{complement} ergänzt bei einer Subtraktion von der kleineren zur größeren Zahl}\en{\texttt{complement} solves a subtraction by adding up from the smaller to the larger number}}
+\TOline{blank}{false}{\de{Sprünge und Zahlen als Kästchen; \texttt{solutions} füllt sie}\en{jumps and numbers as empty boxes; \texttt{solutions} fills them}}
+\TOline{gap}{false}{\de{nur das Ergebnis als Kästchen}\en{only the result as an empty box}}
+\TOline{statement}{false}{\de{Aufgabe und Ergebnis darunter schreiben}\en{write the task and the result below}}
+\TOline{width}{\de{automatisch}\en{automatic}}{\de{Länge in cm}\en{length in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithJumpLine[statement]{347+238}\par
+\arithJumpLine[jumps={3,35,200}, gap]{347+238}\par
+\arithJumpLine[method=complement, statement]{503-67}
+\end{tkzexample}
+
+\subsection{\de{Terme und Vorrangregeln}\en{Terms and order of operations}}
+\de{Beide Befehle lesen denselben Term mit \texttt{+}, \texttt{-}, \texttt{*}, \texttt{:} (oder \texttt{/}), Klammern und Hochzahlen
+wie \texttt{3\textasciicircum 2}.}
+\en{Both commands read the same term with \texttt{+}, \texttt{-}, \texttt{*}, \texttt{/} (or \texttt{:}), brackets and exponents such as
+\texttt{3\textasciicircum 2}.}
+\hhgymMacroSection{arithTermTree}
+\begin{NewMacroBox}{arithTermTree}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{term}}}
+\de{Rechenbaum: oben die Zahlen des Terms, darunter jede Rechnung mit ihrem Ergebnis.}
+\en{Calculation tree: the numbers of the term at the top, below them every calculation with its result.}
+\begin{hhgymTable}
+\OptHead
+\arithDocUnitBlank
+\TOline{gap}{false}{\de{nur das Endergebnis leer}\en{only the final result empty}}
+\TOline{statement}{false}{\de{den Term und das Ergebnis darunter schreiben}\en{write the term and the result below}}
+\TOline{distance}{0.5}{\de{Abstand der oberen Zahlen in cm}\en{distance of the numbers at the top in cm}}
+\TOline{height}{1.5}{\de{Höhe einer Ebene in cm}\en{height of a level in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithTermTree[statement]{(3+4)*5-6:2}\quad
+\arithTermTree[blank, statement]{48:(2+4)+3*(9-2)}
+\end{tkzexample}
+
+\hhgymMacroSection{arithTermCalculate}
+\begin{NewMacroBox}{arithTermCalculate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{term}}}
+\de{Rechnet den Term im Text Schritt für Schritt aus.}
+\en{Evaluates the term step by step in the text.}
+\begin{hhgymTable}
+\OptHead
+\TOline{layout}{line}{\de{eine Zeile oder mit \texttt{lines} untereinander}\en{one line, or with \texttt{lines} one step per line}}
+\TOline{mark}{false}{\de{unterstreichen, was als Nächstes dran ist}\en{underline what is calculated next}}
+\TOline{steps}{true}{\de{Zwischenschritte zeigen}\en{show the intermediate steps}}
+\TOline{gap}{false}{\de{Ergebnis als Kästchen; \texttt{solutions} füllt es}\en{result as an empty box; \texttt{solutions} fills it}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithTermCalculate{(3+4)*5-6:2}\par\medskip
+\arithTermCalculate[layout=lines, mark]{48:(2+4)+3*(9-2)}\qquad
+\arithTermCalculate[layout=lines, gap]{2-5*(1-3)*4}
+\end{tkzexample}
+
+\subsection{\de{Zahlenmauer und Rechendreieck}\en{Number wall and number triangle}}
+\hhgymMacroSection{arithNumberWall}
+\begin{NewMacroBox}{arithNumberWall}{\oarg{\de{Optionen}\en{options}}\marg{\de{unterste Reihe}\en{bottom row}}}
+\de{Jeder Stein ist die Summe der beiden Steine darunter. Die Steine sind von links unten an reihenweise nummeriert.}
+\en{Every brick is the sum of the two bricks below it. The bricks are numbered row by row, starting at the bottom left.}
+\begin{hhgymTable}
+\OptHead
+\arithDocOperation
+\TOline{blank}{false}{\de{nur die unterste Reihe zeigen; \texttt{solutions} füllt den Rest}\en{show only the bottom row; \texttt{solutions} fills in the rest}}
+\arithDocPuzzle
+\TOline{width}{\de{automatisch}\en{automatic}}{\de{Breite eines Steins in cm, mindestens 1,1}\en{width of a brick in cm, at least 1.1}}
+\TOline{height}{0.65}{\de{Höhe eines Steins in cm}\en{height of a brick in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithNumberWall{3;5;2;4}\quad
+\arithNumberWall[gaps, seed=3]{3;5;2;4}\par\medskip
+\arithNumberWall[operation=*, blank]{1;2;3}\quad
+\arithNumberWall{1/2;1/4;1/4}
+\end{tkzexample}
+
+\hhgymMacroSection{arithNumberTriangle}
+\begin{NewMacroBox}{arithNumberTriangle}{\oarg{\de{Optionen}\en{options}}\marg{\de{drei innere Zahlen}\en{three inner numbers}}}
+\de{Außen steht jeweils die Summe der beiden Zahlen, die an dieser Seite liegen. Die inneren Zahlen beginnen oben und laufen gegen
+den Uhrzeigersinn; sie haben die Nummern 1 bis 3, die äußeren 4 bis 6.}
+\en{Each number outside is the sum of the two numbers at that side. The inner numbers start at the top and run anticlockwise; they
+have the positions 1 to 3, the outer ones 4 to 6.}
+\begin{hhgymTable}
+\OptHead
+\arithDocOperation
+\TOline{blank}{false}{\de{äußere Zahlen leer lassen; \texttt{solutions} trägt sie ein}\en{leave the outer numbers empty; \texttt{solutions} fills them in}}
+\arithDocPuzzle
+\TOline{size}{3.4}{\de{Seitenlänge in cm}\en{length of a side in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithNumberTriangle{4;7;5}\quad
+\arithNumberTriangle[gaps={1,2,3}]{4;7;5}
+\end{tkzexample}
+
+\subsection{\de{Zauberquadrat}\en{Magic square}}
+\hhgymMacroSection{arithMagicSquare}
+\begin{NewMacroBox}{arithMagicSquare}{\oarg{\de{Optionen}\en{options}}\marg{\de{Seitenlänge oder Quadrat}\en{side length or square}}}
+\de{Zu einer Seitenlänge von 3 bis 12 baut das Paket ein Zauberquadrat. Ein eigenes gibt man zeilenweise an, die Zahlen durch
+Leerzeichen und die Zeilen durch Strichpunkte getrennt. Stimmen die Summen nicht, erscheint eine Warnung.}
+\en{For a side length from 3 to 12 the package builds a magic square. Your own square is given row by row, with spaces between the
+numbers and semicolons between the rows. If the sums do not match, there is a warning.}
+\begin{hhgymTable}
+\OptHead
+\TOline{start}{1}{\de{kleinste Zahl}\en{smallest number}}
+\TOline{increment}{1}{\de{Abstand aufeinanderfolgender Zahlen}\en{distance of consecutive numbers}}
+\TOline{variant}{1}{\de{gedreht oder gespiegelt: 1 bis 8}\en{rotated or reflected: 1 to 8}}
+\TOline{sums}{false}{\de{Summen an den Rand schreiben}\en{write the sums at the border}}
+\TOline{statement}{false}{\de{die Summe einmal darunter schreiben}\en{write the sum once below}}
+\TOline{blank}{false}{\de{alle Felder leer; \texttt{solutions} trägt sie ein}\en{all fields empty; \texttt{solutions} fills them in}}
+\arithDocPuzzle
+\TOline{cell}{\de{automatisch}\en{automatic}}{\de{Feldgröße in cm, mindestens 0,8}\en{size of the cells in cm, at least 0.8}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithMagicSquare[sums]{3}\quad
+\arithMagicSquare[gaps, statement]{4}\par\medskip
+\arithMagicSquare[gaps=4, start=2, increment=3, variant=4]{3}\quad
+\arithMagicSquare[statement]{16 3 2 13; 5 10 11 8; 9 6 7 12; 4 15 14 1}
+\end{tkzexample}
+
+\subsection{\de{Einmaleinstafel}\en{Times table}}
+\hhgymMacroSection{arithTimesTable}
+\begin{NewMacroBox}{arithTimesTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen links}\en{numbers on the left}}}
+\de{Die Zahlen gibt man als \texttt{10} (von 1 bis 10), als Bereich \texttt{5..9} oder als Liste \texttt{2;5;10} an.}
+\en{The numbers are given as \texttt{10} (from 1 to 10), as a range \texttt{5..9} or as a list \texttt{2;5;10}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{\de{wie links}\en{as on the left}}{\de{Zahlen oben, in derselben Schreibweise}\en{numbers at the top, written in the same way}}
+\TOline{operation}{*}{\de{oder \texttt{+}, \texttt{-}}\en{or \texttt{+}, \texttt{-}}}
+\TOline{mark}{---}{\de{Weg zu einer Aufgabe färben: \texttt{\{7*8\}}}\en{colour the way to a task: \texttt{\{7*8\}}}}
+\TOline{highlight}{---}{\de{Felder mit diesen Ergebnissen färben: \texttt{\{12;24\}}, oder \texttt{squares} für die Quadratzahlen}\en{colour the cells with these results: \texttt{\{12;24\}}, or \texttt{squares} for the square numbers}}
+\arithDocUnitBlank
+\TOline{cell}{\de{automatisch}\en{automatic}}{\de{Feldbreite in cm, mindestens 0,7}\en{width of the cells in cm, at least 0.7}}
+\TOline{row height}{0.6}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithTimesTable[mark={7*8}]{10}\par\medskip
+\arithTimesTable[highlight=squares, gaps=12]{1..5}\quad
+\arithTimesTable[highlight={12;24}, columns={3..6}]{2;4;8}
+\end{tkzexample}
+
+\subsection{\de{Stile zu den Rechenfiguren}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{arith jump arrow}{draw=orange!85!black, line width=0.8pt, -\{Stealth[length=5pt]\}}{\de{Sprünge}\en{jumps}}
+\hhgymStyle{text}{arith jump label}{inner sep=1.5pt, font=\textbackslash small, text=orange!70!black}{\de{Text an den Sprüngen}\en{text at the jumps}}
+\hhgymStyle{text}{arith jump number}{inner sep=1pt}{\de{Zahlen am Rechenstrich}\en{numbers on the line}}
+\hhgymStyle{line}{arith term line}{draw=black!70, line width=0.6pt, rounded corners=2pt}{\de{Linien im Rechenbaum}\en{lines of the tree}}
+\hhgymStyle{area}{arith term number}{fill=arithcolor!15, draw=arithcolor, line width=0.7pt, rounded corners=2pt}{\de{Zahlen des Terms}\en{numbers of the term}}
+\hhgymStyle{area}{arith term box}{fill=white, draw=black!80, line width=0.6pt}{\de{Zwischenergebnisse}\en{intermediate results}}
+\hhgymStyle{area}{arith term result}{fill=white, draw=black, line width=1.2pt}{\de{Endergebnis}\en{final result}}
+\hhgymStyle{area}{arith term sign}{circle, fill=orange!25, draw=orange!85!black, line width=0.6pt, inner sep=0pt, minimum size=0.44cm}{\de{Rechenzeichen}\en{operation signs}}
+\hhgymStyle{text}{arith term text}{inner sep=1pt}{\de{Text unter dem Bild}\en{text below the picture}}
+\hhgymStyle{area}{arith wall brick}{fill=arithcolor!10, draw=black, line width=0.8pt}{\de{Steine}\en{bricks}}
+\hhgymStyle{area}{arith triangle}{fill=arithcolor!10, draw=black, line width=1pt, line join=round}{\de{Rechendreieck}\en{number triangle}}
+\hhgymStyle{line}{arith triangle line}{draw=black!70, line width=0.6pt}{\de{Linien im Dreieck}\en{lines in the triangle}}
+\hhgymStyle{area}{arith triangle box}{fill=white, draw=black, line width=0.7pt}{\de{äußere Felder}\en{outer fields}}
+\hhgymStyle{text}{arith magic sum}{inner sep=1pt, font=\textbackslash small, text=orange!70!black}{\de{Summen am Rand}\en{sums at the border}}
+\hhgymStyle{area}{arith times highlight}{fill=orange!40}{\de{hervorgehobene Ergebnisse}\en{highlighted results}}
+\hhgymStyle{area}{arith times way}{fill=arithcolor!12}{\de{Weg zu einer Aufgabe}\en{way to a task}}
+\hhgymStyle{area}{arith times cell}{fill=arithcolor!45}{\de{Ergebnis dieser Aufgabe}\en{result of this task}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith wall brick/.append style={fill=orange!25},
+  arith term sign/.append style={fill=green!20}}
+\arithNumberWall{2;6;1}\quad \arithTermTree{2+6*3}
+\end{tkzexample}

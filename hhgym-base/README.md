@@ -57,7 +57,8 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-regions.lua` | Bereiche zwischen geschlossenen Kurven (Ellipsen, Vielecke, abgerundete Rechtecke, glatte Kurven, Bézierpfade): Zerlegung in Bögen, Rand beliebiger Verknüpfungen ohne Clipping, Flächeninhalt, zusammenhängende Stücke, freieste Stelle für Beschriftungen, Verteilung mehrerer Punkte; Kurven aus mehreren Zügen und mit Selbstschnitten; genutzt von hhgym-sets |
 | `hhgym-base-euler.lua` | Flächentreue Euler-Diagramme: Kreise oder Ellipsen zu gegebenen Anzahlen oder nur zur gewünschten Lage, erreichte Flächen und Abweichung; genutzt von hhgym-sets |
 | `hhgym-base-inequalities.lua` | Punktmengen der Ebene aus Gleichungen und Ungleichungen: lesen, in Flächen, Bögen und Ecken zerlegen, entscheiden, welche Ränder und Ecken dazugehören; genutzt von hhgym-sets |
-| `hhgym-base-divisors.lua` | Primfaktoren, Teiler, ggT und kgV, Faktoren auf Venn-Bereiche verteilen; genutzt von hhgym-sets |
+| `hhgym-base-divisors.lua` | Primfaktoren, Teiler, ggT und kgV, Faktoren auf Venn-Bereiche verteilen; genutzt von hhgym-sets und hhgym-arithmetic |
+| `hhgym-base-euclidean.lua` | euklidischer Algorithmus: Divisionskette, Vielfachsumme, Rechteck mit Quadraten auslegen, beides auch zeichnen; genutzt von hhgym-arithmetic |
 | `hhgym-base-infinite.lua` | Unendliche Mengen: Wege durch das Gitter, n-tes Element und Platz in ℤ, ℕ×ℕ, ℚ oder den Werten eines Terms, Hilberts Hotel, Ziffern für das Diagonalverfahren; genutzt von hhgym-sets |
 | `hhgym-base-upset.lua` | Schnittgrößen vieler Mengen aus Anzahlen, Elementen oder CSV-Umfragen, sortieren und filtern; genutzt von hhgym-sets |
 | `hhgym-base-numbersets.lua` | Zahlen (auch in LaTeX) den Bereichen ℕ, ℤ, ℚ, ℝ, ℂ, ℍ zuordnen; genutzt von hhgym-sets |

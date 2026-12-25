@@ -403,7 +403,7 @@ T.cmd.arithPartial = function(_, mm, C, a)
   end
   local h = R.num(mm["row height"], 0.55)
   local blank = K.bool(mm.blank, false)
-  local G = mm.gaps and T.pickgaps(mm.gaps, mm.seed, #Z) or {}
+  local G = mm.gaps and T.gapset(mm.gaps, mm.seed, #Z) or {}
   local wl = T.width(lhs(op, L, C)) + 0.4
   local wr = T.width(qtex(res, C))
   for _, l in ipairs(Z) do
@@ -482,7 +482,7 @@ T.cmd.arithCross = function(_, mm, C, a)
   cell(0, 0, dot(C.lang))
   for i, x in ipairs(A) do cell(i, 0, qtex(x, C)) end
   local blank = K.bool(mm.blank, false)
-  local G = mm.gaps and T.pickgaps(mm.gaps, mm.seed, #A * #B) or {}
+  local G = mm.gaps and T.gapset(mm.gaps, mm.seed, #A * #B) or {}
   local n = 0
   for j, y in ipairs(B) do
     o:stage(1)

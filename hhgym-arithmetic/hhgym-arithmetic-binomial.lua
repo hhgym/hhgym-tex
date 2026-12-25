@@ -203,7 +203,7 @@ T.cmd.arithAreaModel = function(q, mm, C, a)
   if num then kind = function(p) return 1 end end
   local n = #A * #B
   local blank = K.bool(mm.blank, false)
-  local G = mm.gaps and T.pickgaps(mm.gaps, mm.seed, n) or {}
+  local G = mm.gaps and T.gapset(mm.gaps, mm.seed, n) or {}
   if num then      -- jedes Teilprodukt eigene Farbe
     local i = 0
     kind = function() i = i + 1 return i end
@@ -627,7 +627,7 @@ T.cmd.arithPascal = function(q, mm, C, a)
   local marks = {}
   for _, e in ipairs(G.pairs(mm.mark, warn)) do marks[e[1] .. ":" .. e[2]] = "arithcolor" end
   local blank = K.bool(mm.blank, false)
-  local S = mm.gaps and T.pickgaps(mm.gaps, mm.seed, (n + 1) * (n + 2) // 2) or {}
+  local S = mm.gaps and T.gapset(mm.gaps, mm.seed, (n + 1) * (n + 2) // 2) or {}
   local L = terms(type(mm.names) == "string" and mm.names or "a,b")
   local text
   if K.bool(mm.expansion, false) then
@@ -667,7 +667,7 @@ T.cmd.arithPascalPyramid = function(q, mm, C, a)
   local per = max(1, floor(R.num(mm.columns, 4)))
   local cells = 0
   for _, n in ipairs(list) do cells = cells + (n + 1) * (n + 2) // 2 end
-  local S = mm.gaps and T.pickgaps(mm.gaps, mm.seed, cells) or {}
+  local S = mm.gaps and T.gapset(mm.gaps, mm.seed, cells) or {}
   local mg = show == "terms" and 0.8 or 0.5         -- Rand neben den Zahlen
   local depth = show == "both" and 0.55 or 0.36
   local x0, y0, low, c = 0, 0, 0, 0

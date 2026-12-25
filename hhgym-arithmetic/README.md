@@ -43,18 +43,20 @@ für den Schwarzweißdruck.
 
 ## Bibliotheken
 
-`\usepackage[written,fractions,proportion,units,bases,binomial]{hhgym-arithmetic}` lädt sie.
+`\usepackage[written,fractions,proportion,units,mental,factors,bases,binomial]{hhgym-arithmetic}` lädt sie.
 
 | Bibliothek | Inhalt |
 |---|---|
 | `written` | schriftliches Rechnen, halbschriftliche Verfahren, Malkreuz, Überschlag: `\arithAdd`, `\arithSubtract`, `\arithMultiply`, `\arithDivide`, `\arithPartial`, `\arithCross`, `\arithEstimate` |
 | `fractions` | Brüche darstellen, vergleichen, erweitern, kürzen, mit Brüchen rechnen, Hunderterfeld: `\arithFraction`, `\arithFractionWall`, `\arithFractionCompare`, `\arithFractionExtend`, `\arithFractionReduce`, `\arithExtend`, `\arithReduce`, `\arithHundredField`, `\arithFractionForms`, `\arithFractionCalculate`, `\arithFractionAdd`, `\arithFractionSubtract`, `\arithFractionMultiply`, `\arithFractionDivide` |
 | `proportion` | Dreisatz, Prozentrechnung, Zuordnungen: `\arithRuleOfThree`, `\arithDoubleLine`, `\arithPercentBar`, `\arithPercentCalculate`, `\arithPercentChange`, `\arithRelationTable`, `\arithRelationArrows`, `\arithRelationGraph` |
-| `units` | Einheiten umrechnen, Uhr, Messgeräte, Maßstab: `\arithConvert`, `\arithUnitStairs`, `\arithUnitTable`, `\arithUnitArrows`, `\arithClock`, `\arithTimeSpan`, `\arithRuler`, `\arithWeighing`, `\arithMeasuringCup`, `\arithScaleConvert`, `\arithScaleBar`, `\arithScaleFigure` |
+| `units` | Einheiten umrechnen, Uhr, Messgeräte, Maßstab: `\arithConvert`, `\arithUnitStairs`, `\arithUnitTable`, `\arithUnitArrows`, `\arithClock`, `\arithDigitalClock`, `\arithTimeSpan`, `\arithRuler`, `\arithWeighing`, `\arithMeasuringCup`, `\arithScaleConvert`, `\arithScaleBar`, `\arithScaleFigure` |
+| `mental` | Rechenfiguren: `\arithJumpLine`, `\arithTermTree`, `\arithTermCalculate`, `\arithNumberWall`, `\arithNumberTriangle`, `\arithMagicSquare`, `\arithTimesTable` |
+| `factors` | Teiler, Primfaktoren, ggT und kgV, euklidischer Algorithmus: `\arithFactorize`, `\arithGcd`, `\arithLcm`, `\arithFactorTree`, `\arithDivisorPairs`, `\arithDivisibility`, `\arithNumberChart`, `\arithEuclid`, `\arithEuclidSquares` |
 | `bases` | Zahlensysteme zu beliebiger Basis: `\arithBase`, `\arithBaseExpanded`, `\arithBaseDivision`, `\arithBasePlaces`, `\arithBaseGroups`, `\arithBaseTable`, `\arithBaseOperations` |
 | `binomial` | binomische Formeln, höhere Potenzen, mehrere Summanden, Pascalsches Dreieck: `\arithExpand`, `\arithAreaModel`, `\arithBinomialFormula`, `\arithCube`, `\arithPowerArea`, `\arithPascal`, `\arithPascalPyramid` |
 
-Bibliotheken für Rechenfiguren, Teiler und Gleichungen sind geplant.
+Bibliotheken für negative Zahlen und Gleichungen sind geplant.
 
 ## Benötigt
 

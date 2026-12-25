@@ -78,6 +78,16 @@ function T.pickgaps(v, seed, n)
   end
   return S
 end
+-- wie pickgaps, dazu eine Liste von Nummern: gaps={2,5}
+function T.gapset(v, seed, n)
+  if type(v) ~= "string" or not v:find("[,;]") then return T.pickgaps(v, seed, n) end
+  local S = {}
+  for x in K.stripbraces(v):gmatch("[^,;]+") do
+    local i = math.tointeger(tonumber(trim(x)))
+    if i and i >= 1 and i <= n then S[i] = true else warn("gaps: '" .. trim(x) .. "' liegt nicht zwischen 1 und " .. n) end
+  end
+  return S
+end
 -- runde Teilung: Schritt 1, 2, 5 mal Zehnerpotenz fuer etwa n Teile
 function T.pow10(k) return k >= 0 and Q.new(math.tointeger(10 ^ k)) or Q.new(1, math.tointeger(10 ^ -k)) end
 function T.nice(top, n)
@@ -100,7 +110,11 @@ local parts = { arithExpand = "binomial", arithAreaModel = "binomial", arithBino
   arithAdd = "written", arithSubtract = "written", arithMultiply = "written", arithDivide = "written", arithPartial = "written",
   arithCross = "written", arithEstimate = "written", arithHundredField = "fractions", arithExtend = "fractions", arithReduce = "fractions",
   arithRuleOfThree = "proportion", arithDoubleLine = "proportion", arithConvert = "units",
-  arithClock = "units", arithTimeSpan = "units", arithRuler = "units", arithWeighing = "units", arithMeasuringCup = "units" }
+  arithClock = "units", arithTimeSpan = "units", arithRuler = "units", arithWeighing = "units", arithMeasuringCup = "units",
+  arithDigitalClock = "units", arithJumpLine = "mental", arithTermTree = "mental", arithTermCalculate = "mental", arithNumberWall = "mental",
+  arithNumberTriangle = "mental", arithMagicSquare = "mental", arithTimesTable = "mental", arithFactorize = "factors", arithGcd = "factors",
+  arithLcm = "factors", arithFactorTree = "factors", arithDivisorPairs = "factors", arithNumberChart = "factors",
+  arithDivisibility = "factors", arithEuclid = "factors", arithEuclidSquares = "factors" }
 local loaded = {}
 local function need(cmd)
   local p = parts[cmd] or cmd:find("^arithBase") and "bases" or cmd:find("^arithFraction") and "fractions"

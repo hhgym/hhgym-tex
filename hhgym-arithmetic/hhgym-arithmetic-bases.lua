@@ -95,7 +95,7 @@ T.cmd.arithBaseDivision = function(q, m, C, a)
   local h = max(0.5, R.num(m["row height"], 0))
   local blank = K.bool(m.blank, false)
   local n = #Z * 2 + #M * 2
-  local G = m.gaps and T.pickgaps(m.gaps, m.seed, n) or {}
+  local G = m.gaps and T.gapset(m.gaps, m.seed, n) or {}
   local g = 0
   local function cell(s) g = g + 1 return gapped(s, blank or G[g]) end
   local function dec(s) return N.tex(N.parse(s), C.fmt) end
@@ -274,7 +274,7 @@ T.cmd.arithBasePlaces = function(q, m, C, a)
   if lo < 0 then local x = G.X[col(0) + 1] o:line("arith comma", { x, 0 }, { x, G.h }) end
   local list, S = {}, {}
   for i, r in ipairs(rows) do for k = hi, lo, -1 do if r.cells[k] then list[#list + 1] = i .. ":" .. k end end end
-  if m.gaps then for n in pairs(T.pickgaps(m.gaps, m.seed, #list) or {}) do S[list[n]] = true end end
+  if m.gaps then for n in pairs(T.gapset(m.gaps, m.seed, #list) or {}) do S[list[n]] = true end end
   for i, r in ipairs(rows) do
     o:stage(i + 1)
     for k = hi, lo, -1 do
@@ -330,7 +330,7 @@ T.cmd.arithBaseGroups = function(q, m, C, a)
   for _, d in ipairs(G.int) do D[#D + 1] = d end
   for _, d in ipairs(G.frac) do D[#D + 1] = d end
   local blank = K.bool(m.blank, false)
-  local P = m.gaps and T.pickgaps(m.gaps, m.seed, #D) or {}
+  local P = m.gaps and T.gapset(m.gaps, m.seed, #D) or {}
   local up = b == small                    -- gegeben sind die Dualziffern: gesucht die Gruppe
   local s, gw = 0.3, 0.35
   local x0 = 0
@@ -404,7 +404,7 @@ T.cmd.arithBaseTable = function(q, m, C, a)
     end
   end
   local blank = K.bool(m.blank, false)
-  local S = m.gaps and T.pickgaps(m.gaps, m.seed, #L * (#bases - 1)) or {}
+  local S = m.gaps and T.gapset(m.gaps, m.seed, #L * (#bases - 1)) or {}
   local h = max(0.5, R.num(m["row height"], 0))
   local across = m.direction == "horizontal"
   local blocks = max(1, floor(R.num(m.columns, 1)))
@@ -478,7 +478,7 @@ T.cmd.arithBaseOperations = function(q, m, C, a)
   end
   G.lines()
   o:node("arith head label", G.at(1, 1), add and "$+$" or "$\\cdot$")
-  local S = m.gaps and T.pickgaps(m.gaps, m.seed, n * n) or {}
+  local S = m.gaps and T.gapset(m.gaps, m.seed, n * n) or {}
   local blank, c = K.bool(m.blank, false), 0
   for i = lo, hi do
     o:stage(1)

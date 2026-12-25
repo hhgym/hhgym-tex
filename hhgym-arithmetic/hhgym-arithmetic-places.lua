@@ -564,7 +564,7 @@ T.cmd.arithNeighbours = function(q, m, C, a)
   for _, c in ipairs(cols) do c.x1 = x; x = x + c.w; c.x2 = x end
   local low = -h * #Z
   if hh > 0 then o:rect("arith head", 0, 0, x, hh) end
-  local G = m.gaps and T.pickgaps(m.gaps, m.seed, #Z * (#cols - 1)) or {}
+  local G = m.gaps and T.gapset(m.gaps, m.seed, #Z * (#cols - 1)) or {}
   local n = 0
   for i = 1, #Z - 1 do o:line("arith table", { 0, -h * i }, { x, -h * i }) end
   for j, c in ipairs(cols) do

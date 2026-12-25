@@ -1,0 +1,244 @@
+% hhgym-arithmetic, Bibliothek / library factors
+\hhgymLibrarySection{factors}{\de{Teiler, Primfaktoren, euklidischer Algorithmus}\en{Divisors, prime factors, Euclidean algorithm}}\label{sec:factors}
+\de{Primfaktoren als Baum oder Leiter, Teilerpaare als Rechtecke, Hundertertafel mit Vielfachen und dem Sieb des Eratosthenes,
+Teilbarkeitsregeln, ggT und kgV, dazu der euklidische Algorithmus als Rechnung und als Bild. Teiler- und Vielfachenmengen im
+Mengenbild zeichnet \textsf{hhgym-sets}.}
+\en{Prime factors as a tree or ladder, divisor pairs as rectangles, a hundred chart with multiples and the sieve of Eratosthenes,
+divisibility rules, greatest common divisor and least common multiple, and the Euclidean algorithm as a calculation and as a
+picture. Sets of divisors and multiples as set diagrams are drawn by \textsf{hhgym-sets}.}
+\newcommand\arithDocPowers{\TOline{powers}{true}{\de{gleiche Faktoren als Potenz schreiben}\en{write equal factors as a power}}}
+\newcommand\arithDocTwo{\de{zwei Zahlen}\en{two numbers}}
+
+\subsection{\de{Primfaktoren, ggT und kgV im Text}\en{Prime factors, gcd and lcm in the text}}
+\hhgymMacroSection{arithFactorize}
+\begin{NewMacroBox}{arithFactorize}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Primfaktorzerlegung einer Zahl.}
+\en{Prime factorization of a number.}
+\begin{hhgymTable}
+\OptHead
+\arithDocPowers
+\arithDocEquation
+\arithDocGap
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{arithGcd}
+\begin{NewMacroBox}{arithGcd}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumbers}}
+\de{Größter gemeinsamer Teiler von zwei oder mehr Zahlen.}
+\en{Greatest common divisor of two or more numbers.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{false}{\de{mit den Primfaktoren rechnen}\en{calculate with the prime factors}}
+\arithDocPowers
+\arithDocEquation
+\arithDocGap
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{arithLcm}
+\begin{NewMacroBox}{arithLcm}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumbers}}
+\de{Kleinstes gemeinsames Vielfaches von zwei oder mehr Zahlen.}
+\en{Least common multiple of two or more numbers.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{false}{\de{ohne Wert mit den Primfaktoren, mit \texttt{gcd} bei zwei Zahlen über den ggT}\en{without a value with the prime factors, with \texttt{gcd} for two numbers by way of the gcd}}
+\arithDocPowers
+\arithDocEquation
+\arithDocGap
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFactorize[equation]{360},
+\arithFactorize[equation, powers=false]{360}\par
+\arithGcd[equation]{48;18}, \arithLcm[equation, gap]{12;18;20}\par
+\arithGcd[steps]{48;18}\par
+\arithLcm[steps=gcd]{48;18}
+\end{tkzexample}
+
+\subsection{\de{Primfaktorbaum}\en{Factor tree}}
+\hhgymMacroSection{arithFactorTree}
+\begin{NewMacroBox}{arithFactorTree}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Zerlegt eine Zahl, bis nur Primzahlen übrig sind. Sie stehen in Kreisen.}
+\en{Splits a number until only primes are left. They are set in circles.}
+\begin{hhgymTable}
+\OptHead
+\TOline{layout}{tree}{\de{oder \texttt{ladder}: links die Zahlen, rechts der Primteiler}\en{or \texttt{ladder}: numbers on the left, the prime divisor on the right}}
+\TOline{split}{balanced}{\de{möglichst gleich große Faktoren, mit \texttt{smallest} immer den kleinsten Primfaktor abspalten}\en{factors of similar size, with \texttt{smallest} always split off the smallest prime factor}}
+\arithDocUnitBlank
+\TOline{statement}{false}{\de{die Zerlegung darunter schreiben}\en{write the factorization below}}
+\TOline{gap}{false}{\de{die Zerlegung darunter als Kästchen}\en{the factorization below as an empty box}}
+\TOline{distance}{1}{\de{Abstand der Primzahlen in cm}\en{distance of the primes in cm}}
+\TOline{height}{1}{\de{Höhe einer Ebene in cm, bei \texttt{ladder} 0,6}\en{height of a level in cm, 0.6 with \texttt{ladder}}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFactorTree[statement]{360}\quad
+\arithFactorTree[split=smallest]{60}\par\medskip
+\arithFactorTree[layout=ladder, statement]{360}\qquad
+\arithFactorTree[layout=ladder, gaps=3]{84}\qquad
+\arithFactorTree[blank, gap]{60}
+\end{tkzexample}
+
+\subsection{\de{Teilerpaare und Teilbarkeit}\en{Divisor pairs and divisibility}}
+\hhgymMacroSection{arithDivisorPairs}
+\begin{NewMacroBox}{arithDivisorPairs}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Alle Rechtecke mit ganzen Seiten und dem gegebenen Flächeninhalt, also alle Teilerpaare. Die Zahl darf bis 400 gehen.}
+\en{All rectangles with whole-number sides and the given area, that is, all divisor pairs. The number may be up to 400.}
+\begin{hhgymTable}
+\OptHead
+\TOline{cell}{\de{automatisch}\en{automatic}}{\de{Kästchengröße in cm, höchstens 0,4}\en{size of the squares in cm, at most 0.4}}
+\TOline{width}{10}{\de{Breite, ab der eine neue Reihe beginnt, in cm}\en{width in cm at which a new row begins}}
+\TOline{blank}{false}{\de{Rechtecke weglassen, Produkte als Kästchen; \texttt{solutions} zeigt alles}\en{leave out the rectangles, products as empty boxes; \texttt{solutions} shows everything}}
+\TOline{gap}{false}{\de{nur die Produkte als Kästchen}\en{only the products as empty boxes}}
+\TOline{statement}{false}{\de{alle Teiler darunter schreiben}\en{write all divisors below}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithDivisorPairs[statement]{24}
+\end{tkzexample}
+
+\hhgymMacroSection{arithDivisibility}
+\begin{NewMacroBox}{arithDivisibility}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Prüft eine Zahl mit den Teilbarkeitsregeln: Endziffern, Quersumme, alternierende Quersumme und zusammengesetzte Regeln. Gibt es
+keine einfache Regel, steht dort die Division mit Rest.}
+\en{Tests a number with the divisibility rules: last digits, digit sum, alternating digit sum and combined rules. If there is no
+simple rule, the division with remainder is shown.}
+\begin{hhgymTable}
+\OptHead
+\TOline{by}{---}{\de{diese Teiler prüfen; sonst 2, 3, 4, 5, 6, 9 und 10}\en{test these divisors; otherwise 2, 3, 4, 5, 6, 9 and 10}}
+\TOline{blank}{false}{\de{Begründung und Antwort leer; \texttt{solutions} trägt sie ein}\en{reason and answer empty; \texttt{solutions} fills them in}}
+\TOline{gap}{false}{\de{nur die Antwort leer}\en{only the answer empty}}
+\TOline{row height}{0.6}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\TOline{column width}{\de{automatisch}\en{automatic}}{\de{Breite der mittleren Spalte in cm}\en{width of the middle column in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithDivisibility{4716}\par\medskip
+\arithDivisibility[by={7,8,11,12}, gap]{4716}
+\end{tkzexample}
+
+\subsection{\de{Hundertertafel und Sieb des Eratosthenes}\en{Hundred chart and sieve of Eratosthenes}}
+\hhgymMacroSection{arithNumberChart}
+\begin{NewMacroBox}{arithNumberChart}{\oarg{\de{Optionen}\en{options}}\marg{\de{letzte Zahl}\en{last number}}}
+\de{Zahlentafel mit gefärbten Vielfachen. Gemeinsame Vielfache bekommen mehrere Farben. Mit \texttt{sieve} werden alle Zahlen
+gestrichen, die keine Primzahlen sind; \texttt{step} zeigt das Sieb Primzahl für Primzahl.}
+\en{Number chart with coloured multiples. Common multiples get several colours. With \texttt{sieve} all numbers that are not prime
+are crossed out; \texttt{step} shows the sieve prime by prime.}
+\begin{hhgymTable}
+\OptHead
+\TOline{multiples}{---}{\de{Vielfache dieser Zahlen färben, bis zu vier Farben: \texttt{\{3,4\}}}\en{colour the multiples of these numbers, up to four colours: \texttt{\{3,4\}}}}
+\TOline{sieve}{false}{\de{Sieb des Eratosthenes}\en{sieve of Eratosthenes}}
+\TOline{mark}{---}{\de{einzelne Zahlen hervorheben: \texttt{\{7,49\}}}\en{highlight single numbers: \texttt{\{7,49\}}}}
+\TOline{from}{1}{\de{erste Zahl}\en{first number}}
+\TOline{columns}{10}{\de{Zahlen je Zeile}\en{numbers in each row}}
+\TOline{cell}{\de{automatisch}\en{automatic}}{\de{Feldgröße in cm, mindestens 0,7}\en{size of the cells in cm, at least 0.7}}
+\arithDocUnitBlank
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithNumberChart[multiples={3,4}]{50}\par\medskip
+\arithNumberChart[sieve]{100}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithNumberChart[sieve, step=2, columns=6, cell=0.6]{30}\quad
+\arithNumberChart[gaps=8, mark={25}, columns=5]{25}
+\end{tkzexample}
+
+\subsection{\de{Euklidischer Algorithmus}\en{Euclidean algorithm}}
+\de{Man teilt immer wieder die vorige Zahl durch den Rest. Der letzte Rest, der nicht null ist, ist der größte gemeinsame Teiler.}
+\en{The previous number is divided by the remainder again and again. The last remainder that is not zero is the greatest common
+divisor.}
+\hhgymMacroSection{arithEuclid}
+\begin{NewMacroBox}{arithEuclid}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocTwo}}
+\de{Der Algorithmus als Kette von Divisionen mit Rest. Mit \texttt{extended} steht daneben, wie man rückwärts einsetzt, bis der
+ggT eine Vielfachsumme der beiden Zahlen ist.}
+\en{The algorithm as a chain of divisions with remainder. With \texttt{extended} the substitution backwards is shown next to it,
+until the gcd is a combination of multiples of the two numbers.}
+\begin{hhgymTable}
+\OptHead
+\TOline{extended}{false}{\de{erweiterter Algorithmus}\en{extended algorithm}}
+\TOline{arrows}{false}{\de{Pfeile zeigen, welche Zahlen in die nächste Zeile wandern}\en{arrows show which numbers move to the next line}}
+\TOline{blank}{false}{\de{alles außer den beiden Zahlen leer; \texttt{solutions} trägt es ein}\en{everything empty except the two numbers; \texttt{solutions} fills it in}}
+\TOline{gaps}{---}{\de{einzelne Lücken bei Quotienten und Resten: Anzahl oder Liste der Nummern in Klammern}\en{some gaps among quotients and remainders: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\TOline{statement}{false}{\de{den ggT darunter schreiben}\en{write the gcd below}}
+\TOline{gap}{false}{\de{den ggT darunter als Kästchen}\en{the gcd below as an empty box}}
+\TOline{row height}{0.7}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithEuclid[arrows, statement]{48;18}\qquad
+\arithEuclid[extended, statement]{270;192}\par\medskip
+\arithEuclid[gaps=4, gap]{270;192}
+\end{tkzexample}
+
+\hhgymMacroSection{arithEuclidSquares}
+\begin{NewMacroBox}{arithEuclidSquares}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocTwo}}
+\de{Dasselbe als Bild: Ein Rechteck wird mit möglichst großen Quadraten ausgelegt. Die Seite des kleinsten Quadrats ist der ggT.
+Die Anzahl gleich großer Quadrate ist der Quotient, der Reststreifen der Rest.}
+\en{The same as a picture: a rectangle is filled with squares that are as large as possible. The side of the smallest square is the
+gcd. The number of equal squares is the quotient, the strip that is left is the remainder.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{8}{\de{Länge der längeren Seite in cm}\en{length of the longer side in cm}}
+\TOline{labels}{true}{\de{Seitenlängen in die Quadrate schreiben, wenn sie passen}\en{write the side lengths into the squares if they fit}}
+\TOline{blank}{false}{\de{nur das Rechteck; \texttt{solutions} zeichnet die Quadrate}\en{only the rectangle; \texttt{solutions} draws the squares}}
+\TOline{statement}{false}{\de{den ggT darunter schreiben}\en{write the gcd below}}
+\TOline{gap}{false}{\de{den ggT darunter als Kästchen}\en{the gcd below as an empty box}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithEuclidSquares[statement]{48;18}\par\medskip
+\arithEuclidSquares[width=5]{13;8}\quad
+\arithEuclidSquares[width=4, blank, gap]{12;8}
+\end{tkzexample}
+\de{Mit dem ggT lässt sich ein Bruch in einem Schritt kürzen (Bibliothek \texttt{fractions}):}
+\en{With the gcd a fraction can be reduced in one step (library \texttt{fractions}):}
+\begin{tkzexample}[wide]
+\arithGcd[equation]{48;18}\qquad \arithReduce[by=6, equation]{18/48}
+\end{tkzexample}
+
+\subsection{\de{Stile zu Teilern und Primfaktoren}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{arith factor line}{draw=black!70, line width=0.7pt}{\de{Linien im Baum}\en{lines of the tree}}
+\hhgymStyle{area}{arith factor node}{fill=white, draw=black!70, line width=0.6pt, rounded corners=2pt, inner sep=3pt, minimum height=0.55cm, minimum width=0.55cm}{\de{zerlegbare Zahlen}\en{composite numbers}}
+\hhgymStyle{area}{arith factor prime}{circle, fill=arithcolor!25, draw=arithcolor, line width=0.8pt, inner sep=1.5pt, minimum size=0.58cm}{\de{Primzahlen}\en{primes}}
+\hhgymStyle{text}{arith factor text}{inner sep=1pt}{\de{Text am Bild}\en{text at the picture}}
+\hhgymStyle{line}{arith factor box}{draw=black, line width=0.4pt}{\de{Lücken der Leiter}\en{gaps of the ladder}}
+\hhgymStyle{area}{arith factor area}{fill=arithcolor!22}{\de{Rechtecke der Teilerpaare}\en{rectangles of the divisor pairs}}
+\hhgymStyle{area}{arith factor solution}{fill=red!25}{\de{Färbung der Lösung}\en{colouring of the solution}}
+\hhgymStyle{line}{arith factor cell}{draw=black!45, line width=0.3pt}{\de{Kästchen}\en{unit squares}}
+\hhgymStyle{line}{arith factor outline}{draw=black, line width=0.9pt}{\de{Rand der Rechtecke}\en{border of the rectangles}}
+\hhgymStyle{text}{arith factor reason}{inner sep=1pt}{\de{Begründung}\en{reason}}
+\hhgymStyle{text}{arith factor yes}{inner sep=1pt, text=green!45!black}{\de{teilbar}\en{divisible}}
+\hhgymStyle{text}{arith factor no}{inner sep=1pt, text=black!55}{\de{nicht teilbar}\en{not divisible}}
+\hhgymStyle{line}{arith chart line}{draw=black!70, line width=0.5pt}{\de{Linien der Tafel}\en{lines of the chart}}
+\hhgymStyle{text}{arith chart number}{inner sep=0pt}{\de{Zahlen der Tafel}\en{numbers of the chart}}
+\hhgymStyle{area}{arith chart 1}{fill=arithcolor!40}{\de{Vielfache der ersten Zahl}\en{multiples of the first number}}
+\hhgymStyle{area}{arith chart 2}{fill=orange!50}{\de{Vielfache der zweiten Zahl}\en{multiples of the second number}}
+\hhgymStyle{area}{arith chart 3}{fill=green!60!black!35}{\de{Vielfache der dritten Zahl}\en{multiples of the third number}}
+\hhgymStyle{area}{arith chart 4}{fill=violet!35}{\de{Vielfache der vierten Zahl}\en{multiples of the fourth number}}
+\hhgymStyle{area}{arith chart mark}{fill=yellow!60}{\de{hervorgehobene Zahlen}\en{highlighted numbers}}
+\hhgymStyle{area}{arith chart prime}{fill=arithcolor!35}{\de{Primzahlen im Sieb}\en{primes in the sieve}}
+\hhgymStyle{line}{arith chart strike}{draw=red!75!black, line width=0.7pt}{\de{gestrichene Zahlen}\en{crossed-out numbers}}
+\hhgymStyle{text}{arith euclid number}{inner sep=0pt}{\de{Zahlen der Kette}\en{numbers of the chain}}
+\hhgymStyle{line}{arith euclid box}{draw=black, line width=0.4pt}{\de{Lücken der Kette}\en{gaps of the chain}}
+\hhgymStyle{area}{arith euclid gcd}{fill=orange!45, rounded corners=1.5pt}{\de{ggT in der Kette}\en{gcd in the chain}}
+\hhgymStyle{line}{arith euclid arrow}{draw=arithcolor!80, line width=0.5pt, -\{Stealth[length=4pt]\}}{\de{Pfeile zur nächsten Zeile}\en{arrows to the next line}}
+\hhgymStyle{line}{arith euclid square}{draw=black, line width=0.6pt}{\de{Rand der Quadrate}\en{border of the squares}}
+\hhgymStyle{area}{arith euclid square 1}{fill=arithcolor!15}{\de{erste Größe}\en{first size}}
+\hhgymStyle{area}{arith euclid square 2}{fill=arithcolor!35}{\de{zweite Größe}\en{second size}}
+\hhgymStyle{area}{arith euclid square 3}{fill=arithcolor!55}{\de{dritte Größe, dann wieder von vorn}\en{third size, then starting again}}
+\hhgymStyle{area}{arith euclid square last}{fill=orange!55}{\de{kleinste Quadrate}\en{smallest squares}}
+\hhgymStyle{line}{arith euclid outline}{draw=black, line width=1.1pt}{\de{Rechteck}\en{rectangle}}
+\hhgymStyle{text}{arith euclid label}{inner sep=1pt}{\de{Seitenlängen}\en{side lengths}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith factor prime/.append style={fill=green!25, draw=green!50!black},
+  arith euclid square last/.style={fill=red!40}}
+\arithFactorTree{42}\quad \arithEuclidSquares[width=4]{10;4}
+\end{tkzexample}

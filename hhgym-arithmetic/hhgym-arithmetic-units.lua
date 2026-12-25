@@ -149,7 +149,7 @@ T.cmd.arithUnitStairs = function(_, mm, C, a)
   if arrows ~= "both" and arrows ~= "down" and arrows ~= "up" and arrows ~= "none" then warn("arrows: erwartet wird both, down, up oder none") arrows = "both" end
   local n = #L
   local blank = K.bool(mm.blank, false)
-  local G = mm.gaps and T.pickgaps(mm.gaps, mm.seed, 2 * (n - 1)) or {}
+  local G = mm.gaps and T.gapset(mm.gaps, mm.seed, 2 * (n - 1)) or {}
   for i, u in ipairs(L) do
     o:stage(i)
     local x, y = (i - 1) * dx, -(i - 1) * dy
@@ -246,7 +246,7 @@ T.cmd.arithUnitTable = function(_, mm, C, a)
   end
   local cells, count = {}, 0
   for _, r in ipairs(rows) do count = count + r.hi - r.lo + 1 end
-  local G = mm.gaps and T.pickgaps(mm.gaps, mm.seed, count) or {}
+  local G = mm.gaps and T.gapset(mm.gaps, mm.seed, count) or {}
   local blank, c = K.bool(mm.blank, false), 0
   for i, r in ipairs(rows) do
     o:stage(i)
@@ -365,6 +365,60 @@ T.cmd.arithClock = function(_, mm, C, a)
     o:stage(2)
     o:node("arith digit, anchor=north", { 0, -r - 0.12 }, box(ctex(h, mi, s), gap))
     o:track(0, -r - 0.65)
+  end
+end
+
+-- Digitaluhr: Siebensegment-Ziffern; Segmente a bis g als Bits 1 bis 64
+local segments = { [0] = 0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f }
+T.known.arithDigitalClock = "size;hours;zero;frame;unlit;blank"
+T.cmd.arithDigitalClock = function(_, mm, C, a)
+  local o = C.o
+  local h, mi, s = clock(a[1], "arithDigitalClock", "14:35")
+  local H = R.num(mm.size, 1)
+  local w, t = 0.52 * H, 0.055 * H                     -- Breite einer Ziffer, halbe Dicke eines Segments
+  local blank, unlit = K.bool(mm.blank, false), K.bool(mm.unlit, true)
+  local half
+  if tostring(mm.hours) == "12" then
+    half = h % 24 >= 12 and "PM" or "AM"
+    h = h % 12 == 0 and 12 or h % 12
+  end
+  local on = "arith digital on" .. (blank and ", arith digital solution" or "")
+  local function bar(st, x, y, len, up)                -- Segment mit spitzen Enden
+    local g = 0.012 * H
+    local P = { { g, 0 }, { g + t, t }, { len - g - t, t }, { len - g, 0 }, { len - g - t, -t }, { g + t, -t } }
+    for i, p in ipairs(P) do P[i] = up and { x + p[2], y + p[1] } or { x + p[1], y + p[2] } end
+    o:poly(st, P, true)
+  end
+  local place = { { 0, 1 }, { 1, 0.5, true }, { 1, 0, true }, { 0, 0 }, { 0, 0, true }, { 0, 0.5, true }, { 0, 0.5 } }
+  local x = 0
+  local L = {}
+  local function two(v, zero) L[#L + 1] = (v > 9 or zero) and v // 10 or -1 L[#L + 1] = v % 10 end
+  two(h, K.bool(mm.zero, true)) L[#L + 1] = ":" two(mi, true)
+  if s then L[#L + 1] = ":" two(s, true) end
+  local total = 0
+  for i, d in ipairs(L) do total = total + (d == ":" and 0.24 * H or w + 0.2 * H) end
+  total = total - 0.2 * H
+  local pad = 0.28 * H
+  o:stage(1)
+  if K.bool(mm.frame, true) then o:rect("arith digital frame", -pad, -pad, total + pad + (half and 0.5 * H or 0), H + pad) end
+  for _, d in ipairs(L) do
+    if d == ":" then
+      for _, y in ipairs { 0.3, 0.7 } do o:rect("arith digital on", x - 0.02 * H, y * H - t, x - 0.02 * H + 2 * t, y * H + t) end
+      x = x + 0.24 * H
+    else
+      for i, p in ipairs(place) do
+        local lit = d >= 0 and segments[d] & (1 << (i - 1)) ~= 0
+        local u, v = x + p[1] * w, p[2] * H
+        local len = p[3] and H / 2 or w
+        if lit and (not blank or C.sol) then bar(on, u, v, len, p[3])
+        elseif unlit or blank then bar("arith digital off", u, v, len, p[3]) end
+      end
+      x = x + w + 0.2 * H
+    end
+  end
+  if half and (not blank or C.sol) then
+    o:node("arith digital text, anchor=base west, scale=" .. fmt(max(0.4, 0.9 * H), 2), { total + 0.12 * H, 0 }, half)
+    o:track(total + 0.55 * H, 0)
   end
 end
 
