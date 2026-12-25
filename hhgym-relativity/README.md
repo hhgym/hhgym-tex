@@ -22,8 +22,8 @@ Schnittpunkte und Zahlen an.
 
 ```latex
 \usepackage{hhgym-relativity}
-\usepackage[construction]{hhgym-relativity}   % oder gleich mit Bibliothek
-\usetikzrelativitylibrary{construction}   % oder später in der Präambel
+\usepackage[construction,clocks]{hhgym-relativity}   % oder gleich mit Bibliotheken
+\usetikzrelativitylibrary{construction,clocks}   % oder später in der Präambel
 ```
 
 ```latex
@@ -43,6 +43,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | Bibliothek | Inhalt |
 |---|---|
 | `construction` | Maßstab und Achsen Schritt für Schritt konstruieren, Eichhyperbeln, Galilei und Lorentz im Vergleich, zwei Koordinatensysteme |
+| `clocks` | Lichtuhr, Zeigeruhren, Uhrenpaare, Synchronisation, Zeitdilatation, Längenmessung, Einsteins Zug |
 
 ## Benötigt
 

@@ -1,0 +1,349 @@
+% hhgym-relativity, Bibliothek / library clocks
+\hhgymLibrarySection{clocks}{\de{Uhren, Zeitdilatation und Längenmessung}\en{Clocks, time dilation and measuring lengths}}\label{sec:clocks}
+\de{Was zeigen Uhren, die sich bewegen? Diese Bibliothek zeichnet Lichtuhren, Reihen von
+Zeigeruhren und Einsteins Zug. Lichtuhr, Uhrenpaare und Synchronisation folgen
+P.~Kreißig. Zeigerstellungen, Abstände und Lichtwege sind berechnet; gerechnet wird mit
+$c=1$, zum Beispiel in Stunden und Lichtstunden.}
+\en{What do moving clocks show? This library draws light clocks, rows of pointer clocks
+and Einstein's train. Light clock, pairs of clocks and synchronisation follow
+P.~Kreißig. Hands, distances and light paths are computed, with $c=1$, for example in
+hours and light-hours.}
+
+\de{Die Bilder mit Uhren und Zug zeigen den Raum zu einem Zeitpunkt. Wie beim Diagramm
+wählt \texttt{rest}, aus welchem System man zuschaut: Was in \texttt{rest} ruht, steht,
+das andere bewegt sich.}
+\en{The pictures with clocks and train show space at one moment. As in a diagram,
+\texttt{rest} selects the frame from which you watch: whatever rests in \texttt{rest}
+stands still, the rest moves.}
+
+\subsection{\cs{relClock}: \de{Zeigeruhr}\en{pointer clock}}
+\begin{NewMacroBox}{relClock}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeit oder Ereignis}\en{time or event}}}
+\de{Zeichnet eine Uhr. Mit einer Zahl zeigt sie diese Zeit und darf auch außerhalb einer
+Szene stehen. Mit einem Ereignis steht sie im Diagramm neben ihm und zeigt dessen Zeit
+im System \texttt{frame}.}
+\en{Draws a clock. With a number it shows this time and may also be used outside a
+scene. With an event it stands beside it in the diagram and shows its time in the frame
+\texttt{frame}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Zeit}\en{time}}{4.5}{\de{Zahl, Name oder Koordinaten eines Ereignisses}\en{number, name or coordinates of an event}}
+\midrule
+\OptHead
+\TOline{frame}{S}{\de{System, dessen Zeit und Farbe die Uhr hat}\en{frame providing time and colour}}
+\TOline{position}{right}{\de{Seite des Ereignisses, z.\,B. \texttt{above left}}\en{side of the event, e.g. \texttt{above left}}}
+\TOline{label}{---}{\de{Name der Uhr}\en{name of the clock}}
+\TOline{at}{(0,0)}{\de{Ort, wenn eine Zahl angegeben ist}\en{place if a number is given}}
+\TOline{time}{---}{\de{andere Anzeige als die Zeit des Ereignisses}\en{reading other than the time of the event}}
+\TOline{size}{0.4}{\de{Radius in cm}\en{radius in cm}}
+\TOline{turn}{12}{\de{Zeit für einen Umlauf des kleinen Zeigers}\en{time for one turn of the short hand}}
+\TOline{hands}{2}{\de{Zahl der Zeiger, 0 für ein leeres Zifferblatt}\en{number of hands, 0 for an empty dial}}
+\TOline{values}{false}{\de{Zeit auch als Zahl}\en{also show the time as a number}}
+\TOline{time unit}{---}{\de{Einheit hinter der Zahl}\en{unit after the number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Der große Zeiger dreht sich in jeder Zeiteinheit einmal. \texttt{turn}, \texttt{hands},
+\texttt{size}, \texttt{values} und \texttt{time unit} gelten auch bei \cs{relClocks},
+\cs{relClockSync} und \cs{relDilation}.}
+\en{The long hand turns once per unit of time. \texttt{turn}, \texttt{hands},
+\texttt{size}, \texttt{values} and \texttt{time unit} also apply to \cs{relClocks},
+\cs{relClockSync} and \cs{relDilation}.}
+\begin{tkzexample}[]
+\relClock{4}\quad
+\relClock[frame=S', values, label=$A'$]{6.25}\quad
+\relClock[hands=0]{0}\quad
+\relClock[turn=60, hands=1, size=0.7, values, time unit=s]{35}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{spacetimescene}[v=0.6, x=-1:5, t=-1:5.5, ticks=none]
+  \relEvent[label position=below]{E}{(3.5,3.5)}
+  \relClock[values]{E}
+  \relClock[frame=S', position=above, values]{E}
+\end{spacetimescene}
+\end{tkzexample}
+
+\subsection{\cs{relLightClock}: \de{Lichtuhr}\en{light clock}}
+\begin{NewMacroBox}{relLightClock}{\oarg{\de{Optionen}\en{options}}}
+\de{In einer Lichtuhr läuft ein Lichtstrahl zum Spiegel und zurück. Bewegt sie sich, läuft
+er schräg und braucht länger. Unter der bewegten Uhr $A'$ stehen zwei ruhende, $A$ am
+Start und $B$ dort, wo $A'$ gerade ist. Alle Strahlen sind gleich lang.}
+\en{In a light clock a light ray runs to the mirror and back. If the clock moves, the ray
+runs obliquely and takes longer. Below the moving clock $A'$ there are two clocks at
+rest, $A$ at the start and $B$ where $A'$ is at present. All rays have the same
+length.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{moving}{\de{\texttt{moving}, \texttt{detail} (Sender und Empfänger), \texttt{simple} oder \texttt{triangle} (Wegdreieck)}\en{\texttt{moving}, \texttt{detail} (sender and receiver), \texttt{simple} or \texttt{triangle}}}
+\TOline{v}{0.6}{\de{Geschwindigkeit, auch negativ}\en{speed, also negative}}
+\TOline{time}{0.5}{\de{Anzeige von $A'$; 1 ist ein Hin- und Rückweg}\en{reading of $A'$; 1 is one round trip}}
+\TOline{length}{2}{\de{Länge $l$ der Uhr}\en{length $l$ of the clock}}
+\TOline{values}{false}{\de{Zeiten als Zahlen; beim Dreieck \texttt{formula} oder \texttt{number}}\en{times as numbers; for the triangle \texttt{formula} or \texttt{number}}}
+\TOline{time unit}{---}{\de{Einheit hinter der Zahl}\en{unit after the number}}
+\TOline{names}{\$A'\$,\$A\$,\$B\$}{\de{Namen; bei \texttt{detail} von Sender und Empfänger}\en{names; for \texttt{detail} of sender and receiver}}
+\TOline{dimensions}{true}{\de{Maßpfeile für $l$ und $vt$}\en{dimension arrows for $l$ and $vt$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relLightClock[kind=detail]\qquad \relLightClock[kind=simple]
+\end{tkzexample}
+\de{Beim Start und nach einem halben Tick:}
+\en{At the start and after half a tick:}
+\begin{tkzexample}[]
+\relLightClock[time=0, values, time unit=s]\qquad
+\relLightClock[values, time unit=s]
+\end{tkzexample}
+\de{Aus dem rechtwinkligen Dreieck der Wege folgt die Zeitdilatation:}
+\en{Time dilation follows from the right triangle of the paths:}
+\begin{tkzexample}[]
+\relLightClock[kind=triangle]\qquad
+\relLightClock[kind=triangle, v=0.8, values=number]
+\end{tkzexample}
+\de{Längere Laufzeit und Bewegung nach links:}
+\en{Longer running time and motion to the left:}
+\begin{tkzexample}[]
+\relLightClock[time=1.7, v=0.4]\qquad \relLightClock[time=1, v=-0.5]
+\end{tkzexample}
+
+\subsection{\cs{relClocks}: \de{Uhrenpaare begegnen sich}\en{pairs of clocks meet}}
+\begin{NewMacroBox}{relClocks}{\oarg{\de{Optionen}\en{options}}}
+\de{Zwei Reihen von Uhren gleiten aneinander vorbei; jede Reihe ist in ihrem eigenen
+System synchronisiert. In der Sicht von \texttt{rest} gehen die bewegten Uhren langsamer.
+Sie zeigen außerdem verschiedene Zeiten: Die hintere geht vor. Mit
+\texttt{exact=false} zeigen sie alle dieselbe Zeit wie die Uhr vorn; diese Vereinfachung
+genügt, wenn es nur um eine einzelne Uhr geht.}
+\en{Two rows of clocks glide past each other; each row is synchronised in its own frame.
+As seen from \texttt{rest}, the moving clocks run slow. They also show different times:
+the one behind is ahead. With \texttt{exact=false} they all show the same time as the
+clock in front; this simplification suffices if only a single clock matters.}
+\begin{hhgymTable}
+\OptHead
+\TOline{step}{2}{\de{1: $A$ und $A'$ treffen sich, 2: die Reihen sind um eine Uhr weiter}\en{1: $A$ and $A'$ meet, 2: the rows have moved on by one clock}}
+\TOline{time}{---}{\de{beliebiger Zeitpunkt statt \texttt{step}}\en{any moment instead of \texttt{step}}}
+\TOline{v}{0.6}{\de{Geschwindigkeit}\en{speed}}
+\TOline{rest}{S}{\de{ruhendes System, \texttt{S} oder \texttt{S'}}\en{frame at rest, \texttt{S} or \texttt{S'}}}
+\TOline{exact}{true}{\de{Gangunterschied der bewegten Uhren zeigen}\en{show the offset of the moving clocks}}
+\TOline{count}{2}{\de{Uhren je Reihe}\en{clocks per row}}
+\TOline{distance}{3}{\de{Abstand der ruhenden Uhren}\en{distance of the clocks at rest}}
+\TOline{moving distance}{---}{\de{Eigenabstand der bewegten Uhren; ohne Angabe stehen sie sich im Bild genau gegenüber}\en{proper distance of the moving clocks; by default they are exactly opposite in the picture}}
+\TOline{contraction}{false}{\de{bewegte Zifferblätter verkürzt zeichnen}\en{draw moving dials contracted}}
+\TOline{names}{---}{\de{Namen, erst alle von $S$, dann alle von $S'$}\en{names, first all of $S$, then all of $S'$}}
+\TOline{velocity}{true}{\de{Geschwindigkeitspfeil}\en{velocity arrow}}
+\TOline{text}{---}{\de{Text unter dem Bild}\en{text below the picture}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Sicht von $S$: $A'$ geht gegenüber $B$ nach.}
+\en{As seen from $S$: $A'$ is behind compared with $B$.}
+\begin{tkzexample}[]
+\relClocks[step=1, values]\par\bigskip
+\relClocks[values]
+\end{tkzexample}
+\de{Sicht von $S'$: Nun geht $A$ gegenüber $B'$ nach.}
+\en{As seen from $S'$: now $A$ is behind compared with $B'$.}
+\begin{tkzexample}[]
+\relClocks[step=1, rest=S', values]\par\bigskip
+\relClocks[rest=S', values]
+\end{tkzexample}
+\de{Die vereinfachte Fassung und eine Reihe aus drei Uhren mit gleichem Eigenabstand:}
+\en{The simplified version and rows of three clocks with equal proper distance:}
+\begin{tkzexample}[]
+\relClocks[exact=false]\par\bigskip
+\relClocks[count=3, distance=2, moving distance=2, time=3,
+  contraction, values]
+\end{tkzexample}
+
+\subsection{\cs{relClockSync}: \de{Uhren synchronisieren}\en{synchronising clocks}}
+\begin{NewMacroBox}{relClockSync}{\oarg{\de{Optionen}\en{options}}}
+\de{Eine Lampe in der Mitte startet die Uhren. Versucht man das mit zwei Paaren zugleich,
+laufen nur die Uhren des ruhenden Systems gleichzeitig los: Dem Licht kommt die eine
+bewegte Uhr entgegen, die andere läuft ihm davon. Die Abstände sind maßstäblich.}
+\en{A lamp in the middle starts the clocks. If this is tried with two pairs at once, only
+the clocks of the frame at rest start simultaneously: one moving clock approaches the
+light, the other runs away from it. The distances are to scale.}
+\begin{hhgymTable}
+\OptHead
+\TOline{step}{4}{\de{1 Blitz, 2 erste, 3 beide ruhenden, 4 letzte Uhr startet; bei einem Paar 1 bis 3}\en{1 flash, 2 first, 3 both clocks at rest, 4 last clock starts; for one pair 1 to 3}}
+\TOline{time}{---}{\de{beliebiger Zeitpunkt statt \texttt{step}}\en{any moment instead of \texttt{step}}}
+\TOline{pairs}{2}{\de{ein oder zwei Uhrenpaare}\en{one or two pairs of clocks}}
+\TOline{v}{0.6}{\de{Geschwindigkeit}\en{speed}}
+\TOline{rest}{S}{\de{ruhendes System, \texttt{S} oder \texttt{S'}}\en{frame at rest, \texttt{S} or \texttt{S'}}}
+\TOline{distance}{4}{\de{Abstand der Uhren beim Blitz}\en{distance of the clocks at the flash}}
+\TOline{names}{\$A\$,\$B\$,\dots}{\de{Namen der Uhren, auch $A'$ und $B'$}\en{names of the clocks, also $A'$ and $B'$}}
+\TOline{text}{\de{automatisch}\en{automatic}}{\de{Text unter dem Bild, \texttt{none} für keinen}\en{text below the picture, \texttt{none} for no text}}
+\TOline{velocity}{true}{\de{Geschwindigkeitspfeil}\en{velocity arrow}}
+\TOline{contraction}{false}{\de{bewegte Zifferblätter verkürzt zeichnen}\en{draw moving dials contracted}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relClockSync[pairs=1, step=2]\qquad \relClockSync[pairs=1]
+\end{tkzexample}
+\de{Zwei Paare, $S'$ bewegt sich nach rechts:}
+\en{Two pairs, $S'$ moves to the right:}
+\begin{tkzexample}[]
+\relClockSync[step=1]\qquad \relClockSync[step=2]\par\bigskip
+\relClockSync[step=3]\par\bigskip
+\relClockSync[step=4]
+\end{tkzexample}
+\de{Derselbe Versuch, gesehen von $S'$:}
+\en{The same experiment as seen from $S'$:}
+\begin{tkzexample}[]
+\relClockSync[step=2, rest=S']\par\bigskip
+\relClockSync[step=4, rest=S', values]
+\end{tkzexample}
+
+\subsection{\cs{relDilation}: \de{Zeitdilatation im Diagramm}\en{time dilation in the diagram}}
+\begin{NewMacroBox}{relDilation}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeigt dieselbe Begegnung im Raumzeitdiagramm: Die einzelne Uhr $A'$ kommt erst an $A$
+und dann an $B$ vorbei. Eine einzelne Uhr geht gegenüber einem Satz synchronisierter
+Uhren nach. Mit \texttt{reciprocal} erscheint auch, was für $A'$ mit der Ankunft
+gleichzeitig ist: Aus dieser Sicht geht $A$ nach.}
+\en{Shows the same encounter in the spacetime diagram: the single clock $A'$ first passes
+$A$ and then $B$. A single clock runs slow compared with a set of synchronised clocks.
+With \texttt{reciprocal} you also see what is simultaneous with the arrival for $A'$:
+from this point of view, $A$ is slow.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v}{0.6}{\de{Geschwindigkeit, auch negativ}\en{speed, also negative}}
+\TOline{distance}{3}{\de{Abstand von $A$ und $B$}\en{distance of $A$ and $B$}}
+\TOline{reciprocal}{false}{\de{Isotemporale von $S'$ und Anzeige von $A$}\en{isotemporal of $S'$ and reading of $A$}}
+\TOline{names}{\$A\$,\$B\$,\$A'\$}{\de{Namen der Uhren}\en{names of the clocks}}
+\TOline{values}{true}{\de{Zeiten als Zahlen}\en{times as numbers}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relDilation\par\bigskip
+\relDilation[reciprocal, rest=S']
+\end{tkzexample}
+
+\subsection{\cs{relLength}: \de{Längen messen}\en{measuring lengths}}
+\begin{NewMacroBox}{relLength}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein Körper ruht in \texttt{frame}. Wer sich gegen ihn bewegt, muss beide Enden
+gleichzeitig notieren und misst die kürzere Länge $l$, im Ruhesystem misst man die
+Eigenlänge $l_0$. Mit \texttt{wrong} wird das zweite Ende zu spät notiert, und die Länge
+ist falsch.}
+\en{A body rests in \texttt{frame}. An observer moving relative to it has to note both
+ends simultaneously and measures the shorter length $l$; in the rest frame the proper
+length $l_0$ is measured. With \texttt{wrong} the second end is noted too late, and the
+length is wrong.}
+\begin{hhgymTable}
+\OptHead
+\TOline{length}{3}{\de{Eigenlänge $l_0$}\en{proper length $l_0$}}
+\TOline{v}{0.6}{\de{Geschwindigkeit}\en{speed}}
+\TOline{frame}{S'}{\de{System, in dem der Körper ruht}\en{frame in which the body rests}}
+\TOline{values}{formula}{\de{\texttt{formula}, \texttt{number} oder \texttt{none}}\en{\texttt{formula}, \texttt{number} or \texttt{none}}}
+\TOline{texts}{\$l\$,\$l\_0\$}{\de{eigene Beschriftung der Längen}\en{own labels of the lengths}}
+\TOline{wrong}{---}{\de{Verspätung beim zweiten Ende, ohne Wert $0{,}4\,l_0/c$}\en{delay at the second end, without a value $0.4\,l_0/c$}}
+\TOline{wrong text}{\de{falsch}\en{wrong}}{\de{Beschriftung der falschen Länge}\en{label of the wrong length}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relLength\quad \relLength[rest=S', values=number]
+\end{tkzexample}
+\begin{tkzexample}[]
+\relLength[wrong]\quad \relLength[frame=S]
+\end{tkzexample}
+
+\subsection{\cs{relTrain}: \de{Einsteins Zug}\en{Einstein's train}}
+\begin{NewMacroBox}{relTrain}{\oarg{\de{Optionen}\en{options}}}
+\de{Der bekannte Gedankenversuch zur Gleichzeitigkeit. An beiden Enden des Zugs schlägt
+ein Blitz ein; am Bahndamm ($S$) geschieht das gleichzeitig, im Zug ($S'$) nicht. Mit
+\texttt{kind=lamp} blitzt eine Lampe in der Mitte des Zugs. Der bewegte Teil ist
+verkürzt gezeichnet, dunkle Striche sind Brandspuren.}
+\en{The famous thought experiment on simultaneity. Lightning strikes both ends of the
+train; on the embankment ($S$) this happens simultaneously, in the train ($S'$) it does
+not. With \texttt{kind=lamp} a lamp flashes in the middle of the train. The moving part
+is drawn contracted, dark marks are scorch marks.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{lightning}{\de{\texttt{lightning} oder \texttt{lamp}}\en{\texttt{lightning} or \texttt{lamp}}}
+\TOline{step}{1}{\de{Ereignis in der zeitlichen Folge von \texttt{rest}}\en{event in the temporal order of \texttt{rest}}}
+\TOline{time}{---}{\de{beliebiger Zeitpunkt statt \texttt{step}}\en{any moment instead of \texttt{step}}}
+\TOline{rest}{S}{\de{\texttt{S} Bahndamm, \texttt{S'} Zug}\en{\texttt{S} embankment, \texttt{S'} train}}
+\TOline{v}{0.6}{\de{Geschwindigkeit des Zugs}\en{speed of the train}}
+\TOline{length}{6}{\de{Eigenlänge des Zugs}\en{proper length of the train}}
+\TOline{names}{\$M\$,\$M'\$}{\de{Namen der Beobachtenden}\en{names of the observers}}
+\TOline{observers}{true}{\de{Personen zeichnen}\en{draw the persons}}
+\TOline{velocity}{true}{\de{Geschwindigkeitspfeil}\en{velocity arrow}}
+\TOline{text}{\de{automatisch}\en{automatic}}{\de{Text unter dem Bild, \texttt{none} für keinen}\en{text below the picture, \texttt{none} for no text}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Vom Bahndamm aus gibt es vier Schritte:}
+\en{There are four steps as seen from the embankment:}
+\begin{tkzexample}[]
+\relset{relTrain={v=0.4, unit=0.7}}
+\relTrain\quad \relTrain[step=2]\par\bigskip
+\relTrain[step=3]\quad \relTrain[step=4]
+\end{tkzexample}
+\de{Im Zug schlägt der vordere Blitz zuerst ein:}
+\en{In the train the lightning strikes the front first:}
+\begin{tkzexample}[]
+\relset{relTrain={v=0.4, unit=0.7}}
+\relTrain[rest=S', step=1]\quad
+\relTrain[rest=S', step=2]
+\end{tkzexample}
+\de{Die Lampe im Zug, erst vom Bahndamm, dann vom Zug aus gesehen:}
+\en{The lamp in the train, seen first from the embankment, then from the train:}
+\begin{tkzexample}[]
+\relset{relTrain={v=0.4, unit=0.7}}
+\relTrain[kind=lamp, step=2]\quad
+\relTrain[kind=lamp, step=2, rest=S']
+\end{tkzexample}
+
+\subsection{\de{Werte}\en{Values}}
+\de{Die Bibliothek ergänzt \cs{relCalc} um drei Größen, alle mit $c=1$:}
+\en{The library adds three quantities to \cs{relCalc}, all with $c=1$:}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\de{Größe}\en{quantity} & \de{Optionen}\en{options} & \de{Bedeutung}\en{meaning}\\
+\midrule
+\texttt{dilation} & \texttt{v}, \texttt{t} & \de{Zeit der einzelnen Uhr}\en{time of the single clock}\\
+ & \texttt{v}, \texttt{tau} & \de{Zeit der synchronisierten Uhren}\en{time of the synchronised clocks}\\
+\texttt{length} & \texttt{v}, \texttt{length} & \de{verkürzte Länge}\en{contracted length}\\
+\texttt{offset} & \texttt{v}, \texttt{distance} & \de{Gangunterschied bewegter Uhren mit diesem Eigenabstand}\en{offset of moving clocks with this proper distance}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzltxexample}[]
+$t'=\relCalc{dilation}{v=0.6, t=5}$, $l=\relCalc{length}{v=0.6, length=3}$,
+$\Delta t'=\relCalc{offset}{v=0.6, distance=3.75}$
+\end{tkzltxexample}
+\begin{center}
+$t'=\relCalc{dilation}{v=0.6, t=5}$, $l=\relCalc{length}{v=0.6, length=3}$,
+$\Delta t'=\relCalc{offset}{v=0.6, distance=3.75}$
+\end{center}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{rel dial}{draw, fill=white, line width=0.8pt}{\de{Zifferblatt}\en{dial}}
+\hhgymStyle{line}{rel dial tick}{draw, line width=0.4pt}{\de{Stundenstriche, rechter Winkel im Dreieck}\en{hour marks, right angle of the triangle}}
+\hhgymStyle{line}{rel hour hand}{draw, line width=1.2pt, line cap=round}{\de{kleiner Zeiger}\en{short hand}}
+\hhgymStyle{line}{rel hand}{draw, line width=0.7pt, line cap=round}{\de{großer Zeiger}\en{long hand}}
+\hhgymStyle{text}{rel clock label}{font=\textbackslash small, inner sep=2pt}{\de{Namen der Uhren und Personen}\en{names of clocks and persons}}
+\hhgymStyle{text}{rel clock value}{font=\textbackslash scriptsize, inner sep=2pt}{\de{Zeiten als Zahlen}\en{times as numbers}}
+\hhgymStyle{line}{rel clock start}{relred}{\de{gerade gestartete Uhr}\en{clock that has just started}}
+\hhgymStyle{line}{rel case}{draw, line width=0.8pt}{\de{Lichtuhr}\en{light clock}}
+\hhgymStyle{line}{rel case ghost}{draw, line width=0.6pt, dashed}{\de{Startplatz der bewegten Lichtuhr}\en{starting place of the moving light clock}}
+\hhgymStyle{line}{rel mirror}{draw=black!55, line width=2.4pt}{\de{Spiegel}\en{mirror}}
+\hhgymStyle{line}{rel beam}{draw, relred, line width=0.8pt, line join=bevel, -\{Stealth[\dots]\}}{\de{Strahl in der Lichtuhr}\en{ray in the light clock}}
+\hhgymStyle{dot}{rel photon}{circle, inner sep=0pt, minimum size=3pt, fill=relred}{\de{Licht beim Start}\en{light at the start}}
+\hhgymStyle{line}{rel triangle}{draw, line width=0.9pt}{\de{Wegdreieck}\en{triangle of paths}}
+\hhgymStyle{line}{rel wave}{draw, relred, line width=0.6pt, -\{Stealth[\dots]\}}{\de{Lichtsignal im Raum}\en{light signal in space}}
+\hhgymStyle{line}{rel flash}{draw, fill=yellow!85!orange, line width=0.4pt, \dots}{\de{Blitz}\en{lightning}}
+\hhgymStyle{line}{rel source}{draw, fill=white, line width=0.6pt}{\de{Lampe}\en{lamp}}
+\hhgymStyle{line}{rel velocity}{draw, line width=0.8pt, -\{Stealth[\dots]\}}{\de{Geschwindigkeitspfeil}\en{velocity arrow}}
+\hhgymStyle{text}{rel text}{font=\textbackslash footnotesize, align=center, inner sep=3pt}{\de{Text unter dem Bild}\en{text below the picture}}
+\hhgymStyle{line}{rel measure}{draw, line width=0.5pt, \{Stealth[\dots]\}-\{Stealth[\dots]\}}{\de{Länge der Lichtuhr}\en{length of the light clock}}
+\hhgymStyle{line}{rel wrong}{relred}{\de{falsche Messung}\en{wrong measurement}}
+\hhgymStyle{line}{rel train}{draw, line width=0.9pt, fill=relblue!12, rounded corners=3pt}{\de{Wagen}\en{carriage}}
+\hhgymStyle{line}{rel train window}{draw, line width=0.4pt, fill=white}{\de{Fenster}\en{windows}}
+\hhgymStyle{line}{rel wheel}{draw, line width=0.8pt, fill=white}{\de{Räder}\en{wheels}}
+\hhgymStyle{line}{rel ground}{draw, line width=1pt}{\de{Bahndamm}\en{embankment}}
+\hhgymStyle{line}{rel scorch}{draw=black!70, line width=2.4pt}{\de{Brandspuren}\en{scorch marks}}
+\hhgymStyle{line}{rel observer}{draw, line width=0.9pt, \dots}{\de{Personen}\en{persons}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{rel dial/.append style={fill=yellow!20, line width=1.4pt},
+  rel hour hand/.append style={line width=2pt},
+  rel wave/.append style={orange, line width=1pt}}
+\relClockSync[pairs=1]}
+\end{tkzexample}
