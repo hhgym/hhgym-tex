@@ -38,7 +38,7 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 | Bibliothek | Inhalt |
 |---|---|
 | `trig` | Einheitskreis mit sin, cos, tan, cot, sec, csc, verknüpfte Graphen, Bogenmaß, besondere Winkel, Symmetrien, Gleichungen, Wirkung von a, b, c, d; Additionstheoreme, doppelter und halber Winkel, Summe in Produkt, rechtwinkliges Dreieck, Sinussatz, Kosinussatz, Flächenformel, Dreiecke schrittweise berechnen |
-| `intercept` | Strahlensätze (V- und X-Figur, Umkehrung, Gegenbeispiel), zentrische Streckung, ähnliche Dreiecke, Mittelparallele, Strecken teilen, goldener Schnitt; Anwendungen: Baumhöhe, Försterdreieck, Flussbreite, Daumensprung, Lochkamera |
+| `intercept` | Strahlensätze (V- und X-Figur, Umkehrung, Gegenbeispiel, beliebig viele Strahlen und Parallelen), zentrische Streckung, ähnliche Dreiecke, Mittelparallele, Strecken teilen, goldener Schnitt; Anwendungen: Baumhöhe, Försterdreieck, Flussbreite, Daumensprung, Lochkamera |
 
 ## Benötigt
 

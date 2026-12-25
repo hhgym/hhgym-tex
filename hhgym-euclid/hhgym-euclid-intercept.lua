@@ -189,6 +189,215 @@ C.intercept = { args = 5, free = true, known = D.set("theorem;figure;factor;a;b;
 end }
 
 --------------------------------------------------------------------------------
+-- beliebig viele Strahlen und Parallelen
+--------------------------------------------------------------------------------
+local function list(v) -- "{1,1.5,-2}" -> Zahlen
+  local t = {}
+  for _, s in ipairs(K.splittop(K.stripbraces(tostring(v)))) do
+    t[#t + 1] = num(s) or fail("Zahl erwartet, nicht " .. trim(s))
+  end
+  return t
+end
+C.interceptlines = { free = true, known = D.set("figure;parallels;factors;angle;angles;a;b;rotate;at;extend;naming;ratio;statement"), run = function(f, P, O)
+  local q = f.q
+  if #P < 3 then fail("Scheitel und mindestens zwei Strahlen erwartet, zum Beispiel {Z,A,B,C}") end
+  local Z, R = P[1], { table.unpack(P, 2) }
+  local n = #R
+  if O.figure ~= nil and O.figure ~= "X" and O.figure ~= "V" then fail("figure: V oder X") end
+
+  -- Lage der Parallelen: die erste geht durch die genannten Punkte, Faktor 1
+  local k = given(O.factors) and list(O.factors)
+  if not k then
+    local m = num(O.parallels, 3)
+    if m < 2 or m ~= math.floor(m) then fail("parallels: ganze Zahl ab 2") end
+    k = {}
+    local near = O.figure == "X" and math.ceil(m / 2) or m
+    for i = 1, m do k[i] = i <= near and 1 + 0.6 * (i - 1) or -1.3 - 0.6 * (i - near - 1) end
+  elseif O.figure == "X" or O.parallels ~= nil then fail("factors legt Anzahl und Lage fest; parallels und figure weglassen (negative Faktoren: andere Seite)") end
+  local m, reach, back = #k, 1, 0
+  if m < 2 then fail("factors: mindestens zwei Werte") end
+  if abs(k[1] - 1) > 1e-9 then fail("factors: der erste Wert ist 1, die Parallele durch die genannten Punkte") end
+  for i, x in ipairs(k) do
+    if abs(x) < 1e-6 then fail("factors: 0 ist nicht erlaubt") end
+    for j = 1, i - 1 do if abs(x - k[j]) < 1e-6 then fail("factors: der Wert " .. short(x) .. " kommt doppelt vor") end end
+    reach, back = max(reach, x), min(back, x)
+  end
+
+  -- Punkte der ersten Parallelen
+  local first, last = R[1], R[n]
+  if not present(P) then
+    local w = given(O.angles) and list(O.angles)
+    if w and #w ~= n then fail("angles: " .. n .. " Winkel erwartet, " .. #w .. " angegeben") end
+    if not w then
+      local all = num(O.angle, 15 * n + 15)
+      if all <= 0 or all >= 180 then fail("angle muss zwischen 0 und 180 Grad liegen") end
+      w = {}
+      for i = 1, n do w[i] = all * (i - 1) / (n - 1) end
+    end
+    for i = 2, n do if w[i] <= w[i - 1] then fail("angles: Winkel der Groesse nach angeben") end end
+    if w[n] - w[1] >= 180 then fail("angles: alle Strahlen muessen in einer Halbebene liegen") end
+    local size = min(2.6, 6.5 / (reach - back))
+    local a, b, t = num(O.a, size), num(O.b, size * 1.15), num(O.rotate, 0)
+    if a <= 0 or b <= 0 then fail("a und b muessen positiv sein") end
+    f:lua(z(Z) .. " = " .. origin(O))
+    f:lua(("%s = %s + point:polar_deg(%s, %s)"):format(z(first), z(Z), number(a), number(w[1] + t)))
+    f:lua(("%s = %s + point:polar_deg(%s, %s)"):format(z(last), z(Z), number(b), number(w[n] + t)))
+    f:new(Z, first, last)
+    for i = 2, n - 1 do
+      f:lua(("%s = intersection(%s, line:new(%s, %s + point:polar_deg(1, %s)))"):format(z(R[i]), f:line(first, last), z(Z), z(Z), number(w[i] + t)))
+      f:new(R[i])
+    end
+  else
+    if abs(cross(Z, first, last)) < 1e-6 then fail("Die Punkte " .. Z .. ", " .. first .. ", " .. last .. " liegen auf einer Geraden") end
+    for i = 2, n - 1 do
+      if abs(cross(first, last, R[i])) > 1e-4 * dist(first, last) then fail("Der Punkt " .. R[i] .. " liegt nicht auf der Geraden " .. first .. last) end
+    end
+  end
+
+  -- Punkte der weiteren Parallelen: A', A'' oder mit naming=index A_1, A_2
+  -- (tkz-elements kennt hoechstens zwei Striche)
+  if O.naming ~= nil and O.naming ~= "index" and O.naming ~= "primes" then fail("naming: primes oder index") end
+  if O.naming == "primes" and m > 3 then fail("naming=primes geht nur bis 3 Parallelen, sonst index") end
+  local index = O.naming == "index" or O.naming == nil and m > 3
+  local X = { R }
+  local all = { Z, table.unpack(R) }
+  for j = 2, m do
+    local from, to = {}, {}
+    X[j] = {}
+    for i, r in ipairs(R) do
+      X[j][i] = index and r .. "_" .. (j - 1) or r .. ("'"):rep(j - 1)
+      from[i], to[i] = z(r), z(X[j][i])
+      all[#all + 1] = X[j][i]
+    end
+    f:lua(("%s = %s:homothety(%s, %s)"):format(table.concat(to, ", "), z(Z), number(k[j]), table.concat(from, ", ")))
+    f:new(table.unpack(X[j]))
+  end
+  local text, find = E.labeller(O), set(O.find)
+
+  -- alle Strecken der Figur unter ihrem Namen: Punkte einer Geraden der Reihe nach
+  local seg, order = {}, {}
+  local function collect(L, ref)
+    local s, e = L[1], L[2]
+    local w = dir(s, e)
+    local function pos(p) local x, y = E.point(p), E.point(s) return (x.re - y.re) * math.cos(w) + (x.im - y.im) * math.sin(w) end
+    table.sort(L, function(u, v) return pos(u) < pos(v) end)
+    local l = { ref = ref, drawn = {}, beside = 0 }
+    for i = 1, #L do for j = i + 1, #L do
+      local t = { L[i], L[j], line = l, from = i, to = j }
+      order[#order + 1] = L[i] .. L[j]
+      seg[L[i] .. L[j]] = t
+      seg[L[j] .. L[i]] = { L[j], L[i], line = l, from = i, to = j }
+    end end
+  end
+  for i, r in ipairs(R) do
+    local L = { Z }
+    for j = 1, m do L[#L + 1] = X[j][i] end
+    collect(L, i <= n / 2 and last or first)
+  end
+  for j = 1, m do collect({ table.unpack(X[j]) }, Z) end
+
+  -- Geraden
+  local e = num(O.extend, 0.5)
+  local function through(style, U, V)
+    local d = dist(U, V)
+    f:tex(("\\tkzDrawLine%s(%s,%s)"):format(opt(style, O.rest, ("add=%s and %s"):format(short(U == Z and 0 or e / d, 3), short(e / d, 3))), U, V))
+  end
+  local far, near = 1, nil
+  for j = 1, m do
+    if k[j] == reach then far = j end
+    if k[j] == back then near = j end
+  end
+  for i = 1, n do through("euclid side", near and X[near][i] or Z, X[far][i]) end
+  for j = 1, m do through("euclid parallel", X[j][1], X[j][n]) end
+
+  -- Verhaeltnisse, zum Beispiel ratio={AB,BC,A'B',B'C'}
+  f:next()
+  local use = {}
+  if given(O.ratio) == "none" then use = {}
+  elseif given(O.ratio) then for _, s in ipairs(K.splittop(K.stripbraces(O.ratio))) do use[#use + 1] = trim(s) end
+  elseif n > 2 then use = { R[1] .. R[2], R[2] .. R[3], X[2][1] .. X[2][2], X[2][2] .. X[2][3] }
+  elseif m > 2 and k[3] > 0 then
+    for i = 1, 2 do use[#use + 1] = X[1][i] .. X[2][i] use[#use + 1] = X[2][i] .. X[3][i] end
+  else use = { Z .. R[1], Z .. X[2][1], Z .. R[2], Z .. X[2][2] } end
+  if #use % 2 == 1 or #use == 2 then fail("ratio: 4, 6, 8, ... Strecken erwartet, immer Zaehler und Nenner") end
+  local outside = false
+  local function draw(s, t, style, plain)
+    local v = seg[s]
+    local l = v.line
+    local free = true
+    for _, d in ipairs(l.drawn) do if v.from < d[2] and d[1] < v.to then free = false end end
+    if plain and v.to - v.from > 1 then free = false end
+    if free then
+      l.drawn[#l.drawn + 1] = { v.from, v.to }
+      if style then f:segment(style, v[1], v[2]) end
+      if l.ref ~= Z then f:segmentlabel(v[1], v[2], t, l.ref)
+      -- Parallelen: Text auf die Strecke, flache auf der Seite von Z (die Punktnamen stehen aussen)
+      elseif t and abs(math.sin(dir(v[1], v[2]))) > 0.75 then
+        f:tex(("\\path (%s) -- node[euclid measure label] {%s} (%s);"):format(v[1], t, v[2]))
+      elseif cross(v[1], v[2], Z) > 0 then f:segmentlabel(v[1], v[2], t)
+      else f:segmentlabel(v[2], v[1], t) end
+    else
+      l.beside, outside = l.beside + 1, true
+      f:measure(v[1], v[2], (cross(v[1], v[2], l.ref) > 0 and 1 or -1) * ((q.values and 0.35 or 0) + 0.5 * l.beside), t, style)
+    end
+  end
+  local done, value = {}, nil
+  for i, s in ipairs(use) do
+    local v = seg[s] or fail("ratio: " .. s .. " ist keine Strecke dieser Figur")
+    if done[s] then fail("ratio: " .. s .. " kommt doppelt vor") end
+    done[s], done[v[2] .. v[1]] = true, true
+    if i % 2 == 0 then
+      local u = seg[use[i - 1]]
+      local x = dist(u[1], u[2]) / dist(v[1], v[2])
+      if value and abs(x / value - 1) > 1e-5 then fail("ratio: " .. use[1] .. ":" .. use[2] .. " und " .. use[i - 1] .. ":" .. s .. " sind verschieden") end
+      value = value or x
+    end
+    draw(s, lengthtext(f, text, find, s, dist(v[1], v[2]), true), "euclid ratio " .. (i - 1) % 2 + 1)
+  end
+  for s in pairs(find) do if not seg[s] then fail("find: " .. s .. " ist keine Strecke dieser Figur") end end
+  -- weitere Texte und gesuchte Strecken
+  for _, s in ipairs(order) do
+    if not done[s] then
+      local v = seg[s]
+      local r = v[2] .. v[1]
+      if text(r) or find[r] then s, v = r, seg[r] end
+      local t = lengthtext(f, text, find, s, dist(v[1], v[2]))
+      if t then draw(s, t, nil, true) end
+    end
+  end
+
+  f.step = 1
+  f:points(nil, table.unpack(all))
+  -- Namen in den groesseren Winkel zwischen Strahl nach aussen und Parallele
+  for j = 1, m do
+    for i = 1, n do
+      local p = X[j][i]
+      local out = dir(Z, p)
+      local along = dir(X[j][1], X[j][n])
+      local x = (math.deg(along - out) + 180) % 360 - 180
+      if abs(x) < 90 then x = x > 0 and x - 180 or x + 180 end
+      f:pointname(p, text, E.side(out + rad(x / 2)))
+    end
+  end
+  local u, v = dir(Z, first), dir(Z, last)
+  f:pointname(Z, text, E.side((near and math.pi / 2 or math.pi) + math.atan(math.sin(u) + math.sin(v), math.cos(u) + math.cos(v))))
+
+  -- Aussage
+  if #use == 0 then return end
+  f.step = f.steps
+  local lines, ratio = {}, {}
+  for j = 1, m do lines[j] = E.mathname(X[j][1]) .. E.mathname(X[j][n]) end
+  for i = 1, #use, 2 do
+    local a, b = seg[use[i]], seg[use[i + 1]]
+    ratio[#ratio + 1] = frac(over(a[1], a[2], 1), over(b[1], b[2], 2))
+  end
+  local left = "$" .. table.concat(lines, "\\parallel ")
+  local right = "\\Rightarrow\\quad " .. table.concat(ratio, "=") .. (q.values and next(find) == nil and eq(q, value) or "") .. "$"
+  local two = m + #ratio > 4
+  E.below(f, O, all, two and { left .. "$", "\\rule{0pt}{20pt}$" .. right } or { left .. "\\quad" .. right }, (two and 0.75 or 0.95) + (outside and 0.5 or 0))
+end }
+
+--------------------------------------------------------------------------------
 -- zentrische Streckung
 --------------------------------------------------------------------------------
 local example = { { 1.7, 0.2 }, { 2.9, 0.7 }, { 1.9, 1.7 }, { 1.1, 1.3 } }
