@@ -65,6 +65,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-logic.lua` | Aussagenlogik: Terme vereinfachen (Quine-McCluskey, mit beliebigen Werten), Normalformen, Teilausdrücke, Syllogismen prüfen; genutzt von hhgym-logic und hhgym-sets |
 | `hhgym-base-rational.lua` | Exakte Brüche: lesen (Brüche, Dezimalzahlen, Prozente), rechnen, vergleichen; bei zu großen Zahlen weiter mit Dezimalzahlen; genutzt von hhgym-stochastics und hhgym-arithmetic |
 | `hhgym-base-numerals.lua` | Zahlen Ziffer für Ziffer: lesen (auch Perioden), runden, verschieben, in LaTeX setzen, Zahlwörter (de, en), römische Zahlen; genutzt von hhgym-arithmetic |
+| `hhgym-base-written.lua` | schriftliches Rechnen: jede Ziffer mit Ort, Übertrag und Schritt, auch mit Komma, Rest, Periode, eingebautem Fehler und eindeutig lösbaren Klecksen; genutzt von hhgym-arithmetic |
 | `hhgym-base-radix.lua` | Zahlensysteme zu beliebiger Basis: lesen, umrechnen (auch Perioden), fortgesetztes Teilen, in LaTeX setzen; genutzt von hhgym-arithmetic |
 | `hhgym-base-polynomial.lua` | Terme wie `2x`, `-3y^2`: Klammern ausmultiplizieren, zusammenfassen, in LaTeX setzen; genutzt von hhgym-arithmetic |
 | `hhgym-base-pascal.lua` | zeichnet das Pascalsche Dreieck; genutzt von hhgym-arithmetic und hhgym-stochastics |

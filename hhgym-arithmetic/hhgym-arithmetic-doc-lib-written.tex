@@ -1,0 +1,218 @@
+% hhgym-arithmetic, Bibliothek / library written
+\hhgymLibrarySection{written}{\de{Schriftliches Rechnen}\en{Written calculation}}\label{sec:written}
+\de{Die vier schriftlichen Rechenverfahren, dazu halbschriftliche Wege, Malkreuz und Überschlag. Man gibt die Aufgabe
+an, das Paket rechnet jede Ziffer aus und setzt Übertragsziffern, Komma, Rest und Periode.}
+\en{The four written methods, together with semi-written ways, the grid method and estimates. You give the task; the
+package computes every digit and sets carried digits, decimal point, remainder and repeating part.}
+
+\de{Eine Aufgabe schreibt man als \texttt{347+285}, \texttt{5032-1768}, \texttt{347*26} oder \texttt{3656:8}; auch
+\texttt{\textbackslash cdot} und \texttt{/} werden verstanden, als Dezimalzeichen Komma und Punkt. Die Zahlen sind
+natürliche Zahlen oder Dezimalzahlen ohne Periode, bei Addition und Subtraktion auch mehr als zwei.}
+\en{A task is written as \texttt{347+285}, \texttt{5032-1768}, \texttt{347*26} or \texttt{3656:8};
+\texttt{\textbackslash cdot} and \texttt{/} are understood as well, and both comma and point as decimal separator. The
+numbers are natural numbers or terminating decimals; addition and subtraction take more than two.}
+
+\de{Diese Optionen gelten für alle vier schriftlichen Verfahren:}
+\en{These options apply to all four written methods:}
+\begin{hhgymTable}
+\OptHead
+\TOline{carries}{true}{\de{Übertragsziffern schreiben}\en{write the carried digits}}
+\TOline{pad}{true}{\de{fehlende Endnullen grau ergänzen (Addition, Subtraktion)}\en{add missing final zeros in grey (addition, subtraction)}}
+\TOline{blank}{false}{\de{nur die Aufgabe, der Platz zum Rechnen bleibt frei; \texttt{solutions} füllt ihn}\en{only the task, with room for the calculation; \texttt{solutions} fills it}}
+\TOline{gaps}{---}{\de{einzelne berechnete Ziffern als Kästchen: Anzahl oder \texttt{all}}\en{some computed digits as empty boxes: their number or \texttt{all}}}
+\TOline{blots}{---}{\de{so viele Ziffern mit Klecksen verdecken, auch in der Aufgabe; ohne Wert 3. Es gibt immer genau eine Lösung}\en{cover this many digits with ink blots, also in the task; 3 without a value. There is always exactly one solution}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken, Kleckse und Fehlerstellen}\en{another choice of gaps, blots and mistakes}}
+\TOline{error}{---}{\de{typischen Fehler einbauen; mit \texttt{solutions} wird er erklärt}\en{build in a typical mistake; \texttt{solutions} explains it}}
+\TOline{estimate}{false}{\de{Überschlag darunter, auch mit Stelle: \texttt{estimate=10}}\en{estimate below, also with a place: \texttt{estimate=10}}}
+\TOline{check}{false}{\de{Probe darunter}\en{check below}}
+\TOline{statement}{false}{\de{Aufgabe mit Ergebnis als Gleichung darunter}\en{task and result as an equation below}}
+\TOline{cell}{0.36}{\de{Abstand der Ziffern in cm; auf Karopapier ein Kästchen}\en{distance of the digits in cm; one square on squared paper}}
+\TOline{row height}{0.46}{\de{Abstand der Zeilen in cm; auf Karopapier ein Kästchen}\en{distance of the rows in cm; one square on squared paper}}
+\arithDocPicture
+\end{hhgymTable}
+\newcommand\arithDocWritten{\TOline{\de{gemeinsame}\en{common}}{}{\texttt{carries, pad, blank, gaps, blots, seed, estimate, check, statement, cell, row height, grid, grid step, step, name}}}
+\newcommand\arithDocTask{\de{Aufgabe}\en{task}}
+
+\subsection{\de{Addition und Subtraktion}\en{Addition and subtraction}}
+\hhgymMacroSection{arithAdd}
+\begin{NewMacroBox}{arithAdd}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocTask}}
+\de{Schriftliche Addition mit beliebig vielen Summanden.}
+\en{Written addition with any number of terms.}
+\begin{hhgymTable}
+\OptHead
+\TOline{error}{---}{\de{\texttt{carry}: einen Übertrag vergessen}\en{\texttt{carry}: forget to carry once}}
+\arithDocWritten
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithAdd{347+285+96}\qquad
+\arithAdd[grid, estimate, check]{3,5+12,47}\qquad
+\arithAdd[blank, grid]{4785+396}
+\end{tkzexample}
+
+\hhgymMacroSection{arithSubtract}
+\begin{NewMacroBox}{arithSubtract}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocTask}}
+\de{Schriftliche Subtraktion, voreingestellt durch Ergänzen mit Übertragsziffer, wahlweise durch Entbündeln.}
+\en{Written subtraction, by default by adding on with carried digits, alternatively by regrouping.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{complement}{\de{\texttt{regroup}: Entbündeln, die geänderten Ziffern stehen oben}\en{\texttt{regroup}: regrouping, the changed digits are written on top}}
+\TOline{error}{swap}{\de{\texttt{swap}: immer die kleinere von der größeren Ziffer abziehen; \texttt{carry}: Übertrag oder Tausch vergessen}\en{\texttt{swap}: always take the smaller digit from the larger one; \texttt{carry}: forget to carry or to exchange}}
+\arithDocWritten
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithSubtract{5032-1768}\qquad
+\arithSubtract[method=regroup]{5032-1768}\qquad
+\arithSubtract{12-3,45}\qquad
+\arithSubtract[check]{905-127-388}
+\end{tkzexample}
+
+\subsection{\de{Multiplikation und Division}\en{Multiplication and division}}
+\hhgymMacroSection{arithMultiply}
+\begin{NewMacroBox}{arithMultiply}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocTask}}
+\de{Schriftliche Multiplikation. Jedes Teilprodukt endet unter der Ziffer, mit der multipliziert wurde.}
+\en{Written multiplication. Every partial product ends below the digit it was multiplied by.}
+\begin{hhgymTable}
+\OptHead
+\TOline{layout}{\de{Sprache}\en{language}}{\de{\texttt{line}: Faktoren nebeneinander (Vorgabe im Deutschen); \texttt{stacked}: untereinander}\en{\texttt{line}: factors side by side (default in German); \texttt{stacked}: one below the other}}
+\TOline{order}{\de{passend}\en{fitting}}{\de{mit der höchsten (\texttt{high}) oder der letzten Ziffer (\texttt{low}) beginnen; Vorgabe \texttt{high}, bei \texttt{stacked} \texttt{low}}\en{start with the highest (\texttt{high}) or the last digit (\texttt{low}); default \texttt{high}, with \texttt{stacked} \texttt{low}}}
+\TOline{zeros}{true}{\de{Zeilen aus Nullen schreiben}\en{write rows of zeros}}
+\TOline{error}{carry}{\de{\texttt{carry}: Übertrag vergessen; \texttt{shift}: Teilprodukte nicht einrücken}\en{\texttt{carry}: forget to carry; \texttt{shift}: do not shift the partial products}}
+\arithDocWritten
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithMultiply[layout=line]{347*26}\qquad
+\arithMultiply[layout=line, grid]{3,47*2,06}\qquad
+\arithMultiply[layout=stacked]{347*26}\par
+\arithMultiply[zeros=false, estimate, check]{347*206}
+\end{tkzexample}
+
+\hhgymMacroSection{arithDivide}
+\begin{NewMacroBox}{arithDivide}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocTask}}
+\de{Schriftliche Division. Bei natürlichen Zahlen bleibt ein Rest stehen, bei Dezimalzahlen wird weitergerechnet, bis
+die Rechnung aufgeht oder sich wiederholt. Hat der Divisor ein Komma, werden zuerst beide Kommas verschoben.}
+\en{Written division. With natural numbers a remainder is left; with decimals the calculation goes on until it terminates
+or repeats. If the divisor has decimal places, the decimal points of both numbers are moved first.}
+\begin{hhgymTable}
+\OptHead
+\TOline{layout}{\de{Sprache}\en{language}}{\de{\texttt{line}: $3656:8=457$ (Vorgabe im Deutschen); \texttt{bracket}: Ergebnis über dem Dividenden}\en{\texttt{line}: $3656:8=457$ (default in German); \texttt{bracket}: quotient above the dividend}}
+\TOline{remainder}{\de{passend}\en{fitting}}{\de{\texttt{true}: mit Rest aufhören; \texttt{false}: nach dem Komma weiterrechnen}\en{\texttt{true}: stop with a remainder; \texttt{false}: continue after the decimal point}}
+\TOline{digits}{8}{\de{höchstens so viele Stellen nach dem Komma}\en{at most this many decimal places}}
+\TOline{zeros}{true}{\de{auch den Schritt mit 0 ausschreiben}\en{write out steps with 0, too}}
+\TOline{minus}{false}{\de{Minuszeichen vor die Teilprodukte}\en{minus signs in front of the products}}
+\TOline{error}{zero}{\de{\texttt{zero}: Null im Ergebnis vergessen; \texttt{remainder}: Rest vergessen}\en{\texttt{zero}: leave out a zero in the quotient; \texttt{remainder}: leave out the remainder}}
+\arithDocWritten
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithDivide[layout=line]{3656:8}\qquad
+\arithDivide[layout=line, grid, check]{3656:7}\par
+\arithDivide[layout=bracket]{3656:8}\qquad
+\arithDivide[layout=line, minus, zeros=false]{816:8}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithDivide[remainder=false]{5:6}\qquad
+\arithDivide[estimate, check]{7,5:0,25}
+\end{tkzexample}
+
+\subsection{\de{Lücken, Kleckse, Fehler, Schritte}\en{Gaps, ink blots, mistakes, steps}}
+\begin{tkzexample}[wide]
+\arithDivide[gaps=4]{3656:8}\qquad
+\arithDivide[blots=3]{3656:8}\par
+\arithDivide[error]{816:8}\par
+{\hhgymset{solutions}\arithDivide[error]{816:8}}\par
+\arithMultiply[step=1]{347*26}\quad
+\arithMultiply[step=2]{347*26}\quad \arithMultiply[step=3]{347*26}
+\end{tkzexample}
+
+\subsection{\de{Halbschriftlich, Malkreuz, Überschlag}\en{Semi-written methods, grid method, estimates}}
+\hhgymMacroSection{arithPartial}
+\begin{NewMacroBox}{arithPartial}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocTask}}
+\de{Halbschriftliches Rechnen: Die Aufgabe wird in leichte Teile zerlegt, jeder Teil steht in einer Zeile.}
+\en{Semi-written calculation: the task is split into easy parts, one per line.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{\de{passend}\en{fitting}}{\de{\texttt{steps}: schrittweise ($+$, $-$); \texttt{places}: stellenweise ($+$, $\cdot$, $:$); \texttt{compensate}: Hilfsaufgabe mit einer glatten Zahl ($+$, $-$, $\cdot$); \texttt{complete}: Ergänzen ($-$)}\en{\texttt{steps}: step by step ($+$, $-$); \texttt{places}: by places ($+$, $\cdot$, $:$); \texttt{compensate}: easier task with a round number ($+$, $-$, $\cdot$); \texttt{complete}: adding on ($-$)}}
+\TOline{blank}{false}{\de{Ergebnisse als Kästchen; \texttt{solutions} füllt sie}\en{results as empty boxes; \texttt{solutions} fills them}}
+\TOline{gaps}{---}{\de{nur in einigen Zeilen: Anzahl oder \texttt{all}}\en{only in some lines: their number or \texttt{all}}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\TOline{row height}{0.55}{\de{Abstand der Zeilen in cm}\en{distance of the rows in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithPartial{347+285}\qquad
+\arithPartial[method=places]{347+285}\par
+\arithPartial[method=compensate]{532-298}\qquad
+\arithPartial[method=complete]{532-185}\par
+\arithPartial{347*6}\qquad
+\arithPartial[blank]{3656:8}
+\end{tkzexample}
+
+\hhgymMacroSection{arithCross}
+\begin{NewMacroBox}{arithCross}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocTask}}
+\de{Malkreuz: Beide Faktoren werden in ihre Stellen zerlegt. Dieselbe Rechnung als Fläche zeichnet
+\cs{arithAreaModel} aus der Bibliothek \texttt{binomial}.}
+\en{Grid method: both factors are split into their places. \cs{arithAreaModel} from the library \texttt{binomial} draws the
+same calculation as an area.}
+\begin{hhgymTable}
+\OptHead
+\TOline{sums}{true}{\de{Zeilensummen und Ergebnis anfügen}\en{add the sums of the rows and the result}}
+\TOline{statement}{false}{\de{Aufgabe mit Ergebnis darunter}\en{task and result below}}
+\TOline{column width}{\de{passend}\en{fitting}}{\de{Spaltenbreite in cm}\en{width of the columns in cm}}
+\TOline{row height}{0.6}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\TOline{blank}{false}{\de{alle Produkte und Summen leer lassen; \texttt{solutions} trägt sie ein}\en{leave all products and sums empty; \texttt{solutions} fills them in}}
+\TOline{gaps}{---}{\de{nur einzelne Produkte: Anzahl oder \texttt{all}}\en{only some products: their number or \texttt{all}}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithCross[statement]{347*26}\qquad
+\arithCross[blank]{47*23}
+\end{tkzexample}
+
+\hhgymMacroSection{arithEstimate}
+\begin{NewMacroBox}{arithEstimate}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocTask}}
+\de{Überschlag im Text. Summanden werden auf dieselbe Stelle gerundet, Faktoren auf ihre erste Ziffer. Bei der Division
+wird der Dividend so gewählt, dass die Aufgabe im Kopf aufgeht.}
+\en{Estimate in the text. Terms of a sum are rounded to the same place, factors to their first digit. For a division, the
+dividend is chosen so that the task can be done mentally.}
+\begin{hhgymTable}
+\OptHead
+\TOline{equation}{false}{\de{die Aufgabe davor setzen}\en{put the task in front}}
+\TOline{gap}{false}{\de{Rechnung und Ergebnis als Kästchen; \texttt{solutions} füllt sie}\en{calculation and result as empty boxes; \texttt{solutions} fills them}}
+\TOline{place}{\de{passend}\en{fitting}}{\de{Stelle zum Runden, zum Beispiel \texttt{10} (nicht bei der Division)}\en{place for rounding, e.\,g. \texttt{10} (not for divisions)}}
+\arithDocGroup
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithEstimate[equation]{347+285}, \quad
+\arithEstimate[equation, place=10]{347+285}\\
+\arithEstimate[equation]{347*26}, \quad
+\arithEstimate[equation]{3656:8}\\
+\arithEstimate[equation, gap]{5032-1768}
+\end{tkzexample}
+
+\subsection{\de{Stile des schriftlichen Rechnens}\en{Styles of written calculation}}
+\begin{hhgymStyles}
+\hhgymStyle{text}{arith written}{inner sep=0pt}{\de{Ziffern und Rechenzeichen}\en{digits and operators}}
+\hhgymStyle{text}{arith written zero}{inner sep=0pt, text=black!40}{\de{ergänzte Nullen}\en{added zeros}}
+\hhgymStyle{line}{arith written line}{draw=black, line width=0.6pt}{\de{Striche}\en{rules}}
+\hhgymStyle{text}{arith written note}{inner ysep=0pt, inner xsep=0pt}{\de{Zeilen darunter, halbschriftliche Rechnung}\en{lines below, semi-written calculation}}
+\hhgymStyle{text}{arith carry}{inner sep=0pt, font=\textbackslash scriptsize, text=arithcolor}{\de{Übertragsziffern}\en{carried digits}}
+\hhgymStyle{line}{arith struck}{draw=arithcolor, line width=0.6pt}{\de{durchgestrichene Ziffern beim Entbündeln}\en{struck out digits when regrouping}}
+\hhgymStyle{line}{arith period}{draw=black, line width=0.5pt}{\de{Strich über der Periode}\en{bar above the repeating part}}
+\hhgymStyle{line}{arith written gap}{draw=black!70, line width=0.4pt}{\de{Kästchen der Lücken}\en{boxes of the gaps}}
+\hhgymStyle{area}{arith blot}{fill=blue!45!black, draw=none, rounded corners=1.5pt}{\de{Kleckse}\en{ink blots}}
+\hhgymStyle{text}{arith written wrong}{text=red!80!black}{\de{falsche Ziffern in der Lösung}\en{wrong digits in the solution}}
+\hhgymStyle{area}{arith cross total}{draw=black, fill=arithcolor!15, line width=0.9pt}{\de{Ergebnis des Malkreuzes}\en{result of the grid method}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith carry/.append style={text=red},
+  arith written/.append style={font=\ttfamily},
+  arith blot/.append style={fill=violet}}
+\arithAdd{347+285+96}\qquad \arithAdd[blots=2]{347+285}
+\end{tkzexample}

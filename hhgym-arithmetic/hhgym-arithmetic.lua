@@ -85,7 +85,9 @@ require("hhgym-arithmetic-places")(T)
 
 -- Befehle der Bibliotheken: ihr Rechenteil wird erst bei Bedarf geladen
 local parts = { arithExpand = "binomial", arithAreaModel = "binomial", arithBinomialFormula = "binomial", arithPowerArea = "binomial",
-  arithCube = "binomial", arithPascal = "binomial", arithPascalPyramid = "binomial" }
+  arithCube = "binomial", arithPascal = "binomial", arithPascalPyramid = "binomial",
+  arithAdd = "written", arithSubtract = "written", arithMultiply = "written", arithDivide = "written", arithPartial = "written",
+  arithCross = "written", arithEstimate = "written" }
 local loaded = {}
 local function need(cmd)
   local p = parts[cmd] or cmd:find("^arithBase") and "bases"

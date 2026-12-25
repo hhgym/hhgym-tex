@@ -43,14 +43,15 @@ für den Schwarzweißdruck.
 
 ## Bibliotheken
 
-`\usepackage[bases,binomial]{hhgym-arithmetic}` lädt sie.
+`\usepackage[written,bases,binomial]{hhgym-arithmetic}` lädt sie.
 
 | Bibliothek | Inhalt |
 |---|---|
+| `written` | schriftliches Rechnen, halbschriftliche Verfahren, Malkreuz, Überschlag: `\arithAdd`, `\arithSubtract`, `\arithMultiply`, `\arithDivide`, `\arithPartial`, `\arithCross`, `\arithEstimate` |
 | `bases` | Zahlensysteme zu beliebiger Basis: `\arithBase`, `\arithBaseExpanded`, `\arithBaseDivision`, `\arithBasePlaces`, `\arithBaseGroups`, `\arithBaseTable`, `\arithBaseOperations` |
 | `binomial` | binomische Formeln, höhere Potenzen, mehrere Summanden, Pascalsches Dreieck: `\arithExpand`, `\arithAreaModel`, `\arithBinomialFormula`, `\arithCube`, `\arithPowerArea`, `\arithPascal`, `\arithPascalPyramid` |
 
-Bibliotheken für schriftliches Rechnen, Brüche, Prozente, Größen und Gleichungen
+Bibliotheken für Brüche, Prozente, Größen und Gleichungen
 sind geplant.
 
 ## Benötigt
