@@ -343,7 +343,7 @@ function cmd.collision.draw(W, _, m, rest, o)
         if abs(v) < 5e-7 then v = 0 end
         local z = v < 0 and -1 or 1
         if q.m < 1e-9 then                    -- Lichtteilchen
-          P.wave(o, "rel wave,rel photon", { x - z * 0.6, y }, { x + z * 0.6, y })
+          P.wave(o, "rel wave,rel quantum", { x - z * 0.6, y }, { x + z * 0.6, y })
           if val then o:node("rel clock label,below", { x, y - 0.25 }, "$E=" .. rn(q.E) .. "$") end
         else
           local r = max(0.14, 0.42 * (q.m / big) ^ (1 / 3))
@@ -412,8 +412,8 @@ function cmd.compton.draw(W, _, m, rest, o)
   local function ray(z, r) return { r * cos(z), r * sin(z) } end
   local up = a < 0 and "below" or "above"
   o:line("rel readoff", { 0, 0 }, { R, 0 })
-  P.wave(o, "rel wave,rel photon", { -R - 0.2, 0 }, { -0.25, 0 })
-  o:stage(2); P.wave(o, "rel wave,rel photon", ray(a, 0.25), ray(a, R + 0.2))
+  P.wave(o, "rel wave,rel quantum", { -R - 0.2, 0 }, { -0.25, 0 })
+  o:stage(2); P.wave(o, "rel wave,rel quantum", ray(a, 0.25), ray(a, R + 0.2))
   o:stage(2); local u = LR.kinspeed(e - e2)
   if u > 1e-6 then
     o:line("rel recoil", { 0, 0 }, ray(-b, 1.1 + (R - 1.1) * u)) end

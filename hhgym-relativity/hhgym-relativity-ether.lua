@@ -9,7 +9,7 @@ local cmd, str, join, num, warn, number = T.cmd, T.str, T.join, T.I.num, T.I.war
 local sqrt, abs, min, max, floor, pi = math.sqrt, math.abs, math.min, math.max, math.floor, math.pi
 local LR = require("hhgym-base-relativity")
 local P = T.parts()
-local f, caption = P.f, P.caption
+local f, caption, fringes = P.f, P.caption, P.fringes
 local C = 299792.458                         -- Lichtgeschwindigkeit in km/s
 
 local function bool(v, default) return K.bool(v, default) end
@@ -45,27 +45,6 @@ local function shiftat(q, a)
 end
 T.calcs["fringe shift"] = function(m) return shiftat(setup(m), num(m.rotate, 90)) end
 T.calcs["aberration"] = function(m) return math.deg(math.atan(num(m.wind, 30) / C)) * 3600 end
-
-------------------------------------------------------------------------
--- Streifen im Rechteck, Verschiebung k Streifen nach rechts; Q bildet Punkte ab
-------------------------------------------------------------------------
-local function fringes(o, Q, x1, x2, y1, y2, k, spacing)
-  local n = max(20, floor((x2 - x1) / 0.03 + 0.5))
-  local xm, h = (x1 + x2) / 2, (x2 - x1) / n
-  local a, last
-  local function flush(i)
-    if not last then return end
-    local e = min(x2, x1 + i * h + 0.012)     -- kleine Ueberlappung gegen helle Fugen
-    o:poly("rel fringe,fill=relfringe!" .. last .. "!relfringedark",
-      { Q(x1 + a * h, y1), Q(e, y1), Q(e, y2), Q(x1 + a * h, y2) }, true)
-  end
-  for i = 0, n - 1 do
-    local x = x1 + (i + 0.5) * h
-    local I = floor(100 * math.cos(pi * ((x - xm) / spacing - k)) ^ 2 + 0.5)
-    if I ~= last then flush(i); a, last = i, I end
-  end
-  flush(n)
-end
 
 ------------------------------------------------------------------------
 -- \relMichelson

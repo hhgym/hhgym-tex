@@ -177,6 +177,40 @@ function P.legend(o, x, y, list)
     o:node("rel clock label,right", { x + 0.65, z }, l[2]) end
 end
 
+-- Interferenzstreifen im Rechteck, Verschiebung k Streifen nach rechts; Q bildet Punkte ab
+function P.fringes(o, Q, x1, x2, y1, y2, k, spacing)
+  local n = max(20, floor((x2 - x1) / 0.03 + 0.5))
+  local xm, h = (x1 + x2) / 2, (x2 - x1) / n
+  local a, last
+  local function flush(i)
+    if not last then return end
+    local e = min(x2, x1 + i * h + 0.012)     -- kleine Ueberlappung gegen helle Fugen
+    o:poly("rel fringe,fill=relfringe!" .. last .. "!relfringedark",
+      { Q(x1 + a * h, y1), Q(e, y1), Q(e, y2), Q(x1 + a * h, y2) }, true)
+  end
+  for i = 0, n - 1 do
+    local x = x1 + (i + 0.5) * h
+    local I = floor(100 * math.cos(pi * ((x - xm) / spacing - k)) ^ 2 + 0.5)
+    if I ~= last then flush(i); a, last = i, I end
+  end
+  flush(n)
+end
+
+-- Kleine Helfer fuer die Bibliotheken: names=<Liste>, Abbildung ohne Bezugssysteme, Zahl im Mathesatz
+function P.names(m, default)
+  local s, d = K.splittop(str(m.names, default)), K.splittop(default)
+  for i = 1, #d do s[i] = K.trim(s[i] or d[i]) end
+  return s
+end
+local function flat() return "frames={S},axes=none,ticks=none,unit=1" end
+function P.new(name, opts)
+  T.cmd[name] = { opts = T.D.set(opts), build = function() return {} end, scene = flat } end
+function P.rn(x, digits) return "\\relnum{" .. K.fmt(x, digits or 6) .. "}" end
+function P.choice(warn, name, x, list)
+  for w in list:gmatch("[^;]+") do if w == x then return x end end
+  warn(name .. ": " .. list:gsub(";", ", ")); return (list:match("[^;]+"))
+end
+
 P.f, P.sgn, P.lerp, P.caption, P.velocity = f, sgn, lerp, caption, velocity
 P.ellipse, P.wave, P.flash, P.lamp, P.person = ellipse, wave, flash, lamp, person
 return P
