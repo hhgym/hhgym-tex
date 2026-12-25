@@ -22,7 +22,7 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 
 ```latex
 \usepackage{hhgym-euclid}
-\usepackage[trig,intercept,pythagoras,circles,centers,polygons,classics]{hhgym-euclid}   % oder gleich mit Bibliotheken
+\usepackage[constructions,trig,intercept,pythagoras,circles,centers,polygons,classics]{hhgym-euclid}   % oder gleich mit Bibliotheken
 \usetikzeuclidlibrary{trig}       % oder später in der Präambel
 
 \begin{euclidscene}
@@ -37,6 +37,7 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 
 | Bibliothek | Inhalt |
 |---|---|
+| `constructions` | Grundkonstruktionen mit Zirkel und Lineal Schritt für Schritt (Strecke und Winkel halbieren, Lot, Senkrechte, Parallele, Strecke und Winkel übertragen, 60°, Kreismittelpunkt), Vierecke aus Angaben konstruieren, Beschreibung in Worten, Kongruenzsätze mit Gegenbeispielen |
 | `trig` | Einheitskreis mit sin, cos, tan, cot, sec, csc, verknüpfte Graphen, Bogenmaß, besondere Winkel, Symmetrien, Gleichungen, Wirkung von a, b, c, d; Additionstheoreme, doppelter und halber Winkel, Summe in Produkt, rechtwinkliges Dreieck, Sinussatz, Kosinussatz, Flächenformel, Dreiecke schrittweise berechnen |
 | `intercept` | Strahlensätze (V- und X-Figur, Umkehrung, Gegenbeispiel, beliebig viele Strahlen und Parallelen), zentrische Streckung, ähnliche Dreiecke, Mittelparallele, Strecken teilen, goldener Schnitt; Anwendungen: Baumhöhe, Försterdreieck, Flussbreite, Daumensprung, Lochkamera |
 | `pythagoras` | Satz des Pythagoras (auch mit Halbkreisen und Vielecken), Kathetensatz, Höhensatz, sechs Beweise als Bildfolge, Umkehrung, Möndchen des Hippokrates, Quadratur des Rechtecks, Wurzelschnecke, Tripel, Rechenwege; Anwendungen: Quadrat, Quader, Abstand, Leiter |
@@ -44,6 +45,11 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 | `centers` | Umkreis, Inkreis, Ankreise, Schwerpunkt und Höhenschnittpunkt mit ihren Linien, Euler-Gerade, Feuerbachkreis mit Berührpunkten, Vergleich von spitz-, recht- und stumpfwinkligem Dreieck, Mitten- und Höhenfußpunktdreieck, Fermat-, Gergonne-, Nagel- und Lemoine-Punkt |
 | `polygons` | Vierecke mit Diagonalen, Winkeln und Symmetrien, Haus der Vierecke, Flächenformeln durch Zerlegen und Ergänzen, Kreisfläche aus Sektoren, π nach Archimedes, regelmäßige Vielecke mit Konstruktion von Quadrat, Fünfeck und Sechseck, Spiegelung, Drehung, Punktspiegelung, Verschiebung, Gleitspiegelung, Scherung und ihre Verkettung |
 | `classics` | Sätze von Ceva, Menelaos, Napoleon, Morley und Varignon, Simson-Gerade, Schmetterlingssatz, Kreis des Apollonios, Dreiteilung des Winkels nach Archimedes, Tangram |
+
+## Schwarzweißdruck
+
+`\hhgymset{print=bw}` setzt alle Figuren in Grau und unterscheidet Linien und Flächen durch Strichmuster und
+Schraffuren. Nur für dieses Paket: `\euclidset{print=bw}`, für eine Figur: `[print=bw]`.
 
 ## Benötigt
 

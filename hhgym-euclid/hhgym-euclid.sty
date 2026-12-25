@@ -12,12 +12,12 @@
 %% \euclidPerpendicular \euclidParallel \euclidAngle \euclidAnglePair \euclidAngleSum
 %% \euclidMeasure \euclidValue \euclidRawValue \euclidStepCount
 %% Bibliotheken (Paketoption oder \usetikzeuclidlibrary): trig, intercept, pythagoras, circles, centers,
-%% polygons, classics
+%% polygons, classics, constructions
 %%
 %% tkz-elements rechnet, tkz-euclide zeichnet; den Code dafuer schreiben
 %% hhgym-euclid.lua und hhgym-euclid-core.lua. Nur LuaLaTeX.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-euclid}[2026/12/25 v0.8.1 Schulgeometrie mit tkz-elements und tkz-euclide]
+\ProvidesPackage{hhgym-euclid}[2026/12/25 v0.9 Schulgeometrie mit tkz-elements und tkz-euclide]
 \RequirePackage{iftex}
 \ifluatex\else
   \PackageError{hhgym-euclid}{Dieses Paket braucht LuaLaTeX (this package needs LuaLaTeX)}%
@@ -31,6 +31,7 @@
     {Bitte TeX Live aktualisieren: tlmgr update tkz-elements tkz-euclide}}
 \RequirePackage{hhgym-base}[2026/12/24]
 \input{hhgym-base-listing.code.tex}
+\usetikzlibrary{patterns.meta}
 \hhgym@setversion\euclid@version{hhgym-euclid}
 \def\euclid@liblist{}
 \DeclareOption*{\edef\euclid@liblist{\euclid@liblist,\CurrentOption}}
@@ -125,9 +126,12 @@
   \ifpgfpicture
     \euclid@run{#1}{#2}{#3}{#4}{#5}%
   \else
-    \begin{euclidscene}\euclid@run{#1}{#2}{#3}{#4}{#5}\end{euclidscene}%
+    \edef\euclid@tmp{\directlua{euclid.printof("\luaescapestring{\detokenize{#3}}")}}%
+    \expandafter\euclid@alone\expandafter{\euclid@tmp}{\euclid@run{#1}{#2}{#3}{#4}{#5}}%
   \fi}
+\def\euclid@alone#1#2{\begin{euclidscene}[#1]#2\end{euclidscene}}
 \def\euclid@run#1#2#3#4#5{%
+  \euclid@bwcheck
   \begingroup
     \hhgym@setlang
     \euclid@collect{#5}%
@@ -149,6 +153,8 @@
   \protected@edef\euclid@o{#1}\protected@edef\euclid@d{\euclid@defaults}%
   \directlua{euclid.options{opts="\luaescapestring{\detokenize\expandafter{\euclid@o}}",
     defaults="\luaescapestring{\detokenize\expandafter{\euclid@d}}"}}%
+  \ifx\euclid@print\@empty\else\expandafter\euclid@setprint\expandafter{\euclid@print}\fi
+  \euclid@bwcheck
   \setbox\euclid@box\hbox\bgroup
   \expandafter\euclid@begin\expandafter{\euclid@tikz}%
 }{%
@@ -167,6 +173,17 @@
 \def\euclid@begin#1{%
   \begin{tikzpicture}[baseline=(current bounding box.center),#1]%
   \directlua{euclid.begin("\pgfpictureid")}}
+
+%--------------------------------------------------------------------------
+% Schwarzweissdruck: \hhgymset{print=bw}, \euclidset{print=bw} oder [print=bw]
+%--------------------------------------------------------------------------
+% Farben werden grau, dazu Strichmuster und Schraffuren aus hhgymeuclidprint.code.tex.
+% Gilt bis zum Ende der Gruppe, also fuer eine Szene bzw. ein tikzpicture.
+\def\euclid@setprint#1{\hhgymset{print=#1}}
+\def\euclid@bwon{0}
+\def\euclid@bwcheck{\ifhhgym@bw\if0\euclid@bwon\def\euclid@bwon{1}\euclid@bwstyles\fi\fi}
+\def\euclid@bw#1#2{\pgfkeysifdefined{/tikz/euclid #1/.@cmd}{\tikzset{euclid #1/.append style={#2}}}{}}
+\input{hhgymeuclidprint.code.tex}
 
 %--------------------------------------------------------------------------
 % Erzeugten Code zeigen

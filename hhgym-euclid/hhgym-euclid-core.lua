@@ -401,6 +401,128 @@ function E.low(f, list, M, r) -- Aussage unter die Punkte und den Kreis um M mit
   end
 end
 
+--------------------------------------------------------------------------------
+-- zwei Dreiecke nebeneinander: Aehnlichkeit und Kongruenz
+--------------------------------------------------------------------------------
+-- angles, sides: Stuecke, die uebereinstimmen; dann Name des Satzes deutsch und englisch
+local cases = {
+  aa = { angles = { 1, 2 }, sides = {}, "WW", "AA" },
+  aaa = { angles = { 1, 2, 3 }, sides = {}, "WWW", "AAA" },
+  sas = { angles = { 3 }, sides = { 1, 2 }, "SWS", "SAS" },
+  sss = { angles = {}, sides = { 1, 2, 3 }, "SSS", "SSS" },
+  asa = { angles = { 1, 2 }, sides = { 3 }, "WSW", "ASA" },
+  saa = { angles = { 1, 3 }, sides = { 3 }, "SWW", "SAA" },
+  ssa = { angles = { 1 }, sides = { 1, 3 }, "SsW", "SsA" },
+}
+-- o: case = Satz oder nil, factor, congruent = true|nil
+function E.twotriangles(f, P, O, o)
+  local q, k, case, same = f.q, o.factor, o.case, o.congruent
+  local counter = K.bool(O.counterexample, false) or case == "aaa"
+  if counter and case ~= "ssa" and case ~= "aaa" then fail("counterexample gibt es bei theorem=ssa" .. (same and " und theorem=aaa" or "")) end
+  E.build(f, P, O, counter and case == "ssa" and { a = "2.1", c = "3", alpha = "38" } or same and q.values and { a = "3", b = "2.6", c = "3.9" } or { a = "2", b = "1.7", c = "2.5" })
+  if case == "ssa" then
+    local a, c = dist(P[2], P[3]), dist(P[1], P[2])
+    if not counter and a < c - 1e-6 then fail("ssa: die Seite a muss mindestens so lang sein wie c; sonst hilft counterexample") end
+    if counter and (a > c - 1e-6 or abs(cross(P[1], P[2], P[3])) < 1e-6 or abs(angle(P[1], P[3], P[2]) - 90) < 1e-3) then
+      fail("counterexample braucht eine Seite a, die kuerzer ist als c, und keinen rechten Winkel bei " .. P[3])
+    end
+  end
+  local own = type(O.image) == "string" and E.names(O.image) or {}
+  local Q = {}
+  for i = 1, 3 do Q[i] = own[i] or P[i] .. "'" end
+  -- Bild rechts daneben auf gleicher Hoehe: erst in Zahlen rechnen, dann A' setzen
+  local t, flip = num(O.turn, 0), K.bool(O.flip, false)
+  -- zweite Loesung bei SSW: C am Lot von B auf AC gespiegelt
+  local S = { P[1], P[2], P[3] }
+  if counter and case == "ssa" then
+    S[3] = suffix(P[3]) .. "_2"
+    f:lua(("%s = 2 * %s:projection(%s) - %s"):format(z(S[3]), f:line(P[1], P[3]), z(P[2]), z(P[3])))
+  end
+  local x1, y1, u, v = -math.huge, math.huge, math.huge, math.huge
+  local along = dir(P[1], P[2])
+  for i = 1, 3 do
+    local p = E.point(P[i])
+    x1, y1 = max(x1, p.re), min(y1, p.im)
+    local r, w = i == 1 and 0 or k * dist(P[1], S[i]), i == 1 and 0 or dir(P[1], S[i])
+    if flip then w = 2 * along - w end
+    w = w + rad(t)
+    u, v = min(u, r * math.cos(w)), min(v, r * math.sin(w))
+  end
+  f:lua(("%s = point:new(%s, %s)"):format(z(Q[1]), number(tonumber(short(x1 + num(O.gap, q.values and (same and 3 or 2.2) or 1.2) - u, 4))), number(tonumber(short(y1 - v, 4)))))
+  for i = 2, 3 do
+    f:lua(("%s = %s + (%s - %s) * point:polar_deg(%s, %s)"):format(z(Q[i]), z(Q[1]), z(S[i]), z(P[1]), number(k), number(t)))
+  end
+  if flip then f:lua(z(Q[3]) .. " = " .. f:line(Q[1], Q[2]) .. ":reflection(" .. z(Q[3]) .. ")") end
+  f:new(table.unpack(Q))
+
+  -- Texte des zweiten Dreiecks: labels={a'=$x$, alpha'=, A'=$S$}
+  local mode, m = E.labelmode(O)
+  local text = E.labeller(O)
+  local O2 = setmetatable({}, { __index = O })
+  if mode ~= "none" then
+    local t2 = { mode == "points" and "points" or nil }
+    for n, s in pairs(m) do
+      local b = n:match("^(%l+)'$")
+      if b then t2[#t2 + 1] = b .. "={" .. (s == true and "" or s) .. "}"
+      elseif n:match("^%u") then t2[#t2 + 1] = n .. "={" .. (s == true and "" or s) .. "}" end
+    end
+    O2.labels = #t2 > 0 and table.concat(t2, ",") .. (mode and "" or ",x=") or true
+  end
+  local find = {}
+  if type(O.find) == "string" and K.bool(O.find, true) then for _, n in ipairs(K.splittop(K.stripbraces(O.find))) do find[trim(n)] = true end end
+  local used = case and cases[case] or { angles = { 1, 2, 3 }, sides = {} }
+  local fill = { "euclid first angle", "euclid second angle", "euclid third angle" }
+  local function triangle(T, o, second)
+    local tx = E.labeller(o)
+    local pick = {}
+    for n in pairs(find) do local b = second and n:match("^(%l+)'$") or not second and n:match("^%l+$") if b then pick[#pick + 1] = b end end
+    for _, i in ipairs(used.angles) do
+      local a, b = T[i % 3 + 1], T[(i + 1) % 3 + 1]
+      if not pick[angles[i]] then
+        local w = angle(a, T[i], b)
+        f:angle(a, T[i], b, { text = tx(angles[i], q.values and "$" .. E.degrees(q, w) .. "$" or E.anglename(P, i)), fill = fill[i], right = false })
+      end
+    end
+    local o2 = setmetatable({ angles = "none", ["mark right angle"] = "false", find = #pick > 0 and table.concat(pick, ",") or "none", given = "none" }, { __index = o })
+    if #used.sides > 0 then
+      local s = {}
+      for _, i in ipairs(used.sides) do s[#s + 1] = sides[i] end
+      o2.given = table.concat(s, ",")
+    end
+    dressed(f, T, o2, nil)
+    if same then
+      for m_, i in ipairs(used.sides) do
+        local a, b = other(i)
+        f:tex("\\tkzMarkSegment[euclid mark, mark=" .. ("|"):rep(m_) .. ", size=3pt, pos=.35](" .. T[a] .. "," .. T[b] .. ")")
+      end
+    end
+  end
+  triangle(P, O)
+  f:next()
+  triangle(Q, O2, true)
+  f:next()
+  local function inner(s) return trim((s:gsub("%$", ""))) end
+  local function tri(T) return "\\triangle " .. E.mathname(T[1]) .. E.mathname(T[2]) .. E.mathname(T[3]) end
+  local relation = tri(P) .. (counter and "\\not" or "") .. (same and "\\cong " or "\\sim ") .. tri(Q)
+  local list = {}
+  for _, i in ipairs(case and #used.sides > 0 and used.sides or { 1, 2, 3 }) do
+    local a, b = inner(sidename(Q, i)), inner(sidename(P, i))
+    list[#list + 1] = same and b .. "=" .. a or "\\dfrac{" .. a .. "}{" .. b .. "}"
+  end
+  local ratio = same and table.concat(list, ",\\ ") or table.concat(list, "=") .. (next(find) and not q.solutions and "" or E.eq(q, k))
+  local lines
+  if not case then lines = { "$" .. relation .. ":\\quad " .. ratio .. "$" }
+  else
+    local reason = {}
+    for _, i in ipairs(used.angles) do local g = inner(anglename(P, i)) reason[#reason + 1] = g .. "=" .. inner(anglename(Q, i)) end
+    if #used.sides > 0 then table.insert(reason, 1, ratio) end
+    local de = q.lang == "de"
+    local title = counter and case == "ssa" and (de and "SSW" or "SSA") or used[de and 1 or 2]
+    lines = { title .. ": $" .. table.concat(reason, ",\\ ") .. (counter and "\\quad$" .. (de and "aber" or "but") .. "$\\quad " or "\\quad\\Rightarrow\\quad ") .. relation .. "$" }
+  end
+  E.below(f, O, { P[1], P[2], P[3], Q[1], Q[2], Q[3] }, lines, 0.75)
+end
+
 C.triangle = { args = 3, free = true, known = D.set(parts), run = function(f, P, O)
   local sol, kind, given, role = solve(O)
   if not sol then
@@ -569,15 +691,22 @@ C.construct = { args = 3, free = true, known = D.set(parts), run = function(f, P
 end }
 
 -- Beschreibung in Worten: \euclidDescription
+-- E.describers[4] (Vierecke) und E.describers.kind (Grundkonstruktionen) kommen aus der Bibliothek constructions
+E.describers = { [3] = { keys = parts, run = function(q, P, O) return (steps(q, P, O)) end } }
 function E.describe(q)
   local ok, err = pcall(function()
-    local O = D.split(q.opts .. "", D.set(parts .. ";digits;unit"))
+    local arg = trim(K.stripbraces(q.arg))
+    local n = select(2, arg:gsub(",", "")) + 1
+    local d = E.describers[n == 1 and "kind" or n]
+    if not d then fail("Fuer " .. q.arg .. " braucht es die Bibliothek constructions und 3 oder 4 Punkte oder eine Grundkonstruktion") end
+    local O = D.split(q.opts .. "", D.set(d.keys .. ";digits;unit;step"))
     q.digits, q.unit = num(O.digits, 2), O.unit == nil and "cm" or O.unit == true and "" or O.unit
     if q.unit == "none" then q.unit = "" end
-    local P = E.names(q.arg)
-    if #P ~= 3 then fail("3 Punkte erwartet") end
+    local upto = type(O.step) == "string" and num(O.step) or math.huge
     local t = {}
-    for _, s in ipairs((steps(q, P, O))) do t[#t + 1] = "\\item " .. (q.lang == "de" and s.de or s.en) end
+    for i, s in ipairs(d.run(q, n == 1 and arg or E.names(arg), O)) do
+      if i <= upto then t[#t + 1] = "\\item " .. (q.lang == "de" and s.de or s.en) end
+    end
     tex.sprint("\\begin{enumerate}" .. table.concat(t, " ") .. "\\end{enumerate}")
   end)
   if not ok then E.warn("\\euclidDescription: " .. tostring(err)) tex.sprint("\\textbf{??}") end

@@ -360,7 +360,7 @@ end
 -- Aufruf von TeX aus
 --------------------------------------------------------------------------------
 E.commands = {}      -- name -> { args = Zahl oder nil, free = true (Punkte entstehen erst), run = function(F, P, O) }
-local general = D.set("labels;pos;dist;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;name;construct;foot;label;save code;statement")
+local general = D.set("labels;pos;dist;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;print;name;construct;foot;label;save code;statement")
 
 -- Vorgaben und eigene Optionen; unbekannte gehen als TikZ-Optionen an die Hauptlinie
 local function options(q, known)
@@ -607,13 +607,21 @@ end
 -- Umgebung euclidscene
 --------------------------------------------------------------------------------
 function E.options(q)   -- vor \begin{tikzpicture}
-  local own = D.set("show points;show code;save code")
+  local own = D.set("show points;show code;save code;print")
   local O = D.split(clean(q.defaults) .. "," .. clean(q.opts), own)
   local _, rest = D.split(clean(q.opts), own)      -- Vorgaben der Befehle gehen nicht an das Bild
   E.pending = { show = K.bool(O["show points"], false),
     code = O["show code"] ~= nil and K.bool(O["show code"]) and O["show code"] or nil,
     save = type(O["save code"]) == "string" and O["save code"] or nil, options = rest }
+  local p = O.print
+  if p ~= nil and p ~= "bw" and p ~= "color" then warn("print: bw oder color, nicht " .. tostring(p)) p = nil end
+  macro("euclid@print", p or "")
   macro("euclid@tikz", rest)
+end
+function E.printof(opts) -- print=... aus den Optionen eines Befehls, der allein steht
+  local p = D.split(clean(opts), D.set("print")).print
+  if p ~= nil and p ~= "bw" and p ~= "color" then warn("print: bw oder color, nicht " .. tostring(p)) end
+  tex.sprint(-2, (p == "bw" or p == "color") and "print=" .. p or "")
 end
 function E.begin(pid)
   scene = newscene(pid)
@@ -644,8 +652,10 @@ local function styles(lines)
   local i = 1
   while queue[i] do
     local body = token.get_macro("pgfk@/tikz/" .. queue[i] .. "/.@cmd")
-    body = body and body:match("^\\pgfkeysalso%s*{(.*)}%s*$")
-    if body then
+    local parts = {}                        -- append style haengt weitere \pgfkeysalso an
+    for part in (body or ""):gmatch("\\pgfkeysalso%s*(%b{})") do parts[#parts + 1] = part:sub(2, -2) end
+    if #parts > 0 then
+      body = table.concat(parts, ", ")
       body = clean(body)
       scan("[" .. body .. "]")
       out[#out + 1] = "  " .. queue[i] .. "/.style={" .. body .. "},"
@@ -666,8 +676,11 @@ function E.write(file)
   end
   local t, marks = {}, {}
   local st = styles(body)
+  if token.get_macro("euclid@bwon") == "1" then
+    t[1] = "\\selectcolormodel{gray}%"
+  end
   if #st > 0 then
-    t[1] = "\\tikzset{"
+    t[#t + 1] = "\\tikzset{"
     for _, s in ipairs(st) do t[#t + 1] = s end
     t[#t + 1] = "}%"
   end
