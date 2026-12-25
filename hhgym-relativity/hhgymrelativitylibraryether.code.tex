@@ -1,0 +1,75 @@
+%% hhgymrelativitylibraryether.code.tex -- Bibliothek ether von hhgym-relativity:
+%% Interferometer von Michelson und Morley, Streifenverschiebung, Aetherwind, Lichtwege,
+%% Aberration, Versuch von Fizeau, Tabelle der Experimente.
+%% Vorlagen: Praesentationen zum Michelson-Morley-Experiment von Peter Kreissig.
+%% Rechnung: hhgym-relativity-ether.lua, Bausteine: hhgym-relativity-parts.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\edef\rl@libs{\ifx\rl@libs\@empty\else\rl@libs,\fi ether}
+\colorlet{relray1}{relred}
+\colorlet{relray2}{orange!85!black}
+\colorlet{relfringe}{relred}
+\colorlet{relfringedark}{white}
+\tikzset{
+  % Geraete
+  rel device/.style={draw, line width=0.6pt, fill=white},
+  rel mirror front/.style={draw=black!45, line width=3pt},
+  rel mirror back/.style={draw, line width=0.6pt},
+  rel mirror ghost/.style={opacity=0.35},
+  rel splitter/.style={draw=black!35, line width=3pt},
+  rel arm/.style={draw=black!40, line width=0.6pt},
+  rel pointer/.style={draw=black!50, line width=0.5pt},
+  % Strahlen und Streifen
+  rel ray/.style={draw, line width=0.8pt, -{Stealth[length=5pt,width=4pt]}},
+  rel ray in/.style={relray1!50!relray2},
+  rel ray 1/.style={relray1},
+  rel ray 2/.style={relray2},
+  rel fringe/.style={draw=none},
+  rel fringe frame/.style={draw, line width=0.6pt},
+  rel fringe mark/.style={draw, line width=0.8pt},
+  % Aetherwind
+  rel wind/.style={draw=relgreen, line width=2.4pt, -{Stealth[length=9pt,width=8pt]}},
+  rel speed/.style={draw, line width=1pt, -{Stealth[length=6pt,width=5pt]}},
+  % Diagramme
+  rel expected/.style={draw=relred, line width=1.2pt},
+  rel observed/.style={draw=relblue, line width=1.2pt},
+  rel bound/.style={fill=relblue!20},
+  rel series/.style={draw, line width=0.9pt},
+  rel series exact/.style={relred, line width=1.4pt},
+  rel series 1/.style={relblue!45},
+  rel series 2/.style={relblue!75},
+  rel series 3/.style={relblue!80!black},
+  rel series 4/.style={violet},
+  rel series 5/.style={relgreen},
+  % Aberration, Fizeau
+  rel telescope/.style={draw, line width=0.7pt, fill=black!6},
+  rel telescope ghost/.style={densely dashed, fill=none, draw=black!55},
+  rel star/.style={relred, font=\Large, inner sep=0pt},
+  rel starlight/.style={draw=relred, line width=0.6pt, dashed, -{Stealth[length=5pt,width=4pt]}},
+  rel apparent/.style={draw=relred!60},
+  rel arc/.style={draw, line width=0.6pt, -{Stealth[length=5pt,width=4pt]}},
+  rel water/.style={draw, line width=0.6pt, fill=relblue!35, rounded corners=9pt},
+  rel flow/.style={draw=relblue, line width=1.2pt, -{Stealth[length=7pt,width=6pt]}},
+}
+\rl@newfigure{relMichelson}{michelson}
+\rl@newfigure{relFringes}{fringes}
+\rl@newfigure{relEtherWind}{etherwind}
+\rl@newfigure{relEtherPaths}{etherpaths}
+\rl@newfigure{relShiftCurve}{shiftcurve}
+\rl@newfigure{relShiftSeries}{shiftseries}
+\rl@newfigure{relAberration}{aberration}
+\rl@newfigure{relFizeau}{fizeau}
+% Zeichen in \relExperiments: passt, widerspricht, keine Aussage
+\newcommand\relAgree{\textcolor{relgreen}{$+$}}
+\newcommand\relDisagree{\textcolor{relred}{$-$}}
+\newcommand\relNeutral{$\circ$}
+% \relExperiments[<theories, experiments>]: Tabelle
+\newcommand\relExperiments[1][]{%
+  \begingroup
+    \hhgym@setlang
+    \protected@edef\rl@tmp{\ifcsname rl@opt@relExperiments\endcsname\csname rl@opt@relExperiments\endcsname,\fi#1}%
+    \edef\rl@tmp{call('\rl@libs','experiments',[==[\detokenize\expandafter{\rl@tmp}]==],'\hhgym@lg')}%
+    \hhgym@luacall{hhgym-relativity}{\rl@tmp}%
+    \def\relhead##1{\rotatebox{90}{##1\hspace{0.5em}}}%
+    \hhgym@result
+  \endgroup}
+\endinput

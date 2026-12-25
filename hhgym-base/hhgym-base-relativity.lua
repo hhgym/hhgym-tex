@@ -13,6 +13,10 @@
 --   R.compose(F, v, x0, t0) System, das sich in F mit v bewegt (Ursprung in F-Koordinaten)
 --   R.interval(a, b)        s^2 = dt^2 - dx^2, dazu 'time', 'space' oder 'light'
 --   R.tilt(u)               Steigung der x-Achse eines Systems mit Geschwindigkeit u
+--   R.armtime(b, a, contraction)  Laufzeit hin und zurueck in einem Interferometerarm der
+--                           Laenge 1 nach der Aethertheorie; b: Geschwindigkeit, a: Winkel
+--                           zwischen Arm und Bewegung (Bogenmass), auch mit Lorentz-Kontraktion
+--   R.drag(n, v)            Geschwindigkeit von Licht in stroemendem Wasser (Brechzahl n)
 --   R.galilei               dieselben Funktionen fuer die Galilei-Transformation
 --                           (absolute Zeit, Geschwindigkeiten addieren sich)
 local R = {}
@@ -63,5 +67,12 @@ function G.interval(a, b)
   return dt * dt, "time"
 end
 function G.tilt() return 0 end
+
+-- Aethertheorie: Licht hat nur im Aether nach allen Seiten die Geschwindigkeit 1
+function R.armtime(b, a, contraction)
+  if contraction then return 2 / sqrt(1 - b * b) end
+  return 2 * sqrt(1 - (b * math.sin(a)) ^ 2) / (1 - b * b)
+end
+function R.drag(n, v) return R.add(1 / n, v) end
 
 return R
