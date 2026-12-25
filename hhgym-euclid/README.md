@@ -22,7 +22,7 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 
 ```latex
 \usepackage{hhgym-euclid}
-\usepackage[trig,intercept,pythagoras,circles]{hhgym-euclid}   % oder gleich mit Bibliotheken
+\usepackage[trig,intercept,pythagoras,circles,centers]{hhgym-euclid}   % oder gleich mit Bibliotheken
 \usetikzeuclidlibrary{trig}       % oder später in der Präambel
 
 \begin{euclidscene}
@@ -41,6 +41,7 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 | `intercept` | Strahlensätze (V- und X-Figur, Umkehrung, Gegenbeispiel, beliebig viele Strahlen und Parallelen), zentrische Streckung, ähnliche Dreiecke, Mittelparallele, Strecken teilen, goldener Schnitt; Anwendungen: Baumhöhe, Försterdreieck, Flussbreite, Daumensprung, Lochkamera |
 | `pythagoras` | Satz des Pythagoras (auch mit Halbkreisen und Vielecken), Kathetensatz, Höhensatz, sechs Beweise als Bildfolge, Umkehrung, Möndchen des Hippokrates, Quadratur des Rechtecks, Wurzelschnecke, Tripel, Rechenwege; Anwendungen: Quadrat, Quader, Abstand, Leiter |
 | `circles` | Satz des Thales mit Beweis und Umkehrung, Umfangs-, Mittelpunkts- und Sehnentangentenwinkel, Fasskreisbogen, Sehnensatz, Sekantensatz, Sekanten-Tangenten-Satz, Sehnenviereck, Satz des Ptolemäus, Tangentenviereck, Tangenten an einen und zwei Kreise, Potenzgerade, Bezeichnungen am Kreis |
+| `centers` | Umkreis, Inkreis, Ankreise, Schwerpunkt und Höhenschnittpunkt mit ihren Linien, Euler-Gerade, Feuerbachkreis mit Berührpunkten, Vergleich von spitz-, recht- und stumpfwinkligem Dreieck, Mitten- und Höhenfußpunktdreieck, Fermat-, Gergonne-, Nagel- und Lemoine-Punkt |
 
 ## Benötigt
 
