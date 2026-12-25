@@ -284,7 +284,7 @@ function F:segmentlabel(A, B, text, P, style, pos)
   local place
   text, place = E.take(text)
   local w = dir(A, B) + math.pi / 2
-  if P and cross(A, B, P) > 0 then w = w + math.pi end
+  if P == true or P and cross(A, B, P) > 0 then w = w + math.pi end -- true: rechts von AB
   if place and place.dist and place.dist < 0 then w = w + math.pi end -- andere Seite
   -- breiter Text an einer leicht geneigten Strecke: schraeg ansetzen, sonst schneidet sie ihn
   local where = side(w)
@@ -360,7 +360,7 @@ end
 -- Aufruf von TeX aus
 --------------------------------------------------------------------------------
 E.commands = {}      -- name -> { args = Zahl oder nil, free = true (Punkte entstehen erst), run = function(F, P, O) }
-local general = D.set("labels;pos;dist;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;print;name;construct;foot;label;save code;statement")
+local general = D.set("labels;pos;dist;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;print;name;construct;foot;label;save code;statement;paper")
 
 -- Vorgaben und eigene Optionen; unbekannte gehen als TikZ-Optionen an die Hauptlinie
 local function options(q, known)
@@ -511,6 +511,7 @@ function E.run(q)
     end
     if O["show code"] ~= nil and K.bool(O["show code"]) then scene.code = O["show code"] end
     if type(O["save code"]) == "string" then scene.save = O["save code"] end
+    if O.paper ~= nil and scene.paper == nil then E.setpaper(O.paper) end
   end)
   if not ok then return failed(q, tostring(err)) end
   coordinates(f.new_)
@@ -607,12 +608,12 @@ end
 -- Umgebung euclidscene
 --------------------------------------------------------------------------------
 function E.options(q)   -- vor \begin{tikzpicture}
-  local own = D.set("show points;show code;save code;print")
+  local own = D.set("show points;show code;save code;print;paper")
   local O = D.split(clean(q.defaults) .. "," .. clean(q.opts), own)
   local _, rest = D.split(clean(q.opts), own)      -- Vorgaben der Befehle gehen nicht an das Bild
   E.pending = { show = K.bool(O["show points"], false),
     code = O["show code"] ~= nil and K.bool(O["show code"]) and O["show code"] or nil,
-    save = type(O["save code"]) == "string" and O["save code"] or nil, options = rest }
+    save = type(O["save code"]) == "string" and O["save code"] or nil, options = rest, paper = O.paper }
   local p = O.print
   if p ~= nil and p ~= "bw" and p ~= "color" then warn("print: bw oder color, nicht " .. tostring(p)) p = nil end
   macro("euclid@print", p or "")
@@ -625,15 +626,90 @@ function E.printof(opts) -- print=... aus den Optionen eines Befehls, der allein
 end
 function E.begin(pid)
   scene = newscene(pid)
-  for k, v in pairs(E.pending or {}) do scene[k] = v end
+  for k, v in pairs(E.pending or {}) do if k ~= "paper" then scene[k] = v end end
+  scene.framed = true                              -- in euclidscene, also mit eigenem Ende
+  if E.pending and E.pending.paper then
+    local ok, err = pcall(E.setpaper, E.pending.paper)
+    if not ok then warn("euclidscene: " .. tostring(err)) end
+  end
   E.pending = nil
 end
 function E.finish(pid)    -- setzt \euclid@show und \euclid@code (0 aus, 1 mit Bild, 2 nur Code)
   if not scene or scene.pid ~= pid then scene = newscene(pid) end
   macro("euclid@show", scene.show and "1" or "0")
+  macro("euclid@paper", scene.paper and "1" or "0")
 end
 function E.mode()
   macro("euclid@code", scene.code == nil and "0" or scene.code == "only" and "2" or "1", "global")
+end
+
+--------------------------------------------------------------------------------
+-- Papier unter der Figur: paper, paper=dots, paper=mm, paper={step=1, axes, margin=0.5, window={x1,y1,x2,y2}}
+--------------------------------------------------------------------------------
+local function numbers(v, n, name)
+  local t = {}
+  for _, s in ipairs(K.splittop(K.stripbraces(tostring(v)))) do t[#t + 1] = tonumber(trim(s)) or error("paper: " .. name .. ": Zahl erwartet, nicht " .. s, 0) end
+  if #t ~= n then error("paper: " .. name .. " braucht " .. n .. " Zahlen", 0) end
+  return t
+end
+function E.setpaper(v)
+  if v == false or v == "false" or v == "none" then scene.paper = false return end
+  if not scene.framed then warn("paper geht nur in euclidscene und bei Befehlen, die allein stehen") return end
+  local g = { step = 0.5, margin = 0.25 }
+  if v ~= true and v ~= "true" then
+    for k, x in pairs(K.parse(K.stripbraces(tostring(v))).map) do
+      if k == "dots" or k == "mm" or k == "axes" then g[k] = K.bool(x, true)
+      elseif k == "step" or k == "margin" then g[k] = numbers(x, 1, k)[1]
+      elseif k == "window" then
+        g.window = numbers(x, 4, k)
+        if g.window[3] <= g.window[1] or g.window[4] <= g.window[2] then error("paper: window braucht x1 < x2 und y1 < y2", 0) end
+      elseif tonumber(k) then g.step = tonumber(k)
+      elseif k ~= "lines" then error("paper: " .. k .. " unbekannt (dots, mm, axes, step, margin, window)", 0) end
+    end
+  end
+  if g.step <= 0 or g.margin < 0 then error("paper: step muss positiv sein, margin darf nicht negativ sein", 0) end
+  if g.mm then g.step = 0.5 end
+  scene.paper = g
+end
+function E.lattice() -- Gitterpunkte mit ganzen Zahlen, wenn die Szene kein anderes Papier hat
+  if scene.framed and scene.paper == nil then E.setpaper("dots,step=1") end
+end
+-- Am Ende der Szene: Rahmen des Bildes auf ganze Kaestchen erweitern. Im Bild liegt das Gitter auf
+-- der Hintergrundebene, im erzeugten Code stehen seine Zeilen am Anfang.
+function E.drawpaper(x1, y1, x2, y2)
+  local g, d = scene.paper, scene.paper.step
+  if g.window then x1, y1, x2, y2 = table.unpack(g.window)
+  else
+    if g.axes then x1, y1, x2, y2 = min(x1, 0), min(y1, 0), max(x2, 0), max(y2, 0) end
+    local m = g.margin
+    x1, y1 = math.floor((x1 - m) / d + 1e-6) * d, math.floor((y1 - m) / d + 1e-6) * d
+    x2, y2 = math.ceil((x2 + m) / d - 1e-6) * d, math.ceil((y2 + m) / d - 1e-6) * d
+  end
+  local nx, ny = math.floor((x2 - x1) / d + 1e-6), math.floor((y2 - y1) / d + 1e-6)
+  if nx > 300 or ny > 300 or g.dots and nx * ny > 10000 then warn("paper: step ist zu klein fuer dieses Bild") return end
+  local t = {}
+  local function lines(style, step) -- ein Hauch laenger, sonst fehlt durch Rundung manchmal die letzte Linie
+    t[#t + 1] = ("\\draw[%s, step=%s] (%s,%s) grid (%s,%s);"):format(style, short(step, 4), short(x1 - 0.001, 4), short(y1 - 0.001, 4), short(x2 + 0.001, 4), short(y2 + 0.001, 4))
+  end
+  if g.dots then
+    t[1] = ("\\foreach \\i in {0,...,%d} \\foreach \\j in {0,...,%d} \\fill[euclid paper dot] ({%s+%s*\\i},{%s+%s*\\j}) circle[radius=0.6pt];"):format(
+      nx, ny, short(x1, 4), short(d, 4), short(y1, 4), short(d, 4))
+  elseif g.mm then lines("euclid paper fine", 0.1) lines("euclid paper half", 0.5) lines("euclid paper main", 1)
+  else lines("euclid paper", d) end
+  if g.axes then
+    t[#t + 1] = ("\\draw[euclid paper axis] (%s,0) -- (%s,0) node[euclid tick label, below] {$x$};"):format(short(x1, 4), short(x2 + 0.3, 4))
+    t[#t + 1] = ("\\draw[euclid paper axis] (0,%s) -- (0,%s) node[euclid tick label, left] {$y$};"):format(short(y1, 4), short(y2 + 0.3, 4))
+    local function ticks(a, b, code)
+      local n = {}
+      for i = math.ceil(a - 1e-6), math.floor(b + 1e-6) do if i ~= 0 then n[#n + 1] = i end end
+      if #n > 0 then t[#t + 1] = ("\\foreach \\i in {%s} %s"):format(table.concat(n, ","), code) end
+    end
+    ticks(x1, x2 - 0.2, "\\draw (\\i,0) +(0,1.5pt) -- +(0,-1.5pt) node[euclid tick label, below] {$\\i$};")
+    ticks(y1, y2 - 0.2, "\\draw (0,\\i) +(1.5pt,0) -- +(-1.5pt,0) node[euclid tick label, left] {$\\i$};")
+  end
+  sprint("\\begin{scope}[on background layer]")
+  for i, l in ipairs(t) do table.insert(scene.tex, i, l) sprint(l) end
+  sprint("\\end{scope}")
 end
 
 --------------------------------------------------------------------------------

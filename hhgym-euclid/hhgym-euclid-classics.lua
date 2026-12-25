@@ -924,4 +924,78 @@ C.shortestpath = { args = 2, free = true, known = D.set("kind;line;angle;width;b
   local t, all = make(f, P, O)
   low(f, all)(O, t, 0.6)
 end }
+
+--------------------------------------------------------------------------------
+-- Satz von Pick
+--------------------------------------------------------------------------------
+local lattice = { { 0, 0 }, { 4, 0 }, { 6, 2 }, { 5, 5 }, { 2, 4 }, { -1, 2 } }
+local function gcd(a, b) while b ~= 0 do a, b = b, a % b end return a end
+local function crossing(P) -- schneiden sich zwei Seiten, die keine Ecke teilen?
+  local n = #P
+  for i = 1, n do for j = i + 1, n do
+    local a, b, c, d = P[i], P[i % n + 1], P[j], P[j % n + 1]
+    if b ~= c and d ~= a and cross(a, b, c) * cross(a, b, d) <= 0 and cross(c, d, a) * cross(c, d, b) <= 0 then return a .. b, c .. d end
+  end end
+end
+C.pick = { free = true, known = D.set("at;statement"), run = function(f, P, O)
+  local n, q = #P, f.q
+  if n < 3 then fail("Mindestens drei Ecken erwartet") end
+  if not present(P) then
+    if n > #lattice then fail("Das Beispiel kennt hoechstens " .. #lattice .. " Ecken, weitere mit \\euclidPoints anlegen") end
+    f:lua(z(P[1]) .. " = " .. E.origin(O)) f:new(P[1])
+    for i = 2, n do put(f, P[i], z(P[1]), lattice[i][1], lattice[i][2]) end
+  end
+  local xy = {}
+  for i, p in ipairs(P) do
+    local w = E.point(p)
+    local x, y = math.floor(w.re + 0.5), math.floor(w.im + 0.5)
+    if abs(w.re - x) + abs(w.im - y) > 1e-4 then fail("Die Ecke " .. p .. " liegt nicht auf einem Gitterpunkt (ganze Zahlen)") end
+    xy[i] = { x, y }
+  end
+  local u, v = crossing(P)
+  if u then fail("Die Seiten " .. u .. " und " .. v .. " schneiden sich") end
+  local double, rim, x1, y1, x2, y2 = 0, 0, xy[1][1], xy[1][2], xy[1][1], xy[1][2]
+  local border = {}
+  for i, a in ipairs(xy) do
+    local b = xy[i % n + 1]
+    double = double + a[1] * b[2] - a[2] * b[1]
+    x1, y1, x2, y2 = min(x1, a[1]), min(y1, a[2]), max(x2, a[1]), max(y2, a[2])
+    local g = gcd(abs(b[1] - a[1]), abs(b[2] - a[2]))
+    for k = 0, g - 1 do rim = rim + 1 border[#border + 1] = ("(%d,%d)"):format(a[1] + (b[1] - a[1]) // g * k, a[2] + (b[2] - a[2]) // g * k) end
+  end
+  if double == 0 then fail("Die Ecken liegen auf einer Geraden") end
+  if (x2 - x1) * (y2 - y1) > 2500 then fail("Das Vieleck ist zu gross zum Zaehlen") end
+  local onrim, inner = set(table.concat(border, ",")), {}
+  for x = x1 + 1, x2 - 1 do for y = y1 + 1, y2 - 1 do
+    if not onrim[("(%d,%d)"):format(x, y)] then
+      local inside = false                         -- Strahl nach rechts
+      for i, a in ipairs(xy) do
+        local b = xy[i % n + 1]
+        if (a[2] > y) ~= (b[2] > y) and x < a[1] + (y - a[2]) * (b[1] - a[1]) / (b[2] - a[2]) then inside = not inside end
+      end
+      if inside then inner[#inner + 1] = ("(%d,%d)"):format(x, y) end
+    end
+  end end
+  local text, find = E.labeller(O), set(O.find)
+  E.lattice()
+  fill(f, "euclid result area", table.unpack(P)) outline(f, "euclid side", table.unpack(P))
+  f:next()
+  if #inner > 0 then f:tex("\\foreach \\p in {" .. table.concat(inner, ",") .. "} \\fill[euclid inner lattice] \\p circle[radius=2pt];") end
+  f:next()
+  f:tex("\\foreach \\p in {" .. table.concat(border, ",") .. "} \\fill[euclid border lattice] \\p circle[radius=2pt];")
+  f.step = 1
+  for i, p in ipairs(P) do f:pointname(p, text, gap(p, { P[(i - 2) % n + 1], P[i % n + 1] })) end
+  f.step = f.steps
+  local function amount(k, s, val)
+    if find[k] then return s .. "=" .. (q.solutions and "\\textcolor{red!75!black}{" .. val .. "}" or "{?}") end
+    return s .. (q.values and "=" .. val or "")
+  end
+  local area = E.show(q, abs(double) / 2, 1)
+  local I, R = tostring(#inner), tostring(rim)
+  local rows = { "$" .. amount("I", "I", I) .. "$ " .. (de(f) and "innere Punkte" or "inner points") .. ", $" .. amount("R", "R", R) .. "$ " .. (de(f) and "Randpunkte" or "border points") }
+  local result = "F=I+\\tfrac12R-1"
+  if find.F then result = result .. "=" .. (q.solutions and "\\textcolor{red!75!black}{" .. area .. "}" or "{?}") elseif q.values then result = result .. "=" .. area end
+  rows[2] = "$" .. result .. "$"
+  low(f, P)(O, rows, 0.6)
+end }
 return E

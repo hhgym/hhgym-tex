@@ -12,12 +12,12 @@
 %% \euclidPerpendicular \euclidParallel \euclidAngle \euclidAnglePair \euclidAngleSum
 %% \euclidMeasure \euclidValue \euclidRawValue \euclidStepCount
 %% Bibliotheken (Paketoption oder \usetikzeuclidlibrary): trig, intercept, pythagoras, circles, centers,
-%% polygons, classics, constructions, loci
+%% polygons, classics, constructions, loci, surveying
 %%
 %% tkz-elements rechnet, tkz-euclide zeichnet; den Code dafuer schreiben
 %% hhgym-euclid.lua und hhgym-euclid-core.lua. Nur LuaLaTeX.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-euclid}[2026/12/25 v0.10 Schulgeometrie mit tkz-elements und tkz-euclide]
+\ProvidesPackage{hhgym-euclid}[2026/12/25 v0.11 Schulgeometrie mit tkz-elements und tkz-euclide]
 \RequirePackage{iftex}
 \ifluatex\else
   \PackageError{hhgym-euclid}{Dieses Paket braucht LuaLaTeX (this package needs LuaLaTeX)}%
@@ -31,7 +31,7 @@
     {Bitte TeX Live aktualisieren: tlmgr update tkz-elements tkz-euclide}}
 \RequirePackage{hhgym-base}[2026/12/24]
 \input{hhgym-base-listing.code.tex}
-\usetikzlibrary{patterns.meta}
+\usetikzlibrary{patterns.meta,backgrounds}
 \hhgym@setversion\euclid@version{hhgym-euclid}
 \def\euclid@liblist{}
 \DeclareOption*{\edef\euclid@liblist{\euclid@liblist,\CurrentOption}}
@@ -72,6 +72,12 @@
   euclid measure/.style={color=black!70, line width=0.5pt, arrows={Latex[length=1.6mm]-Latex[length=1.6mm]}},
   euclid measure label/.style={font=\small, fill=white, inner sep=1.5pt, text=black},
   euclid extension/.style={color=black!45, line width=0.3pt},
+  euclid paper/.style={color=blue!50!cyan!35, line width=0.3pt},
+  euclid paper fine/.style={color=orange!75!red!30, line width=0.15pt},
+  euclid paper half/.style={color=orange!75!red!45, line width=0.25pt},
+  euclid paper main/.style={color=orange!75!red!60, line width=0.4pt},
+  euclid paper dot/.style={fill=black!45},
+  euclid paper axis/.style={color=black!80, line width=0.6pt, -{Latex[length=2mm]}},
   euclid named point/.style={color=magenta!80!black, fill=magenta!80!black, minimum size=3pt},
   euclid point name/.style={font=\scriptsize\ttfamily, text=magenta!80!black, inner sep=2pt},
 }
@@ -164,12 +170,20 @@
     \euclid@collect\euclid@names
     \directlua{euclid.showall("\euclid@coords")}%
   \fi
+  \ifnum\euclid@paper>0 \euclid@drawpaper\fi
   \directlua{euclid.mode()}%
   \end{tikzpicture}\egroup
   \ifnum\euclid@code=2 \else\leavevmode\box\euclid@box\fi
   \ifnum\euclid@code>0 \euclid@listing\fi
 }
 \newbox\euclid@box
+% Papier hinter dem fertigen Bild; Lua braucht den Rahmen in Einheiten des Bildes
+\def\euclid@corner#1#2{%
+  \pgf@process{\pgfpointanchor{current bounding box}{#2}}%
+  \edef#1{\number\pgf@x/\number\pgf@xx,\number\pgf@y/\number\pgf@yy}}
+\def\euclid@drawpaper{\begingroup
+  \euclid@corner\euclid@tmpa{south west}\euclid@corner\euclid@tmpb{north east}%
+  \edef\euclid@tmp{\endgroup\noexpand\directlua{euclid.drawpaper(\euclid@tmpa,\euclid@tmpb)}}\euclid@tmp}
 \def\euclid@begin#1{%
   \begin{tikzpicture}[baseline=(current bounding box.center),#1]%
   \directlua{euclid.begin("\pgfpictureid")}}

@@ -11,7 +11,7 @@ an Geraden und Parallelen und die Beweisfiguren zur Winkelsumme.
 
 Alle Punkte haben feste Namen. Jede Figur lässt sich deshalb mit tkz-euclide
 oder TikZ weiterzeichnen und beschriften. `show points` zeigt alle Punkte mit
-Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
+Namen, `paper` legt Karo-, Punkt- oder Millimeterpapier unter die Figur, `show code` zeigt den tkz-elements- und tkz-euclide-Code der Figur.
 
 ## Dokumentation
 
@@ -22,7 +22,7 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 
 ```latex
 \usepackage{hhgym-euclid}
-\usepackage[constructions,loci,trig,intercept,pythagoras,circles,centers,polygons,classics]{hhgym-euclid}   % oder gleich mit Bibliotheken
+\usepackage[constructions,loci,trig,surveying,intercept,pythagoras,circles,centers,polygons,classics]{hhgym-euclid}   % oder gleich mit Bibliotheken
 \usetikzeuclidlibrary{trig}       % oder später in der Präambel
 
 \begin{euclidscene}
@@ -40,12 +40,13 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 | `constructions` | Grundkonstruktionen mit Zirkel und Lineal Schritt für Schritt (Strecke und Winkel halbieren, Lot, Senkrechte, Parallele, Strecke und Winkel übertragen, 60°, Kreismittelpunkt), Vierecke aus Angaben konstruieren, Beschreibung in Worten, Kongruenzsätze mit Gegenbeispielen |
 | `loci` | Ortslinien (gleicher Abstand zu Punkten, Geraden, Strecken und Kreisen, Parabel), Gebiete und Schnittpunkte aus eigenen Bedingungen wie `A<3` oder `A<B` |
 | `trig` | Einheitskreis mit sin, cos, tan, cot, sec, csc, verknüpfte Graphen, Bogenmaß, besondere Winkel, Symmetrien, Gleichungen, Wirkung von a, b, c, d; Additionstheoreme, doppelter und halber Winkel, Summe in Produkt, rechtwinkliges Dreieck, Sinussatz, Kosinussatz, Flächenformel, Dreiecke schrittweise berechnen |
+| `surveying` | Vermessung: Turmhöhe, Fluss und See, Vorwärts- und Rückwärtseinschneiden, unzugängliche Punkte, Steigung in Prozent, Sichtweite bis zum Horizont |
 | `intercept` | Strahlensätze (V- und X-Figur, Umkehrung, Gegenbeispiel, beliebig viele Strahlen und Parallelen), zentrische Streckung, ähnliche Dreiecke, Mittelparallele, Strecken teilen, goldener Schnitt; Anwendungen: Baumhöhe, Försterdreieck, Flussbreite, Daumensprung, Lochkamera |
 | `pythagoras` | Satz des Pythagoras (auch mit Halbkreisen und Vielecken), Kathetensatz, Höhensatz, sechs Beweise als Bildfolge, Umkehrung, Möndchen des Hippokrates, Quadratur des Rechtecks, Wurzelschnecke, Tripel, Rechenwege; Anwendungen: Quadrat, Quader, Abstand, Leiter |
 | `circles` | Satz des Thales mit Beweis und Umkehrung, Umfangs-, Mittelpunkts- und Sehnentangentenwinkel, Fasskreisbogen, Sehnensatz, Sekantensatz, Sekanten-Tangenten-Satz, Sehnenviereck, Satz des Ptolemäus, Tangentenviereck, Tangenten an einen und zwei Kreise, Potenzgerade, Bezeichnungen am Kreis |
 | `centers` | Umkreis, Inkreis, Ankreise, Schwerpunkt und Höhenschnittpunkt mit ihren Linien, Euler-Gerade, Feuerbachkreis mit Berührpunkten, Vergleich von spitz-, recht- und stumpfwinkligem Dreieck, Mitten- und Höhenfußpunktdreieck, Fermat-, Gergonne-, Nagel- und Lemoine-Punkt |
-| `polygons` | Vierecke mit Diagonalen, Winkeln und Symmetrien, Haus der Vierecke, Flächenformeln durch Zerlegen und Ergänzen, Kreisfläche aus Sektoren, π nach Archimedes, regelmäßige Vielecke mit Konstruktion von Quadrat, Fünfeck und Sechseck, Spiegelung, Drehung, Punktspiegelung, Verschiebung, Gleitspiegelung, Scherung und ihre Verkettung |
-| `classics` | Sätze von Ceva, Menelaos, Napoleon, Morley und Varignon, Simson-Gerade, Schmetterlingssatz, Kreis des Apollonios, Dreiteilung des Winkels nach Archimedes, Tangram, Inversion am Kreis, Problem des Apollonios, Satz von Pappos, Heronformel mit Beweisen und Rechenweg, kürzester Weg mit Spiegelung |
+| `polygons` | Vierecke mit Diagonalen, Winkeln und Symmetrien, Haus der Vierecke, Flächenformeln durch Zerlegen und Ergänzen, Kreisfläche aus Sektoren, zusammengesetzte Flächen mit Umfang und Inhalt, Kreisausschnitt, Kreisabschnitt und Kreisring, π nach Archimedes, regelmäßige Vielecke mit Konstruktion von Quadrat, Fünfeck und Sechseck, Spiegelung, Drehung, Punktspiegelung, Verschiebung, Gleitspiegelung, Scherung und ihre Verkettung |
+| `classics` | Sätze von Ceva, Menelaos, Napoleon, Morley und Varignon, Simson-Gerade, Schmetterlingssatz, Kreis des Apollonios, Dreiteilung des Winkels nach Archimedes, Tangram, Inversion am Kreis, Problem des Apollonios, Satz von Pappos, Heronformel mit Beweisen und Rechenweg, kürzester Weg, Satz von Pick mit Spiegelung |
 
 ## Schwarzweißdruck
 

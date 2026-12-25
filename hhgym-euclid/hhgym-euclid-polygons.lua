@@ -8,7 +8,7 @@ local dist, dir, cross, angle = E.dist, E.dir, E.cross, E.angle
 local num, trim = D.reader("hhgym-euclid").num, K.trim
 local rad, deg, abs, min, max, sqrt, pi = math.rad, math.deg, math.abs, math.min, math.max, math.sqrt, math.pi
 local eq, set, quantity, fill, outline = E.eq, E.findset, E.quantity, E.fill, E.outline
-local list, present, polar, low = E.list, E.present, E.polar, E.low
+local list, present, polar, low, gap = E.list, E.present, E.polar, E.low, E.gap
 local C, T = E.commands, E.texts
 local function fail(s) error(s, 0) end
 local function z(n) return "z." .. key(n) end
@@ -724,5 +724,344 @@ C.mapping = { free = true, known = D.set("kind;axis;center;vector;angle;factor;i
   local all = { table.unpack(P) }
   for _, n in ipairs(W) do all[#all + 1] = n end
   low(f, all)(O, lines, kind == "shear" and 1.3 or 0.7)
+end }
+
+--------------------------------------------------------------------------------
+-- Zusammengesetzte Flaechen
+--------------------------------------------------------------------------------
+-- Der Rand laeuft von Ecke zu Ecke, jede Seite ist eine Strecke oder ein Bogen. Bogen: Mittelpunktswinkel
+-- in Grad, positiv nach aussen, negativ nach innen. Loecher sind Kreise oder Vielecke.
+-- kind: Ecken und Boegen, names = Texte der Seiten, parts = Teilflaechen { deutsch, englisch, Formel, Wert }
+-- (Teile mit negativem Wert werden abgezogen), formulas = { Flaeche, Umfang }.
+local composites = {}
+function composites.window(v)
+  local a, b = v("a", 3), v("b", 2.4)
+  return { points = { { 0, 0 }, { a, 0 }, { a, b }, { 0, b } }, arcs = { [3] = 180 }, names = { "a", "b" }, lines = { { 3, 4 } },
+    formulas = { "ab+\\tfrac12\\pi r^2", "a+2b+\\pi r" } }
+end
+function composites.stadium(v)
+  local a, b = v("a", 4), v("b", 2.4)
+  return { points = { { 0, 0 }, { a, 0 }, { a, b }, { 0, b } }, arcs = { [2] = 180, [4] = 180 }, names = { "a" }, lines = { { 2, 3 }, { 4, 1 } },
+    formulas = { "2ar+\\pi r^2", "2a+2\\pi r" } }
+end
+function composites.house(v)
+  local a, b, h = v("a", 4), v("b", 2.2), v("h", 1.6)
+  return { points = { { 0, 0 }, { a, 0 }, { a, b }, { a / 2, b + h }, { 0, b } }, names = { "a", "b", "s" }, lines = { { 3, 5 } }, height = { 4, 3, 5, "h", h },
+    parts = { { "Rechteck", "rectangle", "a\\cdot b", a * b }, { "Dreieck", "triangle", "\\tfrac12\\,a\\cdot h", a * h / 2 } },
+    formulas = { "ab+\\tfrac12ah", "a+2b+2s" } }
+end
+function composites.lshape(v)
+  local a, b, c, d = v("a", 5), v("b", 3.6), v("c", 1.6), v("d", 2)
+  if c >= b or d >= a then fail("lshape: c muss kleiner als b und d kleiner als a sein") end
+  return { points = { { 0, 0 }, { a, 0 }, { a, c }, { d, c }, { d, b }, { 0, b } }, names = { "a", "c", nil, nil, "d", "b" }, lines = { { 4, nil, 0, c } },
+    parts = { { "unteres Rechteck", "lower rectangle", "a\\cdot c", a * c }, { "oberes Rechteck", "upper rectangle", "d\\cdot(b-c)", d * (b - c) } },
+    formulas = { "ac+d(b-c)", "2a+2b" } }
+end
+function composites.frame(v)
+  local a, b, c = v("a", 4.6), v("b", 3), v("c", 0.6)
+  if 2 * c >= min(a, b) then fail("frame: Der Rand c ist zu breit") end
+  return { points = { { 0, 0 }, { a, 0 }, { a, b }, { 0, b } }, names = { "a", "b" }, inner = { { c, c }, { a - c, c }, { a - c, b - c }, { c, b - c } }, width = c,
+    parts = { { "Rechteck", "rectangle", "a\\cdot b", a * b }, { "Ausschnitt", "cut-out", "(a-2c)(b-2c)", -(a - 2 * c) * (b - 2 * c) } },
+    formulas = { "ab-(a-2c)(b-2c)", "4a+4b-8c" } }
+end
+function composites.corner(v)
+  local a = v("a", 3.4)
+  return { points = { { 0, 0 }, { a, 0 }, { 0, a } }, arcs = { [2] = -90 }, names = { "a", nil, "a" }, ghost = { { a, 0 }, { a, a }, { 0, a } },
+    parts = { { "Quadrat", "square", "a^2", a * a }, { "Viertelkreis", "quarter circle", "\\tfrac14\\pi a^2", -pi * a * a / 4 } },
+    formulas = { "a^2-\\tfrac14\\pi a^2", "2a+\\tfrac12\\pi a" } }
+end
+function composites.leaf(v)
+  local a = v("a", 3.4)
+  return { points = { { 0, 0 }, { a, a } }, arcs = { 90, 90 }, names = {}, ghost = { { 0, 0 }, { a, 0 }, { a, a }, { 0, a }, { 0, 0 } }, ghostname = "a",
+    parts = { { "zwei Viertelkreise", "two quarter circles", "2\\cdot\\tfrac14\\pi a^2", pi * a * a / 2 }, { "Quadrat", "square", "a^2", -a * a } },
+    formulas = { "\\tfrac12\\pi a^2-a^2", "\\pi a" } }
+end
+function composites.arbelos(v)
+  local a, b = v("a", 3), v("b", 1.8)
+  return { points = { { 0, 0 }, { a, 0 }, { a + b, 0 } }, arcs = { -180, -180, 180 }, names = {}, below = { "a", "b" },
+    parts = { { "großer Halbkreis", "large semicircle", "\\tfrac18\\pi(a+b)^2", pi * (a + b) ^ 2 / 8 }, { "Halbkreis über $a$", "semicircle on $a$", "\\tfrac18\\pi a^2", -pi * a * a / 8 },
+      { "Halbkreis über $b$", "semicircle on $b$", "\\tfrac18\\pi b^2", -pi * b * b / 8 } },
+    formulas = { "\\tfrac14\\pi ab", "\\pi(a+b)" } }
+end
+local function at(f, P, s) -- "BC" oder "B-C" -> Nummer der Seite
+  for i, p in ipairs(P) do
+    local r = P[i % #P + 1]
+    if s == p .. r or s == p .. "-" .. r then return i end
+    if #P > 2 and (s == r .. p or s == r .. "-" .. p) then return i end
+  end
+  fail("Die Seite " .. s .. " gibt es nicht")
+end
+local function arcdata(A, B, w) -- Bogen von A nach B: Mittelpunkt, Radius, Startwinkel
+  local a, b = E.point(A), E.point(B)
+  local c = dist(A, B)
+  local r = c / 2 / math.sin(rad(abs(w)) / 2)
+  local d = math.cos(rad(abs(w)) / 2) * r * (w > 0 and 1 or -1) -- Mittelpunkt links der Sehne, wenn der Bogen rechts liegt
+  local ux, uy = (b.re - a.re) / c, (b.im - a.im) / c
+  local mx, my = (a.re + b.re) / 2 - uy * d, (a.im + b.im) / 2 + ux * d
+  return mx, my, r, math.deg(math.atan(a.im - my, a.re - mx))
+end
+C.compositearea = { free = true, known = D.set("kind;a;b;c;d;h;at;arcs;holes;lines;radii;statement"), run = function(f, P, O)
+  local q, n = f.q, #P
+  local text, find = E.labeller(O), set(O.find)
+  local data = { arcs = {}, names = {} }
+  local kind = given(O.kind)
+  if kind or not present(P) then
+    kind = kind or n == 4 and "window" or fail("Ohne kind muessen die Ecken im Bild schon stehen, zum Beispiel mit \\euclidPoints")
+    local make = composites[kind] or fail("kind " .. kind .. " unbekannt (window, stadium, house, lshape, frame, corner, leaf, arbelos)")
+    data = make(function(k, x) return positive(num(O[k], x), k) end)
+    data.arcs = data.arcs or {}
+    if #data.points ~= n then fail("kind=" .. kind .. " braucht " .. #data.points .. " Ecken, angegeben sind " .. n) end
+    start(f, O, P[1])
+    for i = 2, n do place(f, P[i], P[1], data.points[i][1], data.points[i][2]) end
+  end
+  if n < 2 then fail("Mindestens zwei Ecken erwartet") end
+  if given(O.arcs) then
+    for k, w in pairs(K.parse(K.stripbraces(tostring(O.arcs))).map) do
+      w = w == "out" and 180 or w == "in" and -180 or tonumber(w) or fail("arcs: " .. k .. ": out, in oder ein Winkel in Grad erwartet")
+      if w == 0 or abs(w) >= 360 then fail("arcs: Der Winkel muss zwischen 0 und 360 Grad liegen") end
+      data.arcs[at(f, P, k)] = w
+    end
+    data.parts, data.formulas = nil, nil
+  end
+  -- Umlaufsinn, dann ist aussen immer rechts
+  local double = 0
+  for i = 1, n do local a, b = E.point(P[i]), E.point(P[i % n + 1]) double = double + a.re * b.im - a.im * b.re end
+  local turn = double < -1e-9 and -1 or 1
+  local area, rim = abs(double) / 2, 0
+  local parts = {}
+  if area > 1e-9 then
+    local right = n == 4
+    for i = 1, n do if abs(angle(P[(i - 2) % n + 1], P[i], P[i % n + 1]) - 90) > 1e-3 then right = false end end
+    parts[1] = right and { "Rechteck", "rectangle", E.show(q, dist(P[1], P[2])) .. "\\cdot" .. E.show(q, dist(P[2], P[3])), area }
+      or n == 3 and { "Dreieck $" .. table.concat(P) .. "$", "triangle $" .. table.concat(P) .. "$", nil, area }
+      or { "Vieleck $" .. table.concat(P) .. "$", "polygon $" .. table.concat(P) .. "$", nil, area }
+  end
+  local path, rays = { "(" .. P[1] .. ")" }, {}
+  for i = 1, n do
+    local A, B = P[i], P[i % n + 1]
+    local w = data.arcs[i]
+    if w then
+      local mx, my, r, from = arcdata(A, B, w * turn)
+      local s = rad(abs(w))
+      local piece = r * r / 2 * (s - math.sin(s)) * (w > 0 and 1 or -1)
+      area, rim = area + piece, rim + r * s
+      local R = E.show(q, r)
+      parts[#parts + 1] = abs(w) == 180 and { "Halbkreis über $" .. A .. B .. "$", "semicircle on $" .. A .. B .. "$", "\\tfrac12\\pi\\cdot" .. R .. "^2", piece }
+        or { "Kreisabschnitt über $" .. A .. B .. "$", "circular segment on $" .. A .. B .. "$", nil, piece }
+      path[#path + 1] = ("arc[start angle=%s, delta angle=%s, radius=%s]"):format(short(from, 4), short(w * turn, 4), short(r, 5))
+      if abs(w) >= 120 or kind or O.radii ~= nil then rays[#rays + 1] = { A .. B, mx, my, r, from + w * turn * (abs(w) == 180 and 0.32 or 0.5) } end
+    else
+      rim = rim + dist(A, B)
+      path[#path + 1] = i == n and "-- cycle" or "-- (" .. B .. ")"
+    end
+  end
+  if data.arcs[n] then path[#path + 1] = "-- cycle" end
+  -- Loecher
+  local names, holes, count = {}, {}, 0
+  local function polygonhole(list, tag)
+    local s = 0
+    for i = 1, #list do local a, b = E.point(list[i]), E.point(list[i % #list + 1]) s = s + a.re * b.im - a.im * b.re rim = rim + dist(list[i], list[i % #list + 1]) end
+    area = area - abs(s) / 2
+    parts[#parts + 1] = { "Loch $" .. tag .. "$", "hole $" .. tag .. "$", nil, -abs(s) / 2 }
+    path[#path + 1] = "(" .. table.concat(list, ") -- (") .. ") -- cycle"
+  end
+  if data.inner then
+    for i, c in ipairs(data.inner) do names[i] = "H_" .. i place(f, names[i], P[1], c[1], c[2]) end
+    polygonhole(names, "H")
+  end
+  if given(O.holes) then
+    for _, e in ipairs(K.parse(K.stripbraces(tostring(O.holes))).order) do
+      if e.v then
+        local r = tonumber(e.v) or fail("holes: Radius erwartet, zum Beispiel holes={M=0.8}")
+        positive(r, "holes: Der Radius")
+        local M = e.k
+        local x, y = e.k:match("^%(%s*([%-%d%.]+)%s*,%s*([%-%d%.]+)%s*%)$")
+        count = count + 1
+        if x then M = "M_" .. count f:lua(("%s = point:new(%s, %s)"):format(z(M), x, y)) f:new(M)
+        elseif not E.point(M) then fail("holes: Punkt " .. M .. " gibt es in diesem Bild nicht") end
+        area, rim = area - pi * r * r, rim + 2 * pi * r
+        parts[#parts + 1] = { "Kreis um $" .. E.mathname(M) .. "$", "circle around $" .. E.mathname(M) .. "$", "\\pi\\cdot" .. E.show(q, r) .. "^2", -pi * r * r }
+        path[#path + 1] = "(" .. M .. ") circle[radius=" .. short(r, 4) .. "]"
+        holes[#holes + 1] = { M, r }
+      else
+        local list = {}
+        for p in (e.k .. (e.k:find("-") and "-" or "")):gmatch(e.k:find("-") and "([^%-]+)%-" or "%a[%d']*") do list[#list + 1] = p end
+        for _, p in ipairs(list) do if not E.point(p) then fail("holes: Punkt " .. p .. " gibt es in diesem Bild nicht") end end
+        if #list < 3 then fail("holes: M=0.8 oder ein Vieleck wie PQRS erwartet") end
+        polygonhole(list, table.concat(list))
+      end
+    end
+  end
+  if area <= 1e-9 then fail("Die Flaeche ist nicht positiv; Boegen und Loecher passen nicht zu den Ecken") end
+  parts = data.parts or parts
+  E.composite = { parts = parts, area = area, rim = rim }
+  f:tex("\\filldraw" .. opt("euclid composite area", #names + #holes > 0 and "even odd rule" or given(O.holes) and "even odd rule" or nil, O.rest) .. " " .. table.concat(path, " ") .. ";")
+  -- Seiten
+  local function value(k, base, val)
+    local own = text(k, base and "$" .. base .. "$" or (q.values or find[k]) and "" or nil)
+    if base or own and own ~= "" then return quantity(f, function() return own end, find, k, base or k, val) end
+    if find[k] then return "$" .. (q.solutions and "\\textcolor{red!75!black}{" .. val .. "}" or "{?}") .. "$" end
+    return q.values and text(k, "$" .. val .. "$") or nil
+  end
+  local ghosts = data.ghost
+  if ghosts then
+    local t = {}
+    local o = E.point(P[1])
+    for i, g in ipairs(ghosts) do t[i] = ("(%s,%s)"):format(short(o.re + g[1], 4), short(o.im + g[2], 4)) end
+    f:tex("\\draw[euclid second] " .. table.concat(t, " -- ") .. ";")
+  end
+  for i = 1, n do
+    local A, B = P[i], P[i % n + 1]
+    if not data.arcs[i] then
+      local base = data.names[i]
+      local key_ = base or A .. B
+      if base or not kind then f:segmentlabel(A, B, value(key_, base, E.length(q, dist(A, B))), turn > 0 or nil) end
+    end
+  end
+  if data.below then
+    for i, k in ipairs(data.below) do f:measure(P[i], P[i + 1], 0.85, value(k, k, E.length(q, dist(P[i], P[i + 1])))) end
+  end
+  if data.ghostname then
+    local o, e = E.point(P[1]), data.points[2]
+    f:lua(("z.G_0 = %s + point:new(%s, 0)"):format(z(P[1]), number(e[1]))) f:new("G_0")
+    f:segmentlabel(P[1], "G_0", value(data.ghostname, data.ghostname, E.length(q, e[1])), P[2])
+  end
+  if data.width then
+    local c = data.width
+    f:lua(("z.K_0 = %s + point:new(0, %s)"):format(z(P[1]), number(data.points[3][2] / 2))) f:lua(("z.L_0 = z.K_0 + point:new(%s, 0)"):format(number(c))) f:new("K_0", "L_0")
+    f:segment("euclid height", "K_0", "L_0") f:pointlabel("K_0", value("c", "c", E.length(q, c)), "left")
+  end
+  -- Radien der Boegen und Loecher
+  if K.bool(O.radii, not (kind == "corner" or kind == "leaf" or kind == "arbelos")) then
+    local done = {}
+    for i, r in ipairs(rays) do
+      if not (kind and done[1]) then
+        done[1] = true
+        local N, S = "N_" .. i, "S_" .. i
+        f:lua(("%s = point:new(%s, %s)"):format(z(N), number(r[2]), number(r[3]))) f:lua(("%s = %s + point:polar_deg(%s, %s)"):format(z(S), z(N), number(r[4]), number(r[5]))) f:new(N, S)
+        f:segment("euclid height", N, S) f:points("euclid helper point", N)
+        f:segmentlabel(N, S, value(kind and "r" or r[1], "r", E.length(q, r[4])), nil)
+      end
+    end
+    for i, h in ipairs(holes) do
+      local S = "R_" .. i
+      f:lua(("%s = %s + point:polar_deg(%s, 40)"):format(z(S), z(h[1]), number(h[2]))) f:new(S)
+      f:segment("euclid height", h[1], S) f:points("euclid helper point", h[1])
+      f:segmentlabel(h[1], S, value(h[1], "r", E.length(q, h[2])), nil)
+    end
+  end
+  f:points(nil, table.unpack(P))
+  for i, p in ipairs(P) do f:pointname(p, text, data.below and (i == 1 and "left" or i == 2 and "below" or "right") or n == 2 and (i == 1 and "below left" or "above right") or gap(p, { P[(i - 2) % n + 1], P[i % n + 1] })) end
+  -- Zerlegung
+  local cuts = {}
+  if given(O.lines) then
+    for _, s in ipairs(K.splittop(K.stripbraces(tostring(O.lines)))) do
+      s = trim(s)
+      local a, b
+      for _, x in ipairs(P) do for _, y in ipairs(P) do if x ~= y and (s == x .. y or s == x .. "-" .. y) then a, b = x, y end end end
+      if not a then fail("lines: " .. s .. " verbindet keine zwei Ecken") end
+      cuts[#cuts + 1] = { a, b }
+    end
+  elseif data.lines and K.bool(O.lines, true) then
+    for _, l in ipairs(data.lines) do
+      if l[2] then cuts[#cuts + 1] = { P[l[1]], P[l[2]] }
+      else place(f, "E_0", P[1], l[3], l[4]) cuts[#cuts + 1] = { P[l[1]], "E_0" } end
+    end
+  end
+  if #cuts > 0 then f:next() for _, c in ipairs(cuts) do f:segment("euclid second", c[1], c[2]) end end
+  if data.height and K.bool(O.lines, true) then
+    local h = data.height
+    f:lua(("z.H_0 = %s:projection(%s)"):format(f:line(P[h[2] ], P[h[3] ]), z(P[h[1] ]))) f:new("H_0")
+    f:segment("euclid height", P[h[1] ], "H_0") E.square(f, P[h[1] ], "H_0", P[h[2] ], 0.25)
+    f:segmentlabel(P[h[1] ], "H_0", value(h[4], h[4], E.length(q, h[5])), true)
+  end
+  f.step = f.steps
+  -- Aussage
+  local function result(k, formula, x, u)
+    local val = E.show(q, x) .. unit(q, u)
+    local s = k .. (formula and "=" .. formula or "")
+    if find[k] then return s .. "=" .. (q.solutions and "\\textcolor{red!75!black}{" .. val .. "}" or "{?}") end
+    if q.values or not formula then return s .. eq(q, x) .. unit(q, u) end
+    return s
+  end
+  local F_ = data.formulas or {}
+  local room, bottom = 0, math.huge              -- Boegen, die unter die Ecken reichen
+  for _, p in ipairs(P) do bottom = min(bottom, E.point(p).im) end
+  for i = 1, n do if data.arcs[i] then
+    local mx, my, rr, from = arcdata(P[i], P[i % n + 1], data.arcs[i] * turn)
+    for j = 0, 24 do room = max(room, bottom - my - rr * math.sin(rad(from + data.arcs[i] * turn * j / 24))) end
+  end end
+  low(f, P)(O, { "$" .. result("F", F_[1], area, "^2") .. "$", "$" .. result("U", F_[2], rim) .. "$" }, (data.below and 1.3 or 0.8) + room)
+end }
+E.texts.solvecompositearea = { known = D.set("perimeter"), run = function(q, O)
+  local c = E.composite or fail("Erst eine Figur mit \\euclidCompositeArea zeichnen")
+  local rows, sum = {}, {}
+  for i, p in ipairs(c.parts) do
+    local val = abs(p[4])
+    rows[#rows + 1] = "F_{" .. i .. "} &" .. (p[3] and "=" .. p[3] or "") .. eq(q, val) .. unit(q, "^2") .. " && \\text{" .. p[q.lang == "de" and 1 or 2] .. "}"
+    sum[#sum + 1] = (p[4] < 0 and "-" or i > 1 and "+" or "") .. "F_{" .. i .. "}"
+  end
+  rows[#rows + 1] = "F &=" .. table.concat(sum) .. eq(q, c.area) .. unit(q, "^2")
+  if K.bool(O.perimeter, true) then rows[#rows + 1] = "U &" .. eq(q, c.rim) .. unit(q) end
+  return "\\ensuremath{\\displaystyle \\begin{aligned}[t]" .. table.concat(rows, "\\\\[2pt]") .. "\\end{aligned}}"
+end }
+
+--------------------------------------------------------------------------------
+-- Kreisteile: Sektor, Segment, Kreisring, Ringsektor
+--------------------------------------------------------------------------------
+C.sector = { args = 1, free = true, known = D.set("kind;radius;inner;angle;direction;at;statement"), run = function(f, P, O)
+  local q, M = f.q, P[1]
+  local kind = given(O.kind) or "sector"
+  if not ({ sector = 1, segment = 1, ring = 1, ringsector = 1 })[kind] then fail("kind " .. kind .. " unbekannt (sector, segment, ring, ringsector)") end
+  local text, find = E.labeller(O), set(O.find)
+  local r, w, v = positive(num(O.radius, 2), "radius"), num(O.angle, kind == "segment" and 110 or 70), num(O.direction, 0)
+  local ring = kind == "ring" or kind == "ringsector"
+  local i = ring and positive(num(O.inner, 0.6 * r), "inner") or 0
+  if ring and i >= r then fail("inner muss kleiner als radius sein") end
+  if w <= 0 or w >= 360 then fail("angle muss zwischen 0 und 360 Grad liegen") end
+  if not present(P) then start(f, O, M) end
+  polar(f, "A", M, r, v) polar(f, "B", M, r, v + (kind == "ring" and 90 or w))
+  if ring then polar(f, "C", M, i, v) polar(f, "D", M, i, v + (kind == "ring" and 90 or w)) end
+  local function arc(from, delta, rr) return ("arc[start angle=%s, delta angle=%s, radius=%s]"):format(short(from, 3), short(delta, 3), short(rr, 4)) end
+  local style = opt("euclid composite area", O.rest)
+  circle(f, M, "A", kind == "ring" and "euclid circle" or "euclid second")
+  if ring then circle(f, M, "C", kind == "ring" and "euclid circle" or "euclid second") end
+  f:next()
+  if kind == "ring" then
+    f:tex("\\filldraw" .. opt("euclid composite area", "even odd rule", O.rest) .. " (" .. M .. ") circle[radius=" .. short(r, 4) .. "] circle[radius=" .. short(i, 4) .. "];")
+    f:segment("euclid height", M, "B") f:segmentlabel(M, "B", quantity(f, text, find, "R", "R", E.length(q, r)), nil, nil, short(1 - (1 - i / r) / 2, 3))
+    f:segment("euclid height", M, "C") f:segmentlabel(M, "C", quantity(f, text, find, "r", "r", E.length(q, i)), "B")
+  elseif kind == "ringsector" then
+    f:tex("\\filldraw" .. style .. " (A) " .. arc(v, w, r) .. " -- (D) " .. arc(v + w, -w, i) .. " -- cycle;")
+    f:segment("euclid second", M, "C") f:segment("euclid second", M, "D")
+    f:segmentlabel(M, "B", quantity(f, text, find, "R", "R", E.length(q, r)), "A", nil, short((1 + i / r) / 2, 3)) f:segmentlabel(M, "C", quantity(f, text, find, "r", "r", E.length(q, i)), "B")
+  elseif kind == "sector" then
+    f:tex("\\filldraw" .. style .. " (" .. M .. ") -- (A) " .. arc(v, w, r) .. " -- cycle;")
+    f:segmentlabel(M, "A", quantity(f, text, find, "r", "r", E.length(q, r)), "B")
+  else
+    f:tex("\\filldraw" .. style .. " (A) " .. arc(v, w, r) .. " -- cycle;")
+    f:segment("euclid second", M, "A") f:segment("euclid second", M, "B")
+    f:segmentlabel(M, "A", quantity(f, text, find, "r", "r", E.length(q, r)), "B")
+    f:segmentlabel("A", "B", quantity(f, text, find, "s", "s", E.length(q, dist("A", "B"))), nil)
+  end
+  if kind ~= "ring" then
+    f:angle("A", M, "B", { text = quantity(f, text, find, "alpha", "\\alpha", E.degrees(q, w)), reflex = true, right = false, fill = fills[1] })
+    polar(f, "N", M, r, v + w / 2)
+    local b = quantity(f, text, find, "b", "b", E.length(q, r * rad(w)))
+    if b then f:tex("\\tkzLabelPoint[euclid label, " .. E.side(rad(v + w / 2)) .. "](N){" .. b .. "}") end
+    f:points(nil, "A", "B") f:pointname("A", text, E.side(rad(v))) f:pointname("B", text, E.side(rad(v + w)))
+  end
+  f:points(nil, M) f:pointname(M, text, kind == "ring" and "below left" or E.side(rad(v + w / 2 + 180)))
+  local part = "\\dfrac{\\alpha}{360^\\circ}\\cdot"
+  local function res(k, formula, x, u)
+    if find[k] then return "$" .. k .. "=" .. formula .. "=" .. (q.solutions and "\\textcolor{red!75!black}{" .. E.show(q, x) .. unit(q, u) .. "}" or "{?}") .. "$" end
+    return "$" .. k .. "=" .. formula .. (q.values and eq(q, x) .. unit(q, u) or "") .. "$"
+  end
+  local s = rad(w)
+  local rows = kind == "ring" and { res("F", "\\pi(R^2-r^2)", pi * (r * r - i * i), "^2") }
+    or kind == "ringsector" and { res("F", part .. "\\pi(R^2-r^2)", s / 2 * (r * r - i * i), "^2") }
+    or { res("b", part .. "2\\pi r", r * s), "[4pt]" .. (kind == "sector" and res("F", part .. "\\pi r^2", s / 2 * r * r, "^2")
+      or res("F", part .. "\\pi r^2-\\tfrac12r^2\\sin\\alpha", r * r / 2 * (s - math.sin(s)), "^2")) }
+  low(f, { M }, M, r)(O, rows, 0.6)
 end }
 return E

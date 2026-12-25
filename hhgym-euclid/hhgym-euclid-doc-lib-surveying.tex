@@ -1,0 +1,104 @@
+% hhgym-euclid, Bibliothek / library surveying
+\hhgymLibrarySection{surveying}{\de{Vermessung}\en{Surveying}}\label{sec:surveying}
+\de{Skizzen zu klassischen Vermessungsaufgaben. Man gibt die Messwerte an, das Paket rechnet den Rest aus und zeichnet bis auf den
+Horizont maßstäblich. Aufgabentexte sind nicht dabei. Die gemeinsamen Optionen aus Abschnitt~\ref{sec:options} gelten auch hier.}
+\en{Sketches for classical surveying problems. You give the measured values, the package computes the rest and draws to scale, except
+for the horizon. There are no exercise texts. The common options of section~\ref{sec:options} apply here, too.}
+\hhgymMacroSection{euclidSurvey}
+\begin{NewMacroBox}{euclidSurvey}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aufgabe}\en{problem}}}
+\de{Eine der neun Aufgaben aus der Tabelle unten.}
+\en{One of the nine problems in the table below.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, b, c, e, h, p, s, R}{\de{siehe Tabelle}\en{see table}}{\de{gemessene Längen in Metern, bei \texttt{slope} $p$ in Prozent}\en{measured lengths in metres, for \texttt{slope} $p$ in per cent}}
+\TOline{alpha, beta, gamma}{\de{siehe Tabelle}\en{see table}}{\de{gemessene Winkel in Grad}\en{measured angles in degrees}}
+\TOline{alpha1, alpha2, beta1, beta2}{\de{siehe Tabelle}\en{see table}}{\de{Winkel bei \texttt{inaccessible}}\en{angles for \texttt{inaccessible}}}
+\TOline{width}{4.5\textendash 7.5}{\de{Breite der Skizze in cm}\en{width of the sketch in cm}}
+\TOline{circles}{false}{\de{\texttt{resection}: die beiden Kreise zeigen, auf denen $P$ liegt}\en{\texttt{resection}: show the two circles on which $P$ lies}}
+\TOline{unit}{m}{\de{Einheit der Längen}\en{unit of the lengths}}
+\TOline{at}{(0,0)}{\de{Ort der Figur}\en{place of the figure}}
+\TOline{values}{false}{\de{Messwerte und Ergebnisse als Zahl}\en{measured values and results as numbers}}
+\TOline{find}{\de{keine}\en{none}}{\de{gesuchte Größen, etwa \texttt{h}: Fragezeichen, mit \texttt{solutions} der Wert}\en{quantities to be found, such as \texttt{h}: question mark, with \texttt{solutions} the value}}
+\TOline{statement}{false}{\de{Formeln unter die Figur schreiben}\en{write the formulas below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{Gelände, Messung, Ergebnis (1 bis 2 oder 3)}\en{terrain, measurement, result (1 to 2 or 3)}}
+\euclidLabels{\normalfont\de{alle Größen der Aufgabe und die Punkte}\en{all quantities of the problem and the points}}{}
+\euclidAlso{digits, solutions, right angle}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lp{0.24\linewidth}lp{0.36\linewidth}@{}}
+\toprule
+\de{Aufgabe}\en{Problem} & \de{Messwerte mit Vorgabe}\en{Measured, with default} & \de{berechnet}\en{Computed} & \de{Bedeutung}\en{Meaning}\\
+\midrule
+\texttt{tower} & \texttt{e=30, alpha=35, a=1.6} & \texttt{h} & \de{Turmhöhe aus Entfernung, Höhenwinkel und Augenhöhe $a$}\en{height of a tower from distance, angle of elevation and eye level $a$}\\
+\texttt{baseline} & \texttt{s=40, alpha=28, beta=44} & \texttt{h, e} & \de{Höhe eines unzugänglichen Turms aus zwei Winkeln}\en{height of an inaccessible tower from two angles}\\
+\texttt{river} & \texttt{s=25, beta=58} & \texttt{x} & \de{Breite eines Flusses}\en{width of a river}\\
+\texttt{lake} & \texttt{a=90, b=75, gamma=68} & \texttt{c} & \de{Entfernung über einen See}\en{distance across a lake}\\
+\texttt{forward} & \texttt{c=60, alpha=58, beta=47} & \texttt{a, b} & \de{Vorwärtseinschneiden: $P$ von zwei bekannten Punkten aus}\en{forward intersection: $P$ from two known points}\\
+\texttt{resection} & \texttt{a=70, b=80, gamma=150, alpha=38, beta=45} & \texttt{x, y, z, phi, psi} & \de{Rückwärtseinschneiden: eigener Standort $P$ aus drei bekannten Punkten}\en{resection: own position $P$ from three known points}\\
+\texttt{inaccessible} & \texttt{c=80, alpha1=50, alpha2=45, beta1=45, beta2=55} & \texttt{x, u, v} & \de{Entfernung zweier unzugänglicher Punkte}\en{distance of two inaccessible points}\\
+\texttt{slope} & \texttt{p=15, e=100} & \texttt{h, s, alpha} & \de{Steigung einer Straße in Prozent}\en{slope of a road in per cent}\\
+\texttt{horizon} & \texttt{h=20, R=6371} & \texttt{s} & \de{Sichtweite bis zum Horizont, nicht maßstäblich; $R$ und $s$ in Kilometern}\en{distance to the horizon, not to scale; $R$ and $s$ in kilometres}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[vbox]
+\euclidSurvey[statement]{tower}
+
+\euclidSurvey[s=50, alpha=30, beta=52, values, find=h]{baseline}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidSurvey[statement]{river}\quad
+\euclidSurvey[values, statement]{lake}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidSurvey[values, statement]{forward}
+\end{tkzexample}
+\de{Beim Rückwärtseinschneiden kennt man $A$, $B$ und $C$ und misst am eigenen Standort $P$ nur zwei Winkel. $P$ liegt auf zwei Kreisen. Liegen alle vier Punkte auf einem Kreis, gibt es keine eindeutige Lösung, und der Befehl meldet das.}
+\en{In a resection $A$, $B$ and $C$ are known, and only two angles are measured at the own position $P$. $P$ lies on two circles. If all four points lie on one circle, there is no unique solution, and the command says so.}
+\begin{tkzexample}[vbox]
+\euclidSurvey[circles, statement]{resection}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidSurvey[values, statement]{inaccessible}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidSurvey[p=12, e=250, values, statement]{slope}
+
+\euclidSurvey[values, statement]{horizon}
+\end{tkzexample}
+\subsection{\de{Punkte und Stile}\en{Points and styles}}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lp{0.66\linewidth}@{}}
+\toprule
+\de{Punkte}\en{Points} & \de{Bedeutung}\en{Meaning}\\
+\midrule
+\texttt{A, B, C} & \de{Messpunkte, bei \texttt{tower} und \texttt{horizon} ist \texttt{A} das Auge}\en{measuring points; for \texttt{tower} and \texttt{horizon} \texttt{A} is the eye}\\
+\texttt{F, S} & \de{Fuß und Spitze des Turms, bei \texttt{horizon} ist \texttt{F} der Fuß des Beobachters}\en{foot and top of the tower; for \texttt{horizon} \texttt{F} is the foot of the observer}\\
+\texttt{G, L} & \de{\texttt{tower}: Boden unter \texttt{A}, Punkt des Turms in Augenhöhe}\en{\texttt{tower}: ground below \texttt{A}, point of the tower at eye level}\\
+\texttt{P, Q} & \de{gesuchte oder unzugängliche Punkte}\en{points to be found or inaccessible points}\\
+\texttt{M\_1, M\_2} & \de{\texttt{resection} mit \texttt{circles}: Mittelpunkte der Kreise}\en{\texttt{resection} with \texttt{circles}: centres of the circles}\\
+\texttt{M, T, U, V} & \de{\texttt{horizon}: Erdmittelpunkt, Horizont, Enden des Bogens}\en{\texttt{horizon}: centre of the earth, horizon, ends of the arc}\\
+\texttt{U, V, W, X} & \de{\texttt{river}: Ecken des Flusses}\en{\texttt{river}: corners of the river}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{hhgymStyles}
+\hhgymStyle{line}{euclid ground}{color=green!40!black, line width=1.2pt}{\de{Boden und Ufer}\en{ground and banks}}
+\hhgymStyle{line}{euclid tower}{color=brown!60!black, line width=4pt}{\de{Turm}\en{tower}}
+\hhgymStyle{line}{euclid observer}{color=black!75, line width=1.6pt}{\de{Beobachter}\en{observer}}
+\hhgymStyle{line}{euclid sight line}{color=orange!90!black, line width=0.8pt}{\de{Sichtlinien}\en{lines of sight}}
+\hhgymStyle{line}{euclid base line}{color=black, line width=1.2pt}{\de{gemessene Strecken}\en{measured segments}}
+\hhgymStyle{line}{euclid wanted}{color=red!80!black, line width=1.2pt}{\de{gesuchte Strecke}\en{segment to be found}}
+\hhgymStyle{line}{euclid position circle}{color=blue!65!cyan!85!black, line width=0.6pt, dashed}{\de{Kreise bei \texttt{resection}}\en{circles for \texttt{resection}}}
+\hhgymStyle{area}{euclid lake}{fill=blue!65!cyan!18}{\de{See und Fluss}\en{lake and river}}
+\hhgymStyle{area}{euclid hill}{fill=green!45!black!14}{\de{Hang}\en{hill}}
+\hhgymStyle{line}{euclid road}{color=black!70, line width=2pt}{\de{Straße}\en{road}}
+\hhgymStyle{text}{euclid slope sign}{draw=red!80!black, line width=1pt, fill=white, rounded corners=1pt, inner sep=2pt, font=\string\scriptsize}{\de{Schild mit der Steigung}\en{sign with the slope}}
+\hhgymStyle{area}{euclid earth}{fill=blue!65!cyan!12}{\de{Erde}\en{earth}}
+\hhgymStyle{line}{euclid earth line}{color=blue!65!cyan!85!black, line width=1pt}{\de{Erdoberfläche}\en{surface of the earth}}
+\end{hhgymStyles}
+\begin{tkzexample}[vbox]
+\tikzset{euclid tower/.style={gray, line width=6pt}}
+\euclidSurvey{baseline}
+\end{tkzexample}
