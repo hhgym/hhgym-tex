@@ -114,13 +114,17 @@ local parts = { arithExpand = "binomial", arithAreaModel = "binomial", arithBino
   arithDigitalClock = "units", arithJumpLine = "mental", arithTermTree = "mental", arithTermCalculate = "mental", arithNumberWall = "mental",
   arithNumberTriangle = "mental", arithMagicSquare = "mental", arithTimesTable = "mental", arithFactorize = "factors", arithGcd = "factors",
   arithLcm = "factors", arithFactorTree = "factors", arithDivisorPairs = "factors", arithNumberChart = "factors",
-  arithDivisibility = "factors", arithEuclid = "factors", arithEuclidSquares = "factors" }
+  arithDivisibility = "factors", arithEuclid = "factors", arithEuclidSquares = "factors",
+  arithThermometer = "integers", arithElevation = "integers", arithAccount = "integers", arithIntegerArrows = "integers",
+  arithCounters = "integers", arithSignPattern = "integers", arithSignCalculate = "integers", arithSolve = "equations",
+  arithEquationScale = "equations", arithEquationBar = "equations", arithOperatorChain = "equations" }
 local loaded = {}
+function T.load(p) if not loaded[p] then loaded[p] = true; require("hhgym-arithmetic-" .. p)(T) end end
 local function need(cmd)
   local p = parts[cmd] or cmd:find("^arithBase") and "bases" or cmd:find("^arithFraction") and "fractions"
     or (cmd:find("^arithPercent") or cmd:find("^arithRelation")) and "proportion"
     or (cmd:find("^arithUnit") or cmd:find("^arithScale")) and "units"
-  if p and not loaded[p] then loaded[p] = true; require("hhgym-arithmetic-" .. p)(T) end
+  if p then T.load(p) end
 end
 
 function T.run(q)

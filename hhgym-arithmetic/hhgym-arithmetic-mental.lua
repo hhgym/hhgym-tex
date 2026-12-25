@@ -210,8 +210,8 @@ T.texts.arithTermCalculate = function(a, mm, F)
   end
   if #L > 1 or L[1] ~= final then L[#L + 1] = K.bool(mm.gap, false) and "\\text{\\arithgap{" .. m(final) .. "}}" or final end
   if mm.layout == "lines" then
-    local t = { "&" .. L[1] }
-    for i = 2, #L do t[i] = "={}&" .. L[i] end
+    local t = { "&" .. (L[1]:gsub("^%-", "{-}")) }
+    for i = 2, #L do t[i] = "={}&" .. L[i]:gsub("^%-", "{-}") end
     return "\\ensuremath{\\begin{aligned}[t]" .. table.concat(t, "\\\\") .. "\\end{aligned}}"
   end
   if mm.layout and mm.layout ~= "line" then warn("layout: erwartet wird line oder lines") end
