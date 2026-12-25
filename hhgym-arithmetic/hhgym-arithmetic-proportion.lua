@@ -6,6 +6,7 @@ local max, min, floor, ceil, abs = math.max, math.min, math.floor, math.ceil, ma
 local trim, fmt = K.trim, K.fmt
 local function m(s) return "$" .. s .. "$" end
 local function val(q) return Q.value(q) end
+local nice = T.nice
 local function pt(x, y) return "(" .. fmt(x) .. "," .. fmt(y) .. ")" end
 local one, hundred = Q.new(1), Q.new(100)
 
@@ -162,20 +163,6 @@ T.cmd.arithRuleOfThree = function(_, mm, C, args)
     o:node("arith rule text, anchor=north", { xr / 2, -top - n * h - 0.12 }, m(s .. (ap and "\\approx{}" or "={}")) .. gapbox(t, blank or gap))
     local w = wide(s .. t) + 1
     o:track(xr / 2 - w / 2, -top - n * h - 0.7) o:track(xr / 2 + w / 2, -top - n * h - 0.7)
-  end
-end
-
-------------------------------------------------------------------------
--- runde Teilung: Schritt 1, 2, 5 mal Zehnerpotenz fuer etwa n Teile
-------------------------------------------------------------------------
-local function pow10(k) return k >= 0 and Q.new(math.tointeger(10 ^ k)) or Q.new(1, math.tointeger(10 ^ -k)) end
-local function nice(top, n)
-  local r = top / n
-  local k = floor(math.log(r, 10) + 1e-9)
-  k = max(-9, min(12, k))
-  for _, f in ipairs { 1, 2, 5, 10 } do
-    local q = pow10(k) * f
-    if val(q) >= r * (1 - 1e-9) then return q end
   end
 end
 

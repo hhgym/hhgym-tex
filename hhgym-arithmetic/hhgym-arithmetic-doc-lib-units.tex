@@ -1,0 +1,341 @@
+% hhgym-arithmetic, Bibliothek / library units
+\hhgymLibrarySection{units}{\de{Größen, Einheiten und Maßstab}\en{Quantities, units and scale}}\label{sec:units}
+\de{Umrechnen im Text und im Bild, Einheitentreppe und Einheitentafel, Uhr und Zeitspannen, Messgeräte zum Ablesen, dazu Maßstab
+und Vergrößern. Eine Größe schreibt man so, wie man sie liest: \texttt{3,5 km}, \texttt{3 km 500 m} oder \texttt{1 3/4 h}.
+Umgerechnet wird genau.}
+\en{Converting in the text and in pictures, unit stairs and unit table, clock and time spans, measuring instruments for reading off,
+and also scale and enlargement. A quantity is written the way it is read: \texttt{3.5 km}, \texttt{3 km 500 m} or \texttt{1 3/4 h}.
+The conversion is exact.}
+
+\begin{hhgymTable}
+\ArgHead
+\TAline{\texttt{length}}{km,m,dm,cm,mm}{\de{Länge, dazu \texttt{um} für Mikrometer}\en{length, also \texttt{um} for micrometres}}
+\TAline{\texttt{area}}{km2,ha,a,m2,\dots}{\de{Fläche, bis \texttt{mm2}}\en{area, down to \texttt{mm2}}}
+\TAline{\texttt{volume}}{m3,dm3,cm3,mm3}{\de{Volumen}\en{volume}}
+\TAline{\texttt{capacity}}{hl,l,dl,cl,ml}{\de{Hohlmaße, auch mit \texttt{volume} mischbar}\en{capacity, can be mixed with \texttt{volume}}}
+\TAline{\texttt{mass}}{t,kg,g,mg}{\de{Masse}\en{mass}}
+\TAline{\texttt{time}}{d,h,min,s}{\de{Zeit, dazu \texttt{w} für Wochen und \texttt{ms}}\en{time, also \texttt{w} for weeks and \texttt{ms}}}
+\TAline{\texttt{money}}{EUR,ct}{\de{Geld, auch mit dem Eurozeichen}\en{money, the euro sign works, too}}
+\end{hhgymTable}
+\de{Links steht der Name einer Einheitenliste, daneben ihr Inhalt. Wo ein Befehl eine Liste von Einheiten erwartet, geht beides: der
+Name oder eine eigene Liste wie \texttt{\{m,cm\}}.}
+\en{On the left is the name of a list of units, next to it what it contains. Wherever a command expects a list of units, both work:
+the name or a list of your own such as \texttt{\{m,cm\}}.}
+\newcommand\arithDocQuantity{\de{Größe}\en{quantity}}
+\newcommand\arithDocRatio{\de{Maßstab}\en{scale}}
+\newcommand\arithDocRound{\TOline{digits}{---}{\de{auf so viele Nachkommastellen runden}\en{round to this many decimal places}}}
+\newcommand\arithDocReading{%
+\TOline{statement}{false}{\de{die Größe darunter schreiben}\en{write the quantity below}}
+\TOline{gap}{false}{\de{die Größe darunter als Kästchen; \texttt{solutions} füllt es}\en{the quantity below as an empty box; \texttt{solutions} fills it}}}
+\newcommand\arithDocGauge{%
+\TOline{max}{\de{automatisch}\en{automatic}}{\de{Ende der Skala}\en{end of the scale}}
+\TOline{labels}{\de{automatisch}\en{automatic}}{\de{Abstand der beschrifteten Striche}\en{distance of the labelled ticks}}
+\TOline{ticks}{\de{automatisch}\en{automatic}}{\de{Abstand der kleinen Striche}\en{distance of the small ticks}}}
+
+\newcommand\arithDocUnitBlank{%
+\TOline{blank}{false}{\de{Gesuchtes leer lassen; \texttt{solutions} trägt es ein}\en{leave everything to be found empty; \texttt{solutions} fills it in}}
+\TOline{gaps}{---}{\de{nur einzelne Lücken: Anzahl oder Liste der Nummern in Klammern}\en{only some gaps: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}}
+
+\subsection{\de{Einheiten umrechnen}\en{Converting units}}
+\hhgymMacroSection{arithConvert}
+\begin{NewMacroBox}{arithConvert}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocQuantity}\marg{\de{Einheit}\en{unit}}}
+\de{Rechnet im Text um. Mehrere Einheiten ergeben eine gemischte Angabe.}
+\en{Converts in the text. Several units give a mixed quantity.}
+\begin{hhgymTable}
+\OptHead
+\arithDocEquation
+\TOline{steps}{false}{\de{mit \texttt{equation}: die Rechnung dazwischen zeigen}\en{with \texttt{equation}: show the calculation in between}}
+\arithDocGap
+\arithDocRound
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithConvert[equation]{3.5 km}{m}, \arithConvert[equation]{95 min}{h,min},
+\arithConvert[equation]{4.05 t}{t,kg}\par
+\arithConvert[equation, steps]{2.4 m2}{cm2}\par
+\arithConvert[equation, steps]{3 km 500 m}{km}\par
+\arithConvert[equation, gap]{250 ml}{l},
+\arithConvert[equation, digits=1]{100 s}{min}
+\end{tkzexample}
+
+\hhgymMacroSection{arithUnitStairs}
+\begin{NewMacroBox}{arithUnitStairs}{\oarg{\de{Optionen}\en{options}}\marg{\de{Einheiten}\en{units}}}
+\de{Einheitentreppe: Hinunter wird multipliziert, hinauf dividiert.}
+\en{Unit stairs: multiply on the way down, divide on the way up.}
+\begin{hhgymTable}
+\OptHead
+\TOline{arrows}{both}{\de{Pfeile: \texttt{both}, \texttt{down}, \texttt{up} oder \texttt{none}}\en{arrows: \texttt{both}, \texttt{down}, \texttt{up} or \texttt{none}}}
+\arithDocUnitBlank
+\TOline{width}{1.9}{\de{Breite einer Stufe in cm}\en{width of a step in cm}}
+\TOline{height}{1}{\de{Höhe einer Stufe in cm}\en{height of a step in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithUnitStairs{length}\par
+\arithUnitStairs[gaps=3]{time}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithUnitStairs[arrows=down, blank, width=1.6]{m2,dm2,cm2,mm2}
+\end{tkzexample}
+
+\hhgymMacroSection{arithUnitTable}
+\begin{NewMacroBox}{arithUnitTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größen}\en{quantities}}}
+\de{Einheitentafel für eine oder mehrere Größen, getrennt durch Strichpunkte. Sie geht bei allen Einheiten, die über
+Zehnerpotenzen zusammenhängen, also nicht bei der Zeit.}
+\en{Unit table for one or more quantities, separated by semicolons. It works for all units related by powers of ten, so not for
+time.}
+\begin{hhgymTable}
+\OptHead
+\TOline{units}{\de{automatisch}\en{automatic}}{\de{Einheiten der Spalten, zum Beispiel \texttt{\{m,cm\}}}\en{units of the columns, e.\,g. \texttt{\{m,cm\}}}}
+\TOline{places}{\de{automatisch}\en{automatic}}{\de{Stellen der größten Einheit}\en{places of the largest unit}}
+\TOline{labels}{true}{\de{die Größe neben die Zeile schreiben}\en{write the quantity next to the row}}
+\arithDocUnitBlank
+\TOline{gap}{false}{\de{die Größe neben der Zeile als Kästchen}\en{the quantity next to the row as an empty box}}
+\TOline{column width}{\de{automatisch}\en{automatic}}{\de{Spaltenbreite in cm, mindestens 0,6 und so breit wie der Name}\en{width of the columns in cm, at least 0.6 and as wide as the name}}
+\TOline{row height}{0.65}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithUnitTable{3.05 m; 240 cm; 1 km 20 m}\par\medskip
+\arithUnitTable[units={m2,dm2,cm2}, blank]{2.4 m2}\par\medskip
+\arithUnitTable[gap]{1.5 l; 20 ml}
+\end{tkzexample}
+
+\hhgymMacroSection{arithUnitArrows}
+\begin{NewMacroBox}{arithUnitArrows}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocQuantity}\marg{\de{Einheiten}\en{units}}}
+\de{Umrechnung mit Pfeilen, bei mehreren Einheiten als Kette.}
+\en{Conversion with arrows, with several units as a chain.}
+\begin{hhgymTable}
+\OptHead
+\TOline{back}{false}{\de{auch den Rückweg zeichnen}\en{draw the way back as well}}
+\TOline{blank}{false}{\de{Ergebnisse und Rechenbefehle als Kästchen; \texttt{solutions} füllt sie}\en{results and operations as empty boxes; \texttt{solutions} fills them}}
+\TOline{gap}{false}{\de{nur die Ergebnisse als Kästchen}\en{only the results as empty boxes}}
+\arithDocRound
+\TOline{distance}{1.5}{\de{Abstand der Größen in cm}\en{distance of the quantities in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithUnitArrows{3.5 km}{m,cm}\qquad
+\arithUnitArrows[back]{90 min}{h}\par
+\arithUnitArrows[gap]{3 km 500 m}{cm}
+\end{tkzexample}
+
+\subsection{\de{Uhr und Zeitspannen}\en{Clock and time spans}}
+\hhgymMacroSection{arithClock}
+\begin{NewMacroBox}{arithClock}{\oarg{\de{Optionen}\en{options}}\marg{\de{Uhrzeit}\en{time}}}
+\de{Zeigeruhr. Der Stundenzeiger steht zwischen den Stunden, wie bei einer echten Uhr. Mit Sekunden, also \texttt{14:35:20}, kommt ein
+Sekundenzeiger dazu.}
+\en{Clock face. The hour hand stands between the hours, as on a real clock. With seconds, i.\,e. \texttt{14:35:20}, a second hand is
+added.}
+\begin{hhgymTable}
+\OptHead
+\TOline{size}{3}{\de{Durchmesser in cm}\en{diameter in cm}}
+\TOline{numbers}{all}{\de{Zahlen: \texttt{all}, \texttt{quarters} oder \texttt{none}}\en{numbers: \texttt{all}, \texttt{quarters} or \texttt{none}}}
+\TOline{hours}{12}{\de{mit \texttt{24} stehen innen auch die Stunden 13 bis 24}\en{with \texttt{24} the hours 13 to 24 are written inside as well}}
+\TOline{minutes}{true}{\de{Minutenstriche}\en{ticks for the minutes}}
+\TOline{digital}{false}{\de{Uhrzeit darunter schreiben}\en{write the time below}}
+\TOline{gap}{false}{\de{Uhrzeit darunter als Kästchen}\en{the time below as an empty box}}
+\TOline{blank}{false}{\de{ohne Zeiger, zum Einzeichnen; \texttt{solutions} zeichnet sie rot}\en{without hands, to be drawn in; \texttt{solutions} draws them in red}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithClock[gap]{8:45}\quad
+\arithClock[blank, digital, numbers=quarters]{10:10}\quad
+\arithClock[digital, hours=24, size=4]{14:35:20}
+\end{tkzexample}
+
+\hhgymMacroSection{arithTimeSpan}
+\begin{NewMacroBox}{arithTimeSpan}{\oarg{\de{Optionen}\en{options}}\marg{\de{Beginn}\en{start}}\marg{\de{Ende oder Dauer}\en{end or duration}}}
+\de{Zeitspanne am Zeitstrahl, mit Sprüngen über die vollen Stunden. Steht hinten eine Dauer wie \texttt{1 h 35 min}, wird das Ende
+berechnet. Liegt das Ende vor dem Beginn, geht es über Mitternacht; eine kleine $+1$ zeigt den nächsten Tag an.}
+\en{Time span on a time line, with jumps by way of the full hours. If the second argument is a duration such as \texttt{1 h 35 min},
+the end is computed. If the end is before the start, the span passes midnight; a small $+1$ marks the next day.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{\de{automatisch}\en{automatic}}{\de{Länge in cm}\en{length in cm}}
+\TOline{via}{hours}{\de{mit \texttt{none} ein einziger Sprung}\en{with \texttt{none} a single jump}}
+\TOline{statement}{false}{\de{Dauer oder Ende darunter schreiben}\en{write the duration or the end below}}
+\TOline{gap}{false}{\de{nur das Gesuchte als Kästchen}\en{only the wanted value as an empty box}}
+\TOline{blank}{false}{\de{auch Sprünge und Zwischenzeiten als Kästchen; \texttt{solutions} füllt alles}\en{jumps and times in between as empty boxes, too; \texttt{solutions} fills everything}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithTimeSpan[statement]{8:45}{10:20}\par
+\arithTimeSpan[gap]{22:30}{6:15}\par
+\arithTimeSpan[blank, statement]{8:45}{1 h 35 min}
+\end{tkzexample}
+
+\subsection{\de{Messgeräte zum Ablesen}\en{Instruments for reading off}}
+\hhgymMacroSection{arithRuler}
+\begin{NewMacroBox}{arithRuler}{\oarg{\de{Optionen}\en{options}}\marg{\de{Länge}\en{length}}}
+\de{Lineal in wahrer Größe mit einem Gegenstand darüber. Bleibt das Argument leer, steht das Lineal allein da. In wahrer Größe bleibt
+es nur, wenn der Ausdruck nicht verkleinert wird.}
+\en{Ruler in true size with an object above it. With an empty argument the ruler stands alone. It only keeps its true size if the
+printout is not scaled.}
+\begin{hhgymTable}
+\OptHead
+\TOline{length}{\de{automatisch}\en{automatic}}{\de{Länge des Lineals in cm}\en{length of the ruler in cm}}
+\TOline{start}{0}{\de{der Gegenstand beginnt bei dieser Zahl}\en{the object starts at this number}}
+\TOline{object}{bar}{\de{\texttt{bar} (Balken), \texttt{pencil} (Bleistift) oder \texttt{segment} (Strecke)}\en{\texttt{bar}, \texttt{pencil} or \texttt{segment}}}
+\TOline{height}{1}{\de{Breite des Lineals in cm}\en{width of the ruler in cm}}
+\arithDocReading
+\TOline{blank}{false}{\de{ohne Gegenstand; \texttt{solutions} zeichnet ihn}\en{without the object; \texttt{solutions} draws it}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithRuler[object=pencil, statement]{4.7 cm}\par
+\arithRuler[object=segment, start=2, gap]{35 mm}
+\end{tkzexample}
+
+\hhgymMacroSection{arithWeighing}
+\begin{NewMacroBox}{arithWeighing}{\oarg{\de{Optionen}\en{options}}\marg{\de{Masse}\en{mass}}}
+\de{Küchenwaage mit Zeiger. Die Skala trägt die Einheit der angegebenen Masse.}
+\en{Kitchen scales with a pointer. The dial uses the unit of the given mass.}
+\begin{hhgymTable}
+\OptHead
+\arithDocGauge
+\TOline{size}{3}{\de{Durchmesser der Skala in cm}\en{diameter of the dial in cm}}
+\arithDocReading
+\TOline{blank}{false}{\de{ohne Zeiger; \texttt{solutions} zeichnet ihn}\en{without the pointer; \texttt{solutions} draws it}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithWeighing[statement]{350 g}\quad
+\arithWeighing[max=5, gap]{2.4 kg}
+\end{tkzexample}
+
+\hhgymMacroSection{arithMeasuringCup}
+\begin{NewMacroBox}{arithMeasuringCup}{\oarg{\de{Optionen}\en{options}}\marg{\de{Volumen}\en{volume}}}
+\de{Messbecher mit Füllstand.}
+\en{Measuring cup with the level of the liquid.}
+\begin{hhgymTable}
+\OptHead
+\arithDocGauge
+\TOline{size}{2.2}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{3}{\de{Höhe der Skala in cm}\en{height of the scale in cm}}
+\arithDocReading
+\TOline{blank}{false}{\de{leerer Becher zum Einzeichnen; \texttt{solutions} füllt ihn}\en{empty cup to be filled in; \texttt{solutions} fills it}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithMeasuringCup[statement]{300 ml}\quad
+\arithMeasuringCup[gap]{0.75 l}\quad
+\arithMeasuringCup[blank, max=500, ticks=50, statement]{350 ml}
+\end{tkzexample}
+
+\subsection{\de{Maßstab}\en{Scale}}
+\de{Einen Maßstab schreibt man als \texttt{1:25000}. Eine Vergrößerung hat die größere Zahl vorn, zum Beispiel \texttt{5:1}.}
+\en{A scale is written as \texttt{1:25000}. An enlargement has the larger number in front, e.\,g. \texttt{5:1}.}
+\hhgymMacroSection{arithScaleConvert}
+\begin{NewMacroBox}{arithScaleConvert}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocRatio}\marg{\de{Länge}\en{length}}}
+\de{Rechnet zwischen Karte und Wirklichkeit um.}
+\en{Converts between map and reality.}
+\begin{hhgymTable}
+\OptHead
+\TOline{find}{real}{\de{gesucht ist die Wirklichkeit oder mit \texttt{map} die Länge auf der Karte}\en{the real length is wanted, or with \texttt{map} the length on the map}}
+\TOline{to}{\de{automatisch}\en{automatic}}{\de{Einheit des Ergebnisses}\en{unit of the result}}
+\TOline{equation}{false}{\de{die gegebene Länge davor setzen}\en{put the given length in front}}
+\TOline{steps}{false}{\de{die ganze Rechnung zeigen}\en{show the whole calculation}}
+\arithDocGap
+\arithDocRound
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithScaleConvert[equation]{1:25000}{4 cm}\par
+\arithScaleConvert[steps]{1:25000}{4 cm}\par
+\arithScaleConvert[steps, find=map]{1:25000}{2 km}\par
+\arithScaleConvert[steps, gap, to=m]{1:200}{3.5 cm}
+\end{tkzexample}
+
+\hhgymMacroSection{arithScaleBar}
+\begin{NewMacroBox}{arithScaleBar}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocRatio}}
+\de{Maßstabsleiste in der richtigen Länge. Das Paket wählt runde Abschnitte und die Einheit.}
+\en{Scale bar in the correct length. The package chooses round sections and the unit.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{5}{\de{ungefähre Länge in cm}\en{approximate length in cm}}
+\TOline{parts}{4}{\de{Anzahl der Abschnitte}\en{number of sections}}
+\TOline{to}{\de{automatisch}\en{automatic}}{\de{Einheit der Beschriftung}\en{unit of the labels}}
+\TOline{height}{0.18}{\de{Höhe in cm}\en{height in cm}}
+\TOline{statement}{false}{\de{Maßstab und die Länge zu 1\,cm darunter schreiben}\en{write the scale and the length for 1\,cm below}}
+\TOline{blank}{false}{\de{Beschriftung als Kästchen; \texttt{solutions} füllt sie}\en{labels as empty boxes; \texttt{solutions} fills them}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithScaleBar[statement]{1:25000}\qquad
+\arithScaleBar[to=km, width=4]{1:2000000}\par\medskip
+\arithScaleBar[blank, statement, width=8, parts=2]{1:300}
+\end{tkzexample}
+
+\hhgymMacroSection{arithScaleFigure}
+\begin{NewMacroBox}{arithScaleFigure}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}\marg{\arithDocRatio}}
+\de{Eine Figur auf Karopapier und daneben ihr vergrößertes oder verkleinertes Bild. Die Punkte zählen in Kästchen.}
+\en{A figure on squared paper and next to it its enlarged or reduced image. The points are counted in squares.}
+\begin{hhgymTable}
+\OptHead
+\TOline{cell}{0.5}{\de{Kästchengröße in cm}\en{size of the squares in cm}}
+\TOline{labels}{false}{\de{Original und Maßstab darunter schreiben}\en{write original and scale below}}
+\TOline{paper}{true}{\de{Karopapier}\en{squared paper}}
+\TOline{blank}{false}{\de{Platz für das Bild lassen; \texttt{solutions} zeichnet es}\en{leave room for the image; \texttt{solutions} draws it}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithScaleFigure[labels, cell=0.4]{(0,0)(3,0)(3,1)(1,2)(0,2)}{2:1}\quad
+\arithScaleFigure[labels, cell=0.4, blank]{(0,0)(4,0)(4,2)(2,4)(0,2)}{1:2}
+\end{tkzexample}
+
+\subsection{\de{Stile zu Größen und Maßstab}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{arith unit step}{fill=arithcolor!15, draw=black, line width=0.8pt, rounded corners=1.5pt}{\de{Stufen}\en{steps}}
+\hhgymStyle{line}{arith unit arrow}{draw=orange!85!black, line width=0.8pt, -\{Stealth[length=5pt]\}}{\de{Rechenpfeile und Sprünge}\en{arrows and jumps}}
+\hhgymStyle{text}{arith unit label}{inner sep=1.5pt, font=\textbackslash small, text=orange!70!black}{\de{Text an den Pfeilen}\en{text at the arrows}}
+\hhgymStyle{line}{arith unit subline}{draw=black!45, line width=0.3pt}{\de{Stellen in der Einheitentafel}\en{places in the unit table}}
+\hhgymStyle{text}{arith unit text}{inner sep=1pt}{\de{Text unter dem Bild}\en{text below the picture}}
+\hhgymStyle{area}{arith clock face}{fill=white, draw=black, line width=1.2pt}{\de{Zifferblatt}\en{clock face}}
+\hhgymStyle{line}{arith clock tick}{draw=black, line width=1pt}{\de{Stundenstriche}\en{ticks for the hours}}
+\hhgymStyle{line}{arith clock minute}{draw=black!70, line width=0.4pt}{\de{Minutenstriche}\en{ticks for the minutes}}
+\hhgymStyle{text}{arith clock number}{inner sep=0pt}{\de{Zahlen der Uhr}\en{numbers of the clock}}
+\hhgymStyle{line}{arith clock hour}{draw=black, line width=2.6pt, line cap=round}{\de{Stundenzeiger}\en{hour hand}}
+\hhgymStyle{line}{arith clock hand}{draw=arithcolor, line width=1.6pt, line cap=round}{\de{Minutenzeiger}\en{minute hand}}
+\hhgymStyle{line}{arith clock second}{draw=red!80!black, line width=0.6pt}{\de{Sekundenzeiger}\en{second hand}}
+\hhgymStyle{area}{arith clock center}{fill=black, draw=none}{\de{Achse der Zeiger}\en{centre of the hands}}
+\hhgymStyle{area}{arith ruler}{fill=yellow!18, draw=black, line width=0.7pt, rounded corners=1pt}{\de{Lineal}\en{ruler}}
+\hhgymStyle{line}{arith ruler tick}{draw=black, line width=0.7pt}{\de{Zentimeterstriche}\en{ticks for the centimetres}}
+\hhgymStyle{line}{arith ruler subtick}{draw=black, line width=0.35pt}{\de{Millimeterstriche}\en{ticks for the millimetres}}
+\hhgymStyle{text}{arith ruler label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Zahlen am Lineal}\en{numbers on the ruler}}
+\hhgymStyle{area}{arith ruler object}{fill=arithcolor!45, draw=black, line width=0.6pt, line join=round}{\de{Balken und Bleistift}\en{bar and pencil}}
+\hhgymStyle{line}{arith ruler segment}{draw=arithcolor, line width=1.2pt}{\de{Strecke}\en{segment}}
+\hhgymStyle{area}{arith ruler tip}{fill=black, draw=black, line width=0.4pt}{\de{Bleistiftmine}\en{tip of the pencil}}
+\hhgymStyle{area}{arith gauge body}{fill=black!8, draw=black, line width=0.8pt, line join=round}{\de{Gehäuse der Waage}\en{body of the scales}}
+\hhgymStyle{area}{arith gauge face}{fill=white, draw=black, line width=0.8pt}{\de{Skala der Waage}\en{dial of the scales}}
+\hhgymStyle{line}{arith gauge tick}{draw=black, line width=0.9pt}{\de{große Striche}\en{large ticks}}
+\hhgymStyle{line}{arith gauge subtick}{draw=black, line width=0.35pt}{\de{kleine Striche}\en{small ticks}}
+\hhgymStyle{text}{arith gauge label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Zahlen der Skala}\en{numbers of the scale}}
+\hhgymStyle{line}{arith gauge pointer}{draw=red!80!black, line width=1.3pt, line cap=round}{\de{Zeiger der Waage}\en{pointer of the scales}}
+\hhgymStyle{line}{arith gauge glass}{draw=black, line width=1.1pt, line join=round}{\de{Messbecher}\en{measuring cup}}
+\hhgymStyle{area}{arith gauge liquid}{fill=arithcolor!30}{\de{Flüssigkeit}\en{liquid}}
+\hhgymStyle{line}{arith gauge level}{draw=arithcolor, line width=0.9pt}{\de{Füllstand}\en{level of the liquid}}
+\hhgymStyle{area}{arith gauge solution}{fill=red!30}{\de{Färbung der Lösung}\en{colouring of the solution}}
+\hhgymStyle{area}{arith scale dark}{fill=black, draw=black, line width=0.5pt}{\de{dunkle Abschnitte der Leiste}\en{dark sections of the bar}}
+\hhgymStyle{area}{arith scale light}{fill=white, draw=black, line width=0.5pt}{\de{helle Abschnitte der Leiste}\en{light sections of the bar}}
+\hhgymStyle{line}{arith scale grid}{draw=black!25, line width=0.3pt}{\de{Karopapier}\en{squared paper}}
+\hhgymStyle{area}{arith scale original}{draw=black, line width=1pt, fill=arithcolor!30, line join=round}{\de{Figur}\en{figure}}
+\hhgymStyle{area}{arith scale image}{draw=black, line width=1pt, fill=orange!40, line join=round}{\de{Bild der Figur}\en{image of the figure}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith clock face/.append style={fill=yellow!15},
+  arith clock hand/.append style={draw=violet},
+  arith gauge liquid/.style={fill=orange!50}}
+\arithClock{4:20}\quad \arithMeasuringCup{150 ml}
+\end{tkzexample}

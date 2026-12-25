@@ -78,6 +78,17 @@ function T.pickgaps(v, seed, n)
   end
   return S
 end
+-- runde Teilung: Schritt 1, 2, 5 mal Zehnerpotenz fuer etwa n Teile
+function T.pow10(k) return k >= 0 and Q.new(math.tointeger(10 ^ k)) or Q.new(1, math.tointeger(10 ^ -k)) end
+function T.nice(top, n)
+  local r = top / n
+  local k = floor(math.log(r, 10) + 1e-9)
+  k = max(-9, min(12, k))
+  for _, f in ipairs { 1, 2, 5, 10 } do
+    local q = T.pow10(k) * f
+    if Q.value(q) >= r * (1 - 1e-9) then return q end
+  end
+end
 function T.set(s) local S = {} for _, x in ipairs(K.splittop(type(s) == "string" and s or "")) do S[trim(x)] = true end return S end
 
 require("hhgym-arithmetic-line")(T)
@@ -88,11 +99,13 @@ local parts = { arithExpand = "binomial", arithAreaModel = "binomial", arithBino
   arithCube = "binomial", arithPascal = "binomial", arithPascalPyramid = "binomial",
   arithAdd = "written", arithSubtract = "written", arithMultiply = "written", arithDivide = "written", arithPartial = "written",
   arithCross = "written", arithEstimate = "written", arithHundredField = "fractions", arithExtend = "fractions", arithReduce = "fractions",
-  arithRuleOfThree = "proportion", arithDoubleLine = "proportion" }
+  arithRuleOfThree = "proportion", arithDoubleLine = "proportion", arithConvert = "units",
+  arithClock = "units", arithTimeSpan = "units", arithRuler = "units", arithWeighing = "units", arithMeasuringCup = "units" }
 local loaded = {}
 local function need(cmd)
   local p = parts[cmd] or cmd:find("^arithBase") and "bases" or cmd:find("^arithFraction") and "fractions"
     or (cmd:find("^arithPercent") or cmd:find("^arithRelation")) and "proportion"
+    or (cmd:find("^arithUnit") or cmd:find("^arithScale")) and "units"
   if p and not loaded[p] then loaded[p] = true; require("hhgym-arithmetic-" .. p)(T) end
 end
 
