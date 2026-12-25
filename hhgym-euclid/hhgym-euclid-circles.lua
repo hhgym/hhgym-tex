@@ -8,6 +8,7 @@ local dist, dir, cross, angle = E.dist, E.dir, E.cross, E.angle
 local num, trim = D.reader("hhgym-euclid").num, K.trim
 local rad, deg, abs, min, max, sqrt = math.rad, math.deg, math.abs, math.min, math.max, math.sqrt
 local fill, outline, eq = E.fill, E.outline, E.eq
+local list, present, polar = E.list, E.present, E.polar
 local set, quantity, halfarc, inside = E.findset, E.quantity, E.halfarc, E.inside
 local C = E.commands
 local function fail(s) error(s, 0) end
@@ -19,22 +20,6 @@ local function positive(v, name) if v <= 0 then fail(name .. " muss positiv sein
 --------------------------------------------------------------------------------
 -- gemeinsame Teile
 --------------------------------------------------------------------------------
-local function list(v, name) -- "{20,50}" -> Zahlen
-  local t = {}
-  for _, s in ipairs(K.splittop(K.stripbraces(tostring(v)))) do t[#t + 1] = num(s) or fail(name .. ": Zahlen erwartet, nicht " .. trim(s)) end
-  return t
-end
--- alle Punkte da, keiner da (dann entsteht das Beispiel), sonst Fehler
-local function present(P)
-  local n = 0
-  for _, p in ipairs(P) do if E.point(p) then n = n + 1 end end
-  if n > 0 and n < #P then fail("Von den Punkten " .. table.concat(P, ", ") .. " gibt es nur " .. n) end
-  return n > 0
-end
-local function polar(f, name, from, r, w) -- Punkt in Abstand r und Richtung w (Grad)
-  f:lua(("%s = %s + point:polar_deg(%s, %s)"):format(z(name), z(from), number(r), number(w)))
-  f:new(name)
-end
 local function circle(f, M, A, rest, style) f:tex("\\tkzDrawCircle" .. opt(style or "euclid circle", rest) .. "(" .. M .. "," .. A .. ")") end
 local function line(f, style, A, B, u, v) -- Gerade AB, um u und v cm verlaengert
   local d = dist(A, B)

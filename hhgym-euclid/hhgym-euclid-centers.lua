@@ -7,6 +7,8 @@ local key, number, short, opt, suffix = E.key, E.number, E.short, E.opt, E.suffi
 local dist, dir, cross, angle = E.dist, E.dir, E.cross, E.angle
 local num, trim = D.reader("hhgym-euclid").num, K.trim
 local rad, deg, abs, min, max = math.rad, math.deg, math.abs, math.min, math.max
+local sides = { "a", "b", "c" }
+local base, gap, low = E.trianglebase, E.gap, E.low
 local eq, set, quantity, inside = E.eq, E.findset, E.quantity, E.inside
 local C = E.commands
 local function fail(s) error(s, 0) end
@@ -21,24 +23,7 @@ local function over(A, B) return "\\overline{" .. A .. B .. "}" end
 --------------------------------------------------------------------------------
 -- gemeinsame Teile
 --------------------------------------------------------------------------------
-local example = { a = "4.3", b = "3.4", c = "4.8" }
-local sides = { "a", "b", "c" }
 local marks = { "|", "||", "|||" }
--- Dreieck zeichnen; o.sides: Seitentexte zeigen. Ergibt Name der tkz-Tabelle, Laengen, Text und Gesuchtes
-local function base(f, P, O, ex)
-  E.build(f, P, O, ex or example)
-  local T = f:triangle(P[1], P[2], P[3])
-  local text, find = E.labeller(O), set(O.find)
-  local l = { dist(P[2], P[3]), dist(P[3], P[1]), dist(P[1], P[2]) }
-  E.outline(f, "euclid side", P[1], P[2], P[3])
-  for i = 1, 3 do -- Seitennamen nur mit eigenem Text oder als gesuchte Groesse
-    local n = sides[i]
-    if text(n) or find[n] then
-      f:segmentlabel(P[i % 3 + 1], P[(i + 1) % 3 + 1], quantity(f, text, find, n, n, E.length(f.q, l[i])), P[i])
-    end
-  end
-  return T, l, text, find
-end
 -- zuletzt: Ecken mit Namen; O.tag kennzeichnet die Dreiecke bei CompareTriangles
 local function corners(f, P, O, text)
   f:points(nil, P[1], P[2], P[3])
@@ -61,19 +46,6 @@ local function mark(f, O, text, n, where) -- Punkt mit Namen zeichnen
   if O.tag then f:pointlabel(id(O, n), text(n, "$" .. E.mathname(n) .. "$"), where) else f:pointname(n, text, where) end
 end
 local function circle(f, M, A, style, rest) f:tex("\\tkzDrawCircle" .. opt(style, rest) .. "(" .. M .. "," .. A .. ")") end
--- Richtung vom Punkt n weg von allen Ecken: Mitte der groessten Luecke
-local function gap(n, list, both)            -- both: Punkte, deren Linien ueber n hinausgehen
-  local t = {}
-  for _, p in ipairs(both or {}) do if dist(n, p) > 1e-6 then t[#t + 1] = (dir(n, p) + math.pi) % (2 * math.pi) end end
-  for _, p in ipairs(list) do if dist(n, p) > 1e-6 then t[#t + 1] = dir(n, p) % (2 * math.pi) end end
-  table.sort(t)
-  local best, w = -1, 0
-  for i, a in ipairs(t) do
-    local b = t[i + 1] or t[1] + 2 * math.pi
-    if b - a > best then best, w = b - a, (a + b) / 2 end
-  end
-  return E.side(w)
-end
 local function mids(f, P)
   local M = {}
   for i = 1, 3 do
@@ -149,16 +121,6 @@ local function medians(f, P, O, M, stepwise)
   end
 end
 local function area(l) local s = (l[1] + l[2] + l[3]) / 2 return math.sqrt(s * (s - l[1]) * (s - l[2]) * (s - l[3])) end
-local function low(f, list, M, r) -- Hilfspunkt fuer die Aussage: tiefste Stelle eines Kreises
-  return function(O, lines, room)
-    if not yes(O.statement) then return end
-    local t = { table.unpack(list) }
-    local y, x1, x2 = math.huge, math.huge, -math.huge
-    for _, n in ipairs(t) do local p = E.point(n) y, x1, x2 = min(y, p.im), min(x1, p.re), max(x2, p.re) end
-    if M then local p = E.point(M) y, x1, x2 = min(y, p.im - r), min(x1, p.re - r), max(x2, p.re + r) end
-    f:tex(("\\node[euclid statement] at (%s,%s) {%s};"):format(short((x1 + x2) / 2, 3), short(y - (room or 0.5), 3), table.concat(lines, "\\\\")))
-  end
-end
 local parts = E.trianglekeys
 local function known(s) return D.set(parts .. ";statement;" .. s) end
 

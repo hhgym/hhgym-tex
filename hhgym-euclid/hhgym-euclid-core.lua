@@ -321,6 +321,65 @@ function E.build(f, P, O, default)
 end
 E.trianglekeys = parts
 E.sidename, E.anglename, E.equals = sidename, anglename, equals
+--------------------------------------------------------------------------------
+-- Teile fuer Figuren der Bibliotheken
+--------------------------------------------------------------------------------
+function E.list(v, name) -- "{20,50}" -> Zahlen
+  local t = {}
+  for _, s in ipairs(K.splittop(K.stripbraces(tostring(v)))) do t[#t + 1] = num(s) or fail(name .. ": Zahlen erwartet, nicht " .. trim(s)) end
+  return t
+end
+-- alle Punkte da, keiner da (dann entsteht das Beispiel), sonst Fehler
+function E.present(P)
+  local n = 0
+  for _, p in ipairs(P) do if E.point(p) then n = n + 1 end end
+  if n > 0 and n < #P then fail("Von den Punkten " .. table.concat(P, ", ") .. " gibt es nur " .. n) end
+  return n > 0
+end
+function E.polar(f, name, from, r, w) -- Punkt in Abstand r und Richtung w (Grad)
+  f:lua(("%s = %s + point:polar_deg(%s, %s)"):format(z(name), z(from), number(r), number(w)))
+  f:new(name)
+end
+local example = { a = "4.3", b = "3.4", c = "4.8" }
+-- Dreieck zeichnen. Ergibt Name der tkz-Tabelle, Laengen, Text und Gesuchtes
+function E.trianglebase(f, P, O, ex)
+  E.build(f, P, O, ex or example)
+  local T = f:triangle(P[1], P[2], P[3])
+  local text, find = E.labeller(O), E.findset(O.find)
+  local l = { dist(P[2], P[3]), dist(P[3], P[1]), dist(P[1], P[2]) }
+  E.outline(f, "euclid side", P[1], P[2], P[3])
+  for i = 1, 3 do -- Seitennamen nur mit eigenem Text oder als gesuchte Groesse
+    local n = sides[i]
+    if text(n) or find[n] then
+      f:segmentlabel(P[i % 3 + 1], P[(i + 1) % 3 + 1], E.quantity(f, text, find, n, n, E.length(f.q, l[i])), P[i])
+    end
+  end
+  return T, l, text, find
+end
+-- Richtung vom Punkt n weg von allen Ecken: Mitte der groessten Luecke
+function E.gap(n, list, both)            -- both: Punkte, deren Linien ueber n hinausgehen
+  local t = {}
+  for _, p in ipairs(both or {}) do if dist(n, p) > 1e-6 then t[#t + 1] = (dir(n, p) + math.pi) % (2 * math.pi) end end
+  for _, p in ipairs(list) do if dist(n, p) > 1e-6 then t[#t + 1] = dir(n, p) % (2 * math.pi) end end
+  table.sort(t)
+  local best, w = -1, 0
+  for i, a in ipairs(t) do
+    local b = t[i + 1] or t[1] + 2 * math.pi
+    if b - a > best then best, w = b - a, (a + b) / 2 end
+  end
+  return E.side(w)
+end
+function E.low(f, list, M, r) -- Aussage unter die Punkte und den Kreis um M mit Radius r
+  return function(O, lines, room)
+    if not K.bool(O.statement, false) then return end
+    local t = { table.unpack(list) }
+    local y, x1, x2 = math.huge, math.huge, -math.huge
+    for _, n in ipairs(t) do local p = E.point(n) y, x1, x2 = min(y, p.im), min(x1, p.re), max(x2, p.re) end
+    if M then local p = E.point(M) y, x1, x2 = min(y, p.im - r), min(x1, p.re - r), max(x2, p.re + r) end
+    f:tex(("\\node[euclid statement] at (%s,%s) {%s};"):format(short((x1 + x2) / 2, 3), short(y - (room or 0.5), 3), table.concat(lines, "\\\\")))
+  end
+end
+
 C.triangle = { args = 3, free = true, known = D.set(parts), run = function(f, P, O)
   local sol, kind, given, role = solve(O)
   if not sol then

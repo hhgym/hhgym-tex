@@ -22,7 +22,7 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 
 ```latex
 \usepackage{hhgym-euclid}
-\usepackage[trig,intercept,pythagoras,circles,centers]{hhgym-euclid}   % oder gleich mit Bibliotheken
+\usepackage[trig,intercept,pythagoras,circles,centers,polygons,classics]{hhgym-euclid}   % oder gleich mit Bibliotheken
 \usetikzeuclidlibrary{trig}       % oder später in der Präambel
 
 \begin{euclidscene}
@@ -42,6 +42,8 @@ Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
 | `pythagoras` | Satz des Pythagoras (auch mit Halbkreisen und Vielecken), Kathetensatz, Höhensatz, sechs Beweise als Bildfolge, Umkehrung, Möndchen des Hippokrates, Quadratur des Rechtecks, Wurzelschnecke, Tripel, Rechenwege; Anwendungen: Quadrat, Quader, Abstand, Leiter |
 | `circles` | Satz des Thales mit Beweis und Umkehrung, Umfangs-, Mittelpunkts- und Sehnentangentenwinkel, Fasskreisbogen, Sehnensatz, Sekantensatz, Sekanten-Tangenten-Satz, Sehnenviereck, Satz des Ptolemäus, Tangentenviereck, Tangenten an einen und zwei Kreise, Potenzgerade, Bezeichnungen am Kreis |
 | `centers` | Umkreis, Inkreis, Ankreise, Schwerpunkt und Höhenschnittpunkt mit ihren Linien, Euler-Gerade, Feuerbachkreis mit Berührpunkten, Vergleich von spitz-, recht- und stumpfwinkligem Dreieck, Mitten- und Höhenfußpunktdreieck, Fermat-, Gergonne-, Nagel- und Lemoine-Punkt |
+| `polygons` | Vierecke mit Diagonalen, Winkeln und Symmetrien, Haus der Vierecke, Flächenformeln durch Zerlegen und Ergänzen, Kreisfläche aus Sektoren, π nach Archimedes, regelmäßige Vielecke mit Konstruktion von Quadrat, Fünfeck und Sechseck, Spiegelung, Drehung, Punktspiegelung, Verschiebung, Gleitspiegelung und ihre Verkettung |
+| `classics` | Sätze von Ceva, Menelaos, Napoleon, Morley und Varignon, Simson-Gerade, Schmetterlingssatz, Kreis des Apollonios, Dreiteilung des Winkels nach Archimedes, Tangram |
 
 ## Benötigt
 
