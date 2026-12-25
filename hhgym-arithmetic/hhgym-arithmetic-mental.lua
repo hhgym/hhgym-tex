@@ -198,7 +198,7 @@ local function reduceonce(e)                           -- alle Rechnungen, deren
 end
 T.term = { parse = parse, value = value, show = show, once = reduceonce }
 
-T.textknown.arithTermCalculate = D.set("step;layout;mark;gap;steps")
+T.textknown.arithTermCalculate = D.set("step;highlight;layout;mark;gap;steps")
 T.texts.arithTermCalculate = function(a, mm, F)
   local e = term(a[1], "arithTermCalculate", "3+4*5")
   local mark = K.bool(mm.mark, false)

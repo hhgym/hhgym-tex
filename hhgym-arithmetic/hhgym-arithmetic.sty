@@ -14,13 +14,14 @@
 %% units (Einheiten, Uhr, Messgeraete, Massstab),
 %% mental (Rechenfiguren), factors (Teiler, Primfaktoren, Euklid),
 %% integers (negative Zahlen), equations (lineare Gleichungen),
+%% roots (Heron-Verfahren), historic (Rechnen frueher und anderswo),
 %% animation (Schritte, Bildfolgen, Filme),
 %% bases (Zahlensysteme), binomial (binomische Formeln,
 %% hoehere Potenzen, Pascalsches Dreieck).
 %% Die Rechnung erledigen hhgym-arithmetic.lua und hhgym-base-numerals.lua
 %% (Cache \jobname-arith<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-arithmetic}[2026/12/25 v0.10 Arithmetik im Bild]
+\ProvidesPackage{hhgym-arithmetic}[2026/12/25 v0.11 Arithmetik im Bild]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/24]
@@ -39,6 +40,7 @@
 \definecolor{arithplace0}{RGB}{0,140,70}     % Einer
 \definecolor{arithplace1}{RGB}{0,90,190}     % Zehner
 \definecolor{arithplace2}{RGB}{205,40,40}    % Hunderter
+\colorlet{arithcurrent}{orange!85!black}    % Neues bei highlight
 \tikzset{
   % Zahlenstrahl
   arith axis/.style={draw=black, line width=0.8pt},
@@ -85,7 +87,7 @@
   arith solution mark/.style={fill=red!80!black, draw=none},
   arith solution line/.style={draw=red!80!black},
   arith covered/.style={transparency group, opacity=0},
-  arith current/.style={text=orange!85!black, font=\bfseries\boldmath},
+  arith current/.style={text=arithcurrent, font=\bfseries\boldmath},
 }
 % Schwarzweissdruck: was nur an der Farbe zu erkennen ist, bekommt eine andere Form
 \def\arith@bwstyles{\tikzset{
@@ -157,6 +159,8 @@
 \def\arith@steps{1}
 \def\arithStepCount#1{\ifnum#1>\arith@steps\relax\gdef\arith@steps{#1}\fi}
 \def\arith@stepopts{}\def\arith@textstep{}
+% Neues in mehrzeiligen Rechenwegen; ohne eigenes Atom, damit die Abstaende bleiben
+\def\arithCurrent#1{\begingroup\color{arithcurrent}#1\endgroup}
 % Bausteine der Ergebnisdateien
 \def\arithM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
 \def\arithL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}

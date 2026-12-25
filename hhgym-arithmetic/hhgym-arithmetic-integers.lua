@@ -363,7 +363,7 @@ local function resolve(e)
   end
   return { op = op, a = a, b = b, q = e.q, paren = e.paren }, change
 end
-T.textknown.arithSignCalculate = D.set("step;layout;gap;steps")
+T.textknown.arithSignCalculate = D.set("step;highlight;layout;gap;steps")
 T.texts.arithSignCalculate = function(a, mm, F)
   local e = T.term.parse(a[1])
   if not e or not T.term.value(e) then warn("arithSignCalculate: Term '" .. tostring(a[1]) .. "' nicht lesbar") e = T.term.parse("-3-(-5)") T.term.value(e) end

@@ -117,7 +117,9 @@ local parts = { arithExpand = "binomial", arithAreaModel = "binomial", arithBino
   arithDivisibility = "factors", arithEuclid = "factors", arithEuclidSquares = "factors",
   arithThermometer = "integers", arithElevation = "integers", arithAccount = "integers", arithIntegerArrows = "integers",
   arithCounters = "integers", arithSignPattern = "integers", arithSignCalculate = "integers", arithSolve = "equations",
-  arithEquationScale = "equations", arithEquationBar = "equations", arithOperatorChain = "equations" }
+  arithEquationScale = "equations", arithEquationBar = "equations", arithOperatorChain = "equations",
+  arithHeron = "roots", arithHeronSquares = "roots", arithAbacus = "historic", arithCountingBoard = "historic", arithNapier = "historic",
+  arithLattice = "historic", arithDoubling = "historic", arithSlideRule = "historic" }
 local loaded = {}
 function T.load(p) if not loaded[p] then loaded[p] = true; require("hhgym-arithmetic-" .. p)(T) end end
 local function need(cmd)
@@ -262,7 +264,7 @@ function X.arithOrder(a, m, F)
 end
 
 -- Zeilen eines mehrzeiligen Rechenwegs (aligned, auch geschachtelt): alles nach Zeile n bleibt leer
-local function rows(s, n)
+local function rows(s, n, mark)
   local count = 0
   local function cut(b)                 -- Zeilen { Zellen.., sep = } auf oberster Ebene
     local Z, z, i, from, depth = {}, {}, 1, 1, 0
@@ -299,6 +301,7 @@ local function rows(s, n)
         for i, x in ipairs(z) do if x ~= "" then z[i] = head .. walk(x:sub(#head + 1, -#tail - 1)) .. tail end end
       else
         count = count + 1
+        if mark and count == n and n > 1 then for i, x in ipairs(z) do if x ~= "" then z[i] = "\\arithCurrent{" .. x .. "}" end end end
         if n and count > n then for i, x in ipairs(z) do if x ~= "" then z[i] = "\\phantom{{}" .. x .. "}" end end end
       end
       out[#out + 1] = table.concat(z, "&") .. (z.sep or "")
@@ -312,17 +315,17 @@ local function rows(s, n)
 end
 local stepped = { arithSolve = true, arithTermCalculate = true, arithSignCalculate = true }
 
-function T.text(cmd, opts, args, lang, group, step)
+function T.text(cmd, opts, args, lang, group, step, highlight)
   need(cmd)
   local m, rest = D.split(opts, T.textknown[cmd] or textkeys)
   if rest ~= "" then warn("\\" .. cmd .. ": Option '" .. rest .. "' unbekannt") end
   local F = { lang = lang, group = type(m.group) == "string" and m.group or group, format = m.format }
   if m.reduce then F.reduce = K.bool(m.reduce, true) end
-  if step and not m.step and (T.textknown[cmd] or {}).step then m.step = tostring(step) end
+  if step and not m.step and (T.textknown[cmd] or {}).step then m.step, m.highlight = tostring(step), highlight and "true" or m.highlight end
   local s = X[cmd](args, m, F, lang)
   if stepped[cmd] then
     local n
-    s, n = rows(s, m.step and R.num(m.step))
+    s, n = rows(s, m.step and R.num(m.step), K.bool(m.highlight, false))
     if n > 1 then s = "\\arithStepCount{" .. n .. "}" .. s end
   end
   return s

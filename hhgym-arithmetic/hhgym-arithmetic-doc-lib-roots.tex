@@ -1,0 +1,72 @@
+% hhgym-arithmetic, Bibliothek / library roots
+\hhgymLibrarySection{roots}{\de{Quadratwurzeln mit dem Heron-Verfahren}\en{Square roots with Heron's method}}\label{sec:roots}
+\de{Gesucht ist die Seite eines Quadrats mit dem Flächeninhalt $a$. Man beginnt mit einem Rechteck, das diesen Flächeninhalt hat. Ist
+eine Seite $x$ lang, so ist die andere $a:x$ lang. Der Mittelwert beider Seiten ist die Seite des nächsten Rechtecks, das dem Quadrat
+schon näher kommt. Rechnung und Zeichnung stehen in \textsf{hhgym-base}, damit andere Pakete sie mitbenutzen können.}
+\en{The side of a square with area $a$ is wanted. Start with a rectangle of this area. If one side has length $x$, the other one has
+length $a\div x$. The mean of both sides is the side of the next rectangle, which is closer to the square. Computation and drawing are
+part of \textsf{hhgym-base}, so other packages can use them, too.}
+\newcommand\arithDocHeronStart{%
+\TOline{start}{\de{automatisch}\en{automatic}}{\de{Startwert; ohne Angabe die nächste natürliche Zahl über der Wurzel}\en{first value; by default the next natural number above the root}}}
+
+\hhgymMacroSection{arithHeron}
+\begin{NewMacroBox}{arithHeron}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Die Rechnung als Tabelle. Mit \texttt{correct} sind die Stellen unterstrichen, die schon mit der Wurzel übereinstimmen.}
+\en{The calculation as a table. With \texttt{correct} the digits that already agree with the root are underlined.}
+\begin{hhgymTable}
+\OptHead
+\arithDocHeronStart
+\TOline{iterations}{4}{\de{Zahl der Schritte, höchstens 12}\en{number of steps, at most 12}}
+\TOline{digits}{6}{\de{Stellen nach dem Komma}\en{decimal places}}
+\TOline{format}{decimal}{\de{mit \texttt{fraction} genaue Brüche, solange sie nicht zu lang werden}\en{with \texttt{fraction} exact fractions as long as they do not get too long}}
+\TOline{correct}{false}{\de{richtige Stellen unterstreichen}\en{underline the correct digits}}
+\TOline{statement}{false}{\de{Ergebnis darunter schreiben}\en{write the result below}}
+\TOline{gap}{false}{\de{Ergebnis darunter als Kästchen}\en{the result below as an empty box}}
+\TOline{blank}{false}{\de{alles nach dem Startwert leer; \texttt{solutions} trägt es ein}\en{everything after the first value empty; \texttt{solutions} fills it in}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl oder Liste der Nummern in Klammern}\en{some gaps: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\TOline{row height}{0.6}{\de{Zeilenhöhe in cm, bei Brüchen 0.8}\en{height of the rows in cm, with fractions 0.8}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithHeron[correct, statement]{2}\par\medskip
+\arithHeron[format=fraction, iterations=3]{2}\quad
+\arithHeron[start=3, iterations=2, digits=3, blank]{10}
+\end{tkzexample}
+
+\hhgymMacroSection{arithHeronSquares}
+\begin{NewMacroBox}{arithHeronSquares}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Die Rechtecke dazu. Alle haben denselben Flächeninhalt, das letzte ist kaum noch von einem Quadrat zu unterscheiden.}
+\en{The rectangles that belong to it. All have the same area, and the last one can hardly be told from a square.}
+\begin{hhgymTable}
+\OptHead
+\arithDocHeronStart
+\TOline{iterations}{3}{\de{Zahl der Rechtecke, höchstens 8}\en{number of rectangles, at most 8}}
+\TOline{digits}{3}{\de{Stellen nach dem Komma}\en{decimal places}}
+\TOline{format}{decimal}{\de{mit \texttt{fraction} genaue Brüche}\en{with \texttt{fraction} exact fractions}}
+\TOline{labels}{true}{\de{Seitenlängen anschreiben}\en{write the side lengths}}
+\TOline{blank}{false}{\de{Seitenlängen ab dem zweiten Rechteck als Kästchen}\en{side lengths from the second rectangle on as empty boxes}}
+\TOline{statement}{false}{\de{Flächeninhalt darunter schreiben}\en{write the area below}}
+\TOline{width}{8}{\de{gemeinsame Breite der Rechtecke in cm}\en{total width of the rectangles in cm}}
+\TOline{distance}{0.5}{\de{Abstand der Rechtecke in cm}\en{distance of the rectangles in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithHeronSquares[statement]{2}\par\medskip
+\arithHeronSquares[start=6, blank, width=7]{6}
+\end{tkzexample}
+
+\subsection{\de{Stile zum Heron-Verfahren}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{text}{arith heron number}{inner sep=1pt}{\de{Zahlen der Tabelle}\en{numbers of the table}}
+\hhgymStyle{text}{arith heron text}{inner sep=0pt}{\de{Ergebnis darunter}\en{result below}}
+\hhgymStyle{text}{arith heron label}{inner sep=1pt, font=\textbackslash small}{\de{Seitenlängen}\en{side lengths}}
+\hhgymStyle{area}{arith heron rectangle}{draw=black, fill=arithcolor!15, line width=0.7pt}{\de{Rechtecke}\en{rectangles}}
+\hhgymStyle{area}{arith heron last}{fill=orange!40}{\de{Zusatz für das letzte Rechteck}\en{added for the last rectangle}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith heron last/.append style={fill=green!35}}
+\arithHeronSquares[width=6]{5}
+\end{tkzexample}
