@@ -14,7 +14,7 @@
 %% Die Rechnung erledigt hhgym-relativity.lua (Cache \jobname-rl<n>.tex, siehe
 %% hhgym-base) mit hhgym-base-relativity.lua.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-relativity}[2026/12/25 v0.10 Spezielle Relativitaetstheorie mit TikZ]
+\ProvidesPackage{hhgym-relativity}[2026/12/25 v0.11 Spezielle Relativitaetstheorie mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/24]
@@ -97,7 +97,7 @@
 % Voreinstellungen: \relset{<Schluessel>}
 %--------------------------------------------------------------------------
 %   Szene: frames, v, rest, x, t, unit, c, x unit, t unit, axes, solution axes, ticks,
-%          tick labels, arrange labels, grid, grid step
+%          tick labels, arrange labels, grid, grid step, step, covered
 %   <Befehl ohne \>={<Optionen>}: Standardoptionen dieses Befehls
 %   Alles andere geht als TikZ-Option an das Bild.
 \newif\ifrl@cache \rl@cachetrue
@@ -114,6 +114,9 @@
   unit/.code={\pgfmathparse{#1}\edef\rl@unit{\pgfmathresult}\rl@addscene{unit}{\rl@unit}},
   cache/.is if=rl@cache,
   caption/.store in=\rl@caption,
+  step/.code={\def\rl@tmp{#1}\def\rl@tmpa{all}%
+    \ifx\rl@tmp\rl@tmpa\let\rl@step\@empty\else\pgfmathtruncatemacro\rl@step{#1}\fi},
+  covered/.store in=\rl@covered,
   .unknown/.code={%
     \protected@edef\rl@tmp{#1}%
     \ifcsname\pgfkeyscurrentname\endcsname
@@ -138,16 +141,34 @@
 \def\rl@lastscene{}
 \newif\ifrl@ownpic
 \newif\ifrl@inscene
+% Schritte: \relNext beginnt in der Szene den naechsten; mit step=<n> ist alles nach
+% dem n-ten verdeckt (Deckkraft covered). \rl@total: groesste Zahl der Schritte
+\def\rl@step{}
+\def\rl@covered{0}
+\let\rl@figstep\@empty
+\tikzset{rel covered/.style={transparency group, opacity=\rl@covered}}
+\newcount\rl@next
+\newcount\rl@total
+\newif\ifrl@iscovered
+\def\rlSteps#1{\ifnum\numexpr#1\relax>\rl@total\global\rl@total=\numexpr#1\relax\fi}
+\newcommand\relNext{%
+  \global\advance\rl@next\@ne
+  \rlSteps{\rl@next+1}%
+  \ifx\rl@step\@empty\else\ifnum\rl@next<\rl@step\else\ifrl@iscovered\else
+    \begin{scope}[rel covered]\rl@iscoveredtrue
+  \fi\fi\fi\ignorespaces}
 \newenvironment{spacetimescene}[1][]{%
   \pgfqkeys{/rel}{#1}%
   \edef\rl@tmp{[x=\rl@unit cm,y=\rl@unit cm,\unexpanded\expandafter{\rl@tikz}]}%
   \ifpgfpicture\rl@ownpicfalse\expandafter\scope\rl@tmp
   \else\rl@ownpictrue\expandafter\tikzpicture\rl@tmp\fi
   \rl@inscenetrue
+  \global\rl@next\z@
   \gdef\rl@defs{}\global\let\rl@lastscene\rl@scene
   \rl@do{axes}{rl@axes}{}{}%
   \ignorespaces
 }{%
+  \ifrl@iscovered\end{scope}\fi
   \ifx\rl@caption\@empty\else\ifrl@ownpic
     \node[rel caption] at (current bounding box.south) {\rl@caption};\fi\fi
   \ifrl@ownpic\endtikzpicture\else\endscope\fi}
@@ -167,7 +188,8 @@
       defs={\unexpanded\expandafter{\rl@defs}},
       opts=[==[\ifcsname rl@opt@#2\endcsname\csname rl@opt@#2\endcsname,\fi#3]==],
       args={#4}, lang='\hhgym@lg'%
-      \ifhhgym@solutions, solutions=true\fi}%
+      \ifhhgym@solutions, solutions=true\fi
+      \ifx\rl@figstep\@empty\else, step='\rl@figstep'\fi}%
     \xdef\rl@defs{\unexpanded\expandafter{\rl@defs}\unexpanded\expandafter{\rl@this}}%
     \edef\rl@hash{\hhgym@mdfive\rl@all}%
     \hhgym@luacompute{hhgym-relativity}{run}{\unexpanded\expandafter{\rl@all},}%
@@ -216,7 +238,7 @@
         \edef\rl@tmp{figure([==[#2]==],[==[\detokenize\expandafter{\rl@tmp}]==],'\rl@libs')}%
         \hhgym@luacall{hhgym-relativity}{\rl@tmp}%
         \edef\rl@tmp{\noexpand\begin{spacetimescene}[\unexpanded\expandafter{\hhgym@result}]}%
-        \rl@tmp \rl@do{#2}{#1}{##1}{}\end{spacetimescene}%
+        \rl@tmp \let\rl@figstep\rl@step \rl@do{#2}{#1}{##1}{}\end{spacetimescene}%
       \endgroup
     \fi}}
 
@@ -314,9 +336,9 @@
     \rl@tmp
       \ifrl@esolution\def\rl@tmpa{solution}\else\def\rl@tmpa{solution=false}\fi
       \relEvent[frame=S', label position=auto:\rl@pa, \rl@tmpa]{E1}{(0,\rl@esend)}%
-      \relSignal[event position=auto:\rl@pb, \rl@tmpa]{E1}{S}{E2}%
-      \relSignal[event position=auto:\rl@pc, \rl@tmpa]{E2}{S'}{E3}%
-      \ifrl@readoff
+      \relNext\relSignal[event position=auto:\rl@pb, \rl@tmpa]{E1}{S}{E2}%
+      \relNext\relSignal[event position=auto:\rl@pc, \rl@tmpa]{E2}{S'}{E3}%
+      \ifrl@readoff \relNext
         \def\rl@tmpb{S}%
         \ifx\rl@erest\rl@tmpb \relReadoff[frame=S', to=t, arc, \rl@tmpa]{E2}%
         \else \relReadoff[frame=S, to=t, arc, \rl@tmpa]{E3}\fi

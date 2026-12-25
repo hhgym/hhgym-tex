@@ -59,9 +59,9 @@ function cmd.lightcone.draw(W, _, m, rest, o)
   local showline = K.bool(m.worldline, moving and true or false)
 
   local function world(s)                    -- Weltlinie im Kegel
-    if showline then
+    o:stage(4); if showline then
       o:line("rel cone worldline", Q{ 0, 0, 0 }, Q{ s * v * dx * H * 1.12, s * v * dy * H * 1.12, s * H * 1.12 }) end
-    if ax and (s > 0 or past) then
+    o:stage(1); if ax and (s > 0 or past) then
       o:line(s > 0 and "rel axis,rel axis tip" or "rel axis", Q{ 0, 0, 0 }, Q{ 0, 0, s * H * (s > 0 and 1.42 or 1.05) }) end
   end
   -- geschlossene Kurve auf dem Kegel, hinten gestrichelt
@@ -111,11 +111,11 @@ function cmd.lightcone.draw(W, _, m, rest, o)
     for _, x in ipairs{ -w, w } do for _, y in ipairs{ -w, w } do
       right = math.max(right, Q{ x, y, v * (x * dx + y * dy) }[1]) end end end end
   local function cone(s)
-    wall(o, Q, az, el, { 0, 0, 0 }, H, s, false, "rel cone back," .. (s > 0 and "rel cone future" or "rel cone past"))
-    bowl(s); world(s)
-    wall(o, Q, az, el, { 0, 0, 0 }, H, s, true, "rel cone front," .. (s > 0 and "rel cone future" or "rel cone past"))
-    slices(s)
-    local z = { 0, 0 }
+    o:stage(s > 0 and 2 or 3); wall(o, Q, az, el, { 0, 0, 0 }, H, s, false, "rel cone back," .. (s > 0 and "rel cone future" or "rel cone past"))
+    o:stage(5); bowl(s); world(s)
+    o:stage(s > 0 and 2 or 3); wall(o, Q, az, el, { 0, 0, 0 }, H, s, true, "rel cone front," .. (s > 0 and "rel cone future" or "rel cone past"))
+    o:stage(5); slices(s)
+    o:stage(s > 0 and 2 or 3); local z = { 0, 0 }
     if s > 0 then o:poly("rel cone rim", arc(Q, z, H, H, 0, 2 * pi), true)
     else
       local b = pi / 2
@@ -127,7 +127,7 @@ function cmd.lightcone.draw(W, _, m, rest, o)
       if n and K.trim(n) ~= "" then o:node("rel text,right", { right, Q{ 0, 0, s * H * 0.75 }[2] }, K.trim(n)) end end
   end
   local function plane()
-    for _, n in ipairs(list) do
+    o:stage(1); for _, n in ipairs(list) do
       if n ~= "S" and n ~= "S'" then warn("planes: S, S' oder none") else
         local q = {}
         for _, c in ipairs{ { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } } do
@@ -142,14 +142,14 @@ function cmd.lightcone.draw(W, _, m, rest, o)
   if past then cone(-1) end
   plane()
   if future then cone(1) end
-  o:node("rel event", Q{ 0, 0, 0 }, "")
+  o:stage(1); o:node("rel event", Q{ 0, 0, 0 }, "")
   if ax then
     o:node("rel axis label,below", Q{ w * 1.12, 0, 0 }, "$x$"); o:node("rel axis label,right", Q{ 0, w * 1.12, 0 }, "$y$")
     o:node("rel axis label,left", Q{ 0, 0, H * 1.42 }, "$ct$") end
   if showline and lab and moving and future then
-    local e = Q{ v * dx * H * 1.12, v * dy * H * 1.12, H * 1.12 }
+    o:stage(4); local e = Q{ v * dx * H * 1.12, v * dy * H * 1.12, H * 1.12 }
     o:node("rel axis label,rel frame 2,above" .. (e[1] < 0 and " left" or " right"), e, "$ct'$") end
-  P.caption(o, m, W, 0, o.bb[2], nil, nil)
+  o:stage(1); P.caption(o, m, W, 0, o.bb[2], nil, nil)
 end
 
 ------------------------------------------------------------------------
@@ -191,11 +191,11 @@ function cmd.helix.draw(W, _, m, rest, o)
         o:node("rel event,rel frame 2,minimum size=3pt", Q(p), "")
       end end
   end
-  line(false); cones(false)
-  if ax then
+  o:stage(2); line(false); o:stage(3); cones(false)
+  o:stage(1); if ax then
     o:line("rel axis,rel axis tip", Q{ 0, 0, 0 }, Q{ 0, 0, top + 1.2 * h + 0.6 })
     o:node("rel axis label,left", Q{ 0, 0, top + 1.2 * h + 0.6 }, "$ct$") end
-  line(true); cones(true)
-  P.caption(o, m, W, 0, o.bb[2], nil, nil)
+  o:stage(2); line(true); o:stage(3); cones(true)
+  o:stage(1); P.caption(o, m, W, 0, o.bb[2], nil, nil)
 end
 end

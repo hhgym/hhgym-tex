@@ -110,12 +110,12 @@ function cmd.doppler.draw(W, _, m, rest, o)
     local side = near and (l[1][1] < q[3 - i][1][1] and " left" or " right") or ""
     o:node("rel label,above" .. side .. "," .. l[2], l[1], l[3]) end end
   for _, e in ipairs(z.ev) do
-    if abs(e[1][1]) > 1e-9 then T.trace(W, o, "rel signal", { at(e[1]), at(e[2]) }) end
+    o:stage(2); if abs(e[1][1]) > 1e-9 then T.trace(W, o, "rel signal", { at(e[1]), at(e[2]) }) end
     o:node("rel event," .. B.style, T.disp(W, at(e[1])), ""); o:node("rel event", T.disp(W, at(e[2])), "")
   end
   if not bool(m.values, true) then return end
   -- Abstaende: am Sender und am Empfaenger, auf der vom anderen abgewandten Seite
-  local function gap(a, b, side, style, t)
+  o:stage(3); local function gap(a, b, side, style, t)
     local p, q = T.disp(W, at(a)), T.disp(W, at(b))
     local dx, dy = q[1] - p[1], q[2] - p[2]
     local l = sqrt(dx * dx + dy * dy)
@@ -143,7 +143,7 @@ function cmd.doppler.draw(W, _, m, rest, o)
         .. "=\\relnum{" .. f(k / z.T) .. "}\\,T_S$"
     end
   end
-  caption(o, m, W, (W.box[1] + W.box[3]) / 2, W.box[2], t, t)
+  o:stage(4); caption(o, m, W, (W.box[1] + W.box[3]) / 2, W.box[2], t, t)
 end
 
 ------------------------------------------------------------------------
@@ -153,7 +153,7 @@ new("wavefronts", "v;count;size;wavelength;color;values;velocity;text")
 function cmd.wavefronts.draw(W, _, m, rest, o)
   local v, n, R = speed(m.v, 0.5, true), max(1, floor(num(m.count, 6))), num(m.size, 2.6)
   local wl, colored = num(m.wavelength, 550), bool(m.color, true)
-  for i = 1, n do
+  o:stage(2); for i = 1, n do
     local r = R * i / n
     local p = { -v * r, 0 }
     if colored then                           -- Farbe haengt von der Richtung ab
@@ -168,12 +168,12 @@ function cmd.wavefronts.draw(W, _, m, rest, o)
       end
     else circle(o, "rel front", p, r) end
   end
-  o:node("rel source dot", { 0, 0 }, "")
+  o:stage(1); o:node("rel source dot", { 0, 0 }, "")
   if abs(v) > 0.005 and bool(m.velocity, true) then
     local s = v < 0 and -1 or 1
     o:line("rel velocity", { 0, 0 }, { s * 0.8, 0 }); o:node("rel clock label,above", { s * 0.5, 0.02 }, "$\\vec v$") end
   if bool(m.values, true) then
-    for _, s in ipairs{ -1, 1 } do
+    o:stage(3); for _, s in ipairs{ -1, 1 } do
       local l = wl / LR.shift(v, s > 0 and 0 or pi)
       o:node("rel text," .. (s > 0 and "right" or "left") .. (colored and ",text=" .. tint(l) or ""), { -v * R + s * (R + 0.1), 0 }, "$\\lambda_E=$ " .. nm(l)) end
     local t = "$v=\\relnum{" .. f(v) .. "}\\,c$, $\\lambda_S=$ " .. nm(wl)
@@ -209,18 +209,18 @@ function cmd.spectrum.draw(W, _, m, rest, o)
     end
     if name ~= "" then o:node("rel clock label,left", { -0.05, y + h / 2 }, name) end
   end
-  strip(h + gap, 1, n[1]); strip(0, k, n[2])
+  strip(h + gap, 1, n[1]); o:stage(2); strip(0, k, n[2])
   for _, l in ipairs(list) do
     local p, q = l >= a and l <= b, l * k >= a and l * k <= b
-    if p and q and abs(k - 1) > 1e-6 then o:line("rel line shift", { X(l), h + gap }, { X(l * k), h }) end
+    o:stage(2); if p and q and abs(k - 1) > 1e-6 then o:line("rel line shift", { X(l), h + gap }, { X(l * k), h }) end
     if bool(m.values, true) then
-      if p then o:node("rel line label,above", { X(l), 2 * h + gap }, plain(l)) end
-      if q then o:node("rel line label,below", { X(l * k), 0 }, plain(l * k)) end
+      o:stage(1); if p then o:node("rel line label,above", { X(l), 2 * h + gap }, plain(l)) end
+      o:stage(2); if q then o:node("rel line label,below", { X(l * k), 0 }, plain(l * k)) end
     end
   end
   if bool(m.values, true) then
-    for _, y in ipairs{ 2 * h + gap, 0 } do o:node("rel line label," .. (y > 0 and "above" or "below") .. " right", { w, y }, "nm") end end
-  local t = "$v=\\relnum{" .. f(v) .. "}\\,c$, $\\lambda_E=\\pgfmathprintnumber[fixed,precision=3]{" .. f(k) .. "}\\,\\lambda_S$"
+    o:stage(2); for _, y in ipairs{ 2 * h + gap, 0 } do o:node("rel line label," .. (y > 0 and "above" or "below") .. " right", { w, y }, "nm") end end
+  o:stage(3); local t = "$v=\\relnum{" .. f(v) .. "}\\,c$, $\\lambda_E=\\pgfmathprintnumber[fixed,precision=3]{" .. f(k) .. "}\\,\\lambda_S$"
   caption(o, m, W, w / 2, -0.4, t, t)
 end
 
@@ -239,10 +239,10 @@ function cmd.dopplercurve.draw(W, _, m, rest, o)
     o:line("rel tick", { X(0) - 0.06, Y(i) }, { X(0) + 0.06, Y(i) }); o:node("rel tick label,left", { X(0), Y(i) }, "$" .. i .. "$") end
   local function curve(style, g, a, b)
     o:run(style, D.graph(function(x) return Y(g(x / w * 2 - 1)) end, X(a), X(b), w / 30)) end
-  curve("rel doppler classic", function(x) return 1 + x end, -1, min(1, top - 1))
-  local tr = bool(m.transverse, true)
+  o:stage(2); curve("rel doppler classic", function(x) return 1 + x end, -1, min(1, top - 1))
+  o:stage(4); local tr = bool(m.transverse, true)
   if tr then local z = sqrt(1 - 1 / (top * top)); curve("rel doppler transverse", LR.gamma, -min(z, 0.995), min(z, 0.995)) end
-  local q = {}                                -- in der Rapiditaet abgetastet, am Rand steil
+  o:stage(3); local q = {}                                -- in der Rapiditaet abgetastet, am Rand steil
   for i = 0, 160 do
     local e = -5 + (math.log(top) + 5) * i / 160
     q[#q + 1] = { X((math.exp(2 * e) - 1) / (math.exp(2 * e) + 1)), Y(math.exp(e)) } end
@@ -251,12 +251,12 @@ function cmd.dopplercurve.draw(W, _, m, rest, o)
     local x = w + 0.5
     local function lab(i, style, t)
       o:line(style, { x, h - 0.6 * i }, { x + 0.6, h - 0.6 * i }); o:node("rel clock label,right", { x + 0.65, h - 0.6 * i }, t) end
-    lab(0, "rel doppler exact", de and "relativistisch" or "relativistic")
-    lab(1, "rel doppler classic", de and "ohne Zeitdilatation" or "without time dilation")
-    if tr then lab(2, "rel doppler transverse", de and "quer zur Bewegung" or "transverse") end
+    o:stage(3); lab(0, "rel doppler exact", de and "relativistisch" or "relativistic")
+    o:stage(2); lab(1, "rel doppler classic", de and "ohne Zeitdilatation" or "without time dilation")
+    o:stage(4); if tr then lab(2, "rel doppler transverse", de and "quer zur Bewegung" or "transverse") end
   end
   if m.mark ~= nil then
-    local v = speed(m.mark, 0.5, true)
+    o:stage(5); local v = speed(m.mark, 0.5, true)
     local y = LR.doppler(v)
     if y <= top then
       o:line("rel readoff", { X(v), 0 }, { X(v), Y(y) }); o:line("rel readoff", { X(v), Y(y) }, { X(0), Y(y) })
@@ -276,7 +276,7 @@ function cmd.headlight.draw(W, _, m, rest, o)
   local x0 = 2 * R + num(m.gap, 1.6)
   local half = LR.aberrate(pi / 2, -v)        -- Rand der vorderen Haelfte
   for j, u in ipairs{ 0, v } do
-    local x = (j - 1) * x0
+    o:stage(j); local x = (j - 1) * x0
     if bool(m.cone, true) then
       local mid = v < 0 and pi or 0           -- nach vorn, halbe Oeffnung a
       local a = j == 1 and pi / 2 or abs(half - mid)
@@ -309,7 +309,7 @@ function cmd.beaming.draw(W, _, m, rest, o)
   if big == 0 then return end
   local lo, hi, top = -0.5, 0.5, 0.5
   for i, v in ipairs(list) do
-    local q = {}
+    o:stage(i); local q = {}
     for j = 0, 120 do
       local z = 2 * pi * j / 120
       z = z + 0.7 * sin(2 * z) * -0.5 * abs(v)  -- dichter an der Spitze
@@ -319,11 +319,11 @@ function cmd.beaming.draw(W, _, m, rest, o)
     end
     o:poly("rel lobe,rel lobe " .. ((i - 1) % 5 + 1), q, true)
   end
-  o:line("rel axis,rel axis tip", { lo - 0.3, 0 }, { hi + 0.7, 0 }); o:node("rel clock label,right", { hi + 0.7, 0 }, "$\\vec v$")
+  o:stage(1); o:line("rel axis,rel axis tip", { lo - 0.3, 0 }, { hi + 0.7, 0 }); o:node("rel clock label,right", { hi + 0.7, 0 }, "$\\vec v$")
   o:node("rel source dot", { 0, 0 }, "")
   if bool(m.labels, true) then
     for i, v in ipairs(list) do
-      local y = top + 0.3 + 0.45 * (#list - i)
+      o:stage(i); local y = top + 0.3 + 0.45 * (#list - i)
       o:line("rel lobe,rel lobe " .. ((i - 1) % 5 + 1), { 0, y }, { 0.6, y }); o:node("rel clock label,right", { 0.65, y }, "$v=\\relnum{" .. f(v) .. "}\\,c$") end
   end
 end
@@ -427,7 +427,7 @@ function cmd.terrell.draw(W, _, m, rest, o)
   local yt = yb - 1
   local wide = "rel text,below,text width=" .. f(max(3.4, 1.7 * a)) .. "cm,align=center"
   o:node(wide, { (q - v) * a / 2, yt }, n[1])
-  local x = q * a + 2.6 + v * a
+  o:stage(2); local x = q * a + 2.6 + v * a
   local A, B, C, E = { x, 0 }, { x + q * a, v * a }, { x + (q - v) * a, (q + v) * a }, { x - v * a, q * a }
   o:poly("rel look body", { A, B, C, E }, true)
   o:line("rel look side", A, E); o:line("rel look front", A, B)
@@ -508,7 +508,8 @@ function cmd.appearance.draw(W, _, m, rest, o)
       base = min(base or math.huge, pic.bottom)
     end
   end
-  for _, pic in ipairs(panels) do
+  for i, pic in ipairs(panels) do
+    o:stage(i)
     local dx = pos - pic.lo
     for _, r in ipairs(pic) do
       for i = 1, 4 do r[i][1] = r[i][1] + dx end
@@ -517,7 +518,7 @@ function cmd.appearance.draw(W, _, m, rest, o)
     if pic.name ~= "" then o:node("rel text,below", { pos + (pic.hi - pic.lo) / 2, base - 0.1 }, pic.name) end
     pos = pos + pic.hi - pic.lo + num(m.gap, 0.9)
   end
-  if #panels > 0 and bool(m.velocity, true) then
+  o:stage(#panels); if #panels > 0 and bool(m.velocity, true) then
     local x, y, s = pos - num(m.gap, 0.9) + 0.3, base + size, v < 0 and -1 or 1
     o:line("rel velocity", { x + 0.4 - 0.4 * s, y }, { x + 0.4 + 0.4 * s, y }); o:node("rel clock label,above", { x + 0.4, y }, "$\\vec v$") end
 end

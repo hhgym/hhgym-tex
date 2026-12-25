@@ -51,7 +51,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | `gravity` | Allgemeine Relativität: Lichtkegel am Schwarzen Loch, Kruskal- und Penrose-Diagramm, Trichterfläche, freier Fall, Lichtwege, Bahnen, Uhren im Schwerefeld, GPS |
 | `cones` | Lichtkegel mit zwei Raumrichtungen, Ebenen der Gleichzeitigkeit, Schnitte, kreisender Körper |
 | `worksheet` | Diagramme leer und ausgefüllt zum Ausdrucken, Diagrammpapier, Maßstabsstreifen, Tabellen mit Lücken |
-| `animation` | Bildfolgen und Animationen im PDF, wandernde Linie der Gleichzeitigkeit |
+| `animation` | Schritte für Folien, Bildfolgen und Animationen im PDF, wandernde Linie der Gleichzeitigkeit |
 
 ## Benötigt
 

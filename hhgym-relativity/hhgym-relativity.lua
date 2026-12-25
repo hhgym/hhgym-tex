@@ -827,6 +827,8 @@ end
 local function loadlibs(libs)
   for _, l in ipairs(K.splittop(libs or "")) do
     if trim(l) ~= "" then require("hhgym-relativity-" .. trim(l))(T) end end
+  for _, c in pairs(cmd) do                  -- fertige Abbildungen kennen step; eigene Schritte: ownstep
+    if c.scene and c.ownstep == nil then c.ownstep = c.opts.step or false; c.opts.step = true end end
 end
 -- Funktion T[name] einer Bibliothek aufrufen (laedt sie vorher)
 function T.call(libs, name, ...) loadlibs(libs) return T[name](...) end
@@ -859,6 +861,7 @@ function T.run(q)
   local m, rest = split(q.opts, c.opts)
   local free = str(W.m.axes) ~= "none" and K.bool(W.m["arrange labels"], true)
   if free then recorder(o, W) end
+  if c.scene and m.step == nil then m.step = q.step end
   c.draw(W, c.build(W, m, q.args or {}), m, rest, o)
   if free and o:movable() then               -- was die frueheren Befehle gezeichnet haben
     local before = {}
@@ -871,6 +874,9 @@ function T.run(q)
     end)
     Labels.arrange(o, before)
   end
+  if c.scene then                            -- Zahl der Schritte fuer \relSteps und \relSlides
+    local n = c.ownstep and (o.total or 1) or o:reveal(I.num(m.step), "rel covered", str(W.m.axes) ~= "none")
+    q.tail = "\\rlSteps{" .. n .. "}%\n" end
   o:write(q, K.bool(m.solution, false))
 end
 

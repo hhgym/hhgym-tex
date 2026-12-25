@@ -141,10 +141,10 @@ function cmd.lightclock.draw(W, e, m, rest, o)
     end
     o:line("rel mirror", { 0, L }, { w, L })
     local d = kind == "detail" and w / 4 or 0.06
-    o:line("rel beam", { w / 2 - d, y0 }, { w / 2, L - 0.04 })
+    o:stage(2); o:line("rel beam", { w / 2 - d, y0 }, { w / 2, L - 0.04 })
     o:line("rel beam", { w / 2, L - 0.04 }, { w / 2 + d, y0 })
     if dims then
-      o:line("rel measure", { w + 0.25, y0 }, { w + 0.25, L })
+      o:stage(3); o:line("rel measure", { w + 0.25, y0 }, { w + 0.25, L })
       o:node("rel clock label,right", { w + 0.25, y0 + H / 2 }, "$l$") end
     return
   end
@@ -160,12 +160,12 @@ function cmd.lightclock.draw(W, e, m, rest, o)
     local s = sgn(v)
     local q = 0.18
     o:poly("rel dial tick", { { x - s * q, 0 }, { x - s * q, q }, { x, q } })
-    o:line("rel triangle,relred", { 0, 0 }, { x, H })
-    o:line(join("rel triangle", B.style), { x, 0 }, { x, H })
-    o:line(join("rel triangle", A.style), { 0, 0 }, { x, 0 })
-    o:node("rel label,relred," .. (s > 0 and "above left" or "above right"), { x / 2, H / 2 }, t[1])
-    o:node(join("rel label", A.style, "below"), { x / 2, 0 }, t[2])
-    o:node(join("rel label", B.style, s > 0 and "right" or "left"), { x, H / 2 }, t[3])
+    o:stage(3); o:line("rel triangle,relred", { 0, 0 }, { x, H })
+    o:stage(1); o:line(join("rel triangle", B.style), { x, 0 }, { x, H })
+    o:stage(2); o:line(join("rel triangle", A.style), { 0, 0 }, { x, 0 })
+    o:stage(3); o:node("rel label,relred," .. (s > 0 and "above left" or "above right"), { x / 2, H / 2 }, t[1])
+    o:stage(2); o:node(join("rel label", A.style, "below"), { x / 2, 0 }, t[2])
+    o:stage(1); o:node(join("rel label", B.style, s > 0 and "right" or "left"), { x, H / 2 }, t[3])
     return
   end
   if kind ~= "moving" then warn("kind: moving, detail, simple oder triangle") end
@@ -185,7 +185,7 @@ function cmd.lightclock.draw(W, e, m, rest, o)
     o:node(join("rel clock label", A.style, "below"), { x / 2, y - 0.14 }, "$v\\,t$")
   end
   -- synchronisierte Uhren des ersten Systems: am Start und dort, wo A' jetzt ist
-  local z = s * g
+  o:stage(2); local z = s * g
   local places = s > 1e-9 and abs(x) > 2 * w and { 0, x } or { 0, s <= 1e-9 and sgn(v) * max(1, abs(v) * g * H) or nil }
   for i, cx in ipairs(places) do
     case(join("rel case", A.style), cx, 0)
@@ -219,7 +219,7 @@ function cmd.clocks.draw(W, e, m, rest, o)
   local A, B, u = pair(W, "relClocks")       -- B bewegt sich mit u
   if not A then return end
   if abs(u) < 1e-6 then warn("\\relClocks braucht v ungleich 0"); return end
-  local q, g, s = clockstyle(m, 0.42), LR.gamma(u), sgn(u)
+  o.total = max(2, floor(num(m.count, 2))); local q, g, s = clockstyle(m, 0.42), LR.gamma(u), sgn(u)
   local d, N = num(m.distance, 3), max(1, floor(num(m.count, 2)))
   local dm = num(m["moving distance"], g * d) / g     -- Abstand der bewegten Uhren im Bild
   local step = num(m.step, 2)
@@ -267,7 +267,7 @@ function cmd.clocksync.draw(W, e, m, rest, o)
   local a, s, g = num(m.distance, 4) / 2, sgn(u), LR.gamma(u)
   local t1, t2, t3 = a / (1 + abs(u)), a, a / (1 - abs(u))   -- Lichtwege c*t bis zu den Uhren
   local times = two and { 0, t1, t2, t3 } or { 0, a / 2, a }
-  local step = max(1, min(#times, floor(num(m.step, #times) + 0.5)))
+  o.total = #times; local step = max(1, min(#times, floor(num(m.step, #times) + 0.5)))
   local t = m.time and num(m.time, 0) * W.c or times[step]
   local q = clockstyle(m, 0.42)
   local h = two and q.size + 0.2 or 0
@@ -352,20 +352,20 @@ function cmd.dilation.draw(W, e, m, rest, o)
   local right, left = s > 0 and "right" or "left", s > 0 and "left" or "right"
   local E, Z, G = { d, t }, { 0, t }, { 0, t / (g * g) }
   segment(W, o, join("rel worldline", A.style), { d, -W.big }, { d, W.big })
-  segment(W, o, join("rel isotemporal", A.style), Z, E)
-  local rec = K.bool(m.reciprocal, false)
+  o:stage(2); segment(W, o, join("rel isotemporal", A.style), Z, E)
+  o:stage(3); local rec = K.bool(m.reciprocal, false)
   if rec then segment(W, o, join("rel isotemporal", B.style), G, E) end
-  local function clock(ev, F, time, pos, name, under)
+  o:stage(2); local function clock(ev, F, time, pos, name, under)
     local p = T.disp(W, ev)
     if not T.inside(W, p) then return end
     local c, r = placed(W, o, p, time / W.c, F, vm, q, pos)
     if name ~= "" then o:node(join("rel clock label", F.style, under and "below" or "above"), { c[1], c[2] + (under and -r or r) }, name) end
   end
   for _, p in ipairs{ { 0, 0 }, E, Z } do o:node("rel event", T.disp(W, p), "") end
-  if rec then o:node("rel event", T.disp(W, G), "") end
-  clock({ 0, 0 }, A, 0, "below " .. left, ""); clock({ 0, 0 }, B, 0, "below " .. right, "")
-  clock(Z, A, t, left, n[1]); clock(E, A, t, right, n[2], true); clock(E, B, t / g, "above " .. left, n[3])
-  if rec then clock(G, A, t / (g * g), left, n[1]) end
+  o:stage(3); if rec then o:node("rel event", T.disp(W, G), "") end
+  o:stage(1); clock({ 0, 0 }, A, 0, "below " .. left, ""); clock({ 0, 0 }, B, 0, "below " .. right, "")
+  o:stage(2); clock(Z, A, t, left, n[1]); clock(E, A, t, right, n[2], true); clock(E, B, t / g, "above " .. left, n[3])
+  o:stage(3); if rec then clock(G, A, t / (g * g), left, n[1]) end
 end
 
 ------------------------------------------------------------------------
@@ -423,10 +423,10 @@ function cmd.length.draw(W, e, m, rest, o)
   end
   -- die Beschriftungen stehen aussen: obere Strecke oben, untere unten
   local hi = T.disp(W, r.proper)[2] > T.disp(W, r.moving)[2]
-  measured(r.proper, F, texts[2] or "", hi and 1 or -1)
-  measured(r.moving, G, texts[1] or "", hi and -1 or 1)
+  o:stage(2); measured(r.proper, F, texts[2] or "", hi and 1 or -1)
+  o:stage(3); measured(r.moving, G, texts[1] or "", hi and -1 or 1)
   if wrong then
-    local p, q = T.disp(W, r.late), T.disp(W, r.foot)
+    o:stage(4); local p, q = T.disp(W, r.late), T.disp(W, r.foot)
     o:line("rel readoff,rel wrong", p, q)
     o:node("rel event,rel wrong", p, ""); o:node("rel foot,rel wrong", q, "")
     local text = str(m["wrong text"], mode == "number" and number(r.x) or W.lang == "de" and "falsch" or "wrong")
@@ -472,7 +472,7 @@ function cmd.train.draw(W, e, m, rest, o)
   end
   for i, x in ipairs(list) do x.i = i end
   table.sort(list, function(p, q) if abs(p[1] - q[1]) > 1e-9 then return p[1] < q[1] end return p.i < q.i end)
-  local step = max(1, min(#list, floor(num(m.step, 1) + 0.5)))
+  o.total = #list; local step = max(1, min(#list, floor(num(m.step, 1) + 0.5)))
   local t = m.time and num(m.time, 0) * W.c or list[step][1]
   -- Lage zur Zeit t im System der Betrachtung
   local u = view == S and v or -v            -- Geschwindigkeit des anderen Systems

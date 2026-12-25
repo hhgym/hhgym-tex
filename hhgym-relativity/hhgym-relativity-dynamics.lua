@@ -82,16 +82,16 @@ function cmd.speedcurve.draw(W, _, m, rest, o)
   local X, Y = plane(o, w, h, 1, top, "$\\frac vc$", q[1], 0.2)
   o:line("rel limit", { w, 0 }, { w, h })
   local cl = bool(m.classical, true)
-  if cl then curve(o, "rel classic", X, Y, function(v) return v, q[3](v) end, 0, 1, 1, top) end
-  curve(o, "rel exact", X, Y, function(s)     -- am Rand dichter
+  o:stage(2); if cl then curve(o, "rel classic", X, Y, function(v) return v, q[3](v) end, 0, 1, 1, top) end
+  o:stage(3); curve(o, "rel exact", X, Y, function(s)     -- am Rand dichter
     local v = 1 - (1 - s) ^ 3; if v > 1 - 1e-9 then v = 1 - 1e-9 end; return v, q[2](v) end, 0, 1, 1, top)
   local t = words(W)
   if bool(m.labels, true) then
-    local l = { { "rel exact", t[1] } }
-    if cl then l[2] = { "rel classic", t[2] } end
+    local l = { { "rel exact", t[1], at = 3 } }
+    if cl then l[2] = { "rel classic", t[2], at = 2 } end
     if q[5] == 0 and q[2](0.99) < 1 then legend(o, 0.4, 0.95, l) else legend(o, 0.6, h - 0.1, l) end end
   if m.mark ~= nil then
-    local v = abs(speed(m.mark, 0.6))
+    o:stage(4); local v = abs(speed(m.mark, 0.6))
     local y = q[2](v)
     if y <= top then
       o:line("rel readoff", { X(v), 0 }, { X(v), Y(y) }); o:line("rel readoff", { X(v), Y(y) }, { 0, Y(y) })
@@ -109,24 +109,24 @@ function cmd.bertozzi.draw(W, _, m, rest, o)
   local w, h, emax, M, top = num(m.width, 8), num(m.height, 4.5), num(m.max, 5), mass(m), 1.5
   local X, Y = plane(o, w, h, emax, top, "$E_{\\text{kin}}$ in MeV", "$\\frac{v^2}{c^2}$", nil, 0.5)
   o:line("rel limit", { 0, Y(1) }, { w, Y(1) })
-  curve(o, "rel classic", X, Y, function(e) return e, 2 * e / M end, 0, emax, emax, top)
-  curve(o, "rel exact", X, Y, function(s) local e = emax * s ^ 3 return e, LR.kinspeed(e / M) ^ 2 end, 0, 1, emax, top)
+  o:stage(2); curve(o, "rel classic", X, Y, function(e) return e, 2 * e / M end, 0, emax, emax, top)
+  o:stage(3); curve(o, "rel exact", X, Y, function(s) local e = emax * s ^ 3 return e, LR.kinspeed(e / M) ^ 2 end, 0, 1, emax, top)
   local data = str(m.data, measured)
   if data ~= "none" and data ~= "false" then
-    for _, p in ipairs(T.I.points(data)) do
+    o:stage(4); for _, p in ipairs(T.I.points(data)) do
       if p[1] <= emax * (1 + 1e-9) and p[2] <= top then o:node("rel data", { X(p[1]), Y(p[2]) }, "") end end
   else data = nil end
   local t = words(W)
   if bool(m.labels, true) then
-    local l = { { "rel exact", t[1] }, { "rel classic", t[2] } }
-    if data then l[3] = { "rel data", t[3], true } end
+    local l = { { "rel exact", t[1], at = 3 }, { "rel classic", t[2], at = 2 } }
+    if data then l[3] = { "rel data", t[3], true, at = 4 } end
     legend(o, w - 3.4, 1.65, l) end
   if m.mark ~= nil then
-    local e = num(m.mark, 1)
+    o:stage(5); local e = num(m.mark, 1)
     local y = LR.kinspeed(e / M) ^ 2
     o:line("rel readoff", { X(e), 0 }, { X(e), Y(y) }); o:line("rel readoff", { X(e), Y(y) }, { 0, Y(y) })
     o:node("rel event,relred", { X(e), Y(y) }, ""); o:node("rel value,relred,below right", { X(e), Y(y) }, number(y)) end
-  caption(o, m, W, w / 2, -0.7, nil, nil)
+  o:stage(4); caption(o, m, W, w / 2, -0.7, nil, nil)
 end
 
 ------------------------------------------------------------------------
@@ -160,12 +160,12 @@ function cmd.magnetictrack.draw(W, _, m, rest, o)
   end
   o:line("rel path", { X(0), -1 }, { X(0), 0 }); o:node("rel source dot", { X(0), -1 }, "")
   o:line("rel velocity", { X(0), -0.95 }, { X(0), -0.3 }); o:node("rel clock label," .. (s > 0 and "left" or "right"), { X(0), -0.6 }, "$\\vec v$")
-  if bool(m.classical, true) then track(r2 * k, "rel classic,solid", -0.6, n[2], "below") end
+  o:stage(2); if bool(m.classical, true) then track(r2 * k, "rel classic,solid", -0.6, n[2], "below") end
   local near = 2 * (r1 - r2) * k < 1.9 and bool(m.classical, true)
-  track(r1 * k, "rel exact", -0.6, n[1], near and (s > 0 and "below right,xshift=-3mm" or "below left,xshift=3mm") or "below")
-  o:node("rel clock label,below " .. (s > 0 and "left" or "right"), { X(x2), h }, "$\\vec B$")
+  o:stage(3); track(r1 * k, "rel exact", -0.6, n[1], near and (s > 0 and "below right,xshift=-3mm" or "below left,xshift=3mm") or "below")
+  o:stage(1); o:node("rel clock label,below " .. (s > 0 and "left" or "right"), { X(x2), h }, "$\\vec B$")
   if bool(m.values, true) then
-    local function radius(r, z, style, tag)
+    o:stage(4); local function radius(r, z, style, tag)
       local c = { X(r * k), 0 }
       local e = { X(r * k + r * k * cos(z)), r * k * sin(z) }
       o:line("rel measure,<-," .. style, e, c)
@@ -175,7 +175,7 @@ function cmd.magnetictrack.draw(W, _, m, rest, o)
       if r2 * k > 1.1 then radius(r2, rad(115), "relblue")
       else o:node("rel clock label,above,text=relblue", { X(r2 * k), r2 * k + 0.05 }, "$" .. rn(r2) .. "$\\,cm") end end
   end
-  local t = "$E_{\\text{kin}}=" .. rn(E) .. "$\\,MeV, $B=" .. rn(B) .. "$\\,T"
+  o:stage(4); local t = "$E_{\\text{kin}}=" .. rn(E) .. "$\\,MeV, $B=" .. rn(B) .. "$\\,T"
   caption(o, m, W, X(w / 2), -1.2, t, t)
 end
 
@@ -191,7 +191,7 @@ function cmd.momentum.draw(W, _, m, rest, o)
   local x0 = w + num(m.gap, 2.6)
   local lean = max(-1.7, min(1.7, -h * v / sqrt(1 - v * v) * 0.6)) -- nur zur Anschauung, nicht massstaeblich
   for j = 1, 2 do
-    local x, s = (j - 1) * x0 + w / 2, j == 2 and lean or 0
+    o:stage(j); local x, s = (j - 1) * x0 + w / 2, j == 2 and lean or 0
     local sx = s / 2                          -- Bahn mittig im Bild
     o:rect("rel wall", x - w / 2, h, x + w / 2, h + 0.8)
     o:poly("rel hole", { { x + sx - 0.13, h }, { x + sx - 0.13, h + 0.42 }, { x + sx + 0.13, h + 0.42 }, { x + sx + 0.13, h } })
@@ -230,22 +230,22 @@ function cmd.energytriangle.draw(W, _, m, rest, o)
   -- mc^2 vom Punkt A aus auf der Seite E abgetragen, der Rest ist E_kin
   local z = { b / g, a - a / g }
   local z0, z1 = -pi / 2, math.atan(z[2] - a, z[1])
-  o:line("rel triangle", A, C); o:line("rel kinetic", z, C); o:line("rel rest energy", A, B); o:line("rel momentum side", B, C)
-  arc(o, "rel readoff", A, a, z0, z1)
-  o:rect("rel angle", 0, 0, 0.22, 0.22)
-  o:node("rel event,minimum size=3pt", z, "")
+  o:stage(2); o:line("rel triangle", A, C); o:stage(3); o:line("rel kinetic", z, C); o:stage(1); o:line("rel rest energy", A, B); o:line("rel momentum side", B, C)
+  o:stage(3); arc(o, "rel readoff", A, a, z0, z1)
+  o:stage(1); o:rect("rel angle", 0, 0, 0.22, 0.22)
+  o:stage(3); o:node("rel event,minimum size=3pt", z, "")
   if not bool(m.labels, true) then return end
   local val = bool(m.values, false)
   local function lab(p, side, style, t)
     o:node("rel label," .. side .. (style ~= "" and "," .. style or ""), p, "$" .. t .. "$") end
-  lab({ 0, a / 2 }, "left", "relblue", "mc^2"); lab({ b / 2, 0 }, "below", "relgreen", "pc")
+  o:stage(1); lab({ 0, a / 2 }, "left", "relblue", "mc^2"); lab({ b / 2, 0 }, "below", "relgreen", "pc")
   local nx, ny = a / (g * s), b / (g * s)     -- nach aussen, senkrecht auf E
   local function out(p, k) return { p[1] + k * nx, p[2] + k * ny } end
-  lab(out({ (z[1] + b) / 2, z[2] / 2 }, 0.08), "above right", "relred", "E_{\\text{kin}}")
-  o:line("rel measure", out(A, 0.95 + 0.1), out(C, 0.95 + 0.1))
+  o:stage(3); lab(out({ (z[1] + b) / 2, z[2] / 2 }, 0.08), "above right", "relred", "E_{\\text{kin}}")
+  o:stage(2); o:line("rel measure", out(A, 0.95 + 0.1), out(C, 0.95 + 0.1))
   o:line("rel tick", out(A, 0.9), out(A, 1.2)); o:line("rel tick", out(C, 0.9), out(C, 1.2))
   lab(out({ b / 2, a / 2 }, 1.1), "above right", "", "E")
-  local t = "$v=" .. rn(v) .. "\\,c$"
+  o:stage(4); local t = "$v=" .. rn(v) .. "\\,c$"
   if val then t = t .. ", $E=" .. rn(g) .. "\\,mc^2$\\\\$pc=" .. rn(g * v) .. "\\,mc^2$, $E_{\\text{kin}}=" .. rn(g - 1) .. "\\,mc^2$" end
   caption(o, m, W, b / 2, -0.55, t, t)
 end
@@ -267,7 +267,7 @@ function cmd.massshell.draw(W, _, m, rest, o)
     if i ~= 0 then o:line("rel tick", { i * st * k, 0.06 }, { i * st * k, -0.06 }); o:node("rel tick label,below", { i * st * k, 0 }, number(i * st)) end end
   for i = 1, floor(top / st + 1e-6) do o:line("rel tick", { -0.06, i * st * k }, { 0.06, i * st * k }) end
   local z = min(pmax, top) * k
-  o:line("rel light cone", { 0, 0 }, { z, z }); o:line("rel light cone", { 0, 0 }, { -z, z })
+  o:stage(2); o:line("rel light cone", { 0, 0 }, { z, z }); o:line("rel light cone", { 0, 0 }, { -z, z })
   local function shell(style, fn)
     local q = {}
     for i = -60, 60 do
@@ -276,8 +276,8 @@ function cmd.massshell.draw(W, _, m, rest, o)
     o:poly(style .. ",line join=round", q)
     return q[#q]
   end
-  if bool(m.labels, true) then o:node("rel clock label,right,text=orange!80!black", { z, z }, "$m=0$") end
-  for i, M in ipairs(list) do
+  o:stage(2); if bool(m.labels, true) then o:node("rel clock label,right,text=orange!80!black", { z, z }, "$m=0$") end
+  o:stage(3); for i, M in ipairs(list) do
     if M > 0 and M < top then
       if bool(m.classical, false) then shell("rel classic", function(p) return M + p * p / (2 * M) end) end
       shell("rel shell", function(p) return sqrt(M * M + p * p) end)
@@ -285,7 +285,7 @@ function cmd.massshell.draw(W, _, m, rest, o)
         o:node("rel clock label,relred,below left", { -0.08, M * k }, "$m=" .. rn(M) .. "$") end end
   end
   if m.mark ~= nil then                       -- Teilchen der ersten Masse mit Geschwindigkeit v
-    local v = speed(m.mark, 0.6)
+    o:stage(4); local v = speed(m.mark, 0.6)
     local q = LR.particle(list[1] or 1, v)
     o:line("rel vector,rel vector 1", { 0, 0 }, { q.p * k, q.E * k })
     o:line("rel readoff", { q.p * k, q.E * k }, { q.p * k, 0 }); o:line("rel readoff", { q.p * k, q.E * k }, { 0, q.E * k })
@@ -355,12 +355,12 @@ function cmd.collision.draw(W, _, m, rest, o)
         end
       end
     end
-    row(a, style.a, H * 0.76, n[1]); row(b, style.b, H * 0.24, n[2])
+    row(a, style.a, H * 0.76, n[1]); o:stage(2); row(b, style.b, H * 0.24, n[2])
     o:line("rel limit", { -2.7, H / 2 }, { 2.7, H / 2 })
     x0 = 2.7 + num(m.gap, 0.9)
   end
   if show == "scene" then return end
-  -- Viererimpulse: Energie nach oben, Impuls nach rechts, vorher und nachher aneinandergelegt
+  o:stage(3); -- Viererimpulse: Energie nach oben, Impuls nach rechts, vorher und nachher aneinandergelegt
   local lo, hi = 0, 0
   for _, l in ipairs{ a, b } do
     local p = 0
@@ -413,20 +413,20 @@ function cmd.compton.draw(W, _, m, rest, o)
   local up = a < 0 and "below" or "above"
   o:line("rel readoff", { 0, 0 }, { R, 0 })
   P.wave(o, "rel wave,rel photon", { -R - 0.2, 0 }, { -0.25, 0 })
-  P.wave(o, "rel wave,rel photon", ray(a, 0.25), ray(a, R + 0.2))
-  local u = LR.kinspeed(e - e2)
+  o:stage(2); P.wave(o, "rel wave,rel photon", ray(a, 0.25), ray(a, R + 0.2))
+  o:stage(2); local u = LR.kinspeed(e - e2)
   if u > 1e-6 then
     o:line("rel recoil", { 0, 0 }, ray(-b, 1.1 + (R - 1.1) * u)) end
-  P.ellipse(o, "rel ball,rel ball 1", { 0, 0 }, 0.18, 0.18)
-  if abs(a) > 0.05 then
+  o:stage(1); P.ellipse(o, "rel ball,rel ball 1", { 0, 0 }, 0.18, 0.18)
+  o:stage(3); if abs(a) > 0.05 then
     arc(o, "rel angle", { 0, 0 }, 0.95, 0, a); o:node("rel clock label", ray(a / 2, 1.2), "$\\vartheta$")
     if abs(b) > 0.05 then arc(o, "rel angle", { 0, 0 }, 0.75, 0, -b); o:node("rel clock label", ray(-b / 2, abs(b) < 0.5 and 1.3 or 1), "$\\varphi$") end end
-  o:node("rel clock label," .. (deg(a) > 100 and "below" or "above"), { -R / 2 - 0.2, deg(a) > 100 and -0.12 or 0.12 }, val and "$\\lambda=" .. rn(LC / e) .. "$\\,pm" or "$\\lambda$")
-  o:node("rel clock label," .. (cos(a) >= 0 and "right" or "left"), ray(a, R + 0.25), val and "$\\lambda'=" .. rn(LC / e2) .. "$\\,pm" or "$\\lambda'$")
+  o:stage(1); o:node("rel clock label," .. (deg(a) > 100 and "below" or "above"), { -R / 2 - 0.2, deg(a) > 100 and -0.12 or 0.12 }, val and "$\\lambda=" .. rn(LC / e) .. "$\\,pm" or "$\\lambda$")
+  o:stage(2); o:node("rel clock label," .. (cos(a) >= 0 and "right" or "left"), ray(a, R + 0.25), val and "$\\lambda'=" .. rn(LC / e2) .. "$\\,pm" or "$\\lambda'$")
   if u > 1e-6 then
     o:node("rel clock label,right,relblue", ray(-b, 1.2 + (R - 1.1) * u), val and "$v=" .. rn(u) .. "\\,c$" or "$\\vec v$") end
   if val then
-    local t = "$\\vartheta=" .. rn(deg(a)) .. "^\\circ,\\quad\\varphi=" .. rn(deg(b)) .. "^\\circ$"
+    o:stage(4); local t = "$\\vartheta=" .. rn(deg(a)) .. "^\\circ,\\quad\\varphi=" .. rn(deg(b)) .. "^\\circ$"
     caption(o, m, W, 0, min(-0.9, a < 0 and R * sin(a) or 0, -(1.2 + (R - 1.1) * u) * sin(b)) - 0.3, t, t) end
 end
 
@@ -458,19 +458,19 @@ function cmd.rocket.draw(W, _, m, rest, o)
   local z, de = rocketset(m), W.lang == "de"
   local a = z.a
   local n = names(m, de and "Rakete,Horizont" or "rocket,horizon")
-  if bool(m.horizon, true) then               -- Licht von dort erreicht die Rakete nie
+  o:stage(3); if bool(m.horizon, true) then               -- Licht von dort erreicht die Rakete nie
     local q = T.trace(W, o, "rel horizon", { { -1 / a, 0 }, { W.big, W.big + 1 / a } })
     if q and n[2] ~= "" then
       local p = { q[1][1] + 0.62 * (q[#q][1] - q[1][1]), q[1][2] + 0.62 * (q[#q][2] - q[1][2]) }
       o:node("rel text,above,sloped,rotate=45,text=orange!80!black", p, n[2]) end end
-  local sig = num(m.signals, 0)
+  o:stage(4); local sig = num(m.signals, 0)
   if sig > 0 then
     for i = 1, floor(W.box[4] / sig) do
       local t0 = i * sig
       local s = a * t0 < 1 and -math.log(1 - a * t0) / a
       if s and s <= z.s2 + 1e-9 then T.trace(W, o, "rel signal", { { 0, t0 }, event(a, s) })
       else T.trace(W, o, s and "rel signal" or "rel signal,rel lost signal", { { 0, t0 }, { W.big, t0 + W.big } }) end end end
-  local pts = {}
+  o:stage(2); local pts = {}
   for i = 0, 200 do pts[#pts + 1] = event(a, z.s1 + (z.s2 - z.s1) * i / 200) end
   local q = T.trace(W, o, "rel worldline,rel rocket line", pts)
   if q and n[1] ~= "" then o:node("rel label,relblue,right,yshift=1.5mm", q[#q], n[1]) end
@@ -492,14 +492,14 @@ function cmd.rocketcurve.draw(W, _, m, rest, o)
   local top = 1.4
   local X, Y = plane(o, w, h, tmax, top, de and "Zeit in Jahren" or "time in years", "$\\frac vc$", nil, 0.5)
   o:line("rel limit", { 0, Y(1) }, { w, Y(1) })
-  curve(o, "rel classic", X, Y, function(t) return t, a * t end, 0, tmax, tmax, top)
-  local pr = bool(m.proper, true)
+  o:stage(2); curve(o, "rel classic", X, Y, function(t) return t, a * t end, 0, tmax, tmax, top)
+  o:stage(4); local pr = bool(m.proper, true)
   if pr then curve(o, "rel exact,draw=relgreen", X, Y, function(s) return s, (select(3, LR.accelerated(a, s))) end, 0, tmax, tmax, top) end
-  curve(o, "rel exact", X, Y, function(t) return t, a * t / sqrt(1 + a * a * t * t) end, 0, tmax, tmax, top)
+  o:stage(3); curve(o, "rel exact", X, Y, function(t) return t, a * t / sqrt(1 + a * a * t * t) end, 0, tmax, tmax, top)
   if 1 / a < tmax then o:line("rel readoff", { X(1 / a), 0 }, { X(1 / a), Y(1) }); o:node("rel event,relblue", { X(1 / a), Y(1) }, "") end
-  if bool(m.labels, true) then
-    local l = { { "rel exact", de and "Zeit der Erde" or "time of the Earth" }, { "rel classic", de and "klassisch" or "classical" } }
-    if pr then table.insert(l, 2, { "rel exact,draw=relgreen", de and "Zeit der Rakete" or "time of the rocket" }) end
+  o:stage(4); if bool(m.labels, true) then
+    local l = { { "rel exact", de and "Zeit der Erde" or "time of the Earth", at = 3 }, { "rel classic", de and "klassisch" or "classical", at = 2 } }
+    if pr then table.insert(l, 2, { "rel exact,draw=relgreen", de and "Zeit der Rakete" or "time of the rocket", at = 4 }) end
     legend(o, w - 3.4, 1.65, l) end
 end
 
@@ -560,11 +560,11 @@ function cmd.bell.draw(W, _, m, rest, o)
     local r = T.trace(W, o, "rel worldline,rel rocket line", q)
     if r and n[i] ~= "" then o:node("rel label,relblue,above", r[#r], n[i]) end end
   if z.kind == "rope" and bool(m.lab, true) then
-    for i = 0, z.n do
+    o:stage(2); for i = 0, z.n do
       local t = z.rear(z.s)[2] * i / z.n
       local x = sqrt(1 + t * t) - 1
       T.trace(W, o, "rel rope lab", { { x, t }, { x + z.L, t } }) end end
-  for i = 0, z.n do
+  o:stage(3); for i = 0, z.n do
     local s = z.s * i / z.n
     local e, q, l = z.rear(s), z.partner(s)
     T.trace(W, o, "rel rope", { e, q })

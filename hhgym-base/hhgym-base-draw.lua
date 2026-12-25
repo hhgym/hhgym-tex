@@ -15,10 +15,10 @@
 --            o:run(style, zug), o:poly(style, punkte, close), o:line(style, p, q),
 --            o:rect(style, x1, y1, x2, y2), o:param(style, P, dP, a, b, n),
 --            o:open(optionen), o:close() (Bereich), o:node(style, p, text), o:coordinate(name, p),
---            o:emit(text), o:write(q, solution)
+--            o:emit(text), o:stage(k), o:reveal(n, stil, base), o:write(q, solution)
 local D = {}
 local K = require("hhgym-base")
-local fmt, trim, floor, abs = K.fmt, K.trim, math.floor, math.abs
+local fmt, trim, floor, abs, max = K.fmt, K.trim, math.floor, math.abs, math.max
 
 function D.set(s) local t = {} for w in s:gmatch("[^;]+") do t[w] = true end return t end
 
@@ -200,13 +200,36 @@ end
 local O = {}
 O.__index = O
 function D.output(prefix)
-  return setmetatable({ p = "\\" .. prefix, L = {}, bb = { math.huge, math.huge, -math.huge, -math.huge } }, O)
+  return setmetatable({ p = "\\" .. prefix, L = {}, S = {}, at = 1, bb = { math.huge, math.huge, -math.huge, -math.huge } }, O)
 end
 function O:track(x, y)
   local b = self.bb
   b[1], b[2], b[3], b[4] = math.min(b[1], x), math.min(b[2], y), math.max(b[3], x), math.max(b[4], y)
 end
-function O:emit(s) self.L[#self.L + 1] = s end
+function O:emit(s) self.L[#self.L + 1] = s; self.S[#self.L] = self.at end
+-- Schritte: was nach o:stage(k) kommt, gehoert zu Schritt k. o:reveal(n, stil) verdeckt alles
+-- nach dem n-ten Schritt (Platz und Koordinaten bleiben) und liefert die Zahl der Schritte;
+-- leere Schritte zaehlen nicht, n = nil zaehlt nur. base: Schritt 1 gibt es in jedem Fall
+function O:stage(k) self.at = k end
+function O:reveal(n, style, base)
+  local used, order = { [1] = base }, {}
+  for i, l in ipairs(self.L) do if l ~= "%" and l:sub(1, 11) ~= "\\coordinate" then used[self.S[i]] = true end end
+  for k in pairs(used) do order[#order + 1] = k end
+  table.sort(order)
+  if n and order[n] and n < #order then
+    local last, L, covered = order[max(1, n)], {}, false
+    for i, l in ipairs(self.L) do
+      local free = self.S[i] <= last or l:find("\\begin{scope}", 1, true) or l:find("\\end{scope}", 1, true) or
+        l:find("clip", 1, true) or l:sub(1, 11) == "\\coordinate" or l:sub(-7) == "%bounds"
+      if covered and free then L[#L + 1] = "\\end{scope}"; covered = false
+      elseif not covered and not free then L[#L + 1] = "\\begin{scope}[" .. style .. "]"; covered = true end
+      L[#L + 1] = l
+    end
+    if covered then L[#L + 1] = "\\end{scope}" end
+    self.L = L
+  end
+  return max(1, #order)
+end
 function O:co(p)
   self:track(p[1], p[2])
   return "(" .. fmt(p[1], 5) .. "," .. fmt(p[2], 5) .. ")"
@@ -275,7 +298,7 @@ function O:write(q, solution)
     end
   end
   local f = assert(io.open(q.outfile, "w"))
-  f:write(K.cachehead(q.hash), "\n", table.concat(L, "\n"), "\n")
+  f:write(K.cachehead(q.hash), "\n", table.concat(L, "\n"), "\n", q.tail or "")
   f:close()
 end
 

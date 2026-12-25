@@ -172,6 +172,7 @@ end
 function P.legend(o, x, y, list)
   for i, l in ipairs(list) do
     local z = y - 0.55 * (i - 1)
+    if l.at then o:stage(l.at) end           -- Schritt, zu dem die Zeile gehoert
     if l[3] then o:node(l[1], { x + 0.3, z }, "") else o:line(l[1], { x, z }, { x + 0.6, z }) end
     o:node("rel clock label,right", { x + 0.65, z }, l[2]) end
 end

@@ -99,7 +99,7 @@ function cmd.blackholecones.draw(W, _, m, rest, o)
   local h = tmax * k
   local B = { 0, 0, w, h }
   o:rect("rel hole inside", 0, 0, k, h)
-  local tl = { schwarzschild = "$t$", eddington = "$\\bar t$", painleve = "$T$" }
+  o:stage(2); local tl = { schwarzschild = "$t$", eddington = "$\\bar t$", painleve = "$T$" }
   -- Punkte dicht am Horizont, inside: r < 1
   local function sample(inside)
     local q, d = {}, inside and 1 or rmax - 1
@@ -124,7 +124,7 @@ function cmd.blackholecones.draw(W, _, m, rest, o)
           inbox(o, B, out and "rel ray out" or "rel ray in", q)
         end end end end
   end
-  P.plane(o, w, h, rmax, tmax, "$\\frac{r}{r_s}$", tl[kind] .. " in $\\frac{r_s}{c}$", nil, 1)
+  o:stage(1); P.plane(o, w, h, rmax, tmax, "$\\frac{r}{r_s}$", tl[kind] .. " in $\\frac{r_s}{c}$", nil, 1)
   local top = {}
   for i = 0, 60 do top[#top + 1] = { 0, h * i / 60 } end
   zigzag(o, { -1, 0, 1, h }, "rel singularity", top)
@@ -133,7 +133,7 @@ function cmd.blackholecones.draw(W, _, m, rest, o)
   if n[1] ~= "" then o:node("rel text,relred,rotate=90,above", { -0.55, h / 2 }, n[1]) end
   if n[2] ~= "" then o:node("rel text,above", { k, h }, n[2]) end
   if bool(m.fall, true) then
-    local r0 = min(rmax, max(1.01, num(m.start, 2.5)))
+    o:stage(4); local r0 = min(rmax, max(1.01, num(m.start, 2.5)))
     local c0 = S.fall(kind, r0)
     for _, l in ipairs{ ro, ri } do
       local q = {}
@@ -146,12 +146,12 @@ function cmd.blackholecones.draw(W, _, m, rest, o)
       local y = (S.fall(kind, r) - c0) * k
       if abs(r - 1) > 1e-6 and y >= -1e-6 and y <= h then o:node("rel mark,relblue", { r * k, y }, "") end end end
   end
-  for _, t in ipairs(list(m["cone times"], "1,3")) do
+  o:stage(3); for _, t in ipairs(list(m["cone times"], "1,3")) do
     for _, r in ipairs(list(m.at, "0.5,1,1.5,2.5,3.5")) do
       if r > 0 and r <= rmax and not (kind == "schwarzschild" and abs(r - 1) < 1e-6) then
         local a, b = S.cone(kind, r)
         cone(o, { r * k, t * k }, a, b, num(m.size, 0.55)) end end end
-  local c = { schwarzschild = de and "Schwarzschild-Koordinaten" or "Schwarzschild coordinates",
+  o:stage(1); local c = { schwarzschild = de and "Schwarzschild-Koordinaten" or "Schwarzschild coordinates",
     eddington = de and "Eddington-Finkelstein-Koordinaten" or "Eddington-Finkelstein coordinates",
     painleve = de and "Painlevé-Gullstrand-Koordinaten" or "Painlevé-Gullstrand coordinates" }
   caption(o, m, W, w / 2, -0.5, c[kind], c[kind])
@@ -195,7 +195,7 @@ function cmd.kruskal.draw(W, _, m, rest, o)
     o:poly("rel hole inside", reflect(q, 1, s[2]), true)
   end
   if not all then o:poly("rel limit", { { -a, a }, { a, -a } }) end
-  for _, r in ipairs(list(m.radii, "0.5,0.8,1.2,1.5,1.7")) do
+  o:stage(2); for _, r in ipairs(list(m.radii, "0.5,0.8,1.2,1.5,1.7")) do
     if r > 0 and abs(r - 1) > 1e-6 then
       local q, last = {}, nil
       for i = -80, 80 do local X, Y = S.kruskal(r, i / 10); q[#q + 1] = { X * k, Y * k } end
@@ -206,7 +206,7 @@ function cmd.kruskal.draw(W, _, m, rest, o)
         if r > 1 then local X = S.kruskal(r, 0) o:node("rel mark label,relgreen,fill=white,inner sep=1pt", { X * k, 0 }, "$" .. rn(r) .. "$")
         else local _, Y = S.kruskal(r, 0) o:node("rel mark label,relgreen,fill=black!8,inner sep=1pt", { 0, Y * k }, "$" .. rn(r) .. "$") end end
     end end
-  for _, t in ipairs(list(m.times, "-1,1")) do
+  o:stage(3); for _, t in ipairs(list(m.times, "-1,1")) do
     local z = (math.exp(t) - 1) / (math.exp(t) + 1)
     local e = inbox(o, B, "rel time line", { { all and -a or 0, all and -a * z or 0 }, { a, a * z } })
     if lab and e and t ~= 0 then o:node("rel mark label,black!60,right", e[#e], "$t=" .. rn(t) .. "$") end
@@ -214,7 +214,7 @@ function cmd.kruskal.draw(W, _, m, rest, o)
     local y = 1 / sqrt(1 - z * z)
     o:line("rel time line", { all and -z * y * k or 0, all and -y * k or 0 }, { z * y * k, y * k })
   end
-  local sg = {}
+  o:stage(1); local sg = {}
   for i = -400, 400 do local X = top * i / 400; sg[#sg + 1] = { X * k, sqrt(1 + X * X) * k } end
   for _, s in ipairs(mirror) do zigzag(o, B, "rel singularity", reflect(sg, 1, s[2])) end
   o:line("rel axis,rel axis tip", { -a - 0.2, 0 }, { a + 0.4, 0 }); o:node("rel axis label,below", { a + 0.4, 0 }, "$X$")
@@ -223,14 +223,14 @@ function cmd.kruskal.draw(W, _, m, rest, o)
   if all then o:line("rel event horizon", { -a, a }, { a, -a }) end
   local v0 = max(0.05, num(m.cross, 1.3))
   if bool(m.fall, true) then
-    local r0, q = max(1.01, num(m.start, 1.6)), {}
+    o:stage(4); local r0, q = max(1.01, num(m.start, 1.6)), {}
     for i = 0, 100 do local X, Y = infall(r0 * (1 - i / 100), v0); q[#q + 1] = { X * k, Y * k } end
     inbox(o, B, "rel fall", q)
     for _, r in ipairs(list(m.cones, "1.55,1,0.7")) do
       local X, Y = infall(r, v0)
       if abs(X) < top and abs(Y) < top then cone(o, { X * k, Y * k }, { -1, 1 }, { 1, 1 }, 0.32) end end
   end
-  if lab then
+  o:stage(1); if lab then
     o:node("rel region label", { 0.72 * a, 0.18 * a }, "I"); o:node("rel region label", { -0.17 * a, 0.3 * a }, "II")
     if all then o:node("rel region label", { -0.72 * a, 0.18 * a }, "III"); o:node("rel region label", { -0.17 * a, -0.3 * a }, "IV") end
     o:node("rel mark label,relred,above", { -0.42 * a, sqrt(1 + (0.42 * top) ^ 2) * k + 0.3 }, "$r=0$")
@@ -263,15 +263,16 @@ function cmd.penrose.draw(W, _, m, rest, o)
     zigzag(o, big, "rel singularity", q) end
   if kind == "flat" then
     for _, r in ipairs(radii) do
-      curves(function(z) return S.penroseflat(r, math.tan(z)) end, "rel radius line", 1, 1, -pi / 2 + 1e-6, pi / 2 - 1e-6, 80) end
+      o:stage(2); curves(function(z) return S.penroseflat(r, math.tan(z)) end, "rel radius line", 1, 1, -pi / 2 + 1e-6, pi / 2 - 1e-6, 80) end
     for _, t in ipairs(times) do
-      curves(function(z) return S.penroseflat(math.tan(z), t) end, "rel time line", 1, 1, 0, pi / 2 - 1e-6, 80) end
-    o:line("rel axis", Q(0, -pi), Q(0, pi))
+      o:stage(3); curves(function(z) return S.penroseflat(math.tan(z), t) end, "rel time line", 1, 1, 0, pi / 2 - 1e-6, 80) end
+    o:stage(1); o:line("rel axis", Q(0, -pi), Q(0, pi))
     o:line("rel infinity", Q(0, pi), Q(pi, 0)); o:line("rel infinity", Q(pi, 0), Q(0, -pi))
     text(Q(0, 0), "left", "$r=0$"); text(Q(0, pi), "above", "$i^+$"); text(Q(0, -pi), "below", "$i^-$")
     if lab then
+      o:stage(2)
       for _, r in ipairs(radii) do o:node("rel mark label,relgreen,fill=white,inner sep=1pt", Q((S.penroseflat(r, 0)), 0), "$" .. rn(r) .. "$") end end
-    if bool(m.fall, false) then curves(function(z) return S.penroseflat(abs(math.tan(z)) * 0.5, math.tan(z)) end, "rel fall", 1, 1, -pi / 2 + 1e-6, pi / 2 - 1e-6, 80) end
+    o:stage(4); if bool(m.fall, false) then curves(function(z) return S.penroseflat(abs(math.tan(z)) * 0.5, math.tan(z)) end, "rel fall", 1, 1, -pi / 2 + 1e-6, pi / 2 - 1e-6, 80) end
     for _, r in ipairs(list(m.cones, "1")) do local x, y = S.penroseflat(r, 0); cone(o, Q(x, y), { -1, 1 }, { 1, 1 }, 0.42) end
   elseif kind == "collapse" then             -- Stern: Oberflaeche nur schematisch
     local h = pi / 2
@@ -282,14 +283,14 @@ function cmd.penrose.draw(W, _, m, rest, o)
     local body = { Q(0, h), Q(0, -pi) }
     for _, p in ipairs(q) do body[#body + 1] = p end
     o:poly("rel hole inside", { Q(0, 0), Q(h, h), Q(0, h) }, true)
-    o:poly("rel star inside", body, true); o:poly("rel star surface", q)
-    o:line("rel axis", Q(0, -pi), Q(0, h)); zig(0, h, h)
+    o:stage(2); o:poly("rel star inside", body, true); o:poly("rel star surface", q)
+    o:stage(1); o:line("rel axis", Q(0, -pi), Q(0, h)); zig(0, h, h)
     o:line("rel event horizon", Q(0, 0), Q(h, h))
     o:line("rel infinity", Q(h, h), Q(pi, 0)); o:line("rel infinity", Q(pi, 0), Q(0, -pi))
     text(Q(0, -0.9), "left", "$r=0$"); text(Q(h / 2, h), "above", "$r=0$", "relred,yshift=1mm")
     text(Q(h, h), "above right", "$i^+$"); text(Q(0, -pi), "below", "$i^-$")
-    text(Q(0.42, -0.9), "", de and "Stern" or "star", "anchor=center,font=\\footnotesize")
-    text(Q(1.75, 0.35), "", de and "Außenraum" or "exterior", "anchor=center,font=\\footnotesize")
+    o:stage(2); text(Q(0.42, -0.9), "", de and "Stern" or "star", "anchor=center,font=\\footnotesize")
+    o:stage(1); text(Q(1.75, 0.35), "", de and "Außenraum" or "exterior", "anchor=center,font=\\footnotesize")
   else
     local all = kind == "blackhole"
     local h = pi / 2
@@ -297,17 +298,18 @@ function cmd.penrose.draw(W, _, m, rest, o)
     for _, s in ipairs(mirror) do o:poly("rel hole inside", { Q(0, 0), Q(h, s[2] * h), Q(-h, s[2] * h) }, true) end
     for _, s in ipairs(mirror) do
       for _, r in ipairs(radii) do if r > 0 and abs(r - 1) > 1e-6 then
-        curves(function(z) return S.penroserad(r, 6 * math.tan(z)) end, "rel radius line", s[1], s[2], -pi / 2 + 1e-3, pi / 2 - 1e-3, 120) end end
+        o:stage(2); curves(function(z) return S.penroserad(r, 6 * math.tan(z)) end, "rel radius line", s[1], s[2], -pi / 2 + 1e-3, pi / 2 - 1e-3, 120) end end
       for _, t in ipairs(times) do
-        curves(function(z) return S.penroserad(1 + math.exp(z), t) end, "rel time line", s[1], s[2], -30, 6, 120)
+        o:stage(3); curves(function(z) return S.penroserad(1 + math.exp(z), t) end, "rel time line", s[1], s[2], -30, 6, 120)
         curves(function(z) return S.penroserad(max(1e-9, 1 - math.exp(z)), t) end, "rel time line", s[1], s[2], -30, -1e-9, 120) end
-      zig(-h, h, s[2] * h)
+      o:stage(1); zig(-h, h, s[2] * h)
       o:line("rel infinity", Q(s[1] * h, h), Q(s[1] * pi, 0)); o:line("rel infinity", Q(s[1] * pi, 0), Q(s[1] * h, -h))
       text(Q(s[1] * h, h), "above", "$i^+$"); text(Q(s[1] * h, -h), "below", "$i^-$")
     end
     o:line("rel event horizon", Q(all and -h or 0, all and -h or 0), Q(h, h))
     o:line(all and "rel event horizon" or "rel limit", Q(-h, h), Q(h, -h))
     if bool(m.fall, true) then
+      o:stage(4)
       local v0 = max(0.05, num(m.cross, 1.3))
       local function at(r) local X, Y = infall(r, v0) return S.penrose(X, Y) end
       local q = {}
@@ -319,14 +321,14 @@ function cmd.penrose.draw(W, _, m, rest, o)
     if lab then
       for _, r in ipairs(radii) do if r > 0 and abs(r - 1) > 1e-6 then
         local x, y = S.penroserad(r, 0)
-        o:node("rel mark label,relgreen,inner sep=1pt,fill=" .. (r < 1 and "black!8" or "white"), Q(x, y), "$" .. rn(r) .. "$") end end
-      o:node("rel region label", Q(h * 1.0, 0.72), "I"); o:node("rel region label", Q(-0.35, 0.85), "II")
+        o:stage(2); o:node("rel mark label,relgreen,inner sep=1pt,fill=" .. (r < 1 and "black!8" or "white"), Q(x, y), "$" .. rn(r) .. "$") end end
+      o:stage(1); o:node("rel region label", Q(h * 1.0, 0.72), "I"); o:node("rel region label", Q(-0.35, 0.85), "II")
       if all then o:node("rel region label", Q(-h, 0.72), "III"); o:node("rel region label", Q(-0.35, -0.85), "IV")
         text(Q(-pi, 0), "left", "$i^0$") end
       text(Q(0, h), "above", "$r=0$", "relred,yshift=1mm")
     end
   end
-  text(Q(pi, 0), "right", "$i^0$")
+  o:stage(1); text(Q(pi, 0), "right", "$i^0$")
   local a = kind == "flat" and Q(pi / 2, pi / 2) or Q(3 * pi / 4, pi / 4)
   local b = (kind == "flat" or kind == "collapse") and Q(pi / 2, -pi / 2) or Q(3 * pi / 4, -pi / 4)
   text(a, "above right", "$\\mathcal I^+$"); text(b, "below right", "$\\mathcal I^-$")
@@ -399,14 +401,14 @@ function cmd.infall.draw(W, _, m, rest, o)
   for i = 0, 200 do
     local r = 1 + (r0 - 1) * math.exp(-20 * i / 200)
     q[#q + 1] = { X(S.fall("schwarzschild", r) - S.fall("schwarzschild", r0)), Y(r) } end
-  inbox(o, { 0, 0, w, h }, "rel classic,solid", q)
+  o:stage(2); inbox(o, { 0, 0, w, h }, "rel classic,solid", q)
   q = {}
   for i = 0, 100 do local r = r0 * (1 - (i / 100) ^ 2); q[#q + 1] = { X(2 / 3 * (r0 ^ 1.5 - r ^ 1.5)), Y(r) } end
-  inbox(o, { 0, 0, w, h }, "rel exact", q)
+  o:stage(3); inbox(o, { 0, 0, w, h }, "rel exact", q)
   if bool(m.labels, true) then
-    legend(o, w - 4, h - 0.1, { { "rel exact", de and "Uhr des Fallenden" or "clock of the falling body" }, { "rel classic,solid", de and "Uhr in großer Ferne" or "clock far away" } })
-    o:node("rel text,above left", { w, Y(1) }, de and "Horizont" or "horizon") end
-  caption(o, m, W, w / 2, -0.8, nil, nil)
+    legend(o, w - 4, h - 0.1, { { "rel exact", de and "Uhr des Fallenden" or "clock of the falling body", at = 3 }, { "rel classic,solid", de and "Uhr in großer Ferne" or "clock far away", at = 2 } })
+    o:stage(1); o:node("rel text,above left", { w, Y(1) }, de and "Horizont" or "horizon") end
+  o:stage(1); caption(o, m, W, w / 2, -0.8, nil, nil)
 end
 
 ------------------------------------------------------------------------
@@ -420,7 +422,7 @@ function cmd.lightpaths.draw(W, _, m, rest, o)
   local y1 = h / k
   local B = { -w / 2, -h, w / 2, h }
   local function stop(x, y) return abs(x) > a or abs(y) > y1 end
-  for _, b in ipairs(list(m.b, "-5,-4,-3,-2.65,-2,-1,0,1,2,2.65,3,4,5")) do
+  o:stage(3); for _, b in ipairs(list(m.b, "-5,-4,-3,-2.65,-2,-1,0,1,2,2.65,3,4,5")) do
     if abs(b) < y1 then
       local p, gone = S.light(b, -a, stop)
       local q = {}
@@ -428,8 +430,8 @@ function cmd.lightpaths.draw(W, _, m, rest, o)
       inbox(o, B, gone and "rel light path,rel captured" or "rel light path", q)
       -- Pfeil am Anfang
       o:line("rel light path," .. (gone and "rel captured," or "") .. "-{Stealth[length=4.5pt,width=3.5pt]}", { -w / 2, b * k }, { -w / 2 + 0.5, b * k + 0 }) end end
-  if bool(m.sphere, true) then ellipse(o, "rel photon sphere", { 0, 0 }, 1.5 * k, 1.5 * k) end
-  ellipse(o, "rel black hole", { 0, 0 }, k, k)
+  o:stage(2); if bool(m.sphere, true) then ellipse(o, "rel photon sphere", { 0, 0 }, 1.5 * k, 1.5 * k) end
+  o:stage(1); ellipse(o, "rel black hole", { 0, 0 }, k, k)
   caption(o, m, W, 0, -h, nil, nil)
 end
 
@@ -453,10 +455,10 @@ function cmd.orbit.draw(W, _, m, rest, o)
   local k = num(m.width, 7) / (2 * b)
   local q = {}
   for i, c in ipairs(p) do q[i] = { c[1] * k, c[2] * k } end
-  o:poly("rel orbit", q)
-  ellipse(o, "rel black hole", { 0, 0 }, k, k)
+  o:stage(2); o:poly("rel orbit", q)
+  o:stage(1); ellipse(o, "rel black hole", { 0, 0 }, k, k)
   if bool(m.labels, true) then
-    for i = 0, max(1, floor(num(m.turns, 4))) do
+    o:stage(3); for i = 0, max(1, floor(num(m.turns, 4))) do
       local z = i * (adv + 2 * pi)
       if i <= 1 then o:line("rel readoff", { 0, 0 }, { a * k * cos(z), a * k * sin(z) }) end
       o:node("rel event,relred", { a * k * cos(z), a * k * sin(z) }, "") end
@@ -476,15 +478,15 @@ function cmd.clockrate.draw(W, _, m, rest, o)
   o:line("rel limit", { 0, Y(1) }, { w, Y(1) }); o:line("rel event horizon", { X(1), 0 }, { X(1), h })
   local function draw(style, fn, r0)
     curve(o, style, X, Y, function(s) local r = r0 + (rmax - r0) * s ^ 3 return r, fn(r) end, 0, 1, rmax, 1.1) end
-  draw("rel rest clock", S.restclock, 1)
+  o:stage(2); draw("rel rest clock", S.restclock, 1)
   local orb = bool(m.orbit, true)
-  if orb then draw("rel orbit clock", S.orbitclock, 1.5) end
+  o:stage(3); if orb then draw("rel orbit clock", S.orbitclock, 1.5) end
   if bool(m.labels, true) then
-    local l = { { "rel rest clock", de and "ruhende Uhr" or "clock at rest" } }
-    if orb then l[2] = { "rel orbit clock", de and "Uhr auf einer Kreisbahn" or "clock on a circular orbit" } end
+    local l = { { "rel rest clock", de and "ruhende Uhr" or "clock at rest", at = 2 } }
+    if orb then l[2] = { "rel orbit clock", de and "Uhr auf einer Kreisbahn" or "clock on a circular orbit", at = 3 } end
     legend(o, w - 4.6, 1.3, l) end
   if m.mark ~= nil then
-    local r = max(1, num(m.mark, 2))
+    o:stage(4); local r = max(1, num(m.mark, 2))
     local y = S.restclock(r)
     o:line("rel readoff", { X(r), 0 }, { X(r), Y(y) }); o:line("rel readoff", { X(r), Y(y) }, { 0, Y(y) })
     o:node("rel event,relred", { X(r), Y(y) }, ""); o:node("rel value,relred,above left", { X(r), Y(y) }, number(y)) end
@@ -505,19 +507,19 @@ function cmd.towerclocks.draw(W, _, m, rest, o)
   local n = names(m, de and "oben,unten" or "top,bottom")
   o:line("rel ground", { -1.6, 0 }, { 3.6, 0 })
   o:poly("rel tower", { { -0.45, 0 }, { -0.25, H }, { 0.25, H }, { 0.45, 0 } }, true)
-  dial(o, { 1.5, H - 0.55 }, 0.55, 118); dial(o, { 1.5, 0.65 }, 0.55, 90)  -- Unterschied uebertrieben
+  o:stage(2); dial(o, { 1.5, H - 0.55 }, 0.55, 118); dial(o, { 1.5, 0.65 }, 0.55, 90)  -- Unterschied uebertrieben
   o:line("rel readoff", { 0.25, H - 0.55 }, { 0.95, H - 0.55 })
   o:line("rel measure", { -0.85, 0 }, { -0.85, H }); o:node("rel clock label,left", { -0.9, H / 2 }, "$h=" .. rn(h) .. "$\\,m")
   local x = 2.15
-  if n[1] ~= "" then o:node("rel text,right", { x, H - 0.55 }, n[1]) end
+  o:stage(2); if n[1] ~= "" then o:node("rel text,right", { x, H - 0.55 }, n[1]) end
   if n[2] ~= "" then o:node("rel text,right", { x, 0.65 }, n[2]) end
   if bool(m.values, true) then
-    local t = tower(m)
+    o:stage(3); local t = tower(m)
     local u = "ns"
     if abs(t) >= 1000 then t, u = t / 1000, "\\textmu s" end
     local day = d == 1 and (de and "je Tag" or "per day") or (de and "in $" .. rn(d) .. "$ Tagen" or "in $" .. rn(d) .. "$ days")
     o:node("rel text,right,align=left,relred", { x, H / 2 }, "$\\Delta t=\\frac{g\\,h}{c^2}\\,t$\\\\$=" .. rn(t) .. "$\\," .. u .. " " .. day) end
-  caption(o, m, W, 1, -0.1, nil, nil)
+  o:stage(1); caption(o, m, W, 1, -0.1, nil, nil)
 end
 
 ------------------------------------------------------------------------
@@ -540,18 +542,18 @@ function cmd.orbitclocks.draw(W, _, m, rest, o)
     local q = {}
     for i = 0, 100 do local z = hmax * (i / 100) ^ 2; local a, b = gain{ height = z }; q[#q + 1] = { X(z), Y(fn(a, b)) } end
     o:poly(style .. ",line join=round", q) end
-  draw("rel gravity part", function(a) return a end); draw("rel speed part", function(_, b) return b end)
-  draw("rel clock sum", function(a, b) return a + b end)
+  o:stage(2); draw("rel gravity part", function(a) return a end); o:stage(3); draw("rel speed part", function(_, b) return b end)
+  o:stage(4); draw("rel clock sum", function(a, b) return a + b end)
   local marks = str(m.marks, de and "(400,ISS)(20184,GPS)(35786,geostationär)" or "(400,ISS)(20184,GPS)(35786,geostationary)")
   if marks ~= "none" and marks ~= "false" then
-    for q in marks:gmatch("%b()") do
+    o:stage(5); for q in marks:gmatch("%b()") do
       local z, t = q:match("^%(%s*([^,]+),(.*)%)$")
       z = num(z, 0)
       if z <= hmax then
         local a, b = gain{ height = z }
         o:node("rel event", { X(z), Y(a + b) }, ""); o:node("rel text," .. (a + b < 0 and "below right" or "below"), { X(z), Y(a + b) }, t or "") end end end
   if bool(m.labels, true) then
-    legend(o, w + 0.6, h - 0.1, { { "rel gravity part", de and "Schwerkraft" or "gravity" }, { "rel speed part", de and "Geschwindigkeit" or "speed" }, { "rel clock sum", de and "zusammen" or "total" } }) end
+    legend(o, w + 0.6, h - 0.1, { { "rel gravity part", de and "Schwerkraft" or "gravity", at = 2 }, { "rel speed part", de and "Geschwindigkeit" or "speed", at = 3 }, { "rel clock sum", de and "zusammen" or "total", at = 4 } }) end
 end
 
 ------------------------------------------------------------------------
@@ -575,7 +577,7 @@ function cmd.gps.draw(W, _, m, rest, o)
   o:node("rel clock label,above", { p[1] - 1.1 * sin(a), p[2] + 1.1 * cos(a) + 0.05 }, "$\\vec v$")
   if n[1] ~= "" then o:node("rel text", { 0, 0 }, n[1]) end
   if n[2] ~= "" then o:node("rel text,right", { p[1] + 0.3, p[2] + 0.1 }, n[2]) end
-  if bool(m.values, true) then
+  o:stage(2); if bool(m.values, true) then
     local g, s = gain{ height = z }
     local km = abs(g + s) * 1e-6 * C / 1000
     local u = "$\\,\\textmu s"
@@ -590,7 +592,7 @@ function cmd.gps.draw(W, _, m, rest, o)
     o:line("rel tick", { x + 0.1, -0.17 }, { x + 4, -0.17 })
     o:node("rel text,right,align=left", { x, -1.2 }, (rows[5]:gsub("%%s", function() return "\\pgfmathprintnumber[fixed,precision=1]{" .. K.fmt(km, 5) .. "}" end)))
   end
-  local t = (de and "Höhe " or "height ") .. "$" .. rn(z) .. "$\\,km"
+  o:stage(1); local t = (de and "Höhe " or "height ") .. "$" .. rn(z) .. "$\\,km"
   caption(o, m, W, 0, -R - 0.05, t, t)
 end
 end

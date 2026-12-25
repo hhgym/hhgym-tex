@@ -89,6 +89,7 @@ function cmd.twins.draw(W, z, m, rest, o)
   local c, total = W.c, 2 * z.tau
   local left, right = v > 0 and "left" or "right", v > 0 and "right" or "left"
   if bool(m.jump, false) then                -- gleichzeitig mit der Umkehr in S' und S''
+    o:stage(6)
     local t = z.U[2]
     local J1, J2 = { 0, t * (1 - v * v) }, { 0, t * (1 + v * v) }
     line(W, o, "rel jump", J1, J2)
@@ -100,6 +101,7 @@ function cmd.twins.draw(W, z, m, rest, o)
   local from = str(m.from, "both")
   if z.step > 0 and total / z.step <= 400 then
     if from == "both" or from == "earth" then
+      o:stage(4)
       for n = 1, math.ceil(2 * z.g * z.tau / z.step - 1e-9) - 1 do
         local a = { 0, n * z.step * c }
         local b = T.hit(W, a, ship, W.ref, 1, 0)
@@ -107,6 +109,7 @@ function cmd.twins.draw(W, z, m, rest, o)
       end
     end
     if from == "both" or from == "ship" then
+      o:stage(5)
       for n = 1, math.ceil(total / z.step - 1e-9) - 1 do
         local a = T.atproper(W, ship, n * z.step * c)
         local b = a and T.hit(W, a, earth, W.ref, 1, 0)
@@ -114,9 +117,12 @@ function cmd.twins.draw(W, z, m, rest, o)
       end
     end
   end
+  o:stage(2)
   T.trace(W, o, "rel twin earth", earth.pts); T.trace(W, o, "rel twin ship", ship.pts)
-  dot(W, o, "", { 0, 0 }); dot(W, o, "relblue", z.U); dot(W, o, "", z.R)
+  o:stage(2)
+  o:stage(1); dot(W, o, "", { 0, 0 }); o:stage(2); dot(W, o, "relblue", z.U); dot(W, o, "", z.R)
   if not bool(m.labels, true) then return end
+  o:stage(3)
   local marks = num(m.marks, z.tau / 2)
   if marks > 0 and total / marks <= 100 and not bool(m.jump, false) then
     for n = 1, math.ceil(2 * z.g * z.tau / marks - 0.3) - 1 do
@@ -199,7 +205,7 @@ local function passage(m, v)
     hit = { -s * l / (1 + a), l / (1 + a) } }
   return z
 end
-cmd.passage = { opts = D.set(passopts) }
+cmd.passage = { opts = D.set(passopts), ownstep = false }
 function cmd.passage.scene(m, sc)
   local d = kindof(m)
   local v = speed(sc.v, d.v)
@@ -249,11 +255,13 @@ function cmd.passage.draw(W, z, m, rest, o)
   local v = moving(W, "relPassage")
   if not v then return end
   local n = names(m, table.concat(z.d[W.lang] or z.d.en, ","))
-  strip(W, o, z.gap, "rel gap", n[1]); strip(W, o, z.object, "rel object", n[2])
+  strip(W, o, z.gap, "rel gap", n[1])
+  o:stage(2); strip(W, o, z.object, "rel object", n[2])
   -- Momentaufnahme im System rest
   local A, snap = W.rest, str(m.snapshot, m.snapshot and "auto" or z.G > 0 and z.signal and "auto" or "none")
   if snap ~= "none" and snap ~= "false" and not A.hidden then
     local t = snap == "auto" and LR.tosys(A, z.fout)[2] or num(snap, 0) * W.c
+    o:stage(4)
     local function at(L) local p = T.disp(W, L.base); return p[1] + LR.relative(L.v, A.v) * (t - p[2]) end
     local a, b = at(z.object.l), at(z.object.r)
     o:line("rel snapshot,rel object", { a, t }, { b, t })
@@ -264,11 +272,12 @@ function cmd.passage.draw(W, z, m, rest, o)
     end
   end
   if z.signal then
-    line(W, o, "rel signal", z.fin, z.hit)
+    o:stage(3); line(W, o, "rel signal", z.fin, z.hit)
     local p = T.disp(W, z.hit)
     if T.inside(W, p) then o:node("rel label,rel signal label," .. (z.s > 0 and "left" or "right"), p, W.lang == "de" and "Signal" or "signal") end
   end
   if bool(m.events, z.kind == "ships" or z.kind == "mast") then
+    o:stage(5)
     local list = z.G > 0 and { z.fin, z.fout, z.rin, z.rout } or { z.fin, z.rin }
     local l = { "A", "B", "C", "D" }
     if z.kind == "ships" then list = { z.fin, z.rin, z.fout, z.rout } end
@@ -296,6 +305,7 @@ function cmd.flyby.draw(W, z, m, rest, o)
   for i, e in ipairs{ z.fin, z.fout, z.rin, z.rout, z.signal and z.hit or nil } do
     if z.G > 0 or (i ~= 2 and i ~= 4) then list[#list + 1] = { at(e)[2], i } end end
   table.sort(list, function(a, b) if abs(a[1] - b[1]) > 1e-9 then return a[1] < b[1] end return a[2] < b[2] end)
+  o.total = #list
   local step = max(1, min(#list, round(num(m.step, 1))))
   local t = m.time and num(m.time, 0) * W.c or list[step][1]
   local lo, ld = own and z.L or z.L / z.g, own and z.G / z.g or z.G    -- Laengen im Bild
@@ -406,9 +416,9 @@ function cmd.addition.draw(W, _, m, rest, o)
       o:node("rel clock label,below," .. style, { x, y }, name)
       arrow(x - 0.8 * a, y + 1.1, a, style, sym)
     end
-    rocket(x1, -0.45, sgn(v), W.order[2].style, n[2], V[1], "$\\vec v$")
-    rocket(x2, y2, sgn(u), W.order[3].style, n[3], V[3], own and "$\\vec u\\,'$" or "$\\vec u$")
-    arrow(-0.8 * V[2], 0.75, V[2], "relgreen!70!black", "$-\\vec v$")
+    o:stage(2); rocket(x1, -0.45, sgn(v), W.order[2].style, n[2], V[1], "$\\vec v$")
+    o:stage(3); rocket(x2, y2, sgn(u), W.order[3].style, n[3], V[3], own and "$\\vec u\\,'$" or "$\\vec u$")
+    o:stage(1); arrow(-0.8 * V[2], 0.75, V[2], "relgreen!70!black", "$-\\vec v$")
     if str(m.text) then P.caption(o, m, W, 0, -1.1) end
     return
   end
@@ -416,16 +426,18 @@ function cmd.addition.draw(W, _, m, rest, o)
   e = { u * e[2] * W.c, e[2] * W.c }
   local F = W.order[2]
   local q = LR.tosys(F, e)
-  cmd.readoff.draw(W, { F = F, e = e }, { arc = tostring(bool(m.arc, not W.rest.hidden) and W.rest ~= F) }, "", o)
-  dot(W, o, W.order[3].style, e)
+  o:stage(3); cmd.readoff.draw(W, { F = F, e = e }, { arc = tostring(bool(m.arc, not W.rest.hidden) and W.rest ~= F) }, "", o)
+  o:stage(2); dot(W, o, W.order[3].style, e)
   -- Namen der drei Reisenden an ihren Zeitachsen
   local s = bool(m.result, true)
   if s then
+    o:stage(4)
     local B = W.box
     local r = "$u'=\\dfrac{" .. "\\relnum{" .. K.fmt(q[1], 6) .. "}}{\\relnum{" .. K.fmt(q[2] / W.c, 6) .. "}}" ..
       (W.c == 1 and "\\,c" or "") .. "=\\relnum{" .. K.fmt(w, 6) .. "}\\,c$"
     o:node("rel text,below," .. F.style, { (B[1] + B[3]) / 2, B[2] - 0.1 / W.unit }, r)
   end
+  o:stage(1)
   for i, G in ipairs(W.order) do
     if i <= 3 and n[i] ~= "" then
       local p = T.runs(W.box, { T.disp(W, { 0, 0 }), T.disp(W, { G.v * W.big, W.big }) })[1]
@@ -473,17 +485,19 @@ function cmd.tachyon.draw(W, z, m, rest, o)
   local c, de = W.c, W.lang == "de"
   local n = names(m, "$A$,$B$")
   local st = W.order[2].style
-  line(W, o, "rel signal,rel tachyon", { 0, 0 }, z.E)
+  o:stage(2); line(W, o, "rel signal,rel tachyon", { 0, 0 }, z.E)
   if bool(m.readoff, true) then
+    o:stage(3)
     line(W, o, "rel isotemporal," .. W.order[1].style, z.E, { 0, z.E[2] })
     dot(W, o, "", { 0, z.E[2] }); text(W, o, "rel age,left", { 0, z.E[2] }, number(z.E[2] / c)) end
-  if z.R then line(W, o, "rel signal,rel tachyon", z.E, z.R) end
-  dot(W, o, "", { 0, 0 }); text(W, o, "rel label,below left", { 0, 0 }, n[1])
+  o:stage(4); if z.R then line(W, o, "rel signal,rel tachyon", z.E, z.R) end
+  o:stage(1); dot(W, o, "", { 0, 0 }); text(W, o, "rel label,below left", { 0, 0 }, n[1])
   dot(W, o, st, { z.d * c, 0 }); text(W, o, "rel age,below right", { z.d * c, 0 }, number(z.d))
-  dot(W, o, st, z.E); text(W, o, (W.rest == W.order[1] and "rel label,above left," or "rel label,right,") .. st, z.E, n[2] .. ", $t'=$ " .. number(z.own / W.c))
+  o:stage(2); dot(W, o, st, z.E); text(W, o, (W.rest == W.order[1] and "rel label,above left," or "rel label,right,") .. st, z.E, n[2] .. ", $t'=$ " .. number(z.own / W.c))
   if not z.R then return end
-  dot(W, o, "relred", z.R); text(W, o, "rel age,relred,left", z.R, number(z.R[2] / c))
+  o:stage(4); dot(W, o, "relred", z.R); text(W, o, "rel age,relred,left", z.R, number(z.R[2] / c))
   if bool(m.verdict, true) then
+    o:stage(5)
     local t = z.R[2] / c
     local B = W.box
     local s = de and "Die Antwort kommt " .. number(abs(t)) .. (t < 0 and " \\textbf{vor}" or " nach") .. " der Frage an."
@@ -525,17 +539,18 @@ function cmd.fleet.draw(W, _, m, rest, o)
   local own = m.names and K.splittop(str(m.names)) or {}
   local function at(x, t) return LR.fromsys(F, { x, t }) end
   local ends = at(0, 0)
-  line(W, o, join("rel isotemporal", st), at(z.K[1][1] - 0.35 * z.T, z.T), at(z.K[z.n][1] + 0.35 * z.T, z.T))
+  o:stage(3); line(W, o, join("rel isotemporal", st), at(z.K[1][1] - 0.35 * z.T, z.T), at(z.K[z.n][1] + 0.35 * z.T, z.T))
+  o:stage(1)
   for i, k in ipairs(z.K) do
     local q = T.trace(W, o, "rel fleet", { at(k[1], -W.big), at(k[1], z.T), at(k[1] + z.b * W.big, z.T + W.big) })
     local name = own[i] or "$R_{" .. i .. "}$"
     if q and name ~= "" then o:node("rel label,above,relblue", { q[#q][1], q[#q][2] + 0.32 / W.unit }, name) end
   end
   for i, k in ipairs(z.K) do
-    if abs(k[1]) > 1e-9 then line(W, o, "rel signal", ends, at(k[1], abs(k[1]))) end
-    dot(W, o, "relblue", at(k[1], z.T))
+    o:stage(2); if abs(k[1]) > 1e-9 then line(W, o, "rel signal", ends, at(k[1], abs(k[1]))) end
+    o:stage(3); dot(W, o, "relblue", at(k[1], z.T))
   end
-  dot(W, o, "relred", ends)
+  o:stage(2); dot(W, o, "relred", ends)
 end
 
 ------------------------------------------------------------------------
@@ -574,12 +589,12 @@ function cmd.muon.draw(W, _, m, rest, o)
       { x + (cut and 0 or y < 0.6 and 0.1 or 0), cut and -0.38 or y + (y < 0.6 and 0.3 or 0) }, name .. km(r))
   end
   if own then
-    range(-0.9, z.free, W.order[2].style, "$v\\tau=$ ")
+    o:stage(3); range(-0.9, z.free, W.order[2].style, "$v\\tau=$ "); o:stage(2)
     o:line("rel velocity", { w + 0.35, 0.1 }, { w + 0.35, 1 })
     o:node("rel clock label,right", { w + 0.35, 0.55 }, "$\\vec v$")
   else
-    range(-1.05, z.free, "black!60", "$v\\tau=$ ")
-    range(1.05, z.range, W.order[2].style, "$\\gamma v\\tau=$ ")
+    o:stage(3); range(-1.05, z.free, "black!60", "$v\\tau=$ ")
+    o:stage(4); range(1.05, z.range, W.order[2].style, "$\\gamma v\\tau=$ "); o:stage(2)
     o:line("rel velocity,relred", { 0, H - 0.15 }, { 0, H - 1.05 })
     o:node("rel clock label,relred,right", { 0, H - 0.6 }, "$\\vec v$")
   end
@@ -588,7 +603,7 @@ function cmd.muon.draw(W, _, m, rest, o)
   if bool(m.values, true) then
     a = a .. "\\\\" .. b .. number(own and z.own or z.t) .. "\\,\\textmu s" ..
       "\\\\" .. (de and "Es kommen an: " or "Arriving: ") .. number(100 * z.part) .. "\\,\\%" end
-  P.caption(o, m, W, 0, -0.95, a, a)
+  o:stage(5); P.caption(o, m, W, 0, -0.95, a, a)
 end
 
 ------------------------------------------------------------------------

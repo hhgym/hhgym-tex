@@ -49,7 +49,7 @@ end
 function cmd.scale.draw(W, e, m, rest, o)
   local F, v = second(W, "relScale")
   if not F then return end
-  local step = stepof(m, 4)
+  o.total = 4; local step = stepof(m, 4)
   local s = sqrt(1 - v * v)
   local g = 1 / s
   local st, side = F.style, v < 0 and "left" or "right"
@@ -117,7 +117,7 @@ end
 function cmd.sync.draw(W, e, m, rest, o)
   local F, v = second(W, "relSync")
   if not F then return end
-  local step, d, B = stepof(m, 4), num(m.distance, 3), W.box
+  o.total = 4; local step, d, B = stepof(m, 4), num(m.distance, 3), W.box
   local names = K.splittop(str(m.names, "$A'$,$B'$"))
   local show = K.bool(m.labels, true)
   local de = W.lang == "de"
@@ -200,7 +200,7 @@ function cmd.wrongaxis.draw(W, e, m, rest, o)
     for _, q in ipairs(T.runs(B, { { p[1] + lo * d[1], p[2] + lo * d[2] }, { p[1] + hi * d[1], p[2] + hi * d[2] } })) do
       o:poly(join("rel ruler end", style), q) end
   end
-  ends({ L, 0 }, { 0, 1 }, r1); ends(Q, td, r2)
+  o:stage(2); ends({ L, 0 }, { 0, 1 }, r1); ends(Q, td, r2)
   o:line(join("rel ruler", r1), { 0, 0 }, { L, 0 })
   if idea == "same" then
     o:line(join("rel ruler", r2), { 0, 1.6 * off }, { L, 1.6 * off })
@@ -208,7 +208,7 @@ function cmd.wrongaxis.draw(W, e, m, rest, o)
     o:line(join("rel ruler", r2), { 0, 0 }, Q)
     local s = v < 0 and -1 or 1
     -- S misst das Lineal von S' auf der x-Achse, S' das von S auf der x'-Achse: beide zu lang
-    o:line(join("rel ruler measure", r2), { 0, s * off }, { L * n, s * off })
+    o:stage(3); o:line(join("rel ruler measure", r2), { 0, s * off }, { L * n, s * off })
     local a, b = -s * off * v / n, -s * off / n
     o:line(join("rel ruler measure", r1), { a, b }, { L + a, -v * L + b })
   end
@@ -240,14 +240,14 @@ function cmd.systems.draw(W, e, m, rest, o)
     end
     o:node(join("rel axis label", F.style), { x + 0.2 * a, 0.75 * a }, name or "")
   end
-  system(0, A, names[1], ""); system(d, B, names[2], "'")
+  system(0, A, names[1], ""); o:stage(2); system(d, B, names[2], "'")
   local P = { d + p[1], p[2] }
-  o:line("rel system shift", { 0, -0.09 }, { d, -0.09 })
+  o:stage(2); o:line("rel system shift", { 0, -0.09 }, { d, -0.09 })
   o:node("rel label,relred,below", { d / 2, 0 }, str(m["shift label"], "$v\\cdot t$"))
-  o:node("rel event", P, ""); o:coordinate("P", P)
+  o:stage(3); o:node("rel event", P, ""); o:coordinate("P", P)
   o:node("rel label,right", P, str(m["point label"], "$P$"))
   if K.bool(m.dimensions, false) then
-    local y1, y2 = -0.75 * a, -1.1 * a
+    o:stage(4); local y1, y2 = -0.75 * a, -1.1 * a
     o:line("rel construction", P, { P[1], y2 })
     o:line("rel construction", { d, 0 }, { d, y1 })
     o:line("rel construction", { 0, 0 }, { 0, y2 })

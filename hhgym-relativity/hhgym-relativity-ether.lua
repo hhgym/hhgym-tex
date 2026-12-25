@@ -73,7 +73,7 @@ end
 new("michelson", shiftopts .. "step;rotate;arms;mirror;shift;labels;lengths;arrow;result;text;names")
 function cmd.michelson.draw(W, _, m, rest, o)
   local de = W.lang == "de"
-  local step, phi = num(m.step, 6), num(m.rotate, 0)
+  o.total = 6; local step, phi = num(m.step, 6), num(m.rotate, 0)
   local s, c = math.sin(math.rad(phi)), math.cos(math.rad(phi))
   local function Q(x, y) return { c * x - s * y, s * x + c * y } end
   local arm = T.I.list(m.arms or "3,3")
@@ -158,7 +158,7 @@ function cmd.fringes.draw(W, _, m, rest, o)
   end
   if bool(m.single, false) then strip(0, k, ""); return end
   local gap = 0.55
-  strip(h + gap, 0, t[1]); strip(0, k, t[2])
+  strip(h + gap, 0, t[1]); o:stage(2); strip(0, k, t[2])
   local x = k * s
   o:line("rel fringe mark", { 0, h + gap }, { 0, h + 0.05 })
   if abs(x) > 1e-6 and abs(x) <= w / 2 then
@@ -191,7 +191,7 @@ function cmd.etherwind.draw(W, _, m, rest, o)
     x0 = 2 * v * S + 2.4
   end
   if kind ~= "across" then
-    local function row(y, x1, x2, t)           -- Licht von x1 nach x2, dazu der Wind nach links
+    o:stage(2); local function row(y, x1, x2, t)           -- Licht von x1 nach x2, dazu der Wind nach links
       o:line(L, { x1, y }, { x2, y }); o:line(G, { x2, y - 0.13 }, { x2 - v * S, y - 0.13 })
       o:line(B, { x1, y - 0.6 }, { x2 - v * S, y - 0.6 })
       label("relred", "above", (x1 + x2 - (x2 > x1 and v * S or 0)) / 2, y, tc)
@@ -227,14 +227,14 @@ function cmd.etherpaths.draw(W, _, m, rest, o)
   end
   o:line("rel ray,rel ray 1", { 0, 0 }, { v * T1 / 2, l }); o:line("rel ray,rel ray 1", { v * T1 / 2, l }, { v * T1, 0 })
   -- Arm 2 laengs: Start, Spiegelung, Rueckkehr untereinander
-  local rows = { { 0, -1.2 }, { ta, -2 }, { T2, -2.8 } }
+  o:stage(2); local rows = { { 0, -1.2 }, { ta, -2 }, { T2, -2.8 } }
   for i, r in ipairs(rows) do
     local x, y = v * r[1], r[2]
     o:line("rel arm", { x, y }, { x + l2, y })
     splitter(x, y); o:line("rel mirror front", { x + l2, y - 0.25 }, { x + l2, y + 0.25 })
   end
   o:line("rel ray,rel ray 2", { 0, -1.2 }, { ta, -2 }); o:line("rel ray,rel ray 2", { ta, -2 }, { v * T2, -2.8 })
-  o:line("rel readoff", { v * T1, -0.3 }, { v * T1, -3.3 })
+  o:stage(3); o:line("rel readoff", { v * T1, -0.3 }, { v * T1, -3.3 })
   if abs(T1 - T2) > 0.02 then o:line("rel readoff", { v * T2, -3.05 }, { v * T2, -3.3 }) end
   local right = max(v * T2 + l2, ta) + 0.35
   if bool(m.values, true) then
@@ -242,11 +242,11 @@ function cmd.etherpaths.draw(W, _, m, rest, o)
     o:node("rel clock label,relray1,right", { v * T1 + 0.45, l / 2 }, val("t_1", T1))
     o:node("rel clock label,relray2,right", { right, -2 }, val("t_2", T2))
   end
-  o:line("rel velocity,relgreen", { right, -0.75 }, { right + 0.9, -0.75 })
+  o:stage(1); o:line("rel velocity,relgreen", { right, -0.75 }, { right + 0.9, -0.75 })
   o:node("rel clock label,relgreen,above", { right + 0.45, -0.75 }, "$\\vec v$")
   local a = con and (de and "Beide kommen gleichzeitig zurück." or "Both beams return simultaneously.")
     or (de and "Der untere Strahl kommt später zurück." or "The lower beam returns later.")
-  caption(o, m, W, right / 2, -3.4, a, a)
+  o:stage(3); caption(o, m, W, right / 2, -3.4, a, a)
 end
 
 ------------------------------------------------------------------------
@@ -266,8 +266,8 @@ function cmd.shiftcurve.draw(W, _, m, rest, o)
   local top = max(1e-6, shiftat(q, 90))
   local bound = num(m.bound, 0.02)
   local X, Y = function(a) return a / 360 * w end, function(k) return k / top * h end
-  if bound > 0 then o:rect("rel bound", 0, Y(-bound), w, Y(bound)) end
-  axis(o, { 0, 0 }, { w + 0.6, 0 }, de and "Drehwinkel" or "angle of rotation", "right")
+  o:stage(3); if bound > 0 then o:rect("rel bound", 0, Y(-bound), w, Y(bound)) end
+  o:stage(1); axis(o, { 0, 0 }, { w + 0.6, 0 }, de and "Drehwinkel" or "angle of rotation", "right")
   axis(o, { 0, 0 }, { 0, h + 0.7 }, de and "Verschiebung in Streifen" or "shift in fringes", "above")
   for i = 1, 4 do
     o:line("rel tick", { X(90 * i), 0.07 }, { X(90 * i), -0.07 })
@@ -276,12 +276,12 @@ function cmd.shiftcurve.draw(W, _, m, rest, o)
   local s = step(top, 4)
   for i = 1, floor(top / s + 1e-3) do
     o:line("rel tick", { -0.07, Y(i * s) }, { 0.07, Y(i * s) }); o:node("rel tick label,left", { 0, Y(i * s) }, number(i * s)) end
-  o:run("rel expected", D.graph(function(x) return Y(shiftat(q, x / w * 360)) end, 0, w, w / 24))
-  o:line("rel observed", { 0, 0 }, { w, 0 })
+  o:stage(2); o:run("rel expected", D.graph(function(x) return Y(shiftat(q, x / w * 360)) end, 0, w, w / 24))
+  o:stage(3); o:line("rel observed", { 0, 0 }, { w, 0 })
   if bool(m.labels, true) then
     local t = names(m, de and "erwartet nach der Äthertheorie,gemessen" or "expected from the ether theory,observed")
-    o:node("rel clock label,relred,above", { X(180) , h * 1.02 }, t[1])
-    o:node("rel clock label,relblue,above", { X(270), Y(max(0, bound)) + 0.02 }, t[2])
+    o:stage(2); o:node("rel clock label,relred,above", { X(180) , h * 1.02 }, t[1])
+    o:stage(3); o:node("rel clock label,relblue,above", { X(270), Y(max(0, bound)) + 0.02 }, t[2])
   end
 end
 
@@ -300,7 +300,7 @@ function cmd.shiftseries.draw(W, _, m, rest, o)
   o:emit(string.format("\\clip (%s,%s) rectangle (%s,%s);", f(x1 * u), f(y1 * u), f(x2 * u), f(y2 * u)))
   local bb = { o.bb[1], o.bb[2], o.bb[3], o.bb[4] }
   for n = 1, N do
-    local function p(x) local s = 0 for i = n, 1, -1 do s = (s + a[i]) * x end return s end
+    o:stage(n + 1); local function p(x) local s = 0 for i = n, 1, -1 do s = (s + a[i]) * x end return s end
     local e = x2                               -- nur bis knapp ueber den Rand zeichnen
     while p(e) > y2 * 1.3 do e = e - 0.02 end
     local z = x1
@@ -344,11 +344,11 @@ function cmd.aberration.draw(W, _, m, rest, o)
     x0 = s > 0 and 4 or 4.8
   end
   if kind ~= "rest" then
-    local H, t = 2 * math.cos(al), math.tan(al)
+    o:stage(2); local H, t = 2 * math.cos(al), math.tan(al)
     local function X(x) return x0 + s * x end
     telescope(X(-H * t), s * al, "rel telescope ghost"); telescope(X(0), s * al)
     o:line("rel starlight", { X(0), top - 0.15 }, { X(0), 0 }); star({ X(0), top })
-    local r = min(4.6, 3.6 / math.sin(al))
+    o:stage(3); local r = min(4.6, 3.6 / math.sin(al))
     local e = { X(r * math.sin(al)), r * math.cos(al) }
     o:line("rel starlight,rel apparent", { X((r - 0.15) * math.sin(al)), (r - 0.15) * math.cos(al) }, { X(0), 0 }); star(e)
     o:node("rel clock label,relred," .. (s > 0 and "right" or "left"), { e[1] + s * 0.1, e[2] }, de and "scheinbarer Ort" or "apparent position")
@@ -356,14 +356,14 @@ function cmd.aberration.draw(W, _, m, rest, o)
     o:param("rel arc", function(z) return X(R * math.sin(z)), R * math.cos(z) end,
       function(z) return s * R * math.cos(z), -R * math.sin(z) end, 0, al, 3)
     o:node("rel clock label", { X((R - 0.3) * math.sin(al / 2)), (R - 0.3) * math.cos(al / 2) }, "$\\alpha$")
-    o:line("rel measure", { X(-H * t), -0.25 }, { X(0), -0.25 }); o:node("rel clock label,below", { X(-H * t / 2), -0.25 }, "$v\\,\\Delta t$")
+    o:stage(2); o:line("rel measure", { X(-H * t), -0.25 }, { X(0), -0.25 }); o:node("rel clock label,below", { X(-H * t / 2), -0.25 }, "$v\\,\\Delta t$")
     local y = X(-H * t - 0.4)
     o:line("rel measure", { y, 0 }, { y, H }); o:node("rel clock label," .. (s > 0 and "left" or "right"), { y, H / 2 }, "$c\\,\\Delta t$")
     local q = { X(math.sin(al) + 0.35), math.cos(al) }
     o:line("rel velocity,relgreen", q, { q[1] + s * 0.9, q[2] }); o:node("rel clock label,relgreen,below", { q[1] + s * 0.45, q[2] }, "$\\vec v$")
     caption(o, m, W, X(0), -0.9, "Fernrohr bewegt sich\\\\mit $\\vec v$ im Äther", "telescope moves\\\\with $\\vec v$ in the ether")
     if bool(m.values, false) then
-      local u = num(m.wind, 30)
+      o:stage(4); local u = num(m.wind, 30)
       o:node("rel text,align=left," .. (s > 0 and "right" or "left"), { X(2.4), 1.2 }, "$\\displaystyle\\tan\\alpha=\\frac{v\\,\\Delta t}{c\\,\\Delta t}=\\frac vc=\\frac{\\relnum{" ..
         K.fmt(u, 4) .. "}}{300\\,000}$\\\\[1.5ex]$\\alpha=\\relnum{" .. K.fmt(T.calcs.aberration{ wind = u }, 4) .. "}''$")
     end
@@ -399,15 +399,15 @@ function cmd.fizeau.draw(W, _, m, rest, o)
   mirror(-a, b, 1, "rel mirror front", -1); mirror(a, -b, 1, "rel mirror front", 1); mirror(a, b, -1, "rel mirror front", 1)
   mirror(-a, -b, 1, "rel splitter")
   local function route(style, p) for i = 1, #p - 1 do o:line("rel ray," .. style, p[i], p[i + 1]) end end
-  route("rel ray 1", { { -4, -b - e }, { a + e, -b - e }, { a + e, b + e }, { -a - e, b + e }, { -a - e, -2.2 } })
+  o:stage(2); route("rel ray 1", { { -4, -b - e }, { a + e, -b - e }, { a + e, b + e }, { -a - e, b + e }, { -a - e, -2.2 } })
   route("rel ray 2", { { -a + e, -b + e }, { -a + e, b - e }, { a - e, b - e }, { a - e, -b + e }, { -a + e, -b + e }, { -a + e, -2.2 } })
-  if n[1] ~= "" then o:node("rel device,rel clock label,left", { -4, -b }, n[1]) end
+  o:stage(1); if n[1] ~= "" then o:node("rel device,rel clock label,left", { -4, -b }, n[1]) end
   if n[2] ~= "" then o:node("rel device,rel clock label,below", { -a, -2.2 }, n[2]) end
   if flow ~= 0 then
     for _, s in ipairs{ -1, 1 } do o:line("rel flow", { s * 2.15, -s * flow * 0.7 }, { s * 2.15, s * flow * 0.7 }) end
     o:node("rel clock label,relblue,left", { 1.95, 0 }, "$\\vec v$")
   end
-  local kind = str(m.values, "formula")
+  o:stage(3); local kind = str(m.values, "formula")
   local function speed(s)
     s = s * flow
     if kind == "number" then
@@ -420,7 +420,7 @@ function cmd.fizeau.draw(W, _, m, rest, o)
   if bool(m.result, false) then
     local k = number(abs(flow) * z.shift)
     t = de and "Verschiebung: " .. k .. " Streifen" or "Shift: " .. k .. " fringes" end
-  caption(o, m, W, 0, -2.4, t, t)
+  o:stage(4); caption(o, m, W, 0, -2.4, t, t)
 end
 
 ------------------------------------------------------------------------

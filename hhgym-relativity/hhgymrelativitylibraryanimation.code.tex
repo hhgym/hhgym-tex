@@ -2,6 +2,8 @@
 %%   \relFrames[<Optionen>]{<Inhalt>}    Bilder nebeneinander (auch zum Drucken)
 %%   \relAnimate[<Optionen>]{<Inhalt>}   Animation im PDF (Paket animate)
 %%   \relNow[<Optionen>]{<Zeit>}         Linie der Gleichzeitigkeit mit Punkten
+%%   \relSteps[<Optionen>]{<Inhalt>}     Schritte einer Abbildung oder Szene (\relNext) nebeneinander
+%%   \relSlides[start=1]{<Inhalt>}       ein Schritt je Folie (Klasse beamer)
 %% <Inhalt> steht in einer Umgebung spacetimescene (options=...); fertige Abbildungen
 %% brauchen environment=tikzpicture. Darin laeuft \relTime von from bis to, \relFrame ist
 %% die Nummer des Bildes. Der gemeinsame Teil steht in hhgym-base/hhgym-base-film.code.tex.
@@ -17,4 +19,33 @@
 \hhgym@newfilm{rel}{hhgym-relativity}{spacetimescene}%
   {$t=\pgfmathprintnumber[fixed, precision=2]{\relTime}$}{clip=false}{}
 \rl@new{relNow}{now}{1}
+% Schritte: \relSteps zeigt alle nebeneinander, \relSlides je Folie einen (Klasse beamer)
+\def\rl@shot#1{\edef\rl@step{\relFrame}#1}
+\def\rl@countsteps#1{% -> \rl@steps
+  \begingroup
+    \global\rl@total\@ne
+    \let\rl@step\@empty
+    \setbox\z@\hbox{#1}%
+    \edef\rl@tmp{\endgroup\def\noexpand\rl@steps{\the\rl@total}}\rl@tmp}
+\newcommand\relSteps[2][]{%
+  \begingroup
+    \rl@countsteps{#2}%
+    \edef\rl@tmp{\noexpand\relFrames[environment=none, frames=\rl@steps, from=1, to=\rl@steps, columns=3,
+      \unexpanded{#1}]{\noexpand\rl@shot{\unexpanded{#2}}}}\rl@tmp
+  \endgroup}
+\pgfkeys{/rel/slides/start/.store in=\rl@start}
+\newcommand\relSlides[2][]{%
+  \begingroup
+    \def\rl@start{1}\pgfqkeys{/rel/slides}{#1}%
+    \rl@countsteps{#2}%
+    \@ifundefined{only}{%
+      \PackageWarning{hhgym-relativity}{\string\relSlides\space braucht die Klasse beamer}#2}{%
+      \def\rl@tmp{}\count@\@ne
+      \loop
+        \edef\rl@tmp{\unexpanded\expandafter{\rl@tmp}%
+          \noexpand\only<\the\numexpr\rl@start+\count@-1\relax\ifnum\count@=\rl@steps\space-\fi>{%
+            \def\noexpand\relFrame{\the\count@}\noexpand\rl@shot{\unexpanded{#2}}}}%
+      \ifnum\count@<\rl@steps\relax\advance\count@\@ne\repeat
+      \rl@tmp}%
+  \endgroup}
 \endinput
