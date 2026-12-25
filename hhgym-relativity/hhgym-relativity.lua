@@ -75,7 +75,7 @@ end
 
 local function newscene(sc, flags)
   local m = K.parse(sc).map
-  local W = { m = m, flags = flags or {}, frames = {}, order = {}, pts = {}, lines = {}, rods = {} }
+  local W = { m = m, flags = flags or {}, frames = {}, order = {}, pts = {}, lines = {}, rods = {}, signals = {} }
   W.lang = W.flags.lang or "de"
   W.c = num(m.c, 1)
   local law = str(m.transformation, "lorentz")
@@ -115,6 +115,10 @@ local function newscene(sc, flags)
       W.loedel = { A, B }
     else warn("Loedel-Diagramm braucht zwei Systeme") end
     W.rest = W.rest or W.ref
+  end
+  if not W.rest and K.eval(str(m.rest)) then -- Zahl: unsichtbares System mit dieser Geschwindigkeit
+    W.rest = R.compose(W.ref, speed(m.rest, 0), 0, 0)
+    W.rest.name, W.rest.hidden = "", true
   end
   if not W.rest then warn("System '" .. str(m.rest) .. "' unbekannt"); W.rest = W.ref end
   local x1, x2 = I.range(m.x or "-1:5")
@@ -405,7 +409,11 @@ function cmd.axes.draw(W, e, m, rest, o)
   local tick = 0.07 / W.unit                 -- halbe Strichlaenge 0,7 mm
   local labelled = {}
   for _, F in ipairs(framelist(W, sc["tick labels"], "all")) do labelled[F] = true end
-  local list = framelist(W, sc.axes, "all")
+  local list, later = framelist(W, sc.axes, "all"), {}
+  if not W.flags.solutions then              -- Achsen, die erst die Loesung zeigt
+    for _, F in ipairs(framelist(W, sc["solution axes"], "none")) do later[F] = true end
+    for i = #list, 1, -1 do if later[list[i]] then table.remove(list, i) end end
+  end
   table.sort(list, function(a, b) if (a == W.rest) ~= (b == W.rest) then return a ~= W.rest end return a.i < b.i end)
   for _, F in ipairs(list) do
     local isrest = F == W.rest
@@ -619,6 +627,7 @@ function cmd.signal.build(W, m, a)
     r.b = event(W, a[2], F)
   end
   if r.b and n ~= "" and not r.free then W.pts[n] = r.b end
+  if r.b then W.signals[#W.signals + 1] = past and { r.b, E } or { E, r.b } end
   return r
 end
 function cmd.signal.draw(W, e, m, rest, o)
@@ -917,7 +926,7 @@ end
 function T.figure(name, opts, libs)
   loadlibs(libs)
   local c = cmd[name]
-  local m, rest = D.split(opts, c.opts)
+  local m, rest = split(opts, c.opts)
   return (join(c.scene(m, K.parse(rest).map), rest):gsub("\n", " "))
 end
 

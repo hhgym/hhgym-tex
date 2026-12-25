@@ -1,0 +1,64 @@
+%% hhgymrelativitylibraryworksheet.code.tex -- Bibliothek worksheet von hhgym-relativity:
+%% leere und ausgefuellte Diagramme zum Ausdrucken
+%%   \relPaper[<Optionen>]                  Diagrammpapier mit den Achsen der Szene
+%%   \relRuler[<Optionen>]                  Massstab von S' zum Ausschneiden
+%%   \relBoth[<Optionen>]{<Inhalt>}         leer und ausgefuellt nebeneinander
+%%   \relTable[<Optionen>]{<Ereignisse>}    Koordinaten mit Luecken
+%%   \relBlank[<Optionen>]{<Name>}{<Groesse>}  Luecke mit Wert
+%% Rechnung: hhgym-relativity-worksheet.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\edef\rl@libs{\ifx\rl@libs\@empty\else\rl@libs,\fi worksheet}
+\colorlet{relsolutioncolor}{relred}
+\tikzset{
+  rel paper 1/.style={draw=orange!75!black, opacity=0.3, line width=0.1pt},
+  rel paper 2/.style={draw=orange!75!black, opacity=0.45, line width=0.25pt},
+  rel paper 3/.style={draw=orange!75!black, opacity=0.65, line width=0.5pt},
+  rel paper square/.style={draw=black, opacity=0.3, line width=0.25pt},
+  rel paper light/.style={draw=orange!90!black, opacity=0.7, line width=0.3pt, densely dashed},
+  rel ruler/.style={relblue, draw, line width=0.5pt, fill=white},
+  rel ruler tick/.style={draw=relblue, line width=0.5pt},
+}
+\rl@newfigure{relPaper}{paper}
+\rl@newfigure{relRuler}{ruler}
+% Luecke: zeigt den Inhalt nur mit \hhgymset{solutions=true}
+\def\rl@bwidth{3em}
+\newcommand\relblank[1]{\hhgymIfSolutions{\textcolor{relsolutioncolor}{#1}}%
+  {\underline{\hbox to \rl@bwidth{\vphantom{0}\hfil}}}}
+\pgfkeys{/rel/blank/.is family, /rel/blank/.cd,
+  width/.store in=\rl@bwidth, unit/.store in=\rl@bunit,
+  separator/.code={\def\rl@bothsep{#1}}, titles/.code={\def\rl@titles{#1}}}
+\newcommand\relBlank[3][]{%
+  \begingroup
+    \let\rl@bunit\@empty\pgfqkeys{/rel/blank}{#1}%
+    \relblank{$\relValue{#2}{#3}$}\ifx\rl@bunit\@empty\else\,\rl@bunit\fi
+  \endgroup}
+\def\reltablehead#1#2{%
+  \begin{tabular}{l*{#1}{c}}\hline &#2\\\hline}
+\newcommand\relTable[2][]{%
+  \begingroup
+    \hhgym@setlang
+    \protected@edef\rl@all{call('\rl@libs','table',{\unexpanded\expandafter{\rl@defs}},%
+      [==[\rl@lastscene]==],[==[#2]==],[==[\ifcsname rl@opt@relTable\endcsname\csname rl@opt@relTable\endcsname,\fi#1]==],'\hhgym@lg')}%
+    \edef\rl@all{\detokenize\expandafter{\rl@all}}%
+    \hhgym@luacall{hhgym-relativity}{\rl@all}%
+    \renewcommand\arraystretch{1.3}%
+    \hhgym@result\hline\end{tabular}%
+  \endgroup}
+% Derselbe Inhalt ohne und mit Loesung
+\def\rl@bothsep{\qquad}
+\newcommand\relBoth[2][]{%
+  \begingroup
+    \let\rl@titles\@empty\pgfqkeys{/rel/blank}{#1}%
+    \ifx\rl@titles\@empty\else
+      \expandafter\rl@splittitles\rl@titles\@nil\fi
+    \leavevmode
+    \rl@bothpart{false}{\rl@titlea}{#2}\rl@bothsep\rl@bothpart{true}{\rl@titleb}{#2}%
+  \endgroup}
+\def\rl@titlea{}\def\rl@titleb{}
+\def\rl@splittitles#1,#2\@nil{\def\rl@titlea{#1}\def\rl@titleb{#2}}
+\def\rl@bothpart#1#2#3{%
+  \begingroup\hhgymset{solutions=#1}%
+    \ifx\rl@titles\@empty#3\else
+      \begin{tabular}[b]{@{}c@{}}#2\\[\smallskipamount]#3\end{tabular}\fi
+  \endgroup}
+\endinput

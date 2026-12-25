@@ -1,0 +1,123 @@
+% hhgym-relativity, Bibliothek / library worksheet
+\hhgymLibrarySection{worksheet}{\de{Diagramme zum Ausdrucken}\en{Diagrams for printing}}\label{sec:worksheet}
+\subsection{\de{Leer oder ausgefüllt}\en{Blank or completed}}
+\de{Jeder Befehl des Pakets kennt den Schalter \texttt{solution}, auch ohne diese Bibliothek. Was ihn
+trägt, erscheint nur nach \cs{hhgymset}\{\texttt{solutions=true}\}; sonst bleibt der Platz frei. Bei
+einer fertigen Abbildung bleiben dann die Achsen stehen. In einer Szene blendet
+\texttt{solution axes=S'} auch die Achsen von $S'$ aus. Die leere und die ausgefüllte Fassung
+entstehen so aus demselben Quelltext.}
+\en{Every command of the package knows the switch \texttt{solution}, even without this library.
+Whatever carries it appears only after \cs{hhgymset}\{\texttt{solutions=true}\}; otherwise the space
+stays empty. For a ready-made figure the axes then remain. In a scene, \texttt{solution axes=S'} also
+hides the axes of $S'$. The blank and the completed version thus come from the same source.}
+
+\hhgymMacroSection{relBoth}
+\begin{NewMacroBox}{relBoth}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Setzt den Inhalt zweimal nebeneinander, ohne und mit Lösung.}
+\en{Typesets the content twice side by side, without and with the solution.}
+\begin{hhgymTable}
+\OptHead
+\TOline{titles}{---}{\de{zwei Überschriften, durch ein Komma getrennt}\en{two headings, separated by a comma}}
+\TOline{separator}{\textbackslash qquad}{\de{Abstand dazwischen}\en{space in between}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relBoth{\relEcho[solution, height=5]}
+\end{tkzexample}
+\begin{tkzexample}[]
+\relBoth{%
+  \begin{spacetimescene}[v=0.6, x=-1:4, t=-1:5, grid,
+      solution axes=S']
+    \relEvent{A}{(2,3)}
+    \relReadoff[solution, frame=S']{A}
+  \end{spacetimescene}}
+\end{tkzexample}
+
+\subsection{\cs{relPaper}: \de{Diagrammpapier}\en{diagram paper}}
+\begin{NewMacroBox}{relPaper}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein leeres Diagramm mit feinem Raster. Alle Optionen von \texttt{spacetimescene} gelten; mit
+\texttt{frames=S} fehlt das zweite System. Bei \texttt{unit=1} ist das Raster genau 5\,mm oder
+1\,mm weit, sonst passt es zu den Achsenzahlen.}
+\en{A blank diagram with a fine grid. All options of \texttt{spacetimescene} apply; with
+\texttt{frames=S} there is no second frame. For \texttt{unit=1} the grid is exactly 5\,mm or 1\,mm
+wide, otherwise it fits the numbers on the axes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{square}{\de{\texttt{square}, \texttt{millimeter} oder \texttt{none}}\en{\texttt{square}, \texttt{millimeter} or \texttt{none}}}
+\TOline{light}{---}{\de{Hilfslinien unter $45^\circ$ in diesem Abstand}\en{guide lines at $45^\circ$ with this spacing}}
+\TOline{v, x, t, unit}{0.6, -1:9, -1:11, 1}{\de{wie in \texttt{spacetimescene}}\en{as in \texttt{spacetimescene}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relPaper[x=-1:5, t=-1:5]\quad
+\relPaper[kind=millimeter, light, v=0.4, x=-1:5, t=-1:5]
+\end{tkzexample}
+
+\subsection{\cs{relRuler}: \de{Maßstab für die Achsen von $S'$}\en{ruler for the axes of $S'$}}
+\begin{NewMacroBox}{relRuler}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein Streifen zum Ausschneiden. Angelegt an die $x'$- oder $t'$-Achse, zeigt er die Werte in $S'$.
+Er passt zu Diagrammen mit derselben \texttt{unit}. Beim Drucken darf die Seite nicht skaliert werden.}
+\en{A strip to cut out. Placed along the $x'$ or $t'$ axis it shows the values in $S'$. It fits
+diagrams with the same \texttt{unit}. The page must not be scaled when printing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v}{0.6}{\de{Geschwindigkeit von $S'$}\en{speed of $S'$}}
+\TOline{length}{5}{\de{Zahl der Einheiten}\en{number of units}}
+\TOline{divisions}{10}{\de{Teile je Einheit}\en{parts per unit}}
+\TOline{text}{---}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\TOline{unit}{1}{\de{Einheit der rechtwinkligen Achsen in cm}\en{unit of the perpendicular axes in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relRuler
+\end{tkzexample}
+
+\subsection{\cs{relTable}, \cs{relBlank}: \de{Tabellen und Lücken}\en{tables and gaps}}
+\begin{NewMacroBox}{relTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ereignisse}\en{events}}}
+\de{Koordinaten von Ereignissen der letzten Szene in allen Systemen. Fehlende Werte erscheinen mit
+\texttt{solutions=true} in Rot.}
+\en{Coordinates of events of the last scene in all frames. Missing values appear in red with
+\texttt{solutions=true}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{given}{\de{erstes System}\en{first frame}}{\de{Systeme, deren Werte dastehen, \texttt{none} oder \texttt{random}: je Zeile zwei zufällige Werte; sie genügen}\en{frames whose values are given, \texttt{none} or \texttt{random}: two random values in each row; they are sufficient}}
+\TOline{seed}{1}{\de{Startzahl für \texttt{random}}\en{seed for \texttt{random}}}
+\TOline{frames}{all}{\de{Systeme in der Tabelle}\en{frames in the table}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{NewMacroBox}{relBlank}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Größe}\en{quantity}}}
+\de{Eine Lücke im Text, die mit \texttt{solutions=true} den Wert von \cs{relValue} zeigt.}
+\en{A gap in the text which shows the value of \cs{relValue} with \texttt{solutions=true}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{3em}{\de{Breite der Lücke}\en{width of the gap}}
+\TOline{unit}{---}{\de{Einheit dahinter}\en{unit after it}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{spacetimescene}[v=0.6, x=-1:4, t=-1:5, grid, unit=0.8]
+  \relEvent{A}{(2,3)} \relEvent{B}{(1,4)}
+\end{spacetimescene}\quad
+\begin{tabular}[b]{l}
+\relTable{A,B}\\[6ex]
+$x'_A=$ \relBlank{A}{x in S'}\\[2ex]
+\hhgymset{solutions=true}\relTable[given=random]{A,B}\\[6ex]
+\hhgymset{solutions=true}$x'_A=$ \relBlank{A}{x in S'}
+\end{tabular}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{rel paper square}{draw=black, opacity=0.3, \dots}{\de{Karopapier}\en{squared paper}}
+\hhgymStyle{line}{rel paper 1}{draw=orange!75!black, opacity=0.3, \dots}{\de{Millimeterpapier, feinste Linien; gröbere: \texttt{2}, \texttt{3}}\en{millimetre paper, finest lines; coarser: \texttt{2}, \texttt{3}}}
+\hhgymStyle{line}{rel paper light}{draw=orange!90!black, densely dashed, \dots}{\de{Lichtstrahlen}\en{light rays}}
+\hhgymStyle{line}{rel ruler tick}{draw=relblue, line width=0.5pt}{\de{Striche des Maßstabs; der Streifen: \texttt{rel ruler}}\en{marks of the ruler; the strip: \texttt{rel ruler}}}
+\end{hhgymStyles}
+\de{Die Farbe der Lösungen in Text und Tabelle ist \texttt{relsolutioncolor}.}
+\en{The colour of the solutions in text and tables is \texttt{relsolutioncolor}.}
+\begin{tkzexample}[]
+\colorlet{relsolutioncolor}{relgreen}\hhgymset{solutions=true}
+\relBlank{A}{t in S'}\qquad
+\tikzset{rel paper square/.style={draw=relgreen!40}}%
+\relPaper[x=0:4, t=0:2]
+\end{tkzexample}

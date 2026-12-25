@@ -1,0 +1,100 @@
+% hhgym-relativity, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Bildfolgen}\en{Picture sequences}}\label{sec:animation}
+\hhgymMacroSection{relFrames}
+\begin{NewMacroBox}{relFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet denselben Inhalt mehrmals nebeneinander, auch zum Drucken. Darin läuft \cs{relTime} von
+\texttt{from} bis \texttt{to}, und \cs{relFrame} ist die Nummer des Bildes. Der Inhalt steht in einer
+Umgebung \texttt{spacetimescene}. Für fertige Abbildungen wählt man
+\texttt{environment=tikzpicture}.}
+\en{Draws the same content several times side by side, also for printing. In it, \cs{relTime} runs from
+\texttt{from} to \texttt{to}, and \cs{relFrame} is the number of the picture. The content is placed in
+an environment \texttt{spacetimescene}. For ready-made figures choose
+\texttt{environment=tikzpicture}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{relTime}}\en{range of \cs{relTime}}}
+\TOline{options}{---}{\de{Optionen der Umgebung, auch mit \cs{relTime}}\en{options of the environment, also with \cs{relTime}}}
+\TOline{environment}{spacetimescene}{\de{oder \texttt{tikzpicture}}\en{or \texttt{tikzpicture}}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{labels, label}{---}{\de{Zeit oder eigener Text unter jedem Bild}\en{time or your own text below each picture}}
+\TOline{back, cyclic}{false}{\de{hin und zurück; ohne letztes Bild}\en{forth and back; without the last picture}}
+\TOline{frame}{\de{gemessen}\en{measured}}{\de{gleiche Bildgröße für alle, etwa \texttt{\{(0,-1)(6,1)\}}}\en{the same size for all pictures, such as \texttt{\{(0,-1)(6,1)\}}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Für \texttt{rest} ist auch eine Zahl erlaubt: Rechtwinklig erscheint dann ein unsichtbares System
+mit dieser Geschwindigkeit. So geht das Diagramm von $S$ stetig in das von $S'$ über, und die
+Reihenfolge der Ereignisse $A$ und $B$ kehrt sich um:}
+\en{A number is also allowed for \texttt{rest}: then an invisible frame with this speed appears with
+perpendicular axes. The diagram of $S$ thus changes continuously into that of $S'$, and the order of
+the events $A$ and $B$ is reversed:}
+\begin{tkzexample}[]
+\relFrames[to=0.6, frames=3, separator=\ ,
+    options={v=0.6, rest=\relTime, x=-1:4, t=-1:3, unit=0.8,
+      ticks=none}]
+  {\relEvent{A}{(1,1.2)} \relEvent{B}{(2.5,1.6)}}
+\end{tkzexample}
+
+\hhgymMacroSection{relNow}
+\begin{NewMacroBox}{relNow}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeit}\en{time}}}
+\de{Zieht die Linie dessen, was zu dieser Zeit gleichzeitig ist, mit Punkten auf allen Weltlinien und
+Lichtsignalen der Szene. Der Befehl steht am Ende der Szene.}
+\en{Draws the line of what is simultaneous at this time, with dots on all world lines and light signals
+of the scene. The command comes at the end of the scene.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frame}{\de{erstes System}\en{first frame}}{\de{System, dessen Zeit gilt}\en{frame whose time counts}}
+\TOline{cover}{false}{\de{was danach kommt, blass zeichnen}\en{draw pale what comes later}}
+\TOline{line, dots}{true}{\de{Linie, Punkte}\en{line, dots}}
+\TOline{label}{---}{\de{Text am Ende der Linie}\en{text at the end of the line}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relFrames[from=1, to=4, frames=4, labels, separator=\ ,
+    options={v=0.6, x=-1:3.5, t=-1:5.5, unit=0.6, ticks=none}]
+  {\relEvent[frame=S', label={}]{E1}{(0,1)}
+   \relSignal[event label={}]{E1}{S}{E2}
+   \relSignal[event label={}]{E2}{S'}{E3}
+   \relNow[cover]{\relTime}}
+\end{tkzexample}
+
+\hhgymMacroSection{relAnimate}
+\begin{NewMacroBox}{relAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus mit dem Paket \textsf{animate} ein bewegtes Bild. Es läuft in PDF-Betrachtern mit
+JavaScript, etwa im Adobe Reader; andere zeigen das erste Bild. Die Optionen sind dieselben, dazu:}
+\en{Turns it into a moving picture with the package \textsf{animate}. It runs in PDF viewers with
+JavaScript, such as Adobe Reader; others show the first picture. The options are the same, and in
+addition:}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{24}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{fps}{12}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen von \textsf{animate}}\en{options of \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Der Wechsel des Bezugssystems und die Reise der Zwillinge bei wachsender Geschwindigkeit:}
+\en{The change of the frame, and the journey of the twins with increasing speed:}
+\begin{tkzexample}[]
+\relAnimate[to=0.6, frames=13, back,
+    options={v=0.6, rest=\relTime, x=-1:4, t=-1:3, ticks=none}]
+  {\relEvent{A}{(1,1.2)} \relEvent{B}{(2.5,1.6)}}
+\relAnimate[from=0.1, to=0.8, frames=15, back,
+    environment=tikzpicture]
+  {\relTwins[v=\relTime, unit=0.07]}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{rel now}{draw, line width=0.9pt, densely dashed}{\de{Linie der Gleichzeitigkeit}\en{line of simultaneity}}
+\end{hhgymStyles}
+\de{Die Punkte haben den Stil \texttt{rel now dot}, auf Lichtsignalen zusätzlich \texttt{rel light
+dot}. \texttt{rel cover} ist die halb durchsichtige Fläche über der Zukunft.}
+\en{The dots have the style \texttt{rel now dot}, on light signals also \texttt{rel light dot}.
+\texttt{rel cover} is the semi-transparent area over the future.}
+\begin{tkzexample}[]
+\tikzset{rel cover/.style={fill=relblue!20, fill opacity=0.7}}
+\begin{spacetimescene}[v=0.6, x=-1:4, t=-1:4, ticks=none]
+  \relSignal{O}{right}{}
+  \relNow[frame=S', cover]{1.5}
+\end{spacetimescene}
+\end{tkzexample}

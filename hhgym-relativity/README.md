@@ -22,8 +22,8 @@ Schnittpunkte und Zahlen an.
 
 ```latex
 \usepackage{hhgym-relativity}
-\usepackage[construction,clocks,scenes,ether,optics,dynamics,gravity]{hhgym-relativity}   % oder gleich mit Bibliotheken
-\usetikzrelativitylibrary{construction,clocks,scenes,ether,optics,dynamics,gravity}   % oder später in der Präambel
+\usepackage[construction,clocks,scenes,ether,optics,dynamics,gravity,cones,worksheet,animation]{hhgym-relativity}   % oder gleich mit Bibliotheken
+\usetikzrelativitylibrary{construction,clocks,scenes,ether,optics,dynamics,gravity,cones,worksheet,animation}   % oder später in der Präambel
 ```
 
 ```latex
@@ -49,6 +49,9 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | `optics` | Dopplereffekt, Wellenfronten, Spektrallinien, gebündeltes Licht, Sternenhimmel aus dem Raumschiff, Terrell-Drehung, Aussehen schneller Körper |
 | `dynamics` | Lorentzfaktor, Energie und Impuls, Versuch von Bertozzi, Bahn im Magnetfeld, Stöße und Zerfälle, Compton-Effekt, gleichmäßig beschleunigte Rakete, Bells Raumschiffe |
 | `gravity` | Allgemeine Relativität: Lichtkegel am Schwarzen Loch, Kruskal- und Penrose-Diagramm, Trichterfläche, freier Fall, Lichtwege, Bahnen, Uhren im Schwerefeld, GPS |
+| `cones` | Lichtkegel mit zwei Raumrichtungen, Ebenen der Gleichzeitigkeit, Schnitte, kreisender Körper |
+| `worksheet` | Diagramme leer und ausgefüllt zum Ausdrucken, Diagrammpapier, Maßstabsstreifen, Tabellen mit Lücken |
+| `animation` | Bildfolgen und Animationen im PDF, wandernde Linie der Gleichzeitigkeit |
 
 ## Benötigt
 
@@ -56,6 +59,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 |---|---|
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
 | TikZ | zeichnet alles |
+| animate | nur für die Bibliothek `animation` |
 
 ## Herkunft und Lizenz
 
