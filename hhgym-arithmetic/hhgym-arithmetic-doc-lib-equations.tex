@@ -1,0 +1,142 @@
+% hhgym-arithmetic, Bibliothek / library equations
+\hhgymLibrarySection{equations}{\de{Gleichungen}\en{Equations}}\label{sec:equations}
+\de{Lineare Gleichungen mit einer Unbekannten: Umformungen Schritt für Schritt, das Waagemodell, Streifenbilder und
+Umkehraufgaben. Die Unbekannte darf jeder Buchstabe sein. Eine Gleichung schreibt man wie im Heft: \texttt{3x+2=14},
+\texttt{3(x-2)+1=10-2x} oder \texttt{x/4-1=2}.}
+\en{Linear equations with one unknown: solving step by step, the balance model, bar models and inverse operations. Any letter can be
+the unknown. An equation is written as in an exercise book: \texttt{3x+2=14}, \texttt{3(x-2)+1=10-2x} or \texttt{x/4-1=2}.}
+\newcommand\arithDocEq{\de{Gleichung}\en{equation}}
+
+\subsection{\de{Lösen mit Umformungen}\en{Solving step by step}}
+\hhgymMacroSection{arithSolve}
+\begin{NewMacroBox}{arithSolve}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocEq}}
+\de{Vereinfacht zuerst beide Seiten, bringt dann die Unbekannte auf eine Seite und teilt am Ende durch ihren Faktor. Auch
+Gleichungen ohne Lösung oder mit beliebig vielen Lösungen werden erkannt.}
+\en{First simplifies both sides, then brings the unknown to one side and finally divides by its coefficient. Equations with no
+solution or with infinitely many solutions are recognised.}
+\begin{hhgymTable}
+\OptHead
+\TOline{layout}{lines}{\de{alle Schritte untereinander oder mit \texttt{line} nur Gleichung und Lösung}\en{all steps below each other, or with \texttt{line} only the equation and the solution}}
+\TOline{operations}{true}{\de{Umformungen hinter dem Strich zeigen}\en{show the operations after the bar}}
+\TOline{check}{false}{\de{Probe darunter setzen}\en{put a check below}}
+\TOline{solution}{false}{\de{Lösungsmenge angeben}\en{state the solution set}}
+\TOline{format}{\de{automatisch}\en{automatic}}{\de{Zahlen als \texttt{decimal}, \texttt{fraction} oder \texttt{mixed}; sonst Brüche, wenn die Gleichung welche enthält}\en{numbers as \texttt{decimal}, \texttt{fraction} or \texttt{mixed}; otherwise fractions if the equation contains some}}
+\TOline{blank}{false}{\de{alles nach der ersten Zeile als Kästchen; \texttt{solutions} füllt sie}\en{everything after the first line as empty boxes; \texttt{solutions} fills them}}
+\TOline{gap}{false}{\de{nur die Lösung als Kästchen}\en{only the solution as an empty box}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithSolve{3x+2=14}\qquad
+\arithSolve[check]{5x-7=2x+8}\par\bigskip
+\arithSolve[solution]{3(x-2)+1=10-2x}\qquad
+\arithSolve{x/4-1=2}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithSolve[blank]{3x+2=14}\qquad
+\arithSolve[gap]{2=5-3y}\qquad
+\arithSolve{2x+1=2x+3}\par\bigskip
+\arithSolve[layout=line]{-2x+3=11}
+\end{tkzexample}
+
+\subsection{\de{Waagemodell}\en{Balance model}}
+\hhgymMacroSection{arithEquationScale}
+\begin{NewMacroBox}{arithEquationScale}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocEq}}
+\de{Päckchen mit unbekanntem Gewicht und Gewichtsstücke auf einer Waage. Jede Umformung ergibt ein neues Bild. Das geht nur, wenn in
+jedem Schritt natürliche Zahlen vorkommen, sonst erscheint eine Warnung.}
+\en{Parcels of unknown weight and unit weights on a balance. Every operation gives a new picture. This only works if all numbers in
+every step are natural numbers, otherwise there is a warning.}
+\begin{hhgymTable}
+\OptHead
+\TOline{states}{all}{\de{nur diese Zustände zeichnen: \texttt{1} oder \texttt{\{1,3\}}}\en{draw only these states: \texttt{1} or \texttt{\{1,3\}}}}
+\TOline{weights}{\de{automatisch}\en{automatic}}{\de{\texttt{units}: lauter Einer; \texttt{sum}: ein Gewicht mit Zahl, automatisch bei mehr als 20}\en{\texttt{units}: single ones; \texttt{sum}: one weight with a number, automatic above 20}}
+\TOline{equation}{true}{\de{die Gleichung unter die Waage schreiben}\en{write the equation below the balance}}
+\TOline{operations}{true}{\de{Umformungen zwischen den Bildern zeigen}\en{show the operations between the pictures}}
+\TOline{blank}{false}{\de{alles nach dem ersten Zustand leer; \texttt{solutions} füllt es}\en{everything after the first state empty; \texttt{solutions} fills it in}}
+\TOline{gap}{false}{\de{die Gleichungen als Kästchen}\en{the equations as empty boxes}}
+\TOline{width}{7}{\de{Breite in cm}\en{width in cm}}
+\TOline{distance}{0.25}{\de{zusätzlicher Abstand der Zustände in cm}\en{additional distance of the states in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithEquationScale{3x+2=14}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithEquationScale[states=1, gap, width=5.5]{4x+1=2x+7}\quad
+\arithEquationScale[states=1, width=5]{2x+30=80}
+\end{tkzexample}
+
+\subsection{\de{Streifenbild}\en{Bar model}}
+\hhgymMacroSection{arithEquationBar}
+\begin{NewMacroBox}{arithEquationBar}{\oarg{\de{Optionen}\en{options}}\marg{\de{Gleichung oder Term}\en{equation or term}}}
+\de{Beide Seiten der Gleichung als gleich lange Streifen. Was abgezogen wird, steht auf der anderen Seite: \texttt{2x-3=11} wird zu
+$2x=11+3$. Bei einem Term ohne Gleichheitszeichen gibt es einen Streifen.}
+\en{Both sides of the equation as bars of equal length. What is subtracted appears on the other side: \texttt{2x-3=11} becomes
+$2x=11+3$. A term without an equals sign gives a single bar.}
+\begin{hhgymTable}
+\OptHead
+\TOline{equation}{false}{\de{die Gleichung darüber schreiben}\en{write the equation above}}
+\TOline{solution}{false}{\de{die Lösung darunter schreiben}\en{write the solution below}}
+\TOline{gap}{false}{\de{die Lösung darunter als Kästchen; \texttt{solutions} füllt es}\en{the solution below as an empty box; \texttt{solutions} fills it}}
+\TOline{blank}{false}{\de{wie \texttt{gap}}\en{same as \texttt{gap}}}
+\TOline{width}{8}{\de{Länge in cm}\en{length in cm}}
+\TOline{height}{0.7}{\de{Höhe eines Streifens in cm}\en{height of a bar in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithEquationBar[equation, solution]{2x+3=11}\par\medskip
+\arithEquationBar[equation, gap]{2x-3=11}\par\medskip
+\arithEquationBar[equation, width=6]{3x+4}
+\end{tkzexample}
+
+\subsection{\de{Umkehraufgaben}\en{Inverse operations}}
+\hhgymMacroSection{arithOperatorChain}
+\begin{NewMacroBox}{arithOperatorChain}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kette}\en{chain}}}
+\de{Kette aus Rechnungen, durch Strichpunkte getrennt: \texttt{5;*3;+4}. Beginnt sie mit einem Buchstaben und endet mit einer Zahl,
+wird rückwärts gerechnet: \texttt{x;*3;+4;19}.}
+\en{Chain of operations separated by semicolons: \texttt{5;*3;+4}. If it starts with a letter and ends with a number, it is solved
+backwards: \texttt{x;*3;+4;19}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{back}{\de{automatisch}\en{automatic}}{\de{Rückweg mit den Umkehraufgaben zeichnen; an, wenn der Anfang gesucht ist}\en{draw the way back with the inverse operations; on if the start is wanted}}
+\TOline{blank}{false}{\de{alles Berechnete leer; \texttt{solutions} trägt es ein}\en{everything computed empty; \texttt{solutions} fills it in}}
+\TOline{gap}{false}{\de{nur das Gesuchte leer}\en{only the wanted number empty}}
+\TOline{distance}{1.7}{\de{Abstand der Felder in cm}\en{distance of the boxes in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithOperatorChain{5;*3;+4}\par\medskip
+\arithOperatorChain{x;*3;+4;19}\par\medskip
+\arithOperatorChain[blank]{x;-6;:4;2.5}
+\end{tkzexample}
+
+\subsection{\de{Stile zu Gleichungen}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{arith scale box}{fill=arithcolor!35, draw=black, line width=0.7pt, rounded corners=1.5pt}{\de{Päckchen}\en{parcels}}
+\hhgymStyle{text}{arith scale unknown}{inner sep=0pt}{\de{Text auf Päckchen und Gewichten}\en{text on parcels and weights}}
+\hhgymStyle{area}{arith scale weight}{fill=orange!45, draw=black, line width=0.6pt}{\de{Gewichte}\en{weights}}
+\hhgymStyle{text}{arith scale one}{inner sep=0pt, font=\textbackslash scriptsize}{\de{Eins auf den Gewichten}\en{one on the weights}}
+\hhgymStyle{area}{arith scale solution}{fill=red!25}{\de{Färbung der Lösung}\en{colouring of the solution}}
+\hhgymStyle{area}{arith scale pan}{fill=black!20, draw=black, line width=0.7pt, line join=round}{\de{Waagschalen}\en{pans}}
+\hhgymStyle{line}{arith scale beam}{draw=black, line width=1.6pt}{\de{Waagebalken}\en{beam}}
+\hhgymStyle{area}{arith scale stand}{fill=black!30, draw=black, line width=0.7pt, line join=round}{\de{Fuß der Waage}\en{stand}}
+\hhgymStyle{line}{arith scale step}{draw=orange!85!black, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{Pfeile zum nächsten Zustand}\en{arrows to the next state}}
+\hhgymStyle{text}{arith scale label}{inner sep=1.5pt, text=orange!70!black}{\de{Umformungen}\en{operations}}
+\hhgymStyle{text}{arith scale text}{inner sep=1pt}{\de{Gleichungen}\en{equations}}
+\hhgymStyle{area}{arith bar unknown}{fill=arithcolor!35, draw=black, line width=0.7pt}{\de{Streifen für die Unbekannte}\en{bars for the unknown}}
+\hhgymStyle{area}{arith bar known}{fill=orange!35, draw=black, line width=0.7pt}{\de{Streifen für Zahlen}\en{bars for numbers}}
+\hhgymStyle{text}{arith bar label}{inner sep=0pt}{\de{Text in den Streifen}\en{text in the bars}}
+\hhgymStyle{area}{arith chain box}{fill=white, draw=black, line width=0.7pt, rounded corners=2pt}{\de{Felder der Kette}\en{boxes of the chain}}
+\hhgymStyle{area}{arith chain given}{fill=arithcolor!20, draw=arithcolor, line width=0.9pt, rounded corners=2pt}{\de{gegebene Zahl}\en{given number}}
+\hhgymStyle{line}{arith chain arrow}{draw=arithcolor, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{Pfeile vorwärts}\en{arrows forwards}}
+\hhgymStyle{line}{arith chain back}{draw=orange!85!black, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{Pfeile rückwärts}\en{arrows backwards}}
+\hhgymStyle{text}{arith chain label}{inner sep=1.5pt}{\de{Rechnungen an den Pfeilen}\en{operations at the arrows}}
+\hhgymStyle{text}{arith chain inverse}{text=orange!70!black}{\de{Zusatz für Umkehraufgaben}\en{added for inverse operations}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith bar unknown/.append style={fill=violet!25},
+  arith chain given/.append style={fill=yellow!40}}
+\arithEquationBar[width=5]{2x+1=7}\quad \arithOperatorChain{7;-1;:2}
+\end{tkzexample}

@@ -43,7 +43,7 @@ für den Schwarzweißdruck.
 
 ## Bibliotheken
 
-`\usepackage[written,fractions,proportion,units,mental,factors,bases,binomial]{hhgym-arithmetic}` lädt sie.
+`\usepackage[written,fractions,proportion,units,mental,factors,integers,equations,bases,binomial]{hhgym-arithmetic}` lädt sie.
 
 | Bibliothek | Inhalt |
 |---|---|
@@ -53,10 +53,12 @@ für den Schwarzweißdruck.
 | `units` | Einheiten umrechnen, Uhr, Messgeräte, Maßstab: `\arithConvert`, `\arithUnitStairs`, `\arithUnitTable`, `\arithUnitArrows`, `\arithClock`, `\arithDigitalClock`, `\arithTimeSpan`, `\arithRuler`, `\arithWeighing`, `\arithMeasuringCup`, `\arithScaleConvert`, `\arithScaleBar`, `\arithScaleFigure` |
 | `mental` | Rechenfiguren: `\arithJumpLine`, `\arithTermTree`, `\arithTermCalculate`, `\arithNumberWall`, `\arithNumberTriangle`, `\arithMagicSquare`, `\arithTimesTable` |
 | `factors` | Teiler, Primfaktoren, ggT und kgV, euklidischer Algorithmus: `\arithFactorize`, `\arithGcd`, `\arithLcm`, `\arithFactorTree`, `\arithDivisorPairs`, `\arithDivisibility`, `\arithNumberChart`, `\arithEuclid`, `\arithEuclidSquares` |
+| `integers` | negative Zahlen: `\arithThermometer`, `\arithElevation`, `\arithAccount`, `\arithIntegerArrows`, `\arithCounters`, `\arithSignCalculate`, `\arithSignPattern` |
+| `equations` | lineare Gleichungen: `\arithSolve`, `\arithEquationScale`, `\arithEquationBar`, `\arithOperatorChain` |
 | `bases` | Zahlensysteme zu beliebiger Basis: `\arithBase`, `\arithBaseExpanded`, `\arithBaseDivision`, `\arithBasePlaces`, `\arithBaseGroups`, `\arithBaseTable`, `\arithBaseOperations` |
 | `binomial` | binomische Formeln, höhere Potenzen, mehrere Summanden, Pascalsches Dreieck: `\arithExpand`, `\arithAreaModel`, `\arithBinomialFormula`, `\arithCube`, `\arithPowerArea`, `\arithPascal`, `\arithPascalPyramid` |
 
-Bibliotheken für negative Zahlen und Gleichungen sind geplant.
+Eine Bibliothek für Animationen ist geplant.
 
 ## Benötigt
 
