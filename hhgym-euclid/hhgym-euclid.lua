@@ -207,7 +207,7 @@ end
 -- Aufruf von TeX aus
 --------------------------------------------------------------------------------
 E.commands = {}      -- name -> { args = Zahl oder nil, free = true (Punkte entstehen erst), run = function(F, P, O) }
-local general = D.set("labels;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;name;construct;foot;label;save code")
+local general = D.set("labels;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;name;construct;foot;label;save code;statement")
 
 -- Vorgaben und eigene Optionen; unbekannte gehen als TikZ-Optionen an die Hauptlinie
 local function options(q, known)
@@ -240,7 +240,6 @@ E.show, E.length, E.degrees = show, length, degrees
 
 -- labels={c=$x$, a=} -> function(schluessel, vorgabe) ergibt Text oder nil
 -- labels=none: keine Texte; labels=points: nur Punktnamen, auch labels={points, a=$x$}
--- Beide lassen auch die Aussage unter der Figur weg, wenn statement nicht ausdruecklich verlangt ist.
 local function labelmode(O)
   local L = O.labels
   if L == nil or L == true then return nil, {} end
@@ -255,7 +254,6 @@ local function pointkey(k)
 end
 local function labeller(O)
   local mode, m = labelmode(O)
-  if mode and O.statement == nil then O.statement = "false" end
   if mode == "none" then return function() return nil end, true, m end
   return function(k, default)
     local v = m[k]

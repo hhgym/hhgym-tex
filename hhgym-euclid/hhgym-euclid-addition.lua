@@ -396,7 +396,7 @@ C.righttriangle = { args = 3, free = true, known = D.set("a;b;c;alpha;beta;at;an
   part(f, "sin", Z, W, label("opposite", i), V)
   f:points(nil, X, Y, Z)
   f:vertices(P, text)
-  if O.statement ~= nil and not K.bool(O.statement, true) then return end
+  if not yes(O.statement) then return end
   local lines, side = {}, { opposite = i, adjacent = 3 - i, hypotenuse = 3 }
   local def = { sin = { "opposite", "hypotenuse" }, cos = { "adjacent", "hypotenuse" }, tan = { "opposite", "adjacent" } }
   for _, fn in ipairs(K.splittop(K.stripbraces(O.functions or "sin,cos,tan"))) do
@@ -548,7 +548,7 @@ C.lawofcosines = { args = 3, free = true, known = D.set(tri), run = function(f, 
     f:segment("euclid helper", P[i], wall[i])
   end
   -- ohne eigene Angaben nur die Ecken beschriften, die Seiten stehen in den Rechtecken
-  if O.labels == nil or O.labels == true then O.labels, O.statement = "points", O.statement or "true" end
+  if O.labels == nil or O.labels == true then O.labels = "points" end
   E.dressed(f, P, O, given)
   local ab, ac, bc = a .. b .. "\\cos " .. g[3], a .. c .. "\\cos " .. g[2], b .. c .. "\\cos " .. g[1]
   below(f, O, all, { "$" .. c .. "^2=" .. ac .. "+" .. bc .. "=(" .. a .. "^2-" .. ab .. ")+(" .. b .. "^2-" .. ab .. ")$", law }, 0.4)

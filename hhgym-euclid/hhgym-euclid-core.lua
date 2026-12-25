@@ -16,7 +16,7 @@ local function fail(s) error(s, 0) end
 --------------------------------------------------------------------------------
 -- Text unter die Figur; list = Punkte, die ihre Groesse bestimmen
 function E.below(f, O, list, lines, room)
-  if O.statement ~= nil and not K.bool(O.statement, true) then return end
+  if not K.bool(O.statement, false) then return end      -- nur auf Wunsch
   local x1, x2, y = math.huge, -math.huge, math.huge
   for _, n in ipairs(list) do
     local p = E.point(n)
@@ -41,6 +41,42 @@ end
 function E.inner(s) return s:match("^%$(.*)%$$") or s end   -- $a$ -> a
 function E.fill(f, style, ...) f:tex("\\tkzFillPolygon" .. opt(style) .. "(" .. table.concat({ ... }, ",") .. ")") end
 function E.outline(f, style, ...) f:tex("\\tkzDrawPolygon" .. opt(style) .. "(" .. table.concat({ ... }, ",") .. ")") end
+-- find={c,h} -> Menge
+function E.findset(v)
+  local s = {}
+  if type(v) == "string" and K.bool(v, true) then for _, n in ipairs(K.splittop(K.stripbraces(v))) do s[trim(n)] = true end end
+  return s
+end
+-- Text einer Groesse k: eigener Text oder $base$, dazu Zahlenwert, Fragezeichen oder Loesung
+function E.quantity(f, text, find, k, base, val, show)
+  local own = text(k, "$" .. base .. "$")
+  if not own then return nil end
+  if find[k] then return E.equals(own, f.q.solutions and "\\textcolor{red!75!black}{" .. val .. "}" or "{?}") end
+  if show == nil then show = f.q.values end
+  return show and E.equals(own, val) or own
+end
+-- Text an UV auf der Seite des Punktes X; Text mit Zahl laeuft an der Strecke entlang
+-- o.out: auf der anderen Seite, o.pos: Stelle zwischen U und V
+function E.inside(f, U, V, t, X, long, o)
+  if not t then return end
+  o = o or {}
+  local up = cross(U, V, X) > 0
+  if o.out then up = not up end
+  if not long then
+    local p = o.pos
+    if not up then U, V, p = V, U, p and 1 - p end
+    f:segmentlabel(U, V, t, nil, nil, p and short(p))
+    return
+  end
+  local p = o.pos
+  if E.point(U).re > E.point(V).re + 1e-6 then U, V, up, p = V, U, not up, p and 1 - p end
+  f:tex(("\\path (%s) -- node%s {%s} (%s);"):format(U, opt("euclid label", "sloped", up and "above" or "below", p and "pos=" .. short(p)), t, V))
+end
+-- Bogen von J nach L ueber der Strecke JL, side = 1 links, -1 rechts; ohne Anfangspunkt
+function E.halfarc(J, L, side)
+  local w = deg(dir(J, L)) + 180
+  return ("arc[start angle=%s, end angle=%s, radius=%s]"):format(short(w, 3), short(w - side * 180, 3), short(dist(J, L) / 2, 4))
+end
 -- Masspfeil im Abstand d neben AB (negativ: andere Seite)
 function F:measure(A, B, d, text, style)
   local a = ("($(%s)!%scm!-90:(%s)$)"):format(A, short(d), B)

@@ -634,7 +634,7 @@ C.trigsymmetry = { raw = true, known = D.set("angle;radius;at;axis;angle name;st
     local at = trim(arg) == "negative" and v * 0.72 or trim(arg) == "complement" and 40 or 118
     f:tex(("\\node[euclid label] at ($(O)+(%s:%s)$) {%s};"):format(n3(at), n3(0.5 * r + (at == 40 and 0.5 or 0.3)), text("image", "$" .. name .. "$") or ""))
   end
-  if K.bool(O.statement, true) then
+  if K.bool(O.statement, false) then
     local function line(fn, t) return "\\" .. fn .. "(" .. name .. ")=" .. t[2] .. t[1] .. " " .. q.alpha end
     f:tex(("\\node[euclid statement] at (%s,%s) {$%s$\\\\$%s$};"):format(n3(S.x), n3(S.y - r - 0.55), line("sin", s[4]), line("cos", s[5])))
   end
@@ -859,7 +859,7 @@ C.sinewave = { raw = true, known = D.set("a;b;c;d;at;axis;range;width;height;tic
   local pts = { "S", "H" }
   if start + per <= hi + 1e-6 then pts[3] = "E" end
   f:points(nil, table.unpack(pts))
-  if K.bool(O.statement, true) then
+  if K.bool(O.statement, false) then
     local s = "$f(x)=" .. formula(q, fn, p) .. "$"
     if not E.labelmode(O) then s = text("f", s) or "" end
     node(f, "euclid statement", G.x + G.s * (lo + hi) / 2, G.y + h * dn - (set.period and 1.5 or 0.55), s)

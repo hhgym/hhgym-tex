@@ -12,6 +12,7 @@ local num, trim = D.reader("hhgym-euclid").num, K.trim
 local rad, deg, abs, min, max, sqrt = math.rad, math.deg, math.abs, math.min, math.max, math.sqrt
 local fill, outline, eq, inner, equals = E.fill, E.outline, E.eq, E.inner, E.equals
 local C, T = E.commands, E.texts
+local set, quantity, inside, halfarc = E.findset, E.quantity, E.inside, E.halfarc
 local function fail(s) error(s, 0) end
 local function z(n) return "z." .. key(n) end
 local function given(v) return v ~= nil and v ~= true and tostring(v) or nil end
@@ -74,21 +75,7 @@ end
 --------------------------------------------------------------------------------
 -- gemeinsame Teile
 --------------------------------------------------------------------------------
--- find={c,h} -> Menge
-local function set(v)
-  local s = {}
-  if type(v) == "string" and K.bool(v, true) then for _, n in ipairs(K.splittop(K.stripbraces(v))) do s[trim(n)] = true end end
-  return s
-end
 local function square2(q, x) return E.show(q, x) .. (q.unit ~= "" and "\\,\\mathrm{" .. q.unit .. "}^2" or "") end
--- Text einer Groesse k: eigener Text oder $base$, dazu Zahlenwert, Fragezeichen oder Loesung
-local function quantity(f, text, find, k, base, val, show)
-  local own = text(k, "$" .. base .. "$")
-  if not own then return nil end
-  if find[k] then return equals(own, f.q.solutions and "\\textcolor{red!75!black}{" .. val .. "}" or "{?}") end
-  if show == nil then show = f.q.values end
-  return show and equals(own, val) or own
-end
 -- Dreieck mit rechtem Winkel in P[3], Hypotenuse waagerecht (rotate dreht)
 local keys = "a;b;c;h;p;q;at;rotate;angles;points;mark right angle;statement"
 local function build(f, P, O, a, b)
@@ -158,17 +145,6 @@ local function middle(f, list, t, style)
   for _, n in ipairs(list) do local p = E.point(n) x, y = x + p.re / #list, y + p.im / #list end
   node(f, x, y, t, style)
 end
--- Text an UV auf der Seite des Punktes X; Text mit Zahl laeuft an der Strecke entlang
-local function inside(f, U, V, t, X, long)
-  if not t then return end
-  if not long then
-    if cross(U, V, X) < 0 then U, V = V, U end
-    f:segmentlabel(U, V, t)
-    return
-  end
-  if E.point(U).re > E.point(V).re + 1e-6 then U, V = V, U end
-  f:tex(("\\path (%s) -- node%s {%s} (%s);"):format(U, opt("euclid label", "sloped", cross(U, V, X) > 0 and "above" or "below"), t, V))
-end
 -- Seitentexte im Dreieck, weil aussen Flaechen liegen; only = Menge der Seiten
 local function sidetexts(f, P, text, find, only)
   for i, k in ipairs({ "a", "b", "c" }) do
@@ -182,11 +158,6 @@ end
 local function areatext(f, text, find, k, base, x, side)
   if f.q.values and not find[side or k] and not find[k] then return text(k, "$" .. square2(f.q, x) .. "$") end
   return quantity(f, text, find, k, base, square2(f.q, x), false)
-end
--- Bogen von J nach L ueber der Strecke JL, side = 1 links, -1 rechts; ohne Anfangspunkt
-local function halfarc(J, L, side)
-  local w = deg(dir(J, L)) + 180
-  return ("arc[start angle=%s, end angle=%s, radius=%s]"):format(short(w, 3), short(w - side * 180, 3), short(dist(J, L) / 2, 4))
 end
 local function sum(q, x, y, s) -- "9+16=25" in der Schreibweise der Sprache
   local function r(u) return tonumber(short(u, q.digits)) end
@@ -759,7 +730,7 @@ C.rootspiral = { raw = true, known = D.set("n;size;at;rotate;fill;statement"), r
   end
   f.step = 1
   f:points(nil, "Z")
-  if O.statement ~= nil and K.bool(O.statement, true) then
+  if K.bool(O.statement, false) then
     f.step = f.steps
     local all = { "Z" }
     for k = 1, n + 1 do all[#all + 1] = "P_" .. k end
@@ -894,7 +865,7 @@ C.pythagorasscene = { raw = true, known = D.set(allkeys), run = function(f, arg,
   local all, lines, room, at = s.run(f, O, text, set(O.find))
   f.step = f.steps
   if at then
-    if O.statement == nil or K.bool(O.statement, true) then node(f, at[1], at[2] - room, lines[1], "euclid statement") end
+    if K.bool(O.statement, false) then node(f, at[1], at[2] - room, lines[1], "euclid statement") end
   else E.below(f, O, all, lines, room) end
 end }
 
