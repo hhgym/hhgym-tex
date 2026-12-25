@@ -12,7 +12,9 @@ local cmd, str, join, num, warn, number = T.cmd, T.str, T.join, T.I.num, T.I.war
 local sqrt, abs, min, max, floor, pi = math.sqrt, math.abs, math.min, math.max, math.floor, math.pi
 local LR = require("hhgym-base-relativity")
 
-local function f(x) return K.fmt(x, 5) end
+local P = T.parts()
+local f, sgn, lerp, caption, velocity = P.f, P.sgn, P.lerp, P.caption, P.velocity
+local ellipse, wave, flash, lamp, person = P.ellipse, P.wave, P.flash, P.lamp, P.person
 local function speedof(sc)
   local v = num(sc.v, 0.6)
   if abs(v) >= 1 then warn("|v| muss kleiner als c sein"); v = v > 0 and 0.95 or -0.95 end
@@ -35,27 +37,9 @@ local function names(m, default)
   for i = 1, #d do s[i] = K.trim(s[i] or d[i]) end
   return s
 end
-local function sgn(x) return x < 0 and -1 or 1 end
-local function lerp(p, q, s) return { p[1] + s * (q[1] - p[1]), p[2] + s * (q[2] - p[2]) } end
-local function caption(o, m, W, x, y, de, en)
-  local t = str(m.text)
-  if t == "none" or t == "false" then return end
-  t = t or (W.lang == "de" and de or en)
-  if t and t ~= "" then o:node("rel text,below", { x, y }, t) end
-end
-local function velocity(o, style, x, y, u, side)
-  local s = sgn(u) * 0.45
-  o:line(join("rel velocity", style), { x - s, y }, { x + s, y })
-  o:node(join("rel clock label", style, side or "above"), { x, y }, "$\\vec v$")
-end
-
 ------------------------------------------------------------------------
--- Bausteine: Ellipse, Zifferblatt, Lichtwelle, Blitz, Person
+-- Zifferblatt
 ------------------------------------------------------------------------
-local function ellipse(o, style, p, a, b)
-  o:param(style, function(z) return p[1] + a * math.cos(z), p[2] + b * math.sin(z) end,
-    function(z) return -a * math.sin(z), b * math.cos(z) end, 0, 2 * pi, 8)
-end
 -- Zeigeruhr: kleiner Zeiger dreht sich in turn Zeiteinheiten einmal, grosser in einer
 local function dial(o, p, r, time, q)
   local st, k = q.style, q.squeeze or 1
@@ -83,49 +67,6 @@ local function reading(m, t)
   local u = str(m["time unit"])
   return number(t) .. (u and "\\," .. u or "")
 end
-local function wave(o, style, p, q)
-  local dx, dy = q[1] - p[1], q[2] - p[2]
-  local len = sqrt(dx * dx + dy * dy)
-  if len < 1e-6 then return end
-  local tail = 0.22                         -- gerades Ende mit Pfeilspitze
-  local n = floor((len - tail) / 0.26 + 0.5)
-  if n < 1 then o:line(style, p, q); return end
-  local ex, ey, L, amp = dx / len, dy / len, len - tail, 0.07
-  local w = 2 * pi * n
-  local run = { { p[1], p[2] } }
-  local function P(s) local a = amp * math.sin(w * s)
-    return p[1] + L * s * ex - a * ey, p[2] + L * s * ey + a * ex end
-  local function dP(s) local a = amp * w * math.cos(w * s)
-    return L * ex - a * ey, L * ey + a * ex end
-  local N = 4 * n
-  for i = 1, N do
-    local a, h = (i - 1) / N, 1 / N
-    local x0, y0 = P(a); local u0, v0 = dP(a)
-    local x1, y1 = P(a + h); local u1, v1 = dP(a + h)
-    run[#run + 1] = { x0 + h / 3 * u0, y0 + h / 3 * v0, x1 - h / 3 * u1, y1 - h / 3 * v1, x1, y1 }
-  end
-  run[#run + 1] = { q[1], q[2] }
-  o:run(style, run)
-end
-local bolt = { { 0, 0 }, { 0.16, 0.42 }, { 0.03, 0.38 }, { 0.2, 0.85 }, { -0.06, 0.85 }, { -0.16, 0.3 }, { -0.02, 0.34 } }
-local function flash(o, p, s)                -- Blitz mit Spitze in p, Hoehe s
-  local q = {}
-  for i, b in ipairs(bolt) do q[i] = { p[1] + s * b[1] / 0.85, p[2] + s * b[2] / 0.85 } end
-  o:poly("rel flash", q, true)
-end
-local function lamp(o, p, r, on)
-  ellipse(o, (on and "relred," or "") .. "rel source", p, r, r)
-  flash(o, { p[1] - 0.05 * r, p[2] - 0.62 * r }, 1.24 * r)
-end
-local function person(o, style, p, h, k)     -- p: Fusspunkt, k: Stauchung
-  local st = join("rel observer", style)
-  local function P(x, y) return { p[1] + k * h * x, p[2] + h * y } end
-  o:line(st, P(0, 0.38), P(0, 0.72))
-  o:poly(st, { P(-0.14, 0), P(0, 0.38), P(0.14, 0) })
-  o:poly(st, { P(-0.17, 0.46), P(0, 0.64), P(0.17, 0.46) })
-  ellipse(o, join(st, "fill=white"), P(0, 0.85), k * 0.13 * h, 0.13 * h)
-end
-
 ------------------------------------------------------------------------
 -- \relClock{Ereignis | Zeit}: Zeigeruhr im Diagramm oder allein
 ------------------------------------------------------------------------
@@ -383,17 +324,7 @@ local function window(v, sc, evs, pad, size)
   local rest = str(sc.rest, "S")
   local w = rest == "S'" and v or 0
   if rest:match("^loedel") then w = v / (1 + sqrt(1 - v * v)) end
-  local b = { 0, 0, 0, 0 }
-  for _, e in ipairs(evs) do
-    local p = LR.boost(e, w)
-    b = { min(b[1], p[1]), min(b[2], p[2]), max(b[3], p[1]), max(b[4], p[2]) }
-  end
-  -- pad in cm: links, unten, rechts, oben
-  local unit = min((size - pad[1] - pad[3]) / max(1e-6, b[3] - b[1]), (size - pad[2] - pad[4]) / max(1e-6, b[4] - b[2]))
-  unit = num(sc.unit, unit)
-  local c = num(sc.c, 1)
-  return string.format("frames={S,S'={v=%s}},x=%s:%s,t=%s:%s,unit=%s,ticks=none", f(v),
-    f(b[1] - pad[1] / unit), f(b[3] + pad[3] / unit), f((b[2] - pad[2] / unit) / c), f((b[4] + pad[4] / unit) / c), f(unit))
+  return "frames={S,S'={v=" .. f(v) .. "}},ticks=none," .. P.fit({ v = w, x0 = 0, t0 = 0 }, sc, evs, pad, size, size)
 end
 local function segment(W, o, style, a, b) T.trace(W, o, style, { a, b }) end
 

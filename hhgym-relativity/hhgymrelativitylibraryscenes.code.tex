@@ -1,0 +1,53 @@
+%% hhgymrelativitylibraryscenes.code.tex -- Bibliothek scenes von hhgym-relativity:
+%% Zwillinge, Vorbeiflug (Panzer und Graben, Garage, Mast, zwei Raumschiffe),
+%% Geschwindigkeitsaddition, Hyperlicht, Flotte, Myonen.
+%% Vorlagen: Skript "Relativitaetstheorie" von Peter Kreissig.
+%% Rechnung: hhgym-relativity-scenes.lua, Bausteine: hhgym-relativity-parts.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\edef\rl@libs{\ifx\rl@libs\@empty\else\rl@libs,\fi scenes}
+\tikzset{
+  % Zwillinge
+  rel twin earth/.style={draw, line width=1.4pt},
+  rel twin ship/.style={relblue, draw, line width=1.4pt, line join=round},
+  rel greeting/.style={draw, line width=0.6pt, -{Stealth[length=4pt,width=3pt]}},
+  rel greeting earth/.style={relred},
+  rel greeting ship/.style={relgreen},
+  rel age/.style={font=\scriptsize, inner sep=3pt},
+  rel jump/.style={draw=orange!90!black, line width=3pt, opacity=0.6},
+  % Vorbeiflug
+  rel gap/.style={relgreen},
+  rel object/.style={relblue},
+  rel snapshot/.style={draw, line width=3pt},
+  rel known/.style={draw=orange!90!black, line width=1.4pt},
+  rel ship/.style={draw, line width=0.8pt, fill=relblue!12, line join=round},
+  rel ship detail/.style={draw, line width=0.6pt, fill=black!18, line join=round},
+  rel ship window/.style={draw, line width=0.5pt, fill=white},
+  rel soil/.style={fill=brown!30},
+  rel garage/.style={draw, line width=1.6pt},
+  % Hyperlicht, Flotte, Myonen
+  rel paradox/.style={relred, font=\footnotesize, align=center, inner sep=4pt},
+  rel fleet/.style={relblue, draw, line width=1.1pt, line join=round},
+  rel air/.style={fill=relblue!10},
+  rel muon/.style={circle, inner sep=0pt, minimum size=6pt, fill=relred},
+  rel range/.style={draw, line width=1.6pt, -{Stealth[length=6pt,width=5pt]}},
+}
+\rl@newfigure{relTwins}{twins}
+\rl@newfigure{relPassage}{passage}
+\rl@newfigure{relFlyby}{flyby}
+\rl@newfigure{relAddition}{addition}
+\rl@newfigure{relTachyon}{tachyon}
+\rl@newfigure{relFleet}{fleet}
+\rl@newfigure{relMuon}{muon}
+% \relTwinsTable[<Optionen wie \relTwins>]: Zaehlung der Signale
+\newcommand\relTwinsTable[1][]{%
+  \begingroup
+    \hhgym@setlang
+    \protected@edef\rl@tmp{\ifcsname rl@opt@relTwins\endcsname\csname rl@opt@relTwins\endcsname,\fi#1}%
+    \edef\rl@tmp{call('\rl@libs','twinstable',[==[\detokenize\expandafter{\rl@tmp}]==],'\hhgym@lg')}%
+    \hhgym@luacall{hhgym-relativity}{\rl@tmp}%
+    \def\relrow##1##2##3{\noalign{\smallskip}##1&##2&##3\\}%
+    \def\reltoprow##1##2{\hline\noalign{\smallskip}&##1&##2\\\noalign{\smallskip}\hline}%
+    \edef\rl@tmp{\noexpand\begin{tabular}{lcc}\unexpanded\expandafter{\hhgym@result}}%
+    \rl@tmp\noalign{\smallskip}\hline\end{tabular}%
+  \endgroup}
+\endinput

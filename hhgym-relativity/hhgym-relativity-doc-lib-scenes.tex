@@ -1,0 +1,319 @@
+% hhgym-relativity, Bibliothek / library scenes
+\hhgymLibrarySection{scenes}{\de{Zwillinge, Raumschiffe und andere Szenen}\en{Twins, spaceships and other scenes}}\label{sec:scenes}
+\de{Die bekannten Gedankenversuche als fertige Abbildungen. Zwillinge, Panzer und Graben,
+Raumschiff am Mast, Geschwindigkeitsaddition und Hyperlicht folgen P.~Kreißig. Alle Lagen
+und Zeiten werden aus den Optionen berechnet, und \texttt{rest} wechselt die Sicht.}
+\en{The well-known thought experiments as ready-made figures. Twins, tank and trench,
+spaceship at the mast, addition of velocities and faster-than-light signals follow
+P.~Kreißig. All positions and times are computed from the options, and \texttt{rest}
+changes the point of view.}
+
+\subsection{\cs{relTwins}: \de{Zwillinge}\en{twins}}
+\begin{NewMacroBox}{relTwins}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein Zwilling fliegt fort, kehrt um und kommt jünger zurück. Beide schicken in festen
+Abständen Grüße: rot von der Erde, grün vom Raumschiff. Auf dem Hinweg kommen sie
+seltener an, auf dem Rückweg häufiger. Die Zahlen sind die Zeiten der jeweiligen Uhr.}
+\en{One twin flies away, turns round and comes back younger. Both send greetings at fixed
+intervals: red from the Earth, green from the spaceship. They arrive less often on the
+way out and more often on the way back. The numbers are the times of the respective
+clock.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v}{0.6}{\de{Geschwindigkeit, auch negativ}\en{speed, also negative}}
+\TOline{turn}{20}{\de{Bordzeit bis zur Umkehr}\en{ship time until the turn}}
+\TOline{signals}{---}{\de{Abstand der Grüße, sonst ein Viertel von \texttt{turn}}\en{interval of the greetings, default a quarter of \texttt{turn}}}
+\TOline{from}{both}{\de{Grüße von \texttt{earth}, \texttt{ship}, \texttt{both} oder \texttt{none}}\en{greetings from \texttt{earth}, \texttt{ship}, \texttt{both} or \texttt{none}}}
+\TOline{rest}{S}{\de{\texttt{S} Erde, \texttt{S'} Hinflug, \texttt{S''} Rückflug}\en{\texttt{S} Earth, \texttt{S'} way out, \texttt{S''} way back}}
+\TOline{jump}{false}{\de{was in $S'$ und $S''$ mit der Umkehr gleichzeitig ist}\en{what is simultaneous with the turn in $S'$ and $S''$}}
+\TOline{marks}{---}{\de{Abstand der Altersangaben, sonst die Hälfte von \texttt{turn}}\en{interval of the ages, default half of \texttt{turn}}}
+\TOline{labels}{true}{\de{Altersangaben}\en{ages}}
+\TOline{turn text}{\de{Umkehr}\en{turn}}{\de{Text an der Umkehr, \texttt{none} für keinen}\en{text at the turn, \texttt{none} for no text}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relTwins\quad \relTwins[rest=S']
+\end{tkzexample}
+\de{Der Reisende wechselt an der Umkehr das Bezugssystem. Dabei springt, was für ihn auf der
+Erde \glqq jetzt\grqq{} ist, von 16 auf 34. Rechts eine schnellere Reise mit nur einer Sorte
+Grüße:}
+\en{The traveller changes the frame at the turn. What is ``now'' on Earth for them jumps
+from 16 to 34. On the right a faster journey with only one kind of greetings:}
+\begin{tkzexample}[]
+\relTwins[jump, from=none]\quad
+\relTwins[v=0.8, turn=6, signals=1, from=earth]
+\end{tkzexample}
+
+\subsection{\cs{relTwinsTable}: \de{Signale zählen}\en{counting the signals}}
+\begin{NewMacroBox}{relTwinsTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Setzt eine Tabelle mit der Zahl der Grüße. Die Optionen sind dieselben wie bei
+\cs{relTwins}. Aus den empfangenen Grüßen kann jeder das Alter des anderen
+bestimmen. Der letzte Gruß wird beim Wiedersehen übergeben und mitgezählt.}
+\en{Typesets a table with the number of greetings. The options are the same as for
+\cs{relTwins}. From the greetings received each twin can determine the age of the other.
+The last greeting is handed over at the reunion and is counted as well.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v}{0.6}{\de{Geschwindigkeit}\en{speed}}
+\TOline{turn}{20}{\de{Bordzeit bis zur Umkehr}\en{ship time until the turn}}
+\TOline{signals}{---}{\de{Abstand der Grüße}\en{interval of the greetings}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\relTwinsTable
+\end{tkzltxexample}
+\begin{center}\relTwinsTable\end{center}
+
+\subsection{\cs{relPassage}: \de{Vorbeiflug im Diagramm}\en{fly-by in the diagram}}
+\begin{NewMacroBox}{relPassage}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein Körper (ruht in $S'$, blau) kommt an einem anderen vorbei (ruht in $S$, grün).
+\texttt{kind} wählt eine fertige Fassung mit passenden Längen und Einheiten; jeder Wert
+lässt sich ändern.}
+\en{A body (at rest in $S'$, blue) passes another one (at rest in $S$, green).
+\texttt{kind} selects a ready-made version with suitable lengths and units; every value
+can be changed.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{tank}{\de{\texttt{tank} Panzer und Graben, \texttt{garage}, \texttt{mast} Raumschiff am Sendemast, \texttt{ships} zwei Raumschiffe}\en{\texttt{tank} and trench, \texttt{garage}, \texttt{mast} spaceship at the radio mast, \texttt{ships} two spaceships}}
+\TOline{v}{---}{\de{Geschwindigkeit, je nach \texttt{kind}}\en{speed, depending on \texttt{kind}}}
+\TOline{object}{---}{\de{Eigenlänge des bewegten Körpers}\en{proper length of the moving body}}
+\TOline{gap}{---}{\de{Eigenlänge von Graben, Garage oder erstem Raumschiff}\en{proper length of trench, garage or first spaceship}}
+\TOline{rest}{S}{\de{rechtwinkliges System}\en{rectangular frame}}
+\TOline{signal}{---}{\de{Lichtsignal von der Spitze zum Heck}\en{light signal from the front to the rear}}
+\TOline{snapshot}{---}{\de{Körper zu einer Zeit von \texttt{rest}; \texttt{auto}, wenn die Spitze den Graben hinter sich hat, \texttt{none} für keine}\en{body at a time of \texttt{rest}; \texttt{auto} when the front has passed the trench, \texttt{none} for no snapshot}}
+\TOline{events}{---}{\de{Begegnungen mit Buchstaben}\en{encounters marked by letters}}
+\TOline{names}{---}{\de{zwei Namen, erst von $S$, dann von $S'$}\en{two names, first of $S$, then of $S'$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{\textbf{Panzer und Graben.} Der Panzer ist 15\,m lang, der Graben 10\,m. Vom Graben aus
+passt der verkürzte Panzer ganz hinein, vom Panzer aus ragt er auf beiden Seiten über.
+Das Signal zeigt, wann das Heck frühestens vom Graben erfahren kann. Orange ist der Teil,
+der in der Momentaufnahme schon davon weiß: Aus Sicht des Panzers ist es erst die Hälfte,
+er kann also nicht starr sein.}
+\en{\textbf{Tank and trench.} The tank is 15\,m long, the trench 10\,m. Seen from the
+trench, the contracted tank fits in completely; seen from the tank, it projects on both
+sides. The signal shows when the rear can learn about the trench at the earliest. The
+part that already knows about it in the snapshot is orange: seen from the tank it is only
+one half, so the tank cannot be rigid.}
+\begin{tkzexample}[]
+\relPassage\par\bigskip
+\relPassage[rest=S']
+\end{tkzexample}
+\de{\textbf{Zwei Raumschiffe.} Beide sind 2,4\,km lang. In $R_1$ geht das Heck von $R_2$
+am eigenen Bug vorbei ($B$), bevor dessen Bug das eigene Heck erreicht ($C$). In $R_2$ ist
+die Reihenfolge umgekehrt:}
+\en{\textbf{Two spaceships.} Both are 2.4\,km long. In $R_1$ the stern of $R_2$ passes the
+own bow ($B$) before its bow reaches the own stern ($C$). In $R_2$ the order is
+reversed:}
+\begin{tkzexample}[]
+\relPassage[kind=ships]\par\bigskip
+\relPassage[kind=ships, rest=S']
+\end{tkzexample}
+\de{\textbf{Garage und Mast.} Das Auto mit 5\,m passt in Bewegung in die Garage von 4\,m.
+Rechts das Raumschiff am Sendemast:}
+\en{\textbf{Garage and mast.} The moving car of 5\,m fits into the garage of 4\,m. On the
+right the spaceship at the radio mast:}
+\begin{tkzexample}[]
+\relPassage[kind=garage, unit=0.55]\quad
+\relPassage[kind=mast, unit=0.035]
+\end{tkzexample}
+\de{In einer eigenen Szene heißen die Ereignisse \texttt{front-in}, \texttt{front-out},
+\texttt{rear-in}, \texttt{rear-out} und \texttt{signal-in}, die Körper \texttt{object} und
+\texttt{gap}. Auch nach der fertigen Abbildung kann man ihre Werte abfragen:}
+\en{In a scene of your own, the events are called \texttt{front-in}, \texttt{front-out},
+\texttt{rear-in}, \texttt{rear-out} and \texttt{signal-in}, the bodies \texttt{object} and
+\texttt{gap}. Their values can also be queried after the ready-made figure:}
+\begin{tkzexample}[]
+\relPassage[kind=ships, unit=0.9, events=false]\quad
+$t_B=\relValue{rear-in}{t}$, $t_B'=\relValue{rear-in}{t in S'}$,
+$l=\relValue{object}{length}$
+\end{tkzexample}
+
+\subsection{\cs{relFlyby}: \de{Vorbeiflug als Bild}\en{fly-by as a picture}}
+\begin{NewMacroBox}{relFlyby}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeigt denselben Vorgang im Raum, Schritt für Schritt in der Reihenfolge, die in
+\texttt{rest} gilt. Was sich bewegt, ist verkürzt gezeichnet. \texttt{kind}, \texttt{v},
+\texttt{object}, \texttt{gap}, \texttt{signal} und \texttt{names} bedeuten dasselbe wie
+bei \cs{relPassage}.}
+\en{Shows the same process in space, step by step in the order that holds in
+\texttt{rest}. Whatever moves is drawn contracted. \texttt{kind}, \texttt{v},
+\texttt{object}, \texttt{gap}, \texttt{signal} and \texttt{names} have the same meaning
+as for \cs{relPassage}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{step}{1}{\de{Ereignis in der zeitlichen Folge}\en{event in the temporal order}}
+\TOline{time}{---}{\de{beliebiger Zeitpunkt statt \texttt{step}}\en{any moment instead of \texttt{step}}}
+\TOline{rest}{S}{\de{ruhendes System}\en{frame at rest}}
+\TOline{width}{11}{\de{Breite in cm für den ganzen Vorgang}\en{width in cm for the whole process}}
+\TOline{values}{true}{\de{Längen als Zahlen}\en{lengths as numbers}}
+\TOline{velocity}{true}{\de{Geschwindigkeitspfeil}\en{velocity arrow}}
+\TOline{text}{\de{automatisch}\en{automatic}}{\de{Text unter dem Bild, \texttt{none} für keinen}\en{text below the picture, \texttt{none} for no text}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Der Panzer in dem Augenblick, in dem seine Spitze die andere Seite erreicht, erst vom
+Graben, dann vom Panzer aus gesehen:}
+\en{The tank at the moment when its front reaches the other side, seen first from the
+trench, then from the tank:}
+\begin{tkzexample}[]
+\relFlyby[step=4]\par\bigskip
+\relFlyby[step=2, rest=S']
+\end{tkzexample}
+\de{Zwei Raumschiffe, beide Male der zweite Schritt:}
+\en{Two spaceships, the second step in both cases:}
+\begin{tkzexample}[]
+\relFlyby[kind=ships, step=2]\qquad
+\relFlyby[kind=ships, step=2, rest=S']
+\end{tkzexample}
+\de{Raumschiff am Mast und Auto in der Garage:}
+\en{Spaceship at the mast and car in the garage:}
+\begin{tkzexample}[]
+\relFlyby[kind=mast]\par\bigskip
+\relFlyby[kind=mast, step=2]\par\bigskip
+\relFlyby[kind=garage, step=2]\qquad
+\relFlyby[kind=garage, step=2, rest=S']
+\end{tkzexample}
+
+\subsection{\cs{relAddition}: \de{Geschwindigkeiten addieren}\en{adding velocities}}
+\begin{NewMacroBox}{relAddition}{\oarg{\de{Optionen}\en{options}}}
+\de{Zwei Raumschiffe fliegen an der Erde los, $R_1$ mit $v$ und $R_2$ mit $u$. Wie schnell
+ist $R_2$ für $R_1$? Man liest die Koordinaten eines Ereignisses auf der Weltlinie von
+$R_2$ im System von $R_1$ ab und teilt.}
+\en{Two spaceships leave the Earth, $R_1$ with $v$ and $R_2$ with $u$. How fast is $R_2$
+for $R_1$? Read off the coordinates of an event on the world line of $R_2$ in the frame
+of $R_1$ and divide.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{---}{\de{\texttt{space} zeichnet die Raumschiffe statt des Diagramms}\en{\texttt{space} draws the spaceships instead of the diagram}}
+\TOline{v}{-0.6}{\de{Geschwindigkeit von $R_1$ gegen die Erde}\en{speed of $R_1$ relative to the Earth}}
+\TOline{u}{0.8}{\de{Geschwindigkeit von $R_2$ gegen die Erde}\en{speed of $R_2$ relative to the Earth}}
+\TOline{rest}{S}{\de{\texttt{S} Erde, \texttt{S'} $R_1$, \texttt{S''} $R_2$}\en{\texttt{S} Earth, \texttt{S'} $R_1$, \texttt{S''} $R_2$}}
+\TOline{time}{2.5}{\de{Zeit des abgelesenen Ereignisses}\en{time of the event read off}}
+\TOline{arc}{true}{\de{Zirkelbögen zum Ablesen}\en{compass arcs for reading off}}
+\TOline{result}{true}{\de{Rechnung unter dem Diagramm}\en{calculation below the diagram}}
+\TOline{names}{---}{\de{Namen von Erde, $R_1$ und $R_2$}\en{names of Earth, $R_1$ and $R_2$}}
+\TOline{values}{formula}{\de{bei \texttt{space}: \texttt{formula} oder \texttt{number}}\en{for \texttt{space}: \texttt{formula} or \texttt{number}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relAddition[kind=space]\par\bigskip
+\relAddition[kind=space, rest=S', values=number]
+\end{tkzexample}
+\begin{tkzexample}[]
+\relAddition\par\bigskip \relAddition[rest=S']
+\end{tkzexample}
+
+\subsection{\cs{relTachyon}: \de{Hyperlichtsignale}\en{faster-than-light signals}}
+\begin{NewMacroBox}{relTachyon}{\oarg{\de{Optionen}\en{options}}}
+\de{$A$ schickt ein Signal mit mehrfacher Lichtgeschwindigkeit an $B$, der sich entfernt,
+und $B$ antwortet ebenso schnell in seinem System. Ist das Signal schnell genug, kommt die
+Antwort vor der Frage an. Deshalb kann es solche Signale nicht geben.}
+\en{$A$ sends a signal with several times the speed of light to $B$, who is moving away,
+and $B$ replies equally fast in their own frame. If the signal is fast enough, the reply
+arrives before the question. Therefore such signals cannot exist.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v}{0.8}{\de{Geschwindigkeit von $B$}\en{speed of $B$}}
+\TOline{distance}{11}{\de{Entfernung von $B$ beim Absenden}\en{distance of $B$ when the signal is sent}}
+\TOline{speed}{3}{\de{Geschwindigkeit des Signals in $S$, als Vielfaches von $c$}\en{speed of the signal in $S$ as a multiple of $c$}}
+\TOline{return speed}{---}{\de{Geschwindigkeit der Antwort in $S'$, sonst wie \texttt{speed}}\en{speed of the reply in $S'$, default as \texttt{speed}}}
+\TOline{readoff}{true}{\de{Ankunftszeit in $S$ ablesen}\en{read off the time of arrival in $S$}}
+\TOline{verdict}{true}{\de{Ergebnis unter dem Diagramm}\en{result below the diagram}}
+\TOline{names}{\$A\$,\$B\$}{\de{Namen}\en{names}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relTachyon\par\bigskip \relTachyon[rest=S']
+\end{tkzexample}
+\de{Mit $1{,}2\,c$ geht noch alles mit rechten Dingen zu:}
+\en{With $1.2\,c$ everything is still in order:}
+\begin{tkzexample}[]
+\relTachyon[speed=1.2, unit=0.18]
+\end{tkzexample}
+
+\subsection{\cs{relFleet}: \de{eine Flotte beschleunigt}\en{a fleet accelerates}}
+\begin{NewMacroBox}{relFleet}{\oarg{\de{Optionen}\en{options}}}
+\de{Das mittlere Schiff gibt per Licht das Kommando, und alle berücksichtigen die
+Laufzeit. In der Flotte ($S'$) beschleunigen alle gleichzeitig. Von außen beginnt das
+hintere Schiff, das vordere kommt zuletzt.}
+\en{The ship in the middle gives the command by light, and all of them allow for the
+travel time. In the fleet ($S'$) all accelerate simultaneously. Seen from outside the
+rear ship starts, the front one comes last.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v}{0.4}{\de{Geschwindigkeit der Flotte vorher}\en{speed of the fleet before}}
+\TOline{boost}{0.4}{\de{neue Geschwindigkeit, gemessen in $S'$; negativ beim Bremsen}\en{new speed measured in $S'$; negative for braking}}
+\TOline{count}{3}{\de{Zahl der Schiffe}\en{number of ships}}
+\TOline{distance}{2}{\de{Abstand in $S'$}\en{distance in $S'$}}
+\TOline{rest}{S}{\de{\texttt{S} außen, \texttt{S'} Flotte vorher, \texttt{S''} Flotte nachher}\en{\texttt{S} outside, \texttt{S'} fleet before, \texttt{S''} fleet afterwards}}
+\TOline{names}{---}{\de{Namen der Schiffe}\en{names of the ships}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relFleet[rest=S', unit=0.8]\quad \relFleet[unit=0.65]
+\end{tkzexample}
+
+\subsection{\cs{relMuon}: \de{Myonen}\en{muons}}
+\begin{NewMacroBox}{relMuon}{\oarg{\de{Optionen}\en{options}}}
+\de{Myonen entstehen in großer Höhe und leben im Mittel nur 2,2\,\textmu s. Ohne
+Relativitätstheorie kämen sie etwa 0,7\,km weit. Von der Erde aus gesehen geht ihre Uhr
+langsamer; für das Myon ist die Atmosphäre verkürzt. Beide Sichten liefern denselben
+Anteil, der den Boden erreicht.}
+\en{Muons are created at a great height and on average only live 2.2\,\textmu s. Without
+relativity they would get about 0.7\,km far. Seen from the Earth their clock runs slow;
+for the muon the atmosphere is contracted. Both views yield the same fraction that
+reaches the ground.}
+\begin{hhgymTable}
+\OptHead
+\TOline{v}{0.998}{\de{Geschwindigkeit}\en{speed}}
+\TOline{height}{10}{\de{Höhe in km}\en{height in km}}
+\TOline{lifetime}{2.2}{\de{mittlere Lebensdauer in \textmu s}\en{mean lifetime in \textmu s}}
+\TOline{rest}{S}{\de{\texttt{S} Erde, \texttt{S'} Myon}\en{\texttt{S} Earth, \texttt{S'} muon}}
+\TOline{size}{4.5}{\de{gezeichnete Höhe in cm, je Sicht mit eigenem Maßstab}\en{drawn height in cm, with a scale of its own for each view}}
+\TOline{values}{true}{\de{Flugzeit und Anteil}\en{time of flight and fraction}}
+\TOline{text}{\de{automatisch}\en{automatic}}{\de{Text unter dem Bild}\en{text below the picture}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\relMuon\qquad \relMuon[rest=S']
+\end{tkzexample}
+\de{Den Anteil liefert auch \cs{relCalc} mit \texttt{muon fraction} und den Optionen
+\texttt{v}, \texttt{height} und \texttt{lifetime}:}
+\en{The fraction is also returned by \cs{relCalc} with \texttt{muon fraction} and the
+options \texttt{v}, \texttt{height} and \texttt{lifetime}:}
+\begin{tkzltxexample}[]
+$\relCalc[precision=3]{muon fraction}{v=0.99, height=5}$
+\end{tkzltxexample}
+\begin{center}
+$\relCalc[precision=3]{muon fraction}{v=0.99, height=5}$
+\end{center}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{rel twin earth}{draw, line width=1.4pt}{\de{Weltlinie der Erde}\en{world line of the Earth}}
+\hhgymStyle{line}{rel twin ship}{relblue, draw, line width=1.4pt, line join=round}{\de{Weltlinie des Reisenden}\en{world line of the traveller}}
+\hhgymStyle{line}{rel greeting}{draw, line width=0.6pt, -\{Stealth[\dots]\}}{\de{Grüße}\en{greetings}}
+\hhgymStyle{line}{rel greeting earth}{relred}{\de{Grüße von der Erde}\en{greetings from the Earth}}
+\hhgymStyle{line}{rel greeting ship}{relgreen}{\de{Grüße vom Raumschiff}\en{greetings from the spaceship}}
+\hhgymStyle{text}{rel age}{font=\textbackslash scriptsize, inner sep=3pt}{\de{Altersangaben, Zeiten}\en{ages, times}}
+\hhgymStyle{line}{rel jump}{draw=orange!90!black, line width=3pt, opacity=0.6}{\de{Zeitsprung bei der Umkehr}\en{jump in time at the turn}}
+\hhgymStyle{line}{rel gap}{relgreen}{\de{Graben, Garage, Mast, erstes Raumschiff}\en{trench, garage, mast, first spaceship}}
+\hhgymStyle{line}{rel object}{relblue}{\de{bewegter Körper}\en{moving body}}
+\hhgymStyle{line}{rel snapshot}{draw, line width=3pt}{\de{Momentaufnahme}\en{snapshot}}
+\hhgymStyle{line}{rel known}{draw=orange!90!black, line width=1.4pt}{\de{Teil, den das Signal erreicht hat}\en{part reached by the signal}}
+\hhgymStyle{line}{rel ship}{draw, line width=0.8pt, fill=relblue!12, \dots}{\de{Rumpf von Rakete, Panzer, Auto}\en{body of rocket, tank, car}}
+\hhgymStyle{line}{rel ship detail}{draw, line width=0.6pt, fill=black!18, \dots}{\de{Flossen, Ketten}\en{fins, tracks}}
+\hhgymStyle{line}{rel ship window}{draw, line width=0.5pt, fill=white}{\de{Fenster, Räder}\en{windows, wheels}}
+\hhgymStyle{line}{rel garage}{draw, line width=1.6pt}{\de{Garage und Mast}\en{garage and mast}}
+\hhgymStyle{text}{rel paradox}{relred, font=\textbackslash footnotesize, \dots}{\de{Ergebnis bei Hyperlicht}\en{result for faster-than-light signals}}
+\hhgymStyle{line}{rel fleet}{relblue, draw, line width=1.1pt, line join=round}{\de{Weltlinien der Flotte}\en{world lines of the fleet}}
+\hhgymStyle{dot}{rel muon}{circle, inner sep=0pt, minimum size=6pt, fill=relred}{\de{Myon}\en{muon}}
+\hhgymStyle{line}{rel range}{draw, line width=1.6pt, -\{Stealth[\dots]\}}{\de{Reichweite}\en{range}}
+\end{hhgymStyles}
+\de{Dazu kommen \texttt{rel soil} (Boden) und \texttt{rel air} (Atmosphäre) als Füllungen.
+Einige Stile geändert:}
+\en{In addition there are the fills \texttt{rel soil} (ground) and \texttt{rel air}
+(atmosphere). Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{rel ship/.append style={fill=yellow!30}, rel object/.style={black},
+  rel gap/.style={violet}}
+\relFlyby[kind=ships, values=false, text=none]}
+\end{tkzexample}

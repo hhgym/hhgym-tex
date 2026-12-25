@@ -800,10 +800,17 @@ end
 ------------------------------------------------------------------------
 -- 6. Ausfuehren, Werte, fertige Abbildungen
 ------------------------------------------------------------------------
+local parts
+function T.parts()                           -- gemeinsame Bausteine der Bibliotheken
+  parts = parts or require("hhgym-relativity-parts")(T)
+  return parts
+end
 local function loadlibs(libs)
   for _, l in ipairs(K.splittop(libs or "")) do
     if trim(l) ~= "" then require("hhgym-relativity-" .. trim(l))(T) end end
 end
+-- Funktion T[name] einer Bibliothek aufrufen (laedt sie vorher)
+function T.call(libs, name, ...) loadlibs(libs) return T[name](...) end
 local function build(defs, scene, flags)
   local W = newscene(scene, flags)
   for _, d in ipairs(defs or {}) do
