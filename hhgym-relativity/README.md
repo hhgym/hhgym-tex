@@ -22,8 +22,8 @@ Schnittpunkte und Zahlen an.
 
 ```latex
 \usepackage{hhgym-relativity}
-\usepackage[construction,clocks,scenes,ether,optics,dynamics,gravity,experiments,fields,acceleration,cones,worksheet,animation]{hhgym-relativity}   % oder gleich mit Bibliotheken
-\usetikzrelativitylibrary{construction,clocks,scenes,ether,optics,dynamics,gravity,experiments,fields,acceleration,cones,worksheet,animation}   % oder später in der Präambel
+\usepackage[construction,clocks,scenes,ether,optics,dynamics,gravity,experiments,fields,acceleration,blackholes,cones,worksheet,animation]{hhgym-relativity}   % oder gleich mit Bibliotheken
+\usetikzrelativitylibrary{construction,clocks,scenes,ether,optics,dynamics,gravity,experiments,fields,acceleration,blackholes,cones,worksheet,animation}   % oder später in der Präambel
 ```
 
 ```latex
@@ -52,6 +52,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | `experiments` | Atomuhren im Flugzeug (Hafele, Keating), Dopplereffekt schneller Atome (Ives, Stilwell), Licht im Schwerefeld (Pound, Rebka), Sagnac-Effekt |
 | `fields` | Feld schneller Ladungen, Abstrahlung beim Abbremsen, Leiter und bewegte Ladung, Magnetfeld als elektrisches Feld, Magnet und Spule |
 | `acceleration` | Zwillinge mit sanfter Umkehr, rotierende Scheibe (Ehrenfest) |
+| `blackholes` | Rotierende und geladene Schwarze Löcher: Ergosphäre, mitgeführtes Licht, besondere Bahnen, Lichtkegel, Penrose-Diagramm |
 | `cones` | Lichtkegel mit zwei Raumrichtungen, Ebenen der Gleichzeitigkeit, Schnitte, kreisender Körper |
 | `worksheet` | Diagramme leer und ausgefüllt zum Ausdrucken, Diagrammpapier, Maßstabsstreifen, Tabellen mit Lücken, Aufgaben mit Zufallszahlen und Lösungen |
 | `animation` | Schritte für Folien, Bildfolgen und Animationen im PDF, wandernde Linie der Gleichzeitigkeit |

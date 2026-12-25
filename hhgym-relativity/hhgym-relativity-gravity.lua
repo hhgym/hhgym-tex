@@ -91,6 +91,7 @@ T.calcs["deflection"] = function(m)          -- Bogensekunden, r in km
 -- \relBlackHoleCones: Lichtkegel ueber r in drei Koordinatensystemen
 ------------------------------------------------------------------------
 new("blackholecones", "coordinates;max;time;width;at;cone times;size;rays;fall;start;marks;names;text")
+T.gravityparts = { cone = cone, zigzag = zigzag, inbox = inbox }   -- auch fuer die Bibliothek blackholes
 function cmd.blackholecones.draw(W, _, m, rest, o)
   local de = W.lang == "de"
   local kind = choice("coordinates", str(m.coordinates, "schwarzschild"), "schwarzschild;eddington;painleve")
