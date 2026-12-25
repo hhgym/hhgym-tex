@@ -38,45 +38,7 @@ local function arc(o, style, p, r, a, b)
   o:param(style, function(z) return p[1] + r * cos(z), p[2] + r * sin(z) end,
     function(z) return -r * sin(z), r * cos(z) end, a, b, max(1, floor(abs(b - a) / 0.6 + 0.99)))
 end
--- Schrittweite 1, 2, 5, ... mit hoechstens n Schritten bis top
-local function step(top, n)
-  local s = 10 ^ floor(math.log(top / n, 10))
-  for _, k in ipairs{ 1, 2, 5, 10 } do if k * s * n >= top * (1 - 1e-9) then return k * s end end
-  return 10 * s
-end
--- Achsenkreuz mit Zahlen; liefert die Abbildungen X und Y
-local function plane(o, w, h, xmax, ymax, xt, yt, xs, ys)
-  local function X(x) return x / xmax * w end
-  local function Y(y) return y / ymax * h end
-  o:line("rel axis,rel axis tip", { 0, 0 }, { w + 0.4, 0 }); o:node("rel axis label,right", { w + 0.4, 0 }, xt)
-  o:line("rel axis,rel axis tip", { 0, 0 }, { 0, h + 0.4 }); o:node("rel axis label,above", { 0, h + 0.4 }, yt)
-  xs, ys = xs or step(xmax, 6), ys or step(ymax, 5)
-  for i = 1, floor(xmax / xs + 1e-6) do
-    o:line("rel tick", { X(i * xs), 0.06 }, { X(i * xs), -0.06 }); o:node("rel tick label,below", { X(i * xs), 0 }, number(i * xs)) end
-  for i = 1, floor(ymax / ys + 1e-6) do
-    o:line("rel tick", { 0.06, Y(i * ys) }, { -0.06, Y(i * ys) }); o:node("rel tick label,left", { 0, Y(i * ys) }, number(i * ys)) end
-  return X, Y
-end
--- Kurve aus Punkten fn(s) = x, y; endet an der Oberkante
-local function curve(o, style, X, Y, fn, a, b, xmax, ymax)
-  local q, last = {}, nil
-  for i = 0, 160 do
-    local x, y = fn(a + (b - a) * i / 160)
-    if y > ymax or x > xmax then
-      if last then
-        local s = min(y > last[2] and (ymax - last[2]) / (y - last[2]) or 1, x > last[1] and (xmax - last[1]) / (x - last[1]) or 1)
-        q[#q + 1] = { X(last[1] + s * (x - last[1])), Y(last[2] + s * (y - last[2])) } end
-      break end
-    last = { x, y }; q[#q + 1] = { X(x), Y(y) }
-  end
-  o:poly(style .. ",line join=round", q)
-end
-local function legend(o, x, y, list)
-  for i, l in ipairs(list) do
-    local z = y - 0.55 * (i - 1)
-    if l[3] then o:node(l[1], { x + 0.3, z }, "") else o:line(l[1], { x, z }, { x + 0.6, z }) end
-    o:node("rel clock label,right", { x + 0.65, z }, l[2]) end
-end
+local step, plane, curve, legend = P.step, P.plane, P.curve, P.legend
 local function words(W) return W.lang == "de" and { "relativistisch", "klassisch", "Messung" } or { "relativistic", "classical", "measurement" } end
 
 ------------------------------------------------------------------------
