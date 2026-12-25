@@ -2,6 +2,7 @@
 -- Diagrammpapier, Massstabsstreifen und Tabellen mit Luecken
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 return function(T)
+require("hhgym-relativity-exercises")(T)
 local K, D, R = T.K, T.D, T.R
 local cmd, str, join, num, warn, number = T.cmd, T.str, T.join, T.I.num, T.I.warn, T.number
 local floor, ceil, sqrt, abs = math.floor, math.ceil, math.sqrt, math.abs

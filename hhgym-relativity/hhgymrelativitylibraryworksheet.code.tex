@@ -5,7 +5,10 @@
 %%   \relBoth[<Optionen>]{<Inhalt>}         leer und ausgefuellt nebeneinander
 %%   \relTable[<Optionen>]{<Ereignisse>}    Koordinaten mit Luecken
 %%   \relBlank[<Optionen>]{<Name>}{<Groesse>}  Luecke mit Wert
-%% Rechnung: hhgym-relativity-worksheet.lua
+%%   \relTask[<Optionen>]{<Name>}           Zufallsaufgabe mit Text, teils mit Bild
+%%   \relSolution[always]{<Name>}           Loesungsweg dazu
+%%   \relSheet[<Optionen>]{<Name>}          mehrere Aufgaben <Name>-1, <Name>-2, ...
+%% Rechnung: hhgym-relativity-worksheet.lua, hhgym-relativity-exercises.lua
 %% Copyright (C) 2026. LPPL 1.3c oder spaeter.
 \edef\rl@libs{\ifx\rl@libs\@empty\else\rl@libs,\fi worksheet}
 \colorlet{relsolutioncolor}{relred}
@@ -44,6 +47,34 @@
     \renewcommand\arraystretch{1.3}%
     \hhgym@result\hline\end{tabular}%
   \endgroup}
+% Aufgaben: Zahlen in der Schreibweise der Sprache
+\newcommand\reltasknum[1]{\pgfmathprintnumber[fixed, precision=6]{#1}}
+\newcommand\reltaskblank[2][3em]{\begingroup\def\rl@bwidth{#1}\relblank{#2}\endgroup}
+\newcommand\relTaskHead[1]{\textbf{#1.}\enspace}
+\newcommand\relsheetsep{\par\medskip}
+\def\rl@exercise#1#2#3{%
+  \begingroup
+    \hhgym@setlang
+    \protected@edef\rl@all{call('\rl@libs','exercise','#1',[==[\unexpanded{#2}]==],[==[#3]==],'\hhgym@lg',\ifhhgym@solutions true\else false\fi)}%
+    \edef\rl@all{\detokenize\expandafter{\rl@all}}%
+    \hhgym@luacall{hhgym-relativity}{\rl@all}%
+    \def\rl@tmp{de}%
+    \ifx\hhgym@lg\rl@tmp\pgfkeys{/pgf/number format/.cd, use comma}%
+    \else\pgfkeys{/pgf/number format/.cd, use period}\fi
+    \pgfkeys{/pgf/number format/.cd, 1000 sep={\,}, min exponent for 1000 sep=4}%
+    \hhgym@result
+  \endgroup}
+\newcommand\relSheet[2][]{\rl@exercise{sheet}{#1}{#2}}
+% Die Optionen einer Aufgabe bleiben fuer \relSolution gespeichert
+\newcommand\relTask[2][]{%
+  \protected@edef\rl@tmp{\ifcsname rl@opt@relTask\endcsname\csname rl@opt@relTask\endcsname,\fi#1}%
+  \global\expandafter\let\csname rl@task@#2\endcsname\rl@tmp
+  \expandafter\rl@taskrun\expandafter{\rl@tmp}{task}{#2}}
+\def\rl@taskrun#1#2#3{\rl@exercise{#2}{#1}{#3}}
+\newcommand\relSolution[2][]{%
+  \@ifundefined{rl@task@#2}{\PackageError{hhgym-relativity}{Aufgabe '#2' unbekannt}{}}{%
+    \edef\rl@tmp{\unexpanded\expandafter\expandafter\expandafter{\csname rl@task@#2\endcsname},\unexpanded{#1}}%
+    \expandafter\rl@taskrun\expandafter{\rl@tmp}{solution}{#2}}}
 % Derselbe Inhalt ohne und mit Loesung
 \def\rl@bothsep{\qquad}
 \newcommand\relBoth[2][]{%
