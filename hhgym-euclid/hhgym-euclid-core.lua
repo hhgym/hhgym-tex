@@ -223,6 +223,30 @@ local function twinpoint(f, P, O, role)
   f:new(X)
   return X
 end
+-- Ecken aus Angaben oder aus vorhandenen Punkten; default = Angaben, wenn beides fehlt.
+-- Ergibt die Menge des Angegebenen oder nil (fuer dressed).
+function E.build(f, P, O, default)
+  local sol, kind, given = solve(O)
+  if not sol then
+    local there = 0
+    for _, n in ipairs(P) do if E.point(n) then there = there + 1 end end
+    if there > 0 and there < #P then fail("Von den Punkten " .. table.concat(P, ", ") .. " gibt es nur " .. there) end
+    if there == 0 then
+      for k, v in pairs(default) do O[k] = v end
+      sol, kind, given = solve(O)
+    end
+  end
+  if sol then
+    local i = num(O.solution, 1)
+    if not sol[i] then fail("Es gibt nur " .. #sol .. " Loesung") end
+    place(f, P, O, sol, kind, given, i)
+    return given
+  end
+  if abs(cross(P[1], P[2], P[3])) < 1e-6 then fail("Die drei Punkte liegen auf einer Geraden") end
+  f:triangle(P[1], P[2], P[3])
+end
+E.trianglekeys = parts
+E.sidename, E.anglename = sidename, anglename
 C.triangle = { args = 3, free = true, known = D.set(parts), run = function(f, P, O)
   local sol, kind, given, role = solve(O)
   if not sol then

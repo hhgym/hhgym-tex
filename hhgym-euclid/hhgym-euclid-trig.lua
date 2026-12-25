@@ -910,4 +910,8 @@ T.trigsolutions = { known = D.set("range;axis;general"), run = function(q, O)
   local one, all = solutions(fn, c, lo, hi)
   return solutiontext(q, fn, x, one, all, yes(O.general))
 end }
+-- Bausteine fuer hhgym-euclid-addition.lua
+E.trig = { frame = frame, axes = axes, oncircle = oncircle, outer = outer, wedge = wedge, draw = draw, node = node, setup = setup,
+  sind = sind, cosd = cosd, n3 = n3 }
+require("hhgym-euclid-addition")
 return E
