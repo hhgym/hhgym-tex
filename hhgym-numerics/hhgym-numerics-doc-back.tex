@@ -1,0 +1,85 @@
+% hhgym-numerics: Hintergrund / background
+\section{\de{Mathematischer Hintergrund}\en{Mathematical background}}
+\subsection{\de{Vorzeichenwechsel und Intervallschachtelung}\en{Sign change and nested intervals}}
+\de{Hat eine stetige Funktion an den Rändern von $[a;b]$ verschiedene Vorzeichen, dann hat sie dazwischen eine Nullstelle
+(Zwischenwertsatz). Die Bisektion halbiert das Intervall und behält die Hälfte mit dem Vorzeichenwechsel. Nach $n$ Schritten ist
+das Intervall noch $\frac{b-a}{2^n}$ breit. Zehn Schritte bringen also den Faktor 1024, das sind ungefähr drei Dezimalstellen.}
+\en{If a continuous function has different signs at the ends of $[a,b]$, it has a root in between (intermediate value theorem).
+Bisection halves the interval and keeps the half with the sign change. After $n$ steps the width of the interval is
+$\frac{b-a}{2^n}$. So ten steps bring a factor of 1024, which is about three decimals.}
+
+\subsection{\de{Newton-Verfahren}\en{Newton's method}}
+\de{Die Tangente im Punkt $(x_n\,|\,f(x_n))$ hat die Gleichung $y=f(x_n)+f'(x_n)(x-x_n)$. Setzt man $y=0$ und löst nach $x$
+auf, entsteht}
+\en{The tangent at $(x_n, f(x_n))$ has the equation $y=f(x_n)+f'(x_n)(x-x_n)$. Setting $y=0$ and solving for $x$ gives}
+\[ x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}. \]
+\de{Für $f(x)=x^2-a$ wird daraus $x_{n+1}=\frac{1}{2}\left(x_n+\frac{a}{x_n}\right)$, das Heron-Verfahren. Ist $f'(x^*)\neq 0$ und liegt der
+Startwert nahe genug an der Nullstelle $x^*$, gilt für den Fehler $e_n=x_n-x^*$ ungefähr}
+\en{For $f(x)=x^2-a$ this becomes $x_{n+1}=\frac{1}{2}\left(x_n+\frac{a}{x_n}\right)$, Heron's method. If $f'(x^*)\neq 0$ and the starting value
+is close enough to the root $x^*$, the error $e_n=x_n-x^*$ satisfies approximately}
+\[ e_{n+1}\approx\frac{f''(x^*)}{2f'(x^*)}\cdot e_n^2. \]
+\de{Der Fehler wird in jedem Schritt etwa quadriert, die Zahl der genauen Stellen verdoppelt sich ungefähr. Das heißt quadratische
+Konvergenz. Bei einer doppelten Nullstelle ist $f'(x^*)=0$, und der Fehler halbiert sich nur noch.}
+\en{In every step the error is roughly squared, and the number of correct digits roughly doubles. This is called quadratic
+convergence. At a double root $f'(x^*)=0$, and the error is only halved.}
+
+\subsection{\de{Wann es scheitert}\en{When it fails}}
+\de{Ist $f'(x_n)=0$, gibt es keinen Schnittpunkt mit der Achse. Für $f(x)=x^3-2x+2$ und $x_0=0$ folgt $x_1=1$ und $x_2=0$: Die Werte drehen
+sich im Kreis. Für $f(x)=\sqrt[3]{x}$ ist $x_{n+1}=-2x_n$, die Werte laufen also immer weiter weg. Ein guter Startwert ist deshalb
+wichtig; man findet ihn mit einer Wertetabelle oder mit einigen Schritten der Bisektion.}
+\en{If $f'(x_n)=0$, there is no intersection with the axis. For $f(x)=x^3-2x+2$ and $x_0=0$ we get $x_1=1$ and $x_2=0$: the values go
+round in a circle. For $f(x)=\sqrt[3]{x}$ we have $x_{n+1}=-2x_n$, so the values move further and further away. This is why a good starting
+value matters; you find it with a table of values or with a few steps of bisection.}
+
+\subsection{\de{Sekanten, Regula falsi und Illinois}\en{Secants, false position and Illinois}}
+\de{Das Sekantenverfahren ersetzt $f'(x_n)$ durch die Steigung der Sekante durch die letzten zwei Punkte. Es braucht keine
+Ableitung und nur einen neuen Funktionswert je Schritt. Der Exponent in der Fehlerformel ist der goldene Schnitt
+$\frac{1+\sqrt5}{2}\approx 1{,}618$ statt 2.}
+\en{The secant method replaces $f'(x_n)$ by the slope of the secant through the last two points. It needs no derivative and only one new
+function value per step. The exponent in the error formula is the golden ratio $\frac{1+\sqrt5}{2}\approx 1.618$ instead of 2.}
+
+\de{Die Regula falsi benutzt dieselbe Gerade, behält aber immer ein Intervall mit Vorzeichenwechsel. Ist die Funktion dort gekrümmt, bleibt
+ein Rand für immer liegen, und der Fehler schrumpft nur um einen festen Faktor. Das Illinois-Verfahren halbiert den
+Funktionswert an diesem Rand, sobald er zweimal hintereinander liegen bleibt.}
+\en{False position uses the same line but always keeps an interval with a sign change. If the function is curved there, one
+end stays where it is forever, and the error only shrinks by a fixed factor. The Illinois method halves the function value at this
+end as soon as it has stayed twice in a row.}
+
+\subsection{\de{Halley und Brent}\en{Halley and Brent}}
+\de{Das Halley-Verfahren legt statt der Tangente eine Hyperbel an, die im Berührpunkt auch dieselbe zweite Ableitung hat:}
+\en{Instead of the tangent, Halley's method uses a hyperbola that also has the same second derivative at the point of contact:}
+\[ x_{n+1}=x_n-\frac{2f(x_n)f'(x_n)}{2f'(x_n)^2-f(x_n)f''(x_n)}. \]
+\de{Die Zahl der genauen Stellen verdreifacht sich ungefähr. Das Brent-Verfahren schätzt die Nullstelle mit einer Sekante oder einer
+Parabel in $y$ durch drei Punkte (inverse quadratische Interpolation). Bringt die Schätzung das Intervall nicht schnell genug voran, halbiert es. So ist
+es so sicher wie die Bisektion und meist fast so schnell wie das Sekantenverfahren.}
+\en{The number of correct digits roughly triples. Brent's method estimates the root with a secant or a parabola in $y$ through three
+points (inverse quadratic interpolation). If the estimate does not shrink the interval fast enough, it halves. So it is as safe as bisection and
+usually almost as fast as the secant method.}
+
+\subsection{\de{Horner-Schema}\en{Horner's scheme}}
+\de{Klammert man immer wieder $x$ aus, wird aus $a_3x^3+a_2x^2+a_1x+a_0$ der Term $((a_3x+a_2)x+a_1)x+a_0$. Er braucht nur drei
+Multiplikationen. Die Zwischenergebnisse an der Stelle $x_0$ sind zugleich die Koeffizienten von $q(x)$ in}
+\en{Factoring out $x$ again and again turns $a_3x^3+a_2x^2+a_1x+a_0$ into $((a_3x+a_2)x+a_1)x+a_0$, which needs only three
+multiplications. The intermediate results at $x_0$ are also the coefficients of $q(x)$ in}
+\[ p(x)=(x-x_0)\cdot q(x)+p(x_0). \]
+\de{Ist $x_0$ eine Nullstelle, bleibt kein Rest, und man hat sie abgespalten. Rechnet man mit $q$ an derselben Stelle weiter, ist der nächste
+Rest $p'(x_0)$, danach folgt $\frac{1}{2}p''(x_0)$ und so weiter.}
+\en{If $x_0$ is a root, there is no remainder, and the root has been divided off. Continuing with $q$ at the same value, the next remainder
+is $p'(x_0)$, then follows $\frac{1}{2}p''(x_0)$ and so on.}
+
+\subsection{\de{Alle Nullstellen zugleich}\en{All roots at once}}
+\de{Ein Polynom mit höchstem Koeffizienten 1 zerfällt in $p(x)=(x-z_1)(x-z_2)\cdots(x-z_d)$ mit komplexen Nullstellen. Kennt man alle bis auf $z_1$, dann ist
+$z_1=x-\frac{p(x)}{(x-z_2)\cdots(x-z_d)}$ für jedes andere $x$. Weierstraß setzt für alle Nullstellen die aktuellen Näherungen ein:}
+\en{A polynomial with leading coefficient 1 factors into $p(x)=(x-z_1)(x-z_2)\cdots(x-z_d)$ with complex roots. If all but $z_1$ are known, then
+$z_1=x-\frac{p(x)}{(x-z_2)\cdots(x-z_d)}$ for every other $x$. Weierstrass inserts the current approximations for all roots:}
+\[ z_k\;\leftarrow\;z_k-\frac{p(z_k)}{\prod_{j\neq k}(z_k-z_j)}. \]
+\de{Die Startwerte liegen gleichmäßig auf einem Kreis, der gegen die reelle Achse etwas gedreht ist. Sonst blieben die Näherungen bei
+reellen Koeffizienten spiegelbildlich und fänden manche Nullstellen nicht.}
+\en{The starting values are spaced evenly on a circle that is slightly rotated against the real axis. Otherwise, with real
+coefficients, the approximations would stay mirror images of each other and miss some roots.}
+
+\subsection{\de{Genauigkeit}\en{Accuracy}}
+\de{Das Paket rechnet mit etwa 16 geltenden Ziffern, das Horner-Schema mit genauen Brüchen. Fehler unter ungefähr $10^{-15}$ kann es nicht
+mehr unterscheiden und zeigt sie als 0. Die genaue Nullstelle $x^*$ für Fehler und unterstrichene Ziffern bestimmt es im Hintergrund.}
+\en{The package computes with about 16 significant digits, Horner's scheme with exact fractions. Errors below about $10^{-15}$ cannot be told
+apart and are shown as 0. The exact root $x^*$ needed for errors and underlined digits is found in the background.}

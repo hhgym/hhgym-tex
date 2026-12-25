@@ -1,0 +1,173 @@
+-- hhgym-numerics-plot.lua -- Koordinatensysteme mit Ausschnitt fuer hhgym-numerics
+-- Copyright (C) 2026. LPPL 1.3c oder spaeter.
+--
+--   V = T.view(x1, x2, y1, y2, X, Y, w, h)   Fenster [x1,x2] x [y1,y2] auf das Rechteck mit der
+--                                            linken unteren Ecke (X, Y), Breite w, Hoehe h in cm
+--   V:p(x, y)                                Punkt in cm (weit ausserhalb: begrenzt)
+--   T.axes(C, V, opts)                       Achsen, Teilstriche, Zahlen, Gitter
+--   T.graph(C, V, f, stil)                   Graph, mit Luecken bei Polen und Definitionsluecken
+--   T.clip(C, V, function() .. end)          Zeichnung auf das Fenster beschraenken
+return function(T)
+local K, D, B, R = T.K, T.D, T.B, T.R
+local fmt, max, min, abs, floor, ceil = K.fmt, math.max, math.min, math.abs, math.floor, math.ceil
+
+local V = {}
+V.__index = V
+function T.view(x1, x2, y1, y2, X, Y, w, h)
+  return setmetatable({ x1 = x1, x2 = x2, y1 = y1, y2 = y2, X = X, Y = Y, w = w, h = h, sx = w / (x2 - x1), sy = h / (y2 - y1) }, V)
+end
+local function lim(v, a, b) return v ~= v and a or max(a, min(b, v)) end
+function V:p(x, y)
+  return { lim(self.X + (x - self.x1) * self.sx, self.X - 30, self.X + self.w + 30), lim(self.Y + (y - self.y1) * self.sy, self.Y - 30, self.Y + self.h + 30) }
+end
+function V:inside(x, y, e)
+  e = e or 1e-9
+  local dx, dy = e * (self.x2 - self.x1), e * (self.y2 - self.y1)
+  return x >= self.x1 - dx and x <= self.x2 + dx and (not y or y >= self.y1 - dy and y <= self.y2 + dy)
+end
+function T.clip(C, v, body)
+  local o = C.o
+  local bb = o.bb
+  o.bb = { math.huge, math.huge, -math.huge, -math.huge }
+  local at = o.at
+  o:stage(1)
+  o:emit("\\begin{scope}")
+  o:emit(("\\clip (%s,%s) rectangle (%s,%s);"):format(fmt(v.X), fmt(v.Y), fmt(v.X + v.w), fmt(v.Y + v.h)))
+  o:stage(at)
+  body()
+  o:emit("\\end{scope}")
+  o.bb = bb
+end
+
+local function ticks(a, b, st)
+  local L = {}
+  if st and st > 0 and (b - a) / st < 400 then
+    for i = ceil(a / st - 1e-9), floor(b / st + 1e-9) do L[#L + 1] = i * st end
+  end
+  return L
+end
+local function ticklabel(x, st, lang)
+  local d = max(0, -floor(math.log(st, 10) + 1e-9))
+  while d < 9 and abs(st * 10 ^ d - floor(st * 10 ^ d + 0.5)) > 1e-6 do d = d + 1 end
+  local s = string.format("%." .. min(d, 9) .. "f", x)
+  return lang == "en" and s or (s:gsub("%.", function() return "{,}" end))
+end
+T.ticklabel = ticklabel
+-- a: xticks, yticks (auto|none|Zahl), grid, labels, free(X, unten) -> darf dort eine Zahl stehen?
+function T.axes(C, v, a)
+  local o = C.o
+  local function step(value, span, len, dist)
+    if value == "none" then return nil end
+    return value and value ~= true and value ~= "auto" and T.number(value) or B.nice(span, max(2, floor(len / dist)))
+  end
+  local tx, ty = step(a.xticks, v.x2 - v.x1, v.w, 1), step(a.yticks, v.y2 - v.y1, v.h, 0.9)
+  local ox = v:inside(0) and 0 or v.x1                         -- Lage der y-Achse
+  local oy = (v.y1 <= 0 and v.y2 >= 0) and 0 or v.y1
+  if a.grid then
+    for _, x in ipairs(ticks(v.x1, v.x2, tx)) do o:line("num grid", v:p(x, v.y1), v:p(x, v.y2)) end
+    for _, y in ipairs(ticks(v.y1, v.y2, ty)) do o:line("num grid", v:p(v.x1, y), v:p(v.x2, y)) end
+  end
+  local e = a.arrows == false and 0 or 0.35
+  local A, O2 = v:p(v.x1, oy), v:p(v.x2, oy)
+  o:line("num axis" .. (e > 0 and ",num axis arrow" or ""), A, { O2[1] + e, O2[2] })
+  local U, W = v:p(ox, v.y1), v:p(ox, v.y2)
+  if a.yaxis ~= false then o:line("num axis" .. (e > 0 and ",num axis arrow" or ""), U, { W[1], W[2] + e }) end
+  if e > 0 then
+    o:node("num axis label, anchor=west", { O2[1] + e, O2[2] }, a.xname or "$x$")
+    if a.yaxis ~= false then o:node("num axis label, anchor=south", { W[1], W[2] + e }, a.yname or "$y$") end
+  end
+  for _, x in ipairs(ticks(v.x1, v.x2, tx)) do
+    local p = v:p(x, oy)
+    if abs(x - ox) > 1e-9 * (v.x2 - v.x1) or a.yaxis == false then
+      o:line("num tick", { p[1], p[2] - 0.07 }, { p[1], p[2] + 0.07 })
+      if not a.free or a.free(p[1]) then
+        o:node("num tick label, anchor=north", { p[1], p[2] - 0.1 }, "$" .. ticklabel(x, tx, C.lang) .. "$")
+      end
+    end
+  end
+  if a.yaxis ~= false then
+    for _, y in ipairs(ticks(v.y1, v.y2, ty)) do
+      local p = v:p(ox, y)
+      if abs(y - oy) > 1e-9 * (v.y2 - v.y1) then
+        o:line("num tick", { p[1] - 0.07, p[2] }, { p[1] + 0.07, p[2] })
+        o:node("num tick label, anchor=east", { p[1] - 0.1, p[2] }, "$" .. ticklabel(y, ty, C.lang) .. "$")
+      end
+    end
+  end
+  return ox, oy
+end
+
+-- Graph: Stuecke, auf denen f definiert ist; Pole trennen
+function T.graph(C, v, f, style)
+  local lo, hi = v.y1 - 1.5 * (v.y2 - v.y1), v.y2 + 1.5 * (v.y2 - v.y1)
+  local function g(x)
+    local y = f(x)
+    if type(y) ~= "number" or y ~= y then return nil end
+    return max(lo, min(hi, y))
+  end
+  local n = 480
+  local st = (v.x2 - v.x1) / n
+  local function edge(a, b)                     -- g(a) definiert, g(b) nicht: Rand suchen
+    for _ = 1, 40 do
+      local m = (a + b) / 2
+      if g(m) then a = m else b = m end
+    end
+    return a
+  end
+  local pieces, run, prev = {}, nil, nil
+  local function put(x, y) run = run or {} run[#run + 1] = { x, y } end
+  local function stop() if run and #run > 1 then pieces[#pieces + 1] = run end run = nil end
+  for i = 0, n do
+    local x = v.x1 + i * st
+    local y = g(x)
+    if y then
+      if prev == nil and i > 0 then local e = edge(x, x - st) put(e, g(e))
+      elseif prev and (prev == lo and y == hi or prev == hi and y == lo) then stop() end
+      put(x, y)
+    elseif prev then
+      local e = edge(x - st, x)
+      put(e, g(e))
+      stop()
+    end
+    prev = y
+  end
+  stop()
+  -- jeden dritten Punkt verwenden, Tangenten aus den Nachbarn (Hermite); Knicke bleiben fast genau
+  for _, r in ipairs(pieces) do
+    local L, k = {}, #r
+    local function slope(i)
+      local a, b = r[max(1, i - 1)], r[min(k, i + 1)]
+      return (b[2] - a[2]) / (b[1] - a[1])
+    end
+    local i = 1
+    L[1] = v:p(r[1][1], r[1][2])
+    while i < k do
+      local j = min(k, i + 3)
+      local s = (r[j][2] - r[i][2]) / (r[j][1] - r[i][1])
+      local u, w = slope(i), slope(j)
+      local mid = r[min(k, i + 1)]
+      local bent = abs(mid[2] - (r[i][2] + s * (mid[1] - r[i][1]))) * v.sy > 0.05 or r[i][1] == r[1][1] or j == k
+      if bent then                                             -- Raender, Knicke, enge Boegen: Strecken
+        for l = i + 1, j do L[#L + 1] = v:p(r[l][1], r[l][2]) end
+      else
+        local h = (r[j][1] - r[i][1]) / 3
+        local p, q, e = v:p(r[i][1] + h, r[i][2] + h * u), v:p(r[j][1] - h, r[j][2] - h * w), v:p(r[j][1], r[j][2])
+        L[#L + 1] = { p[1], p[2], q[1], q[2], e[1], e[2] }
+      end
+      i = j
+    end
+    C.o:run(style, L)
+  end
+  return pieces
+end
+
+-- Platz fuer Beschriftungen auf einer Achse: belegte Abschnitte merken
+function T.slots()
+  local S = {}
+  return function(x, w, dry)
+    for _, s in ipairs(S) do if abs(s[1] - x) < (s[2] + w) / 2 then return false end end
+    if not dry then S[#S + 1] = { x, w } end
+    return true
+  end
+end
+end

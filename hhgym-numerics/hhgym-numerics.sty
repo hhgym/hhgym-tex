@@ -1,0 +1,277 @@
+%% hhgym-numerics.sty -- Numerische Verfahren Schritt fuer Schritt
+%%
+%% Version und Datum: \ProvidesPackage (unten), einzige Stelle
+%% Teil der Sammlung hhgym-tex: https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig
+%%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
+%% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
+%%
+%% Kern: Nullstellen mit Bisektion, Newton-, Halley- und Sekantenverfahren,
+%% Regula falsi, Illinois- und Brent-Verfahren als Bild, Tabelle, Rechenweg
+%% und einzelne Werte; Vergleich der Verfahren; Suche nach Startintervallen;
+%% Horner-Schema; alle Nullstellen eines Polynoms zugleich.
+%% Die Rechnung erledigen hhgym-numerics*.lua, hhgym-base-rootfinding.lua und
+%% hhgym-base-term.lua (Cache \jobname-num<n>.tex, siehe hhgym-base).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-numerics}[2026/12/25 v0.1 Numerische Verfahren Schritt fuer Schritt]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+\RequirePackage{hhgym-base}[2026/12/25]
+\RequirePackage{amsmath}
+\hhgym@useluacall
+\hhgym@setversion\num@version{hhgym-numerics}
+\def\num@liblist{}
+\DeclareOption*{\edef\num@liblist{\num@liblist,\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{numblue}{RGB}{20,120,160}
+\colorlet{numcolor}{numblue}
+\colorlet{numline}{red!75!black}            % Tangenten, Sekanten, Naeherungen
+\colorlet{numcurrent}{orange!85!black}      % Neues bei highlight
+\tikzset{
+  % Koordinatensystem
+  num axis/.style={draw=black, line width=0.7pt},
+  num axis arrow/.style={-{Stealth[length=6pt]}},
+  num axis label/.style={inner sep=2pt, font=\small},
+  num tick/.style={draw=black, line width=0.5pt},
+  num tick label/.style={inner sep=1pt, font=\footnotesize},
+  num grid/.style={draw=black!15, line width=0.3pt},
+  num graph/.style={draw=numcolor, line width=1.1pt},
+  num graph label/.style={inner sep=1pt, font=\small, text=numcolor},
+  % Verfahren
+  num line/.style={draw=numline, line width=0.7pt},
+  num drop/.style={draw=black!60, line width=0.5pt, densely dashed},
+  num dot/.style={circle, inner sep=0pt, minimum size=4pt},
+  num point/.style={num dot, fill=numcolor, draw=none},
+  num iterate/.style={num dot, fill=numline, draw=none},
+  num end/.style={fill=black},
+  num root/.style={num dot, fill=white, draw=black, line width=0.8pt, minimum size=5pt},
+  num iterate label/.style={inner sep=1pt, font=\small},
+  num interval/.style={draw=numcolor, line width=1.6pt},
+  num interval end/.style={draw=numcolor, line width=0.8pt},
+  num interval label/.style={inner sep=1pt, font=\footnotesize},
+  num zoom panel/.style={fill=numcolor!4},
+  num zoom frame/.style={draw=numcolor!70, line width=0.6pt},
+  num zoom area/.style={draw=numcolor!70, line width=0.6pt},
+  num zoom line/.style={draw=numcolor!70, line width=0.4pt, densely dashed},
+  % Vergleich
+  num compare/.style={line width=0.9pt},
+  num compare 1/.style={draw=numcolor},
+  num compare 2/.style={draw=red!75!black},
+  num compare 3/.style={draw=green!50!black},
+  num compare 4/.style={draw=orange!90!black},
+  num compare 5/.style={draw=violet},
+  num compare 6/.style={draw=black!60},
+  num compare mark/.style={num dot, draw=none, minimum size=4.5pt},
+  num compare mark 1/.style={fill=numcolor},
+  num compare mark 2/.style={fill=red!75!black},
+  num compare mark 3/.style={fill=green!50!black},
+  num compare mark 4/.style={fill=orange!90!black},
+  num compare mark 5/.style={fill=violet},
+  num compare mark 6/.style={fill=black!60},
+  num compare label/.style={inner sep=1pt, font=\small},
+  % Tabellen
+  num table/.style={draw=black!70, line width=0.5pt},
+  num table frame/.style={draw=black, line width=0.9pt},
+  num head/.style={fill=numcolor!15},
+  num head label/.style={inner sep=1pt, font=\small},
+  num number/.style={inner sep=1pt},
+  num sign change/.style={fill=orange!30},
+  num zero/.style={fill=green!30},
+  % Horner-Schema
+  num horner value/.style={inner sep=1pt},
+  num horner line/.style={draw=black, line width=0.6pt},
+  num horner arrow/.style={draw=numcolor, line width=0.5pt, -{Stealth[length=4pt]}},
+  num horner product/.style={},
+  num horner result/.style={draw=numcolor, fill=numcolor!12, line width=0.6pt},
+  % Zahlenebene
+  num start circle/.style={draw=black!45, line width=0.4pt, densely dashed},
+  num start point/.style={num dot, fill=black!60, draw=none, minimum size=3.5pt},
+  num path/.style={draw=numcolor, line width=0.6pt},
+  num path point/.style={num dot, fill=numcolor, draw=none, minimum size=2.5pt},
+  num root label/.style={inner sep=1pt, font=\small},
+  % gemeinsam
+  num text/.style={inner sep=1pt},
+  num solution/.style={text=red!80!black},
+  num covered/.style={transparency group, opacity=0},
+  num current/.style={text=numcurrent},
+  num current line/.style={draw=numcurrent},
+}
+% Schwarzweissdruck: was nur an der Farbe zu erkennen ist, bekommt eine andere Form
+\def\num@bwstyles{\tikzset{
+  num line/.append style={draw=black, line width=0.5pt},
+  num iterate/.append style={fill=white, draw=black, line width=0.7pt},
+  num end/.append style={fill=black},
+  num root/.append style={minimum size=7pt},
+  num compare 2/.append style={densely dashed},
+  num compare 3/.append style={densely dotted},
+  num compare 4/.append style={dash dot},
+  num compare 5/.append style={loosely dashed},
+  num compare 6/.append style={dash dot dot},
+  num compare mark 2/.append style={fill=white, draw=black},
+  num compare mark 3/.append style={rectangle, fill=black},
+  num compare mark 4/.append style={rectangle, fill=white, draw=black},
+  num compare mark 5/.append style={fill=black!40, draw=black},
+  num compare mark 6/.append style={rectangle, fill=black!40, draw=black},
+  num zero/.append style={fill=black!35},
+  num current/.append style={text=black, font=\bfseries\boldmath},
+  num current line/.append style={draw=black, line width=1.6pt}}}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \numset{<Befehl ohne \>={<Optionen>}, color=...}
+%--------------------------------------------------------------------------
+\newif\ifnum@cache \num@cachetrue
+\pgfqkeys{/num}{
+  color/.code={\colorlet{numcolor}{#1}},
+  cache/.is if=num@cache,
+  .unknown/.code={%
+    \begingroup\hhgym@freeze\protected@edef\num@tmp{#1}%
+    \edef\num@tmp{\endgroup\def\noexpand\num@tmp{\unexpanded\expandafter{\num@tmp}}}\num@tmp
+    \expandafter\let\csname num@opt@\pgfkeyscurrentname\endcsname\num@tmp},
+}
+\newcommand\numset[1]{\pgfqkeys{/num}{#1}}
+\def\num@default#1{\ifcsname num@opt@#1\endcsname\csname num@opt@#1\endcsname,\fi}
+
+%--------------------------------------------------------------------------
+% Zeichnen: \num@draw{<Befehl ohne \>}{<Optionen>}{<Argumente>}
+%--------------------------------------------------------------------------
+\def\num@arg#1{[==[#1]==],}
+\def\num@draw#1#2#3{%
+  \begingroup
+    \hhgym@setlang
+    \ifhhgym@bw\num@bwstyles\fi
+    \begingroup
+    \hhgym@freeze
+    \protected@edef\num@all{cmd='#1', version='\num@version', lang='\hhgym@lg',
+      opts=[==[\num@default{#1}\num@stepopts#2]==], args={#3}\ifhhgym@solutions, solutions=true\fi}%
+    \expandafter\endgroup\expandafter\num@picture\expandafter{\num@all}%
+  \endgroup}
+\def\num@picture#1{%
+  \ifx\tikz@inside@picture\@undefined
+    \begin{tikzpicture}[baseline=(current bounding box.center)]\num@compute{#1}\end{tikzpicture}%
+  \else\num@compute{#1}\fi}
+\def\num@compute#1{%
+  \begingroup
+    \def\num@all{#1}%
+    \edef\num@hash{\hhgym@mdfive\num@all}%
+    \hhgym@luacompute{hhgym-numerics}{run}{\unexpanded{#1},}%
+      {\num@hash}{\jobname-num}{\ifnum@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {hhgym-numerics: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+\AddToHook{env/tikzpicture/begin}{\def\tikz@inside@picture{}}
+% Zahl der Schritte eines Bildes, fuer Bildfolgen
+\def\num@steps{1}
+\def\numStepCount#1{\ifnum#1>\num@steps\relax\gdef\num@steps{#1}\fi}
+\def\num@stepopts{}
+\def\numCurrent#1{\begingroup\color{numcurrent}#1\endgroup}
+% Bausteine der Ergebnisdateien
+\def\numM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
+\def\numL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}
+\def\numC#1#2#3#4#5#6{\pgfpathcurveto{\pgfpointxy{#1}{#2}}{\pgfpointxy{#3}{#4}}{\pgfpointxy{#5}{#6}}}
+\def\numZ{\pgfpathclose}
+\def\numPath#1#2{\path[#1]\pgfextra{#2};}
+
+
+% \numgap{<Inhalt>}: leeres Kaestchen, mit Loesungen der Inhalt in derselben Groesse
+\newlength\numgapwidth \setlength\numgapwidth{1.8em}
+\newcommand\numgap[1]{\hhgym@gapbox{\numgapwidth}{\numsolution}{#1}}
+\newcommand\numsolution[1]{\tikz[baseline=(num@s.base)]\node[rectangle, draw=none, fill=none, minimum size=0pt, inner sep=0pt, outer sep=0pt, num solution] (num@s) {#1};}
+\newlength\numlineskip \setlength\numlineskip{4pt}   % Zeilenabstand im Rechenweg
+
+%--------------------------------------------------------------------------
+% Verfahren: \numMethod{A}{newton, f=x^2-2, start=2}
+%--------------------------------------------------------------------------
+\newcommand\numMethod[2]{%
+  \begingroup\hhgym@freeze\num@resolve{#2}%
+  \expandafter\endgroup\expandafter\def\csname num@m@\detokenize{#1}\expandafter\endcsname\expandafter{\num@spec}}
+% \num@resolve{<Angabe>} -> \num@spec; beginnt die Angabe mit einem gespeicherten Namen, wird er ersetzt
+\def\num@resolve#1{%
+  \protected@edef\num@spec{#1}%
+  \expandafter\num@first\num@spec,\num@stop}
+\def\num@first#1,#2\num@stop{%
+  \edef\num@key{\expandafter\num@strip\detokenize{#1} \num@stop}%
+  \ifcsname num@m@\num@key\endcsname
+    \edef\num@spec{\unexpanded\expandafter\expandafter\expandafter{\csname num@m@\num@key\endcsname},\unexpanded{#2}}%
+  \fi}
+\def\num@strip#1 \num@stop{#1}
+% Liste von Verfahren (Namen oder Angaben) -> \num@spec
+\def\num@resolvelist#1{%
+  \let\num@list\@empty
+  \@for\num@item:=#1\do{%
+    \expandafter\num@resolve\expandafter{\num@item}%
+    \edef\num@list{\num@list{\unexpanded\expandafter{\num@spec}},}}%
+  \let\num@spec\num@list}
+% Befehle, deren Argument ein Verfahren ist
+\def\num@drawmethod#1#2#3{%
+  \begingroup\hhgym@freeze\num@resolve{#3}%
+  \edef\num@tmp{\endgroup\noexpand\num@draw{#1}{\unexpanded{#2}}{[==[\unexpanded\expandafter{\num@spec}]==],}}%
+  \num@tmp}
+\def\num@drawlist#1#2#3#4{%
+  \begingroup\hhgym@freeze\num@resolvelist{#3}\let\num@listspec\num@spec\num@resolve{#4}%
+  \edef\num@tmp{\endgroup\noexpand\num@draw{#1}{\unexpanded{#2}}{[==[\unexpanded\expandafter{\num@listspec}]==],[==[\unexpanded\expandafter{\num@spec}]==],}}%
+  \num@tmp}
+
+%--------------------------------------------------------------------------
+% Bilder und Tabellen
+%--------------------------------------------------------------------------
+\newcommand\numPlot[2][]{\num@drawmethod{numPlot}{#1}{#2}}
+\newcommand\numTable[2][]{\num@drawmethod{numTable}{#1}{#2}}
+\newcommand\numCompare[3][]{\num@drawlist{numCompare}{#1}{#2}{#3}}
+\newcommand\numComparePlot[3][]{\num@drawlist{numComparePlot}{#1}{#2}{#3}}
+\newcommand\numSearch[2][]{\num@draw{numSearch}{#1}{\num@arg{#2}}}
+\newcommand\numHorner[3][]{\num@draw{numHorner}{#1}{\num@arg{#2}\num@arg{#3}}}
+\newcommand\numRootsPlot[2][]{\num@draw{numRootsPlot}{#1}{\num@arg{#2}}}
+\newcommand\numRootsTable[2][]{\num@draw{numRootsTable}{#1}{\num@arg{#2}}}
+
+%--------------------------------------------------------------------------
+% Texte
+%--------------------------------------------------------------------------
+\def\num@text#1#2#3#4{%
+  \begingroup
+    \hhgym@setlang
+    \begingroup\hhgym@freeze\num@resolve{#3}%
+    \edef\num@tmp{\endgroup\def\noexpand\num@spec{\unexpanded\expandafter{\num@spec}}}\num@tmp
+    \hhgym@query{hhgym-numerics}{text('#1',[==[\num@default{#1}#2]==],{[==[\num@spec]==],#4},'\hhgym@lg',\ifhhgym@solutions true\else false\fi\num@textstep)}%
+    \hhgym@result
+  \endgroup}
+\def\num@textstep{}
+\newcommand\numSteps[2][]{\num@text{numSteps}{#1}{#2}{}}
+\newcommand\numFormula[2][]{\num@text{numFormula}{#1}{#2}{}}
+\newcommand\numValue[3][]{\num@text{numValue}{#1}{#2}{\num@arg{#3}}}
+% rohe Zahl; \numStore{\makro}{<Verfahren>}{<Groesse>} legt sie in einem Makro ab
+\def\num@raw#1#2{\num@resolve{#1}\hhgym@query{hhgym-numerics}{raw([==[\num@spec]==],[==[#2]==])}}
+\newcommand\numRawValue[2]{\num@raw{#1}{#2}\hhgym@result}
+\newcommand\numStore[3]{\num@raw{#2}{#3}\edef#1{\hhgym@result}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikznumericslibrary[1]{%
+  \edef\num@tmp{#1}%
+  \@for\num@lib:=\num@tmp\do{%
+    \edef\num@lib{\expandafter\num@trim\num@lib\@nil}%
+    \ifx\num@lib\@empty\else
+      \@ifundefined{num@lib@\num@lib @loaded}{%
+        \IfFileExists{hhgymnumericslibrary\num@lib.code.tex}{%
+          \expandafter\gdef\csname num@lib@\num@lib @loaded\endcsname{}%
+          \makeatletter
+          \input{hhgymnumericslibrary\num@lib.code.tex}%
+          \makeatother
+        }{\PackageError{hhgym-numerics}{Bibliothek '\num@lib' gibt es nicht}{}}%
+      }{}%
+    \fi}}
+\@onlypreamble\usetikznumericslibrary
+\def\num@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\num@liblist\@empty\else
+  \expandafter\usetikznumericslibrary\expandafter{\num@liblist}
+\fi
+
+\endinput

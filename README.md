@@ -22,6 +22,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [hhgym-hyperbolic](hhgym-hyperbolic/) | Geometrie, in der die Winkelsumme kleiner als 180° ist: Konstruktionen in sechs Modellen. | [de](hhgym-hyperbolic/hhgym-hyperbolic-doc-de.pdf), [en](hhgym-hyperbolic/hhgym-hyperbolic-doc-en.pdf) |
 | [hhgym-logic](hhgym-logic/) | Aussagenlogik, die rechnet: ein Ausdruck, viele Darstellungen. | [de](hhgym-logic/hhgym-logic-doc-de.pdf), [en](hhgym-logic/hhgym-logic-doc-en.pdf) |
 | [hhgym-lux](hhgym-lux/) | Strahlen- und Wellenoptik, bei der jeder Strahl wirklich gebrochen wird. | [de](hhgym-lux/hhgym-lux-doc-de.pdf), [en](hhgym-lux/hhgym-lux-doc-en.pdf) |
+| [hhgym-numerics](hhgym-numerics/) | Numerische Verfahren Schritt für Schritt: im Bild, als Tabelle und als Rechenweg. | [de](hhgym-numerics/hhgym-numerics-doc-de.pdf), [en](hhgym-numerics/hhgym-numerics-doc-en.pdf) |
 | [hhgym-relativity](hhgym-relativity/) | Raumzeitdiagramme der Relativitätstheorie: Einen Vorgang einmal beschreiben und aus jedem Bezugssystem zeichnen. | [de](hhgym-relativity/hhgym-relativity-doc-de.pdf), [en](hhgym-relativity/hhgym-relativity-doc-en.pdf) |
 | [hhgym-sets](hhgym-sets/) | Mengen im Bild: Ein Ausdruck genügt, und der richtige Bereich wird gefüllt. | [de](hhgym-sets/hhgym-sets-doc-de.pdf), [en](hhgym-sets/hhgym-sets-doc-en.pdf) |
 | [hhgym-solids](hhgym-solids/) | Körper im Raum: schneiden, aufklappen, durchbohren und ausmessen. | [de](hhgym-solids/hhgym-solids-doc-de.pdf), [en](hhgym-solids/hhgym-solids-doc-en.pdf) |

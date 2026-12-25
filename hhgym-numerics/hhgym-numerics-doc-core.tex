@@ -1,0 +1,715 @@
+% hhgym-numerics: Kern / core
+% Beispiele in Zeilenbreite: \par trennt Bilder / examples as wide as the text
+\pgfkeys{/tkzexample/wide/.style={vbox, pre={\setlength\parskip{8pt}}}}
+% Optionen, die viele Befehle teilen / options shared by many commands
+\newcommand\numDocAuto{\de{automatisch}\en{automatic}}
+\newcommand\numDocPicture{%
+\TOline{step}{---}{\de{nur die ersten Schritte zeigen; das Bild bleibt gleich groß}\en{show only the first steps; the picture keeps its size}}
+\TOline{highlight}{false}{\de{mit \texttt{step}: hervorheben, was neu dazugekommen ist}\en{with \texttt{step}: highlight what is new}}
+\TOline{name}{num}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen, zum Beispiel \texttt{scale=0.8}}\en{Ti\emph{k}Z options, e.\,g. \texttt{scale=0.8}}}}
+\newcommand\numDocGaps{%
+\TOline{blank}{false}{\de{alle Ergebnisse weglassen; \texttt{solutions} zeigt sie}\en{omit all results; \texttt{solutions} shows them}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl, \texttt{all} oder Nummern wie \texttt{\{2,5\}}}\en{single gaps: how many, \texttt{all}, or positions such as \texttt{\{2,5\}}}}
+\TOline{seed}{1}{\de{Startzahl für die Auswahl der Lücken}\en{seed for the choice of the gaps}}}
+\newcommand\numDocRow{\TOline{row height}{0.6}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}}
+\newcommand\numDocStatement{\TOline{statement}{false}{\de{Ergebnis als Satz darunter}\en{result as a sentence below}}}
+\newcommand\numDocMethod{\de{Verfahren}\en{method}}
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{amsmath}{\de{Formeln}\en{formulas}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-numerics}
+\end{tkzltxexample}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit \textbf{pdfLaTeX} über
+\texttt{texlua}, wozu \texttt{pdflatex -shell-escape} nötig ist. Jedes Bild wird in
+\texttt{\textbackslash jobname-num<n>.tex} gespeichert und nur neu berechnet, wenn sich seine
+Eingaben ändern. Hinweise, etwa auf eine Ableitung mit dem Wert null, stehen in der Log-Datei nach
+\texttt{hhgym-numerics Warnung}.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX} (recommended), or with
+\textbf{pdfLaTeX} via \texttt{texlua}, which needs \texttt{pdflatex -shell-escape}. Every picture is
+stored in \texttt{\textbackslash jobname-num<n>.tex} and only recomputed when its input changes.
+Messages, for example about a derivative that is zero, are written (in German) to the log file after
+\texttt{hhgym-numerics Warnung}.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Ein Verfahren angeben}\en{Stating a method}}\label{sec:method}
+\de{Zuerst steht der Name des Verfahrens, danach die Funktion und die Startwerte. Mit \cs{numMethod} bekommt die Angabe
+einen Namen, und alle Befehle können sie benutzen.}
+\en{The name of the method comes first, then the function and the starting values. \cs{numMethod} gives this specification a
+name that all commands can use.}
+
+\hhgymMacroSection[subsubsection]{numMethod}
+\begin{NewMacroBox}{numMethod}{\marg{\de{Name}\en{name}}\marg{\numDocMethod}}
+\de{Speichert ein Verfahren bis zum Ende der Gruppe. Fehlt der Name des Verfahrens, gilt \texttt{newton}.}
+\en{Stores a method until the end of the group. Without the name of a method, \texttt{newton} is used.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f}{x\textasciicircum3-2x-5}{\de{die Funktion mit der Variablen $x$}\en{the function of the variable $x$}}
+\TAline{df, ddf}{2x}{\de{erste und zweite Ableitung; ohne Angabe bestimmt sie das Paket}\en{first and second derivative; if left out, the package finds them}}
+\TAline{start}{2}{\de{Startwert $x_0$, sonst 1}\en{starting value $x_0$, otherwise 1}}
+\TAline{start 2}{3}{\de{zweiter Startwert $x_1$ beim Sekantenverfahren, sonst $x_0+1$}\en{second starting value $x_1$ of the secant method, otherwise $x_0+1$}}
+\TAline{from, to}{1, 3}{\de{Startintervall; ohne Angabe sucht das Paket einen Vorzeichenwechsel zwischen ganzen Zahlen}\en{starting interval; if left out, the package looks for a sign change between integers}}
+\TAline{steps}{4}{\de{Zahl der Schritte}\en{number of steps}}
+\TAline{tolerance}{0.001}{\de{aufhören, wenn sich die Näherung um weniger ändert; bei der Bisektion, wenn das Intervall schmaler ist}\en{stop when the approximation changes by less; for bisection, when the interval is narrower}}
+\TAline{f tolerance}{0.001}{\de{aufhören, wenn $|f(x_n)|$ kleiner ist}\en{stop when $|f(x_n)|$ is smaller}}
+\TAline{round}{3}{\de{nach jedem Schritt auf so viele Stellen runden und damit weiterrechnen}\en{round to this many decimals after every step and continue with the rounded value}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{A}{newton, f=x^2-2, start=2, steps=3}
+\numTable{A}\qquad
+\numSteps{A}
+\end{tkzexample}
+\de{Hinter dem Namen darf man Angaben ergänzen oder ändern. Einen Namen braucht man nicht: Jeder Befehl nimmt die
+Angabe auch direkt.}
+\en{After the name you may add or change specifications. A name is not required: every command also accepts
+the specification directly.}
+\begin{tkzexample}[wide]
+\numMethod{A}{newton, f=x^2-2, start=2, steps=3}
+\numTable{A, start=1, steps=2}\qquad
+\numTable{bisection, f=x^2-2, from=1, to=2, steps=3}
+\end{tkzexample}
+
+\subsection{\de{Die Verfahren}\en{The methods}}\label{sec:methods}
+\begin{hhgymTable}
+\ArgHead
+\TAline{newton}{start}{\de{Tangente an der Stelle $x_n$}\en{tangent at $x_n$}}
+\TAline{simplified newton}{start}{\de{immer die Steigung der ersten Tangente}\en{always the slope of the first tangent}}
+\TAline{halley}{start}{\de{Hyperbel mit derselben Steigung und Krümmung; braucht $f''$}\en{hyperbola with the same slope and curvature; needs $f''$}}
+\TAline{secant}{start, start 2}{\de{Sekante durch die letzten zwei Punkte}\en{secant through the last two points}}
+\TAline{bisection}{from, to}{\de{Intervall halbieren}\en{halve the interval}}
+\TAline{regula falsi}{from, to}{\de{Sehne durch die Randpunkte des Intervalls}\en{chord through the end points of the interval}}
+\TAline{illinois}{from, to}{\de{Regula falsi; bleibt ein Rand liegen, zählt sein Funktionswert nur halb}\en{false position; if one end stays, its function value counts only half}}
+\TAline{brent}{from, to}{\de{Halbieren, Sekante oder Interpolation, je nachdem, was sicher und schnell ist}\en{halving, secant or interpolation, whichever is safe and fast}}
+\end{hhgymTable}
+\de{Die mittlere Spalte nennt die nötigen Startwerte. Ohne \texttt{steps} rechnet das Paket drei bis fünf Schritte, mit
+\texttt{tolerance} oder \texttt{f tolerance} so viele wie nötig, höchstens 60.}
+\en{The middle column names the starting values needed. Without \texttt{steps} the package takes three to five steps, with
+\texttt{tolerance} or \texttt{f tolerance} as many as needed, at most 60.}
+
+\subsection{\de{Funktionen eingeben}\en{Entering functions}}\label{sec:functions}
+\de{Funktionsterme schreibt man wie im Taschenrechner. Das Malzeichen darf fehlen, Winkel sind im Bogenmaß.}
+\en{Functions are written as on a calculator. The multiplication sign may be left out, angles are in radians.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Rechenzeichen}\en{operators}}{2x\textasciicircum3-x/4}{\texttt{+ - * / \textasciicircum} \de{und Klammern}\en{and parentheses}}
+\TAline{\de{Zahlen}\en{numbers}}{0.5 pi}{\de{mit Dezimalpunkt; \texttt{pi} und \texttt{e}}\en{with a decimal point; \texttt{pi} and \texttt{e}}}
+\TAline{\de{Winkelfunktionen}\en{trigonometry}}{cos(x)-x}{\texttt{sin cos tan asin acos atan sinh cosh tanh}}
+\TAline{\de{Exponential}\en{exponential}}{e\textasciicircum x-3}{\texttt{exp ln lg}; \de{\texttt{log} ist \texttt{ln}}\en{\texttt{log} is \texttt{ln}}}
+\TAline{\de{Wurzeln}\en{roots}}{sqrt(x)-1}{\texttt{sqrt cbrt abs}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numFormula{newton, f=x sin(x)-1}\par
+\numFormula{newton, f=e^x-3x^2}
+\end{tkzexample}
+
+\hhgymMacroSection{numset}
+\begin{NewMacroBox}{numset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen bis zum Ende der Gruppe, in der Präambel für das ganze Dokument.}
+\en{Sets defaults until the end of the group, or for the whole document when used in the preamble.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{numblue}{\de{Grundfarbe von Graphen, Intervallen und Tabellenköpfen}\en{main colour of graphs, intervals and table heads}}
+\TOline{cache}{true}{\de{Bilder nur bei Änderungen neu berechnen}\en{recompute pictures only after changes}}
+\TOline{\de{Befehlsname}\en{command name}}{---}{\de{Optionen, die bei jedem Aufruf dieses Befehls gelten; der Name steht ohne \texttt{\textbackslash}}\en{options for every use of this command; the name is written without \texttt{\textbackslash}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numset{color=teal, numTable={digits=3, correct}}
+\numTable{newton, f=x^2-2, start=2}
+\end{tkzexample}
+
+\subsection{\de{Gemeinsame Optionen der Bilder}\en{Common options of the pictures}}
+\de{Jeder Befehl, der ein Bild oder eine Tabelle zeichnet, kennt \texttt{step}, \texttt{highlight} und \texttt{name}. Steht er in einer
+\texttt{tikzpicture}, zeichnet er dort hinein, sonst öffnet er selbst eine.}
+\en{Every command that draws a picture or a table knows \texttt{step}, \texttt{highlight} and \texttt{name}. Inside a \texttt{tikzpicture} it
+draws there, otherwise it opens one by itself.}
+
+\de{Jeder Befehl beschreibt seine Optionen in einer Tabelle. Die Spalte \emph{Vorgabe} nennt den Wert, der ohne Angabe
+gilt. Steht dort \emph{automatisch}, wählt das Paket den Wert selbst nach der Aufgabe. Ein Strich bedeutet, dass die Option ohne Angabe
+nicht wirkt.}
+\en{Every command describes its options in a table. The column \emph{Default} gives the value used when the option is
+left out. \emph{automatic} means that the package chooses the value itself to suit the task. A dash means that the option has no effect unless it is
+given.}
+\begin{tkzexample}[wide]
+\begin{tikzpicture}
+  \numPlot[width=6, name=N]{newton, f=x^2-2, start=3, steps=2}
+  \draw[<-] (N-P1) ++(-0.1,0.1) -- ++(-0.6,1) node[above] {$P_1$};
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bild}\en{Picture}}
+\hhgymMacroSection{numPlot}
+\begin{NewMacroBox}{numPlot}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}}
+\de{Zeichnet den Graphen und darauf das Verfahren. Koordinaten: \texttt{\meta{name}-x0}, \texttt{-x1} auf der Achse,
+\texttt{-P0}, \texttt{-P1} auf dem Graphen, \texttt{-root} an der Nullstelle, bei Intervallverfahren \texttt{-a} und
+\texttt{-b}.}
+\en{Draws the graph and the method on it. Coordinates: \texttt{\meta{name}-x0}, \texttt{-x1} on the axis,
+\texttt{-P0}, \texttt{-P1} on the graph, \texttt{-root} at the root, and \texttt{-a}, \texttt{-b} for interval
+methods.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{\numDocAuto}{\de{Bereich der $x$-Achse: \texttt{0:3}}\en{range of the $x$ axis: \texttt{0:3}}}
+\TOline{range}{\numDocAuto}{\de{Bereich der $y$-Achse: \texttt{-2:5}}\en{range of the $y$ axis: \texttt{-2:5}}}
+\TOline{width}{8}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{5}{\de{Höhe in cm}\en{height in cm}}
+\TOline{ticks}{\numDocAuto}{\de{Abstand der Teilstriche der $x$-Achse; \texttt{none}}\en{distance of the ticks on the $x$ axis; \texttt{none}}}
+\TOline{y ticks}{\numDocAuto}{\de{dasselbe für die $y$-Achse}\en{the same for the $y$ axis}}
+\TOline{grid}{false}{\de{Gitter}\en{grid}}
+\TOline{labels}{names}{\de{Näherungen beschriften mit \texttt{names}, \texttt{values}, \texttt{both} oder \texttt{none}; wo es zu eng wird, entfallen Namen}\en{label the approximations with \texttt{names}, \texttt{values}, \texttt{both} or \texttt{none}; crowded labels are left out}}
+\TOline{digits}{3}{\de{Stellen dieser Werte; im Satz darunter 6}\en{decimals of these values; 6 in the sentence below}}
+\TOline{lines}{segment}{\de{Tangenten, Sekanten und Sehnen: \texttt{segment} bis zur Achse, \texttt{full} durch das ganze Bild, \texttt{none}}\en{tangents, secants and chords: \texttt{segment} up to the axis, \texttt{full} across the picture, \texttt{none}}}
+\TOline{drops}{true}{\de{gestrichelte Lote zum Graphen}\en{dashed lines to the graph}}
+\TOline{points}{true}{\de{Punkte auf dem Graphen}\en{points on the graph}}
+\TOline{intervals}{\numDocAuto}{\de{Intervalle unter dem Bild; ohne Angabe bei \texttt{bisection} und \texttt{brent}}\en{intervals below the picture; by default for \texttt{bisection} and \texttt{brent}}}
+\TOline{root}{false}{\de{die genaue Nullstelle $x^*$ markieren}\en{mark the exact root $x^*$}}
+\TOline{zoom}{---}{\de{Lupe rechts: ohne Wert automatisch, als Faktor \texttt{8} oder als Bereich \texttt{1.4:1.5}}\en{magnifier on the right: automatic without a value, a factor \texttt{8} or a range \texttt{1.4:1.5}}}
+\TOline{zoom width}{\de{0.6 mal \texttt{width}}\en{0.6 times \texttt{width}}}{\de{Breite der Lupe in cm}\en{width of the magnifier in cm}}
+\TOline{zoom height}{\de{wie \texttt{height}}\en{like \texttt{height}}}{\de{Höhe der Lupe in cm}\en{height of the magnifier in cm}}
+\TOline{graph label}{---}{\de{Name des Graphen; ohne Wert die Funktionsgleichung}\en{name of the graph; without a value the equation of the function}}
+\TOline{pos}{---}{\de{Lage der Namen \texttt{x0}, \texttt{x1}, \dots, \texttt{a}, \texttt{b}, \texttt{root}, \texttt{f}: \texttt{\{x1=above, f=2.5 left\}}; bei \texttt{f} darf die Stelle davor stehen}\en{position of the names \texttt{x0}, \texttt{x1}, \dots, \texttt{a}, \texttt{b}, \texttt{root}, \texttt{f}: \texttt{\{x1=above, f=2.5 left\}}; for \texttt{f} the value of $x$ may come first}}
+\TOline{dist}{---}{\de{zusätzlicher Abstand dieser Namen: \texttt{\{x1=2mm\}}}\en{extra distance of these names: \texttt{\{x1=2mm\}}}}
+\numDocStatement
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\subsubsection{\de{Newton-Verfahren}\en{Newton's method}}
+\de{Von $x_n$ geht es senkrecht zum Graphen und von dort auf der Tangente zurück zur Achse. Die Lupe zeigt die Umgebung der
+Nullstelle.}
+\en{From $x_n$ go vertically to the graph and from there along the tangent back to the axis. The magnifier shows the surroundings
+of the root.}
+\begin{tkzexample}[wide]
+\numPlot[width=6, zoom, graph label, statement]
+  {newton, f=x^2-2, start=3, steps=3}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\numPlot[width=5, height=4, lines=full, labels=values, digits=2]
+  {newton, f=x^2-2, start=3, steps=2}\quad
+\numPlot[width=5, height=4, root, labels=none]
+  {simplified newton, f=x^2-2, start=2.5}
+\end{tkzexample}
+
+\subsubsection{\de{Halley- und Sekantenverfahren}\en{Halley's method and the secant method}}
+\begin{tkzexample}[wide]
+\numPlot[width=5, height=4]{halley, f=e^x-3, start=3, steps=2}\quad
+\numPlot[width=5, height=4]{secant, f=cos(x)-x, start=0, start 2=1.5}
+\end{tkzexample}
+
+\subsubsection{\de{Bisektion}\en{Bisection}}
+\de{Unter dem Bild steht die Intervallschachtelung. Jedes Intervall ist halb so lang wie das darüber und enthält die Nullstelle.}
+\en{The nested intervals are drawn below the picture. Each of them is half as long as the one above and contains the root.}
+\begin{tkzexample}[wide]
+\numPlot[width=8, statement]{bisection, f=x^3-2x-5, from=1, to=3}
+\end{tkzexample}
+
+\subsubsection{\de{Regula falsi, Illinois und Brent}\en{False position, Illinois and Brent}}
+\de{Bei der Regula falsi bleibt hier das rechte Ende liegen, und die Näherungen kommen nur langsam voran. Das
+Illinois-Verfahren halbiert dann den Funktionswert am liegen gebliebenen Ende: Die Sehne wird flacher.}
+\en{With false position the right end stays where it is here, and the approximations advance slowly. The Illinois method then
+halves the function value at this end, which makes the chord flatter.}
+\begin{tkzexample}[wide]
+\numPlot[width=5, height=4]
+  {regula falsi, f=x^3-2x-5, from=1, to=3, steps=3}\quad
+\numPlot[width=5, height=4]
+  {illinois, f=x^3-2x-5, from=1, to=3, steps=3}\par
+\numPlot[width=8, height=4]{brent, f=x^3-2x-5, from=1, to=3}
+\end{tkzexample}
+
+\subsubsection{\de{Wenn das Newton-Verfahren scheitert}\en{When Newton's method fails}}
+\de{Eine waagerechte Tangente schneidet die Achse nicht. Die Werte können sich auch im Kreis drehen oder sich immer weiter von der
+Nullstelle entfernen. \texttt{statement} nennt den Grund.}
+\en{A horizontal tangent does not meet the axis. The values can also go round in a circle or move further and further away from the
+root. \texttt{statement} gives the reason.}
+\begin{tkzexample}[wide]
+\numPlot[width=7, height=3.5, domain=-2:3, statement]
+  {newton, f=x^2-2, start=0}\par
+\numPlot[width=7, height=3.5, statement]
+  {newton, f=x^3-2x+2, start=0}\par
+\numPlot[width=7, height=3.5, statement]
+  {newton, f=cbrt(x), start=0.2}
+\end{tkzexample}
+
+\subsubsection{\de{Schritt für Schritt}\en{Step by step}}
+\begin{tkzexample}[wide]
+\foreach \s in {1,2,3,4} {%
+  \numPlot[width=3.4, height=2.6, step=\s, highlight]
+    {newton, f=x^2-2, start=3, steps=2}\quad}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Tabelle und Rechenweg}\en{Table and calculation}}
+\hhgymMacroSection{numTable}
+\begin{NewMacroBox}{numTable}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}}
+\de{Stellt die Näherungen als Tabelle dar.}
+\en{Shows the approximations as a table.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{\numDocAuto}{\de{Spalten, zum Beispiel \texttt{\{n,x,f,error\}}; die Namen stehen unten}\en{columns, e.\,g. \texttt{\{n,x,f,error\}}; the names are listed below}}
+\TOline{digits}{6}{\de{Nachkommastellen; mit \texttt{round} deren Zahl}\en{decimals; with \texttt{round} that number}}
+\TOline{correct}{false}{\de{die Ziffern unterstreichen, die schon stimmen}\en{underline the digits that are already correct}}
+\numDocGaps
+\TOline{gap}{false}{\de{Satz darunter mit einem Kästchen für das Ergebnis}\en{sentence below with a box for the result}}
+\numDocStatement
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{hhgymTable}
+\ArgHead
+\TAline{n}{\de{alle}\en{all}}{\de{Nummer des Schritts}\en{number of the step}}
+\TAline{x, f}{\de{alle}\en{all}}{\de{Näherung und Funktionswert}\en{approximation and function value}}
+\TAline{df, ddf}{\de{alle}\en{all}}{\de{erste und zweite Ableitung}\en{first and second derivative}}
+\TAline{error}{\de{alle}\en{all}}{\de{Abstand von der genauen Nullstelle $x^*$}\en{distance from the exact root $x^*$}}
+\TAline{digits}{\de{alle}\en{all}}{\de{Zahl der genauen Nachkommastellen}\en{number of correct decimals}}
+\TAline{a, b}{\de{Intervall}\en{interval}}{\de{Ränder vor dem Schritt}\en{end points before the step}}
+\TAline{fa, fb}{\de{Intervall}\en{interval}}{\de{Funktionswerte dort}\en{function values there}}
+\TAline{width}{\de{Intervall}\en{interval}}{\de{Breite des Intervalls}\en{width of the interval}}
+\TAline{kind}{brent}{\de{Art des Schritts}\en{kind of step}}
+\end{hhgymTable}
+\de{Die mittlere Spalte nennt die Verfahren, bei denen es die Tabellenspalte gibt.}
+\en{The middle column names the methods for which the table column exists.}
+\begin{tkzexample}[wide]
+\numTable[correct, statement]{newton, f=x^3-2x-5, start=2}\par
+\numTable[digits=4]{bisection, f=x^3-2x-5, from=2, to=3}\par
+\numTable[columns={n,x,error,digits}]{secant, f=x^3-2x-5, start=2, start 2=3}
+\end{tkzexample}
+\de{Mit \texttt{tolerance} rechnet das Paket, bis die Genauigkeit erreicht ist. \texttt{round} rechnet mit gerundeten Werten
+weiter, wie man es von Hand tut.}
+\en{With \texttt{tolerance} the package continues until the accuracy is reached. \texttt{round} continues with rounded values, as you do
+by hand.}
+\begin{tkzexample}[wide]
+\numTable[digits=4, columns={n,a,b,width,x}]
+  {bisection, f=x^2-2, from=1, to=2, tolerance=0.02}\par
+\numTable{newton, f=x^2-2, start=2, round=2}\quad
+\numTable{brent, f=x^2-2, from=0, to=2, round=3}
+\end{tkzexample}
+\de{Zum Ausfüllen, darunter mit Lösungen:}
+\en{To be filled in, with solutions below:}
+\begin{tkzexample}[wide]
+\newcommand\aufgabe{%
+  \numTable[blank, gap, digits=4]{newton, f=x^2-3, start=2, steps=2}\quad
+  \numTable[gaps=4, digits=3]{bisection, f=x^2-3, from=1, to=2, steps=3}}
+\aufgabe\par
+\hhgymset{solutions}\aufgabe
+\end{tkzexample}
+
+\hhgymMacroSection{numSteps}
+\begin{NewMacroBox}{numSteps}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}}
+\de{Setzt den Rechenweg im Text oder in einer Formel: jede Näherung mit eingesetzten Zahlen, bei Intervallverfahren
+dazu das nächste Intervall. Wird gerundet, steht $\approx$. Den Zeilenabstand bestimmt die Länge \cs{numlineskip}.}
+\en{Prints the calculation in the text or in a formula: every approximation with the numbers inserted, and for interval methods the next
+interval. Rounded values are marked with $\approx$. The length \cs{numlineskip} sets the space between the lines.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{4}{\de{höchstens so viele Nachkommastellen; mit \texttt{round} deren Zahl}\en{at most this many decimals; with \texttt{round} that number}}
+\TOline{function}{false}{\de{mit Funktion und Ableitungen beginnen}\en{start with the function and its derivatives}}
+\TOline{formula}{true}{\de{allgemeine Formel als erste Zeile}\en{general formula in the first line}}
+\TOline{substitute}{true}{\de{eingesetzte Zahlen zeigen}\en{show the numbers inserted}}
+\TOline{blank}{false}{\de{alle Ergebnisse als Kästchen}\en{all results as boxes}}
+\TOline{gaps}{---}{\de{einzelne Kästchen: Anzahl, \texttt{all} oder Nummern}\en{single boxes: how many, \texttt{all}, or positions}}
+\TOline{seed}{1}{\de{Startzahl für die Auswahl der Lücken}\en{seed for the choice of the gaps}}
+\TOline{statement}{false}{\de{Ergebnis als Satz darunter}\en{result as a sentence below}}
+\TOline{step}{---}{\de{nur die ersten Näherungen zeigen}\en{show only the first approximations}}
+\TOline{highlight}{false}{\de{mit \texttt{step}: die letzte davon hervorheben}\en{with \texttt{step}: highlight the last of them}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numSteps[function, statement]{newton, f=x^2-2, start=2, steps=3}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\numSteps[digits=3]{bisection, f=x^2-2, from=1, to=2, steps=4}\par
+\numSteps[digits=3]{regula falsi, f=x^2-2, from=1, to=2, steps=2}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\numSteps[blank]{newton, f=x^2-3, start=2, steps=2}\qquad
+\numSteps[step=1, highlight]{newton, f=x^2-3, start=2, steps=2}\par
+\numSteps[formula=false, substitute=false]{secant, f=x^2-3, start=1, start 2=2}
+\end{tkzexample}
+
+\hhgymMacroSection{numFormula}
+\begin{NewMacroBox}{numFormula}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}}
+\de{Setzt die Formel des Verfahrens. Steht \texttt{f} dabei, wird die Funktion mit ihrer Ableitung eingesetzt. Für \texttt{brent} gibt es keine einzelne
+Formel.}
+\en{Prints the formula of the method. If \texttt{f} is given, the function and its derivative are inserted. There is no single formula for
+\texttt{brent}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{general}{\numDocAuto}{\de{allgemeine Formel, auch wenn \texttt{f} angegeben ist}\en{general formula, even if \texttt{f} is given}}
+\TOline{display}{true}{\de{große Brüche wie in abgesetzten Formeln}\en{large fractions as in displayed formulas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numFormula{newton}\qquad \numFormula{newton, f=x^3-2x-5}\par
+\numFormula{secant}\qquad \numFormula[display=false]{bisection}\par
+\numFormula[general]{halley, f=x^2-2}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Einzelne Werte}\en{Single values}}
+\hhgymMacroSection{numValue}
+\begin{NewMacroBox}{numValue}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt eine Zahl aus der Rechnung im Text aus.}
+\en{Prints a number from the computation in the text.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{6}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{hhgymTable}
+\ArgHead
+\TAline{x, x2}{x2}{\de{letzte Näherung oder die mit dieser Nummer}\en{last approximation or the one with this number}}
+\TAline{f, f2}{f}{\de{Funktionswert dort}\en{function value there}}
+\TAline{error, error2}{error1}{\de{Abstand von der Nullstelle}\en{distance from the root}}
+\TAline{digits, digits2}{digits}{\de{Zahl der genauen Nachkommastellen}\en{number of correct decimals}}
+\TAline{root}{root}{\de{Nullstelle auf Rechnergenauigkeit}\en{root to machine precision}}
+\TAline{steps}{steps}{\de{Nummer der letzten Näherung}\en{number of the last approximation}}
+\TAline{a, b, width}{a2}{\de{Intervall nach dem letzten Schritt oder nach diesem}\en{interval after the last step or after this one}}
+\TAline{interval}{interval}{\de{dasselbe als $[a;b]$}\en{the same as $[a,b]$}}
+\TAline{status}{status}{\de{das Ergebnis als Satz}\en{the result as a sentence}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numMethod{A}{newton, f=x^2-2, start=2, steps=3}
+\numMethod{B}{bisection, f=x^2-2, from=1, to=2}
+$x_3\approx\numValue{A}{x}$, \quad
+$|x_3-\sqrt2|\approx\numValue[digits=7]{A}{error}$, \quad
+$\sqrt2\in\numValue{B}{interval}$\par
+\numValue{A}{status}
+\end{tkzexample}
+
+\hhgymMacroSection{numRawValue}
+\begin{NewMacroBox}{numRawValue}{\marg{\numDocMethod}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt dieselben Größen als rohe Zahl mit Dezimalpunkt aus, außer \texttt{interval} und \texttt{status}.}
+\en{Returns the same quantities as raw numbers with a decimal point, except \texttt{interval} and \texttt{status}.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{numStore}
+\begin{NewMacroBox}{numStore}{\marg{\de{Makro}\en{macro}}\marg{\numDocMethod}\marg{\de{Größe}\en{quantity}}}
+\de{Legt die rohe Zahl in einem Makro ab, zum Beispiel für eigene Zeichnungen.}
+\en{Stores the raw number in a macro, for example for drawings of your own.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numRawValue{newton, f=x^2-2, start=2}{root}\par
+\numStore\kante{newton, f=x^2-2, start=2}{x}
+\tikz\draw (0,0) rectangle (\kante,\kante) node[midway] {$2$};
+\end{tkzexample}
+
+\hhgymMacroSection{numgap}
+\begin{NewMacroBox}{numgap}{\marg{\de{Inhalt}\en{content}}}
+\de{Setzt ein leeres Kästchen, mit \texttt{solutions} den Inhalt darin. Die kleinste Breite ist \cs{numgapwidth}.}
+\en{Prints an empty box, with \texttt{solutions} the content inside it. The minimum width is \cs{numgapwidth}.}
+\end{NewMacroBox}
+
+\hhgymMacroSection{numsolution}
+\begin{NewMacroBox}{numsolution}{\marg{\de{Inhalt}\en{content}}}
+\de{Setzt den Inhalt im Stil der Lösungen.}
+\en{Prints the content in the style of solutions.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+$x_1=\numgap{$\frac{3}{2}$}$ \qquad
+{\hhgymset{solutions}$x_1=\numgap{$\frac{3}{2}$}$} \qquad
+$x_1=\numsolution{$\frac{3}{2}$}$
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Verfahren vergleichen}\en{Comparing methods}}
+\hhgymMacroSection{numCompare}
+\begin{NewMacroBox}{numCompare}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste}\en{list}}\marg{\de{gemeinsame Angaben}\en{common specifications}}}
+\de{Stellt mehrere Verfahren in einer Tabelle nebeneinander. Die Liste enthält Verfahren, gespeicherte Namen oder ganze
+Angaben in Klammern \texttt{\{\}}. Aus \texttt{from} und \texttt{to} entstehen auch die Startwerte der anderen Verfahren, wenn
+\texttt{start} fehlt.}
+\en{Puts several methods side by side in a table. The list contains methods, stored names or complete specifications in braces
+\texttt{\{\}}. \texttt{from} and \texttt{to} also provide the starting values of the other methods if \texttt{start} is
+missing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{error}{\de{\texttt{error}: Abstand von der Nullstelle, \texttt{x}: Näherungen, \texttt{digits}: genaue Nachkommastellen}\en{\texttt{error}: distance from the root, \texttt{x}: approximations, \texttt{digits}: correct decimals}}
+\TOline{digits}{6}{\de{Nachkommastellen bei \texttt{show=x}}\en{decimals with \texttt{show=x}}}
+\TOline{names}{\numDocAuto}{\de{Überschriften der Spalten: \texttt{\{A,B\}}}\en{headings of the columns: \texttt{\{A,B\}}}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numCompare{bisection,secant,newton,halley}
+  {f=x^3-2x-5, from=2, to=3, steps=5}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\numMethod{A}{newton, f=x^2-2, steps=5}
+\numCompare[show=x, digits=4, names={$x_0=1$,$x_0=10$}]
+  {{A,start=1},{A,start=10}}{}\quad
+\numCompare[show=digits]{bisection,newton}{f=x^2-2, from=1, to=2, steps=5}
+\end{tkzexample}
+
+\hhgymMacroSection{numComparePlot}
+\begin{NewMacroBox}{numComparePlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste}\en{list}}\marg{\de{gemeinsame Angaben}\en{common specifications}}}
+\de{Trägt den Abstand von der Nullstelle über der Nummer des Schritts auf, senkrecht in Zehnerpotenzen. Lineare Konvergenz ergibt ungefähr eine
+Gerade, quadratische eine Kurve, die immer steiler fällt.}
+\en{Plots the distance from the root against the number of the step, with powers of ten on the vertical axis. Linear convergence gives roughly
+a straight line, quadratic convergence a curve that falls more and more steeply.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{7}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{5}{\de{Höhe in cm}\en{height in cm}}
+\TOline{smallest}{\numDocAuto}{\de{kleinste Zehnerpotenz: \texttt{10} für $10^{-10}$; ohne Angabe höchstens $10^{-12}$}\en{smallest power of ten: \texttt{10} for $10^{-10}$; by default down to $10^{-12}$}}
+\TOline{grid}{true}{\de{Gitter}\en{grid}}
+\TOline{labels}{true}{\de{Namen der Verfahren rechts}\en{names of the methods on the right}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen: \texttt{\{A,B\}}}\en{names of your own: \texttt{\{A,B\}}}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numComparePlot{bisection,regula falsi,illinois,secant,newton,halley}
+  {f=x^3-2x-5, from=2, to=3, steps=8}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Startintervalle suchen}\en{Searching for starting intervals}}
+\hhgymMacroSection{numSearch}
+\begin{NewMacroBox}{numSearch}{\oarg{\de{Optionen}\en{options}}\marg{f=\dots, from=\dots, to=\dots, step=\dots}}
+\de{Stellt eine Wertetabelle auf und hebt hervor, wo das Vorzeichen wechselt. Ohne Angabe reicht sie von $-3$ bis 3 mit der
+Schrittweite 1. Ein Vorzeichenwechsel zeigt nur dann sicher eine Nullstelle an, wenn die Funktion dort keine Lücke hat.}
+\en{Makes a table of values and highlights where the sign changes. By default it runs from $-3$ to 3 in steps of 1. A sign change
+is only sure to indicate a root if the function has no gap there.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{3}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\TOline{vertical}{false}{\de{Tabelle von oben nach unten}\en{table from top to bottom}}
+\TOline{marks}{true}{\de{Vorzeichenwechsel und Nullstellen hervorheben}\en{highlight sign changes and roots}}
+\numDocGaps
+\TOline{statement}{false}{\de{Intervalle und Nullstellen als Satz darunter}\en{intervals and roots as a sentence below}}
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numSearch[statement]{f=x^3-3x+1}\par
+\numSearch[statement]{f=x^2-x-2, from=-2, to=3}\par
+\numSearch[vertical, digits=2]{f=x^3-3x+1, from=1, to=2, step=0.25}
+\qquad
+\numSearch[vertical, blank]{f=x^3-3x+1, from=1, to=2, step=0.25}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Polynome}\en{Polynomials}}
+\hhgymMacroSection{numHorner}
+\begin{NewMacroBox}{numHorner}{\oarg{\de{Optionen}\en{options}}\marg{\de{Polynom}\en{polynomial}}\marg{\de{Stellen}\en{values}}}
+\de{Zeichnet das Horner-Schema. Das Polynom steht als Term oder als Liste seiner Koeffizienten, die höchste Potenz zuerst. Gerechnet
+wird genau, auch mit Brüchen. Mehrere Stellen werden nacheinander abgespalten.}
+\en{Draws Horner's scheme. The polynomial is given as a term or as the list of its coefficients, highest power first. The computation is
+exact, also with fractions. Several values are divided off one after the other.}
+\begin{hhgymTable}
+\OptHead
+\TOline{complete}{false}{\de{immer weiter mit derselben Stelle: Entwicklung nach Potenzen von $x-x_0$}\en{continue with the same value: expansion in powers of $x-x_0$}}
+\TOline{arrows}{true}{\de{Pfeile für die Multiplikationen}\en{arrows for the multiplications}}
+\TOline{format}{auto}{\de{\texttt{fraction} oder \texttt{decimal}; \texttt{auto} schreibt endliche Dezimalzahlen als solche}\en{\texttt{fraction} or \texttt{decimal}; \texttt{auto} writes terminating decimals as decimals}}
+\numDocGaps
+\TOline{statement}{false}{\de{Funktionswert und Zerlegung darunter}\en{value and factorisation below}}
+\TOline{column width}{\numDocAuto}{\de{Spaltenbreite in cm}\en{width of the columns in cm}}
+\TOline{row height}{0.75}{\de{Zeilenabstand in cm}\en{distance of the rows in cm}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numHorner[statement]{x^3-6x^2+11x-6}{4}\qquad
+\numHorner[statement]{1,-6,11,-6}{1,2}
+\end{tkzexample}
+\de{Das vollständige Schema liefert die Entwicklung um eine Stelle. Die letzten Zahlen der Zeilen sind ihre Koeffizienten.}
+\en{The complete scheme gives the expansion about a point. The last numbers of the rows are its coefficients.}
+\begin{tkzexample}[wide]
+\numHorner[complete, statement]{2x^3-x+1/3}{-1}\qquad
+\numHorner[format=fraction, arrows=false]{2x^2-3}{1/2}\par
+\numHorner[blank]{x^3-2x-5}{2}\qquad
+{\hhgymset{solutions}\numHorner[blank]{x^3-2x-5}{2}}
+\end{tkzexample}
+
+\hhgymMacroSection{numRootsPlot}
+\begin{NewMacroBox}{numRootsPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Polynom}\en{polynomial}}}
+\de{Findet alle Nullstellen eines Polynoms zugleich, auch die komplexen, und zeichnet ihre Wege in der Zahlenebene. Das Verfahren stammt von
+Weierstraß und heißt auch Durand-Kerner-Verfahren. Es beginnt mit Punkten auf einem Kreis. Koordinaten: \texttt{\meta{name}-z1},
+\texttt{-z2}, \dots}
+\en{Finds all roots of a polynomial at once, including the complex ones, and draws their paths in the complex plane. The method is due to Weierstrass
+and is also called the Durand--Kerner method. It starts with points on a circle. Coordinates: \texttt{\meta{name}-z1},
+\texttt{-z2}, \dots}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{\numDocAuto}{\de{Zahl der Schritte; ohne Angabe, bis sich nichts mehr ändert}\en{number of steps; by default until nothing changes any more}}
+\TOline{start radius}{\numDocAuto}{\de{Radius des Startkreises}\en{radius of the starting circle}}
+\TOline{width}{6}{\de{Breite in cm; beide Achsen haben denselben Maßstab}\en{width in cm; both axes have the same scale}}
+\TOline{domain}{\numDocAuto}{\de{Bereich der reellen Achse}\en{range of the real axis}}
+\TOline{range}{\numDocAuto}{\de{Bereich der imaginären Achse}\en{range of the imaginary axis}}
+\TOline{ticks}{\numDocAuto}{\de{Abstand der Teilstriche}\en{distance of the ticks}}
+\TOline{grid}{false}{\de{Gitter}\en{grid}}
+\TOline{circle}{true}{\de{Startkreis zeigen}\en{show the starting circle}}
+\TOline{paths}{true}{\de{Wege der Näherungen zeigen}\en{show the paths of the approximations}}
+\TOline{labels}{true}{\de{Nullstellen benennen}\en{name the roots}}
+\TOline{pos}{---}{\de{Lage der Namen: \texttt{\{z1=above\}}}\en{position of the names: \texttt{\{z1=above\}}}}
+\TOline{dist}{---}{\de{zusätzlicher Abstand: \texttt{\{z1=2mm\}}}\en{extra distance: \texttt{\{z1=2mm\}}}}
+\TOline{digits}{3}{\de{Nachkommastellen im Satz}\en{decimals in the sentence}}
+\TOline{statement}{false}{\de{die Nullstellen darunter auflisten}\en{list the roots below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numRootsPlot[width=5, statement]{x^3-2x-5}\qquad
+\numRootsPlot[width=4.5, grid, pos={z1=right}]{x^4+1}
+\end{tkzexample}
+
+\hhgymMacroSection{numRootsTable}
+\begin{NewMacroBox}{numRootsTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Polynom}\en{polynomial}}}
+\de{Stellt dieselbe Rechnung als Tabelle dar.}
+\en{Shows the same computation as a table.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{6}{\de{Zahl der Schritte}\en{number of steps}}
+\TOline{start radius}{\numDocAuto}{\de{Radius des Startkreises}\en{radius of the starting circle}}
+\TOline{digits}{3}{\de{Nachkommastellen}\en{decimals}}
+\numDocGaps
+\TOline{statement}{false}{\de{die Nullstellen darunter auflisten}\en{list the roots below}}
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numRootsTable[statement]{x^3-2x-5}
+\end{tkzexample}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das ganze Dokument oder
+bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil, \texttt{.append style} ergänzt ihn. Die
+Probe zeigt den Stil an einem einfachen Stück; ein Strich steht dort, wo ein Stil allein nichts
+zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the whole document or
+until the end of the group: \texttt{.style} replaces a style, \texttt{.append style} adds to it. The
+sample shows the style on a simple piece; a dash marks styles that draw nothing on their own.}
+
+\subsection{\de{Koordinatensystem und Verfahren}\en{Coordinate system and methods}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{num axis}{draw=black, line width=0.7pt}{\de{Achsen}\en{axes}}
+\hhgymStyle{none}{num axis arrow}{-\{Stealth[length=6pt]\}}{\de{Pfeilspitze der Achsen}\en{arrow tip of the axes}}
+\hhgymStyle{text}{num axis label}{inner sep=2pt, font=\textbackslash small}{\de{Namen der Achsen}\en{names of the axes}}
+\hhgymStyle{line}{num tick}{draw=black, line width=0.5pt}{\de{Teilstriche}\en{ticks}}
+\hhgymStyle{text}{num tick label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Zahlen an den Achsen}\en{numbers at the axes}}
+\hhgymStyle{line}{num grid}{draw=black!15, line width=0.3pt}{\de{Gitter}\en{grid}}
+\hhgymStyle{line}{num graph}{draw=numcolor, line width=1.1pt}{\de{Graph}\en{graph}}
+\hhgymStyle{text}{num graph label}{inner sep=1pt, font=\textbackslash small, text=numcolor}{\de{Name des Graphen}\en{name of the graph}}
+\hhgymStyle{line}{num line}{draw=numline, line width=0.7pt}{\de{Tangenten, Sekanten, Sehnen}\en{tangents, secants, chords}}
+\hhgymStyle{line}{num drop}{draw=black!60, line width=0.5pt, densely dashed}{\de{Lote zum Graphen}\en{lines to the graph}}
+\hhgymStyle{none}{num dot}{circle, inner sep=0pt, minimum size=4pt}{\de{Form aller Punkte}\en{shape of all points}}
+\hhgymStyle{dot}{num point}{num dot, fill=numcolor, draw=none}{\de{Punkte auf dem Graphen}\en{points on the graph}}
+\hhgymStyle{dot}{num iterate}{num dot, fill=numline, draw=none}{\de{Näherungen auf der Achse}\en{approximations on the axis}}
+\hhgymStyle{none}{num end}{fill=black}{\de{Zusatz für die Ränder $a$ und $b$}\en{addition for the end points $a$ and $b$}}
+\hhgymStyle{dot}{num root}{num dot, fill=white, draw=black, line width=0.8pt, minimum size=5pt}{\de{genaue Nullstelle}\en{exact root}}
+\hhgymStyle{text}{num iterate label}{inner sep=1pt, font=\textbackslash small}{\de{Namen der Näherungen}\en{names of the approximations}}
+\hhgymStyle{line}{num interval}{draw=numcolor, line width=1.6pt}{\de{Intervalle unter dem Bild}\en{intervals below the picture}}
+\hhgymStyle{line}{num interval end}{draw=numcolor, line width=0.8pt}{\de{ihre Ränder}\en{their ends}}
+\hhgymStyle{text}{num interval label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{ihre Namen}\en{their names}}
+\hhgymStyle{area}{num zoom panel}{fill=numcolor!4}{\de{Hintergrund der Lupe}\en{background of the magnifier}}
+\hhgymStyle{line}{num zoom frame}{draw=numcolor!70, line width=0.6pt}{\de{ihr Rahmen}\en{its frame}}
+\hhgymStyle{line}{num zoom area}{draw=numcolor!70, line width=0.6pt}{\de{vergrößerter Bereich}\en{magnified area}}
+\hhgymStyle{line}{num zoom line}{draw=numcolor!70, line width=0.4pt, densely dashed}{\de{Verbindung zur Lupe}\en{connection to the magnifier}}
+\end{hhgymStyles}
+\de{Die Farbe der Tangenten und Näherungen heißt \texttt{numline}, die von \texttt{highlight} \texttt{numcurrent}.}
+\en{The colour of the tangents and approximations is \texttt{numline}, that of \texttt{highlight} is \texttt{numcurrent}.}
+\begin{tkzexample}[wide]
+\tikzset{num graph/.append style={line width=2pt},
+  num line/.append style={violet},
+  num iterate/.append style={fill=violet},
+  num drop/.append style={densely dotted}}
+\numPlot[width=7, height=4]{newton, f=x^2-2, start=3, steps=2}
+\end{tkzexample}
+
+\subsection{\de{Vergleich}\en{Comparison}}
+\de{Ab dem siebten Verfahren wiederholen sich die Stile.}
+\en{From the seventh method on, the styles repeat.}
+\begin{hhgymStyles}
+\hhgymStyle{none}{num compare}{line width=0.9pt}{\de{alle Linien im Vergleich}\en{all lines of the comparison}}
+\hhgymStyle{line}{num compare 1}{draw=numcolor}{\de{1. Verfahren: Linie}\en{method 1: line}}
+\hhgymStyle{line}{num compare 2}{draw=red!75!black}{\de{2. Verfahren: Linie}\en{method 2: line}}
+\hhgymStyle{line}{num compare 3}{draw=green!50!black}{\de{3. Verfahren: Linie}\en{method 3: line}}
+\hhgymStyle{line}{num compare 4}{draw=orange!90!black}{\de{4. Verfahren: Linie}\en{method 4: line}}
+\hhgymStyle{line}{num compare 5}{draw=violet}{\de{5. Verfahren: Linie}\en{method 5: line}}
+\hhgymStyle{line}{num compare 6}{draw=black!60}{\de{6. Verfahren: Linie}\en{method 6: line}}
+\hhgymStyle{none}{num compare mark}{num dot, draw=none, minimum size=4.5pt}{\de{alle Punkte im Vergleich}\en{all points of the comparison}}
+\hhgymStyle{dot}{num compare mark 1}{fill=numcolor}{\de{1. Verfahren: Punkte}\en{method 1: points}}
+\hhgymStyle{dot}{num compare mark 2}{fill=red!75!black}{\de{2. Verfahren: Punkte}\en{method 2: points}}
+\hhgymStyle{dot}{num compare mark 3}{fill=green!50!black}{\de{3. Verfahren: Punkte}\en{method 3: points}}
+\hhgymStyle{dot}{num compare mark 4}{fill=orange!90!black}{\de{4. Verfahren: Punkte}\en{method 4: points}}
+\hhgymStyle{dot}{num compare mark 5}{fill=violet}{\de{5. Verfahren: Punkte}\en{method 5: points}}
+\hhgymStyle{dot}{num compare mark 6}{fill=black!60}{\de{6. Verfahren: Punkte}\en{method 6: points}}
+\hhgymStyle{text}{num compare label}{inner sep=1pt, font=\textbackslash small}{\de{Namen der Verfahren}\en{names of the methods}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num compare 1/.style={draw=teal, densely dashed},
+  num compare mark 1/.style={fill=teal}}
+\numComparePlot[width=5, height=3.5]{newton,secant}
+  {f=x^3-2x-5, from=2, to=3, steps=5}
+\end{tkzexample}
+
+\subsection{\de{Tabellen und Horner-Schema}\en{Tables and Horner's scheme}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{num table}{draw=black!70, line width=0.5pt}{\de{innere Linien}\en{inner lines}}
+\hhgymStyle{line}{num table frame}{draw=black, line width=0.9pt}{\de{Rahmen}\en{frame}}
+\hhgymStyle{area}{num head}{fill=numcolor!15}{\de{Kopfzeile}\en{header row}}
+\hhgymStyle{text}{num head label}{inner sep=1pt, font=\textbackslash small}{\de{ihr Text}\en{its text}}
+\hhgymStyle{text}{num number}{inner sep=1pt}{\de{Zahlen}\en{numbers}}
+\hhgymStyle{area}{num sign change}{fill=orange!30}{\de{Vorzeichenwechsel}\en{sign change}}
+\hhgymStyle{area}{num zero}{fill=green!30}{\de{Funktionswert null}\en{function value zero}}
+\hhgymStyle{text}{num horner value}{inner sep=1pt}{\de{Stelle links}\en{value on the left}}
+\hhgymStyle{line}{num horner line}{draw=black, line width=0.6pt}{\de{Linie über dem Ergebnis}\en{line above the result}}
+\hhgymStyle{line}{num horner arrow}{draw=numcolor, line width=0.5pt, -\{Stealth[length=4pt]\}}{\de{Pfeile}\en{arrows}}
+\hhgymStyle{none}{num horner product}{\de{leer}\en{empty}}{\de{Zusatz für die schrägen Pfeile}\en{addition for the slanted arrows}}
+\hhgymStyle{area}{num horner result}{draw=numcolor, fill=numcolor!12, line width=0.6pt}{\de{letztes Feld der Zeile}\en{last cell of the row}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num head/.style={fill=yellow!40},
+  num sign change/.style={fill=red!20},
+  num horner product/.style={red},
+  num horner result/.append style={rounded corners=2pt}}
+\numSearch{f=x^3-3x+1}\par
+\numHorner{x^3-2x-5}{2}
+\end{tkzexample}
+
+\subsection{\de{Zahlenebene und Gemeinsames}\en{Complex plane and common styles}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{num start circle}{draw=black!45, line width=0.4pt, densely dashed}{\de{Startkreis}\en{starting circle}}
+\hhgymStyle{dot}{num start point}{num dot, fill=black!60, draw=none, minimum size=3.5pt}{\de{Startwerte}\en{starting values}}
+\hhgymStyle{line}{num path}{draw=numcolor, line width=0.6pt}{\de{Wege}\en{paths}}
+\hhgymStyle{dot}{num path point}{num dot, fill=numcolor, draw=none, minimum size=2.5pt}{\de{Näherungen}\en{approximations}}
+\hhgymStyle{text}{num root label}{inner sep=1pt, font=\textbackslash small}{\de{Namen der Nullstellen}\en{names of the roots}}
+\hhgymStyle{text}{num text}{inner sep=1pt}{\de{Sätze unter Bild und Tabelle}\en{sentences below pictures and tables}}
+\hhgymStyle{text}{num solution}{text=red!80!black}{\de{Lösungen}\en{solutions}}
+\hhgymStyle{none}{num covered}{transparency group, opacity=0}{\de{Teile nach dem gezeigten Schritt}\en{parts after the step shown}}
+\hhgymStyle{text}{num current}{text=numcurrent}{\de{Neues bei \texttt{highlight}}\en{what is new with \texttt{highlight}}}
+\hhgymStyle{line}{num current line}{draw=numcurrent}{\de{neue Linien bei \texttt{highlight}}\en{new lines with \texttt{highlight}}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num path/.append style={orange},
+  num path point/.append style={fill=orange},
+  num text/.append style={font=\small\itshape}}
+\numRootsPlot[width=4.5, statement]{x^3-1}
+\end{tkzexample}
+
+\de{Mit \texttt{print=bw} unterscheiden sich Punkte und Linien durch ihre Form statt durch die Farbe:}
+\en{With \texttt{print=bw}, points and lines differ in their form instead of their colour:}
+\begin{tkzexample}[wide]
+\hhgymset{print=bw}
+\numPlot[width=5, height=3.5]{newton, f=x^2-2, start=3, steps=2}\par
+\numComparePlot[width=5, height=3.5]{bisection,secant,newton}
+  {f=x^3-2x-5, from=2, to=3, steps=6}
+\end{tkzexample}

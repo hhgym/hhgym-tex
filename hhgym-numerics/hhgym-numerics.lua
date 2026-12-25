@@ -1,0 +1,209 @@
+-- hhgym-numerics.lua -- Rechenkern von hhgym-numerics (numerische Verfahren Schritt fuer Schritt)
+-- Copyright (C) 2026. LPPL 1.3c oder spaeter.
+--
+-- Aufrufe aus TeX:
+--   T.run{cmd=, opts=, args={..}, lang=, solutions=, hash=, outfile=}   schreibt ein Bild
+--   T.text(cmd, opts, args, lang, solutions)   Text;  T.raw(spec, groesse)   rohe Zahl
+-- Das Argument eines Befehls ist die Angabe eines Verfahrens, z. B. "newton, f=x^2-2, start=2".
+-- Gerechnet wird in hhgym-base-rootfinding.lua, Terme liest hhgym-base-term.lua.
+-- Teile: -plot (Koordinatensysteme), -roots (Nullstellen), -polynomial (Horner-Schema, alle
+-- Nullstellen). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
+local T = {}
+local K = require("hhgym-base")
+local D = require("hhgym-base-draw")
+local M = require("hhgym-base-term")
+local S = require("hhgym-base-rootfinding")
+local B = require("hhgym-base-table")
+local R = D.reader("hhgym-numerics")
+local warn, trim, fmt, max, min, floor, abs = R.warn, K.trim, K.fmt, math.max, math.min, math.floor, math.abs
+T.K, T.D, T.M, T.S, T.B, T.R, T.warn = K, D, M, S, B, R, warn
+T.cmd, T.known, T.texts, T.textknown = {}, {}, {}, {}
+local common = "name;step;highlight"                    -- Optionen aller Bilder
+
+------------------------------------------------------------------------
+-- Zahlen
+------------------------------------------------------------------------
+-- Zahl oder Term ohne Variable, Winkel im Bogenmass
+function T.number(s, default)
+  if s == nil or s == true then return default end
+  local x = tonumber(s)
+  if x then return x + 0.0 end
+  local t, err = M.parse(s)
+  if not t or not M.constant(t) then warn(err or "'" .. s .. "' ist keine Zahl") return default end
+  return M.compile(t)(0)
+end
+function T.int(s, default, lo, hi)
+  local v = T.number(s, default)
+  if not v then return nil end
+  return floor(max(lo or 0, min(hi or 60, v)) + 0.5)
+end
+local function comma(lang, s) return lang == "en" and s or (s:gsub("%.", function() return "{,}" end)) end
+local function sci(x, d, lang)
+  local e = floor(math.log(abs(x), 10) + 1e-12)
+  local a = string.format("%." .. d .. "f", x / 10.0 ^ e)
+  if abs(tonumber(a)) >= 10 then e = e + 1; a = string.format("%." .. d .. "f", x / 10.0 ^ e) end
+  return comma(lang, a) .. "\\cdot 10^{" .. e .. "}"
+end
+T.sci = sci
+-- feste Stellenzahl; sehr grosse Zahlen und (mit small) kleine mit Zehnerpotenz
+function T.fixed(x, d, lang, small)
+  if x ~= x then return "\\text{--}" end
+  if x == 0 then return comma(lang, string.format("%." .. d .. "f", 0)) end
+  local s = string.format("%." .. d .. "f", x)
+  if abs(x) >= 1e6 or small and abs(x) < 5 * 10.0 ^ -d and abs(tonumber(s) - x) > 1e-12 then return sci(x, 1, lang) end
+  if tonumber(s) == 0 then s = s:gsub("^%-", "") end
+  return comma(lang, s)
+end
+-- kurz: ohne Nullen am Ende; zweiter Wert: ist die Zahl genau?
+function T.short(x, d, lang)
+  if x == 0 then return "0", true end
+  if abs(x) >= 1e6 or abs(x) < 5 * 10.0 ^ -d then return sci(x, 2, lang), false end
+  local s = string.format("%." .. d .. "f", x)
+  local exact = abs(tonumber(s) - x) <= 1e-12 * max(1, abs(x))
+  if exact and s:find("%.") then s = s:gsub("0+$", ""):gsub("%.$", "") end
+  return comma(lang, s), exact
+end
+function T.math(s) return "$" .. s .. "$" end
+function T.interval(C, a, b) return "[" .. a .. (C.lang == "en" and "," or ";") .. b .. "]" end
+-- Text in der Sprache des Dokuments
+function T.say(C, de, en) return C.lang == "de" and de or en end
+-- Zahl der Stellen nach dem Komma, auf die x mit y uebereinstimmt (gerundet)
+function T.agree(x, y)
+  if x == y then return 15 end
+  return max(0, min(15, floor(-math.log(2 * abs(x - y), 10) + 1e-9)))
+end
+
+------------------------------------------------------------------------
+-- Angabe eines Verfahrens lesen und rechnen
+------------------------------------------------------------------------
+local alias = { ["false position"] = "regula falsi", falsi = "regula falsi", bisect = "bisection", simplified = "simplified newton" }
+local keys = D.set("f;df;ddf;start;start 2;from;to;steps;tolerance;f tolerance;round;method;name")
+T.methods = S.family
+function T.function_of(m, what)
+  local t, err = M.parse(m.f == nil and "x^2-2" or m.f)
+  if m.f == nil then warn(what .. ": f=... fehlt, es gilt f=x^2-2") end
+  if not t then warn(err) t = M.parse("x^2-2") end
+  return t
+end
+-- Vorzeichenwechsel in der Naehe des Nullpunkts, wenn kein Intervall angegeben ist
+local function look(f)
+  for k = 1, 20 do
+    for _, a in ipairs { k - 1, -k } do
+      local u, v = f(a), f(a + 1)
+      if u == u and v == v and u * v < 0 then return a, a + 1 end
+    end
+  end
+end
+local memo = {}
+function T.problem(spec, what)
+  local key = spec
+  if memo[key] then return memo[key] end
+  local p = K.parse(spec)
+  local m, method = p.map, nil
+  for _, it in ipairs(p.order) do
+    local w = alias[it.k] or it.k
+    if it.v == nil and S.family[w] then method = w
+    elseif it.k == "method" then method = alias[it.v] or it.v
+    elseif not keys[it.k] then warn(what .. ": Angabe '" .. it.raw .. "' unbekannt") end
+  end
+  if method and not S.family[method] then warn(what .. ": Verfahren '" .. method .. "' gibt es nicht") method = nil end
+  method = method or "newton"
+  local P = { method = method, family = S.family[method], m = m }
+  P.t = T.function_of(m, what)
+  local function derivative(v, t)
+    if v == nil then return M.diff(t) end
+    local d, err = M.parse(v)
+    if not d then warn(err) end
+    return d or M.diff(t)
+  end
+  P.dt = derivative(m.df, P.t)
+  P.ddt = derivative(m.ddf, P.dt)
+  P.f, P.df, P.ddf = M.compile(P.t), M.compile(P.dt), M.compile(P.ddt)
+  P.round = m.round and T.int(m.round, 4, 0, 12) or nil
+  local o = { method = method, f = P.f, df = P.df, ddf = P.ddf, round = P.round,
+    steps = m.steps and T.int(m.steps, 4, 1, 60) or nil, tol = T.number(m.tolerance), ftol = T.number(m["f tolerance"]) }
+  local a, b = T.number(m.from), T.number(m.to)
+  if P.family == "bracket" then
+    if not a or not b then
+      local u, v = look(P.f)
+      if not u then warn(what .. ": from und to angeben, ein Vorzeichenwechsel wurde nicht gefunden") u, v = 0, 1 end
+      a, b = a or u, b or v
+      if a == b then b = a + 1 end
+    end
+    o.a, o.b = a, b
+  elseif P.family == "secant" then
+    o.x0 = T.number(m.start, a or 1)
+    o.x1 = T.number(m["start 2"], m.start == nil and b or o.x0 + 1)
+    if o.x0 == o.x1 then warn(what .. ": die beiden Startwerte sind gleich") o.x1 = o.x0 + 1 end
+  else o.x0 = T.number(m.start, a or 1) end
+  P.o, P.r = o, S.run(o)
+  local r = P.r
+  if r.status == "no sign change" then
+    warn(what .. ": f hat an beiden Enden des Intervalls dasselbe Vorzeichen, " .. method .. " kann nicht beginnen")
+  elseif r.status == "flat" then warn(what .. ": Nenner null, das Verfahren endet hier")
+  elseif r.status == "undefined" then warn(what .. ": f ist an einer Naeherung nicht definiert, das Verfahren endet hier") end
+  memo[key] = P
+  return P
+end
+-- Bezeichnung der n-ten Naeherung
+function T.xname(P, n, sub) return (P.method == "bisection" and "m" or "x") .. "_{" .. n .. "}" end
+-- Satz zum Ergebnis
+function T.result(P, C, d)
+  local r = P.r
+  local L = r.x[#r.x]
+  local say = function(de, en) return T.say(C, de, en) end
+  if r.status == "no sign change" then
+    return say("$f$ hat an beiden Enden des Intervalls dasselbe Vorzeichen.", "$f$ has the same sign at both ends of the interval.") end
+  if not L then return say("$f$ ist am Rand nicht definiert.", "$f$ is not defined at the boundary.") end
+  local x = T.xname(P, L.n)
+  if r.status == "flat" then
+    return P.family == "secant" and say("Die Sekante ist waagerecht: kein weiterer Schritt möglich.", "The secant is horizontal: no further step possible.")
+      or say("Die Tangente bei $" .. x .. "$ ist waagerecht: kein weiterer Schritt möglich.", "The tangent at $" .. x .. "$ is horizontal: no further step possible.")
+  elseif r.status == "undefined" then
+    return say("$f$ ist bei $" .. x .. "=" .. T.short(L.x, d, C.lang) .. "$ nicht definiert.", "$f$ is not defined at $" .. x .. "=" .. T.short(L.x, d, C.lang) .. "$.")
+  elseif r.status == "cycle" then
+    return say("Die Werte wiederholen sich: $" .. x .. "=" .. T.xname(P, L.n - r.period) .. "$.", "The values repeat: $" .. x .. "=" .. T.xname(P, L.n - r.period) .. "$.")
+  elseif r.status == "diverges" then return say("Die Werte laufen von der Nullstelle weg.", "The values move away from the root.") end
+  local s, exact = T.short(L.x, d, C.lang)
+  if r.status == "exact" then return say("Nullstelle: ", "Root: ") .. "$" .. x .. (exact and "=" or "\\approx ") .. s .. "$" end
+  return say("Näherung: ", "Approximation: ") .. "$" .. x .. (exact and "=" or "\\approx ") .. s .. "$"
+end
+
+require("hhgym-numerics-plot")(T)
+require("hhgym-numerics-roots")(T)
+require("hhgym-numerics-polynomial")(T)
+
+------------------------------------------------------------------------
+-- Bild und Text
+------------------------------------------------------------------------
+function T.run(q)
+  local m, rest = D.split(q.opts, D.set(common .. ";" .. (T.known[q.cmd] or "")))
+  local o = D.output("num")
+  local C = { o = o, q = q, m = m, lang = q.lang, sol = q.solutions, name = type(m.name) == "string" and m.name or "num" }
+  if rest ~= "" then o:emit("\\begin{scope}[" .. rest .. "]") end
+  T.cmd[q.cmd](q, m, C, q.args)
+  local at = m.step and R.num(m.step)
+  if at and at > 1 and K.bool(m.highlight, false) then    -- was im Schritt neu ist, hervorheben
+    local now = o:stageat(at, true)
+    for i, l in ipairs(o.L) do
+      if now and o.S[i] == now then
+        if l:sub(1, 5) == "\\node" then o.L[i] = "\\begin{scope}[num current]" .. l .. "\\end{scope}"
+        else o.L[i] = l:gsub("^\\numPath{([^{}]*)}", "\\numPath{%1,num current line}") end
+      end
+    end
+  end
+  local n = o:reveal(at, "num covered", true)
+  if rest ~= "" then o:emit("\\end{scope}") end
+  o:emit("\\numStepCount{" .. n .. "}%")
+  o:write(q)
+end
+function T.text(cmd, opts, args, lang, solutions, step, highlight)
+  local m, rest = D.split(opts, D.set(T.textknown[cmd] or ""))
+  if rest ~= "" then warn("\\" .. cmd .. ": Option '" .. rest .. "' unbekannt") end
+  local C = { lang = lang, sol = solutions, m = m }
+  if step and not m.step then m.step, m.highlight = tostring(step), highlight and "true" or m.highlight end
+  return T.texts[cmd](args, m, C)
+end
+function T.raw(spec, what) return string.format("%.15g", T.quantity(spec, what, {}) or 0) end
+
+return T
