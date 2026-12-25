@@ -1,0 +1,529 @@
+-- hhgym-euclid.lua -- Schulgeometrie auf tkz-elements (rechnet) und tkz-euclide (zeichnet)
+-- Copyright (C) 2026. LPPL 1.3c oder spaeter.
+--
+-- Jeder Befehl erzeugt Text in zwei Sprachen und fuehrt genau diesen Text aus:
+--   F:lua(zeile)          Lua-Zeile fuer tkz-elements, wird sofort ausgefuehrt
+--   F:tex(zeile)          Zeile fuer tkz-euclide/TikZ, gehoert zum Schritt F.step
+--   F:new("H_A", ...)     meldet Punkte an, die eine Lua-Zeile berechnet hat
+-- Deshalb zeigt \euclidset{show code} immer, was wirklich gezeichnet wurde.
+-- Aufrufe von tkz-elements stehen nur in dieser Datei und in den Bibliotheken
+-- hhgym-euclid-<name>.lua, dort immer als Text in F:lua.
+--
+-- Zustand je Bild: scene.env.z (Punkte), L (Geraden), T (Dreiecke), C (Kreise).
+-- Die Tabellen des Dokuments (z, L, T, ... von tkz-elements) bleiben unberuehrt.
+local E = {}
+local K = require("hhgym-base")
+local D = require("hhgym-base-draw")
+local R = D.reader("hhgym-euclid")
+local warn, trim, num = R.warn, K.trim, R.num
+local rad, deg, abs, min, max = math.rad, math.deg, math.abs, math.min, math.max
+E.warn = warn
+
+--------------------------------------------------------------------------------
+-- Bilder
+--------------------------------------------------------------------------------
+local scene
+local tables = { "z", "L", "T", "C" }
+local function newscene(pid)
+  local env = setmetatable({}, { __index = _G })
+  for _, t in ipairs(tables) do env[t] = {} end
+  return { pid = pid, env = env, lua = {}, seen = {}, tex = {}, names = {}, labelled = {}, marked = {} }
+end
+function E.scene() return scene end
+
+-- Name im Dokument -> Schluessel in z: A' -> Ap, A'' -> App (wie \tkzGetNodes)
+local function key(name) return (name:gsub("''$", "pp"):gsub("'$", "p")) end
+E.key = key
+local function valid(name) return key(name):match("^%a[%w_]*$") ~= nil end
+-- Name in Formeln: H_A -> H_{A}, M_AB -> M_{AB}
+local function mathname(name)
+  local a, b, c = name:match("^([^_']+)_([^']+)('*)$")
+  if a then return a .. (#b > 1 and "_{" .. b .. "}" or "_" .. b) .. c end
+  return name
+end
+E.mathname = mathname
+-- Zusatz im Namen von Hilfspunkten: B_1 und C' -> B1C' (Strich nur am Ende, sonst p)
+local function suffix(...)
+  local s = key(table.concat({ ... }, "\1"):gsub("_", "")):gsub("'\1", "p"):gsub("\1", ""):gsub("''", "pp")
+  return (s:gsub("pp$", "''"):gsub("p$", "'"))
+end
+E.suffix = suffix
+local function number(x)
+  if abs(x) < 5e-11 then x = 0 end
+  return (string.format("%.10g", x))
+end
+E.number = number
+local function short(x, d) return K.fmt(x, d or 2) end
+E.short = short
+
+local function Z(name) return scene.env.z[key(name)] end
+E.point = Z
+local function dist(A, B) A, B = Z(A), Z(B) return math.sqrt((A.re - B.re) ^ 2 + (A.im - B.im) ^ 2) end
+local function dir(A, B) A, B = Z(A), Z(B) return math.atan(B.im - A.im, B.re - A.re) end
+local function cross(A, B, C)
+  A, B, C = Z(A), Z(B), Z(C)
+  return (B.re - A.re) * (C.im - A.im) - (B.im - A.im) * (C.re - A.re)
+end
+local function angle(B, A, C) -- Winkel BAC in Grad, 0..180
+  local w = abs(deg(dir(A, B) - dir(A, C))) % 360
+  return w > 180 and 360 - w or w
+end
+E.dist, E.dir, E.cross, E.angle = dist, dir, cross, angle
+
+--------------------------------------------------------------------------------
+-- Figur: sammelt Text, fuehrt die Lua-Zeilen aus
+--------------------------------------------------------------------------------
+local F = {}
+F.__index = F
+local function figure(q) return setmetatable({ q = q, step = 1, steps = 1, lines = {}, new_ = {}, box = {} }, F) end
+
+function F:lua(line)
+  if scene.seen[line] then return end
+  local f, err = load(line, "hhgym-euclid", "t", scene.env)
+  if not f then error("Lua-Zeile nicht lesbar: " .. line .. " (" .. tostring(err) .. ")", 0) end
+  local ok, msg = pcall(f)
+  if not ok then error((tostring(msg):gsub("^.-tkz%-elements: ", "")), 0) end
+  scene.seen[line] = true
+  scene.lua[#scene.lua + 1] = line
+end
+function F:new(...)
+  for _, n in ipairs({ ... }) do
+    if not Z(n) then error("Punkt " .. n .. " wurde nicht berechnet", 0) end
+    self.new_[#self.new_ + 1] = n
+    scene.names[n] = true
+  end
+end
+function F:tex(line) self.lines[#self.lines + 1] = { self.step, line } end
+function F:next() self.step = self.step + 1 self.steps = max(self.steps, self.step) end
+-- Tabelle nur einmal anlegen: F:object("L", "AB", 'line:new(z.A, z.B)') -> "L.AB"
+function F:object(t, name, code) self:lua(t .. "." .. name .. " = " .. code) return t .. "." .. name end
+function F:line(A, B)
+  return self:object("L", key(suffix(A, B)), "line:new(z." .. key(A) .. ", z." .. key(B) .. ")")
+end
+function F:triangle(A, B, C)
+  return self:object("T", key(suffix(A, B, C)),
+    "triangle:new(z." .. key(A) .. ", z." .. key(B) .. ", z." .. key(C) .. ")")
+end
+E.figure = figure
+E.F = F
+
+local function opt(...) -- Optionen verbinden, leere weglassen
+  local t = {}
+  for i = 1, select("#", ...) do
+    local s = select(i, ...)
+    if s and s ~= "" then t[#t + 1] = s end
+  end
+  return #t > 0 and "[" .. table.concat(t, ", ") .. "]" or ""
+end
+E.opt = opt
+
+-- acht Richtungen fuer Beschriftungen, lesbar im erzeugten Code
+local eight = { [0] = "right", "above right", "above", "above left", "left", "below left", "below", "below right" }
+local function side(w) return eight[math.floor(deg(w) / 45 + 0.5) % 8] end
+E.side = side
+
+function F:segment(style, A, B, extra) self:tex("\\tkzDrawSegment" .. opt(style, extra) .. "(" .. A .. "," .. B .. ")") end
+function F:pointlabel(name, text, where, style)
+  if not text then return end
+  self:tex("\\tkzLabelPoint" .. opt(style or "euclid label", where) .. "(" .. name .. "){" .. text .. "}")
+  if self.q.upto and self.step > self.q.upto then return end   -- Schritt wird nicht gezeichnet
+  scene.marked[name] = true
+  if text == "$" .. mathname(name) .. "$" then scene.labelled[name] = true end
+end
+-- geschaetzte halbe Breite und Hoehe eines Textes in cm
+local function textsize(s)
+  if not s then return 0.05, 0.05 end
+  s = s:gsub("\\textcolor%s*%b{}", ""):gsub("\\[,;:!]", ""):gsub("\\mathrm", ""):gsub("\\%a+", "x")
+    :gsub("[%${}%^_%s]", ""):gsub("=", "xx")
+  return max(0.09, 0.09 * #s), 0.12
+end
+-- Beschriftung einer Strecke auf der Seite, die von P wegzeigt
+function F:segmentlabel(A, B, text, P, style, pos)
+  if not text then return end
+  local w = dir(A, B) + math.pi / 2
+  if P and cross(A, B, P) > 0 then w = w + math.pi end
+  -- breiter Text an einer leicht geneigten Strecke: schraeg ansetzen, sonst schneidet sie ihn
+  local where = side(w)
+  if (where == "above" or where == "below") and textsize(text) * abs(math.cos(w)) > 0.1 then
+    where = where .. (math.cos(w) > 0 and " right" or " left")
+  end
+  self:tex("\\tkzLabelSegment" .. opt(style or "euclid label", pos and "pos=" .. pos, where)
+    .. "(" .. A .. "," .. B .. "){" .. text .. "}")
+end
+function F:points(style, ...)
+  local n = { ... }
+  if #n > 0 then self:tex("\\tkzDrawPoints" .. opt(style or "euclid point") .. "(" .. table.concat(n, ",") .. ")") end
+end
+
+-- Winkel BAC mit Bogen, Fuellung und Text; rechte Winkel bekommen ihr Zeichen
+-- o: text, size, style, fill (Stil der Fuellung), right = dot|square|false, arc
+function F:angle(B, A, C, o)
+  o = o or {}
+  if not o.reflex and cross(A, B, C) < 0 then B, C = C, B end
+  local w = angle(B, A, C)
+  if o.reflex then w = (deg(dir(A, C) - dir(A, B))) % 360 end
+  local reach = min(dist(A, B), dist(A, C))
+  local right = o.right == nil and self.q.right or o.right
+  local arg = "(" .. B .. "," .. A .. "," .. C .. ")"
+  -- Text zwischen die Schenkel: room = kleinster Abstand vom Scheitel, along = halbe Tiefe
+  local half = math.sin(rad(min(w, 180) / 2))
+  local middle = dir(A, B) + rad(w / 2)
+  local hw, hh = textsize(o.text)
+  local zoom = self.q.scale or 1               -- Text wird nicht mit skaliert
+  hw, hh = hw / zoom, hh / zoom
+  local along = hw * abs(math.cos(middle)) + hh * abs(math.sin(middle))
+  local room = 0
+  for _, d in ipairs({ dir(A, B), dir(A, C) }) do
+    room = max(room, (hw * abs(math.sin(d)) + hh * abs(math.cos(d)) + 0.04) / half)
+  end
+  if abs(w - 90) < 1e-3 and right and not o.force then
+    local size = o.size or min(0.45, 0.35 * reach)
+    if o.fill then self:tex("\\tkzFillAngle" .. opt(o.fill, "size=" .. short(size)) .. arg) end
+    self:tex("\\tkzMarkRightAngle" .. opt(right == "dot" and "german" or nil, o.style or "euclid angle",
+      "size=" .. short(right == "dot" and size or 0.6 * size)) .. arg)
+    if o.text then
+      self:tex("\\tkzLabelAngle" .. opt("euclid label", "dist=" .. short(max(room, size + along + 0.03))) .. arg .. "{" .. o.text .. "}")
+    end
+    return
+  end
+  local small = hw * zoom < 0.13                    -- kurzer Text steht im Bogen, langer davor
+  local size = o.size or min(max(0.62, small and room + along + 0.06 or 0), 0.75 * reach)
+  local dist_ = max(room, 0.6 * size)
+  if o.text and dist_ + along > size - 0.02 then dist_ = max(room, size + along + 0.05) end
+  if o.fill then self:tex("\\tkzFillAngle" .. opt(o.fill, "size=" .. short(size)) .. arg) end
+  self:tex("\\tkzMarkAngle" .. opt(o.style or "euclid angle", o.arc and "arc=" .. o.arc, "size=" .. short(size)) .. arg)
+  if o.text then
+    self:tex("\\tkzLabelAngle" .. opt(o.labelstyle or "euclid label", "dist=" .. short(dist_)) .. arg .. "{" .. o.text .. "}")
+  end
+end
+
+--------------------------------------------------------------------------------
+-- Aufruf von TeX aus
+--------------------------------------------------------------------------------
+E.commands = {}      -- name -> { args = Zahl oder nil, free = true (Punkte entstehen erst), run = function(F, P, O) }
+local general = D.set("labels;values;given;find;digits;unit;step;solutions;show points;show code;right angle;language;name;construct;foot;label;save code")
+
+-- Vorgaben und eigene Optionen; unbekannte gehen als TikZ-Optionen an die Hauptlinie
+local function options(q, known)
+  local set = {}
+  for k in pairs(general) do set[k] = true end
+  for k in pairs(known or {}) do set[k] = true end
+  local O, rest = D.split(q.defaults .. "," .. q.opts, set)
+  O.rest = rest
+  return O
+end
+local function common(q, O)
+  q.values = K.bool(O.values, false)
+  q.digits = num(O.digits, 2)
+  q.unit = O.unit == nil and "cm" or O.unit == true and "" or O.unit
+  if q.unit == "none" then q.unit = "" end
+  if O.solutions ~= nil then q.solutions = K.bool(O.solutions) end
+  local r = O["right angle"]
+  q.right = (r == nil or r == true or r == "dot") and "dot" or (r == "square" and "square") or false
+  q.upto = O.step ~= nil and O.step ~= true and num(O.step) or nil
+end
+
+-- Zahl fuer Beschriftungen in der Schreibweise der Sprache
+local function show(q, x, d)
+  local s = short(x, d or q.digits)
+  return q.lang == "de" and (s:gsub("%.", "{,}")) or s
+end
+local function length(q, x) return show(q, x) .. (q.unit ~= "" and "\\,\\mathrm{" .. q.unit .. "}" or "") end
+local function degrees(q, x) return show(q, x, min(q.digits, 1)) .. "^\\circ" end
+E.show, E.length, E.degrees = show, length, degrees
+
+-- labels={c=$x$, a=} -> function(schluessel, vorgabe) ergibt Text oder nil
+local function labeller(O)
+  local L = O.labels
+  if L ~= nil and L ~= true and not tostring(L):find("=") and not K.bool(L, true) then return function() return nil end, true end
+  local m = type(L) == "string" and L:find("=") and K.parse(L).map or {}
+  return function(k, default)
+    local v = m[k]
+    if v == nil then return default end
+    if v == true or v == "" then return nil end
+    return v
+  end, false, m
+end
+E.labeller = labeller
+
+local function names(list)
+  local P = {}
+  for _, n in ipairs(K.splittop(K.stripbraces(list))) do
+    n = trim(n):gsub("^%((.*)%)$", "%1")
+    if n ~= "" then
+      if not valid(n) then error("Punktname " .. n .. " nicht erlaubt (Buchstabe, dann Buchstaben, Ziffern, _, am Ende ')", 0) end
+      P[#P + 1] = n
+    end
+  end
+  return P
+end
+E.names = names
+
+-- Punkte, die im Bild als Koordinaten stehen, uebernehmen
+local function import(list)
+  for n, x, y in (list or ""):gmatch("(%S+) (%S+) (%S+);") do
+    x, y = tonumber(x), tonumber(y)
+    local p = Z(n)
+    if not p or abs(p.re - x) > 0.005 or abs(p.im - y) > 0.005 then
+      local line = ("z.%s = point:new(%s, %s)"):format(key(n), short(x, 4), short(y, 4))
+      if p then scene.seen = {} end       -- Punkt hat sich bewegt: alles neu rechnen
+      figure({}):lua(line)
+      scene.names[n] = true
+    end
+  end
+end
+
+local function macro(name, text, ...) -- auch Namen mit @
+  if ... then token.set_macro(name, text, ...) else token.set_macro(name, text) end
+end
+local function sprint(s) tex.sprint(s .. " ") end
+local function coordinates(list)
+  for _, n in ipairs(list) do
+    local p = Z(n)
+    sprint(("\\coordinate (%s) at (%.6f,%.6f);"):format(n, p.re, p.im))
+  end
+end
+
+-- lesbarer Text aus \detokenize: \alpha $ -> \alpha$, \protect weg
+local function clean(s)
+  return (s:gsub("\\protect%s*", ""):gsub("(\\%a+)%s+([^%a%s])", "%1%2"):gsub("##", "#"))
+end
+
+local function failed(q, msg)
+  warn("\\euclid" .. (q.name or "") .. ": " .. msg)
+  sprint("\\node[red, font=\\small, align=center] at (0,0) {\\textbf{??}};")
+end
+
+function E.run(q)
+  if not scene or scene.pid ~= q.pid then scene = newscene(q.pid) end
+  q.defaults, q.opts, q.arg = clean(q.defaults), clean(q.opts), clean(q.arg or "")
+  local c = E.commands[q.cmd]
+  local f = figure(q)
+  local ok, err = pcall(function()
+    import(q.coords)
+    local O = options(q, c.known)
+    common(q, O)
+    f.O = O
+    local P = c.raw and q.arg or names(q.arg)
+    if not c.raw then
+      if c.args and #P ~= c.args then error(c.args .. " Punkte erwartet, " .. #P .. " angegeben", 0) end
+      if not c.free then
+        for _, n in ipairs(P) do
+          if not Z(n) then error("Punkt " .. n .. " gibt es in diesem Bild nicht", 0) end
+        end
+      end
+    end
+    c.run(f, P, O)
+    if q.upto then -- gleicher Ausschnitt fuer jeden Schritt
+      local x1, y1, x2, y2 = math.huge, math.huge, -math.huge, -math.huge
+      local function add(n) local p = Z(n) x1, y1, x2, y2 = min(x1, p.re), min(y1, p.im), max(x2, p.re), max(y2, p.im) end
+      for _, n in ipairs(f.new_) do add(n) end
+      if not c.raw then for _, n in ipairs(P) do add(n) end end
+      if x1 < x2 + 1 then
+        table.insert(f.lines, 1, { 0, ("\\path (%s,%s) rectangle (%s,%s);"):format(short(x1 - 0.6), short(y1 - 0.6), short(x2 + 0.6), short(y2 + 0.6)) })
+      end
+    end
+    if K.bool(O["show points"], false) and not scene.show then
+      f.step = 0
+      E.tags(f, c.raw and f.new_ or table.move(f.new_, 1, #f.new_, #P + 1, table.move(P, 1, #P, 1, {})))
+    end
+    if O["show code"] ~= nil and K.bool(O["show code"]) then scene.code = O["show code"] end
+    if type(O["save code"]) == "string" then scene.save = O["save code"] end
+  end)
+  if not ok then return failed(q, tostring(err)) end
+  coordinates(f.new_)
+  tex.sprint("\\gdef\\euclidStepCount{" .. f.steps .. "}")
+  for _, l in ipairs(f.lines) do
+    if not q.upto or l[1] <= q.upto then
+      scene.tex[#scene.tex + 1] = l[2]
+      sprint(l[2])
+    end
+  end
+end
+
+--------------------------------------------------------------------------------
+-- alle Punktnamen anzeigen
+--------------------------------------------------------------------------------
+-- Zusammenfallende Punkte teilen sich ein Schild.
+function E.tags(f, list, at)
+  local groups, done = {}, {}
+  for _, n in ipairs(list) do
+    if not done[n] then
+      done[n] = true
+      local p = at and at[n] or Z(n)
+      local x, y = p.re or p[1], p.im or p[2]
+      local g
+      for _, h in ipairs(groups) do if abs(h.x - x) < 0.02 and abs(h.y - y) < 0.02 then g = h end end
+      if not g then g = { x = x, y = y } groups[#groups + 1] = g end
+      g[#g + 1] = n
+    end
+  end
+  -- Schild dorthin, wo am wenigsten andere Punkte sind
+  for _, g in ipairs(groups) do
+    local open_ = {}                        -- Namen, die noch nicht im Bild stehen
+    for _, n in ipairs(g) do if not scene.labelled[n] then open_[#open_ + 1] = n end end
+    local best, score = "above right", -1
+    for _, d in ipairs({ { "above right", 1, 1 }, { "below right", 1, -1 }, { "above left", -1, 1 }, { "below left", -1, -1 } }) do
+      local s = math.huge
+      for _, h in ipairs(groups) do
+        if h ~= g then s = min(s, math.sqrt((h.x - g.x - 0.35 * d[2]) ^ 2 + (h.y - g.y - 0.2 * d[3]) ^ 2)) end
+      end
+      if s > score + 0.05 then best, score = d[1], s end
+    end
+    f:tex("\\tkzDrawPoint[euclid named point](" .. g[1] .. ")")
+    if #open_ > 0 then f:tex("\\tkzLabelPoint[euclid point name, " .. best .. "](" .. g[1] .. "){"
+      .. (table.concat(open_, ", "):gsub("_", "\\_")) .. "}") end
+  end
+end
+-- Knoten dieses Bildes: pgf speichert zu jedem Namen die Nummer des Bildes
+function E.nodes(pid)
+  local head, out = "pgf@sh@pi@", {}
+  for _, t in ipairs(tex.hashtokens()) do
+    if t:sub(1, #head) == head then
+      local n = t:sub(#head + 1)
+      if token.get_macro(t) == pid and n:match("^%a[%w_]*'*$") and not n:match("^tkz") then out[#out + 1] = n end
+    end
+  end
+  table.sort(out)
+  macro("euclid@names", table.concat(out, ","))
+end
+function E.showall(coords)
+  local f, list, at = figure({}), {}, {}
+  for n, x, y in coords:gmatch("(%S+) (%S+) (%S+);") do
+    list[#list + 1] = n
+    at[n] = { tonumber(x), tonumber(y) }
+  end
+  E.tags(f, list, at)
+  for _, l in ipairs(f.lines) do scene.tex[#scene.tex + 1] = l[2] sprint(l[2]) end
+end
+
+--------------------------------------------------------------------------------
+-- Umgebung euclidscene
+--------------------------------------------------------------------------------
+function E.options(q)   -- vor \begin{tikzpicture}
+  local own = D.set("show points;show code;save code")
+  local O = D.split(clean(q.defaults) .. "," .. clean(q.opts), own)
+  local _, rest = D.split(clean(q.opts), own)      -- Vorgaben der Befehle gehen nicht an das Bild
+  E.pending = { show = K.bool(O["show points"], false),
+    code = O["show code"] ~= nil and K.bool(O["show code"]) and O["show code"] or nil,
+    save = type(O["save code"]) == "string" and O["save code"] or nil, options = rest }
+  macro("euclid@tikz", rest)
+end
+function E.begin(pid)
+  scene = newscene(pid)
+  for k, v in pairs(E.pending or {}) do scene[k] = v end
+  E.pending = nil
+end
+function E.finish(pid)    -- setzt \euclid@show und \euclid@code (0 aus, 1 mit Bild, 2 nur Code)
+  if not scene or scene.pid ~= pid then scene = newscene(pid) end
+  macro("euclid@show", scene.show and "1" or "0")
+end
+function E.mode()
+  macro("euclid@code", scene.code == nil and "0" or scene.code == "only" and "2" or "1", "global")
+end
+
+--------------------------------------------------------------------------------
+-- erzeugten Code schreiben
+--------------------------------------------------------------------------------
+-- Stile euclid ... mit ihren aktuellen Werten, damit der Code allein laeuft
+local function styles(lines)
+  local out, seen, queue = {}, {}, {}
+  local function scan(s)
+    for a in s:gmatch("%[(.-)%]") do for _, k in ipairs(K.splittop(a)) do
+      k = trim(k)
+      if k:match("^euclid [%a ]+$") and not seen[k] then seen[k] = true queue[#queue + 1] = k end
+    end end
+  end
+  for _, l in ipairs(lines) do scan(l) end
+  local i = 1
+  while queue[i] do
+    local body = token.get_macro("pgfk@/tikz/" .. queue[i] .. "/.@cmd")
+    body = body and body:match("^\\pgfkeysalso%s*{(.*)}%s*$")
+    if body then
+      body = clean(body)
+      scan("[" .. body .. "]")
+      out[#out + 1] = "  " .. queue[i] .. "/.style={" .. body .. "},"
+    end
+    i = i + 1
+  end
+  table.sort(out)
+  return out
+end
+function E.write(file)
+  file = scene.save or file
+  local t, marks = {}, {}
+  local st = styles(scene.tex)
+  if #st > 0 then
+    t[1] = "\\tikzset{"
+    for _, s in ipairs(st) do t[#t + 1] = s end
+    t[#t + 1] = "}%"
+  end
+  t[#t + 1] = "\\directlua{"
+  marks[1] = #t
+  t[#t + 1] = "  init_elements()"
+  for _, l in ipairs(scene.lua) do t[#t + 1] = "  " .. l end
+  marks[2] = #t
+  t[#t + 1] = "}%"
+  t[#t + 1] = "\\begin{tikzpicture}" .. ((scene.options or "") ~= "" and "[" .. scene.options .. "]" or "")
+  t[#t + 1] = "  \\tkzGetNodes"
+  for _, l in ipairs(scene.tex) do t[#t + 1] = "  " .. l end
+  t[#t + 1] = "\\end{tikzpicture}"
+  local h, err = io.open(file, "w")
+  if not h then return warn("Code laesst sich nicht schreiben: " .. tostring(err)) end
+  h:write(table.concat(t, "\n"), "\n")
+  h:close()
+  macro("euclid@file", file)
+  macro("euclid@la", tostring(marks[1]))
+  macro("euclid@lb", tostring(marks[1] + 1))
+  macro("euclid@lc", tostring(marks[2]))
+  macro("euclid@ld", tostring(marks[2] + 1))
+end
+
+--------------------------------------------------------------------------------
+-- Werte: \euclidValue{length(A,B)}
+--------------------------------------------------------------------------------
+local function valueenv()
+  local env = K.mathenv("deg")
+  local function P(p) if type(p) ~= "table" then error("Punkt fehlt", 0) end return p end
+  local function len(A, B) A, B = P(A), P(B) return math.sqrt((A.re - B.re) ^ 2 + (A.im - B.im) ^ 2) end
+  local function tri(A, B, C) return triangle:new(P(A), P(B), P(C)) end
+  env.length = len
+  env.angle = function(B, A, C)
+    P(A) P(B) P(C)
+    local w = abs(deg(math.atan(B.im - A.im, B.re - A.re) - math.atan(C.im - A.im, C.re - A.re))) % 360
+    return w > 180 and 360 - w or w
+  end
+  env.area = function(...)
+    local p, s = { ... }, 0
+    for i, a in ipairs(p) do local b = P(p[i % #p + 1]) s = s + P(a).re * b.im - a.im * b.re end
+    return abs(s) / 2
+  end
+  env.perimeter = function(...)
+    local p, s = { ... }, 0
+    for i, a in ipairs(p) do s = s + len(a, p[i % #p + 1]) end
+    return s
+  end
+  env.circumradius = function(...) return tri(...).circumradius end
+  env.inradius = function(...) return tri(...).inradius end
+  env.x = function(A) return P(A).re end
+  env.y = function(A) return P(A).im end
+  env.distance = function(A, B, C) return 2 * env.area(A, B, C) / len(B, C) end
+  return setmetatable(env, { __index = function(_, k) return scene and scene.env.z[k] end })
+end
+local function prime(s) return (s:gsub("([%a][%w_]*)''", "%1pp"):gsub("([%a][%w_]*)'", "%1p")) end
+function E.value(expr)
+  local x, err = K.eval(prime(clean(expr)), valueenv())
+  if not x then warn("\\euclidValue: " .. (err or "kein Wert")) end
+  return x
+end
+function E.raw(expr) local x = E.value(expr) tex.sprint(x and number(x) or "0") end
+function E.formatted(expr, opts, lang)
+  local x = E.value(expr)
+  if not x then return tex.sprint("\\textbf{??}") end
+  local O = K.parse(clean(opts)).map
+  tex.sprint("\\ensuremath{" .. show({ lang = lang, digits = 2 }, x, num(O.digits, 2)) .. "}")
+end
+
+package.loaded["hhgym-euclid"] = E
+require("hhgym-euclid-core")
+return E

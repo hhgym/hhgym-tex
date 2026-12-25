@@ -1,0 +1,204 @@
+%% hhgym-euclid.sty -- Schulgeometrie mit tkz-elements und tkz-euclide
+%%
+%% Version und Datum: \ProvidesPackage (unten), einzige Stelle
+%% Teil der Sammlung hhgym-tex: https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig
+%%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
+%% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
+%%
+%% Kern: Umgebung euclidscene; \euclidset \euclidPoints \euclidTriangle
+%% \euclidConstruct \euclidDescription \euclidSolutionCount
+%% \euclidPerpendicularBisector \euclidMedian \euclidAngleBisector \euclidAltitude
+%% \euclidPerpendicular \euclidParallel \euclidAngle \euclidAnglePair \euclidAngleSum
+%% \euclidMeasure \euclidValue \euclidRawValue \euclidStepCount
+%%
+%% tkz-elements rechnet, tkz-euclide zeichnet; den Code dafuer schreiben
+%% hhgym-euclid.lua und hhgym-euclid-core.lua. Nur LuaLaTeX.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-euclid}[2026/12/25 v0.1 Schulgeometrie mit tkz-elements und tkz-euclide]
+\RequirePackage{iftex}
+\ifluatex\else
+  \PackageError{hhgym-euclid}{Dieses Paket braucht LuaLaTeX (this package needs LuaLaTeX)}%
+    {Bitte mit lualatex uebersetzen; tkz-elements rechnet in Lua.}%
+  \expandafter\endinput
+\fi
+\RequirePackage{tkz-euclide}
+\RequirePackage{tkz-elements}
+\@ifpackagelater{tkz-elements}{2026/10/11}{}{%
+  \PackageError{hhgym-euclid}{tkz-elements ist zu alt, noetig ist 6.00c (2026/10/11) oder neuer}%
+    {Bitte TeX Live aktualisieren: tlmgr update tkz-elements tkz-euclide}}
+\RequirePackage{hhgym-base}[2026/12/24]
+\input{hhgym-base-listing.code.tex}
+\hhgym@setversion\euclid@version{hhgym-euclid}
+\directlua{euclid = require("hhgym-euclid")}
+
+%--------------------------------------------------------------------------
+% Stile
+%--------------------------------------------------------------------------
+\tikzset{
+  euclid side/.style={line width=0.8pt, line join=round},
+  euclid second/.style={densely dashed, color=black!60},
+  euclid given/.style={color=blue!65!cyan!85!black, line width=1.2pt},
+  euclid find/.style={color=red!75!black, line width=1.2pt},
+  euclid line/.style={color=green!45!black, line width=0.8pt},
+  euclid helper/.style={color=black!50, line width=0.5pt, densely dashed},
+  euclid compass/.style={color=black!60, line width=0.5pt},
+  euclid mark/.style={color=black!70},
+  euclid angle/.style={color=black!75, line width=0.6pt},
+  euclid angle fill/.style={fill=black!12},
+  euclid given angle/.style={fill=blue!65!cyan!18},
+  euclid find angle/.style={fill=red!16},
+  euclid first angle/.style={fill=orange!45},
+  euclid second angle/.style={fill=blue!65!cyan!28},
+  euclid third angle/.style={fill=green!55!black!28},
+  euclid point/.style={fill=black, minimum size=3pt},
+  euclid helper point/.style={color=black!60, fill=black!60, minimum size=2pt},
+  euclid label/.style={font=\small, inner sep=2.5pt},
+  euclid line label/.style={text=green!45!black},
+  euclid statement/.style={font=\small, anchor=north, align=center},
+  euclid measure/.style={color=black!70, line width=0.5pt, arrows={Latex[length=1.6mm]-Latex[length=1.6mm]}},
+  euclid measure label/.style={font=\small, fill=white, inner sep=1.5pt, text=black},
+  euclid extension/.style={color=black!45, line width=0.3pt},
+  euclid named point/.style={color=magenta!80!black, fill=magenta!80!black, minimum size=3pt},
+  euclid point name/.style={font=\scriptsize\ttfamily, text=magenta!80!black, inner sep=2pt},
+}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \euclidset{show points, euclidTriangle={values}, ...}
+%--------------------------------------------------------------------------
+% Alles unter einem Befehlsnamen gilt nur fuer diesen Befehl, der Rest fuer alle.
+\def\euclid@defaults{}
+\pgfqkeys{/euclid}{
+  .unknown/.code={%
+    \edef\euclid@tmp{\pgfkeyscurrentname}%
+    \expandafter\euclid@ifcommand\euclid@tmp\relax\relax\relax\relax\relax\relax\@nil
+      {\ifcsname euclid@opt@\euclid@tmp\endcsname\else\@namedef{euclid@opt@\euclid@tmp}{}\fi
+       \expandafter\edef\csname euclid@opt@\euclid@tmp\endcsname{%
+         \unexpanded\expandafter\expandafter\expandafter{\csname euclid@opt@\euclid@tmp\endcsname}\unexpanded{#1},}}%
+      {\def\euclid@tmpa{#1}\def\euclid@tmpb{\pgfkeysnovalue}%
+       \edef\euclid@defaults{\unexpanded\expandafter{\euclid@defaults}%
+         \ifx\euclid@tmpa\euclid@tmpb\euclid@tmp\else\euclid@tmp={\unexpanded{#1}}\fi,}}},
+}
+\def\euclid@ifcommand#1#2#3#4#5#6#7\@nil{%
+  \def\euclid@tmpa{#1#2#3#4#5#6}\def\euclid@tmpb{euclid}%
+  \ifx\euclid@tmpa\euclid@tmpb\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+\newcommand\euclidset[1]{\pgfqkeys{/euclid}{#1}}
+
+%--------------------------------------------------------------------------
+% Koordinaten der genannten Punkte sammeln, die in diesem Bild schon stehen
+%--------------------------------------------------------------------------
+\def\euclid@coords{}
+\def\euclid@collect#1{%
+  \def\euclid@coords{}%
+  \edef\euclid@tmp{\zap@space#1 \@empty}%
+  \@for\euclid@name:=\euclid@tmp\do{%
+    \ifx\euclid@name\@empty\else
+      \edef\euclid@tmpa{\ifcsname pgf@sh@pi@\euclid@name\endcsname\csname pgf@sh@pi@\euclid@name\endcsname\fi}%
+      \edef\euclid@tmpb{\pgfpictureid}%
+      \ifx\euclid@tmpa\euclid@tmpb
+        \begingroup
+          \pgf@process{\pgfpointanchor{\euclid@name}{center}}%
+          \xdef\euclid@tmpa{\euclid@name\space\directlua{tex.sprint(string.format("\@percentchar.5f \@percentchar.5f",
+            \number\pgf@x/\number\pgf@xx,\number\pgf@y/\number\pgf@yy))};}%
+        \endgroup
+        \edef\euclid@coords{\euclid@coords\euclid@tmpa\space}%
+      \fi
+    \fi}}
+
+%--------------------------------------------------------------------------
+% Aufruf: \euclid@call{<Lua-Befehl>}{<Name nach \euclid>}{<Optionen>}{<Argument>}{<Punkte>}
+%--------------------------------------------------------------------------
+% Ausserhalb eines Bildes entsteht eine eigene Szene.
+\def\euclid@call#1#2#3#4#5{%
+  \ifpgfpicture
+    \euclid@run{#1}{#2}{#3}{#4}{#5}%
+  \else
+    \begin{euclidscene}\euclid@run{#1}{#2}{#3}{#4}{#5}\end{euclidscene}%
+  \fi}
+\def\euclid@run#1#2#3#4#5{%
+  \begingroup
+    \hhgym@setlang
+    \euclid@collect{#5}%
+    \ifcsname euclid@opt@euclid#2\endcsname
+      \edef\euclid@defaults{\unexpanded\expandafter{\euclid@defaults}%
+        \unexpanded\expandafter\expandafter\expandafter{\csname euclid@opt@euclid#2\endcsname}}\fi
+    \protected@edef\euclid@o{#3}\protected@edef\euclid@a{#4}\protected@edef\euclid@d{\euclid@defaults}%
+    \pgfgettransformentries\euclid@ma\euclid@mb\euclid@mc\euclid@md\euclid@tmpa\euclid@tmpa
+    \edef\euclid@tmp{\endgroup\noexpand\directlua{euclid.run{cmd="#1", name="#2", pid="\pgfpictureid",
+      scale=math.sqrt(math.abs(\euclid@ma*\euclid@md-\euclid@mb*\euclid@mc)), lang="\hhgym@lg",
+      solutions=\ifhhgym@solutions true\else false\fi,
+      defaults="\luaescapestring{\detokenize\expandafter{\euclid@d}}",
+      opts="\luaescapestring{\detokenize\expandafter{\euclid@o}}",
+      arg="\luaescapestring{\detokenize\expandafter{\euclid@a}}", coords="\euclid@coords"}}}%
+  \euclid@tmp}
+\def\euclidStepCount{0}
+
+\newenvironment{euclidscene}[1][]{%
+  \protected@edef\euclid@o{#1}\protected@edef\euclid@d{\euclid@defaults}%
+  \directlua{euclid.options{opts="\luaescapestring{\detokenize\expandafter{\euclid@o}}",
+    defaults="\luaescapestring{\detokenize\expandafter{\euclid@d}}"}}%
+  \setbox\euclid@box\hbox\bgroup
+  \expandafter\euclid@begin\expandafter{\euclid@tikz}%
+}{%
+  \directlua{euclid.finish("\pgfpictureid")}%
+  \ifnum\euclid@show>0
+    \directlua{euclid.nodes("\pgfpictureid")}%
+    \euclid@collect\euclid@names
+    \directlua{euclid.showall("\euclid@coords")}%
+  \fi
+  \directlua{euclid.mode()}%
+  \end{tikzpicture}\egroup
+  \ifnum\euclid@code=2 \else\leavevmode\box\euclid@box\fi
+  \ifnum\euclid@code>0 \euclid@listing\fi
+}
+\newbox\euclid@box
+\def\euclid@begin#1{%
+  \begin{tikzpicture}[baseline=(current bounding box.center),#1]%
+  \directlua{euclid.begin("\pgfpictureid")}}
+
+%--------------------------------------------------------------------------
+% Erzeugten Code zeigen
+%--------------------------------------------------------------------------
+\newcount\euclid@files
+\newcommand\euclidlistingskip{\par\smallskip}
+\def\euclid@listing{%
+  \global\advance\euclid@files1\relax
+  \directlua{euclid.write("\jobname-euclid\the\euclid@files.tex")}%
+  \euclidlistingskip
+  \begingroup
+    \lstset{aboveskip=0pt, belowskip=0pt}%
+    \lstinputlisting[style=hhgym tkz, lastline=\euclid@la]{\euclid@file}%
+    \lstinputlisting[style=hhgym tkz lua, firstline=\euclid@lb, lastline=\euclid@lc]{\euclid@file}%
+    \lstinputlisting[style=hhgym tkz, firstline=\euclid@ld]{\euclid@file}%
+  \endgroup
+  \euclidlistingskip}
+
+%--------------------------------------------------------------------------
+% Befehle
+%--------------------------------------------------------------------------
+\newcommand\euclidPoints[2][]{\euclid@call{points}{Points}{#1}{#2}{}}
+\newcommand\euclidTriangle[2][]{\euclid@call{triangle}{Triangle}{#1}{#2}{#2}}
+\newcommand\euclidConstruct[2][]{\euclid@call{construct}{Construct}{#1}{#2}{}}
+\newcommand\euclidPerpendicularBisector[2][]{\euclid@call{mediator}{PerpendicularBisector}{#1}{#2}{#2}}
+\newcommand\euclidMedian[2][]{\euclid@call{median}{Median}{#1}{#2}{#2}}
+\newcommand\euclidAngleBisector[2][]{\euclid@call{bisector}{AngleBisector}{#1}{#2}{#2}}
+\newcommand\euclidAltitude[2][]{\euclid@call{altitude}{Altitude}{#1}{#2}{#2}}
+\newcommand\euclidPerpendicular[2][]{\euclid@call{perpendicular}{Perpendicular}{#1}{#2}{#2}}
+\newcommand\euclidParallel[2][]{\euclid@call{parallel}{Parallel}{#1}{#2}{#2}}
+\newcommand\euclidAngle[2][]{\euclid@call{angle}{Angle}{#1}{#2}{#2}}
+\newcommand\euclidAnglePair[2][]{\euclid@call{anglepair}{AnglePair}{#1}{#2}{}}
+\newcommand\euclidAngleSum[2][]{\euclid@call{anglesum}{AngleSum}{#1}{#2}{#2}}
+\newcommand\euclidMeasure[2][]{\euclid@call{measure}{Measure}{#1}{#2}{#2}}
+
+% Beschreibung der Konstruktion als Liste, Zahl der Loesungen
+\newcommand\euclidDescription[2][]{\begingroup
+  \hhgym@setlang\protected@edef\euclid@o{#1}%
+  \directlua{euclid.describe{lang="\hhgym@lg", opts="\luaescapestring{\detokenize\expandafter{\euclid@o}}", arg="\luaescapestring{#2}"}}%
+  \endgroup}
+\newcommand\euclidSolutionCount[1]{\directlua{euclid.solutions("\luaescapestring{#1}")}}
+
+% Werte des letzten Bildes
+\newcommand\euclidRawValue[1]{\directlua{euclid.raw("\luaescapestring{#1}")}}
+\newcommand\euclidValue[2][]{\begingroup\hhgym@setlang
+  \directlua{euclid.formatted("\luaescapestring{#2}", "\luaescapestring{#1}", "\hhgym@lg")}\endgroup}
+\endinput

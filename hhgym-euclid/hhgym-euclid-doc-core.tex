@@ -1,0 +1,618 @@
+% hhgym-euclid: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{notwendig, weil \textsf{tkz-elements} in Lua rechnet; mit pdfLaTeX läuft dieses Paket nicht}\en{required because \textsf{tkz-elements} computes in Lua; this package does not run with pdfLaTeX}}
+\hhgymNeed{tkz-elements}{\de{rechnet; Version 6.00c (Oktober 2026) oder neuer}\en{does the computing; version 6.00c (October 2026) or later}}
+\hhgymNeed{tkz-euclide}{\de{zeichnet}\en{does the drawing}}
+\hhgymNeed{listings}{\de{setzt den gezeigten Code}\en{typesets the displayed code}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-euclid}
+\end{tkzltxexample}
+\de{Übersetzt wird mit \texttt{lualatex}. Ist \textsf{tkz-elements} zu alt, meldet das Paket
+einen Fehler; dann hilft \texttt{tlmgr update tkz-elements tkz-euclide}. Lässt sich eine Figur
+nicht zeichnen, steht \texttt{??} im Dokument und der Grund in der Log-Datei nach
+\texttt{hhgym-euclid Warnung}.}
+\en{Compile with \texttt{lualatex}. If \textsf{tkz-elements} is too old, the package reports an
+error; \texttt{tlmgr update tkz-elements tkz-euclide} helps. If a figure cannot be drawn, the
+document shows \texttt{??} and the log file gives the reason (in German) after
+\texttt{hhgym-euclid Warnung}.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Eine Figur zeichnen}\en{Drawing a figure}}
+\de{Ein Befehl allein ergibt schon ein Bild. Mehrere Befehle gehören in die Umgebung
+\texttt{euclidscene}; sie arbeitet mit denselben Punkten weiter:}
+\en{A single command already makes a picture. Several commands go into the environment
+\texttt{euclidscene}, where they continue with the same points:}
+\begin{tkzexample}[]
+\euclidTriangle[a=3, b=4, c=4.5]{A,B,C}
+\begin{euclidscene}
+  \euclidTriangle[a=3, b=4, c=4.5]{A,B,C}
+  \euclidAltitude{C,A,B}
+\end{euclidscene}
+\end{tkzexample}
+
+\begin{NewEnvBox}{euclidscene}
+\de{Ein \texttt{tikzpicture} für Figuren dieses Pakets. Andere Optionen gehen an das
+\texttt{tikzpicture}, zum Beispiel \texttt{scale}. Die Befehle des Pakets funktionieren auch in
+einem gewöhnlichen \texttt{tikzpicture}; nur diese Optionen gibt es dort nicht.}
+\en{A \texttt{tikzpicture} for figures of this package. Other options go to the
+\texttt{tikzpicture}, for example \texttt{scale}. The commands of the package also work in an
+ordinary \texttt{tikzpicture}; only these options are not available there.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{show points}{false}{\de{alle Punkte des Bildes mit Namen zeigen}\en{show all points of the picture with their names}}
+\TOenvline{show code}{false}{\de{den Code darunter zeigen; mit \texttt{only} nur den Code}\en{show the code below; with \texttt{only} just the code}}
+\TOenvline{save code}{\de{keine}\en{none}}{\de{Datei für den Code}\en{file for the code}}
+\end{hhgymTable}
+\end{NewEnvBox}
+\hhgymMacroSection{euclidPoints}
+\begin{NewMacroBox}{euclidPoints}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Legt Punkte an, zeichnet und beschriftet sie, zum Beispiel \texttt{A=(0,0), B=(4,1)}.}
+\en{Creates, draws and labels points, for example \texttt{A=(0,0), B=(4,1)}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{position}{above}{\de{Lage der Namen (Ti\emph{k}Z-Richtung)}\en{position of the names (Ti\emph{k}Z direction)}}
+\TOline{labels}{true}{\de{\texttt{none} oder eigene Texte, siehe Abschnitt~\ref{sec:labels}}\en{\texttt{none} or texts of your own, see section~\ref{sec:labels}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{euclidscene}
+  \euclidPoints[position=below]{A=(0,0), B=(4,1)}
+  \euclidPoints[red]{P=(1,2)}
+  \tkzDrawSegments(A,B B,P P,A)
+\end{euclidscene}
+\end{tkzexample}
+\de{Auch Punkte, die \textsf{tkz-euclide} oder Ti\emph{k}Z angelegt hat, darf jeder Befehl benutzen.
+Namen beginnen mit einem Buchstaben; danach sind Buchstaben, Ziffern, der Unterstrich und am
+Ende ein Strich erlaubt, also auch \texttt{A\_1} und \texttt{C'}.}
+\en{Every command may also use points created by \textsf{tkz-euclide} or Ti\emph{k}Z. Names start with
+a letter, followed by letters, digits, underscores and a prime at the end, so \texttt{A\_1}
+and \texttt{C'} are allowed.}
+
+\subsection{\de{Gemeinsame Optionen}\en{Common options}}\label{sec:options}
+\begin{hhgymTable}
+\OptHead
+\TOline{labels}{true}{\de{Beschriftung: \texttt{none} oder eigene Texte}\en{labels: \texttt{none} or texts of your own}}
+\TOline{values}{false}{\de{Größen mit Zahlenwert}\en{quantities with their values}}
+\TOline{digits}{2}{\de{Nachkommastellen (Winkel höchstens eine)}\en{decimal places (angles one at most)}}
+\TOline{unit}{cm}{\de{Längeneinheit, \texttt{none} für keine}\en{unit of length, \texttt{none} for no unit}}
+\TOline{right angle}{dot}{\de{Zeichen für den rechten Winkel: \texttt{dot}, \texttt{square} oder \texttt{none}}\en{sign for the right angle: \texttt{dot}, \texttt{square} or \texttt{none}}}
+\TOline{step}{\de{alle}\en{all}}{\de{nur bis zu diesem Schritt zeichnen}\en{draw only up to this step}}
+\TOline{solutions}{\cs{hhgymset}}{\de{gesuchte Größen zeigen}\en{show the quantities to be found}}
+\TOline{show points}{false}{\de{Punkte dieses Befehls mit Namen zeigen}\en{show the points of this command with their names}}
+\TOline{show code}{false}{\de{Code des ganzen Bildes zeigen}\en{show the code of the whole picture}}
+\end{hhgymTable}
+\de{Alle anderen Optionen gehen an die gezeichnete Linie, zum Beispiel \texttt{red} oder
+\texttt{very thick}.}
+\en{All other options go to the line that is drawn, for example \texttt{red} or
+\texttt{very thick}.}
+\begin{tkzexample}[]
+\euclidTriangle[a=3, b=4, c=5, values, unit=m,
+  right angle=square, very thick]{A,B,C}
+\end{tkzexample}
+\hhgymMacroSection{euclidset}
+\begin{NewMacroBox}{euclidset}{\marg{\de{Optionen}\en{options}}}
+\de{Voreinstellungen bis zum Ende der Gruppe. Optionen unter dem Namen eines Befehls gelten nur
+für diesen Befehl.}
+\en{Defaults until the end of the group. Options under the name of a command only apply to that
+command.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\euclidset{right angle=square, euclidTriangle={values, digits=1}}
+\euclidTriangle[a=2.4, b=3.2, c=4]{A,B,C}
+\end{tkzexample}
+
+\subsection{\de{Beschriften}\en{Labelling}}\label{sec:labels}
+\de{Mit \texttt{labels=\{\dots\}} ändert man einzelne Texte: Links steht die Seite (\texttt{a}, \texttt{b},
+\texttt{c}), der Winkel (\texttt{alpha}, \texttt{beta}, \texttt{gamma}) oder der Punkt. Ein leerer
+Text lässt die Beschriftung weg.}
+\en{With \texttt{labels=\{\dots\}} single texts are changed: on the left there is the side
+(\texttt{a}, \texttt{b}, \texttt{c}), the angle (\texttt{alpha}, \texttt{beta}, \texttt{gamma}) or the
+point. An empty text removes the label.}
+\begin{tkzexample}[]
+\euclidTriangle[a=3, b=4, c=5, labels={c=$x$, a=, C=$S$}]{A,B,C}
+\end{tkzexample}
+\de{Nach dem Befehl stehen alle Punkte weiter zur Verfügung. Strecken und auch Teilstrecken
+beschriftet man dann mit \textsf{tkz-euclide} oder Ti\emph{k}Z:}
+\en{After the command all points are still available. Segments and parts of segments can then be
+labelled with \textsf{tkz-euclide} or Ti\emph{k}Z:}
+\begin{tkzexample}[]
+\begin{euclidscene}
+  \euclidTriangle[a=3, b=4, c=5, labels={c=}]{A,B,C}
+  \euclidAltitude{C,A,B}
+  \tkzLabelSegment[below](A,H_C){$q$}
+  \tkzLabelSegment[below, red](H_C,B){$p$}
+\end{euclidscene}
+\end{tkzexample}
+
+\subsection{\de{Alle Punkte mit Namen zeigen}\en{Showing all points with their names}}\label{sec:points}
+\de{Mit \texttt{show points} erscheint jeder Punkt des Bildes mit seinem Namen, auch Fußpunkte,
+Schnittpunkte der Zirkelbögen und Punkte, die man selbst angelegt hat. Punkte, deren Name
+schon im Bild steht, bekommen nur die Farbe. \cs{euclidset}\texttt{\{show points\}} schaltet
+das für das ganze Dokument ein.}
+\en{With \texttt{show points} every point of the picture appears with its name, including feet,
+intersections of compass arcs and points you have created yourself. Points whose name is
+already in the picture only get the colour. \cs{euclidset}\texttt{\{show points\}} switches
+this on for the whole document.}
+\begin{tkzexample}[]
+\begin{euclidscene}[show points]
+  \euclidTriangle[a=4, b=5.5, c=6]{A,B,C}
+  \euclidPerpendicularBisector[construct]{A,B}
+  \euclidAltitude{A,B,C}
+  \tkzInterLL(A,H_A)(P_AB,Q_AB) \tkzGetPoint{S}
+\end{euclidscene}
+\end{tkzexample}
+\de{Diese Namen vergibt das Paket:}
+\en{The package assigns these names:}
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\de{Befehl}\en{Command} & \de{Punkte}\en{Points} & \de{Bedeutung}\en{Meaning}\\
+\midrule
+\cs{euclidPerpendicularBisector}\texttt{\{A,B\}} & \texttt{M\_AB}; \texttt{P\_AB}, \texttt{Q\_AB} & \de{Mittelpunkt; Schnittpunkte der Bögen}\en{midpoint; intersections of the arcs}\\
+\cs{euclidMedian}\texttt{\{A,B,C\}} & \texttt{M\_BC} & \de{Mittelpunkt von}\en{midpoint of} $\overline{BC}$\\
+\cs{euclidAngleBisector}\texttt{\{A,B,C\}} & \texttt{W\_A}; \texttt{U\_A}, \texttt{V\_A}, \texttt{X\_A} & \de{Schnitt mit $BC$; Zirkelpunkte}\en{intersection with $BC$; compass points}\\
+\cs{euclidAltitude}\texttt{\{A,B,C\}} & \texttt{H\_A}; \texttt{D\_A}, \texttt{E\_A}, \texttt{Y\_A} & \de{Fußpunkt; Zirkelpunkte}\en{foot; compass points}\\
+\cs{euclidPerpendicular}\texttt{\{P,A,B\}} & \texttt{F\_P}; \texttt{D\_P}, \texttt{E\_P}, \texttt{Y\_P} & \de{Fußpunkt; Zirkelpunkte}\en{foot; compass points}\\
+\cs{euclidParallel}\texttt{\{P,A,B\}} & \texttt{R\_P} & \de{zweiter Punkt der Parallelen}\en{second point of the parallel}\\
+\cs{euclidAngleSum}\texttt{\{A,B,C\}} & \texttt{K\_C}, \texttt{L\_C} & \de{auf der Parallelen durch $C$}\en{on the parallel through $C$}\\
+\cs{euclidAngleSum}\texttt{[exterior]} & \texttt{N\_B}, \texttt{R\_B} & \de{Verlängerung, Parallele durch $B$}\en{extension, parallel through $B$}\\
+\cs{euclidAnglePair} & \texttt{S}, \texttt{T}, \texttt{A}--\texttt{F} & \de{Scheitel, Punkte auf den Geraden}\en{vertices, points on the lines}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Die Hauptpunkte (Mittelpunkt, Fußpunkt, Schnittpunkt) kann man mit \texttt{name} anders
+nennen. Zirkelpunkte gibt es nur mit \texttt{construct}, \texttt{P\_AB} und \texttt{Q\_AB} der
+Mittelsenkrechten immer.}
+\en{The main points (midpoint, foot, intersection) can be renamed with \texttt{name}. Compass
+points only exist with \texttt{construct}, except \texttt{P\_AB} and \texttt{Q\_AB} of the
+perpendicular bisector, which always exist.}
+
+\subsection{\de{Den Code zeigen}\en{Showing the code}}\label{sec:showcode}
+\de{Jeder Befehl schreibt zuerst Code für \textsf{tkz-elements} und \textsf{tkz-euclide} und führt ihn
+dann aus. \texttt{show code} druckt genau diesen Code. Er läuft allein mit
+\cs{usepackage}\texttt{\{tkz-euclide,tkz-elements\}}, weil die benutzten Stile davor stehen.
+Selbst geschriebene Ti\emph{k}Z-Zeilen des Bildes kommen im Code nicht vor.}
+\en{Every command first writes code for \textsf{tkz-elements} and \textsf{tkz-euclide} and then executes it.
+\texttt{show code} prints exactly this code. It runs on its own with
+\cs{usepackage}\texttt{\{tkz-euclide,tkz-elements\}}, because the styles used are placed in front of
+it. Ti\emph{k}Z lines of your own in the picture do not appear in the code.}
+\begin{tkzexample}[vbox]
+\begin{euclidscene}[show code]
+  \euclidTriangle[a=3, b=4, c=5]{A,B,C}
+\end{euclidscene}
+\end{tkzexample}
+\de{Mit \texttt{save code=figur.tex} steht der Code zusätzlich in dieser Datei, wenn \texttt{show code}
+eingeschaltet ist. Das Aussehen der Listings bestimmen die Stile \texttt{hhgym tkz} (LaTeX) und
+\texttt{hhgym tkz lua} (Lua) des Pakets \textsf{listings}, änderbar mit \cs{lstdefinestyle}. Den Code
+aller Befehle zeigt Teil~\ref{part:code}.}
+\en{With \texttt{save code=figure.tex} the code is also written to this file if \texttt{show code} is
+switched on. The look of the listings is determined by the styles \texttt{hhgym tkz} (LaTeX) and
+\texttt{hhgym tkz lua} (Lua) of the package \textsf{listings}, which can be changed with
+\cs{lstdefinestyle}. Part~\ref{part:code} shows the code of all commands.}
+
+%======================================================================
+\section{\de{Dreiecke}\en{Triangles}}
+\hhgymMacroSection{euclidTriangle}
+\begin{NewMacroBox}{euclidTriangle}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C}}
+\de{Zeichnet ein Dreieck aus drei Angaben. Die Seite \texttt{a} liegt der ersten Ecke gegenüber, der
+Winkel \texttt{alpha} liegt an ihr, und so weiter. Ohne Angaben verbindet der Befehl drei
+vorhandene Punkte.}
+\en{Draws a triangle from three given quantities. Side \texttt{a} is opposite the first vertex, the
+angle \texttt{alpha} is at that vertex, and so on. Without data the command joins three existing
+points.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, b, c}{\de{keine}\en{none}}{\de{Seiten in Einheiten des Bildes}\en{sides in units of the picture}}
+\TOline{alpha, beta, gamma}{\de{keine}\en{none}}{\de{Winkel in Grad}\en{angles in degrees}}
+\TOline{given}{false}{\de{Angaben blau; auch eine Auswahl wie \texttt{\{c,alpha\}}}\en{data in blue; also a selection such as \texttt{\{c,alpha\}}}}
+\TOline{find}{\de{keine}\en{none}}{\de{gesuchte Größen rot, mit Fragezeichen}\en{quantities to be found in red, with a question mark}}
+\TOline{angles}{\de{passend}\en{suitable}}{\de{Winkelbögen: \texttt{all}, \texttt{none} oder eine Auswahl}\en{angle arcs: \texttt{all}, \texttt{none} or a selection}}
+\TOline{mark right angle}{true}{\de{rechten Winkel erkennen und markieren}\en{detect and mark a right angle}}
+\TOline{solution}{1}{\de{bei zwei Lösungen: \texttt{1}, \texttt{2} oder \texttt{both}}\en{if there are two solutions: \texttt{1}, \texttt{2} or \texttt{both}}}
+\TOline{second}{\texttt{B'}}{\de{Name der Ecke der zweiten Lösung}\en{name of the vertex of the second solution}}
+\TOline{at}{(0,0)}{\de{Ort der ersten Ecke}\en{place of the first vertex}}
+\TOline{rotate}{0}{\de{Drehung in Grad}\en{rotation in degrees}}
+\TOline{mirror}{false}{\de{Umlaufsinn umkehren}\en{reverse the orientation}}
+\TOline{points}{true}{\de{Ecken als Punkte zeichnen}\en{draw the vertices as points}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Drei Seiten, zwei Seiten mit dem Winkel dazwischen, eine Seite mit zwei Winkeln:}
+\en{Three sides, two sides with the angle between them, one side with two angles:}
+\begin{tkzexample}[vbox]
+\euclidTriangle[a=3, b=2.5, c=3.4, given, values]{A,B,C}
+\euclidTriangle[b=3, c=3.4, alpha=50, given, values]{A,B,C}
+
+\euclidTriangle[c=4, alpha=50, beta=60, given, values]{A,B,C}
+\end{tkzexample}
+\de{Gesuchte Größen erscheinen im Lösungsblatt rot:}
+\en{Quantities to be found appear in red on the solution sheet:}
+\begin{tkzexample}[vbox]
+\newcommand\aufgabe{\euclidTriangle[b=3, c=4, alpha=60,
+  given, find=a, values]{A,B,C}}
+\aufgabe {\hhgymset{solutions}\aufgabe}
+\end{tkzexample}
+\de{Lage und Winkelbögen:}
+\en{Position and angle arcs:}
+\begin{tkzexample}[vbox]
+\begin{euclidscene}
+  \euclidTriangle[a=2, b=2.5, c=3, angles=all]{A,B,C}
+  \euclidTriangle[a=2, b=2.5, c=3, at={(7,0)}, rotate=20,
+    mirror, angles=gamma]{D,E,F}
+\end{euclidscene}
+\end{tkzexample}
+\de{Sind zwei Seiten und ein Winkel gegeben, der nicht dazwischen liegt, gibt es manchmal zwei Dreiecke:}
+\en{If two sides and an angle not between them are given, there are sometimes two triangles:}
+\begin{tkzexample}[vbox]
+\euclidTriangle[c=5, a=3.6, alpha=40, solution=both, given]{A,B,C}
+\euclidTriangle[c=5, a=3.6, alpha=40, solution=2, given]{A,B,C}
+\end{tkzexample}
+\hhgymMacroSection{euclidSolutionCount}
+\begin{NewMacroBox}{euclidSolutionCount}{\marg{\de{Angaben}\en{data}}}
+\de{Zahl der Dreiecke zu drei Angaben: 0, 1 oder 2.}
+\en{Number of triangles for three given quantities: 0, 1 or 2.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\euclidSolutionCount{c=5, a=3.6, alpha=40},
+\euclidSolutionCount{c=5, a=6, alpha=40},
+\euclidSolutionCount{c=5, a=2, alpha=40}
+\end{tkzexample}
+\hhgymMacroSection{euclidConstruct}
+\begin{NewMacroBox}{euclidConstruct}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C}}
+\de{Konstruiert das Dreieck mit Zirkel und Lineal. Die Angaben sind dieselben wie bei
+\cs{euclidTriangle}. \texttt{step} zeichnet nur die ersten Schritte; der Ausschnitt bleibt dabei
+gleich.}
+\en{Constructs the triangle with ruler and compass. The data are the same as for
+\cs{euclidTriangle}. \texttt{step} only draws the first steps; the size of the picture stays the
+same.}
+\begin{hhgymTable}
+\OptHead
+\TOline{step}{\de{alle}\en{all}}{\de{Zahl der Schritte}\en{number of steps}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\foreach \s in {1,...,4} {\euclidConstruct[a=2.4, b=3, c=3.4, step=\s]{A,B,C} }
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidConstruct[b=5, a=3.6, alpha=40]{A,B,C}
+\euclidConstruct[c=4, alpha=50, beta=60, values]{A,B,C}
+\end{tkzexample}
+\hhgymMacroSection{euclidDescription}
+\begin{NewMacroBox}{euclidDescription}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C}}
+\de{Beschreibung derselben Konstruktion in Worten, ein Satz je Schritt.}
+\en{Description of the same construction in words, one sentence per step.}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidDescription[a=2.4, b=3, c=3.4]{A,B,C}
+\end{tkzexample}
+\hhgymMacroSection{euclidStepCount}
+\begin{NewMacroBox}{euclidStepCount}{}
+\de{Zahl der Schritte des letzten Befehls, zum Beispiel für Beamer-Folien.}
+\en{Number of steps of the last command, for example for slides.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\euclidConstruct[c=3, a=2.5, beta=70]{A,B,C} \euclidStepCount
+\end{tkzexample}
+
+%======================================================================
+\clearpage
+\section{\de{Linien}\en{Lines}}
+\hhgymMacroSection{euclidPerpendicularBisector}
+\begin{NewMacroBox}{euclidPerpendicularBisector}{\oarg{\de{Optionen}\en{options}}\marg{A,B}}
+\de{Mittelsenkrechte der Strecke $\overline{AB}$.}
+\en{Perpendicular bisector of the segment $\overline{AB}$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{construct}{false}{\de{Zirkelbögen zeichnen}\en{draw the compass arcs}}
+\TOline{label}{\de{passend}\en{suitable}}{\de{Text an der Linie, \texttt{none} für keinen}\en{text at the line, \texttt{none} for no text}}
+\TOline{foot}{false}{\de{Namen des Hauptpunkts zeigen, oder eigener Text}\en{show the name of the main point, or a text of your own}}
+\TOline{name}{\de{siehe Tabelle}\en{see table}}{\de{Name des Hauptpunkts}\en{name of the main point}}
+\TOline{marks}{true}{\de{gleiche Teile kennzeichnen}\en{mark equal parts}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{euclidscene}
+  \euclidPoints{A=(0,0), B=(4,1)}
+  \tkzDrawSegment(A,B)
+  \euclidPerpendicularBisector[construct, foot, label=$m$]{A,B}
+\end{euclidscene}
+\end{tkzexample}
+\hhgymMacroSection{euclidMedian}
+\begin{NewMacroBox}{euclidMedian}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C}}
+\de{Seitenhalbierende von $A$ zur Mitte von $\overline{BC}$.}
+\en{Median from $A$ to the midpoint of $\overline{BC}$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{construct}{false}{\de{Zirkelbögen zeichnen}\en{draw the compass arcs}}
+\TOline{label}{\de{passend}\en{suitable}}{\de{Text an der Linie, \texttt{none} für keinen}\en{text at the line, \texttt{none} for no text}}
+\TOline{foot}{false}{\de{Namen des Hauptpunkts zeigen, oder eigener Text}\en{show the name of the main point, or a text of your own}}
+\TOline{name}{\de{siehe Tabelle}\en{see table}}{\de{Name des Hauptpunkts}\en{name of the main point}}
+\TOline{marks}{true}{\de{gleiche Teile kennzeichnen}\en{mark equal parts}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{euclidAngleBisector}
+\begin{NewMacroBox}{euclidAngleBisector}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C}}
+\de{Winkelhalbierende des Winkels bei $A$ bis zur Seite $\overline{BC}$.}
+\en{Bisector of the angle at $A$ up to the side $\overline{BC}$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{construct}{false}{\de{Zirkelbögen zeichnen}\en{draw the compass arcs}}
+\TOline{label}{\de{passend}\en{suitable}}{\de{Text an der Linie, \texttt{none} für keinen}\en{text at the line, \texttt{none} for no text}}
+\TOline{foot}{false}{\de{Namen des Hauptpunkts zeigen, oder eigener Text}\en{show the name of the main point, or a text of your own}}
+\TOline{name}{\de{siehe Tabelle}\en{see table}}{\de{Name des Hauptpunkts}\en{name of the main point}}
+\TOline{marks}{true}{\de{gleiche Teile kennzeichnen}\en{mark equal parts}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{euclidAltitude}
+\begin{NewMacroBox}{euclidAltitude}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C}}
+\de{Höhe von $A$ auf die Gerade $BC$. Liegt der Fußpunkt außerhalb der Seite, wird sie
+gestrichelt verlängert.}
+\en{Altitude from $A$ to the line $BC$. If the foot lies outside the side, the side is extended by
+a dashed line.}
+\begin{hhgymTable}
+\OptHead
+\TOline{construct}{false}{\de{Zirkelbögen zeichnen}\en{draw the compass arcs}}
+\TOline{label}{\de{passend}\en{suitable}}{\de{Text an der Linie, \texttt{none} für keinen}\en{text at the line, \texttt{none} for no text}}
+\TOline{foot}{false}{\de{Namen des Hauptpunkts zeigen, oder eigener Text}\en{show the name of the main point, or a text of your own}}
+\TOline{name}{\de{siehe Tabelle}\en{see table}}{\de{Name des Hauptpunkts}\en{name of the main point}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Die drei Befehle an derselben Ecke, zuerst schlicht, dann mit Konstruktion:}
+\en{The three commands at the same vertex, first plain, then with the construction:}
+\begin{tkzexample}[vbox]
+\begin{euclidscene}
+  \euclidTriangle[a=8, b=4, c=8]{A,B,C}
+  \euclidMedian[foot]{A,B,C}
+  \euclidAngleBisector[orange!85!black]{A,B,C}
+  \euclidAltitude[blue!70!black]{A,B,C}
+\end{euclidscene}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\begin{euclidscene}[scale=.8]\euclidTriangle[a=3.6, b=3, c=4.5]{A,B,C}
+  \euclidMedian[construct]{C,A,B}\end{euclidscene}
+\begin{euclidscene}[scale=.8]\euclidTriangle[a=3.6, b=3, c=4.5]{A,B,C}
+  \euclidAngleBisector[construct]{A,B,C}\end{euclidscene}
+\begin{euclidscene}[scale=.8]\euclidTriangle[a=3.6, b=3, c=4.5]{A,B,C}
+  \euclidAltitude[construct]{C,A,B}\end{euclidscene}
+\end{tkzexample}
+\de{Höhe außerhalb des Dreiecks:}
+\en{Altitude outside the triangle:}
+\begin{tkzexample}[]
+\begin{euclidscene}
+  \euclidTriangle[b=3, c=3, alpha=120]{A,B,C}
+  \euclidAltitude[foot]{C,A,B}
+\end{euclidscene}
+\end{tkzexample}
+\hhgymMacroSection{euclidPerpendicular}
+\begin{NewMacroBox}{euclidPerpendicular}{\oarg{\de{Optionen}\en{options}}\marg{P,A,B}}
+\de{Lot durch $P$ auf die Gerade $AB$. Liegt $P$ auf der Geraden, entsteht die Senkrechte in
+$P$.}
+\en{Perpendicular through $P$ to the line $AB$. If $P$ lies on the line, the command draws the
+perpendicular at $P$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{construct}{false}{\de{Zirkelbögen zeichnen}\en{draw the compass arcs}}
+\TOline{label}{\de{passend}\en{suitable}}{\de{Text an der Linie, \texttt{none} für keinen}\en{text at the line, \texttt{none} for no text}}
+\TOline{foot}{false}{\de{Namen des Hauptpunkts zeigen, oder eigener Text}\en{show the name of the main point, or a text of your own}}
+\TOline{name}{\de{siehe Tabelle}\en{see table}}{\de{Name des Hauptpunkts}\en{name of the main point}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{euclidscene}
+  \euclidPoints[position=below]{A=(0,0), B=(4,0)}
+  \euclidPoints[position=right]{P=(1.5,2)}
+  \tkzDrawLine(A,B)
+  \euclidPerpendicular[construct]{P,A,B}
+\end{euclidscene}
+\end{tkzexample}
+\begin{tkzexample}[]
+\begin{euclidscene}
+  \euclidPoints[position=below]{A=(0,0), B=(4,0), P=(1.5,0)}
+  \tkzDrawLine(A,B)
+  \euclidPerpendicular[construct]{P,A,B}
+\end{euclidscene}
+\end{tkzexample}
+\hhgymMacroSection{euclidParallel}
+\begin{NewMacroBox}{euclidParallel}{\oarg{\de{Optionen}\en{options}}\marg{P,A,B}}
+\de{Parallele zu $AB$ durch $P$.}
+\en{Parallel to $AB$ through $P$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{construct}{false}{\de{Zirkelbögen zeichnen}\en{draw the compass arcs}}
+\TOline{label}{\de{passend}\en{suitable}}{\de{Text an der Linie, \texttt{none} für keinen}\en{text at the line, \texttt{none} for no text}}
+\TOline{name}{\de{siehe Tabelle}\en{see table}}{\de{Name des Hauptpunkts}\en{name of the main point}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{euclidscene}
+  \euclidPoints[position=below]{A=(0,0), B=(3,0)}
+  \euclidPoints{P=(1,1.5)}
+  \tkzDrawLine(A,B)
+  \euclidParallel[construct, label=$g$]{P,A,B}
+\end{euclidscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Winkel}\en{Angles}}
+\hhgymMacroSection{euclidAngle}
+\begin{NewMacroBox}{euclidAngle}{\oarg{\de{Optionen}\en{options}}\marg{B,A,C}}
+\de{Markiert den Winkel $BAC$ mit dem Scheitel $A$. Die Reihenfolge der Schenkel ist gleichgültig.
+Rechte Winkel bekommen ihr Zeichen.}
+\en{Marks the angle $BAC$ with the vertex $A$. The order of the sides does not matter. Right angles
+get their sign.}
+\begin{hhgymTable}
+\OptHead
+\TOline{label}{\de{keine}\en{none}}{\de{Text am Winkel}\en{text at the angle}}
+\TOline{fill}{false}{\de{füllen, auch mit einer Farbe}\en{fill, also with a colour}}
+\TOline{size}{\de{passend}\en{suitable}}{\de{Radius des Bogens}\en{radius of the arc}}
+\TOline{arcs}{1}{\de{ein bis drei Bögen}\en{one to three arcs}}
+\TOline{reflex}{false}{\de{überstumpfer Winkel}\en{reflex angle}}
+\TOline{find}{false}{\de{gesuchter Winkel}\en{angle to be found}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{euclidscene}
+  \euclidPoints[position=right]{A=(3,0), B=(2,1.8)}
+  \euclidPoints[labels=none]{S=(0,0)}
+  \tkzDrawSegments(S,A S,B)
+  \euclidAngle[label=$\varphi$, values, fill]{A,S,B}
+  \euclidAngle[label=$\psi$, reflex, arcs=2, blue]{A,S,B}
+\end{euclidscene}
+\end{tkzexample}
+\hhgymMacroSection{euclidAnglePair}
+\begin{NewMacroBox}{euclidAnglePair}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{type}}}
+\de{Figur zu Winkeln an Geraden. Arten: \texttt{vertical} (Scheitelwinkel), \texttt{adjacent}
+(Nebenwinkel), \texttt{corresponding} (Stufenwinkel), \texttt{alternate} (Wechselwinkel),
+\texttt{cointerior} (Nachbarwinkel).}
+\en{Figure for angles at lines. Types: \texttt{vertical}, \texttt{adjacent}, \texttt{corresponding},
+\texttt{alternate}, \texttt{cointerior}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{55}{\de{Winkel in Grad, 10 bis 170}\en{angle in degrees, 10 to 170}}
+\TOline{statement}{false}{\de{Satz unter die Figur schreiben}\en{write the theorem below the figure}}
+\TOline{size}{0.8}{\de{Radius der Bögen}\en{radius of the arcs}}
+\TOline{distance}{1.8}{\de{Abstand der Parallelen}\en{distance of the parallels}}
+\TOline{length}{2.2}{\de{halbe Länge der Geraden}\en{half the length of the lines}}
+\TOline{at}{(0,0)}{\de{Ort des Scheitels}\en{place of the vertex}}
+\TOline{rotate}{0}{\de{Drehung in Grad}\en{rotation in degrees}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidAnglePair[statement]{vertical} \euclidAnglePair[statement]{adjacent}
+
+\euclidAnglePair[length=1.6]{corresponding}
+\euclidAnglePair[length=1.6]{alternate}
+\euclidAnglePair[length=1.6]{cointerior}
+
+\euclidAnglePair[statement]{alternate}
+\euclidAnglePair[values, angle=70, rotate=10]{corresponding}
+\end{tkzexample}
+\hhgymMacroSection{euclidAngleSum}
+\begin{NewMacroBox}{euclidAngleSum}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C}}
+\de{Beweisfigur zur Winkelsumme: Die Parallele durch $C$ legt alle drei Winkel nebeneinander.
+Die Punkte müssen vorhanden sein.}
+\en{Proof figure for the angle sum: the parallel through $C$ places all three angles side by side. The
+points must exist.}
+\begin{hhgymTable}
+\OptHead
+\TOline{exterior}{false}{\de{Außenwinkelsatz bei $B$}\en{exterior angle theorem at $B$}}
+\TOline{statement}{false}{\de{Aussage darunter schreiben}\en{write the statement below}}
+\TOline{step}{\de{alle}\en{all}}{\de{Schritte 1 bis 3}\en{steps 1 to 3}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\begin{euclidscene}
+  \euclidPoints[labels=none]{A=(0,0), B=(4,0), C=(1.2,2.6)}
+  \euclidAngleSum[statement]{A,B,C}
+\end{euclidscene}
+\begin{euclidscene}
+  \euclidPoints[labels=none]{A=(0,0), B=(3,0), C=(1,2.6)}
+  \euclidAngleSum[exterior, statement]{A,B,C}
+\end{euclidscene}
+\end{tkzexample}
+
+%======================================================================
+\clearpage
+\section{\de{Messen und Werte}\en{Measuring and values}}
+\hhgymMacroSection{euclidMeasure}
+\begin{NewMacroBox}{euclidMeasure}{\oarg{\de{Optionen}\en{options}}\marg{A,B}}
+\de{Maßpfeil neben der Strecke, auf der rechten Seite von $A$ nach $B$ gesehen.}
+\en{Dimension arrow next to the segment, on the right-hand side seen from $A$ to $B$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{offset}{0.6}{\de{Abstand von der Strecke; negativ auf der anderen Seite}\en{distance from the segment; negative on the other side}}
+\TOline{label}{\de{Länge}\en{length}}{\de{eigener Text}\en{text of your own}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{euclidscene}
+  \euclidTriangle[a=3, b=4, c=5, labels={a=, b=, c=}]{A,B,C}
+  \euclidMeasure{A,B} \euclidMeasure[label=$a$, values]{B,C}
+\end{euclidscene}
+\end{tkzexample}
+\hhgymMacroSection{euclidValue}
+\begin{NewMacroBox}{euclidValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausdruck}\en{expression}}}
+\de{Wert aus dem letzten Bild, gerundet auf \texttt{digits} Stellen (Vorgabe 2). \cs{euclidRawValue}
+gibt die rohe Zahl.}
+\en{Value from the last picture, rounded to \texttt{digits} places (default 2). \cs{euclidRawValue}
+returns the raw number.}
+\end{NewMacroBox}
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\texttt{length(A,B)} & \de{Länge der Strecke}\en{length of the segment}\\
+\texttt{angle(B,A,C)} & \de{Winkel mit Scheitel $A$ in Grad}\en{angle with vertex $A$ in degrees}\\
+\texttt{area(A,B,C,...)}, \texttt{perimeter(A,B,C,...)} & \de{Flächeninhalt, Umfang}\en{area, perimeter}\\
+\texttt{distance(P,A,B)} & \de{Abstand des Punktes $P$ von der Geraden $AB$}\en{distance of the point $P$ from the line $AB$}\\
+\texttt{circumradius(A,B,C)}, \texttt{inradius(A,B,C)} & \de{Umkreis- und Inkreisradius}\en{radius of circumcircle and incircle}\\
+\texttt{x(A)}, \texttt{y(A)} & \de{Koordinaten}\en{coordinates}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[]
+\euclidTriangle[a=3, b=4, c=5]{A,B,C}
+
+$\alpha \approx \euclidValue[digits=1]{angle(B,A,C)}^\circ$,
+$A = \euclidValue{area(A,B,C)}$,
+$h_c = \euclidValue{distance(C,A,B)}$,
+$r = \euclidRawValue{inradius(A,B,C)}$
+\end{tkzexample}
+\hhgymMacroSection{euclidRawValue}
+\de{Rohe Zahl zum Weiterrechnen:}
+\en{Raw number for further computation:}
+\begin{tkzexample}[]
+\euclidTriangle[a=3, b=4, c=6]{A,B,C}
+\tikz \draw[blue] (0,0) rectangle (\euclidRawValue{area(A,B,C)/3},1);
+\end{tkzexample}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Alle Stile lassen sich mit \cs{tikzset} ändern. Der gezeigte Code übernimmt die Änderung.}
+\en{All styles can be changed with \cs{tikzset}. The displayed code follows the change.}
+\begin{hhgymStyles}
+\hhgymStyle{line}{euclid side}{line width=0.8pt, line join=round}{\de{Seiten}\en{sides}}
+\hhgymStyle{line}{euclid second}{densely dashed, color=black!60}{\de{zweite Lösung}\en{second solution}}
+\hhgymStyle{line}{euclid given}{color=blue!65!cyan!85!black, line width=1.2pt}{\de{gegebene Größen}\en{given quantities}}
+\hhgymStyle{line}{euclid find}{color=red!75!black, line width=1.2pt}{\de{gesuchte Größen}\en{quantities to be found}}
+\hhgymStyle{line}{euclid line}{color=green!45!black, line width=0.8pt}{\de{Höhen, Lote, Parallelen usw.}\en{altitudes, perpendiculars, parallels etc.}}
+\hhgymStyle{line}{euclid helper}{color=black!50, line width=0.5pt, densely dashed}{\de{Hilfslinien}\en{auxiliary lines}}
+\hhgymStyle{line}{euclid compass}{color=black!60, line width=0.5pt}{\de{Zirkelbögen}\en{compass arcs}}
+\hhgymStyle{line}{euclid mark}{color=black!70}{\de{Zeichen für gleiche Strecken}\en{marks for equal segments}}
+\hhgymStyle{line}{euclid angle}{color=black!75, line width=0.6pt}{\de{Winkelbögen}\en{angle arcs}}
+\hhgymStyle{area}{euclid angle fill}{fill=black!12}{\de{gefüllte Winkel}\en{filled angles}}
+\hhgymStyle{area}{euclid given angle}{fill=blue!65!cyan!18}{\de{gegebene Winkel}\en{given angles}}
+\hhgymStyle{area}{euclid find angle}{fill=red!16}{\de{gesuchte Winkel}\en{angles to be found}}
+\hhgymStyle{area}{euclid first angle}{fill=orange!45}{\de{erster Winkel einer Beweisfigur}\en{first angle of a proof figure}}
+\hhgymStyle{area}{euclid second angle}{fill=blue!65!cyan!28}{\de{zweiter Winkel}\en{second angle}}
+\hhgymStyle{area}{euclid third angle}{fill=green!55!black!28}{\de{dritter Winkel}\en{third angle}}
+\hhgymStyle{fdot}{euclid point}{fill=black, minimum size=3pt}{\de{Punkte}\en{points}}
+\hhgymStyle{fdot}{euclid helper point}{color=black!60, fill=black!60, minimum size=2pt}{\de{Zirkelpunkte}\en{compass points}}
+\hhgymStyle{text}{euclid label}{font=\textbackslash small, inner sep=2.5pt}{\de{Beschriftungen}\en{labels}}
+\hhgymStyle{text}{euclid line label}{text=green!45!black}{\de{Namen der Linien}\en{names of the lines}}
+\hhgymStyle{none}{euclid statement}{font=\textbackslash small, anchor=north, align=center}{\de{Satz unter der Figur}\en{theorem below the figure}}
+\hhgymStyle{line}{euclid measure}{color=black!70, line width=0.5pt, arrows={Latex[length=1.6mm]-Latex[length=1.6mm]}}{\de{Maßpfeile}\en{dimension arrows}}
+\hhgymStyle{text}{euclid measure label}{font=\textbackslash small, fill=white, inner sep=1.5pt, text=black}{\de{Text am Maßpfeil}\en{text at the dimension arrow}}
+\hhgymStyle{line}{euclid extension}{color=black!45, line width=0.3pt}{\de{Maßhilfslinien}\en{extension lines}}
+\hhgymStyle{fdot}{euclid named point}{color=magenta!80!black, fill=magenta!80!black, minimum size=3pt}{\de{Punkte bei \texttt{show points}}\en{points with \texttt{show points}}}
+\hhgymStyle{text}{euclid point name}{font=\textbackslash scriptsize\textbackslash ttfamily, text=magenta!80!black, inner sep=2pt}{\de{Namen bei \texttt{show points}}\en{names with \texttt{show points}}}
+\end{hhgymStyles}
+\begin{tkzexample}[]
+\tikzset{euclid side/.append style={brown!70!black, very thick},
+  euclid line/.style={violet, thick}, euclid line label/.style={violet},
+  euclid point/.append style={fill=white}}
+\begin{euclidscene}
+  \euclidTriangle[a=3, b=3.5, c=5]{A,B,C}
+  \euclidAltitude{C,A,B}
+\end{euclidscene}
+\end{tkzexample}

@@ -14,6 +14,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [hhgym-conics](hhgym-conics/) | Kegelschnitte in der Ebene und Quadriken im Raum, mit allem, was in der Schule und im Studium dazugehört. | [de](hhgym-conics/hhgym-conics-doc-de.pdf), [en](hhgym-conics/hhgym-conics-doc-en.pdf) |
 | [hhgym-curves](hhgym-curves/) | Kurven einmal beschreiben und dann zeichnen, untersuchen und weiterverwenden. | [de](hhgym-curves/hhgym-curves-doc-de.pdf), [en](hhgym-curves/hhgym-curves-doc-en.pdf) |
 | [hhgym-descriptive](hhgym-descriptive/) | Räumliche Körper in allen Bildern der darstellenden Geometrie, vom Dreitafelbild bis zur Perspektive. | [de](hhgym-descriptive/hhgym-descriptive-doc-de.pdf), [en](hhgym-descriptive/hhgym-descriptive-doc-en.pdf) |
+| [hhgym-euclid](hhgym-euclid/) | Schulgeometrie: Dreiecke, Linien und Winkel aus den Angaben der Aufgabe. | [de](hhgym-euclid/hhgym-euclid-doc-de.pdf), [en](hhgym-euclid/hhgym-euclid-doc-en.pdf) |
 | [hhgym-fieldlines](hhgym-fieldlines/) | Elektrische Felder, Magnetfelder und Gravitationsfelder, deren Feldlinien wirklich berechnet werden. | [de](hhgym-fieldlines/hhgym-fieldlines-doc-de.pdf), [en](hhgym-fieldlines/hhgym-fieldlines-doc-en.pdf) |
 | [hhgym-fractal](hhgym-fractal/) | Fraktale vom Sierpinski-Dreieck bis zur Mandelbrot-Menge, samt ihren Kennzahlen. | [de](hhgym-fractal/hhgym-fractal-doc-de.pdf), [en](hhgym-fractal/hhgym-fractal-doc-en.pdf) |
 | [hhgym-geo](hhgym-geo/) | Landkarten und Globen in über dreißig Entwürfen, gezeichnet aus freien Kartendaten. | [de](hhgym-geo/hhgym-geo-doc-de.pdf), [en](hhgym-geo/hhgym-geo-doc-en.pdf) |
@@ -75,10 +76,10 @@ TEXINPUTS=/pfad/zu/hhgym-tex//: LUAINPUTS=/pfad/zu/hhgym-tex//: lualatex datei.t
 
 - Werte: `\<präfix>Value{…}` gibt formatiert aus (meist mit optionalem Zahlformat), `\<präfix>RawValue{…}` die rohe Zahl
   (`\geoValue`, `\conicValue`, `\dgValue`, `\solidValue`, `\mapValue`, `\fractalValue`,
-  `\solarValue`, `\spirographValue`, `\flValue`, `\curveValue`, `\waveValue`, `\luxValue`, `\setsValue`, `\logicValue`, `\relValue`, jeweils mit `…RawValue`).
+  `\solarValue`, `\spirographValue`, `\flValue`, `\curveValue`, `\waveValue`, `\luxValue`, `\setsValue`, `\logicValue`, `\relValue`, `\euclidValue`, jeweils mit `…RawValue`).
 - Rechenausdrücke in Optionen: Winkelfunktionen (`sin`, `cos`, `tan`, `asin`, `atan` …) rechnen in allen
   Paketen in Grad wie TikZ; `rad(x)` und `deg(x)` rechnen um.
-- Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`, `spacecurvescene`, `wavescene`, `luxscene`, `setsscene`, `spacetimescene`),
+- Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`, `spacecurvescene`, `wavescene`, `luxscene`, `setsscene`, `spacetimescene`, `euclidscene`),
   Voreinstellungen mit `\<paket>set`.
 - `\hhgymset{language=auto|de|en, solutions=true|false, print=color|bw}` gilt für alle Pakete:
   `language=auto` folgt babel, `solutions` schaltet Lösungen (`\hhgymIfSolutions{mit}{ohne}`),
@@ -95,6 +96,8 @@ TEXINPUTS=/pfad/zu/hhgym-tex//: LUAINPUTS=/pfad/zu/hhgym-tex//: lualatex datei.t
   einzeln weitergibt, gibt `hhgym-base` mit.
 - hhgym-solids braucht
   [luadraw](https://github.com/pfradin/luadraw) und LuaLaTeX.
+- hhgym-euclid braucht LuaLaTeX sowie tkz-euclide und tkz-elements ab Version 6.00c
+  (Oktober 2026), also ein aktuelles TeX Live.
 - Dokumentationen: Klasse `tkz-doc` und `hhgym-doc` (in diesem Repository).
 
 ## Lizenz

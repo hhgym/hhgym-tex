@@ -1,0 +1,51 @@
+# hhgym-euclid
+
+**Schulgeometrie: Dreiecke, Linien und Winkel aus den Angaben der Aufgabe.**
+
+Eine Geometrieaufgabe nennt drei Größen, etwa zwei Seiten und einen Winkel.
+hhgym-euclid nimmt sie so entgegen und zeichnet das Dreieck, auf Wunsch auch
+die Konstruktion mit Zirkel und Lineal, Schritt für Schritt und mit
+Beschreibung in Worten. Höhen, Seitenhalbierende, Winkelhalbierende,
+Mittelsenkrechten, Lote und Parallelen sind je ein Befehl; dazu kommen Winkel
+an Geraden und Parallelen und die Beweisfiguren zur Winkelsumme.
+
+Alle Punkte haben feste Namen. Jede Figur lässt sich deshalb mit tkz-euclide
+oder TikZ weiterzeichnen und beschriften. `show points` zeigt alle Punkte mit
+Namen, `show code` den tkz-elements- und tkz-euclide-Code der Figur.
+
+## Dokumentation
+
+- Deutsch: [hhgym-euclid-doc-de.pdf](hhgym-euclid-doc-de.pdf)
+- English: [hhgym-euclid-doc-en.pdf](hhgym-euclid-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-euclid}
+
+\begin{euclidscene}
+  \euclidTriangle[a=3, b=4, c=5, values]{A,B,C}
+  \euclidAltitude[foot]{C,A,B}
+\end{euclidscene}
+```
+
+Übersetzen: nur mit `lualatex`.
+
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| tkz-elements ab 6.00c | rechnet |
+| tkz-euclide | zeichnet |
+| listings | setzt den gezeigten Code |
+
+## Herkunft und Lizenz
+
+Aufbauend auf tkz-euclide und tkz-elements von Alain Matthes. Es gibt kein
+PSTricks-Vorbild.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
+Lizenz: LPPL 1.3c oder später.
