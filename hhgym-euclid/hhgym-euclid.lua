@@ -239,13 +239,27 @@ local function degrees(q, x) return show(q, x, min(q.digits, 1)) .. "^\\circ" en
 E.show, E.length, E.degrees = show, length, degrees
 
 -- labels={c=$x$, a=} -> function(schluessel, vorgabe) ergibt Text oder nil
-local function labeller(O)
+-- labels=none: keine Texte; labels=points: nur Punktnamen, auch labels={points, a=$x$}
+-- Beide lassen auch die Aussage unter der Figur weg, wenn statement nicht ausdruecklich verlangt ist.
+local function labelmode(O)
   local L = O.labels
-  if L ~= nil and L ~= true and not tostring(L):find("=") and not K.bool(L, true) then return function() return nil end, true end
-  local m = type(L) == "string" and L:find("=") and K.parse(L).map or {}
+  if L == nil or L == true then return nil, {} end
+  if not tostring(L):find("=") and not K.bool(L, true) then return "none", {} end
+  local m = K.parse(tostring(L)).map
+  return m.points and "points" or nil, m
+end
+E.labelmode = labelmode
+-- A, P_1, B' oder ein Punkt des Bildes; a, b, c heissen immer die Seiten
+local function pointkey(k)
+  return k:match("^%u%d*'*$") or k:match("^%u_%w+'*$") or (not k:match("^[abc]$") and Z(k) ~= nil)
+end
+local function labeller(O)
+  local mode, m = labelmode(O)
+  if mode and O.statement == nil then O.statement = "false" end
+  if mode == "none" then return function() return nil end, true, m end
   return function(k, default)
     local v = m[k]
-    if v == nil then return default end
+    if v == nil then return (mode ~= "points" or pointkey(k)) and default or nil end
     if v == true or v == "" then return nil end
     return v
   end, false, m

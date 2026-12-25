@@ -306,15 +306,18 @@ local function steps(q, P, O)
     local j, k = other(i)
     return function(f)
       f:segment("euclid given", P[j], P[k])
-      f:segmentlabel(P[j], P[k], f.q.values and len(i) or S(i), P[i])
-      if first then f:points(nil, P[j], P[k]) f:pointlabel(P[j], N(j), f.where[j]) f:pointlabel(P[k], N(k), f.where[k]) end
+      f:segmentlabel(P[j], P[k], f.text(sides[i], f.q.values and len(i) or S(i)), P[i])
+      if first then
+        f:points(nil, P[j], P[k])
+        f:pointlabel(P[j], f.text(P[j], N(j)), f.where[j]) f:pointlabel(P[k], f.text(P[k], N(k)), f.where[k])
+      end
     end
   end
   -- Winkel an der Ecke i, freier Schenkel nach P[k]
   local function ray(i, k)
     local j = 6 - i - k
     return function(f)
-      f:angle(P[j], P[i], P[k], { text = f.q.values and deg_(i) or W(i), style = "euclid angle, euclid given", fill = "euclid given angle", right = false })
+      f:angle(P[j], P[i], P[k], { text = f.text(angles[i], f.q.values and deg_(i) or W(i)), style = "euclid angle, euclid given", fill = "euclid given angle", right = false })
       f:tex("\\tkzDrawLine[euclid helper, add=0 and .25](" .. P[i] .. "," .. P[k] .. ")")
     end
   end
@@ -327,10 +330,10 @@ local function steps(q, P, O)
       for _, s in ipairs({ x, y }) do
         local j, k = other(s)
         f:segment("euclid side", P[j], P[k])
-        f:segmentlabel(P[j], P[k], S(s), P[s], nil, f.two and s == role.free and (j == i and 0.2 or 0.8) or nil)
+        f:segmentlabel(P[j], P[k], f.text(sides[s], S(s)), P[s], nil, f.two and s == role.free and (j == i and 0.2 or 0.8) or nil)
       end
       f:points(nil, P[1], P[2], P[3])
-      f:pointlabel(P[i], N(i), f.where[i])
+      f:pointlabel(P[i], f.text(P[i], N(i)), f.where[i])
     end
   end
   if kind == "sss" then
@@ -386,7 +389,7 @@ local function steps(q, P, O)
       if f.two then
         f:segment("euclid side, euclid second", P[hub], f.two)
         f:points("euclid point, euclid second", f.two)
-        f:pointlabel(f.two, "$" .. E.mathname(f.two) .. "$", E.side(dir(P[hub], f.two)))
+        f:pointlabel(f.two, f.text(f.two, "$" .. E.mathname(f.two) .. "$"), E.side(dir(P[hub], f.two)))
       end
       finish(m, n, v)(f)
     end)
@@ -398,6 +401,7 @@ C.construct = { args = 3, free = true, known = D.set(parts), run = function(f, P
   local list, sol, kind, given, role = steps(f.q, P, O)
   place(f, P, O, sol, kind, given, 1)
   f.where = {}
+  f.text = E.labeller(O)
   for i = 1, 3 do
     local j, k = other(i)
     local u, v = dir(P[i], P[j]), dir(P[i], P[k])
@@ -436,7 +440,7 @@ local function yes(v) return K.bool(v, false) end
 local function linelabel(f, O, A, B, default, pos, P)
   local t = O.label
   if t == nil or t == true then t = default elseif not K.bool(t) or t == "" then t = nil end
-  if O.labels == "none" then t = O.label ~= nil and O.label ~= true and t or nil end
+  if E.labelmode(O) then t = O.label ~= nil and O.label ~= true and t or nil end
   f:segmentlabel(A, B, t, P, "euclid label, euclid line label", pos)
 end
 local function foot(f, O, name, where)
@@ -618,7 +622,7 @@ C.angle = { args = 3, known = D.set("size;fill;arcs;reflex"), run = function(f, 
   end
   local t = O.label
   if t == true then t = nil end
-  if f.q.values then t = t and equals(t, E.degrees(f.q, w)) or "$" .. E.degrees(f.q, w) .. "$" end
+  if f.q.values and not (t == nil and E.labelmode(O)) then t = t and equals(t, E.degrees(f.q, w)) or "$" .. E.degrees(f.q, w) .. "$" end
   if yes(O.find) then
     local v = f.q.solutions and "\\textcolor{red!75!black}{" .. E.degrees(f.q, w) .. "}" or "{?}"
     t = O.label and O.label ~= true and equals(O.label, v) or "$" .. v .. "$"
@@ -751,10 +755,11 @@ C.measure = { args = 2, known = D.set("offset"), run = function(f, P, O)
   local A, B = P[1], P[2]
   local d = num(O.offset, 0.6)
   local t = O.label
-  if t == nil or t == true then t = "$" .. E.length(f.q, dist(A, B)) .. "$"
+  if t == nil and E.labelmode(O) then t = nil
+  elseif t == nil or t == true then t = "$" .. E.length(f.q, dist(A, B)) .. "$"
   elseif f.q.values then t = equals(t, E.length(f.q, dist(A, B))) end
   local a = ("($(%s)!%scm!-90:(%s)$)"):format(A, short(d), B)
   local b = ("($(%s)!%scm!90:(%s)$)"):format(B, short(d), A)
   f:tex(("\\draw[euclid extension] (%s) -- %s (%s) -- %s;"):format(A, a, B, b))
-  f:tex("\\draw" .. opt("euclid measure", O.rest) .. " " .. a .. " -- node[euclid measure label] {" .. t .. "} " .. b .. ";")
+  f:tex("\\draw" .. opt("euclid measure", O.rest) .. " " .. a .. " -- " .. (t and "node[euclid measure label] {" .. t .. "} " or "") .. b .. ";")
 end }

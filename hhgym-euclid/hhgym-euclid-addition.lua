@@ -80,7 +80,7 @@ C.addition = { raw = true, known = D.set("alpha;beta;radius;at;statement;angle n
   if not minus and a + b >= 90 then fail("alpha und beta zusammen muessen kleiner als 90 Grad sein; sonst hilft \\euclidAdditionCircle") end
   local r = num(O.radius, tan and (minus and 3 or 4.5) or 5)
   if r <= 0 then fail("radius muss positiv sein") end
-  local text, none = E.labeller(O)
+  local text = E.labeller(O)
   local A, B = greek(O)
   local w = minus and a - b or a + b
   local long = tan and r / (cosd(a) * cosd(b)) or r
@@ -96,9 +96,9 @@ C.addition = { raw = true, known = D.set("alpha;beta;radius;at;statement;angle n
   local ta, tb = "\\tan " .. A, "\\tan " .. B
   local sg = minus and "-" or "+"
   local both = "(" .. A .. sg .. B .. ")"
-  local function t(k, s) if none then return nil end return text(k, "$" .. s .. "$") end
+  local function t(k, s) return text(k, "$" .. s .. "$") end
   local function angle(k, s, v, X, S, Y, st)
-    f:angle(X, S, Y, { text = k:match("image") and t(k, s) or not none and angletext(f, text, k, s, v) or nil, right = false, fill = st })
+    f:angle(X, S, Y, { text = k:match("image") and t(k, s) or angletext(f, text, k, s, v), right = false, fill = st })
   end
   -- 1: Dreieck mit der Strecke 1 und dem Winkel beta
   fill(f, "euclid area 3", "A", "P", "Q")
@@ -106,7 +106,7 @@ C.addition = { raw = true, known = D.set("alpha;beta;radius;at;statement;angle n
   angle("beta", B, b, "P", "A", "Q", "euclid second angle")
   outline(f, "euclid side", "A", "P", "Q")
   if tan then
-    if not none then f:segmentlabel("P", "Q", t("PQ", "\\frac{" .. tb .. "}{" .. ca .. "}"), "C") end
+    f:segmentlabel("P", "Q", t("PQ", "\\frac{" .. tb .. "}{" .. ca .. "}"), "C")
   else
     name(f, nil, "A", "Q", t("AQ", "1"), "P")
     name(f, nil, "A", "P", t("AP", cb), minus and "Q" or "B")
@@ -153,38 +153,36 @@ C.addition = { raw = true, known = D.set("alpha;beta;radius;at;statement;angle n
   end
   if tan then f:segment("euclid radius", "A", "Q") end
   f:points(nil, "A", "P", "Q")
-  if not none then
-    f:pointlabel("A", t("A", "A"), "below left")
-    f:pointlabel("P", t("P", "P"), minus and "above=9pt" or "right")
-    f:pointlabel("Q", t("Q", "Q"), minus and "right" or "above=9pt")
-    local l
-    if tan then
-      l = { "$\\tan" .. both .. "=\\dfrac{" .. ta .. sg .. tb .. "}{1" .. (minus and "+" or "-") .. corner .. "}"
-        .. (q.values and eq(q, sind(w) / cosd(w)) or "") .. "$" }
-    else
-      l = { "$\\sin" .. both .. "=" .. sa .. "\\," .. cb .. sg .. ca .. "\\," .. sb .. (q.values and eq(q, sind(w)) or "") .. "$",
-        "$\\cos" .. both .. "=" .. ca .. "\\," .. cb .. (minus and "+" or "-") .. corner .. (q.values and eq(q, cosd(w)) or "") .. "$" }
-    end
-    below(f, O, { "A", "B", "D" }, l, 0.65)
+  f:pointlabel("A", t("A", "A"), "below left")
+  f:pointlabel("P", t("P", "P"), minus and "above=9pt" or "right")
+  f:pointlabel("Q", t("Q", "Q"), minus and "right" or "above=9pt")
+  local l
+  if tan then
+    l = { "$\\tan" .. both .. "=\\dfrac{" .. ta .. sg .. tb .. "}{1" .. (minus and "+" or "-") .. corner .. "}"
+      .. (q.values and eq(q, sind(w) / cosd(w)) or "") .. "$" }
+  else
+    l = { "$\\sin" .. both .. "=" .. sa .. "\\," .. cb .. sg .. ca .. "\\," .. sb .. (q.values and eq(q, sind(w)) or "") .. "$",
+      "$\\cos" .. both .. "=" .. ca .. "\\," .. cb .. (minus and "+" or "-") .. corner .. (q.values and eq(q, cosd(w)) or "") .. "$" }
   end
+  below(f, O, { "A", "B", "D" }, l, 0.65)
 end }
 
 --------------------------------------------------------------------------------
 -- Additionstheoreme im Einheitskreis, beliebige Winkel
 --------------------------------------------------------------------------------
 local function pair(q, x, y) return "\\left(" .. x .. (q.lang == "de" and "\\,\\middle|\\," or ",\\,") .. y .. "\\right)" end
-C.additioncircle = { raw = true, known = D.set("alpha;beta;radius;at;statement;angle names;axis"), run = function(f, arg, O)
+C.additioncircle = { raw = true, known = D.set("alpha;beta;radius;at;statement;angle names"), run = function(f, arg, O)
   local kind = trim(arg)
   if kind ~= "sum" and kind ~= "difference" and kind ~= "chord" then fail("Art " .. kind .. " unbekannt (sum, difference, chord)") end
   setup(f, O)
   local q = f.q
   local a, b = num(O.alpha, kind == "chord" and 110 or kind == "sum" and 40 or 75), num(O.beta, kind == "sum" and 65 or 35)
-  local text, none = E.labeller(O)
+  local text = E.labeller(O)
   local A, B = greek(O)
   local sa, ca, sb, cb = "\\sin " .. A, "\\cos " .. A, "\\sin " .. B, "\\cos " .. B
   local S = U.frame(f, O, 0, 2.5)
   local r = S.r
-  local function t(k, s) if none then return nil end return text(k, "$" .. s .. "$") end
+  local function t(k, s) return text(k, "$" .. s .. "$") end
   U.axes(f, S)
   f:tex("\\tkzDrawCircle" .. opt("euclid circle", O.rest) .. "(O,I)")
   local low = { "O" }
@@ -197,16 +195,14 @@ C.additioncircle = { raw = true, known = D.set("alpha;beta;radius;at;statement;a
     f:next()
     f:segment("euclid arc", "Q", "P") f:segment("euclid arc", "I", "R")
     f:points(nil, "O", "I", "P", "Q", "R")
-    if not none then
-      U.outer(f, S, "P", a, t("P", "P")) U.outer(f, S, "Q", b, t("Q", "Q")) U.outer(f, S, "R", a - b, t("R", "R"))
-      f:pointlabel("I", t("I", "I"), "below right")
-      local function at(k, w, d, s) local v = t(k, s) if v then f:tex(("\\node[euclid label] at ($(O)+(%s:%s)$) {%s};"):format(U.n3(w), U.n3(d * r), v)) end end
-      at("beta", b / 2, 0.33, B) at("alpha", (a + max(b, 0)) / 2, 0.46, A)
-      below(f, O, { "O", "S_" }, {
-        "$P" .. pair(q, ca, sa) .. ",\\ Q" .. pair(q, cb, sb) .. ",\\ R" .. pair(q, "\\cos(" .. A .. "-" .. B .. ")", "\\sin(" .. A .. "-" .. B .. ")") .. "$",
-        "$\\overline{PQ}^2=2-2\\,(" .. ca .. "\\," .. cb .. "+" .. sa .. "\\," .. sb .. "),\\quad \\overline{RI}^2=2-2\\cos(" .. A .. "-" .. B .. ")$",
-        "$\\cos(" .. A .. "-" .. B .. ")=" .. ca .. "\\," .. cb .. "+" .. sa .. "\\," .. sb .. (q.values and eq(q, cosd(a - b)) or "") .. "$" }, 0.55)
-    end
+    U.outer(f, S, "P", a, t("P", "P")) U.outer(f, S, "Q", b, t("Q", "Q")) U.outer(f, S, "R", a - b, t("R", "R"))
+    f:pointlabel("I", t("I", "I"), "below right")
+    local function at(k, w, d, s) local v = t(k, s) if v then f:tex(("\\node[euclid label] at ($(O)+(%s:%s)$) {%s};"):format(U.n3(w), U.n3(d * r), v)) end end
+    at("beta", b / 2, 0.33, B) at("alpha", (a + max(b, 0)) / 2, 0.46, A)
+    below(f, O, { "O", "S_" }, {
+      "$P" .. pair(q, ca, sa) .. ",\\ Q" .. pair(q, cb, sb) .. ",\\ R" .. pair(q, "\\cos(" .. A .. "-" .. B .. ")", "\\sin(" .. A .. "-" .. B .. ")") .. "$",
+      "$\\overline{PQ}^2=2-2\\,(" .. ca .. "\\," .. cb .. "+" .. sa .. "\\," .. sb .. "),\\quad \\overline{RI}^2=2-2\\cos(" .. A .. "-" .. B .. ")$",
+      "$\\cos(" .. A .. "-" .. B .. ")=" .. ca .. "\\," .. cb .. "+" .. sa .. "\\," .. sb .. (q.values and eq(q, cosd(a - b)) or "") .. "$" }, 0.55)
     return
   end
   -- gedrehtes Achsenkreuz OP, OR; Q hat darin die Koordinaten (cos beta | +-sin beta)
@@ -225,7 +221,7 @@ C.additioncircle = { raw = true, known = D.set("alpha;beta;radius;at;statement;a
   local mark = minus and t("alpha", A)
   if mark then f:tex(("\\node[euclid label] at ($(O)+(%s:%s)$) {%s};"):format(U.n3(a / 2), U.n3(0.38 * r), mark)) end
   f:points(nil, "P", "R")
-  if not none then U.outer(f, S, "P", a, t("P", "P")) U.outer(f, S, "R", a + 90, t("R", "R")) end
+  U.outer(f, S, "P", a, t("P", "P")) U.outer(f, S, "R", a + 90, t("R", "R"))
   f:next()
   U.wedge(f, turned, minus and -b or b, (minus and 0.3 or 0.44) * r, t("beta", B), { fill = "euclid second angle" })
   f:segment("euclid radius", "O", "Q")
@@ -237,34 +233,32 @@ C.additioncircle = { raw = true, known = D.set("alpha;beta;radius;at;statement;a
   f:segment("euclid guide", "F", "H")
   f:segment("euclid guide", "H", "Q")
   f:points(nil, "O", "F", "Q")
-  if not none then
-    U.outer(f, S, "Q", w, t("Q", "Q"))
-    f:pointlabel("F", t("F", "F"), E.side(math.rad(minus and a + 90 or a - 90)))
-    local s, u = minus and "-" or "+", minus and "+" or "-"
-    local both = "(" .. A .. s .. B .. ")"
-    below(f, O, { "O", "S_" }, {
-      "$P" .. pair(q, ca, sa) .. ",\\quad R" .. pair(q, "-" .. sa, ca) .. ",\\quad \\vec{q}=" .. cb .. "\\cdot\\vec{p}" .. s .. sb .. "\\cdot\\vec{r}$",
-      "$\\cos" .. both .. "=" .. ca .. "\\," .. cb .. u .. sa .. "\\," .. sb .. (q.values and eq(q, cosd(w)) or "") .. "$",
-      "$\\sin" .. both .. "=" .. sa .. "\\," .. cb .. s .. ca .. "\\," .. sb .. (q.values and eq(q, sind(w)) or "") .. "$" }, 0.55)
-  end
+  U.outer(f, S, "Q", w, t("Q", "Q"))
+  f:pointlabel("F", t("F", "F"), E.side(math.rad(minus and a + 90 or a - 90)))
+  local s, u = minus and "-" or "+", minus and "+" or "-"
+  local both = "(" .. A .. s .. B .. ")"
+  below(f, O, { "O", "S_" }, {
+    "$P" .. pair(q, ca, sa) .. ",\\quad R" .. pair(q, "-" .. sa, ca) .. ",\\quad \\vec{q}=" .. cb .. "\\cdot\\vec{p}" .. s .. sb .. "\\cdot\\vec{r}$",
+    "$\\cos" .. both .. "=" .. ca .. "\\," .. cb .. u .. sa .. "\\," .. sb .. (q.values and eq(q, cosd(w)) or "") .. "$",
+    "$\\sin" .. both .. "=" .. sa .. "\\," .. cb .. s .. ca .. "\\," .. sb .. (q.values and eq(q, sind(w)) or "") .. "$" }, 0.55)
 end }
 
 --------------------------------------------------------------------------------
 -- doppelter und halber Winkel: Halbkreis mit Radius 1
 --------------------------------------------------------------------------------
-C.doubleangle = { raw = true, known = D.set("angle;radius;at;statement;angle name;half;axis"), run = function(f, _, O)
+C.doubleangle = { raw = true, known = D.set("angle;radius;at;statement;angle name;half"), run = function(f, _, O)
   setup(f, O)
   local q = f.q
   local half = yes(O.half)
   local w = num(O.angle, half and 64 or 32)       -- half: angle ist der Winkel am Mittelpunkt
   if half then w = w / 2 end
   if w <= 0 or w >= 90 then fail(half and "angle muss zwischen 0 und 180 Grad liegen" or "angle muss zwischen 0 und 90 Grad liegen") end
-  local text, none = E.labeller(O)
+  local text = E.labeller(O)
   local r = num(O.radius, 3)
   if r <= 0 then fail("radius muss positiv sein") end
   local small, big = q.alpha, "2" .. q.alpha
   if half then small, big = "\\tfrac{" .. q.alpha .. "}{2}", q.alpha end
-  local function t(k, s) if none then return nil end return text(k, "$" .. s .. "$") end
+  local function t(k, s) return text(k, "$" .. s .. "$") end
   f:lua("z.M = " .. origin(O))
   f:lua("z.A = z.M - point:new(" .. number(r) .. ", 0)")
   f:lua("z.B = z.M + point:new(" .. number(r) .. ", 0)")
@@ -277,7 +271,7 @@ C.doubleangle = { raw = true, known = D.set("angle;radius;at;statement;angle nam
   square(f, "A", "P", "B", 0.35)
   square(f, "P", "F", w < 45 and "A" or "B")
   local function angle(k, s, v, X, S_, Y, st)
-    f:angle(X, S_, Y, { text = k:match("image") and t(k, s) or not none and angletext(f, text, k, s, v) or nil, right = false, fill = st })
+    f:angle(X, S_, Y, { text = k:match("image") and t(k, s) or angletext(f, text, k, s, v), right = false, fill = st })
   end
   angle("angle", small, w, "B", "A", "P", "euclid first angle")
   angle("center", big, 2 * w, "B", "M", "P", "euclid second angle")
@@ -290,43 +284,41 @@ C.doubleangle = { raw = true, known = D.set("angle;radius;at;statement;angle nam
   name(f, nil, "M", "P", t("MP", "1"), w < 45 and "B" or "A")
   f:segmentlabel("F", "P", t("FP", "\\sin " .. big), w < 45 and "A" or "B", "euclid label, euclid sin label", "0.3")
   -- Masse unter dem Durchmesser: AM = 1, MF = cos 2 alpha
-  if not none then
+  local measure = t("AF", "1+\\cos " .. big)
+  if measure then
     local a, b, y = E.point("A").re, E.point("F").re, E.point("A").im - 0.55
     f:tex(("\\draw[euclid extension] (A) -- (%s,%s) (F) -- (%s,%s);"):format(U.n3(a), U.n3(y), U.n3(b), U.n3(y)))
-    local s = t("AF", "1+\\cos " .. big)
-    f:tex(("\\draw[euclid measure] (%s,%s) -- %s(%s,%s);"):format(U.n3(a), U.n3(y), s and "node[euclid measure label] {" .. s .. "} " or "", U.n3(b), U.n3(y)))
+    f:tex(("\\draw[euclid measure] (%s,%s) -- %s(%s,%s);"):format(U.n3(a), U.n3(y), "node[euclid measure label] {" .. measure .. "} ", U.n3(b), U.n3(y)))
   end
   f:points(nil, "A", "B", "M", "P", "F")
-  if not none then
-    f:pointlabel("A", t("A", "A"), "left") f:pointlabel("B", t("B", "B"), "right")
-    f:pointlabel("P", t("P", "P"), E.side(math.rad(2 * w)))
-    f:pointlabel("M", t("M", "M"), "below") f:pointlabel("F", t("F", "F"), "below right")
-    local l
-    if half then
-      l = { "$\\sin " .. small .. "=\\sqrt{\\dfrac{1-\\cos " .. big .. "}{2}}" .. (q.values and eq(q, sind(w)) or "") .. ",\\quad \\cos " .. small
-          .. "=\\sqrt{\\dfrac{1+\\cos " .. big .. "}{2}}" .. (q.values and eq(q, cosd(w)) or "") .. "$",
-        "$\\tan " .. small .. "=\\dfrac{\\sin " .. big .. "}{1+\\cos " .. big .. "}" .. (q.values and eq(q, sind(w) / cosd(w)) or "") .. "$" }
-    else
-      l = { "$\\sin " .. big .. "=2\\sin " .. small .. "\\cos " .. small .. (q.values and eq(q, sind(2 * w)) or "") .. "$",
-        "$\\cos " .. big .. "=2\\cos^2 " .. small .. "-1=\\cos^2 " .. small .. "-\\sin^2 " .. small .. (q.values and eq(q, cosd(2 * w)) or "") .. "$" }
-    end
-    below(f, O, { "A", "B" }, l, 0.95)
+  f:pointlabel("A", t("A", "A"), "left") f:pointlabel("B", t("B", "B"), "right")
+  f:pointlabel("P", t("P", "P"), E.side(math.rad(2 * w)))
+  f:pointlabel("M", t("M", "M"), "below") f:pointlabel("F", t("F", "F"), "below right")
+  local l
+  if half then
+    l = { "$\\sin " .. small .. "=\\sqrt{\\dfrac{1-\\cos " .. big .. "}{2}}" .. (q.values and eq(q, sind(w)) or "") .. ",\\quad \\cos " .. small
+        .. "=\\sqrt{\\dfrac{1+\\cos " .. big .. "}{2}}" .. (q.values and eq(q, cosd(w)) or "") .. "$",
+      "$\\tan " .. small .. "=\\dfrac{\\sin " .. big .. "}{1+\\cos " .. big .. "}" .. (q.values and eq(q, sind(w) / cosd(w)) or "") .. "$" }
+  else
+    l = { "$\\sin " .. big .. "=2\\sin " .. small .. "\\cos " .. small .. (q.values and eq(q, sind(2 * w)) or "") .. "$",
+      "$\\cos " .. big .. "=2\\cos^2 " .. small .. "-1=\\cos^2 " .. small .. "-\\sin^2 " .. small .. (q.values and eq(q, cosd(2 * w)) or "") .. "$" }
   end
+  below(f, O, { "A", "B" }, l, 0.95)
 end }
 
 --------------------------------------------------------------------------------
 -- Summe in Produkt: Mittelpunkt der Sehne
 --------------------------------------------------------------------------------
-C.sumtoproduct = { raw = true, known = D.set("alpha;beta;radius;at;statement;angle names;axis"), run = function(f, arg, O)
+C.sumtoproduct = { raw = true, known = D.set("alpha;beta;radius;at;statement;angle names"), run = function(f, arg, O)
   local kind = trim(arg)
   if kind ~= "sum" and kind ~= "difference" then fail("Art " .. kind .. " unbekannt (sum, difference)") end
   setup(f, O)
   local q = f.q
   local a, b = num(O.alpha, 80), num(O.beta, 20)
   if a <= b or a - b >= 180 then fail("alpha muss groesser sein als beta, um weniger als 180 Grad") end
-  local text, none = E.labeller(O)
+  local text = E.labeller(O)
   local A, B = greek(O)
-  local function t(k, s) if none then return nil end return text(k, "$" .. s .. "$") end
+  local function t(k, s) return text(k, "$" .. s .. "$") end
   local m, d = "\\tfrac{" .. A .. "+" .. B .. "}{2}", "\\tfrac{" .. A .. "-" .. B .. "}{2}"
   local S = U.frame(f, O, 0, 3)
   local r = S.r
@@ -350,11 +342,9 @@ C.sumtoproduct = { raw = true, known = D.set("alpha;beta;radius;at;statement;ang
     f:segment("euclid sin", "P_x", "P") f:segment("euclid sin", "Q_x", "Q")
     f:segment("euclid sin", "M_x", "M")
     f:segment("euclid cos", "O", "M")
-    if not none then
-      local s = t("OM", "\\cos" .. d)
-      if s then f:tex("\\tkzLabelSegment[euclid label, euclid cos label, pos=0.7, sloped, above](O,M){" .. s .. "}") end
-      f:pointlabel("M_x", t("MM", "\\tfrac{\\sin " .. A .. "+\\sin " .. B .. "}{2}"), "below", "euclid label, euclid sin label")
-    end
+    local s = t("OM", "\\cos" .. d)
+    if s then f:tex("\\tkzLabelSegment[euclid label, euclid cos label, pos=0.7, sloped, above](O,M){" .. s .. "}") end
+    f:pointlabel("M_x", t("MM", "\\tfrac{\\sin " .. A .. "+\\sin " .. B .. "}{2}"), "below", "euclid label, euclid sin label")
     square(f, "O", "M", "P", 0.35)
   else
     f:lua("z.R = point:new(z.P.re, z.Q.im)")
@@ -375,20 +365,18 @@ C.sumtoproduct = { raw = true, known = D.set("alpha;beta;radius;at;statement;ang
     name(f, nil, "P", "Q", t("PQ", "2\\sin " .. d), "O")
   end
   f:points(nil, "O", "P", "Q", "M")
-  if not none then
-    U.outer(f, S, "P", a, t("P", "P")) U.outer(f, S, "Q", b, t("Q", "Q"))
-    local l
-    local sm, dm = (a + b) / 2, (a - b) / 2
-    if kind == "sum" then
-      f:pointlabel("M", t("M", "M"), E.side(math.rad(sm)))
-      l = { "$\\sin " .. A .. "+\\sin " .. B .. "=2\\sin" .. m .. "\\cos" .. d .. (values and eq(q, 2 * sind(sm) * cosd(dm)) or "") .. "$",
-        "$\\cos " .. A .. "+\\cos " .. B .. "=2\\cos" .. m .. "\\cos" .. d .. (values and eq(q, 2 * cosd(sm) * cosd(dm)) or "") .. "$" }
-    else
-      l = { "$\\sin " .. A .. "-\\sin " .. B .. "=2\\cos" .. m .. "\\sin" .. d .. (values and eq(q, 2 * cosd(sm) * sind(dm)) or "") .. "$",
-        "$\\cos " .. A .. "-\\cos " .. B .. "=-2\\sin" .. m .. "\\sin" .. d .. (values and eq(q, -2 * sind(sm) * sind(dm)) or "") .. "$" }
-    end
-    below(f, O, { "O", "S_" }, l, 0.55)
+  U.outer(f, S, "P", a, t("P", "P")) U.outer(f, S, "Q", b, t("Q", "Q"))
+  local l
+  local sm, dm = (a + b) / 2, (a - b) / 2
+  if kind == "sum" then
+    f:pointlabel("M", t("M", "M"), E.side(math.rad(sm)))
+    l = { "$\\sin " .. A .. "+\\sin " .. B .. "=2\\sin" .. m .. "\\cos" .. d .. (values and eq(q, 2 * sind(sm) * cosd(dm)) or "") .. "$",
+      "$\\cos " .. A .. "+\\cos " .. B .. "=2\\cos" .. m .. "\\cos" .. d .. (values and eq(q, 2 * cosd(sm) * cosd(dm)) or "") .. "$" }
+  else
+    l = { "$\\sin " .. A .. "-\\sin " .. B .. "=2\\cos" .. m .. "\\sin" .. d .. (values and eq(q, 2 * cosd(sm) * sind(dm)) or "") .. "$",
+      "$\\cos " .. A .. "-\\cos " .. B .. "=-2\\sin" .. m .. "\\sin" .. d .. (values and eq(q, -2 * sind(sm) * sind(dm)) or "") .. "$" }
   end
+  below(f, O, { "O", "S_" }, l, 0.55)
 end }
 
 --------------------------------------------------------------------------------
@@ -414,25 +402,23 @@ C.righttriangle = { args = 3, free = true, known = D.set("a;b;c;alpha;beta;at;an
   if which ~= "alpha" and which ~= "beta" then fail("angle: alpha oder beta") end
   local i = which == "alpha" and 1 or 2
   local V, W = P[i], P[3 - i]
-  local text, none = E.labeller(O)
+  local text = E.labeller(O)
   local style = O.sides or "both"
   if style ~= "both" and style ~= "words" and style ~= "letters" then fail("sides: both, words oder letters") end
   local function word(k) return words[k][q.lang == "de" and 1 or 2] end
   local function label(k, j)
-    if none then return nil end
     local l = E.sidename(P, j)
     if q.values then l = "$" .. inner(l) .. "=" .. E.length(q, s[j]) .. "$" end
     return text(({ "a", "b", "c" })[j], style == "words" and word(k) or style == "letters" and l or word(k) .. " " .. l)
   end
   local w = s[3 + i]
   square(f, X, Z, Y, 0.4)
-  f:angle(W, V, Z, { text = not none and text(which, "$" .. inner(E.anglename(P, i)) .. (q.values and "=" .. E.degrees(q, w) or "") .. "$") or nil,
+  f:angle(W, V, Z, { text = text(which, "$" .. inner(E.anglename(P, i)) .. (q.values and "=" .. E.degrees(q, w) or "") .. "$"),
     fill = "euclid first angle", right = false })
   part(f, "hypotenuse", X, Y, label("hypotenuse", 3), Z)
   part(f, "cos", V, Z, label("adjacent", 3 - i), W)
   part(f, "sin", Z, W, label("opposite", i), V)
   f:points(nil, X, Y, Z)
-  if none then return end
   f:vertices(P, text)
   if O.statement ~= nil and not K.bool(O.statement, true) then return end
   local lines, side = {}, { opposite = i, adjacent = 3 - i, hypotenuse = 3 }
@@ -475,8 +461,8 @@ C.lawofsines = { args = 3, free = true, known = D.set(tri), run = function(f, P,
   local given = E.build(f, P, O, { a = "4", b = "3.4", c = "4.4" })
   local s, w, n, g = data(P)
   local X, Y, Z = P[1], P[2], P[3]
-  local text, none = E.labeller(O)
-  local function t(k, v) if none then return nil end return text(k, "$" .. v .. "$") end
+  local text = E.labeller(O)
+  local function t(k, v) return text(k, "$" .. v .. "$") end
   local law, low = nil, { X, Y, Z }
   if kind == "circumcircle" then
     -- Durchmesser durch B: am Kreis entsteht ein rechter Winkel bei C, der Winkel alpha wandert
@@ -497,10 +483,8 @@ C.lawofsines = { args = 3, free = true, known = D.set(tri), run = function(f, P,
     f:segment("euclid arc", Y, S_)
     f:segmentlabel(Y, S_, t("2R", "2R"), Z, nil, "0.3")
     f:points(nil, U_, S_)
-    if not none then
-      f:pointlabel(U_, t("U", "U"), E.side(E.dir(Y, U_) + math.pi / 2))
-      if not flat then f:pointlabel(S_, t("S", "S"), E.side(E.dir(U_, S_))) end
-    end
+    f:pointlabel(U_, t("U", "U"), E.side(E.dir(Y, U_) + math.pi / 2))
+    if not flat then f:pointlabel(S_, t("S", "S"), E.side(E.dir(U_, S_))) end
     local R = s[3] / (2 * sind(w[3]))
     f:lua(("z.Low_%s = %s - point:new(0, %s)"):format(key(suffix(X, Y, Z)), z(U_), number(R)))
     low[4] = "Low_" .. key(suffix(X, Y, Z))
@@ -519,7 +503,7 @@ C.lawofsines = { args = 3, free = true, known = D.set(tri), run = function(f, P,
     law = "h_" .. n[3] .. "=" .. n[2] .. "\\cdot\\sin " .. g[1] .. "=" .. n[1] .. "\\cdot\\sin " .. g[2]
       .. "\\quad\\Rightarrow\\quad \\dfrac{" .. n[1] .. "}{\\sin " .. g[1] .. "}=\\dfrac{" .. n[2] .. "}{\\sin " .. g[2] .. "}"
   end
-  if not none then below(f, O, low, { "$" .. law .. "$" }, kind == "circumcircle" and 0.4 or 0.75) end
+  below(f, O, low, { "$" .. law .. "$" }, kind == "circumcircle" and 0.4 or 0.75)
 end }
 
 C.lawofcosines = { args = 3, free = true, known = D.set(tri), run = function(f, P, O)
@@ -528,8 +512,8 @@ C.lawofcosines = { args = 3, free = true, known = D.set(tri), run = function(f, 
   local given = E.build(f, P, O, kind == "areas" and { a = "2.7", b = "2.5", c = "2.7" } or { a = "3.6", b = "3.2", c = "4.4" })
   local s, w, n, g = data(P)
   local X, Y, Z = P[1], P[2], P[3]
-  local text, none = E.labeller(O)
-  local function t(k, v) if none then return nil end return text(k, "$" .. v .. "$") end
+  local text = E.labeller(O)
+  local function t(k, v) return text(k, "$" .. v .. "$") end
   local a, b, c = n[1], n[2], n[3]
   local law = "$" .. c .. "^2=" .. a .. "^2+" .. b .. "^2-2" .. a .. b .. "\\cos " .. g[3] .. (q.values and eq(q, s[3] ^ 2) or "") .. "$"
   if kind == "altitude" then
@@ -544,13 +528,11 @@ C.lawofcosines = { args = 3, free = true, known = D.set(tri), run = function(f, 
     if E.dist(H, X) > 0.05 and E.dist(H, Z) > 0.05 then square(f, (w[1] > 90 and Z or X), H, Y, 0.35) end
     f:segment("euclid sin", H, Y) f:segment("euclid cos", H, Z)
     f:points(nil, H)
-    if not none then
-      f:pointlabel(H, t("H", "H"), E.side(E.dir(Y, H)))
-      below(f, O, { X, Y, Z }, {
-        "$\\overline{H" .. inner(E.mathname(Y)) .. "}=" .. a .. "\\sin " .. g[3] .. ",\\quad \\overline{H" .. inner(E.mathname(Z)) .. "}="
-          .. (w[3] > 90 and "-" or "") .. a .. "\\cos " .. g[3] .. "$",
-        "$" .. c .. "^2=(" .. a .. "\\sin " .. g[3] .. ")^2+(" .. b .. "-" .. a .. "\\cos " .. g[3] .. ")^2$", law }, 0.75)
-    end
+    f:pointlabel(H, t("H", "H"), E.side(E.dir(Y, H)))
+    below(f, O, { X, Y, Z }, {
+      "$\\overline{H" .. inner(E.mathname(Y)) .. "}=" .. a .. "\\sin " .. g[3] .. ",\\quad \\overline{H" .. inner(E.mathname(Z)) .. "}="
+        .. (w[3] > 90 and "-" or "") .. a .. "\\cos " .. g[3] .. "$",
+      "$" .. c .. "^2=(" .. a .. "\\sin " .. g[3] .. ")^2+(" .. b .. "-" .. a .. "\\cos " .. g[3] .. ")^2$", law }, 0.75)
     return
   end
   for i = 1, 3 do if w[i] > 90 - 1e-6 then fail("Der Flaechenbeweis braucht ein spitzwinkliges Dreieck; sonst hilft figure=altitude") end end
@@ -589,13 +571,11 @@ C.lawofcosines = { args = 3, free = true, known = D.set(tri), run = function(f, 
     outline(f, "euclid side", P[i % 3 + 1], P[(i + 1) % 3 + 1], corner[i][2], corner[i][1])
     f:segment("euclid helper", P[i], wall[i])
   end
-  O.labels = O.labels or "none"
+  -- ohne eigene Angaben nur die Ecken beschriften, die Seiten stehen in den Rechtecken
+  if O.labels == nil or O.labels == true then O.labels, O.statement = "points", O.statement or "true" end
   E.dressed(f, P, O, given)
-  if not none then
-    local ab, ac, bc = a .. b .. "\\cos " .. g[3], a .. c .. "\\cos " .. g[2], b .. c .. "\\cos " .. g[1]
-    f:vertices(P, function(k, d) return d end)
-    below(f, O, all, { "$" .. c .. "^2=" .. ac .. "+" .. bc .. "=(" .. a .. "^2-" .. ab .. ")+(" .. b .. "^2-" .. ab .. ")$", law }, 0.4)
-  end
+  local ab, ac, bc = a .. b .. "\\cos " .. g[3], a .. c .. "\\cos " .. g[2], b .. c .. "\\cos " .. g[1]
+  below(f, O, all, { "$" .. c .. "^2=" .. ac .. "+" .. bc .. "=(" .. a .. "^2-" .. ab .. ")+(" .. b .. "^2-" .. ab .. ")$", law }, 0.4)
 end }
 
 C.trianglearea = { args = 3, free = true, known = D.set(tri), run = function(f, P, O)
@@ -603,8 +583,8 @@ C.trianglearea = { args = 3, free = true, known = D.set(tri), run = function(f, 
   local given = E.build(f, P, O, { a = "4.4", b = "4", gamma = "62" })
   local s, w, n, g = data(P)
   local X, Y, Z = P[1], P[2], P[3]
-  local text, none = E.labeller(O)
-  local function t(k, v) if none then return nil end return text(k, "$" .. v .. "$") end
+  local text = E.labeller(O)
+  local function t(k, v) return text(k, "$" .. v .. "$") end
   -- Hoehe von A auf BC
   local H = "H_" .. suffix(X)
   f:lua(z(H) .. " = " .. f:line(Y, Z) .. ":projection(" .. z(X) .. ")")
@@ -616,23 +596,21 @@ C.trianglearea = { args = 3, free = true, known = D.set(tri), run = function(f, 
   if w[2] > 90 or w[3] > 90 then f:segment("euclid helper", w[2] > 90 and Y or Z, H) end
   if E.dist(H, Y) > 0.05 and E.dist(H, Z) > 0.05 then square(f, (w[2] > 90 and Z or Y), H, X, 0.35) end
   part(f, "sin", X, H, t("h", "h_" .. n[1]), Z)
-  if not none then
-    local unit = q.unit ~= "" and "\\,\\mathrm{" .. q.unit .. "}^2" or ""
-    below(f, O, { X, Y, Z }, { "$h_" .. n[1] .. "=" .. n[2] .. "\\sin " .. g[3] .. "$",
-      "$A=\\tfrac12\\," .. n[1] .. "\\,h_" .. n[1] .. "=\\tfrac12\\," .. n[1] .. n[2] .. "\\sin " .. g[3]
-      .. (q.values and eq(q, 0.5 * s[1] * s[2] * sind(w[3])) .. unit or "") .. "$" }, 0.75)
-  end
+  local unit = q.unit ~= "" and "\\,\\mathrm{" .. q.unit .. "}^2" or ""
+  below(f, O, { X, Y, Z }, { "$h_" .. n[1] .. "=" .. n[2] .. "\\sin " .. g[3] .. "$",
+    "$A=\\tfrac12\\," .. n[1] .. "\\,h_" .. n[1] .. "=\\tfrac12\\," .. n[1] .. n[2] .. "\\sin " .. g[3]
+    .. (q.values and eq(q, 0.5 * s[1] * s[2] * sind(w[3])) .. unit or "") .. "$" }, 0.75)
 end }
 
 --------------------------------------------------------------------------------
 -- Werte fuer 45, 30 und 60 Grad
 --------------------------------------------------------------------------------
-C.exactfigure = { raw = true, known = D.set("size;at;statement"), run = function(f, arg, O)
+C.exactfigure = { raw = true, known = D.set("size;at;statement;points"), run = function(f, arg, O)
   local kind = trim(arg)
   local l = num(O.size, 3)
   if l <= 0 then fail("size muss positiv sein") end
-  local text, none = E.labeller(O)
-  local function t(k, v) if none then return nil end return text(k, "$" .. v .. "$") end
+  local text = E.labeller(O)
+  local function t(k, v) return text(k, "$" .. v .. "$") end
   f:lua("z.A = " .. origin(O))
   f:lua(("z.B = z.A + point:new(%s, 0)"):format(number(l)))
   local list, lines
@@ -669,10 +647,8 @@ C.exactfigure = { raw = true, known = D.set("size;at;statement"), run = function
       "$\\tan 60^\\circ=\\sqrt{3},\\quad \\tan 30^\\circ=\\dfrac{\\sqrt{3}}{3}$" }
   else fail("Art " .. kind .. " unbekannt (square, equilateral)") end
   if K.bool(O.points, true) then f:points(nil, table.unpack(list)) end
-  if not none then
-    f:vertices(list, text)
-    below(f, O, { "A", "B" }, lines, 0.9)
-  end
+  f:vertices(list, text)
+  below(f, O, { "A", "B" }, lines, 0.9)
 end }
 
 --------------------------------------------------------------------------------

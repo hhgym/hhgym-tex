@@ -296,13 +296,15 @@ local function xy(G, t, v) local a, b = place(G, t, v) return "(" .. n3(a) .. ",
 -- Achsen mit Teilung; skip = Stellen, an denen die Zahl wegbleibt
 local function grid(f, G, o)
   local q = f.q
-  local step = num(f.O.ticks, 90)
+  local bare = f.O.ticks ~= nil and f.O.ticks ~= true and not K.bool(f.O.ticks)   -- ticks=none: Achsen ohne Zahlen
+  local step = bare and 90 or num(f.O.ticks, 90)
   if step <= 0 then fail("ticks muss positiv sein") end
   while (G.hi - G.lo) / step > 40 do step = step * 2 end
   local up, dn = o.up or 1, o.dn or -1
   local e = 0.4 / G.s
   draw(f, "euclid axis", xy(G, G.lo - (G.lo < 0 and 0.2 / G.s or 0), 0) .. " -- " .. xy(G, G.hi + e, 0))
   draw(f, "euclid axis", xy(G, 0, dn - 0.3 / G.h) .. " -- " .. xy(G, 0, up + 0.4 / G.h))
+  if bare then return end
   local t = {}
   for k = math.ceil(G.lo / step - 1e-9), floor(G.hi / step + 1e-9) do
     local w = k * step
@@ -455,7 +457,7 @@ end }
 --------------------------------------------------------------------------------
 -- Bogenmass: der Zahlenstrahl liegt am Kreis an und wird aufgewickelt
 --------------------------------------------------------------------------------
-C.arcmeasure = { raw = true, known = D.set("angle;radius;at;angle name;stages;axis"), run = function(f, _, O)
+C.arcmeasure = { raw = true, known = D.set("angle;radius;at;angle name;stages"), run = function(f, _, O)
   setup(f, O)
   local w = num(O.angle, 80)
   if w <= 0 or w > 360 then fail("angle muss zwischen 0 und 360 Grad liegen") end
@@ -491,7 +493,8 @@ C.arcmeasure = { raw = true, known = D.set("angle;radius;at;angle name;stages;ax
     local x = pitext(w)
     local full = "$x=\\frac{\\pi}{180^\\circ}\\cdot " .. E.show(q, w) .. "^\\circ" .. (x and "=" .. x or "") .. rounded(q, rad(w)) .. "$"
     f:pointlabel("U", text("x", q.values and full or "$x$"), "right", "euclid label, euclid level label")
-    f:tex("\\tkzLabelPoint" .. opt("euclid tick label", "below right") .. "(I){$0$}")
+    local zero = text("0", "$0$")
+    if zero then f:tex("\\tkzLabelPoint" .. opt("euclid tick label", "below right") .. "(I){" .. zero .. "}") end
   end
 end }
 
@@ -553,6 +556,7 @@ C.specialangles = { raw = true, known = D.set("angles;radius;at;show;solution"),
   local q, r = f.q, S.r
   local set = {}
   for _, n in ipairs(K.splittop(K.stripbraces(type(O.show) == "string" and O.show or "degrees,radians,coordinates"))) do set[trim(n)] = true end
+  if E.labelmode(O) then set = {} end
   local hide = yes(O.solution) and not q.solutions
   local red = yes(O.solution) and q.solutions and "red!75!black" or nil
   axes(f, S)
@@ -809,7 +813,8 @@ C.sinewave = { raw = true, known = D.set("a;b;c;d;at;axis;range;width;height;tic
     if not none then
       for i, c in ipairs(curves) do
         local t = many == "c" and angletext(q, c.c) or E.show(q, c[many])
-        node(f, "euclid label, euclid family " .. i, G.x + G.s * hi + 0.6, G.y + h * up - 0.45 * (i - 1), "$" .. many .. "=" .. t .. "$", "right")
+        t = text("curve " .. i, "$" .. many .. "=" .. t .. "$")
+        if t then node(f, "euclid label, euclid family " .. i, G.x + G.s * hi + 0.6, G.y + h * up - 0.45 * (i - 1), t, "right") end
       end
     end
     return
@@ -854,15 +859,17 @@ C.sinewave = { raw = true, known = D.set("a;b;c;d;at;axis;range;width;height;tic
   local pts = { "S", "H" }
   if start + per <= hi + 1e-6 then pts[3] = "E" end
   f:points(nil, table.unpack(pts))
-  if K.bool(O.statement, true) and not none then
-    node(f, "euclid statement", G.x + G.s * (lo + hi) / 2, G.y + h * dn - (set.period and 1.5 or 0.55), text("f", "$f(x)=" .. formula(q, fn, p) .. "$") or "")
+  if K.bool(O.statement, true) then
+    local s = "$f(x)=" .. formula(q, fn, p) .. "$"
+    if not E.labelmode(O) then s = text("f", s) or "" end
+    node(f, "euclid statement", G.x + G.s * (lo + hi) / 2, G.y + h * dn - (set.period and 1.5 or 0.55), s)
   end
 end }
 
 --------------------------------------------------------------------------------
 -- Text: Tafel, exakte Werte, Loesungen
 --------------------------------------------------------------------------------
-T.trigtable = { known = D.set("angles;functions;axis;layout;solution"), run = function(q, O)
+T.trigtable = { known = D.set("angles;functions;layout;solution"), run = function(q, O)
   setup(q, O)
   local list = anglelist(O.angles, "0,30,45,60,90")
   local fns = functions(O.functions or "sin,cos,tan", "sin;cos;tan;cot;sec;csc;")
