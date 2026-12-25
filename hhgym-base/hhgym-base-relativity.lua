@@ -17,6 +17,12 @@
 --                           Laenge 1 nach der Aethertheorie; b: Geschwindigkeit, a: Winkel
 --                           zwischen Arm und Bewegung (Bogenmass), auch mit Lorentz-Kontraktion
 --   R.drag(n, v)            Geschwindigkeit von Licht in stroemendem Wasser (Brechzahl n)
+--   R.shift(v, a)           Dopplerfaktor f_E/f_S einer mit v bewegten Quelle fuer Licht, das im
+--                           System des Empfaengers im Winkel a zur Bewegung ausgesandt wird
+--   R.aberrate(a, v)        Winkel a einer Lichtrichtung in einem System, das sich mit v in
+--                           Richtung a = 0 bewegt
+--   R.seen(x, d, v)         Ort, an dem ein mit v bewegter Punkt gesehen wird: x sein Ort jetzt,
+--                           d der Abstand seiner Bahn vom Beobachter (bei x = 0)
 --   R.galilei               dieselben Funktionen fuer die Galilei-Transformation
 --                           (absolute Zeit, Geschwindigkeiten addieren sich)
 local R = {}
@@ -74,5 +80,17 @@ function R.armtime(b, a, contraction)
   return 2 * sqrt(1 - (b * math.sin(a)) ^ 2) / (1 - b * b)
 end
 function R.drag(n, v) return R.add(1 / n, v) end
+
+-- Licht bewegter Quellen und das Aussehen schneller Koerper
+function R.shift(v, a) return sqrt(1 - v * v) / (1 - v * math.cos(a)) end
+function R.aberrate(a, v)
+  local c = math.cos(a)
+  local r = math.acos(math.max(-1, math.min(1, (c - v) / (1 - v * c))))
+  return math.sin(a) < 0 and -r or r
+end
+function R.seen(x, d, v)
+  local g2 = 1 / (1 - v * v)
+  return g2 * (x - v * sqrt(x * x + d * d / g2))
+end
 
 return R
