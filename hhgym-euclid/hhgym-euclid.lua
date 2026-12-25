@@ -741,6 +741,7 @@ local function styles(lines)
   table.sort(out)
   return out
 end
+E.styles = styles
 function E.write(file)
   file = scene.save or file
   local body = {}

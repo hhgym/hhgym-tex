@@ -1,0 +1,47 @@
+%% hhgymeuclidlibraryspace.code.tex -- Koerper: Cavalieri, Volumenformeln, Kugel, Netze, Saetze
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \euclidCavalieri[<Optionen>]{prism|cylinder|pyramid|coins|sphere}
+%% \euclidVolumeProof{prism|pyramid|cone|truncated pyramid|frustum}
+%% \euclidSphereProof{ratio|pyramids|zone}
+%% \euclidSolidNet{cube|cuboid|prism|pyramid|cylinder|cone}
+%% \euclidSupportTriangle{diagonal|slant|edge|cone}
+%% \euclidPolyhedra{platonic|<Liste>}, \euclidVertexAngles{platonic|all|3x5,...}, \euclidDualSolid{cube|...}
+%% \euclidGuldin{torus|ring|cylinder|cone|sphere}, \euclidDandelin{ellipse|parabola|hyperbola}
+%% \euclidSurfacePath{cuboid|cylinder|cone}
+%% Raeumliche Bilder zeichnen hhgym-solids und hhgym-conics; Rechnung: hhgym-euclid-space.lua
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{hhgym-solids}
+\RequirePackage{hhgym-conics}
+\tikzset{
+  euclid net side/.style={draw, line join=round, line width=0.7pt, fill=blue!65!cyan!18},
+  euclid net base/.style={draw, line join=round, line width=0.7pt, fill=orange!35},
+  euclid net line/.style={draw=black!70, line width=0.6pt},
+  euclid true triangle/.style={draw=red!80!black, line width=1pt, line join=round, fill=red!16},
+  euclid surface path/.style={draw=red!80!black, line width=1.3pt},
+}
+\directlua{require("hhgym-euclid-space")}
+\def\euclid@spacelisting{\euclidlistingskip
+  \begingroup\lstset{aboveskip=0pt, belowskip=0pt}\lstinputlisting[style=hhgym tkz]{\euclid@file}\endgroup
+  \euclidlistingskip}
+% Text mit den Stilen fuer den Schwarzweissdruck: #1 Lua-Funktion, #2 Name, #3 Optionen, #4 Art
+\def\euclid@space#1#2#3#4{\begingroup
+  \edef\euclid@tmp{\directlua{euclid.printof("\luaescapestring{\detokenize{#3}}")}}%
+  \ifx\euclid@tmp\@empty\else
+    \edef\euclid@tmp{\expandafter\euclid@gobblesix\euclid@tmp}% ohne "print="
+    \expandafter\euclid@setprint\expandafter{\euclid@tmp}\fi
+  \euclid@bwcheck
+  \euclid@text{#1}{#2}{#3}{#4}\endgroup}
+\def\euclid@gobblesix#1#2#3#4#5#6{}
+\newcommand\euclidCavalieri[2][]{\euclid@space{cavalieri}{Cavalieri}{#1}{#2}}
+\newcommand\euclidVolumeProof[2][]{\euclid@space{volumeproof}{VolumeProof}{#1}{#2}}
+\newcommand\euclidSphereProof[2][]{\euclid@space{sphereproof}{SphereProof}{#1}{#2}}
+\newcommand\euclidSolidNet[2][]{\euclid@space{solidnet}{SolidNet}{#1}{#2}}
+\newcommand\euclidSupportTriangle[2][]{\euclid@space{supporttriangle}{SupportTriangle}{#1}{#2}}
+\newcommand\euclidPolyhedra[2][]{\euclid@space{polyhedra}{Polyhedra}{#1}{#2}}
+\newcommand\euclidVertexAngles[2][]{\euclid@space{vertexangles}{VertexAngles}{#1}{#2}}
+\newcommand\euclidDualSolid[2][]{\euclid@space{dualsolid}{DualSolid}{#1}{#2}}
+\newcommand\euclidGuldin[2][]{\euclid@space{guldin}{Guldin}{#1}{#2}}
+\newcommand\euclidDandelin[2][]{\euclid@space{dandelin}{Dandelin}{#1}{#2}}
+\newcommand\euclidSurfacePath[2][]{\euclid@space{surfacepath}{SurfacePath}{#1}{#2}}
+\endinput

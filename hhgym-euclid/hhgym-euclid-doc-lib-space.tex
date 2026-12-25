@@ -1,0 +1,420 @@
+% hhgym-euclid, Bibliothek / library space
+\hhgymLibrarySection{space}{\de{Körper}\en{Solids}}\label{sec:space}
+\de{Fertige Figuren zu Sätzen und Formeln über Körper. Die räumlichen Bilder zeichnen \textsf{hhgym-solids} (auf Grundlage von
+\textsf{luadraw}) und für die Dandelin-Kugeln \textsf{hhgym-conics}; beide werden mit der Bibliothek geladen. Die Befehle stehen im
+Text und nicht in \texttt{euclidscene} oder \texttt{tikzpicture}, denn sie setzen eigene Bilder, oft zwei nebeneinander. Ein eigenes
+Bild mit Körpern zeichnet man direkt mit \textsf{hhgym-solids}; einen Anfang dafür liefert \texttt{show code}.}
+\en{Ready-made figures for theorems and formulas about solids. The spatial pictures are drawn by \textsf{hhgym-solids} (based on
+\textsf{luadraw}) and, for the Dandelin spheres, by \textsf{hhgym-conics}; both are loaded with the library. The commands are used in
+the text and not inside \texttt{euclidscene} or \texttt{tikzpicture}, because they make pictures of their own, often two side by side.
+For pictures of your own with solids use \textsf{hhgym-solids} directly; \texttt{show code} gives you a start.}
+
+\subsection{\de{Gemeinsame Optionen der Bibliothek}\en{Common options of the library}}\label{sec:spaceopt}
+\de{Diese Optionen gelten bei allen Befehlen der Bibliothek. Bei \cs{euclidDandelin} wirken davon nur \texttt{view} und \texttt{scale},
+bei den ebenen Bildern nur \texttt{scale}.}
+\en{These options apply to all commands of the library. For \cs{euclidDandelin} only \texttt{view} and \texttt{scale} have an effect,
+for the plane pictures only \texttt{scale}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{view}{\de{je Figur}\en{per figure}}{\de{Blickrichtung \{Azimut\}\{Höhe\} in Grad}\en{viewing direction \{azimuth\}\{elevation\} in degrees}}
+\TOline{projection}{parallel}{\de{\texttt{parallel}, \texttt{oblique} (Schrägbild) oder \texttt{central}}\en{\texttt{parallel}, \texttt{oblique} or \texttt{central}}}
+\TOline{oblique}{\{0.5\}\{45\}}{\de{Schrägbild: Verkürzung und Winkel der Tiefenlinien}\en{oblique projection: factor and angle of the depth lines}}
+\TOline{scale}{1}{\de{Maßstab aller Bilder der Figur}\en{scale of all pictures of the figure}}
+\TOline{turn}{25}{\de{Drehung eckiger Körper um ihre Achse in Grad, wo mehrere Körper nebeneinander stehen; im Schrägbild 0}\en{rotation of angular solids about their axis in degrees where several solids stand side by side; 0 in oblique projection}}
+\TOline{fill, other fill, section fill, color}{\de{blau, orange, rot}\en{blue, orange, red}}{\de{Farben: erster Körper, zweiter Körper, Schnitt, Linien}\en{colours: first solid, second solid, section, lines}}
+\TOline{opacity}{\de{je Figur}\en{per figure}}{\de{Deckkraft der Körper, wo man hineinsehen soll}\en{opacity of the solids where one should look inside}}
+\TOline{scene}{---}{\de{weitere Optionen für \texttt{solidscene}}\en{more options for \texttt{solidscene}}}
+\TOline{solid}{---}{\de{weitere Optionen für alle Körper, etwa \texttt{solid=\{edge width=1\}}}\en{more options for all solids, such as \texttt{solid=\{edge width=1\}}}}
+\end{hhgymTable}
+\de{Dazu kommen aus Abschnitt~\ref{sec:options} \texttt{labels}, \texttt{pos}, \texttt{dist}, \texttt{show points}, \texttt{show code},
+\texttt{save code}, \texttt{print} und \texttt{paper} (Karopapier hinter den räumlichen Bildern, etwa \texttt{paper=0.5}). Bei \texttt{pos} steht eine Zahl für die
+Stelle auf der Strecke und ein Wort wie \texttt{below left} für die Seite.}
+\en{In addition there are \texttt{labels}, \texttt{pos}, \texttt{dist}, \texttt{show points}, \texttt{show code}, \texttt{save code},
+\texttt{print} and \texttt{paper} (squared paper behind the spatial pictures, such as \texttt{paper=0.5}) from section~\ref{sec:options}. With \texttt{pos} a number is the place on the
+segment and a word such as \texttt{below left} the side.}
+\begin{tkzexample}[vbox]
+\euclidCavalieri{prism}
+
+\euclidCavalieri[projection=oblique, paper=0.5, fill=yellow!50,
+  labels={points, h=$H$}, dist={h=2mm}]{prism}
+\end{tkzexample}
+
+\subsection{\de{Volumen}\en{Volume}}
+\hhgymMacroSection{euclidCavalieri}
+\begin{NewMacroBox}{euclidCavalieri}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Prinzip von Cavalieri: Zwei Körper stehen zwischen parallelen Ebenen. Sind ihre Schnittflächen in jeder Höhe gleich groß, haben sie das gleiche Volumen.}
+\en{Cavalieri's principle: two solids stand between parallel planes. If their sections have the same area at every height, they have the same volume.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, h}{1.6, 2.4}{\de{Grundkante und Höhe}\en{base edge and height}}
+\TOline{r}{0.9, 1.5}{\de{Radius bei \texttt{coins} und \texttt{sphere}}\en{radius for \texttt{coins} and \texttt{sphere}}}
+\TOline{lean}{\de{je Figur}\en{per figure}}{\de{Verschiebung nach rechts bei \texttt{prism}, \texttt{pyramid} und \texttt{coins}}\en{displacement to the right for \texttt{prism}, \texttt{pyramid} and \texttt{coins}}}
+\TOline{n}{12}{\de{Zahl der Münzen bei \texttt{coins}}\en{number of coins for \texttt{coins}}}
+\TOline{at}{0.45}{\de{Höhe des Schnitts als Anteil der Körperhöhe}\en{height of the section as a fraction of the height}}
+\TOline{planes, sections}{true}{\de{Ebenen und Schnittflächen zeichnen}\en{draw the planes and the sections}}
+\TOline{values}{false}{\de{Zahlenwerte zeigen}\en{show numerical values}}
+\TOline{find}{\de{keine}\en{none}}{\de{gesuchte Größen: Fragezeichen, mit \texttt{solutions} der Wert; \texttt{h}, \texttt{r}, \texttt{V}, bei \texttt{pyramid} \texttt{ratio}}\en{quantities to be found: question mark, with \texttt{solutions} the value; \texttt{h}, \texttt{r}, \texttt{V}, for \texttt{pyramid} \texttt{ratio}}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{Körper, Höhe, Schnitt (1 bis 3)}\en{solids, height, section (1 to 3)}}
+\euclidLabels{h, r, z, V1, V2, A1, A2}{}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{digits, unit, solutions}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lp{0.68\linewidth}@{}}
+\toprule
+\de{Art}\en{Kind} & \de{Bedeutung}\en{Meaning}\\
+\midrule
+\texttt{prism} & \de{gerades und schiefes Prisma}\en{right and oblique prism}\\
+\texttt{cylinder} & \de{Prisma und Zylinder mit gleich großer Grundfläche}\en{prism and cylinder with bases of equal area}\\
+\texttt{pyramid} & \de{Pyramiden mit quadratischer und dreieckiger Grundfläche}\en{pyramids with a square and a triangular base}\\
+\texttt{coins} & \de{gerader und verschobener Münzstapel}\en{straight and shifted stack of coins}\\
+\texttt{sphere} & \de{Halbkugel und Zylinder mit herausgenommenem Kegel (Archimedes)}\en{hemisphere and cylinder with a cone removed (Archimedes)}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[vbox]
+\euclidCavalieri[statement]{prism}
+
+\euclidCavalieri{cylinder}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidCavalieri[statement]{pyramid}
+
+\euclidCavalieri{coins}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidCavalieri[statement]{sphere}
+\end{tkzexample}
+\hhgymMacroSection{euclidVolumeProof}
+\begin{NewMacroBox}{euclidVolumeProof}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Figuren zur Begründung der Volumenformeln.}
+\en{Figures that explain the volume formulas.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, h}{\de{je Figur}\en{per figure}}{\de{Grundkante und Höhe}\en{base edge and height}}
+\TOline{r}{1.2}{\de{Radius bei \texttt{cone}}\en{radius for \texttt{cone}}}
+\TOline{a1, a2}{2.4, 1.2}{\de{Kanten bei \texttt{truncated pyramid}}\en{edges for \texttt{truncated pyramid}}}
+\TOline{r1, r2}{1.4, 0.7}{\de{Radien bei \texttt{frustum}}\en{radii for \texttt{frustum}}}
+\TOline{n}{6}{\de{Zahl der Stufen}\en{number of steps}}
+\TOline{steps}{outer}{\de{Stufenkörper außen (\texttt{outer}) oder innen (\texttt{inner})}\en{step solid outside (\texttt{outer}) or inside (\texttt{inner})}}
+\TOline{gap}{0.55}{\de{Abstand der Teile bei \texttt{prism}}\en{distance of the parts for \texttt{prism}}}
+\TOline{values}{false}{\de{Zahlenwerte zeigen}\en{show numerical values}}
+\TOline{find}{\de{keine}\en{none}}{\de{gesuchte Größen: Fragezeichen, mit \texttt{solutions} der Wert; \texttt{h}, \texttt{V}, \texttt{Vn} oder \texttt{x}}\en{quantities to be found: question mark, with \texttt{solutions} the value; \texttt{h}, \texttt{V}, \texttt{Vn} or \texttt{x}}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{Körper, dann Zerlegung oder Ergänzung}\en{solid, then the parts or the completion}}
+\euclidLabels{h, a, r, n, V1, V2, V3, a1, a2, r1, r2, x, A, \dots, F, S}{}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{digits, unit, solutions}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lp{0.68\linewidth}@{}}
+\toprule
+\de{Art}\en{Kind} & \de{Bedeutung}\en{Meaning}\\
+\midrule
+\texttt{prism} & \de{dreiseitiges Prisma, zerlegt in drei Pyramiden mit gleichem Volumen}\en{triangular prism, cut into three pyramids of equal volume}\\
+\texttt{pyramid, cone} & \de{Annäherung durch Stufenkörper}\en{approximation by step solids}\\
+\texttt{truncated pyramid, frustum} & \de{Stumpf, ergänzt zur ganzen Pyramide oder zum ganzen Kegel}\en{frustum, completed to the whole pyramid or cone}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[vbox]
+\euclidVolumeProof[statement, scale=0.85]{prism}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidVolumeProof[statement]{pyramid}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidVolumeProof[n=12, steps=inner, statement, values]{cone}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidVolumeProof[statement]{truncated pyramid}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidVolumeProof[values, find=V, statement]{frustum}
+\end{tkzexample}
+\hhgymMacroSection{euclidSphereProof}
+\begin{NewMacroBox}{euclidSphereProof}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Volumen und Oberfläche der Kugel.}
+\en{Volume and surface of the sphere.}
+\begin{hhgymTable}
+\OptHead
+\TOline{r}{\de{je Figur}\en{per figure}}{\de{Radius}\en{radius}}
+\TOline{n}{3}{\de{Zahl der gezeigten Pyramiden bei \texttt{pyramids}}\en{number of pyramids shown for \texttt{pyramids}}}
+\TOline{z1, z2}{\de{0.3\,r, 0.7\,r}\en{0.3\,r, 0.7\,r}}{\de{Höhen der Zone über dem Mittelpunkt bei \texttt{zone}}\en{heights of the zone above the centre for \texttt{zone}}}
+\TOline{values}{false}{\de{Zahlenwerte zeigen}\en{show numerical values}}
+\TOline{find}{\de{keine}\en{none}}{\de{gesuchte Größen: Fragezeichen, mit \texttt{solutions} der Wert; \texttt{h}, \texttt{r}, \texttt{V}, \texttt{O}, \texttt{A}}\en{quantities to be found: question mark, with \texttt{solutions} the value; \texttt{h}, \texttt{r}, \texttt{V}, \texttt{O}, \texttt{A}}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{nur \texttt{pyramids}: Kugel, Pyramiden (1 bis 2)}\en{only \texttt{pyramids}: sphere, pyramids (1 to 2)}}
+\euclidLabels{h, r, 2r, V1, V2, V3, M}{}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{digits, unit, solutions}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lp{0.68\linewidth}@{}}
+\toprule
+\de{Art}\en{Kind} & \de{Bedeutung}\en{Meaning}\\
+\midrule
+\texttt{ratio} & \de{Kegel, Kugel und Zylinder im Verhältnis 1 : 2 : 3}\en{cone, sphere and cylinder in the ratio 1 : 2 : 3}\\
+\texttt{pyramids} & \de{Kugel aus schmalen Pyramiden mit der Spitze im Mittelpunkt}\en{sphere made of narrow pyramids with their apex at the centre}\\
+\texttt{zone} & \de{Kugelzone und gleich hoher Streifen des umbeschriebenen Zylinders}\en{zone of the sphere and strip of the circumscribed cylinder of the same height}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[vbox]
+\euclidSphereProof[statement]{ratio}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidSphereProof[statement]{pyramids}
+
+\euclidSphereProof[statement]{zone}
+\end{tkzexample}
+
+\subsection{\de{Netze und Dreiecke im Körper}\en{Nets and triangles in solids}}
+\hhgymMacroSection{euclidSolidNet}
+\begin{NewMacroBox}{euclidSolidNet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Körper und Netz nebeneinander; Körper sind \texttt{cube}, \texttt{cuboid}, \texttt{prism}, \texttt{pyramid}, \texttt{cylinder} und \texttt{cone}. Prisma und Pyramide haben eine regelmäßige Grundfläche.}
+\en{Solid and net side by side; the solids are \texttt{cube}, \texttt{cuboid}, \texttt{prism}, \texttt{pyramid}, \texttt{cylinder} and \texttt{cone}. Prism and pyramid have a regular base.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, b, c, h, r}{\de{je Körper}\en{per solid}}{\de{Kanten, Höhe, Radius}\en{edges, height, radius}}
+\TOline{n}{3, 4}{\de{Eckenzahl von Prisma und Pyramide}\en{number of base vertices of prism and pyramid}}
+\TOline{unfold}{0}{\de{0 (geschlossen) bis 1 (flach); eine Liste wie \texttt{\{0,0.3,0.7\}} ergibt mehrere Bilder}\en{0 (closed) to 1 (flat); a list such as \texttt{\{0,0.3,0.7\}} gives several pictures}}
+\TOline{body, net}{true}{\de{Körper und Netz zeigen}\en{show the solid and the net}}
+\TOline{values}{false}{\de{Zahlenwerte zeigen}\en{show numerical values}}
+\TOline{find}{\de{keine}\en{none}}{\de{gesuchte Größen: Fragezeichen, mit \texttt{solutions} der Wert; alle Größen der Figur, \texttt{M} und \texttt{O}}\en{quantities to be found: question mark, with \texttt{solutions} the value; all quantities of the figure, \texttt{M} and \texttt{O}}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{Körper, Netz (1 bis 2)}\en{solid, net (1 to 2)}}
+\euclidLabels{a, b, c, h, ha, r, s, u, phi, G, M}{}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{digits, unit, solutions}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidSolidNet{cube}
+
+\euclidSolidNet[statement]{cuboid}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidSolidNet[n=6, a=0.8, statement]{prism}
+
+\euclidSolidNet[statement]{pyramid}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidSolidNet[statement]{cylinder}
+
+\euclidSolidNet[values, find={M,O}, statement]{cone}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidSolidNet[unfold={0,0.25,0.6}, net=false]{cylinder}
+
+\euclidSolidNet[unfold={0,0.25,0.6}, net=false]{cone}
+
+\euclidSolidNet[unfold={0,0.25,0.6}, net=false]{pyramid}
+\end{tkzexample}
+\hhgymMacroSection{euclidSupportTriangle}
+\begin{NewMacroBox}{euclidSupportTriangle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Dreieck}\en{triangle}}}
+\de{Rechtwinkliges Stützdreieck im Körper, daneben in wahrer Größe.}
+\en{Right-angled auxiliary triangle in a solid, and beside it in true size.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, b, c, h, r}{\de{je Körper}\en{per solid}}{\de{Maße des Körpers}\en{sizes of the solid}}
+\TOline{angle}{true}{\de{Neigungswinkel $\alpha$ zeigen}\en{show the angle of inclination $\alpha$}}
+\TOline{triangle}{true}{\de{Dreieck in wahrer Größe daneben zeichnen}\en{draw the triangle in true size beside the solid}}
+\TOline{values}{false}{\de{Zahlenwerte zeigen}\en{show numerical values}}
+\TOline{find}{\de{keine}\en{none}}{\de{gesuchte Größen: Fragezeichen, mit \texttt{solutions} der Wert; Seiten des Dreiecks und \texttt{alpha}}\en{quantities to be found: question mark, with \texttt{solutions} the value; sides of the triangle and \texttt{alpha}}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{Körper, Dreieck im Körper, wahre Größe (1 bis 3)}\en{solid, triangle in the solid, true size (1 to 3)}}
+\euclidLabels{a, b, c, d, e, h, ha, p, r, s, alpha}{}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{digits, unit, solutions}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lp{0.68\linewidth}@{}}
+\toprule
+\de{Art}\en{Kind} & \de{Bedeutung}\en{Meaning}\\
+\midrule
+\texttt{diagonal} & \de{Quader: Flächendiagonale $d$ und Raumdiagonale $e$; Punkte \texttt{A, C, G}}\en{cuboid: face diagonal $d$ and space diagonal $e$; points \texttt{A, C, G}}\\
+\texttt{slant} & \de{quadratische Pyramide: Höhe $h$ und Seitenhöhe $h_a$; Punkte \texttt{M, F, S}}\en{square pyramid: height $h$ and slant height $h_a$; points \texttt{M, F, S}}\\
+\texttt{edge} & \de{quadratische Pyramide: Höhe $h$ und Seitenkante $s$; Punkte \texttt{C, F, S}}\en{square pyramid: height $h$ and lateral edge $s$; points \texttt{C, F, S}}\\
+\texttt{cone} & \de{Kegel: Höhe $h$ und Mantellinie $s$; Punkte \texttt{A, M, S}}\en{cone: height $h$ and generator $s$; points \texttt{A, M, S}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[vbox]
+\euclidSupportTriangle[statement]{diagonal}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidSupportTriangle[values, find={ha,alpha}]{slant}
+
+\euclidSupportTriangle[triangle=false]{edge}
+
+\euclidSupportTriangle[triangle=false]{cone}
+\end{tkzexample}
+
+\subsection{\de{Berühmte Sätze}\en{Famous theorems}}
+\hhgymMacroSection{euclidPolyhedra}
+\begin{NewMacroBox}{euclidPolyhedra}{\oarg{\de{Optionen}\en{options}}\marg{\de{\texttt{platonic} oder Liste}\en{\texttt{platonic} or list}}}
+\de{Eulerscher Polyedersatz $E-K+F=2$. Körper sind \texttt{tetrahedron}, \texttt{cube}, \texttt{octahedron}, \texttt{dodecahedron}, \texttt{icosahedron}, \texttt{cuboid}, \texttt{prism}, \texttt{pyramid}, \texttt{antiprism}, \texttt{bipyramid}, \texttt{cuboctahedron} und \texttt{truncated icosahedron}.}
+\en{Euler's polyhedron formula $V-E+F=2$. Solids are \texttt{tetrahedron}, \texttt{cube}, \texttt{octahedron}, \texttt{dodecahedron}, \texttt{icosahedron}, \texttt{cuboid}, \texttt{prism}, \texttt{pyramid}, \texttt{antiprism}, \texttt{bipyramid}, \texttt{cuboctahedron} and \texttt{truncated icosahedron}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{\de{je Körper}\en{per solid}}{\de{Eckenzahl der Grundfläche bei Prisma, Pyramide, Antiprisma und Doppelpyramide}\en{number of base vertices for prism, pyramid, antiprism and bipyramid}}
+\TOline{columns}{\de{höchstens 5}\en{at most 5}}{\de{Bilder in einer Zeile}\en{pictures in a row}}
+\TOline{find}{\de{keine}\en{none}}{\de{gesuchte Größen: Fragezeichen, mit \texttt{solutions} der Wert; \texttt{E}, \texttt{K}, \texttt{F}}\en{quantities to be found: question mark, with \texttt{solutions} the value; \texttt{V}, \texttt{E}, \texttt{F}}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\euclidLabels{name, E, K, F}{}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{solutions}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Im Englischen heißen die Anzahlen \texttt{V}, \texttt{E} und \texttt{F}, auch bei \texttt{find} und \texttt{labels}.}\en{In German the numbers are called \texttt{E}, \texttt{K} and \texttt{F}, in \texttt{find} and \texttt{labels}, too.}
+\begin{tkzexample}[vbox]
+\euclidPolyhedra[statement, scale=0.8]{platonic}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidPolyhedra[find={F}, n=5]{prism, pyramid, truncated icosahedron}
+\end{tkzexample}
+\hhgymMacroSection{euclidVertexAngles}
+\begin{NewMacroBox}{euclidVertexAngles}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ecken}\en{vertices}}}
+\de{Warum es nur fünf platonische Körper gibt: regelmäßige Vielecke um eine Ecke, flach ausgebreitet. \texttt{3x5} bedeutet fünf Dreiecke; \texttt{platonic} zeigt die fünf möglichen Ecken, \texttt{all} dazu die drei ebenen.}
+\en{Why there are only five Platonic solids: regular polygons around a vertex, laid out flat. \texttt{3x5} means five triangles; \texttt{platonic} shows the five possible vertices, \texttt{all} also the three flat ones.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a}{0.8}{\de{Seite der Vielecke}\en{side of the polygons}}
+\TOline{solids}{false}{\de{die Körper darüber zeichnen (nur bei einer Zeile)}\en{draw the solids above (one row only)}}
+\TOline{columns}{\de{höchstens 5}\en{at most 5}}{\de{Bilder in einer Zeile}\en{pictures in a row}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\euclidLabels{sum, name}{}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{digits}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidVertexAngles[solids, statement, scale=0.9]{platonic}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidVertexAngles{3x5, 3x6, 4x4, 4x5}
+\end{tkzexample}
+\hhgymMacroSection{euclidDualSolid}
+\begin{NewMacroBox}{euclidDualSolid}{\oarg{\de{Optionen}\en{options}}\marg{\de{platonischer Körper}\en{Platonic solid}}}
+\de{Platonischer Körper und der duale Körper darin; dessen Ecken sind die Mittelpunkte der Flächen.}
+\en{Platonic solid with its dual inside; the vertices of the dual are the centres of the faces.}
+\begin{hhgymTable}
+\OptHead
+\TOline{a}{\de{je Körper}\en{per solid}}{\de{Kante des äußeren Körpers}\en{edge of the outer solid}}
+\TOline{points}{true}{\de{Ecken des dualen Körpers als Punkte}\en{vertices of the dual solid as dots}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{äußerer Körper, dualer Körper (1 bis 2)}\en{outer solid, dual solid (1 to 2)}}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{show code}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidDualSolid[statement]{cube}
+
+\euclidDualSolid[statement]{dodecahedron}
+\end{tkzexample}
+\hhgymMacroSection{euclidGuldin}
+\begin{NewMacroBox}{euclidGuldin}{\oarg{\de{Optionen}\en{options}}\marg{\de{Drehkörper}\en{solid of revolution}}}
+\de{Guldinsche Regeln: Volumen gleich Fläche mal Weg ihres Schwerpunkts, Oberfläche gleich Länge der Linie mal Weg ihres Schwerpunkts. Der Körper ist vorn aufgeschnitten. Drehkörper sind \texttt{torus}, \texttt{ring}, \texttt{cylinder}, \texttt{cone} und \texttt{sphere}.}
+\en{Pappus's centroid theorems (Guldin's rules): the volume is the area times the path of its centroid, the surface is the length of the line times the path of its centroid. The front of the solid is cut away. Solids are \texttt{torus}, \texttt{ring}, \texttt{cylinder}, \texttt{cone} and \texttt{sphere}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{R, r, h}{\de{je Körper}\en{per solid}}{\de{Radien und Höhe}\en{radii and height}}
+\TOline{rule}{volume}{\de{\texttt{volume} oder \texttt{surface}; bei \texttt{cylinder} und \texttt{cone} ergibt \texttt{surface} den Mantel}\en{\texttt{volume} or \texttt{surface}; for \texttt{cylinder} and \texttt{cone} \texttt{surface} gives the lateral surface}}
+\TOline{values}{false}{\de{Zahlenwerte zeigen}\en{show numerical values}}
+\TOline{find}{\de{keine}\en{none}}{\de{gesuchte Größen: Fragezeichen, mit \texttt{solutions} der Wert; \texttt{d}, \texttt{F}, \texttt{L}, \texttt{V}, \texttt{O}}\en{quantities to be found: question mark, with \texttt{solutions} the value; \texttt{d}, \texttt{F}, \texttt{L}, \texttt{V}, \texttt{O}}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{Körper mit Profil, Weg des Schwerpunkts (1 bis 2)}\en{solid with profile, path of the centroid (1 to 2)}}
+\euclidLabels{d, F, L, S}{}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{digits, unit, solutions}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidGuldin[statement]{torus}
+
+\euclidGuldin[rule=surface, statement]{cone}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidGuldin[values, find=V, statement]{ring}
+
+\euclidGuldin{sphere}
+\end{tkzexample}
+\hhgymMacroSection{euclidDandelin}
+\begin{NewMacroBox}{euclidDandelin}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kegelschnitt}\en{conic section}}}
+\de{Dandelin-Kugeln für \texttt{ellipse}, \texttt{parabola} und \texttt{hyperbola}. Die Kugeln berühren Kegel und Ebene, die Berührpunkte mit der Ebene sind die Brennpunkte.}
+\en{Dandelin spheres for \texttt{ellipse}, \texttt{parabola} and \texttt{hyperbola}. The spheres touch the cone and the plane; the points of contact with the plane are the foci.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{24, 30, 40}{\de{halber Öffnungswinkel des Kegels}\en{half the opening angle of the cone}}
+\TOline{tilt}{\de{je Kurve}\en{per curve}}{\de{Neigung der Ebene gegen die Waagerechte}\en{inclination of the plane to the horizontal}}
+\TOline{height}{\de{je Kurve}\en{per curve}}{\de{Höhe, in der die Ebene die Achse schneidet}\en{height at which the plane meets the axis}}
+\TOline{point}{\de{je Kurve}\en{per curve}}{\de{Parameter des Punktes $P$ auf der Kurve}\en{parameter of the point $P$ on the curve}}
+\TOline{cone height}{\de{je Kurve}\en{per curve}}{\de{Höhe des gezeichneten Kegels}\en{height of the cone drawn}}
+\TOline{section}{false}{\de{ebenen Schnitt durch die Achse daneben zeichnen}\en{draw the plane section through the axis beside it}}
+\TOline{directrices}{false}{\de{Leitlinien zeigen}\en{show the directrices}}
+\TOline{values}{false}{\de{Längen in der Aussage als Zahl}\en{lengths in the statement as numbers}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\TOline{labels}{true}{\de{nur \texttt{none} schaltet die Beschriftungen ab; einzelne Texte sind hier nicht einstellbar}\en{only \texttt{none} switches the labels off; single texts cannot be set here}}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{digits}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidDandelin[section, statement]{ellipse}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidDandelin[statement, values]{parabola}
+
+\euclidDandelin[statement, scale=0.8]{hyperbola}
+\end{tkzexample}
+\hhgymMacroSection{euclidSurfacePath}
+\begin{NewMacroBox}{euclidSurfacePath}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Kürzester Weg auf der Oberfläche: im Netz ist er eine Strecke. Körper sind \texttt{cuboid} (von $A$ nach $G$), \texttt{cylinder} (Schraubenlinie von $A$ nach $B$) und \texttt{cone} (einmal um den Kegel herum).}
+\en{Shortest path on the surface: in the net it is a segment. Solids are \texttt{cuboid} (from $A$ to $G$), \texttt{cylinder} (helix from $A$ to $B$) and \texttt{cone} (once around the cone).}
+\begin{hhgymTable}
+\OptHead
+\TOline{a, b, c, h, r}{\de{je Körper}\en{per solid}}{\de{Maße des Körpers}\en{sizes of the solid}}
+\TOline{path}{\de{der kürzeste}\en{the shortest}}{\de{\texttt{cuboid}: 1 vorn und rechts, 2 vorn und oben, 3 unten und rechts}\en{\texttt{cuboid}: 1 front and right, 2 front and top, 3 bottom and right}}
+\TOline{angle}{360}{\de{Drehwinkel des Weges; beim Zylinder auch über $360^\circ$}\en{angle of the path; for the cylinder also more than $360^\circ$}}
+\TOline{values}{false}{\de{Zahlenwerte zeigen}\en{show numerical values}}
+\TOline{find}{\de{keine}\en{none}}{\de{gesuchte Größen: Fragezeichen, mit \texttt{solutions} der Wert; \texttt{l} und die übrigen Größen}\en{quantities to be found: question mark, with \texttt{solutions} the value; \texttt{l} and the other quantities}}
+\TOline{statement}{false}{\de{Satz oder Formeln unter die Figur schreiben}\en{write the theorem or the formulas below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{Körper, Netz (1 bis 2)}\en{solid, net (1 to 2)}}
+\euclidLabels{a, b, c, h, r, s, l, phi, A, B, G, P, S}{}
+\TOline{\dots}{}{\de{Ansicht und Farben, siehe Abschnitt~\ref{sec:spaceopt}}\en{view and colours, see section~\ref{sec:spaceopt}}}
+\euclidAlso{digits, unit, solutions}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidSurfacePath[values, statement]{cuboid}
+
+\euclidSurfacePath[path=1, values]{cuboid}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\euclidSurfacePath[statement]{cylinder}
+
+\euclidSurfacePath[statement]{cone}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\de{Die Stile gelten für die ebenen Bilder. Die räumlichen Bilder stellt man mit \texttt{fill}, \texttt{color}, \texttt{scene} und \texttt{solid} ein.}
+\en{The styles apply to the plane pictures. The spatial pictures are set up with \texttt{fill}, \texttt{color}, \texttt{scene} and \texttt{solid}.}
+\begin{hhgymStyles}
+\hhgymStyle{area}{euclid net side}{draw, line join=round, line width=0.7pt, fill=blue!65!cyan!18}{\de{Seitenflächen und Mantel}\en{lateral faces}}
+\hhgymStyle{area}{euclid net base}{draw, line join=round, line width=0.7pt, fill=orange!35}{\de{Grund- und Deckfläche}\en{base and top}}
+\hhgymStyle{line}{euclid net line}{draw=black!70, line width=0.6pt}{\de{Hilfslinien im Netz}\en{auxiliary lines in the net}}
+\hhgymStyle{area}{euclid true triangle}{draw=red!80!black, line width=1pt, line join=round, fill=red!16}{\de{Stützdreieck in wahrer Größe}\en{triangle in true size}}
+\hhgymStyle{line}{euclid surface path}{draw=red!80!black, line width=1.3pt}{\de{Weg im Netz}\en{path in the net}}
+\end{hhgymStyles}
+\begin{tkzexample}[vbox]
+\tikzset{euclid net side/.append style={fill=green!20},
+  euclid net base/.append style={fill=yellow!50}}
+\euclidSolidNet[body=false]{pyramid}
+\end{tkzexample}
