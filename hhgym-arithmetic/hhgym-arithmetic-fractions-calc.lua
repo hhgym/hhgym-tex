@@ -205,7 +205,7 @@ T.texts.arithFractionCalculate = function(a, mm, _, lang)
   end
   local r = table.concat(s)
   if lines then r = "\\begin{aligned}[t]" .. r .. "\\end{aligned}" end
-  return "\\ensuremath{" .. r .. "}"
+  return (#S > 1 and "\\arithStepCount{" .. #S .. "}" or "") .. "\\ensuremath{" .. r .. "}"
 end
 
 ------------------------------------------------------------------------

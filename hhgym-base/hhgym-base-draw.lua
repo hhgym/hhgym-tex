@@ -211,11 +211,16 @@ function O:emit(s) self.L[#self.L + 1] = s; self.S[#self.L] = self.at end
 -- nach dem n-ten Schritt (Platz und Koordinaten bleiben) und liefert die Zahl der Schritte;
 -- leere Schritte zaehlen nicht, n = nil zaehlt nur. base: Schritt 1 gibt es in jedem Fall
 function O:stage(k) self.at = k end
-function O:reveal(n, style, base)
+function O:stages(base)
   local used, order = { [1] = base }, {}
   for i, l in ipairs(self.L) do if l ~= "%" and l:sub(1, 11) ~= "\\coordinate" then used[self.S[i]] = true end end
   for k in pairs(used) do order[#order + 1] = k end
   table.sort(order)
+  return order
+end
+function O:stageat(n, base) return self:stages(base)[n] end      -- k des n-ten Schritts
+function O:reveal(n, style, base)
+  local order = self:stages(base)
   if n and order[n] and n < #order then
     local last, L, covered = order[max(1, n)], {}, false
     for i, l in ipairs(self.L) do

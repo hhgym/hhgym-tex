@@ -5,6 +5,8 @@
 --   op, L = W.parse("5032-1768")       op = + | - | * | :, L = Zahlen als {int=, frac=}; nil, Fehlertext
 --   S = W.build(op, L, o)              Schema; o = {method=complement|regroup, order=high|low, layout=,
 --                                      zeros=, pad=, remainder=, digits=, err={kind=, pick=}}
+--                                      single=true: Teilprodukte Ziffer fuer Ziffer, Division in Teilschritten
+--                                      (gebrochene stage-Werte; es zaehlt nur ihre Reihenfolge)
 --       S.cells   {r=, c=, t=, kind=digit|carry|zero|sign|new, stage=, given=, num=, pos=, struck=}
 --       S.commas  {r=, c=}  Komma am rechten Rand der Zelle;  S.lines {r=, c1=, c2=}  Strich unter Zeile r
 --       S.small   [r] = true: Zeile der Uebertragsziffern;  S.over  Periode {r=, c1=, c2=}
@@ -261,13 +263,20 @@ local function multiply(L, o)
   if #P == 1 then
     local s = P[1].s .. rep("0", -P[1].c)
     if #s <= f then s = rep("0", f + 1 - #s) .. s end
+    local at = #S.cells
     S.number(r, 0, s, f, 2)
+    if o.single then
+      for i = at + 1, #S.cells do local x = S.cells[i] x.stage = 2 - x.c S.steps = max(S.steps, x.stage) end
+      if f > 0 then S.commas[#S.commas].stage = 2 + f end
+    end
     S.result = split(s, f)
     wide = max(wide, #s)
   else
     for _, p in ipairs(P) do
       st = st + 1
+      local at = #S.cells
       S.number(r, p.c, p.s, 0, st)
+      if o.single then for i = at + 1, #S.cells do local x = S.cells[i] x.stage = st + (p.c - x.c) / (#p.s + 1) end end
       p.dig = digits(p.s)
       p.r = r
       wide = max(wide, #p.s - p.c)
@@ -391,18 +400,20 @@ local function divide(L, o)
       part = part .. d
     end
     if started then
+      local s1, s2, s3 = st, st, st       -- Quotientenziffer, Produkt, Rest
+      if o.single then s1, s2, s3 = st + 0.2, st + 0.4, st + 0.6; S.steps = max(S.steps, s3) end
       local skip = omit and q == 0
       if skip then dropped = true; S.wrong = S.wrong or { kind = "zero" }
-      else quot[#quot + 1] = { q, st, col = p - 1 } end
+      else quot[#quot + 1] = { q, s1, col = p - 1 } end
       if q ~= 0 or o.zeros ~= false then
         local prod = tostring(q * divisor)
-        S.number(row + 1, p - 1, prod, 0, st)
-        if o.minus then S.put(row + 1, p - 1 - max(#prod, #part), "-", "sign", st) end
-        S.lines[#S.lines + 1] = { r = row + 1, c1 = p - max(#prod, #part) - (o.minus and 1 or 0), c2 = p - 1, stage = st }
+        S.number(row + 1, p - 1, prod, 0, s2)
+        if o.minus then S.put(row + 1, p - 1 - max(#prod, #part), "-", "sign", s2) end
+        S.lines[#S.lines + 1] = { r = row + 1, c1 = p - max(#prod, #part) - (o.minus and 1 or 0), c2 = p - 1, stage = s3 }
         r = x - q * divisor
         row = row + 2
         part = tostring(r)
-        S.number(row, p - 1, part, 0, st)
+        S.number(row, p - 1, part, 0, s3)
       else r = x end
     end
     if p == n and rest then break end
@@ -421,7 +432,7 @@ local function divide(L, o)
   if nf > 0 then S.commas[#S.commas + 1] = { r = 0, c = quot[qi].c, stage = max(2, quot[qi + 1][2]) } end
   S.result = split(str, nf)
   if period then
-    S.over = { r = 0, c1 = quot[period].c, c2 = quot[#quot].c, stage = st }
+    S.over = { r = 0, c1 = quot[period].c, c2 = quot[#quot].c, stage = S.steps }
     S.result.rep = str:sub(period)
     S.result.frac = str:sub(qi + 1, period - 1)
   end

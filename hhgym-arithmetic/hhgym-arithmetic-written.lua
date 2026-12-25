@@ -291,15 +291,16 @@ T.cmd.arithSubtract = written("-", "arithSubtract", function(mm)
   if w and w ~= "complement" and w ~= "regroup" then warn("method: complement oder regroup") end
   return { method = w == "regroup" and "regroup" or "complement" }
 end)
-T.known.arithMultiply = common .. ";order;layout;zeros"
+T.known.arithMultiply = common .. ";order;layout;zeros;one by one"
 T.cmd.arithMultiply = written("*", "arithMultiply", function(mm, C)
   local l = type(mm.layout) == "string" and mm.layout or C.lang == "de" and "line" or "stacked"
-  return { layout = l, order = type(mm.order) == "string" and mm.order or nil, zeros = K.bool(mm.zeros, true) }
+  return { layout = l, order = type(mm.order) == "string" and mm.order or nil, zeros = K.bool(mm.zeros, true), single = K.bool(mm["one by one"], false) }
 end)
-T.known.arithDivide = common .. ";layout;zeros;remainder;digits;minus"
+T.known.arithDivide = common .. ";layout;zeros;remainder;digits;minus;one by one"
 T.cmd.arithDivide = written(":", "arithDivide", function(mm, C)
   local l = type(mm.layout) == "string" and mm.layout or C.lang == "de" and "line" or "bracket"
-  local o = { layout = l, zeros = K.bool(mm.zeros, true), digits = floor(R.num(mm.digits, 8)), minus = K.bool(mm.minus, false) }
+  local o = { layout = l, zeros = K.bool(mm.zeros, true), digits = floor(R.num(mm.digits, 8)), minus = K.bool(mm.minus, false),
+    single = K.bool(mm["one by one"], false) }
   if mm.remainder ~= nil then o.remainder = K.bool(mm.remainder, true) end
   return o
 end)

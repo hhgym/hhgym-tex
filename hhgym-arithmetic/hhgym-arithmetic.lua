@@ -16,7 +16,7 @@ local R = D.reader("hhgym-arithmetic")
 local warn, trim, fmt, max, min, floor = R.warn, K.trim, K.fmt, math.max, math.min, math.floor
 T.K, T.D, T.N, T.Q, T.R, T.warn = K, D, N, Q, R, warn
 T.cmd, T.known = {}, {}
-local common = "name;grid;grid step;step"      -- Optionen aller Bilder
+local common = "name;grid;grid step;step;highlight"      -- Optionen aller Bilder
 
 -- Zahl lesen, bei Fehlern Hinweis und Ersatz
 function T.number(s, default)
@@ -136,7 +136,16 @@ function T.run(q)
   C.fmt = { lang = q.lang, group = q.group }
   if rest ~= "" then o:emit("\\begin{scope}[" .. rest .. "]") end
   local ok = f(q, m, C, q.args)
-  local n = o:reveal(m.step and R.num(m.step), "arith covered", true)
+  local at = m.step and R.num(m.step)
+  if at and at > 1 and K.bool(m.highlight, false) then    -- was im Schritt neu ist, hervorheben
+    local now = o:stageat(at, true)
+    if now then
+      for i, l in ipairs(o.L) do
+        if o.S[i] == now and l:sub(1, 5) == "\\node" then o.L[i] = "\\begin{scope}[arith current]" .. l .. "\\end{scope}" end
+      end
+    end
+  end
+  local n = o:reveal(at, "arith covered", true)
   if K.bool(m.grid, false) and o.bb[1] <= o.bb[3] then
     local s = R.num(m["grid step"], 0.5)
     local a, b = floor(o.bb[1] / s) * s, floor(o.bb[2] / s) * s
@@ -144,6 +153,7 @@ function T.run(q)
     table.insert(o.L, rest ~= "" and 2 or 1, ("\\draw[arith grid] (%s,%s) grid[step=%s] (%s,%s);"):format(fmt(a), fmt(b), fmt(s), fmt(c), fmt(d)))
   end
   if rest ~= "" then o:emit("\\end{scope}") end
+  o:emit("\\arithStepCount{" .. n .. "}%")
   o:write(q)
 end
 
@@ -251,13 +261,71 @@ function X.arithOrder(a, m, F)
   return mathy(table.concat(s))
 end
 
-function T.text(cmd, opts, args, lang, group)
+-- Zeilen eines mehrzeiligen Rechenwegs (aligned, auch geschachtelt): alles nach Zeile n bleibt leer
+local function rows(s, n)
+  local count = 0
+  local function cut(b)                 -- Zeilen { Zellen.., sep = } auf oberster Ebene
+    local Z, z, i, from, depth = {}, {}, 1, 1, 0
+    while i <= #b do
+      local c = b:sub(i, i)
+      if c == "\\" then
+        local w = b:match("^\\%a+", i) or b:sub(i, i + 1)
+        if w == "\\begin" then depth = depth + 1 elseif w == "\\end" then depth = depth - 1 end
+        if w == "\\\\" and depth == 0 then
+          z[#z + 1] = b:sub(from, i - 1)
+          local opt = b:match("^%[[^%]]*%]", i + 2) or ""
+          z.sep = w .. opt
+          Z[#Z + 1], z = z, {}
+          i = i + 2 + #opt
+          from = i
+        else i = i + #w end
+      else
+        if c == "{" then depth = depth + 1 elseif c == "}" then depth = depth - 1
+        elseif c == "&" and depth == 0 then z[#z + 1] = b:sub(from, i - 1); from = i + 1 end
+        i = i + 1
+      end
+    end
+    z[#z + 1] = b:sub(from)
+    Z[#Z + 1] = z
+    return Z
+  end
+  local head, tail = "\\begin{aligned}[t]", "\\end{aligned}"
+  local function walk(b)
+    local out = {}
+    for _, z in ipairs(cut(b)) do
+      local nested
+      for _, x in ipairs(z) do if x:sub(1, #head) == head and x:sub(-#tail) == tail then nested = true end end
+      if nested then
+        for i, x in ipairs(z) do if x ~= "" then z[i] = head .. walk(x:sub(#head + 1, -#tail - 1)) .. tail end end
+      else
+        count = count + 1
+        if n and count > n then for i, x in ipairs(z) do if x ~= "" then z[i] = "\\phantom{{}" .. x .. "}" end end end
+      end
+      out[#out + 1] = table.concat(z, "&") .. (z.sep or "")
+    end
+    return table.concat(out)
+  end
+  local a, b = "\\ensuremath{" .. head, tail .. "}"
+  if s:sub(1, #a) ~= a or s:sub(-#b) ~= b then return s, 1 end
+  s = a .. walk(s:sub(#a + 1, -#b - 1)) .. b
+  return s, count
+end
+local stepped = { arithSolve = true, arithTermCalculate = true, arithSignCalculate = true }
+
+function T.text(cmd, opts, args, lang, group, step)
   need(cmd)
   local m, rest = D.split(opts, T.textknown[cmd] or textkeys)
   if rest ~= "" then warn("\\" .. cmd .. ": Option '" .. rest .. "' unbekannt") end
   local F = { lang = lang, group = type(m.group) == "string" and m.group or group, format = m.format }
   if m.reduce then F.reduce = K.bool(m.reduce, true) end
-  return X[cmd](args, m, F, lang)
+  if step and not m.step and (T.textknown[cmd] or {}).step then m.step = tostring(step) end
+  local s = X[cmd](args, m, F, lang)
+  if stepped[cmd] then
+    local n
+    s, n = rows(s, m.step and R.num(m.step))
+    if n > 1 then s = "\\arithStepCount{" .. n .. "}" .. s end
+  end
+  return s
 end
 function T.raw(s) return N.raw(T.number(s)) end
 

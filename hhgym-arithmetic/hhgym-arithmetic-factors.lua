@@ -218,7 +218,7 @@ end
 ------------------------------------------------------------------------
 -- Hundertertafel, Vielfache, Sieb des Eratosthenes
 ------------------------------------------------------------------------
-T.known.arithNumberChart = "from;columns;cell;multiples;sieve;mark;blank;gaps;seed"
+T.known.arithNumberChart = "from;columns;cell;multiples;sieve;mark;blank;gaps;seed;one by one"
 T.cmd.arithNumberChart = function(_, mm, C, a)
   local o, F = C.o, C.fmt
   local to = ints(a[1], "arithNumberChart", 1, { 100 })[1]
@@ -234,6 +234,7 @@ T.cmd.arithNumberChart = function(_, mm, C, a)
   local mark = {}
   if type(mm.mark) == "string" then for _, n in ipairs(ints(mm.mark, "arithNumberChart", 0, {})) do mark[n] = true end end
   local sieve = K.bool(mm.sieve, false)
+  local single = K.bool(mm["one by one"], false)        -- jede Streichung ein eigener Schritt
   local P = {}
   if sieve then for p = 2, floor(math.sqrt(to)) do if #V.primes(p) == 1 then P[#P + 1] = p end end end
   local function rect(n)
@@ -251,14 +252,19 @@ T.cmd.arithNumberChart = function(_, mm, C, a)
     end
     if mark[n] then o:stage(1) o:rect("arith chart mark", x, y - c, x + c, y) end
     local least = n > 1 and sieve and V.factors(n)[1].p
-    if least == n then o:stage(#P + 2) o:rect("arith chart prime", x, y - c, x + c, y) end
+    if least == n then
+      local at = #P + 2
+      if single then for i, p in ipairs(P) do if p == n then at = i + 1 end end end
+      o:stage(at)
+      o:rect("arith chart prime", x, y - c, x + c, y)
+    end
     o:stage(1)
     local hide = G[n - from + 1]
     if not hide or C.sol then o:node("arith chart number" .. (hide and ", arith solution" or ""), { x + c / 2, y - c / 2 }, m(tex(n))) end
     if sieve and n >= 1 and least ~= n then
       local k = 1
       for i, p in ipairs(P) do if p == least then k = i end end
-      o:stage(n == 1 and 1 or k + 1)
+      o:stage(n == 1 and 1 or k + 1 + (single and n / (to + 1) or 0))
       o:line("arith chart strike", { x + 0.16 * c, y - 0.84 * c }, { x + 0.84 * c, y - 0.16 * c })
     end
   end

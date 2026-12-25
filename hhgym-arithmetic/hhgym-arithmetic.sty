@@ -14,12 +14,13 @@
 %% units (Einheiten, Uhr, Messgeraete, Massstab),
 %% mental (Rechenfiguren), factors (Teiler, Primfaktoren, Euklid),
 %% integers (negative Zahlen), equations (lineare Gleichungen),
+%% animation (Schritte, Bildfolgen, Filme),
 %% bases (Zahlensysteme), binomial (binomische Formeln,
 %% hoehere Potenzen, Pascalsches Dreieck).
 %% Die Rechnung erledigen hhgym-arithmetic.lua und hhgym-base-numerals.lua
 %% (Cache \jobname-arith<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-arithmetic}[2026/12/25 v0.9 Arithmetik im Bild]
+\ProvidesPackage{hhgym-arithmetic}[2026/12/25 v0.10 Arithmetik im Bild]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/24]
@@ -84,6 +85,7 @@
   arith solution mark/.style={fill=red!80!black, draw=none},
   arith solution line/.style={draw=red!80!black},
   arith covered/.style={transparency group, opacity=0},
+  arith current/.style={text=orange!85!black, font=\bfseries\boldmath},
 }
 % Schwarzweissdruck: was nur an der Farbe zu erkennen ist, bekommt eine andere Form
 \def\arith@bwstyles{\tikzset{
@@ -95,6 +97,7 @@
   arith round down/.append style={draw=black!35},
   arith jump back/.append style={densely dashed},
   arith digit new/.append style={font=\bfseries},
+  arith current/.append style={text=black},
   arith solution mark/.append style={fill=white, draw=black, line width=0.8pt}}}
 
 %--------------------------------------------------------------------------
@@ -129,7 +132,7 @@
     \begingroup
     \hhgym@freeze
     \protected@edef\arith@all{cmd='#1', version='\arith@version', lang='\hhgym@lg', group='\arith@group',
-      opts=[==[\arith@default{#1}#2]==], args={#3}\ifhhgym@solutions, solutions=true\fi}%
+      opts=[==[\arith@default{#1}\arith@stepopts#2]==], args={#3}\ifhhgym@solutions, solutions=true\fi}%
     \expandafter\endgroup\expandafter\arith@picture\expandafter{\arith@all}%
   \endgroup}
 \def\arith@picture#1{%
@@ -150,6 +153,10 @@
     \fi
   \endgroup}
 \AddToHook{env/tikzpicture/begin}{\def\tikz@inside@picture{}}
+% Zahl der Schritte eines Bildes, fuer die Bibliothek animation
+\def\arith@steps{1}
+\def\arithStepCount#1{\ifnum#1>\arith@steps\relax\gdef\arith@steps{#1}\fi}
+\def\arith@stepopts{}\def\arith@textstep{}
 % Bausteine der Ergebnisdateien
 \def\arithM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
 \def\arithL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}
@@ -189,7 +196,7 @@
 \def\arith@text#1#2#3{%
   \begingroup
     \hhgym@setlang
-    \hhgym@query{hhgym-arithmetic}{text('#1',[==[\arith@default{#1}#2]==],{#3},'\hhgym@lg','\arith@group')}%
+    \hhgym@query{hhgym-arithmetic}{text('#1',[==[\arith@default{#1}#2]==],{#3},'\hhgym@lg','\arith@group'\arith@textstep)}%
     \hhgym@result
   \endgroup}
 \newcommand\arithValue[2][]{\arith@text{arithValue}{#1}{\arith@arg{#2}}}

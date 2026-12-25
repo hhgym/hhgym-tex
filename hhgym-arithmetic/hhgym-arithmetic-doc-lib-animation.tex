@@ -1,0 +1,165 @@
+% hhgym-arithmetic, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Schritte und Filme}\en{Steps and films}}\label{sec:animation}
+\de{Fast jede Figur des Pakets entsteht in Schritten. Diese Bibliothek zeigt die Schritte nebeneinander, als Film im PDF oder auf
+Folien. Außerdem lässt sie einen Wert laufen, etwa die Uhrzeit oder den Prozentsatz. Filme brauchen einen PDF-Betrachter mit
+JavaScript, etwa den Adobe Reader; andere zeigen das erste Bild.}
+\en{Almost every figure of the package is built up in steps. This library shows the steps side by side, as a film in the PDF or on
+slides. It can also let a value run, such as the time or the percentage. Films need a PDF viewer with JavaScript, such as Adobe
+Reader; others show the first picture.}
+\newcommand\arithDocContent{\de{Inhalt}\en{content}}
+\newcommand\arithDocFilmLayout{%
+\TOline{separator}{\cs{quad}}{\de{Abstand zwischen den Bildern}\en{space between the pictures}}
+\TOline{label}{---}{\de{Text unter jedem Bild; \cs{arithFrame} ist seine Nummer}\en{text below each picture; \cs{arithFrame} is its number}}
+\TOline{same size}{true}{\de{alle Bilder gleich groß setzen}\en{give all pictures the same size}}}
+
+\subsection{\de{Schritt für Schritt}\en{Step by step}}
+\de{Der Inhalt ist ein Befehl des Pakets oder mehrere. Die Zahl der Schritte ergibt sich von selbst. Bei \cs{arithSolve} und den
+mehrzeiligen Rechenwegen (\texttt{layout=lines}) ist jede Zeile ein Schritt.}
+\en{The content is one command of the package or several. The number of steps is found automatically. With \cs{arithSolve} and with
+calculations in several lines (\texttt{layout=lines}) every line is a step.}
+\hhgymMacroSection{arithSteps}
+\begin{NewMacroBox}{arithSteps}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocContent}}
+\de{Zeigt alle Schritte nebeneinander, auch zum Drucken.}
+\en{Shows all steps side by side, also for printing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{3}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{highlight}{false}{\de{hervorheben, was im Schritt neu ist (nur in Bildern)}\en{highlight what is new in the step (only in pictures)}}
+\TOline{hold}{0}{\de{so viele Bilder am Ende wiederholen}\en{repeat the last picture this many times}}
+\arithDocFilmLayout
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithSteps[columns=5, highlight, label=(\arithFrame)]
+  {\arithAdd{785+396}}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithSteps[columns=4, highlight]{\arithDivide[one by one]{95:4}}
+\par\bigskip
+\arithSteps[columns=2]{\arithSolve{3x+2=14}}
+\end{tkzexample}
+
+\hhgymMacroSection{arithPlay}
+\begin{NewMacroBox}{arithPlay}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocContent}}
+\de{Macht aus den Schritten einen Film mit Bedienknöpfen, zum Beispiel eine schriftliche Rechnung, die Ziffer für Ziffer entsteht.}
+\en{Turns the steps into a film with buttons, for example a written calculation that appears digit by digit.}
+\begin{hhgymTable}
+\OptHead
+\TOline{fps}{1}{\de{Schritte je Sekunde, auch \texttt{0.5}}\en{steps per second, also \texttt{0.5}}}
+\TOline{hold}{2}{\de{so viele Bilder bleibt das Ergebnis am Ende stehen}\en{keep the result for this many pictures at the end}}
+\TOline{highlight}{true}{\de{hervorheben, was im Schritt neu ist (nur in Bildern)}\en{highlight what is new in the step (only in pictures)}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen des Pakets \textsf{animate}}\en{options of the package \textsf{animate}}}
+\TOline{same size}{true}{\de{alle Bilder gleich groß setzen}\en{give all pictures the same size}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithPlay{\arithMultiply[one by one]{347*26}}\qquad
+\arithPlay{\arithDivide[one by one]{3656:8}}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithPlay[fps=4]{\arithNumberChart[sieve, one by one, cell=0.6]{50}}
+\par\bigskip
+\arithPlay[fps=0.5]{\arithEquationScale[width=5]{2x+1=7}}\quad
+\arithPlay[fps=0.5]{\arithSolve{2x+1=7}}
+\end{tkzexample}
+
+\hhgymMacroSection{arithSlides}
+\begin{NewMacroBox}{arithSlides}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocContent}}
+\de{Zeigt in der Klasse \textsf{beamer} auf jeder Folie einen Schritt mehr.}
+\en{In the class \textsf{beamer}, shows one more step on each slide.}
+\begin{hhgymTable}
+\OptHead
+\TOline{start}{1}{\de{Folie des ersten Schritts}\en{slide of the first step}}
+\TOline{highlight}{false}{\de{hervorheben, was im Schritt neu ist}\en{highlight what is new in the step}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{verbatim}
+\begin{frame}{785 + 396}
+  \arithSlides[highlight]{\arithAdd{785+396}}
+\end{frame}
+\end{verbatim}
+
+\subsection{\de{Fertige Filme}\en{Ready-made films}}
+\hhgymMacroSection{arithFilm}
+\begin{NewMacroBox}{arithFilm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Ein fertiger Film. Mit Stern, also \cs{arithFilm}\texttt{*}, entstehen einige Bilder nebeneinander zum Drucken. Jeder Film
+braucht die Bibliothek mit seinem Befehl.}
+\en{A ready-made film. With a star, that is \cs{arithFilm}\texttt{*}, some pictures side by side are made for printing. Each film
+needs the library of its command.}
+\begin{hhgymTable}
+\OptHead
+\TOline{figure}{---}{\de{Optionen für den Befehl der Figur, etwa \texttt{figure=\{height=3\}}}\en{options for the command of the figure, such as \texttt{figure=\{height=3\}}}}
+\TOline{from, to}{\de{je Film}\en{per film}}{\de{Bereich des Wertes, der sich ändert}\en{range of the value that changes}}
+\TOline{frames}{\de{je Film}\en{per film}}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{\dots}{}{\de{alle Optionen von \cs{arithAnimate}, mit Stern die von \cs{arithFrames}}\en{all options of \cs{arithAnimate}, with the star those of \cs{arithFrames}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\de{Name}\en{Name} & \de{Was sich ändert}\en{What changes} & \de{Befehl (Bibliothek)}\en{Command (library)}\\
+\midrule
+\texttt{refine} & \de{drei Viertel werden immer feiner geteilt}\en{three quarters are divided more and more finely} & \cs{arithFraction} (\texttt{fractions})\\
+\texttt{fractions} & \de{von 0 bis 12 Zwölfteln}\en{from 0 to 12 twelfths} & \cs{arithFraction} (\texttt{fractions})\\
+\texttt{zoom} & \de{der Zahlenstrahl wird halbiert, geviertelt, geachtelt}\en{the number line is divided into halves, quarters, eighths} & \cs{arithNumberLine}\\
+\texttt{percent} & \de{der Prozentsatz wächst}\en{the percentage grows} & \cs{arithPercentBar} (\texttt{proportion})\\
+\texttt{clock} & \de{eine Stunde vergeht}\en{an hour passes} & \cs{arithClock} (\texttt{units})\\
+\texttt{thermometer} & \de{die Temperatur steigt und fällt}\en{the temperature rises and falls} & \cs{arithThermometer} (\texttt{integers})\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{tkzexample}[wide]
+\arithFilm{refine}\qquad
+\arithFilm{clock}\qquad
+\arithFilm[figure={height=3}]{thermometer}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\arithFilm*{refine}\par\bigskip
+\arithFilm*[columns=1, figure={width=7}]{zoom}\par\bigskip
+\arithFilm*[figure={size=2}]{clock}
+\end{tkzexample}
+
+\subsection{\de{Eigene Filme}\en{Films of your own}}
+\hhgymMacroSection{arithFrames}
+\begin{NewMacroBox}{arithFrames}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocContent}}
+\de{Zeichnet denselben Inhalt mehrmals nebeneinander. Darin läuft \cs{arithTime} von \texttt{from} bis \texttt{to}, und
+\cs{arithFrame} ist die Nummer des Bildes. \cs{arithTime} ist auf drei Stellen gerundet. Damit einfache Zahlen entstehen, wählt man
+\texttt{frames} passend zum Bereich.}
+\en{Draws the same content several times side by side. In it, \cs{arithTime} runs from \texttt{from} to \texttt{to}, and
+\cs{arithFrame} is the number of the picture. \cs{arithTime} is rounded to three places. To get simple numbers, choose
+\texttt{frames} to fit the range.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{arithTime}}\en{range of \cs{arithTime}}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{labels}{false}{\de{Wert von \cs{arithTime} unter jedes Bild schreiben}\en{write the value of \cs{arithTime} below each picture}}
+\TOline{back}{false}{\de{hin und zurück}\en{forth and back}}
+\TOline{cyclic}{false}{\de{ohne das letzte Bild, wenn es dem ersten gleicht}\en{without the last picture if it equals the first}}
+\arithDocFilmLayout
+\TOline{environment}{none}{\de{\texttt{tikzpicture}: der ganze Inhalt ist ein Bild}\en{\texttt{tikzpicture}: the whole content is one picture}}
+\TOline{options}{---}{\de{Optionen dieser Umgebung}\en{options of this environment}}
+\TOline{frame}{\de{gemessen}\en{measured}}{\de{mit Umgebung: fester Ausschnitt, etwa \texttt{\{(0,-1)(6,4)\}}}\en{with an environment: fixed window, such as \texttt{\{(0,-1)(6,4)\}}}}
+\TOline{clip}{true}{\de{bei \texttt{frame} Überstehendes abschneiden}\en{with \texttt{frame}: cut off what sticks out}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFrames[from=1, to=2, frames=3, labels]
+  {\arithNumberLine[width=3, from=0, to=3, mark={\arithTime}]}
+\end{tkzexample}
+
+\hhgymMacroSection{arithAnimate}
+\begin{NewMacroBox}{arithAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocContent}}
+\de{Macht daraus einen Film. Es gelten die Optionen von \cs{arithFrames}, dazu:}
+\en{Turns this into a film. The options of \cs{arithFrames} apply, and in addition:}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{24}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{fps}{12}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen des Pakets \textsf{animate}}\en{options of the package \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithAnimate[from=0, to=9, frames=10, fps=2, back]
+  {\arithIntegerArrows[from=-6, to=6, width=7, statement]{4-\arithTime}}
+\end{tkzexample}
