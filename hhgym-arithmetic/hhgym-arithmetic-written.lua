@@ -12,7 +12,15 @@ local function colon(lang) return lang == "de" and "\\mathbin{:}" or "\\div " en
 local function dot(lang) return lang == "de" and "\\cdot " or "\\times " end
 local function sign(op, lang) return op == "*" and dot(lang) or op == ":" and colon(lang) or op end
 local function word(C, de, en) return C.lang == "de" and de or en end
-local function tex(z, C) return N.tex(type(z) == "string" and N.parse(z) or { int = z.int, frac = z.frac, rep = z.rep or "", kind = "decimal" }, { lang = C.lang, group = C.fmt.group }) end
+local radix = require("hhgym-base-radix")
+local function tex(z, C)
+  if C.base then                               -- andere Basis: Index an jeder Zahl
+    if type(z) == "string" then z = { int = z } end
+    local function list(t) local L = {} for c in (t or ""):gmatch("%w") do L[#L + 1] = tonumber(c, 36) end return L end
+    return radix.tex({ b = C.base, int = list(z.int), frac = list(z.frac), rep = list(z.rep) }, { lang = C.lang })
+  end
+  return N.tex(type(z) == "string" and N.parse(z) or { int = z.int, frac = z.frac, rep = z.rep or "", kind = "decimal" }, { lang = C.lang, group = C.fmt.group })
+end
 local function qtex(q, C) return N.tex(N.fromq(q), { lang = C.lang, group = C.fmt.group, format = "decimal" }) end
 local function q(z) return N.make(false, z.int, z.frac).q end
 local function lhs(op, L, C)
@@ -24,16 +32,18 @@ local function rng(seed) return require("hhgym-base-num").rng(floor(R.num(seed, 
 
 -- Aufgabe lesen; want = erlaubtes Zeichen
 local sample = { ["+"] = "347+285", ["-"] = "532-185", ["*"] = "347*26", [":"] = "3656:8" }
-local function task(s, want, cmd)
-  local op, L = W.parse(s)
-  if not op then warn(L) op, L = W.parse(sample[want or "+"]) end
+local sampleb = { ["+"] = "1011+110", ["-"] = "1011-110", ["*"] = "1011*101", [":"] = "1100:11" }
+local function task(s, want, cmd, b)
+  local sample = b and sampleb or sample
+  local op, L = W.parse(s, b)
+  if not op then warn(L) op, L = W.parse(sample[want or "+"], b) end
   if want and op ~= want then
     warn("\\" .. cmd .. ": erwartet wird eine Aufgabe mit '" .. want .. "' statt '" .. op .. "'")
-    op, L = W.parse(sample[want])
+    op, L = W.parse(sample[want], b)
   end
-  if op == "-" and W.negative(L) then
+  if op == "-" and W.negative(L, b) then
     warn("Das Ergebnis von " .. s .. " ist negativ; gerechnet wird mit vertauschten Zahlen")
-    if #L == 2 then L[1], L[2] = L[2], L[1] else op, L = W.parse(sample["-"]) end
+    if #L == 2 then L[1], L[2] = L[2], L[1] else op, L = W.parse(sample["-"], b) end
   end
   return op, L
 end
@@ -135,15 +145,19 @@ local function mistake(S, C)
   else return word(C, "Rest vergessen", "remainder missing") end
 end
 
-local common = "cell;row height;carries;blank;gaps;blots;seed;error;estimate;check;statement;pad"
+local common = "cell;row height;carries;blank;gaps;blots;seed;error;estimate;check;statement;pad;base"
 local function written(want, cmd, options)
   return function(_, mm, C, a)
     local o = C.o
-    local op, L = task(a[1], want, cmd)
+    local b = mm.base and ({ bin = 2, oct = 8, dec = 10, hex = 16 })[mm.base] or math.tointeger(tonumber(mm.base or 10))
+    if not b or b < 2 or b > 36 then warn("\\" .. cmd .. ": base ist eine Zahl von 2 bis 36") b = 10 end
+    if b ~= 10 then C.base = b end
+    local op, L = task(a[1], want, cmd, C.base)
     local opt = options(mm, C)
+    opt.base = b
     opt.pad = K.bool(mm.pad, true)
     local right, err = W.build(op, L, opt)
-    if not right then warn(err) op, L = W.parse(sample[want]) right = W.build(op, L, opt) end
+    if not right then warn(err) op, L = W.parse((C.base and sampleb or sample)[want], C.base) right = W.build(op, L, opt) end
     local S = right
     local seed = floor(R.num(mm.seed, 1))
     if mm.error and mm.error ~= "false" then
@@ -205,7 +219,7 @@ local function written(want, cmd, options)
       if small and not carries then show = false end
       if small then p[2] = p[2] + 0.02 end
       local t = x.kind == "sign" and (x.t == "*" and "$\\cdot$" or x.t == "x" and "$\\times$" or x.t == ":" and (C.lang == "de" and "$:$" or "$\\div$") or
-        x.t == "..." and "$\\dots$" or x.t == "R" and "R" or "$" .. x.t .. "$") or m(x.t)
+        x.t == "..." and "$\\dots$" or x.t == "R" and "R" or "$" .. x.t .. "$") or m(b > 10 and "\\mathrm{" .. x.t .. "}" or x.t)
       if H[i] then
         if kind == "gap" then o:rect("arith written gap", X(x.c) - 0.15, y[x.r].mid - 0.18, X(x.c) + 0.15, y[x.r].mid + 0.18)
         elseif not C.sol then blob(o, X(x.c), y[x.r].mid, max(s, 0.4), r0)
@@ -258,7 +272,8 @@ local function written(want, cmd, options)
       o:node("arith written note, anchor=base west", { X(lo) - s / 2, yb + hb / 2 - 0.115 }, s1)
       o:track(X(lo) - s / 2 + T.width((label or "") .. l .. r) * 1.05 + 0.9, yb)
     end
-    if mm.estimate and mm.estimate ~= "false" then
+    if mm.estimate and mm.estimate ~= "false" and C.base then warn("estimate: Ueberschlag gibt es nur im Zehnersystem")
+    elseif mm.estimate and mm.estimate ~= "false" then
       local l, r = estimatetex(op, L, C, mm.estimate ~= true and mm.estimate ~= "true" and T.place(mm.estimate) or nil)
       if blank then l, r = l, r end
       below(word(C, "Überschlag:", "Estimate:"), blank and "\\arithgap{" .. m(l) .. "}" or l, r, "=", blank)
@@ -269,8 +284,9 @@ local function written(want, cmd, options)
       else warn("check: zu einem gerundeten oder periodischen Ergebnis gibt es keine Probe") end
     end
     local function full(Z)
+      if Z.open and C.base then return tex(Z.result, C) .. "\\dots" end
       if Z.open then return tex(rounded(N.fromq(q(L[1]) / q(L[2])), -opt.digits), C) end
-      return tex(Z.result, C) .. (Z.rest and Z.rest ~= "0" and "\\;\\text{R}\\;" .. Z.rest or "")
+      return tex(Z.result, C) .. (Z.rest and Z.rest ~= "0" and "\\;\\text{R}\\;" .. (C.base and tex(Z.rest, C) or Z.rest) or "")
     end
     if K.bool(mm.statement, false) then below(nil, lhs(op, L, C), full(S.wrong and C.sol and right or S), (S.open or S.wrong and not C.sol) and (S.open and "\\approx " or "=") or "=", blank or kind ~= nil) end
     if S.wrong and C.sol then
