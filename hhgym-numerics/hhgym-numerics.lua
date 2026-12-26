@@ -298,6 +298,7 @@ require("hhgym-numerics-orthogonal")(T)
 require("hhgym-numerics-optimize")(T)
 require("hhgym-numerics-functions")(T)
 require("hhgym-numerics-pde")(T)
+require("hhgym-numerics-freeform")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

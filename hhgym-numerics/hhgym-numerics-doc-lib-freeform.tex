@@ -1,0 +1,237 @@
+% hhgym-numerics, Bibliothek / library freeform
+\hhgymLibrarySection{freeform}{\de{Weitere Kurven und Flächen zum Gestalten}\en{More curves and surfaces for design}}\label{sec:freeform}
+\de{Bézier- und B-Spline-Kurven stehen in der Bibliothek \texttt{bezier}, Splines durch Messpunkte in \texttt{interpolation}. Hier kommen weitere Verfahren dazu, mit denen man Formen entwirft: durch die Punkte, nah an den Punkten und über einem Netz im Raum. Die Bibliothek lädt \texttt{interpolation} und \texttt{linear} mit.}\en{B\'ezier and B-spline curves are in the library \texttt{bezier}, splines through data points in \texttt{interpolation}. Here further methods for designing shapes are added: through the points, close to the points, and over a net in space. The library also loads \texttt{interpolation} and \texttt{linear}.}
+
+\subsection{\de{Kurven durch Punkte}\en{Curves through points}}
+\begin{hhgymTable}
+\ArgHead
+\TAline{points}{\{(0,0)(2,1)(3,0)\}}{\de{Punkte}\en{points}}
+\TAline{closed}{false}{\de{geschlossene Kurve; der erste Punkt wird nicht wiederholt}\en{closed curve; the first point is not repeated}}
+\TAline{hobby}{}{\de{glatte, runde Kurve nach Hobby; gilt ohne Angabe}\en{smooth round curve by Hobby; the default}}
+\TAline{catmull rom}{}{\de{Tangente parallel zur Strecke zwischen den Nachbarn}\en{tangent parallel to the segment between the neighbours}}
+\TAline{cardinal}{}{\de{ebenso, mit \texttt{tension} von 0 (Catmull-Rom) bis 1 (Strecken)}\en{likewise, with \texttt{tension} from 0 (Catmull-Rom) to 1 (segments)}}
+\TAline{kochanek bartels}{}{\de{mit \texttt{tension}, \texttt{continuity} und \texttt{bias}, jeweils von $-1$ bis 1}\en{with \texttt{tension}, \texttt{continuity} and \texttt{bias}, each from $-1$ to 1}}
+\TAline{hermite}{}{\de{mit eigenen Tangentenvektoren \texttt{tangents}}\en{with your own tangent vectors \texttt{tangents}}}
+\TAline{chaikin}{}{\de{Ecken abschneiden, nur nah an den Punkten}\en{cutting corners, only close to the points}}
+\TAline{four point}{}{\de{Unterteilung durch die Punkte}\en{subdivision through the points}}
+\TAline{tangents}{\{(2,3)(1,-2)\}}{\de{ein Vektor je Punkt für \texttt{hermite}}\en{one vector per point for \texttt{hermite}}}
+\TAline{tension}{1}{\de{Spannung; bei \texttt{hobby} ab 0{,}75, sonst 1, bei den anderen sonst 0}\en{tension; for \texttt{hobby} from 0.75, otherwise 1; for the others otherwise 0}}
+\TAline{continuity, bias}{0, 0}{\de{Knick und Neigung zu einem Nachbarn}\en{corner and inclination towards one neighbour}}
+\TAline{parameter}{uniform}{\de{für \texttt{catmull rom} und \texttt{cardinal} auch \texttt{centripetal} und \texttt{chordal} gegen Schleifen}\en{for \texttt{catmull rom} and \texttt{cardinal} also \texttt{centripetal} and \texttt{chordal} against loops}}
+\TAline{steps}{5}{\de{Schritte der Unterteilung}\en{subdivision steps}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numShape}
+\begin{NewMacroBox}{numShape}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet eine Kurve oder vergleicht mehrere.}\en{Draws a curve or compares several.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width, height}{6, \numDocAuto}{\de{Größe in cm, beide Richtungen gleich skaliert}\en{size in cm, both directions with the same scale}}
+\TOline{axes}{false}{\de{Koordinatenachsen, dazu \texttt{ticks}, \texttt{y ticks} und \texttt{grid} wie bei \cs{numPlot}}\en{axes, with \texttt{ticks}, \texttt{y ticks} and \texttt{grid} as for \cs{numPlot}}}
+\TOline{with}{\{\{catmull rom\},\{chaikin\}\}}{\de{weitere Verfahren oder Angaben zum Vergleich}\en{further methods or data for comparison}}
+\TOline{points}{true}{\de{Punkte}\en{points}}
+\TOline{polygon}{false}{\de{Streckenzug durch die Punkte, bei Unterteilung \texttt{true}}\en{polyline through the points, \texttt{true} for subdivision}}
+\TOline{labels}{false}{\de{Punkte $P_0$, $P_1$, \dots\ beschriften; dazu \texttt{pos} und \texttt{dist} mit den Namen \texttt{P0}, \texttt{P1}, \dots}\en{label the points $P_0$, $P_1$, \dots; with \texttt{pos} and \texttt{dist} for the names \texttt{P0}, \texttt{P1}, \dots}}
+\TOline{tangents}{false}{\de{Tangentenvektoren}\en{tangent vectors}}
+\TOline{tangent scale}{\numDocAuto}{\de{ihre Länge, sonst 0{,}5, bei \texttt{hermite} 1}\en{their length, otherwise 0.5, for \texttt{hermite} 1}}
+\TOline{control}{false}{\de{Kontrollpunkte der Bézierstücke}\en{control points of the B\'ezier pieces}}
+\TOline{comb}{false}{\de{Krümmungskamm: je länger der Zahn, desto stärker die Krümmung}\en{curvature comb: the longer the tooth, the stronger the curvature}}
+\TOline{comb length}{1}{\de{längster Zahn in cm}\en{longest tooth in cm}}
+\numDocLegend
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-P0}, \texttt{num-P1}, \dots}\en{Coordinates: \texttt{num-P0}, \texttt{num-P1}, \dots}
+\begin{tkzexample}[wide]
+\numMethod{A}{hobby, points={(0,0)(1,2)(3,2.2)(4,0.5)(6,1.5)}}
+\numShape[with={{catmull rom},{cardinal, tension=0.6}}, labels]{A}
+\end{tkzexample}
+
+\begin{tkzexample}[wide]
+\numShape[width=4.5, tangents, tangent scale=0.5]
+  {hermite, points={(0,0)(3,1)}, tangents={(1,3)(2,-2)}}\qquad
+\numShape[width=4.5, control]
+  {hermite, points={(0,0)(3,1)}, tangents={(1,3)(2,-2)}}
+\end{tkzexample}
+
+\begin{tkzexample}[wide]
+\numMethod{K}{kochanek bartels, points={(0,0)(1,2)(2,2)(3,0)}}
+\numShape[width=3.8, with={{tension=0.8},{tension=-0.8}}]{K}\par
+\numShape[width=3.8, with={{continuity=0.8},{continuity=-0.8}}]{K}\par
+\numShape[width=3.8, with={{bias=0.8},{bias=-0.8}}]{K}
+\end{tkzexample}
+
+\begin{tkzexample}[wide]
+\numShape[width=4.5, comb]
+  {hobby, closed, points={(0,0)(2,-0.5)(3,1)(1.5,2)(0,1.5)}}\qquad
+\numShape[width=4.5, comb]
+  {catmull rom, closed, points={(0,0)(2,-0.5)(3,1)(1.5,2)(0,1.5)}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numShapeTable}
+\begin{NewMacroBox}{numShapeTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt die Kontrollpunkte der Bézierstücke in eine Tabelle: $B_1=P_0+\frac13T_0$ und $B_2=P_1-\frac13T_1$.}\en{Writes the control points of the B\'ezier pieces into a table: $B_1=P_0+\frac13T_0$ and $B_2=P_1-\frac13T_1$.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{3}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numShapeTable[digits=2, gaps=1]
+  {catmull rom, points={(0,0)(1,2)(3,2)(4,0)}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numShapeCode}
+\begin{NewMacroBox}{numShapeCode}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt die Kurve als Pfad für \TikZ, zum Weiterverwenden in eigenen Bildern.}\en{Writes the curve as a path for \TikZ, for use in your own pictures.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{3}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numShapeCode[digits=1]{hobby, points={(0,0)(1,1)(3,0)}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numHermiteBasis}
+\begin{NewMacroBox}{numHermiteBasis}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die vier Funktionen, mit denen Endpunkte und Tangenten gemischt werden.}\en{Draws the four functions that blend end points and tangents.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{3.5}
+\numDocLegend
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numHermiteBasis
+\end{tkzexample}
+
+\subsection{\de{Unterteilen und Übergänge}\en{Subdivision and transitions}}
+
+\hhgymMacroSection[subsubsection]{numSubdivision}
+\begin{NewMacroBox}{numSubdivision}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeigt \texttt{chaikin} oder \texttt{four point} Schritt für Schritt nebeneinander.}\en{Shows \texttt{chaikin} or \texttt{four point} step by step side by side.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{\{0,1,2,3\}}{\de{gezeigte Schritte}\en{steps shown}}
+\TOline{width}{3}{\de{Breite eines Bildes in cm}\en{width of one picture in cm}}
+\TOline{gap}{0.5}{\de{Abstand der Bilder in cm}\en{distance of the pictures in cm}}
+\TOline{points}{\numDocAuto}{\de{Punkte, sonst bis 40}\en{points, otherwise up to 40}}
+\TOline{labels}{true}{\de{Zahl der Schritte darunter}\en{number of steps below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numSubdivision[width=2.6]
+  {chaikin, closed, points={(0,0)(2,0)(2,1)(1,1)(1,2)(0,2)}}\par
+\numSubdivision[width=2.6]
+  {four point, closed, points={(0,0)(2,0)(2,1)(1,1)(1,2)(0,2)}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numTransition}
+\begin{NewMacroBox}{numTransition}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Setzt zwei Bézierstücke aneinander: nur im selben Punkt, mit gleicher Tangente und mit gleicher Krümmung. Der Kamm zeigt den Unterschied.}\en{Joins two B\'ezier pieces: only at the same point, with the same tangent, and with the same curvature. The comb shows the difference.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{first}{}{\de{vier Kontrollpunkte des ersten Stücks}\en{four control points of the first piece}}
+\TAline{second}{}{\de{die drei weiteren Kontrollpunkte des zweiten; die ersten beiden davon werden passend verschoben}\en{the three further control points of the second; the first two of them are moved to fit}}
+\TAline{join}{\{position,tangent,curvature\}}{\de{gezeigte Übergänge}\en{transitions shown}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{3.6}{\de{Breite eines Bildes in cm}\en{width of one picture in cm}}
+\TOline{gap}{1}{\de{Abstand der Bilder in cm}\en{distance of the pictures in cm}}
+\TOline{comb}{true}{\de{Krümmungskamm}\en{curvature comb}}
+\TOline{comb length}{0.8}{\de{längster Zahn in cm}\en{longest tooth in cm}}
+\TOline{control}{false}{\de{Kontrollpunkte}\en{control points}}
+\TOline{labels}{true}{\de{Text darunter}\en{text below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numTransition[control, width=3.2]
+  {first={(0,0)(0.5,1.5)(2,2)(3,1.5)}, second={(3.8,1.6)(5,1)(5,-0.5)}}
+\end{tkzexample}
+
+\subsection{\de{Ausgleichssplines}\en{Smoothing splines}}
+
+\hhgymMacroSection[subsubsection]{numSmoothing}
+\begin{NewMacroBox}{numSmoothing}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet Splines, die Messwerte glätten. Gesucht ist die Funktion mit dem kleinsten Wert von $\sum(y_i-f(x_i))^2+\lambda\int f''(x)^2\,\mathrm dx$.}\en{Draws splines that smooth measured values. Wanted is the function with the least value of $\sum(y_i-f(x_i))^2+\lambda\int f''(x)^2\,\mathrm dx$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{points}{\{(0,1)(1,3)(2,2)\}}{\de{Messwerte}\en{measured values}}
+\TAline{lambda}{\{0,1,100\}}{\de{eine oder mehrere Glättungen: 0 geht durch alle Punkte, sehr große Werte ergeben die Ausgleichsgerade; sonst 1}\en{one or more degrees of smoothing: 0 passes through all points, very large values give the regression line; otherwise 1}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{4}
+\TOline{points}{true}{\de{Messwerte}\en{measured values}}
+\TOline{residuals}{false}{\de{Abstände zur Kurve, bei nur einem Wert von \texttt{lambda}}\en{distances to the curve, with only one value of \texttt{lambda}}}
+\numDocLegend
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numSmoothing{lambda={0,1,1000},
+  points={(0,1)(1,2.6)(2,2)(3,3.8)(4,3.1)(5,4.6)(6,3.4)(7,3.9)(8,2.5)}}
+\end{tkzexample}
+
+\subsection{\de{Flächen}\en{Surfaces}}
+
+\hhgymMacroSection[subsubsection]{numSurface}
+\begin{NewMacroBox}{numSurface}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet eine Bézier- oder B-Spline-Fläche über einem Netz von Kontrollpunkten.}\en{Draws a B\'ezier or B-spline surface over a net of control points.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{bezier}{}{\de{Bézierfläche; gilt ohne Angabe}\en{B\'ezier surface; the default}}
+\TAline{bspline}{}{\de{B-Spline-Fläche mit \texttt{degree}, sonst 3}\en{B-spline surface with \texttt{degree}, otherwise 3}}
+\TAline{heights}{\{0,1,0;1,3,1\}}{\de{Höhen der Punkte über einem Gitter mit Abstand 1, Zeilen mit \texttt{;} getrennt}\en{heights of the points over a grid of distance 1, rows separated by \texttt{;}}}
+\TAline{points}{\{(0,0,0)(1,0,1);(0,1,1)(1,1,0)\}}{\de{stattdessen beliebige Punkte im Raum}\en{instead arbitrary points in space}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{6}{\de{Breite in cm}\en{width in cm}}
+\TOline{view}{\{30\}\{20\}}{\de{Blickrichtung: Drehung und Höhe in Grad}\en{direction of view: rotation and elevation in degrees}}
+\TOline{net}{true}{\de{Netz der Kontrollpunkte}\en{net of the control points}}
+\TOline{points}{true}{\de{Kontrollpunkte}\en{control points}}
+\TOline{axes}{false}{\de{Achsen}\en{axes}}
+\TOline{resolution}{16}{\de{Felder je Richtung}\en{patches per direction}}
+\TOline{colors}{true}{\de{Schattierung}\en{shading}}
+\TOline{lines}{true}{\de{Linien auf der Fläche}\en{lines on the surface}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numSurface[width=5.5]{heights={0,1,1,0;1,4,3,0;1,3,-2,0;0,0,0,1}}\qquad
+\numSurface[width=5.5, net=false]
+  {bspline, heights={0,1,1,0;1,4,3,0;1,3,-2,0;0,0,0,1}, degree=2}
+\end{tkzexample}
+
+\subsection{\de{Stile dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{num shape}{draw=numcolor, line width=1.2pt}{\de{Kurve}\en{curve}}
+\hhgymStyle{line}{num second piece}{draw=orange!85!black}{\de{zweites Stück}\en{second piece}}
+\hhgymStyle{dot}{num shape point}{num dot, fill=black, draw=none, minimum size=4pt}{\de{Punkte}\en{points}}
+\hhgymStyle{text}{num shape label}{inner sep=1pt, font=\textbackslash small}{\de{ihre Namen}\en{their names}}
+\hhgymStyle{line}{num control polygon}{draw=black!45, line width=0.6pt, densely dashed}{\de{Streckenzug}\en{polyline}}
+\hhgymStyle{line}{num control line}{draw=black!60, line width=0.5pt}{\de{Strecken zu den Kontrollpunkten}\en{segments to the control points}}
+\hhgymStyle{dot}{num control point}{num dot, fill=white, draw=black!75, line width=0.7pt, minimum size=4pt}{\de{Kontrollpunkte}\en{control points}}
+\hhgymStyle{line}{num tangent arrow}{draw=green!50!black, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{Tangentenvektoren}\en{tangent vectors}}
+\hhgymStyle{line}{num comb}{draw=red!60!white, line width=0.35pt}{\de{Zähne des Kamms}\en{teeth of the comb}}
+\hhgymStyle{line}{num comb edge}{draw=red!75!black, line width=0.6pt}{\de{Rand des Kamms}\en{edge of the comb}}
+\hhgymStyle{line}{num residual line}{draw=red!75!black, line width=0.7pt}{\de{Abstände der Messwerte}\en{distances of the measured values}}
+\hhgymStyle{area}{num patch=40}{fill=numcolor!\#1!white, draw=numcolor!80!black, line width=0.2pt, line join=round}{\de{Fläche, Schattierung von 0 bis 100}\en{surface, shading from 0 to 100}}
+\hhgymStyle{line}{num patch plain=40}{draw=numcolor!\#1!white}{\de{Ränder der Felder ohne Linien}\en{edges of the patches without lines}}
+\hhgymStyle{line}{num net line}{draw=black!65, line width=0.5pt}{\de{Netz}\en{net}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num shape/.append style={draw=violet}, num comb/.style={draw=orange!60},
+  num patch/.style={fill=orange!#1!white, draw=orange!60!black, line width=0.2pt}}
+\numShape[width=4.5, comb]{points={(0,0)(1,2)(3,2)(4,0)}}\qquad
+\numSurface[width=4.5]{heights={0,1,0;1,4,1;0,1,0}}
+\end{tkzexample}

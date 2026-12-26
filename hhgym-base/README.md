@@ -80,6 +80,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-optimize.lua` | Ausgleichsrechnung, Extremstellen, Simplexverfahren Schritt für Schritt; genutzt von hhgym-numerics |
 | `hhgym-base-approx.lua` | Taylorreihen, Padé, Tschebyscheff-Entwicklung, CORDIC, π und e, Zufallsgenerator, FFT; genutzt von hhgym-numerics |
 | `hhgym-base-pde.lua` | Wärmeleitung, Laplace-Gleichung und finite Elemente auf Gittern; genutzt von hhgym-numerics |
+| `hhgym-base-freeform.lua` | Hermite-, Hobby- und Unterteilungskurven, Ausgleichssplines, Flächen; genutzt von hhgym-numerics |
 | `hhgym-base-floating.lua` | Rechnerzahlen (IEEE 754), Runden auf geltende Stellen, Auswerten von Termen mit gerundeten Zahlen, Intervallen und dualen Zahlen, Differenzenquotienten, Kahan-Summe; genutzt von hhgym-numerics |
 | `hhgym-base-quadrature.lua` | Integrale numerisch: Riemann-Summen, Newton-Cotes-Formeln, Gauß, adaptiv, Monte Carlo, Romberg, uneigentliche und doppelte Integrale, Fehlerschranken; genutzt von hhgym-numerics |
 | `hhgym-base-rootfinding.lua` | Nullstellenverfahren mit allen Zwischenschritten: Newton, Halley, Sekanten, Bisektion, Regula falsi, Illinois, Brent, Fixpunkte, Steffensen; Konvergenzordnung, Fehlerschranken, zwei Variablen; alle Nullstellen eines Polynoms (Weierstraß); genutzt von hhgym-numerics |
