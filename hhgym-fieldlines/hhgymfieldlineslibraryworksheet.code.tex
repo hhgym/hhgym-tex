@@ -12,21 +12,18 @@
   fl solution/.style={red!80!black},
 }
 \fieldlinesset{solution style/.style={fl solution}}
-\pgfkeys{
-  /fieldlines/labels/.code={\def\fl@tasklabels{#1}},
-  /fieldlines/label position/.code={\def\fl@tasklpos{#1}},
-}
+\pgfkeys{/fieldlines/labels/.code={\def\fl@tasklabels{#1}}}
 \fl@num{major}\fl@major
 \fl@bool{draw vectors}{taskvec}
 \newif\iffl@taskvec
 % \taskpoints[labels={A,B,C},...]{(x,y) (x,y) ...}: Punkte, in der Loesung mit Feldvektor
 \newcommand\fl@taskpoints[2][]{\begingroup
-  \def\fl@style{}\def\fl@len{0}\def\fl@alen{0.8}\def\fl@tasklabels{}\def\fl@tasklpos{above right}%
+  \def\fl@style{}\def\fl@len{0}\def\fl@alen{0.8}\def\fl@tasklabels{}%
   \fl@taskvectrue\let\fl@name\@empty
   \pgfqkeys{/fieldlines}{length/.code={\pgfmathsetmacro\fl@alen{##1}},scaling=none,#1}%
   \edef\fl@tmp{\detokenize{#2}}%
   \fl@addrequest{fl probe,fl task vector}{kind='taskpoints',field='\fl@field',points='\fl@tmp',
-    labels=\fl@luastr\fl@tasklabels,position='\fl@tasklpos',length=\fl@alen,
+    labels=\fl@luastr\fl@tasklabels,length=\fl@alen,
     scaling='\fl@scaling',name='\fl@name',
     solve=\ifhhgym@solutions\fl@bstr{taskvec}\else false\fi}%
   \endgroup\ignorespaces}

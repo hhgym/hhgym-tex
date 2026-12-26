@@ -32,9 +32,10 @@
   grid/.store in=\tf@stgrid, grid step/.store in=\tf@stgstep,
   frame/.store in=\tf@stframe,
   label/.code={\def\tf@stlabel##1{#1}},
+  pos/.store in=\tf@stpos, dist/.store in=\tf@stdist,
   labels/.is if=tf@stlabels}
 \pgfqkeys{/fractalsteps}{from=0,to=3,columns=4,width=3,height=3,gap=0.5,hide={},
-  grid=none,grid step=0.5,frame=hidden,labels=true,label={$n=#1$}}
+  pos={},dist={},grid=none,grid step=0.5,frame=hidden,labels=true,label={$n=#1$}}
 \newcommand\fractalsteps[2][]{%
   \begingroup
   \pgfqkeys{/fractalsteps}{#1}%
@@ -64,7 +65,12 @@
         #2%
       \fi
       \iftf@stlabels
-        \node[fractal step label] at (0.5*\tf@stwd,0) {\tf@stlabel{\step}};
+        \edef\tf@tmp{\tf@stpos\tf@stdist}%
+        \ifx\tf@tmp\@empty\let\hhgym@result\@empty\else   % der Name ist die Nummer der Stufe
+          \hhgym@luacall{hhgym-base-place}{options([==[\detokenize\expandafter{\tf@stpos}]==],%
+            [==[\detokenize\expandafter{\tf@stdist}]==],'','',[==[\step]==],'below',nil,false)}\fi
+        \edef\tf@tmp{\noexpand\tikzset{tf@place/.style={\hhgym@result}}}\tf@tmp
+        \node[fractal step label, tf@place] at (0.5*\tf@stwd,0) {\tf@stlabel{\step}};
       \fi
     \end{scope}}%
   \endgroup}

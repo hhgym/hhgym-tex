@@ -21,7 +21,7 @@
 %% oder \usepackage[matter,flow]{hhgym-fieldlines}
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-fieldlines}[2026/12/24 v0.4 Feldlinien mit TikZ]
+\ProvidesPackage{hhgym-fieldlines}[2026/12/26 v0.5 Feldlinien mit TikZ]
 \def\fl@liblist{}
 \DeclareOption*{\edef\fl@liblist{\ifx\fl@liblist\@empty\else\fl@liblist,\fi\CurrentOption}}
 \ProcessOptions\relax
@@ -223,6 +223,8 @@
     \pgfmathsetmacro\fl@ay{sin(#1)}\def\fl@az{0}},
   /fieldlines/axis/.code={\fl@coordto{#1}\fl@ax\fl@ay\fl@az},
   /fieldlines/label/.code={\def\fl@label{#1}},
+  /fieldlines/pos/.code={\def\fl@lpos{#1}},
+  /fieldlines/dist/.code={\def\fl@ldist{#1}},
   /fieldlines/start points/.code={\def\fl@starts{#1}},
   /fieldlines/arrows/.code={\def\fl@arrows{#1}},
   /fieldlines/no arrows/.code={\def\fl@arrows{}},
@@ -277,6 +279,19 @@
 %--------------------------------------------------------------------------
 % Quellen sammeln (global, damit \foreach funktioniert)
 %--------------------------------------------------------------------------
+% Lage der Beschriftungen: \fl@lpos, \fl@ldist des Befehls, \fl@scenepos, \fl@scenedist der Szene
+\def\fl@lpos{}\def\fl@ldist{}\def\fl@scenepos{}\def\fl@scenedist{}
+\def\fl@pospart{%
+  \ifx\fl@lpos\@empty\else ,lpos=\fl@luastr\fl@lpos\fi
+  \ifx\fl@ldist\@empty\else ,ldist=\fl@luastr\fl@ldist\fi}
+% \fl@place{<Text>}{<Vorgabe>}{true, wenn der Knoten auf einem Weg liegt} -> \fl@lage; fuer Knoten aus TeX
+\def\fl@place#1#2#3{%
+  \edef\fl@tmp{\fl@lpos\fl@ldist\fl@scenepos\fl@scenedist}%
+  \ifx\fl@tmp\@empty\edef\fl@lage{#2}\else
+    \hhgym@luacall{hhgym-base-place}{options(\fl@luastr\fl@lpos,\fl@luastr\fl@ldist,\fl@luastr\fl@scenepos,%
+      \fl@luastr\fl@scenedist,[[#1]],[[#2]],nil,#3)}%
+    \let\fl@lage\hhgym@result\fi
+  \edef\fl@lage{\noexpand\tikzset{fl@lage/.style={\fl@lage}}}\fl@lage}
 \def\fl@sources{}
 \def\fl@requests{}
 \newcount\fl@reqcount
@@ -284,7 +299,7 @@
 \def\fl@addsource#1{\iffl@show
   \xdef\fl@sources{\unexpanded\expandafter{\fl@sources}\fl@addunknown#1\@nil,^^J}\fi}
 \def\fl@addunknown#1\@nil{{unknown=\iffl@unknown\ifhhgym@solutions false\else true\fi
-  \else false\fi,#1}}
+  \else false\fi\fl@pospart,#1}}
 \def\fl@luastr#1{[[\unexpanded\expandafter{#1}]]}
 \def\fl@labelpart{%
   \ifx\fl@label\fl@nolabel\else ,label=\fl@luastr\fl@label\fi}
@@ -360,7 +375,7 @@
   \global\advance\fl@reqcount\@ne
   \expandafter\xdef\csname fl@st@\the\fl@reqcount\endcsname{#1%
     \ifx\fl@style\@empty\else,\unexpanded\expandafter{\fl@style}\fi}%
-  \xdef\fl@requests{\unexpanded\expandafter{\fl@requests}{id=\the\fl@reqcount,#2},^^J}%
+  \xdef\fl@requests{\unexpanded\expandafter{\fl@requests}{id=\the\fl@reqcount\fl@pospart,#2},^^J}%
   \else\global\fl@suppressedtrue\fi}
 \newif\iffl@suppressed
 
@@ -648,17 +663,20 @@
       \fi
     \fi}}%
   \draw[fl balance wire] (\fl@cx-\fl@hw-0.6,\fl@cy)--(\fl@cx+\fl@hw+0.6,\fl@cy);
+  \fl@place{I}{above}{true}%
   \ifdim\fl@I pt>0pt
     \draw[fl balance wire,fl current] (\fl@cx-\fl@hw-0.4,\fl@cy)--(\fl@cx-\fl@hw-0.1,\fl@cy)
-      node[above,fl balance label]{$I$};
+      node[fl@lage,fl balance label]{$I$};
   \else
     \draw[fl balance wire,fl current] (\fl@cx-\fl@hw-0.1,\fl@cy)--(\fl@cx-\fl@hw-0.4,\fl@cy)
-      node[above,fl balance label]{$I$};
+      node[fl@lage,fl balance label]{$I$};
   \fi
   \pgfmathsetmacro\fl@Fy{-\fl@I*\fl@Bz*\fl@len*\fl@cbs}%
+  \ifdim\fl@Fy pt>0pt \fl@place{F}{pos=1,anchor=south}{true}\else\fl@place{F}{pos=1,anchor=north}{true}\fi
   \draw[fl balance force] (\fl@cx,\fl@cy)--++(0,\fl@Fy)
-    node[pos=1,anchor={\ifdim\fl@Fy pt>0pt south\else north\fi},fl balance label]{$\vec F$};
-  \node[fl balance label,anchor=north east] at (\fl@cx+\fl@hw,\fl@cy+\fl@hh) {$\vec B$};
+    node[fl@lage,fl balance label]{$\vec F$};
+  \fl@place{B}{anchor=north east}{false}%
+  \node[fl balance label,fl@lage] at (\fl@cx+\fl@hw,\fl@cy+\fl@hh) {$\vec B$};
   \endgroup\ignorespaces}
 
 % Farbbild eines Potentials (Datei, Kasten, Stil)
@@ -693,6 +711,7 @@
   \def\fl@style{}%
   \pgfqkeys{/fieldlines}{#1}%
   \let\fl@scenestyle\fl@style
+  \let\fl@scenepos\fl@lpos\let\fl@scenedist\fl@ldist\def\fl@lpos{}\def\fl@ldist{}%
   \gdef\fl@sources{}\gdef\fl@requests{}\global\fl@reqcount=0
   \global\fl@suppressedfalse\fl@showtrue\global\fl@needplanarfalse
   \let\charge\fl@charge
@@ -764,6 +783,8 @@
     geometry='\iffl@planar planar\else spatial\fi',
     margin=\fl@margin, tolerance=\fl@tol,
     drawsources=\iffl@drawsources true\else false\fi,
+    \ifx\fl@scenepos\@empty\else scenepos=\fl@luastr\fl@scenepos,\fi
+    \ifx\fl@scenedist\@empty\else scenedist=\fl@luastr\fl@scenedist,\fi
     version='\fl@version',bw=\ifhhgym@bw true\else false\fi,^^J
     sources={^^J\unexpanded\expandafter{\fl@sources}},^^J
     requests={^^J\unexpanded\expandafter{\fl@requests}}}%
@@ -807,9 +828,12 @@
 % Achsen in 3D
 \def\fl@drawaxes{%
   \expandafter\scope\expandafter[\fl@viewcoords]%
-    \draw[fl axis] (\fl@xa,0,0)--(\fl@xb,0,0) node[pos=1,anchor=north east]{$x$};
-    \draw[fl axis] (0,\fl@ya,0)--(0,\fl@yb,0) node[pos=1,anchor=north west]{$y$};
-    \draw[fl axis] (0,0,\fl@za)--(0,0,\fl@zb) node[pos=1,anchor=south]{$z$};
+    \fl@place{x}{pos=1,anchor=north east}{true}%
+    \draw[fl axis] (\fl@xa,0,0)--(\fl@xb,0,0) node[fl@lage]{$x$};
+    \fl@place{y}{pos=1,anchor=north west}{true}%
+    \draw[fl axis] (0,\fl@ya,0)--(0,\fl@yb,0) node[fl@lage]{$y$};
+    \fl@place{z}{pos=1,anchor=south}{true}%
+    \draw[fl axis] (0,0,\fl@za)--(0,0,\fl@zb) node[fl@lage]{$z$};
   \endscope}
 
 %--------------------------------------------------------------------------

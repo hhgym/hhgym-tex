@@ -33,6 +33,7 @@ local sqrt, abs, pi, floor, ceil, min, max, cos, sin, log =
 local function atan2(y, x) return math.atan(y, x) end
 local huge = math.huge
 local K = require("hhgym-base")
+local Pl = require("hhgym-base-place")
 
 ---------------------------------------------------------------------------
 -- Vektorhilfen
@@ -1014,7 +1015,26 @@ function Out:len(r)
   return num(r * self.s) .. self.unit
 end
 
+-- pos und dist: o.src ist die Quelle oder Darstellung, die gerade zeichnet
+local macros = { ["\\flVelocityLabel"] = "v", ["\\flForceLabel"] = "F", ["\\flCurrentLabel"] = "I", ["\\flResistorLabel"] = "R",
+  ["\\flunknown"] = "?" }
+local function warn(s) K.warner("hhgym-fieldlines")(s) end
+function Out:places()
+  local s = self.src
+  if s and s.places == nil then
+    s.places = Pl.both(s.lpos, s.ldist, self.scenepos, self.scenedist, warn) or false
+    if s.places then self.placed = self.placed or {}; self.placed[#self.placed + 1] = s.places end
+  end
+  return s and s.places
+end
+function Out:source(s) self.src = s; self:places() end
+
 function Out:add(depth, tex, layer)
+  if tex:sub(1, 8) == "\\flnode{" and self:places() then
+    local st, at, text = tex:match("^\\flnode(%b{})(%b{})(%b{})$")
+    if st == "{fl pole label}" and self:places():label(text) then st = "{fl pole label,text=black}" end   -- neben dem Magneten
+    if st then tex = Pl.nodes("\\node[" .. st:sub(2, -2) .. "] at " .. at:sub(2, -2) .. " " .. text .. ";", self:places(), macros) end
+  end
   self.seq = self.seq + 1
   self.items[#self.items + 1] = { d = depth or 0, n = self.seq, t = tex,
                                   back = (layer == "back") }
@@ -2474,7 +2494,7 @@ function H.taskpoints(o, C, P, R)
     o:add(d + 2e-3, "\\flpath{fl task point}{" .. o:coord(p[1], p[2], p[3]) .. " circle[radius=1.4pt]}")
     local lab = labels[i] or ((#labels == 0 and i <= 26) and "$" .. string.char(64 + i) .. "$" or "")
     if lab ~= "" then
-      o:add(d + 3e-3, "\\flnode{fl task label," .. (R.position or "above right") .. "}{" ..
+      o:add(d + 3e-3, "\\flnode{fl task label,above right}{" ..
         o:coord(p[1], p[2], p[3]) .. "}{" .. lab .. "}")
     end
   end
@@ -2917,6 +2937,7 @@ local function emit_sources(o, C, P)
     return D
   end
   for _, e in ipairs(C.all) do
+    o:source(e.src)
     if not e.image then
       local k = e.kind
       local extra = e.style
@@ -3336,9 +3357,21 @@ local function process(o, C, P)
     prepare_request(C, P, R)
     local h = H[R.kind]
     if not h then error("hhgym-fieldlines: unbekannte Darstellung " .. tostring(R.kind)) end
+    if o then o:source(R) end
     results[#results + 1] = h(o, C, P, R)
   end
+  if o then o:source(nil) end
   if P.drawsources ~= false then emit_sources(o, C, P) end
+  if o then
+    o:source(nil)
+    -- ein Befehl kann mehrere Quellen anlegen: gemeldet wird nur, was keine von ihnen beschriftet
+    local open = {}
+    for _, p in ipairs(o.placed or {}) do for _, k in ipairs(p:unused()) do open[k] = true end end
+    for _, p in ipairs(o.placed or {}) do
+      for k, a in pairs(p.own and p.own.map or {}) do if a.used then open[k] = nil end end
+    end
+    for k in pairs(open) do warn("pos/dist: keine Beschriftung " .. k) end
+  end
   return results
 end
 
@@ -3355,6 +3388,7 @@ function M.run(P)
   M.bw = P.bw                              -- print=bw: Farbbilder in Grau
   local C = build(P)
   local o = newout(P)
+  o.scenepos, o.scenedist = P.scenepos, P.scenedist
   P.pngbase = P.pngbase or (P.outfile and P.outfile:gsub("%.tex$", "")) or "fieldlines"
   process(o, C, P)
   o:write(P.outfile, P.hash)

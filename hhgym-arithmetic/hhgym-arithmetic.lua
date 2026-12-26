@@ -100,6 +100,7 @@ end
 
 function T.run(q)
   need(q.cmd)
+  D.movable(q, warn)
   local f = T.cmd[q.cmd]
   local m, rest = D.split(q.opts, D.set(common .. ";" .. (T.known[q.cmd] or "")))
   local o = D.output("arith")

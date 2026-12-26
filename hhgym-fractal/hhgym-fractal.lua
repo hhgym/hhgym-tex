@@ -21,6 +21,7 @@ local warnings = {}
 local function warn(s) warnings[#warnings + 1] = s end
 
 local K = require('hhgym-base')
+local Pl = require('hhgym-base-place')
 local Z = require('hhgym-base-complex')
 local PNG = require('hhgym-base-png')
 local mathenv = setmetatable(K.mathenv('deg'), {__index = math})  -- Winkel in Grad wie ueberall
@@ -2483,6 +2484,12 @@ local function findcommand(name)
   return m[cmd]
 end
 
+-- weitere Namen fuer pos und dist: M und J (mandelbrotjulia), D, x und y (boxcountingplot), Zahlen an Achsen
+local short = setmetatable({}, { __index = function(_, t)
+  return t:match('^\\tfPairLabel{(%a)}') or t:match('^\\tf@num{(.-)}$') or t:find('^%$D\\approx') and 'D'
+    or t:find('varepsilon)%$$') and (t:find('N(', 1, true) and 'y' or 'x') or nil
+end })
+
 function F.run(P)
   out, values, warnings = {}, {}, {}
   bigwarned = false
@@ -2497,11 +2504,14 @@ function F.run(P)
     local ok, err = pcall(f, P)
     if not ok then warn('Fehler: ' .. tostring(err)) end
   end
+  local places = Pl.both(P.pos, P.dist, nil, nil, warn)
+  local code = Pl.nodes(concat(out, '\n'), places, short)
+  for _, k in ipairs(places and places:unused() or {}) do warn('pos/dist: keine Beschriftung ' .. k) end
   local fh = assert(io.open(P.outfile, 'w'))
   fh:write('\\hhgymcachedhash{', P.hash or '', '}\n')
   for _, v in ipairs(values) do fh:write(v, '\n') end
   for _, s in ipairs(warnings) do fh:write('\\tf@warn{', (s:gsub('[\\{}%%#]', '')), '}\n') end
-  fh:write(concat(out, '\n'), '\n')
+  fh:write(code, '\n')
   fh:close()
 end
 

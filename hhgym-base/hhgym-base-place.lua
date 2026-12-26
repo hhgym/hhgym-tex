@@ -45,7 +45,7 @@
 --   Pl.options(pos, dist, scenepos, scenedist, text, def, radius, onpath)
 --                                  fuer Aufrufe aus TeX: Lage der Beschriftung text als Optionen; def "above",
 --                                  radius: Abstand in cm, ab dem dist zaehlt (Rand einer Scheibe)
---   Pl.nodes(code, P)              verschiebt in fertigem TikZ-Code die Knoten, deren Text P nennt. Eine Zahl ist
+--   Pl.nodes(code, P, names)       names: weitere Namen { [Text] = Name }; verschiebt in fertigem TikZ-Code die Knoten, deren Text P nennt. Eine Zahl ist
 --                                  an einem Weg die Stelle, an einem Punkt (node .. at, circle) der Winkel
 local Pl = {}
 local K = require("hhgym-base")
@@ -151,18 +151,19 @@ Pl.plain = plain
 function P:label(...)
   if not self.plain then
     self.plain = {}
-    for k, a in pairs(self.map) do
+    for k0, a in pairs(self.map) do
+      local k = Pl.visible(k0)
       local b = self.map[self.plain[plain(k)]]
       if b then                                    -- P_1 in pos und P1 in dist meinen dasselbe
         for i, v in pairs(a) do if b[i] == nil then b[i] = v end end
         a.used = true
-      else self.plain[plain(k)] = k end
+      else self.plain[plain(k)] = k0 end
     end
   end
   local hit
   for i = 1, select("#", ...) do
     local n = select(i, ...)
-    local k = n and self.plain[plain(n)]
+    local k = n and self.plain[plain(Pl.visible(tostring(n)))]
     if k then self:use(k); hit = k end
   end
   if hit then return self:get(hit) end
@@ -285,7 +286,7 @@ end
 local fonts = {}
 for w in ("tiny scriptsize footnotesize small normalsize large bfseries itshape sffamily rmfamily strut displaystyle "
   .. "textstyle scriptstyle ensuremath mathrm mathbf mathit mathsf text textbf textit textsf textrm mbox hbox "
-  .. "vphantom hphantom boldsymbol"):gmatch("%a+") do fonts[w] = "" end
+  .. "vphantom hphantom boldsymbol vec"):gmatch("%a+") do fonts[w] = "" end
 local function visible(t)
   t = t:gsub("\\[tc]?e?x?t?color%s*%b{}", ""):gsub("\\[,;:! ]", ""):gsub("~", "")
   return (t:gsub("\\(%a+)", fonts))
@@ -329,7 +330,7 @@ function Pl.options(pos, dist, scenepos, scenedist, text, def, radius, onpath)
   local w, d, anchor = Pl.point(a, def, 0)          -- negatives dist: andere Seite
   return string.format("anchor=%s,shift={(%.4g:%.4gcm)}%s", anchor, w, radius + d, a.dist and ",inner sep=0pt" or "")
 end
-function Pl.nodes(code, places)
+function Pl.nodes(code, places, names)
   if not places then return code end
   local out, last, i = {}, 1, 1
   while true do
@@ -356,7 +357,7 @@ function Pl.nodes(code, places)
           local _, q
           if c == "{" then _, q = code:find("^%b{}", p) end
           if q and not (o1 and code:sub(o1, o2):find("hhgym fixed", 1, true)) then
-            local a = places:label(visible(code:sub(p + 1, q - 1)))
+            local a = places:label(visible(code:sub(p + 1, q - 1)), names and names[code:sub(p + 1, q - 1)])
             local before = trim(code:sub(math.max(1, s - 120), s - 1))
             local point = at or before:match("circle%s*%b[]$") or before:match("circle%s*%b()$") or before:match("coordinates%s*%b{}$")
             if a and not (point and a.all and places.pathsonly) and code:sub(p + 1, q - 1):find("%S") then
