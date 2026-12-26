@@ -1,5 +1,17 @@
-% hhgym-curves, Bibliothek / library bezier
+% hhgym-numerics, Bibliothek / library bezier
 \hhgymLibrarySection{bezier}{\de{Bézier- und B-Spline-Kurven}\en{Bézier and B-spline curves}}\label{sec:bezier}
+\de{Eine Bézierkurve geht nur durch ihren ersten und letzten Punkt. Die übrigen Kontrollpunkte ziehen sie an sich heran, ohne auf ihr zu liegen. Die Bibliothek
+lädt \textsf{hhgym-curves}: Dort geben \cs{curvedef} einer Kurve einen Namen und \cs{drawcurve} zeichnet sie. Die Befehle stehen in einer
+\texttt{tikzpicture}-Umgebung. Dieselbe Bibliothek lädt auch \cs{usetikzcurveslibrary}\texttt{\{bezier\}}.}
+\en{A Bézier curve only passes through its first and last point. The other control points pull it towards themselves without lying on it. The library
+loads \textsf{hhgym-curves}: there \cs{curvedef} gives a curve a name and \cs{drawcurve} draws it. The commands are used inside a \texttt{tikzpicture}
+environment. \cs{usetikzcurveslibrary}\texttt{\{bezier\}} loads the same library.}
+
+\de{Braucht man \textsf{hhgym-curves} mit eigenen Paketoptionen, lädt man es vor \textsf{hhgym-numerics} oder nimmt \cs{usetikzcurveslibrary}.}
+\en{If you need \textsf{hhgym-curves} with package options of its own, load it before \textsf{hhgym-numerics} or use \cs{usetikzcurveslibrary}.}
+
+\de{Diese Arten von Kurven kommen hinzu:}
+\en{These kinds of curves are added:}
 \begin{center}\small
 \begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}
 \toprule
@@ -63,6 +75,33 @@ exact quarter circle (red):}
     \curvedef{G}{bspline={(0,0)(1,2.6)(3,1)(4.6,2.4)(4,-0.2)}, closed}
     \bezierPolygon[knots]{G}
     \drawcurve[very thick]{G}
+  \end{scope}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection{bezierInterpolant}
+\begin{NewMacroBox}{bezierInterpolant}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\de{Zeichnet zum Vergleich die Kurve desselben Grades, die durch alle Kontrollpunkte geht. Auch sie ist eine Bézierkurve, nur mit anderen Kontrollpunkten.
+Höchstens 13 Punkte sind möglich.}
+\en{For comparison, draws the curve of the same degree that passes through all control points. It is a Bézier curve as well, only with other control
+points. At most 13 points are possible.}
+\begin{hhgymTable}
+\OptHead
+\TOline{parameter}{uniform}{\de{\texttt{chordal} richtet die Abstände des Parameters nach den Abständen der Punkte}\en{\texttt{chordal} chooses the distances of the parameter according to the distances of the points}}
+\TOline{polygon}{false}{\de{Kontrollpolygon dieser Kurve zeichnen}\en{draw the control polygon of this curve}}
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen der Kurve}\en{Ti\emph{k}Z options of the curve}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \curvedef{B}{bezier={(0,0)(0.6,2)(3.6,2.4)(4.6,0.4)}}
+  \drawcurve[very thick]{B}
+  \bezierPolygon[labels]{B}
+  \bezierInterpolant{B}
+  \begin{scope}[xshift=6.6cm]
+    \drawcurve[very thick]{B}
+    \bezierPolygon{B}
+    \bezierInterpolant[parameter=chordal, polygon]{B}
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
@@ -138,6 +177,9 @@ B-spline curve.}
 \hhgymStyle{line}{bezier step}{semithick}{\de{Strecken der Zwischenstufen}\en{segments of the intermediate steps}}
 \hhgymStyle{dot}{bezier step dot}{minimum size=3.2pt}{\de{Punkte der Zwischenstufen}\en{points of the intermediate steps}}
 \hhgymStyle{dot}{bezier result}{fill=red!75!black, minimum size=5pt}{\de{Kurvenpunkt der Konstruktion}\en{resulting point of the construction}}
+\hhgymStyle{line}{bezier interpolant}{draw=red!75!black, thick}{\de{Kurve durch alle Kontrollpunkte}\en{curve through all control points}}
+\hhgymStyle{line}{bezier interpolant polygon}{draw=red!75!black, densely dashed}{\de{deren Kontrollpolygon}\en{its control polygon}}
+\hhgymStyle{dot}{bezier interpolant control}{fill=white, draw=red!75!black, minimum size=4.4pt}{\de{deren Kontrollpunkte}\en{its control points}}
 \hhgymStyle{line}{bezier part}{thick}{\de{Teilkurven nach dem Zerlegen}\en{parts after subdivision}}
 \hhgymStyle{line}{bezier basis}{thick}{\de{Bernstein- und B-Spline-Basis}\en{Bernstein and B-spline basis}}
 \hhgymStyle{line}{bezier axes}{draw=black, -\{Stealth[length=5pt]\}}{\de{Achsen des Basisbilds}\en{axes of the basis plot}}

@@ -18,7 +18,7 @@
 %% Die Lua-Module (hhgym-base.lua, -vec, -complex, -png, -astro, -view) liegen im
 %% selben Ordner und werden in den Rechenkernen mit require geladen.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-base}[2026/12/24 v0.3 Gemeinsame Basis der Sammlung hhgym-tex]
+\ProvidesPackage{hhgym-base}[2026/12/25 v0.4 Gemeinsame Basis der Sammlung hhgym-tex]
 % \hhgym@setversion\lx@version{hhgym-lux}: Versionsnummer aus \ProvidesPackage
 \def\hhgym@setversion#1#2{%
   \edef#1{\expandafter\expandafter\expandafter\hhgym@versionof
@@ -236,6 +236,20 @@
     \hhgym@luacall{#1}{\hhgym@tmp}%
   \endgroup}
 
+% \hhgym@gapbox{<Breite>}{<Loesungsbefehl>}{<Inhalt>}: leeres Kaestchen, mit Loesungen der
+% Inhalt in derselben Groesse
+\newsavebox\hhgym@gap
+\def\hhgym@gapbox#1#2#3{%
+  \begingroup
+    \sbox\hhgym@gap{#3}%
+    \@ifundefined{color}{}{\color{black}}% vor den Laengen: \color benutzt selbst \dimen@
+    \dimen@=1.5\wd\hhgym@gap
+    \ifdim\dimen@<#1\relax\dimen@=#1\relax\fi
+    \dimen@ii=\ht\hhgym@gap \ifdim\dimen@ii<1.7ex\dimen@ii=1.7ex\fi
+    \fboxsep=1.5pt\fboxrule=0.4pt
+    \framebox{\vphantom{\usebox\hhgym@gap}\rule{0pt}{\dimen@ii}\hbox to\dimen@{\hss
+      \ifhhgym@solutions#2{#3}\fi\hss}}%
+  \endgroup}
 % Farbbild auf das Rechteck (x1,y1)-(x2,y2) legen, auch gedreht und verzerrt (braucht graphicx)
 \def\hhgym@image#1#2#3#4#5{%
   \begin{pgfscope}%

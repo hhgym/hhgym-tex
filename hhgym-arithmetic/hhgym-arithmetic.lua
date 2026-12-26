@@ -49,45 +49,11 @@ end
 function T.math(s) return "$" .. s .. "$" end
 -- Name eines Punktes: einzelne Buchstaben als Formel
 function T.nametext(s) return s:match("^%a'*$") and "$" .. s .. "$" or s end
--- geschaetzte Breite in cm bei 10 pt
-function T.width(s)
-  local w = 0
-  s = s:gsub("\\frac{(%w+)}{(%w+)}", function(a, b) w = w + 0.13 * max(#a, #b) + 0.05 return "" end)
-  s = s:gsub("\\,", "'"):gsub("\\%a+", ""):gsub("[{}$\\%-]", function(c) return c == "-" and "+" or "" end)
-  for c in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-    w = w + (c:find("[%.,'%s:;iIl|]") and 0.09 or c == "=" and 0.45 or c:find("[%+<>A-Zmw]") and 0.27 or 0.18)
-  end
-  return w
-end
--- Auswahl von Luecken: Zahl der Luecken mit Startzahl, sonst nil
-function T.pickgaps(v, seed, n)
-  if v == true or v == "all" then
-    local S = {}
-    for i = 1, n do S[i] = true end
-    return S
-  end
-  local k = tonumber(v)
-  if not k then return nil end
-  local r = require("hhgym-base-num").rng(floor(R.num(seed, 1)))
-  local L, S = {}, {}
-  for i = 1, n do L[i] = i end
-  for i = 1, min(k, n) do
-    local j = i + floor(r.uniform() * (n - i + 1))
-    L[i], L[j] = L[j], L[i]
-    S[L[i]] = true
-  end
-  return S
-end
--- wie pickgaps, dazu eine Liste von Nummern: gaps={2,5}
-function T.gapset(v, seed, n)
-  if type(v) ~= "string" or not v:find("[,;]") then return T.pickgaps(v, seed, n) end
-  local S = {}
-  for x in K.stripbraces(v):gmatch("[^,;]+") do
-    local i = math.tointeger(tonumber(trim(x)))
-    if i and i >= 1 and i <= n then S[i] = true else warn("gaps: '" .. trim(x) .. "' liegt nicht zwischen 1 und " .. n) end
-  end
-  return S
-end
+-- geschaetzte Breite in cm und Auswahl der Luecken: gemeinsam in hhgym-base-table.lua
+local B = require("hhgym-base-table")
+T.width = B.width
+function T.pickgaps(v, seed, n) return B.pick(v, R.num(seed, 1), n) end
+function T.gapset(v, seed, n) return B.gaps(v, R.num(seed, 1), n, warn) end
 -- runde Teilung: Schritt 1, 2, 5 mal Zehnerpotenz fuer etwa n Teile
 function T.pow10(k) return k >= 0 and Q.new(math.tointeger(10 ^ k)) or Q.new(1, math.tointeger(10 ^ -k)) end
 function T.nice(top, n)

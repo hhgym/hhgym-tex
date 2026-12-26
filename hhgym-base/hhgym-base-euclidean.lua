@@ -6,9 +6,16 @@
 --                          jede Zeile heisst ggT = s*a_i + t*b_i mit den Zahlen aus Schritt i
 --   E.bezout(48, 18)       ggT, s, t mit ggT = s*48 + t*18
 --   E.squares(48, 18)      Quadrate, die das Rechteck auslegen: { {x=,y=,size=,step=}, ... }
+--   E.table(48, 18)        erweiterter Algorithmus vorwaerts: { {r=, q=, s=, t=}, ... } mit r = s*a + t*b
+--   E.subtractions(48, 18) Paare beim wiederholten Abziehen: { {48,18}, {30,18}, ..., {6,0} }
+--   E.count(48, 18)        ggT, Zahl der Divisionen, Zahl der Subtraktionen
+--   E.fraction(n, d)       Kettenbruch von n/d: { 2, 1, 2 }
+--   E.root(n, k)           Kettenbruch von sqrt(n): k Glieder, Laenge der Periode
+--   E.real(x, k)           hoechstens k Glieder zu einer Gleitkommazahl
+--   E.convergents(c)       Naeherungsbrueche { {p=, q=}, ... } zu den Gliedern c
 --   E.draw(o, st, opt)     Kette der Divisionen;  E.drawsquares(o, a, b, opt)   Rechteck mit Quadraten
 --     o ist eine Ausgabe von hhgym-base-draw. opt: style (Vorsilbe der Stile), tex(n), width(s), box(s),
---     hide(i, "q"|"r"), sol, arrows, extended, blank, times, equals ...
+--     hide(i, "q"|"r"), sol, solution (Stil), arrows, extended, blank, times, equals ...
 local E = {}
 local max, min, floor, abs = math.max, math.min, math.floor, math.abs
 
@@ -36,6 +43,71 @@ function E.bezout(a, b)
   if #L == 0 then return g, 1, 0 end
   local B = E.back(L)
   return g, B[#B].s, B[#B].t
+end
+function E.table(a, b)
+  local L = { { r = a, s = 1, t = 0 }, { r = b, s = 0, t = 1 } }
+  while L[#L].r ~= 0 do
+    local u, v = L[#L - 1], L[#L]
+    v.q = u.r // v.r
+    L[#L + 1] = { r = u.r % v.r, s = u.s - v.q * v.s, t = u.t - v.q * v.t }
+  end
+  return L, L[#L - 1]
+end
+function E.subtractions(a, b)
+  local L = { { a, b } }
+  while a > 0 and b > 0 and #L < 1000 do
+    if a >= b then a = a - b else b = b - a end
+    L[#L + 1] = { a, b }
+  end
+  return L
+end
+function E.count(a, b)
+  local L, g = E.steps(max(a, b), min(a, b))
+  local n = 0
+  for _, e in ipairs(L) do n = n + e.q end
+  return g, #L, n
+end
+function E.fraction(n, d)
+  local c = {}
+  while d ~= 0 do c[#c + 1] = n // d; n, d = d, n % d end
+  return c
+end
+function E.root(n, k)
+  local a0 = floor(math.sqrt(n))
+  while a0 * a0 > n do a0 = a0 - 1 end
+  while (a0 + 1) * (a0 + 1) <= n do a0 = a0 + 1 end
+  local c = { a0 }
+  if a0 * a0 == n then return c, 0 end
+  local m, d, a, period = 0, 1, a0, 0
+  repeat
+    m = d * a - m
+    d = (n - m * m) // d
+    a = (a0 + m) // d
+    period = period + 1
+    if #c < k then c[#c + 1] = a end
+  until a == 2 * a0
+  for i = #c + 1, k do c[i] = c[i - period] end
+  return c, period
+end
+function E.real(x, k)
+  local c, e = {}, 1e-15 * max(1, abs(x))                 -- e: Unsicherheit der Zahl
+  for i = 1, k do
+    local a = floor(x + e)
+    c[i] = math.tointeger(a)
+    local r = x - a
+    if r <= 2 * e then break end
+    x, e = 1 / r, e / (r * r)
+    if e > 0.01 then break end
+  end
+  return c
+end
+function E.convergents(c)
+  local L, p0, q0, p1, q1 = {}, 0, 1, 1, 0
+  for i, a in ipairs(c) do
+    p0, q0, p1, q1 = p1, q1, a * p1 + p0, a * q1 + q0
+    L[i] = { p = p1, q = q1 }
+  end
+  return L
 end
 function E.squares(a, b)
   local S, x, y, w, h, k = {}, 0, 0, a, b, 0
@@ -65,7 +137,7 @@ function E.draw(o, L, opt)
   x.r = x.b + 0.6 + W.r
   local function put(k, i, s, extra, hide)
     if hide and not sol then return end
-    o:node(st .. " number, anchor=base east" .. (extra or "") .. (hide and ", arith solution" or ""), { x[k], -(i - 1) * h }, "$" .. s .. "$")
+    o:node(st .. " number, anchor=base east" .. (extra or "") .. (hide and ", " .. (opt.solution or "arith solution") or ""), { x[k], -(i - 1) * h }, "$" .. s .. "$")
   end
   for i, e in ipairs(L) do
     o:stage(i)
@@ -129,7 +201,7 @@ function E.drawsquares(o, a, b, opt)
       local t = tex(q.size)
       if opt.labels and d > opt.width(t) + 0.12 and d > 0.36 then
         if opt.gap then t = opt.box("$" .. t .. "$") else t = "$" .. t .. "$" end
-        if not opt.gap or d > 1 then o:node(st .. " label" .. (opt.blank and ", arith solution" or ""), { x + d / 2, y - d / 2 }, t) end
+        if not opt.gap or d > 1 then o:node(st .. " label" .. (opt.blank and ", " .. (opt.solution or "arith solution") or ""), { x + d / 2, y - d / 2 }, t) end
       end
     end
   end

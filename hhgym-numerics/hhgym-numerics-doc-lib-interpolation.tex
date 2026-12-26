@@ -1,0 +1,450 @@
+% hhgym-numerics, Bibliothek / library interpolation
+\hhgymLibrarySection{interpolation}{\de{Kurven durch Punkte}\en{Curves through points}}\label{sec:interpolation}
+\de{Zu einigen Punkten wird eine Funktion gesucht, deren Graph durch alle geht: ein Polynom, ein Spline aus kubischen Stücken, ein Streckenzug oder eine Summe
+aus Sinus und Kosinus. Koordinaten wie \texttt{0.5} und \texttt{2/3} rechnet das Paket als genaue Brüche.}
+\en{Given some points, we look for a function whose graph passes through all of them: a polynomial, a spline made of cubic pieces, line segments, or a sum
+of sines and cosines. Coordinates such as \texttt{0.5} and \texttt{2/3} are treated as exact fractions.}
+\newcommand\numDocPoints{\de{Interpolation}\en{interpolation}}
+\newcommand\numDocNumbers{%
+\TOline{digits}{4}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\TOline{fractions}{false}{\de{genaue Werte als Brüche schreiben}\en{write exact values as fractions}}}
+\newcommand\numDocWindow{%
+\TOline{domain}{\numDocAuto}{\de{$x$-Bereich, zum Beispiel \texttt{-1:5}}\en{range of $x$, e.\,g. \texttt{-1:5}}}
+\TOline{range}{\numDocAuto}{\de{$y$-Bereich}\en{range of $y$}}
+\TOline{ticks, y ticks}{\numDocAuto}{\de{Abstand der Striche auf den Achsen oder \texttt{none}}\en{distance of the ticks on the axes, or \texttt{none}}}
+\TOline{grid}{false}{\de{Gitternetz}\en{grid}}}
+
+\subsection{\de{Punkte und Verfahren angeben}\en{Specifying points and method}}\label{sec:interpolationspec}
+\de{Zuerst steht das Verfahren, dann folgen die Punkte. Statt einzelner Punkte kann man eine Funktion angeben, aus der das Paket die Punkte berechnet. \cs{numMethod}
+speichert auch diese Angaben.}
+\en{The method comes first, then the points. Instead of single points you may give a function from which the package computes them. \cs{numMethod} stores these
+specifications, too.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{points}{\{(0,1)(1,3)\}}{\de{die Punkte}\en{the points}}
+\TAline{x, y}{\{0,1\}, \{1,3\}}{\de{dieselben Punkte als zwei Listen; ohne \texttt{x} beginnen die Stellen bei \texttt{from} mit Abstand 1}\en{the same points as two lists; without \texttt{x} the places start at \texttt{from} with distance 1}}
+\TAline{f}{sin(x)}{\de{Funktion, die die Werte liefert und als Vergleich dient}\en{function that provides the values and serves for comparison}}
+\TAline{from, to}{0, 6}{\de{Bereich für die Stellen, sonst 0 und 1}\en{range of the places, otherwise 0 and 1}}
+\TAline{n}{5}{\de{Zahl der Punkte, sonst 5}\en{number of points, otherwise 5}}
+\TAline{nodes}{chebyshev}{\de{Tschebyscheff-Stellen statt gleicher Abstände (\texttt{equidistant})}\en{Chebyshev nodes instead of equal distances (\texttt{equidistant})}}
+\TAline{at}{2.5}{\de{Stelle, an der ein Wert gesucht ist}\en{place where a value is wanted}}
+\TAline{ends}{clamped}{\de{Rand beim Spline: \texttt{natural} (Krümmung 0, gilt ohne Angabe), \texttt{clamped} (feste Steigung), \texttt{not-a-knot} (die ersten und die letzten zwei Stücke sind je ein Polynom) oder \texttt{periodic}}\en{ends of the spline: \texttt{natural} (curvature 0, the default), \texttt{clamped} (fixed slope), \texttt{not-a-knot} (the first two and the last two pieces are one polynomial each) or \texttt{periodic}}}
+\TAline{slopes}{\{1,0\}}{\de{Steigungen am linken und rechten Rand; bei \texttt{hermite} in jedem Punkt; aus \texttt{f} bestimmt sie das Paket}\en{slopes at the left and right end; for \texttt{hermite} at every point; with \texttt{f} the package finds them}}
+\TAline{period}{2pi}{\de{Periode bei \texttt{trigonometric}, wenn nur \texttt{y} oder \texttt{f} angegeben ist, sonst $2\pi$}\en{period for \texttt{trigonometric} if only \texttt{y} or \texttt{f} is given, otherwise $2\pi$}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\ArgHead
+\TAline{polynomial}{\de{ein Term}\en{one term}}{\de{das Polynom durch alle Punkte; gilt, wenn nichts angegeben ist}\en{the polynomial through all points; used if nothing is given}}
+\TAline{lagrange, newton}{\de{ein Term}\en{one term}}{\de{dasselbe Polynom, in der Lagrange- oder Newton-Form geschrieben}\en{the same polynomial, written in Lagrange or Newton form}}
+\TAline{linear}{\de{Stücke}\en{pieces}}{\de{Streckenzug}\en{line segments}}
+\TAline{spline}{\de{Stücke}\en{pieces}}{\de{kubischer Spline, überall zweimal stetig differenzierbar}\en{cubic spline, twice continuously differentiable everywhere}}
+\TAline{hermite}{\de{Stücke}\en{pieces}}{\de{kubische Stücke mit gegebenen Steigungen}\en{cubic pieces with given slopes}}
+\TAline{akima}{\de{Stücke}\en{pieces}}{\de{Spline nach Akima, schwingt wenig über}\en{Akima's spline, overshoots little}}
+\TAline{monotone}{\de{Stücke}\en{pieces}}{\de{Spline ganz ohne Überschwingen zwischen zwei Punkten}\en{spline that never overshoots between two points}}
+\TAline{trigonometric}{\de{ein Term}\en{one term}}{\de{Summe aus Sinus und Kosinus für gleich verteilte Stellen einer Periode}\en{sum of sines and cosines for equally spaced places in one period}}
+\end{hhgymTable}
+
+\subsection{\de{Bilder}\en{Pictures}}
+\hhgymMacroSection[subsubsection]{numInterpolation}
+\begin{NewMacroBox}{numInterpolation}{\oarg{\de{Optionen}\en{options}}\marg{\numDocPoints}}
+\de{Zeichnet die Punkte und die Kurve hindurch, auf Wunsch mehrere Verfahren zugleich.}
+\en{Draws the points and the curve through them, several methods at once if you like.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{8}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{5}{\de{Höhe in cm}\en{height in cm}}
+\numDocWindow
+\TOline{points}{true}{\de{Punkte zeichnen}\en{draw the points}}
+\TOline{labels}{none}{\de{Punkte beschriften: \texttt{names} mit $P_0,P_1,\dots$ oder \texttt{values} mit Koordinaten}\en{label the points: \texttt{names} with $P_0,P_1,\dots$ or \texttt{values} with coordinates}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand einzelner Namen, zum Beispiel \texttt{pos=\{P1=below\}}}\en{position and distance of single names, e.\,g. \texttt{pos=\{P1=below\}}}}
+\TOline{drops}{false}{\de{Lote auf die $x$-Achse}\en{perpendiculars to the $x$-axis}}
+\TOline{function}{true}{\de{die Funktion \texttt{f} gestrichelt dazu}\en{add the function \texttt{f}, dashed}}
+\TOline{with}{---}{\de{weitere Verfahren für dieselben Punkte, zum Beispiel \texttt{\{linear,spline\}}}\en{further methods for the same points, e.\,g. \texttt{\{linear,spline\}}}}
+\TOline{legend}{\numDocAuto}{\de{Legende rechts}\en{legend on the right}}
+\TOline{names}{\numDocAuto}{\de{eigene Texte der Legende}\en{your own texts of the legend}}
+\TOline{statement}{false}{\de{Term darunter, mit \texttt{at} der Wert}\en{the term below, with \texttt{at} the value}}
+\TOline{form}{\numDocAuto}{\de{Schreibweise des Terms, siehe \cs{numInterpolationTerm}}\en{form of the term, see \cs{numInterpolationTerm}}}
+\numDocNumbers
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-P0}, \texttt{num-P1}, \dots\ sind die Punkte.}
+\en{Coordinates: \texttt{num-P0}, \texttt{num-P1}, \dots\ are the points.}
+\begin{tkzexample}[wide]
+\numMethod{A}{points={(0,1)(1,3)(3,2)(4,4)}}
+\numInterpolation[labels, fractions, statement]{A}\par
+\numInterpolation[width=6, labels=values, with={linear,spline}, drops]{A}
+\end{tkzexample}
+\de{Wert zwischen zwei Punkten:}
+\en{A value between two points:}
+\begin{tkzexample}[wide]
+\numInterpolation[width=6, height=3.5, statement]
+  {linear, points={(0,1)(1,3)(3,2)(4,4)}, at=2.5}
+\end{tkzexample}
+\de{Bei einem Sprung schwingt der kubische Spline über, die beiden anderen nicht:}
+\en{At a jump the cubic spline overshoots, the other two do not:}
+\begin{tkzexample}[wide]
+\numInterpolation[width=7, height=4, with={akima,monotone}]
+  {spline, points={(0,0)(1,0)(2,0)(3,1)(4,1)(5,1)}}
+\end{tkzexample}
+\de{Ränder des Splines, Steigungen in jedem Punkt und eine periodische Kurve:}
+\en{Ends of the spline, slopes at every point, and a periodic curve:}
+\begin{tkzexample}[wide]
+\numInterpolation[width=7, height=4, names={natural,clamped,not-a-knot},
+  with={{ends=clamped,slopes={3,3}},ends=not-a-knot}]
+  {spline, points={(0,0)(1,2)(2,1)(3,1)(4,3)}}\par
+\numInterpolation[width=4.5, height=3]
+  {hermite, points={(0,0)(1,1)(3,0)}, slopes={0,1,0}}\quad
+\numInterpolation[width=4.5, height=3]{trigonometric, y={1,3,2,0,-1}}
+\end{tkzexample}
+
+\subsubsection{\de{Runge-Phänomen}\en{Runge's phenomenon}}
+\de{Mehr Punkte helfen einem Polynom nicht immer: Bei gleichen Abständen schwingt es am Rand immer stärker. Tschebyscheff-Stellen liegen am Rand dichter und
+verhindern das.}
+\en{More points do not always help a polynomial: with equal distances it oscillates more and more near the ends. Chebyshev nodes are denser there and
+prevent this.}
+\begin{tkzexample}[wide]
+\numMethod{R}{f=1/(1+x^2), from=-5, to=5, n=11}
+\numInterpolation[width=7, height=4, range=-0.6:2]{R}\par
+\numInterpolation[width=7, height=4, range=-0.6:2]{R, nodes=chebyshev}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numChebyshev}
+\begin{NewMacroBox}{numChebyshev}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeigt, woher die Tschebyscheff-Stellen kommen: Punkte in gleichen Abständen auf einem Halbkreis, senkrecht auf den Durchmesser projiziert. Die Angabe kennt
+\texttt{from}, \texttt{to} und \texttt{n}, sonst gelten $-1$, 1 und 5.}
+\en{Shows where the Chebyshev nodes come from: points at equal distances on a semicircle, projected perpendicularly onto the diameter. The specification knows
+\texttt{from}, \texttt{to} and \texttt{n}, otherwise $-1$, 1 and 5.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{8}{\de{Breite in cm}\en{width in cm}}
+\TOline{labels}{true}{\de{Stellen beschriften, wo Platz ist}\en{label the nodes where there is room}}
+\TOline{digits}{2}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\TOline{equidistant}{false}{\de{darunter gleich viele Stellen in gleichen Abständen}\en{below, the same number of places at equal distances}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numChebyshev[width=7, equidistant]{n=7}\quad
+\numChebyshev[width=4]{from=0, to=10, n=4}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numInterpolationErrorPlot}
+\begin{NewMacroBox}{numInterpolationErrorPlot}{\oarg{\de{Optionen}\en{options}}\marg{\numDocPoints}}
+\de{Zeichnet die Abweichung $p(x)-f(x)$. An den Stützstellen ist sie null. Die Angabe braucht \texttt{f}.}
+\en{Draws the deviation $p(x)-f(x)$. It is zero at the nodes. The specification needs \texttt{f}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{8}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{3.5}{\de{Höhe in cm}\en{height in cm}}
+\numDocWindow
+\TOline{with}{---}{\de{weitere Verfahren oder Angaben, zum Beispiel \texttt{\{nodes=chebyshev\}}}\en{further methods or specifications, e.\,g. \texttt{\{nodes=chebyshev\}}}}
+\TOline{legend}{\numDocAuto}{\de{Legende rechts}\en{legend on the right}}
+\TOline{names}{\numDocAuto}{\de{eigene Texte der Legende}\en{your own texts of the legend}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numInterpolationErrorPlot[width=7]{f=sin(x), from=0, to=6, n=6}\par
+\numInterpolationErrorPlot[width=7, with={nodes=chebyshev}]
+  {f=1/(1+x^2), from=-5, to=5, n=11}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numInterpolationBasis}
+\begin{NewMacroBox}{numInterpolationBasis}{\oarg{\de{Optionen}\en{options}}\marg{\numDocPoints}}
+\de{Zeichnet die Grundfunktionen. Jede hat an einer Stützstelle den Wert 1 und an allen anderen 0. Multipliziert man sie mit den $y$-Werten und addiert, entsteht
+die gesuchte Kurve. Das geht mit den Polynomen (Lagrange-Polynome $L_i$), mit \texttt{linear} (Hutfunktionen), \texttt{spline} und \texttt{trigonometric}.}
+\en{Draws the basis functions. Each has the value 1 at one node and 0 at all others. Multiplying them by the $y$-values and adding gives the wanted curve. This works for
+polynomials (Lagrange polynomials $L_i$), for \texttt{linear} (hat functions), \texttt{spline} and \texttt{trigonometric}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{weighted}{false}{\de{mit den $y$-Werten multiplizieren und die Summe zeichnen}\en{multiply by the $y$-values and draw the sum}}
+\TOline{labels}{true}{\de{Legende rechts}\en{legend on the right}}
+\TOline{width}{8}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{4}{\de{Höhe in cm}\en{height in cm}}
+\numDocWindow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{A}{points={(0,1)(1,3)(3,2)(4,4)}}
+\numInterpolationBasis[width=4.5, height=3]{A}\quad
+\numInterpolationBasis[width=3.8, height=3]{A, linear}\par
+\numInterpolationBasis[width=7, weighted]{A}
+\end{tkzexample}
+
+\subsection{\de{Rechnen}\en{Calculating}}
+\hhgymMacroSection[subsubsection]{numInterpolationTerm}
+\begin{NewMacroBox}{numInterpolationTerm}{\oarg{\de{Optionen}\en{options}}\marg{\numDocPoints}}
+\de{Schreibt den Term der Kurve.}
+\en{Writes the term of the curve.}
+\begin{hhgymTable}
+\OptHead
+\TOline{form}{\numDocAuto}{\de{Polynom: \texttt{expanded} (ausmultipliziert), \texttt{lagrange} oder \texttt{newton}; Stücke: \texttt{local} (nach Potenzen von $x-x_i$) oder \texttt{expanded}}\en{polynomial: \texttt{expanded}, \texttt{lagrange} or \texttt{newton}; pieces: \texttt{local} (in powers of $x-x_i$) or \texttt{expanded}}}
+\numDocNumbers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{A}{points={(0,1)(1,3)(3,2)}}
+\numInterpolationTerm{A}\par
+\numInterpolationTerm[fractions]{A}\par
+\numInterpolationTerm[fractions]{A, newton}\par
+\numInterpolationTerm[fractions]{A, lagrange}\par
+\numInterpolationTerm{A, spline}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numInterpolationSteps}
+\begin{NewMacroBox}{numInterpolationSteps}{\oarg{\de{Optionen}\en{options}}\marg{\numDocPoints}}
+\de{Schreibt den Rechenweg aus. Er richtet sich nach dem Verfahren: Grundpolynome bei \texttt{lagrange}, dividierte Differenzen bei \texttt{newton},
+beim Spline das Gleichungssystem für die zweiten Ableitungen $M_i$ und danach die Stücke. Mit \texttt{at} folgt der Wert.}
+\en{Writes out the calculation. It depends on the method: basis polynomials for \texttt{lagrange}, divided differences for \texttt{newton}, for the spline the system
+of equations for the second derivatives $M_i$ and then the pieces. With \texttt{at} the value follows.}
+\begin{hhgymTable}
+\OptHead
+\numDocNumbers
+\numDocGaps
+\TOline{step}{---}{\de{nur die ersten Zeilen zeigen}\en{show only the first lines}}
+\TOline{highlight}{false}{\de{mit \texttt{step}: die letzte davon hervorheben}\en{with \texttt{step}: highlight the last of them}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numInterpolationSteps[fractions]
+  {lagrange, points={(-1,1)(1,3)(2,-2)}, at=0.5}\par
+\numInterpolationSteps[fractions, gaps=2]
+  {newton, points={(-1,1)(1,3)(2,-2)}}
+\end{tkzexample}
+\de{Beim Spline ist $h_i$ die Breite des Stücks $i$ und $m_i$ die Steigung der Strecke zwischen seinen Endpunkten:}
+\en{For the spline, $h_i$ is the width of piece $i$ and $m_i$ is the slope of the segment between its end points:}
+\begin{tkzexample}[wide]
+\numInterpolationSteps[fractions]{spline, points={(0,1)(1,3)(3,2)(4,4)}}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\numInterpolationSteps{linear, points={(-1,1)(1,3)(2,-2)}}\par
+\numInterpolationSteps{trigonometric, y={1,3,2,0}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numDividedDifferences}
+\begin{NewMacroBox}{numDividedDifferences}{\oarg{\de{Optionen}\en{options}}\marg{\numDocPoints}}
+\de{Schema der dividierten Differenzen. Jeder Eintrag ist die Differenz des linken Nachbarn und des Werts darüber, geteilt durch den Abstand der äußeren Stellen.
+Gefärbt sind die Koeffizienten der Newton-Form.}
+\en{Scheme of divided differences. Every entry is the difference of its left neighbour and the value above that, divided by the distance of the outer nodes.
+The coefficients of the Newton form are coloured.}
+\begin{hhgymTable}
+\OptHead
+\numDocNumbers
+\numDocGaps
+\TOline{statement}{false}{\de{Newton-Form darunter}\en{the Newton form below}}
+\TOline{row height}{\numDocAuto}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{A}{points={(0,1)(1,3)(3,2)(4,4)}}
+\numDividedDifferences[fractions, statement]{A}\par
+\numDividedDifferences[blank]{A}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numNeville}
+\begin{NewMacroBox}{numNeville}{\oarg{\de{Optionen}\en{options}}\marg{\numDocPoints}}
+\de{Neville-Schema: berechnet nur den Wert an der Stelle \texttt{at}, ohne das Polynom aufzustellen. Jede Spalte verbindet je zwei Werte der vorigen. Das Ergebnis steht unten rechts.}
+\en{Neville's scheme: computes only the value at the place \texttt{at}, without finding the polynomial. Every column combines two values of the previous one. The result is at the bottom right.}
+\begin{hhgymTable}
+\OptHead
+\numDocNumbers
+\numDocGaps
+\TOline{statement}{false}{\de{Ergebnis darunter}\en{result below}}
+\TOline{row height}{\numDocAuto}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numNeville[statement]{points={(0,1)(1,3)(3,2)(4,4)}, at=2}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numSplineTable}
+\begin{NewMacroBox}{numSplineTable}{\oarg{\de{Optionen}\en{options}}\marg{\numDocPoints}}
+\de{Koeffizienten aller Stücke $s_i(x)=a_i+b_i(x-x_i)+c_i(x-x_i)^2+d_i(x-x_i)^3$, für alle Verfahren aus Stücken.}
+\en{Coefficients of all pieces $s_i(x)=a_i+b_i(x-x_i)+c_i(x-x_i)^2+d_i(x-x_i)^3$, for all methods made of pieces.}
+\begin{hhgymTable}
+\OptHead
+\numDocNumbers
+\numDocGaps
+\TOline{row height}{\numDocAuto}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numSplineTable{spline, points={(0,1)(1,3)(3,2)(4,4)}}
+\end{tkzexample}
+
+\subsection{\de{Verfahren vergleichen}\en{Comparing methods}}
+\hhgymMacroSection[subsubsection]{numInterpolationCompare}
+\begin{NewMacroBox}{numInterpolationCompare}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\numDocPoints}\marg{\de{Zahlen der Punkte}\en{numbers of points}}}
+\de{Größter Abstand von der Funktion \texttt{f} für verschiedene Zahlen von Punkten.}
+\en{Largest distance from the function \texttt{f} for different numbers of points.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{1}{\de{Nachkommastellen vor der Zehnerpotenz}\en{decimals before the power of ten}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen der Spalten}\en{your own names of the columns}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numInterpolationCompare{polynomial, nodes=chebyshev, spline, linear}
+  {f=1/(1+x^2), from=-5, to=5}{5,9,13,17}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numInterpolationComparePlot}
+\begin{NewMacroBox}{numInterpolationComparePlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\numDocPoints}\marg{\de{Zahlen der Punkte}\en{numbers of points}}}
+\de{Zeichnet dieselben Fehler, senkrecht mit Zehnerpotenzen.}
+\en{Draws the same errors, vertically in powers of ten.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{7}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{5}{\de{Höhe in cm}\en{height in cm}}
+\TOline{smallest}{12}{\de{Fehler unter $10^{-12}$ nicht mehr zeichnen}\en{do not draw errors below $10^{-12}$}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen}\en{your own names}}
+\TOline{labels}{true}{\de{Namen neben dem Diagramm}\en{names next to the diagram}}
+\TOline{grid}{true}{\de{Gitternetz}\en{grid}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numInterpolationComparePlot{polynomial, nodes=chebyshev, spline}
+  {f=1/(1+x^2), from=-5, to=5}{5,9,13,17,21,25}
+\end{tkzexample}
+
+\subsection{\de{Punkte in der Ebene}\en{Points in the plane}}
+\hhgymMacroSection[subsubsection]{numSplineCurve}
+\begin{NewMacroBox}{numSplineCurve}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Verbindet Punkte, die keine Funktion bilden müssen, in der angegebenen Reihenfolge. $x$ und $y$ hängen beide von einem Parameter ab, und für jede Koordinate wird
+interpoliert.}
+\en{Connects points that need not belong to a function, in the given order. $x$ and $y$ both depend on a parameter, and each coordinate is interpolated.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{points}{\{(0,0)(2,1)\}}{\de{die Punkte}\en{the points}}
+\TAline{closed}{}{\de{Kurve schließen}\en{close the curve}}
+\TAline{parameter}{uniform}{\de{Abstände des Parameters: \texttt{chordal} (Länge der Sehnen, gilt ohne Angabe), \texttt{centripetal} (Wurzel daraus) oder \texttt{uniform} (alle gleich)}\en{distances of the parameter: \texttt{chordal} (length of the chords, the default), \texttt{centripetal} (its square root) or \texttt{uniform} (all equal)}}
+\TAline{spline}{akima}{\de{Verfahren: \texttt{spline}, \texttt{akima}, \texttt{monotone}, \texttt{linear} oder \texttt{polynomial}}\en{method: \texttt{spline}, \texttt{akima}, \texttt{monotone}, \texttt{linear} or \texttt{polynomial}}}
+\TAline{ends}{not-a-knot}{\de{Rand beim Spline: \texttt{natural} oder \texttt{not-a-knot}}\en{ends of the spline: \texttt{natural} or \texttt{not-a-knot}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{6}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{\numDocAuto}{\de{Höhe in cm; ohne Angabe haben beide Achsen dieselbe Einheit}\en{height in cm; by default both axes have the same unit}}
+\TOline{axes}{false}{\de{Koordinatenachsen}\en{coordinate axes}}
+\numDocWindow
+\TOline{points}{true}{\de{Punkte zeichnen}\en{draw the points}}
+\TOline{labels}{false}{\de{Punkte mit $P_0,P_1,\dots$ beschriften}\en{label the points with $P_0,P_1,\dots$}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand einzelner Namen}\en{position and distance of single names}}
+\TOline{with}{---}{\de{weitere Verfahren oder Angaben dazu}\en{add further methods or specifications}}
+\TOline{legend}{\numDocAuto}{\de{Legende rechts}\en{legend on the right}}
+\TOline{names}{\numDocAuto}{\de{eigene Texte der Legende}\en{your own texts of the legend}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numSplineCurve[width=4, labels]
+  {points={(0,0)(2,2)(4,1)(3,-1)(1,-2)}, closed}\qquad
+\numSplineCurve[width=4.5, axes, with={linear}]
+  {points={(0,0)(1,2)(3,2)(3,0)(5,1)}}
+\end{tkzexample}
+\de{Bei sehr verschiedenen Abständen macht der Parameter einen großen Unterschied:}
+\en{With very different distances the parameter makes a big difference:}
+\begin{tkzexample}[wide]
+\numSplineCurve[width=6, names={chordal,centripetal,uniform},
+  with={parameter=centripetal,parameter=uniform}]
+  {points={(0,0)(3,1)(3.4,0.6)(6,2)(6,0)}}
+\end{tkzexample}
+
+\subsection{\de{Werte auf einem Gitter}\en{Values on a grid}}
+\hhgymMacroSection[subsubsection]{numBilinear}
+\begin{NewMacroBox}{numBilinear}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Bilineare Interpolation: Zwischen vier Werten an den Ecken eines Rechtecks wird erst waagerecht, dann senkrecht linear interpoliert. So vergrößert man
+Bilder und liest Zwischenwerte aus Tabellen mit zwei Eingängen ab. Dunklere Felder haben größere Werte.}
+\en{Bilinear interpolation: between four values at the corners of a rectangle, interpolate linearly first horizontally, then vertically. This is how
+pictures are enlarged and how values between the entries of a two-way table are found. Darker cells have larger values.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{values}{\{\{1,2\},\{3,6\}\}}{\de{Zeilen von unten nach oben}\en{rows from bottom to top}}
+\TAline{x, y}{\{0,1,2\}}{\de{Stellen der Spalten und Zeilen, sonst 0, 1, 2, \dots}\en{places of the columns and rows, otherwise 0, 1, 2, \dots}}
+\TAline{at}{\{0.3,0.6\}}{\de{gesuchter Punkt}\en{the wanted point}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{5}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{\numDocAuto}{\de{Höhe in cm}\en{height in cm}}
+\TOline{fill}{true}{\de{Farbfelder}\en{coloured cells}}
+\TOline{resolution}{\numDocAuto}{\de{Farbfelder je Rechteck und Richtung, höchstens 40}\en{coloured cells per rectangle and direction, at most 40}}
+\TOline{values}{true}{\de{Werte an den Gitterpunkten}\en{values at the grid points}}
+\TOline{labels}{true}{\de{Zahlen für $x$ unten und $y$ links}\en{numbers for $x$ below and $y$ on the left}}
+\TOline{construction}{true}{\de{die beiden Zwischenwerte und die Verbindung zeichnen}\en{draw the two intermediate values and the line between them}}
+\TOline{digits}{3}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\TOline{fractions}{false}{\de{genaue Werte als Brüche schreiben}\en{write exact values as fractions}}
+\numDocStatement
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numBilinearSteps}
+\begin{NewMacroBox}{numBilinearSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt die Rechnung dazu aus. Die Angabe braucht \texttt{at}.}
+\en{Writes out the calculation. The specification needs \texttt{at}.}
+\begin{hhgymTable}
+\OptHead
+\numDocNumbers
+\numDocGaps
+\TOline{step}{---}{\de{nur die ersten Zeilen zeigen}\en{show only the first lines}}
+\TOline{highlight}{false}{\de{mit \texttt{step}: die letzte davon hervorheben}\en{with \texttt{step}: highlight the last of them}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{B}{values={{1,2},{3,6}}, at={0.3,0.6}}
+\numBilinear[width=4, statement]{B}\qquad
+\numBilinearSteps{B}\par
+\numBilinear[width=6]
+  {values={{1,2,5,4},{3,6,7,2},{0,2,3,3}}, x={0,1,2,4}}
+\end{tkzexample}
+
+\subsection{\de{Einzelne Werte}\en{Single values}}
+\de{\cs{numValue}, \cs{numRawValue} und \cs{numStore} aus dem Kern kennen diese Größen. Die Angabe muss \texttt{points}, \texttt{nodes}, \texttt{x} und \texttt{y} oder eines der Verfahren außer
+\texttt{newton} enthalten, damit sie als Interpolation erkannt wird.}
+\en{\cs{numValue}, \cs{numRawValue} and \cs{numStore} from the core know these quantities. To be recognised as an interpolation, the specification must contain \texttt{points}, \texttt{nodes},
+\texttt{x} and \texttt{y}, or one of the methods other than \texttt{newton}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{y}{y}{\de{Wert an der Stelle \texttt{at}}\en{value at the place \texttt{at}}}
+\TAline{error}{error}{\de{Abstand von \texttt{f} an dieser Stelle}\en{distance from \texttt{f} at this place}}
+\TAline{max error}{max error}{\de{größter Abstand von \texttt{f}}\en{largest distance from \texttt{f}}}
+\TAline{n, degree}{n}{\de{Zahl der Punkte, Grad des Polynoms}\en{number of points, degree of the polynomial}}
+\TAline{status}{status}{\de{Term oder Wert als Formel}\en{term or value as a formula}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numValue{spline, points={(0,1)(1,3)(3,2)}, at=2}{y}, \quad
+\numValue{points={(0,1)(1,3)(2,5)}}{degree}, \quad
+\numValue{f=sin(x), nodes=chebyshev, from=0, to=3, n=5}{max error}
+\end{tkzexample}
+
+\subsection{\de{Stile zur Interpolation}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{dot}{num node}{num dot, fill=black, draw=none, minimum size=4.5pt}{\de{gegebene Punkte}\en{given points}}
+\hhgymStyle{text}{num node label}{inner sep=1pt, font=\textbackslash small}{\de{ihre Namen}\en{their names}}
+\hhgymStyle{line}{num function}{draw=black!55, line width=0.8pt, densely dashed}{\de{die Funktion \texttt{f}}\en{the function \texttt{f}}}
+\hhgymStyle{line}{num basis sum}{draw=black, line width=1.6pt}{\de{Summe der Grundfunktionen}\en{sum of the basis functions}}
+\hhgymStyle{area}{num coefficient}{fill=orange!30}{\de{Ergebnisse in den Schemata}\en{results in the schemes}}
+\hhgymStyle{line}{num chebyshev circle}{draw=black!60, line width=0.6pt}{\de{Halbkreis}\en{semicircle}}
+\hhgymStyle{line}{num chebyshev radius}{draw=numcolor!60, line width=0.4pt}{\de{Radien}\en{radii}}
+\hhgymStyle{dot}{num chebyshev point}{num dot, fill=numcolor, draw=none}{\de{Punkte auf dem Halbkreis}\en{points on the semicircle}}
+\hhgymStyle{none}{num heat}{draw=none, fill=numcolor!\#1!white}{\de{Farbfeld; \texttt{\#1} läuft von 0 bis 100}\en{coloured cell; \texttt{\#1} runs from 0 to 100}}
+\hhgymStyle{line}{num lattice}{draw=black!70, line width=0.5pt}{\de{Gitterlinien}\en{grid lines}}
+\hhgymStyle{none}{num lattice value}{fill=white, fill opacity=0.8, text opacity=1, inner sep=1.5pt, font=\textbackslash footnotesize}{\de{Werte im Gitter}\en{values in the grid}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num heat/.style={fill=red!#1!yellow},
+  num node/.append style={fill=white, draw=black, minimum size=6pt},
+  num function/.append style={draw=red, solid}}
+\numBilinear[width=3]{values={{1,2},{3,6}}}\qquad
+\numInterpolation[width=5, height=3]{spline, f=cos(x), from=0, to=6, n=4}
+\end{tkzexample}

@@ -1,0 +1,276 @@
+% hhgym-numerics, Bibliothek / library iteration
+\hhgymLibrarySection{iteration}{\de{Fixpunkte und Konvergenz}\en{Fixed points and convergence}}\label{sec:iteration}
+\de{Ein Fixpunkt von $g$ ist eine Stelle $x^*$ mit $g(x^*)=x^*$. Viele Verfahren suchen ihn, indem sie $g$ immer wieder anwenden. Die Bibliothek
+zeigt diesen Weg, schätzt den Fehler ab und misst, wie schnell ein Verfahren ist.
+Die Verfahren \texttt{fixed point}, \texttt{steffensen} und \texttt{heron} selbst gehören zum Kern (Abschnitt~\ref{sec:methods}).}
+\en{A fixed point of $g$ is a number $x^*$ with $g(x^*)=x^*$. Many methods look for it by applying $g$ again and again. This library shows the way
+there, estimates the error and measures how fast a method is.
+The methods \texttt{fixed point}, \texttt{steffensen} and \texttt{heron} themselves belong to the core (section~\ref{sec:methods}).}
+
+\hhgymMacroSection{numCobweb}
+\begin{NewMacroBox}{numCobweb}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}}
+\de{Zeichnet das Spinnwebdiagramm: senkrecht zum Graphen von $g$, waagerecht zur Geraden $y=x$, und wieder von vorn. Steigt $g$, entsteht
+eine Treppe. Anziehende Fixpunkte sind ausgefüllt, abstoßende hohl. Möglich sind \texttt{fixed point}, \texttt{steffensen}, \texttt{newton},
+\texttt{heron} und \texttt{halley}; bei den letzten vier ist $g$ die Rechenvorschrift des Verfahrens. Koordinaten: \texttt{\meta{name}-x0},
+\texttt{-x1} auf der Achse, \texttt{-P0}, \texttt{-P1} auf dem Graphen, \texttt{-root} am Fixpunkt.}
+\en{Draws the cobweb diagram: vertically to the graph of $g$, horizontally to the line $y=x$, and again. If $g$ is increasing, the result is a
+staircase. Attracting fixed points are filled, repelling ones are open. Possible methods are \texttt{fixed point}, \texttt{steffensen}, \texttt{newton},
+\texttt{heron} and \texttt{halley}; for the last four $g$ is the rule of the method. Coordinates: \texttt{\meta{name}-x0},
+\texttt{-x1} on the axis, \texttt{-P0}, \texttt{-P1} on the graph, \texttt{-root} at the fixed point.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{\numDocAuto}{\de{Bereich der $x$-Achse: \texttt{0:1}}\en{range of the $x$ axis: \texttt{0:1}}}
+\TOline{range}{\de{wie \texttt{domain}}\en{like \texttt{domain}}}{\de{Bereich der $y$-Achse}\en{range of the $y$ axis}}
+\TOline{width}{6}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{\numDocAuto}{\de{Höhe in cm; ohne Angabe haben beide Achsen denselben Maßstab}\en{height in cm; by default both axes have the same scale}}
+\TOline{ticks}{\numDocAuto}{\de{Abstand der Teilstriche; \texttt{none}}\en{distance of the ticks; \texttt{none}}}
+\TOline{y ticks}{\de{wie \texttt{ticks}}\en{like \texttt{ticks}}}{\de{dasselbe für die $y$-Achse}\en{the same for the $y$ axis}}
+\TOline{grid}{false}{\de{Gitter}\en{grid}}
+\TOline{labels}{names}{\de{Näherungen beschriften mit \texttt{names}, \texttt{values}, \texttt{both} oder \texttt{none}; wo es zu eng wird, entfallen Namen}\en{label the approximations with \texttt{names}, \texttt{values}, \texttt{both} or \texttt{none}; crowded labels are left out}}
+\TOline{digits}{3}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\TOline{projections}{true}{\de{gestrichelte Lote zur Achse}\en{dashed lines to the axis}}
+\TOline{arrows}{false}{\de{Pfeilspitzen am Weg}\en{arrow tips on the path}}
+\TOline{fixed}{true}{\de{Fixpunkte markieren}\en{mark the fixed points}}
+\TOline{root}{false}{\de{den gesuchten Fixpunkt mit $x^*$ beschriften}\en{label the fixed point wanted with $x^*$}}
+\TOline{tangent}{false}{\de{Tangente im Fixpunkt}\en{tangent at the fixed point}}
+\TOline{contraction}{false}{\de{Quadrat über dem Intervall \texttt{from}, \texttt{to}; bleibt der Graph darin, bildet $g$ das Intervall in sich ab}\en{square over the interval \texttt{from}, \texttt{to}; if the graph stays inside, $g$ maps the interval into itself}}
+\TOline{graph label}{---}{\de{Name des Graphen; ohne Wert die Gleichung von $g$}\en{name of the graph; without a value the equation of $g$}}
+\TOline{pos}{---}{\de{Lage der Namen \texttt{x0}, \texttt{x1}, \dots, \texttt{root}, \texttt{f} (Graph): \texttt{\{x1=above, f=0.5 above\}}}\en{position of the names \texttt{x0}, \texttt{x1}, \dots, \texttt{root}, \texttt{f} (graph): \texttt{\{x1=above, f=0.5 above\}}}}
+\TOline{dist}{---}{\de{zusätzlicher Abstand dieser Namen: \texttt{\{x1=2mm\}}}\en{extra distance of these names: \texttt{\{x1=2mm\}}}}
+\TOline{statement}{false}{\de{Fixpunkt, Steigung dort und Urteil als Satz darunter}\en{fixed point, slope there and verdict as a sentence below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numCobweb[width=5, graph label, statement]
+  {fixed point, g=cos(x), start=0.3}\par
+\numCobweb[width=5, arrows, statement]
+  {fixed point, g=sqrt(x+1), start=0.1, steps=4}
+\end{tkzexample}
+\de{Ist die Steigung im Fixpunkt steiler als $\pm 1$, laufen die Werte weg:}
+\en{If the slope at the fixed point is steeper than $\pm 1$, the values move away:}
+\begin{tkzexample}[wide]
+\numCobweb[width=5, domain=0:4, ticks=1, grid, tangent, statement]
+  {fixed point, g=x^2-2, start=2.1, steps=4}\quad
+\numCobweb[width=5, domain=0:3, ticks=1, statement]
+  {heron, a=2, start=0.5}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\foreach \s in {1,2,3,4} {%
+  \numCobweb[width=2.4, ticks=none, step=\s, highlight]
+    {fixed point, g=cos(x), start=0.3}\ }
+\end{tkzexample}
+
+\hhgymMacroSection{numBanach}
+\begin{NewMacroBox}{numBanach}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}}
+\de{Prüft die Voraussetzungen des Fixpunktsatzes von Banach auf dem Intervall von \texttt{from} bis \texttt{to} und schreibt beide
+Fehlerschranken auf: \emph{a priori} aus dem ersten Schritt, \emph{a posteriori} aus dem letzten. $q$ ist der größte Betrag der Ableitung, aufgerundet. Das
+Verfahren muss \texttt{fixed point} sein.}
+\en{Checks the conditions of Banach's fixed-point theorem on the interval from \texttt{from} to \texttt{to} and writes down both error
+bounds: \emph{a priori} from the first step, \emph{a posteriori} from the last one. $q$ is the largest absolute value of the derivative, rounded up. The
+method must be \texttt{fixed point}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{4}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\TOline{accuracy}{---}{\de{gewünschte Genauigkeit; eine weitere Zeile berechnet die nötige Zahl der Schritte}\en{accuracy wanted; another line computes the number of steps needed}}
+\numDocGaps
+\TOline{step}{---}{\de{nur die ersten Zeilen zeigen}\en{show only the first lines}}
+\TOline{highlight}{false}{\de{mit \texttt{step}: die letzte davon hervorheben}\en{with \texttt{step}: highlight the last of them}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{G}{fixed point, g=cos(x), start=0.5, from=0, to=1, steps=5}
+\numCobweb[width=5, contraction]{G}\par
+\numBanach[accuracy=0.001]{G}
+\end{tkzexample}
+\de{In einer Tabelle stehen die Schranken als Spalten \texttt{prior} und \texttt{posterior}:}
+\en{In a table the bounds are the columns \texttt{prior} and \texttt{posterior}:}
+\begin{tkzexample}[wide]
+\numMethod{H}{fixed point, g=(x+2/x)/2, start=1.5, from=1, to=2, steps=3}
+\numTable[columns={n,x,error,posterior,prior}]{H}\par
+\numBanach[gaps=2]{H}
+\end{tkzexample}
+
+\hhgymMacroSection{numOrder}
+\begin{NewMacroBox}{numOrder}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}}
+\de{Vergleicht aufeinanderfolgende Fehler $e_n=|x_n-x^*|$ und schätzt daraus die Konvergenzordnung. Es geht mit jedem Verfahren.}
+\en{Compares consecutive errors $e_n=|x_n-x^*|$ and estimates the order of convergence from them. It works with every method.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{3}{\de{Nachkommastellen des Quotienten}\en{decimals of the quotient}}
+\numDocGaps
+\TOline{statement}{false}{\de{Ordnung und ihr Name als Satz darunter}\en{order and its name as a sentence below}}
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numOrder[statement]{newton, f=x^2-2, start=2}\par
+\numOrder[statement]{fixed point, g=sqrt(x+1), start=1, steps=5}
+\end{tkzexample}
+
+\hhgymMacroSection{numAitken}
+\begin{NewMacroBox}{numAitken}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}}
+\de{Berechnet aus je drei aufeinanderfolgenden Näherungen eine bessere, $\hat x_n$ (Aitken). Das Steffensen-Verfahren rechnet mit diesem
+besseren Wert gleich weiter.}
+\en{Computes a better approximation $\hat x_n$ from three consecutive ones (Aitken). Steffensen's method continues with this better value
+at once.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{6}{\de{Nachkommastellen}\en{decimals}}
+\TOline{errors}{true}{\de{Spalten mit den Fehlern}\en{columns with the errors}}
+\numDocGaps
+\TOline{statement}{false}{\de{die Formel darunter}\en{the formula below}}
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numAitken[statement]{fixed point, g=cos(x), start=0.5, steps=5}\par
+\numTable[columns={n,x,error}]{steffensen, g=cos(x), start=0.5}
+\end{tkzexample}
+
+\hhgymMacroSection{numBasins}
+\begin{NewMacroBox}{numBasins}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}}
+\de{Färbt jeden Startwert nach der Nullstelle, zu der er führt. Startwerte ohne Ergebnis bleiben grau. Möglich sind dieselben Verfahren wie bei
+\cs{numCobweb}; \texttt{start} und \texttt{steps} spielen keine Rolle.}
+\en{Colours every starting value by the root it leads to. Starting values without a result stay grey. The methods are the same as for
+\cs{numCobweb}; \texttt{start} and \texttt{steps} have no effect.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{-3:3}{\de{Bereich der Startwerte}\en{range of the starting values}}
+\TOline{range}{\numDocAuto}{\de{Bereich der $y$-Achse}\en{range of the $y$ axis}}
+\TOline{width}{10}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{4}{\de{Höhe des Graphen in cm}\en{height of the graph in cm}}
+\TOline{graph}{true}{\de{den Graphen darüber zeichnen; sonst nur den Streifen mit Skala}\en{draw the graph above; otherwise only the bar with a scale}}
+\TOline{bar}{0.4}{\de{Höhe des Streifens in cm}\en{height of the bar in cm}}
+\TOline{samples}{1200}{\de{Zahl der untersuchten Startwerte}\en{number of starting values examined}}
+\TOline{ticks}{\numDocAuto}{\de{Abstand der Teilstriche der $x$-Achse}\en{distance of the ticks on the $x$ axis}}
+\TOline{y ticks}{\numDocAuto}{\de{dasselbe für die $y$-Achse}\en{the same for the $y$ axis}}
+\TOline{labels}{true}{\de{Namen der Nullstellen $z_1$, $z_2$, \dots\ über dem Streifen}\en{names of the roots $z_1$, $z_2$, \dots\ above the bar}}
+\TOline{digits}{3}{\de{Nachkommastellen im Satz darunter}\en{decimals in the sentence below}}
+\TOline{statement}{false}{\de{die Nullstellen als Satz darunter}\en{the roots as a sentence below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numBasins[statement]{newton, f=x^3-3x+1}
+\end{tkzexample}
+\de{Ein Ausschnitt zeigt, dass sich die Farben an der Grenze immer weiter abwechseln:}
+\en{A closer look shows that the colours keep alternating at the border:}
+\begin{tkzexample}[wide]
+\numBasins[graph=false, domain=-1.5:1.5]{newton, f=x^3-x}\par
+\numBasins[graph=false, domain=0.44:0.47]{newton, f=x^3-x}
+\end{tkzexample}
+
+\subsection{\de{Newton-Verfahren mit zwei Variablen}\en{Newton's method with two variables}}
+\de{Gesucht ist ein Punkt, in dem $f(x,y)=0$ und $g(x,y)=0$ zugleich gelten. An die Stelle der Tangente treten zwei Geraden, an die Stelle
+der Ableitung tritt die Matrix der partiellen Ableitungen (Jacobi-Matrix). Die drei Befehle nehmen dieselbe Angabe, die man auch mit
+\cs{numMethod} speichern kann:}
+\en{We look for a point where $f(x,y)=0$ and $g(x,y)=0$ hold at the same time. The tangent is replaced by two lines, the derivative by the matrix of
+partial derivatives (Jacobian matrix). The three commands take the same specification, which you can also store with \cs{numMethod}:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f, g}{x\textasciicircum2+y\textasciicircum2-4}{\de{die beiden Terme mit $x$ und $y$}\en{the two terms in $x$ and $y$}}
+\TAline{start}{\{2,1\}}{\de{Startpunkt, sonst \texttt{\{1,1\}}}\en{starting point, otherwise \texttt{\{1,1\}}}}
+\TAline{steps}{4}{\de{Zahl der Schritte, sonst 4}\en{number of steps, otherwise 4}}
+\TAline{tolerance}{0.001}{\de{aufhören, wenn sich beide Koordinaten um weniger ändern}\en{stop when both coordinates change by less}}
+\TAline{round}{3}{\de{mit gerundeten Werten weiterrechnen}\en{continue with rounded values}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numSystemPlot}
+\begin{NewMacroBox}{numSystemPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet beide Kurven und den Weg der Näherungen. Koordinaten: \texttt{\meta{name}-P0}, \texttt{-P1}, \dots}
+\en{Draws both curves and the path of the approximations. Coordinates: \texttt{\meta{name}-P0}, \texttt{-P1}, \dots}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{\numDocAuto}{\de{Bereich der $x$-Achse}\en{range of the $x$ axis}}
+\TOline{range}{\numDocAuto}{\de{Bereich der $y$-Achse; der Maßstab beider Achsen ist gleich}\en{range of the $y$ axis; both axes have the same scale}}
+\TOline{width}{6}{\de{Breite in cm}\en{width in cm}}
+\TOline{ticks}{\numDocAuto}{\de{Abstand der Teilstriche}\en{distance of the ticks}}
+\TOline{y ticks}{\de{wie \texttt{ticks}}\en{like \texttt{ticks}}}{\de{dasselbe für die $y$-Achse}\en{the same for the $y$ axis}}
+\TOline{grid}{false}{\de{Gitter}\en{grid}}
+\TOline{labels}{true}{\de{Namen der Punkte; wo es zu eng wird, entfallen sie}\en{names of the points; crowded ones are left out}}
+\TOline{arrows}{true}{\de{Pfeilspitzen am Weg}\en{arrow tips on the path}}
+\TOline{linear}{---}{\de{die beiden Geraden der linearen Näherung im Punkt mit dieser Nummer, ohne Wert in $P_0$}\en{the two lines of the linear approximation at the point with this number, without a value at $P_0$}}
+\TOline{curve labels}{true}{\de{Kurven mit $f=0$ und $g=0$ beschriften}\en{label the curves with $f=0$ and $g=0$}}
+\TOline{pos}{---}{\de{Lage der Namen \texttt{P0}, \texttt{P1}, \dots, \texttt{f}, \texttt{g}: \texttt{\{P1=left\}}}\en{position of the names \texttt{P0}, \texttt{P1}, \dots, \texttt{f}, \texttt{g}: \texttt{\{P1=left\}}}}
+\TOline{dist}{---}{\de{zusätzlicher Abstand dieser Namen}\en{extra distance of these names}}
+\TOline{digits}{4}{\de{Nachkommastellen im Satz darunter}\en{decimals in the sentence below}}
+\numDocStatement
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{S}{f=x^2+y^2-4, g=x*y-1, start={2,1}}
+\numSystemPlot[width=5, domain=-3:3, range=-3:3, ticks=1]{S}\quad
+\numSystemPlot[width=6, linear, statement, pos={P2=below left}]{S}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numSystemTable}
+\begin{NewMacroBox}{numSystemTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Stellt die Näherungen als Tabelle dar.}
+\en{Shows the approximations as a table.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{\{n,x,y,f,g\}}{\de{Spalten; außerdem \texttt{dx} und \texttt{dy} für die Änderung im nächsten Schritt}\en{columns; also \texttt{dx} and \texttt{dy} for the change in the next step}}
+\TOline{digits}{6}{\de{Nachkommastellen; mit \texttt{round} deren Zahl}\en{decimals; with \texttt{round} that number}}
+\numDocGaps
+\numDocStatement
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numSystemSteps}
+\begin{NewMacroBox}{numSystemSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Setzt den Rechenweg: in jedem Schritt ein lineares Gleichungssystem und den nächsten Punkt.}
+\en{Prints the calculation: a system of linear equations in every step, and the next point.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{4}{\de{höchstens so viele Nachkommastellen; mit \texttt{round} deren Zahl}\en{at most this many decimals; with \texttt{round} that number}}
+\TOline{matrix}{true}{\de{mit der Matrix der Ableitungen beginnen}\en{start with the matrix of the derivatives}}
+\numDocGaps
+\TOline{statement}{false}{\de{Ergebnis als Satz darunter}\en{result as a sentence below}}
+\TOline{step}{---}{\de{nur die ersten Näherungen zeigen}\en{show only the first approximations}}
+\TOline{highlight}{false}{\de{mit \texttt{step}: die letzte davon hervorheben}\en{with \texttt{step}: highlight the last of them}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{S}{f=x^2+y^2-4, g=x*y-1, start={2,1}}
+\numSystemTable[statement]{S}\par
+\numSystemSteps[digits=2]{S, steps=2}
+\end{tkzexample}
+
+\subsection{\de{Stile zu Fixpunkten und Konvergenz}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{num diagonal}{draw=black!55, line width=0.7pt}{\de{Gerade $y=x$}\en{line $y=x$}}
+\hhgymStyle{line}{num cobweb}{draw=numline, line width=0.7pt}{\de{Weg im Spinnwebdiagramm}\en{path of the cobweb diagram}}
+\hhgymStyle{none}{num cobweb arrow}{-\{Stealth[length=4.5pt]\}}{\de{Pfeilspitzen an Wegen}\en{arrow tips on paths}}
+\hhgymStyle{line}{num cobweb tangent}{draw=green!45!black, line width=0.7pt, densely dashed}{\de{Tangente im Fixpunkt}\en{tangent at the fixed point}}
+\hhgymStyle{area}{num contraction}{draw=black!40, fill=orange!12, line width=0.4pt}{\de{Quadrat über dem Intervall}\en{square over the interval}}
+\hhgymStyle{dot}{num fixed point}{num dot, fill=black, draw=black, line width=0.8pt, minimum size=5pt}{\de{Fixpunkt}\en{fixed point}}
+\hhgymStyle{none}{num repelling}{fill=white}{\de{Zusatz für abstoßende Fixpunkte}\en{addition for repelling fixed points}}
+\hhgymStyle{none}{num basin}{draw=none}{\de{alle Einzugsbereiche}\en{all basins}}
+\hhgymStyle{area}{num basin 1}{fill=numcolor!65}{\de{1. Nullstelle}\en{root 1}}
+\hhgymStyle{area}{num basin 2}{fill=orange!70}{\de{2. Nullstelle}\en{root 2}}
+\hhgymStyle{area}{num basin 3}{fill=green!50!black!55}{\de{3. Nullstelle}\en{root 3}}
+\hhgymStyle{area}{num basin 4}{fill=red!60}{\de{4. Nullstelle}\en{root 4}}
+\hhgymStyle{area}{num basin 5}{fill=violet!55}{\de{5. Nullstelle}\en{root 5}}
+\hhgymStyle{area}{num basin 6}{fill=yellow!80!black!60}{\de{6. Nullstelle, dann von vorn}\en{root 6, then starting over}}
+\hhgymStyle{area}{num basin none}{fill=black!12}{\de{Startwerte ohne Ergebnis}\en{starting values without a result}}
+\hhgymStyle{line}{num basin frame}{draw=black, line width=0.6pt}{\de{Rahmen des Streifens}\en{frame of the bar}}
+\hhgymStyle{dot}{num basin root}{num dot, draw=black, line width=0.8pt, minimum size=6pt}{\de{Nullstellen}\en{roots}}
+\hhgymStyle{none}{num system curve}{line width=1.1pt}{\de{beide Kurven}\en{both curves}}
+\hhgymStyle{line}{num system curve 1}{draw=numcolor}{\de{Kurve $f=0$}\en{curve $f=0$}}
+\hhgymStyle{line}{num system curve 2}{draw=green!50!black}{\de{Kurve $g=0$}\en{curve $g=0$}}
+\hhgymStyle{text}{num system label 1}{text=numcolor}{\de{Name der Kurve $f=0$}\en{name of the curve $f=0$}}
+\hhgymStyle{text}{num system label 2}{text=green!50!black}{\de{Name der Kurve $g=0$}\en{name of the curve $g=0$}}
+\hhgymStyle{none}{num system tangent}{line width=0.6pt, densely dashed}{\de{Geraden bei \texttt{linear}}\en{lines with \texttt{linear}}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num cobweb/.append style={violet, line width=1.2pt},
+  num diagonal/.append style={dashed},
+  num fixed point/.append style={fill=violet}}
+\numCobweb[width=5]{fixed point, g=cos(x), start=0.3}
+\end{tkzexample}

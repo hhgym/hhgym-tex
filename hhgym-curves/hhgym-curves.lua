@@ -13,7 +13,7 @@
 --   4. Zeichenbefehle des Kerns
 --   5. Werte
 -- Die Numerik steht in hhgym-base-curves.lua, der Katalog in hhgym-curves-catalog.lua;
--- Bibliotheken: hhgym-curves-roulettes, -linkages, -bezier, -space (T.cmd.<name>).
+-- Bibliotheken: hhgym-curves-roulettes, -linkages, -space, hhgym-numerics-bezier (T.cmd.<name>).
 local T = {}
 local K = require("hhgym-base")
 local Cu = require("hhgym-base-curves")
@@ -118,7 +118,7 @@ local build
 local kinds = {}       -- Schluessel -> function(ctx) -> C
 T.kinds = kinds
 local libkinds = { linkage = "hhgym-curves-linkages", roulette = "hhgym-curves-roulettes",
-  bezier = "hhgym-curves-bezier", bspline = "hhgym-curves-bezier" }
+  bezier = "hhgym-numerics-bezier", bspline = "hhgym-numerics-bezier" }
 
 local function lookup(defs, name, upto)
   name = trim(name)
@@ -1125,7 +1125,7 @@ end
 ------------------------------------------------------------------------
 local cmdlibs = { roulette = "roulettes", drawlinkage = "linkages", bezierconstruction = "bezier",
   bezierpolygon = "bezier", bezierhodograph = "bezier", bezierbasis = "bezier", beziersplit = "bezier",
-  bezierelevate = "bezier", frame = "space", spaceplane = "space", spacesurface = "space",
+  bezierelevate = "bezier", bezierinterpolant = "bezier", frame = "space", spaceplane = "space", spacesurface = "space",
   spacetube = "space", spaceprojection = "space", spaceaxes = "space" }
 function T.run(q)
   out, bb = {}, { math.huge, math.huge, -math.huge, -math.huge }
@@ -1133,7 +1133,7 @@ function T.run(q)
   q.defs = q.defs or {}
   T.view = q.view
   if K.parse(q.opts).map.halo then require("hhgym-curves-space")(T) end
-  if not cmd[q.cmd] and cmdlibs[q.cmd] then require("hhgym-curves-" .. cmdlibs[q.cmd])(T) end
+  if not cmd[q.cmd] and cmdlibs[q.cmd] then require((cmdlibs[q.cmd] == "bezier" and "hhgym-numerics-" or "hhgym-curves-") .. cmdlibs[q.cmd])(T) end
   local ok, err = xpcall(cmd[q.cmd], debug.traceback, q)
   if not ok then warn("interner Fehler bei " .. q.cmd .. ": " .. tostring(err)); out = {} end
   -- Loesungen ausblenden: Platz und benannte Punkte bleiben

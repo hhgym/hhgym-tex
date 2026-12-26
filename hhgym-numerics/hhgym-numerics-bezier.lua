@@ -1,4 +1,5 @@
--- hhgym-curves-bezier.lua -- Bezier- und B-Spline-Kurven (Bibliothek bezier)
+-- hhgym-numerics-bezier.lua -- Bezier- und B-Spline-Kurven (Bibliothek bezier)
+-- Erweitert den Rechenkern hhgym-curves.lua, der dieses Modul bei Bedarf laedt.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 return function(T)
   local Cu, K = T.Cu, T.K
@@ -240,6 +241,44 @@ return function(T)
     T.path(T.sty("curve line", rest), Cu.bezfit(Cu.piece(f, 0, 1), 0, 1, { n = 12 }))
     if m.at then for _, w in ipairs(T.places(C, m.at)) do
       T.lines("curve tangent,->", { { { 0, 0 }, f(w[2]) } }); T.dot("bezier result", f(w[2])) end end
+  end
+  -- Kurve desselben Grades durch die Kontrollpunkte, selbst als Bezierkurve
+  function T.cmd.bezierinterpolant(q)
+    local C = need(q)
+    if not C then return end
+    local m, rest = T.split_opts(q.opts, T.set("parameter;polygon;solution"))
+    local p = map(C, C.control)
+    local n = #p - 1
+    if n > 12 then T.warn("\\bezierInterpolant: hoechstens 13 Punkte") return end
+    local t = { 0 }
+    for i = 1, n do t[i+1] = t[i] + (m.parameter == "chordal" and Cu.dist(p[i], p[i+1]) or 1) end
+    if m.parameter and m.parameter ~= "chordal" and m.parameter ~= "uniform" then T.warn("parameter: kennt uniform und chordal") end
+    if t[n+1] == 0 then return end
+    local A = {}
+    for i = 1, n + 1 do                          -- Bernsteinpolynome an den Stellen t_i
+      local u, c = t[i]/t[n+1], 1
+      A[i] = {}
+      for j = 0, n do
+        A[i][j+1] = c * (j == 0 and 1 or u^j) * (j == n and 1 or (1 - u)^(n - j))
+        c = c * (n - j)/(j + 1)
+      end
+    end
+    local I = require("hhgym-base-interpolation")
+    local r = {}
+    for i = 1, n + 1 do r[i] = {} end
+    for k = 1, #p[1] do
+      local b = {}
+      for i = 1, n + 1 do b[i] = p[i][k] end
+      local x = I.solve(A, b)
+      if not x then T.warn("\\bezierInterpolant: zwei gleiche Punkte hintereinander, parameter=uniform verwenden") return end
+      for i = 1, n + 1 do r[i][k] = x[i] end
+    end
+    T.path(T.sty("bezier interpolant", rest), Cu.bezfit(Cu.piece(function(u)
+      local L = casteljau(r, u) return L[#L][1] end, 0, 1), 0, 1, { n = 8 * n }))
+    if K.bool(m.polygon, false) then
+      T.lines("bezier interpolant polygon", { r })
+      for _, x in ipairs(r) do T.dot("bezier interpolant control", x) end
+    end
   end
   -- Basisfunktionen: Argument Grad (Bernstein) oder B-Spline-Kurve
   function T.cmd.bezierbasis(q)
