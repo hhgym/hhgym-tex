@@ -202,7 +202,12 @@ T.textknown.numShapeCode = "digits"
 T.texts.numShapeCode = function(a, m, C)
   local P, d = curves(a[1], {}, "numShapeCode")[1], T.int(m.digits, 3, 0, 8)
   if not P then return "" end
-  local function co(p) return "(" .. T.short(p[1], d, "en") .. "," .. T.short(p[2], d, "en") .. ")" end
+  local function dec(x)                                       -- lesbar fuer TikZ: nie mit Zehnerpotenz
+    local t = string.format("%." .. d .. "f", x)
+    if t:find("%.") then t = t:gsub("0+$", ""):gsub("%.$", "") end
+    return t == "-0" and "0" or t
+  end
+  local function co(p) return "(" .. dec(p[1]) .. "," .. dec(p[2]) .. ")" end
   local L = {}
   if P.segs then
     L[1] = co(P.segs[1][1])
