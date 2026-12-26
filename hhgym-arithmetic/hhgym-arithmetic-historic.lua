@@ -518,4 +518,184 @@ T.cmd.arithSlideRule = function(_, mm, C, a)
     o:track(3, ymin - 1.25)
   end
 end
+
+------------------------------------------------------------------------
+-- Zahlschriften: aegyptisch, babylonisch, Maya
+------------------------------------------------------------------------
+-- Zeichen in der Einheitshoehe 1: Breite, Pfade {stil, pfad}
+local glyph = "arith glyph"
+local egypt = {
+  [0] = { 0.2, { { glyph, "(0.1,0) -- (0.1,0.9)" } } },
+  { 0.6, { { glyph, "(0.08,0) -- (0.08,0.6) arc[start angle=180, end angle=0, radius=0.22] -- (0.52,0)" } } },
+  { 0.62, { { glyph, "(0.12,0) .. controls (0.05,0.3) and (0,0.95) .. (0.32,0.92) .. controls (0.62,0.88) and (0.6,0.45) .. (0.36,0.46) .. controls (0.2,0.48) and (0.2,0.76) .. (0.34,0.76) .. controls (0.42,0.76) and (0.44,0.66) .. (0.37,0.63)" } } },
+  { 0.66, { { glyph, "(0.1,0) -- (0.56,0) (0.33,0) -- (0.33,0.5) (0.33,0.5) .. controls (0.1,0.55) and (0.05,0.75) .. (0.04,0.92) -- (0.2,0.78) -- (0.33,0.95) -- (0.46,0.78) -- (0.62,0.92) .. controls (0.61,0.75) and (0.56,0.55) .. (0.33,0.5) (0.33,0.2) -- (0.55,0.36)" } } },
+  { 0.42, { { glyph, "(0.08,0) -- (0.08,0.6) .. controls (0.09,0.85) and (0.25,0.95) .. (0.37,0.88) .. controls (0.36,0.75) and (0.25,0.78) .. (0.25,0.58) -- (0.25,0) -- cycle" } } },
+  { 0.8, { { glyph, "(0.72,0.55) .. controls (0.75,0.85) and (0.4,0.9) .. (0.36,0.62) .. controls (0.3,0.4) and (0.15,0.45) .. (0.04,0.15) .. controls (0.25,0.3) and (0.35,0.3) .. (0.45,0.38) .. controls (0.6,0.38) and (0.7,0.42) .. (0.72,0.55) (0.48,0.39) -- (0.46,0.1) -- (0.56,0.1) (0.6,0.68) circle[radius=0.03]" } } },
+  { 0.8, { { glyph, "(0.4,0.8) circle[radius=0.1] (0.4,0.7) -- (0.38,0.32) (0.39,0.6) -- (0.14,0.66) -- (0.06,0.95) (0.39,0.6) -- (0.64,0.66) -- (0.74,0.95) (0.38,0.32) -- (0.66,0.3) -- (0.6,0) -- (0.72,0) (0.38,0.32) -- (0.18,0.1) -- (0.56,0.04)" } } },
+}
+local wedge = "arith wedge"
+local one = { 0.42, { { wedge, "(0,1) -- (0.38,1) -- (0.23,0.68) -- (0.21,0) -- (0.17,0) -- (0.15,0.68) -- cycle" } } }
+local ten = { 0.5, { { wedge, "(0,0.5) -- (0.46,0.98) -- (0.28,0.5) -- (0.46,0.02) -- cycle" } } }
+local none = { 0.6, { { wedge, "(0,0.9) -- (0.2,1) -- (0.2,0.72) -- (0.38,0.1) -- (0.12,0.66) -- cycle (0.22,0.9) -- (0.42,1) -- (0.42,0.72) -- (0.6,0.1) -- (0.34,0.66) -- cycle" } } }
+local function sign(o, g, x, y, h, red)
+  for _, p in ipairs(g[2]) do o:emit(("\\path[%s%s, shift={(%s,%s)}, scale=%s] %s;"):format(p[1], red and ", " .. p[1] .. " solution" or "", fmt(x), fmt(y), fmt(h), p[2])) end
+  o:track(x, y) o:track(x + g[1] * h, y + h)
+end
+-- d gleiche Zeichen in Reihen; liefert die Breite
+local function bundle(o, g, d, x, H, rows, red)
+  local r = #rows
+  local h = r == 1 and H or 0.92 * H / r
+  local w = 0
+  for _, k in ipairs(rows) do w = max(w, k * g[1] * h) end
+  for i, k in ipairs(rows) do for j = 1, k do sign(o, g, x + (j - 1) * g[1] * h, (r - i) * H / r, h, red) end end
+  return w
+end
+local function pack(d, most)                 -- 7 -> 4, 3;  9 -> 3, 3, 3
+  if d <= most then return { d } end
+  if d == 9 then return { 3, 3, 3 } end
+  return { ceil(d / 2), d // 2 }
+end
+local function threes(d) local L = {} while d > 0 do L[#L + 1] = min(3, d) d = d - 3 end return L end
+T.known.arithNumeral = "system;size;number;places;blank;gap;statement"
+T.cmd.arithNumeral = function(_, mm, C, a)
+  local o, tex = C.o, texer(C)
+  local sys = mm.system or "egyptian"
+  if sys ~= "egyptian" and sys ~= "babylonian" and sys ~= "maya" then warn("arithNumeral: system ist egyptian, babylonian oder maya") sys = "egyptian" end
+  local n = natural(a[1], "arithNumeral", 1234, sys == "egyptian" and 9999999 or 10 ^ 12)
+  if n == 0 and sys == "egyptian" then warn("arithNumeral: aegyptische Zahlen haben keine Null") n = 1234 end
+  local H = R.num(mm.size, sys == "maya" and 0.5 or 0.8)
+  local blank, gap = K.bool(mm.blank, false), K.bool(mm.gap, false)
+  local places = K.bool(mm.places, false)
+  local draw = not blank or C.sol
+  local W, low, st, S = 0, 0, 1, {}
+  local function limit(x) if blank and not C.sol then o:track(x, H) end end
+  if sys == "egyptian" then
+    local s = tostring(n)
+    for i = 1, #s do
+      local d, k = tonumber(s:sub(i, i)), #s - i
+      if d > 0 then
+        o:stage(st) st = st + 1
+        local rows = pack(d, 3)
+        local w = (function() local h = #rows == 1 and H or 0.92 * H / #rows return rows[1] * egypt[k][1] * h end)()
+        if draw then bundle(o, egypt[k], d, W, H, rows, blank) end
+        if places then o:node("arith numeral place", { W + w / 2, -0.25 }, m(tex(d * math.tointeger(10 ^ k)))) end
+        S[#S + 1] = tex(d * math.tointeger(10 ^ k))
+        W = W + max(w, places and T.width(S[#S]) * 0.85 or 0) + 0.18
+      end
+    end
+    W = W - 0.18
+    if places then low = -0.45 end
+  else
+    local b = sys == "maya" and 20 or 60
+    local L, x = {}, n
+    repeat table.insert(L, 1, x % b) x = x // b until x == 0
+    for i, d in ipairs(L) do
+      local v = math.tointeger(b ^ (#L - i))
+      S[i] = v == 1 and tex(d) or tex(d) .. times(C) .. tex(v)
+    end
+    if sys == "babylonian" then
+      for i, d in ipairs(L) do
+        o:stage(st) st = st + 1
+        local x0 = W
+        local t, u = d // 10, d % 10
+        local rt, ru = threes(t), threes(u)
+        local function wide(g, rows) return #rows == 0 and 0 or rows[1] * g[1] * (#rows == 1 and H or 0.92 * H / #rows) end
+        local wt, wu = wide(ten, rt), wide(one, ru)
+        if draw then
+          if d == 0 then sign(o, none, W, 0.1 * H, 0.8 * H, blank) end
+          if t > 0 then bundle(o, ten, t, W, H, rt, blank) end
+          if u > 0 then bundle(o, one, u, W + wt, H, ru, blank) end
+        end
+        W = W + max(d == 0 and 0.5 * H or wt + wu, 0.4)
+        if places then
+          o:node("arith numeral place", { (x0 + W) / 2, -0.25 }, m(d))
+          o:track(W, -0.45)
+        end
+        W = W + 0.4
+      end
+      W = W - 0.4
+      if places then low = -0.45 end
+    else
+      W = 2.1 * H
+      local r = 0.13 * H
+      local y = 0
+      for i = #L, 1, -1 do                    -- Einer unten
+        local d = L[i]
+        local bars, pts = d // 5, d % 5
+        local y0 = y
+        o:stage(#L - i + 1)
+        if d == 0 then
+          if draw then
+            local red = blank and ", arith glyph solution" or ""
+            o:emit(("\\path[arith glyph%s, shift={(%s,%s)}, scale=%s] (0,0) .. controls (0.3,0.42) and (1.1,0.42) .. (1.4,0) .. controls (1.1,-0.42) and (0.3,-0.42) .. (0,0) (0.35,0.02) .. controls (0.5,0.14) .. (0.6,0.28) (0.65,-0.05) .. controls (0.8,0.1) .. (0.85,0.28) (0.95,-0.05) .. controls (1.05,0.05) .. (1.1,0.18);"):format(red, fmt(W / 2 - 0.7 * H), fmt(y + 0.35 * H), fmt(H)))
+          end
+          y = y + 0.7 * H
+        else
+          for _ = 1, bars do
+            if draw then o:rect("arith maya bar" .. (blank and ", arith wedge solution" or ""), 0.1 * H, y + 0.04 * H, W - 0.1 * H, y + 0.26 * H) end
+            y = y + 0.34 * H
+          end
+          if pts > 0 then
+            for k = 1, pts do if draw then circle(o, "arith maya dot" .. (blank and ", arith wedge solution" or ""), W / 2 + (k - (pts + 1) / 2) * 0.45 * H, y + r + 0.04 * H, r) end end
+            y = y + 0.36 * H
+          end
+        end
+        if places then o:node("arith numeral place, anchor=west", { W + 0.1, (y0 + y) / 2 }, m(S[i])) o:track(W + 0.2 + T.width(S[i]), y) end
+        o:track(0, y) o:track(W, y)
+        if i > 1 then if draw then o:line("arith numeral separator", { 0, y + 0.12 * H }, { W, y + 0.12 * H }) end y = y + 0.24 * H end
+      end
+      st = #L + 1
+    end
+  end
+  if blank and not C.sol and sys ~= "maya" then limit(W) end
+  if blank then o:stage(1) o:rect("arith numeral box", -0.1, -0.1, W + 0.1, (sys == "maya" and o.bb[4] or H) + 0.1) end
+  o:stage(st)
+  low = low - 0.15
+  if K.bool(mm.number, true) then
+    o:node("arith numeral number, anchor=north", { W / 2, low }, box(tex(n), gap))
+    o:track(W / 2 - T.width(tex(n)) / 2, low - 0.4) o:track(W / 2 + T.width(tex(n)) / 2, low - 0.4)
+    low = low - 0.45
+  end
+  if K.bool(mm.statement, false) and #S > 0 then
+    o:stage(st + 1)
+    local l = table.concat(S, "+")
+    o:node("arith historic text, anchor=north west", { 0, low - 0.1 }, m(l .. "={}") .. box(tex(n), gap))
+    o:track(T.width(l .. tex(n)) + 0.5, low - 0.6)
+  end
+end
+
+-- aegyptische Stammbrueche: immer den groessten moeglichen Stammbruch abspalten
+T.textknown.arithEgyptianFraction = D.set("equation;gap;layout;step;highlight")
+T.texts.arithEgyptianFraction = function(a, mm, F, lang)
+  local z = T.number(a[1])
+  local q = z.q
+  if z.neg or not Q.exact(q) or Q.cmp(q, 0) <= 0 then warn("arithEgyptianFraction: erwartet wird ein positiver Bruch") q = Q.new(5, 7) end
+  local function t(v) return N.tex(N.parse(tostring(v)), { lang = lang, group = F.group }) end
+  local function f(v) return v.d == 1 and t(v.n) or "\\frac{" .. t(v.n) .. "}{" .. t(v.d) .. "}" end
+  local L, lines, r = {}, {}, q
+  if r.n >= r.d and r.d > 1 then
+    local w = Q.new(r.n // r.d)
+    L[1] = w
+    lines[1] = f(r) .. "&=" .. f(w) .. "+" .. f(r - w)
+    r = r - w
+  end
+  while r.n > 1 do
+    local d = r.d // r.n + (r.d % r.n > 0 and 1 or 0)
+    local u = Q.new(1, d)
+    local s = d < 3e9 and r.d < 3e9 and r - u
+    if not s or not Q.exact(s) then warn("arithEgyptianFraction: die Nenner werden zu gross") L[#L + 1] = false break end
+    lines[#lines + 1] = f(r) .. "&=" .. f(u) .. "+" .. f(s)
+    L[#L + 1], r = u, s
+  end
+  if L[#L] ~= false then L[#L + 1] = r else L[#L] = nil L.open = true end
+  local S = {}
+  for i, u in ipairs(L) do S[i] = f(u) end
+  local s = table.concat(S, "+") .. (L.open and "+\\dots" or "")
+  if K.bool(mm.gap, false) then s = "\\arithgap{" .. m(s) .. "}" end
+  if mm.layout == "lines" and #lines > 1 then
+    lines[#lines + 1] = f(q) .. "&=" .. s
+    return "\\ensuremath{\\begin{aligned}[t]" .. table.concat(lines, "\\\\") .. "\\end{aligned}}"
+  end
+  return "\\ensuremath{" .. (K.bool(mm.equation, true) and f(q) .. "=" or "") .. s .. "}"
+end
 end

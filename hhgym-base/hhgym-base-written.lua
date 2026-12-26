@@ -3,8 +3,9 @@
 --
 --   local W = require('hhgym-base-written')
 --   op, L = W.parse("5032-1768")       op = + | - | * | :, L = Zahlen als {int=, frac=}; nil, Fehlertext
+--   op, L = W.parse("1F+A3", 16)       Zahlen zur Basis 2 bis 36, Ziffern 0-9A-Z
 --   S = W.build(op, L, o)              Schema; o = {method=complement|regroup, order=high|low, layout=,
---                                      zeros=, pad=, remainder=, digits=, err={kind=, pick=}}
+--                                      zeros=, pad=, remainder=, digits=, base=10, err={kind=, pick=}}
 --                                      single=true: Teilprodukte Ziffer fuer Ziffer, Division in Teilschritten
 --                                      (gebrochene stage-Werte; es zaehlt nur ihre Reihenfolge)
 --       S.cells   {r=, c=, t=, kind=digit|carry|zero|sign|new, stage=, given=, num=, pos=, struck=}
@@ -21,21 +22,39 @@ local trim, rep, max, min = K.trim, string.rep, math.max, math.min
 ------------------------------------------------------------------------
 -- Aufgabe lesen
 ------------------------------------------------------------------------
-function W.parse(s)
+local base = 10                  -- Basis der laufenden Rechnung, gesetzt von W.build
+local function char(v) return v < 10 and tostring(v) or string.char(55 + v) end
+local function val(c) return tonumber(c, 36) end
+local function str(n)            -- natuerliche Zahl zur Basis
+  if base == 10 then return tostring(n) end
+  local t = ""
+  repeat t = char(n % base) .. t; n = n // base until n == 0
+  return t
+end
+
+function W.parse(s, b)
   local t = K.stripbraces(tostring(s)):gsub("%$", ""):gsub("\\cdot%s*", "*"):gsub("\\times%s*", "*"):gsub("·", "*")
     :gsub("−", "-"):gsub("÷", ":"):gsub("/", ":"):gsub("{([,:])}", "%1"):gsub("\\,", ""):gsub("%s+", "")
   local op = t:match("[%+%-%*:]")
   if not op then return nil, "Aufgabe '" .. tostring(s) .. "': es fehlt ein Rechenzeichen + - * :" end
   local L = {}
   for x in (t .. op):gmatch("(.-)%" .. op) do
-    local z = x:match("^%d*[%.,]?%d*$") and x:find("%d") and N.parse(x, true)
+    local z
+    if b and b ~= 10 then
+      local u, v = x:upper():match("^(%w*)[%.,]?(%w*)$")
+      if u and u .. v ~= "" then
+        for c in (u .. v):gmatch(".") do if val(c) >= b then return nil, "'" .. c .. "' ist keine Ziffer zur Basis " .. b end end
+        u = u:gsub("^0+", "")
+        z = { int = u == "" and "0" or u, frac = v }
+      end
+    else z = x:match("^%d*[%.,]?%d*$") and x:find("%d") and N.parse(x, true) end
     if not z then return nil, "Aufgabe '" .. tostring(s) .. "' nicht lesbar" end
     L[#L + 1] = { int = z.int, frac = z.frac }
   end
   if #L < 2 or #L > 2 and (op == "*" or op == ":") then return nil, "Aufgabe '" .. tostring(s) .. "': erwartet werden zwei Zahlen" end
   return op, L
 end
-local function digits(s) local L = {} for c in s:gmatch("%d") do L[#L + 1] = tonumber(c) end return L end
+local function digits(s) local L = {} for c in s:gmatch("%w") do L[#L + 1] = val(c) end return L end
 local function strip(s) s = s:gsub("^0+", "") return s == "" and "0" or s end
 local function less(a, b) a, b = strip(a), strip(b) if #a ~= #b then return #a < #b end return a < b end
 local function split(s, f)       -- Ziffernfolge mit f Stellen nach dem Komma
@@ -49,7 +68,7 @@ local function sheet()
   local S = { cells = {}, commas = {}, lines = {}, small = {}, steps = 1 }
   function S.put(r, c, t, kind, stage, more)
     local x = more or {}
-    x.r, x.c, x.t, x.kind, x.stage = r, c, tostring(t), kind or "digit", stage or 1
+    x.r, x.c, x.t, x.kind, x.stage = r, c, math.type(t) == "integer" and str(t) or tostring(t), kind or "digit", stage or 1
     S.cells[#S.cells + 1] = x
     S.steps = max(S.steps, x.stage)
     return x
@@ -94,7 +113,7 @@ local function outcome(S, r, R, f, stage, laststage)
   local top = #R
   while top > f + 1 and R[top] == 0 do top = top - 1 end
   local s = ""
-  for j = top, 1, -1 do s = s .. R[j] end
+  for j = top, 1, -1 do s = s .. char(R[j]) end
   for j = 1, top do S.put(r, -(j - 1), R[j], "digit", stage + j) end
   if f > 0 then S.commas[#S.commas + 1] = { r = r, c = -f, stage = stage + f + 1 } end
   S.result = split(s, f)
@@ -110,8 +129,8 @@ local function add(L, o)
     while j < n or c > 0 do
       local s = c
       for _, a in ipairs(A) do s = s + a(j) end
-      R[j + 1] = s % 10
-      c = s // 10
+      R[j + 1] = s % base
+      c = s // base
       if c > 0 then where[#where + 1] = j + 1 end
       if skip == j + 1 then c = 0 end
       if c > 0 then C[j + 1] = c end
@@ -148,20 +167,20 @@ local function subtract(L, o)
   for j = 0, n - 1 do top[j] = A[1](j) end
   if kind == "swap" then       -- immer die kleinere von der groesseren Ziffer
     for j = 0, n - 1 do
-      R[j + 1] = math.abs(top[j] - subs(j)) % 10
+      R[j + 1] = math.abs(top[j] - subs(j)) % base
       if top[j] < subs(j) and not S.wrong then S.wrong = { kind = "swap", place = j - f } end
     end
   elseif regroup then
     local changed = {}
     local function take(j, k, st)
-      if top[j] < k then take(j + 1, 1, st); top[j] = top[j] + 10 end
+      if top[j] < k then take(j + 1, 1, st); top[j] = top[j] + base end
       top[j] = top[j] - k
       changed[j] = st
     end
     for j = 0, n - 1 do
       local s = subs(j)
-      local k = max(0, -((top[j] - s) // 10))
-      if k > 0 then take(j + 1, k, j + 2); top[j] = top[j] + 10 * k; changed[j] = j + 2 end
+      local k = max(0, -((top[j] - s) // base))
+      if k > 0 then take(j + 1, k, j + 2); top[j] = top[j] + base * k; changed[j] = j + 2 end
       R[j + 1] = top[j] - s
     end
     if kind then      -- vergessen, die Nachbarstelle zu verkleinern
@@ -183,9 +202,9 @@ local function subtract(L, o)
       local c, C, where = 0, {}, {}
       for j = 0, n - 1 do
         local s = subs(j) + c
-        local d = (top[j] - s) % 10
+        local d = (top[j] - s) % base
         R[j + 1] = d
-        c = (s + d - top[j]) // 10
+        c = (s + d - top[j]) // base
         if c > 0 then where[#where + 1] = j + 1 end
         if skip == j + 1 then c = 0 end
         if c > 0 then C[j + 1] = c end
@@ -216,10 +235,10 @@ local function times(s, d)       -- Ziffernfolge mal einstellig
   local L, c, out = digits(s), 0, {}
   for i = #L, 1, -1 do
     local x = L[i] * d + c
-    table.insert(out, 1, x % 10)
-    c = x // 10
+    table.insert(out, 1, char(x % base))
+    c = x // base
   end
-  if c > 0 then table.insert(out, 1, c) end
+  if c > 0 then table.insert(out, 1, char(c)) end
   return strip(table.concat(out))
 end
 W.times = times
@@ -243,7 +262,7 @@ local function multiply(L, o)
   local P = {}
   local lead = true
   for k = 1, m do
-    local d = tonumber(sb:sub(k, k))
+    local d = val(sb:sub(k, k))
     if d ~= 0 or k == m then lead = false end
     if not lead then P[#P + 1] = { d = d, c = -(m - k), s = d == 0 and rep("0", #pa) or times(pa, d) } end
   end
@@ -287,8 +306,8 @@ local function multiply(L, o)
       while j < wide or c > 0 do
         local s = c
         for _, p in ipairs(P) do s = s + (j >= -p.c and p.dig[#p.dig - (j + p.c)] or 0) end
-        R[j + 1] = s % 10
-        c = s // 10
+        R[j + 1] = s % base
+        c = s // base
         if c > 0 then where[#where + 1] = j + 1 end
         if skip == j + 1 then c = 0 end
         if c > 0 then C[j + 1] = c end
@@ -318,8 +337,9 @@ local function divide(L, o)
   local S = sheet()
   local a, b = L[1], L[2]
   local bracket = o.layout == "bracket"
-  local divisor = math.tointeger(tonumber(strip(b.int .. b.frac)))
-  if not divisor or divisor == 0 or #strip(b.int .. b.frac) > 16 then return nil, "Durch diese Zahl kann nicht schriftlich geteilt werden" end
+  local divisor = 0
+  for _, d in ipairs(digits(b.int .. b.frac)) do divisor = divisor < 1e16 and divisor * base + d or 1e17 end
+  if divisor == 0 or divisor >= 1e16 then return nil, "Durch diese Zahl kann nicht schriftlich geteilt werden" end
   local decimal = #a.frac > 0 or #b.frac > 0
   local rest = o.remainder
   if rest == nil then rest = not decimal end
@@ -332,7 +352,7 @@ local function divide(L, o)
     local int = strip(s:sub(1, #s - f))
     s = int .. s:sub(#s - f + 1)
   end
-  local ds = tostring(divisor)
+  local ds = str(divisor)
   local n, ni = #s, #s - f                -- ni Ziffern vor dem Komma
   local r0 = 0
   if moved then S.moved = true end
@@ -373,7 +393,7 @@ local function divide(L, o)
     end
     if rest and p > ni then break end
     local d = p <= n and s:sub(p, p) or "0"
-    local x = r * 10 + tonumber(d)
+    local x = r * base + val(d)
     local q = x // divisor
     if after == 1 then
       if #quot == 0 then quot[1] = { 0, st } end
@@ -383,16 +403,16 @@ local function divide(L, o)
       if q == 0 then
         if p >= ni then quot[#quot + 1] = { 0, st + 1 } end
         r = x
-        part = tostring(x)
+        part = str(x)
         if p > n and r == 0 then break end
       else
         started = true
         st = st + 1
         if p > n then              -- Ziffern reichen nicht: Teildividend eigens schreiben
           row = row + 1
-          S.number(row, p - 1, tostring(x), 0, st)
+          S.number(row, p - 1, str(x), 0, st)
         end
-        part = tostring(x)
+        part = str(x)
       end
     else
       st = st + 1
@@ -406,13 +426,13 @@ local function divide(L, o)
       if skip then dropped = true; S.wrong = S.wrong or { kind = "zero" }
       else quot[#quot + 1] = { q, s1, col = p - 1 } end
       if q ~= 0 or o.zeros ~= false then
-        local prod = tostring(q * divisor)
+        local prod = str(q * divisor)
         S.number(row + 1, p - 1, prod, 0, s2)
         if o.minus then S.put(row + 1, p - 1 - max(#prod, #part), "-", "sign", s2) end
         S.lines[#S.lines + 1] = { r = row + 1, c1 = p - max(#prod, #part) - (o.minus and 1 or 0), c2 = p - 1, stage = s3 }
         r = x - q * divisor
         row = row + 2
-        part = tostring(r)
+        part = str(r)
         S.number(row, p - 1, part, 0, s3)
       else r = x end
     end
@@ -421,25 +441,25 @@ local function divide(L, o)
   if #quot == 0 then quot[1] = { 0, 2 } end
   if not qi then qi = #quot end
   while qi < 1 do qi = 1 end
-  local str = ""
+  local digs = ""
   for i, q in ipairs(quot) do
     local c = bracket and (dropped and quot[#quot].col - #quot + i or q.col or (ni - qi + i - 1)) or cq + i - 1
     S.put(bracket and 0 or 0, c, q[1], "digit", max(2, q[2]))
     q.c = c
-    str = str .. q[1]
+    digs = digs .. char(q[1])
   end
   local nf = #quot - qi
   if nf > 0 then S.commas[#S.commas + 1] = { r = 0, c = quot[qi].c, stage = max(2, quot[qi + 1][2]) } end
-  S.result = split(str, nf)
+  S.result = split(digs, nf)
   if period then
     S.over = { r = 0, c1 = quot[period].c, c2 = quot[#quot].c, stage = S.steps }
-    S.result.rep = str:sub(period)
-    S.result.frac = str:sub(qi + 1, period - 1)
+    S.result.rep = digs:sub(period)
+    S.result.frac = digs:sub(qi + 1, period - 1)
   end
   S.open = open
   local ce = quot[#quot].c + 1
   if open then S.put(0, ce, "...", "sign", st) end
-  S.rest = rest and tostring(r) or nil
+  S.rest = rest and str(r) or nil
   if rest and r ~= 0 then
     if o.err and (o.err.kind == "remainder" or omit and not dropped) then S.wrong = { kind = "remainder" }
     else
@@ -452,12 +472,15 @@ end
 
 function W.build(op, L, o)
   o = o or {}
-  if op == "+" then return add(L, o) elseif op == "-" then return subtract(L, o)
-  elseif op == "*" then return multiply(L, o) else return divide(L, o) end
+  local before = base
+  base = o.base or 10
+  local S, err = (op == "+" and add or op == "-" and subtract or op == "*" and multiply or divide)(L, o)
+  base = before
+  return S, err
 end
 -- erste Zahl kleiner als die Summe der uebrigen?
-function W.negative(L)
-  local s = W.build("+", { { int = "0", frac = "" }, table.unpack(L, 2) }, {}).result
+function W.negative(L, b)
+  local s = W.build("+", { { int = "0", frac = "" }, table.unpack(L, 2) }, { base = b }).result
   local f = max(#L[1].frac, #s.frac)
   return less(L[1].int .. L[1].frac .. rep("0", f - #L[1].frac), s.int .. s.frac .. rep("0", f - #s.frac))
 end
@@ -467,6 +490,7 @@ end
 ------------------------------------------------------------------------
 local function key(x) return x.r .. ":" .. x.c end
 function W.blots(op, L, o, n, rng)
+  local b = o.base or 10
   local S = W.build(op, L, o)
   local D = {}
   for i, x in ipairs(S.cells) do if x.kind == "digit" and (x.num or not x.given) then D[#D + 1] = i end end
@@ -477,20 +501,20 @@ function W.blots(op, L, o, n, rng)
     if #free == 0 then return true end
     if #free > 2 then return false end
     local found = 0
-    for v = 0, (#free == 1 and 9 or 99) do
+    for v = 0, b ^ #free - 1 do
       local M = {}
       for i, z in ipairs(L) do M[i] = { digits(z.int .. z.frac), #z.frac } end
       local w, ok = v, true
       for _, x in ipairs(free) do
-        local d = math.tointeger(w % 10 // 1)
-        w = w // 10
+        local d = math.tointeger(w % b)
+        w = w // b
         if d == 0 and x.pos == 1 and #L[x.num].int > 1 then ok = false end
         M[x.num][1][x.pos] = d
       end
       if ok then
         local Y = {}
-        for i, z in ipairs(M) do local s = table.concat(z[1]) Y[i] = { int = s:sub(1, #s - z[2]), frac = s:sub(#s - z[2] + 1) } end
-        if not (op == "-" and W.negative(Y)) then
+        for i, z in ipairs(M) do local s = "" for _, d in ipairs(z[1]) do s = s .. char(d) end Y[i] = { int = s:sub(1, #s - z[2]), frac = s:sub(#s - z[2] + 1) } end
+        if not (op == "-" and W.negative(Y, b)) then
           local B = W.build(op, Y, o)
           if B and #B.cells > 0 then
             local T, count = {}, 0
