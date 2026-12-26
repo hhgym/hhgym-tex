@@ -55,6 +55,8 @@ name that all commands can use.}
 \ArgHead
 \TAline{f}{x\textasciicircum3-2x-5}{\de{die Funktion mit der Variablen $x$}\en{the function of the variable $x$}}
 \TAline{df, ddf}{2x}{\de{erste und zweite Ableitung; ohne Angabe bestimmt sie das Paket}\en{first and second derivative; if left out, the package finds them}}
+\TAline{g, dg}{cos(x)}{\de{bei \texttt{fixed point} und \texttt{steffensen}: die Funktion, deren Fixpunkt gesucht ist, und ihre Ableitung}\en{for \texttt{fixed point} and \texttt{steffensen}: the function whose fixed point is wanted, and its derivative}}
+\TAline{a}{2}{\de{bei \texttt{heron}: die Zahl unter der Wurzel}\en{for \texttt{heron}: the number under the root}}
 \TAline{start}{2}{\de{Startwert $x_0$, sonst 1}\en{starting value $x_0$, otherwise 1}}
 \TAline{start 2}{3}{\de{zweiter Startwert $x_1$ beim Sekantenverfahren, sonst $x_0+1$}\en{second starting value $x_1$ of the secant method, otherwise $x_0+1$}}
 \TAline{from, to}{1, 3}{\de{Startintervall; ohne Angabe sucht das Paket einen Vorzeichenwechsel zwischen ganzen Zahlen}\en{starting interval; if left out, the package looks for a sign change between integers}}
@@ -85,15 +87,18 @@ the specification directly.}
 \TAline{newton}{start}{\de{Tangente an der Stelle $x_n$}\en{tangent at $x_n$}}
 \TAline{simplified newton}{start}{\de{immer die Steigung der ersten Tangente}\en{always the slope of the first tangent}}
 \TAline{halley}{start}{\de{Hyperbel mit derselben Steigung und Krümmung; braucht $f''$}\en{hyperbola with the same slope and curvature; needs $f''$}}
+\TAline{heron}{start}{\de{Newton-Verfahren für $x^2-a$, also für $\sqrt a$; der Startwert darf fehlen}\en{Newton's method for $x^2-a$, that is for $\sqrt a$; the starting value may be left out}}
+\TAline{fixed point}{start}{\de{die Funktion \texttt{g} immer wieder anwenden: $x_{n+1}=g(x_n)$}\en{apply the function \texttt{g} again and again: $x_{n+1}=g(x_n)$}}
+\TAline{steffensen}{start}{\de{Fixpunkt von \texttt{g}, aus zwei Anwendungen beschleunigt}\en{fixed point of \texttt{g}, accelerated from two applications}}
 \TAline{secant}{start, start 2}{\de{Sekante durch die letzten zwei Punkte}\en{secant through the last two points}}
 \TAline{bisection}{from, to}{\de{Intervall halbieren}\en{halve the interval}}
 \TAline{regula falsi}{from, to}{\de{Sehne durch die Randpunkte des Intervalls}\en{chord through the end points of the interval}}
 \TAline{illinois}{from, to}{\de{Regula falsi; bleibt ein Rand liegen, zählt sein Funktionswert nur halb}\en{false position; if one end stays, its function value counts only half}}
 \TAline{brent}{from, to}{\de{Halbieren, Sekante oder Interpolation, je nachdem, was sicher und schnell ist}\en{halving, secant or interpolation, whichever is safe and fast}}
 \end{hhgymTable}
-\de{Die mittlere Spalte nennt die nötigen Startwerte. Ohne \texttt{steps} rechnet das Paket drei bis fünf Schritte, mit
+\de{Die mittlere Spalte nennt die nötigen Startwerte. Ohne \texttt{steps} rechnet das Paket meist drei bis acht Schritte, mit
 \texttt{tolerance} oder \texttt{f tolerance} so viele wie nötig, höchstens 60.}
-\en{The middle column names the starting values needed. Without \texttt{steps} the package takes three to five steps, with
+\en{The middle column names the starting values needed. Without \texttt{steps} the package usually takes three to eight steps, with
 \texttt{tolerance} or \texttt{f tolerance} as many as needed, at most 60.}
 
 \subsection{\de{Funktionen eingeben}\en{Entering functions}}\label{sec:functions}
@@ -151,10 +156,10 @@ given.}
 \section{\de{Bild}\en{Picture}}
 \hhgymMacroSection{numPlot}
 \begin{NewMacroBox}{numPlot}{\oarg{\de{Optionen}\en{options}}\marg{\numDocMethod}}
-\de{Zeichnet den Graphen und darauf das Verfahren. Koordinaten: \texttt{\meta{name}-x0}, \texttt{-x1} auf der Achse,
+\de{Zeichnet den Graphen und darauf das Verfahren. Für \texttt{fixed point} und \texttt{steffensen} gibt es \cs{numCobweb} (Abschnitt~\ref{sec:iteration}). Koordinaten: \texttt{\meta{name}-x0}, \texttt{-x1} auf der Achse,
 \texttt{-P0}, \texttt{-P1} auf dem Graphen, \texttt{-root} an der Nullstelle, bei Intervallverfahren \texttt{-a} und
 \texttt{-b}.}
-\en{Draws the graph and the method on it. Coordinates: \texttt{\meta{name}-x0}, \texttt{-x1} on the axis,
+\en{Draws the graph and the method on it. For \texttt{fixed point} and \texttt{steffensen} there is \cs{numCobweb} (section~\ref{sec:iteration}). Coordinates: \texttt{\meta{name}-x0}, \texttt{-x1} on the axis,
 \texttt{-P0}, \texttt{-P1} on the graph, \texttt{-root} at the root, and \texttt{-a}, \texttt{-b} for interval
 methods.}
 \begin{hhgymTable}
@@ -275,6 +280,8 @@ root. \texttt{statement} gives the reason.}
 \TAline{a, b}{\de{Intervall}\en{interval}}{\de{Ränder vor dem Schritt}\en{end points before the step}}
 \TAline{fa, fb}{\de{Intervall}\en{interval}}{\de{Funktionswerte dort}\en{function values there}}
 \TAline{width}{\de{Intervall}\en{interval}}{\de{Breite des Intervalls}\en{width of the interval}}
+\TAline{g}{\de{Fixpunkt}\en{fixed point}}{\de{Wert $g(x_n)$}\en{value $g(x_n)$}}
+\TAline{prior, posterior}{fixed point}{\de{Fehlerschranken nach Banach; brauchen \texttt{from} und \texttt{to}, siehe Abschnitt~\ref{sec:iteration}}\en{error bounds after Banach; they need \texttt{from} and \texttt{to}, see section~\ref{sec:iteration}}}
 \TAline{kind}{brent}{\de{Art des Schritts}\en{kind of step}}
 \end{hhgymTable}
 \de{Die mittlere Spalte nennt die Verfahren, bei denen es die Tabellenspalte gibt.}
@@ -332,6 +339,10 @@ interval. Rounded values are marked with $\approx$. The length \cs{numlineskip} 
 \numSteps[digits=3]{regula falsi, f=x^2-2, from=1, to=2, steps=2}
 \end{tkzexample}
 \begin{tkzexample}[wide]
+\numSteps[statement]{heron, a=5}\qquad
+\numSteps{fixed point, g=cos(x), start=0.5, steps=3}
+\end{tkzexample}
+\begin{tkzexample}[wide]
 \numSteps[blank]{newton, f=x^2-3, start=2, steps=2}\qquad
 \numSteps[step=1, highlight]{newton, f=x^2-3, start=2, steps=2}\par
 \numSteps[formula=false, substitute=false]{secant, f=x^2-3, start=1, start 2=2}
@@ -352,7 +363,8 @@ Formel.}
 \begin{tkzexample}[wide]
 \numFormula{newton}\qquad \numFormula{newton, f=x^3-2x-5}\par
 \numFormula{secant}\qquad \numFormula[display=false]{bisection}\par
-\numFormula[general]{halley, f=x^2-2}
+\numFormula[general]{halley, f=x^2-2}\par
+\numFormula{heron, a=5}\qquad \numFormula{steffensen}
 \end{tkzexample}
 
 %======================================================================

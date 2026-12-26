@@ -5,7 +5,10 @@
 --   t, err = M.parse("2x^2-sin(x)/3")   Term mit der Variablen x; M.parse(s, "t") mit t
 --   f = M.compile(t)                    f(x) -> Zahl (auch inf oder nan), Winkel im Bogenmass
 --   M.diff(t)                           Ableitung, vereinfacht
---   M.tex(t, {lang="de", var="x_n"})    Formel; var ersetzt die Variable
+--   Zwei Variablen: M.parse(s, "x", "y"), M.compile(t)(x, y), M.partial(t, "x") oder "y"
+--   M.tex(t, {lang="de", var="x_n"})    Formel; var ersetzt die Variable (var2 die zweite);
+--                                       dot = true setzt jedes Malzeichen (zum Einsetzen von Zahlen)
+--   M.sub(t, u)                         Differenz zweier Terme
 --   M.poly(t)                           Koeffizienten {a0, a1, ...} als Brueche aus
 --                                       hhgym-base-rational, nil bei anderen Funktionen
 --   M.frompoly({a0, a1, ...})           Term zu Koeffizienten
@@ -29,7 +32,7 @@ local function num(v)
   if v == floor(v) and abs(v) < 2 ^ 53 then v = math.tointeger(v) or v end
   return { op = "num", v = v }
 end
-local X = { op = "var" }
+local X, Y = { op = "var", name = "x" }, { op = "var", name = "y" }
 M.num, M.var = num, X
 local function is(a, v) return a.op == "num" and a.v == v end
 local function isnum(a) return a.op == "num" end
@@ -88,7 +91,7 @@ end
 function div(a, b)
   if is(a, 0) and not is(b, 0) then return num(0) end
   if is(b, 1) then return a end
-  if a.op == "var" and b.op == "var" then return num(1) end
+  if a.op == "var" and a == b then return num(1) end
   if a.op == "neg" then return neg(div(a.a, b)) end
   if isnum(b) and b.v < 0 then return neg(div(a, num(-b.v))) end
   if isnum(a) and a.v < 0 then return neg(div(num(-a.v), b)) end
@@ -114,7 +117,7 @@ local function fun(name, a) return { op = "fun", name = name, a = a } end
 ------------------------------------------------------------------------
 -- Lesen
 ------------------------------------------------------------------------
-function M.parse(src, var)
+function M.parse(src, var, var2)
   var = var or "x"
   local s = K.stripbraces(tostring(src or ""))
   local p = 1
@@ -126,6 +129,7 @@ function M.parse(src, var)
     skip()
     for _, f in ipairs(funs) do if s:sub(p, p + #f - 1) == f then return "fun", f end end
     if s:sub(p, p + #var - 1) == var then return "var", var end
+    if var2 and s:sub(p, p + #var2 - 1) == var2 then return "var2", var2 end
     if s:sub(p, p + 1) == "pi" then return "const", "pi" end
     if s:sub(p, p) == "e" then return "const", "e" end
   end
@@ -147,6 +151,7 @@ function M.parse(src, var)
     if not kind then fail("'" .. s:sub(p, p + 7) .. "' ist unbekannt") end
     p = p + #w
     if kind == "var" then return X end
+    if kind == "var2" then return Y end
     if kind == "const" then return { op = "const", name = w } end
     local k
     if peek() == "^" then                    -- sin^2(x)
@@ -220,23 +225,27 @@ local const = { pi = math.pi, e = math.exp(1) }
 function M.compile(t)
   local o = t.op
   if o == "num" then local v = t.v + 0.0 return function() return v end end
-  if o == "var" then return function(x) return x end end
+  if o == "var" then
+    if t == Y then return function(_, y) return y end end
+    return function(x) return x end
+  end
   if o == "const" then local v = const[t.name] return function() return v end end
-  if o == "neg" then local a = M.compile(t.a) return function(x) return -a(x) end end
-  if o == "fun" then local f, a = E[t.name], M.compile(t.a) return function(x) return f(a(x)) end end
+  if o == "neg" then local a = M.compile(t.a) return function(x, y) return -a(x, y) end end
+  if o == "fun" then local f, a = E[t.name], M.compile(t.a) return function(x, y) return f(a(x, y)) end end
   local a, b = M.compile(t.a), M.compile(t.b)
-  if o == "add" then return function(x) return a(x) + b(x) end end
-  if o == "sub" then return function(x) return a(x) - b(x) end end
-  if o == "mul" then return function(x) return a(x) * b(x) end end
-  if o == "div" then return function(x) return a(x) / b(x) end end
-  return function(x) return a(x) ^ b(x) end
+  if o == "add" then return function(x, y) return a(x, y) + b(x, y) end end
+  if o == "sub" then return function(x, y) return a(x, y) - b(x, y) end end
+  if o == "mul" then return function(x, y) return a(x, y) * b(x, y) end end
+  if o == "div" then return function(x, y) return a(x, y) / b(x, y) end end
+  return function(x, y) return a(x, y) ^ b(x, y) end
 end
 
 ------------------------------------------------------------------------
 -- Ableiten
 ------------------------------------------------------------------------
+local wrt = nil                            -- partielle Ableitung: nur diese Variable zaehlt
 local function constant(t)
-  if t.op == "var" then return false end
+  if t.op == "var" then return wrt ~= nil and t ~= wrt end
   return (not t.a or constant(t.a)) and (not t.b or constant(t.b))
 end
 M.constant = constant
@@ -274,6 +283,13 @@ function diff(t)
   if constant(t.a) then return mul(mul(fun("ln", t.a), t), diff(t.b)) end
   return mul(t, add(mul(diff(t.b), fun("ln", t.a)), div(mul(t.b, diff(t.a)), t.a)))
 end
+function M.partial(t, v)
+  wrt = v == "y" and Y or X
+  local d = diff(t)
+  wrt = nil
+  return d
+end
+M.sub = sub
 -- bei Polynomen auch ausmultipliziert, wenn das kuerzer ist
 function M.diff(t)
   local d = diff(t)
@@ -305,7 +321,7 @@ function M.tex(t, o)
   function go(a)
     local op = a.op
     if op == "num" then return number(a.v), a.v < 0 and 1 or 4 end
-    if op == "var" then return var, 4 end
+    if op == "var" then return a == Y and (o.var2 or "y") or var, 4 end
     if op == "const" then return a.name == "pi" and "\\pi" or "\\mathrm{e}", 4 end
     if op == "neg" then return "-" .. wrap(a.a, 2), 1 end
     if op == "add" then return wrap(a.a, 1) .. "+" .. wrap(a.b, a.b.op == "neg" and 2 or 1), 1 end
@@ -316,7 +332,7 @@ function M.tex(t, o)
       local l, r = minus and "-" .. number(-a.a.v) or wrap(a.a, 2), wrap(a.b, 2)
       local first = a.b
       while first.op == "mul" or first.op == "pow" and first.a.op ~= "fun" do first = first.a end
-      local sep = ""
+      local sep = o.dot and "\\cdot " or ""
       if first.op == "num" or first.op == "div" or a.a.op == "div" and a.b.op == "div" then sep = "\\cdot " end
       return l .. sep .. r, minus and 1 or 2
     end
@@ -348,7 +364,10 @@ function M.poly(t)
     local v = Q.parse(string.format("%.15g", t.v))
     return { v or Q.float(t.v) }
   end
-  if o == "var" then return { Q.new(0), Q.new(1) } end
+  if o == "var" then
+    if t == Y then return nil end
+    return { Q.new(0), Q.new(1) }
+  end
   if o == "const" then return { Q.float(const[t.name]) } end
   if o == "fun" then return constant(t) and { Q.float(M.compile(t)(0)) } or nil end
   local a = M.poly(t.a)

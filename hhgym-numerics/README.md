@@ -7,11 +7,14 @@ das Verfahren und den Startwert einmal an. Daraus entstehen ein Bild mit allen
 Tangenten oder Intervallen, eine Tabelle der Näherungen und der ausgeschriebene
 Rechenweg.
 
-Diese Fassung behandelt Nullstellen: Bisektion, Newton-, Halley- und
+Der Kern behandelt Nullstellen: Bisektion, Newton-, Halley- und
 Sekantenverfahren, Regula falsi, Illinois und Brent, dazu das Horner-Schema und
 alle Nullstellen eines Polynoms zugleich. Ableitungen bestimmt das Paket selbst.
 Tabellen und Rechenwege gibt es auch mit Lücken und mit Lösungen in Rot, Bilder
 auch schrittweise und für den Schwarzweißdruck.
+
+Zwei Bibliotheken ergänzen Fixpunkte und Konvergenz sowie den euklidischen
+Algorithmus mit Kettenbrüchen.
 
 ## Dokumentation
 
@@ -45,6 +48,16 @@ auch schrittweise und für den Schwarzweißdruck.
 | `\numHorner` | Horner-Schema, Nullstellen abspalten |
 | `\numRootsPlot`, `\numRootsTable` | alle Nullstellen eines Polynoms zugleich, auch komplexe |
 | `\numgap`, `\numsolution`, `\numset` | Lücken, Lösungen, Voreinstellungen |
+
+## Bibliotheken
+
+Laden mit `\usepackage[iteration,euclidean]{hhgym-numerics}` oder
+`\usetikznumericslibrary{iteration,euclidean}`.
+
+| Bibliothek | Befehle | Inhalt |
+|---|---|---|
+| `iteration` | `\numCobweb`, `\numBanach`, `\numOrder`, `\numAitken`, `\numBasins`, `\numSystemPlot`, `\numSystemTable`, `\numSystemSteps` | Spinnwebdiagramm, Fixpunktsatz von Banach, Konvergenzordnung, Beschleunigung, Einzugsbereiche, Newton-Verfahren mit zwei Variablen |
+| `euclidean` | `\numEuclid`, `\numEuclidSquares`, `\numEuclidTable`, `\numEuclidSubtract`, `\numEuclidCount`, `\numEuclidMap`, `\numEuclidValue`, `\numContinuedFraction`, `\numConvergents` | euklidischer Algorithmus, Vielfachsumme, Zahl der Schritte, Kettenbrüche und Näherungsbrüche |
 
 ## Benötigt
 

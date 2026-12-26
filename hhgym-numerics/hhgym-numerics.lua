@@ -7,7 +7,7 @@
 -- Das Argument eines Befehls ist die Angabe eines Verfahrens, z. B. "newton, f=x^2-2, start=2".
 -- Gerechnet wird in hhgym-base-rootfinding.lua, Terme liest hhgym-base-term.lua.
 -- Teile: -plot (Koordinatensysteme), -roots (Nullstellen), -polynomial (Horner-Schema, alle
--- Nullstellen). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
+-- Nullstellen), -iteration (Fixpunkte, Konvergenz), -euclidean (euklidischer Algorithmus). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
@@ -76,8 +76,8 @@ end
 ------------------------------------------------------------------------
 -- Angabe eines Verfahrens lesen und rechnen
 ------------------------------------------------------------------------
-local alias = { ["false position"] = "regula falsi", falsi = "regula falsi", bisect = "bisection", simplified = "simplified newton" }
-local keys = D.set("f;df;ddf;start;start 2;from;to;steps;tolerance;f tolerance;round;method;name")
+local alias = { ["false position"] = "regula falsi", falsi = "regula falsi", bisect = "bisection", simplified = "simplified newton", ["fixed"] = "fixed point" }
+local keys = D.set("f;df;ddf;g;dg;a;start;start 2;from;to;steps;tolerance;f tolerance;round;method;name")
 T.methods = S.family
 function T.function_of(m, what)
   local t, err = M.parse(m.f == nil and "x^2-2" or m.f)
@@ -103,24 +103,42 @@ function T.problem(spec, what)
   for _, it in ipairs(p.order) do
     local w = alias[it.k] or it.k
     if it.v == nil and S.family[w] then method = w
+    elseif it.v == nil and w == "heron" then method = "newton" m.heron = true
     elseif it.k == "method" then method = alias[it.v] or it.v
     elseif not keys[it.k] then warn(what .. ": Angabe '" .. it.raw .. "' unbekannt") end
   end
   if method and not S.family[method] then warn(what .. ": Verfahren '" .. method .. "' gibt es nicht") method = nil end
   method = method or "newton"
   local P = { method = method, family = S.family[method], m = m }
-  P.t = T.function_of(m, what)
   local function derivative(v, t)
     if v == nil then return M.diff(t) end
     local d, err = M.parse(v)
     if not d then warn(err) end
     return d or M.diff(t)
   end
-  P.dt = derivative(m.df, P.t)
-  P.ddt = derivative(m.ddf, P.dt)
+  if P.family == "fixed" then                                -- f = g(x) - x
+    if m.g == nil then warn(what .. ": g=... fehlt, es gilt g=cos(x)") end
+    local g, err = M.parse(m.g == nil and "cos(x)" or m.g)
+    if not g then warn(err) g = M.parse("cos(x)") end
+    P.tg, P.dtg = g, derivative(m.dg, g)
+    P.g, P.dg = M.compile(P.tg), M.compile(P.dtg)
+    P.t = M.sub(g, M.var)
+    m = setmetatable({ df = false, ddf = false }, { __index = m })
+    P.dt = M.sub(P.dtg, M.num(1))
+    P.ddt = M.diff(P.dtg)
+  else
+    if m.heron then                                          -- Newton fuer x^2 - a
+      P.heron = T.number(m.a, 2)
+      if P.heron <= 0 then warn(what .. ": a muss positiv sein") P.heron = 2 end
+      P.t = M.sub(M.parse("x^2"), M.num(P.heron))
+      if m.start == nil then m.start = tostring(floor(math.sqrt(P.heron)) + 1) end
+    else P.t = T.function_of(m, what) end
+    P.dt = derivative(m.df, P.t)
+    P.ddt = derivative(m.ddf, P.dt)
+  end
   P.f, P.df, P.ddf = M.compile(P.t), M.compile(P.dt), M.compile(P.ddt)
   P.round = m.round and T.int(m.round, 4, 0, 12) or nil
-  local o = { method = method, f = P.f, df = P.df, ddf = P.ddf, round = P.round,
+  local o = { method = method, f = P.f, df = P.df, ddf = P.ddf, g = P.g, round = P.round,
     steps = m.steps and T.int(m.steps, 4, 1, 60) or nil, tol = T.number(m.tolerance), ftol = T.number(m["f tolerance"]) }
   local a, b = T.number(m.from), T.number(m.to)
   if P.family == "bracket" then
@@ -136,6 +154,17 @@ function T.problem(spec, what)
     o.x1 = T.number(m["start 2"], m.start == nil and b or o.x0 + 1)
     if o.x0 == o.x1 then warn(what .. ": die beiden Startwerte sind gleich") o.x1 = o.x0 + 1 end
   else o.x0 = T.number(m.start, a or 1) end
+  -- eine Naeherung aus der vorigen, soweit sie nur von ihr abhaengt
+  if method == "newton" then P.map = function(x) return x - P.f(x) / P.df(x) end
+  elseif method == "halley" then P.map = function(x) local u, v = P.f(x), P.df(x) return x - 2 * u * v / (2 * v * v - u * P.ddf(x)) end
+  elseif method == "fixed point" then P.map = P.g
+  elseif method == "steffensen" then
+    P.map = function(x)
+      local y = P.g(x)
+      local v = P.g(y) - 2 * y + x
+      return v == 0 and y or x - (y - x) ^ 2 / v
+    end
+  end
   P.o, P.r = o, S.run(o)
   local r = P.r
   if r.status == "no sign change" then
@@ -156,22 +185,51 @@ function T.result(P, C, d)
     return say("$f$ hat an beiden Enden des Intervalls dasselbe Vorzeichen.", "$f$ has the same sign at both ends of the interval.") end
   if not L then return say("$f$ ist am Rand nicht definiert.", "$f$ is not defined at the boundary.") end
   local x = T.xname(P, L.n)
-  if r.status == "flat" then
+  if r.status == "flat" and P.family == "fixed" then return say("Der Nenner ist null: kein weiterer Schritt möglich.", "The denominator is zero: no further step possible.")
+  elseif r.status == "flat" then
     return P.family == "secant" and say("Die Sekante ist waagerecht: kein weiterer Schritt möglich.", "The secant is horizontal: no further step possible.")
       or say("Die Tangente bei $" .. x .. "$ ist waagerecht: kein weiterer Schritt möglich.", "The tangent at $" .. x .. "$ is horizontal: no further step possible.")
   elseif r.status == "undefined" then
-    return say("$f$ ist bei $" .. x .. "=" .. T.short(L.x, d, C.lang) .. "$ nicht definiert.", "$f$ is not defined at $" .. x .. "=" .. T.short(L.x, d, C.lang) .. "$.")
+    local f = P.family == "fixed" and "$g$" or "$f$"
+    return say(f .. " ist bei $" .. x .. "=" .. T.short(L.x, d, C.lang) .. "$ nicht definiert.", f .. " is not defined at $" .. x .. "=" .. T.short(L.x, d, C.lang) .. "$.")
   elseif r.status == "cycle" then
     return say("Die Werte wiederholen sich: $" .. x .. "=" .. T.xname(P, L.n - r.period) .. "$.", "The values repeat: $" .. x .. "=" .. T.xname(P, L.n - r.period) .. "$.")
-  elseif r.status == "diverges" then return say("Die Werte laufen von der Nullstelle weg.", "The values move away from the root.") end
+  elseif r.status == "diverges" then
+    if P.family == "fixed" then return say("Die Werte laufen vom Fixpunkt weg.", "The values move away from the fixed point.") end
+    return say("Die Werte laufen von der Nullstelle weg.", "The values move away from the root.")
+  end
   local s, exact = T.short(L.x, d, C.lang)
-  if r.status == "exact" then return say("Nullstelle: ", "Root: ") .. "$" .. x .. (exact and "=" or "\\approx ") .. s .. "$" end
+  if r.status == "exact" then return (P.family == "fixed" and say("Fixpunkt: ", "Fixed point: ") or say("Nullstelle: ", "Root: ")) .. "$" .. x .. (exact and "=" or "\\approx ") .. s .. "$" end
   return say("Näherung: ", "Approximation: ") .. "$" .. x .. (exact and "=" or "\\approx ") .. s .. "$"
+end
+
+-- Luecken: blank (alles) oder gaps (Anzahl, all, Nummern)
+function T.gapset(m, n) return K.bool(m.blank, false) and B.pick("all", 1, n) or m.gaps and B.gaps(m.gaps, R.num(m.seed, 1), n, warn) or {} end
+-- Tabelle, in der alles ausser given(i, c) eine Luecke sein kann; liefert rechten und unteren Rand
+function T.table(C, m, head, rows, given, more)
+  local id, n = {}, 0
+  for i, r in ipairs(rows) do
+    id[i] = {}
+    for c, s in ipairs(r) do if s ~= "" and not given(i, c) then n = n + 1 id[i][c] = n end end
+  end
+  local G = T.gapset(m, n)
+  local t = { style = "num", head = head, rows = rows, h = R.num(m["row height"], 0.6), sol = C.sol,
+    stage = function(i) return i end, hide = function(i, c) return id[i][c] and G[id[i][c]] end }
+  for k, v in pairs(more or {}) do t[k] = v end
+  return B.draw(C.o, t)
+end
+-- Satz unter einem Bild oder einer Tabelle
+function T.sentence(C, low, stage, s, x)
+  C.o:stage(stage)
+  C.o:node("num text, anchor=north west", { x or 0, low - 0.15 }, s)
+  C.o:track((x or 0) + 3, low - 0.7)
 end
 
 require("hhgym-numerics-plot")(T)
 require("hhgym-numerics-roots")(T)
 require("hhgym-numerics-polynomial")(T)
+require("hhgym-numerics-iteration")(T)
+require("hhgym-numerics-euclidean")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

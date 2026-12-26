@@ -59,15 +59,15 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-inequalities.lua` | Punktmengen der Ebene aus Gleichungen und Ungleichungen: lesen, in Flächen, Bögen und Ecken zerlegen, entscheiden, welche Ränder und Ecken dazugehören; genutzt von hhgym-sets |
 | `hhgym-base-divisors.lua` | Primfaktoren, Teiler, ggT und kgV, Faktoren auf Venn-Bereiche verteilen; genutzt von hhgym-sets und hhgym-arithmetic |
 | `hhgym-base-heron.lua` | Heron-Verfahren für Quadratwurzeln: Näherungen als exakte Brüche, richtige Stellen, Rechtecke zeichnen; genutzt von hhgym-arithmetic |
-| `hhgym-base-euclidean.lua` | euklidischer Algorithmus: Divisionskette, Vielfachsumme, Rechteck mit Quadraten auslegen, beides auch zeichnen; genutzt von hhgym-arithmetic |
+| `hhgym-base-euclidean.lua` | euklidischer Algorithmus: Divisionskette, Vielfachsumme, Rechteck mit Quadraten auslegen, beides auch zeichnen; Zahl der Schritte, Kettenbrüche und Näherungsbrüche; genutzt von hhgym-arithmetic, hhgym-numerics |
 | `hhgym-base-infinite.lua` | Unendliche Mengen: Wege durch das Gitter, n-tes Element und Platz in ℤ, ℕ×ℕ, ℚ oder den Werten eines Terms, Hilberts Hotel, Ziffern für das Diagonalverfahren; genutzt von hhgym-sets |
 | `hhgym-base-upset.lua` | Schnittgrößen vieler Mengen aus Anzahlen, Elementen oder CSV-Umfragen, sortieren und filtern; genutzt von hhgym-sets |
 | `hhgym-base-numbersets.lua` | Zahlen (auch in LaTeX) den Bereichen ℕ, ℤ, ℚ, ℝ, ℂ, ℍ zuordnen; genutzt von hhgym-sets |
 | `hhgym-base-venn.lua` | Kurven für Venn-Diagramme mit drei bis sieben Mengen (Ellipsen, Venn, Edwards, Dreiecke, Sinuskurven, drehsymmetrisch, Carroll); genutzt von hhgym-sets |
 | `hhgym-base-logic.lua` | Aussagenlogik: Terme vereinfachen (Quine-McCluskey, mit beliebigen Werten), Normalformen, Teilausdrücke, Syllogismen prüfen; genutzt von hhgym-logic und hhgym-sets |
 | `hhgym-base-rational.lua` | Exakte Brüche: lesen (Brüche, Dezimalzahlen, Prozente), rechnen, vergleichen; bei zu großen Zahlen weiter mit Dezimalzahlen; genutzt von hhgym-stochastics und hhgym-arithmetic |
-| `hhgym-base-term.lua` | Funktionsterme mit einer Variablen: lesen (auch `2x`, `sin(x)`, `e^x`), auswerten, ableiten, als Formel setzen, Koeffizienten von Polynomen; genutzt von hhgym-numerics |
-| `hhgym-base-rootfinding.lua` | Nullstellenverfahren mit allen Zwischenschritten: Newton, Halley, Sekanten, Bisektion, Regula falsi, Illinois, Brent; alle Nullstellen eines Polynoms (Weierstraß); genutzt von hhgym-numerics |
+| `hhgym-base-term.lua` | Funktionsterme mit einer oder zwei Variablen: lesen (auch `2x`, `sin(x)`, `e^x`), auswerten, ableiten, als Formel setzen, Koeffizienten von Polynomen; genutzt von hhgym-numerics |
+| `hhgym-base-rootfinding.lua` | Nullstellenverfahren mit allen Zwischenschritten: Newton, Halley, Sekanten, Bisektion, Regula falsi, Illinois, Brent, Fixpunkte, Steffensen; Konvergenzordnung, Fehlerschranken, zwei Variablen; alle Nullstellen eines Polynoms (Weierstraß); genutzt von hhgym-numerics |
 | `hhgym-base-table.lua` | Tabellen zeichnen, Textbreiten schätzen, Lücken auswählen; genutzt von hhgym-arithmetic und hhgym-numerics |
 | `hhgym-base-numerals.lua` | Zahlen Ziffer für Ziffer: lesen (auch Perioden), runden, verschieben, in LaTeX setzen, Zahlwörter (de, en), römische Zahlen; genutzt von hhgym-arithmetic |
 | `hhgym-base-written.lua` | schriftliches Rechnen: jede Ziffer mit Ort, Übertrag und Schritt, auch mit Komma, Rest, Periode, eingebautem Fehler und eindeutig lösbaren Klecksen; genutzt von hhgym-arithmetic |

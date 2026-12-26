@@ -6,9 +6,10 @@
 --   V:p(x, y)                                Punkt in cm (weit ausserhalb: begrenzt)
 --   T.axes(C, V, opts)                       Achsen, Teilstriche, Zahlen, Gitter
 --   T.graph(C, V, f, stil)                   Graph, mit Luecken bei Polen und Definitionsluecken
+--   T.graphlabel(C, V, f, text, lage, abstand)   Name des Graphen
 --   T.clip(C, V, function() .. end)          Zeichnung auf das Fenster beschraenken
 return function(T)
-local K, D, B, R = T.K, T.D, T.B, T.R
+local K, D, B, R, warn = T.K, T.D, T.B, T.R, T.warn
 local fmt, max, min, abs, floor, ceil = K.fmt, math.max, math.min, math.abs, math.floor, math.ceil
 
 local V = {}
@@ -159,6 +160,38 @@ function T.graph(C, v, f, style)
     C.o:run(style, L)
   end
   return pieces
+end
+
+-- Name eines Graphen; at: Lage wie "left" oder "2.5 above", gap: zusaetzlicher Abstand
+function T.graphlabel(C, V, f, s, at, gap)
+  local o = C.o
+  local finite = function(x) return type(x) == "number" and x == x and abs(x) < math.huge end
+  local where = type(at) == "string" and at or nil
+  local x, side = nil, "right"
+  if where then
+    local n, word = where:match("^%s*([%-%d%.]*)%s*(.-)%s*$")
+    x = tonumber(n)
+    if word ~= "" then side = word end
+  end
+  if not T.sides[side] then warn("pos: '" .. side .. "' ist keine Lage") side = "right" end
+  if not x then                                            -- letzte Stelle des Graphen im Fenster
+    for i = 200, 0, -1 do
+      local t = V.x1 + (V.x2 - V.x1) * i / 200
+      local y = f(t)
+      if finite(y) and y > V.y1 and y < V.y2 then x = t break end
+    end
+    x = x or V.x2
+    if not where then
+      local y = f(x)
+      side = y == y and y > (V.y1 + V.y2) / 2 and x > V.x1 + 0.6 * (V.x2 - V.x1) and "above" or "right"
+    end
+  end
+  local y = f(x)
+  if finite(y) then
+    local p, u = V:p(x, y), T.sides[side]
+    local g = 0.12 + (T.cm(gap) or 0)
+    o:node("num graph label, anchor=" .. u[3], { p[1] + u[1] * g, p[2] + u[2] * g }, s)
+  end
 end
 
 -- Platz fuer Beschriftungen auf einer Achse: belegte Abschnitte merken

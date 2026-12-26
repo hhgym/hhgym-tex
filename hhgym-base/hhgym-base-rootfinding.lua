@@ -4,6 +4,7 @@
 --   local S = require('hhgym-base-rootfinding')
 --   r = S.run{method=, f=, df=, ddf=, x0=, x1=, a=, b=, steps=, tol=, ftol=, round=}
 --     method   "newton", "simplified newton", "halley" (Startwert x0), "secant" (x0, x1),
+--              "fixed point", "steffensen" (Startwert x0, Funktion g; f = g(x) - x, df dazu),
 --              "bisection", "regula falsi", "illinois", "brent" (Intervall a, b)
 --     steps    Zahl der Schritte; tol: Ende, wenn sich x um weniger aendert (Intervallverfahren:
 --              wenn das Intervall schmaler ist); ftol: Ende, wenn |f(x)| kleiner ist
@@ -14,14 +15,19 @@
 --   r.a, r.b   letztes Intervall;  r.root  Nullstelle auf Maschinengenauigkeit, wenn eine gefunden wurde
 --   r.status   "steps", "tolerance", "exact", "flat" (Ableitung oder Nenner null), "cycle" (mit r.period),
 --              "diverges", "undefined", "no sign change"
---   S.family[method] = "open" | "secant" | "bracket"
+--   S.family[method] = "open" | "secant" | "bracket" | "fixed"
+--   S.aitken(x)      beschleunigte Folge zu { x0, x1, ... }, zwei Glieder kuerzer
+--   S.order(e)       geschaetzte Konvergenzordnung zu den Fehlern { e0, e1, ... }: p[i] ab i = 3
+--   S.contraction(g, dg, a, b)    lo, hi, q: Bildbereich und groesstes |g'| auf [a, b] (abgetastet)
+--   S.system{f=, g=, fx=, fy=, gx=, gy=, x=, y=, steps=, tol=, round=}   Newton mit zwei Variablen:
+--                    r.x = { {n=, x=, y=, f=, g=, fx=, fy=, gx=, gy=, dx=, dy=}, ... }, r.status
 --   S.durandkerner(c, n, radius)   alle Nullstellen des Polynoms c[1] + c[2] x + ...: { [0]={{re,im},..}, {..} }
 local S = {}
 local N = require("hhgym-base-num")
 local abs, max, min, huge = math.abs, math.max, math.min, math.huge
-S.family = { newton = "open", ["simplified newton"] = "open", halley = "open", secant = "secant",
+S.family = { newton = "open", ["simplified newton"] = "open", halley = "open", ["fixed point"] = "fixed", steffensen = "fixed", secant = "secant",
   bisection = "bracket", ["regula falsi"] = "bracket", illinois = "bracket", brent = "bracket" }
-S.steps = { newton = 4, ["simplified newton"] = 5, halley = 3, secant = 4, bisection = 5, ["regula falsi"] = 4, illinois = 4, brent = 5 }
+S.steps = { newton = 4, ["simplified newton"] = 5, halley = 3, ["fixed point"] = 8, steffensen = 3, secant = 4, bisection = 5, ["regula falsi"] = 4, illinois = 4, brent = 5 }
 local function finite(x) return type(x) == "number" and x == x and x ~= huge and x ~= -huge end
 
 local function polish(f, x, a, b)            -- Nullstelle nahe x auf volle Genauigkeit
@@ -135,6 +141,10 @@ function S.run(o)
       if method == "newton" then u, v = e.f, e.df
       elseif method == "simplified newton" then slope = slope or e.df; u, v = e.f, slope
       elseif method == "halley" then u, v = 2 * e.f * e.df, 2 * e.df * e.df - e.f * e.ddf
+      elseif method == "fixed point" then u, v = -e.f, 1
+      elseif method == "steffensen" then
+        local y1 = rd(o.g(e.x))
+        u, v = e.f * e.f, rd(o.g(y1)) - 2 * y1 + e.x
       else
         local q = r.x[#r.x - 1]
         u, v = e.f * (e.x - q.x), e.f - q.f
@@ -149,7 +159,7 @@ function S.run(o)
       if done(e.f) then break end
       if abs(y) > 1e8 * max(1, abs(o.x0)) then r.status = "diverges" break end
       if small(q.x, y) or q.x == y then r.status = "tolerance" break end
-      if r.family == "open" then
+      if r.family == "open" or r.family == "fixed" then
         for i = 1, #r.x - 2 do
           if abs(r.x[i].x - y) < 1e-9 * max(1, abs(y)) and abs(e.f) > 1e-7 then r.status, r.period = "cycle", #r.x - i end
         end
@@ -179,6 +189,56 @@ function S.run(o)
       end
     end
     if not r.root and o.df and (r.status == "tolerance") and abs(f0(w)) < 1e-9 then r.root = w end
+  end
+  return r
+end
+
+function S.aitken(x)
+  local L = {}
+  for i = 1, #x - 2 do
+    local u, v = x[i + 1] - x[i], x[i + 2] - 2 * x[i + 1] + x[i]
+    L[i] = v == 0 and x[i + 2] or x[i] - u * u / v
+  end
+  return L
+end
+function S.order(e)
+  local p = {}
+  for i = 3, #e do
+    local a, b, c = e[i - 2], e[i - 1], e[i]
+    if a > 0 and b > 0 and c > 0 and a ~= b then p[i] = math.log(c / b) / math.log(b / a) end
+  end
+  return p
+end
+function S.contraction(g, dg, a, b)
+  local lo, hi, q, n = huge, -huge, 0, 2000
+  for i = 0, n do
+    local x = a + (b - a) * i / n
+    local y, d = g(x), dg(x)
+    if not finite(y) or not finite(d) then return nil end
+    lo, hi, q = min(lo, y), max(hi, y), max(q, abs(d))
+  end
+  return lo, hi, q
+end
+function S.system(o)
+  local p = o.round and 10 ^ o.round
+  local function rd(v) return p and finite(v) and math.floor(v * p + 0.5) / p or v end
+  local r = { x = {}, status = "steps" }
+  local x, y = rd(o.x), rd(o.y)
+  local limit = o.steps or o.tol and 60 or 4
+  for n = 0, limit do
+    local e = { n = n, x = x, y = y }
+    for _, k in ipairs { "f", "g", "fx", "fy", "gx", "gy" } do e[k] = rd(o[k](x, y)) end
+    r.x[#r.x + 1] = e
+    if not (finite(e.f) and finite(e.g)) then r.status = "undefined" break end
+    if e.f == 0 and e.g == 0 then r.status = "exact" break end
+    local q = r.x[#r.x - 1]
+    if o.tol and q and max(abs(q.dx), abs(q.dy)) < o.tol then r.status = "tolerance" break end
+    if max(abs(x), abs(y)) > 1e8 then r.status = "diverges" break end
+    if n == limit then break end
+    local d = e.fx * e.gy - e.fy * e.gx
+    if not finite(d) or abs(d) < 1e-13 then r.status = "flat" break end
+    e.dx, e.dy = rd((-e.f * e.gy + e.g * e.fy) / d), rd((-e.g * e.fx + e.f * e.gx) / d)
+    x, y = rd(x + e.dx), rd(y + e.dy)
   end
   return r
 end

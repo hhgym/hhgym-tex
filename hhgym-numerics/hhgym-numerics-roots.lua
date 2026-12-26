@@ -63,6 +63,9 @@ local function formula(P, C, general)
   end
   local function par(s) return general and s or "\\left(" .. s .. "\\right)" end
   local w = P.method
+  if w == "fixed point" then return new .. "=" .. (general and "g(x_n)" or M.tex(P.tg, { lang = C.lang, var = x })) end
+  if w == "steffensen" then return new .. "=x_n-\\frac{(g(x_n)-x_n)^2}{g(g(x_n))-2\\,g(x_n)+x_n}" end
+  if P.heron then return new .. "=\\frac{1}{2}\\left(x_n+\\frac{" .. (T.short(P.heron, 6, C.lang)) .. "}{x_n}\\right)" end
   if w == "newton" then return new .. "=" .. x .. "-\\frac{" .. F(0, x) .. "}{" .. F(1, x) .. "}" end
   if w == "simplified newton" then
     return new .. "=" .. x .. "-\\frac{" .. F(0, x) .. "}{" .. (general and "f'(x_0)" or F(1, "x_0")) .. "}" end
@@ -76,8 +79,9 @@ local function formula(P, C, general)
 end
 T.textknown.numFormula = "general;display"
 T.texts.numFormula = function(a, m, C)
-  local has = K.parse(a[1]).map.f ~= nil
-  local P = T.problem(has and a[1] or a[1] .. ", f=x^2-2", "numFormula")
+  local map = K.parse(a[1]).map
+  local has = map.f ~= nil or map.g ~= nil or map.a ~= nil
+  local P = T.problem(has and a[1] or a[1] .. ", f=x^2-2, g=cos(x)", "numFormula")
   local s = formula(P, C, K.bool(m.general, not has))
   if not s then warn("numFormula: fuer brent gibt es keine einzelne Formel") return "" end
   return "\\ensuremath{" .. (K.bool(m.display, true) and "\\displaystyle " or "") .. s .. "}"
@@ -128,7 +132,14 @@ T.texts.numSteps = function(a, m, C)
       local e, p, q = r.x[i], r.x[i - 1], r.x[i - 2]
       exact = true
       local mid
-      if P.method == "newton" or P.method == "simplified newton" then
+      if P.heron then mid = "\\frac{1}{2}\\left(" .. num(p.x) .. "+\\frac{" .. num(P.heron) .. "}{" .. num(p.x) .. "}\\right)"
+      elseif P.method == "fixed point" then
+        num(p.x)
+        mid = M.tex(P.tg, { lang = C.lang, var = neg(p.x), dot = true })
+      elseif P.method == "steffensen" then
+        local y = p.f + p.x
+        mid = num(p.x) .. "-\\frac{(" .. num(y) .. "-" .. neg(p.x) .. ")^2}{" .. num(P.g(y)) .. "-2\\cdot" .. neg(y) .. "+" .. neg(p.x) .. "}"
+      elseif P.method == "newton" or P.method == "simplified newton" then
         mid = num(p.x) .. "-\\frac{" .. num(p.f) .. "}{" .. num(P.method == "newton" and p.df or r.x[1].df) .. "}"
       elseif P.method == "halley" then
         mid = num(p.x) .. "-\\frac{2\\cdot" .. neg(p.f) .. "\\cdot" .. neg(p.df) .. "}{2\\cdot" .. neg(p.df) .. "^2-" .. neg(p.f) .. "\\cdot" .. neg(p.ddf) .. "}"
@@ -139,10 +150,10 @@ T.texts.numSteps = function(a, m, C)
   G = K.bool(m.blank, false) and B.pick("all", 1, count) or m.gaps and B.gaps(m.gaps, R.num(m.seed, 1), count, warn) or {}
   local at = m.step and T.int(m.step, 1, 0, 99)
   local out = {}
-  local general = K.bool(m["function"], false) and { "f(x)", "&=" .. M.tex(P.t, { lang = C.lang }) }
+  local general = K.bool(m["function"], false) and { P.tg and "g(x)" or "f(x)", "&=" .. M.tex(P.tg or P.t, { lang = C.lang }) }
   if general then
     out[1] = general[1] .. general[2]
-    if r.family == "open" then out[#out + 1] = "f'(x)&=" .. M.tex(P.dt, { lang = C.lang }) end
+    if r.family == "open" and not P.heron then out[#out + 1] = "f'(x)&=" .. M.tex(P.dt, { lang = C.lang }) end
     if P.method == "halley" then out[#out + 1] = "f''(x)&=" .. M.tex(P.ddt, { lang = C.lang }) end
   end
   if K.bool(m.formula, true) then
@@ -172,7 +183,7 @@ end
 ------------------------------------------------------------------------
 -- Tabelle
 ------------------------------------------------------------------------
-local defaults = { newton = "n,x,f,df", ["simplified newton"] = "n,x,f", halley = "n,x,f,df,ddf", secant = "n,x,f",
+local defaults = { ["fixed point"] = "n,x,g", steffensen = "n,x,g", newton = "n,x,f,df", ["simplified newton"] = "n,x,f", halley = "n,x,f,df,ddf", secant = "n,x,f",
   bisection = "n,a,b,x,f", ["regula falsi"] = "n,a,b,x,f", illinois = "n,a,b,x,f", brent = "n,a,b,x,f,kind" }
 T.known.numTable = "columns;digits;correct;blank;gaps;seed;statement;gap;row height"
 T.cmd.numTable = function(_, m, C, a)
@@ -193,10 +204,14 @@ T.cmd.numTable = function(_, m, C, a)
     return "\\underline{" .. c(u:sub(1, k)) .. "}" .. c(u:sub(k + 1))
   end
   local function fx(v) return finite(v) and T.fixed(v, d, C.lang, true) or "\\text{--}" end
+  local Z = type(m.columns) == "string" and (m.columns:find("prior") or m.columns:find("posterior")) and T.contraction(P, "numTable")
   local columns = {
     n = { "$n$", function(e) return m_(e.n) end },
     x = { "$" .. X .. "$", function(e) return m_(correct(e.x, T.fixed(e.x, d, C.lang))) end },
-    f = { "$f(" .. X .. ")$", function(e) return m_(fx(e.f)) end },
+    g = { "$g(x_n)$", function(e) return m_(fx(P.g(e.x))) end },
+    prior = { T.say(C, "a priori", "a priori"), function(e) return Z and e.n > 0 and m_(fx(Z.prior(e.n))) or "" end },
+    posterior = { T.say(C, "a posteriori", "a posteriori"), function(e) return Z and e.n > 0 and m_(fx(Z.posterior(e.n))) or "" end },
+    f = { P.g and "$g(x_n)-x_n$" or "$f(" .. X .. ")$", function(e) return m_(fx(e.f)) end },
     df = { "$f'(" .. X .. ")$", function(e) return m_(fx(e.df or P.df(e.x))) end },
     ddf = { "$f''(" .. X .. ")$", function(e) return m_(fx(e.ddf or P.ddf(e.x))) end },
     error = { "$|" .. X .. "-x^*|$", function(e) return r.root and m_(fx(abs(e.x - r.root))) or "" end },
@@ -212,7 +227,8 @@ T.cmd.numTable = function(_, m, C, a)
   for _, c in ipairs(K.splittop(K.stripbraces(type(m.columns) == "string" and m.columns or defaults[P.method]))) do
     c = K.trim(c)
     local only = c == "a" or c == "b" or c == "fa" or c == "fb" or c == "width" or c == "kind"
-    if not columns[c] or only and not bracket then warn("numTable: Spalte '" .. c .. "' gibt es hier nicht")
+    local fixed = c == "g" or c == "prior" or c == "posterior"
+    if not columns[c] or only and not bracket or fixed and not P.g then warn("numTable: Spalte '" .. c .. "' gibt es hier nicht")
     else cols[#cols + 1], names[#names + 1], head[#head + 1] = columns[c], c, columns[c][1] end
   end
   local L = bracket and #r.rec > 0 and r.rec or r.x
@@ -264,6 +280,7 @@ T.cmd.numPlot = function(_, m, C, a)
   local o = C.o
   local P = T.problem(a[1], "numPlot")
   local r, f = P.r, P.f
+  if P.family == "fixed" then warn("numPlot: Fixpunkte zeichnet \\numCobweb (Bibliothek iteration)") return end
   local bracket = r.family == "bracket"
   local d = T.int(m.digits, 3, 0, 12)
   local pos, dist = map(m.pos), map(m.dist)
@@ -499,32 +516,7 @@ T.cmd.numPlot = function(_, m, C, a)
   if m["graph label"] ~= nil and m["graph label"] ~= "none" and m["graph label"] ~= "false" then
     local s = m["graph label"]
     if s == true or s == "auto" then s = "$f(x)=" .. M.tex(P.t, { lang = C.lang }) .. "$" else s = K.stripbraces(s) end
-    local where = type(pos.f) == "string" and pos.f or nil
-    local x, side = nil, "right"
-    if where then
-      local n, word = where:match("^%s*([%-%d%.]*)%s*(.-)%s*$")
-      x = tonumber(n)
-      if word ~= "" then side = word end
-    end
-    if not sides[side] then warn("pos: '" .. side .. "' ist keine Lage") side = "right" end
-    if not x then                                            -- letzte Stelle des Graphen im Fenster
-      for i = 200, 0, -1 do
-        local t = x1 + (x2 - x1) * i / 200
-        local y = f(t)
-        if finite(y) and y > y1 and y < y2 then x = t break end
-      end
-      x = x or x2
-      if not where then
-        local y = f(x)
-        side = y == y and y > (y1 + y2) / 2 and x > x1 + 0.6 * (x2 - x1) and "above" or "right"
-      end
-    end
-    local y = f(x)
-    if finite(y) then
-      local p, u = V:p(x, y), sides[side]
-      local g = 0.12 + (cm(dist.f) or 0)
-      o:node("num graph label, anchor=" .. u[3], { p[1] + u[1] * g, p[2] + u[2] * g }, s)
-    end
+    T.graphlabel(C, V, f, s, pos.f, dist.f)
   end
   -- Intervallschachtelung unter dem Bild
   if bracket and K.bool(m.intervals, P.method == "bisection" or P.method == "brent") and #r.rec > 0 then
@@ -562,7 +554,9 @@ end
 ------------------------------------------------------------------------
 local titles = { newton = { "Newton", "Newton" }, ["simplified newton"] = { "vereinf. Newton", "simplified Newton" }, halley = { "Halley", "Halley" },
   secant = { "Sekanten", "secant" }, bisection = { "Bisektion", "bisection" }, ["regula falsi"] = { "Regula falsi", "false position" },
+  ["fixed point"] = { "Fixpunkt", "fixed point" }, steffensen = { "Steffensen", "Steffensen" },
   illinois = { "Illinois", "Illinois" }, brent = { "Brent", "Brent" } }
+T.titles = titles
 local function several(a, C, m, what)
   local L = {}
   local given = type(m.names) == "string" and K.splittop(K.stripbraces(m.names)) or {}
@@ -570,7 +564,7 @@ local function several(a, C, m, what)
     s = K.stripbraces(K.trim(s))
     if s ~= "" then
       local P = T.problem(a[2] .. (K.trim(a[2]) ~= "" and "," or "") .. s, what)
-      L[#L + 1] = { P = P, name = given[i] and K.trim(given[i]) or titles[P.method][C.lang == "de" and 1 or 2] }
+      L[#L + 1] = { P = P, name = given[i] and K.trim(given[i]) or (P.heron and { "Heron", "Heron" } or titles[P.method])[C.lang == "de" and 1 or 2] }
     end
   end
   return L
