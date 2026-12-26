@@ -205,6 +205,9 @@
 \tl_new:N \l__solar_digits_tl   \tl_set:Nn \l__solar_digits_tl { 2 }
 \tl_new:N \l__solar_samples_tl  \tl_set:Nn \l__solar_samples_tl { 120 }
 \bool_new:N \l__solar_labels_bool \bool_set_true:N \l__solar_labels_bool
+\tl_new:N \l__solar_pos_tl   % Lage einzelner Beschriftungen, fuer die ganze Szene
+\tl_new:N \l__solar_dist_tl
+\tl_new:N \l__solar_lage_tl
 \tl_new:N \l__solar_scenestyle_tl
 % Himmelskarte
 \tl_new:N \l__solar_ra_tl       \tl_set:Nn \l__solar_ra_tl { 0 }
@@ -245,6 +248,8 @@
     samples/.code = { \tl_set:Nn \l__solar_samples_tl {#1} },
     labels/.code = { \__solar_setbool:Nn \l__solar_labels_bool {#1} },
     labels/.default = true,
+    pos/.code = { \tl_set:Nn \l__solar_pos_tl {#1} },
+    dist/.code = { \tl_set:Nn \l__solar_dist_tl {#1} },
     range/.code~2~args = { \tl_set:Nn \l__solar_ra_tl {#1} \tl_set:Nn \l__solar_rb_tl {#2} },
     x~unit/.code = { \tl_set:Nn \l__solar_xunit_tl {#1} },
     y~unit/.code = { \tl_set:Nn \l__solar_yunit_tl {#1} },
@@ -263,7 +268,8 @@
 \tl_new:N \l__solar_o_date_tl
 \tl_new:N \l__solar_o_name_tl
 \tl_new:N \l__solar_o_label_tl
-\tl_new:N \l__solar_o_labelpos_tl
+\tl_new:N \l__solar_o_pos_tl
+\tl_new:N \l__solar_o_dist_tl
 \tl_new:N \l__solar_o_labelstyle_tl
 \tl_new:N \l__solar_o_size_tl
 \tl_new:N \l__solar_o_color_tl
@@ -297,7 +303,8 @@
     \tl_clear:N \l__solar_o_date_tl
     \tl_clear:N \l__solar_o_name_tl
     \tl_clear:N \l__solar_o_label_tl
-    \tl_set:Nn  \l__solar_o_labelpos_tl { above }
+    \tl_clear:N \l__solar_o_pos_tl
+    \tl_clear:N \l__solar_o_dist_tl
     \tl_clear:N \l__solar_o_labelstyle_tl
     \tl_clear:N \l__solar_o_size_tl
     \tl_clear:N \l__solar_o_color_tl
@@ -328,7 +335,8 @@
     name/.code = { \tl_set:Nn \l__solar_o_name_tl {#1} },
     label/.code = { \tl_set:Nn \l__solar_o_label_tl {#1} },
     no~label/.code = { \tl_set:Nn \l__solar_o_label_tl { none } },
-    label~pos/.code = { \tl_set:Nn \l__solar_o_labelpos_tl {#1} },
+    pos/.code = { \tl_set:Nn \l__solar_o_pos_tl {#1} },
+    dist/.code = { \tl_set:Nn \l__solar_o_dist_tl {#1} },
     label~style/.code = { \tl_set:Nn \l__solar_o_labelstyle_tl {#1} },
     size/.code = { \tl_set:Nn \l__solar_o_size_tl {#1} },
     color/.code = { \tl_set:Nn \l__solar_o_color_tl {#1}
@@ -521,15 +529,32 @@
         \__solar_label:
       }
   }
+% Lage der Beschriftung #1 nach pos und dist -> \l__solar_lage_tl
+% #2: Vorgabe, #3: Abstand in cm, ab dem dist zaehlt, oder nil, #4: true, wenn der Knoten auf einem Weg liegt
+\cs_new_protected:Npn \__solar_lage:nnnn #1#2#3#4
+  {
+    \tl_if_empty:eTF { \l__solar_o_pos_tl \l__solar_o_dist_tl \l__solar_pos_tl \l__solar_dist_tl }
+      { \tl_set:Nx \l__solar_lage_tl { #2 \str_if_eq:nnF {#3} { nil } { = #3 cm } } }
+      {
+        \hhgym@luacall { hhgym-base-place }
+          {
+            options([==[\tl_to_str:N \l__solar_o_pos_tl]==],[==[\tl_to_str:N \l__solar_o_dist_tl]==],
+              [==[\tl_to_str:N \l__solar_pos_tl]==],[==[\tl_to_str:N \l__solar_dist_tl]==],
+              [==[\exp_args:NV \tl_to_str:n #1]==],'#2',#3,#4)
+          }
+        \tl_set_eq:NN \l__solar_lage_tl \hhgym@result
+      }
+  }
 % Beschriftung bei X, Y (Abstand = size)
 \cs_new_protected:Npn \__solar_label:
   {
     \tl_if_eq:NnF \l__solar_o_label_tl { none }
       {
+        \__solar_lage:nnnn { \l__solar_o_label_tl } { above } { \l__solar_o_size_tl } { false }
         \use:x
           {
             \exp_not:N \path \__solar_XY: node
-              [ solar~label , \l__solar_o_labelpos_tl = \l__solar_o_size_tl cm ,
+              [ solar~label , \l__solar_lage_tl ,
                 \exp_not:V \l__solar_o_labelstyle_tl ]
               { \exp_not:V \l__solar_o_label_tl } ;
           }
@@ -727,9 +752,10 @@
                 \bool_if:NTF \l__solar_o_marklabels_bool
                   {
                     \__solar_jd_to_date:n { \l__solar_t_fp }
+                    \__solar_lage:nnnn { \l__solar_datestr_tl } { above } { nil } { false }
                     \tl_put_right:Nx \l__solar_marks_tl
                       { \__solar_XY: node [ solar~mark ] { }
-                        node [ solar~mark~label , \l__solar_o_labelpos_tl , \exp_not:V \l__solar_o_labelstyle_tl ]
+                        node [ solar~mark~label , \l__solar_lage_tl , \exp_not:V \l__solar_o_labelstyle_tl ]
                         { \l__solar_datestr_tl } }
                   }
                   { \tl_put_right:Nx \l__solar_marks_tl { \__solar_XY: node [ solar~mark ] { } } }
@@ -767,8 +793,9 @@
         \__solar_place:nn { sun } { \l__solar_jda_fp }
         \fp_set:Nn \l__solar_X_fp { \l__solar_X_fp + 0.62 * (\l__solar_PX_fp - \l__solar_X_fp) }
         \fp_set:Nn \l__solar_Y_fp { \l__solar_Y_fp + 0.62 * (\l__solar_PY_fp - \l__solar_Y_fp) }
+        \__solar_lage:nnnn { \l__solar_o_label_tl } { anchor=center } { nil } { false }
         \use:x
-          { \exp_not:N \path \__solar_XY: node [ solar~label , \exp_not:V \l__solar_o_labelstyle_tl ]
+          { \exp_not:N \path \__solar_XY: node [ solar~label , \l__solar_lage_tl , \exp_not:V \l__solar_o_labelstyle_tl ]
               { \exp_not:V \l__solar_o_label_tl } ; }
       }
   }
@@ -794,12 +821,13 @@
             \fp_set:Nn \l__solar_Y_fp { \l__solar_PY_fp + \l__solar_k_fp * (\l__solar_Y_fp - \l__solar_PY_fp) }
           }
       }
+    \__solar_lage:nnnn { \l__solar_o_label_tl } { above } { nil } { true }
     \tl_set:Nx \l__solar_path_tl
       {
         ( \fp_to_decimal:n { round(\l__solar_PX_fp, 4) } , \fp_to_decimal:n { round(\l__solar_PY_fp, 4) } )
         -- \__solar_XY:
         \tl_if_empty:NF \l__solar_o_label_tl
-          { node [ solar~label , pos = 1 , \l__solar_o_labelpos_tl , \exp_not:V \l__solar_o_labelstyle_tl ]
+          { node [ solar~label , pos = 1 , \l__solar_lage_tl , \exp_not:V \l__solar_o_labelstyle_tl ]
               { \exp_not:V \l__solar_o_label_tl } }
       }
     \__solar_draw:xV { solar~sight , \exp_not:V \l__solar_o_style_tl } \l__solar_path_tl

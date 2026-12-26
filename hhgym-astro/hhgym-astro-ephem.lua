@@ -7,6 +7,7 @@
 local K = require('hhgym-base')
 local AS = require('hhgym-base-astro')
 local E = require('hhgym-base-ephem')
+local Pl = require('hhgym-base-place')
 
 local sin, cos, sqrt, abs, floor, pi = math.sin, math.cos, math.sqrt, math.abs, math.floor, math.pi
 local rad, deg = math.rad, math.deg
@@ -186,7 +187,7 @@ return function(A, H)
     return table.concat(t, " -- ") .. " -- cycle"
   end
   local known_moon = { at = 1, radius = 1, rotate = 1, hemisphere = 1, elongation = 1, phase = 1,
-    label = 1, ["label pos"] = 1, name = 1, earthshine = 1, date = 1 }
+    label = 1, pos = 1, dist = 1, name = 1, earthshine = 1, date = 1 }
   local function moondisk(m, el, rest)
     local x, y = 0, 0
     if m.at then
@@ -208,8 +209,8 @@ return function(A, H)
       out[#out + 1] = "\\coordinate (" .. K.trim(m.name) .. ") at " .. pt(x, y) .. ";"
     end
     if m.label then
-      out[#out + 1] = "\\node[astro moon label, " .. K.trim(m["label pos"] or "below") .. "=" .. f4(r) ..
-        "cm] at " .. pt(x, y) .. " {" .. m.label .. "};"
+      out[#out + 1] = "\\node[astro moon label, " .. Pl.options(m.pos, m.dist, nil, nil, m.label, "below", f4(r)) ..
+        "] at " .. pt(x, y) .. " {" .. m.label .. "};"
     end
     return table.concat(out, "\n")
   end

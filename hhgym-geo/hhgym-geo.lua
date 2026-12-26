@@ -1327,13 +1327,6 @@ local function outline_rings()
 end
 local function outline() return outline_rings()[1] end
 
-local function anchorfor(pos)
-  local m = {above = 'south', below = 'north', left = 'east', right = 'west',
-    ['above left'] = 'south east', ['above right'] = 'south west',
-    ['below left'] = 'north east', ['below right'] = 'north west', center = 'center'}
-  return m[pos] or pos
-end
-
 local function degtext(v, kind)
   local a = abs(v)
   local s
@@ -1355,6 +1348,7 @@ end
 ---------------------------------------------------------------------------
 -- Zeit und Sonnenstand kommen aus dem Astronomiekern hhgym-base-astro
 local Astro = require('hhgym-base-astro')
+local Pl = require('hhgym-base-place')
 local function parsedate(ds, ts) return Astro.parsejd(ds, ts, 12) end
 local subsolar = Astro.subsolar
 G.subsolar = subsolar
@@ -1820,8 +1814,7 @@ local function drawplace(q, o, text)
   if o.dot then node(x, y, o.dot, '', backvis and 'map back dot' or nil) end
   if o.quiz then text = G.I.quiztext(o, text, text, q[1], q[2]) end
   if text and text ~= '' and o.lstyle then
-    node(x, y, o.lstyle, text, anchorfor(o.pos or 'right') and
-      ('anchor=' .. anchorfor(o.pos or 'right')) or nil)
+    node(x, y, o.lstyle, text, 'anchor=west')
   end
 end
 OPS.city = function(o)
@@ -1839,7 +1832,7 @@ OPS.city = function(o)
       if q.city and q.city[6] == 1 and o.capdot then dot = o.capdot end
       if o.nodot then dot = nil end
       drawplace(q, {name = cname, dot = dot, lstyle = o.lstyle,
-        pos = o.pos, back = o.back, quiz = o.quiz, quizstart = o.quizstart}, text)
+        back = o.back, quiz = o.quiz, quizstart = o.quizstart}, text)
     end
   end
 end
@@ -1863,7 +1856,7 @@ OPS.cities = function(o)
     local c = list[i]
     local dot = (c[6] == 1 and o.capdot) or o.dot
     if o.nodot then dot = nil end
-    drawplace({c[4], c[5]}, {dot = dot, lstyle = o.labels and o.lstyle, pos = o.pos, quiz = o.quiz,
+    drawplace({c[4], c[5]}, {dot = dot, lstyle = o.labels and o.lstyle, quiz = o.quiz,
       quizstart = o.quizstart}, cityname(c))
   end
 end
@@ -2078,7 +2071,7 @@ I.smallcircle, I.greatarc, I.rhumb, I.data, I.polys_of, I.lines_of = smallcircle
 I.splitnames, I.splitplaces, I.lower, I.inframe, I.outline_rings = splitnames, splitplaces, lower, inframe, outline_rings
 I.num, I.stylename, I.vec, I.lonlat, I.wrap180, I.clamp = num, stylename, vec, lonlat, wrap180, clamp
 I.finish_xy, I.setup, I.trim, I.cityname, I.parsedist = finish_xy, function(p) return setup(p) end, trim, cityname, parsedist
-I.anchorfor, I.drawplace, I.warn = anchorfor, drawplace, G.warn
+I.drawplace, I.warn = drawplace, G.warn
 I.parsedate, I.subsolar, I.Astro, I.EARTH, I.PT = parsedate, subsolar, Astro, EARTH, PT
 I.meridianline, I.parallelline = meridianline, parallelline
 -- Lage in Einheiten des Erdradius (vor Massstab und Drehung)
@@ -2191,8 +2184,16 @@ function G.run(p)
   for _, o in ipairs(p.ops or {}) do
     local f = OPS[o[1]]
     if f then
+      local places = Pl.read(o.pos, o.dist, G.warn)      -- Lage der Beschriftungen dieses Befehls
+      local first = #out + 1
       local ok, err = pcall(f, o)
       if not ok then G.warn('Fehler in ' .. o[1] .. ': ' .. tostring(err)) end
+      if places then
+        local code = Pl.nodes(table.concat(out, '', first), places)
+        for i = #out, first, -1 do out[i] = nil end
+        out[first] = code
+        for _, k in ipairs(places:unused()) do G.warn('pos/dist: keine Beschriftung ' .. k) end
+      end
     else
       G.warn('unbekannte Operation ' .. tostring(o[1]))
     end

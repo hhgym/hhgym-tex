@@ -18,6 +18,7 @@ local function asind(x) return math.asin(clamp(x)) * deg end
 
 -- ---------------------------------------------------------------- Vektoren
 local K = require("hhgym-base")
+local Pl = require("hhgym-base-place")
 local Vec = require("hhgym-base-vec")
 local View = require("hhgym-base-view")
 local function vec(x, y, z) return { x, y, z } end
@@ -282,12 +283,8 @@ end
 
 -- ---------------------------------------------------------------- Beschriftung
 local DIRS = { 0, 45, 90, 135, 180, 225, 270, 315, 22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5 }
-local NAMED = {
-  right = 0, ["above right"] = 45, above = 90, ["above left"] = 135, left = 180,
-  ["below left"] = 225, below = 270, ["below right"] = 315,
-}
 function Out:place(L)
-  -- L = { x, y, w, h (cm, inkl. Rand), pos = nil|Winkel|"center", gap, pref }
+  -- L = { x, y, w, h (cm, inkl. Rand), center, pos = nil|Winkel, gap, pref }
   local gap = L.gap or 0.08
   local function box(dirdeg, extra)
     local c, s = cos(dirdeg * rad), sin(dirdeg * rad)
@@ -296,7 +293,7 @@ function Out:place(L)
     local dy = s * (gap + extra) + s * L.h / 2
     return L.x + dx, L.y + dy
   end
-  if L.pos == "center" then return L.x, L.y end
+  if L.center then return L.x, L.y end
   if L.pos then return box(L.pos, 0) end
   local best, bx, by = math.huge, L.x, L.y
   for _, extra in ipairs({ 0, 0.15, 0.35 }) do
@@ -323,16 +320,21 @@ end
 function Out:label(p, o, scale)
   local V = self.V
   local x, y = V.proj(scale and mul(scale, p) or p)
+  if o.at then x, y = o.at[1], o.at[2] end
   local front = V.depth(p) >= 0
-  local pos = o.pos
-  if pos and NAMED[pos] then pos = NAMED[pos] elseif pos and pos ~= "center" then pos = num(pos) end
   local pref = o.pref and num(o.pref)
   if not pref then
     local cx, cy = V.proj({ 0, 0, 0 })
     pref = (abs(x - cx) + abs(y - cy) > 1e-6) and atan2(y - cy, x - cx) * deg or 90
   end
+  local a = o.place or {}
+  local pos, gap = a.side and Pl.angles[a.side] or not o.b and not a.from and a.at or nil, a.dist
+  if gap and gap < 0 then      -- andere Seite
+    gap = -gap
+    if pos then pos = pos + 180 else pref = pref + 180 end
+  end
   local L = { x = x, y = y, w = (num(o.w) or 0.5) + 0.1, h = (num(o.h) or 0.3) + 0.1,
-    pos = pos, pref = pref, gap = num(o.gap) }
+    center = o.pos == "center" or a.center, pos = pos, pref = pref, gap = gap }
   local cx, cy = self:place(L)
   self.placed[#self.placed + 1] = { cx - L.w / 2, cx + L.w / 2, cy - L.h / 2, cy + L.h / 2 }
   local stl = "geo label," .. st(o.style)
@@ -362,6 +364,14 @@ function S.run(P)
   local digits = num(P.digits) or 2
   frames.world = newframe(vec(0, 0, 1), vec(1, 0, 0), false)
 
+  local places = Pl.read(P.pos, P.dist, warn)          -- pos und dist der Szene
+  -- Lage einer Beschriftung: eigene Optionen und die der Szene
+  local function placing(o, ...)
+    local own = Pl.read(o.pos, o.dist, warn)
+    local a = Pl.pick(places, own, o.key, ...)
+    for _, k in ipairs(own and own:unused() or {}) do warn("pos/dist: keine Beschriftung " .. k) end
+    return a
+  end
   local function getp(name, op)
     local p = pts[name]
     if not p then
@@ -590,7 +600,15 @@ function S.run(P)
       local m = f(tb / 2)
       local lp = lin(cos((num(o.labelr) or 2.1 * r) * rad), b,
         sin((num(o.labelr) or 2.1 * r) * rad), tangent(b, m) or ta)
-      out:label(lp, { text = o.text, w = o.w, h = o.h, style = o.lstyle, pos = "center" })
+      local pl = placing(o)
+      if pl then                                        -- Lage vom Scheitel aus
+        local x, y = V.proj(b)
+        local x1, y1 = V.proj(lp)
+        local q = Pl.node(pl, { x, y }, atan2(y1 - y, x1 - x) * deg, sqrt((x1 - x) ^ 2 + (y1 - y) ^ 2))
+        out:label(lp, { text = o.text, w = o.w, h = o.h, style = o.lstyle, pos = "center", at = q })
+      else
+        out:label(lp, { text = o.text, w = o.w, h = o.h, style = o.lstyle, pos = "center" })
+      end
     end
   end
   function H.dot(o)
@@ -609,9 +627,14 @@ function S.run(P)
     if o.b then -- Beschriftung in der Mitte des Bogens a-b
       local a, b = getp(o.a), getp(o.b)
       if not (a and b) then return end
-      p = unit(add(a, b)) or a
+      local pl = placing(o)
+      local t = pl and pl.at
+      if t and pl.from == o.b then t = 1 - t end
+      p = unit(t and lin(sin((1 - t) * angle(a, b) * rad), a, sin(t * angle(a, b) * rad), b) or add(a, b)) or a
+      o.place = pl
     else
       p = getp(o.a, "label")
+      o.place = placing(o, o.a)
     end
     if p then out:label(p, o, num(o.scale)) end
   end
@@ -681,6 +704,7 @@ function S.run(P)
       if not ok then warn("Fehler in Schritt " .. i .. " (" .. o[1] .. "): " .. tostring(err)) end
     end
   end
+  for _, k in ipairs(places and places:unused() or {}) do warn("pos/dist: keine Beschriftung " .. k) end
   -- Koordinaten aller Punkte
   local names = {}
   for k in pairs(pts) do names[#names + 1] = k end

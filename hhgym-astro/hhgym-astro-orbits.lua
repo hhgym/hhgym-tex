@@ -203,7 +203,7 @@ return function(A, H)
   -- \astroorbitpoint
   ---------------------------------------------------------------------------
   local known_point = { unit = 1, ["length unit"] = 1, t = 1, phase = 1, nu = 1, M = 1, E = 1,
-    name = 1, radius = 1, velocity = 1, ["velocity scale"] = 1, label = 1, ["label pos"] = 1,
+    name = 1, radius = 1, velocity = 1, ["velocity scale"] = 1, label = 1,
     mark = 1, components = 1 }
   A.orbitpoint = guard(function(reg, name, spec)
     local R = registry(reg)
@@ -237,8 +237,7 @@ return function(A, H)
       out[#out + 1] = "\\fill" .. opt("astro orbit body", rest) .. " (" .. id .. ") circle[radius=1.6pt];"
     end
     if m.label then
-      out[#out + 1] = "\\node[astro orbit label, " .. (m["label pos"] and K.trim(m["label pos"]) or "above") ..
-        "] at (" .. id .. ") {" .. m.label .. "};"
+      out[#out + 1] = "\\node[astro orbit label, above] at (" .. id .. ") {" .. m.label .. "};"
     end
     return table.concat(out, "\n")
   end)
@@ -257,7 +256,7 @@ return function(A, H)
     return table.concat(pts, " -- ") .. " -- cycle"
   end
   local known_sec = { unit = 1, ["length unit"] = 1, n = 1, start = 1, every = 1, marks = 1,
-    from = 1, to = 1, label = 1, ["label pos"] = 1 }
+    from = 1, to = 1, label = 1 }
   A.orbitsectors = guard(function(reg, name, spec)
     local R = registry(reg)
     local o = getorbit(R, name)

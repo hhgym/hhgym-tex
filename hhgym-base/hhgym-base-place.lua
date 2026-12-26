@@ -10,6 +10,8 @@
 --   P:use(name)                    nur merken, dass es sie gibt (Text ist ausgeblendet)
 --   P:label(text, name, ..)        dasselbe fuer eine Beschriftung mit diesem Text: sie heisst wie der
 --                                  Text ohne $ \ _ { } oder wie einer der weiteren Namen (auch Zahlen)
+--   Pl.pick(scene, own, text, name, ..)  Angaben fuer eine Beschriftung, die eigene Optionen own und die
+--                                  Optionen der ganzen Szene haben kann; der Name in der Szene geht vor
 --   P:unused()                     Liste der Namen, nach denen nie gefragt wurde
 --   Angaben a:  key   Name
 --               pos   Text hinter pos
@@ -37,6 +39,13 @@
 --   Pl.tikz(a, def, oncurve)       Lage als Optionen eines TikZ-Knotens "above", "anchor=30", ..;
 --                                  def: Vorgabe in dieser Form, gilt ohne a unveraendert. oncurve=true:
 --                                  a.at ist eine Stelle auf einer Kurve, kein Winkel
+--   Pl.split(spec)                 trennt pos und dist aus einer Optionsliste heraus: uebrige Optionen, pos, dist
+--   Pl.restyle(a, opts, onpath)    Optionen opts eines Knotens mit der Lage a; onpath: Knoten auf einem Weg
+--   Pl.options(pos, dist, scenepos, scenedist, text, def, radius, onpath)
+--                                  fuer Aufrufe aus TeX: Lage der Beschriftung text als Optionen; def "above",
+--                                  radius: Abstand in cm, ab dem dist zaehlt (Rand einer Scheibe)
+--   Pl.nodes(code, P)              verschiebt in fertigem TikZ-Code die Knoten, deren Text P nennt. Eine Zahl ist
+--                                  an einem Weg die Stelle, an einem Punkt (node .. at, circle) der Winkel
 local Pl = {}
 local K = require("hhgym-base")
 local trim = K.trim
@@ -134,7 +143,8 @@ function P:get(k)
   end
   return self.all
 end
-local function plain(s) return (tostring(s):gsub("[%$\\{}_%s]", "")) end
+local umlaut = { a = "ä", o = "ö", u = "ü", A = "Ä", O = "Ö", U = "Ü" }
+local function plain(s) return (tostring(s):gsub('\\"{?([aouAOU])}?', umlaut):gsub("[%$\\{}_%s]", "")) end
 Pl.plain = plain
 function P:label(...)
   if not self.plain then
@@ -155,6 +165,11 @@ function P:label(...)
   end
   if hit then return self:get(hit) end
   return self.all
+end
+function Pl.pick(scene, own, ...)
+  local s = scene and scene:label(...)
+  local o = own and own:label(...)
+  return s and not s.all and s or o or s
 end
 function P:unused()
   local t = {}
@@ -235,6 +250,117 @@ function Pl.tikz(a, def, oncurve)
   table.insert(rest, 1, "anchor=" .. (border % 45 == 0 and anchors[eighth(w)] or string.format("%.4g", border)))
   if d then rest[#rest + 1] = string.format("shift={(%.4g:%.4gcm)},inner sep=0pt", w % 360, d) end
   return table.concat(rest, ",")
+end
+
+function Pl.split(spec)
+  spec = spec or ""
+  if not (spec:find("pos", 1, true) or spec:find("dist", 1, true)) then return spec end
+  local rest, m = {}, {}
+  for _, e in ipairs(K.parse(spec).order) do
+    if e.k == "pos" or e.k == "dist" then m[e.k] = e.v else rest[#rest + 1] = e.raw end
+  end
+  if m.pos == nil and m.dist == nil then return spec end
+  return table.concat(rest, ","), m.pos, m.dist
+end
+
+-- Text eines Knotens ohne Schriftbefehle, damit sein Name nur aus dem Sichtbaren besteht
+local fonts = {}
+for w in ("tiny scriptsize footnotesize small normalsize large bfseries itshape sffamily rmfamily strut displaystyle "
+  .. "textstyle scriptstyle ensuremath mathrm mathbf mathit mathsf text textbf textit textsf textrm mbox hbox "
+  .. "vphantom hphantom boldsymbol"):gmatch("%a+") do fonts[w] = "" end
+local function visible(t)
+  t = t:gsub("\\[tc]?e?x?t?color%s*%b{}", ""):gsub("\\[,;:! ]", ""):gsub("~", "")
+  return (t:gsub("\\(%a+)", fonts))
+end
+Pl.visible = visible
+
+-- Optionen eines Knotens mit der Lage a; onpath: Knoten auf einem Weg
+function Pl.restyle(a, opts, onpath)
+  local w0, rest = nil, {}
+  for _, o in ipairs(K.splittop(opts)) do
+    local q = trim(o)
+    local n = q:match("^anchor%s*=%s*(.-)$")
+    local side = Pl.angles[q] and q or trim(q:match("^([%a ]+)=") or "")
+    if n then w0 = bearing[n] or tonumber(n) and tonumber(n) + 180 or w0
+    elseif Pl.angles[side] then w0 = Pl.angles[side]
+    elseif not (onpath and a.at and (q == "midway" or q:match("^near ") or q:match("^at ") or q:match("^pos%s*="))) then
+      rest[#rest + 1] = o
+    end
+  end
+  if a.center then rest[#rest + 1] = "anchor=center"
+  else
+    local w = a.side and Pl.angles[a.side] or not onpath and not a.from and a.at or w0
+    local d = a.dist
+    if w and d and d < 0 then w, d = w + 180, -d end
+    if w then
+      local border = (w + 180) % 360
+      rest[#rest + 1] = "anchor=" .. (border % 45 == 0 and anchors[eighth(w)] or string.format("%.4g", border))
+      if d then rest[#rest + 1] = string.format("shift={(%.4g:%.4gcm)},inner sep=0pt", w % 360, d) end
+    elseif d then rest[#rest + 1] = string.format("hhgym dist=%.4g", d) end   -- Richtung steht im Stil
+  end
+  if onpath and a.at then rest[#rest + 1] = string.format("pos=%.4g", a.at) end
+  return table.concat(rest, ",")
+end
+function Pl.options(pos, dist, scenepos, scenedist, text, def, radius, onpath)
+  local warn = K.warner("hhgym")
+  local function read(p, d) return Pl.read(p ~= "" and p or nil, d ~= "" and d or nil, warn) end
+  local a = Pl.pick(read(scenepos, scenedist), read(pos, dist), visible(text))
+  if not a then return radius and def .. "=" .. radius .. "cm" or def end
+  if not radius then return Pl.restyle(a, def, onpath) end
+  if a.center then return "anchor=center" end
+  local w, d, anchor = Pl.point(a, def, 0)          -- negatives dist: andere Seite
+  return string.format("anchor=%s,shift={(%.4g:%.4gcm)}%s", anchor, w, radius + d, a.dist and ",inner sep=0pt" or "")
+end
+function Pl.nodes(code, places)
+  if not places then return code end
+  local out, last, i = {}, 1, 1
+  while true do
+    local s, e = code:find("node%s*%f[%[({]", i)
+    if not s then break end
+    i = e + 1
+    if not code:sub(math.max(1, s - 1), s - 1):match("%a") then
+      -- Aufbau: node [Optionen] (Name) at (Stelle) {Text}
+      local p, o1, o2, at = e + 1, nil, nil, false
+      while true do
+        p = code:find("%S", p)
+        local c = p and code:sub(p, p)
+        if c == "[" then
+          local _, q = code:find("^%b[]", p)
+          if not q then break end
+          if not o1 then o1, o2 = p, q end
+          p = q + 1
+        elseif c == "(" then
+          local _, q = code:find("^%b()", p)
+          if not q then break end
+          p = q + 1
+        elseif code:find("^at%A", p or 1) then at, p = true, p + 2
+        else
+          local _, q
+          if c == "{" then _, q = code:find("^%b{}", p) end
+          if q then
+            local a = places:label(visible(code:sub(p + 1, q - 1)))
+            if a and code:sub(p + 1, q - 1):find("%S") then
+              local before = trim(code:sub(math.max(1, s - 120), s - 1))
+              local point = at or before:match("circle%s*%b[]$") or before:match("circle%s*%b()$") or before:match("coordinates%s*%b{}$")
+              local new = "[" .. Pl.restyle(a, o1 and code:sub(o1 + 1, o2 - 1) or "", not point) .. "]"
+              if o1 then
+                out[#out + 1] = code:sub(last, o1 - 1) .. new
+                last = o2 + 1
+              else
+                out[#out + 1] = code:sub(last, e) .. new
+                last = e + 1
+              end
+            end
+            i = q + 1
+          end
+          break
+        end
+      end
+    end
+  end
+  if last == 1 then return code end
+  out[#out + 1] = code:sub(last)
+  return table.concat(out)
 end
 
 return Pl

@@ -96,6 +96,8 @@ it opens one itself. Other options go to the Ti\emph{k}Z \texttt{scope} (for exa
 \TOenvline{outline}{true}{\de{Umriss der Kugel}\en{outline of the sphere}}
 \TOenvline{digits}{2}{\de{Nachkommastellen von \cs{geoValue}}\en{decimal places of \cs{geoValue}}}
 \TOenvline{label font}{\cs{small}}{\de{Schrift der Beschriftungen}\en{font of the labels}}
+\TOenvline{pos}{\de{automatisch}\en{automatic}}{\de{Lage einzelner Beschriftungen, angesprochen mit dem Namen des Punktes oder dem Text: \texttt{pos=\{A=below, c=0.3\}}, siehe Abschnitt~\ref{sec:pos}}\en{position of single labels, addressed by the name of the point or the text: \texttt{pos=\{A=below, c=0.3\}}, see section~\ref{sec:pos}}}
+\TOenvline{dist}{\de{automatisch}\en{automatic}}{\de{ihr Abstand: \texttt{dist=\{A=3mm\}}}\en{their distance: \texttt{dist=\{A=3mm\}}}}
 \TOenvline{cache}{true}{\de{Ergebnisse in \texttt{\textbackslash jobname-geo}\meta{n}\texttt{.tex} speichern}\en{store results in \texttt{\textbackslash jobname-geo}\meta{n}\texttt{.tex}}}
 \TOenvline{cache prefix}{\cs{jobname}}{\de{Anfang der Namen der Zwischendateien}\en{beginning of the names of the cache files}}
 \end{hhgymTable}
@@ -511,7 +513,9 @@ common options are listed in every box.}
 \TOline{major}{---}{\de{langer statt kurzer Bogen}\en{long instead of short arc}}
 \TOline{label}{---}{\de{Text in der Bogenmitte, z.\,B.\ \texttt{label=\{\$a\$\}}}\en{text in the middle of the arc, for example \texttt{label=\{\$a\$\}}}}
 \TOline{label style}{---}{\de{Ti\emph{k}Z-Stil dieser Beschriftung}\en{Ti\emph{k}Z style of this label}}
-\TOline{pos, prefer, distance}{---}{\de{wie bei \cs{geoLabel}}\en{as for \cs{geoLabel}}}
+\TOline{pos}{0.5}{\de{Stelle auf dem Bogen von 0 bis 1, Seite oder beides: \texttt{pos=0.3 below}, siehe Abschnitt~\ref{sec:pos}; ohne Seite sucht das Paket}\en{place on the arc from 0 to 1, side or both: \texttt{pos=0.3 below}, see section~\ref{sec:pos}; without a side the package searches}}
+\TOline{dist}{0.8mm}{\de{Abstand der Beschriftung vom Bogen}\en{distance of the label from the arc}}
+\TOline{prefer}{\de{nach außen}\en{outwards}}{\de{bevorzugte Richtung als Winkel}\en{preferred direction as an angle}}
 \DrawOpts
 \end{hhgymTable}
 \end{NewMacroBox}
@@ -741,6 +745,8 @@ $180^\circ$, Stil \texttt{geo angle}).}
 \TOline{radius}{8}{\de{Winkelradius des Bogens in Grad}\en{angular radius of the arc in degrees}}
 \TOline{fill}{---}{\de{Winkelfeld füllen}\en{fill the sector}}
 \TOline{label}{---}{\de{Text im Winkelfeld}\en{text in the sector}}
+\TOline{pos}{\de{im Winkelfeld}\en{in the sector}}{\de{Richtung des Textes vom Scheitel aus: \texttt{pos=below} oder ein Winkel in Grad, siehe Abschnitt~\ref{sec:pos}}\en{direction of the text from the vertex: \texttt{pos=below} or an angle in degrees, see section~\ref{sec:pos}}}
+\TOline{dist}{\de{automatisch}\en{automatic}}{\de{Abstand der Textmitte vom Scheitel}\en{distance of the centre of the text from the vertex}}
 \TOline{label style}{---}{\de{Stil dieses Textes (Grundstil \texttt{geo angle label})}\en{style of this text (basic style \texttt{geo angle label})}}
 \DrawOpts
 \end{hhgymTable}
@@ -830,9 +836,9 @@ three distances for the place with the fewest lines, points and labels; the
 direction from the centre of the sphere outwards is preferred.}
 \begin{hhgymTable}
 \OptHead
-\TOline{pos}{\de{automatisch}\en{automatic}}{\de{fest: \texttt{above}, \texttt{below left}, \dots, ein Winkel oder \texttt{center}}\en{fixed: \texttt{above}, \texttt{below left}, \dots, an angle or \texttt{center}}}
+\TOline{pos}{\de{automatisch}\en{automatic}}{\de{fest: \texttt{above}, \texttt{below left}, \dots, ein Winkel oder \texttt{center}, siehe Abschnitt~\ref{sec:pos}}\en{fixed: \texttt{above}, \texttt{below left}, \dots, an angle or \texttt{center}, see section~\ref{sec:pos}}}
 \TOline{prefer}{\de{nach außen}\en{outwards}}{\de{bevorzugte Richtung als Winkel}\en{preferred direction as an angle}}
-\TOline{distance}{2.3pt}{\de{Abstand vom Punkt}\en{distance from the point}}
+\TOline{dist}{0.8mm}{\de{Abstand vom Punkt}\en{distance from the point}}
 \TOline{scale}{1}{\de{Punkt mit diesem Faktor vom Mittelpunkt wegschieben (z.\,B.\ 1.1 für außerhalb)}\en{move the point away from the centre by this factor (for example 1.1 for outside)}}
 \TOline{\meta{TikZ}}{geo label}{\de{Ti\emph{k}Z-Optionen des Knotens}\en{Ti\emph{k}Z options of the node}}
 \end{hhgymTable}
@@ -873,10 +879,14 @@ direction from the centre of the sphere outwards is preferred.}
 
 \hhgymMacroSection{geoArcLabel}
 \begin{NewMacroBox}{geoArcLabel}{\oarg{\de{Optionen}\en{options}}\marg{A}\marg{B}\marg{\de{Text}\en{text}}}
-\de{Beschriftung in der Mitte des Bogens $AB$, sonst wie \cs{geoLabel}
-(Optionen \texttt{pos}, \texttt{prefer}, \texttt{distance} und Ti\emph{k}Z-Optionen).}
-\en{Label in the middle of the arc $AB$, otherwise like \cs{geoLabel} (options
-\texttt{pos}, \texttt{prefer}, \texttt{distance} and Ti\emph{k}Z options).}
+\de{Beschriftung am Bogen $AB$. Weitere Optionen gehen an den Ti\emph{k}Z-Knoten.}
+\en{Label at the arc $AB$. Further options are passed to the Ti\emph{k}Z node.}
+\begin{hhgymTable}
+\OptHead
+\TOline{pos}{0.5}{\de{Stelle auf dem Bogen von 0 bis 1, Seite oder beides: \texttt{pos=0.3 below}, siehe Abschnitt~\ref{sec:pos}; ohne Seite sucht das Paket}\en{place on the arc from 0 to 1, side or both: \texttt{pos=0.3 below}, see section~\ref{sec:pos}; without a side the package searches}}
+\TOline{dist}{0.8mm}{\de{Abstand der Beschriftung vom Bogen}\en{distance of the label from the arc}}
+\TOline{prefer}{\de{nach außen}\en{outwards}}{\de{bevorzugte Richtung als Winkel}\en{preferred direction as an angle}}
+\end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[latex=5.8cm]

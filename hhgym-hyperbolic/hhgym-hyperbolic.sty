@@ -18,7 +18,7 @@
 %%   * pdfLaTeX: ueber texlua (braucht -shell-escape) oder aus dem Cache
 %%     \jobname-hyp<n>.tex eines frueheren Laufs.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-hyperbolic}[2026/12/24 v0.3 Hyperbolische Geometrie mit TikZ]
+\ProvidesPackage{hhgym-hyperbolic}[2026/12/26 v0.4 Hyperbolische Geometrie mit TikZ]
 \def\hyp@liblist{}
 \DeclareOption*{\edef\hyp@liblist{\ifx\hyp@liblist\@empty\else\hyp@liblist,\fi\CurrentOption}}
 \ProcessOptions\relax
@@ -82,6 +82,7 @@
 \def\hyp@input{}\def\hyp@scenename{}\def\hyp@kleinheight{0}
 \def\hyp@hpw{3}\def\hyp@hph{3}
 \def\hyp@labelfont{\small}
+\def\hyp@scenepos{}\def\hyp@scenedist{}% Lage einzelner Beschriftungen
 \def\hyp@prefix{\jobname-hyp}
 \def\hyp@scenestyle{}
 \def\hyp@planestyle{}
@@ -121,6 +122,8 @@
   cache/.is if=hyp@cache,
   digits/.store in=\hyp@digits,
   label font/.store in=\hyp@labelfont,
+  pos/.store in=\hyp@scenepos,
+  dist/.store in=\hyp@scenedist,
   cache prefix/.store in=\hyp@prefix,
   .unknown/.code={%
     \ifx\pgfkeysnovalue#1\relax
@@ -156,7 +159,7 @@
   label style/.store in=\hyp@o@labelstyle,
   pos/.store in=\hyp@o@pos,
   prefer/.store in=\hyp@o@pref,
-  distance/.store in=\hyp@o@gap,
+  dist/.store in=\hyp@o@gap,
   weight/.code={\hyp@flag{weight='#1'}},
   cw/.code={\hyp@flag{cw=true}},
   clockwise/.code={\hyp@flag{cw=true}},
@@ -346,7 +349,7 @@
     \begingroup\let\hyp@labelfont\hyp@anglefont
     \expandafter\hyp@regtext\expandafter{\hyp@o@label}\endgroup
     \hyp@regstyle{hyp angle label}\hyp@o@labelstyle
-    \edef\hyp@lf{,text='\hyp@tn',w='\hyp@tw',h='\hyp@th',lstyle=\hyp@sn}\fi
+    \edef\hyp@lf{,text='\hyp@tn',w='\hyp@tw',h='\hyp@th',lstyle=\hyp@sn,key=\hyp@q{\hyp@o@label}\hyp@placefields}\fi
   \hyp@add{'angle',a=\hyp@s{#2},b=\hyp@s{#3},c=\hyp@s{#4},\hyp@f\hyp@ff\hyp@lf
     \ifx\hyp@o@radius\@empty\else,r=\hyp@n{\hyp@o@radius}\fi
     \ifx\hyp@o@hradius\@empty\else,hr=\hyp@n{\hyp@o@hradius}\fi}}
@@ -354,21 +357,24 @@
 \def\hyp@anglefont{\footnotesize}
 \newcommand\hyp@dot[2][]{\hyp@opts{#1}\hyp@regstyle{}\hyp@o@style
   \hyp@list{#2}\hyp@add{'dot',pts=\hyp@lst,style=\hyp@sn\hyp@onfield}}
-\def\hyp@labelfields{%
-  \ifx\hyp@o@pos\@empty\else,pos=\hyp@n{\hyp@o@pos}\fi
-  \ifx\hyp@o@pref\@empty\else,pref=\hyp@n{\hyp@o@pref}\fi
-  \ifx\hyp@o@gap\@empty\else,gap=\hyp@n{\hyp@o@gap/28.45276}\fi\hyp@onfield}
+% Text der Beschriftung als Lua-String: so heisst sie in pos und dist
+\def\hyp@q#1{[=[\detokenize\expandafter{#1}]=]}
+\def\hyp@placefields{%
+  \ifx\hyp@o@pos\@empty\else,pos=\hyp@s{\hyp@o@pos}\fi
+  \ifx\hyp@o@gap\@empty\else,dist=\hyp@s{\hyp@o@gap}\fi}
+\def\hyp@labelfields{\hyp@placefields
+  \ifx\hyp@o@pref\@empty\else,pref=\hyp@n{\hyp@o@pref}\fi\hyp@onfield}
 \newcommand\hyp@label[3][]{\hyp@opts{#1}\hyp@regtext{#3}\hyp@regstyle{}\hyp@o@style
-  \hyp@add{'label',a=\hyp@s{#2},text='\hyp@tn',w='\hyp@tw',h='\hyp@th',style=\hyp@sn
+  \hyp@add{'label',a=\hyp@s{#2},key=\hyp@q{#3},text='\hyp@tn',w='\hyp@tw',h='\hyp@th',style=\hyp@sn
     \hyp@labelfields}}
 \newcommand\hyp@arclabel[4][]{\hyp@opts{#1}\hyp@regtext{#4}\hyp@regstyle{}\hyp@o@style
-  \hyp@add{'label',a=\hyp@s{#2},b=\hyp@s{#3},text='\hyp@tn',w='\hyp@tw',h='\hyp@th',
+  \hyp@add{'label',a=\hyp@s{#2},b=\hyp@s{#3},key=\hyp@q{#4},text='\hyp@tn',w='\hyp@tw',h='\hyp@th',
     style=\hyp@sn\hyp@labelfields}}
 \def\hyp@maybelabel#1#2{%
   \ifx\hyp@o@label\@empty\else
     \expandafter\hyp@regtext\expandafter{\hyp@o@label}%
     \hyp@regstyle{}\hyp@o@labelstyle
-    \hyp@add{'label',a=\hyp@s{#1},b=\hyp@s{#2},text='\hyp@tn',w='\hyp@tw',h='\hyp@th',
+    \hyp@add{'label',a=\hyp@s{#1},b=\hyp@s{#2},key=\hyp@q{\hyp@o@label},text='\hyp@tn',w='\hyp@tw',h='\hyp@th',
       style=\hyp@sn\hyp@labelfields}\fi}
 \newcommand\hyp@coordinate[3][]{\hyp@opts{#1}%
   \hyp@add{'coord',name=\hyp@s{#2},a=\hyp@s{#3}\hyp@onfield}}
@@ -568,6 +574,8 @@
     \ifx\hyp@input\@empty\else input='\hyp@input',\fi
     \ifx\hyp@scenename\@empty\else scenename=[[\hyp@scenename]],\fi
     hidden=\ifhyp@hidden true\else false\fi, digits='\hyp@digits',
+    \ifx\hyp@scenepos\@empty\else pos=\hyp@s{\hyp@scenepos},\fi
+    \ifx\hyp@scenedist\@empty\else dist=\hyp@s{\hyp@scenedist},\fi
     version='\hyp@version',^^J
     ops={^^J%
       \ifhyp@boundary{'boundary',fill=\ifhyp@fillplane true\else false\fi,style=\hyp@sn},^^J\fi

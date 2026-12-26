@@ -126,7 +126,7 @@ OPS.peaks = function(o)
         if o.elevation ~= 'false' then t = t .. ' (' .. I.numtext(p[5], 0) .. '\\,m)' end
         t = I.quiztext(o, t, name, p[3], p[4])
         if t then
-          I.node(x, y + 1.5, o.lstyle, t, 'anchor=' .. I.anchorfor(o.pos or 'right'))
+          I.node(x, y + 1.5, o.lstyle, t, 'anchor=west')
         end
       end
     end

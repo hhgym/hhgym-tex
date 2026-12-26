@@ -12,7 +12,7 @@
 %%     \jobname-geo<n>.tex eines frueheren Laufs
 %% (Bruecke und Cache: hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-sphere}[2026/12/24 v0.2 Sphaerische Geometrie mit TikZ]
+\ProvidesPackage{hhgym-sphere}[2026/12/26 v0.3 Sphaerische Geometrie mit TikZ]
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}[2026/12/24]
 
@@ -53,6 +53,7 @@
 \def\geo@distance{5}
 \def\geo@digits{2}
 \def\geo@labelfont{\small}
+\def\geo@scenepos{}\def\geo@scenedist{}% Lage einzelner Beschriftungen
 \def\geo@prefix{\jobname-geo}
 \def\geo@scenestyle{}
 
@@ -73,6 +74,8 @@
   cache/.is if=geo@cache,
   digits/.store in=\geo@digits,
   label font/.store in=\geo@labelfont,
+  pos/.store in=\geo@scenepos,
+  dist/.store in=\geo@scenedist,
   cache prefix/.store in=\geo@prefix,
   .unknown/.code={%
     \ifx\pgfkeysnovalue#1\relax
@@ -115,7 +118,7 @@
   label style/.store in=\geo@o@labelstyle,
   pos/.store in=\geo@o@pos,
   prefer/.store in=\geo@o@pref,
-  distance/.store in=\geo@o@gap,
+  dist/.store in=\geo@o@gap,
   scale/.store in=\geo@o@scale,
   weight/.code={\geo@flag{weight='#1'}},
   step/.code={\def\geo@o@lonstep{#1}\def\geo@o@latstep{#1}},
@@ -263,28 +266,31 @@
     \begingroup\let\geo@labelfont\geo@anglefont
     \expandafter\geo@regtext\expandafter{\geo@o@label}\endgroup
     \geo@regstyle{geo angle label}\geo@o@labelstyle
-    \edef\geo@lf{,text='\geo@tn',w='\geo@tw',h='\geo@th',lstyle=\geo@sn}\fi
+    \edef\geo@lf{,text='\geo@tn',w='\geo@tw',h='\geo@th',lstyle=\geo@sn,key=\geo@q{\geo@o@label}\geo@placefields}\fi
   \geo@add{'angle',a=\geo@s{#2},b=\geo@s{#3},c=\geo@s{#4},\geo@f\geo@ff\geo@lf
     \ifx\geo@o@radius\@empty\else,r=\geo@n{\geo@o@radius}\fi}}
 \def\geo@anglefont{\footnotesize}
 \newcommand\geo@dot[2][]{\geo@opts{#1}\geo@regstyle{}\geo@o@style
   \geo@list{#2}\geo@add{'dot',pts=\geo@lst,style=\geo@sn}}
-\def\geo@labelfields{%
-  \ifx\geo@o@pos\@empty\else,pos=\geo@n{\geo@o@pos}\fi
-  \ifx\geo@o@pref\@empty\else,pref=\geo@n{\geo@o@pref}\fi
-  \ifx\geo@o@gap\@empty\else,gap=\geo@n{\geo@o@gap/28.45276}\fi}
+% Text der Beschriftung als Lua-String: so heisst sie in pos und dist
+\def\geo@q#1{[=[\detokenize\expandafter{#1}]=]}
+\def\geo@placefields{%
+  \ifx\geo@o@pos\@empty\else,pos=\geo@s{\geo@o@pos}\fi
+  \ifx\geo@o@gap\@empty\else,dist=\geo@s{\geo@o@gap}\fi}
+\def\geo@labelfields{\geo@placefields
+  \ifx\geo@o@pref\@empty\else,pref=\geo@n{\geo@o@pref}\fi}
 \newcommand\geo@label[3][]{\geo@opts{#1}\geo@regtext{#3}\geo@regstyle{}\geo@o@style
-  \geo@add{'label',a=\geo@s{#2},text='\geo@tn',w='\geo@tw',h='\geo@th',style=\geo@sn
+  \geo@add{'label',a=\geo@s{#2},key=\geo@q{#3},text='\geo@tn',w='\geo@tw',h='\geo@th',style=\geo@sn
     \geo@labelfields\ifx\geo@o@scale\@empty\else,scale=\geo@n{\geo@o@scale}\fi}}
 \newcommand\geo@arclabel[4][]{\geo@opts{#1}\geo@regtext{#4}\geo@regstyle{}\geo@o@style
-  \geo@add{'label',a=\geo@s{#2},b=\geo@s{#3},text='\geo@tn',w='\geo@tw',h='\geo@th',
+  \geo@add{'label',a=\geo@s{#2},b=\geo@s{#3},key=\geo@q{#4},text='\geo@tn',w='\geo@tw',h='\geo@th',
     style=\geo@sn\geo@labelfields}}
 % label=... bei \geoArc
 \def\geo@maybelabel#1#2{%
   \ifx\geo@o@label\@empty\else
     \expandafter\geo@regtext\expandafter{\geo@o@label}%
     \geo@regstyle{}\geo@o@labelstyle
-    \geo@add{'label',a=\geo@s{#1},b=\geo@s{#2},text='\geo@tn',w='\geo@tw',h='\geo@th',
+    \geo@add{'label',a=\geo@s{#1},b=\geo@s{#2},key=\geo@q{\geo@o@label},text='\geo@tn',w='\geo@tw',h='\geo@th',
       style=\geo@sn\geo@labelfields}\fi}
 \newcommand\geo@coordinate[3][]{\geo@opts{#1}%
   \geo@add{'coord',name=\geo@s{#2},a=\geo@s{#3}\ifx\geo@o@scale\@empty\else,scale=\geo@n{\geo@o@scale}\fi}}
@@ -370,6 +376,8 @@
   \edef\geo@params{radius='\geo@radius', view={'\geo@vaz','\geo@vel'},
     projection='\geo@projection', distance='\geo@distance',
     hidden=\ifgeo@hidden true\else false\fi, digits='\geo@digits',
+    \ifx\geo@scenepos\@empty\else pos=\geo@s{\geo@scenepos},\fi
+    \ifx\geo@scenedist\@empty\else dist=\geo@s{\geo@scenedist},\fi
     version='\geo@version',^^J
     ops={^^J{'sphere',shade=\ifgeo@shade true\else false\fi,
       outline=\ifgeo@outline true\else false\fi},^^J\unexpanded\expandafter{\geo@ops}}}%

@@ -1080,6 +1080,32 @@ require('hhgym-astro-cosmology')(A, { err = err, warn = warn, num = num, qty = q
 require('hhgym-astro-compact')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 require('hhgym-astro-solar')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 
+-- pos und dist: Lage der Beschriftungen in allen Bildern. Die Namen sind die Texte
+local Pl = require('hhgym-base-place')
+local log = K.warner("hhgym-astro")
+for _, name in ipairs(K.splittop("orbitdraw,orbitpoint,orbitsectors,orbitarea,hohmann,lagrange,trajectory,jupitermoons,"
+  .. "jupiterchart,saturnview,saturnchart,saturnmoons,moonorbit,eclipsescene,seasons,staralt,startrack,skychart,starobs,"
+  .. "observable,sunpath,equationoftime,analemma,daylength,suntimes,hrd,ppdot,transit,transitsketch,eclipsingbinary,"
+  .. "rvcurve,pulsation,planetmr,transmission,rotationcurve,densityprofiles,sersic,bpt,jeans,scalefactor,distances,"
+  .. "hubblediagram,densities,deceleration,lensimages,lensgeometry,microlensing,chirp,massradius,effpotential,sunspots,"
+  .. "butterfly,diffrotation,diffrotationdisk,limbdarkening,limbdisk,parker,parkerspiral")) do
+  local f = A[name]
+  A[name] = function(...)
+    local arg, pos, dist = { ... }, nil, nil
+    for i, v in ipairs(arg) do
+      if type(v) == "string" then
+        local rest, p, d = Pl.split(v)
+        arg[i], pos, dist = rest, pos or p, dist or d
+      end
+    end
+    local places = Pl.read(pos, dist, log)
+    if not places then return f(...) end
+    local r = Pl.nodes(f(table.unpack(arg, 1, select("#", ...))), places)
+    for _, k in ipairs(places:unused()) do log("pos/dist: keine Beschriftung " .. k) end
+    return r
+  end
+end
+
 function A.models()
   return table.concat(Mo.names(), ", ")
 end

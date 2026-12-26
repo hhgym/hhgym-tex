@@ -276,4 +276,23 @@
   \catcode`\"=12 \catcode`\|=12 \catcode`\<=12 \catcode`\>=12
   \endlinechar=13 }
 
+%--------------------------------------------------------------------------
+% \tikzset{hhgym dist=<cm>}: Abstand einer Beschriftung (dist) in der Richtung, die ihr Anker vorgibt.
+% Gesetzt von hhgym-base-place.lua, wenn die Richtung nur im Stil steht
+%--------------------------------------------------------------------------
+\def\hhgym@dirof#1#2{\expandafter\def\csname hhgym@dir@#1\endcsname{#2}}
+\hhgym@dirof{west}{0}\hhgym@dirof{south west}{45}\hhgym@dirof{south}{90}\hhgym@dirof{south east}{135}
+\hhgym@dirof{east}{180}\hhgym@dirof{north east}{225}\hhgym@dirof{north}{270}\hhgym@dirof{north west}{315}
+\hhgym@dirof{center}{90}
+\pgfkeys{/tikz/hhgym dist/.code={%
+  \edef\hhgym@tmp{\csname tikz@anchor\endcsname}%
+  \ifcsname hhgym@dir@\hhgym@tmp\endcsname
+    \edef\hhgym@tmpb{\csname hhgym@dir@\hhgym@tmp\endcsname}%
+  \else\pgfmathsetmacro\hhgym@tmpb{\hhgym@tmp+180}\fi
+  \ifdim#1pt<\z@
+    \pgfmathtruncatemacro\hhgym@tmp{mod(\hhgym@tmpb,360)}%
+    \edef\hhgym@tmp{/tikz/anchor=\hhgym@tmp}%
+    \expandafter\pgfkeysalso\expandafter{\hhgym@tmp}\fi
+  \edef\hhgym@tmp{/tikz/shift={(\hhgym@tmpb:#1cm)},/tikz/inner sep=0pt}%
+  \expandafter\pgfkeysalso\expandafter{\hhgym@tmp}}}
 \endinput
