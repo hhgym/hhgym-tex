@@ -10,7 +10,8 @@
 --     t.style   Vorsilbe der Stile: "<style> head", "head label", "number", "table", "table frame",
 --               "solution"
 --     t.head    Kopfzeile (Liste) oder nil;  t.side = true: erste Spalte ist der Kopf
---     t.rows    Zeilen aus fertigen Texten;  t.h Zeilenhoehe;  t.min kleinste Spaltenbreite
+--     t.headheight  Hoehe der Kopfzeile, sonst t.h
+--     t.rows    Zeilen aus fertigen Texten;  t.h Zeilenhoehe;  t.min kleinste Spaltenbreite;  t.widths = {[c]=..} einzelner Spalten
 --     t.stage(r, c)  Schritt der Zelle;  t.hide(r, c) -> Zelle bleibt leer;  t.sol Loesungen zeigen
 --     t.back(r, c, x1, y1, x2, y2)   Hintergrund einer Zelle;  t.cell(r, c) -> weitere TikZ-Optionen
 local B = {}
@@ -65,15 +66,16 @@ function B.draw(o, t)
   local n, m = #rows, #rows[1]
   local X = { 0 }
   for c = 1, m do
-    local v = max(t.min or 0, head and B.width(head[c]) + 0.35 or 0)
+    local v = max(t.min or 0, t.widths and t.widths[c] or 0, head and B.width(head[c]) + 0.35 or 0)
     for _, r in ipairs(rows) do v = max(v, B.width(r[c]) + 0.4) end
     X[c + 1] = X[c] + v
   end
-  local right, top, low = X[m + 1], head and h or 0, -n * h
+  local hh = t.headheight or h
+  local right, top, low = X[m + 1], head and hh or 0, -n * h
   o:stage(1)
   if head then
-    o:rect(st .. " head", 0, 0, right, h)
-    for c = 1, m do o:node(st .. " head label", { (X[c] + X[c + 1]) / 2, h / 2 }, head[c]) end
+    o:rect(st .. " head", 0, 0, right, hh)
+    for c = 1, m do o:node(st .. " head label", { (X[c] + X[c + 1]) / 2, hh / 2 }, head[c]) end
   end
   if t.side then o:rect(st .. " head", 0, low, X[2], top) end
   for r, row in ipairs(rows) do

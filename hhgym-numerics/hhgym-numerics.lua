@@ -8,7 +8,7 @@
 -- Gerechnet wird in hhgym-base-rootfinding.lua, Terme liest hhgym-base-term.lua.
 -- Teile: -plot (Koordinatensysteme), -roots (Nullstellen), -polynomial (Horner-Schema, alle
 -- Nullstellen), -iteration (Fixpunkte, Konvergenz), -euclidean (euklidischer Algorithmus),
--- -integration (Integrale), -interpolation (Kurven durch Punkte). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
+-- -integration (Integrale), -interpolation (Kurven durch Punkte), -errors (Ableitungen, Rundungsfehler). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
@@ -251,6 +251,7 @@ require("hhgym-numerics-iteration")(T)
 require("hhgym-numerics-euclidean")(T)
 require("hhgym-numerics-integration")(T)
 require("hhgym-numerics-interpolation")(T)
+require("hhgym-numerics-errors")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

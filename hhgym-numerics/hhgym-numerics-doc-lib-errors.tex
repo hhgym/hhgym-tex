@@ -1,0 +1,450 @@
+% hhgym-numerics, Bibliothek / library errors
+\hhgymLibrarySection{errors}{\de{Ableitungen und Rundungsfehler}\en{Derivatives and rounding errors}}\label{sec:errors}
+\de{Ein Differenzenquotient ersetzt die Tangente durch eine Sekante. Je kleiner die Schrittweite, desto besser die Näherung, aber nur bis zu einer Grenze: Dann überwiegen
+die Rundungsfehler. Die Bibliothek zeigt beides und erklärt, woher Rundungsfehler kommen und wie sie sich fortpflanzen.}
+\en{A difference quotient replaces the tangent by a secant. The smaller the step size, the better the approximation, but only up to a limit: beyond it the rounding
+errors dominate. The library shows both and explains where rounding errors come from and how they propagate.}
+\newcommand\numDocDerivative{\de{Ableitung}\en{derivative}}
+\newcommand\numDocErrLook{%
+\TOline{height}{5}{\de{Höhe in cm}\en{height in cm}}
+\TOline{range}{\numDocAuto}{\de{$y$-Bereich}\en{range of $y$}}
+\TOline{ticks, y ticks}{\numDocAuto}{\de{Abstand der Striche auf den Achsen oder \texttt{none}}\en{distance of the ticks on the axes, or \texttt{none}}}
+\TOline{grid}{false}{\de{Gitternetz}\en{grid}}
+\TOline{graph label}{none}{\de{Name am Graphen: \texttt{\$f\$} oder ohne Wert}\en{name at the graph: \texttt{\$f\$}, or without a value}}}
+\newcommand\numDocErrDigits[1]{\TOline{digits}{#1}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}}
+\newcommand\numDocErrSig[1]{\TOline{digits}{#1}{\de{geltende Stellen der genauen Werte}\en{significant digits of the exact values}}}
+
+\subsection{\de{Differenzenquotient}\en{Difference quotient}}
+\de{Zuerst steht das Verfahren, dann folgen Funktion, Stelle und Schrittweite. \cs{numMethod} speichert auch diese Angaben.}
+\en{The method comes first, then the function, the place and the step size. \cs{numMethod} stores these specifications, too.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{forward}{$\frac{f(x+h)-f(x)}{h}$}{\de{vorwärts; gilt, wenn nichts angegeben ist; Fehler etwa proportional zu $h$}\en{forward; used if nothing is given; error roughly proportional to $h$}}
+\TAline{backward}{$\frac{f(x)-f(x-h)}{h}$}{\de{rückwärts, Fehler etwa proportional zu $h$}\en{backward, error roughly proportional to $h$}}
+\TAline{central}{$\frac{f(x+h)-f(x-h)}{2h}$}{\de{zentral, Fehler etwa proportional zu $h^2$}\en{central, error roughly proportional to $h^2$}}
+\TAline{five point}{}{\de{Formel mit vier Werten, Fehler etwa proportional zu $h^4$}\en{formula with four values, error roughly proportional to $h^4$}}
+\TAline{second}{$\frac{f(x+h)-2f(x)+f(x-h)}{h^2}$}{\de{zweite Ableitung}\en{second derivative}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f}{sin(x)}{\de{die Funktion}\en{the function}}
+\TAline{at}{1}{\de{Stelle $x$, sonst 1}\en{place $x$, otherwise 1}}
+\TAline{h}{0.1}{\de{Schrittweite, sonst 0{,}5}\en{step size, otherwise 0.5}}
+\TAline{n}{3}{\de{nur \cs{numRichardson}: so oft wird $h$ halbiert, sonst 3}\en{only \cs{numRichardson}: how often $h$ is halved, otherwise 3}}
+\TAline{precision}{6}{\de{Funktionswerte auf so viele geltende Stellen runden}\en{round the values of the function to this many significant digits}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numDerivative}
+\begin{NewMacroBox}{numDerivative}{\oarg{\de{Optionen}\en{options}}\marg{\numDocDerivative}}
+\de{Zeichnet den Graphen mit der Sekante und der gestrichelten Tangente. Das geht mit \texttt{forward}, \texttt{backward} und \texttt{central}.}
+\en{Draws the graph with the secant and the dashed tangent. This works with \texttt{forward}, \texttt{backward} and \texttt{central}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{8}{\de{Breite in cm}\en{width in cm}}
+\TOline{domain}{\numDocAuto}{\de{$x$-Bereich}\en{range of $x$}}
+\numDocErrLook
+\TOline{tangent}{true}{\de{Tangente zeichnen}\en{draw the tangent}}
+\TOline{triangle}{false}{\de{Steigungsdreieck}\en{slope triangle}}
+\TOline{labels}{true}{\de{Stellen auf der $x$-Achse beschriften}\en{label the places on the $x$-axis}}
+\TOline{drops}{true}{\de{Lote auf die $x$-Achse}\en{perpendiculars to the $x$-axis}}
+\TOline{with}{---}{\de{weitere Verfahren, zum Beispiel \texttt{\{backward,central\}}, oder andere Schrittweiten wie \texttt{\{h=1\}}}\en{further methods, e.\,g. \texttt{\{backward,central\}}, or other step sizes such as \texttt{\{h=1\}}}}
+\TOline{legend}{\numDocAuto}{\de{Legende rechts}\en{legend on the right}}
+\TOline{names}{\numDocAuto}{\de{eigene Texte der Legende}\en{your own texts of the legend}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{x}, \texttt{x+h}, \texttt{x-h}, \texttt{h}, \texttt{dy} (Seiten des Dreiecks) und \texttt{f}}\en{position and distance of the labels \texttt{x}, \texttt{x+h}, \texttt{x-h}, \texttt{h}, \texttt{dy} (sides of the triangle) and \texttt{f}}}
+\numDocErrDigits{3}
+\TOline{statement}{false}{\de{Näherung und genaue Steigung darunter}\en{approximation and exact slope below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten auf dem Graphen: \texttt{num-x}, \texttt{num-left} bei $x-h$ und \texttt{num-right} bei $x+h$.}
+\en{Coordinates on the graph: \texttt{num-x}, \texttt{num-left} at $x-h$ and \texttt{num-right} at $x+h$.}
+\begin{tkzexample}[wide]
+\numDerivative[triangle, statement, graph label]
+  {forward, f=x^2/2, at=1, h=1.5}\par
+\numDerivative[width=6, with={backward,central}]{f=sin(x), at=1, h=0.8}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numDerivativeSteps}
+\begin{NewMacroBox}{numDerivativeSteps}{\oarg{\de{Optionen}\en{options}}\marg{\numDocDerivative}}
+\de{Schreibt die Rechnung aus.}
+\en{Writes out the calculation.}
+\begin{hhgymTable}
+\OptHead
+\numDocErrDigits{5}
+\TOline{formula}{true}{\de{mit der Formel beginnen}\en{start with the formula}}
+\TOline{error}{false}{\de{genaue Ableitung und Fehler anfügen}\en{add the exact derivative and the error}}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numDerivativeSteps[error]{central, f=sin(x), at=1, h=0.1}\qquad
+\numDerivativeSteps[gaps=2]{second, f=x^4, at=1, h=0.1}
+\end{tkzexample}
+
+\subsection{\de{Fehler und Schrittweite}\en{Error and step size}}
+\hhgymMacroSection[subsubsection]{numDerivativeTable}
+\begin{NewMacroBox}{numDerivativeTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\numDocDerivative}\marg{\de{Schrittweiten}\en{step sizes}}}
+\de{Tabelle für mehrere Schrittweiten.}
+\en{Table for several step sizes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{value}{\de{\texttt{value}, \texttt{error} oder \texttt{both}}\en{\texttt{value}, \texttt{error} or \texttt{both}}}
+\numDocErrDigits{6}
+\TOline{names}{\numDocAuto}{\de{eigene Namen der Spalten}\en{your own names of the columns}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numDerivativeTable[show=both]{forward,central}
+  {f=exp(x), at=1}{0.1, 0.01, 10^(-8), 10^(-14)}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numDerivativePlot}
+\begin{NewMacroBox}{numDerivativePlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\numDocDerivative}}
+\de{Zeichnet den Fehler gegen die Schrittweite, beide Achsen mit Zehnerpotenzen. Von rechts nach links wird der Fehler zuerst kleiner. Links vom tiefsten Punkt überwiegen
+die Rundungsfehler, und er wächst wieder.}
+\en{Draws the error against the step size, both axes in powers of ten. From right to left the error first becomes smaller. To the left of the lowest point the rounding errors
+dominate, and it grows again.}
+\begin{hhgymTable}
+\OptHead
+\TOline{exponents}{-16:0}{\de{Schrittweiten von $10^{-16}$ bis $10^0$}\en{step sizes from $10^{-16}$ to $10^0$}}
+\TOline{width}{8}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{5}{\de{Höhe in cm}\en{height in cm}}
+\TOline{smallest}{16}{\de{Fehler unter $10^{-16}$ nicht zeichnen}\en{do not draw errors below $10^{-16}$}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen}\en{your own names}}
+\TOline{labels}{true}{\de{Namen neben dem Diagramm}\en{names next to the diagram}}
+\TOline{grid}{true}{\de{Gitternetz}\en{grid}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numDerivativePlot[width=7.5]{forward,central,five point}{f=exp(x), at=1}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numRichardson}
+\begin{NewMacroBox}{numRichardson}{\oarg{\de{Optionen}\en{options}}\marg{\numDocDerivative}}
+\de{Richardson-Extrapolation: Aus Näherungen für $h$, $\frac{h}{2}$, $\frac{h}{4}$, \dots\ entsteht Spalte für Spalte eine viel bessere, ohne dass $h$ winzig werden muss.}
+\en{Richardson extrapolation: approximations for $h$, $\frac{h}{2}$, $\frac{h}{4}$, \dots\ lead column by column to a much better one, without $h$ having to become tiny.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{value}{\de{\texttt{value} oder \texttt{error}}\en{\texttt{value} or \texttt{error}}}
+\numDocErrDigits{6}
+\TOline{statement}{false}{\de{Näherung und genauer Wert darunter}\en{approximation and exact value below}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{A}{central, f=sin(x), at=1, h=0.8, n=3}
+\numRichardson[digits=8, statement]{A}\par
+\numRichardson[show=error]{A}
+\end{tkzexample}
+
+\subsection{\de{Ableiten ohne Näherung: duale Zahlen}\en{Differentiating without approximation: dual numbers}}
+\hhgymMacroSection[subsubsection]{numDualTable}
+\begin{NewMacroBox}{numDualTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Rechnet mit Zahlen $a+b\,\varepsilon$, für die $\varepsilon^2=0$ gilt. Der erste Teil ist der Wert, der zweite die Ableitung, und jede Zeile nutzt nur eine Ableitungsregel. So
+leiten Programme automatisch ab. Die Angabe besteht aus \texttt{f} und \texttt{at}.}
+\en{Computes with numbers $a+b\,\varepsilon$ for which $\varepsilon^2=0$. The first part is the value, the second the derivative, and every row uses just one rule of differentiation. This is
+how programs differentiate automatically. The specification consists of \texttt{f} and \texttt{at}.}
+\begin{hhgymTable}
+\OptHead
+\numDocErrDigits{4}
+\TOline{statement}{false}{\de{Ergebnis als duale Zahl darunter}\en{result as a dual number below}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numDualTable[statement]{f=x*sin(x)+x^2, at=2}\quad
+\numDualTable[blank]{f=(x^2+1)^3, at=1}
+\end{tkzexample}
+
+\subsection{\de{Gleitkommazahlen}\en{Floating-point numbers}}
+\hhgymMacroSection[subsubsection]{numFloatLine}
+\begin{NewMacroBox}{numFloatLine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeigt auf dem Zahlenstrahl alle Zahlen, die ein Rechner mit wenigen Stellen darstellen kann. Zwischen zwei Potenzen der Basis liegen immer gleich viele, deshalb werden die Lücken nach
+rechts größer.}
+\en{Shows on the number line all numbers that a computer with few digits can represent. There are always equally many between two powers of the base, so the gaps grow towards
+the right.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{base}{2}{\de{Basis, sonst 2}\en{base, otherwise 2}}
+\TAline{digits}{3}{\de{Stellen der Mantisse, sonst 3}\en{digits of the mantissa, otherwise 3}}
+\TAline{from, to}{-1, 2}{\de{kleinster und größter Exponent, sonst $-1$ und 2}\en{smallest and largest exponent, otherwise $-1$ and 2}}
+\TAline{subnormal}{}{\de{auch die nicht normalisierten Zahlen zwischen 0 und der kleinsten Potenz}\en{also the subnormal numbers between 0 and the smallest power}}
+\TAline{negative}{}{\de{auch die negativen Zahlen}\en{also the negative numbers}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{12}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{0.5}{\de{Länge der langen Striche in cm}\en{length of the long ticks in cm}}
+\TOline{labels}{true}{\de{Potenzen der Basis beschriften}\en{label the powers of the base}}
+\TOline{fractions}{false}{\de{Zahlen unter 1 als Brüche schreiben}\en{write numbers below 1 as fractions}}
+\TOline{mark}{---}{\de{Zahlen, die gerundet werden, zum Beispiel \texttt{\{0.8,3.3\}}}\en{numbers to be rounded, e.\,g. \texttt{\{0.8,3.3\}}}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{x1}, \texttt{x2}, \dots\ dieser Zahlen}\en{position and distance of the labels \texttt{x1}, \texttt{x2}, \dots\ of these numbers}}
+\numDocErrDigits{4}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-x1}, \texttt{num-x2}, \dots\ sind die gerundeten Zahlen.}
+\en{Coordinates: \texttt{num-x1}, \texttt{num-x2}, \dots\ are the rounded numbers.}
+\begin{tkzexample}[wide]
+\numFloatLine[mark={0.8,3.3,5.2}]{digits=3}\par
+\numFloatLine[fractions]{digits=3, from=-2, to=0, subnormal, negative}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numFloatBits}
+\begin{NewMacroBox}{numFloatBits}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahl}\en{number}}}
+\de{Zeigt, mit welchen Bits ein Rechner die Zahl speichert (IEEE 754). \texttt{V} ist das Vorzeichen. Die führende 1 der Mantisse wird nicht gespeichert.}
+\en{Shows the bits with which a computer stores the number (IEEE 754). \texttt{S} is the sign. The leading 1 of the mantissa is not stored.}
+\begin{hhgymTable}
+\OptHead
+\TOline{format}{single}{\de{\texttt{half}, \texttt{single}, \texttt{double} oder eigene Zahl der Bits für Exponent und Mantisse, zum Beispiel \texttt{\{4,3\}}}\en{\texttt{half}, \texttt{single}, \texttt{double} or your own numbers of bits for exponent and mantissa, e.\,g. \texttt{\{4,3\}}}}
+\TOline{width}{\numDocAuto}{\de{Breite in cm}\en{width in cm}}
+\TOline{labels}{true}{\de{Namen der drei Teile}\en{names of the three parts}}
+\TOline{values}{false}{\de{Exponent und Mantisse als Zahlen darunter}\en{exponent and mantissa as numbers below}}
+\numDocErrSig{\numDocAuto}
+\TOline{statement}{false}{\de{die wirklich gespeicherte Zahl}\en{the number that is really stored}}
+\numDocGaps
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numFloatBits[values, statement]{0.1}\par
+\numFloatBits[format=double, statement]{0.1}\par
+\numFloatBits[format=half, gaps=4]{-6.5}\qquad
+\numFloatBits[format={4,3}, statement]{300}
+\end{tkzexample}
+
+\subsection{\de{Rechnen mit gerundeten Zahlen}\en{Computing with rounded numbers}}
+\hhgymMacroSection[subsubsection]{numRoundingTable}
+\begin{NewMacroBox}{numRoundingTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Wertet einen Term aus und rundet nach jedem Rechenschritt auf \texttt{precision} geltende Dezimalstellen, sonst auf 4. Die Angabe besteht aus \texttt{f}, \texttt{at}, bei zwei
+Variablen \texttt{y}, und \texttt{precision}. Subtrahiert man fast gleiche Zahlen, bleiben nur wenige richtige Stellen übrig. Das heißt Auslöschung.}
+\en{Evaluates a term and rounds after every operation to \texttt{precision} significant decimal digits, otherwise 4. The specification consists of \texttt{f}, \texttt{at}, for two variables
+\texttt{y}, and \texttt{precision}. Subtracting nearly equal numbers leaves only few correct digits. This is called cancellation.}
+\begin{hhgymTable}
+\OptHead
+\numDocErrSig{\numDocAuto}
+\TOline{error}{true}{\de{Spalte mit dem relativen Fehler}\en{column with the relative error}}
+\TOline{statement}{false}{\de{Ergebnis und genauer Wert darunter}\en{result and exact value below}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numRoundingTable[statement]{f=(1-cos(x))/x^2, at=0.05, precision=4}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numCancellation}
+\begin{NewMacroBox}{numCancellation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}\marg{\de{Stellen}\en{places}}}
+\de{Vergleicht zwei gleichwertige Terme \texttt{f} und \texttt{g}, beide mit \texttt{precision} Stellen gerechnet. \texttt{g} ist die günstigere Schreibweise und liefert auch den genauen Wert.}
+\en{Compares two equivalent terms \texttt{f} and \texttt{g}, both computed with \texttt{precision} digits. \texttt{g} is the better form and also provides the exact value.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{value}{\de{\texttt{value} oder \texttt{error} (relativer Fehler)}\en{\texttt{value} or \texttt{error} (relative error)}}
+\numDocErrSig{\numDocAuto}
+\TOline{names}{\numDocAuto}{\de{eigene Namen der beiden Spalten}\en{your own names of the two columns}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numCancellation{f=sqrt(x+1)-sqrt(x), g=1/(sqrt(x+1)+sqrt(x)), precision=5}
+  {10, 100, 1000, 10000}\par
+\numCancellation[show=error]{f=1-cos(x), g=2*sin(x/2)^2, precision=6}
+  {1, 0.1, 0.01}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numSumTable}
+\begin{NewMacroBox}{numSumTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Addiert der Reihe nach und rundet jedes Mal. Kleine Summanden gehen dabei neben einer großen Summe verloren. Das Verfahren von Kahan merkt sich in $c$, was beim Runden
+dazukam oder wegfiel, und gleicht es beim nächsten Summanden aus. Höchstens 40 Zeilen sind möglich.}
+\en{Adds one number after the other and rounds each time. Small numbers get lost next to a large sum. Kahan's method remembers in $c$ what rounding added or removed and makes up for
+it with the next number. At most 40 rows are possible.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{values}{\{1000,0.4,0.4\}}{\de{die Summanden}\en{the numbers to add}}
+\TAline{f, n}{1/x, 10}{\de{statt dessen: $f(1)+f(2)+\dots+f(n)$}\en{instead: $f(1)+f(2)+\dots+f(n)$}}
+\TAline{precision}{4}{\de{geltende Stellen, sonst 4}\en{significant digits, otherwise 4}}
+\TAline{plain, sorted, kahan}{}{\de{einfach (gilt ohne Angabe), nach Größe sortiert oder nach Kahan}\en{plain (the default), sorted by size, or Kahan's method}}
+\TAline{order}{reverse}{\de{Reihenfolge: \texttt{given}, \texttt{reverse}, \texttt{increasing} oder \texttt{decreasing}}\en{order: \texttt{given}, \texttt{reverse}, \texttt{increasing} or \texttt{decreasing}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\numDocErrSig{\numDocAuto}
+\TOline{statement}{false}{\de{Ergebnis und genauer Wert darunter}\en{result and exact value below}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{S}{values={1000,0.4,0.4,0.4,0.4}, precision=4}
+\numSumTable[statement]{S}\qquad
+\numSumTable[statement]{S, kahan}
+\end{tkzexample}
+
+\subsection{\de{Fehlerfortpflanzung und Kondition}\en{Error propagation and condition}}
+\hhgymMacroSection[subsubsection]{numPropagation}
+\begin{NewMacroBox}{numPropagation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeigt, wie aus einem ungenauen $x$ ein ungenaues $f(x)$ wird. Je steiler der Graph, desto breiter der Streifen an der $y$-Achse.}
+\en{Shows how an inaccurate $x$ leads to an inaccurate $f(x)$. The steeper the graph, the wider the strip at the $y$-axis.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f, at}{x\textasciicircum 2, 2}{\de{Funktion und Messwert}\en{function and measured value}}
+\TAline{error}{0.1}{\de{Unsicherheit $\Delta x$, sonst 0{,}1}\en{uncertainty $\Delta x$, otherwise 0.1}}
+\TAline{relative}{}{\de{die Unsicherheiten sind relativ gemeint: 0{,}02 heißt 2 Prozent}\en{the uncertainties are relative: 0.02 means 2 percent}}
+\TAline{y, y error}{3, 0.2}{\de{zweite Variable, nur für \cs{numPropagationSteps}}\en{second variable, only for \cs{numPropagationSteps}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{7}{\de{Breite in cm}\en{width in cm}}
+\TOline{domain}{\numDocAuto}{\de{$x$-Bereich}\en{range of $x$}}
+\numDocErrLook
+\TOline{tangent}{true}{\de{Tangente zeichnen}\en{draw the tangent}}
+\TOline{estimate}{false}{\de{den mit der Tangente geschätzten Bereich als schmalen Strich dazu}\en{add the range estimated with the tangent as a thin bar}}
+\TOline{labels}{true}{\de{die beiden Bereiche beschriften}\en{label the two ranges}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{x}, \texttt{y} und \texttt{f}}\en{position and distance of the labels \texttt{x}, \texttt{y} and \texttt{f}}}
+\numDocErrDigits{3}
+\TOline{statement}{false}{\de{geschätzte Unsicherheit und Kondition darunter}\en{estimated uncertainty and condition number below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinate: \texttt{num-point} ist der Punkt auf dem Graphen.}
+\en{Coordinate: \texttt{num-point} is the point on the graph.}
+\begin{tkzexample}[wide]
+\numPropagation[width=6, estimate, statement]{f=x^2/2, at=2, error=0.3}\par
+\numPropagation[width=5, height=4, graph label]{f=1/x, at=0.8, error=0.1}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numPropagationSteps}
+\begin{NewMacroBox}{numPropagationSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Rechnet die Unsicherheit mit der Ableitung aus, bei zwei Variablen mit den partiellen Ableitungen $f_x$ und $f_y$.}
+\en{Calculates the uncertainty with the derivative, for two variables with the partial derivatives $f_x$ and $f_y$.}
+\begin{hhgymTable}
+\OptHead
+\numDocErrDigits{4}
+\TOline{relative}{false}{\de{relative Unsicherheiten anfügen}\en{add the relative uncertainties}}
+\TOline{condition}{false}{\de{Kondition anfügen, nur bei einer Variablen}\en{add the condition number, only for one variable}}
+\TOline{quadratic}{false}{\de{bei zwei Variablen: Wurzel aus der Summe der Quadrate statt der Summe der Beträge}\en{for two variables: square root of the sum of the squares instead of the sum of the absolute values}}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numPropagationSteps[relative, condition]{f=x^2/2, at=2, error=0.3}\par
+\numPropagationSteps{f=x*y, at=2, y=3, error=0.1, y error=0.2}\par
+\numPropagationSteps[quadratic]{f=x*y, at=2, y=3, error=0.1, y error=0.2}
+\end{tkzexample}
+
+\subsection{\de{Intervallrechnung}\en{Interval arithmetic}}
+\hhgymMacroSection[subsubsection]{numIntervalTable}
+\begin{NewMacroBox}{numIntervalTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Rechnet mit Intervallen statt mit Zahlen. Das Ergebnis enthält sicher alle möglichen Werte, ist aber oft zu groß: In $x^2-x$ weiß die Rechnung nicht, dass beide $x$ dieselbe Zahl sind.
+Die Angabe besteht aus \texttt{f}, dem Intervall \texttt{x=\{0,1\}} und bei zwei Variablen \texttt{y=\{2,4\}}.}
+\en{Computes with intervals instead of numbers. The result is certain to contain all possible values, but is often too large: in $x^2-x$ the computation does not know that both $x$ are the same number.
+The specification consists of \texttt{f}, the interval \texttt{x=\{0,1\}}, and for two variables \texttt{y=\{2,4\}}.}
+\begin{hhgymTable}
+\OptHead
+\numDocErrDigits{4}
+\TOline{statement}{false}{\de{Ergebnis darunter, bei einer Variablen mit dem wirklichen Wertebereich}\en{result below, for one variable with the actual range}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numIntervalTable[statement]{f=x^2-x, x={0,1}}\qquad
+\numIntervalTable{f=x/y+1, x={1,2}, y={2,4}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numIntervalPlot}
+\begin{NewMacroBox}{numIntervalPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Teilt das Intervall und zeichnet zu jedem Teil den Kasten, den die Intervallrechnung liefert. Je mehr Teile, desto enger umschließen die Kästen den Graphen.}
+\en{Divides the interval and draws for every part the box that interval arithmetic gives. The more parts, the more closely the boxes enclose the graph.}
+\begin{hhgymTable}
+\OptHead
+\TOline{parts}{1}{\de{Zahl der Teile}\en{number of parts}}
+\TOline{width}{7}{\de{Breite in cm}\en{width in cm}}
+\numDocErrLook
+\TOline{hull}{false}{\de{rechts als Balken: der berechnete und der wirkliche Bereich}\en{on the right as bars: the computed and the actual range}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftung \texttt{f}}\en{position and distance of the label \texttt{f}}}
+\numDocErrDigits{3}
+\TOline{statement}{false}{\de{beide Bereiche darunter}\en{both ranges below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numIntervalPlot[width=4, height=4, hull]{f=x^2-x, x={0,1}}\quad
+\numIntervalPlot[width=4, height=4, parts=8, hull]{f=x^2-x, x={0,1}}\par
+\numIntervalPlot[width=6, height=4, parts=12, statement]{f=x*sin(x), x={1,5}}
+\end{tkzexample}
+
+\subsection{\de{Einzelne Werte}\en{Single values}}
+\de{\cs{numValue}, \cs{numRawValue} und \cs{numStore} aus dem Kern kennen diese Größen. Die Angabe muss \texttt{h}, \texttt{error}, \texttt{precision} oder eines der Verfahren für Ableitungen
+enthalten.}
+\en{\cs{numValue}, \cs{numRawValue} and \cs{numStore} from the core know these quantities. The specification must contain \texttt{h}, \texttt{error}, \texttt{precision} or one of the methods for
+derivatives.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{quotient, derivative}{quotient}{\de{Differenzenquotient, genaue Ableitung}\en{difference quotient, exact derivative}}
+\TAline{error}{error}{\de{Fehler der Näherung; bei der Fehlerfortpflanzung die Unsicherheit von $f(x)$}\en{error of the approximation; for error propagation the uncertainty of $f(x)$}}
+\TAline{y, relative error, condition}{condition}{\de{Fehlerfortpflanzung: Wert, relative Unsicherheit, Kondition}\en{error propagation: value, relative uncertainty, condition number}}
+\TAline{rounded, rounding error}{rounded}{\de{Term mit gerundeten Zwischenwerten, Abstand vom genauen Wert}\en{term with rounded intermediate values, distance from the exact value}}
+\TAline{sum, exact sum, sum error}{sum}{\de{Summe mit gerundeten Zwischenwerten, genaue Summe, Abstand}\en{sum with rounded intermediate values, exact sum, distance}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numValue{central, f=x^3, at=2, h=0.1}{quotient}, \quad
+\numValue{f=x^3, at=2, error=0.1}{condition}, \quad
+\numValue{f=1/x, n=1000, precision=4}{sum}, \quad
+\numValue{f=1/x, n=1000, precision=4, order=reverse}{sum}, \quad
+\numValue{f=1/x, n=1000, precision=4}{exact sum}
+\end{tkzexample}
+
+\subsection{\de{Stile dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{num tangent}{draw=black!60, line width=0.8pt, densely dashed}{\de{Tangente}\en{tangent}}
+\hhgymStyle{line}{num triangle}{draw=black, line width=0.6pt}{\de{Steigungsdreieck}\en{slope triangle}}
+\hhgymStyle{text}{num triangle label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{dessen Beschriftung}\en{its labels}}
+\hhgymStyle{text}{num derivative label}{inner sep=1pt, font=\textbackslash small}{\de{Stellen auf der $x$-Achse}\en{places on the $x$-axis}}
+\hhgymStyle{area}{num best}{fill=orange!30}{\de{Ergebnis in Tabellen}\en{result in tables}}
+\hhgymStyle{line}{num float}{draw=numcolor, line width=0.6pt}{\de{darstellbare Zahlen}\en{representable numbers}}
+\hhgymStyle{line}{num float power}{draw=black, line width=1pt}{\de{Potenzen der Basis und 0}\en{powers of the base and 0}}
+\hhgymStyle{line}{num float subnormal}{draw=green!50!black, line width=0.6pt}{\de{nicht normalisierte Zahlen}\en{subnormal numbers}}
+\hhgymStyle{dot}{num float mark}{num dot, fill=red!75!black, draw=none}{\de{Zahl, die gerundet wird}\en{number to be rounded}}
+\hhgymStyle{line}{num float arrow}{draw=red!75!black, line width=0.6pt, -\{Stealth[length=4pt]\}}{\de{Pfeil zur gerundeten Zahl}\en{arrow to the rounded number}}
+\hhgymStyle{text}{num float label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Beschriftung der Zahl}\en{label of the number}}
+\hhgymStyle{dot}{num float result}{num dot, fill=red!75!black, draw=none, minimum size=3pt}{\de{gerundete Zahl}\en{rounded number}}
+\hhgymStyle{area}{num bits sign}{fill=red!20}{\de{Bit des Vorzeichens}\en{sign bit}}
+\hhgymStyle{area}{num bits exponent}{fill=orange!25}{\de{Bits des Exponenten}\en{exponent bits}}
+\hhgymStyle{area}{num bits mantissa}{fill=numcolor!15}{\de{Bits der Mantisse}\en{mantissa bits}}
+\hhgymStyle{text}{num bit}{inner sep=0pt, font=\textbackslash small}{\de{Bits}\en{bits}}
+\hhgymStyle{text}{num bit small}{inner sep=0pt, font=\textbackslash tiny}{\de{Bits in schmalen Feldern}\en{bits in narrow cells}}
+\hhgymStyle{text}{num bits label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Namen und Werte der Teile}\en{names and values of the parts}}
+\hhgymStyle{area}{num input band}{fill=numcolor!18}{\de{Streifen über $x\pm\Delta x$}\en{strip above $x\pm\Delta x$}}
+\hhgymStyle{area}{num output band}{fill=orange!30}{\de{Streifen neben $f(x)\pm\Delta y$}\en{strip beside $f(x)\pm\Delta y$}}
+\hhgymStyle{line}{num input bar}{draw=numcolor, line width=2pt}{\de{Bereich auf der $x$-Achse}\en{range on the $x$-axis}}
+\hhgymStyle{line}{num output bar}{draw=orange!85!black, line width=2pt}{\de{Bereich auf der $y$-Achse}\en{range on the $y$-axis}}
+\hhgymStyle{line}{num estimate bar}{draw=black!70, line width=1.2pt}{\de{geschätzter Bereich}\en{estimated range}}
+\hhgymStyle{text}{num band label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Beschriftung der Bereiche}\en{labels of the ranges}}
+\hhgymStyle{area}{num interval box}{draw=orange!80!black, fill=orange!20, line width=0.5pt}{\de{Kästen der Intervallrechnung}\en{boxes of interval arithmetic}}
+\hhgymStyle{line}{num hull bar}{draw=orange!85!black, line width=2.4pt}{\de{berechneter Bereich}\en{computed range}}
+\hhgymStyle{line}{num range bar}{draw=numcolor, line width=2.4pt}{\de{wirklicher Bereich}\en{actual range}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num interval box/.style={draw=green!50!black, fill=green!15},
+  num tangent/.append style={draw=red, solid},
+  num bits mantissa/.style={fill=yellow!40}}
+\numIntervalPlot[width=4, height=3, parts=5]{f=x^2-x, x={0,1}}\qquad
+\numDerivative[width=5, height=3, labels=false]{f=sin(x), at=1, h=0.8}\par
+\numFloatBits[format=half]{0.1}
+\end{tkzexample}

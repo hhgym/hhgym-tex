@@ -14,8 +14,8 @@ Tabellen und Rechenwege gibt es auch mit Lücken und mit Lösungen in Rot, Bilde
 auch schrittweise und für den Schwarzweißdruck.
 
 Bibliotheken ergänzen Fixpunkte und Konvergenz, den euklidischen Algorithmus mit
-Kettenbrüchen, Riemann-Summen und Integrale, Kurven durch Punkte sowie
-Bézierkurven.
+Kettenbrüchen, Riemann-Summen und Integrale, Kurven durch Punkte,
+Bézierkurven sowie numerische Ableitungen und Rundungsfehler.
 
 ## Dokumentation
 
@@ -52,8 +52,8 @@ Bézierkurven.
 
 ## Bibliotheken
 
-Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier]{hhgym-numerics}` oder
-`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier}`.
+Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors]{hhgym-numerics}` oder
+`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors}`.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -62,6 +62,7 @@ Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier]{hhg
 | `integration` | `\numIntegral`, `\numIntegralRefine`, `\numIntegralTable`, `\numIntegralSteps`, `\numIntegralFormula`, `\numIntegralLimit`, `\numIntegralBound`, `\numIntegralCompare`, `\numIntegralComparePlot`, `\numRomberg`, `\numImproper`, `\numImproperPlot`, `\numDoubleIntegral` | Riemann-Summen, Ober-, Unter- und Mittelsumme, Trapez- und Simpsonregel, Fehlerschranken, Romberg, Gauß, Monte Carlo, uneigentliche und doppelte Integrale |
 | `interpolation` | `\numInterpolation`, `\numInterpolationBasis`, `\numInterpolationTerm`, `\numInterpolationSteps`, `\numInterpolationErrorPlot`, `\numInterpolationCompare`, `\numInterpolationComparePlot`, `\numDividedDifferences`, `\numNeville`, `\numSplineTable`, `\numChebyshev`, `\numSplineCurve`, `\numBilinear`, `\numBilinearSteps` | Polynome und Splines durch Punkte, Runge-Phänomen, Tschebyscheff-Stellen, trigonometrische und bilineare Interpolation |
 | `bezier` | `\bezierPolygon`, `\bezierConstruction`, `\bezierInterpolant`, `\bezierSplit`, `\bezierElevate`, `\bezierHodograph`, `\bezierBasis` | Bézier- und B-Spline-Kurven |
+| `errors` | `\numDerivative`, `\numDerivativeSteps`, `\numDerivativeTable`, `\numDerivativePlot`, `\numRichardson`, `\numDualTable`, `\numFloatLine`, `\numFloatBits`, `\numRoundingTable`, `\numCancellation`, `\numSumTable`, `\numPropagation`, `\numPropagationSteps`, `\numIntervalTable`, `\numIntervalPlot` | Numerische Ableitungen, Gleitkommazahlen, Rundungsfehler, Fehlerfortpflanzung, Intervallrechnung |
 
 ## Benötigt
 

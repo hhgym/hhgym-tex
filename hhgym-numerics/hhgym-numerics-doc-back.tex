@@ -191,6 +191,35 @@ Steigungen so, dass die Kurve wenig oder gar nicht überschwingt.}
 $\int f''(x)^2\,\mathrm{d}x$. It behaves roughly like a flexible strip of wood. Akima's and the monotone method give up equal second derivatives and instead choose the slopes so that the
 curve overshoots little or not at all.}
 
+\subsection{\de{Die beste Schrittweite}\en{The best step size}}
+\de{Nach Taylor ist $f(x+h)=f(x)+h\,f'(x)+\frac{h^2}{2}f''(\xi)$. Der Vorwärtsquotient weicht deshalb um etwa $\frac{h}{2}|f''|$ ab. Beim zentralen Quotienten heben sich
+die Glieder mit $f''$ auf, und es bleibt $\frac{h^2}{6}|f'''|$. Die Funktionswerte selbst sind aber nur bis auf einen Rundungsfehler von etwa $u\,|f|$ genau, und
+die Division durch $h$ vergrößert ihn. Für den Vorwärtsquotienten gilt:}
+\en{By Taylor, $f(x+h)=f(x)+h\,f'(x)+\frac{h^2}{2}f''(\xi)$. So the forward quotient is off by about $\frac{h}{2}|f''|$. In the central quotient the terms with $f''$
+cancel, and $\frac{h^2}{6}|f'''|$ remains. The values of the function, however, are only accurate up to a rounding error of about $u\,|f|$, and dividing by $h$ enlarges it. For the forward quotient:}
+\[ \text{\de{Fehler}\en{error}}\approx\frac{h}{2}\,|f''|+\frac{2u\,|f|}{h}. \]
+\de{Mit $u\approx10^{-16}$ ist das am kleinsten für $h\approx10^{-8}$, beim zentralen Quotienten für $h\approx10^{-5}$.}
+\en{With $u\approx10^{-16}$ this is smallest for $h\approx10^{-8}$, and for the central quotient for $h\approx10^{-5}$.}
+
+\subsection{\de{Extrapolation und duale Zahlen}\en{Extrapolation and dual numbers}}
+\de{Hat der Fehler die Form $c_1h^p+c_2h^q+\dots$, dann fällt der erste Summand weg, wenn man die Näherungen für $h$ und $\frac{h}{2}$ verrechnet:}
+\en{If the error has the form $c_1h^p+c_2h^q+\dots$, the first term disappears when the approximations for $h$ and $\frac{h}{2}$ are combined:}
+\[ D\!\left(\tfrac{h}{2}\right)+\frac{D\left(\frac{h}{2}\right)-D(h)}{2^p-1}. \]
+\de{Duale Zahlen brauchen keine Schrittweite. Aus $\varepsilon^2=0$ folgt $f(x+\varepsilon)=f(x)+f'(x)\,\varepsilon$, und beim Ausmultiplizieren von
+$(a+b\,\varepsilon)(c+d\,\varepsilon)=ac+(ad+bc)\,\varepsilon$ erscheint die Produktregel.}
+\en{Dual numbers need no step size. From $\varepsilon^2=0$ it follows that $f(x+\varepsilon)=f(x)+f'(x)\,\varepsilon$, and expanding
+$(a+b\,\varepsilon)(c+d\,\varepsilon)=ac+(ad+bc)\,\varepsilon$ shows the product rule.}
+
+\subsection{\de{Rundungsfehler und Kondition}\en{Rounding errors and condition}}
+\de{Ein Rechner speichert eine Zahl als $\pm m\cdot 2^e$ mit fester Stellenzahl. Beim Runden bleibt der relative Fehler deshalb überall ungefähr gleich, der absolute wächst mit der Zahl. Wie stark ein relativer
+Fehler von $x$ auf $f(x)$ durchschlägt, sagt die Kondition}
+\en{A computer stores a number as $\pm m\cdot 2^e$ with a fixed number of digits. So when rounding, the relative error stays about the same everywhere, while the absolute error grows with the number. How strongly a relative
+error of $x$ affects $f(x)$ is told by the condition number}
+\[ \kappa=\left|\frac{x\cdot f'(x)}{f(x)}\right|,\qquad \frac{\Delta y}{|f(x)|}\approx\kappa\cdot\frac{\Delta x}{|x|}. \]
+\de{Bei der Subtraktion fast gleicher Zahlen verstärken sich vorhandene Rundungsfehler stark: Das ist die Auslöschung. Oft hilft eine andere Schreibweise, zum Beispiel}
+\en{Subtracting nearly equal numbers strongly magnifies existing rounding errors: this is cancellation. Often a different form helps, for example}
+\[ \sqrt{x+1}-\sqrt{x}=\frac{1}{\sqrt{x+1}+\sqrt{x}}. \]
+
 \subsection{\de{Genauigkeit}\en{Accuracy}}
 \de{Das Paket rechnet mit etwa 16 geltenden Ziffern, das Horner-Schema mit genauen Brüchen. Fehler unter ungefähr $10^{-15}$ kann es nicht
 mehr unterscheiden und zeigt sie als 0. Die genaue Nullstelle $x^*$ für Fehler und unterstrichene Ziffern bestimmt es im Hintergrund.}
