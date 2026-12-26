@@ -1,0 +1,90 @@
+%% hhgymgeolibraryterrain.code.tex -- Bibliothek terrain von hhgym-geo
+%% Hoehen, Hoehenprofile, Sichtlinien, Gelaendebild, Hoehenlinien.
+%% Rechnung: hhgym-geo-terrain.lua, Raster: hhgym-base-dem.lua, hhgym-geo-dem-*.dat
+%% Laden: \usepackage[terrain]{hhgym-geo} oder \usetikzgeolibrary{terrain}
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{graphicx}
+\definecolor{map-ground}{RGB}{186,160,120}
+\definecolor{map-contour}{RGB}{150,95,50}
+\tikzset{
+  map terrain/.style={},
+  map contour/.style={draw=map-contour, line width=0.25pt, line join=round},
+  map index contour/.style={draw=map-contour, line width=0.6pt, line join=round},
+  map contour label/.style={font=\tiny\sffamily, inner sep=0.7pt, text=map-contour!80!black, fill=white, fill opacity=0.8, text opacity=1},
+  map profile path/.style={draw=red!75!black, line width=0.9pt},
+  map profile path label/.style={font=\scriptsize\sffamily, inner sep=1.5pt},
+  map profile grid/.style={draw=black!22, line width=0.3pt},
+  map profile axis/.style={draw=black, line width=0.5pt},
+  map profile tick/.style={font=\tiny\sffamily, inner sep=0.5pt},
+  map profile axis label/.style={font=\scriptsize\sffamily, inner sep=1pt},
+  map profile ground/.style={fill=map-ground, fill opacity=0.65},
+  map profile solution ground/.style={fill=map-solution!18},
+  map profile solution/.style={draw=map-solution},
+  map profile line/.style={draw=map-ground!45!black, line width=0.8pt, line join=round},
+  map profile water/.style={fill=map-ocean},
+  map profile slope 1/.style={fill=green!45!black!45},
+  map profile slope 2/.style={fill=yellow!85!black!55},
+  map profile slope 3/.style={fill=orange!80},
+  map profile slope 4/.style={fill=red!75},
+  map profile slope 5/.style={fill=red!45!black},
+  map profile mark/.style={draw=black!65, line width=0.4pt, densely dashed},
+  map profile label/.style={font=\scriptsize\sffamily, inner sep=1.5pt},
+  map profile height/.style={font=\tiny\sffamily, inner sep=1.5pt},
+  map profile extreme/.style={fill=red!75!black},
+  map sight line/.style={line width=0.8pt},
+  map sight free/.style={draw=green!45!black},
+  map sight blocked/.style={draw=red!80!black, densely dashed},
+  map sight visible/.style={draw=green!55!black, line width=1.4pt},
+  map sight hidden/.style={draw=black!55, line width=0.8pt},
+  map sight sea/.style={draw=map-river, line width=0.5pt, densely dashed},
+  map sight pole/.style={draw=black, line width=1.2pt},
+  map section map/.style={draw=black, line width=0.4pt, fill=black!2},
+  map section point/.style={fill=red!75!black},
+  map section projector/.style={draw=black!45, line width=0.3pt, densely dashed},
+}
+% Bild in Punkten: {Datei}{x}{y}{Breite}{Hoehe}; macht Drehung und Skalierung mit
+\def\map@image#1#2#3#4#5{%
+  \IfFileExists{#1}{%
+    \begin{pgfscope}%
+      \pgftransformtriangle{\pgfpoint{#2pt}{#3pt}}{\pgfpoint{#2pt+#4pt}{#3pt}}{\pgfpoint{#2pt}{#3pt+#5pt}}%
+      \pgftransformscale{0.01}%
+      \pgftext[left,bottom]{\includegraphics[width=100pt,height=100pt,interpolate]{#1}}%
+    \end{pgfscope}}%
+  {\PackageWarning{hhgym-geo}{Bild #1 fehlt (image missing)}}}
+\map@skey{resolution}{resolution}\map@skey{tint}{tint}\map@skey{shade}{shade}
+\map@skey{exaggeration}{exaggeration}\map@skey{azimuth}{azimuth}\map@skey{sea}{sea}
+\map@skey{sea floor}{seafloor}\map@skey{elevation range}{zrange}\map@skey{elevation step}{zstep}
+\map@skey{distance step}{dstep}\map@skey{interval}{interval}\map@skey{index}{index}
+\map@skey{marks}{marks}\map@skey{samples}{samples}\map@skey{threshold}{threshold}
+\map@skey{kind}{kind}\map@skey{sections}{sections}\map@skey{grid}{grid}\map@skey{axes}{axes}
+\map@skey{legend}{legend}
+\map@skey{observer height}{ha}\map@skey{target height}{hb}\map@skey{refraction}{refraction}
+\map@skey{curvature}{curvature}\map@skey{across}{across}\map@skey{gap}{gap}
+\map@skey{projectors}{projectors}\map@skey{width}{width}\map@skey{height}{height}
+\map@bkey{heights}{heights}\map@bkey{extremes}{extremes}\map@bkey{ratio}{ratio}\map@bkey{blank}{blank}
+% Karte
+\newcommand\map@terrain[1][]{\map@opts{#1}\map@settitle\map@add{'terrain'\map@tf\map@o@f}}
+\newcommand\map@contours[1][]{\map@opts{#1}\map@style{map contour}%
+  \map@regstyle{map index contour}\map@o@outline\let\map@a\map@sn
+  \map@add{'contours',\map@fs,outline=\map@a\map@labelsall\map@o@f}}
+% labels=<Wert> unveraendert weitergeben
+\def\map@labelsall{\ifx\map@o@labels\@empty\else,labels='\map@o@labels'\fi}
+\newcommand\map@profileline[2][]{\map@opts{#1}\map@style{map profile path}%
+  \map@lstyle{map profile path label}%
+  \map@add{'profileline',list=\map@s{#2},\map@fs,\map@ls\map@labelsall\map@o@f}}
+\newcommand\map@elevation[3][]{\map@opts{#1}\map@add{'elevation',name=\map@s{#2},at=\map@s{#3}\map@o@f}}
+\g@addto@macro\map@bindlibs{%
+  \let\mapTerrain\map@terrain
+  \let\mapContours\map@contours
+  \let\mapProfileLine\map@profileline
+  \let\mapElevation\map@elevation
+}
+% ausserhalb der Karte
+\newcommand\mapElevation[3][]{\begingroup\map@opts{#1}\map@values{'elevation',name=\map@s{#2},at=\map@s{#3}}\endgroup}
+\newcommand\mapProfile[2][]{\begingroup\map@opts{#1}\map@picture{'profile',list=\map@s{#2}\map@labelsall}\endgroup}
+\newcommand\mapProfileValues[3][]{\begingroup\map@opts{#1}%
+  \map@values{'profile',nodraw=true,name=\map@s{#2},list=\map@s{#3}}\endgroup}
+\newcommand\mapSightline[3][]{\begingroup\map@opts{#1}\map@picture{'sightline',a=\map@s{#2},b=\map@s{#3}\map@labelsall}\endgroup}
+\newcommand\mapContourSection[3][]{\begingroup\map@opts{#1}%
+  \map@picture{'contoursection',a=\map@s{#2},b=\map@s{#3}\map@labelsall}\endgroup}
+\endinput

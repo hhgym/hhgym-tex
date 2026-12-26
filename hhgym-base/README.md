@@ -37,6 +37,12 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-cosmology.lua` | Kosmologie: E(z), Entfernungen (Hogg 1999), Alter, Rückschauzeit, a(t) mit Rekollaps, Dichteentwicklung, Abbremsparameter, Horizont, Modelluniversen (Planck 2018 u. a.) |
 | `hhgym-base-compact.lua` | Kompakte Objekte: Gravitationslinsen (Einsteinradius, Bilder, Verstärkung, Paczyński), Gravitationswellen-Chirp, TOV-Gleichungen mit stückweisen Polytropen (Read 2009), Weiße Zwerge (Nauenberg), effektives Potential |
 | `hhgym-base-solar.lua` | Sonne: Fleckenzyklen (Hathaway, SILSO-Zyklen 1–25), Spörer-Gesetz, synthetisches Schmetterlingsdiagramm, differentielle Rotation, Randverdunkelung, isothermer Parker-Wind (Lambert W), Parker-Spirale |
+| `hhgym-base-timezone.lua` | Zeitzonen nach IANA 2026f: Ortszeit, Sommerzeit und ihre Umstellung, Abkürzungen, Wochentag; genutzt von hhgym-geo und hhgym-astro |
+| `hhgym-base-dem.lua` | Höhenraster lesen (eigenes Format, SRTM, GeoTIFF, ESRI ASCII), Höhe an einem Punkt, GPX- und CSV-Wege; genutzt von hhgym-geo |
+| `hhgym-base-geodesy.lua` | UTM und Meldegitter (WGS 84), Meridiankonvergenz, Erdmagnetfeld (WMM2025), Horizont; genutzt von hhgym-geo |
+| `hhgym-base-sundial.lua` | Sonnenuhren: Stundenlinien, Datumslinien und Schattenpunkt auf beliebigen Ebenen, analemmatische Uhr; genutzt von hhgym-astro |
+| `hhgym-base-calendar.lua` | zwölf Kalender umrechnen, Osterdatum, Feiertage, Kalenderwoche; genutzt von hhgym-astro |
+| `hhgym-base-resultlines.lua` | lange Ergebnisse von `\hhgym@luacall` für pdfLaTeX in Zeilen teilen |
 | `hhgym-base-ephem.lua` | Mond (Meeus Kap. 47, vollständige Reihen), Sonne (VSOP87), Nutation, ΔT, Mondphasen und ihre Zeiten, Sonnen- und Mondfinsternisse, Konjunktionen, Oppositionen, größte Elongationen und Durchgänge, Galileische Monde (Meeus Kap. 44), Öffnung der Saturnringe, Saturnmonde zum Datum, Finsterniskarten (Erdellipsoid WGS 84) und Umstände am Ort, geozentrische Orte mit Lichtlaufzeit |
 | `hhgym-base-orbits.lua` | Kepler-Bahnen (Ellipse, Parabel, Hyperbel), Kepler-Gleichung, Ort und Geschwindigkeit zur Zeit, Bahn aus Ort und Geschwindigkeit, Hohmann-Übergang, Roche-Potential, Lagrange-Punkte, Eggleton-Formel, Höhenlinien (Marching Squares), Bahnintegration im Feld mehrerer Massen |
 | `hhgym-base-atomic.lua` | Resonanzlinien (λ, f, Γ nach Morton 2003) für 23 Ionen, Optiktiefe aus Säulendichte (Voigt), Äquivalentbreite und Wachstumskurve, Lyman-Kante, diffuse interstellare Bänder, Staubrötung (Cardelli et al. 1989, SMC), mittlere IGM-Absorption |

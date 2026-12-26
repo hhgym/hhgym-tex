@@ -52,6 +52,8 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | `cosmology` | Friedmann-Modelle, Entfernungsmaße, Hubble-Diagramm |
 | `compact` | Gravitationslinsen, Gravitationswellen, Neutronensterne, Schwarze Löcher |
 | `solar` | Fleckenzyklus, Schmetterlingsdiagramm, Randverdunkelung, Parker-Spirale |
+| `sundial` | Zifferblätter für Sonnenuhren aller Art, Bauplan, Schattenstab, wahre Ortszeit |
+| `calendar` | Kalenderblätter, Mondkalender, Jahreskreis, Osterdatum, zwölf Kalender umrechnen |
 
 ## Benötigt
 

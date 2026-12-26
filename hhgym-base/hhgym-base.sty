@@ -18,7 +18,7 @@
 %% Die Lua-Module (hhgym-base.lua, -vec, -complex, -png, -astro, -view) liegen im
 %% selben Ordner und werden in den Rechenkernen mit require geladen.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-base}[2026/12/26 v0.5 Gemeinsame Basis der Sammlung hhgym-tex]
+\ProvidesPackage{hhgym-base}[2026/12/26 v0.6 Gemeinsame Basis der Sammlung hhgym-tex]
 % \hhgym@setversion\lx@version{hhgym-lux}: Versionsnummer aus \ProvidesPackage
 \def\hhgym@setversion#1#2{%
   \edef#1{\expandafter\expandafter\expandafter\hhgym@versionof
@@ -144,19 +144,22 @@
 %   ausgewertet; das Ergebnis (eine Zeile Text) steht danach in \hhgym@result.
 %   LuaLaTeX: direkt. pdfLaTeX: Ergebnisse stehen im Cache \jobname.hhlc
 %   (wird bei jedem Lauf neu geschrieben); fehlt ein Eintrag, rechnet texlua
-%   (braucht -shell-escape). Eine Ergebniszeile darf nicht zu lang werden
-%   (pdfLaTeX liest sie als eine Zeile, Grenze ca. 100000 Zeichen); lange
-%   Pfade deshalb in Stuecken abholen.
+%   (braucht -shell-escape). pdfLaTeX liest hoechstens 200000 Zeichen je Zeile;
+%   lange Ergebnisse werden deshalb zwischen zwei Befehlen (";" vor "\") in
+%   Zeilen geteilt. Das Zeilenende bleibt als aktives ^^J (leer) im Ergebnis,
+%   damit auch der Cache in kurzen Zeilen geschrieben wird.
 % \hhgym@useluacall muss ein Paket in der Praeambel einmal aufrufen.
 \def\hhgym@result{}
 \newread\hhgym@in
 \newwrite\hhgym@lcout
 \newif\ifhhgym@lcopen
+\begingroup\lccode`\~=10 \lowercase{\endgroup
+  \def\hhgym@lineend{\catcode10=13 \endlinechar=10 \gdef~{}}}
 \def\hhgym@useluacall{%
   \ifluatex\else
     \global\let\hhgym@useluacall\relax
     \AtBeginDocument{%
-      \begingroup\hhgym@stdcatcodes
+      \begingroup\hhgym@stdcatcodes\hhgym@lineend
         \InputIfFileExists{\jobname.hhlc}{}{}%
       \endgroup
       \immediate\openout\hhgym@lcout=\jobname.hhlc\relax
@@ -184,9 +187,8 @@
           \newlinechar=`\^^J
           \immediate\write\hhgym@out{%
             kpse.set_program_name('luatex')^^J%
-            local r = tostring(require('#1').\hhgym@lcarg)^^J%
-            local f = io.open('\jobname-luacall.out', 'w')^^J%
-            f:write((r:gsub('\string\n', ' '))) f:close()}%
+            require('hhgym-base-resultlines')(^^J%
+            require('#1').\hhgym@lcarg, '\jobname-luacall.out')}%
           \immediate\closeout\hhgym@out
           \immediate\write18{texlua \jobname-luacall.lua}%
           \openin\hhgym@in=\jobname-luacall.out\relax
@@ -194,7 +196,14 @@
             \gdef\hhgym@result{0}%
           \else
             \endlinechar=-1 \hhgym@stdcatcodes\endlinechar=-1
-            \global\read\hhgym@in to\hhgym@result
+            \read\hhgym@in to\hhgym@lclong
+            \ifnum\hhgym@lclong=\@ne
+              \hhgym@lineend
+              \global\read\hhgym@in to\hhgym@result
+              \expandafter\gdef\expandafter\hhgym@result\hhgym@result
+            \else
+              \global\read\hhgym@in to\hhgym@result
+            \fi
             \closein\hhgym@in
           \fi
         \else
@@ -207,6 +216,7 @@
           \csname hhgym@lc@\hhgym@lckey\endcsname\hhgym@result
       \fi
       \ifhhgym@lcopen
+        \newlinechar=10
         \immediate\write\hhgym@lcout{\string\hhgym@lcdef{\hhgym@lckey}%
           {\unexpanded\expandafter{\hhgym@result}}}%
       \fi

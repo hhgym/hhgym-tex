@@ -1,0 +1,358 @@
+% hhgym-astro, Bibliothek / library calendar
+\hhgymLibrarySection{calendar}{\de{Kalender}\en{calendars}}\label{sec:calendar}
+\de{Kalenderblätter mit Feiertagen, Mondphasen und Kalenderwochen, der Jahreskreis, das Osterdatum und die Umrechnung zwischen zwölf
+Kalendern. Alle Rechnungen laufen über das julianische Datum; Mondphasen und Jahreszeiten kommen aus der Ephemeride des Pakets.}\en{Calendar sheets with holidays, Moon phases and week numbers, the circle of the year, the date of Easter and the conversion between twelve
+calendars. All computations use the Julian day; Moon phases and seasons come from the ephemeris of the package.}
+
+\begin{tkzltxexample}[]
+\usepackage[calendar]{hhgym-astro}
+\usetikzastrolibrary{calendar}
+\end{tkzltxexample}
+
+\subsection{\de{Kalenderbilder}\en{Calendar pictures}}
+\hhgymMacroSection[subsection]{astrocalendar}
+\begin{NewMacroBox}{astrocalendar}{\oarg{\de{Optionen}\en{options}}\marg{\de{Monat oder Jahr}\en{month or year}}}
+\de{Kalenderblatt eines Monats (\texttt{2027-03}) oder eines ganzen Jahres (\texttt{2027}).}\en{Calendar sheet of a month (\texttt{2027-03}) or a whole year (\texttt{2027}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Monat, Jahr}\en{month, year}}{2027-03}{\de{Monat oder Jahr}\en{month or year}}
+\midrule
+\OptHead
+\TOline{holidays}{---}{\de{Feiertage: Kürzel des Bundeslands (\texttt{BE}) oder \texttt{DE}}\en{public holidays: abbreviation of the German state (\texttt{BE}) or \texttt{DE}}}
+\TOline{moon}{false}{\de{Mondphasen}\en{Moon phases}}
+\TOline{weeks}{true}{\de{Kalenderwochen nach ISO 8601, im Jahr nur auf Wunsch}\en{ISO 8601 week numbers, for a year only on request}}
+\TOline{first day}{monday}{\de{\texttt{sunday}: Woche beginnt am Sonntag}\en{\texttt{sunday}: week starts on Sunday}}
+\TOline{second}{---}{\de{zweiter Kalender in jedem Feld, z.\,B.\ \texttt{islamic}}\en{second calendar in every cell, e.\,g.\ \texttt{islamic}}}
+\TOline{marks}{---}{\de{hervorgehobene Tage \texttt{\{2027-03-14=red;…\}}}\en{highlighted days \texttt{\{2027-03-14=red;…\}}}}
+\TOline{events}{---}{\de{Text an Tagen \texttt{\{2027-03-14=Text;…\}}}\en{text on days \texttt{\{2027-03-14=text;…\}}}}
+\TOline{boxes}{true}{\de{Felder umranden}\en{draw the cells}}
+\TOline{cell width, cell height}{\de{automatisch}\en{automatic}}{\de{Größe der Felder in cm}\en{size of the cells in cm}}
+\TOline{columns}{3}{\de{Monate nebeneinander (Jahr)}\en{months per row (year)}}
+\TOline{title}{true}{\de{Überschrift des Jahresblatts}\en{title of the year sheet}}
+\TOline{south}{false}{\de{Mond wie auf der Südhalbkugel}\en{Moon as seen from the southern hemisphere}}
+\TOline{zone}{Europe/Berlin}{\de{Zeitzone als Name der IANA oder Zahl}\en{time zone as IANA name or number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrocalendar[moon, second=islamic,
+    events={2027-03-14=$\pi$ day}, marks={2027-03-14}]{2027-03}
+\end{tikzpicture}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrocalendar[holidays=BE, moon, second=islamic,
+    events={2027-03-14=$\pi$-Tag}, marks={2027-03-14}]{2027-03}
+\end{tikzpicture}
+\end{tkzexample}
+\fi
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrocalendar[holidays=BE, columns=4]{2027}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astromooncalendar}
+\begin{NewMacroBox}{astromooncalendar}{\oarg{\de{Optionen}\en{options}}\marg{\de{Jahr}\en{year}}}
+\de{Mondkalender: eine Zeile je Monat, eine Mondscheibe je Tag.}\en{Moon calendar: one row per month, one Moon disc per day.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Jahr}\en{year}}{2027}{\de{Jahr}\en{year}}
+\midrule
+\OptHead
+\TOline{cell width, cell height}{\de{automatisch}\en{automatic}}{\de{Abstände in cm}\en{distances in cm}}
+\TOline{marks}{true}{\de{Neu- und Vollmond einkreisen}\en{circle new and full moon}}
+\TOline{south}{false}{\de{Mond wie auf der Südhalbkugel}\en{Moon as seen from the southern hemisphere}}
+\TOline{zone}{Europe/Berlin}{\de{Zeitzone als Name der IANA oder Zahl}\en{time zone as IANA name or number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astromooncalendar{2027}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroyearcircle}
+\begin{NewMacroBox}{astroyearcircle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Jahr}\en{year}}}
+\de{Das Jahr als Kreis mit Monaten, Jahreszeiten und den Tagen, an denen sie beginnen.}\en{The year as a circle with months, seasons and the days on which they begin.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Jahr}\en{year}}{2027}{\de{Jahr}\en{year}}
+\midrule
+\OptHead
+\TOline{radius}{3.5}{\de{Radius in cm}\en{radius in cm}}
+\TOline{holidays}{---}{\de{Feiertage wie bei \cs{astrocalendar}}\en{public holidays as for \cs{astrocalendar}}}
+\TOline{events}{---}{\de{eigene Ereignisse \texttt{\{2027-07-01=Text;…\}}}\en{own events \texttt{\{2027-07-01=text;…\}}}}
+\TOline{moon, weeks}{true, true}{\de{Vollmonde, Wochenteilung}\en{full moons, week marks}}
+\TOline{season dates}{true}{\de{Beginn der Jahreszeiten}\en{start of the seasons}}
+\TOline{south}{false}{\de{Mond wie auf der Südhalbkugel}\en{Moon as seen from the southern hemisphere}}
+\TOline{zone}{Europe/Berlin}{\de{Zeitzone als Name der IANA oder Zahl}\en{time zone as IANA name or number}}
+\hhgymPlace{\de{Text}\en{text}}{right}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astroyearcircle[radius=3, events={2027-03-14=$\pi$ day}]{2027}
+\end{tikzpicture}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astroyearcircle[radius=3, holidays=BE]{2027}
+\end{tikzpicture}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{astroeasterdiagram}
+\begin{NewMacroBox}{astroeasterdiagram}{\oarg{\de{Optionen}\en{options}}}
+\de{Wie oft fällt Ostern auf welchen Tag? Mit \texttt{cycle} über den ganzen Zyklus von 5\,700\,000 Jahren.}\en{How often does Easter fall on which day? With \texttt{cycle} over the full cycle of 5\,700\,000 years.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from, to}{1900, 2199}{\de{Jahre}\en{years}}
+\TOline{cycle}{false}{\de{ganzer Zyklus}\en{full cycle}}
+\TOline{width, height, bar width}{\de{automatisch}\en{automatic}}{\de{Maße}\en{measures}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astroeasterdiagram[cycle, width=10cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroleapdrift}
+\begin{NewMacroBox}{astroleapdrift}{\oarg{\de{Optionen}\en{options}}}
+\de{Abweichung des Frühlingsanfangs vom 21.\,März in Tagen: warum Schalttage nötig sind.}\en{Deviation of the start of spring from 21 March in days: why leap days are needed.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from, to}{1600, 2400}{\de{Jahre}\en{years}}
+\TOline{calendars}{gregorian}{\de{gezeigte Schaltregeln; \texttt{none}: immer 365 Tage}\en{leap rules shown; \texttt{none}: always 365 days}}
+\TOline{width, height}{\de{automatisch}\en{automatic}}{\de{Maße}\en{measures}}
+\TOline{legend pos}{\de{automatisch}\en{automatic}}{\de{Platz der Legende wie in \textsf{pgfplots}}\en{place of the legend as in \textsf{pgfplots}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astroleapdrift[calendars={gregorian,julian}, width=10cm]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Tabellen und Rechenwege}\en{Tables and calculations}}
+\hhgymMacroSection[subsection]{astrocalendartable}
+\begin{NewMacroBox}{astrocalendartable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum}\en{date}}}
+\de{Ein Tag in vielen Kalendern.}\en{One day in many calendars.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Datum}\en{date}}{2027-03-14}{\de{gregorianisches Datum; \texttt{-44-03-15} meint 45 v.\,Chr.}\en{Gregorian date; \texttt{-44-03-15} means 45 BC}}
+\midrule
+\OptHead
+\TOline{calendars}{\de{alle}\en{all}}{\de{Auswahl, Namen wie bei \cs{astroDate}}\en{selection, names as for \cs{astroDate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astrocalendartable{2027-03-14}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroeastersteps}
+\begin{NewMacroBox}{astroeastersteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Jahr}\en{year}}}
+\de{Osterdatum nach der Formel von Gauß, Zeile für Zeile.}\en{Date of Easter with the formula of Gauss, line by line.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Jahr}\en{year}}{2027}{\de{Jahr}\en{year}}
+\midrule
+\OptHead
+\TOline{blank}{false}{\de{Ergebnisse als Lücken; \cs{hhgymset}\{solutions\} zeigt sie}\en{results as gaps; \cs{hhgymset}\{solutions\} shows them}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroeastersteps{2027}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroweekdaysteps}
+\begin{NewMacroBox}{astroweekdaysteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum}\en{date}}}
+\de{Wochentag eines Datums berechnen.}\en{Compute the weekday of a date.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Datum}\en{date}}{2027-03-14}{\de{gregorianisches Datum; \texttt{-44-03-15} meint 45 v.\,Chr.}\en{Gregorian date; \texttt{-44-03-15} means 45 BC}}
+\midrule
+\OptHead
+\TOline{blank}{false}{\de{Ergebnisse als Lücken; \cs{hhgymset}\{solutions\} zeigt sie}\en{results as gaps; \cs{hhgymset}\{solutions\} shows them}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroweekdaysteps{2027-01-14}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroholidays}
+\begin{NewMacroBox}{astroholidays}{\oarg{\de{Optionen}\en{options}}\marg{\de{Jahr}\en{year}}}
+\de{Gesetzliche Feiertage in Deutschland oder einem Bundesland.}\en{Public holidays in Germany or one of its states.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Jahr}\en{year}}{2027}{\de{Jahr}\en{year}}
+\midrule
+\OptHead
+\TOline{state}{DE}{\de{Kürzel des Bundeslands}\en{abbreviation of the state}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroholidays[state=BE]{2027}
+\end{tkzexample}
+
+\subsection{\de{Werte im Text}\en{Values in the text}}
+\hhgymMacroSection[subsection]{astroDate}
+\begin{NewMacroBox}{astroDate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum}\en{date}}}
+\de{Datum in anderer Form: \texttt{gregorian}, \texttt{julian}, \texttt{islamic}, \texttt{hebrew}, \texttt{persian}, \texttt{coptic}, \texttt{ethiopic}, \texttt{indian}, \texttt{republican} (Französische Revolution), \texttt{maya}, \texttt{iso}; dazu \texttt{jd}, \texttt{mjd}, \texttt{weekday}, \texttt{week}, \texttt{dayofyear}, \texttt{short}.
+Der islamische Kalender ist der berechnete; der tatsächliche Beginn eines Monats kann um einen Tag abweichen. Der persische ist für die Jahre 1799 bis 2123 geprüft.}\en{Date in another form: \texttt{gregorian}, \texttt{julian}, \texttt{islamic}, \texttt{hebrew}, \texttt{persian}, \texttt{coptic}, \texttt{ethiopic}, \texttt{indian}, \texttt{republican} (French Revolution), \texttt{maya}, \texttt{iso}; also \texttt{jd}, \texttt{mjd}, \texttt{weekday}, \texttt{week}, \texttt{dayofyear}, \texttt{short}.
+The Islamic calendar is the tabular one; the actual start of a month can differ by a day. The Persian one is checked for the years 1799 to 2123.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Datum}\en{date}}{2027-03-14}{\de{gregorianisches Datum; \texttt{-44-03-15} meint 45 v.\,Chr.}\en{Gregorian date; \texttt{-44-03-15} means 45 BC}}
+\midrule
+\OptHead
+\TOline{\de{\meta{Form}}\en{\meta{form}}}{gregorian}{\de{siehe oben}\en{see above}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroDate[weekday]{2027-10-02}, \astroDate{2027-10-02}:
+\astroDate[hebrew]{2027-10-02}, JD \astroDate[jd]{2027-10-02}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroFromCalendar}
+\begin{NewMacroBox}{astroFromCalendar}{\marg{\de{Kalender}\en{calendar}}\marg{\de{Jahr-Monat-Tag}\en{year-month-day}}}
+\de{Datum eines anderen Kalenders als gregorianisches Datum.}\en{Date of another calendar as a Gregorian date.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Kalender}\en{calendar}}{republican}{\de{Name wie bei \cs{astroDate}}\en{name as for \cs{astroDate}}}
+\TAline{\de{Jahr-Monat-Tag}\en{year-month-day}}{8-2-18}{\de{Datum in diesem Kalender}\en{date in this calendar}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroFromCalendar{republican}{8-2-18}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroEaster}
+\begin{NewMacroBox}{astroEaster}{\oarg{\de{Optionen}\en{options}}\marg{\de{Jahr}\en{year}}}
+\de{Ostern und die Tage, die daran hängen: \texttt{sunday}, \texttt{monday}, \texttt{goodfriday}, \texttt{maundythursday}, \texttt{palmsunday}, \texttt{carnival} (Rosenmontag), \texttt{ashwednesday}, \texttt{ascension}, \texttt{whitsunday}, \texttt{whitmonday}, \texttt{corpuschristi};
+dazu \texttt{julian} (orthodoxes Ostern), \texttt{fullmoon} (Ostervollmond) und \texttt{advent}.}\en{Easter and the days that depend on it: \texttt{sunday}, \texttt{monday}, \texttt{goodfriday}, \texttt{maundythursday}, \texttt{palmsunday}, \texttt{carnival}, \texttt{ashwednesday}, \texttt{ascension}, \texttt{whitsunday}, \texttt{whitmonday}, \texttt{corpuschristi};
+also \texttt{julian} (Orthodox Easter), \texttt{fullmoon} (Easter full moon) and \texttt{advent}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Jahr}\en{year}}{2027}{\de{Jahr}\en{year}}
+\midrule
+\OptHead
+\TOline{\de{\meta{Tag}}\en{\meta{day}}}{sunday}{\de{siehe oben; mit \texttt{,short} kurz}\en{see above; with \texttt{,short} in short form}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+Easter \astroEaster{2027}, Ascension Day \astroEaster[ascension]{2027},
+Orthodox \astroEaster[julian,short]{2027}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+Ostern \astroEaster{2027}, Himmelfahrt \astroEaster[ascension]{2027},
+orthodox \astroEaster[julian,short]{2027}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{astroDays}
+\begin{NewMacroBox}{astroDays}{\marg{\de{Datum}\en{date}}\marg{\de{Datum}\en{date}}}
+\de{Anzahl der Tage zwischen zwei Daten.}\en{Number of days between two dates.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Datum}\en{date}}{2027-03-14}{\de{gregorianisches Datum; \texttt{-44-03-15} meint 45 v.\,Chr.}\en{Gregorian date; \texttt{-44-03-15} means 45 BC}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+From 1 January to 31 December 2027 there are \astroDays{2027-01-01}{2027-12-31} days.
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+Vom 1.\,1. bis zum 31.\,12.\,2027 vergehen \astroDays{2027-01-01}{2027-12-31} Tage.
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{astrocalendarblank}
+\begin{NewMacroBox}{astrocalendarblank}{\marg{\de{Text}\en{text}}}
+\de{So erscheinen die Lücken der Rechenwege; der Befehl kann neu definiert werden.}\en{This is how the gaps of the calculations appear; the command can be redefined.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Text}\en{text}}{14}{\de{verdeckter Text}\en{hidden text}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroweekdaysteps[blank]{2027-01-14}
+
+\astrocalendarblank{14}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}\label{sec:calendar-styles}
+\begin{hhgymStyles}
+\hhgymStyle{text}{astro calendar title}{font=\textbackslash large\textbackslash bfseries, inner sep=1pt}{\de{Überschrift}\en{title}}
+\hhgymStyle{text}{astro calendar title small}{font=\textbackslash footnotesize\textbackslash bfseries, inner sep=1pt}{\de{Überschrift im Jahr}\en{title in the year}}
+\hhgymStyle{text}{astro calendar weekday}{font=\textbackslash footnotesize\textbackslash bfseries, inner sep=0pt}{\de{Wochentage}\en{weekdays}}
+\hhgymStyle{text}{astro calendar weekday small}{font=\textbackslash tiny\textbackslash bfseries, inner sep=0pt}{\de{Wochentage im Jahr}\en{weekdays in the year}}
+\hhgymStyle{text}{astro calendar day}{font=\textbackslash footnotesize, inner sep=0pt}{\de{Tage}\en{days}}
+\hhgymStyle{text}{astro calendar day small}{font=\textbackslash scriptsize, inner sep=0pt}{\de{Tage im Jahr}\en{days in the year}}
+\hhgymStyle{text}{astro calendar saturday}{text=black!55}{\de{Samstag}\en{Saturday}}
+\hhgymStyle{text}{astro calendar free}{text=astro-calendar-free}{\de{Sonn- und Feiertage}\en{Sundays and holidays}}
+\hhgymStyle{text}{astro calendar week}{font=\textbackslash scriptsize, text=black!50, inner sep=0pt}{\de{Kalenderwochen}\en{week numbers}}
+\hhgymStyle{text}{astro calendar week small}{font=\textbackslash tiny, text=black!50, inner sep=0pt}{\de{Kalenderwochen im Jahr}\en{week numbers in the year}}
+\hhgymStyle{line}{astro calendar cell}{draw=black!35, line width=0.3pt}{\de{Felder}\en{cells}}
+\hhgymStyle{area}{astro calendar free cell}{fill=astro-calendar-free!7}{\de{Feld freier Tage}\en{cell of free days}}
+\hhgymStyle{text}{astro calendar event}{font=\textbackslash tiny, anchor=south west, inner sep=0pt, align=left}{\de{Text im Feld}\en{text in the cell}}
+\hhgymStyle{text}{astro calendar second}{font=\textbackslash tiny, text=astro-blue!80!black, inner sep=0pt}{\de{zweiter Kalender}\en{second calendar}}
+\hhgymStyle{area}{astro calendar mark}{fill=astro-orange!55}{\de{hervorgehobene Tage}\en{highlighted days}}
+\hhgymStyle{area}{astro calendar moon dark}{fill=black!70}{\de{dunkler Teil des Mondes}\en{dark part of the Moon}}
+\hhgymStyle{area}{astro calendar moon light}{fill=yellow!25!white}{\de{heller Teil}\en{bright part}}
+\hhgymStyle{line}{astro calendar moon rim}{draw=black!70, line width=0.2pt}{\de{Rand des Mondes}\en{rim of the Moon}}
+\hhgymStyle{text}{astro calendar month label}{font=\textbackslash scriptsize, anchor=east, inner sep=2pt}{\de{Monate im Mondkalender}\en{months of the Moon calendar}}
+\hhgymStyle{line}{astro calendar phase new}{draw=astro-blue, line width=0.7pt}{\de{Kreis um Neumond}\en{circle around new moon}}
+\hhgymStyle{line}{astro calendar phase full}{draw=astro-vermillion, line width=0.7pt}{\de{Kreis um Vollmond}\en{circle around full moon}}
+\hhgymStyle{area}{astro calendar bar}{fill=astro-blue!60, draw=astro-blue}{\de{Balken im Osterdiagramm}\en{bars of the Easter diagram}}
+\hhgymStyle{none}{astro calendar drift 1}{astro-blue, thin, mark=none}{\de{gregorianisch}\en{Gregorian}}
+\hhgymStyle{none}{astro calendar drift 2}{astro-vermillion, thin, mark=none}{\de{julianisch}\en{Julian}}
+\hhgymStyle{none}{astro calendar drift 3}{astro-green, thin, mark=none}{\de{ohne Schalttage}\en{without leap days}}
+\hhgymStyle{area}{astro year month}{fill=black!4, draw=black!50, line width=0.4pt}{\de{Monate}\en{months}}
+\hhgymStyle{text}{astro year month label}{font=\textbackslash scriptsize, inner sep=0pt}{\de{ihre Namen}\en{their names}}
+\hhgymStyle{area}{astro year season 1}{fill=green!35!white, draw=white, line width=0.6pt}{\de{Frühling}\en{spring}}
+\hhgymStyle{area}{astro year season 2}{fill=yellow!55!white, draw=white, line width=0.6pt}{\de{Sommer}\en{summer}}
+\hhgymStyle{area}{astro year season 3}{fill=orange!45!white, draw=white, line width=0.6pt}{\de{Herbst}\en{autumn}}
+\hhgymStyle{area}{astro year season 4}{fill=astro-sky!40!white, draw=white, line width=0.6pt}{\de{Winter}\en{winter}}
+\hhgymStyle{text}{astro year season label}{font=\textbackslash scriptsize\textbackslash bfseries, inner sep=0pt}{\de{Jahreszeiten}\en{seasons}}
+\hhgymStyle{line}{astro year solstice}{draw=black!65, line width=0.5pt, densely dashed}{\de{Linien zwischen den Anfängen}\en{lines between the starts}}
+\hhgymStyle{text}{astro year date}{font=\textbackslash tiny, inner sep=0pt}{\de{ihre Daten}\en{their dates}}
+\hhgymStyle{line}{astro year rim}{draw=black, line width=0.6pt}{\de{Rand}\en{rim}}
+\hhgymStyle{line}{astro year tick}{draw=black, line width=0.5pt}{\de{Striche am Rand}\en{marks at the rim}}
+\hhgymStyle{line}{astro year week}{draw=black!50, line width=0.25pt}{\de{Wochenteilung}\en{week marks}}
+\hhgymStyle{area}{astro year event}{fill=astro-calendar-free}{\de{Ereignispunkte}\en{event dots}}
+\hhgymStyle{line}{astro year event line}{draw=astro-calendar-free, line width=0.3pt}{\de{Striche dazu}\en{lines to them}}
+\hhgymStyle{text}{astro year event label}{font=\textbackslash tiny, inner sep=1pt}{\de{Text dazu}\en{their text}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{astro calendar free/.style={text=blue, font=\bfseries},
+  astro calendar free cell/.style={fill=blue!10}, astro calendar cell/.style={draw=blue!40}}
+\begin{tikzpicture}
+  \astrocalendar[holidays=BE]{2027-05}
+\end{tikzpicture}}
+\end{tkzexample}
+

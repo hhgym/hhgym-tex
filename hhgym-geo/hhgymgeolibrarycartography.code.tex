@@ -1,0 +1,85 @@
+%% hhgymgeolibrarycartography.code.tex -- Bibliothek cartography von hhgym-geo
+%% Koordinaten, Massstab, Windrose, Missweisung, UTM, Antipoden, wahre Groesse, Horizont.
+%% Rechnung: hhgym-geo-cartography.lua, hhgym-base-geodesy.lua (WMM2025)
+%% Laden: \usepackage[cartography]{hhgym-geo} oder \usetikzgeolibrary{cartography}
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{amsmath,textcomp}
+\tikzset{
+  map compass dark/.style={fill=black!85, draw=black, line width=0.2pt, line join=round},
+  map compass light/.style={fill=white, draw=black, line width=0.2pt, line join=round},
+  map compass ring/.style={draw=black, line width=0.3pt},
+  map compass label/.style={font=\scriptsize\sffamily\bfseries, inner sep=0pt},
+  map compass degree/.style={font=\tiny\sffamily, inner sep=0pt},
+  map compass needle/.style={draw=red!80!black, line width=1pt, -{Stealth[length=4pt]}},
+  map isogonic east/.style={draw=red!70!black, line width=0.45pt},
+  map isogonic west/.style={draw=map-river!85!black, line width=0.45pt},
+  map agonic/.style={draw=green!40!black, line width=1pt},
+  map isogonic label/.style={font=\tiny\sffamily, inner sep=0.8pt, fill=white, fill opacity=0.8, text opacity=1},
+  map magnetic pole/.style={fill=red!80!black, draw=white, line width=0.3pt},
+  map utm zone/.style={draw=violet!70!black, line width=0.35pt},
+  map utm zone label/.style={font=\tiny\sffamily, inner sep=1pt, text=violet!70!black},
+  map utm grid/.style={draw=map-river!90!black, line width=0.3pt},
+  map utm grid label/.style={font=\tiny\sffamily, inner sep=1pt, text=map-river!80!black},
+  map antipodes/.style={fill=red!70!black, fill opacity=0.35},
+  map true size/.style={fill=orange!80!red, fill opacity=0.55, draw=red!60!black, line width=0.4pt},
+  map true size label/.style={font=\scriptsize\sffamily, inner sep=1pt},
+  map horizon/.style={fill=yellow!80!orange, fill opacity=0.3, draw=orange!80!black, line width=0.7pt},
+  map horizon point/.style={fill=red!75!black},
+  map north true/.style={draw=black, line width=0.9pt, -{Stealth[length=5pt]}},
+  map north grid/.style={draw=map-river!80!black, line width=0.9pt, -{Stealth[length=5pt]}},
+  map north magnetic/.style={draw=red!75!black, line width=0.9pt, -{Stealth[length=5pt]}},
+  map north label/.style={font=\scriptsize\sffamily, inner sep=1pt},
+  map north value/.style={font=\scriptsize\sffamily, inner sep=1pt},
+  map north arc/.style={line width=0.6pt},
+  map north magnetic arc/.style={draw=red!75!black},
+  map north grid arc/.style={draw=map-river!80!black},
+  map north angle arc/.style={draw=black!65, densely dashed},
+  map utm zone area/.style={fill=violet!12, draw=violet!70!black, line width=0.5pt},
+  map utm meridian/.style={draw=violet!70!black, line width=0.6pt, dash pattern=on 5pt off 2pt on 1pt off 2pt},
+  map utm equator/.style={draw=black, line width=0.6pt},
+  map utm axis/.style={draw=black!60, line width=0.4pt, densely dashed},
+  map utm dimension/.style={draw=map-river!80!black, line width=0.5pt, {Stealth[length=4pt]}-{Stealth[length=4pt]}},
+  map utm point/.style={fill=red!75!black},
+  map utm label/.style={font=\scriptsize\sffamily, inner sep=2pt},
+  map utm value/.style={font=\scriptsize\sffamily, inner sep=1pt},
+}
+\map@skey{kind}{kind}\map@skey{corner}{corner}\map@skey{place}{place}\map@skey{digits}{digits}
+\map@skey{interval}{interval}\map@skey{levels}{levels}\map@skey{zone}{zone}
+\map@skey{refraction}{refraction}\map@skey{exaggeration}{exaggeration}
+\map@skey{width}{width}\map@skey{height}{height}
+\map@bkey{magnetic}{magnetic}\map@bkey{poles}{poles}\map@bkey{bands}{bands}
+\pgfkeys{/map/o/zero style/.store in=\map@o@zero,/map/o/west style/.store in=\map@o@west}
+\newcommand\map@compass[1][]{\map@opts{#1}\map@add{'compass',at=\map@s{\map@o@at}\map@o@f}}
+\newcommand\map@declination[1][]{\def\map@o@zero{}\def\map@o@west{}\map@opts{#1}\map@style{map isogonic east}\map@lstyle{map isogonic label}%
+  \map@regstyle{map isogonic west}\map@o@west\let\map@a\map@sn
+  \map@regstyle{map agonic}\map@o@zero
+  \map@add{'isogonic',\map@fs,\map@ls,neg=\map@a,zero=\map@sn\map@labelsraw\map@o@f}}
+\def\map@labelsraw{\ifx\map@o@labels\@empty\else,labels='\map@o@labels'\fi}
+\newcommand\map@utmzones[1][]{\map@opts{#1}\map@style{map utm zone}\map@lstyle{map utm zone label}%
+  \map@add{'utmzones',\map@fs,\map@ls\map@labelsfield\map@o@f}}
+\newcommand\map@utmgrid[1][]{\map@opts{#1}\map@style{map utm grid}\map@lstyle{map utm grid label}%
+  \map@add{'utmgrid',\map@fs,\map@ls\map@labelsfield\map@o@f}}
+\newcommand\map@antipodes[2][]{\map@opts{#1}\map@style{map antipodes}\map@add{'antipodes',list=\map@s{#2},\map@fs\map@o@f}}
+\newcommand\map@truesize[3][]{\map@opts{#1}\map@style{map true size}\map@lstyle{map true size label}%
+  \map@add{'truesize',list=\map@s{#2},at=\map@s{#3},\map@fs,\map@ls\map@labelsfield\map@o@f}}
+\newcommand\map@horizon[3][]{\map@opts{#1}\map@style{map horizon}%
+  \map@add{'horizon',at=\map@s{#2},r=\map@s{#3},\map@fs\map@o@f}}
+\newcommand\map@coordinates[3][]{\map@opts{#1}\map@add{'coordinates',name=\map@s{#2},at=\map@s{#3}\map@o@f}}
+\newcommand\map@scalevalue[2][]{\map@opts{#1}\map@add{'scalevalue',name=\map@s{#2}\map@o@f}}
+\g@addto@macro\map@bindlibs{%
+  \let\mapCompass\map@compass
+  \let\mapDeclination\map@declination
+  \let\mapUTMZones\map@utmzones
+  \let\mapUTMGrid\map@utmgrid
+  \let\mapAntipodes\map@antipodes
+  \let\mapTrueSize\map@truesize
+  \let\mapHorizon\map@horizon
+  \let\mapCoordinates\map@coordinates
+  \let\mapScaleValue\map@scalevalue
+}
+\newcommand\mapCoordinates[3][]{\begingroup\map@opts{#1}\map@values{'coordinates',name=\map@s{#2},at=\map@s{#3}}\endgroup}
+\newcommand\mapHorizonValue[4][]{\begingroup\map@opts{#1}%
+  \map@values{'horizon',nodraw=true,name=\map@s{#2},at=\map@s{#3},r=\map@s{#4}}\endgroup}
+\newcommand\mapNorthDiagram[2][]{\begingroup\map@opts{#1}\map@picture{'northdiagram',at=\map@s{#2}\map@labelsraw}\endgroup}
+\newcommand\mapUTMSketch[2][]{\begingroup\map@opts{#1}\map@picture{'utmsketch',at=\map@s{#2}}\endgroup}
+\endinput

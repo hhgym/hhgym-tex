@@ -1231,6 +1231,7 @@ local function splitnames(s)
   return res
 end
 -- Ortsliste: Trenner ';' oder ','; zwei Zahlen hintereinander = ein Ort
+-- (der erste Teil darf einen Namen tragen: Brocken=10.616,51.799)
 local function isnum(t) return t:match('^%(?%s*%-?[%d%.]+[^%a]*[NSEWO]?%s*%)?$') ~= nil end
 local function splitplaces(s)
   if type(s) == 'table' then return s end
@@ -1240,7 +1241,7 @@ local function splitplaces(s)
   local i = 1
   while i <= #toks do
     local t = toks[i]
-    if isnum(t) and toks[i + 1] and isnum(toks[i + 1]) then
+    if (isnum(t) or isnum(t:match('^[^=]+=(.*)$') or '')) and toks[i + 1] and isnum(toks[i + 1]) then
       res[#res + 1] = (t .. ',' .. toks[i + 1]):gsub('[()]', '')
       i = i + 2
     else
@@ -1250,10 +1251,24 @@ local function splitplaces(s)
   end
   return res
 end
-local function getpoint(name)
+local getpoint
+local function landmark(k)
+  for _, c in ipairs(data('points').points or {}) do
+    if lower(c[1]) == k or lower(c[2]) == k then return c end
+  end
+  for _, c in ipairs(data('names').peaks or {}) do
+    if c[1] ~= '' and (lower(c[1]) == k or lower(c[2]) == k) then return c end
+  end
+end
+getpoint = function(name)
   if type(name) == 'table' then return name end
   name = trim(name):gsub('^%((.*)%)$', '%1')
   if userpts[name] then return userpts[name] end
+  local nm, pos = name:match('^([^=]+)=(.*)$')
+  if nm then
+    local q = getpoint(pos)
+    return q and {q[1], q[2], city = q.city, name = trim(nm)}
+  end
   local a, b = name:match('^([^,]+),([^,]+)$')
   if a then
     local lon, lat = parseangle(a), parseangle(b)
@@ -1261,6 +1276,8 @@ local function getpoint(name)
   end
   local c = cityindex()[lower(name)]
   if c then return {c[4], c[5], city = c} end
+  c = landmark(lower(name))
+  if c then return {c[3], c[4], name = name} end
   G.warn('Ort "' .. name .. '" unbekannt')
   return nil
 end
@@ -1823,7 +1840,8 @@ OPS.city = function(o)
     if q then
       local text = o.text
       if not text then
-        if q.city then text = cityname(q.city)
+        if q.name then text = q.name
+        elseif q.city then text = cityname(q.city)
         elseif nm:find('[,()]') then text = ''
         else text = nm end
       end
@@ -2074,6 +2092,9 @@ I.finish_xy, I.setup, I.trim, I.cityname, I.parsedist = finish_xy, function(p) r
 I.drawplace, I.warn = drawplace, G.warn
 I.parsedate, I.subsolar, I.Astro, I.EARTH, I.PT = parsedate, subsolar, Astro, EARTH, PT
 I.meridianline, I.parallelline = meridianline, parallelline
+I.shclip, I.unwrap, I.pathstr, I.gcdist, I.bearing, I.rhumbdist = shclip, unwrap, pathstr, gcdist, bearing, rhumbdist
+I.matchcountry = matchcountry
+I.cities = function() return data('places').places or {} end
 -- Lage in Einheiten des Erdradius (vor Massstab und Drehung)
 function I.unitxy(lon, lat)
   if S.kind == 'world' then return G.pw(wrap180(lon - S.lon0), clamp(lat, -90, 90)) end
@@ -2162,6 +2183,18 @@ for _, m in ipairs({'hhgym-geo-proj', 'hhgym-geo-thematic', 'hhgym-geo-physical'
   if ok and type(f) == 'function' then f(G, I, OPS)
   else G.warn('Modul ' .. m .. ' fehlt: ' .. tostring(f)) end
 end
+-- Bibliotheken (\usetikzgeolibrary): hhgym-geo-<name>.lua, erst bei Bedarf
+local loaded = {}
+local function loadlibs(p)
+  for m in tostring(p.libs or ''):gmatch('[^,%s]+') do
+    if not loaded[m] then
+      loaded[m] = true
+      local ok, f = pcall(dofile, finddata('hhgym-geo-' .. m))
+      if ok and type(f) == 'function' then f(G, I, OPS)
+      else G.warn('Bibliothek ' .. m .. ' fehlt: ' .. tostring(f)) end
+    end
+  end
+end
 
 ---------------------------------------------------------------------------
 -- Lauf
@@ -2177,7 +2210,9 @@ function G.run(p)
   userpts = {}
   values = {}
   out = {}
+  loadlibs(p)
   setup(p)
+  S.texfile = p.outfile
   S.solutions = (p.solutions == true or p.solutions == 'true')
   local scene = S
   emit('\\begingroup\n')
@@ -2221,7 +2256,9 @@ end
 -- nur Werte (ausserhalb einer Karte)
 function G.runvalues(p)
   warnings, userpts, values, out = {}, {}, {}, {}
-  S = {lang = p.language or 'de', step = 1}
+  loadlibs(p)
+  S = {lang = p.language or 'de', step = 1, today = p.today,
+    solutions = (p.solutions == true or p.solutions == 'true')}
   for _, o in ipairs(p.ops or {}) do
     local f = OPS[o[1]]
     if f then

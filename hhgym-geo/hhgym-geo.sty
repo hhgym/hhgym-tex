@@ -13,14 +13,18 @@
 %%     \jobname-map<n>.tex eines frueheren Laufs.
 %% Kartendaten: Natural Earth (gemeinfrei), Plattengrenzen aus pst-geo (LPPL).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-geo}[2026/12/26 v0.5 Karten und Globen mit TikZ]
+\ProvidesPackage{hhgym-geo}[2026/12/26 v0.6 Karten und Globen mit TikZ]
 \RequirePackage{tikz}
-\RequirePackage{hhgym-base}[2026/12/24]
+\RequirePackage{hhgym-base}[2026/12/26]
 \RequirePackage{amsmath}
 \RequirePackage{array}
 \usetikzlibrary{arrows.meta}
 
 \hhgym@setversion\map@version{hhgym-geo}
+
+\def\map@liblist{}
+\DeclareOption*{\edef\map@liblist{\map@liblist,\CurrentOption}}
+\ProcessOptions\relax
 
 %--------------------------------------------------------------------------
 % Farben und Stile
@@ -702,7 +706,7 @@
   \pgfkeys{/map/scene,#1}%
   \ifpgfpicture\map@ownpicfalse\else\map@ownpictrue\tikzpicture\fi
   \gdef\map@ops{}%
-  \map@bind\map@bindtwo
+  \map@bind\map@bindtwo\map@bindlibs
   \ignorespaces
 }{%
   \map@finish
@@ -726,7 +730,7 @@
     \ifx\map@mindist\@empty\else,mindist='\map@mindist'\fi
     \ifx\map@minring\@empty\else,minring='\map@minring'\fi,
     solutions=\ifhhgym@solutions true\else false\fi,
-    today='\map@defdate',^^J
+    today='\map@defdate'\map@libfield,^^J
     ops={^^J\unexpanded\expandafter{\map@ops}}}%
   \edef\map@hash{\hhgym@mdfive\map@params}%
   \map@compute{run}%
@@ -803,6 +807,28 @@
 %--------------------------------------------------------------------------
 % Entfernungen ausserhalb einer Karte
 %--------------------------------------------------------------------------
+% Werte einer Operation ausserhalb einer Karte: \map@values{<Operation und Felder>}, nach \map@opts
+\def\map@values#1{%
+  \map@setlang
+  \edef\map@params{language='\map@language', today='\map@defdate',
+    solutions=\ifhhgym@solutions true\else false\fi\map@libfield, ops={{#1\map@o@f}}}%
+  \edef\map@hash{\hhgym@mdfive\map@params}%
+  \map@compute{runvalues}%
+  \ifmap@valid\hhgym@inputhere{\map@texfile}\fi}
+% Bild einer Operation ausserhalb einer Karte: \map@picture{<Operation und Felder>}, nach \map@opts;
+% uebrige Optionen gelten als TikZ-Optionen des Bildes
+\def\map@picture#1{%
+  \map@setlang
+  \edef\map@params{projection='equirectangular', language='\map@language', nobbox=true,
+    version='\map@version', today='\map@defdate',
+    solutions=\ifhhgym@solutions true\else false\fi\map@libfield, ops={{#1\map@o@f}}}%
+  \edef\map@hash{\hhgym@mdfive\map@params}%
+  \map@compute{run}%
+  \ifpgfpicture\map@ownpicfalse\else\map@ownpictrue\tikzpicture\fi
+  \expandafter\scope\expandafter[\map@o@style]%
+  \ifmap@valid\hhgym@inputhere{\map@texfile}\fi
+  \endscope
+  \ifmap@ownpic\endtikzpicture\fi}
 \newcommand\mapMeasure[4][]{%
   \begingroup
     \map@opts{#1}%
@@ -934,5 +960,32 @@
     \multiframe{#2}{#3}{#4}%
     \end{animateinline}%
   \endgroup}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken: hhgymgeolibrary<name>.code.tex und hhgym-geo-<name>.lua
+%--------------------------------------------------------------------------
+\def\map@bindlibs{}%  Befehle der Bibliotheken in der Karte
+\def\map@libs{}
+\def\map@libfield{\ifx\map@libs\@empty\else, libs='\map@libs'\fi}
+\newcommand\usetikzgeolibrary[1]{%
+  \edef\map@tmp{#1}%
+  \@for\map@lib:=\map@tmp\do{%
+    \edef\map@lib{\expandafter\map@trim\map@lib\@nil}%
+    \ifx\map@lib\@empty\else
+      \@ifundefined{map@lib@\map@lib @loaded}{%
+        \IfFileExists{hhgymgeolibrary\map@lib.code.tex}{%
+          \expandafter\gdef\csname map@lib@\map@lib @loaded\endcsname{}%
+          \xdef\map@libs{\map@libs\ifx\map@libs\@empty\else,\fi\map@lib}%
+          \makeatletter
+          \input{hhgymgeolibrary\map@lib.code.tex}%
+          \makeatother
+        }{\PackageError{hhgym-geo}{Bibliothek '\map@lib' gibt es nicht}{}}%
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzgeolibrary
+\def\map@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\map@liblist\@empty\else
+  \expandafter\usetikzgeolibrary\expandafter{\map@liblist}
+\fi
 
 \endinput

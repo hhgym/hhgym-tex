@@ -1,0 +1,382 @@
+\begin{filecontents*}[overwrite]{tour.csv}
+km,m
+0,35
+1.2,48
+2.5,41
+4,72
+5.5,66
+7,38
+\end{filecontents*}
+% hhgym-geo, Bibliothek / library terrain
+\hhgymLibrarySection{terrain}{\de{Höhen und Geländeprofile}\en{elevations and terrain profiles}}\label{sec:terrain}
+\de{Die Bibliothek liest Höhenraster und zeichnet damit Höhenprofile entlang einer Strecke, Sichtlinien,
+Höhenlinien und Geländebilder mit Schummerung. Die Raster liegen dem Paket bei; ohne Angabe nimmt jeder
+Befehl das feinste, das alle Punkte enthält. Eigene Raster und aufgezeichnete Wege (GPX) gehen auch.}\en{The library reads elevation grids and uses them to draw elevation profiles along a route, lines of
+sight, contour lines and shaded terrain pictures. The grids come with the package; by default every command
+takes the finest one that contains all points. Own grids and recorded tracks (GPX) work as well.}
+
+\begin{tkzltxexample}[]
+\usepackage[terrain]{hhgym-geo}
+\usetikzgeolibrary{terrain}
+\end{tkzltxexample}
+
+\begin{tabular}{@{}>{\ttfamily}l>{\raggedright\arraybackslash}p{0.44\linewidth}l@{}}
+\toprule
+\textrm{\texttt{data}} & \de{Gebiet}\en{area} & \de{Maschenweite}\en{spacing}\\
+\midrule
+world & \de{ganze Erde mit Meeresboden}\en{whole Earth with sea floor} & $10'$ (\de{rund 18\,km}\en{about 18\,km})\\
+europe & $25^\circ$W--$45^\circ$\de{O}\en{E}, $34^\circ$--$72^\circ$N & $2'$ (3{,}7\,km)\\
+centraleurope & $5^\circ$--$16^\circ$\de{O}\en{E}, $45{,}5^\circ$--$55{,}5^\circ$N & $30''$ (930\,m)\\
+harz & \de{Harz mit Brocken}\en{Harz with Brocken} & $3''$ (93\,m)\\
+zugspitze & \de{Wettersteingebirge}\en{Wetterstein mountains} & $3''$\\
+matterhorn & \de{Zermatt und Matterhorn}\en{Zermatt and Matterhorn} & $3''$\\
+elbe & \de{Elbsandsteingebirge}\en{Elbe Sandstone Mountains} & $3''$\\
+berlin & \de{Berlin und Potsdam}\en{Berlin and Potsdam} & $3''$\\
+\bottomrule
+\end{tabular}
+
+\de{Ein Raster glättet: Gipfel liegen etwas zu tief (Brocken 1138\,m statt 1141\,m, im groben Raster deutlich
+mehr). Die Raster mit $3''$ messen die Oberfläche mit Bäumen und Häusern. Eigene Dateien in Länge und Breite:
+\texttt{.hgt} und \texttt{.hgt.gz} (SRTM), \texttt{.tif} (GeoTIFF, etwa Copernicus GLO-30), \texttt{.asc} (ESRI). Neben Städten kennt die
+Bibliothek auch Gipfel und Orte dieser Gebiete (Brocken, Torfhaus, Zugspitze, Bastei \dots); jeder andere
+Punkt bekommt mit \texttt{Name=\meta{Länge},\meta{Breite}} einen Namen.}
+\en{A grid smooths: summits are a little too low (Brocken 1138\,m instead of 1141\,m, clearly more in the
+coarse grids). The $3''$ grids measure the surface including trees and houses. Own files in longitude and latitude:
+\texttt{.hgt} and \texttt{.hgt.gz} (SRTM), \texttt{.tif} (GeoTIFF, such as Copernicus GLO-30), \texttt{.asc} (ESRI). Besides cities the library
+knows summits and villages of these areas (Brocken, Torfhaus, Zugspitze, Bastei \dots); any other point gets a
+name with \texttt{Name=\meta{longitude},\meta{latitude}}.}
+
+\subsection{\de{Höhenprofil und Sichtlinie}\en{Elevation profile and line of sight}}
+\hhgymMacroSection[subsection]{mapProfile}
+\begin{NewMacroBox}{mapProfile}{\oarg{\de{Optionen}\en{options}}\marg{\de{Orte}\en{places}}}
+\de{Höhenprofil entlang der kürzesten Wege von Ort zu Ort. Setzt die Werte \texttt{-length}, \texttt{-ascent}, \texttt{-descent},
+\texttt{-min}, \texttt{-max}, \texttt{-start}, \texttt{-end}, \texttt{-slope} (mittlere Steigung) und \texttt{-exaggeration} (Überhöhung), Name wie bei \texttt{name}.
+Mit \texttt{file} kommt der Weg aus einer Datei: GPX oder CSV mit den Spalten \texttt{lon,lat,ele} oder \texttt{km,m}; die Orte sind dann nur Marken und dürfen fehlen.}\en{Elevation profile along the shortest ways from place to place. Sets the values \texttt{-length}, \texttt{-ascent}, \texttt{-descent},
+\texttt{-min}, \texttt{-max}, \texttt{-start}, \texttt{-end}, \texttt{-slope} (mean slope) and \texttt{-exaggeration}, with the name given by \texttt{name}.
+With \texttt{file} the route comes from a file: GPX or CSV with the columns \texttt{lon,lat,ele} or \texttt{km,m}; the places are then only marks and may be empty.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Bad Harzburg, Brocken}{\de{Wegpunkte}\en{waypoints}}
+\midrule
+\OptHead
+\TOline{width, height}{11cm, 3.5cm}{\de{Größe des Diagramms}\en{size of the diagram}}
+\TOline{exaggeration}{\de{automatisch}\en{automatic}}{\de{Überhöhung statt \texttt{height} vorgeben}\en{give the exaggeration instead of \texttt{height}}}
+\TOline{kind}{area}{\de{\texttt{line}: nur Linie; \texttt{slope}: nach Steigung gefärbt}\en{\texttt{line}: line only; \texttt{slope}: coloured by slope}}
+\TOline{sections}{40}{\de{Abschnitte bei \texttt{slope}}\en{sections for \texttt{slope}}}
+\TOline{labels, heights, extremes}{true, false, false}{\de{Ortsnamen, Höhen der Orte, höchster und tiefster Punkt}\en{place names, heights of the places, highest and lowest point}}
+\TOline{ratio}{false}{\de{Überhöhung anschreiben}\en{write the exaggeration}}
+\TOline{elevation range, elevation step}{\de{automatisch}\en{automatic}}{\de{Höhenachse, z.\,B.\ \texttt{0:1200} und \texttt{200}}\en{elevation axis, e.\,g.\ \texttt{0:1200} and \texttt{200}}}
+\TOline{distance step}{\de{automatisch}\en{automatic}}{\de{Teilung der Entfernung in km}\en{tick distance in km}}
+\TOline{grid, axes}{true, true}{\de{Gitter, Achsenbeschriftung}\en{grid, axis labels}}
+\TOline{sea}{true}{\de{Wasser über dem Meeresboden füllen}\en{fill water above the sea floor}}
+\TOline{threshold}{10}{\de{kleinere Höhenschwankungen (m) zählen nicht zum Anstieg}\en{smaller variations (m) do not count as ascent}}
+\TOline{samples}{400}{\de{Stützstellen}\en{sample points}}
+\TOline{file}{---}{\de{Weg aus einer Datei}\en{route from a file}}
+\TOline{name}{profile}{\de{Name der Werte}\en{name of the values}}
+\TOline{data}{\de{automatisch}\en{automatic}}{\de{Höhenraster (Tabelle oben) oder eigene Dateien, mit Strichpunkten getrennt; \texttt{best}: an jeder Stelle das feinste}\en{elevation grid (table above) or own files separated by semicolons; \texttt{best}: the finest at each place}}
+\TOline{blank}{false}{\de{ohne Profil, zum Selbstzeichnen}\en{without the profile, to be drawn by hand}}
+\hhgymPlace{\de{Ortsname, Höhe}\en{place name, height}}{above left}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapProfile[name=p, heights, ratio]{Bad Harzburg, Brocken, Wernigerode}
+
+Distance \mapValue{p-length}, ascent \mapValue{p-ascent}, descent \mapValue{p-descent}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapProfile[name=p, heights, ratio]{Bad Harzburg, Brocken, Wernigerode}
+
+Strecke \mapValue{p-length}, Anstieg \mapValue{p-ascent}, Abstieg \mapValue{p-descent}
+\end{tkzexample}
+\fi
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapProfile[height=2.6cm]{Lisbon, New York}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapProfile[height=2.6cm]{Lissabon, New York}
+\end{tkzexample}
+\fi
+
+\begin{tkzexample}[]
+\mapProfile[kind=slope, height=2.6cm]{Torfhaus, Brocken}
+\end{tkzexample}
+
+\de{Der letzte Weg steht in der Datei \texttt{tour.csv}:}\en{The last route is in the file \texttt{tour.csv}:}
+\begin{tkzltxexample}[]
+km,m
+0,35
+1.2,48
+2.5,41
+4,72
+5.5,66
+7,38
+\end{tkzltxexample}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapProfile[file=tour.csv, height=2.4cm, threshold=2, name=tour]{}
+
+Ascent \mapValue{tour-ascent}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapProfile[file=tour.csv, height=2.4cm, threshold=2, name=tour]{}
+
+Anstieg \mapValue{tour-ascent}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapSightline}
+\begin{NewMacroBox}{mapSightline}{\oarg{\de{Optionen}\en{options}}\marg{\de{Standort}\en{observer}}\marg{\de{Ziel}\en{target}}}
+\de{Sieht man das Ziel? Das Gelände ist um die Erdkrümmung abgesenkt, die Strahlenbrechung als Anteil \texttt{refraction} der Krümmung
+eingerechnet; dadurch ist der Lichtstrahl eine Gerade. Grün ist sichtbares Gelände, die blaue Linie ist die gekrümmte Meereshöhe.
+Werte: \texttt{-visible}, \texttt{-clearance} (kleinster Abstand zum Gelände), \texttt{-needed} (nötige Höhe des Ziels), \texttt{-drop} (Absenkung), \texttt{-distance}, \texttt{-obstacle}, \texttt{-angle}; Name \texttt{sight}.}\en{Can the target be seen? The terrain is lowered by the curvature of the Earth, refraction is included as the fraction \texttt{refraction} of the
+curvature; so the ray of light is a straight line. Visible terrain is green, the blue line is the curved sea level.
+Values: \texttt{-visible}, \texttt{-clearance} (smallest distance from the terrain), \texttt{-needed} (height the target would need), \texttt{-drop} (lowering), \texttt{-distance}, \texttt{-obstacle}, \texttt{-angle}; name \texttt{sight}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Standort, Ziel}\en{observer, target}}{Zugspitze}{\de{zwei Orte}\en{two places}}
+\midrule
+\OptHead
+\TOline{observer height, target height}{2, 0}{\de{Höhe über dem Boden in m}\en{height above ground in m}}
+\TOline{refraction}{0.13}{\de{Strahlenbrechung}\en{refraction}}
+\TOline{curvature}{true}{\de{\texttt{false}: flache Erde}\en{\texttt{false}: flat Earth}}
+\TOline{width, height}{11cm, 4cm}{\de{Größe}\en{size}}
+\TOline{name}{sight}{\de{Name der Werte}\en{name of the values}}
+\TOline{data}{best}{\de{Raster wie bei \cs{mapProfile}}\en{grid as for \cs{mapProfile}}}
+\TOline{elevation range, elevation step, distance step, labels, axes, grid}{---}{\de{wie bei \cs{mapProfile}}\en{as for \cs{mapProfile}}}
+\hhgymPlace{\de{Ortsname}\en{place name}}{above left}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapSightline[target height=90]{Zugspitze}{Munich}
+
+Visible: \mapValue{sight-visible}. The curvature lowers Munich by
+\mapValue{sight-drop}.
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapSightline[target height=90]{Zugspitze}{München}
+
+Sichtbar: \mapValue{sight-visible}. Die Krümmung senkt München um
+\mapValue{sight-drop} ab.
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapContourSection}
+\begin{NewMacroBox}{mapContourSection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ort A}\en{place A}}\marg{\de{Ort B}\en{place B}}}
+\de{Vom Höhenlinienbild zum Profil: oben ein Streifen der Karte entlang der Strecke, unten das Profil, dazwischen die Projektionslinien durch die Schnittpunkte. Mit \texttt{blank} zeichnen die Lernenden das Profil selbst.}\en{From the contour map to the profile: a strip of the map along the route at the top, the profile below, and between them the projection lines through the intersections. With \texttt{blank} the students draw the profile themselves.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ort A, Ort B}\en{place A, place B}}{Zugspitze}{\de{zwei Orte}\en{two places}}
+\midrule
+\OptHead
+\TOline{interval, index}{\de{automatisch}\en{automatic}}{\de{Höhenabstand der Linien in m; jede wievielte dick (5)}\en{contour interval in m; every how many-th is thick (5)}}
+\TOline{across, gap}{3.2cm, 9mm}{\de{Breite des Streifens, Abstand zum Profil}\en{width of the strip, distance to the profile}}
+\TOline{width, height}{11cm, 2.8cm}{\de{Größe des Profils}\en{size of the profile}}
+\TOline{projectors}{true}{\de{Projektionslinien}\en{projection lines}}
+\TOline{blank}{false}{\de{Profil weglassen}\en{leave out the profile}}
+\TOline{data}{\de{automatisch}\en{automatic}}{\de{Höhenraster (Tabelle oben) oder eigene Dateien, mit Strichpunkten getrennt; \texttt{best}: an jeder Stelle das feinste}\en{elevation grid (table above) or own files separated by semicolons; \texttt{best}: the finest at each place}}
+\hhgymPlace{\de{Ortsname, Höhenzahl}\en{place name, height number}}{below}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\mapContourSection[interval=100]{Zugspitze}{Garmisch-Partenkirchen}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\mapContourSection[interval=50, blank, height=2.4cm, width=9cm]{Torfhaus}{Brocken}
+\end{tkzexample}
+
+\subsection{\de{In der Karte}\en{In the map}}
+\hhgymMacroSection[subsection]{mapTerrain}
+\begin{NewMacroBox}{mapTerrain}{\oarg{\de{Optionen}\en{options}}}
+\de{Geländebild aus dem Höhenraster: Farben nach der Höhe und Schummerung mit Licht von Nordwesten. Das Bild wird als PNG-Datei neben dem Dokument abgelegt. \cs{mapLegend} zeigt die Höhenstufen.}\en{Terrain picture from the elevation grid: colours by elevation and hillshading with light from the north-west. The picture is stored as a PNG file next to the document. \cs{mapLegend} shows the elevation steps.}
+\begin{hhgymTable}
+\OptHead
+\TOline{tint}{land}{\de{Farben: \texttt{land}, \texttt{gray}, \texttt{heat}, \texttt{none}}\en{colours: \texttt{land}, \texttt{gray}, \texttt{heat}, \texttt{none}}}
+\TOline{shade}{0.6}{\de{Stärke der Schummerung, 0 bis 1}\en{strength of the shading, 0 to 1}}
+\TOline{exaggeration}{\de{automatisch}\en{automatic}}{\de{Überhöhung für die Schummerung}\en{exaggeration for the shading}}
+\TOline{azimuth}{315}{\de{Richtung des Lichts}\en{direction of the light}}
+\TOline{elevation range}{\de{automatisch}\en{automatic}}{\de{Höhen der Farbskala, z.\,B.\ \texttt{25:120}}\en{elevations of the colour scale, e.\,g.\ \texttt{25:120}}}
+\TOline{sea, sea floor}{true, true}{\de{unter 0\,m blau; Meeresboden schummern}\en{blue below 0\,m; shade the sea floor}}
+\TOline{resolution}{50}{\de{Bildpunkte je cm}\en{pixels per cm}}
+\TOline{title}{\de{Höhe}\en{Elevation}}{\de{Titel der Legende}\en{title of the legend}}
+\TOline{data}{\de{automatisch}\en{automatic}}{\de{Höhenraster (Tabelle oben) oder eigene Dateien, mit Strichpunkten getrennt; \texttt{best}: an jeder Stelle das feinste}\en{elevation grid (table above) or own files separated by semicolons; \texttt{best}: the finest at each place}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={5}{45.6}{15.8}{55.3}, projection=mercator, width=9cm]
+  \mapTerrain \mapBorders \mapRivers
+  \mapCity{Berlin, Hamburg, München, Zugspitze, Brocken}
+  \mapOutline \mapLegend
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=8.5cm]
+  \mapTerrain \mapOutline
+\end{mapscene}
+\begin{mapscene}[projection=orthographic, center={10}{40}, width=4.2cm]
+  \mapTerrain[tint=gray] \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapContours}
+\begin{NewMacroBox}{mapContours}{\oarg{\de{Optionen}\en{options}}}
+\de{Höhenlinien aus dem Raster. Der Höhenabstand steht danach in \cs{mapValue}\{map-contour-interval\}.}\en{Contour lines from the grid. The contour interval is then in \cs{mapValue}\{map-contour-interval\}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{interval}{\de{automatisch}\en{automatic}}{\de{Höhenabstand in m}\en{contour interval in m}}
+\TOline{index}{5}{\de{jede wievielte Linie dick; 0: keine}\en{every how many-th line thick; 0: none}}
+\TOline{labels}{true}{\de{Höhenzahlen an den dicken Linien}\en{numbers on the thick lines}}
+\TOline{sea}{true}{\de{\texttt{false}: keine Linien unter 0\,m}\en{\texttt{false}: no lines below 0\,m}}
+\TOline{step}{1.6pt}{\de{Maschenweite im Bild}\en{mesh width in the picture}}
+\TOline{outline}{map index contour}{\de{Stil der dicken Linien}\en{style of the thick lines}}
+\TOline{data}{\de{automatisch}\en{automatic}}{\de{Höhenraster (Tabelle oben) oder eigene Dateien, mit Strichpunkten getrennt; \texttt{best}: an jeder Stelle das feinste}\en{elevation grid (table above) or own files separated by semicolons; \texttt{best}: the finest at each place}}
+\TOline{\meta{Ti\emph{k}Z}}{map contour}{\de{Zusatzstil der Linien}\en{additional style of the lines}}
+\hhgymPlace{\de{Höhenzahl}\en{height number}}{right}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={10.45}{51.70}{10.85}{51.90}, projection=mercator, width=11cm]
+  \mapTerrain \mapContours[interval=50]
+  \mapProfileLine[marks]{Bad Harzburg, Brocken, Wernigerode}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapProfileLine}
+\begin{NewMacroBox}{mapProfileLine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Orte}\en{places}}}
+\de{Zeichnet die Strecke eines Profils in die Karte, auf Wunsch mit Kilometermarken.}\en{Draws the route of a profile on the map, if wanted with kilometre marks.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Berlin, New York}{\de{Liste von Orten}\en{list of places}}
+\midrule
+\OptHead
+\TOline{marks}{---}{\de{Kilometermarken; eine Zahl setzt den Abstand}\en{kilometre marks; a number sets the distance}}
+\TOline{labels}{true}{\de{Ortsnamen; \texttt{letters}: $A$, $B$, \dots}\en{place names; \texttt{letters}: $A$, $B$, \dots}}
+\TOline{file}{---}{\de{Weg aus einer Datei}\en{route from a file}}
+\TOline{\meta{Ti\emph{k}Z}}{map profile path}{\de{Zusatzstil der Linie}\en{additional style of the line}}
+\hhgymPlace{\de{Ortsname, Kilometer}\en{place name, kilometre}}{below}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={10.9}{47.38}{11.2}{47.55}, projection=mercator, width=8cm]
+  \mapTerrain[tint=gray]
+  \mapProfileLine[labels=letters, marks=2, blue]{Zugspitze, Garmisch-Partenkirchen}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\subsection{\de{Werte}\en{Values}}
+\hhgymMacroSection[subsection]{mapElevation}
+\begin{NewMacroBox}{mapElevation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Ort}\en{place}}}
+\de{Höhe eines Ortes aus dem Raster, innerhalb und außerhalb der Karte; dazu \texttt{-data} (Raster) und \texttt{-spacing} (Maschenweite).}\en{Elevation of a place from the grid, inside and outside the map; also \texttt{-data} (grid) and \texttt{-spacing}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{t}{\de{Name des Wertes für \cs{mapValue}}\en{name of the value for \cs{mapValue}}}
+\TAline{\de{Ort}\en{place}}{Zugspitze}{\de{Ort}\en{place}}
+\midrule
+\OptHead
+\TOline{data}{\de{automatisch}\en{automatic}}{\de{Höhenraster (Tabelle oben) oder eigene Dateien, mit Strichpunkten getrennt; \texttt{best}: an jeder Stelle das feinste}\en{elevation grid (table above) or own files separated by semicolons; \texttt{best}: the finest at each place}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapElevation{z}{Zugspitze} Zugspitze: \mapValue{z} (grid \mapValue{z-data}, \mapValue{z-spacing})
+
+\mapElevation[data=world]{z}{Zugspitze} only \mapValue{z} in the world grid
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapElevation{z}{Zugspitze} Zugspitze: \mapValue{z} (Raster \mapValue{z-data}, \mapValue{z-spacing})
+
+\mapElevation[data=world]{z}{Zugspitze} im Weltraster nur \mapValue{z}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapProfileValues}
+\begin{NewMacroBox}{mapProfileValues}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Orte}\en{places}}}
+\de{Die Werte von \cs{mapProfile} ohne Bild.}\en{The values of \cs{mapProfile} without a picture.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{t}{\de{Name des Wertes für \cs{mapValue}}\en{name of the value for \cs{mapValue}}}
+\TAline{\de{Orte}\en{places}}{Berlin, New York}{\de{Liste von Orten}\en{list of places}}
+\midrule
+\OptHead
+\TOline{data, file, threshold, samples}{---}{\de{wie bei \cs{mapProfile}}\en{as for \cs{mapProfile}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapProfileValues{b}{Schierke, Brocken}
+From Schierke to the Brocken: \mapValue{b-length} in a straight line,
+mean slope \mapValue{b-slope}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapProfileValues{b}{Schierke, Brocken}
+Von Schierke zum Brocken: \mapValue{b-length} Luftlinie,
+mittlere Steigung \mapValue{b-slope}
+\end{tkzexample}
+\fi
+
+\subsection{\de{Stile}\en{Styles}}\label{sec:terrain-styles}
+\begin{hhgymStyles}
+\hhgymStyle{none}{map terrain}{---}{\de{Geländebild}\en{terrain picture}}
+\hhgymStyle{line}{map contour}{draw=map-contour, line width=0.25pt, line join=round}{\de{Höhenlinien}\en{contour lines}}
+\hhgymStyle{line}{map index contour}{draw=map-contour, line width=0.6pt, line join=round}{\de{dicke Höhenlinien}\en{index contours}}
+\hhgymStyle{text}{map contour label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=0.7pt, text=map-contour!80!black, fill=white, fill opacity=0.8, text opacity=1}{\de{Höhenzahlen}\en{height numbers}}
+\hhgymStyle{line}{map profile path}{draw=red!75!black, line width=0.9pt}{\de{Strecke in der Karte}\en{route on the map}}
+\hhgymStyle{text}{map profile path label}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=1.5pt}{\de{Text dazu}\en{its text}}
+\hhgymStyle{line}{map profile grid}{draw=black!22, line width=0.3pt}{\de{Gitter}\en{grid}}
+\hhgymStyle{line}{map profile axis}{draw=black, line width=0.5pt}{\de{Achsen}\en{axes}}
+\hhgymStyle{text}{map profile tick}{font=\textbackslash tiny\textbackslash sffamily, inner sep=0.5pt}{\de{Zahlen an den Achsen}\en{numbers on the axes}}
+\hhgymStyle{text}{map profile axis label}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=1pt}{\de{Achsentitel}\en{axis titles}}
+\hhgymStyle{area}{map profile ground}{fill=map-ground, fill opacity=0.65}{\de{Boden}\en{ground}}
+\hhgymStyle{area}{map profile solution ground}{fill=map-solution!18}{\de{Boden als Lösung}\en{ground as solution}}
+\hhgymStyle{line}{map profile solution}{draw=map-solution}{\de{Linie als Lösung}\en{line as solution}}
+\hhgymStyle{line}{map profile line}{draw=map-ground!45!black, line width=0.8pt, line join=round}{\de{Geländelinie}\en{terrain line}}
+\hhgymStyle{area}{map profile water}{fill=map-ocean}{\de{Wasser}\en{water}}
+\hhgymStyle{area}{map profile slope 1}{fill=green!45!black!45}{\de{Steigung unter 3\,\%}\en{slope below 3\,\%}}
+\hhgymStyle{area}{map profile slope 2}{fill=yellow!85!black!55}{\de{3 bis 6\,\%}\en{3 to 6\,\%}}
+\hhgymStyle{area}{map profile slope 3}{fill=orange!80}{\de{6 bis 9\,\%}\en{6 to 9\,\%}}
+\hhgymStyle{area}{map profile slope 4}{fill=red!75}{\de{9 bis 12\,\%}\en{9 to 12\,\%}}
+\hhgymStyle{area}{map profile slope 5}{fill=red!45!black}{\de{ab 12\,\%}\en{12\,\% or more}}
+\hhgymStyle{line}{map profile mark}{draw=black!65, line width=0.4pt, densely dashed}{\de{Linien an den Orten}\en{lines at the places}}
+\hhgymStyle{text}{map profile label}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=1.5pt}{\de{Ortsnamen}\en{place names}}
+\hhgymStyle{text}{map profile height}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1.5pt}{\de{Höhen}\en{heights}}
+\hhgymStyle{area}{map profile extreme}{fill=red!75!black}{\de{Punkte}\en{dots}}
+\hhgymStyle{line}{map sight line}{line width=0.8pt}{\de{Sichtlinie}\en{line of sight}}
+\hhgymStyle{line}{map sight free}{draw=green!45!black}{\de{freie Sicht}\en{free view}}
+\hhgymStyle{line}{map sight blocked}{draw=red!80!black, densely dashed}{\de{verdeckte Sicht}\en{blocked view}}
+\hhgymStyle{line}{map sight visible}{draw=green!55!black, line width=1.4pt}{\de{sichtbares Gelände}\en{visible terrain}}
+\hhgymStyle{line}{map sight hidden}{draw=black!55, line width=0.8pt}{\de{verdecktes Gelände}\en{hidden terrain}}
+\hhgymStyle{line}{map sight sea}{draw=map-river, line width=0.5pt, densely dashed}{\de{Meereshöhe}\en{sea level}}
+\hhgymStyle{line}{map sight pole}{draw=black, line width=1.2pt}{\de{Höhe über Boden}\en{height above ground}}
+\hhgymStyle{area}{map section map}{draw=black, line width=0.4pt, fill=black!2}{\de{Kartenstreifen}\en{strip of the map}}
+\hhgymStyle{area}{map section point}{fill=red!75!black}{\de{Schnittpunkte}\en{intersections}}
+\hhgymStyle{line}{map section projector}{draw=black!45, line width=0.3pt, densely dashed}{\de{Projektionslinien}\en{projection lines}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{map profile ground/.style={top color=green!50!black!60, bottom color=white},
+  map profile line/.append style={green!40!black}}
+\mapProfile[height=2.4cm, grid=false]{Bastei, Lilienstein, Königstein}}
+\end{tkzexample}
+

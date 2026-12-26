@@ -114,4 +114,6 @@ Siehe [LICENSE](LICENSE). Kartendaten in hhgym-geo stammen aus Natural Earth
 (2017), die Plattengrenzen aus pst-geo (LPPL). Die historischen Grenzen
 stammen aus Cliopatria (`hhgym-geo/hhgym-geo-data-clio*.lua`, CC BY 4.0, Seshat
 Global History Databank; bei Verwendung bitte als Quelle nennen) und aus
-OpenHistoricalMap (`hhgym-geo/hhgym-geo-data-ohm*.lua`, gemeinfrei, CC0).
+OpenHistoricalMap (`hhgym-geo/hhgym-geo-data-ohm*.lua`, gemeinfrei, CC0). Die
+feinen Höhenraster in hhgym-geo stammen aus Copernicus GLO-90 (Hinweis in
+[hhgym-geo/README.md](hhgym-geo/README.md)), die groben aus gemeinfreien Quellen.

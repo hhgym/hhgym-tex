@@ -1,0 +1,486 @@
+% hhgym-geo, Bibliothek / library timezones
+\hhgymLibrarySection{timezones}{\de{Uhrzeiten und Zeitzonen}\en{clock times and time zones}}\label{sec:timezones}
+\de{Die Bibliothek rechnet Uhrzeiten rund um die Welt aus und zeichnet Weltuhren, Zeitbänder für
+Verabredungen, Sommerzeit, Datumsgrenze und Flugzeiten. Die Regeln stammen aus der
+Zeitzonendatenbank der IANA (Stand 2026f). Es sind die ab 2027 geltenden Regeln; für frühere Jahre,
+in denen ein Land seine Zeit geändert hat, können die Ergebnisse abweichen. Städte kennen ihre Zone;
+für andere Punkte zählt die Zonenfläche und die nächste Stadt darin.}\en{The library computes clock times around the world and draws world clocks, time bands for
+appointments, daylight saving time, the date line and flight times. The rules are from the IANA
+time zone database (version 2026f). They are the rules valid from 2027; for earlier years in which
+a country changed its time the results can differ. Cities know their zone; for other points the zone
+area and the nearest city in it decide.}
+
+\begin{tkzltxexample}[]
+\usepackage[timezones]{hhgym-geo}
+\usetikzgeolibrary{timezones}
+\end{tkzltxexample}
+
+\subsection{\de{In der Karte}\en{In the map}}
+\hhgymMacroSection[subsection]{mapClock}
+\begin{NewMacroBox}{mapClock}{\oarg{\de{Optionen}\en{options}}\marg{\de{Orte}\en{places}}}
+\de{Setzt kleine Uhren mit der Ortszeit an die Orte. Nachts ist das Zifferblatt dunkel.}\en{Puts small clocks with the local time at the places. At night the clock face is dark.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Berlin, New York}{\de{Liste von Orten}\en{list of places}}
+\midrule
+\OptHead
+\TOline{date, time}{\de{heute, 12:00}\en{today, 12:00}}{\de{Datum und Uhrzeit}\en{date and time}}
+\TOline{reference}{UTC}{\de{Ort, dessen Uhr die Zeit anzeigt; mit \texttt{reference=Berlin} ist \texttt{time} Berliner Zeit}\en{place whose clock shows the time; with \texttt{reference=Berlin} \texttt{time} is Berlin time}}
+\TOline{radius}{2.8mm}{\de{Größe der Uhren}\en{size of the clocks}}
+\TOline{digital}{true}{\de{\texttt{false}: keine Ziffern; \texttt{only}: nur Ziffern}\en{\texttt{false}: no digits; \texttt{only}: digits only}}
+\TOline{names, point}{true, true}{\de{Ortsname, Punkt am Ort}\en{place name, dot at the place}}
+\TOline{blank}{false}{\de{Zeiten durch Lücken ersetzen; mit \cs{hhgymset}\{solutions\} erscheinen die Lösungen}\en{replace times by gaps; with \cs{hhgymset}\{solutions\} the solutions appear}}
+\TOline{\meta{Ti\emph{k}Z}}{---}{\de{über \texttt{label style}}\en{via \texttt{label style}}}
+\hhgymPlace{\de{Beschriftung unter der Uhr}\en{label below the clock}}{right}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=12cm]
+  \mapOcean \mapLand
+  \mapNight[date=2027-07-01, time=10:00]
+  \mapClock[date=2027-07-01, time=11:00, reference=London]
+    {London, New York, Tokyo, Sydney, Delhi, Cape Town, Rio de Janeiro}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=12cm]
+  \mapOcean \mapLand
+  \mapNight[date=2027-07-01, time=10:00]
+  \mapClock[date=2027-07-01, time=12:00, reference=Berlin]
+    {Berlin, New York, Tokio, Sydney, Delhi, Kapstadt, Rio de Janeiro}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapZoneTimes}
+\begin{NewMacroBox}{mapZoneTimes}{\oarg{\de{Optionen}\en{options}}}
+\de{Schreibt die Uhrzeit jeder vollen Stundenzone (Normalzeit) an den Rand. Hochgestellt steht $+1$ oder $-1$, wenn dort schon der nächste oder noch der vorige Tag ist.}\en{Writes the time of every full-hour zone (standard time) at the edge. A superscript $+1$ or $-1$ marks the next or the previous day.}
+\begin{hhgymTable}
+\OptHead
+\TOline{date, time}{\de{heute, 12:00}\en{today, 12:00}}{\de{Datum und Uhrzeit}\en{date and time}}
+\TOline{label at}{\de{automatisch}\en{automatic}}{\de{Breite der Beschriftung}\en{latitude of the labels}}
+\TOline{short}{false}{\de{volle Stunden ohne „:00“}\en{full hours without “:00”}}
+\hhgymPlace{\de{Uhrzeit}\en{time}}{below}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=miller, width=12cm, lat range={-60}{80}]
+  \mapTimeZones \mapCoast[line width=0.2pt]
+  \mapZoneTimes[time=15:00, label at=74, short]
+  \mapDateLine
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapDateLine}
+\begin{NewMacroBox}{mapDateLine}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Datumsgrenze. Mit \texttt{labels} steht auf beiden Seiten der Kalendertag.}\en{Draws the date line. With \texttt{labels} the calendar day is written on both sides.}
+\begin{hhgymTable}
+\OptHead
+\TOline{labels}{false}{\de{Tag auf beiden Seiten}\en{day on both sides}}
+\TOline{date, time}{\de{heute, 12:00}\en{today, 12:00}}{\de{Datum und Uhrzeit}\en{date and time}}
+\TOline{reference}{UTC}{\de{Ort, dessen Uhr die Zeit anzeigt; mit \texttt{reference=Berlin} ist \texttt{time} Berliner Zeit}\en{place whose clock shows the time; with \texttt{reference=Berlin} \texttt{time} is Berlin time}}
+\TOline{label at}{25}{\de{Breite der Beschriftung}\en{latitude of the labels}}
+\TOline{\meta{Ti\emph{k}Z}}{map date line}{\de{Zusatzstil der Linie}\en{additional style of the line}}
+\hhgymPlace{\de{Text}\en{text}}{right}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=miller, center={180}{0}, width=12cm,
+                 lat range={-60}{80}]
+  \mapDateZones[date=2026-12-26, time=11:30]
+  \mapCoast[line width=0.2pt]
+  \mapDateLine[labels, date=2026-12-26, time=11:30]
+  \mapOutline \mapLegend
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapDateZones}
+\begin{NewMacroBox}{mapDateZones}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Zonen nach dem Kalendertag, den sie gerade haben. Zwischen 10 und 12 Uhr Weltzeit gibt es drei Daten zugleich. \cs{mapLegend} erklärt die Farben.}\en{Colours the zones by the calendar day they have at the moment. Between 10:00 and 12:00 universal time there are three dates at once. \cs{mapLegend} explains the colours.}
+\begin{hhgymTable}
+\OptHead
+\TOline{date, time}{\de{heute, 12:00}\en{today, 12:00}}{\de{Datum und Uhrzeit}\en{date and time}}
+\TOline{reference}{UTC}{\de{Ort, dessen Uhr die Zeit anzeigt; mit \texttt{reference=Berlin} ist \texttt{time} Berliner Zeit}\en{place whose clock shows the time; with \texttt{reference=Berlin} \texttt{time} is Berlin time}}
+\TOline{colors}{map-date-1 … 3}{\de{Farben der Tage}\en{colours of the days}}
+\TOline{title}{\de{Datum}\en{Date}}{\de{Titel der Legende}\en{title of the legend}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=10cm]
+  \mapDateZones[time=18:00, date=2027-03-14] \mapCoast[line width=0.2pt]
+  \mapDateLine \mapOutline \mapLegend
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapNauticalZones}
+\begin{NewMacroBox}{mapNauticalZones}{\oarg{\de{Optionen}\en{options}}}
+\de{Die nautischen Zonen: Streifen von 15 Längengraden mit Buchstaben von A bis Z (ohne J).}\en{The nautical zones: strips of 15 degrees of longitude with the letters A to Z (without J).}
+\begin{hhgymTable}
+\OptHead
+\TOline{labels}{---}{\de{\texttt{true}: Stunden, \texttt{letters}, \texttt{both}}\en{\texttt{true}: hours, \texttt{letters}, \texttt{both}}}
+\TOline{marks}{false}{\de{Mittelmeridiane ziehen}\en{draw the central meridians}}
+\TOline{colors}{map-tz-1, map-tz-2}{\de{zwei Farben im Wechsel}\en{two alternating colours}}
+\TOline{label at}{\de{automatisch}\en{automatic}}{\de{Breite der Beschriftung}\en{latitude of the labels}}
+\TOline{outline}{map nautical meridian}{\de{Stil der Mittelmeridiane}\en{style of the central meridians}}
+\hhgymPlace{\de{Text}\en{text}}{below}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=miller, width=13cm, lat range={-60}{80}]
+  \mapNauticalZones[labels=both, marks, label at=70]
+  \mapCoast[line width=0.2pt] \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapZoneDeviation}
+\begin{NewMacroBox}{mapZoneDeviation}{\oarg{\de{Optionen}\en{options}}}
+\de{Wie weit geht die Uhr der Sonne voraus? Die Karte zeigt die Normalzeit der Zone minus die mittlere Sonnenzeit des Längengrads. In Westchina geht die Uhr mehr als zwei Stunden vor.}\en{How far is the clock ahead of the Sun? The map shows the standard time of the zone minus the mean solar time of the longitude. In western China the clock is more than two hours fast.}
+\begin{hhgymTable}
+\OptHead
+\TOline{breaks}{\{-2,-1.5,…,2\}}{\de{Klassengrenzen in Stunden}\en{class limits in hours}}
+\TOline{colors}{\de{blau bis rot}\en{blue to red}}{\de{eigene Farben}\en{own colours}}
+\TOline{title}{\de{Uhr minus Sonne}\en{clock minus Sun}}{\de{Titel der Legende}\en{title of the legend}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=miller, width=12cm, lat range={-60}{80}]
+  \mapZoneDeviation \mapCoast[line width=0.2pt]
+  \mapOutline \mapLegend
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapSummerTime}
+\begin{NewMacroBox}{mapSummerTime}{\oarg{\de{Optionen}\en{options}}}
+\de{Färbt die Länder danach, ob und wann sie die Uhr auf Sommerzeit umstellen. Hat ein Land mehrere Regeln, zählt die mit den meisten Einwohnern.}\en{Colours the countries by whether and when they change to daylight saving time. If a country has several rules, the one with most inhabitants counts.}
+\begin{hhgymTable}
+\OptHead
+\TOline{colors}{map-dst-north, -south, -none}{\de{drei Farben}\en{three colours}}
+\TOline{title}{\de{Sommerzeit}\en{Daylight saving time}}{\de{Titel der Legende}\en{title of the legend}}
+\TOline{\meta{Ti\emph{k}Z}}{map summer time}{\de{Zusatzstil der Flächen}\en{additional style of the areas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=11cm]
+  \mapOcean \mapSummerTime \mapOutline \mapLegend
+\end{mapscene}
+\end{tkzexample}
+
+\subsection{\de{Bilder ohne Karte}\en{Pictures without a map}}
+\de{Diese Befehle stehen im Text oder in einer \texttt{tikzpicture}; übrige Optionen gelten als Ti\emph{k}Z-Optionen des Bildes.}\en{These commands stand in the text or in a \texttt{tikzpicture}; other options are Ti\emph{k}Z options of the picture.}
+
+\hhgymMacroSection[subsection]{mapWorldClock}
+\begin{NewMacroBox}{mapWorldClock}{\oarg{\de{Optionen}\en{options}}\marg{\de{Orte}\en{places}}}
+\de{Reihe von Uhren mit Name, Uhrzeit, Zone und Tag. Ein Stern bedeutet Sommerzeit, ein dunkles Blatt Nacht (Sonne unter dem Horizont).}\en{Row of clocks with name, time, zone and day. An asterisk means daylight saving time, a dark face night (Sun below the horizon).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Berlin, New York}{\de{Liste von Orten}\en{list of places}}
+\midrule
+\OptHead
+\TOline{date, time}{\de{heute, 12:00}\en{today, 12:00}}{\de{Datum und Uhrzeit}\en{date and time}}
+\TOline{reference}{UTC}{\de{Ort, dessen Uhr die Zeit anzeigt; mit \texttt{reference=Berlin} ist \texttt{time} Berliner Zeit}\en{place whose clock shows the time; with \texttt{reference=Berlin} \texttt{time} is Berlin time}}
+\TOline{columns}{\de{automatisch}\en{automatic}}{\de{Uhren je Zeile}\en{clocks per row}}
+\TOline{radius}{8mm}{\de{Größe der Uhren}\en{size of the clocks}}
+\TOline{digital, offsets}{true, true}{\de{Ziffern, Abstand zur Weltzeit}\en{digits, offset from universal time}}
+\TOline{column sep, row sep}{\de{automatisch}\en{automatic}}{\de{Abstände der Mitten}\en{distances of the centres}}
+\TOline{blank}{false}{\de{Zeiten durch Lücken ersetzen; mit \cs{hhgymset}\{solutions\} erscheinen die Lösungen}\en{replace times by gaps; with \cs{hhgymset}\{solutions\} the solutions appear}}
+\hhgymPlace{\de{Text}\en{text}}{below}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapWorldClock[time=12:00, reference=London, date=2027-07-01]
+  {London, New York, Tokyo, Sydney, Kathmandu}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapWorldClock[time=12:00, reference=Berlin, date=2027-07-01]
+  {Berlin, New York, Tokio, Sydney, Kathmandu}
+\end{tkzexample}
+\fi
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapWorldClock[time=9:30, reference=London, date=2027-01-15, blank]
+  {London, Rio de Janeiro, Beijing, Los Angeles}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapWorldClock[time=9:30, reference=Berlin, date=2027-01-15, blank]
+  {Berlin, Rio=Rio de Janeiro, Peking, Los Angeles}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapTimeBands}
+\begin{NewMacroBox}{mapTimeBands}{\oarg{\de{Optionen}\en{options}}\marg{\de{Orte}\en{places}}}
+\de{24 Stunden als Band je Ort, ausgerichtet am ersten Ort: Arbeitszeit, Freizeit und Nacht in eigenen Farben. Der grüne Rahmen zeigt, wann überall gearbeitet wird, die rote Linie den Tageswechsel.}\en{24 hours as a band for each place, aligned with the first place: working hours, spare time and night in different colours. The green frame shows when everybody is at work, the red line the change of day.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Berlin, New York}{\de{Liste von Orten}\en{list of places}}
+\midrule
+\OptHead
+\TOline{date, time}{\de{heute, 12:00}\en{today, 12:00}}{\de{Datum und Uhrzeit}\en{date and time}}
+\TOline{work}{8-17}{\de{Arbeitszeit}\en{working hours}}
+\TOline{night}{22-6}{\de{Nacht}\en{night}}
+\TOline{mark}{---}{\de{senkrechte Linie bei einer Uhrzeit des ersten Orts}\en{vertical line at a time of the first place}}
+\TOline{common, offsets}{true, true}{\de{Rahmen, Zeitunterschied rechts}\en{frame, time difference at the right}}
+\TOline{width, row height, row sep}{11cm, 5.5mm, 1.2mm}{\de{Maße}\en{measures}}
+\TOline{blank}{false}{\de{Zeiten durch Lücken ersetzen; mit \cs{hhgymset}\{solutions\} erscheinen die Lösungen}\en{replace times by gaps; with \cs{hhgymset}\{solutions\} the solutions appear}}
+\hhgymPlace{\de{Name, Zahl}\en{name, number}}{below}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapTimeBands[date=2027-02-01, mark=15:00]{London, Berlin, New York}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapTimeBands[date=2027-02-01, mark=15:00]{Berlin, London, New York}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapSummerTimeBars}
+\begin{NewMacroBox}{mapSummerTimeBars}{\oarg{\de{Optionen}\en{options}}\marg{\de{Orte}\en{places}}}
+\de{Sommerzeit im Jahreslauf: ein Balken je Ort mit den Tagen der Umstellung.}\en{Daylight saving time over the year: one bar per place with the days of the changes.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Berlin, New York}{\de{Liste von Orten}\en{list of places}}
+\midrule
+\OptHead
+\TOline{year}{\de{dieses Jahr}\en{this year}}{\de{Jahr}\en{year}}
+\TOline{dates}{true}{\de{Tage der Umstellung}\en{days of the changes}}
+\TOline{width, row height, row sep}{10cm, 4.2mm, 1.6mm}{\de{Maße}\en{measures}}
+\hhgymPlace{\de{Text}\en{text}}{above}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\mapSummerTimeBars[year=2027]{Berlin, New York, Santiago, Sydney}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapFlight}
+\begin{NewMacroBox}{mapFlight}{\oarg{\de{Optionen}\en{options}}\marg{\de{Start}\en{from}}\marg{\de{Ziel}\en{to}}}
+\de{Ein Flug mit zwei Zeitachsen: oben die Ortszeit am Start, unten am Ziel. Die Steigung der Linie zeigt, warum ein Flug nach Westen „kurz“ aussieht.}\en{A flight with two time axes: local time of departure at the top, of arrival at the bottom. The slope of the line shows why a flight to the west looks “short”.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Start, Ziel}\en{from, to}}{Berlin, New York}{\de{zwei Orte}\en{two places}}
+\midrule
+\OptHead
+\TOline{date, time}{\de{heute, 12:00}\en{today, 12:00}}{\de{Abflug in Ortszeit}\en{departure in local time}}
+\TOline{duration}{\de{automatisch}\en{automatic}}{\de{Dauer \texttt{8:45}; ohne Angabe aus der Entfernung mit 850\,km/h und einer halben Stunde Zuschlag}\en{duration \texttt{8:45}; by default from the distance with 850\,km/h plus half an hour}}
+\TOline{width, height}{11cm, 1.9cm}{\de{Maße}\en{measures}}
+\TOline{blank}{false}{\de{Zeiten durch Lücken ersetzen; mit \cs{hhgymset}\{solutions\} erscheinen die Lösungen}\en{replace times by gaps; with \cs{hhgymset}\{solutions\} the solutions appear}}
+\hhgymPlace{\de{Text}\en{text}}{above}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapFlight[date=2027-07-10, time=13:20, duration=8:00]{London}{New York}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapFlight[date=2027-07-10, time=13:20, duration=8:45]{Berlin}{New York}
+\end{tkzexample}
+\fi
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapFlight[date=2027-07-10, time=22:20, duration=13:30, blank]
+  {London}{Tokyo}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapFlight[date=2027-07-10, time=22:20, duration=11:15, blank]
+  {Frankfurt}{Tokio}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapTimeTable}
+\begin{NewMacroBox}{mapTimeTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Orte}\en{places}}}
+\de{Tabelle mit Zone, Zeitunterschied, Uhrzeit und Tag.}\en{Table with zone, time difference, time and day.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Orte}\en{places}}{Berlin, New York}{\de{Liste von Orten}\en{list of places}}
+\midrule
+\OptHead
+\TOline{date, time}{\de{heute, 12:00}\en{today, 12:00}}{\de{Datum und Uhrzeit}\en{date and time}}
+\TOline{reference}{UTC}{\de{Ort, dessen Uhr die Zeit anzeigt; mit \texttt{reference=Berlin} ist \texttt{time} Berliner Zeit}\en{place whose clock shows the time; with \texttt{reference=Berlin} \texttt{time} is Berlin time}}
+\TOline{blank}{false}{\de{Zeiten durch Lücken ersetzen; mit \cs{hhgymset}\{solutions\} erscheinen die Lösungen}\en{replace times by gaps; with \cs{hhgymset}\{solutions\} the solutions appear}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapTimeTable[time=9:00, reference=London, date=2027-01-10]
+  {London, New York, Tokyo, Sydney}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapTimeTable[time=9:00, reference=Berlin, date=2027-01-10]
+  {Berlin, New York, Tokio, Sydney}
+\end{tkzexample}
+\fi
+
+\subsection{\de{Werte}\en{Values}}
+\hhgymMacroSection[subsection]{mapLocalTime}
+\begin{NewMacroBox}{mapLocalTime}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Ort}\en{place}}}
+\de{Rechnet die Ortszeit aus, innerhalb und außerhalb der Karte. \cs{mapValue}\marg{Name} ist die Uhrzeit;
+dazu gibt es \texttt{-date}, \texttt{-day} (Wochentag), \texttt{-shift} (Tageswechsel), \texttt{-offset}, \texttt{-standard}, \texttt{-difference},
+\texttt{-dst} (Sommerzeit), \texttt{-abbreviation}, \texttt{-zone} (Name der IANA), \texttt{-mean} und \texttt{-solar} (mittlere und wahre Ortszeit)
+und \texttt{-noon} (Uhrzeit des höchsten Sonnenstands).}\en{Computes the local time, inside and outside the map. \cs{mapValue}\marg{name} is the time;
+in addition there are \texttt{-date}, \texttt{-day} (weekday), \texttt{-shift} (change of day), \texttt{-offset}, \texttt{-standard}, \texttt{-difference},
+\texttt{-dst} (daylight saving time), \texttt{-abbreviation}, \texttt{-zone} (IANA name), \texttt{-mean} and \texttt{-solar} (mean and apparent solar time)
+and \texttt{-noon} (clock time of the highest Sun).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{t}{\de{Name des Wertes für \cs{mapValue}}\en{name of the value for \cs{mapValue}}}
+\TAline{\de{Ort}\en{place}}{Berlin}{\de{Stadt, \meta{Länge}\texttt{,}\meta{Breite} oder Zone wie \texttt{UTC+3}, \texttt{Asia/Tokyo}}\en{city, \meta{longitude}\texttt{,}\meta{latitude} or zone such as \texttt{UTC+3}, \texttt{Asia/Tokyo}}}
+\midrule
+\OptHead
+\TOline{date, time}{\de{heute, 12:00}\en{today, 12:00}}{\de{Datum und Uhrzeit}\en{date and time}}
+\TOline{reference}{UTC}{\de{Ort, dessen Uhr die Zeit anzeigt; mit \texttt{reference=Berlin} ist \texttt{time} Berliner Zeit}\en{place whose clock shows the time; with \texttt{reference=Berlin} \texttt{time} is Berlin time}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapLocalTime[time=12:00, reference=London, date=2027-07-01]{t}{Beijing}
+In Beijing it is \mapValue{t} (\mapValue{t-day}, \mapValue{t-difference});
+the Sun is highest there at \mapValue{t-noon}.
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapLocalTime[time=12:00, reference=Berlin, date=2027-07-01]{t}{Peking}
+In Peking ist es \mapValue{t} Uhr (\mapValue{t-day}, \mapValue{t-difference}),
+die Sonne steht dort um \mapValue{t-noon} Uhr am höchsten.
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapSummerTimeDates}
+\begin{NewMacroBox}{mapSummerTimeDates}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Ort}\en{place}}}
+\de{Tage der Umstellung: \texttt{-start}, \texttt{-end}, mit \texttt{-start-clock} und \texttt{-end-clock} auch die Uhrzeiten.}\en{Days of the changes: \texttt{-start}, \texttt{-end}, with \texttt{-start-clock} and \texttt{-end-clock} also the times.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{t}{\de{Name des Wertes für \cs{mapValue}}\en{name of the value for \cs{mapValue}}}
+\TAline{\de{Ort}\en{place}}{Berlin}{\de{Stadt, \meta{Länge}\texttt{,}\meta{Breite} oder Zone wie \texttt{UTC+3}, \texttt{Asia/Tokyo}}\en{city, \meta{longitude}\texttt{,}\meta{latitude} or zone such as \texttt{UTC+3}, \texttt{Asia/Tokyo}}}
+\midrule
+\OptHead
+\TOline{year}{\de{dieses Jahr}\en{this year}}{\de{Jahr}\en{year}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapSummerTimeDates[year=2027]{s}{London}
+Summer time from \mapValue{s-start} (\mapValue{s-start-clock})
+to \mapValue{s-end} (\mapValue{s-end-clock})
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapSummerTimeDates[year=2027]{s}{Berlin}
+Sommerzeit vom \mapValue{s-start} (\mapValue{s-start-clock})
+bis zum \mapValue{s-end} (\mapValue{s-end-clock})
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapFlightTime}
+\begin{NewMacroBox}{mapFlightTime}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Start}\en{from}}\marg{\de{Ziel}\en{to}}}
+\de{Werte eines Flugs ohne Bild: \texttt{-arrival}, \texttt{-arrival-date}, \texttt{-duration}, \texttt{-difference}, \texttt{-distance}. Optionen wie \cs{mapFlight}, das dieselben Werte unter dem Namen \texttt{flight} setzt.}\en{Values of a flight without a picture: \texttt{-arrival}, \texttt{-arrival-date}, \texttt{-duration}, \texttt{-difference}, \texttt{-distance}. Options as for \cs{mapFlight}, which sets the same values under the name \texttt{flight}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{t}{\de{Name des Wertes für \cs{mapValue}}\en{name of the value for \cs{mapValue}}}
+\midrule
+\OptHead
+\TOline{date, time, duration}{---}{\de{wie bei \cs{mapFlight}}\en{as for \cs{mapFlight}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapFlightTime[date=2027-07-10, time=13:20]{f}{London}{Tokyo}
+Arrival \mapValue{f-arrival} on \mapValue{f-arrival-date}
+after \mapValue{f-duration} and \mapValue{f-distance}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapFlightTime[date=2027-07-10, time=13:20]{f}{Berlin}{Tokio}
+Ankunft \mapValue{f-arrival} Uhr am \mapValue{f-arrival-date}
+nach \mapValue{f-duration} und \mapValue{f-distance}
+\end{tkzexample}
+\fi
+
+\subsection{\de{Stile}\en{Styles}}\label{sec:tz-styles}
+\begin{hhgymStyles}
+\hhgymStyle{line}{map clock}{draw=black!80, line width=0.7pt}{\de{Rand der Uhr}\en{rim of the clock}}
+\hhgymStyle{area}{map clock day}{fill=white}{\de{Zifferblatt am Tag}\en{face by day}}
+\hhgymStyle{line}{map clock day tick}{draw=black!85}{\de{Striche und Zeiger am Tag}\en{ticks and hands by day}}
+\hhgymStyle{area}{map clock day dot}{fill=black}{\de{Achse am Tag}\en{axle by day}}
+\hhgymStyle{area}{map clock night}{fill=map-clock-night}{\de{Zifferblatt in der Nacht}\en{face by night}}
+\hhgymStyle{line}{map clock night tick}{draw=white}{\de{Striche und Zeiger in der Nacht}\en{ticks and hands by night}}
+\hhgymStyle{area}{map clock night dot}{fill=white}{\de{Achse in der Nacht}\en{axle by night}}
+\hhgymStyle{line}{map clock tick}{line width=0.4pt}{\de{Stundenstriche}\en{hour marks}}
+\hhgymStyle{line}{map clock hour hand}{line width=1.4pt, line cap=round}{\de{Stundenzeiger}\en{hour hand}}
+\hhgymStyle{line}{map clock minute hand}{line width=0.8pt, line cap=round}{\de{Minutenzeiger}\en{minute hand}}
+\hhgymStyle{line}{map clock solution}{draw=map-solution}{\de{Zeiger als Lösung}\en{hands as solution}}
+\hhgymStyle{area}{map clock point}{fill=black}{\de{Punkt am Ort}\en{dot at the place}}
+\hhgymStyle{line}{map clock leader}{draw=black!70, line width=0.4pt}{\de{Strich zur Uhr}\en{line to the clock}}
+\hhgymStyle{text}{map clock name}{font=\textbackslash footnotesize\textbackslash sffamily\textbackslash bfseries, inner sep=0pt}{\de{Name bei \cs{mapWorldClock}}\en{name in \cs{mapWorldClock}}}
+\hhgymStyle{text}{map clock time}{font=\textbackslash footnotesize\textbackslash sffamily, inner sep=0pt}{\de{Uhrzeit darunter}\en{time below}}
+\hhgymStyle{text}{map clock date}{font=\textbackslash tiny\textbackslash sffamily, inner sep=0pt, align=center, text=black!75}{\de{Zone und Tag darunter}\en{zone and day below}}
+\hhgymStyle{text}{map clock label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1.5pt, align=center}{\de{Text bei \cs{mapClock}}\en{text of \cs{mapClock}}}
+\hhgymStyle{text}{map zone times}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt}{\de{Uhrzeiten am Rand}\en{times at the edge}}
+\hhgymStyle{line}{map date line}{draw=red!75!black, line width=0.9pt}{\de{Datumsgrenze}\en{date line}}
+\hhgymStyle{text}{map date line label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1.5pt, align=center}{\de{Tage daneben}\en{days beside it}}
+\hhgymStyle{none}{map date zones}{---}{\de{Flächen je Tag}\en{areas per day}}
+\hhgymStyle{none}{map nautical zones}{---}{\de{nautische Zonen}\en{nautical zones}}
+\hhgymStyle{line}{map nautical meridian}{draw=black!45, line width=0.2pt, densely dashed}{\de{Mittelmeridiane}\en{central meridians}}
+\hhgymStyle{text}{map nautical label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt}{\de{Beschriftung dazu}\en{their labels}}
+\hhgymStyle{none}{map zone deviation}{---}{\de{Flächen der Abweichung}\en{areas of the deviation}}
+\hhgymStyle{line}{map summer time}{draw=white, line width=0.15pt}{\de{Länder der Sommerzeitkarte}\en{countries of the daylight saving map}}
+\hhgymStyle{text}{map band name}{font=\textbackslash footnotesize\textbackslash sffamily, inner sep=0pt}{\de{Ortsnamen links}\en{place names at the left}}
+\hhgymStyle{text}{map band offset}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=0pt, text=black!70}{\de{Angaben rechts}\en{text at the right}}
+\hhgymStyle{line}{map band cell}{draw=white, line width=0.4pt}{\de{eine Stunde}\en{one hour}}
+\hhgymStyle{area}{map band work}{fill=map-dst-north}{\de{Arbeitszeit}\en{working hours}}
+\hhgymStyle{area}{map band awake}{fill=map-dst-north!35}{\de{Freizeit}\en{spare time}}
+\hhgymStyle{area}{map band night}{fill=map-clock-night!85}{\de{Nacht}\en{night}}
+\hhgymStyle{text}{map band number}{font=\textbackslash tiny\textbackslash sffamily, inner sep=0pt}{\de{Stundenzahlen}\en{hour numbers}}
+\hhgymStyle{none}{map band work number}{---}{\de{Zahl in der Arbeitszeit}\en{number in working hours}}
+\hhgymStyle{none}{map band awake number}{---}{\de{Zahl in der Freizeit}\en{number in spare time}}
+\hhgymStyle{text}{map band night number}{text=white}{\de{Zahl in der Nacht}\en{number at night}}
+\hhgymStyle{line}{map band midnight}{draw=red!75!black, line width=0.9pt}{\de{Tageswechsel}\en{change of day}}
+\hhgymStyle{line}{map band common}{draw=green!45!black, line width=1.1pt, rounded corners=1pt}{\de{gemeinsame Arbeitszeit}\en{common working hours}}
+\hhgymStyle{line}{map band mark}{draw=black, line width=0.8pt, densely dashed}{\de{Marke \texttt{mark}}\en{mark \texttt{mark}}}
+\hhgymStyle{line}{map summer grid}{draw=black!25, line width=0.3pt}{\de{Monatsgrenzen}\en{month limits}}
+\hhgymStyle{text}{map summer month}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt}{\de{Monatsnamen}\en{month names}}
+\hhgymStyle{area}{map summer winter}{fill=map-dst-south!30}{\de{Normalzeit}\en{standard time}}
+\hhgymStyle{area}{map summer bar}{fill=map-dst-north}{\de{Sommerzeit}\en{daylight saving time}}
+\hhgymStyle{text}{map summer date}{font=\textbackslash tiny\textbackslash sffamily, inner sep=2pt}{\de{Tage der Umstellung}\en{days of the changes}}
+\hhgymStyle{line}{map flight axis}{draw=black, line width=0.5pt}{\de{Zeitachsen}\en{time axes}}
+\hhgymStyle{text}{map flight hour}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt}{\de{Stunden}\en{hours}}
+\hhgymStyle{text}{map flight date}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt, text=red!65!black}{\de{Datum am Tageswechsel}\en{date at midnight}}
+\hhgymStyle{line}{map flight line}{draw=map-river!80!black, line width=1.1pt, -\{Stealth[length=5pt]\}, shorten \textgreater{}=1.6pt}{\de{Fluglinie}\en{flight line}}
+\hhgymStyle{text}{map flight label}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=1.5pt}{\de{Flugdauer}\en{duration}}
+\hhgymStyle{area}{map flight point}{fill=map-river!80!black}{\de{Abflug und Ankunft}\en{departure and arrival}}
+\hhgymStyle{text}{map flight time}{font=\textbackslash scriptsize\textbackslash sffamily\textbackslash bfseries, inner sep=2pt}{\de{Zeiten dazu}\en{their times}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{map clock day/.style={fill=yellow!30}, map clock night/.style={fill=violet!60!black},
+  map clock hour hand/.append style={red}}
+\mapWorldClock[time=20:00, date=2027-07-01, digital=false]{Berlin, New York, Sydney}}
+\end{tkzexample}
+

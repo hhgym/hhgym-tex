@@ -1,0 +1,314 @@
+% hhgym-astro, Bibliothek / library sundial
+\hhgymLibrarySection{sundial}{\de{Sonnenuhren}\en{sundials}}\label{sec:sundial}
+\de{Ein Schattenstab parallel zur Erdachse wirft zu jeder Stunde an jedem Tag des Jahres denselben Schatten.
+Die Bibliothek berechnet daraus Zifferblätter für jeden Ort und jede Wand, zeichnet sie maßstäblich zum Ausschneiden
+und Bauen und rechnet zwischen Uhrzeit und Sonnenzeit um. Alle Maße sind Zentimeter der \texttt{tikzpicture}.}\en{A shadow-casting rod parallel to the axis of the Earth casts the same shadow at a given hour on every day of the year.
+From this the library computes dials for any place and any wall, draws them to scale for cutting out and building,
+and converts between clock time and solar time. All lengths are centimetres of the \texttt{tikzpicture}.}
+
+\begin{tkzltxexample}[]
+\usepackage[sundial]{hhgym-astro}
+\usetikzastrolibrary{sundial}
+\end{tkzltxexample}
+
+\begin{tabular}{@{}>{\ttfamily}l>{\raggedright\arraybackslash}p{0.76\linewidth}@{}}
+\toprule
+\textrm{\de{Art}\en{kind}} & \de{Zifferblatt}\en{dial}\\
+\midrule
+horizontal & \de{waagerecht, etwa auf einem Pfeiler im Garten}\en{horizontal, such as on a pillar in the garden}\\
+vertical & \de{an einer Wand; \texttt{facing} nennt ihre Himmelsrichtung}\en{on a wall; \texttt{facing} gives its direction}\\
+equatorial & \de{parallel zum Äquator, alle Stunden $15^\circ$ auseinander}\en{parallel to the equator, all hours $15^\circ$ apart}\\
+polar & \de{parallel zur Erdachse, Stundenlinien parallel}\en{parallel to the axis of the Earth, hour lines parallel}\\
+plane & \de{beliebig geneigte Ebene mit \texttt{facing} und \texttt{tilt}}\en{any inclined plane with \texttt{facing} and \texttt{tilt}}\\
+analemmatic & \de{Stundenpunkte auf einer Ellipse; ein Mensch auf der Datumsskala ist der Zeiger}\en{hour points on an ellipse; a person standing on the date scale is the gnomon}\\
+\bottomrule
+\end{tabular}
+
+\subsection{\de{Zifferblätter}\en{Dials}}
+\hhgymMacroSection[subsection]{astrosundial}
+\begin{NewMacroBox}{astrosundial}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Zeichnet das Zifferblatt. Der Fußpunkt des Schattenstabs liegt im Ursprung (bei polaren Uhren die Mitte).}\en{Draws the dial. The foot of the rod is at the origin (for polar dials the centre).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Art}\en{kind}}{horizontal}{\texttt{horizontal}, \texttt{vertical}, \texttt{equatorial}, \texttt{polar}, \texttt{plane}, \texttt{analemmatic}}
+\midrule
+\OptHead
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\TOline{radius}{3.5}{\de{Größe in cm}\en{size in cm}}
+\TOline{facing}{S}{\de{Richtung der Wand: \texttt{SW} oder Azimut in Grad}\en{direction of the wall: \texttt{SW} or azimuth in degrees}}
+\TOline{tilt}{---}{\de{Neigung bei \texttt{plane}: 0 waagerecht, 90 senkrecht}\en{inclination for \texttt{plane}: 0 horizontal, 90 vertical}}
+\TOline{shape}{circle}{\texttt{circle}, \texttt{square}, \texttt{rectangle}}
+\TOline{plate width, plate height}{\de{automatisch}\en{automatic}}{\de{Maße der Platte}\en{size of the plate}}
+\TOline{time}{solar}{\de{\texttt{solar}: wahre Ortszeit; \texttt{zone}: um den Längengrad auf die Zone berichtigt}\en{\texttt{solar}: apparent solar time; \texttt{zone}: corrected for the longitude to the zone}}
+\TOline{zone}{Europe/Berlin}{\de{Zeitzone als Name der IANA oder Zahl}\en{time zone as IANA name or number}}
+\TOline{summer}{false}{\de{Zahlen in Sommerzeit}\en{numbers in daylight saving time}}
+\TOline{hours, step}{4-20, 0.5}{\de{Stunden, Teilung}\en{hours, subdivision}}
+\TOline{numbers}{arabic}{\texttt{roman}, \texttt{none}}
+\TOline{dates}{seasons}{\de{Datumslinien: \texttt{zodiac}, \texttt{none} oder Liste \texttt{\{06-21;04-15\}}}\en{date lines: \texttt{zodiac}, \texttt{none} or list \texttt{\{06-21;04-15\}}}}
+\TOline{date labels}{true}{\de{Datumslinien beschriften}\en{label the date lines}}
+\TOline{analemma}{false}{\de{Achterschleife der mittleren Zeit: \texttt{true}, \texttt{all}, \texttt{\{12;15\}}}\en{figure of eight of the mean time: \texttt{true}, \texttt{all}, \texttt{\{12;15\}}}}
+\TOline{nodus}{\de{automatisch}\en{automatic}}{\de{Höhe des Schattenpunkts über dem Blatt in cm}\en{height of the shadow point above the dial in cm}}
+\TOline{nodus mark, gnomon}{true, true}{\de{Schattenpunkt markieren, Linie unter dem Stab zeichnen}\en{mark the shadow point, draw the line below the rod}}
+\TOline{centre}{---}{\de{Fußpunkt auf dem Blatt \texttt{x;y} in cm}\en{foot of the rod on the dial \texttt{x;y} in cm}}
+\TOline{fold}{false}{\de{Schattendreieck umgeklappt zeigen}\en{show the gnomon triangle folded down}}
+\TOline{shadow}{---}{\de{Schatten zu Datum und Uhrzeit}\en{shadow at date and clock time}}
+\TOline{motto}{---}{\de{Spruch auf dem Blatt}\en{motto on the dial}}
+\TOline{year}{2027}{\de{Jahr für Datumslinien und Zeitgleichung}\en{year for date lines and equation of time}}
+\hhgymPlace{\de{Stunde, Datum}\en{hour, date}}{above}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosundial[shadow=2027-07-01 15:00, fold]{horizontal}
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosundial[facing=225, shape=square, radius=3, time=zone,
+    analemma=all]{vertical}
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosundial[shape=rectangle, radius=3, numbers=roman,
+    dates=zodiac]{vertical}
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosundial[radius=2.5]{equatorial}
+\end{tikzpicture}\quad
+\begin{tikzpicture}
+  \astrosundial[radius=2.2, shape=rectangle]{polar}
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosundial[shadow=2027-07-01 15:00, summer, time=zone,
+    radius=3]{analemmatic}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astrosundialview}
+\begin{NewMacroBox}{astrosundialview}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Räumliche Ansicht der aufgestellten Uhr mit Schattenstab, Sonnenstrahl und Erdachse.}\en{Spatial view of the mounted dial with rod, ray of the Sun and axis of the Earth.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Art}\en{kind}}{horizontal}{\texttt{horizontal}, \texttt{vertical}, \texttt{equatorial}, \texttt{polar}, \texttt{plane}, \texttt{analemmatic}}
+\midrule
+\OptHead
+\TOline{view}{\de{automatisch}\en{automatic}}{\de{Blickrichtung \texttt{\{Azimut\}\{Höhe\}}}\en{direction of view \texttt{\{azimuth\}\{elevation\}}}}
+\TOline{shadow}{---}{\de{Zeitpunkt für Sonne und Schatten}\en{moment for Sun and shadow}}
+\TOline{sun, ground}{true, true}{\de{Sonne mit Strahl, Boden}\en{Sun with ray, ground}}
+\TOline{axis}{\de{automatisch}\en{automatic}}{\de{Erdachse, bei \texttt{vertical} nur auf Wunsch}\en{axis of the Earth, for \texttt{vertical} only on request}}
+\TOline{radius, shape, facing, …}{2.5, …}{\de{wie bei \cs{astrosundial}}\en{as for \cs{astrosundial}}}
+\hhgymPlace{\de{Text}\en{text}}{above}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosundialview[shadow=2027-07-01 15:00]{horizontal}
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrosundialview[shadow=2027-04-01 14:00, shape=square,
+    radius=1.8]{vertical}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \astrosundialview[radius=1.8]{equatorial}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astrognomon}
+\begin{NewMacroBox}{astrognomon}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Schattendreieck zum Ausschneiden, mit Winkel, Maßen und Klebefalz, passend zum Zifferblatt mit demselben \texttt{radius}.}\en{Gnomon triangle for cutting out, with angle, measures and glue tab, matching the dial with the same \texttt{radius}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Art}\en{kind}}{horizontal}{\texttt{horizontal}, \texttt{vertical}, \texttt{equatorial}, \texttt{polar}, \texttt{plane}, \texttt{analemmatic}}
+\midrule
+\OptHead
+\TOline{radius}{3.5}{\de{wie beim Zifferblatt}\en{as for the dial}}
+\TOline{tab}{true}{\de{Klebefalz}\en{glue tab}}
+\TOline{lat, facing, …}{---}{\de{wie bei \cs{astrosundial}}\en{as for \cs{astrosundial}}}
+\hhgymPlace{\de{Text}\en{text}}{below}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astrognomon{horizontal}
+\end{tikzpicture}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroshadowstick}
+\begin{NewMacroBox}{astroshadowstick}{\oarg{\de{Optionen}\en{options}}}
+\de{Bahn der Schattenspitze eines senkrechten Stabes. Mit \texttt{circle} erscheint der Indische Kreis, mit dem man aus zwei gleich langen Schatten Norden findet.}\en{Path of the shadow tip of a vertical stick. With \texttt{circle} the Indian circle appears, which finds north from two shadows of equal length.}
+\begin{hhgymTable}
+\OptHead
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\TOline{height, radius}{1, 4}{\de{Stablänge, Größe des Bildes in cm}\en{length of the stick, size of the picture in cm}}
+\TOline{dates}{seasons}{\de{Tage wie bei \cs{astrosundial}}\en{days as for \cs{astrosundial}}}
+\TOline{hour points, hour labels, date labels}{true, true, true}{\de{Stundenpunkte und Beschriftung}\en{hour points and labels}}
+\TOline{circle}{false}{\de{Indischer Kreis; eine Zahl setzt den Radius}\en{Indian circle; a number sets the radius}}
+\hhgymPlace{\de{Stunde, Datum}\en{hour, date}}{above}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astroshadowstick
+\end{tikzpicture}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \astroshadowstick[dates=05-10, circle, hour points=false]
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Tabellen und Werte}\en{Tables and values}}
+\hhgymMacroSection[subsection]{astrosundialtable}
+\begin{NewMacroBox}{astrosundialtable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Winkel der Stundenlinien oder Orte der Stundenpunkte zum Anzeichnen.}\en{Angles of the hour lines or places of the hour points for marking out.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Art}\en{kind}}{horizontal}{\texttt{horizontal}, \texttt{vertical}, \texttt{equatorial}, \texttt{polar}, \texttt{plane}, \texttt{analemmatic}}
+\midrule
+\OptHead
+\TOline{step, hours}{1, 4-20}{\de{Teilung, Stunden}\en{subdivision, hours}}
+\TOline{time, facing, radius, …}{---}{\de{wie bei \cs{astrosundial}}\en{as for \cs{astrosundial}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astrosundialtable[hours=8-16]{horizontal}\qquad
+\astrosundialtable[facing=SW, hours=11-19]{vertical}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astrosolartimesteps}
+\begin{NewMacroBox}{astrosolartimesteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum Zeit}\en{date time}}}
+\de{Umrechnung der Uhrzeit in wahre Ortszeit Schritt für Schritt.}\en{Conversion of clock time to apparent solar time step by step.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Datum Zeit}\en{date time}}{2027-07-01 15:00}{\de{Zeitpunkt}\en{moment}}
+\midrule
+\OptHead
+\TOline{zone}{Europe/Berlin}{\de{Zeitzone als Name der IANA oder Zahl}\en{time zone as IANA name or number}}
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astrosolartimesteps{2027-07-01 15:00}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{astroSolarTime}
+\begin{NewMacroBox}{astroSolarTime}{\oarg{\de{Optionen}\en{options}}\marg{\de{Datum Zeit}\en{date time}}}
+\de{Wert zur Uhrzeit: \texttt{true} (wahre Ortszeit), \texttt{mean} (mittlere Ortszeit), \texttt{ut}, \texttt{eot} (Zeitgleichung), \texttt{correction}, \texttt{hourangle}.
+Mit \texttt{clock} ist die Eingabe wahre Ortszeit und das Ergebnis die Uhrzeit.}\en{Value for a clock time: \texttt{true} (apparent solar time), \texttt{mean} (mean solar time), \texttt{ut}, \texttt{eot} (equation of time), \texttt{correction}, \texttt{hourangle}.
+With \texttt{clock} the input is apparent solar time and the result is the clock time.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Datum Zeit}\en{date time}}{2027-07-01 15:00}{\de{Zeitpunkt}\en{moment}}
+\midrule
+\OptHead
+\TOline{\de{\meta{Wert}}\en{\meta{value}}}{true}{\de{siehe oben}\en{see above}}
+\TOline{zone}{Europe/Berlin}{\de{Zeitzone als Name der IANA oder Zahl}\en{time zone as IANA name or number}}
+\TOline{site; lat, lon}{berlin}{\de{Ort oder geografische Koordinaten in Grad}\en{place or geographic coordinates in degrees}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+At 15:00 the sundial shows \astroSolarTime{2027-07-01 15:00}.
+True noon is at \astroSolarTime[clock]{2027-07-01 12:00}.
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+Um 15 Uhr zeigt die Sonnenuhr \astroSolarTime{2027-07-01 15:00}.
+Wahrer Mittag ist um \astroSolarTime[clock]{2027-07-01 12:00}.
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{astroSundial}
+\begin{NewMacroBox}{astroSundial}{\oarg{\de{Optionen}\en{options}}\marg{\de{Art}\en{kind}}}
+\de{Maß der Uhr: \texttt{style} (Winkel des Schattenstabs zum Blatt), \texttt{substyle} (Drehung der Linie unter dem Stab), \texttt{nodus} (Höhe des Schattenpunkts), \texttt{correction} (Berichtigung für den Längengrad).}\en{Measure of the dial: \texttt{style} (angle between rod and dial), \texttt{substyle} (rotation of the line below the rod), \texttt{nodus} (height of the shadow point), \texttt{correction} (correction for the longitude).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Art}\en{kind}}{horizontal}{\texttt{horizontal}, \texttt{vertical}, \texttt{equatorial}, \texttt{polar}, \texttt{plane}, \texttt{analemmatic}}
+\midrule
+\OptHead
+\TOline{\de{\meta{Wert}}\en{\meta{value}}}{style}{\de{siehe oben}\en{see above}}
+\TOline{facing, …}{---}{\de{wie bei \cs{astrosundial}}\en{as for \cs{astrosundial}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\astroSundial{horizontal},
+\astroSundial[style, facing=SW]{vertical},
+\astroSundial[substyle, facing=SW]{vertical}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}\label{sec:sundial-styles}
+\begin{hhgymStyles}
+\hhgymStyle{area}{astro dial plate}{fill=astro-dial, draw=black, line width=0.8pt}{\de{Platte}\en{plate}}
+\hhgymStyle{line}{astro dial hour}{draw=black, line width=0.6pt}{\de{Stundenlinien}\en{hour lines}}
+\hhgymStyle{line}{astro dial minor}{draw=black!70, line width=0.3pt}{\de{Zwischenlinien}\en{intermediate lines}}
+\hhgymStyle{text}{astro dial number}{font=\textbackslash footnotesize, inner sep=0pt}{\de{Stundenzahlen}\en{hour numbers}}
+\hhgymStyle{text}{astro dial small number}{font=\textbackslash tiny, inner sep=0pt}{\de{kleine Zahlen}\en{small numbers}}
+\hhgymStyle{line}{astro dial date}{draw=astro-blue, line width=0.5pt}{\de{Datumslinien}\en{date lines}}
+\hhgymStyle{line}{astro dial equinox}{draw=astro-green, line width=0.8pt}{\de{Tagundnachtgleiche}\en{equinox}}
+\hhgymStyle{text}{astro dial date label}{font=\textbackslash tiny, inner sep=1.2pt, text=black!75}{\de{Daten}\en{dates}}
+\hhgymStyle{line}{astro dial analemma rising}{draw=astro-vermillion, line width=0.7pt}{\de{Schleife, Januar bis Juni}\en{loop, January to June}}
+\hhgymStyle{line}{astro dial analemma falling}{draw=astro-vermillion, line width=0.7pt, densely dashed}{\de{Schleife, Juli bis Dezember}\en{loop, July to December}}
+\hhgymStyle{line}{astro dial substyle}{draw=brown!60!black, line width=1.6pt}{\de{Linie unter dem Stab}\en{line below the rod}}
+\hhgymStyle{area}{astro dial fold}{draw=brown!60!black, line width=0.5pt, densely dashed, fill=brown, fill opacity=0.15}{\de{umgeklapptes Schattendreieck}\en{folded gnomon}}
+\hhgymStyle{area}{astro dial centre}{fill=black}{\de{Fußpunkt}\en{foot of the rod}}
+\hhgymStyle{line}{astro dial shadow}{draw=black!55, line width=2pt, line cap=round}{\de{Schattenlinie}\en{shadow line}}
+\hhgymStyle{area}{astro dial shadow area}{fill=black, fill opacity=0.25}{\de{Schattenfläche}\en{shadow area}}
+\hhgymStyle{area}{astro dial nodus}{fill=astro-vermillion}{\de{Schattenpunkt}\en{shadow point}}
+\hhgymStyle{text}{astro dial motto}{font=\textbackslash footnotesize\textbackslash itshape}{\de{Spruch}\en{motto}}
+\hhgymStyle{line}{astro dial ellipse}{draw=black!60, line width=0.5pt}{\de{Ellipse der analemmatischen Uhr}\en{ellipse of the analemmatic dial}}
+\hhgymStyle{line}{astro dial axis}{draw=black!35, line width=0.3pt}{\de{Achsen dazu}\en{its axes}}
+\hhgymStyle{area}{astro dial hour point}{fill=black}{\de{Stundenpunkte}\en{hour points}}
+\hhgymStyle{line}{astro dial scale}{draw=astro-blue, line width=0.5pt}{\de{Datumsskala}\en{date scale}}
+\hhgymStyle{text}{astro dial month}{font=\textbackslash tiny, inner sep=1pt, text=astro-blue!80!black}{\de{Monate der Skala}\en{months of the scale}}
+\hhgymStyle{text}{astro dial compass}{font=\textbackslash scriptsize\textbackslash sffamily\textbackslash bfseries, inner sep=1pt}{\de{Himmelsrichtungen}\en{directions}}
+\hhgymStyle{area}{astro dial ground}{fill=green!30!black!12}{\de{Boden}\en{ground}}
+\hhgymStyle{area}{astro dial gnomon}{fill=brown!55, fill opacity=0.75, draw=brown!50!black, line width=0.4pt}{\de{Schattendreieck in der Ansicht}\en{gnomon in the view}}
+\hhgymStyle{line}{astro dial rod}{draw=brown!45!black, line width=1.4pt, line cap=round}{\de{Schattenstab}\en{rod}}
+\hhgymStyle{line}{astro dial pole axis}{draw=black!65, line width=0.5pt, densely dashed, -\textgreater{}}{\de{Erdachse}\en{axis of the Earth}}
+\hhgymStyle{line}{astro dial ray}{draw=astro-dial-sun!80!red, line width=0.7pt}{\de{Sonnenstrahl}\en{ray of the Sun}}
+\hhgymStyle{area}{astro dial sun}{fill=astro-dial-sun, draw=astro-dial-sun!70!red, line width=0.5pt}{\de{Sonne}\en{Sun}}
+\hhgymStyle{area}{astro gnomon}{fill=astro-dial, draw=black, line width=0.8pt}{\de{Schattendreieck}\en{gnomon triangle}}
+\hhgymStyle{line}{astro gnomon tab}{draw=black!60, line width=0.4pt, densely dashed}{\de{Klebefalz}\en{glue tab}}
+\hhgymStyle{line}{astro gnomon angle}{draw=astro-vermillion, line width=0.6pt}{\de{Winkelbogen}\en{angle arc}}
+\hhgymStyle{line}{astro gnomon dimension}{draw=black!70, line width=0.4pt, \textbar{}\textless{}-\textgreater{}\textbar{}}{\de{Maßpfeile}\en{dimension arrows}}
+\hhgymStyle{text}{astro gnomon label}{font=\textbackslash scriptsize, inner sep=2pt}{\de{Text}\en{text}}
+\hhgymStyle{line}{astro stick frame}{draw=black!50, line width=0.4pt}{\de{Rahmen}\en{frame}}
+\hhgymStyle{line}{astro stick axis}{draw=black!30, line width=0.3pt}{\de{Achsen}\en{axes}}
+\hhgymStyle{line}{astro stick path}{draw=astro-blue, line width=0.7pt}{\de{Bahn der Schattenspitze}\en{path of the shadow tip}}
+\hhgymStyle{area}{astro stick hour}{fill=astro-blue!70!black}{\de{Stundenpunkte}\en{hour points}}
+\hhgymStyle{text}{astro stick hour label}{font=\textbackslash tiny, inner sep=2pt}{\de{Stunden}\en{hours}}
+\hhgymStyle{text}{astro stick label}{font=\textbackslash tiny, inner sep=0.8pt, fill=white, fill opacity=0.85, text opacity=1, anchor=south west}{\de{Daten}\en{dates}}
+\hhgymStyle{area}{astro stick foot}{fill=brown!45!black}{\de{Fuß des Stabes}\en{foot of the stick}}
+\hhgymStyle{line}{astro stick circle}{draw=astro-vermillion, line width=0.6pt, densely dashed}{\de{Indischer Kreis}\en{Indian circle}}
+\hhgymStyle{line}{astro stick construction}{draw=astro-vermillion, line width=0.5pt}{\de{Konstruktion der Nordrichtung}\en{construction of north}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{astro dial plate/.style={fill=gray!20, draw=black, double},
+  astro dial hour/.append style={red!60!black}, astro dial date/.style={draw=blue, dotted}}
+\begin{tikzpicture}
+  \astrosundial[radius=2.5]{horizontal}
+\end{tikzpicture}}
+\end{tkzexample}
+

@@ -16,8 +16,10 @@ Entfernungen, Kurswinkel und Flächen misst das Paket auf der Kugel.
 
 Themenkarten färben Länder nach Zahlen ein, physische Karten zeigen Höhen und
 Tiefen, weitere Schichten Klima, Zeitzonen, Strömungen, Winde und historische
-Grenzen. Für den Unterricht gibt es stumme Karten und Ortsquiz mit Lösungen.
-Alle Kartendaten liegen dem Paket bei; ihre Quellen nennt.
+Grenzen. Drei Bibliotheken ergänzen Uhrzeiten rund um die Welt, Höhenprofile und
+Sichtlinien im Gelände sowie Kartenkunde mit UTM-Gitter und Missweisung. Für den
+Unterricht gibt es stumme Karten und Ortsquiz mit Lösungen. Alle Kartendaten
+liegen dem Paket bei.
 
 ## Dokumentation
 
@@ -28,11 +30,21 @@ Alle Kartendaten liegen dem Paket bei; ihre Quellen nennt.
 
 ```latex
 \usepackage{hhgym-geo}
+\usepackage[timezones,terrain]{hhgym-geo}   % oder gleich mit Bibliotheken
+\usetikzgeolibrary{cartography}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
 werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 `-shell-escape`.
+
+## Bibliotheken
+
+| Bibliothek | Inhalt |
+|---|---|
+| `timezones` | Uhrzeiten weltweit, Weltuhr, Zeitbänder, Sommerzeit, Datumsgrenze, Flugzeiten |
+| `terrain` | Höhen, Höhenprofile (auch aus GPX), Sichtlinien, Höhenlinien, Geländebilder mit Schummerung |
+| `cartography` | Koordinaten, UTM, Missweisung, Windrose, Antipoden, wahre Größe, Horizont |
 
 ## Benötigt
 
@@ -41,6 +53,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
 | TikZ | zeichnet alles |
 | amsmath, array | Formeln und Tabellen |
+| graphicx | nur für die Bibliothek `terrain` |
 | animate | nur für Animationen |
 | [hhgym-sphere](../hhgym-sphere/), [hhgym-astro](../hhgym-astro/) | wahlweise |
 
@@ -55,6 +68,15 @@ CC BY 4.0; verändert: einzelne Jahre ausgewählt, vereinfacht),
 (gemeinfrei, CC0). Die GPL-lizenzierten Karten von historical-basemaps liegen
 nicht bei, lassen sich aber als GeoJSON-Datei einlesen
 (`\mapHistorical[file=...]`).
+
+Zeitzonen: Regeln der IANA-Datenbank 2026f (gemeinfrei). Höhenraster
+`hhgym-geo-dem-world/-europe/-centraleurope.dat`: gemittelt aus den Terrain Tiles
+von Mapzen/Tilezen (ETOPO1, GMTED2010, SRTM; gemeinfrei). Höhenraster
+`hhgym-geo-dem-harz/-zugspitze/-matterhorn/-elbe/-berlin.dat`: Ausschnitte aus
+Copernicus GLO-90, produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and
+© Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the
+European Union and ESA; all rights reserved. Erdmagnetfeld: World Magnetic Model
+2025 (NOAA und British Geological Survey, gemeinfrei).
 
 ## Herkunft und Lizenz
 

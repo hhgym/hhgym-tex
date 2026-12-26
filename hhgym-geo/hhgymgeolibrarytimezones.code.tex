@@ -1,0 +1,116 @@
+%% hhgymgeolibrarytimezones.code.tex -- Bibliothek timezones von hhgym-geo
+%% Ortszeiten, Weltuhr, Zeitbaender, Sommerzeit, Datumsgrenze, nautische Zonen,
+%% Abweichung der Uhr von der Sonne. Rechnung: hhgym-geo-timezones.lua,
+%% Regeln der Zonen: hhgym-base-timezone.lua (IANA 2026f).
+%% Laden: \usepackage[timezones]{hhgym-geo} oder \usetikzgeolibrary{timezones}
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\definecolor{map-date-1}{RGB}{246,214,170}
+\definecolor{map-date-2}{RGB}{178,208,232}
+\definecolor{map-date-3}{RGB}{200,226,178}
+\definecolor{map-dst-north}{RGB}{243,190,110}
+\definecolor{map-dst-south}{RGB}{132,180,220}
+\definecolor{map-dst-none}{RGB}{226,226,220}
+\definecolor{map-clock-night}{RGB}{36,48,82}
+\tikzset{
+  map clock/.style={draw=black!80, line width=0.7pt},
+  map clock day/.style={fill=white},
+  map clock day tick/.style={draw=black!85},
+  map clock day dot/.style={fill=black},
+  map clock night/.style={fill=map-clock-night},
+  map clock night tick/.style={draw=white},
+  map clock night dot/.style={fill=white},
+  map clock tick/.style={line width=0.4pt},
+  map clock hour hand/.style={line width=1.4pt, line cap=round},
+  map clock minute hand/.style={line width=0.8pt, line cap=round},
+  map clock solution/.style={draw=map-solution},
+  map clock point/.style={fill=black},
+  map clock leader/.style={draw=black!70, line width=0.4pt},
+  map clock name/.style={font=\footnotesize\sffamily\bfseries, inner sep=0pt},
+  map clock time/.style={font=\footnotesize\sffamily, inner sep=0pt},
+  map clock date/.style={font=\tiny\sffamily, inner sep=0pt, align=center, text=black!75},
+  map clock label/.style={font=\tiny\sffamily, inner sep=1.5pt, align=center},
+  map zone times/.style={font=\tiny\sffamily, inner sep=1pt},
+  map date line/.style={draw=red!75!black, line width=0.9pt},
+  map date line label/.style={font=\tiny\sffamily, inner sep=1.5pt, align=center},
+  map date zones/.style={},
+  map nautical zones/.style={},
+  map nautical meridian/.style={draw=black!45, line width=0.2pt, densely dashed},
+  map nautical label/.style={font=\tiny\sffamily, inner sep=1pt},
+  map zone deviation/.style={},
+  map summer time/.style={draw=white, line width=0.15pt},
+  map band name/.style={font=\footnotesize\sffamily, inner sep=0pt},
+  map band offset/.style={font=\scriptsize\sffamily, inner sep=0pt, text=black!70},
+  map band cell/.style={draw=white, line width=0.4pt},
+  map band work/.style={fill=map-dst-north},
+  map band awake/.style={fill=map-dst-north!35},
+  map band night/.style={fill=map-clock-night!85},
+  map band number/.style={font=\tiny\sffamily, inner sep=0pt},
+  map band work number/.style={}, map band awake number/.style={},
+  map band night number/.style={text=white},
+  map band midnight/.style={draw=red!75!black, line width=0.9pt},
+  map band common/.style={draw=green!45!black, line width=1.1pt, rounded corners=1pt},
+  map band mark/.style={draw=black, line width=0.8pt, densely dashed},
+  map summer grid/.style={draw=black!25, line width=0.3pt},
+  map summer month/.style={font=\tiny\sffamily, inner sep=1pt},
+  map summer winter/.style={fill=map-dst-south!30},
+  map summer bar/.style={fill=map-dst-north},
+  map summer date/.style={font=\tiny\sffamily, inner sep=2pt},
+  map flight axis/.style={draw=black, line width=0.5pt},
+  map flight hour/.style={font=\tiny\sffamily, inner sep=1pt},
+  map flight date/.style={font=\tiny\sffamily, inner sep=1pt, text=red!65!black},
+  map flight line/.style={draw=map-river!80!black, line width=1.1pt, -{Stealth[length=5pt]}, shorten >=1.6pt},
+  map flight label/.style={font=\scriptsize\sffamily, inner sep=1.5pt},
+  map flight point/.style={fill=map-river!80!black},
+  map flight time/.style={font=\scriptsize\sffamily\bfseries, inner sep=2pt},
+}
+% Optionen (at bleibt die Lage von Legende und Massstab; reference: Bezugsort der Uhrzeit)
+\map@skey{reference}{ref}\map@skey{digital}{digital}\map@skey{names}{names}
+\map@skey{offsets}{offsets}\map@skey{column sep}{colsep}\map@skey{row sep}{rowsep}
+\map@skey{row height}{rowheight}\map@skey{width}{width}\map@skey{height}{height}
+\map@skey{work}{work}\map@skey{night}{nighttime}\map@skey{common}{common}\map@skey{mark}{mark}
+\map@skey{dates}{dates}\map@skey{point}{point}\map@skey{duration}{duration}
+\map@bkey{blank}{blank}\map@bkey{short}{short}
+% Befehle in der Karte
+\newcommand\map@clock[2][]{\map@opts{#1}\map@lstyle{map clock label}%
+  \map@add{'clocks',list=\map@s{#2},\map@ls\map@o@f}}
+\newcommand\map@zonetimes[1][]{\map@opts{#1}%
+  \map@regstyle{map zone times}\map@o@style\edef\map@ls{lstyle=\map@sn}%
+  \map@add{'zonetimes',\map@ls\map@o@f}}
+\newcommand\map@dateline[1][]{\map@opts{#1}\map@style{map date line}\map@lstyle{map date line label}%
+  \map@add{'dateline',\map@fs,\map@ls\map@labelsfield\map@o@f}}
+\newcommand\map@datezones[1][]{\map@gen{datezones}{map date zones}{#1}}
+\newcommand\map@nauticalzones[1][]{\map@opts{#1}\map@style{map nautical zones}%
+  \map@lstyle{map nautical label}\map@regstyle{map nautical meridian}\map@o@outline\let\map@a\map@sn
+  \map@add{'nauticalzones',\map@fs,\map@ls,outline=\map@a\map@labelsfield\map@o@f}}
+\newcommand\map@zonedeviation[1][]{\map@gen{zonedeviation}{map zone deviation}{#1}}
+\newcommand\map@summertime[1][]{\map@gen{summertimemap}{map summer time}{#1}}
+\newcommand\map@localtime[3][]{\map@opts{#1}\map@add{'localtime',name=\map@s{#2},at=\map@s{#3}\map@o@f}}
+\g@addto@macro\map@bindlibs{%
+  \let\mapClock\map@clock
+  \let\mapZoneTimes\map@zonetimes
+  \let\mapDateLine\map@dateline
+  \let\mapDateZones\map@datezones
+  \let\mapNauticalZones\map@nauticalzones
+  \let\mapZoneDeviation\map@zonedeviation
+  \let\mapSummerTime\map@summertime
+  \let\mapLocalTime\map@localtime
+}
+% Werte und Bilder ausserhalb der Karte
+\newcommand\mapLocalTime[3][]{\begingroup\map@opts{#1}%
+  \map@values{'localtime',name=\map@s{#2},at=\map@s{#3}}\endgroup}
+\newcommand\mapSummerTimeDates[3][]{\begingroup\map@opts{#1}%
+  \map@values{'summertime',name=\map@s{#2},at=\map@s{#3}}\endgroup}
+\newcommand\mapWorldClock[2][]{\begingroup\map@opts{#1}\map@picture{'worldclock',list=\map@s{#2}}\endgroup}
+\newcommand\mapTimeBands[2][]{\begingroup\map@opts{#1}\map@picture{'timebands',list=\map@s{#2}}\endgroup}
+\newcommand\mapSummerTimeBars[2][]{\begingroup\map@opts{#1}\map@picture{'summerbars',list=\map@s{#2}}\endgroup}
+\newcommand\mapFlight[3][]{\begingroup\map@opts{#1}\map@picture{'flight',a=\map@s{#2},b=\map@s{#3}}\endgroup}
+\newcommand\mapFlightTime[4][]{\begingroup\map@opts{#1}%
+  \map@values{'flight',nodraw=true,name=\map@s{#2},a=\map@s{#3},b=\map@s{#4}}\endgroup}
+\newcommand\mapTimeTable[2][]{\begingroup\map@opts{#1}%
+  \map@values{'timetable',name='tt',list=\map@s{#2}}%
+  \hhgym@setlang\def\map@tmp{de}%
+  \begin{tabular}{@{}lllrl@{}}\hline
+  \ifx\hhgym@lg\map@tmp\textbf{Ort}&\textbf{Zone}&\textbf{Unterschied}&\textbf{Uhrzeit}&\textbf{Tag}\else
+    \textbf{Place}&\textbf{Zone}&\textbf{Difference}&\textbf{Time}&\textbf{Day}\fi\\\hline
+  \mapValue{tt}\\\hline\end{tabular}\endgroup}
+\endinput

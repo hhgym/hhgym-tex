@@ -1,0 +1,366 @@
+% hhgym-geo, Bibliothek / library cartography
+\hhgymLibrarySection{cartography}{\de{Kartenkunde}\en{map reading}}\label{sec:cartography}
+\de{Koordinaten, Maßstab und Nordrichtungen: Windrose, Missweisung, UTM-Gitter, Antipoden, wahre Größe von Ländern und
+Sichtweite. Das Erdmagnetfeld kommt aus dem World Magnetic Model WMM2025 (gültig 2025 bis 2030), die UTM-Koordinaten rechnen auf dem Ellipsoid WGS\,84.}\en{Coordinates, scale and north directions: compass rose, magnetic declination, UTM grid, antipodes, true size of countries and
+visibility range. The magnetic field is from the World Magnetic Model WMM2025 (valid 2025 to 2030), the UTM coordinates use the ellipsoid WGS\,84.}
+
+\begin{tkzltxexample}[]
+\usepackage[cartography]{hhgym-geo}
+\usetikzgeolibrary{cartography}
+\end{tkzltxexample}
+
+\subsection{\de{In der Karte}\en{In the map}}
+\hhgymMacroSection[subsection]{mapCompass}
+\begin{NewMacroBox}{mapCompass}{\oarg{\de{Optionen}\en{options}}}
+\de{Windrose oder Nordpfeil. Norden zeigt in die Richtung, die in der Kartenmitte bzw.\ am Ort \texttt{place} gilt.}\en{Compass rose or north arrow. North points in the direction valid at the centre of the map or at \texttt{place}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{rose}{\de{\texttt{rose}, \texttt{arrow}, \texttt{degrees} (mit Gradring)}\en{\texttt{rose}, \texttt{arrow}, \texttt{degrees} (with a ring of degrees)}}
+\TOline{corner}{top right}{\de{Ecke: \texttt{top left}, \texttt{bottom right}, \dots}\en{corner: \texttt{top left}, \texttt{bottom right}, \dots}}
+\TOline{at}{---}{\de{Ti\emph{k}Z-Punkt statt der Ecke}\en{Ti\emph{k}Z point instead of the corner}}
+\TOline{place}{---}{\de{an einem Ort der Karte}\en{at a place of the map}}
+\TOline{radius}{7.5mm}{\de{Größe}\en{size}}
+\TOline{magnetic}{false}{\de{Kompassnadel mit Missweisung}\en{compass needle with declination}}
+\TOline{date}{\de{heute}\en{today}}{\de{Zeitpunkt für das Magnetfeld}\en{time for the magnetic field}}
+\hhgymPlace{N}{above}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={13.1}{52.35}{13.75}{52.68}, projection=mercator, width=11cm]
+  \mapLand \mapUTMGrid[labels]
+  \mapCompass[kind=degrees, magnetic, radius=1cm]
+  \mapCompass[kind=arrow, corner=bottom left]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapDeclination}
+\begin{NewMacroBox}{mapDeclination}{\oarg{\de{Optionen}\en{options}}}
+\de{Linien gleicher Missweisung (Isogonen): östlich rot, westlich blau, die Linie ohne Missweisung grün. \texttt{kind=inclination} zeigt die Neigung der Nadel, \texttt{kind=intensity} die Stärke des Feldes in \textmu T. Mit \texttt{poles} stehen die Orte der Magnetpole in \texttt{magnetic-north} und \texttt{magnetic-south}.}\en{Lines of equal declination (isogonic lines): east red, west blue, the line without declination green. \texttt{kind=inclination} shows the dip of the needle, \texttt{kind=intensity} the strength of the field in \textmu T. With \texttt{poles} the places of the magnetic poles are in \texttt{magnetic-north} and \texttt{magnetic-south}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{declination}{\de{dargestellte Größe}\en{quantity shown}}
+\TOline{interval}{10, 10, 5}{\de{Abstand der Linien}\en{distance of the lines}}
+\TOline{levels}{---}{\de{eigene Liste von Werten}\en{own list of values}}
+\TOline{labels}{true}{\de{Linien beschriften}\en{label the lines}}
+\TOline{poles}{false}{\de{Magnetpole}\en{magnetic poles}}
+\TOline{date}{\de{heute}\en{today}}{\de{Zeitpunkt für das Magnetfeld}\en{time for the magnetic field}}
+\TOline{west style, zero style}{map isogonic west, map agonic}{\de{Zusatzstile}\en{additional styles}}
+\hhgymPlace{\de{Wert}\en{value}}{above}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=12cm]
+  \mapOcean \mapLand
+  \mapDeclination[date=2027-01-01, poles]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=miller, width=9cm, lat range={-65}{78}]
+  \mapOcean \mapLand
+  \mapDeclination[kind=inclination, interval=20]
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapUTMZones}
+\begin{NewMacroBox}{mapUTMZones}{\oarg{\de{Optionen}\en{options}}}
+\de{Die 60 Zonen des UTM-Systems mit den Ausnahmen in Norwegen und Spitzbergen.}\en{The 60 zones of the UTM system with the exceptions in Norway and Svalbard.}
+\begin{hhgymTable}
+\OptHead
+\TOline{labels}{---}{\de{Zonen beschriften; eine Zahl: nur jede wievielte}\en{label the zones; a number: only every how many-th}}
+\TOline{bands}{false}{\de{Breitenbänder C bis X}\en{latitude bands C to X}}
+\TOline{label at, label lon}{\de{automatisch}\en{automatic}}{\de{Breite und Länge der Beschriftung}\en{latitude and longitude of the labels}}
+\hhgymPlace{Zone}{above}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=miller, width=12cm, lat range={-80}{84}]
+  \mapOcean \mapLand \mapUTMZones[labels=5, label at=2] \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={3}{46}{18}{56}, projection=mercator, width=6.5cm]
+  \mapOcean \mapLand \mapBorders
+  \mapUTMZones[labels, bands] \mapCity{Berlin, Köln}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapUTMGrid}
+\begin{NewMacroBox}{mapUTMGrid}{\oarg{\de{Optionen}\en{options}}}
+\de{Kilometergitter in einem Kartenausschnitt (\texttt{region}). Die Linien sind gegen das Gradnetz um die Meridiankonvergenz gedreht.}\en{Kilometre grid in a map section (\texttt{region}). The lines are turned against the graticule by the convergence.}
+\begin{hhgymTable}
+\OptHead
+\TOline{interval}{\de{automatisch}\en{automatic}}{\de{Abstand in km}\en{distance in km}}
+\TOline{labels}{---}{\de{Rechts- und Hochwert in km am Rand}\en{easting and northing in km at the edge}}
+\TOline{zone}{\de{automatisch}\en{automatic}}{\de{Zone erzwingen}\en{force a zone}}
+\hhgymPlace{\de{Zahl}\en{number}}{below}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={13.2}{52.42}{13.55}{52.6}, projection=mercator, width=9cm]
+  \mapLand \mapUTMGrid[interval=5, labels] \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapAntipodes}
+\begin{NewMacroBox}{mapAntipodes}{\oarg{\de{Optionen}\en{options}}\marg{\de{Länder}\en{countries}}}
+\de{Zeichnet die Gegenpunkte des Landes, leer: aller Länder. Nur etwa ein Siebentel des Festlands liegt Festland gegenüber.}\en{Draws the antipodes of the countries, empty: of all land. Only about one seventh of the land lies opposite to land.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Länder}\en{countries}}{ESP, NZL}{\de{Liste wie bei \cs{mapCountries}}\en{list as for \cs{mapCountries}}}
+\midrule
+\OptHead
+\TOline{\meta{Ti\emph{k}Z}}{map antipodes}{\de{Zusatzstil der Flächen}\en{additional style of the areas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[projection=robinson, width=11cm]
+  \mapOcean \mapLand \mapAntipodes{}
+  \mapAntipodes[fill=blue]{ESP} \mapOutline
+\end{mapscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapTrueSize}
+\begin{NewMacroBox}{mapTrueSize}{\oarg{\de{Optionen}\en{options}}\marg{\de{Länder}\en{countries}}\marg{\de{Ort}\en{place}}}
+\de{Dreht ein Land auf der Kugel an einen anderen Ort und zeichnet es dort. Form und Fläche auf der Kugel bleiben gleich; der Vergleich zeigt, wie stark der Entwurf verzerrt.}\en{Moves a country on the sphere to another place and draws it there. Shape and area on the sphere stay the same; the comparison shows how much the projection distorts.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Länder}\en{countries}}{DEU}{\de{Land oder Liste}\en{country or list}}
+\TAline{\de{Ort}\en{place}}{20,5}{\de{neue Mitte}\en{new centre}}
+\midrule
+\OptHead
+\TOline{labels}{false}{\de{Ländername}\en{country name}}
+\TOline{\meta{Ti\emph{k}Z}}{map true size}{\de{Zusatzstil der Fläche}\en{additional style of the area}}
+\hhgymPlace{\de{Name}\en{name}}{below}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, width=8cm, lat range={-55}{83}]
+  \mapOcean \mapLand
+  \mapCountries[fill=green!45!white]{Greenland}
+  \mapTrueSize[labels]{Greenland}{20,5}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\begin{mapscene}[projection=mercator, width=8cm, lat range={-55}{83}]
+  \mapOcean \mapLand
+  \mapCountries[fill=green!45!white]{Grönland}
+  \mapTrueSize[labels]{Grönland}{20,5}
+  \mapOutline
+\end{mapscene}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapHorizon}
+\begin{NewMacroBox}{mapHorizon}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ort}\en{place}}\marg{\de{Höhe}\en{height}}}
+\de{Kreis der geometrischen Sichtweite von einem Punkt in \meta{Höhe} Metern über der Umgebung, mit Strahlenbrechung; Berge dazwischen zählen nicht (\cs{mapSightline}). Werte \texttt{horizon-distance} und \texttt{horizon-dip} (Kimmtiefe).}\en{Circle of the geometric visibility range from a point \meta{height} metres above the surroundings, with refraction; mountains in between do not count (\cs{mapSightline}). Values \texttt{horizon-distance} and \texttt{horizon-dip}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ort}\en{place}}{Berlin}{\de{Standort}\en{observer}}
+\TAline{\de{Höhe}\en{height}}{368}{\de{Höhe in m}\en{height in m}}
+\midrule
+\OptHead
+\TOline{refraction}{0.13}{\de{Strahlenbrechung}\en{refraction}}
+\TOline{name}{horizon}{\de{Name der Werte}\en{name of the values}}
+\TOline{\meta{Ti\emph{k}Z}}{map horizon}{\de{Zusatzstil der Fläche}\en{additional style of the area}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\begin{mapscene}[region={5}{47}{16}{55.2}, projection=mercator, width=7cm]
+  \mapOcean \mapLand \mapBorders
+  \mapHorizon{Zugspitze}{2962} \mapHorizon{Brocken}{1141} \mapHorizon{Berlin}{368}
+  \mapCompass \mapScaleValue{s} \mapOutline
+\end{mapscene}
+\mapValue{horizon-distance}
+\end{tkzexample}
+
+\subsection{\de{Bilder und Werte}\en{Pictures and values}}
+\hhgymMacroSection[subsection]{mapNorthDiagram}
+\begin{NewMacroBox}{mapNorthDiagram}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ort}\en{place}}}
+\de{Die drei Nordrichtungen: geografisch Nord (GgN), Gitternord des UTM-Netzes (GiN) und magnetisch Nord (MN), mit den Winkeln dazwischen. Kleine Winkel sind vergrößert gezeichnet, die Zahlen stimmen.}\en{The three north directions: true north (TN), grid north of the UTM grid (GN) and magnetic north (MN), with the angles between them. Small angles are drawn enlarged, the numbers are correct.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ort}\en{place}}{Berlin}{\de{Ort}\en{place}}
+\midrule
+\OptHead
+\TOline{date}{\de{heute}\en{today}}{\de{Zeitpunkt für das Magnetfeld}\en{time for the magnetic field}}
+\TOline{height}{3.2cm}{\de{Höhe des Bildes}\en{height of the picture}}
+\TOline{exaggeration}{\de{automatisch}\en{automatic}}{\de{Vergrößerung der Winkel}\en{enlargement of the angles}}
+\hhgymPlace{MN}{right}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\mapNorthDiagram[date=2027-01-01]{Berlin}\qquad
+\mapNorthDiagram[date=2027-01-01]{Cape Town}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\mapNorthDiagram[date=2027-01-01]{Berlin}\qquad
+\mapNorthDiagram[date=2027-01-01]{Kapstadt}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapUTMSketch}
+\begin{NewMacroBox}{mapUTMSketch}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ort}\en{place}}}
+\de{Skizze der UTM-Zone eines Ortes mit Mittelmeridian, Rechtswert $E$ und Hochwert $N$.}\en{Sketch of the UTM zone of a place with central meridian, easting $E$ and northing $N$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Ort}\en{place}}{Berlin}{\de{Ort}\en{place}}
+\midrule
+\OptHead
+\TOline{width, height}{4.2cm, 5.5cm}{\de{Größe}\en{size}}
+\hhgymPlace{\de{E, N, Äquator}\en{E, N, equator}}{below}{1mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\mapUTMSketch{Berlin}\quad\mapUTMSketch{Sydney}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapCoordinates}
+\begin{NewMacroBox}{mapCoordinates}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Ort}\en{place}}}
+\de{Alle Koordinaten eines Ortes, innerhalb und außerhalb der Karte: \meta{Name} (Grad und Minuten), \texttt{-lat}, \texttt{-lon}, \texttt{-decimal}, \texttt{-utm},
+\texttt{-zone}, \texttt{-easting}, \texttt{-northing}, \texttt{-mgrs} (Meldegitter), \texttt{-antipode}, \texttt{-declination}, \texttt{-inclination}, \texttt{-intensity}, \texttt{-convergence}, \texttt{-grid-angle} (Nadel gegen Gitternord), \texttt{-scale} (Maßstabsfaktor).}\en{All coordinates of a place, inside and outside the map: \meta{name} (degrees and minutes), \texttt{-lat}, \texttt{-lon}, \texttt{-decimal}, \texttt{-utm},
+\texttt{-zone}, \texttt{-easting}, \texttt{-northing}, \texttt{-mgrs} (military grid), \texttt{-antipode}, \texttt{-declination}, \texttt{-inclination}, \texttt{-intensity}, \texttt{-convergence}, \texttt{-grid-angle} (needle against grid north), \texttt{-scale} (scale factor).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{t}{\de{Name des Wertes für \cs{mapValue}}\en{name of the value for \cs{mapValue}}}
+\TAline{\de{Ort}\en{place}}{Berlin}{\de{Ort}\en{place}}
+\midrule
+\OptHead
+\TOline{digits}{5}{\de{Stellen im Meldegitter}\en{digits in the military grid}}
+\TOline{date}{\de{heute}\en{today}}{\de{Zeitpunkt für das Magnetfeld}\en{time for the magnetic field}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\begin{tkzexample}[]
+\mapCoordinates[date=2027-01-01, digits=4]{b}{Berlin}
+\begin{tabular}{@{}ll@{}}
+  Berlin & \mapValue{b}\\
+  UTM & \mapValue{b-utm}\\
+  MGRS & \mapValue{b-mgrs}\\
+  $D$, $I$ & \mapValue{b-declination}, \mapValue{b-inclination}
+\end{tabular}
+\end{tkzexample}
+
+\hhgymMacroSection[subsection]{mapScaleValue}
+\begin{NewMacroBox}{mapScaleValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Nur in der Karte: Maßstab der gedruckten Karte in Ost-West-Richtung, gerundet; \cs{mapRawValue} gibt die genaue Maßstabszahl.}\en{Only in the map: scale of the printed map in east-west direction, rounded; \cs{mapRawValue} gives the exact number.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{t}{\de{Name des Wertes für \cs{mapValue}}\en{name of the value for \cs{mapValue}}}
+\midrule
+\OptHead
+\TOline{place}{\de{Kartenmitte}\en{centre of the map}}{\de{Ort der Messung}\en{place of the measurement}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+\begin{mapscene}[region={5}{47}{16}{55.2}, projection=mercator, width=4cm]
+  \mapLand \mapBorders \mapScaleValue{s}
+  \mapScalebar \mapOutline
+\end{mapscene} 
+Scale \mapValue{s}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\begin{mapscene}[region={5}{47}{16}{55.2}, projection=mercator, width=4cm]
+  \mapLand \mapBorders \mapScaleValue{s}
+  \mapScalebar \mapOutline
+\end{mapscene} 
+Maßstab \mapValue{s}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsection]{mapHorizonValue}
+\begin{NewMacroBox}{mapHorizonValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Ort}\en{place}}\marg{\de{Höhe}\en{height}}}
+\de{Die Werte von \cs{mapHorizon} ohne Bild.}\en{The values of \cs{mapHorizon} without a picture.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Name}{t}{\de{Name des Wertes für \cs{mapValue}}\en{name of the value for \cs{mapValue}}}
+\midrule
+\OptHead
+\TOline{refraction}{0.13}{\de{Strahlenbrechung}\en{refraction}}
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\ifhhgymen
+\begin{tkzexample}[]
+With the eyes 1.70\,m above the beach:
+\mapHorizonValue{h}{Hamburg}{1.7}\mapValue{h-distance}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+Mit den Augen in 1,70\,m Höhe am Strand:
+\mapHorizonValue{h}{Hamburg}{1.7}\mapValue{h-distance}
+\end{tkzexample}
+\fi
+
+\subsection{\de{Stile}\en{Styles}}\label{sec:cartography-styles}
+\begin{hhgymStyles}
+\hhgymStyle{area}{map compass dark}{fill=black!85, draw=black, line width=0.2pt, line join=round}{\de{dunkle Hälfte der Zacken}\en{dark half of the points}}
+\hhgymStyle{area}{map compass light}{fill=white, draw=black, line width=0.2pt, line join=round}{\de{helle Hälfte}\en{light half}}
+\hhgymStyle{line}{map compass ring}{draw=black, line width=0.3pt}{\de{Gradring}\en{ring of degrees}}
+\hhgymStyle{text}{map compass label}{font=\textbackslash scriptsize\textbackslash sffamily\textbackslash bfseries, inner sep=0pt}{\de{Himmelsrichtungen}\en{directions}}
+\hhgymStyle{text}{map compass degree}{font=\textbackslash tiny\textbackslash sffamily, inner sep=0pt}{\de{Gradzahlen}\en{degrees}}
+\hhgymStyle{line}{map compass needle}{draw=red!80!black, line width=1pt, -\{Stealth[length=4pt]\}}{\de{Kompassnadel}\en{compass needle}}
+\hhgymStyle{line}{map isogonic east}{draw=red!70!black, line width=0.45pt}{\de{östliche Missweisung, andere Größen}\en{east declination, other quantities}}
+\hhgymStyle{line}{map isogonic west}{draw=map-river!85!black, line width=0.45pt}{\de{westliche Missweisung, negative Werte}\en{west declination, negative values}}
+\hhgymStyle{line}{map agonic}{draw=green!40!black, line width=1pt}{\de{Missweisung null}\en{zero declination}}
+\hhgymStyle{text}{map isogonic label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=0.8pt, fill=white, fill opacity=0.8, text opacity=1}{\de{Beschriftung}\en{labels}}
+\hhgymStyle{area}{map magnetic pole}{fill=red!80!black, draw=white, line width=0.3pt}{\de{Magnetpole}\en{magnetic poles}}
+\hhgymStyle{line}{map utm zone}{draw=violet!70!black, line width=0.35pt}{\de{Zonengrenzen}\en{zone limits}}
+\hhgymStyle{text}{map utm zone label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt, text=violet!70!black}{\de{Zonen und Bänder}\en{zones and bands}}
+\hhgymStyle{line}{map utm grid}{draw=map-river!90!black, line width=0.3pt}{\de{Kilometergitter}\en{kilometre grid}}
+\hhgymStyle{text}{map utm grid label}{font=\textbackslash tiny\textbackslash sffamily, inner sep=1pt, text=map-river!80!black}{\de{Zahlen am Rand}\en{numbers at the edge}}
+\hhgymStyle{area}{map antipodes}{fill=red!70!black, fill opacity=0.35}{\de{Gegenpunkte}\en{antipodes}}
+\hhgymStyle{area}{map true size}{fill=orange!80!red, fill opacity=0.55, draw=red!60!black, line width=0.4pt}{\de{verschobenes Land}\en{moved country}}
+\hhgymStyle{text}{map true size label}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=1pt}{\de{sein Name}\en{its name}}
+\hhgymStyle{area}{map horizon}{fill=yellow!80!orange, fill opacity=0.3, draw=orange!80!black, line width=0.7pt}{\de{Sichtkreis}\en{visibility circle}}
+\hhgymStyle{area}{map horizon point}{fill=red!75!black}{\de{Standort}\en{observer}}
+\hhgymStyle{line}{map north true}{draw=black, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{geografisch Nord}\en{true north}}
+\hhgymStyle{line}{map north grid}{draw=map-river!80!black, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{Gitternord}\en{grid north}}
+\hhgymStyle{line}{map north magnetic}{draw=red!75!black, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{magnetisch Nord}\en{magnetic north}}
+\hhgymStyle{text}{map north label}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=1pt}{\de{Namen der Richtungen}\en{names of the directions}}
+\hhgymStyle{text}{map north value}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=1pt}{\de{Winkel}\en{angles}}
+\hhgymStyle{line}{map north arc}{line width=0.6pt}{\de{Grundstil der Bögen}\en{base style of the arcs}}
+\hhgymStyle{line}{map north magnetic arc}{draw=red!75!black}{\de{Missweisung}\en{declination}}
+\hhgymStyle{line}{map north grid arc}{draw=map-river!80!black}{\de{Meridiankonvergenz}\en{convergence}}
+\hhgymStyle{line}{map north angle arc}{draw=black!65, densely dashed}{\de{Nadelabweichung}\en{grid magnetic angle}}
+\hhgymStyle{area}{map utm zone area}{fill=violet!12, draw=violet!70!black, line width=0.5pt}{\de{Zone in der Skizze}\en{zone in the sketch}}
+\hhgymStyle{line}{map utm meridian}{draw=violet!70!black, line width=0.6pt, dash pattern=on 5pt off 2pt on 1pt off 2pt}{\de{Mittelmeridian}\en{central meridian}}
+\hhgymStyle{line}{map utm equator}{draw=black, line width=0.6pt}{\de{Äquator}\en{equator}}
+\hhgymStyle{line}{map utm axis}{draw=black!60, line width=0.4pt, densely dashed}{\de{Bezugslinie 500\,km westlich}\en{reference line 500\,km west}}
+\hhgymStyle{line}{map utm dimension}{draw=map-river!80!black, line width=0.5pt, \{Stealth[length=4pt]\}-\{Stealth[length=4pt]\}}{\de{Maßpfeile}\en{dimension arrows}}
+\hhgymStyle{area}{map utm point}{fill=red!75!black}{\de{Ort}\en{place}}
+\hhgymStyle{text}{map utm label}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=2pt}{\de{Text in der Skizze}\en{text in the sketch}}
+\hhgymStyle{text}{map utm value}{font=\textbackslash scriptsize\textbackslash sffamily, inner sep=1pt}{\de{Koordinaten daneben}\en{coordinates beside it}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{map compass dark/.append style={fill=blue!60!black}, map compass light/.append style={fill=yellow!40}}
+\begin{mapscene}[region={9}{50}{17}{55}, projection=mercator, width=6cm]
+  \mapLand
+  \mapHorizon[fill=blue, draw=blue]{Berlin}{368}
+  \mapCompass \mapOutline
+\end{mapscene}}
+\end{tkzexample}
+
