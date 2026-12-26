@@ -404,4 +404,64 @@ T.cmd.arithEuclidSquares = function(_, mm, C, a)
     o:track(W / 2 - 1.3, -0.75) o:track(W / 2 + 1.3, -0.75)
   end
 end
+
+------------------------------------------------------------------------
+-- Kettenbrueche: Quotienten des euklidischen Algorithmus
+------------------------------------------------------------------------
+local function ratio(s, cmd)
+  s = tostring(s)
+  local x, y = s:match("^%s*(%d+)%s*[/:;]%s*(%d+)%s*$")
+  x, y = math.tointeger(tonumber(x)), math.tointeger(tonumber(y))
+  if x and y and x > 0 and y > 0 then return x, y end
+  local z = T.number(s)
+  if z.neg or not Q.exact(z.q) or Q.cmp(z.q, 0) <= 0 then warn(cmd .. ": erwartet wird ein positiver Bruch") return 43, 19 end
+  return z.q.n, z.q.d
+end
+local function short(c) return "[" .. c[1] .. (#c > 1 and ";" .. table.concat(c, ",", 2) or "") .. "]" end
+T.textknown.arithContinued = D.set("form;layout;equation;gap;step;highlight")
+T.texts.arithContinued = function(a, mm, F)
+  local x, y = ratio(a[1], "arithContinued")
+  local tex = texer(F)
+  local c = E.fraction(x, y)
+  local function f(u, v, big) return (big and "\\cfrac{" or "\\frac{") .. tex(u) .. "}{" .. tex(v) .. "}" end
+  -- nach k Gliedern: der Rest steht noch als Bruch
+  local L = E.steps(x, y)
+  local function nested(k)
+    local s = tex(c[k])
+    if k < #c then s = s .. "+" .. f(L[k].r, L[k].b, true) end
+    for i = k - 1, 1, -1 do s = tex(c[i]) .. "+\\cfrac{1}{" .. s .. "}" end
+    return s
+  end
+  local gap = K.bool(mm.gap, false)
+  local form = mm.form or "both"
+  if form ~= "both" and form ~= "nested" and form ~= "list" then warn("arithContinued: form ist both, nested oder list") form = "both" end
+  local s = form == "nested" and nested(#c) or form == "list" and short(c) or nested(#c) .. "=" .. short(c)
+  if gap then s = "\\arithgap{" .. m(s) .. "}" end
+  if mm.layout == "lines" then
+    local R0 = {}
+    for k = 1, #c - 1 do R0[k] = (k == 1 and f(x, y) or "") .. "&=" .. nested(k) end
+    R0[#R0 + 1] = (#c == 1 and f(x, y) or "") .. "&=" .. s
+    return "\\ensuremath{\\begin{aligned}[t]" .. table.concat(R0, "\\\\[4pt]") .. "\\end{aligned}}"
+  end
+  return "\\ensuremath{" .. (K.bool(mm.equation, true) and f(x, y) .. "=" or "") .. s .. "}"
+end
+T.known.arithContinuedSquares = "width;labels;blank;gap;statement"
+T.cmd.arithContinuedSquares = function(_, mm, C, a)
+  local o, F = C.o, C.fmt
+  local x, y = ratio(a[1], "arithContinuedSquares")
+  local _, _, count = E.count(x, y)
+  if count > 2000 then warn("arithContinuedSquares: zu viele Quadrate") x, y = 43, 19 end
+  local c = E.fraction(x, y)
+  local tex = texer(F)
+  local blank, gap = K.bool(mm.blank, false), K.bool(mm.gap, false)
+  local W, _, n = E.drawsquares(o, x, y, { style = "arith euclid", tex = tex, width = T.width, width_cm = R.num(mm.width, 8), sol = C.sol,
+    labels = K.bool(mm.labels, true), blank = blank, box = function(s) return s end })
+  if K.bool(mm.statement, true) then           -- Zahl der Quadrate je Groesse
+    o:stage(n + 1)
+    local t = "\\frac{" .. tex(x) .. "}{" .. tex(y) .. "}={}"
+    local r = short(c)
+    o:node("arith factor text, anchor=north", { W / 2, -0.15 }, m(t) .. ((gap or blank) and "\\arithgap{" .. m(r) .. "}" or m(r)))
+    o:track(W / 2 - 1.6, -0.95) o:track(W / 2 + 1.6, -0.95)
+  end
+end
 end

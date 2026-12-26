@@ -1,0 +1,159 @@
+% hhgym-arithmetic, Bibliothek / library patterns
+\hhgymLibrarySection{patterns}{\de{Muster, Folgen, figurierte Zahlen}\en{Patterns, sequences, figurate numbers}}\label{sec:patterns}
+\de{Punktbilder und wachsende Muster führen vom Zählen zum Term. Das Paket zeichnet die Figuren, zählt ab und findet den Term.
+Listen schreibt man als \texttt{1:4} oder \texttt{1,2,5}.}
+\en{Dot pictures and growing patterns lead from counting to a term. The package draws the figures, counts and finds the term. Lists
+are written as \texttt{1:4} or \texttt{1,2,5}.}
+
+\subsection{\de{Figurierte Zahlen}\en{Figurate numbers}}
+\hhgymMacroSection{arithFigurate}
+\begin{NewMacroBox}{arithFigurate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Nummern}\en{numbers}}}
+\de{Zahlen als Punktbilder. Mit \texttt{statement} steht die letzte Zahl als Summe ihrer Schichten darunter, zum Beispiel $1+3+5+7=16$.}
+\en{Numbers as dot pictures. With \texttt{statement} the last number is written as the sum of its layers, e.\,g. $1+3+5+7=16$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{triangular}{\de{\texttt{triangular}, \texttt{square}, \texttt{rectangular} ($n(n+1)$), \texttt{pentagonal}, \texttt{hexagonal}, \texttt{heptagonal}, \texttt{octagonal}, \texttt{centered square}, \texttt{centered hexagonal}}\en{\texttt{triangular}, \texttt{square}, \texttt{rectangular} ($n(n+1)$), \texttt{pentagonal}, \texttt{hexagonal}, \texttt{heptagonal}, \texttt{octagonal}, \texttt{centered square}, \texttt{centered hexagonal}}}
+\TOline{size}{0.4}{\de{Abstand der Punkte in cm}\en{distance of the dots in cm}}
+\TOline{statement}{false}{\de{letzte Zahl als Summe}\en{last number as a sum}}
+\TOline{new}{true}{\de{zuletzt dazugekommene Schicht anders färben, mit \texttt{all} jede zweite Schicht}\en{colour the layer added last, with \texttt{all} every second layer}}
+\TOline{labels}{true}{\de{Anzahl darunter schreiben}\en{write the number below}}
+\TOline{index}{false}{\de{$n=1$, $n=2$ usw.\ darunter schreiben}\en{write $n=1$, $n=2$ etc.\ below}}
+\TOline{term}{false}{\de{Term darunter schreiben}\en{write the term below}}
+\TOline{gap}{false}{\de{Anzahlen und Term als Kästchen}\en{numbers and term as empty boxes}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl oder Liste der Nummern in Klammern}\en{some gaps: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\TOline{blank}{---}{\de{die letzte Figur leer lassen, mit \texttt{blank=2} die letzten zwei; \texttt{solutions} zeichnet sie}\en{leave the last figure empty, with \texttt{blank=2} the last two; \texttt{solutions} draws them}}
+\TOline{distance}{0.7}{\de{Abstand der Figuren in cm}\en{distance of the figures in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithFigurate[term, statement]{1:4}\qquad
+\arithFigurate[kind=square, new=all, statement]{1:4}\par\medskip
+\arithFigurate[kind=pentagonal, size=0.35, index]{1:4}\qquad
+\arithFigurate[kind=centered hexagonal, size=0.35, blank]{1:3}
+\end{tkzexample}
+
+\hhgymMacroSection{arithGaussSum}
+\begin{NewMacroBox}{arithGaussSum}{\oarg{\de{Optionen}\en{options}}\marg{$n$}}
+\de{Die Summe $1+2+\dots+n$. \texttt{pairs} verbindet Zahlen mit gleicher Summe, \texttt{rows} schreibt die Summe zweimal in entgegengesetzter Richtung untereinander, \texttt{stairs} setzt zwei Treppen zu einem Rechteck zusammen.}
+\en{The sum $1+2+\dots+n$. \texttt{pairs} connects numbers with equal sums, \texttt{rows} writes the sum twice in opposite directions, \texttt{stairs} joins two staircases to a rectangle.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{pairs}{\de{\texttt{pairs}, \texttt{rows} oder \texttt{stairs} (bis $n=30$)}\en{\texttt{pairs}, \texttt{rows} or \texttt{stairs} (up to $n=30$)}}
+\TOline{statement}{false}{\de{Rechnung darunter schreiben}\en{write the calculation below}}
+\TOline{blank}{false}{\de{Teilsummen und Ergebnis leer; \texttt{solutions} trägt sie ein}\en{partial sums and result empty; \texttt{solutions} fills them in}}
+\TOline{gap}{false}{\de{nur das Ergebnis als Kästchen}\en{only the result as an empty box}}
+\TOline{distance}{\de{automatisch}\en{automatic}}{\de{Abstand der Zahlen in cm}\en{distance of the numbers in cm}}
+\TOline{cell}{\de{automatisch}\en{automatic}}{\de{Feldgröße der Treppe in cm}\en{size of the cells of the staircase in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithGaussSum[statement]{10}\par\medskip
+\arithGaussSum[method=rows, statement]{100}\qquad
+\arithGaussSum[method=stairs, statement]{6}
+\end{tkzexample}
+
+\subsection{\de{Wachsende Muster und Folgen}\en{Growing patterns and sequences}}
+\hhgymMacroSection{arithPattern}
+\begin{NewMacroBox}{arithPattern}{\oarg{\de{Optionen}\en{options}}\marg{\de{Nummern}\en{numbers}}}
+\de{Muster aus Streichhölzern oder Plättchen. Beim Rahmen zählen nur die äußeren Plättchen.}
+\en{Patterns made of matches or tiles. For the frame only the outer tiles count.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{squares}{\de{Streichhölzer: \texttt{squares}, \texttt{triangles}, \texttt{houses}; Plättchen: \texttt{corner}, \texttt{cross}, \texttt{stairs}, \texttt{frame}}\en{matches: \texttt{squares}, \texttt{triangles}, \texttt{houses}; tiles: \texttt{corner}, \texttt{cross}, \texttt{stairs}, \texttt{frame}}}
+\TOline{size}{0.7}{\de{Länge eines Streichholzes in cm, bei Plättchen die Seite (0.35)}\en{length of a match in cm, for tiles the side (0.35)}}
+\TOline{new}{true}{\de{was seit der vorigen Figur dazukam, anders färben}\en{colour what has been added since the previous figure}}
+\TOline{labels}{true}{\de{Anzahl darunter schreiben}\en{write the number below}}
+\TOline{index}{false}{\de{$n=1$, $n=2$ usw.\ darunter schreiben}\en{write $n=1$, $n=2$ etc.\ below}}
+\TOline{term}{false}{\de{Term darunter schreiben}\en{write the term below}}
+\TOline{gap}{false}{\de{Anzahlen und Term als Kästchen}\en{numbers and term as empty boxes}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl oder Liste der Nummern in Klammern}\en{some gaps: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\TOline{blank}{---}{\de{die letzte Figur leer lassen, mit \texttt{blank=2} die letzten zwei; \texttt{solutions} zeichnet sie}\en{leave the last figure empty, with \texttt{blank=2} the last two; \texttt{solutions} draws them}}
+\TOline{distance}{0.7}{\de{Abstand der Figuren in cm}\en{distance of the figures in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithPattern[term]{1:4}\par\medskip
+\arithPattern[kind=houses, gap, term]{1:3}\par\medskip
+\arithPattern[kind=cross]{1:3}\qquad
+\arithPattern[kind=frame, term]{1:3}
+\end{tkzexample}
+
+\hhgymMacroSection{arithSequence}
+\begin{NewMacroBox}{arithSequence}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Eine Folge als Tabelle mit Differenzen. Das Paket erkennt lineare, quadratische und geometrische Folgen; für eine quadratische Folge braucht es mindestens vier Zahlen. Bei geometrischen Folgen stehen Faktoren an den Bögen.}
+\en{A sequence as a table with differences. The package recognises linear, quadratic and geometric sequences; a quadratic one needs at least four numbers. Geometric sequences show factors at the arcs.}
+\begin{hhgymTable}
+\OptHead
+\TOline{next}{0}{\de{so viele weitere Zahlen berechnen}\en{compute this many further numbers}}
+\TOline{first}{1}{\de{Nummer der ersten Zahl}\en{index of the first number}}
+\TOline{symbol}{a}{\de{Name der Folge}\en{name of the sequence}}
+\TOline{differences}{true}{\de{Bögen mit Differenzen oder Faktoren}\en{arcs with differences or factors}}
+\TOline{term}{false}{\de{Term darunter schreiben}\en{write the term below}}
+\TOline{gap}{false}{\de{Term als Kästchen}\en{the term as an empty box}}
+\TOline{blank}{false}{\de{weitere Zahlen, Differenzen und Term leer; \texttt{solutions} trägt sie ein}\en{further numbers, differences and term empty; \texttt{solutions} fills them in}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl oder Liste der Nummern in Klammern}\en{some gaps: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\TOline{column width}{\de{automatisch}\en{automatic}}{\de{Spaltenbreite in cm}\en{width of the columns in cm}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithSequence[next=2, term]{4,7,10,13}\par\medskip
+\arithSequence[next=1, term]{1,3,6,10}\par\medskip
+\arithSequence[next=2, blank, term]{3,6,12}
+\end{tkzexample}
+
+\hhgymMacroSection{arithSequenceTerm}
+\begin{NewMacroBox}{arithSequenceTerm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Der Term im Text.}
+\en{The term in the text.}
+\begin{hhgymTable}
+\OptHead
+\TOline{equation}{false}{\de{$a_n=$ davor setzen}\en{put $a_n=$ in front}}
+\TOline{name}{a}{\de{Name der Folge}\en{name of the sequence}}
+\TOline{first}{1}{\de{Nummer der ersten Zahl}\en{index of the first number}}
+\arithDocGap
+\arithDocGroup
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithSequenceTerm[equation]{4,7,10}\qquad
+\arithSequenceTerm[equation, name=D]{1,3,6,10}\qquad
+\arithSequenceTerm[equation]{2,6,18,54}
+\end{tkzexample}
+
+\subsection{\de{Stile zu dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{arith pattern dot}{fill=arithcolor!80, draw=none}{\de{Punkte}\en{dots}}
+\hhgymStyle{area}{arith pattern new}{fill=orange!75}{\de{Zusatz für neu Dazugekommenes}\en{added for what is new}}
+\hhgymStyle{area}{arith pattern solution}{fill=red!55}{\de{Zusatz für Lösungen}\en{added for solutions}}
+\hhgymStyle{text}{arith pattern label}{inner sep=1pt}{\de{Anzahlen}\en{numbers below}}
+\hhgymStyle{text}{arith pattern index}{inner sep=1pt, text=black!60, font=\textbackslash small}{\de{Nummer der Figur}\en{index of the figure}}
+\hhgymStyle{text}{arith pattern text}{inner sep=0pt}{\de{Term und Summe}\en{term and sum}}
+\hhgymStyle{text}{arith pattern number}{inner sep=0pt}{\de{Zahlen der Summe nach Gauß}\en{numbers of the Gauss sum}}
+\hhgymStyle{text}{arith pattern sum}{text=arithcolor}{\de{Zusatz für die Spaltensummen}\en{added for the column sums}}
+\hhgymStyle{line}{arith pattern arc}{draw=arithcolor, line width=0.6pt, rounded corners=3pt}{\de{Klammern um die Paare}\en{brackets around the pairs}}
+\hhgymStyle{text}{arith pattern arc label}{fill=white, inner sep=1.5pt, font=\textbackslash small, text=arithcolor}{\de{Summe eines Paares}\en{sum of a pair}}
+\hhgymStyle{area}{arith tile}{fill=arithcolor!35, draw=black!70, line width=0.4pt}{\de{Plättchen}\en{tiles}}
+\hhgymStyle{area}{arith tile inner}{fill=white}{\de{Zusatz für das Innere des Rahmens}\en{added for the inside of the frame}}
+\hhgymStyle{line}{arith match}{draw=brown!75, line width=1.8pt, line cap=round}{\de{Streichhölzer}\en{matches}}
+\hhgymStyle{line}{arith match new}{draw=orange!90!black}{\de{Zusatz für neue Streichhölzer}\en{added for new matches}}
+\hhgymStyle{line}{arith match solution}{draw=red!80!black}{\de{Zusatz für Lösungen}\en{added for solutions}}
+\hhgymStyle{area}{arith match head}{fill=red!75!black, draw=none}{\de{Köpfe der Streichhölzer}\en{heads of the matches}}
+\hhgymStyle{text}{arith sequence number}{inner sep=1pt}{\de{Zahlen der Tabelle}\en{numbers of the table}}
+\hhgymStyle{text}{arith sequence next}{text=arithcolor}{\de{Zusatz für berechnete Zahlen}\en{added for computed numbers}}
+\hhgymStyle{line}{arith sequence arrow}{draw=arithcolor, line width=0.6pt, -\{Stealth[length=4pt]\}}{\de{Bögen}\en{arcs}}
+\hhgymStyle{text}{arith sequence difference}{inner sep=1pt, font=\textbackslash small, text=arithcolor}{\de{Differenzen und Faktoren}\en{differences and factors}}
+\hhgymStyle{text}{arith sequence text}{inner sep=0pt}{\de{Term unter der Tabelle}\en{term below the table}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith pattern dot/.append style={fill=teal},
+  arith pattern new/.append style={fill=yellow!80!orange},
+  arith match/.append style={draw=black!60}}
+\arithFigurate[kind=hexagonal]{1:3}\qquad \arithPattern[kind=triangles]{1:3}
+\end{tkzexample}

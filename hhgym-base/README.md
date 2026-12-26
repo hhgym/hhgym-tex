@@ -73,7 +73,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-place.lua` | Lage der Beschriftungen für alle Pakete: `pos` und `dist` lesen (`0.3 below`, `0.3 from B`, `x=2.5`, Winkel, Längen), Lage an Punkt und Kurve; genutzt von hhgym-euclid und hhgym-numerics |
 | `hhgym-base-table.lua` | Tabellen zeichnen, Textbreiten schätzen, Lücken auswählen; genutzt von hhgym-arithmetic und hhgym-numerics |
 | `hhgym-base-numerals.lua` | Zahlen Ziffer für Ziffer: lesen (auch Perioden), runden, verschieben, in LaTeX setzen, Zahlwörter (de, en), römische Zahlen; genutzt von hhgym-arithmetic |
-| `hhgym-base-written.lua` | schriftliches Rechnen: jede Ziffer mit Ort, Übertrag und Schritt, auch mit Komma, Rest, Periode, eingebautem Fehler und eindeutig lösbaren Klecksen; genutzt von hhgym-arithmetic |
+| `hhgym-base-written.lua` | schriftliches Rechnen: jede Ziffer mit Ort, Übertrag und Schritt, auch mit Komma, Rest, Periode, eingebautem Fehler und eindeutig lösbaren Klecksen, zu jeder Basis von 2 bis 36; genutzt von hhgym-arithmetic |
 | `hhgym-base-radix.lua` | Zahlensysteme zu beliebiger Basis: lesen, umrechnen (auch Perioden), fortgesetztes Teilen, in LaTeX setzen; genutzt von hhgym-arithmetic |
 | `hhgym-base-polynomial.lua` | Terme wie `2x`, `-3y^2`: Klammern ausmultiplizieren, zusammenfassen, in LaTeX setzen; genutzt von hhgym-arithmetic |
 | `hhgym-base-pascal.lua` | zeichnet das Pascalsche Dreieck; genutzt von hhgym-arithmetic und hhgym-stochastics |

@@ -85,7 +85,10 @@ local parts = { arithExpand = "binomial", arithAreaModel = "binomial", arithBino
   arithCounters = "integers", arithSignPattern = "integers", arithSignCalculate = "integers", arithSolve = "equations",
   arithEquationScale = "equations", arithEquationBar = "equations", arithOperatorChain = "equations",
   arithHeron = "roots", arithHeronSquares = "roots", arithAbacus = "historic", arithCountingBoard = "historic", arithNapier = "historic",
-  arithLattice = "historic", arithDoubling = "historic", arithSlideRule = "historic" }
+  arithLattice = "historic", arithDoubling = "historic", arithSlideRule = "historic",
+  arithNumeral = "historic", arithEgyptianFraction = "historic", arithContinued = "factors", arithContinuedSquares = "factors",
+  arithFigurate = "patterns", arithGaussSum = "patterns", arithPattern = "patterns", arithSequence = "patterns", arithSequenceTerm = "patterns",
+  arithPeriodCircle = "periodic", arithPeriodFraction = "periodic", arithPeriodTable = "periodic" }
 local loaded = {}
 function T.load(p) if not loaded[p] then loaded[p] = true; require("hhgym-arithmetic-" .. p)(T) end end
 local function need(cmd)
@@ -279,7 +282,8 @@ local function rows(s, n, mark)
   s = a .. walk(s:sub(#a + 1, -#b - 1)) .. b
   return s, count
 end
-local stepped = { arithSolve = true, arithTermCalculate = true, arithSignCalculate = true }
+local stepped = { arithSolve = true, arithTermCalculate = true, arithSignCalculate = true, arithPeriodFraction = true,
+  arithEgyptianFraction = true, arithContinued = true }
 
 function T.text(cmd, opts, args, lang, group, step, highlight)
   need(cmd)

@@ -1,10 +1,10 @@
 % hhgym-arithmetic, Bibliothek / library historic
 \hhgymLibrarySection{historic}{\de{Rechnen früher und anderswo}\en{Calculating in other times and places}}\label{sec:historic}
-\de{Rechengeräte und Verfahren aus verschiedenen Zeiten und Ländern: Abakus, Rechnen auf den Linien, Rechenstäbchen,
-Gittermultiplikation, Verdoppeln und Halbieren, Rechenschieber. Alle Befehle kennen \texttt{step}; mit der Bibliothek
+\de{Rechengeräte, Verfahren und Zahlschriften aus verschiedenen Zeiten und Ländern: Abakus, Rechnen auf den Linien, Rechenstäbchen,
+Gittermultiplikation, Verdoppeln und Halbieren, Rechenschieber, Zahlzeichen und Stammbrüche. Alle Befehle kennen \texttt{step}; mit der Bibliothek
 \texttt{animation} werden daraus Filme.}
-\en{Devices and methods from different times and countries: abacus, counting board, Napier's rods, lattice multiplication, doubling
-and halving, slide rule. All commands know \texttt{step}; the library \texttt{animation} turns them into films.}
+\en{Devices, methods and numerals from different times and countries: abacus, counting board, Napier's rods, lattice multiplication, doubling
+and halving, slide rule, numerals and unit fractions. All commands know \texttt{step}; the library \texttt{animation} turns them into films.}
 \newcommand\arithDocResultBlank{%
 \TOline{statement}{false}{\de{Rechnung darunter schreiben}\en{write the calculation below}}
 \TOline{gap}{false}{\de{nur die Ergebnisse leer lassen; \texttt{solutions} trägt sie ein}\en{leave only the results empty; \texttt{solutions} fills them in}}}
@@ -163,6 +163,51 @@ point is placed with an estimate; this is why the reading may be 1.75 for 17.5.}
 \arithSlideRule[statement]{sqrt(20)}
 \end{tkzexample}
 
+\subsection{\de{Zahlschriften und Stammbrüche}\en{Numerals and unit fractions}}
+\hhgymMacroSection{arithNumeral}
+\begin{NewMacroBox}{arithNumeral}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocNumber}}
+\de{Eine Zahl in ägyptischen, babylonischen oder Maya-Ziffern. Die Ägypter reihten Zeichen für 1, 10, 100 bis 1\,000\,000 aneinander. Babylonier und Maya kannten Stellenwerte, mit der Basis 60 und mit der Basis 20; bei den Maya stehen die Einer unten. Hier zählt die Maya-Schrift immer mit Zwanzigerpotenzen, im Kalender war die dritte Stelle nur 360 wert. Die babylonische Null ist das spätere Trennzeichen. Römische Zahlen schreibt \cs{arithRoman}.}
+\en{A number in Egyptian, Babylonian or Maya numerals. The Egyptians repeated signs for 1, 10, 100 up to 1\,000\,000. Babylonians and Maya used place values, with base 60 and base 20; the Maya wrote the ones at the bottom. Here Maya numerals always use powers of twenty, in the calendar the third place was only worth 360. The Babylonian zero is the later separator sign. Roman numerals are written by \cs{arithRoman}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{system}{egyptian}{\de{\texttt{egyptian} (bis 9\,999\,999), \texttt{babylonian} oder \texttt{maya}}\en{\texttt{egyptian} (up to 9\,999\,999), \texttt{babylonian} or \texttt{maya}}}
+\TOline{size}{0.8}{\de{Höhe der Zeichen in cm, bei \texttt{maya} Maß der Stufen (0.5)}\en{height of the signs in cm, for \texttt{maya} size of the levels (0.5)}}
+\TOline{number}{true}{\de{Zahl darunter schreiben}\en{write the number below}}
+\TOline{gap}{false}{\de{Zahl darunter als Kästchen}\en{the number below as an empty box}}
+\TOline{places}{false}{\de{Stellen beschriften}\en{label the places}}
+\TOline{statement}{false}{\de{Summe der Stellenwerte darunter schreiben}\en{write the sum of the place values below}}
+\TOline{blank}{false}{\de{leerer Rahmen zum Zeichnen; \texttt{solutions} füllt ihn}\en{empty frame to draw in; \texttt{solutions} fills it}}
+\arithDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithNumeral[places]{1234567}\par\medskip
+\arithNumeral[system=babylonian, places, statement]{7285}\qquad
+\arithNumeral[system=babylonian]{59}\par\medskip
+\arithNumeral[system=maya, places, statement]{7219}\qquad
+\arithNumeral[system=maya, gap]{407}\qquad
+\arithNumeral[blank]{243}
+\end{tkzexample}
+
+\hhgymMacroSection{arithEgyptianFraction}
+\begin{NewMacroBox}{arithEgyptianFraction}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bruch}\en{fraction}}}
+\de{Ein Bruch als Summe verschiedener Stammbrüche, wie in Ägypten. In jedem Schritt wird der größte mögliche Stammbruch abgespalten.}
+\en{A fraction as a sum of different unit fractions, as in Egypt. Every step splits off the largest possible unit fraction.}
+\begin{hhgymTable}
+\OptHead
+\TOline{layout}{line}{\de{\texttt{lines}: jeder Schritt in einer Zeile}\en{\texttt{lines}: every step in a line of its own}}
+\TOline{equation}{true}{\de{den Bruch davor setzen}\en{put the fraction in front}}
+\arithDocGap
+\TOline{step}{---}{\de{mehrzeilig: nur die ersten Zeilen zeigen, der Platz bleibt frei}\en{several lines: show only the first lines, the space is kept}}
+\TOline{highlight}{false}{\de{mit \texttt{step}: die neue Zeile färben}\en{with \texttt{step}: colour the new line}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithEgyptianFraction{5/7}\qquad\qquad
+\arithEgyptianFraction[layout=lines]{7/9}\qquad\qquad
+\arithEgyptianFraction[gap]{3/5}
+\end{tkzexample}
+
 \subsection{\de{Stile zu dieser Bibliothek}\en{Styles for this library}}
 \begin{hhgymStyles}
 \hhgymStyle{text}{arith historic text}{inner sep=0pt}{\de{Rechnung unter dem Bild}\en{calculation below the picture}}
@@ -211,6 +256,16 @@ point is placed with an estimate; this is why the reading may be 1.75 for 17.5.}
 \hhgymStyle{text}{arith slide result}{text=orange!85!black}{\de{Zusatz für das Ergebnis}\en{added for the result}}
 \hhgymStyle{area}{arith slide cursor}{fill=arithcolor, fill opacity=0.12, draw=arithcolor!60!black, draw opacity=0.6, line width=0.5pt}{\de{Läufer}\en{cursor}}
 \hhgymStyle{line}{arith slide hair}{draw=red!80!black, line width=0.6pt}{\de{Strich des Läufers}\en{hairline}}
+\hhgymStyle{line}{arith glyph}{draw=black, line width=0.8pt, line cap=round, line join=round}{\de{ägyptische Zeichen, Null der Maya}\en{Egyptian signs, Maya zero}}
+\hhgymStyle{line}{arith glyph solution}{draw=red!80!black}{\de{Zusatz für Lösungen}\en{added for solutions}}
+\hhgymStyle{area}{arith wedge}{fill=black!85, draw=none}{\de{Keile}\en{wedges}}
+\hhgymStyle{area}{arith wedge solution}{fill=red!75!black, draw=none}{\de{Zusatz für Lösungen}\en{added for solutions}}
+\hhgymStyle{area}{arith maya bar}{fill=arithcolor!75, draw=arithcolor!50!black, line width=0.4pt}{\de{Fünferbalken}\en{bars for five}}
+\hhgymStyle{area}{arith maya dot}{fill=arithcolor!75, draw=arithcolor!50!black, line width=0.4pt}{\de{Punkte}\en{dots}}
+\hhgymStyle{line}{arith numeral separator}{draw=black!45, line width=0.4pt, densely dashed}{\de{Linie zwischen den Stufen}\en{line between the levels}}
+\hhgymStyle{text}{arith numeral place}{inner sep=0pt, text=black!60, font=\textbackslash small}{\de{Beschriftung der Stellen}\en{labels of the places}}
+\hhgymStyle{text}{arith numeral number}{inner sep=1pt}{\de{Zahl darunter}\en{number below}}
+\hhgymStyle{line}{arith numeral box}{draw=black!60, line width=0.5pt}{\de{leerer Rahmen}\en{empty frame}}
 \end{hhgymStyles}
 \begin{tkzexample}[wide]
 \tikzset{arith abacus active/.append style={fill=violet!50},
