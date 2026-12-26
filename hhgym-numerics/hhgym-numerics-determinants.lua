@@ -279,7 +279,7 @@ local function area(C, m, V, u, v, k, labels, place, names)
   local o = C.o
   local dt = u[1] * v[2] - u[2] * v[1]
   local O, S = { 0, 0 }, { u[1] + v[1], u[2] + v[2] }
-  o:poly(dt < 0 and "num area negative" or "num area positive", { V:p(0, 0), V:p(u[1], u[2]), V:p(S[1], S[2]), V:p(v[1], v[2]) }, true)
+  o:poly(dt < 0 and "num parallelogram negative" or "num parallelogram positive", { V:p(0, 0), V:p(u[1], u[2]), V:p(S[1], S[2]), V:p(v[1], v[2]) }, true)
   if K.bool(m.orientation, false) and abs(dt) > 1e-9 then    -- Drehsinn von a nach b
     local s, t = math.atan(u[2], u[1]), math.atan(v[2], v[1])
     local w = t - s
@@ -315,7 +315,7 @@ T.cmd.numDetArea = function(_, m, C, a)
   o:coordinate(C.name .. "-a", V:p(u[1], u[2]))
   o:coordinate(C.name .. "-b", V:p(v[1], v[2]))
   local det_ = T.entry(X.det(A), d, C.lang)
-  if K.bool(m["area label"], true) and abs(dt) > 1e-9 then o:stage(3) o:node("num area label", V:p(S[1] / 2, S[2] / 2), m_((T.entry(X.det(A), d, C.lang):gsub("^%-", "")))) end
+  if K.bool(m["area label"], true) and abs(dt) > 1e-9 then o:stage(3) o:node("num parallelogram label", V:p(S[1] / 2, S[2] / 2), m_((T.entry(X.det(A), d, C.lang):gsub("^%-", "")))) end
   if K.bool(m.statement, false) then
     T.sentence(C, V.low, 3, "$\\det(\\vec a,\\vec b)=" .. det_ .. "$" .. (abs(dt) < 1e-9 and T.say(C, ": Die Vektoren liegen auf einer Geraden.", ": the vectors lie on a line.")
       or T.say(C, ", Flächeninhalt ", ", area ") .. m_((det_:gsub("^%-", "")))))

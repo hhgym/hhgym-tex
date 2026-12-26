@@ -1,0 +1,323 @@
+% hhgym-numerics, Bibliothek / library functions
+\hhgymLibrarySection{functions}{\de{Wie Rechner Funktionen und Zahlen berechnen}\en{How computers calculate functions and numbers}}\label{sec:functions}
+\de{Ein Rechner kann eigentlich nur addieren, multiplizieren und vergleichen. Die Bibliothek zeigt, wie daraus Sinus, Exponentialfunktion, $\pi$, große Potenzen, Zufallszahlen und schnelle Fourier-Transformationen werden. Sie lädt \texttt{linear} und \texttt{orthogonal} mit.}\en{A computer can really only add, multiply and compare. The library shows how this turns into sine, exponential function, $\pi$, large powers, random numbers and fast Fourier transforms. It also loads \texttt{linear} and \texttt{orthogonal}.}
+
+\subsection{\de{Funktionen annähern}\en{Approximating functions}}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f}{sin(x)}{\de{die Funktion}\en{the function}}
+\TAline{at}{0}{\de{Entwicklungsstelle, sonst die Mitte des Intervalls oder 0}\en{centre of the expansion, otherwise the middle of the interval or 0}}
+\TAline{degree}{5}{\de{Grad, sonst 5, höchstens 15}\en{degree, otherwise 5, at most 15}}
+\TAline{from, to}{-4, 4}{\de{Intervall, sonst drei Einheiten nach beiden Seiten}\en{interval, otherwise three units to both sides}}
+\TAline{numerator, denominator}{2, 2}{\de{Grade bei Padé, sonst je die Hälfte von \texttt{degree}}\en{degrees for Padé, otherwise half of \texttt{degree} each}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numTaylor}
+\begin{NewMacroBox}{numTaylor}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet Taylor-Polynome und die Funktion.}\en{Draws Taylor polynomials and the function.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{5}
+\TOline{show}{\numDocAuto}{\de{Grade, zum Beispiel \texttt{\{1,3,5\}}; sonst \texttt{degree}}\en{degrees, e.\,g. \texttt{\{1,3,5\}}; otherwise \texttt{degree}}}
+\TOline{remainder}{false}{\de{Fläche zwischen Funktion und letztem Polynom}\en{area between the function and the last polynomial}}
+\TOline{labels}{false}{\de{Entwicklungspunkt mit $P$ beschriften}\en{label the point of expansion $P$}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftung \texttt{P}}\en{position and distance of the label \texttt{P}}}
+\numDocLegend
+\numDocDigits{4}
+\TOline{statement}{false}{\de{letztes Polynom darunter}\en{last polynomial below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinate: \texttt{num-point} ist der Entwicklungspunkt.}\en{Coordinate: \texttt{num-point} is the point of expansion.}
+\begin{tkzexample}[wide]
+\numTaylor[show={1,3,7}, statement]{f=sin(x), at=0, degree=7, from=-5, to=5}\par
+\numTaylor[remainder, height=4]{f=ln(x), at=1, degree=3, from=0.2, to=3}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numTaylorSteps}
+\begin{NewMacroBox}{numTaylorSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt Ableitungen, ihre Werte und das Taylor-Polynom auf.}\en{Writes down derivatives, their values and the Taylor polynomial.}
+\begin{hhgymTable}
+\OptHead
+\TOline{bound}{---}{\de{dazu die Schranke für das Restglied an dieser Stelle}\en{also the bound for the remainder at this place}}
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numTaylorSteps[bound=0.5]{f=cos(x), at=0, degree=4}\par\medskip
+\numTaylorSteps{f=sqrt(x), at=1, degree=3}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numPade}
+\begin{NewMacroBox}{numPade}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Setzt die Padé-Näherung, einen Bruch aus zwei Polynomen mit denselben ersten Ableitungen.}\en{Typesets the Padé approximant, a quotient of two polynomials with the same first derivatives.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{5}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numPade{f=e^x, at=0, numerator=2, denominator=2}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numApproximation}
+\begin{NewMacroBox}{numApproximation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\de{Angabe}\en{specification}}}
+\de{Vergleicht die Verfahren \texttt{taylor}, \texttt{chebyshev} und \texttt{pade} auf dem Intervall. Das Taylor-Polynom ist in der Mitte fast genau, die Tschebyscheff-Entwicklung verteilt den Fehler gleichmäßig.}\en{Compares the methods \texttt{taylor}, \texttt{chebyshev} and \texttt{pade} on the interval. The Taylor polynomial is almost exact in the middle, the Chebyshev expansion spreads the error evenly.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{4.5}
+\TOline{show}{error}{\de{Fehlerkurven oder mit \texttt{function} die Funktionen selbst}\en{error curves, or with \texttt{function} the functions themselves}}
+\numDocLegend
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numApproximationTable}
+\begin{NewMacroBox}{numApproximationTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\de{Angabe}\en{specification}}}
+\de{Tabelle der größten Fehler, auf Wunsch mit Werten.}\en{Table of the largest errors, on request with values.}
+\begin{hhgymTable}
+\OptHead
+\TOline{at}{---}{\de{Stellen für die Werte, zum Beispiel \texttt{\{0.5,1\}}}\en{places for the values, e.\,g. \texttt{\{0.5,1\}}}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen der Verfahren}\en{your own names of the methods}}
+\numDocDigits{6}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numApproximation{taylor,chebyshev,pade}{f=e^x, from=-1, to=1, degree=4}\par
+\numApproximationTable[at={0.5,1}]{taylor,chebyshev,pade}
+  {f=e^x, from=-1, to=1, degree=4}
+\end{tkzexample}
+
+\subsection{\de{Sinus und Kosinus mit CORDIC}\en{Sine and cosine with CORDIC}}
+\de{Ein Vektor wird um immer kleinere Winkel $\arctan 2^{-k}$ hin und her gedreht, bis die Richtung stimmt. Jede Drehung kommt mit Additionen und Verschiebungen im Binärsystem aus.}\en{A vector is rotated back and forth by smaller and smaller angles $\arctan 2^{-k}$ until the direction is right. Every rotation only takes additions and binary shifts.}
+
+\hhgymMacroSection[subsubsection]{numCordic}
+\begin{NewMacroBox}{numCordic}{\oarg{\de{Optionen}\en{options}}\marg{\de{Winkel in Grad}\en{angle in degrees}}}
+\de{Zeichnet die Drehungen, alle Vektoren auf gleiche Länge gebracht.}\en{Draws the rotations, all vectors scaled to the same length.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{5}{\de{Zahl der Drehungen}\en{number of rotations}}
+\TOline{radius}{4}{\de{Radius in cm}\en{radius in cm}}
+\TOline{labels}{true}{\de{Vektoren nummerieren}\en{number the vectors}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Nummern \texttt{0}, \texttt{1}, \dots}\en{position and distance of the numbers \texttt{0}, \texttt{1}, \dots}}
+\numDocDigits{4}
+\TOline{statement}{false}{\de{Näherungen für Kosinus und Sinus darunter}\en{approximations of cosine and sine below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numCordicTable}
+\begin{NewMacroBox}{numCordicTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Winkel in Grad}\en{angle in degrees}}}
+\de{Dieselbe Rechnung als Tabelle.}\en{The same calculation as a table.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{8}{\de{Zahl der Drehungen}\en{number of rotations}}
+\numDocDigits{4}
+\TOline{statement}{false}{\de{genaue Werte darunter}\en{exact values below}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numCordic[statement]{30}\par
+\numCordicTable[statement]{30}
+\end{tkzexample}
+
+\subsection{\de{Die Zahlen pi und e}\en{The numbers pi and e}}
+\begin{hhgymTable}
+\ArgHead
+\TAline{leibniz, euler, wallis, vieta}{}{\de{vier klassische Formeln für $\pi$}\en{four classical formulas for $\pi$}}
+\TAline{machin}{}{\de{zwei schnelle Arkustangensreihen}\en{two fast arctangent series}}
+\TAline{gauss legendre, ramanujan}{}{\de{sehr schnelle Verfahren}\en{very fast methods}}
+\TAline{limit, series, continued fraction}{}{\de{Grenzwert, Reihe und Kettenbruch für $\mathrm e$}\en{limit, series and continued fraction for $\mathrm e$}}
+\TAline{pi, e}{}{\de{alle Verfahren für diese Zahl}\en{all methods for this number}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numConstantTable}
+\begin{NewMacroBox}{numConstantTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\de{Schrittzahlen}\en{numbers of steps}}}
+\de{Tabelle der Näherungen. Die richtigen Ziffern sind unterstrichen.}\en{Table of the approximations. The correct digits are underlined.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{value}{\de{\texttt{digits}: Zahl der genauen Nachkommastellen; \texttt{error}: Fehler}\en{\texttt{digits}: number of correct decimals; \texttt{error}: error}}
+\numDocDigits{8}
+\TOline{names}{\numDocAuto}{\de{eigene Namen}\en{your own names}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numConstantPlot}
+\begin{NewMacroBox}{numConstantPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\de{größte Schrittzahl}\en{largest number of steps}}}
+\de{Zeichnet den Fehler über der Schrittzahl, die senkrechte Achse logarithmisch.}\en{Draws the error against the number of steps, the vertical axis logarithmic.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width, height}{7, 5}{\de{Breite und Höhe in cm}\en{width and height in cm}}
+\TOline{smallest}{15}{\de{Fehler unter $10^{-15}$ nicht zeichnen}\en{do not draw errors below $10^{-15}$}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen}\en{your own names}}
+\TOline{labels}{true}{\de{Namen neben dem Diagramm}\en{names next to the diagram}}
+\TOline{grid}{true}{\de{Gitternetz}\en{grid}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numConstantTable{leibniz,wallis,vieta,machin}{1,2,5,10,100}\par
+\numConstantTable[show=digits]{e}{1,5,10,15}\par
+\numConstantPlot{leibniz,vieta,machin,gauss legendre}{12}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numConstantFormula}
+\begin{NewMacroBox}{numConstantFormula}{\marg{\de{Verfahren}\en{methods}}}
+\de{Setzt die zugehörigen Formeln untereinander.}\en{Typesets the corresponding formulas below each other.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Verfahren}\en{methods}}{machin}{\de{ein Name oder mehrere mit Kommas}\en{one name or several with commas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numConstantFormula{leibniz,vieta,machin,series}
+\end{tkzexample}
+
+\subsection{\de{Schnelles Potenzieren}\en{Fast exponentiation}}
+
+\hhgymMacroSection[subsubsection]{numPowerSteps}
+\begin{NewMacroBox}{numPowerSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Grundzahl}\en{base}}\marg{\de{Hochzahl}\en{exponent}}}
+\de{Berechnet eine Potenz mit den Binärziffern der Hochzahl: Bei jeder Ziffer wird quadriert, bei einer 1 zusätzlich mit der Grundzahl multipliziert.}\en{Computes a power with the binary digits of the exponent: every digit squares, a 1 additionally multiplies by the base.}
+\begin{hhgymTable}
+\OptHead
+\TOline{modulus}{---}{\de{nur den Rest bei Division durch diese Zahl, für große Hochzahlen}\en{only the remainder on division by this number, for large exponents}}
+\TOline{statement}{false}{\de{Ergebnis und Zahl der Multiplikationen darunter}\en{result and number of multiplications below}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numPowerSteps[statement]{3}{13}\par
+\numPowerSteps[modulus=101, statement]{7}{100}
+\end{tkzexample}
+
+\subsection{\de{Pseudozufallszahlen}\en{Pseudo-random numbers}}
+
+\hhgymMacroSection[subsubsection]{numRandom}
+\begin{NewMacroBox}{numRandom}{\oarg{\de{Optionen}\en{options}}\marg{\de{Generator}\en{generator}}}
+\de{Folge des linearen Kongruenzgenerators $x_{n+1}=(a\,x_n+c)\bmod m$, zeilenweise zu lesen. Die Angabe enthält \texttt{a}, \texttt{c}, \texttt{m} und den Startwert \texttt{seed}, sonst 5, 3, 16 und 1.}\en{Sequence of the linear congruential generator $x_{n+1}=(a\,x_n+c)\bmod m$, to be read row by row. The specification contains \texttt{a}, \texttt{c}, \texttt{m} and the starting value \texttt{seed}, otherwise 5, 3, 16 and 1.}
+\begin{hhgymTable}
+\OptHead
+\TOline{count}{16}{\de{Zahl der Werte}\en{number of values}}
+\TOline{columns}{\numDocAuto}{\de{Werte je Zeile, sonst höchstens 8}\en{values per row, otherwise at most 8}}
+\TOline{fractions}{false}{\de{durch $m$ teilen}\en{divide by $m$}}
+\numDocDigits{3}
+\TOline{statement}{false}{\de{Formel und Periode darunter}\en{formula and period below}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numRandomPlot}
+\begin{NewMacroBox}{numRandomPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Generator}\en{generator}}}
+\de{Zeichnet die Paare $(x_n,x_{n+1})$. Bei schlechten Generatoren liegen sie auf wenigen Geraden.}\en{Draws the pairs $(x_n,x_{n+1})$. For bad generators they lie on few lines.}
+\begin{hhgymTable}
+\OptHead
+\TOline{count}{300}{\de{Zahl der Punkte}\en{number of points}}
+\TOline{width, height}{5}{\de{Breite und Höhe in cm}\en{width and height in cm}}
+\TOline{ticks, y ticks}{\numDocAuto}{\de{Abstand der Striche auf den Achsen oder \texttt{none}}\en{distance of the ticks on the axes, or \texttt{none}}}
+\TOline{grid}{false}{\de{Gitternetz}\en{grid}}
+\TOline{statement}{false}{\de{Formel und Periode darunter}\en{formula and period below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numRandom[statement]{a=5, c=3, m=16, seed=1}\par
+\numRandomPlot[width=4.5, statement]{a=21, c=7, m=256, seed=1}\par
+\numRandomPlot[width=4.5, statement]{a=137, c=187, m=256, seed=1}
+\end{tkzexample}
+
+\subsection{\de{Schnelle Fourier-Transformation}\en{Fast Fourier transform}}
+\de{Gesucht ist $X_k=\sum_{j=0}^{n-1}x_j\,W^{jk}$ mit $W=\mathrm e^{-2\pi\mathrm i/n}$. Die Bibliothek zeigt das Rechenschema. Signale und Spektren stehen in hhgym-waves.}\en{We look for $X_k=\sum_{j=0}^{n-1}x_j\,W^{jk}$ with $W=\mathrm e^{-2\pi\mathrm i/n}$. The library shows the computing scheme. Signals and spectra are in hhgym-waves.}
+
+\hhgymMacroSection[subsubsection]{numButterfly}
+\begin{NewMacroBox}{numButterfly}{\oarg{\de{Optionen}\en{options}}\marg{\de{Länge}\en{length}}}
+\de{Zeichnet das Schmetterlingsdiagramm. An jeder Kreuzung entstehen Summe und Differenz (Minuszeichen) der beiden Werte.}\en{Draws the butterfly diagram. At every crossing the sum and the difference (minus sign) of the two values arise.}
+\begin{hhgymTable}
+\OptHead
+\TOline{values}{---}{\de{Eingabewerte eintragen; ihre Zahl ist dann die Länge}\en{write input values; their number is the length then}}
+\TOline{twiddles}{true}{\de{Drehfaktoren $W^k$}\en{twiddle factors $W^k$}}
+\TOline{width}{\numDocAuto}{\de{Breite in cm, sonst 2{,}4 je Stufe}\en{width in cm, otherwise 2.4 per stage}}
+\TOline{row height}{0.6}{\de{Abstand der Zeilen in cm}\en{distance of the rows in cm}}
+\numDocDigits{2}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numButterfly{8}\par
+\numButterfly[values={1,2,3,4}]{4}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numFourierTable}
+\begin{NewMacroBox}{numFourierTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Werte}\en{values}}}
+\de{Tabelle der Stufen und der Ergebnisse.}\en{Table of the stages and the results.}
+\begin{hhgymTable}
+\OptHead
+\TOline{stages}{true}{\de{Zwischenstufen zeigen}\en{show the intermediate stages}}
+\numDocDigits{3}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numFourierCost}
+\begin{NewMacroBox}{numFourierCost}{\oarg{\de{Optionen}\en{options}}\marg{\de{Längen}\en{lengths}}}
+\de{Vergleicht die Zahl der Multiplikationen.}\en{Compares the numbers of multiplications.}
+\begin{hhgymTable}
+\OptHead
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numFourierTable{1,2,3,4}\par
+\numFourierCost{8,1024,1048576}
+\end{tkzexample}
+
+\subsection{\de{Einzelne Werte}\en{Single values}}
+\de{\cs{numValue}, \cs{numRawValue} und \cs{numStore} aus dem Kern kennen diese Größen, wenn die Angabe \texttt{at} oder \texttt{degree} enthält:}\en{\cs{numValue}, \cs{numRawValue} and \cs{numStore} from the core know these quantities if the specification contains \texttt{at} or \texttt{degree}:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{coefficient 3}{coefficient 3}{\de{Koeffizient des Taylor-Polynoms}\en{coefficient of the Taylor polynomial}}
+\TAline{value 0.5, f 0.5}{value 0.5}{\de{Wert des Polynoms oder der Funktion an dieser Stelle}\en{value of the polynomial or the function at this place}}
+\TAline{error 0.5}{error 0.5}{\de{Fehler dort}\en{error there}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numValue{f=sin(x), at=0, degree=3}{value 0.5}, \quad
+\numValue{f=sin(x), at=0, degree=3}{error 0.5}
+\end{tkzexample}
+
+\subsection{\de{Stile dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{num remainder}{fill=orange!25, draw=none}{\de{Fläche zwischen Funktion und Näherung}\en{area between function and approximation}}
+\hhgymStyle{line}{num target ray}{draw=red!75!black, line width=0.9pt}{\de{gesuchte Richtung bei CORDIC}\en{direction wanted in CORDIC}}
+\hhgymStyle{dot}{num generator point}{num dot, fill=numcolor, draw=none, minimum size=2pt}{\de{Zufallspaare}\en{random pairs}}
+\hhgymStyle{line}{num butterfly line}{draw=black!70, line width=0.5pt}{\de{waagerechte Linien}\en{horizontal lines}}
+\hhgymStyle{line}{num butterfly sum}{draw=numcolor, line width=0.7pt}{\de{gekreuzte Linien}\en{crossed lines}}
+\hhgymStyle{dot}{num butterfly node}{num dot, fill=black, draw=none, minimum size=2.5pt}{\de{Knoten}\en{nodes}}
+\hhgymStyle{text}{num butterfly label}{inner sep=1pt, font=\textbackslash small}{\de{Eingabe und Ausgabe}\en{input and output}}
+\hhgymStyle{text}{num butterfly factor}{fill=white, inner sep=1pt, font=\textbackslash scriptsize, text=red!75!black}{\de{Drehfaktoren}\en{twiddle factors}}
+\hhgymStyle{text}{num butterfly minus}{inner sep=0.5pt, font=\textbackslash scriptsize}{\de{Minuszeichen}\en{minus signs}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num butterfly sum/.append style={draw=orange}, num remainder/.append style={fill=green!20},
+  num butterfly factor/.append style={text=blue}}
+\numButterfly{4}\qquad\numTaylor[width=4, height=3, remainder]{f=cos(x), at=0, degree=2}
+\end{tkzexample}

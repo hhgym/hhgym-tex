@@ -22,7 +22,7 @@ local function word(p, set) for _, it in ipairs(p.order) do local w = alias[it.k
 local line = D.set("golden;parabola")
 function T.isoptimize(spec)
   local p = K.parse(spec)
-  if p.map.max or p.map.min or p.map.degree then return true end
+  if p.map.max or p.map.min or p.map.degree and (p.map.points or p.map.x) then return true end
   if p.map.points and p.map.f then return true end
   if word(p, line) or p.map.f and word(p, plane) then return true end
   return p.map.f and p.map.start and #numbers(p.map.start) == 2 and not p.map.g and not p.map.h and word(p, { newton = true }) and true or false

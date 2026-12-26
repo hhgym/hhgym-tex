@@ -16,6 +16,7 @@ local function entry(P, n)
 end
 -- Groesse als Zahl; zweiter Wert: fertiger Text statt einer Zahl
 function T.quantity(spec, what, C)
+  if T.isfunctions(spec) then return T.functionsquantity(spec, what, C) end
   if T.isoptimize(spec) then return T.optimizequantity(spec, what, C) end
   if T.isorthogonal(spec) then return T.orthogonalquantity(spec, what, C) end
   if T.islinear(spec) then return T.linearquantity(spec, what, C) end
@@ -193,6 +194,17 @@ end
 ------------------------------------------------------------------------
 local defaults = { ["fixed point"] = "n,x,g", steffensen = "n,x,g", newton = "n,x,f,df", ["simplified newton"] = "n,x,f", halley = "n,x,f,df,ddf", secant = "n,x,f",
   bisection = "n,a,b,x,f", ["regula falsi"] = "n,a,b,x,f", illinois = "n,a,b,x,f", brent = "n,a,b,x,f,kind" }
+-- Zahl x mit d Nachkommastellen, die mit y uebereinstimmenden Ziffern unterstrichen; s: Text ohne Unterstreichung
+function T.correct(C, x, s, y, d)
+  if not finite(x) or abs(x) >= 1e6 then return s end
+  local u, w = string.format("%." .. d .. "f", x), string.format("%.15f", y)
+  local k = 0
+  while k < #u and u:sub(k + 1, k + 1) == w:sub(k + 1, k + 1) do k = k + 1 end
+  if tonumber(u) == tonumber(string.format("%." .. d .. "f", y)) then k = #u end
+  if k == 0 or u:sub(1, k) == "-" then return s end
+  local function c(z) return C.lang == "en" and z or (z:gsub("%.", function() return "{,}" end)) end
+  return "\\underline{" .. c(u:sub(1, k)) .. "}" .. c(u:sub(k + 1))
+end
 T.known.numTable = "columns;digits;correct;blank;gaps;seed;statement;gap;row height"
 T.cmd.numTable = function(_, m, C, a)
   local o = C.o
@@ -201,16 +213,7 @@ T.cmd.numTable = function(_, m, C, a)
   local bracket = r.family == "bracket"
   local X = P.method == "bisection" and "m_n" or "x_n"
   local kinds = { bisection = { "Halbieren", "bisection" }, secant = { "Sekante", "secant" }, interpolation = { "Interpolation", "interpolation" } }
-  local function correct(x, s)
-    if not K.bool(m.correct, false) or not r.root or not finite(x) or abs(x) >= 1e6 then return s end
-    local u, w = string.format("%." .. d .. "f", x), string.format("%.15f", r.root)
-    local k = 0
-    while k < #u and u:sub(k + 1, k + 1) == w:sub(k + 1, k + 1) do k = k + 1 end
-    if tonumber(u) == tonumber(string.format("%." .. d .. "f", r.root)) then k = #u end
-    if k == 0 or u:sub(1, k) == "-" then return s end
-    local function c(z) return C.lang == "en" and z or (z:gsub("%.", function() return "{,}" end)) end
-    return "\\underline{" .. c(u:sub(1, k)) .. "}" .. c(u:sub(k + 1))
-  end
+  local function correct(x, s) return K.bool(m.correct, false) and r.root and T.correct(C, x, s, r.root, d) or s end
   local function fx(v) return finite(v) and T.fixed(v, d, C.lang, true) or "\\text{--}" end
   local Z = type(m.columns) == "string" and (m.columns:find("prior") or m.columns:find("posterior")) and T.contraction(P, "numTable")
   local columns = {
