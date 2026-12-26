@@ -1,0 +1,41 @@
+%% hhgymnumericslibrarypde.code.tex -- Waermeleitung und Randwerte auf Gittern
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \numHeat, \numHeatMap, \numHeatTable[<Optionen>]{explicit, u=sin(pi*x), n=10, dt=0.004, steps=50}
+%% \numStencil[<Optionen>]{explicit}            auch implicit, crank nicolson, five point
+%% \numPlate, \numPlateTable[<Optionen>]{top=1, left=0, right=0, bottom=0, n=20}
+%% \numHatFunctions[<Optionen>]{0,1,2,4}, \numFem, \numFemSystem[<Optionen>]{f=1, n=4}
+%% Rechnung: hhgym-numerics-pde.lua, hhgym-base-pde.lua
+\usetikznumericslibrary{linear}\makeatletter % Matrizen
+\tikzset{
+  num warm/.style={fill=red!75!orange!#1!white, draw=red!75!orange!#1!white, line width=0.15pt},
+  num cold/.style={fill=numcolor!#1!white, draw=numcolor!#1!white, line width=0.15pt},
+  num color frame/.style={draw=black, line width=0.4pt},
+  num isotherm/.style={draw=black!75, line width=0.5pt},
+  num flow arrow/.style={draw=black, line width=0.5pt, -{Stealth[length=3pt]}},
+  num plate border/.style={draw=black, line width=0.8pt},
+  num fixed block/.style={draw=black, line width=0.8pt},
+  num plate cell/.style={draw=black!50, line width=0.4pt},
+  num plate edge/.style={fill=numcolor!15},
+  num stencil line/.style={draw=black!60, line width=0.8pt},
+  num stencil known/.style={num dot, fill=numcolor, draw=none, minimum size=7pt},
+  num stencil wanted/.style={num dot, fill=white, draw=red!75!black, line width=1.1pt, minimum size=7pt},
+  num stencil label/.style={inner sep=1pt, font=\small},
+  num hat/.style={draw=black!55, line width=0.6pt, densely dashed},
+  num element solution/.style={draw=numcolor, line width=1.2pt},
+  num exact profile/.style={draw=red!75!black, line width=0.9pt},
+}
+\g@addto@macro\num@bwstyles{\tikzset{
+  num warm/.style={fill=black!\the\numexpr#1*7/10\relax!white, draw=black!\the\numexpr#1*7/10\relax!white, line width=0.15pt},
+  num cold/.style={fill=black!\the\numexpr#1*2/10\relax!white, draw=black!\the\numexpr#1*2/10\relax!white, line width=0.15pt},
+  num exact profile/.append style={draw=black!50}}}
+\newcommand\numHeat[2][]{\num@drawmethod{numHeat}{#1}{#2}}
+\newcommand\numHeatMap[2][]{\num@drawmethod{numHeatMap}{#1}{#2}}
+\newcommand\numHeatTable[2][]{\num@drawmethod{numHeatTable}{#1}{#2}}
+\newcommand\numStencil[2][]{\num@draw{numStencil}{#1}{\num@arg{#2}}}
+\newcommand\numPlate[2][]{\num@drawmethod{numPlate}{#1}{#2}}
+\newcommand\numPlateTable[2][]{\num@drawmethod{numPlateTable}{#1}{#2}}
+\newcommand\numHatFunctions[2][]{\num@draw{numHatFunctions}{#1}{\num@arg{#2}}}
+\newcommand\numFem[2][]{\num@drawmethod{numFem}{#1}{#2}}
+\newcommand\numFemSystem[2][]{\num@text{numFemSystem}{#1}{#2}{}}
+\endinput

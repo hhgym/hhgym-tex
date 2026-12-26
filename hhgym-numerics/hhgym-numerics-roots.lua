@@ -16,6 +16,7 @@ local function entry(P, n)
 end
 -- Groesse als Zahl; zweiter Wert: fertiger Text statt einer Zahl
 function T.quantity(spec, what, C)
+  if T.ispde(spec) then return T.pdequantity(spec, what, C) end
   if T.isfunctions(spec) then return T.functionsquantity(spec, what, C) end
   if T.isoptimize(spec) then return T.optimizequantity(spec, what, C) end
   if T.isorthogonal(spec) then return T.orthogonalquantity(spec, what, C) end

@@ -287,6 +287,16 @@ $h<\frac{2}{|\lambda|}$, the second one for every $h$. For stiff equations $|\la
 \de{Die schnelle Fourier-Transformation teilt die Werte in solche mit gerader und ungerader Nummer. Beide Hälften transformiert man für sich und setzt sie mit $X_k=G_k+W^kU_k$ und $X_{k+n/2}=G_k-W^kU_k$ zusammen. Wiederholt man das bis zur Länge 1, bleiben $\frac n2\log_2n$ Multiplikationen statt $n^2$.}
 \en{The fast Fourier transform splits the values into those with even and odd numbers. Both halves are transformed on their own and combined with $X_k=G_k+W^kU_k$ and $X_{k+n/2}=G_k-W^kU_k$. Repeating this down to length 1 leaves $\frac n2\log_2n$ multiplications instead of $n^2$.}
 
+\subsection{\de{Rechnen auf Gittern}\en{Calculating on grids}}
+\de{Die zweite Ableitung ersetzt man durch $\frac{u_{i-1}-2u_i+u_{i+1}}{\Delta x^2}$. Das explizite Verfahren der Wärmeleitung lautet damit $u_i^{k+1}=u_i^k+r\,(u_{i-1}^k-2u_i^k+u_{i+1}^k)$ mit $r=\frac{\alpha\Delta t}{\Delta x^2}$. Eine Zickzackschwingung wird in jedem Schritt etwa mit $1-4r$ multipliziert; für $r>\frac12$ ist dieser Faktor kleiner als $-1$, und sie schaukelt sich auf. Das implizite Verfahren teilt stattdessen durch $1+4r$ und bleibt immer stabil.}
+\en{The second derivative is replaced by $\frac{u_{i-1}-2u_i+u_{i+1}}{\Delta x^2}$. The explicit method for heat conduction then reads $u_i^{k+1}=u_i^k+r\,(u_{i-1}^k-2u_i^k+u_{i+1}^k)$ with $r=\frac{\alpha\Delta t}{\Delta x^2}$. A zigzag oscillation is multiplied by about $1-4r$ in every step; for $r>\frac12$ this factor is less than $-1$, and it builds up. The implicit method divides by $1+4r$ instead and always stays stable.}
+
+\de{Auf der Platte liefert dieselbe Formel in beiden Richtungen $u_{i,j}=\frac14(u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1})$. Das Gitter wird mit SOR gelöst, bis sich kein Wert mehr um $10^{-8}$ ändert; die Farben und Linien entstehen durch Interpolation zwischen den Gitterpunkten.}
+\en{On the plate the same formula in both directions gives $u_{i,j}=\frac14(u_{i+1,j}+u_{i-1,j}+u_{i,j+1}+u_{i,j-1})$. The grid is solved with SOR until no value changes by $10^{-8}$ any more; colours and lines result from interpolation between the grid points.}
+
+\de{Bei finiten Elementen multipliziert man $-u''=f$ mit jeder Hutfunktion und integriert: $\int u'\varphi_i'\,\mathrm dx=\int f\varphi_i\,\mathrm dx$. Daraus entsteht ein Gleichungssystem mit nur drei Zahlen je Zeile. In einem Stab stimmen die Werte an den Knoten sogar genau, sofern die Integrale rechts genau sind.}
+\en{For finite elements one multiplies $-u''=f$ by every hat function and integrates: $\int u'\varphi_i'\,\mathrm dx=\int f\varphi_i\,\mathrm dx$. This gives a system of equations with only three numbers per row. In a rod the values at the nodes are even exact, provided the integrals on the right are exact.}
+
 \subsection{\de{Genauigkeit}\en{Accuracy}}
 \de{Das Paket rechnet mit etwa 16 geltenden Ziffern, das Horner-Schema mit genauen Brüchen. Fehler unter ungefähr $10^{-15}$ kann es nicht
 mehr unterscheiden und zeigt sie als 0. Die genaue Nullstelle $x^*$ für Fehler und unterstrichene Ziffern bestimmt es im Hintergrund.}

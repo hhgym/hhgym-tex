@@ -1,0 +1,240 @@
+% hhgym-numerics, Bibliothek / library pde
+\hhgymLibrarySection{pde}{\de{Wärmeleitung und Randwerte auf Gittern}\en{Heat conduction and boundary values on grids}}\label{sec:pde}
+\de{Hängt eine Größe von Ort und Zeit oder von zwei Ortskoordinaten ab, rechnet man auf einem Gitter: Jeder Punkt bekommt einen Wert, und die Gleichung verbindet ihn mit seinen Nachbarn. Die Bibliothek behandelt die Wärmeleitung in einem Stab, die Temperatur oder das Potential auf einer Platte und finite Elemente in einem Stab. Sie lädt \texttt{linear} mit.}\en{If a quantity depends on place and time or on two coordinates, one calculates on a grid: every point gets a value, and the equation connects it with its neighbours. The library treats heat conduction in a rod, the temperature or potential on a plate, and finite elements in a rod. It also loads \texttt{linear}.}
+
+\subsection{\de{Wärmeleitung im Stab}\en{Heat conduction in a rod}}
+\de{Die Temperatur $u(x,t)$ erfüllt $u_t=\alpha\,u_{xx}$.}\en{The temperature $u(x,t)$ satisfies $u_t=\alpha\,u_{xx}$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{explicit}{}{\de{neuer Wert direkt aus den alten, stabil nur für $r=\frac{\alpha\Delta t}{\Delta x^2}\le\frac12$; gilt ohne Angabe}\en{new value directly from the old ones, stable only for $r=\frac{\alpha\Delta t}{\Delta x^2}\le\frac12$; the default}}
+\TAline{implicit}{}{\de{in jedem Schritt ein Gleichungssystem, immer stabil}\en{a system of equations in every step, always stable}}
+\TAline{crank nicolson}{}{\de{Mittel aus beiden, genauer}\en{average of both, more accurate}}
+\TAline{u}{sin(pi*x)}{\de{Temperatur am Anfang}\en{temperature at the beginning}}
+\TAline{length, n}{1, 10}{\de{Länge des Stabes und Zahl der Teile, sonst 1 und 10}\en{length of the rod and number of parts, otherwise 1 and 10}}
+\TAline{dt, r}{0.004}{\de{Zeitschritt oder stattdessen $r$, sonst $r=0{,}4$}\en{time step or instead $r$, otherwise $r=0.4$}}
+\TAline{steps}{20}{\de{Zahl der Zeitschritte}\en{number of time steps}}
+\TAline{alpha}{1}{\de{Temperaturleitfähigkeit}\en{thermal diffusivity}}
+\TAline{left, right}{0, insulated}{\de{feste Temperatur an den Enden oder \texttt{insulated} (isoliert); sonst bleibt der Anfangswert}\en{fixed temperature at the ends or \texttt{insulated}; otherwise the initial value stays}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numHeat}
+\begin{NewMacroBox}{numHeat}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet Temperaturverläufe zu mehreren Zeiten.}\en{Draws temperature profiles at several times.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{4.5}
+\TOline{show}{\numDocAuto}{\de{Zeitschritte, zum Beispiel \texttt{\{0,10,50\}}}\en{time steps, e.\,g. \texttt{\{0,10,50\}}}}
+\TOline{points}{\numDocAuto}{\de{Gitterpunkte, sonst bis 20 Teile}\en{grid points, otherwise up to 20 parts}}
+\TOline{x label, y label}{\$x\$, \$u\$}{\de{Namen der Achsen}\en{names of the axes}}
+\numDocLegend
+\numDocDigits{4}
+\TOline{statement}{false}{\de{Zahl $r$ und Stabilität darunter}\en{number $r$ and stability below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numHeat[statement]{u=sin(pi*x), n=10, dt=0.004, steps=50}\par
+\numHeat[statement, show={0,2,6,10}, range=-0.5:1.6, height=3.5]
+  {u=1-abs(2x-1), n=10, r=0.6, steps=10}\par
+\numHeat[height=3.5]{crank nicolson, u=1, left=0, right=insulated, n=20, dt=0.01, steps=80}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numHeatMap}
+\begin{NewMacroBox}{numHeatMap}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet dieselbe Rechnung als Farbbild über Ort und Zeit.}\en{Draws the same calculation as a colour map over place and time.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{4.5}
+\TOline{resolution}{40}{\de{Farbfelder je Richtung}\en{colour cells per direction}}
+\TOline{legend}{true}{\de{Farbskala}\en{colour scale}}
+\TOline{x label, y label}{\$x\$, \$t\$}{\de{Namen der Achsen}\en{names of the axes}}
+\TOline{statement}{false}{\de{Zahl $r$ und Stabilität darunter}\en{number $r$ and stability below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numHeatMap{crank nicolson, u=sin(pi*x)+sin(3*pi*x)/2, n=40, dt=0.002, steps=80}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numHeatTable}
+\begin{NewMacroBox}{numHeatTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt die Werte als Tabelle, mit Lücken zum Weiterrechnen.}\en{Writes the values as a table, with gaps to continue the calculation.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{\numDocAuto}{\de{Zeitschritte, sonst die ersten zwölf}\en{time steps, otherwise the first twelve}}
+\numDocDigits{3}
+\TOline{statement}{false}{\de{Zahl $r$ und Stabilität darunter}\en{number $r$ and stability below}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numHeatTable[digits=1, gaps=4, statement]{u=100*x*(1-x), n=5, r=0.5, steps=4}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numStencil}
+\begin{NewMacroBox}{numStencil}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{method}}}
+\de{Zeichnet, welche Gitterpunkte ein Verfahren verknüpft: \texttt{explicit}, \texttt{implicit}, \texttt{crank nicolson} oder \texttt{five point} für die Platte. Gesuchte Werte sind leere Kreise.}\en{Draws which grid points a method connects: \texttt{explicit}, \texttt{implicit}, \texttt{crank nicolson}, or \texttt{five point} for the plate. Unknown values are empty circles.}
+\begin{hhgymTable}
+\OptHead
+\TOline{scale}{1.3}{\de{Abstand der Punkte in cm}\en{distance of the points in cm}}
+\TOline{labels}{true}{\de{Punkte beschriften}\en{label the points}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numStencil[scale=1]{explicit}\quad\numStencil[scale=1]{implicit}\quad
+\numStencil[scale=1]{crank nicolson}\par\numStencil{five point}
+\end{tkzexample}
+
+\subsection{\de{Temperatur auf einer Platte}\en{Temperature on a plate}}
+\de{Im Gleichgewicht erfüllt die Temperatur die Laplace-Gleichung $u_{xx}+u_{yy}=0$. Auf dem Gitter heißt das: Jeder Wert ist das Mittel seiner vier Nachbarn. Dasselbe gilt für das elektrische Potential im leeren Raum.}\en{In equilibrium the temperature satisfies the Laplace equation $u_{xx}+u_{yy}=0$. On the grid this means: every value is the average of its four neighbours. The same holds for the electric potential in empty space.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{left, right, bottom, top}{0}{\de{Werte an den Rändern, Zahlen oder Terme mit \texttt{x}, der Länge ab links oder unten}\en{values on the edges, numbers or terms with \texttt{x}, the length from the left or the bottom}}
+\TAline{width, height}{1, 1}{\de{Größe der Platte}\en{size of the plate}}
+\TAline{n}{20}{\de{Zahl der Teile in der Breite}\en{number of parts across}}
+\TAline{fixed}{\{(0.3,0.4,0.7,0.5,1)\}}{\de{Rechtecke mit festem Wert: zwei Ecken und der Wert}\en{rectangles with a fixed value: two corners and the value}}
+\TAline{source}{1}{\de{Wärmequelle $q$ als Term mit \texttt{x} und \texttt{y}: $u_{xx}+u_{yy}=-q$}\en{heat source $q$ as a term with \texttt{x} and \texttt{y}: $u_{xx}+u_{yy}=-q$}}
+\TAline{steps}{5}{\de{nur so viele Schritte, sonst bis zur Lösung}\en{only this many steps, otherwise until the solution is reached}}
+\TAline{jacobi, gauss seidel, sor}{}{\de{Verfahren, sonst Gauß-Seidel bei \texttt{steps}, sonst SOR; \texttt{omega} wie in Abschnitt~\ref{sec:linear}}\en{method, otherwise Gauss-Seidel with \texttt{steps}, otherwise SOR; \texttt{omega} as in section~\ref{sec:linear}}}
+\TAline{start}{0}{\de{Startwert innen}\en{initial value inside}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numPlate}
+\begin{NewMacroBox}{numPlate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet Farben und Linien gleicher Temperatur.}\en{Draws colours and lines of equal temperature.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width, height}{5, \numDocAuto}{\de{Größe in cm}\en{size in cm}}
+\TOline{ticks, y ticks}{\numDocAuto}{\de{Abstand der Striche auf den Achsen oder \texttt{none}}\en{distance of the ticks on the axes, or \texttt{none}}}
+\TOline{colors}{true}{\de{Farben}\en{colours}}
+\TOline{resolution}{40}{\de{Farbfelder in der Breite}\en{colour cells across}}
+\TOline{levels}{9}{\de{Zahl der Linien oder eine Liste ihrer Werte}\en{number of lines or a list of their values}}
+\TOline{field}{false}{\de{Pfeile vom hohen zum niedrigen Wert: Wärmestrom oder elektrisches Feld}\en{arrows from high to low values: heat flow or electric field}}
+\TOline{grid}{false}{\de{Rechengitter}\en{computing grid}}
+\TOline{legend}{true}{\de{Farbskala}\en{colour scale}}
+\TOline{x label, y label}{\$x\$, \$y\$}{\de{Namen der Achsen}\en{names of the axes}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numPlate[width=4]{top=100, n=30}\qquad
+\numPlate[width=4, field, levels=7]{n=40,
+  fixed={(0.25,0.3,0.75,0.35,-1)(0.25,0.65,0.75,0.7,1)}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numPlateTable}
+\begin{NewMacroBox}{numPlateTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt die Werte in die Felder. Der Rand ist farbig.}\en{Writes the values into the cells. The border is coloured.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{2}
+\TOline{cell width}{\numDocAuto}{\de{Breite der Felder in cm}\en{width of the cells in cm}}
+\TOline{statement}{false}{\de{Zahl der Schritte und letzte Änderung darunter}\en{number of steps and last change below}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numPlateTable[digits=1, statement]{top=100, n=4, steps=3}\par
+\numPlateTable[digits=1, statement]{top=100, n=4}
+\end{tkzexample}
+
+\subsection{\de{Finite Elemente}\en{Finite elements}}
+\de{Für $-u''=f$ mit gegebenen Randwerten setzt man die Lösung aus Dreiecksfunktionen (Hutfunktionen) zusammen: $u\approx u_0\varphi_0+\dots+u_n\varphi_n$. Die Zahlen $u_i$ sind zugleich die Werte an den Knoten.}\en{For $-u''=f$ with given boundary values the solution is composed of triangle functions (hat functions): $u\approx u_0\varphi_0+\dots+u_n\varphi_n$. The numbers $u_i$ are also the values at the nodes.}
+
+\hhgymMacroSection[subsubsection]{numHatFunctions}
+\begin{NewMacroBox}{numHatFunctions}{\oarg{\de{Optionen}\en{options}}\marg{\de{Knoten oder Zahl der Elemente}\en{nodes or number of elements}}}
+\de{Zeichnet die Hutfunktionen.}\en{Draws the hat functions.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width, height}{7, 1.8}{\de{Breite und Höhe in cm}\en{width and height in cm}}
+\TOline{labels}{true}{\de{Knoten und Funktionen beschriften}\en{label nodes and functions}}
+\TOline{sum}{false}{\de{ihre Summe, überall 1}\en{their sum, 1 everywhere}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numHatFunctions[sum]{0,1,2,4}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numFem}
+\begin{NewMacroBox}{numFem}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet die Näherung aus finiten Elementen und die genaue Lösung.}\en{Draws the finite element approximation and the exact solution.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f}{1}{\de{rechte Seite als Term}\en{right-hand side as a term}}
+\TAline{from, to, n}{0, 1, 4}{\de{Intervall und Zahl gleich langer Elemente}\en{interval and number of elements of equal length}}
+\TAline{nodes}{\{0,0.2,1\}}{\de{stattdessen eigene Knoten}\en{instead your own nodes}}
+\TAline{left, right}{0, 0}{\de{Randwerte}\en{boundary values}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{4}
+\TOline{hats}{true}{\de{Hutfunktionen mal $u_i$}\en{hat functions times $u_i$}}
+\TOline{exact}{true}{\de{genaue Lösung}\en{exact solution}}
+\TOline{points}{true}{\de{Werte an den Knoten}\en{values at the nodes}}
+\TOline{labels}{false}{\de{Knoten mit $x_0$, $x_1$, \dots\ beschriften}\en{label the nodes $x_0$, $x_1$, \dots}}
+\numDocLegend
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-0}, \texttt{num-1}, \dots\ sind die Werte an den Knoten.}\en{Coordinates: \texttt{num-0}, \texttt{num-1}, \dots\ are the values at the nodes.}
+
+\hhgymMacroSection[subsubsection]{numFemSystem}
+\begin{NewMacroBox}{numFemSystem}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt das Gleichungssystem für die inneren Knoten und seine Lösung auf.}\en{Writes down the system of equations for the inner nodes and its solution.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{E}{f=12*x, n=4, right=0.5}
+\numFem{E}\par
+\numFemSystem{f=12*x, n=4, right=0.5}
+\end{tkzexample}
+
+\subsection{\de{Einzelne Werte}\en{Single values}}
+\de{\cs{numValue}, \cs{numRawValue} und \cs{numStore} aus dem Kern kennen diese Größen für Stab und Platte:}\en{\cs{numValue}, \cs{numRawValue} and \cs{numStore} from the core know these quantities for rod and plate:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{temperature 0.5}{temperature 0.5}{\de{Stab: Temperatur an dieser Stelle nach dem letzten Schritt}\en{rod: temperature at this place after the last step}}
+\TAline{r}{r}{\de{Stab: die Zahl $r$}\en{rod: the number $r$}}
+\TAline{temperature 0.5 0.5}{temperature 0.5 0.5}{\de{Platte: Wert an der Stelle $(x|y)$}\en{plate: value at the place $(x,y)$}}
+\TAline{steps}{steps}{\de{Platte: Zahl der Schritte}\en{plate: number of steps}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numValue{u=sin(pi*x), n=10, dt=0.004, steps=25}{temperature 0.5}, \quad
+\numValue{top=100, n=10}{temperature 0.5 0.5}
+\end{tkzexample}
+
+\subsection{\de{Stile dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{num warm=60}{fill=red!75!orange!\#1!white}{\de{hohe Werte, Stärke von 0 bis 100}\en{high values, strength from 0 to 100}}
+\hhgymStyle{area}{num cold=60}{fill=numcolor!\#1!white}{\de{negative Werte}\en{negative values}}
+\hhgymStyle{line}{num color frame}{draw=black, line width=0.4pt}{\de{Rand der Farbskala}\en{border of the colour scale}}
+\hhgymStyle{line}{num isotherm}{draw=black!75, line width=0.5pt}{\de{Linien gleicher Temperatur}\en{lines of equal temperature}}
+\hhgymStyle{line}{num flow arrow}{draw=black, line width=0.5pt, -\{Stealth[length=3pt]\}}{\de{Wärmestrom}\en{heat flow}}
+\hhgymStyle{line}{num plate border}{draw=black, line width=0.8pt}{\de{Rand der Platte}\en{border of the plate}}
+\hhgymStyle{line}{num fixed block}{draw=black, line width=0.8pt}{\de{Rechtecke mit festem Wert}\en{rectangles with a fixed value}}
+\hhgymStyle{line}{num plate cell}{draw=black!50, line width=0.4pt}{\de{Felder der Tabelle}\en{cells of the table}}
+\hhgymStyle{area}{num plate edge}{fill=numcolor!15}{\de{Felder mit festem Wert}\en{cells with a fixed value}}
+\hhgymStyle{line}{num stencil line}{draw=black!60, line width=0.8pt}{\de{Verbindungen im Rechenschema}\en{connections in the scheme}}
+\hhgymStyle{dot}{num stencil known}{num dot, fill=numcolor, draw=none, minimum size=7pt}{\de{bekannte Werte}\en{known values}}
+\hhgymStyle{dot}{num stencil wanted}{num dot, fill=white, draw=red!75!black, line width=1.1pt, minimum size=7pt}{\de{gesuchte Werte}\en{unknown values}}
+\hhgymStyle{text}{num stencil label}{inner sep=1pt, font=\textbackslash small}{\de{ihre Namen}\en{their names}}
+\hhgymStyle{line}{num hat}{draw=black!55, line width=0.6pt, densely dashed}{\de{Hutfunktionen}\en{hat functions}}
+\hhgymStyle{line}{num element solution}{draw=numcolor, line width=1.2pt}{\de{Näherung}\en{approximation}}
+\hhgymStyle{line}{num exact profile}{draw=red!75!black, line width=0.9pt}{\de{genaue Lösung}\en{exact solution}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num warm/.style={fill=violet!#1!yellow!30, draw=none}, num isotherm/.append style={draw=white},
+  num stencil known/.append style={fill=green!50!black}}
+\numPlate[width=3.5]{top=100, n=20}\qquad\numStencil{explicit}
+\end{tkzexample}

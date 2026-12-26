@@ -52,8 +52,8 @@ Bézierkurven sowie numerische Ableitungen und Rundungsfehler.
 
 ## Bibliotheken
 
-Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal,optimize,functions]{hhgym-numerics}` oder
-`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal,optimize,functions}`.
+Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal,optimize,functions,pde]{hhgym-numerics}` oder
+`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal,optimize,functions,pde}`.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -69,6 +69,7 @@ Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,erro
 | `orthogonal` | `\numGramSchmidt`, `\numGramSchmidtPlot`, `\numProjection`, `\numGramSchmidtLoss`, `\numGramSchmidtFunctions`, `\numBasis`, `\numBasisFormula`, `\numBasisTable`, `\numOrthogonality`, `\numGaussNodes`, `\numExpansion`, `\numExpansionTable`, `\numExpansionCompare`, `\numHarmonic`, `\numZernike` | Gram-Schmidt-Verfahren, orthogonale Funktionensysteme, beste Näherung |
 | `optimize` | `\numFit`, `\numFitSteps`, `\numFitTable`, `\numFitIterations`, `\numExtremum`, `\numExtremumTable`, `\numDescent`, `\numDescentTable`, `\numFeasible`, `\numSimplex` | Ausgleichsrechnung, Extremstellen, lineare Optimierung |
 | `functions` | `\numTaylor`, `\numTaylorSteps`, `\numPade`, `\numApproximation`, `\numApproximationTable`, `\numCordic`, `\numCordicTable`, `\numConstantTable`, `\numConstantPlot`, `\numConstantFormula`, `\numPowerSteps`, `\numRandom`, `\numRandomPlot`, `\numButterfly`, `\numFourierTable`, `\numFourierCost` | Taylor, CORDIC, π und e, schnelles Potenzieren, Zufallszahlen, FFT |
+| `pde` | `\numHeat`, `\numHeatMap`, `\numHeatTable`, `\numStencil`, `\numPlate`, `\numPlateTable`, `\numHatFunctions`, `\numFem`, `\numFemSystem` | Wärmeleitung, Temperatur auf einer Platte, finite Elemente |
 
 ## Benötigt
 
