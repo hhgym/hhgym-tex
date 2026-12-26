@@ -55,7 +55,7 @@ DG.kinds.perspconstruction = function(sc, oo, a, st)
     local function dot(k, p, txt, anchor)
       if not sh(k) then return end
       out:add("\\fill[dg vanishing point" .. xs(k) .. "] " .. out:pt(p[1], p[2]) .. " circle[radius=1.2pt];")
-      if txt then out:add("\\node[dg label, anchor=" .. (anchor or "south") .. xs(k) .. "] at " .. out:pt(p[1], p[2]) .. " {$" .. txt .. "$};") end
+      if txt then out:add("\\node[dg label, " .. I.labelopt(oo, anchor or "south", txt) .. xs(k) .. "] at " .. out:pt(p[1], p[2]) .. " {$" .. txt .. "$};") end
     end
     -- Grundriss: Kanten der Grundflaeche und Umriss
     local seen, dirs, corners = {}, {}, {}
@@ -97,14 +97,14 @@ DG.kinds.perspconstruction = function(sc, oo, a, st)
     local m = 0.9
     draw(0, "dg picture plane", {bl - m, Y0}, {br + m, Y0})
     if sh(0) then
-      pre[#pre + 1] = "\\node[dg label, anchor=north east" .. xs(0) .. "] at " .. out:pt(br + m, Y0) .. " {" .. lab.pp .. "};"
+      pre[#pre + 1] = "\\node[dg label, " .. I.labelopt(oo, "north east", lab.pp) .. xs(0) .. "] at " .. out:pt(br + m, Y0) .. " {" .. lab.pp .. "};"
     end
     dot(0, eye, lab.S .. "'", "north")
     draw(0, "dg horizon", {bl - m, 0}, {br + m, 0})
     draw(0, "dg horizon", {bl - m, yg}, {br + m, yg})
     if sh(0) then
-      out:add("\\node[dg label, anchor=south west] at " .. out:pt(bl - m, 0) .. " {$" .. lab.h .. "$};")
-      out:add("\\node[dg label, anchor=north west] at " .. out:pt(bl - m, yg) .. " {$" .. lab.g .. "$};")
+      out:add("\\node[dg label, " .. I.labelopt(oo, "south west", lab.h, "h") .. "] at " .. out:pt(bl - m, 0) .. " {$" .. lab.h .. "$};")
+      out:add("\\node[dg label, " .. I.labelopt(oo, "north west", lab.g, "g") .. "] at " .. out:pt(bl - m, yg) .. " {$" .. lab.g .. "$};")
     end
     -- naechste Ecke
     local near, nd = nil, math.huge

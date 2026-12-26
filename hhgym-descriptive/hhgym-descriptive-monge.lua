@@ -13,11 +13,7 @@ local vadd, vsub, vmul, vdot, vcross, vnorm, vunit, vlerp =
   Vec.add, Vec.sub, Vec.scale, Vec.dot, Vec.cross, Vec.norm, Vec.unit0, Vec.lerp
 local sqrt, abs, floor, pi, min, max = math.sqrt, math.abs, math.floor, math.pi, math.min, math.max
 
-local function sub(oo, t)
-  local r = {solution = oo.solution, step = nil}
-  for k, v in pairs(t or {}) do r[k] = v end
-  return r
-end
+local sub = I.part
 -- Zeichenbereich der Szene
 local function extent(sc, m)
   local e = {math.huge, math.huge, math.huge, -math.huge, -math.huge, -math.huge}
@@ -58,7 +54,7 @@ DG.kinds.tracepoints = function(sc, oo, a, st)
     if abs(d[k]) < 1e-9 then return end
     local t = (c - A[k]) / d[k]
     T[#T + 1] = t
-    if name and name ~= "-" then sc:adddot(name, vlerp(A, B, t), sub(oo, {["label pos"] = oo["label pos"], style = "dg trace point"}), st) end
+    if name and name ~= "-" then sc:adddot(name, vlerp(A, B, t), sub(oo, {style = "dg trace point"}), st) end
   end
   hit(3, z1, nm[1])
   hit(2, y2, nm[2])
@@ -105,7 +101,7 @@ DG.kinds.tracelines = function(sc, oo, a, st)
     box[k], box[k + 3] = val, val
     local U, W = clipline(q, dir, box)
     if U then
-      sc:addline(U, W, sub(oo, {views = views, label = name, ["label at"] = oo["label at"] or "0.15", style = oo.style}), st, "dg trace")
+      sc:addline(U, W, sub(oo, {views = views, label = name, t = 0.15, style = oo.style}), st, "dg trace")
     end
   end
   trace(3, z1, vcross(N, {0, 0, 1}), nm[1], "top")
@@ -140,11 +136,11 @@ DG.kinds.coverline = function(sc, oo, a, st)
   local s1 = st > 0 and st + 1 or 0
   local s2 = st > 0 and st + 2 or 0
   sc.maxstep = max(sc.maxstep, s2)
-  sc:addline(X[1], X[2], sub(oo, {label = oo.label or "s", ["label at"] = oo["label at"] or "0.22", hidden = "none", occlude = "false"}), s1, "dg cover line")
+  sc:addline(X[1], X[2], sub(oo, {label = oo.label or "s", t = 0.22, hidden = "none", occlude = "false"}), s1, "dg cover line")
   local den = vdot(N, vsub(Q, P))
   if abs(den) > 1e-12 and nm[3] then
     local S = vlerp(P, Q, vdot(N, vsub(V[1], P)) / den)
-    sc:adddot(nm[3], S, sub(oo, {["label pos"] = oo["label pos"]}), s2)
+    sc:adddot(nm[3], S, sub(oo), s2)
   end
   sc.projectors[#sc.projectors + 1] = {names = {nm[1], nm[2]}, o = sub(oo), step = st, show = sc.shown(oo, st), xs = sc.extrastyle(oo, st)}
   if nm[3] then
@@ -193,7 +189,7 @@ DG.kinds.rotate = function(sc, oo, a, st)
     local q = rotated(p, A, k, w)
     R[i] = q
     if vnorm(vsub(p, q)) > 1e-9 then
-      sc:adddot(names[i] or newname(n), q, sub(oo, {["label pos"] = nil, style = "dg rotated point"}), st)
+      sc:adddot(names[i] or newname(n), q, sub(oo, {style = "dg rotated point"}), st)
       if bool(oo.arcs, true) then arc(sc, p, A, k, w, oo, st, oo["arc views"]) end
     end
   end
@@ -234,7 +230,7 @@ DG.kinds.rabatment = function(sc, oo, a, st)
   for _, p in ipairs(P) do local s = vdot(vsub(p, H), k); lo, hi = min(lo, s), max(hi, s) end
   local m = num(oo.margin, 0.4)
   sc:addline(vadd(H, vmul(lo - m, k)), vadd(H, vmul(hi + m, k)),
-    sub(oo, {label = oo.label or (front and "f" or "h"), ["label at"] = "0", occlude = "false"}), st, "dg hinge")
+    sub(oo, {label = oo.label or (front and "f" or "h"), t = 0, occlude = "false"}), st, "dg hinge")
   local names = oo.names and namelist(oo.names) or {}
   local R = {}
   for i, p in ipairs(P) do
@@ -420,7 +416,7 @@ DG.kinds.shadowconstruction = function(sc, oo, a, st)
       local on1 = t1 <= t2
       local nm = names[i] or (n .. "s")
       local base = I.viewlabel(n, nil):gsub("%$", "")
-      sc:adddot(nm, X, sub(oo, {views = on1 and "top" or "front", text = "$" .. base .. "^{s}$", style = "dg shadow point", ["label pos"] = oo["label pos"]}), st)
+      sc:adddot(nm, X, sub(oo, {views = on1 and "top" or "front", text = "$" .. base .. "^{s}$", style = "dg shadow point"}), st)
       local Y
       if virt < math.huge and bool(oo.auxiliary, false) then
         Y = vadd(p, vmul(virt, d))

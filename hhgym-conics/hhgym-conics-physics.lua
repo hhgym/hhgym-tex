@@ -85,10 +85,10 @@ function C.cmds.orbit(spec)
     local d = deg(math.atan(P[2]-S[2], P[1]-S[1])) % 360
     return "anchor=" .. string.format("%.0f", (d + 180) % 360) end
   if ap then
-    H.dot2("conic vertex", peri, labels[2], outward(peri))
-    if apo then H.dot2("conic vertex", apo, labels[3], outward(apo)) end
+    H.dot2("conic vertex", peri, labels[2], outward(peri), "perihelion")
+    if apo then H.dot2("conic vertex", apo, labels[3], outward(apo), "aphelion") end
   end
-  if bool(m.body, true) then H.dot2(sty("conic central body", H.showopt(m.body) or ""), S, labels[1], "below") end
+  if bool(m.body, true) then H.dot2(sty("conic central body", H.showopt(m.body) or ""), S, labels[1], "below", "focus") end
   for i, t in ipairs(H.numlist(m.at)) do
     local P = pos(nu(t))
     H.dot2("conic planet", P); H.coord(name .. "-" .. i, P)

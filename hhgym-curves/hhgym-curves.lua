@@ -17,6 +17,7 @@
 local T = {}
 local K = require("hhgym-base")
 local Cu = require("hhgym-base-curves")
+local Pl = require("hhgym-base-place")
 local cat = require("hhgym-curves-catalog")
 local sqrt, abs, floor, rad, deg, pi = math.sqrt, math.abs, math.floor, math.rad, math.deg, math.pi
 local trim = K.trim
@@ -103,6 +104,7 @@ local function split_opts(str, known)
   local m, rest = {}, {}
   for _, it in ipairs(O.order) do
     if known[it.k] then m[it.k] = it.v == nil and true or it.v
+    elseif it.k == "pos" or it.k == "dist" then           -- liest T.run
     else rest[#rest+1] = it.raw end
   end
   return m, table.concat(rest, ",")
@@ -502,9 +504,16 @@ local function lines(style, segs)
 end
 local function dot(style, p) emit("\\node[curve dot," .. style .. "] at " .. co(p) .. " {};") end
 local function coordinate(name, p) emit("\\coordinate (" .. name .. ") at " .. co(p) .. ";") end
-local function label(text, p, pos)
+-- pos und dist des laufenden Befehls
+local placing
+local function placed(...) return placing and placing:label(...) or nil end
+-- name: Nummer oder fester Name, unter dem pos und dist die Beschriftung auch finden;
+-- false: nicht verschiebbar
+local function label(text, p, pos, name, oncurve)
+  pos = Pl.tikz(name ~= false and placed(text, name) or nil, pos or "above right", oncurve)
   emit("\\node[curve label," .. (pos or "above right") .. "] at " .. co(p) .. " {" .. text .. "};")
 end
+T.placed = placed
 -- Kreis(bogen) um M mit den Achsen u, v (Einheitsvektoren), Winkel a..b in Grad
 local function arc(M, u, v, r, a, b)
   local n = math.max(1, math.ceil(abs(b - a) / 90))
@@ -638,7 +647,7 @@ local quantity = {
   t = function(_, t) return t end,
   arc = function(P, t) return P:S(t) end,
 }
-local K_draw = set("domain;box;samples;color by;colormap;color range;arrow at;label;label at;label position;piece;halo;solution")
+local K_draw = set("domain;box;samples;color by;colormap;color range;arrow at;label;label at;piece;halo;solution")
 function cmd.draw(q)
   local C = get(q)
   if not C then return end
@@ -692,13 +701,18 @@ function cmd.draw(q)
     end
   end
   if m.label then
-    local w = places(C, m["label at"] or "end", only)[1]
+    local a, w = placed(m.label, 1), nil
+    if a and a.at then                    -- Stelle auf dem gezeichneten Stueck, Anteil der Laenge
+      local P = C.pieces[only or 1]
+      local s0, s1 = P:S(lo or P.a), P:S(hi or P.b)
+      w = { P, P:tofS(s0 + math.max(0, math.min(1, a.at))*(s1 - s0)) }
+    else w = places(C, m["label at"] or "end", only)[1] end
     local p = w and w[1]:p(w[2])
-    if p then label(m.label, p, m["label position"]) end
+    if p then label(m.label, p, nil, 1, true) end
   end
 end
 
-local K_point = set("name;label;labels;label position;dot;piece;solution")
+local K_point = set("name;label;labels;dot;piece;solution")
 function cmd.point(q)
   local C = get(q)
   if not C then return end
@@ -711,7 +725,7 @@ function cmd.point(q)
       local n, l = nm(i)
       if n then coordinate(n, p) end
       if K.bool(m.dot, true) then dot(sty("curve point", rest), p) end
-      if l then label(l, p, m["label position"]) end
+      if l then label(l, p, nil, i) end
     end
   end
 end
@@ -734,7 +748,7 @@ function cmd.dots(q)
   lines(sty("curve tick", rest), segs)
 end
 
-local K_tan = set("length;side;name;label;labels;label position;piece;solution;foot")
+local K_tan = set("length;side;name;label;labels;piece;solution;foot")
 local function along(p, u, s) local r = {} for i = 1, #p do r[i] = p[i] + s*u[i] end return r end
 T.along = along
 function cmd.tangent(q)
@@ -751,14 +765,14 @@ function cmd.tangent(q)
       lines(sty("curve tangent", rest), { { along(p, u, a), along(p, u, b) } })
       local n, lb = nm(i)
       if n then coordinate(n, along(p, u, b)) end
-      if lb then label(lb, along(p, u, b), m["label position"]) end
+      if lb then label(lb, along(p, u, b), nil, i) end
     end
   end
 end
 function cmd.normal(q)
   local C = get(q)
   if not C then return end
-  local m, rest = split_opts(q.opts, set("length;side;name;label;labels;label position;piece;solution;to center;mark"))
+  local m, rest = split_opts(q.opts, set("length;side;name;label;labels;piece;solution;to center;mark"))
   local L = places(C, q.args[2], m.piece and num(m.piece))
   local l, nm = num(m.length, 1.5), names(m, #L)
   local bx = wide_box(C, 2)
@@ -786,7 +800,7 @@ function cmd.normal(q)
         end
         local n, lb = nm(i)
         if n then coordinate(n, e) end
-        if lb then label(lb, e, m["label position"]) end
+        if lb then label(lb, e, nil, i) end
       end
     end
   end
@@ -794,7 +808,7 @@ end
 function cmd.osculating(q)
   local C = get(q)
   if not C then return end
-  local m, rest = split_opts(q.opts, set("center;radius;name;label;labels;label position;piece;max radius;solution"))
+  local m, rest = split_opts(q.opts, set("center;radius;name;label;labels;piece;max radius;solution"))
   local L = places(C, q.args[2], m.piece and num(m.piece))
   local rmax, nm = num(m["max radius"], 50), names(m, #L)
   for i, w in ipairs(L) do
@@ -814,7 +828,7 @@ function cmd.osculating(q)
         local n, lb = nm(i)
         if on(m.center) then dot("curve center", c) end
         if n then coordinate(n, c) end
-        if lb then label(lb, c, m["label position"]) end
+        if lb then label(lb, c, nil, i) end
       end
     elseif c or not C.space then warn("Kruemmungskreis: Kruemmung (fast) null") end
   end
@@ -874,7 +888,7 @@ end
 function cmd.intersections(q)
   local A, B = get(q, 1), get(q, 2)
   if not (A and B) then return end
-  local m, rest = split_opts(q.opts, set("name;labels;label position;dot;solution"))
+  local m, rest = split_opts(q.opts, set("name;labels;dot;solution"))
   local pts = {}
   for _, P in ipairs(A.pieces) do for _, Q in ipairs(B.pieces) do
     for _, s in ipairs(Cu.intersect(P, Q)) do
@@ -890,7 +904,7 @@ function cmd.intersections(q)
     local n, lb = nm(i)
     if n then coordinate(n, p) end
     if K.bool(m.dot, true) then dot(sty("curve intersection", rest), p) end
-    if lb then label(lb, p, m["label position"]) end
+    if lb then label(lb, p, nil, i) end
   end
 end
 -- Fadengrafik: Punkt i der ersten mit Punkt factor*i + offset der zweiten Kurve verbinden
@@ -947,7 +961,7 @@ end
 function cmd.pedal(q)
   local C = get(q)
   if not C then return end
-  local m, rest = split_opts(q.opts, set("point;name;label;labels;label position;mark;solution"))
+  local m, rest = split_opts(q.opts, set("point;name;label;labels;mark;solution"))
   local M = point(m.point, C.ctx.env) or { 0, 0 }
   local L = places(C, q.args[2])
   local nm = names(m, #L)
@@ -968,7 +982,7 @@ function cmd.pedal(q)
       dot("curve point", p); dot("curve foot", f)
       local n, lb = nm(i)
       if n then coordinate(n, f) end
-      if lb then label(lb, f, m["label position"]) end
+      if lb then label(lb, f, nil, i) end
     end
   end
   dot("curve pole", M)
@@ -977,7 +991,7 @@ end
 function cmd.unwind(q)
   local C = get(q)
   if not C then return end
-  local m, rest = split_opts(q.opts, set("start;string length;name;label;labels;label position;until;solution"))
+  local m, rest = split_opts(q.opts, set("start;string length;name;label;labels;until;solution"))
   local L = places(C, q.args[2])
   local nm = names(m, #L)
   for i, w in ipairs(L) do
@@ -992,7 +1006,7 @@ function cmd.unwind(q)
       dot("curve point", p); dot("curve foot", e)
       local n, lb = nm(i)
       if n then coordinate(n, e) end
-      if lb then label(lb, e, m["label position"]) end
+      if lb then label(lb, e, nil, i) end
     end
   end
 end
@@ -1134,7 +1148,10 @@ function T.run(q)
   T.view = q.view
   if K.parse(q.opts).map.halo then require("hhgym-curves-space")(T) end
   if not cmd[q.cmd] and cmdlibs[q.cmd] then require((cmdlibs[q.cmd] == "bezier" and "hhgym-numerics-" or "hhgym-curves-") .. cmdlibs[q.cmd])(T) end
+  local m = K.parse(q.opts).map
+  placing = Pl.read(m.pos, m.dist, function(s) warn(s) end)
   local ok, err = xpcall(cmd[q.cmd], debug.traceback, q)
+  for _, n in ipairs(ok and placing and placing:unused() or {}) do warn("pos/dist: eine Beschriftung " .. n .. " gibt es hier nicht") end
   if not ok then warn("interner Fehler bei " .. q.cmd .. ": " .. tostring(err)); out = {} end
   -- Loesungen ausblenden: Platz und benannte Punkte bleiben
   if K.parse(q.opts).map.solution and not q.solutions then

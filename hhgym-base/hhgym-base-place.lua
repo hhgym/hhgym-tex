@@ -8,6 +8,8 @@
 --                                  Stelle auf der x-Achse, nicht eine Beschriftung x
 --   P:get(name)                    Angaben fuer diese Beschriftung oder nil; merkt sich, dass es sie gibt
 --   P:use(name)                    nur merken, dass es sie gibt (Text ist ausgeblendet)
+--   P:label(text, name, ..)        dasselbe fuer eine Beschriftung mit diesem Text: sie heisst wie der
+--                                  Text ohne $ \ _ { } oder wie einer der weiteren Namen (auch Zahlen)
 --   P:unused()                     Liste der Namen, nach denen nie gefragt wurde
 --   Angaben a:  key   Name
 --               pos   Text hinter pos
@@ -16,6 +18,7 @@
 --               x     Stelle auf der x-Achse ("x=2.5")
 --               side  "above", "below left", ...
 --               dist  Abstand in cm
+--               center true bei pos=center (Mitte auf dem Punkt)
 --               all   true, wenn die Angabe ohne Namen kam
 --   Stelle und Seite duerfen zusammen stehen: pos=0.3 below.
 --
@@ -31,6 +34,9 @@
 --   Pl.curve(a, pts, t, side, gap) Lage an einer Kurve: { x, y }, Anker; t, side und gap sind
 --                                  die Vorgaben (ohne side: ueber der Kurve); dist geht senkrecht
 --                                  zur Kurve
+--   Pl.tikz(a, def, oncurve)       Lage als Optionen eines TikZ-Knotens "above", "anchor=30", ..;
+--                                  def: Vorgabe in dieser Form, gilt ohne a unveraendert. oncurve=true:
+--                                  a.at ist eine Stelle auf einer Kurve, kein Winkel
 local Pl = {}
 local K = require("hhgym-base")
 local trim = K.trim
@@ -60,6 +66,7 @@ local function parse(a, s)
     if s:sub(-#w - 1) == " " .. w then head, a.side = trim(s:sub(1, -#w - 2)), w break end
   end
   if head == "" then return end
+  if head == "center" then a.center = true return end
   local x, n = head:match("^(%-?[%d%.]+)%s+from%s+(%S+)$")
   if x and tonumber(x) then a.at, a.from = tonumber(x), n return end
   x = head:match("^x%s*=%s*(%-?[%d%.]+)$")
@@ -120,11 +127,33 @@ function P:get(k)
       local b = {}
       for i, v in pairs(a) do b[i] = v end
       b.dist = a.dist or g.dist
-      if not a.pos then b.pos, b.at, b.from, b.x, b.side = g.pos, g.at, g.from, g.x, g.side end
+      if not a.pos then b.pos, b.at, b.from, b.x, b.side, b.center = g.pos, g.at, g.from, g.x, g.side, g.center end
       return b
     end
     return a
   end
+  return self.all
+end
+local function plain(s) return (tostring(s):gsub("[%$\\{}_%s]", "")) end
+Pl.plain = plain
+function P:label(...)
+  if not self.plain then
+    self.plain = {}
+    for k, a in pairs(self.map) do
+      local b = self.map[self.plain[plain(k)]]
+      if b then                                    -- P_1 in pos und P1 in dist meinen dasselbe
+        for i, v in pairs(a) do if b[i] == nil then b[i] = v end end
+        a.used = true
+      else self.plain[plain(k)] = k end
+    end
+  end
+  local hit
+  for i = 1, select("#", ...) do
+    local n = select(i, ...)
+    local k = n and self.plain[plain(n)]
+    if k then self:use(k); hit = k end
+  end
+  if hit then return self:get(hit) end
   return self.all
 end
 function P:unused()
@@ -136,6 +165,7 @@ end
 
 function Pl.point(a, side, gap)
   local w = type(side) == "number" and side or Pl.angles[side or "above right"]
+  if a and a.center then return 0, 0, "center" end
   if a then w = a.side and Pl.angles[a.side] or a.at and not a.from and a.at or w end
   local d = a and a.dist or gap or 0
   if d < 0 then w, d = w + 180, -d end
@@ -169,12 +199,42 @@ end
 function Pl.curve(a, pts, t, side, gap)
   local p, w = Pl.along(pts, a and a.at or t)
   side = a and a.side or side
+  if a and a.center then return p, "center" end
   -- Senkrechte auf der gewuenschten Seite; ohne Seite nach oben
   local n = cos(rad(w + 90 - (side and Pl.angles[side] or 90))) >= -1e-9 and w + 90 or w - 90
   local s = side and Pl.angles[side] or n
   local d = a and a.dist or gap or 0
   if d < 0 then n, d, s = n + 180, -d, s + 180 end
   return { p[1] + d * cos(rad(n)), p[2] + d * sin(rad(n)) }, anchors[eighth(s)]
+end
+
+-- Richtung einer Vorgabe wie "below right,inner sep=1pt" und die uebrigen Optionen
+local bearing = {}
+for i, n in pairs(anchors) do bearing[n] = 45 * i end
+local function direction(def)
+  local w, rest = nil, {}
+  for _, o in ipairs(K.splittop(def or "")) do
+    o = trim(o)
+    local n = o:match("^anchor%s*=%s*(%-?[%d%.]+)$")
+    if Pl.angles[o] then w = Pl.angles[o]
+    elseif n then w = tonumber(n) + 180
+    elseif bearing[o:match("^anchor%s*=%s*([%a ]+)$")] then w = bearing[o:match("^anchor%s*=%s*([%a ]+)$")]
+    elseif o ~= "" and not o:match("^anchor%s*=") then rest[#rest + 1] = o end
+  end
+  return w or 90, rest
+end
+function Pl.tikz(a, def, oncurve)
+  local w = a and (a.side and Pl.angles[a.side] or not oncurve and not a.from and a.at)
+  if not w and not (a and (a.dist or a.center)) then return def end
+  local w0, rest = direction(def)
+  if a.center then table.insert(rest, 1, "anchor=center") return table.concat(rest, ",") end
+  w = w or w0
+  local d = a.dist
+  if d and d < 0 then w, d = w + 180, -d end
+  local border = (w + 180) % 360
+  table.insert(rest, 1, "anchor=" .. (border % 45 == 0 and anchors[eighth(w)] or string.format("%.4g", border)))
+  if d then rest[#rest + 1] = string.format("shift={(%.4g:%.4gcm)},inner sep=0pt", w % 360, d) end
+  return table.concat(rest, ",")
 end
 
 return Pl

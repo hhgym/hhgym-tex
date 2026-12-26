@@ -35,15 +35,16 @@ local word = {} for k, v in pairs(compass) do word[v] = k end
 -- Stelle und Seite einer Beschriftung an der Strecke AB: pos={h=0.3} oder {h=left}, dist={h=3mm}
 local function place(text, at, side, gap)
   local s, p = E.take(text)
+  local own                                -- Abstand aus dist
   if p then
     if p.pos then
       if p.side then side = compass[p.side] end
       if p.at and not p.from then at = p.at end
       if p.from or p.x then fail("pos: " .. p.key .. "=" .. p.pos .. " passt nicht; erwartet wird eine Zahl von 0 bis 1 oder eine Richtung wie below left") end
     end
-    if p.dist then gap = p.dist end
+    if p.dist then gap, own = p.dist, true end
   end
-  return s, at, side, gap
+  return s, at, side, gap, own
 end
 
 local Scene = {}
@@ -60,23 +61,23 @@ end
 function Scene:circle(M, r, n, ...) self:add("\\solidCircle" .. opts(...) .. "{" .. P3(M) .. "}{" .. n4(r) .. "}{" .. P3(n) .. "}") end
 function Scene:label(p, text, side, gap)
   if not text then return end
-  local s, _, sd, g = place(text, 0, side or "E", gap)
-  self:add("\\solidLabel" .. opts("pos=" .. sd, g and "distance=" .. n4(g)) .. "{" .. P3(p) .. "}{" .. s .. "}")
+  local s, _, sd, g, own = place(text, 0, side or "E", gap)
+  self:add("\\solidLabel" .. opts("pos=" .. (word[sd] or sd), g and (own and "dist=" or "gap=") .. n4(g)) .. "{" .. P3(p) .. "}{" .. s .. "}")
 end
 -- Beschriftung an der Strecke AB
 function Scene:side(A, B, text, side, at, gap)
   if not text then return end
-  local s, t, sd, g = place(text, at or 0.5, side or "E", gap)
-  self:add("\\solidLabel" .. opts("pos=" .. sd, g and "distance=" .. n4(g)) .. "{" .. P3(lerp(A, B, t)) .. "}{" .. s .. "}")
+  local s, t, sd, g, own = place(text, at or 0.5, side or "E", gap)
+  self:add("\\solidLabel" .. opts("pos=" .. (word[sd] or sd), g and (own and "dist=" or "gap=") .. n4(g)) .. "{" .. P3(lerp(A, B, t)) .. "}{" .. s .. "}")
 end
 -- benannter Punkt; ohne Beschriftung nur mit show points sichtbar
 function Scene:point(name, p, side, dot)
   local t = self.text(name, "$" .. name .. "$")
   if self.showall then t, dot = t or "$" .. name .. "$", true end
   if not t and not dot then self:add("\\solidPoint[no dot, show label=false]{" .. name .. "}{" .. P3(p) .. "}") return end
-  local s, sd, g = nil, side or "NE", nil
-  if t then s, _, sd, g = place(t, 0, sd) end
-  self:add("\\solidPoint" .. opts(s and "label=" .. s or "show label=false", s and "pos=" .. sd, g and "distance=" .. n4(g), not dot and "no dot") .. "{" .. name .. "}{" .. P3(p) .. "}")
+  local s, sd, g, own = nil, side or "NE", nil
+  if t then s, _, sd, g, own = place(t, 0, sd) end
+  self:add("\\solidPoint" .. opts(s and "label=" .. s or "show label=false", s and "pos=" .. (word[sd] or sd), g and (own and "dist=" or "gap=") .. n4(g), not dot and "no dot") .. "{" .. name .. "}{" .. P3(p) .. "}")
 end
 -- Hilfspunkt, nur mit show points zu sehen
 function Scene:hidden(name, p, side) if self.showall then self:point(name, p, side) end end
@@ -188,7 +189,7 @@ local function command(name, known, fn)
         if not q.upto or l[1] <= q.upto then put("  " .. l[2]) end
       end
       if q.upto and #p.box > 0 then
-        for _, b in ipairs(p.box) do put("  \\solidLabel[node={inner sep=0pt}, distance=0]{" .. P3(b) .. "}{}") end
+        for _, b in ipairs(p.box) do put("  \\solidLabel[node={inner sep=0pt}]{" .. P3(b) .. "}{}") end
       end
       local last = i % columns == 0 or i == #c.pics
       if not grid then put(p.foot .. (i < #c.pics and "\\quad" or "%"))

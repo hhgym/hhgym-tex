@@ -271,7 +271,7 @@ DG.kinds.cut = function(sc, oo, a, st)
           local C = corners(L)
           if #C == 0 then for k = 0, 3 do C[#C + 1] = floor(#L * k / 4) + 1 end end
           for i, nm in ipairs(namelist(oo.names)) do
-            if C[i] and nm ~= "-" then sc:adddot(nm, L[C[i]], {["label pos"] = nil, solution = oo.solution}, st) end
+            if C[i] and nm ~= "-" then sc:adddot(nm, L[C[i]], I.part(oo), st) end
           end
         end
         if keep == "both" then
@@ -485,7 +485,7 @@ DG.kinds.trueshape = function(sc, oo, a, st)
       out:add("\\fill[dg point" .. xs .. "] " .. out:pt(x, y) .. " circle[radius=\\dgPointRadius];")
       local tx = I.viewlabel(q, nil):gsub("%$$", function() return "^{0}$" end)
       if tx:find("_{") then tx = I.viewlabel(q, nil) end
-      out:add("\\node[dg label, anchor=" .. I.anchor_for(x - cx, y - cy) .. xs .. "] (" .. q .. "-0) at (" .. fmt(x) .. "," .. fmt(y) .. ") {" .. tx .. "};")
+      out:add("\\node[dg label, " .. I.labelopt(oo, I.anchor_for(x - cx, y - cy), q) .. xs .. "] (" .. q .. "-0) at (" .. fmt(x) .. "," .. fmt(y) .. ") {" .. tx .. "};")
     end
     local b = boxof(L)
     if oo.label ~= "false" and oo.label ~= "none" then
@@ -782,7 +782,7 @@ DG.kinds.development = function(sc, oo, a, st)
               if abs(vnorm(vsub(p, u1)) + vnorm(vsub(p, u2)) - vnorm(vsub(u1, u2))) < 1e-6 then return true end
             end end)() then
             local y = T0(x)
-            out:add("\\fill[dg point" .. xs .. "] " .. out:pt(y[1] + dx, y[2] + dy) .. " circle[radius=\\dgPointRadius] node[dg label, above right] {" .. I.viewlabel(q, nil) .. "};")
+            out:add("\\fill[dg point" .. xs .. "] " .. out:pt(y[1] + dx, y[2] + dy) .. " circle[radius=\\dgPointRadius] node[dg label, " .. I.labelopt(oo, "south west", q) .. "] {" .. I.viewlabel(q, nil) .. "};")
             break
           end
         end

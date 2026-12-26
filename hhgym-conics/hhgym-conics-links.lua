@@ -121,7 +121,7 @@ function C.cmds.planets(spec)
         if bool(m.positions, true) then
           local lab
           if m.labels and bool(m.labels, true) then lab = C.lang == "de" and names[k] or k:sub(1,1):upper() .. k:sub(2) end
-          H.dot2("planet " .. "body", P, lab, "above right")
+          H.dot2("planet " .. "body", P, lab, "above right", k)
         end
         H.setvalue(k, "r", fmt(r/u)); H.setvalue(k, "nu", fmt(deg(nu) % 360)); H.setvalue(k, "aAU", fmt(el.a))
         H.setvalue(k, "perihelion", fmt(el.a*(1-e))); H.setvalue(k, "aphelion", fmt(el.a*(1+e)))

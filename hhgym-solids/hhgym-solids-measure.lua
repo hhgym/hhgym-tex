@@ -5,6 +5,7 @@ return function(S)
   local v = S.vec
   local num, numlist, bool, strip = S.num, S.numlist, S.bool, S.stripbraces
   local trim = require("hhgym-base").trim
+  local Pl = require("hhgym-base-place")
   local add, sub, mul, dot, cross, norm, unit = v.add, v.sub, v.mul, v.dot, v.cross, v.norm, v.unit
   local deg = 180 / math.pi
 
@@ -60,16 +61,18 @@ return function(S)
     local w = num(op.offset, 0.55) / D.scale
     local function at(p, k) return D.shifted(p, k * nx, k * ny) end
     local t = D.tikz2d
+    local a = S.placed(op, "length")
     if math.abs(w) > 1e-6 then
       local e = 0.08 / D.scale * (w > 0 and 1 or -1)
       t[#t + 1] = "\\draw[" .. tikzopts(op, "solid extension line") .. "]" .. at(it.A, e) .. "--" .. at(it.A, w + e) ..
         " " .. at(it.B, e) .. "--" .. at(it.B, w + e) .. ";"
     end
-    local a = math.deg(math.atan(dy, dx))
-    if a > 90.01 then a = a - 180 elseif a <= -89.99 then a = a + 180 end
+    local turn = math.deg(math.atan(dy, dx))
+    if turn > 90.01 then turn = turn - 180 elseif turn <= -89.99 then turn = turn + 180 end
     local s = text(op, it.value, "")
     t[#t + 1] = "\\draw[" .. tikzopts(op, "solid dimension line") .. "]" .. at(it.A, w) .. "--" .. (s and ("node[" ..
-      nodeopts(op, "solid dimension label" .. (bool(op.sloped, true) and string.format(",rotate=%.2f", a) or "")) .. "]{" .. s .. "}") or "") .. at(it.B, w) .. ";"
+      nodeopts(op, "solid dimension label" .. (bool(op.sloped, true) and string.format(",rotate=%.2f", turn) or "") .. (a and a.at and ",pos=" .. a.at or "")
+      .. (a and (a.side or a.dist) and "," .. Pl.tikz(a, "above", true) or "")) .. "]{" .. s .. "}") or "") .. at(it.B, w) .. ";"
   end
   -- \solidLength[offset=, symbol=, label=, ask]{A}{B}
   S.objects.length = function(sc, obj, op, B)
@@ -107,8 +110,11 @@ return function(S)
     end
     local s = text(op, x, "^\\circ")
     if s then
-      local m = add(P, mul(op["label distance"] and r * num(op["label distance"], 1.55) or 1.25 * r + 0.3, unit(add(a, b))))
-      B.push({ kind = "label", p = m, text = s, op = { color = col, font = op.font or "\\footnotesize", node = LABEL } })
+      -- pos: Anteil des Winkels von a nach b oder eine Richtung; dist: Abstand vom Scheitel
+      local q = S.placed(op, s, "angle")
+      local u = q and q.at and add(mul(math.cos(q.at * w), a), mul(math.sin(q.at * w), e)) or unit(add(a, b))
+      local m = q and q.side and P or add(P, mul(q and q.dist and q.dist / num(S.scene and S.scene.opts and S.scene.opts.scale, 1) or 1.25 * r + 0.3, u))
+      B.push({ kind = "label", p = m, text = s, at = q and q.side and q or nil, oncurve = true, op = { color = col, font = op.font or "\\footnotesize", node = LABEL } })
     end
   end
   -- \solidAngle[radius=, ...]{A}{B}{C}: Winkel ABC mit Scheitel B
@@ -179,7 +185,7 @@ return function(S)
     if op.foot and op.foot ~= true then
       local f = trim(op.foot)
       S.points[f] = F
-      B.push({ kind = "point", name = f, p = F, op = { color = col, pos = op["foot pos"] or "S" } })
+      B.push({ kind = "point", name = f, p = F, at = S.placed(op, f, "foot"), side = "S", op = { color = col } })
     end
     -- rechter Winkel am Lotfuss, Schenkel zu einem Punkt der Ebene
     if bool(op.mark, true) and d > 1e-9 then
@@ -190,7 +196,8 @@ return function(S)
     end
     local s = text(op, d, "")
     if s then
-      B.push({ kind = "label", p = mul(0.5, add(P, F)), text = s, op = { color = col, pos = op.pos or "E", distance = "0.08", font = op.font, node = LABEL } })
+      local a = S.placed(op, s, "height")
+      B.push({ kind = "label", p = add(P, mul(a and a.at or 0.5, sub(F, P))), text = s, at = a, side = "E", oncurve = true, op = { color = col, font = op.font, node = LABEL } })
     end
   end
   -- \solidInclination[..]{A}{B}{Ebene}: Winkel der Geraden AB gegen die Ebene, Scheitel A
@@ -267,9 +274,15 @@ return function(S)
         if l > 1e-6 then
           local nx, ny = -dy / l, dx / l
           if ((x1 + x2) / 2 - cx) * nx + ((y1 + y2) / 2 - cy) * ny < 0 then nx, ny = -nx, -ny end
-          local w = num(op.offset, 0.2) / D.scale
+          local s = text(op, d, "") or ""
+          local a = S.placed(op, s, "edge")
+          local w = (a and a.dist or num(op.offset, 0.2)) / D.scale
+          if a and a.side and Pl.angles[a.side] then
+            local r = math.rad(Pl.angles[a.side])
+            nx, ny = math.cos(r), math.sin(r)
+          end
           D.tikz2d[#D.tikz2d + 1] = "\\node[" .. nodeopts(op, "solid edge length") .. "] at " ..
-            D.shifted(mul(0.5, add(A, C)), w * nx, w * ny) .. "{" .. (text(op, d, "") or "") .. "};"
+            D.shifted(add(A, mul(a and a.at or 0.5, sub(C, A))), w * nx, w * ny) .. "{" .. s .. "};"
         end
       end
     end

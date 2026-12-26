@@ -47,6 +47,7 @@ die sich unterscheiden, mit `\ifhhgymen … \else … \fi` um die ganze Umgebung
 | `\hhgymLibrarySection{Name}{Titel}` | Überschrift „Bibliothek Name: Titel“ |
 | `\hhgymMacroSection{Befehl}`, `NewMacroBox`, `NewEnvBox` | Abschnitt und Kasten je Befehl oder Umgebung |
 | `hhgymTable` mit `\ArgHead`, `\TAline`, `\OptHead`, `\TOline`, `\TOenvline`, `\ValHead` | Tabellen im Kasten: Name, Vorgabe, Bedeutung |
+| `\hhgymPlace[Vorgabe]{Namen}{Beispiel pos}{Beispiel dist}` | zwei Tabellenzeilen für die Optionen `pos` und `dist` |
 | `hhgymStyles`, `\hhgymStyle{Art}{Stil}{Vorgabe}{Bedeutung}` | Stiltabelle mit Probe; Art ist `line`, `area`, `text`, `dot`, `fdot`, `ball`, `dark`, `darktext` oder `none` |
 | `tkzexample`, `tkzltxexample` | Beispiel mit Bild; nur Quelltext |
 | `\hhgymTitleCode`, `\hhgymIndex` | Quelltext des Titelbilds, Befehlsindex |

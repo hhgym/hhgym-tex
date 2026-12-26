@@ -36,6 +36,16 @@ local function readable(a)
 end
 local function style(oo, s, xs) return s .. xs .. (oo.style and (", " .. stripbraces(oo.style)) or "") end
 
+-- Zahl auf der Masslinie p-q, mit ihr gedreht (a Grad); pos=0.3 below, dist=2mm
+local function numbertext(sc, out, oo, xs, p, q, a, txt)
+  local m = I.placed(oo, txt, "text")
+  local t, d = m and m.at or 0.5, m and m.dist
+  local down = m and m.side and m.side:find("below") and true or false
+  if d and d < 0 then down, d = not down, -d end
+  local w, s = a * pi / 180, d and paper(sc, d) * (down and -1 or 1) or 0
+  out:add("\\node[" .. style(oo, "dg dimension text, anchor=" .. (down and "north" or "south") .. (d and ", inner sep=0pt" or "") .. ", rotate=" .. fmt(a), xs)
+    .. "] at " .. out:pt(p[1] + t * (q[1] - p[1]) - s * math.sin(w), p[2] + t * (q[2] - p[2]) + s * math.cos(w)) .. " {" .. txt .. "};")
+end
 -- Masslinie zwischen den Bildpunkten p, q (Enden der Masslinie) mit Text
 local function dimline(sc, out, oo, xs, p, q, txt)
   local dx, dy = q[1] - p[1], q[2] - p[2]
@@ -52,8 +62,7 @@ local function dimline(sc, out, oo, xs, p, q, txt)
   else
     out:add("\\draw[" .. style(oo, "dg dimension, {\\dgDimArrow}-{\\dgDimArrow}", xs) .. "] " .. out:pt(p[1], p[2]) .. "--" .. out:pt(q[1], q[2]) .. ";")
   end
-  local t = num(oo["text at"], 0.5)
-  out:add("\\node[" .. style(oo, "dg dimension text, anchor=south, rotate=" .. fmt(a), xs) .. "] at " .. out:pt(p[1] + t * dx, p[2] + t * dy) .. " {" .. txt .. "};")
+  numbertext(sc, out, oo, xs, p, q, a, txt)
 end
 local function helpline(sc, out, oo, xs, from, to)
   local dx, dy = to[1] - from[1], to[2] - from[2]
@@ -219,14 +228,14 @@ local function circledim(sc, oo, a, st, diameter)
       else
         local ang = readable(w * 180 / pi)
         out:add("\\draw[" .. style(oo, "dg dimension, -{\\dgDimArrow}", xs) .. "] " .. out:pt(p[1], p[2]) .. "--" .. out:pt(q[1], q[2]) .. ";")
-        out:add("\\node[" .. style(oo, "dg dimension text, anchor=south, rotate=" .. fmt(ang), xs) .. "] at " .. out:pt((p[1] + q[1]) / 2, (p[2] + q[2]) / 2) .. " {" .. txt .. "};")
+        numbertext(sc, out, oo, xs, p, q, ang, txt)
       end
     else
       -- Hinweislinie von aussen
       local e = paper(sc, num(oo.offset, 0.55))
       local o1 = {q[1] + e * ux, q[2] + e * uy}
       local s = ux >= -1e-9 and 1 or -1
-      out:add("\\draw[" .. style(oo, "dg dimension, {\\dgDimArrow}-", xs) .. "] " .. out:pt(q[1], q[2]) .. "--" .. out:pt(o1[1], o1[2]) .. "--++(" .. fmt(s * paper(sc, 0.15)) .. ",0) node[dg dimension text, anchor=" .. (s > 0 and "west" or "east") .. "] {" .. txt .. "};")
+      out:add("\\draw[" .. style(oo, "dg dimension, {\\dgDimArrow}-", xs) .. "] " .. out:pt(q[1], q[2]) .. "--" .. out:pt(o1[1], o1[2]) .. "--++(" .. fmt(s * paper(sc, 0.15)) .. ",0) node[dg dimension text, " .. I.labelopt(oo, s > 0 and "west" or "east", "text") .. "] {" .. txt .. "};")
       out:pt(o1[1] + s * paper(sc, 0.9), o1[2])
     end
   end)
@@ -255,7 +264,7 @@ DG.kinds.angledim = function(sc, oo, a, st)
     out:add("\\draw[" .. style(oo, "dg dimension, {\\dgDimArrow}-{\\dgDimArrow}", xs) .. "] " .. out:path(C) .. ";")
     local sx, sy = proj.map(S)
     local m = C[n / 2 + 1]
-    out:add("\\node[" .. style(oo, "dg dimension text, anchor=" .. I.anchor_for(m[1] - sx, m[2] - sy), xs) .. "] at " .. out:pt(m[1], m[2]) .. " {" .. text(sc, oo, wtrue * 180 / pi, "", "\\textdegree") .. "};")
+    out:add("\\node[" .. style(oo, "dg dimension text, " .. I.labelopt(oo, I.anchor_for(m[1] - sx, m[2] - sy), "text"), xs) .. "] at " .. out:pt(m[1], m[2]) .. " {" .. text(sc, oo, wtrue * 180 / pi, "", "\\textdegree") .. "};")
   end)
 end
 
@@ -390,7 +399,7 @@ DG.kinds.sectionline = function(sc, oo, a, st)
       local s = i == 1 and 1 or -1
       local x, y = q[1] + s * paper(sc, 0.1) * dx / l, q[2] + s * paper(sc, 0.1) * dy / l
       out:add("\\draw[" .. style(oo, "dg dimension, -{\\dgDimArrow}", xs) .. "] " .. out:pt(x - h * nx, y - h * ny) .. "--" .. out:pt(x, y) .. ";")
-      out:add("\\node[" .. style(oo, "dg section label, anchor=" .. I.anchor_for(-s * dx, -s * dy), xs) .. "] at " .. out:pt(x - h * nx, y - h * ny) .. " {" .. lab .. "};")
+      out:add("\\node[" .. style(oo, "dg section label, " .. I.labelopt(oo, I.anchor_for(-s * dx, -s * dy), lab), xs) .. "] at " .. out:pt(x - h * nx, y - h * ny) .. " {" .. lab .. "};")
     end
   end)
   local tv = oo["title view"]

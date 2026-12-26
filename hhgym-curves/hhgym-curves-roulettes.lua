@@ -82,7 +82,7 @@ return function(T)
         if K.bool(m.contact, true) then T.dot("curve contact", p) end
         T.dot("curve tracer", e)
         if m.name then T.coordinate(#L > 1 and m.name .. "-" .. i or m.name, e) end
-        if m.label and i == 1 then T.label(m.label, e) end
+        if m.label and i == 1 then T.label(m.label, e, nil, i) end
       end
     end
   end

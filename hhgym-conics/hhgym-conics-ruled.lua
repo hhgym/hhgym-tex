@@ -328,7 +328,7 @@ function R:section(S, m, args, O)
   C.loadlib("quadrics")
   local pl = S:parse_plane(args[2] or "0,0,1,0")
   S:drawlevel(self, function(p) return dot(pl.n, p) - pl.d end, function(p) return self:passcuts(p) end, m,
-    sty("quadric section", H.passthrough(O, { name=1, samples=1, mesh=1, label=1, ["label at"]=1, ["label pos"]=1 })), trim(m.name or "s"))
+    sty("quadric section", H.passthrough(O, { name=1, samples=1, mesh=1, label=1 })), trim(m.name or "s"))
 end
 -- \ruledPoint[..]{Flaeche}{u,v}: Punkt mit Tangentialebene und Normale
 function Scene:obj_ruledpoint(m, args, O)
@@ -350,7 +350,7 @@ function Scene:obj_ruledpoint(m, args, O)
       at = string.format("(%.12g,%.12g,%.12g)", p[1], p[2], p[3]) })
   end
   if m.normal and norm(n) > 0.5 then self:add_curve({ p, add(p, mul(n, m.normal == true and 1 or num(m.normal, 1))) }, "ruled normal", { arrow = "-latex" }) end
-  self:add_dot(p, "quadric dot", m.label, m["label pos"] or "above right", name)
+  self:add_dot(p, "quadric dot", m.label, "above right", name, name)
   H.setvalue(name, "K", fmt(q:gauss(u, v)))
 end
 

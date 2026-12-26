@@ -83,7 +83,7 @@ local function install(T)
           if F[d[1]] and which:find(d[1]) then
             local e = T.along(F.p, F[d[1]], l)
             T.lines(T.sty("curve " .. d[2] .. " vector", rest), { { F.p, e } })
-            if m.labels then T.label("$\\vec{" .. d[1] .. "}$", T.along(F.p, F[d[1]], l + 0.25), "anchor=center,inner sep=1pt") end
+            if m.labels then T.label("$\\vec{" .. d[1] .. "}$", T.along(F.p, F[d[1]], l + 0.25), "anchor=center,inner sep=1pt", d[1]) end
           end
         end
         if K.bool(m.point, true) then T.dot("curve point", F.p) end
@@ -136,7 +136,7 @@ local function install(T)
       local e = { o[1], o[2], o[3] }
       e[i] = e[i] + (l[i] or l[1] or 2)
       T.lines(T.sty("curve axes", rest), { { o, e } })
-      if K.bool(m.labels, true) then T.label(names[i], e, i == 3 and "above,inner sep=1pt" or "below,inner sep=2pt") end
+      if K.bool(m.labels, true) then T.label(names[i], e, i == 3 and "above,inner sep=1pt" or "below,inner sep=2pt", ({ "x", "y", "z" })[i]) end
     end
   end
   -- Flaechenstuecke nach Tiefe sortiert, Helligkeit aus der Normalen

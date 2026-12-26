@@ -370,7 +370,7 @@ function Scene:obj_tangentplane(m, args, O)
     self:add_curve({ p, add(p, mul(n, len)) }, "quadric normal", { arrow = "-latex" })
     self.coords[#self.coords+1] = { name .. "-n", add(p, mul(n, len)) }
   end
-  self:add_dot(p, "quadric dot", m.label, m["label pos"] or "above right", name .. "-P")
+  self:add_dot(p, "quadric dot", m.label, "above right", name .. "-P", "P")
   H.setvalue(name, "equation", planetext(n, dot(n, p)))
   H.setvalue(name, "normal", "(" .. fmt(n[1]) .. "," .. fmt(n[2]) .. "," .. fmt(n[3]) .. ")")
   H.setvalue(name, "x", fmt(p[1])); H.setvalue(name, "y", fmt(p[2])); H.setvalue(name, "z", fmt(p[3]))
@@ -406,7 +406,7 @@ function Scene:obj_polarplane(m, args, O)
     for _, r in ipairs(lines) do for _, p in ipairs(r) do all[#all+1] = p end end
     for i = 0, nr-1 do self:add_curve({ P, all[math.floor(i*(#all-1)/nr) + 1] }, "quadric tangent ray") end
   end
-  self:add_dot(P, "conic pole", m.label, m["label pos"] or "above right", name .. "-P")
+  self:add_dot(P, "conic pole", m.label, "above right", name .. "-P", "P")
   H.setvalue(name, "equation", planetext(n, d))
 end
 end

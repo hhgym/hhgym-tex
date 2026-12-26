@@ -17,7 +17,7 @@ DG.segmenthooks = {} -- function(sc, view) -> zusaetzliche Strecken einer Ansich
 DG.backhooks = {}   -- function(sc, view, out): vor den Koerpern
 DG.posthooks = {}   -- function(sc, out, pre): nach allen Ansichten
 DG.valuehooks = {}  -- Groesse -> function(sc, args, P, L)
-DG.files = {'hhgym-descriptive.lua'}
+DG.files = {"hhgym-base-place.lua", 'hhgym-descriptive.lua'}
 local sqrt, abs, floor, cos, sin, atan, pi = math.sqrt, math.abs, math.floor, math.cos, math.sin, math.atan, math.pi
 local min, max = math.min, math.max
 local unpack = table.unpack or unpack
@@ -179,6 +179,7 @@ end
 -- Zeichenketten, Schluessel, Zahlen
 ----------------------------------------------------------------------------
 local K = require("hhgym-base")
+local Pl = require("hhgym-base-place")
 local trim, splittop, stripbraces = K.trim, K.splittop, K.stripbraces
 DG.stripbraces = stripbraces
 local function normkey(k) return (trim(k):gsub("%s+", " ")) end
@@ -926,6 +927,30 @@ end
 DG.parallel, DG.central, DG.orthoview = parallel, central, orthoview
 
 ----------------------------------------------------------------------------
+-- pos und dist: am Objekt oder an der Szene
+----------------------------------------------------------------------------
+local function placing(oo)
+  if oo.__place == nil then
+    oo.__place = Pl.read(oo.pos, oo.dist, warn) or false
+    if oo.__place then DG.places[#DG.places + 1] = oo.__place end
+  end
+  return oo.__place
+end
+-- Angaben zu einer Beschriftung mit diesem Text oder einem der weiteren Namen
+local function placed(oo, ...)
+  local p, s = oo and placing(oo), placing(DG.scene.o)
+  local b = s and s:label(...)
+  return p and p:label(...) or b or nil
+end
+local function labelopt(oo, anchor, ...) return Pl.tikz(placed(oo, ...), "anchor=" .. anchor) end
+-- Optionen fuer Teilobjekte: Loesung, pos und dist des Befehls und die Angaben t
+local function part(oo, t)
+  local r = {solution = oo.solution, __place = placing(oo)}
+  for k, v in pairs(t or {}) do r[k] = v end
+  return r
+end
+
+----------------------------------------------------------------------------
 -- Szene aufbauen
 ----------------------------------------------------------------------------
 local function tikzstyle(o, base)
@@ -962,7 +987,9 @@ function Scene:addcircle(oo, center, st)
   if abs(abs(a1 - a0) - 2 * pi) < 1e-9 then P[#P] = P[1] end
   local fst = #self.lines + 1
   self:addpath(P, oo, st, "dg line")
-  for i = fst, #self.lines do self.lines[i].nolabel = i ~= fst + floor(m * num(oo["label at"], 0.125)) end
+  local a = oo.label and oo.label ~= true and placed(oo, stripbraces(oo.label))
+  local k = fst + min(m - 1, floor(m * (a and a.at or 0.125)))
+  for i = fst, #self.lines do self.lines[i].nolabel, self.lines[i].t = i ~= k, 0.5 end
   if oo.name then self.setpoint(trim(oo.name), c) end
   if bool(oo.construction, false) then
     -- umschriebenes Quadrat, Mittellinien, Diagonalen: acht Punkte mit Tangenten
@@ -1057,9 +1084,9 @@ function Scene:build()
   end
   self.stepof = stepof
   local function shown(oo, st)
-    if bool(oo.solution, false) and not self.solutions then return false end
-    if self.showstep and st > self.showstep then return false end
-    return true
+    local yes = not (bool(oo.solution, false) and not self.solutions or self.showstep and st > self.showstep)
+    if not yes then self.partly = true end
+    return yes
   end
   local function extrastyle(oo, st)
     local s = ""
@@ -2133,9 +2160,6 @@ local function anchor_for(dx, dy)
   end
   return best
 end
-local posnames = {
-  ["above"] = {0, 1}, ["below"] = {0, -1}, ["left"] = {-1, 0}, ["right"] = {1, 0},
-  ["above left"] = {-1, 1}, ["above right"] = {1, 1}, ["below left"] = {-1, -1}, ["below right"] = {1, -1}}
 
 -- Name -> Beschriftungstext in Ansicht k
 local function viewlabel(name, k, style)
@@ -2227,10 +2251,11 @@ function Scene:points_out(view, out, k, suffix)
     if not showlabels and not force then return end
     if oo and bool(oo.label, true) == false then return end
     local dx, dy = x - (center and center[1] or cx), y - (center and center[2] or cy)
+    local at = placed(oo, name, cname)
     local fixed = false
-    if oo and oo["label pos"] then
-      local lp = posnames[trim(oo["label pos"])]
-      if lp then dx, dy = lp[1], lp[2]; fixed = true end
+    if at and (at.side or at.at) then
+      local w = at.side and Pl.angles[at.side] or at.at
+      dx, dy, fixed = cos(w * pi / 180), sin(w * pi / 180), true
     end
     if dx * dx + dy * dy < 1e-12 then dx, dy = 1, 1 end
     local txt = (oo and oo.text) or viewlabel(name, k, lstyle)
@@ -2238,7 +2263,7 @@ function Scene:points_out(view, out, k, suffix)
       txt = txt:gsub("%$$", "") .. "\\,(\\dgHeight{" .. fmt(p[3]) .. "})$"
       if not txt:find("^%$") then txt = "$" .. txt end
     end
-    pending[#pending + 1] = {x = x, y = y, z = z, dx = dx, dy = dy, txt = txt, xs = xs or "", cname = cname, fixed = fixed}
+    pending[#pending + 1] = {x = x, y = y, z = z, dx = dx, dy = dy, txt = txt, xs = xs or "", cname = cname, fixed = fixed, at = at}
   end
   -- Beschriftung ohne Ueberdeckung: acht Lagen bewerten (Kanten, andere Namen)
   local auto = o["label placement"] ~= "radial"
@@ -2312,9 +2337,9 @@ function Scene:points_out(view, out, k, suffix)
         for _, g in ipairs(grp) do parts[#parts + 1] = g.txt:gsub("^%$", ""):gsub("%$$", "") end
         local txt = "$" .. table.concat(parts, "=") .. "$"
         local f = grp[1]
-        for _, g in ipairs(grp) do if g.fixed then f = g end end
+        for _, g in ipairs(grp) do if g.fixed or g.at and not f.fixed then f = g end end
         local dx, dy = place(a.x, a.y, f, txt)
-        out:add("\\node[dg label, anchor=" .. anchor_for(dx, dy) .. f.xs .. "] at (" .. a.cname .. ") {" .. txt .. "};")
+        out:add("\\node[dg label, " .. Pl.tikz(f.at, "anchor=" .. anchor_for(dx, dy)) .. f.xs .. "] at (" .. a.cname .. ") {" .. txt .. "};")
       end
     end
     pending = {}
@@ -2322,13 +2347,11 @@ function Scene:points_out(view, out, k, suffix)
   -- Ecken
   for _, S in ipairs(self.solids) do
     if S.show and inview(S.o, view) and not (S.notin and view.name and inview({views = S.notin}, view)) then
-      local lp = S.o["label pos"] and parsekeys(S.o["label pos"]) or {}
       local scx, scy, m = 0, 0, 0
       for _, p in ipairs(S.V) do local x, y = proj.map(p); scx = scx + x; scy = scy + y; m = m + 1 end
       local cen = {scx / m, scy / m}
       for i, nm in pairs(S.vnames) do
-        local oo = {}
-        if lp[nm] then oo["label pos"] = lp[nm] end
+        local oo = part(S.o)
         if S.o.labels == "false" then oo.label = "false" end
         label(nm, S.V[i], oo, S.xs, cen)
       end
@@ -2351,14 +2374,13 @@ function Scene:points_out(view, out, k, suffix)
       for _, it in ipairs(sp.items) do
         local x, y = proj.map(it.to)
         out:add("\\fill[dg point, dg shadow point" .. sp.xs .. "] " .. out:pt(x, y) .. " circle[radius=\\dgPointRadius];")
-        local oo = {text = nil}
+        local oo = part(sp.o)
         local base = viewlabel(it.src, k, lstyle):gsub("%$", "")
         local txt
         if base:find("'$") or base:find("}$") then txt = "$" .. base .. "_{s}$"
         else txt = "$" .. base .. "^{s}$" end
         if k == nil then txt = "$" .. it.src .. "^{s}$" end
         oo.text = txt
-        if sp.o["label pos"] then oo["label pos"] = sp.o["label pos"] end
         label(it.name, it.to, oo, sp.xs)
       end
     end
@@ -2375,18 +2397,17 @@ function Scene:points_out(view, out, k, suffix)
   -- Namen von Geraden (Schluessel label)
   for _, l in ipairs(self.lines) do
     if l.show and l.o.label and l.o.label ~= true and inview(l.o, view) and not l.nolabel then
-      local t = num(l.o["label at"], 0.5)
+      local txt = stripbraces(l.o.label)
+      local at = placed(l.o, txt)
+      local t = l.t or at and at.at or l.o.t or 0.5
       local x1, y1 = proj.map(l.a)
       local x2, y2 = proj.map(l.b)
       local d = sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
       if d > 1e-9 then
         local nx, ny = -(y2 - y1) / d, (x2 - x1) / d
         if ny < -1e-9 or (abs(ny) <= 1e-9 and nx > 0) then nx, ny = -nx, -ny end
-        local lp = l.o["label pos"] and posnames[trim(l.o["label pos"])]
-        if lp then nx, ny = lp[1], lp[2] end
-        local txt = stripbraces(l.o.label)
         if not txt:find("%$") then txt = viewlabel(txt, k, lstyle) end
-        out:add("\\node[dg label, anchor=" .. anchor_for(nx, ny) .. l.xs .. "] at " .. out:pt(x1 + t * (x2 - x1), y1 + t * (y2 - y1)) .. " {" .. txt .. "};")
+        out:add("\\node[dg label, " .. Pl.tikz(at, "anchor=" .. (at and at.dist and fmt(atan2(-ny, -nx) * 180 / pi) or anchor_for(nx, ny)), true) .. l.xs .. "] at " .. out:pt(x1 + t * (x2 - x1), y1 + t * (y2 - y1)) .. " {" .. txt .. "};")
       end
     end
   end
@@ -2394,7 +2415,8 @@ function Scene:points_out(view, out, k, suffix)
   for _, lb in ipairs(self.labels) do
     if lb.show and inview(lb.o, view) then
       local x, y = proj.map(lb.p)
-      local pos = lb.o.pos and (", " .. lb.o.pos) or ""
+      local pos = Pl.tikz(placed(lb.o, lb.text), "")
+      if pos ~= "" then pos = ", " .. pos end
       out:add("\\node[dg free label" .. pos .. (lb.o.style and (", " .. lb.o.style) or "") .. lb.xs .. "] at " .. out:pt(x, y) .. " {" .. lb.text .. "};")
     end
   end
@@ -2631,7 +2653,7 @@ function Scene:perspective_extras(proj, out, pre)
   for i, v in ipairs(vpl) do
     out:add("\\fill[dg vanishing point" .. (v.xs or "") .. "] " .. out:pt(v.x, v.y) .. " circle[radius=1.4pt];")
     local nm = v.name or ("$" .. lab.F .. "_{" .. i .. "}$")
-    out:add("\\node[dg label, anchor=" .. (v.y < -1e-6 and "north" or "south") .. "] at (" .. fmt(v.x) .. "," .. fmt(v.y) .. ") {" .. nm .. "};")
+    out:add("\\node[dg label, " .. labelopt(v.o, v.y < -1e-6 and "north" or "south", nm, "V" .. i) .. "] at (" .. fmt(v.x) .. "," .. fmt(v.y) .. ") {" .. nm .. "};")
     out:add("\\coordinate (dg-V" .. i .. ") at (" .. fmt(v.x) .. "," .. fmt(v.y) .. ");")
   end
   -- Hauptpunkt
@@ -2639,14 +2661,14 @@ function Scene:perspective_extras(proj, out, pre)
   out:add("\\coordinate (dg-H) at (0,0);")
   if bool(o["principal point"], false) or bool(o["distance points"], false) then
     out:add("\\fill[dg vanishing point] " .. out:pt(0, 0) .. " circle[radius=1.4pt];")
-    out:add("\\node[dg label, anchor=south] at (0,0) {$" .. lab.H .. "$};")
+    out:add("\\node[dg label, " .. labelopt(nil, "south", lab.H, "H") .. "] at (0,0) {$" .. lab.H .. "$};")
   end
   if bool(o["distance points"], false) or bool(o["distance circle"], false) then
     local d = proj.d
     if bool(o["distance points"], false) then
       for i, sx in ipairs({-1, 1}) do
         out:add("\\fill[dg vanishing point] " .. out:pt(sx * d, 0) .. " circle[radius=1.4pt];")
-        out:add("\\node[dg label, anchor=south] at (" .. fmt(sx * d) .. ",0) {$" .. lab.D .. "_{" .. i .. "}$};")
+        out:add("\\node[dg label, " .. labelopt(nil, "south", lab.D .. i, "D" .. i) .. "] at (" .. fmt(sx * d) .. ",0) {$" .. lab.D .. "_{" .. i .. "}$};")
         out:add("\\coordinate (dg-D" .. i .. ") at (" .. fmt(sx * d) .. ",0);")
       end
     end
@@ -2669,7 +2691,7 @@ function Scene:perspective_extras(proj, out, pre)
       end
       local a1 = {p[1] + tmin * dd[1], p[2] + tmin * dd[2]}
       local a2 = {p[1] + tmax * dd[1], p[2] + tmax * dd[2]}
-      pre[#pre + 1] = "\\draw[dg horizon] (" .. fmt(a1[1]) .. "," .. fmt(a1[2]) .. ")--(" .. fmt(a2[1]) .. "," .. fmt(a2[2]) .. ") node[dg label, anchor=south east] {$" .. lab.h .. "$};"
+      pre[#pre + 1] = "\\draw[dg horizon] (" .. fmt(a1[1]) .. "," .. fmt(a1[2]) .. ")--(" .. fmt(a2[1]) .. "," .. fmt(a2[2]) .. ") node[dg label, " .. labelopt(nil, "south east", lab.h, "h") .. "] {$" .. lab.h .. "$};"
     end
   end
   if bool(o["ground line"], false) then
@@ -2683,7 +2705,7 @@ function Scene:perspective_extras(proj, out, pre)
       local t = (g - E[3] - proj.d * w[3]) / u[3]
       local y = t
       local b = out.bb
-      pre[#pre + 1] = "\\draw[dg horizon] (" .. fmt(b[1] - 0.6) .. "," .. fmt(y) .. ")--(" .. fmt(b[3] + 0.6) .. "," .. fmt(y) .. ") node[dg label, anchor=south east] {$g$};"
+      pre[#pre + 1] = "\\draw[dg horizon] (" .. fmt(b[1] - 0.6) .. "," .. fmt(y) .. ")--(" .. fmt(b[3] + 0.6) .. "," .. fmt(y) .. ") node[dg label, " .. labelopt(nil, "south east", "g") .. "] {$g$};"
     end
   end
 end
@@ -2768,8 +2790,8 @@ function Scene:cotated_extras(out, proj)
       out:add("\\draw[dg section line" .. xs .. "] " .. out:pt(A[1], A[2]) .. "--" .. out:pt(B[1], B[2]) .. ";")
       local na, nb = Pf.o.names and namelist(Pf.o.names)[1] or nil, Pf.o.names and namelist(Pf.o.names)[2] or nil
       if na then
-        out:add("\\node[dg label, anchor=" .. anchor_for(-t[1], -t[2]) .. "] at " .. out:pt(A[1], A[2]) .. " {$" .. na .. "$};")
-        out:add("\\node[dg label, anchor=" .. anchor_for(t[1], t[2]) .. "] at " .. out:pt(B[1], B[2]) .. " {$" .. nb .. "$};")
+        out:add("\\node[dg label, " .. labelopt(Pf.o, anchor_for(-t[1], -t[2]), na) .. "] at " .. out:pt(A[1], A[2]) .. " {$" .. na .. "$};")
+        out:add("\\node[dg label, " .. labelopt(Pf.o, anchor_for(t[1], t[2]), nb) .. "] at " .. out:pt(B[1], B[2]) .. " {$" .. nb .. "$};")
       end
       -- Hoehenlinien des Profils
       local levels = {}
@@ -3200,7 +3222,7 @@ function Scene:render()
             local dx, dy = e[1] - other[1], e[2] - other[2]
             -- Beschriftung oberhalb/links des Endes
             local anc = abs(dy) < 1e-9 and "south west" or "south east"
-            lbl = "\\node[dg fold label, anchor=" .. anc .. "] at " .. out:pt(e[1], e[2]) .. " {" .. txt .. "};"
+            lbl = "\\node[dg fold label, " .. labelopt(nil, anc, txt) .. "] at " .. out:pt(e[1], e[2]) .. " {" .. txt .. "};"
           end
           pre[#pre + 1] = "\\draw[" .. foldstyle .. "] " .. out:pt(a[1], a[2]) .. "--" .. out:pt(b[1], b[2]) .. ";"
           if lbl ~= "" then pre[#pre + 1] = lbl end
@@ -3305,7 +3327,7 @@ function Scene:render()
     for _, l in ipairs(axs) do
       local x, y = proj.map(l.b)
       local ox, oy = proj.map(l.a)
-      out:add("\\node[dg axis label, anchor=" .. anchor_for(x - ox, y - oy) .. "] at " .. out:pt(x, y) .. " {$" .. l.axislabel .. "$};")
+      out:add("\\node[dg axis label, " .. labelopt(self.axes and self.axes.o, anchor_for(x - ox, y - oy), l.axislabel) .. "] at " .. out:pt(x, y) .. " {$" .. l.axislabel .. "$};")
     end
     if pr == "perspective" or pr == "central" then
       local post = {}
@@ -3398,11 +3420,16 @@ function DG.finish(file, force)
     end
   end
   local t0 = os.clock()
+  DG.places = {}
   sc:build()
   if not cached then
     local steps = sc.o.steps and trim(tostring(sc.o.steps)) or "none"
     local body
     if steps ~= "none" and steps ~= "false" then body = sc:render_steps() else body = sc:render() end
+    -- Namen in pos und dist, die nirgends stehen; bei ausgeblendeten Teilen nicht pruefbar
+    for _, p in ipairs(sc.partly and {} or DG.places) do
+      for _, n in ipairs(p:unused()) do warn("pos/dist: there is no label " .. n .. " in this picture") end
+    end
     local fh = io.open(file, "w")
     fh:write(head .. "\n" .. body .. "\n")
     fh:close()
@@ -3509,7 +3536,7 @@ DG.internal = {
   numlist = numlist, namelist = namelist, groups = groups, parsekeys = parsekeys, trim = trim,
   splittop = splittop, stripbraces = stripbraces, fmt = fmt, warn = warn, regpoly = regpoly, prism = prism,
   pyramid = pyramid, skeleton = skeleton, facets2solid = facets2solid, transform = transform, orient = orient,
-  build_solid = build_solid, tikzstyle = tikzstyle, anchor_for = anchor_for, posnames = posnames,
+  build_solid = build_solid, tikzstyle = tikzstyle, anchor_for = anchor_for, placed = placed, labelopt = labelopt, part = part,
   viewlabel = viewlabel, newout = newout, mkview = mkview, auxof = auxof, inview = inview, mathenv = mathenv,
   parallel = parallel, kernel = kernel, atan2 = atan2, roofsolid = roofsolid}
 function DG.library(name)

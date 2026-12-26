@@ -76,6 +76,7 @@ S.vec = {add = add, sub = sub, mul = mul, dot = dot, cross = cross, norm = norm,
 -- Zerlegen der Optionen
 ----------------------------------------------------------------------------
 local K = require("hhgym-base")
+local Pl = require("hhgym-base-place")
 local View = require("hhgym-base-view")
 local trim = K.trim
 
@@ -1578,6 +1579,32 @@ local function anchor_for(dx, dy)
   return dirs[k]
 end
 
+-- pos und dist der Beschriftung mit diesem Text oder einem der weiteren Namen
+local compass = {["above"] = "N", ["above right"] = "NE", ["right"] = "E", ["below right"] = "SE",
+  ["below"] = "S", ["below left"] = "SW", ["left"] = "W", ["above left"] = "NW"}
+local words = {}
+for w, c in pairs(compass) do words[c] = w end
+local function placed(op, ...)
+  if op.__place == nil then
+    op.__place = Pl.read(op.pos, op.dist, warn) or false
+    if op.__place then S.places[#S.places + 1] = op.__place end
+  end
+  local a = op.__place and op.__place:label(...) or nil
+  if a and a.from and a.at then
+    warn("pos=" .. a.pos .. ": expected a direction such as above right, an angle or a place such as 0.3")
+    return nil
+  end
+  return a
+end
+-- Angaben fuer Dlabel3d; pos (N, NE, ..) und dist sind die Vorgabe; oncurve: a.at ist kein Winkel
+local function layout(a, pos, dist, node, oncurve)
+  local w = a and (a.side or not oncurve and a.at)
+  if not a or not (w or a.dist or a.center) then return {pos = pos, dist = dist, node_options = node} end
+  if a.side and not a.dist then return {pos = compass[a.side], dist = dist, node_options = node} end
+  return {pos = "center", dist = 0, node_options = node .. "," .. Pl.tikz(a, words[pos] or "", oncurve)}
+end
+S.placed, S.layout = placed, layout
+
 local function face_basis(n)
   n = unit(n)
   local u
@@ -1963,6 +1990,7 @@ end
 -- Von Bibliotheken angemeldete Objekte: S.objects[Art] = function(sc, obj, op, B);
 -- B.push(item) legt ein Zeichenobjekt ab, B.track(p[, sol]) vergroessert das Bild
 S.objects = {}
+S.places = {}
 S.emitters = {}   -- S.emitters[item.kind] = function(it, D)
 
 -- Koerper, Punkte und Linien in der angegebenen Reihenfolge aufbauen
@@ -2674,7 +2702,7 @@ function Scene:render(file)
       local hidden = not vis[i]
       if hidden and not hiddenlabels then return end
       local nodeopt = "font=" .. labsize .. ((hidden and ",text opacity=0.55") or "") .. (color and (",text=" .. color) or "")
-      toplabels[#toplabels + 1] = {text, p, {pos = pos, dist = num(op["label distance"], 0.08), node_options = nodeopt}}
+      toplabels[#toplabels + 1] = {text, p, layout(placed(op, text), pos, 0.08, nodeopt)}
     end
     if sol.namedpts and not op["hide names"] then
       local sh = sol.cutshift or M(0, 0, 0)
@@ -2763,8 +2791,8 @@ function Scene:render(file)
       local p = it.p
       local C2 = g:Proj3d(centroid(it.sol.section))
       local d = g:Proj3d(p) - C2
-      toplabels[#toplabels + 1] = {"$" .. it.text .. "$", p, {pos = anchor_for(d.re, d.im), dist = 0.08,
-        node_options = "font=\\small,text=red!50!black"}}
+      toplabels[#toplabels + 1] = {"$" .. it.text .. "$", p, layout(placed(it.op, it.text), anchor_for(d.re, d.im), 0.08,
+        "font=\\small,text=red!50!black")}
     elseif it.kind == "point" then
       local op = it.op
       local col = op.color and stripbraces(op.color) or "black"
@@ -2774,8 +2802,8 @@ function Scene:render(file)
       if op.label ~= false then
         local text = op.label and op.label ~= true and stripbraces(op.label) or ("$" .. it.name .. "$")
         if bool(op["show label"], true) then
-          toplabels[#toplabels + 1] = {text, it.p, {pos = op.pos and trim(op.pos) or "NE", dist = num(op.distance, 0.08),
-            node_options = "font=\\small" .. (op.color and (",text=" .. col) or "")}}
+          toplabels[#toplabels + 1] = {text, it.p, layout(it.at or placed(op, text, it.name), it.side or "NE", num(op.gap, 0.08),
+            "font=\\small" .. (op.color and (",text=" .. col) or ""))}
         end
       end
     elseif it.kind == "path" then
@@ -2832,8 +2860,7 @@ function Scene:render(file)
             width = 4, close = true, hidden = true, hiddenstyle = hs_global or "{2pt}{1.4pt}"}))
         end
         if op.label then
-          toplabels[#toplabels + 1] = {stripbraces(op.label), f[3], {pos = "SW", dist = 0.1,
-            node_options = "font=\\small"}}
+          toplabels[#toplabels + 1] = {stripbraces(op.label), f[3], layout(placed(op, op.label), "SW", 0.1, "font=\\small")}
         end
       end
     elseif it.kind == "axes" then
@@ -2845,8 +2872,7 @@ function Scene:render(file)
           hidden = bool(op.hidden, true), hiddenstyle = hs_global or "{2pt}{1.4pt}",
           arrowscale = {num(op["arrow scale"], 0.8), num(op["arrow scale"], 0.8)}}))
         local d = g:Proj3d(it.ends[i]) - g:Proj3d(it.O)
-        toplabels[#toplabels + 1] = {labels[i] or "", it.ends[i], {pos = anchor_for(d.re, d.im), dist = 0.1,
-          node_options = "font=\\small"}}
+        toplabels[#toplabels + 1] = {labels[i] or "", it.ends[i], layout(placed(op, labels[i] or "", ({"x", "y", "z"})[i]), anchor_for(d.re, d.im), 0.1, "font=\\small")}
       end
       if op.ticks then
         local step = num(op.ticks, 1)
@@ -2880,8 +2906,7 @@ function Scene:render(file)
       local nodeopt = op.font and ("font=" .. stripbraces(op.font)) or "font=\\small"
       if op.color then nodeopt = nodeopt .. ",text=" .. stripbraces(op.color) end
       if op["node"] then nodeopt = nodeopt .. "," .. stripbraces(op.node) end
-      toplabels[#toplabels + 1] = {it.text, it.p, {pos = op.pos and trim(op.pos) or "center", dist = num(op.distance, 0),
-        node_options = nodeopt}}
+      toplabels[#toplabels + 1] = {it.text, it.p, layout(it.at or placed(op, it.text), it.side or "center", num(op.gap, it.side and 0.08 or 0), nodeopt, it.oncurve)}
     elseif it.kind == "facetext" then
       local sol = self.solids[it.solname]
       if sol and sol.P.facets[it.face] then
@@ -2986,9 +3011,13 @@ end
 function S.end_scene(file)
   local sc = S.scene
   if not sc then return end
+  S.places = {}
   S.flush()
   current_scene = sc
   local ok, err = pcall(function() sc:render(file) end)
+  for _, p in ipairs(ok and S.places or {}) do
+    for _, n in ipairs(p:unused()) do warn("pos/dist: there is no label " .. n .. " in this picture") end
+  end
   if not ok then
     warn(tostring(err))
     local fh = io.open(file, "w")
@@ -3000,7 +3029,7 @@ function S.end_scene(file)
 end
 
 -- Dateien, deren Aenderung alle Szenen neu rechnen laesst (Bibliotheken haengen sich an)
-S.codefiles = {"hhgym-solids.lua", "hhgym-base-csg.lua"}
+S.codefiles = {"hhgym-solids.lua", "hhgym-base-place.lua", "hhgym-base-csg.lua"}
 function S.uselib(name)
   local f = "hhgym-solids-" .. name
   S.codefiles[#S.codefiles + 1] = f .. ".lua"
@@ -3016,6 +3045,9 @@ function S.finish(file, force)
     S.flush()
     current_scene = sc
     local ok, err = pcall(function() sc:render(file) end)
+  for _, p in ipairs(ok and S.places or {}) do
+    for _, n in ipairs(p:unused()) do warn("pos/dist: there is no label " .. n .. " in this picture") end
+  end
     if not ok then warn(tostring(err)) end
     current_scene = nil
     return

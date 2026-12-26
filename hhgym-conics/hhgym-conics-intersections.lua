@@ -5,7 +5,7 @@ return function(C, H)
 C.loadlib("algebra")
 local fmt, trim, bool, sty = H.fmt, H.trim, H.bool, H.sty
 
-local common = { name=1, labels=1, clip=1, points=1, ["label pos"]=1 }
+local common = { name=1, labels=1, clip=1, points=1 }
 local function keys(t) for k in pairs(common) do t[k] = 1 end return t end
 
 local function points(name, res, m, letter)
@@ -21,7 +21,7 @@ local function points(name, res, m, letter)
   end
   for i, P in ipairs(res) do
     H.coord(name .. "-" .. i, P)
-    H.dot2(sty("conic intersection", H.showopt(m.points) or ""), P, lab[i], m["label pos"] or "above right")
+    H.dot2(sty("conic intersection", H.showopt(m.points) or ""), P, lab[i], "above right", #res == 1 and letter or letter .. i)
   end
 end
 

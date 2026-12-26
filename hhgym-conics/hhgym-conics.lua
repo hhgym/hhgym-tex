@@ -35,6 +35,7 @@ local function warn(s) warnings[#warnings+1] = s end
 local K = require("hhgym-base")
 local Vec = require("hhgym-base-vec")
 local View = require("hhgym-base-view")
+local Pl = require("hhgym-base-place")
 local trim, split_top, strip_braces, parse_opts = K.trim, K.splittop, K.stripbraces, K.parse
 
 -- Rechnen mit Ausdruecken (Winkel in Grad wie in TikZ)
@@ -592,12 +593,22 @@ local function emit_path(style, pts, closed)
 end
 local function emit_line(style, p, q) emit("\\path[" .. style .. "] " .. xy(p) .. "--" .. xy(q) .. ";") end
 local function toofar(p) return abs(p[1]) > 500 or abs(p[2]) > 500 end     -- TeX: Dimension too large
-local function emit_dot(style, p, label, pos)
+-- pos und dist des laufenden Befehls; Beschriftungen heissen wie ihr Text oder wie name
+local placing
+local function place(m)
+  placing = Pl.read(m.pos, m.dist, function(s) warn(s) end)
+end
+local function placewarn()
+  for _, n in ipairs(placing and placing:unused() or {}) do warn("pos/dist: eine Beschriftung " .. n .. " gibt es hier nicht") end
+  placing = nil
+end
+local function placed(label, name) return placing and placing:label(label, name) or nil end
+local function emit_dot(style, p, label, pos, name)
   if toofar(p) then return end
   local B, eps = curbox, 1e-6
   if B and (p[1] < B[1]-eps or p[1] > B[3]+eps or p[2] < B[2]-eps or p[2] > B[4]+eps) then return end
   local s = "\\path " .. xy(p) .. " node[conic dot," .. style .. "]{}"
-  if label and label ~= "" then s = s .. " node[conic label," .. (pos or "below") .. "]{" .. label .. "}" end
+  if label and label ~= "" then s = s .. " node[conic label," .. Pl.tikz(placed(label, name), pos or "below") .. "]{" .. label .. "}" end
   emit(s .. ";")
 end
 local function emit_coord(name, p) if toofar(p) then return end emit("\\path[overlay] coordinate (" .. name .. ") at " .. xy(p) .. ";") end
@@ -620,7 +631,7 @@ local conic_keys = {
 local function passthrough(O, known)
   local st = {}
   for _, it in ipairs(O.order) do
-    if not known[it.k] then st[#st+1] = it.raw end
+    if not known[it.k] and it.k ~= "pos" and it.k ~= "dist" then st[#st+1] = it.raw end
   end
   return table.concat(st, ",")
 end
@@ -842,12 +853,12 @@ local function cmd_conic(spec)
         local a = { P[1] + 1.25*(T[1]-P[1]), P[2] + 1.25*(T[2]-P[2]) }
         line("conic tangent", "", P, a)
         emit_coord(name .. "-T" .. i, T)
-        emit_dot("conic point", T, labels and ("$T_{" .. i .. "}$") or nil, "above left")
+        emit_dot("conic point", T, labels and ("$T_{" .. i .. "}$") or nil, "above left", "T" .. i)
       end
       if #ss == 0 then warn(name .. ": Punkt liegt innerhalb, keine Tangenten") end
     end
     emit_coord(name .. "-Q", P)
-    emit_dot("conic point", P, labels and "$Q$" or nil, "below")
+    emit_dot("conic point", P, labels and "$Q$" or nil, "below", "Q")
   end
   if m["polar of"] then
     local P = point(m["polar of"])
@@ -866,11 +877,11 @@ local function cmd_conic(spec)
       line("conic polar", "", { P0[1]+(mid-l2)*d[1], P0[2]+(mid-l2)*d[2] }, { P0[1]+(mid+l2)*d[1], P0[2]+(mid+l2)*d[2] })
     end
     emit_coord(name .. "-Pol", P)
-    emit_dot("conic point", P, labels and "$P$" or nil, "below")
+    emit_dot("conic point", P, labels and "$P$" or nil, "below", "Pol")
   end
   -- Punkte (zuletzt, damit sie oben liegen)
   s = showopt(showcenter)
-  if s and K.kind ~= "parabola" then emit_dot(sty("conic center", s), M, labels and (m["center label"] or "$M$") or nil, "below") end
+  if s and K.kind ~= "parabola" then emit_dot(sty("conic center", s), M, labels and (m["center label"] or "$M$") or nil, "below", "M") end
   s = showopt(m.vertices)
   if s then
     local vl = {}
@@ -879,7 +890,7 @@ local function cmd_conic(spec)
       local lab = vl[i] or (#V == 1 and "$S$" or ("$S_{" .. i .. "}$"))
       local x = K:tolocal(Vi[1], Vi[2])
       local pos = (#V == 1) and "below right" or (i == 1 and "above left" or "above right")
-      emit_dot(sty("conic vertex", s), Vi, labels and lab or nil, pos)
+      emit_dot(sty("conic vertex", s), Vi, labels and lab or nil, pos, #V == 1 and "S" or "S" .. i)
     end
     if m["co-vertices"] and K.kind == "ellipse" then
       emit_dot(sty("conic vertex", s), K:toworld(0, K.b)); emit_dot(sty("conic vertex", s), K:toworld(0, -K.b))
@@ -891,13 +902,13 @@ local function cmd_conic(spec)
     if m["focus labels"] then for _, x in ipairs(split_top(strip_braces(m["focus labels"]))) do fl[#fl+1] = trim(x) end end
     for i, Fi in ipairs(F) do
       local lab = fl[i] or (#F == 1 and "$F$" or ("$F_{" .. i .. "}$"))
-      emit_dot(sty("conic focus", s), Fi, labels and lab or nil, "below")
+      emit_dot(sty("conic focus", s), Fi, labels and lab or nil, "below", #F == 1 and "F" or "F" .. i)
     end
   end
   for i, t in ipairs(tl) do
     local p = f(t)
     emit_coord(name .. "-P" .. i, p)
-    emit_dot("conic point", p, labels and plabel(i, #tl) or nil, "above right")
+    emit_dot("conic point", p, labels and plabel(i, #tl) or nil, "above right", #tl == 1 and "P" or "P" .. i)
   end
   -- benannte Koordinaten
   emit_coord(name .. "-M", M)
@@ -1439,7 +1450,9 @@ function Scene:add_curve(pts, style, opts)
   self.curves[#self.curves+1] = { pts = pts, style = style, arrow = opts.arrow, closed = opts.closed, nohide = opts.nohide }
 end
 
-function Scene:add_dot(p, style, label, pos, name)
+function Scene:add_dot(p, style, label, pos, name, key)
+  -- key=true: Beschriftung an einer Kurve, pos ist schon fertig
+  if key ~= true and label and label ~= true and label ~= "" then pos = Pl.tikz(placed(label, key), pos) end
   self.dots[#self.dots+1] = { p = p, style = style, label = label, pos = pos }
   if name then self.coords[#self.coords+1] = { name, p } end
 end
@@ -1878,7 +1891,7 @@ function Scene:obj_quadric(m, O)
     for i = 1, 3 do
       local e = { 0, 0, 0 }; e[i] = ext[i]
       self:add_curve({ q:toworld(mul(e, -1)), q:toworld(e) }, sty("quadric principal axis", pa), { arrow = "-latex" })
-      if bool(m.labels, true) then self:add_dot(q:toworld(e), "quadric label only", ({ "$\\xi$", "$\\eta$", "$\\zeta$" })[i], "above") end
+      if bool(m.labels, true) then self:add_dot(q:toworld(e), "quadric label only", ({ "$\\xi$", "$\\eta$", "$\\zeta$" })[i], "above", nil, "axis" .. i) end
       self.coords[#self.coords+1] = { name .. "-axis" .. i, q:toworld(e) }
     end
     self.coords[#self.coords+1] = { name .. "-M", q.center }
@@ -1906,7 +1919,7 @@ function Scene:obj_section(m, args, O)
   if not q or not q.D then warn("Schnitt: Quadrik '" .. tostring(args[1]) .. "' unbekannt"); return end
   local pl = self:parse_plane(args[2] or "0,0,1,0")
   local lines, K, why = self:section_curves(q, pl, math.floor(num(m.samples, 360)))
-  local st = sty("quadric section", passthrough(O, { name=1, samples=1, label=1, ["label at"]=1, ["label pos"]=1 }))
+  local st = sty("quadric section", passthrough(O, { name=1, samples=1, label=1, }))
   for _, r in ipairs(lines) do self:add_curve(r, st) end
   local name = lname(m, "s")
   if K then set_conic_values(name, K); register(name, K)
@@ -1918,17 +1931,18 @@ function Scene:obj_section(m, args, O)
   end
   if m.label and #lines > 0 then
     local r = lines[1]
-    local f = num(m["label at"], 0.5)
+    local a = placed(m.label, name)
+    local f = a and a.at or 0.5
     local p = r[math.max(1, math.min(#r, math.floor(f*(#r-1)) + 1))]
-    self:add_dot(p, "quadric label only", m.label, m["label pos"] or "right", nil)
+    self:add_dot(p, "quadric label only", m.label, Pl.tikz(a, "right", true), nil, true)
   end
 end
 
 function Scene:obj_point(m, args, O)
   local name = trim(args[1] or "")
   local p = point(args[2])
-  local st = sty("quadric dot", passthrough(O, { label=1, pos=1, ["label pos"]=1 }))
-  self:add_dot(p, st, m.label, m.pos or m["label pos"] or "above right", name ~= "" and name or nil)
+  local st = sty("quadric dot", passthrough(O, { label=1 }))
+  self:add_dot(p, st, m.label, "above right", name ~= "" and name or nil, name)
 end
 
 function Scene:obj_line(m, args, O)
@@ -1975,7 +1989,7 @@ function Scene:obj_axes(m)
     local a = mul(ax, from)
     self:add_curve({ a, ax }, st, { arrow = "-latex" })
     local pos = ({ "below left", "right", "above" })[i]
-    self:add_dot(ax, "quadric label only", labs[i], pos)
+    self:add_dot(ax, "quadric label only", labs[i], pos, nil, ({ "x", "y", "z" })[i])
   end
 end
 
@@ -2120,7 +2134,7 @@ function Scene:obj_dandelin(m)
       local d1, d2 = norm(sub(P, G.spheres[1].F)), norm(sub(P, G.spheres[2].F))
       setvalue(name, "sum", fmt(d1 + d2)); setvalue(name, "difference", fmt(abs(d1 - d2)))
     end
-    self:add_dot(P, "conic point", labels and "$P$" or nil, m["point label pos"] or "right", name .. "-P")
+    self:add_dot(P, "conic point", labels and "$P$" or nil, "right", name .. "-P")
   end
   if bool(m.apex, true) and bool(m.cone, true) then self:add_dot({ 0, 0, 0 }, "conic point", labels and "$S$" or nil, "left", name .. "-S") end
 end
@@ -2261,6 +2275,7 @@ local function cmd_scene(spec)
     local O = parse_opts(ob.opts)
     local m = O.map
     local k = ob.kind
+    place(m)
     if k == "quadric" then S:obj_quadric(m, O)
     elseif k == "plane" then S:obj_plane(m, ob.args or {})
     elseif k == "section" then S:obj_section(m, ob.args or {}, O)
@@ -2273,6 +2288,7 @@ local function cmd_scene(spec)
     elseif S["obj_" .. k] then S["obj_" .. k](S, m, ob.args or {}, O)
     else warn("unbekanntes Szenenobjekt " .. k)
     end
+    placewarn()
   end
   -- Kurven feiner unterteilen braucht die Szenengroesse: nachtraeglich
   local bb = { huge, -huge }
@@ -2318,7 +2334,11 @@ function C.run(spec)
   local ok, err = pcall(function()
     if spec.lib then C.loadlib(spec.lib) end
     local f = C.cmds[spec.cmd]
-    if f then f(spec) else warn("unbekannter Befehl " .. tostring(spec.cmd)) end
+    if f then
+      place(parse_opts(spec.opts).map)
+      f(spec)
+      placewarn()
+    else warn("unbekannter Befehl " .. tostring(spec.cmd)) end
   end)
   if not ok then warn("Lua-Fehler: " .. tostring(err)) end
   for _, w in ipairs(warnings) do

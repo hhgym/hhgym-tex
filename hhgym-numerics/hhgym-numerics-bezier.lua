@@ -159,7 +159,7 @@ return function(T)
       for _, x in ipairs(p) do sx, sy = sx + x[1]/#p, sy + x[2]/#p end
       for i, x in ipairs(p) do
         local a = math.deg(math.atan(x[2] - sy, x[1] - sx))
-        T.label(ls and ls[i] or "$P_{" .. (i-1) .. "}$", x, "anchor=" .. K.fmt(a + 180, 1))
+        T.label(ls and ls[i] or "$P_{" .. (i-1) .. "}$", x, "anchor=" .. K.fmt(a + 180, 1), "P" .. (i-1))
       end
     end
   end
@@ -301,12 +301,12 @@ return function(T)
     local function X(t) return (t - a)/(b - a)*W end
     if K.bool(m.axes, true) then
       T.lines("bezier axes", { { { 0, 0 }, { W + 0.5, 0 } } }); T.lines("bezier axes", { { { 0, 0 }, { 0, H + 0.4 } } })
-      T.label("$t$", { W + 0.5, 0 }, "below"); T.label("$1$", { 0, H }, "left"); T.label("$0$", { 0, 0 }, "below left")
+      T.label("$t$", { W + 0.5, 0 }, "below", false); T.label("$1$", { 0, H }, "left", false); T.label("$0$", { 0, 0 }, "below left", false)
       local last
       for _, u in ipairs(U or { 0, 1 }) do
         if u ~= last and u > a - 1e-9 and u < b + 1e-9 then
           T.lines("curve tick", { { { X(u), -0.06 }, { X(u), 0.06 } } })
-          if u ~= 0 then T.label("$" .. K.fmt(u, 2) .. "$", { X(u), 0 }, "below") end
+          if u ~= 0 then T.label("$" .. K.fmt(u, 2) .. "$", { X(u), 0 }, "below", false) end
         end
         last = u
       end
@@ -328,7 +328,7 @@ return function(T)
       if m.labels then
         local bt, bv = a, -1
         for j = 0, 200 do local t = a + (b-a)*j/200; if f(t) > bv + 1e-9 then bt, bv = t, f(t) end end
-        T.label(n and "$B_{" .. (i-1) .. "}^{" .. n .. "}$" or "$N_{" .. (i-1) .. "}$", { X(bt), H*bv }, (bt < a + 0.03*(b-a) and "right" or "above") .. ",text=" .. color(i))
+        T.label(n and "$B_{" .. (i-1) .. "}^{" .. n .. "}$" or "$N_{" .. (i-1) .. "}$", { X(bt), H*bv }, (bt < a + 0.03*(b-a) and "right" or "above") .. ",text=" .. color(i), (n and "B" or "N") .. (i-1))
       end
     end
     for _, t in ipairs(m.at and T.numlist(m.at) or {}) do

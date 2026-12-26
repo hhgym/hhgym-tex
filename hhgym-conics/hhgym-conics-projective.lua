@@ -60,11 +60,11 @@ function C.cmds.pascal(spec)
     return "anchor=" .. string.format("%.0f", (w + 180) % 360)
   end
   if K.kind == "parabola" then pos = function() return "above right" end end
-  for i, p in ipairs(P) do H.coord(name .. "-" .. i, p); H.dot2("conic point", p, lab[i], pos(p)) end
+  for i, p in ipairs(P) do H.coord(name .. "-" .. i, p); H.dot2("conic point", p, lab[i], pos(p), "P" .. i) end
   for k = 1, 3 do if X[k] then
     H.coord(name .. "-X" .. k, X[k])
     if not box or (X[k][1] >= box[1] and X[k][1] <= box[3] and X[k][2] >= box[2] and X[k][2] <= box[4]) then
-      H.dot2("conic pascal point", X[k], lab[6+k], "above right") end
+      H.dot2("conic pascal point", X[k], lab[6+k], "above right", ({ "X", "Y", "Z" })[k]) end
   end end
   -- Abweichung des dritten Punktes von der Geraden (Kontrolle)
   local err = 0
@@ -99,10 +99,10 @@ function C.cmds.brianchon(spec)
   local lab = H.labels(m.labels, { "$A_1$", "$A_2$", "$A_3$", "$A_4$", "$A_5$", "$A_6$", "$B$" })
   for i, p in ipairs(V) do
     local w = math.deg(math.atan(p[2]-K.cy, p[1]-K.cx)) % 360
-    H.coord(name .. "-" .. i, p); H.dot2("conic point", p, lab[i], "anchor=" .. string.format("%.0f", (w+180) % 360))
+    H.coord(name .. "-" .. i, p); H.dot2("conic point", p, lab[i], "anchor=" .. string.format("%.0f", (w+180) % 360), "A" .. i)
   end
   if m["touch points"] and bool(m["touch points"], true) then for _, p in ipairs(P) do H.dot2("conic touch point", p) end end
-  if B then H.coord(name .. "-B", B); H.dot2("conic pascal point", B, lab[7], "above right") end
+  if B then H.coord(name .. "-B", B); H.dot2("conic pascal point", B, lab[7], "above right", "B") end
 end
 
 -- \conicPolar[..]{K}{(P)}: Polare mit Konstruktion
@@ -165,9 +165,9 @@ function C.cmds.polar(spec)
     local r = select(2, H.extent(K))
     onpolar = { { foot[1] - l[2]*r, foot[2] + l[1]*r }, { foot[1] + l[2]*r, foot[2] - l[1]*r } }
   end
-  H.drawline(sty("conic polar", H.passthrough(O, { name=1, clip=1, labels=1, secants=1, tangents=1, ["label pos"]=1 })),
+  H.drawline(sty("conic polar", H.passthrough(O, { name=1, clip=1, labels=1, secants=1, tangents=1 })),
     l, box, onpolar)
-  H.coord(name, P); H.dot2("conic pole", P, lab[1], m["label pos"] or "above right")
+  H.coord(name, P); H.dot2("conic pole", P, lab[1], "above right", "P")
   H.setvalue(name, "line", H.lineequation(l))
 end
 
@@ -180,14 +180,14 @@ function C.cmds.pole(spec)
   local A = H.pointlist(spec.args[2]); if #A < 2 then H.warn(name .. ": zwei Punkte noetig") return end
   local l = H.joinline(A[1], A[2])
   local P = H.touch(l, E)
-  H.drawline(sty("conic polar", H.passthrough(O, { name=1, clip=1, labels=1, tangents=1, ["label pos"]=1 })), l, H.clipbox(m.clip), A)
+  H.drawline(sty("conic polar", H.passthrough(O, { name=1, clip=1, labels=1, tangents=1 })), l, H.clipbox(m.clip), A)
   if not P then H.warn(name .. ": Gerade geht durch den Mittelpunkt, der Pol ist unendlich fern"); return end
   if m.tangents and bool(m.tangents, true) then
     for _, q in ipairs((H.lineconic(l, E))) do
       H.drawline("conic tangent", H.joinline(P, q), H.clipbox(m.clip), { P, q }, 0.4); H.dot2("conic touch point", q) end
   end
   local lab = m.labels ~= nil and H.labels(m.labels, { "$P$" }) or {}
-  H.coord(name, P); H.dot2("conic pole", P, lab[1], m["label pos"] or "above right")
+  H.coord(name, P); H.dot2("conic pole", P, lab[1], "above right", "P")
   H.setvalue(name, "x", fmt(P[1])); H.setvalue(name, "y", fmt(P[2]))
 end
 
@@ -210,7 +210,7 @@ function C.cmds.polartriangle(spec)
   if not R then H.warn(name .. ": dritte Ecke ist unendlich fern, position aendern"); return end
   local lab = H.labels(m.labels, { "$P$", "$Q$", "$R$" })
   H.path(sty("conic polar triangle", H.passthrough(O, { name=1, labels=1, position=1 })), { P, Q, R }, true)
-  for i, p in ipairs({ P, Q, R }) do H.coord(name .. "-" .. i, p); H.dot2("conic pole", p, lab[i], "above right") end
+  for i, p in ipairs({ P, Q, R }) do H.coord(name .. "-" .. i, p); H.dot2("conic pole", p, lab[i], "above right", ({ "P", "Q", "R" })[i]) end
 end
 
 -- \conicSteiner[..]{(S1)(S2)}{(P1)(P2)(P3)}: projektive Strahlenbueschel (Steiner)
@@ -245,7 +245,7 @@ function C.cmds.steiner(spec)
   if bool(m.curve, true) then
     H.drawentry(sty("conic curve", H.passthrough(O, { name=1, clip=1, n=1, labels=1, curve=1, start=1 })), E, box) end
   for _, q in ipairs(X) do H.dot2("conic point", q) end
-  for i = 1, 2 do H.coord(name .. "-S" .. i, S[i]); H.dot2("conic focus", S[i], lab[i], i == 1 and "left" or "right") end
+  for i = 1, 2 do H.coord(name .. "-S" .. i, S[i]); H.dot2("conic focus", S[i], lab[i], i == 1 and "left" or "right", "S" .. i) end
   if E.K then H.setconic(name, E.K) end
 end
 
