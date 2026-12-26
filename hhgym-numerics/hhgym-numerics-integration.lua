@@ -205,7 +205,13 @@ local function window(P, m, w, h, X, Y, more)
       see(L[max(1, floor(0.03 * #L))]) see(L[max(1, ceil(0.95 * #L))])
     else
       for i = 0, 100 do see(P.f(a + (b - a) * i / 100)) end
-      for _, e in ipairs(P.r.strips) do for _, z in ipairs(e.nodes) do see(z.y) end end
+      for _, e in ipairs(P.r.strips) do
+        for _, z in ipairs(e.nodes) do see(z.y) end
+        if I.family[P.rule] == "cotes" and #e.nodes > 2 then   -- auch die Parabel soll ganz ins Bild
+          local q = through(e.nodes)
+          for i = 1, 19 do see(q(e.a + e.h * i / 20)) end
+        end
+      end
     end
     if P.r.box then see(P.r.box[1]) see(P.r.box[2]) end
     local s = y2 - y1
