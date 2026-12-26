@@ -8,16 +8,18 @@
 -- Gerechnet wird in hhgym-base-rootfinding.lua, Terme liest hhgym-base-term.lua.
 -- Teile: -plot (Koordinatensysteme), -roots (Nullstellen), -polynomial (Horner-Schema, alle
 -- Nullstellen), -iteration (Fixpunkte, Konvergenz), -euclidean (euklidischer Algorithmus),
--- -integration (Integrale), -interpolation (Kurven durch Punkte), -errors (Ableitungen, Rundungsfehler). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
+-- -integration (Integrale), -interpolation (Kurven durch Punkte), -errors (Ableitungen, Rundungsfehler),
+-- -ode (Differentialgleichungen). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
 local M = require("hhgym-base-term")
 local S = require("hhgym-base-rootfinding")
 local B = require("hhgym-base-table")
+local N = require("hhgym-base-num")
 local R = D.reader("hhgym-numerics")
 local warn, trim, fmt, max, min, floor, abs = R.warn, K.trim, K.fmt, math.max, math.min, math.floor, math.abs
-T.K, T.D, T.M, T.S, T.B, T.R, T.warn = K, D, M, S, B, R, warn
+T.K, T.D, T.M, T.S, T.B, T.R, T.N, T.warn = K, D, M, S, B, R, N, warn
 T.cmd, T.known, T.texts, T.textknown = {}, {}, {}, {}
 local common = "name;step;highlight"                    -- Optionen aller Bilder
 
@@ -68,6 +70,43 @@ function T.math(s) return "$" .. s .. "$" end
 function T.interval(C, a, b) return "[" .. a .. (C.lang == "en" and "," or ";") .. b .. "]" end
 -- Text in der Sprache des Dokuments
 function T.say(C, de, en) return C.lang == "de" and de or en end
+-- Listen, endliche Zahlen, Schreibweisen
+function T.finite(x) return type(x) == "number" and x == x and abs(x) < math.huge end
+function T.list(v)
+  local L = {}
+  for _, s in ipairs(K.splittop(K.stripbraces(type(v) == "string" and v or ""))) do s = trim(s) if s ~= "" then L[#L + 1] = K.stripbraces(s) end end
+  return L
+end
+function T.numbers(v) return R.list("{" .. K.stripbraces(type(v) == "string" and v or "") .. "}", T.number) end
+function T.eq(exact) return exact and "=" or "\\approx " end
+-- Zahl kurz, negative in Klammern
+function T.par(v, d, lang) local s = T.short(v, d, lang) return v < 0 and "(" .. s .. ")" or s end
+-- Fehler mit zwei geltenden Stellen, sehr kleine und grosse mit Zehnerpotenz
+function T.errtex(e, lang, zero)
+  if not T.finite(e) then return "\\text{--}" end
+  if e < (zero or 1e-13) then return "0" end
+  return e >= 0.01 and e < 1e4 and comma(lang, ("%." .. max(0, 1 - floor(math.log(e, 10) + 1e-9)) .. "f"):format(e)) or T.sci(e, 1, lang)
+end
+-- p geltende Stellen, ohne Nullen am Ende
+function T.sig(v, p, lang)
+  if v == 0 then return "0" end
+  if not T.finite(v) then return "\\text{--}" end
+  local s, e = ("%." .. p - 1 .. "e"):format(v):match("^(.-)e(.*)$")
+  e = tonumber(e)
+  local function strip(z) return z:find("%.") and z:gsub("0+$", ""):gsub("%.$", "") or z end
+  if e < -4 or e >= 7 then return comma(lang, (strip(s))) .. "\\cdot 10^{" .. e .. "}" end
+  return comma(lang, (strip(("%." .. max(0, p - 1 - e) .. "f"):format(tonumber(s .. "e" .. e)))))
+end
+-- Breite einer Formel mit Funktionsnamen, Wurzeln und Bruechen in cm
+function T.texwidth(s)
+  s = s:gsub("%$", "")
+  local w = 0
+  s = s:gsub("\\frac(%b{})(%b{})", function(a, b) w = w + 0.72 * max(T.texwidth(a), T.texwidth(b)) + 0.08 return "" end)
+  s = s:gsub("%^(%b{})", function(a) w = w + 0.7 * T.texwidth(a) return "" end)
+  s = s:gsub("\\sqrt", function() w = w + 0.3 return "" end)
+  s = s:gsub("\\([a-z][a-z]+)", function(a) if #a <= 6 and a ~= "left" and a ~= "right" and a ~= "mathrm" then w = w + 0.17 * #a + 0.08 end return "" end)
+  return w + B.width(s) + select(2, s:gsub("%-", "")) * 0.2 + select(2, s:gsub("%+", "")) * 0.2
+end
 -- Zahl der Stellen nach dem Komma, auf die x mit y uebereinstimmt (gerundet)
 function T.agree(x, y)
   if x == y then return 15 end
@@ -252,6 +291,7 @@ require("hhgym-numerics-euclidean")(T)
 require("hhgym-numerics-integration")(T)
 require("hhgym-numerics-interpolation")(T)
 require("hhgym-numerics-errors")(T)
+require("hhgym-numerics-ode")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

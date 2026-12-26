@@ -8,6 +8,11 @@
 --   T.graph(C, V, f, stil)                   Graph, mit Luecken bei Polen und Definitionsluecken
 --   T.graphlabel(C, V, f, text, angaben)     Name des Graphen, angaben aus T.places
 --   T.errorplot(C, m, L, a)                  Fehler mehrerer Verfahren, senkrecht Zehnerpotenzen
+--   T.frame(C, m, x1, x2, ys, o)             Fenster aus den Optionen T.look, sonst passend zu den Werten
+--                                            ys, mit Achsen; o: w, h, zero, xname, yname, tight, square,
+--                                            defer (Achsen erst mit V.axes())
+--   T.curve(C, V, stil, punkte)              Linienzug durch {x, y}, Luecken bei nicht endlichen Werten
+--   T.legends(C, V, m, texte, marken)        Legende rechts neben dem Bild, wenn verlangt oder mehrzeilig
 --   T.clip(C, V, function() .. end)          Zeichnung auf das Fenster beschraenken
 return function(T)
 local K, D, B, R, warn = T.K, T.D, T.B, T.R, T.warn
@@ -267,6 +272,59 @@ function T.errorplot(C, m, L, a)
     end
   end
 end
+
+T.look = "domain;range;width;height;ticks;y ticks;grid"
+function T.frame(C, m, x1, x2, ys, a)
+  a = a or {}
+  local u, v = R.range(m.domain, T.number)
+  if u and u ~= v then x1, x2 = min(u, v), max(u, v) end
+  local y1, y2 = R.range(m.range, T.number)
+  if y1 and y1 ~= y2 then y1, y2 = min(y1, y2), max(y1, y2)
+  else
+    y1, y2 = math.huge, -math.huge
+    for _, y in ipairs(ys) do if T.finite(y) then y1, y2 = min(y1, y), max(y2, y) end end
+    if y1 > y2 then y1, y2 = 0, 1 end
+    if a.zero then y1, y2 = min(y1, 0), max(y2, 0) end
+    if y2 - y1 < 1e-9 * max(1, abs(y1)) then y1, y2 = y1 - 0.5, y2 + 0.5 end
+    local d = y2 - y1
+    if y1 > 0 and y1 < 0.6 * d then y1 = 0 elseif y1 ~= 0 then y1 = y1 - (a.tight and 0 or 0.08 * d) end
+    if y2 < 0 and -y2 < 0.6 * d then y2 = 0 elseif y2 ~= 0 then y2 = y2 + (a.tight and 0 or 0.08 * d) end
+  end
+  local w = max(1, R.num(m.width, a.w or 8))
+  local h = max(1, R.num(m.height, a.square and min(12, w * (y2 - y1) / (x2 - x1)) or a.h or 5))
+  local W = T.view(x1, x2, y1, y2, a.X or 0, a.Y or 0, w, h)
+  function W.axes()                                         -- mit a.defer erst nach den Flaechen aufrufen
+    C.o:stage(1)
+    T.axes(C, W, { xticks = m.ticks, yticks = m["y ticks"], grid = K.bool(m.grid, a.grid or false), xname = a.xname, yname = a.yname, free = a.free })
+  end
+  W.ox, W.oy = W:inside(0) and 0 or x1, (y1 <= 0 and y2 >= 0) and 0 or y1
+  if not a.defer then W.axes() end
+  W.low = min(W.Y, W:p(W.x1, W.oy)[2] - 0.45)                -- darunter ist Platz fuer Text
+  return W
+end
+function T.curve(C, v, style, pts, close)
+  local Q = {}
+  local function put() if #Q > 1 then C.o:poly(style, Q, close) end Q = {} end
+  for _, p in ipairs(pts) do
+    if T.finite(p[1]) and T.finite(p[2]) then
+      local q = v:p(p[1], p[2])
+      local l = Q[#Q]
+      if not l or abs(l[1] - q[1]) + abs(l[2] - q[2]) > 1e-4 then Q[#Q + 1] = q end
+    else put() end
+  end
+  put()
+end
+-- L: { {stil, text, marke}, .. }; m.legend: true, false oder automatisch, m.names: eigene Texte
+function T.legends(C, v, m, L, auto)
+  if auto == nil then auto = #L > 1 end
+  if not K.bool(m.legend, auto) then return end
+  local names = T.list(m.names)
+  for i, l in ipairs(L) do
+    C.o:stage(l.stage or 1)
+    T.legend(C, { v.X + v.w + 0.9, v.Y + v.h - 0.1 - (i - 1) * 0.55 }, l[1], names[i] or l[2], l[3])
+  end
+end
+function T.comparestyle(i) local c = (i - 1) % 6 + 1 return "num compare,num compare " .. c, "num compare mark,num compare mark " .. c end
 
 -- Platz fuer Beschriftungen auf einer Achse: belegte Abschnitte merken
 function T.slots()

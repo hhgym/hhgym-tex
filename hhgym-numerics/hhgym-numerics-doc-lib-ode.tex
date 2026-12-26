@@ -1,0 +1,377 @@
+% hhgym-numerics, Bibliothek / library ode
+\hhgymLibrarySection{ode}{\de{Differentialgleichungen}\en{Differential equations}}\label{sec:ode}
+\de{Eine Differentialgleichung $y'=f(x,y)$ gibt an jeder Stelle die Steigung vor. Die Verfahren gehen in kleinen Schritten in diese Richtung. Die Bibliothek zeichnet
+Richtungsfeld, Schritte und Zwischensteigungen, vergleicht Verfahren und Schrittweiten und behandelt auch Systeme aus zwei Gleichungen und Randwertaufgaben.}
+\en{A differential equation $y'=f(x,y)$ prescribes the slope at every place. The methods walk in this direction in small steps. The library draws
+direction field, steps and intermediate slopes, compares methods and step sizes, and also handles systems of two equations and boundary value problems.}
+\newcommand\numDocOde{\de{Differentialgleichung}\en{differential equation}}
+\newcommand\numDocField[1]{%
+\TOline{field}{#1}{\de{Richtungsfeld dahinter}\en{direction field behind it}}
+\numDocFieldLook}
+\newcommand\numDocFieldLook{%
+\TOline{field step}{0.5}{\de{Abstand der Striche des Feldes in cm}\en{distance of the strokes of the field in cm}}
+\TOline{field length}{\numDocAuto}{\de{ihre Länge in cm}\en{their length in cm}}
+\TOline{field arrows}{\numDocAuto}{\de{Pfeile statt Striche, nur bei \cs{numPhase} von selbst}\en{arrows instead of strokes, by default only in \cs{numPhase}}}}
+\newcommand\numDocWith{\TOline{with}{---}{\de{weitere Verfahren, zum Beispiel \texttt{\{heun,rk4\}}, oder andere Schrittweiten wie \texttt{\{h=0.1\}}}\en{further methods, e.\,g. \texttt{\{heun,rk4\}}, or other step sizes such as \texttt{\{h=0.1\}}}}}
+
+\subsection{\de{Eine Differentialgleichung angeben}\en{Specifying a differential equation}}
+\de{Zuerst steht das Verfahren, dann folgen Gleichung, Anfangswert und Schrittweite. \cs{numMethod} speichert auch diese Angaben.}
+\en{The method comes first, then the equation, the initial value and the step size. \cs{numMethod} stores these specifications, too.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{euler}{}{\de{Euler-Verfahren, gilt ohne Angabe; Fehler etwa proportional zu $h$}\en{Euler's method, the default; error roughly proportional to $h$}}
+\TAline{heun, midpoint}{}{\de{zwei Steigungen je Schritt, Fehler etwa proportional zu $h^2$}\en{two slopes per step, error roughly proportional to $h^2$}}
+\TAline{rk4}{}{\de{klassisches Runge-Kutta-Verfahren mit vier Steigungen, Fehler etwa proportional zu $h^4$}\en{classical Runge-Kutta method with four slopes, error roughly proportional to $h^4$}}
+\TAline{implicit euler, trapezoidal}{}{\de{implizite Verfahren, geeignet für steife Gleichungen}\en{implicit methods, suitable for stiff equations}}
+\TAline{adams bashforth}{}{\de{Mehrschrittverfahren: benutzt auch die vorige Steigung, der erste Schritt ist ein Heun-Schritt}\en{multistep method: also uses the previous slope, the first step is a Heun step}}
+\TAline{euler cromer, leapfrog}{}{\de{nur für Systeme aus Ort $x$ und Geschwindigkeit $y$: erhalten die Energie gut}\en{only for systems of position $x$ and velocity $y$: preserve the energy well}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f}{y-x}{\de{rechte Seite von $y'=f(x,y)$, bei einem System von $x'=f(x,y)$}\en{right-hand side of $y'=f(x,y)$, for a system of $x'=f(x,y)$}}
+\TAline{g}{-sin(x)}{\de{macht ein System daraus: $y'=g(x,y)$}\en{turns it into a system: $y'=g(x,y)$}}
+\TAline{from}{0}{\de{Anfangsstelle, bei Systemen die Anfangszeit, sonst 0}\en{initial place, for systems the initial time, otherwise 0}}
+\TAline{start}{2}{\de{Anfangswert, sonst 1; bei Systemen zwei Werte \texttt{\{1,0\}}}\en{initial value, otherwise 1; for systems two values \texttt{\{1,0\}}}}
+\TAline{h, steps, to}{0.5, 4}{\de{Schrittweite (sonst 0{,}5), Zahl der Schritte (sonst 4), letzte Stelle; zwei Angaben genügen}\en{step size (otherwise 0.5), number of steps (otherwise 4), last place; two of them suffice}}
+\TAline{exact, exact 2}{x+1+e\textasciicircum x}{\de{genaue Lösung als Term mit \texttt{x}, bei Systemen beide als Terme der Zeit \texttt{x}; ohne Angabe wird sehr fein gerechnet}\en{exact solution as a term in \texttt{x}, for systems both as terms of the time \texttt{x}; otherwise it is computed very finely}}
+\TAline{energy}{y\textasciicircum 2/2-cos(x)}{\de{Energie eines Systems}\en{energy of a system}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numField}
+\begin{NewMacroBox}{numField}{\oarg{\de{Optionen}\en{options}}\marg{\numDocOde}}
+\de{Zeichnet das Richtungsfeld, auf Wunsch mit Lösungen durch gegebene Punkte.}
+\en{Draws the direction field, on request with solutions through given points.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{\numDocAuto}
+\TOline{through}{---}{\de{Punkte, durch die eine Lösung gezeichnet wird, zum Beispiel \texttt{(0,1)(0,2)}}\en{points through which a solution is drawn, e.\,g. \texttt{(0,1)(0,2)}}}
+\TOline{time}{20}{\de{bei Systemen: so lange wird die Bahn vor und zurück verfolgt}\en{for systems: how long the path is followed forwards and backwards}}
+\TOline{isoclines}{---}{\de{Linien gleicher Steigung, zum Beispiel \texttt{\{-1,0,1\}}}\en{lines of equal slope, e.\,g. \texttt{\{-1,0,1\}}}}
+\numDocFieldLook
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-1}, \texttt{num-2}, \dots\ sind die Punkte aus \texttt{through}.}
+\en{Coordinates: \texttt{num-1}, \texttt{num-2}, \dots\ are the points from \texttt{through}.}
+\begin{tkzexample}[wide]
+\numField[width=5.5, through=(0,1)(0,1.5)(0,0), isoclines={0,1}]{f=y-x}\quad
+\numField[width=5.5, field arrows, through=(1,0)(2,0)]{f=y, g=-sin(x)}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numOde}
+\begin{NewMacroBox}{numOde}{\oarg{\de{Optionen}\en{options}}\marg{\numDocOde}}
+\de{Zeichnet die Schritte und die genaue Lösung.}
+\en{Draws the steps and the exact solution.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{8}{5}
+\numDocField{false}
+\TOline{exact}{true}{\de{genaue Lösung zeichnen}\en{draw the exact solution}}
+\TOline{points}{\numDocAuto}{\de{Punkte an den Schritten, sonst bis 40 Schritte}\en{points at the steps, otherwise up to 40 steps}}
+\TOline{labels}{false}{\de{Punkte mit $P_0$, $P_1$, \dots\ beschriften}\en{label the points $P_0$, $P_1$, \dots}}
+\TOline{stages}{---}{\de{Zwischensteigungen in diesem Schritt zeigen}\en{show the intermediate slopes in this step}}
+\numDocWith
+\numDocLegend
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{P0}, \texttt{P1}, \dots\ und \texttt{k1} bis \texttt{k4}}\en{position and distance of the labels \texttt{P0}, \texttt{P1}, \dots\ and \texttt{k1} to \texttt{k4}}}
+\numDocDigits{4}
+\TOline{statement}{false}{\de{letzter Wert und genauer Wert darunter}\en{last value and exact value below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-0}, \texttt{num-1}, \dots\ sind die berechneten Punkte.}
+\en{Coordinates: \texttt{num-0}, \texttt{num-1}, \dots\ are the computed points.}
+\begin{tkzexample}[wide]
+\numMethod{A}{euler, f=y-x, start=2, h=0.5, steps=3, exact=x+1+e^x}
+\numOde[labels, field, statement]{A}\par
+\numOde[width=5.5, stages=1]{rk4, f=y-x, start=2, h=1.5, steps=1}\qquad
+\numOde[width=5, stages=1]{heun, f=y-x, start=2, h=1.5, steps=1}\par
+\numOde[with={midpoint,rk4}, width=7]{euler, f=-2*x*y, h=0.4, steps=5}
+\end{tkzexample}
+\de{Bei steifen Gleichungen schwingt ein explizites Verfahren auf, wenn die Schritte zu groß sind. Ein implizites bleibt ruhig:}
+\en{For stiff equations an explicit method starts to oscillate if the steps are too large. An implicit one stays calm:}
+\begin{tkzexample}[wide]
+\numOde[with=implicit euler, width=7, range=-1:2]
+  {euler, f=-15*(y-cos(x)), start=0, h=0.13, to=1.56}
+\end{tkzexample}
+
+\subsection{\de{Rechnung}\en{Calculation}}
+\hhgymMacroSection[subsubsection]{numOdeTable}
+\begin{NewMacroBox}{numOdeTable}{\oarg{\de{Optionen}\en{options}}\marg{\numDocOde}}
+\de{Schreibt die Schritte als Tabelle mit höchstens 60 Schritten.}
+\en{Writes the steps as a table with at most 60 steps.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{\numDocAuto}{\de{Spalten aus \texttt{n}, \texttt{x}, \texttt{y}, \texttt{k1} bis \texttt{k4}, \texttt{exact}, \texttt{error}; bei Systemen \texttt{n}, \texttt{t}, \texttt{x}, \texttt{y}, \texttt{exact}, \texttt{exact 2}, \texttt{energy}}\en{columns from \texttt{n}, \texttt{x}, \texttt{y}, \texttt{k1} to \texttt{k4}, \texttt{exact}, \texttt{error}; for systems \texttt{n}, \texttt{t}, \texttt{x}, \texttt{y}, \texttt{exact}, \texttt{exact 2}, \texttt{energy}}}
+\numDocDigits{4}
+\TOline{statement}{false}{\de{letzter Wert darunter, nicht bei Systemen}\en{last value below, not for systems}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numOdeTable[columns={n,x,y,k1,exact,error}]
+  {euler, f=y-x, start=2, h=0.5, steps=4, exact=x+1+e^x}\par
+\numOdeTable[statement, gaps=4]{heun, f=y-x, start=2, h=0.5, steps=3}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numOdeSteps}
+\begin{NewMacroBox}{numOdeSteps}{\oarg{\de{Optionen}\en{options}}\marg{\numDocOde}}
+\de{Schreibt die Rechnung aus, höchstens 12 Schritte. Ein implizites Verfahren führt auf eine Gleichung für den neuen Wert.}
+\en{Writes out the calculation, at most 12 steps. An implicit method leads to an equation for the new value.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numOdeSteps{euler, f=y-x, start=2, h=0.5, steps=3}\par
+\numOdeSteps[gaps=2]{rk4, f=y-x, start=2, h=0.5, steps=1}\par
+\numOdeSteps{implicit euler, f=-2*y, h=0.5, steps=2}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numOdeFormula}
+\begin{NewMacroBox}{numOdeFormula}{\marg{\numDocMethod}}
+\de{Setzt die Formeln eines Verfahrens.}
+\en{Typesets the formulas of a method.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\numDocMethod}{heun}{\de{einer der Namen oben}\en{one of the names above}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numOdeFormula{heun}\qquad\numOdeFormula{leapfrog}
+\end{tkzexample}
+
+\subsection{\de{Verfahren vergleichen}\en{Comparing methods}}
+\hhgymMacroSection[subsubsection]{numOdeCompare}
+\begin{NewMacroBox}{numOdeCompare}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\numDocOde}\marg{\de{Schrittweiten}\en{step sizes}}}
+\de{Tabelle der Fehler an der letzten Stelle.}
+\en{Table of the errors at the last place.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{error}{\de{\texttt{error} oder \texttt{value}}\en{\texttt{error} or \texttt{value}}}
+\numDocDigits{6}
+\TOline{names}{\numDocAuto}{\de{eigene Namen der Spalten}\en{your own names of the columns}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numOdeCompare{euler,heun,rk4}{f=y-x, start=2, to=2, exact=x+1+e^x}
+  {0.5, 0.25, 0.125}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numOdeComparePlot}
+\begin{NewMacroBox}{numOdeComparePlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\numDocOde}\marg{\de{Schrittweiten}\en{step sizes}}}
+\de{Dasselbe als Diagramm, beide Achsen logarithmisch. Je höher die Ordnung, desto steiler die Gerade.}
+\en{The same as a diagram, both axes logarithmic. The higher the order, the steeper the line.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{7}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{5}{\de{Höhe in cm}\en{height in cm}}
+\TOline{smallest}{14}{\de{Fehler unter $10^{-14}$ nicht zeichnen}\en{do not draw errors below $10^{-14}$}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen}\en{your own names}}
+\TOline{labels}{true}{\de{Namen neben dem Diagramm}\en{names next to the diagram}}
+\TOline{grid}{true}{\de{Gitternetz}\en{grid}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numOdeComparePlot{euler,implicit euler,heun,adams bashforth,rk4}
+  {f=y-x, start=2, to=2, exact=x+1+e^x}{0.5, 0.2, 0.1, 0.05, 0.02, 0.01}
+\end{tkzexample}
+
+\subsection{\de{Systeme aus zwei Gleichungen}\en{Systems of two equations}}
+\hhgymMacroSection[subsubsection]{numPhase}
+\begin{NewMacroBox}{numPhase}{\oarg{\de{Optionen}\en{options}}\marg{\numDocOde}}
+\de{Zeichnet die Bahn $(x(t),y(t))$ im Phasenbild.}
+\en{Draws the path $(x(t),y(t))$ in the phase plane.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{\numDocAuto}
+\numDocField{false}
+\TOline{exact}{true}{\de{genaue Lösung zeichnen}\en{draw the exact solution}}
+\TOline{points}{\numDocAuto}{\de{Punkte an den Schritten, sonst bis 40 Schritte}\en{points at the steps, otherwise up to 40 steps}}
+\numDocWith
+\numDocLegend
+\TOline{x label, y label}{\$x\$, \$y\$}{\de{Namen der Achsen}\en{names of the axes}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinate: \texttt{num-start} ist der Anfangspunkt.}
+\en{Coordinate: \texttt{num-start} is the initial point.}
+\begin{tkzexample}[wide]
+\numMethod{R}{rk4, f=x*(1-y), g=y*(x-1), start={2,1}, h=0.1, to=7}
+\numPhase[field, x label=\de{Beute}\en{prey}, y label=\de{Räuber}\en{predators}]{R}\par
+\numPhase[with=euler cromer]{euler, f=y, g=-sin(x), start={1,0}, h=0.2, to=12}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numPhaseTime}
+\begin{NewMacroBox}{numPhaseTime}{\oarg{\de{Optionen}\en{options}}\marg{\numDocOde}}
+\de{Zeichnet $x$ und $y$ über der Zeit.}
+\en{Draws $x$ and $y$ against time.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{8}{5}
+\TOline{show}{both}{\de{\texttt{both}, \texttt{x} oder \texttt{y}}\en{\texttt{both}, \texttt{x} or \texttt{y}}}
+\TOline{exact}{false}{\de{genaue Lösung dazu}\en{add the exact solution}}
+\TOline{points}{false}{\de{Punkte an den Schritten}\en{points at the steps}}
+\TOline{legend}{true}{\de{Legende rechts}\en{legend on the right}}
+\TOline{names}{\numDocAuto}{\de{eigene Texte der Legende}\en{your own texts of the legend}}
+\TOline{y label}{---}{\de{Name der senkrechten Achse}\en{name of the vertical axis}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numPhaseTime[names={\de{Beute}\en{prey},\de{Räuber}\en{predators}}, height=3.5]
+  {rk4, f=x*(1-y), g=y*(x-1), start={2,1}, h=0.1, to=14}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numEnergy}
+\begin{NewMacroBox}{numEnergy}{\oarg{\de{Optionen}\en{options}}\marg{\numDocOde}}
+\de{Zeichnet die Energie über der Zeit. Sie müsste gleich bleiben. Beim Euler-Verfahren wächst sie, beim Leapfrog-Verfahren schwankt sie nur wenig.}
+\en{Draws the energy against time. It should stay the same. With Euler's method it grows, with the leapfrog method it only fluctuates a little.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{8}{5}
+\numDocWith
+\TOline{legend}{true}{\de{Legende rechts}\en{legend on the right}}
+\TOline{names}{\numDocAuto}{\de{eigene Texte der Legende}\en{your own texts of the legend}}
+\TOline{y label}{\$E\$}{\de{Name der senkrechten Achse}\en{name of the vertical axis}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numEnergy[with={implicit euler,euler cromer,leapfrog}, width=7, height=4]
+  {euler, f=y, g=-sin(x), start={1,0}, h=0.2, to=12, energy=y^2/2+1-cos(x)}
+\end{tkzexample}
+
+\subsection{\de{Schrittweite und Stabilität}\en{Step size and stability}}
+\hhgymMacroSection[subsubsection]{numOdeAdaptive}
+\begin{NewMacroBox}{numOdeAdaptive}{\oarg{\de{Optionen}\en{options}}\marg{\numDocOde}}
+\de{Lässt die Schrittweite von selbst wählen. Euler- und Heun-Schritt zusammen verraten, wie groß der Fehler etwa ist. Ist er zu groß, wird der Versuch verworfen (Kreuz) und mit einem
+kleineren Schritt wiederholt. Darunter stehen die Schrittweiten. Das Verfahren in der Angabe spielt keine Rolle.}
+\en{Lets the step size be chosen automatically. Euler's and Heun's step together tell roughly how large the error is. If it is too large, the attempt is rejected (cross) and repeated with a
+smaller step. The step sizes are shown below. The method in the specification does not matter.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{8}{5}
+\TOline{tolerance}{0.01}{\de{erlaubter Fehler je Schritt}\en{error allowed per step}}
+\TOline{first}{\numDocAuto}{\de{erste Schrittweite, sonst \texttt{h}}\en{first step size, otherwise \texttt{h}}}
+\TOline{exact}{true}{\de{genaue Lösung zeichnen}\en{draw the exact solution}}
+\TOline{rejected}{true}{\de{verworfene Versuche zeigen}\en{show rejected attempts}}
+\TOline{sizes}{true}{\de{Schrittweiten darunter}\en{step sizes below}}
+\TOline{sizes height}{1.5}{\de{Höhe dieses Teils in cm}\en{height of this part in cm}}
+\numDocDigits{4}
+\TOline{statement}{false}{\de{Zahl der Schritte und letzter Wert darunter}\en{number of steps and last value below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numOdeAdaptive[statement, height=4, tolerance=0.02]{f=-10*(x-1)*y, start=0.05, h=0.5, to=2.5}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numStability}
+\begin{NewMacroBox}{numStability}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}}
+\de{Zeichnet das Stabilitätsgebiet: Für $y'=\lambda y$ bleibt die Näherung beschränkt, wenn $z=h\lambda$ im Gebiet liegt.}
+\en{Draws the region of stability: for $y'=\lambda y$ the approximation stays bounded if $z=h\lambda$ lies in the region.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{\numDocAuto}
+\TOline{fill}{\numDocAuto}{\de{Gebiet färben, sonst nur bei einem Verfahren}\en{colour the region, otherwise only for a single method}}
+\TOline{values}{---}{\de{Werte von $z$ als Punkte, zum Beispiel \texttt{(-1,0)(-2.5,0)}}\en{values of $z$ as points, e.\,g. \texttt{(-1,0)(-2.5,0)}}}
+\numDocLegend
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numStability[width=4, values=(-1,0)(-2.5,0)]{euler}\par
+\numStability[width=5]{euler,heun,rk4,adams bashforth}
+\end{tkzexample}
+
+\subsection{\de{Randwertaufgaben}\en{Boundary value problems}}
+\hhgymMacroSection[subsubsection]{numShooting}
+\begin{NewMacroBox}{numShooting}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Löst $y''=f(x,y)$ mit gegebenen Werten an beiden Enden. Das Schießverfahren probiert Anfangssteigungen aus und verbessert sie mit dem Sekantenverfahren, bis die Kurve das Ziel trifft.}
+\en{Solves $y''=f(x,y)$ with given values at both ends. The shooting method tries initial slopes and improves them with the secant method until the curve hits the target.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f}{-y}{\de{rechte Seite}\en{right-hand side}}
+\TAline{from, to}{0, 1}{\de{die beiden Enden, sonst 0 und 1}\en{the two ends, otherwise 0 and 1}}
+\TAline{start, end}{0, 1}{\de{Werte an den Enden, sonst 0 und 1}\en{values at the ends, otherwise 0 and 1}}
+\TAline{slopes}{\{1,2\}}{\de{die ersten beiden Steigungen}\en{the first two slopes}}
+\TAline{steps}{8}{\de{höchstens so viele Versuche, sonst 8}\en{at most this many attempts, otherwise 8}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{8}{5}
+\TOline{legend}{true}{\de{Legende mit den Steigungen}\en{legend with the slopes}}
+\TOline{names}{\numDocAuto}{\de{eigene Texte der Legende}\en{your own texts of the legend}}
+\numDocDigits{4}
+\TOline{statement}{false}{\de{gefundene Anfangssteigung darunter}\en{initial slope found below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-start} und \texttt{num-end} sind die beiden gegebenen Punkte.}
+\en{Coordinates: \texttt{num-start} and \texttt{num-end} are the two given points.}
+
+\hhgymMacroSection[subsubsection]{numShootingTable}
+\begin{NewMacroBox}{numShootingTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt die Versuche als Tabelle.}
+\en{Writes the attempts as a table.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{6}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{S}{f=-2*sin(y), from=0, to=2, start=0, end=1, slopes={1,2.5}}
+\numShooting[statement]{S}\par
+\numShootingTable{S}
+\end{tkzexample}
+
+\subsection{\de{Einzelne Werte}\en{Single values}}
+\de{\cs{numValue}, \cs{numRawValue} und \cs{numStore} aus dem Kern kennen diese Größen, wenn die Angabe ein Verfahren und \texttt{start} enthält. Ohne Nummer gilt der letzte Schritt.}
+\en{\cs{numValue}, \cs{numRawValue} and \cs{numStore} from the core know these quantities if the specification contains a method and \texttt{start}. Without a number the last step is meant.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{x 2, y 2}{y 2}{\de{Werte nach dem zweiten Schritt}\en{values after the second step}}
+\TAline{t 2, energy 2}{energy}{\de{bei Systemen: Zeit, Energie}\en{for systems: time, energy}}
+\TAline{exact, error}{error}{\de{genauer Wert, Fehler; bei Systemen für $x$}\en{exact value, error; for systems of $x$}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numValue{euler, f=y-x, start=2, h=0.5, steps=4}{y}, \quad
+\numValue{euler, f=y-x, start=2, h=0.5, steps=4}{exact}, \quad
+\numValue{euler, f=y-x, start=2, h=0.5, steps=4}{error 1}
+\end{tkzexample}
+
+\subsection{\de{Stile dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{num field}{draw=black!45, line width=0.5pt}{\de{Striche des Richtungsfeldes}\en{strokes of the direction field}}
+\hhgymStyle{line}{num field arrow}{-\{Stealth[length=3pt]\}}{\de{Pfeilspitze im Feld}\en{arrow tip in the field}}
+\hhgymStyle{dot}{num field zero}{num dot, fill=black!60, draw=none, minimum size=2.5pt}{\de{Ruhepunkt im Feld}\en{equilibrium in the field}}
+\hhgymStyle{line}{num isocline}{draw=green!50!black, line width=0.6pt, densely dashed}{\de{Linien gleicher Steigung}\en{lines of equal slope}}
+\hhgymStyle{line}{num solution curve}{draw=black, line width=1pt}{\de{genaue Lösung}\en{exact solution}}
+\hhgymStyle{line}{num slope}{draw=orange!90!black, line width=1.4pt}{\de{Zwischensteigungen}\en{intermediate slopes}}
+\hhgymStyle{dot}{num slope point}{num dot, fill=orange!90!black, draw=none, minimum size=4pt}{\de{ihre Punkte}\en{their points}}
+\hhgymStyle{text}{num slope label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{ihre Namen}\en{their names}}
+\hhgymStyle{line}{num energy level}{draw=black, line width=0.8pt, densely dashed}{\de{genaue Energie}\en{exact energy}}
+\hhgymStyle{dot}{num rejected}{cross out, draw=red!75!black, line width=0.8pt, inner sep=0pt, minimum size=4pt}{\de{verworfener Versuch}\en{rejected attempt}}
+\hhgymStyle{area}{num step size}{draw=numcolor, fill=numcolor!20, line width=0.4pt}{\de{Schrittweiten}\en{step sizes}}
+\hhgymStyle{area}{num stable area}{fill=numcolor!20, draw=none}{\de{Stabilitätsgebiet}\en{region of stability}}
+\hhgymStyle{line}{num stable border}{draw=numcolor, line width=0.9pt}{\de{sein Rand}\en{its border}}
+\hhgymStyle{line}{num boundary}{draw=black!50, line width=0.5pt, densely dashed}{\de{rechter Rand einer Randwertaufgabe}\en{right end of a boundary value problem}}
+\hhgymStyle{dot}{num target}{num dot, fill=black, draw=none, minimum size=5pt}{\de{gegebene Randwerte}\en{given boundary values}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num field/.append style={draw=orange}, num solution curve/.append style={draw=green!50!black},
+  num slope/.append style={draw=red}}
+\numOde[field, stages=1, width=6, height=4]{midpoint, f=x-y, start=2, h=1.5, steps=2}
+\end{tkzexample}

@@ -7,27 +7,9 @@ return function(T)
 local K, D, M, B, R, warn = T.K, T.D, T.M, T.B, T.R, T.warn
 local F = require("hhgym-base-floating")
 local max, min, abs, floor, huge = math.max, math.min, math.abs, math.floor, math.huge
-local m_ = T.math
-local function finite(x) return type(x) == "number" and x == x and abs(x) < huge end
-local function conv(s, z) return T.number(s, z) end
-local function list(v) local L = {} for _, s in ipairs(K.splittop(K.stripbraces(v))) do s = K.trim(s) if s ~= "" then L[#L + 1] = K.stripbraces(s) end end return L end
-local function numbers(v) return R.list("{" .. K.stripbraces(v) .. "}", conv) end
+local m_, finite, conv, list, numbers, eq, par, sig = T.math, T.finite, T.number, T.list, T.numbers, T.eq, T.par, T.sig
 local function log10(x) return math.log(x, 10) end
-local function eq(exact) return exact and "=" or "\\approx " end
 local function isnull(e, v) return e <= 2e-15 * max(1, abs(v)) end
--- Zahl kurz, negative in Klammern
-local function par(v, d, lang) local s = T.short(v, d, lang) return v < 0 and "(" .. s .. ")" or s end
--- p geltende Stellen, ohne Nullen am Ende
-local function sig(v, p, lang)
-  if v == 0 then return "0" end
-  if not finite(v) then return "\\text{--}" end
-  local s, e = ("%." .. p - 1 .. "e"):format(v):match("^(.-)e(.*)$")
-  e = tonumber(e)
-  local function dot(z) return lang == "en" and z or (z:gsub("%.", function() return "{,}" end)) end
-  local function strip(z) return z:find("%.") and z:gsub("0+$", ""):gsub("%.$", "") or z end
-  if e < -4 or e >= 7 then return dot((strip(s))) .. "\\cdot 10^{" .. e .. "}" end
-  return dot((strip(("%." .. max(0, p - 1 - e) .. "f"):format(tonumber(s .. "e" .. e)))))
-end
 local function error_tex(e, v, lang) return isnull(e, v) and "0" or T.sci(e, 1, lang) end
 
 ------------------------------------------------------------------------
@@ -324,17 +306,7 @@ end
 ------------------------------------------------------------------------
 -- Tabellen, die einen Term Schritt fuer Schritt auswerten
 ------------------------------------------------------------------------
--- Breite einer Formel mit Funktionsnamen, Wurzeln und Bruechen in cm
-local width
-function width(s)
-  s = s:gsub("%$", "")
-  local w = 0
-  s = s:gsub("\\frac(%b{})(%b{})", function(a, b) w = w + 0.72 * max(width(a), width(b)) + 0.08 return "" end)
-  s = s:gsub("%^(%b{})", function(a) w = w + 0.7 * width(a) return "" end)
-  s = s:gsub("\\sqrt", function() w = w + 0.3 return "" end)
-  s = s:gsub("\\([a-z][a-z]+)", function(a) if #a <= 6 and a ~= "left" and a ~= "right" and a ~= "mathrm" then w = w + 0.17 * #a + 0.08 end return "" end)
-  return w + B.width(s) + select(2, s:gsub("%-", "")) * 0.2 + select(2, s:gsub("%+", "")) * 0.2
-end
+local width = T.texwidth
 local function optable(C, m, head, L, row, more)
   local rows, tall, wide = {}, false, 0
   more = more or {}
