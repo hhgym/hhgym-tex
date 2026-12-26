@@ -14,7 +14,7 @@ local function log10(x) return math.log(x, 10) end
 ------------------------------------------------------------------------
 local keys = D.set("f;at;degree;from;to;numerator;denominator;name")
 local memo = {}
-function T.isfunctions(spec) local p = K.parse(spec) return p.map.f and (p.map.at or p.map.degree or p.map.numerator) and not p.map.points and not p.map.basis and not p.map.nodes and not p.map.start and not p.map.h and true or false end
+function T.isfunctions(spec) local p = K.parse(spec) return p.map.f and (p.map.degree or p.map.numerator) and not p.map.error and not p.map.points and not p.map.basis and not p.map.nodes and not p.map.start and not p.map.h and true or false end
 local function factorial(n) local r = 1 for i = 2, n do r = r * i end return r end
 local function rational(c, k)                                -- Koeffizient als Bruch, wenn das genau passt
   if abs(c) < 1e-13 then return Q.new(0) end
