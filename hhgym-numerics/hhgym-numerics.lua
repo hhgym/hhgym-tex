@@ -8,7 +8,7 @@
 -- Gerechnet wird in hhgym-base-rootfinding.lua, Terme liest hhgym-base-term.lua.
 -- Teile: -plot (Koordinatensysteme), -roots (Nullstellen), -polynomial (Horner-Schema, alle
 -- Nullstellen), -iteration (Fixpunkte, Konvergenz), -euclidean (euklidischer Algorithmus),
--- -integration (Integrale). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
+-- -integration (Integrale), -interpolation (Kurven durch Punkte). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
@@ -219,6 +219,24 @@ function T.table(C, m, head, rows, given, more)
   for k, v in pairs(more or {}) do t[k] = v end
   return B.draw(C.o, t)
 end
+-- mehrzeilige Rechnung; L: { {links, rechts mit {k, text}-Teilen fuer Luecken}, .. }, count: Zahl der Luecken
+function T.lines(m, L, count)
+  local G = T.gapset(m, count)
+  local at = m.step and T.int(m.step, 1, 0, 99)
+  local out = {}
+  for i, l in ipairs(L) do
+    local s = ""
+    for j = 2, #l do
+      local t = l[j]
+      s = s .. (type(t) == "table" and (G[t[1]] and "\\numgap{$" .. t[2] .. "$}" or t[2]) or t)
+    end
+    local u, w = l[1], "{}" .. s
+    local pre = at and i > at and "\\phantom{" or at == i and K.bool(m.highlight, false) and "\\numCurrent{"
+    if pre then u, w = u ~= "" and pre .. u .. "}" or "", pre .. w .. "}" end
+    out[i] = u .. "&" .. w
+  end
+  return "\\ensuremath{\\begin{aligned}" .. table.concat(out, "\\\\[\\numlineskip]") .. "\\end{aligned}}"
+end
 -- Satz unter einem Bild oder einer Tabelle
 function T.sentence(C, low, stage, s, x)
   C.o:stage(stage)
@@ -232,6 +250,7 @@ require("hhgym-numerics-polynomial")(T)
 require("hhgym-numerics-iteration")(T)
 require("hhgym-numerics-euclidean")(T)
 require("hhgym-numerics-integration")(T)
+require("hhgym-numerics-interpolation")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

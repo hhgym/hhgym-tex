@@ -195,6 +195,13 @@ function T.graphlabel(C, V, f, s, at, gap)
   end
 end
 
+-- Zeile einer Legende: Strich im Stil, darauf eine Marke, daneben der Text
+function T.legend(C, p, style, text, mark)
+  C.o:line(style, p, { p[1] + 0.7, p[2] })
+  if mark then C.o:node(mark, { p[1] + 0.35, p[2] }) end
+  C.o:node("num compare label, anchor=west", { p[1] + 0.8, p[2] }, text)
+end
+
 -- Fehlerdiagramm mit Zehnerpotenzen; L: { {name=, pts={ {x, lg Fehler}, .. }}, .. }
 -- a: hi, lo, least (Bereich, kleinster Exponent), x1, x2, ticks { {x, text}, .. }, xname, yname
 function T.errorplot(C, m, L, a)
@@ -243,10 +250,7 @@ function T.errorplot(C, m, L, a)
     if #Q > 1 then o:poly("num compare,num compare " .. c, Q) end
     for k, p in ipairs(Q) do if not (Q.cut and k == #Q) then o:node("num compare mark,num compare mark " .. c, p) end end
     if K.bool(m.labels, true) then                          -- Legende rechts
-      local y = h - 0.2 - (i - 1) * 0.55
-      o:line("num compare,num compare " .. c, { w + 1, y }, { w + 1.7, y })
-      o:node("num compare mark,num compare mark " .. c, { w + 1.35, y })
-      o:node("num compare label, anchor=west", { w + 1.8, y }, l.name)
+      T.legend(C, { w + 1, h - 0.2 - (i - 1) * 0.55 }, "num compare,num compare " .. c, l.name, "num compare mark,num compare mark " .. c)
     end
   end
 end

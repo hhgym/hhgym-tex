@@ -12,11 +12,13 @@
 %% Horner-Schema; alle Nullstellen eines Polynoms zugleich.
 %% Bibliotheken: iteration (Fixpunkte, Konvergenz, zwei Variablen),
 %% euclidean (euklidischer Algorithmus, Kettenbrueche),
-%% integration (Riemann-Summen, Naeherungen fuer Integrale).
+%% integration (Riemann-Summen, Naeherungen fuer Integrale),
+%% interpolation (Kurven durch Punkte), bezier (Bezier- und B-Spline-Kurven,
+%% laedt hhgym-curves).
 %% Die Rechnung erledigen hhgym-numerics*.lua, hhgym-base-rootfinding.lua,
-%% hhgym-base-quadrature.lua und hhgym-base-term.lua (Cache \jobname-num<n>.tex, siehe hhgym-base).
+%% hhgym-base-quadrature.lua, hhgym-base-interpolation.lua und hhgym-base-term.lua (Cache \jobname-num<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-numerics}[2026/12/26 v0.3 Numerische Verfahren Schritt fuer Schritt]
+\ProvidesPackage{hhgym-numerics}[2026/12/26 v0.4 Numerische Verfahren Schritt fuer Schritt]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/25]
@@ -220,6 +222,11 @@
 \def\num@drawlist#1#2#3#4{%
   \begingroup\hhgym@freeze\num@resolvelist{#3}\let\num@listspec\num@spec\num@resolve{#4}%
   \edef\num@tmp{\endgroup\noexpand\num@draw{#1}{\unexpanded{#2}}{[==[\unexpanded\expandafter{\num@listspec}]==],[==[\unexpanded\expandafter{\num@spec}]==],}}%
+  \num@tmp}
+% dazu eine Liste von Zahlen: {<Verfahren>}{<gemeinsame Angabe>}{<Zahlen>}
+\def\num@drawrules#1#2#3#4#5{%
+  \begingroup\hhgym@freeze\num@resolvelist{#3}\let\num@listspec\num@spec\num@resolve{#4}\protected@edef\num@list{#5}%
+  \edef\num@tmp{\endgroup\noexpand\num@draw{#1}{\unexpanded{#2}}{[==[\unexpanded\expandafter{\num@listspec}]==],[==[\unexpanded\expandafter{\num@spec}]==],[==[\unexpanded\expandafter{\num@list}]==],}}%
   \num@tmp}
 
 %--------------------------------------------------------------------------

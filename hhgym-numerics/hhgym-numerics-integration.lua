@@ -561,23 +561,7 @@ T.texts.numIntegralFormula = function(a, m, C)
   return "\\ensuremath{" .. (K.bool(m.display, true) and "\\displaystyle " or "") .. (P.rule == "trapezoid" and "T" or "S") .. "_{" .. (one[P.rule] == s and "1" or "n") .. "}=" .. s .. "}"
 end
 
-local function lines(m, L, count)                           -- L: { {links, rechts mit {k, text}-Teilen}, .. }
-  local G = T.gapset(m, count)
-  local at = m.step and T.int(m.step, 1, 0, 99)
-  local out = {}
-  for i, l in ipairs(L) do
-    local s = ""
-    for j = 2, #l do
-      local t = l[j]
-      s = s .. (type(t) == "table" and (G[t[1]] and "\\numgap{$" .. t[2] .. "$}" or t[2]) or t)
-    end
-    local u, w = l[1], "{}" .. s
-    local pre = at and i > at and "\\phantom{" or at == i and K.bool(m.highlight, false) and "\\numCurrent{"
-    if pre then u, w = u ~= "" and pre .. u .. "}" or "", pre .. w .. "}" end
-    out[i] = u .. "&" .. w
-  end
-  return "\\ensuremath{\\begin{aligned}" .. table.concat(out, "\\\\[\\numlineskip]") .. "\\end{aligned}}"
-end
+local lines = T.lines
 T.textknown.numIntegralSteps = "digits;formula;terms;blank;gaps;seed;step;highlight;statement"
 T.texts.numIntegralSteps = function(a, m, C)
   local P = T.integral(a[1], "numIntegralSteps")

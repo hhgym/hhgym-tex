@@ -42,7 +42,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 |---|---|
 | `roulettes` | Rollkurven beliebiger Kurven |
 | `linkages` | Viergelenk, Koppelkurven |
-| `bezier` | Konstruktion nach de Casteljau, Basisfunktionen, Knoten |
+| `bezier` | Bézier- und B-Spline-Kurven, aus [hhgym-numerics](../hhgym-numerics/) |
 | `space` | Frenet-Rahmen, Krümmung und Windung, Schläuche |
 
 ## Benötigt
@@ -52,6 +52,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
 | TikZ | zeichnet alles |
 | amsmath | Formeln des Katalogs |
+| [hhgym-numerics](../hhgym-numerics/) | nur für die Bibliothek `bezier` |
 
 ## Herkunft und Lizenz
 
