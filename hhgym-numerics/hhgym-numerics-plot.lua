@@ -7,6 +7,7 @@
 --   T.axes(C, V, opts)                       Achsen, Teilstriche, Zahlen, Gitter
 --   T.graph(C, V, f, stil)                   Graph, mit Luecken bei Polen und Definitionsluecken
 --   T.graphlabel(C, V, f, text, lage, abstand)   Name des Graphen
+--   T.errorplot(C, m, L, a)                  Fehler mehrerer Verfahren, senkrecht Zehnerpotenzen
 --   T.clip(C, V, function() .. end)          Zeichnung auf das Fenster beschraenken
 return function(T)
 local K, D, B, R, warn = T.K, T.D, T.B, T.R, T.warn
@@ -191,6 +192,62 @@ function T.graphlabel(C, V, f, s, at, gap)
     local p, u = V:p(x, y), T.sides[side]
     local g = 0.12 + (T.cm(gap) or 0)
     o:node("num graph label, anchor=" .. u[3], { p[1] + u[1] * g, p[2] + u[2] * g }, s)
+  end
+end
+
+-- Fehlerdiagramm mit Zehnerpotenzen; L: { {name=, pts={ {x, lg Fehler}, .. }}, .. }
+-- a: hi, lo, least (Bereich, kleinster Exponent), x1, x2, ticks { {x, text}, .. }, xname, yname
+function T.errorplot(C, m, L, a)
+  local o = C.o
+  local w, h = R.num(m.width, 7), R.num(m.height, 5)
+  local hi, lo = a.hi, a.lo
+  hi, lo = ceil(max(hi, 0) + 1e-9), floor(lo - 1e-9)
+  if m.smallest then lo = a.least end
+  for _, l in ipairs(L) do for _, p in ipairs(l.pts) do if p[2] < lo then lo = max(a.least, floor(max(p[2], a.least))) end end end
+  local V = T.view(a.x1, a.x2, lo, hi, 0, 0, w, h)
+  local st = max(1, ceil((hi - lo) / 8))
+  local grid = K.bool(m.grid, true)
+  for y = lo, hi, st do
+    local p = V:p(a.x1, y)
+    if grid then o:line("num grid", p, V:p(a.x2, y)) end
+    o:line("num tick", { p[1] - 0.07, p[2] }, { p[1] + 0.07, p[2] })
+    o:node("num tick label, anchor=east", { p[1] - 0.1, p[2] }, y == 0 and "$1$" or "$10^{" .. y .. "}$")
+  end
+  local X = a.ticks
+  if not X then
+    X = {}
+    for x = a.x1, a.x2, max(1, ceil((a.x2 - a.x1) / 12)) do X[#X + 1] = { x, x } end
+  end
+  for _, t in ipairs(X) do
+    local x = t[1]
+    local p = V:p(x, lo)
+    if grid then o:line("num grid", p, V:p(x, hi)) end
+    o:line("num tick", { p[1], p[2] - 0.07 }, { p[1], p[2] + 0.07 })
+    o:node("num tick label, anchor=north", { p[1], p[2] - 0.1 }, "$" .. t[2] .. "$")
+  end
+  o:line("num axis,num axis arrow", { 0, 0 }, { w + 0.4, 0 })
+  o:line("num axis,num axis arrow", { 0, 0 }, { 0, h + 0.4 })
+  o:node("num axis label, anchor=west", { w + 0.4, 0 }, a.xname)
+  o:node("num axis label, anchor=south", { 0, h + 0.4 }, a.yname)
+  for i, l in ipairs(L) do
+    local c = (i - 1) % 6 + 1
+    o:stage(i)
+    local Q = {}
+    for _, p in ipairs(l.pts) do
+      if p[2] >= lo then Q[#Q + 1] = V:p(p[1], p[2])
+      else                                                  -- Fehler unter dem Rand: Linie bis zum Rand
+        Q[#Q + 1] = V:p(p[1], lo) Q.cut = true
+        break
+      end
+    end
+    if #Q > 1 then o:poly("num compare,num compare " .. c, Q) end
+    for k, p in ipairs(Q) do if not (Q.cut and k == #Q) then o:node("num compare mark,num compare mark " .. c, p) end end
+    if K.bool(m.labels, true) then                          -- Legende rechts
+      local y = h - 0.2 - (i - 1) * 0.55
+      o:line("num compare,num compare " .. c, { w + 1, y }, { w + 1.7, y })
+      o:node("num compare mark,num compare mark " .. c, { w + 1.35, y })
+      o:node("num compare label, anchor=west", { w + 1.8, y }, l.name)
+    end
   end
 end
 

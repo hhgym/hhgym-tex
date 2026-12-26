@@ -15,6 +15,7 @@ local function entry(P, n)
 end
 -- Groesse als Zahl; zweiter Wert: fertiger Text statt einer Zahl
 function T.quantity(spec, what, C)
+  if T.isintegral(spec) then return T.integralquantity(spec, what, C) end
   local P = T.problem(spec, "numValue")
   local r = P.r
   local name, n = K.trim(what):match("^([%a ]-)%s*(%d*)$")
@@ -606,9 +607,7 @@ end
 
 T.known.numComparePlot = "names;width;height;steps;smallest;grid;labels"
 T.cmd.numComparePlot = function(_, m, C, a)
-  local o = C.o
   local L = several(a, C, m, "numComparePlot")
-  local w, h = R.num(m.width, 7), R.num(m.height, 5)
   local least = -T.int(m.smallest, 12, 1, 15)
   local last, hi, lo = 1, -99, 0
   for _, l in ipairs(L) do
@@ -623,49 +622,7 @@ T.cmd.numComparePlot = function(_, m, C, a)
       end
     end
   end
-  hi, lo = math.ceil(max(hi, 0) + 1e-9), floor(lo - 1e-9)
-  if m.smallest then lo = least end
-  for _, l in ipairs(L) do for _, p in ipairs(l.pts) do if p[2] < lo then lo = max(least, floor(max(p[2], least))) end end end
-  local V = T.view(0, last, lo, hi, 0, 0, w, h)
-  local st = max(1, math.ceil((hi - lo) / 8))
-  local grid = K.bool(m.grid, true)
-  for y = lo, hi, st do
-    local p = V:p(0, y)
-    if grid then o:line("num grid", p, V:p(last, y)) end
-    o:line("num tick", { p[1] - 0.07, p[2] }, { p[1] + 0.07, p[2] })
-    o:node("num tick label, anchor=east", { p[1] - 0.1, p[2] }, y == 0 and "$1$" or "$10^{" .. y .. "}$")
-  end
-  local sx = max(1, math.ceil(last / 12))
-  for x = 0, last, sx do
-    local p = V:p(x, lo)
-    if grid then o:line("num grid", p, V:p(x, hi)) end
-    o:line("num tick", { p[1], p[2] - 0.07 }, { p[1], p[2] + 0.07 })
-    o:node("num tick label, anchor=north", { p[1], p[2] - 0.1 }, m_(x))
-  end
-  o:line("num axis,num axis arrow", { 0, 0 }, { w + 0.4, 0 })
-  o:line("num axis,num axis arrow", { 0, 0 }, { 0, h + 0.4 })
-  o:node("num axis label, anchor=west", { w + 0.4, 0 }, "$n$")
-  o:node("num axis label, anchor=south", { 0, h + 0.4 }, "$|x_n-x^*|$")
-  for i, l in ipairs(L) do
-    local c = (i - 1) % 6 + 1
-    o:stage(i)
-    local Q = {}
-    for _, p in ipairs(l.pts) do
-      if p[2] >= lo then Q[#Q + 1] = V:p(p[1], p[2])
-      else                                                  -- Fehler unter dem Rand: Linie bis zum Rand
-        Q[#Q + 1] = V:p(p[1], lo) Q.cut = true
-        break
-      end
-    end
-    if #Q > 1 then o:poly("num compare,num compare " .. c, Q) end
-    for k, p in ipairs(Q) do if not (Q.cut and k == #Q) then o:node("num compare mark,num compare mark " .. c, p) end end
-    if K.bool(m.labels, true) then                          -- Legende rechts
-      local y = h - 0.2 - (i - 1) * 0.55
-      o:line("num compare,num compare " .. c, { w + 1, y }, { w + 1.7, y })
-      o:node("num compare mark,num compare mark " .. c, { w + 1.35, y })
-      o:node("num compare label, anchor=west", { w + 1.8, y }, l.name)
-    end
-  end
+  T.errorplot(C, m, L, { hi = hi, lo = lo, least = least, x1 = 0, x2 = last, xname = "$n$", yname = "$|x_n-x^*|$" })
 end
 
 ------------------------------------------------------------------------

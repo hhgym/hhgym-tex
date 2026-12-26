@@ -1,0 +1,73 @@
+%% hhgymnumericslibraryintegration.code.tex -- Riemann-Summen und Naeherungen fuer Integrale
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \numIntegral[<Optionen>]{lower, f=x^2, from=0, to=2, n=4}   Graph mit Streifen
+%% \numIntegralRefine[<Optionen>]{<Angabe>}{4,8,16}            feinere Zerlegungen nebeneinander
+%% \numIntegralTable, \numIntegralSteps, \numIntegralFormula, \numIntegralBound[<Optionen>]{<Angabe>}
+%% \numIntegralLimit[<Optionen>]{<Angabe>}{10,100,1000}        Naeherungen fuer wachsendes n
+%% \numIntegralCompare, \numIntegralComparePlot[<Optionen>]{<Regeln>}{<Angabe>}{<Zahlen>}
+%% \numRomberg[<Optionen>]{<Angabe>}                           Romberg-Schema
+%% \numImproper[<Optionen>]{f=1/x^2, from=1, to=infinity}{10,100}, \numImproperPlot[<Optionen>]{<Angabe>}
+%% \numDoubleIntegral[<Optionen>]{f=x*y, x=0:2, y=0:1, n=4}    Saeulen ueber einem Gitter
+%% Rechnung: hhgym-numerics-integration.lua, hhgym-base-quadrature.lua
+\tikzset{
+  num strip/.style={draw=numcolor!80!black, fill=numcolor!25, line width=0.5pt},
+  num strip negative/.style={draw=red!60!black, fill=red!22},
+  num strip difference/.style={fill=orange!40},
+  num strip value/.style={inner sep=0pt, font=\footnotesize},
+  num sample point/.style={minimum size=3.5pt},
+  num area/.style={draw=none, fill=numcolor!22},
+  num area negative/.style={fill=red!20},
+  num area rest/.style={fill=orange!30},
+  num cut label/.style={inner sep=1pt, font=\footnotesize},
+  num caption/.style={inner sep=1pt, font=\small},
+  num total/.style={fill=orange!25},
+  % Monte Carlo
+  num random box/.style={draw=black!60, line width=0.5pt},
+  num random point/.style={num dot, draw=none, minimum size=2pt},
+  num random hit/.style={fill=numcolor},
+  num random hit negative/.style={fill=red!75!black},
+  num random miss/.style={fill=black!35},
+  % Saeulen
+  num ground/.style={draw=black!40, line width=0.4pt},
+  num column/.style={draw=numcolor!60!black, line width=0.4pt, line join=round},
+  num column top/.style={fill=numcolor!18},
+  num column front/.style={fill=numcolor!38},
+  num column side/.style={fill=numcolor!58},
+  num column negative/.style={draw=red!50!black, fill=red!30},
+  num surface/.style={draw=orange!85!black, line width=0.7pt},
+}
+\g@addto@macro\num@bwstyles{\tikzset{
+  num strip/.append style={draw=black, fill=black!12},
+  num strip negative/.append style={draw=black, fill=black!38},
+  num strip difference/.append style={fill=white},
+  num area/.append style={fill=black!15},
+  num area negative/.append style={fill=black!38},
+  num area rest/.append style={fill=black!30},
+  num random hit negative/.append style={rectangle, fill=black},
+  num random miss/.append style={fill=white, draw=black!60, line width=0.3pt},
+  num column negative/.append style={draw=black, fill=black!45},
+  num surface/.append style={draw=black, line width=0.9pt}}}
+\newcommand\numIntegral[2][]{\num@drawmethod{numIntegral}{#1}{#2}}
+\newcommand\numIntegralTable[2][]{\num@drawmethod{numIntegralTable}{#1}{#2}}
+\newcommand\numIntegralSteps[2][]{\num@text{numIntegralSteps}{#1}{#2}{}}
+\newcommand\numIntegralFormula[2][]{\num@text{numIntegralFormula}{#1}{#2}{}}
+\newcommand\numIntegralBound[2][]{\num@text{numIntegralBound}{#1}{#2}{}}
+\newcommand\numRomberg[2][]{\num@drawmethod{numRomberg}{#1}{#2}}
+\newcommand\numImproperPlot[2][]{\num@drawmethod{numImproperPlot}{#1}{#2}}
+\newcommand\numDoubleIntegral[2][]{\num@drawmethod{numDoubleIntegral}{#1}{#2}}
+% zweites Argument: Liste von Zahlen
+\def\num@drawmethodlist#1#2#3#4{%
+  \begingroup\hhgym@freeze\num@resolve{#3}\protected@edef\num@list{#4}%
+  \edef\num@tmp{\endgroup\noexpand\num@draw{#1}{\unexpanded{#2}}{[==[\unexpanded\expandafter{\num@spec}]==],[==[\unexpanded\expandafter{\num@list}]==],}}%
+  \num@tmp}
+\newcommand\numIntegralRefine[3][]{\num@drawmethodlist{numIntegralRefine}{#1}{#2}{#3}}
+\newcommand\numIntegralLimit[3][]{\num@drawmethodlist{numIntegralLimit}{#1}{#2}{#3}}
+\newcommand\numImproper[3][]{\num@drawmethodlist{numImproper}{#1}{#2}{#3}}
+\def\num@drawrules#1#2#3#4#5{%
+  \begingroup\hhgym@freeze\num@resolvelist{#3}\let\num@listspec\num@spec\num@resolve{#4}\protected@edef\num@list{#5}%
+  \edef\num@tmp{\endgroup\noexpand\num@draw{#1}{\unexpanded{#2}}{[==[\unexpanded\expandafter{\num@listspec}]==],[==[\unexpanded\expandafter{\num@spec}]==],[==[\unexpanded\expandafter{\num@list}]==],}}%
+  \num@tmp}
+\newcommand\numIntegralCompare[4][]{\num@drawrules{numIntegralCompare}{#1}{#2}{#3}{#4}}
+\newcommand\numIntegralComparePlot[4][]{\num@drawrules{numIntegralComparePlot}{#1}{#2}{#3}{#4}}
+\endinput

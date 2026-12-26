@@ -7,7 +7,8 @@
 -- Das Argument eines Befehls ist die Angabe eines Verfahrens, z. B. "newton, f=x^2-2, start=2".
 -- Gerechnet wird in hhgym-base-rootfinding.lua, Terme liest hhgym-base-term.lua.
 -- Teile: -plot (Koordinatensysteme), -roots (Nullstellen), -polynomial (Horner-Schema, alle
--- Nullstellen), -iteration (Fixpunkte, Konvergenz), -euclidean (euklidischer Algorithmus). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
+-- Nullstellen), -iteration (Fixpunkte, Konvergenz), -euclidean (euklidischer Algorithmus),
+-- -integration (Integrale). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
@@ -230,6 +231,7 @@ require("hhgym-numerics-roots")(T)
 require("hhgym-numerics-polynomial")(T)
 require("hhgym-numerics-iteration")(T)
 require("hhgym-numerics-euclidean")(T)
+require("hhgym-numerics-integration")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

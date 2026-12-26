@@ -13,8 +13,8 @@ alle Nullstellen eines Polynoms zugleich. Ableitungen bestimmt das Paket selbst.
 Tabellen und Rechenwege gibt es auch mit Lücken und mit Lösungen in Rot, Bilder
 auch schrittweise und für den Schwarzweißdruck.
 
-Zwei Bibliotheken ergänzen Fixpunkte und Konvergenz sowie den euklidischen
-Algorithmus mit Kettenbrüchen.
+Drei Bibliotheken ergänzen Fixpunkte und Konvergenz, den euklidischen
+Algorithmus mit Kettenbrüchen sowie Riemann-Summen und Integrale.
 
 ## Dokumentation
 
@@ -51,13 +51,14 @@ Algorithmus mit Kettenbrüchen.
 
 ## Bibliotheken
 
-Laden mit `\usepackage[iteration,euclidean]{hhgym-numerics}` oder
-`\usetikznumericslibrary{iteration,euclidean}`.
+Laden mit `\usepackage[iteration,euclidean,integration]{hhgym-numerics}` oder
+`\usetikznumericslibrary{iteration,euclidean,integration}`.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
 | `iteration` | `\numCobweb`, `\numBanach`, `\numOrder`, `\numAitken`, `\numBasins`, `\numSystemPlot`, `\numSystemTable`, `\numSystemSteps` | Spinnwebdiagramm, Fixpunktsatz von Banach, Konvergenzordnung, Beschleunigung, Einzugsbereiche, Newton-Verfahren mit zwei Variablen |
 | `euclidean` | `\numEuclid`, `\numEuclidSquares`, `\numEuclidTable`, `\numEuclidSubtract`, `\numEuclidCount`, `\numEuclidMap`, `\numEuclidValue`, `\numContinuedFraction`, `\numConvergents` | euklidischer Algorithmus, Vielfachsumme, Zahl der Schritte, Kettenbrüche und Näherungsbrüche |
+| `integration` | `\numIntegral`, `\numIntegralRefine`, `\numIntegralTable`, `\numIntegralSteps`, `\numIntegralFormula`, `\numIntegralLimit`, `\numIntegralBound`, `\numIntegralCompare`, `\numIntegralComparePlot`, `\numRomberg`, `\numImproper`, `\numImproperPlot`, `\numDoubleIntegral` | Riemann-Summen, Ober-, Unter- und Mittelsumme, Trapez- und Simpsonregel, Fehlerschranken, Romberg, Gauß, Monte Carlo, uneigentliche und doppelte Integrale |
 
 ## Benötigt
 

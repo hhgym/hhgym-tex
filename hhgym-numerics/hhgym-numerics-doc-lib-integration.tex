@@ -1,0 +1,486 @@
+% hhgym-numerics, Bibliothek / library integration
+\hhgymLibrarySection{integration}{\de{Riemann-Summen und Integrale}\en{Riemann sums and integrals}}\label{sec:integration}
+\de{Eine Riemann-Summe ersetzt die Fläche unter einem Graphen durch Rechtecke. Ober-, Unter-, Mittel-, linke und rechte Summe sind Spezialfälle, die sich
+nur in der Wahl der Zwischenstellen unterscheiden. Trapez- und Simpsonregel, Romberg-Schema und Gauß-Quadratur nähern das Integral schneller an.
+Alle Befehle verstehen dieselbe Angabe, und Beiträge unter der $x$-Achse zählen negativ.}
+\en{A Riemann sum replaces the area under a graph by rectangles. Upper, lower, midpoint, left and right sums are special cases that differ only in the choice
+of the sample points. The trapezoidal rule, Simpson's rule, Romberg's scheme and Gaussian quadrature approximate the integral faster.
+All commands understand the same specification, and contributions below the $x$-axis count as negative.}
+\newcommand\numDocIntegral{\de{Integral}\en{integral}}
+\newcommand\numDocCounts{\de{Zahlen der Streifen}\en{numbers of strips}}
+\newcommand\numDocSteps{%
+\TOline{step}{---}{\de{nur die ersten Zeilen zeigen}\en{show only the first lines}}
+\TOline{highlight}{false}{\de{mit \texttt{step}: die letzte davon hervorheben}\en{with \texttt{step}: highlight the last of them}}}
+\newcommand\numDocIntegralLook{%
+\TOline{domain}{\numDocAuto}{\de{$x$-Bereich, zum Beispiel \texttt{-1:3}}\en{range of $x$, e.\,g. \texttt{-1:3}}}
+\TOline{range}{\numDocAuto}{\de{$y$-Bereich}\en{range of $y$}}
+\TOline{ticks, y ticks}{\numDocAuto}{\de{Abstand der Striche auf den Achsen oder \texttt{none}}\en{distance of the ticks on the axes, or \texttt{none}}}
+\TOline{grid}{false}{\de{Gitternetz}\en{grid}}
+\TOline{strips}{true}{\de{Streifen zeichnen}\en{draw the strips}}
+\TOline{bounds}{false}{\de{Unter- und Obersumme zugleich, der Unterschied ist eigens gefärbt}\en{lower and upper sum at once, the difference has its own colour}}
+\TOline{area}{false}{\de{die genaue Fläche hinter den Streifen färben}\en{colour the exact area behind the strips}}
+\TOline{points}{\numDocAuto}{\de{Punkte auf dem Graphen, die in die Rechnung eingehen}\en{points on the graph that are used in the computation}}
+\TOline{labels}{none}{\de{Teilstellen beschriften: \texttt{names} mit $x_0,x_1,\dots$ oder \texttt{values} mit Zahlen}\en{label the division points: \texttt{names} with $x_0,x_1,\dots$ or \texttt{values} with numbers}}
+\TOline{values}{false}{\de{Beitrag in jeden Streifen schreiben, wenn er hineinpasst}\en{write the contribution into every strip if it fits}}
+\TOline{digits}{\numDocAuto}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\TOline{graph label}{none}{\de{Name am Graphen: \texttt{auto} oder eigener Text}\en{name at the graph: \texttt{auto} or your own text}}
+\TOline{pos, dist}{}{\de{Lage und Abstand dieses Namens, zum Beispiel \texttt{pos=\{f=0.5\}}}\en{position and distance of this name, e.\,g. \texttt{pos=\{f=0.5\}}}}}
+
+\subsection{\de{Ein Integral angeben}\en{Specifying an integral}}\label{sec:integralspec}
+\de{Zuerst steht die Regel, danach folgen Funktion, Grenzen und Zahl der Streifen. Auch hier speichert \cs{numMethod} die Angabe unter einem Namen.}
+\en{The rule comes first, then the function, the limits and the number of strips. Here, too, \cs{numMethod} stores the specification under a name.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f}{x\textasciicircum2}{\de{die Funktion}\en{the function}}
+\TAline{from, to}{0, 2}{\de{Grenzen, sonst 0 und 1; bei \cs{numImproper} auch \texttt{infinity} und \texttt{-infinity}}\en{limits, otherwise 0 and 1; for \cs{numImproper} also \texttt{infinity} and \texttt{-infinity}}}
+\TAline{n}{4}{\de{Zahl gleich breiter Streifen, sonst 4; bei \texttt{gauss} sonst 1; bei \texttt{monte carlo} die Zahl der Punkte, sonst 200}\en{number of strips of equal width, otherwise 4; for \texttt{gauss} otherwise 1; for \texttt{monte carlo} the number of points, otherwise 200}}
+\TAline{cuts}{\{0,0.5,2\}}{\de{beliebige Zerlegung statt gleich breiter Streifen; \texttt{random} wählt \texttt{n} zufällige Streifen}\en{any partition instead of strips of equal width; \texttt{random} chooses \texttt{n} random strips}}
+\TAline{at}{0.3}{\de{Zwischenstelle in jedem Streifen: 0 links, 0.5 Mitte, 1 rechts}\en{sample point in every strip: 0 left, 0.5 middle, 1 right}}
+\TAline{points}{\{0.2,1\}}{\de{jede Zwischenstelle einzeln, von links nach rechts}\en{every sample point individually, from left to right}}
+\TAline{seed}{1}{\de{Startzahl für alles Zufällige; dieselbe Zahl ergibt dasselbe Bild}\en{seed for everything random; the same number gives the same picture}}
+\TAline{order}{2}{\de{bei \texttt{gauss}: Zahl der Stellen in jedem Streifen, 1 bis 12}\en{for \texttt{gauss}: number of points in every strip, 1 to 12}}
+\TAline{tolerance}{0.001}{\de{bei \texttt{adaptive}: angestrebte Genauigkeit}\en{for \texttt{adaptive}: the desired accuracy}}
+\end{hhgymTable}
+
+\subsection{\de{Die Regeln}\en{The rules}}\label{sec:rules}
+\begin{hhgymTable}
+\ArgHead
+\TAline{left}{\de{Rechteck}\en{rectangle}}{\de{linke Summe}\en{left sum}}
+\TAline{right}{\de{Rechteck}\en{rectangle}}{\de{rechte Summe}\en{right sum}}
+\TAline{midpoint}{\de{Rechteck}\en{rectangle}}{\de{Mittelsumme; gilt, wenn nichts angegeben ist}\en{midpoint sum; used if nothing is given}}
+\TAline{lower}{\de{Rechteck}\en{rectangle}}{\de{Untersumme, mit dem kleinsten Wert in jedem Streifen, auch bei nicht monotonen Funktionen}\en{lower sum, with the smallest value in every strip, also for functions that are not monotonic}}
+\TAline{upper}{\de{Rechteck}\en{rectangle}}{\de{Obersumme, mit dem größten Wert}\en{upper sum, with the largest value}}
+\TAline{random}{\de{Rechteck}\en{rectangle}}{\de{zufällige Zwischenstellen}\en{random sample points}}
+\TAline{trapezoid}{\de{Gerade}\en{line}}{\de{Trapezregel}\en{trapezoidal rule}}
+\TAline{simpson}{\de{Parabel}\en{parabola}}{\de{Simpsonregel; jeder Streifen hat eine Stelle in der Mitte}\en{Simpson's rule; every strip has a point in the middle}}
+\TAline{kepler}{\de{Parabel}\en{parabola}}{\de{Keplersche Fassregel, das ist \texttt{simpson} mit einem Streifen}\en{Kepler's barrel rule, that is \texttt{simpson} with one strip}}
+\TAline{simpson 3/8}{\de{Grad 3}\en{degree 3}}{\de{3/8-Regel}\en{3/8 rule}}
+\TAline{boole}{\de{Grad 4}\en{degree 4}}{\de{Boole-Regel}\en{Boole's rule}}
+\TAline{gauss}{\de{Gewichte}\en{weights}}{\de{Gauß-Quadratur, gezeichnet als Rechtecke, deren Breiten die Gewichte sind}\en{Gaussian quadrature, drawn as rectangles whose widths are the weights}}
+\TAline{adaptive}{\de{Parabel}\en{parabola}}{\de{Simpsonregel, die nur dort feiner teilt, wo es nötig ist}\en{Simpson's rule that divides more finely only where necessary}}
+\TAline{monte carlo}{\de{Punkte}\en{points}}{\de{Anteil zufälliger Punkte zwischen Graph und Achse}\en{share of random points between graph and axis}}
+\end{hhgymTable}
+
+\subsection{\de{Riemann-Summen im Bild}\en{Pictures of Riemann sums}}
+\hhgymMacroSection[subsubsection]{numIntegral}
+\begin{NewMacroBox}{numIntegral}{\oarg{\de{Optionen}\en{options}}\marg{\numDocIntegral}}
+\de{Zeichnet den Graphen und die Streifen der gewählten Regel. Mit \texttt{step=1} ist nur der Graph zu sehen, jeder weitere Schritt bringt einen Streifen.}
+\en{Draws the graph and the strips of the chosen rule. With \texttt{step=1} only the graph is visible, every further step adds one strip.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{8}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{5}{\de{Höhe in cm}\en{height in cm}}
+\numDocIntegralLook
+\TOline{statement}{false}{\de{Näherung und Integral darunter}\en{approximation and integral below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-x0}, \texttt{num-x1}, \dots\ sind die Teilstellen auf der Achse, \texttt{num-P1}, \texttt{num-P2}, \dots\ die ersten Punkte der Streifen auf dem Graphen.}
+\en{Coordinates: \texttt{num-x0}, \texttt{num-x1}, \dots\ are the division points on the axis, \texttt{num-P1}, \texttt{num-P2}, \dots\ the first points of the strips on the graph.}
+
+\de{Allgemeine Riemann-Summe mit beliebiger Zerlegung und frei gewählten Zwischenstellen:}
+\en{General Riemann sum with any partition and freely chosen sample points:}
+\begin{tkzexample}[wide]
+\numIntegral[labels=names, graph label=auto, statement]
+  {f=x^3-3x, cuts={-2,-1.2,0,0.5,2}, points={-1.5,-1,0.2,1}}
+\end{tkzexample}
+\de{Dieselbe Funktion und dieselbe Teilung, vier Regeln für die Zwischenstelle:}
+\en{The same function and the same partition, four rules for the sample point:}
+\begin{tkzexample}[wide]
+\numMethod{A}{f=x^2/2, from=0, to=2, n=4}
+\numIntegral[width=5, height=3, statement]{A, lower}\qquad
+\numIntegral[width=5, height=3, statement]{A, upper}\par
+\numIntegral[width=5, height=3, statement]{A, midpoint}\qquad
+\numIntegral[width=5, height=3, statement]{A, at=0.8}
+\end{tkzexample}
+\de{Zufällige Zerlegung mit zufälligen Zwischenstellen, und eine Einschließung mit Unter- und Obersumme:}
+\en{A random partition with random sample points, and an enclosure by lower and upper sum:}
+\begin{tkzexample}[wide]
+\numIntegral[width=5, height=3.5]
+  {random, f=sin(x)+2, from=0, to=6, n=7, cuts=random, seed=3}\qquad
+\numIntegral[width=5, height=3.5, bounds, statement]
+  {f=sin(x)+2, from=0, to=6, n=7}
+\end{tkzexample}
+\de{Werte in den Streifen, ein einzelner Schritt und die genaue Fläche:}
+\en{Values in the strips, a single step and the exact area:}
+\begin{tkzexample}[wide]
+\numMethod{A}{left, f=4-x^2, from=-1, to=3, n=4}
+\numIntegral[width=6, height=4, values, labels=values, ticks=none]{A}\par
+\numIntegral[width=4, height=3, step=3, highlight]{A}\qquad
+\numIntegral[width=4, height=3, strips=false, area]{A}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numIntegralRefine}
+\begin{NewMacroBox}{numIntegralRefine}{\oarg{\de{Optionen}\en{options}}\marg{\numDocIntegral}\marg{\numDocCounts}}
+\de{Zeichnet immer feinere Zerlegungen nebeneinander. Jeder Schritt bringt ein weiteres Bild.}
+\en{Draws finer and finer partitions side by side. Every step adds one picture.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{4}{\de{Breite eines Bildes in cm}\en{width of one picture in cm}}
+\TOline{height}{3}{\de{Höhe eines Bildes in cm}\en{height of one picture in cm}}
+\TOline{distance}{0.9}{\de{Abstand der Bilder in cm}\en{distance between the pictures in cm}}
+\TOline{columns}{3}{\de{Bilder in einer Reihe}\en{pictures in one row}}
+\TOline{captions}{true}{\de{Näherung unter jedem Bild}\en{approximation below every picture}}
+\numDocIntegralLook
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Die Achsen haben hier nur Zahlen, wenn man \texttt{ticks} oder \texttt{y ticks} angibt.}
+\en{Here the axes only have numbers if you set \texttt{ticks} or \texttt{y ticks}.}
+\begin{tkzexample}[wide]
+\numIntegralRefine[width=3.8, bounds]{f=x^2, from=0, to=2}{4,8,16}
+\end{tkzexample}
+
+\subsection{\de{Rechnen mit Summen}\en{Calculating with sums}}
+\hhgymMacroSection[subsubsection]{numIntegralTable}
+\begin{NewMacroBox}{numIntegralTable}{\oarg{\de{Optionen}\en{options}}\marg{\numDocIntegral}}
+\de{Listet die Streifen mit ihren Beiträgen auf.}
+\en{Lists the strips and their contributions.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{\numDocAuto}{\de{Spalten in dieser Reihenfolge, siehe unten}\en{columns in this order, see below}}
+\TOline{digits}{4}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\TOline{total}{true}{\de{letzte Zeile mit der Summe}\en{last row with the sum}}
+\numDocGaps
+\numDocStatement
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{hhgymTable}
+\ArgHead
+\TAline{i, a, b, h}{$i$, $x_{i-1}$, $x_i$, $\Delta x_i$}{\de{Nummer, Ränder und Breite des Streifens}\en{number, ends and width of the strip}}
+\TAline{x, f}{$\xi_i$, $f(\xi_i)$}{\de{Zwischenstelle und Funktionswert, nur bei Rechtecken}\en{sample point and function value, only for rectangles}}
+\TAline{fa, fb}{$f(x_{i-1})$, $f(x_i)$}{\de{Funktionswerte an den Rändern}\en{function values at the ends}}
+\TAline{m, fm}{$m_i$, $f(m_i)$}{\de{Mitte und Funktionswert dort}\en{midpoint and the function value there}}
+\TAline{area, sum}{}{\de{Beitrag des Streifens und Summe bis dahin}\en{contribution of the strip and the sum so far}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numIntegralTable[statement]{lower, f=x^2, from=0, to=2, n=4}\par
+\numIntegralTable[blank]{trapezoid, f=x^2, from=0, to=2, n=4}\par
+\numIntegralTable[columns={i,h,x,f,area,sum}, total=false]
+  {right, f=x^2, cuts={0,0.5,0.8,2}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numIntegralSteps}
+\begin{NewMacroBox}{numIntegralSteps}{\oarg{\de{Optionen}\en{options}}\marg{\numDocIntegral}}
+\de{Schreibt die Rechnung aus: Formel, eingesetzte Stellen, Funktionswerte, Ergebnis.}
+\en{Writes out the calculation: formula, inserted points, function values, result.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{4}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\TOline{formula}{true}{\de{mit der allgemeinen Formel beginnen}\en{start with the general formula}}
+\TOline{terms}{8}{\de{längere Summen mit \dots\ abkürzen}\en{shorten longer sums with \dots}}
+\numDocGaps
+\numDocSteps
+\numDocStatement
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numIntegralSteps{left, f=x^2, from=0, to=2, n=4}\par
+\numIntegralSteps[gaps=3]{f=x^3-3x, cuts={-2,-1.2,0,0.5,2}, left}\par
+\numIntegralSteps[formula=false, statement]{midpoint, f=x^2, from=0, to=2, n=20}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numIntegralFormula}
+\begin{NewMacroBox}{numIntegralFormula}{\oarg{\de{Optionen}\en{options}}\marg{\numDocIntegral}}
+\de{Schreibt nur die Formel der Regel. Der Name der Regel genügt.}
+\en{Writes only the formula of the rule. The name of the rule is enough.}
+\begin{hhgymTable}
+\OptHead
+\TOline{display}{true}{\de{große Brüche und Summenzeichen}\en{large fractions and sums}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numIntegralFormula{lower}\qquad
+\numIntegralFormula{trapezoid}\par
+\numIntegralFormula{simpson}\par
+\numIntegralFormula{kepler}\qquad
+\numIntegralFormula[display=false]{at=0.5}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numIntegralLimit}
+\begin{NewMacroBox}{numIntegralLimit}{\oarg{\de{Optionen}\en{options}}\marg{\numDocIntegral}\marg{\numDocCounts}}
+\de{Zeigt, wie die Näherungen für wachsendes $n$ auf das Integral zulaufen. Ohne Regel in der Angabe stehen Unter- und Obersumme und ihr
+Unterschied da, mit Regel ihre Summe und der Fehler.}
+\en{Shows how the approximations approach the integral as $n$ grows. Without a rule in the specification the table contains lower and upper sum and their
+difference, with a rule its sum and the error.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{\numDocAuto}{\de{Spalten: \texttt{sum}, \texttt{error}, \texttt{difference} und die Namen der Regeln}\en{columns: \texttt{sum}, \texttt{error}, \texttt{difference} and the names of the rules}}
+\TOline{digits}{5}{\de{Nachkommastellen}\en{decimals}}
+\numDocGaps
+\TOline{statement}{false}{\de{das Integral darunter}\en{the integral below}}
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numIntegralLimit[statement]{f=x^2, from=0, to=2}{10,100,1000,10000}
+\end{tkzexample}
+
+\subsection{\de{Trapez, Parabel und höhere Regeln}\en{Trapezoid, parabola and higher rules}}
+\de{Die Trapezregel ist das Mittel aus linker und rechter Summe:}
+\en{The trapezoidal rule is the mean of left and right sum:}
+\begin{tkzexample}[wide]
+\numIntegralLimit[show={left,right,trapezoid}]
+  {f=e^x, from=0, to=1}{2,4,8}
+\end{tkzexample}
+\de{Die Simpsonregel legt durch drei Punkte eine Parabel, die 3/8-Regel und die Boole-Regel nehmen vier und fünf Punkte:}
+\en{Simpson's rule puts a parabola through three points, the 3/8 rule and Boole's rule use four and five points:}
+\begin{tkzexample}[wide]
+\numMethod{A}{f=sin(x), from=0, to=5, n=2}
+\numIntegral[width=5, height=3, statement]{A, trapezoid}\qquad
+\numIntegral[width=5, height=3, statement]{A, simpson}\par
+\numIntegral[width=5, height=3, statement]{A, simpson 3/8, n=1}\qquad
+\numIntegral[width=5, height=3, statement]{A, boole, n=1}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\numIntegralSteps{kepler, f=x^3-x, from=-1, to=2}\par
+\numIntegralSteps{simpson, f=1/x, from=1, to=2, n=2}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numIntegralBound}
+\begin{NewMacroBox}{numIntegralBound}{\oarg{\de{Optionen}\en{options}}\marg{\numDocIntegral}}
+\de{Schätzt den Fehler ab. Die nötige Ableitung und ihren größten Betrag $M$ bestimmt das Paket numerisch und rundet $M$ auf. Für \texttt{adaptive} und
+\texttt{monte carlo} gibt es keine solche Schranke. Bei ungleichen Streifen gilt $h$ für den breitesten.}
+\en{Gives a bound for the error. The package finds the necessary derivative and its largest absolute value $M$ numerically and rounds $M$ up. There is no such bound for
+\texttt{adaptive} and \texttt{monte carlo}. For unequal strips $h$ is the width of the widest one.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{4}{\de{höchstens so viele Nachkommastellen}\en{at most this many decimals}}
+\TOline{accuracy}{---}{\de{dazu berechnen, wie viele Streifen für diese Genauigkeit genügen}\en{also compute how many strips are enough for this accuracy}}
+\TOline{actual}{false}{\de{den tatsächlichen Fehler dazuschreiben}\en{add the actual error}}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numIntegralBound[actual, accuracy=0.0001]
+  {trapezoid, f=1/x, from=1, to=2, n=4}\par
+\numIntegralBound[actual, accuracy=0.0001]
+  {simpson, f=1/x, from=1, to=2, n=2}
+\end{tkzexample}
+
+\subsection{\de{Weitere Verfahren}\en{More methods}}
+\hhgymMacroSection[subsubsection]{numRomberg}
+\begin{NewMacroBox}{numRomberg}{\oarg{\de{Optionen}\en{options}}\marg{\numDocIntegral}}
+\de{Romberg-Schema: Aus den Trapezsummen der ersten Spalte entsteht jede weitere Spalte durch Kombinieren von je zwei Werten. Der letzte Wert ist gefärbt.
+Regel und \texttt{n} in der Angabe spielen keine Rolle.}
+\en{Romberg's scheme: starting from the trapezoidal sums in the first column, every further column is made by combining two values at a time. The last value is coloured.
+The rule and \texttt{n} in the specification do not matter.}
+\begin{hhgymTable}
+\OptHead
+\TOline{levels}{3}{\de{Zahl der Halbierungen, 1 bis 10}\en{number of halvings, 1 to 10}}
+\TOline{show}{sum}{\de{\texttt{error} zeigt statt der Werte ihre Fehler}\en{\texttt{error} shows the errors instead of the values}}
+\TOline{digits}{6}{\de{Nachkommastellen}\en{decimals}}
+\numDocGaps
+\numDocStatement
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numRomberg[statement]{f=1/x, from=1, to=2}\par
+\numRomberg[show=error]{f=1/x, from=1, to=2}
+\end{tkzexample}
+
+\subsubsection{\de{Gauß, adaptiv, Monte Carlo}\en{Gauss, adaptive, Monte Carlo}}
+\de{Die Gauß-Quadratur wählt Stellen und Gewichte so, dass wenige Funktionswerte genügen. Die adaptive Teilung macht die Streifen dort schmal, wo sich die
+Funktion schnell ändert. Monte Carlo zählt zufällige Punkte: Blaue zählen positiv, rote negativ.}
+\en{Gaussian quadrature chooses points and weights so that a few function values are enough. The adaptive division makes the strips narrow where the function
+changes quickly. Monte Carlo counts random points: blue ones count as positive, red ones as negative.}
+\begin{tkzexample}[wide]
+\numIntegral[width=5, height=3.5, statement]
+  {gauss, order=3, f=e^x, from=0, to=2}\qquad
+\numIntegral[width=5, height=3.5]
+  {adaptive, f=1/(x^2+0.1), from=-1, to=3, tolerance=0.02}\par
+\numIntegral[width=8, height=3.5, statement]
+  {monte carlo, f=sin(x), from=0, to=5, n=400}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\numIntegralSteps{gauss, f=e^x, from=0, to=1}\qquad
+\numIntegralSteps{monte carlo, f=x^2, from=0, to=2, n=500}
+\end{tkzexample}
+
+\subsection{\de{Regeln vergleichen}\en{Comparing rules}}
+\hhgymMacroSection[subsubsection]{numIntegralCompare}
+\begin{NewMacroBox}{numIntegralCompare}{\oarg{\de{Optionen}\en{options}}\marg{\de{Regeln}\en{rules}}\marg{\numDocIntegral}\marg{\numDocCounts}}
+\de{Stellt die Fehler mehrerer Regeln nebeneinander. Eine Regel mit eigenen Angaben steht in Klammern, zum Beispiel \texttt{\{gauss, order=3\}}.}
+\en{Puts the errors of several rules side by side. A rule with its own specifications is put in braces, e.\,g. \texttt{\{gauss, order=3\}}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{error}{\de{\texttt{sum} zeigt die Näherungen statt der Fehler}\en{\texttt{sum} shows the approximations instead of the errors}}
+\TOline{digits}{6}{\de{Nachkommastellen bei \texttt{show=sum}}\en{decimals with \texttt{show=sum}}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen der Spalten}\en{your own names of the columns}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numIntegralCompare{left, midpoint, trapezoid, simpson}
+  {f=1/x, from=1, to=2}{1,2,4,8,16}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numIntegralComparePlot}
+\begin{NewMacroBox}{numIntegralComparePlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Regeln}\en{rules}}\marg{\numDocIntegral}\marg{\numDocCounts}}
+\de{Zeichnet dieselben Fehler. Beide Achsen sind logarithmisch geteilt, deshalb entstehen Geraden. Ihre Steigung verrät die Ordnung: Je steiler, desto
+schneller wird der Fehler kleiner.}
+\en{Draws the same errors. Both axes are logarithmic, which gives straight lines. Their slope reveals the order: the steeper, the faster the error
+becomes smaller.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{7}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{5}{\de{Höhe in cm}\en{height in cm}}
+\TOline{smallest}{12}{\de{Fehler unter $10^{-12}$ nicht mehr zeichnen}\en{do not draw errors below $10^{-12}$}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen}\en{your own names}}
+\TOline{labels}{true}{\de{Namen neben dem Diagramm}\en{names next to the diagram}}
+\TOline{grid}{true}{\de{Gitternetz}\en{grid}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numIntegralComparePlot
+  {left, midpoint, trapezoid, simpson, {gauss, order=4}}
+  {f=1/x, from=1, to=2}{1,2,4,8,16,32,64}
+\end{tkzexample}
+
+\subsection{\de{Uneigentliche Integrale}\en{Improper integrals}}
+\hhgymMacroSection[subsubsection]{numImproper}
+\begin{NewMacroBox}{numImproper}{\oarg{\de{Optionen}\en{options}}\marg{\numDocIntegral}\marg{\de{Grenzen}\en{limits}}}
+\de{Rechnet mit endlichen Grenzen, die immer näher an die kritische Stelle rücken. Kritisch ist eine unendliche Grenze oder ein Rand, an dem die Funktion
+nicht definiert ist. Reicht der Bereich von \texttt{-infinity} bis \texttt{infinity}, rechnet die Tabelle von $-c$ bis $c$.}
+\en{Computes with finite limits that move closer and closer to the critical place. An infinite limit is critical, and so is an end where the function is not
+defined. If the range is from \texttt{-infinity} to \texttt{infinity}, the table computes from $-c$ to $c$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{5}{\de{Nachkommastellen}\en{decimals}}
+\TOline{rest}{true}{\de{Spalte mit dem, was zum ganzen Integral fehlt}\en{column with what is missing from the whole integral}}
+\numDocGaps
+\TOline{statement}{false}{\de{Ergebnis darunter}\en{result below}}
+\TOline{row height}{0.7}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numImproper[statement]{f=1/x^2, from=1, to=infinity}{2,10,100,1000}\qquad
+\numImproper[statement]{f=1/sqrt(x), from=0, to=1}{0.1,0.01,0.0001}\par
+\numImproper[statement]{f=1/x, from=1, to=infinity}{10,100,1000}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numImproperPlot}
+\begin{NewMacroBox}{numImproperPlot}{\oarg{\de{Optionen}\en{options}}\marg{\numDocIntegral}}
+\de{Färbt die Fläche eines uneigentlichen Integrals.}
+\en{Colours the area of an improper integral.}
+\begin{hhgymTable}
+\OptHead
+\TOline{bound}{---}{\de{endliche Grenze; die Fläche dahinter bekommt eine andere Farbe}\en{finite limit; the area beyond gets a different colour}}
+\TOline{width}{8}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{4}{\de{Höhe in cm}\en{height in cm}}
+\TOline{domain, range}{\numDocAuto}{\de{Ausschnitt in $x$- und $y$-Richtung}\en{visible range of $x$ and $y$}}
+\TOline{ticks, y ticks}{\numDocAuto}{\de{Abstand der Striche auf den Achsen oder \texttt{none}}\en{distance of the ticks on the axes, or \texttt{none}}}
+\TOline{grid}{false}{\de{Gitternetz}\en{grid}}
+\TOline{graph label}{none}{\de{Name am Graphen: \texttt{auto} oder eigener Text}\en{name at the graph: \texttt{auto} or your own text}}
+\TOline{pos, dist}{}{\de{Lage und Abstand dieses Namens}\en{position and distance of this name}}
+\TOline{statement}{false}{\de{Ergebnis darunter}\en{result below}}
+\TOline{digits}{4}{\de{Nachkommastellen im Satz}\en{decimals in the sentence}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numImproperPlot[width=6, bound=3, range=0:1.1, statement]
+  {f=1/x^2, from=1, to=infinity}\qquad
+\numImproperPlot[width=4.5, range=0:4, statement]
+  {f=1/sqrt(x), from=0, to=1}
+\end{tkzexample}
+
+\subsection{\de{Doppelintegrale}\en{Double integrals}}
+\hhgymMacroSection[subsubsection]{numDoubleIntegral}
+\begin{NewMacroBox}{numDoubleIntegral}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Teilt ein Rechteck der $xy$-Ebene in Felder und stellt auf jedes eine Säule. Säulen unter der Ebene zählen negativ.}
+\en{Divides a rectangle in the $xy$-plane into cells and puts a column on each of them. Columns below the plane count as negative.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f}{x*y}{\de{Funktion von $x$ und $y$}\en{function of $x$ and $y$}}
+\TAline{x, y}{0:2, -1:1}{\de{Bereiche, sonst \texttt{0:1}}\en{ranges, otherwise \texttt{0:1}}}
+\TAline{n, m}{4, 6}{\de{Zahl der Felder in $x$- und $y$-Richtung, höchstens 40; sonst 4 und \texttt{m}${}={}$\texttt{n}}\en{number of cells in the direction of $x$ and $y$, at most 40; otherwise 4 and \texttt{m}${}={}$\texttt{n}}}
+\TAline{at}{0.5}{\de{Stelle im Feld, die die Höhe bestimmt, in beiden Richtungen}\en{place in the cell that determines the height, in both directions}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{view}{\{30\}\{25\}}{\de{Blickrichtung: Drehung und Höhe in Grad}\en{direction of view: rotation and elevation in degrees}}
+\TOline{width}{6}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{3}{\de{Höhe der Säulen in cm}\en{height of the columns in cm}}
+\TOline{axes}{true}{\de{Achsen mit Zahlen}\en{axes with numbers}}
+\TOline{ticks}{\numDocAuto}{\de{Abstand der Zahlen oder \texttt{none}}\en{distance of the numbers, or \texttt{none}}}
+\TOline{surface}{false}{\de{die Fläche $z=f(x,y)$ als Netz darüberlegen}\en{put the surface $z=f(x,y)$ on top as a net}}
+\TOline{statement}{false}{\de{Näherung und Integral darunter}\en{approximation and integral below}}
+\TOline{digits}{4}{\de{Nachkommastellen im Satz}\en{decimals in the sentence}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numDoubleIntegral[width=5, statement]
+  {f=4-x^2-y^2/2, x=-1:1, y=-1:2, n=4, m=6}\qquad
+\numDoubleIntegral[width=5, view={60}{35}, surface]
+  {f=x*y+1, x=0:2, y=0:2, n=5}\par
+\numDoubleIntegral[view={-40}{30}, statement]
+  {f=sin(x)*cos(y), x=0:6, y=0:3, n=12, m=6}
+\end{tkzexample}
+
+\subsection{\de{Einzelne Werte}\en{Single values}}
+\de{\cs{numValue}, \cs{numRawValue} und \cs{numStore} aus dem Kern kennen für Integrale diese Größen:}
+\en{\cs{numValue}, \cs{numRawValue} and \cs{numStore} from the core know these quantities for integrals:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{sum}{sum}{\de{Näherung mit der gewählten Regel}\en{approximation with the chosen rule}}
+\TAline{exact}{exact}{\de{das Integral auf Rechnergenauigkeit}\en{the integral to machine precision}}
+\TAline{error}{error}{\de{Abstand zwischen beiden}\en{distance between the two}}
+\TAline{lower, upper}{lower}{\de{Unter- und Obersumme}\en{lower and upper sum}}
+\TAline{difference}{difference}{\de{ihr Unterschied}\en{their difference}}
+\TAline{bound}{bound}{\de{Schranke für den Fehler}\en{bound for the error}}
+\TAline{n, h}{n}{\de{Zahl der Streifen und größte Breite}\en{number of strips and largest width}}
+\TAline{status}{status}{\de{Näherung und Integral als Satz}\en{approximation and integral as a sentence}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numMethod{A}{f=x^2, from=0, to=2, n=4}
+$\numValue{A}{lower}\le\numValue[digits=4]{A}{exact}\le\numValue{A}{upper}$,\quad
+$h=\numValue{A}{h}$,\quad
+\numValue[digits=3]{A, trapezoid}{status}
+\end{tkzexample}
+
+\subsection{\de{Stile zu Integralen}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{num strip}{draw=numcolor!80!black, fill=numcolor!25, line width=0.5pt}{\de{Streifen}\en{strips}}
+\hhgymStyle{area}{num strip negative}{draw=red!60!black, fill=red!22}{\de{Streifen unter der Achse}\en{strips below the axis}}
+\hhgymStyle{area}{num strip difference}{fill=orange!40}{\de{Unterschied von Ober- und Untersumme}\en{difference between upper and lower sum}}
+\hhgymStyle{text}{num strip value}{inner sep=0pt, font=\textbackslash footnotesize}{\de{Zahlen in den Streifen}\en{numbers in the strips}}
+\hhgymStyle{none}{num sample point}{minimum size=3.5pt}{\de{Zusatz zu \texttt{num point}: Punkte auf dem Graphen}\en{addition to \texttt{num point}: points on the graph}}
+\hhgymStyle{area}{num area}{draw=none, fill=numcolor!22}{\de{genaue Fläche}\en{exact area}}
+\hhgymStyle{area}{num area negative}{fill=red!20}{\de{genaue Fläche unter der Achse}\en{exact area below the axis}}
+\hhgymStyle{area}{num area rest}{fill=orange!30}{\de{Fläche hinter \texttt{bound}}\en{area beyond \texttt{bound}}}
+\hhgymStyle{text}{num cut label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Namen der Teilstellen}\en{names of the division points}}
+\hhgymStyle{text}{num caption}{inner sep=1pt, font=\textbackslash small}{\de{Text unter den Bildern von \cs{numIntegralRefine}}\en{text below the pictures of \cs{numIntegralRefine}}}
+\hhgymStyle{area}{num total}{fill=orange!25}{\de{Summenzeile, letzter Wert im Romberg-Schema}\en{row with the sum, last value of Romberg's scheme}}
+\hhgymStyle{line}{num random box}{draw=black!60, line width=0.5pt}{\de{Rechteck bei Monte Carlo}\en{rectangle for Monte Carlo}}
+\hhgymStyle{dot}{num random point}{num dot, draw=none, minimum size=2pt}{\de{alle zufälligen Punkte}\en{all random points}}
+\hhgymStyle{area}{num random hit}{fill=numcolor}{\de{Treffer}\en{hits}}
+\hhgymStyle{area}{num random hit negative}{fill=red!75!black}{\de{Treffer unter der Achse}\en{hits below the axis}}
+\hhgymStyle{area}{num random miss}{fill=black!35}{\de{übrige Punkte}\en{other points}}
+\hhgymStyle{line}{num ground}{draw=black!40, line width=0.4pt}{\de{Grundfläche}\en{base}}
+\hhgymStyle{line}{num column}{draw=numcolor!60!black, line width=0.4pt, line join=round}{\de{alle Flächen der Säulen}\en{all faces of the columns}}
+\hhgymStyle{area}{num column top}{fill=numcolor!18}{\de{obere Fläche}\en{top face}}
+\hhgymStyle{area}{num column front}{fill=numcolor!38}{\de{Fläche quer zur $y$-Achse}\en{face perpendicular to the $y$-axis}}
+\hhgymStyle{area}{num column side}{fill=numcolor!58}{\de{Fläche quer zur $x$-Achse}\en{face perpendicular to the $x$-axis}}
+\hhgymStyle{area}{num column negative}{draw=red!50!black, fill=red!30}{\de{Säulen unter der Ebene}\en{columns below the plane}}
+\hhgymStyle{line}{num surface}{draw=orange!85!black, line width=0.7pt}{\de{Netz der Fläche}\en{net of the surface}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num strip/.append style={fill=yellow!40, draw=brown},
+  num strip negative/.append style={fill=violet!25, draw=violet}}
+\numIntegral[width=6, height=3.5]{right, f=cos(x), from=0, to=4, n=8}\qquad
+\tikzset{num column top/.style={fill=yellow!30},
+  num column front/.style={fill=orange!40}, num column side/.style={fill=orange!70}}
+\numDoubleIntegral[width=4, height=2]{f=x+y^2, x=0:1, y=0:1, n=3}
+\end{tkzexample}
