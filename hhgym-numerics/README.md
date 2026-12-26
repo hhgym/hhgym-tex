@@ -52,8 +52,8 @@ Bézierkurven sowie numerische Ableitungen und Rundungsfehler.
 
 ## Bibliotheken
 
-Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal]{hhgym-numerics}` oder
-`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal}`.
+Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal,optimize]{hhgym-numerics}` oder
+`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal,optimize}`.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -67,6 +67,7 @@ Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,erro
 | `linear` | `\numGauss`, `\numLU`, `\numCholesky`, `\numQR`, `\numQRPlot`, `\numQRIteration`, `\numLinear`, `\numLinearTable`, `\numLinearSteps`, `\numLinearComparePlot`, `\numConditionPlot`, `\numPowerPlot`, `\numPowerTable` | Lineare Gleichungssysteme, Zerlegungen, Näherungsverfahren, Kondition, Eigenwerte |
 | `determinants` | `\numDeterminant`, `\numSarrus`, `\numMinor`, `\numLeibnizTable`, `\numDetArea`, `\numDetVolume`, `\numDetRule`, `\numCramer`, `\numInverse`, `\numDetCost`, `\numDetCostPlot` | Determinanten berechnen und veranschaulichen, Cramersche Regel, inverse Matrix |
 | `orthogonal` | `\numGramSchmidt`, `\numGramSchmidtPlot`, `\numProjection`, `\numGramSchmidtLoss`, `\numGramSchmidtFunctions`, `\numBasis`, `\numBasisFormula`, `\numBasisTable`, `\numOrthogonality`, `\numGaussNodes`, `\numExpansion`, `\numExpansionTable`, `\numExpansionCompare`, `\numHarmonic`, `\numZernike` | Gram-Schmidt-Verfahren, orthogonale Funktionensysteme, beste Näherung |
+| `optimize` | `\numFit`, `\numFitSteps`, `\numFitTable`, `\numFitIterations`, `\numExtremum`, `\numExtremumTable`, `\numDescent`, `\numDescentTable`, `\numFeasible`, `\numSimplex` | Ausgleichsrechnung, Extremstellen, lineare Optimierung |
 
 ## Benötigt
 

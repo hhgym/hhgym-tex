@@ -1,0 +1,280 @@
+% hhgym-numerics, Bibliothek / library optimize
+\hhgymLibrarySection{optimize}{\de{Ausgleichsrechnung und Extremstellen}\en{Least squares and optimization}}\label{sec:optimize}
+\de{Die Bibliothek legt Kurven durch Messwerte, sucht Minima und Maxima von Funktionen mit einer oder zwei Veränderlichen und löst lineare Optimierungsaufgaben, jeweils mit den Zwischenschritten. Sie lädt \texttt{linear} mit.}\en{The library fits curves to measured values, searches for minima and maxima of functions of one or two variables and solves linear optimization problems, each with the intermediate steps. It also loads \texttt{linear}.}
+
+\subsection{\de{Ausgleichskurven}\en{Fitted curves}}
+\de{Gesucht ist die Kurve, bei der die Summe der quadrierten senkrechten Abweichungen am kleinsten ist.}\en{We look for the curve with the smallest sum of squared vertical deviations.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{points}{\{(0,1)(1,3)\}}{\de{Messpunkte; oder \texttt{x=\{..\}} und \texttt{y=\{..\}}}\en{measured points; or \texttt{x=\{..\}} and \texttt{y=\{..\}}}}
+\TAline{degree}{2}{\de{Grad des Polynoms, sonst 1, also eine Gerade}\en{degree of the polynomial, otherwise 1, that is a line}}
+\TAline{f}{a*e\textasciicircum(b*x)}{\de{stattdessen ein Term mit Parametern \texttt{a}, \texttt{b}, \texttt{c}, \texttt{d}, \texttt{k}; das Gauß-Newton-Verfahren verbessert sie schrittweise}\en{instead a term with parameters \texttt{a}, \texttt{b}, \texttt{c}, \texttt{d}, \texttt{k}; the Gauss-Newton method improves them step by step}}
+\TAline{start}{\{1,0.5\}}{\de{Startwerte der Parameter in dieser Reihenfolge, sonst 1}\en{starting values of the parameters in this order, otherwise 1}}
+\TAline{steps}{6}{\de{Zahl der Schritte dabei}\en{number of steps}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numFit}
+\begin{NewMacroBox}{numFit}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet Punkte und Kurve, auf Wunsch mit den Fehlerquadraten.}\en{Draws points and curve, on request with the error squares.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{5}
+\TOline{squares}{false}{\de{Fehlerquadrate}\en{error squares}}
+\TOline{residuals}{false}{\de{nur die senkrechten Abweichungen}\en{only the vertical deviations}}
+\TOline{curve}{true}{\de{Kurve zeichnen}\en{draw the curve}}
+\TOline{show}{\numDocAuto}{\de{bei \texttt{f}: diese Schritte zeigen, zum Beispiel \texttt{\{0,1,6\}}}\en{for \texttt{f}: show these steps, e.\,g. \texttt{\{0,1,6\}}}}
+\numDocLegend
+\numDocDigits{3}
+\TOline{statement}{false}{\de{Gleichung und Quadratsumme darunter}\en{equation and sum of squares below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-1}, \texttt{num-2}, \dots\ sind die Messpunkte.}\en{Coordinates: \texttt{num-1}, \texttt{num-2}, \dots\ are the measured points.}
+\begin{tkzexample}[wide]
+\numMethod{F}{points={(0,1)(1,1.8)(2,3.6)(3,3.7)(4,5.4)}}
+\numFit[squares, statement, width=5.5]{F}\par
+\numFit[residuals, statement, width=5.5]
+  {points={(0,1)(1,2.6)(2,3.1)(3,2.9)(4,1.4)}, degree=2}\par
+\numFit[show={0,1,6}, statement]
+  {points={(0,2.1)(1,2.9)(2,4.6)(3,6.4)(4,10.2)}, f=a*e^(b*x), start={1,0.3}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numFitSteps}
+\begin{NewMacroBox}{numFitSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt für ein Polynom die Normalgleichungen und ihre Lösung auf.}\en{Writes down the normal equations and their solution for a polynomial.}
+\begin{hhgymTable}
+\OptHead
+\TOline{sums}{true}{\de{zuerst die Summen}\en{first the sums}}
+\TOline{decimals}{true}{\de{\texttt{false}: Brüche}\en{\texttt{false}: fractions}}
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{F}{points={(0,1)(1,1.8)(2,3.6)(3,3.7)(4,5.4)}}
+\numFitSteps{F}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numFitTable}
+\begin{NewMacroBox}{numFitTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Tabelle der Messwerte und Abweichungen.}\en{Table of measured values and deviations.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{\numDocAuto}{\de{Spalten aus \texttt{x}, \texttt{y}, \texttt{x2}, \texttt{xy}, \texttt{y2}, \texttt{fit}, \texttt{residual}, \texttt{square}}\en{columns from \texttt{x}, \texttt{y}, \texttt{x2}, \texttt{xy}, \texttt{y2}, \texttt{fit}, \texttt{residual}, \texttt{square}}}
+\numDocDigits{3}
+\TOline{statement}{false}{\de{Quadratsumme und Bestimmtheitsmaß $R^2$ darunter}\en{sum of squares and coefficient of determination $R^2$ below}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numFitIterations}
+\begin{NewMacroBox}{numFitIterations}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe mit f}\en{specification with f}}}
+\de{Tabelle der Parameter nach jedem Schritt des Gauß-Newton-Verfahrens.}\en{Table of the parameters after every step of the Gauss-Newton method.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{5}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{F}{points={(0,1)(1,1.8)(2,3.6)(3,3.7)(4,5.4)}}
+\numFitTable[statement]{F}\par
+\numFitIterations{points={(0,2.1)(1,2.9)(2,4.6)(3,6.4)(4,10.2)}, f=a*e^(b*x),
+  start={1,0.3}, steps=5}
+\end{tkzexample}
+
+\subsection{\de{Extremstellen einer Funktion}\en{Extrema of a function}}
+\begin{hhgymTable}
+\ArgHead
+\TAline{golden}{}{\de{goldener Schnitt auf dem Intervall \texttt{from} bis \texttt{to} (sonst 0 bis 1): Der schlechtere Teil fällt weg, eine der beiden Stellen wird wiederverwendet}\en{golden section on the interval \texttt{from} to \texttt{to} (otherwise 0 to 1): the worse part is dropped, one of the two places is used again}}
+\TAline{parabola}{}{\de{Newton-Verfahren für $f'$ ab \texttt{start} (sonst 1): Sprung zum Scheitel der Schmiegparabel; auch \texttt{newton}}\en{Newton's method for $f'$ from \texttt{start} (otherwise 1): jump to the vertex of the osculating parabola; also \texttt{newton}}}
+\TAline{f}{x\textasciicircum 2-2x}{\de{die Funktion}\en{the function}}
+\TAline{steps}{6}{\de{Zahl der Schritte, sonst 6 oder 4}\en{number of steps, otherwise 6 or 4}}
+\TAline{maximum}{}{\de{nur \texttt{golden}: ein Maximum suchen}\en{only \texttt{golden}: search for a maximum}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numExtremum}
+\begin{NewMacroBox}{numExtremum}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet die Suche.}\en{Draws the search.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{4.5}
+\TOline{intervals}{true}{\de{\texttt{golden}: Intervalle unter dem Bild, die bessere Stelle ist gefüllt}\en{\texttt{golden}: intervals below the picture, the better place is filled}}
+\TOline{show}{2}{\de{\texttt{parabola}: so viele Parabeln}\en{\texttt{parabola}: this many parabolas}}
+\TOline{points}{true}{\de{Punkte zeichnen}\en{draw points}}
+\TOline{labels}{true}{\de{Beschriftungen}\en{labels}}
+\TOline{graph label}{\$f\$}{\de{Name des Graphen}\en{name of the graph}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{f}, \texttt{x0}, \texttt{x1}, \texttt{x2}, \dots}\en{position and distance of the labels \texttt{f}, \texttt{x0}, \texttt{x1}, \texttt{x2}, \dots}}
+\numDocDigits{4}
+\numDocStatement
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numExtremumTable}
+\begin{NewMacroBox}{numExtremumTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Dieselbe Rechnung als Tabelle.}\en{The same calculation as a table.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{5}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{G}{golden, f=x^2/2-sin(2x), from=0, to=2, steps=6}
+\numExtremum[width=5, statement]{G}\quad
+\numExtremum[width=5, statement]{parabola, f=x^2/2-sin(2x), start=1, steps=3}\par
+\numExtremumTable[digits=3]{G}
+\end{tkzexample}
+
+\subsection{\de{Zwei Veränderliche}\en{Two variables}}
+\begin{hhgymTable}
+\ArgHead
+\TAline{gradient}{}{\de{Gradientenabstieg: Schritt in Richtung des steilsten Abstiegs, Länge \texttt{rate} (sonst 0{,}1) mal Gradient}\en{gradient descent: step in the direction of steepest descent, length \texttt{rate} (otherwise 0.1) times the gradient}}
+\TAline{momentum}{}{\de{dazu ein Anteil \texttt{momentum} (sonst 0{,}8) des vorigen Schritts}\en{plus a part \texttt{momentum} (otherwise 0.8) of the previous step}}
+\TAline{newton}{}{\de{Sprung zum tiefsten Punkt der Schmiegfläche zweiten Grades}\en{jump to the lowest point of the osculating quadratic surface}}
+\TAline{nelder mead}{}{\de{ein Dreieck der Kantenlänge \texttt{size} (sonst 0{,}5) wandert ohne Ableitungen bergab}\en{a triangle of side length \texttt{size} (otherwise 0.5) walks downhill without derivatives}}
+\TAline{annealing}{}{\de{simuliertes Abkühlen: Zufallsschritte bis zur Länge \texttt{size}, bergauf immer seltener; mit \texttt{temperature} (1), \texttt{cooling} (0{,}97) und \texttt{seed} (1)}\en{simulated annealing: random steps up to the length \texttt{size}, less and less often uphill; with \texttt{temperature} (1), \texttt{cooling} (0.97) and \texttt{seed} (1)}}
+\TAline{f}{x\textasciicircum 2+3y\textasciicircum 2}{\de{Funktion von $x$ und $y$}\en{function of $x$ and $y$}}
+\TAline{start}{\{2,1\}}{\de{Startpunkt, sonst $(1|1)$}\en{starting point, otherwise $(1,1)$}}
+\TAline{steps}{20}{\de{Zahl der Schritte, sonst 15, bei \texttt{newton} 5, bei \texttt{annealing} 200}\en{number of steps, otherwise 15, for \texttt{newton} 5, for \texttt{annealing} 200}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numDescent}
+\begin{NewMacroBox}{numDescent}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet den Weg auf Höhenlinien.}\en{Draws the path on level curves.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{\numDocAuto}
+\TOline{levels}{10}{\de{Zahl der Höhenlinien oder eine Liste ihrer Werte}\en{number of level curves or a list of their values}}
+\TOline{points}{\numDocAuto}{\de{Punkte an den Schritten, sonst bis 40}\en{points at the steps, otherwise up to 40}}
+\TOline{with}{---}{\de{weitere Angaben zum Vergleich, zum Beispiel \texttt{\{rate=0.3,newton\}}}\en{further specifications for comparison, e.\,g. \texttt{\{rate=0.3,newton\}}}}
+\numDocLegend
+\TOline{labels}{true}{\de{Startpunkt beschriften}\en{label the starting point}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftung \texttt{P0}}\en{position and distance of the label \texttt{P0}}}
+\numDocDigits{4}
+\numDocStatement
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-start} und \texttt{num-end}.}\en{Coordinates: \texttt{num-start} and \texttt{num-end}.}
+\begin{tkzexample}[wide]
+\numDescent[with={rate=0.3,momentum}]{gradient, f=x^2+3*y^2, start={2.5,1.5}, rate=0.05}\par
+\numDescent[width=5.5, statement]{nelder mead, f=(x-2)^2+2*(y-1)^2, start={0,0}}\par
+\numDescent[width=5.5, statement]
+  {annealing, f=(x^2+y-3)^2/4+(x+y^2-2)^2/4, start={-1.5,-1.5}, seed=3}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numDescentTable}
+\begin{NewMacroBox}{numDescentTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Tabelle der Schritte, bei \texttt{nelder mead} mit der Bewegung des Dreiecks.}\en{Table of the steps, for \texttt{nelder mead} with the movement of the triangle.}
+\begin{hhgymTable}
+\OptHead
+\TOline{every}{\numDocAuto}{\de{nur jeden so vielten Schritt}\en{only every so many steps}}
+\numDocDigits{4}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numDescentTable{gradient, f=x^2+3*y^2, start={2,1}, rate=0.2, steps=4}\par
+\numDescentTable[digits=3]{nelder mead, f=(x-2)^2+2*(y-1)^2, start={0,0}, steps=5}
+\end{tkzexample}
+
+\subsection{\de{Lineare Optimierung}\en{Linear optimization}}
+\de{Gesucht ist das Maximum oder Minimum eines linearen Terms unter Bedingungen, die alle „höchstens“ heißen; außerdem dürfen die Veränderlichen nicht negativ sein.}\en{We look for the maximum or minimum of a linear term under constraints that all say ``at most''; besides, the variables must not be negative.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{max, min}{\{3,2\}}{\de{Zielterm $3x+2y$}\en{objective $3x+2y$}}
+\TAline{A}{\{1,1|4; 1,3|6\}}{\de{Bedingungen $x+y\le4$ und $x+3y\le6$, rechte Seiten nicht negativ}\en{constraints $x+y\le4$ and $x+3y\le6$, right-hand sides not negative}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numFeasible}
+\begin{NewMacroBox}{numFeasible}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet bei zwei Veränderlichen das Planungsvieleck und die Zielgerade durch die beste Ecke.}\en{For two variables, draws the feasible polygon and the objective line through the best vertex.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{5}
+\TOline{objective}{true}{\de{Zielgerade}\en{objective line}}
+\TOline{direction}{true}{\de{Pfeil, in dessen Richtung das Ziel besser wird}\en{arrow in whose direction the objective improves}}
+\TOline{path}{false}{\de{Ecken, die das Simplexverfahren besucht}\en{vertices visited by the simplex method}}
+\TOline{labels}{true}{\de{Geraden beschriften}\en{label the lines}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{I}, \texttt{II}, \dots}\en{position and distance of the labels \texttt{I}, \texttt{II}, \dots}}
+\TOline{x label, y label}{\$x\$, \$y\$}{\de{Namen der Achsen}\en{names of the axes}}
+\numDocDigits{3}
+\numDocStatement
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinate: \texttt{num-optimum} ist die beste Ecke.}\en{Coordinate: \texttt{num-optimum} is the best vertex.}
+\begin{tkzexample}[wide]
+\numMethod{L}{max={3,2}, A={2,1|10; 1,3|15; 1,1|6}}
+\numFeasible[path, statement]{L}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numSimplex}
+\begin{NewMacroBox}{numSimplex}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt die Tabellen des Simplexverfahrens auf, für beliebig viele Veränderliche. Die Schlupfvariablen heißen $s_1$, $s_2$, \dots}\en{Writes out the tableaux of the simplex method, for any number of variables. The slack variables are called $s_1$, $s_2$, \dots}
+\begin{hhgymTable}
+\OptHead
+\TOline{variables}{\numDocAuto}{\de{Namen der Veränderlichen}\en{names of the variables}}
+\TOline{mark}{true}{\de{Pivotelement hervorheben}\en{highlight the pivot element}}
+\TOline{decimals}{false}{\de{Dezimalzahlen statt Brüche}\en{decimals instead of fractions}}
+\numDocDigits{4}
+\TOline{statement}{false}{\de{Lösung darunter}\en{solution below}}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{L}{max={3,2}, A={2,1|10; 1,3|15; 1,1|6}}
+\numSimplex[statement]{L}
+\end{tkzexample}
+
+\subsection{\de{Einzelne Werte}\en{Single values}}
+\de{\cs{numValue}, \cs{numRawValue} und \cs{numStore} aus dem Kern kennen diese Größen:}\en{\cs{numValue}, \cs{numRawValue} and \cs{numStore} from the core know these quantities:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{coefficient 1, a}{coefficient 1}{\de{Ausgleichskurve: Koeffizient vor $x^1$ oder Parameter $a$ (Angabe mit \texttt{degree} oder \texttt{f})}\en{fitted curve: coefficient of $x^1$ or parameter $a$ (specification with \texttt{degree} or \texttt{f})}}
+\TAline{sum, quality}{sum}{\de{Quadratsumme, Bestimmtheitsmaß}\en{sum of squares, coefficient of determination}}
+\TAline{x, y, value}{value}{\de{Lage und Wert des gefundenen Extremums oder der besten Ecke}\en{position and value of the extremum or best vertex found}}
+\TAline{x 3}{x 3}{\de{bei zwei Veränderlichen: nach drei Schritten; bei linearer Optimierung: dritte Veränderliche}\en{for two variables: after three steps; for linear optimization: third variable}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numMethod{L}{max={3,2}, A={2,1|10; 1,3|15; 1,1|6}}
+\numMethod{G}{golden, f=x^2/2-sin(2x), from=0, to=2, steps=6}
+\numValue{points={(0,1)(1,1.8)(2,3.6)(3,3.7)}, degree=1}{coefficient 1}, \quad
+\numValue{G}{x}, \quad \numValue{L}{value}
+\end{tkzexample}
+
+\subsection{\de{Stile dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{num error square}{draw=orange!80!black, fill=orange!25, fill opacity=0.6, line width=0.4pt}{\de{Fehlerquadrate}\en{error squares}}
+\hhgymStyle{line}{num residual}{draw=red!75!black, line width=0.8pt}{\de{Abweichungen}\en{deviations}}
+\hhgymStyle{dot}{num vertex}{num dot, fill=white, draw=black, minimum size=4pt}{\de{Scheitel der Parabeln}\en{vertices of the parabolas}}
+\hhgymStyle{dot}{num search point}{num dot, fill=white, draw=numcolor, minimum size=4pt}{\de{Stellen beim goldenen Schnitt}\en{places of the golden section}}
+\hhgymStyle{dot}{num better}{num dot, fill=numcolor}{\de{die bessere davon}\en{the better one}}
+\hhgymStyle{line}{num simplex triangle}{draw=red!75!black, line width=0.6pt, line join=round}{\de{Dreiecke von Nelder-Mead}\en{triangles of Nelder-Mead}}
+\hhgymStyle{line}{num random path}{draw=red!75!black, line width=0.4pt}{\de{Weg beim Abkühlen}\en{path of the annealing}}
+\hhgymStyle{area}{num feasible}{fill=numcolor!18, draw=none}{\de{Planungsvieleck}\en{feasible polygon}}
+\hhgymStyle{line}{num constraint}{draw=numcolor, line width=0.9pt}{\de{Bedingungen}\en{constraints}}
+\hhgymStyle{text}{num constraint label}{inner sep=1pt, font=\small, text=numcolor}{\de{ihre Namen}\en{their names}}
+\hhgymStyle{line}{num objective}{draw=red!75!black, line width=1pt, densely dashed}{\de{Zielgerade}\en{objective line}}
+\hhgymStyle{line}{num objective arrow}{draw=red!75!black, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{Richtung der Verbesserung}\en{direction of improvement}}
+\hhgymStyle{line}{num simplex path}{draw=green!50!black, line width=1.8pt}{\de{Weg über die Ecken}\en{path along the vertices}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\numMethod{L}{max={3,2}, A={2,1|10; 1,3|15; 1,1|6}}
+\numMethod{F}{points={(0,1)(1,1.8)(2,3.6)(3,3.7)(4,5.4)}}
+\tikzset{num error square/.append style={draw=blue, fill=blue!20}, num feasible/.append style={fill=green!15},
+  num objective/.append style={draw=violet, solid}}
+\numFit[squares, width=5, height=4]{F}\qquad\numFeasible[width=5, height=4]{L}
+\end{tkzexample}

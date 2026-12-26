@@ -155,7 +155,13 @@ T.cmd.numProjection = function(_, m, C, a)
   if n == 2 then
     local W = T.plane(C, m, { v, w, u[1] })
     p2, low = function(p) return W:p(p[1], p[2]) end, W.low
-    T.clip(C, W, function() o:line("num subspace line", p2 { -20 * u[1][1], -20 * u[1][2] }, p2 { 20 * u[1][1], 20 * u[1][2] }) end)
+    local function reach(z)                                  -- so weit geht die Gerade in Richtung z im Fenster
+      local t = 1e9
+      if z * u[1][1] > 1e-12 then t = min(t, W.x2 / (z * u[1][1])) elseif z * u[1][1] < -1e-12 then t = min(t, W.x1 / (z * u[1][1])) end
+      if z * u[1][2] > 1e-12 then t = min(t, W.y2 / (z * u[1][2])) elseif z * u[1][2] < -1e-12 then t = min(t, W.y1 / (z * u[1][2])) end
+      return { z * t * u[1][1], z * t * u[1][2] }
+    end
+    o:line("num subspace line", p2(reach(-1)), p2(reach(1)))
   else
     local c4 = {}
     if #u == 2 then
