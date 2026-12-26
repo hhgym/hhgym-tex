@@ -13,6 +13,7 @@
 --   Pl.pick(scene, own, text, name, ..)  Angaben fuer eine Beschriftung, die eigene Optionen own und die
 --                                  Optionen der ganzen Szene haben kann; der Name in der Szene geht vor
 --   P:unused()                     Liste der Namen, nach denen nie gefragt wurde
+--   Pl.both(pos, dist, scenepos, scenedist, fail)  eigene Angaben und die der Szene als ein P mit label und unused
 --   Angaben a:  key   Name
 --               pos   Text hinter pos
 --               at    Zahl: Stelle von 0 bis 1 oder, an einem Punkt, Winkel in Grad
@@ -144,7 +145,8 @@ function P:get(k)
   return self.all
 end
 local umlaut = { a = "ä", o = "ö", u = "ü", A = "Ä", O = "Ö", U = "Ü" }
-local function plain(s) return (tostring(s):gsub('\\"{?([aouAOU])}?', umlaut):gsub("[%$\\{}_%s]", "")) end
+-- \frac{3}{10} heisst auch 3/10, 0{,}3 auch 0.3
+local function plain(s) return (tostring(s):gsub("\\%a*frac%s*{([^{}]*)}%s*{([^{}]*)}", "%1/%2"):gsub("{,}", "."):gsub('\\"{?([aouAOU])}?', umlaut):gsub("[%$\\{}_%s]", "")) end
 Pl.plain = plain
 function P:label(...)
   if not self.plain then
@@ -171,6 +173,22 @@ function Pl.pick(scene, own, ...)
   local o = own and own:label(...)
   return s and not s.all and s or o or s
 end
+-- eigene Angaben und die der Szene zusammen, zum Beispiel fuer Pl.nodes; nil, wenn alle fehlen
+local B = {}
+B.__index = B
+function Pl.both(pos, dist, scenepos, scenedist, fail)
+  local own, scene = Pl.read(pos, dist, fail), Pl.read(scenepos, scenedist, fail)
+  return (own or scene) and setmetatable({ own = own, scene = scene }, B)
+end
+function B:label(...) return Pl.pick(self.scene, self.own, ...) end
+function B:unused()                       -- nur eigene Namen: die der Szene koennen zu einem anderen Befehl gehoeren
+  local t = {}
+  for _, k in ipairs(self.own and self.own:unused() or {}) do
+    if not (self.scene and self.scene.map[k]) then t[#t + 1] = k end
+  end
+  return t
+end
+
 function P:unused()
   local t = {}
   for k, a in pairs(self.map) do if not a.used then t[#t + 1] = k end end
@@ -337,11 +355,11 @@ function Pl.nodes(code, places)
         else
           local _, q
           if c == "{" then _, q = code:find("^%b{}", p) end
-          if q then
+          if q and not (o1 and code:sub(o1, o2):find("hhgym fixed", 1, true)) then
             local a = places:label(visible(code:sub(p + 1, q - 1)))
-            if a and code:sub(p + 1, q - 1):find("%S") then
-              local before = trim(code:sub(math.max(1, s - 120), s - 1))
-              local point = at or before:match("circle%s*%b[]$") or before:match("circle%s*%b()$") or before:match("coordinates%s*%b{}$")
+            local before = trim(code:sub(math.max(1, s - 120), s - 1))
+            local point = at or before:match("circle%s*%b[]$") or before:match("circle%s*%b()$") or before:match("coordinates%s*%b{}$")
+            if a and not (point and a.all and places.pathsonly) and code:sub(p + 1, q - 1):find("%S") then
               local new = "[" .. Pl.restyle(a, o1 and code:sub(o1 + 1, o2 - 1) or "", not point) .. "]"
               if o1 then
                 out[#out + 1] = code:sub(last, o1 - 1) .. new
@@ -351,8 +369,8 @@ function Pl.nodes(code, places)
                 last = e + 1
               end
             end
-            i = q + 1
           end
+          if q then i = q + 1 end
           break
         end
       end

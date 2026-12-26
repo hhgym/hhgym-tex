@@ -677,6 +677,7 @@ function X.draw_doors(q, m, o)
 end
 
 function X.run(q)
+  D.movable(q, warn)
   local o = D.output("stoch")
   local ok, why = pcall(function()
     local m = read(q)

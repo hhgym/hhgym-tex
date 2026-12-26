@@ -9,6 +9,7 @@
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
+local Pl = require("hhgym-base-place")
 local W = require("hhgym-base-waves")
 local N = require("hhgym-base-num")
 local R = D.reader("hhgym-waves")
@@ -219,7 +220,7 @@ end
 
 T.sty, T.get, T.member, T.viewof, T.envelope, T.common = sty, get, member, viewof, envelope, common
 
-local K_draw = D.set(common .. "envelope;members;direction;direction at;label;label at;label position;shift")
+local K_draw = D.set(common .. "envelope;members;direction;direction at;label;label at;shift")
 function cmd.draw(q)
   local o = get(q)
   if not o then return end
@@ -238,9 +239,12 @@ function cmd.draw(q)
       " ++(" .. (d > 0 and "-" or "") .. "0.5cm,0) -- ++(" .. (d < 0 and "-" or "") .. "1cm,0);")
   end
   if m.label then
-    local x = V.conv(m["label at"], V.b)
-    out:node(sty("wave label", m["label position"] and tostring(m["label position"]) or "right"),
-      { x, sh + V.g(o)(x) }, m.label)
+    -- eine Zahl in pos ist die Stelle zwischen Anfang (0) und Ende (1) der Kurve, x=2.5 der Wert auf der Achse
+    local x, a = V.conv(m["label at"], V.b), q.places and q.places:label(Pl.visible(m.label))
+    local at = a and (a.x or a.at and V.a + (V.b - V.a) * a.at)
+    local style = sty("wave label", at and "above" or "right")
+    if at then x, style = at, Pl.restyle(setmetatable({ at = false }, { __index = a }), style) .. ",hhgym fixed" end
+    out:node(style, { x, sh + V.g(o)(x) }, m.label)
   end
 end
 
@@ -277,7 +281,7 @@ function cmd.nodes(q)
   if m.antinodes then put(ba, "wave antinode", "antinode-", "B") end
 end
 
-local K_point = D.set(common .. "name;label;label position;velocity;displacement;scale")
+local K_point = D.set(common .. "name;label;velocity;displacement;scale")
 function cmd.point(q)
   local o = get(q)
   if not o then return end
@@ -295,7 +299,7 @@ function cmd.point(q)
     end
     out:node(sty("wave dot,wave point", rest), { s, y })
     if m.label then
-      out:node(sty("wave label", m["label position"] and tostring(m["label position"]) or "above right"), { s, y }, m.label)
+      out:node(sty("wave label", "above right"), { s, y }, m.label)
     end
     if m.name then out:coordinate(m.name .. (#L > 1 and "-" .. i or ""), { s, y }) end
   end
@@ -635,6 +639,7 @@ local cmdlibs = { oscillator = "oscillations", spring = "oscillations", phasespa
 function T.run(q)
   out = D.output("wv")
   q.args, q.defs = q.args or {}, q.defs or {}
+  D.movable(q, warn)
   q.a, q.b = quantity(q.a), quantity(q.b)
   if not (q.a and q.b) then q.a, q.b = nil, nil end
   T.out = out

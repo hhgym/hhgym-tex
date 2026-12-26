@@ -995,6 +995,7 @@ function L.draw_plot(vars, m, o)
 end
 
 function L.run(q)
+  D.movable(q, warn)
   local o = D.output("stoch")
   local free = q.cmd ~= "plot" and q.cmd ~= "dtable" and q.cmd ~= "properties"
   local vars, m

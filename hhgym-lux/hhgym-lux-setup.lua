@@ -12,6 +12,7 @@
 --   through, splitter, cube: Mitte in 0
 return function(T)
 local K, O = T.K, T.O
+local Pl = require("hhgym-base-place")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local V, out_ = T.vec, T.out
 local add, sub, dot, len, unit, dir, perp = V.add, V.sub, V.dot, V.len, V.unit, V.dir, V.perp
@@ -847,13 +848,13 @@ local function reachof(D, a)                       -- Abstand vom Punkt o zum Ra
   local x, y = abs(dot(d, D.u)), abs(dot(d, D.v))
   return cx, hx * x + hy * y
 end
-local function drawlabel(D, out)
+local function placed(W, m, t, name) return Pl.pick(W.places, Pl.read(m.pos, m.dist, warn), Pl.visible(t), name) end
+local function drawlabel(W, D, out)
   local t = text(D.m.label) or (D.m.label == nil and D.d.label) or nil
   if not t then return end
-  local pos = text(D.m["label position"])
-  local named = { above = 90, below = -90, left = 180, right = 0, ["above left"] = 135, ["above right"] = 45,
-    ["below left"] = -135, ["below right"] = -45 }
-  local a = pos and (named[trim(pos)] or num(pos, 90))
+  local b = placed(W, D.m, t, D.name)
+  if b and b.center then return node(out, opts("lux label", "anchor=center"), (reachof(D, 0)), t) end
+  local a = b and (b.side and Pl.angles[b.side] or b.at)
   if not a then
     local rays = {}
     for _, q in ipairs(D.passes) do
@@ -876,9 +877,11 @@ local function drawlabel(D, out)
       if score > best then best, a = score, c end
     end
   end
+  local d = b and b.dist
+  if d and d < 0 then a, d = a + 180, -d end
   local c, r = reachof(D, a)
   local anchor = (a + 180) % 360
-  node(out, opts("lux label", "anchor=" .. f4(anchor)), add(c, dir(a), r), t)
+  node(out, opts("lux label", "anchor=" .. f4(anchor), d and "inner sep=0pt"), add(c, dir(a), r + (d or 0)), t)
 end
 local function drawdevice(D, out)
   D.out = out
@@ -887,6 +890,7 @@ local function drawdevice(D, out)
       .. "\\luxUseDevice{" .. D.d.macro .. "}\\end{scope}"
   else D.d.draw(D) end
 end
+cmd.setup.placed = true
 function cmd.setup.draw(W, e, out)
   for _, g in ipairs(e.groups) do
     local x1, y1, x2, y2 = huge, huge, -huge, -huge
@@ -900,12 +904,20 @@ function cmd.setup.draw(W, e, out)
       path(out, opts("lux group", g.rest), { { x1 - d, y1 - d }, { x2 + d, y1 - d }, { x2 + d, y2 + d }, { x1 - d, y2 + d } }, true)
       local t = text(g.m.label)
       if t then
-        local pos = trim(tostring(g.m["label position"] or "above"))
-        if pos == "left" then node(out, opts("lux label", "anchor=east"), { x1 - d, (y1 + y2) / 2 }, t)
-        elseif pos == "right" then node(out, opts("lux label", "anchor=west"), { x2 + d, (y1 + y2) / 2 }, t)
-        elseif pos == "below" then
-          node(out, opts("lux label", "anchor=north west"), { x1 - d, y1 - d }, t)
-        else node(out, opts("lux label", "anchor=south west"), { x1 - d, y2 + d }, t) end
+        -- links und rechts mittig, oben und unten buendig mit dem linken oder rechten Rand des Kastens
+        local b = placed(W, g.m, t)
+        local pos = b and (b.side or b.at and Pl.side(b.at)) or "above"
+        local e = b and b.dist
+        if e and e < 0 then pos, e = Pl.opposite(pos), -e end
+        local sep, r = e and "inner sep=0pt", d + (e or 0)
+        if b and b.center then node(out, opts("lux label", "anchor=center"), { (x1 + x2) / 2, (y1 + y2) / 2 }, t)
+        elseif pos == "left" then node(out, opts("lux label", "anchor=east", sep), { x1 - r, (y1 + y2) / 2 }, t)
+        elseif pos == "right" then node(out, opts("lux label", "anchor=west", sep), { x2 + r, (y1 + y2) / 2 }, t)
+        else
+          local up, right = pos:find("above"), pos:find("right")
+          node(out, opts("lux label", "anchor=" .. (up and "south " or "north ") .. (right and "east" or "west"), sep),
+            { right and x2 + d or x1 - d, up and y2 + r or y1 - r }, t)
+        end
       end
     end
   end
@@ -914,7 +926,7 @@ function cmd.setup.draw(W, e, out)
   end
   for _, l in ipairs(e.links) do if l.type == "beam" then drawbeam(W, e, l, out) end end
   for _, D in ipairs(e.devs) do if on(D.m.draw, true) then drawdevice(D, out) end end
-  for _, D in ipairs(e.devs) do if on(D.m.draw, true) then drawlabel(D, out) end end
+  for _, D in ipairs(e.devs) do if on(D.m.draw, true) then drawlabel(W, D, out) end end
   for _, l in ipairs(e.links) do                   -- Name an der laengsten Strecke
     local t, ps = text(l.m.label), l.pts
     if t and not ps and l.segs[1] then ps = { l.segs[1].p, l.segs[1].q } end
@@ -922,8 +934,9 @@ function cmd.setup.draw(W, e, out)
       local b, k = -1, 1
       for i = 1, #ps - 1 do local d = len(sub(ps[i+1], ps[i])); if d > b then b, k = d, i end end
       local d = unit(sub(ps[k+1], ps[k]))
-      local pos = text(l.m["label position"]) or (abs(d[1]) > 0.7 and "above" or "right")
-      node(out, opts("lux label", trim(pos)), add(ps[k], sub(ps[k+1], ps[k]), 0.5), t)
+      local a, p = placed(W, l.m, t), add(ps[k], sub(ps[k+1], ps[k]), 0.5)
+      if a and a.at then p, d = Pl.along(ps, a.at); d = dir(d) end      -- Zahl: Stelle auf der ganzen Verbindung
+      node(out, opts("lux label", Pl.tikz(a, abs(d[1]) > 0.7 and "above" or "right", true)), p, t)
     end
   end
 end

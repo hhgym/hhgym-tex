@@ -1143,6 +1143,7 @@ X.tools = { read = read, nr = nr, N = N, raw = raw, word = word, outside = outsi
   classes = classes, plain = plain, one = one, neg = neg, dotted = dotted, rel = rel }
 local free = { frequency = true, summary = true, stemleaf = true, pie = true }
 function X.run(q)
+  D.movable(q, warn)
   local o = D.output("stoch")
   local ok, why = pcall(function()
     local E, m = read(q)

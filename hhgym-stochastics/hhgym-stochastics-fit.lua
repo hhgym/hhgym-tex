@@ -243,6 +243,7 @@ function Y.draw_table(d, s, R, m, o)
 end
 
 function Y.run(q)
+  D.movable(q, warn)
   local o = D.output("stoch")
   local ok, why = pcall(function()
     local d, s, R, m = read(q)

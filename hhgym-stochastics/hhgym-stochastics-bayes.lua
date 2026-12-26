@@ -356,6 +356,7 @@ function X.draw_plot(b, m, o)
   if b.kind then densities(b, m, o) else course(b, m, o) end
 end
 function X.run(q)
+  D.movable(q, warn)
   local o = D.output("stoch")
   local ok, why = pcall(function()
     local b, m = read(q)

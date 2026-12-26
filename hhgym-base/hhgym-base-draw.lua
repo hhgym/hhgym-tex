@@ -16,8 +16,12 @@
 --            o:rect(style, x1, y1, x2, y2), o:param(style, P, dP, a, b, n),
 --            o:open(optionen), o:close() (Bereich), o:node(style, p, text), o:coordinate(name, p),
 --            o:emit(text), o:stage(k), o:reveal(n, stil, base), o:write(q, solution)
+--   Lage:    D.movable(q, warn) nimmt pos und dist aus q.opts heraus (dazu q.pos und q.dist der Szene);
+--            (places.pathsonly = true: ohne Namen nur Beschriftungen an Wegen);
+--            o:write verschiebt dann die Beschriftungen, deren Text sie nennen
 local D = {}
 local K = require("hhgym-base")
+local Pl = require("hhgym-base-place")
 local fmt, trim, floor, abs, max = K.fmt, K.trim, math.floor, math.abs, math.max
 
 function D.set(s) local t = {} for w in s:gmatch("[^;]+") do t[w] = true end return t end
@@ -289,6 +293,12 @@ function O:rect(style, x1, y1, x2, y2)
 end
 function O:node(style, p, text) self:emit("\\node[" .. style .. "] at " .. self:co(p) .. " {" .. (text or "") .. "};") end
 function O:coordinate(name, p) self:emit("\\coordinate (" .. name .. ") at " .. self:co(p) .. ";") end
+function D.movable(q, warn)
+  if q.places then return end
+  local pos, dist
+  q.opts, pos, dist = Pl.split(q.opts or "")
+  q.places, q.warn = Pl.both(pos, dist, q.pos, q.dist, warn), warn
+end
 -- solution = true: Ausgabe ist eine Loesung; ohne q.solutions bleiben nur Platz und Koordinaten
 function O:write(q, solution)
   local L, b = self.L, self.bb
@@ -303,7 +313,10 @@ function O:write(q, solution)
     end
   end
   local f = assert(io.open(q.outfile, "w"))
-  f:write(K.cachehead(q.hash), "\n", table.concat(L, "\n"), "\n", q.tail or "")
+  f:write(K.cachehead(q.hash), "\n", Pl.nodes(table.concat(L, "\n"), q.places), "\n", q.tail or "")
+  if q.places and L == self.L then
+    for _, k in ipairs(q.places:unused()) do q.warn("pos/dist: keine Beschriftung " .. k) end
+  end
   f:close()
 end
 

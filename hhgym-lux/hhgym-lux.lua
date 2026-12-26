@@ -17,6 +17,7 @@
 -- Bibliotheken ergaenzen T.cmd.<name> (Bauteil/Zeichnung) und T.calcs.<name>.
 local T = {}
 local K = require("hhgym-base")
+local Pl = require("hhgym-base-place")
 local O = require("hhgym-base-optics")
 local C = require("hhgym-base-color")
 local sqrt, abs, floor, max, min = math.sqrt, math.abs, math.floor, math.max, math.min
@@ -91,7 +92,7 @@ T.num, T.on, T.groups, T.list, T.pair = num, on, groups, list, pair
 T.vec = { add = add, sub = sub, dot = dot, len = len, unit = unit, dir = dir, perp = perp }
 
 -- Optionen: bekannte in eine Tabelle, der Rest geht als Text an TikZ
-local common = { name = 1, label = 1, ["label position"] = 1, solution = 1, draw = 1 }
+local common = { name = 1, label = 1, pos = 1, dist = 1, solution = 1, draw = 1 }
 local function split(str, known)
   local m, rest = {}, {}
   for _, it in ipairs(K.parse(str).order) do
@@ -211,7 +212,7 @@ end
 T.setpt = setpt
 local function label(out, m, p, pos)
   if m.label and m.label ~= true then
-    node(out, opts("lux label", trim(tostring(m["label position"] or pos or "above"))), p, m.label)
+    node(out, opts("lux label", pos or "above"), p, m.label)
   end
 end
 T.label = label
@@ -1192,7 +1193,13 @@ function T.run(p)
     local e = c.build(W, m, p.args or {}, rest)
     if e then
       names(W, e, out)
-      if on(m.draw, true) and not (m.solution and not p.solutions) then c.draw(W, e, out) end
+      if on(m.draw, true) and not (m.solution and not p.solutions) then
+        -- pos und dist: Beschriftungen heissen wie ihr Text; luxsetup (c.placed) verschiebt seine selbst
+        W.places = Pl.both(m.pos, m.dist, W.m.pos, W.m.dist, warn)
+        c.draw(W, e, out)
+        if W.places and not c.placed then out = { Pl.nodes(table.concat(out, "\n"), W.places) } end
+        for _, k in ipairs(W.places and W.places:unused() or {}) do warn("pos/dist: keine Beschriftung " .. k) end
+      end
     end
   end)
   if not ok then warn(tostring(err)) end

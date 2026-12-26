@@ -879,6 +879,7 @@ end
 ------------------------------------------------------------------------
 local free = { graph = true, table = true, steps = true }
 function X.run(q)
+  D.movable(q, warn)
   local o = D.output("stoch")
   local ok, why = pcall(function()
     local c, m = read(q)

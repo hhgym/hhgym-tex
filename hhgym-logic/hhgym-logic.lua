@@ -529,6 +529,7 @@ end
 -- 5. Bilder der Bibliotheken: hhgym-logic-<cmd>.lua liefert function(q, out)
 ------------------------------------------------------------------------
 function M.run(q)
+  D.movable(q, warn)
   local out = D.output("logic")
   local ok, err = xpcall(function() require("hhgym-logic-" .. q.cmd)(q, out, M) end, debug.traceback)
   if not ok then warn("interner Fehler bei " .. q.cmd .. ": " .. tostring(err)); out = D.output("logic") end

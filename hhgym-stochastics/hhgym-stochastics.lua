@@ -21,7 +21,7 @@ local list, strip = P.list, K.stripbraces
 -- 1. Eingabe
 ------------------------------------------------------------------------
 local known = D.set(P.keys .. ";model;format;digits;notation;complement;reduce;labels;colors;name;"
-  .. "reversed;order;reveal;grow;level distance;sibling distance;edges;show;highlight;probabilities;label pos;"
+  .. "reversed;order;reveal;grow;level distance;sibling distance;edges;show;highlight;probabilities;"
   .. "stage index;frequencies;prune;lattice;nodes;root;gaps;seed;"
   .. "cell width;cell height;head width;transpose;sums;sum label;size;areas;"
   .. "bayes;symbols;terms;equation;parts;prefix")
@@ -499,7 +499,7 @@ local function drawtree(model, m, o)
     o:emit("\\end{pgfonlayer}")
   end
   local labelled = K.bool(m.probabilities, true)
-  local pos = fmt(R.num(m["label pos"], 0.6))
+  local pos = 0.6
   for _, n in ipairs(nodes) do
     if n.parent then step(n.depth, function()
       local t = n.slot()
@@ -912,6 +912,8 @@ end
 ------------------------------------------------------------------------
 local draw = { tree = drawtree, table = drawtable, square = drawsquare, double = drawdouble }
 function M.run(q)
+  D.movable(q, warn)
+  if q.places then q.places.pathsonly = q.cmd == "tree" end       -- pos=0.4 meint nur die Wahrscheinlichkeiten an den Aesten
   local o = D.output("stoch")
   local model, m = M.read(q)
   if model then

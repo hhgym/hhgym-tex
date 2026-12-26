@@ -230,6 +230,7 @@ function Y.draw_table(R, m, o)
   U.gridtable(Z, m, o, { even = k == "mannwhitney" or k == "kruskal" or R.D ~= nil and m.orientation ~= "vertical", breaks = breaks })
 end
 function Y.run(q)
+  D.movable(q, warn)
   local o = D.output("stoch")
   local ok, why = pcall(function()
     local R, m = read(q)

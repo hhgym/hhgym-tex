@@ -1030,6 +1030,7 @@ end
 
 local tables = { errors = true, counts = true }
 function F.run(q)
+  D.movable(q, warn)
   local o = D.output("stoch")
   local ok, why = pcall(function()
     local t, m = split(q)

@@ -240,6 +240,7 @@ function Y.draw_brownian(m, o)
   T.axis(o, opt, A, m)
 end
 function Y.run(q)
+  D.movable(q, warn)
   local o = D.output("stoch")
   local ok, why = pcall(function()
     local m = read(q)

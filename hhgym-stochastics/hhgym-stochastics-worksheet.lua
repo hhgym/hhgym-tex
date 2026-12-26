@@ -916,6 +916,7 @@ function cmd.match(q, out)
 end
 
 function X.run(q)
+  D.movable(q, warn)
   local out = D.output("stoch")
   local ok, err = xpcall(function() cmd[q.cmd](q, out) end, debug.traceback)
   if not ok then warn("interner Fehler bei " .. q.cmd .. ": " .. tostring(err)); out = D.output("stoch") end

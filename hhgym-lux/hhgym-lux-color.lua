@@ -8,6 +8,7 @@
 return function(T)
 local K, C = T.K, T.C
 local SP = require("hhgym-base-spectra")
+local Pl = require("hhgym-base-place")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local V, U = T.vec, T.out
 local add, sub, unit, dir, len = V.add, V.sub, V.unit, V.dir, V.len
@@ -513,11 +514,14 @@ local function diagram(W, e, out, o, s, m, small)  -- o: Ursprung, s: cm je Einh
 end
 local function mark(W, e, out, q, c, label, pos, style)
   local p = q(c.x, c.y)
+  local a = label and W.places and W.places:label(Pl.visible(label), c.name)       -- Beschriftung oder Name der Farbe
+  local at = (pos or "above right") .. ",inner sep=2.5pt"
+  if a then at = Pl.restyle(a, at) .. ",hhgym fixed" end
   out[#out+1] = "\\path" .. opts("lux color point", style) .. " " .. P(p) .. " circle[radius=0.065];"
-  if label then node(out, opts("lux label", "lux point label", trim(pos or "above right"), "inner sep=2.5pt"), p, label) end
+  if label then node(out, opts("lux label", "lux point label", at), p, label) end
   return p
 end
-cmd.chromaticity = { opts = set("size,points,label positions,labels,planck,temperatures,srgb,adobe,p3,rec2020,white points,"
+cmd.chromaticity = { opts = set("size,points,labels,planck,temperatures,srgb,adobe,p3,rec2020,white points,"
   .. "mix,dominant,fill,axis,wavelengths,resolution") }
 function cmd.chromaticity.build(W, m, args, rest)
   local e = start(W, m, args, "chromaticity", rest)
@@ -560,8 +564,7 @@ function cmd.chromaticity.draw(W, e, out)
       end
     end
   end
-  local pos = list(m["label positions"])
-  for i, c in ipairs(e.pts) do mark(W, e, out, q, c, on(m.labels, true) and c.label, pos[i], e.rest ~= "" and e.rest or nil) end
+  for i, c in ipairs(e.pts) do mark(W, e, out, q, c, on(m.labels, true) and c.label, nil, e.rest ~= "" and e.rest or nil) end
   T.label(out, m, { e.o[1] + 0.4 * e.s, e.o[2] + 0.9 * e.s })
 end
 

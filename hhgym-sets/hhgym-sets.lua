@@ -8,6 +8,7 @@ local K = require("hhgym-base")
 local S = require("hhgym-base-sets")
 local R = require("hhgym-base-regions")
 local D = require("hhgym-base-draw")
+local Pl = require("hhgym-base-place")
 local warn = K.warner("hhgym-sets")
 local read = D.reader("hhgym-sets")
 local trim, fmt = K.trim, K.fmt
@@ -483,6 +484,8 @@ end
 function T.run(q)
   out = D.output("sets")
   q.args = q.args or {}
+  if q.scene then q.scene, q.pos, q.dist = Pl.split(q.scene) end       -- Angaben der Szene gelten fuer alle Befehle
+  D.movable(q, warn)
   local lib = ({ rel = "relations", sph = "spheres", ws = "worksheet", inc = "counting", inf = "infinite", ups = "upset" })[q.cmd:match("^(%a+)%.")]
   if lib then return T[lib].run(q) end                              -- Bilder ohne Szene
   local ok, err = xpcall(function()

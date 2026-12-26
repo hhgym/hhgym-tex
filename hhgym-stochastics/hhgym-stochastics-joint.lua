@@ -464,6 +464,7 @@ function X.draw_plot(j, m, o)
   if not axis then o:emit("\\end{scope}") end
 end
 function X.run(q)
+  D.movable(q, warn)
   local o = D.output("stoch")
   local ok, why = pcall(function()
     local j, m = read(q)

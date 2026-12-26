@@ -12,7 +12,7 @@
 %% Die Rechnung erledigen hhgym-waves.lua und hhgym-base-waves.lua
 %% (Cache \jobname-wv<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-waves}[2026/12/24 v0.8 Schwingungen und Wellen mit TikZ]
+\ProvidesPackage{hhgym-waves}[2026/12/26 v0.9 Schwingungen und Wellen mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,patterns}
 \RequirePackage{hhgym-base}[2026/12/24]
@@ -122,12 +122,13 @@
 \def\wv@prefix{\jobname-wv}
 \def\wv@versus{space}
 \def\wv@range{}
+\def\wv@places{}
 \def\wv@do#1#2#3#4{%
   \begingroup
     \protected@edef\wv@all{cmd='#1', version='\wv@version',
       defs={\unexpanded\expandafter{\wv@defs}},
       opts=[==[\ifcsname wv@opt@#2\endcsname\csname wv@opt@#2\endcsname,\fi#3]==],
-      args={#4}, versus='\wv@versus'\wv@range
+      args={#4}, versus='\wv@versus'\wv@range\wv@places
       \ifhhgym@solutions, solutions=true\fi}%
     \edef\wv@hash{\hhgym@mdfive\wv@all}%
     \hhgym@luacompute{hhgym-waves}{run}{\unexpanded\expandafter{\wv@all},}%
@@ -162,6 +163,8 @@
   axes/time/.code={\def\wv@versus{time}},
   axes/plane/.code={\def\wv@versus{plane}},  % zwei frei beschriftete Groessen (Phasenraum, Resonanz)
   axes/none/.code={\wv@addscene{axes}{none}},
+  pos/.code={\protected@edef\wv@places{\wv@places, pos=[==[#1]==]}},
+  dist/.code={\protected@edef\wv@places{\wv@places, dist=[==[#1]==]}},
   height/.code={\wv@addscene{height}{#1}},
   y domain/.code={\wv@addscene{y domain}{#1}},
   x label/.code={\wv@addscene{x label}{#1}},
