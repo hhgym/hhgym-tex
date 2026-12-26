@@ -284,6 +284,33 @@ function T.vectorlabel(C, V, p, a, s, style)                 -- Name an der Spit
   local side = abs(ay) < 0.12 and "above" or abs(ax) < 0.12 and "right" or abs(ax) > abs(ay) and (ax > 0 and "right" or "left") or ay > 0 and "above" or "below"
   T.placed(C, "num vector label" .. (style and "," .. style or ""), q, a, side, 0.1, s)
 end
+-- Schraegbild: x nach vorn links, y nach rechts, z nach oben; P[first], P[first + 1], .. bestimmen den Ausschnitt
+-- Optionen width (groessere Abmessung), view={Drehung}{Hoehe}, axes -> S.p(Punkt), S.eye, S.low, S.left
+function T.space(C, m, P, first, w)
+  local o = C.o
+  local x, y
+  if m.view then x, y = tostring(m.view):match("^{(.-)}%s*{(.-)}$") end
+  local az, el = math.rad(x and conv(x, 30) or 30), math.rad(y and conv(y, 20) or 20)
+  local ca, sa, ce, se = math.cos(az), math.sin(az), math.cos(el), math.sin(el)
+  local function flat(p) return -sa * p[1] + ca * p[2], -se * ca * p[1] - se * sa * p[2] + ce * p[3] end
+  local x1, x2, y1, y2, axis = 0, 0, 0, 0, 0
+  local function track(p) local a, b = flat(p) x1, x2, y1, y2 = min(x1, a), max(x2, a), min(y1, b), max(y2, b) end
+  for i = first, #P do track(P[i]) for c = 1, 3 do axis = max(axis, P[i][c]) end end
+  local axes = K.bool(m.axes, true)
+  local E = {}
+  for c = 1, 3 do E[c] = { 0, 0, 0 } E[c][c] = axis * 1.12 if axes then track(E[c]) end end
+  local u = max(1, R.num(m.width, w)) / max(x2 - x1, y2 - y1, 1e-9)
+  local S = { eye = { ce * ca, ce * sa, se }, low = y1 * u - (axes and 0.3 or 0), left = x1 * u }
+  function S.p(p) local a, b = flat(p) return { a * u, b * u } end
+  if axes then
+    o:stage(1)
+    for c = 1, 3 do
+      o:line("num axis,num axis arrow", { 0, 0 }, S.p(E[c]))
+      o:node("num axis label, anchor=" .. (c == 3 and "south" or c == 2 and "west" or "north east"), S.p(E[c]), "$" .. ({ "x", "y", "z" })[c] .. "$")
+    end
+  end
+  return S
+end
 T.known.numQRPlot = "domain;range;width;height;ticks;y ticks;grid;method;labels;pos;dist"
 T.cmd.numQRPlot = function(_, m, C, a)
   local A = T.readmatrix(a[1], "numQRPlot", true)

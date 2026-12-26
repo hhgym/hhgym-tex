@@ -321,44 +321,19 @@ T.cmd.numDetArea = function(_, m, C, a)
       or T.say(C, ", Flächeninhalt ", ", area ") .. m_((det_:gsub("^%-", "")))))
   end
 end
--- Schraegbild: x nach vorn links, y nach rechts, z nach oben
 T.known.numDetVolume = "width;view;labels;axes;pos;dist;digits;statement"
 T.cmd.numDetVolume = function(_, m, C, a)
   local A, letters = read(a[1], "numDetVolume")
   if not A or #A ~= 3 or letters then warn("numDetVolume: eine 3x3-Matrix aus Zahlen angeben") return end
   local L, o, place = columns(A), C.o, T.places(m)
-  local az, el = 30, 20
-  if m.view then
-    local s = tostring(m.view)
-    local x, y = s:match("^{(.-)}%s*{(.-)}$")
-    az, el = conv(x, 30), conv(y, 20)
-  end
-  local ca, sa, ce, se = math.cos(math.rad(az)), math.sin(math.rad(az)), math.cos(math.rad(el)), math.sin(math.rad(el))
-  local function flat(p) return -sa * p[1] + ca * p[2], -se * ca * p[1] - se * sa * p[2] + ce * p[3] end
-  local eye = { ce * ca, ce * sa, se }
   local P = {}
   for i = 0, 7 do
     local p = { 0, 0, 0 }
     for k = 1, 3 do if floor(i / 2 ^ (k - 1)) % 2 == 1 then for c = 1, 3 do p[c] = p[c] + L[k][c] end end end
     P[i] = p
   end
-  local x1, x2, y1, y2 = 0, 0, 0, 0
-  for i = 0, 7 do local x, y = flat(P[i]) x1, x2, y1, y2 = min(x1, x), max(x2, x), min(y1, y), max(y2, y) end
-  local axis = 0
-  for i = 0, 7 do for c = 1, 3 do axis = max(axis, P[i][c]) end end
-  local axes = K.bool(m.axes, true)
-  if axes then for c = 1, 3 do local e = { 0, 0, 0 } e[c] = axis * 1.1 local x, y = flat(e) x1, x2, y1, y2 = min(x1, x), max(x2, x), min(y1, y), max(y2, y) end end
-  local u = max(1, R.num(m.width, 6)) / max(x2 - x1, y2 - y1, 1e-9)
-  local function p2(p) local x, y = flat(p) return { x * u, y * u } end
-  o:stage(1)
-  if axes then
-    for c = 1, 3 do
-      local e = { 0, 0, 0 }
-      e[c] = axis * 1.15
-      o:line("num axis,num axis arrow", { 0, 0 }, p2(e))
-      o:node("num axis label, anchor=" .. (c == 3 and "south" or c == 2 and "west" or "north east"), p2(e), "$" .. ({ "x", "y", "z" })[c] .. "$")
-    end
-  end
+  local S = T.space(C, m, P, 0, 6)
+  local p2, eye = S.p, S.eye
   local dt = Q.value(X.det(A))
   -- Flaechen: erst die hinteren
   local function cross(p, q) return { p[2] * q[3] - p[3] * q[2], p[3] * q[1] - p[1] * q[3], p[1] * q[2] - p[2] * q[1] } end
@@ -403,7 +378,7 @@ T.cmd.numDetVolume = function(_, m, C, a)
   end
   if K.bool(m.statement, false) then
     local s = T.entry(X.det(A), T.int(m.digits, 3, 0, 10), C.lang)
-    T.sentence(C, y1 * u - (axes and 0.3 or 0), 4, "$\\det(\\vec a,\\vec b,\\vec c)=" .. s .. "$" .. (abs(dt) < 1e-9 and T.say(C, ": Die Vektoren liegen in einer Ebene.", ": the vectors lie in a plane.") or T.say(C, ", Volumen ", ", volume ") .. m_((s:gsub("^%-", "")))), x1 * u)
+    T.sentence(C, S.low, 4, "$\\det(\\vec a,\\vec b,\\vec c)=" .. s .. "$" .. (abs(dt) < 1e-9 and T.say(C, ": Die Vektoren liegen in einer Ebene.", ": the vectors lie in a plane.") or T.say(C, ", Volumen ", ", volume ") .. m_((s:gsub("^%-", "")))), S.left)
   end
 end
 

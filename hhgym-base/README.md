@@ -70,6 +70,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-interpolation.lua` | Kurven durch Punkte: dividierte Differenzen, Neville, Lagrange, Splines mit wählbaren Rändern, Akima, monoton, trigonometrisch, Tschebyscheff-Stellen, bilinear; genutzt von hhgym-numerics |
 | `hhgym-base-ode.lua` | Differentialgleichungen Schritt für Schritt: explizite, implizite, symplektische und Mehrschrittverfahren mit Zwischensteigungen, Schrittweitensteuerung, Stabilitätsfunktion, Schießverfahren; genutzt von hhgym-numerics |
 | `hhgym-base-matrix.lua` | Matrizen mit Brüchen: Gauß, Determinante, LR, Cholesky, QR, Näherungsverfahren, Eigenwerte; genutzt von hhgym-numerics |
+| `hhgym-base-orthogonal.lua` | Gram-Schmidt, orthogonale Funktionensysteme mit Stützstellen, Kugelflächenfunktionen, Zernike-Polynome; genutzt von hhgym-numerics |
 | `hhgym-base-floating.lua` | Rechnerzahlen (IEEE 754), Runden auf geltende Stellen, Auswerten von Termen mit gerundeten Zahlen, Intervallen und dualen Zahlen, Differenzenquotienten, Kahan-Summe; genutzt von hhgym-numerics |
 | `hhgym-base-quadrature.lua` | Integrale numerisch: Riemann-Summen, Newton-Cotes-Formeln, Gauß, adaptiv, Monte Carlo, Romberg, uneigentliche und doppelte Integrale, Fehlerschranken; genutzt von hhgym-numerics |
 | `hhgym-base-rootfinding.lua` | Nullstellenverfahren mit allen Zwischenschritten: Newton, Halley, Sekanten, Bisektion, Regula falsi, Illinois, Brent, Fixpunkte, Steffensen; Konvergenzordnung, Fehlerschranken, zwei Variablen; alle Nullstellen eines Polynoms (Weierstraß); genutzt von hhgym-numerics |

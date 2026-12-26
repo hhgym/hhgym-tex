@@ -294,6 +294,7 @@ require("hhgym-numerics-errors")(T)
 require("hhgym-numerics-ode")(T)
 require("hhgym-numerics-linear")(T)
 require("hhgym-numerics-determinants")(T)
+require("hhgym-numerics-orthogonal")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

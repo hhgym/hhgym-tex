@@ -52,8 +52,8 @@ Bézierkurven sowie numerische Ableitungen und Rundungsfehler.
 
 ## Bibliotheken
 
-Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants]{hhgym-numerics}` oder
-`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants}`.
+Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal]{hhgym-numerics}` oder
+`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal}`.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -66,6 +66,7 @@ Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,erro
 | `ode` | `\numField`, `\numOde`, `\numOdeTable`, `\numOdeSteps`, `\numOdeFormula`, `\numOdeCompare`, `\numOdeComparePlot`, `\numPhase`, `\numPhaseTime`, `\numEnergy`, `\numOdeAdaptive`, `\numStability`, `\numShooting`, `\numShootingTable` | Differentialgleichungen, Systeme, Schrittweite, Stabilität, Randwertaufgaben |
 | `linear` | `\numGauss`, `\numLU`, `\numCholesky`, `\numQR`, `\numQRPlot`, `\numQRIteration`, `\numLinear`, `\numLinearTable`, `\numLinearSteps`, `\numLinearComparePlot`, `\numConditionPlot`, `\numPowerPlot`, `\numPowerTable` | Lineare Gleichungssysteme, Zerlegungen, Näherungsverfahren, Kondition, Eigenwerte |
 | `determinants` | `\numDeterminant`, `\numSarrus`, `\numMinor`, `\numLeibnizTable`, `\numDetArea`, `\numDetVolume`, `\numDetRule`, `\numCramer`, `\numInverse`, `\numDetCost`, `\numDetCostPlot` | Determinanten berechnen und veranschaulichen, Cramersche Regel, inverse Matrix |
+| `orthogonal` | `\numGramSchmidt`, `\numGramSchmidtPlot`, `\numProjection`, `\numGramSchmidtLoss`, `\numGramSchmidtFunctions`, `\numBasis`, `\numBasisFormula`, `\numBasisTable`, `\numOrthogonality`, `\numGaussNodes`, `\numExpansion`, `\numExpansionTable`, `\numExpansionCompare`, `\numHarmonic`, `\numZernike` | Gram-Schmidt-Verfahren, orthogonale Funktionensysteme, beste Näherung |
 
 ## Benötigt
 

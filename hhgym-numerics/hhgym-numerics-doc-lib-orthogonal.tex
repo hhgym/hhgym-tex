@@ -1,0 +1,340 @@
+% hhgym-numerics, Bibliothek / library orthogonal
+\hhgymLibrarySection{orthogonal}{\de{Gram-Schmidt und orthogonale Funktionen}\en{Gram-Schmidt and orthogonal functions}}\label{sec:orthogonal}
+\de{Aus beliebigen Vektoren macht das Gram-Schmidt-Verfahren senkrechte. Mit einem Integral als Skalarprodukt geht dasselbe mit Funktionen: So entstehen Legendre-Polynome und viele andere Systeme. Mit ihnen findet man die beste Näherung einer Funktion, ohne ein Gleichungssystem zu lösen. Die Bibliothek lädt \texttt{linear} mit.}\en{The Gram-Schmidt process turns arbitrary vectors into perpendicular ones. With an integral as inner product the same works for functions: this is how Legendre polynomials and many other systems arise. They give the best approximation of a function without solving a system of equations. The library also loads \texttt{linear}.}
+
+\subsection{\de{Vektoren}\en{Vectors}}
+
+\hhgymMacroSection[subsubsection]{numGramSchmidt}
+\begin{NewMacroBox}{numGramSchmidt}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektoren}\en{vectors}}}
+\de{Schreibt das Verfahren aus. Ein Semikolon trennt die Vektoren.}\en{Writes out the process. A semicolon separates the vectors.}
+\begin{hhgymTable}
+\OptHead
+\TOline{normalize}{false}{\de{am Ende auf Länge eins bringen}\en{scale to length one at the end}}
+\TOline{formula}{true}{\de{zuerst die allgemeine Formel}\en{the general formula first}}
+\TOline{decimals}{false}{\de{Dezimalzahlen statt Brüche}\en{decimals instead of fractions}}
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numGramSchmidt[normalize]{3,1; 2,2}\par\medskip
+\numGramSchmidt[formula=false, gaps=1]{1,1,0; 1,0,1; 0,1,1}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numGramSchmidtPlot}
+\begin{NewMacroBox}{numGramSchmidtPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektoren}\en{vectors}}}
+\de{Zeichnet das Verfahren in der Ebene oder im Raum.}\en{Draws the process in the plane or in space.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{\numDocAuto}
+\TOline{view}{\{30\}\{20\}}{\de{im Raum: Drehung um die $z$-Achse und Höhe in Grad}\en{in space: rotation about the $z$-axis and elevation in degrees}}
+\TOline{axes}{true}{\de{im Raum: Koordinatenachsen}\en{in space: coordinate axes}}
+\TOline{normalize}{false}{\de{auch die Vektoren der Länge eins}\en{also the vectors of length one}}
+\TOline{projections}{true}{\de{Lote und Rechtecke}\en{perpendiculars and rectangles}}
+\TOline{labels}{true}{\de{Vektoren beschriften}\en{label the vectors}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{v1}, \texttt{u2}, \texttt{e1}, \dots}\en{position and distance of the labels \texttt{v1}, \texttt{u2}, \texttt{e1}, \dots}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numGramSchmidtPlot[normalize, width=5.5]{3,1; 1.5,2.5}\quad
+\numGramSchmidtPlot[width=5.5]{2,1,0; 1,2,0.5; 0.5,1,2}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numProjection}
+\begin{NewMacroBox}{numProjection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektor}\en{vector}}\marg{\de{Gerade oder Ebene}\en{line or plane}}}
+\de{Zeichnet die senkrechte Projektion auf eine Ursprungsgerade oder, mit zwei Spannvektoren, auf eine Ursprungsebene. Kein Punkt dort liegt näher an der Spitze von $\vec v$.}\en{Draws the orthogonal projection onto a line through the origin or, with two spanning vectors, onto a plane through the origin. No point there is closer to the tip of $\vec v$.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{\numDocAuto}
+\TOline{view}{\{30\}\{20\}}{\de{im Raum: Blickrichtung wie oben}\en{in space: view direction as above}}
+\TOline{axes}{true}{\de{im Raum: Koordinatenachsen}\en{in space: coordinate axes}}
+\TOline{labels}{true}{\de{Vektoren beschriften}\en{label the vectors}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{v} und \texttt{p}}\en{position and distance of the labels \texttt{v} and \texttt{p}}}
+\numDocDigits{3}
+\numDocStatement
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinate: \texttt{num-foot} ist der Lotfußpunkt.}\en{Coordinate: \texttt{num-foot} is the foot of the perpendicular.}
+\begin{tkzexample}[wide]
+\numProjection[statement, width=5]{2,3}{3,1}\qquad
+\numProjection[statement, width=5.5]{1,2,3}{2,1,0; -1,2,0}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numGramSchmidtLoss}
+\begin{NewMacroBox}{numGramSchmidtLoss}{\oarg{\de{Optionen}\en{options}}\marg{\de{größte Zahl von Vektoren}\en{largest number of vectors}}}
+\de{Vergleicht das klassische und das modifizierte Verfahren auf dem Computer. Als Beispiel dienen die fast abhängigen Spalten der Hilbert-Matrix. Aufgetragen ist das größte Skalarprodukt zweier verschiedener Ergebnisvektoren, das eigentlich null sein müsste.}\en{Compares the classical and the modified process on a computer. The example uses the almost dependent columns of the Hilbert matrix. It shows the largest inner product of two different resulting vectors, which should actually be zero.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width, height}{7, 5}{\de{Breite und Höhe in cm}\en{width and height in cm}}
+\TOline{smallest}{17}{\de{Fehler unter $10^{-17}$ nicht zeichnen}\en{do not draw errors below $10^{-17}$}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen}\en{your own names}}
+\TOline{labels}{true}{\de{Namen neben dem Diagramm}\en{names next to the diagram}}
+\TOline{grid}{true}{\de{Gitternetz}\en{grid}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numGramSchmidtLoss{12}
+\end{tkzexample}
+
+\subsection{\de{Funktionen orthogonalisieren}\en{Orthogonalizing functions}}
+
+\hhgymMacroSection[subsubsection]{numGramSchmidtFunctions}
+\begin{NewMacroBox}{numGramSchmidtFunctions}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktionen}\en{functions}}}
+\de{Wendet das Verfahren auf Funktionen an, mit dem Skalarprodukt $\langle f,g\rangle=\int_a^b f(x)\,g(x)\,w(x)\,\mathrm dx$. Bei Polynomen auf einem endlichen Intervall wird genau gerechnet.}\en{Applies the process to functions with the inner product $\langle f,g\rangle=\int_a^b f(x)\,g(x)\,w(x)\,\mathrm dx$. For polynomials on a finite interval the calculation is exact.}
+\begin{hhgymTable}
+\OptHead
+\TOline{interval}{-1:1}{\de{Intervall, auch \texttt{0:inf} oder \texttt{-inf:inf}}\en{interval, also \texttt{0:inf} or \texttt{-inf:inf}}}
+\TOline{weight}{1}{\de{Gewicht $w(x)$ als Term}\en{weight $w(x)$ as a term}}
+\TOline{formula}{true}{\de{zuerst die allgemeine Formel}\en{the general formula first}}
+\TOline{decimals}{false}{\de{Dezimalzahlen statt Brüche}\en{decimals instead of fractions}}
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numGramSchmidtFunctions{1,x,x^2,x^3}\par\medskip
+\numGramSchmidtFunctions[formula=false, interval=0:1]{1,x,x^2}\par\medskip
+\numGramSchmidtFunctions[formula=false, interval=0:inf, weight=e^(-x)]{1,x,x^2}
+\end{tkzexample}
+
+\subsection{\de{Eingebaute Systeme}\en{Built-in systems}}
+\begin{hhgymTable}
+\ArgHead
+\TAline{legendre}{}{\de{auf $[-1;1]$ mit Gewicht 1}\en{on $[-1,1]$ with weight 1}}
+\TAline{chebyshev, chebyshev 2}{}{\de{Tschebyscheff-Polynome erster und zweiter Art}\en{Chebyshev polynomials of the first and second kind}}
+\TAline{gegenbauer, jacobi}{}{\de{mit \texttt{alpha} (sonst $\frac32$) sowie mit \texttt{alpha} und \texttt{beta} (sonst 1 und 0)}\en{with \texttt{alpha} (otherwise $\frac32$), and with \texttt{alpha} and \texttt{beta} (otherwise 1 and 0)}}
+\TAline{hermite, hermite function}{}{\de{auf ganz $\mathbb R$, als Polynome oder mit eingerechnetem Gewicht}\en{on all of $\mathbb R$, as polynomials or with the weight included}}
+\TAline{laguerre}{}{\de{auf $[0;\infty)$, mit \texttt{alpha} (sonst 0)}\en{on $[0,\infty)$, with \texttt{alpha} (otherwise 0)}}
+\TAline{discrete}{}{\de{Polynome für \texttt{points} Stellen $0,1,2,\dots$ (sonst 11), zum Ausgleichen von Messwerten}\en{polynomials for \texttt{points} places $0,1,2,\dots$ (otherwise 11), for fitting measured values}}
+\TAline{fourier, sine, cosine}{}{\de{Sinus und Kosinus, reine Sinus- und Kosinusreihe}\en{sine and cosine, pure sine and cosine series}}
+\TAline{bessel}{}{\de{$J_\nu(j_{\nu,n}x)$ auf $[0;1]$ mit Gewicht $x$, \texttt{order} ist $\nu$ (sonst 0)}\en{$J_\nu(j_{\nu,n}x)$ on $[0,1]$ with weight $x$, \texttt{order} is $\nu$ (otherwise 0)}}
+\TAline{haar, walsh}{}{\de{stückweise konstante Funktionen auf $[0;1]$}\en{piecewise constant functions on $[0,1]$}}
+\de{Ein Beispiel mit Parametern ist \texttt{jacobi, alpha=1, beta=2}.}
+\en{An example with parameters is \texttt{jacobi, alpha=1, beta=2}.}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numBasis}
+\begin{NewMacroBox}{numBasis}{\oarg{\de{Optionen}\en{options}}\marg{\de{System}\en{system}}}
+\de{Zeichnet Funktionen eines Systems.}\en{Draws functions of a system.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{4.5}
+\TOline{show}{\numDocAuto}{\de{Nummern, zum Beispiel \texttt{0:4} oder \texttt{\{1,3\}}}\en{numbers, e.\,g. \texttt{0:4} or \texttt{\{1,3\}}}}
+\TOline{separate}{\numDocAuto}{\de{jede Funktion für sich, bei \texttt{haar} und \texttt{walsh} von selbst; dann gelten \texttt{width=4} und \texttt{height=0.9} je Funktion}\en{every function on its own, automatic for \texttt{haar} and \texttt{walsh}; then \texttt{width=4} and \texttt{height=0.9} hold per function}}
+\TOline{normalize}{\numDocAuto}{\de{auf Länge eins bringen, nur bei \texttt{hermite} von selbst}\en{scale to length one, automatic only for \texttt{hermite}}}
+\TOline{roots}{false}{\de{Nullstellen markieren}\en{mark the roots}}
+\numDocLegend
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numBasis[roots]{legendre}\par
+\numBasis[show=1:3, width=3.8, height=3]{bessel}\quad
+\numBasis[show=0:3, width=3.8, height=3]{hermite function}\par
+\numBasis{walsh}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numBasisFormula}
+\begin{NewMacroBox}{numBasisFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{System}\en{system}}}
+\de{Setzt Skalarprodukt, Rekursion oder Formel und das Quadrat der Länge.}\en{Typesets the inner product, the recursion or formula and the square of the length.}
+\begin{hhgymTable}
+\OptHead
+\TOline{parts}{\numDocAuto}{\de{nur einen Teil: \texttt{product}, \texttt{recursion}, \texttt{norm}}\en{only a part: \texttt{product}, \texttt{recursion}, \texttt{norm}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numBasisFormula{legendre}\par\medskip
+\numBasisFormula{haar}\par\medskip
+\numBasisFormula[parts={product,norm}]{chebyshev}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numBasisTable}
+\begin{NewMacroBox}{numBasisTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Polynomsystem}\en{polynomial system}}}
+\de{Schreibt die Terme der Polynome auf.}\en{Writes down the terms of the polynomials.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{\numDocAuto}{\de{Nummern, sonst die ersten sechs}\en{numbers, otherwise the first six}}
+\TOline{norms}{true}{\de{Spalte mit dem Quadrat der Länge}\en{column with the square of the length}}
+\TOline{decimals}{false}{\de{Dezimalzahlen statt Brüche}\en{decimals instead of fractions}}
+\numDocDigits{4}
+\numDocGaps
+\TOline{row height}{\numDocAuto}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numBasisTable{legendre}\par
+\numBasisTable[norms=false, show=0:4]{hermite}\qquad
+\numBasisTable[norms=false, show=0:4]{chebyshev}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numOrthogonality}
+\begin{NewMacroBox}{numOrthogonality}{\oarg{\de{Optionen}\en{options}}\marg{\de{System}\en{system}}}
+\de{Tabelle aller Skalarprodukte. Außerhalb der Diagonale stehen Nullen.}\en{Table of all inner products. Off the diagonal there are zeros.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{\numDocAuto}{\de{Nummern, sonst die ersten fünf}\en{numbers, otherwise the first five}}
+\TOline{normalize}{false}{\de{vorher auf Länge eins bringen}\en{scale to length one before}}
+\numDocDigits{4}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numOrthogonality[show=0:3]{legendre}\par
+\numOrthogonality[show=1:3]{bessel}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numGaussNodes}
+\begin{NewMacroBox}{numGaussNodes}{\oarg{\de{Optionen}\en{options}}\marg{\de{Polynomsystem}\en{polynomial system}}\marg{\de{Zahl der Stellen}\en{number of nodes}}}
+\de{Die Nullstellen des $n$-ten Polynoms sind die Stellen der Gauß-Quadratur. Die Tabelle nennt sie mit ihren Gewichten: $\int f(x)\,w(x)\,\mathrm dx\approx\sum w_i\,f(x_i)$.}\en{The roots of the $n$-th polynomial are the nodes of Gaussian quadrature. The table lists them with their weights: $\int f(x)\,w(x)\,\mathrm dx\approx\sum w_i\,f(x_i)$.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{6}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numGaussNodes{legendre}{4}\qquad\numGaussNodes{laguerre}{3}
+\end{tkzexample}
+
+\subsection{\de{Beste Näherung}\en{Best approximation}}
+\de{Die Summe $S_n=c_1p_1+\dots+c_np_n$ mit $c_k=\frac{\langle f,p_k\rangle}{\langle p_k,p_k\rangle}$ liegt näher an $f$ als jede andere Summe dieser Funktionen. Die Angabe lässt sich mit \cs{numMethod} speichern:}\en{The sum $S_n=c_1p_1+\dots+c_np_n$ with $c_k=\frac{\langle f,p_k\rangle}{\langle p_k,p_k\rangle}$ is closer to $f$ than any other sum of these functions. The specification can be stored with \cs{numMethod}:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{f}{abs(x)}{\de{die Funktion}\en{the function}}
+\TAline{data}{\{1,3,2,5\}}{\de{stattdessen Messwerte an den Stellen $0,1,2,\dots$}\en{instead measured values at the places $0,1,2,\dots$}}
+\TAline{basis}{legendre}{\de{das System, sonst \texttt{legendre}}\en{the system, otherwise \texttt{legendre}}}
+\TAline{alpha, beta, order}{1}{\de{seine Parameter}\en{its parameters}}
+\TAline{from, to}{0, 2}{\de{Intervall; ein endliches Grundintervall wird darauf umgerechnet}\en{interval; a finite basic interval is mapped onto it}}
+\TAline{terms}{5}{\de{Zahl der Funktionen}\en{number of functions}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numExpansion}
+\begin{NewMacroBox}{numExpansion}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Zeichnet die Funktion und die Näherungen.}\en{Draws the function and the approximations.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{4.5}
+\TOline{show}{\numDocAuto}{\de{Zahl der Summanden, auch mehrere wie \texttt{\{1,3,5\}}; sonst \texttt{terms}}\en{number of summands, also several such as \texttt{\{1,3,5\}}; otherwise \texttt{terms}}}
+\TOline{function}{true}{\de{$f$ selbst zeichnen}\en{draw $f$ itself}}
+\TOline{points}{true}{\de{Messwerte zeichnen}\en{draw the measured values}}
+\numDocLegend
+\numDocDigits{4}
+\TOline{statement}{false}{\de{Fehler darunter}\en{error below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numExpansion[show={1,3,5}, statement]{f=abs(x), basis=legendre, terms=5}\par
+\numExpansion[height=3.5]{f=x*(1-x), basis=haar, terms=16}\par
+\numExpansion[height=3.5, show={2,4}]{data={1,2.2,2.8,4.5,4.1,4.4,3.2}, terms=4}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numExpansionTable}
+\begin{NewMacroBox}{numExpansionTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt die Koeffizienten auf und den Fehler, der danach noch bleibt. Fehler ist die Länge $\sqrt{\int(f-S_n)^2\,\mathrm dx}$; auf einem unendlichen Intervall zählt das Gewicht mit.}\en{Writes down the coefficients and the error that is left after them. The error is the length $\sqrt{\int(f-S_n)^2\,\mathrm dx}$; on an infinite interval the weight is included.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{4}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numExpansionCompare}
+\begin{NewMacroBox}{numExpansionCompare}{\oarg{\de{Optionen}\en{options}}\marg{\de{Systeme}\en{systems}}\marg{\de{Angabe}\en{specification}}}
+\de{Vergleicht Systeme: Fehler über der Zahl der Funktionen, die senkrechte Achse logarithmisch.}\en{Compares systems: error against the number of functions, the vertical axis logarithmic.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width, height}{7, 5}{\de{Breite und Höhe in cm}\en{width and height in cm}}
+\TOline{smallest}{12}{\de{Fehler unter $10^{-12}$ nicht zeichnen}\en{do not draw errors below $10^{-12}$}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen}\en{your own names}}
+\TOline{labels}{true}{\de{Namen neben dem Diagramm}\en{names next to the diagram}}
+\TOline{grid}{true}{\de{Gitternetz}\en{grid}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numExpansionTable{f=e^x, basis=legendre, terms=5}\par
+\numExpansionCompare{legendre,chebyshev,cosine,fourier,haar}
+  {f=e^x, from=-1, to=1, terms=12}
+\end{tkzexample}
+
+\subsection{\de{Kugel und Kreis}\en{Sphere and disc}}
+
+\hhgymMacroSection[subsubsection]{numHarmonic}
+\begin{NewMacroBox}{numHarmonic}{\oarg{\de{Optionen}\en{options}}\marg{\de{l, m oder größtes l}\en{l, m or largest l}}}
+\de{Zeichnet eine reelle Kugelflächenfunktion $Y_{l,m}$ als Farben auf der Kugel, mit einer einzigen Zahl alle bis zu diesem $l$ (höchstens 6).}\en{Draws a real spherical harmonic $Y_{l,m}$ as colours on the sphere, with a single number all of them up to this $l$ (at most 6).}
+\begin{hhgymTable}
+\OptHead
+\TOline{radius}{\numDocAuto}{\de{Radius in cm, sonst 1{,}5 oder 0{,}65}\en{radius in cm, otherwise 1.5 or 0.65}}
+\TOline{tilt}{25}{\de{Blick von oben in Grad}\en{view from above in degrees}}
+\TOline{lines}{true}{\de{Linien, auf denen der Wert null ist}\en{lines where the value is zero}}
+\TOline{labels}{true}{\de{Namen darunter}\en{names below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numHarmonic{2}\qquad\numHarmonic{5,3}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numZernike}
+\begin{NewMacroBox}{numZernike}{\oarg{\de{Optionen}\en{options}}\marg{\de{n, m oder größtes n}\en{n, m or largest n}}}
+\de{Zeichnet Zernike-Polynome $Z_n^m$ auf der Kreisscheibe. Mit ihnen beschreibt man zum Beispiel Abbildungsfehler von Linsen.}\en{Draws Zernike polynomials $Z_n^m$ on the disc. They describe, for example, the aberrations of lenses.}
+\begin{hhgymTable}
+\OptHead
+\TOline{radius}{\numDocAuto}{\de{Radius in cm, sonst 1{,}5 oder 0{,}65}\en{radius in cm, otherwise 1.5 or 0.65}}
+\TOline{lines}{true}{\de{Linien, auf denen der Wert null ist}\en{lines where the value is zero}}
+\TOline{labels}{true}{\de{Namen darunter}\en{names below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numZernike{3}\qquad\numZernike{5,1}
+\end{tkzexample}
+
+\subsection{\de{Einzelne Werte}\en{Single values}}
+\de{\cs{numValue}, \cs{numRawValue} und \cs{numStore} aus dem Kern kennen diese Größen, wenn die Angabe \texttt{basis} enthält:}\en{\cs{numValue}, \cs{numRawValue} and \cs{numStore} from the core know these quantities if the specification contains \texttt{basis}:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{coefficient 2}{coefficient 2}{\de{Koeffizient der Funktion mit dieser Nummer}\en{coefficient of the function with this number}}
+\TAline{error, error 3}{error}{\de{Fehler der ganzen Summe oder der ersten drei Summanden}\en{error of the whole sum or of the first three summands}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numValue{f=e^x, basis=legendre, terms=5}{coefficient 1}, \quad
+\numValue{f=e^x, basis=legendre, terms=5}{error 3}
+\end{tkzexample}
+
+\subsection{\de{Stile dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{num given vector}{draw=black!65}{\de{gegebene Vektoren}\en{given vectors}}
+\hhgymStyle{line}{num orthogonal vector}{draw=numcolor}{\de{senkrechte Vektoren, Projektion}\en{perpendicular vectors, projection}}
+\hhgymStyle{line}{num unit vector}{draw=red!75!black, line width=1.6pt}{\de{Vektoren der Länge eins}\en{vectors of length one}}
+\hhgymStyle{line}{num projection line}{draw=black!55, line width=0.6pt, densely dashed}{\de{Lote}\en{perpendiculars}}
+\hhgymStyle{dot}{num projection point}{num dot, fill=black!65, draw=none, minimum size=3.5pt}{\de{Lotfußpunkte}\en{feet of the perpendiculars}}
+\hhgymStyle{line}{num right angle}{draw=black!60, line width=0.4pt}{\de{Winkelzeichen}\en{right angle marks}}
+\hhgymStyle{area}{num subspace}{draw=green!50!black, fill=green!50!black, fill opacity=0.12, line width=0.4pt}{\de{Ebene}\en{plane}}
+\hhgymStyle{line}{num subspace line}{draw=green!50!black, line width=0.8pt}{\de{Gerade}\en{line}}
+\hhgymStyle{dot}{num basis root}{num dot, fill=white, draw=black, minimum size=4pt}{\de{Nullstellen}\en{roots}}
+\hhgymStyle{line}{num target function}{draw=black, line width=1.1pt}{\de{die genäherte Funktion}\en{the approximated function}}
+\hhgymStyle{line}{num dotted link}{draw=black!40, line width=0.4pt, densely dotted}{\de{Werte des diskreten Systems}\en{values of the discrete system}}
+\hhgymStyle{area}{num positive=60}{fill=numcolor!\#1!white}{\de{positive Werte, Stärke von 10 bis 100}\en{positive values, strength from 10 to 100}}
+\hhgymStyle{area}{num negative=60}{fill=red!75!black!\#1!white}{\de{negative Werte}\en{negative values}}
+\hhgymStyle{line}{num nodal line}{draw=black!70, line width=0.4pt}{\de{Linien mit dem Wert null}\en{lines with the value zero}}
+\hhgymStyle{line}{num disc border}{draw=black, line width=0.6pt}{\de{Rand von Kugel und Kreis}\en{border of sphere and disc}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num positive/.style={fill=orange!#1, draw=orange!#1}, num nodal line/.append style={draw=white},
+  num orthogonal vector/.append style={draw=green!50!black}, num subspace/.append style={fill=blue}}
+\numZernike{4,2}\qquad\numProjection[width=4.5, axes=false]{1,2,3}{2,1,0; -1,2,0}
+\end{tkzexample}
