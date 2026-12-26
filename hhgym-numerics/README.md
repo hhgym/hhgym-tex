@@ -15,7 +15,10 @@ auch schrittweise und für den Schwarzweißdruck.
 
 Bibliotheken ergänzen Fixpunkte und Konvergenz, den euklidischen Algorithmus mit
 Kettenbrüchen, Riemann-Summen und Integrale, Kurven durch Punkte,
-Bézierkurven sowie numerische Ableitungen und Rundungsfehler.
+Bézierkurven, numerische Ableitungen und Rundungsfehler, Differentialgleichungen,
+Gleichungssysteme und Determinanten, orthogonale Funktionen, Ausgleichsrechnung und
+Optimierung, Taylor-Polynome und schnelle Fourier-Transformation, Wärmeleitung,
+Kurven und Flächen zum Gestalten sowie Schritte, Folien und Filme.
 
 ## Dokumentation
 
@@ -52,8 +55,8 @@ Bézierkurven sowie numerische Ableitungen und Rundungsfehler.
 
 ## Bibliotheken
 
-Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal,optimize,functions,pde,freeform]{hhgym-numerics}` oder
-`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal,optimize,functions,pde,freeform}`.
+Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal,optimize,functions,pde,freeform,animation]{hhgym-numerics}` oder
+`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants,orthogonal,optimize,functions,pde,freeform,animation}`.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -71,6 +74,7 @@ Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,erro
 | `functions` | `\numTaylor`, `\numTaylorSteps`, `\numPade`, `\numApproximation`, `\numApproximationTable`, `\numCordic`, `\numCordicTable`, `\numConstantTable`, `\numConstantPlot`, `\numConstantFormula`, `\numPowerSteps`, `\numRandom`, `\numRandomPlot`, `\numButterfly`, `\numFourierTable`, `\numFourierCost` | Taylor, CORDIC, π und e, schnelles Potenzieren, Zufallszahlen, FFT |
 | `pde` | `\numHeat`, `\numHeatMap`, `\numHeatTable`, `\numStencil`, `\numPlate`, `\numPlateTable`, `\numHatFunctions`, `\numFem`, `\numFemSystem` | Wärmeleitung, Temperatur auf einer Platte, finite Elemente |
 | `freeform` | `\numShape`, `\numShapeTable`, `\numShapeCode`, `\numHermiteBasis`, `\numSubdivision`, `\numTransition`, `\numSmoothing`, `\numSurface` | Kurven und Flächen zum Gestalten |
+| `animation` | `\numStages`, `\numPlay`, `\numSlides`, `\numFilm`, `\numFrames`, `\numAnimate` | Schritte, Folien und Filme |
 
 ## Benötigt
 

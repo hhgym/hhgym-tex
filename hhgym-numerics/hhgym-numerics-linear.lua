@@ -57,6 +57,7 @@ end
 -- Zeilen einer Rechnung mit step und highlight; L: { links, rechts }
 local function stacked(m, L, sep)
   local at = m.step and T.int(m.step, 1, 0, 99)
+  T.count = #L
   local out = {}
   for i, l in ipairs(L) do
     local u, w = l[1], l[2]

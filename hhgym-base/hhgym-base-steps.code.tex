@@ -1,0 +1,93 @@
+%% hhgym-base-steps.code.tex -- Schritte einer Figur nebeneinander, als Film und auf Folien; fertige Filme
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \hhgym@newsteps{<stamm>}{<paket>}{<befehl>}{<ladebefehl>}   nach \hhgym@newfilm; Beispiel stamm=arith, befehl=arithSteps:
+%%   \arithSteps[<Optionen>]{<Inhalt>}    alle Schritte nebeneinander
+%%   \arithPlay[<Optionen>]{<Inhalt>}     Film, ein Schritt je Bild
+%%   \arithSlides[start=1]{<Inhalt>}      ein Schritt je Folie (Klasse beamer)
+%%   \arithFilm[<Optionen>]{<Name>}       fertiger Film, mit Stern als Bildfolge
+%%   In \arithFrames und \arithAnimate ist \arithTime auf drei Stellen gerundet.
+%% \hhgym@deffilm{<stamm>}{<Name>}{<Befehl ohne \>}{<Bibliothek>}{<Bilder mit Stern>}{<Optionen>}{<Inhalt>}
+%% In <Inhalt> stehen die eigenen Optionen (figure={..}) in \hhgym@ffigure.
+%% Das Paket stellt \<stamm>@steps, \<stamm>@stepopts und \<stamm>@textstep bereit; seine Ergebnisse melden
+%% die Zahl der Schritte mit \<stamm>StepCount.
+\ifdefined\hhgym@newsteps\expandafter\endinput\fi
+\newif\ifhhgym@shighlight
+\pgfkeys{/hhgym/film/.cd,
+  hold/.store in=\hhgym@shold,
+  highlight/.is if=hhgym@shighlight, highlight/.default=true,
+  figure/.code={\def\hhgym@ffigure{#1}}}
+\pgfkeys{/hhgym/slides/.cd,
+  start/.store in=\hhgym@sstart,
+  highlight/.is if=hhgym@shighlight, highlight/.default=true}
+\def\hhgym@ffigure{}
+% laufender Wert auf drei Stellen gerundet und ohne ".0", damit Zahlen lesbar bleiben
+\def\hhgym@sclock#1{%
+  \begingroup
+    \pgfkeys{/pgf/number format/.cd, fixed, fixed zerofill=false, precision=3, set thousands separator={}, dec sep={.}, assume math mode}%
+    \expandafter\pgfmathprintnumberto\expandafter{\csname#1Time\endcsname}{\hhgym@stmp}%
+  \expandafter\endgroup\expandafter\def\csname#1Time\expandafter\endcsname\expandafter{\hhgym@stmp}}
+% Inhalt #2 im Schritt \<stamm>Frame
+\def\hhgym@sshot#1#2{%
+  \expandafter\edef\csname#1@stepopts\endcsname{step=\csname#1Frame\endcsname,\ifhhgym@shighlight highlight,\fi}%
+  \expandafter\edef\csname#1@textstep\endcsname{,\csname#1Frame\endcsname\ifhhgym@shighlight,true\fi}%
+  #2}
+\def\hhgym@scount#1#2{% -> \hhgym@ssteps
+  \expandafter\gdef\csname#1@steps\endcsname{1}%
+  \begingroup\@namedef{#1@stepopts}{}\@namedef{#1@textstep}{}\setbox\z@\hbox{#2}\endgroup
+  \edef\hhgym@ssteps{\csname#1@steps\endcsname}}
+\def\hhgym@bysteps#1#2#3#4#5{% Stamm, Befehl, Vorgaben, Optionen, Inhalt
+  \begingroup
+    \def\hhgym@shold{0}\hhgym@shighlightfalse
+    \hhgym@scount{#1}{#5}%
+    #2[#3,#4,frames={\hhgym@ssteps+\hhgym@shold}]{\hhgym@sshot{#1}{#5}}%
+  \endgroup}
+\def\hhgym@slides#1#2#3#4{% Stamm, Paket, Optionen, Inhalt
+  \begingroup
+  \def\hhgym@sstart{1}\hhgym@shighlightfalse\pgfqkeys{/hhgym/slides}{#3}%
+  \hhgym@scount{#1}{#4}%
+  \@ifundefined{only}{\PackageWarning{#2}{\expandafter\string\csname#1Slides\endcsname\space braucht die Klasse beamer}#4}{%
+    \def\hhgym@sall{}\count@\@ne
+    \loop
+      \edef\hhgym@sall{\unexpanded\expandafter{\hhgym@sall}%
+        \noexpand\only<\the\numexpr\hhgym@sstart+\count@-1\relax\ifnum\count@=\hhgym@ssteps\space-\fi>{%
+          \def\expandafter\noexpand\csname#1Frame\endcsname{\the\count@}\unexpanded{\hhgym@sshot{#1}{#4}}}}%
+    \ifnum\count@<\hhgym@ssteps\relax\advance\count@\@ne\repeat
+    \hhgym@sall}%
+  \endgroup}
+% fertige Filme
+\def\hhgym@deffilm#1#2#3#4#5#6#7{%
+  \@namedef{hhgym@f@#1@#2}{#7}\@namedef{hhgym@fo@#1@#2}{#6}\@namedef{hhgym@fl@#1@#2}{{#3}{#4}}\@namedef{hhgym@fs@#1@#2}{#5}%
+  \@ifundefined{hhgym@films@#1}{\@namedef{hhgym@films@#1}{#2}}{%
+    \expandafter\edef\csname hhgym@films@#1\endcsname{\csname hhgym@films@#1\endcsname, #2}}}
+\def\hhgym@sfilm#1#2#3#4#5#6{% Stamm, Paket, Ladebefehl, Befehl, Optionen, Name
+  \@ifundefined{hhgym@f@#1@#6}{%
+    \PackageError{#2}{Film #6 unbekannt}{Es gibt \csname hhgym@films@#1\endcsname.}}{%
+    \expandafter\expandafter\expandafter\hhgym@sneeds\csname hhgym@fl@#1@#6\endcsname{#2}{#3}{#6}{%
+      \begingroup
+        \def\hhgym@ffigure{}%
+        \edef\hhgym@fstar{\csname hhgym@fs@#1@#6\endcsname}%
+        \edef\hhgym@stmp{\unexpanded{#4}{\unexpanded\expandafter\expandafter\expandafter{\csname hhgym@fo@#1@#6\endcsname}}%
+          {\unexpanded{#5}}{\unexpanded\expandafter\expandafter\expandafter{\csname hhgym@f@#1@#6\endcsname}}}%
+        \hhgym@stmp
+      \endgroup}}}
+\def\hhgym@sneeds#1#2#3#4#5#6{\@ifundefined{#1}{%
+  \PackageError{#3}{Film #5 braucht die Bibliothek #2}{\string#4{#2} in der Praeambel}}{#6}}
+\def\hhgym@sclocked#1#2[#3]#4{\csname#1@#2\endcsname[{#3}]{\hhgym@sclock{#1}#4}}
+\def\hhgym@newsteps#1#2#3#4{%
+  \expandafter\let\csname#1@rawframes\expandafter\endcsname\csname#1Frames\endcsname
+  \expandafter\let\csname#1@rawanimate\expandafter\endcsname\csname#1Animate\endcsname
+  % nicht mit \renewcommand: die Kopien rufen den inneren Befehl von \newcommand auf
+  \expandafter\def\csname#1Frames\endcsname{\@ifnextchar[{\hhgym@sclocked{#1}{rawframes}}{\hhgym@sclocked{#1}{rawframes}[]}}%
+  \expandafter\def\csname#1Animate\endcsname{\@ifnextchar[{\hhgym@sclocked{#1}{rawanimate}}{\hhgym@sclocked{#1}{rawanimate}[]}}%
+  \expandafter\newcommand\csname#3\endcsname[2][]{%
+    \hhgym@bysteps{#1}{\csname#1@rawframes\endcsname}{columns=3}{##1}{##2}}%
+  \expandafter\newcommand\csname#1Play\endcsname[2][]{%
+    \hhgym@bysteps{#1}{\csname#1@rawanimate\endcsname}{fps=1, hold=2, highlight, animate={controls, loop}}{##1}{##2}}%
+  \expandafter\newcommand\csname#1Slides\endcsname[2][]{\hhgym@slides{#1}{#2}{##1}{##2}}%
+  \expandafter\def\csname#1@filmstar\endcsname##1##2##3{\csname#1Frames\endcsname[##1, back=false, frames=\hhgym@fstar, ##2]{##3}}%
+  \expandafter\def\csname#1@filmplain\endcsname##1##2##3{\csname#1Animate\endcsname[##1, ##2]{##3}}%
+  \expandafter\newcommand\csname#1Film\endcsname{\@ifstar{\csname#1@film\endcsname{\csname#1@filmstar\endcsname}}{\csname#1@film\endcsname{\csname#1@filmplain\endcsname}}}%
+  \expandafter\def\csname#1@film\endcsname##1{\@ifnextchar[{\csname#1@film@\endcsname{##1}}{\csname#1@film@\endcsname{##1}[]}}%
+  \expandafter\def\csname#1@film@\endcsname##1[##2]##3{\hhgym@sfilm{#1}{#2}{#4}{##1}{##2}{##3}}}
+\endinput

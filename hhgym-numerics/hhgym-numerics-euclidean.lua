@@ -71,6 +71,7 @@ T.texts.numEuclidSubtract = function(a, m, C)
   if #L > 200 then warn("numEuclidSubtract: mehr als 200 Schritte") end
   local G = T.gapset(m, #L - 1)
   local at = m.step and T.int(m.step, 1, 0, 999)
+  T.count = #L - 1
   local s = {}
   for i = 1, min(#L, at and at + 1 or 201) do
     local p = "(" .. L[i][1] .. (C.lang == "en" and "," or ";") .. L[i][2] .. ")"
@@ -178,6 +179,7 @@ T.texts.numContinuedFraction = function(a, m, C)
   local c, _, period, name, all = continued(a[1], m, "numContinuedFraction")
   if C.lang == "de" then name = name:gsub("%.", "{,}") end
   local n = m.step and min(#c, T.int(m.step, 1, 1, 99)) or #c
+  T.count = #c
   local open = n < #c or not all
   local function nested()
     local s = open and tostring(c[n]) .. "+\\cdots" or tostring(c[n])

@@ -1,0 +1,38 @@
+%% hhgymnumericslibraryanimation.code.tex -- Schritte, Bildfolgen und Filme
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \numStages[<Optionen>]{<Inhalt>}      alle Schritte nebeneinander (zum Drucken)
+%% \numPlay[<Optionen>]{<Inhalt>}        Film: ein Schritt (step) je Bild, Neues hervorgehoben
+%% \numSlides[start=1]{<Inhalt>}         ein Schritt je Folie (Klasse beamer)
+%% \numFilm[<Optionen>]{<Name>}          fertiger Film; mit Stern als Bildfolge
+%% \numAnimate[<Optionen>]{<Inhalt>}     Film, in dem \numTime von from bis to laeuft
+%% \numFrames[<Optionen>]{<Inhalt>}      dasselbe als Bildfolge
+%% \numTime, \numFrame                   laufender Wert, Nummer des Bildes
+%% Der gemeinsame Teil steht in hhgym-base: hhgym-base-film.code.tex und hhgym-base-steps.code.tex.
+\input{hhgym-base-film.code.tex}
+\hhgym@newfilm{num}{}{none}{\hhgym@sclock{num}$\pgfmathprintnumber[assume math mode]{\numTime}$}{same size}{}
+\input{hhgym-base-steps.code.tex}
+\hhgym@newsteps{num}{hhgym-numerics}{numStages}{\usetikznumericslibrary}
+
+%--------------------------------------------------------------------------
+% Fertige Filme
+%--------------------------------------------------------------------------
+\hhgym@deffilm{num}{newton}{numPlot}{}{4}{columns=2, frames=4, fps=1}%
+  {\numPlot[width=5, height=3.5, domain=0.8:3.4, range=-2:8, zoom=false, \hhgym@ffigure]{newton, f=x^2-2, start=3, steps=\numFrame}}
+\hhgym@deffilm{num}{cobweb}{numCobweb}{iteration}{4}{columns=2, frames=10, fps=2}%
+  {\numCobweb[width=5, domain=0:1.2, ticks=0.5, statement, \hhgym@ffigure]{fixed point, g=cos(x), start=0.1, steps=\numFrame}}
+\hhgym@deffilm{num}{strips}{numIntegral}{integration}{4}{columns=2, frames=6, fps=1}%
+  {\numIntegral[width=5, height=3.5, statement, \hhgym@ffigure]{lower, f=x^2/2, from=0, to=2, n=\ifcase\numFrame\or2\or4\or8\or16\or32\else64\fi}}
+\hhgym@deffilm{num}{euler}{numOde}{ode}{4}{columns=2, frames=8, fps=1}%
+  {\numOde[width=5, height=4, range=0:11, \hhgym@ffigure]{euler, f=y-x, start=2, to=2, h=2/\numFrame, exact=x+1+e^x}}
+\hhgym@deffilm{num}{taylor}{numTaylor}{functions}{4}{columns=2, frames=8, fps=1}%
+  {\numTaylor[width=4.6, height=3, range=-2:2, show={\the\numexpr2*\numFrame-1\relax}, \hhgym@ffigure]{f=sin(x), at=0, degree=\the\numexpr2*\numFrame-1\relax, from=-8, to=8}}
+\hhgym@deffilm{num}{runge}{numInterpolation}{interpolation}{4}{columns=2, frames=7, fps=1}%
+  {\numInterpolation[width=5, height=3.5, legend=false, range=-0.6:2, \hhgym@ffigure]{f=1/(1+x^2), from=-5, to=5, n=\the\numexpr2*\numFrame+1\relax}}
+\hhgym@deffilm{num}{heat}{numHeat}{pde}{4}{columns=2, frames=21, from=0, to=100, fps=5}%
+  {\numHeat[width=4.2, height=3, range=0:1.1, show={\numTime}, digits=2, \hhgym@ffigure]{crank nicolson, u=1-abs(2x-1), n=20, dt=0.002, steps=100, left=0, right=0}}
+\hhgym@deffilm{num}{chaikin}{numShape}{freeform}{4}{columns=2, frames=5, from=0, to=4, fps=1}%
+  {\numShape[width=4, \hhgym@ffigure]{chaikin, closed, points={(0,0)(2,0)(2,1)(1,1)(1,2)(0,2)}, steps=\numTime}}
+\hhgym@deffilm{num}{expansion}{numExpansion}{orthogonal}{4}{columns=2, frames=8, fps=1}%
+  {\numExpansion[width=4.6, height=3, range=-4:4, show={\the\numexpr2*\numFrame+1\relax}, \hhgym@ffigure]{f=x, basis=fourier, terms=\the\numexpr2*\numFrame+1\relax}}
+\endinput

@@ -262,6 +262,7 @@ end
 function T.lines(m, L, count)
   local G = T.gapset(m, count)
   local at = m.step and T.int(m.step, 1, 0, 99)
+  T.count = #L
   local out = {}
   for i, l in ipairs(L) do
     local s = ""
@@ -330,7 +331,9 @@ function T.text(cmd, opts, args, lang, solutions, step, highlight)
   if rest ~= "" then warn("\\" .. cmd .. ": Option '" .. rest .. "' unbekannt") end
   local C = { lang = lang, sol = solutions, m = m }
   if step and not m.step then m.step, m.highlight = tostring(step), highlight and "true" or m.highlight end
-  return T.texts[cmd](args, m, C)
+  T.count = 1
+  local s = T.texts[cmd](args, m, C)
+  return T.count > 1 and "\\numStepCount{" .. T.count .. "}" .. s or s -- Zahl der Schritte fuer Bildfolgen
 end
 function T.raw(spec, what) return string.format("%.15g", T.quantity(spec, what, {}) or 0) end
 

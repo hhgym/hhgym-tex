@@ -1,0 +1,138 @@
+% hhgym-numerics, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Schritte und Filme}\en{Steps and films}}\label{sec:animation}
+\de{Fast jedes Bild des Pakets entsteht in Schritten. Diese Bibliothek zeigt die Schritte nebeneinander, als Film im PDF oder auf Folien. Außerdem lässt sie einen Wert laufen, etwa die Zahl der Streifen. Filme brauchen einen PDF-Betrachter mit JavaScript, etwa den Adobe Reader; andere zeigen das erste Bild.}\en{Almost every picture of the package is built up in steps. This library shows the steps side by side, as a film in the PDF, or on slides. It can also let a value run, such as the number of strips. Films need a PDF viewer with JavaScript, such as Adobe Reader; others show the first picture.}
+
+\subsection{\de{Schritt für Schritt}\en{Step by step}}
+\de{Der Inhalt ist ein Befehl des Pakets oder mehrere. Die Zahl der Schritte ergibt sich von selbst. Bei Rechenwegen ist jede Zeile ein Schritt.}\en{The content is one command of the package or several. The number of steps is found automatically. In calculations every line is a step.}
+
+\hhgymMacroSection[subsubsection]{numStages}
+\begin{NewMacroBox}{numStages}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt alle Schritte nebeneinander, auch zum Drucken.}\en{Shows all steps side by side, also for printing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{3}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{highlight}{false}{\de{hervorheben, was im Schritt neu ist}\en{highlight what is new in the step}}
+\TOline{hold}{0}{\de{so viele Bilder am Ende wiederholen}\en{repeat the last picture this many times}}
+\numDocFilmLayout
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numStages[columns=3, highlight, label=(\numFrame)]
+  {\numPlot[width=3.3, height=2.6, ticks=none, zoom=false]
+    {newton, f=x^2-2, start=3, steps=2}}
+\end{tkzexample}
+
+\begin{tkzexample}[wide]
+\numStages[columns=3, highlight]
+  {\numGauss[operations=false]{2,1,-1|8; -3,-1,2|-11; -2,1,2|-3}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numPlay}
+\begin{NewMacroBox}{numPlay}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht aus den Schritten einen Film mit Bedienknöpfen.}\en{Turns the steps into a film with buttons.}
+\begin{hhgymTable}
+\OptHead
+\TOline{fps}{1}{\de{Schritte je Sekunde, auch \texttt{0.5}}\en{steps per second, also \texttt{0.5}}}
+\TOline{hold}{2}{\de{so viele Bilder bleibt das Ergebnis am Ende stehen}\en{keep the result for this many pictures at the end}}
+\TOline{highlight}{true}{\de{hervorheben, was im Schritt neu ist}\en{highlight what is new in the step}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen des Pakets \textsf{animate}}\en{options of the package \textsf{animate}}}
+\TOline{same size}{true}{\de{alle Bilder gleich groß setzen}\en{give all pictures the same size}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMethod{A}{fixed point, g=cos(x), start=0.2, steps=5}
+\numPlay{\numCobweb[width=5]{A}}\qquad\numPlay{\numSteps{A}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numSlides}
+\begin{NewMacroBox}{numSlides}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt in der Klasse \textsf{beamer} auf jeder Folie einen Schritt mehr.}\en{In the class \textsf{beamer}, shows one more step on each slide.}
+\begin{hhgymTable}
+\OptHead
+\TOline{start}{1}{\de{Folie des ersten Schritts}\en{slide of the first step}}
+\TOline{highlight}{false}{\de{hervorheben, was im Schritt neu ist}\en{highlight what is new in the step}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{verbatim}
+\begin{frame}{Newton}
+  \numSlides[highlight]{\numPlot{newton, f=x^2-2, start=3, steps=3}}
+\end{frame}
+\end{verbatim}
+
+\subsection{\de{Fertige Filme}\en{Ready-made films}}
+
+\hhgymMacroSection[subsubsection]{numFilm}
+\begin{NewMacroBox}{numFilm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Ein fertiger Film. Mit Stern, also \cs{numFilm}\texttt{*}, entstehen einige Bilder nebeneinander zum Drucken. Jeder Film braucht die Bibliothek mit seinem Befehl.}\en{A ready-made film. With a star, that is \cs{numFilm}\texttt{*}, some pictures side by side are made for printing. Each film needs the library of its command.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{newton}{(\de{Kern}\en{core})}{\de{die Tangenten des Newton-Verfahrens, eine nach der anderen}\en{the tangents of Newton's method, one after the other}}
+\TAline{cobweb}{iteration}{\de{das Spinnwebdiagramm wächst}\en{the cobweb diagram grows}}
+\TAline{strips}{integration}{\de{die Untersumme wird immer feiner}\en{the lower sum becomes finer and finer}}
+\TAline{euler}{ode}{\de{das Euler-Verfahren mit immer kleineren Schritten}\en{Euler's method with smaller and smaller steps}}
+\TAline{taylor}{functions}{\de{Taylor-Polynome des Sinus mit wachsendem Grad}\en{Taylor polynomials of the sine with increasing degree}}
+\TAline{runge}{interpolation}{\de{Interpolation mit immer mehr Stützstellen schaukelt sich auf}\en{interpolation with more and more nodes starts to oscillate}}
+\TAline{expansion}{orthogonal}{\de{eine Fourier-Reihe bekommt immer mehr Glieder}\en{a Fourier series gets more and more terms}}
+\TAline{heat}{pde}{\de{ein warmer Stab kühlt ab}\en{a warm rod cools down}}
+\TAline{chaikin}{freeform}{\de{aus Ecken wird eine Kurve}\en{corners become a curve}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{figure}{---}{\de{Optionen für den Befehl des Bildes, etwa \texttt{figure=\{height=3\}}}\en{options for the command of the picture, such as \texttt{figure=\{height=3\}}}}
+\TOline{frames}{\de{je Film}\en{per film}}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{\de{je Film}\en{per film}}{\de{Bereich des Wertes bei \texttt{heat} und \texttt{chaikin}}\en{range of the value for \texttt{heat} and \texttt{chaikin}}}
+\TOline{\dots}{}{\de{alle Optionen von \cs{numAnimate}, mit Stern die von \cs{numFrames}}\en{all options of \cs{numAnimate}, with the star those of \cs{numFrames}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numFilm{newton}\qquad\numFilm{strips}\par
+\numFilm{cobweb}\par
+\numFilm{heat}
+\end{tkzexample}
+
+\begin{tkzexample}[wide]
+\numFilm*{euler}\par
+\numFilm*{runge}
+\end{tkzexample}
+
+\subsection{\de{Eigene Filme}\en{Films of your own}}
+
+\hhgymMacroSection[subsubsection]{numFrames}
+\begin{NewMacroBox}{numFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet denselben Inhalt mehrmals nebeneinander. Darin läuft \cs{numTime} von \texttt{from} bis \texttt{to}, und \cs{numFrame} ist die Nummer des Bildes. \cs{numTime} ist auf drei Stellen gerundet. Einen festen Ausschnitt erhält man mit \texttt{domain} und \texttt{range} des Bildes.}\en{Draws the same content several times side by side. In it, \cs{numTime} runs from \texttt{from} to \texttt{to}, and \cs{numFrame} is the number of the picture. \cs{numTime} is rounded to three places. A fixed window is obtained with \texttt{domain} and \texttt{range} of the picture.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{numTime}}\en{range of \cs{numTime}}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{labels}{false}{\de{Wert von \cs{numTime} unter jedes Bild schreiben}\en{write the value of \cs{numTime} below each picture}}
+\TOline{back}{false}{\de{hin und zurück}\en{forth and back}}
+\TOline{cyclic}{false}{\de{ohne das letzte Bild, wenn es dem ersten gleicht}\en{without the last picture if it equals the first}}
+\numDocFilmLayout
+\TOline{environment}{none}{\de{\texttt{tikzpicture}: der ganze Inhalt ist ein Bild}\en{\texttt{tikzpicture}: the whole content is one picture}}
+\TOline{options}{---}{\de{Optionen dieser Umgebung}\en{options of this environment}}
+\TOline{frame}{\de{gemessen}\en{measured}}{\de{mit Umgebung: fester Ausschnitt, etwa \texttt{\{(0,-1)(6,4)\}}}\en{with an environment: fixed window, such as \texttt{\{(0,-1)(6,4)\}}}}
+\TOline{clip}{true}{\de{bei \texttt{frame} Überstehendes abschneiden}\en{with \texttt{frame}: cut off what sticks out}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numFrames[from=1.2, to=2.2, frames=3, labels, columns=3]
+  {\numPlot[width=3.4, height=2.6, domain=-2.4:2.4, range=-3:3, ticks=none, zoom=false]
+    {newton, f=x^3-3x+1, start=\numTime, steps=2}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numAnimate}
+\begin{NewMacroBox}{numAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus einen Film. Es gelten die Optionen von \cs{numFrames}, dazu:}\en{Turns this into a film. The options of \cs{numFrames} apply, and in addition:}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{24}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{fps}{12}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen des Pakets \textsf{animate}}\en{options of the package \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numAnimate[from=0.5, to=3, frames=11, fps=3, back]
+  {\numPlot[width=6, height=3.5, domain=-2.4:3.2, range=-4:6, zoom=false]
+    {newton, f=x^2-2, start=\numTime, steps=2}}
+\end{tkzexample}

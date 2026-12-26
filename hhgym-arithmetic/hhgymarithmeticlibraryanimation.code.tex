@@ -8,98 +8,28 @@
 %% \arithAnimate[<Optionen>]{<Inhalt>}   Film, in dem \arithTime von from bis to laeuft
 %% \arithFrames[<Optionen>]{<Inhalt>}    dasselbe als Bildfolge
 %% \arithTime, \arithFrame               laufender Wert, Nummer des Bildes
-%% Der gemeinsame Teil steht in hhgym-base/hhgym-base-film.code.tex.
+%% Der gemeinsame Teil steht in hhgym-base: hhgym-base-film.code.tex und hhgym-base-steps.code.tex.
 \input{hhgym-base-film.code.tex}
-\hhgym@newfilm{arith}{}{none}{\arith@clock\arithValue{\arithTime}}{same size}{}
-% \arithTime auf drei Stellen gerundet und ohne ".0", damit Zahlen lesbar bleiben
-\def\arith@clock{%
-  \begingroup
-    \pgfkeys{/pgf/number format/.cd, fixed, fixed zerofill=false, precision=3, set thousands separator={}, dec sep={.}, assume math mode}%
-    \pgfmathprintnumberto{\arithTime}{\arith@tmp}%
-  \expandafter\endgroup\expandafter\def\expandafter\arithTime\expandafter{\arith@tmp}}
-\let\arith@rawframes\arithFrames
-\let\arith@rawanimate\arithAnimate
-\def\arithFrames{\@ifnextchar[{\arith@frames\arith@rawframes}{\arith@frames\arith@rawframes[]}}
-\def\arithAnimate{\@ifnextchar[{\arith@frames\arith@rawanimate}{\arith@frames\arith@rawanimate[]}}
-\def\arith@frames#1[#2]#3{#1[{#2}]{\arith@clock#3}}
-
-%--------------------------------------------------------------------------
-% Schritte
-%--------------------------------------------------------------------------
-\newif\ifarith@highlight
-\pgfkeys{/hhgym/film/.cd,
-  hold/.store in=\arith@hold,
-  highlight/.is if=arith@highlight, highlight/.default=true}
-% Inhalt #1 im Schritt \arithFrame
-\def\arith@shot#1{%
-  \edef\arith@stepopts{step=\arithFrame,\ifarith@highlight highlight,\fi}%
-  \edef\arith@textstep{,\arithFrame\ifarith@highlight,true\fi}%
-  #1}
-\def\arith@countsteps#1{% -> \arith@steps
-  \gdef\arith@steps{1}%
-  \begingroup\def\arith@stepopts{}\def\arith@textstep{}\setbox\z@\hbox{#1}\endgroup}
-\def\arith@bysteps#1#2#3#4{% Befehl, Vorgaben, Optionen, Inhalt
-  \begingroup
-    \def\arith@hold{0}\arith@highlightfalse
-    \arith@countsteps{#4}%
-    \edef\arith@total{\arith@steps}%
-    #1[#2,#3,frames={\arith@total+\arith@hold}]{\arith@shot{#4}}%
-  \endgroup}
-\newcommand\arithSteps[2][]{\arith@bysteps\arith@rawframes{columns=3}{#1}{#2}}
-\newcommand\arithPlay[2][]{\arith@bysteps\arith@rawanimate{fps=1, hold=2, highlight, animate={controls, loop}}{#1}{#2}}
-\pgfkeys{/arith slides/start/.store in=\arith@start,
-  /arith slides/highlight/.is if=arith@highlight, /arith slides/highlight/.default=true}
-\newcommand\arithSlides[2][]{\begingroup
-  \def\arith@start{1}\arith@highlightfalse\pgfqkeys{/arith slides}{#1}%
-  \arith@countsteps{#2}%
-  \@ifundefined{only}{\PackageWarning{hhgym-arithmetic}{\string\arithSlides\space braucht die Klasse beamer}#2}{%
-    \def\arith@slides{}\count@\@ne
-    \loop
-      \edef\arith@slides{\unexpanded\expandafter{\arith@slides}%
-        \noexpand\only<\the\numexpr\arith@start+\count@-1\relax\ifnum\count@=\arith@steps\space-\fi>{%
-          \def\noexpand\arithFrame{\the\count@}\unexpanded{\arith@shot{#2}}}}%
-    \ifnum\count@<\arith@steps\relax\advance\count@\@ne\repeat
-    \arith@slides}%
-  \endgroup}
+\hhgym@newfilm{arith}{}{none}{\hhgym@sclock{arith}\arithValue{\arithTime}}{same size}{}
+\input{hhgym-base-steps.code.tex}
+\hhgym@newsteps{arith}{hhgym-arithmetic}{arithSteps}{\usetikzarithmeticlibrary}
 
 %--------------------------------------------------------------------------
 % Fertige Filme
 %--------------------------------------------------------------------------
-% \arith@deffilm{<Name>}{<Befehl ohne \>}{<Bibliothek>}{<Optionen>}{<Inhalt>}
-\def\arith@deffilm#1#2#3#4#5{%
-  \@namedef{arith@film@#1}{#5}\@namedef{arith@filmopt@#1}{#4}\@namedef{arith@filmlib@#1}{{#2}{#3}}}
-\def\arith@ffigure{}
-\pgfkeys{/hhgym/film/figure/.code={\def\arith@ffigure{#1}}}
-\arith@deffilm{refine}{arithFraction}{fractions}{from=1, to=6, frames=6, fps=1}%
-  {\arithFraction[shape=rectangle, parts=\arithFrame x4, statement, \arith@ffigure]%
+\hhgym@deffilm{arith}{refine}{arithFraction}{fractions}{4}{from=1, to=6, frames=6, fps=1}%
+  {\arithFraction[shape=rectangle, parts=\arithFrame x4, statement, \hhgym@ffigure]%
     {\the\numexpr3*\arithFrame\relax/\the\numexpr4*\arithFrame\relax}}
-\arith@deffilm{fractions}{arithFraction}{fractions}{from=0, to=12, frames=13, fps=2}%
-  {\arithFraction[statement, \arith@ffigure]{\arithTime/12}}
-\arith@deffilm{percent}{arithPercentBar}{proportion}{from=0, to=100, frames=21, fps=4}%
-  {\arithPercentBar[\arith@ffigure]{p=\arithTime, G=200}}
-\arith@deffilm{clock}{arithClock}{units}{from=0, to=60, frames=12, cyclic, fps=2}%
-  {\arithClock[\arith@ffigure]{9:\ifdim\arithTime pt<10pt 0\fi\arithTime}}
-\arith@deffilm{thermometer}{arithThermometer}{integers}{from=-10, to=10, frames=21, fps=3, back}%
-  {\arithThermometer[from=-12, to=12, statement, \arith@ffigure]{\arithTime}}
-\arith@deffilm{zoom}{arithNumberLine}{}{from=0, to=3, frames=4, fps=1}%
-  {\arithNumberLine[from=0, to=1, ticks=\ifcase\numexpr\arithFrame-1\relax 1\or 1/2\or 1/4\else 1/8\fi, format=fraction, width=9, \arith@ffigure]}
-\arith@deffilm{slide rule}{arithSlideRule}{historic}{from=0, to=1, frames=17, fps=6, columns=1}%
-  {\arithSlideRule[slide=\arithTime, \arith@ffigure]{2*3}}
-% Bilder der Fassung mit Stern, wenn es nicht 4 sind
-\@namedef{arith@filmstar@slide rule}{3}\@namedef{arith@filmstar@fractions}{5}\@namedef{arith@filmstar@percent}{5}\@namedef{arith@filmstar@thermometer}{5}
-\newcommand\arithFilm{\@ifstar{\arith@film\arithFrames{back=false, frames=\arith@fstar}}{\arith@film\arithAnimate{}}}
-\def\arith@film#1#2{\@ifnextchar[{\arith@film@{#1}{#2}}{\arith@film@{#1}{#2}[]}}
-\def\arith@film@#1#2[#3]#4{%
-  \@ifundefined{arith@film@#4}{%
-    \PackageError{hhgym-arithmetic}{Film #4 unbekannt}{Es gibt refine, fractions, percent, clock, thermometer, zoom, slide rule.}}{%
-    \expandafter\expandafter\expandafter\arith@filmneeds\csname arith@filmlib@#4\endcsname{#4}{%
-      \begingroup
-        \def\arith@ffigure{}%
-        \edef\arith@fstar{\ifcsname arith@filmstar@#4\endcsname\csname arith@filmstar@#4\endcsname\else4\fi}%
-        \edef\arith@tmp{\unexpanded{#1}[\unexpanded\expandafter\expandafter\expandafter{\csname arith@filmopt@#4\endcsname},
-          \unexpanded{#2,#3}]{\unexpanded\expandafter\expandafter\expandafter{\csname arith@film@#4\endcsname}}}%
-        \arith@tmp
-      \endgroup}}}
-\def\arith@filmneeds#1#2#3#4{\@ifundefined{#1}{%
-  \PackageError{hhgym-arithmetic}{Film #3 braucht die Bibliothek #2}{\string\usetikzarithmeticlibrary{#2} in der Praeambel}}{#4}}
+\hhgym@deffilm{arith}{fractions}{arithFraction}{fractions}{5}{from=0, to=12, frames=13, fps=2}%
+  {\arithFraction[statement, \hhgym@ffigure]{\arithTime/12}}
+\hhgym@deffilm{arith}{percent}{arithPercentBar}{proportion}{5}{from=0, to=100, frames=21, fps=4}%
+  {\arithPercentBar[\hhgym@ffigure]{p=\arithTime, G=200}}
+\hhgym@deffilm{arith}{clock}{arithClock}{units}{4}{from=0, to=60, frames=12, cyclic, fps=2}%
+  {\arithClock[\hhgym@ffigure]{9:\ifdim\arithTime pt<10pt 0\fi\arithTime}}
+\hhgym@deffilm{arith}{thermometer}{arithThermometer}{integers}{5}{from=-10, to=10, frames=21, fps=3, back}%
+  {\arithThermometer[from=-12, to=12, statement, \hhgym@ffigure]{\arithTime}}
+\hhgym@deffilm{arith}{zoom}{arithNumberLine}{}{4}{from=0, to=3, frames=4, fps=1}%
+  {\arithNumberLine[from=0, to=1, ticks=\ifcase\numexpr\arithFrame-1\relax 1\or 1/2\or 1/4\else 1/8\fi, format=fraction, width=9, \hhgym@ffigure]}
+\hhgym@deffilm{arith}{slide rule}{arithSlideRule}{historic}{3}{from=0, to=1, frames=17, fps=6, columns=1}%
+  {\arithSlideRule[slide=\arithTime, \hhgym@ffigure]{2*3}}
 \endinput

@@ -221,6 +221,7 @@ T.texts.numBanach = function(a, m, C)
   end
   local G = T.gapset(m, count)
   local at = m.step and T.int(m.step, 1, 0, 99)
+  T.count = #L
   local out = {}
   for i, l in ipairs(L) do
     local v = l[3][2]
@@ -538,6 +539,7 @@ T.texts.numSystemSteps = function(a, m, C)
   end
   local G = T.gapset(m, 2 * (#X - 1))
   local at = m.step and T.int(m.step, 1, 0, 99)
+  T.count = #X - 1
   local function gap(i, s) return G[i] and "\\numgap{$" .. s .. "$}" or s end
   for i = 1, #X - 1 do
     local e, z = X[i], X[i + 1]

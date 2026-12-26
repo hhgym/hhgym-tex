@@ -159,6 +159,7 @@ T.texts.numSteps = function(a, m, C)
   end
   G = K.bool(m.blank, false) and B.pick("all", 1, count) or m.gaps and B.gaps(m.gaps, R.num(m.seed, 1), count, warn) or {}
   local at = m.step and T.int(m.step, 1, 0, 99)
+  T.count = #lines
   local out = {}
   local general = K.bool(m["function"], false) and { P.tg and "g(x)" or "f(x)", "&=" .. M.tex(P.tg or P.t, { lang = C.lang }) }
   if general then
