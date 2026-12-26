@@ -112,10 +112,10 @@ local function val(x, d, C) if not finite(x) then return "\\text{--}", true end
   return s, exact
 end
 local function eq(x, d, C) local s, e = val(x, d, C) return sign(e) .. s end
-local function result(P, C, d)
+local function result(P, C, d, sep)
   local s = title(P, C) .. ": $" .. symbol(P) .. eq(P.r.sum, d, C) .. "$"
   local e = P.exact()
-  if e then s = s .. ", " .. T.say(C, "Integral: $", "integral: $") .. interval_tex(P, C) .. "f(x)" .. DX .. eq(e, d, C) .. "$" end
+  if e then s = s .. (sep or ", ") .. ((sep or C.lang == "de") and "Integral: $" or "integral: $") .. interval_tex(P, C) .. "f(x)" .. DX .. eq(e, d, C) .. "$" end
   return s
 end
 
@@ -162,7 +162,8 @@ local function area(C, V, p, a, b, k, style, minus)
         run, sgn = { { z, 0 } }, 0
       end
       run[#run + 1] = { x, y }
-      if y ~= 0 then sgn = y > 0 and 1 or -1 end
+      if y ~= 0 then sgn = y > 0 and 1 or -1
+      elseif sgn ~= 0 then flush() run, sgn = { { x, 0 } }, 0 end  -- Nullstelle genau getroffen
       px, py = x, y
     end
   end
@@ -334,8 +335,10 @@ T.cmd.numIntegral = function(_, m, C, a)
       local v, y = val(up, d, C)
       s = "$" .. u .. (x and "" or "\\ldots") .. "\\le " .. interval_tex(P, C) .. "f(x)" .. DX .. "\\le " .. v .. (y and "" or "\\ldots") .. "$"
       if not (x and y) then s = "$" .. interval_tex(P, C) .. "f(x)" .. DX .. T.say(C, "$ liegt zwischen $", "$ lies between $") .. u .. T.say(C, "$ und $", "$ and $") .. v .. "$" .. T.say(C, " (gerundet)", " (rounded)") end
-    else s = result(P, C, d) end
-    T.sentence(C, V.y1 >= 0 and -0.45 or 0, #P.r.strips + 3, s)
+    else s = result(P, C, d, V.w < 7 and "\\\\" or nil) end
+    local low = V.y1 >= 0 and -0.45 or 0
+    if V.w < 7 then s = "\\shortstack[l]{" .. s .. "}" o:track(0, low - 1.2) end   -- schmales Bild: zwei Zeilen
+    T.sentence(C, low, #P.r.strips + 3, s)
   end
 end
 
