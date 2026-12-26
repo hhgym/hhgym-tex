@@ -9,7 +9,7 @@
 -- Teile: -plot (Koordinatensysteme), -roots (Nullstellen), -polynomial (Horner-Schema, alle
 -- Nullstellen), -iteration (Fixpunkte, Konvergenz), -euclidean (euklidischer Algorithmus),
 -- -integration (Integrale), -interpolation (Kurven durch Punkte), -errors (Ableitungen, Rundungsfehler),
--- -ode (Differentialgleichungen). Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
+-- -ode (Differentialgleichungen), -linear (Gleichungssysteme, Eigenwerte), -determinants. Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>.
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
@@ -292,6 +292,8 @@ require("hhgym-numerics-integration")(T)
 require("hhgym-numerics-interpolation")(T)
 require("hhgym-numerics-errors")(T)
 require("hhgym-numerics-ode")(T)
+require("hhgym-numerics-linear")(T)
+require("hhgym-numerics-determinants")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

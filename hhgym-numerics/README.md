@@ -52,8 +52,8 @@ Bézierkurven sowie numerische Ableitungen und Rundungsfehler.
 
 ## Bibliotheken
 
-Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors,ode]{hhgym-numerics}` oder
-`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors,ode}`.
+Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants]{hhgym-numerics}` oder
+`\usetikznumericslibrary{iteration,euclidean,integration,interpolation,bezier,errors,ode,linear,determinants}`.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -64,6 +64,8 @@ Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,erro
 | `bezier` | `\bezierPolygon`, `\bezierConstruction`, `\bezierInterpolant`, `\bezierSplit`, `\bezierElevate`, `\bezierHodograph`, `\bezierBasis` | Bézier- und B-Spline-Kurven |
 | `errors` | `\numDerivative`, `\numDerivativeSteps`, `\numDerivativeTable`, `\numDerivativePlot`, `\numRichardson`, `\numDualTable`, `\numFloatLine`, `\numFloatBits`, `\numRoundingTable`, `\numCancellation`, `\numSumTable`, `\numPropagation`, `\numPropagationSteps`, `\numIntervalTable`, `\numIntervalPlot` | Numerische Ableitungen, Gleitkommazahlen, Rundungsfehler, Fehlerfortpflanzung, Intervallrechnung |
 | `ode` | `\numField`, `\numOde`, `\numOdeTable`, `\numOdeSteps`, `\numOdeFormula`, `\numOdeCompare`, `\numOdeComparePlot`, `\numPhase`, `\numPhaseTime`, `\numEnergy`, `\numOdeAdaptive`, `\numStability`, `\numShooting`, `\numShootingTable` | Differentialgleichungen, Systeme, Schrittweite, Stabilität, Randwertaufgaben |
+| `linear` | `\numGauss`, `\numLU`, `\numCholesky`, `\numQR`, `\numQRPlot`, `\numQRIteration`, `\numLinear`, `\numLinearTable`, `\numLinearSteps`, `\numLinearComparePlot`, `\numConditionPlot`, `\numPowerPlot`, `\numPowerTable` | Lineare Gleichungssysteme, Zerlegungen, Näherungsverfahren, Kondition, Eigenwerte |
+| `determinants` | `\numDeterminant`, `\numSarrus`, `\numMinor`, `\numLeibnizTable`, `\numDetArea`, `\numDetVolume`, `\numDetRule`, `\numCramer`, `\numInverse`, `\numDetCost`, `\numDetCostPlot` | Determinanten berechnen und veranschaulichen, Cramersche Regel, inverse Matrix |
 
 ## Benötigt
 

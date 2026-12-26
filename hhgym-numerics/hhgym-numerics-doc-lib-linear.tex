@@ -1,0 +1,315 @@
+% hhgym-numerics, Bibliothek / library linear
+\hhgymLibrarySection{linear}{\de{Gleichungssysteme und Eigenwerte}\en{Systems of equations and eigenvalues}}\label{sec:linear}
+\de{Die Bibliothek schreibt das Gauß-Verfahren und die Zerlegungen einer Matrix Schritt für Schritt auf, zeichnet Näherungsverfahren als Weg zum Schnittpunkt zweier Geraden und berechnet Eigenwerte. Gerechnet wird mit Brüchen, solange die Eingaben Brüche oder endliche Dezimalzahlen sind.}\en{The library writes out Gaussian elimination and the decompositions of a matrix step by step, draws iterative methods as a path to the intersection of two lines and computes eigenvalues. It calculates with fractions as long as the input consists of fractions or finite decimals.}
+\newcommand\numDocMatrix{\de{Matrix}\en{matrix}}
+\newcommand\numDocDecimals{\TOline{decimals}{false}{\de{Dezimalzahlen statt Brüche}\en{decimals instead of fractions}}}
+\newcommand\numDocVariables{\TOline{variables}{\numDocAuto}{\de{Namen der Unbekannten, zum Beispiel \texttt{\{a,b,c\}}}\en{names of the unknowns, e.\,g. \texttt{\{a,b,c\}}}}}
+
+\subsection{\de{Das Gauß-Verfahren}\en{Gaussian elimination}}
+\de{Eine Matrix steht zeilenweise da: Kommas trennen die Einträge, Semikolons die Zeilen. Ein senkrechter Strich setzt die rechte Seite ab: \texttt{2,1|8;1,3|9}.}\en{A matrix is given row by row: commas separate the entries, semicolons the rows. A vertical bar separates the right-hand side: \texttt{2,1|8;1,3|9}.}
+
+\hhgymMacroSection[subsubsection]{numGauss}
+\begin{NewMacroBox}{numGauss}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Bringt die Matrix auf Stufenform und schreibt die Umformungen daneben.}\en{Brings the matrix to echelon form and writes the row operations next to it.}
+\begin{hhgymTable}
+\OptHead
+\TOline{pivot}{first}{\de{\texttt{largest}: immer die Zeile mit dem betragsgrößten Eintrag nach oben tauschen}\en{\texttt{largest}: always swap up the row with the entry of largest absolute value}}
+\TOline{reduced}{false}{\de{weiter bis zur reduzierten Stufenform}\en{continue to the reduced echelon form}}
+\TOline{single}{false}{\de{jede Umformung in einem eigenen Schritt}\en{every operation in a step of its own}}
+\TOline{operations}{true}{\de{Umformungen daneben}\en{operations next to it}}
+\TOline{mark}{true}{\de{Pivotelemente hervorheben}\en{highlight the pivot elements}}
+\numDocDecimals
+\numDocDigits{4}
+\numDocVariables
+\TOline{statement}{false}{\de{Lösungsmenge darunter}\en{solution set below}}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numGauss[statement]{2,1,-1|8; -3,-1,2|-11; -2,1,2|-3}\par\medskip
+\numGauss[reduced, statement]{1,2,1|4; 2,4,1|7}\par\medskip
+\numGauss[pivot=largest, decimals, gaps=3]{1,2|5; 4,3|10}
+\end{tkzexample}
+
+\subsection{\de{Zerlegungen}\en{Decompositions}}
+
+\hhgymMacroSection[subsubsection]{numLU}
+\begin{NewMacroBox}{numLU}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{LR-Zerlegung $A=LR$ in eine untere und eine obere Dreiecksmatrix. Müssen Zeilen getauscht werden, kommt eine Permutationsmatrix $P$ dazu.}\en{LU decomposition $A=LU$ into a lower and an upper triangular matrix. If rows have to be swapped, a permutation matrix $P$ is added.}
+\begin{hhgymTable}
+\OptHead
+\TOline{pivot}{first}{\de{\texttt{largest}: Spaltenpivotsuche}\en{\texttt{largest}: partial pivoting}}
+\numDocDecimals
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numLU{2,1,1;4,3,3;8,7,9}\par\medskip
+\numLU[pivot=largest]{2,1,1;4,3,3;8,7,9}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numCholesky}
+\begin{NewMacroBox}{numCholesky}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Cholesky-Zerlegung $A=LL^{\mathsf T}$ einer symmetrischen, positiv definiten Matrix.}\en{Cholesky decomposition $A=LL^{\mathsf T}$ of a symmetric positive definite matrix.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{false}{\de{jeden Eintrag von $L$ ausrechnen}\en{calculate every entry of $L$}}
+\numDocDecimals
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numCholesky[steps]{4,2,-2;2,10,2;-2,2,6}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numQR}
+\begin{NewMacroBox}{numQR}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{QR-Zerlegung $A=QR$ mit orthogonaler Matrix $Q$.}\en{QR decomposition $A=QR$ with an orthogonal matrix $Q$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{rotations}{\de{\texttt{rotations} (Givens-Drehungen) oder \texttt{reflections} (Householder-Spiegelungen)}\en{\texttt{rotations} (Givens rotations) or \texttt{reflections} (Householder reflections)}}
+\TOline{steps}{false}{\de{jede Drehung oder Spiegelung zeigen}\en{show every rotation or reflection}}
+\numDocDecimals
+\numDocDigits{3}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numQR{3,1;4,2}\par\medskip
+\numQR[method=reflections, steps]{3,1;4,2}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numQRPlot}
+\begin{NewMacroBox}{numQRPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{2×2-Matrix}\en{2×2 matrix}}}
+\de{Zeichnet, wie die Spalten der Matrix gedreht oder gespiegelt werden, bis die erste auf der $x$-Achse liegt.}\en{Draws how the columns of the matrix are rotated or reflected until the first one lies on the $x$-axis.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{\numDocAuto}
+\TOline{method}{rotations}{\de{wie bei \cs{numQR}}\en{as for \cs{numQR}}}
+\TOline{labels}{true}{\de{Vektoren beschriften}\en{label the vectors}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{a1}, \texttt{a2}, \texttt{r1}, \texttt{r2}, \texttt{angle}}\en{position and distance of the labels \texttt{a1}, \texttt{a2}, \texttt{r1}, \texttt{r2}, \texttt{angle}}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numQRPlot[width=5]{3,1;4,2}\\\numQRPlot[width=5, method=reflections]{3,1;4,2}
+\end{tkzexample}
+
+\subsection{\de{Näherungsverfahren}\en{Iterative methods}}
+\de{Große Systeme löst man schrittweise. Zuerst steht das Verfahren, dann folgt das System; \cs{numMethod} speichert auch diese Angaben.}\en{Large systems are solved step by step. The method comes first, then the system; \cs{numMethod} stores these specifications, too.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{jacobi}{}{\de{Jacobi-Verfahren: jede Gleichung nach einer Unbekannten auflösen, die alten Werte einsetzen}\en{Jacobi method: solve every equation for one unknown, insert the old values}}
+\TAline{gauss seidel}{}{\de{ebenso, aber neue Werte sofort benutzen}\en{likewise, but use new values at once}}
+\TAline{sor}{}{\de{ebenso, mit einem um den Faktor \texttt{omega} vergrößerten Schritt}\en{likewise, with a step enlarged by the factor \texttt{omega}}}
+\TAline{gradient}{}{\de{Gradientenverfahren mit bester Schrittweite, $A$ symmetrisch und positiv definit}\en{gradient descent with the best step size, $A$ symmetric positive definite}}
+\TAline{cg}{}{\de{Verfahren der konjugierten Gradienten, unter derselben Bedingung}\en{method of conjugate gradients, under the same condition}}
+\TAline{A}{\{4,1|6; 1,3|7\}}{\de{Matrix mit rechter Seite}\en{matrix with right-hand side}}
+\TAline{start}{\{0,0\}}{\de{Startwerte, sonst lauter Nullen}\en{starting values, otherwise all zero}}
+\TAline{steps}{5}{\de{Zahl der Schritte}\en{number of steps}}
+\TAline{omega}{1.2}{\de{Faktor für \texttt{sor}}\en{factor for \texttt{sor}}}
+\end{hhgymTable}
+
+\hhgymMacroSection[subsubsection]{numLinear}
+\begin{NewMacroBox}{numLinear}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren mit System}\en{method with system}}}
+\de{Zeichnet den Weg zur Lösung bei zwei Gleichungen: bei Jacobi, Gauß-Seidel und SOR zwischen den beiden Geraden, bei den Gradientenverfahren auf Höhenlinien.}\en{Draws the path to the solution for two equations: for Jacobi, Gauss-Seidel and SOR between the two lines, for the gradient methods on level curves.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{\numDocAuto}
+\TOline{lines}{\numDocAuto}{\de{die beiden Geraden}\en{the two lines}}
+\TOline{levels}{\numDocAuto}{\de{Höhenlinien der Funktion, deren tiefster Punkt die Lösung ist}\en{level curves of the function whose lowest point is the solution}}
+\TOline{detail}{\numDocAuto}{\de{Zwischenschritte in Achsenrichtung}\en{intermediate steps parallel to the axes}}
+\TOline{points}{true}{\de{Punkte an den Schritten}\en{points at the steps}}
+\TOline{labels}{true}{\de{Punkte und Geraden beschriften}\en{label points and lines}}
+\TOline{with}{---}{\de{weitere Verfahren zum Vergleich}\en{further methods for comparison}}
+\numDocLegend
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{P0}, \texttt{P1}, \dots, \texttt{I}, \texttt{II}}\en{position and distance of the labels \texttt{P0}, \texttt{P1}, \dots, \texttt{I}, \texttt{II}}}
+\numDocDigits{4}
+\numDocStatement
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-0}, \texttt{num-1}, \dots\ sind die Schritte, \texttt{num-solution} ist die Lösung.}\en{Coordinates: \texttt{num-0}, \texttt{num-1}, \dots\ are the steps, \texttt{num-solution} is the solution.}
+\begin{tkzexample}[wide]
+\numMethod{S}{gauss seidel, A={2,1|6; 1,2|6}, start={0,0}, steps=4}
+\numLinear[width=5.7, statement]{S}\quad
+\numLinear[width=5.7]{jacobi, A={2,1|6; 1,2|6}, steps=4}\par
+\numLinear[with=cg, width=7]{gradient, A={2,1|6; 1,5|12}, start={-1,4}, steps=6}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numLinearTable}
+\begin{NewMacroBox}{numLinearTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren mit System}\en{method with system}}}
+\de{Schreibt die Schritte als Tabelle, für beliebig viele Unbekannte.}\en{Writes the steps as a table, for any number of unknowns.}
+\begin{hhgymTable}
+\OptHead
+\TOline{residual}{true}{\de{Spalte mit der Länge des Restes $b-Ax$}\en{column with the length of the residual $b-Ax$}}
+\numDocDigits{5}
+\numDocVariables
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numLinearTable{gauss seidel, A={4,1,1|6; 1,5,2|8; 1,2,4|7}, steps=4}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numLinearSteps}
+\begin{NewMacroBox}{numLinearSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren mit System}\en{method with system}}}
+\de{Schreibt die Rechnung aus, für \texttt{jacobi}, \texttt{gauss seidel} und \texttt{sor}.}\en{Writes out the calculation, for \texttt{jacobi}, \texttt{gauss seidel} and \texttt{sor}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{formula}{true}{\de{zuerst die aufgelösten Gleichungen}\en{first the equations solved for the unknowns}}
+\numDocDigits{4}
+\numDocVariables
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numLinearSteps{jacobi, A={4,1|6; 1,3|7}, steps=2}\par\medskip
+\numLinearSteps[gaps=2]{sor, omega=1.1, A={4,1|6; 1,3|7}, steps=1}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numLinearComparePlot}
+\begin{NewMacroBox}{numLinearComparePlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Verfahren}\en{methods}}\marg{\de{System}\en{system}}}
+\de{Zeichnet den Fehler über der Zahl der Schritte, die senkrechte Achse logarithmisch.}\en{Draws the error against the number of steps, the vertical axis logarithmic.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width, height}{7, 5}{\de{Breite und Höhe in cm}\en{width and height in cm}}
+\TOline{smallest}{12}{\de{Fehler unter $10^{-12}$ nicht zeichnen}\en{do not draw errors below $10^{-12}$}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen}\en{your own names}}
+\TOline{labels}{true}{\de{Namen neben dem Diagramm}\en{names next to the diagram}}
+\TOline{grid}{true}{\de{Gitternetz}\en{grid}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numLinearComparePlot{jacobi,gauss seidel,sor,gradient,cg}
+  {A={4,1,1|6; 1,5,2|8; 1,2,4|7}, steps=12, omega=1.1}
+\end{tkzexample}
+
+\subsection{\de{Schlecht konditionierte Systeme}\en{Ill-conditioned systems}}
+
+\hhgymMacroSection[subsubsection]{numConditionPlot}
+\begin{NewMacroBox}{numConditionPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{zwei Gleichungen}\en{two equations}}}
+\de{Zeichnet beide Geraden, dazu gestrichelt das System mit leicht veränderter rechter Seite. Sind die Geraden fast parallel, wandert der Schnittpunkt weit.}\en{Draws both lines and, dashed, the system with a slightly changed right-hand side. If the lines are almost parallel, the intersection moves far.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{7}{\numDocAuto}
+\TOline{change}{\{0,0.1\}}{\de{Änderung der rechten Seite}\en{change of the right-hand side}}
+\TOline{labels}{true}{\de{Geraden und Schnittpunkte beschriften}\en{label lines and intersections}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{S} und \texttt{S'}}\en{position and distance of the labels \texttt{S} and \texttt{S'}}}
+\numDocDigits{3}
+\TOline{statement}{false}{\de{beide Lösungen und die Konditionszahl darunter}\en{both solutions and the condition number below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-solution} und \texttt{num-changed} sind die beiden Schnittpunkte.}\en{Coordinates: \texttt{num-solution} and \texttt{num-changed} are the two intersections.}
+\begin{tkzexample}[wide]
+\numConditionPlot[width=5, statement]{1,1|3; 1,1.2|3.4}\par
+\numConditionPlot[width=5, statement]{1,1|3; 1,-1|1}
+\end{tkzexample}
+
+\subsection{\de{Eigenwerte}\en{Eigenvalues}}
+
+\hhgymMacroSection[subsubsection]{numPowerPlot}
+\begin{NewMacroBox}{numPowerPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Vektoriteration: Die Matrix wird immer wieder angewendet und das Ergebnis auf Länge eins gebracht. Der Vektor dreht sich in die Richtung des Eigenvektors zum betragsgrößten Eigenwert. Die Angabe enthält \texttt{A}, \texttt{start} und \texttt{steps}.}\en{Power iteration: the matrix is applied again and again and the result scaled to length one. The vector turns into the direction of the eigenvector belonging to the eigenvalue of largest absolute value. The specification contains \texttt{A}, \texttt{start} and \texttt{steps}.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{\numDocAuto}
+\TOline{images}{false}{\de{auch die Bilder $Ax_k$ vor dem Kürzen zeigen}\en{also show the images $Ax_k$ before scaling}}
+\TOline{circle}{true}{\de{Einheitskreis}\en{unit circle}}
+\TOline{labels}{true}{\de{Vektoren beschriften}\en{label the vectors}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{x0}, \texttt{x1}, \dots}\en{position and distance of the labels \texttt{x0}, \texttt{x1}, \dots}}
+\numDocDigits{4}
+\TOline{statement}{false}{\de{Näherung für den Eigenwert darunter}\en{approximation of the eigenvalue below}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numPowerPlot[statement, width=5]{A={2,1;1,3}, start={1,-0.4}, steps=5}\quad
+\numPowerPlot[images, width=5.5]{A={2,1;1,3}, start={1,0}, steps=2}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numPowerTable}
+\begin{NewMacroBox}{numPowerTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{specification}}}
+\de{Dieselbe Rechnung als Tabelle, für beliebig große Matrizen.}\en{The same calculation as a table, for matrices of any size.}
+\begin{hhgymTable}
+\OptHead
+\numDocDigits{4}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numPowerTable{A={2,1;1,3}, start={1,0}, steps=5}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numQRIteration}
+\begin{NewMacroBox}{numQRIteration}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{QR-Verfahren für alle Eigenwerte: Aus $A_k=Q_kR_k$ wird $A_{k+1}=R_kQ_k$. Auf der Diagonale entstehen die Eigenwerte.}\en{QR algorithm for all eigenvalues: $A_k=Q_kR_k$ becomes $A_{k+1}=R_kQ_k$. The eigenvalues appear on the diagonal.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{4}{\de{Zahl der Schritte}\en{number of steps}}
+\TOline{show}{\numDocAuto}{\de{nur diese Schritte zeigen, zum Beispiel \texttt{\{0,1,8\}}}\en{show only these steps, e.\,g. \texttt{\{0,1,8\}}}}
+\numDocDecimals
+\numDocDigits{3}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numQRIteration[steps=8, show={0,1,2,8}]{2,1,0;1,3,1;0,1,4}
+\end{tkzexample}
+
+\subsection{\de{Einzelne Werte}\en{Single values}}
+\de{\cs{numValue}, \cs{numRawValue} und \cs{numStore} aus dem Kern kennen diese Größen, wenn die Angabe \texttt{A} enthält:}\en{\cs{numValue}, \cs{numRawValue} and \cs{numStore} from the core know these quantities if the specification contains \texttt{A}:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{determinant}{determinant}{\de{Determinante}\en{determinant}}
+\TAline{condition}{condition}{\de{Konditionszahl}\en{condition number}}
+\TAline{eigenvalue}{eigenvalue}{\de{betragsgrößter Eigenwert}\en{eigenvalue of largest absolute value}}
+\TAline{solution 1}{solution 2}{\de{erste, zweite, \dots\ Unbekannte der genauen Lösung}\en{first, second, \dots\ unknown of the exact solution}}
+\TAline{residual 3}{residual}{\de{Länge des Restes nach drei Schritten, ohne Nummer nach dem letzten}\en{length of the residual after three steps, without a number after the last one}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\numValue{A={4,1|6;1,3|7}}{determinant}, \quad
+\numValue{A={4,1|6;1,3|7}}{condition}, \quad
+\numValue{A={4,1|6;1,3|7}}{solution 1}, \quad
+\numValue{jacobi, A={4,1|6;1,3|7}, steps=5}{residual}
+\end{tkzexample}
+
+\subsection{\de{Stile dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{num pivot}{fill=orange!30, inner sep=1.5pt}{\de{Pivotelement}\en{pivot element}}
+\hhgymStyle{line}{num vector}{line width=1pt, -\{Stealth[length=5pt]\}}{\de{Vektoren}\en{vectors}}
+\hhgymStyle{line}{num vector image}{densely dashed}{\de{Bildvektoren}\en{image vectors}}
+\hhgymStyle{text}{num vector label}{inner sep=1pt, font=\small}{\de{ihre Namen}\en{their names}}
+\hhgymStyle{line}{num rotation}{draw=black!70, line width=0.6pt, -\{Stealth[length=4pt]\}}{\de{Drehung}\en{rotation}}
+\hhgymStyle{line}{num mirror}{draw=black!60, line width=0.8pt, dash dot}{\de{Spiegelachse}\en{mirror axis}}
+\hhgymStyle{line}{num equation}{line width=1pt}{\de{beide Geraden}\en{both lines}}
+\hhgymStyle{line}{num equation 1}{draw=numcolor}{\de{erste Gerade}\en{first line}}
+\hhgymStyle{line}{num equation 2}{draw=green!50!black}{\de{zweite Gerade}\en{second line}}
+\hhgymStyle{text}{num equation label 1}{text=numcolor}{\de{ihr Name}\en{its name}}
+\hhgymStyle{text}{num equation label 2}{text=green!50!black}{\de{ihr Name}\en{its name}}
+\hhgymStyle{line}{num changed}{densely dashed}{\de{verändertes System}\en{changed system}}
+\hhgymStyle{line}{num component}{draw=numline, line width=0.7pt}{\de{Zwischenschritte in Achsenrichtung}\en{intermediate steps parallel to the axes}}
+\hhgymStyle{line}{num level}{draw=black!35, line width=0.5pt}{\de{Höhenlinien}\en{level curves}}
+\hhgymStyle{line}{num unit circle}{draw=black!45, line width=0.5pt}{\de{Einheitskreis}\en{unit circle}}
+\hhgymStyle{line}{num eigenline}{draw=green!50!black, line width=0.7pt, densely dashed}{\de{Richtung des Eigenvektors}\en{direction of the eigenvector}}
+\hhgymStyle{line}{num earlier}{draw=black!50, line width=0.8pt}{\de{frühere Vektoren}\en{earlier vectors}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num equation 1/.append style={draw=red}, num equation label 1/.append style={text=red},
+  num component/.append style={draw=blue}, num pivot/.append style={fill=green!25}}
+\numLinear[width=5]{gauss seidel, A={2,1|6; 1,2|6}, steps=3}\qquad\numGauss{1,2|5; 4,3|10}
+\end{tkzexample}

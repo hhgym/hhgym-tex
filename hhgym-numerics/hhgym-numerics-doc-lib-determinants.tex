@@ -1,0 +1,245 @@
+% hhgym-numerics, Bibliothek / library determinants
+\hhgymLibrarySection{determinants}{\de{Determinanten}\en{Determinants}}\label{sec:determinants}
+\de{Die Bibliothek berechnet Determinanten auf vier Arten, zeichnet die zugehörigen Schemata und zeigt, was eine Determinante bedeutet: eine Fläche oder ein Volumen mit Vorzeichen. Sie lädt die Bibliothek \texttt{linear} mit.}\en{The library computes determinants in four ways, draws the corresponding schemes and shows what a determinant means: a signed area or volume. It also loads the library \texttt{linear}.}
+
+\subsection{\de{Berechnen}\en{Computing}}
+\de{Matrizen stehen wie in Abschnitt~\ref{sec:linear} zeilenweise da. Außer beim Gauß-Verfahren dürfen die Einträge auch Buchstaben sein.}\en{Matrices are given row by row as in section~\ref{sec:linear}. Except for Gaussian elimination the entries may also be letters.}
+
+\hhgymMacroSection[subsubsection]{numDeterminant}
+\begin{NewMacroBox}{numDeterminant}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Schreibt die Rechnung aus.}\en{Writes out the calculation.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{\numDocAuto}{\de{\texttt{sarrus} für zwei oder drei Zeilen, \texttt{laplace} (Entwicklung), \texttt{gauss} (Dreiecksform), \texttt{leibniz} (alle Permutationen, höchstens vier Zeilen)}\en{\texttt{sarrus} for two or three rows, \texttt{laplace} (expansion), \texttt{gauss} (triangular form), \texttt{leibniz} (all permutations, at most four rows)}}
+\TOline{row, column}{\numDocAuto}{\de{bei \texttt{laplace}: nach dieser Zeile oder Spalte entwickeln, sonst nach der mit den meisten Nullen}\en{for \texttt{laplace}: expand along this row or column, otherwise along the one with most zeros}}
+\TOline{pivot}{first}{\de{bei \texttt{gauss}: \texttt{largest} tauscht den betragsgrößten Eintrag nach oben}\en{for \texttt{gauss}: \texttt{largest} swaps up the entry of largest absolute value}}
+\numDocDecimals
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numDeterminant{a,b;c,d}\par\medskip
+\numDeterminant{2,1,-1; 1,3,2; 4,0,5}\par\medskip
+\numDeterminant[method=laplace, column=2]{2,1,-1; 1,3,2; 4,0,5}\par\medskip
+\numDeterminant[method=gauss]{0,2,1; 1,3,2; 2,4,7}\par\medskip
+\numDeterminant[method=laplace, gaps=2]{2,0,1,3; 0,1,0,2; 1,4,0,1; 3,0,0,5}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numSarrus}
+\begin{NewMacroBox}{numSarrus}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Zeichnet die Regel von Sarrus: Die ersten beiden Spalten werden rechts wiederholt. Produkte längs der durchgezogenen Linien zählen positiv, längs der gestrichelten negativ.}\en{Draws the rule of Sarrus: the first two columns are repeated on the right. Products along the solid lines count as positive, along the dashed lines as negative.}
+\begin{hhgymTable}
+\OptHead
+\TOline{diagonals}{true}{\de{Linien zeichnen}\en{draw the lines}}
+\TOline{products}{true}{\de{Produkte an den Enden}\en{products at the ends}}
+\TOline{cell width, cell height}{auto, 0.8}{\de{Größe eines Feldes in cm}\en{size of a cell in cm}}
+\numDocDecimals
+\numDocDigits{4}
+\numDocGaps
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numSarrus{2,1,-1; 1,3,2; 4,0,5}\qquad
+\numSarrus[blank]{2,1,-1; 1,3,2; 4,0,5}\par
+\numSarrus{a,b;c,d}\qquad\numSarrus[cell width=1.2, step=3, highlight]{a,b,c;d,e,f;g,h,i}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numMinor}
+\begin{NewMacroBox}{numMinor}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Streicht eine Zeile und eine Spalte, wie bei der Entwicklung nach Laplace. Die Farben zeigen das Schachbrett der Vorzeichen.}\en{Strikes out a row and a column as in Laplace expansion. The colours show the chessboard of signs.}
+\begin{hhgymTable}
+\OptHead
+\TOline{row, column}{1, 1}{\de{gestrichene Zeile und Spalte}\en{row and column struck out}}
+\TOline{signs}{true}{\de{Schachbrett der Vorzeichen}\en{chessboard of signs}}
+\TOline{result}{true}{\de{daneben Vorzeichen, Eintrag und Unterdeterminante}\en{sign, entry and minor next to it}}
+\TOline{cell width, cell height}{auto, 0.8}{\de{Größe eines Feldes in cm}\en{size of a cell in cm}}
+\numDocDecimals
+\numDocDigits{4}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numMinor[row=1, column=2]{2,1,-1; 1,3,2; 4,0,5}\par
+\numMinor[row=2, column=3, signs=false]{a,b,c;d,e,f;g,h,i}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numLeibnizTable}
+\begin{NewMacroBox}{numLeibnizTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Listet alle Permutationen mit Fehlständen, Vorzeichen und Produkt auf. Die Summe der letzten Spalte ist die Determinante.}\en{Lists all permutations with inversions, sign and product. The sum of the last column is the determinant.}
+\begin{hhgymTable}
+\OptHead
+\numDocDecimals
+\numDocDigits{4}
+\numDocStatement
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numLeibnizTable[statement]{2,1,-1; 1,3,2; 4,0,5}
+\end{tkzexample}
+
+\subsection{\de{Bedeutung}\en{Meaning}}
+
+\hhgymMacroSection[subsubsection]{numDetArea}
+\begin{NewMacroBox}{numDetArea}{\oarg{\de{Optionen}\en{options}}\marg{\de{2×2-Matrix}\en{2×2 matrix}}}
+\de{Zeichnet das Parallelogramm, das die Spalten der Matrix aufspannen. Seine Fläche ist der Betrag der Determinante. Das Vorzeichen gibt den Drehsinn an: Es ist positiv, wenn man von $\vec a$ nach $\vec b$ gegen den Uhrzeigersinn dreht.}\en{Draws the parallelogram spanned by the columns of the matrix. Its area is the absolute value of the determinant. The sign gives the orientation: it is positive if one turns counterclockwise from $\vec a$ to $\vec b$.}
+\begin{hhgymTable}
+\OptHead
+\numDocFrame{6}{\numDocAuto}
+\TOline{labels}{true}{\de{Vektoren beschriften}\en{label the vectors}}
+\TOline{area label}{true}{\de{Flächeninhalt eintragen}\en{write the area}}
+\TOline{orientation}{false}{\de{Drehsinn zeigen}\en{show the orientation}}
+\TOline{box}{false}{\de{umschriebenes Rechteck}\en{enclosing rectangle}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{a} und \texttt{b}}\en{position and distance of the labels \texttt{a} and \texttt{b}}}
+\numDocDigits{3}
+\numDocStatement
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Koordinaten: \texttt{num-a} und \texttt{num-b} sind die Spitzen der Vektoren.}\en{Coordinates: \texttt{num-a} and \texttt{num-b} are the tips of the vectors.}
+\begin{tkzexample}[wide]
+\numDetArea[orientation, statement, width=5.5]{3,1;1,2}\quad
+\numDetArea[orientation, statement, width=5.5]{1,3;2,1}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numDetVolume}
+\begin{NewMacroBox}{numDetVolume}{\oarg{\de{Optionen}\en{options}}\marg{\de{3×3-Matrix}\en{3×3 matrix}}}
+\de{Zeichnet den Spat, den die drei Spalten aufspannen. Sein Volumen ist der Betrag der Determinante.}\en{Draws the parallelepiped spanned by the three columns. Its volume is the absolute value of the determinant.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width}{6}{\de{größere der beiden Abmessungen in cm}\en{larger of the two dimensions in cm}}
+\TOline{view}{\{30\}\{20\}}{\de{Blickrichtung: Drehung um die $z$-Achse und Höhe in Grad}\en{view direction: rotation about the $z$-axis and elevation in degrees}}
+\TOline{axes}{true}{\de{Koordinatenachsen}\en{coordinate axes}}
+\TOline{labels}{true}{\de{Vektoren beschriften}\en{label the vectors}}
+\TOline{pos, dist}{\numDocAuto}{\de{Lage und Abstand der Beschriftungen \texttt{a}, \texttt{b}, \texttt{c}}\en{position and distance of the labels \texttt{a}, \texttt{b}, \texttt{c}}}
+\numDocDigits{3}
+\numDocStatement
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numDetVolume[statement, width=5]{3,0,1; 0,3,1; 0,1,2}\qquad
+\numDetVolume[width=5, axes=false, view={60}{25}]{3,0,1; 0,3,1; 0,1,2}
+\end{tkzexample}
+
+\subsection{\de{Rechenregeln und Anwendungen}\en{Rules and applications}}
+
+\hhgymMacroSection[subsubsection]{numDetRule}
+\begin{NewMacroBox}{numDetRule}{\oarg{\de{Optionen}\en{options}}\marg{\de{2×2-Matrix}\en{2×2 matrix}}}
+\de{Zeigt eine Rechenregel als Bild vorher und nachher.}\en{Shows a rule as a picture before and after.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rule}{swap}{\de{\texttt{swap}: Spalten tauschen, das Vorzeichen wechselt; \texttt{scale}: eine Spalte mal \texttt{factor}, ebenso die Determinante; \texttt{add}: ein Vielfaches der ersten Spalte zur zweiten, die Determinante bleibt; \texttt{product}: $\det(BA)=\det B\cdot\det A$}\en{\texttt{swap}: swap the columns, the sign changes; \texttt{scale}: a column times \texttt{factor}, so is the determinant; \texttt{add}: a multiple of the first column to the second, the determinant stays; \texttt{product}: $\det(BA)=\det B\cdot\det A$}}
+\TOline{factor}{2}{\de{Faktor für \texttt{scale} und \texttt{add}}\en{factor for \texttt{scale} and \texttt{add}}}
+\TOline{with}{\{0,-1;1,1\}}{\de{Matrix $B$ für \texttt{product}}\en{matrix $B$ for \texttt{product}}}
+\TOline{width}{5}{\de{Breite jedes Bildes in cm}\en{width of each picture in cm}}
+\TOline{labels}{true}{\de{Vektoren beschriften}\en{label the vectors}}
+\TOline{orientation}{true}{\de{Drehsinn zeigen}\en{show the orientation}}
+\TOline{ticks, y ticks}{\numDocAuto}{\de{Abstand der Striche auf den Achsen oder \texttt{none}}\en{distance of the ticks on the axes, or \texttt{none}}}
+\TOline{grid}{false}{\de{Gitternetz}\en{grid}}
+\numDocDigits{3}
+\TOline{statement}{true}{\de{Sätze unter den Bildern}\en{sentences below the pictures}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numDetRule{3,1;1,2}\par
+\numDetRule[rule=add, factor=1, width=4.5, grid]{3,1;1,2}\par
+\numDetRule[rule=product, with={2,0;0,1}, width=4.5]{2,1;0,1}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numCramer}
+\begin{NewMacroBox}{numCramer}{\oarg{\de{Optionen}\en{options}}\marg{\de{System}\en{system}}}
+\de{Löst ein eindeutig lösbares System mit der Cramerschen Regel. Die eingesetzte rechte Seite ist farbig.}\en{Solves a uniquely solvable system with Cramer's rule. The inserted right-hand side is coloured.}
+\begin{hhgymTable}
+\OptHead
+\numDocVariables
+\numDocDecimals
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numCramer{2,1|5; 1,3|10}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{numInverse}
+\begin{NewMacroBox}{numInverse}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Berechnet die inverse Matrix aus der Adjunkten. Mit \cs{numGauss}\texttt{[reduced]} geht es auch: \texttt{2,1|1,0;1,3|0,1}.}\en{Computes the inverse matrix from the adjugate. \cs{numGauss}\texttt{[reduced]} can do it, too: \texttt{2,1|1,0;1,3|0,1}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{check}{false}{\de{Probe $A\cdot A^{-1}$}\en{check $A\cdot A^{-1}$}}
+\numDocDecimals
+\numDocDigits{4}
+\numDocGaps
+\numDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numInverse[check]{2,1,1; 1,3,2; 1,0,0}\par\medskip
+\numGauss[reduced]{2,1|1,0; 1,3|0,1}
+\end{tkzexample}
+
+\subsection{\de{Rechenaufwand}\en{Cost of the calculation}}
+
+\hhgymMacroSection[subsubsection]{numDetCost}
+\begin{NewMacroBox}{numDetCost}{\oarg{\de{Optionen}\en{options}}\marg{\de{Größen}\en{sizes}}}
+\de{Zählt die Multiplikationen und Divisionen bei der Entwicklung nach Laplace und beim Gauß-Verfahren.}\en{Counts the multiplications and divisions of Laplace expansion and of Gaussian elimination.}
+\begin{hhgymTable}
+\OptHead
+\TOline{speed}{---}{\de{Rechnungen je Sekunde; dann kommen Spalten mit der Rechenzeit dazu}\en{operations per second; then columns with the computing time are added}}
+\numDocGaps
+\numDocRow
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+
+\hhgymMacroSection[subsubsection]{numDetCostPlot}
+\begin{NewMacroBox}{numDetCostPlot}{\oarg{\de{Optionen}\en{options}}\marg{\de{größte Zeilenzahl}\en{largest number of rows}}}
+\de{Zeichnet dieselben Zahlen, die senkrechte Achse logarithmisch.}\en{Draws the same numbers, the vertical axis logarithmic.}
+\begin{hhgymTable}
+\OptHead
+\TOline{width, height}{7, 5}{\de{Breite und Höhe in cm}\en{width and height in cm}}
+\TOline{names}{\numDocAuto}{\de{eigene Namen}\en{your own names}}
+\TOline{labels}{true}{\de{Namen neben dem Diagramm}\en{names next to the diagram}}
+\TOline{grid}{true}{\de{Gitternetz}\en{grid}}
+\numDocPicture
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\numDetCost[speed=1e9]{3,5,10,20,25}\par
+\numDetCostPlot[height=4]{20}
+\end{tkzexample}
+
+\subsection{\de{Stile dieser Bibliothek}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{num bar}{draw=black, line width=0.7pt}{\de{Striche der Determinante}\en{bars of the determinant}}
+\hhgymStyle{area}{num repeated}{fill=black!7}{\de{wiederholte Spalten}\en{repeated columns}}
+\hhgymStyle{text}{num repeated number}{text=black!60}{\de{ihre Einträge}\en{their entries}}
+\hhgymStyle{line}{num diagonal plus}{draw=numcolor!50, line width=1.2pt}{\de{positive Diagonalen}\en{positive diagonals}}
+\hhgymStyle{line}{num diagonal minus}{draw=red!50, line width=1.2pt, densely dashed}{\de{negative Diagonalen}\en{negative diagonals}}
+\hhgymStyle{text}{num product label}{inner sep=1pt, font=\textbackslash textbackslash footnotesize}{\de{Produkte}\en{products}}
+\hhgymStyle{line}{num strike}{draw=red!60, line width=1pt}{\de{gestrichene Zeile und Spalte}\en{struck row and column}}
+\hhgymStyle{area}{num minor entry}{fill=orange!30, inner sep=3pt}{\de{Eintrag am Kreuzungspunkt}\en{entry at the crossing}}
+\hhgymStyle{area}{num sign plus}{fill=numcolor!12, draw=none}{\de{Felder mit Plus}\en{cells with plus}}
+\hhgymStyle{area}{num sign minus}{fill=none, draw=none}{\de{Felder mit Minus}\en{cells with minus}}
+\hhgymStyle{text}{num sign label}{inner sep=0pt, font=\textbackslash tiny, text=black!60}{\de{Vorzeichen}\en{signs}}
+\hhgymStyle{area}{num area positive}{fill=numcolor!20, draw=numcolor!60, line width=0.5pt}{\de{positive Fläche}\en{positive area}}
+\hhgymStyle{area}{num area negative}{fill=red!15, draw=red!60!black, line width=0.5pt}{\de{negative Fläche}\en{negative area}}
+\hhgymStyle{text}{num area label}{inner sep=1pt, font=\small}{\de{Flächeninhalt}\en{area}}
+\hhgymStyle{line}{num enclosing box}{draw=black!50, line width=0.5pt, densely dashed}{\de{umschriebenes Rechteck}\en{enclosing rectangle}}
+\hhgymStyle{area}{num volume positive}{fill=numcolor, fill opacity=0.18, draw=numcolor, line width=0.7pt}{\de{Spat, Determinante positiv}\en{parallelepiped, positive determinant}}
+\hhgymStyle{area}{num volume negative}{fill=red!70!black, fill opacity=0.15, draw=red!70!black, line width=0.7pt}{\de{Spat, Determinante negativ}\en{parallelepiped, negative determinant}}
+\hhgymStyle{line}{num hidden edge}{draw=black!50, line width=0.5pt, densely dashed}{\de{verdeckte Kanten}\en{hidden edges}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{num area positive/.append style={fill=green!20, draw=green!50!black},
+  num diagonal plus/.append style={draw=green!50!black}, num strike/.append style={draw=blue}}
+\numDetArea[width=4, box]{3,1;1,2}\qquad\numSarrus{3,1;1,2}\qquad\numMinor[result=false]{3,1;1,2}
+\end{tkzexample}
