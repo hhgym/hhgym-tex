@@ -17,6 +17,7 @@
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
+local Pl = require("hhgym-base-place")
 local LR = require("hhgym-base-relativity")
 local R = LR                                 -- newscene waehlt LR oder LR.galilei
 local I = D.reader("hhgym-relativity")
@@ -31,7 +32,7 @@ local function str(v, default)
   if v == nil or v == true then return default end
   return trim(K.stripbraces(tostring(v)))
 end
-local common = D.set("frame;label;label position;solution")
+local common = D.set("frame;label;pos;dist;prefer;solution")
 local function split(s, known)
   local all = setmetatable({}, { __index = function(_, k) return known[k] or common[k] end })
   return D.split(s, all)
@@ -326,20 +327,33 @@ end
 local function textat(o, style, p, angle, text)
   o:node(join(style, "anchor=" .. K.fmt((tonumber(angle) + 180) % 360, 2)), p, text)
 end
--- label position: Seite, steht sie fest? auto:<Seite> ist nur ein Vorschlag
-local function position(m, default)
-  local s = str(m["label position"])
-  if not s then return default, false end
-  local a = s:match("^auto:?(.*)$")
-  if a then return a ~= "" and trim(a) or default, false end
-  return s, true
+-- pos und dist: o:node setzt Texte, die der Befehl (m) oder die Szene nennt, an die verlangte Stelle; sie
+-- weichen dann nicht mehr aus. Sie heissen wie ihr Text oder wie key. Eine Zahl ist die Stelle auf curve,
+-- ohne curve ein Winkel
+local function movable(o, W, m)
+  if W.places == nil then W.places = Pl.read(W.m.pos, W.m.dist, warn) or false end
+  local scene, own, node = W.places, Pl.read(m.pos, m.dist, warn), o.node
+  if not (scene or own) then return end
+  function o:node(style, p, text, fixed, key, curve)
+    local a = text and text ~= "" and Pl.pick(scene, own, key, Pl.visible(text))
+    if a then
+      fixed = true
+      if curve and a.at then
+        p = Pl.along(curve, a.at)
+        a = setmetatable({ at = false }, { __index = a })
+      end
+      style = Pl.restyle(a, style)
+    end
+    return node(self, style, p, text, fixed)
+  end
+  return own
 end
 -- Beschriftung am Ende eines Linienzugs
 local function endlabel(o, m, q, text, style)
   if not text or text == "" or not q then return end
   local a, b = q[#q - 1], q[#q]
-  local pos, fixed = position(m)
-  if pos then o:node(join(style, pos), b, text, fixed) else textat(o, style, b, dir(a, b), text) end
+  local pos = str(m.prefer) or "anchor=" .. K.fmt((tonumber(dir(a, b)) + 180) % 360, 2)
+  o:node(join(style, pos), b, text, nil, nil, q)
 end
 local function number(x) return "$\\relnum{" .. K.fmt(x, 6) .. "}$" end
 -- Beschriftung eines Ereignisses: label={} laesst sie weg
@@ -354,9 +368,7 @@ local function drawevent(W, o, m, name, e, rest, style)
   if not inside(W, p) then return end
   if K.bool(m.dot, true) then o:node(join("rel event", style, rest), p, "") end
   local l = eventlabel(m, name)
-  if l ~= "" then
-    local pos, fixed = position(m, "right")
-    o:node(join("rel label", style, rest, pos), p, l, fixed) end
+  if l ~= "" then o:node(join("rel label", style, rest, str(m.prefer, "right")), p, l, nil, name) end
 end
 T.clip, T.runs, T.trace, T.halfplane, T.rect, T.centroid = clip, runs, trace, halfplane, rect, centroid
 T.inside, T.sides, T.textat, T.endlabel, T.number, T.drawevent = inside, sides, textat, endlabel, number, drawevent
@@ -615,7 +627,7 @@ function cmd.worldline.draw(W, e, m, rest, o)
 end
 
 -- \relSignal{Start}{Ziel}{Name des Zielereignisses}; Ziel: Weltlinie, Ereignis, left, right
-cmd.signal = { opts = set("speed;direction;backward;dot;event label;event position") }
+cmd.signal = { opts = set("speed;direction;backward;dot;event label") }
 function cmd.signal.build(W, m, a)
   local F = frame(W, m)
   local E, n = event(W, a[1], F), str(a[3], "")
@@ -647,10 +659,10 @@ function cmd.signal.draw(W, e, m, rest, o)
   if m.label and q then
     local a, b = q[1], q[#q]
     o:node(join("rel label", "rel signal label", rest, "rotate=" .. K.fmt((math.deg(math.atan(b[2]-a[2], b[1]-a[1])) + 90) % 180 - 90, 2),
-      str(m["label position"], "above")), { (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 }, str(m.label, ""))
+      "above"), { (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 }, str(m.label, ""), nil, nil, q)
   end
   if e.n ~= "" and not e.free then
-    drawevent(W, o, { dot = m.dot, label = m["event label"], ["label position"] = m["event position"] }, e.n, e.b, "", nil) end
+    drawevent(W, o, { dot = m.dot, label = m["event label"], prefer = m.prefer }, e.n, e.b, "", nil) end
 end
 
 -- \relIsotemporal{Ereignis}, \relIsopositional{Ereignis}
@@ -861,6 +873,7 @@ function T.run(q)
   local m, rest = split(q.opts, c.opts)
   local free = str(W.m.axes) ~= "none" and K.bool(W.m["arrange labels"], true)
   if free then recorder(o, W) end
+  local own = movable(o, W, m)
   if c.scene and m.step == nil then m.step = q.step end
   c.draw(W, c.build(W, m, q.args or {}), m, rest, o)
   if free and o:movable() then               -- was die frueheren Befehle gezeichnet haben
@@ -868,6 +881,7 @@ function T.run(q)
     build(q.defs, q.scene, q, function(V, d, e, dm, drest)
       local p = D.output("rl")
       recorder(p, V)
+      movable(p, V, dm)
       d.draw(V, e, dm, drest, p)
       Labels.arrange(p, before)
       before[#before + 1] = p
@@ -877,6 +891,8 @@ function T.run(q)
   if c.scene then                            -- Zahl der Schritte fuer \relSteps und \relSlides
     local n = c.ownstep and (o.total or 1) or o:reveal(I.num(m.step), "rel covered", str(W.m.axes) ~= "none")
     q.tail = "\\rlSteps{" .. n .. "}%\n" end
+  for _, k in ipairs(own and own:unused() or {}) do
+    if not (W.places and W.places.map[k]) then warn("pos/dist: keine Beschriftung " .. k) end end
   o:write(q, K.bool(m.solution, false))
 end
 
@@ -967,7 +983,8 @@ function T.figure(name, opts, libs)
   loadlibs(libs)
   local c = cmd[name]
   local m, rest = split(opts, c.opts)
-  return (join(c.scene(m, K.parse(rest).map), rest):gsub("\n", " "))
+  -- pos und dist gelten auch fuer die Achsen
+  return (join(c.scene(m, K.parse(rest).map), rest, m.pos and "pos={" .. tostring(m.pos) .. "}", m.dist and "dist={" .. tostring(m.dist) .. "}"):gsub("\n", " "))
 end
 
 -- Ausschnitt fuer \relEcho: Signal zur Eigenzeit send, Antwort der Station

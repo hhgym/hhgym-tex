@@ -14,7 +14,7 @@
 %% Die Rechnung erledigt hhgym-relativity.lua (Cache \jobname-rl<n>.tex, siehe
 %% hhgym-base) mit hhgym-base-relativity.lua.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-relativity}[2026/12/25 v0.16 Spezielle Relativitaetstheorie mit TikZ]
+\ProvidesPackage{hhgym-relativity}[2026/12/26 v0.17 Spezielle Relativitaetstheorie mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/24]
@@ -101,7 +101,7 @@
 % Voreinstellungen: \relset{<Schluessel>}
 %--------------------------------------------------------------------------
 %   Szene: frames, v, rest, x, t, unit, c, x unit, t unit, axes, solution axes, ticks,
-%          tick labels, arrange labels, grid, grid step, step, covered
+%          tick labels, arrange labels, grid, grid step, pos, dist, step, covered
 %   <Befehl ohne \>={<Optionen>}: Standardoptionen dieses Befehls
 %   Alles andere geht als TikZ-Option an das Bild.
 \newif\ifrl@cache \rl@cachetrue
@@ -112,7 +112,7 @@
 \def\rl@addscene#1#2{\protected@edef\rl@scene{\rl@scene,#1={#2}}}
 \def\rl@scenekeys#1{\@for\rl@k:=#1\do{%
   \edef\rl@tmp{\noexpand\pgfqkeys{/rel}{\rl@k/.code={\noexpand\rl@addscene{\rl@k}{####1}}}}\rl@tmp}}
-\rl@scenekeys{frames,v,rest,x,t,c,x unit,t unit,time axis,transformation,axes,solution axes,ticks,tick labels,arrange labels,grid,grid step}
+\rl@scenekeys{frames,v,rest,x,t,c,x unit,t unit,time axis,transformation,axes,solution axes,ticks,tick labels,arrange labels,grid,grid step,pos,dist}
 \pgfqkeys{/rel}{
   grid/.default=rest,
   unit/.code={\pgfmathparse{#1}\edef\rl@unit{\pgfmathresult}\rl@addscene{unit}{\rl@unit}},
@@ -339,9 +339,9 @@
       rest=\rl@erest\unexpanded\expandafter{\rl@eopts}]}%
     \rl@tmp
       \ifrl@esolution\def\rl@tmpa{solution}\else\def\rl@tmpa{solution=false}\fi
-      \relEvent[frame=S', label position=auto:\rl@pa, \rl@tmpa]{E1}{(0,\rl@esend)}%
-      \relNext\relSignal[event position=auto:\rl@pb, \rl@tmpa]{E1}{S}{E2}%
-      \relNext\relSignal[event position=auto:\rl@pc, \rl@tmpa]{E2}{S'}{E3}%
+      \relEvent[frame=S', prefer=\rl@pa, \rl@tmpa]{E1}{(0,\rl@esend)}%
+      \relNext\relSignal[prefer=\rl@pb, \rl@tmpa]{E1}{S}{E2}%
+      \relNext\relSignal[prefer=\rl@pc, \rl@tmpa]{E2}{S'}{E3}%
       \ifrl@readoff \relNext
         \def\rl@tmpb{S}%
         \ifx\rl@erest\rl@tmpb \relReadoff[frame=S', to=t, arc, \rl@tmpa]{E2}%

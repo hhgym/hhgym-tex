@@ -105,7 +105,7 @@ function cmd.clock.draw(W, e, m, rest, o)
   local c, r = placed(W, o, p, e.t, e.F, m, clockstyle(m, 0.4),
     str(m.position, e.free and "center" or "right"), rest)
   if m.label then
-    o:node(join("rel clock label", e.F.style, rest, str(m["label position"], "above")), { c[1], c[2] + r }, str(m.label, "")) end
+    o:node(join("rel clock label", e.F.style, rest, "above"), { c[1], c[2] + r }, str(m.label, "")) end
 end
 
 ------------------------------------------------------------------------
