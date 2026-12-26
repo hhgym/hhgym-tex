@@ -72,8 +72,9 @@ function E.inside(f, U, V, t, X, long, o)
   local p = o.pos
   if E.point(U).re > E.point(V).re + 1e-6 then U, V, up, p = V, U, not up, p and 1 - p end
   local gap = ""
-  if place and (place.pos or place.dist) and not (place.pos and E.bearings[place.pos]) then
+  if place and (place.pos or place.dist) and (place.at or not place.side) then
     if place.pos then p = E.fraction(place, U, V) end
+    if place.side then up = place.side:find("above") ~= nil or place.side == "left" end   -- der Text laeuft von links nach rechts
     if place.dist then
       if place.dist < 0 then up = not up end
       gap = "=" .. short(abs(place.dist), 3) .. "cm"
@@ -97,10 +98,11 @@ function F:measure(A, B, d, text, style)
   text, place = E.take(text)
   if place and not place.all then
     local w = deg(dir(A, B)) + (d > 0 and -90 or 90)    -- vom Pfeil nach aussen
-    if place.pos and E.bearings[place.pos] then where = (", shift={(%s:%scm)}"):format(E.bearings[place.pos], short(place.dist or 0.3, 3))
+    if place.side and not place.at then where = (", shift={(%s:%scm)}"):format(E.bearings[place.side], short(place.dist or 0.3, 3))
     else
+      if place.side then w = E.bearings[place.side] end
       if place.pos then where = ", pos=" .. short(E.fraction(place, A, B), 3) end
-      if place.dist then where = where .. (", shift={(%s:%scm)}"):format(short(w, 3), short(place.dist, 3)) end
+      if place.dist or place.side then where = where .. (", shift={(%s:%scm)}"):format(short(w, 3), short(place.dist or 0.3, 3)) end
     end
   end
   self:tex("\\draw" .. opt("euclid measure", style) .. " " .. a .. " -- " .. (text and "node[euclid measure label" .. where .. "] {" .. text .. "} " or "") .. b .. ";")
@@ -549,7 +551,8 @@ C.triangle = { args = 3, free = true, known = D.set(parts), run = function(f, P,
   place(f, P, O, sol, kind, given, which == "both" and 1 or num(which, 1))
   dressed(f, P, O, given)
 end }
-C.points = { raw = true, known = D.set("position"), run = function(f, arg, O)
+C.points = { raw = true, run = function(f, arg, O)
+  if O.place then O.place.sole = true end                   -- pos=below gilt fuer alle Punkte
   local text, none = E.labeller(O)
   for _, it in ipairs(K.parse(arg).order) do
     local n = E.names(it.k)[1]
@@ -559,7 +562,7 @@ C.points = { raw = true, known = D.set("position"), run = function(f, arg, O)
     f:lua(("%s = point:new(%s, %s)"):format(z(n), number(x), number(y)))
     f:new(n)
     f:points(O.rest ~= "" and "euclid point, " .. O.rest or nil, n)
-    if not none then f:pointlabel(n, text(n, "$" .. E.mathname(n) .. "$"), O.position or "above") end
+    if not none then f:pointlabel(n, text(n, "$" .. E.mathname(n) .. "$"), "above") end
   end
 end }
 
@@ -726,7 +729,7 @@ local function linelabel(f, O, A, B, default, pos, P)
   local t = O.label
   if t == nil or t == true then t = default elseif not K.bool(t) or t == "" then t = nil end
   if E.labelmode(O) then t = O.label ~= nil and O.label ~= true and t or nil end
-  f:segmentlabel(A, B, t, P, "euclid label, euclid line label", pos)
+  f:segmentlabel(A, B, E.sole(O.place, t), P, "euclid label, euclid line label", pos)
 end
 local function foot(f, O, name, where)
   if not yes(O.foot) then f:points("euclid point, euclid line", name) return end
@@ -914,7 +917,7 @@ C.angle = { args = 3, known = D.set("size;fill;arcs;reflex"), run = function(f, 
   end
   local fill = O.fill == true and "euclid angle fill" or O.fill and K.bool(O.fill) and "fill=" .. O.fill or nil
   if yes(O.find) then fill = fill or "euclid find angle" end
-  f:angle(B, A, X, { text = t, size = num(O.size), fill = fill, reflex = yes(O.reflex),
+  f:angle(B, A, X, { text = E.sole(O.place, t), size = num(O.size), fill = fill, reflex = yes(O.reflex),
     style = "euclid angle" .. (yes(O.find) and ", euclid find" or "") .. (O.rest ~= "" and ", " .. O.rest or ""),
     arc = O.arcs and ({ "l", "ll", "lll" })[num(O.arcs, 1)] })
 end }
@@ -1043,5 +1046,5 @@ C.measure = { args = 2, known = D.set("offset"), run = function(f, P, O)
   if t == nil and E.labelmode(O) then t = nil
   elseif t == nil or t == true then t = "$" .. E.length(f.q, dist(A, B)) .. "$"
   elseif f.q.values then t = equals(t, E.length(f.q, dist(A, B))) end
-  f:measure(A, B, d, t, O.rest)
+  f:measure(A, B, d, E.sole(O.place, t), O.rest)
 end }

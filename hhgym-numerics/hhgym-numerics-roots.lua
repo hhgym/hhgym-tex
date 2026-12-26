@@ -2,6 +2,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 return function(T)
 local K, D, M, B, R, warn = T.K, T.D, T.M, T.B, T.R, T.warn
+local Pl = require("hhgym-base-place")
 local max, min, abs, floor = math.max, math.min, math.abs, math.floor
 local m_ = T.math
 local function finite(x) return type(x) == "number" and x == x and abs(x) < math.huge end
@@ -264,18 +265,17 @@ end
 ------------------------------------------------------------------------
 -- Bild
 ------------------------------------------------------------------------
-local sides = { above = { 0, 1, "south" }, below = { 0, -1, "north" }, left = { -1, 0, "east" }, right = { 1, 0, "west" },
-  ["above left"] = { -0.7, 0.7, "south east" }, ["above right"] = { 0.7, 0.7, "south west" },
-  ["below left"] = { -0.7, -0.7, "north east" }, ["below right"] = { 0.7, -0.7, "north west" } }
-local function cm(s)
-  if s == nil then return nil end
-  local v, u = tostring(s):match("^%s*([%d%.%-]+)%s*(%a*)%s*$")
-  v = tonumber(v)
-  if not v then warn("dist: '" .. tostring(s) .. "' ist keine Laenge") return nil end
-  return v * (u == "mm" and 0.1 or u == "pt" and 0.03515 or 1)
+-- Lage der Beschriftungen (hhgym-base-place): a = T.places(m)("x1") -> Angaben zu x1 oder nil
+function T.places(m)
+  local P = Pl.read(m.pos, m.dist, warn, true)
+  m.places = P
+  return function(k) return P and P:get(k) end
 end
-local function map(v) return type(v) == "string" and K.parse(K.stripbraces(v)).map or {} end
-T.map, T.cm, T.sides = map, cm, sides
+-- Text an einem Punkt p (cm): side und gap gelten, wenn a nichts anderes sagt
+function T.placed(C, style, p, a, side, gap, s)
+  local q, anchor = Pl.node(a, p, side, gap)
+  C.o:node(style .. ", anchor=" .. anchor, q, s)
+end
 
 T.known.numPlot = "domain;range;width;height;ticks;y ticks;grid;labels;digits;lines;drops;points;intervals;root;zoom;zoom width;zoom height;graph label;pos;dist;statement"
 T.cmd.numPlot = function(_, m, C, a)
@@ -285,7 +285,7 @@ T.cmd.numPlot = function(_, m, C, a)
   if P.family == "fixed" then warn("numPlot: Fixpunkte zeichnet \\numCobweb (Bibliothek iteration)") return end
   local bracket = r.family == "bracket"
   local d = T.int(m.digits, 3, 0, 12)
-  local pos, dist = map(m.pos), map(m.dist)
+  local place = T.places(m)
   -- Fenster
   local lo, hi, bottom, top = math.huge, -math.huge, 0, 0
   local function seex(x) if finite(x) then lo, hi = min(lo, x), max(hi, x) end end
@@ -423,19 +423,17 @@ T.cmd.numPlot = function(_, m, C, a)
         local z, e = T.short(l[1], d, C.lang)
         s = s .. (e and "=" or "\\approx ") .. z
       end
-      local side = sides[pos[l[3]] or ""]
-      if pos[l[3]] and not side then warn("pos: '" .. tostring(pos[l[3]]) .. "' ist keine Lage") end
+      local at = place(l[3])
+      local fixed = at and at.pos
       local width = B.width(s) * ((labels == "names" or l[3] == "root") and 0.85 or 1) + 0.12
       local up = not (finite(l[4]) and l[4] > 0)
-      if side then up = side[2] > 0 end
+      if fixed then up = Pl.point(at) < 180 end
       local ok = free[up and 1 or 2](p[1], width)
-      if ok or side then
+      if ok or fixed then
         local axis = v:inside(0) and v:p(0, 0)[1] or nil          -- neben die y-Achse
         local by = axis and abs(p[1] - axis) < 0.15 and v:inside(0, 0) and " left" or ""
-        side = side or sides[(up and "above" or "below") .. by]
-        local g = 0.12 + (cm(dist[l[3]]) or 0)
         o:stage(l[5])
-        o:node("num iterate label, anchor=" .. side[3], { p[1] + side[1] * g, p[2] + side[2] * g }, "$" .. s .. "$")
+        T.placed(C, "num iterate label", p, at, (up and "above" or "below") .. by, 0.12, "$" .. s .. "$")
       end
     end
     o:stage(1)
@@ -518,7 +516,7 @@ T.cmd.numPlot = function(_, m, C, a)
   if m["graph label"] ~= nil and m["graph label"] ~= "none" and m["graph label"] ~= "false" then
     local s = m["graph label"]
     if s == true or s == "auto" then s = "$f(x)=" .. M.tex(P.t, { lang = C.lang }) .. "$" else s = K.stripbraces(s) end
-    T.graphlabel(C, V, f, s, pos.f, dist.f)
+    T.graphlabel(C, V, f, s, place("f"))
   end
   -- Intervallschachtelung unter dem Bild
   if bracket and K.bool(m.intervals, P.method == "bisection" or P.method == "brent") and #r.rec > 0 then

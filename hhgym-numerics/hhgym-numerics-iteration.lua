@@ -75,7 +75,7 @@ T.cmd.numCobweb = function(_, m, C, a)
   local w = max(1, R.num(m.width, 6))
   local h = max(1, R.num(m.height, max(2, min(2 * w, w * (y2 - y1) / (x2 - x1)))))
   local V = T.view(x1, x2, y1, y2, 0, 0, w, h)
-  local pos, dist = T.map(m.pos), T.map(m.dist)
+  local place = T.places(m)
   local labels = m.labels == nil and "names" or m.labels == true and "names" or m.labels
   if labels == "false" then labels = "none" end
   local d = T.int(m.digits, 3, 0, 12)
@@ -92,7 +92,7 @@ T.cmd.numCobweb = function(_, m, C, a)
       local s = "x_{" .. r.x[i].n .. "}"
       if labels == "values" then s = T.short(x, d, C.lang) elseif labels == "both" then local z, e = T.short(x, d, C.lang) s = s .. sign(e) .. z end
       local p = V:p(x, base)
-      if taken(p[1], B.width(s) * (labels == "names" and 0.85 or 1) + 0.12) or pos["x" .. r.x[i].n] then shown[#shown + 1] = { i = i, s = s, p = p, w = labels == "names" and 0.5 or B.width(s) / 2 + 0.3 } end
+      if taken(p[1], B.width(s) * (labels == "names" and 0.85 or 1) + 0.12) or (place("x" .. r.x[i].n) or {}).pos then shown[#shown + 1] = { i = i, s = s, p = p, w = labels == "names" and 0.5 or B.width(s) / 2 + 0.3 } end
     end
   end
   T.axes(C, V, { xticks = m.ticks, yticks = m["y ticks"] or m.ticks, grid = K.bool(m.grid, false),
@@ -134,24 +134,19 @@ T.cmd.numCobweb = function(_, m, C, a)
   end
   for _, l in ipairs(shown) do
     local key = "x" .. r.x[l.i].n
-    local side = T.sides[pos[key] or "below"]
-    if not side then warn("pos: '" .. tostring(pos[key]) .. "' ist keine Lage") side = T.sides.below end
-    local e = 0.12 + (T.cm(dist[key]) or 0)
     o:stage(l.i == 1 and 1 or 2 * l.i - 1)
-    o:node("num iterate label, anchor=" .. side[3], { l.p[1] + side[1] * e, l.p[2] + side[2] * e }, "$" .. l.s .. "$")
+    T.placed(C, "num iterate label", l.p, place(key), "below", 0.12, "$" .. l.s .. "$")
   end
   o:stage(1)
   if K.bool(m.root, false) and near and V:inside(near, near) then
-    local side = T.sides[pos.root or "above left"] or T.sides["above left"]
-    local p, e = V:p(near, near), 0.12 + (T.cm(dist.root) or 0)
-    o:node("num iterate label, anchor=" .. side[3], { p[1] + side[1] * e, p[2] + side[2] * e }, "$x^*$")
+    T.placed(C, "num iterate label", V:p(near, near), place("root"), "above left", 0.12, "$x^*$")
   end
   if m["graph label"] ~= nil and m["graph label"] ~= "none" and m["graph label"] ~= "false" then
     local s = m["graph label"]
     if s == true or s == "auto" then
       s = P.method == "fixed point" and "$g(x)=" .. M.tex(P.tg, { lang = C.lang }) .. "$" or "$g(x)$"
     else s = K.stripbraces(s) end
-    T.graphlabel(C, V, g, s, pos.f, dist.f)
+    T.graphlabel(C, V, g, s, place("f"))
   end
   -- Namen
   local function co(name, x, y) if V:inside(x, y, 1e-6) then o:coordinate(C.name .. "-" .. name, V:p(x, y)) end end
@@ -484,7 +479,7 @@ T.cmd.numSystemPlot = function(_, m, C, a)
       if L > 0.02 then o:line("num line" .. (K.bool(m.arrows, true) and L > 0.35 and ",num cobweb arrow" or ""), p, q) end
     end
   end)
-  local pos, dist = T.map(m.pos), T.map(m.dist)
+  local place = T.places(m)
   local seen = {}
   for i, e in ipairs(X) do
     if V:inside(e.x, e.y) then
@@ -494,12 +489,9 @@ T.cmd.numSystemPlot = function(_, m, C, a)
       o:coordinate(C.name .. "-" .. key, p)
       local free = true
       for _, q in ipairs(seen) do if abs(q[1] - p[1]) < 0.45 and abs(q[2] - p[2]) < 0.35 then free = false end end
-      if K.bool(m.labels, true) and (free or pos[key]) then
+      if K.bool(m.labels, true) and (free or (place(key) or {}).pos) then
         seen[#seen + 1] = p
-        local side = T.sides[pos[key] or "above right"]
-        if not side then warn("pos: '" .. tostring(pos[key]) .. "' ist keine Lage") side = T.sides["above right"] end
-        local g = 0.08 + (T.cm(dist[key]) or 0)
-        o:node("num iterate label, anchor=" .. side[3], { p[1] + side[1] * g, p[2] + side[2] * g }, "$P_{" .. e.n .. "}$")
+        T.placed(C, "num iterate label", p, place(key), "above right", 0.08, "$P_{" .. e.n .. "}$")
       end
     end
   end
@@ -507,9 +499,7 @@ T.cmd.numSystemPlot = function(_, m, C, a)
   if K.bool(m["curve labels"], true) then
     for i, k in ipairs { "f", "g" } do
       if ends[i] then
-        local side = T.sides[pos[k] or "above right"] or T.sides["above right"]
-        local g = 0.06 + (T.cm(dist[k]) or 0)
-        o:node("num graph label,num system label " .. i .. ", anchor=" .. side[3], { ends[i][1] + side[1] * g, ends[i][2] + side[2] * g }, "$" .. k .. "=0$")
+        T.placed(C, "num graph label,num system label " .. i, ends[i], place(k), "above right", 0.06, "$" .. k .. "=0$")
       end
     end
   end

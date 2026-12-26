@@ -261,6 +261,7 @@ function T.run(q)
   local C = { o = o, q = q, m = m, lang = q.lang, sol = q.solutions, name = type(m.name) == "string" and m.name or "num" }
   if rest ~= "" then o:emit("\\begin{scope}[" .. rest .. "]") end
   T.cmd[q.cmd](q, m, C, q.args)
+  for _, k in ipairs(m.places and m.places:unused() or {}) do warn(q.cmd .. ": pos/dist: Beschriftung " .. k .. " gibt es hier nicht") end
   local at = m.step and R.num(m.step)
   if at and at > 1 and K.bool(m.highlight, false) then    -- was im Schritt neu ist, hervorheben
     local now = o:stageat(at, true)

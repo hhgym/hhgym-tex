@@ -351,21 +351,18 @@ local function window(m, x1, x2, ys, F, a, b, w, h)
   return T.view(x1, x2, y1, y2, 0, 0, max(1, R.num(m.width, w)), max(1, R.num(m.height, h)))
 end
 local function list(s) local L = {} for _, c in ipairs(K.splittop(K.stripbraces(s))) do c = K.stripbraces(K.trim(c)) if c ~= "" then L[#L + 1] = c end end return L end
-local function pointlabel(C, V, P, i, kind, at, dist, f)
+local function pointlabel(C, V, P, i, kind, at, f)
   local p = V:p(P.x[i], P.y[i])
   local s = kind == "names" and "$P_{" .. i - 1 .. "}$" or "$(" .. T.short(P.x[i], 3, C.lang) .. "\\,|\\," .. T.short(P.y[i], 3, C.lang) .. ")$"
-  local side = at
-  if not side then                                           -- wo die Kurve gerade nicht ist
+  local side
+  if not (at and at.pos) then                                           -- wo die Kurve gerade nicht ist
     local e = 0.25 / V.sx
     local l, r = f(P.x[i] - e), f(P.x[i] + e)
     l, r = finite(l) and l or P.y[i], finite(r) and r or P.y[i]
     side = (l + r) / 2 > P.y[i] + 0.03 / V.sy and "below" or "above"
     if abs(r - l) * V.sy > 0.3 then side = side .. ((r > l) == (side == "above") and " left" or " right") end
   end
-  local u = T.sides[side]
-  if not u then warn("pos: '" .. side .. "' ist keine Lage") u = T.sides.above end
-  local g = 0.12 + (T.cm(dist) or 0)
-  C.o:node("num node label, anchor=" .. u[3], { p[1] + u[1] * g, p[2] + u[2] * g }, s)
+  T.placed(C, "num node label", p, at, side, 0.12, s)
 end
 local look = "domain;range;width;height;ticks;y ticks;grid"
 T.known.numInterpolation = look .. ";points;labels;drops;function;with;names;legend;digits;fractions;form;pos;dist;statement"
@@ -400,12 +397,12 @@ T.cmd.numInterpolation = function(_, m, C, a)
   o:stage(1)
   local labels = m.labels == true and "names" or m.labels or "none"
   if labels ~= "none" and labels ~= "names" and labels ~= "values" then warn("numInterpolation: labels kennt names, values und none") labels = "none" end
-  local pos, dist = T.map(m.pos), T.map(m.dist)
+  local place = T.places(m)
   for i = 1, P.n do
     local k = "P" .. i - 1
     if V:inside(P.x[i], P.y[i], 0.01) then
       if K.bool(m.points, true) then o:node("num node", V:p(P.x[i], P.y[i])) end
-      if labels ~= "none" then pointlabel(C, V, P, i, labels, pos[k], dist[k], P.p) end
+      if labels ~= "none" then pointlabel(C, V, P, i, labels, place(k), P.p) end
     end
     o:coordinate(C.name .. "-" .. k, V:p(P.x[i], P.y[i]))
   end
@@ -879,7 +876,7 @@ T.cmd.numSplineCurve = function(_, m, C, a)
     end
   end)
   o:stage(1)
-  local pos, dist = T.map(m.pos), T.map(m.dist)
+  local place = T.places(m)
   local cx, cy = 0, 0
   for i = 1, n0 do cx, cy = cx + U[i][1] / n0, cy + U[i][2] / n0 end
   for i = 1, n0 do
@@ -887,11 +884,7 @@ T.cmd.numSplineCurve = function(_, m, C, a)
     if K.bool(m.points, true) then o:node("num node", q) end
     if K.bool(m.labels, false) then
       local k = "P" .. i - 1
-      local side = pos[k] and T.sides[pos[k]]
-      if pos[k] and not side then warn("pos: '" .. pos[k] .. "' ist keine Lage") end
-      side = side or T.sides[(U[i][2] >= cy and "above " or "below ") .. (U[i][1] >= cx and "right" or "left")]
-      local g = 0.12 + (T.cm(dist[k]) or 0)
-      o:node("num node label, anchor=" .. side[3], { q[1] + side[1] * g, q[2] + side[2] * g }, "$P_{" .. i - 1 .. "}$")
+      T.placed(C, "num node label", q, place(k), (U[i][2] >= cy and "above " or "below ") .. (U[i][1] >= cx and "right" or "left"), 0.12, "$P_{" .. i - 1 .. "}$")
     end
     o:coordinate(C.name .. "-P" .. i - 1, q)
   end
