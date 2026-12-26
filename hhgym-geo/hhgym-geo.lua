@@ -420,7 +420,74 @@ local function stylename(s)
   return 'map@s' .. s
 end
 local cliprect
+-- Sutherland-Hodgman an einer Halbebene; axis 1 (l) oder 2 (p); keep >= v (sgn 1) oder <= v (sgn -1)
+local function shclip(ring, axis, v, sgn)
+  local res = {}
+  local n = #ring
+  if n == 0 then return res end
+  local prev = ring[n]
+  local pin = sgn * (prev[axis] - v) >= 0
+  for i = 1, n do
+    local cur = ring[i]
+    local cin = sgn * (cur[axis] - v) >= 0
+    if cin ~= pin then
+      local t = (v - prev[axis]) / (cur[axis] - prev[axis])
+      local q = {prev[1] + t * (cur[1] - prev[1]), prev[2] + t * (cur[2] - prev[2])}
+      q[axis] = v
+      res[#res + 1] = q
+    end
+    if cin then res[#res + 1] = cur end
+    prev, pin = cur, cin
+  end
+  return res
+end
+-- Kleine Ausschnitte: Punkte weit ausserhalb des Rahmens vergroessern die Masse
+-- ueber die Grenze von TeX (16383pt). Dann vorher am erweiterten Rahmen schneiden.
+local FAR = 5000
+local function nearframe(rings, closed)
+  local F = S.frame
+  local m = 40
+  local x1, y1, x2, y2 = F[1] - m, F[2] - m, F[3] + m, F[4] + m
+  local res = {}
+  for _, r in ipairs(rings) do
+    local far = false
+    for _, q in ipairs(r) do
+      if abs(q[1]) > FAR or abs(q[2]) > FAR then far = true break end
+    end
+    if not far then
+      res[#res + 1] = r
+    elseif closed then
+      local c = shclip(shclip(shclip(shclip(r, 1, x1, 1), 1, x2, -1), 2, y1, 1), 2, y2, -1)
+      if #c > 2 then res[#res + 1] = c end
+    else
+      local cur
+      for i = 1, #r - 1 do
+        local p, q = r[i], r[i + 1]
+        local dx, dy = q[1] - p[1], q[2] - p[2]
+        local t0, t1 = 0, 1
+        for _, e in ipairs{{-dx, p[1] - x1}, {dx, x2 - p[1]}, {-dy, p[2] - y1}, {dy, y2 - p[2]}} do
+          if e[1] == 0 then
+            if e[2] < 0 then t0, t1 = 1, 0 end
+          elseif e[1] < 0 then t0 = math.max(t0, e[2] / e[1])
+          else t1 = math.min(t1, e[2] / e[1]) end
+        end
+        if t0 < t1 then
+          if not cur or t0 > 0 then
+            cur = {{p[1] + t0 * dx, p[2] + t0 * dy}}
+            res[#res + 1] = cur
+          end
+          cur[#cur + 1] = {p[1] + t1 * dx, p[2] + t1 * dy}
+          if t1 < 1 then cur = nil end
+        else
+          cur = nil
+        end
+      end
+    end
+  end
+  return res
+end
 local function emitpath(rings, closed, style, extra, noclip)
+  if cliprect then rings = nearframe(rings, closed) end
   if #rings == 0 then return end
   local body = pathstr(rings, closed)
   if body == '' then return end
@@ -455,27 +522,6 @@ local function unwrap(pts)
     prev = l
   end
   return r
-end
--- Sutherland-Hodgman an einer Halbebene; axis 1 (l) oder 2 (p); keep >= v (sgn 1) oder <= v (sgn -1)
-local function shclip(ring, axis, v, sgn)
-  local res = {}
-  local n = #ring
-  if n == 0 then return res end
-  local prev = ring[n]
-  local pin = sgn * (prev[axis] - v) >= 0
-  for i = 1, n do
-    local cur = ring[i]
-    local cin = sgn * (cur[axis] - v) >= 0
-    if cin ~= pin then
-      local t = (v - prev[axis]) / (cur[axis] - prev[axis])
-      local q = {prev[1] + t * (cur[1] - prev[1]), prev[2] + t * (cur[2] - prev[2])}
-      q[axis] = v
-      res[#res + 1] = q
-    end
-    if cin then res[#res + 1] = cur end
-    prev, pin = cur, cin
-  end
-  return res
 end
 local function densify_ll(r, closed, step)
   step = step or S.step
