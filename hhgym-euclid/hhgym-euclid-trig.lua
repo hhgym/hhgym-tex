@@ -170,11 +170,11 @@ local function wedge(f, S, sweep, size, text, o)
     local inside = wide * size > (#text > 8 and 40 or 24) and #text:gsub("\\%a+", "x"):gsub("[%${}^ ]", "") < 4
     local d = inside and 0.62 * size or size + (#text > 9 and 0.38 or 0.22)
     if place and not place.all then
-      local x = tonumber(place.pos)
+      local x = not place.side and not place.from and place.at
       if place.pos and not x then text = marked             -- Richtung: siehe E.placeline
       else
         if x then w = a + (sweep > 0 and 0 or -wide) + x * wide end
-        d = place.dist or d
+        d = place.dist and place.dist / (E.scene().zoom or 1) or d
       end
     end
     f:tex(("\\node[euclid label] at ($(O)+(%s:%s)$) {%s};"):format(n3(w), n3(d), text))

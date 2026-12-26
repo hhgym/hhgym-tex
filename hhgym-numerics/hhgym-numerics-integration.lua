@@ -313,8 +313,7 @@ local function paint(C, V, P, m, spec, small)
   if m["graph label"] ~= nil and m["graph label"] ~= "none" and m["graph label"] ~= "false" then
     local s = m["graph label"]
     if s == true or s == "auto" then s = "$f(x)=" .. M.tex(P.t, { lang = C.lang }) .. "$" else s = K.stripbraces(s) end
-    local pos, dist = T.map(m.pos), T.map(m.dist)
-    T.graphlabel(C, V, f, s, pos.f, dist.f)
+    T.graphlabel(C, V, f, s, T.places(m)("f"))
   end
 end
 local look = "domain;range;ticks;y ticks;grid;labels;digits;points;values;bounds;strips;area;graph label;pos;dist"
@@ -806,7 +805,7 @@ T.cmd.numImproperPlot = function(_, m, C, a)
   if m["graph label"] ~= nil and m["graph label"] ~= "none" and m["graph label"] ~= "false" then
     local s = m["graph label"]
     if s == true or s == "auto" then s = "$f(x)=" .. M.tex(P.t, { lang = C.lang }) .. "$" else s = K.stripbraces(s) end
-    T.graphlabel(C, V, P.f, s, T.map(m.pos).f, T.map(m.dist).f)
+    T.graphlabel(C, V, P.f, s, T.places(m)("f"))
   end
   if K.bool(m.statement, false) then T.sentence(C, V.y1 >= 0 and -0.45 or 0, 4, verdict(P, C, T.int(m.digits, 4, 0, 12))) end
 end

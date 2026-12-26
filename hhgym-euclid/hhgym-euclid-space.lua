@@ -37,9 +37,9 @@ local function place(text, at, side, gap)
   local s, p = E.take(text)
   if p then
     if p.pos then
-      if compass[p.pos] then side = compass[p.pos]
-      elseif tonumber(p.pos) then at = tonumber(p.pos)
-      else fail("pos: " .. p.key .. "=" .. p.pos .. " passt nicht; erwartet wird eine Zahl von 0 bis 1 oder eine Richtung wie below left") end
+      if p.side then side = compass[p.side] end
+      if p.at and not p.from then at = p.at end
+      if p.from or p.x then fail("pos: " .. p.key .. "=" .. p.pos .. " passt nicht; erwartet wird eine Zahl von 0 bis 1 oder eine Richtung wie below left") end
     end
     if p.dist then gap = p.dist end
   end

@@ -258,7 +258,7 @@ T.cmd.numRootsPlot = function(_, m, C, a)
     end
   end)
   local labels = K.bool(m.labels, true)
-  local pos, dist = T.map(m.pos), T.map(m.dist)
+  local place = T.places(m)
   for i = 0, n do
     o:stage(i + 1)
     for k = 1, d do
@@ -268,11 +268,7 @@ T.cmd.numRootsPlot = function(_, m, C, a)
         o:node(i == 0 and "num start point" or i == n and "num root" or "num path point", p)
       end
       if i == n and labels and V:inside(z[1], z[2]) then
-        local s = pos["z" .. k] and T.sides[pos["z" .. k]]
-        if pos["z" .. k] and not s then warn("pos: '" .. tostring(pos["z" .. k]) .. "' ist keine Lage") end
-        s = s or T.sides[z[2] >= 0 and "above right" or "below right"]
-        local g = 0.1 + (T.cm(dist["z" .. k]) or 0)
-        o:node("num root label, anchor=" .. s[3], { p[1] + s[1] * g, p[2] + s[2] * g }, "$z_{" .. k .. "}$")
+        T.placed(C, "num root label", p, place("z" .. k), z[2] >= 0 and "above right" or "below right", 0.1, "$z_{" .. k .. "}$")
       end
       if V:inside(z[1], z[2]) and i == n then o:coordinate(C.name .. "-z" .. k, p) end
     end
