@@ -7,7 +7,8 @@
 --   T.text(cmd, opts, args, defs, lang, solutions, step, highlight)   Text;  T.raw(zahl, groesse, opts, defs)   rohe Zahl
 -- Genau gerechnet wird in hhgym-base-gaussian.lua.
 -- Teile: -plane (Zahlenebene, Punkte, Zeiger), -forms (Umrechnung, Werte), -operations (Rechenarten), -expression (Terme),
--- -roots (Gleichungen), -geometry (Ortsmengen, Abbildungen). Ein Teil ergaenzt
+-- -roots (Gleichungen), -geometry (Ortsmengen, Abbildungen),
+-- -euclidean (Geometrie rechnen, Inversion, Saetze). Ein Teil ergaenzt
 -- T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>, T.textknown.<Befehl>.
 -- Gezeichnet wird in cm; C.o rechnet in Einheiten der Zahlenebene um (C.V.u: cm je Einheit).
 local T = {}
@@ -98,8 +99,9 @@ end
 ------------------------------------------------------------------------
 function T.gapset(m, n) return K.bool(m.blank, false) and B.pick("all", 1, n) or m.gaps and B.gaps(m.gaps, R.num(m.seed, 1), n, warn) or {} end
 -- mehrzeilige Rechnung; L: { {links, rechts mit {k, text}-Teilen fuer Luecken}, .. }, count: Zahl der Luecken
-function T.lines(m, L, count)
-  local S = T.gapset(m, count)
+-- S: Auswahl der Luecken, wenn sie schon feststeht
+function T.lines(m, L, count, S)
+  S = S or T.gapset(m, count)
   local at = m.step and floor(R.num(m.step, 1))
   T.count = #L
   local out = {}
@@ -123,6 +125,7 @@ require("hhgym-complex-operations")(T)
 require("hhgym-complex-expression")(T)
 require("hhgym-complex-roots")(T)
 require("hhgym-complex-geometry")(T)
+require("hhgym-complex-euclidean")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

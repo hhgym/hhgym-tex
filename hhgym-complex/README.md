@@ -16,7 +16,9 @@ Parallelogramm, Multiplikation als Drehstreckung, Konjugieren und Kehrwert als
 Spiegelung, dazu den Rechenweg. Die Bibliothek `roots` zeichnet Potenzen,
 Einheitswurzeln und die Lösungen von Gleichungen, bei quadratischen Gleichungen
 direkt an der Parabel, und schreibt den Lösungsweg auf. Die Bibliothek `geometry` zeichnet Ortsmengen,
-Gebiete und Figuren unter Abbildungen der Form az+b.
+Gebiete und Figuren unter Abbildungen der Form az+b. Die Bibliothek `euclidean` rechnet
+Geometrie mit komplexen Zahlen: Lage prüfen, Punkte bestimmen, am Kreis spiegeln und
+Sätze wie Napoleon oder Ptolemäus beweisen.
 
 ## Dokumentation
 
@@ -51,13 +53,14 @@ Gebiete und Figuren unter Abbildungen der Form az+b.
 
 ## Bibliotheken
 
-Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry}` oder als Paketoption.
+Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean}` oder als Paketoption.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
 | `operations` | `\cplxAdd`, `\cplxSubtract`, `\cplxMultiply`, `\cplxDivide`, `\cplxConjugate`, `\cplxInverse`, `\cplxExpression`, `\cplxCalculate` | Rechenarten im Bild und als Rechenweg |
 | `roots` | `\cplxPowers`, `\cplxUnitRoots`, `\cplxRoots`, `\cplxQuadratic`, `\cplxPolynomial`, `\cplxSolve` | Potenzen, Wurzeln, quadratische Gleichungen, Polynome |
 | `geometry` | `\cplxLocus`, `\cplxRegion`, `\cplxFigure`, `\cplxTransform`, `\cplxDescribe` | Ortsmengen, Gebiete, Vielecke, Abbildungen az+b |
+| `euclidean` | `\cplxCheck`, `\cplxConstruct`, `\cplxTriangle`, `\cplxInversion`, `\cplxTheorem`, jeweils auch mit `Steps` oder `Proof` | Lage prüfen, Punkte berechnen, Eulergerade, Inversion am Kreis, Sätze mit Beweis |
 
 ## Benötigt
 

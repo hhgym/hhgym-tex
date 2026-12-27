@@ -1,0 +1,333 @@
+% hhgym-complex, Bibliothek / library euclidean
+\hhgymLibrarySection{euclidean}{\de{Euklidische Geometrie, Inversion und Sätze}\en{Euclidean geometry, inversion and theorems}}\label{sec:euclidean}
+\de{Punkte sind Zahlen, und geometrische Fragen werden zu Rechnungen. Jedes Thema hat zwei Befehle: einen für das Bild und einen für den Rechenweg oder den Beweis.
+Punkte gibt man wie bei \cs{cplxFigure} an: \texttt{A=0, B=4, 1+3i}. Ohne Namen heißen sie $A$, $B$, $C$, und so weiter; ihre Zahlen heißen in der Rechnung $a$, $b$, $c$.
+Fertig konstruierte Figuren ohne komplexe Zahlen stehen in \textsf{hhgym-euclid}.}
+\en{Points are numbers, and geometric questions become calculations. Every topic has two commands: one for the picture and one for the calculation or the proof.
+Points are given as for \cs{cplxFigure}: \texttt{A=0, B=4, 1+3i}. Without names they are called $A$, $B$, $C$, and so on; in the calculation their numbers are $a$, $b$, $c$.
+Ready-made constructed figures without complex numbers are in \textsf{hhgym-euclid}.}
+\newcommand\cplxDocPoints{%
+\TOline{label}{name}{\de{Beschriftung der Punkte: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{labels of the points: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{form}{cartesian}{\de{Form der Werte: \texttt{cartesian}, \texttt{polar} oder \texttt{exponential}}\en{form of the values: \texttt{cartesian}, \texttt{polar} or \texttt{exponential}}}
+\TOline{blank}{false}{\de{nur das Gegebene; \texttt{solutions} zeigt den Rest}\en{only what is given; \texttt{solutions} shows the rest}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten; der Punkt $A$ heißt \texttt{\meta{name}-A}}\en{prefix of the coordinates; the point $A$ is called \texttt{\meta{name}-A}}}}
+\newcommand\cplxDocGaps{%
+\TOline{blank}{false}{\de{Ergebnisse als Kästchen; \texttt{solutions} zeigt sie}\en{results as boxes; \texttt{solutions} shows them}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl, \texttt{all} oder Nummern wie \texttt{\{1,3\}}}\en{single gaps: how many, \texttt{all}, or positions such as \texttt{\{1,3\}}}}
+\TOline{seed}{1}{\de{Startzahl für die Auswahl der Lücken}\en{seed for the choice of the gaps}}}
+\newcommand\cplxDocInversion{%
+\TOline{center}{0}{\de{Mittelpunkt $M$ des Kreises}\en{centre $M$ of the circle}}
+\TOline{radius}{1}{\de{Radius $r$ des Kreises}\en{radius $r$ of the circle}}
+\TOline{variable}{z}{\de{Buchstabe der Variablen in Gleichungen}\en{letter of the variable in equations}}}
+
+\subsection{\de{Lage prüfen}\en{Checking positions}}
+\hhgymMacroSection{cplxCheck}
+\begin{NewMacroBox}{cplxCheck}{\oarg{\de{Optionen}\en{options}}\marg{\de{Frage}\en{question}}\marg{\de{Punkte}\en{points}}}
+\de{Prüft eine Lage und zeichnet sie: grün, wenn sie zutrifft, sonst rot. Die Fragen sind
+\texttt{collinear} (drei Punkte auf einer Geraden), \texttt{parallel} ($AB$ zu $CD$), \texttt{perpendicular} ($AB$ zu $CD$, bei drei Punkten $AB$ zu $AC$), \texttt{concyclic} (vier Punkte auf einem Kreis),
+\texttt{equilateral} (gleichseitiges Dreieck) und \texttt{similar} (Dreiecke $ABC$ und $DEF$ ähnlich, Ecken in dieser Reihenfolge).}
+\en{Checks a position and draws it: green if it holds, red otherwise. The questions are
+\texttt{collinear} (three points on a line), \texttt{parallel} ($AB$ to $CD$), \texttt{perpendicular} ($AB$ to $CD$, for three points $AB$ to $AC$), \texttt{concyclic} (four points on a circle),
+\texttt{equilateral} (equilateral triangle) and \texttt{similar} (triangles $ABC$ and $DEF$ similar, vertices in this order).}
+\begin{hhgymTable}
+\OptHead
+\cplxDocPoints
+\hhgymPlace{\de{Punktnamen}\en{names of the points}, \texttt{side1}}{\{A=left\}}{\{A=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cplxCheckSteps}
+\begin{NewMacroBox}{cplxCheckSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Frage}\en{question}}\marg{\de{Punkte}\en{points}}}
+\de{Schreibt die Rechnung dazu auf und beantwortet die Frage in Worten. Der Antwortsatz ist auch eine Lücke.}
+\en{Writes down the calculation and answers the question in words. The sentence with the answer is a gap, too.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocGaps
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxCheck[width=5.3]{collinear}{-1-i, 1+i/2, 3+2i}\quad
+\cplxCheck[width=5.3]{perpendicular}{0, 4+2i, 1+3i, 3-i}\par
+\cplxCheckSteps{collinear}{-1-i, 1+i/2, 3+2i}\par
+\cplxCheckSteps{perpendicular}{0, 4+2i, 1+3i, 3-i}
+\end{tkzexample}
+\de{Für vier Punkte auf einem Kreis entscheidet das Doppelverhältnis:}
+\en{For four points on a circle, the cross-ratio decides:}
+\begin{tkzexample}[wide]
+\cplxCheck[width=5.3]{concyclic}{5, 3+4i, -4+3i, -3-4i}\quad
+\cplxCheck[width=5.3]{concyclic}{0, 2, 2+2i, 3i}\par
+\cplxCheckSteps{concyclic}{5, 3+4i, -4+3i, -3-4i}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxCheck[width=5.3]{equilateral}
+  {1+i, 4+i, 5/2+(1+3sqrt(3)/2)i}\quad
+\cplxCheck[width=5.3]{similar}
+  {0, 2, 1+i, 3+i, 3+4i, 3/2+5/2*i}\par
+\cplxCheckSteps{equilateral}
+  {1+i, 4+i, 5/2+(1+3sqrt(3)/2)i}\par
+\cplxCheckSteps{similar}{0, 2, 1+i, 3+i, 3+4i, 3/2+5/2*i}
+\end{tkzexample}
+\de{Als Aufgabe, darunter mit Lösung:}
+\en{As an exercise, with the solution below:}
+\begin{tkzexample}[wide]
+\newcommand\aufgabe{%
+  \cplxCheckSteps[blank]{parallel}{0, 2+i, 1+2i, 5+4i}\par}
+\aufgabe
+\hhgymset{solutions}\aufgabe
+\end{tkzexample}
+
+\subsection{\de{Punkte berechnen}\en{Calculating points}}
+\hhgymMacroSection{cplxConstruct}
+\begin{NewMacroBox}{cplxConstruct}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aufgabe}\en{task}}\marg{\de{Punkte}\en{points}}}
+\de{Berechnet einen Punkt und zeichnet ihn ein. Die Aufgaben und ihre Punkte:
+\texttt{foot} (Lotfußpunkt $F$ von $P$ auf $AB$; Punkte $P,A,B$), \texttt{reflection} (Spiegelbild $P'$ von $P$ an $AB$; $P,A,B$),
+\texttt{intersection} (Schnittpunkt $S$ von $AB$ und $CD$), \texttt{division} (Mittelpunkt $M$ von $AB$ oder Teilpunkt $T$) und \texttt{rotation} (Bild $P'$ von $P$ bei der Drehung um $A$; $P,A$).}
+\en{Calculates a point and draws it. The tasks and their points:
+\texttt{foot} (foot $F$ of the perpendicular from $P$ to $AB$; points $P,A,B$), \texttt{reflection} (mirror image $P'$ of $P$ in $AB$; $P,A,B$),
+\texttt{intersection} (point $S$ common to $AB$ and $CD$), \texttt{division} (midpoint $M$ of $AB$ or point of division $T$) and \texttt{rotation} (image $P'$ of $P$ under the rotation about $A$; $P,A$).}
+\begin{hhgymTable}
+\OptHead
+\TOline{ratio}{1:1}{\de{bei \texttt{division}: Teilverhältnis $AT:TB$; eine negative Zahl teilt außen}\en{for \texttt{division}: ratio $AT:TB$; a negative number divides externally}}
+\TOline{angle}{90}{\de{bei \texttt{rotation}: Drehwinkel in Grad oder mit \texttt{pi}}\en{for \texttt{rotation}: angle in degrees or with \texttt{pi}}}
+\cplxDocPoints
+\hhgymPlace{\de{Punktnamen}\en{names of the points}, \texttt{angle}}{\{F=right\}}{\{F=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cplxConstructSteps}
+\begin{NewMacroBox}{cplxConstructSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Aufgabe}\en{task}}\marg{\de{Punkte}\en{points}}}
+\de{Schreibt die Rechnung zu diesem Punkt auf.}
+\en{Writes down the calculation of this point.}
+\begin{hhgymTable}
+\OptHead
+\TOline{ratio}{1:1}{\de{Teilverhältnis bei \texttt{division}}\en{ratio for \texttt{division}}}
+\TOline{angle}{90}{\de{Drehwinkel bei \texttt{rotation}}\en{angle for \texttt{rotation}}}
+\cplxDocGaps
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxConstruct[width=5.3]{foot}{1+4i, 0, 4+2i}\quad
+\cplxConstruct[width=5.3]{reflection}{1+4i, 0, 4+2i}\par
+\cplxConstructSteps{foot}{1+4i, 0, 4+2i}\par
+\cplxConstructSteps{reflection}{1+4i, 0, 4+2i}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxConstruct[width=5.3]{intersection}{0, 4+4i, 1+3i, 4}\quad
+\cplxConstruct[width=5.3, ratio=2:1]{division}{1+i, 4+4i}\par
+\cplxConstructSteps{intersection}{0, 4+4i, 1+3i, 4}\par
+\cplxConstructSteps[ratio=2:1]{division}{1+i, 4+4i}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxConstruct[width=5.3, angle=60]{rotation}{4+i, 1+i}\quad
+\cplxConstructSteps[angle=60]{rotation}{4+i, 1+i}
+\end{tkzexample}
+
+\subsection{\de{Besondere Punkte im Dreieck}\en{Special points of a triangle}}
+\hhgymMacroSection{cplxTriangle}
+\begin{NewMacroBox}{cplxTriangle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ecken}\en{vertices}}}
+\de{Zeichnet Umkreismittelpunkt $U$, Schwerpunkt $S$ und Höhenschnittpunkt $H$, die Höhen und die Eulergerade. Mit \texttt{vectors} entsteht $H$ als Summe:
+Von $U$ aus hängen die Zeiger zu den drei Ecken aneinander.}
+\en{Draws circumcentre $U$, centroid $S$ and orthocentre $H$, the altitudes and the Euler line. With \texttt{vectors}, $H$ arises as a sum:
+starting from $U$, the pointers to the three vertices are placed head to tail.}
+\begin{hhgymTable}
+\OptHead
+\TOline{circumcircle}{true}{\de{Umkreis}\en{circumcircle}}
+\TOline{altitudes}{true}{\de{Höhen; mit \texttt{vectors} ist die Vorgabe \texttt{false}}\en{altitudes; the default is \texttt{false} with \texttt{vectors}}}
+\TOline{euler line}{true}{\de{Eulergerade mit $S$; mit \texttt{vectors} ist die Vorgabe \texttt{false}}\en{Euler line with $S$; the default is \texttt{false} with \texttt{vectors}}}
+\TOline{nine point circle}{false}{\de{Neunpunktekreis mit Mittelpunkt $N$}\en{nine-point circle with centre $N$}}
+\TOline{vectors}{false}{\de{$H$ als Summe von Zeigern}\en{$H$ as a sum of pointers}}
+\cplxDocPoints
+\hhgymPlace{\de{Punktnamen}\en{names of the points}, \texttt{vector1}}{\{H=left\}}{\{H=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cplxTriangleSteps}
+\begin{NewMacroBox}{cplxTriangleSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ecken}\en{vertices}}}
+\de{Berechnet $U$, $H$, $S$ und den Mittelpunkt $N$ des Neunpunktekreises. Liegt $U$ im Ursprung, gilt einfach $h=a+b+c$.}
+\en{Calculates $U$, $H$, $S$ and the centre $N$ of the nine-point circle. If $U$ is the origin, simply $h=a+b+c$.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocGaps
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxTriangle[width=9, pos={U=left, S=right, H=right}]
+  {1+7i, -5-5i, 5-5i}\par
+\cplxTriangleSteps{1+7i, -5-5i, 5-5i}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxTriangle[width=9, vectors, pos={U=left, vector1=right,
+  vector3=below}]{1+7i, -5-5i, 5-5i}\par
+\cplxTriangle[width=7, nine point circle, euler line=false,
+  circumcircle=false]{0, 6, 2+4i}\par
+\cplxTriangleSteps{0, 6, 2+4i}
+\end{tkzexample}
+
+\subsection{\de{Inversion am Kreis}\en{Inversion in a circle}}
+\hhgymMacroSection{cplxInversion}
+\begin{NewMacroBox}{cplxInversion}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte und Gleichungen}\en{points and equations}}}
+\de{Spiegelt Punkte, Geraden und Kreise am Kreis um $M$ mit Radius $r$, also mit $w=m+\dfrac{r^2}{\overline z-\overline m}$. Das Original ist blau, das Bild grün. Geraden und Kreise gibt man als Gleichung an,
+zum Beispiel \texttt{re(z)=2} oder \texttt{|z-1|=1}. Das Argument darf leer sein. Koordinaten: \texttt{\meta{name}-center} am Mittelpunkt, \texttt{\meta{name}-P'} am Bild von $P$.}
+\en{Inverts points, lines and circles in the circle about $M$ with radius $r$, that is, by $w=m+\dfrac{r^2}{\overline z-\overline m}$. The original is blue, the image green. Lines and circles are given by an equation,
+for example \texttt{re(z)=2} or \texttt{|z-1|=1}. The argument may be empty. Coordinates: \texttt{\meta{name}-center} at the centre, \texttt{\meta{name}-P'} at the image of $P$.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocInversion
+\TOline{construction}{false}{\de{Bildpunkt mit Tangenten konstruieren}\en{construct the image point with tangents}}
+\TOline{polygon}{false}{\de{Punkte zu einem Vieleck verbinden; seine Seiten werden zu Kreisbögen}\en{join the points to a polygon; its sides become circular arcs}}
+\TOline{image grid}{false}{\de{Bild des Gitters; ein Wert ist der Abstand der Gitterlinien, sonst $r/2$}\en{image of the grid; a value is the distance of the grid lines, otherwise $r/2$}}
+\cplxDocPoints
+\hhgymPlace{\de{Punktnamen}\en{names of the points}, \texttt{center}}{\{P'=below\}}{\{P'=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cplxInversionSteps}
+\begin{NewMacroBox}{cplxInversionSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{ein Punkt oder eine Gleichung}\en{one point or one equation}}}
+\de{Berechnet das Bild eines Punkts, einer Geraden oder eines Kreises. Bei Gleichungen sieht man, wann aus einer Geraden ein Kreis wird und umgekehrt.}
+\en{Calculates the image of a point, a line or a circle. For equations you see when a line becomes a circle and vice versa.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocInversion
+\cplxDocGaps
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxInversion[width=5.3, radius=2, construction]{3+i}\quad
+\cplxInversion[width=5.3, center=1+i, radius=2]{P=4+2i}\par
+\cplxInversionSteps[radius=2]{3+i}\qquad
+\cplxInversionSteps[center=1+i, radius=2]{P=4+2i}
+\end{tkzexample}
+\de{Eine Gerade, die nicht durch $M$ geht, wird zu einem Kreis durch $M$; ein Kreis durch $M$ wird zu einer Geraden:}
+\en{A line that does not pass through $M$ becomes a circle through $M$; a circle through $M$ becomes a line:}
+\begin{tkzexample}[wide]
+\cplxInversion[width=5.3, radius=2]{re(z)=3}\quad
+\cplxInversion[width=5.3, radius=2]{|z-1|=1, |z-3i|=1}\par
+\cplxInversionSteps[radius=2]{re(z)=3}\par
+\cplxInversionSteps[radius=2]{|z-1|=1}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxInversion[width=5.3, radius=2, polygon]
+  {2+i, 4+i, 4+3i, 2+3i}\quad
+\cplxInversion[width=5.3, image grid]{}
+\end{tkzexample}
+\de{Die Abbildung $z\mapsto\frac1z$ ist die Inversion am Einheitskreis mit anschließender Spiegelung an der reellen Achse, denn $\frac1z$ ist zu $\frac{1}{\overline z}$ konjugiert.}
+\en{The map $z\mapsto\frac1z$ is the inversion in the unit circle followed by the reflection in the real axis, since $\frac1z$ is the conjugate of $\frac{1}{\overline z}$.}
+
+\subsection{\de{Sätze und Beweise}\en{Theorems and proofs}}
+\hhgymMacroSection{cplxTheorem}
+\begin{NewMacroBox}{cplxTheorem}{\oarg{\de{Optionen}\en{options}}\marg{\de{Satz}\en{theorem}}}
+\de{Zeichnet die Figur zu einem Satz: \texttt{napoleon}, \texttt{van aubel}, \texttt{varignon}, \texttt{ptolemy}, \texttt{thales}, \texttt{inscribed angle}, \texttt{orthocenter}, \texttt{euler line} oder \texttt{nine point circle}.
+Bei den letzten drei gelten auch die Optionen von \cs{cplxTriangle}.}
+\en{Draws the figure of a theorem: \texttt{napoleon}, \texttt{van aubel}, \texttt{varignon}, \texttt{ptolemy}, \texttt{thales}, \texttt{inscribed angle}, \texttt{orthocenter}, \texttt{euler line} or \texttt{nine point circle}.
+For the last three, the options of \cs{cplxTriangle} apply as well.}
+\begin{hhgymTable}
+\OptHead
+\TOline{points}{\cplxDocAuto}{\de{eigene Punkte, zum Beispiel \texttt{\{0, 4, 1+3i\}}}\en{your own points, for example \texttt{\{0, 4, 1+3i\}}}}
+\TOline{method}{sides}{\de{bei \texttt{ptolemy}: \texttt{sides} oder \texttt{inversion}}\en{for \texttt{ptolemy}: \texttt{sides} or \texttt{inversion}}}
+\TOline{radius}{\cplxDocAuto}{\de{Radius des Inversionskreises bei \texttt{method=inversion}}\en{radius of the circle of inversion for \texttt{method=inversion}}}
+\cplxDocPoints
+\hhgymPlace{\de{Punktnamen}\en{names of the points}, \texttt{angle1}, \texttt{center angle}}{\{P=left\}}{\{P=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cplxTheoremProof}
+\begin{NewMacroBox}{cplxTheoremProof}{\oarg{\de{Optionen}\en{options}}\marg{\de{Satz}\en{theorem}}}
+\de{Schreibt Behauptung und Beweis mit komplexen Zahlen auf. Mit \texttt{points} folgt eine Probe mit diesen Zahlen.}
+\en{Writes down the claim and its proof with complex numbers. With \texttt{points}, a check with these numbers follows.}
+\begin{hhgymTable}
+\OptHead
+\TOline{points}{---}{\de{Punkte für die Probe}\en{points for the check}}
+\TOline{method}{sides}{\de{bei \texttt{ptolemy}: \texttt{sides} oder \texttt{inversion}}\en{for \texttt{ptolemy}: \texttt{sides} or \texttt{inversion}}}
+\cplxDocGaps
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Der Satz von Napoleon:}
+\en{Napoleon's theorem:}
+\begin{tkzexample}[wide]
+\cplxTheorem[width=7]{napoleon}\par
+\cplxTheoremProof[points={0, 4, 1+3i}]{napoleon}
+\end{tkzexample}
+\de{Der Satz von van Aubel:}
+\en{Van Aubel's theorem:}
+\begin{tkzexample}[wide]
+\cplxTheorem[width=7]{van aubel}\par
+\cplxTheoremProof[points={0, 5, 4+3i, 1+2i}]{van aubel}
+\end{tkzexample}
+\de{Der Satz von Varignon als Lückentext:}
+\en{Varignon's theorem with gaps:}
+\begin{tkzexample}[wide]
+\cplxTheorem[width=6]{varignon}\par
+\cplxTheoremProof[blank, points={0, 5+i, 3+4i, -1+3i}]{varignon}
+\end{tkzexample}
+\de{Der Satz von Ptolemäus, zuerst mit der Dreiecksungleichung, dann durch Inversion an einem Kreis um $A$:}
+\en{Ptolemy's theorem, first with the triangle inequality, then by inversion in a circle about $A$:}
+\begin{tkzexample}[wide]
+\cplxTheorem[width=6]{ptolemy}\par
+\cplxTheoremProof[points={5, 3+4i, -4+3i, -3-4i}]{ptolemy}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxTheorem[width=9, method=inversion]{ptolemy}\par
+\cplxTheoremProof[method=inversion]{ptolemy}
+\end{tkzexample}
+\de{Der Satz des Thales und der Umfangswinkelsatz:}
+\en{Thales's theorem and the inscribed angle theorem:}
+\begin{tkzexample}[wide]
+\cplxTheorem[width=5.3]{thales}\quad
+\cplxTheorem[width=5.3, pos={center angle=right}]
+  {inscribed angle}\par
+\cplxTheoremProof[points={-5, 5, 3+4i}]{thales}
+\cplxTheoremProof{inscribed angle}
+\end{tkzexample}
+\de{Höhenschnittpunkt, Eulergerade und Neunpunktekreis:}
+\en{Orthocentre, Euler line and nine-point circle:}
+\begin{tkzexample}[wide]
+\cplxTheorem[width=5.3]{orthocenter}\quad
+\cplxTheorem[width=5.3]{nine point circle}\par
+\cplxTheoremProof{orthocenter}
+\cplxTheoremProof{euler line}
+\cplxTheoremProof{nine point circle}
+\end{tkzexample}
+\de{Schritt für Schritt:}
+\en{Step by step:}
+\begin{tkzexample}[wide]
+\cplxTheorem[width=5.3, step=2]{napoleon}\quad
+\cplxTheorem[width=5.3, step=3, highlight]{napoleon}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{cplx straight line}{draw, line width=0.7pt}{\de{Gerade, Kreis oder Seite}\en{line, circle or side}}
+\hhgymStyle{line}{cplx auxiliary}{draw=black!60, line width=0.5pt, densely dashed}{\de{Hilfslinie: Lot, Höhe, Strahl}\en{auxiliary line: perpendicular, altitude, ray}}
+\hhgymStyle{line}{cplx euler line}{draw=orange!85!black, line width=0.9pt}{\de{Eulergerade}\en{Euler line}}
+\hhgymStyle{line}{cplx nine point circle}{draw=green!50!black, line width=0.8pt}{\de{Neunpunktekreis}\en{nine-point circle}}
+\hhgymStyle{line}{cplx inversion circle}{draw=black!70, line width=0.8pt, densely dashed}{\de{Kreis der Inversion}\en{circle of inversion}}
+\hhgymStyle{line}{cplx original}{draw, line width=0.9pt}{\de{Gerade oder Kreis vor der Inversion}\en{line or circle before the inversion}}
+\hhgymStyle{line}{cplx image}{draw, line width=1.2pt}{\de{Bild der Inversion, Strecken im Satz}\en{image under the inversion, segments of a theorem}}
+\hhgymStyle{line}{cplx image grid}{draw=cplxcolor!55, line width=0.35pt}{\de{Bild des Gitters}\en{image of the grid}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx inversion circle/.append style={draw=orange, solid},
+  cplx image/.append style={line width=2pt},
+  cplx euler line/.append style={draw=purple, dashed}}
+\cplxInversion[width=5.3, radius=2]{im(z)=1}\quad
+\cplxTriangle[width=5.3]{0, 6, 2+5i}
+\end{tkzexample}

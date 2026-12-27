@@ -704,6 +704,40 @@ end
 ------------------------------------------------------------------------
 -- \cplxDescribe: die Menge in Worten
 ------------------------------------------------------------------------
+-- Menge einer Gleichung
+local function words(s, C)
+  local st = C.st
+  local function M(s) return "\\ensuremath{" .. s .. "}" end
+  local function z(x) return M((G.tex(x, st))) end
+  local function r(x) return M((G.rtex(x, st))) end
+  local function say(de, en) return C.lang == "de" and de or en end
+  local t
+  if s.kind == "circle" then
+    t = say("Kreis um " .. z(s.c) .. " mit Radius " .. r(s.r), "circle about " .. z(s.c) .. " with radius " .. r(s.r))
+    if s.a then t = t .. say(" (Apolloniuskreis zu " .. z(s.a) .. " und " .. z(s.b) .. ")", " (circle of Apollonius of " .. z(s.a) .. " and " .. z(s.b) .. ")") end
+  elseif s.kind == "line" and s.a then t = say("Mittelsenkrechte der Strecke von " .. z(s.a) .. " nach " .. z(s.b), "perpendicular bisector of the segment from " .. z(s.a) .. " to " .. z(s.b))
+  elseif s.kind == "line" then
+    local v = value(s.p) ~= 0 and value(s.q) ~= 0
+    if v then
+      local w = G.div(new(s.d), new(s.p))                   -- Schnitt mit der reellen Achse
+      local dir = select(2, G.polar(new(G.rneg(s.q), s.p)))
+      if value(dir) >= 180 then dir = G.rsub(dir, G.real(180)) end
+      t = say("Gerade durch " .. z(w) .. " mit dem Steigungswinkel " .. M((G.angletex(dir, st))), "line through " .. z(w) .. " with inclination " .. M((G.angletex(dir, st))))
+    elseif value(s.q) == 0 then t = say("Parallele zur imaginären Achse durch ", "parallel to the imaginary axis through ") .. z(new(G.rdiv(s.d, s.p)))
+    else t = say("Parallele zur reellen Achse durch ", "parallel to the real axis through ") .. z(new(0, G.rdiv(s.d, s.q))) end
+    if G.riszero(s.d) and value(s.q) == 0 then t = say("imaginäre Achse", "imaginary axis") elseif G.riszero(s.d) and value(s.p) == 0 then t = say("reelle Achse", "real axis") end
+  elseif s.kind == "ray" then
+    t = say("Strahl von " .. z(s.a) .. " aus unter dem Winkel " .. M((G.angletex(s.w, st))) .. ", ohne den Anfangspunkt",
+      "ray from " .. z(s.a) .. " at the angle " .. M((G.angletex(s.w, st))) .. ", without its starting point")
+  elseif s.kind == "point" then t = say("nur der Punkt ", "only the point ") .. z(s.c)
+  elseif s.kind == "empty" then t = say("leere Menge", "empty set")
+  elseif s.kind == "plane" then t = say("ganze Zahlenebene", "whole complex plane")
+  elseif s.name == "ellipse" then t = say("Ellipse mit den Brennpunkten " .. z(s.a) .. " und " .. z(s.b) .. " und der Hauptachse " .. r(s.s), "ellipse with foci " .. z(s.a) .. " and " .. z(s.b) .. " and major axis " .. r(s.s))
+  elseif s.name == "hyperbola" then
+    t = say("Hyperbelast mit den Brennpunkten " .. z(s.a) .. " und " .. z(s.b), "branch of a hyperbola with foci " .. z(s.a) .. " and " .. z(s.b))
+  end
+  return t
+end
 T.textknown.cplxDescribe = "variable"
 T.texts.cplxDescribe = function(a, m, C)
   local L = guarded("cplxDescribe", function() return conditions(a[1], C, m) end)
@@ -727,30 +761,7 @@ T.texts.cplxDescribe = function(a, m, C)
         .. say(d.rel == "<=" and ", äußerer Rand gehört dazu" or ", ohne äußeren Rand", d.rel == "<=" and ", outer boundary included" or ", without the outer boundary")
     elseif d then warn("\\cplxDescribe: '" .. e.src .. "' kann das Paket nicht in Worte fassen") t = "?"
     elseif c.rel == "=" then
-      if s.kind == "circle" then
-        t = say("Kreis um " .. z(s.c) .. " mit Radius " .. r(s.r), "circle about " .. z(s.c) .. " with radius " .. r(s.r))
-        if s.a then t = t .. say(" (Apolloniuskreis zu " .. z(s.a) .. " und " .. z(s.b) .. ")", " (circle of Apollonius of " .. z(s.a) .. " and " .. z(s.b) .. ")") end
-      elseif s.kind == "line" and s.a then t = say("Mittelsenkrechte der Strecke von " .. z(s.a) .. " nach " .. z(s.b), "perpendicular bisector of the segment from " .. z(s.a) .. " to " .. z(s.b))
-      elseif s.kind == "line" then
-        local v = value(s.p) ~= 0 and value(s.q) ~= 0
-        if v then
-          local w = G.div(new(s.d), new(s.p))                   -- Schnitt mit der reellen Achse
-          local dir = select(2, G.polar(new(G.rneg(s.q), s.p)))
-          if value(dir) >= 180 then dir = G.rsub(dir, G.real(180)) end
-          t = say("Gerade durch " .. z(w) .. " mit dem Steigungswinkel " .. M((G.angletex(dir, st))), "line through " .. z(w) .. " with inclination " .. M((G.angletex(dir, st))))
-        elseif value(s.q) == 0 then t = say("Parallele zur imaginären Achse durch ", "parallel to the imaginary axis through ") .. z(new(G.rdiv(s.d, s.p)))
-        else t = say("Parallele zur reellen Achse durch ", "parallel to the real axis through ") .. z(new(0, G.rdiv(s.d, s.q))) end
-        if G.riszero(s.d) and value(s.q) == 0 then t = say("imaginäre Achse", "imaginary axis") elseif G.riszero(s.d) and value(s.p) == 0 then t = say("reelle Achse", "real axis") end
-      elseif s.kind == "ray" then
-        t = say("Strahl von " .. z(s.a) .. " aus unter dem Winkel " .. M((G.angletex(s.w, st))) .. ", ohne den Anfangspunkt",
-          "ray from " .. z(s.a) .. " at the angle " .. M((G.angletex(s.w, st))) .. ", without its starting point")
-      elseif s.kind == "point" then t = say("nur der Punkt ", "only the point ") .. z(s.c)
-      elseif s.kind == "empty" then t = say("leere Menge", "empty set")
-      elseif s.kind == "plane" then t = say("ganze Zahlenebene", "whole complex plane")
-      elseif s.name == "ellipse" then t = say("Ellipse mit den Brennpunkten " .. z(s.a) .. " und " .. z(s.b) .. " und der Hauptachse " .. r(s.s), "ellipse with foci " .. z(s.a) .. " and " .. z(s.b) .. " and major axis " .. r(s.s))
-      elseif s.name == "hyperbola" then
-        t = say("Hyperbelast mit den Brennpunkten " .. z(s.a) .. " und " .. z(s.b), "branch of a hyperbola with foci " .. z(s.a) .. " and " .. z(s.b))
-      end
+      t = words(s, C)
     elseif s.kind == "circle" then
       t = (s.sign > 0) and say("Kreisscheibe um ", "disc about ") or say("Äußeres des Kreises um ", "exterior of the circle about ")
       t = t .. z(s.c) .. say(" mit Radius ", " with radius ") .. r(s.r) .. (c.rel == "<=" and say(", mit Rand", ", boundary included") or say(", ohne Rand", ", without its boundary"))
@@ -773,7 +784,7 @@ end
 -- Figuren
 ------------------------------------------------------------------------
 local ready = { square = "A=0, B=1, C=1+i, D=i", triangle = "A=0, B=2, C=i", flag = "0, 2i, 1+1.5i, i", F = "0, 2i, 1.2+2i, 1.2+1.6i, 0.4+1.6i, 0.4+1.2i, 1+1.2i, 1+0.8i, 0.4+0.8i, 0.4" }
-local function figure(src, C)
+local function figure(src, C, letters)
   src = K.trim(K.stripbraces(src))
   local L = { ready = ready[src] ~= nil }
   for _, s in ipairs(K.splittop(ready[src] or src)) do
@@ -782,7 +793,7 @@ local function figure(src, C)
       local n, v = s:match("^(%a[%w_']*)%s*=%s*(.+)$")
       local z = T.number(v or s, C.names)
       if not z then return nil end
-      z.vertex = n or z.name
+      z.vertex = n or letters and letters:sub(#L + 1, #L + 1) or z.name
       L[#L + 1] = z
     end
   end
@@ -1035,4 +1046,8 @@ T.cmd.cplxTransform = function(_, m, C, arg)
   end
   hide(S, 1)
 end
+
+-- fuer weitere Bibliotheken
+T.geo = { figure = figure, polygon = polygon, through = through, draw = draw, conditions = conditions, windowpoints = windowpoints,
+  curves = curves, words = words, guarded = guarded, middle = middle }
 end
