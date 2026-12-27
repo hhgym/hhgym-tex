@@ -128,7 +128,7 @@ local function coloring(m, cmd, default)
 end
 local function pngname(C, i) return (C.q.outfile:gsub("%.tex$", "")) .. (i and "-" .. i or "") .. ".png" end
 local function put(C, file, x1, y1, x2, y2)
-  C.o:emit(("\\hhgym@image{%s}{%s}{%s}{%s}{%s}%%"):format(file, fmt(x1), fmt(y1), fmt(x2), fmt(y2)))
+  C.o:emit(("\\cplxImage{%s}{%s}{%s}{%s}{%s}%%"):format(file, fmt(x1), fmt(y1), fmt(x2), fmt(y2)))
 end
 -- Zeichen fuer Nullstellen und Pole, dazu Beschriftung nach label
 local function marks(C, m, L, P, place)                         -- P(q) -> Punkt in cm
