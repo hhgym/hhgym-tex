@@ -1,0 +1,118 @@
+% hhgym-complex, Bibliothek / library iteration
+\hhgymLibrarySection{iteration}{\de{Iteration in der Zahlenebene}\en{Iteration in the complex plane}}\label{sec:iteration}
+\de{Man setzt eine Zahl in einen Term ein, das Ergebnis wieder und so weiter. Bei $z^2+c$ führt das zu den Julia-Mengen und zur Mandelbrot-Menge. Die Bibliothek zeigt den Weg einzelner Zahlen. Ausschnitte, Vergrößerungen und andere Farben der Fraktale zeichnet \textsf{hhgym-fractal}. Die Bilder im Hintergrund speichert das Paket als PNG-Dateien neben dem Dokument.}
+\en{Insert a number into an expression, then the result again, and so on. For $z^2+c$ this leads to the Julia sets and the Mandelbrot set. The library shows the way of single numbers. Sections, zooms and other colors of the fractals are drawn by \textsf{hhgym-fractal}. The package stores the background pictures as PNG files next to the document.}
+
+\subsection{\de{Bahn einer Zahl}\en{Orbit of a number}}
+\hhgymMacroSection{cplxIterate}
+\begin{NewMacroBox}{cplxIterate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Startzahl}\en{starting number}}}
+\de{Zeichnet die Punkte $z_0$, $z_1$, $z_2$, \dots\ nacheinander. Im Hintergrund sind alle Startzahlen gelb, deren Folge beschränkt bleibt. Die anderen sind blau, umso dunkler, je länger es dauert, bis die Folge davonläuft.}
+\en{Draws the points $z_0$, $z_1$, $z_2$, \dots\ one after the other. In the background all starting numbers whose sequence stays bounded are yellow. The others are blue, the darker the longer it takes until the sequence runs away.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{\cplxDocAuto}{\de{Zahl der Schritte: \texttt{30}, mit \texttt{construction} \texttt{4}}\en{number of steps: \texttt{30}, with \texttt{construction} \texttt{4}}}
+\TOline{construction}{false}{\de{jeden Schritt von $z^2+c$ zerlegen: Quadrieren als Drehstreckung, dann Verschieben um $c$}\en{split every step of $z^2+c$: squaring as rotation with scaling, then shifting by $c$}}
+\TOline{background}{true}{\de{Startzahlen nach dem Verhalten färben}\en{color the starting numbers by their behavior}}
+\TOline{labels}{\cplxDocAuto}{\de{so viele Punkte beschriften: \texttt{4}, mit \texttt{construction} alle; auch \texttt{true} oder \texttt{false}}\en{label this many points: \texttt{4}, with \texttt{construction} all; also \texttt{true} or \texttt{false}}}
+\TOline{label}{name}{\de{\texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{\texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{iterations}{\cplxDocAuto}{\de{höchste Schrittzahl für die Farben: \texttt{120}, bei anderen Termen als $z^2+c$ \texttt{50}}\en{highest number of steps for the colors: \texttt{120}, for expressions other than $z^2+c$ \texttt{50}}}
+\cplxDocResolution{60}
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\TOline{width}{6}{\de{Breite in cm}\en{width in cm}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-0}, \texttt{\meta{name}-1}, \dots}\en{prefix of the coordinates \texttt{\meta{name}-0}, \texttt{\meta{name}-1}, \dots}}
+\hhgymPlace{\texttt{z0}, \texttt{z1}, \dots}{\{z0=left\}}{\{z0=3mm\}}
+\TOline{blank}{false}{\de{nur die Startzahl; \texttt{solutions} zeigt die Bahn}\en{only the starting number; \texttt{solutions} shows the orbit}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxIterate[width=5.4]{z^2-0.5+0.5i}{0.6+0.2i}\quad
+\cplxIterate[width=5.4]{z^2-1}{0.6i}
+\end{tkzexample}
+\de{Ein Schritt besteht aus zwei Teilen. Der violette Bogen führt von $z$ zu $z^2$, der orange Pfeil verschiebt um $c$:}
+\en{One step consists of two parts. The violet arc leads from $z$ to $z^2$, the orange arrow shifts by $c$:}
+\begin{tkzexample}[wide]
+\cplxIterate[construction, steps=3, width=5.4, background=false]
+  {z^2-0.4+0.6i}{0.5+0.5i}\quad
+\cplxIterate[construction, steps=3, width=5.4]
+  {z^2-0.4+0.6i}{0.5+0.5i}
+\end{tkzexample}
+\de{Auch andere Terme gehen. Das Newton-Verfahren für $z^3=1$ endet bei einer der drei Einheitswurzeln:}
+\en{Other expressions work as well. Newton's method for $z^3=1$ ends at one of the three roots of unity:}
+\begin{tkzexample}[wide]
+\cplxIterate[background=false, unit circle, steps=8, width=6]
+  {z-(z^3-1)/(3z^2)}{1.6+1.2i}
+\end{tkzexample}
+\hhgymMacroSection{cplxIterateTable}
+\begin{NewMacroBox}{cplxIterateTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Startzahl}\en{starting number}}}
+\de{Schreibt die ersten Glieder als Tabelle und darunter, wie sich die Folge auf lange Sicht verhält. Dafür rechnet das Paket $4000$ Schritte und sucht Zyklen bis zur Länge $64$.}
+\en{Writes the first terms as a table and, below it, how the sequence behaves in the long run. For this the package calculates $4000$ steps and looks for cycles up to length $64$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{6}{\de{Zahl der Schritte, höchstens \texttt{30}}\en{number of steps, at most \texttt{30}}}
+\TOline{modulus}{true}{\de{Spalte mit den Beträgen}\en{column with the moduli}}
+\TOline{verdict}{true}{\de{Satz über das Verhalten}\en{sentence about the behavior}}
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\cplxDocGaps
+\cplxDocFormat
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxIterateTable{z^2-1}{i}\quad
+\cplxIterateTable{z^2+i/2}{1}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxIterateTable[steps=4]{z^2-0.5+0.5i}{0}\par\medskip
+\cplxIterateTable[blank, steps=3]{z^2-1}{0}
+\end{tkzexample}
+
+\subsection{\de{Mandelbrot-Menge}\en{Mandelbrot set}}
+\hhgymMacroSection{cplxParameter}
+\begin{NewMacroBox}{cplxParameter}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Trägt Werte von $c$ in die Mandelbrot-Menge ein. Gelb sind alle $c$, bei denen die Folge $z\mapsto z^2+c$ mit dem Start $0$ beschränkt bleibt. Genau dann hängt die zugehörige Julia-Menge zusammen.}
+\en{Marks values of $c$ in the Mandelbrot set. Yellow are all $c$ for which the sequence $z\mapsto z^2+c$ starting at $0$ stays bounded. Exactly then the corresponding Julia set is connected.}
+\begin{hhgymTable}
+\OptHead
+\TOline{periods}{false}{\de{Länge des Zyklus in die größten Bereiche schreiben, dazu den Rand der Bereiche $1$ und $2$}\en{write the length of the cycle into the largest regions and draw the boundary of the regions $1$ and $2$}}
+\TOline{label}{true}{\de{\texttt{true}: Name, sonst Wert; \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{\texttt{true}: name, otherwise value; \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{iterations}{200}{\de{höchste Schrittzahl; für starke Vergrößerungen mehr}\en{highest number of steps; use more for strong zooms}}
+\cplxDocResolution{60}
+\TOline{domain}{-2.2:0.8}{\de{Ausschnitt waagerecht}\en{horizontal section}}
+\TOline{range}{-1.25:1.25}{\de{Ausschnitt senkrecht}\en{vertical section}}
+\TOline{width}{6.5}{\de{Breite in cm}\en{width in cm}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-1}, \dots\ oder \texttt{\meta{name}-A}}\en{prefix of the coordinates \texttt{\meta{name}-1}, \dots\ or \texttt{\meta{name}-A}}}
+\hhgymPlace{\texttt{A}, \texttt{1}, \dots}{\{A=left\}}{\{A=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxParameter[periods]{A=-0.5+0.5i, B=-1.75, C=0.4+0.4i}\quad
+\cplxParameter[width=4.5, domain=-0.4:0.1, range=0.6:1.08]{i}
+\end{tkzexample}
+\de{Liegt $c$ in der Menge, hängt die Julia-Menge zusammen. Außerhalb zerfällt sie in einzelne Punkte:}
+\en{If $c$ lies in the set, the Julia set is connected. Outside it falls apart into single points:}
+\begin{tkzexample}[wide]
+\foreach \f in {z^2-0.5+0.5i, z^2-1.75, z^2+0.4+0.4i} {%
+  \cplxIterate[width=3.4, axis names=none, labels=false]{\f}{0}}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{cplx orbit}{draw=red!75!black, line width=0.7pt}{\de{Strecken der Bahn}\en{segments of the orbit}}
+\hhgymStyle{dot}{cplx orbit point}{circle, fill=red!75!black, draw=white, line width=0.3pt, inner sep=0pt, minimum size=4pt}{\de{Punkt der Bahn}\en{point of the orbit}}
+\hhgymStyle{text}{cplx orbit label}{inner sep=1pt, font=\cs{footnotesize}, text=red!60!black}{\de{Beschriftung der Punkte}\en{labels of the points}}
+\hhgymStyle{line}{cplx square}{draw=violet, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{Quadrieren}\en{squaring}}
+\hhgymStyle{line}{cplx shift}{draw=orange!90!black, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{Verschieben um $c$}\en{shifting by $c$}}
+\hhgymStyle{line}{cplx bulb}{draw=black!70, line width=0.6pt}{\de{Rand der Bereiche bei \texttt{periods}}\en{boundary of the regions for \texttt{periods}}}
+\hhgymStyle{dot}{cplx parameter}{circle, fill=red!75!black, draw=white, line width=0.5pt, inner sep=0pt, minimum size=5pt}{\de{Wert von $c$}\en{value of $c$}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx orbit/.append style={draw=black, line width=1pt},
+  cplx orbit point/.append style={fill=yellow, draw=black},
+  cplx orbit label/.append style={text=black, fill=white}}
+\cplxIterate[width=5, steps=12]{z^2-0.12+0.74i}{0}
+\end{tkzexample}

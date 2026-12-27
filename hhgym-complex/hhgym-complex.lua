@@ -9,7 +9,8 @@
 -- Teile: -plane (Zahlenebene, Punkte, Zeiger), -forms (Umrechnung, Werte), -operations (Rechenarten), -expression (Terme),
 -- -roots (Gleichungen), -geometry (Ortsmengen, Abbildungen),
 -- -euclidean (Geometrie rechnen, Inversion, Saetze), -mappings (Abbildungen, Moebius),
--- -coloring (Farbbilder, Nullstellen, Betragsgebirge), -sphere (Zahlenkugel), -analysis (Reihen, Integrale). Ein Teil ergaenzt
+-- -coloring (Farbbilder, Nullstellen, Betragsgebirge), -sphere (Zahlenkugel), -analysis (Reihen, Integrale),
+-- -phasors (Wechselstrom), -iteration (Iteration z^2 + c). Ein Teil ergaenzt
 -- T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>, T.textknown.<Befehl>.
 -- Gezeichnet wird in cm; C.o rechnet in Einheiten der Zahlenebene um (C.V.u: cm je Einheit).
 local T = {}
@@ -131,6 +132,8 @@ require("hhgym-complex-mappings")(T)
 require("hhgym-complex-coloring")(T)
 require("hhgym-complex-sphere")(T)
 require("hhgym-complex-analysis")(T)
+require("hhgym-complex-phasors")(T)
+require("hhgym-complex-iteration")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

@@ -1,0 +1,197 @@
+% hhgym-complex, Bibliothek / library phasors
+\hhgymLibrarySection{phasors}{\de{Zeiger im Wechselstromkreis}\en{Phasors in AC circuits}}\label{sec:phasors}
+\de{Sinusförmige Spannungen und Ströme beschreibt man durch komplexe Zahlen. Die Bibliothek zeichnet Zeigerbilder, Widerstandsdreiecke, Ortskurven und Leistungsdreiecke und schreibt die Rechnung dazu. Mit \texttt{imaginary unit=j} schreibt das Paket $\mathrm j$ statt $\mathrm i$, wie in der Elektrotechnik üblich.
+Bauteile heißen nach ihrer Art \texttt{R}, \texttt{L}, \texttt{C} oder zum Beispiel \texttt{L1}. Werte dürfen einen Vorsatz tragen: \texttt{4.7k}, \texttt{20m}, \texttt{10u}, auch mit Einheit wie \texttt{10uF}. Schaltbilder zeichnet \textsf{circuitikz}.}
+\en{Sinusoidal voltages and currents are described by complex numbers. The library draws phasor diagrams, impedance triangles, locus curves and power triangles and writes the calculation. With \texttt{imaginary unit=j} the package writes $\mathrm j$ instead of $\mathrm i$, as is usual in electrical engineering.
+Components are named after their kind: \texttt{R}, \texttt{L}, \texttt{C} or, for example, \texttt{L1}. Values may carry a prefix: \texttt{4.7k}, \texttt{20m}, \texttt{10u}, also with a unit such as \texttt{10uF}. Circuit diagrams are drawn by \textsf{circuitikz}.}
+\newcommand\cplxDocDigits{\TOline{significant digits}{3}{\de{Zahl der geltenden Ziffern}\en{number of significant digits}}}
+\newcommand\cplxDocFrequency{%
+\TOline{frequency}{50}{\de{Frequenz in Hertz}\en{frequency in hertz}}
+\TOline{omega}{\cplxDocAuto}{\de{Kreisfrequenz in $\frac1{\mathrm s}$ statt der Frequenz}\en{angular frequency in $\frac1{\mathrm s}$ instead of the frequency}}}
+\newcommand\cplxDocNetwork{\TOline{network}{\cplxDocAuto}{\de{Schaltung wie \texttt{R+L||C}: \texttt{+} in Reihe, \texttt{||} parallel, Klammern erlaubt; von selbst alles in Reihe}\en{circuit such as \texttt{R+L||C}: \texttt{+} in series, \texttt{||} in parallel, brackets allowed; by itself everything in series}}}
+\newcommand\cplxDocPhase{\TOline{angle}{name}{\de{Phasenwinkel $\varphi$: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{phase angle $\varphi$: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}}
+\newcommand\cplxDocSymbols[1]{\TOline{label}{#1}{\de{Beschriftung: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{labels: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}}
+
+\subsection{\de{Spannung und Strom}\en{Voltage and current}}
+\hhgymMacroSection{cplxPhasors}
+\begin{NewMacroBox}{cplxPhasors}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zeiger}\en{phasors}}}
+\de{Zeichnet Zeiger und daneben die Kurven, die beim Drehen entstehen. Die Länge eines Zeigers ist der Scheitelwert seiner Kurve. Größen mit demselben Anfangsbuchstaben haben denselben Maßstab. $\varphi$ ist der Winkel vom ersten Zeiger der zweiten Art zum ersten Zeiger der ersten, bei Spannung und Strom also $\varphi_U-\varphi_I$.}
+\en{Draws phasors and, next to them, the curves that arise when they rotate. The length of a phasor is the peak value of its curve. Quantities with the same first letter have the same scale. $\varphi$ is the angle from the first phasor of the second kind to the first one of the first kind, so for voltage and current it is $\varphi_U-\varphi_I$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{time}{true}{\de{Kurven über $\omega t$ zeichnen}\en{draw the curves over $\omega t$}}
+\TOline{periods}{1}{\de{Zahl der Perioden, höchstens \texttt{6}}\en{number of periods, at most \texttt{6}}}
+\TOline{turn}{0}{\de{alle Zeiger um diesen Winkel weiterdrehen, in Grad}\en{rotate all phasors further by this angle in degrees}}
+\TOline{chain}{false}{\de{Zeiger derselben Art aneinanderhängen und die Summe einzeichnen}\en{put phasors of the same kind end to end and draw the sum}}
+\cplxDocPhase
+\cplxDocSymbols{name}
+\TOline{units}{\{U=V, I=A\}}{\de{Einheiten zu den Anfangsbuchstaben}\en{units for the first letters}}
+\cplxDocDigits
+\TOline{project}{\cplxDocAuto}{\de{Linien von den Spitzen zu den Kurven; von selbst nicht bei \texttt{chain}}\en{lines from the tips to the curves; by itself not with \texttt{chain}}}
+\TOline{circle}{true}{\de{Kreise, auf denen sich die Spitzen bewegen}\en{circles on which the tips move}}
+\TOline{size}{1.8}{\de{Länge des längsten Zeigers in cm}\en{length of the longest phasor in cm}}
+\TOline{time width}{6}{\de{Breite der Kurven in cm}\en{width of the curves in cm}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten an den Spitzen, zum Beispiel \texttt{\meta{name}-U}}\en{prefix of the coordinates at the tips, for example \texttt{\meta{name}-U}}}
+\hhgymPlace{\texttt{U}, \texttt{I}, \dots, \texttt{phi}, \texttt{t}}{\{U=above\}}{\{U=3mm\}}
+\TOline{blank}{false}{\de{nur Achsen und Kreise; \texttt{solutions} zeigt alles}\en{only axes and circles; \texttt{solutions} shows everything}}
+\cplxDocStep
+\cplxDocStyle
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxPhasors{U=325, I=2.8 cis -40}
+\end{tkzexample}
+\de{Die Teilspannungen einer Reihenschaltung addieren sich als Zeiger, nicht als Beträge:}
+\en{The partial voltages of a series circuit add up as phasors, not as absolute values:}
+\begin{tkzexample}[wide]
+\cplxPhasors[chain, size=2.3, time width=5]
+  {U_R=100, U_L=150 cis 90, U_C=60 cis -90}\par\medskip
+\cplxPhasors[time=false, angle=both, turn=30, size=2.5]
+  {U=325, I=2.8 cis -40}
+\end{tkzexample}
+
+\subsection{\de{Widerstand bei einer Frequenz}\en{Impedance at one frequency}}
+\hhgymMacroSection{cplxImpedance}
+\begin{NewMacroBox}{cplxImpedance}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bauteile}\en{components}}}
+\de{Zeichnet das Widerstandsdreieck: ohmscher Widerstand nach rechts, $\cplxi X_L$ nach oben, $-\cplxi X_C$ nach unten. Bei einer Parallelschaltung addieren sich die Leitwerte, deshalb zeigt das Bild dann von selbst den Leitwert $Y=\frac1Z$.}
+\en{Draws the impedance triangle: resistance to the right, $\cplxi X_L$ upwards, $-\cplxi X_C$ downwards. In a parallel circuit the admittances add up, so by itself the picture then shows the admittance $Y=\frac1Z$.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocFrequency
+\cplxDocNetwork
+\TOline{quantity}{auto}{\de{\texttt{impedance}, \texttt{admittance} oder \texttt{auto}}\en{\texttt{impedance}, \texttt{admittance} or \texttt{auto}}}
+\cplxDocSymbols{name}
+\cplxDocPhase
+\cplxDocDigits
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-R}, \dots, \texttt{\meta{name}-Z}}\en{prefix of the coordinates \texttt{\meta{name}-R}, \dots, \texttt{\meta{name}-Z}}}
+\hhgymPlace{\texttt{R}, \texttt{L}, \dots, \texttt{Z} \de{oder}\en{or} \texttt{Y}, \texttt{phi}}{\{Z=above left\}}{\{Z=3mm\}}
+\TOline{blank}{false}{\de{nur die Achsen; \texttt{solutions} zeigt alles}\en{only the axes; \texttt{solutions} shows everything}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cplxImpedanceSteps}
+\begin{NewMacroBox}{cplxImpedanceSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bauteile}\en{components}}}
+\de{Rechnet den Widerstand der Schaltung vor. Teilschaltungen bekommen die Namen $Z_1$, $Z_2$, \dots}
+\en{Shows the calculation of the impedance of the circuit. Parts of the circuit are named $Z_1$, $Z_2$, \dots}
+\begin{hhgymTable}
+\OptHead
+\cplxDocFrequency
+\cplxDocNetwork
+\TOline{voltage}{}{\de{Spannung in Volt; damit folgt der Strom}\en{voltage in volts; this gives the current}}
+\cplxDocDigits
+\cplxDocGaps
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxset{imaginary unit=j}
+\cplxImpedance[width=5]{R=100, L=0.5, C=50u}\quad
+\cplxImpedanceSteps[voltage=230]{R=100, L=0.5, C=50u}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxset{imaginary unit=j}
+\cplxImpedance[network=R||L, label=both, width=5]{R=100, L=0.5}\quad
+\cplxImpedanceSteps[network=R+L||C, frequency=100]
+  {R=100, L=0.5, C=10u}
+\end{tkzexample}
+
+\subsection{\de{Ortskurve}\en{Locus curve}}
+\hhgymMacroSection{cplxLocusCurve}
+\begin{NewMacroBox}{cplxLocusCurve}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bauteile}\en{components}}}
+\de{Zeichnet, wie der Widerstand durch die Ebene wandert, wenn die Frequenz wächst. Der Pfeil zeigt in Richtung wachsender Frequenz. Ein offener roter Punkt markiert die Resonanz: Dort ist der Widerstand reell. Statt der Frequenz kann sich auch ein Bauteil ändern.}
+\en{Draws how the impedance moves through the plane as the frequency grows. The arrow points in the direction of growing frequency. An open red dot marks the resonance: there the impedance is real. Instead of the frequency a component may change.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocNetwork
+\TOline{quantity}{impedance}{\de{\texttt{impedance} oder \texttt{admittance}}\en{\texttt{impedance} or \texttt{admittance}}}
+\TOline{vary}{frequency}{\de{was sich ändert: \texttt{frequency} oder der Name eines Bauteils}\en{what changes: \texttt{frequency} or the name of a component}}
+\TOline{from}{\cplxDocAuto}{\de{Anfangswert; passt von selbst zu Resonanz oder Grenzfrequenz}\en{first value; by itself suits the resonance or cutoff frequency}}
+\TOline{to}{\cplxDocAuto}{\de{Endwert}\en{last value}}
+\TOline{marks}{none}{\de{Werte, die auf der Kurve markiert werden}\en{values that are marked on the curve}}
+\TOline{resonance}{true}{\de{Resonanz markieren}\en{mark the resonance}}
+\TOline{at}{}{\de{Zeiger zu diesem Wert}\en{pointer to this value}}
+\cplxDocFrequency
+\cplxDocSymbols{both}
+\cplxDocDigits
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-1}, \dots, \texttt{\meta{name}-resonance}, \texttt{\meta{name}-at}}\en{prefix of the coordinates \texttt{\meta{name}-1}, \dots, \texttt{\meta{name}-resonance}, \texttt{\meta{name}-at}}}
+\hhgymPlace{\texttt{1}, \texttt{2}, \dots, \texttt{resonance}, \texttt{at}}{\{1=left\}}{\{1=3mm\}}
+\TOline{blank}{false}{\de{nur die Achsen; \texttt{solutions} zeigt alles}\en{only the axes; \texttt{solutions} shows everything}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxLocusCurve[from=30, to=200, marks={40,50,100,150}, unit=0.006]
+  {R=100, L=0.5, C=10u}\qquad
+\cplxLocusCurve[quantity=admittance, at=60, width=4.4]
+  {R=100, L=0.5, C=10u}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxLocusCurve[network=R||C, marks=160, width=5]{R=1k, C=1u}\quad
+\cplxLocusCurve[vary=R, from=10, to=1k, quantity=admittance,
+  marks={50,157,300}, width=4.4]{R=100, L=0.5}
+\end{tkzexample}
+
+\subsection{\de{Leistung}\en{Power}}
+\hhgymMacroSection{cplxACPower}
+\begin{NewMacroBox}{cplxACPower}{\oarg{\de{Optionen}\en{options}}\marg{\de{Spannung}\en{voltage}}\marg{\de{Strom}\en{current}}}
+\de{Zeichnet das Leistungsdreieck aus Wirkleistung $P$, Blindleistung $Q$ und Scheinleistung $S$. Spannung und Strom sind Effektivwerte in Volt und Ampere. Mit \texttt{correct=0.95} kommt dazu, welche Blindleistung $Q_{\mathrm C}$ ein Kondensator liefern muss, damit der Leistungsfaktor $\cos\varphi$ auf $0{,}95$ steigt.}
+\en{Draws the power triangle of active power $P$, reactive power $Q$ and apparent power $S$. Voltage and current are effective values in volts and amperes. With \texttt{correct=0.95} it also shows the reactive power $Q_{\mathrm C}$ that a capacitor has to supply to raise the power factor $\cos\varphi$ to $0.95$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{correct}{}{\de{gewünschter Leistungsfaktor}\en{desired power factor}}
+\cplxDocSymbols{both}
+\cplxDocPhase
+\cplxDocDigits
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-P}, \texttt{\meta{name}-Q}, \texttt{\meta{name}-S}, \texttt{\meta{name}-S'}}\en{prefix of the coordinates \texttt{\meta{name}-P}, \texttt{\meta{name}-Q}, \texttt{\meta{name}-S}, \texttt{\meta{name}-S'}}}
+\hhgymPlace{\texttt{P}, \texttt{Q}, \texttt{S}, \texttt{S'}, \texttt{QC}, \texttt{phi}}{\{S=above left\}}{\{S=3mm\}}
+\TOline{blank}{false}{\de{nur die Achsen; \texttt{solutions} zeigt alles}\en{only the axes; \texttt{solutions} shows everything}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cplxACPowerSteps}
+\begin{NewMacroBox}{cplxACPowerSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Spannung}\en{voltage}}\marg{\de{Strom}\en{current}}}
+\de{Rechnet die Leistungen vor. Mit \texttt{correct} folgt auch die Kapazität des Kondensators, der parallel zum Verbraucher liegt.}
+\en{Shows the calculation of the powers. With \texttt{correct} it also gives the capacitance of the capacitor connected in parallel with the load.}
+\begin{hhgymTable}
+\OptHead
+\TOline{correct}{}{\de{gewünschter Leistungsfaktor}\en{desired power factor}}
+\cplxDocFrequency
+\cplxDocDigits
+\cplxDocGaps
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxACPower[width=4.4, correct=0.95, label=name]{230}{10 cis -50}\quad
+\cplxACPowerSteps[correct=0.95]{230}{10 cis -50}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxACPowerSteps[blank]{230}{2 cis -40}\qquad
+\hhgymset{solutions}\cplxACPowerSteps[blank]{230}{2 cis -40}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{cplx phasor circle}{draw=black!35, line width=0.4pt, densely dashed}{\de{Kreis der Zeigerspitze}\en{circle of the tip}}
+\hhgymStyle{line}{cplx phasor axis}{draw=black!70, line width=0.5pt}{\de{Achsenkreuz am Zeigerbild}\en{axes of the phasor diagram}}
+\hhgymStyle{line}{cplx wave}{draw, line width=1.1pt}{\de{Kurve über $\omega t$}\en{curve over $\omega t$}}
+\hhgymStyle{line}{cplx projection}{draw=black!50, line width=0.4pt, densely dotted}{\de{Linie von der Spitze zur Kurve}\en{line from the tip to the curve}}
+\hhgymStyle{line}{cplx locus}{draw, line width=1.2pt}{\de{Ortskurve}\en{locus curve}}
+\hhgymStyle{line}{cplx locus arrow}{draw, line width=1.2pt, -\{Stealth[length=7pt]\}}{\de{Pfeil auf der Ortskurve}\en{arrow on the locus curve}}
+\hhgymStyle{dot}{cplx resonance}{circle, fill=white, draw=red!75!black, line width=1pt, inner sep=0pt, minimum size=5.5pt}{\de{Resonanz}\en{resonance}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx phasor circle/.append style={solid},
+  cplx wave/.append style={line width=1.8pt},
+  cplx projection/.append style={draw=orange, solid}}
+\cplxPhasors[turn=60]{U=325, I=2.8 cis 90}
+\end{tkzexample}

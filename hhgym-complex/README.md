@@ -23,6 +23,7 @@ z² oder 1/z in zwei Ebenen, dazu Winkeltreue, Möbius-Abbildungen und Tragflüg
 `coloring` zeichnet Farbbilder und Betragsgebirge und findet Nullstellen und Pole.
 Die Bibliothek `sphere` zeichnet die Riemannsche Zahlenkugel. Die Bibliothek
 `analysis` rechnet mit Potenzreihen, Residuen und Wegintegralen und zeichnet Riemannsche Flächen.
+Die Bibliothek `phasors` rechnet und zeichnet im Wechselstromkreis, `iteration` verfolgt Folgen wie z → z² + c.
 
 ## Dokumentation
 
@@ -57,7 +58,7 @@ Die Bibliothek `sphere` zeichnet die Riemannsche Zahlenkugel. Die Bibliothek
 
 ## Bibliotheken
 
-Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings,coloring,sphere,analysis}` oder als Paketoption.
+Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings,coloring,sphere,analysis,phasors,iteration}` oder als Paketoption.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -69,6 +70,8 @@ Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings
 | `coloring` | `\cplxDomain`, `\cplxColorWheel`, `\cplxZeros`, `\cplxWinding`, `\cplxWindingSteps`, `\cplxLandscape` | Farbbilder, Nullstellen und Pole mit Ordnung, Argumentprinzip, Betragsgebirge |
 | `sphere` | `\cplxSphere`, `\cplxProject`, `\cplxProjectSteps`, `\cplxSphereCircle`, `\cplxSphereMap`, `\cplxSphereDomain` | Zahlenkugel mit Projektion, Kreise und Geraden, Abbildungen und Farbbilder auf der Kugel |
 | `analysis` | `\cplxEuler`, `\cplxEulerTable`, `\cplxTaylor`, `\cplxSeries`, `\cplxConvergence`, `\cplxResidues`, `\cplxPathIntegral`, `\cplxPathIntegralSteps`, `\cplxRiemannSurface` | Eulersche Formel, Potenz- und Laurentreihen, Residuen, Wegintegrale, Riemannsche Flächen |
+| `phasors` | `\cplxPhasors`, `\cplxImpedance`, `\cplxImpedanceSteps`, `\cplxLocusCurve`, `\cplxACPower`, `\cplxACPowerSteps` | Wechselstrom: Zeigerbild mit Kurven, Widerstände, Ortskurve, Leistung |
+| `iteration` | `\cplxIterate`, `\cplxIterateTable`, `\cplxParameter` | Bahnen unter z² + c und anderen Termen, Julia-Mengen, Mandelbrot-Menge |
 
 ## Benötigt
 

@@ -24,6 +24,8 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-moebius.lua` | Möbius-Abbildungen mit genauen Zahlen: aus drei Punkten, verketten, umkehren, Typ, Bilder von Kreisen und Geraden; genutzt von hhgym-complex |
 | `hhgym-base-stereographic.lua` | Riemannsche Zahlenkugel: Projektion vom Nordpol in beide Richtungen, Verdeckung, Raumkurven in sichtbare und verdeckte Stücke zerlegt; genutzt von hhgym-complex |
 | `hhgym-base-laurent.lua` | Potenz- und Laurentreihen von Termen mit genauen komplexen Zahlen; genutzt von hhgym-complex |
+| `hhgym-base-network.lua` | Schaltungen aus R, L und C: Bauteile mit Vorsätzen lesen, Widerstand bei einer Frequenz, technische Schreibweise; genutzt von hhgym-complex |
+| `hhgym-base-iteration.lua` | Iteration in der Zahlenebene: Bahn, Zyklen, Julia- und Mandelbrot-Menge; genutzt von hhgym-complex |
 | `hhgym-base-domaincolor.lua` | Farbbilder komplexer Funktionen (Farbton aus dem Winkel, Helligkeit aus dem Betrag), Farbkreis, Farbkugel, Betragsgebirge und beliebige Flächen als PNG, auch in Grau; genutzt von hhgym-complex |
 | `hhgym-base-png.lua` | PNG-Dateien schreiben (Farbkarten, Fraktale) |
 | `hhgym-base-view.lua` | gemeinsame 3D-Ansicht: Blickrichtung aus Azimut und Höhe (Bildachsen rechts/oben/zum Betrachter), Parallel- und Zentralprojektion, Umrechnung der tikz-3dplot-Winkel, `view={az}{el}` lesen (`View.angles`), Übergabe an luadraw (`View.luadraw` → `viewdir={az, 90-el}`) |

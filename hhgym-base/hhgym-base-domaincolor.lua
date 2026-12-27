@@ -12,6 +12,7 @@
 --       grau = true: Winkel als Helligkeit, dunkel bei -180 Grad bis hell bei 180 Grad
 --   Dc.kinds                                       Namen der Arten
 --   Dc.image(datei, f, fenster, nx, ny, art, grau)   PNG von f(x, y) -> u, v auf {x1, x2, y1, y2}
+--   Dc.paint(datei, f, fenster, nx, ny)            PNG aus einer Farbfunktion f(x, y) -> r, g, b
 --   Dc.disk(datei, n, art, grau, groesse)          Farbkreis mit n x n Punkten
 --   Dc.ball(datei, n, f, ansicht, lift, art, grau)  Kugel von aussen, n x n Punkte
 --   Dc.surface(datei, q) -> x1, x2, y1, y2         Betragsgebirge als PNG mit durchsichtigem Grund;
@@ -76,6 +77,22 @@ function M.image(file, f, w, nx, ny, kind, gray)
     for i = 1, nx do
       local u, v = f(w[1] + (i - 0.5) * hx, y)
       local r, g, b = M.color(u, v, kind, gray)
+      row[n + 1], row[n + 2], row[n + 3] = byte(r), byte(g), byte(b)
+      n = n + 3
+    end
+    rows[j] = filter(row, 3)
+  end
+  PNG.write(file, nx, ny, rows, { filtered = true })
+end
+
+-- beliebige Farbfunktion f(x, y) -> r, g, b
+function M.paint(file, f, w, nx, ny)
+  local rows = {}
+  local hx, hy = (w[2] - w[1]) / nx, (w[4] - w[3]) / ny
+  for j = 1, ny do
+    local y, row, n = w[4] - (j - 0.5) * hy, {}, 0
+    for i = 1, nx do
+      local r, g, b = f(w[1] + (i - 0.5) * hx, y)
       row[n + 1], row[n + 2], row[n + 3] = byte(r), byte(g), byte(b)
       n = n + 3
     end
