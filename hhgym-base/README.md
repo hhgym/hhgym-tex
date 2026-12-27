@@ -19,6 +19,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base.lua` | Optionen zerlegen (`trim`, `splittop`, `stripbraces`, `parse`), Ausdrücke auswerten (`eval`, `mathenv`), `bool`, Zahlformat `fmt`, Warnungen, Cache-Kopfzeile |
 | `hhgym-base-vec.lua` | Vektoren `{x,y,z}` und 3×3-Matrizen (Skalarprodukt, Kreuzprodukt, Drehungen, Newell-Normale, …) |
 | `hhgym-base-complex.lua` | komplexe Zahlen (Funktionen und Zahlen mit Rechenzeichen für Formeln) |
+| `hhgym-base-gaussian.lua` | genaue komplexe Zahlen mit Brüchen und Quadratwurzeln: Terme wie `3+4i`, `5 cis 30`, `2e^(i*pi/3)` lesen, rechnen, in allen drei Formen setzen; genutzt von hhgym-complex |
 | `hhgym-base-png.lua` | PNG-Dateien schreiben (Farbkarten, Fraktale) |
 | `hhgym-base-view.lua` | gemeinsame 3D-Ansicht: Blickrichtung aus Azimut und Höhe (Bildachsen rechts/oben/zum Betrachter), Parallel- und Zentralprojektion, Umrechnung der tikz-3dplot-Winkel, `view={az}{el}` lesen (`View.angles`), Übergabe an luadraw (`View.luadraw` → `viewdir={az, 90-el}`) |
 | `hhgym-base-curves.lua` | Kurvenkern: ebene Parameterkurven abtasten, Ableitungen, Tangente, Krümmung und Krümmungsmittelpunkt, Evolute, Abschneiden am Rechteck, Rollkurven (Hypo-/Epitrochoiden, Zahnstange); Kurvenstücke mit Ableitungen bis zur Ordnung 4 und Bogenlänge, abgeleitete Kurven (Evolvente, Parallel-, Fußpunkt-, Radialkurve, Inversion, Konchoide, Kaustik), Hüllkurven, implizite Kurven, Bézier-Ausgabe, Scheitel, Wendepunkte, Spitzen, Schnittpunkte, Fläche, Frenet-Dreibein; genutzt von hhgym-curves, hhgym-conics und hhgym-spirograph |

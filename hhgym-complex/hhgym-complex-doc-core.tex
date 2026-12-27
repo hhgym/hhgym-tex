@@ -1,0 +1,407 @@
+% hhgym-complex: Kern / core
+% Beispiele in Zeilenbreite: \par trennt Bilder / examples as wide as the text
+\pgfkeys{/tkzexample/wide/.style={vbox, pre={\setlength\parskip{8pt}}}}
+% Optionen, die viele Befehle teilen / options shared by many commands
+\newcommand\cplxDocAuto{\de{automatisch}\en{automatic}}
+\newcommand\cplxDocNumber{\de{Zahl}\en{number}}
+\newcommand\cplxDocStyle{%
+\TOline{digits}{2}{\de{höchstens so viele Nachkommastellen bei gerundeten Zahlen}\en{at most this many decimals for rounded numbers}}
+\TOline{format}{auto}{\de{\texttt{fraction}: genaue Werte mit Brüchen und Wurzeln; \texttt{decimal}: alles als Dezimalzahl; \texttt{auto}: genau, aber Dezimalzahlen, wenn die Eingabe welche enthält}\en{\texttt{fraction}: exact values with fractions and roots; \texttt{decimal}: everything as decimals; \texttt{auto}: exact, but decimals if the input contains some}}
+\TOline{angle unit}{deg}{\de{Winkel in Grad (\texttt{deg}) oder im Bogenmaß (\texttt{rad})}\en{angles in degrees (\texttt{deg}) or radians (\texttt{rad})}}
+\TOline{angle range}{positive}{\de{\texttt{positive}: Winkel von $0^\circ$ bis unter $360^\circ$; \texttt{symmetric}: über $-180^\circ$ bis $180^\circ$}\en{\texttt{positive}: angles from $0^\circ$ to below $360^\circ$; \texttt{symmetric}: above $-180^\circ$ up to $180^\circ$}}}
+\newcommand\cplxDocStep{%
+\TOline{step}{---}{\de{nur die ersten Schritte zeigen; die Größe bleibt gleich}\en{show only the first steps; the size stays the same}}
+\TOline{highlight}{false}{\de{mit \texttt{step}: hervorheben, was neu dazugekommen ist}\en{with \texttt{step}: highlight what is new}}}
+\newcommand\cplxDocItem{%
+\TOline{label}{name}{\de{Beschriftung: \texttt{name}, \texttt{value}, \texttt{both}, \texttt{none} oder eigener Text; ohne Namen der Wert}\en{label: \texttt{name}, \texttt{value}, \texttt{both}, \texttt{none} or your own text; the value if there is no name}}
+\TOline{form}{cartesian}{\de{Form dieses Werts: \texttt{cartesian}, \texttt{polar} oder \texttt{exponential}}\en{form of this value: \texttt{cartesian}, \texttt{polar} or \texttt{exponential}}}
+\TOline{components}{---}{\de{gestrichelte Linien für Real- und Imaginärteil; Werte wie bei \texttt{label}, zwei eigene Texte als \texttt{\{\$a\$,\$b\$\}}}\en{dashed lines for real and imaginary part; values as for \texttt{label}, two texts of your own as \texttt{\{\$a\$,\$b\$\}}}}
+\TOline{modulus}{---}{\de{Betrag beschriften; Werte wie bei \texttt{label}}\en{label the modulus; values as for \texttt{label}}}
+\TOline{angle}{---}{\de{Winkelbogen; Werte wie bei \texttt{label}}\en{arc of the angle; values as for \texttt{label}}}
+\TOline{angle radius}{\cplxDocAuto}{\de{Radius des Bogens in cm}\en{radius of the arc in cm}}
+\TOline{color}{\cplxDocAuto}{\de{Farbe; ohne Angabe wechselt sie von Zahl zu Zahl}\en{colour; by default it changes from number to number}}
+\TOline{series}{1}{\de{Nummer der ersten Farbe von 1 bis 6}\en{number of the first colour from 1 to 6}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\hhgymPlace{\de{Name oder Nummer der Zahl, \texttt{re}, \texttt{im}, \texttt{r}, \texttt{phi}, bei mehreren Zahlen auch \texttt{z-phi}}\en{name or position of the number, \texttt{re}, \texttt{im}, \texttt{r}, \texttt{phi}, with several numbers also \texttt{z-phi}}}{\{z=above, phi=20\}}{\{z=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\TOline{\de{andere}\en{others}}{}{\de{Optionen der Zahlenebene (Abschnitt~\ref{sec:plane}), wenn der Befehl allein steht, und Ti\emph{k}Z-Optionen}\en{options of the plane (section~\ref{sec:plane}) if the command stands alone, and Ti\emph{k}Z options}}}
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{amsmath}{\de{Formeln}\en{formulas}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-complex}
+\end{tkzltxexample}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit \textbf{pdfLaTeX} über
+\texttt{texlua}, wozu \texttt{pdflatex -shell-escape} nötig ist. Jedes Bild wird in
+\texttt{\textbackslash jobname-cplx<n>.tex} gespeichert und nur neu berechnet, wenn sich seine
+Eingaben ändern. Hinweise, etwa auf eine unlesbare Zahl, stehen in der Log-Datei nach
+\texttt{hhgym-complex Warnung}.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX} (recommended), or with
+\textbf{pdfLaTeX} via \texttt{texlua}, which needs \texttt{pdflatex -shell-escape}. Every picture is
+stored in \texttt{\textbackslash jobname-cplx<n>.tex} and only recomputed when its input changes.
+Messages, for example about a number that cannot be read, are written (in German) to the log file after
+\texttt{hhgym-complex Warnung}.}
+
+%======================================================================
+\section{\de{Zahlen angeben}\en{Stating numbers}}\label{sec:numbers}
+\de{Jeder Befehl nimmt eine Zahl als Term. Das Malzeichen darf fehlen, Dezimalzahlen haben einen Punkt.}
+\en{Every command takes a number as an expression. The multiplication sign may be left out, decimals are written with a point.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{kartesisch}\en{Cartesian}}{3+4i}{\de{auch \texttt{1/2-sqrt(3)i}; die Einheit heißt \texttt{i} oder \texttt{j}}\en{also \texttt{1/2-sqrt(3)i}; the unit is \texttt{i} or \texttt{j}}}
+\TAline{\de{polar}\en{polar}}{5 cis 30}{\de{Betrag und Winkel in Grad; \texttt{cis} steht für $\cos\varphi+\cplxi\sin\varphi$; mit \texttt{pi} im Bogenmaß: \texttt{5 cis (pi/6)}}\en{modulus and angle in degrees; \texttt{cis} means $\cos\varphi+\cplxi\sin\varphi$; with \texttt{pi} in radians: \texttt{5 cis (pi/6)}}}
+\TAline{\de{exponentiell}\en{exponential}}{2e\textasciicircum(i*pi/3)}{\de{im Bogenmaß wie in der Mathematik üblich}\en{in radians, as usual in mathematics}}
+\TAline{\de{Rechenzeichen}\en{operators}}{(1+i)\textasciicircum3/2}{\texttt{+ - * / \textasciicircum} \de{und Klammern}\en{and parentheses}}
+\TAline{\de{Funktionen}\en{functions}}{conj(z)}{\texttt{sqrt conj abs re im exp cos sin}; \de{\texttt{cos} und \texttt{sin} von reellen Zahlen im Bogenmaß oder mit \texttt{°}}\en{\texttt{cos} and \texttt{sin} of real numbers in radians or with \texttt{°}}}
+\TAline{\de{Namen}\en{names}}{z*w}{\de{Zahlen, die mit \cs{cplxNumber} gespeichert sind}\en{numbers stored with \cs{cplxNumber}}}
+\end{hhgymTable}
+\de{\texttt{sqrt} liefert den Hauptwert der Wurzel. Winkel, die ein Vielfaches von $15^\circ$ sind, geben genaue Werte mit Wurzeln.}
+\en{\texttt{sqrt} gives the principal value of the root. Angles that are multiples of $15^\circ$ give exact values with roots.}
+\begin{tkzexample}[wide]
+\cplxValue{5 cis 30}{cartesian},\quad
+\cplxValue{(1+i)^3/2}{cartesian},\quad
+\cplxValue{1/(3+4i)}{cartesian},\quad
+\cplxValue{sqrt(-4)}{cartesian},\quad
+\cplxValue{2 cis 40}{cartesian}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxNumber}
+\begin{NewMacroBox}{cplxNumber}{\marg{\de{Name}\en{name}}\marg{\cplxDocNumber}}
+\de{Speichert eine Zahl bis zum Ende der Gruppe oder des Bildes. Spätere Zahlen dürfen frühere benutzen. Ein Name beginnt mit einem Buchstaben,
+danach sind Buchstaben, Ziffern, ein Unterstrich und Striche erlaubt: \texttt{z}, \texttt{z1}, \texttt{z\_1}, \texttt{w'}, \texttt{alpha}. Vergeben sind
+\texttt{e}, \texttt{i}, \texttt{j}, \texttt{pi} und die Namen der Funktionen.}
+\en{Stores a number until the end of the group or picture. Later numbers may use earlier ones. A name starts with a letter, followed by letters, digits,
+an underscore and primes: \texttt{z}, \texttt{z1}, \texttt{z\_1}, \texttt{w'}, \texttt{alpha}. The names \texttt{e}, \texttt{i}, \texttt{j},
+\texttt{pi} and those of the functions are taken.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{2+i}
+\cplxNumber{w}{z^2-1}
+\cplxValue[equation]{z}{cartesian} \quad \cplxValue[equation]{w}{cartesian}\par
+\cplxPointer[width=4]{z,w}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxset}
+\begin{NewMacroBox}{cplxset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen bis zum Ende der Gruppe, in der Präambel für das ganze Dokument.}
+\en{Sets defaults until the end of the group, or for the whole document when used in the preamble.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{cplxblue}{\de{Farbe der ersten Zahl}\en{colour of the first number}}
+\TOline{imaginary unit}{i}{\de{\texttt{i} aufrecht, \texttt{italic} kursiv oder \texttt{j} wie in der Elektrotechnik; im Text setzt sie \cs{cplxi}}\en{\texttt{i} upright, \texttt{italic} or \texttt{j} as in electrical engineering; in the text it is printed by \cs{cplxi}}}
+\cplxDocStyle
+\TOline{cache}{true}{\de{Bilder nur bei Änderungen neu berechnen}\en{recompute pictures only after changes}}
+\TOline{\de{Befehlsname}\en{command name}}{---}{\de{Optionen, die bei jedem Aufruf dieses Befehls gelten; der Name steht ohne \texttt{\textbackslash}}\en{options for every use of this command; the name is written without \texttt{\textbackslash}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxset{color=teal, imaginary unit=j, angle unit=rad,
+  cplxPointer={width=5, angle=both}}
+\cplxPointer{1+sqrt(3)i}\quad $z=\cplxValue{1+sqrt(3)i}{exponential}$
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Gaußsche Zahlenebene}\en{Complex plane}}\label{sec:plane}
+\subsection{\de{Umgebung}\en{Environment} \texttt{complexplane}}
+\begin{NewEnvBox}{complexplane}
+\de{Zeichnet die Achsen und stellt das Koordinatensystem bereit. Alles darin landet in derselben Ebene, auch eigene
+Ti\emph{k}Z-Befehle: Der Punkt \texttt{(3,4)} ist die Zahl $3+4\cplxi$. In einer \texttt{tikzpicture} zeichnet die Umgebung dort hinein.}
+\en{Draws the axes and provides the coordinate system. Everything inside uses the same plane, including your own
+Ti\emph{k}Z commands: the point \texttt{(3,4)} is the number $3+4\cplxi$. Inside a \texttt{tikzpicture} the environment draws there.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{-4:4}{\de{Bereich der reellen Achse}\en{range of the real axis}}
+\TOline{range}{-4:4}{\de{Bereich der imaginären Achse}\en{range of the imaginary axis}}
+\TOline{width}{\cplxDocAuto}{\de{Breite in cm; ohne Angabe ist die längere Seite 6\,cm lang}\en{width in cm; by default the longer side is 6\,cm}}
+\TOline{unit}{\cplxDocAuto}{\de{Länge einer Einheit, zum Beispiel \texttt{8mm}; geht vor \texttt{width}}\en{length of one unit, e.\,g. \texttt{8mm}; overrides \texttt{width}}}
+\TOline{grid}{none}{\de{Gitter: \texttt{cartesian}, \texttt{polar} oder \texttt{none}; ohne Wert \texttt{cartesian}}\en{grid: \texttt{cartesian}, \texttt{polar} or \texttt{none}; without a value \texttt{cartesian}}}
+\TOline{grid step}{\de{wie \texttt{ticks}}\en{like \texttt{ticks}}}{\de{Abstand der Gitterlinien oder Kreise}\en{distance of the grid lines or circles}}
+\TOline{angles}{30}{\de{Winkel zwischen den Strahlen des polaren Gitters}\en{angle between the rays of the polar grid}}
+\TOline{angle labels}{false}{\de{Winkel an den Rand schreiben}\en{write the angles at the edge}}
+\TOline{unit circle}{false}{\de{Einheitskreis}\en{unit circle}}
+\TOline{ticks}{\cplxDocAuto}{\de{Abstand der Teilstriche oder \texttt{none}}\en{distance of the ticks, or \texttt{none}}}
+\TOline{im ticks}{i}{\de{imaginäre Achse mit $\cplxi, 2\cplxi, \dots$; mit \texttt{number} nur Zahlen}\en{imaginary axis with $\cplxi, 2\cplxi, \dots$; with \texttt{number} only numbers}}
+\TOline{axes}{true}{\de{Achsen zeichnen}\en{draw the axes}}
+\TOline{axis names}{Re, Im}{\de{zwei eigene Namen: \texttt{\{\$x\$,\$y\$\}}; \texttt{none}}\en{two names of your own: \texttt{\{\$x\$,\$y\$\}}; \texttt{none}}}
+\cplxDocStyle
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen, zum Beispiel \texttt{scale=0.8}}\en{Ti\emph{k}Z options, e.\,g. \texttt{scale=0.8}}}
+\end{hhgymTable}
+\end{NewEnvBox}
+\begin{tkzexample}[wide]
+\begin{complexplane}[domain=-1:4, range=-1:4, width=5, grid]
+  \cplxPoint{3+2i}
+  \draw[red] (3,2) circle[radius=0.4];
+\end{complexplane}\quad
+\begin{complexplane}[domain=-2:2, range=-2:2, width=5,
+    grid=polar, angle labels, unit circle]
+  \cplxPoint{cis 120}
+\end{complexplane}
+\end{tkzexample}
+\de{Braucht man nur eine Zeichnung, geht es ohne die Umgebung: Jeder Befehl öffnet selbst eine Ebene, die zu seinen Zahlen passt, und nimmt auch die
+Optionen dieser Tabelle.}
+\en{If you need only one drawing, you can do without the environment: every command opens a plane that suits its numbers and also accepts
+the options of this table.}
+
+%======================================================================
+\section{\de{Punkte und Zeiger}\en{Points and pointers}}
+\hhgymMacroSection{cplxPointer}
+\begin{NewMacroBox}{cplxPointer}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Zeichnet jede Zahl der Liste als Zeiger. Koordinaten: \texttt{\meta{name}-z} an der Spitze der Zahl \texttt{z}, bei Zahlen ohne Namen
+\texttt{\meta{name}-1}, \texttt{-2}, \dots}
+\en{Draws every number of the list as a pointer. Coordinates: \texttt{\meta{name}-z} at the tip of the number \texttt{z}, for numbers without a name
+\texttt{\meta{name}-1}, \texttt{-2}, \dots}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{0}{\de{Zahl, an deren Spitze der Zeiger beginnt}\en{number at whose tip the pointer starts}}
+\cplxDocItem
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{3+4i}
+\cplxPointer[width=5, components, modulus, angle]{z}\quad
+\cplxPointer[width=5, components=both, modulus=both,
+  angle=both]{z}
+\end{tkzexample}
+\de{Mehrere Zahlen bekommen verschiedene Farben. \texttt{form} bestimmt, wie der Wert geschrieben wird.}
+\en{Several numbers get different colours. \texttt{form} determines how the value is written.}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{3+i}\cplxNumber{w}{2 cis 120}
+\cplxPointer[width=6, label=both]{z,w}\par
+\cplxPointer[width=6, label=both, form=exponential]{z,w}
+\end{tkzexample}
+\de{Mit \texttt{from} hängt man Zeiger aneinander:}
+\en{\texttt{from} joins pointers:}
+\begin{tkzexample}[wide]
+\begin{complexplane}[domain=-1:5, range=-1:4, width=6, grid]
+  \cplxNumber{z}{3+i}\cplxNumber{w}{1+2i}
+  \cplxPointer{z}
+  \cplxPointer[from=z, series=2, pos={w=right}]{w}
+  \cplxPointer[series=3, label=$z+w$, pos=above]{z+w}
+\end{complexplane}
+\end{tkzexample}
+\de{Der Winkel läuft von der positiven reellen Achse gegen den Uhrzeigersinn bis unter $360^\circ$. Mit \texttt{angle range=symmetric}
+sind Winkel unter der reellen Achse negativ.}
+\en{The angle runs counterclockwise from the positive real axis up to below $360^\circ$. With \texttt{angle range=symmetric}, angles
+below the real axis are negative.}
+\begin{tkzexample}[wide]
+\cplxPointer[width=5, angle=both]{2-2i}\quad
+\cplxPointer[width=5, angle=both, angle range=symmetric]{2-2i}
+\end{tkzexample}
+\de{Schritt für Schritt: Zeiger, Teile, Betrag, Winkel.}
+\en{Step by step: pointer, parts, modulus, angle.}
+\begin{tkzexample}[wide]
+\foreach \s in {1,2,3,4} {%
+  \cplxPointer[width=4, step=\s, highlight, components,
+    modulus, angle]{3+2i}\ifodd\s\quad\else\par\fi}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxPoint}
+\begin{NewMacroBox}{cplxPoint}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Zeichnet jede Zahl der Liste als Punkt. Mit \texttt{modulus} kommt eine Linie vom Nullpunkt dazu.}
+\en{Draws every number of the list as a point. \texttt{modulus} adds a line from the origin.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocItem
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{-3+2i}
+\cplxPoint[width=5, components=value, label=both]{z}\quad
+\cplxPoint[width=5, grid]{2+i, -1+2i, -2-i, 1-2i}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Formen umrechnen}\en{Converting forms}}
+\hhgymMacroSection{cplxForms}
+\begin{NewMacroBox}{cplxForms}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocNumber}}
+\de{Setzt die Umrechnung als Rechenweg, im Text oder in einer Formel. Ist die Zahl mit Betrag und Winkel angegeben, führt er zur kartesischen
+Form, sonst zur Polarform und zur Exponentialform. Den Zeilenabstand bestimmt die Länge \cs{cplxlineskip}.}
+\en{Prints the conversion as a calculation, in the text or in a formula. If the number is given by modulus and angle, it leads to the Cartesian
+form, otherwise to the polar and the exponential form. The length \cs{cplxlineskip} sets the space between the lines.}
+\begin{hhgymTable}
+\OptHead
+\TOline{to}{\cplxDocAuto}{\de{Ziel: \texttt{cartesian}, \texttt{polar}, \texttt{exponential} oder \texttt{both} für beide}\en{target: \texttt{cartesian}, \texttt{polar}, \texttt{exponential} or \texttt{both} for the last two}}
+\TOline{form}{polar}{\de{Form in der ersten Zeile, wenn es zur kartesischen Form geht; auch \texttt{exponential}}\en{form in the first line when the target is Cartesian; also \texttt{exponential}}}
+\TOline{substitute}{true}{\de{eingesetzte Zahlen zeigen}\en{show the numbers inserted}}
+\TOline{blank}{false}{\de{alle Ergebnisse als Kästchen; \texttt{solutions} zeigt sie}\en{all results as boxes; \texttt{solutions} shows them}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl, \texttt{all} oder Nummern wie \texttt{\{2,3\}}}\en{single gaps: how many, \texttt{all}, or positions such as \texttt{\{2,3\}}}}
+\TOline{seed}{1}{\de{Startzahl für die Auswahl der Lücken}\en{seed for the choice of the gaps}}
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxForms{3+4i}\par
+\cplxForms{4 cis 150}
+\end{tkzexample}
+\de{Der Taschenrechner liefert mit $\arctan$ nur Winkel zwischen $-90^\circ$ und $90^\circ$. Liegt die Zahl woanders, zeigt der Rechenweg, was man
+addieren muss.}
+\en{On a calculator $\arctan$ only gives angles between $-90^\circ$ and $90^\circ$. If the number lies elsewhere, the calculation shows what has to be
+added.}
+\begin{tkzexample}[wide]
+\cplxForms[to=polar]{-1-sqrt(3)i}\par
+\cplxForms[to=exponential, angle unit=rad]{-1+i}\par
+\cplxForms[to=polar]{-2i}
+\end{tkzexample}
+\de{Zum Ausfüllen, darunter mit Lösungen:}
+\en{To be filled in, with solutions below:}
+\begin{tkzexample}[wide]
+\newcommand\aufgabe{\cplxForms[blank, to=polar]{1-i}\qquad
+  \cplxForms[gaps={2,3}]{6 cis 60}}
+\aufgabe\par
+\hhgymset{solutions}\aufgabe
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Einzelne Werte}\en{Single values}}
+\hhgymMacroSection{cplxValue}
+\begin{NewMacroBox}{cplxValue}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocNumber}\marg{\de{Größe}\en{quantity}}}
+\de{Setzt einen Wert im Text oder in einer Formel, in der Schreibweise der Sprache.}
+\en{Prints a value in the text or in a formula, in the notation of the language.}
+\begin{hhgymTable}
+\OptHead
+\TOline{equation}{false}{\de{als Gleichung, mit $\approx$ bei gerundeten Werten}\en{as an equation, with $\approx$ for rounded values}}
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{hhgymTable}
+\ArgHead
+\TAline{re, im}{3}{\de{Realteil und Imaginärteil}\en{real and imaginary part}}
+\TAline{abs}{5}{\de{Betrag}\en{modulus}}
+\TAline{arg}{53.13°}{\de{Winkel (Argument)}\en{angle (argument)}}
+\TAline{conj}{3-4i}{\de{konjugierte Zahl}\en{complex conjugate}}
+\TAline{cartesian}{3+4i}{\de{kartesische Form}\en{Cartesian form}}
+\TAline{polar, exponential}{}{\de{Polarform und Exponentialform}\en{polar and exponential form}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{1-2i}
+\cplxValue[equation]{z}{abs},\quad \cplxValue[equation]{z}{arg},\quad
+\cplxValue[equation]{z}{conj},\quad \cplxValue[equation]{z}{polar}\par
+\cplxValue[format=decimal, digits=4]{z}{abs},\quad
+\cplxValue[angle unit=rad]{-1+i}{exponential}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxRawValue}
+\begin{NewMacroBox}{cplxRawValue}{\marg{\cplxDocNumber}\marg{\de{Größe}\en{quantity}}}
+\de{Liefert die rohe Zahl zum Weiterrechnen: \texttt{re}, \texttt{im}, \texttt{abs}, \texttt{arg} in Grad oder \texttt{arg rad}.}
+\en{Returns the raw number for further computation: \texttt{re}, \texttt{im}, \texttt{abs}, \texttt{arg} in degrees or \texttt{arg rad}.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{1-2i}
+\cplxRawValue{z}{abs},\quad \cplxRawValue{z}{arg},\quad
+\cplxRawValue{z}{arg rad}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxStore}
+\begin{NewMacroBox}{cplxStore}{\marg{\de{Makro}\en{macro}}\marg{\cplxDocNumber}\marg{\de{Größe}\en{quantity}}}
+\de{Legt denselben Wert in einem Makro ab, zum Beispiel für Koordinaten und Radien.}
+\en{Stores the same value in a macro, for example for coordinates and radii.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{2+i}
+\cplxStore\betrag{z}{abs}
+\begin{complexplane}[domain=-3:3, range=-3:3, width=5]
+  \draw[orange] (0,0) circle[radius=\betrag];
+  \cplxPointer[modulus]{z}
+\end{complexplane}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxgap}
+\begin{NewMacroBox}{cplxgap}{\marg{\de{Inhalt}\en{content}}}
+\de{Leeres Kästchen in der Größe des Inhalts, mindestens \cs{cplxgapwidth} breit. Mit \texttt{solutions} steht der Inhalt in Rot darin.}
+\en{An empty box of the size of the content, at least \cs{cplxgapwidth} wide. With \texttt{solutions} it contains the content in red.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\newcommand\frage{$|3+4\cplxi|=\cplxgap{\cplxValue{3+4i}{abs}}$}
+\frage\qquad {\hhgymset{solutions}\frage}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxsolution}
+\begin{NewMacroBox}{cplxsolution}{\marg{\de{Inhalt}\en{content}}}
+\de{Setzt den Inhalt im Stil der Lösungen.}
+\en{Prints the content in the style of the solutions.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+$\cplxi^2=\cplxsolution{$-1$}$
+\end{tkzexample}
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das ganze Dokument oder
+bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil, \texttt{.append style} ergänzt ihn. Die
+Probe zeigt den Stil an einem einfachen Stück; ein Strich steht dort, wo ein Stil allein nichts
+zeichnet.}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the whole document or
+until the end of the group: \texttt{.style} replaces a style, \texttt{.append style} adds to it. The
+sample shows the style on a simple piece; a dash marks styles that draw nothing on their own.}
+
+\subsection{\de{Zahlenebene}\en{Complex plane}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{cplx axis}{draw=black, line width=0.7pt}{\de{Achsen}\en{axes}}
+\hhgymStyle{none}{cplx axis arrow}{-\{Stealth[length=6pt]\}}{\de{Pfeilspitze der Achsen}\en{arrow tip of the axes}}
+\hhgymStyle{text}{cplx axis label}{inner sep=2pt, font=\textbackslash small}{\de{Namen der Achsen}\en{names of the axes}}
+\hhgymStyle{line}{cplx tick}{draw=black, line width=0.5pt}{\de{Teilstriche}\en{ticks}}
+\hhgymStyle{text}{cplx tick label}{inner sep=1pt, font=\textbackslash footnotesize}{\de{Zahlen an den Achsen, Winkel am Rand}\en{numbers at the axes, angles at the edge}}
+\hhgymStyle{line}{cplx grid}{draw=black!18, line width=0.3pt}{\de{beide Gitter}\en{both grids}}
+\hhgymStyle{line}{cplx unit circle}{draw=black!55, line width=0.5pt, densely dashed}{\de{Einheitskreis}\en{unit circle}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx grid/.style={draw=cplxcolor!40, line width=0.4pt},
+  cplx unit circle/.style={draw=red, line width=0.8pt}}
+\begin{complexplane}[domain=-2:2, range=-2:2, width=5,
+    grid=polar, unit circle]
+\end{complexplane}
+\end{tkzexample}
+
+\subsection{\de{Zahlen}\en{Numbers}}
+\de{Die Farbe kommt aus \texttt{cplx series}; ab der siebten Zahl wiederholen sich die Farben. Die Stile \texttt{cplx pointer 1} bis \texttt{6} sind leer und nehmen
+Zusätze für den ersten bis sechsten Zeiger auf. Mit \texttt{print=bw} bekommen sie verschiedene Stricharten.}
+\en{The colour comes from \texttt{cplx series}; from the seventh number on, the colours repeat. The styles \texttt{cplx pointer 1} to \texttt{6} are empty and take additions
+for the first to sixth pointer. With \texttt{print=bw} they get different dash patterns.}
+\begin{hhgymStyles}
+\hhgymStyle{line}{cplx pointer}{draw, line width=1.1pt, -\{Stealth[length=7pt]\}}{\de{Zeiger}\en{pointer}}
+\hhgymStyle{none}{cplx pointer 1}{\de{leer}\en{empty}}{\de{Zusatz für den ersten Zeiger, ebenso 2 bis 6}\en{addition for the first pointer, likewise 2 to 6}}
+\hhgymStyle{dot}{cplx point}{circle, fill, draw=none, inner sep=0pt, minimum size=4.5pt}{\de{Punkt}\en{point}}
+\hhgymStyle{line}{cplx component}{draw=black!60, line width=0.5pt, densely dashed}{\de{Real- und Imaginärteil}\en{real and imaginary part}}
+\hhgymStyle{line}{cplx modulus}{draw, line width=0.6pt}{\de{Betrag eines Punktes}\en{modulus of a point}}
+\hhgymStyle{line}{cplx angle}{draw, line width=0.6pt, -\{Stealth[length=4pt]\}}{\de{Winkelbogen}\en{arc of the angle}}
+\hhgymStyle{text}{cplx label}{inner sep=1pt, font=\textbackslash small}{\de{Beschriftungen}\en{labels}}
+\hhgymStyle{text}{cplx series 1}{color=cplxcolor}{\de{1. Zahl}\en{number 1}}
+\hhgymStyle{text}{cplx series 2}{color=red!75!black}{\de{2. Zahl}\en{number 2}}
+\hhgymStyle{text}{cplx series 3}{color=green!50!black}{\de{3. Zahl}\en{number 3}}
+\hhgymStyle{text}{cplx series 4}{color=orange!90!black}{\de{4. Zahl}\en{number 4}}
+\hhgymStyle{text}{cplx series 5}{color=violet}{\de{5. Zahl}\en{number 5}}
+\hhgymStyle{text}{cplx series 6}{color=black!65}{\de{6. Zahl}\en{number 6}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx pointer/.append style={line width=2pt},
+  cplx series 2/.style={color=magenta},
+  cplx component/.append style={cplxcolor}}
+\cplxPointer[width=5, components=none]{2+3i,-2+i}\quad
+{\hhgymset{print=bw}\cplxPointer[width=5]{2+3i,-2+i,-1-i}}
+\end{tkzexample}
+
+\subsection{\de{Gemeinsames}\en{Common styles}}
+\begin{hhgymStyles}
+\hhgymStyle{text}{cplx solution}{text=red!80!black}{\de{Lösungen}\en{solutions}}
+\hhgymStyle{none}{cplx covered}{transparency group, opacity=0}{\de{Teile nach dem gezeigten Schritt}\en{parts after the step shown}}
+\hhgymStyle{text}{cplx current}{text=cplxcurrent}{\de{Neues bei \texttt{highlight}}\en{what is new with \texttt{highlight}}}
+\hhgymStyle{line}{cplx current line}{draw=cplxcurrent}{\de{neue Linien bei \texttt{highlight}}\en{new lines with \texttt{highlight}}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx solution/.style={text=blue},
+  cplx covered/.style={opacity=0.15}}
+{\hhgymset{solutions}\cplxForms[blank, to=polar]{1+i}}\quad
+\cplxPointer[width=4, step=2, components, modulus, angle]{2+i}
+\end{tkzexample}

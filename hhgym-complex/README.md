@@ -1,0 +1,60 @@
+# hhgym-complex
+
+**Komplexe Zahlen im Bild und als Rechenweg.**
+
+hhgym-complex zeichnet komplexe Zahlen und rechnet mit ihnen. Man gibt eine Zahl
+so an, wie man sie im Heft schreibt, etwa `3+4i`, `5 cis 30` oder `2e^(i*pi/3)`.
+Daraus entstehen Zeiger in der Gaußschen Zahlenebene, die Umrechnung zwischen
+kartesischer Form, Polarform und Exponentialform und einzelne Werte.
+
+Gerechnet wird genau, solange es geht: aus `2 cis 60` wird 1 + √3·i. Rechenwege
+gibt es auch mit Lücken und mit Lösungen in Rot, Bilder auch schrittweise und für
+den Schwarzweißdruck.
+
+## Dokumentation
+
+- Deutsch: [hhgym-complex-doc-de.pdf](hhgym-complex-doc-de.pdf)
+- English: [hhgym-complex-doc-en.pdf](hhgym-complex-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-complex}
+
+\begin{complexplane}[domain=-1:5, range=-1:5, grid=polar]
+  \cplxNumber{z}{3+4i}
+  \cplxPointer[components, modulus, angle]{z}
+\end{complexplane}
+
+\cplxForms{3+4i}
+```
+
+Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`.
+
+## Befehle
+
+| Befehl | Inhalt |
+|---|---|
+| `complexplane` | Umgebung: Gaußsche Zahlenebene mit kartesischem oder polarem Gitter |
+| `\cplxNumber` | eine Zahl speichern |
+| `\cplxPoint`, `\cplxPointer` | Punkte und Zeiger mit Real- und Imaginärteil, Betrag und Winkel |
+| `\cplxForms` | Umrechnung zwischen den Formen als Rechenweg |
+| `\cplxValue`, `\cplxRawValue`, `\cplxStore` | einzelne Werte |
+| `\cplxgap`, `\cplxsolution`, `\cplxset`, `\cplxi` | Lücken, Lösungen, Voreinstellungen, imaginäre Einheit |
+
+## Benötigt
+
+| Paket | wofür |
+|---|---|
+| [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| TikZ | zeichnet alles |
+| amsmath | Formeln |
+
+## Herkunft und Lizenz
+
+Neuentwicklung. Fremder Code wurde nicht übernommen.
+
+Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,
+Heinrich-Hertz-Gymnasium Berlin. Programm und Dokumentation sind mit Hilfe von
+[Claude](https://claude.ai) entstanden, dem KI-Assistenten von Anthropic.
+Lizenz: LPPL 1.3c oder später.

@@ -1,0 +1,218 @@
+%% hhgym-complex.sty -- Komplexe Zahlen im Bild und als Rechenweg
+%%
+%% Version und Datum: \ProvidesPackage (unten), einzige Stelle
+%% Teil der Sammlung hhgym-tex: https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig
+%%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
+%% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
+%%
+%% Kern: Gausssche Zahlenebene (Umgebung complexplane), Punkte und Zeiger,
+%% Umrechnung zwischen kartesischer Form, Polarform und Exponentialform,
+%% einzelne Werte.
+%% Die Rechnung erledigen hhgym-complex*.lua und hhgym-base-gaussian.lua
+%% (Cache \jobname-cplx<n>.tex, siehe hhgym-base).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-complex}[2026/12/27 v0.1 Komplexe Zahlen im Bild und als Rechenweg]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+\RequirePackage{hhgym-base}[2026/12/25]
+\RequirePackage{amsmath}
+\hhgym@useluacall
+\hhgym@setversion\cplx@version{hhgym-complex}
+\def\cplx@liblist{}
+\DeclareOption*{\edef\cplx@liblist{\cplx@liblist,\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{cplxblue}{RGB}{20,120,160}
+\colorlet{cplxcolor}{cplxblue}
+\colorlet{cplxcurrent}{orange!85!black}      % Neues bei highlight
+\tikzset{
+  % Zahlenebene
+  cplx axis/.style={draw=black, line width=0.7pt},
+  cplx axis arrow/.style={-{Stealth[length=6pt]}},
+  cplx axis label/.style={inner sep=2pt, font=\small},
+  cplx tick/.style={draw=black, line width=0.5pt},
+  cplx tick label/.style={inner sep=1pt, font=\footnotesize},
+  cplx grid/.style={draw=black!18, line width=0.3pt},
+  cplx unit circle/.style={draw=black!55, line width=0.5pt, densely dashed},
+  % Zahlen
+  cplx pointer/.style={draw, line width=1.1pt, -{Stealth[length=7pt]}},
+  cplx point/.style={circle, fill, draw=none, inner sep=0pt, minimum size=4.5pt},
+  cplx component/.style={draw=black!60, line width=0.5pt, densely dashed},
+  cplx modulus/.style={draw, line width=0.6pt},
+  cplx angle/.style={draw, line width=0.6pt, -{Stealth[length=4pt]}},
+  cplx label/.style={inner sep=1pt, font=\small},
+  cplx series 1/.style={color=cplxcolor},
+  cplx series 2/.style={color=red!75!black},
+  cplx series 3/.style={color=green!50!black},
+  cplx series 4/.style={color=orange!90!black},
+  cplx series 5/.style={color=violet},
+  cplx series 6/.style={color=black!65},
+  cplx pointer 1/.style={}, cplx pointer 2/.style={}, cplx pointer 3/.style={},
+  cplx pointer 4/.style={}, cplx pointer 5/.style={}, cplx pointer 6/.style={},
+  % gemeinsam
+  cplx solution/.style={text=red!80!black},
+  cplx covered/.style={transparency group, opacity=0},
+  cplx current/.style={text=cplxcurrent},
+  cplx current line/.style={draw=cplxcurrent},
+}
+% Schwarzweissdruck: Zeiger unterscheiden sich durch die Strichart
+\def\cplx@bwstyles{\tikzset{
+  cplx pointer 2/.append style={densely dashed},
+  cplx pointer 3/.append style={densely dotted},
+  cplx pointer 4/.append style={dash dot},
+  cplx pointer 5/.append style={loosely dashed},
+  cplx pointer 6/.append style={dash dot dot},
+  cplx current/.append style={text=black, font=\bfseries\boldmath},
+  cplx current line/.append style={draw=black, line width=1.6pt}}}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \cplxset{<Befehl ohne \>={<Optionen>}, color=..., digits=...}
+%--------------------------------------------------------------------------
+\newcommand\cplxi{\mathrm{i}}
+\newif\ifcplx@cache \cplx@cachetrue
+\def\cplx@global{}                      % gilt fuer alle Befehle
+\def\cplx@setglobal#1#2{\edef\cplx@global{\unexpanded\expandafter{\cplx@global}#1={\detokenize{#2}},}}
+\pgfqkeys{/cplx}{
+  color/.code={\colorlet{cplxcolor}{#1}},
+  cache/.is if=cplx@cache,
+  digits/.code={\cplx@setglobal{digits}{#1}},
+  format/.code={\cplx@setglobal{format}{#1}},
+  angle unit/.code={\cplx@setglobal{angle unit}{#1}},
+  angle range/.code={\cplx@setglobal{angle range}{#1}},
+  imaginary unit/.is choice,
+  imaginary unit/i/.code={\def\cplxi{\mathrm{i}}},
+  imaginary unit/italic/.code={\def\cplxi{i}},
+  imaginary unit/j/.code={\def\cplxi{\mathrm{j}}},
+  .unknown/.code={%
+    \begingroup\hhgym@freeze\protected@edef\cplx@tmp{#1}%
+    \edef\cplx@tmp{\endgroup\def\noexpand\cplx@tmp{\unexpanded\expandafter{\cplx@tmp}}}\cplx@tmp
+    \expandafter\let\csname cplx@opt@\pgfkeyscurrentname\endcsname\cplx@tmp},
+}
+\newcommand\cplxset[1]{\pgfqkeys{/cplx}{#1}}
+\def\cplx@default#1{\cplx@global\ifcsname cplx@opt@#1\endcsname\csname cplx@opt@#1\endcsname,\fi}
+
+%--------------------------------------------------------------------------
+% Zahlen speichern: \cplxNumber{z}{3+4i} (bis zum Ende der Gruppe)
+%--------------------------------------------------------------------------
+\def\cplx@defs{}
+\def\cplx@freeze{\hhgym@freeze\let\cplxi\relax}
+\newcommand\cplxNumber[2]{%
+  \begingroup\cplx@freeze
+  \protected@edef\cplx@tmp{\endgroup\def\noexpand\cplx@defs{\unexpanded\expandafter{\cplx@defs}{[==[#1]==],[==[#2]==]},}}%
+  \cplx@tmp\ignorespaces}
+
+%--------------------------------------------------------------------------
+% Zeichnen: \cplx@draw{<Befehl ohne \>}{<Optionen>}{<Argumente>}
+%--------------------------------------------------------------------------
+\def\cplx@arg#1{[==[#1]==],}
+\let\cplx@plane\@empty                  % Ausschnitt der Umgebung complexplane
+\def\cplx@draw#1#2#3{%
+  \begingroup
+    \hhgym@setlang
+    \ifhhgym@bw\cplx@bwstyles\fi
+    \begingroup
+    \cplx@freeze
+    \protected@edef\cplx@all{cmd='#1', version='\cplx@version', lang='\hhgym@lg',
+      opts=[==[\cplx@default{#1}\cplx@stepopts#2]==], args={#3},
+      defs={\unexpanded\expandafter{\cplx@defs}}\ifx\cplx@plane\@empty\else, scene='\cplx@plane'\fi
+      \ifhhgym@solutions, solutions=true\fi}%
+    \expandafter\endgroup\expandafter\cplx@picture\expandafter{\cplx@all}%
+  \endgroup}
+\def\cplx@picture#1{%
+  \ifpgfpicture\cplx@compute{#1}\else
+    \begin{tikzpicture}[baseline=(current bounding box.center)]\cplx@compute{#1}\end{tikzpicture}%
+  \fi}
+\def\cplx@compute#1{%
+  \begingroup
+    \def\cplx@all{#1}%
+    \edef\cplx@hash{\hhgym@mdfive\cplx@all}%
+    \hhgym@luacompute{hhgym-complex}{run}{\unexpanded{#1},}%
+      {\cplx@hash}{\jobname-cplx}{\ifcplx@cache}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {hhgym-complex: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+% Zahl der Schritte eines Bildes, fuer Bildfolgen
+\def\cplx@steps{1}
+\def\cplxStepCount#1{\ifnum#1>\cplx@steps\relax\gdef\cplx@steps{#1}\fi}
+\def\cplx@stepopts{}
+\def\cplx@textstep{}
+\def\cplxCurrent#1{\begingroup\color{cplxcurrent}#1\endgroup}
+% Bausteine der Ergebnisdateien
+\def\cplxM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
+\def\cplxL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}
+\def\cplxC#1#2#3#4#5#6{\pgfpathcurveto{\pgfpointxy{#1}{#2}}{\pgfpointxy{#3}{#4}}{\pgfpointxy{#5}{#6}}}
+\def\cplxZ{\pgfpathclose}
+\def\cplxPath#1#2{\path[#1]\pgfextra{#2};}
+
+% Umgebung complexplane: eigenes Bild oder, in einer tikzpicture, ein Bereich darin
+\newif\ifcplx@own
+\newenvironment{complexplane}[1][]{%
+  \ifpgfpicture\cplx@ownfalse\begin{scope}\else
+    \cplx@owntrue\begin{tikzpicture}[baseline=(current bounding box.center)]\fi
+  \let\cplx@plane\@empty
+  \gdef\cplx@newplane{-4,4,-4,4,0.75}\gdef\cplx@newkeys{x=0.75cm,y=0.75cm}%
+  \cplx@draw{complexplane}{#1}{}%
+  \let\cplx@plane\cplx@newplane
+  \expandafter\tikzset\expandafter{\cplx@newkeys}%
+  \ignorespaces
+}{\ifcplx@own\end{tikzpicture}\else\end{scope}\fi}
+\newcommand\cplxPoint[2][]{\cplx@draw{cplxPoint}{#1}{\cplx@arg{#2}}\ignorespaces}
+\newcommand\cplxPointer[2][]{\cplx@draw{cplxPointer}{#1}{\cplx@arg{#2}}\ignorespaces}
+
+%--------------------------------------------------------------------------
+% Luecken: leeres Kaestchen, mit Loesungen der Inhalt in derselben Groesse
+%--------------------------------------------------------------------------
+\newlength\cplxgapwidth \setlength\cplxgapwidth{1.8em}
+\newcommand\cplxgap[1]{\hhgym@gapbox{\cplxgapwidth}{\cplxsolution}{#1}}
+\newcommand\cplxsolution[1]{\tikz[baseline=(cplx@s.base)]\node[rectangle, draw=none, fill=none, minimum size=0pt, inner sep=0pt, outer sep=0pt, cplx solution] (cplx@s) {#1};}
+\newlength\cplxlineskip \setlength\cplxlineskip{4pt}   % Zeilenabstand im Rechenweg
+
+%--------------------------------------------------------------------------
+% Texte
+%--------------------------------------------------------------------------
+\def\cplx@query#1{\begingroup\let\cplxi\relax\hhgym@query{hhgym-complex}{#1}\endgroup}
+\def\cplx@text#1#2#3{%
+  \begingroup
+    \hhgym@setlang
+    \cplx@query{text('#1',[==[\cplx@default{#1}#2]==],{#3},{\unexpanded\expandafter{\cplx@defs}},'\hhgym@lg',\ifhhgym@solutions true\else false\fi\cplx@textstep)}%
+    \hhgym@result
+  \endgroup}
+\newcommand\cplxForms[2][]{\cplx@text{cplxForms}{#1}{\cplx@arg{#2}}}
+\newcommand\cplxValue[3][]{\cplx@text{cplxValue}{#1}{\cplx@arg{#2}\cplx@arg{#3}}}
+% rohe Zahl; \cplxStore{\makro}{<Zahl>}{<Groesse>} legt sie in einem Makro ab
+\def\cplx@raw#1#2{\cplx@query{raw([==[#1]==],[==[#2]==],[==[\cplx@global]==],{\unexpanded\expandafter{\cplx@defs}})}}
+\newcommand\cplxRawValue[2]{\cplx@raw{#1}{#2}\hhgym@result}
+\newcommand\cplxStore[3]{\cplx@raw{#2}{#3}\edef#1{\hhgym@result}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\newcommand\usetikzcomplexlibrary[1]{%
+  \edef\cplx@tmp{#1}%
+  \@for\cplx@lib:=\cplx@tmp\do{%
+    \edef\cplx@lib{\expandafter\cplx@trim\cplx@lib\@nil}%
+    \ifx\cplx@lib\@empty\else
+      \@ifundefined{cplx@lib@\cplx@lib @loaded}{%
+        \IfFileExists{hhgymcomplexlibrary\cplx@lib.code.tex}{%
+          \expandafter\gdef\csname cplx@lib@\cplx@lib @loaded\endcsname{}%
+          \makeatletter
+          \input{hhgymcomplexlibrary\cplx@lib.code.tex}%
+          \makeatother
+        }{\PackageError{hhgym-complex}{Bibliothek '\cplx@lib' gibt es nicht}{}}%
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzcomplexlibrary
+\def\cplx@trim#1\@nil{\zap@space#1 \@empty}
+\ifx\cplx@liblist\@empty\else
+  \expandafter\usetikzcomplexlibrary\expandafter{\cplx@liblist}
+\fi
+
+\endinput
