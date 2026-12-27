@@ -1,0 +1,190 @@
+% hhgym-complex, Bibliothek / library geometry
+\hhgymLibrarySection{geometry}{\de{Ortsmengen, Gebiete und Abbildungen}\en{Loci, regions and maps}}\label{sec:geometry}
+\de{Die Bibliothek zeichnet Mengen in der Zahlenebene. Eine Bedingung enthält die Variable $z$ und zwei reelle Seiten: \texttt{|z-1|=2}, \texttt{re(z)>0}, \texttt{im(z)=1},
+\texttt{arg(z-i)=60}, \texttt{|z-1|=2|z+i|}. Auch \texttt{abs(z)} und \texttt{conj(z)}, gespeicherte Zahlen und die \TeX-Schreibweise mit \cs{arg}, \cs{leq} oder \cs{overline} sind erlaubt.
+Winkel stehen in Grad oder als Vielfache von \texttt{pi}. Sie laufen von $0^\circ$ bis $360^\circ$, bei \texttt{angle range=symmetric} von $-180^\circ$ bis $180^\circ$.}
+\en{The library draws sets in the complex plane. A condition contains the variable $z$ and two real sides: \texttt{|z-1|=2}, \texttt{re(z)>0}, \texttt{im(z)=1},
+\texttt{arg(z-i)=60}, \texttt{|z-1|=2|z+i|}. \texttt{abs(z)} and \texttt{conj(z)}, stored numbers and the \TeX\ notation with \cs{arg}, \cs{leq} or \cs{overline} are allowed, too.
+Angles are given in degrees or as multiples of \texttt{pi}. They run from $0^\circ$ to $360^\circ$, with \texttt{angle range=symmetric} from $-180^\circ$ to $180^\circ$.}
+\newcommand\cplxDocOthers{\TOline{\de{andere}\en{others}}{}{\de{Optionen der Zahlenebene (Abschnitt~\ref{sec:plane}), wenn der Befehl allein steht, und Ti\emph{k}Z-Optionen}\en{options of the plane (section~\ref{sec:plane}) if the command stands alone, and Ti\emph{k}Z options}}}
+\newcommand\cplxDocCenter{\TOline{center}{true}{\de{Mittelpunkte und Brennpunkte eintragen}\en{mark centres and foci}}
+\TOline{radius}{---}{\de{Radius eintragen: \texttt{name}, \texttt{value} oder \texttt{both}}\en{draw the radius: \texttt{name}, \texttt{value} or \texttt{both}}}
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}}
+
+\hhgymMacroSection{cplxLocus}
+\begin{NewMacroBox}{cplxLocus}{\oarg{\de{Optionen}\en{options}}\marg{\de{Gleichungen}\en{equations}}}
+\de{Zeichnet alle Zahlen, die eine Gleichung erfüllen. Mehrere Gleichungen trennt man durch Kommas, jede bekommt eine Farbe. Kreise, Geraden und Strahlen erkennt das Paket und rechnet sie genau aus,
+andere Kurven zeichnet es punktweise. Koordinaten: \texttt{\meta{name}-center1} am Mittelpunkt des ersten Kreises, \texttt{\meta{name}-start1} am Anfang eines Strahls,
+\texttt{\meta{name}-a1} und \texttt{\meta{name}-b1} an den Punkten, von denen die Abstände gemessen werden.}
+\en{Draws all numbers that satisfy an equation. Several equations are separated by commas, each gets its own colour. Circles, lines and rays are recognized and calculated exactly,
+other curves are drawn point by point. Coordinates: \texttt{\meta{name}-center1} at the centre of the first circle, \texttt{\meta{name}-start1} at the start of a ray,
+\texttt{\meta{name}-a1} and \texttt{\meta{name}-b1} at the points from which the distances are measured.}
+\begin{hhgymTable}
+\OptHead
+\TOline{label}{\cplxDocAuto}{\de{\texttt{equation}, \texttt{none} oder ein eigener Text; bei mehreren Gleichungen \texttt{equation}}\en{\texttt{equation}, \texttt{none} or your own text; \texttt{equation} for several equations}}
+\cplxDocCenter
+\TOline{blank}{false}{\de{leere Ebene; \texttt{solutions} zeigt die Menge}\en{empty plane; \texttt{solutions} shows the set}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\hhgymPlace{\de{Nummer der Gleichung}\en{index of the equation}, \texttt{center1}, \texttt{radius1}, \texttt{a1}, \texttt{b1}}{\{1=0.3 below\}}{\{1=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxLocus[width=5.3, radius=both]{|z-1-i|=2}\quad
+\cplxLocus[width=5.3, pos={1=0.95 right}]
+  {|z-1|=|z-i|, |z|=2}\par
+\cplxLocus[width=5.3]{|z+1|=2|z-1|}\quad
+\cplxLocus[width=5.3, pos={1=0.5 right}]
+  {arg(z)=60, re(z)=-1}
+\end{tkzexample}
+\de{Kegelschnitte, ein Kreisbogen zum Umfangswinkel und eine Kurve aus $z^2$:}
+\en{Conics, a circular arc for an inscribed angle and a curve from $z^2$:}
+\begin{tkzexample}[wide]
+\cplxLocus[width=5.3]{|z-1|+|z+1|=3}\quad
+\cplxLocus[width=5.3]{|z-1|-|z+1|=1}\par
+\cplxLocus[width=5.3, domain=-2:2, range=-1:3]
+  {arg(z-1)-arg(z+1)=60}\quad
+\cplxLocus[width=5.3, domain=-2:2, range=-2:2]{re(z^2)=1}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxRegion}
+\begin{NewMacroBox}{cplxRegion}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ungleichungen}\en{inequalities}}}
+\de{Füllt das Gebiet, in dem alle Ungleichungen gelten. Ketten wie \texttt{1<=|z|<2} sind erlaubt. Ein Rand, der dazugehört, ist durchgezogen, ein anderer gestrichelt.}
+\en{Fills the region where all inequalities hold. Chains such as \texttt{1<=|z|<2} are allowed. A boundary that belongs to the region is solid, any other is dashed.}
+\begin{hhgymTable}
+\OptHead
+\TOline{union}{false}{\de{Vereinigung: mindestens eine Ungleichung gilt}\en{union: at least one inequality holds}}
+\TOline{boundary}{true}{\de{Rand zeichnen}\en{draw the boundary}}
+\TOline{label}{---}{\de{\texttt{equation} oder ein eigener Text, oben links}\en{\texttt{equation} or your own text, at the top left}}
+\cplxDocCenter
+\TOline{blank}{false}{\de{leere Ebene; \texttt{solutions} zeigt das Gebiet}\en{empty plane; \texttt{solutions} shows the region}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\hhgymPlace{\texttt{region}, \texttt{center1}, \texttt{radius1}}{\{region=right\}}{\{region=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxRegion[width=5.3]{1<=|z|<2}\quad
+\cplxRegion[width=5.3]{|z-1|<2, im(z)>=0.5}\par
+\cplxRegion[width=5.3]{pi/6<=arg(z-1)<pi/2}\quad
+\cplxRegion[width=5.3, union]{|z-1|<=1.5, |z+1|<1.5}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxDescribe}
+\begin{NewMacroBox}{cplxDescribe}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bedingungen}\en{conditions}}}
+\de{Beschreibt eine Menge in Worten. Das geht für Kreise, Geraden, Strahlen, Ellipsen und Hyperbeläste, für Kreisscheiben, Kreisringe und Halbebenen.}
+\en{Describes a set in words. This works for circles, lines, rays, ellipses and branches of hyperbolas, for discs, annuli and half-planes.}
+\begin{hhgymTable}
+\OptHead
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxDescribe{|z-1-i|=2}\par
+\cplxDescribe{|z+1|=2|z-1|}\par
+\cplxDescribe{arg(z-1)=60}\par
+\cplxDescribe{1<=|z|<2}\par
+\cplxDescribe{im(z)>=2}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxFigure}
+\begin{NewMacroBox}{cplxFigure}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ecken}\en{vertices}}}
+\de{Zeichnet ein Vieleck, dessen Ecken Zahlen sind, zum Beispiel \texttt{A=0, B=4, C=1+3i}. Namen dürfen fehlen. Die Seite von $A$ nach $B$ ist die Zahl $B-A$, ihr Betrag die Seitenlänge.
+Die Figuren \texttt{square}, \texttt{triangle}, \texttt{flag} und \texttt{F} sind fertig. Koordinaten: \texttt{\meta{name}-A} an der Ecke $A$, dazu \texttt{\meta{name}-centroid} und
+\texttt{\meta{name}-circumcenter}.}
+\en{Draws a polygon whose vertices are numbers, for example \texttt{A=0, B=4, C=1+3i}. The names may be omitted. The side from $A$ to $B$ is the number $B-A$, its modulus is the length of the side.
+The figures \texttt{square}, \texttt{triangle}, \texttt{flag} and \texttt{F} are ready-made. Coordinates: \texttt{\meta{name}-A} at the vertex $A$, also \texttt{\meta{name}-centroid} and
+\texttt{\meta{name}-circumcenter}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{label}{name}{\de{Beschriftung der Ecken: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{labels of the vertices: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{form}{cartesian}{\de{Form der Werte: \texttt{cartesian}, \texttt{polar} oder \texttt{exponential}}\en{form of the values: \texttt{cartesian}, \texttt{polar} or \texttt{exponential}}}
+\TOline{sides}{---}{\de{Seitenlängen; Werte wie bei \texttt{label}, ohne Wert \texttt{value}}\en{lengths of the sides; values as for \texttt{label}, without a value \texttt{value}}}
+\TOline{angles}{---}{\de{Innenwinkel; Werte wie bei \texttt{sides}}\en{interior angles; values as for \texttt{sides}}}
+\TOline{vectors}{false}{\de{Seiten als Zeiger}\en{sides as pointers}}
+\TOline{centroid}{false}{\de{Mittelwert der Ecken, beim Dreieck der Schwerpunkt}\en{mean of the vertices, for a triangle its centroid}}
+\TOline{circumcircle}{false}{\de{Umkreis eines Dreiecks}\en{circumcircle of a triangle}}
+\TOline{blank}{false}{\de{nur das Vieleck; \texttt{solutions} zeigt den Rest}\en{only the polygon; \texttt{solutions} shows the rest}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\hhgymPlace{\de{Name oder Nummer der Ecke}\en{name or index of the vertex}, \texttt{side1}, \texttt{angle1}, \texttt{centroid}}{\{A=below\}}{\{A=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxFigure[width=5.3, sides, angles]
+  {A=0.5+0.5i, B=4.5+0.5i, C=1.5+3.5i}\quad
+\cplxFigure[width=5.3, vectors, centroid]
+  {A=-1+0.5i, B=3+i, C=1+3i}\par
+\cplxFigure[width=5.3, circumcircle, label=both]
+  {A=1, B=4+i, C=1+3i}\quad
+\cplxFigure[width=5.3]{F}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxTransform}
+\begin{NewMacroBox}{cplxTransform}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Figur}\en{figure}}}
+\de{Bildet eine Figur mit $z\mapsto az+b$ ab, bei \texttt{a*conj(z)+b} mit einer Spiegelung davor. Die Figur gibt man wie bei \cs{cplxFigure} an. \texttt{steps} zeigt Spiegelung, Drehung, Streckung
+und Verschiebung nacheinander (gestrichelt), \texttt{fixed point} eine einzige Drehstreckung um den Fixpunkt, \texttt{direct} nur Figur und Bild. Koordinaten: \texttt{\meta{name}-A},
+\texttt{\meta{name}-A'}, \texttt{\meta{name}-fixed}.}
+\en{Maps a figure by $z\mapsto az+b$, with \texttt{a*conj(z)+b} after a reflection. The figure is given as for \cs{cplxFigure}. \texttt{steps} shows reflection, rotation, scaling and
+shift one after the other (dashed), \texttt{fixed point} shows a single rotation with scaling about the fixed point, \texttt{direct} only the figure and its image. Coordinates:
+\texttt{\meta{name}-A}, \texttt{\meta{name}-A'}, \texttt{\meta{name}-fixed}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{steps}{\de{\texttt{steps}, \texttt{fixed point} oder \texttt{direct}}\en{\texttt{steps}, \texttt{fixed point} or \texttt{direct}}}
+\TOline{fixed point}{---}{\de{Fixpunkt $z_0$ eintragen; Werte wie bei \texttt{label}}\en{mark the fixed point $z_0$; values as for \texttt{label}}}
+\TOline{angle}{value}{\de{Drehwinkel beschriften: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{label the angle of the rotation: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{label}{name}{\de{Beschriftung der Ecken: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{labels of the vertices: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{form}{cartesian}{\de{Form der Werte: \texttt{cartesian}, \texttt{polar} oder \texttt{exponential}}\en{form of the values: \texttt{cartesian}, \texttt{polar} or \texttt{exponential}}}
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\TOline{blank}{false}{\de{nur die Figur; \texttt{solutions} zeigt das Bild}\en{only the figure; \texttt{solutions} shows the image}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\hhgymPlace{\texttt{A}, \texttt{A'}, \texttt{angle}, \texttt{shift}, \texttt{fixed}}{\{A'=above\}}{\{A'=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxTransform[width=5.3]{(1+i)z-3}{A=2,B=3,C=2+i}\quad
+\cplxTransform[width=5.3, method=fixed point]
+  {(1+i)z-3}{A=2,B=3,C=2+i}\par
+\cplxTransform[width=5.3]{i*conj(z)-2}{A=1,B=3,C=1+i}\quad
+\cplxTransform[width=5.3]{2z}{F}
+\end{tkzexample}
+\de{Als Aufgabe, darunter mit Lösung:}
+\en{As an exercise, with the solution below:}
+\begin{tkzexample}[wide]
+\newcommand\aufgabe{\cplxTransform[width=5, blank]{iz+1}{flag}\quad
+  \cplxRegion[width=5, blank]{|z-i|<=1.5}\par}
+\aufgabe
+\hhgymset{solutions}\aufgabe
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{cplx locus}{draw, line width=1pt}{\de{Ortsmenge}\en{locus}}
+\hhgymStyle{area}{cplx region}{fill, fill opacity=0.18}{\de{Gebiet}\en{region}}
+\hhgymStyle{line}{cplx boundary}{draw, line width=1pt}{\de{Rand, der dazugehört}\en{boundary that belongs to the region}}
+\hhgymStyle{line}{cplx open boundary}{draw, line width=0.8pt, densely dashed}{\de{Rand, der nicht dazugehört}\en{boundary that does not belong to the region}}
+\hhgymStyle{dot}{cplx center}{circle, fill, draw=none, inner sep=0pt, minimum size=3.5pt}{\de{Mittelpunkt, Brennpunkt}\en{centre, focus}}
+\hhgymStyle{line}{cplx radius}{draw, line width=0.5pt, -\{Stealth[length=4pt]\}}{\de{Radius}\en{radius}}
+\hhgymStyle{dot}{cplx open point}{circle, draw, fill=white, line width=0.7pt, inner sep=0pt, minimum size=4.5pt}{\de{Anfangspunkt eines Strahls}\en{starting point of a ray}}
+\hhgymStyle{area}{cplx figure}{draw, line width=0.9pt, line join=round, fill, fill opacity=0.12}{\de{Vieleck}\en{polygon}}
+\hhgymStyle{line}{cplx intermediate figure}{draw=black!55, line width=0.6pt, line join=round, densely dashed}{\de{Zwischenbild}\en{intermediate image}}
+\hhgymStyle{line}{cplx shift}{draw=black!60, line width=0.6pt, -\{Stealth[length=5pt]\}}{\de{Verschiebung}\en{shift}}
+\hhgymStyle{dot}{cplx fixed point}{circle, draw=red!75!black, fill=white, line width=0.9pt, inner sep=0pt, minimum size=5pt}{\de{Fixpunkt}\en{fixed point}}
+\hhgymStyle{line}{cplx circumcircle}{draw=black!55, line width=0.5pt, densely dashed}{\de{Umkreis}\en{circumcircle}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx region/.append style={fill=orange, fill opacity=0.4},
+  cplx figure/.append style={line width=1.5pt}}
+\cplxRegion[width=5]{|z|<=1.5, re(z)>0}\quad
+\cplxTransform[width=5, method=direct]{z+2+i}{triangle}
+\end{tkzexample}

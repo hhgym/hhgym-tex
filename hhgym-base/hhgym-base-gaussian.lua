@@ -244,6 +244,7 @@ local function prepare(s)
   end
   return (s:gsub("\\(%a+)", "%1"):gsub("{", "("):gsub("}", ")"))
 end
+G.prepare = prepare
 function G.parse(src, names)
   names = names or {}
   local s = prepare(tostring(src or ""))

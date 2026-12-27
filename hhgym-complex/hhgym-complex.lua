@@ -6,7 +6,8 @@
 --                                               schreibt ein Bild
 --   T.text(cmd, opts, args, defs, lang, solutions, step, highlight)   Text;  T.raw(zahl, groesse, opts, defs)   rohe Zahl
 -- Genau gerechnet wird in hhgym-base-gaussian.lua.
--- Teile: -plane (Zahlenebene, Punkte, Zeiger), -forms (Umrechnung, Werte), -operations (Rechenarten), -roots (Gleichungen). Ein Teil ergaenzt
+-- Teile: -plane (Zahlenebene, Punkte, Zeiger), -forms (Umrechnung, Werte), -operations (Rechenarten), -expression (Terme),
+-- -roots (Gleichungen), -geometry (Ortsmengen, Abbildungen). Ein Teil ergaenzt
 -- T.cmd.<Befehl>(q, m, C, args), T.known.<Befehl> und T.texts.<Befehl>, T.textknown.<Befehl>.
 -- Gezeichnet wird in cm; C.o rechnet in Einheiten der Zahlenebene um (C.V.u: cm je Einheit).
 local T = {}
@@ -119,7 +120,9 @@ end
 require("hhgym-complex-plane")(T)
 require("hhgym-complex-forms")(T)
 require("hhgym-complex-operations")(T)
+require("hhgym-complex-expression")(T)
 require("hhgym-complex-roots")(T)
+require("hhgym-complex-geometry")(T)
 
 ------------------------------------------------------------------------
 -- Bild und Text

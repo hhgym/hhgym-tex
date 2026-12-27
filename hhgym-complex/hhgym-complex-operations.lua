@@ -4,7 +4,7 @@
 -- Bilder: cplxAdd, cplxSubtract, cplxMultiply, cplxDivide, cplxConjugate, cplxInverse
 --   picture(name, options, points, draw)   gemeinsamer Ablauf: Zahlen lesen, Ebene, zeichnen
 --   S = Zustand eines Bildes: S.C, S.m, S.place, S.u (cm je Einheit)
--- Text: cplxCalculate mit genau einer Rechnung: z*w, (3+4i)/(1-2i), z^3, ..
+-- Text: cplxCalculate mit einer Rechnung: z*w, (3+4i)/(1-2i), z^3, ..; mehrere: hhgym-complex-expression.lua
 return function(T)
 local K, R, G, Pl, warn = T.K, T.R, T.G, T.Pl, T.warn
 local abs, min, max, cos, sin, rad, floor, ceil = math.abs, math.min, math.max, math.cos, math.sin, math.rad, math.floor, math.ceil
@@ -97,10 +97,6 @@ local function picture(cmd, count, options, prepare, draw)
       Z[i] = T.number(a[i], C.names)
       if not Z[i] then T.plane(C, m) return end
     end
-    if count == 2 and a[2] then           -- Addition: mehrere Summanden, durch Kommas getrennt
-      local L = K.splittop(K.stripbraces(a[2]))
-      if #L > 1 and cmd ~= "cplxAdd" then warn("\\" .. cmd .. ": zwei Zahlen erwartet") end
-    end
     local r, pts = prepare(Z, m, C)
     if not r then T.plane(C, m) return end
     pts[#pts + 1] = { 0, 0 }
@@ -127,7 +123,7 @@ local function choice(m, cmd, default, ...)
 end
 
 -- fuer weitere Bibliotheken
-T.parts = { pt = pt, angle = angle, length = length, at = at, arrow = arrow, helper = helper, arc = arc, hide = hide, choice = choice }
+T.parts = { pt = pt, angle = angle, length = length, at = at, arrow = arrow, helper = helper, arc = arc, hide = hide, choice = choice, outside = outside }
 
 ------------------------------------------------------------------------
 -- Namen der Ergebnisse
@@ -449,9 +445,15 @@ T.textknown.cplxCalculate = "form;rule;blank;gaps;seed;step;highlight"
 T.texts.cplxCalculate = function(a, m, C)
   local st = C.st
   local l, op, r = operation(a[1], C.names)
-  if not l then
-    warn("\\cplxCalculate: genau eine Rechnung erwartet, wie z*w oder (3+4i)/(1-2i), nicht '" .. tostring(a[1]) .. "'")
-    return "?"
+  local t, err = T.tree(a[1], C.names)
+  local mixed = t and t.op == "fun"                             -- steckt in einem Operanden noch eine Rechnung?
+  for _, e in ipairs(t and t.op ~= "num" and t.op ~= "fun" and t or {}) do
+    local k = type(e) == "table" and (e.op and e or e[2])
+    if k and k.op ~= "num" then mixed = true end
+  end
+  if not l or mixed then                                    -- mehrere Zahlen, gemischte Rechnungen
+    if not t then warn("\\cplxCalculate: " .. err) return "?" end
+    return T.expressiontext(t, m, C)
   end
   local z = T.number(l, C.names)
   local w, n
