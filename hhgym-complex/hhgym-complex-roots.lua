@@ -129,6 +129,7 @@ function T.polynomial(s, names, V)
   local X = { names = {} }
   for k, v in pairs(names or {}) do if k ~= V then X.names[k] = v end end
   s = K.stripbraces(tostring(s)):gsub("\\cplxi%f[%A]", "i"):gsub("\\left%f[%A]", ""):gsub("\\right%f[%A]", ""):gsub("\\cdot%f[%A]", "*")
+  s = T.signs(s:gsub("([%+%-]%s*)%((%-?[%d%.]+)%)%f[^%)%^]", "%1%2"))     -- x^2+(-4) wie x^2-4
   local ok, P = pcall(function()
     local l, r = s:match("^([^=]*)=([^=]*)$")
     local A = readsum(l or s, X, V)

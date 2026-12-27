@@ -24,6 +24,7 @@ z² oder 1/z in zwei Ebenen, dazu Winkeltreue, Möbius-Abbildungen und Tragflüg
 Die Bibliothek `sphere` zeichnet die Riemannsche Zahlenkugel. Die Bibliothek
 `analysis` rechnet mit Potenzreihen, Residuen und Wegintegralen und zeichnet Riemannsche Flächen.
 Die Bibliothek `phasors` rechnet und zeichnet im Wechselstromkreis, `iteration` verfolgt Folgen wie z → z² + c.
+Mit `animation` werden aus den Schritten Filme und Folien.
 
 ## Dokumentation
 
@@ -58,7 +59,7 @@ Die Bibliothek `phasors` rechnet und zeichnet im Wechselstromkreis, `iteration` 
 
 ## Bibliotheken
 
-Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings,coloring,sphere,analysis,phasors,iteration}` oder als Paketoption.
+Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings,coloring,sphere,analysis,phasors,iteration,animation}` oder als Paketoption.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -72,6 +73,7 @@ Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings
 | `analysis` | `\cplxEuler`, `\cplxEulerTable`, `\cplxTaylor`, `\cplxSeries`, `\cplxConvergence`, `\cplxResidues`, `\cplxPathIntegral`, `\cplxPathIntegralSteps`, `\cplxRiemannSurface` | Eulersche Formel, Potenz- und Laurentreihen, Residuen, Wegintegrale, Riemannsche Flächen |
 | `phasors` | `\cplxPhasors`, `\cplxImpedance`, `\cplxImpedanceSteps`, `\cplxLocusCurve`, `\cplxACPower`, `\cplxACPowerSteps` | Wechselstrom: Zeigerbild mit Kurven, Widerstände, Ortskurve, Leistung |
 | `iteration` | `\cplxIterate`, `\cplxIterateTable`, `\cplxParameter` | Bahnen unter z² + c und anderen Termen, Julia-Mengen, Mandelbrot-Menge |
+| `animation` | `\cplxStages`, `\cplxPlay`, `\cplxSlides`, `\cplxFilm`, `\cplxFrames`, `\cplxAnimate` | Schritte nebeneinander, als Film und auf Folien |
 
 ## Benötigt
 

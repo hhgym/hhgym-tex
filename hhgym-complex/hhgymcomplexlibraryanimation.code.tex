@@ -1,0 +1,42 @@
+%% hhgymcomplexlibraryanimation.code.tex -- Schritte, Bildfolgen und Filme
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \cplxStages[<Optionen>]{<Inhalt>}     alle Schritte nebeneinander (zum Drucken)
+%% \cplxPlay[<Optionen>]{<Inhalt>}       Film: ein Schritt (step) je Bild, Neues hervorgehoben
+%% \cplxSlides[start=1]{<Inhalt>}        ein Schritt je Folie (Klasse beamer)
+%% \cplxFilm[<Optionen>]{<Name>}         fertiger Film; mit Stern als Bildfolge
+%% \cplxAnimate[<Optionen>]{<Inhalt>}    Film, in dem \cplxTime von from bis to laeuft
+%% \cplxFrames[<Optionen>]{<Inhalt>}     dasselbe als Bildfolge
+%% \cplxTime, \cplxFrame                 laufender Wert, Nummer des Bildes
+%% Der gemeinsame Teil steht in hhgym-base: hhgym-base-film.code.tex und hhgym-base-steps.code.tex.
+\input{hhgym-base-film.code.tex}
+\hhgym@newfilm{cplx}{hhgym-complex}{none}{\hhgym@sclock{cplx}$\pgfmathprintnumber[assume math mode]{\cplxTime}$}{same size}{}
+\input{hhgym-base-steps.code.tex}
+\hhgym@newsteps{cplx}{hhgym-complex}{cplxStages}{\usetikzcomplexlibrary}
+
+%--------------------------------------------------------------------------
+% Fertige Filme
+%--------------------------------------------------------------------------
+\hhgym@deffilm{cplx}{circle}{cplxPointer}{}{4}{columns=2, frames=24, from=0, to=360, cyclic, fps=6}%
+  {\cplxPointer[domain=-1.6:1.6, range=-1.6:1.6, width=4.5, ticks=none, unit circle, components=both, angle=value, label=none, \hhgym@ffigure]{1 cis \cplxTime}}
+\hhgym@deffilm{cplx}{multiply}{cplxMultiply}{operations}{4}{columns=2, frames=24, from=0, to=360, cyclic, fps=6}%
+  {\cplxMultiply[domain=-4:4, range=-4:4, width=4.4, label=name, \hhgym@ffigure]{2+i}{1.5 cis \cplxTime}}
+\hhgym@deffilm{cplx}{powers}{cplxPowers}{roots}{4}{columns=2, frames=24, from=20, to=60, back, fps=6}%
+  {\cplxPowers[domain=-3:3, range=-3:3, width=5, label=none, \hhgym@ffigure]{1.1 cis \cplxTime}{10}}
+\hhgym@deffilm{cplx}{roots}{cplxUnitRoots}{roots}{4}{columns=2, frames=10, from=3, to=12, fps=1}%
+  {\cplxUnitRoots[width=4, label=none, \hhgym@ffigure]{\the\numexpr\cplxFrame+2\relax}}
+\hhgym@deffilm{cplx}{map}{cplxMap}{mappings}{3}{columns=1, frames=16, back, fps=6}%
+  {\cplxMap[width=3.5, domain=-1:1, range=-1:1, image domain=-2:2, image range=-2:2, formula={$w=(1-t)\,z+t\,z^2$}, \hhgym@ffigure]{(1-\cplxTime)*z+\cplxTime*z^2}}
+\hhgym@deffilm{cplx}{euler}{cplxEuler}{analysis}{4}{columns=2, frames=12, fps=2}%
+  {\cplxEuler[n=\cplxFrame, domain=-4:1.5, range=-1:4, width=5, label=name, \hhgym@ffigure]{i pi}}
+\hhgym@deffilm{cplx}{project}{cplxProject}{sphere}{4}{columns=2, frames=20, from=0.2, to=4, back, fps=6}%
+  {\cplxProject[width=6, extent=4, \hhgym@ffigure]{P=\cplxTime}}
+\hhgym@deffilm{cplx}{phasors}{cplxPhasors}{phasors}{3}{columns=1, frames=24, from=0, to=360, cyclic, fps=6}%
+  {\cplxPhasors[turn=\cplxTime, \hhgym@ffigure]{U=325, I=2.8 cis -40}}
+\hhgym@deffilm{cplx}{locus}{cplxLocusCurve}{phasors}{4}{columns=2, frames=16, from=40, to=130, back, fps=4}%
+  {\cplxLocusCurve[quantity=admittance, at=\cplxTime, resonance=false, width=5, \hhgym@ffigure]{R=100, L=0.5, C=10u}}
+\hhgym@deffilm{cplx}{orbit}{cplxIterate}{iteration}{4}{columns=2, frames=20, fps=2}%
+  {\cplxIterate[steps=\cplxFrame, width=5, \hhgym@ffigure]{z^2-0.5+0.5i}{0}}
+\hhgym@deffilm{cplx}{julia}{cplxIterate}{iteration}{4}{frames=24, from=0, to=360, cyclic, fps=4}%
+  {\cplxIterate[steps=0, width=3.5, resolution=40, domain=-1.6:1.6, range=-1.6:1.6, labels=false, axis names=none, \hhgym@ffigure]{z^2+0.7885*e^(i*pi*\cplxTime/180)}{0}}
+\endinput

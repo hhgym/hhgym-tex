@@ -82,11 +82,19 @@
   \ifdim\pgf@picminy<\hhgym@fya\global\hhgym@fya\pgf@picminy\fi
   \ifdim\pgf@picmaxx>\hhgym@fxb\global\hhgym@fxb\pgf@picmaxx\fi
   \ifdim\pgf@picmaxy>\hhgym@fyb\global\hhgym@fyb\pgf@picmaxy\fi}
+\def\hhgym@fsave{% Zaehlerstaende der Pakete merken: \hhgym@frestore stellt sie wieder her
+  \def\hhgym@frestore{}%
+  \edef\hhgym@ftmp{\hhgym@fpkgs}%
+  \@for\hhgym@fpkg:=\hhgym@ftmp\do{%
+    \ifcsname hhgym@n@\hhgym@fpkg\endcsname\else\expandafter\gdef\csname hhgym@n@\hhgym@fpkg\endcsname{0}\fi
+    \edef\hhgym@frestore{\unexpanded\expandafter{\hhgym@frestore}%
+      \gdef\expandafter\noexpand\csname hhgym@n@\hhgym@fpkg\endcsname{\csname hhgym@n@\hhgym@fpkg\endcsname}}}}
 \let\hhgym@fbox\@firstofone
 \def\hhgym@fsamebox#1{%
   \setbox\z@\hbox{#1}\ht\z@\hhgym@fya\dp\z@\hhgym@fyb
   \leavevmode\hbox to\hhgym@fxa{\box\z@\hss}}
 \def\hhgym@fprebox#1{%
+  \hhgym@fsave
   \global\hhgym@fxa\z@\global\hhgym@fya\z@\global\hhgym@fyb\z@
   \begingroup
     \hhgym@fk\z@
@@ -98,16 +106,12 @@
       \advance\hhgym@fk\@ne
     \repeat
   \endgroup
+  \hhgym@frestore
   \let\hhgym@fbox\hhgym@fsamebox}
 \def\hhgym@fprerun#1{%
   \ifx\hhgym@fenv\hhgym@fnone\ifhhgym@fsame\hhgym@fprebox{#1}\fi\else\ifx\hhgym@fframe\@empty
     \global\hhgym@fxa=16000pt \global\hhgym@fya=16000pt \global\hhgym@fxb=-16000pt \global\hhgym@fyb=-16000pt
-    \def\hhgym@frestore{}%
-    \edef\hhgym@ftmp{\hhgym@fpkgs}%
-    \@for\hhgym@fpkg:=\hhgym@ftmp\do{%
-      \ifcsname hhgym@n@\hhgym@fpkg\endcsname\else\expandafter\gdef\csname hhgym@n@\hhgym@fpkg\endcsname{0}\fi
-      \edef\hhgym@frestore{\unexpanded\expandafter{\hhgym@frestore}
-        \gdef\expandafter\noexpand\csname hhgym@n@\hhgym@fpkg\endcsname{\csname hhgym@n@\hhgym@fpkg\endcsname}}}%
+    \hhgym@fsave
     \begingroup
       \let\hhgym@fend\hhgym@fmeasure
       \hhgym@fk\z@

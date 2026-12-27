@@ -88,7 +88,7 @@ T.cmd.cplxIterate = function(q, m, C, a)
     local x, y = G.xy(z)
     local con = K.bool(m.construction, false)
     if con and not c then warn("\\cplxIterate: construction geht nur bei Termen der Form z^2+c") con = false end
-    local n = max(1, min(2000, floor(R.num(m.steps, con and 4 or 30))))
+    local n = max(0, min(2000, floor(R.num(m.steps, con and 4 or 30))))
     local P = It.orbit(F, x, y, n)
     local back = K.bool(m.background, true)
     -- Ausschnitt: Julia-Menge und der Teil der Bahn in der Naehe

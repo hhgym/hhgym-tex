@@ -39,9 +39,11 @@ local function literal(t)                -- steht in der Klammer nur eine Zahl?
   for w in s:gmatch("%a[%w_']*") do if not plain[w] then return false end end
   return true
 end
+-- doppelte Vorzeichen, wie sie bei eingesetzten Werten entstehen: z^2+-3 -> z^2-3
+function T.signs(s) return (s:gsub("%+%s*%-", "-"):gsub("%-%s*%-", "+")) end
 function T.tree(src, names, var)
   local s = tostring(src or ""):gsub("\\[lr]vert%f[%A]", "|"):gsub("\\operatorname%s*{(%a+)}", "%1")
-  s = G.prepare(s)
+  s = T.signs(G.prepare(s))
   local order = {}
   for n in pairs(names or {}) do if n ~= var then order[#order + 1] = n end end
   if var then order[#order + 1] = var end

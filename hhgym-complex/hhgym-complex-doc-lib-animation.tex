@@ -1,0 +1,155 @@
+% hhgym-complex, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Schritte und Filme}\en{Steps and films}}\label{sec:animation}
+\de{Fast jedes Bild des Pakets entsteht in Schritten. Diese Bibliothek zeigt die Schritte nebeneinander, als Film im PDF oder auf Folien. Außerdem lässt sie einen Wert laufen, etwa einen Winkel. Filme brauchen einen PDF-Betrachter mit JavaScript, etwa den Adobe Reader; andere zeigen das erste Bild.}
+\en{Almost every picture of the package is built up in steps. This library shows the steps side by side, as a film in the PDF, or on slides. It can also let a value run, such as an angle. Films need a PDF viewer with JavaScript, such as Adobe Reader; others show the first picture.}
+\newcommand\cplxDocFilmLayout{%
+\TOline{separator}{\cs{quad}}{\de{Abstand zwischen den Bildern}\en{space between the pictures}}
+\TOline{label}{---}{\de{Text unter jedem Bild; \cs{cplxFrame} ist seine Nummer}\en{text below each picture; \cs{cplxFrame} is its number}}
+\TOline{same size}{true}{\de{alle Bilder gleich groß setzen}\en{give all pictures the same size}}}
+
+\subsection{\de{Schritt für Schritt}\en{Step by step}}
+\de{Der Inhalt ist ein Befehl des Pakets oder mehrere. Die Zahl der Schritte ergibt sich von selbst. Bei Rechenwegen ist jede Zeile ein Schritt.}
+\en{The content is one command of the package or several. The number of steps is found automatically. In calculations every line is a step.}
+
+\hhgymMacroSection[subsubsection]{cplxStages}
+\begin{NewMacroBox}{cplxStages}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt alle Schritte nebeneinander, auch zum Drucken.}\en{Shows all steps side by side, also for printing.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{3}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{highlight}{false}{\de{hervorheben, was im Schritt neu ist}\en{highlight what is new in the step}}
+\TOline{hold}{0}{\de{so viele Bilder am Ende wiederholen}\en{repeat the last picture this many times}}
+\cplxDocFilmLayout
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxStages[highlight, label=(\cplxFrame)]
+  {\cplxMultiply[width=3.3, ticks=none]{2+i}{1+i}}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxStages[columns=2, highlight]{\cplxSolve{z^2-4z+13=0}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{cplxPlay}
+\begin{NewMacroBox}{cplxPlay}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht aus den Schritten einen Film mit Bedienknöpfen.}\en{Turns the steps into a film with buttons.}
+\begin{hhgymTable}
+\OptHead
+\TOline{fps}{1}{\de{Schritte je Sekunde, auch \texttt{0.5}}\en{steps per second, also \texttt{0.5}}}
+\TOline{hold}{2}{\de{so viele Bilder bleibt das Ergebnis am Ende stehen}\en{keep the result for this many pictures at the end}}
+\TOline{highlight}{true}{\de{hervorheben, was im Schritt neu ist}\en{highlight what is new in the step}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen des Pakets \textsf{animate}}\en{options of the package \textsf{animate}}}
+\TOline{same size}{true}{\de{alle Bilder gleich groß setzen}\en{give all pictures the same size}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{2+i}\cplxNumber{w}{1+2i}
+\cplxPlay{\cplxExpression[width=5]{(z+w)*i}}\qquad
+\cplxPlay{\cplxCalculate{(z+w)*i}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{cplxSlides}
+\begin{NewMacroBox}{cplxSlides}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt in der Klasse \textsf{beamer} auf jeder Folie einen Schritt mehr.}\en{In the class \textsf{beamer}, shows one more step on each slide.}
+\begin{hhgymTable}
+\OptHead
+\TOline{start}{1}{\de{Folie des ersten Schritts}\en{slide of the first step}}
+\TOline{highlight}{false}{\de{hervorheben, was im Schritt neu ist}\en{highlight what is new in the step}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{verbatim}
+\begin{frame}{z^2 - 4z + 13 = 0}
+  \cplxSlides[highlight]{\cplxSolve{z^2-4z+13=0}}
+\end{frame}
+\end{verbatim}
+
+\subsection{\de{Fertige Filme}\en{Ready-made films}}
+\hhgymMacroSection[subsubsection]{cplxFilm}
+\begin{NewMacroBox}{cplxFilm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Ein fertiger Film. Mit Stern, also \cs{cplxFilm}\texttt{*}, entstehen einige Bilder nebeneinander zum Drucken. Jeder Film braucht die Bibliothek mit seinem Befehl.}
+\en{A ready-made film. With a star, that is \cs{cplxFilm}\texttt{*}, some pictures side by side are made for printing. Each film needs the library of its command.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{circle}{(\de{Kern}\en{core})}{\de{ein Zeiger läuft auf dem Einheitskreis, dazu Real- und Imaginärteil}\en{a pointer moves on the unit circle, with real and imaginary part}}
+\TAline{multiply}{operations}{\de{ein Faktor dreht sich, das Produkt dreht sich mit}\en{one factor rotates, and the product rotates with it}}
+\TAline{powers}{roots}{\de{Potenzen auf einer Spirale, der Winkel der Zahl wächst}\en{powers on a spiral while the angle of the number grows}}
+\TAline{roots}{roots}{\de{Einheitswurzeln vom Dreieck bis zum Zwölfeck}\en{roots of unity from the triangle to the dodecagon}}
+\TAline{map}{mappings}{\de{aus $w=z$ wird allmählich $w=z^2$}\en{$w=z$ gradually turns into $w=z^2$}}
+\TAline{euler}{analysis}{\de{$\left(1+\frac{\cplxi\pi}{n}\right)^n$ nähert sich $-1$}\en{$\left(1+\frac{\cplxi\pi}{n}\right)^n$ approaches $-1$}}
+\TAline{project}{sphere}{\de{ein Punkt der Ebene wandert nach außen, sein Bild zum Nordpol}\en{a point of the plane moves outwards, its image towards the north pole}}
+\TAline{phasors}{phasors}{\de{Spannung und Strom drehen sich, die Kurven laufen mit}\en{voltage and current rotate, and the curves move along}}
+\TAline{locus}{phasors}{\de{der Leitwert eines Schwingkreises bei wachsender Frequenz}\en{the admittance of a resonant circuit with growing frequency}}
+\TAline{orbit}{iteration}{\de{die Folge zu $z^2+c$ wächst Punkt für Punkt}\en{the sequence for $z^2+c$ grows point by point}}
+\TAline{julia}{iteration}{\de{Julia-Mengen, während $c$ auf einem Kreis läuft}\en{Julia sets while $c$ moves on a circle}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{figure}{---}{\de{Optionen für den Befehl des Bildes, etwa \texttt{figure=\{width=6\}}}\en{options for the command of the picture, such as \texttt{figure=\{width=6\}}}}
+\TOline{frames}{\de{je Film}\en{per film}}{\de{Zahl der Bilder; mit Stern \texttt{4}, bei \texttt{map} und \texttt{phasors} \texttt{3}}\en{number of pictures; with the star \texttt{4}, for \texttt{map} and \texttt{phasors} \texttt{3}}}
+\TOline{from, to}{\de{je Film}\en{per film}}{\de{Bereich des laufenden Wertes, zum Beispiel Winkel oder Frequenz; ohne Wirkung bei \texttt{roots}, \texttt{euler} und \texttt{orbit}}\en{range of the running value, for example angle or frequency; no effect for \texttt{roots}, \texttt{euler} and \texttt{orbit}}}
+\TOline{\dots}{}{\de{alle Optionen von \cs{cplxAnimate}, mit Stern die von \cs{cplxFrames}}\en{all options of \cs{cplxAnimate}, with the star those of \cs{cplxFrames}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxFilm[figure={width=3.4}]{circle}\quad\cplxFilm{multiply}\par
+\cplxFilm{phasors}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxFilm{map}\par
+\cplxFilm{powers}\qquad\cplxFilm{roots}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxFilm{project}\quad\cplxFilm{locus}\par
+\cplxFilm{orbit}\qquad\cplxFilm{julia}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxFilm*{euler}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxFilm*[columns=3, frames=6, from=0, to=150, figure={width=3.4}]{julia}
+\end{tkzexample}
+
+\subsection{\de{Eigene Filme}\en{Films of your own}}
+\hhgymMacroSection[subsubsection]{cplxFrames}
+\begin{NewMacroBox}{cplxFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet denselben Inhalt mehrmals nebeneinander. Darin läuft \cs{cplxTime} von \texttt{from} bis \texttt{to}, und \cs{cplxFrame} ist die Nummer des Bildes. \cs{cplxTime} ist auf drei Stellen gerundet. Nach \texttt{*} und \texttt{\^{}} gehören negative Werte in Klammern: \texttt{2*(\cs{cplxTime})}. Einen festen Ausschnitt erhält man mit \texttt{domain} und \texttt{range} des Bildes.}
+\en{Draws the same content several times side by side. In it, \cs{cplxTime} runs from \texttt{from} to \texttt{to}, and \cs{cplxFrame} is the number of the picture. \cs{cplxTime} is rounded to three places. After \texttt{*} and \texttt{\^{}} negative values need brackets: \texttt{2*(\cs{cplxTime})}. A fixed window is obtained with \texttt{domain} and \texttt{range} of the picture.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{cplxTime}}\en{range of \cs{cplxTime}}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{labels}{false}{\de{Wert von \cs{cplxTime} unter jedes Bild schreiben}\en{write the value of \cs{cplxTime} below each picture}}
+\TOline{back}{false}{\de{hin und zurück}\en{forth and back}}
+\TOline{cyclic}{false}{\de{ohne das letzte Bild, wenn es dem ersten gleicht}\en{without the last picture if it equals the first}}
+\cplxDocFilmLayout
+\TOline{environment}{none}{\de{\texttt{tikzpicture}: der ganze Inhalt ist ein Bild}\en{\texttt{tikzpicture}: the whole content is one picture}}
+\TOline{options}{---}{\de{Optionen dieser Umgebung}\en{options of this environment}}
+\TOline{frame}{\de{gemessen}\en{measured}}{\de{mit Umgebung: fester Ausschnitt, etwa \texttt{\{(0,-1)(6,4)\}}}\en{with an environment: fixed window, such as \texttt{\{(0,-1)(6,4)\}}}}
+\TOline{clip}{true}{\de{bei \texttt{frame} Überstehendes abschneiden}\en{with \texttt{frame}: cut off what sticks out}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxFrames[from=-4, to=4, frames=3, columns=3, labels]
+  {\cplxQuadratic[width=3.2, domain=-3:3, range=-4:4, ticks=none]
+    {z^2+\cplxTime=0}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{cplxAnimate}
+\begin{NewMacroBox}{cplxAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus einen Film. Es gelten die Optionen von \cs{cplxFrames}, dazu:}\en{Turns this into a film. The options of \cs{cplxFrames} apply, and in addition:}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{24}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{fps}{12}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen des Pakets \textsf{animate}}\en{options of the package \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxAnimate[from=0, to=360, frames=18, cyclic, fps=6]
+  {\begin{complexplane}[domain=-3:3, range=-3:3, width=5.5, ticks=none]
+    \cplxPointer[label=$z$]{2 cis \cplxTime}
+    \cplxPointer[label=$\overline z$, series=2]{conj(2 cis \cplxTime)}
+    \cplxPointer[label=$\frac1z$, series=3]{1/(2 cis \cplxTime)}
+  \end{complexplane}}
+\end{tkzexample}
