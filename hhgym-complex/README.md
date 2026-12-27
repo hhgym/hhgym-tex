@@ -18,7 +18,8 @@ Einheitswurzeln und die Lösungen von Gleichungen, bei quadratischen Gleichungen
 direkt an der Parabel, und schreibt den Lösungsweg auf. Die Bibliothek `geometry` zeichnet Ortsmengen,
 Gebiete und Figuren unter Abbildungen der Form az+b. Die Bibliothek `euclidean` rechnet
 Geometrie mit komplexen Zahlen: Lage prüfen, Punkte bestimmen, am Kreis spiegeln und
-Sätze wie Napoleon oder Ptolemäus beweisen.
+Sätze wie Napoleon oder Ptolemäus beweisen. Die Bibliothek `mappings` zeigt Funktionen wie
+z² oder 1/z in zwei Ebenen, dazu Winkeltreue, Möbius-Abbildungen und Tragflügelprofile.
 
 ## Dokumentation
 
@@ -53,7 +54,7 @@ Sätze wie Napoleon oder Ptolemäus beweisen.
 
 ## Bibliotheken
 
-Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean}` oder als Paketoption.
+Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings}` oder als Paketoption.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -61,6 +62,7 @@ Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean}` oder a
 | `roots` | `\cplxPowers`, `\cplxUnitRoots`, `\cplxRoots`, `\cplxQuadratic`, `\cplxPolynomial`, `\cplxSolve` | Potenzen, Wurzeln, quadratische Gleichungen, Polynome |
 | `geometry` | `\cplxLocus`, `\cplxRegion`, `\cplxFigure`, `\cplxTransform`, `\cplxDescribe` | Ortsmengen, Gebiete, Vielecke, Abbildungen az+b |
 | `euclidean` | `\cplxCheck`, `\cplxConstruct`, `\cplxTriangle`, `\cplxInversion`, `\cplxTheorem`, jeweils auch mit `Steps` oder `Proof` | Lage prüfen, Punkte berechnen, Eulergerade, Inversion am Kreis, Sätze mit Beweis |
+| `mappings` | `\cplxMap`, `\cplxMapFigure`, `\cplxMapTable`, `\cplxConformal`, `\cplxDerivative`, `\cplxMoebius`, `\cplxMoebiusSteps`, `\cplxJoukowski` | Gitter und Figuren unter Funktionen, Winkeltreue, Ableitung, Möbius-Abbildungen, Tragflügelprofil |
 
 ## Benötigt
 

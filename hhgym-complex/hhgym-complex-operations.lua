@@ -110,7 +110,7 @@ local function hide(S, k)
   if not K.bool(S.m.blank, false) or S.C.sol then return end
   local o = S.C.o
   for i = #o.L, 1, -1 do
-    if type(o.S[i]) == "number" and o.S[i] > k then table.remove(o.L, i) table.remove(o.S, i) end
+    if type(o.S[i]) == "number" and o.S[i] > k and not o.L[i]:find("^\\%a+{scope}") then table.remove(o.L, i) table.remove(o.S, i) end
   end
 end
 local function choice(m, cmd, default, ...)

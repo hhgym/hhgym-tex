@@ -219,6 +219,7 @@ end
 -- Lesen. Zwischenwerte: { z = Zahl, p = Faktor von pi (Zahl) oder nil }
 ------------------------------------------------------------------------
 local pi180 = Q.new(1, 180)
+G.half = Q.new(1, 2)                      -- G.pow(z, G.half): Wurzel
 local function flat(v)
   if not v.p then return v.z end
   local a, b = G.xy(v.z)

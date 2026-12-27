@@ -75,6 +75,7 @@ local function compile(t)
     if k == "conj" then return function(x, y) local a, b = f(x, y) return a, -b end end
     if k == "abs" then return function(x, y) local a, b = f(x, y) return sqrt(a * a + b * b), 0 end end
     if k == "re" then return function(x, y) return (f(x, y)), 0 end end
+    if T.cfun[k] then local g, n = T.cfun[k], t.n return function(x, y) local a, b = f(x, y) return g(a, b, n) end end
     return function(x, y) local _, b = f(x, y) return b, 0 end
   end
   local function inv(a, b) local q = max(a * a + b * b, 1e-300) return a / q, -b / q end
@@ -1049,5 +1050,5 @@ end
 
 -- fuer weitere Bibliotheken
 T.geo = { figure = figure, polygon = polygon, through = through, draw = draw, conditions = conditions, windowpoints = windowpoints,
-  curves = curves, words = words, guarded = guarded, middle = middle }
+  curves = curves, words = words, guarded = guarded, middle = middle, compile = compile }
 end

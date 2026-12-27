@@ -4,6 +4,7 @@
 --   T.tree(text, namen, variable) -> Baum oder nil, Meldung
 --     { op="num", z= }, { op="var" }, { op="sum", {vorzeichen, k}, .. }, { op="prod", {geteilt, k}, .. },
 --     { op="pow", k, n }, { op="fun", name, k } mit conj, re, im, arg, abs
+--       von z auch exp, log, sqrt, sin, cos, tan, sinh, cosh, tanh (Bogenmass) und "power" mit n=, text= (gebrochene Hochzahl)
 --     Klammern, in denen nur eine Zahl wie 3+4i steht, sind eine Zahl
 --   T.treetex(baum, st, werte) -> Formel, Rang, genau   (werte: gespeicherte Zahlen als Wert)
 --   T.expression(cmd, baum, m, C)      Bild mit allen Zwischenergebnissen
@@ -21,6 +22,17 @@ local abs, min, max, floor = math.abs, math.min, math.max, math.floor
 local plain = { i = 1, j = 1, pi = 1, sqrt = 1, cis = 1, e = 1, exp = 1, cos = 1, sin = 1 }
 local funs = { "overline", "conj", "bar", "abs", "arg", "Arg", "Re", "Im", "re", "im" }
 local alias = { overline = "conj", bar = "conj", Arg = "arg", Re = "re", Im = "im" }
+local cfuns = { "sinh", "cosh", "tanh", "sqrt", "exp", "log", "sin", "cos", "tan", "ln" }   -- Funktionen von z
+local calias = { ln = "log" }
+local function hasvar(t)
+  if t.op == "var" then return true end
+  for _, e in ipairs(t) do
+    local k = type(e) == "table" and (e.op and e or type(e[2]) == "table" and e[2])
+    if k and k.op and hasvar(k) then return true end
+  end
+  return false
+end
+T.hasvar = hasvar
 local function literal(t)                -- steht in der Klammer nur eine Zahl?
   local s = t:gsub("e%s*%^%s*%b()", "1"):gsub("%a+%s*%b()", function(c) return plain[c:match("^%a+")] and "1" or nil end)
   if s:find("[%(%*%^|]") then return false end
@@ -44,7 +56,18 @@ function T.tree(src, names, var)
     z.src = t
     return { op = "num", z = z }
   end
-  local function atom()
+  local atom
+  -- ab Stelle q ein Argument lesen, das die Variable enthaelt; sonst nil und zurueck
+  local function argument(q)
+    local p0, b0 = p, bars
+    p, bars = q, false
+    local ok, k = pcall(atom)
+    bars = b0
+    if ok and hasvar(k) then return k end
+    if not ok and type(k) ~= "table" then error(k, 0) end
+    p = p0
+  end
+  function atom()
     local c = peek()
     if c == "" then fail("Term endet zu frueh") end
     if c == "(" then
@@ -81,6 +104,19 @@ function T.tree(src, names, var)
       p = q + #(more or "")
       return number(d .. (more or ""))
     end
+    if var then
+      for _, f in ipairs(cfuns) do
+        if s:sub(p, p + #f - 1) == f and not s:sub(p + #f, p + #f):find("%a") then
+          local k = argument(p + #f)
+          if k then return { op = "fun", calias[f] or f, k } end
+        end
+      end
+      local e = s:match("^e%s*%^", p)
+      if e then
+        local k = argument(p + #e)
+        if k then return { op = "fun", "exp", k } end
+      end
+    end
     for _, f in ipairs(funs) do
       if s:sub(p, p + #f - 1) == f and not s:sub(p + #f, p + #f):find("%a") then
         p = p + #f
@@ -108,6 +144,15 @@ function T.tree(src, names, var)
       peek()
       local t = s:match("^%b()", p) or s:match("^[%+%-]?%d+", p)
       local n = t and math.tointeger(tonumber((t:gsub("[%(%)%s]", ""))))
+      if not n and hasvar(a) then                               -- gebrochene Hochzahl: Hauptwert
+        t = s:match("^%b()", p) or s:match("^[%+%-]?%d*%.?%d+", p)
+        local x, y = (t or ""):gsub("[%(%)%s]", ""):match("^([%+%-]?[%d%.]+)/?([%d%.]*)$")
+        x, y = tonumber(x), tonumber(y ~= "" and y or 1)
+        if x and y and y ~= 0 then
+          p = p + #t
+          return { op = "fun", "power", a, n = x / y, num = x, den = y }
+        end
+      end
       if not n or abs(n) > 200 then fail("Hochzahl muss eine ganze Zahl bis 200 sein") end
       p = p + #t
       return { op = "pow", a, n }
@@ -189,6 +234,15 @@ function T.treetex(t, st, values)
       local s = tex(k[2])
       if k[1] == "conj" then return "\\overline{" .. s .. "}", 5 end
       if k[1] == "abs" then return "\\left|" .. s .. "\\right|", 5 end
+      if k[1] == "exp" then return "\\mathrm{e}^{" .. s .. "}", 4 end
+      if k[1] == "sqrt" then return "\\sqrt{" .. s .. "}", 5 end
+      if k[1] == "power" then
+        local u, r = tex(k[2])
+        local x = ("%g"):format(k.num)
+        if st.lang ~= "en" then x = x:gsub("%.", "{,}") end
+        return wrap(u, r, 5) .. "^{" .. (k.den == 1 and x or (x:sub(1, 1) == "-" and "-" or "") .. "\\frac{" .. x:gsub("^%-", "") .. "}{" .. ("%g"):format(k.den) .. "}") .. "}", 4
+      end
+      if not alias[k[1]] and k[1] ~= "arg" and k[1] ~= "re" and k[1] ~= "im" then return "\\" .. (k[1] == "log" and "ln" or k[1]) .. bracket(s), 4 end
       local f = k[1] == "arg" and "\\arg" or "\\operatorname{" .. (k[1] == "re" and "Re" or "Im") .. "}"
       return f .. bracket(s), 4
     end
@@ -232,6 +286,39 @@ end
 ------------------------------------------------------------------------
 -- Rechnen
 ------------------------------------------------------------------------
+-- Funktionen komplexer Zahlen als Gleitkommazahlen: (x, y, n) -> u, v
+do
+  local exp, sin, cos, log, atan, sqrt = math.exp, math.sin, math.cos, math.log, math.atan, math.sqrt
+  local function ch(x) return (exp(x) + exp(-x)) / 2 end
+  local function sh(x) return (exp(x) - exp(-x)) / 2 end
+  local F = {}
+  T.cfun = F
+  function F.exp(x, y) local r = exp(x) return r * cos(y), r * sin(y) end
+  function F.log(x, y) return 0.5 * log(x * x + y * y), atan(y, x) end
+  function F.sqrt(x, y)
+    local r = sqrt(x * x + y * y)
+    local u, v = sqrt(max(0, (r + x) / 2)), sqrt(max(0, (r - x) / 2))
+    return u, y < 0 and -v or v
+  end
+  function F.power(x, y, n)
+    if x == 0 and y == 0 then return n > 0 and 0 or 1 / 0, 0 end
+    local r, w = (x * x + y * y) ^ (n / 2), n * atan(y, x)
+    return r * cos(w), r * sin(w)
+  end
+  function F.sin(x, y) return sin(x) * ch(y), cos(x) * sh(y) end
+  function F.cos(x, y) return cos(x) * ch(y), -sin(x) * sh(y) end
+  function F.sinh(x, y) return sh(x) * cos(y), ch(x) * sin(y) end
+  function F.cosh(x, y) return ch(x) * cos(y), sh(x) * sin(y) end
+  local function over(f, g)
+    return function(x, y)
+      local a, b = f(x, y)
+      local c, d = g(x, y)
+      local q = c * c + d * d
+      return (a * c + b * d) / q, (b * c - a * d) / q
+    end
+  end
+  F.tan, F.tanh = over(F.sin, F.cos), over(F.sinh, F.cosh)
+end
 local zero = "Division durch 0"
 local function apply(f, z)
   if f == "conj" then return G.conj(z) end
@@ -247,7 +334,15 @@ function T.treevalue(t)
     if not w then error({ zero }, 0) end
     return dec(w, z)
   end
-  if t.op == "fun" then local z = T.treevalue(t[2]) return dec(apply(t[1], z), z) end
+  if t.op == "fun" then
+    local z = T.treevalue(t[2])
+    if not T.cfun[t[1]] then return dec(apply(t[1], z), z) end
+    if t[1] == "sqrt" then return dec(G.pow(z, G.half), z) end
+    if G.iszero(z) and t[1] ~= "log" and t[1] ~= "power" then return dec(G.new(({ exp = 1, cos = 1, cosh = 1 })[t[1]] or 0), z) end
+    if t[1] == "log" and G.iszero(z) then error({ "ln 0 gibt es nicht" }, 0) end
+    local a, b = T.cfun[t[1]](G.xy(z), select(2, G.xy(z)), t.n)
+    return dec(G.new(a + 0.0, b + 0.0), z)
+  end
   local v
   for i, e in ipairs(t) do
     local z = T.treevalue(e[2])
