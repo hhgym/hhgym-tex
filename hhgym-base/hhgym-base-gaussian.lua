@@ -406,7 +406,7 @@ local function terminating(q)
   local d = q.d
   while d % 2 == 0 do d = d // 2 end
   while d % 5 == 0 do d = d // 5 end
-  return d == 1 and q.d <= 10 ^ 9
+  return d == 1 and 10 ^ 5 % q.d == 0
 end
 -- dec: die Eingabe enthielt Dezimalzahlen
 function G.rtex(a, o, dec)
@@ -426,6 +426,7 @@ function G.rtex(a, o, dec)
     D = D // Q.gcd(D, c.d) * c.d
   end
   if #L == 0 then return "0", true end
+  if dec and D > 1000 and o.format ~= "fraction" then return rounded(value(a), o) end   -- 0.9^6 nicht als Bruch
   table.sort(L, function(m, n)          -- positive Teile zuerst, dann nach der Wurzel
     local u, v = a.t[m].n > 0, a.t[n].n > 0
     if u ~= v then return u end

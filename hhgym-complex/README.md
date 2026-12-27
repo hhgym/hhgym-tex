@@ -13,7 +13,9 @@ den Schwarzweißdruck.
 
 Die Bibliothek `operations` zeigt die Rechenarten im Bild: Addition als
 Parallelogramm, Multiplikation als Drehstreckung, Konjugieren und Kehrwert als
-Spiegelung, dazu den Rechenweg.
+Spiegelung, dazu den Rechenweg. Die Bibliothek `roots` zeichnet Potenzen,
+Einheitswurzeln und die Lösungen von Gleichungen, bei quadratischen Gleichungen
+direkt an der Parabel, und schreibt den Lösungsweg auf.
 
 ## Dokumentation
 
@@ -48,11 +50,12 @@ Spiegelung, dazu den Rechenweg.
 
 ## Bibliotheken
 
-Geladen mit `\usetikzcomplexlibrary{operations}` oder als Paketoption.
+Geladen mit `\usetikzcomplexlibrary{operations,roots}` oder als Paketoption.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
 | `operations` | `\cplxAdd`, `\cplxSubtract`, `\cplxMultiply`, `\cplxDivide`, `\cplxConjugate`, `\cplxInverse`, `\cplxCalculate` | Rechenarten im Bild und als Rechenweg |
+| `roots` | `\cplxPowers`, `\cplxUnitRoots`, `\cplxRoots`, `\cplxQuadratic`, `\cplxPolynomial`, `\cplxSolve` | Potenzen, Wurzeln, quadratische Gleichungen, Polynome |
 
 ## Benötigt
 

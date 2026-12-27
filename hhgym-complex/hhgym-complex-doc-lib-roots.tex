@@ -1,0 +1,186 @@
+% hhgym-complex, Bibliothek / library roots
+\hhgymLibrarySection{roots}{\de{Potenzen, Wurzeln und Gleichungen}\en{Powers, roots and equations}}\label{sec:roots}
+\de{Fünf Befehle zeichnen Potenzen und Lösungen von Gleichungen, \cs{cplxSolve} schreibt den Lösungsweg. Eine Gleichung gibt man als Term mit der Variablen $z$ an, zum Beispiel
+\texttt{z\textasciicircum2-4z+13}, mit oder ohne \texttt{=0}. Auch \texttt{z\textasciicircum3=8i} und \texttt{(z-1)\textasciicircum2(z+2i)} sind erlaubt. Die Koeffizienten dürfen komplex sein.
+Lösungen sind genau, wenn sie sich mit Brüchen und Quadratwurzeln schreiben lassen und das Paket sie findet, sonst gerundet.}
+\en{Five commands draw powers and solutions of equations, \cs{cplxSolve} writes out the solution. An equation is entered as an expression in the variable $z$, for example
+\texttt{z\textasciicircum2-4z+13}, with or without \texttt{=0}. \texttt{z\textasciicircum3=8i} and \texttt{(z-1)\textasciicircum2(z+2i)} are allowed, too. The coefficients may be complex.
+Solutions are exact if they can be written with fractions and square roots and the package finds them, otherwise they are rounded.}
+\newcommand\cplxDocEquation{\de{Gleichung}\en{equation}}
+\newcommand\cplxDocVariable{\TOline{variable}{z}{\de{Buchstabe der Unbekannten}\en{letter of the unknown}}}
+% #1 Namen fuer pos, #2 Vorgabe von pointers, #3 was blank stehen laesst
+\newcommand\cplxDocRoots[3]{%
+\TOline{pointers}{#2}{\de{Zeiger statt Punkte}\en{pointers instead of points}}
+\TOline{label}{name}{\de{Beschriftung: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{labels: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{form}{cartesian}{\de{Form der Werte: \texttt{cartesian}, \texttt{polar} oder \texttt{exponential}}\en{form of the values: \texttt{cartesian}, \texttt{polar} or \texttt{exponential}}}
+\TOline{blank}{false}{#3; \de{\texttt{solutions} zeigt den Rest}\en{\texttt{solutions} shows the rest}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\hhgymPlace{#1}{\{1=above\}}{\{1=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\TOline{\de{andere}\en{others}}{}{\de{Optionen der Zahlenebene (Abschnitt~\ref{sec:plane}), wenn der Befehl allein steht, und Ti\emph{k}Z-Optionen}\en{options of the plane (section~\ref{sec:plane}) if the command stands alone, and Ti\emph{k}Z options}}}
+
+\hhgymMacroSection{cplxPowers}
+\begin{NewMacroBox}{cplxPowers}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocNumber}\marg{\de{Hochzahl}\en{exponent}}}
+\de{Zeichnet die Potenzen $z^0$ bis $z^n$. Sie liegen auf einer Spirale: nach außen, wenn $|z|>1$ ist, nach innen, wenn $|z|<1$ ist. Koordinaten:
+\texttt{\meta{name}-0} bis \texttt{\meta{name}-n}.}
+\en{Draws the powers $z^0$ to $z^n$. They lie on a spiral: outwards if $|z|>1$, inwards if $|z|<1$. Coordinates: \texttt{\meta{name}-0} to
+\texttt{\meta{name}-n}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{0}{\de{kleinste Hochzahl, auch negativ}\en{smallest exponent, may be negative}}
+\TOline{spiral}{\cplxDocAuto}{\de{Spirale zeichnen; ohne \texttt{triangles} ist sie an}\en{draw the spiral; it is on unless \texttt{triangles} is used}}
+\TOline{triangles}{false}{\de{ähnliche Dreiecke zwischen aufeinanderfolgenden Potenzen}\en{similar triangles between consecutive powers}}
+\cplxDocRoots{\de{Hochzahl}\en{exponent}}{true}{\de{nur die erste Potenz}\en{only the first power}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{1.1 cis 30}\cplxNumber{w}{1+i}
+\cplxPowers[width=5.3]{z}{11}\quad
+\cplxPowers[width=5.3, triangles]{w}{4}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxUnitRoots}
+\begin{NewMacroBox}{cplxUnitRoots}{\oarg{\de{Optionen}\en{options}}\marg{n}}
+\de{Zeichnet die $n$ Lösungen von $z^n=1$ auf dem Einheitskreis, für $n$ bis 60. \texttt{star=3} verbindet jede dritte Ecke. Koordinaten:
+\texttt{\meta{name}-0} bis \texttt{\meta{name}-(n-1)}.}
+\en{Draws the $n$ solutions of $z^n=1$ on the unit circle, for $n$ up to 60. \texttt{star=3} joins every third vertex. Coordinates:
+\texttt{\meta{name}-0} to \texttt{\meta{name}-(n-1)}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{polygon}{\cplxDocAuto}{\de{Vieleck durch die Lösungen, ab $n=3$}\en{polygon through the solutions, from $n=3$ on}}
+\TOline{star}{---}{\de{Linienzug über jede $k$-te Ecke}\en{path over every $k$-th vertex}}
+\TOline{primitive}{false}{\de{primitive Einheitswurzeln hervorheben}\en{highlight the primitive roots of unity}}
+\TOline{angle}{---}{\de{Winkel zwischen zwei Nachbarn; Werte wie bei \texttt{label}}\en{angle between two neighbours; values as for \texttt{label}}}
+\TOline{symbol}{\textbackslash zeta}{\de{Buchstabe der Lösungen}\en{letter of the solutions}}
+\cplxDocRoots{\de{Nummer}\en{index}, \texttt{step}}{\cplxDocAuto}{\de{nur der Kreis}\en{only the circle}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxUnitRoots[width=5.3, angle]{5}\quad
+\cplxUnitRoots[width=5.3, label=value]{6}\par
+\cplxUnitRoots[width=5.3, primitive]{12}\quad
+\cplxUnitRoots[width=5.3, star=3, pointers=false]{8}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxRoots}
+\begin{NewMacroBox}{cplxRoots}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocNumber}\marg{n}}
+\de{Zeichnet die Lösungen von $z^n=a$ auf ihrem Kreis mit dem Radius $\sqrt[n]{|a|}$. Koordinaten wie bei \cs{cplxUnitRoots}, dazu
+\texttt{\meta{name}-radicand}.}
+\en{Draws the solutions of $z^n=a$ on their circle of radius $\sqrt[n]{|a|}$. Coordinates as for \cs{cplxUnitRoots}, and also
+\texttt{\meta{name}-radicand}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{polygon}{\cplxDocAuto}{\de{Vieleck durch die Lösungen, ab $n=3$}\en{polygon through the solutions, from $n=3$ on}}
+\TOline{angle}{---}{\de{Winkel der ersten Lösung und Winkel zwischen zwei Nachbarn; Werte wie bei \texttt{label}}\en{angle of the first solution and angle between two neighbours; values as for \texttt{label}}}
+\TOline{radicand}{false}{\de{die Zahl $a$ mitzeichnen}\en{draw the number $a$, too}}
+\TOline{symbol}{z}{\de{Buchstabe der Lösungen}\en{letter of the solutions}}
+\cplxDocRoots{\de{Nummer}\en{index}, \texttt{phi}, \texttt{step}, \texttt{radicand}}{\cplxDocAuto}{\de{nur der Kreis}\en{only the circle}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxRoots[width=5.3, angle=value]{8i}{3}\quad
+\cplxRoots[width=5.3, label=value, radicand]{-4}{4}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxQuadratic}
+\begin{NewMacroBox}{cplxQuadratic}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocEquation}}
+\de{Zeichnet eine quadratische Gleichung mit ihrer Parabel und den Lösungen in dieselbe Ebene. Die senkrechte Achse dient der Parabel als $y$-Achse und den Lösungen als imaginäre Achse. Schneidet die
+Parabel die waagerechte Achse nicht, wird sie am Scheitel gespiegelt (gestrichelt), und die Schnittpunkte der gespiegelten Parabel werden um $90^\circ$ gedreht. Bei komplexen Koeffizienten
+erscheinen nur die Lösungen. Koordinaten: \texttt{\meta{name}-1}, \texttt{\meta{name}-2}.}
+\en{Draws a quadratic equation with its parabola and the solutions in the same plane. The vertical axis is the $y$-axis for the parabola and the imaginary axis for the solutions. If the parabola
+does not meet the horizontal axis, it is reflected at its vertex (dashed), and the intersections of the reflected parabola are rotated by $90^\circ$. With complex coefficients only the solutions
+appear. Coordinates: \texttt{\meta{name}-1}, \texttt{\meta{name}-2}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{parabola}{true}{\de{Parabel zeichnen}\en{draw the parabola}}
+\TOline{construction}{true}{\de{gespiegelte Parabel und Drehung}\en{reflected parabola and rotation}}
+\cplxDocVariable
+\cplxDocRoots{\de{Nummer der Lösung}\en{index of the solution}}{false}{\de{nur die Parabel}\en{only the parabola}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxQuadratic[width=5.3, label=both]{z^2-2z+3}\quad
+\cplxQuadratic[width=5.3]{z^2-2z-3}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxPolynomial}
+\begin{NewMacroBox}{cplxPolynomial}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocEquation}}
+\de{Zeichnet alle Nullstellen eines Polynoms bis zum Grad 40. Bei reellen Koeffizienten verbinden gestrichelte Linien die konjugierten Paare. Eine doppelte Nullstelle hat zwei Nummern, zum Beispiel
+$z_{1,2}$. \texttt{derivative} zeichnet die Nullstellen der Ableitung dazu, die immer in der grauen Hülle liegen. Koordinaten: \texttt{\meta{name}-1}, \dots, für die Ableitung
+\texttt{\meta{name}-critical1}, \dots}
+\en{Draws all zeros of a polynomial up to degree 40. With real coefficients, dashed lines join the conjugate pairs. A double zero has two indices, for example $z_{1,2}$. \texttt{derivative}
+adds the zeros of the derivative, which always lie in the grey hull. Coordinates: \texttt{\meta{name}-1}, \dots, for the derivative \texttt{\meta{name}-critical1}, \dots}
+\begin{hhgymTable}
+\OptHead
+\TOline{pairs}{true}{\de{konjugierte Paare verbinden}\en{join conjugate pairs}}
+\TOline{derivative}{false}{\de{Nullstellen der Ableitung und konvexe Hülle}\en{zeros of the derivative and convex hull}}
+\cplxDocVariable
+\cplxDocRoots{\de{Nummer der Nullstelle}\en{index of the zero}}{false}{\de{leere Ebene}\en{empty plane}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxPolynomial[width=5.3, label=value]{z^3-3z^2+4z-2}\quad
+\cplxPolynomial[width=5.3, derivative]{z^4+z^3-2z+5}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxSolve}
+\begin{NewMacroBox}{cplxSolve}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocEquation}}
+\de{Schreibt den Lösungsweg. Quadratische Gleichungen löst der Befehl mit der $pq$-Formel, der $abc$-Formel oder quadratischer Ergänzung, $z^n=a$ über Betrag und Winkel. Bei anderen Polynomen nennt er
+die Nullstellen. \texttt{factor} hängt die Zerlegung in Faktoren an.}
+\en{Writes out the solution. Quadratic equations are solved with the $abc$ formula, the $pq$ formula or by completing the square, $z^n=a$ by modulus and angle. For other polynomials the zeros are listed.
+\texttt{factor} appends the factorization.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{\cplxDocAuto}{\de{\texttt{pq}, \texttt{abc}, \texttt{square} oder \texttt{polar}; auf Deutsch \texttt{pq}, auf Englisch \texttt{abc}, ohne lineares Glied \texttt{square}; \texttt{polar} löst $z^2=a$ über Betrag und Winkel}\en{\texttt{pq}, \texttt{abc}, \texttt{square} or \texttt{polar}; \texttt{abc} in English, \texttt{pq} in German, \texttt{square} without a linear term; \texttt{polar} solves $z^2=a$ by modulus and angle}}
+\TOline{factor}{---}{\de{\texttt{linear}: Linearfaktoren; \texttt{real}: reelle Faktoren vom Grad 1 und 2}\en{\texttt{linear}: linear factors; \texttt{real}: real factors of degree 1 and 2}}
+\TOline{form}{cartesian}{\de{Form der Lösungen: \texttt{cartesian}, \texttt{polar} oder \texttt{exponential}}\en{form of the solutions: \texttt{cartesian}, \texttt{polar} or \texttt{exponential}}}
+\cplxDocVariable
+\TOline{blank}{false}{\de{Ergebnisse als Kästchen; \texttt{solutions} zeigt sie}\en{results as boxes; \texttt{solutions} shows them}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl, \texttt{all} oder Nummern wie \texttt{\{1,3\}}}\en{single gaps: how many, \texttt{all}, or positions such as \texttt{\{1,3\}}}}
+\TOline{seed}{1}{\de{Startzahl für die Auswahl der Lücken}\en{seed for the choice of the gaps}}
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxSolve[method=pq]{z^2-4z+13=0}\qquad
+\cplxSolve[method=abc]{2z^2-4z+10=0}\par
+\cplxSolve[method=square]{z^2-4z+13=0}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxSolve{z^3=8i}\par
+\cplxSolve[form=exponential, angle unit=rad]{z^4=-16}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxSolve[factor]{z^3-6z^2+13z-10=0}\par
+\cplxSolve[factor=real, variable=x]{x^4+x^2+1=0}
+\end{tkzexample}
+\de{Als Aufgabe, darunter mit Lösungen:}
+\en{As an exercise, with solutions below:}
+\begin{tkzexample}[wide]
+\newcommand\aufgabe{\cplxQuadratic[width=4.5, blank]{z^2-2z+5}\quad
+  \cplxSolve[blank]{z^2-2z+5=0}\par}
+\aufgabe
+\hhgymset{solutions}\aufgabe
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{cplx spiral}{draw=black!60, line width=0.5pt, densely dashed}{\de{Spirale der Potenzen}\en{spiral of the powers}}
+\hhgymStyle{line}{cplx root circle}{draw=black!55, line width=0.5pt, densely dashed}{\de{Kreis der Lösungen}\en{circle of the solutions}}
+\hhgymStyle{area}{cplx polygon}{draw=cplxcolor!70, line width=0.5pt, fill=cplxcolor, fill opacity=0.08}{\de{Vieleck}\en{polygon}}
+\hhgymStyle{line}{cplx star}{draw=orange!85!black, line width=0.8pt}{\de{Stern bei \texttt{star}}\en{star for \texttt{star}}}
+\hhgymStyle{line}{cplx parabola}{draw=cplxcolor, line width=0.9pt}{\de{Parabel}\en{parabola}}
+\hhgymStyle{line}{cplx mirrored parabola}{draw=cplxcolor!70, line width=0.6pt, densely dashed}{\de{gespiegelte Parabel}\en{reflected parabola}}
+\hhgymStyle{dot}{cplx mirrored point}{circle, draw=cplxcolor, fill=white, line width=0.7pt, inner sep=0pt, minimum size=4.5pt}{\de{deren Schnittpunkte mit der Achse}\en{its intersections with the axis}}
+\hhgymStyle{line}{cplx turn}{draw=orange!85!black, line width=0.7pt, -\{Stealth[length=5pt]\}}{\de{Drehung um $90^\circ$}\en{rotation by $90^\circ$}}
+\hhgymStyle{area}{cplx hull}{draw=black!40, line width=0.5pt, fill=black, fill opacity=0.06}{\de{konvexe Hülle}\en{convex hull}}
+\hhgymStyle{dot}{cplx critical point}{circle, draw=red!75!black, fill=white, line width=0.8pt, inner sep=0pt, minimum size=4.5pt}{\de{Nullstellen der Ableitung}\en{zeros of the derivative}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx polygon/.style={fill=orange!30},
+  cplx parabola/.append style={draw=violet}}
+\cplxUnitRoots[width=5, label=none]{7}\quad
+\cplxQuadratic[width=5]{z^2+1}
+\end{tkzexample}

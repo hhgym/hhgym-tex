@@ -63,6 +63,7 @@ local function arc(S, u, w, q, k, key, text, below)
       T.placed(C, "cplx label,cplx series " .. k, { q, 0 }, S.place(text, key), 45, 0.08, text)
       return
     end
+    if abs(w - u) > 30 and abs((h + 45) % 90 - 45) < 5 then h = h - (w > u and 15 or -15) end   -- nicht auf eine Achse
     T.placed(C, "cplx label,cplx series " .. k, { q * cos(rad(h)), q * sin(rad(h)) }, S.place(text, key), h, 0.08, text)
   end
 end
@@ -124,6 +125,9 @@ local function choice(m, cmd, default, ...)
   warn("\\" .. cmd .. ": method=" .. tostring(v) .. " gibt es nicht: " .. table.concat(names, ", "))
   return default
 end
+
+-- fuer weitere Bibliotheken
+T.parts = { pt = pt, angle = angle, length = length, at = at, arrow = arrow, helper = helper, arc = arc, hide = hide, choice = choice }
 
 ------------------------------------------------------------------------
 -- Namen der Ergebnisse

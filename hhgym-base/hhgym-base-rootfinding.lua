@@ -21,7 +21,8 @@
 --   S.contraction(g, dg, a, b)    lo, hi, q: Bildbereich und groesstes |g'| auf [a, b] (abgetastet)
 --   S.system{f=, g=, fx=, fy=, gx=, gy=, x=, y=, steps=, tol=, round=}   Newton mit zwei Variablen:
 --                    r.x = { {n=, x=, y=, f=, g=, fx=, fy=, gx=, gy=, dx=, dy=}, ... }, r.status
---   S.durandkerner(c, n, radius)   alle Nullstellen des Polynoms c[1] + c[2] x + ...: { [0]={{re,im},..}, {..} }
+--   S.durandkerner(c, n, radius)   alle Nullstellen des Polynoms c[1] + c[2] x + ...: { [0]={{re,im},..}, {..} };
+--                    Koeffizienten: Zahlen oder {re, im}
 local S = {}
 local N = require("hhgym-base-num")
 local abs, max, min, huge = math.abs, math.max, math.min, math.huge
@@ -247,18 +248,27 @@ end
 function S.durandkerner(c, n, radius)
   local d = #c - 1
   local top = c[#c]
-  local a = {}
-  for i = 1, #c do a[i] = c[i] / top end
+  local a, b = {}, {}                                              -- Real- und Imaginaerteile
+  for i = 1, #c do
+    if type(top) == "number" and type(c[i]) == "number" then a[i], b[i] = c[i] / top, 0
+    else
+      local p, q = c[i], top
+      if type(p) == "number" then p = { p, 0 } end
+      if type(q) == "number" then q = { q, 0 } end
+      local m = q[1] * q[1] + q[2] * q[2]
+      a[i], b[i] = (p[1] * q[1] + p[2] * q[2]) / m, (p[2] * q[1] - p[1] * q[2]) / m
+    end
+  end
   if not radius then
     local m = 0
-    for i = 1, d do m = max(m, abs(a[i]) ^ (1 / (d + 1 - i))) end
+    for i = 1, d do m = max(m, (b[i] == 0 and abs(a[i]) or math.sqrt(a[i] ^ 2 + b[i] ^ 2)) ^ (1 / (d + 1 - i))) end
     radius = max(m, 1e-3)
   end
-  local mid = -a[d] / d                                            -- Schwerpunkt der Nullstellen
+  local mid, up = -a[d] / d, -b[d] / d                                            -- Schwerpunkt der Nullstellen
   local Z = {}
   for k = 1, d do
     local w = 2 * math.pi * (k - 1) / d + 0.5 / d * math.pi + 0.1
-    Z[k] = { mid + radius * math.cos(w), radius * math.sin(w) }
+    Z[k] = { mid + radius * math.cos(w), up + radius * math.sin(w) }
   end
   local L = { [0] = Z }
   for i = 1, n do
@@ -266,7 +276,7 @@ function S.durandkerner(c, n, radius)
     for k = 1, d do
       local x, y = L[i - 1][k][1], L[i - 1][k][2]
       local u, v = 1, 0
-      for j = d, 1, -1 do u, v = u * x - v * y + a[j], u * y + v * x end
+      for j = d, 1, -1 do u, v = u * x - v * y + a[j], u * y + v * x + b[j] end
       local s, t = 1, 0
       for j = 1, d do
         if j ~= k then
