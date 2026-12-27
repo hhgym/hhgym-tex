@@ -16,6 +16,7 @@
 --   Dc.ball(datei, n, f, ansicht, lift, art, grau)  Kugel von aussen, n x n Punkte
 --   Dc.surface(datei, q) -> x1, x2, y1, y2         Betragsgebirge als PNG mit durchsichtigem Grund;
 --       q: f, window, height, scale (Hoehe je |f|), n, view (hhgym-base-view), pixels (je Einheit), kind (art), gray (grau)
+--   Dc.mesh(datei, F, ansicht, pixel) -> x1, x2, y1, y2   Flaeche aus Vierecken { {x,y,z}, .. 4 Ecken, r, g, b }
 local M = {}
 local PNG = require("hhgym-base-png")
 local atan, floor, log, sqrt, min, max, abs, pi, char = math.atan, math.floor, math.log, math.sqrt, math.min, math.max, math.abs, math.pi, string.char
@@ -123,28 +124,10 @@ function M.ball(file, n, f, V, lift, kind, gray)
   PNG.write(file, n, n, rows, { filtered = true, alpha = true })
 end
 
-function M.surface(file, q)
-  local f, w, V, n = q.f, q.window, q.view, q.n or 240
-  local hx, hy = (w[2] - w[1]) / n, (w[4] - w[3]) / n
-  local cx, cy = (w[1] + w[2]) / 2, (w[3] + w[4]) / 2
-  -- Hoehen an den Ecken, in der Zeichnung um den Mittelpunkt des Fensters
-  local X, Y, Z, H = {}, {}, {}, {}
-  local x1, x2, y1, y2 = math.huge, -math.huge, math.huge, -math.huge
-  for j = 0, n do
-    for i = 0, n do
-      local x, y = w[1] + i * hx, w[3] + j * hy
-      local u, v = f(x, y)
-      local s = sqrt(u * u + v * v)
-      if not (s < q.height) then s = q.height end
-      local k = j * (n + 1) + i
-      local p = { x - cx, y - cy, s * q.scale }
-      X[k], Y[k] = V.proj(p)
-      Z[k], H[k] = V.depth(p), p[3]
-      x1, x2, y1, y2 = min(x1, X[k]), max(x2, X[k]), min(y1, Y[k]), max(y2, Y[k])
-    end
-  end
-  local S = 2 * q.pixels                                        -- doppelt so fein, danach gemittelt
-  local nx, ny = floor((x2 - x1) * q.pixels) + 2, floor((y2 - y1) * q.pixels) + 2
+-- Dreiecke mit Tiefenspeicher zeichnen; X, Y, Z: Bildkoordinaten und Tiefe der Ecken
+local function canvas(X, Y, Z, x1, x2, y1, y2, pixels)
+  local S = 2 * pixels                                          -- doppelt so fein, danach gemittelt
+  local nx, ny = floor((x2 - x1) * pixels) + 2, floor((y2 - y1) * pixels) + 2
   local N = 2 * nx
   local D, C = {}, {}
   local function triangle(a, b, c, color)
@@ -165,9 +148,54 @@ function M.surface(file, q)
       end
     end
   end
-  -- Licht von links oben vorn
+  local function write(file)
+    local rows = {}
+    for j = ny - 1, 0, -1 do
+      local row, m = {}, 0
+      for i = 0, nx - 1 do
+        local r, g, b, c = 0, 0, 0, 0
+        for t = 0, 1 do for s = 0, 1 do
+          local e = C[(2 * j + t) * N + 2 * i + s]
+          if e then r, g, b, c = r + e[1], g + e[2], b + e[3], c + 1 end
+        end end
+        if c > 0 then r, g, b = r / c, g / c, b / c end
+        row[m + 1], row[m + 2], row[m + 3], row[m + 4] = byte(r), byte(g), byte(b), byte(c / 4)
+        m = m + 4
+      end
+      rows[#rows + 1] = filter(row, 4)
+    end
+    PNG.write(file, nx, ny, rows, { filtered = true, alpha = true })
+    return x1, x1 + nx / pixels, y1, y1 + ny / pixels
+  end
+  return triangle, write
+end
+local function lamp(V)                                          -- Licht von links oben vorn
   local lx, ly, lz = V.v[1] * 0.4 - V.r[1] * 0.5, V.v[2] * 0.4 - V.r[2] * 0.5, 0.9
-  local ll = sqrt(lx * lx + ly * ly + lz * lz)
+  return lx, ly, lz, sqrt(lx * lx + ly * ly + lz * lz)
+end
+
+function M.surface(file, q)
+  local f, w, V, n = q.f, q.window, q.view, q.n or 240
+  local hx, hy = (w[2] - w[1]) / n, (w[4] - w[3]) / n
+  local cx, cy = (w[1] + w[2]) / 2, (w[3] + w[4]) / 2
+  -- Hoehen an den Ecken, in der Zeichnung um den Mittelpunkt des Fensters
+  local X, Y, Z, H = {}, {}, {}, {}
+  local x1, x2, y1, y2 = math.huge, -math.huge, math.huge, -math.huge
+  for j = 0, n do
+    for i = 0, n do
+      local x, y = w[1] + i * hx, w[3] + j * hy
+      local u, v = f(x, y)
+      local s = sqrt(u * u + v * v)
+      if not (s < q.height) then s = q.height end
+      local k = j * (n + 1) + i
+      local p = { x - cx, y - cy, s * q.scale }
+      X[k], Y[k] = V.proj(p)
+      Z[k], H[k] = V.depth(p), p[3]
+      x1, x2, y1, y2 = min(x1, X[k]), max(x2, X[k]), min(y1, Y[k]), max(y2, Y[k])
+    end
+  end
+  local triangle, write = canvas(X, Y, Z, x1, x2, y1, y2, q.pixels)
+  local lx, ly, lz, ll = lamp(V)
   for j = 0, n - 1 do
     for i = 0, n - 1 do
       local k = j * (n + 1) + i
@@ -182,22 +210,35 @@ function M.surface(file, q)
       triangle(a, c, d, color)
     end
   end
-  local rows = {}
-  for j = ny - 1, 0, -1 do
-    local row, m = {}, 0
-    for i = 0, nx - 1 do
-      local r, g, b, c = 0, 0, 0, 0
-      for t = 0, 1 do for s = 0, 1 do
-        local e = C[(2 * j + t) * N + 2 * i + s]
-        if e then r, g, b, c = r + e[1], g + e[2], b + e[3], c + 1 end
-      end end
-      if c > 0 then r, g, b = r / c, g / c, b / c end
-      row[m + 1], row[m + 2], row[m + 3], row[m + 4] = byte(r), byte(g), byte(b), byte(c / 4)
-      m = m + 4
+  return write(file)
+end
+-- Beliebige Flaeche aus Vierecken
+function M.mesh(file, faces, V, pixels)
+  local X, Y, Z = {}, {}, {}
+  local x1, x2, y1, y2 = math.huge, -math.huge, math.huge, -math.huge
+  local n = 0
+  for _, f in ipairs(faces) do
+    for i = 1, 4 do
+      n = n + 1
+      X[n], Y[n] = V.proj(f[i])
+      Z[n] = V.depth(f[i])
+      x1, x2, y1, y2 = min(x1, X[n]), max(x2, X[n]), min(y1, Y[n]), max(y2, Y[n])
     end
-    rows[#rows + 1] = filter(row, 4)
   end
-  PNG.write(file, nx, ny, rows, { filtered = true, alpha = true })
-  return x1, x1 + nx / q.pixels, y1, y1 + ny / q.pixels
+  local triangle, write = canvas(X, Y, Z, x1, x2, y1, y2, pixels)
+  local lx, ly, lz, ll = lamp(V)
+  for k, f in ipairs(faces) do
+    local a, b, c, d = f[1], f[2], f[3], f[4]
+    local ux, uy, uz, vx, vy, vz = c[1] - a[1], c[2] - a[2], c[3] - a[3], d[1] - b[1], d[2] - b[2], d[3] - b[3]
+    local nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+    local s = sqrt(nx * nx + ny * ny + nz * nz)
+    local light = s > 0 and abs(nx * lx + ny * ly + nz * lz) / (s * ll) or 0
+    light = 0.55 + 0.45 * light
+    local color = { f[5] * light, f[6] * light, f[7] * light }
+    local i = 4 * k - 3
+    triangle(i, i + 1, i + 2, color)
+    triangle(i, i + 2, i + 3, color)
+  end
+  return write(file)
 end
 return M

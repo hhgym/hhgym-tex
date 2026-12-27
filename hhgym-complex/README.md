@@ -21,7 +21,8 @@ Geometrie mit komplexen Zahlen: Lage prüfen, Punkte bestimmen, am Kreis spiegel
 Sätze wie Napoleon oder Ptolemäus beweisen. Die Bibliothek `mappings` zeigt Funktionen wie
 z² oder 1/z in zwei Ebenen, dazu Winkeltreue, Möbius-Abbildungen und Tragflügelprofile. Die Bibliothek
 `coloring` zeichnet Farbbilder und Betragsgebirge und findet Nullstellen und Pole.
-Die Bibliothek `sphere` zeichnet die Riemannsche Zahlenkugel.
+Die Bibliothek `sphere` zeichnet die Riemannsche Zahlenkugel. Die Bibliothek
+`analysis` rechnet mit Potenzreihen, Residuen und Wegintegralen und zeichnet Riemannsche Flächen.
 
 ## Dokumentation
 
@@ -56,7 +57,7 @@ Die Bibliothek `sphere` zeichnet die Riemannsche Zahlenkugel.
 
 ## Bibliotheken
 
-Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings,coloring,sphere}` oder als Paketoption.
+Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings,coloring,sphere,analysis}` oder als Paketoption.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -67,6 +68,7 @@ Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings
 | `mappings` | `\cplxMap`, `\cplxMapFigure`, `\cplxMapTable`, `\cplxConformal`, `\cplxDerivative`, `\cplxMoebius`, `\cplxMoebiusSteps`, `\cplxJoukowski` | Gitter und Figuren unter Funktionen, Winkeltreue, Ableitung, Möbius-Abbildungen, Tragflügelprofil |
 | `coloring` | `\cplxDomain`, `\cplxColorWheel`, `\cplxZeros`, `\cplxWinding`, `\cplxWindingSteps`, `\cplxLandscape` | Farbbilder, Nullstellen und Pole mit Ordnung, Argumentprinzip, Betragsgebirge |
 | `sphere` | `\cplxSphere`, `\cplxProject`, `\cplxProjectSteps`, `\cplxSphereCircle`, `\cplxSphereMap`, `\cplxSphereDomain` | Zahlenkugel mit Projektion, Kreise und Geraden, Abbildungen und Farbbilder auf der Kugel |
+| `analysis` | `\cplxEuler`, `\cplxEulerTable`, `\cplxTaylor`, `\cplxSeries`, `\cplxConvergence`, `\cplxResidues`, `\cplxPathIntegral`, `\cplxPathIntegralSteps`, `\cplxRiemannSurface` | Eulersche Formel, Potenz- und Laurentreihen, Residuen, Wegintegrale, Riemannsche Flächen |
 
 ## Benötigt
 

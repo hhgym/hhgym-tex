@@ -1,0 +1,276 @@
+% hhgym-complex, Bibliothek / library analysis
+\hhgymLibrarySection{analysis}{\de{Reihen, Wegintegrale und Residuen}\en{Series, path integrals and residues}}\label{sec:analysis}
+\de{Die Bibliothek führt von der Eulerschen Formel bis zum Residuensatz. Im Term geht alles, was \cs{cplxMap} versteht (Abschnitt~\ref{sec:mappings}). Reihen und Residuen rechnet das Paket genau, solange die Zahlen es erlauben, und erkennt auch Vielfache von $\pi$.}
+\en{The library leads from Euler's formula to the residue theorem. The expression may contain everything that \cs{cplxMap} understands (section~\ref{sec:mappings}). The package calculates series and residues exactly as long as the numbers allow it, and it also recognizes multiples of $\pi$.}
+\newcommand\cplxDocVar{\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}}
+\newcommand\cplxDocExpansion[1]{%
+\TOline{center}{0}{\de{Entwicklungsstelle}\en{centre of the expansion}}
+\TOline{terms}{#1}{\de{Zahl der Glieder ungleich $0$}\en{number of nonzero terms}}}
+
+\subsection{\de{Eulersche Formel}\en{Euler's formula}}
+\hhgymMacroSection{cplxEuler}
+\begin{NewMacroBox}{cplxEuler}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahl}\en{number}}}
+\de{Zeichnet die Potenzen $\left(1+\frac zn\right)^k$ für $k=0,\dots,n$ als Streckenzug. Jeder Schritt ist dieselbe kleine Drehstreckung. Je größer $n$ wird, desto näher kommt das Ende an $\mathrm e^z$ heran. Die graue Kurve zeigt $\mathrm e^{tz}$ für $0\le t\le1$.}
+\en{Draws the powers $\left(1+\frac zn\right)^k$ for $k=0,\dots,n$ as a polygonal line. Every step is the same small rotation with scaling. The larger $n$ becomes, the closer the end gets to $\mathrm e^z$. The gray curve shows $\mathrm e^{tz}$ for $0\le t\le1$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{\{1,2,4,16\}}{\de{gezeichnete Werte von $n$, höchstens \texttt{400}}\en{values of $n$ that are drawn, at most \texttt{400}}}
+\TOline{label}{both}{\de{Beschriftung von $\mathrm e^z$: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{label of $\mathrm e^z$: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{labels}{true}{\de{$n$ an die Enden schreiben}\en{write $n$ at the ends}}
+\TOline{circle}{\cplxDocAuto}{\de{Einheitskreis; von selbst nur, wenn $z$ den Realteil $0$ hat}\en{unit circle; by itself only if the real part of $z$ is $0$}}
+\TOline{blank}{false}{\de{nur Kurve und Startpunkt; \texttt{solutions} zeigt alles}\en{only the curve and the starting point; \texttt{solutions} shows everything}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-1}, \dots\ an den Enden und \texttt{\meta{name}-limit}}\en{prefix of the coordinates \texttt{\meta{name}-1}, \dots\ at the ends and \texttt{\meta{name}-limit}}}
+\hhgymPlace{\texttt{1}, \texttt{2}, \dots, \texttt{limit}}{\{limit=below left\}}{\{limit=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cplxEulerTable}
+\begin{NewMacroBox}{cplxEulerTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahl}\en{number}}}
+\de{Schreibt die Werte $\left(1+\frac zn\right)^n$ als Tabelle.}
+\en{Writes the values $\left(1+\frac zn\right)^n$ as a table.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{\{1,2,4,16,100\}}{\de{Werte von $n$, höchstens \texttt{1000000}}\en{values of $n$, at most \texttt{1000000}}}
+\cplxDocGaps
+\cplxDocFormat
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxEuler[width=6.5, n={2,4,16}, label=name,
+  pos={limit=below right, 3=above left}]{i pi}\quad
+\cplxEulerTable[digits=3]{i pi}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxEuler[width=5, n={2,8}, pos={limit=left}]{1+i}\quad
+\cplxEulerTable[n={1,2,3,1000}]{1+i}
+\end{tkzexample}
+
+\subsection{\de{Potenzreihen}\en{Power series}}
+\hhgymMacroSection{cplxTaylor}
+\begin{NewMacroBox}{cplxTaylor}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Schreibt die Potenzreihe um \texttt{center} auf und dazu, wo sie gilt. Der Radius reicht bis zur nächsten Singularität. An einem Pol entsteht die Laurentreihe mit negativen Potenzen.}
+\en{Writes the power series around \texttt{center} together with the region where it holds. The radius reaches to the nearest singularity. At a pole the Laurent series with negative powers arises.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocExpansion{5}
+\cplxDocVar
+\cplxDocGaps
+\cplxDocFormat
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxTaylor{1/(1+z^2)}\par\medskip
+\cplxTaylor[terms=4]{tan(z)}\par\medskip
+\cplxTaylor[center=1, terms=4]{ln(z)}\par\medskip
+\cplxTaylor[center=i, terms=3]{1/(z^2+1)}\par\medskip
+\cplxTaylor[blank, terms=4]{exp(z)}
+\end{tkzexample}
+\hhgymMacroSection{cplxSeries}
+\begin{NewMacroBox}{cplxSeries}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Zahl}\en{number}}}
+\de{Hängt die Glieder der Reihe an einer Stelle aneinander. $S_k$ ist die Summe bis zur Potenz $k$, der grüne Punkt der Funktionswert. Außerhalb des Konvergenzkreises laufen die Summen davon.}
+\en{Puts the terms of the series at one point end to end. $S_k$ is the sum up to the power $k$, the green dot the value of the function. Outside the circle of convergence the sums run away.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocExpansion{8}
+\cplxDocVar
+\TOline{label}{both}{\de{Beschriftung des Funktionswerts: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{label of the value of the function: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{labels}{true}{\de{$S_k$ an die Summen schreiben, wo Platz ist}\en{write $S_k$ at the sums where there is room}}
+\TOline{blank}{false}{\de{nur die Ebene; \texttt{solutions} zeigt alles}\en{only the plane; \texttt{solutions} shows everything}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-\meta{k}} und \texttt{\meta{name}-limit}}\en{prefix of the coordinates \texttt{\meta{name}-\meta{k}} and \texttt{\meta{name}-limit}}}
+\hhgymPlace{\texttt{S1}, \texttt{S2}, \dots, \texttt{limit}}{\{S2=left\}}{\{limit=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxSeries[width=5.4, label=name]{exp(z)}{i pi}\quad
+\cplxSeries[width=5.4, terms=12, label=name,
+  pos={limit=below}]{1/(1-z)}{0.6+0.5i}
+\end{tkzexample}
+\hhgymMacroSection{cplxConvergence}
+\begin{NewMacroBox}{cplxConvergence}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Zeichnet das Farbbild (Abschnitt~\ref{sec:coloring}) der Teilsumme mit dem Konvergenzkreis. Innen gleicht sie der Funktion, außen nicht mehr. Ein Kreuz markiert einen Pol, eine Raute einen Verzweigungspunkt und ein Stern eine wesentliche Singularität. Der Befehl steht nicht in \texttt{complexplane}.}
+\en{Draws the colored picture (section~\ref{sec:coloring}) of the partial sum with the circle of convergence. Inside, it resembles the function, outside no longer. A cross marks a pole, a diamond a branch point and a star an essential singularity. The command does not stand inside \texttt{complexplane}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{center}{0}{\de{Entwicklungsstelle}\en{centre of the expansion}}
+\TOline{terms}{10}{\de{höchste Potenz der Teilsumme}\en{highest power of the partial sum}}
+\TOline{show}{polynomial}{\de{\texttt{polynomial}: Teilsumme; \texttt{function}: Funktion; \texttt{difference}: Unterschied}\en{\texttt{polynomial}: partial sum; \texttt{function}: function; \texttt{difference}: difference}}
+\cplxDocColoring{modulus}
+\cplxDocResolution{60}
+\TOline{label}{none}{\de{Beschriftung der Singularitäten: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{labels of the singularities: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{domain}{\cplxDocAuto}{\de{Ausschnitt waagerecht}\en{horizontal section}}
+\TOline{range}{\cplxDocAuto}{\de{Ausschnitt senkrecht}\en{vertical section}}
+\TOline{width}{5}{\de{Breite in cm}\en{width in cm}}
+\cplxDocVar
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-p1}, \dots\ und \texttt{\meta{name}-center}}\en{prefix of the coordinates \texttt{\meta{name}-p1}, \dots\ and \texttt{\meta{name}-center}}}
+\hhgymPlace{\texttt{p1}, \texttt{p2}, \dots}{\{p1=left\}}{\{p1=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\foreach \art in {function, polynomial, difference} {%
+  \cplxConvergence[show=\art, terms=16, width=3.3,
+    axis names=none]{1/(1+z^2)}}
+\end{tkzexample}
+
+\subsection{\de{Residuen}\en{Residues}}
+\hhgymMacroSection{cplxResidues}
+\begin{NewMacroBox}{cplxResidues}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Findet die Singularitäten und berechnet ihre Residuen. Bei Quotienten von Polynomen sind es alle, sonst sucht der Befehl im Ausschnitt. Die Tabelle zeigt höchstens 16.}
+\en{Finds the singularities and calculates their residues. For quotients of polynomials it finds all of them, otherwise the command searches the section. The table shows at most 16.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{-4:4}{\de{Suchbereich waagerecht; bei Quotienten von Polynomen ohne Angabe die ganze Ebene}\en{horizontal range of the search; the whole plane for quotients of polynomials if not given}}
+\TOline{range}{-4:4}{\de{Suchbereich senkrecht}\en{vertical range of the search}}
+\cplxDocVar
+\cplxDocGaps
+\cplxDocFormat
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxResidues{1/(z^2+1)}\quad
+\cplxResidues{(z+1)/(z^3-2z^2)}\par\medskip
+\cplxResidues{1/sin(z)}\quad
+\cplxResidues{exp(1/z)}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxResidues[blank]{z/(z^2-1)}\quad
+\hhgymset{solutions}\cplxResidues[blank]{z/(z^2-1)}
+\end{tkzexample}
+
+\subsection{\de{Wegintegrale}\en{Path integrals}}
+\hhgymMacroSection{cplxPathIntegral}
+\begin{NewMacroBox}{cplxPathIntegral}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Weg}\en{path}}}
+\de{Zeichnet links den Weg und rechts, wie das Integral $I$ beim Durchlaufen wächst: Es beginnt bei $0$ und endet beim Wert. Der Weg ist ein Kreis wie \texttt{|z|=2}, ein Streckenzug aus Punkten oder \texttt{semicircle(3)}, der obere Halbkreis mit seinem Durchmesser auf der reellen Achse;
+\texttt{semicircle(-3)} ist der untere. Kreise laufen gegen den Uhrzeigersinn, Punkte in der angegebenen Reihenfolge. Auch \texttt{conj(z)} und \texttt{abs(z)} sind erlaubt.}
+\en{Draws the path on the left and, on the right, how the integral $I$ grows on the way: it starts at $0$ and ends at the value. The path is a circle such as \texttt{|z|=2}, a polygonal line given by points, or \texttt{semicircle(3)}, the upper half circle with its diameter on the real axis;
+\texttt{semicircle(-3)} is the lower one. Circles run counterclockwise, points in the given order. \texttt{conj(z)} and \texttt{abs(z)} are allowed as well.}
+\begin{hhgymTable}
+\OptHead
+\TOline{sum}{false}{\de{Zahl der Teilstücke: zeichnet die Näherungssumme aus $f(z_k)\,\Delta z_k$ als Zeigerkette, \texttt{true} bedeutet \texttt{12}}\en{number of pieces: draws the approximating sum of $f(z_k)\,\Delta z_k$ as a chain of pointers, \texttt{true} means \texttt{12}}}
+\TOline{closed}{\cplxDocAuto}{\de{Streckenzug schließen; von selbst ab drei Punkten}\en{close the polygonal line; by itself from three points on}}
+\TOline{reverse}{false}{\de{Weg rückwärts durchlaufen}\en{traverse the path backwards}}
+\TOline{arrows}{\cplxDocAuto}{\de{Zahl der Pfeile auf jedem Stück: \texttt{4} am Kreis, sonst \texttt{1}}\en{number of arrows on every piece: \texttt{4} on a circle, otherwise \texttt{1}}}
+\TOline{label}{\cplxDocAuto}{\de{Beschriftung der Singularitäten: \texttt{residue}, \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}; bei geschlossenen Wegen \texttt{residue}. \texttt{none} lässt auch den Wert weg}\en{labels of the singularities: \texttt{residue}, \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}; for closed paths \texttt{residue}. \texttt{none} omits the value as well}}
+\cplxDocImage{3.6}
+\TOline{blank}{false}{\de{die rechte Ebene bleibt leer; \texttt{solutions} zeigt das Bild}\en{the right plane stays empty; \texttt{solutions} shows the image}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten: \texttt{\meta{name}-start}, \texttt{\meta{name}-end}, \texttt{\meta{name}-p1}, \dots, \texttt{\meta{name}-value}}\en{prefix of the coordinates: \texttt{\meta{name}-start}, \texttt{\meta{name}-end}, \texttt{\meta{name}-p1}, \dots, \texttt{\meta{name}-value}}}
+\hhgymPlace{\texttt{p1}, \texttt{value}, \texttt{formula}}{\{value=left\}}{\{value=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cplxPathIntegralSteps}
+\begin{NewMacroBox}{cplxPathIntegralSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Weg}\en{path}}}
+\de{Rechnet das Integral vor. Bei geschlossenen Wegen hilft der Residuensatz, bei Polynomen auf offenen Wegen eine Stammfunktion. In allen anderen Fällen wird der Weg eingesetzt.}
+\en{Shows the calculation of the integral. For closed paths the residue theorem helps, for polynomials on open paths an antiderivative. In all other cases the path is inserted.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{auto}{\de{\texttt{residues}, \texttt{antiderivative}, \texttt{parametrization} oder \texttt{auto}}\en{\texttt{residues}, \texttt{antiderivative}, \texttt{parametrization} or \texttt{auto}}}
+\TOline{closed}{\cplxDocAuto}{\de{Streckenzug schließen; von selbst ab drei Punkten}\en{close the polygonal line; by itself from three points on}}
+\TOline{reverse}{false}{\de{Weg rückwärts durchlaufen}\en{traverse the path backwards}}
+\cplxDocVar
+\cplxDocGaps
+\cplxDocFormat
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxPathIntegral{1/z}{|z|=1}\par\medskip
+\cplxPathIntegralSteps{1/z}{|z|=1}\qquad
+\cplxPathIntegralSteps[method=parametrization]{1/z}{|z|=1}
+\end{tkzexample}
+\de{Die Näherungssumme an einem offenen Weg. Bei $z^2$ kommt es nur auf Anfang und Ende an:}
+\en{The approximating sum on an open path. For $z^2$ only the start and the end matter:}
+\begin{tkzexample}[wide]
+\cplxPathIntegral[closed=false, sum=16]{z^2}{0, 1, 1+i}\par
+\cplxPathIntegralSteps[closed=false]{z^2}{0, 1, 1+i}
+\end{tkzexample}
+\de{Bei $\bar z$ hängt der Wert vom Weg ab, auch ohne Singularität:}
+\en{For $\bar z$ the value depends on the path, even without a singularity:}
+\begin{tkzexample}[wide]
+\cplxPathIntegralSteps{conj(z)}{0, 1+i}\qquad
+\cplxPathIntegralSteps[closed=false]{conj(z)}{0, 1, 1+i}
+\end{tkzexample}
+\de{Mit dem Halbkreis bestimmt man reelle Integrale. Die letzte Zeile erscheint, wenn der Beitrag des Bogens für große Radien verschwindet und alle Pole der Halbebene innen liegen:}
+\en{The half circle gives real integrals. The last line appears if the contribution of the arc vanishes for large radii and all poles of the half-plane lie inside:}
+\begin{tkzexample}[wide]
+\cplxPathIntegral{1/(z^2+1)}{semicircle(3)}\par
+\cplxPathIntegralSteps{1/(z^2+1)}{semicircle(3)}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxPathIntegralSteps{1/(z^4+1)}{semicircle(2)}\par\medskip
+\cplxPathIntegralSteps[blank]{exp(z)/(z^2*(z-1))}{|z|=2}
+\end{tkzexample}
+
+\subsection{\de{Riemannsche Flächen}\en{Riemann surfaces}}
+\hhgymMacroSection{cplxRiemannSurface}
+\begin{NewMacroBox}{cplxRiemannSurface}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Zeichnet alle Werte einer Wurzel oder eines Logarithmus als Fläche über der Ebene. Der Term beginnt mit der Wurzel, dem Logarithmus oder der Klammer einer gebrochenen Potenz. Die Fläche ist eine PNG-Datei neben dem Dokument.
+Stellen, an denen sie sich im Raum durchdringt, gehören zu verschiedenen Werten; nur die gezeichnete Koordinate stimmt dort überein.}
+\en{Draws all values of a root or a logarithm as a surface over the plane. The expression starts with the root, the logarithm or the bracket of a fractional power. The surface is a PNG file next to the document.
+Points where it crosses itself in space belong to different values; only the coordinate that is drawn agrees there.}
+\begin{hhgymTable}
+\OptHead
+\TOline{part}{\cplxDocAuto}{\de{Höhe: \texttt{re} oder \texttt{im}, von selbst \texttt{im} beim Logarithmus und \texttt{re} bei Wurzeln}\en{height: \texttt{re} or \texttt{im}, by itself \texttt{im} for the logarithm and \texttt{re} for roots}}
+\TOline{sheets}{3}{\de{Zahl der Blätter beim Logarithmus, höchstens \texttt{12}}\en{number of sheets for the logarithm, at most \texttt{12}}}
+\TOline{coloring}{\cplxDocAuto}{\de{\texttt{sheet}: eine Farbe je Blatt, von selbst beim Logarithmus; sonst eine Färbung des Werts wie bei \cs{cplxDomain}, bei Wurzeln \texttt{phase}}\en{\texttt{sheet}: one color for each sheet, by itself for the logarithm; otherwise a coloring of the value as for \cs{cplxDomain}, for roots \texttt{phase}}}
+\TOline{loop}{false}{\de{Radius eines Kreises um $0$, der auf die Fläche gezeichnet wird, \texttt{true} bedeutet \texttt{1}}\en{radius of a circle around $0$ that is drawn on the surface, \texttt{true} means \texttt{1}}}
+\TOline{grid}{true}{\de{Linien auf der Fläche}\en{lines on the surface}}
+\TOline{radius}{2}{\de{Radius der Kreisscheibe in der Ebene}\en{radius of the disk in the plane}}
+\TOline{height}{\cplxDocAuto}{\de{größter gezeichneter Betrag der Höhe}\en{largest absolute height drawn}}
+\TOline{ratio}{0.9}{\de{Höhe des Bildes im Verhältnis zum Durchmesser}\en{height of the picture relative to the diameter}}
+\TOline{view}{\{-60\}\{22\}}{\de{Blickrichtung: Drehung und Höhe des Blicks in Grad}\en{direction of view: rotation and elevation in degrees}}
+\TOline{width}{6}{\de{Durchmesser der Scheibe in cm}\en{diameter of the disk in cm}}
+\TOline{samples}{180}{\de{Zahl der Teilstücke auf einem Umlauf, \texttt{24} bis \texttt{480}}\en{number of pieces on one turn, \texttt{24} to \texttt{480}}}
+\cplxDocResolution{70}
+\TOline{axes}{true}{\de{Grundebene und Achsen}\en{base plane and axes}}
+\TOline{axis names}{\cplxDocAuto}{\de{drei Namen in Klammern oder \texttt{none}}\en{three names in braces or \texttt{none}}}
+\cplxDocVar
+\hhgymPlace{\texttt{re}, \texttt{im}, \texttt{w}}{\{w=left\}}{\{w=3mm\}}
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxRiemannSurface[width=5, loop]{sqrt(z)}\quad
+\cplxRiemannSurface[width=5]{ln(z)}
+\end{tkzexample}
+\de{Auf der Wurzelfläche schließt sich der Kreis um $0$ erst nach zwei Umläufen. Bei $\sqrt{z^2-1}$ gibt es zwei Verzweigungspunkte. Ein Kreis um beide zerfällt in zwei getrennte Kreise:}
+\en{On the surface of the square root the circle around $0$ closes only after two turns. For $\sqrt{z^2-1}$ there are two branch points. A circle around both falls into two separate circles:}
+\begin{tkzexample}[wide]
+\cplxRiemannSurface[width=5, coloring=sheet]{z^(1/3)}\quad
+\cplxRiemannSurface[width=5, loop=1.6]{sqrt(z^2-1)}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{cplx power path}{draw, line width=0.8pt}{\de{Potenzen bei \cs{cplxEuler}}\en{powers for \cs{cplxEuler}}}
+\hhgymStyle{dot}{cplx power dot}{circle, fill, inner sep=0pt, minimum size=2.4pt}{\de{kleine Punkte auf Streckenzügen}\en{small dots on polygonal lines}}
+\hhgymStyle{line}{cplx exponential}{draw=black!30, line width=2pt}{\de{Kurve $\mathrm e^{tz}$}\en{curve $\mathrm e^{tz}$}}
+\hhgymStyle{line}{cplx partial sum}{draw, line width=0.9pt, -\{Stealth[length=5pt]\}}{\de{Glied einer Reihe}\en{term of a series}}
+\hhgymStyle{line}{cplx convergence}{draw=white, line width=1.6pt, double=black, double distance=0.8pt}{\de{Konvergenzkreis}\en{circle of convergence}}
+\hhgymStyle{dot}{cplx center}{circle, fill=black, draw=white, line width=0.6pt, inner sep=0pt, minimum size=5pt}{\de{Entwicklungsstelle}\en{centre of the expansion}}
+\hhgymStyle{dot}{cplx essential}{star, star points=5, star point ratio=2.2, fill=black, inner sep=0pt, minimum size=7pt}{\de{wesentliche Singularität}\en{essential singularity}}
+\hhgymStyle{dot}{cplx branch}{diamond, fill=black, inner sep=0pt, minimum size=6.5pt}{\de{Verzweigungspunkt}\en{branch point}}
+\hhgymStyle{line}{cplx path}{draw, line width=1.2pt}{\de{Weg}\en{path}}
+\hhgymStyle{line}{cplx path arrow}{draw, line width=1.2pt, -\{Stealth[length=7pt]\}}{\de{Pfeil auf dem Weg}\en{arrow on the path}}
+\hhgymStyle{line}{cplx integral}{draw, line width=1.2pt}{\de{wachsendes Integral}\en{growing integral}}
+\hhgymStyle{line}{cplx summand}{draw=orange!90!black, line width=0.8pt, -\{Stealth[length=4.5pt]\}}{\de{Summand bei \texttt{sum}}\en{summand for \texttt{sum}}}
+\hhgymStyle{line}{cplx base}{draw=black!50, line width=0.5pt}{\de{Rand der Scheibe unter der Fläche}\en{rim of the disk below the surface}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx path/.append style={line width=2pt},
+  cplx summand/.append style={draw=violet},
+  cplx pole mark/.append style={draw=red}}
+\cplxPathIntegral[sum=20]{1/z}{1-i, 1+i, -1+i, -1-i}
+\end{tkzexample}
