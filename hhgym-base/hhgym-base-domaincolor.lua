@@ -13,6 +13,7 @@
 --   Dc.kinds                                       Namen der Arten
 --   Dc.image(datei, f, fenster, nx, ny, art, grau)   PNG von f(x, y) -> u, v auf {x1, x2, y1, y2}
 --   Dc.disk(datei, n, art, grau, groesse)          Farbkreis mit n x n Punkten
+--   Dc.ball(datei, n, f, ansicht, lift, art, grau)  Kugel von aussen, n x n Punkte
 --   Dc.surface(datei, q) -> x1, x2, y1, y2         Betragsgebirge als PNG mit durchsichtigem Grund;
 --       q: f, window, height, scale (Hoehe je |f|), n, view (hhgym-base-view), pixels (je Einheit), kind (art), gray (grau)
 local M = {}
@@ -93,6 +94,28 @@ function M.disk(file, n, kind, gray, size)
       local f = kind == "smooth" and s / max(1e-9, 1 - min(s, 1)) ^ 2 or size   -- Helligkeit waechst gleichmaessig nach aussen
       local r, g, b = M.color(x * f, y * f, kind, gray)
       row[k + 1], row[k + 2], row[k + 3], row[k + 4] = byte(r), byte(g), byte(b), byte((1 - s) * n / 2 + 0.5)
+      k = k + 4
+    end
+    rows[j] = filter(row, 4)
+  end
+  PNG.write(file, n, n, rows, { filtered = true, alpha = true })
+end
+
+-- Kugel von aussen: Farbe von f in dem Punkt, dessen Bild man sieht; lift(X, Y, Z) -> x, y rechnet auf die Ebene um
+function M.ball(file, n, f, V, lift, kind, gray)
+  local rows = {}
+  for j = 1, n do
+    local row, k = {}, 0
+    for i = 1, n do
+      local x, y = (2 * i - 1) / n - 1, 1 - (2 * j - 1) / n
+      local s = sqrt(x * x + y * y)
+      local z = sqrt(max(0, 1 - s * s))
+      if s > 1 then x, y = x / s, y / s end
+      local a, b = lift(x * V.r[1] + y * V.u[1] + z * V.v[1], x * V.r[2] + y * V.u[2] + z * V.v[2], x * V.r[3] + y * V.u[3] + z * V.v[3])
+      local r, g, c = 1, 1, 1
+      if s <= 1 + 4 / n then r, g, c = M.color(a and f(a, b) or 0 / 0, a and select(2, f(a, b)) or 0 / 0, kind, gray) end
+      local light = 0.7 + 0.3 * max(0, min(1, z * 0.8 - x * 0.35 + y * 0.5))
+      row[k + 1], row[k + 2], row[k + 3], row[k + 4] = byte(r * light), byte(g * light), byte(c * light), byte((1 - s) * n / 2 + 0.5)
       k = k + 4
     end
     rows[j] = filter(row, 4)

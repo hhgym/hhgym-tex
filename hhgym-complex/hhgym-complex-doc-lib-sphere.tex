@@ -1,0 +1,193 @@
+% hhgym-complex, Bibliothek / library sphere
+\hhgymLibrarySection{sphere}{\de{Die Riemannsche Zahlenkugel}\en{The Riemann sphere}}\label{sec:sphere}
+\de{Jeder Punkt der Zahlenebene gehört zu einem Punkt einer Kugel: Man verbindet ihn mit dem Nordpol und nimmt den Punkt, in dem die Gerade die Kugel trifft. Der Nordpol selbst steht für $\infty$. Die Bibliothek zeichnet die Kugel räumlich. Verdeckte Linien sind gestrichelt, verdeckte Punkte blasser.
+Die Befehle stehen allein, nicht in \texttt{complexplane}. Die Zahl $\infty$ schreibt man \texttt{inf}.}
+\en{Every point of the complex plane belongs to a point of a sphere: join it to the north pole and take the point where the line meets the sphere. The north pole itself stands for $\infty$. The library draws the sphere in space. Hidden lines are dashed, hidden points paler.
+The commands stand alone, not inside \texttt{complexplane}. The number $\infty$ is written \texttt{inf}.}
+\newcommand\cplxDocView{%
+\TOline{view}{\{-65\}\{22\}}{\de{Blickrichtung: Drehung und Höhe des Blicks in Grad}\en{direction of view: rotation and elevation in degrees}}}
+\newcommand\cplxDocModel{%
+\TOline{model}{equator}{\de{\texttt{equator}: Kugel mit Radius $1$ um $0$, die Ebene geht durch den Äquator; \texttt{tangent}: Kugel mit Durchmesser $1$, sie liegt in $0$ auf der Ebene}\en{\texttt{equator}: sphere of radius $1$ around $0$, the plane passes through the equator; \texttt{tangent}: sphere of diameter $1$ that rests on the plane at $0$}}}
+\newcommand\cplxDocNet[1]{%
+\TOline{grid}{#1}{\de{Längen- und Breitenkreise; eine Zahl gibt ihren Abstand in Grad an, \texttt{true} bedeutet \texttt{30}}\en{meridians and parallels; a number gives their distance in degrees, \texttt{true} means \texttt{30}}}
+\TOline{north}{true}{\de{Nordpol mit $\infty$ eintragen}\en{mark the north pole with $\infty$}}}
+\newcommand\cplxDocSphere[2]{%
+\cplxDocModel
+\cplxDocView
+\TOline{width}{8}{\de{Breite des Bildes in cm}\en{width of the picture in cm}}
+\cplxDocNet{#1}
+\TOline{plane}{#2}{\de{Zahlenebene mitzeichnen}\en{draw the complex plane as well}}
+\TOline{extent}{\cplxDocAuto}{\de{Ebene von $-e$ bis $e$ in beiden Richtungen}\en{plane from $-e$ to $e$ in both directions}}
+\TOline{axes}{true}{\de{Achsen in der Ebene}\en{axes in the plane}}
+\TOline{ticks}{\cplxDocAuto}{\de{Schrittweite der Zahlen an den Achsen oder \texttt{none}}\en{step of the numbers on the axes or \texttt{none}}}}
+\newcommand\cplxDocSphereLabel{%
+\TOline{label}{true}{\de{\texttt{true}: Name, sonst Wert; \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{\texttt{true}: name, otherwise value; \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{form}{\cplxDocAuto}{\de{Schreibweise der Werte: \texttt{cartesian}, \texttt{polar} oder \texttt{exponential}}\en{form of the values: \texttt{cartesian}, \texttt{polar} or \texttt{exponential}}}}
+\newcommand\cplxDocSphereEnd{%
+\TOline{blank}{false}{\de{ohne die Bilder auf der Kugel; \texttt{solutions} zeigt sie}\en{without the images on the sphere; \texttt{solutions} shows them}}
+\cplxDocStep
+\cplxDocStyle
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}}
+
+\subsection{\de{Punkte und Projektion}\en{Points and projection}}
+\hhgymMacroSection{cplxProject}
+\begin{NewMacroBox}{cplxProject}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Zeichnet Ebene, Kugel und die Strahlen vom Nordpol. Zu \texttt{A=1+i} entstehen der Punkt $A$ in der Ebene und $A'$ auf der Kugel.}
+\en{Draws plane, sphere and the rays from the north pole. \texttt{A=1+i} gives the point $A$ in the plane and $A'$ on the sphere.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocSphere{false}{true}
+\cplxDocSphereLabel
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten: \texttt{\meta{name}-A} in der Ebene, \texttt{\meta{name}-A'} auf der Kugel, \texttt{\meta{name}-N} am Nordpol; Punkte ohne Namen zählen \texttt{1}, \texttt{2}, \dots}\en{prefix of the coordinates: \texttt{\meta{name}-A} in the plane, \texttt{\meta{name}-A'} on the sphere, \texttt{\meta{name}-N} at the north pole; points without a name count \texttt{1}, \texttt{2}, \dots}}
+\hhgymPlace{\texttt{A}, \texttt{A'}, \texttt{infinity}, \texttt{re}, \texttt{im}}{\{A=below, A'=right\}}{\{A=3mm\}}
+\cplxDocSphereEnd
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxProject[width=9]{A=2-i/2, B=-0.4-0.3i}
+\end{tkzexample}
+\de{Punkte außerhalb des Einheitskreises landen auf der oberen Halbkugel, Punkte im Inneren auf der unteren. Punkte auf dem Einheitskreis bleiben liegen. Bei \texttt{model=tangent} liegt die Kugel auf der Ebene:}
+\en{Points outside the unit circle land on the upper hemisphere, points inside on the lower one. Points on the unit circle stay where they are. With \texttt{model=tangent} the sphere rests on the plane:}
+\begin{tkzexample}[wide]
+\cplxProject[model=tangent, width=6.4]{A=1.5-i, B=-1+i/2}\quad
+\cplxProject[model=tangent, width=6.4, view={-65}{8}]
+  {A=1.5-i, B=-1+i/2}
+\end{tkzexample}
+\hhgymMacroSection{cplxProjectSteps}
+\begin{NewMacroBox}{cplxProjectSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahl}\en{number}}}
+\de{Berechnet die Raumkoordinaten $(X\,|\,Y\,|\,Z)$ des Bildpunkts und seine Lage als geographische Breite und Länge. Mit diesen beiden Winkeln lässt er sich in \textsf{hhgym-sphere} weiterverwenden.}
+\en{Calculates the coordinates $(X\,|\,Y\,|\,Z)$ of the image point and its position as latitude and longitude. With these two angles it can be used in \textsf{hhgym-sphere}.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocModel
+\cplxDocGaps
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxProjectSteps{A=1+2i}\qquad
+\cplxProjectSteps[model=tangent]{A=1+2i}\qquad
+\cplxProjectSteps[blank]{A=1+i}
+\end{tkzexample}
+\hhgymMacroSection{cplxSphere}
+\begin{NewMacroBox}{cplxSphere}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Zeichnet nur die Kugel mit Netz und trägt die Zahlen ein. Kehrwerte $\frac1z$ entstehen durch eine halbe Drehung um die Achse durch $1$ und $-1$.}
+\en{Draws only the sphere with its net and marks the numbers. Reciprocals $\frac1z$ arise from a half-turn about the axis through $1$ and $-1$.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocSphere{true}{false}
+\cplxDocSphereLabel
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-1}, \dots\ oder \texttt{\meta{name}-A}}\en{prefix of the coordinates \texttt{\meta{name}-1}, \dots\ or \texttt{\meta{name}-A}}}
+\hhgymPlace{\texttt{A}, \texttt{1}, \texttt{infinity}}{\{A=left\}}{\{A=3mm\}}
+\cplxDocSphereEnd
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxSphere[width=5]{0, 1, i, -1, -i, inf}\qquad
+\cplxSphere[width=5, grid=15, view={-40}{35}]
+  {A=1-i, B=1/(1-i)}
+\end{tkzexample}
+
+\subsection{\de{Kreise und Geraden}\en{Circles and lines}}
+\hhgymMacroSection{cplxSphereCircle}
+\begin{NewMacroBox}{cplxSphereCircle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Gleichungen}\en{equations}}}
+\de{Zeichnet Kreise, Geraden und Strahlen in der Ebene und auf der Kugel. Auf der Kugel werden alle zu Kreisen oder Kreisbögen; bei Geraden gehen sie durch $\infty$. Die Gleichungen schreibt man wie bei \cs{cplxLocus}.}
+\en{Draws circles, lines and rays in the plane and on the sphere. On the sphere they all become circles or arcs of circles; for lines these pass through $\infty$. The equations are written as for \cs{cplxLocus}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rays}{0}{\de{Zahl der Projektionsstrahlen je Kurve}\en{number of projection rays for each curve}}
+\cplxDocSphere{false}{true}
+\TOline{label}{true}{\de{Gleichungen anschreiben; \texttt{none}: nicht}\en{write the equations; \texttt{none}: do not}}
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-N} und \texttt{\meta{name}-center}}\en{prefix of the coordinates \texttt{\meta{name}-N} and \texttt{\meta{name}-center}}}
+\hhgymPlace{\texttt{1}, \texttt{2}, \dots, \texttt{infinity}, \texttt{re}, \texttt{im}}{\{1=right\}}{\{1=3mm\}}
+\cplxDocSphereEnd
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxSphereCircle[width=10]{|z-1|=1, re(z)=-1}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxSphereCircle[model=tangent, rays=10, width=7]{im(z)=-1}\quad
+\cplxSphereCircle[plane=false, grid, width=4.5]
+  {re(z)=0, |z|=1/2}
+\end{tkzexample}
+
+\subsection{\de{Abbildungen auf der Kugel}\en{Maps on the sphere}}
+\hhgymMacroSection{cplxSphereMap}
+\begin{NewMacroBox}{cplxSphereMap}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Zeichnet links die Kugel mit ihrem Netz und rechts das Bild des Netzes. Möbius-Abbildungen bilden Kreise auf Kreise ab. Manche drehen die Kugel einfach, zum Beispiel $\frac{z-1}{z+1}$.}
+\en{Draws the sphere with its net on the left and the image of the net on the right. Möbius transformations map circles to circles. Some simply rotate the sphere, for example $\frac{z-1}{z+1}$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{points}{}{\de{Punkte, die mit abgebildet werden, auch \texttt{inf}}\en{points that are mapped as well, also \texttt{inf}}}
+\cplxDocModel
+\cplxDocView
+\TOline{width}{4.2}{\de{Durchmesser jeder Kugel in cm}\en{diameter of each sphere in cm}}
+\TOline{gap}{3}{\de{Abstand der Kugeln in cm}\en{distance of the spheres in cm}}
+\TOline{formula}{\cplxDocAuto}{\de{Text am Pfeil oder \texttt{none}}\en{text at the arrow or \texttt{none}}}
+\cplxDocNet{true}
+\cplxDocSphereLabel
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten: \texttt{\meta{name}-A} links, \texttt{\meta{name}-A'} rechts}\en{prefix of the coordinates: \texttt{\meta{name}-A} left, \texttt{\meta{name}-A'} right}}
+\hhgymPlace{\texttt{A}, \texttt{A'}, \texttt{formula}, \texttt{infinity}}{\{A=left\}}{\{A=3mm\}}
+\TOline{blank}{false}{\de{rechts nur die Kugel ohne Netz; \texttt{solutions} zeigt es}\en{only the sphere without the net on the right; \texttt{solutions} shows it}}
+\cplxDocStep
+\cplxDocStyle
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxSphereMap[points={A=1, B=0, C=inf}]{(z-1)/(z+1)}
+\end{tkzexample}
+\de{$2z$ schiebt alles vom Südpol zum Nordpol. $z^2$ legt die Kugel doppelt um sich herum, deshalb sieht man nur halb so viele Längenkreise:}
+\en{$2z$ pushes everything from the south pole to the north pole. $z^2$ wraps the sphere twice around itself, so only half as many meridians are visible:}
+\begin{tkzexample}[wide]
+\cplxSphereMap[width=3.6]{2z}\par\medskip
+\cplxSphereMap[width=3.6]{z^2}
+\end{tkzexample}
+\hhgymMacroSection{cplxSphereDomain}
+\begin{NewMacroBox}{cplxSphereDomain}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Legt das Farbbild einer Funktion auf die Kugel (Abschnitt~\ref{sec:coloring}). So sieht man auch das Verhalten bei $\infty$. Beim Blick von unten, mit negativer Höhe, liegt $0$ vorn.}
+\en{Puts the colored picture of a function on the sphere (section~\ref{sec:coloring}). This also shows the behavior at $\infty$. Seen from below, with a negative elevation, $0$ is in front.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocColoring{smooth}
+\TOline{zeros}{true}{\de{sichtbare Nullstellen und Pole markieren}\en{mark visible zeros and poles}}
+\cplxDocMarks
+\cplxDocResolution{60}
+\cplxDocView
+\TOline{width}{5}{\de{Durchmesser in cm}\en{diameter in cm}}
+\cplxDocNet{false}
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten \texttt{\meta{name}-z1}, \texttt{\meta{name}-p1}, \dots}\en{prefix of the coordinates \texttt{\meta{name}-z1}, \texttt{\meta{name}-p1}, \dots}}
+\hhgymPlace{\texttt{z1}, \texttt{p1}, \texttt{infinity}}{\{z1=left\}}{\{z1=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxSphereDomain[width=4, label=value]{(z^2-1)/(z^2+1)}\quad
+\cplxSphereDomain[width=4, coloring=grid, view={-65}{60}]{z^3-1}\quad
+\cplxSphereDomain[width=4, coloring=grid, view={-65}{-50}]{z^3-1}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{cplx sphere}{fill=cplxcolor!12, fill opacity=0.55}{\de{Fläche der Kugel}\en{surface of the sphere}}
+\hhgymStyle{line}{cplx sphere outline}{draw=black!75, line width=0.7pt}{\de{Umriss}\en{outline}}
+\hhgymStyle{line}{cplx sphere grid}{draw=black!35, line width=0.35pt}{\de{Netz und Äquator}\en{net and equator}}
+\hhgymStyle{line}{cplx plane}{draw=black!45, line width=0.5pt}{\de{Rand der Ebene}\en{border of the plane}}
+\hhgymStyle{line}{cplx ray}{draw=orange!85!black, line width=0.8pt}{\de{Projektionsstrahl}\en{projection ray}}
+\hhgymStyle{line}{cplx sphere curve}{draw, line width=1.1pt}{\de{Kurve auf der Kugel}\en{curve on the sphere}}
+\hhgymStyle{line}{cplx plane curve}{draw, line width=0.8pt}{\de{Kurve in der Ebene}\en{curve in the plane}}
+\hhgymStyle{none}{cplx hidden}{line width=0.4pt, densely dashed, opacity=0.65}{\de{Zusatz für verdeckte Linien}\en{addition for hidden lines}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx sphere/.append style={fill=yellow!40},
+  cplx ray/.append style={draw=violet},
+  cplx hidden/.append style={solid, opacity=0.3}}
+\cplxProject[width=8]{A=2-i/2, B=-1.5-i}
+\end{tkzexample}

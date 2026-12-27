@@ -21,6 +21,7 @@ Geometrie mit komplexen Zahlen: Lage prüfen, Punkte bestimmen, am Kreis spiegel
 Sätze wie Napoleon oder Ptolemäus beweisen. Die Bibliothek `mappings` zeigt Funktionen wie
 z² oder 1/z in zwei Ebenen, dazu Winkeltreue, Möbius-Abbildungen und Tragflügelprofile. Die Bibliothek
 `coloring` zeichnet Farbbilder und Betragsgebirge und findet Nullstellen und Pole.
+Die Bibliothek `sphere` zeichnet die Riemannsche Zahlenkugel.
 
 ## Dokumentation
 
@@ -55,7 +56,7 @@ z² oder 1/z in zwei Ebenen, dazu Winkeltreue, Möbius-Abbildungen und Tragflüg
 
 ## Bibliotheken
 
-Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings,coloring}` oder als Paketoption.
+Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings,coloring,sphere}` oder als Paketoption.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -65,6 +66,7 @@ Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings
 | `euclidean` | `\cplxCheck`, `\cplxConstruct`, `\cplxTriangle`, `\cplxInversion`, `\cplxTheorem`, jeweils auch mit `Steps` oder `Proof` | Lage prüfen, Punkte berechnen, Eulergerade, Inversion am Kreis, Sätze mit Beweis |
 | `mappings` | `\cplxMap`, `\cplxMapFigure`, `\cplxMapTable`, `\cplxConformal`, `\cplxDerivative`, `\cplxMoebius`, `\cplxMoebiusSteps`, `\cplxJoukowski` | Gitter und Figuren unter Funktionen, Winkeltreue, Ableitung, Möbius-Abbildungen, Tragflügelprofil |
 | `coloring` | `\cplxDomain`, `\cplxColorWheel`, `\cplxZeros`, `\cplxWinding`, `\cplxWindingSteps`, `\cplxLandscape` | Farbbilder, Nullstellen und Pole mit Ordnung, Argumentprinzip, Betragsgebirge |
+| `sphere` | `\cplxSphere`, `\cplxProject`, `\cplxProjectSteps`, `\cplxSphereCircle`, `\cplxSphereMap`, `\cplxSphereDomain` | Zahlenkugel mit Projektion, Kreise und Geraden, Abbildungen und Farbbilder auf der Kugel |
 
 ## Benötigt
 

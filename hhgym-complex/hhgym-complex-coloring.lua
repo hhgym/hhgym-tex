@@ -477,4 +477,5 @@ T.cmd.cplxLandscape = function(q, m, C, a)
     return true
   end)
 end
+T.colors = { zeros = zeros, label = label, nice = nice, smooth = smooth, region = region, coloring = coloring, pngname = pngname, put = put, contour = contour }
 end
