@@ -275,7 +275,9 @@ function T.item(C, m, z, i, pointer, place, single, from)
     s = T.caption(m.angle, single and "\\varphi" or name and "\\varphi_{" .. name .. "}", s, e)
     if s then
       local h = w / 2
-      T.placed(C, "cplx label," .. color, { A[1] + q * cos(rad(h)), A[2] + q * sin(rad(h)) }, at_("phi", s), h, 0.08, s)
+      -- knapp unter der Achse stehen deren Zahlen, dort weicht der Winkel nach oben aus
+      if w < 0 and w >= -90 then h = 0 end
+      T.placed(C, "cplx label," .. color, { A[1] + q * cos(rad(h)), A[2] + q * sin(rad(h)) }, at_("phi", s), w < 0 and h == 0 and 45 or h, 0.08, s)
     end
   end
   -- Zeiger oder Punkt
