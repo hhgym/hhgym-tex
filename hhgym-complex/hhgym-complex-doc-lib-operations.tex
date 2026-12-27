@@ -1,0 +1,197 @@
+% hhgym-complex, Bibliothek / library operations
+\hhgymLibrarySection{operations}{\de{Rechenarten}\en{Arithmetic}}\label{sec:operations}
+\de{Sechs Befehle zeichnen, was beim Rechnen mit den Zeigern geschieht. Die gegebenen Zahlen haben die ersten beiden Farben, das Ergebnis die dritte.
+\cs{cplxCalculate} schreibt dieselbe Rechnung aus. Haben die Zahlen Namen, stehen diese in den Beschriftungen, sonst die Werte. In einer Umgebung
+\texttt{complexplane} zeichnen die Befehle in deren Ebene.}
+\en{Six commands draw what happens to the pointers during a calculation. The given numbers have the first two colours, the result has the third.
+\cs{cplxCalculate} writes out the same calculation. If the numbers have names, these appear in the labels, otherwise the values do. Inside a
+\texttt{complexplane} environment the commands draw in its plane.}
+\newcommand\cplxDocPicture[1]{%
+\TOline{label}{name}{\de{Beschriftung der Zeiger: \texttt{name}, \texttt{value}, \texttt{both} oder \texttt{none}}\en{labels of the pointers: \texttt{name}, \texttt{value}, \texttt{both} or \texttt{none}}}
+\TOline{form}{cartesian}{\de{Form der Werte: \texttt{cartesian}, \texttt{polar} oder \texttt{exponential}}\en{form of the values: \texttt{cartesian}, \texttt{polar} or \texttt{exponential}}}
+\TOline{modulus}{---}{\de{Beträge an die Zeiger schreiben; Werte wie bei \texttt{label}}\en{write the moduli next to the pointers; values as for \texttt{label}}}
+\TOline{blank}{false}{\de{nur die gegebenen Zahlen; \texttt{solutions} zeigt den Rest}\en{only the given numbers; \texttt{solutions} shows the rest}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\hhgymPlace{\de{Name oder Nummer der Zahl, \texttt{result}}\en{name or position of the number, \texttt{result}}#1}{\{result=above\}}{\{result=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\TOline{\de{andere}\en{others}}{}{\de{Optionen der Zahlenebene (Abschnitt~\ref{sec:plane}), wenn der Befehl allein steht, und Ti\emph{k}Z-Optionen}\en{options of the plane (section~\ref{sec:plane}) if the command stands alone, and Ti\emph{k}Z options}}}
+
+\hhgymMacroSection{cplxAdd}
+\begin{NewMacroBox}{cplxAdd}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocNumber}\marg{\de{Zahlen}\en{numbers}}}
+\de{Addiert zwei Zahlen im Parallelogramm. Bei \texttt{method=chain} beginnt jeder Zeiger an der Spitze des vorigen. So geht es auch mit mehr als zwei Zahlen;
+die weiteren stehen im zweiten Argument, durch Kommas getrennt. Koordinaten: \texttt{\meta{name}-result} an der Summe, dazu die Namen der Zahlen.}
+\en{Adds two numbers in a parallelogram. With \texttt{method=chain}, every pointer starts at the tip of the one before. This also works for more than two
+numbers; the further ones are in the second argument, separated by commas. Coordinates: \texttt{\meta{name}-result} at the sum, and the names of the numbers.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{\cplxDocAuto}{\de{\texttt{parallelogram} oder \texttt{chain}; ab drei Zahlen immer \texttt{chain}}\en{\texttt{parallelogram} or \texttt{chain}; always \texttt{chain} for three or more numbers}}
+\cplxDocPicture{}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{3+i}\cplxNumber{w}{1+2i}\cplxNumber{v}{-2+i}
+\cplxAdd[width=5.5]{z}{w}\quad
+\cplxAdd[width=5.5]{z}{w,v}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxSubtract}
+\begin{NewMacroBox}{cplxSubtract}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocNumber}\marg{\cplxDocNumber}}
+\de{Zeichnet die Differenz als Zeiger von der zweiten zur ersten Zahl und verschiebt ihn in den Nullpunkt. Ihr Betrag ist der Abstand der beiden Zahlen.
+\texttt{method=opposite} addiert stattdessen die Gegenzahl.}
+\en{Draws the difference as a pointer from the second number to the first and moves it to the origin. Its modulus is the distance of the two numbers.
+\texttt{method=opposite} adds the opposite number instead.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{difference}{\de{\texttt{difference} oder \texttt{opposite}}\en{\texttt{difference} or \texttt{opposite}}}
+\cplxDocPicture{\de{, \texttt{opposite}}\en{, \texttt{opposite}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{3+i}\cplxNumber{w}{1+2i}
+\cplxSubtract[width=5.5]{z}{w}\quad
+\cplxSubtract[width=5.5, method=opposite]{z}{w}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxMultiply}
+\begin{NewMacroBox}{cplxMultiply}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocNumber}\marg{\cplxDocNumber}}
+\de{Multipliziert die erste Zahl mit der zweiten. \texttt{rotation} dreht den ersten Zeiger um den Winkel des zweiten (gestrichelt) und streckt ihn mit dessen Betrag.
+\texttt{triangles} zeigt zwei ähnliche Dreiecke: $0,1,w$ und $0,z,z\cdot w$. \texttt{components} setzt das Produkt aus $a\,w$ und $b\,\cplxi\,w$ zusammen.
+Zusätzliche Koordinaten: \texttt{\meta{name}-turned} an der Spitze des gedrehten Zeigers, \texttt{\meta{name}-one} an der 1 der Dreiecke.}
+\en{Multiplies the first number by the second. \texttt{rotation} turns the first pointer by the angle of the second (dashed) and scales it by its modulus.
+\texttt{triangles} shows two similar triangles: $0,1,w$ and $0,z,z\cdot w$. \texttt{components} puts the product together from $a\,w$ and $b\,\cplxi\,w$.
+Additional coordinates: \texttt{\meta{name}-turned} at the tip of the turned pointer, \texttt{\meta{name}-one} at the 1 of the triangles.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{rotation}{\de{\texttt{rotation}, \texttt{triangles} oder \texttt{components}}\en{\texttt{rotation}, \texttt{triangles} or \texttt{components}}}
+\TOline{angle}{name}{\de{Drehwinkel bei \texttt{rotation} beschriften; Werte wie bei \texttt{label}}\en{label the angle of the turn for \texttt{rotation}; values as for \texttt{label}}}
+\cplxDocPicture{\de{, \texttt{phi}, \texttt{turn}, \texttt{real}, \texttt{imaginary}}\en{, \texttt{phi}, \texttt{turn}, \texttt{real}, \texttt{imaginary}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{3+i}\cplxNumber{w}{1+i}
+\cplxMultiply[width=5.5]{z}{w}\quad
+\cplxMultiply[width=5.5, angle=value, label=both]{z}{i}\par
+\cplxMultiply[width=5.5, method=triangles]{z}{w}\quad
+\cplxMultiply[width=5.5, method=components]{z}{w}
+\end{tkzexample}
+\de{Schritt für Schritt: erste Zahl, zweite Zahl, Drehung, Streckung.}
+\en{Step by step: first number, second number, rotation, scaling.}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{3+i}\cplxNumber{w}{1+i}
+\foreach \s in {1,2,3,4} {%
+  \cplxMultiply[width=5, step=\s, highlight]{z}{w}%
+  \ifodd\s\quad\else\par\fi}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxDivide}
+\begin{NewMacroBox}{cplxDivide}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocNumber}\marg{\cplxDocNumber}}
+\de{Teilt die erste Zahl durch die zweite: Ihr Zeiger wird um den Winkel der zweiten zurückgedreht und durch deren Betrag geteilt. Die Dreiecke bei
+\texttt{triangles} sind $0,1,w$ und $0,\frac zw,z$.}
+\en{Divides the first number by the second: its pointer is turned back by the angle of the second and divided by its modulus. The triangles for
+\texttt{triangles} are $0,1,w$ and $0,\frac zw,z$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{rotation}{\de{\texttt{rotation} oder \texttt{triangles}}\en{\texttt{rotation} or \texttt{triangles}}}
+\TOline{angle}{name}{\de{Drehwinkel bei \texttt{rotation} beschriften; Werte wie bei \texttt{label}}\en{label the angle of the turn for \texttt{rotation}; values as for \texttt{label}}}
+\cplxDocPicture{\de{, \texttt{phi}, \texttt{turn}}\en{, \texttt{phi}, \texttt{turn}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{3+i}\cplxNumber{w}{1+2i}
+\cplxDivide[width=5.5]{z}{w}\quad
+\cplxDivide[width=5.5, method=triangles]{z}{w}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxConjugate}
+\begin{NewMacroBox}{cplxConjugate}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocNumber}}
+\de{Spiegelt eine Zahl an der reellen Achse.}
+\en{Reflects a number in the real axis.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{---}{\de{beide Winkel eintragen; Werte wie bei \texttt{label}}\en{mark both angles; values as for \texttt{label}}}
+\cplxDocPicture{\de{, \texttt{phi}, \texttt{turn}}\en{, \texttt{phi}, \texttt{turn}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{2+3i}
+\cplxConjugate[width=5]{z}\quad
+\cplxConjugate[width=5, angle, label=both]{z}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxInverse}
+\begin{NewMacroBox}{cplxInverse}{\oarg{\de{Optionen}\en{options}}\marg{\cplxDocNumber}}
+\de{Zeichnet den Kehrwert als doppelte Spiegelung: erst am Einheitskreis, dann an der reellen Achse. Mit \texttt{construction} kommen die Tangenten und die Sehne
+dazu, mit denen man das Spiegelbild am Kreis findet. Zusätzliche Koordinate: \texttt{\meta{name}-image} am Spiegelbild.}
+\en{Draws the reciprocal as a double reflection: first in the unit circle, then in the real axis. \texttt{construction} adds the tangents and the chord
+used to find the image in the circle. Additional coordinate: \texttt{\meta{name}-image} at this image.}
+\begin{hhgymTable}
+\OptHead
+\TOline{construction}{false}{\de{Tangenten und Sehne}\en{tangents and chord}}
+\cplxDocPicture{\de{, \texttt{image}}\en{, \texttt{image}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{1.2+0.9i}\cplxNumber{w}{-0.4+0.6i}
+\cplxInverse[width=6]{z}\quad
+\cplxInverse[width=6, construction]{w}
+\end{tkzexample}
+
+\hhgymMacroSection{cplxCalculate}
+\begin{NewMacroBox}{cplxCalculate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Rechnung}\en{calculation}}}
+\de{Schreibt genau eine Rechnung aus: \texttt{z+w}, \texttt{z-w}, \texttt{z*w}, \texttt{z/w} oder \texttt{z\textasciicircum3}. Zahlen ohne Namen stehen in Klammern:
+\texttt{(3+4i)*(1-2i)}. In Polarform und Exponentialform gibt es Produkte, Quotienten und Potenzen, addiert wird kartesisch. Kartesische Potenzen gehen bis zur Hochzahl 8.}
+\en{Writes out exactly one calculation: \texttt{z+w}, \texttt{z-w}, \texttt{z*w}, \texttt{z/w} or \texttt{z\textasciicircum3}. Numbers without a name go in parentheses:
+\texttt{(3+4i)*(1-2i)}. Products, quotients and powers are available in polar and exponential form, addition is Cartesian. Cartesian powers go up to the exponent 8.}
+\begin{hhgymTable}
+\OptHead
+\TOline{form}{cartesian}{\de{Form der Rechnung: \texttt{cartesian}, \texttt{polar} oder \texttt{exponential}}\en{form of the calculation: \texttt{cartesian}, \texttt{polar} or \texttt{exponential}}}
+\TOline{rule}{false}{\de{allgemeine Regel darüber (kartesische Form)}\en{general rule above it (Cartesian form)}}
+\TOline{blank}{false}{\de{Ergebnisse als Kästchen; \texttt{solutions} zeigt sie}\en{results as boxes; \texttt{solutions} shows them}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl, \texttt{all} oder Nummern wie \texttt{\{1,3\}}}\en{single gaps: how many, \texttt{all}, or positions such as \texttt{\{1,3\}}}}
+\TOline{seed}{1}{\de{Startzahl für die Auswahl der Lücken}\en{seed for the choice of the gaps}}
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{3+4i}\cplxNumber{w}{1-2i}
+\cplxCalculate{z-w}\qquad
+\cplxCalculate{z/w}\par
+\cplxCalculate[rule]{(2-3i)*(1+i)}
+\end{tkzexample}
+\de{In Polarform werden die Beträge multipliziert und die Winkel addiert. Liegt der neue Winkel außerhalb des üblichen Bereichs, folgt eine Zeile mit
+$\widehat{=}$ (entspricht), die volle Drehungen weglässt.}
+\en{In polar form the moduli are multiplied and the angles are added. If the new angle is outside the usual range, a line with $\widehat{=}$
+(corresponds to) drops the full turns.}
+\begin{tkzexample}[wide]
+\cplxNumber{u}{2 cis 150}\cplxNumber{v}{3 cis 240}
+\cplxCalculate[form=polar]{u*v}\par
+\cplxCalculate[form=exponential]{u/v}\qquad
+\cplxCalculate[form=exponential, angle unit=rad]{u^2}
+\end{tkzexample}
+\de{Als Aufgabe, daneben mit Lösungen:}
+\en{As an exercise, with solutions next to it:}
+\begin{tkzexample}[wide]
+\cplxNumber{z}{2+i}\cplxNumber{w}{1+2i}
+\newcommand\aufgabe{\cplxAdd[width=5, blank]{z}{w}\quad
+  \cplxCalculate[blank]{z+w}\par}
+\aufgabe
+\hhgymset{solutions}\aufgabe
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{hhgymStyles}
+\hhgymStyle{line}{cplx parallelogram}{draw=black!60, line width=0.5pt, densely dashed}{\de{verschobene Zeiger bei Addition und Subtraktion}\en{shifted pointers for addition and subtraction}}
+\hhgymStyle{none}{cplx intermediate}{line width=0.8pt, densely dashed}{\de{Zusatz für Zwischenergebnisse: gedrehter Zeiger, Gegenzahl}\en{addition for intermediate results: turned pointer, opposite number}}
+\hhgymStyle{area}{cplx triangle}{draw, fill, fill opacity=0.18, line width=0.5pt}{\de{ähnliche Dreiecke}\en{similar triangles}}
+\hhgymStyle{line}{cplx right angle}{draw=black!70, line width=0.5pt}{\de{rechter Winkel bei \texttt{components}}\en{right angle for \texttt{components}}}
+\hhgymStyle{line}{cplx mirror}{draw=orange!80!black, line width=1.6pt, opacity=0.5}{\de{Spiegelachse}\en{mirror axis}}
+\hhgymStyle{line}{cplx construction}{draw=black!55, line width=0.4pt}{\de{Tangenten und Sehne beim Kehrwert}\en{tangents and chord for the reciprocal}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx parallelogram/.style={draw=orange, line width=0.9pt},
+  cplx triangle/.append style={fill opacity=0.4}}
+\cplxAdd[width=5]{2+i}{1+2i}\quad
+\cplxMultiply[width=5, method=triangles]{2+i}{1+i}
+\end{tkzexample}

@@ -19,7 +19,7 @@
 --     G.tex(z, o), G.angletex(deg, o), G.polartex(z, o), G.exptex(z, o) -> Formel, genau?
 --   o: lang, digits (Stellen gerundeter Zahlen), format = fraction|decimal|nil (nil: Dezimalzahlen, wenn
 --      die Eingabe welche enthielt), unit = deg|rad, positive = true: Winkel in [0, 360),
---      i = Zeichen fuer die imaginaere Einheit
+--      i = Zeichen fuer die imaginaere Einheit, raw = true: G.angletex laesst volle Drehungen stehen
 local G = {}
 local K = require("hhgym-base")
 local Q = require("hhgym-base-rational")
@@ -462,7 +462,7 @@ end
 function G.angletex(w, o)
   o = o or {}
   if not w then return "\\text{--}", true end
-  w = G.angle(w, o.positive)
+  if not o.raw then w = G.angle(w, o.positive) end
   if o.unit ~= "rad" then
     local s, e = G.rtex(w, o, true)
     return s .. "^\\circ", e

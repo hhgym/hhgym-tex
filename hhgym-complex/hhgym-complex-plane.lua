@@ -157,6 +157,8 @@ local function unitcircle(C)
   end)
 end
 
+T.unitcircle = unitcircle
+
 function T.plane(C, m, pts)
   local scene = C.q.scene
   if scene then

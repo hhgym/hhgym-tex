@@ -11,6 +11,10 @@ Gerechnet wird genau, solange es geht: aus `2 cis 60` wird 1 + √3·i. Rechenwe
 gibt es auch mit Lücken und mit Lösungen in Rot, Bilder auch schrittweise und für
 den Schwarzweißdruck.
 
+Die Bibliothek `operations` zeigt die Rechenarten im Bild: Addition als
+Parallelogramm, Multiplikation als Drehstreckung, Konjugieren und Kehrwert als
+Spiegelung, dazu den Rechenweg.
+
 ## Dokumentation
 
 - Deutsch: [hhgym-complex-doc-de.pdf](hhgym-complex-doc-de.pdf)
@@ -41,6 +45,14 @@ den Schwarzweißdruck.
 | `\cplxForms` | Umrechnung zwischen den Formen als Rechenweg |
 | `\cplxValue`, `\cplxRawValue`, `\cplxStore` | einzelne Werte |
 | `\cplxgap`, `\cplxsolution`, `\cplxset`, `\cplxi` | Lücken, Lösungen, Voreinstellungen, imaginäre Einheit |
+
+## Bibliotheken
+
+Geladen mit `\usetikzcomplexlibrary{operations}` oder als Paketoption.
+
+| Bibliothek | Befehle | Inhalt |
+|---|---|---|
+| `operations` | `\cplxAdd`, `\cplxSubtract`, `\cplxMultiply`, `\cplxDivide`, `\cplxConjugate`, `\cplxInverse`, `\cplxCalculate` | Rechenarten im Bild und als Rechenweg |
 
 ## Benötigt
 
