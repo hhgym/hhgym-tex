@@ -77,6 +77,36 @@ local function rim(v, w)
   if s > 1e-9 then t = min(t, v.y2 / s) elseif s < -1e-9 then t = min(t, v.y1 / s) end
   return t * c, t * s, t
 end
+local function axisnames(m, names)
+  if type(m["axis names"]) ~= "string" then return names end
+  if m["axis names"] == "none" then return {} end
+  names = {}
+  for i, s in ipairs(K.splittop(K.stripbraces(m["axis names"]))) do names[i] = K.stripbraces(s) end
+  return names
+end
+local function imtick(y, st, lang)
+  if abs(y - 1) < 1e-9 then return "\\cplxi" elseif abs(y + 1) < 1e-9 then return "-\\cplxi" elseif abs(y) < 1e-9 then return "0" end
+  return ticktext(y, st, lang) .. "\\cplxi"
+end
+-- Achsen als Rahmen mit Zahlen aussen (fuer Farbbilder)
+function T.frame(C, m, st)
+  local o, v = C.o, C.V
+  local a, b = v:p(v.x1, v.y1), v:p(v.x2, v.y2)
+  o:rect("cplx axis", a[1], a[2], b[1], b[2])
+  for _, x in ipairs(multiples(v.x1, v.x2, st)) do
+    local p = v:p(x, v.y1)
+    o:line("cplx tick", p, { p[1], p[2] - 0.1 })
+    o:node("cplx tick label, anchor=north", { p[1], p[2] - 0.13 }, "$" .. ticktext(x, st, C.lang) .. "$")
+  end
+  for _, y in ipairs(multiples(v.y1, v.y2, st)) do
+    local p = v:p(v.x1, y)
+    o:line("cplx tick", p, { p[1] - 0.1, p[2] })
+    o:node("cplx tick label, anchor=east", { p[1] - 0.13, p[2] }, "$" .. (m["im ticks"] == "number" and ticktext(y, st, C.lang) or imtick(y, st, C.lang)) .. "$")
+  end
+  local names = axisnames(m, { "$\\operatorname{Re}$", "$\\operatorname{Im}$" })
+  if names[1] then o:node("cplx axis label, anchor=north", { (a[1] + b[1]) / 2, a[2] - 0.45 }, names[1]) end
+  if names[2] then o:node("cplx axis label, anchor=south", { a[1], b[2] + 0.05 }, names[2]) end
+end
 local function axes(C, m)
   local o, v = C.o, C.V
   local function step(value, default)
@@ -116,20 +146,14 @@ local function axes(C, m)
       end
     end
   elseif grid then warn("grid: cartesian, polar oder none, nicht " .. tostring(grid)) end
+  if m.axes == "frame" then return T.frame(C, m, st) end
   if m.axes and not K.bool(m.axes, true) then return end
   local ox, oy = max(v.x1, min(v.x2, 0)), max(v.y1, min(v.y2, 0))
   local e = 0.35
   local a, b, c, d = v:p(v.x1, oy), v:p(v.x2, oy), v:p(ox, v.y1), v:p(ox, v.y2)
   o:line("cplx axis,cplx axis arrow", a, { b[1] + e, b[2] })
   o:line("cplx axis,cplx axis arrow", c, { d[1], d[2] + e })
-  local names = { "$\\operatorname{Re}$", "$\\operatorname{Im}$" }
-  if type(m["axis names"]) == "string" then
-    if m["axis names"] == "none" then names = {}
-    else
-      names = {}
-      for i, s in ipairs(K.splittop(K.stripbraces(m["axis names"]))) do names[i] = K.stripbraces(s) end
-    end
-  end
+  local names = axisnames(m, { "$\\operatorname{Re}$", "$\\operatorname{Im}$" })
   if names[1] then o:node("cplx axis label, anchor=west", { b[1] + e, b[2] }, names[1]) end
   if names[2] then o:node("cplx axis label, anchor=south", { d[1], d[2] + e }, names[2]) end
   local plain = m["im ticks"] == "number"
@@ -143,8 +167,7 @@ local function axes(C, m)
   for _, y in ipairs(multiples(v.y1, v.y2, st)) do
     if abs(y - oy) > 1e-9 then
       local p = v:p(ox, y)
-      local s = ticktext(y, st, C.lang)
-      if not plain then s = abs(y - 1) < 1e-9 and "\\cplxi" or abs(y + 1) < 1e-9 and "-\\cplxi" or abs(y) < 1e-9 and "0" or s .. "\\cplxi" end
+      local s = plain and ticktext(y, st, C.lang) or imtick(y, st, C.lang)
       o:line("cplx tick", { p[1] - 0.07, p[2] }, { p[1] + 0.07, p[2] })
       o:node("cplx tick label, anchor=east", { p[1] - 0.1, p[2] }, "$" .. s .. "$")
     end
@@ -157,7 +180,7 @@ local function unitcircle(C)
   end)
 end
 
-T.unitcircle = unitcircle
+T.unitcircle, T.multiples, T.ticktext, T.imtick = unitcircle, multiples, ticktext, imtick
 
 function T.plane(C, m, pts)
   local scene = C.q.scene

@@ -1,0 +1,203 @@
+% hhgym-complex, Bibliothek / library coloring
+\hhgymLibrarySection{coloring}{\de{Farbbilder, Nullstellen und Pole}\en{Domain coloring, zeros and poles}}\label{sec:coloring}
+\de{Ein Farbbild zeigt eine komplexe Funktion in einer einzigen Ebene. Jeder Punkt $z$ bekommt die Farbe seines Werts $f(z)$: Der Farbton steht für den Winkel, die Helligkeit für den Betrag. Nullstellen und Pole erkennt man als Punkte, um die alle Farben herumlaufen.
+Im Term geht alles, was auch \cs{cplxMap} versteht (Abschnitt~\ref{sec:mappings}). Die Bilder speichert das Paket als PNG-Dateien neben dem Dokument, zum Beispiel \texttt{\meta{Dokument}-cplx3.png}.}
+\en{Domain coloring shows a complex function in a single plane. Every point $z$ gets the color of its value $f(z)$: the hue stands for the angle, the brightness for the modulus. Zeros and poles are the points around which all colors occur.
+The expression may contain everything that \cs{cplxMap} understands (section~\ref{sec:mappings}). The package stores the pictures as PNG files next to the document, for example \texttt{\meta{document}-cplx3.png}.}
+\newcommand\cplxDocColoring[1]{%
+\TOline{coloring}{#1}{\de{Art der Färbung: \texttt{phase}, \texttt{smooth}, \texttt{modulus}, \texttt{lines}, \texttt{grid} oder \texttt{tiles}}\en{kind of coloring: \texttt{phase}, \texttt{smooth}, \texttt{modulus}, \texttt{lines}, \texttt{grid} or \texttt{tiles}}}}
+\newcommand\cplxDocResolution[1]{\TOline{resolution}{#1}{\de{Bildpunkte je cm}\en{pixels per cm}}}
+\newcommand\cplxDocFormat{%
+\TOline{digits}{2}{\de{höchstens so viele Nachkommastellen bei gerundeten Zahlen}\en{at most this many decimals for rounded numbers}}
+\TOline{format}{auto}{\de{\texttt{fraction}, \texttt{decimal} oder \texttt{auto}, wie bei \cs{cplxForms}}\en{\texttt{fraction}, \texttt{decimal} or \texttt{auto}, as for \cs{cplxForms}}}}
+\newcommand\cplxDocMarks{%
+\TOline{label}{none}{\de{Beschriftung der Stellen: \texttt{name}, \texttt{value}, \texttt{both}, \texttt{order} (Ordnung) oder \texttt{none}}\en{labels of these points: \texttt{name}, \texttt{value}, \texttt{both}, \texttt{order} or \texttt{none}}}}
+
+\subsection{\de{Farbbild und Farbkreis}\en{Colored picture and color wheel}}
+\hhgymMacroSection{cplxDomain}
+\begin{NewMacroBox}{cplxDomain}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Zeichnet das Farbbild. Ein Kreis markiert eine Nullstelle, ein Kreuz einen Pol. Bei Quotienten von Polynomen passt sich der Ausschnitt an diese Stellen an, sonst reicht er von $-4$ bis $4$. In der Umgebung \texttt{complexplane} liegt das Bild hinter den Achsen.}
+\en{Draws the colored picture. A circle marks a zero, a cross a pole. For quotients of polynomials the section adapts to these points, otherwise it ranges from $-4$ to $4$. Inside the environment \texttt{complexplane} the picture is placed behind the axes.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocColoring{smooth}
+\TOline{zeros}{true}{\de{Nullstellen und Pole markieren}\en{mark zeros and poles}}
+\cplxDocMarks
+\TOline{legend}{false}{\de{Farbkreis rechts daneben}\en{color wheel to the right}}
+\cplxDocResolution{60}
+\TOline{domain}{\cplxDocAuto}{\de{Ausschnitt waagerecht; ohne \texttt{range} auch die Höhe}\en{horizontal section; without \texttt{range} also the height}}
+\TOline{range}{\cplxDocAuto}{\de{Ausschnitt senkrecht}\en{vertical section}}
+\TOline{width}{5}{\de{Breite in cm}\en{width in cm}}
+\TOline{axes}{frame}{\de{\texttt{frame}: Rahmen mit Zahlen außen; \texttt{cross}: Achsenkreuz; \texttt{false}: keine}\en{\texttt{frame}: frame with numbers outside; \texttt{cross}: axes through the origin; \texttt{false}: none}}
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten: \texttt{\meta{name}-z1}, \dots\ an den Nullstellen, \texttt{\meta{name}-p1}, \dots\ an den Polen}\en{prefix of the coordinates: \texttt{\meta{name}-z1}, \dots\ at the zeros, \texttt{\meta{name}-p1}, \dots\ at the poles}}
+\hhgymPlace{\texttt{z1}, \texttt{p1}, \dots}{\{z1=left\}}{\{z1=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxDomain[legend, label=value]{(z^2-1)/(z^2+1)}
+\end{tkzexample}
+\de{Die Ordnung sieht man an der Zahl der Farbumläufe. An einem Pol kommen die Farben in umgekehrter Reihenfolge. Rechts eine Funktion, die an der negativen reellen Achse springt:}
+\en{The order shows in how often the colors go round. At a pole the colors occur in reverse order. On the right a function that jumps at the negative real axis:}
+\begin{tkzexample}[wide]
+\cplxDomain[label=order]{(z-1)^2/(z+i)^3}\quad
+\cplxDomain[domain=-2:2]{sqrt(z)}
+\end{tkzexample}
+\de{Die sechs Färbungen an derselben Funktion. \texttt{phase} zeigt nur den Winkel. Bei \texttt{smooth} sind Nullstellen schwarz und Pole weiß. Bei \texttt{modulus} springt die Helligkeit, wenn sich der Betrag verdoppelt, bei \texttt{lines} alle $30^\circ$. \texttt{grid} verbindet beides, und
+\texttt{tiles} malt ein Schachbrett aus den Einheitsquadraten der Bildebene:}
+\en{The six colorings with the same function. \texttt{phase} shows only the angle. With \texttt{smooth}, zeros are black and poles white. With \texttt{modulus} the brightness jumps whenever the modulus doubles, with \texttt{lines} every $30^\circ$. \texttt{grid} combines both, and
+\texttt{tiles} paints a chessboard made of the unit squares of the image plane:}
+\begin{tkzexample}[wide]
+\foreach \art in {phase, smooth, modulus} {%
+  \cplxDomain[coloring=\art, width=3.4, axis names=none]
+    {(z^2-1)/(z-i)}}\par
+\foreach \art in {lines, grid, tiles} {%
+  \cplxDomain[coloring=\art, width=3.4, axis names=none]
+    {(z^2-1)/(z-i)}}
+\end{tkzexample}
+\de{In einer eigenen Zahlenebene kann man weiterzeichnen. Im Schwarzweißdruck wird der Winkel zur Helligkeit, von dunkel bei $-180^\circ$ bis hell bei $180^\circ$; dazu passt \texttt{modulus} am besten:}
+\en{In a plane of your own you can go on drawing. In black-and-white print the angle becomes brightness, from dark at $-180^\circ$ to light at $180^\circ$; \texttt{modulus} suits this best:}
+\begin{tkzexample}[wide]
+\begin{complexplane}[domain=-2:2, range=-2:2, width=4.6]
+  \cplxDomain{z^2-i}
+  \draw[white, very thick, dashed] (0,0) circle[radius=1];
+\end{complexplane}\quad
+\hhgymset{print=bw}
+\cplxDomain[coloring=modulus, width=4.6]{(z^2-1)/(z^2+1)}
+\end{tkzexample}
+\hhgymMacroSection{cplxColorWheel}
+\begin{NewMacroBox}{cplxColorWheel}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet den Farbkreis, also das Farbbild von $f(z)=z$. Bei \texttt{smooth} liegt in der Mitte die $0$ und am Rand $\infty$, sonst reicht der Kreis bis zum Betrag $2$, bei \texttt{tiles} bis $4$.}
+\en{Draws the color wheel, that is, the colored picture of $f(z)=z$. With \texttt{smooth} the centre is $0$ and the rim $\infty$, otherwise the disk reaches to modulus $2$, for \texttt{tiles} to $4$.}
+\begin{hhgymTable}
+\OptHead
+\cplxDocColoring{smooth}
+\TOline{radius}{1.5}{\de{Radius in cm}\en{radius in cm}}
+\TOline{angles}{45}{\de{Abstand der beschrifteten Winkel in Grad}\en{distance of the labelled angles in degrees}}
+\TOline{labels}{true}{\de{Winkel anschreiben}\en{write the angles}}
+\cplxDocResolution{80}
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxColorWheel\quad
+\cplxColorWheel[coloring=grid, angle unit=rad, radius=1.2]\quad
+\cplxColorWheel[coloring=tiles, labels=false]
+\end{tkzexample}
+
+\subsection{\de{Tabelle der Nullstellen und Pole}\en{Table of zeros and poles}}
+\hhgymMacroSection{cplxZeros}
+\begin{NewMacroBox}{cplxZeros}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Findet Nullstellen und Pole mit ihrer Ordnung. Bei Quotienten von Polynomen sind es alle. Bei anderen Funktionen sucht der Befehl im Ausschnitt und erkennt dabei Vielfache von $\pi$. Verzweigungspunkte wie $0$ bei $\sqrt z$ zählen nicht dazu. Die Tabelle zeigt höchstens 16 Stellen.}
+\en{Finds zeros and poles with their order. For quotients of polynomials it finds all of them. For other functions the command searches the section and recognizes multiples of $\pi$. Branch points such as $0$ for $\sqrt z$ are not included. The table shows at most 16 points.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{-4:4}{\de{Suchbereich waagerecht; bei Quotienten von Polynomen ohne Angabe die ganze Ebene}\en{horizontal range of the search; the whole plane for quotients of polynomials if not given}}
+\TOline{range}{-4:4}{\de{Suchbereich senkrecht}\en{vertical range of the search}}
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\cplxDocGaps
+\cplxDocFormat
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxZeros{(z^3-z^2)/(z^2+1)}\quad
+\cplxZeros{sin(z)/z^2}\par\medskip
+\cplxZeros{exp(z)-z}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxZeros[blank]{(z^2+4)/(z-1)^2}\quad
+\hhgymset{solutions}\cplxZeros[blank]{(z^2+4)/(z-1)^2}
+\end{tkzexample}
+
+\subsection{\de{Argumentprinzip}\en{Argument principle}}
+\hhgymMacroSection{cplxWinding}
+\begin{NewMacroBox}{cplxWinding}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Kurve}\en{curve}}}
+\de{Zeichnet links eine geschlossene Kurve mit den Nullstellen und Polen im Inneren und rechts ihr Bild. Die Bildkurve läuft so oft um $0$, wie die Zahl der Nullstellen die der Pole übertrifft, jeweils mit ihrer Ordnung gezählt. Die Kurve ist ein Kreis wie \texttt{|z|=2} oder ein Vieleck
+aus Punkten. Sie wird gegen den Uhrzeigersinn durchlaufen.}
+\en{Draws a closed curve with the zeros and poles inside on the left and its image on the right. The image curve winds around $0$ as often as the number of zeros exceeds that of the poles, each counted with its order. The curve is a circle such as \texttt{|z|=2} or a polygon
+given by points. It is traversed counterclockwise.}
+\begin{hhgymTable}
+\OptHead
+\TOline{arrows}{4}{\de{Zahl der Pfeile auf der Kurve}\en{number of arrows on the curve}}
+\cplxDocMarks
+\cplxDocImage{3.9}
+\TOline{blank}{false}{\de{die rechte Ebene bleibt leer; \texttt{solutions} zeigt das Bild}\en{the right plane stays empty; \texttt{solutions} shows the image}}
+\TOline{name}{cplx}{\de{Vorsilbe der Koordinaten: \texttt{\meta{name}-z1}, \texttt{\meta{name}-p1}, \dots}\en{prefix of the coordinates: \texttt{\meta{name}-z1}, \texttt{\meta{name}-p1}, \dots}}
+\hhgymPlace{\texttt{z1}, \texttt{p1}, \texttt{formula}, \texttt{derivative}}{\{z1=left\}}{\{z1=3mm\}}
+\cplxDocStep
+\cplxDocStyle
+\cplxDocOthers
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cplxWindingSteps}
+\begin{NewMacroBox}{cplxWindingSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Kurve}\en{curve}}}
+\de{Zählt die Nullstellen und Pole im Inneren und deutet das Ergebnis als Umlaufzahl.}
+\en{Counts the zeros and poles inside and interprets the result as a winding number.}
+\begin{hhgymTable}
+\OptHead
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\cplxDocGaps
+\cplxDocStep
+\cplxDocStyle
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxWinding[label=value]{(z^2+1)/(z-1/2)^3}{|z|=3/2}\par
+\cplxWindingSteps{(z^2+1)/(z-1/2)^3}{|z|=3/2}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxWinding[label=value]{sin(z)}{-1-i, 4-i, 4+i, -1+i}\par
+\cplxWindingSteps[blank]{sin(z)}{-1-i, 4-i, 4+i, -1+i}
+\end{tkzexample}
+
+\subsection{\de{Betragsgebirge}\en{Modulus landscape}}
+\hhgymMacroSection{cplxLandscape}
+\begin{NewMacroBox}{cplxLandscape}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Zeichnet $|f(z)|$ als Fläche über der Zahlenebene, gefärbt nach dem Winkel. Nullstellen berühren den Boden, Pole ragen als Türme auf und sind oben abgeschnitten. Der Befehl steht allein, nicht in \texttt{complexplane}.}
+\en{Draws $|f(z)|$ as a surface over the complex plane, colored by the angle. Zeros touch the ground, poles rise as towers and are cut off at the top. The command stands alone, not inside \texttt{complexplane}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{height}{\cplxDocAuto}{\de{größter gezeichneter Betrag}\en{largest modulus drawn}}
+\TOline{ratio}{0.6}{\de{Höhe des Quaders im Verhältnis zur längeren Grundseite}\en{height of the box relative to the longer side of its base}}
+\TOline{view}{\{-60\}\{32\}}{\de{Blickrichtung: Drehung und Höhe des Blicks in Grad}\en{direction of view: rotation and elevation in degrees}}
+\cplxDocColoring{phase}
+\TOline{samples}{240}{\de{Zahl der Teilstücke in jeder Richtung, \texttt{20} bis \texttt{500}}\en{number of pieces in each direction, \texttt{20} to \texttt{500}}}
+\cplxDocResolution{70}
+\TOline{domain}{\cplxDocAuto}{\de{Ausschnitt in Richtung des Realteils}\en{section in the direction of the real part}}
+\TOline{range}{\cplxDocAuto}{\de{Ausschnitt in Richtung des Imaginärteils}\en{section in the direction of the imaginary part}}
+\TOline{width}{6.5}{\de{Breite in cm}\en{width in cm}}
+\TOline{axes}{true}{\de{Achsen und Kanten des Quaders}\en{axes and edges of the box}}
+\TOline{axis names}{\cplxDocAuto}{\de{drei Namen in Klammern oder \texttt{none}}\en{three names in braces or \texttt{none}}}
+\TOline{ticks}{\cplxDocAuto}{\de{Schrittweite der Zahlen an allen Achsen oder \texttt{none}}\en{step of the numbers on all axes or \texttt{none}}}
+\TOline{variable}{z}{\de{Buchstabe der Variablen}\en{letter of the variable}}
+\hhgymPlace{\texttt{re}, \texttt{im}, \texttt{f}}{\{f=above\}}{\{f=3mm\}}
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\cplxLandscape[width=8]{(z^2-1)/(z^2+1)}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\cplxLandscape[width=4.2, coloring=grid, view={30}{45}]{z^3-1}\quad
+\cplxLandscape[width=4.2, domain=-4:4, range=-2:2]{sin(z)}
+\end{tkzexample}
+
+\subsection{\de{Stile}\en{Styles}}
+\begin{hhgymStyles}
+\hhgymStyle{dot}{cplx zero}{circle, fill=white, draw=black, line width=0.9pt, inner sep=0pt, minimum size=5pt}{\de{Nullstelle}\en{zero}}
+\hhgymStyle{dot}{cplx pole mark}{cross out, draw=black, line width=1.3pt, inner sep=0pt, minimum size=5pt}{\de{Pol}\en{pole}}
+\hhgymStyle{text}{cplx order}{font=\cs{scriptsize}}{\de{Ordnung}\en{order}}
+\hhgymStyle{line}{cplx loop}{draw, line width=1.2pt}{\de{Kurve und Bildkurve bei \cs{cplxWinding}}\en{curve and image curve for \cs{cplxWinding}}}
+\hhgymStyle{line}{cplx loop arrow}{draw, line width=1.2pt, -\{Stealth[length=7pt]\}}{\de{Pfeil auf der Kurve}\en{arrow on the curve}}
+\hhgymStyle{line}{cplx wheel}{draw=black, line width=0.5pt}{\de{Rand des Farbkreises}\en{rim of the color wheel}}
+\hhgymStyle{line}{cplx box}{draw=black!70, line width=0.5pt}{\de{hintere Kanten beim Betragsgebirge}\en{rear edges of the landscape}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{cplx zero/.append style={fill=yellow, minimum size=8pt},
+  cplx pole mark/.append style={draw=white, minimum size=8pt}}
+\cplxDomain[coloring=lines]{(z^2-1)/(z^2+1)}
+\end{tkzexample}

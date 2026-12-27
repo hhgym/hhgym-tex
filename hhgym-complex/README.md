@@ -19,7 +19,8 @@ direkt an der Parabel, und schreibt den Lösungsweg auf. Die Bibliothek `geometr
 Gebiete und Figuren unter Abbildungen der Form az+b. Die Bibliothek `euclidean` rechnet
 Geometrie mit komplexen Zahlen: Lage prüfen, Punkte bestimmen, am Kreis spiegeln und
 Sätze wie Napoleon oder Ptolemäus beweisen. Die Bibliothek `mappings` zeigt Funktionen wie
-z² oder 1/z in zwei Ebenen, dazu Winkeltreue, Möbius-Abbildungen und Tragflügelprofile.
+z² oder 1/z in zwei Ebenen, dazu Winkeltreue, Möbius-Abbildungen und Tragflügelprofile. Die Bibliothek
+`coloring` zeichnet Farbbilder und Betragsgebirge und findet Nullstellen und Pole.
 
 ## Dokumentation
 
@@ -54,7 +55,7 @@ z² oder 1/z in zwei Ebenen, dazu Winkeltreue, Möbius-Abbildungen und Tragflüg
 
 ## Bibliotheken
 
-Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings}` oder als Paketoption.
+Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings,coloring}` oder als Paketoption.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|
@@ -63,6 +64,7 @@ Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings
 | `geometry` | `\cplxLocus`, `\cplxRegion`, `\cplxFigure`, `\cplxTransform`, `\cplxDescribe` | Ortsmengen, Gebiete, Vielecke, Abbildungen az+b |
 | `euclidean` | `\cplxCheck`, `\cplxConstruct`, `\cplxTriangle`, `\cplxInversion`, `\cplxTheorem`, jeweils auch mit `Steps` oder `Proof` | Lage prüfen, Punkte berechnen, Eulergerade, Inversion am Kreis, Sätze mit Beweis |
 | `mappings` | `\cplxMap`, `\cplxMapFigure`, `\cplxMapTable`, `\cplxConformal`, `\cplxDerivative`, `\cplxMoebius`, `\cplxMoebiusSteps`, `\cplxJoukowski` | Gitter und Figuren unter Funktionen, Winkeltreue, Ableitung, Möbius-Abbildungen, Tragflügelprofil |
+| `coloring` | `\cplxDomain`, `\cplxColorWheel`, `\cplxZeros`, `\cplxWinding`, `\cplxWindingSteps`, `\cplxLandscape` | Farbbilder, Nullstellen und Pole mit Ordnung, Argumentprinzip, Betragsgebirge |
 
 ## Benötigt
 

@@ -1157,4 +1157,6 @@ T.cmd.cplxJoukowski = function(_, m, C, a)
   end)
   if not ok and not C.V then T.plane(C, {}) end
 end
+T.maps = { read = read, rational = rational, pdiv = pdiv, calculate = calculate, scene = scene, trace = trace, sample = sample, dots = dots,
+  shapecurve = shapecurve, parsefigure = parsefigure, polycurve = polycurve, inside = inside, base = base, variable = variable }
 end
