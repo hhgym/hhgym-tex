@@ -342,7 +342,7 @@ function U.quantity(s, default, want)
     -- Ausdruck in Klammern: (2/3) Msun
     local ex, r2 = s:match("^(%b())(.*)$")
     if ex then
-      local f = load("return " .. ex, "Wert", "t", math)
+      local f = require("hhgym-cas-reader").compile(ex, "", math)
       local ok, v = pcall(f or function() end)
       if ok and type(v) == "number" then x, rest = v, r2 end
     end

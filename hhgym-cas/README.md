@@ -25,6 +25,27 @@ print(s.kind, #s.basis)                           -- infinite  2
 Lassen sich Eigenwerte nicht mit Quadratwurzeln schreiben, sind sie gerundet
 und `e.exact` ist falsch.
 
+Terme, Gleichungen und Gleichungssysteme mit Parameter:
+
+```lua
+local E = require("hhgym-cas-expression")
+local t, C = E.parse("(x^2-1)/(x-1)")
+print(E.tex(t), E.conditiontex(C))                -- x+1   x\neq 1
+print(E.factortex(E.new("k^3-3k+2")))             -- (k-1)^{2}(k+2)
+
+local S = require("hhgym-cas-equation")
+print(S.solutiontex(S.solve("x^2-5x+6=0", "x"), "x"))      -- x_1=2, x_2=3
+print(S.systemtex(S.system({ "x+k y=1", "k x+y=1" }, { "x", "y" })))
+```
+
+Das System hat für k ≠ ±1 genau eine Lösung, für k = 1 unendlich viele und für
+k = −1 keine; ausgegeben werden alle drei Fälle. Jede Umformung ist äquivalent:
+√(x²) ergibt |x|, und beim Kürzen bleibt die Bedingung x ≠ 1 erhalten. Findet das
+Modul nicht alle Lösungen, sagt es das.
+
+**Schreibweise von Termen** in allen Paketen: `2x`, `3(x+1)`, `x sin(x)`, `|x|`,
+`30°`, `5!`, `x^2`, `\frac{1}{2}`, `\sqrt{x}`; das Malzeichen darf fehlen.
+
 Winkel stehen im Bogenmaß; Funktionen, die mit Grad rechnen, sagen es im Kopf
 ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 
@@ -41,7 +62,13 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-term.lua` | Funktionsterme mit einer oder zwei Variablen: lesen (auch `2x`, `sin(x)`, `e^x`), auswerten, ableiten, als Formel setzen, Koeffizienten von Polynomen |
 | `hhgym-cas-laurent.lua` | Potenz- und Laurentreihen von Termen mit genauen komplexen Zahlen |
 | `hhgym-cas-polynomial.lua` | Polynome mit genauen komplexen Koeffizienten: rechnen, Division mit Rest, ggT, alle Nullstellen mit Vielfachheit (genau, soweit es mit Quadratwurzeln geht) |
-| `hhgym-cas-matrix.lua` | Matrizen mit Brüchen, Wurzeln, komplexen Zahlen oder Dezimalzahlen: Summe, Produkt, Potenzen, Inverse, Determinante, Rang, Spur, Normen, Zeilen- und Spaltenumformungen, Teilmatrizen, Zufallsmatrizen, Gauß, LR, Cholesky, QR, Näherungsverfahren |
+| `hhgym-cas-reader.lua` | gemeinsamer Leser für Terme, Gleichungen und Bedingungen in allen Paketen; übersetzt sie auch in Lua-Funktionen |
+| `hhgym-cas-expression.lua` | mit Termen rechnen: vereinfachen, ausmultiplizieren, kürzen (mit Bedingungen), faktorisieren, Partialbrüche, einsetzen, vergleichen, als Formel setzen; Wurzeln, Beträge, Potenzen, Logarithmen, Winkelfunktionen |
+| `hhgym-cas-equation.lua` | Gleichungen lösen (Polynome, Brüche, Wurzeln, Beträge, Exponential-, Logarithmus- und Winkelfunktionen) und lineare Gleichungssysteme, beides mit Parametern und Fallunterscheidung |
+| `hhgym-cas-multipoly.lua` | Polynome in beliebig vielen Variablen: rechnen, Division, ggT, Resultante |
+| `hhgym-cas-factor.lua` | Polynome über den rationalen Zahlen und modulo einer Primzahl faktorisieren, Verkettungen zerlegen; eine Variable nach [luacas](https://ctan.org/pkg/luacas) von Evan Cochrane und Timothy All (LPPL 1.3c) |
+| `hhgym-cas-modular.lua` | Rechnen mit Restklassen, auch in Matrizen; Ordnung, Primitivwurzeln, simultane Kongruenzen |
+| `hhgym-cas-matrix.lua` | Matrizen mit Brüchen, Wurzeln, komplexen Zahlen, Termen, Restklassen oder Dezimalzahlen: Summe, Produkt, Potenzen, Inverse, Determinante, Rang, Spur, Normen, Zeilen- und Spaltenumformungen, Teilmatrizen, Zufallsmatrizen, Gauß, LR, Cholesky, QR, Näherungsverfahren |
 | `hhgym-cas-linalg.lua` | lineare Algebra darauf: Lösungsmenge von Gleichungssystemen, Kern, Bild, kleinste Quadrate, charakteristisches Polynom, Eigenwerte und Eigenvektoren, Diagonalisieren, Vektoren beliebiger Länge (Skalar-, Vektor-, Spatprodukt, Betrag, Winkel, Projektion, Gram-Schmidt), Terme wie `2A*B^T - C^-1`, Rechenwege als Formeln |
 | `hhgym-cas-vec.lua` | Vektoren `{x,y,z}` und 3×3-Matrizen (Skalarprodukt, Kreuzprodukt, Drehungen, Newell-Normale, …), konvexe Hülle und Punkt im Vieleck in der Ebene |
 | `hhgym-cas-num.lua` | Numerik: Nullstellen (Brent), Integrale (Gauss-Kronrod), Differentialgleichungen (Dormand-Prince, Leapfrog), Splines, Spezialfunktionen (erf, Gamma, Bessel-Funktionen beliebiger Ordnung mit Nullstellen, Fresnel-Integrale, elliptische Integrale nach Carlson, Voigt-Profil, Lambert W), reproduzierbare Zufallszahlen, lineare und nichtlineare Anpassung (Levenberg-Marquardt) |
@@ -55,7 +82,7 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-fourier.lua` | schnelle Fouriertransformation in einer und zwei Dimensionen, Filtern in der Fourierebene, Ausbreitung von Wellen, Strichgitter |
 
 Befehle für LaTeX hat das Paket noch nicht. Sie folgen in einer späteren Etappe,
-ebenso das symbolische Rechnen.
+ebenso Ableitungen und Stammfunktionen als Terme.
 
 ## Tests
 

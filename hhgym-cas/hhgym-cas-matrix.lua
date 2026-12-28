@@ -7,7 +7,8 @@
 --   local X = require('hhgym-cas-matrix')
 --   A, k = X.parse("2,1|5; 1,3|10")   Matrix aus Bruechen (hhgym-cas-rational); k: Zahl der Spalten vor
 --                                     dem Strich, nil ohne Strich; bei Fehlern nil und eine Meldung
---   X.parse(s, true)                  liest auch Eintraege wie sqrt(2) und 3+4i
+--   X.parse(s, true)                  liest auch Eintraege wie sqrt(2) und 3+4i;  X.parse(s, f): Eintraege mit f(Text), zum
+--                                     Beispiel E.parse aus hhgym-cas-expression fuer Terme mit Parametern
 --   X.floats(A)                       dieselbe Matrix aus Lua-Zahlen;  X.exact(A): ganze Lua-Zahlen als Brueche
 --   X.add, X.sub(A, B), X.scale(f, A), X.pow(A, k) (k auch negativ), X.inverse(A) (nil, wenn singulaer)
 --   X.trace(A), X.rank(A), X.equal(A, B), X.conj(A), X.adjoint(A) (konjugiert transponiert)
@@ -64,7 +65,7 @@ function X.parse(s, wide)
           k = #r
         end
         for _, c in ipairs(S.splittop(part)) do
-          local v = Q.parse(S.trim(c)) or wide and G.parse(S.trim(c))
+          local v = Q.parse(S.trim(c)) or type(wide) == "function" and wide(S.trim(c)) or wide == true and G.parse(S.trim(c))
           if not v then return nil, "'" .. S.trim(c) .. "' ist keine Zahl" end
           r[#r + 1] = v
         end

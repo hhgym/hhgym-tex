@@ -129,12 +129,11 @@ local function expression(s)
   local env = K.mathenv("deg", {
     gauss = function(l, mu, w) return gauss(mu, w)(l) end,
     planck = function(l, T) return C.planck(l * 1e-9, T) / C.planck(2.897771955e-3 / T, T) end })
-  local fn, err = load("return " .. K.stripbraces(s), "Spektrum", "t", env)
+  local fn = K.compile(s, "l", env)
   if not fn then warn("Formel '" .. s .. "' nicht lesbar") return function() return 0 end end
   local bad
   return function(l)
-    env.l = l
-    local ok, v = pcall(fn)
+    local ok, v = pcall(fn, l)
     if not ok or type(v) ~= "number" or v ~= v or abs(v) == huge then
       if not bad then warn("Formel '" .. s .. "' ergibt bei " .. l .. " nm keine Zahl"); bad = true end
       return 0

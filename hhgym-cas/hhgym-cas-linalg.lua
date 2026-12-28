@@ -1,7 +1,8 @@
 -- hhgym-cas-linalg.lua -- lineare Algebra: Gleichungssysteme, Kern, Bild, Eigenwerte, Vektoren, Terme mit Matrizen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Eintraege wie in hhgym-cas-matrix; ganze Lua-Zahlen werden zu Bruechen. Solange alle Eintraege genau sind,
+-- Eintraege wie in hhgym-cas-matrix, auch Terme aus hhgym-cas-expression (Fallunterscheidung nach Parametern: S.cases in
+-- hhgym-cas-equation); ganze Lua-Zahlen werden zu Bruechen. Solange alle Eintraege genau sind,
 -- ist es auch das Ergebnis; L.exact(v) prueft Zahl, Vektor oder Matrix. tol: Betraege bis tol gelten als 0.
 --   local L = require('hhgym-cas-linalg')
 -- Gleichungssysteme und Unterraeume
@@ -33,6 +34,8 @@ local P = require("hhgym-cas-polynomial")
 local I = require("hhgym-cas-integer")
 local O = require("hhgym-cas-orthogonal")
 local iszero, size = X.iszero, X.size
+local function isterm(v) local m = getmetatable(v) return type(m) == "table" and m.expression ~= nil end
+local function term() return require("hhgym-cas-expression") end
 
 local function fail(s) error("hhgym-cas-linalg: " .. s, 0) end
 local function lift(v) return math.type(v) == "integer" and Q.new(v) or v end
@@ -44,6 +47,7 @@ local function simple(z)
 end
 local function exact(v)
   if type(v) == "number" then return math.type(v) == "integer" end
+  if isterm(v) then return true end
   if G.is(v) then return G.precise(v) end
   if Q.is(v) then return Q.precise(v) end
   for _, w in ipairs(v) do if not exact(w) then return false end end
@@ -79,6 +83,7 @@ end
 -- Wurzel einer reellen Zahl >= 0
 local function root(v)
   if type(v) == "number" then return math.sqrt(v) end
+  if isterm(v) then return term().apply("sqrt", v) end
   return simple(G.new(G.rsqrt(G.is(v) and v.re or G.real(v))))
 end
 function L.norm(a) return root(L.dot(a, a)) end
@@ -198,6 +203,7 @@ function L.charpoly(A)
     C[n + 1 - k] = X.trace(B) / Q.new(-k)
     M = X.add(B, X.scale(C[n + 1 - k], E))
   end
+  for _, c in ipairs(C) do if isterm(c) then return C end end                  -- Terme als Koeffizienten
   return P.new(C)
 end
 -- symmetrische reelle Matrix mit Dezimalzahlen: Drehungen nach Jacobi, stabil auch bei eng benachbarten Eigenwerten
@@ -224,7 +230,9 @@ function L.eigen(A, o)
   if unit > 0 then A = X.scale(1 / unit, A) end
   local n, scale = #A, math.max(X.norm(A), 1e-300)
   local E, R, left = X.exact(X.identity(n)), {}, 0
-  for _, q in ipairs(P.solve(L.charpoly(A))) do
+  local C = L.charpoly(A)
+  if isterm(C[1]) or isterm(C[n]) then fail("Eigenwerte mit Parameter: Nullstellen von L.charpoly mit hhgym-cas-equation suchen") end
+  for _, q in ipairs(P.solve(C)) do
     local z, re, im = simple(q.z), G.xy(q.z)
     if G.is(z) and not G.precise(z) and math.abs(im) <= 1e-9 * scale then z, im = re, 0 end
     if im ~= 0 and not o.complex then left = left + q.m
@@ -380,6 +388,7 @@ end
 ------------------------------------------------------------------------
 function L.number(v, o)
   o = o or {}
+  if isterm(v) then return (term().tex(v, o)) end
   if not o.i then o = setmetatable({ i = "\\mathrm{i}" }, { __index = o }) end
   return (G.tex(G.lift(lift(v)), o))
 end
@@ -411,6 +420,7 @@ function L.gausstex(A, o)
     else
       local f = L.number(s.f, o)
       local negative = f:sub(1, 1) == "-"
+      if isterm(s.f) and select(2, term().tex(s.f, o)) == 1 then f = f:gsub("^%-", " -") end
       if f:find(".[+-]") then f, negative = "\\left(" .. f .. "\\right)", false end      -- Summe
       if s.op == "scale" then t = row(s.i) .. "\\cdot " .. (negative and "\\left(" .. f .. "\\right)" or f)
       else

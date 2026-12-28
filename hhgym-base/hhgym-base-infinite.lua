@@ -90,10 +90,7 @@ function I.fraction(set, r, c)
   return p, r, gcd(p, r) == 1
 end
 function I.term(s)
-  s = K.stripbraces(tostring(s)):gsub("\\cdot", "*"):gsub("%s+", "")
-  s = s:gsub("{", "("):gsub("}", ")"):gsub("(%d)([n%(])", "%1*%2"):gsub("n%(", "n*("):gsub("%)([%dn%(])", ")*%1")
-  local env = K.mathenv("deg")
-  local f = load("local n = ... return " .. s, "Term", "t", env)
+  local f = K.compile(s, "n", K.degenv)
   if not f then return nil end
   local ok, v = pcall(f, 1)
   if not ok or type(v) ~= "number" then return nil end

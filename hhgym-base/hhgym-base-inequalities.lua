@@ -42,17 +42,6 @@ local function normal(s)
   s = s:gsub("\\sqrt%s*(%b{})", function(a) return "sqrt(" .. a:sub(2, -2) .. ")" end)
   return (s:gsub("{", "("):gsub("}", ")"))
 end
--- Rechenausdruck nach Lua: 2x, xy, 3(x+1), |x|
-local function arithmetic(s)
-  local k
-  repeat s, k = s:gsub("|([^|]*)|", " abs(%1) ", 1) until k == 0
-  s = s:gsub("%a+", function(w)
-    if w:match("^[xy]+$") then return (w:gsub(".", "%0*"):sub(1, -2)) end
-  end)
-  s = s:gsub("(%d)%s*([%a(])", function(a, b) return a .. "*" .. b end):gsub("(%d)%*e([%+%-]?%d)", "%1e%2")
-  s = s:gsub("%)%s*([%w(])", ")*%1"):gsub("%f[%a]([xy])%s*%(", "%1*("):gsub("%f[%a]([xy])%s+([%a%d])", "%1*%2"):gsub("%f[%a]pi%s*([%a(])", "pi*%1")
-  return s
-end
 -- an Woertern oder Zeichen der obersten Ebene teilen
 local function split(s, pats)
   local L, depth, from, i = {}, 0, 1, 1
@@ -327,8 +316,8 @@ end
 local P = {}
 P.__index = P
 local function compile(l, r, env)
-  local s = "(" .. arithmetic(l) .. ")-(" .. arithmetic(r) .. ")"
-  local f = load("local x,y=... return " .. s, "Bedingung", "t", env)
+  local s = "(" .. l .. ")-(" .. r .. ")"
+  local f = K.compile(s, "x, y", env)
   if not f then error("Ausdruck '" .. K.trim(l) .. "' oder '" .. K.trim(r) .. "' nicht lesbar", 0) end
   local ok, v = pcall(f, 0.7312, 0.4177)
   if not ok or type(v) ~= "number" then error("Ausdruck '" .. K.trim(l) .. "' oder '" .. K.trim(r) .. "' ergibt keine Zahl", 0) end

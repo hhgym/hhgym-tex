@@ -25,6 +25,7 @@
 local G = {}
 local S = require("hhgym-cas-text")
 local Q = require("hhgym-cas-rational")
+local R = require("hhgym-cas-reader")
 local abs, floor, max = math.abs, math.floor, math.max
 
 ------------------------------------------------------------------------
@@ -225,10 +226,13 @@ end
 local function lift(v) return getmetatable(v) == cm and v or new(v) end
 G.lift = lift
 function G.is(v) return getmetatable(v) == cm end
-cm.__add = function(a, b) return G.add(lift(a), lift(b)) end
-cm.__sub = function(a, b) return G.sub(lift(a), lift(b)) end
-cm.__mul = function(a, b) return G.mul(lift(a), lift(b)) end
-cm.__div = function(a, b) return G.div(lift(a), lift(b)) end
+for name, f in pairs { __add = "add", __sub = "sub", __mul = "mul", __div = "div" } do
+  cm[name] = function(a, b)
+    local m = getmetatable(b)
+    if type(m) == "table" and m.expression then return m[name](a, b) end       -- Term aus hhgym-cas-expression
+    return G[f](lift(a), lift(b))
+  end
+end
 cm.__unm = G.neg
 cm.__pow = function(a, n) return G.pow(lift(a), n) end
 cm.__tostring = function(a) return (G.tex(a, { i = "i", lang = "en", digits = 6 })) end
@@ -257,28 +261,13 @@ end
 local reserved = {}
 for w in ("sqrt conj abs re im cis exp cos sin pi e i j"):gmatch("%a+") do reserved[w] = true end
 G.reserved = reserved
-local funs = { "sqrt", "conj", "abs", "cis", "exp", "cos", "sin", "re", "im" }
-local function prepare(s)
-  s = S.stripbraces(s):gsub("%$", ""):gsub("\\cplxi%s*", "i "):gsub("\\mathrm%s*{([^{}]*)}", " %1 "):gsub("\\left%f[%A]", ""):gsub("\\right%f[%A]", "")
-  s = s:gsub("%^%s*{%s*\\circ%s*}", "°"):gsub("%^%s*\\circ", "°"):gsub("\\degree%f[%A]", "°")
-  s = s:gsub("\\cdot%f[%A]", "*"):gsub("\\times%f[%A]", "*"):gsub("\\[,;:! ]", " "):gsub("−", "-"):gsub("·", "*")
-  for _ = 1, 6 do
-    s = s:gsub("\\[dt]?frac%s*(%b{})%s*(%b{})", function(a, b) return "((" .. a:sub(2, -2) .. ")/(" .. b:sub(2, -2) .. "))" end)
-  end
-  return (s:gsub("\\(%a+)", "%1"):gsub("{", "("):gsub("}", ")"))
-end
-G.prepare = prepare
+local known = { pi = "value", e = "value", i = "value", j = "value" }
+for w in ("sqrt conj abs cis exp cos sin re im"):gmatch("%a+") do known[w] = "fun" end
+G.prepare = R.prepare
 function G.parse(src, names)
   names = names or {}
-  local s = prepare(tostring(src or ""))
-  local order = {}
-  for n in pairs(names) do order[#order + 1] = n end
-  table.sort(order, function(a, b) if #a ~= #b then return #a > #b end return a < b end)
-  local p, dec = 1, false
+  local dec = false
   local function fail(m) error({ m }, 0) end
-  local function peek() p = s:find("%S", p) or #s + 1 return s:sub(p, p) end
-  local function starts(w) return s:sub(p, p + #w - 1) == w end
-  local sum, unary, power
   local function wrap(z) if not z then fail("Division durch 0") end return { z = z } end
   local function call(f, v)
     if f == "exp" then
@@ -303,104 +292,55 @@ function G.parse(src, names)
     elseif f == "re" then return wrap(new(z.re)) end
     return wrap(new(z.im))
   end
-  local function atom()
-    local c = peek()
-    if c == "" then fail("Angabe endet zu frueh") end
-    if c == "(" or c == "[" then
-      p = p + 1
-      local v = sum()
-      c = peek()
-      if c ~= ")" and c ~= "]" then fail("schliessende Klammer fehlt") end
-      p = p + 1
-      return v
-    end
-    local d = s:match("^%d+%.?%d*", p) or s:match("^%.%d+", p)
-    if d then
-      p = p + #d
-      if d:find("%.") then dec = true end
-      local e = s:match("^[eE][%+%-]?%d+", p)               -- 2e5 ist eine Zahl, 2e^(i pi) ein Term
-      if e then p = p + #e return { z = new(float(tonumber(d .. e))) } end
-      return { z = new((Q.parse(d))) }
-    end
-    for _, n in ipairs(order) do
-      if starts(n) then
-        local z = names[n]
-        p = p + #n
-        if z.dec then dec = true end
-        return { z = z }
-      end
-    end
-    for _, f in ipairs(funs) do
-      if starts(f) then
-        p = p + #f
-        return call(f, peek() == "(" and atom() or unary())
-      end
-    end
-    if starts("pi") then p = p + 2 return { z = new(0), p = new(1) } end
-    if starts("π") then p = p + #"π" return { z = new(0), p = new(1) } end
-    if c == "e" then p = p + 1 return { z = new(math.exp(1)), e = true } end
-    if c == "i" or c == "j" then p = p + 1 return { z = new(0, 1) } end
-    fail("'" .. s:sub(p, p + 7) .. "' ist unbekannt")
-  end
-  function power()
-    local a = atom()
-    if peek() == "^" then
-      p = p + 1
-      local b = unary()
-      if a.e then return call("exp", b) end
-      b = flat(b)
-      local n = rational(b.re)
-      if not iszero(b.im) or not n then fail("Hochzahl muss eine reelle Zahl sein; komplexe Hochzahlen gibt es nur bei e") end
-      a = wrap(G.pow(flat(a), n))
-    end
-    peek()
-    if starts("°") then
-      p = p + #"°"
-      local z = flat(a)
-      a = { z = new(0), p = new(rmul(z.re, real(pi180))) }
-    end
-    return a
-  end
-  function unary()
-    local c = peek()
-    if c == "-" then p = p + 1 local v = unary() return { z = G.neg(v.z), p = v.p and G.neg(v.p) } end
-    if c == "+" then p = p + 1 return unary() end
-    return power()
-  end
   local function times(a, b)
     if a.p and b.p then return { z = G.mul(flat(a), flat(b)) } end
     local q, o = a.p and a or b, a.p and b or a
     return { z = G.mul(a.z, b.z), p = q.p and G.mul(q.p, o.z) }
   end
-  local function product()
-    local a = unary()
-    while true do
-      local c = peek()
-      if c == "*" then p = p + 1; a = times(a, unary())
-      elseif c == "/" then
-        p = p + 1
-        local z = G.inv(flat(unary()))
-        a = times(a, wrap(z))
-      elseif c == "(" or c == "[" or c:find("[%d%.%a]") or starts("π") then a = times(a, power())
-      else return a end
-    end
-  end
-  function sum()
-    local a = product()
-    while true do
-      local c = peek()
-      if c ~= "+" and c ~= "-" then return a end
-      p = p + 1
-      local b = product()
-      local f = c == "+" and G.add or G.sub
-      a = { z = G.iszero(b.z) and a.z or c == "+" and G.iszero(a.z) and b.z or f(a.z, b.z),
+  local function go(t)
+    local o = t.op
+    if o == "num" then
+      if t.s:find("%.") then dec = true end
+      if t.s:find("[eE]") then return { z = new(float(tonumber(t.s))) } end      -- 2e5 ist eine Zahl, 2e^(i pi) ein Term
+      return { z = new((Q.parse(t.s))) }
+    elseif o == "name" then
+      local n = t.name
+      if names[n] then
+        if names[n].dec then dec = true end
+        return { z = names[n] }
+      end
+      if n == "pi" then return { z = new(0), p = new(1) } end
+      if n == "e" then return { z = new(math.exp(1)), e = true } end
+      return { z = new(0, 1) }
+    elseif o == "call" then
+      if #t.args ~= 1 or t.name == "factorial" then fail("'" .. t.name .. "' ist hier unerwartet") end
+      return call(t.name, go(t.args[1]))
+    elseif o == "neg" then
+      local v = go(t.a)
+      return { z = G.neg(v.z), p = v.p and G.neg(v.p) }
+    elseif o == "deg" then
+      return { z = new(0), p = new(rmul(flat(go(t.a)).re, real(pi180))) }
+    elseif o == "pow" then
+      local a, b = go(t.a), go(t.b)
+      if a.e then return call("exp", b) end
+      b = flat(b)
+      local n = rational(b.re)
+      if not iszero(b.im) or not n then fail("Hochzahl muss eine reelle Zahl sein; komplexe Hochzahlen gibt es nur bei e") end
+      return wrap(G.pow(flat(a), n))
+    elseif o == "mul" then return times(go(t.a), go(t.b))
+    elseif o == "div" then
+      local a = go(t.a)
+      return times(a, wrap(G.inv(flat(go(t.b)))))
+    elseif o == "add" or o == "sub" then
+      local a, b = go(t.a), go(t.b)
+      local f = o == "add" and G.add or G.sub
+      return { z = G.iszero(b.z) and a.z or o == "add" and G.iszero(a.z) and b.z or f(a.z, b.z),
         p = (a.p or b.p) and f(a.p or new(0), b.p or new(0)) }
     end
+    fail("Hier ist eine Zahl gemeint, keine Bedingung")
   end
   local ok, v = pcall(function()
-    local v = sum()
-    if peek() ~= "" then fail("'" .. s:sub(p, p + 7) .. "' ist hier unerwartet") end
-    return flat(v)
+    return flat(go(R.parse(src, { known = function(w) return names[w] and "value" or known[w] end, exponent = true })))
   end)
   if not ok then return nil, "Zahl '" .. tostring(src) .. "': " .. (type(v) == "table" and v[1] or tostring(v)) end
   local z = setmetatable({}, cm)

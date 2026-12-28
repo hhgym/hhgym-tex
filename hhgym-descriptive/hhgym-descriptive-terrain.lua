@@ -180,10 +180,8 @@ end
 -- \dgTerrainFunction[domain={x0,y0,x1,y1}, step=1, name=, samples=]{Ausdruck in x,y}
 DG.kinds.terrainfunction = function(sc, oo, a, st)
   local dom = numlist(oo.domain or "0,0,8,6")
-  local env = setmetatable({}, {__index = I.mathenv})
-  local chunk, err = load("return " .. stripbraces(a[1]), "terrain", "t", env)
-  if not chunk then warn("terrain function: " .. tostring(err)); return end
-  local function f(x, y) env.x, env.y = x, y; return chunk() end
+  local f, err = K.compile(a[1], "x, y", I.mathenv)
+  if not f then warn("terrain function: " .. tostring(err)); return end
   local T = {o = oo, step = st, show = sc.shown(oo, st), xs = sc.extrastyle(oo, st), contours = {},
     name = oo.name and trim(oo.name) or "terrain", f = f, dom = dom}
   local lo, hi = math.huge, -math.huge

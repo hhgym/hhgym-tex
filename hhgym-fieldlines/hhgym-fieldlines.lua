@@ -1869,7 +1869,7 @@ local function parse_starts(str, env)
   local out = {}
   if not str or str == "" then return out end
   for inner in str:gmatch("%(([^()]*)%)") do
-    local f = load("return " .. inner, "start point", "t", env)
+    local f = K.compile(inner, "", env)
     if f then
       local ok, a, b, c = pcall(f)
       if ok and a then out[#out + 1] = { a, b or 0, c or 0 } end

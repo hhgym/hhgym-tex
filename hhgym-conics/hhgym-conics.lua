@@ -1964,10 +1964,8 @@ function Scene:obj_circle(m, args, O)
 end
 
 function Scene:obj_curve(m, args, O)
-  local env = setmetatable({}, { __index = mathenv })
-  local f = load("return function(t) return " .. args[1] .. "," .. args[2] .. "," .. args[3] .. " end", "curve", "t", env)
-  if not f then warn("Kurve: Ausdruck fehlerhaft"); return end
-  local fn = f()
+  local fn = K.compile(args[1] .. "," .. args[2] .. "," .. args[3], "t", mathenv)
+  if not fn then warn("Kurve: Ausdruck fehlerhaft"); return end
   local dm = numlist(m.domain)
   local t1, t2 = dm[1] or 0, dm[2] or 360
   local n = math.floor(num(m.samples, m.clip and 500 or 200))

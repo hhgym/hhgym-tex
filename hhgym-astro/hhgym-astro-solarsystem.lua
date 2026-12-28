@@ -30,8 +30,7 @@ local function projector(sc)
   local unit, scale = sc.unit or 1, sc.scale or "linear"
   local fn
   if scale == "function" then
-    local f = load("return function(r) return " .. (sc.fn or "r") .. " end", "distance function", "t", fnenv)
-    fn = f and f() or function(r) return r end
+    fn = K.compile(sc.fn or "r", "r", fnenv) or function(r) return r end
   end
   return function(x, y, z)
     local r = sqrt(x * x + y * y + z * z)

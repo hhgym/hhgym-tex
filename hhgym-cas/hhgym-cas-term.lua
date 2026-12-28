@@ -19,11 +19,11 @@ local M = {}
 local S = require("hhgym-cas-text")
 local Q = require("hhgym-cas-rational")
 local R = require("hhgym-cas-real")
+local Rd = require("hhgym-cas-reader")
 local floor, abs = math.floor, math.abs
 
 local funs = { "asin", "acos", "atan", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "sin", "cos", "tan", "exp", "sqrt", "cbrt", "abs",
   "log", "ln", "lg" }
-table.sort(funs, function(a, b) return #a > #b end)
 local alias = { arcsin = "asin", arccos = "acos", arctan = "atan", log = "ln" }
 
 ------------------------------------------------------------------------
@@ -118,99 +118,44 @@ local function fun(name, a) return { op = "fun", name = name, a = a } end
 ------------------------------------------------------------------------
 -- Lesen
 ------------------------------------------------------------------------
+local known = { pi = "value", e = "value" }
+for _, f in ipairs(funs) do known[f] = "fun" end
 function M.parse(src, var, var2)
   var = var or "x"
-  local s = S.stripbraces(tostring(src or ""))
-  local p = 1
-  local function fail(msg) error({ msg }, 0) end
-  local function skip() p = s:find("%S", p) or #s + 1 end
-  local function peek() skip() return s:sub(p, p) end
-  local expr
-  local function word()                      -- Funktion, Zahl pi/e oder Variable ab p
-    skip()
-    for _, f in ipairs(funs) do if s:sub(p, p + #f - 1) == f then return "fun", f end end
-    if s:sub(p, p + #var - 1) == var then return "var", var end
-    if var2 and s:sub(p, p + #var2 - 1) == var2 then return "var2", var2 end
-    if s:sub(p, p + 1) == "pi" then return "const", "pi" end
-    if s:sub(p, p) == "e" then return "const", "e" end
-  end
-  local power, unary
-  local function atom()
-    local c = peek()
-    if c == "" then fail("Term endet zu frueh") end
-    if c == "(" or c == "[" or c == "{" then
-      p = p + 1
-      local t = expr()
-      local d = peek()
-      if d ~= ")" and d ~= "]" and d ~= "}" then fail("schliessende Klammer fehlt") end
-      p = p + 1
-      return t
+  local function fail(m) error({ m }, 0) end
+  local function go(t)
+    local o = t.op
+    if o == "num" then return num(tonumber(t.s)) end
+    if o == "name" then
+      if t.name == var then return X elseif t.name == var2 then return Y end
+      return { op = "const", name = t.name }
     end
-    local d = s:match("^%d+%.?%d*", p) or s:match("^%.%d+", p)
-    if d then p = p + #d return num(tonumber(d)) end
-    local kind, w = word()
-    if not kind then fail("'" .. s:sub(p, p + 7) .. "' ist unbekannt") end
-    p = p + #w
-    if kind == "var" then return X end
-    if kind == "var2" then return Y end
-    if kind == "const" then return { op = "const", name = w } end
-    local k
-    if peek() == "^" then                    -- sin^2(x)
-      p = p + 1
-      k = peek() == "-" and fail("Hochzahl nach '" .. w .. "' muss positiv sein") or atom()
+    if o == "neg" then return neg(go(t.a)) end
+    if o == "call" then
+      if #t.args ~= 1 or not known[t.name] then fail("'" .. t.name .. "' ist hier unerwartet") end
+      return fun(alias[t.name] or t.name, go(t.args[1]))
     end
-    local a = peek() == "(" and atom() or power()
-    local f = fun(alias[w] or w, a)
-    return k and pow(f, k) or f
-  end
-  function power()
-    local a = atom()
-    if peek() == "^" then
-      p = p + 1
-      return pow(a, unary())
+    if o == "deg" then return { op = "div", a = mul(go(t.a), { op = "const", name = "pi" }), b = num(180) } end
+    if not t.b or o == "cmp" or o == "and" or o == "or" or o == "idiv" or o == "mod" then fail("Hier ist ein Term gemeint, keine Bedingung") end
+    local l, r = go(t.a), go(t.b)
+    if o == "add" then return add(l, r) elseif o == "sub" then return sub(l, r) elseif o == "pow" then return pow(l, r) end
+    -- die Schreibweise bleibt erhalten: nur Zahlen vorn werden zusammengefasst
+    if o == "mul" then
+      if is(l, 1) or is(r, 1) or isnum(l) and isnum(r) or l.op == "neg" then return mul(l, r) end
+      return { op = "mul", a = l, b = r }
     end
-    return a
+    if is(r, 0) then fail("Division durch 0") end
+    return l.op == "neg" and neg({ op = "div", a = l.a, b = r }) or { op = "div", a = l, b = r }
   end
-  function unary()
-    local c = peek()
-    if c == "-" then p = p + 1 return neg(unary()) end
-    if c == "+" then p = p + 1 return unary() end
-    return power()
+  local function names(w) return (w == var or w == var2) and "value" or known[w] end
+  local t, err = Rd.read(src, { known = names })
+  if t then
+    local ok
+    ok, t = pcall(go, t)
+    if ok then return t end
+    err = type(t) == "table" and t[1] or tostring(t)
   end
-  local function product()
-    local a = unary()
-    while true do
-      local c = peek()
-      if c == "*" then p = p + 1; a = { "mul", a, unary() }
-      elseif c == "/" then p = p + 1; a = { "div", a, unary() }
-      elseif c == "(" or c:find("[%d%.%a]") then a = { "mul", a, power() }
-      else return a end
-      -- die Schreibweise bleibt erhalten: nur Zahlen vorn werden zusammengefasst
-      local l, r = a[2], a[3]
-      if a[1] == "mul" then
-        if is(l, 1) or is(r, 1) or isnum(l) and isnum(r) or l.op == "neg" then a = mul(l, r) else a = { op = "mul", a = l, b = r } end
-      else
-        if is(r, 0) then fail("Division durch 0") end
-        a = l.op == "neg" and neg({ op = "div", a = l.a, b = r }) or { op = "div", a = l, b = r }
-      end
-    end
-  end
-  function expr()
-    local a = product()
-    while true do
-      local c = peek()
-      if c == "+" then p = p + 1; a = add(a, product())
-      elseif c == "-" then p = p + 1; a = sub(a, product())
-      else return a end
-    end
-  end
-  local ok, t = pcall(function()
-    local t = expr()
-    if peek() ~= "" then fail("'" .. s:sub(p, p + 7) .. "' ist hier unerwartet") end
-    return t
-  end)
-  if ok then return t end
-  return nil, "Term '" .. s .. "': " .. (type(t) == "table" and t[1] or tostring(t))
+  return nil, "Term '" .. S.stripbraces(tostring(src or "")) .. "': " .. err
 end
 
 ------------------------------------------------------------------------

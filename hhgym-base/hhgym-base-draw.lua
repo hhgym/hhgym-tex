@@ -83,7 +83,7 @@ function D.reader(pkg)
   end
   function R.fun(expr, args, env)
     expr = K.stripbraces(tostring(expr))
-    local f = load("local " .. args .. " = ... return " .. expr, "Ausdruck", "t", env or K.degenv)
+    local f = K.compile(expr, args, env or K.degenv)
     if not f then warn("Ausdruck '" .. expr .. "' nicht lesbar") return function() return 0 end end
     local told
     return function(...)

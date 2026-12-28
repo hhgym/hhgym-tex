@@ -6,6 +6,7 @@
 --   K.parse(s)              -> { map = {schluessel = wert|true}, order = {{k,v,raw}} }
 --   K.mathenv('deg'|'rad')  -> Umgebung fuer Ausdruecke (Winkel in Grad oder Bogenmass)
 --   K.eval(s, env)          -> Zahl oder nil, Fehlertext
+--   K.compile(s, "x, y", env) -> Funktion f(x, y) oder nil, Fehlertext; Schreibweise siehe hhgym-cas-reader
 --   K.bool(v, default), K.fmt(x, digits), K.warner(paket)
 local K = {}
 
@@ -81,6 +82,7 @@ end
 K.degenv = K.mathenv("deg")
 K.radenv = K.mathenv("rad")
 
+K.compile = require("hhgym-cas-reader").compile
 -- Zahl oder Ausdruck auswerten: Zahl bzw. nil, Fehlertext
 function K.eval(v, env)
   if type(v) == "number" then return v end
@@ -89,7 +91,7 @@ function K.eval(v, env)
   if v == "" then return nil end
   local x = tonumber(v)
   if x then return x end
-  local f, err = load("return " .. v, "Ausdruck", "t", env or K.degenv)
+  local f, err = K.compile(v, "", env or K.degenv)
   if not f then return nil, "Ausdruck '" .. v .. "' nicht lesbar" end
   local ok, r = pcall(f)
   if ok and type(r) == "number" then return r end

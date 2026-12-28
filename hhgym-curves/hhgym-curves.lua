@@ -39,7 +39,7 @@ end
 -- Funktion der Veraenderlichen args ("t" oder "x,y") aus einem Ausdruck
 local function compile(expr, args, env)
   expr = K.stripbraces(tostring(expr))
-  local f, err = load("local " .. args .. " = ... return " .. expr, "Ausdruck", "t", env or degenv)
+  local f = K.compile(expr, args, env or degenv)
   if not f then warn("Ausdruck '" .. expr .. "' nicht lesbar") return function() return nil end end
   local told
   return function(...)

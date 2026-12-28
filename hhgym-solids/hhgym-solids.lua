@@ -120,7 +120,7 @@ local function parsekeys(s)
 end
 S.parsekeys = parsekeys
 
--- Ausdruecke (Lua-Syntax): Winkelfunktionen in Grad wie in allen hhgym-Paketen
+-- Ausdruecke: Schreibweise siehe hhgym-cas-reader; Winkelfunktionen in Grad wie in allen hhgym-Paketen
 -- (und in TikZ); rad(x)/deg(x) rechnen um, pi ist 3.14159...
 local mathenv = setmetatable(K.mathenv("deg", { huge = math.huge, fmod = math.fmod }), { __index = math })
 S.mathenv = mathenv
@@ -130,17 +130,11 @@ local function compile(expr, args)
   local key = (args or "") .. "|" .. expr
   local f = exprcache[key]
   if f then return f end
-  local code
-  if args then
-    code = "return function(" .. args .. ") return " .. expr .. " end"
-  else
-    code = "return " .. expr
-  end
-  local chunk, err = load(code, "=hhgym-solids", "t", mathenv)
+  local chunk, err = K.compile(expr, args or "", mathenv)
   if not chunk then error("hhgym-solids: cannot read expression '" .. expr .. "': " .. tostring(err)) end
+  if args then exprcache[key] = chunk; return chunk end
   local ok, res = pcall(chunk)
   if not ok then error("hhgym-solids: error in expression '" .. expr .. "': " .. tostring(res)) end
-  if args then exprcache[key] = res; return res end
   return res
 end
 S.compile = compile

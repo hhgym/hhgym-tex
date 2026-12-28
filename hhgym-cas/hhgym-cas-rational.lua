@@ -109,7 +109,11 @@ function mt.__unm(a)
   if a.N then return setmetatable({ N = -a.N, D = a.D, x = -a.x }, mt) end
   return a.x and float(-a.x) or setmetatable({ n = -a.n, d = a.d }, mt)
 end
-function mt.__sub(a, b) return lift(a) + (-lift(b)) end
+function mt.__sub(a, b)
+  b = lift(b)
+  if not b.n and not b.x then return getmetatable(b).__sub(a, b) end
+  return lift(a) + (-b)
+end
 function mt.__mul(a, b)
   a, b = lift(a), lift(b)
   if not b.n and not b.x then return getmetatable(b).__mul(a, b) end

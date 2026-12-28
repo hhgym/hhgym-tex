@@ -35,16 +35,14 @@ end
 function mt:term(text)
   self.terms = self.terms or {}
   if self.terms[text] then return self.terms[text] end
-  local s = K.stripbraces(V.normalize(text)):gsub("(%d)%s*%f[%a]", "%1*")
-  s = s:gsub("|([^|]+)|", "abs(%1)")
+  local s = K.stripbraces(V.normalize(text))
   local ux, uy
   s, ux = rename(s, self.a, "XX")
   s, uy = rename(s, self.b, "YY")
   local function compile(base)
-    local env = setmetatable({}, { __index = base })
-    local fn = load("return " .. s, "Ausdruck", "t", env)
+    local fn = K.compile(s, "XX, YY", base)
     if not fn then error("'" .. text .. "' nicht lesbar", 0) end
-    return function(x, y) env.XX, env.YY = x, y return pcall(fn) end
+    return function(x, y) return pcall(fn, x, y) end
   end
   local F, G = compile(fenv), compile(qenv)
   local t = { usex = ux, usey = uy, text = text }

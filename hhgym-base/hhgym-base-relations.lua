@@ -79,7 +79,7 @@ function M.formula(str)
   local s = trim(str)
   s = s:match("^%a%s*%(%s*x%s*%)%s*=(.*)$") or s:match("^y%s*=(.*)$") or s:match("^x%s*%->(.*)$") or s:match("^x%s*\\mapsto(.*)$") or s
   if s:find("%f[%a]y%f[%A]") or s:find("[<>=~]") or not s:find("%f[%a]x%f[%A]") and not K.eval(s) then return nil end
-  local f = load("local x = ... return " .. M.rule(s), "Regel", "t", env)
+  local f = K.compile(M.rule(s), "x", env)
   return f, s
 end
 
@@ -109,7 +109,7 @@ function M.read(str, A, B)
     end
     return r
   end
-  local g = load("local x, y = ... return " .. M.rule(str), "Regel", "t", env)
+  local g = K.compile(M.rule(str), "x, y", env)
   if not g then return nil, "Regel '" .. str .. "' nicht lesbar" end
   for i, a in ipairs(A) do
     for j, b in ipairs(B) do

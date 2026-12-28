@@ -3,6 +3,7 @@
 local sqrt, abs, huge, pi, floor = math.sqrt, math.abs, math.huge, math.pi, math.floor
 local sin = function(x) return math.sin(math.rad(x)) end
 local cos = function(x) return math.cos(math.rad(x)) end
+local compile = require("hhgym-base").compile
 return function(C, H)
 local fmt, trim, bool, sty, num = H.fmt, H.trim, H.bool, H.sty, H.num
 local dot, cross, add, sub, mul, norm, unit, lerp = H.dot, H.cross, H.add, H.sub, H.mul, H.norm, H.unit, H.lerp
@@ -12,12 +13,10 @@ local Scene = H.Scene
 local function vecfn(s, what)
   local e = H.splittop(H.strip(s))
   if #e == 1 then e = H.splittop((H.trim(H.strip(s)):gsub("^%((.*)%)$", "%1"))) end
-  local f = load("return function(u) local t = u return (" .. (e[1] or "0") .. "),(" .. (e[2] or "0") .. "),(" .. (e[3] or "0") .. ") end",
-    what, "t", H.mathenv)
+  local f = compile("(" .. (e[1] or "0") .. "),(" .. (e[2] or "0") .. "),(" .. (e[3] or "0") .. ")", "u, t", H.mathenv)
   if not f then H.warn(what .. ": Ausdruck '" .. s .. "' nicht lesbar"); return function() return { 0, 0, 0 } end end
-  f = f()
   return function(u)
-    local ok, x, y, z = pcall(f, u)
+    local ok, x, y, z = pcall(f, u, u)
     if not ok then return { 0, 0, 0 } end
     return { x, y, z }
   end
@@ -38,10 +37,8 @@ function types.moebius(m)
 end
 -- gerades Konoid: Erzeugende parallel zu z = 0, durch die z-Achse; Hoehe z(u)
 function types.conoid(m)
-  local f = H.mathenv
-  local s = m["height function"] or "1.2*sin(2*u)"
-  local g = load("return function(u) local t = u return " .. s .. " end", "conoid", "t", f)
-  g = g and g() or function() return 0 end
+  local f = compile(m["height function"] or "1.2*sin(2*u)", "u, t", H.mathenv)
+  local g = f and function(u) return f(u, u) end or function() return 0 end
   return function(u) return { 0, 0, g(u) } end, function(u) return { cos(u), sin(u), 0 } end, { 0, 360 }, { 0, 1.8 }
 end
 -- Pluecker-Konoid (Zylindroid): z = c sin(n u)

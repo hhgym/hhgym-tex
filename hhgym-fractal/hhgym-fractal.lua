@@ -22,6 +22,7 @@ local function warn(s) warnings[#warnings + 1] = s end
 
 local K = require('hhgym-base')
 local Pl = require('hhgym-base-place')
+local compile = K.compile
 local Z = require('hhgym-cas-complex')
 local PNG = require('hhgym-base-png')
 local mathenv = setmetatable(K.mathenv('deg'), {__index = math})  -- Winkel in Grad wie ueberall
@@ -410,12 +411,11 @@ end
 local function escapeiter(P, kind, d)
   if kind == 'formula' then
     local src = P.formula or 'z^2+c'
-    local f, err = load('return function(z,c) return ' .. src .. ' end', 'formel', 't', cxenv)
-    if not f then
+    local fn, err = compile(src, 'z, c', cxenv)
+    if not fn then
       warn('Formel fehlerhaft: ' .. tostring(err))
-      f = load('return function(z,c) return z*z+c end')
+      fn = function(z, c) return z * z + c end
     end
-    local fn = f()
     return function(zr, zi, ar, ai, maxit, R2)
       local z, c = cx(zr, zi), cx(ar, ai)
       local n, m2 = 0, 0
@@ -995,9 +995,9 @@ end
 local function mapfunction(P)
   local src = P.func
   if not src or src == '' then return function(x, r) return r * x * (1 - x) end end
-  local f, err = load('return function(x,r) return ' .. src .. ' end', 'funktion', 't', mathenv)
+  local f, err = compile(src, 'x, r', mathenv)
   if not f then warn('Funktion fehlerhaft: ' .. tostring(err)); return function(x, r) return r * x * (1 - x) end end
-  return f()
+  return f
 end
 
 local function bifurcation(P)
