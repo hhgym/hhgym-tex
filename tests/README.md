@@ -23,5 +23,5 @@ auch bei gleichem Code von Lauf zu Lauf verschieden. Die berechneten Dateien mü
 
 `tests/replay/calls` enthält die aufgezeichneten Aufrufe. Nach neuen Beispielen in den
 Dokumentationen erneuert sie der Lauf „Aufrufe aufzeichnen“. `PRUEFUNG.txt` vergleicht
-die Wiederholung mit dem LaTeX-Lauf der Aufzeichnung. Bei hhgym-lux weichen dort
-zwei Bilder ab, weil die Wiederholung die Spektrallinien aus `pgf-spectra` nicht findet.
+die Wiederholung mit dem LaTeX-Lauf der Aufzeichnung. Mit `lua5.3`
+fehlen die Spektrallinien aus `pgf-spectra` (hhgym-lux, hhgym-astro), mit `texlua` nicht.

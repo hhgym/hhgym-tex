@@ -6,11 +6,23 @@ local pkgs = {}
 for d in io.popen('ls -d "' .. root .. '"/hhgym-*/'):lines() do pkgs[#pkgs + 1] = d end
 for _, d in ipairs(pkgs) do package.path = package.path .. ";" .. d .. "?.lua" end
 package.cpath = ""
-local function find(name)
+-- Mit texlua findet kpse auch Dateien aus TeX Live (Spektrallinien aus pgf-spectra)
+local tl = kpse
+if tl then
+  tl.set_program_name("luatex")
+  -- danach sucht require nicht mehr in package.path: Module der Pakete selbst laden
+  table.insert(package.searchers, 2, function(name)
+    local p = package.searchpath(name, package.path)
+    if p then return assert(loadfile(p)), p end
+    return "\n\tnicht in den Paketen: " .. name
+  end)
+end
+local function find(name, ...)
   local f = io.open(name) if f then f:close() return name end
   for _, d in ipairs(pkgs) do
     local g = io.open(d .. name) if g then g:close() return d .. name end
   end
+  return tl and tl.find_file(name, ...) or nil
 end
 kpse = { find_file = find, set_program_name = function() end }
 tex, texio, token, luatexbase = nil, nil, nil, nil
