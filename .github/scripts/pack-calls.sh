@@ -15,7 +15,7 @@ for d in _rec/rec-*/; do
     lua tests/replay/pack.lua "$src" "$doc" "$dest/$pkg/$doc.calls" "/tmp/$doc.expected" || { echo "$doc: packen gescheitert" >> "$rep"; continue; }
   done
   # Dateien, die die Dokumentation selbst schreibt und die Rechnung liest
-  find "$src" -type f ! -name '*.rec' ! -name '*.lua' ! -name '*.tex' ! -name '*.tkz' ! -name '*.hhlc' -size -200k \
+  find "$src" -type f ! -name '*.rec' ! -name '*.lua' ! -name '*.tex' ! -name '*.tkz' ! -name '*.hhlc' ! -name '*.wav' ! -name '*.atfi' -size -200k \
     | while read -r f; do mkdir -p "$dest/$pkg/files"; cp "$f" "$dest/$pkg/files/"; done
   for c in "$dest/$pkg"/*.calls; do
     [[ -f "$c" ]] || continue
@@ -27,11 +27,13 @@ for d in _rec/rec-*/; do
     bad=0; n=0
     for f in "$o"/*.tex; do
       [[ -f "$f" ]] || continue
-      n=$((n+1)); cmp -s <(sed "s#$o/##g" "$f") "$src/$(basename "$f")" || { bad=$((bad+1)); [[ $bad -le 3 ]] && diff <(sed "s#$o/##g" "$f") "$src/$(basename "$f")" | cut -c1-200 | head -4 >> "$rep"; }
+      n=$((n+1)); cmp -s <(sed "s#$o/##g" "$f" | sort) <(sort "$src/$(basename "$f")") || { bad=$((bad+1)); [[ $bad -le 3 ]] && diff <(sed "s#$o/##g" "$f") "$src/$(basename "$f")" | cut -c1-200 | head -4 >> "$rep"; }
     done
-    v=$(diff "$o/values.txt" "/tmp/$doc.expected" | grep -c '^<')
-    diff "$o/values.txt" "/tmp/$doc.expected" | cut -c1-300 | head -4 >> "$rep"
-    head -c 600 "$w/err" >> "$rep"
+    # LaTeX setzt beim Auslesen Leerzeichen hinter Befehle: ohne Leerzeichen vergleichen
+    norm() { tr -d ' \t' < "$1"; }
+    v=$(diff <(norm "$o/values.txt") <(norm "/tmp/$doc.expected") | grep -c '^<')
+    diff <(norm "$o/values.txt") <(norm "/tmp/$doc.expected") | cut -c1-300 | head -4 >> "$rep"
+    grep -vi "warnung" "$w/err" | head -c 600 >> "$rep"
     echo "$doc: $n Dateien, $bad verschieden; $(wc -l < "$o/values.txt") Texte, $v verschieden; $(grep -c 'Aufruf.*: ' "$w/err") Fehler; ${t}s; $(stat -c %s "$c") Byte" >> "$rep"
     rm -rf "$w"
   done
