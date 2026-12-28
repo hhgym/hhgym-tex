@@ -5,6 +5,7 @@
 # Ergebnissen (.tex) und weiteren Dateien, die die Dokumentation selbst schreibt (z. B. CSV).
 set -uo pipefail
 pkg="$1"
+sed -i "/^\\\\endinput/d" hhgym-base/hhgym-base.sty
 cat tests/replay/record.tex >> hhgym-base/hhgym-base.sty
 .github/scripts/build-docs.sh "$pkg"
 status=$?
