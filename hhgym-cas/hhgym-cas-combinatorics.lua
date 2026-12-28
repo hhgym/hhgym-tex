@@ -1,7 +1,7 @@
--- hhgym-base-combinatorics.lua -- Abzaehlverfahren mit beliebig grossen Zahlen
+-- hhgym-cas-combinatorics.lua -- Abzaehlverfahren mit beliebig grossen Zahlen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local C = require('hhgym-base-combinatorics')
+--   local C = require('hhgym-cas-combinatorics')
 --   C.count(n, k, order, repetition)   Anzahl der Auswahlen (grosse Zahl)
 --   C.factorial(n), C.binomial(n, k), C.power(n, k), C.falling(n, k)
 --   C.arrangements{3,2,1}              Anordnungen mit gleichen Elementen: 6!/(3! 2! 1!)

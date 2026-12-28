@@ -306,20 +306,7 @@ OPS.zonetime = function(o)
   local found
   for _, z in ipairs(d.zones or {}) do
     for _, p in ipairs(I.polys_of(z.poly, 1000)) do
-      -- Punkt im Polygon (gerade/ungerade, Laenge/Breite)
-      local inside = false
-      for ri, r in ipairs(p) do
-        local n = #r
-        local j = n
-        for i = 1, n do
-          local xi, yi, xj, yj = r[i][1], r[i][2], r[j][1], r[j][2]
-          if ((yi > q[2]) ~= (yj > q[2])) and (q[1] < (xj - xi) * (q[2] - yi) / (yj - yi) + xi) then
-            inside = not inside
-          end
-          j = i
-        end
-      end
-      if inside then found = z.zone break end
+      if I.inpolygon(p, q) then found = z.zone break end
     end
     if found then break end
   end

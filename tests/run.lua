@@ -7,10 +7,10 @@
 --   T.near(ist, soll, tol, text) Zahl bis auf tol (Vorgabe 1e-12, bezogen auf max(1, |soll|))
 --   T.ok(bedingung, text)        wahr
 --   T.fails(f, text)             f() bricht ab oder liefert nil
-local prefix = "hhgym-base-"
+local prefix = "hhgym-cas-"
 local root = arg[0]:match("^(.*)tests[/\\]run%.lua$") or ""
 if root == "" then root = "./" end
-local units = { "rational", "gaussian", "complex", "divisors", "combinatorics", "term", "laurent", "matrix", "vec", "num",
+local units = { "real", "rational", "gaussian", "complex", "divisors", "combinatorics", "term", "laurent", "matrix", "vec", "num",
   "quadrature", "rootfinding", "interpolation", "ode", "optimize", "orthogonal", "approx", "fourier" }
 package.path = root .. "hhgym-cas/?.lua;" .. root .. "hhgym-base/?.lua;" .. package.path
 local only = #arg > 0 and { table.unpack(arg) } or units

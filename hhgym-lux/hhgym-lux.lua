@@ -451,15 +451,7 @@ local function polygon(W, e, ps, mat)
   for i = 1, #ps do local a, b = ps[i], ps[i % #ps + 1]; area = area + a[1] * b[2] - a[2] * b[1] end
   e.surfaces = {}
   for i = 1, #ps do e.surfaces[i] = { t = "seg", a = ps[i], b = ps[i % #ps + 1] } end
-  e.inside = function(x, y)
-    local c, j = false, #ps
-    for i = 1, #ps do
-      local a, b = ps[i], ps[j]
-      if (a[2] > y) ~= (b[2] > y) and x < (b[1] - a[1]) * (y - a[2]) / (b[2] - a[2]) + a[1] then c = not c end
-      j = i
-    end
-    return c
-  end
+  e.inside = function(x, y) return require("hhgym-cas-vec").inside(ps, x, y) end
   e.outline, e.mat = ps, mat
   e.n, e.n0 = mat.n(W.nm), W.world.n0.n(W.nm)
   W.world:add(e)

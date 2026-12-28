@@ -12,14 +12,14 @@ local sin, cos, sqrt, abs = math.sin, math.cos, math.sqrt, math.abs
 local floor, ceil, max, min, pi = math.floor, math.ceil, math.max, math.min, math.pi
 local rad, deg = pi / 180, 180 / pi
 local function atan2(y, x) return math.atan(y, x) end
-local function clamp(x) if x > 1 then return 1 elseif x < -1 then return -1 end return x end
+local clamp = require("hhgym-cas-real").clamp
 local function acosd(x) return math.acos(clamp(x)) * deg end
 local function asind(x) return math.asin(clamp(x)) * deg end
 
 -- ---------------------------------------------------------------- Vektoren
 local K = require("hhgym-base")
 local Pl = require("hhgym-base-place")
-local Vec = require("hhgym-base-vec")
+local Vec = require("hhgym-cas-vec")
 local View = require("hhgym-base-view")
 local function vec(x, y, z) return { x, y, z } end
 local dot, cross, add, sub, lin = Vec.dot, Vec.cross, Vec.add, Vec.sub, Vec.lin

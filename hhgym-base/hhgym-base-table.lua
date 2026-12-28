@@ -35,7 +35,7 @@ function B.pick(v, seed, n)
   end
   local k = tonumber(v)
   if not k then return nil end
-  local r = require("hhgym-base-num").rng(floor(seed or 1))
+  local r = require("hhgym-cas-num").rng(floor(seed or 1))
   local L, S = {}, {}
   for i = 1, n do L[i] = i end
   for i = 1, min(k, n) do

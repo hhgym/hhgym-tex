@@ -12,7 +12,7 @@
 local P = {}
 local K = require("hhgym-base")
 local N = require("hhgym-base-numerals")
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local trim = K.trim
 
 function P.term(s)

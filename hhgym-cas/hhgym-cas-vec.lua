@@ -1,9 +1,9 @@
--- hhgym-base-vec.lua -- Vektoren und 3x3-Matrizen fuer die hhgym-tex-Pakete
+-- hhgym-cas-vec.lua -- Vektoren und 3x3-Matrizen fuer die hhgym-tex-Pakete
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Vektoren sind Tabellen {x, y, z}; fehlt z, wird mit 0 gerechnet.
 -- Matrizen sind Tabellen von Zeilen {{a11,a12,a13}, ...}.
---   local V = require('hhgym-base-vec')
+--   local V = require('hhgym-cas-vec')
 local V = {}
 local sqrt, sin, cos, abs = math.sqrt, math.sin, math.cos, math.abs
 local rad = math.pi / 180
@@ -66,6 +66,37 @@ function V.centroid(L)
   for _, p in ipairs(L) do c[1] = c[1] + p[1]; c[2] = c[2] + p[2]; c[3] = c[3] + (p[3] or 0) end
   local n = #L
   return { c[1] / n, c[2] / n, c[3] / n }
+end
+
+-- liegt (x, y) im Vieleck L? (auch nicht konvex; Punkte auf dem Rand: innen oder aussen)
+function V.inside(L, x, y)
+  local c, j = false, #L
+  for i = 1, #L do
+    local a, b = L[i], L[j]
+    if (a[2] > y) ~= (b[2] > y) and x < (b[1] - a[1]) * (y - a[2]) / (b[2] - a[2]) + a[1] then c = not c end
+    j = i
+  end
+  return c
+end
+-- konvexe Huelle ebener Punkte, gegen den Uhrzeigersinn
+function V.hull(L)
+  local P, H = { table.unpack(L) }, {}
+  table.sort(P, function(a, b) return a[1] < b[1] or a[1] == b[1] and a[2] < b[2] end)
+  local function half(from, to, by)
+    local base = #H
+    for i = from, to, by do
+      while #H >= base + 2 do
+        local a, b, c = H[#H - 1], H[#H], P[i]
+        if (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]) > 1e-12 then break end
+        H[#H] = nil
+      end
+      H[#H + 1] = P[i]
+    end
+    H[#H] = nil
+  end
+  half(1, #P, 1)
+  half(#P, 1, -1)
+  return H
 end
 
 -- 3x3-Matrizen

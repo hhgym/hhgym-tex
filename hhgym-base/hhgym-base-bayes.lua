@@ -9,7 +9,7 @@
 --     C:after(data)      Verteilung nach den Beobachtungen; data = Liste (bei beta 1 und 0)
 --     C:params(data)     deren Parameter
 local B = {}
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local V = require("hhgym-base-distributions")
 local sqrt = math.sqrt
 

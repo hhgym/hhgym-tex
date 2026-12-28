@@ -59,6 +59,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | Paket | wofür |
 |---|---|
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| [hhgym-cas](../hhgym-cas/) | Rechenmodule der Sammlung, wird selbst geladen |
 | TikZ | zeichnet alles |
 | amsmath, graphicx | für einige Bibliotheken |
 | animate | für die Bibliothek `animation` |

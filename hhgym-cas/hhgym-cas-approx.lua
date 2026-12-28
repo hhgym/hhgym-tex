@@ -1,8 +1,8 @@
--- hhgym-base-approx.lua -- wie Rechner Funktionen und Zahlen berechnen
+-- hhgym-cas-approx.lua -- wie Rechner Funktionen und Zahlen berechnen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local A = require('hhgym-base-approx')
---   A.series(t, a, n)          Taylor-Koeffizienten {c0, .., cn} des Terms t (hhgym-base-term) um a
+--   local A = require('hhgym-cas-approx')
+--   A.series(t, a, n)          Taylor-Koeffizienten {c0, .., cn} des Terms t (hhgym-cas-term) um a
 --   A.poly(c, h)               Wert des Polynoms;  A.pade(c, m, n) -> Zaehler p, Nenner q (q[1] = 1) oder nil
 --   A.chebyshev(f, a, b, n)    Koeffizienten der gekuerzten Tschebyscheff-Entwicklung;  A.clenshaw(c, a, b, x)
 --   A.cordic(w, n)             Winkel w (Bogenmass, |w| <= 1.74); Schritte {x=, y=, z=, d=, a=} ohne Laengenfaktor, K
@@ -11,7 +11,7 @@
 --   A.lcg(a, c, m, s, n)       lineare Kongruenz: Folge und Laenge der Periode, Vorlauf
 --   A.fft(x)                   x: Liste {re, im}, Laenge 2^k -> Stufen S[0] (umsortiert) .. S[k], Reihenfolge
 local A = {}
-local X = require("hhgym-base-matrix")
+local X = require("hhgym-cas-matrix")
 local abs, floor, sqrt, pi, sin, cos, exp, log = math.abs, math.floor, math.sqrt, math.pi, math.sin, math.cos, math.exp, math.log
 
 ------------------------------------------------------------------------

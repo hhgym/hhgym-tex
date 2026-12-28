@@ -7,7 +7,7 @@
 -- Zeitableitung der Flussfunktion Psi, deren Hoehenlinien die E-Linien sind.
 return function(M, X)
 local H, pt3, norm3, basis = X.H, X.pt3, X.norm3, X.basis
-local V3 = require("hhgym-base-vec")
+local V3 = require("hhgym-cas-vec")
 local sqrt, abs, pi, cos, sin, max, min, floor, ceil =
   math.sqrt, math.abs, math.pi, math.cos, math.sin, math.max, math.min, math.floor, math.ceil
 local LEVELS = { -3, -1.5, -0.9, -0.6, -0.3, -0.1, 0.1, 0.3, 0.6, 0.9, 1.5, 3 }

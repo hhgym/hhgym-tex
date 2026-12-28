@@ -14,7 +14,7 @@
 --                                          aus den Umlaufzahlen auf einem Raster; Verzweigungspunkte zaehlen nicht
 local M = {}
 local abs, max, min, sqrt, floor, huge = math.abs, math.max, math.min, math.sqrt, math.floor, math.huge
-local function finite(x) return x == x and x < huge and x > -huge end
+local finite = require("hhgym-cas-real").finite
 
 function M.curve(P, a, b, w, n)
   n = n or 48

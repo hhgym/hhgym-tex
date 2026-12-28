@@ -4,7 +4,7 @@ Drei Prüfungen sichern die Rechnungen der Pakete ab.
 
 | Prüfung | Aufruf (aus der Wurzel des Repositorys) | prüft |
 |---|---|---|
-| Tests der Rechenmodule | `texlua tests/run.lua [Modul ..]` | 18 Module gegen bekannte Werte und Gesetze der Mathematik |
+| Tests der Rechenmodule | `texlua tests/run.lua [Modul ..]` | alle Module aus hhgym-cas (außer `text`) gegen bekannte Werte und Gesetze der Mathematik |
 | Vergleich ohne LaTeX | `tests/replay/compare.sh <alter Stand> [Paket ..]` | alle Lua-Aufrufe der Dokumentationen mit altem und neuem Stand |
 | Vergleich mit LaTeX | `.github/scripts/compare-tex.sh <alter Stand> <Paket>` | hhgym-euclid, hhgym-solids und hhgym-descriptive, deren Rechnung LaTeX braucht |
 

@@ -13,7 +13,7 @@
 local A = {}
 local log, exp, floor, max, min, abs = math.log, math.exp, math.floor, math.max, math.min, math.abs
 local function lg(x) return log(x, 10) end
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 
 A.I0, A.p0 = 1e-12, 2e-5
 function A.level(I) return 10 * lg(I / A.I0) end

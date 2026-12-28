@@ -8,7 +8,7 @@
 -- Energie/Wellenzahl. Liniendaten liest das Modul aus den Dateien von
 -- pgf-spectra (NIST bzw. Reader/Corliss), gefunden ueber kpse.
 local U  = require('hhgym-base-units')
-local N  = require('hhgym-base-num')
+local N  = require('hhgym-cas-num')
 local K  = require('hhgym-base')
 local Mo = require('hhgym-base-model')
 local AT = require('hhgym-base-atomic')

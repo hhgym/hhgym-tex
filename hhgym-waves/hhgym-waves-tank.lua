@@ -8,7 +8,7 @@
 --   o.src           Quellen {x, y, A, phi, decay};  o.box  Vorgabe fuer den Ausschnitt
 -- Fuer die Befehle des Kerns ist o die Welle entlang der x-Achse (y = 0).
 return function(T)
-local K, D, W, R, N = T.K, T.D, T.W, T.R, require("hhgym-base-num")
+local K, D, W, R, N = T.K, T.D, T.W, T.R, require("hhgym-cas-num")
 local warn, num, fmt, quantity = R.warn, R.num, K.fmt, T.quantity
 local pi, sin, cos, sqrt, abs, atan = math.pi, math.sin, math.cos, math.sqrt, math.abs, math.atan
 local max, min, floor, ceil, huge = math.max, math.min, math.floor, math.ceil, math.huge
@@ -259,15 +259,7 @@ local function obstacles(v, lam)
         end }
       end
     elseif name == "polygon" and #P >= 3 then
-      L[#L + 1] = { pts = P, inside = function(x, y)
-        local c, j = false, #P
-        for i = 1, #P do
-          local p, q = P[i], P[j]
-          if (p[2] > y) ~= (q[2] > y) and x < (q[1] - p[1]) * (y - p[2]) / (q[2] - p[2]) + p[1] then c = not c end
-          j = i
-        end
-        return c
-      end }
+      L[#L + 1] = { pts = P, inside = function(x, y) return require("hhgym-cas-vec").inside(P, x, y) end }
     else warn("obstacles: '" .. name .. "' nicht lesbar (rect, circle, polygon, line)") end
   end
   return L

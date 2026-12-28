@@ -9,7 +9,7 @@ local S = require('hhgym-base-solar')
 local sqrt, log, log10, abs, pi, cos, sin, exp = math.sqrt, math.log, math.log10, math.abs, math.pi, math.cos,
   math.sin, math.exp
 
-local Nn = require('hhgym-base-num')
+local Nn = require('hhgym-cas-num')
 
 -- u mit u - ln u = D (D >= 1): kleiner (u <= 1) oder grosser Zweig (u >= 1)
 local function usolve(D, upper)

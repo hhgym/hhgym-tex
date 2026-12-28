@@ -16,3 +16,8 @@ for _, R in ipairs { V.rotx(0.7), V.roty(0.7), V.rotz(0.7), V.rotxyz(0.3, 0.4, 0
 end
 local r = V.newell { { 0, 0, 0 }, { 1, 0, 0 }, { 1, 1, 0 }, { 0, 1, 0 } }
 T.near(r[1], 0) T.near(r[2], 0) T.ok(r[3] > 0, "Normale")
+
+local H = V.hull { { 0, 0 }, { 2, 0 }, { 1, 1 }, { 2, 2 }, { 0, 2 }, { 1, 0 }, { 0.3, 1.2 } }
+T.eq(#H, 4) local s = 0 for i = 1, 4 do local a, b = H[i], H[i % 4 + 1] s = s + (a[1] * b[2] - a[2] * b[1]) / 2 end T.near(s, 4, "Huelle gegen den Uhrzeigersinn")
+local L = { { 0, 0 }, { 4, 0 }, { 4, 4 }, { 2, 1 }, { 0, 4 } }
+T.ok(V.inside(L, 1, 1) and V.inside(L, 3.5, 3) and not V.inside(L, 2, 2) and not V.inside(L, 5, 1) and not V.inside({}, 0, 0), "Punkt im Vieleck")

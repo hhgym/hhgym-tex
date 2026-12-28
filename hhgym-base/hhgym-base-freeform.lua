@@ -12,7 +12,7 @@
 --   F.at(s, t)                          Punkt, 1. und 2. Ableitung, Kruemmung
 --   F.join(a, b, order)                 b so verschoben, dass Tangente (1) oder auch Kruemmung (2) passen
 --   F.surface(N, degree)                Flaeche (u, v in 0..1) -> Punkt; degree nil: Bezier, sonst B-Spline
-local I = require("hhgym-base-interpolation")
+local X = require("hhgym-cas-matrix")
 local F = {}
 local sin, cos, sqrt, atan, pi = math.sin, math.cos, math.sqrt, math.atan, math.pi
 local function mix(...)                                      -- Linearkombination a, P, b, Q, ...
@@ -93,7 +93,7 @@ function F.hobby(P, closed, tension)
       R[i] = -(3 - a) / d[p] * psi[i] - a / d[i] * psi[q]
     end
   end
-  local th = n == 2 and not closed and { 0, 0 } or I.solve(M, R)
+  local th = n == 2 and not closed and { 0, 0 } or X.solve(M, R)
   local L = {}
   for i = 1, m do
     local j = i % n + 1
@@ -143,7 +143,7 @@ function F.smooth(xs, ys, lambda)
       M[i][j] = s
     end
   end
-  local g, z = I.solve(M, r), {}
+  local g, z = X.solve(M, r), {}
   for i = 1, n do z[i] = ys[i] end
   for j = 1, n - 2 do for i, v in pairs(q[j]) do z[i] = z[i] - lambda * v * g[j] end end
   return z

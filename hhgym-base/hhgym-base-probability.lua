@@ -21,7 +21,7 @@
 --   P.split("P(A|B)")            art, "A", "B"
 local P = {}
 local K = require("hhgym-base")
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local S = require("hhgym-base-expr")
 local trim, strip, splittop = K.trim, K.stripbraces, K.splittop
 

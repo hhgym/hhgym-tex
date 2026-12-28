@@ -81,6 +81,7 @@ Laden mit `\usepackage[iteration,euclidean,integration,interpolation,bezier,erro
 | Paket | wofür |
 |---|---|
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| [hhgym-cas](../hhgym-cas/) | Rechenmodule der Sammlung, wird selbst geladen |
 | TikZ | zeichnet alles |
 | amsmath | Formeln |
 | [hhgym-curves](../hhgym-curves/) | zeichnet die Kurven der Bibliothek `bezier`, wird von ihr geladen |

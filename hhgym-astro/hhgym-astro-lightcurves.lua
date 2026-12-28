@@ -5,7 +5,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
 local U = require('hhgym-base-units')
-local N = require('hhgym-base-num')
+local N = require('hhgym-cas-num')
 local LC = require('hhgym-base-lightcurves')
 local RA = require('hhgym-base-radiation')
 local sin, cos, sqrt, pi, abs = math.sin, math.cos, math.sqrt, math.pi, math.abs

@@ -12,6 +12,7 @@
 --   LC.binary(par, t)         -> relativer Fluss eines Bedeckungsveraenderlichen
 --   LC.rv(par, t)             -> Radialgeschwindigkeit (m/s)
 local U = require('hhgym-base-units')
+local N = require('hhgym-cas-num')
 local Mo = require('hhgym-base-model')
 local OR = require('hhgym-base-orbits')
 local AT = require('hhgym-base-atomic')
@@ -154,11 +155,8 @@ function LC.contacts(s)
   local function root(level, sgn)
     local a, b = 0, sgn * s.P / 4
     if zz(b) < level then return nil end
-    for _ = 1, 60 do
-      local m = (a + b) / 2
-      if zz(m) < level then a = m else b = m end
-    end
-    return (a + b) / 2
+    if zz(a) >= level then return a end
+    return N.brent(function(t) return zz(t) - level end, a, b, 1e-15 * s.P)
   end
   local c = {}
   c.t1, c.t4 = root(1 + s.p, -1), root(1 + s.p, 1)

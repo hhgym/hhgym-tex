@@ -1,7 +1,7 @@
 -- hhgym-hyperbolic-tilings.lua -- Rechenteil der Bibliothek tilings
 -- Parkettierungen der Dreiecksgruppen (p,q,r) und Kacheln mit verformten Kanten.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
-local Z = require("hhgym-base-complex")
+local Z = require("hhgym-cas-complex")
 local cos, sin, pi, min, max = math.cos, math.sin, math.pi, math.min, math.max
 local rad = pi / 180
 

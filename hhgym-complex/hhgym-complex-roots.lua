@@ -2,14 +2,14 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 --   T.polynomial(text, namen, variable) -> P        "z^2-4z+13", "z^3=8i", "(z-1)^2(z+i)"
---     P[i] ist der Koeffizient von z^(i-1) (genaue Zahl aus hhgym-base-gaussian); P.dec: Dezimalzahlen
+--     P[i] ist der Koeffizient von z^(i-1) (genaue Zahl aus hhgym-cas-gaussian); P.dec: Dezimalzahlen
 --   T.solve(P) -> { {z = Zahl, m = Vielfachheit}, .. }   genau, soweit es geht: Quadratwurzeln, z^n = a,
 --     rationale Nullstellen und Faktoren; der Rest nach Durand-Kerner
 -- Bilder: cplxPowers, cplxUnitRoots, cplxRoots, cplxQuadratic, cplxPolynomial;  Text: cplxSolve
 return function(T)
 local K, R, G, Pl, warn = T.K, T.R, T.G, T.Pl, T.warn
-local Q = require("hhgym-base-rational")
-local N = require("hhgym-base-rootfinding")
+local Q = require("hhgym-cas-rational")
+local N = require("hhgym-cas-rootfinding")
 local E = T.parts
 local pt, at, helper, arc, hide = E.pt, E.at, E.helper, E.arc, E.hide
 local abs, min, max, cos, sin, rad, floor, sqrt = math.abs, math.min, math.max, math.cos, math.sin, math.rad, math.floor, math.sqrt
@@ -570,26 +570,6 @@ T.cmd.cplxQuadratic = function(_, m, C, a)
   hide(S, 1)
 end
 
--- konvexe Huelle
-local function hull(P)
-  table.sort(P, function(a, b) return a[1] < b[1] or a[1] == b[1] and a[2] < b[2] end)
-  local H = {}
-  local function half(from, to, by)
-    local base = #H
-    for i = from, to, by do
-      while #H >= base + 2 do
-        local a, b, c = H[#H - 1], H[#H], P[i]
-        if (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]) > 1e-9 then break end
-        H[#H] = nil
-      end
-      H[#H + 1] = P[i]
-    end
-    H[#H] = nil
-  end
-  half(1, #P, 1)
-  half(#P, 1, -1)
-  return H
-end
 T.known.cplxPolynomial = shared .. ";variable;pairs;derivative"
 T.cmd.cplxPolynomial = function(_, m, C, a)
   local V = variable(m)
@@ -605,7 +585,7 @@ T.cmd.cplxPolynomial = function(_, m, C, a)
     for i = 2, #P do Dp[i - 1] = G.mul(P[i], new(i - 1)) end
     for i, q in ipairs(L) do H[i] = at(S, pt(q.z)) end
     if #H > 1 then
-      H = hull(H)
+      H = require("hhgym-cas-vec").hull(H)
       o:stage(2)
       o:poly("cplx hull", H, #H > 2)
     end

@@ -2,7 +2,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 --   H.start(a)              automatischer Startwert: naechste natuerliche Zahl ueber der Wurzel
---   H.steps(a, x, n)        { {x=, y=, m=}, ... } mit y = a/x und m = (x+y)/2, Brueche aus hhgym-base-rational
+--   H.steps(a, x, n)        { {x=, y=, m=}, ... } mit y = a/x und m = (x+y)/2, Brueche aus hhgym-cas-rational
 --                           (exakt, solange Zaehler und Nenner in 64 Bit passen, danach Gleitkommazahlen)
 --   H.agree(x, a, digits)   x mit digits Nachkommastellen als Text, dazu die Laenge des Anfangs, der mit
 --                           der Wurzel aus a uebereinstimmt
@@ -10,7 +10,7 @@
 --     o ist eine Ausgabe von hhgym-base-draw. opt: style (Vorsilbe der Stile), unit (cm je 1), gap (Abstand),
 --     label(q, k), labels, width(s)
 local H = {}
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local max, floor = math.max, math.floor
 
 function H.start(a)

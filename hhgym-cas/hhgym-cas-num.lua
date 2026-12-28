@@ -1,7 +1,7 @@
--- hhgym-base-num.lua -- Numerik fuer die hhgym-tex-Pakete
+-- hhgym-cas-num.lua -- Numerik fuer die hhgym-tex-Pakete
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local N = require('hhgym-base-num')
+--   local N = require('hhgym-cas-num')
 --   Nullstellen, Extrema:  N.brent(f,a,b,tol), N.roots(f,a,b,n), N.minimize(f,a,b,tol),
 --                          N.extrema(f,a,b,n) -> {{x=,y=,kind='max'|'min'}}
 --   Ableitung, Integral:   N.deriv(f,x,h), N.deriv2(f,x,h), N.integrate(f,a,b,tol),
@@ -20,7 +20,9 @@ local N = {}
 
 local abs, sqrt, exp, log, floor = math.abs, math.sqrt, math.exp, math.log, math.floor
 local pi, huge = math.pi, math.huge
-local function finite(x) return x == x and x ~= huge and x ~= -huge end
+local finite = require("hhgym-cas-real").finite
+local X = require("hhgym-cas-matrix")
+local Z = require("hhgym-cas-complex")
 N.finite = finite
 
 -----------------------------------------------------------------------------
@@ -449,6 +451,7 @@ function N.gamma(x)
   return sqrt(2 * pi) * t ^ (x + 0.5) * exp(-t) * a
 end
 function N.lgamma(x)
+  if x == 1 or x == 2 then return 0 end
   if x < 0.5 then return log(pi / abs(math.sin(pi * x))) - N.lgamma(1 - x) end
   x = x - 1
   local a = 0.99999999999980993
@@ -637,13 +640,7 @@ function N.ellipPi(n, m) return N.RF(0, 1 - m, 1) + n / 3 * N.RJ(0, 1 - m, 1, 1 
 local function humlicek(x, y)
   local t = { y, -x } -- t = y - i x
   local s = abs(x) + y
-  local function cmul(a, b) return { a[1] * b[1] - a[2] * b[2], a[1] * b[2] + a[2] * b[1] } end
-  local function cdiv(a, b)
-    local d = b[1] * b[1] + b[2] * b[2]
-    return { (a[1] * b[1] + a[2] * b[2]) / d, (a[2] * b[1] - a[1] * b[2]) / d }
-  end
-  local function cadd(a, b) return { a[1] + b[1], a[2] + b[2] } end
-  local function cs(c, a) return { c * a[1], c * a[2] } end
+  local cmul, cdiv, cadd, cs = Z.mul, Z.div, Z.add, Z.scale
   local w
   if s >= 15 then
     w = cdiv(cs(0.5641896, t), cadd({ 0.5, 0 }, cmul(t, t)))
@@ -771,30 +768,6 @@ function N.linfit(xs, ys, sig)
   return { a = a, b = b, sa = sa, sb = sb, chi2 = chi2, dof = #xs - 2, r2 = r2 }
 end
 
--- lineares Gleichungssystem A x = b (Gauss mit Spaltenpivot), A n x n
-local function solve(A, b)
-  local n = #b
-  local M = {}
-  for i = 1, n do M[i] = { table.unpack(A[i]) }; M[i][n + 1] = b[i] end
-  for c = 1, n do
-    local p = c
-    for r = c + 1, n do if abs(M[r][c]) > abs(M[p][c]) then p = r end end
-    if M[p][c] == 0 then return nil end
-    M[c], M[p] = M[p], M[c]
-    for r = c + 1, n do
-      local f = M[r][c] / M[c][c]
-      for k = c, n + 1 do M[r][k] = M[r][k] - f * M[c][k] end
-    end
-  end
-  local x = {}
-  for i = n, 1, -1 do
-    local s = M[i][n + 1]
-    for k = i + 1, n do s = s - M[i][k] * x[k] end
-    x[i] = s / M[i][i]
-  end
-  return x
-end
-N.solve = solve
 local function inverse(A)
   local n = #A
   local inv = {}
@@ -802,7 +775,7 @@ local function inverse(A)
   for j = 1, n do
     local e = {}
     for i = 1, n do e[i] = (i == j) and 1 or 0 end
-    local col = solve(A, e)
+    local col = X.solve(A, e, 0)
     if not col then return nil end
     for i = 1, n do inv[i][j] = col[i] end
   end
@@ -860,7 +833,7 @@ function N.lmfit(f, xs, ys, sig, p0, opts)
     for _ = 1, 30 do
       local B = {}
       for a = 1, np do B[a] = { table.unpack(A[a]) }; B[a][a] = A[a][a] * (1 + lambda) end
-      local dp = solve(B, g)
+      local dp = X.solve(B, g, 0)
       if not dp then lambda = lambda * 10
       else
         local q = {}

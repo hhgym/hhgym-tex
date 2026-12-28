@@ -21,7 +21,7 @@
 --                                          logarithmic -> {f=, c={..}, r2=, kind=, sse=}
 --   S.pair(X, Y)                           mx my sxx syy sxy (Teiler n), r, spearman
 local S = {}
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local floor, ceil, abs, sqrt, log, exp, huge = math.floor, math.ceil, math.abs, math.sqrt, math.log, math.exp, math.huge
 local max, min = math.max, math.min
 local B = {}
@@ -271,7 +271,7 @@ function S.regression(X, Y, kind)
       for j = 0, deg do local s = 0 for k = 1, n do s = s + ((U[k] - m) / w) ^ (i + j) end A[i + 1][j + 1] = s end
       for k = 1, n do b[i + 1] = b[i + 1] + V[k] * ((U[k] - m) / w) ^ i end
     end
-    local c = N.solve(A, b) or stop("die Regression ist nicht eindeutig")
+    local c = require("hhgym-cas-matrix").solve(A, b, 0) or stop("die Regression ist nicht eindeutig")
     -- zurueck auf Potenzen von x
     local P = { 0 }
     for i = deg, 0, -1 do

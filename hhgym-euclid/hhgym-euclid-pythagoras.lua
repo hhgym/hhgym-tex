@@ -895,7 +895,7 @@ T.solvepythagoras = { known = D.set("a;b;c;h;p;q"), run = function(q, O)
   if #rows == 0 then fail("Es gibt nichts zu berechnen") end
   return "\\ensuremath{\\displaystyle \\begin{aligned}[t]" .. table.concat(rows, "\\\\[2pt]") .. "\\end{aligned}}"
 end }
-local function gcd(a, b) while b > 0 do a, b = b, a % b end return a end
+local gcd = require("hhgym-cas-real").gcd
 T.triples = { known = D.set("max;primitive;format;columns"), run = function(q, O)
   local top = num(O.max, 50)
   if top < 5 or top > 2000 then fail("max: Zahl von 5 bis 2000") end

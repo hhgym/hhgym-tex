@@ -1,7 +1,7 @@
 -- hhgym-base-markov.lua -- Markow-Ketten mit endlich vielen Zustaenden
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local C = Markov.new(T)      T[i][j] = P(i -> j), Brueche (hhgym-base-rational) oder Zahlen;
+--   local C = Markov.new(T)      T[i][j] = P(i -> j), Brueche (hhgym-cas-rational) oder Zahlen;
 --                                nil und Meldung, wenn eine Zeile nicht die Summe 1 hat
 --   C:power(n)                   Matrix der n-Schritt-Wahrscheinlichkeiten
 --   C:after(v, n)                Verteilung nach n Schritten, v = Startverteilung
@@ -14,39 +14,13 @@
 --   C:visits(H)                  Fundamentalmatrix (I-Q)^-1 der Zustaende ausserhalb H, ihre Liste
 -- Gerechnet wird exakt, solange Zaehler und Nenner in 64 Bit passen, sonst mit Gleitkommazahlen.
 local Mk = {}
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local C = {}
 C.__index = C
 local zero, one = Q.new(0), Q.new(1)
 local val, abs = Q.value, math.abs
 
--- a*x = b (b mit mehreren Spalten); nil, wenn a singulaer ist
-local function solve(a, b)
-  local n, A = #a, {}
-  local w = #b[1]
-  for i = 1, n do
-    A[i] = {}
-    for j = 1, n do A[i][j] = a[i][j] end
-    for j = 1, w do A[i][n + j] = b[i][j] end
-  end
-  for k = 1, n do
-    local p = k
-    for i = k + 1, n do if abs(val(A[i][k])) > abs(val(A[p][k])) then p = i end end
-    if abs(val(A[p][k])) < 1e-13 then return nil end
-    A[k], A[p] = A[p], A[k]
-    local d = A[k][k]
-    for j = k, n + w do A[k][j] = A[k][j] / d end
-    for i = 1, n do
-      if i ~= k and not (Q.exact(A[i][k]) and A[i][k].n == 0) then
-        local f = A[i][k]
-        for j = k, n + w do A[i][j] = A[i][j] - f * A[k][j] end
-      end
-    end
-  end
-  local X = {}
-  for i = 1, n do X[i] = {} for j = 1, w do X[i][j] = A[i][n + j] end end
-  return X
-end
+local solve = require("hhgym-cas-matrix").solvematrix           -- nil, wenn a singulaer ist
 Mk.solve = solve
 local function mul(a, b)
   local n, c = #a, {}

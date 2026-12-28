@@ -1,7 +1,7 @@
 -- hhgym-hyperbolic-isometries.lua -- Rechenteil der Bibliothek isometries
 -- Benannte Isometrien: Art, Fixpunkte, Achse, Potenzen, Bahnen, Fixkurven.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
-local Z = require("hhgym-base-complex")
+local Z = require("hhgym-cas-complex")
 local K = require("hhgym-base")
 local pi, abs, sqrt, min, max = math.pi, math.abs, math.sqrt, math.min, math.max
 local rad, deg = pi / 180, 180 / pi

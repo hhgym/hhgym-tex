@@ -192,7 +192,7 @@ function kinds.graph(ctx)
   return { pieces = { single(ctx, function(x) local y = f(x) return y and { x, y } end, -3, 3) } }
 end
 function kinds.complex(ctx)
-  local Z = require("hhgym-base-complex")
+  local Z = require("hhgym-cas-complex")
   local env = setmetatable({}, { __index = function(_, k)
     local v = rawget(ctx.vars, k)
     if v ~= nil then return v end

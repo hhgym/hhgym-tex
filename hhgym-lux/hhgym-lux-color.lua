@@ -690,19 +690,6 @@ end
 -- Farbmischung
 ------------------------------------------------------------------------
 cmd.colormix = { opts = set("type,lights,filters,light,amounts,balance,radius,distance,labels,background,white") }
-local function solve3(A, b)
-  local function det(a) return a[1][1] * (a[2][2] * a[3][3] - a[2][3] * a[3][2]) - a[1][2] * (a[2][1] * a[3][3] - a[2][3] * a[3][1])
-    + a[1][3] * (a[2][1] * a[3][2] - a[2][2] * a[3][1]) end
-  local d = det(A)
-  if abs(d) < 1e-15 then return nil end
-  local r = {}
-  for k = 1, 3 do
-    local M = {}
-    for i = 1, 3 do M[i] = { A[i][1], A[i][2], A[i][3] }; M[i][k] = b[i] end
-    r[k] = det(M) / d
-  end
-  return r
-end
 function cmd.colormix.build(W, m, args, rest)
   local e = start(W, m, args, "colormix", rest)
   local sub_ = text(m.type) == "subtractive" or (not m.type and m.filters)
@@ -729,7 +716,7 @@ function cmd.colormix.build(W, m, args, rest)
     local k = { 1, 1, 1 }
     if on(m.balance, #am < #it) then               -- zusammen weiss (D65)
       if #it == 3 then
-        k = solve3({ { xyz[1][1], xyz[2][1], xyz[3][1] }, { 1, 1, 1 }, { xyz[1][3], xyz[2][3], xyz[3][3] } }, SP.D65)
+        k = require("hhgym-cas-matrix").solve({ { xyz[1][1], xyz[2][1], xyz[3][1] }, { 1, 1, 1 }, { xyz[1][3], xyz[2][3], xyz[3][3] } }, SP.D65, 1e-15)
         if not k or min(k[1], k[2], k[3]) <= 0 then warn(e.name .. ": diese Lampen ergeben zusammen kein Weiss"); k = { 1, 1, 1 } end
       end
     end

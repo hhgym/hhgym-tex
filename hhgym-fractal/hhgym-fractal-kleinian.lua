@@ -32,7 +32,7 @@ local function apply(A, x, y)
   if q < 1e-300 then return 1e150, 0 end
   return (nr*dr + ni*di)/q, (ni*dr - nr*di)/q
 end
-local Cx = require('hhgym-base-complex')
+local Cx = require('hhgym-cas-complex')
 local C = Cx.num
 local function csqrt(z) local r = Cx.sqrt({z[1], z[2]}); return C(r[1], r[2]) end
 local function mat(a, b, c, d) return {a[1], a[2], b[1], b[2], c[1], c[2], d[1], d[2]} end

@@ -13,7 +13,7 @@
 --   S.parker(r, T)               -> Sonnenwindgeschwindigkeit (km/s), r in Sonnenradien
 local K = require('hhgym-base')
 local U = require('hhgym-base-units')
-local N = require('hhgym-base-num')
+local N = require('hhgym-cas-num')
 local Mo = require('hhgym-base-model')
 local S = {}
 

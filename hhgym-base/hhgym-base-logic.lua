@@ -19,7 +19,7 @@
 local L = {}
 local K = require("hhgym-base")
 
-local function bits(x) local k = 0 while x > 0 do k = k + (x & 1); x = x >> 1 end return k end
+local bits = require("hhgym-cas-real").ones
 function L.covers(p, c) return c & p.mask == p.value end
 function L.index(c, n)
   local r = 0

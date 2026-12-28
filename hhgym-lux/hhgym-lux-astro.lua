@@ -5,7 +5,7 @@
 -- Bibliothek color (dort auch astro=... fuer Spektren aus hhgym-astro).
 return function(T)
 local K, C = T.K, T.C
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local V, U = T.vec, T.out
 local add, sub, unit, dir, perp, len, dot = V.add, V.sub, V.unit, V.dir, V.perp, V.len, V.dot
@@ -229,7 +229,7 @@ function cmd.starimage.draw(W, e, out)
   end
   if e.see > 0 then                                  -- Luftunruhe: Gauss mit der Halbwertsbreite seeing
     local s = e.see / 2.3548 / F
-    I = require("hhgym-base-fourier").filter(I, zero, n, function(u, v) return exp(-2 * pi * pi * s * s * (u * u + v * v)) end)
+    I = require("hhgym-cas-fourier").filter(I, zero, n, function(u, v) return exp(-2 * pi * pi * s * s * (u * u + v * v)) end)
   end
   local top = 0
   for q = 1, n * n do top = max(top, I[q]) end

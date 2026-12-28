@@ -1,7 +1,7 @@
--- hhgym-base-rational.lua -- Bruchrechnung mit exakten Bruechen
+-- hhgym-cas-rational.lua -- Bruchrechnung mit exakten Bruechen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local Q = require('hhgym-base-rational')
+--   local Q = require('hhgym-cas-rational')
 --   Q.new(3, 6)             1/2; gekuerzt, Nenner positiv
 --   Q.parse("2/4")          1/2, "fraction", {2, 4}   (Schreibweise und ungekuerzte Form)
 --   Q.parse("12.5\\%")      1/8, "percent"; auch "0.125" ("decimal"), "7" ("integer"),
@@ -11,17 +11,13 @@
 -- Werden Zaehler oder Nenner zu gross fuer ganze 64-Bit-Zahlen, rechnet das Modul mit
 -- Gleitkommazahlen weiter (a.x gesetzt, n und d fehlen).
 local Q = {}
-local K = require("hhgym-base")
+local S = require("hhgym-cas-text")
 local abs, floor = math.abs, math.floor
 local mt = {}
 mt.__index = mt
 local limit = 4e18
 
-local function gcd(a, b)
-  a, b = abs(a), abs(b)
-  while b ~= 0 do a, b = b, a % b end
-  return a
-end
+local gcd = require("hhgym-cas-real").gcd
 Q.gcd = gcd
 local function float(x) return setmetatable({ x = x }, mt) end
 function Q.new(n, d)
@@ -171,8 +167,8 @@ local function term(s)
 end
 
 function Q.parse(s)
-  if type(s) == "number" then s = K.fmt(s, 15) end
-  s = K.stripbraces(tostring(s)):gsub("^%$(.*)%$$", "%1"):gsub("\\%%", "%%"):gsub("\\,", "")
+  if type(s) == "number" then s = S.fmt(s, 15) end
+  s = S.stripbraces(tostring(s)):gsub("^%$(.*)%$$", "%1"):gsub("\\%%", "%%"):gsub("\\,", "")
   s = s:gsub("\\[dtn]?i?c?e?frac%s*(%b{})%s*(%b{})", function(a, b)
     return "(" .. a:sub(2, -2) .. ")/(" .. b:sub(2, -2) .. ")" end)
   s = s:gsub("\\cdot%f[%A]", "*"):gsub("\\times%f[%A]", "*")

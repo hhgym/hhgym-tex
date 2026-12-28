@@ -7,7 +7,7 @@
 -- D. C. Morton (2003), ApJS 149, 205 (gerundet). Werte fuer den Unterricht;
 -- fuer Forschungszwecke die Originaltabelle verwenden.
 
-local N = require('hhgym-base-num')
+local N = require('hhgym-cas-num')
 
 local exp, log, sqrt, pi, abs = math.exp, math.log, math.sqrt, math.pi, math.abs
 local c = 299792458

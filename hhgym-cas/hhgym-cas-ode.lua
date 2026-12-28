@@ -1,7 +1,7 @@
--- hhgym-base-ode.lua -- gewoehnliche Differentialgleichungen Schritt fuer Schritt
+-- hhgym-cas-ode.lua -- gewoehnliche Differentialgleichungen Schritt fuer Schritt
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local O = require('hhgym-base-ode')
+--   local O = require('hhgym-cas-ode')
 --   y ist immer eine Liste von Zahlen, F(x, y) liefert die Liste der Ableitungen.
 --   O.methods                     Name -> { order=, stages=, implicit=, symplectic=, multistep= }
 --   L = O.run(F, name, x0, y0, h, n)   Liste { {x=, y=, h=, k={{x=, y=, d=}, ..}}, .. }; k gehoert zum
@@ -14,8 +14,8 @@
 --   L, s = O.shoot(F, a, b, ya, yb, s1, s2, n)    y'' = f als System, y(a) = ya, y(b) = yb: Versuche
 --                                 {s=, y=} mit dem Sekantenverfahren, s = Anfangssteigung
 local O = {}
-local N = require("hhgym-base-num")
-local C = require("hhgym-base-complex")
+local N = require("hhgym-cas-num")
+local C = require("hhgym-cas-complex")
 local abs, max, min = math.abs, math.max, math.min
 local function finite(v) return v == v and abs(v) < 1e300 end
 

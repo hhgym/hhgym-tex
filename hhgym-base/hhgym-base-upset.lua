@@ -17,7 +17,7 @@ local K = require("hhgym-base")
 local trim = K.trim
 local MAXSETS = 30
 
-function U.degree(m) local n = 0 while m > 0 do n = n + (m & 1); m = m >> 1 end return n end
+U.degree = require("hhgym-cas-real").ones
 function U.total(d, test)
   local s = 0
   for m, v in pairs(d.cell) do if not test or test(m) then s = s + v end end

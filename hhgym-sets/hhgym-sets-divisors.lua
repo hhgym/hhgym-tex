@@ -1,11 +1,11 @@
 -- hhgym-sets-divisors.lua -- Teiler, Vielfache und Primfaktoren als Mengen (Bibliothek divisors)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung: hhgym-base-divisors.lua
+-- Rechnung: hhgym-cas-divisors.lua
 local X = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
-local N = require("hhgym-base-divisors")
+local N = require("hhgym-cas-divisors")
 local warn = K.warner("hhgym-sets")
 
 local function numbers(s, quiet)

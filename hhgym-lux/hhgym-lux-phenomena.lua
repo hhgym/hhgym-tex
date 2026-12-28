@@ -11,7 +11,7 @@ local path, opts, node, f4, P = U.path, U.opts, U.node, U.f4, U.P
 local abs, sqrt, max, min, huge = math.abs, math.sqrt, math.max, math.min, math.huge
 local rad, deg, sin, cos, tan = math.rad, math.deg, math.sin, math.cos, math.tan
 local trim = K.trim
-local function tanh(x) local q = math.exp(2 * max(-40, min(40, x))) return (q - 1) / (q + 1) end
+local tanh = require("hhgym-cas-real").tanh
 
 local function start(W, m, args, kind, rest)
   local p = T.point(W, args[1], { 0, 0 })

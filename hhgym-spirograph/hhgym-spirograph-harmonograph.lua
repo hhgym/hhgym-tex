@@ -4,6 +4,8 @@
 local cos, sin, pi, abs, max, min, ceil, exp, log =
   math.cos, math.sin, math.pi, math.abs, math.max, math.min, math.ceil, math.exp, math.log
 
+local lcm = require("hhgym-cas-real").lcm
+
 return function(H)
   -- Pendel: { Ax, Ay, f, px, py, d }:  x = Ax sin(2 pi f t + px) e^{-d t} usw.
   -- Drehtisch: Drehrate rho (Umdrehungen je Zeiteinheit)
@@ -28,7 +30,7 @@ return function(H)
     local L, G = 1, 0
     for _, f in ipairs(F) do
       local _, q = H.fraction(f, 400)
-      L = L // H.gcd(L, q) * q
+      L = lcm(L, q)
     end
     for _, f in ipairs(F) do G = H.gcd(G, math.floor(abs(f) * L + 0.5)) end
     return G > 0 and L / G or 1

@@ -1,7 +1,7 @@
--- hhgym-base-laurent.lua -- Potenz- und Laurentreihen von Termen mit komplexen Zahlen, genau solange es geht
+-- hhgym-cas-laurent.lua -- Potenz- und Laurentreihen von Termen mit komplexen Zahlen, genau solange es geht
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local L = require("hhgym-base-laurent")        Zahlen aus hhgym-base-gaussian
+--   local L = require("hhgym-cas-laurent")        Zahlen aus hhgym-cas-gaussian
 --   s = L.of(baum, a, n, wert)    Reihe des Terms um die Stelle a mit etwa n Gliedern; baum wie bei hhgym-complex
 --                                 (op = num | var | sum | prod | pow | fun); wert(name, z, t) berechnet fun-Werte.
 --                                 Fehler als error({ text, art }): art = "branch" | "essential" | "zero" | "other"
@@ -10,7 +10,7 @@
 --   s.p                           ab diesem Exponenten sind keine Koeffizienten bekannt
 local L = {}
 L.__index = L
-local G = require("hhgym-base-gaussian")
+local G = require("hhgym-cas-gaussian")
 local abs, max, min, huge = math.abs, math.max, math.min, math.huge
 local new, add, mul, div, neg, xy, zero = G.new, G.add, G.mul, G.div, G.neg, G.xy, G.iszero
 local function fail(s, k) error({ s, k or "other" }, 0) end

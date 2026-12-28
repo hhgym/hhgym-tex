@@ -59,7 +59,7 @@ local function hidden(mm, n, ok, cmd)
     return H
   end
   local want = (v == true or v == "all" or v == "true") and n or floor(R.num(v, 1))
-  local r = require("hhgym-base-num").rng(floor(R.num(mm.seed, 1)))
+  local r = require("hhgym-cas-num").rng(floor(R.num(mm.seed, 1)))
   local L, H, c = {}, {}, 0
   for i = 1, n do L[i] = i end
   for i = n, 2, -1 do local j = 1 + floor(r.uniform() * i) L[i], L[j] = L[j], L[i] end

@@ -183,7 +183,7 @@ function I.test(o)
   end
   bad("ein Test braucht p0, mu0 oder counts")
 end
-I.value = function(s) local Q = require("hhgym-base-rational") local v = Q.parse(s) return v and Q.value(v) or require("hhgym-base").eval(s) end
+I.value = function(s) local Q = require("hhgym-cas-rational") local v = Q.parse(s) return v and Q.value(v) or require("hhgym-base").eval(s) end
 
 function I.chitest(o)
   local T = { kind = "chi", side = "right", counts = o.counts, expected = {}, parts = {} }

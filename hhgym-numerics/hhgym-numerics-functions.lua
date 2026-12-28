@@ -1,10 +1,10 @@
 -- hhgym-numerics-functions.lua -- wie Rechner Funktionen und Zahlen berechnen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-approx.lua. Angabe einer Naeherung: "f=sin(x), at=0, degree=5, from=-4, to=4".
+-- Gerechnet wird in hhgym-cas-approx.lua. Angabe einer Naeherung: "f=sin(x), at=0, degree=5, from=-4, to=4".
 return function(T)
 local K, D, R, M, warn, N = T.K, T.D, T.R, T.M, T.warn, T.N
-local A = require("hhgym-base-approx")
-local Q = require("hhgym-base-rational")
+local A = require("hhgym-cas-approx")
+local Q = require("hhgym-cas-rational")
 local max, min, abs, floor, sqrt, pi = math.max, math.min, math.abs, math.floor, math.sqrt, math.pi
 local m_, conv, numbers, eq, list, finite = T.math, T.number, T.numbers, T.eq, T.list, T.finite
 local function log10(x) return math.log(x, 10) end
@@ -15,7 +15,7 @@ local function log10(x) return math.log(x, 10) end
 local keys = D.set("f;at;degree;from;to;numerator;denominator;name")
 local memo = {}
 function T.isfunctions(spec) local p = K.parse(spec) return p.map.f and (p.map.degree or p.map.numerator) and not p.map.error and not p.map.points and not p.map.basis and not p.map.nodes and not p.map.start and not p.map.h and true or false end
-local function factorial(n) local r = 1 for i = 2, n do r = r * i end return r end
+local factorial = require("hhgym-cas-real").factorial
 local function rational(c, k)                                -- Koeffizient als Bruch, wenn das genau passt
   if abs(c) < 1e-13 then return Q.new(0) end
   for _, d in ipairs { factorial(min(k, 15)), factorial(min(k, 12)) * 4 ^ min(k, 8) } do

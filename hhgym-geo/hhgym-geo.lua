@@ -16,7 +16,7 @@ local insert = table.insert
 local EARTH = 6371.0088          -- mittlerer Erdradius in km
 local PT = 28.452755             -- pt pro cm
 
-local function clamp(x, a, b) if x < a then return a elseif x > b then return b end return x end
+local clamp = require("hhgym-cas-real").clamp
 local function wrap180(x) x = (x + 180) % 360 - 180 return x end
 
 ---------------------------------------------------------------------------
@@ -882,8 +882,7 @@ local DYMFACES = {
 {{10,2.250000,0.433013},{11,1.750000,-0.433013},{12,2.750000,-0.433013}}}
 
 local function v3(a) return {vec(a[1], a[2])} end
-local function cross3(a, b) return {a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1]} end
-local function dot3(a, b) return a[1] * b[1] + a[2] * b[2] + a[3] * b[3] end
+local cross3, dot3 = require("hhgym-cas-vec").cross, require("hhgym-cas-vec").dot
 local function inv3(m) -- m: Spalten c1,c2,c3 -> Zeilen der Inversen
   local c1, c2, c3 = m[1], m[2], m[3]
   local r1, r2, r3 = cross3(c2, c3), cross3(c3, c1), cross3(c1, c2)
@@ -2124,6 +2123,13 @@ I.finish_xy, I.setup, I.trim, I.cityname, I.parsedist = finish_xy, function(p) r
 I.drawplace, I.warn = drawplace, G.warn
 I.parsedate, I.subsolar, I.Astro, I.EARTH, I.PT = parsedate, subsolar, Astro, EARTH, PT
 I.meridianline, I.parallelline = meridianline, parallelline
+-- Punkt {laenge, breite} in einer Flaeche aus Ringen (Loecher zaehlen als aussen)
+local inring = require("hhgym-cas-vec").inside
+function I.inpolygon(rings, q)
+  local c = false
+  for _, r in ipairs(rings) do if inring(r, q[1], q[2]) then c = not c end end
+  return c
+end
 I.shclip, I.unwrap, I.pathstr, I.gcdist, I.bearing, I.rhumbdist = shclip, unwrap, pathstr, gcdist, bearing, rhumbdist
 I.matchcountry = matchcountry
 I.cities = function() return data('places').places or {} end

@@ -22,7 +22,7 @@ function W.eq(lhs, value)
   local a, b = lhs:match("^(.-)=(.*)$")
   return { sym = a or lhs, formula = b, value = value }
 end
-local function uniform(seed) local r = require("hhgym-base-num").rng(seed) return function() return r.uniform() end end
+local function uniform(seed) local r = require("hhgym-cas-num").rng(seed) return function() return r.uniform() end end
 function W.dice(seed, salt, source)
   for i = 1, #salt do seed = seed * 31 + salt:byte(i) end
   local z = (source or uniform)(seed % 1000003)

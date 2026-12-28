@@ -34,7 +34,9 @@ local function differ(what, a, b)
     end
   end
 end
-local function clean(s, d) return s and s:gsub(d:gsub("%p", "%%%0") .. "/?", "") end
+-- Ordnernamen und die Kennung in der ersten Zeile (Pruefsumme ueber Eingabe und Code) zaehlen nicht
+local hash = ("%x"):rep(32)
+local function clean(s, d) return s and s:gsub(d:gsub("%p", "%%%0") .. "/?", ""):gsub("^(%% hhgym%-[%w-]+ )" .. hash, "%1") end
 local seen = {}
 for _, n in ipairs(names(old)) do seen[n] = true end
 for _, n in ipairs(names(new)) do seen[n] = true end

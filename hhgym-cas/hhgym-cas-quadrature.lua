@@ -1,7 +1,7 @@
--- hhgym-base-quadrature.lua -- Integrale naehern, mit allen Zwischenwerten (fuer mehrere Pakete)
+-- hhgym-cas-quadrature.lua -- Integrale naehern, mit allen Zwischenwerten (fuer mehrere Pakete)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local I = require('hhgym-base-quadrature')
+--   local I = require('hhgym-cas-quadrature')
 --   r = I.run{ f=, a=, b=, rule=, n=, cuts=, at=, points=, seed=, order=, tol= }
 --     rule: "left", "right", "midpoint", "lower", "upper", "random", "at", "points" (Riemann-Summen),
 --           "trapezoid", "simpson", "simpson 3/8", "boole" (Newton-Cotes), "gauss", "adaptive", "monte carlo"
@@ -18,9 +18,9 @@
 --                               nil: das Integral existiert nicht oder ist so nicht zu bestimmen
 --   I.double{ f=, x1=, x2=, y1=, y2=, n=, m=, at= }   Saeulen { {x1=,x2=,y1=,y2=,z=}, .. }, Summe
 local I = {}
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local abs, max, min, floor, sqrt, pi, huge = math.abs, math.max, math.min, math.floor, math.sqrt, math.pi, math.huge
-local function finite(x) return type(x) == "number" and x == x and abs(x) < huge end
+local finite = require("hhgym-cas-real").finite
 
 I.family = { left = "riemann", right = "riemann", midpoint = "riemann", lower = "riemann", upper = "riemann", random = "riemann",
   at = "riemann", points = "riemann", trapezoid = "cotes", simpson = "cotes", ["simpson 3/8"] = "cotes", boole = "cotes",
@@ -184,8 +184,7 @@ function I.romberg(f, a, b, k)
   return R
 end
 
-local function sinh(x) return (math.exp(x) - math.exp(-x)) / 2 end
-local function cosh(x) return (math.exp(x) + math.exp(-x)) / 2 end
+local sinh, cosh = require("hhgym-cas-real").sinh, require("hhgym-cas-real").cosh
 -- doppelt exponentielle Substitution: vertraegt Pole am Rand und unendliche Grenzen
 local function dexp(f, a, b)
   local X

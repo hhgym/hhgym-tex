@@ -9,7 +9,7 @@ local F = require("hhgym-stochastics-inference")
 local X = require("hhgym-stochastics-data")
 local K = require("hhgym-base")
 local P = require("hhgym-base-probability")
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local V = require("hhgym-base-distributions")
 local A = require("hhgym-base-fit")
 local D = require("hhgym-base-draw")
@@ -86,7 +86,7 @@ local function ksp(r, s, m)
   end
   local t = m.trials and plain(m.trials) or 500
   if not t or t < 20 or t > 20000 then stop("trials: 20 bis 20000") end
-  return (A.bootstrap(r, s, floor(t), require("hhgym-base-num").rng(m.seed), r.o))
+  return (A.bootstrap(r, s, floor(t), require("hhgym-cas-num").rng(m.seed), r.o))
 end
 local function params(r, m)
   local t = {}

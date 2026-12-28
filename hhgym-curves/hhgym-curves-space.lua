@@ -1,6 +1,6 @@
 -- hhgym-curves-space.lua -- Raumkurven (Bibliothek space)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
-local V = require("hhgym-base-vec")
+local V = require("hhgym-cas-vec")
 local View = require("hhgym-base-view")
 local S = {}
 -- Vektoren der TikZ-Achsen zu view={az}{el} als Optionen fuer einen scope

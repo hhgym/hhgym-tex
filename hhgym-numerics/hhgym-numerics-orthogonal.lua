@@ -1,13 +1,13 @@
 -- hhgym-numerics-orthogonal.lua -- Gram-Schmidt-Verfahren und orthogonale Funktionen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-orthogonal.lua.
+-- Gerechnet wird in hhgym-cas-orthogonal.lua.
 -- Vektoren: "3,1;1,2" (ein Vektor je Abschnitt). Systeme: "legendre", "jacobi, alpha=1, beta=2".
 -- Entwicklungen: "f=abs(x), basis=legendre, terms=5, from=-1, to=1" oder "data={..}, basis=discrete".
 return function(T)
 local K, D, R, M, warn, N = T.K, T.D, T.R, T.M, T.warn, T.N
-local O = require("hhgym-base-orthogonal")
-local Q = require("hhgym-base-rational")
-local X = require("hhgym-base-matrix")
+local O = require("hhgym-cas-orthogonal")
+local Q = require("hhgym-cas-rational")
+local X = require("hhgym-cas-matrix")
 local max, min, abs, floor, sqrt, pi = math.max, math.min, math.abs, math.floor, math.sqrt, math.pi
 local m_, conv, numbers, eq, list = T.math, T.number, T.numbers, T.eq, T.list
 local function log10(x) return math.log(x, 10) end

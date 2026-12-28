@@ -104,7 +104,7 @@ end
 ------------------------------------------------------------------------
 -- 2. Kurve f = 0 als geschlossener Rand von {f < 0} im vergroesserten Fenster
 ------------------------------------------------------------------------
-local function finite(v) return type(v) == "number" and v == v and abs(v) ~= huge end
+local finite = require("hhgym-cas-real").finite
 -- Halbebene a x + b y + c < 0 im Rechteck
 local function halfplane(a, b, c, B)
   local P, Q = { { B[1], B[2] }, { B[3], B[2] }, { B[3], B[4] }, { B[1], B[4] } }, {}

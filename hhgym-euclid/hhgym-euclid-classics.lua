@@ -929,7 +929,7 @@ end }
 -- Satz von Pick
 --------------------------------------------------------------------------------
 local lattice = { { 0, 0 }, { 4, 0 }, { 6, 2 }, { 5, 5 }, { 2, 4 }, { -1, 2 } }
-local function gcd(a, b) while b ~= 0 do a, b = b, a % b end return a end
+local gcd = require("hhgym-cas-real").gcd
 local function crossing(P) -- schneiden sich zwei Seiten, die keine Ecke teilen?
   local n = #P
   for i = 1, n do for j = i + 1, n do
@@ -968,12 +968,7 @@ C.pick = { free = true, known = D.set("at;statement"), run = function(f, P, O)
   local onrim, inner = set(table.concat(border, ",")), {}
   for x = x1 + 1, x2 - 1 do for y = y1 + 1, y2 - 1 do
     if not onrim[("(%d,%d)"):format(x, y)] then
-      local inside = false                         -- Strahl nach rechts
-      for i, a in ipairs(xy) do
-        local b = xy[i % n + 1]
-        if (a[2] > y) ~= (b[2] > y) and x < a[1] + (y - a[2]) * (b[1] - a[1]) / (b[2] - a[2]) then inside = not inside end
-      end
-      if inside then inner[#inner + 1] = ("(%d,%d)"):format(x, y) end
+      if require("hhgym-cas-vec").inside(xy, x, y) then inner[#inner + 1] = ("(%d,%d)"):format(x, y) end
     end
   end end
   local text, find = E.labeller(O), set(O.find)

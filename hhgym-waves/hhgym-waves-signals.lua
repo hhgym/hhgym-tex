@@ -307,7 +307,7 @@ function T.kinds.rectify(m, defs, upto)
   local q = { w = o.w, T = o.T, A = o.A }
   function q.breaks(a, b)
     local r = o.breakst(0, a, b)
-    for _, t in ipairs(require("hhgym-base-num").roots(o.s, a, b, ceil((b - a) / o.ht * 2))) do r[#r + 1] = t end
+    for _, t in ipairs(require("hhgym-cas-num").roots(o.s, a, b, ceil((b - a) / o.ht * 2))) do r[#r + 1] = t end
     return r
   end
   return signal(half and function(t) return max(0, o.s(t)) end or function(t) return abs(o.s(t)) end, o.ht, q)

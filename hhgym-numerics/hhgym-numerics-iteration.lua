@@ -4,7 +4,7 @@ return function(T)
 local K, D, M, S, B, R, warn = T.K, T.D, T.M, T.S, T.B, T.R, T.warn
 local max, min, abs, floor, huge = math.max, math.min, math.abs, math.floor, math.huge
 local m_ = T.math
-local function finite(x) return type(x) == "number" and x == x and abs(x) < huge end
+local finite = require("hhgym-cas-real").finite
 local function conv(s, z) return T.number(s, z) end
 local function sign(exact) return exact and "=" or "\\approx " end
 

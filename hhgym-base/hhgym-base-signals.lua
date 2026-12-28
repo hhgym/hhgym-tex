@@ -8,7 +8,6 @@
 --                                "triangle", "sawtooth" (auch solche mit Amplitude 0)
 --   S.merge(L)                   gleiche Frequenzen zusammenfassen, f < 0 umklappen
 --   S.synth(L) -> s(t)           Summe eines Linienspektrums
---   S.fft(re, im)                diskrete Fourier-Transformation am Ort, Laenge 2^k
 --   S.lines(s, T, n)             Linienspektrum einer Funktion mit Periode T aus n = 2^k Werten
 --   S.am(L, {f=, A=, phi=, depth=, suppressed=})   Spektrum der Amplitudenmodulation mit L
 --   S.fm{f=, A=, phi=, fm=, phim=, dev=}           desgl. Frequenzmodulation mit einem Sinuston
@@ -19,7 +18,7 @@
 --   S.sinc(s, fs)                Rekonstruktion aus Abtastwerten (sinc mit weichem Rand)
 -- Nur Zahlen, keine Einheiten und Farben.
 local S = {}
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local sin, cos, sqrt, abs, exp, pi, floor = math.sin, math.cos, math.sqrt, math.abs, math.exp, math.pi, math.floor
 local atan, max, min = math.atan, math.max, math.min
 
@@ -70,36 +69,12 @@ function S.synth(L)
   end
 end
 
-function S.fft(re, im)
-  local n = #re
-  local j = 1
-  for i = 1, n - 1 do
-    if i < j then re[i], re[j], im[i], im[j] = re[j], re[i], im[j], im[i] end
-    local m = n // 2
-    while m >= 1 and j > m do j, m = j - m, m // 2 end
-    j = j + m
-  end
-  local len = 2
-  while len <= n do
-    local h, w = len // 2, -2 * pi / len
-    for k = 0, h - 1 do
-      local c, s = cos(w * k), sin(w * k)
-      for a = k + 1, n, len do
-        local b = a + h
-        local x, y = c * re[b] - s * im[b], c * im[b] + s * re[b]
-        re[b], im[b], re[a], im[a] = re[a] - x, im[a] - y, re[a] + x, im[a] + y
-      end
-    end
-    len = 2 * len
-  end
-end
-
 function S.lines(s, T, n)
   n = n or 4096
   local re, im = {}, {}
   -- Mitte der Teilstuecke: Sprungstellen bei Vielfachen von T/n liegen dazwischen
   for i = 1, n do re[i], im[i] = s((i - 0.5) * T / n), 0 end
-  S.fft(re, im)
+  require("hhgym-cas-fourier").fft(re, im)
   local L = { mean = re[1] / n }
   for k = 1, n // 2 - 1 do
     local x, y = 2 * re[k + 1] / n, 2 * im[k + 1] / n       -- x cos - y sin, um eine halbe Stufe verschoben

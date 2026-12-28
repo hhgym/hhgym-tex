@@ -14,11 +14,11 @@
 --   S.pendulumperiod(w0, x0, v0)     genaue Periode; bei Ueberschlag Zeit je Umlauf
 --   S.response(w0, d, wd)            Amplitude je Erregerbeschleunigung, Phasenverzoegerung
 --   S.resonance(w0, d)               Kreisfrequenz des Maximums (0, wenn keines)
---   S.eigen(M)                       Eigenwerte (steigend) und -vektoren einer symmetrischen Matrix
 --   S.coupled{K, d, x0, v0}          x'' + 2d x' + K x = 0 (K symmetrisch): Liste der Schwinger
 --       und Eigenschwingungen { w = ..., vec = {...} }
 local S = {}
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
+local X = require("hhgym-cas-matrix")
 local sin, cos, exp, sqrt, abs, pi = math.sin, math.cos, math.exp, math.sqrt, math.abs, math.pi
 
 function S.response(w0, d, wd)
@@ -157,61 +157,8 @@ function S.pendulum(p)
 end
 
 -- Jacobi-Verfahren
-function S.eigen(M)
-  local n, A, V = #M, {}, {}
-  for i = 1, n do
-    A[i], V[i] = {}, {}
-    for j = 1, n do A[i][j] = M[i][j]; V[i][j] = i == j and 1 or 0 end
-  end
-  for _ = 1, 100 do
-    local off, dia = 0, 1e-300
-    for i = 1, n do
-      dia = dia + A[i][i] ^ 2
-      for j = i + 1, n do off = off + A[i][j] ^ 2 end
-    end
-    if off <= 1e-30 * dia then break end
-    for p = 1, n - 1 do
-      for q = p + 1, n do
-        if A[p][q] ~= 0 then
-          local th = (A[q][q] - A[p][p]) / (2 * A[p][q])
-          local t = (th >= 0 and 1 or -1) / (abs(th) + sqrt(th * th + 1))
-          local c = 1 / sqrt(t * t + 1)
-          local s = t * c
-          for k = 1, n do
-            local x, y = A[k][p], A[k][q]
-            A[k][p], A[k][q] = c * x - s * y, s * x + c * y
-          end
-          for k = 1, n do
-            local x, y = A[p][k], A[q][k]
-            A[p][k], A[q][k] = c * x - s * y, s * x + c * y
-          end
-          for k = 1, n do
-            local x, y = V[k][p], V[k][q]
-            V[k][p], V[k][q] = c * x - s * y, s * x + c * y
-          end
-        end
-      end
-    end
-  end
-  local r = {}
-  for j = 1, n do
-    local v = {}
-    for i = 1, n do v[i] = V[i][j] end
-    -- Vorzeichen: erste nennenswerte Komponente positiv
-    for i = 1, n do
-      if abs(v[i]) > 1e-9 then
-        if v[i] < 0 then for k = 1, n do v[k] = -v[k] end end
-        break
-      end
-    end
-    r[j] = { value = A[j][j], vec = v }
-  end
-  table.sort(r, function(a, b) return a.value < b.value end)
-  return r
-end
-
 function S.coupled(p)
-  local E, d, n = S.eigen(p.K), p.d or 0, #p.K
+  local E, d, n = X.eigen(p.K), p.d or 0, #p.K
   local modes = {}
   for j, e in ipairs(E) do
     local q0, u0 = 0, 0

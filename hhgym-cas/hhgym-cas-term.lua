@@ -1,7 +1,7 @@
--- hhgym-base-term.lua -- Funktionsterme lesen, auswerten, ableiten und als Formel setzen
+-- hhgym-cas-term.lua -- Funktionsterme lesen, auswerten, ableiten und als Formel setzen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local M = require('hhgym-base-term')
+--   local M = require('hhgym-cas-term')
 --   t, err = M.parse("2x^2-sin(x)/3")   Term mit der Variablen x; M.parse(s, "t") mit t
 --   f = M.compile(t)                    f(x) -> Zahl (auch inf oder nan), Winkel im Bogenmass
 --   M.diff(t)                           Ableitung, vereinfacht
@@ -10,14 +10,15 @@
 --                                       dot = true setzt jedes Malzeichen (zum Einsetzen von Zahlen)
 --   M.sub(t, u)                         Differenz zweier Terme
 --   M.poly(t)                           Koeffizienten {a0, a1, ...} als Brueche aus
---                                       hhgym-base-rational, nil bei anderen Funktionen
+--                                       hhgym-cas-rational, nil bei anderen Funktionen
 --   M.frompoly({a0, a1, ...})           Term zu Koeffizienten
 -- Schreibweise: + - * / ^ und Klammern, das Malzeichen darf fehlen (2x, 3(x+1), x sin(x));
 -- Funktionen: sin cos tan asin acos atan sinh cosh tanh exp ln log (= ln) lg sqrt cbrt abs;
 -- Zahlen pi und e.
 local M = {}
-local K = require("hhgym-base")
-local Q = require("hhgym-base-rational")
+local S = require("hhgym-cas-text")
+local Q = require("hhgym-cas-rational")
+local R = require("hhgym-cas-real")
 local floor, abs = math.floor, math.abs
 
 local funs = { "asin", "acos", "atan", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "sin", "cos", "tan", "exp", "sqrt", "cbrt", "abs",
@@ -119,7 +120,7 @@ local function fun(name, a) return { op = "fun", name = name, a = a } end
 ------------------------------------------------------------------------
 function M.parse(src, var, var2)
   var = var or "x"
-  local s = K.stripbraces(tostring(src or ""))
+  local s = S.stripbraces(tostring(src or ""))
   local p = 1
   local function fail(msg) error({ msg }, 0) end
   local function skip() p = s:find("%S", p) or #s + 1 end
@@ -217,8 +218,7 @@ end
 ------------------------------------------------------------------------
 local E = {
   sin = math.sin, cos = math.cos, tan = math.tan, asin = math.asin, acos = math.acos, atan = math.atan,
-  sinh = function(x) return (math.exp(x) - math.exp(-x)) / 2 end, cosh = function(x) return (math.exp(x) + math.exp(-x)) / 2 end,
-  tanh = function(x) if abs(x) > 20 then return x > 0 and 1 or -1 end local a, b = math.exp(x), math.exp(-x) return (a - b) / (a + b) end,
+  sinh = R.sinh, cosh = R.cosh, tanh = R.tanh,
   exp = math.exp, sqrt = math.sqrt, abs = abs, ln = math.log, lg = function(x) return math.log(x, 10) end,
   cbrt = function(x) return x < 0 and -(-x) ^ (1 / 3) or x ^ (1 / 3) end }
 local const = { pi = math.pi, e = math.exp(1) }

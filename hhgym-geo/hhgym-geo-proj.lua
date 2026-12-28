@@ -776,7 +776,7 @@ OPS.sketch = function(o)
       {36.52151, -50.103201}, {112.86767, -23.717925}, {174.75461, -2.300882},
       {-57.7, -39.1}, {-121.842294, -10.447378}, {-169.463801, -64.7}}
     for i, v in ipairs(DV) do Vt[i] = sp(v[1], v[2]) end
-    local function d3(a, b) return a[1] * b[1] + a[2] * b[2] + a[3] * b[3] end
+    local d3 = require("hhgym-cas-vec").dot
     for i = 1, 12 do
       for j = i + 1, 12 do
         if d3(Vt[i], Vt[j]) > 0.4 then

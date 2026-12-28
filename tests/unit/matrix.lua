@@ -40,3 +40,21 @@ for _, m in ipairs { "jacobi", "gauss seidel", "sor", "gradient", "cg" } do
 end
 T.near(X.condition(sym), 3, 1e-8)
 local per = X.permutations(4) local s = 0 for _, p in ipairs(per) do s = s + (p.sign or p[2]) end T.eq(#per, 24) T.near(s, 0)
+
+-- Gleichungssysteme mit Bruechen, fehlende Eintraege sind 0, die Vorlage bleibt unveraendert
+local A = { { Q.new(0), Q.new(2) }, { Q.new(3), Q.new(1) } }
+local x = X.solve(A, { Q.new(1), Q.new(2) }) T.ok(x[1] == Q.new(1, 2) and x[2] == Q.new(1, 2) and Q.exact(x[1]), "genau") T.ok(A[1][1] == Q.new(0) and A[2][1] == Q.new(3), "Kopie")
+local x = X.solve({ { 2 }, { 1, 1 } }, { 4, 3 }) T.near(x[1], 2) T.near(x[2], 1)
+T.eq(X.solve({ { 1, 1 }, { 1, 1 } }, { 1, 2 }, 0), nil) T.eq(X.solve({ { 1e-20 } }, { 1e-20 }), nil) T.near(X.solve({ { 1e-20 } }, { 1e-20 }, 0)[1], 1)
+local I = X.solvematrix(A, { { Q.new(1), Q.new(0) }, { Q.new(0), Q.new(1) } })
+local E = X.mul(A, I) for i = 1, 2 do for j = 1, 2 do T.ok(E[i][j] == Q.new(i == j and 1 or 0), "Inverse") end end
+-- Eigenwerte symmetrischer Matrizen
+local M = { { 4, 1, -2 }, { 1, 3, 0.5 }, { -2, 0.5, 1 } }
+local L = X.eigen(M)
+for k, e in ipairs(L) do
+  if k > 1 then T.ok(e.value >= L[k - 1].value, "steigend") end
+  local n = 0
+  for i = 1, 3 do local s = 0 for j = 1, 3 do s = s + M[i][j] * e.vec[j] end T.near(s, e.value * e.vec[i], 1e-10, "A v = w v") n = n + e.vec[i] ^ 2 end
+  T.near(n, 1)
+end
+T.near(L[1].value + L[2].value + L[3].value, 8, 1e-10, "Spur")

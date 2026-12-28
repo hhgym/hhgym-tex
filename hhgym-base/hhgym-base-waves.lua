@@ -44,7 +44,7 @@ local W = {}
 local sin, cos, exp, sqrt, abs, pi, floor, ceil = math.sin, math.cos, math.exp, math.sqrt, math.abs,
   math.pi, math.floor, math.ceil
 local min, max, atan, asin, huge = math.min, math.max, math.atan, math.asin, math.huge
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 
 local function none() return {} end
 local function merge(...)

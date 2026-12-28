@@ -7,11 +7,14 @@ set -uo pipefail
 status=0; base="$1"; pkg="$2"; root="$PWD"; work=$(mktemp -d)
 git worktree add -q --detach "$work/alt" "$base" || exit 2
 git worktree add -q --detach "$work/neu" HEAD || exit 2
+# gleicher Text der Dokumentation auf beiden Seiten, verglichen werden nur die Pakete
+cp "$work/neu/$pkg"/*-doc-*.tex "$work/alt/$pkg/"
 export SOURCE_DATE_EPOCH=1700000000
 for s in alt neu; do
   (cd "$work/$s" && "$root/.github/scripts/build-docs.sh" "$pkg" > "$work/$s.log" 2>&1; echo $? > "$work/$s.status"
    mkdir -p "$work/out/$s" "$work/text/$s"
-   git ls-files -o "$pkg" | grep -E '\.(tex|tkz|lua|csv)$' | while IFS= read -r f; do cp "$f" "$work/out/$s/$(basename "$f")"; done
+   # demo-out.tkz zeichnet luadraw selbst, die Reihenfolge der Kanten wechselt von Lauf zu Lauf
+   git ls-files -o "$pkg" | grep -E '\.(tex|tkz|lua|csv)$' | grep -v '/demo-out\.tkz$' | while IFS= read -r f; do cp "$f" "$work/out/$s/$(basename "$f")"; done
    # Werte im Text (z. B. \euclidValue) stehen nur im PDF
    for p in "$pkg"/*-doc-??.pdf; do pdftotext -layout "$p" "$work/text/$s/$(basename "$p" .pdf).txt" 2>/dev/null; done) &
 done

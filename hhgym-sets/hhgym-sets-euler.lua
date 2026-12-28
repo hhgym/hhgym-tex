@@ -100,7 +100,7 @@ end
 function shape.blob(str)
   local W = numbers(str)
   local x, y, r, seed, wobble = W[1], W[2], W[3], W[4], max(0, min(0.8, W[5]))
-  local g = require("hhgym-base-num").rng(math.floor(seed) * 7919 + 13)
+  local g = require("hhgym-cas-num").rng(math.floor(seed) * 7919 + 13)
   for _ = 1, 5 do g.uniform() end
   local n, P = 8, {}
   for i = 1, n do

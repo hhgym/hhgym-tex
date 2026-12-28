@@ -33,7 +33,7 @@ local warnings = {}
 local function warn(s) warnings[#warnings+1] = s end
 
 local K = require("hhgym-base")
-local Vec = require("hhgym-base-vec")
+local Vec = require("hhgym-cas-vec")
 local View = require("hhgym-base-view")
 local Pl = require("hhgym-base-place")
 local trim, split_top, strip_braces, parse_opts = K.trim, K.splittop, K.stripbraces, K.parse

@@ -55,22 +55,10 @@ end
 ---------------------------------------------------------------------------
 -- Zone eines Ortes
 ---------------------------------------------------------------------------
-local function inpoly(p, q)
-  local inside = false
-  for _, r in ipairs(p) do
-    local j = #r
-    for i = 1, #r do
-      local xi, yi, xj, yj = r[i][1], r[i][2], r[j][1], r[j][2]
-      if ((yi > q[2]) ~= (yj > q[2])) and (q[1] < (xj - xi) * (q[2] - yi) / (yj - yi) + xi) then inside = not inside end
-      j = i
-    end
-  end
-  return inside
-end
 local function areaoffset(q)
   local w = { I.wrap180(q[1]), q[2] }
   for _, z in ipairs(I.data('timezones').zones or {}) do
-    for _, p in ipairs(I.polys_of(z.poly, 1000)) do if inpoly(p, w) then return z.zone end end
+    for _, p in ipairs(I.polys_of(z.poly, 1000)) do if I.inpolygon(p, w) then return z.zone end end
   end
   return floor(w[1] / 15 + 0.5)
 end

@@ -1,7 +1,7 @@
--- hhgym-base-fourier.lua -- schnelle Fouriertransformation und Fourier-Optik
+-- hhgym-cas-fourier.lua -- schnelle Fouriertransformation und Fourier-Optik
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local FT = require('hhgym-base-fourier')
+--   local FT = require('hhgym-cas-fourier')
 --   FT.fft(re, im, inverse)      Felder 1..n, n = Zweierpotenz, am Ort
 --   FT.fft2(re, im, n, inverse)  n x n Werte zeilenweise in einem Feld (Index (j-1) n + i)
 --   FT.freq(i, n)                Frequenz des Index i in Perioden je Bild (-n/2 .. n/2 - 1)

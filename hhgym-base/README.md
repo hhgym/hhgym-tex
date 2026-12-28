@@ -1,7 +1,8 @@
 # hhgym-base – gemeinsame Basis der Pakete der Sammlung hhgym-tex
 
 Wird von den Paketen selbst geladen; Nutzerinnen und Nutzer brauchen nur den
-Ordner im TeX-Suchpfad (wie die übrigen Paketordner).
+Ordner im TeX-Suchpfad (wie die übrigen Paketordner). Gerechnet wird mit
+[hhgym-cas](../hhgym-cas/), das ebenfalls im Suchpfad liegen muss.
 
 Gemeinsame Einstellungen für alle Pakete (in der Präambel oder im Dokument,
 wirken bis zum Ende der Gruppe):
@@ -17,13 +18,9 @@ wirken bis zum Ende der Gruppe):
 |---|---|
 | `hhgym-base.sty` | Brücke zwischen TeX und den Lua-Rechenkernen: LuaLaTeX rechnet direkt, pdfLaTeX über `texlua` (mit `-shell-escape`), sonst aus dem Cache eines früheren Laufs (MD5-Prüfung, Kopfzeile `\hhgymcachedhash{…}`) |
 | `hhgym-base.lua` | Optionen zerlegen (`trim`, `splittop`, `stripbraces`, `parse`), Ausdrücke auswerten (`eval`, `mathenv`), `bool`, Zahlformat `fmt`, Warnungen, Cache-Kopfzeile |
-| `hhgym-base-vec.lua` | Vektoren `{x,y,z}` und 3×3-Matrizen (Skalarprodukt, Kreuzprodukt, Drehungen, Newell-Normale, …) |
-| `hhgym-base-complex.lua` | komplexe Zahlen (Funktionen und Zahlen mit Rechenzeichen für Formeln) |
-| `hhgym-base-gaussian.lua` | genaue komplexe Zahlen mit Brüchen und Quadratwurzeln: Terme wie `3+4i`, `5 cis 30`, `2e^(i*pi/3)` lesen, rechnen, in allen drei Formen setzen; genutzt von hhgym-complex |
 | `hhgym-base-conformal.lua` | Bilder von Kurven unter Abbildungen der Ebene: verfeinert an Krümmungen, getrennt an Sprüngen, dazu passender Ausschnitt und Ableitung; Umlaufzahl, Nullstellen und Pole mit Ordnung; genutzt von hhgym-complex |
 | `hhgym-base-moebius.lua` | Möbius-Abbildungen mit genauen Zahlen: aus drei Punkten, verketten, umkehren, Typ, Bilder von Kreisen und Geraden; genutzt von hhgym-complex |
 | `hhgym-base-stereographic.lua` | Riemannsche Zahlenkugel: Projektion vom Nordpol in beide Richtungen, Verdeckung, Raumkurven in sichtbare und verdeckte Stücke zerlegt; genutzt von hhgym-complex |
-| `hhgym-base-laurent.lua` | Potenz- und Laurentreihen von Termen mit genauen komplexen Zahlen; genutzt von hhgym-complex |
 | `hhgym-base-network.lua` | Schaltungen aus R, L und C: Bauteile mit Vorsätzen lesen, Widerstand bei einer Frequenz, technische Schreibweise; genutzt von hhgym-complex |
 | `hhgym-base-iteration.lua` | Iteration in der Zahlenebene: Bahn, Zyklen, Julia- und Mandelbrot-Menge; genutzt von hhgym-complex |
 | `hhgym-base-domaincolor.lua` | Farbbilder komplexer Funktionen (Farbton aus dem Winkel, Helligkeit aus dem Betrag), Farbkreis, Farbkugel, Betragsgebirge und beliebige Flächen als PNG, auch in Grau; genutzt von hhgym-complex |
@@ -32,7 +29,6 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-curves.lua` | Kurvenkern: ebene Parameterkurven abtasten, Ableitungen, Tangente, Krümmung und Krümmungsmittelpunkt, Evolute, Abschneiden am Rechteck, Rollkurven (Hypo-/Epitrochoiden, Zahnstange); Kurvenstücke mit Ableitungen bis zur Ordnung 4 und Bogenlänge, abgeleitete Kurven (Evolvente, Parallel-, Fußpunkt-, Radialkurve, Inversion, Konchoide, Kaustik), Hüllkurven, implizite Kurven, Bézier-Ausgabe, Scheitel, Wendepunkte, Spitzen, Schnittpunkte, Fläche, Frenet-Dreibein; genutzt von hhgym-curves, hhgym-conics und hhgym-spirograph |
 | `hhgym-base-csg.lua` | Boolesche Operationen mit Polyedern (Vereinigung, Durchschnitt, Differenz), Halbraumschnitte mit Schnittfläche, Durchdringungskurven, Zerlegung ebener Vielecke mit Löchern in konvexe Stücke; genutzt von hhgym-solids und hhgym-descriptive |
 | `hhgym-base-astro.lua` | Astronomiekern: Julianisches Datum, Kalenderdatum, Sternzeit, Schiefe der Ekliptik, Präzession, Bahnelemente (Standish, JPL) und Planetenorte, Kleinkörper (JPL SBDB, eigene Elemente), Sonnenstand, Bildpunkt der Sonne, Koordinatenumrechnung |
-| `hhgym-base-num.lua` | Numerik: Nullstellen (Brent), Integrale (Gauss-Kronrod), Differentialgleichungen (Dormand-Prince, Leapfrog), Splines, Spezialfunktionen (erf, Gamma, Bessel-Funktionen beliebiger Ordnung mit Nullstellen, Fresnel-Integrale, elliptische Integrale nach Carlson, Voigt-Profil, Lambert W), reproduzierbare Zufallszahlen, lineare und nichtlineare Anpassung (Levenberg-Marquardt) |
 | `hhgym-base-units.lua` | Einheiten und Konstanten: Größen wie `1.2 Msun` oder `70 km/(s Mpc)` lesen, Dimensionsprüfung, Umrechnung, siunitx-Einheiten; Naturkonstanten (CODATA 2018, SI 2019) und Nominalwerte für Sonne, Erde, Jupiter (IAU 2015 B3); Referenzobjekte |
 | `hhgym-base-plot.lua` | Ausgabe für pgfplots: Funktionen abtasten (auch logarithmisch, mit Lücken an Polstellen), `\addplot`-Koordinaten, Messpunkte mit Fehlerbalken, CSV lesen und schreiben |
 | `hhgym-base-model.lua` | Modellregister: Modelle mit Parametern, Einheiten, Formel, Art (exakt, Näherung, empirisch, numerisch), Gültigkeitsbereich und Quelle |
@@ -73,7 +69,6 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-regions.lua` | Bereiche zwischen geschlossenen Kurven (Ellipsen, Vielecke, abgerundete Rechtecke, glatte Kurven, Bézierpfade): Zerlegung in Bögen, Rand beliebiger Verknüpfungen ohne Clipping, Flächeninhalt, zusammenhängende Stücke, freieste Stelle für Beschriftungen, Verteilung mehrerer Punkte; Kurven aus mehreren Zügen und mit Selbstschnitten; genutzt von hhgym-sets |
 | `hhgym-base-euler.lua` | Flächentreue Euler-Diagramme: Kreise oder Ellipsen zu gegebenen Anzahlen oder nur zur gewünschten Lage, erreichte Flächen und Abweichung; genutzt von hhgym-sets |
 | `hhgym-base-inequalities.lua` | Punktmengen der Ebene aus Gleichungen und Ungleichungen: lesen, in Flächen, Bögen und Ecken zerlegen, entscheiden, welche Ränder und Ecken dazugehören; genutzt von hhgym-sets |
-| `hhgym-base-divisors.lua` | Primfaktoren, Teiler, ggT und kgV, Faktoren auf Venn-Bereiche verteilen; genutzt von hhgym-sets und hhgym-arithmetic |
 | `hhgym-base-heron.lua` | Heron-Verfahren für Quadratwurzeln: Näherungen als exakte Brüche, richtige Stellen, Rechtecke zeichnen; genutzt von hhgym-arithmetic |
 | `hhgym-base-euclidean.lua` | euklidischer Algorithmus: Divisionskette, Vielfachsumme, Rechteck mit Quadraten auslegen, beides auch zeichnen; Zahl der Schritte, Kettenbrüche und Näherungsbrüche; genutzt von hhgym-arithmetic, hhgym-numerics |
 | `hhgym-base-infinite.lua` | Unendliche Mengen: Wege durch das Gitter, n-tes Element und Platz in ℤ, ℕ×ℕ, ℚ oder den Werten eines Terms, Hilberts Hotel, Ziffern für das Diagonalverfahren; genutzt von hhgym-sets |
@@ -81,20 +76,10 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-numbersets.lua` | Zahlen (auch in LaTeX) den Bereichen ℕ, ℤ, ℚ, ℝ, ℂ, ℍ zuordnen; genutzt von hhgym-sets |
 | `hhgym-base-venn.lua` | Kurven für Venn-Diagramme mit drei bis sieben Mengen (Ellipsen, Venn, Edwards, Dreiecke, Sinuskurven, drehsymmetrisch, Carroll); genutzt von hhgym-sets |
 | `hhgym-base-logic.lua` | Aussagenlogik: Terme vereinfachen (Quine-McCluskey, mit beliebigen Werten), Normalformen, Teilausdrücke, Syllogismen prüfen; genutzt von hhgym-logic und hhgym-sets |
-| `hhgym-base-rational.lua` | Exakte Brüche: lesen (Brüche, Dezimalzahlen, Prozente), rechnen, vergleichen; bei zu großen Zahlen weiter mit Dezimalzahlen; genutzt von hhgym-stochastics und hhgym-arithmetic |
-| `hhgym-base-term.lua` | Funktionsterme mit einer oder zwei Variablen: lesen (auch `2x`, `sin(x)`, `e^x`), auswerten, ableiten, als Formel setzen, Koeffizienten von Polynomen; genutzt von hhgym-numerics |
-| `hhgym-base-interpolation.lua` | Kurven durch Punkte: dividierte Differenzen, Neville, Lagrange, Splines mit wählbaren Rändern, Akima, monoton, trigonometrisch, Tschebyscheff-Stellen, bilinear; genutzt von hhgym-numerics |
-| `hhgym-base-ode.lua` | Differentialgleichungen Schritt für Schritt: explizite, implizite, symplektische und Mehrschrittverfahren mit Zwischensteigungen, Schrittweitensteuerung, Stabilitätsfunktion, Schießverfahren; genutzt von hhgym-numerics |
-| `hhgym-base-matrix.lua` | Matrizen mit Brüchen: Gauß, Determinante, LR, Cholesky, QR, Näherungsverfahren, Eigenwerte; genutzt von hhgym-numerics |
-| `hhgym-base-orthogonal.lua` | Gram-Schmidt, orthogonale Funktionensysteme mit Stützstellen, Kugelflächenfunktionen, Zernike-Polynome; genutzt von hhgym-numerics |
-| `hhgym-base-optimize.lua` | Ausgleichsrechnung, Extremstellen, Simplexverfahren Schritt für Schritt; genutzt von hhgym-numerics |
-| `hhgym-base-approx.lua` | Taylorreihen, Padé, Tschebyscheff-Entwicklung, CORDIC, π und e, Zufallsgenerator, FFT; genutzt von hhgym-numerics |
 | `hhgym-base-pde.lua` | Wärmeleitung, Laplace-Gleichung und finite Elemente auf Gittern; genutzt von hhgym-numerics |
 | `hhgym-base-freeform.lua` | Hermite-, Hobby- und Unterteilungskurven, Ausgleichssplines, Flächen; genutzt von hhgym-numerics |
 | `hhgym-base-steps.code.tex` | Schritte einer Figur nebeneinander, als Film und auf Folien, fertige Filme (`\hhgym@newsteps`, `\hhgym@deffilm`); genutzt von hhgym-arithmetic und hhgym-numerics |
 | `hhgym-base-floating.lua` | Rechnerzahlen (IEEE 754), Runden auf geltende Stellen, Auswerten von Termen mit gerundeten Zahlen, Intervallen und dualen Zahlen, Differenzenquotienten, Kahan-Summe; genutzt von hhgym-numerics |
-| `hhgym-base-quadrature.lua` | Integrale numerisch: Riemann-Summen, Newton-Cotes-Formeln, Gauß, adaptiv, Monte Carlo, Romberg, uneigentliche und doppelte Integrale, Fehlerschranken; genutzt von hhgym-numerics |
-| `hhgym-base-rootfinding.lua` | Nullstellenverfahren mit allen Zwischenschritten: Newton, Halley, Sekanten, Bisektion, Regula falsi, Illinois, Brent, Fixpunkte, Steffensen; Konvergenzordnung, Fehlerschranken, zwei Variablen; alle Nullstellen eines Polynoms (Weierstraß); genutzt von hhgym-numerics |
 | `hhgym-base-place.lua` | Lage der Beschriftungen für alle Pakete: `pos` und `dist` lesen (`0.3 below`, `0.3 from B`, `x=2.5`, Winkel, Längen), Lage an Punkt und Kurve; für TikZ-Knoten mit `Pl.tikz`; genutzt von allen Paketen, die beschriften |
 | `hhgym-base-table.lua` | Tabellen zeichnen, Textbreiten schätzen, Lücken auswählen; genutzt von hhgym-arithmetic und hhgym-numerics |
 | `hhgym-base-numerals.lua` | Zahlen Ziffer für Ziffer: lesen (auch Perioden), runden, verschieben, in LaTeX setzen, Zahlwörter (de, en), römische Zahlen; genutzt von hhgym-arithmetic |
@@ -106,7 +91,6 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-distributions.lua` | Verteilungen (30 Verteilungen von Bernoulli bis Vasicek, auch die nichtzentrale t-Verteilung, eigene Tabellen und Dichten): Wahrscheinlichkeit, beide Ränder, Quantile, Kennzahlen, Ereignisse als Vereinigung von Intervallen; genutzt von hhgym-stochastics |
 | `hhgym-base-characteristics.lua` | Kenngrößen aller Verteilungen: Momente, Variationskoeffizient, Schiefe, Wölbung, Modus, Entropie, momenterzeugende, wahrscheinlichkeitserzeugende und charakteristische Funktion, dazu die Formeln in LaTeX; genutzt von hhgym-stochastics |
 | `hhgym-base-inference.lua` | Beurteilende Statistik: Binomial-, Gauß-, t- und χ²-Test (Ablehnungsbereich, Fehler, Güte, p-Wert), Prognose- und Konfidenzintervalle (Wilson, Wald, Clopper-Pearson, Mittelwert), Stichprobenumfang; genutzt von hhgym-stochastics |
-| `hhgym-base-combinatorics.lua` | Abzählen mit beliebig großen Zahlen: Fakultät, Binomialkoeffizient, Auswahlen mit und ohne Reihenfolge und Wiederholung, Anordnungen, Aufzählen aller Auswahlen; genutzt von hhgym-stochastics |
 | `hhgym-base-simulation.lua` | Zufallsversuche: Ziehen aus beliebigen Verteilungen, Irrfahrt, Buffon, Ziegenproblem, Geburtstage, Sammelbilder, Verteilung einer Summe; genutzt von hhgym-stochastics |
 | `hhgym-base-statistics.lua` | beschreibende Statistik: Kennzahlen, Quartile, Klassen, Korrelation, Regression; genutzt von hhgym-stochastics |
 | `hhgym-base-markov.lua` | Markow-Ketten mit exakten Brüchen: Potenzen, Klassen, stationäre Verteilung, Grenzverteilung, Trefferwahrscheinlichkeit und mittlere Schrittzahl; genutzt von hhgym-stochastics |

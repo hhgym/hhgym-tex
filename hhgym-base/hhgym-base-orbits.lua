@@ -13,7 +13,7 @@
 --   O.contours(f, box, n, levels)       -> Hoehenlinien (marching squares) als Polylinien
 --   O.integrate(bodies, x0, v0, t, opts)-> Bahn eines Probekoerpers im Feld fester Massen
 local U = require('hhgym-base-units')
-local N = require('hhgym-base-num')
+local N = require('hhgym-cas-num')
 local Mo = require('hhgym-base-model')
 local O = {}
 
@@ -23,9 +23,8 @@ local G = U.const.G.value
 local GMsun = G * U.const.Msun.value
 O.G = G
 
-local function sinh(x) return (exp(x) - exp(-x)) / 2 end
-local function cosh(x) return (exp(x) + exp(-x)) / 2 end
-local function atanh(x) return 0.5 * log((1 + x) / (1 - x)) end
+local R = require("hhgym-cas-real")
+local sinh, cosh, atanh = R.sinh, R.cosh, R.atanh
 
 -----------------------------------------------------------------------------
 -- Keplerbahn

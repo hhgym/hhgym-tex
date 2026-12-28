@@ -1,7 +1,7 @@
 -- hhgym-base-moebius.lua -- Moebius-Abbildungen w = (az+b)/(cz+d) mit genauen Zahlen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local Mb = require("hhgym-base-moebius")       Zahlen aus hhgym-base-gaussian, dazu Mb.inf
+--   local Mb = require("hhgym-base-moebius")       Zahlen aus hhgym-cas-gaussian, dazu Mb.inf
 --   Mb.new(a, b, c, d) -> M (nil, wenn ad = bc);  M.a .. M.d
 --   Mb.apply(M, z), Mb.compose(M, N) (erst N, dann M), Mb.inverse(M), Mb.det(M)
 --   Mb.standard(z1, z2, z3)                        bildet z1, z2, z3 auf 0, 1, unendlich ab (Doppelverhaeltnis)
@@ -11,7 +11,7 @@
 --   Mb.kind(M) -> identity, parabolic, elliptic, hyperbolic, loxodromic
 --   Mb.image(M, s) -> s'                           genaues Bild von Kreis {kind="circle", c=, r=} oder
 --                                                  Gerade {kind="line", p=, q=, d=}: px+qy=d
-local G = require("hhgym-base-gaussian")
+local G = require("hhgym-cas-gaussian")
 local M = {}
 local inf = { infinite = true }
 M.inf = inf

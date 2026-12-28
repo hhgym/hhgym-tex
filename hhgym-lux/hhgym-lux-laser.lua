@@ -6,7 +6,7 @@
 return function(T)
 local K, C = T.K, T.C
 local LA = require("hhgym-base-laser")
-local NU = require("hhgym-base-num")
+local NU = require("hhgym-cas-num")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local U = T.out
 local path, opts, node, f4, P = U.path, U.opts, U.node, U.f4, U.P

@@ -8,7 +8,7 @@ return function(DG)
 local I = DG.internal
 local CSG = require("hhgym-base-csg")
 local K = require("hhgym-base")
-local Vec = require("hhgym-base-vec")
+local Vec = require("hhgym-cas-vec")
 local num, bool, trim, fmt, warn, namelist, numlist, stripbraces, groups =
   I.num, I.bool, I.trim, I.fmt, I.warn, I.namelist, I.numlist, I.stripbraces, I.groups
 local vadd, vsub, vmul, vdot, vcross, vnorm, vunit, vlerp =

@@ -605,7 +605,7 @@ function curves.resample(line, step)
 end
 -- kubischer Spline durch Punkte (Parameter: Sehnenlaenge, normiert auf 0..1)
 function curves.spline(pts, closed)
-  local N = require("hhgym-base-num")
+  local N = require("hhgym-cas-num")
   local q, ext = {}, 0
   if closed then
     -- Ueberlappung auf beiden Seiten macht die Naht glatt
@@ -713,7 +713,7 @@ end
 ------------------------------------------------------------------------
 -- Scheitel (Extrema der Kruemmung) -> Parameterliste
 function curves.vertices(P, n)
-  local N = require("hhgym-base-num")
+  local N = require("hhgym-cas-num")
   n = n or 720
   local w = (P.b - P.a) / n
   local ts, ks, lo, hi = {}, {}, math.huge, -math.huge
@@ -781,7 +781,7 @@ function curves.inflections(P, n)
 end
 -- Spitzen: Geschwindigkeit 0 (im Inneren oder an der Naht)
 function curves.cusps(P, n)
-  local N = require("hhgym-base-num")
+  local N = require("hhgym-cas-num")
   n = n or 720
   local w, v = (P.b - P.a)/n, {}
   for i = 0, n - 1 do v[i+1] = P:speed(P.a + (i + 0.5)*w) end
@@ -882,7 +882,7 @@ end
 -- Raumkurven: Frenet-Rahmen, Kruemmung, Torsion
 ------------------------------------------------------------------------
 function curves.frenet(P, t)
-  local V = require("hhgym-base-vec")
+  local V = require("hhgym-cas-vec")
   local p, d, dd = P:jet(t)
   if not p then return nil end
   local v = V.norm(d)

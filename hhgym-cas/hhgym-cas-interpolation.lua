@@ -1,8 +1,8 @@
--- hhgym-base-interpolation.lua -- Kurven durch gegebene Punkte
+-- hhgym-cas-interpolation.lua -- Kurven durch gegebene Punkte
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local I = require('hhgym-base-interpolation')
--- Die mit (Q) markierten Funktionen rechnen auch mit Bruechen aus hhgym-base-rational.
+--   local I = require('hhgym-cas-interpolation')
+-- Die mit (Q) markierten Funktionen rechnen auch mit Bruechen aus hhgym-cas-rational.
 --   I.divided(xs, ys)          (Q) Schema der dividierten Differenzen: D[i][k], i ab 1, k = 0..i-1;
 --                              die Koeffizienten der Newton-Form stehen in D[i][i-1]
 --   I.neville(xs, ys, x)       (Q) Neville-Schema, gleicher Aufbau; Ergebnis D[n][n-1]
@@ -20,9 +20,9 @@
 --   I.trigfun(a, b, x0, w)     Funktion a0/2 + Summe a_k cos(k w (x-x0)) + b_k sin(..)
 --   I.chebyshev(a, b, n)       Tschebyscheff-Stellen, aufsteigend
 --   I.bilinear(q11, q21, q12, q22, u, v)  (Q) Wert im Quadrat [0,1]^2
---   I.solve(A, B)              (Q) lineares Gleichungssystem; nil, wenn nicht eindeutig loesbar
 local I = {}
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
+local X = require("hhgym-cas-matrix")
 local abs, floor, pi, cos, sin, max, min = math.abs, math.floor, math.pi, math.cos, math.sin, math.max, math.min
 local val = Q.value
 
@@ -88,29 +88,6 @@ function I.polynomial(xs, ys)
   end
 end
 
-function I.solve(A, B)
-  local n, M = #B, {}
-  for i = 1, n do M[i] = {} for j = 1, n do M[i][j] = A[i][j] or 0 end M[i][n + 1] = B[i] end
-  for k = 1, n do
-    local p = k
-    for i = k + 1, n do if abs(val(M[i][k])) > abs(val(M[p][k])) then p = i end end
-    if abs(val(M[p][k])) < 1e-13 then return nil end
-    M[k], M[p] = M[p], M[k]
-    for i = k + 1, n do
-      if val(M[i][k]) ~= 0 then
-        local f = M[i][k] / M[k][k]
-        for j = k, n + 1 do M[i][j] = M[i][j] - f * M[k][j] end
-      end
-    end
-  end
-  local x = {}
-  for i = n, 1, -1 do
-    local s = M[i][n + 1]
-    for j = i + 1, n do s = s - M[i][j] * x[j] end
-    x[i] = s / M[i][i]
-  end
-  return x
-end
 
 function I.linear(xs, ys)
   local S = { x = xs, a = {}, b = {}, c = {}, d = {} }
@@ -155,7 +132,7 @@ function I.spline(xs, ys, ends, s0, s1)
   elseif ends == "not-a-knot" then                          -- drei Punkte: eine Parabel
     A[1][1], A[1][2], B[1], A[n][n - 1], A[n][n], B[n] = 1, -1, 0, -1, 1, 0
   else A[1][1], B[1], A[n][n], B[n] = 1, 0, 1, 0 end
-  local M = I.solve(A, B)
+  local M = X.solve(A, B)
   if not M then return nil end
   local S = { x = xs, a = {}, b = {}, c = {}, d = {}, M = M, A = A, B = B, h = h, s = s }
   for i = 1, n - 1 do

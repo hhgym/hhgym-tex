@@ -1,16 +1,16 @@
--- hhgym-base-complex.lua -- komplexe Zahlen fuer die hhgym-tex-Pakete
+-- hhgym-cas-complex.lua -- komplexe Zahlen fuer die hhgym-tex-Pakete
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Eine komplexe Zahl ist eine Tabelle {re, im}.
---   local Z = require('hhgym-base-complex')
+--   local Z = require('hhgym-cas-complex')
 --   Z.new(a, b), Z.add, Z.sub, Z.mul, Z.div (nil bei Division durch 0),
 --   Z.conj, Z.scale(s, z), Z.abs, Z.abs2, Z.arg, Z.expi(t), Z.exp, Z.log, Z.sqrt
 --   Z.num(a, b): Zahl mit Rechenzeichen (+ - * / ^, auch mit reellen Zahlen)
 --   Z.env: Umgebung fuer Formeln wie 'z^2 + c' (i, exp, log, sin, ...)
 local Z = {}
 local sqrt, exp, log, sin, cos, atan, floor = math.sqrt, math.exp, math.log, math.sin, math.cos, math.atan, math.floor
-local function cosh(x) return (exp(x) + exp(-x)) / 2 end
-local function sinh(x) return (exp(x) - exp(-x)) / 2 end
+local R = require("hhgym-cas-real")
+local sinh, cosh = R.sinh, R.cosh
 
 function Z.new(a, b) return { a, b or 0 } end
 function Z.add(a, b) return { a[1] + b[1], a[2] + b[2] } end

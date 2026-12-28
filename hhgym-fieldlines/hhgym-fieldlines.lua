@@ -130,10 +130,7 @@ local function pt3(t)
   if not t then return 0, 0, 0 end
   return t[1] or 0, t[2] or 0, t[3] or 0
 end
-local function asinh(x)
-  if x < 0 then return -log(-x + sqrt(x * x + 1)) end
-  return log(x + sqrt(x * x + 1))
-end
+local asinh = require("hhgym-cas-real").asinh
 local function reflect(px, py, pz, cx, cy, cz, nx, ny, nz)
   local d = (px - cx) * nx + (py - cy) * ny + (pz - cz) * nz
   return px - 2 * d * nx, py - 2 * d * ny, pz - 2 * d * nz
@@ -831,40 +828,9 @@ local function image_series(sources, conds, ctx, size, own)
   return out, Q
 end
 
--- kleines lineares Gleichungssystem (Gauss mit Pivotsuche); B: Spalten
+-- lineares Gleichungssystem; B: Spalten, wird mit der Loesung ueberschrieben
 local function solve(A, B)
-  local n, m = #A, #B
-  for k = 1, n do
-    local p, best = k, abs(A[k][k])
-    for i = k + 1, n do
-      local v = abs(A[i][k])
-      if v > best then p, best = i, v end
-    end
-    if best < 1e-300 then error("hhgym-fieldlines: Gleichungssystem ist singulaer") end
-    if p ~= k then
-      A[k], A[p] = A[p], A[k]
-      for c = 1, m do B[c][k], B[c][p] = B[c][p], B[c][k] end
-    end
-    local Ak = A[k]
-    local inv = 1 / Ak[k]
-    for i = k + 1, n do
-      local Ai = A[i]
-      local f = Ai[k] * inv
-      if f ~= 0 then
-        for j = k + 1, n do Ai[j] = Ai[j] - f * Ak[j] end
-        for c = 1, m do B[c][i] = B[c][i] - f * B[c][k] end
-      end
-    end
-  end
-  for c = 1, m do
-    local b = B[c]
-    for i = n, 1, -1 do
-      local Ai, s = A[i], b[i]
-      for j = i + 1, n do s = s - Ai[j] * b[j] end
-      b[i] = s / Ai[i]
-    end
-  end
-  return B
+  return require("hhgym-cas-matrix").solvecolumns(A, B, 1e-300) or error("hhgym-fieldlines: Gleichungssystem ist singulaer")
 end
 
 -- alle Bildladungen einer Szene mit beliebig vielen Ebenen und Kugeln

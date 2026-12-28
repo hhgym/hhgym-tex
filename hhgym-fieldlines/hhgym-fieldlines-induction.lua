@@ -8,7 +8,7 @@
 -- U = -N dPhi/dt (zentraler Differenzenquotient), I = U/R ohne Selbstinduktion.
 return function(M, X)
 local H, pt3, norm3, cross, basis = X.H, X.pt3, X.norm3, X.cross, X.basis
-local V3 = require("hhgym-base-vec")
+local V3 = require("hhgym-cas-vec")
 local sqrt, abs, pi, cos, sin, max, floor =
   math.sqrt, math.abs, math.pi, math.cos, math.sin, math.max, math.floor
 

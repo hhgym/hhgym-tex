@@ -7,7 +7,7 @@
 return function(T)
 if not T.signal then require("hhgym-waves-signals")(T) end
 local K, D, R = T.K, T.D, T.R
-local P, N = require("hhgym-base-plot"), require("hhgym-base-num")
+local P, N = require("hhgym-base-plot"), require("hhgym-cas-num")
 local warn, num, fmt, quantity, sty, cmd = R.warn, R.num, K.fmt, T.quantity, T.sty, T.cmd
 local pi, sin, cos, sqrt, abs, exp = math.pi, math.sin, math.cos, math.sqrt, math.abs, math.exp
 local max, min, floor, ceil = math.max, math.min, math.floor, math.ceil
@@ -85,7 +85,7 @@ local function linear(xs, ys, w, d, step)
     yy = yy + ys[i] ^ 2
   end
   local rr = { r[1], r[2], r[3] }
-  local s = N.solve(M, { r[1], r[2], r[3] })
+  local s = require("hhgym-cas-matrix").solve(M, r, 0)
   if not s then return math.huge end
   return yy - s[1] * rr[1] - s[2] * rr[2] - s[3] * rr[3], s
 end

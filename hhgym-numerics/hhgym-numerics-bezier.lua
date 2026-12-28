@@ -127,27 +127,9 @@ return function(T)
     for i, p in ipairs(l) do r[i] = C.map(p) end
     return r
   end
-  local function hull(p)
-    local q = {}
-    for i, x in ipairs(p) do q[i] = x end
-    table.sort(q, function(a, b) if a[1] ~= b[1] then return a[1] < b[1] end return a[2] < b[2] end)
-    local function half(from, to, st)
-      local h = {}
-      for i = from, to, st do
-        while #h >= 2 and (h[#h][1]-h[#h-1][1])*(q[i][2]-h[#h-1][2]) - (h[#h][2]-h[#h-1][2])*(q[i][1]-h[#h-1][1]) <= 0 do
-          h[#h] = nil end
-        h[#h+1] = q[i]
-      end
-      h[#h] = nil
-      return h
-    end
-    local h = half(1, #q, 1)
-    for _, x in ipairs(half(#q, 1, -1)) do h[#h+1] = x end
-    return h
-  end
   local function polygon(C, m, rest)
     local p = map(C, C.control)
-    if m.hull and not C.space then local h = hull(p); h.close = true; T.lines("bezier hull", { h }) end
+    if m.hull and not C.space then local h = require("hhgym-cas-vec").hull(p); h.close = true; T.lines("bezier hull", { h }) end
     local l = { table.unpack(p) }
     l.close = C.closedpoly
     T.lines(T.sty("bezier polygon", rest), { l })
@@ -263,13 +245,13 @@ return function(T)
         c = c * (n - j)/(j + 1)
       end
     end
-    local I = require("hhgym-base-interpolation")
+    local X = require("hhgym-cas-matrix")
     local r = {}
     for i = 1, n + 1 do r[i] = {} end
     for k = 1, #p[1] do
       local b = {}
       for i = 1, n + 1 do b[i] = p[i][k] end
-      local x = I.solve(A, b)
+      local x = X.solve(A, b)
       if not x then T.warn("\\bezierInterpolant: zwei gleiche Punkte hintereinander, parameter=uniform verwenden") return end
       for i = 1, n + 1 do r[i][k] = x[i] end
     end

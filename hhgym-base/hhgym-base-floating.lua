@@ -9,7 +9,7 @@
 --   F.list(b, p, e1, e2, sub)      positive Gleitkommazahlen zur Basis b mit p Stellen und Exponenten
 --                                  e1 bis e2, aufsteigend: { {v=, e=, m=}, .. }; sub: auch nicht normalisierte
 --   F.nearest(L, x)                naechste Zahl der Liste, bei Gleichstand die mit gerader Mantisse
---   F.trace(t, A, env)             Term t (hhgym-base-term) mit der Arithmetik A auswerten: Ergebnis und
+--   F.trace(t, A, env)             Term t (hhgym-cas-term) mit der Arithmetik A auswerten: Ergebnis und
 --                                  Liste { {t=, v=}, .. } aller Zwischenergebnisse ohne Wiederholung
 --   F.rounded(p), F.dual(), F.interval()   Arithmetiken fuer F.trace: Zahlen mit p Stellen,
 --                                  {Wert, Ableitung}, {unten, oben}
@@ -18,9 +18,9 @@
 --   F.richardson(f, x, h, art, n)  Schema r[i][j], i = 0..n, Schrittweiten h/2^i
 --   F.sum(L, p, kahan)             Summe mit p Stellen: Ergebnis und Schritte { {x=, y=, s=, c=}, .. }
 local F = {}
-local M = require("hhgym-base-term")
+local M = require("hhgym-cas-term")
 local floor, abs, max, min, huge = math.floor, math.abs, math.max, math.min, math.huge
-local function finite(x) return x == x and abs(x) < huge end
+local finite = require("hhgym-cas-real").finite
 
 function F.round(x, p)
   if x == 0 or not finite(x) then return x end

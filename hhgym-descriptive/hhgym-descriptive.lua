@@ -34,7 +34,7 @@ DG.warn = warn
 ----------------------------------------------------------------------------
 -- Vektoren (Tabellen {x,y,z} bzw. {x,y})
 ----------------------------------------------------------------------------
-local Vec = require("hhgym-base-vec")
+local Vec = require("hhgym-cas-vec")
 local View = require("hhgym-base-view")
 local vadd, vsub, vmul, vdot, vcross, vnorm = Vec.add, Vec.sub, Vec.scale, Vec.dot, Vec.cross, Vec.norm
 local vunit, vcopy, vlerp, newell, centroid3 = Vec.unit0, Vec.copy, Vec.lerp, Vec.newell, Vec.centroid
@@ -50,19 +50,8 @@ local function area2(P)
   end
   return s / 2
 end
-local function inpoly(x, y, P)
-  local inside = false
-  local n = #P
-  local j = n
-  for i = 1, n do
-    local xi, yi, xj, yj = P[i][1], P[i][2], P[j][1], P[j][2]
-    if ((yi > y) ~= (yj > y)) and (x < (xj - xi) * (y - yi) / (yj - yi) + xi) then
-      inside = not inside
-    end
-    j = i
-  end
-  return inside
-end
+local inside2 = require("hhgym-cas-vec").inside
+local function inpoly(x, y, P) return inside2(P, x, y) end
 -- Abstand Punkt-Rand eines Polygons
 local function edgedist(x, y, P)
   local d = math.huge

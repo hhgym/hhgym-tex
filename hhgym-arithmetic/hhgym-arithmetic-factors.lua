@@ -2,7 +2,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 return function(T)
 local K, D, N, R, warn = T.K, T.D, T.N, T.R, T.warn
-local V, E = require("hhgym-base-divisors"), require("hhgym-base-euclidean")
+local V, E = require("hhgym-cas-divisors"), require("hhgym-base-euclidean")
 local max, min, floor, ceil = math.max, math.min, math.floor, math.ceil
 local trim = K.trim
 local function m(s) return "$" .. s .. "$" end

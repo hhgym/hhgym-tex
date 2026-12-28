@@ -5,7 +5,7 @@
 -- Winkel), Mittellinien, Schnittverlauf A-A.
 return function(DG)
 local I = DG.internal
-local Vec = require("hhgym-base-vec")
+local Vec = require("hhgym-cas-vec")
 local num, bool, trim, fmt, warn, namelist, numlist, stripbraces =
   I.num, I.bool, I.trim, I.fmt, I.warn, I.namelist, I.numlist, I.stripbraces
 local vadd, vsub, vmul, vdot, vcross, vnorm, vunit, vlerp =

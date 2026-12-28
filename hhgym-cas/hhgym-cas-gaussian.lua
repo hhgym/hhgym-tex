@@ -1,10 +1,10 @@
--- hhgym-base-gaussian.lua -- genaue komplexe Zahlen a+bi mit Bruechen und Quadratwurzeln
+-- hhgym-cas-gaussian.lua -- genaue komplexe Zahlen a+bi mit Bruechen und Quadratwurzeln
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local G = require('hhgym-base-gaussian')
+--   local G = require('hhgym-cas-gaussian')
 --   Reelle Zahlen R: Summen q1*sqrt(n1) + q2*sqrt(n2) + .. mit Bruechen q; was sich so nicht
 --   schreiben laesst, wird Gleitkommazahl.
---     G.real(3), G.real(q)             aus Zahl oder Bruch (hhgym-base-rational)
+--     G.real(3), G.real(q)             aus Zahl oder Bruch (hhgym-cas-rational)
 --     G.radd, G.rsub, G.rmul, G.rdiv, G.rneg, G.rsqrt, G.rvalue(r), G.rexact(r)
 --     G.cosd(r), G.sind(r)             Winkel in Grad, genau bei Vielfachen von 15
 --     G.rtex(r, o)                     Formel, genau? (o: siehe unten)
@@ -21,8 +21,8 @@
 --      die Eingabe welche enthielt), unit = deg|rad, positive = true: Winkel in [0, 360),
 --      i = Zeichen fuer die imaginaere Einheit, raw = true: G.angletex laesst volle Drehungen stehen
 local G = {}
-local K = require("hhgym-base")
-local Q = require("hhgym-base-rational")
+local S = require("hhgym-cas-text")
+local Q = require("hhgym-cas-rational")
 local abs, floor, max = math.abs, math.floor, math.max
 
 ------------------------------------------------------------------------
@@ -237,7 +237,7 @@ for w in ("sqrt conj abs re im cis exp cos sin pi e i j"):gmatch("%a+") do reser
 G.reserved = reserved
 local funs = { "sqrt", "conj", "abs", "cis", "exp", "cos", "sin", "re", "im" }
 local function prepare(s)
-  s = K.stripbraces(s):gsub("%$", ""):gsub("\\cplxi%s*", "i "):gsub("\\mathrm%s*{([^{}]*)}", " %1 "):gsub("\\left%f[%A]", ""):gsub("\\right%f[%A]", "")
+  s = S.stripbraces(s):gsub("%$", ""):gsub("\\cplxi%s*", "i "):gsub("\\mathrm%s*{([^{}]*)}", " %1 "):gsub("\\left%f[%A]", ""):gsub("\\right%f[%A]", "")
   s = s:gsub("%^%s*{%s*\\circ%s*}", "°"):gsub("%^%s*\\circ", "°"):gsub("\\degree%f[%A]", "°")
   s = s:gsub("\\cdot%f[%A]", "*"):gsub("\\times%f[%A]", "*"):gsub("\\[,;:! ]", " "):gsub("−", "-"):gsub("·", "*")
   for _ = 1, 6 do

@@ -11,15 +11,15 @@
 --   d.mean, d.var, d.mode       Kennzahlen (nil: existiert nicht); d.meanq, d.varq exakt
 --   d:exact(x)                  P(X=x) als Bruch oder nil
 --   V.event(text, d, "X")       Ereignis: "X<=20", "15<=X<=25", "|X-mu|>=2sigma", and or not
---   V.prob(d, E)                Wahrscheinlichkeit als hhgym-base-rational (exakt, wenn moeglich)
+--   V.prob(d, E)                Wahrscheinlichkeit als hhgym-cas-rational (exakt, wenn moeglich)
 --   d.infinite = {mean=,var=}   Moment ist unendlich (nil und nicht infinite: gibt es nicht)
 --   Schiefe, Woelbung, erzeugende und charakteristische Funktion: hhgym-base-characteristics
 --   V.quad(f,a,b,c)             Integral, auch bis inf und mit Singularitaeten an den Enden
 --   V.phi(z), V.probit(p), V.zeta(s,a), V.binomial(k,n,p), V.ibeta(x,a,b), V.igamma(a,x)
 local V = {}
 local K = require("hhgym-base")
-local Q = require("hhgym-base-rational")
-local N = require("hhgym-base-num")
+local Q = require("hhgym-cas-rational")
+local N = require("hhgym-cas-num")
 local floor, ceil, abs, exp, log, sqrt, pi, inf = math.floor, math.ceil, math.abs, math.exp, math.log, math.sqrt, math.pi, math.huge
 local max, min = math.max, math.min
 local strip = K.stripbraces
@@ -39,12 +39,7 @@ local function stirling(n)
   while k <= 15 do k = k + 1 s = s + log(k) end
   return (k + 0.5) * log(k) - k + stirling(k) - s - (n + 0.5) * log(n) + n
 end
-local function lgamma(x)
-  if x < 1 then return lgamma(x + 1) - log(x) end
-  local n = x - 1
-  if n == 0 then return 0 end
-  return (n + 0.5) * log(n) - n + 0.5 * log(2 * pi) + stirling(n)
-end
+local lgamma = N.lgamma
 V.lgamma = lgamma
 -- x ln(x/m) + m - x ohne Ausloeschung
 local function deviance(x, m)
@@ -168,10 +163,7 @@ end
 V.probit = probit
 -- Integral mit doppelt exponentieller Substitution; Singularitaeten nur an den Enden.
 -- b = inf erlaubt, c ist dann die Groessenordnung von x - a
-if not math.sinh then                   -- fehlt in Lua 5.3
-  function math.sinh(x) return (exp(x) - exp(-x)) / 2 end
-  function math.cosh(x) return (exp(x) + exp(-x)) / 2 end
-end
+local sinh, cosh = require("hhgym-cas-real").sinh, require("hhgym-cas-real").cosh
 local function quad(f, a, b, c)
   if a == -inf and b == inf then return quad(f, -inf, 0, c) + quad(f, 0, inf, c) end
   if a == -inf then return quad(function(x) return f(-x) end, -b, inf, c) end
@@ -180,8 +172,8 @@ local function quad(f, a, b, c)
     c = c or 1
     for i = -68, 80 do
       local u = i * h
-      local e = c * exp(pi / 2 * math.sinh(u))
-      local w = e * pi / 2 * math.cosh(u)
+      local e = c * exp(pi / 2 * sinh(u))
+      local w = e * pi / 2 * cosh(u)
       local y = w < 1e300 and f(a + e) or 0
       if y == y and y ~= 0 and abs(y) < inf then s = s + w * y end
     end
@@ -191,9 +183,9 @@ local function quad(f, a, b, c)
   local r = (b - a) / 2
   for i = -64, 64 do
     local u = i * h
-    local v = pi / 2 * math.sinh(abs(u))
-    local d = r * exp(-v) / math.cosh(v)      -- Abstand vom naeheren Ende
-    local w = r * pi / 2 * math.cosh(u) / math.cosh(v) ^ 2
+    local v = pi / 2 * sinh(abs(u))
+    local d = r * exp(-v) / cosh(v)      -- Abstand vom naeheren Ende
+    local w = r * pi / 2 * cosh(u) / cosh(v) ^ 2
     local x = u < 0 and a + d or b - d
     if d > 0 then
       local y = f(x)

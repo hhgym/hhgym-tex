@@ -31,7 +31,8 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [hhgym-spirograph](hhgym-spirograph/) | Das Zeichenspielzeug aus Zahnrad und Stift, mit der Mathematik dahinter. | [de](hhgym-spirograph/hhgym-spirograph-doc-de.pdf), [en](hhgym-spirograph/hhgym-spirograph-doc-en.pdf) |
 | [hhgym-stochastics](hhgym-stochastics/) | Ein Zufallsexperiment angeben und daraus Baum, Tafel, Diagramm und Rechnung erhalten. | [de](hhgym-stochastics/hhgym-stochastics-doc-de.pdf), [en](hhgym-stochastics/hhgym-stochastics-doc-en.pdf) |
 | [hhgym-waves](hhgym-waves/) | Schwingungen und Wellen, gezeichnet aus Wellenlänge, Frequenz und Amplitude. | [de](hhgym-waves/hhgym-waves-doc-de.pdf), [en](hhgym-waves/hhgym-waves-doc-en.pdf) |
-| [hhgym-base](hhgym-base/) | Gemeinsame Basis: Brücke zwischen TeX und Lua mit Zwischenspeicher, gemeinsame Einstellungen, Rechenmodule | [README](hhgym-base/README.md) |
+| [hhgym-base](hhgym-base/) | Gemeinsame Basis: Brücke zwischen TeX und Lua mit Zwischenspeicher, gemeinsame Einstellungen, Module zum Zeichnen und für die Fachgebiete | [README](hhgym-base/README.md) |
+| [hhgym-cas](hhgym-cas/) | Rechenmodule in reinem Lua: Brüche, komplexe Zahlen, Matrizen, Terme, Numerik | [README](hhgym-cas/README.md) |
 | [hhgym-doc](hhgym-doc/) | Gemeinsames Aussehen aller Dokumentationen | [README](hhgym-doc/README.md) |
 
 Bis Dezember 2026 hießen die Pakete **tikz-…** statt **hhgym-…**. Nur der Paketname
@@ -66,7 +67,7 @@ git clone https://github.com/hhgym/hhgym-tex.git "$(kpsewhich -var-value TEXMFHO
 ```
 
 TeX findet dort alle Dateien, auch über Ordnergrenzen hinweg (die Pakete laden
-`hhgym-base`, die Bibliothek sky von hhgym-astro lädt hhgym-sphere, die Dokumentationen laden `hhgym-doc.sty`). Bei MiKTeX den Ordner
+`hhgym-base` und `hhgym-cas`, die Bibliothek sky von hhgym-astro lädt hhgym-sphere, die Dokumentationen laden `hhgym-doc.sty`). Bei MiKTeX den Ordner
 als eigene Wurzel eintragen und die Dateinamen-Datenbank aktualisieren.
 
 Ohne Installation geht es auch mit Suchpfaden:
@@ -95,8 +96,8 @@ TEXINPUTS=/pfad/zu/hhgym-tex//: LUAINPUTS=/pfad/zu/hhgym-tex//: lualatex datei.t
 ## Voraussetzungen
 
 - TikZ/pgf.
-- Der Ordner `hhgym-base` (in diesem Repository): Alle Pakete bauen darauf auf; wer ein Paket
-  einzeln weitergibt, gibt `hhgym-base` mit.
+- Die Ordner `hhgym-base` und `hhgym-cas` (in diesem Repository): Alle Pakete bauen darauf auf; wer ein Paket
+  einzeln weitergibt, gibt beide mit. `hhgym-cas` allein braucht keinen anderen Ordner.
 - hhgym-solids braucht
   [luadraw](https://github.com/pfradin/luadraw) und LuaLaTeX.
 - hhgym-euclid braucht LuaLaTeX sowie tkz-euclide und tkz-elements ab Version 6.00c

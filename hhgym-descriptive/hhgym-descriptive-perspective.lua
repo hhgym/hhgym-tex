@@ -4,7 +4,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 return function(DG)
 local I = DG.internal
-local Vec = require("hhgym-base-vec")
+local Vec = require("hhgym-cas-vec")
 local num, bool, trim, fmt, warn, namelist, stripbraces = I.num, I.bool, I.trim, I.fmt, I.warn, I.namelist, I.stripbraces
 local vadd, vsub, vmul, vdot, vcross, vnorm, vunit, vlerp =
   Vec.add, Vec.sub, Vec.scale, Vec.dot, Vec.cross, Vec.norm, Vec.unit0, Vec.lerp

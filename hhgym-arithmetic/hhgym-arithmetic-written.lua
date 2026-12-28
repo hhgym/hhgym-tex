@@ -28,7 +28,7 @@ local function lhs(op, L, C)
   for i, z in ipairs(L) do s[i] = tex(z, C) end
   return table.concat(s, sign(op, C.lang))
 end
-local function rng(seed) return require("hhgym-base-num").rng(floor(R.num(seed, 1))) end
+local function rng(seed) return require("hhgym-cas-num").rng(floor(R.num(seed, 1))) end
 
 -- Aufgabe lesen; want = erlaubtes Zeichen
 local sample = { ["+"] = "347+285", ["-"] = "532-185", ["*"] = "347*26", [":"] = "3656:8" }

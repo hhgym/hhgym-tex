@@ -5,7 +5,7 @@
 --   T.run{cmd=, opts=, args={..}, defs={{name, zahl}, ..}, scene=, lang=, solutions=, hash=, outfile=}
 --                                               schreibt ein Bild
 --   T.text(cmd, opts, args, defs, lang, solutions, step, highlight)   Text;  T.raw(zahl, groesse, opts, defs)   rohe Zahl
--- Genau gerechnet wird in hhgym-base-gaussian.lua.
+-- Genau gerechnet wird in hhgym-cas-gaussian.lua.
 -- Teile: -plane (Zahlenebene, Punkte, Zeiger), -forms (Umrechnung, Werte), -operations (Rechenarten), -expression (Terme),
 -- -roots (Gleichungen), -geometry (Ortsmengen, Abbildungen),
 -- -euclidean (Geometrie rechnen, Inversion, Saetze), -mappings (Abbildungen, Moebius),
@@ -17,7 +17,7 @@ local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
 local B = require("hhgym-base-table")
-local G = require("hhgym-base-gaussian")
+local G = require("hhgym-cas-gaussian")
 local Pl = require("hhgym-base-place")
 local R = D.reader("hhgym-complex")
 local warn, trim, max, min, floor = R.warn, K.trim, math.max, math.min, math.floor

@@ -458,15 +458,7 @@ local function flatten(loop, n)
   return P
 end
 R.flatten = flatten
-local function inpoly(P, x, y)
-  local r, j = false, #P
-  for i = 1, #P do
-    local a, b = P[i], P[j]
-    if (a[2] > y) ~= (b[2] > y) and x < (b[1] - a[1]) * (y - a[2]) / (b[2] - a[2]) + a[1] then r = not r end
-    j = i
-  end
-  return r
-end
+local inpoly = require("hhgym-cas-vec").inside
 
 function A:region(f)
   local memo = {}
@@ -570,10 +562,10 @@ local function clearance(piece, x, y, q)
   local d, n = huge, false
   for _, l in ipairs(piece.loops) do
     local P = l.poly
+    if inpoly(P, x, y) then n = not n end
     local j = #P
     for i = 1, #P do
       local a, b = P[j], P[i]
-      if (a[2] > y) ~= (b[2] > y) and x < (b[1] - a[1]) * (y - a[2]) / (b[2] - a[2]) + a[1] then n = not n end
       local ux, uy, wx, wy = b[1] - a[1], q * (b[2] - a[2]), x - a[1], q * (y - a[2])
       local u2 = ux * ux + uy * uy
       local t = u2 > 0 and max(0, min(1, (wx * ux + wy * uy) / u2)) or 0

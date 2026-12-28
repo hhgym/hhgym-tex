@@ -15,7 +15,7 @@ local L = require("hhgym-stochastics-distributions")
 local F = require("hhgym-stochastics-inference")
 local K = require("hhgym-base")
 local P = require("hhgym-base-probability")
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local S = require("hhgym-base-statistics")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
@@ -345,7 +345,7 @@ function X.draw_frequency(E, m, o)
     gap(tonumber(b) + 1, tonumber(a) + 1)
   end
   if m.gaps then
-    local rng, all = require("hhgym-base-num").rng(plain(m.seed or 1) or 1), {}
+    local rng, all = require("hhgym-cas-num").rng(plain(m.seed or 1) or 1), {}
     for r = 2, #R do for c = 2, #R[r] do if R[r][c] ~= "" then all[#all + 1] = { r, c } end end end
     local k = plain(m.gaps == true and "" or m.gaps) or m.gaps == "all" and #all or ceil(#all / 3)
     for _ = 1, min(k, #all) do local e = table.remove(all, rng.int(1, #all)) gap(e[1], e[2]) end

@@ -28,4 +28,4 @@ local xs, ys = {}, {} for i = 0, 20 do xs[#xs + 1] = i / 4 ys[#ys + 1] = math.si
 T.near(N.spline(xs, ys)(1.9), math.sin(1.9), 1e-3) T.near(N.spline(xs, ys)(1.25), math.sin(1.25)) T.near(N.linterp({ 0, 2 }, { 1, 5 })(0.5), 2)
 local g1, g2 = N.rng(7), N.rng(7) for _ = 1, 5 do T.eq(g1.uniform(), g2.uniform(), "gleicher Startwert") end
 local fit = N.linfit({ 0, 1, 2, 3 }, { 1, 3, 5, 7 }) T.near(fit.a + fit.b, 3) T.near(fit.a * fit.b, 2)
-local sol = N.solve({ { 0, 2 }, { 1, 1 } }, { 4, 3 }) T.near(sol[1], 1) T.near(sol[2], 2) T.eq(N.solve({ { 1, 1 }, { 1, 1 } }, { 1, 2 }), nil)
+T.eq(N.lgamma(1), 0) T.eq(N.lgamma(2), 0) T.near(N.lgamma(0.5), math.log(math.pi) / 2) T.near(N.lgamma(101), 363.73937555556349)

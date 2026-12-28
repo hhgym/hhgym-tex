@@ -172,7 +172,7 @@ end
 -- Name eines Graphen; a: Angaben aus T.places. Eine Zahl ist die Stelle auf dem gezeichneten
 -- Graphen (0 bis 1 der Laenge), x=2.5 die Stelle auf der x-Achse
 function T.graphlabel(C, V, f, s, a)
-  local finite = function(x) return type(x) == "number" and x == x and abs(x) < math.huge end
+  local finite = T.finite
   local n, w = 400, V.x2 - V.x1
   if a and a.at then
     local L, open = {}, false

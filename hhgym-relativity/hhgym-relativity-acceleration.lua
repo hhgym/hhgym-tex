@@ -11,8 +11,7 @@ local P = T.parts()
 local f, caption, plane, curve, legend, ellipse, new, rn = P.f, P.caption, P.plane, P.curve, P.legend, P.ellipse, P.new, P.rn
 local bool = K.bool
 local function choice(...) return P.choice(warn, ...) end
-local function sinh(x) return (exp(x) - exp(-x)) / 2 end
-local function cosh(x) return (exp(x) + exp(-x)) / 2 end
+local sinh, cosh = require("hhgym-cas-real").sinh, require("hhgym-cas-real").cosh
 local GYEAR = 9.80665 * 365.25 * 86400 / 299792458     -- Erdbeschleunigung in Lj/a^2
 
 ------------------------------------------------------------------------

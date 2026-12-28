@@ -6,11 +6,11 @@
 local X = {}
 local M = require("hhgym-stochastics")
 local K = require("hhgym-base")
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local P = require("hhgym-base-probability")
-local C = require("hhgym-base-combinatorics")
+local C = require("hhgym-cas-combinatorics")
 local D = require("hhgym-base-draw")
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local warn, hue = M.warn, M.hue
 local max, min, abs, floor, ceil, sqrt = math.max, math.min, math.abs, math.floor, math.ceil, math.sqrt
 local sin, cos, pi = math.sin, math.cos, math.pi

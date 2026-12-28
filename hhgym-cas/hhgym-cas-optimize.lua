@@ -1,7 +1,7 @@
--- hhgym-base-optimize.lua -- Ausgleichsrechnung, Extremstellen, lineare Optimierung Schritt fuer Schritt
+-- hhgym-cas-optimize.lua -- Ausgleichsrechnung, Extremstellen, lineare Optimierung Schritt fuer Schritt
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local O = require('hhgym-base-optimize')
+--   local O = require('hhgym-cas-optimize')
 --   O.normal(xs, ys, g)            Normalgleichungen fuer ein Polynom vom Grad g (Brueche): Matrix mit rechter Seite
 --   O.fit(xs, ys, g)               dazu die Koeffizienten {c0, c1, ..} oder nil
 --   O.gaussnewton(f, xs, ys, p, n) f(x, p); Schritte {p=, S=Quadratsumme}
@@ -14,9 +14,9 @@
 --                                  und "optimal" oder "unbounded"
 --   O.region(H, X, Y)              Vieleck aller Punkte in [0,X] x [0,Y] mit a x + b y <= c fuer {a, b, c} aus H
 local O = {}
-local Q = require("hhgym-base-rational")
-local X = require("hhgym-base-matrix")
-local N = require("hhgym-base-num")
+local Q = require("hhgym-cas-rational")
+local X = require("hhgym-cas-matrix")
+local N = require("hhgym-cas-num")
 local abs, max, sqrt = math.abs, math.max, math.sqrt
 local finite = N.finite
 

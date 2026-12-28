@@ -25,7 +25,7 @@
 local A = require('hhgym-base-astro')
 local E = require('hhgym-base-ephem')
 local O = require('hhgym-base-observe')
-local V = require('hhgym-base-vec')
+local V = require('hhgym-cas-vec')
 local K = require('hhgym-base')
 local C = {}
 local floor = math.floor
@@ -56,18 +56,7 @@ function C.fromsidereal(jd0, lon, st, kind)
 end
 
 -- --------------------------------------------------------------- Matrizen (Zeilen)
-local function mul(a, b)
-  local m = {}
-  for i = 1, 3 do
-    m[i] = {}
-    for j = 1, 3 do m[i][j] = a[i][1] * b[1][j] + a[i][2] * b[2][j] + a[i][3] * b[3][j] end
-  end
-  return m
-end
-local function app(m, v) return { V.dot(m[1], v), V.dot(m[2], v), V.dot(m[3], v) } end
-local function tr(m)
-  return { { m[1][1], m[2][1], m[3][1] }, { m[1][2], m[2][2], m[3][2] }, { m[1][3], m[2][3], m[3][3] } }
-end
+local mul, app, tr = V.matmul, V.matvec, V.transpose
 -- Drehung des Achsenkreuzes um die x- bzw. z-Achse
 local function R1(a) return { { 1, 0, 0 }, { 0, cd(a), sd(a) }, { 0, -sd(a), cd(a) } } end
 local function R2(a) return { { cd(a), 0, -sd(a) }, { 0, 1, 0 }, { sd(a), 0, cd(a) } } end

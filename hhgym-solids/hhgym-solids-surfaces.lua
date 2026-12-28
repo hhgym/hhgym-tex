@@ -145,8 +145,7 @@ return function(S)
   surf({ "boy surface", "boysche flaeche", "boysche fläche" }, function(o)
     -- Bryant-Kusner-Parametrisierung
     local a = num(o.a, 1.3)
-    local function cm(x, y) return { x[1] * y[1] - x[2] * y[2], x[1] * y[2] + x[2] * y[1] } end
-    local function cd(x, y) local d = y[1] ^ 2 + y[2] ^ 2 return { (x[1] * y[1] + x[2] * y[2]) / d, (x[2] * y[1] - x[1] * y[2]) / d } end
+    local cm, cd = require("hhgym-cas-complex").mul, require("hhgym-cas-complex").div
     return function(q, u)
       local z = { q * c(u), q * s(u) }
       local z2 = cm(z, z); local z3 = cm(z2, z); local z4 = cm(z2, z2); local z6 = cm(z3, z3)

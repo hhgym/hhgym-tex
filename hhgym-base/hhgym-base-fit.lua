@@ -17,6 +17,7 @@
 -- Fehler werden als Text mit error(.., 0) gemeldet.
 local F = {}
 local V = require("hhgym-base-distributions")
+local N = require("hhgym-cas-num")
 local S = require("hhgym-base-statistics")
 local floor, ceil, abs, sqrt, log, exp, pi, inf = math.floor, math.ceil, math.abs, math.sqrt, math.log, math.exp, math.pi, math.huge
 local max, min = math.max, math.min
@@ -53,13 +54,7 @@ local function root(f, x)
     if fa * fb <= 0 then break end
   end
   if not (fa * fb <= 0) then bad("die Schaetzung findet keine Loesung") end
-  for _ = 1, 200 do
-    local c = (a + b) / 2
-    local fc = f(c)
-    if fc * fa > 0 then a, fa = c, fc else b = c end
-    if b - a < 1e-15 * c then break end
-  end
-  return (a + b) / 2
+  return N.brent(f, a, b, 1e-15 * b)
 end
 -- Newton-Verfahren fuer zwei Gleichungen g(u,v) = 0 mit halbierten Schritten
 local function newton(g, u, v, ok)

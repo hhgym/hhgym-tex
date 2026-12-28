@@ -1,14 +1,14 @@
 -- hhgym-numerics-integration.lua -- Riemann-Summen und Naeherungen fuer Integrale
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-quadrature.lua. Eine Angabe heisst zum Beispiel
+-- Gerechnet wird in hhgym-cas-quadrature.lua. Eine Angabe heisst zum Beispiel
 -- "lower, f=x^2, from=0, to=2, n=4"; T.integral(spec, befehl) liest sie und rechnet.
 return function(T)
 local K, D, M, B, R, warn = T.K, T.D, T.M, T.B, T.R, T.warn
-local I = require("hhgym-base-quadrature")
+local I = require("hhgym-cas-quadrature")
 local View = require("hhgym-base-view")
 local max, min, abs, floor, ceil, huge = math.max, math.min, math.abs, math.floor, math.ceil, math.huge
 local m_ = T.math
-local function finite(x) return type(x) == "number" and x == x and abs(x) < huge end
+local finite = require("hhgym-cas-real").finite
 local function conv(s, z) return T.number(s, z) end
 local function sign(exact) return exact and "=" or "\\approx " end
 local DX = "\\,\\mathrm{d}x"

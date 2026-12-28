@@ -33,7 +33,7 @@ M.empty = empty
 
 local function divides(a, b) return a ~= 0 and b % a == 0 or a == 0 and b == 0 end
 local env = K.mathenv("deg", { teilt = divides, divides = divides,
-  gcd = function(a, b) a, b = abs(a), abs(b) while b > 0 do a, b = b, a % b end return a end,
+  gcd = require("hhgym-cas-real").gcd,
   mod = function(a, b) return a % b end })
 env.ggT = env.gcd
 -- Regel in Lua uebersetzen: Zeichen der Mathematik, einfaches =, "teilt", "mod"

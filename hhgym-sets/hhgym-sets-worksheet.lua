@@ -420,7 +420,7 @@ end
 -- 6. Teiler und Primfaktoren
 ------------------------------------------------------------------------
 local function numbers(r, n, pool, max)      -- n Zahlen mit gemeinsamem Teiler, keine teilt eine andere
-  local N = require("hhgym-base-divisors")
+  local N = require("hhgym-cas-divisors")
   for _ = 1, 200 do
     local L = {}
     for i = 1, n do L[i] = 1 end
@@ -451,7 +451,7 @@ end
 function tasks.divisors(r, en, m, q)
   local mult = r.case == "multiples" or r.case ~= "divisors" and r.int(1, 2) == 2
   local L, N
-  if mult then L, N = r.pick({ { 4, 6 }, { 6, 8 }, { 6, 9 }, { 8, 12 }, { 3, 5 }, { 10, 15 }, { 9, 12 }, { 4, 10 } }), require("hhgym-base-divisors")
+  if mult then L, N = r.pick({ { 4, 6 }, { 6, 8 }, { 6, 9 }, { 8, 12 }, { 3, 5 }, { 10, 15 }, { 9, 12 }, { 4, 10 } }), require("hhgym-cas-divisors")
   else L, N = numbers(r, 2, { 2, 3, 4, 5 }, 60) end
   local v = mult and N.lcm(L) or N.gcd(L)
   local max = mult and v * (v <= 24 and 2 or 1) + r.int(1, 3)
@@ -652,7 +652,7 @@ local topics = {
 }
 function tasks.upset(r, en, m, q)
   local kind = m.case and tostring(m.case) or r.pick({ "read", "draw" })
-  local function deg(k) local n = 0 while k > 0 do n = n + (k & 1); k = k >> 1 end return n end
+  local deg = require("hhgym-cas-real").ones
   if kind == "draw" then
     local L = { {}, {}, {} }
     for i, x in ipairs(r.some({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }, 12)) do

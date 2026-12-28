@@ -12,43 +12,10 @@ local K = {}
 local floor, ceil, sqrt, exp, log = math.floor, math.ceil, math.sqrt, math.exp, math.log
 local pi = math.pi
 
-function K.trim(s) return (tostring(s):gsub("^%s+", ""):gsub("%s+$", "")) end
+-- Text und Zahlausgabe wie im Rechenpaket hhgym-cas
+local S = require("hhgym-cas-text")
+K.trim, K.splittop, K.stripbraces, K.fmt = S.trim, S.splittop, S.stripbraces, S.fmt
 local trim = K.trim
-
--- an Trennzeichen der obersten Ebene trennen ({}, (), [] werden beachtet;
--- der TeX-Abstand \, trennt nicht)
-function K.splittop(s, sep)
-  sep = sep or ","
-  s = s or ""
-  local out, depth, cur = {}, 0, {}
-  for i = 1, #s do
-    local ch = s:sub(i, i)
-    if ch == "{" or ch == "(" or ch == "[" then depth = depth + 1
-    elseif ch == "}" or ch == ")" or ch == "]" then depth = depth - 1 end
-    local thin = ch == "," and s:sub(i - 1, i - 1) == "\\" and s:sub(i - 2, i - 2) ~= "\\"
-    if ch == sep and depth == 0 and not thin then
-      out[#out + 1] = table.concat(cur); cur = {}
-    else cur[#cur + 1] = ch end
-  end
-  out[#out + 1] = table.concat(cur)
-  return out
-end
-
--- aeussere, zusammengehoerende Klammern {..} entfernen
-function K.stripbraces(s)
-  s = trim(s or "")
-  while s:sub(1, 1) == "{" and s:sub(-1) == "}" do
-    local depth, ok = 0, true
-    for i = 1, #s do
-      local ch = s:sub(i, i)
-      if ch == "{" then depth = depth + 1 elseif ch == "}" then depth = depth - 1 end
-      if depth == 0 and i < #s then ok = false; break end
-    end
-    if not ok then break end
-    s = trim(s:sub(2, -2))
-  end
-  return s
-end
 
 -- Position des ersten '=' auf oberster Ebene (oder nil)
 function K.findeq(item)
@@ -82,11 +49,8 @@ function K.parse(str)
 end
 
 -- Umgebungen fuer Ausdruecke wie '360/7' oder 'sqrt(2)/2'
-local function sinh(x) return (exp(x) - exp(-x)) / 2 end
-local function cosh(x) return (exp(x) + exp(-x)) / 2 end
-local function tanh(x) local a, b = exp(x), exp(-x) return (a - b) / (a + b) end
-local function sign(x) return x > 0 and 1 or (x < 0 and -1 or 0) end
-local function clamp1(x) if x > 1 then return 1 elseif x < -1 then return -1 end return x end
+local R = require("hhgym-cas-real")
+local sinh, cosh, tanh, sign, clamp1 = R.sinh, R.cosh, R.tanh, R.sign, R.clamp
 function K.mathenv(unit, extra)
   local env = {
     sqrt = sqrt, abs = math.abs, exp = exp, ln = log, log = log,
@@ -138,15 +102,6 @@ function K.bool(v, default)
   local s = trim(tostring(v)):lower()
   if s == "false" or s == "none" or s == "no" or s == "0" or s == "off" then return false end
   return true
-end
-
--- feste Nachkommastellen, Nullen am Ende weg, nie "-0", nan -> 0
-function K.fmt(x, digits)
-  if x ~= x then x = 0 end
-  local s = string.format("%." .. (digits or 4) .. "f", x)
-  if s:find("%.") then s = s:gsub("0+$", ""):gsub("%.$", "") end
-  if s == "-0" then s = "0" end
-  return s
 end
 
 -- Warnungen ins Log (unter texlua auf stderr); label Vorgabe "Warnung"

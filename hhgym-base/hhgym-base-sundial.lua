@@ -22,10 +22,7 @@ local SD = {}
 local sin, cos, asin, sqrt, abs, rad, deg = math.sin, math.cos, math.asin, math.sqrt, math.abs, math.rad, math.deg
 local EPS = 23.4365
 
-local function dot(a, b) return a[1] * b[1] + a[2] * b[2] + a[3] * b[3] end
-local function cross(a, b)
-  return { a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1] }
-end
+local dot, cross = require("hhgym-cas-vec").dot, require("hhgym-cas-vec").cross
 local M = {}
 M.__index = M
 

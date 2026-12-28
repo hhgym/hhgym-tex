@@ -15,7 +15,7 @@
 --   S.collectordist(n, max)                    {[k]=P(T=k)}; S.collectormean(n), S.collectorvar(n)
 --   S.sumdist(values, probs, n)                Verteilung der Summe als sortierte Liste {x, p}
 --   S.stats(list)                              -> Mittelwert, Standardabweichung (n-1)
--- rng ist ein Generator aus hhgym-base-num: N.rng(seed). Gleicher Startwert, gleiche Folge.
+-- rng ist ein Generator aus hhgym-cas-num: N.rng(seed). Gleicher Startwert, gleiche Folge.
 local S = {}
 local floor, abs, sqrt, pi, inf = math.floor, math.abs, math.sqrt, math.pi, math.huge
 local max, min, sin, cos = math.max, math.min, math.sin, math.cos

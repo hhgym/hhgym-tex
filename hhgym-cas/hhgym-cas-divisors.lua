@@ -1,7 +1,7 @@
--- hhgym-base-divisors.lua -- Teiler, Vielfache, Primfaktoren, ggT und kgV
+-- hhgym-cas-divisors.lua -- Teiler, Vielfache, Primfaktoren, ggT und kgV
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local N = require('hhgym-base-divisors')
+--   local N = require('hhgym-cas-divisors')
 --   N.factors(60)              {{p=2,e=2}, {p=3,e=1}, {p=5,e=1}}
 --   N.primes(60 [, once])      {2,2,3,5} bzw. {2,3,5}
 --   N.divisors(12)             {1,2,3,4,6,12}
@@ -39,7 +39,7 @@ function N.divisors(n)
   table.sort(L)
   return L
 end
-local function gcd(a, b) while b ~= 0 do a, b = b, a % b end return a end
+local gcd = require("hhgym-cas-real").gcd
 function N.gcd(L) local g = 0 for _, n in ipairs(L) do g = gcd(n, g) end return g end
 function N.lcm(L)
   local v = 1

@@ -17,7 +17,7 @@
 -- Schnitten (exakt fuer zwei Kreise), Anordnung der Mittelpunkte und danach alle
 -- Bereiche gemeinsam nach kleinsten Fehlerquadraten (Levenberg-Marquardt).
 local E = {}
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local R = require("hhgym-base-regions")
 local sqrt, abs, min, max, pi = math.sqrt, math.abs, math.min, math.max, math.pi
 

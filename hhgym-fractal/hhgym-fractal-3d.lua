@@ -16,10 +16,7 @@ local fmt, concat = string.format, table.concat
 local num, int, bool, pair, point = H.num, H.int, H.bool, H.pair, H.point
 local warn, setvalue, w = H.warn, H.setvalue, H.w
 local rad = pi / 180
-local function dot(a, b) return a[1]*b[1] + a[2]*b[2] + a[3]*b[3] end
-local function cross(a, b)
-  return {a[2]*b[3] - a[3]*b[2], a[3]*b[1] - a[1]*b[3], a[1]*b[2] - a[2]*b[1]}
-end
+local dot, cross = require("hhgym-cas-vec").dot, require("hhgym-cas-vec").cross
 local function unit(a) local l = sqrt(dot(a, a)); return {a[1]/l, a[2]/l, a[3]/l} end
 
 ---------------------------------------------------------------------------

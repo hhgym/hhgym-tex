@@ -14,7 +14,7 @@
 local C = {}
 local V = require("hhgym-base-distributions")
 local I = require("hhgym-base-inference")
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local floor, abs, sqrt, min, max = math.floor, math.abs, math.sqrt, math.min, math.max
 local function bad(s) error(s, 0) end
 local function dist(name, text) return V.new(name, text, bad) end

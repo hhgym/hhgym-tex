@@ -7,7 +7,7 @@
 -- die TeX bei jedem Aufruf mitgibt ("kind:name=spec;;...").
 local K  = require('hhgym-base')
 local U  = require('hhgym-base-units')
-local N  = require('hhgym-base-num')
+local N  = require('hhgym-cas-num')
 local P  = require('hhgym-base-plot')
 local Mo = require('hhgym-base-model')
 local AP = require('hhgym-base-astrophys')

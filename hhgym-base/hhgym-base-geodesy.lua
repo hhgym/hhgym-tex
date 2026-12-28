@@ -17,10 +17,8 @@ local GD = {}
 local sin, cos, tan, atan, sqrt, floor, abs = math.sin, math.cos, math.tan, math.atan, math.sqrt, math.floor, math.abs
 local rad, deg = math.rad, math.deg
 local exp, log = math.exp, math.log
-local function sinh(x) return (exp(x) - exp(-x)) / 2 end
-local function cosh(x) return (exp(x) + exp(-x)) / 2 end
-local function asinh(x) return x < 0 and -log(-x + sqrt(x * x + 1)) or log(x + sqrt(x * x + 1)) end
-local function atanh(x) return log((1 + x) / (1 - x)) / 2 end
+local R = require("hhgym-cas-real")
+local sinh, cosh, asinh, atanh = R.sinh, R.cosh, R.asinh, R.atanh
 local function wrap(x) return (x + 180) % 360 - 180 end
 
 local a, f = 6378137, 1 / 298.257223563

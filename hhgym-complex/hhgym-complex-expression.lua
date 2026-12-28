@@ -291,8 +291,7 @@ end
 -- Funktionen komplexer Zahlen als Gleitkommazahlen: (x, y, n) -> u, v
 do
   local exp, sin, cos, log, atan, sqrt = math.exp, math.sin, math.cos, math.log, math.atan, math.sqrt
-  local function ch(x) return (exp(x) + exp(-x)) / 2 end
-  local function sh(x) return (exp(x) - exp(-x)) / 2 end
+  local ch, sh = require("hhgym-cas-real").cosh, require("hhgym-cas-real").sinh
   local F = {}
   T.cfun = F
   function F.exp(x, y) local r = exp(x) return r * cos(y), r * sin(y) end

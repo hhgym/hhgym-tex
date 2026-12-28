@@ -1,11 +1,11 @@
 -- hhgym-numerics-determinants.lua -- Determinanten berechnen und veranschaulichen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-matrix.lua; Matrizen wie in hhgym-numerics-linear.lua. Bei Sarrus, Laplace,
+-- Gerechnet wird in hhgym-cas-matrix.lua; Matrizen wie in hhgym-numerics-linear.lua. Bei Sarrus, Laplace,
 -- Leibniz und den Unterdeterminanten duerfen die Eintraege auch Buchstaben sein: "a,b;c,d".
 return function(T)
 local K, D, B, R, warn = T.K, T.D, T.B, T.R, T.warn
-local X = require("hhgym-base-matrix")
-local Q = require("hhgym-base-rational")
+local X = require("hhgym-cas-matrix")
+local Q = require("hhgym-cas-rational")
 local max, min, abs, floor = math.max, math.min, math.abs, math.floor
 local m_, conv, numbers, eq = T.math, T.number, T.numbers, T.eq
 
@@ -336,7 +336,7 @@ T.cmd.numDetVolume = function(_, m, C, a)
   local p2, eye = S.p, S.eye
   local dt = Q.value(X.det(A))
   -- Flaechen: erst die hinteren
-  local function cross(p, q) return { p[2] * q[3] - p[3] * q[2], p[3] * q[1] - p[1] * q[3], p[1] * q[2] - p[2] * q[1] } end
+  local cross = require("hhgym-cas-vec").cross
   local F, hidden = {}, {}
   for k = 1, 3 do
     local i, j = k % 3 + 1, (k + 1) % 3 + 1

@@ -2,7 +2,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 --   local J = require('hhgym-base-joint')
---   j = J.pairs({ {x, y, p}, .. }, "X", "Y")     Werte und Wahrscheinlichkeiten als hhgym-base-rational
+--   j = J.pairs({ {x, y, p}, .. }, "X", "Y")     Werte und Wahrscheinlichkeiten als hhgym-cas-rational
 --   j = J.independent(d1, d2, "X", "Y")          zwei Verteilungen aus hhgym-base-distributions
 --   j = J.normal(mu1, mu2, s1, s2, rho, "X", "Y") zweidimensionale Normalverteilung
 --   j.xs, j.ys, j.P[i][k]                        Werte (Brueche) und Tabelle (nur diskret)
@@ -13,7 +13,7 @@
 --   j.cut                                        weggelassene Wahrscheinlichkeit unendlicher Traeger
 local J = {}
 local K = require("hhgym-base")
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local V = require("hhgym-base-distributions")
 local abs, floor, sqrt, exp, pi, max, min, inf = math.abs, math.floor, math.sqrt, math.exp, math.pi, math.max, math.min, math.huge
 local mt = {}

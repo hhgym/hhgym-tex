@@ -7,7 +7,7 @@
 return function(T)
 local K, B, D, R, G, Pl, warn = T.K, T.B, T.D, T.R, T.G, T.Pl, T.warn
 local Cf, Dc, View = require("hhgym-base-conformal"), require("hhgym-base-domaincolor"), require("hhgym-base-view")
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local X, S0 = T.geo, T.maps
 local abs, min, max, cos, sin, rad, deg, floor, ceil, pi = math.abs, math.min, math.max, math.cos, math.sin, math.rad, math.deg, math.floor, math.ceil, math.pi
 local value, new = G.rvalue, G.new
@@ -278,14 +278,7 @@ local function contour(a, m, C)
     for i, z in ipairs(Z) do P[i] = { G.xy(z) } end
     for i, p in ipairs(P) do local q = P[i % #P + 1] area = area + p[1] * q[2] - p[2] * q[1] end
     if area < 0 then local f, b = c.P, c.b c.P = function(s) return f(b - s) end end   -- gegen den Uhrzeigersinn
-    function inner(x, y)
-      local odd = false
-      for i, p in ipairs(P) do
-        local q = P[i % #P + 1]
-        if (p[2] > y) ~= (q[2] > y) and x < p[1] + (y - p[2]) / (q[2] - p[2]) * (q[1] - p[1]) then odd = not odd end
-      end
-      return odd
-    end
+    function inner(x, y) return require("hhgym-cas-vec").inside(P, x, y) end
     box = { math.huge, -math.huge, math.huge, -math.huge }
     for _, p in ipairs(P) do box = { min(box[1], p[1]), max(box[2], p[1]), min(box[3], p[2]), max(box[4], p[2]) } end
   elseif not Z and #shapes == 1 and shapes[1].kind == "circle" then

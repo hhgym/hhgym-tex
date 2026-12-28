@@ -20,7 +20,7 @@
 local View = {}
 local sin, cos, rad = math.sin, math.cos, math.pi / 180
 
-local function dot(a, b) return a[1] * b[1] + a[2] * b[2] + a[3] * b[3] end
+local dot = require("hhgym-cas-vec").dot
 
 function View.frame(az, el)
   local ca, sa, ce, se = cos(az * rad), sin(az * rad), cos(el * rad), sin(el * rad)

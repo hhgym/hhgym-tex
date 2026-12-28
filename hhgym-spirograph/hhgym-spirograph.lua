@@ -134,7 +134,7 @@ local function evalnum(s, default)
 end
 H.evalnum = evalnum
 
-local function gcd(a, b) while b ~= 0 do a, b = b, a % b end return a end
+local gcd = require("hhgym-cas-real").gcd
 H.gcd = gcd
 -- x ~ p/q (Kettenbruch, q <= 1000)
 local function fraction(x, qmax)

@@ -14,7 +14,7 @@ return function(H)
   -- Zaehnezahlen des Spielzeugs
   local RINGS = { 96, 105, 144, 150 }
   local WHEELS = { 24, 30, 32, 36, 40, 42, 45, 48, 50, 52, 56, 60, 63, 64, 72, 75, 80, 84 }
-  local function rng(O) return require("hhgym-base-num").rng(O.int("seed", 1)).uniform end
+  local function rng(O) return require("hhgym-cas-num").rng(O.int("seed", 1)).uniform end
   local function pairsof(O, text)
     local r = {}
     for _, s in ipairs(K.splittop(K.stripbraces(text or ""))) do

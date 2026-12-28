@@ -10,29 +10,13 @@ local Scene, Quad, Plane = H.Scene, H.Quad, H.Plane
 ------------------------------------------------------- Hauptachsentransformation
 -- Eigenwerte und -vektoren einer symmetrischen 3x3-Matrix (Jacobi)
 local function eigen(M)
-  local A, V = {}, { {1,0,0}, {0,1,0}, {0,0,1} }
-  for i = 1, 3 do A[i] = { M[i][1], M[i][2], M[i][3] } end
-  for _ = 1, 60 do
-    local off = abs(A[1][2]) + abs(A[1][3]) + abs(A[2][3])
-    if off < 1e-15 then break end
-    for p = 1, 2 do for q = p+1, 3 do
-      if abs(A[p][q]) > 1e-300 then
-        local th = (A[q][q] - A[p][p])/(2*A[p][q])
-        local t = (th >= 0 and 1 or -1)/(abs(th) + sqrt(th*th + 1))
-        local c = 1/sqrt(t*t + 1); local s = t*c
-        for k = 1, 3 do local x, y = A[k][p], A[k][q]; A[k][p], A[k][q] = c*x - s*y, s*x + c*y end
-        for k = 1, 3 do local x, y = A[p][k], A[q][k]; A[p][k], A[q][k] = c*x - s*y, s*x + c*y end
-        for k = 1, 3 do local x, y = V[k][p], V[k][q]; V[k][p], V[k][q] = c*x - s*y, s*x + c*y end
-      end
-    end end
-  end
   local res = {}
-  for i = 1, 3 do
-    local v = { V[1][i], V[2][i], V[3][i] }
+  for i, e in ipairs(require("hhgym-cas-matrix").jacobi(M)) do
+    local v = e.vec
     -- Vorzeichen: groesste Komponente positiv
     local b = 1; for k = 2, 3 do if abs(v[k]) > abs(v[b]) + 1e-9 then b = k end end
     if v[b] < 0 then v = mul(v, -1) end
-    res[i] = { l = A[i][i], v = v }
+    res[i] = { l = e.value, v = v }
   end
   return res
 end

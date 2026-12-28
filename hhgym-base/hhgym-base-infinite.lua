@@ -15,7 +15,7 @@ local I = {}
 local K = require("hhgym-base")
 local floor, max, abs = math.floor, math.max, math.abs
 
-local function gcd(a, b) a, b = abs(a), abs(b) while b ~= 0 do a, b = b, a % b end return a end
+local gcd = require("hhgym-cas-real").gcd
 I.gcd = gcd
 
 ------------------------------------------------------------------------

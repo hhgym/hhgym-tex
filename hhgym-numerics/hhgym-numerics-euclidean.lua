@@ -3,7 +3,7 @@
 -- Gerechnet und gezeichnet wird zum grossen Teil in hhgym-base-euclidean.lua.
 return function(T)
 local K, M, B, R, warn = T.K, T.M, T.B, T.R, T.warn
-local E, Q = require("hhgym-base-euclidean"), require("hhgym-base-rational")
+local E, Q = require("hhgym-base-euclidean"), require("hhgym-cas-rational")
 local max, min, abs, floor = math.max, math.min, math.abs, math.floor
 local m_ = T.math
 local function tex(n) return tostring(n) end

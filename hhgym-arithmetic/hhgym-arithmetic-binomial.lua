@@ -4,7 +4,7 @@
 return function(T)
 local K, D, N, Q, R, warn = T.K, T.D, T.N, T.Q, T.R, T.warn
 local P = require("hhgym-base-polynomial")
-local C0 = require("hhgym-base-combinatorics")
+local C0 = require("hhgym-cas-combinatorics")
 local max, min, floor, ceil, sqrt = math.max, math.min, math.floor, math.ceil, math.sqrt
 local trim = K.trim
 

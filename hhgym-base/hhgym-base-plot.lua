@@ -15,7 +15,7 @@
 local P = {}
 
 local abs, log, exp = math.abs, math.log, math.exp
-local function finite(x) return type(x) == "number" and x == x and x ~= math.huge and x ~= -math.huge end
+local finite = require("hhgym-cas-real").finite
 P.finite = finite
 
 function P.num(x)

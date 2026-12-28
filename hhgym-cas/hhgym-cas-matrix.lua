@@ -1,8 +1,8 @@
--- hhgym-base-matrix.lua -- Matrizen: Umformungen mit exakten Bruechen, Zerlegungen, Iterationen
+-- hhgym-cas-matrix.lua -- Matrizen: Umformungen mit exakten Bruechen, Zerlegungen, Iterationen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local X = require('hhgym-base-matrix')
---   A, k = X.parse("2,1|5; 1,3|10")   Matrix aus Bruechen (hhgym-base-rational); k: Zahl der Spalten vor
+--   local X = require('hhgym-cas-matrix')
+--   A, k = X.parse("2,1|5; 1,3|10")   Matrix aus Bruechen (hhgym-cas-rational); k: Zahl der Spalten vor
 --                                     dem Strich, nil ohne Strich; bei Fehlern nil und eine Meldung
 --   X.floats(A)                       dieselbe Matrix aus Lua-Zahlen
 --   X.copy, X.identity(n), X.mul(A, B), X.transpose(A), X.minor(A, i, j), X.det(A)   (Brueche oder Zahlen)
@@ -16,31 +16,35 @@
 --   X.power(A, x, n)                  Potenzmethode: {x=, y=Ax, lambda=}, ..
 --   X.iterate(A, b, x, {method=, steps=, omega=})  Naeherungen; method: jacobi, gauss seidel, sor,
 --                                     gradient, cg; Eintraege {x=, r=Rest, a=Schrittweite, path=Zwischenpunkte}
---   X.solve(A, b)                     Loesung in Lua-Zahlen oder nil
+--   X.solve(A, b, tol)                Loesung von A x = b (Lua-Zahlen oder Brueche); nil, wenn nicht eindeutig
+--   X.solvematrix(A, B, tol)          dasselbe fuer mehrere rechte Seiten: X mit A X = B
+--   X.solvecolumns(A, B, tol)         ohne Kopie: B Liste der rechten Seiten, A und B werden ueberschrieben
+--   X.eigen(M)                        { {value=, vec=}, .. } einer symmetrischen Matrix, Werte steigend
+--   X.jacobi(M)                       dasselbe in der Reihenfolge der Achsen, ohne Festlegung der Vorzeichen
 --   X.condition(A)                    Konditionszahl (Spektralnorm) einer 2x2- oder groesseren Matrix
 --   X.permutations(n)                 { {perm, vorzeichen}, .. } in lexikographischer Reihenfolge
 local X = {}
-local K = require("hhgym-base")
-local Q = require("hhgym-base-rational")
+local S = require("hhgym-cas-text")
+local Q = require("hhgym-cas-rational")
 local abs, sqrt, max = math.abs, math.sqrt, math.max
 local function zero(v) if type(v) == "number" then return abs(v) < 1e-13 end return v.x and abs(v.x) < 1e-13 or Q.iszero(v) end
 X.iszero = zero
 
 function X.parse(s)
   local A, k = {}, nil
-  s = K.stripbraces(K.trim(tostring(s)))
-  for _, z in ipairs(K.splittop(s, ";")) do
-    if K.trim(z) ~= "" then
+  s = S.stripbraces(S.trim(tostring(s)))
+  for _, z in ipairs(S.splittop(s, ";")) do
+    if S.trim(z) ~= "" then
       local r = {}
-      local halves = K.splittop(K.stripbraces(K.trim(z)), "|")
+      local halves = S.splittop(S.stripbraces(S.trim(z)), "|")
       for h, part in ipairs(halves) do
         if h == 2 then
           if k and k ~= #r then return nil, "der Strich steht nicht in jeder Zeile an derselben Stelle" end
           k = #r
         end
-        for _, c in ipairs(K.splittop(part)) do
-          local v = Q.parse(K.trim(c))
-          if not v then return nil, "'" .. K.trim(c) .. "' ist keine Zahl" end
+        for _, c in ipairs(S.splittop(part)) do
+          local v = Q.parse(S.trim(c))
+          if not v then return nil, "'" .. S.trim(c) .. "' ist keine Zahl" end
           r[#r + 1] = v
         end
       end
@@ -263,15 +267,110 @@ function X.iterate(A, b, x, o)
   end
   return L
 end
-function X.solve(A, b)
-  local M = X.floats(A)
-  for i = 1, #M do M[i][#M + 1] = b[i] end
-  local n = #M
-  local S = X.eliminate(M, { pivot = "partial", reduced = true, columns = n })
-  if S.rank < n then return nil end
-  local x = {}
-  for i = 1, n do x[i] = S.last[i][n + 1] end
-  return x
+-- Loest A x = b fuer jede Spalte in B (Liste von Listen) und ueberschreibt dabei A und B.
+-- Rechnet mit Lua-Zahlen und Bruechen; nil, wenn ein Pivot hoechstens tol ist (Vorgabe 1e-13).
+function X.solvecolumns(A, B, tol)
+  local n, m = #A, #B
+  tol = tol or 1e-13
+  for k = 1, n do
+    local p, best = k, abs(Q.value(A[k][k]))
+    for i = k + 1, n do
+      local v = abs(Q.value(A[i][k]))
+      if v > best then p, best = i, v end
+    end
+    if not (best > tol) then return nil end
+    if p ~= k then
+      A[k], A[p] = A[p], A[k]
+      for c = 1, m do B[c][k], B[c][p] = B[c][p], B[c][k] end
+    end
+    local Ak = A[k]
+    for i = k + 1, n do
+      local Ai = A[i]
+      if Q.value(Ai[k]) ~= 0 then
+        local f = Ai[k] / Ak[k]
+        for j = k + 1, n do Ai[j] = Ai[j] - f * Ak[j] end
+        for c = 1, m do B[c][i] = B[c][i] - f * B[c][k] end
+      end
+    end
+  end
+  for c = 1, m do
+    local b = B[c]
+    for i = n, 1, -1 do
+      local Ai, s = A[i], b[i]
+      for j = i + 1, n do s = s - Ai[j] * b[j] end
+      b[i] = s / Ai[i]
+    end
+  end
+  return B
+end
+function X.solve(A, b, tol)
+  local n, M, c = #b, {}, {}
+  for i = 1, n do                                            -- fehlende Eintraege sind 0
+    M[i], c[i] = {}, b[i]
+    for j = 1, n do M[i][j] = A[i][j] or 0 end
+  end
+  local B = X.solvecolumns(M, { c }, tol)
+  return B and c
+end
+function X.solvematrix(A, B, tol)
+  local C = X.solvecolumns(X.copy(A), X.transpose(B), tol)
+  return C and X.transpose(C)
+end
+-- Eigenwerte und -vektoren einer symmetrischen Matrix mit Drehungen nach Jacobi
+function X.jacobi(M)
+  local n, A, V = #M, {}, X.identity(#M)
+  for i = 1, n do A[i] = { table.unpack(M[i]) } end
+  for _ = 1, 100 do
+    local off, dia = 0, 1e-300
+    for i = 1, n do
+      dia = dia + A[i][i] ^ 2
+      for j = i + 1, n do off = off + A[i][j] ^ 2 end
+    end
+    if off <= 1e-30 * dia then break end
+    for p = 1, n - 1 do
+      for q = p + 1, n do
+        if A[p][q] ~= 0 then
+          local th = (A[q][q] - A[p][p]) / (2 * A[p][q])
+          local t = (th >= 0 and 1 or -1) / (abs(th) + sqrt(th * th + 1))
+          local c = 1 / sqrt(t * t + 1)
+          local s = t * c
+          for k = 1, n do
+            local x, y = A[k][p], A[k][q]
+            A[k][p], A[k][q] = c * x - s * y, s * x + c * y
+          end
+          for k = 1, n do
+            local x, y = A[p][k], A[q][k]
+            A[p][k], A[q][k] = c * x - s * y, s * x + c * y
+          end
+          for k = 1, n do
+            local x, y = V[k][p], V[k][q]
+            V[k][p], V[k][q] = c * x - s * y, s * x + c * y
+          end
+        end
+      end
+    end
+  end
+  local r = {}
+  for j = 1, n do
+    local v = {}
+    for i = 1, n do v[i] = V[i][j] end
+    r[j] = { value = A[j][j], vec = v }
+  end
+  return r
+end
+function X.eigen(M)
+  local r = X.jacobi(M)
+  for _, e in ipairs(r) do
+    local v = e.vec
+    for i = 1, #v do                                         -- erste nennenswerte Komponente positiv
+      if abs(v[i]) > 1e-9 then
+        if v[i] < 0 then for k = 1, #v do v[k] = -v[k] end end
+        break
+      end
+    end
+  end
+  table.sort(r, function(a, b) return a.value < b.value end)
+  return r
 end
 -- groesster und kleinster Eigenwert von A^T A mit dem QR-Verfahren
 function X.condition(A)

@@ -4,7 +4,7 @@ local sqrt, abs, floor, pi, deg = math.sqrt, math.abs, math.floor, math.pi, math
 return function(C, H)
 local fmt, trim, bool, sty, num = H.fmt, H.trim, H.bool, H.sty, H.num
 local function T(de, en) return C.lang == "de" and de or en end
-local function gcd(a, b) a, b = abs(a), abs(b); while b > 0 do a, b = b, a % b end return a end
+local gcd = require("hhgym-cas-real").gcd
 
 -- Dezimaltrennzeichen folgt der Sprache
 local function dec(x, d)
@@ -95,7 +95,7 @@ end
 -- \conicTask[kind=, seed=, shift, rotate]{Name}
 function C.cmds.task(spec)
   local m = H.parse(spec.opts).map
-  local N = require("hhgym-base-num")
+  local N = require("hhgym-cas-num")
   local rng = N.rng(floor(num(m.seed, 1))).uniform
   for _ = 1, 5 do rng() end
   store(trim(spec.args[1]), task(rng, trim(m.kind or "random"), bool(m.shift, true), bool(m.rotate, false)))
@@ -189,7 +189,7 @@ end
 -- \conicSheet[n=, seed=, kind=, shift, rotate, columns=]: Aufgabentabelle
 function C.cmds.sheet(spec)
   local m = H.parse(spec.opts).map
-  local N = require("hhgym-base-num")
+  local N = require("hhgym-cas-num")
   local n, seed = floor(num(m.n, 6)), floor(num(m.seed, 1))
   local name = trim(m.name or "task")
   local ks = {}

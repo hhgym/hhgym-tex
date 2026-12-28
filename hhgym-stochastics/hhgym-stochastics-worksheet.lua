@@ -41,7 +41,7 @@ local function cond(a, b, q, en)
   return bar and "P(" .. a .. "\\mid " .. b .. ")" or "P_{" .. b .. "}(" .. a .. ")"
 end
 
-local function gcd(a, b) while b ~= 0 do a, b = b, a % b end return a end
+local gcd = require("hhgym-cas-real").gcd
 
 local tasks = {}
 

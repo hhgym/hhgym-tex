@@ -1,15 +1,15 @@
 -- hhgym-numerics-optimize.lua -- Ausgleichsrechnung, Extremstellen, lineare Optimierung
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-optimize.lua. Angaben:
+-- Gerechnet wird in hhgym-cas-optimize.lua. Angaben:
 --   points={(0,1)(1,3)}, degree=1   oder   points={..}, f=a*e^(b*x), start={1,0.5}, steps=6
 --   golden, f=.., from=, to=, steps=, maximum     parabola, f=.., start=, steps=
 --   gradient, f=x^2+3*y^2, start={2,1}, rate=0.1, steps=20   (auch momentum, newton, nelder mead, annealing)
 --   max={3,2}, A={1,1|4; 1,3|6}
 return function(T)
 local K, D, R, M, warn, N = T.K, T.D, T.R, T.M, T.warn, T.N
-local O = require("hhgym-base-optimize")
-local X = require("hhgym-base-matrix")
-local Q = require("hhgym-base-rational")
+local O = require("hhgym-cas-optimize")
+local X = require("hhgym-cas-matrix")
+local Q = require("hhgym-cas-rational")
 local max, min, abs, floor, sqrt = math.max, math.min, math.abs, math.floor, math.sqrt
 local m_, conv, numbers, eq, list = T.math, T.number, T.numbers, T.eq, T.list
 

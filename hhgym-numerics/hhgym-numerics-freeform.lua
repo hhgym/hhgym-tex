@@ -7,10 +7,10 @@
 return function(T)
 local K, D, R, warn = T.K, T.D, T.R, T.warn
 local F = require("hhgym-base-freeform")
-local I = require("hhgym-base-interpolation")
+local I = require("hhgym-cas-interpolation")
 local max, min, abs, floor, sqrt, huge = math.max, math.min, math.abs, math.floor, math.sqrt, math.huge
 local m_, conv, numbers, list = T.math, T.number, T.numbers, T.list
-local val = require("hhgym-base-rational").value
+local val = require("hhgym-cas-rational").value
 local function readpoints(s)
   local L = {}
   for i, q in ipairs(type(s) == "string" and T.pairs_of(s) or {}) do L[i] = { val(q[1]), val(q[2]) } end

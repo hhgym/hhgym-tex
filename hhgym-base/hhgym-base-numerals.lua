@@ -6,7 +6,7 @@
 --                           "25\\%", "30 472" und Terme wie "3/4+1/2"; nil, Fehlertext
 --       z.kind = integer | decimal | fraction | mixed | percent
 --       z.neg, z.int, z.frac, z.rep   Ziffernfolgen (rep = Periode), beliebig lang
---       z.q                           Bruch (hhgym-base-rational); z.raw = {Zaehler, Nenner}
+--       z.q                           Bruch (hhgym-cas-rational); z.raw = {Zaehler, Nenner}
 --   N.split(text)           Liste von Zahlen: mit ';' getrennt (dann ist ',' das Komma), sonst mit ','
 --   N.fromq(q [, kind])     Zahl zu einem Bruch, mit Periode
 --   N.digit(z, k)           Ziffer an der Stelle 10^k oder nil (ausserhalb der Zahl)
@@ -19,7 +19,7 @@
 --   N.terms(z)              {{ziffer, k}, ...} fuer die Stellenwertsumme
 local N = {}
 local K = require("hhgym-base")
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local trim, rep = K.trim, string.rep
 
 local function clean(int, frac)

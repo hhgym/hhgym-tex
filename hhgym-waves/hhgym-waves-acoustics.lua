@@ -5,7 +5,7 @@
 -- Beschriftungen stehen in L (deutsch, englisch); die Sprache kommt als Option lang.
 return function(T)
 local K, D, W, R = T.K, T.D, T.W, T.R
-local A, N = require("hhgym-base-acoustics"), require("hhgym-base-num")
+local A, N = require("hhgym-base-acoustics"), require("hhgym-cas-num")
 local warn, num, fmt, quantity, sty, cmd = R.warn, R.num, K.fmt, T.quantity, T.sty, T.cmd
 local pi, sin, cos, sqrt, abs, log = math.pi, math.sin, math.cos, math.sqrt, math.abs, math.log
 local max, min, floor, ceil = math.max, math.min, math.floor, math.ceil

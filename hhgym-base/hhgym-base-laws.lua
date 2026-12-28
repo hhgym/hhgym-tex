@@ -287,7 +287,7 @@ local function plain(a)       -- mit Reihenfolge
   return a.op .. "(" .. table.concat(T, ",") .. ")"
 end
 
-local function bits(x) local k = 0 while x > 0 do k = k + (x & 1); x = x >> 1 end return k end
+local bits = require("hhgym-cas-real").ones
 -- von einer Normalform zur kuerzesten Form P
 local function shorten(a, n, cnf, P, push)
   local build = cnf and L.cnf or L.dnf

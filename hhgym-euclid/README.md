@@ -61,6 +61,7 @@ Schraffuren. Nur für dieses Paket: `\euclidset{print=bw}`, für eine Figur: `[p
 | Paket | wofür |
 |---|---|
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
+| [hhgym-cas](../hhgym-cas/) | Rechenmodule der Sammlung, wird selbst geladen |
 | tkz-elements ab 6.00c | rechnet |
 | tkz-euclide | zeichnet |
 | listings | setzt den gezeigten Code |

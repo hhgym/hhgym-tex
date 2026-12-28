@@ -2,7 +2,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 return function(T)
 local K, M, B, R, S, warn = T.K, T.M, T.B, T.R, T.S, T.warn
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local max, min, abs, floor = math.max, math.min, math.abs, math.floor
 local m_ = T.math
 

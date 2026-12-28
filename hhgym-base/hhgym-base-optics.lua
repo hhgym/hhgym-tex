@@ -452,7 +452,7 @@ end
 ------------------------------------------------------------------------
 -- Wellenoptik (alle Laengen in derselben Einheit)
 ------------------------------------------------------------------------
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local function sinc(x) return abs(x) < 1e-9 and 1 or sin(x) / x end
 -- Fernfeld (Fraunhofer) von n Spalten der Breite b im Abstand d, s = sin(Winkel):
 -- Intensitaet und Huellkurve, beide im Maximum 1

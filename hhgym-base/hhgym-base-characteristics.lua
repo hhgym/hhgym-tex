@@ -21,22 +21,8 @@ local lgamma, quad, zeta = V.lgamma, V.quad, V.zeta
 ------------------------------------------------------------------------
 -- 1. Komplexe Zahlen
 ------------------------------------------------------------------------
-local Z = {}
-Z.__index = Z
-local function z(re, im) return setmetatable({ re, im or 0 }, Z) end
-local function lift(a) return type(a) == "number" and z(a) or a end
-function Z.__add(a, b) a, b = lift(a), lift(b) return z(a[1] + b[1], a[2] + b[2]) end
-function Z.__sub(a, b) a, b = lift(a), lift(b) return z(a[1] - b[1], a[2] - b[2]) end
-function Z.__mul(a, b) a, b = lift(a), lift(b) return z(a[1] * b[1] - a[2] * b[2], a[1] * b[2] + a[2] * b[1]) end
-function Z.__div(a, b)
-  a, b = lift(a), lift(b)
-  local n = b[1] * b[1] + b[2] * b[2]
-  return z((a[1] * b[1] + a[2] * b[2]) / n, (a[2] * b[1] - a[1] * b[2]) / n)
-end
-function Z.__unm(a) return z(-a[1], -a[2]) end
-local function size(a) return sqrt(a[1] * a[1] + a[2] * a[2]) end
-local function cexp(a) a = lift(a) local e = exp(a[1]) return z(e * cos(a[2]), e * sin(a[2])) end
-local function clog(a) a = lift(a) return z(log(size(a)), atan(a[2], a[1])) end
+local Z = require("hhgym-cas-complex")
+local z, lift, cexp, clog, size = Z.num, Z.tonum, Z.cexp, Z.clog, Z.abs
 local function cpow(a, k) a = lift(a) if size(a) == 0 then return z(k == 0 and 1 or 0) end return cexp(clog(a) * k) end
 -- Integral einer komplexen Funktion
 local function cquad(f, a, b, c)

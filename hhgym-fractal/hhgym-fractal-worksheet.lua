@@ -10,7 +10,7 @@ local num, int, pair, warn, setvalue = H.num, H.int, H.pair, H.warn, H.setvalue
 ---------------------------------------------------------------------------
 -- Brueche mit ganzen Zahlen
 ---------------------------------------------------------------------------
-local function gcd(a, b) while b ~= 0 do a, b = b, a % b end return abs(a) end
+local gcd = require("hhgym-cas-real").gcd
 local Q = {}
 Q.__index = Q
 local function frac(p, q)

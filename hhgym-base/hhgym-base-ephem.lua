@@ -21,6 +21,7 @@
 -- Quellen: J. Meeus, Astronomical Algorithms (2. Aufl. 1998), Kap. 44 (Jupitermonde,
 -- niedrige Genauigkeit), 45 (Saturnringe), 47 (Mond, die groessten Terme).
 local A = require("hhgym-base-astro")
+local N = require("hhgym-cas-num")
 local E = {}
 local sin, cos, asin, atan, sqrt, abs, floor = math.sin, math.cos, math.asin, math.atan, math.sqrt, math.abs, math.floor
 local rad, deg = math.rad, math.deg
@@ -400,16 +401,7 @@ function E.moonphase(jd)
 end
 
 -- --------------------------------------------------------------- Nullstellen
-local function bisect(f, a, b)
-  local fa = f(a)
-  for _ = 1, 60 do
-    local m = (a + b) / 2
-    local fm = f(m)
-    if (fm < 0) == (fa < 0) then a, fa = m, fm else b = m end
-    if b - a < 1e-6 then break end
-  end
-  return (a + b) / 2
-end
+local function zero(f, a, b) return N.brent(f, a, b, 1e-7) end
 -- alle Nulldurchgaenge von f (stetig bis auf Spruenge um 360) in [jd0, jd1]
 local function crossings(f, jd0, jd1, step, up)
   local out = {}
@@ -419,26 +411,15 @@ local function crossings(f, jd0, jd1, step, up)
     local v2 = f(t2)
     if (v < 0) ~= (v2 < 0) and abs(v - v2) < 180 then
       if up == nil or (up and v2 > v) or (up == false and v2 < v) then
-        out[#out + 1] = bisect(f, t, t2)
+        out[#out + 1] = zero(f, t, t2)
       end
     end
     t, v = t2, v2
   end
   return out
 end
--- Minimum von f in [a, b] (Goldener Schnitt)
-local function golden(f, a, b)
-  local g = (sqrt(5) - 1) / 2
-  local c, d = b - g * (b - a), a + g * (b - a)
-  local fc, fd = f(c), f(d)
-  for _ = 1, 60 do
-    if fc < fd then b, d, fd = d, c, fc; c = b - g * (b - a); fc = f(c)
-    else a, c, fc = c, d, fd; d = a + g * (b - a); fd = f(d) end
-    if b - a < 1e-6 then break end
-  end
-  return (a + b) / 2, f((a + b) / 2)
-end
-E.golden = golden
+-- Stelle und Wert des Minimums von f in [a, b]
+local function minimum(f, a, b) return N.minimize(f, a, b, 1e-13) end
 
 -- --------------------------------------------------------------- Mondphasen
 local phasekinds = { [0] = "new", [90] = "first", [180] = "full", [270] = "last" }
@@ -470,7 +451,7 @@ local function lunar(t)
     local ls, bs = E.sun(x)
     return sep(lm, bm, ls + 180, -bs)
   end
-  local tm, d = golden(s, t - 0.3, t + 0.3)
+  local tm, d = minimum(s, t - 0.3, t + 0.3)
   local _, _, rm = E.moon(tm)
   local _, _, rs = E.sun(tm)
   local pim = deg(asin(RE / rm))
@@ -492,7 +473,7 @@ local function solar(t)
     local ls, bs = E.sun(x)
     return sep(lm, bm, ls, bs)
   end
-  local tm, d = golden(s, t - 0.3, t + 0.3)
+  local tm, d = minimum(s, t - 0.3, t + 0.3)
   local _, _, rm = E.moon(tm)
   local _, _, rs = E.sun(tm)
   local pim = deg(asin(RE / rm))
@@ -548,7 +529,7 @@ function E.events(key, jd0, jd1)
       if inf then
         local ss = deg(asin(RS / (rs * AU)))
         -- kleinster Abstand von der Sonnenmitte
-        local tm, dm = golden(function(x)
+        local tm, dm = minimum(function(x)
           local l1, b1 = E.geo(key, x)
           local l2, b2 = E.sun(x)
           return sep(l1, b1, l2, b2)
@@ -650,7 +631,7 @@ local function skybasis(dx, dy, dz)
   local nx, ny, nz = -sin(dec) * cos(ra), -sin(dec) * sin(ra), cos(dec)
   return { ex, ey, ez }, { nx, ny, nz }
 end
-local function dot(a, b) return a[1] * b[1] + a[2] * b[2] + a[3] * b[3] end
+local dot = require("hhgym-cas-vec").dot
 
 -- Saturnmonde: oskulierende Elemente (JPL Horizons, Ekliptik J2000, um Saturn) zur
 -- Epoche 2027-01-01 0 h TDB; mittlere Laenge L0 = Knoten + Perizentrum + mittlere

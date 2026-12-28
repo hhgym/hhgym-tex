@@ -1,7 +1,7 @@
--- hhgym-base-orthogonal.lua -- Gram-Schmidt-Verfahren und orthogonale Funktionensysteme
+-- hhgym-cas-orthogonal.lua -- Gram-Schmidt-Verfahren und orthogonale Funktionensysteme
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local O = require('hhgym-base-orthogonal')
+--   local O = require('hhgym-cas-orthogonal')
 --   O.gramschmidt(V, inner)          -> L; L[k] = {v=, u=, c={c1, ..}}  mit u = v - Summe c[j] u[j]
 --                                    V: Vektoren (Listen aus Bruechen oder Zahlen) oder andere Objekte mit
 --                                    inner(a, b), O.gramschmidt(V, inner, sub) mit sub(a, c, b) = a - c b
@@ -18,8 +18,8 @@
 --   O.harmonic(l, m, theta, phi)     reelle Kugelflaechenfunktion;  O.zernike(n, m, r, phi)
 --   O.names                          alle Namen in einer Reihenfolge
 local O = {}
-local Q = require("hhgym-base-rational")
-local N = require("hhgym-base-num")
+local Q = require("hhgym-cas-rational")
+local N = require("hhgym-cas-num")
 local abs, max, sqrt, floor, exp, sin, cos, pi = math.abs, math.max, math.sqrt, math.floor, math.exp, math.sin, math.cos, math.pi
 
 ------------------------------------------------------------------------
@@ -234,7 +234,7 @@ end
 ------------------------------------------------------------------------
 -- Kugel und Kreis
 ------------------------------------------------------------------------
-local function factorial(n) local r = 1.0 for i = 2, n do r = r * i end return r end
+local factorial = require("hhgym-cas-real").factorial
 function O.harmonic(l, m, theta, phi)
   local a, x = abs(m), cos(theta)
   local p = 1.0                                              -- P_a^a ohne Vorzeichen (-1)^m

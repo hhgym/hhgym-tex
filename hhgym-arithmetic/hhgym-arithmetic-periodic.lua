@@ -162,7 +162,7 @@ T.cmd.arithPeriodTable = function(_, mm, C, a)
   end
   if #L == 0 then return end
   local factors = K.bool(mm.factors, true)
-  local V = require("hhgym-base-divisors")
+  local V = require("hhgym-cas-divisors")
   local head = { word(C, "Bruch", "fraction"), word(C, "Dezimalzahl", "decimal"), word(C, "Vorperiode", "before period"), word(C, "Periode", "period") }
   if factors then head[5] = word(C, "Nenner", "denominator") end
   local rows = {}

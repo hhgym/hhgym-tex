@@ -6,7 +6,7 @@ local K, D, N, Q, R, warn = T.K, T.D, T.N, T.Q, T.R, T.warn
 local max, min, floor, ceil, pi = math.max, math.min, math.floor, math.ceil, math.pi
 local trim, fmt = K.trim, K.fmt
 local function m(s) return "$" .. s .. "$" end
-local function gcd(a, b) while b ~= 0 do a, b = b, a % b end return a end
+local gcd = require("hhgym-cas-real").gcd
 
 ------------------------------------------------------------------------
 -- Bruch lesen und schreiben (ungekuerzt)
@@ -549,7 +549,7 @@ T.cmd.arithFractionForms = function(_, mm, C, a)
   local blank = K.bool(mm.blank, false)
   local real = {}
   for i, c in ipairs(cols) do if c ~= "picture" and c ~= "hundredths" then real[#real + 1] = i end end
-  local rng = require("hhgym-base-num").rng(floor(R.num(mm.seed, 1)))
+  local rng = require("hhgym-cas-num").rng(floor(R.num(mm.seed, 1)))
   local W, X = {}, { 0 }
   local V = {}
   for i, f in ipairs(L) do V[i] = forms(f, C) end

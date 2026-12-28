@@ -19,23 +19,16 @@ local sin, cos, sqrt, abs, exp, log = math.sin, math.cos, math.sqrt, math.abs, m
 local floor, ceil, max, min, pi = math.floor, math.ceil, math.max, math.min, math.pi
 local rad, deg = pi / 180, 180 / pi
 local function atan2(y, x) return math.atan(y, x) end
-local function clamp(x) if x > 1 then return 1 elseif x < -1 then return -1 end return x end
-local function sinh(x) return (exp(x) - exp(-x)) / 2 end
-local function cosh(x) return (exp(x) + exp(-x)) / 2 end
-local function tanh(x) local e = exp(2 * x); if e == math.huge then return 1 end return (e - 1) / (e + 1) end
-local function asinh(x) return log(x + sqrt(x * x + 1)) end
-local function acosh(x) if x < 1 then x = 1 end return log(x + sqrt(x * x - 1)) end
-local function atanh(x)
-  if x >= 1 then return math.huge elseif x <= -1 then return -math.huge end
-  return 0.5 * log((1 + x) / (1 - x))
-end
+local clamp = require("hhgym-cas-real").clamp
+local R = require("hhgym-cas-real")
+local sinh, cosh, tanh, asinh, acosh, atanh = R.sinh, R.cosh, R.tanh, R.asinh, R.acosh, R.atanh
 local INF = math.huge
 
 -- ---------------------------------------------------------------- komplexe Zahlen
 local K = require("hhgym-base")
 local Pl = require("hhgym-base-place")
-local Z = require("hhgym-base-complex")
-local Vec = require("hhgym-base-vec")
+local Z = require("hhgym-cas-complex")
+local Vec = require("hhgym-cas-vec")
 local View = require("hhgym-base-view")
 local C, cadd, csub, cmul, cdiv = Z.new, Z.add, Z.sub, Z.mul, Z.div
 local cconj, cscale, cabs2, cabs, carg, cexpi = Z.conj, Z.scale, Z.abs2, Z.abs, Z.arg, Z.expi
@@ -1196,21 +1189,7 @@ function H.run(P)
         cloud[#cloud + 1] = { sx, sy }
       end
     end
-    table.sort(cloud, function(a, b) return a[1] < b[1] or (a[1] == b[1] and a[2] < b[2]) end)
-    local function crossz(o_, a, b) return (a[1] - o_[1]) * (b[2] - o_[2]) - (a[2] - o_[2]) * (b[1] - o_[1]) end
-    local lower, upper = {}, {}
-    for _, pnt in ipairs(cloud) do
-      while #lower >= 2 and crossz(lower[#lower - 1], lower[#lower], pnt) <= 0 do lower[#lower] = nil end
-      lower[#lower + 1] = pnt
-    end
-    for i = #cloud, 1, -1 do
-      local pnt = cloud[i]
-      while #upper >= 2 and crossz(upper[#upper - 1], upper[#upper], pnt) <= 0 do upper[#upper] = nil end
-      upper[#upper + 1] = pnt
-    end
-    local hull = {}
-    for i = 1, #lower - 1 do hull[#hull + 1] = lower[i] end
-    for i = 1, #upper - 1 do hull[#hull + 1] = upper[i] end
+    local hull = Vec.hull(cloud)
     local lay = "p" .. V.rankof(nil)
     if o.fill ~= false then
       local s = path(hull, 1, 2) .. "--cycle"

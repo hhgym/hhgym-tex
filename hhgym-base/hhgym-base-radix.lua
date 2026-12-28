@@ -14,7 +14,7 @@
 local B = {}
 local K = require("hhgym-base")
 local N = require("hhgym-base-numerals")
-local Q = require("hhgym-base-rational")
+local Q = require("hhgym-cas-rational")
 local trim = K.trim
 
 function B.digit(v) return v < 10 and tostring(v) or v < 36 and string.char(55 + v) or tostring(v) end

@@ -9,7 +9,7 @@ return function(T)
 if T.kinds.oscillator then return end
 local K, D, W, R = T.K, T.D, T.W, T.R
 local S = require("hhgym-base-oscillation")
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local warn, num, fmt, quantity, sty = R.warn, R.num, K.fmt, T.quantity, T.sty
 local pi, abs, sqrt, sin, cos = math.pi, math.abs, math.sqrt, math.sin, math.cos
 local floor, min, max = math.floor, math.min, math.max
@@ -167,7 +167,7 @@ function make.coupled(m)
   local A = quantity(m.amplitude, 1)
   local x0 = {}
   if m.mode then
-    local e = S.eigen(M)[max(1, min(n, floor(num(m.mode, 1))))].vec
+    local e = require("hhgym-cas-matrix").eigen(M)[max(1, min(n, floor(num(m.mode, 1))))].vec
     local top = 0
     for i = 1, n do top = max(top, abs(e[i])) end
     for i = 1, n do x0[i] = A * e[i] / top end

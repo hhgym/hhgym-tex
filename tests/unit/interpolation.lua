@@ -15,6 +15,6 @@ for _, e in ipairs { "natural", "clamped", "not-a-knot", "periodic" } do
 end
 for _, k in ipairs { "akima", "monotone", "linear" } do local g = I.piecewise(I[k](x, y)) for i = 1, 5 do T.near(g(x[i]), y[i], k) end T.eq(g(9), nil) end
 local cub = I.piecewise(I.spline({ 0, 1, 2, 3 }, { 0, 1, 8, 27 }, "not-a-knot")) T.near(cub(1.5), 3.375, "x^3 genau")
-local z = I.solve(({ { Q.new(2), Q.new(1) }, { Q.new(1), Q.new(3) } }), q { 5, 10 }) T.near(v(z[1]), 1) T.near(v(z[2]), 3)
+local z = T.load("matrix").solve(({ { Q.new(2), Q.new(1) }, { Q.new(1), Q.new(3) } }), q { 5, 10 }) T.near(v(z[1]), 1) T.near(v(z[2]), 3)
 local t = I.chebyshev(-1, 1, 5) T.eq(#t, 5) T.near(t[3], 0) T.near(t[5], math.cos(math.pi / 10))
 T.near(I.bilinear(1, 2, 3, 4, 0.5, 0.5), 2.5)

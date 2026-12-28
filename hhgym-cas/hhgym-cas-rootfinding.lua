@@ -1,7 +1,7 @@
--- hhgym-base-rootfinding.lua -- Nullstellenverfahren mit allen Zwischenschritten
+-- hhgym-cas-rootfinding.lua -- Nullstellenverfahren mit allen Zwischenschritten
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local S = require('hhgym-base-rootfinding')
+--   local S = require('hhgym-cas-rootfinding')
 --   r = S.run{method=, f=, df=, ddf=, x0=, x1=, a=, b=, steps=, tol=, ftol=, round=}
 --     method   "newton", "simplified newton", "halley" (Startwert x0), "secant" (x0, x1),
 --              "fixed point", "steffensen" (Startwert x0, Funktion g; f = g(x) - x, df dazu),
@@ -24,12 +24,12 @@
 --   S.durandkerner(c, n, radius)   alle Nullstellen des Polynoms c[1] + c[2] x + ...: { [0]={{re,im},..}, {..} };
 --                    Koeffizienten: Zahlen oder {re, im}
 local S = {}
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local abs, max, min, huge = math.abs, math.max, math.min, math.huge
 S.family = { newton = "open", ["simplified newton"] = "open", halley = "open", ["fixed point"] = "fixed", steffensen = "fixed", secant = "secant",
   bisection = "bracket", ["regula falsi"] = "bracket", illinois = "bracket", brent = "bracket" }
 S.steps = { newton = 4, ["simplified newton"] = 5, halley = 3, ["fixed point"] = 8, steffensen = 3, secant = 4, bisection = 5, ["regula falsi"] = 4, illinois = 4, brent = 5 }
-local function finite(x) return type(x) == "number" and x == x and x ~= huge and x ~= -huge end
+local finite = require("hhgym-cas-real").finite
 
 local function polish(f, x, a, b)            -- Nullstelle nahe x auf volle Genauigkeit
   if not finite(x) or not finite(f(x)) then return nil end

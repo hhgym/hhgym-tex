@@ -1886,18 +1886,7 @@ function S.painter(g, d)
   local diag = 1
   if d.box then diag = norm(M(d.box[2] - d.box[1], d.box[4] - d.box[3], d.box[6] - d.box[5])) end
   local eps = 1e-4 * diag
-  local function inside(q, poly2)
-    local x, y = q[1], q[2]
-    local c = false
-    local n = #poly2
-    local j = n
-    for i = 1, n do
-      local xi, yi, xj, yj = poly2[i][1], poly2[i][2], poly2[j][1], poly2[j][2]
-      if ((yi > y) ~= (yj > y)) and (x < (xj - xi) * (y - yi) / (yj - yi) + xi) then c = not c end
-      j = i
-    end
-    return c
-  end
+  local function inside(q, poly2) return require("hhgym-cas-vec").inside(poly2, q[1], q[2]) end
   local function hidden(p)
     local x, y = P2(p)
     if x < gx1 or x > gx2 or y < gy1 or y > gy2 then return false end

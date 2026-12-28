@@ -132,15 +132,7 @@ function make.venn(n)
     for j = 0, M - 1 do Q[i][j + 1] = { c[1] + cos(2 * pi * j / M), c[2] + sin(2 * pi * j / M) } end
   end
   local w = 0.2
-  local function inside(P, x, y)
-    local r, j = false, #P
-    for i = 1, #P do
-      local a, b = P[i], P[j]
-      if (a[2] > y) ~= (b[2] > y) and x < (b[1] - a[1]) * (y - a[2]) / (b[2] - a[2]) + a[1] then r = not r end
-      j = i
-    end
-    return r
-  end
+  local inside = require("hhgym-cas-vec").inside
   while #Q < n do
     local k = Q[#Q]
     -- Bogenlaenge und Schnittstellen mit den frueheren Kurven

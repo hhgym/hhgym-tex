@@ -7,7 +7,7 @@
 --   o ist eine Ausgabe von hhgym-base-draw; Stile: <style>, <style> frame, mark, tile, sum, arrow, plus.
 --   P.pairs(text, warn)   liest "4:2,5" zu {{4,2},{5,0},...,{5,5}}
 local P = {}
-local C = require("hhgym-base-combinatorics")
+local C = require("hhgym-cas-combinatorics")
 local K = require("hhgym-base")
 local max, floor = math.max, math.floor
 

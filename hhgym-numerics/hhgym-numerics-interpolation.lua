@@ -1,15 +1,15 @@
 -- hhgym-numerics-interpolation.lua -- Kurven durch gegebene Punkte
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-interpolation.lua, wo es geht mit genauen Bruechen. Eine Angabe
+-- Gerechnet wird in hhgym-cas-interpolation.lua, wo es geht mit genauen Bruechen. Eine Angabe
 -- heisst zum Beispiel "newton, points={(0,1)(1,3)(3,2)}, at=2" oder "spline, f=sin(x), from=0,
 -- to=6, n=5"; T.interpolation(spec, befehl) liest sie und rechnet.
 return function(T)
 local K, D, M, B, R, warn = T.K, T.D, T.M, T.B, T.R, T.warn
-local I = require("hhgym-base-interpolation")
-local Q = require("hhgym-base-rational")
+local I = require("hhgym-cas-interpolation")
+local Q = require("hhgym-cas-rational")
 local max, min, abs, floor, ceil, huge, pi = math.max, math.min, math.abs, math.floor, math.ceil, math.huge, math.pi
 local m_, val = T.math, Q.value
-local function finite(x) return type(x) == "number" and x == x and abs(x) < huge end
+local finite = require("hhgym-cas-real").finite
 local function conv(s, z) return T.number(s, z) end
 
 ------------------------------------------------------------------------

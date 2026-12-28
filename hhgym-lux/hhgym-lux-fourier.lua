@@ -2,10 +2,10 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Eintraege T.cmd.<name> wie in hhgym-lux.lua, Kennwerte in e.values. Transformation,
--- Objekte und Ausbreitung stehen in hhgym-base-fourier. Bilder sind PNG-Dateien neben dem Cache.
+-- Objekte und Ausbreitung stehen in hhgym-cas-fourier. Bilder sind PNG-Dateien neben dem Cache.
 return function(T)
 local K, C = T.K, T.C
-local FT = require("hhgym-base-fourier")
+local FT = require("hhgym-cas-fourier")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local V, U = T.vec, T.out
 local add, sub, unit, dir, perp, len = V.add, V.sub, V.unit, V.dir, V.perp, V.len

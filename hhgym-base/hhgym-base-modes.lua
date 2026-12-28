@@ -14,7 +14,7 @@
 --                               nach Frequenz geordnet, ohne Starrkoerperbewegungen
 -- Die Saite und die Luftsaeule stehen in hhgym-base-waves.lua (W.resonance). Nur Zahlen, keine Einheiten.
 local M = {}
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local sin, cos, exp, sqrt, abs, pi = math.sin, math.cos, math.exp, math.sqrt, math.abs, math.pi
 local max, floor = math.max, math.floor
 
@@ -30,7 +30,7 @@ function M.bar(left, right, n)
   local f, b0
   -- Gleichungen durch cosh geteilt, damit sie auch fuer grosse beta genau bleiben
   local function sech(b) return 2 / (exp(b) + exp(-b)) end
-  local function tanh(b) local e = exp(-2 * b) return (1 - e) / (1 + e) end
+  local tanh = require("hhgym-cas-real").tanh
   if pair == "freefree" or pair == "clampedclamped" then
     f, b0 = function(b) return cos(b) - sech(b) end, (n + 0.5) * pi
   elseif pair == "clampedfree" then f, b0 = function(b) return cos(b) + sech(b) end, (n - 0.5) * pi
@@ -161,30 +161,13 @@ local function legendre(x, n)
   end
   return p, d, e
 end
-local function gauss(n)
-  local X, G = {}, {}
-  for i = 1, n do
-    local x = cos(pi * (i - 0.25) / (n + 0.5))
-    local dp
-    for _ = 1, 50 do
-      local a, b = 1, x
-      for k = 2, n do a, b = b, ((2 * k - 1) * x * b - (k - 1) * a) / k end
-      dp = n * (x * b - a) / (x * x - 1)
-      local h = b / dp
-      x = x - h
-      if abs(h) < 1e-15 then break end
-    end
-    X[i], G[i] = x, 2 / ((1 - x * x) * dp * dp)
-  end
-  return X, G
-end
 
 function M.plate(a, b, nu, terms)
   nu = nu or 0.3
   local n = (terms or 6) * 2 - 1
   local A, B, C = {}, {}, {}           -- Integrale P''P'', P'P', P''P
   for i = 0, n do A[i], B[i], C[i] = {}, {}, {} for j = 0, n do A[i][j], B[i][j], C[i][j] = 0, 0, 0 end end
-  local X, G = gauss(n + 2)
+  local X, G = require("hhgym-cas-quadrature").legendre(n + 2)
   for g = 1, #X do
     local p, d, e = legendre(X[g], n)
     for i = 0, n do for j = 0, n do
@@ -215,7 +198,7 @@ function M.plate(a, b, nu, terms)
             (j == l and u * u * A[i][k] or 0) + (i == k and v * v * A[j][l] or 0)
         end
       end
-      local ev = require("hhgym-base-oscillation").eigen(K)
+      local ev = require("hhgym-cas-matrix").eigen(K)
       for _, z in ipairs(ev) do
         local w2, vec = z.value, z.vec
         local lam = sqrt(max(0, w2)) * a * a

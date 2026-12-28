@@ -5,7 +5,7 @@
 --   T.run{cmd=, opts=, args={..}, lang=, solutions=, hash=, outfile=}   schreibt ein Bild
 --   T.text(cmd, opts, args, lang, solutions)   Text;  T.raw(spec, groesse)   rohe Zahl
 -- Das Argument eines Befehls ist die Angabe eines Verfahrens, z. B. "newton, f=x^2-2, start=2".
--- Gerechnet wird in hhgym-base-rootfinding.lua, Terme liest hhgym-base-term.lua.
+-- Gerechnet wird in hhgym-cas-rootfinding.lua, Terme liest hhgym-cas-term.lua.
 -- Teile: -plot (Koordinatensysteme), -roots (Nullstellen), -polynomial (Horner-Schema, alle
 -- Nullstellen), -iteration (Fixpunkte, Konvergenz), -euclidean (euklidischer Algorithmus),
 -- -integration (Integrale), -interpolation (Kurven durch Punkte), -errors (Ableitungen, Rundungsfehler),
@@ -13,10 +13,10 @@
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
-local M = require("hhgym-base-term")
-local S = require("hhgym-base-rootfinding")
+local M = require("hhgym-cas-term")
+local S = require("hhgym-cas-rootfinding")
 local B = require("hhgym-base-table")
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local R = D.reader("hhgym-numerics")
 local warn, trim, fmt, max, min, floor, abs = R.warn, K.trim, K.fmt, math.max, math.min, math.floor, math.abs
 T.K, T.D, T.M, T.S, T.B, T.R, T.N, T.warn = K, D, M, S, B, R, N, warn
@@ -71,7 +71,7 @@ function T.interval(C, a, b) return "[" .. a .. (C.lang == "en" and "," or ";") 
 -- Text in der Sprache des Dokuments
 function T.say(C, de, en) return C.lang == "de" and de or en end
 -- Listen, endliche Zahlen, Schreibweisen
-function T.finite(x) return type(x) == "number" and x == x and abs(x) < math.huge end
+T.finite = require("hhgym-cas-real").finite
 function T.list(v)
   local L = {}
   for _, s in ipairs(K.splittop(K.stripbraces(type(v) == "string" and v or ""))) do s = trim(s) if s ~= "" then L[#L + 1] = K.stripbraces(s) end end

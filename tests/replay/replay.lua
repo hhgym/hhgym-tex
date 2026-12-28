@@ -26,6 +26,8 @@ local function find(name, ...)
 end
 kpse = { find_file = find, set_program_name = function() end }
 tex, texio, token, luatexbase = nil, nil, nil, nil
+-- ohne LuaTeX fehlt zlib: Bilder dann ungepackt vergleichen
+zlib = zlib or { compress = function(s) return s end }
 local L = assert(loadfile(calls, "t", {}))()
 local values = assert(io.open(out .. "/values.txt", "w"))
 local n = 0

@@ -5,7 +5,7 @@ local K, D, M, B, R, warn = T.K, T.D, T.M, T.B, T.R, T.warn
 local Pl = require("hhgym-base-place")
 local max, min, abs, floor = math.max, math.min, math.abs, math.floor
 local m_ = T.math
-local function finite(x) return type(x) == "number" and x == x and abs(x) < math.huge end
+local finite = require("hhgym-cas-real").finite
 
 ------------------------------------------------------------------------
 -- Werte

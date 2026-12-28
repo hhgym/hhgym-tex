@@ -1,11 +1,11 @@
 -- hhgym-numerics-linear.lua -- lineare Gleichungssysteme, Zerlegungen und Eigenwerte
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-matrix.lua. Eine Matrix heisst "2,1|5; 1,3|10": Zeilen durch Strichpunkt,
+-- Gerechnet wird in hhgym-cas-matrix.lua. Eine Matrix heisst "2,1|5; 1,3|10": Zeilen durch Strichpunkt,
 -- rechte Seite hinter dem Strich. Naeherungsverfahren: "jacobi, A={4,1|1;1,3|2}, start={0,0}, steps=5".
 return function(T)
 local K, D, M, B, R, warn = T.K, T.D, T.M, T.B, T.R, T.warn
-local X = require("hhgym-base-matrix")
-local Q = require("hhgym-base-rational")
+local X = require("hhgym-cas-matrix")
+local Q = require("hhgym-cas-rational")
 local max, min, abs, floor, huge, sqrt = math.max, math.min, math.abs, math.floor, math.huge, math.sqrt
 local m_, finite, conv, list, numbers, eq = T.math, T.finite, T.number, T.list, T.numbers, T.eq
 local function log10(x) return math.log(x, 10) end
@@ -656,7 +656,7 @@ function T.linearquantity(spec, what)
   if name == "determinant" then return Q.value(X.det(G)) elseif name == "condition" then return X.condition(G)
   elseif name == "eigenvalue" then local L = power("A={" .. K.stripbraces(p.map.A) .. "},steps=200", "numValue") return L[#L].lambda
   elseif name == "solution" then
-    local x = X.solve(G, b)
+    local x = X.solve(X.floats(G), b)
     if not x then warn("numValue: das Gleichungssystem ist nicht eindeutig loesbar") return 0 end
     return x[n or 1] or 0
   elseif name == "residual" then local P = read(spec, "numValue") local e = P.L[(n or #P.L - 1) + 1] return e and e.size or 0 end

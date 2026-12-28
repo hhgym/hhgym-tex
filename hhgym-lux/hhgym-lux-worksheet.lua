@@ -9,7 +9,7 @@
 -- seed ab. Sie wird deshalb nicht gespeichert, sondern bei Bedarf neu berechnet.
 return function(T)
 local K, O = T.K, T.O
-local N = require("hhgym-base-num")
+local N = require("hhgym-cas-num")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local abs, max, min, floor = math.abs, math.max, math.min, math.floor
 local rad, deg, sin, cos, asin, atan = math.rad, math.deg, math.sin, math.cos, math.asin, math.atan

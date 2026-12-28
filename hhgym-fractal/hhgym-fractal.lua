@@ -22,7 +22,7 @@ local function warn(s) warnings[#warnings + 1] = s end
 
 local K = require('hhgym-base')
 local Pl = require('hhgym-base-place')
-local Z = require('hhgym-base-complex')
+local Z = require('hhgym-cas-complex')
 local PNG = require('hhgym-base-png')
 local mathenv = setmetatable(K.mathenv('deg'), {__index = math})  -- Winkel in Grad wie ueberall
 

@@ -1,11 +1,11 @@
 -- hhgym-numerics-ode.lua -- gewoehnliche Differentialgleichungen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-ode.lua. Eine Angabe heisst zum Beispiel
+-- Gerechnet wird in hhgym-cas-ode.lua. Eine Angabe heisst zum Beispiel
 --   "heun, f=y-x, from=0, start=1, h=0.5, steps=4"           y' = f(x, y)
 --   "leapfrog, f=y, g=-sin(x), start={1,0}, h=0.2, steps=60"  x' = f(x, y), y' = g(x, y)
 return function(T)
 local K, D, M, B, R, warn = T.K, T.D, T.M, T.B, T.R, T.warn
-local O = require("hhgym-base-ode")
+local O = require("hhgym-cas-ode")
 local max, min, abs, floor, huge = math.max, math.min, math.abs, math.floor, math.huge
 local m_, finite, conv, list, numbers, eq = T.math, T.finite, T.number, T.list, T.numbers, T.eq
 local function log10(x) return math.log(x, 10) end

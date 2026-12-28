@@ -6,6 +6,7 @@
 -- eine Summe von Kreisbewegungen A e^{i(w t + p)}.
 local Cu = require("hhgym-base-curves")
 local K = require("hhgym-base")
+local lcm = require("hhgym-cas-real").lcm
 local cos, sin, pi, abs, max, ceil, floor = math.cos, math.sin, math.pi, math.abs, math.max, math.ceil, math.floor
 
 return function(H)
@@ -43,7 +44,7 @@ return function(H)
     -- Kreisbewegungen; T Runden von Rad 1 bis zum Schliessen (Brueche p/q)
     local E, rot, rp, T = {}, 0, 0, 1         -- rot = Drehrate, rp = Anfangswinkel des Koerpers
     local start = O.num("start", 0) * pi / 180
-    local function lcm(x) local _, q = H.fraction(x) T = T // H.gcd(T, q) * q end
+    local function turns(x) local _, q = H.fraction(x) T = lcm(T, q) end
     for i, w in ipairs(W) do
       local R, r = m * w.on / 2, m * w.Z / 2
       -- Aussenverzahnung hat bei Winkel 0 eine Luecke: um einen halben Zahn versetzen
@@ -55,7 +56,7 @@ return function(H)
       rp = rp + d + k * t0 + base
       rot = rot + k * rate
       w.rot, w.phase, w.n = rot, rp, #E
-      lcm(E[#E][2]); lcm(rot)
+      turns(E[#E][2]); turns(rot)
     end
     local last = W[#W]
     local L = { r = m * last.Z / 2, m = m, n = max(1, O.int("hole count", 9)), layout = O.str("hole layout") }

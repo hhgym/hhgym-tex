@@ -7,7 +7,7 @@ local max, min, floor, ceil, abs = math.max, math.min, math.floor, math.ceil, ma
 local trim, gcd = K.trim, F.gcd
 local LIMIT = 10 ^ 12                                  -- groesser wird keine Zahl
 local function m(s) return "$" .. s .. "$" end
-local function lcm(a, b) return a // gcd(a, b) * b end
+local lcm = require("hhgym-cas-real").lcm
 
 ------------------------------------------------------------------------
 -- Term lesen: Summe von Produkten.  { {sign=1, {op="*", f=..}, {op=":", f=..}}, ... }
