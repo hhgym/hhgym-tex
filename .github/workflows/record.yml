@@ -1,0 +1,51 @@
+# Schreibt alle Lua-Aufrufe der Dokumentationen mit (Eingaben fuer tests/replay).
+# Nur von Hand (Run workflow); das Ergebnis kommt auf den Zweig, auf dem der Lauf gestartet wird.
+name: Aufrufe aufzeichnen
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: plan
+        run: echo "packages=$(.github/scripts/plan-docs.sh all)" >> "$GITHUB_OUTPUT"
+  record:
+    needs: plan
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.plan.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          git config --global --add safe.directory "$PWD"
+          .github/scripts/record-calls.sh "${{ matrix.package }}"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: rec-${{ matrix.package }}
+          path: _rec/
+          retention-days: 14
+
+  pack:
+    needs: record
+    if: always() && needs.record.result != 'skipped'
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: rec-*
+          path: _rec
+      - name: Packen, pruefen und auf den Zweig legen
+        run: .github/scripts/commit-calls.sh

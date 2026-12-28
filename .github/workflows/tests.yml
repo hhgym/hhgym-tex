@@ -1,0 +1,56 @@
+# Tests der Rechenmodule bei jedem Push, dazu Vergleich der Rechenausgaben zweier Staende
+# von Hand (Run workflow, Eingabe: alter Stand) oder mit "[vergleich]" in der Commit-Nachricht
+# auf einem Arbeitszweig (verglichen wird dann mit main).
+name: Tests
+on:
+  push:
+    paths: ['**.lua', '**.sty', '**.code.tex', 'tests/**', '.github/workflows/tests.yml', '.github/scripts/compare-tex.sh']
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'alter Stand, mit dem verglichen wird (Zweig, Tag oder Commit)'
+        default: 'origin/main~1'
+permissions:
+  contents: read
+env:
+  BASE: ${{ github.event.inputs.base || 'origin/main' }}
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: texlua tests/run.lua
+  replay:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[vergleich]')
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - run: |
+          git config --global --add safe.directory '*'
+          set -o pipefail
+          tests/replay/compare.sh "$BASE" | tee bericht.txt
+      - if: always()
+        run: printf '```\n%s\n```\n' "$(cat bericht.txt)" >> "$GITHUB_STEP_SUMMARY"
+  latex:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[vergleich]')
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [hhgym-euclid, hhgym-solids, hhgym-descriptive]
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - run: |
+          git config --global --add safe.directory '*'
+          set -o pipefail
+          command -v pdftotext > /dev/null || { apt-get update -qq && apt-get install -yqq poppler-utils; } > /dev/null
+          .github/scripts/compare-tex.sh "$BASE" "${{ matrix.package }}" | tee bericht.txt
+      - if: always()
+        run: |
+          r=$(head -c 3000 bericht.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::notice title=${{ matrix.package }}::$r"
