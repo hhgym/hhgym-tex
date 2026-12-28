@@ -18,6 +18,9 @@ Auf GitHub laufen die Tests der Rechenmodule bei jedem Push. Die beiden Vergleic
 startet man im Reiter „Actions“ unter „Tests“ oder mit `[vergleich]` in der
 Commit-Nachricht auf einem Arbeitszweig.
 
+Bei hhgym-solids ist der PDF-Text nur ein Hinweis: Einige Seiten der Dokumentation sind
+auch bei gleichem Code von Lauf zu Lauf verschieden. Die berechneten Dateien müssen gleich sein.
+
 `tests/replay/calls` enthält die aufgezeichneten Aufrufe. Nach neuen Beispielen in den
 Dokumentationen erneuert sie der Lauf „Aufrufe aufzeichnen“. `PRUEFUNG.txt` vergleicht
 die Wiederholung mit dem LaTeX-Lauf der Aufzeichnung. Bei hhgym-lux weichen dort
