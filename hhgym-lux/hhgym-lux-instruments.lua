@@ -22,18 +22,7 @@ local function o(t)
   return table.concat(r, ",")
 end
 local function xy(p) return "(" .. n8(p[1]) .. "," .. n8(p[2]) .. ")" end
-local function name(W, m, kind)
-  if m.name and m.name ~= true then return trim(K.stripbraces(m.name)) end
-  W.count = (W.count or 0) + 1
-  return "lux-" .. kind .. "-" .. W.count
-end
-local function start(W, m, args, kind, rest)
-  local p = T.point(W, args[1], { 0, 0 })
-  local e = { kind = kind, name = name(W, m, kind), m = m, rest = rest, o = p, values = {} }
-  T.setpt(W, e, "", p)
-  function e.p(x, y) return { p[1] + x, p[2] + (y or 0) } end
-  return e
-end
+local function start(W, m, args, kind, rest) return T.start(W, m, args[1], kind, rest) end
 -- Strahlen { {Punkt, Richtung}, ... } verfolgen
 local function trace(W, starts, hits)
   local r = {}

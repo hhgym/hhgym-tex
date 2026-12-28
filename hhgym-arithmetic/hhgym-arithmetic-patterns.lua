@@ -7,10 +7,7 @@ local fmt = K.fmt
 local function m(s) return "$" .. s .. "$" end
 local function qtex(q, F) return N.tex(N.fromq(q, "fraction"), { lang = F.lang, group = F.group, format = "auto" }) end
 local function int(v, default, lo, hi) return max(lo, min(hi, floor(R.num(v, default)))) end
-local function circle(o, style, x, y, r)
-  o:emit(("\\path[%s] (%s,%s) circle[radius=%s];"):format(style, fmt(x), fmt(y), fmt(r)))
-  o:track(x - r, y - r) o:track(x + r, y + r)
-end
+local circle = T.circle
 
 ------------------------------------------------------------------------
 -- Term einer Folge

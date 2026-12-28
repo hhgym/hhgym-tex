@@ -14,29 +14,16 @@ local rad, deg = math.rad, math.deg
 local function sd(x) return sin(rad(x)) end
 local function cd(x) return cos(rad(x)) end
 
+local Pa = require('hhgym-astro-parts')
+
 return function(A, H)
   local err = H.err
   local function f4(x) return string.format("%.4f", x) end
   local function pt(x, y) return "(" .. f4(x) .. "," .. f4(y) .. ")" end
-  local function guard(f)
-    return function(...)
-      local ok, r = pcall(f, ...)
-      if ok then return r end
-      return err(tostring(r))
-    end
-  end
-  local function L(lang, de, en) return lang == "de" and de or en end
-  local function tikzrest(O_, known)
-    local t = {}
-    for _, it in ipairs(O_.order) do
-      if not known[it.k] then t[#t + 1] = it.raw end
-    end
-    return table.concat(t, ",")
-  end
-  local function opt(base, rest)
-    if rest and rest ~= "" then return "[" .. base .. "," .. rest .. "]" end
-    return "[" .. base .. "]"
-  end
+  local guard = Pa.guard(err)
+  local L = Pa.L
+  local tikzrest = Pa.tikzrest
+  local opt = Pa.opt
   -- Datum "JJJJ-MM-TT[ hh:mm]" oder "JJJJ-MM-TTThh:mm" -> JD (UT); Vorgabe 0 Uhr
   local function jdof(s, h0)
     s = K.trim(tostring(s or ""))
@@ -61,12 +48,7 @@ return function(A, H)
     return ds .. string.format(", %02d:%02d\\,UT", hh, mm)
   end
   A.datestr = datestr
-  local function fmtnum(x, digits, lang)
-    local s = string.format("%." .. (digits or 1) .. "f", x)
-    if s:match("^%-0%.?0*$") then s = s:sub(2) end
-    if lang == "de" then s = s:gsub("%.", "{,}") end
-    return s
-  end
+  local fmtnum = Pa.fmtnum
   local function labelmode(v)
     v = K.trim(tostring(v or "true"))
     if v == "solution" or v == "solutions" then return "solution" end
@@ -350,7 +332,6 @@ return function(A, H)
   end
   local function ll(p) return string.format("%.3f,%.3f", p[1], p[2]) end
   local function plist(pts) local t = {}; for i, p in ipairs(pts) do t[i] = ll(p) end; return table.concat(t, ";") end
-  local function sty(base, v) if v and v ~= "" then return base .. "," .. v end return base end
   A.eclipsemap = guard(function(date, spec, lang)
     local m = K.parse(spec).map
     local ev = findeclipse(m.type, date)

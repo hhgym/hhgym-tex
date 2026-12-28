@@ -8,18 +8,14 @@ local TZ = require('hhgym-base-timezone')
 local SD = require('hhgym-base-sundial')
 local floor, abs, sin, cos, tan, rad, deg, sqrt, max, min = math.floor, math.abs, math.sin, math.cos, math.tan, math.rad, math.deg, math.sqrt, math.max, math.min
 
+local Pa = require('hhgym-astro-parts')
+
 return function(A, H)
   local X = A._obs
   local L, fmtnum = X.L, X.fmtnum
   -- geschuetztes Leerzeichen als Befehl, da das Ergebnis mit festen Kategoriecodes gelesen wird
-  local function guard(f)
-    return X.guard(function(...) return (f(...):gsub("~", "\\nobreakspace{}")) end)
-  end
-  local function f3(x)
-    local s = string.format("%.3f", x)
-    return s == "-0.000" and "0.000" or s
-  end
-  local function pt(x, y) return "(" .. f3(x) .. "," .. f3(y) .. ")" end
+  local guard = Pa.guardspace(X.guard)
+  local f3, pt = Pa.f3, Pa.point
 
   ---------------------------------------------------------------------------
   -- Angaben lesen

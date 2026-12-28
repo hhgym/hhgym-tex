@@ -64,11 +64,7 @@ end
 -- Pfeil laengs einer lokalen Strecke
 function Pen:arrow(style, x1, y1, x2, y2) self:line(opts(style, "lux device arrow"):sub(2, -2), { x1, y1, x2, y2 }) end
 
-local function cat(...)
-  local r = {}
-  for _, t in ipairs{ ... } do for _, x in ipairs(t) do r[#r+1] = x end end
-  return r
-end
+local cat = K.concat
 -- Linsenumriss: Woelbung a (Eintritt) und b (Austritt), Randdicke e
 local function lensshape(D, a, b, e)
   local h, t = D.h, {}

@@ -366,12 +366,7 @@ function S.run(P)
 
   local places = Pl.read(P.pos, P.dist, warn)          -- pos und dist der Szene
   -- Lage einer Beschriftung: eigene Optionen und die der Szene
-  local function placing(o, ...)
-    local own = Pl.read(o.pos, o.dist, warn)
-    local a = Pl.pick(places, own, o.key, ...)
-    for _, k in ipairs(own and own:unused() or {}) do warn("pos/dist: keine Beschriftung " .. k) end
-    return a
-  end
+  local placing = Pl.placing(places, warn)
   local function getp(name, op)
     local p = pts[name]
     if not p then

@@ -8,38 +8,17 @@ local U = require('hhgym-base-units')
 local C = require('hhgym-base-cosmology')
 local log10 = math.log10
 
+local Pa = require('hhgym-astro-parts')
+
 return function(A, H)
   local err = H.err
-  local function guard(f)
-    return function(...)
-      local ok, r = pcall(f, ...)
-      if ok then return r end
-      return err(tostring(r))
-    end
-  end
-  local function L(lang, de, en) return lang == "de" and de or en end
+  local guard = Pa.guard(err)
+  local L = Pa.L
   local function f4(x) return string.format("%.5g", x) end
-  local function fmtnum(x, digits, lang)
-    local s = string.format("%." .. (digits or 1) .. "f", x)
-    if s:match("^%-0%.?0*$") then s = s:sub(2) end
-    if lang == "de" then s = s:gsub("%.", "{,}") end
-    return s
-  end
+  local fmtnum = Pa.fmtnum
   local function num(s, d) return K.eval(s or "") or d end
-  local function items(s)
-    local out = {}
-    for x in tostring(s or ""):gmatch("[^;]+") do
-      x = K.trim(x)
-      if x ~= "" then out[#out + 1] = x end
-    end
-    return out
-  end
-  local function head(m, opts)
-    opts = "astro axis, width=" .. (m.width or "11cm") .. ", height=" .. (m.height or "7cm") .. ", " .. opts
-    if m.title then opts = opts .. ", title={" .. K.stripbraces(tostring(m.title)) .. "}" end
-    if m.axis then opts = opts .. "," .. K.stripbraces(tostring(m.axis)) end
-    return "\\begin{axis}[" .. opts .. "]"
-  end
+  local items = K.items
+  local head = Pa.head
   local function coords(pts)
     local t = {}
     for _, p in ipairs(pts) do
@@ -75,12 +54,7 @@ return function(A, H)
         m.H0 and ("H0=" .. m.H0) or "H0=67.4", m.Om and ("Om=" .. m.Om) or "Om=0.315",
         m.Ol and ("Ol=" .. m.Ol) or "Ol=0.685", "radiation=true" }, ",")) or "planck18")
   end
-  local function dataplots(out, reg, m, spec, style, lang)
-    if not m.data then return end
-    for _, nm in ipairs(items(K.stripbraces(tostring(m.data)))) do
-      out[#out + 1] = A.data(reg, nm, spec, style, lang)
-    end
-  end
+  local dataplots = Pa.dataplots(A)
 
   ---------------------------------------------------------------------------
   -- Skalenfaktor a(t)

@@ -495,7 +495,7 @@ end
 ------------------------------------------------------------------------
 -- Formeln
 ------------------------------------------------------------------------
-local function say(o, de, en) return "\\text{" .. (o.lang == "en" and en or de) .. "}" end
+local say = require("hhgym-cas-text").word
 local function reason(r, o)
   return r.kind == "undefined" and say(o, "ist nicht definiert", "is not defined") or say(o, "nicht bestimmt", "not determined")
 end

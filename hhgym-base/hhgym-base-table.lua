@@ -5,7 +5,9 @@
 --   B.width(s)                    geschaetzte Breite einer Formel in cm bei 10 pt
 --   B.pick(v, seed, n)            Auswahl von Luecken: Zahl der Luecken mit Startzahl oder "all"
 --   B.gaps(v, seed, n, warn)      wie pick, dazu eine Liste von Nummern: "2,5"
---   B.nice(top, n)                runde Teilung 1, 2, 5 mal Zehnerpotenz fuer etwa n Teile
+--   B.nice(top, n, slack)         runde Teilung 1, 2, 5 mal Zehnerpotenz fuer etwa n Teile; slack: um diesen
+--                                 Anteil darf der Schritt zu klein sein (Vorgabe 1e-9)
+--   B.gapset(m, n, seed, warn)    Luecken aus den Optionen blank (alle) und gaps
 --   right, low = B.draw(o, t)     Tabelle in die Ausgabe o aus hhgym-base-draw zeichnen
 --     t.style   Vorsilbe der Stile: "<style> head", "head label", "number", "table", "table frame",
 --               "solution"
@@ -54,10 +56,14 @@ function B.gaps(v, seed, n, warn)
   end
   return S
 end
-function B.nice(top, n)
+function B.gapset(m, n, seed, warn)
+  if K.bool(m.blank, false) then return B.pick("all", 1, n) end
+  return m.gaps and B.gaps(m.gaps, seed, n, warn) or {}
+end
+function B.nice(top, n, slack)
   local r = top / n
   local p = 10 ^ floor(math.log(r, 10) + 1e-9)
-  for _, f in ipairs { 1, 2, 5, 10 } do if f * p >= r * (1 - 1e-9) then return f * p end end
+  for _, f in ipairs { 1, 2, 5, 10 } do if f * p >= r * (1 - (slack or 1e-9)) then return f * p end end
 end
 
 function B.draw(o, t)

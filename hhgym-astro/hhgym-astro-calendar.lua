@@ -8,19 +8,15 @@ local TZ = require('hhgym-base-timezone')
 local C = require('hhgym-base-calendar')
 local floor, abs, sin, cos, rad, max, min = math.floor, math.abs, math.sin, math.cos, math.rad, math.max, math.min
 
+local Pa = require('hhgym-astro-parts')
+
 return function(A, H)
   local X = A._obs
   local L, fmtnum = X.L, X.fmtnum
   -- geschuetztes Leerzeichen als Befehl, da das Ergebnis mit festen Kategoriecodes gelesen wird
-  local function guard(f)
-    return X.guard(function(...) return (f(...):gsub("~", "\\nobreakspace{}")) end)
-  end
+  local guard = Pa.guardspace(X.guard)
   local G = C.calendars.gregorian
-  local function f3(x)
-    local s = string.format("%.3f", x)
-    return s == "-0.000" and "0.000" or s
-  end
-  local function pt(x, y) return "(" .. f3(x) .. "," .. f3(y) .. ")" end
+  local f3, pt = Pa.f3, Pa.point
   local MON = { de = C.calendars.gregorian.months.de, en = C.calendars.gregorian.months.en }
   local DAY = { de = { [0] = "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag" },
     en = { [0] = "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" } }

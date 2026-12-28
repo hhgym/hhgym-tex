@@ -17,27 +17,12 @@ local GYEAR = 1.03226                        -- Erdbeschleunigung in Lichtjahren
 local CB = 299.792458                        -- r in m = p in MeV/c / (CB * B in T)
 
 local function bool(v, default) return K.bool(v, default) end
-local function speed(x, default)
-  local v = num(x, default)
-  if abs(v) >= 1 then warn("|v| muss kleiner als c sein"); v = v > 0 and 0.99 or -0.99 end
-  return v
-end
-local function names(m, default)
-  local s, d = K.splittop(str(m.names, default)), K.splittop(default)
-  for i = 1, #d do s[i] = K.trim(s[i] or d[i]) end
-  return s
-end
-local function choice(name, x, list)
-  for w in list:gmatch("[^;]+") do if w == x then return x end end
-  warn(name .. ": " .. list:gsub(";", ", ")); return (list:match("[^;]+"))
-end
-local function flat() return "frames={S},axes=none,ticks=none,unit=1" end
-local function new(name, opts) cmd[name] = { opts = D.set(opts), build = function() return {} end, scene = flat } end
-local function rn(x) return "\\relnum{" .. K.fmt(x, 6) .. "}" end
-local function arc(o, style, p, r, a, b)
-  o:param(style, function(z) return p[1] + r * cos(z), p[2] + r * sin(z) end,
-    function(z) return -r * sin(z), r * cos(z) end, a, b, max(1, floor(abs(b - a) / 0.6 + 0.99)))
-end
+local speed = P.speed
+local names = P.names
+local choice = P.choice
+local new = P.new
+local rn = P.rn
+local arc = P.arc
 local step, plane, curve, legend = P.step, P.plane, P.curve, P.legend
 local function words(W) return W.lang == "de" and { "relativistisch", "klassisch", "Messung" } or { "relativistic", "classical", "measurement" } end
 

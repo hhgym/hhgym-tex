@@ -177,6 +177,15 @@ end
 -- eigene Angaben und die der Szene zusammen, zum Beispiel fuer Pl.nodes; nil, wenn alle fehlen
 local B = {}
 B.__index = B
+-- Leser fuer Kerne mit pos und dist an der Szene und am Objekt o: function(o, ...) wie Pl.pick
+function Pl.placing(scene, fail)
+  return function(o, ...)
+    local own = Pl.read(o.pos, o.dist, fail)
+    local a = Pl.pick(scene, own, o.key, ...)
+    for _, k in ipairs(own and own:unused() or {}) do fail("pos/dist: keine Beschriftung " .. k) end
+    return a
+  end
+end
 function Pl.both(pos, dist, scenepos, scenedist, fail)
   local own, scene = Pl.read(pos, dist, fail), Pl.read(scenepos, scenedist, fail)
   return (own or scene) and setmetatable({ own = own, scene = scene }, B)
@@ -211,6 +220,11 @@ function Pl.node(a, p, side, gap)
   return { p[1] + d * cos(rad(w)), p[2] + d * sin(rad(w)) }, anchor
 end
 
+-- Text s an den Punkt p der Ausgabe o (hhgym-base-draw) setzen
+function Pl.put(o, style, p, a, side, gap, s)
+  local q, anchor = Pl.node(a, p, side, gap)
+  o:node(style .. ", anchor=" .. anchor, q, s)
+end
 function Pl.along(pts, t)
   local len, sum = {}, 0
   for i = 2, #pts do

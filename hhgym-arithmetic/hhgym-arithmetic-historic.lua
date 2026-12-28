@@ -9,12 +9,9 @@ local function m(s) return "$" .. s .. "$" end
 local function word(C, de, en) return C.lang == "de" and de or en end
 local function texer(C) return function(n) return N.tex(N.parse(tostring(n)), { lang = C.lang, group = C.fmt.group }) end end
 local function times(C) return C.lang == "de" and "\\cdot " or "\\times " end
-local function box(s, on) return on and "\\arithgap{" .. m(s) .. "}" or m(s) end
+local box = T.box
 
-local function circle(o, style, x, y, r)
-  o:emit(("\\path[%s] (%s,%s) circle[radius=%s];"):format(style, fmt(x), fmt(y), fmt(r)))
-  o:track(x - r, y - r) o:track(x + r, y + r)
-end
+local circle = T.circle
 
 -- natuerliche Zahl
 local function natural(s, cmd, default, top)
@@ -670,7 +667,7 @@ T.texts.arithEgyptianFraction = function(a, mm, F, lang)
   local z = T.number(a[1])
   local q = z.q
   if z.neg or not Q.exact(q) or Q.cmp(q, 0) <= 0 then warn("arithEgyptianFraction: erwartet wird ein positiver Bruch") q = Q.new(5, 7) end
-  local function t(v) return N.tex(N.parse(tostring(v)), { lang = lang, group = F.group }) end
+  local function t(v) return T.ntex(v, { lang = lang, group = F.group }) end
   local function f(v) return v.d == 1 and t(v.n) or "\\frac{" .. t(v.n) .. "}{" .. t(v.d) .. "}" end
   local L, lines, r = {}, {}, q
   if r.n >= r.d and r.d > 1 then

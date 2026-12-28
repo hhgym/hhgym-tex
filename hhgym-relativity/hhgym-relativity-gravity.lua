@@ -17,18 +17,10 @@ local REARTH = 8.870056e-6                   -- der Erde in km
 local EARTH = 6371                           -- mittlerer Erdradius in km
 
 local function bool(v, default) return K.bool(v, default) end
-local function choice(name, x, list)
-  for w in list:gmatch("[^;]+") do if w == x then return x end end
-  warn(name .. ": " .. list:gsub(";", ", ")); return (list:match("[^;]+"))
-end
-local function names(m, default)
-  local s, d = K.splittop(str(m.names, default)), K.splittop(default)
-  for i = 1, #d do s[i] = K.trim(s[i] or d[i]) end
-  return s
-end
-local function flat() return "frames={S},axes=none,ticks=none,unit=1" end
-local function new(name, opts) cmd[name] = { opts = D.set(opts), build = function() return {} end, scene = flat } end
-local function rn(x) return "\\relnum{" .. K.fmt(x, 6) .. "}" end
+local choice = P.choice
+local names = P.names
+local new = P.new
+local rn = P.rn
 local function signed(x, p)
   return (x < 0 and "-" or "+") .. "\\pgfmathprintnumber[fixed,precision=" .. (p or 1) .. "]{" .. K.fmt(abs(x), 6) .. "}" end
 local function list(v, default)

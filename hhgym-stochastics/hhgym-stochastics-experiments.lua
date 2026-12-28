@@ -438,7 +438,7 @@ local layout = {}
 do
   local L, R, T, B = -0.36, 0.36, 0.88, -0.88
   local a = 0.29333
-  local function mix(...) local t = {} for _, l in ipairs { ... } do for _, p in ipairs(l) do t[#t + 1] = p end end return t end
+  local mix = K.concat
   local four = { { L, T }, { R, T }, { L, B }, { R, B } }
   local six = mix(four, { { L, 0 }, { R, 0 } })
   local eight = mix(four, { { L, a }, { R, a }, { L, -a }, { R, -a } })

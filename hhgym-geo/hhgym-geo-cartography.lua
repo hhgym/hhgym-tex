@@ -10,11 +10,7 @@ local floor, ceil, abs, max, min, sin, cos, rad, deg, sqrt = math.floor, math.ce
 local fmt = string.format
 local num, PT = I.num, I.PT
 local function L(de, en) return I.S().lang == 'en' and en or de end
-local function length(s, def)
-  if not s then return def end
-  local v = require('hhgym-base-place').length(s)
-  return v and v * PT or def
-end
+local length = I.length
 -- Jahr als Dezimalzahl aus date/year
 local function year(o)
   if o.year then return tonumber(o.year) or 2027 end

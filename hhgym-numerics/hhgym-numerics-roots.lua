@@ -282,10 +282,7 @@ function T.places(m)
   return function(k) return P and P:get(k) end
 end
 -- Text an einem Punkt p (cm): side und gap gelten, wenn a nichts anderes sagt
-function T.placed(C, style, p, a, side, gap, s)
-  local q, anchor = Pl.node(a, p, side, gap)
-  C.o:node(style .. ", anchor=" .. anchor, q, s)
-end
+function T.placed(C, ...) Pl.put(C.o, ...) end
 
 T.known.numPlot = "domain;range;width;height;ticks;y ticks;grid;labels;digits;lines;drops;points;intervals;root;zoom;zoom width;zoom height;graph label;pos;dist;statement"
 T.cmd.numPlot = function(_, m, C, a)

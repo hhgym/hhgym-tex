@@ -16,34 +16,9 @@ local pi, floor, ceil, exp = math.pi, math.floor, math.ceil, math.exp
 local trim, length = K.trim, T.length
 local ARC = 180 * 3600 / pi                        -- Bogensekunden je Radiant
 
-local function word(W, de, en) return W.lang == "de" and de or en end
-local function text(m, key, i, default)
-  local g = type(m[key]) == "string" and T.groups(m[key]) or {}
-  return g[i] or default
-end
-local function start(W, m, args, kind, rest)
-  local n
-  if m.name and m.name ~= true then n = trim(K.stripbraces(m.name))
-  else W.count = (W.count or 0) + 1; n = "lux-" .. kind .. "-" .. W.count end
-  local e = { kind = kind, name = n, m = m, rest = rest, o = T.point(W, args[1], { 0, 0 }), values = {} }
-  T.setpt(W, e, "", e.o)
-  function e.p(x, y) return { e.o[1] + x, e.o[2] + (y or 0) } end
-  e.nm = T.nm(m.wavelength, W.m.wavelength and W.nm or 550)
-  return e
-end
-local function image(W, e, out, k, w, h, f, p, a, b)
-  local PNG = require("hhgym-base-png")
-  local byte, char = PNG.byte, string.char
-  local rows = {}
-  for j = 1, h do
-    local t = {}
-    for i = 1, w do local r, g, u = f(i, j); t[i] = char(byte(r), byte(g), byte(u)) end
-    rows[j] = table.concat(t)
-  end
-  local fn = (W.flags.outfile or "lux.tex"):gsub("%.tex$", "") .. "-" .. k .. ".png"
-  PNG.write(fn, w, h, rows)
-  out[#out+1] = "\\luxFieldImage{" .. fn .. "}{" .. f4(p[1]) .. "}{" .. f4(p[2]) .. "}{" .. f4(a) .. "}{" .. f4(b) .. "}"
-end
+local word = T.word
+local text = T.text
+local function start(W, m, args, kind, rest) return T.start(W, m, args[1], kind, rest, 550) end
 
 ------------------------------------------------------------------------
 -- Spektrograf: Fernrohr, Spalt, Kollimator, Gitter, Kamera, Detektor
@@ -161,7 +136,7 @@ function cmd.spectrograph.draw(W, e, out)
     mx = 1e-30
     for i = 1, px do mx = max(mx, t[i]) end
     local bw = W.flags.bw
-    image(W, e, out, 1, px, 1, function(i)
+    T.image(W, out, 1, px, 1, function(i)
       local v = (t[i] / mx) ^ 0.8
       if bw then return v, v, v end
       local r, g, b2 = C.wl_rgb(e.lo + dl * (i - 0.5))
@@ -239,7 +214,7 @@ function cmd.starimage.draw(W, e, out)
   local r, g, b = C.wl_rgb(e.nm)
   if on(m.gray, true) or W.flags.bw then r, g, b = 1, 1, 1 end
   if S.image then
-    image(W, e, out, 1, n, n, function(i, j)
+    T.image(W, out, 1, n, n, function(i, j)
       local v = min(1, (max(0, I[(j - 1) * n + i]) / top * ex) ^ 0.5)
       return r * v, g * v, b * v
     end, e.p(-R, -R), 2 * R, 2 * R)

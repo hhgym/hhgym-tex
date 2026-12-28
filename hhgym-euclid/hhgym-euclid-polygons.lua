@@ -16,7 +16,7 @@ local function yes(v) return K.bool(v, false) end
 local function on(v) return K.bool(v, true) end
 local function given(v) return v ~= nil and v ~= true and tostring(v) or nil end
 local function de(f) return (f.q or f).lang == "de" end
-local function unit(q, n) return q.unit ~= "" and "\\,\\mathrm{" .. q.unit .. "}" .. (n or "") or "" end
+local unit = E.unit
 local function positive(v, name) if v <= 0 then fail(name .. " muss positiv sein") end return v end
 local function whole(v, name, a, b)
   if v ~= math.floor(v) or v < a or v > b then fail(name .. ": ganze Zahl von " .. a .. " bis " .. b) end
@@ -26,16 +26,9 @@ local function place(f, n, from, x, y) -- Punkt im Abstand (x,y) von from
   f:lua(("%s = %s + point:new(%s, %s)"):format(z(n), z(from), number(x), number(y))) f:new(n)
 end
 local function start(f, O, n) f:lua(z(n) .. " = " .. E.origin(O)) f:new(n) end
-local function circle(f, M, A, style, rest) f:tex("\\tkzDrawCircle" .. opt(style, rest) .. "(" .. M .. "," .. A .. ")") end
-local function longline(f, style, A, B, u, v)
-  local d = dist(A, B)
-  f:tex(("\\tkzDrawLine%s(%s,%s)"):format(opt(style, ("add=%s and %s"):format(short(u / d, 3), short((v or u) / d, 3))), A, B))
-end
-local function mark(f, m, ...)
-  local t = {}
-  for _, s in ipairs({ ... }) do t[#t + 1] = s[1] .. "," .. s[2] end
-  f:tex("\\tkzMarkSegments[euclid mark, mark=" .. m .. ", size=3pt](" .. table.concat(t, " ") .. ")")
-end
+local circle = E.circle
+local longline = E.longline
+local mark = E.ticks
 local greek = { "alpha", "beta", "gamma", "delta" }
 local fills = { "euclid first angle", "euclid second angle", "euclid third angle" }
 

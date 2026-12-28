@@ -16,7 +16,7 @@ local function fail(s) error({ s }, 0) end
 local function on(v) return v ~= nil and v ~= "false" and v ~= "none" end
 local function variable(m) return type(m.variable) == "string" and m.variable or "z" end
 local function M(s) return "\\ensuremath{" .. s .. "}" end
-local function bracket(s) return s:find("\\frac") and "\\left(" .. s .. "\\right)" or "(" .. s .. ")" end
+local bracket = T.bracket
 
 ------------------------------------------------------------------------
 -- Terme

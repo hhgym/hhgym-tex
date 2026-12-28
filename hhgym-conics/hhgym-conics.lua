@@ -612,7 +612,7 @@ local function emit_dot(style, p, label, pos, name)
   emit(s .. ";")
 end
 local function emit_coord(name, p) if toofar(p) then return end emit("\\path[overlay] coordinate (" .. name .. ") at " .. xy(p) .. ";") end
-local function sty(base, extra) if extra and extra ~= "" then return base .. "," .. extra end return base end
+local sty = K.join
 
 local conic_keys = {
   ["type"]=1, a=1, b=1, c=1, e=1, p=1, f=1, r=1, radius=1, center=1, vertex=1, rotate=1,

@@ -14,12 +14,9 @@ local C = 299792458                          -- m/s
 local G0, REARTH = 9.80665, 6371000          -- m/s^2, m
 local OMEGA = 7.2921159e-5                   -- Drehung der Erde in 1/s
 local bool = K.bool
-local function names(m, default) return P.names(m, default) end
-local function choice(...) return P.choice(warn, ...) end
-local function arc(o, style, p, r, a, b)
-  o:param(style, function(z) return p[1] + r * cos(z), p[2] + r * sin(z) end,
-    function(z) return -r * sin(z), r * cos(z) end, a, b, max(1, floor(abs(b - a) / 0.6 + 0.99)))
-end
+local names = P.names
+local choice = P.choice
+local arc = P.arc
 local function signed(x, p) return (x < 0 and "-" or "+") .. "\\pgfmathprintnumber[fixed,precision=" .. (p or 0) .. "]{" .. K.fmt(abs(x), 6) .. "}" end
 
 ------------------------------------------------------------------------

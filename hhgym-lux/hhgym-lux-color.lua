@@ -17,8 +17,8 @@ local abs, sqrt, max, min, huge, floor, ceil = math.abs, math.sqrt, math.max, ma
 local trim = K.trim
 SP.warn = warn
 
-local function word(W, de, en) return W.lang == "de" and de or en end
-local function text(v) if v == nil or v == true or v == false then return nil end return K.stripbraces(tostring(v)) end
+local word = T.word
+local text = T.plain
 local function clean(m)                            -- Klammern um einzelne Werte weg
   local r = {}
   for k, v in pairs(m) do r[k] = type(v) == "string" and trim(v) or v end
@@ -169,20 +169,8 @@ end
 ------------------------------------------------------------------------
 -- Diagramm ueber der Wellenlaenge
 ------------------------------------------------------------------------
-local function start(W, m, args, kind, rest)
-  local p = T.point(W, args[1], { 0, 0 })
-  local n
-  if m.name and m.name ~= true then n = trim(K.stripbraces(m.name))
-  else W.count = (W.count or 0) + 1; n = "lux-" .. kind .. "-" .. W.count end
-  local e = { kind = kind, name = n, m = m, rest = rest, o = p, values = {} }
-  T.setpt(W, e, "", p)
-  return e
-end
-local function nice(w, n)
-  local q = w / n
-  local p = 10 ^ floor(math.log(q, 10))
-  for _, f in ipairs{ 1, 2, 5, 10 } do if f * p >= q * 0.999 then return f * p end end
-end
+local function start(W, m, args, kind, rest) return T.start(W, m, args[1], kind, rest) end
+local nice = T.nice
 local function N_(x) return "\\pgfmathprintnumber{" .. K.fmt(x, 4) .. "}" end
 local function grid(o, w, h, a, b, lo, hi)         -- o: linke untere Ecke
   local g = { w = w, h = h, a = a, b = b, lo = lo, hi = hi }

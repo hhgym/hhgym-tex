@@ -24,22 +24,11 @@ local function over(A, B, c)
 end
 local function frac(a, b) return "\\dfrac{" .. a .. "}{" .. b .. "}" end
 local eq = E.eq
-local function length(q, x) -- "=3 cm" oder "\approx 3,33 cm"
-  return eq(q, x) .. (q.unit ~= "" and "\\,\\mathrm{" .. q.unit .. "}" or "")
-end
+local function length(q, x) return eq(q, x) .. E.unit(q) end   -- "=3 cm" oder "\approx 3,33 cm"
 -- alle Punkte da, keiner da (dann entsteht das Beispiel), sonst Fehler
-local function present(P)
-  local n = 0
-  for _, p in ipairs(P) do if E.point(p) then n = n + 1 end end
-  if n > 0 and n < #P then fail("Von den Punkten " .. table.concat(P, ", ") .. " gibt es nur " .. n) end
-  return n > 0
-end
+local present = E.present
 -- find={ZA',AB} -> Menge
-local function set(v)
-  local s = {}
-  if type(v) == "string" and K.bool(v, true) then for _, n in ipairs(K.splittop(K.stripbraces(v))) do s[trim(n)] = true end end
-  return s
-end
+local set = E.findset
 -- Text einer Strecke: eigener Text, Zahlenwert bei values, Fragezeichen oder Loesung bei find
 local function lengthtext(f, text, find, k, x, show)
   local q, own = f.q, text(k)

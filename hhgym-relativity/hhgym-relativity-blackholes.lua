@@ -11,7 +11,7 @@ local sin, cos, acos, rad, log, atan2 = math.sin, math.cos, math.acos, math.rad,
 local P, G = T.parts(), T.gravityparts
 local caption, plane, curve, legend, ellipse, new, rn = P.caption, P.plane, P.curve, P.legend, P.ellipse, P.new, P.rn
 local bool = K.bool
-local function choice(...) return P.choice(warn, ...) end
+local choice = P.choice
 local function share(m, key, d)               -- 0 .. 1
   local a = num(m[key], d)
   if abs(a) > 1 then warn(key .. " muss zwischen -1 und 1 liegen"); a = a > 0 and 1 or -1 end

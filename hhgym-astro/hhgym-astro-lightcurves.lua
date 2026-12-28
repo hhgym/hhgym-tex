@@ -10,34 +10,17 @@ local LC = require('hhgym-base-lightcurves')
 local RA = require('hhgym-base-radiation')
 local sin, cos, sqrt, pi, abs = math.sin, math.cos, math.sqrt, math.pi, math.abs
 
+local Pa = require('hhgym-astro-parts')
+
 return function(A, H)
   local err = H.err
-  local function guard(f)
-    return function(...)
-      local ok, r = pcall(f, ...)
-      if ok then return r end
-      return err(tostring(r))
-    end
-  end
-  local function L(lang, de, en) return lang == "de" and de or en end
+  local guard = Pa.guard(err)
+  local L = Pa.L
   local function f4(x) return string.format("%.5g", x) end
-  local function fmtnum(x, digits, lang)
-    local s = string.format("%." .. (digits or 1) .. "f", x)
-    if s:match("^%-0%.?0*$") then s = s:sub(2) end
-    if lang == "de" then s = s:gsub("%.", "{,}") end
-    return s
-  end
+  local fmtnum = Pa.fmtnum
   local function num(s, d) return K.eval(s or "") or d end
   -- Groesse mit Einheit -> Zahl in der Zieleinheit (ohne Einheit: Zahl so wie sie ist)
-  local function q(s, unit, d)
-    if s == nil then return d end
-    s = K.trim(tostring(s))
-    local v = K.eval(s)
-    if v then return v end
-    local x, e = U.quantity(s, unit, unit)
-    if not x then error(e, 0) end
-    return x / U.parse(unit).f
-  end
+  local q = Pa.quantity
   local function axisend(out, m)
     out[#out + 1] = "\\end{axis}"
   end

@@ -13,13 +13,8 @@ local f, caption, fringes = P.f, P.caption, P.fringes
 local C = 299792.458                         -- Lichtgeschwindigkeit in km/s
 
 local function bool(v, default) return K.bool(v, default) end
-local function names(m, default)
-  local s, d = K.splittop(str(m.names, default)), K.splittop(default)
-  for i = 1, #d do s[i] = K.trim(s[i] or d[i]) end
-  return s
-end
-local function flat() return "frames={S},axes=none,ticks=none,unit=1" end
-local function new(name, opts) cmd[name] = { opts = D.set(opts), build = function() return {} end, scene = flat } end
+local names = P.names
+local new = P.new
 local function part(m, default)               -- v als Bruchteil von c, nur der Betrag
   local v = abs(num(m.v, default))
   if v >= 1 then warn("|v| muss kleiner als c sein"); v = 0.95 end
@@ -233,11 +228,7 @@ end
 ------------------------------------------------------------------------
 local function axis(o, p, q, text, side)
   o:line("rel axis,rel axis tip", p, q); o:node("rel axis label," .. side, q, text) end
-local function step(range, count)              -- runde Schrittweite
-  local z = range / count
-  local e = 10 ^ floor(math.log(z, 10))
-  for _, k in ipairs{ 1, 2, 5, 10 } do if k * e >= z * 0.999 then return k * e end end
-end
+local function step(range, count) return require("hhgym-base-table").nice(range, count, 0.001) end
 new("shiftcurve", "length;wavelength;wind;width;height;bound;names;labels")
 function cmd.shiftcurve.draw(W, _, m, rest, o)
   local w, h, de = num(m.width, 8), num(m.height, 3), W.lang == "de"

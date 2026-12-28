@@ -8,7 +8,7 @@ local val = Q.value
 local zero, one = Q.new(0), Q.new(1)
 local function m(s) return "$" .. s .. "$" end
 local function pt(x, y) return "(" .. fmt(x) .. "," .. fmt(y) .. ")" end
-local function box(s, on) return on and "\\arithgap{" .. m(s) .. "}" or m(s) end
+local box = T.box
 local function same(p, q) return Q.cmp(p, q) == 0 end
 -- abbrechende Dezimalzahlen bleiben Dezimalzahlen, alles andere wird ein Bruch
 local function tex(q, F)

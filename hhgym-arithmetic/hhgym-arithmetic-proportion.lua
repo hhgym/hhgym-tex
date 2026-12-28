@@ -67,7 +67,7 @@ local function step(u, v, flip, S, lang)
 end
 T.factorstep = step
 local function wide(s) return T.width(s) + (s:find("\\%%") and 0.15 or 0) end
-local function gapbox(s, on) return on and "\\arithgap{" .. m(s) .. "}" or m(s) end
+local gapbox = T.box
 
 ------------------------------------------------------------------------
 -- Dreisatz

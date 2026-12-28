@@ -14,38 +14,13 @@ local rad, deg, sin, cos, tan, asin, acos, atan = math.rad, math.deg, math.sin, 
 local pi, floor, ceil, exp = math.pi, math.floor, math.ceil, math.exp
 local trim, length = K.trim, T.length
 
-local function word(W, de, en) return W.lang == "de" and de or en end
-local function text(m, key, i, default)
-  local g = type(m[key]) == "string" and T.groups(m[key]) or {}
-  return g[i] or default
-end
-local function str(v, d) if v == nil or v == true then return d end return trim(K.stripbraces(tostring(v))) end
-local function start(W, m, args, kind, rest)
-  local n
-  if m.name and m.name ~= true then n = trim(K.stripbraces(m.name))
-  else W.count = (W.count or 0) + 1; n = "lux-" .. kind .. "-" .. W.count end
-  local e = { kind = kind, name = n, m = m, rest = rest, o = T.point(W, args[1], { 0, 0 }), values = {} }
-  T.setpt(W, e, "", e.o)
-  function e.p(x, y) return { e.o[1] + x, e.o[2] + (y or 0) } end
-  e.nm = T.nm(m.wavelength, W.m.wavelength and W.nm or 550)
-  return e
-end
+local word = T.word
+local text = T.text
+local str = K.text
+local function start(W, m, args, kind, rest) return T.start(W, m, args[1], kind, rest, 550) end
 local function colored(W, nm) return W.flags.bw and "draw=black" or T.wlstyle(W, nm) end
 local function circle(out, st, c, r) out[#out+1] = "\\path" .. st .. " " .. P(c) .. " circle[radius=" .. f4(r) .. "];" end
 -- Bild w x h Punkte mit der Farbe f(i, j), Ecke unten links p, Groesse a x b cm
-local function image(W, e, out, k, w, h, f, p, a, b)
-  local PNG = require("hhgym-base-png")
-  local byte, char = PNG.byte, string.char
-  local rows = {}
-  for j = 1, h do
-    local t = {}
-    for i = 1, w do local r, g, u = f(i, j); t[i] = char(byte(r), byte(g), byte(u)) end
-    rows[j] = table.concat(t)
-  end
-  local fn = (W.flags.outfile or "lux.tex"):gsub("%.tex$", "") .. "-" .. k .. ".png"
-  PNG.write(fn, w, h, rows)
-  out[#out+1] = "\\luxFieldImage{" .. fn .. "}{" .. f4(p[1]) .. "}{" .. f4(p[2]) .. "}{" .. f4(a) .. "}{" .. f4(b) .. "}"
-end
 
 ------------------------------------------------------------------------
 -- Eiskristall: Strahl durch den Hauptschnitt
@@ -413,7 +388,7 @@ function cmd.glory.draw(W, e, out)
   local bg = num(m.background, e.ty == "corona" and 0.02 or 0.12)
   local n = floor(num(m.resolution, 260))
   out[#out+1] = "\\begin{scope}\\clip " .. P(e.o) .. " circle[radius=" .. f4(R) .. "];"
-  image(W, e, out, 1, n, n, function(i, j)
+  T.image(W, out, 1, n, n, function(i, j)
     local x, y = 2 * (i - 0.5) / n - 1, 2 * (j - 0.5) / n - 1
     local s = min(1, sqrt(x * x + y * y)) * N
     local a = min(N - 1, floor(s))
@@ -623,7 +598,7 @@ function cmd.skypolarization.draw(W, e, out)
     local n = floor(num(m.resolution, 220))
     out[#out+1] = "\\begin{scope}\\clip " .. P(e.o) .. " circle[radius=" .. f4(R) .. "];"
     local bw = W.flags.bw
-    image(W, e, out, 1, n, n, function(i, j)
+    T.image(W, out, 1, n, n, function(i, j)
       local x, y = 2 * (i - 0.5) / n - 1, 1 - 2 * (j - 0.5) / n
       local r = min(1, sqrt(x * x + y * y))
       local p = e.top * AT.skypol(e.s, AT.dir(deg(atan(-x, y)), 90 - 90 * r))

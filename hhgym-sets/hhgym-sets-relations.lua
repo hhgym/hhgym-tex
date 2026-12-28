@@ -201,11 +201,7 @@ local function options(q)
   return o, rest
 end
 local function number(v, default) return v and v ~= true and K.eval(v) or default end
-local function cat(...)      -- nil und false auslassen
-  local t = {}
-  for i = 1, select("#", ...) do local s = select(i, ...) if s and s ~= "" then t[#t + 1] = s end end
-  return table.concat(t, ",")
-end
+local cat = K.join
 -- Elemente nach Klassen faerben
 local function classstyle(o, r, n, homogeneous)
   local st = {}

@@ -25,7 +25,7 @@ local function isimaginary(z) return abs((G.xy(z))) < 1e-9 * (1 + size(z)) end
 local function near(a, b) return size(G.sub(a, b)) < 1e-9 * (1 + size(a) + size(b)) end
 local function scale(z, r) return G.mul(z, new(r)) end
 local function sum(...) local s for _, z in ipairs { ... } do s = s and G.add(s, z) or z end return s end
-local function bracket(s) return s:find("\\frac") and "\\left(" .. s .. "\\right)" or "(" .. s .. ")" end
+local bracket = T.bracket
 local function M(s) return "\\ensuremath{" .. s .. "}" end
 local function up(z) return T.nametex(z.vertex) end
 local function low(z) return T.nametex((z.vertex:gsub("^%u", string.lower))) end
@@ -74,10 +74,7 @@ end
 ------------------------------------------------------------------------
 -- Bausteine der Bilder
 ------------------------------------------------------------------------
-local function begin(C, m, pts)
-  T.plane(C, m, pts)
-  return { C = C, m = m, place = T.places(m), u = C.V.u }
-end
+local begin = T.begin
 local function collect(...)
   local P = { { 0, 0 } }
   for _, L in ipairs { ... } do for _, z in ipairs(L) do P[#P + 1] = z.re and pt(z) or z end end

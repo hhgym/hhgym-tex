@@ -224,10 +224,11 @@ local function setup(s, f, mm)
   s.rings = K.bool(mm.groups, c > f.d)
 end
 -- Text mittig unter das Bild
-local function under(C, x, y, s, w)
+function F.under(C, x, y, s, w)
   C.o:node("arith fraction text, anchor=north", { x, y - 0.12 }, s)
   C.o:track(x - w / 2, y - 1) C.o:track(x + w / 2, y - 1)
 end
+local under = F.under
 
 local shapeopts = "shape;size;height;parts;start;total;columns;object;groups"
 T.known.arithFraction = shapeopts .. ";labels;pick;seed;blank;statement;gap;format"

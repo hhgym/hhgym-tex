@@ -28,7 +28,7 @@ local S = {
   { 6356, { 6.8 }, { 3.9 } },
   { 6371, { 5.8 }, { 3.2 } },
 }
-local function poly(c, x) local s = 0 for i = #c, 1, -1 do s = s * x + c[i] end return s end
+local poly = require("hhgym-cas-approx").poly
 function E.speed(r, kind)
   for _, l in ipairs(S) do
     if r <= l[1] then return poly(kind == "S" and l[3] or l[2], r / E.R) end

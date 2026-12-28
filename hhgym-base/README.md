@@ -17,7 +17,7 @@ wirken bis zum Ende der Gruppe):
 | Datei | Inhalt |
 |---|---|
 | `hhgym-base.sty` | Brücke zwischen TeX und den Lua-Rechenkernen: LuaLaTeX rechnet direkt, pdfLaTeX über `texlua` (mit `-shell-escape`), sonst aus dem Cache eines früheren Laufs (MD5-Prüfung, Kopfzeile `\hhgymcachedhash{…}`) |
-| `hhgym-base.lua` | Optionen zerlegen (`trim`, `splittop`, `stripbraces`, `parse`), Ausdrücke auswerten (`eval`, `mathenv`), `bool`, Zahlformat `fmt`, Warnungen, Cache-Kopfzeile |
+| `hhgym-base.lua` | Optionen zerlegen (`trim`, `splittop`, `stripbraces`, `parse`), Ausdrücke auswerten (`eval`, `mathenv`), `bool`, Zahlformat `fmt`, Listen und Texte (`text`, `items`, `groups`, `join`, `concat`, `strings`, `multiples`), Warnungen, Cache-Kopfzeile |
 | `hhgym-base-conformal.lua` | Bilder von Kurven unter Abbildungen der Ebene: verfeinert an Krümmungen, getrennt an Sprüngen, dazu passender Ausschnitt und Ableitung; Umlaufzahl, Nullstellen und Pole mit Ordnung; genutzt von hhgym-complex |
 | `hhgym-base-moebius.lua` | Möbius-Abbildungen mit genauen Zahlen: aus drei Punkten, verketten, umkehren, Typ, Bilder von Kreisen und Geraden; genutzt von hhgym-complex |
 | `hhgym-base-stereographic.lua` | Riemannsche Zahlenkugel: Projektion vom Nordpol in beide Richtungen, Verdeckung, Raumkurven in sichtbare und verdeckte Stücke zerlegt; genutzt von hhgym-complex |
@@ -81,7 +81,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-steps.code.tex` | Schritte einer Figur nebeneinander, als Film und auf Folien, fertige Filme (`\hhgym@newsteps`, `\hhgym@deffilm`); genutzt von hhgym-arithmetic und hhgym-numerics |
 | `hhgym-base-floating.lua` | Rechnerzahlen (IEEE 754), Runden auf geltende Stellen, Auswerten von Termen mit gerundeten Zahlen, Intervallen und dualen Zahlen, Differenzenquotienten, Kahan-Summe; genutzt von hhgym-numerics |
 | `hhgym-base-place.lua` | Lage der Beschriftungen für alle Pakete: `pos` und `dist` lesen (`0.3 below`, `0.3 from B`, `x=2.5`, Winkel, Längen), Lage an Punkt und Kurve; für TikZ-Knoten mit `Pl.tikz`; genutzt von allen Paketen, die beschriften |
-| `hhgym-base-table.lua` | Tabellen zeichnen, Textbreiten schätzen, Lücken auswählen; genutzt von hhgym-arithmetic und hhgym-numerics |
+| `hhgym-base-table.lua` | Tabellen zeichnen, Textbreiten schätzen, Lücken auswählen (`gapset`), runde Achsenteilung (`nice`); genutzt von hhgym-arithmetic, -numerics, -complex, -lux und -relativity |
 | `hhgym-base-numerals.lua` | Zahlen Ziffer für Ziffer: lesen (auch Perioden), runden, verschieben, in LaTeX setzen, Zahlwörter (de, en), römische Zahlen; genutzt von hhgym-arithmetic |
 | `hhgym-base-written.lua` | schriftliches Rechnen: jede Ziffer mit Ort, Übertrag und Schritt, auch mit Komma, Rest, Periode, eingebautem Fehler und eindeutig lösbaren Klecksen, zu jeder Basis von 2 bis 36; genutzt von hhgym-arithmetic |
 | `hhgym-base-radix.lua` | Zahlensysteme zu beliebiger Basis: lesen, umrechnen (auch Perioden), fortgesetztes Teilen, in LaTeX setzen; genutzt von hhgym-arithmetic |

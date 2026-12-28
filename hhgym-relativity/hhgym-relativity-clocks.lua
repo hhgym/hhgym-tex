@@ -32,11 +32,7 @@ local function pair(W, name)
   if W.rest ~= A then warn("\\" .. name .. ": rest muss eines der ersten beiden Systeme sein") end
   return A, B, LR.relative(B.v, A.v)
 end
-local function names(m, default)
-  local s, d = K.splittop(str(m.names, default)), K.splittop(default)
-  for i = 1, #d do s[i] = K.trim(s[i] or d[i]) end
-  return s
-end
+local names = P.names
 ------------------------------------------------------------------------
 -- Zifferblatt
 ------------------------------------------------------------------------

@@ -8,41 +8,16 @@ local U = require('hhgym-base-units')
 local G = require('hhgym-base-galaxies')
 local log10, log = math.log10, math.log
 
+local Pa = require('hhgym-astro-parts')
+
 return function(A, H)
   local err = H.err
-  local function guard(f)
-    return function(...)
-      local ok, r = pcall(f, ...)
-      if ok then return r end
-      return err(tostring(r))
-    end
-  end
-  local function L(lang, de, en) return lang == "de" and de or en end
+  local guard = Pa.guard(err)
+  local L = Pa.L
   local function f4(x) return string.format("%.5g", x) end
-  local function fmtnum(x, digits, lang)
-    local s = string.format("%." .. (digits or 1) .. "f", x)
-    if s:match("^%-0%.?0*$") then s = s:sub(2) end
-    if lang == "de" then s = s:gsub("%.", "{,}") end
-    return s
-  end
+  local fmtnum = Pa.fmtnum
   local function num(s, d) return K.eval(s or "") or d end
-  local function q(s, unit, d)
-    if s == nil then return d end
-    s = K.trim(tostring(s))
-    local v = K.eval(s)
-    if v then return v end
-    local x, e = U.quantity(s, unit, unit)
-    if not x then error(e, 0) end
-    return x / U.parse(unit).f
-  end
-  local function items(s)
-    local out = {}
-    for x in tostring(s or ""):gmatch("[^;]+") do
-      x = K.trim(x)
-      if x ~= "" then out[#out + 1] = x end
-    end
-    return out
-  end
+  local q = Pa.quantity
   local function pow10(x, lang)
     local e = math.floor(log10(x) + 1e-9)
     local m = x / 10 ^ e
@@ -52,30 +27,9 @@ return function(A, H)
     end
     return fmtnum(m, 1, lang) .. "\\cdot 10^{" .. e .. "}"
   end
-  local function head(m, opts)
-    opts = "astro axis, width=" .. (m.width or "11cm") .. ", height=" .. (m.height or "7cm") .. ", " .. opts
-    if m.title then opts = opts .. ", title={" .. K.stripbraces(tostring(m.title)) .. "}" end
-    if m.axis then opts = opts .. "," .. K.stripbraces(tostring(m.axis)) end
-    return "\\begin{axis}[" .. opts .. "]"
-  end
-  local function sample(f, a, b, n, logx)
-    local pts = {}
-    for k = 0, n do
-      local x = logx and 10 ^ (log10(a) + k / n * (log10(b) - log10(a))) or a + k / n * (b - a)
-      local y = f(x)
-      if y and y == y and y ~= math.huge and y ~= -math.huge then
-        pts[#pts + 1] = "(" .. f4(x) .. "," .. f4(y) .. ")"
-      end
-    end
-    return table.concat(pts, " ")
-  end
-  local function dataplots(out, reg, m, spec, style, lang)
-    if not m.data then return end
-    for _, nm in ipairs(items(K.stripbraces(tostring(m.data)))) do
-      local s = A.data(reg, nm, spec, style, lang)
-      out[#out + 1] = s
-    end
-  end
+  local head = Pa.head
+  local sample = Pa.sample
+  local dataplots = Pa.dataplots(A)
 
   -- Galaxie aus Optionen (Vorgabe: Milchstrasse)
   local function galaxyof(m)

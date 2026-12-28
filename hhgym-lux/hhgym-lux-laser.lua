@@ -14,27 +14,11 @@ local abs, sqrt, max, min, huge = math.abs, math.sqrt, math.max, math.min, math.
 local deg, atan, exp, pi, floor, ceil = math.deg, math.atan, math.exp, math.pi, math.floor, math.ceil
 local trim, length = K.trim, T.length
 
-local function word(W, de, en) return W.lang == "de" and de or en end
-local function text(m, key, i, default)
-  local g = type(m[key]) == "string" and T.groups(m[key]) or {}
-  return g[i] or default
-end
+local word = T.word
+local text = T.text
 local function N_(x, p) return "\\pgfmathprintnumber[fixed,precision=" .. (p or 2) .. "]{" .. K.fmt(x, 6) .. "}" end
-local function start(W, m, args, kind, rest)
-  local n
-  if m.name and m.name ~= true then n = trim(K.stripbraces(m.name))
-  else W.count = (W.count or 0) + 1; n = "lux-" .. kind .. "-" .. W.count end
-  local e = { kind = kind, name = n, m = m, rest = rest, o = T.point(W, args[1], { 0, 0 }), values = {} }
-  T.setpt(W, e, "", e.o)
-  function e.p(x, y) return { e.o[1] + x, e.o[2] + (y or 0) } end
-  e.nm = T.nm(m.wavelength, W.m.wavelength and W.nm or 632.8)
-  return e
-end
-local function nice(w, n)
-  local q = w / n
-  local p = 10 ^ floor(math.log(q, 10))
-  for _, f in ipairs{ 1, 2, 5, 10 } do if f * p >= q * 0.999 then return f * p end end
-end
+local function start(W, m, args, kind, rest) return T.start(W, m, args[1], kind, rest, 632.8) end
+local nice = T.nice
 local function unitof(x)                           -- passende Einheit fuer eine Laenge in m
   if x >= 0.9995 then return 1, "\\mathrm m" elseif x >= 0.0095 then return 1e-2, "\\mathrm{cm}"
   elseif x >= 0.95e-3 then return 1e-3, "\\mathrm{mm}" elseif x >= 0.95e-6 then return 1e-6, "\\text{\\textmu}\\mathrm m" end

@@ -24,11 +24,7 @@ local function brace(p) return "{" .. n4(p[1]) .. "," .. n4(p[2]) .. "," .. n4(p
 local function lerp(A, B, t) local r = {} for i = 1, max(#A, #B) do r[i] = (A[i] or 0) + t * ((B[i] or 0) - (A[i] or 0)) end return r end
 local function add(A, B) local r = {} for i = 1, 3 do r[i] = (A[i] or 0) + (B[i] or 0) end return r end
 local function mul(k, A) return { k * A[1], k * A[2], k * (A[3] or 0) } end
-local function opts(...)
-  local t = {}
-  for i = 1, select("#", ...) do local s = select(i, ...) if s and s ~= "" then t[#t + 1] = s end end
-  return #t > 0 and "[" .. table.concat(t, ", ") .. "]" or ""
-end
+local opts = E.opt
 local compass = { above = "N", ["above right"] = "NE", right = "E", ["below right"] = "SE", below = "S", ["below left"] = "SW", left = "W", ["above left"] = "NW" }
 local word = {} for k, v in pairs(compass) do word[v] = k end
 

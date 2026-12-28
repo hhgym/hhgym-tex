@@ -47,13 +47,7 @@ function T.clip(C, v, body)
   o.bb = bb
 end
 
-local function ticks(a, b, st)
-  local L = {}
-  if st and st > 0 and (b - a) / st < 400 then
-    for i = ceil(a / st - 1e-9), floor(b / st + 1e-9) do L[#L + 1] = i * st end
-  end
-  return L
-end
+local ticks = K.multiples
 local function ticklabel(x, st, lang)
   local d = max(0, -floor(math.log(st, 10) + 1e-9))
   while d < 9 and abs(st * 10 ^ d - floor(st * 10 ^ d + 0.5)) > 1e-6 do d = d + 1 end
@@ -115,13 +109,7 @@ function T.graph(C, v, f, style)
   end
   local n = 480
   local st = (v.x2 - v.x1) / n
-  local function edge(a, b)                     -- g(a) definiert, g(b) nicht: Rand suchen
-    for _ = 1, 40 do
-      local m = (a + b) / 2
-      if g(m) then a = m else b = m end
-    end
-    return a
-  end
+  local function edge(a, b) return T.S.edge(g, a, b) end
   local pieces, run, prev = {}, nil, nil
   local function put(x, y) run = run or {} run[#run + 1] = { x, y } end
   local function stop() if run and #run > 1 then pieces[#pieces + 1] = run end run = nil end

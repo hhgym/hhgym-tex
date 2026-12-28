@@ -62,11 +62,7 @@ local function points(v, env)
   for p in v:gmatch("%b()") do out[#out+1] = point(p, env) end
   return out
 end
-local function groups(v)
-  local out = {}
-  if type(v) == "string" then for g in v:gmatch("%b{}") do out[#out+1] = trim(g:sub(2, -2)) end end
-  return out
-end
+local groups = K.groups
 local function range(v, env)
   if type(v) ~= "string" then return nil end
   local q = K.splittop(v, ":")
@@ -485,7 +481,7 @@ local function pathstr(runs, close)
 end
 T.pathstr = pathstr
 -- Style mit TikZ-Optionen des Nutzers
-local function sty(base, rest) return (rest and rest ~= "") and (base .. "," .. rest) or base end
+local sty = K.join
 T.sty = sty
 local function path(style, runs, close)
   if #runs > 0 then emit("\\cvPath{" .. style .. "}{" .. pathstr(runs, close) .. "}%") end

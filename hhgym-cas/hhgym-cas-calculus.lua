@@ -30,10 +30,7 @@ local function protect(f, ...)
   if type(r[2]) ~= "table" then error(r[2], 0) end
   return nil, r[2][1]
 end
-local function has(t, x)
-  for _, v in ipairs(E.symbols(t)) do if v == x then return true end end
-  return false
-end
+local has = E.has
 C.has = has
 
 ------------------------------------------------------------------------

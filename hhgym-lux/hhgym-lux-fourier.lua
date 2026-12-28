@@ -15,27 +15,15 @@ local rad, deg, sin, cos, tan, atan = math.rad, math.deg, math.sin, math.cos, ma
 local pi, floor, ceil = math.pi, math.floor, math.ceil
 local trim, length = K.trim, T.length
 
-local function word(W, de, en) return W.lang == "de" and de or en end
-local function text(m, key, i, default)
-  local g = type(m[key]) == "string" and T.groups(m[key]) or {}
-  return g[i] or default
-end
-local function str(v, d) if v == nil or v == true then return d end return trim(K.stripbraces(tostring(v))) end
+local word = T.word
+local text = T.text
+local str = K.text
 local function has(m, key, default)
   local t = {}
   for _, k in ipairs(list(type(m[key]) == "string" and m[key] or default)) do t[k] = true end
   return t
 end
-local function start(W, m, args, kind, rest)
-  local n
-  if m.name and m.name ~= true then n = trim(K.stripbraces(m.name))
-  else W.count = (W.count or 0) + 1; n = "lux-" .. kind .. "-" .. W.count end
-  local e = { kind = kind, name = n, m = m, rest = rest, o = T.point(W, args[1], { 0, 0 }), values = {} }
-  T.setpt(W, e, "", e.o)
-  function e.p(x, y) return { e.o[1] + x, e.o[2] + (y or 0) } end
-  e.nm = T.nm(m.wavelength, W.m.wavelength and W.nm or 632.8)
-  return e
-end
+local function start(W, m, args, kind, rest) return T.start(W, m, args[1], kind, rest, 632.8) end
 
 ------------------------------------------------------------------------
 -- Bilder: I(q) in 0..1 fuer ein n x n-Feld, Ausschnitt um den Faktor zoom vergroessert

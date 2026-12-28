@@ -99,7 +99,7 @@ end
 ------------------------------------------------------------------------
 -- Luecken und Rechenwege
 ------------------------------------------------------------------------
-function T.gapset(m, n) return K.bool(m.blank, false) and B.pick("all", 1, n) or m.gaps and B.gaps(m.gaps, R.num(m.seed, 1), n, warn) or {} end
+function T.gapset(m, n) return B.gapset(m, n, R.num(m.seed, 1), warn) end
 -- mehrzeilige Rechnung; L: { {links, rechts mit {k, text}-Teilen fuer Luecken}, .. }, count: Zahl der Luecken
 -- S: Auswahl der Luecken, wenn sie schon feststeht
 function T.lines(m, L, count, S)
@@ -120,6 +120,9 @@ function T.lines(m, L, count, S)
   end
   return "\\ensuremath{\\begin{aligned}" .. table.concat(out, "\\\\[\\cplxlineskip]") .. "\\end{aligned}}"
 end
+
+-- Klammern um eine Formel, gross bei Bruechen
+function T.bracket(s) return s:find("\\frac") and "\\left(" .. s .. "\\right)" or "(" .. s .. ")" end
 
 require("hhgym-complex-plane")(T)
 require("hhgym-complex-forms")(T)

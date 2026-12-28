@@ -25,7 +25,7 @@ local divisors, modular, combinatorics = lazy("divisors"), lazy("modular"), lazy
 local function fail(s) error({ s }, 0) end
 local function check(v, err) if v == nil then fail(err or "kein Ergebnis") end return v, err end
 local function trim(s) return S.trim(s) end
-local function say(o, de, en) return "\\text{" .. (o.lang == "en" and en or de) .. "}" end
+local say = require("hhgym-cas-text").word
 local function ismatrix(v) return type(v) == "table" and not E.is(v) and type(v[1]) == "table" end
 
 ------------------------------------------------------------------------

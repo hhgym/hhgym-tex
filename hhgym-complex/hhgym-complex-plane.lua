@@ -55,13 +55,7 @@ local function window(pts)                       -- Ausschnitt um den Nullpunkt 
   local st = B.nice(s, 5)
   return st * floor(x1 / st - 0.4), st * ceil(x2 / st + 0.4), st * floor(y1 / st - 0.4), st * ceil(y2 / st + 0.4)
 end
-local function multiples(a, b, st)
-  local L = {}
-  if st and st > 0 and (b - a) / st < 400 then
-    for i = ceil(a / st - 1e-9), floor(b / st + 1e-9) do L[#L + 1] = i * st end
-  end
-  return L
-end
+local multiples = K.multiples
 local function ticktext(x, st, lang)
   local d = 0
   while d < 9 and abs(st * 10 ^ d - floor(st * 10 ^ d + 0.5)) > 1e-6 do d = d + 1 end
@@ -226,9 +220,11 @@ function T.places(m)
   m.places = P
   return function(...) return P and P:label(...) end
 end
-function T.placed(C, style, p, a, side, gap, s)
-  local q, anchor = Pl.node(a, p, side, gap)
-  C.o:node(style .. ", anchor=" .. anchor, q, s)
+function T.placed(C, ...) Pl.put(C.o, ...) end
+-- Ebene fuer die Punkte pts zeichnen; Zustand eines Bildes wie in hhgym-complex-operations
+function T.begin(C, m, pts)
+  T.plane(C, m, pts)
+  return { C = C, m = m, place = T.places(m), u = C.V.u }
 end
 function T.along(C, style, p, q, a, side, gap, s)
   local n, anchor = Pl.curve(a, { p, q }, 0.5, side, gap)

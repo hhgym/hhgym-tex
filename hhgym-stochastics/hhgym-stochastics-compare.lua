@@ -265,15 +265,7 @@ local value = {
   end,
 }
 value.p = value["p-value"]
-local function answer(q, f)
-  local ok, s = pcall(function()
-    local R, m = read(q)
-    if m.rest ~= "" then warn("unbekannte Option: " .. m.rest) end
-    return f(R, m, trim(strip(q.expr or "")))
-  end)
-  if not ok then warn(tostring(s)) return q.raw and "0" or "\\text{??}" end
-  return s
-end
+local function answer(q, f) return M.answer(read, q, f) end
 local function text(R, m, w)
   if w == "hypotheses" then return hypotheses(R, m) end
   if w == "distribution" then return reference(R, m) end

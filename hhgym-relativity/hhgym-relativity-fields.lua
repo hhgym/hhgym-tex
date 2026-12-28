@@ -12,11 +12,8 @@ local LR = require("hhgym-base-relativity")
 local P = T.parts()
 local f, caption, plane, curve, legend, ellipse, new, rn = P.f, P.caption, P.plane, P.curve, P.legend, P.ellipse, P.new, P.rn
 local bool = K.bool
-local function choice(...) return P.choice(warn, ...) end
-local function speed(x, d)
-  local v = num(x, d)
-  if abs(v) >= 1 then warn("|v| muss kleiner als c sein"); v = v > 0 and 0.99 or -0.99 end
-  return v end
+local choice = P.choice
+local speed = P.speed
 
 -- Feldstaerke im Verhaeltnis zum Feld der ruhenden Ladung im gleichen Abstand
 local function ratio(v, a) return (1 - v * v) / (1 - (v * sin(a)) ^ 2) ^ 1.5 end

@@ -214,11 +214,7 @@ local function isnight(p, jd, h)
   end
   return h < 6 or h >= 18
 end
-local function length(s, def)
-  if not s then return def end
-  local v = require('hhgym-base-place').length(s)
-  return v and v * PT or def
-end
+local length = I.length
 local function blankmode(o)
   if not I.bool(o.blank) then return true, function(t) return t end end
   if I.S().solutions then

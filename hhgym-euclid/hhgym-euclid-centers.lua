@@ -17,7 +17,7 @@ local function yes(v) return K.bool(v, false) end
 local function on(v) return K.bool(v, true) end
 local function given(v) return v ~= nil and v ~= true and tostring(v) or nil end
 local function de(f) return f.q.lang == "de" end
-local function unit(q, n) return q.unit ~= "" and "\\,\\mathrm{" .. q.unit .. "}" .. (n or "") or "" end
+local unit = E.unit
 local function over(A, B) return "\\overline{" .. A .. B .. "}" end
 
 --------------------------------------------------------------------------------
@@ -45,7 +45,7 @@ local function mark(f, O, text, n, where) -- Punkt mit Namen zeichnen
   f:points(nil, id(O, n))
   if O.tag then f:pointlabel(id(O, n), text(n, "$" .. E.mathname(n) .. "$"), where) else f:pointname(n, text, where) end
 end
-local function circle(f, M, A, style, rest) f:tex("\\tkzDrawCircle" .. opt(style, rest) .. "(" .. M .. "," .. A .. ")") end
+local circle = E.circle
 local function mids(f, P)
   local M = {}
   for i = 1, 3 do

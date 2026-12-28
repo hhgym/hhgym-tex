@@ -21,10 +21,7 @@ local function positive(v, name) if v <= 0 then fail(name .. " muss positiv sein
 -- gemeinsame Teile
 --------------------------------------------------------------------------------
 local function circle(f, M, A, rest, style) f:tex("\\tkzDrawCircle" .. opt(style or "euclid circle", rest) .. "(" .. M .. "," .. A .. ")") end
-local function line(f, style, A, B, u, v) -- Gerade AB, um u und v cm verlaengert
-  local d = dist(A, B)
-  f:tex(("\\tkzDrawLine%s(%s,%s)"):format(opt(style, ("add=%s and %s"):format(short(u / d, 3), short((v or u) / d, 3))), A, B))
-end
+local line = E.longline
 -- Bogen um M von A mit dem Winkel w (Grad, positiv gegen den Uhrzeigersinn)
 local function arc(f, style, M, A, w)
   local s = deg(dir(M, A))
@@ -44,8 +41,8 @@ local function mark(f, text, find, B, A, X, k, base, o)
   f:angle(B, A, X, o)
 end
 local first, second, third = "euclid first angle", "euclid second angle", "euclid third angle"
-local function over(A, B) return "\\overline{" .. E.mathname(A) .. E.mathname(B) .. "}" end
-local function unit(q, n) return q.unit ~= "" and "\\,\\mathrm{" .. q.unit .. "}" .. (n or "") or "" end
+local over = E.over
+local unit = E.unit
 local function de(f) return f.q.lang == "de" end
 local function below(f, O, y, x, lines) -- Aussage unter der Hoehe y, Mitte x
   if yes(O.statement) then
@@ -54,11 +51,7 @@ local function below(f, O, y, x, lines) -- Aussage unter der Hoehe y, Mitte x
   end
 end
 local function under(f, O, M, r, lines) local p = E.point(M) below(f, O, p.im - r + 0.2, p.re, lines) end
-local function equalmarks(f, m, ...)
-  local t = {}
-  for _, s in ipairs({ ... }) do t[#t + 1] = s[1] .. "," .. s[2] end
-  f:tex("\\tkzMarkSegments[euclid mark, mark=" .. m .. ", size=3pt](" .. table.concat(t, " ") .. ")")
-end
+local equalmarks = E.ticks
 
 --------------------------------------------------------------------------------
 -- Satz des Thales

@@ -17,27 +17,16 @@ local pi, floor, ceil, exp = math.pi, math.floor, math.ceil, math.exp
 local trim, length = K.trim, T.length
 
 local function start(W, m, args, kind, rest)
-  local p = T.point(W, args[1], { 0, 0 })
-  local n
-  if m.name and m.name ~= true then n = trim(K.stripbraces(m.name))
-  else W.count = (W.count or 0) + 1; n = "lux-" .. kind .. "-" .. W.count end
-  local e = { kind = kind, name = n, m = m, rest = rest, o = p, values = {} }
-  T.setpt(W, e, "", p)
-  function e.p(x, y) return { p[1] + x, p[2] + (y or 0) } end
-  e.nm = T.nm(m.wavelength, W.m.wavelength and W.nm or 632.8)   -- Vorgabe: roter Laser
+  local e = T.start(W, m, args[1], kind, rest, 632.8)            -- Vorgabe: roter Laser
   e.white = on(m.white, false)
   return e
 end
-local function word(W, de, en) return W.lang == "de" and de or en end
 local function has(m, key, default)               -- Liste {a,b} -> Menge
   local t = {}
   for _, k in ipairs(list(m[key] ~= nil and m[key] ~= true and m[key] or default)) do t[k] = true end
   return t
 end
-local function text(m, key, i, default)
-  local g = type(m[key]) == "string" and T.groups(m[key]) or {}
-  return g[i] or default
-end
+local text = T.text
 
 ------------------------------------------------------------------------
 -- Licht: Farbe einer Stelle aus der Intensitaet f(Wellenlaenge in nm)
@@ -80,11 +69,7 @@ end
 local function fillstyle(...) return "fill=" .. C.rgbspec(...) end
 
 -- runde Teilung mit etwa n Schritten
-local function nice(w, n)
-  local q = w / n
-  local p = 10 ^ floor(math.log(q, 10))
-  for _, f in ipairs{ 1, 2, 5, 10 } do if f * p >= q * 0.999 then return f * p end end
-end
+local nice = T.nice
 local function unitof(x)                           -- passende Einheit fuer eine Laenge in m
   if x >= 0.5 then return 1, "m" elseif x >= 0.02 then return 1e-2, "cm"
   elseif x >= 2e-4 then return 1e-3, "mm" elseif x >= 2e-7 then return 1e-6, "\\mu m" end

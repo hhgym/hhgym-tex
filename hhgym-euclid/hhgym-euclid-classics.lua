@@ -20,16 +20,9 @@ local function m(...) local t = { ... } for i, n in ipairs(t) do t[i] = E.mathna
 local function over(a, b) return "\\overline{" .. m(a, b) .. "}" end
 local function ratio(a, b, c, d) return "\\dfrac{" .. over(a, b) .. "}{" .. over(c, d) .. "}" end
 local function away(n, M) return E.side(dir(M, n)) end
-local function ticks(f, k, ...)
-  local t = {}
-  for _, s in ipairs({ ... }) do t[#t + 1] = s[1] .. "," .. s[2] end
-  f:tex("\\tkzMarkSegments[euclid mark, mark=" .. k .. ", size=3pt](" .. table.concat(t, " ") .. ")")
-end
-local function circle(f, M, A, style, rest) f:tex("\\tkzDrawCircle" .. opt(style, rest) .. "(" .. M .. "," .. A .. ")") end
-local function longline(f, style, A, B, u, v)
-  local d = dist(A, B)
-  f:tex(("\\tkzDrawLine%s(%s,%s)"):format(opt(style, ("add=%s and %s"):format(short(u / d, 3), short((v or u) / d, 3))), A, B))
-end
+local ticks = E.ticks
+local circle = E.circle
+local longline = E.longline
 local function on3(P, names) -- Punkte einer geraden Linie: die beiden aeussersten
   local best, a, b = -1
   for i = 1, #names do for j = i + 1, #names do local d = dist(names[i], names[j]) if d > best then best, a, b = d, names[i], names[j] end end end
@@ -398,14 +391,10 @@ end }
 --------------------------------------------------------------------------------
 -- Inversion am Kreis
 --------------------------------------------------------------------------------
-local function put(f, n, from, x, y) f:lua(("%s = %s + point:new(%s, %s)"):format(z(n), from, number(x), number(y))) f:new(n) end
+local put = E.offset
 local function node(f, n, text, where) if text then f:tex("\\tkzLabelPoint[euclid label, " .. where .. "](" .. n .. "){" .. text .. "}") end end
 local function dot(f, n, text, where, style) f:points(style, n) f:pointname(n, text, where) end
-local function positive(O, k, default)
-  local x = num(O[k], default)
-  if x <= 0 then fail(k .. " muss positiv sein") end
-  return x
-end
+local positive = E.positive
 -- Punkte auf dem Urbild und ihre Bilder auf demselben Strahl
 local function pairs_(f, O, C0, make, r)
   local n = num(O.samples, 2)

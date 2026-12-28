@@ -12,34 +12,17 @@ local sqrt, sin, cos, pi, abs = math.sqrt, math.sin, math.cos, math.pi, math.abs
 local rad, deg = math.rad, math.deg
 local G = U.const.G.value
 
+local Pa = require('hhgym-astro-parts')
+
 return function(A, H)
   local err, num, qty, registry = H.err, H.num, H.qty, H.registry
   local function f4(x) return string.format("%.4f", x) end
   local function pt(x, y) return "(" .. f4(x) .. "," .. f4(y) .. ")" end
-  local function q(s, unit)
-    local x, e = U.quantity(tostring(s), unit)
-    if not x then error(e, 0) end
-    return x
-  end
-  local function guard(f)
-    return function(...)
-      local ok, r = pcall(f, ...)
-      if ok then return r end
-      return err(tostring(r))
-    end
-  end
+  local q = U.need
+  local guard = Pa.guard(err)
   -- unbekannte Schluessel als TikZ-Optionen weiterreichen
-  local function tikzrest(O_, known)
-    local t = {}
-    for _, it in ipairs(O_.order) do
-      if not known[it.k] then t[#t + 1] = it.raw end
-    end
-    return table.concat(t, ",")
-  end
-  local function opt(base, rest)
-    if rest and rest ~= "" then return "[" .. base .. "," .. rest .. "]" end
-    return "[" .. base .. "]"
-  end
+  local tikzrest = Pa.tikzrest
+  local opt = Pa.opt
   -- Massstab: unit (TikZ-Einheiten je Laengeneinheit), length unit (au)
   local function scale(m)
     local lu = m["length unit"] and K.trim(m["length unit"]) or "au"

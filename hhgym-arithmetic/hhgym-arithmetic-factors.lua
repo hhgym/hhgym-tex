@@ -6,7 +6,7 @@ local V, E = require("hhgym-cas-divisors"), require("hhgym-base-euclidean")
 local max, min, floor, ceil = math.max, math.min, math.floor, math.ceil
 local trim = K.trim
 local function m(s) return "$" .. s .. "$" end
-local function box(s, on) return on and "\\arithgap{" .. m(s) .. "}" or m(s) end
+local box = T.box
 local function texer(F) return function(n) return N.tex(N.parse(tostring(n)), { lang = F.lang, group = F.group }) end end
 
 -- natuerliche Zahlen lesen, getrennt durch Komma oder Strichpunkt

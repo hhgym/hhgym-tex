@@ -5,7 +5,7 @@
 -- Aufruf: local P = T.parts(); T ist der Kern aus hhgym-relativity.lua
 return function(T)
 local K, join, number = T.K, T.join, T.number
-local str, num = T.str, T.I.num
+local str, num, warn = T.str, T.I.num, T.I.warn
 local abs, min, max, floor, pi, sqrt = math.abs, math.min, math.max, math.floor, math.pi, math.sqrt
 local LR = require("hhgym-base-relativity")
 local P = {}
@@ -206,9 +206,20 @@ local function flat() return "frames={S},axes=none,ticks=none,unit=1" end
 function P.new(name, opts)
   T.cmd[name] = { opts = T.D.set(opts), build = function() return {} end, scene = flat } end
 function P.rn(x, digits) return "\\relnum{" .. K.fmt(x, digits or 6) .. "}" end
-function P.choice(warn, name, x, list)
+function P.choice(name, x, list)
   for w in list:gmatch("[^;]+") do if w == x then return x end end
   warn(name .. ": " .. list:gsub(";", ", ")); return (list:match("[^;]+"))
+end
+function P.speed(x, default)
+  local v = num(x, default)
+  if abs(v) >= 1 then warn("|v| muss kleiner als c sein"); v = v > 0 and 0.99 or -0.99 end
+  return v
+end
+-- Kreisbogen um p mit Radius r von a bis b (Bogenmass)
+function P.arc(o, style, p, r, a, b)
+  local sin, cos = math.sin, math.cos
+  o:param(style, function(z) return p[1] + r * cos(z), p[2] + r * sin(z) end,
+    function(z) return -r * sin(z), r * cos(z) end, a, b, max(1, floor(abs(b - a) / 0.6 + 0.99)))
 end
 
 P.f, P.sgn, P.lerp, P.caption, P.velocity = f, sgn, lerp, caption, velocity

@@ -24,34 +24,19 @@ local function usolve(D, upper)
   return -(lo + hi) / 2
 end
 
+local Pa = require('hhgym-astro-parts')
+
 return function(A, H)
   local err = H.err
-  local function guard(f)
-    return function(...)
-      local ok, r = pcall(f, ...)
-      if ok then return r end
-      return err(tostring(r))
-    end
-  end
-  local function L(lang, de, en) return lang == "de" and de or en end
+  local guard = Pa.guard(err)
+  local L = Pa.L
   local function f4(x) return string.format("%.5g", x) end
-  local function fmtnum(x, digits, lang)
-    local s = string.format("%." .. (digits or 1) .. "f", x)
-    if s:match("^%-0%.?0*$") then s = s:sub(2) end
-    if lang == "de" then s = s:gsub("%.", "{,}") end
-    return s
-  end
+  local fmtnum = Pa.fmtnum
   local function num(s, d)
     if s == nil then return d end
     return K.eval(tostring(s)) or d
   end
-  local function list(s, d)
-    s = K.stripbraces(tostring(s or d))
-    if K.trim(s) == "" then s = d end
-    local out = {}
-    for x in s:gmatch("[^,;]+") do local v = K.eval(K.trim(x)); if v then out[#out + 1] = v end end
-    return out
-  end
+  local list = Pa.numbers
   local function words(s, d)
     s = K.stripbraces(tostring(s or d))
     if K.trim(s) == "" then s = d end
@@ -59,41 +44,13 @@ return function(A, H)
     for x in s:gmatch("[^,;]+") do x = K.trim(x); if x ~= "" then out[#out + 1] = x end end
     return out
   end
-  local function items(s)
-    local out = {}
-    for x in tostring(s or ""):gmatch("[^;,]+") do
-      x = K.trim(x)
-      if x ~= "" then out[#out + 1] = x end
-    end
-    return out
-  end
   local function flag(m, key, d)
     if m[key] == nil then return d end
     return K.bool(m[key], true)
   end
-  local function head(m, opts)
-    opts = "astro axis, width=" .. (m.width or "11cm") .. ", height=" .. (m.height or "7cm") .. ", " .. opts
-    if m.title then opts = opts .. ", title={" .. K.stripbraces(tostring(m.title)) .. "}" end
-    if m.axis then opts = opts .. "," .. K.stripbraces(tostring(m.axis)) end
-    return "\\begin{axis}[" .. opts .. "]"
-  end
-  local function sample(f, a, b, n, logx)
-    local pts = {}
-    for k = 0, n do
-      local x = logx and 10 ^ (log10(a) + k / n * (log10(b) - log10(a))) or a + k / n * (b - a)
-      local y = f(x)
-      if y and y == y and y ~= math.huge and y ~= -math.huge then
-        pts[#pts + 1] = "(" .. f4(x) .. "," .. f4(y) .. ")"
-      end
-    end
-    return table.concat(pts, " ")
-  end
-  local function dataplots(out, reg, m, spec, style, lang)
-    if not m.data then return end
-    for _, nm in ipairs(items(K.stripbraces(tostring(m.data)))) do
-      out[#out + 1] = A.data(reg, nm, spec, style, lang)
-    end
-  end
+  local head = Pa.head
+  local sample = Pa.sample
+  local dataplots = Pa.dataplots(A, ";,")
   local function range(m, d1, d2)
     local a, b = num(m.from, d1), num(m.to, d2)
     if b <= a then error("'to' muss größer als 'from' sein", 0) end

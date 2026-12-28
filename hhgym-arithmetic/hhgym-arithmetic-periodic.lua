@@ -110,7 +110,7 @@ T.texts.arithPeriodFraction = function(a, mm, F, lang)
   if s + p > 15 or #z.int + s + p > 17 or not Q.exact(z.q) then warn("arithPeriodFraction: die Zahl ist zu lang") z = N.parse("0.1(6)") s, p = 1, 1 end
   local x = type(mm.symbol) == "string" and mm.symbol or "x"
   local G = { lang = lang, group = "none", format = "decimal" }
-  local function t(n) return N.tex(N.parse(tostring(n)), { lang = lang, group = F.group }) end
+  local function t(n) return T.ntex(n, { lang = lang, group = F.group }) end
   -- 10^k * x als Ziffernfolge
   local function shown(k)
     local d = z.frac

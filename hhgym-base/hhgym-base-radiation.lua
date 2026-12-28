@@ -199,11 +199,7 @@ end
 --   depth=0.8, strength=1, width=0.3 nm, lorentz width=, profile=gauss|lorentz|voigt,
 --   data=NIST|LSE, charge=0|1|all, Imin=0.05, z=, v=, from=, to= (Linienauswahl)
 -- Ergebnis: Tabelle mit f(lambda_SI) -> Intensitaet, Komponenten, Linien, Einheit
-local function q(s, unit)
-  local x, e = U.quantity(tostring(s), unit)
-  if not x then error(e, 0) end
-  return x
-end
+local q = U.need
 local function component(spec, base)
   local O = type(spec) == "table" and spec or K.parse(spec)
   local m = O.map

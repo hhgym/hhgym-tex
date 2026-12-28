@@ -15,13 +15,7 @@ local S = require("hhgym-base-sets")
 local warn = K.warner("hhgym-sets")
 local min, max, abs, sin, cos, pi, huge = math.min, math.max, math.abs, math.sin, math.cos, math.pi, math.huge
 
-local function items(v)
-  local L = {}
-  if v and v ~= true then
-    for _, e in ipairs(K.splittop(v)) do e = K.stripbraces(e); if e ~= "" then L[#L + 1] = e end end
-  end
-  return L
-end
+local items = require("hhgym-sets").tools.items
 
 ------------------------------------------------------------------------
 -- 1. Formen

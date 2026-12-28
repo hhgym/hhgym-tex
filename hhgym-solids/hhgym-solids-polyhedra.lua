@@ -12,8 +12,7 @@ return function(S)
   local add, sub, mul, dot, norm, unit = v.add, v.sub, v.mul, v.dot, v.norm, v.unit
   local centroid, newell = v.centroid, v.newell
 
-  local function pts(P, f) local L = {} for i, k in ipairs(f) do L[i] = P.vertices[k] end return L end
-  local function map(P, f) for i, p in ipairs(P.vertices) do P.vertices[i] = f(p) end return P end
+  local pts, map = S.facepts, S.mappoly
   local function make(kind, spec)
     local o, order = S.parsekeys(spec or "")
     o.__order = order

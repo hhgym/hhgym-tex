@@ -244,7 +244,17 @@ function T.result(P, C, d)
 end
 
 -- Luecken: blank (alles) oder gaps (Anzahl, all, Nummern)
-function T.gapset(m, n) return K.bool(m.blank, false) and B.pick("all", 1, n) or m.gaps and B.gaps(m.gaps, R.num(m.seed, 1), n, warn) or {} end
+function T.gapset(m, n) return B.gapset(m, n, R.num(m.seed, 1), warn) end
+function T.gapper(m, n)                    -- function(i, s): Teil i der Rechnung, als Luecke oder nicht
+  local G = T.gapset(m, n)
+  return function(i, s) return G[i] and "\\numgap{$" .. s .. "$}" or s end
+end
+-- Angaben spec und dazu die Aenderungen aus with; read(spec, what) liest eine Angabe
+function T.several(read, m, spec, what)
+  local L = { read(spec, what) }
+  for _, s in ipairs(T.list(m.with)) do L[#L + 1] = read(spec .. "," .. s, what) end
+  return L
+end
 -- Tabelle, in der alles ausser given(i, c) eine Luecke sein kann; liefert rechten und unteren Rand
 function T.table(C, m, head, rows, given, more)
   local id, n = {}, 0

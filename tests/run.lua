@@ -2,7 +2,7 @@
 -- Aufruf aus der Wurzel des Repositorys: texlua tests/run.lua [Modul ..]   (oder lua5.3)
 -- Jede Datei tests/unit/<modul>.lua prueft ein Modul gegen bekannte Werte und Gesetze der Mathematik,
 -- nicht gegen fruehere Ausgaben. Sie bekommt T:
---   T.load(name)                 Rechenmodul (Vorsatz siehe unten)
+--   T.load(name)                 Rechenmodul (Vorsatz siehe unten) oder ein Modul mit vollem Namen hhgym-..
 --   T.eq(ist, soll, text)        gleich (tostring)
 --   T.near(ist, soll, tol, text) Zahl bis auf tol (Vorgabe 1e-12, bezogen auf max(1, |soll|))
 --   T.ok(bedingung, text)        wahr
@@ -12,7 +12,7 @@ local root = arg[0]:match("^(.*)tests[/\\]run%.lua$") or ""
 if root == "" then root = "./" end
 local units = { "real", "integer", "rational", "gaussian", "complex", "divisors", "combinatorics", "term", "laurent", "matrix", "polynomial", "linalg",
   "multipoly", "factor", "reader", "expression", "equation", "modular", "calculus", "cluster", "integral", "latex",
-  "vec", "num", "quadrature", "rootfinding", "interpolation", "ode", "optimize", "orthogonal", "approx", "fourier" }
+  "vec", "num", "quadrature", "rootfinding", "interpolation", "ode", "optimize", "orthogonal", "approx", "fourier", "helpers" }
 package.path = root .. "hhgym-cas/?.lua;" .. root .. "hhgym-base/?.lua;" .. package.path
 local only = #arg > 0 and { table.unpack(arg) } or units
 local passed, failed = 0, 0
@@ -27,7 +27,7 @@ for _, unit in ipairs(only) do
     local d = debug.getinfo(level, "Sl")
     print(("  FEHLER %s:%d %s%s"):format(d.short_src:match("[^/\\]+$"), d.currentline, text or "", detail and ": " .. detail or ""))
   end
-  function T.load(name) return require(prefix .. name) end
+  function T.load(name) return require(name:find("^hhgym%-") and name or prefix .. name) end
   function T.ok(c, text) return report(c and true or false, text) end
   function T.eq(a, b, text) return report(a == b or tostring(a) == tostring(b), text, "ist " .. tostring(a) .. ", soll " .. tostring(b)) end
   function T.near(a, b, tol, text)

@@ -11,8 +11,7 @@ local cmd, str, join, num, warn = T.cmd, T.str, T.join, T.I.num, T.I.warn
 local sin, cos, sqrt, abs, pi, rad = math.sin, math.cos, math.sqrt, math.abs, math.pi, math.rad
 local P = T.parts()
 
-local function flat() return "frames={S},axes=none,ticks=none,unit=1" end
-local function new(name, opts) cmd[name] = { opts = D.set(opts), build = function() return {} end, scene = flat } end
+local new = P.new
 local function view(m, az0, el0, scale)
   local az, el = View.angles(str(m.view, "{" .. az0 .. "}{" .. el0 .. "}"), az0, el0)
   if el < 2 or el > 42 then

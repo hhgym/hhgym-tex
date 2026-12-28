@@ -287,7 +287,7 @@ local function copypoly(P)
   Q.map, Q.dom = P.map, P.dom
   return Q
 end
-S.copypoly = copypoly
+S.copypoly, S.facepts = copypoly, facepts
 
 -- Mittelpunkt (Mittel der Ecken)
 local function polycenter(P) return centroid(P.vertices) end
@@ -363,6 +363,7 @@ local function mappoly(P, f)
   for i, v in ipairs(P.vertices) do P.vertices[i] = f(v) end
   return P
 end
+S.mappoly = mappoly
 
 ----------------------------------------------------------------------------
 -- Grundkoerper

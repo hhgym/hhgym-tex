@@ -8,7 +8,7 @@ local fmt, trim = K.fmt, K.trim
 local val = Q.value
 local function m(s) return "$" .. s .. "$" end
 local function pt(x, y) return "(" .. fmt(x) .. "," .. fmt(y) .. ")" end
-local function box(s, on) return on and "\\arithgap{" .. m(s) .. "}" or m(s) end
+local box = T.box
 local function tex(q, F, digits)
   local z = N.fromq(q)
   if digits then z = N.round(z, -digits) end

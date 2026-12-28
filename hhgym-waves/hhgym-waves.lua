@@ -163,7 +163,7 @@ local cmd = {}
 T.cmd = cmd
 local out
 T.scaled, T.timeof, T.placeof, T.base = scaled, timeof, placeof, base
-local function sty(base_, rest) return (rest and rest ~= "") and (base_ .. "," .. rest) or base_ end
+local sty = K.join
 local function get(q, i) return lookup(q.defs, q.args[i or 1], #q.defs) end
 local function member(i) return "wave component " .. ((i - 1) % 6 + 1) end
 

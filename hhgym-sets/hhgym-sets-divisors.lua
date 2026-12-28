@@ -24,7 +24,7 @@ X.numbers = numbers
 -- Ergebniszeile: ggT und kgV mit ihren Primfaktoren
 local function gcdname(en) return en and "\\gcd" or "\\operatorname{ggT}" end
 local function lcmname(en) return en and "\\operatorname{lcm}" or "\\operatorname{kgV}" end
-local function plain(L) local t = {} for i, n in ipairs(L) do t[i] = tostring(n) end return t end
+local plain = K.strings
 local function args(L, en) return "(" .. table.concat(plain(L), en and ",\\," or ";\\,") .. ")" end
 function X.value(kind, list, lang, form)
   local L, en = numbers(list), lang == "en"

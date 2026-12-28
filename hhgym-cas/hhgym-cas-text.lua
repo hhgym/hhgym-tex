@@ -6,6 +6,7 @@
 --   S.splittop(s, sep)      an Trennzeichen der obersten Ebene trennen
 --   S.stripbraces(s)        ohne aeussere Klammern {..}
 --   S.fmt(x, digits)        feste Nachkommastellen (Vorgabe 4), Nullen am Ende weg
+--   S.word(o, de, en)       Text in einer Formel, Englisch bei o.lang == "en"
 local S = {}
 
 function S.trim(s) return (tostring(s):gsub("^%s+", ""):gsub("%s+$", "")) end
@@ -54,5 +55,7 @@ function S.fmt(x, digits)
   if s == "-0" then s = "0" end
   return s
 end
+
+function S.word(o, de, en) return "\\text{" .. (o.lang == "en" and en or de) .. "}" end
 
 return S

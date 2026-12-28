@@ -21,13 +21,8 @@ local function speed(x, default, zero)
   if abs(v) < 0.01 and not zero then warn("|v| muss mindestens 0,01 sein"); v = 0.01 end
   return v
 end
-local function names(m, default)
-  local s, d = K.splittop(str(m.names, default)), K.splittop(default)
-  for i = 1, #d do s[i] = K.trim(s[i] or d[i]) end
-  return s
-end
-local function flat() return "frames={S},axes=none,ticks=none,unit=1" end
-local function new(name, opts) cmd[name] = { opts = D.set(opts), build = function() return {} end, scene = flat } end
+local names = P.names
+local new = P.new
 local function rgb(r, g, b) return Color.rgbspec(r, g, b) end
 -- Farbe zur Wellenlaenge in nm; unsichtbares Licht hat eigene Farben
 local function tint(l)
@@ -40,10 +35,7 @@ local function circle(o, style, p, r)
   o:param(style, function(z) return p[1] + r * cos(z), p[2] + r * sin(z) end,
     function(z) return -r * sin(z), r * cos(z) end, 0, 2 * pi, 8)
 end
-local function arc(o, style, p, r, a, b)
-  o:param(style, function(z) return p[1] + r * cos(z), p[2] + r * sin(z) end,
-    function(z) return -r * sin(z), r * cos(z) end, a, b, max(1, floor(abs(b - a) / 0.6 + 0.99)))
-end
+local arc = P.arc
 
 ------------------------------------------------------------------------
 -- Rechnung ohne Bild

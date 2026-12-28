@@ -239,11 +239,7 @@ local function eventtex(text, m)
   end
   return trim(s)
 end
-local function Ptex(a, b, m)
-  if not b then return "P(" .. a .. ")" end
-  if m.notation == "bar" then return "P(" .. a .. " \\mid " .. b .. ")" end
-  return "P_{" .. b .. "}(" .. a .. ")"
-end
+local Ptex = M.Ptex
 -- mark: "15..25", "<=20", "20", "|X-mu|>=5"
 local function region(s, d, m)
   local X = d.var_name

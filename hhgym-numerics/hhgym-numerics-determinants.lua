@@ -24,7 +24,7 @@ local function read(s, what)
   for _, r in ipairs(A) do if #r ~= #A then warn(what .. ": die Matrix muss quadratisch sein") return nil end end
   return A, letters
 end
-local function neg(v) return type(v) == "string" and v:sub(1, 1) == "-" or type(v) ~= "string" and Q.value(v) < 0 end
+local neg = T.negative
 -- Produkt mehrerer Eintraege als Text
 local function product(L, C, d, dec)
   local s, digits = "", false
@@ -37,7 +37,7 @@ local function product(L, C, d, dec)
   return s
 end
 local function times(L) local p = L[1] for i = 2, #L do p = L[i] * p end return p end
-local function gapper(m, count) local G = T.gapset(m, count) return function(i, s) return G[i] and "\\numgap{$" .. s .. "$}" or s end end
+local gapper = T.gapper
 local function det(A, C, d, dec, cell) return T.matrix(A, C, d, { decimals = dec, kind = "det", cell = cell }) end
 
 ------------------------------------------------------------------------

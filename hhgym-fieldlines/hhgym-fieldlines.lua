@@ -168,10 +168,7 @@ local function style_sign(base, q)
   elseif q < 0 then return "fl negative " .. base end
   return "fl neutral " .. base
 end
-local function withstyle(st, extra)
-  if extra and extra ~= "" then return st .. "," .. extra end
-  return st
-end
+local withstyle = K.join
 
 ---------------------------------------------------------------------------
 -- Elemente

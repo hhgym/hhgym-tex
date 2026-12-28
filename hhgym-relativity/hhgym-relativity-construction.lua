@@ -288,10 +288,7 @@ function cmd.hyperbola.draw(W, e, m, rest, o)
       return w, u
     end
     local function inb(z) local x, y = P(z) return T.inside(W, { x, y }) end
-    local function edge(p, q)                 -- p innen, q aussen
-      for _ = 1, 40 do local c = (p + q) / 2 if inb(c) then p = c else q = c end end
-      return p
-    end
+    local function edge(p, q) return require("hhgym-cas-rootfinding").edge(inb, p, q) end   -- p innen, q aussen
     local N, from = 240, nil
     local st = join("rel hyperbola", rest)
     local function put(z1, z2)

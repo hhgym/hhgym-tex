@@ -10,23 +10,14 @@ local O = require('hhgym-base-observe')
 local floor, abs = math.floor, math.abs
 local sin, cos, rad = math.sin, math.cos, math.rad
 
+local Pa = require('hhgym-astro-parts')
+
 return function(A, H)
   local err = H.err
-  local function guard(f)
-    return function(...)
-      local ok, r = pcall(f, ...)
-      if ok then return r end
-      return err(tostring(r))
-    end
-  end
-  local function L(lang, de, en) return lang == "de" and de or en end
+  local guard = Pa.guard(err)
+  local L = Pa.L
   local function f3(x) return string.format("%.3f", x) end
-  local function fmtnum(x, digits, lang)
-    local s = string.format("%." .. (digits or 1) .. "f", x)
-    if s:match("^%-0%.?0*$") then s = s:sub(2) end
-    if lang == "de" then s = s:gsub("%.", "{,}") end
-    return s
-  end
+  local fmtnum = Pa.fmtnum
   local COLORS = { "astro-blue", "astro-vermillion", "astro-green", "astro-purple",
     "astro-orange", "astro-sky", "black" }
   local DASH = { "solid", "dashed", "dash dot", "densely dotted", "loosely dashed",

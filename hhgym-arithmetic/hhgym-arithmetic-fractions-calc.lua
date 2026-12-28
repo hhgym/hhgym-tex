@@ -291,10 +291,7 @@ end
 ------------------------------------------------------------------------
 -- Bilder
 ------------------------------------------------------------------------
-local function under(C, x, y, s, w)
-  C.o:node("arith fraction text, anchor=north", { x, y - 0.12 }, s)
-  C.o:track(x - w / 2, y - 1) C.o:track(x + w / 2, y - 1)
-end
+local under = F.under
 -- genau zwei Brueche mit einem der Rechenzeichen ops
 local function two(s, cmd, ops, default)
   local L = parse(s)

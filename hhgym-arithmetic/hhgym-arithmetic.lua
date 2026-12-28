@@ -47,6 +47,16 @@ function T.place(s, default)
   return k or default or 0
 end
 function T.math(s) return "$" .. s .. "$" end
+-- Rechnung s im Mathesatz, bei on als Luecke
+function T.box(s, on) return on and "\\arithgap{" .. T.math(s) .. "}" or T.math(s) end
+-- Bruch q (hhgym-cas-rational) bzw. Zahl n in der Schreibweise F = {lang=, group=}
+function T.qtex(q, F) return N.tex(N.fromq(q), { lang = F.lang, group = F.group }) end
+function T.ntex(n, F) return N.tex(N.parse(tostring(n)), { lang = F.lang, group = F.group }) end
+-- Kreis samt Platz im Bild
+function T.circle(o, style, x, y, r)
+  o:emit(("\\path[%s] (%s,%s) circle[radius=%s];"):format(style, fmt(x), fmt(y), fmt(r)))
+  o:track(x - r, y - r) o:track(x + r, y + r)
+end
 -- Name eines Punktes: einzelne Buchstaben als Formel
 function T.nametext(s) return s:match("^%a'*$") and "$" .. s .. "$" or s end
 -- geschaetzte Breite in cm und Auswahl der Luecken: gemeinsam in hhgym-base-table.lua

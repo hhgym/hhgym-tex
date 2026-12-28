@@ -17,14 +17,7 @@ return function(A, H)
     return tonumber(K.trim(tostring(s)):match("^(%-?%d+)")) or 2027
   end
   -- Liste "a; b, c" -> Eintraege
-  local function items(s)
-    local out = {}
-    for x in tostring(s or ""):gmatch("[^;]+") do
-      x = K.trim(x)
-      if x ~= "" then out[#out + 1] = x end
-    end
-    return out
-  end
+  local items = K.items
   -- Datum im Jahr: "06-21", "21.6.", "2027-06-21", "summer"
   local SPECIAL = { winter = { 12, 21 }, summer = { 6, 21 }, spring = { 3, 20 }, autumn = { 9, 23 },
     winteranfang = { 12, 21 }, sommeranfang = { 6, 21 }, fruehlingsanfang = { 3, 20 }, herbstanfang = { 9, 23 } }

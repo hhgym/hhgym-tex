@@ -14,20 +14,12 @@ local abs, sqrt, max, min, floor, ceil = math.abs, math.sqrt, math.max, math.min
 local rad, deg, sin, cos, tan, asin, atan, pi = math.rad, math.deg, math.sin, math.cos, math.tan, math.asin, math.atan, math.pi
 local trim = K.trim
 
-local function word(W, de, en) return W.lang == "de" and de or en end
-local function text(v) if v == nil or v == true or v == false then return nil end return K.stripbraces(tostring(v)) end
+local word = T.word
+local text = T.plain
 local function N_(x, d) return "\\pgfmathprintnumber{" .. K.fmt(x, d or 4) .. "}" end
 local function N3(x) return "\\pgfmathprintnumber[fixed,precision=3]{" .. K.fmt(x, 3) .. "}" end
 local function D_(x) return "\\luxdeg{" .. K.fmt(x, 1) .. "}" end
-local function start(W, m, args, kind, rest)
-  local p = T.point(W, args[1], { 0, 0 })
-  local n
-  if m.name and m.name ~= true then n = trim(K.stripbraces(m.name))
-  else W.count = (W.count or 0) + 1; n = "lux-" .. kind .. "-" .. W.count end
-  local e = { kind = kind, name = n, m = m, rest = rest, o = p, values = {} }
-  T.setpt(W, e, "", p)
-  return e
-end
+local function start(W, m, args, kind, rest) return T.start(W, m, args[1], kind, rest) end
 
 -- Licht: unpolarized | Winkel | right | left | {psi}{chi}
 local function light(v)

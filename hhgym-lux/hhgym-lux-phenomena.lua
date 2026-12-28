@@ -13,21 +13,9 @@ local rad, deg, sin, cos, tan = math.rad, math.deg, math.sin, math.cos, math.tan
 local trim = K.trim
 local tanh = require("hhgym-cas-real").tanh
 
-local function start(W, m, args, kind, rest)
-  local p = T.point(W, args[1], { 0, 0 })
-  local n
-  if m.name and m.name ~= true then n = trim(K.stripbraces(m.name))
-  else W.count = (W.count or 0) + 1; n = "lux-" .. kind .. "-" .. W.count end
-  local e = { kind = kind, name = n, m = m, rest = rest, o = p, values = {} }
-  T.setpt(W, e, "", p)
-  function e.p(x, y) return { p[1] + x, p[2] + (y or 0) } end
-  return e
-end
-local function word(W, de, en) return W.lang == "de" and de or en end
-local function text(m, key, i, default)      -- eigene Beschriftungen: labels={{a}{b}}
-  local g = type(m[key]) == "string" and T.groups(m[key]) or {}
-  return g[i] or default
-end
+local function start(W, m, args, kind, rest) return T.start(W, m, args[1], kind, rest) end
+local word = T.word
+local text = T.text
 -- Schnitt zweier Geraden p + s u, q + t v
 local function meet(p, u, q, v)
   local den = u[1] * v[2] - u[2] * v[1]

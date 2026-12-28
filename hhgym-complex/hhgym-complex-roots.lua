@@ -144,7 +144,7 @@ end
 ------------------------------------------------------------------------
 -- Formeln
 ------------------------------------------------------------------------
-local function bracket(s) return s:find("\\frac") and "\\left(" .. s .. "\\right)" or "(" .. s .. ")" end
+local bracket = T.bracket
 local function sum(s) return s:sub(2):find("[%+%-]") ~= nil and not s:find("^%-?\\frac%b{}%b{}$") end
 local function factor(s) return (s:sub(1, 1) == "-" or sum(s)) and bracket(s) or s end
 local function square(s) return (s:find("^[%d%.{},]+$") and s or bracket(s)) .. "^2" end
@@ -198,10 +198,7 @@ local function mark(S, z, a)
   end
   if a.coord then o:coordinate(C.name .. "-" .. a.coord, e) end
 end
-local function scene(C, m, pts)
-  T.plane(C, m, pts)
-  return { C = C, m = m, place = T.places(m), u = C.V.u }
-end
+local scene = T.begin
 local function count(v, cmd, lo, hi)
   local n = R.num(v)
   if not n or n ~= floor(n) or n < lo or n > hi then warn("\\" .. cmd .. ": ganze Zahl von " .. lo .. " bis " .. hi .. " erwartet, nicht " .. tostring(v)) return nil end

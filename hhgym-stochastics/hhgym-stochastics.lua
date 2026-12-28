@@ -155,10 +155,21 @@ local function eventtex(model, E, m)
   return (s:gsub("%f[%a\\]sum%f[%A]", m.de and "\\text{Summe}" or "\\text{sum}"):gsub("%f[%a\\]max%f[%A]", "\\max"):gsub("%f[%a\\]min%f[%A]", "\\min"):gsub("%*", "{*}"))
 end
 M.eventtex = eventtex
-local function Ptex(a, b, m)
+function M.Ptex(a, b, m)
   if not b then return "P(" .. a .. ")" end
   if m.notation == "bar" then return "P(" .. a .. " \\mid " .. b .. ")" end
   return "P_{" .. b .. "}(" .. a .. ")"
+end
+local Ptex = M.Ptex
+-- Textbefehl q: f(R, m, Ausdruck) mit dem Modell R und den Optionen m aus read(q); Fehler ergeben ??
+function M.answer(read, q, f)
+  local ok, s = pcall(function()
+    local R_, m = read(q)
+    if m.rest ~= "" then warn("unbekannte Option: " .. m.rest) end
+    return f(R_, m, K.trim(strip(q.expr or "")))
+  end)
+  if not ok then warn(tostring(s)) return q.raw and "0" or "\\text{??}" end
+  return s
 end
 local function nodetex(model, node, m)      -- Name eines Knotens, Mathematikmodus
   if model.kind == "cells" then return eventtex(model, node.literal, m) end

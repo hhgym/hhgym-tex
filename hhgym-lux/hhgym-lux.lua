@@ -65,11 +65,7 @@ function T.readdata(m, unit)
   return x, y
 end
 local function on(v, default) return K.bool(v, default or false) end
-local function groups(v)
-  local out = {}
-  if type(v) == "string" then for g in v:gmatch("%b{}") do out[#out+1] = trim(g:sub(2, -2)) end end
-  return out
-end
+local groups = K.groups
 local function pair(v, a, b)
   local g = groups(v)
   if #g >= 2 then return num(g[1], a), num(g[2], b) end
@@ -210,6 +206,33 @@ local function setpt(W, e, suffix, p)
   e.names[#e.names+1] = n
 end
 T.setpt = setpt
+-- Eintrag e eines Bauteils mit Bezugspunkt at; e.p(x, y): Punkt gegen den Bezugspunkt;
+-- nm: Vorgabe der Wellenlaenge in nm, nur fuer Befehle mit Farbe
+function T.start(W, m, at, kind, rest, nm)
+  local e = { kind = kind, name = autoname(W, m, kind), m = m, rest = rest, o = point(W, at, { 0, 0 }), values = {} }
+  setpt(W, e, "", e.o)
+  function e.p(x, y) return { e.o[1] + x, e.o[2] + (y or 0) } end
+  if nm then e.nm = wavelength(m.wavelength, W.m.wavelength and W.nm or nm) end
+  return e
+end
+function T.text(m, key, i, default) return groups(m[key])[i] or default end   -- labels={{a}{b}}
+function T.plain(v) if v == nil or v == true or v == false then return nil end return K.stripbraces(tostring(v)) end
+function T.word(W, de, en) return W.lang == "de" and de or en end
+function T.nice(w, n) return require("hhgym-base-table").nice(w, n, 0.001) end
+-- Bild k aus w mal h Punkten als PNG-Datei, Farbe f(i, j) -> r, g, b; a mal b cm in der Mitte p
+function T.image(W, out, k, w, h, f, p, a, b)
+  local PNG = require("hhgym-base-png")
+  local byte, char = PNG.byte, string.char
+  local rows = {}
+  for j = 1, h do
+    local t = {}
+    for i = 1, w do local r, g, u = f(i, j); t[i] = char(byte(r), byte(g), byte(u)) end
+    rows[j] = table.concat(t)
+  end
+  local fn = (W.flags.outfile or "lux.tex"):gsub("%.tex$", "") .. "-" .. k .. ".png"
+  PNG.write(fn, w, h, rows)
+  out[#out+1] = "\\luxFieldImage{" .. fn .. "}{" .. f4(p[1]) .. "}{" .. f4(p[2]) .. "}{" .. f4(a) .. "}{" .. f4(b) .. "}"
+end
 local function label(out, m, p, pos)
   if m.label and m.label ~= true then
     node(out, opts("lux label", pos or "above"), p, m.label)

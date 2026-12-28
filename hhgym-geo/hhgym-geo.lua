@@ -2114,6 +2114,11 @@ end
 ---------------------------------------------------------------------------
 local I = {}
 I.S = function() return S end
+function I.length(s, def)            -- Laenge mit Einheit in pt
+  if not s then return def end
+  local v = require('hhgym-base-place').length(s)
+  return v and v * PT or def
+end
 I.emit, I.emitpath, I.polygons, I.lines, I.node, I.coordinate = emit, emitpath, polygons, lines, node, coordinate
 I.projpoint, I.getpoint, I.setvalue, I.numtext, I.degtext = projpoint, getpoint, setvalue, numtext, degtext
 I.smallcircle, I.greatarc, I.rhumb, I.data, I.polys_of, I.lines_of = smallcircle, greatarc, rhumb, data, polys_of, lines_of

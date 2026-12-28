@@ -41,6 +41,28 @@ end
 function E.inner(s) return s:match("^%$(.*)%$$") or s end   -- $a$ -> a
 function E.fill(f, style, ...) f:tex("\\tkzFillPolygon" .. opt(style) .. "(" .. table.concat({ ... }, ",") .. ")") end
 function E.outline(f, style, ...) f:tex("\\tkzDrawPolygon" .. opt(style) .. "(" .. table.concat({ ... }, ",") .. ")") end
+-- Kreis um M durch A
+function E.circle(f, M, A, style, rest) f:tex("\\tkzDrawCircle" .. opt(style, rest) .. "(" .. M .. "," .. A .. ")") end
+-- Gerade AB, um u und v cm verlaengert
+function E.longline(f, style, A, B, u, v)
+  local d = dist(A, B)
+  f:tex(("\\tkzDrawLine%s(%s,%s)"):format(opt(style, ("add=%s and %s"):format(short(u / d, 3), short((v or u) / d, 3))), A, B))
+end
+-- gleich lange Strecken {A, B} mit dem Zeichen k markieren
+function E.ticks(f, k, ...)
+  local t = {}
+  for _, s in ipairs({ ... }) do t[#t + 1] = s[1] .. "," .. s[2] end
+  f:tex("\\tkzMarkSegments[euclid mark, mark=" .. k .. ", size=3pt](" .. table.concat(t, " ") .. ")")
+end
+function E.unit(q, n) return q.unit ~= "" and "\\,\\mathrm{" .. q.unit .. "}" .. (n or "") or "" end
+function E.over(A, B) return "\\overline{" .. E.mathname(A) .. E.mathname(B) .. "}" end   -- Strecke in Formeln
+-- Punkt n = from + (x,y) in tkz-Schreibweise
+function E.offset(f, n, from, x, y) f:lua(("%s = %s + point:new(%s, %s)"):format(z(n), from, number(x), number(y))) f:new(n) end
+function E.positive(O, k, default)
+  local x = num(O[k], default)
+  if x <= 0 then fail(k .. " muss positiv sein") end
+  return x
+end
 -- find={c,h} -> Menge
 function E.findset(v)
   local s = {}

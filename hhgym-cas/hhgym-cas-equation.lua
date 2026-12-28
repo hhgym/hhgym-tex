@@ -224,7 +224,7 @@ end
 -- Eine Gleichung
 ------------------------------------------------------------------------
 local function contains(v, x) return v == x or kernel[v] ~= nil and (function() for _, w in ipairs(E.symbols(E.var(v))) do if w == x then return true end end return false end)() end
-local function has(t, x) for _, w in ipairs(E.symbols(t)) do if w == x then return true end end return false end
+local has = E.has
 local solveterm
 -- Loesungen von t = 0 fuer einen in x unzerlegbaren Faktor; add(Loesung), open()
 local function inverse(k, y, x, depth, add, open)          -- Baustein k = y
@@ -591,7 +591,7 @@ function S.steps(src, x, o)
   if type(L) ~= "table" then error(L, 0) end
   return nil, L[1]
 end
-local function say(o, de, en) return "\\text{" .. (o.lang == "en" and en or de) .. "}" end
+local say = require("hhgym-cas-text").word
 local function cases(L, o, body)
   if #L == 1 and #L[1].conditions == 0 then return body(L[1]) end
   local R_ = {}

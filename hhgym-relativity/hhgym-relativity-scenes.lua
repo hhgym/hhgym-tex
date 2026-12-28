@@ -18,11 +18,7 @@ local function speed(x, default)
   return v
 end
 local function bool(v, default) return K.bool(v, default) end
-local function names(m, default)
-  local s, d = K.splittop(str(m.names, default)), K.splittop(default)
-  for i = 1, #d do s[i] = K.trim(s[i] or d[i]) end
-  return s
-end
+local names = P.names
 local function sys(v, x0, t0) return { v = v, x0 = x0 or 0, t0 = t0 or 0 } end
 -- System, das rest nennt; list: Name -> System
 local function restsys(sc, list)

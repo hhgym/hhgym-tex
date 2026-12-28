@@ -18,6 +18,7 @@ local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
 local Pl = require("hhgym-base-place")
+local B = require("hhgym-base-table")
 local LR = require("hhgym-base-relativity")
 local R = LR                                 -- newscene waehlt LR oder LR.galilei
 local I = D.reader("hhgym-relativity")
@@ -28,27 +29,13 @@ T.K, T.D, T.R, T.I = K, D, R, I
 ------------------------------------------------------------------------
 -- 1. Hilfsfunktionen
 ------------------------------------------------------------------------
-local function str(v, default)
-  if v == nil or v == true then return default end
-  return trim(K.stripbraces(tostring(v)))
-end
+local str, join = K.text, K.join
 local common = D.set("frame;label;pos;dist;prefer;solution")
 local function split(s, known)
   local all = setmetatable({}, { __index = function(_, k) return known[k] or common[k] end })
   return D.split(s, all)
 end
-local function join(...)
-  local t = {}
-  for i = 1, select("#", ...) do
-    local s = select(i, ...)
-    if s and s ~= "" then t[#t + 1] = s end
-  end
-  return table.concat(t, ",")
-end
-local function nice(x)                       -- naechste Stufe 1, 2, 5, 10, ... >= x
-  local p = 10 ^ floor(math.log(x, 10) + 1e-9)
-  for _, m in ipairs{ 1, 2, 5, 10 } do if m * p >= x * (1 - 1e-9) then return m * p end end
-end
+local function nice(x) return B.nice(x, 1) end    -- naechste Stufe 1, 2, 5, 10, ... >= x
 -- "E1" -> $E_{1}$, sonst der Name in Mathematikschrift
 local function autolabel(name)
   local a, b = name:match("^(%a)(%d+)$")

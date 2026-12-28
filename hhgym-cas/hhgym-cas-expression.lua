@@ -194,6 +194,7 @@ function E.symbols(t)
   table.sort(L)
   return L
 end
+function E.has(t, x) return symbols(new(t), {})[x] ~= nil end   -- kommt x in t vor?
 local function hassymbols(t) return next(symbols(t, {})) ~= nil end
 local function hasi(t)
   for _, p in ipairs { t.num, t.den } do for _, v in ipairs(p:vars()) do if v == "i" or kernel[v] and hasi(kernel[v].a) then return true end end end

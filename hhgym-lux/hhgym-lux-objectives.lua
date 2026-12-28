@@ -16,21 +16,10 @@ local rad, deg, sin, cos, tan, pi = math.rad, math.deg, math.sin, math.cos, math
 local floor, ceil = math.floor, math.ceil
 local trim, length = K.trim, T.length
 
-local function word(W, de, en) return W.lang == "de" and de or en end
-local function text(m, key, i, default)
-  local g = type(m[key]) == "string" and T.groups(m[key]) or {}
-  return g[i] or default
-end
+local word = T.word
+local text = T.text
 local function N_(x, p) return "\\pgfmathprintnumber[fixed,precision=" .. (p or 2) .. "]{" .. K.fmt(x, 5) .. "}" end
-local function start(W, m, arg, kind, rest)
-  local n
-  if m.name and m.name ~= true then n = trim(K.stripbraces(m.name))
-  else W.count = (W.count or 0) + 1; n = "lux-" .. kind .. "-" .. W.count end
-  local e = { kind = kind, name = n, m = m, rest = rest, o = T.point(W, arg, { 0, 0 }), values = {} }
-  T.setpt(W, e, "", e.o)
-  function e.p(x, y) return { e.o[1] + x, e.o[2] + (y or 0) } end
-  return e
-end
+local start = T.start
 
 ------------------------------------------------------------------------
 -- Objektiv
@@ -241,11 +230,7 @@ end
 ------------------------------------------------------------------------
 -- Diagramme zu einem Objektiv
 ------------------------------------------------------------------------
-local function nice(w, n)
-  local q = w / n
-  local p = 10 ^ floor(math.log(q, 10))
-  for _, f in ipairs{ 1, 2, 5, 10 } do if f * p >= q * 0.999 then return f * p end end
-end
+local nice = T.nice
 local shades = { { 486.13, "F" }, { 587.56, "d" }, { 656.27, "C" } }
 -- Treffer in der Ebene x fuer ein Raster der Pupille
 local function spots(e, w, x, nm, n)

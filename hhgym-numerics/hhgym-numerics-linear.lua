@@ -23,8 +23,8 @@ function T.entry(v, d, lang, decimals)
   if v.d == 1 then return tostring(v.n) end
   return (v.n < 0 and "-" or "") .. "\\frac{" .. abs(v.n) .. "}{" .. v.d .. "}"
 end
-local function negative(v) return type(v) == "string" and v:sub(1, 1) == "-" or type(v) ~= "string" and Q.value(v) < 0 end
-function T.entrypar(v, ...) local s = T.entry(v, ...) return negative(v) and "\\left(" .. s .. "\\right)" or s end
+function T.negative(v) return type(v) == "string" and v:sub(1, 1) == "-" or type(v) ~= "string" and Q.value(v) < 0 end
+function T.entrypar(v, ...) local s = T.entry(v, ...) return T.negative(v) and "\\left(" .. s .. "\\right)" or s end
 -- Matrix als Formel; bar: Strich nach dieser Spalte, cell(i, j, text) aendert Eintraege, kind: "det" = Striche
 function T.matrix(A, C, d, o)
   o = o or {}
@@ -49,7 +49,7 @@ function T.readmatrix(s, what, square)
   if square and (#A ~= #A[1]) then warn(what .. ": die Matrix muss quadratisch sein") return nil end
   return A, k
 end
-local function gapper(m, count) local G = T.gapset(m, count) return function(i, s) return G[i] and "\\numgap{$" .. s .. "$}" or s end end
+local gapper = T.gapper
 -- Name der Unbekannten
 local function unknown(m, n)
   local L = list(m.variables)
@@ -93,7 +93,7 @@ local function solution(A, k, m, C, d)
         if not X.iszero(v) then
           local a = T.entry(v, d, C.lang, dec)
           if a == "1" then a = "" elseif a == "-1" then a = "-" end
-          s = s .. (negative(v) and "" or s ~= "" and "+" or "") .. a .. p[f]
+          s = s .. (T.negative(v) and "" or s ~= "" and "+" or "") .. a .. p[f]
         end
       end
       if s == "" then s = "0" end
@@ -106,7 +106,7 @@ local function operation(s, C, d, dec)
   if s.op == "swap" then return s.i, "\\leftrightarrow\\mathrm{" .. roman[s.j] .. "}" end
   local f = T.entry(s.f, d, C.lang, dec)
   if s.op == "scale" then return s.i, "\\cdot " .. T.entrypar(s.f, d, C.lang, dec) end
-  local neg = negative(s.f)
+  local neg = T.negative(s.f)
   f = f:gsub("^%-", "")
   return s.i, (neg and "-" or "+") .. (f == "1" and "" or f .. "\\cdot ") .. "\\mathrm{" .. roman[s.j] .. "}"
 end
@@ -385,11 +385,7 @@ local function read(spec, what)
   return P
 end
 local function title(P, C) return names[P.method][C.lang == "de" and 1 or 2] end
-local function several(m, spec, what)
-  local L = { read(spec, what) }
-  for _, s in ipairs(list(m.with)) do L[#L + 1] = read(spec .. "," .. s, what) end
-  return L
-end
+local function several(...) return T.several(read, ...) end
 local function drawline(C, V, style, a, b, c)                -- a x + b y = c
   if abs(b) * V.sx > abs(a) * V.sy * 1e-9 and abs(b) > 1e-12 then C.o:line(style, V:p(V.x1, (c - a * V.x1) / b), V:p(V.x2, (c - a * V.x2) / b))
   elseif abs(a) > 1e-12 then C.o:line(style, V:p((c - b * V.y1) / a, V.y1), V:p((c - b * V.y2) / a, V.y2)) end

@@ -23,6 +23,7 @@
 --                    r.x = { {n=, x=, y=, f=, g=, fx=, fy=, gx=, gy=, dx=, dy=}, ... }, r.status
 --   S.durandkerner(c, n, radius)   alle Nullstellen des Polynoms c[1] + c[2] x + ...: { [0]={{re,im},..}, {..} };
 --                    Koeffizienten: Zahlen oder {re, im}; S.durandkerner(c, n, radius, tol): Ende, sobald sich nichts mehr bewegt
+--   S.edge(test, a, b)   Rand des Bereichs, in dem test(x) gilt; test(a) gilt, test(b) nicht
 local S = {}
 local N = require("hhgym-cas-num")
 local abs, max, min, huge = math.abs, math.max, math.min, math.huge
@@ -297,4 +298,13 @@ function S.durandkerner(c, n, radius, tol)
   end
   return L
 end
+-- Rand des Bereichs, in dem test(x) gilt: a liegt darin, b nicht
+function S.edge(test, a, b)
+  for _ = 1, 40 do
+    local m = (a + b) / 2
+    if test(m) then a = m else b = m end
+  end
+  return a
+end
+
 return S

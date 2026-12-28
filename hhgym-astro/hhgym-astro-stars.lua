@@ -8,30 +8,15 @@ local S = require('hhgym-base-stars')
 local RA = require('hhgym-base-radiation')
 local log10 = math.log10
 
+local Pa = require('hhgym-astro-parts')
+
 return function(A, H)
   local err = H.err
-  local function guard(f)
-    return function(...)
-      local ok, r = pcall(f, ...)
-      if ok then return r end
-      return err(tostring(r))
-    end
-  end
-  local function L(lang, de, en) return lang == "de" and de or en end
+  local guard = Pa.guard(err)
+  local L = Pa.L
   local function f3(x) return string.format("%.4g", x) end
-  local function fmtnum(x, digits, lang)
-    local s = string.format("%." .. (digits or 1) .. "f", x)
-    if lang == "de" then s = s:gsub("%.", "{,}") end
-    return s
-  end
-  local function items(s)
-    local out = {}
-    for x in tostring(s or ""):gmatch("[^;]+") do
-      x = K.trim(x)
-      if x ~= "" then out[#out + 1] = x end
-    end
-    return out
-  end
+  local fmtnum = Pa.fmtnum
+  local items = K.items
   local function num(s, d) return K.eval(s or "") or d end
   local function list(s, d)
     s = K.stripbraces(tostring(s or d))

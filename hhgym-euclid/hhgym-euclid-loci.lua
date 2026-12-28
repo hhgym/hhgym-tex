@@ -14,19 +14,11 @@ local function z(n) return "z." .. key(n) end
 local function yes(v) return K.bool(v, false) end
 local function given(v) return v ~= nil and v ~= true and tostring(v) or nil end
 local function say(f, de, en) return f.q.lang == "de" and de or en end
-local function over(a, b) return "\\overline{" .. E.mathname(a) .. E.mathname(b) .. "}" end
-local function put(f, n, from, x, y) f:lua(("%s = %s + point:new(%s, %s)"):format(z(n), from, number(x), number(y))) f:new(n) end
-local function circle(f, M, A, style, rest) f:tex("\\tkzDrawCircle" .. opt(style, rest) .. "(" .. M .. "," .. A .. ")") end
-local function ticks(f, k, ...)
-  local t = {}
-  for _, s in ipairs({ ... }) do t[#t + 1] = s[1] .. "," .. s[2] end
-  f:tex("\\tkzMarkSegments[euclid mark, mark=" .. k .. ", size=3pt](" .. table.concat(t, " ") .. ")")
-end
-local function positive(O, k, default)
-  local x = num(O[k], default)
-  if x <= 0 then fail(k .. " muss positiv sein") end
-  return x
-end
+local over = E.over
+local put = E.offset
+local circle = E.circle
+local ticks = E.ticks
+local positive = E.positive
 
 --------------------------------------------------------------------------------
 -- einfache Ortslinien

@@ -201,7 +201,7 @@ end
 ------------------------------------------------------------------------
 -- Formel. Rang: 1 Summe oder Negatives, 2 Produkt, 3 Bruch, 5 Rest
 ------------------------------------------------------------------------
-local function bracket(s) return s:find("\\frac") and "\\left(" .. s .. "\\right)" or "(" .. s .. ")" end
+local bracket = T.bracket
 function T.numbertex(z, st)
   local s, ok = G.tex(z, st)
   local rank = (s:sub(1, 1) == "-" or s:gsub("%b{}", ""):find("[%+%-]")) and 1 or s:find("^\\frac%b{}%b{}$") and 3 or s:find("\\,") and 2 or 5

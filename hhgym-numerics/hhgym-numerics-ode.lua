@@ -80,11 +80,7 @@ local function read(spec, what)
   memo[spec] = P
   return P
 end
-local function several(m, spec, what)
-  local L = { read(spec, what) }
-  for _, s in ipairs(list(m.with)) do L[#L + 1] = read(spec .. "," .. s, what) end
-  return L
-end
+local function several(...) return T.several(read, ...) end
 local function scalar(P, what)
   if P.system then warn(what .. ": nur fuer y' = f(x, y); Systeme zeichnet \\numPhase") return false end
   return true

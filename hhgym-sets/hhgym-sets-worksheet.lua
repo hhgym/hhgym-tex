@@ -433,7 +433,7 @@ local function numbers(r, n, pool, max)      -- n Zahlen mit gemeinsamem Teiler,
   end
   return n == 2 and { 12, 18 } or { 12, 18, 20 }, N
 end
-local function strings(L) local t = {} for i, x in ipairs(L) do t[i] = tostring(x) end return t end
+local strings = K.strings
 function tasks.factors(r, en, m, q)
   local n = tonumber(r.case) == 3 and 3 or 2
   local L, N = numbers(r, n, { 2, 3, 4, 5, 6, 7, 9, 10, 14, 15 }, n == 2 and 180 or 100)

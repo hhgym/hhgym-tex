@@ -9,7 +9,7 @@ local function square(a, st, dec)
   if s:find("^%d+$") or s:find("^%d+{,}%d+$") or s:find("^%d+%.%d+$") then return s .. "^2" end
   return (s:find("\\frac") and "\\left(" .. s .. "\\right)" or "(" .. s .. ")") .. "^2"
 end
-local function paren(s) return s:find("\\frac") and "\\left(" .. s .. "\\right)" or "(" .. s .. ")" end
+local paren = T.bracket
 
 T.textknown.cplxForms = "to;form;substitute;blank;gaps;seed;step;highlight"
 T.texts.cplxForms = function(a, m, C)

@@ -7,8 +7,8 @@ local trim, fmt = K.trim, K.fmt
 local val = Q.value
 local function m(s) return "$" .. s .. "$" end
 local function pt(x, y) return "(" .. fmt(x) .. "," .. fmt(y) .. ")" end
-local function box(s, on) return on and "\\arithgap{" .. m(s) .. "}" or m(s) end
-local function plain(q, F) return N.tex(N.fromq(q), { lang = F.lang, group = F.group }) end
+local box = T.box
+local plain = T.qtex
 
 ------------------------------------------------------------------------
 -- Einheiten: Faktor zur Grundeinheit, genau als Bruch

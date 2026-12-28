@@ -6,6 +6,7 @@
 --   U.parse(unitstring)      -> { f = Faktor nach SI, d = {L,M,T,K,I}, tex = siunitx-Text } | nil, Fehler
 --   U.convert(x, from, to)   -> Zahl | nil, Fehler (prueft die Dimension)
 --   U.quantity("1.2 Msun", defaultunit) -> Wert in SI, Einheitentabelle
+--   U.need(s, defaultunit, want) -> Wert in SI, sonst error(Text)
 --   U.same(d1, d2), U.dimname(d)
 --   U.ref[name]              -> Referenzobjekt (Sonne, Erde, Mond, Jupiter)
 --   U.texunit(s)             -> siunitx-Text der Einheit (fuer \unit{...})
@@ -364,6 +365,13 @@ end
 -----------------------------------------------------------------------------
 -- Referenzobjekte (Werte in SI)
 -----------------------------------------------------------------------------
+-- wie U.quantity, bricht aber mit dem Fehlertext ab
+function U.need(s, default, want)
+  local x, e = U.quantity(tostring(s), default, want)
+  if not x then error(e, 0) end
+  return x
+end
+
 U.ref = {
   Sun = { type = "star", de = "Sonne", en = "Sun", sym = "\\odot",
     mass = U.const.Msun.value, radius = U.const.Rsun.value,

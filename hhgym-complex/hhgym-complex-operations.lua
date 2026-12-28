@@ -407,7 +407,7 @@ end)
 ------------------------------------------------------------------------
 -- Rechenweg
 ------------------------------------------------------------------------
-local function bracket(s) return s:find("\\frac") and "\\left(" .. s .. "\\right)" or "(" .. s .. ")" end
+local bracket = T.bracket
 local function sum(s) return s:sub(2):find("[%+%-]") ~= nil and not s:find("^\\frac%b{}%b{}$") end
 -- Zahl als Faktor: Summen und Negatives in Klammern
 local function factor(s) return (s:sub(1, 1) == "-" or sum(s)) and bracket(s) or s end
