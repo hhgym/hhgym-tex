@@ -1,0 +1,18 @@
+local T = ...
+local Z = T.load("complex")
+local function is(z, a, b, text) T.near(z[1], a, (text or "") .. " re") T.near(z[2], b, (text or "") .. " im") end
+local a, b = Z.new(3, 4), Z.new(1, -2)
+is(Z.add(a, b), 4, 2) is(Z.sub(a, b), 2, 6) is(Z.mul(a, b), 11, -2) is(Z.div(a, b), -1, 2)
+is(Z.conj(a), 3, -4) is(Z.scale(2, a), 6, 8)
+T.eq(Z.div(a, Z.new(0, 0)), nil)
+T.near(Z.abs(a), 5) T.near(Z.abs2(a), 25) T.near(Z.arg(Z.new(-1, 0)), math.pi)
+is(Z.exp(Z.new(0, math.pi)), -1, 0, "Euler")
+is(Z.log(Z.new(-1, 0)), 0, math.pi)
+is(Z.sqrt(Z.new(-4, 0)), 0, 2) is(Z.sqrt(Z.new(0, -2)), 1, -1)
+is(Z.expi(math.pi / 2), 0, 1)
+local z = Z.num(1, 1)
+is(z ^ 8, 16, 0) is(1 / z, 0.5, -0.5) is(z * 2 - 1, 1, 2) is(-z, -1, -1)
+local E, v = Z.env, Z.num(0.3, -0.7)
+is(E.sin(v) ^ 2 + E.cos(v) ^ 2, 1, 0, "sin^2+cos^2")
+is(E.exp(E.log(v)), 0.3, -0.7)
+is(E.sqrt(v) ^ 2, 0.3, -0.7)

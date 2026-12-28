@@ -6,7 +6,8 @@ on:
   push:
     branches: [claude/project-thread-7evb6f]
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
   plan:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[record]')
@@ -37,3 +38,17 @@ jobs:
           name: rec-${{ matrix.package }}
           path: _rec/
           retention-days: 14
+
+  pack:
+    needs: record
+    if: always() && needs.record.result != 'skipped'
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: rec-*
+          path: _rec
+      - name: Packen, pruefen und auf den Zweig legen
+        run: .github/scripts/commit-calls.sh

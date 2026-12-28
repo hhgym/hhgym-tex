@@ -1,0 +1,21 @@
+name: Aufzeichnungen packen (einmalig)
+on:
+  push:
+    branches: [claude/project-thread-7evb6f]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  pack:
+    if: contains(github.event.head_commit.message, '[pack]')
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: rec-*
+          path: _rec
+          run-id: 52288347162
+          github-token: ${{ github.token }}
+      - run: .github/scripts/commit-calls.sh
