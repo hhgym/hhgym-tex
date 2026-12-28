@@ -1,8 +1,32 @@
 # hhgym-cas – Rechenpaket der Sammlung hhgym-tex
 
-Hier liegen die Rechenmodule, auf die `hhgym-base` und die übrigen Pakete
-zurückgreifen. Sie sind reines Lua, brauchen kein anderes Paket der Sammlung und
-laufen auch ohne TeX (`texlua` oder `lua5.3`):
+**Genau rechnen in LaTeX: Terme, Gleichungen, lineare Algebra und Analysis.**
+
+hhgym-cas rechnet beim Übersetzen des Dokuments und setzt das Ergebnis als Formel,
+auf Wunsch mit Rechenweg. Es rechnet mit Brüchen, Wurzeln, Parametern und Zahlen
+beliebiger Größe. Muss es runden, zeigt es das an.
+
+## Dokumentation
+
+- Deutsch: [hhgym-cas-doc-de.pdf](hhgym-cas-doc-de.pdf)
+- English: [hhgym-cas-doc-en.pdf](hhgym-cas-doc-en.pdf)
+
+## Laden
+
+```latex
+\usepackage{hhgym-cas}      % braucht LuaLaTeX und nur diesen Ordner
+
+\casSolve{k x=2}{x}                       % mit Fallunterscheidung nach k
+\casDet{1,2;3,k}                          % k-6
+\casIntegral[steps]{x e^x}{x}             % partielle Integration mit Rechenweg
+\casLimSup{(-1)^n(1+1/n)}{n}{inf}         % 1
+```
+
+## Rechnen in Lua
+
+Die Befehle beruhen auf Lua-Modulen, auf die auch `hhgym-base` und die übrigen
+Pakete zurückgreifen. Sie sind reines Lua, brauchen kein anderes Paket der
+Sammlung und laufen auch ohne TeX (`texlua` oder `lua5.3`):
 
 ```lua
 local Q = require("hhgym-cas-rational")
@@ -83,6 +107,7 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-expression.lua` | mit Termen rechnen: vereinfachen, ausmultiplizieren, kürzen (mit Bedingungen), faktorisieren, Partialbrüche, einsetzen, vergleichen, als Formel setzen; Wurzeln, Beträge, Potenzen, Logarithmen, Winkelfunktionen |
 | `hhgym-cas-equation.lua` | Gleichungen lösen (Polynome, Brüche, Wurzeln, Beträge, Exponential-, Logarithmus- und Winkelfunktionen) und lineare Gleichungssysteme, beides mit Parametern und Fallunterscheidung |
 | `hhgym-cas-calculus.lua` | Ableitungen (auch partiell, mit Produkt-, Quotienten- und Kettenregel als Rechenweg), ein- und beidseitige Grenzwerte, Taylor- und Laurentreihen |
+| `hhgym-cas-cluster.lua` | Häufungswerte, Limes superior und Limes inferior von Folgen und Funktionen; auch `(-1)^n`, `sin(n pi/3)`, `n mod 3` |
 | `hhgym-cas-integral.lua` | Stammfunktionen mit Rechenweg (Substitution, partielle Integration, Partialbrüche), bestimmte und uneigentliche Integrale mit Erkennung von Polstellen; Reihenfolge der Verfahren nach [luacas](https://ctan.org/pkg/luacas) von Evan Cochrane und Timothy All (LPPL 1.3c) |
 | `hhgym-cas-multipoly.lua` | Polynome in beliebig vielen Variablen: rechnen, Division, ggT, Resultante |
 | `hhgym-cas-factor.lua` | Polynome über den rationalen Zahlen und modulo einer Primzahl faktorisieren, Verkettungen zerlegen; eine Variable nach [luacas](https://ctan.org/pkg/luacas) von Evan Cochrane und Timothy All (LPPL 1.3c) |
@@ -99,8 +124,7 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-orthogonal.lua` | Gram-Schmidt, orthogonale Funktionensysteme mit Stützstellen, Kugelflächenfunktionen, Zernike-Polynome |
 | `hhgym-cas-approx.lua` | Taylorreihen, Padé, Tschebyscheff-Entwicklung, CORDIC, π und e, Zufallsgenerator, FFT |
 | `hhgym-cas-fourier.lua` | schnelle Fouriertransformation in einer und zwei Dimensionen, Filtern in der Fourierebene, Ausbreitung von Wellen, Strichgitter |
-
-Befehle für LaTeX hat das Paket noch nicht. Sie folgen in der nächsten Etappe.
+| `hhgym-cas-latex.lua` | Brücke zwischen den Befehlen aus `hhgym-cas.sty` und den Modulen |
 
 ## Tests
 

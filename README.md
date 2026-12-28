@@ -32,7 +32,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [hhgym-stochastics](hhgym-stochastics/) | Ein Zufallsexperiment angeben und daraus Baum, Tafel, Diagramm und Rechnung erhalten. | [de](hhgym-stochastics/hhgym-stochastics-doc-de.pdf), [en](hhgym-stochastics/hhgym-stochastics-doc-en.pdf) |
 | [hhgym-waves](hhgym-waves/) | Schwingungen und Wellen, gezeichnet aus Wellenlänge, Frequenz und Amplitude. | [de](hhgym-waves/hhgym-waves-doc-de.pdf), [en](hhgym-waves/hhgym-waves-doc-en.pdf) |
 | [hhgym-base](hhgym-base/) | Gemeinsame Basis: Brücke zwischen TeX und Lua mit Zwischenspeicher, gemeinsame Einstellungen, Module zum Zeichnen und für die Fachgebiete | [README](hhgym-base/README.md) |
-| [hhgym-cas](hhgym-cas/) | Rechenmodule in reinem Lua: Brüche, komplexe Zahlen, Matrizen, Terme, Numerik | [README](hhgym-cas/README.md) |
+| [hhgym-cas](hhgym-cas/) | Genau rechnen: Terme, Gleichungen, lineare Algebra, Analysis; auch ohne die anderen Pakete nutzbar | [de](hhgym-cas/hhgym-cas-doc-de.pdf), [en](hhgym-cas/hhgym-cas-doc-en.pdf) |
 | [hhgym-doc](hhgym-doc/) | Gemeinsames Aussehen aller Dokumentationen | [README](hhgym-doc/README.md) |
 
 Bis Dezember 2026 hießen die Pakete **tikz-…** statt **hhgym-…**. Nur der Paketname

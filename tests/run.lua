@@ -11,7 +11,7 @@ local prefix = "hhgym-cas-"
 local root = arg[0]:match("^(.*)tests[/\\]run%.lua$") or ""
 if root == "" then root = "./" end
 local units = { "real", "integer", "rational", "gaussian", "complex", "divisors", "combinatorics", "term", "laurent", "matrix", "polynomial", "linalg",
-  "multipoly", "factor", "reader", "expression", "equation", "modular", "calculus", "integral",
+  "multipoly", "factor", "reader", "expression", "equation", "modular", "calculus", "cluster", "integral", "latex",
   "vec", "num", "quadrature", "rootfinding", "interpolation", "ode", "optimize", "orthogonal", "approx", "fourier" }
 package.path = root .. "hhgym-cas/?.lua;" .. root .. "hhgym-base/?.lua;" .. package.path
 local only = #arg > 0 and { table.unpack(arg) } or units

@@ -1,0 +1,132 @@
+%% hhgym-cas.sty -- genau rechnen in LaTeX: Terme, Gleichungen, lineare Algebra, Analysis
+%%
+%% Teil der Sammlung hhgym-tex, https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig (Heinrich-Hertz-Gymnasium Berlin)
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%% Einzelne Verfahren nach dem Paket luacas von Evan Cochrane und Timothy All (LPPL 1.3c), https://ctan.org/pkg/luacas .
+%%
+%% Braucht LuaLaTeX und nur den Ordner hhgym-cas. Dokumentation: hhgym-cas-doc-de.pdf, hhgym-cas-doc-en.pdf
+%%
+%%   \casset{<Optionen>}            Voreinstellungen bis zum Ende der Gruppe
+%%   \casLet{A}{1,2;3,4}            Term, Zahl oder Matrix unter einem Namen speichern
+%%   \cas<Befehl>[<Optionen>]{..}   Ergebnis als Formel, im Text und in Formeln
+%%   \casRawValue{<Term>}           rohe Zahl zum Weiterrechnen (expandierbar)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-cas}[2026/12/28 v0.1 Genau rechnen: Terme, Gleichungen, lineare Algebra, Analysis]
+\RequirePackage{iftex}
+\ifLuaTeX\else
+  \PackageError{hhgym-cas}{Dieses Paket braucht LuaLaTeX}{%
+    Bitte mit lualatex uebersetzen. / Please compile with lualatex.}
+  \expandafter\endinput
+\fi
+\RequirePackage{amsmath,amssymb}
+\directlua{hhgymcas = require("hhgym-cas-latex")}
+
+%--------------------------------------------------------------- Optionen
+% \cas@opt@<name> haelt den Wert, \cas@pack baut daraus Zeilen name=wert
+\ExplSyntaxOn
+\clist_const:Nn \c__hhgymcas_text_clist { digits, positive, store, order, from, to, angle, rule, columns, seed }
+\clist_const:Nn \c__hhgymcas_switch_clist { equation, steps, conditions, complex, reduced, normalize, sequence }
+\tl_new:N \l__hhgymcas_language_tl
+\tl_set:Nn \l__hhgymcas_language_tl { auto }
+\clist_map_inline:Nn \c__hhgymcas_text_clist
+  {
+    \tl_new:c { l__hhgymcas_#1_tl }
+    \keys_define:nn { hhgymcas } { #1 .code:n = \tl_set:cx { l__hhgymcas_#1_tl } { \tl_to_str:n {##1} } , #1 .value_required:n = true }
+  }
+\clist_map_inline:Nn \c__hhgymcas_switch_clist
+  {
+    \tl_new:c { l__hhgymcas_#1_tl }
+    \keys_define:nn { hhgymcas }
+      {
+        #1 .choice: ,
+        #1 / true .code:n = \tl_set:cn { l__hhgymcas_#1_tl } { true } ,
+        #1 / false .code:n = \tl_set:cn { l__hhgymcas_#1_tl } { false } ,
+        #1 .default:n = true
+      }
+  }
+\keys_define:nn { hhgymcas }
+  {
+    language .choices:nn = { auto, de, en } { \tl_set_eq:NN \l__hhgymcas_language_tl \l_keys_choice_tl } ,
+  }
+\NewDocumentCommand \casset { m } { \keys_set:nn { hhgymcas } {#1} \ignorespaces }
+% Sprache: eigene Einstellung, dann \hhgymset (hhgym-base), dann babel
+\tl_new:N \l__hhgymcas_lang_tl
+\cs_new_protected:Npn \__hhgymcas_lang:
+  {
+    \tl_set_eq:NN \l__hhgymcas_lang_tl \l__hhgymcas_language_tl
+    \str_if_eq:VnT \l__hhgymcas_lang_tl { auto }
+      {
+        \cs_if_exist:cTF { hhgym@setlang }
+          { \use:c { hhgym@setlang } \tl_set_eq:Nc \l__hhgymcas_lang_tl { hhgym@lg } }
+          {
+            \tl_set:Nn \l__hhgymcas_lang_tl { en }
+            \cs_if_exist:NT \languagename
+              {
+                \clist_map_inline:nn { german, ngerman, austrian, naustrian, swissgerman, nswissgerman }
+                  { \str_if_eq:eeT { \languagename } {##1} { \tl_set:Nn \l__hhgymcas_lang_tl { de } \clist_map_break: } }
+              }
+          }
+      }
+  }
+\cs_new:Npn \__hhgymcas_line:n #1 { #1 = \tl_use:c { l__hhgymcas_#1_tl } \iow_newline: }
+\cs_new:Npn \__hhgymcas_options:
+  {
+    \clist_map_function:NN \c__hhgymcas_text_clist \__hhgymcas_line:n
+    \clist_map_function:NN \c__hhgymcas_switch_clist \__hhgymcas_line:n
+    lang = \l__hhgymcas_lang_tl
+  }
+%--------------------------------------------------------------- Befehle
+\tl_new:N \l__hhgymcas_result_tl                     % setzt hhgym-cas-latex.lua
+\cs_new_protected:Npn \__hhgymcas_run:nnn #1#2#3     % Name, Optionen, Lua-Angaben
+  {
+    \group_begin:
+    \keys_set:nn { hhgymcas } {#2}
+    \__hhgymcas_lang:
+    \lua_now:e { hhgymcas.tex("#1", "\lua_escape:e { \__hhgymcas_options: }" #3) }
+    \exp_args:NNV \group_end: \ensuremath \l__hhgymcas_result_tl
+  }
+\cs_new:Npn \__hhgymcas_arg:n #1 { , "\lua_escape:e { \tl_to_str:n {#1} }" }
+\cs_new_protected:Npn \__hhgymcas_define:nn #1#2      % Name, Zahl der Angaben
+  {
+    \int_case:nn {#2}
+      {
+        { 1 } { \exp_args:Nc \NewDocumentCommand { cas #1 } { O{} m }
+          { \__hhgymcas_run:nnn {#1} {##1} { \__hhgymcas_arg:n {##2} } } }
+        { 2 } { \exp_args:Nc \NewDocumentCommand { cas #1 } { O{} m m }
+          { \__hhgymcas_run:nnn {#1} {##1} { \__hhgymcas_arg:n {##2} \__hhgymcas_arg:n {##3} } } }
+        { 3 } { \exp_args:Nc \NewDocumentCommand { cas #1 } { O{} m m m }
+          { \__hhgymcas_run:nnn {#1} {##1} { \__hhgymcas_arg:n {##2} \__hhgymcas_arg:n {##3} \__hhgymcas_arg:n {##4} } } }
+        { 4 } { \exp_args:Nc \NewDocumentCommand { cas #1 } { O{} m m m m }
+          { \__hhgymcas_run:nnn {#1} {##1} { \__hhgymcas_arg:n {##2} \__hhgymcas_arg:n {##3} \__hhgymcas_arg:n {##4} \__hhgymcas_arg:n {##5} } } }
+        { 5 } { \exp_args:Nc \NewDocumentCommand { cas #1 } { O{} m m m m m }
+          { \__hhgymcas_run:nnn {#1} {##1} { \__hhgymcas_arg:n {##2} \__hhgymcas_arg:n {##3} \__hhgymcas_arg:n {##4} \__hhgymcas_arg:n {##5} \__hhgymcas_arg:n {##6} } } }
+      }
+  }
+\clist_map_inline:nn
+  {
+    Simplify, Expand, Factor, Value, PrimeFactors, Divisors, Gcd, Lcm,
+    Matrix, Det, Trace, Rank, Inverse, Transpose, Kernel, Image, CharPoly, Eigen, Diagonalize, Gauss,
+    Vector, Norm, GramSchmidt
+  }
+  { \__hhgymcas_define:nn {#1} { 1 } }
+\clist_map_inline:nn
+  { Apart, Subst, Mod, Binomial, Random, Solve, System, Dot, Cross, Project, Angle, Diff, Gradient, Hessian, Integral }
+  { \__hhgymcas_define:nn {#1} { 2 } }
+\clist_map_inline:nn { Limit, LimSup, LimInf, Cluster } { \__hhgymcas_define:nn {#1} { 3 } }
+\__hhgymcas_define:nn { Series } { 4 }
+\__hhgymcas_define:nn { Quadrature } { 5 }
+\NewDocumentCommand \casLet { O{} m m }
+  {
+    \group_begin:
+    \keys_set:nn { hhgymcas } {#1}
+    \__hhgymcas_lang:
+    \lua_now:e { hhgymcas.texlet("\lua_escape:e { \tl_to_str:n {#2} }", "\lua_escape:e { \tl_to_str:n {#3} }", "\lua_escape:e { \__hhgymcas_options: }") }
+    \group_end:
+    \ignorespaces
+  }
+\NewExpandableDocumentCommand \casRawValue { m } { \lua_now:e { hhgymcas.texraw("\lua_escape:e { \tl_to_str:n {#1} }") } }
+\ExplSyntaxOff
+% steht anstelle eines Ergebnisses, wenn etwas nicht lesbar oder nicht loesbar ist; Grund in der Log-Datei
+\newcommand\casError{\text{\normalfont\bfseries ??}}
+\endinput

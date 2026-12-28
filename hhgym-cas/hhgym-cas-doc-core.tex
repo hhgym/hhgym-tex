@@ -1,0 +1,567 @@
+% hhgym-cas: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{notwendig, gerechnet wird in Lua}\en{required, all computations are done in Lua}}
+\hhgymNeed{amsmath, amssymb}{\de{Formeln, werden selbst geladen}\en{formulas, loaded automatically}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\de{Wer nur rechnen will, braucht aus dem Repository allein den Ordner \texttt{hhgym-cas}.}
+\en{If you only want to compute, the folder \texttt{hhgym-cas} of the repository is all you need.}
+
+\subsection{\de{Laden}\en{Loading}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-cas}
+\end{tkzltxexample}
+\de{Jeder Befehl setzt eine Formel. Er funktioniert im Text und innerhalb von Formeln. Ist eine Angabe nicht lesbar oder nicht lösbar, steht an der Stelle \casError, und der Grund steht in der Log-Datei nach \texttt{Package hhgym-cas Warning}.}
+\en{Every command prints a formula. It works in the text and inside formulas. If the input cannot be read or solved, \casError{} appears in its place, and the reason is written (in German) to the log file after \texttt{Package hhgym-cas Warning}.}
+
+%======================================================================
+\section{\de{Angaben und Einstellungen}\en{Input and settings}}\label{sec:input}
+\subsection{\de{Terme schreiben}\en{Writing expressions}}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Rechenzeichen}\en{operators}}{2x\textasciicircum2-x/3}{\texttt{+ - * / \textasciicircum} \de{und Klammern; das Malzeichen darf fehlen: \texttt{2x}, \texttt{3(x+1)}, \texttt{x sin(x)}}\en{and parentheses; the multiplication sign may be left out: \texttt{2x}, \texttt{3(x+1)}, \texttt{x sin(x)}}}
+\TAline{\de{Zahlen}\en{numbers}}{0.25}{\de{Dezimalzahlen mit Punkt; sie zählen als genaue Brüche}\en{decimals with a point; they count as exact fractions}}
+\TAline{\de{TeX}\en{TeX}}{\textbackslash frac\{1\}\{x\}}{\de{auch \cs{sqrt}, \cs{cdot}, \cs{left}, \cs{right}, \cs{pi} und griechische Buchstaben}\en{also \cs{sqrt}, \cs{cdot}, \cs{left}, \cs{right}, \cs{pi} and Greek letters}}
+\TAline{\de{Funktionen}\en{functions}}{sqrt(x)}{\texttt{sin cos tan cot sec csc}, \texttt{asin} \dots, \texttt{sinh cosh tanh}, \texttt{exp ln lg lb log(b,x)}, \texttt{sqrt cbrt root(x,n)}, \texttt{abs} \de{oder}\en{or} \texttt{|x|}, \texttt{5!}}
+\TAline{\de{Winkel}\en{angles}}{sin(30°)}{\de{im Bogenmaß, mit Gradzeichen in Grad}\en{in radians, with a degree sign in degrees}}
+\TAline{\de{Konstanten}\en{constants}}{e, pi}{\de{mit \texttt{complex} auch \texttt{i}}\en{with \texttt{complex} also \texttt{i}}}
+\TAline{\de{Matrizen}\en{matrices}}{1,2;3,4}{\de{Komma zwischen Spalten, Semikolon zwischen Zeilen, \texttt{|} für den Strich einer erweiterten Matrix; Einträge sind Terme}\en{comma between columns, semicolon between rows, \texttt{|} for the bar of an augmented matrix; entries are expressions}}
+\TAline{\de{Vektoren}\en{vectors}}{1,2,2}{\de{Koordinaten mit Komma}\en{coordinates separated by commas}}
+\end{hhgymTable}
+
+\medskip
+\hhgymMacroSection{casset}
+\begin{NewMacroBox}{casset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen bis zum Ende der Gruppe. Dieselben Optionen gehen bei jedem Befehl.}
+\en{Sets defaults until the end of the group. Every command takes the same options.}
+\begin{hhgymTable}
+\OptHead
+\TOline{language}{auto}{\de{Sprache für Text und Zahlen: \texttt{de}, \texttt{en} oder \texttt{auto}; \texttt{auto} folgt \cs{hhgymset}, sonst \textsf{babel}}\en{language of text and numbers: \texttt{de}, \texttt{en} or \texttt{auto}; \texttt{auto} follows \cs{hhgymset}, otherwise \textsf{babel}}}
+\TOline{equation}{false}{\de{die Aufgabe mitschreiben: $\frac12+\frac13=\frac56$ statt $\frac56$}\en{print the problem as well: $\frac12+\frac13=\frac56$ instead of $\frac56$}}
+\TOline{steps}{false}{\de{Rechenweg zeigen, wo es einen gibt}\en{show the calculation where there is one}}
+\TOline{digits}{4}{\de{Nachkommastellen gerundeter Zahlen; davor steht in Gleichungen $\approx$}\en{decimals of rounded numbers; in equations they are preceded by $\approx$}}
+\TOline{complex}{false}{\de{mit komplexen Zahlen rechnen; \texttt{i} ist dann die imaginäre Einheit}\en{calculate with complex numbers; \texttt{i} is then the imaginary unit}}
+\TOline{positive}{---}{\de{Variablen, die positiv sind: \texttt{positive=\{a,k\}}; sonst gilt nur $\sqrt{a^2}=|a|$}\en{variables that are positive: \texttt{positive=\{a,k\}}; otherwise only $\sqrt{a^2}=|a|$ holds}}
+\TOline{store}{---}{\de{das Ergebnis unter diesem Namen speichern}\en{store the result under this name}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casSimplify{sin(30°)+1/4},\quad
+{\casset{equation, digits=2}\casSimplify{1/2+1/3},\quad \casValue{pi/3}}
+\end{tkzexample}
+
+\hhgymMacroSection{casLet}
+\begin{NewMacroBox}{casLet}{\marg{\de{Name}\en{name}}\marg{\de{Wert}\en{value}}}
+\de{Speichert einen Term, eine Zahl oder eine Matrix. Der Name gilt im ganzen Dokument und ersetzt in späteren Termen den Buchstaben. Er beginnt mit einem Buchstaben; vergeben sind \texttt{e}, \texttt{pi}, \texttt{T}, \texttt{H} und Funktionsnamen. Ein leerer Wert löscht den Namen. Mit der Option \texttt{store} speichert man Ergebnisse.}
+\en{Stores an expression, a number or a matrix. The name is valid in the whole document and replaces the letter in later expressions. It starts with a letter; \texttt{e}, \texttt{pi}, \texttt{T}, \texttt{H} and function names are taken. An empty value deletes the name. The option \texttt{store} stores results.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casLet{f}{x^3-3x}
+$f(x)=\casSimplify{f}$,\quad $f'(x)=\casDiff[store=g]{f}{x}$,\quad
+$f'(x)=0$: \casSolve{g=0}{x}
+\casLet{f}{}\casLet{g}{}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Terme}\en{Expressions}}\label{sec:terms}
+\de{Alle Umformungen sind äquivalent. Beim Kürzen verschwinden Definitionslücken aus dem Term; die Option \texttt{conditions} schreibt sie dazu.}
+\en{All transformations are equivalent. Cancelling removes gaps in the domain from the expression; the option \texttt{conditions} prints them.}
+
+\hhgymMacroSection{casSimplify}
+\begin{NewMacroBox}{casSimplify}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Vereinfacht und kürzt; von mehreren Schreibweisen gewinnt die kürzeste.}
+\en{Simplifies and cancels; of several ways to write the result the shortest one wins.}
+\begin{hhgymTable}
+\OptHead
+\TOline{conditions}{false}{\de{Bedingungen, die dem Ergebnis nicht mehr anzusehen sind}\en{conditions that the result does not show any more}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casSimplify[equation, conditions]{(x^2-1)/(x-1)},\quad
+\casSimplify{sqrt(x^2)},\quad \casSimplify[positive=x]{sqrt(x^2)},\quad
+\casSimplify[complex]{(1+i)/(1-i)}
+\end{tkzexample}
+
+\hhgymMacroSection{casExpand}
+\begin{NewMacroBox}{casExpand}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Multipliziert aus und fasst zusammen.}
+\en{Expands and collects terms.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casExpand[equation]{(a+b)^3}
+\end{tkzexample}
+
+\hhgymMacroSection{casFactor}
+\begin{NewMacroBox}{casFactor}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Zerlegt in Faktoren über den rationalen Zahlen.}
+\en{Factors over the rational numbers.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casFactor[equation]{x^4-1},\quad \casFactor{a^2-b^2}
+\end{tkzexample}
+
+\hhgymMacroSection{casApart}
+\begin{NewMacroBox}{casApart}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variable}\en{variable}}}
+\de{Zerlegt in Partialbrüche.}
+\en{Decomposes into partial fractions.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casApart[equation]{(x+3)/(x^2-1)}{x}
+\end{tkzexample}
+
+\hhgymMacroSection{casSubst}
+\begin{NewMacroBox}{casSubst}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Werte}\en{values}}}
+\de{Setzt Werte oder Terme ein: \texttt{x=3, y=a+1}.}
+\en{Substitutes values or expressions: \texttt{x=3, y=a+1}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casSubst{x^2+y}{x=3, y=1/2},\quad \casSubst{x^2-1}{x=a+1}
+\end{tkzexample}
+
+\hhgymMacroSection{casValue}
+\begin{NewMacroBox}{casValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}}
+\de{Der gerundete Wert in der Schreibweise der Sprache.}
+\en{The rounded value in the notation of the language.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casValue[equation]{sqrt(2)},\quad \casValue[digits=2]{2/3}
+\end{tkzexample}
+
+\hhgymMacroSection{casRawValue}
+\begin{NewMacroBox}{casRawValue}{\marg{\de{Term}\en{expression}}}
+\de{Die rohe Zahl mit Dezimalpunkt, zum Weiterrechnen in Ti\emph{k}Z oder \cs{pgfmathsetmacro}. Der Befehl ist expandierbar.}
+\en{The raw number with a decimal point, for further computation in Ti\emph{k}Z or \cs{pgfmathsetmacro}. The command is expandable.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \draw (0,0) -- (\casRawValue{2sqrt(3)},0)
+    node[right] {\casSimplify{sqrt(12)}};
+\end{tikzpicture}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Zahlen}\en{Numbers}}\label{sec:numbers}
+\hhgymMacroSection{casPrimeFactors}
+\begin{NewMacroBox}{casPrimeFactors}{\oarg{\de{Optionen}\en{options}}\marg{\de{ganze Zahl}\en{integer}}}
+\de{Zerlegt in Primfaktoren.}
+\en{Prime factorization.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casPrimeFactors[equation]{360}
+\end{tkzexample}
+
+\hhgymMacroSection{casDivisors}
+\begin{NewMacroBox}{casDivisors}{\oarg{\de{Optionen}\en{options}}\marg{\de{ganze Zahl}\en{integer}}}
+\de{Die Menge aller Teiler.}
+\en{The set of all divisors.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casDivisors[equation]{12}
+\end{tkzexample}
+
+\hhgymMacroSection{casGcd}
+\begin{NewMacroBox}{casGcd}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Größter gemeinsamer Teiler von zwei oder mehr Zahlen.}
+\en{Greatest common divisor of two or more numbers.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casGcd[equation]{12,18,30}
+\end{tkzexample}
+
+\hhgymMacroSection{casLcm}
+\begin{NewMacroBox}{casLcm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Zahlen}\en{numbers}}}
+\de{Kleinstes gemeinsames Vielfaches.}
+\en{Least common multiple.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casLcm[equation]{4,6,10}
+\end{tkzexample}
+
+\hhgymMacroSection{casMod}
+\begin{NewMacroBox}{casMod}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{$m$}}
+\de{Rechnet modulo $m$. Brüche bedeuten den Kehrwert, falls es ihn gibt.}
+\en{Computes modulo $m$. Fractions mean the inverse, if there is one.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casMod[equation]{7^100}{13},\quad \casMod[equation]{1/2}{9}
+\end{tkzexample}
+
+\hhgymMacroSection{casBinomial}
+\begin{NewMacroBox}{casBinomial}{\oarg{\de{Optionen}\en{options}}\marg{$n$}\marg{$k$}}
+\de{Binomialkoeffizient, genau in jeder Größe.}
+\en{Binomial coefficient, exact at any size.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casBinomial[equation]{49}{6},\quad $20!=\casSimplify{20!}$
+\end{tkzexample}
+
+\hhgymMacroSection{casRandom}
+\begin{NewMacroBox}{casRandom}{\oarg{\de{Optionen}\en{options}}\marg{$a$}\marg{$b$}}
+\de{Ganze Zufallszahl von $a$ bis $b$. Mit \texttt{seed} ergeben sich bei jedem Lauf dieselben Zahlen.}
+\en{Random integer from $a$ to $b$. With \texttt{seed} every run gives the same numbers.}
+\begin{hhgymTable}
+\OptHead
+\TOline{seed}{---}{\de{Startwert der Zufallszahlen}\en{starting value of the random numbers}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casset{seed=5}
+\casRandom[store=p]{2}{9}, \casRandom[store=q]{2}{9}:\quad
+\casExpand{(x-p)(x-q)}
+\casLet{p}{}\casLet{q}{}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Gleichungen}\en{Equations}}\label{sec:equations}
+\hhgymMacroSection{casSolve}
+\begin{NewMacroBox}{casSolve}{\oarg{\de{Optionen}\en{options}}\marg{\de{Gleichung}\en{equation}}\marg{\de{Variable}\en{variable}}}
+\de{Löst Polynom-, Bruch-, Wurzel-, Betrags-, Exponential-, Logarithmus- und Winkelgleichungen. Mit Parametern entsteht eine Fallunterscheidung. Findet der Befehl nicht alle Lösungen, steht es dabei.}
+\en{Solves polynomial, rational, radical, absolute value, exponential, logarithmic and trigonometric equations. With parameters you get a case distinction. If the command does not find all solutions, it says so.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casSolve[steps]{x^2=5x-6}{x} \qquad \casSolve{k x=2}{x}\par\medskip
+\casSolve{sin(x)=1/2}{x}
+\end{tkzexample}
+
+\hhgymMacroSection{casSystem}
+\begin{NewMacroBox}{casSystem}{\oarg{\de{Optionen}\en{options}}\marg{\de{System}\en{system}}\marg{\de{Variablen}\en{variables}}}
+\de{Löst ein lineares Gleichungssystem. Die Gleichungen trennt ein Semikolon; auch eine erweiterte Matrix geht.}
+\en{Solves a system of linear equations. Equations are separated by semicolons; an augmented matrix works, too.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casSystem{x+k y=1; k x+y=1}{x,y}\par\medskip
+\casSystem{2,1|5; 1,3|10}{x,y}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Matrizen}\en{Matrices}}\label{sec:matrices}
+\de{Statt einer Matrix darf überall eine Rechnung mit gespeicherten Namen stehen, zum Beispiel \texttt{2A*B\textasciicircum T-A\textasciicircum-1}.}
+\en{Instead of a matrix you may always write a calculation with stored names, for example \texttt{2A*B\textasciicircum T-A\textasciicircum-1}.}
+
+\hhgymMacroSection{casMatrix}
+\begin{NewMacroBox}{casMatrix}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Setzt eine Matrix oder das Ergebnis einer Rechnung: \texttt{+ - *}, Potenzen, \texttt{\textasciicircum T} (transponiert), \texttt{\textasciicircum H} (auch konjugiert), \texttt{\textasciicircum-1}, \texttt{det(A)}, \texttt{tr(A)}, \texttt{rank(A)}.}
+\en{Prints a matrix or the result of a calculation: \texttt{+ - *}, powers, \texttt{\textasciicircum T} (transpose), \texttt{\textasciicircum H} (conjugate, too), \texttt{\textasciicircum-1}, \texttt{det(A)}, \texttt{tr(A)}, \texttt{rank(A)}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casLet{A}{1,2;3,4}\casLet{B}{0,1;1,k}
+$A=\casMatrix{A}$,\quad \casMatrix[equation]{2A*B^T-A^-1}
+\end{tkzexample}
+
+\hhgymMacroSection{casDet}
+\begin{NewMacroBox}{casDet}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Determinante, auch mit Parametern.}
+\en{Determinant, also with parameters.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casDet[equation]{1,2;3,k},\quad \casDet[equation]{A}
+\end{tkzexample}
+
+\hhgymMacroSection{casTrace}
+\begin{NewMacroBox}{casTrace}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Spur.}
+\en{Trace.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casTrace[equation]{A}
+\end{tkzexample}
+
+\hhgymMacroSection{casRank}
+\begin{NewMacroBox}{casRank}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Rang.}
+\en{Rank.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casRank[equation]{1,2;2,4}
+\end{tkzexample}
+
+\hhgymMacroSection{casInverse}
+\begin{NewMacroBox}{casInverse}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Inverse Matrix.}
+\en{Inverse matrix.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casInverse[equation]{A}
+\end{tkzexample}
+
+\hhgymMacroSection{casTranspose}
+\begin{NewMacroBox}{casTranspose}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Transponierte Matrix.}
+\en{Transpose.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casTranspose[equation]{A}
+\end{tkzexample}
+
+\hhgymMacroSection{casGauss}
+\begin{NewMacroBox}{casGauss}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Bringt eine Matrix auf Zeilenstufenform, mit \texttt{steps} Schritt für Schritt.}
+\en{Brings a matrix to row echelon form, with \texttt{steps} step by step.}
+\begin{hhgymTable}
+\OptHead
+\TOline{reduced}{false}{\de{bis zu Einsen mit Nullen darüber}\en{up to ones with zeros above them}}
+\TOline{columns}{\de{bis zum Strich}\en{up to the bar}}{\de{nur in so vielen Spalten umformen}\en{eliminate in this many columns only}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casGauss[steps]{2,1|5; 1,3|10} \qquad \casGauss[reduced]{2,1|5; 1,3|10}
+\end{tkzexample}
+
+\hhgymMacroSection{casKernel}
+\begin{NewMacroBox}{casKernel}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Kern, geschrieben als Menge aller Linearkombinationen der angegebenen Vektoren.}
+\en{Kernel, written as the set of all linear combinations of the vectors given.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casKernel[equation]{1,2,3;2,4,6}
+\end{tkzexample}
+
+\hhgymMacroSection{casImage}
+\begin{NewMacroBox}{casImage}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Bild, geschrieben wie der Kern.}
+\en{Image, written like the kernel.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casImage[equation]{1,2;2,4}
+\end{tkzexample}
+
+\hhgymMacroSection{casCharPoly}
+\begin{NewMacroBox}{casCharPoly}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Charakteristisches Polynom $\det(\lambda E-A)$.}
+\en{Characteristic polynomial $\det(\lambda I-A)$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casCharPoly[equation]{A}
+\end{tkzexample}
+
+\hhgymMacroSection{casEigen}
+\begin{NewMacroBox}{casEigen}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Eigenwerte mit Vielfachheit und Eigenvektoren, genau, wenn Quadratwurzeln reichen. Nicht reelle Werte erscheinen mit \texttt{complex}.}
+\en{Eigenvalues with multiplicity and eigenvectors, exact if square roots suffice. Values that are not real appear with \texttt{complex}.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casEigen{2,1;1,2} \qquad \casEigen[complex]{0,-1;1,0}
+\end{tkzexample}
+
+\hhgymMacroSection{casDiagonalize}
+\begin{NewMacroBox}{casDiagonalize}{\oarg{\de{Optionen}\en{options}}\marg{\de{Matrix}\en{matrix}}}
+\de{Zerlegung $A=PDP^{-1}$ mit einer Diagonalmatrix $D$.}
+\en{Decomposition $A=PDP^{-1}$ with a diagonal matrix $D$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casDiagonalize{2,1;1,2}\par\medskip \casDiagonalize{1,1;0,1}
+\casLet{A}{}\casLet{B}{}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Vektoren}\en{Vectors}}\label{sec:vectors}
+\hhgymMacroSection{casVector}
+\begin{NewMacroBox}{casVector}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektor}\en{vector}}}
+\de{Setzt einen Spaltenvektor oder das Ergebnis einer Rechnung mit gespeicherten Vektoren.}
+\en{Prints a column vector or the result of a calculation with stored vectors.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casLet{a}{1,2,2}\casLet{b}{0,3,4}
+$\vec a=\casVector{a}$,\quad \casVector[equation]{a+2b}
+\end{tkzexample}
+
+\hhgymMacroSection{casDot}
+\begin{NewMacroBox}{casDot}{\oarg{\de{Optionen}\en{options}}\marg{$a$}\marg{$b$}}
+\de{Skalarprodukt.}
+\en{Dot product.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casDot[equation]{a}{b}
+\end{tkzexample}
+
+\hhgymMacroSection{casCross}
+\begin{NewMacroBox}{casCross}{\oarg{\de{Optionen}\en{options}}\marg{$a$}\marg{$b$}}
+\de{Vektorprodukt.}
+\en{Cross product.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casCross[equation]{a}{b}
+\end{tkzexample}
+
+\hhgymMacroSection{casNorm}
+\begin{NewMacroBox}{casNorm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektor}\en{vector}}}
+\de{Betrag.}
+\en{Length.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casNorm[equation]{a},\quad \casNorm[equation]{1,1}
+\end{tkzexample}
+
+\hhgymMacroSection{casAngle}
+\begin{NewMacroBox}{casAngle}{\oarg{\de{Optionen}\en{options}}\marg{$a$}\marg{$b$}}
+\de{Winkel zwischen zwei Vektoren.}
+\en{Angle between two vectors.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{deg}{\de{\texttt{deg} in Grad, \texttt{rad} im Bogenmaß}\en{\texttt{deg} in degrees, \texttt{rad} in radians}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casAngle[equation]{a}{b},\quad \casAngle[angle=rad]{a}{b}
+\end{tkzexample}
+
+\hhgymMacroSection{casProject}
+\begin{NewMacroBox}{casProject}{\oarg{\de{Optionen}\en{options}}\marg{$a$}\marg{$b$}}
+\de{Senkrechte Projektion von $a$ auf $b$.}
+\en{Orthogonal projection of $a$ onto $b$.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casProject{a}{b}
+\casLet{a}{}\casLet{b}{}
+\end{tkzexample}
+
+\hhgymMacroSection{casGramSchmidt}
+\begin{NewMacroBox}{casGramSchmidt}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektoren}\en{vectors}}}
+\de{Orthogonale Basis nach Gram und Schmidt; die Vektoren stehen in den Zeilen.}
+\en{Orthogonal basis after Gram and Schmidt; the vectors are the rows.}
+\begin{hhgymTable}
+\OptHead
+\TOline{normalize}{false}{\de{Länge 1}\en{length 1}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casGramSchmidt{1,1,0;1,0,1},\qquad \casGramSchmidt[normalize]{1,1;1,0}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Analysis}\en{Calculus}}\label{sec:calculus}
+\hhgymMacroSection{casDiff}
+\begin{NewMacroBox}{casDiff}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variable}\en{variable}}}
+\de{Ableitung.}
+\en{Derivative.}
+\begin{hhgymTable}
+\OptHead
+\TOline{order}{1}{\de{Ordnung der Ableitung}\en{order of the derivative}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casDiff[equation]{x^2 sin(x)}{x},\quad \casDiff[order=2]{x^4}{x}\par\medskip
+\casDiff[steps]{x e^(2x)}{x}
+\end{tkzexample}
+
+\hhgymMacroSection{casGradient}
+\begin{NewMacroBox}{casGradient}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variablen}\en{variables}}}
+\de{Gradient.}
+\en{Gradient.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casGradient{x^2y+y^3}{x,y}
+\end{tkzexample}
+
+\hhgymMacroSection{casHessian}
+\begin{NewMacroBox}{casHessian}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variablen}\en{variables}}}
+\de{Hesse-Matrix.}
+\en{Hessian matrix.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casHessian{x^2y+y^3}{x,y}
+\end{tkzexample}
+
+\hhgymMacroSection{casLimit}
+\begin{NewMacroBox}{casLimit}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variable}\en{variable}}\marg{\de{Stelle}\en{point}}}
+\de{Grenzwert. Die Stelle ist ein Term, \texttt{inf} oder \texttt{-inf}; \texttt{0+} heißt von rechts, \texttt{0-} von links. Heißt die Variable \texttt{i}, \texttt{j}, \texttt{k}, \texttt{l}, \texttt{m} oder \texttt{n} und geht sie gegen unendlich, ist der Term eine Folge.}
+\en{Limit. The point is an expression, \texttt{inf} or \texttt{-inf}; \texttt{0+} means from the right, \texttt{0-} from the left. If the variable is called \texttt{i}, \texttt{j}, \texttt{k}, \texttt{l}, \texttt{m} or \texttt{n} and tends to infinity, the expression is a sequence.}
+\begin{hhgymTable}
+\OptHead
+\TOline{sequence}{\de{automatisch}\en{automatic}}{\de{\texttt{true}: Folge, \texttt{false}: Funktion}\en{\texttt{true}: sequence, \texttt{false}: function}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casset{equation}
+\casLimit{(1+1/n)^n}{n}{inf},\quad \casLimit{1/x}{x}{0+},\quad \casLimit{1/x}{x}{0}
+\end{tkzexample}
+
+\hhgymMacroSection{casLimSup}
+\begin{NewMacroBox}{casLimSup}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variable}\en{variable}}\marg{\de{Stelle}\en{point}}}
+\de{Limes superior, der größte Häufungswert.}
+\en{Limit superior, the largest accumulation value.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casLimSup[equation]{(-1)^n(1+1/n)}{n}{inf},\quad \casLimSup[equation]{sin(1/x)}{x}{0}
+\end{tkzexample}
+
+\hhgymMacroSection{casLimInf}
+\begin{NewMacroBox}{casLimInf}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variable}\en{variable}}\marg{\de{Stelle}\en{point}}}
+\de{Limes inferior, der kleinste Häufungswert.}
+\en{Limit inferior, the smallest accumulation value.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casLimInf[equation]{(-1)^n(1+1/n)}{n}{inf},\quad \casLimInf[equation]{(-1)^n n}{n}{inf}
+\end{tkzexample}
+
+\hhgymMacroSection{casCluster}
+\begin{NewMacroBox}{casCluster}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variable}\en{variable}}\marg{\de{Stelle}\en{point}}}
+\de{Menge aller Häufungswerte. In Folgen gehen auch \texttt{(-1)\textasciicircum n}, \texttt{n mod 3} und \texttt{n // 2} (abgerundet). $\pm\infty$ zählt nicht als Häufungswert.}
+\en{Set of all accumulation values. Sequences may contain \texttt{(-1)\textasciicircum n}, \texttt{n mod 3} and \texttt{n // 2} (rounded down). $\pm\infty$ does not count as an accumulation value.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casCluster{sin(n pi/3)}{n}{inf},\quad \casCluster{n mod 3}{n}{inf},\quad
+\casCluster{sin(n)+3(-1)^n}{n}{inf},\quad \casCluster{x sin(x)}{x}{inf}
+\end{tkzexample}
+
+\hhgymMacroSection{casSeries}
+\begin{NewMacroBox}{casSeries}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variable}\en{variable}}\marg{\de{Stelle}\en{point}}\marg{\de{Grad}\en{degree}}}
+\de{Taylor- oder Laurentreihe um die Stelle bis zu diesem Grad.}
+\en{Taylor or Laurent series at the point up to this degree.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casSeries[equation]{e^x}{x}{0}{4}\par\medskip \casSeries[equation]{1/sin(x)}{x}{0}{3}
+\end{tkzexample}
+
+\hhgymMacroSection{casIntegral}
+\begin{NewMacroBox}{casIntegral}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variable}\en{variable}}}
+\de{Stammfunktion, mit \texttt{from} und \texttt{to} das bestimmte Integral, auch uneigentlich. Pole im Innern werden erkannt. Gibt es keine einfache Stammfunktion, ist das bestimmte Integral gerundet.}
+\en{Antiderivative, or the definite integral with \texttt{from} and \texttt{to}, improper ones included. Poles inside are detected. If there is no simple antiderivative, the definite integral is rounded.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{---}{\de{untere Grenze}\en{lower limit}}
+\TOline{to}{---}{\de{obere Grenze}\en{upper limit}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casIntegral[steps]{x e^x}{x} \qquad \casIntegral[from=0, to=1, steps]{x^2}{x}\par\medskip
+\casset{equation}
+\casIntegral[from=1, to=inf]{1/x^2}{x},\quad \casIntegral[from=-1, to=1]{1/x^2}{x}\par\medskip
+\casIntegral[from=0, to=1]{e^(-x^2)}{x}
+\end{tkzexample}
+
+\hhgymMacroSection{casQuadrature}
+\begin{NewMacroBox}{casQuadrature}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{expression}}\marg{\de{Variable}\en{variable}}\marg{$a$}\marg{$b$}\marg{$n$}}
+\de{Nähert $\int_a^b$ mit $n$ gleich breiten Streifen.}
+\en{Approximates $\int_a^b$ with $n$ strips of equal width.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rule}{trapezoid}{\de{\texttt{left}, \texttt{right}, \texttt{midpoint}, \texttt{trapezoid}, \texttt{simpson}, \texttt{simpson38} oder \texttt{boole}}\en{\texttt{left}, \texttt{right}, \texttt{midpoint}, \texttt{trapezoid}, \texttt{simpson}, \texttt{simpson38} or \texttt{boole}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\casQuadrature[rule=simpson, steps]{e^(-x^2)}{x}{0}{1}{2}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Rechnen in Lua}\en{Computing in Lua}}\label{sec:lua}
+\de{Die Befehle sind eine dünne Schicht über Lua-Modulen, die auch ohne TeX laufen. Eigene Pakete und Skripte laden sie direkt. Was ein Modul kann, steht am Anfang seiner Datei; eine Übersicht aller Module gibt die Datei \texttt{README.md}.}
+\en{The commands are a thin layer on top of Lua modules that also run without TeX. Your own packages and scripts can load them directly. What a module offers is stated at the top of its file (in German); the file \texttt{README.md} lists all modules.}
+
+\begin{hhgymTable}
+\ArgHead
+\TAline{expression}{hhgym-cas-expression}{\de{Terme: vereinfachen, faktorisieren, einsetzen}\en{expressions: simplifying, factoring, substituting}}
+\TAline{equation}{hhgym-cas-equation}{\de{Gleichungen und Gleichungssysteme mit Parametern}\en{equations and systems with parameters}}
+\TAline{matrix, linalg}{hhgym-cas-linalg}{\de{Matrizen, Vektoren, Eigenwerte}\en{matrices, vectors, eigenvalues}}
+\TAline{calculus, integral}{hhgym-cas-calculus}{\de{Ableitungen, Grenzwerte, Reihen, Integrale}\en{derivatives, limits, series, integrals}}
+\TAline{cluster}{hhgym-cas-cluster}{\de{Häufungswerte}\en{accumulation values}}
+\TAline{integer, rational, gaussian}{hhgym-cas-rational}{\de{genaue Zahlen}\en{exact numbers}}
+\end{hhgymTable}
+\begin{tkzltxexample}[]
+\directlua{
+  local E = require("hhgym-cas-expression")
+  tex.sprint("$" .. E.factortex(E.new("x^3-1")) .. "$")
+}
+\end{tkzltxexample}

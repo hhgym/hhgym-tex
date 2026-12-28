@@ -117,6 +117,7 @@ function C.shorttex(t, o)
   return best
 end
 -- Baum als Formel, ohne ihn auszumultiplizieren; zweites Ergebnis: Rang wie bei E.tex
+local functions = { sin = "\\sin", cos = "\\cos", tan = "\\tan", ln = "\\ln" }
 local function treetex(n, val, o)
   local function go(n)
     local k = n.op
@@ -129,6 +130,11 @@ local function treetex(n, val, o)
       local a, b = wrap(n.a, 1.5), wrap(n.b, 1.5)
       return a .. (b:find("^[%d-]") and "\\cdot " or "") .. b, 2
     elseif k == "div" then return "\\frac{" .. go(n.a) .. "}{" .. go(n.b) .. "}", 2.5
+    elseif k == "mod" then return wrap(n.a, 2) .. "\\bmod " .. (n.b.op == "num" and n.b.s or wrap(n.b, 2.5)), 2
+    elseif k == "idiv" then return "\\left\\lfloor\\frac{" .. go(n.a) .. "}{" .. go(n.b) .. "}\\right\\rfloor ", 3
+    elseif k == "call" and functions[n.name] and #n.args == 1 then
+      local a = go(n.args[1])
+      return functions[n.name] .. (a:find("[\\^]") and "\\left(" .. a .. "\\right)" or "(" .. a .. ")"), 3
     elseif k == "pow" and n.a.op ~= "name" and n.a.op ~= "num" and n.a.op ~= "call" then return wrap(n.a, 4) .. "^{" .. go(n.b) .. "}", 3 end
     local s, r = E.tex(val(n), o)
     return s, r or 3

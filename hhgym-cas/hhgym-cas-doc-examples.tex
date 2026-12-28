@@ -1,0 +1,51 @@
+% hhgym-cas: Beispiele / examples
+\section{\de{Ausgearbeitete Beispiele}\en{Worked examples}}
+\subsection{\de{Aufgaben mit zufälligen Zahlen}\en{Exercises with random numbers}}
+\de{Die Lösungen werden gewählt, die Aufgabe entsteht daraus. Mit einem anderen \texttt{seed} ergibt sich ein neues Blatt.}
+\en{The solutions are chosen and the problem is built from them. A different \texttt{seed} gives a new sheet.}
+\begin{tkzexample}[]
+\casset{seed=11}
+\newcommand\aufgabe{%
+  \setbox0=\hbox{\casRandom[store=p]{-6}{-1}\casRandom[store=q]{1}{6}}%
+  \item $\casExpand{(x-p)(x-q)}=0$ \hfill \casSolve{(x-p)(x-q)=0}{x}}
+\begin{enumerate}
+  \aufgabe \aufgabe \aufgabe
+\end{enumerate}
+\casLet{p}{}\casLet{q}{}
+\end{tkzexample}
+
+\subsection{\de{Tangente an eine Kurve}\en{Tangent to a curve}}
+\begin{tkzexample}[]
+\casLet{f}{x^2/2-x}\casLet{u}{3}
+\setbox0=\hbox{\casDiff[store=g]{f}{x}\casSubst[store=m]{g}{x=u}%
+  \casSubst[store=h]{f}{x=u}}
+$f(x)=\casExpand{f}$,\quad $f'(3)=\casSimplify{m}$,\quad
+$t(x)=\casExpand{m(x-u)+h}$\par\medskip
+\begin{tikzpicture}[scale=0.8]
+  \draw[->] (-1.5,0) -- (5,0); \draw[->] (0,-1) -- (0,4.5);
+  \draw[thick] plot[domain=-1.4:4.1, samples=50] (\x,{\x^2/2-\x});
+  \draw[red] plot[domain=1.8:4.5] (\x,{\casRawValue{m}*(\x-3)+\casRawValue{h}});
+\end{tikzpicture}
+\casLet{f}{}\casLet{g}{}\casLet{u}{}\casLet{m}{}\casLet{h}{}
+\end{tkzexample}
+
+\subsection{\de{Konvergiert die Folge?}\en{Does the sequence converge?}}
+\begin{tkzexample}[]
+\newcommand\zeile[2]{$#1$ & \casCluster{#2}{n}{inf} & \casLimInf{#2}{n}{inf}
+  & \casLimSup{#2}{n}{inf} & \casLimit{#2}{n}{inf} \\[4pt]}
+\begin{tabular}{lllll}
+  $a_n$ & $H$ & $\liminf$ & $\limsup$ & $\lim$ \\ \hline
+  \zeile{(-1)^n+\frac1n}{(-1)^n+1/n}
+  \zeile{\frac{(-1)^n}{n}}{(-1)^n/n}
+  \zeile{\cos\frac{n\pi}2}{cos(n pi/2)}
+  \zeile{n+(-1)^n n}{n+(-1)^n n}
+\end{tabular}
+\end{tkzexample}
+
+\subsection{\de{Lösbarkeit in Abhängigkeit von $k$}\en{Solvability depending on $k$}}
+\begin{tkzexample}[]
+\casLet{A}{1,k,1; k,1,1; 1,1,k}
+\casDet[equation]{A} $=\casFactor{-k^3+3k-2}$\par\medskip
+\casSystem{x+k y+z=1; k x+y+z=1; x+y+k z=1}{x,y,z}
+\casLet{A}{}
+\end{tkzexample}
