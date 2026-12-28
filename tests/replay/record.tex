@@ -1,0 +1,14 @@
+% record.tex -- wird von record-calls.sh an hhgym-base.sty angehaengt: jeder Lua-Aufruf wird mitgeschrieben
+\directlua{dofile(kpse.find_file('record.lua','lua'))}
+\let\hhgym@rec@compute\hhgym@luacompute
+\long\def\hhgym@luacompute#1#2#3#4#5#6{%
+  \hhgym@rec@compute{#1}{#2}{#3}{#4}{#5}{#6}%
+  \directlua{hhgym_rec('run','\luaescapestring{\hhgym@base}')}}
+\let\hhgym@rec@call\hhgym@luacall
+\long\def\hhgym@luacall#1#2{%
+  \begingroup
+    \edef\hhgym@rec@arg{#2}%
+    \xdef\hhgym@rec@str{\luaescapestring{\hhgym@rec@arg}}%
+  \endgroup
+  \hhgym@rec@call{#1}{#2}%
+  \directlua{hhgym_rec('call','#1','\hhgym@rec@str',token.get_macro('hhgym@result'))}}

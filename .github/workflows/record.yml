@@ -1,0 +1,39 @@
+# Schreibt alle Lua-Aufrufe der Dokumentationen mit (Eingaben fuer tests/replay).
+# Nur von Hand oder ueber den Zweig claude/project-thread-7evb6f mit "[record]" in der Commit-Nachricht.
+name: Aufrufe aufzeichnen
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-7evb6f]
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[record]')
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: plan
+        run: echo "packages=$(.github/scripts/plan-docs.sh all)" >> "$GITHUB_OUTPUT"
+  record:
+    needs: plan
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.plan.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          git config --global --add safe.directory "$PWD"
+          .github/scripts/record-calls.sh "${{ matrix.package }}"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: rec-${{ matrix.package }}
+          path: _rec/
+          retention-days: 14
