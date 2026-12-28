@@ -1030,9 +1030,9 @@ local function sumup(d, a, b)         -- a..b ganzzahlig
       local v = d.pmfq(k)
       if not v then s = nil break end
       s = s + v
-      if not Q.exact(s) then s = nil break end
+      if not Q.precise(s) then s = nil break end
     end
-    if s then return s end
+    if s and Q.exact(s) then return s end
   end
   if d.pmfq and a <= d.lo and d.hi ~= inf and d.hi - b <= 60 or d.pmfq and b >= d.hi and a - d.lo <= 60 then
     local s = Q.new(1)
@@ -1040,9 +1040,9 @@ local function sumup(d, a, b)         -- a..b ganzzahlig
       local v = d.pmfq(k)
       if not v then s = nil break end
       s = s - v
-      if not Q.exact(s) then s = nil break end
+      if not Q.precise(s) then s = nil break end
     end
-    if s then return s end
+    if s and Q.exact(s) then return s end
   end
   if b - a < 25 then
     local s = 0

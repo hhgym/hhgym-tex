@@ -38,3 +38,10 @@ T.eq(G.div(z, G.new(0, 0)), nil)
 local r, deg = G.polar(G.new(-1, 1))
 T.near(G.rvalue(r), r2) T.near(G.rvalue(deg), 135)
 T.eq((select(2, G.polar(G.new(0, 0)))), nil)
+-- Zwischenergebnisse ueber 64 Bit bleiben genau
+local Q = T.load("rational")
+local z, w = G.new(Q.new(3, 7), Q.new(5, 11)), G.new(1)
+for _ = 1, 25 do w = G.mul(w, z) end
+T.ok(not G.exact(w), "zu gross fuer die Anzeige")
+for _ = 1, 24 do w = G.div(w, z) end
+T.ok(G.exact(w) and G.rational(w.re) == Q.new(3, 7) and G.rational(w.im) == Q.new(5, 11), "z^25 / z^24")

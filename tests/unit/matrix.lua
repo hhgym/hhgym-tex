@@ -58,3 +58,10 @@ for k, e in ipairs(L) do
   T.near(n, 1)
 end
 T.near(L[1].value + L[2].value + L[3].value, 8, 1e-10, "Spur")
+-- Hilbertmatrix 8x8: Determinante 1/365356847125734485878112256000000, Loesung ganzzahlig
+local H, one = {}, {}
+for i = 1, 8 do H[i], one[i] = {}, Q.new(0) for j = 1, 8 do H[i][j] = Q.new(1, i + j - 1) one[i] = one[i] + H[i][j] * j end end
+local y = X.solve(H, one) local all = true
+for j = 1, 8 do all = all and Q.exact(y[j]) and y[j] == Q.new(j) end
+T.ok(all, "Hilbertmatrix genau")
+T.eq(tostring(1 / X.det(H)), "365356847125734485878112256000000", "det")

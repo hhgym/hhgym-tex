@@ -64,7 +64,7 @@ function B.multiplication(q, b, n)
     if key and seen[key] then L.period = seen[key] break end
     if key then seen[key] = #L + 1 end
     local p = q * b
-    local d = p.x and math.floor(p.x) or p.n // p.d
+    local d = Q.value(Q.floor(p)) // 1 | 0
     L[#L + 1] = { q, p, d }
     q = p - Q.new(d)
   end

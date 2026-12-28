@@ -26,19 +26,20 @@ local Q = require("hhgym-cas-rational")
 local abs, floor, max = math.abs, math.floor, math.max
 
 ------------------------------------------------------------------------
--- Reelle Zahlen: { t = { [n] = Bruch } } mit quadratfreien n oder { x = Gleitkommazahl }
+-- Reelle Zahlen: { t = { [n] = Bruch } } mit quadratfreien n oder { x = Gleitkommazahl }.
+-- Passt ein Bruch nicht in 64 Bit, sind t und x da: Es wird genau weitergerechnet, gezeigt wird x.
 ------------------------------------------------------------------------
 local function float(x) return { x = x + 0.0 } end
 local function exact(t)
+  local big, precise = false, true
   for n, q in pairs(t) do
-    if not Q.exact(q) then
-      local s = 0
-      for m, p in pairs(t) do s = s + Q.value(p) * math.sqrt(m) end
-      return float(s)
-    end
-    if Q.iszero(q) then t[n] = nil end
+    if not Q.exact(q) then big, precise = true, precise and Q.precise(q)
+    elseif q.n == 0 then t[n] = nil end
   end
-  return { t = t }
+  if not big then return { t = t } end
+  local s = 0.0
+  for m, p in pairs(t) do s = s + Q.value(p) * math.sqrt(m) end
+  return { t = precise and t or nil, x = s }
 end
 function G.real(v)
   if type(v) == "table" and (v.t or v.x and getmetatable(v) == nil) then return v end
@@ -47,7 +48,7 @@ function G.real(v)
 end
 local real = G.real
 local zero, one = real(0), real(1)
-function G.rexact(a) return a.t ~= nil end
+function G.rexact(a) return a.x == nil end
 function G.rvalue(a)
   if a.x then return a.x end
   local s = 0.0
@@ -56,28 +57,28 @@ function G.rvalue(a)
 end
 local value = G.rvalue
 local function rational(a)              -- Bruch oder nil
-  if not a.t then return nil end
+  if a.x then return nil end
   for n in pairs(a.t) do if n ~= 1 then return nil end end
   return a.t[1] or Q.new(0)
 end
 G.rational = rational
-local function iszero(a) if a.x then return abs(a.x) < 1e-13 end return next(a.t) == nil end
+local function iszero(a) if not a.t then return abs(a.x) < 1e-13 end return next(a.t) == nil end
 G.riszero = iszero
 local function radd(a, b)
-  if a.x or b.x then return float(value(a) + value(b)) end
+  if not (a.t and b.t) then return float(value(a) + value(b)) end
   local t = {}
   for n, q in pairs(a.t) do t[n] = q end
   for n, q in pairs(b.t) do t[n] = t[n] and t[n] + q or q end
   return exact(t)
 end
 local function rneg(a)
-  if a.x then return float(-a.x) end
+  if not a.t then return float(-a.x) end
   local t = {}
   for n, q in pairs(a.t) do t[n] = -q end
-  return { t = t }
+  return { t = t, x = a.x and -a.x }
 end
 local function rmul(a, b)
-  if a.x or b.x then return float(value(a) * value(b)) end
+  if not (a.t and b.t) then return float(value(a) * value(b)) end
   local t = {}
   for n, p in pairs(a.t) do
     for m, q in pairs(b.t) do
@@ -95,14 +96,14 @@ local function factor(n)                -- kleinster Primteiler
   return n
 end
 local function rinv(a)
-  if a.x then return float(1 / a.x) end
+  if not a.t then return float(1 / a.x) end
   local n, more = next(a.t)
   if next(a.t, n) == nil then return exact { [n] = Q.lift(1) / (more * n) } end
   local p
   for m in pairs(a.t) do if m > 1 then p = factor(m) break end end
   local c = {}                          -- (A+B sqrt p)(A-B sqrt p) enthaelt sqrt p nicht mehr
   for m, q in pairs(a.t) do c[m] = m % p == 0 and -q or q end
-  c = { t = c }
+  c = exact(c)
   return rmul(c, rinv(rmul(a, c)))
 end
 function G.rdiv(a, b) if iszero(b) then return nil end return rmul(a, rinv(b)) end
@@ -142,7 +143,7 @@ G.new = new
 local function mark(z, a, b) z.dec = a.dec or b and b.dec or nil return z end   -- Eingabe mit Dezimalpunkt
 function G.xy(z) return value(z.re), value(z.im) end
 function G.iszero(z) return iszero(z.re) and iszero(z.im) end
-function G.exact(z) return z.re.t ~= nil and z.im.t ~= nil end
+function G.exact(z) return z.re.x == nil and z.im.x == nil end
 -- Winkel (Grad) in (-180, 180] oder [0, 360)
 function G.angle(w, positive)
   local v = value(w)
@@ -446,7 +447,7 @@ end
 local function terms(a) local n = 0 for _ in pairs(a.t or {}) do n = n + 1 end return n end
 local function denominator(a) local d = 1 for _, q in pairs(a.t or {}) do d = max(d, q.d) end return d end
 -- braucht der Faktor eine Klammer?
-local function sumlike(a, o) return a.t and o.format ~= "decimal" and terms(a) > 1 and denominator(a) == 1 end
+local function sumlike(a, o) return not a.x and o.format ~= "decimal" and terms(a) > 1 and denominator(a) == 1 end
 function G.tex(z, o)
   o = o or {}
   local I = o.i or "\\cplxi"

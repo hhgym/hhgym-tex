@@ -27,7 +27,7 @@ local X = {}
 local S = require("hhgym-cas-text")
 local Q = require("hhgym-cas-rational")
 local abs, sqrt, max = math.abs, math.sqrt, math.max
-local function zero(v) if type(v) == "number" then return abs(v) < 1e-13 end return v.x and abs(v.x) < 1e-13 or Q.iszero(v) end
+local function zero(v) if type(v) == "number" then return abs(v) < 1e-13 end return Q.iszero(v) end
 X.iszero = zero
 
 function X.parse(s)

@@ -18,7 +18,8 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 |---|---|
 | `hhgym-cas-real.lua` | kleine Funktionen, die in Lua fehlen: ggT und kgV zweier Zahlen, Fakultät, Hyperbelfunktionen und ihre Umkehrungen, Vorzeichen, Begrenzen, Prüfung auf endliche Zahlen, Zahl der Einsen im Dualsystem |
 | `hhgym-cas-text.lua` | Eingaben an Trennzeichen der obersten Ebene zerlegen, Klammern entfernen, Zahlen ausgeben |
-| `hhgym-cas-rational.lua` | Exakte Brüche: lesen (Brüche, Dezimalzahlen, Prozente), rechnen, vergleichen; bei zu großen Zahlen weiter mit Dezimalzahlen |
+| `hhgym-cas-integer.lua` | ganze Zahlen beliebiger Größe: Rechenzeichen, Quotient und Rest, ggT, Wurzel, modulares Potenzieren, Primzahltest; nach dem Paket [luacas](https://ctan.org/pkg/luacas) von Evan Cochrane und Timothy All (LPPL 1.3c) |
+| `hhgym-cas-rational.lua` | Exakte Brüche: lesen (Brüche, Dezimalzahlen, Prozente), rechnen, vergleichen; auch mit Zählern und Nennern über 64 Bit genau, bis 1000 Ziffern (`Q.maxdigits`) |
 | `hhgym-cas-gaussian.lua` | genaue komplexe Zahlen mit Brüchen und Quadratwurzeln: Terme wie `3+4i`, `5 cis 30`, `2e^(i*pi/3)` lesen, rechnen, in allen drei Formen setzen |
 | `hhgym-cas-complex.lua` | komplexe Zahlen (Funktionen und Zahlen mit Rechenzeichen für Formeln) |
 | `hhgym-cas-divisors.lua` | Primfaktoren, Teiler, ggT und kgV, Faktoren auf Venn-Bereiche verteilen |
@@ -38,7 +39,7 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-fourier.lua` | schnelle Fouriertransformation in einer und zwei Dimensionen, Filtern in der Fourierebene, Ausbreitung von Wellen, Strichgitter |
 
 Befehle für LaTeX hat das Paket noch nicht. Sie folgen in einer späteren Etappe,
-ebenso beliebig große Zahlen in allen Modulen und das symbolische Rechnen.
+ebenso das symbolische Rechnen.
 
 ## Tests
 
