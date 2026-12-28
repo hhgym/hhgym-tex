@@ -43,6 +43,23 @@ k = −1 keine; ausgegeben werden alle drei Fälle. Jede Umformung ist äquivale
 √(x²) ergibt |x|, und beim Kürzen bleibt die Bedingung x ≠ 1 erhalten. Findet das
 Modul nicht alle Lösungen, sagt es das.
 
+Ableitungen, Grenzwerte und Integrale, auf Wunsch mit Rechenweg:
+
+```lua
+local C = require("hhgym-cas-calculus")
+print(C.limittex("(1+1/x)^x", "x", "inf"))        -- lim = e
+for _, s in ipairs(C.diffsteps("x e^(2x)", "x")) do print(s.tex) end      -- Ketten-, Produktregel, Ergebnis
+
+local I = require("hhgym-cas-integral")
+print(I.antiderivativetex("x ln(x)", "x"))
+print(I.definitetex("1/x^2", "x", 1, "inf"))      -- 1
+print(I.definite("1/x^2", "x", -1, 1).kind)       -- divergent: Pol im Innern
+```
+
+Jede Stammfunktion wird abgeleitet und mit dem Integranden verglichen. Findet das
+Modul keine (zu e^(−x²) gibt es keine elementare), nähert es bestimmte Integrale
+und kennzeichnet das Ergebnis mit `kind = "approx"`.
+
 **Schreibweise von Termen** in allen Paketen: `2x`, `3(x+1)`, `x sin(x)`, `|x|`,
 `30°`, `5!`, `x^2`, `\frac{1}{2}`, `\sqrt{x}`; das Malzeichen darf fehlen.
 
@@ -65,6 +82,8 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-reader.lua` | gemeinsamer Leser für Terme, Gleichungen und Bedingungen in allen Paketen; übersetzt sie auch in Lua-Funktionen |
 | `hhgym-cas-expression.lua` | mit Termen rechnen: vereinfachen, ausmultiplizieren, kürzen (mit Bedingungen), faktorisieren, Partialbrüche, einsetzen, vergleichen, als Formel setzen; Wurzeln, Beträge, Potenzen, Logarithmen, Winkelfunktionen |
 | `hhgym-cas-equation.lua` | Gleichungen lösen (Polynome, Brüche, Wurzeln, Beträge, Exponential-, Logarithmus- und Winkelfunktionen) und lineare Gleichungssysteme, beides mit Parametern und Fallunterscheidung |
+| `hhgym-cas-calculus.lua` | Ableitungen (auch partiell, mit Produkt-, Quotienten- und Kettenregel als Rechenweg), ein- und beidseitige Grenzwerte, Taylor- und Laurentreihen |
+| `hhgym-cas-integral.lua` | Stammfunktionen mit Rechenweg (Substitution, partielle Integration, Partialbrüche), bestimmte und uneigentliche Integrale mit Erkennung von Polstellen; Reihenfolge der Verfahren nach [luacas](https://ctan.org/pkg/luacas) von Evan Cochrane und Timothy All (LPPL 1.3c) |
 | `hhgym-cas-multipoly.lua` | Polynome in beliebig vielen Variablen: rechnen, Division, ggT, Resultante |
 | `hhgym-cas-factor.lua` | Polynome über den rationalen Zahlen und modulo einer Primzahl faktorisieren, Verkettungen zerlegen; eine Variable nach [luacas](https://ctan.org/pkg/luacas) von Evan Cochrane und Timothy All (LPPL 1.3c) |
 | `hhgym-cas-modular.lua` | Rechnen mit Restklassen, auch in Matrizen; Ordnung, Primitivwurzeln, simultane Kongruenzen |
@@ -81,8 +100,7 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-approx.lua` | Taylorreihen, Padé, Tschebyscheff-Entwicklung, CORDIC, π und e, Zufallsgenerator, FFT |
 | `hhgym-cas-fourier.lua` | schnelle Fouriertransformation in einer und zwei Dimensionen, Filtern in der Fourierebene, Ausbreitung von Wellen, Strichgitter |
 
-Befehle für LaTeX hat das Paket noch nicht. Sie folgen in einer späteren Etappe,
-ebenso Ableitungen und Stammfunktionen als Terme.
+Befehle für LaTeX hat das Paket noch nicht. Sie folgen in der nächsten Etappe.
 
 ## Tests
 
