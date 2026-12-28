@@ -3,16 +3,19 @@
 # ob die Wiederholung ohne LaTeX dasselbe ergibt wie der LaTeX-Lauf.
 # Bericht: tests/replay/calls/PRUEFUNG.txt
 set -uo pipefail
-root="$PWD"; dest="$root/tests/replay/calls"; rep="$dest/PRUEFUNG.txt"
+root="$PWD"; dest="$root/tests/replay/calls"; rep="$dest/PRUEFUNG.txt"; tmp=$(mktemp -d)
 rm -rf "$dest"; mkdir -p "$dest"
-lua() { texlua "$@"; }
-: > "$rep"
-for d in _rec/rec-*/; do
+# Texte vergleichbar machen. Beim Auslesen eines Makros laesst LuaTeX \par weg, zaehlt hinter ~
+# eine Nummer mit und setzt Leerzeichen hinter Befehle. Die Reihenfolge der Zeilen haengt bei
+# manchen Paketen von pairs() ab und ist deshalb von Lauf zu Lauf verschieden.
+norm() { sed -E 's/\\par([^a-zA-Z]|$)/\1/g; s/~[0-9]+/~/g' "$1" | tr -d ' \t' | sort; }
+pack() {
+  local d="$1" pkg src r doc c w o s t n bad f v
   pkg=$(basename "$d"); pkg=${pkg#rec-}; src="$root/$d/$pkg"; [[ -d "$src" ]] || src="$root/$d"
   for r in "$src"/*.rec; do
-    [[ -s "$r" ]] || { echo "$pkg: $(basename "$r") ohne Aufrufe" >> "$rep"; continue; }
+    [[ -s "$r" ]] || { echo "$pkg: $(basename "$r") ohne Aufrufe"; continue; }
     doc=$(basename "$r" .rec); mkdir -p "$dest/$pkg"
-    lua tests/replay/pack.lua "$src" "$doc" "$dest/$pkg/$doc.calls" "/tmp/$doc.expected" || { echo "$doc: packen gescheitert" >> "$rep"; continue; }
+    texlua tests/replay/pack.lua "$src" "$doc" "$dest/$pkg/$doc.calls" "$tmp/$doc.expected" > /dev/null || echo "$doc: packen gescheitert"
   done
   # Dateien, die die Dokumentation selbst schreibt und die Rechnung liest
   find "$src" -type f ! -name '*.rec' ! -name '*.lua' ! -name '*.tex' ! -name '*.tkz' ! -name '*.hhlc' ! -name '*.wav' ! -name '*.atfi' -size -200k \
@@ -27,16 +30,20 @@ for d in _rec/rec-*/; do
     bad=0; n=0
     for f in "$o"/*.tex; do
       [[ -f "$f" ]] || continue
-      n=$((n+1)); cmp -s <(sed "s#$o/##g" "$f" | sort) <(sort "$src/$(basename "$f")") || { bad=$((bad+1)); [[ $bad -le 3 ]] && diff <(sed "s#$o/##g" "$f") "$src/$(basename "$f")" | cut -c1-200 | head -4 >> "$rep"; }
+      n=$((n+1)); cmp -s <(sed "s#$o/##g" "$f" | sort) <(sort "$src/$(basename "$f")") || { bad=$((bad+1)); echo "  Datei $(basename "$f") verschieden"; }
     done
-    # LaTeX setzt beim Auslesen Leerzeichen hinter Befehle: ohne Leerzeichen vergleichen
-    norm() { tr -d ' \t' < "$1"; }
-    v=$(diff <(norm "$o/values.txt") <(norm "/tmp/$doc.expected") | grep -c '^<')
-    paste -d $'\001' <(norm "$o/values.txt") <(norm "/tmp/$doc.expected") | awk -F $'\001' '$1 != $2 { i = 1; while (substr($1, i, 1) == substr($2, i, 1)) i++
-      printf "  %s | wiederholt: %s | LaTeX: %s\n", substr($1, 1, 40), substr($1, i > 15 ? i - 15 : 1, 45), substr($2, i > 15 ? i - 15 : 1, 45) }' | head -12 >> "$rep"
-    grep -vi "warnung" "$w/err" | head -c 600 >> "$rep"
-    echo "$doc: $n Dateien, $bad verschieden; $(wc -l < "$o/values.txt") Texte, $v verschieden; $(grep -c 'Aufruf.*: ' "$w/err") Fehler; ${t}s; $(stat -c %s "$c") Byte" >> "$rep"
+    diff <(norm "$o/values.txt") <(norm "$tmp/$doc.expected") | grep '^[<>]' > "$w/diff"
+    v=$(grep -c '^<' "$w/diff")
+    sed 's/^</  wiederholt:/; s/^>/  LaTeX:     /' "$w/diff" | cut -c1-200 | head -8
+    grep -vi "warnung" "$w/err" | head -c 600
+    echo "$doc: $n Dateien, $bad verschieden; $(wc -l < "$o/values.txt") Zeilen Text, $v verschieden; $(grep -c 'Aufruf.*: ' "$w/err") Fehler; ${t}s; $(stat -c %s "$c") Byte"
     rm -rf "$w"
   done
+}
+for d in _rec/rec-*/; do
+  while (( $(jobs -rp | wc -l) >= ${JOBS:-$(nproc)} )); do wait -n; done
+  pack "$d" > "$tmp/$(basename "$d").bericht" 2>&1 &
 done
+wait
+cat "$tmp"/*.bericht > "$rep"
 cat "$rep"
