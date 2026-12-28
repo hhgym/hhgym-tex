@@ -1,12 +1,23 @@
--- hhgym-cas-matrix.lua -- Matrizen: Umformungen mit exakten Bruechen, Zerlegungen, Iterationen
+-- hhgym-cas-matrix.lua -- Matrizen: Rechnen, Umformungen, Zerlegungen, Iterationen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
+-- Eintraege: Lua-Zahlen, Brueche (hhgym-cas-rational) oder Wurzeln und komplexe Zahlen (hhgym-cas-gaussian),
+-- auch gemischt. Zerlegungen und Naeherungen brauchen reelle Eintraege und rechnen mit Lua-Zahlen.
+-- Kern, Bild, Gleichungssysteme, genaue Eigenwerte, Vektoren: hhgym-cas-linalg.
 --   local X = require('hhgym-cas-matrix')
 --   A, k = X.parse("2,1|5; 1,3|10")   Matrix aus Bruechen (hhgym-cas-rational); k: Zahl der Spalten vor
 --                                     dem Strich, nil ohne Strich; bei Fehlern nil und eine Meldung
---   X.floats(A)                       dieselbe Matrix aus Lua-Zahlen
+--   X.parse(s, true)                  liest auch Eintraege wie sqrt(2) und 3+4i
+--   X.floats(A)                       dieselbe Matrix aus Lua-Zahlen;  X.exact(A): ganze Lua-Zahlen als Brueche
+--   X.add, X.sub(A, B), X.scale(f, A), X.pow(A, k) (k auch negativ), X.inverse(A) (nil, wenn singulaer)
+--   X.trace(A), X.rank(A), X.equal(A, B), X.conj(A), X.adjoint(A) (konjugiert transponiert)
+--   X.norm(A, kind)                   Lua-Zahl; kind: frobenius (Vorgabe), one, infinity, max
+--   X.block(A, i1, i2, j1, j2)        Teilmatrix;  X.beside(A, B), X.below(A, B)
+--   X.swaprows(A, i, j), X.scalerow(A, i, f), X.addrow(A, i, f, j) (Zeile i plus f mal Zeile j), dasselbe
+--                                     mit swapcolumns, scalecolumn, addcolumn; immer mit neuer Matrix als Ergebnis
+--   X.random(m, n, lo, hi, rnd)       ganze Zufallszahlen als Brueche; rnd(lo, hi), sonst math.random
 --   X.copy, X.identity(n), X.mul(A, B), X.transpose(A), X.minor(A, i, j), X.det(A)   (Brueche oder Zahlen)
---   S = X.eliminate(A, {pivot=, reduced=, columns=})  Gauss-Verfahren; Schritte {op="swap"|"add"|"scale",
+--   S = X.eliminate(A, {pivot=, reduced=, columns=, tol=, quiet=})  Gauss-Verfahren; Schritte {op="swap"|"add"|"scale",
 --                                     i=, j=, f=, M=Matrix danach}: Zeile i plus f mal Zeile j, Zeile i mal f;
 --                                     S.last, S.swaps, S.rank, S.pivots (Spalten)
 --   L, U, P, S = X.lu(A, pivot)       P A = L U; P: Reihenfolge der Zeilen; nil, wenn ein Tausch noetig waere
@@ -26,11 +37,21 @@
 local X = {}
 local S = require("hhgym-cas-text")
 local Q = require("hhgym-cas-rational")
+local G = require("hhgym-cas-gaussian")
 local abs, sqrt, max = math.abs, math.sqrt, math.max
-local function zero(v) if type(v) == "number" then return abs(v) < 1e-13 end return Q.iszero(v) end
+local function zero(v) if type(v) == "number" then return abs(v) < 1e-13 end return v:iszero() end
+-- Betrag als Lua-Zahl
+local function size(v) if type(v) == "number" then return abs(v) end return v:size() end
+-- reelle Lua-Zahl
+local function value(v)
+  if not G.is(v) then return Q.value(v) end
+  if not G.riszero(v.im) then error("hhgym-cas-matrix: hier sind nur reelle Zahlen erlaubt", 0) end
+  return G.rvalue(v.re)
+end
+X.size, X.value = size, value
 X.iszero = zero
 
-function X.parse(s)
+function X.parse(s, wide)
   local A, k = {}, nil
   s = S.stripbraces(S.trim(tostring(s)))
   for _, z in ipairs(S.splittop(s, ";")) do
@@ -43,7 +64,7 @@ function X.parse(s)
           k = #r
         end
         for _, c in ipairs(S.splittop(part)) do
-          local v = Q.parse(S.trim(c))
+          local v = Q.parse(S.trim(c)) or wide and G.parse(S.trim(c))
           if not v then return nil, "'" .. S.trim(c) .. "' ist keine Zahl" end
           r[#r + 1] = v
         end
@@ -55,7 +76,7 @@ function X.parse(s)
   if #A == 0 then return nil, "die Matrix ist leer" end
   return A, k
 end
-function X.floats(A) local B = {} for i, r in ipairs(A) do B[i] = {} for j, v in ipairs(r) do B[i][j] = Q.value(v) end end return B end
+function X.floats(A) local B = {} for i, r in ipairs(A) do B[i] = {} for j, v in ipairs(r) do B[i][j] = value(v) end end return B end
 function X.copy(A) local B = {} for i, r in ipairs(A) do B[i] = {} for j, v in ipairs(r) do B[i][j] = v end end return B end
 function X.identity(n) local B = {} for i = 1, n do B[i] = {} for j = 1, n do B[i][j] = i == j and 1 or 0 end end return B end
 function X.mul(A, B)
@@ -78,12 +99,69 @@ function X.minor(A, i, j)
   end
   return B
 end
-local function size(v) return abs(Q.value(v)) end
+local function map(A, f) local B = {} for i, r in ipairs(A) do B[i] = {} for j, v in ipairs(r) do B[i][j] = f(v, i, j) end end return B end
+function X.exact(A) return map(A, function(v) return math.type(v) == "integer" and Q.new(v) or v end) end
+local function sameshape(A, B)
+  if #A ~= #B or #A[1] ~= #B[1] then error("hhgym-cas-matrix: die Matrizen sind verschieden gross", 0) end
+end
+local function square(A) if #A ~= #A[1] then error("hhgym-cas-matrix: die Matrix muss quadratisch sein", 0) end end
+function X.add(A, B) sameshape(A, B) return map(A, function(v, i, j) return v + B[i][j] end) end
+function X.sub(A, B) sameshape(A, B) return map(A, function(v, i, j) return v - B[i][j] end) end
+function X.scale(f, A) return map(A, function(v) return f * v end) end
+function X.equal(A, B)
+  if #A ~= #B or #A[1] ~= #B[1] then return false end
+  for i, r in ipairs(A) do for j, v in ipairs(r) do if not zero(v - B[i][j]) then return false end end end
+  return true
+end
+local function conj(v) return type(v) == "number" and v or v:conj() end
+function X.conj(A) return map(A, conj) end
+function X.adjoint(A) return X.conj(X.transpose(A)) end
+function X.trace(A) square(A) local s = A[1][1] for i = 2, #A do s = s + A[i][i] end return s end
+function X.norm(A, kind)
+  if kind == "one" then A = X.transpose(A) end
+  local m, s = 0, 0
+  for _, r in ipairs(A) do
+    local z = 0
+    for _, v in ipairs(r) do local a = size(v) m, s, z = max(kind == "max" and a or m, m), s + a * a, z + a end
+    if kind == "one" or kind == "infinity" then m = max(m, z) end
+  end
+  if kind == nil or kind == "frobenius" then return sqrt(s) end
+  return m
+end
+function X.block(A, i1, i2, j1, j2)
+  local B = {}
+  for i = i1, i2 do B[#B + 1] = { table.unpack(A[i], j1, j2) } end
+  return B
+end
+function X.beside(A, B)
+  if #A ~= #B then error("hhgym-cas-matrix: verschieden viele Zeilen", 0) end
+  local C = X.copy(A)
+  for i, r in ipairs(C) do for _, v in ipairs(B[i]) do r[#r + 1] = v end end
+  return C
+end
+function X.below(A, B)
+  if #A[1] ~= #B[1] then error("hhgym-cas-matrix: verschieden viele Spalten", 0) end
+  local C = X.copy(A)
+  for _, r in ipairs(X.copy(B)) do C[#C + 1] = r end
+  return C
+end
+function X.swaprows(A, i, j) local B = X.copy(A) B[i], B[j] = B[j], B[i] return B end
+function X.scalerow(A, i, f) return map(A, function(v, k) return k == i and f * v or v end) end
+function X.addrow(A, i, f, j) return map(A, function(v, k, c) return k == i and v + f * A[j][c] or v end) end
+for name, f in pairs { swapcolumns = "swaprows", scalecolumn = "scalerow", addcolumn = "addrow" } do
+  X[name] = function(A, ...) return X.transpose(X[f](X.transpose(A), ...)) end
+end
+function X.random(m, n, lo, hi, rnd)
+  local A = {}
+  for i = 1, m do A[i] = {} for j = 1, n do A[i][j] = Q.new((rnd or math.random)(lo or -9, hi or 9)) end end
+  return A
+end
 function X.eliminate(A, o)
   o = o or {}
+  local zero = o.tol and function(v) return size(v) <= o.tol end or zero
   local M, S = X.copy(A), { swaps = 0, pivots = {} }
   local m, n = #M, o.columns or #M[1]
-  local function note(op, i, j, f) S[#S + 1] = { op = op, i = i, j = j, f = f, M = X.copy(M) } end
+  local function note(op, i, j, f) if o.quiet then return end S[#S + 1] = { op = op, i = i, j = j, f = f, M = X.copy(M) } end
   local function add(i, j, f) for c = 1, #M[1] do M[i][c] = M[i][c] + f * M[j][c] end note("add", i, j, f) end
   local r = 1
   for c = 1, n do
@@ -121,10 +199,30 @@ function X.eliminate(A, o)
   return S
 end
 function X.det(A)
-  local S = X.eliminate(A)
+  local S = X.eliminate(A, { quiet = true })
   local d = S.swaps % 2 == 0 and 1 or -1
   for i = 1, #A do d = S.last[i][i] * d end
   return d
+end
+function X.rank(A) return X.eliminate(A, { pivot = "partial", quiet = true }).rank end
+function X.inverse(A)
+  square(A)
+  return X.solvematrix(X.exact(A), X.exact(X.identity(#A)))
+end
+function X.pow(A, k)
+  square(A)
+  A = X.exact(A)
+  if k < 0 then
+    A, k = X.inverse(A), -k
+    if not A then return nil end
+  end
+  local B
+  while k > 0 do
+    if k % 2 == 1 then B = B and X.mul(B, A) or A end
+    k = k // 1 // 2
+    if k > 0 then A = X.mul(A, A) end
+  end
+  return B or X.exact(X.identity(#A))
 end
 function X.lu(A, pivot)
   local S = X.eliminate(A, { pivot = pivot or "never" })
@@ -273,9 +371,9 @@ function X.solvecolumns(A, B, tol)
   local n, m = #A, #B
   tol = tol or 1e-13
   for k = 1, n do
-    local p, best = k, abs(Q.value(A[k][k]))
+    local p, best = k, size(A[k][k])
     for i = k + 1, n do
-      local v = abs(Q.value(A[i][k]))
+      local v = size(A[i][k])
       if v > best then p, best = i, v end
     end
     if not (best > tol) then return nil end
@@ -286,7 +384,7 @@ function X.solvecolumns(A, B, tol)
     local Ak = A[k]
     for i = k + 1, n do
       local Ai = A[i]
-      if Q.value(Ai[k]) ~= 0 then
+      if size(Ai[k]) ~= 0 then
         local f = Ai[k] / Ak[k]
         for j = k + 1, n do Ai[j] = Ai[j] - f * Ak[j] end
         for c = 1, m do B[c][i] = B[c][i] - f * B[c][k] end

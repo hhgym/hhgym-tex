@@ -13,6 +13,8 @@
 --                                      1/(1+i), (1-i)^3, conj(z), re(z), im(z), abs(z);
 --                                      namen: Tabelle Name -> Zahl. cis: Grad, mit pi Bogenmass
 --     G.new(re, im), G.cis(r, deg), G.add, G.sub, G.mul, G.div (nil bei 0), G.neg, G.conj, G.pow
+--     + - * / ^                        dasselbe mit Rechenzeichen, auch gemischt mit Bruechen und Lua-Zahlen
+--     G.lift(v)                        komplexe Zahl aus Lua-Zahl oder Bruch;  G.is(v)
 --     G.xy(z) -> x, y                  Gleitkommazahlen
 --     r, deg = G.polar(z)              deg in (-180, 180], nil fuer z = 0
 --     G.angle(deg, positiv)            in [0, 360) oder (-180, 180]
@@ -138,12 +140,15 @@ function G.sind(w) return G.cosd(G.rsub(real(90), w)) end
 ------------------------------------------------------------------------
 -- Komplexe Zahlen
 ------------------------------------------------------------------------
-local function new(re, im) return { re = real(re), im = real(im or 0) } end
+local cm = {}                             -- Rechenzeichen, siehe unten
+cm.__index = cm
+local function new(re, im) return setmetatable({ re = real(re), im = real(im or 0) }, cm) end
 G.new = new
 local function mark(z, a, b) z.dec = a.dec or b and b.dec or nil return z end   -- Eingabe mit Dezimalpunkt
 function G.xy(z) return value(z.re), value(z.im) end
 function G.iszero(z) return iszero(z.re) and iszero(z.im) end
 function G.exact(z) return z.re.x == nil and z.im.x == nil end
+function G.precise(z) return z.re.t ~= nil and z.im.t ~= nil end           -- auch, wenn zu gross fuer die Anzeige
 -- Winkel (Grad) in (-180, 180] oder [0, 360)
 function G.angle(w, positive)
   local v = value(w)
@@ -155,7 +160,7 @@ function G.cis(r, w)
   if value(r) < 0 then r, w = rneg(r), radd(w, real(180)) end
   if iszero(r) then return new(0) end
   w = G.angle(w)
-  return { re = rmul(r, G.cosd(w)), im = rmul(r, G.sind(w)), r = r, deg = w }
+  return setmetatable({ re = rmul(r, G.cosd(w)), im = rmul(r, G.sind(w)), r = r, deg = w }, cm)
 end
 function G.polar(z)
   if z.r then return z.r, z.deg end
@@ -215,6 +220,22 @@ function G.pow(a, n)                    -- n ganz: genau; n Bruch: Hauptwert
   end
   return mark(G.cis(float(value(r) ^ Q.value(n)), rmul(w, real(n))), a)
 end
+
+-- Rechenzeichen + - * / ^, mischbar mit Bruechen und Lua-Zahlen
+local function lift(v) return getmetatable(v) == cm and v or new(v) end
+G.lift = lift
+function G.is(v) return getmetatable(v) == cm end
+cm.__add = function(a, b) return G.add(lift(a), lift(b)) end
+cm.__sub = function(a, b) return G.sub(lift(a), lift(b)) end
+cm.__mul = function(a, b) return G.mul(lift(a), lift(b)) end
+cm.__div = function(a, b) return G.div(lift(a), lift(b)) end
+cm.__unm = G.neg
+cm.__pow = function(a, n) return G.pow(lift(a), n) end
+cm.__tostring = function(a) return (G.tex(a, { i = "i", lang = "en", digits = 6 })) end
+-- fuer hhgym-cas-matrix
+cm.iszero = G.iszero
+cm.conj = G.conj
+function cm.size(a) local x, y = G.xy(a) return y == 0 and abs(x) or math.sqrt(x * x + y * y) end
 
 ------------------------------------------------------------------------
 -- Lesen. Zwischenwerte: { z = Zahl, p = Faktor von pi (Zahl) oder nil }
@@ -382,7 +403,7 @@ function G.parse(src, names)
     return flat(v)
   end)
   if not ok then return nil, "Zahl '" .. tostring(src) .. "': " .. (type(v) == "table" and v[1] or tostring(v)) end
-  local z = {}
+  local z = setmetatable({}, cm)
   for k, x in pairs(v) do z[k] = x end
   z.dec = dec or nil
   return z

@@ -11,6 +11,20 @@ local A = X.parse("2,1;1,3")
 local x = X.solve(A, { Q.new(1), Q.new(2) })      -- 1/5 und 3/5
 ```
 
+Eigenwerte und Gleichungssysteme mit unendlich vielen Lösungen:
+
+```lua
+local L = require("hhgym-cas-linalg")
+for _, e in ipairs((L.eigen { { 1, 1 }, { 1, 0 } })) do
+  print(L.number(e.value))                        -- (1-√5)/2 und (1+√5)/2, genau
+end
+local s = L.system { { 1, 2, 3, 4 }, { 2, 4, 6, 8 } }
+print(s.kind, #s.basis)                           -- infinite  2
+```
+
+Lassen sich Eigenwerte nicht mit Quadratwurzeln schreiben, sind sie gerundet
+und `e.exact` ist falsch.
+
 Winkel stehen im Bogenmaß; Funktionen, die mit Grad rechnen, sagen es im Kopf
 ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 
@@ -26,7 +40,9 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-combinatorics.lua` | Abzählen mit beliebig großen Zahlen: Fakultät, Binomialkoeffizient, Auswahlen mit und ohne Reihenfolge und Wiederholung, Anordnungen, Aufzählen aller Auswahlen |
 | `hhgym-cas-term.lua` | Funktionsterme mit einer oder zwei Variablen: lesen (auch `2x`, `sin(x)`, `e^x`), auswerten, ableiten, als Formel setzen, Koeffizienten von Polynomen |
 | `hhgym-cas-laurent.lua` | Potenz- und Laurentreihen von Termen mit genauen komplexen Zahlen |
-| `hhgym-cas-matrix.lua` | Matrizen mit Brüchen oder Lua-Zahlen: Gauß, Gleichungssysteme, Determinante, LR, Cholesky, QR, Näherungsverfahren, Eigenwerte und Eigenvektoren symmetrischer Matrizen |
+| `hhgym-cas-polynomial.lua` | Polynome mit genauen komplexen Koeffizienten: rechnen, Division mit Rest, ggT, alle Nullstellen mit Vielfachheit (genau, soweit es mit Quadratwurzeln geht) |
+| `hhgym-cas-matrix.lua` | Matrizen mit Brüchen, Wurzeln, komplexen Zahlen oder Dezimalzahlen: Summe, Produkt, Potenzen, Inverse, Determinante, Rang, Spur, Normen, Zeilen- und Spaltenumformungen, Teilmatrizen, Zufallsmatrizen, Gauß, LR, Cholesky, QR, Näherungsverfahren |
+| `hhgym-cas-linalg.lua` | lineare Algebra darauf: Lösungsmenge von Gleichungssystemen, Kern, Bild, kleinste Quadrate, charakteristisches Polynom, Eigenwerte und Eigenvektoren, Diagonalisieren, Vektoren beliebiger Länge (Skalar-, Vektor-, Spatprodukt, Betrag, Winkel, Projektion, Gram-Schmidt), Terme wie `2A*B^T - C^-1`, Rechenwege als Formeln |
 | `hhgym-cas-vec.lua` | Vektoren `{x,y,z}` und 3×3-Matrizen (Skalarprodukt, Kreuzprodukt, Drehungen, Newell-Normale, …), konvexe Hülle und Punkt im Vieleck in der Ebene |
 | `hhgym-cas-num.lua` | Numerik: Nullstellen (Brent), Integrale (Gauss-Kronrod), Differentialgleichungen (Dormand-Prince, Leapfrog), Splines, Spezialfunktionen (erf, Gamma, Bessel-Funktionen beliebiger Ordnung mit Nullstellen, Fresnel-Integrale, elliptische Integrale nach Carlson, Voigt-Profil, Lambert W), reproduzierbare Zufallszahlen, lineare und nichtlineare Anpassung (Levenberg-Marquardt) |
 | `hhgym-cas-quadrature.lua` | Integrale numerisch: Riemann-Summen, Newton-Cotes-Formeln, Gauß, adaptiv, Monte Carlo, Romberg, uneigentliche und doppelte Integrale, Fehlerschranken |

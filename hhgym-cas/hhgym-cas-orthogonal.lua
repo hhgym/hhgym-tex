@@ -20,6 +20,7 @@
 local O = {}
 local Q = require("hhgym-cas-rational")
 local N = require("hhgym-cas-num")
+local size = require("hhgym-cas-matrix").size
 local abs, max, sqrt, floor, exp, sin, cos, pi = math.abs, math.max, math.sqrt, math.floor, math.exp, math.sin, math.cos, math.pi
 
 ------------------------------------------------------------------------
@@ -35,7 +36,7 @@ function O.gramschmidt(V, inner, sub)
     local u, c, z = v, {}, {}
     for j = 1, k - 1 do
       z[j] = inner(v, L[j].u)
-      if abs(Q.value(L[j].n)) > 1e-12 then c[j] = z[j] / L[j].n u = sub(u, c[j], L[j].u) end
+      if size(L[j].n) > 1e-12 then c[j] = z[j] / L[j].n u = sub(u, c[j], L[j].u) end
     end
     L[k] = { v = v, u = u, c = c, z = z, n = inner(u, u) }   -- z: Skalarprodukte, n: <u, u>
   end

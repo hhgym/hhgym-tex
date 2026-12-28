@@ -95,6 +95,7 @@ local function mulbig(a, b)
 end
 function mt.__add(a, b)
   a, b = lift(a), lift(b)
+  if not b.n and not b.x then return getmetatable(b).__add(a, b) end       -- komplexe Zahl
   if rounded(a) or rounded(b) then return float(value(a) + value(b)) end
   if a.N or b.N then return addbig(a, b) end
   local g = gcd(a.d, b.d)
@@ -111,6 +112,7 @@ end
 function mt.__sub(a, b) return lift(a) + (-lift(b)) end
 function mt.__mul(a, b)
   a, b = lift(a), lift(b)
+  if not b.n and not b.x then return getmetatable(b).__mul(a, b) end
   if rounded(a) or rounded(b) then return float(value(a) * value(b)) end
   if a.N or b.N then return mulbig(a, b) end
   local g, h = gcd(a.n, b.d), gcd(b.n, a.d)
@@ -122,6 +124,7 @@ function mt.__mul(a, b)
 end
 function mt.__div(a, b)
   a, b = lift(a), lift(b)
+  if not b.n and not b.x then return getmetatable(b).__div(a, b) end
   if b.n == 0 or rounded(b) and b.x == 0 then return nil end
   if rounded(a) or rounded(b) then return float(value(a) / value(b)) end
   if a.N or b.N then
@@ -142,6 +145,11 @@ mt.__eq = function(a, b) return Q.cmp(a, b) == 0 end
 mt.__lt = function(a, b) return Q.cmp(a, b) < 0 end
 mt.__le = function(a, b) return Q.cmp(a, b) <= 0 end
 function Q.iszero(a) return Q.cmp(a, 0) == 0 end
+-- fuer hhgym-cas-matrix
+mt.iszero = Q.iszero
+function mt.size(a) return abs(value(a)) end
+function mt.conj(a) return a end
+function Q.is(a) return getmetatable(a) == mt end
 function mt.__pow(a, k)                 -- k ganz; 0^k mit k < 0: nil
   local r = Q.new(1, 1)
   for _ = 1, abs(k) do r = r * a end

@@ -22,7 +22,7 @@
 --   S.system{f=, g=, fx=, fy=, gx=, gy=, x=, y=, steps=, tol=, round=}   Newton mit zwei Variablen:
 --                    r.x = { {n=, x=, y=, f=, g=, fx=, fy=, gx=, gy=, dx=, dy=}, ... }, r.status
 --   S.durandkerner(c, n, radius)   alle Nullstellen des Polynoms c[1] + c[2] x + ...: { [0]={{re,im},..}, {..} };
---                    Koeffizienten: Zahlen oder {re, im}
+--                    Koeffizienten: Zahlen oder {re, im}; S.durandkerner(c, n, radius, tol): Ende, sobald sich nichts mehr bewegt
 local S = {}
 local N = require("hhgym-cas-num")
 local abs, max, min, huge = math.abs, math.max, math.min, math.huge
@@ -245,7 +245,7 @@ function S.system(o)
 end
 
 -- Weierstrass (Durand-Kerner): Startwerte gleichmaessig auf einem Kreis, leicht gedreht
-function S.durandkerner(c, n, radius)
+function S.durandkerner(c, n, radius, tol)
   local d = #c - 1
   local top = c[#c]
   local a, b = {}, {}                                              -- Real- und Imaginaerteile
@@ -293,6 +293,7 @@ function S.durandkerner(c, n, radius)
     end
     L[i] = W
     L.change = step
+    if tol and step < tol * radius then break end
   end
   return L
 end

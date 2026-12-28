@@ -5,6 +5,7 @@
 return function(T)
 local K, D, M, B, R, warn = T.K, T.D, T.M, T.B, T.R, T.warn
 local X = require("hhgym-cas-matrix")
+local La = require("hhgym-cas-linalg")
 local Q = require("hhgym-cas-rational")
 local max, min, abs, floor, huge, sqrt = math.max, math.min, math.abs, math.floor, math.huge, math.sqrt
 local m_, finite, conv, list, numbers, eq = T.math, T.finite, T.number, T.list, T.numbers, T.eq
@@ -72,29 +73,23 @@ T.stacked = stacked
 ------------------------------------------------------------------------
 -- Gauss-Verfahren
 ------------------------------------------------------------------------
--- Text der Loesung aus der reduzierten Matrix mit k Unbekannten
+-- Text der Loesung; A: erweiterte Matrix mit k Unbekannten
 local function solution(A, k, m, C, d)
-  local S = X.eliminate(A, { reduced = true, columns = k })
-  local L, name = S.last, unknown(m, k)
+  local S, name = La.system(A, k), unknown(m, k)
   local dec = K.bool(m.decimals, false)
-  for i = S.rank + 1, #L do
-    for j = k + 1, #L[i] do if not X.iszero(L[i][j]) then return T.say(C, "Das Gleichungssystem hat keine Lösung.", "The system of equations has no solution.") end end
-  end
-  local pivot, free = {}, {}
-  for i, c in ipairs(S.pivots) do pivot[c] = i end
-  for j = 1, k do if not pivot[j] then free[#free + 1] = j end end
+  if S.kind == "none" then return T.say(C, "Das Gleichungssystem hat keine Lösung.", "The system of equations has no solution.") end
+  local free = S.free
   local letters = #free <= 3 and { "t", "s", "r" } or nil
   local p = {}
   for i, j in ipairs(free) do p[j] = letters and letters[i] or "t_{" .. i .. "}" end
   local out = {}
   for j = 1, k do
     local s
-    if not pivot[j] then s = p[j]
+    if p[j] then s = p[j]
     else
-      local z = L[pivot[j]]
-      s = X.iszero(z[k + 1]) and "" or T.entry(z[k + 1], d, C.lang, dec)
-      for _, f in ipairs(free) do
-        local v = -z[f]
+      s = X.iszero(S.x[j]) and "" or T.entry(S.x[j], d, C.lang, dec)
+      for i, f in ipairs(free) do
+        local v = S.basis[i][j]
         if not X.iszero(v) then
           local a = T.entry(v, d, C.lang, dec)
           if a == "1" then a = "" elseif a == "-1" then a = "-" end

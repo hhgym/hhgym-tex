@@ -12,7 +12,8 @@
 --   H.lineconic(l, E)       Schnittpunkte Gerade/Kegelschnitt
 --   H.degenerate(Q1, Q2)    entartete Mitglieder des Bueschels
 --   H.drawentry, H.drawline, H.meet  Zeichenhilfen
-local sqrt, abs, huge, pi = math.sqrt, math.abs, math.huge, math.pi
+local N = require("hhgym-cas-rootfinding")
+local sqrt, abs, huge = math.sqrt, math.abs, math.huge
 return function(C, H)
 local dot, cross, matvec, mul = H.dot, H.cross, H.matvec, H.mul
 
@@ -25,33 +26,12 @@ function H.polyroots(c)
   local a, res = {}, {}
   for i = 1, #c do a[i] = c[i]/m end
   local inf = 0
-  while n > 0 and abs(a[n+1]) < 1e-10 do inf = inf + 1; n = n - 1 end
+  while n > 0 and abs(a[n+1]) < 1e-10 do a[n+1] = nil; inf = inf + 1; n = n - 1 end
   if inf > 0 then res[1] = { huge, inf } end
   if n == 0 then return res, 0 end
-  local R = 0
-  for i = 1, n do a[i] = a[i]/a[n+1]; R = math.max(R, abs(a[i])^(1/(n+1-i))) end
-  a[n+1] = 1
+  local L = N.durandkerner(a, 400, nil, 1e-15)
   local zr, zi = {}, {}
-  for i = 1, n do local w = 2*pi*i/n + 0.4; zr[i], zi[i] = R*math.cos(w) + 1e-9, R*math.sin(w) end
-  for _ = 1, 400 do
-    local d = 0
-    for i = 1, n do
-      local pr, pim = 1, 0
-      for k = n, 1, -1 do pr, pim = pr*zr[i] - pim*zi[i] + a[k], pr*zi[i] + pim*zr[i] end
-      local qr, qi = 1, 0
-      for j = 1, n do if j ~= i then
-        local dr, di = zr[i] - zr[j], zi[i] - zi[j]
-        qr, qi = qr*dr - qi*di, qr*di + qi*dr
-      end end
-      local q2 = qr*qr + qi*qi
-      if q2 > 1e-300 then
-        local er, ei = (pr*qr + pim*qi)/q2, (pim*qr - pr*qi)/q2
-        zr[i], zi[i] = zr[i] - er, zi[i] - ei
-        d = math.max(d, abs(er) + abs(ei))
-      end
-    end
-    if d < 1e-15*(1 + R) then break end
-  end
+  for i, z in ipairs(L[#L]) do zr[i], zi[i] = z[1], z[2] end
   -- Haufen bilden: Mittelwert eines Haufens ist viel genauer als die Einzelwerte
   local used, complex = {}, 0
   for i = 1, n do if not used[i] then

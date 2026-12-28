@@ -22,18 +22,7 @@ local val, abs = Q.value, math.abs
 
 local solve = require("hhgym-cas-matrix").solvematrix           -- nil, wenn a singulaer ist
 Mk.solve = solve
-local function mul(a, b)
-  local n, c = #a, {}
-  for i = 1, n do
-    c[i] = {}
-    for j = 1, n do
-      local s = zero
-      for k = 1, n do if val(a[i][k]) ~= 0 and val(b[k][j]) ~= 0 then s = s + a[i][k] * b[k][j] end end
-      c[i][j] = s
-    end
-  end
-  return c
-end
+local mul = require("hhgym-cas-matrix").mul
 
 function Mk.new(T)
   local n = #T
