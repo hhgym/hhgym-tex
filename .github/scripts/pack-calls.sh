@@ -32,7 +32,8 @@ for d in _rec/rec-*/; do
     # LaTeX setzt beim Auslesen Leerzeichen hinter Befehle: ohne Leerzeichen vergleichen
     norm() { tr -d ' \t' < "$1"; }
     v=$(diff <(norm "$o/values.txt") <(norm "/tmp/$doc.expected") | grep -c '^<')
-    diff <(norm "$o/values.txt") <(norm "/tmp/$doc.expected") | cut -c1-300 | head -4 >> "$rep"
+    paste -d '\001' <(norm "$o/values.txt") <(norm "/tmp/$doc.expected") | awk -F '\001' '$1 != $2 { i = 1; while (substr($1, i, 1) == substr($2, i, 1)) i++
+      printf "  %s | wiederholt: %s | LaTeX: %s\n", substr($1, 1, 40), substr($1, i > 15 ? i - 15 : 1, 45), substr($2, i > 15 ? i - 15 : 1, 45) }' | head -12 >> "$rep"
     grep -vi "warnung" "$w/err" | head -c 600 >> "$rep"
     echo "$doc: $n Dateien, $bad verschieden; $(wc -l < "$o/values.txt") Texte, $v verschieden; $(grep -c 'Aufruf.*: ' "$w/err") Fehler; ${t}s; $(stat -c %s "$c") Byte" >> "$rep"
     rm -rf "$w"

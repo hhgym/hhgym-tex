@@ -21,7 +21,9 @@ for _, unit in ipairs(only) do
     n = n + 1
     if ok then return true end
     bad = bad + 1
-    local d = debug.getinfo(3, "Sl")
+    local level = 2                                                       -- Zeile der Testdatei, nicht der Hilfsfunktion
+    while debug.getinfo(level, "S") and debug.getinfo(level, "S").what ~= "main" do level = level + 1 end
+    local d = debug.getinfo(level, "Sl")
     print(("  FEHLER %s:%d %s%s"):format(d.short_src:match("[^/\\]+$"), d.currentline, text or "", detail and ": " .. detail or ""))
   end
   function T.load(name) return require(prefix .. name) end
