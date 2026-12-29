@@ -802,5 +802,6 @@ function F.carrier(n, o)
   w.put("\\vec{x}=" .. P.sum(e.p, e.D, e.letters, o))
   return { rows = closed(w), kind = "plane", value = e, note = word(o, "Alle Geraden der Schar liegen in ", "All lines of the family lie in ") .. m(P.head(e) .. P.forms.coordinate(e, o)) .. "." }
 end
+F.solve, F.lines, F.closed = solve, lines, closed
 R.family = F
 return F

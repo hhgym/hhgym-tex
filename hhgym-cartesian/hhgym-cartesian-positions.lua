@@ -45,23 +45,37 @@ function C.commands.intersection(op, s)
     return
   end
   local r = R.classify(N)
+  if r.ball then return C.ballintersection(op, r, N) end
   if not draw(r, op.name and trim(op.name) or r.point and "S" or "s") then O.fail(table.concat(N, ", ") .. ": kein Schnittpunkt und keine Schnittgerade (" .. r.kind .. ")") end
 end
 
 -- Entscheidungsbaum
-local schemeknown = set "highlight,color,scale,width,texts"
+local schemeknown = set "highlight,results,color,scale,width,texts"
 function M.scheme(q)
   local m = C.options(q.opts, schemeknown, "\\cartPositionScheme")
   local s, err = O.guarded(function()
     local art, path = trim(q.expr), {}
     local arts = { ["point line"] = 1, ["point plane"] = 1, lines = 1, ["plane lines"] = 1, ["line plane"] = 1, planes = 1, ["three planes"] = 1 }
-    if not arts[art] then
-      local r = R.classify(list(art))
+    local brief = {}
+    if not arts[art] and not R.trees[art] then
+      local r, G, F, A = R.classify(list(art))
       art, path = r.art, r.path
+      if bool(m.results, true) and bool(m.highlight, true) then brief = R.brief(r, G, F, A, { lang = q.lang }) end
       if not bool(m.highlight, true) then path = {} end
     end
+    local function height(d) return brief[d] and brief[d][2] or 0 end
+    -- jede Formelzeile hoechstens so breit wie der Kasten
+    local function result(b)
+      if not b then return "" end
+      local L = {}
+      for x in (b[1]:gsub("%$\\\\%$", "$\1$") .. "\1"):gmatch("(.-)\1") do L[#L + 1] = x:find("^%$[^$]*%$$") and "\\cartfit{" .. x .. "}" or x end
+      local t = table.concat(L, "\\\\")
+      return "\\\\[2pt]{\\normalfont\\scriptsize\\arraycolsep=1pt " .. t .. "}"
+    end
+    local y = { [0] = 0 }          -- Hoehen der Ebenen des Baums
     local T = R.scheme(art, { lang = q.lang, texts = C.texts(q.opts, "texts") })
-    local wide = number(m.width, art == "three planes" and 2.3 or 2.6, "width")
+    local wide = number(m.width, ({ ["three planes"] = 2.3, spheres = 2.2, circles = 2.2 })[art] or 2.6, "width")
+    for d = 1, 3 do y[d] = y[d - 1] + (art == "three planes" and 2.8 or 2.1) + (height(d - 1) + math.max(height(d), brief.result and brief.result[2] or 0)) / 2 end
     local col = q.bw and "black" or m.color or "cartresult"
     local out, leaf = {}, 0
     local on0 = #path > 0
@@ -85,8 +99,9 @@ function M.scheme(q)
         x = (X[1] + X[#X]) / 2
         t.x, t.E = x, E_
       end
-      out[#out + 1] = ("\\node[%s,text width=%.2fcm%s] (cartn%d) at (%.3f,%.3f) {%s};"):format(type(t) == "string" and "cart result" or "cart question", wide - 0.27,
-        on and (",draw=" .. col .. ",line width=1.1pt") or "", id, x, -depth * (art == "three planes" and 2.8 or 2.1), type(t) == "string" and t or t[1])
+      out[#out + 1] = ("\\node[%s,text width=%.2fcm%s] (cartn%d) at (%.3f,%.3f) {%s};"):format(type(t) == "string" and "cart result" or "cart question", wide - 0.27 + (on and type(t) == "table" and brief[depth] and 0.9 or 0),
+        on and (",draw=" .. col .. ",line width=1.1pt") or "", id, x, -y[depth],
+        type(t) == "string" and t .. (on and result(brief.result) or "") or t[1] .. (on and result(brief[depth]) or ""))
       for _, e in ipairs(type(t) == "table" and t.E or {}) do
         out[#out + 1] = ("\\draw[cart branch%s] (cartn%d) -- node[cart answer] {%s} (cartn%d);"):format(e[3] and (",draw=" .. col .. ",line width=1.1pt") or "", id, e[2], e[1])
       end

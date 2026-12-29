@@ -94,6 +94,7 @@ local function letters(g, h)
   return a, b
 end
 function R.classify(N, free)               -- free: Parameter erlaubt, dann gilt das Ergebnis im Allgemeinen
+  if R.ball and R.ball.has(N) then return R.ball.classify(N) end                      -- Bibliothek spheres
   local art, G, F, A = objects(N, free)
   local r = { art = art }
   if A then
@@ -307,6 +308,7 @@ local function three(w, r, F, o)
 end
 function R.steps(N, o)
   o = o or {}
+  if R.ball and R.ball.has(N) then return R.ball.position(N, o) end
   if R.family and R.family.parameter(N) then return R.family.position(N, o) end      -- Bibliothek families
   local r, G, F, A = R.classify(N)
   if A then
@@ -351,11 +353,85 @@ local texts = {                            -- Schluessel = { deutsch, englisch }
   two = { "zwei parallel, die dritte schneidet beide", "two parallel, the third meets both" }, prism = { "drei parallele Schnitt\\-geraden", "three parallel lines of intersection" },
 }
 R.schemekeys = texts
+R.trees = {}                               -- weitere Baeume: R.trees[art](w), w(Schluessel) liefert den Text
+-- Kurze Rechnungen zum Weg im Schema: { [Tiefe der Frage] = { Text, Hoehe in cm }, result = { .. } }
+function R.brief(r, G, F, A, o)
+  if r.brief then return r.brief(o) end
+  local function col(v) return O.columntex(v, o) end
+  local function num(x) return O.numtex(x, o) end
+  local function times(k, s) return O.linear({ { k, s } }, o) end
+  local function truth(yes) return "\\;(" .. (yes and word(o, "wahr", "true") or word(o, "falsch", "false")) .. ")" end
+  local function t(s, h) return { s, h or 0.45 } end
+  local function mm(s) return "$" .. s .. "$" end
+  local function compare(u, v)
+    local k = factor(u, v)
+    return t(mm(col(u) .. (k and "=" .. times(k, col(v)) or "\\neq k\\cdot" .. col(v))), 1.05), k
+  end
+  local B = {}
+  if r.point then B.result = t(mm((r.art == "three planes" and "S" or "S") .. O.pointtex(nil, r.point, o)))
+  elseif r.line then B.result = t(mm("\\vec{x}=" .. P.sum(r.line.p, r.line.D, { "t" }, o)), 1.05) end
+  if A then
+    local f, v = G[1] or F[1], A[1].v
+    if G[1] then
+      local w, u, s = terms(L.sub(v, f.p)), f.D[1], nil
+      local T = {}
+      for i, c in ipairs(u) do
+        if c:iszero() then if not w[i]:iszero() then s = false end else T[#T + 1] = w[i] / c end
+      end
+      for _, x in ipairs(T) do if s ~= false then s = s == nil and x or s == x and s end end
+      B[0] = t(mm(col(v) .. "=" .. P.sum(f.p, f.D, f.letters, o)) .. "\\\\" .. (s and mm(f.letters[1] .. "=" .. num(s)) or word(o, "für kein ", "for no ") .. mm(f.letters[1])), 1.5)
+    else
+      local x = P.dot(f.n, v)
+      B[0] = t(mm(num(x) .. (x == f.d and "=" or "\\neq ") .. num(f.d)))
+    end
+  elseif r.art == "lines" or r.art == "plane lines" then
+    local g, h = G[1], G[2]
+    local k
+    B[0], k = compare(g.D[1], h.D[1])
+    if k then
+      B[1] = t(mm(col(g.p) .. (r.kind == "identical" and "=" or "\\neq ") .. P.sum(h.p, h.D, h.letters, o)), 1.05)
+    elseif r.art == "lines" then
+      local x, y = letters(g, h)
+      if r.x then B[1] = t(mm(x .. "=" .. num(r.x[1]) .. ",\\;" .. y .. "=" .. num(r.x[2])))
+      else
+        local M = O.system(terms(L.sub(h.p, g.p)), { g.D[1], terms(L.scale(-1, h.D[1])) })
+        for _, q in ipairs { { 1, 2 }, { 1, 3 }, { 2, 3 } } do
+          local z = L.system({ M[q[1]], M[q[2]] })
+          if not B[1] and z.kind == "unique" then
+            local X, j = terms(z.x), 6 - q[1] - q[2]
+            local R_ = { "I", "II", "III" }
+            B[1] = t(R_[q[1]] .. ", " .. R_[q[2]] .. ": " .. mm(x .. "=" .. num(X[1]) .. ",\\;" .. y .. "=" .. num(X[2])) .. "\\\\" .. R_[j] .. ": "
+              .. mm(num(E.new(M[j][1]) * X[1] + E.new(M[j][2]) * X[2]) .. "\\neq " .. num(M[j][3])), 0.9)
+          end
+        end
+      end
+    end
+  elseif r.art == "line plane" then
+    B[0] = t(mm(col(G[1].D[1]) .. "\\cdot" .. col(F[1].n) .. "=" .. num(r.a)), 1.05)
+    if r.a:iszero() then local x = P.dot(F[1].n, G[1].p) B[1] = t(mm(num(x) .. (r.b:iszero() and "=" or "\\neq ") .. num(F[1].d))) end
+  elseif r.art == "planes" then
+    local k
+    B[0], k = compare(F[1].n, F[2].n)
+    if k then B[1] = t(mm(num(F[1].d) .. (r.kind == "identical" and "=" or "\\neq ") .. num(k) .. "\\cdot " .. O.guard(num(F[2].d)))) end
+  else
+    B[0] = t(mm("(\\vec{n}_1\\times\\vec{n}_2)\\cdot\\vec{n}_3=" .. num(L.triple(F[1].n, F[2].n, F[3].n))))
+    if r.path[1] == 3 then
+      local T = {}
+      for _, q in ipairs { { 1, 2 }, { 1, 3 }, { 2, 3 } } do
+        local k = factor(F[q[1]].n, F[q[2]].n)
+        if k then T[#T + 1] = mm("\\vec{n}_" .. q[1] .. "=" .. times(k, "\\vec{n}_" .. q[2])) end
+      end
+      B[1] = #T > 0 and t(table.concat(T, "\\\\"), 0.45 * #T) or nil
+    end
+  end
+  return B
+end
 function R.scheme(art, o)
   for k in pairs(o.texts or {}) do if not texts[k] then fail("texts: den Schlüssel '" .. k .. "' gibt es nicht") end end
   local function w(k) return o.texts and o.texts[k] or word(o, texts[k][1], texts[k][2]) end
   local yes, no = w "yes", w "no"
   local onq = { w "common", { yes, w "identical" }, { no, w "parallel" } }
+  if R.trees[art] then return R.trees[art](w) end
   local T = {
     ["point line"] = { w "coordinates", { yes, w "on line" }, { no, w "off line" } },
     ["point plane"] = { w "coordinates", { yes, w "on plane" }, { no, w "off plane" } },

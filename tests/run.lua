@@ -13,7 +13,7 @@ if root == "" then root = "./" end
 local units = { "real", "integer", "rational", "gaussian", "complex", "divisors", "combinatorics", "term", "laurent", "matrix", "polynomial", "linalg",
   "multipoly", "factor", "reader", "expression", "equation", "inequality", "solution", "absolute", "modular", "calculus", "cluster", "integral", "latex",
   "vec", "num", "quadrature", "rootfinding", "interpolation", "ode", "optimize", "orthogonal", "approx", "fourier", "input", "euclidean",
-  "distributions", "statistics", "markov", "logic", "floating", "helpers", "finance", "induction", "formulas", "mappings", "cartesian", "planes", "positions", "metric", "products", "families" }
+  "distributions", "statistics", "markov", "logic", "floating", "helpers", "finance", "induction", "formulas", "mappings", "cartesian", "planes", "positions", "metric", "products", "families", "spheres" }
 package.path = root .. "hhgym-cas/?.lua;" .. root .. "hhgym-base/?.lua;" .. root .. "hhgym-arithmetic/?.lua;" .. root .. "hhgym-logic/?.lua;" .. root .. "hhgym-solids/?.lua;" .. root .. "hhgym-euclid/?.lua;" .. root .. "hhgym-cartesian/?.lua;" .. package.path
 local only = #arg > 0 and { table.unpack(arg) } or units
 local passed, failed = 0, 0
