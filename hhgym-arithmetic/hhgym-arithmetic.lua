@@ -98,7 +98,9 @@ local parts = { arithExpand = "binomial", arithAreaModel = "binomial", arithBino
   arithLattice = "historic", arithDoubling = "historic", arithSlideRule = "historic",
   arithNumeral = "historic", arithEgyptianFraction = "historic", arithContinued = "factors", arithContinuedSquares = "factors",
   arithFigurate = "patterns", arithGaussSum = "patterns", arithPattern = "patterns", arithSequence = "patterns", arithSequenceTerm = "patterns",
-  arithPeriodCircle = "periodic", arithPeriodFraction = "periodic", arithPeriodTable = "periodic" }
+  arithPeriodCircle = "periodic", arithPeriodFraction = "periodic", arithPeriodTable = "periodic",
+  arithInterest = "finance", arithCompound = "finance", arithEffectiveRate = "finance", arithInterestTable = "finance", arithSavings = "finance",
+  arithRepayment = "finance", arithInterestChart = "finance", arithRepaymentChart = "finance" }
 local loaded = {}
 function T.load(p) if not loaded[p] then loaded[p] = true; require("hhgym-arithmetic-" .. p)(T) end end
 local function need(cmd)

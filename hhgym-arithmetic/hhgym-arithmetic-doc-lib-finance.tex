@@ -1,0 +1,172 @@
+% hhgym-arithmetic, Bibliothek / library finance
+\hhgymLibrarySection{finance}{\de{Zinsrechnung}\en{Interest}}\label{sec:finance}
+\de{Zinsen, Zinseszins, Sparen und Tilgen als Rechenweg, Tabelle und Säulenbild. Die Angaben stehen als \texttt{Name=Zahl}: \texttt{K} Kapital, \texttt{p} Zinssatz in Prozent, \texttt{t} oder \texttt{n} Zeit, \texttt{Z} Zinsen, \texttt{E} Endkapital, \texttt{R} Einzahlung im Jahr, \texttt{A} Jahresrate. In den Tabellen werden die Zinsen jedes Jahr auf Cent gerundet, wie es Banken tun.}
+\en{Interest, compound interest, saving and repaying as a calculation, a table and a bar chart. The data are written as \texttt{name=number}: \texttt{K} capital, \texttt{p} rate in percent, \texttt{t} or \texttt{n} time, \texttt{Z} interest, \texttt{E} final capital, \texttt{R} yearly deposit, \texttt{A} yearly instalment. The tables round the interest of every year to cents, as banks do.}
+\newcommand\arithDocFinanceText{%
+\TOline{layout}{lines}{\de{\texttt{line}: in einer Zeile; \texttt{display}: abgesetzt als \texttt{alignat*}; \texttt{result}: nur das Ergebnis}\en{\texttt{line}: in one line; \texttt{display}: as a displayed \texttt{alignat*}; \texttt{result}: only the result}}
+\TOline{letters}{true}{\de{Formel mit Buchstaben und Umstellung zeigen}\en{show the formula in letters and how it is rearranged}}
+\TOline{unit}{€}{\de{Währung; \texttt{none}: keine}\en{currency; \texttt{none}: none}}
+\TOline{digits}{2}{\de{Nachkommastellen von Zinssatz und Zeit}\en{decimal places of rate and time}}
+\TOline{equation}{false}{\de{mit \texttt{layout=result}: Name der Größe davor}\en{with \texttt{layout=result}: name of the quantity in front}}
+\arithDocGap}
+\newcommand\arithDocFinanceTable{%
+\TOline{total}{false}{\de{Zeile mit den Summen}\en{row with the totals}}
+\TOline{unit}{€}{\de{Währung im Kopf; \texttt{none}: keine}\en{currency in the head; \texttt{none}: none}}
+\TOline{heads}{---}{\de{eigene Köpfe, als Liste in Klammern}\en{own heads, a list in braces}}
+\TOline{blank}{false}{\de{alles nach dem ersten Betrag leer; \texttt{solutions} füllt es}\en{everything after the first amount empty; \texttt{solutions} fills it in}}
+\TOline{gaps}{---}{\de{einzelne Lücken: Anzahl oder Liste der Nummern in Klammern}\en{some gaps: their number, or a list of positions in braces}}
+\TOline{seed}{1}{\de{andere Auswahl der Lücken}\en{another choice of gaps}}
+\TOline{row height}{0.6}{\de{Zeilenhöhe in cm}\en{height of the rows in cm}}
+\arithDocPicture}
+\newcommand\arithDocFinanceChart{%
+\TOline{width, height}{9, 5}{\de{Größe in cm}\en{size in cm}}
+\TOline{ticks}{\de{automatisch}\en{automatic}}{\de{Abstand der Linien}\en{distance of the lines}}
+\TOline{values}{false}{\de{Beträge über die Säulen schreiben}\en{write the amounts above the bars}}
+\TOline{legend}{true}{\de{Farben darunter erklären}\en{explain the colours below}}
+\TOline{unit}{€}{\de{Währung; \texttt{none}: keine}\en{currency; \texttt{none}: none}}
+\TOline{blank}{false}{\de{nur die erste Säule; \texttt{solutions} zeichnet den Rest}\en{only the first bar; \texttt{solutions} draws the rest}}
+\arithDocPicture}
+\newcommand\arithDocData{\de{Angaben}\en{data}}
+
+\hhgymMacroSection{arithInterest}
+\begin{NewMacroBox}{arithInterest}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocData}}
+\de{Zinsen für eine Zeit. Von \texttt{K}, \texttt{p}, \texttt{t} und \texttt{Z} fehlt genau eine Größe; sie wird berechnet. Die Zeit steht mit \texttt{days}, \texttt{months} oder \texttt{years}.}
+\en{Interest for a period of time. Exactly one of \texttt{K}, \texttt{p}, \texttt{t} and \texttt{Z} is missing; it is calculated. Time is given in \texttt{days}, \texttt{months} or \texttt{years}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{days}{360}{\de{Tage im Zinsjahr, 360 oder 365}\en{days per year, 360 or 365}}
+\TOline{time}{years}{\de{Einheit, wenn die Zeit gesucht ist}\en{unit if the time is wanted}}
+\arithDocFinanceText
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithInterest{K=1200, p=2.5, t=90 days}\qquad
+\arithInterest{Z=36, p=3, t=8 months}\qquad
+\arithInterest[time=days, gap]{K=800, p=3, Z=12}\par\medskip
+\arithInterest[layout=line]{K=800, Z=20, t=1}
+\end{tkzexample}
+
+\hhgymMacroSection{arithCompound}
+\begin{NewMacroBox}{arithCompound}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocData}}
+\de{Zinseszins ohne Zwischenrundung. Von \texttt{K}, \texttt{p}, \texttt{n} und \texttt{E} fehlt genau eine Größe.}
+\en{Compound interest without rounding in between. Exactly one of \texttt{K}, \texttt{p}, \texttt{n} and \texttt{E} is missing.}
+\begin{hhgymTable}
+\OptHead
+\arithDocFinanceText
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithCompound{K=1000, p=3, n=5}\qquad
+\arithCompound{E=2000, p=3, n=5}\par\bigskip
+\arithCompound{K=1000, E=1500, n=8}\qquad
+\arithCompound{K=1000, p=3, E=2000}
+\end{tkzexample}
+
+\hhgymMacroSection{arithEffectiveRate}
+\begin{NewMacroBox}{arithEffectiveRate}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocData}}
+\de{Effektiver Jahreszins, wenn die Zinsen \texttt{m}-mal im Jahr gutgeschrieben werden.}
+\en{Effective annual rate if interest is credited \texttt{m} times a year.}
+\begin{hhgymTable}
+\OptHead
+\arithDocFinanceText
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithEffectiveRate{p=6, m=12}\qquad
+\arithEffectiveRate[layout=result, equation]{p=6, m=4}
+\end{tkzexample}
+
+\hhgymMacroSection{arithInterestTable}
+\begin{NewMacroBox}{arithInterestTable}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocData}}
+\de{Kapital Jahr für Jahr. Mit \texttt{kind=simple} werden die Zinsen nicht mitverzinst.}
+\en{The capital year by year. With \texttt{kind=simple} the interest itself bears no interest.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{compound}{\de{\texttt{simple}: ohne Zinseszins}\en{\texttt{simple}: no interest on interest}}
+\arithDocFinanceTable
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithInterestTable[total]{K=1000, p=3, n=4}\quad
+\arithInterestTable[kind=simple, gaps=4]{K=1000, p=3, n=4}
+\end{tkzexample}
+
+\hhgymMacroSection{arithSavings}
+\begin{NewMacroBox}{arithSavings}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocData}}
+\de{Sparplan mit der Einzahlung \texttt{R} in jedem Jahr, auf Wunsch mit Startkapital \texttt{K}.}
+\en{Savings plan with the deposit \texttt{R} every year, optionally with a starting capital \texttt{K}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{at}{begin}{\de{\texttt{end}: Einzahlung am Ende des Jahres}\en{\texttt{end}: deposit at the end of the year}}
+\arithDocFinanceTable
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithSavings[total]{R=500, p=3, n=5}
+\end{tkzexample}
+
+\hhgymMacroSection{arithRepayment}
+\begin{NewMacroBox}{arithRepayment}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocData}}
+\de{Tilgungsplan für den Kredit \texttt{K}. Gegeben ist die Laufzeit \texttt{n} oder die Jahresrate \texttt{A}. Die letzte Rate gleicht den Rest aus.}
+\en{Repayment plan for the loan \texttt{K}. Either the duration \texttt{n} or the yearly instalment \texttt{A} is given. The last instalment settles the remainder.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{annuity}{\de{\texttt{constant}: gleich hohe Tilgung statt gleich hoher Rate; \texttt{A} ist dann die Tilgung}\en{\texttt{constant}: equal repayments instead of equal instalments; \texttt{A} is then the repayment}}
+\arithDocFinanceTable
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithRepayment[total]{K=10000, p=4, n=5}\par\medskip
+\arithRepayment[kind=constant]{K=9000, p=4, n=3}
+\end{tkzexample}
+
+\hhgymMacroSection{arithInterestChart}
+\begin{NewMacroBox}{arithInterestChart}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocData}}
+\de{Kapital, einfache Zinsen und Zinsen auf Zinsen als Säulen. So sieht man, dass Zinseszins erst nach einigen Jahren ins Gewicht fällt.}
+\en{Capital, simple interest and interest on interest as bars. The picture shows that compound interest matters only after some years.}
+\begin{hhgymTable}
+\OptHead
+\arithDocFinanceChart
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithInterestChart{K=1000, p=7, n=15}
+\end{tkzexample}
+
+\hhgymMacroSection{arithRepaymentChart}
+\begin{NewMacroBox}{arithRepaymentChart}{\oarg{\de{Optionen}\en{options}}\marg{\arithDocData}}
+\de{Zinsen und Tilgung in jeder Rate. Angaben wie bei \cs{arithRepayment}.}
+\en{Interest and repayment in every instalment. The data are the same as for \cs{arithRepayment}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{kind}{annuity}{\de{\texttt{constant}: gleich hohe Tilgung}\en{\texttt{constant}: equal repayments}}
+\arithDocFinanceChart
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\arithRepaymentChart[width=6, height=3.5]{K=10000, p=6, A=1500}\quad
+\arithRepaymentChart[width=6, height=3.5, kind=constant]{K=10000, p=6, n=8}
+\end{tkzexample}
+
+\subsection{\de{Stile zur Zinsrechnung}\en{Styles for this library}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{arith finance head}{fill=arithcolor!15}{\de{Kopf der Tabelle}\en{head of the table}}
+\hhgymStyle{text}{arith finance head label}{inner sep=1pt, font=\textbackslash small}{\de{Text im Kopf}\en{text in the head}}
+\hhgymStyle{text}{arith finance number}{inner sep=1pt}{\de{Beträge}\en{amounts}}
+\hhgymStyle{text}{arith finance total}{font=\textbackslash bfseries\textbackslash boldmath}{\de{Zusatz für die Summe}\en{added for the totals}}
+\hhgymStyle{line}{arith finance table}{draw=black!70, line width=0.5pt}{\de{Linien}\en{lines}}
+\hhgymStyle{line}{arith finance table frame}{draw=black, line width=0.9pt}{\de{Rahmen}\en{frame}}
+\hhgymStyle{text}{arith finance solution}{text=red!80!black}{\de{Zusatz für Lösungen}\en{added for solutions}}
+\hhgymStyle{line}{arith finance axis}{draw=black, line width=0.7pt, -\{Stealth[length=5pt]\}}{\de{Achsen}\en{axes}}
+\hhgymStyle{line}{arith finance grid}{draw=black!20, line width=0.4pt}{\de{Hilfslinien}\en{grid lines}}
+\hhgymStyle{text}{arith finance label}{inner sep=1pt, font=\textbackslash small}{\de{Beschriftung im Säulenbild}\en{labels of the chart}}
+\hhgymStyle{area}{arith finance bar}{draw=black!70, line width=0.4pt}{\de{alle Säulen}\en{all bars}}
+\hhgymStyle{area}{arith finance capital}{fill=arithcolor!35}{\de{Kapital, Tilgung}\en{capital, repayment}}
+\hhgymStyle{area}{arith finance interest}{fill=orange!55}{\de{Zinsen}\en{interest}}
+\hhgymStyle{area}{arith finance compound}{fill=red!55}{\de{Zinsen auf Zinsen}\en{interest on interest}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{arith finance capital/.append style={fill=teal!40},
+  arith finance interest/.append style={fill=yellow!60}}
+\arithRepaymentChart[width=5, height=3]{K=5000, p=8, n=5}
+\end{tkzexample}

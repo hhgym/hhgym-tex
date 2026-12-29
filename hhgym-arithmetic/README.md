@@ -43,13 +43,14 @@ für den Schwarzweißdruck.
 
 ## Bibliotheken
 
-`\usepackage[written,fractions,periodic,proportion,units,mental,patterns,factors,integers,equations,roots,historic,animation,bases,binomial]{hhgym-arithmetic}` lädt sie.
+`\usepackage[written,fractions,periodic,proportion,finance,units,mental,patterns,factors,integers,equations,roots,historic,animation,bases,binomial]{hhgym-arithmetic}` lädt sie.
 
 | Bibliothek | Inhalt |
 |---|---|
 | `written` | schriftliches Rechnen, halbschriftliche Verfahren, Malkreuz, Überschlag: `\arithAdd`, `\arithSubtract`, `\arithMultiply`, `\arithDivide`, `\arithPartial`, `\arithCross`, `\arithEstimate` |
 | `fractions` | Brüche darstellen, vergleichen, erweitern, kürzen, mit Brüchen rechnen, Hunderterfeld: `\arithFraction`, `\arithFractionWall`, `\arithFractionCompare`, `\arithFractionExtend`, `\arithFractionReduce`, `\arithExtend`, `\arithReduce`, `\arithHundredField`, `\arithFractionForms`, `\arithFractionCalculate`, `\arithFractionAdd`, `\arithFractionSubtract`, `\arithFractionMultiply`, `\arithFractionDivide` |
 | `proportion` | Dreisatz, Prozentrechnung, Zuordnungen: `\arithRuleOfThree`, `\arithDoubleLine`, `\arithPercentBar`, `\arithPercentCalculate`, `\arithPercentChange`, `\arithRelationTable`, `\arithRelationArrows`, `\arithRelationGraph` |
+| `finance` | Zinsen, Zinseszins, Sparplan, Tilgungsplan: `\arithInterest`, `\arithCompound`, `\arithEffectiveRate`, `\arithInterestTable`, `\arithSavings`, `\arithRepayment`, `\arithInterestChart`, `\arithRepaymentChart` |
 | `units` | Einheiten umrechnen, Uhr, Messgeräte, Maßstab: `\arithConvert`, `\arithUnitStairs`, `\arithUnitTable`, `\arithUnitArrows`, `\arithClock`, `\arithDigitalClock`, `\arithTimeSpan`, `\arithRuler`, `\arithWeighing`, `\arithMeasuringCup`, `\arithScaleConvert`, `\arithScaleBar`, `\arithScaleFigure` |
 | `mental` | Rechenfiguren: `\arithJumpLine`, `\arithTermTree`, `\arithTermCalculate`, `\arithNumberWall`, `\arithNumberTriangle`, `\arithMagicSquare`, `\arithTimesTable` |
 | `patterns` | figurierte Zahlen, Summe nach Gauß, wachsende Muster, Folgen mit Term: `\arithFigurate`, `\arithGaussSum`, `\arithPattern`, `\arithSequence`, `\arithSequenceTerm` |
@@ -78,6 +79,7 @@ Reines Lua, geladen mit `require("hhgym-arithmetic-calc-…")`:
 
 | Datei | Inhalt |
 |---|---|
+| `hhgym-arithmetic-calc-finance.lua` | Zinsen, Zinseszins, Sparplan und Tilgungsplan in Cent, fehlende Größe berechnen |
 | `hhgym-arithmetic-calc-heron.lua` | Heron-Verfahren für Quadratwurzeln: Näherungen als exakte Brüche, richtige Stellen, Rechtecke zeichnen |
 | `hhgym-arithmetic-calc-numerals.lua` | Zahlen Ziffer für Ziffer: lesen (auch Perioden), runden, verschieben, in LaTeX setzen, Zahlwörter (de, en), römische Zahlen |
 | `hhgym-arithmetic-calc-polynomial.lua` | Terme wie `2x`, `-3y^2`: Klammern ausmultiplizieren, zusammenfassen, in LaTeX setzen |
