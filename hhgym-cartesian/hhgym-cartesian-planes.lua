@@ -140,7 +140,7 @@ function C.commands.line(op, s)
     local col, u = C.color(op, "cartline"), F.D[1]
     local a, b = op.from and number(op.from, nil, "from"), op.to and number(op.to, nil, "to")
     if C.wants(op) then vectors(op, L, f, F) end
-    if not (a and b) then C.hint(F.p) C.hint(add(F.p, u)) end
+    if not (a and b) then C.hint(F.p) C.hint(add(F.p, u, math.min(1, 3 / norm(u)))) end   -- ein langer Richtungsvektor soll das Bild nicht aufblaehen
     if a then C.hint(add(F.p, u, a)) end
     if b then C.hint(add(F.p, u, b)) end
     C.later(function(lo, hi)

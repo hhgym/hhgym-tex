@@ -406,12 +406,13 @@ end
 ------------------------------------------------------------------------
 -- Spiegelung
 ------------------------------------------------------------------------
+function M.mirror(v, f) return L.sub(L.scale(2, f), v) end   -- Bild von v, f ist die Mitte
 function M.image(p, s)                     -- Bildpunkt und Mitte, ohne Rechenweg
   local a, b, k = objects({ p, s })
   if k ~= "point point" and k ~= "point line" and k ~= "point plane" then fail("gespiegelt wird ein Punkt an einem Punkt, einer Geraden oder einer Ebene") end
   if trim(p) ~= a.name then fail("zuerst der Punkt, dann der Spiegel: " .. a.name .. "," .. b.name) end
   local f = k == "point point" and b.v or (onto(a.v, b.f))
-  return terms(L.sub(L.scale(2, f), a.v)), f, a, b, k
+  return terms(M.mirror(a.v, f)), f, a, b, k
 end
 function M.reflect(p, s, o)
   o = o or {}

@@ -46,15 +46,16 @@ an, wo der Pfeil beginnt.
 
 ## Bibliotheken
 
-`\usepackage[construct]{hhgym-cartesian}` oder `\usetikzcartesianlibrary{construct}`; `all` lädt alle.
+`\usepackage[relations]{hhgym-cartesian}` oder `\usetikzcartesianlibrary{relations}`; `all` lädt alle.
 
 **Zeichnen** (jede Bibliothek lädt die vorigen mit)
 
 | Bibliothek | Inhalt |
 |---|---|
-| `planes` | Geraden und Ebenen festlegen und zeichnen, Formen, Spurpunkte, Spurgeraden, Elemente einer Schar |
-| `spheres` | Kreise in der Ebene und Kugeln im Raum, Tangenten, Tangentialebenen, Berührkegel |
-| `construct` | Konstruieren wie in tkz-euclide, im Raum und in der Ebene; Vielecke, Kreise im Raum, Markierungen, Schnittgebilde, Lote, Winkel, Spiegelbilder, aufgespannte Figuren, Scharen |
+| `construct` | Punkte und Vektoren konstruieren wie in tkz-euclide, im Raum und in der Ebene; Vielecke, Bögen, Markierungen |
+| `planes` | Geraden und Ebenen festlegen, konstruieren und zeichnen, Formen, Spurpunkte, Spurgeraden, Scharen |
+| `spheres` | Kreise und Kugeln, Tangenten, Tangentialebenen, Berührkegel |
+| `relations` | Schnittgebilde, Lote, Winkel, Spiegelbilder, aufgespannte Figuren, Projektion eines Vektors |
 | `bodies` | Pyramide, Prisma, Quader, Zylinder, Kegel aus eigenen Punkten, Schnitte, wahre Gestalt |
 | `projections` | Schatten, Parallel- und Zentralprojektion, Grund-, Auf- und Seitenriss mit hhgym-descriptive |
 | `figures` | fertige Abbildungen zur Raumgeometrie und Musterbilder zu Lagen, Abständen, Winkeln, Produkten, Scharen und Kugeln |
@@ -64,10 +65,10 @@ an, wo der Pfeil beginnt.
 | Bibliothek | Inhalt |
 |---|---|
 | `vectors` | Linearkombination, Verbindungsvektor, Betrag, Einheitsvektor, Teilpunkt, Zerlegung |
+| `products` | Skalar-, Vektor- und Spatprodukt, Projektion, Flächeninhalte, Volumen, Hessesche Normalenform |
 | `equations` | Formen von Geraden, Ebenen, Kreisen und Kugeln umrechnen, Punktprobe, Spurpunkte, Gleichungssysteme und ihre Lösungsmengen |
 | `positions` | Lagebeziehungen von Punkten, Geraden, Ebenen, Kreisen und Kugeln, Fallunterscheidung als Schema, Tangenten |
 | `metric` | Lotfußpunkte, Abstände, Winkel, Spiegelungen |
-| `products` | Skalar-, Vektor- und Spatprodukt, Projektion, Flächeninhalte, Volumen, Hessesche Normalenform |
 | `families` | Scharen: Parameter aus Bedingungen, gemeinsame Punkte, Trägergerade und Trägerebene |
 
 **Schritte und Filme**

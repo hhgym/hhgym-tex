@@ -2,31 +2,68 @@
 \hhgymLibrarySection{planes}{\de{Geraden und Ebenen}\en{lines and planes}}\label{sec:planes}
 \de{Geraden und Ebenen legt man wie Punkte einmal unter einem Namen fest. Danach lassen sie sich zeichnen und in jeder
 Form aufschreiben. Rechenwege dazu setzt die Bibliothek \texttt{equations}, Abschnitt~\ref{sec:equations}. In der Ebene (zwei Koordinaten) gibt es Geraden mit allen Formen, im
-Raum haben Geraden nur eine Parameterform.}
+Raum haben Geraden nur eine Parameterform. Die Bibliothek lädt \texttt{construct} mit.}
 \en{Like points, lines and planes are defined once under a name. After that they can be drawn and written in every form.
 Worked calculations come with the library \texttt{equations}, section~\ref{sec:equations}. In the plane (two coordinates) lines have all forms, in space a line only has a parametric
-form.}
+form. The library also loads \texttt{construct}.}
 \newcommand\cartDocVariables{%
 \TOline{variables}{---}{\de{\texttt{xyz}: Koordinaten $x,y,z$ statt $x_1,x_2,x_3$}\en{\texttt{xyz}: coordinates $x,y,z$ instead of $x_1,x_2,x_3$}}}
 
-\subsection{\de{Festlegen}\en{Defining}}
-\hhgymMacroSection{cartDefineLine}
-\begin{NewMacroBox}{cartDefineLine}{\marg{\de{Name}\en{name}}\marg{\de{Gerade}\en{line}}}
-\de{Legt eine Gerade fest. Der Buchstabe des Parameters ist frei wählbar.}
-\en{Defines a line. Any letter can be used as the parameter.}
+\hhgymTopic{\de{Festlegen und konstruieren}\en{Defining and constructing}}
+\hhgymMacroSection[subsubsection]{cartDefineLine}
+\begin{NewMacroBox}{cartDefineLine}{\oarg{\de{Konstruktion}\en{construction}}\marg{\de{Name}\en{name}}\marg{\de{Gerade}\en{line}}}
+\de{Legt eine Gerade fest. Der Buchstabe des Parameters ist frei wählbar. Mit einer Option wird die Gerade konstruiert; bei \texttt{median}, \texttt{altitude} und \texttt{bisector} geht sie durch den mittleren Punkt, wie in \textsf{tkz-euclide}.}
+\en{Defines a line. Any letter can be used as the parameter. With an option the line is constructed; for \texttt{median}, \texttt{altitude} and \texttt{bisector} it passes through the middle point, as in \textsf{tkz-euclide}.}
 \begin{hhgymTable}
 \ArgHead
 \TAline{\de{zwei Punkte}\en{two points}}{A,B}{\de{Namen oder Koordinaten}\en{names or coordinates}}
 \TAline{\de{Parameterform}\en{parametric form}}{A+r*u}{\de{oder \texttt{(1,2,3)+t*(1,0,1)}}\en{or \texttt{(1,2,3)+t*(1,0,1)}}}
 \TAline{\de{Gleichung}\en{equation}}{2x+3y=6}{\de{nur in der Ebene; auch \texttt{y=2x-1}}\en{only in the plane; also \texttt{y=2x-1}}}
 \TAline{\de{Normalenform}\en{normal form}}{normal=n, point=A}{\de{nur in der Ebene}\en{only in the plane}}
+\midrule
+\hhgymHead{\de{Konstruktion}\en{Construction}}{\de{Objekte}\en{Objects}}{\de{Ergebnis}\en{Result}}
+\TAline{parallel}{A,g}{\de{Parallele zu $g$ durch $A$}\en{parallel to $g$ through $A$}}
+\TAline{perpendicular}{A,E}{\de{Senkrechte durch $A$ zu einer Geraden oder Ebene}\en{perpendicular through $A$ to a line or plane}}
+\TAline{intersection}{E,F}{\de{Schnittgerade zweier Ebenen}\en{line of intersection of two planes}}
+\TAline{common perpendicular}{g,h}{\de{gemeinsames Lot zweier Geraden}\en{common perpendicular of two lines}}
+\TAline{median}{A,B,C}{\de{Seitenhalbierende durch $B$}\en{median through $B$}}
+\TAline{altitude}{A,B,C}{\de{Höhe durch $B$}\en{altitude through $B$}}
+\TAline{bisector}{A,B,C}{\de{Winkelhalbierende bei $B$}\en{angle bisector at $B$}}
+\TAline{mediator}{A,B}{\de{Mittelsenkrechte; im Raum mit der Ebene dahinter: \texttt{A,B,E}}\en{perpendicular bisector; in space followed by the plane: \texttt{A,B,E}}}
+\TAline{euler}{A,B,C}{\de{Eulersche Gerade}\en{Euler line}}
+\TAline{reflection}{g,E}{\de{Abbildungen wie bei Punkten: auch \texttt{rotation}, \texttt{translation}, \texttt{scale}, \texttt{projection}}\en{mappings as for points: also \texttt{rotation}, \texttt{translation}, \texttt{scale}, \texttt{projection}}}
+\midrule
+\OptHead
+\TOline{direction, center}{---}{\de{nur bei \texttt{projection}, wie bei Punkten}\en{only for \texttt{projection}, as for points}}
 \end{hhgymTable}
 \end{NewMacroBox}
-\hhgymMacroSection{cartDefinePlane}
-\begin{NewMacroBox}{cartDefinePlane}{\marg{\de{Name}\en{name}}\marg{\de{Ebene}\en{plane}}}
-\de{Legt eine Ebene fest. Liegen die Punkte auf einer Geraden oder sind die Geraden windschief, meldet das Paket den
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,0,0), B=(0,4,0), C=(0,0,2), u=(1,1,2)}
+\cartDefineLine{g}{(1,1,0)+r*u}
+\cartDefineLine{h}{2x+3y=6}
+$\cartForm{g}$\qquad $\cartForm{h}$
+\end{tkzexample}
+
+\de{Winkelhalbierende, Höhe und ihr Schnittpunkt in einem Dreieck im Raum:}
+\en{Angle bisector, altitude and their common point in a triangle in space:}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(4,0,0), B=(0,5,0), C=(0,0,4)}
+\cartDefineLine[bisector]{w}{B,A,C}
+\cartDefineLine[altitude]{k}{A,C,B}
+\cartDefinePoint[intersection]{P}{w,k}
+\begin{cartscene}[scale=0.8]
+  \cartAxes[numbers=none]
+  \cartPolygon[points]{A,B,C}
+  \cartLine{w,k}
+  \cartPoint[color=cartresult]{P}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{cartDefinePlane}
+\begin{NewMacroBox}{cartDefinePlane}{\oarg{\de{Konstruktion}\en{construction}}\marg{\de{Name}\en{name}}\marg{\de{Ebene}\en{plane}}}
+\de{Legt eine Ebene fest, mit einer Option wird sie konstruiert. Liegen die Punkte auf einer Geraden oder sind die Geraden windschief, meldet das Paket den
 Fehler.}
-\en{Defines a plane. If the points are collinear or the lines are skew, the package reports the error.}
+\en{Defines a plane; with an option it is constructed. If the points are collinear or the lines are skew, the package reports the error.}
 \begin{hhgymTable}
 \ArgHead
 \TAline{\de{drei Punkte}\en{three points}}{A,B,C}{\de{Namen oder Koordinaten}\en{names or coordinates}}
@@ -36,17 +73,38 @@ Fehler.}
 \TAline{\de{Gleichung}\en{equation}}{2x-y+2z=6}{\de{auch mit \texttt{x1}, \texttt{x2}, \texttt{x3} und mit Parametern}\en{also with \texttt{x1}, \texttt{x2}, \texttt{x3} and with parameters}}
 \TAline{\de{Normalenform}\en{normal form}}{normal=n, point=A}{}
 \TAline{\de{Koordinatenebene}\en{coordinate plane}}{x1x2}{\de{oder \texttt{x2x3}, \texttt{x1x3}}\en{or \texttt{x2x3}, \texttt{x1x3}}}
+\midrule
+\hhgymHead{\de{Konstruktion}\en{Construction}}{\de{Objekte}\en{Objects}}{\de{Ergebnis}\en{Result}}
+\TAline{parallel}{A,E}{\de{Parallele zu $E$ durch $A$}\en{parallel to $E$ through $A$}}
+\TAline{perpendicular}{A,g}{\de{orthogonal zu $g$ durch $A$}\en{orthogonal to $g$ through $A$}}
+\TAline{orthogonal}{g,E}{\de{enthält $g$ und ist orthogonal zu $E$}\en{contains $g$ and is orthogonal to $E$}}
+\TAline{mediator}{A,B}{\de{alle Punkte, die von $A$ und $B$ gleich weit entfernt sind}\en{all points equidistant from $A$ and $B$}}
+\TAline{bisector}{E,F}{\de{winkelhalbierende Ebenen, auf Wunsch beide (zwei Namen)}\en{planes bisecting the angle, both on request (two names)}}
+\TAline{reflection}{E,F}{\de{Abbildungen: auch \texttt{rotation}, \texttt{translation}, \texttt{scale}}\en{mappings: also \texttt{rotation}, \texttt{translation}, \texttt{scale}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[vbox]
-\cartDefine{A=(3,0,0), B=(0,4,0), C=(0,0,2), u=(1,1,2)}
+\cartDefine{A=(3,0,0), B=(0,4,0), C=(0,0,2)}
 \cartDefinePlane{E}{A,B,C}
-\cartDefineLine{g}{(1,1,0)+r*u}
-\cartDefineLine{h}{2x+3y=6}
-\cartForm{E}\qquad \cartForm{g}\qquad \cartForm{h}
+\cartDefinePlane{F}{x+y=3}
+$\cartForm{E}$\par\medskip $\cartForm{F}$
 \end{tkzexample}
 
-\hhgymMacroSection{cartForm}
+\de{Alle Punkte, die von $A$ und $B$ gleich weit entfernt sind, liegen in einer Ebene:}
+\en{All points at equal distance from $A$ and $B$ lie in a plane:}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,1,0), B=(1,4,3)}
+\cartDefinePlane[mediator]{G}{A,B}
+\cartDefinePoint[midpoint]{M}{A,B}
+\begin{cartscene}[scale=0.8]
+  \cartAxes \cartPlane{G}
+  \cartSegment{A,B} \cartMarkSegments{A,M; M,B}
+  \cartPoint{A,B,M}
+\end{cartscene}\par
+$\cartForm[form=coordinate]{G}$
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{cartForm}
 \begin{NewMacroBox}{cartForm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
 \de{Schreibt die Gleichung einer Geraden oder Ebene, ohne Rechenweg. Mit der Bibliothek \texttt{spheres} geht der Befehl auch für Kreise und Kugeln.}
 \en{Writes the equation of a line or plane, without the calculation. With the library \texttt{spheres} the command also works for circles and spheres.}
@@ -59,19 +117,21 @@ Fehler.}
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[vbox]
+\cartDefine{A=(3,0,0), B=(0,4,0), C=(0,0,2)}
+\cartDefinePlane{E}{A,B,C}\cartDefineLine{h}{2x+3y=6}
 \cartForm[form=all]{E}\qquad
 \cartForm[form=intercept, variables=xyz]{E}\qquad
 \cartForm[form=slope, name=false]{h}
 \end{tkzexample}
 
-\subsection{\de{Zeichnen}\en{Drawing}}
+\hhgymTopic{\de{Zeichnen}\en{Drawing}}
 \de{Geraden und Ebenen sind unbegrenzt. Gezeichnet wird der Ausschnitt, der in das Koordinatensystem passt. Seine Größe
 richtet sich nach dem übrigen Bild; fest wird sie mit \texttt{from} und \texttt{to} an \cs{cartAxes}. Statt des Namens geht
 auch \texttt{E: x+y=3}; das legt die Ebene zugleich fest.}
 \en{Lines and planes are unbounded. The part that fits into the coordinate system is drawn. Its size follows the rest
 of the picture; it is fixed by \texttt{from} and \texttt{to} of \cs{cartAxes}. Instead of the name you can
 write \texttt{E: x+y=3}, which also defines the plane.}
-\hhgymMacroSection{cartPlane}
+\hhgymMacroSection[subsubsection]{cartPlane}
 \begin{NewMacroBox}{cartPlane}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ebenen}\en{planes}}}
 \de{Zeichnet Ebenen durchscheinend. Schneiden sich zwei, stimmt die Verdeckung.}
 \en{Draws translucent planes. If two of them intersect, they cover each other correctly.}
@@ -113,7 +173,7 @@ write \texttt{E: x+y=3}, which also defines the plane.}
 \end{cartscene}
 \end{tkzexample}
 
-\hhgymMacroSection{cartLine}
+\hhgymMacroSection[subsubsection]{cartLine}
 \begin{NewMacroBox}{cartLine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Geraden}\en{lines}}}
 \de{Zeichnet Geraden im Raum oder in der Ebene.}
 \en{Draws lines in space or in the plane.}
@@ -142,14 +202,14 @@ write \texttt{E: x+y=3}, which also defines the plane.}
 \end{cartscene}
 \end{tkzexample}
 
-\subsection{\de{Spurpunkte und Spurgeraden}\en{Trace points and trace lines}}
+\hhgymTopic{\de{Spurpunkte und Spurgeraden}\en{Trace points and trace lines}}
 \de{Spurpunkte einer Ebene sind ihre Schnittpunkte mit den Achsen, sie heißen $S_1,S_2,S_3$. Spurpunkte einer Geraden im
 Raum sind die Schnittpunkte mit den Koordinatenebenen, sie heißen $S_{12},S_{13},S_{23}$. Spurgeraden einer
 Ebene sind die Schnittgeraden mit den Koordinatenebenen, sie heißen $s_{12},s_{13},s_{23}$.}
 \en{The trace points of a plane are its intersections with the axes, called $S_1,S_2,S_3$. The trace points of a line in
 space are its intersections with the coordinate planes, called $S_{12},S_{13},S_{23}$. The trace lines of a plane are its
 intersections with the coordinate planes, called $s_{12},s_{13},s_{23}$.}
-\hhgymMacroSection{cartTracePoints}
+\hhgymMacroSection[subsubsection]{cartTracePoints}
 \begin{NewMacroBox}{cartTracePoints}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
 \de{Zeichnet die Spurpunkte einer Geraden oder Ebene.}
 \en{Draws the trace points of a line or plane.}
@@ -162,7 +222,20 @@ intersections with the coordinate planes, called $s_{12},s_{13},s_{23}$.}
 \hhgymPlace{S1, S2, S3, S12, S13, S23}{above right}{0.1}
 \end{hhgymTable}
 \end{NewMacroBox}
-\hhgymMacroSection{cartTraceLines}
+\begin{tkzexample}[vbox]
+\cartDefineLine{l}{(2,1,1)+r*(-1,1,1)}
+\begin{cartscene}[oblique]
+  \cartAxes[numbers=none]
+  \cartPlane[shape=triangle]{E}
+  \cartTracePoints[pos={S1=below right, S2=above}]{E}
+\end{cartscene}\quad
+\begin{cartscene}[scale=0.8]
+  \cartAxes[numbers=none]
+  \cartLine{l}\cartTracePoints[pos=left]{l}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{cartTraceLines}
 \begin{NewMacroBox}{cartTraceLines}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ebene}\en{plane}}}
 \de{Zeichnet die Spurgeraden einer Ebene.}
 \en{Draws the trace lines of a plane.}
@@ -176,26 +249,24 @@ intersections with the coordinate planes, called $s_{12},s_{13},s_{23}$.}
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[vbox]
-\begin{cartscene}[oblique]
-  \cartAxes[numbers=none]
-  \cartPlane[shape=triangle]{E}
-  \cartTracePoints[pos={S1=below right, S2=above}]{E}
-\end{cartscene}\quad
 \begin{cartscene}
   \cartAxes[numbers=none]
   \cartPlane[shape=triangle]{E}
   \cartTraceLines{E}
+\end{cartscene}\quad
+\begin{cartscene}
+  \cartAxes[numbers=none]
+  \cartPlane{F}\cartTraceLines[dashed]{F}
 \end{cartscene}
 \end{tkzexample}
 
-\subsection{\de{Elemente einer Schar}\en{Members of a family}}
+\hhgymTopic{\de{Scharen}\en{Families}}
 \de{Steht in den Koordinaten ein Buchstabe, etwa $a$ in $E_a\colon x_1+a\,x_3=2$, ist eine Schar festgelegt, am besten mit dem Parameter
-im Namen. Zum Zeichnen braucht der Parameter einen Wert. Mehrere Elemente auf einmal zeichnet \cs{cartFamily} aus der Bibliothek
-\texttt{construct}, Rechenwege zu Scharen stehen in Abschnitt~\ref{sec:families}.}
+im Namen. Zum Zeichnen braucht der Parameter einen Wert. Mehrere Elemente auf einmal zeichnet \cs{cartFamily}, Rechenwege zu Scharen stehen in Abschnitt~\ref{sec:families}.}
 \en{If the coordinates contain a letter, such as $a$ in $E_a\colon x_1+a\,x_3=2$, a family is defined, preferably with the parameter in
-its name. To draw it the parameter needs a value. Several members at once are drawn by \cs{cartFamily} of the library \texttt{construct},
+its name. To draw it the parameter needs a value. Several members at once are drawn by \cs{cartFamily},
 worked calculations for families are in section~\ref{sec:families}.}
-\hhgymMacroSection{cartMember}
+\hhgymMacroSection[subsubsection]{cartMember}
 \begin{NewMacroBox}{cartMember}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schar}\en{family}}\marg{\de{Werte}\en{values}}}
 \de{Setzt Werte für den Parameter ein und legt die Elemente fest. $E_a$ mit $a=2$ heißt danach \texttt{E\_2}, mit $a=-1$
 \texttt{E\_m1} und mit $a=\frac12$ \texttt{E\_1d2}. Unter diesen Namen gehen sie in allen Befehlen, auch im Bild. Scharen von Punkten
@@ -216,4 +287,52 @@ are allowed.}
 \cartDefinePlane{E_a}{a*x+2y-a*z=3a+4}
 \cartMember{E_a}{-1, 0, 2}\par\medskip
 \cartMember[name=k]{g_a}{a=1/2}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{cartFamily}
+\begin{NewMacroBox}{cartFamily}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schar}\en{family}}}
+\de{Zeichnet mehrere Elemente einer Schar in eine Szene. Die Farbe geht vom ersten zum letzten Wert von \texttt{color} zu
+\texttt{to color} über.}
+\en{Draws several members of a family into a scene. From the first to the last value the colour changes from \texttt{color} to
+\texttt{to color}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{values}{\{-1,0,1,2\}}{\de{Werte des Parameters}\en{values of the parameter}}
+\TOline{color}{cartarrow}{\de{Farbe zum ersten Wert}\en{colour for the first value}}
+\TOline{to color}{cartresult}{\de{Farbe zum letzten Wert}\en{colour for the last value}}
+\TOline{labels}{---}{\de{\texttt{value} schreibt $a=2$ statt $E_2$, \texttt{none} nichts}\en{\texttt{value} writes $a=2$ instead of $E_2$, \texttt{none} nothing}}
+\TOline{common}{false}{\de{Trägergerade oder gemeinsamen Punkt zeichnen, auch mit eigenem Namen}\en{draw the common line or point, also with your own name}}
+\TOline{carrier}{false}{\de{Ebene zeichnen, in der alle Geraden liegen, auch mit eigenem Namen}\en{draw the plane that contains all lines, also with your own name}}
+\TOline{vectors}{false}{\de{Vektoren wie bei \cs{cartLine} und \cs{cartPlane}}\en{vectors as in \cs{cartLine} and \cs{cartPlane}}}
+\TOline{names}{---}{\de{eigene Bezeichnungen der Vektoren}\en{your own symbols for the vectors}}
+\TOline{shape, opacity}{---}{\de{Ebenen: wie bei \cs{cartPlane}}\en{planes: as in \cs{cartPlane}}}
+\TOline{from, to, width, dashed}{---}{\de{Geraden: wie bei \cs{cartLine}}\en{lines: as in \cs{cartLine}}}
+\hhgymPlace{\de{Name des Elements}\en{name of the member}}{\{E\_2=left\}}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefineLine{g_a}{(1,0,1)+r*(1,a,0)}
+\begin{cartscene}
+  \cartAxes[to=4]
+  \cartFamily[values={-1,0,1,3}, labels=value, common, carrier]{g_a}
+\end{cartscene}
+\end{tkzexample}
+\de{Ein Ebenenbüschel mit seiner Trägergeraden:}
+\en{A pencil of planes with its common line:}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{L_a}{x+a*z=2}
+\begin{cartscene}
+  \cartAxes[to=3]
+  \cartFamily[values={0,1/2,2}, common]{L_a}
+\end{cartscene}
+\end{tkzexample}
+\de{In der Ebene geht es genauso, hier mit den Vektoren einer Geraden:}
+\en{It works in the plane as well, here with the vectors of one line:}
+\begin{tkzexample}[vbox]
+\cartDefineLine{k_a}{(1,2)+r*(2,a)}
+\begin{cartscene}[dim=2]
+  \cartAxes
+  \cartFamily[values={-2,0,3}, common]{k_a}
+  \cartFamily[values=1, labels=none, vectors]{k_a}
+\end{cartscene}
 \end{tkzexample}

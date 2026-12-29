@@ -17,7 +17,7 @@ pt("midpoint", "A,B", "2;2;0") pt("ratio=1:3", "A,B", "3;1;0") pt("ratio=-1", "A
 pt("circumcenter", "A,B,C,D", "2;2;2") pt("orthocenter", "A,B,C", "4/3;4/3;4/3") pt("parallelogram", "A,B,C", "4;-4;4") pt("apex=3", "A,B,O", "4/3;4/3;3")
 pt("intersection", "E,x1", "3;0;0") pt("intersection", "(A,D),x1x2", "4;0;0") pt("on=2", "g", "3;2;1") pt("on={1,1}", "E", "4;-4;1") pt("foot", "A,g", "5/2;3/2;1") pt("foot", "D,(A,B,C)", "4/3;4/3;4/3")
 pt("rotation=90", "A,x3", "0;4;0") pt("rotation=-90", "A,x3", "0;-4;0") pt("rotation=180", "D,x3", "-4;-4;4") pt("translation", "A,a", "5;2;2") pt("scale=2", "A,B", "8;-4;0")
-pt("projection,direction=a", "D,x1x2", "2;0;0") pt("projection,center={(0,0,9)}", "D,x1x2", "36/5;36/5;0") pt("reflection", "A,E", "28/9;-4/9;-8/9") pt("", "(1,2,3)", "1;2;3") pt("", "A+a", "5;2;2")
+pt("projection,direction=a", "D,x1x2", "2;0;0") pt("projection,center={(0,0,9)}", "D,x1x2", "36/5;36/5;0") pt("reflection", "A,E", "28/9;-4/9;-8/9") bad("point", "X", "", "(1,2,3)") bad("vector", "n", "", "(1,2,3)")
 C.define("point", "X,Y", "nearest", "g,h") T.eq(txt(O.vector("X")) .. "|" .. txt(O.vector("Y")), "2;1;1|2;1;3")
 C.define("point", "X,Y", "intersection", "(O,D),K") near(O.floats(O.vector("Y"))[1], math.sqrt(3))
 C.define("point", "X", "incenter", "O,A,B,C") near(O.floats(O.vector("X"))[1], 4 / (3 + math.sqrt(3)))

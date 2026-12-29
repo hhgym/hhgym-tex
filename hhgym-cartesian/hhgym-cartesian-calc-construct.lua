@@ -170,9 +170,9 @@ function maps.translation(_, w)
   return function(v) return add(v, u) end
 end
 function maps.reflection(_, w)
-  if P.flats[w] then local f = flat(w) return function(v) return sub(scale(2, (M.onto(v, f))), v) end end
+  if P.flats[w] then local f = flat(w) return function(v) return M.mirror(v, (M.onto(v, f))) end end
   local z = point(w)
-  return function(v) return sub(scale(2, z), v) end
+  return function(v) return M.mirror(v, z) end
 end
 function maps.scale(k, w)
   local z = point(w)
@@ -717,11 +717,9 @@ end
 function T.define(target, names, opts, s)
   local N = list(K.stripbraces(names))
   if #N == 0 then fail("der Name fehlt") end
-  if (target == "point" or target == "vector") and trim(opts) == "" then   -- ohne Konstruktion: Koordinaten
-    if #N > 1 then fail("ohne Option wird genau ein Name erwartet") end
-    local v = closed(O.vector(trim(s)))
-    store[target](N[1], v)
-    return N, { v }
+  if (target == "point" or target == "vector") and trim(opts) == "" then
+    fail("die Konstruktion fehlt, zum Beispiel " .. (target == "point" and "\\cartDefinePoint[midpoint]{M}{A,B}" or "\\cartDefineVector[normal]{n}{E}")
+      .. "; Koordinaten legt \\cartDefine fest")
   end
   local kind, value, o = T.kind(target, opts)
   local r = T.names(T.expand(list(s), target, kind), function(Q) return T.kinds[target][kind](value, Q, o) end)

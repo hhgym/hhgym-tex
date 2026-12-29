@@ -45,6 +45,7 @@ die sich unterscheiden, mit `\ifhhgymen … \else … \fi` um die ganze Umgebung
 | `\hhgymCommon{install}`, `\hhgymCommon{settings}` | gemeinsame Texte aus `hhgym-doc-common.tex` |
 | `hhgymLibraries`, `\hhgymLibrary{Name}{Inhalt}` | Tabelle der Bibliotheken |
 | `\hhgymLibrarySection{Name}{Titel}` | Überschrift „Bibliothek Name: Titel“ |
+| `\hhgymTopic{Titel}` | Thema, unter dem mehrere Befehle stehen; die Befehle darunter als `\hhgymMacroSection[subsubsection]{Befehl}` |
 | `\hhgymMacroSection{Befehl}`, `NewMacroBox`, `NewEnvBox` | Abschnitt und Kasten je Befehl oder Umgebung |
 | `hhgymTable` mit `\ArgHead`, `\TAline`, `\OptHead`, `\TOline`, `\TOenvline`, `\ValHead` | Tabellen im Kasten: Name, Vorgabe, Bedeutung |
 | `\hhgymPlace[Vorgabe]{Namen}{Beispiel pos}{Beispiel dist}` | zwei Tabellenzeilen für die Optionen `pos` und `dist` |

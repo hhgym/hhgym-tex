@@ -1,16 +1,17 @@
 % hhgym-cartesian, Bibliothek / library spheres
 \hhgymLibrarySection{spheres}{\de{Kreise und Kugeln}\en{circles and spheres}}\label{sec:spheres}
-\de{Kreise in der Ebene und Kugeln im Raum legt man wie Geraden und Ebenen unter einem Namen fest und zeichnet sie dann. Dazu kommen
-Tangenten, Tangentialebenen und Berührkegel. Kreise, die im Raum liegen, konstruiert die Bibliothek \texttt{construct}. Rechenwege zu
+\de{Kreise und Kugeln legt man wie Geraden und Ebenen unter einem Namen fest und zeichnet sie dann. Dazu kommen
+Tangenten, Tangentialebenen und Berührkegel. Kreise gibt es in der Ebene und im Raum. Rechenwege zu
 Gleichung, Lage und Tangenten stehen in den Abschnitten~\ref{sec:equations} und~\ref{sec:positions}. Parameter brauchen vorher einen
 Wert. Die Bibliothek lädt \texttt{planes} mit.}
-\en{Circles in the plane and spheres in space are defined under a name like lines and planes and can then be drawn, together with
-tangents, tangent planes and tangent cones. Circles that lie in space are constructed by the library \texttt{construct}. Worked
+\en{Circles and spheres are defined under a name like lines and planes and can then be drawn, together with
+tangents, tangent planes and tangent cones. Circles can lie in the plane or in space. Worked
 calculations for equations, positions and tangents are in sections~\ref{sec:equations} and~\ref{sec:positions}. Parameters need a value
 first. The library also loads \texttt{planes}.}
 
-\hhgymMacroSection{cartDefineSphere}
-\begin{NewMacroBox}{cartDefineSphere}{\marg{\de{Name}\en{name}}\marg{\de{Kugel}\en{sphere}}}
+\hhgymTopic{\de{Festlegen und konstruieren}\en{Defining and constructing}}
+\hhgymMacroSection[subsubsection]{cartDefineSphere}
+\begin{NewMacroBox}{cartDefineSphere}{\oarg{\de{Konstruktion}\en{construction}}\marg{\de{Name}\en{name}}\marg{\de{Kugel}\en{sphere}}}
 \de{Legt eine Kugel fest. Der Name gilt danach im ganzen Dokument und darf nicht zugleich ein Punkt oder eine Ebene sein.}
 \en{Defines a sphere. The name is then valid in the whole document and cannot be a point or plane at the same time.}
 \begin{hhgymTable}
@@ -21,6 +22,11 @@ first. The library also loads \texttt{planes}.}
 \TAline{\de{Durchmesser}\en{diameter}}{diameter=\{A,B\}}{\de{Endpunkte eines Durchmessers}\en{end points of a diameter}}
 \TAline{\de{Punkte}\en{points}}{points=\{A,..\}}{\de{Kugel durch vier Punkte, Kreis durch drei}\en{sphere through four points, circle through three}}
 \TAline{\de{Gleichung}\en{equation}}{x\^{}2+y\^{}2+z\^{}2-4x=5}{\de{Gleichung in $x$, $y$, $z$, auch mit Klammern}\en{equation in $x$, $y$, $z$, also with brackets}}
+\midrule
+\hhgymHead{\de{Konstruktion}\en{Construction}}{\de{Objekte}\en{Objects}}{\de{Ergebnis}\en{Result}}
+\TAline{circumscribed}{A,B,C,D}{\de{Umkugel}\en{circumscribed sphere}}
+\TAline{inscribed}{A,B,C,D}{\de{Inkugel}\en{inscribed sphere}}
+\TAline{reflection}{K,E}{\de{Abbildungen: auch \texttt{rotation}, \texttt{translation}, \texttt{scale}}\en{mappings: also \texttt{rotation}, \texttt{translation}, \texttt{scale}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[vbox]
@@ -33,15 +39,55 @@ $\cartForm{L}$\par\medskip
 $\cartForm{Q}$
 \end{tkzexample}
 
-\hhgymMacroSection{cartDefineCircle}
-\begin{NewMacroBox}{cartDefineCircle}{\marg{\de{Name}\en{name}}\marg{\de{Kreis}\en{circle}}}
-\de{Legt einen Kreis in der Ebene fest, mit denselben Angaben und zwei Koordinaten. Alle folgenden Befehle gelten für Kreise und Kugeln.}
-\en{Defines a circle in the plane, with the same specifications and two coordinates. All commands below work for circles and spheres.}
+\de{Inkugel und Umkugel eines Tetraeders:}
+\en{Inscribed and circumscribed sphere of a tetrahedron:}
+\begin{tkzexample}[vbox]
+\cartDefine{P=(4,0,0), R=(0,4,0), S=(0,0,4)}
+\cartDefineSphere[inscribed]{I}{O,P,R,S}
+\cartDefineSphere[circumscribed]{J}{O,P,R,S}
+\begin{cartscene}[scale=0.7]
+  \cartPolygon[opacity=0.15]{P,R,S}
+  \cartSegment{O,P}\cartSegment{O,R}\cartSegment{O,S}
+  \cartSphere[label=none]{I}
+\end{cartscene}\qquad
+\begin{cartscene}[scale=0.55]
+  \cartPolygon[points]{P,R,S}\cartSphere[label=none]{J}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{cartDefineCircle}
+\begin{NewMacroBox}{cartDefineCircle}{\oarg{\de{Konstruktion}\en{construction}}\marg{\de{Name}\en{name}}\marg{\de{Kreis}\en{circle}}}
+\de{Legt einen Kreis fest. Ohne Option liegt er in der Ebene, mit denselben Angaben wie bei \cs{cartDefineSphere} und zwei Koordinaten. Mit einer
+Option wird er konstruiert und liegt im Raum, wenn die gegebenen Punkte drei Koordinaten haben.}
+\en{Defines a circle. Without an option it lies in the plane, with the same specifications as for \cs{cartDefineSphere} and two coordinates. With
+an option it is constructed and lies in space if the given points have three coordinates.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{circumscribed}{A,B,C}{\de{Umkreis}\en{circumcircle}}
+\TAline{inscribed}{A,B,C}{\de{Inkreis}\en{incircle}}
+\TAline{radius=2}{M,E}{\de{um $M$, parallel zu $E$ oder orthogonal zu einer Geraden}\en{around $M$, parallel to $E$ or orthogonal to a line}}
+\TAline{around}{A,g}{\de{Bahn von $A$ bei der Drehung um $g$}\en{path of $A$ when rotated about $g$}}
+\TAline{intersection}{K,E}{\de{Schnittkreis}\en{circle of intersection}}
+\TAline{reflection}{k,E}{\de{Abbildungen: auch \texttt{rotation}, \texttt{translation}, \texttt{scale}}\en{mappings: also \texttt{rotation}, \texttt{translation}, \texttt{scale}}}
+\end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[vbox]
 \cartDefineCircle{c}{(1,1), r=5}
 \cartDefineCircle{u}{points={(0,0),(4,0),(0,2)}}
 $\cartForm{c}$\qquad $\cartForm{u}$
+\end{tkzexample}
+
+\de{Umkreis und Inkreis eines Dreiecks im Raum:}
+\en{Circumcircle and incircle of a triangle in space:}
+\begin{tkzexample}[vbox]
+\cartDefineCircle[circumscribed]{k}{P,R,S}
+\cartDefineCircle[inscribed]{i}{P,R,S}
+\begin{cartscene}[scale=0.7]
+  \cartAxes[numbers=none]
+  \cartPolygon[points,opacity=0.15]{P,R,S}
+  \cartCircle[radius,center]{k}
+  \cartCircle[color=cartresult]{i}
+\end{cartscene}
 \end{tkzexample}
 
 \de{Auch \cs{cartForm} aus der Bibliothek \texttt{planes} kennt Kreise und Kugeln:}
@@ -51,12 +97,13 @@ $\cartForm[form=general,variables=xyz]{K}$\par\medskip
 $\cartForm[form=vector,name=false]{K}$
 \end{tkzexample}
 
-\hhgymMacroSection{cartSphere}
+\hhgymTopic{\de{Zeichnen}\en{Drawing}}
+\hhgymMacroSection[subsubsection]{cartSphere}
 \begin{NewMacroBox}{cartSphere}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
 \de{Zeichnet Kugeln in \texttt{cartscene}, durchscheinend und mit richtiger Verdeckung. Schnittkreise und Schnittpunkte zeichnet
-\cs{cartIntersection} aus der Bibliothek \texttt{construct}.}
+\cs{cartIntersection} aus der Bibliothek \texttt{relations}.}
 \en{Draws spheres in \texttt{cartscene}, translucent and with correct hidden lines. Circles of intersection and common points are drawn by
-\cs{cartIntersection} of the library \texttt{construct}.}
+\cs{cartIntersection} of the library \texttt{relations}.}
 \begin{hhgymTable}
 \OptHead
 \TOline{label}{---}{\de{eigene Beschriftung, \texttt{none} lässt sie weg}\en{your own label, \texttt{none} omits it}}
@@ -83,10 +130,24 @@ $\cartForm[form=vector,name=false]{K}$
 \end{cartscene}
 \end{tkzexample}
 
-\hhgymMacroSection{cartCircle}
+\hhgymMacroSection[subsubsection]{cartCircle}
 \begin{NewMacroBox}{cartCircle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
-\de{Zeichnet Kreise in \texttt{cartscene} mit \texttt{dim=2}, mit denselben Optionen wie \cs{cartSphere}.}
-\en{Draws circles in \texttt{cartscene} with \texttt{dim=2}, with the same options as \cs{cartSphere}.}
+\de{Zeichnet Kreise in der Ebene und im Raum. In der Ebene (\texttt{dim=2}) gelten die Optionen und Vorgaben von \cs{cartSphere}, im Raum
+diese:}
+\en{Draws circles in the plane and in space. In the plane (\texttt{dim=2}) the options and defaults of \cs{cartSphere} apply, in space
+these:}
+\begin{hhgymTable}
+\OptHead
+\TOline{color, width, dashed}{---}{\de{Farbe, Strichstärke in pt, gestrichelt}\en{colour, line width in pt, dashed}}
+\TOline{opacity}{0}{\de{Deckkraft der Füllung}\en{opacity of the fill}}
+\TOline{center}{false}{\de{Mittelpunkt einzeichnen}\en{draw the centre}}
+\TOline{radius}{false}{\de{Radius einzeichnen, mit \texttt{value} den Wert}\en{draw the radius, with \texttt{value} its value}}
+\TOline{label}{---}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\TOline{at}{40}{\de{Stelle des Namens in Grad}\en{position of the name in degrees}}
+\TOline{vectors}{false}{\de{Vektoren einzeichnen, auch als Auswahl aus \texttt{position}, \texttt{direction}, \texttt{normal}}\en{draw the vectors, also a selection of \texttt{position}, \texttt{direction}, \texttt{normal}}}
+\TOline{names}{---}{\de{eigene Bezeichnungen der Vektoren}\en{your own symbols for the vectors}}
+\hhgymPlace{\de{Name, \texttt{center}, \texttt{radius}}\en{name, \texttt{center}, \texttt{radius}}}{below}{2mm}
+\end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[vbox]
 \cartDefineCircle{e}{(8,2), r=5}
@@ -96,8 +157,19 @@ $\cartForm[form=vector,name=false]{K}$
   \cartCircle[color=cartarrow,center=false,at=45]{e}
 \end{cartscene}
 \end{tkzexample}
+\de{Im Raum, hier die Bahn eines Punkts bei der Drehung um die $x_3$-Achse:}
+\en{In space, here the path of a point rotated about the $x_3$-axis:}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,0,2)}
+\cartDefineCircle[around]{k}{A,x3}
+\begin{cartscene}[scale=0.8]
+  \cartAxes
+  \cartCircle[opacity=0.2,center,vectors=normal]{k}
+  \cartPoint{A}
+\end{cartscene}
+\end{tkzexample}
 
-\hhgymMacroSection{cartDrawTangent}
+\hhgymMacroSection[subsubsection]{cartDrawTangent}
 \begin{NewMacroBox}{cartDrawTangent}{\oarg{\de{Optionen}\en{options}}\marg{K,A}}
 \de{Zeichnet Tangenten an einen Kreis oder Tangentialebenen an eine Kugel und legt sie fest: in einem Punkt der Kugel, von einem Punkt
 außerhalb oder parallel zu einer Geraden oder Ebene. Bei einem Punkt außerhalb der Kugel entsteht der Berührkegel. Den Rechenweg setzt
@@ -120,7 +192,7 @@ to a line or plane. For a point outside a sphere the result is the tangent cone.
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[vbox]
-\cartDefine{U=(8,2), V=(1,8,1)}\cartDefinePlane{F}{x+2y+2z=8}
+\cartDefine{A=(2,4,3), U=(8,2), V=(1,8,1)}\cartDefinePlane{F}{x+2y+2z=8}
 \begin{cartscene}[scale=0.55]
   \cartSphere{K}\cartDrawTangent[size=2.2,vectors]{K,A}
 \end{cartscene}\qquad
