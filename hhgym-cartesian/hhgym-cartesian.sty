@@ -10,7 +10,7 @@
 %% hhgym-cartesian-calc-objects.lua), im Raum gezeichnet mit hhgym-solids
 %% (Zeichnung: hhgym-cartesian.lua).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-cartesian}[2026/12/29 v0.8 Analytische Geometrie mit TikZ und LuaLaTeX]
+\ProvidesPackage{hhgym-cartesian}[2026/12/29 v0.9 Analytische Geometrie mit TikZ und LuaLaTeX]
 \RequirePackage{hhgym-base}[2026/12/24]
 \ifluatex\else
   \PackageError{hhgym-cartesian}{hhgym-cartesian needs LuaLaTeX}{Compile with lualatex.}
@@ -35,6 +35,7 @@
 \definecolor{cartplane}{RGB}{225,165,60}
 \definecolor{cartline}{RGB}{30,120,75}
 \colorlet{cartgrid}{black!18}
+\definecolor{cartnew}{RGB}{225,95,0}% Neues in Bildfolgen
 \tikzset{
   cart scene/.style={},
   cart label/.style={font=\small, inner sep=1.5pt},
@@ -50,11 +51,12 @@
 % Szene
 %--------------------------------------------------------------------------
 \def\cart@scenedefaults{}
+\def\cart@stepopts{}% Schritt einer Bildfolge, von der Bibliothek animation
 \newcommand\cartsceneset[1]{\edef\cart@scenedefaults{\unexpanded\expandafter{\cart@scenedefaults}\unexpanded{#1},}}
 \newif\ifcart@space
 \newenvironment{cartscene}[1][]{%
   \hhgym@setlang
-  \protected@edef\cart@o{\cart@scenedefaults#1}%
+  \protected@edef\cart@o{\cart@scenedefaults\cart@stepopts#1}%
   \directlua{
     local r = hhgymcart.begin([==[\unexpanded\expandafter{\cart@o}]==], {bw=\ifhhgym@bw true\else false\fi,
       solutions=\ifhhgym@solutions true\else false\fi, lang='\hhgym@lg'})
@@ -104,18 +106,18 @@
 \newcommand\cartpictureset[1]{\edef\cart@picdefaults{\unexpanded\expandafter{\cart@picdefaults}\unexpanded{#1},}}
 \def\cart@schemedefaults{}
 \newcommand\cartschemeset[1]{\edef\cart@schemedefaults{\unexpanded\expandafter{\cart@schemedefaults}\unexpanded{#1},}}
-\def\cart@steps#1#2#3#4{\begingroup
+\def\cart@way#1#2#3#4{\begingroup
   \hhgym@setlang
   \hhgym@query{hhgym-cartesian}{steps({what='#1',lang='\hhgym@lg',
-    opts=[==[\detokenize\expandafter{\cart@stepdefaults}\detokenize{#2}]==],
+    opts=[==[\detokenize\expandafter{\cart@stepdefaults}\cart@stepopts\detokenize{#2}]==],
     expr=[==[\detokenize{#3}]==],second=[==[\detokenize{#4}]==]})}%
   \hhgym@result\endgroup}
-\newcommand\cartCombine[2][]{\cart@steps{combine}{#1}{#2}{}}
-\newcommand\cartConnect[2][]{\cart@steps{connect}{#1}{#2}{}}
-\newcommand\cartLength[2][]{\cart@steps{length}{#1}{#2}{}}
-\newcommand\cartUnit[2][]{\cart@steps{unit}{#1}{#2}{}}
-\newcommand\cartMidpoint[2][]{\cart@steps{midpoint}{#1}{#2}{}}
-\newcommand\cartDecompose[3][]{\cart@steps{decompose}{#1}{#2}{#3}}
+\newcommand\cartCombine[2][]{\cart@way{combine}{#1}{#2}{}}
+\newcommand\cartConnect[2][]{\cart@way{connect}{#1}{#2}{}}
+\newcommand\cartLength[2][]{\cart@way{length}{#1}{#2}{}}
+\newcommand\cartUnit[2][]{\cart@way{unit}{#1}{#2}{}}
+\newcommand\cartMidpoint[2][]{\cart@way{midpoint}{#1}{#2}{}}
+\newcommand\cartDecompose[3][]{\cart@way{decompose}{#1}{#2}{#3}}
 % leeres Kaestchen, mit Loesungen der Inhalt
 \newlength\cartgapwidth \setlength\cartgapwidth{4em}
 \newcommand\cartgap[1]{\text{\hhgym@gapbox{\cartgapwidth}{\cartgapsolution}{#1}}}
@@ -124,7 +126,7 @@
 %--------------------------------------------------------------------------
 % Bibliotheken: \usepackage[planes]{hhgym-cartesian} oder \usetikzcartesianlibrary{planes}; all laedt alle
 %--------------------------------------------------------------------------
-\def\cart@alllibs{planes,positions,metric,products,families,spheres}
+\def\cart@alllibs{planes,positions,metric,products,families,spheres,animation}
 \def\cart@zap#1\@nil{\zap@space#1 \@empty}
 \newcommand\usetikzcartesianlibrary[1]{%
   \edef\cart@tmp{#1}\def\cart@tmpb{all}\ifx\cart@tmp\cart@tmpb\let\cart@tmp\cart@alllibs\fi

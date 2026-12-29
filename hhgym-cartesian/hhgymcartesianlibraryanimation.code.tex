@@ -1,0 +1,112 @@
+%% hhgymcartesianlibraryanimation.code.tex -- Schritte, Bildfolgen und Filme
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \cartStages[<Optionen>]{<Inhalt>}     alle Schritte nebeneinander (zum Drucken)
+%% \cartPlay[<Optionen>]{<Inhalt>}       Film: ein Schritt (step) je Bild, Neues hervorgehoben
+%% \cartSlides[start=1]{<Inhalt>}        ein Schritt je Folie (Klasse beamer)
+%% \cartFilm[<Optionen>]{<Name>}         fertiger Film; mit Stern als Bildfolge
+%% \cartAnimate[<Optionen>]{<Inhalt>}    Film, in dem \cartTime von from bis to laeuft
+%% \cartFrames[<Optionen>]{<Inhalt>}     dasselbe als Bildfolge
+%% \cartTime, \cartFrame                 laufender Wert, Nummer des Bildes
+%% Der gemeinsame Teil steht in hhgym-base: hhgym-base-film.code.tex und hhgym-base-steps.code.tex.
+\input{hhgym-base-film.code.tex}
+\hhgym@newfilm{cart}{}{none}{\hhgym@sclock{cart}$\pgfmathprintnumber[assume math mode]{\cartTime}$}{same size}{}
+\input{hhgym-base-steps.code.tex}
+\hhgym@newsteps{cart}{hhgym-cartesian}{cartStages}{\usetikzcartesianlibrary}
+\def\cart@steps{1}
+\pgfkeys{/hhgym/film/vectors/.default=true,
+  /hhgym/film/vectors/.code={\edef\hhgym@ffigure{\unexpanded\expandafter{\hhgym@ffigure},vectors={\unexpanded{#1}}}}}
+% Szenen im Raum: der Messlauf bestimmt nur das gemeinsame Fenster (dry), danach gilt es fuer alle Bilder (fixwin)
+\def\cart@stem{cart}
+\let\cart@prerun\hhgym@fprerun
+\def\cart@freewindow{\directlua{tsolids.fixwin=nil}}
+\def\hhgym@fprerun#1{%
+  \ifx\hhgym@fstem\cart@stem
+    \edef\cart@scenes{\the\value{tsolids@scene}}%
+    \directlua{tsolids.dry={math.huge,-math.huge,math.huge,-math.huge}}%
+    \global\hhgym@fxa=16000pt \global\hhgym@fya=16000pt \global\hhgym@fxb=-16000pt \global\hhgym@fyb=-16000pt
+    \begingroup
+      \tikzset{cart scene/.append style={execute at end picture={\hhgym@fmeasure}}}%
+      \setbox\z@\hbox{\cart@prerunall{#1}}%
+    \endgroup
+    \ifdim\hhgym@fxa<\hhgym@fxb % Szenen der Ebene: gemeinsames Fenster
+      \edef\cart@tmp{\noexpand\tikzset{cart scene/.append style={execute at end picture={%
+        \noexpand\pgfresetboundingbox
+        \noexpand\pgf@protocolsizes{\the\hhgym@fxa}{\the\hhgym@fya}\noexpand\pgf@protocolsizes{\the\hhgym@fxb}{\the\hhgym@fyb}}}}}%
+      \cart@tmp
+    \fi
+    \directlua{local d=tsolids.dry tsolids.dry=nil if d[1]<d[2] then tsolids.fixwin=d end}%
+    \aftergroup\cart@freewindow
+    \setcounter{tsolids@scene}{\cart@scenes}%
+  \fi
+  \cart@prerun{#1}%
+  \ifx\hhgym@fstem\cart@stem\setcounter{tsolids@scene}{\cart@scenes}\fi}
+\def\cart@prerunall#1{%
+  \hhgym@fk\z@
+  \loop\ifnum\hhgym@fk<\hhgym@fn\relax
+    \setbox\z@\hbox{\hhgym@film{\the\hhgym@fk}{#1}}\advance\hhgym@fk\@ne
+  \repeat}
+
+\def\cart@shown#1#2{\directlua{hhgymcart.shown('#1', [==[\detokenize{#2}]==])}}% Name in den fertigen Filmen
+%--------------------------------------------------------------------------
+% Fertige Filme; eigene Namen beginnen mit cartf und Cartf
+%--------------------------------------------------------------------------
+\def\cart@film@scene#1#2{\begin{cartscene}[#1\hhgym@ffigure]#2\end{cartscene}}
+% Ansicht dreht sich
+\hhgym@deffilm{cart}{view}{cartPlane}{planes}{4}{columns=4, from=25, to=385, cyclic, frames=24, fps=8}%
+  {\cartDefinePlane{cartfE}{x/3+y/4+z/2=1}\cart@shown{cartfE}{E}%
+   \cart@film@scene{scale=0.5,view={\cartTime}{20},}{\cartAxes[to={4,5,3},numbers=none]\cartPlane[label=$E$]{cartfE}%
+     \cartPoint[lines=path,label=$P$]{(2,3,2.5)}}}
+% Punkt laeuft auf einer Geraden
+\hhgym@deffilm{cart}{line}{cartLine}{planes}{4}{columns=4, from=-1.2, to=2.1, frames=16, fps=6, back}%
+  {\cartDefineLine{cartfg}{(1,1,1)+r*(-1,1.5,0.5)}\cart@shown{cartfg}{g}%
+   \cart@film@scene{scale=0.7,}{\cartAxes[to={3,4,2},numbers=none]\cartLine[from=-1.4,to=2.4,label=$g$]{cartfg}%
+     \cartArrow[label=$\vec{p}$]{(1,1,1)}%
+     \cartArrow[from={(1,1,1)},color=cartresult,label={$r\cdot\vec{u}$}]{\cartTime*(-1,1.5,0.5)}%
+     \cartPoint[label={$X$}]{(1,1,1)+\cartTime*(-1,1.5,0.5)}}}
+% Linearkombination in der Ebene
+\hhgym@deffilm{cart}{combination}{cartSum}{}{4}{columns=2, from=-1.2, to=2.1, frames=16, fps=6, back}%
+  {\cartDefine{cartfa=(3,1),cartfb=(1,2)}%
+   \cart@film@scene{dim=2,scale=0.6,}{\cartAxes[from={-4,-2},to={7,5},numbers=none]%
+     \cartArrow[label={$r\cdot\vec{a}$}]{\cartTime*(3,1)}\cartArrow[from={\cartTime*(3,1)},label={$\vec{b}$},color=cartline]{(1,2)}%
+     \cartArrow[color=cartresult,label={$r\cdot\vec{a}+\vec{b}$}]{\cartTime*(3,1)+(1,2)}}}
+% parallele Ebenen
+\hhgym@deffilm{cart}{plane parallel}{cartPlane}{planes}{4}{columns=4, from=1, to=4, frames=16, fps=6, back}%
+  {\cartDefinePlane{cartfE}{x+y+z=\cartTime}\cart@shown{cartfE}{E}%
+   \cart@film@scene{scale=0.6,}{\cartAxes[to={4,4,4},numbers=none]\cartPlane[shape=triangle,label=none]{cartfE}}}
+% Ebene dreht sich um eine Gerade
+\hhgym@deffilm{cart}{plane pencil}{cartPlane}{planes}{4}{columns=4, from=0, to=180, cyclic, frames=18, fps=6}%
+  {\cartDefinePlane{cartfE}{r*(1,0,0)+s*(0,cos(\cartTime*pi/180),sin(\cartTime*pi/180))}\cart@shown{cartfE}{E}%
+   \cart@film@scene{scale=0.8,}{%
+     \cartPlane[shape=parallelogram,from=-1.7,to=1.7,label=none]{cartfE}%
+     \cartPoint[dot=false,label=none,vectors=false]{(0,2,2),(0,-2,-2)}\cartSegment[label=none,color=cartresult,width=1.4]{(-2,0,0),(2,0,0)}}}
+% Abstand: X laeuft auf g
+\hhgym@deffilm{cart}{distance}{cartPerpendicular}{metric}{4}{columns=4, from=-0.5, to=2.5, frames=16, fps=6, back}%
+  {\cartDefineLine{cartfg}{(2,0,0)+r*(-0.5,2,0.5)}\cart@shown{cartfg}{g}%
+   \cart@film@scene{scale=0.7,}{\cartAxes[to={3,5,3},numbers=none]\cartLine[from=-0.6,to=2.6,label=$g$]{cartfg}%
+     \cartDefine{CartfA=(1,2,3)}\cartPoint[label=$A$]{CartfA}\cartPerpendicular[color=black]{CartfA,cartfg}%
+     \cartSegment[label=none,color=cartresult,width=1.2]{(1,2,3),(2,0,0)+\cartTime*(-0.5,2,0.5)}%
+     \cartPoint[color=cartresult,label=$X$,pos=below]{(2,0,0)+\cartTime*(-0.5,2,0.5)}}}
+% Vektorprodukt
+\hhgym@deffilm{cart}{cross product}{cartSpan}{products}{4}{columns=4, from=20, to=160, frames=15, fps=6, back}%
+  {\cart@film@scene{scale=0.7,}{\cartAxes[from={-2,0,0},to={3,3,4},numbers=none]%
+     \cartDefine{cartfa=(2,0,0),cartfb=(2*cos(\cartTime*pi/180),2*sin(\cartTime*pi/180),0)}%
+     \cartSpan[arrows=false]{cartfa,cartfb}\cartArrow[label=$\vec{a}$,pos=above left]{cartfa}\cartArrow[label=$\vec{b}$]{cartfb}%
+     \cartArrow[color=cartresult,label=$\vec{a}\times\vec{b}$,pos=0.9 left]{(0,0,4*sin(\cartTime*pi/180))}}}
+% Spiegelung an einer Ebene
+\hhgym@deffilm{cart}{reflection}{cartReflection}{metric}{4}{columns=4, from=0.3, to=3, frames=15, fps=6, back}%
+  {\cart@film@scene{scale=0.7,}{\cartDefinePlane{cartfE}{r*(1,0,0)+s*(0,1,0)}\cartDefine{CartfA=(1.5,\cartTime,3.3-\cartTime)}\cart@shown{cartfE}{E}%
+     \cartPlane[shape=parallelogram,from=0,to=3.3,label=none]{cartfE}\cartPoint[dot=false,label=none,vectors=false]{(1.5,0,3),(1.5,0,-3)}%
+     \cartPoint[label=$A$]{CartfA}\cartReflection[name=CartfB,label=$A'$,pos=below]{CartfA,cartfE}}}
+% Ebene wandert durch eine Kugel
+\hhgym@deffilm{cart}{sphere plane}{cartSphere}{spheres}{4}{columns=4, from=2, to=-1.6, frames=15, fps=6, back}%
+  {\cartDefineSphere{cartfK}{(0,0,0),r=2}\cartDefinePlane{cartfE}{(0,0,\cartTime)+r*(1,0,0)+s*(0,1,0)}\cart@shown{cartfK}{K}\cart@shown{cartfE}{E}%
+   \cart@film@scene{scale=0.6,}{\cartSphere[label=$K$,center=false]{cartfK}%
+     \cartPlane[shape=parallelogram,from=-2.4,to=2.4,label=none]{cartfE}%
+     \cartIntersection[label=none]{cartfK,cartfE}}}
+% Tangenten von einem wandernden Punkt
+\hhgym@deffilm{cart}{tangents}{cartDrawTangent}{spheres}{4}{columns=2, from=-3, to=3, frames=13, fps=5, back}%
+  {\cartDefineCircle{cartfc}{(0,0),r=2}\cartDefine{CartfP=(\cartTime,3)}\cart@shown{cartfc}{k}\cart@shown{CartfP}{P}%
+   \cart@film@scene{dim=2,scale=0.6,}{\cartCircle[label=$k$,center=false]{cartfc}\cartPoint[label=$P$]{CartfP}%
+     \cartDrawTangent[name={cartft,cartfu},label=none]{cartfc,CartfP}}}
+\endinput

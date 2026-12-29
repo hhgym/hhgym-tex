@@ -11,7 +11,7 @@
 --     w.imply()                        die naechste Zeile folgt nur aus der letzten; sonst sind beide gleichwertig
 --     w.open()                         die naechste Zeile steht ohne Pfeil
 --     w.rows()                         Liste der Zeilen { s =, note =, label =, remark =, arrow =, before = { .. } }
---   St.tex(rows)                       alignat* mit \intertext
+--   St.tex(rows)                       alignat* mit \intertext;  Zeile mit hidden = true: nur ihr Platz, color = Farbe
 --   St.tex(rows, true)                 aligned, auch im Text und in Formeln
 --   St.text(rows)                      eine Zeile Text, fuer Tests
 --   St.finish(rows, s, o, text)        Ergebnis als letzte Zeile, mit text oder nach w.imply mit "Loesung:" davor
@@ -90,15 +90,18 @@ function St.tex(rows, inner)
   for _, r in ipairs(rows) do marks = marks or r.arrow or r.label notes = notes or r.note end
   for i, r in ipairs(rows) do
     local text = {}
+    -- verdeckte Zeilen halten in Bildfolgen den Platz frei
+    local function show(s) return s == "" and s or r.hidden and "\\phantom{{}" .. s .. "}" or r.color and "\\textcolor{" .. r.color .. "}{{}" .. s .. "}" or s end
     for _, c in ipairs(r.before or {}) do
+      if r.hidden then c = type(c) == "table" and { "\\phantom{" .. c[1] .. "}" } or "\\phantom{" .. c .. "}" end
       if type(c) == "table" then
         text[#text + 1] = inner and "\\noalign{\\vskip\\jot\\hbox{$\\displaystyle " .. c[1] .. "$}\\vskip\\jot}" or "\\intertext{\\hfil$\\displaystyle " .. c[1] .. "$}"
       else text[#text + 1] = inner and "\\noalign{\\vskip\\jot\\hbox{\\strut " .. c .. "}\\vskip\\jot}" or "\\intertext{" .. c .. "}" end
     end
     local l, q = St.split(r.s)
     if not l then l, q = "", r.s:gsub("^%-", "{-}") end
-    T[i] = table.concat(text) .. (marks and "&" .. (r.label or r.arrow or "") .. (i == 1 and "\\quad" or "") .. "&" or "&&") .. (marks and not (i == 1) and "\\quad " or "") .. l .. "&" .. q
-      .. (r.remark and "\\quad(" .. r.remark .. ")" or "") .. (r.note and "&\\qquad&\\mid " .. r.note or "")
+    T[i] = table.concat(text) .. (marks and "&" .. show(r.label or r.arrow or "") .. (i == 1 and "\\quad" or "") .. "&" or "&&") .. (marks and not (i == 1) and "\\quad " or "") .. show(l) .. "&" .. show(q)
+      .. (r.remark and show("\\quad(" .. r.remark .. ")") or "") .. (r.note and "&\\qquad&" .. show("\\mid " .. r.note) or "")
   end
   return (inner and "\\begin{alignedat}{3}" or "\\begin{alignat*}{3}") .. table.concat(T, "\\\\") .. (inner and "\\end{alignedat}" or "\\end{alignat*}")
 end

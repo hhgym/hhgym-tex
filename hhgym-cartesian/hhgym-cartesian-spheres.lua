@@ -15,7 +15,7 @@ local add, sub, norm = C.vadd, C.vsub, C.vnorm
 -- Festlegen, Gleichungen, Rechenwege
 ------------------------------------------------------------------------
 function M.define(dim, name, s)
-  local ok, err = O.guarded(B.define, name, s, dim)
+  local ok, err = O.guarded(B.define, name, C.clock(s), dim)
   if not ok then C.warn(err) end
 end
 local formknown = set "form,name,variables"
@@ -65,7 +65,8 @@ function C.commands.sphere(op, s)
     local c, r = floats(k.c), value(k)
     local col = C.color(op, "cartline")
     if k.dim == 3 then
-      tsolids.scene:add("solid", ("r=%.6f,shift={%.6f,%.6f,%.6f},opacity=%g,edges=false,fill=%s"):format(r, c[1], c[2], c[3], number(op.opacity, 0.3, "opacity"), col .. "!55!white"), "sphere")
+      if not C.visible() then C.emit { type = "path", pts = { add(c, { r, r, r }, -1), add(c, { r, r, r }) } }
+      else tsolids.scene:add("solid", ("r=%.6f,shift={%.6f,%.6f,%.6f},opacity=%g,edges=false,fill=%s"):format(r, c[1], c[2], c[3], number(op.opacity, 0.3, "opacity"), col .. "!55!white"), "sphere") end
       for _, d in ipairs { -1, 1 } do C.hint(add(c, { r, r, r }, d)) end
       if bool(op.equator, false) then C.emit { type = "path", pts = ring(c, r, { 0, 0, 1 }), color = col, width = 0.5 } end
     else
@@ -83,7 +84,7 @@ function C.commands.sphere(op, s)
       local text = op.radius == "value" and "$" .. O.numtex(B.radius(k), { lang = lang() }) .. "$" or (op.radius == true or op.radius == "true") and "$r$" or op.radius
       C.label(L, { c, q }, text, "radius", "above", 0.06, "black", 0.5)
     end
-    if C.wants(op) and norm(c) > 1e-9 then
+    if C.wants(op, "position") and norm(c) > 1e-9 then
       local _, all = C.wants(op)
       local z = {}
       for i in ipairs(c) do z[i] = 0 end
@@ -124,7 +125,7 @@ function C.ballintersection(op, r, N)
     local n = op.name and trim(op.name)
     if n then O.set(n, r.circle.c, "point") C.names() end
     local c = circle(op, r.circle, n and "$" .. O.nametex(n) .. "$" or "$M'$", n or "center")
-    if C.wants(op) and r.circle.n then
+    if C.wants(op, "normal") and r.circle.n then
       C.arrow(c, add(c, unit(O.floats(r.circle.n)), 1.2), C.color({}, "cartpoint"), 0.9)
     end
   elseif r.points then points(op, r.points, B.pointnames(r, #r.points, { name = op.name }), C.color(op, "cartresult"))
@@ -173,7 +174,7 @@ function C.commands.tangent(op, s)
       C.emit { type = "path", pts = { c, p }, color = "black", width = 0.6, dash = true }
     end
     if bool(op.points, true) then C.emit { type = "dot", p = p, color = col } end
-    if C.wants(op) then
+    if C.wants(op, "normal") then
       local _, all = C.wants(op)
       local w = C.color({}, "cartpoint")
       C.arrow(p, add(p, e, 1.2), w, 1)

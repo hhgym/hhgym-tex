@@ -41,7 +41,7 @@ function C.texts(opts, key)
   end
   return r
 end
-local function set(s) local r = { solution = 1, ["task only"] = 1 } for w in s:gmatch("[^,]+") do r[trim(w)] = 1 end return r end
+local function set(s) local r = { solution = 1, ["task only"] = 1, step = 1, highlight = 1 } for w in s:gmatch("[^,]+") do r[trim(w)] = 1 end return r end
 C.set = set
 local function number(s, d, what)
   if s == nil or s == true then return d end
@@ -55,11 +55,25 @@ local function number(s, d, what)
 end
 local function list(s) local r = {} for _, x in ipairs(splittop(s, ",")) do x = trim(x) if x ~= "" then r[#r + 1] = x end end return r end
 C.number, C.list = number, list
+-- Makros mit einer Zahl (\cartTime, Laufvariablen) durch ihren Wert ersetzen
+function C.clock(s)
+  if type(s) ~= "string" or not token then return s end
+  return (s:gsub("([^\\]?)\\(%a+)%s*", function(before, n)
+    local v = token.get_macro(n)
+    v = v and v:match("^%s*(%-?%d*%.?%d*)%s*$")
+    if not v or not v:find("%d") then return nil end
+    return before .. (v:find("^%-") and before:find("[%*/%+%-%^]") and "(" .. v .. ")" or v)
+  end))
+end
+-- Zahl der Schritte fuer die Bibliothek animation melden
+function C.stepcount(n)
+  if token and n > (tonumber(token.get_macro("cart@steps") or "") or 1) then token.set_macro("cart@steps", tostring(n), "global") end
+end
 
 ------------------------------------------------------------------------
 -- Szene
 ------------------------------------------------------------------------
-local sceneknown = set "dim,scale,oblique,pos,dist,width,vectors,names"
+local sceneknown = set "dim,scale,oblique,pos,dist,width,vectors,names,step,highlight"
 -- liefert die Optionen fuer solidscene oder nil (Ebene)
 function C.begin(opts, env)
   local m = K.parse(opts or "")
@@ -69,7 +83,8 @@ function C.begin(opts, env)
       if e.k == "scale" then rest[#rest + 1] = e.raw end
     else rest[#rest + 1] = e.raw end
   end
-  scene = { o = own, env = env, items = {}, dim = tostring(own.dim or "3") == "2" and 2 or 3, scale = 1 }
+  scene = { o = own, env = env, items = {}, dim = tostring(own.dim or "3") == "2" and 2 or 3, scale = 1, count = 0, now = 0,
+    limit = tonumber(own.step), highlight = own.highlight and own.highlight ~= "false" }
   C.scene = scene
   local ok, err = O.guarded(function() scene.scale = number(own.scale, 1, "scale") return true end)
   if not ok then warn(err) end
@@ -96,6 +111,10 @@ local function serial(v)
 end
 local function emit(it)
   local n = #scene.items + 1
+  if it.type ~= "name" and scene.limit then  -- Bildfolge: spaetere Schritte zaehlen nur fuer den Ausschnitt
+    if scene.now > scene.limit then it.ghost = true
+    elseif scene.highlight and scene.now == scene.limit and it.color then it.color = "cartnew" end
+  end
   scene.items[n] = it
   if scene.dim == 3 then tsolids.scene:add("cartitem", "", serial(it), tostring(n)) end
 end
@@ -143,9 +162,21 @@ function C.vectorname(op, k, name, tex, index)
   return "$\\vec{" .. k .. "}" .. (index and "_{" .. tex .. "}" or "") .. "$"
 end
 -- Vektoren mitzeichnen: eigene Option vectors, sonst die der Szene; zweites Ergebnis: Schalter der Szene
-function C.wants(op)
-  if op.vectors ~= nil then return bool(op.vectors, true), false end
-  return bool(scene.o.vectors, false), true
+-- Der Wert ist true, false oder eine Auswahl aus position, direction, normal; kind fragt nach einer Art.
+-- Drittes Ergebnis: die Auswahl nennt die Art ausdruecklich.
+local vectorkinds = { position = true, direction = true, normal = true }
+function C.wants(op, kind)
+  local own = op.vectors ~= nil
+  local v = own and op.vectors or not own and scene.o.vectors
+  if type(v) == "string" and v ~= "true" and v ~= "false" and v ~= "" then
+    local found = false
+    for x in v:gmatch("[^,{}%s]+") do
+      if not vectorkinds[x] then O.fail("vectors: erwartet wird true, position, direction oder normal, nicht " .. x) end
+      found = found or x == kind
+    end
+    return kind == nil or found, not own, found
+  end
+  return bool(v, own), not own, false
 end
 local function add(p, q, k) local r = {} for i = 1, #p do r[i] = p[i] + (k or 1) * q[i] end return r end
 local function sub(p, q) return add(p, q, -1) end
@@ -206,6 +237,9 @@ function C.add(kind, opts, ...)
     local op = options(opts, known[kind], kind)
     if op.solution ~= nil and bool(op.solution, true) and not scene.env.solutions then return true end
     if bool(op["task only"], false) and scene.env.solutions then return true end
+    if op.step then scene.now = number(op.step, 1, "step") scene.count = math.max(scene.count, scene.now)
+    elseif kind == "axes" then scene.now = 0
+    else scene.count = scene.count + 1 scene.now = scene.count end
     C.commands[kind](op, table.unpack(arg))
     return true
   end)
@@ -282,7 +316,7 @@ function C.commands.point(op, s)
         for i = 2, #R do dashed(R[i - 1], R[i], lc) end
       end
     end
-    if C.wants(op) and norm(p) > 1e-9 then   -- Ortsvektor
+    if C.wants(op, "position") and norm(p) > 1e-9 then   -- Ortsvektor
       C.arrow(zero(), p, scene.env.bw and "black" or "cartarrow", 0.8)
       if O.kind(n) and n:find("^%u") then label(P, { zero(), p }, "$\\vec{" .. n:sub(1, 1):lower() .. "}" .. (#n > 1 and "_{" .. n:sub(2) .. "}" or "") .. "$", n:lower(), nil, 0.08, scene.env.bw and "black" or "cartarrow", 0.5) end
     end
@@ -492,7 +526,13 @@ function C.extent()
 end
 -- f(lo, hi) erst ausfuehren, wenn der Bereich feststeht
 function C.hint(p) scene.hints = scene.hints or {} scene.hints[#scene.hints + 1] = p end
-function C.later(f) scene.late = scene.late or {} scene.late[#scene.late + 1] = f end
+function C.later(f)
+  local now = scene.now
+  scene.late = scene.late or {}
+  scene.late[#scene.late + 1] = function(lo, hi) scene.now = now f(lo, hi) end
+end
+-- ist der laufende Zeichenbefehl in diesem Bild der Folge zu sehen?
+function C.visible() return not scene.limit or scene.now <= scene.limit end
 function C.scenelang() return scene.env.lang end
 function C.scenedim() return scene and scene.dim end
 
@@ -518,7 +558,9 @@ function C.install(S)
   local flat = { cartitem = 1, point = 1, path = 1, curve = 1, circle = 1, label = 1, tikz = 1, angle = 1, axes = 1 }
   local function P3(p) return point(p[1], p[2], p[3]) end
   local function push(Bx, it, silent)
-    if it.type == "name" then S.points[it.name] = P3(it.p)
+    if it.ghost then
+      for _, p in ipairs(it.type == "dot" and { it.p } or it.type ~= "label" and it.pts or {}) do Bx.track(P3(p)) end
+    elseif it.type == "name" then S.points[it.name] = P3(it.p)
     elseif it.type == "path" then
       local pts = {}
       for i, p in ipairs(it.pts) do pts[i] = P3(p) if not silent or not it.plain then Bx.track(pts[i]) end end
@@ -549,6 +591,9 @@ function C.install(S)
       if q.kind == "solid" and not q.sol.consumed then for _, p in ipairs(q.sol.P.vertices) do grow(p) end
       elseif q.kind == "path" or q.kind == "cartface" then for _, p in ipairs(q.pts) do grow(p) end
       elseif q.kind == "point" then grow(q.p) end
+    end
+    for _, q in ipairs(own.items) do
+      if q.ghost and q.type ~= "label" then for _, p in ipairs(q.pts or { q.p }) do widen(lo, hi, p) end end
     end
     closed(lo, hi)
     for _, x in ipairs((axisparts(it, lo, hi, 3, own.scale, own.env.lang))) do push(Bx, x) end
@@ -589,6 +634,7 @@ local function plane()
   end
   local out, late = {}, {}
   for _, it in ipairs(items) do
+    if it.ghost then goto continue end
     if it.type == "face" then
       local t = {}
       for i, p in ipairs(it.pts) do t[i] = at(p) end
@@ -605,6 +651,7 @@ local function plane()
       local w, anchor = nodeof(it, pts)
       late[#late + 1] = nodetex(it, ("(%.4f,%.4f)"):format(w[1], w[2]), anchor)
     end
+    ::continue::
   end
   return "\\begin{tikzpicture}[cart scene]" .. table.concat(out) .. table.concat(late) .. "\\end{tikzpicture}"
 end
@@ -618,6 +665,8 @@ function C.finish()
     local ok, err = O.guarded(function() f(lo, hi) return true end)
     if not ok then warn(err) end
   end
+  C.stepcount(s.count)
+  s.now = 0
   if s.dim == 3 then
     if s.axes then emit(s.axes) end
     scene = nil
@@ -633,11 +682,12 @@ end
 ------------------------------------------------------------------------
 local bad = "\\textbf{??}"
 function C.define(s)
-  local ok, err = O.guarded(O.define, s)
+  local ok, err = O.guarded(O.define, C.clock(s))
   if not ok then warn(err) end
   if scene then names() end
   return ""
 end
+function C.shown(n, tex) O.shown[n] = tex end
 function C.clear(s) O.clear(s) return "" end
 local showknown = set "name,form"
 function C.show(q)
@@ -645,7 +695,7 @@ function C.show(q)
   local r, err = O.guarded(function()
     local o = { lang = q.lang }
     local L = {}
-    for _, s in ipairs(list(q.expr)) do
+    for _, s in ipairs(list(C.clock(q.expr))) do
       s = resolve(s)
       local v = O.vector(s, o)
       local form = op.form or O.kind(s) == "point" and "point" or "column"
@@ -661,7 +711,7 @@ function C.show(q)
 end
 function C.value(s, key)
   local r, err = O.guarded(function()
-    local v = O.floats(O.vector(s))
+    local v = O.floats(O.vector(C.clock(s)))
     key = trim(key)
     if key == "length" then return norm(v) end
     local i = ({ x = 1, y = 2, z = 3, x1 = 1, x2 = 2, x3 = 3 })[key]
@@ -702,8 +752,11 @@ function C.steps(q)
   local m = options(q.opts, stepknown[q.what],  "\\cart" .. (C.stepnames[q.what] or q.what:gsub("^%l", string.upper)))
   local o = { lang = q.lang, digits = tonumber(m.digits) or 2, names = m.names, name = m.name }
   o.variables = m.variables
+  q.expr, q.second = C.clock(q.expr), C.clock(q.second)
   local r, err = O.guarded(ways[q.what], q, o, m)
   if not r then warn(err) return bad end
+  local extra = (r.note or r.why) and 1 or 0
+  C.stepcount(#r.rows + extra)
   if scene then names() end
   local layout = m.layout or "lines"
   if not ({ lines = 1, display = 1, result = 1 })[layout] then warn("layout: erwartet wird lines, display oder result") layout = "lines" end
@@ -721,6 +774,16 @@ function C.steps(q)
     if not rel then rel, rest = b:sub(1, 1), b:sub(2) end
     e.s = a .. rel .. box(rest)
     ::done::
+  end
+  local limit = tonumber(m.step)
+  if limit then                              -- Bildfolge: spaetere Zeilen halten nur den Platz frei
+    for i, e in ipairs(r.rows) do
+      if i > limit then e.hidden = true elseif i == limit and bool(m.highlight, false) then e.color = "cartnew" end
+    end
+    for _, k in ipairs { "why", "note" } do
+      if r[k] and limit <= #r.rows then r[k] = "\\phantom{" .. r[k] .. "}"
+      elseif r[k] and bool(m.highlight, false) and limit == #r.rows + 1 then r[k] = "\\textcolor{cartnew}{" .. r[k] .. "}" end
+    end
   end
   if layout == "display" then return St.tex(r.rows) .. (r.note and "\\noindent " .. (r.why and r.why .. " " or "") .. r.note .. " " or "") end
   local s = St.tex(r.rows, true)

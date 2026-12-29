@@ -1,0 +1,198 @@
+% hhgym-cartesian, Bibliothek / library animation
+\hhgymLibrarySection{animation}{\de{Schritte und Filme}\en{steps and films}}\label{sec:animation}
+\de{Zeigt ein Bild, einen Rechenweg oder ein Entscheidungsschema Schritt für Schritt: nebeneinander zum Drucken, als Film im PDF oder auf
+Folien. Außerdem lässt die Bibliothek einen Wert laufen, etwa den Parameter einer Ebene. Filme brauchen einen PDF-Betrachter mit
+JavaScript, etwa den Adobe Reader; andere zeigen das erste Bild. Die Bibliothek lädt keine andere mit.}
+\en{Shows a picture, a calculation or a decision diagram step by step: side by side for printing, as a film in the PDF or on slides. The
+library can also let a value run, such as the parameter of a plane. Films need a PDF viewer with JavaScript, such as Adobe Reader; others
+show the first picture. The library does not load any other.}
+
+\subsection{\de{Schritt für Schritt}\en{Step by step}}
+\de{In einer \texttt{cartscene} ist jeder Zeichenbefehl ein Schritt, nur die Achsen sind von Anfang an da. In einem Rechenweg ist jede
+Zeile ein Schritt, im Entscheidungsschema jeder Kasten auf dem Weg. Alle Bilder bleiben gleich groß.}
+\en{In a \texttt{cartscene} every drawing command is a step, only the axes are there from the beginning. In a calculation every line is a
+step, in a decision diagram every box on the path. All pictures keep the same size.}
+
+\hhgymMacroSection{cartStages}
+\begin{NewMacroBox}{cartStages}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt alle Schritte nebeneinander.}
+\en{Shows all steps side by side.}
+\begin{hhgymTable}
+\OptHead
+\TOline{columns}{3}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{highlight}{false}{\de{Neues in der Farbe \texttt{cartnew} zeigen}\en{show what is new in the colour \texttt{cartnew}}}
+\TOline{hold}{0}{\de{so viele Bilder am Ende wiederholen}\en{repeat the last picture this many times}}
+\TOline{label}{---}{\de{Text unter jedem Bild, etwa \cs{cartFrame}}\en{text below each picture, such as \cs{cartFrame}}}
+\TOline{sep}{\cs{quad}}{\de{Abstand zwischen den Bildern}\en{space between the pictures}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,1,2), B=(1,4,3)}
+\cartStages[highlight, label=(\cartFrame), sep=\ ]{%
+  \begin{cartscene}[scale=0.5]
+    \cartAxes[numbers=none]
+    \cartPoint{A}\cartPoint{B}\cartArrow[from=A]{AB}
+  \end{cartscene}}
+\end{tkzexample}
+\de{Mit \texttt{step} bekommt ein Zeichenbefehl eine eigene Nummer. So erscheinen mehrere zusammen, \texttt{step=0} zeigt etwas von
+Anfang an. Ohne Schrittfolge bewirkt \texttt{step} nichts.}
+\en{With \texttt{step} a drawing command gets its own number. So several of them appear together, \texttt{step=0} shows something from the
+beginning. Without a sequence \texttt{step} has no effect.}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{E}{2x+3y+3z=12}\cartDefineLine{g}{(0,0,3)+r*(2,3,-1)}
+\cartStages[highlight, sep=\ ]{\begin{cartscene}[scale=0.45]
+    \cartAxes[numbers=none]
+    \cartPlane[step=1]{E}
+    \cartLine[step=2,from=0,to=1.2]{g}\cartPoint[step=2,label=$P$]{(0,0,3)}
+    \cartIntersection[step=3]{g,E}
+  \end{cartscene}}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{F}{x+y+z=3}
+\cartStages[columns=2,sep=\ ]{\cartPositionScheme[width=2.1]{E,F}}
+\end{tkzexample}
+
+\hhgymMacroSection{cartPlay}
+\begin{NewMacroBox}{cartPlay}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht aus den Schritten einen Film mit Bedienknöpfen.}
+\en{Turns the steps into a film with buttons.}
+\begin{hhgymTable}
+\OptHead
+\TOline{fps}{1}{\de{Schritte je Sekunde, auch \texttt{0.5}}\en{steps per second, also \texttt{0.5}}}
+\TOline{hold}{2}{\de{so viele Bilder bleibt das Ergebnis am Ende stehen}\en{keep the result for this many pictures at the end}}
+\TOline{highlight}{true}{\de{Neues in der Farbe \texttt{cartnew} zeigen}\en{show what is new in the colour \texttt{cartnew}}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen des Pakets \textsf{animate}}\en{options of the package \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartPlay{\cartPosition{g,E}}
+\end{tkzexample}
+
+\hhgymMacroSection{cartSlides}
+\begin{NewMacroBox}{cartSlides}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeigt in der Klasse \textsf{beamer} auf jeder Folie einen Schritt mehr.}
+\en{In the class \textsf{beamer}, shows one more step on each slide.}
+\begin{hhgymTable}
+\OptHead
+\TOline{start}{1}{\de{Folie des ersten Schritts}\en{slide of the first step}}
+\TOline{highlight}{false}{\de{Neues in der Farbe \texttt{cartnew} zeigen}\en{show what is new in the colour \texttt{cartnew}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzltxexample}[]
+\begin{frame}{Gerade und Ebene}
+  \cartSlides[highlight]{\cartPosition{g,E}}
+\end{frame}
+\end{tkzltxexample}
+
+\subsection{\de{Fertige Filme}\en{Ready-made films}}
+\hhgymMacroSection{cartFilm}
+\begin{NewMacroBox}{cartFilm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Ein fertiger Film. Mit Stern, also \cs{cartFilm}\texttt{*}, entstehen vier Bilder nebeneinander zum Drucken. Jeder Film braucht die
+Bibliothek in der zweiten Spalte.}
+\en{A ready-made film. With a star, that is \cs{cartFilm}\texttt{*}, four pictures side by side are made for printing. Each film needs the
+library in the second column.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{view}{planes}{\de{die Ansicht dreht sich um das Koordinatensystem}\en{the view turns around the coordinate system}}
+\TAline{line}{planes}{\de{ein Punkt $X$ läuft auf einer Geraden}\en{a point $X$ runs along a line}}
+\TAline{combination}{(\de{Kern}\en{core})}{\de{Linearkombination $r\cdot\vec a+\vec b$ mit laufendem $r$}\en{linear combination $r\cdot\vec a+\vec b$ with running $r$}}
+\TAline{plane parallel}{planes}{\de{eine Ebene verschiebt sich parallel}\en{a plane moves parallel to itself}}
+\TAline{plane pencil}{planes}{\de{eine Ebene dreht sich um eine Gerade}\en{a plane turns about a line}}
+\TAline{distance}{metric}{\de{ein Punkt $X$ läuft auf $g$, am Lotfußpunkt ist die Strecke am kürzesten}\en{a point $X$ runs along $g$, at the foot of the perpendicular the segment is shortest}}
+\TAline{cross product}{products}{\de{$\vec b$ dreht sich, $\vec a\times\vec b$ ändert seine Länge}\en{$\vec b$ turns, $\vec a\times\vec b$ changes its length}}
+\TAline{reflection}{metric}{\de{ein Punkt und sein Spiegelbild bewegen sich}\en{a point and its mirror image move}}
+\TAline{sphere plane}{spheres}{\de{eine Ebene wandert durch eine Kugel}\en{a plane moves through a sphere}}
+\TAline{tangents}{spheres}{\de{Tangenten von einem wandernden Punkt an einen Kreis}\en{tangents from a moving point to a circle}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{vectors}{false}{\de{Vektoren der Objekte zeigen; eine Auswahl geht mit \texttt{vectors=\{position, direction, normal\}}}\en{show the vectors of the objects; a selection with \texttt{vectors=\{position, direction, normal\}}}}
+\TOline{figure}{---}{\de{Optionen für die \texttt{cartscene}, etwa \texttt{figure=\{scale=0.4\}}}\en{options for the \texttt{cartscene}, such as \texttt{figure=\{scale=0.4\}}}}
+\TOline{frames, from, to}{\de{je Film}\en{per film}}{\de{Zahl der Bilder und Bereich des Wertes}\en{number of pictures and range of the value}}
+\TOline{\dots}{}{\de{alle Optionen von \cs{cartAnimate}, mit Stern die von \cs{cartFrames}}\en{all options of \cs{cartAnimate}, with the star those of \cs{cartFrames}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartFilm{view}\qquad\qquad\cartFilm{sphere plane}
+\end{tkzexample}
+\de{Die Filme als Bildfolgen:}
+\en{The films as sequences of pictures:}
+\begin{tkzexample}[vbox]
+\cartFilm*[columns=2,sep=\ ,figure={scale=0.34}]{view}\par\medskip
+\cartFilm*[sep=\ ,figure={scale=0.31}]{line}\par\medskip
+\cartFilm*[sep=\ ,figure={scale=0.34}]{plane parallel}\par\medskip
+\cartFilm*[sep=\ ,figure={scale=0.55}]{plane pencil}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartFilm*[sep=\ ,figure={scale=0.27}]{distance}\par\medskip
+\cartFilm*[sep=\ ,figure={scale=0.4}]{cross product}\par\medskip
+\cartFilm*[sep=\ ,figure={scale=0.5}]{reflection}\par\medskip
+\cartFilm*[sep=\ ,figure={scale=0.4}]{sphere plane}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartFilm*[figure={scale=0.45}]{combination}\par\medskip
+\cartFilm*[columns=4,sep=\ ,figure={scale=0.4}]{tangents}
+\end{tkzexample}
+\de{Mit \texttt{vectors}:}
+\en{With \texttt{vectors}:}
+\begin{tkzexample}[vbox]
+\cartFilm*[vectors,frames=3,sep=\ ]{plane pencil}\par\medskip
+\cartFilm*[vectors={normal},frames=3,sep=\ ]{sphere plane}
+\end{tkzexample}
+
+\subsection{\de{Eigene Filme}\en{Films of your own}}
+\hhgymMacroSection{cartFrames}
+\begin{NewMacroBox}{cartFrames}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Zeichnet denselben Inhalt mehrmals nebeneinander. Darin läuft \cs{cartTime} von \texttt{from} bis \texttt{to}, und \cs{cartFrame} ist
+die Nummer des Bildes. Beide gehen in Koordinaten, Gleichungen und Optionen. Alle Szenen im Raum bekommen denselben Ausschnitt, ebenso alle
+in der Ebene. Die Achsen brauchen feste Grenzen (\texttt{to=\{3,4,3\}}), sonst passen sie sich jedem Bild an.}
+\en{Draws the same content several times side by side. In it, \cs{cartTime} runs from \texttt{from} to \texttt{to}, and \cs{cartFrame} is
+the number of the picture. Both work in coordinates, equations and options. All scenes in space get the same window, and so do all scenes in
+the plane. The axes need fixed limits (\texttt{to=\{3,4,3\}}), otherwise they adapt to each picture.}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{4}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{from, to}{0, 1}{\de{Bereich von \cs{cartTime}}\en{range of \cs{cartTime}}}
+\TOline{columns}{4}{\de{Bilder je Zeile}\en{pictures per row}}
+\TOline{labels}{false}{\de{Wert von \cs{cartTime} unter jedes Bild schreiben}\en{write the value of \cs{cartTime} below each picture}}
+\TOline{label}{---}{\de{eigener Text unter jedem Bild}\en{your own text below each picture}}
+\TOline{sep}{\cs{quad}}{\de{Abstand zwischen den Bildern}\en{space between the pictures}}
+\TOline{back}{false}{\de{hin und zurück}\en{forth and back}}
+\TOline{cyclic}{false}{\de{ohne das letzte Bild, wenn es dem ersten gleicht}\en{without the last picture if it equals the first}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartFrames[from=-1, to=2, frames=3, sep=\ , label={$a=\cartTime$}]{%
+  \cartDefinePlane{E_a}{x+y+\cartTime*z=3}
+  \begin{cartscene}[scale=0.3]
+    \cartAxes[from={0,0,-3},to={4,4,3},numbers=none]
+    \cartPlane[shape=parallelogram,from=-1,to=1.5,label=$E_a$]{E_a}
+  \end{cartscene}}
+\end{tkzexample}
+\de{Rechnungen laufen mit:}
+\en{Calculations run along:}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{F_a}{x+a*y=2a}
+\cartFrames[from=1, to=3, frames=3]{%
+  $\cartMember{F_a}{\cartTime}$}
+\end{tkzexample}
+
+\hhgymMacroSection{cartAnimate}
+\begin{NewMacroBox}{cartAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{content}}}
+\de{Macht daraus einen Film. Es gelten die Optionen von \cs{cartFrames}, dazu:}
+\en{Turns this into a film. The options of \cs{cartFrames} apply, and in addition:}
+\begin{hhgymTable}
+\OptHead
+\TOline{frames}{24}{\de{Zahl der Bilder}\en{number of pictures}}
+\TOline{fps}{12}{\de{Bilder je Sekunde}\en{pictures per second}}
+\TOline{animate}{\{controls, loop\}}{\de{Optionen des Pakets \textsf{animate}}\en{options of the package \textsf{animate}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartAnimate[from=-1, to=2, frames=13, fps=4, back]{%
+  \cartDefinePlane{E_a}{x+y+\cartTime*z=3}
+  \begin{cartscene}[scale=0.7]
+    \cartAxes[from={0,0,-3},to={4,4,3},numbers=none]
+    \cartPlane[shape=parallelogram,from=-1,to=1.5,label=$E_a$]{E_a}
+  \end{cartscene}}
+\end{tkzexample}

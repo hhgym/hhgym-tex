@@ -54,7 +54,7 @@ local schemeknown = set "highlight,results,color,scale,width,texts"
 function M.scheme(q)
   local m = C.options(q.opts, schemeknown, "\\cartPositionScheme")
   local s, err = O.guarded(function()
-    local art, path = trim(q.expr), {}
+    local art, path = trim(C.clock(q.expr)), {}
     local arts = { ["point line"] = 1, ["point plane"] = 1, lines = 1, ["plane lines"] = 1, ["line plane"] = 1, planes = 1, ["three planes"] = 1 }
     local brief = {}
     if not arts[art] and not R.trees[art] then
@@ -81,7 +81,10 @@ function M.scheme(q)
     local on0 = #path > 0
     local count = 0
     -- liefert die Mitte des Teilbaums; on: Knoten auf dem Weg
+    local limit = tonumber(m.step) or math.huge      -- Bildfolge: Weg bis zu dieser Tiefe
+    C.stepcount(#path + 1)
     local function walk(t, depth, on)
+      local seen = on and depth < limit
       count = count + 1
       local id = count
       local x
@@ -100,10 +103,10 @@ function M.scheme(q)
         t.x, t.E = x, E_
       end
       out[#out + 1] = ("\\node[%s,text width=%.2fcm%s] (cartn%d) at (%.3f,%.3f) {%s};"):format(type(t) == "string" and "cart result" or "cart question", wide - 0.27 + (on and type(t) == "table" and brief[depth] and 0.9 or 0),
-        on and (",draw=" .. col .. ",line width=1.1pt") or "", id, x, -y[depth],
-        type(t) == "string" and t .. (on and result(brief.result) or "") or t[1] .. (on and result(brief[depth]) or ""))
+        seen and (",draw=" .. col .. ",line width=1.1pt") or "", id, x, -y[depth],
+        type(t) == "string" and t .. (seen and result(brief.result) or "") or t[1] .. (seen and result(brief[depth]) or ""))
       for _, e in ipairs(type(t) == "table" and t.E or {}) do
-        out[#out + 1] = ("\\draw[cart branch%s] (cartn%d) -- node[cart answer] {%s} (cartn%d);"):format(e[3] and (",draw=" .. col .. ",line width=1.1pt") or "", id, e[2], e[1])
+        out[#out + 1] = ("\\draw[cart branch%s] (cartn%d) -- node[cart answer] {%s} (cartn%d);"):format(e[3] and depth + 1 < limit and (",draw=" .. col .. ",line width=1.1pt") or "", id, e[2], e[1])
       end
       return x, id
     end

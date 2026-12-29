@@ -14,6 +14,7 @@ local add, sub, norm = C.vadd, C.vsub, C.vnorm
 -- Festlegen und Formen
 ------------------------------------------------------------------------
 function M.define(kind, name, s)
+  s = C.clock(s)
   local ok, err = O.guarded(P.define, kind, name, s)
   if not ok then C.warn(err) end
 end
@@ -27,7 +28,7 @@ local formknown = set "form,name,variables"
 function M.form(q)
   return C.query(function()
     local m = C.options(q.opts, formknown, "\\cartForm")
-    return P.show(trim(q.expr), m.form, { lang = q.lang, variables = m.variables, named = bool(m.name, true) })
+    return P.show(trim(C.clock(q.expr)), m.form, { lang = q.lang, variables = m.variables, named = bool(m.name, true) })
   end, q)
 end
 local solknown = set "variables"
@@ -136,12 +137,12 @@ local function vectors(op, L, f, F)
   local function text(k) return C.vectorname(op, k, f.name, P.nametex(f.name), all) end
   local names = { text "u", text "v" }
   local w = 1
-  if norm(F.p) > 1e-9 then
+  if C.wants(op, "position") and norm(F.p) > 1e-9 then
     local col = C.color({}, "cartarrow")
     C.arrow(({ [2] = { 0, 0 }, [3] = { 0, 0, 0 } })[f.dim], F.p, col, w)
     C.label(L, { F.p, add(F.p, F.p, -1) }, text "p", "p", nil, 0.08, col, 0.5)
   end
-  for i, u in ipairs(F.D) do
+  for i, u in ipairs(C.wants(op, "direction") and F.D or {}) do
     local col = C.color({}, "cartresult")
     C.arrow(F.p, add(F.p, u), col, w)
     C.label(L, { F.p, add(F.p, u) }, names[i], ({ "u", "v" })[i], nil, 0.08, col, 0.5)
@@ -183,8 +184,8 @@ function C.commands.plane(op, s)
       local side                             -- etwas neben der Ecke, zur Ecke mit dem groessten x_2 hin
       for _, p in ipairs(pts) do if p ~= best and (not side or p[2] > side[2]) then side = p end end
       C.label(L, { add(add(best, sub(c, best), 0.15), sub(side, best), 0.17) }, C.caption(op, "$" .. P.nametex(f.name) .. "$"), f.name, "center", 0, "black", nil)
-      local on, all = C.wants(op)
-      if op.normal or on and all then
+      local on, all, named = C.wants(op, "normal")
+      if op.normal or on and (all or named) then
         local n = add({ 0, 0, 0 }, F.n, (op.normal == true or not op.normal) and 1 or number(op.normal == "true" and "1" or op.normal, 1, "normal"))
         local nc = C.color({}, "cartresult")
         C.arrow(c, add(c, n), nc, 1)

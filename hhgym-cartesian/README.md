@@ -57,6 +57,7 @@ an, wo der Pfeil beginnt.
 | `products` | Skalar-, Vektor- und Spatprodukt, Projektion, Flächeninhalte, Volumen, Hessesche Normalenform, Musterbilder |
 | `families` | Geraden- und Ebenenscharen: Lage mit Fallunterscheidung, Parameter aus Bedingungen, gemeinsame Punkte, Trägergerade und Trägerebene, Musterbilder |
 | `spheres` | Kreise in der Ebene und Kugeln im Raum: Gleichungen, Lage zu Punkt, Gerade, Ebene und Kugel, Schnittkreise, Tangenten, Tangentialebenen, Musterbilder |
+| `animation` | Bild, Rechenweg oder Schema Schritt für Schritt, Bildfolgen, Filme im PDF, Folien, zehn fertige Filme |
 | `positions` | Lagebeziehungen von Punkten, Geraden und Ebenen mit Rechenweg, Musterbilder, Schnittpunkte und Schnittgeraden, Fallunterscheidung als Schema |
 
 ## Benötigt

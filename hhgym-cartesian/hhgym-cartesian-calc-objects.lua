@@ -158,7 +158,7 @@ local function summands(s)
   return r
 end
 function O.terms(s, o)
-  s = trim(S.stripbraces(s))
+  s = trim(S.stripbraces(s)):gsub("%+%s*%-", "-"):gsub("%-%s*%-", "+")
   local T, n = {}, nil
   for _, z in ipairs(summands(s)) do
     local x, f, v, tex, name, kind = z[2], nil, nil, nil, nil, nil

@@ -19,7 +19,7 @@ function M.member(q)
     local m = C.options(q.opts, memberknown, "\\cartMember")
     local n, own, T = trim(q.expr), m.name and list(m.name) or {}, {}
     local o = { lang = q.lang, variables = m.variables }
-    for i, s in ipairs(list(q.second)) do
+    for i, s in ipairs(list(C.clock(q.second))) do
       local id = F.member(n, s, own[i])
       T[i] = P.flats[id] and P.show(id, m.form, o) or O.kind(id) == "point" and O.pointtex(id, O.vector(id), o) or O.nametex(id) .. "=" .. O.columntex(O.vector(id), o)
     end

@@ -62,3 +62,17 @@ C.finish()
 tex = old
 T.ok(out and out:find("begin{tikzpicture}", 1, true) and select(2, out:gsub("cart tip", "")) == 9, "plane")
 for k in pairs(B.names) do B.names[k] = nil end
+-- Bildfolgen: laufende Werte mit Vorzeichen, Auswahl der Vektoren, verdeckte und hervorgehobene Zeilen
+do
+  local function v(s) return table.concat(O.floats(O.vector(s)), " ") end
+  T.eq(v("(2,0,0)+-0.5*(-2,4,2)"), v("(2,0,0)-0.5*(-2,4,2)"))
+  T.eq(v("(2,0,0)--0.5*(-2,4,2)"), v("(2,0,0)+0.5*(-2,4,2)"))
+  T.eq(C.wants({ vectors = "normal" }, "normal"), true) T.eq(C.wants({ vectors = "normal,position" }, "direction"), false)
+  T.eq(C.wants({ vectors = "false" }, "normal"), false) T.eq(C.wants({ vectors = "true" }, "direction"), true)
+  T.eq((O.guarded(C.wants, { vectors = "unsinn" }, "normal")), nil)
+  local rows = { { s = "x=1" }, { s = "x=2", arrow = "\\Leftrightarrow", hidden = true, before = { "Text" } } }
+  local t = St.tex(rows)
+  T.ok(t:find("\\phantom{Text}", 1, true) and t:find("\\phantom{{}x}", 1, true) and not t:find("\\phantom{{}1}", 1, true), "hidden")
+  rows[2].hidden, rows[2].color = nil, "cartnew"
+  T.ok(St.tex(rows):find("\\textcolor{cartnew}{{}x}", 1, true), "color")
+end
