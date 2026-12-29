@@ -46,6 +46,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | `diagrams` | Syntaxbaum, Entscheidungsbaum, Entscheidungsdiagramm |
 | `predicates` | Aussagen mit Quantoren über endlichen Bereichen, Gegenmodelle |
 | `sentences` | Aussagen in Worten, Beweistexte |
+| `induction` | vollständige Induktion mit nachgerechnetem Beweis, Dominosteine: `\logicInduction`, `\logicDominoes` |
 | `worksheet` | Aufgaben mit Zufallswerten und Lösungen, Rätsel |
 | `animation` | Schritt für Schritt, Filmstreifen, Folien |
 
@@ -65,6 +66,7 @@ Reines Lua, geladen mit `require("hhgym-logic-calc-…")`:
 
 | Datei | Inhalt |
 |---|---|
+| `hhgym-logic-calc-induction.lua` | Behauptungen für die vollständige Induktion lesen, Anfang und Schluss exakt nachrechnen |
 | `hhgym-logic-calc-laws.lua` | Aussagen Schritt für Schritt in die disjunktive oder konjunktive Normalform umwandeln, mit Gesetzesnamen auf Deutsch und Englisch |
 | `hhgym-logic-calc-predicates.lua` | Aussagen mit Quantoren lesen, verneinen, auswerten |
 

@@ -33,7 +33,8 @@ local list = M.list
 local known = D.set("variables;names;steps;values;first;blank;solution;form;dont care;labels;numbers;zeros;groups;size;"
   .. "notation;symbols;colored;show;layout;implicit;index;simplified;rules;table;tblr;part;highlight;highlight columns;"
   .. "blocks;columns;gap;canonical;laws;gates;basis;negation;outputs;signals;subterms;fan in;clauses;"
-  .. "domain;rows;column label;row label;caption;description;fill;relations;variant;diagonal;lines;order;domains;layers;layer label;block label;wrap;gaps;seed;max;upto;sentences;type")
+  .. "domain;rows;column label;row label;caption;description;fill;relations;variant;diagonal;lines;order;domains;layers;layer label;block label;wrap;gaps;seed;max;upto;sentences;type;"
+  .. "start;variable;condition;recursion;value;parts;count;fallen;missing;distance;thickness;height;arrows;push")
 function M.options(q, strict)
   local m, rest = D.split(q.opts or "", known)
   if strict and rest ~= "" and not q.quiet then warn("unbekannte Option: " .. rest) end

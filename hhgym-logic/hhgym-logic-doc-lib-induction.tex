@@ -1,0 +1,116 @@
+% hhgym-logic, Bibliothek / library induction
+\hhgymLibrarySection{induction}{\de{vollständige Induktion}\en{mathematical induction}}\label{sec:induction}
+\hhgymMacroSection{logicInduction}
+\begin{NewMacroBox}{logicInduction}{\oarg{\de{Optionen}\en{options}}\marg{\de{Behauptung}\en{claim}}\oarg{\de{eigener Schluss}\en{own step}}}
+\de{Schreibt einen Induktionsbeweis mit Behauptung, Anfang, Annahme, Induktionsbehauptung und Schluss. Das
+Paket rechnet Anfang und Schluss exakt nach. IA über einem Zeichen heißt: Hier wird die Induktionsannahme
+benutzt. Stimmt die Behauptung nicht, erscheint die Stelle rot, und die Log-Datei nennt den Grund. Findet
+das Paket keinen Schluss, bleiben Schreiblinien; dann schreibt man ihn als letztes Argument selbst.}
+\en{Writes a proof by induction with claim, base case, hypothesis, induction claim and step. The package
+checks base case and step exactly. IH above a sign means that the induction hypothesis is used there. If the
+claim is false, the place is shown in red and the log file gives the reason. If the package finds no step,
+lines for writing remain; then write the step yourself as the last argument.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Behauptung}\en{claim}}{sum(k, k=1..n) = n(n+1)/2}{\de{Summe oder Produkt \texttt{prod(..)}, auch mit}\en{sum or product \texttt{prod(..)}, also with} \texttt{<=}, \texttt{>=}}
+\TAline{}{2\textasciicircum n > n\textasciicircum 2}{\de{Ungleichung zwischen Termen}\en{inequality between terms}}
+\TAline{}{6 | n\textasciicircum 3-n}{\de{Teilbarkeit}\en{divisibility}}
+\TAline{}{a(n) = 2\textasciicircum n-1}{\de{Folge, mit \texttt{recursion} und \texttt{value}}\en{sequence, with \texttt{recursion} and \texttt{value}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{start}{\de{automatisch}\en{automatic}}{\de{erste Zahl; sonst 1 oder die untere Grenze der Summe}\en{first number; otherwise 1 or the lower limit of the sum}}
+\TOline{variable}{n}{\de{Name der Zahl}\en{name of the number}}
+\TOline{condition}{---}{\de{Voraussetzung an einen Parameter, etwa}\en{condition on a parameter, for example} \texttt{x>=-1}}
+\TOline{recursion}{---}{\de{rechte Seite von $a_{n+1}=\dots$, mit \texttt{a} für $a_n$}\en{right side of $a_{n+1}=\dots$, with \texttt{a} for $a_n$}}
+\TOline{value}{---}{\de{erster Wert der Folge}\en{first value of the sequence}}
+\TOline{parts}{\de{alle}\en{all}}{\de{Liste aus}\en{list of} \texttt{claim}, \texttt{base}, \texttt{hypothesis}, \texttt{goal}, \texttt{step}}
+\TOline{blank}{false}{\de{Schreiblinien statt der Teile; eine Liste nennt nur einige}\en{lines instead of the parts; a list names only some of them}}
+\TOline{solution}{false}{\de{Schreiblinien, solange die Lösungen ausgeschaltet sind}\en{lines as long as solutions are switched off}}
+\TOline{lines}{3}{\de{Zahl der Schreiblinien für den Schluss}\en{number of lines for the step}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\logicInduction{sum(k^2, k=1..n) = n(n+1)(2n+1)/6}
+\end{tkzexample}
+\de{Bei Ungleichungen begründet das Paket die Abschätzung. Bei der Teilbarkeit zerlegt es den Term in das
+Vielfache der Annahme und einen Rest, der sicher teilbar ist.}
+\en{For inequalities the package gives a reason for the estimate. For divisibility it splits the term into a
+multiple of the hypothesis and a remainder that is certainly divisible.}
+\begin{tkzexample}[wide]
+\logicInduction[start=5]{2^n > n^2}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\logicInduction{6 | n^3-n}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\logicInduction[recursion=2a+1, value=1]{a(n) = 2^n-1}
+\end{tkzexample}
+\de{Parameter dürfen vorkommen, hier in der Ungleichung von Bernoulli.}
+\en{Parameters are allowed, here in Bernoulli's inequality.}
+\begin{tkzexample}[wide]
+\logicInduction[condition={x>=-1}, parts={claim,step}]{(1+x)^n >= 1+n*x}
+\end{tkzexample}
+\de{Eine falsche Behauptung fällt auf. Hier gelingt der Schluss, aber es gibt keinen Anfang:}
+\en{A false claim is noticed. Here the step succeeds, but there is no base case:}
+\begin{tkzexample}[wide]
+\logicInduction{sum(k, k=1..n) = n(n+1)/2+1}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\logicInduction[blank={base,step}, lines=2]{sum(2k-1, k=1..n) = n^2}
+\end{tkzexample}
+\de{Nicht möglich sind wechselnde Vorzeichen wie \texttt{(-1)\textasciicircum k} und Folgen, die auf zwei
+Vorgänger zurückgreifen. Die Bausteine \texttt{\textbackslash logicinductionpart},
+\texttt{\textbackslash logicinductionend}, \texttt{\textbackslash logicinductionsign},
+\texttt{\textbackslash logicbyhypothesis} und \texttt{\textbackslash logicwritelines} lassen sich umdefinieren.}
+\en{Alternating signs such as \texttt{(-1)\textasciicircum k} and sequences that use two predecessors are not
+possible. \texttt{\textbackslash logicinductionpart}, \texttt{\textbackslash logicinductionend},
+\texttt{\textbackslash logicinductionsign}, \texttt{\textbackslash logicbyhypothesis} and
+\texttt{\textbackslash logicwritelines} can be redefined.}
+
+\hhgymMacroSection{logicDominoes}
+\begin{NewMacroBox}{logicDominoes}{\oarg{\de{Optionen}\en{options}}}
+\de{Dominosteine als Bild der Induktion: Der erste Stein fällt (Anfang), und jeder Stein wirft den nächsten
+um (Schluss). Jeder gefallene Stein liegt an seinem Nachbarn an.}
+\en{Dominoes as a picture of induction: the first one falls (base case), and every domino knocks over the
+next one (step). Every fallen domino rests on its neighbour.}
+\begin{hhgymTable}
+\OptHead
+\TOline{count}{7}{\de{Zahl der Steine, höchstens 30}\en{number of dominoes, at most 30}}
+\TOline{fallen}{3}{\de{so viele sind schon gefallen; bei 0 zeigt ein Pfeil den Anstoß}\en{so many have already fallen; with 0 an arrow shows the push}}
+\TOline{missing}{---}{\de{Nummern fehlender Steine; dort bricht die Kette ab}\en{numbers of missing dominoes; the chain ends there}}
+\TOline{start}{1}{\de{Nummer des ersten Steins}\en{number of the first domino}}
+\TOline{labels}{true}{\de{\texttt{false}: keine; eine Liste ersetzt $A(1)$, $A(2)$, \dots}\en{\texttt{false}: none; a list replaces $A(1)$, $A(2)$, \dots}}
+\TOline{arrows}{true}{\de{Pfeile vom Stein zum nächsten}\en{arrows from one domino to the next}}
+\TOline{push}{true}{\de{Pfeil am ersten Stein}\en{arrow at the first domino}}
+\TOline{height, thickness}{1.6, 0.28}{\de{Maße in cm}\en{measures in cm}}
+\TOline{distance}{1.1}{\de{Abstand der Steine in cm}\en{distance of the dominoes in cm}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\logicDominoes[fallen=0, count=5]\quad
+\logicDominoes[fallen=3, count=5]\par\medskip
+\logicDominoes[missing=4, count=6, distance=1.2]
+\end{tkzexample}
+\de{Mit \texttt{upto} oder der Bibliothek \texttt{animation} fallen die Steine nacheinander; der Beweis
+erscheint dort Teil für Teil.}
+\en{With \texttt{upto} or the library \texttt{animation} the dominoes fall one after another; the proof
+appears there part by part.}
+
+\subsection{\de{Stile zur Induktion}\en{Styles for induction}}
+\begin{hhgymStyles}
+\hhgymStyle{area}{logic domino}{draw=black, fill=logic1!25, line width=0.6pt, line join=round}{\de{Stein}\en{domino}}
+\hhgymStyle{area}{logic domino fallen}{fill=logic2!45}{\de{Zusatz für gefallene Steine}\en{added for fallen dominoes}}
+\hhgymStyle{line}{logic domino missing}{draw=black!55, dash pattern=on 2pt off 2pt, line width=0.5pt}{\de{Platz eines fehlenden Steins}\en{place of a missing domino}}
+\hhgymStyle{line}{logic domino floor}{draw=black, line width=0.8pt}{\de{Boden}\en{floor}}
+\hhgymStyle{text}{logic domino label}{inner sep=1pt, font=\textbackslash small}{\de{Beschriftung}\en{labels}}
+\hhgymStyle{line}{logic domino arrow}{draw=black!70, line width=0.6pt, -\{Stealth[length=4pt]\}}{\de{Pfeile zum nächsten Stein}\en{arrows to the next domino}}
+\hhgymStyle{line}{logic domino arrow broken}{draw=logic2, dash pattern=on 2pt off 2pt}{\de{Zusatz an einer Lücke}\en{added at a gap}}
+\hhgymStyle{line}{logic domino push}{draw=logic2, line width=1.4pt, -\{Stealth[length=7pt]\}}{\de{Anstoß}\en{push}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{logic domino/.append style={fill=teal!30},
+  logic domino fallen/.append style={fill=yellow!60}}
+\logicDominoes[count=6, arrows=false]
+\end{tkzexample}

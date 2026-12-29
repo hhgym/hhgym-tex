@@ -1,0 +1,37 @@
+%% hhgymlogiclibraryinduction.code.tex -- vollstaendige Induktion
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \logicInduction[<Optionen>]{sum(k, k=1..n) = n(n+1)/2}[<eigener Schluss>]
+%%      auch prod(..), Folgen mit recursion, Ungleichungen 2^n > n^2, Teilbarkeit 6 | n^3-n
+%% \logicDominoes[<Optionen>]     Dominosteine
+%% Rechnung: hhgym-logic-calc-induction.lua, Text und Bild: hhgym-logic-induction.lua
+\usetikzlogiclibrary{sentences}\makeatletter
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  logic domino/.style={draw=black, fill=logic1!25, line width=0.6pt, line join=round},
+  logic domino fallen/.style={fill=logic2!45},
+  logic domino missing/.style={draw=black!55, dash pattern=on 2pt off 2pt, line width=0.5pt},
+  logic domino floor/.style={draw=black, line width=0.8pt},
+  logic domino label/.style={inner sep=1pt, font=\small},
+  logic domino arrow/.style={draw=black!70, line width=0.6pt, -{Stealth[length=4pt]}},
+  logic domino arrow broken/.style={draw=logic2, dash pattern=on 2pt off 2pt},
+  logic domino push/.style={draw=logic2, line width=1.4pt, -{Stealth[length=7pt]}},
+}
+\newcommand\logicInduction[2][]{\@ifnextchar[{\logic@induction{#1}{#2}}{\logic@induction{#1}{#2}[]}}
+\def\logic@induction#1#2[#3]{\begingroup
+  \hhgym@setlang
+  \hhgym@query{hhgym-logic-induction}{text({\logic@fields{Induction}{#1}language='\hhgym@lg',
+    expr=[==[\detokenize{#2}]==],\if\relax\detokenize{#3}\relax\else own=true,\fi})}%
+  \def\logicownstep{#3}%
+  \par\hhgym@result\par\endgroup}
+\newcommand\logicDominoes[1][]{\begingroup
+  \logic@picture{\logic@draw{induction}{Dominoes}{#1}{kind='dominoes'}}\endgroup}
+% Bausteine, zum Umdefinieren
+\newcommand\logicinductionpart[2]{\par\noindent\logicproofhead{#1}#2\par}
+\newcommand\logicinductionend{\logicqed}
+\newcommand\logicinductionsign{{\let\hspace\@gobbletwo\logicqed}}  % dasselbe Zeichen am Ende einer Formel
+\newcommand\logicbyhypothesis[1]{\overset{\text{\hhgym@setlang\def\hhgym@tmp{de}\ifx\hhgym@lg\hhgym@tmp IA\else IH\fi}}{#1}}
+\newcommand\logicwritelines[1]{%
+  \logic@tmpcount=#1\relax\rule{0pt}{\logiclineheight}\hrulefill
+  \loop\ifnum\logic@tmpcount>\@ne\par\noindent\rule{0pt}{\logiclineheight}\hrulefill\advance\logic@tmpcount\m@ne\repeat}
+\endinput
