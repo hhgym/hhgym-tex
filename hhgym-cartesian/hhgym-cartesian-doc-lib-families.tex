@@ -2,10 +2,12 @@
 \hhgymLibrarySection{families}{\de{Geraden- und Ebenenscharen}\en{families of lines and planes}}\label{sec:families}
 \de{Eine Schar entsteht, wenn in den Koordinaten ein Buchstabe steht, etwa $a$ in $E_a\colon x_1+a\,x_3=2$. Man legt sie wie andere
 Objekte fest, am besten mit dem Parameter im Namen. Die Bibliothek unterscheidet Fälle, bestimmt den Parameter aus einer Bedingung,
-findet gemeinsame Punkte und zeichnet mehrere Elemente der Schar. Sie lädt \texttt{products} mit.}
+und findet gemeinsame Punkte. Einzelne Elemente legt \cs{cartMember} fest (Abschnitt~\ref{sec:planes}), mehrere zeichnet
+\cs{cartFamily} (Abschnitt~\ref{sec:construct}). Sie lädt \texttt{vectors} und \texttt{spheres} mit.}
 \en{A family arises if the coordinates contain a letter, such as $a$ in $E_a\colon x_1+a\,x_3=2$. It is defined like other objects,
-preferably with the parameter in its name. The library distinguishes cases, finds the parameter from a condition, finds common points
-and draws several members of the family. It also loads \texttt{products}.}
+preferably with the parameter in its name. The library distinguishes cases, finds the parameter from a condition, and finds common points.
+Single members are defined by \cs{cartMember} (section~\ref{sec:planes}), several are drawn by \cs{cartFamily}
+(section~\ref{sec:construct}). It also loads \texttt{vectors} and \texttt{spheres}.}
 
 \de{Diese Scharen kommen in den Beispielen vor:}
 \en{The examples use these families:}
@@ -16,31 +18,10 @@ and draws several members of the family. It also loads \texttt{products}.}
 $\cartForm{g_a}$\qquad $\cartForm{E_a}$\qquad $\cartForm{F}$
 \end{tkzexample}
 
-\hhgymMacroSection{cartMember}
-\begin{NewMacroBox}{cartMember}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schar}\en{family}}\marg{\de{Werte}\en{values}}}
-\de{Setzt Werte für den Parameter ein und legt die Elemente fest. $E_a$ mit $a=2$ heißt danach \texttt{E\_2}, mit $a=-1$
-\texttt{E\_m1} und mit $a=\frac12$ \texttt{E\_1d2}. Unter diesen Namen gehen sie in allen Befehlen, auch im Bild. Scharen von Punkten
-und Vektoren sind erlaubt.}
-\en{Inserts values for the parameter and defines the members. $E_a$ with $a=2$ is then called \texttt{E\_2}, with $a=-1$
-\texttt{E\_m1} and with $a=\frac12$ \texttt{E\_1d2}. These names work in all commands, in pictures too. Families of points and vectors
-are allowed.}
-\begin{hhgymTable}
-\OptHead
-\TOline{name}{---}{\de{eigene Namen, durch Kommas getrennt}\en{your own names, separated by commas}}
-\TOline{form}{---}{\de{Form wie bei \cs{cartForm}}\en{form as in \cs{cartForm}}}
-\TOline{variables}{---}{\de{\texttt{xyz} schreibt $x$, $y$, $z$}\en{\texttt{xyz} writes $x$, $y$, $z$}}
-\TOline{hide}{false}{\de{nur festlegen, nichts schreiben}\en{only define, write nothing}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\cartMember{E_a}{-1, 0, 2}\par\medskip
-\cartMember[name=k]{g_a}{a=1/2}
-\end{tkzexample}
-
 \subsection{\de{Lage mit Fallunterscheidung}\en{Relative position with cases}}
-\de{\cs{cartPosition} erkennt Scharen von selbst. Der Rechenweg sucht die Werte des Parameters, bei denen sich die Lage ändert, und endet
+\de{\cs{cartPosition} aus der Bibliothek \texttt{positions} erkennt Scharen von selbst. Der Rechenweg sucht die Werte des Parameters, bei denen sich die Lage ändert, und endet
 mit einer Übersicht aller Fälle. Mit \texttt{gap} bleiben darin Kästchen frei. Es darf nur ein Parameter offen sein.}
-\en{\cs{cartPosition} recognises families by itself. The calculation looks for the values of the parameter at which the position
+\en{\cs{cartPosition} of the library \texttt{positions} recognises families by itself. The calculation looks for the values of the parameter at which the position
 changes, and ends with a list of all cases. With \texttt{gap} boxes are left empty in it. Only one parameter may be open.}
 \begin{tkzexample}[vbox]
 \cartPosition{g_a,F}
@@ -127,91 +108,4 @@ as \texttt{s} or \texttt{S}.}
 \end{NewMacroBox}
 \begin{tkzexample}[vbox]
 \cartCarrier[name=K]{g_a}
-\end{tkzexample}
-
-\hhgymMacroSection{cartFamily}
-\begin{NewMacroBox}{cartFamily}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schar}\en{family}}}
-\de{Zeichnet mehrere Elemente einer Schar in eine Szene. Die Farbe geht vom ersten zum letzten Wert von \texttt{color} zu
-\texttt{to color} über.}
-\en{Draws several members of a family into a scene. From the first to the last value the colour changes from \texttt{color} to
-\texttt{to color}.}
-\begin{hhgymTable}
-\OptHead
-\TOline{values}{\{-1,0,1,2\}}{\de{Werte des Parameters}\en{values of the parameter}}
-\TOline{color}{cartarrow}{\de{Farbe zum ersten Wert}\en{colour for the first value}}
-\TOline{to color}{cartresult}{\de{Farbe zum letzten Wert}\en{colour for the last value}}
-\TOline{labels}{---}{\de{\texttt{value} schreibt $a=2$ statt $E_2$, \texttt{none} nichts}\en{\texttt{value} writes $a=2$ instead of $E_2$, \texttt{none} nothing}}
-\TOline{common}{false}{\de{Trägergerade oder gemeinsamen Punkt zeichnen, auch mit eigenem Namen}\en{draw the common line or point, also with your own name}}
-\TOline{carrier}{false}{\de{Ebene zeichnen, in der alle Geraden liegen, auch mit eigenem Namen}\en{draw the plane that contains all lines, also with your own name}}
-\TOline{vectors}{false}{\de{Vektoren wie bei \cs{cartLine} und \cs{cartPlane}}\en{vectors as in \cs{cartLine} and \cs{cartPlane}}}
-\TOline{names}{---}{\de{eigene Bezeichnungen der Vektoren}\en{your own symbols for the vectors}}
-\TOline{shape, opacity}{---}{\de{Ebenen: wie bei \cs{cartPlane}}\en{planes: as in \cs{cartPlane}}}
-\TOline{from, to, width, dashed}{---}{\de{Geraden: wie bei \cs{cartLine}}\en{lines: as in \cs{cartLine}}}
-\hhgymPlace{\de{Name des Elements}\en{name of the member}}{\{E\_2=left\}}{2mm}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\begin{cartscene}
-  \cartAxes[to=4]
-  \cartFamily[values={-1,0,1,3}, labels=value, common, carrier]{g_a}
-\end{cartscene}
-\end{tkzexample}
-\de{Ein Ebenenbüschel mit seiner Trägergeraden:}
-\en{A pencil of planes with its common line:}
-\begin{tkzexample}[vbox]
-\cartDefinePlane{L_a}{x+a*z=2}
-\begin{cartscene}
-  \cartAxes[to=3]
-  \cartFamily[values={0,1/2,2}, common]{L_a}
-\end{cartscene}
-\end{tkzexample}
-\de{In der Ebene geht es genauso, hier mit den Vektoren einer Geraden:}
-\en{It works in the plane as well, here with the vectors of one line:}
-\begin{tkzexample}[vbox]
-\cartDefineLine{k_a}{(1,2)+r*(2,a)}
-\begin{cartscene}[dim=2]
-  \cartAxes
-  \cartFamily[values={-2,0,3}, common]{k_a}
-  \cartFamily[values=1, labels=none, vectors]{k_a}
-\end{cartscene}
-\end{tkzexample}
-
-\hhgymMacroSection{cartFamilyPicture}
-\begin{NewMacroBox}{cartFamilyPicture}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bild}\en{picture}}}
-\de{Zeigt ein Musterbild einer Schar ohne Achsen und Koordinaten. Alle Namen stehen in den folgenden Beispielen.}
-\en{Shows a model picture of a family without axes and coordinates. All names are in the examples below.}
-\begin{hhgymTable}
-\OptHead
-\TOline{caption}{false}{\de{Beschriftung unter das Bild schreiben}\en{write a caption below the picture}}
-\TOline{vectors}{false}{\de{Vektoren eines Elements und der Ebene einzeichnen; eine Auswahl geht mit \texttt{vectors=\{position, direction, normal\}}}\en{draw the vectors of one member and of the plane; a selection with \texttt{vectors=\{position, direction, normal\}}}}
-\TOline{names}{---}{\de{eigene Bezeichnungen, zum Beispiel \texttt{u=\textbackslash vec\{r\}} oder \texttt{g=k}}\en{your own symbols, for example \texttt{u=\textbackslash vec\{r\}} or \texttt{g=k}}}
-\TOline{index}{true}{\de{Name des Objekts als Index am Vektor}\en{name of the object as an index of the vector}}
-\TOline{scale}{0.8}{\de{Größe, mit \texttt{vectors} ist 1 vorgegeben}\en{size, the default is 1 with \texttt{vectors}}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\de{Ebenenscharen:}
-\en{Families of planes:}
-\begin{tkzexample}[vbox]
-\cartFamilyPicture[caption]{planes parallel}\quad
-\cartFamilyPicture[caption]{planes pencil}\quad
-\cartFamilyPicture[caption]{planes point}
-\end{tkzexample}
-\de{Geradenscharen in einer Ebene und im Raum:}
-\en{Families of lines in a plane and in space:}
-\begin{tkzexample}[vbox]
-\cartFamilyPicture[caption]{lines parallel}\qquad
-\cartFamilyPicture[caption]{lines pencil}\par\medskip
-\cartFamilyPicture[caption]{lines space}\qquad
-\cartFamilyPicture[caption]{lines skew}
-\end{tkzexample}
-\de{Geraden durch einen Punkt und eine Ebene; genau eine der gezeigten Geraden ist parallel:}
-\en{Lines through a point and a plane; exactly one of the lines shown is parallel:}
-\begin{tkzexample}[vbox]
-\cartFamilyPicture[caption]{line plane}
-\end{tkzexample}
-\de{Mit \texttt{vectors}:}
-\en{With \texttt{vectors}:}
-\begin{tkzexample}[vbox]
-\cartFamilyPicture[vectors]{lines parallel}\qquad
-\cartFamilyPicture[vectors]{lines skew}
 \end{tkzexample}

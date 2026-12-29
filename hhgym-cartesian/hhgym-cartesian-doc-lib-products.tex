@@ -1,10 +1,12 @@
 % hhgym-cartesian, Bibliothek / library products
 \hhgymLibrarySection{products}{\de{Skalar-, Vektor- und Spatprodukt}\en{scalar, cross and triple product}}\label{sec:products}
 \de{Die Bibliothek rechnet Produkte von Vektoren mit Rechenweg aus und benutzt sie für Projektionen, Flächeninhalte, Volumen und die
-Hessesche Normalenform. Sie zeichnet die aufgespannten Figuren und Körper und lädt \texttt{metric} selbst. Vektoren gibt man als Namen,
+Hessesche Normalenform. Die aufgespannten Figuren und Körper zeichnet \cs{cartSpan} aus der Bibliothek \texttt{construct}. Sie lädt
+\texttt{vectors} und \texttt{spheres} mit. Vektoren gibt man als Namen,
 als Rechnung wie \texttt{a+2b}, als \texttt{AB} oder mit Koordinaten an.}
 \en{The library computes products of vectors with the calculation and uses them for projections, areas, volumes and the Hesse normal
-form. It draws the spanned figures and solids and loads \texttt{metric} automatically. Vectors are given as names, as terms such as
+form. The spanned figures and solids are drawn by \cs{cartSpan} of the library \texttt{construct}. It also loads \texttt{vectors} and
+\texttt{spheres}. Vectors are given as names, as terms such as
 \texttt{a+2b}, as \texttt{AB} or by coordinates.}
 
 \hhgymMacroSection{cartDot}
@@ -127,105 +129,4 @@ form. It draws the spanned figures and solids and loads \texttt{metric} automati
 \begin{tkzexample}[vbox]
 \cartDefinePlane{E}{2x-y+2z=6}
 \cartHesse{E}
-\end{tkzexample}
-
-\hhgymMacroSection{cartSpan}
-\begin{NewMacroBox}{cartSpan}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte oder Vektoren}\en{points or vectors}}}
-\de{Zeichnet in eine \texttt{cartscene} die Figur oder den Körper zu den Vektoren oder Punkten.}
-\en{Draws the figure or solid of the vectors or points in a \texttt{cartscene}.}
-\begin{hhgymTable}
-\OptHead
-\TOline{figure}{---}{\de{wie bei \cs{cartArea} und \cs{cartVolume}, mit denselben Vorgaben}\en{as for \cs{cartArea} and \cs{cartVolume}, with the same defaults}}
-\TOline{from}{O}{\de{Punkt, an dem die Vektoren beginnen}\en{point at which the vectors start}}
-\TOline{arrows}{---}{\de{Vektoren als Pfeile; bei Vektoren \texttt{true}, bei Punkten \texttt{false}}\en{vectors as arrows; \texttt{true} for vectors, \texttt{false} for points}}
-\TOline{cross}{false}{\de{Vektorprodukt der ersten beiden Vektoren als Pfeil; eine Zahl staucht oder streckt ihn}\en{cross product of the first two vectors as an arrow; a number scales it}}
-\TOline{height}{false}{\de{Höhe des Körpers mit rechtem Winkel}\en{height of the solid with a right angle}}
-\TOline{label}{none}{\de{\texttt{value}: Flächeninhalt oder Volumen; sonst eigener Text}\en{\texttt{value}: area or volume; otherwise your own text}}
-\TOline{color}{cartplane}{\de{Farbe der Flächen}\en{colour of the faces}}
-\TOline{opacity}{0.4}{\de{Deckkraft, bei Körpern 0.15}\en{opacity, 0.15 for solids}}
-\hhgymPlace{a, b, c, cross, h, figure}{\{h=left\}}{\{a=2mm\}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\begin{cartscene}[scale=0.65]
-  \cartAxes[numbers=none]
-  \cartSpan[cross=0.6]{a,b}
-\end{cartscene}\quad
-\begin{cartscene}[scale=0.65]
-  \cartAxes[numbers=none]
-  \cartSpan[height]{A,B,C,D}\cartPoint{A,B,D}
-\end{cartscene}\par\medskip
-\begin{cartscene}[dim=2, scale=0.55]
-  \cartAxes[numbers=one]
-  \cartSpan[figure=quadrilateral, label=value]{R,S,T,U}
-  \cartPoint{R,S,T,U}
-\end{cartscene}
-\end{tkzexample}
-
-\hhgymMacroSection{cartProjection}
-\begin{NewMacroBox}{cartProjection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektoren}\en{vectors}}}
-\de{Zeichnet zwei Vektoren und die Projektion des ersten auf den zweiten.}
-\en{Draws two vectors and the projection of the first onto the second.}
-\begin{hhgymTable}
-\OptHead
-\TOline{name}{---}{\de{legt die Projektion unter diesem Namen fest}\en{defines the projection under this name}}
-\TOline{from}{O}{\de{gemeinsamer Anfangspunkt}\en{common starting point}}
-\TOline{arrows}{true}{\de{die beiden Vektoren zeichnen}\en{draw the two vectors}}
-\TOline{mark}{true}{\de{Zeichen für den rechten Winkel}\en{right-angle mark}}
-\TOline{label}{---}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
-\TOline{color}{cartresult}{\de{Farbe der Projektion}\en{colour of the projection}}
-\hhgymPlace{a, b, projection}{\{b=above\}}{\{a=2mm\}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\begin{cartscene}[dim=2]
-  \cartDefine{u=(1,3), v=(4,1)}
-  \cartAxes
-  \cartProjection{u,v}
-\end{cartscene}
-\end{tkzexample}
-
-\hhgymMacroSection{cartProductPicture}
-\begin{NewMacroBox}{cartProductPicture}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bild}\en{picture}}}
-\de{Zeigt ein Musterbild ohne Achsen und Koordinaten. Alle Namen stehen in den folgenden Beispielen.}
-\en{Shows a model picture without axes and coordinates. All names are in the examples below.}
-\begin{hhgymTable}
-\OptHead
-\TOline{caption}{false}{\de{Beschriftung unter das Bild schreiben}\en{write a caption below the picture}}
-\TOline{vectors}{false}{\de{Vektoren einzeichnen: Ortsvektoren, Richtungsvektoren, Normalenvektoren; eine Auswahl geht mit \texttt{vectors=\{position, direction, normal\}}}\en{draw the vectors: position, direction and normal vectors; a selection with \texttt{vectors=\{position, direction, normal\}}}}
-\TOline{names}{---}{\de{eigene Bezeichnungen: \texttt{u=\textbackslash vec\{r\}} für alle Vektoren dieser Art, \texttt{u\_g=..} für einen einzelnen, \texttt{g=k} für ein Objekt}\en{your own symbols: \texttt{u=\textbackslash vec\{r\}} for all vectors of this kind, \texttt{u\_g=..} for a single one, \texttt{g=k} for an object}}
-\TOline{index}{true}{\de{Name des Objekts als Index am Vektor}\en{name of the object as an index of the vector}}
-\TOline{scale}{0.8}{\de{Größe, mit \texttt{vectors} ist 1 vorgegeben}\en{size, the default is 1 with \texttt{vectors}}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\de{Projektion und Vorzeichen des Skalarprodukts:}
-\en{Projection and sign of the scalar product:}
-\begin{tkzexample}[vbox]
-\cartProductPicture[caption, scale=0.8]{projection acute}\qquad
-\cartProductPicture[caption, scale=0.8]{projection orthogonal}\qquad
-\cartProductPicture[caption, scale=0.8]{projection obtuse}
-\end{tkzexample}
-\de{Vektorprodukt und Flächen:}
-\en{Cross product and areas:}
-\begin{tkzexample}[vbox]
-\cartProductPicture[caption, scale=0.8]{cross}\qquad
-\cartProductPicture[caption, scale=0.8]{cross reversed}\par\medskip
-\cartProductPicture[caption, scale=0.8]{parallelogram}\qquad
-\cartProductPicture[caption, scale=0.8]{triangle}
-\end{tkzexample}
-\de{Spatprodukt und Volumen:}
-\en{Triple product and volumes:}
-\begin{tkzexample}[vbox]
-\cartProductPicture[caption, scale=0.8]{parallelepiped}\qquad
-\cartProductPicture[caption, scale=0.8]{prism}\par\medskip
-\cartProductPicture[caption, scale=0.8]{pyramid}\qquad
-\cartProductPicture[caption, scale=0.8]{tetrahedron}\par\medskip
-\cartProductPicture[caption, scale=0.8]{height}\qquad
-\cartProductPicture[caption, scale=0.8]{coplanar}
-\end{tkzexample}
-\de{Mit \texttt{vectors} kommt der Ortsvektor $\vec p$ der gemeinsamen Ecke dazu:}
-\en{With \texttt{vectors} the position vector $\vec p$ of the common corner is added:}
-\begin{tkzexample}[vbox]
-\cartProductPicture[vectors]{projection acute}\qquad
-\cartProductPicture[vectors]{parallelepiped}
 \end{tkzexample}

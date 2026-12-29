@@ -8,12 +8,11 @@ local P = require("hhgym-cartesian-calc-planes")
 local B = require("hhgym-cartesian-calc-spheres")
 local T = require("hhgym-cartesian-calc-construct")
 local D = require("hhgym-cartesian-calc-bodies")
-local G = require("hhgym-cartesian-construct")
 local K = require("hhgym-base")
 local M = {}
 local set, bool, trim, number, list = C.set, K.bool, K.trim, C.number, C.list
 local add, sub, norm = C.vadd, C.vsub, C.vnorm
-local dot, unit, cross = G.dot, G.unit, G.cross
+local dot, unit, cross = C.dot, C.unit, C.cross
 
 -- Projektion in Zahlen auf die Ebene f
 local function numeric(f, o)
@@ -137,7 +136,7 @@ function C.commands.shadow(op, s)
               c, r, axis = add(c, e, r * r / d / d), r * math.sqrt(1 - r * r / d / d), e
             else axis = u end
           end
-          local W, V = {}, G.ring(c, r, axis)
+          local W, V = {}, C.ring(c, r, axis)
           V[#V] = nil
           for i, v in ipairs(V) do W[i] = F(v) end
           outline(W)

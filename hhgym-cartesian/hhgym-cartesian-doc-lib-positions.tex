@@ -1,9 +1,13 @@
 % hhgym-cartesian, Bibliothek / library positions
 \hhgymLibrarySection{positions}{\de{Lagebeziehungen}\en{relative positions}}\label{sec:positions}
-\de{Wie liegen Punkte, Geraden und Ebenen zueinander? Die Bibliothek beantwortet die Frage mit vollständigem Rechenweg, zeichnet das
-Schnittgebilde und zeigt die Fallunterscheidung als Schema. Sie lädt \texttt{planes} selbst.}
-\en{How do points, lines and planes lie relative to each other? The library answers the question with a complete calculation, draws the
-intersection and shows the distinction of cases as a diagram. It loads \texttt{planes} automatically.}
+\de{Wie liegen Punkte, Geraden, Ebenen, Kreise und Kugeln zueinander? Die Bibliothek beantwortet die Frage mit vollständigem Rechenweg, zeigt
+die Fallunterscheidung als Schema und bestimmt Tangenten. Das Schnittgebilde zeichnet \cs{cartIntersection}
+(Abschnitt~\ref{sec:relations}), Musterbilder zu allen Lagen liefert \cs{cartFigure} (Abschnitt~\ref{sec:figures}). Sie lädt
+\texttt{vectors} und \texttt{spheres} mit.}
+\en{How do points, lines, planes, circles and spheres lie relative to each other? The library answers the question with a complete
+calculation, shows the distinction of cases as a diagram and finds tangents. The intersection is drawn by \cs{cartIntersection}
+(section~\ref{sec:relations}), model pictures of all positions come from \cs{cartFigure} (section~\ref{sec:figures}). It also loads
+\texttt{vectors} and \texttt{spheres}.}
 \begin{hhgymTable}
 \ArgHead
 \TAline{\de{Punkt, Gerade}\en{point, line}}{A,g}{\de{auf der Geraden oder nicht; genauso \texttt{A,E}}\en{on the line or not; likewise \texttt{A,E}}}
@@ -12,8 +16,8 @@ intersection and shows the distinction of cases as a diagram. It loads \texttt{p
 \TAline{\de{zwei Ebenen}\en{two planes}}{E,F}{\de{identisch, echt parallel oder Schnittgerade}\en{identical, parallel or line of intersection}}
 \TAline{\de{drei Ebenen}\en{three planes}}{E,F,G}{\de{gemeinsamer Punkt, gemeinsame Gerade oder kein gemeinsamer Punkt, mit allen Unterfällen}\en{common point, common line or no common point, with all subcases}}
 \end{hhgymTable}
-\de{Enthält eine Gerade oder Ebene einen Parameter, hängt die Lage von ihm ab. Er braucht dann vorher einen Wert.}
-\en{If a line or plane contains a parameter, the position depends on it. The parameter then needs a value first.}
+\de{Enthält eine Gerade oder Ebene einen Parameter, hängt die Lage von ihm ab. Der Rechenweg unterscheidet dann Fälle, siehe Abschnitt~\ref{sec:families}.}
+\en{If a line or plane contains a parameter, the position depends on it. The calculation then distinguishes cases, see section~\ref{sec:families}.}
 
 \hhgymMacroSection{cartPosition}
 \begin{NewMacroBox}{cartPosition}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
@@ -74,127 +78,6 @@ its name.}
 \cartDefinePlane{B}{y+z=2}
 \cartDefinePlane{C}{z=0}
 \cartPosition{A,B,C}
-\end{tkzexample}
-
-\hhgymMacroSection{cartPositionPicture}
-\begin{NewMacroBox}{cartPositionPicture}{\oarg{\de{Optionen}\en{options}}\marg{\de{Lage oder Namen}\en{position or names}}}
-\de{Zeigt ein Musterbild zu einer Lage, ohne Achsen und Koordinaten. Mit Namen wählt der Befehl das Bild, das zu diesen Objekten passt.}
-\en{Shows a model picture of a position, without axes and coordinates. With names the command picks the picture that fits these objects.}
-\begin{hhgymTable}
-\ArgHead
-\TAline{\de{Lage}\en{position}}{lines skew}{\de{alle Namen stehen in den folgenden Beispielen}\en{all names are in the examples below}}
-\TAline{\de{Namen}\en{names}}{g,h}{\de{Bild passend zu den Objekten}\en{the picture for these objects}}
-\end{hhgymTable}
-\begin{hhgymTable}
-\OptHead
-\TOline{caption}{false}{\de{Beschriftung unter das Bild schreiben}\en{write a caption below the picture}}
-\TOline{vectors}{false}{\de{Vektoren einzeichnen: Ortsvektoren, Richtungsvektoren, Normalenvektoren; eine Auswahl geht mit \texttt{vectors=\{position, direction, normal\}}}\en{draw the vectors: position, direction and normal vectors; a selection with \texttt{vectors=\{position, direction, normal\}}}}
-\TOline{names}{---}{\de{eigene Bezeichnungen: \texttt{u=\textbackslash vec\{r\}} für alle Vektoren dieser Art, \texttt{u\_g=..} für einen einzelnen, \texttt{g=k} für ein Objekt}\en{your own symbols: \texttt{u=\textbackslash vec\{r\}} for all vectors of this kind, \texttt{u\_g=..} for a single one, \texttt{g=k} for an object}}
-\TOline{index}{true}{\de{Name des Objekts als Index am Vektor}\en{name of the object as an index of the vector}}
-\TOline{scale}{0.8}{\de{Größe, mit \texttt{vectors} ist 1 vorgegeben}\en{size, the default is 1 with \texttt{vectors}}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\de{Punkt und Gerade, Punkt und Ebene:}
-\en{Point and line, point and plane:}
-\begin{tkzexample}[vbox]
-\cartPositionPicture[caption, scale=0.7]{point line on}\qquad
-\cartPositionPicture[caption, scale=0.7]{point line off}\par\medskip
-\cartPositionPicture[caption, scale=0.7]{point plane on}\qquad
-\cartPositionPicture[caption, scale=0.7]{point plane off}
-\end{tkzexample}
-\de{Zwei Geraden:}
-\en{Two lines:}
-\begin{tkzexample}[vbox]
-\cartPositionPicture[caption, scale=0.7]{lines identical}\qquad
-\cartPositionPicture[caption, scale=0.7]{lines parallel}\par\medskip
-\cartPositionPicture[caption, scale=0.7]{lines intersecting}\qquad
-\cartPositionPicture[caption, scale=0.7]{lines skew}
-\end{tkzexample}
-\de{Gerade und Ebene:}
-\en{Line and plane:}
-\begin{tkzexample}[vbox]
-\cartPositionPicture[caption, scale=0.7]{line plane contained}\qquad
-\cartPositionPicture[caption, scale=0.7]{line plane parallel}\qquad
-\cartPositionPicture[caption, scale=0.7]{line plane intersecting}
-\end{tkzexample}
-\de{Zwei Ebenen:}
-\en{Two planes:}
-\begin{tkzexample}[vbox]
-\cartPositionPicture[caption, scale=0.7]{planes identical}\qquad
-\cartPositionPicture[caption, scale=0.7]{planes parallel}\qquad
-\cartPositionPicture[caption, scale=0.7]{planes intersecting}
-\end{tkzexample}
-\de{Drei Ebenen mit gemeinsamen Punkten:}
-\en{Three planes with common points:}
-\begin{tkzexample}[vbox]
-\cartPositionPicture[caption, scale=0.65]{three planes point}\qquad
-\cartPositionPicture[caption, scale=0.65]{three planes line}\par\medskip
-\cartPositionPicture[caption, scale=0.65]{three planes two identical}\qquad
-\cartPositionPicture[caption, scale=0.65]{three planes identical}
-\end{tkzexample}
-\de{Drei Ebenen ohne gemeinsamen Punkt:}
-\en{Three planes without a common point:}
-\begin{tkzexample}[vbox]
-\cartPositionPicture[caption, scale=0.65]{three planes prism}\qquad
-\cartPositionPicture[caption, scale=0.65]{three planes two}\par\medskip
-\cartPositionPicture[caption, scale=0.65]{three planes parallel}\qquad
-\cartPositionPicture[caption, scale=0.65]{three planes identical parallel}
-\end{tkzexample}
-\de{Mit \texttt{vectors} sieht man, welche Vektoren die Lage bestimmen: Ortsvektoren $\vec a,\vec p$, Richtungsvektoren $\vec u,\vec v$ und
-Normalenvektoren $\vec n$. Bei zwei oder drei Ebenen sind nur die Normalenvektoren vorgegeben, die übrigen wählt man aus:}
-\en{With \texttt{vectors} you see which vectors determine the position: position vectors $\vec a,\vec p$, direction vectors $\vec u,\vec v$
-and normal vectors $\vec n$. For two or three planes only the normal vectors are shown by default, the others can be selected:}
-\begin{tkzexample}[vbox]
-\cartPositionPicture[vectors]{point line off}\quad
-\cartPositionPicture[vectors]{lines parallel}\par\medskip
-\cartPositionPicture[vectors]{lines skew}\quad
-\cartPositionPicture[vectors]{line plane intersecting}\par\medskip
-\cartPositionPicture[vectors]{planes intersecting}\quad
-\cartPositionPicture[vectors={position, direction}]{planes parallel}
-\end{tkzexample}
-\de{Eigene Bezeichnungen gibt man mit \texttt{names} an. \cs{cartpictureset}\marg{Optionen} setzt Vorgaben für alle folgenden
-Musterbilder, auch für die der anderen Bibliotheken:}
-\en{Your own symbols are given with \texttt{names}. \cs{cartpictureset}\marg{options} sets defaults for all following model
-pictures, including those of the other libraries:}
-\begin{tkzexample}[vbox]
-{\cartpictureset{vectors, names={p=\vec{s}, u=\vec{r}}}
-\cartPositionPicture{lines skew}\quad
-\cartPositionPicture[names={p_g=\vec{a}, p_h=\vec{b},
-  u_g=\vec{u}, u_h=\vec{v}, g=g_1, h=g_2}]{lines parallel}\par\medskip
-\cartPositionPicture[index=false]{line plane intersecting}}
-\end{tkzexample}
-
-\hhgymMacroSection{cartIntersection}
-\begin{NewMacroBox}{cartIntersection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
-\de{Zeichnet Schnittpunkt oder Schnittgerade in eine \texttt{cartscene}. Geraden und Ebenen selbst zeichnet man mit
-\cs{cartLine} und \cs{cartPlane}.}
-\en{Draws the common point or line in a \texttt{cartscene}. The lines and planes themselves are drawn with \cs{cartLine}
-and \cs{cartPlane}.}
-\begin{hhgymTable}
-\OptHead
-\TOline{name}{S, s}{\de{Name des Schnittgebildes; bei \texttt{pairs} drei Namen, sonst \texttt{s1}, \texttt{s2}, \texttt{s3}}\en{name of the intersection; three names with \texttt{pairs}, otherwise \texttt{s1}, \texttt{s2}, \texttt{s3}}}
-\TOline{pairs}{false}{\de{bei drei Ebenen je zwei miteinander schneiden}\en{with three planes intersect them in pairs}}
-\TOline{coordinates}{false}{\de{Koordinaten des Punkts dazuschreiben}\en{add the coordinates of the point}}
-\TOline{dot}{true}{\de{Punkt zeichnen}\en{draw the dot}}
-\TOline{color}{cartresult}{\de{Farbe}\en{colour}}
-\TOline{width}{1}{\de{Breite der Schnittgeraden in pt}\en{width of the line in pt}}
-\TOline{dashed}{false}{\de{Schnittgerade gestrichelt}\en{dashed line}}
-\TOline{label}{\de{Name}\en{name}}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
-\TOline{vectors}{false}{\de{Ortsvektor des Schnittpunkts, Orts- und Richtungsvektor der Schnittgeraden}\en{position vector of the common point, position and direction vector of the common line}}
-\hhgymPlace{S, s}{above right}{0.1}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\begin{cartscene}[scale=0.6]
-  \cartAxes[numbers=none]
-  \cartPlane{E}\cartLine{h}
-  \cartIntersection[pos=below]{h,E}
-\end{cartscene}
-\begin{cartscene}[scale=0.9]
-  \cartAxes[numbers=none, to=3]
-  \cartPlane{A,B,C}
-  \cartIntersection[pairs]{A,B,C}
-\end{cartscene}
 \end{tkzexample}
 
 \hhgymMacroSection{cartPositionScheme}
@@ -272,4 +155,104 @@ highlighted. The boxes on the path then also show the calculation in short, the 
   cart branch/.append style={thick}, cart scheme/.style={x=1.1cm},
   cart answer/.append style={text=cartline}}
 \cartPositionScheme[highlight=false]{E,F}}
+\end{tkzexample}
+
+\subsection{\de{Lage von Kreisen und Kugeln}\en{Position of circles and spheres}}
+\de{\cs{cartPosition} kennt auch Kreise und Kugeln, zusammen mit einem Punkt, einer Geraden, einer Ebene oder einer zweiten Kugel.
+Schnittpunkte heißen $S_1$ und $S_2$, ein Berührpunkt $T$; \texttt{name} gibt eigene Namen.}
+\en{\cs{cartPosition} also accepts circles and spheres, together with a point, a line, a plane or a second sphere. Common points are
+called $S_1$ and $S_2$, a point of contact $T$; \texttt{name} gives your own names.}
+\begin{tkzexample}[vbox]
+\cartDefineSphere{K}{(1,2,1), r=3}
+\cartDefineLine{g}{(1,2,-5)+r*(0,0,1)}
+\cartPosition{K,g}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{E}{z=2}
+\cartPosition{K,E}
+\end{tkzexample}
+\de{Zwei Kugeln:}
+\en{Two spheres:}
+\begin{tkzexample}[vbox]
+\cartDefineSphere{L}{(5,2,1), r=3}
+\cartPosition{K,L}
+\end{tkzexample}
+\de{Auch \cs{cartPositionScheme} geht. Ohne Namen heißen die Arten \texttt{point sphere}, \texttt{line sphere}, \texttt{plane sphere},
+\texttt{spheres}, \texttt{point circle}, \texttt{line circle} und \texttt{circles}.}
+\en{\cs{cartPositionScheme} works as well. Without names the kinds are called \texttt{point sphere}, \texttt{line sphere},
+\texttt{plane sphere}, \texttt{spheres}, \texttt{point circle}, \texttt{line circle} and \texttt{circles}.}
+\begin{tkzexample}[vbox]
+\cartPositionScheme{K,E}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartPositionScheme{K,L}
+\end{tkzexample}
+\de{Diese Schlüssel kommen bei \texttt{texts} dazu:}
+\en{These keys are added to \texttt{texts}:}
+\begin{hhgymTable}
+\OptHead
+\TOline{distance point, distance line}{---}{\de{Fragen nach dem Abstand von Punkt oder Gerade}\en{questions for the distance of the point or line}}
+\TOline{distance plane}{---}{\de{Frage nach dem Abstand der Ebene}\en{question for the distance of the plane}}
+\TOline{sum, difference}{---}{\de{Fragen bei zwei Kugeln: Vergleich mit $r_1+r_2$ und mit $|r_1-r_2|$}\en{questions for two spheres: comparison with $r_1+r_2$ and with $|r_1-r_2|$}}
+\TOline{less, equal, greater}{---}{\de{Antworten $d<r$, $d=r$, $d>r$}\en{answers $d<r$, $d=r$, $d>r$}}
+\TOline{larger, same, smaller, zero}{---}{\de{Antworten bei zwei Kugeln: größer, gleich, kleiner, beide 0}\en{answers for two spheres: greater, equal, smaller, both 0}}
+\TOline{point inside, point on, point outside}{---}{\de{Ergebnisse für einen Punkt}\en{results for a point}}
+\TOline{secant, tangent, passant}{---}{\de{Ergebnisse für eine Gerade}\en{results for a line}}
+\TOline{circle, tangent plane, no point}{---}{\de{Ergebnisse für eine Ebene}\en{results for a plane}}
+\TOline{separate, external, two points}{---}{\de{getrennt, berühren sich außen, zwei Schnittpunkte}\en{separate, touch from outside, two common points}}
+\TOline{internal, within}{---}{\de{berühren sich innen, eine liegt in der anderen}\en{touch from inside, one lies in the other}}
+\end{hhgymTable}
+
+\subsection{\de{Tangenten}\en{Tangents}}
+\hhgymMacroSection{cartTangent}
+\begin{NewMacroBox}{cartTangent}{\oarg{\de{Optionen}\en{options}}\marg{K,A}}
+\de{Bestimmt Tangenten an einen Kreis oder Tangentialebenen an eine Kugel und legt sie fest. Steht hinter dem Komma ein Punkt auf der
+Kugel, entsteht die Tangentialebene in diesem Punkt. Bei einem Punkt außerhalb eines Kreises sind es zwei Tangenten, bei einer Kugel
+der Berührkreis. Steht dort eine Gerade oder Ebene, sind die beiden Parallelen gesucht, die berühren.
+Das Bild dazu zeichnet \cs{cartDrawTangent}.}
+\en{Finds tangents to a circle or tangent planes to a sphere and defines them. If a point of the sphere follows the comma, the result is
+the tangent plane at this point. For a point outside a circle there are two tangents, for a sphere the circle of contact. For a line or
+plane the two parallels that touch are found. The pictures for them are drawn by \cs{cartDrawTangent}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{t, E\_T}{\de{Namen; bei zwei Ergebnissen \texttt{t1}, \texttt{t2} oder \texttt{E\_T1}, \texttt{E\_T2}. Beim Berührkreis bekommt die Ebene, in der er liegt, diesen Namen}\en{names; for two results \texttt{t1}, \texttt{t2} or \texttt{E\_T1}, \texttt{E\_T2}. For the circle of contact its plane gets this name}}
+\TOline{gap}{false}{\de{Kästchen statt des Ergebnisses}\en{box instead of the result}}
+\TOline{layout}{lines}{\de{\texttt{display} oder \texttt{result} (nur das Ergebnis)}\en{\texttt{display} or \texttt{result} (only the result)}}
+\TOline{variables}{---}{\de{\texttt{xyz} schreibt $x$, $y$, $z$}\en{\texttt{xyz} writes $x$, $y$, $z$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(2,4,3)}
+\cartTangent{K,A}\par
+\begin{cartscene}[scale=0.55]
+  \cartSphere{K}\cartDrawTangent[size=2.2,vectors]{K,A}
+\end{cartscene}
+\end{tkzexample}
+\de{Von einem Punkt außerhalb des Kreises:}
+\en{From a point outside the circle:}
+\begin{tkzexample}[vbox]
+\cartDefine{U=(8,2)}\cartDefineCircle{c}{(1,1), r=5}
+\cartTangent{c,U}\par
+\begin{cartscene}[dim=2,scale=0.4]
+  \cartAxes[step=2,numbers=none]\cartCircle{c}
+  \cartPoint{U}\cartDrawTangent{c,U}
+\end{cartscene}
+\end{tkzexample}
+\de{Parallel zu einer Ebene:}
+\en{Parallel to a plane:}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{F}{x+2y+2z=8}
+\cartTangent{K,F}\par
+\begin{cartscene}[scale=0.55]
+  \cartSphere{K}\cartDrawTangent[size=2.2]{K,F}
+\end{cartscene}
+\end{tkzexample}
+\de{Von einem Punkt außerhalb der Kugel, mit Berührkreis:}
+\en{From a point outside the sphere, with the circle of contact:}
+\begin{tkzexample}[vbox]
+\cartDefine{V=(1,8,1)}
+\cartTangent{K,V}\par
+\begin{cartscene}[scale=0.55]
+  \cartSphere{K}\cartPoint{V}\cartDrawTangent{K,V}
+\end{cartscene}
 \end{tkzexample}

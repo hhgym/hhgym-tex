@@ -1,18 +1,17 @@
--- hhgym-cartesian-pictures.lua -- Bausteine der Musterbilder (positions, metric, products)
+-- hhgym-cartesian-pictures.lua -- Bausteine der Musterbilder (hhgym-cartesian-gallery.lua)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 --   X.plane(text, p, u, v, color, pos, name ..)  Parallelogramm; p, u, v wie "(1,2,3)"
 --   X.level(text, z, color, pos, name ..)        waagerechte Ebene in der Hoehe z
 --   X.line(text, p, q, color, more, name)        Strecke fuer eine Gerade; name = false: ohne Vektoren
 --   X.dot(text, p, pos, color)                   Punkt; X.arrow(text, p, d, color, more) Pfeil; X.base(p) Ortsvektor zu p
---   X.render(q, command, pictures, words, find)  setzt das Bild; pictures[Name]() liefert den Inhalt,
---                                                find(k) den Namen zu Objekten
+--   X.build(k, picture, word, m, own)          fertige Szene und Unterschrift
 -- Mit der Option vectors zeichnen die Bausteine Orts-, Richtungs- und Normalenvektoren dazu.
 local C = require("hhgym-cartesian")
 local O = require("hhgym-cartesian-calc-objects")
 local K = require("hhgym-base")
 local X = { two = "cartarrow!60", three = "cartline!60" }
-local set, bool, trim, number, list = C.set, K.bool, K.trim, C.number, C.list
+local bool, number, list = K.bool, C.number, C.list
 local vec, count, origin                          -- gewuenschte Vektoren, Ursprung schon gezeichnet
 
 local function read(s) local r = {} for x in s:gmatch("%-?[%d.]+") do r[#r + 1] = tonumber(x) end return r end
@@ -46,7 +45,7 @@ function X.plane(text, p, u, v, color, pos, ...)
     s = s .. X.arrow("$\\vec{u}_{" .. n .. "}$", p, write(add({ 0, 0, 0 }, U, 1.2 / norm(U))), "cartresult") .. X.arrow("$\\vec{v}_{" .. n .. "}$", p, write(add({ 0, 0, 0 }, V, 1.2 / norm(V))), "cartresult")
   end
   if vec.normal then
-    local N = { U[2] * V[3] - U[3] * V[2], U[3] * V[1] - U[1] * V[3], U[1] * V[2] - U[2] * V[1] }
+    local N = C.cross(U, V)
     N = add({ 0, 0, 0 }, N, 1 / norm(N))
     for i, x in ipairs { n, (select(2, ...)) } do
       -- neben der Mitte, damit gemeinsame Geraden frei bleiben
@@ -81,38 +80,26 @@ local function rename(s, N, index)
   s = s:gsub("label={%$([%a'=_{}%d]+)%$}", function(x) return "label={$" .. x:gsub("%a'?", function(y) return N[y] and keep(N[y]) end) .. "$}" end)
   return (s:gsub("\1(%d+)\2", function(i) return kept[tonumber(i)] end))
 end
-local known = set "caption,scale,vectors,names,index"
+-- Inhalt und Unterschrift eines Musterbilds; m: gelesene Optionen von \cartFigure, own: Bezeichnungen (names)
 local kinds = { position = 1, direction = 1, normal = 1 }
-function X.render(q, command, pictures, words, find)
-  local m = C.options(q.opts, known, command)
-  local s, err = O.guarded(function()
-    local k = trim(q.expr)
-    if not words[k] then
-      k = find and find(k) or O.fail(command .. ": das Bild '" .. k .. "' gibt es nicht")
-    end
-    vec, count, origin = nil, 0, false
-    local v = m.vectors
-    if v and v ~= "false" then
-      vec = {}
-      if v == true or v == "true" then
-        vec = { position = true, direction = true, normal = true, auto = true, many = (k:find("planes") or k:find("plane plane")) ~= nil }
-      else
-        for _, x in ipairs(list(v)) do
-          if not kinds[x] then O.fail("vectors: erwartet wird true, position, direction oder normal, nicht " .. x) end
-          vec[x] = true
-        end
+function X.build(k, picture, word, m, own)
+  vec, count, origin = nil, 0, false
+  local v = m.vectors
+  if v and v ~= "false" then
+    vec = {}
+    if v == true or v == "true" then
+      vec = { position = true, direction = true, normal = true, auto = true, many = (k:find("planes") or k:find("plane plane")) ~= nil }
+    else
+      for _, x in ipairs(list(v)) do
+        if not kinds[x] then O.fail("vectors: erwartet wird true, position, direction oder normal, nicht " .. x) end
+        vec[x] = true
       end
     end
-    local old = vec
-    local N, index = C.texts(q.opts, "names"), bool(m.index, true)
-    local body = rename(pictures[k](), N, index)
-    vec = nil
-    local t = ("\\begin{cartscene}[vectors=false,scale=%g]%s\\end{cartscene}\\cartClear{cartZ}"):format(number(m.scale, old and 1 or 0.8, "scale"), body)
-    if bool(m.caption, false) then t = "\\begin{tabular}[b]{@{}c@{}}" .. t .. "\\\\ \\footnotesize " .. rename(words[k][q.lang == "en" and 2 or 1], N, index) .. "\\end{tabular}" end
-    return t
-  end)
+  end
+  local index, scale = bool(m.index, true), number(m.scale, vec and 1 or 0.8, "scale")
+  local ok, body = pcall(picture)
   vec = nil
-  if not s then C.warn(err) return "\\textbf{??}" end
-  return s
+  if not ok then error(body, 0) end
+  return ("\\begin{cartscene}[vectors=false,scale=%g%s]%s\\end{cartscene}"):format(scale, m.scene and "," .. m.scene or "", rename(body, own, index)), rename(word, own, index)
 end
 return X

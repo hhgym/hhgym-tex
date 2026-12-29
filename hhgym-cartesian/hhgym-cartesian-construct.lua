@@ -6,7 +6,7 @@ local O = require("hhgym-cartesian-calc-objects")
 local P = require("hhgym-cartesian-calc-planes")
 local B = require("hhgym-cartesian-calc-spheres")
 local T = require("hhgym-cartesian-calc-construct")
-local E = require("hhgym-cas-expression")
+local Z = require("hhgym-cartesian-spheres")
 local S = require("hhgym-cas-text")
 local K = require("hhgym-base")
 local M = {}
@@ -28,21 +28,8 @@ end
 ------------------------------------------------------------------------
 -- Hilfen
 ------------------------------------------------------------------------
-local function dot(a, b) local s = 0 for i = 1, #a do s = s + a[i] * b[i] end return s end
-local function unit(v) local n = norm(v) if n < 1e-9 then return end local r = {} for i, x in ipairs(v) do r[i] = x / n end return r end
-local function cross(a, b) return { a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1] } end
+local dot, unit, cross, ring = C.dot, C.unit, C.cross, C.ring
 local function floats(v) return C.coordinates(v) end
-local function ring(c, r, n)
-  local u, v = { 1, 0 }, { 0, 1 }
-  if #c == 3 then
-    n = unit(n)
-    u = math.abs(n[3]) > 1 - 1e-9 and { 1, 0, 0 } or unit { -n[2], n[1], 0 }
-    v = cross(n, u)
-  end
-  local pts = {}
-  for i = 0, 90 do local w = math.rad(4 * i) pts[i + 1] = add(add(c, u, r * math.cos(w)), v, r * math.sin(w)) end
-  return pts, u, v
-end
 -- Ecken eines Vielecks: Name eines Vielecks oder Punkte
 function M.corners(s)
   local g = T.polygons[trim(s)]
@@ -141,18 +128,9 @@ function C.commands.circle(op, s)
       if o > 0 then C.emit { type = "face", pts = pts, color = col, opacity = o } end
       C.emit { type = "path", pts = pts, color = col, width = number(op.width, 1.1, "width"), dash = bool(op.dashed, false) }
       if bool(op.center, false) then C.emit { type = "dot", p = c, color = "black" } C.label(L, { c }, "$M$", "center", "below", 0.1, "black") end
-      if op.radius and op.radius ~= "false" then
-        local q = add(add(c, u, r * math.cos(0.6)), v, r * math.sin(0.6))
-        C.emit { type = "path", pts = { c, q }, color = "black", width = 0.7 }
-        local text = op.radius == "value" and "$" .. O.numtex(T.root(k.r2), { lang = C.scenelang() }) .. "$" or (op.radius == true or op.radius == "true") and "$r$" or op.radius
-        C.label(L, { c, q }, text, "radius", "above", 0.06, "black", 0.5)
-      end
+      Z.showradius(L, op, c, add(add(c, u, r * math.cos(0.6)), v, r * math.sin(0.6)), k.r2, false)
+      Z.showposition(L, op, c, n)
       local _, all = C.wants(op)
-      if C.wants(op, "position") and norm(c) > 1e-9 then
-        local vc = C.color({}, "cartarrow")
-        C.arrow({ 0, 0, 0 }, c, vc, 0.8)
-        C.label(L, { { 0, 0, 0 }, c }, C.vectorname(op, "m", n, O.nametex(n), all), "m", nil, 0.08, vc, 0.5)
-      end
       if C.wants(op, "normal") then
         local e, nc = unit(w), C.color({}, "cartpoint")
         C.arrow(c, add(c, e, 1.2), nc, 1)
@@ -247,5 +225,5 @@ function C.commands.markrightangle(op, s)
     if bool(op.dot, false) then C.emit { type = "dot", p = add(add(p, u, 0.45 * h), v, 0.45 * h), color = col } end
   end
 end
-M.unit, M.cross, M.dot, M.ring, M.groups = unit, cross, dot, ring, groups
+M.groups = groups
 return M

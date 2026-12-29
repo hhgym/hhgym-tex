@@ -1,12 +1,14 @@
-% hhgym-cartesian, Bibliothek figures: fertige Abbildungen; laedt projections
+% hhgym-cartesian, Bibliothek figures (Zeichnen): fertige Abbildungen und Musterbilder; laedt projections
 \usetikzcartesianlibrary{projections}\makeatletter
 % Bild mit Unterschrift; lange Unterschriften brechen um, Bilder stehen auf einer Linie
-\newcommand\cartcaptioned[2]{\begingroup
-  \setbox0\hbox{#1}\setbox2\hbox{\footnotesize #2}%
-  \dimen0=\wd0 \ifdim\dimen0<5.2cm \dimen0=5.2cm \fi
+\newcommand\cartcaptioned[3][5.2cm]{\begingroup
+  \setbox0\hbox{#2}\setbox2\hbox{\footnotesize #3}%
+  \dimen0=\wd0 \ifdim\dimen0<#1\relax \dimen0=#1\relax \fi
   \begin{tabular}[t]{@{}c@{}}\box0\\
-    \ifdim\wd2>\dimen0 \parbox[t]{\dimen0}{\centering\footnotesize #2\par}\else\box2 \fi
+    \ifdim\wd2>\dimen0 \parbox[t]{\dimen0}{\centering\footnotesize #3\par}\else\box2 \fi
   \end{tabular}\endgroup}
+\def\cart@picdefaults{}
+\newcommand\cartpictureset[1]{\edef\cart@picdefaults{\unexpanded\expandafter{\cart@picdefaults}\unexpanded{#1},}}
 \directlua{hhgymcartfigures = require('hhgym-cartesian-figures')}
 \newcommand\cartFigure[2][]{\begingroup\hhgym@setlang
   \hhgym@query{hhgym-cartesian-figures}{figure({lang='\hhgym@lg',opts=[==[\detokenize\expandafter{\cart@picdefaults}\detokenize{#1}]==],expr=[==[\detokenize{#2}]==]})}%

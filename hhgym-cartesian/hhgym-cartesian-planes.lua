@@ -1,10 +1,9 @@
--- hhgym-cartesian-planes.lua -- Bibliothek planes: Geraden und Ebenen zeichnen, Formen und Gleichungssysteme setzen
+-- hhgym-cartesian-planes.lua -- Bibliothek planes: Geraden und Ebenen zeichnen, Formen anzeigen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 -- Rechnung: hhgym-cartesian-calc-planes.lua
 local C = require("hhgym-cartesian")
 local O = require("hhgym-cartesian-calc-objects")
 local P = require("hhgym-cartesian-calc-planes")
-local B = require("hhgym-cas-latex")
 local K = require("hhgym-base")
 local M = {}
 local set, bool, trim, number, list = C.set, K.bool, K.trim, C.number, C.list
@@ -28,41 +27,27 @@ local formknown = set "form,name,variables"
 function M.form(q)
   return C.query(function()
     local m = C.options(q.opts, formknown, "\\cartForm")
-    return P.show(trim(C.clock(q.expr)), m.form, { lang = q.lang, variables = m.variables, named = bool(m.name, true) })
+    local n = trim(C.clock(q.expr))
+    local Ball = package.loaded["hhgym-cartesian-calc-spheres"]
+    return (Ball and Ball.balls[n] and Ball or P).show(n, m.form, { lang = q.lang, variables = m.variables, named = bool(m.name, true) })
   end, q)
 end
-local solknown = set "variables"
-function M.solution(q)
+-- Element einer Schar: festlegen und zeigen
+local memberknown = set "name,form,variables,hide"
+function M.member(q)
   return C.query(function()
-    local m = C.options(q.opts, solknown, "\\cartSolution")
+    local F = require("hhgym-cartesian-calc-families")
+    local m = C.options(q.opts, memberknown, "\\cartMember")
+    local n, own, T = trim(q.expr), m.name and list(m.name) or {}, {}
     local o = { lang = q.lang, variables = m.variables }
-    local s = trim(q.second)
-    local A = B.names[s]
-    if not A or O.kind(s) ~= "matrix" then A = P.system(list(s), o).matrix end
-    local r = P.solution(q.expr, A, o)
+    for i, s in ipairs(list(C.clock(q.second))) do
+      local id = F.member(n, s, own[i])
+      T[i] = P.flats[id] and P.show(id, m.form, o) or O.kind(id) == "point" and O.pointtex(id, O.vector(id), o) or O.nametex(id) .. "=" .. O.columntex(O.vector(id), o)
+    end
     if C.scenedim() then C.names() end
-    return r.tex
+    return bool(m.hide, false) and "" or table.concat(T, "\\qquad ")
   end, q)
 end
-
-------------------------------------------------------------------------
--- Rechenwege
-------------------------------------------------------------------------
-local function way(what, name, known, f)
-  C.stepknown[what], C.stepnames[what], C.ways[what] = set(known), name, f
-end
-way("convert", "Convert", "layout,gap,from,to,method,variables", function(q, o, m)
-  o.from, o.method = m.from, m.method
-  return P.convert(q.expr, m.to, o)
-end)
-way("test", "Test", "layout,variables", function(q, o) return P.test(q.expr, q.second, o) end)
-way("traces", "TracePointSteps", "layout,variables,names", function(q, o) return P.traces(q.expr, o) end)
-way("tracelines", "TraceLineSteps", "layout,variables", function(q, o) return P.tracelines(q.expr, o) end)
-way("system", "System", "layout,variables,store", function(q, o, m)
-  local r = P.system(list(q.expr), o)
-  if m.store then O.clear(m.store) B.names[trim(m.store)] = r.matrix end
-  return r
-end)
 
 ------------------------------------------------------------------------
 -- Zeichnen
@@ -113,7 +98,7 @@ local function polygon(n, d, lo, hi)
   local c = { 0, 0, 0 }
   for _, p in ipairs(pts) do c = add(c, p, 1 / #pts) end
   local u = sub(pts[1], c)
-  local v = { n[2] * u[3] - n[3] * u[2], n[3] * u[1] - n[1] * u[3], n[1] * u[2] - n[2] * u[1] }
+  local v = C.cross(n, u)
   local lu, lv = norm(u), norm(v)
   local function angle(p)
     local w, x, y = sub(p, c), 0, 0

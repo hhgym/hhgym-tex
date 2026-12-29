@@ -313,8 +313,8 @@ $\cartForm[form=coordinate]{E}$
 \end{NewMacroBox}
 \hhgymMacroSection{cartMarkRightAngle}
 \begin{NewMacroBox}{cartMarkRightAngle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
-\de{Zeichnet das Zeichen für den rechten Winkel, der Scheitel steht in der Mitte. Ist der Winkel nicht 90°, erscheint eine Warnung in der Log-Datei. Andere Winkel zeichnet \cs{cartAngleArc} (Abschnitt~\ref{sec:metric}).}
-\en{Draws the sign for a right angle, the vertex is in the middle. If the angle is not 90°, a warning appears in the log file. Other angles are drawn by \cs{cartAngleArc} (section~\ref{sec:metric}).}
+\de{Zeichnet das Zeichen für den rechten Winkel, der Scheitel steht in der Mitte. Ist der Winkel nicht 90°, erscheint eine Warnung in der Log-Datei. Andere Winkel zeichnet \cs{cartAngleArc} (unten).}
+\en{Draws the sign for a right angle, the vertex is in the middle. If the angle is not 90°, a warning appears in the log file. Other angles are drawn by \cs{cartAngleArc} (below).}
 \begin{hhgymTable}
 \ArgHead
 \TAline{\de{Punkte}\en{points}}{A,B,C; D,E,F}{\de{ein oder mehrere Winkel}\en{one or more angles}}
@@ -341,3 +341,302 @@ $\cartForm[form=coordinate]{E}$
 \end{cartscene}
 \end{tkzexample}
 
+\subsection{\de{Schnittgebilde, Lote, Winkel und Spiegelbilder}\en{Intersections, perpendiculars, angles and mirror images}}\label{sec:relations}
+\de{Diese Befehle bestimmen etwas aus gegebenen Objekten und zeichnen es gleich. Den Rechenweg dazu setzen die Bibliotheken in
+Abschnitt~\ref{sec:positions} und~\ref{sec:metric}.}
+\en{These commands find something from given objects and draw it at once. The calculations are written by the libraries in
+sections~\ref{sec:positions} and~\ref{sec:metric}.}
+\hhgymMacroSection{cartIntersection}
+\begin{NewMacroBox}{cartIntersection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
+\de{Zeichnet Schnittpunkt, Schnittgerade oder Schnittkreis in eine \texttt{cartscene}, auch bei Kreisen und Kugeln. Geraden und Ebenen selbst zeichnet man mit
+\cs{cartLine} und \cs{cartPlane}.}
+\en{Draws the common point, line or circle in a \texttt{cartscene}, also for circles and spheres. The lines and planes themselves are drawn with \cs{cartLine}
+and \cs{cartPlane}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{S, s}{\de{Name des Schnittgebildes; bei \texttt{pairs} drei Namen, sonst \texttt{s1}, \texttt{s2}, \texttt{s3}}\en{name of the intersection; three names with \texttt{pairs}, otherwise \texttt{s1}, \texttt{s2}, \texttt{s3}}}
+\TOline{pairs}{false}{\de{bei drei Ebenen je zwei miteinander schneiden}\en{with three planes intersect them in pairs}}
+\TOline{coordinates}{false}{\de{Koordinaten des Punkts dazuschreiben}\en{add the coordinates of the point}}
+\TOline{dot}{true}{\de{Punkt zeichnen}\en{draw the dot}}
+\TOline{color}{cartresult}{\de{Farbe}\en{colour}}
+\TOline{width}{1}{\de{Breite der Schnittgeraden in pt}\en{width of the line in pt}}
+\TOline{dashed}{false}{\de{Schnittgerade gestrichelt}\en{dashed line}}
+\TOline{label}{\de{Name}\en{name}}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\TOline{vectors}{false}{\de{Ortsvektor des Schnittpunkts, Orts- und Richtungsvektor der Schnittgeraden}\en{position vector of the common point, position and direction vector of the common line}}
+\hhgymPlace{S, s}{above right}{0.1}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{E}{x+y+2z=6}
+\cartDefineLine{h}{(0,1,1)+s*(1,0,0)}
+\cartDefinePlane{F}{y=0}\cartDefinePlane{G}{y+z=2}
+\cartDefinePlane{H}{z=0}
+\begin{cartscene}[scale=0.6]
+  \cartAxes[numbers=none]
+  \cartPlane{E}\cartLine{h}
+  \cartIntersection[pos=below]{h,E}
+\end{cartscene}
+\begin{cartscene}[scale=0.9]
+  \cartAxes[numbers=none, to=3]
+  \cartPlane{F,G,H}
+  \cartIntersection[pairs]{F,G,H}
+\end{cartscene}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefineSphere{K}{(1,2,1), r=3}\cartDefineSphere{L}{(5,2,1), r=3}
+\cartDefinePlane{D}{z=2}
+\begin{cartscene}[scale=0.6]
+  \cartAxes[numbers=none]\cartSphere{K}
+  \cartPlane{D}\cartIntersection{K,D}
+\end{cartscene}\hfill
+\begin{cartscene}[scale=0.6]
+  \cartSphere[center=false]{K}
+  \cartSphere[color=cartarrow,center=false,at=230]{L}
+  \cartIntersection{K,L}
+\end{cartscene}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefineCircle{c}{(1,1), r=5}\cartDefineCircle{d}{(8,2), r=5}
+\begin{cartscene}[dim=2,scale=0.5]
+  \cartAxes[step=2]
+  \cartCircle{c}\cartCircle[color=cartarrow,at=45]{d}
+  \cartIntersection[coordinates]{c,d}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartPerpendicular}
+\begin{NewMacroBox}{cartPerpendicular}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
+\de{Zeichnet in eine \texttt{cartscene} das Lot, den Fußpunkt und das Zeichen für den rechten Winkel.}
+\en{Draws the perpendicular, its foot and the right-angle mark in a \texttt{cartscene}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{---}{\de{legt den Fußpunkt fest und beschriftet ihn, bei windschiefen Geraden zwei Namen}\en{defines the foot and labels it, two names for skew lines}}
+\TOline{label}{none}{\de{\texttt{value}: Länge; sonst eigener Text}\en{\texttt{value}: the length; otherwise your own text}}
+\TOline{mark}{true}{\de{Zeichen für den rechten Winkel}\en{right-angle mark}}
+\TOline{size}{0.3}{\de{Größe dieses Zeichens in Einheiten der Achsen}\en{size of this mark in units of the axes}}
+\TOline{dot}{true}{\de{Fußpunkt zeichnen}\en{draw the foot}}
+\TOline{coordinates}{false}{\de{Koordinaten an den benannten Fußpunkt schreiben}\en{add the coordinates to the named foot}}
+\TOline{color}{cartresult}{\de{Farbe}\en{colour}}
+\TOline{width}{0.9}{\de{Breite in pt}\en{width in pt}}
+\TOline{dashed}{true}{\de{gestrichelt}\en{dashed}}
+\hhgymPlace{d}{right}{0.14}
+\hhgymPlace{F}{below right}{0.1}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,4,4)}\cartDefinePlane{E}{2x+y+2z=9}
+\cartDefineLine{g}{(1,0,1)+r*(1,1,0)}
+\cartDefineLine{h}{(0,1,3)+s*(1,0,0)}
+\begin{cartscene}[scale=0.65]
+  \cartAxes[numbers=none, to={5,7,5}]
+  \cartPlane[pos=left]{E}\cartPoint{A}
+  \cartPerpendicular[name=F, label=value]{A,E}
+\end{cartscene}
+\begin{cartscene}
+  \cartAxes[numbers=none]
+  \cartLine{g,h}
+  \cartPerpendicular[label=$d$]{g,h}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartReflection}
+\begin{NewMacroBox}{cartReflection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objekt,Spiegel}\en{object,mirror}}}
+\de{Zeichnet das Spiegelbild und die Verbindungsstrecke. Mehrere Punkte verbindet man mit einem Pluszeichen: \texttt{A+B+C,g}. Geraden und Ebenen gehen auch.}
+\en{Draws the mirror image and the segment to it. Several points are joined by plus signs: \texttt{A+B+C,g}. Lines and planes work, too.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{A1}{\de{Name des Bildes, bei mehreren Punkten eine Liste}\en{name of the image, a list for several points}}
+\TOline{line}{true}{\de{Verbindungsstrecke zeichnen}\en{draw the segment to the image}}
+\TOline{dashed}{---}{\de{Strecke oder gespiegelte Gerade gestrichelt; bei der Strecke ist \texttt{true} vorgegeben}\en{segment or reflected line dashed; for the segment the default is \texttt{true}}}
+\TOline{dot}{true}{\de{Bildpunkt zeichnen}\en{draw the image point}}
+\TOline{coordinates}{false}{\de{Koordinaten dazuschreiben}\en{add the coordinates}}
+\TOline{color}{cartresult}{\de{Farbe des Bildes}\en{colour of the image}}
+\TOline{width}{1}{\de{Breite einer gespiegelten Geraden in pt}\en{width of a reflected line in pt}}
+\TOline{label}{\de{Name}\en{name}}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\TOline{vectors}{false}{\de{Ortsvektor des Bildpunkts, Orts- und Richtungsvektoren der gespiegelten Geraden oder Ebene}\en{position vector of the image point, position and direction vectors of the reflected line or plane}}
+\TOline{shape}{box}{\de{Form einer gespiegelten Ebene wie bei \cs{cartPlane}}\en{shape of a reflected plane as for \cs{cartPlane}}}
+\TOline{opacity}{0.4}{\de{Deckkraft einer gespiegelten Ebene}\en{opacity of a reflected plane}}
+\hhgymPlace{A1}{above right}{0.1}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\begin{cartscene}[scale=0.6]
+  \cartAxes[numbers=none, to={5,7,5}]
+  \cartPlane[pos=left]{E}\cartPoint{A}
+  \cartReflection[coordinates, pos=below right]{A,E}
+\end{cartscene}
+\begin{cartscene}[dim=2, scale=0.6]
+  \cartDefine{R=(3,0), S=(6,1), T=(4,3)}
+  \cartDefineLine{a}{y=x}
+  \cartAxes\cartLine{a}
+  \cartSegment{R,S,T,cycle}\cartPoint{R,S,T}
+  \cartReflection{R+S+T,a}
+  \cartSegment[color=cartresult]{R1,S1,T1,cycle}
+\end{cartscene}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\begin{cartscene}[scale=0.55]
+  \cartAxes[numbers=none]
+  \cartDefinePlane{H}{z=1}
+  \cartPlane{E,H}
+  \cartReflection{E,H}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartAngleArc}
+\begin{NewMacroBox}{cartAngleArc}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
+\de{Zeichnet einen Winkelbogen, bei $90^\circ$ das Zeichen für den rechten Winkel.}
+\en{Draws an arc for an angle, or the right-angle mark at $90^\circ$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{drei Punkte}\en{three points}}{A,B,C}{\de{Scheitel ist der mittlere Punkt}\en{the vertex is the middle point}}
+\TAline{\de{Vektoren}\en{vectors}}{u,v}{\de{am Ursprung}\en{at the origin}}
+\TAline{\de{Geraden, Ebenen}\en{lines, planes}}{g,E}{\de{am Schnittpunkt; auch \texttt{g,h} und \texttt{E,F}}\en{at the common point; also \texttt{g,h} and \texttt{E,F}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{radius}{1}{\de{Radius in Einheiten der Achsen}\en{radius in units of the axes}}
+\TOline{label}{$\alpha$}{\de{\texttt{value}: Größe des Winkels; \texttt{none} oder eigener Text}\en{\texttt{value}: size of the angle; \texttt{none} or your own text}}
+\TOline{digits}{1}{\de{Nachkommastellen bei \texttt{value}}\en{decimals for \texttt{value}}}
+\TOline{legs}{false}{\de{Schenkel gestrichelt dazuzeichnen}\en{add dashed legs}}
+\TOline{at}{---}{\de{anderer Scheitel, zum Beispiel ein Punkt der Schnittgeraden}\en{another vertex, for example a point on the line of intersection}}
+\TOline{color}{cartresult}{\de{Farbe}\en{colour}}
+\TOline{width}{0.9}{\de{Breite in pt}\en{width in pt}}
+\hhgymPlace{angle}{center}{0}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\begin{cartscene}[scale=0.65]
+  \cartAxes[numbers=none]
+  \cartPlane{E}\cartDefineLine{k}{(2,1,2)+r*(0,1,2)}\cartLine{k}
+  \cartAngleArc[legs, radius=1.5]{k,E}
+\end{cartscene}
+\begin{cartscene}[dim=2, scale=0.6]
+  \cartDefine{R=(0,0), S=(4,1), T=(1,3)}
+  \cartAxes
+  \cartSegment{R,S,T,cycle}
+  \cartAngleArc[label=value]{S,R,T}
+  \cartAngleArc[label=$\beta$]{R,S,T}
+\end{cartscene}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\begin{cartscene}[scale=0.7, view={80}{15}]
+  \cartAxes[numbers=none]
+  \cartPlane{E}\cartPlane[color=cartarrow!60]{H}
+  \cartIntersection{E,H}
+  \cartAngleArc[at={(2,3,1)}, legs, radius=1.5]{E,H}
+\end{cartscene}
+\end{tkzexample}
+
+\subsection{\de{Aufgespannte Figuren und Projektion eines Vektors}\en{Spanned figures and projection of a vector}}
+\de{\cs{cartSpan} zeigt, was zwei oder drei Vektoren aufspannen, auf Wunsch mit Vektorprodukt und Höhe. Freie Vielecke zeichnet
+\cs{cartPolygon}, Körper aus Eckpunkten die Bibliothek \texttt{bodies}. Die Rechenwege stehen in Abschnitt~\ref{sec:products}.}
+\en{\cs{cartSpan} shows what two or three vectors span, with cross product and height on request. Free polygons are drawn by
+\cs{cartPolygon}, solids given by their vertices by the library \texttt{bodies}. The calculations are in section~\ref{sec:products}.}
+\hhgymMacroSection{cartSpan}
+\begin{NewMacroBox}{cartSpan}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte oder Vektoren}\en{points or vectors}}}
+\de{Zeichnet in eine \texttt{cartscene} die Figur oder den Körper zu den Vektoren oder Punkten.}
+\en{Draws the figure or solid of the vectors or points in a \texttt{cartscene}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{figure}{---}{\de{wie bei \cs{cartArea} und \cs{cartVolume}, mit denselben Vorgaben}\en{as for \cs{cartArea} and \cs{cartVolume}, with the same defaults}}
+\TOline{from}{O}{\de{Punkt, an dem die Vektoren beginnen}\en{point at which the vectors start}}
+\TOline{arrows}{---}{\de{Vektoren als Pfeile; bei Vektoren \texttt{true}, bei Punkten \texttt{false}}\en{vectors as arrows; \texttt{true} for vectors, \texttt{false} for points}}
+\TOline{cross}{false}{\de{Vektorprodukt der ersten beiden Vektoren als Pfeil; eine Zahl staucht oder streckt ihn}\en{cross product of the first two vectors as an arrow; a number scales it}}
+\TOline{height}{false}{\de{Höhe des Körpers mit rechtem Winkel}\en{height of the solid with a right angle}}
+\TOline{label}{none}{\de{\texttt{value}: Flächeninhalt oder Volumen; sonst eigener Text}\en{\texttt{value}: area or volume; otherwise your own text}}
+\TOline{color}{cartplane}{\de{Farbe der Flächen}\en{colour of the faces}}
+\TOline{opacity}{0.4}{\de{Deckkraft, bei Körpern 0.15}\en{opacity, 0.15 for solids}}
+\hhgymPlace{a, b, c, cross, h, figure}{\{h=left\}}{\{a=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{a=(2,1,0), b=(1,3,1)}
+\cartDefine{A=(3,0,0), B=(1,4,0), C=(0,1,1), D=(1,1,4)}
+\cartDefine{R=(0,0), S=(4,1), T=(5,4), U=(1,3)}
+\begin{cartscene}[scale=0.65]
+  \cartAxes[numbers=none]
+  \cartSpan[cross=0.6]{a,b}
+\end{cartscene}\quad
+\begin{cartscene}[scale=0.65]
+  \cartAxes[numbers=none]
+  \cartSpan[height]{A,B,C,D}\cartPoint{A,B,D}
+\end{cartscene}\par\medskip
+\begin{cartscene}[dim=2, scale=0.55]
+  \cartAxes[numbers=one]
+  \cartSpan[figure=quadrilateral, label=value]{R,S,T,U}
+  \cartPoint{R,S,T,U}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartProjection}
+\begin{NewMacroBox}{cartProjection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektoren}\en{vectors}}}
+\de{Zeichnet zwei Vektoren und die Projektion des ersten auf den zweiten.}
+\en{Draws two vectors and the projection of the first onto the second.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{---}{\de{legt die Projektion unter diesem Namen fest}\en{defines the projection under this name}}
+\TOline{from}{O}{\de{gemeinsamer Anfangspunkt}\en{common starting point}}
+\TOline{arrows}{true}{\de{die beiden Vektoren zeichnen}\en{draw the two vectors}}
+\TOline{mark}{true}{\de{Zeichen für den rechten Winkel}\en{right-angle mark}}
+\TOline{label}{---}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\TOline{color}{cartresult}{\de{Farbe der Projektion}\en{colour of the projection}}
+\hhgymPlace{a, b, projection}{\{b=above\}}{\{a=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\begin{cartscene}[dim=2]
+  \cartDefine{u=(1,3), v=(4,1)}
+  \cartAxes
+  \cartProjection{u,v}
+\end{cartscene}
+\end{tkzexample}
+
+\subsection{\de{Scharen}\en{Families}}
+\hhgymMacroSection{cartFamily}
+\begin{NewMacroBox}{cartFamily}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schar}\en{family}}}
+\de{Zeichnet mehrere Elemente einer Schar in eine Szene. Die Farbe geht vom ersten zum letzten Wert von \texttt{color} zu
+\texttt{to color} über.}
+\en{Draws several members of a family into a scene. From the first to the last value the colour changes from \texttt{color} to
+\texttt{to color}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{values}{\{-1,0,1,2\}}{\de{Werte des Parameters}\en{values of the parameter}}
+\TOline{color}{cartarrow}{\de{Farbe zum ersten Wert}\en{colour for the first value}}
+\TOline{to color}{cartresult}{\de{Farbe zum letzten Wert}\en{colour for the last value}}
+\TOline{labels}{---}{\de{\texttt{value} schreibt $a=2$ statt $E_2$, \texttt{none} nichts}\en{\texttt{value} writes $a=2$ instead of $E_2$, \texttt{none} nothing}}
+\TOline{common}{false}{\de{Trägergerade oder gemeinsamen Punkt zeichnen, auch mit eigenem Namen}\en{draw the common line or point, also with your own name}}
+\TOline{carrier}{false}{\de{Ebene zeichnen, in der alle Geraden liegen, auch mit eigenem Namen}\en{draw the plane that contains all lines, also with your own name}}
+\TOline{vectors}{false}{\de{Vektoren wie bei \cs{cartLine} und \cs{cartPlane}}\en{vectors as in \cs{cartLine} and \cs{cartPlane}}}
+\TOline{names}{---}{\de{eigene Bezeichnungen der Vektoren}\en{your own symbols for the vectors}}
+\TOline{shape, opacity}{---}{\de{Ebenen: wie bei \cs{cartPlane}}\en{planes: as in \cs{cartPlane}}}
+\TOline{from, to, width, dashed}{---}{\de{Geraden: wie bei \cs{cartLine}}\en{lines: as in \cs{cartLine}}}
+\hhgymPlace{\de{Name des Elements}\en{name of the member}}{\{E\_2=left\}}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefineLine{g_a}{(1,0,1)+r*(1,a,0)}
+\begin{cartscene}
+  \cartAxes[to=4]
+  \cartFamily[values={-1,0,1,3}, labels=value, common, carrier]{g_a}
+\end{cartscene}
+\end{tkzexample}
+\de{Ein Ebenenbüschel mit seiner Trägergeraden:}
+\en{A pencil of planes with its common line:}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{L_a}{x+a*z=2}
+\begin{cartscene}
+  \cartAxes[to=3]
+  \cartFamily[values={0,1/2,2}, common]{L_a}
+\end{cartscene}
+\end{tkzexample}
+\de{In der Ebene geht es genauso, hier mit den Vektoren einer Geraden:}
+\en{It works in the plane as well, here with the vectors of one line:}
+\begin{tkzexample}[vbox]
+\cartDefineLine{k_a}{(1,2)+r*(2,a)}
+\begin{cartscene}[dim=2]
+  \cartAxes
+  \cartFamily[values={-2,0,3}, common]{k_a}
+  \cartFamily[values=1, labels=none, vectors]{k_a}
+\end{cartscene}
+\end{tkzexample}

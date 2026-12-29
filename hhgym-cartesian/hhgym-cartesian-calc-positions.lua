@@ -16,6 +16,7 @@
 -- o wie in hhgym-cartesian-calc-planes.  Parameter in Geraden und Ebenen gehen nicht: die Lage haengt dann von ihnen ab
 local R = {}
 local O = require("hhgym-cartesian-calc-objects")
+local H = require("hhgym-cartesian-calc-tools")
 local P = require("hhgym-cartesian-calc-planes")
 local E = require("hhgym-cas-expression")
 local L = require("hhgym-cas-linalg")
@@ -23,13 +24,13 @@ local St = require("hhgym-cas-steps")
 local S = require("hhgym-cas-text")
 local fail, word, trim = O.fail, St.word, S.trim
 
-local function terms(v) local r = {} for i, x in ipairs(v) do r[i] = E.new(x) end return r end
+local terms, m = H.terms, H.math
 local function checked(f, free)
   if free then return f end
   local function test(v)
     for _, x in ipairs(v) do
       local y = E.symbols(E.new(x))
-      if #y > 0 then fail("die Lage von " .. f.name .. " hängt vom Parameter " .. y[1] .. " ab: zuerst einen Wert festlegen oder die Bibliothek families laden") end
+      if #y > 0 then fail("die Lage von " .. f.name .. " hängt vom Parameter " .. y[1] .. " ab: zuerst einen Wert festlegen") end
     end
   end
   test(f.p)
@@ -45,7 +46,7 @@ local function objects(N, free)
       if f.kind == "line" then G[#G + 1] = f else F[#F + 1] = f end
     else
       local v = O.vector(n)
-      for _, x in ipairs(free and {} or v) do if #E.symbols(x) > 0 then fail("die Lage von " .. n .. " hängt vom Parameter " .. E.symbols(x)[1] .. " ab: zuerst einen Wert festlegen oder die Bibliothek families laden") end end
+      for _, x in ipairs(free and {} or v) do if #E.symbols(x) > 0 then fail("die Lage von " .. n .. " hängt vom Parameter " .. E.symbols(x)[1] .. " ab: zuerst einen Wert festlegen") end end
       A[#A + 1] = { name = n, v = v }
     end
   end
@@ -140,7 +141,6 @@ end
 ------------------------------------------------------------------------
 -- Rechenwege
 ------------------------------------------------------------------------
-local function m(s) return "$" .. s .. "$" end
 local function name(f) return P.nametex(f.name) end
 local function truth(yes, o) return yes and word(o, "\\text{wahr}", "\\text{true}") or word(o, "\\text{falsch}", "\\text{false}") end
 local function store(r, o)

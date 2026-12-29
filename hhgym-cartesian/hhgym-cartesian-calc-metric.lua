@@ -11,6 +11,7 @@
 -- Rechenwege wie in hhgym-cartesian-calc-objects; Fehler: error({ Text })
 local M = {}
 local O = require("hhgym-cartesian-calc-objects")
+local H = require("hhgym-cartesian-calc-tools")
 local P = require("hhgym-cartesian-calc-planes")
 local E = require("hhgym-cas-expression")
 local L = require("hhgym-cas-linalg")
@@ -18,14 +19,7 @@ local St = require("hhgym-cas-steps")
 local S = require("hhgym-cas-text")
 local fail, word, trim = O.fail, St.word, S.trim
 
-local function terms(v) local r = {} for i, x in ipairs(v) do r[i] = E.new(x) end return r end
-local function sub(a, b) return terms(L.sub(a, b)) end
-local function along(p, u, r) return terms(L.add(p, L.scale(r, u))) end
-local dot = P.dot
-local function root(x) return E.apply("sqrt", E.new(x)) end
-local function norm(v) return root(dot(v, v)) end
-local function m(s) return "$" .. s .. "$" end
-local function zero(v) for _, x in ipairs(v) do if not E.new(x):iszero() then return false end end return true end
+local terms, sub, along, dot, root, norm, m, zero = H.terms, H.sub, H.along, H.dot, H.root, H.norm, H.math, H.zero
 local function closed(v, n)
   for _, x in ipairs(v) do
     local y = E.symbols(E.new(x))

@@ -20,6 +20,7 @@
 -- Alles ist genau; Parameter brauchen vorher einen Wert.
 local B = { balls = {} }
 local O = require("hhgym-cartesian-calc-objects")
+local H = require("hhgym-cartesian-calc-tools")
 local P = require("hhgym-cartesian-calc-planes")
 local R = require("hhgym-cartesian-calc-positions")
 local F = require("hhgym-cartesian-calc-families")
@@ -32,13 +33,7 @@ local fail, word, trim, dot = O.fail, St.word, S.trim, P.dot
 
 local forget = O.forget
 function O.forget(n) forget(n) B.balls[n] = nil end
-local function terms(v) local r = {} for i, x in ipairs(v) do r[i] = E.new(x) end return r end
-local function sub(a, b) return terms(L.sub(a, b)) end
-local function along(p, u, t) return terms(L.add(p, L.scale(t, u))) end
-local function root(x) return E.apply("sqrt", E.new(x)) end
-local function square(v) return dot(v, v) end
-local function m(s) return "$" .. s .. "$" end
-local function sign(x) x = E.new(x) if x:iszero() then return 0 end local v = E.value(x) return math.abs(v) < 1e-11 and 0 or v > 0 and 1 or -1 end
+local terms, sub, along, root, square, m, sign = H.terms, H.sub, H.along, H.root, H.square, H.math, H.sign
 local function number(s)
   local t, err = E.parse(s, { names = O.scalars() })
   if not t then fail(err or "nicht lesbar: " .. s) end

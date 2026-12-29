@@ -1,5 +1,6 @@
-% hhgym-cartesian, Bibliothek positions: Lagebeziehungen; laedt planes
-\usetikzcartesianlibrary{planes}\makeatletter
+% hhgym-cartesian, Bibliothek positions (Rechnen): Lagebeziehungen, Entscheidungsschema, Tangenten; laedt vectors und spheres
+\usetikzcartesianlibrary{vectors,spheres}\makeatletter
+\directlua{hhgymcartsteps.load.positions()}
 \directlua{hhgymcartpositions = require('hhgym-cartesian-positions')}
 \tikzset{
   cart scheme/.style={},
@@ -9,13 +10,12 @@
   cart answer/.style={fill=white, font=\footnotesize, inner sep=1.5pt},
 }
 \newcommand\cartPosition[2][]{\cart@way{position}{#1}{#2}{}}
-\newcommand\cartIntersection[2][]{\cart@add{intersection}{#1}{#2}}
+\newcommand\cartTangent[2][]{\cart@way{tangent}{#1}{#2}{}}
+\def\cart@schemedefaults{}
+\newcommand\cartschemeset[1]{\edef\cart@schemedefaults{\unexpanded\expandafter{\cart@schemedefaults}\unexpanded{#1},}}
 \newcommand\cartPositionScheme[2][]{\begingroup\hhgym@setlang
   \hhgym@query{hhgym-cartesian-positions}{scheme({lang='\hhgym@lg',bw=\ifhhgym@bw true\else false\fi,
     opts=[==[\detokenize\expandafter{\cart@schemedefaults}\cart@stepopts\detokenize{#1}]==],expr=[==[\detokenize{#2}]==]})}%
-  \hhgym@result\endgroup}
-\newcommand\cartPositionPicture[2][]{\begingroup\hhgym@setlang
-  \hhgym@query{hhgym-cartesian-positions}{picture({lang='\hhgym@lg',opts=[==[\detokenize\expandafter{\cart@picdefaults}\detokenize{#1}]==],expr=[==[\detokenize{#2}]==]})}%
   \hhgym@result\endgroup}
 % Formel, bei Bedarf auf Zeilenbreite verkleinert
 \newcommand\cartfit[1]{\leavevmode\setbox0\hbox{#1}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\box0}\else\box0\fi}

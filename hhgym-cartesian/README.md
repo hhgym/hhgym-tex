@@ -43,26 +43,38 @@ an, wo der Pfeil beginnt.
 | `cartscene`, `\cartAxes` | Bild im Raum, als Schrägbild oder in der Ebene (`dim=2`) |
 | `\cartPoint`, `\cartArrow`, `\cartSegment` | Punkte, Pfeile, Strecken und Vielecke |
 | `\cartSum`, `\cartMultiples` | Addition und Vielfache als Bild |
-| `\cartCombine`, `\cartConnect`, `\cartLength`, `\cartUnit`, `\cartMidpoint` | Rechenwege |
-| `\cartDecompose` | Vektor als Linearkombination, über ein Gleichungssystem |
 
 ## Bibliotheken
 
-`\usepackage[planes]{hhgym-cartesian}` oder `\usetikzcartesianlibrary{planes}`; `all` lädt alle.
+`\usepackage[construct]{hhgym-cartesian}` oder `\usetikzcartesianlibrary{construct}`; `all` lädt alle.
+
+**Zeichnen** (jede Bibliothek lädt die vorigen mit)
 
 | Bibliothek | Inhalt |
 |---|---|
-| `planes` | Geraden und Ebenen: Parameter-, Normalen- und Koordinatenform mit Umrechnung, Punktprobe, Spurpunkte, Spurgeraden, Gleichungssysteme und ihre Lösungsmengen |
-| `metric` | Lotfußpunkte, Abstände, Winkel und Spiegelungen mit Rechenweg und Bild, Musterbilder |
-| `products` | Skalar-, Vektor- und Spatprodukt, Projektion, Flächeninhalte, Volumen, Hessesche Normalenform, Musterbilder |
-| `families` | Geraden- und Ebenenscharen: Lage mit Fallunterscheidung, Parameter aus Bedingungen, gemeinsame Punkte, Trägergerade und Trägerebene, Musterbilder |
-| `spheres` | Kreise in der Ebene und Kugeln im Raum: Gleichungen, Lage zu Punkt, Gerade, Ebene und Kugel, Schnittkreise, Tangenten, Tangentialebenen, Musterbilder |
-| `construct` | Konstruieren wie in tkz-euclide, im Raum und in der Ebene: Schwerpunkt, Lotfußpunkt, Drehung, Umkugel und mehr, Vielecke, Kreise im Raum, Bögen, Markierungen |
-| `bodies` | Pyramide, Prisma, Quader, Zylinder, Kegel aus eigenen Punkten, Schnitte mit beliebigen Ebenen und den Koordinatenebenen, wahre Gestalt |
+| `planes` | Geraden und Ebenen festlegen und zeichnen, Formen, Spurpunkte, Spurgeraden, Elemente einer Schar |
+| `spheres` | Kreise in der Ebene und Kugeln im Raum, Tangenten, Tangentialebenen, Berührkegel |
+| `construct` | Konstruieren wie in tkz-euclide, im Raum und in der Ebene; Vielecke, Kreise im Raum, Markierungen, Schnittgebilde, Lote, Winkel, Spiegelbilder, aufgespannte Figuren, Scharen |
+| `bodies` | Pyramide, Prisma, Quader, Zylinder, Kegel aus eigenen Punkten, Schnitte, wahre Gestalt |
 | `projections` | Schatten, Parallel- und Zentralprojektion, Grund-, Auf- und Seitenriss mit hhgym-descriptive |
-| `figures` | 23 fertige Abbildungen zur Raumgeometrie |
+| `figures` | fertige Abbildungen zur Raumgeometrie und Musterbilder zu Lagen, Abständen, Winkeln, Produkten, Scharen und Kugeln |
+
+**Rechnen** (jede Bibliothek lädt `vectors` und `spheres` mit)
+
+| Bibliothek | Inhalt |
+|---|---|
+| `vectors` | Linearkombination, Verbindungsvektor, Betrag, Einheitsvektor, Teilpunkt, Zerlegung |
+| `equations` | Formen von Geraden, Ebenen, Kreisen und Kugeln umrechnen, Punktprobe, Spurpunkte, Gleichungssysteme und ihre Lösungsmengen |
+| `positions` | Lagebeziehungen von Punkten, Geraden, Ebenen, Kreisen und Kugeln, Fallunterscheidung als Schema, Tangenten |
+| `metric` | Lotfußpunkte, Abstände, Winkel, Spiegelungen |
+| `products` | Skalar-, Vektor- und Spatprodukt, Projektion, Flächeninhalte, Volumen, Hessesche Normalenform |
+| `families` | Scharen: Parameter aus Bedingungen, gemeinsame Punkte, Trägergerade und Trägerebene |
+
+**Schritte und Filme**
+
+| Bibliothek | Inhalt |
+|---|---|
 | `animation` | Bild, Rechenweg oder Schema Schritt für Schritt, Bildfolgen, Filme im PDF, Folien, zehn fertige Filme |
-| `positions` | Lagebeziehungen von Punkten, Geraden und Ebenen mit Rechenweg, Musterbilder, Schnittpunkte und Schnittgeraden, Fallunterscheidung als Schema |
 
 ## Benötigt
 
@@ -82,6 +94,7 @@ Reines Lua, geladen mit `require("hhgym-cartesian-calc-…")`:
 
 | Datei | Inhalt |
 |---|---|
+| `hhgym-cartesian-calc-tools.lua` | gemeinsame Vektorrechnung aller Rechenmodule |
 | `hhgym-cartesian-calc-objects.lua` | Punkte und Vektoren unter gemeinsamen Namen mit hhgym-cas, Linearkombinationen, Gleichungssysteme, Rechenwege |
 | `hhgym-cartesian-calc-planes.lua` | Geraden und Ebenen, Formen, Umrechnung, Spuren, Gleichungssysteme, Lösungsmenge als Punkt, Gerade oder Ebene |
 | `hhgym-cartesian-calc-metric.lua` | Lotfußpunkte, Abstände, Winkel, Spiegelungen |

@@ -1,14 +1,11 @@
 % hhgym-cartesian, Bibliothek / library planes
 \hhgymLibrarySection{planes}{\de{Geraden und Ebenen}\en{lines and planes}}\label{sec:planes}
-\de{Geraden und Ebenen legt man wie Punkte einmal unter einem Namen fest. Danach lassen sie sich zeichnen, in jeder Form
-aufschreiben und in Gleichungssysteme verwandeln. In der Ebene (zwei Koordinaten) gibt es Geraden mit allen Formen, im
+\de{Geraden und Ebenen legt man wie Punkte einmal unter einem Namen fest. Danach lassen sie sich zeichnen und in jeder
+Form aufschreiben. Rechenwege dazu setzt die Bibliothek \texttt{equations}, Abschnitt~\ref{sec:equations}. In der Ebene (zwei Koordinaten) gibt es Geraden mit allen Formen, im
 Raum haben Geraden nur eine Parameterform.}
-\en{Like points, lines and planes are defined once under a name. After that they can be drawn, written in every form and
-turned into systems of equations. In the plane (two coordinates) lines have all forms, in space a line only has a parametric
+\en{Like points, lines and planes are defined once under a name. After that they can be drawn and written in every form.
+Worked calculations come with the library \texttt{equations}, section~\ref{sec:equations}. In the plane (two coordinates) lines have all forms, in space a line only has a parametric
 form.}
-\newcommand\cartDocLayout{%
-\TOline{layout}{lines}{\de{\texttt{display}: abgesetzt als \texttt{alignat*}; \texttt{result}: nur das Ergebnis}\en{\texttt{display}: as a displayed \texttt{alignat*}; \texttt{result}: only the result}}
-\cartDocVariables}
 \newcommand\cartDocVariables{%
 \TOline{variables}{---}{\de{\texttt{xyz}: Koordinaten $x,y,z$ statt $x_1,x_2,x_3$}\en{\texttt{xyz}: coordinates $x,y,z$ instead of $x_1,x_2,x_3$}}}
 
@@ -51,11 +48,12 @@ Fehler.}
 
 \hhgymMacroSection{cartForm}
 \begin{NewMacroBox}{cartForm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
-\de{Schreibt die Gleichung einer Geraden oder Ebene, ohne Rechenweg.}
-\en{Writes the equation of a line or plane, without the calculation.}
+\de{Schreibt die Gleichung einer Geraden oder Ebene, ohne Rechenweg. Mit der Bibliothek \texttt{spheres} geht der Befehl auch für Kreise und Kugeln.}
+\en{Writes the equation of a line or plane, without the calculation. With the library \texttt{spheres} the command also works for circles and spheres.}
 \begin{hhgymTable}
 \OptHead
 \TOline{form}{given}{\de{\texttt{given}: wie festgelegt; \texttt{parameter}, \texttt{normal}, \texttt{coordinate}; \texttt{intercept}: Achsenabschnittsform; \texttt{slope}: $x_2=mx_1+b$ in der Ebene; \texttt{all}: drei Formen untereinander}\en{\texttt{given}: as defined; \texttt{parameter}, \texttt{normal}, \texttt{coordinate}; \texttt{intercept}: intercept form; \texttt{slope}: $x_2=mx_1+b$ in the plane; \texttt{all}: three forms below each other}}
+\TOline{form}{center}{\de{nur Kreise und Kugeln: \texttt{center} (Mittelpunktsform), \texttt{general} (ausmultipliziert) oder \texttt{vector}}\en{only circles and spheres: \texttt{center} (centre form), \texttt{general} (expanded) or \texttt{vector}}}
 \TOline{name}{true}{\de{Namen davor schreiben}\en{write the name in front}}
 \cartDocVariables
 \end{hhgymTable}
@@ -144,52 +142,6 @@ write \texttt{E: x+y=3}, which also defines the plane.}
 \end{cartscene}
 \end{tkzexample}
 
-\subsection{\de{Umrechnen}\en{Converting}}
-\hhgymMacroSection{cartConvert}
-\begin{NewMacroBox}{cartConvert}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
-\de{Rechnet eine Form in eine andere um, mit Rechenweg. Ohne Angabe führt der Weg zur Koordinatenform, von der
-Koordinatenform aus zur Parameterform. Der Normalenvektor kommt aus einem Gleichungssystem.}
-\en{Converts one form into another, with the calculation. By default the result is the coordinate form, or the
-parametric form if the coordinate form is given. The normal vector comes from a system of equations.}
-\begin{hhgymTable}
-\OptHead
-\TOline{to}{---}{\de{\texttt{parameter}, \texttt{normal}, \texttt{coordinate}, \texttt{intercept} oder \texttt{slope}}\en{\texttt{parameter}, \texttt{normal}, \texttt{coordinate}, \texttt{intercept} or \texttt{slope}}}
-\TOline{from}{---}{\de{Ausgangsform; ohne Angabe die Form der Festlegung}\en{starting form; by default the form of the definition}}
-\TOline{method}{system}{\de{\texttt{cross}: Normalenvektor mit dem Vektorprodukt}\en{\texttt{cross}: normal vector with the cross product}}
-\TOline{gap}{false}{\de{leeres Kästchen statt des Ergebnisses; \texttt{solutions} füllt es}\en{empty box instead of the result; \texttt{solutions} fills it in}}
-\cartDocLayout
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\cartConvert{E}
-\end{tkzexample}
-\begin{tkzexample}[vbox]
-\cartDefinePlane{G}{2x-3y+4z=12}
-\cartConvert{G}
-\end{tkzexample}
-\begin{tkzexample}[vbox]
-\cartConvert[to=normal, from=parameter, method=cross]{H}
-\end{tkzexample}
-\begin{tkzexample}[vbox]
-\cartConvert[to=intercept]{G}\par\medskip
-\cartConvert[to=slope, gap, variables=xyz]{h}
-\end{tkzexample}
-
-\hhgymMacroSection{cartTest}
-\begin{NewMacroBox}{cartTest}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkt}\en{point}}\marg{\de{Name}\en{name}}}
-\de{Punktprobe: Liegt der Punkt auf der Geraden oder in der Ebene?}
-\en{Tests whether the point lies on the line or in the plane.}
-\begin{hhgymTable}
-\OptHead
-\cartDocLayout
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\cartTest{B}{E}\par\medskip
-\cartTest{(2,2,1)}{g}\par\medskip
-\cartTest[layout=result]{A}{G}
-\end{tkzexample}
-
 \subsection{\de{Spurpunkte und Spurgeraden}\en{Trace points and trace lines}}
 \de{Spurpunkte einer Ebene sind ihre Schnittpunkte mit den Achsen, sie heißen $S_1,S_2,S_3$. Spurpunkte einer Geraden im
 Raum sind die Schnittpunkte mit den Koordinatenebenen, sie heißen $S_{12},S_{13},S_{23}$. Spurgeraden einer
@@ -236,80 +188,32 @@ intersections with the coordinate planes, called $s_{12},s_{13},s_{23}$.}
 \end{cartscene}
 \end{tkzexample}
 
-\hhgymMacroSection{cartTracePointSteps}
-\begin{NewMacroBox}{cartTracePointSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
-\de{Berechnet die Spurpunkte mit Rechenweg und legt sie unter ihren Namen fest.}
-\en{Computes the trace points step by step and defines them under their names.}
+\subsection{\de{Elemente einer Schar}\en{Members of a family}}
+\de{Steht in den Koordinaten ein Buchstabe, etwa $a$ in $E_a\colon x_1+a\,x_3=2$, ist eine Schar festgelegt, am besten mit dem Parameter
+im Namen. Zum Zeichnen braucht der Parameter einen Wert. Mehrere Elemente auf einmal zeichnet \cs{cartFamily} aus der Bibliothek
+\texttt{construct}, Rechenwege zu Scharen stehen in Abschnitt~\ref{sec:families}.}
+\en{If the coordinates contain a letter, such as $a$ in $E_a\colon x_1+a\,x_3=2$, a family is defined, preferably with the parameter in
+its name. To draw it the parameter needs a value. Several members at once are drawn by \cs{cartFamily} of the library \texttt{construct},
+worked calculations for families are in section~\ref{sec:families}.}
+\hhgymMacroSection{cartMember}
+\begin{NewMacroBox}{cartMember}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schar}\en{family}}\marg{\de{Werte}\en{values}}}
+\de{Setzt Werte für den Parameter ein und legt die Elemente fest. $E_a$ mit $a=2$ heißt danach \texttt{E\_2}, mit $a=-1$
+\texttt{E\_m1} und mit $a=\frac12$ \texttt{E\_1d2}. Unter diesen Namen gehen sie in allen Befehlen, auch im Bild. Scharen von Punkten
+und Vektoren sind erlaubt.}
+\en{Inserts values for the parameter and defines the members. $E_a$ with $a=2$ is then called \texttt{E\_2}, with $a=-1$
+\texttt{E\_m1} and with $a=\frac12$ \texttt{E\_1d2}. These names work in all commands, in pictures too. Families of points and vectors
+are allowed.}
 \begin{hhgymTable}
 \OptHead
-\TOline{names}{---}{\de{eigene Namen in der Reihenfolge der Rechnung}\en{your own names in the order of the calculation}}
-\cartDocLayout
+\TOline{name}{---}{\de{eigene Namen, durch Kommas getrennt}\en{your own names, separated by commas}}
+\TOline{form}{---}{\de{Form wie bei \cs{cartForm}}\en{form as in \cs{cartForm}}}
+\TOline{variables}{---}{\de{\texttt{xyz} schreibt $x$, $y$, $z$}\en{\texttt{xyz} writes $x$, $y$, $z$}}
+\TOline{hide}{false}{\de{nur festlegen, nichts schreiben}\en{only define, write nothing}}
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[vbox]
-\cartTracePointSteps{G}
-\end{tkzexample}
-\begin{tkzexample}[vbox]
-\cartTracePointSteps[names={P,Q,R}]{g}
-\end{tkzexample}
-\hhgymMacroSection{cartTraceLineSteps}
-\begin{NewMacroBox}{cartTraceLineSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ebene}\en{plane}}}
-\de{Berechnet die Spurgeraden mit Rechenweg und legt sie unter ihren Namen fest.}
-\en{Computes the trace lines step by step and defines them under their names.}
-\begin{hhgymTable}
-\OptHead
-\cartDocLayout
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\cartTraceLineSteps{G}
-\end{tkzexample}
-
-\subsection{\de{Gleichungssysteme}\en{Systems of equations}}\label{sec:planesystem}
-\de{Ebenen und Gleichungssysteme sind zwei Sichtweisen derselben Sache: Jede Gleichung mit drei Unbekannten beschreibt eine
-Ebene, und die Lösungsmenge ist der gemeinsame Teil aller Ebenen. Die beiden Befehle übersetzen in beide Richtungen.}
-\en{Planes and systems of equations are two views of the same thing: every equation in three unknowns describes a plane,
-and the solution set is what all the planes have in common. The two commands translate in both directions.}
-\hhgymMacroSection{cartSystem}
-\begin{NewMacroBox}{cartSystem}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
-\de{Stellt das Gleichungssystem zum Schnitt auf: bis zu sechs Ebenen, zwei Geraden oder eine Gerade und eine Ebene. Im
-letzten Fall bleibt eine Gleichung für den Parameter.}
-\en{Sets up the system of equations for the intersection: up to six planes, two lines, or a line and a plane. In
-the last case one equation for the parameter remains.}
-\begin{hhgymTable}
-\OptHead
-\TOline{store}{---}{\de{Name für die erweiterte Matrix, zum Weiterrechnen mit \textsf{hhgym-cas}}\en{name for the augmented matrix, for further use with \textsf{hhgym-cas}}}
-\cartDocLayout
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\cartSystem[store=S]{E,F}\par\medskip
-$\casSystem[steps]{S}{x,y,z}$
-\end{tkzexample}
-\begin{tkzexample}[vbox]
-\cartSystem{g,E}\par\medskip
-\cartDefineLine{m}{A,C}
-\cartSystem{g,m}
-\end{tkzexample}
-\hhgymMacroSection{cartSolution}
-\begin{NewMacroBox}{cartSolution}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{System}\en{system}}}
-\de{Löst ein Gleichungssystem in den Koordinaten und legt die Lösungsmenge unter dem Namen fest: als Punkt, Gerade oder
-Ebene. Das System ist eine gespeicherte Matrix oder eine Liste von Ebenen. Ohne Lösung erscheint $\varnothing$.}
-\en{Solves a system of equations in the coordinates and defines the solution set under the name: as a point, line or plane.
-The system is a stored matrix or a list of planes. Without a solution the result is $\varnothing$.}
-\begin{hhgymTable}
-\OptHead
-\cartDocVariables
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\cartSolution{s}{S}\qquad \cartSolution{T}{E,F,H}
-\end{tkzexample}
-\begin{tkzexample}[vbox]
-\begin{cartscene}
-  \cartAxes[numbers=none, to={4,4,3}]
-  \cartPlane{E}
-  \cartPlane[color=cartarrow!60]{F}
-  \cartLine[color=cartresult]{s}
-\end{cartscene}
+\cartDefineLine{g_a}{(1,0,1)+r*(1,a,0)}
+\cartDefinePlane{E_a}{a*x+2y-a*z=3a+4}
+\cartMember{E_a}{-1, 0, 2}\par\medskip
+\cartMember[name=k]{g_a}{a=1/2}
 \end{tkzexample}

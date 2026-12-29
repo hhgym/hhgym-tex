@@ -118,7 +118,7 @@ function C.commands.section(op, s)
     for i, g in ipairs(store(op, V, k)) do gon(op, g) end
     C.names()
     if C.wants(op, "normal") then
-      local n = G.unit(O.floats(f.n))
+      local n = C.unit(O.floats(f.n))
       local c = middle(floats(V[1]))
       C.arrow(c, add(c, n, 1.2), C.color({}, "cartpoint"), 1)
     end
@@ -162,7 +162,7 @@ function C.commands.coordinatesections(op, s)
           if r.circle then
             count = count + 1
             local c, q = O.floats(r.circle.c), math.sqrt(O.floats({ r.circle.r2 })[1])
-            local pts = G.ring(c, q, O.floats(r.circle.n))
+            local pts = C.ring(c, q, O.floats(r.circle.n))
             C.emit { type = "face", pts = pts, color = col, opacity = number(op.opacity, 0.35, "opacity") }
             C.emit { type = "path", pts = pts, color = col, width = number(op.width, 1.1, "width") }
           elseif r.points or r.point then
@@ -228,8 +228,8 @@ function M.trueshape(opts, s, env)
             C.label(L, { add(v, sub(V[i % #V + 1], v), 0.5), c }, "$" .. O.numtex(len[i], { lang = env.lang }) .. "$", "length" .. i, "away", 0.06, "black")
           end
           if bool(op["right angles"], false) then
-            local a, b = G.unit(sub(V[(i - 2) % #V + 1], v)), G.unit(sub(V[i % #V + 1], v))
-            if math.abs(G.dot(a, b)) < 1e-7 then
+            local a, b = C.unit(sub(V[(i - 2) % #V + 1], v)), C.unit(sub(V[i % #V + 1], v))
+            if math.abs(C.dot(a, b)) < 1e-7 then
               local h = 0.3 / number(op.scale, 1, "scale")
               C.emit { type = "path", pts = { add(v, a, h), add(add(v, a, h), b, h), add(v, b, h) }, color = col, width = 0.7 }
             end

@@ -1,0 +1,127 @@
+% hhgym-cartesian, Bibliothek / library vectors
+\hhgymLibrarySection{vectors}{\de{Rechnen mit Vektoren}\en{calculating with vectors}}\label{sec:steps}
+\de{Diese Befehle schreiben die ganze Rechnung, untereinander am Gleichheitszeichen ausgerichtet. Das Ergebnis lässt sich
+unter einem Namen weiterverwenden, zum Beispiel in einer Zeichnung. Die Bibliothek ist die Grundlage aller Rechenbibliotheken, sie laden sie selbst. Für alle Rechenwege gelten diese Optionen,
+\cs{cartstepset}\marg{Optionen} setzt sie als Vorgabe:}
+\en{These commands write the whole calculation, aligned at the equals sign. The result can be used again under a
+name, for example in a drawing. The library is the basis of all calculating libraries, which load it
+themselves. These options apply to all calculations; \cs{cartstepset}\marg{options} sets them as
+defaults:}
+\newcommand\cartDocSteps{%
+\TOline{layout}{lines}{\de{\texttt{lines}: im Text, \texttt{display}: abgesetzt, \texttt{result}: nur das Ergebnis}\en{\texttt{lines}: in the text, \texttt{display}: displayed, \texttt{result}: only the result}}
+\TOline{gap}{false}{\de{leeres Kästchen statt des Ergebnisses; \texttt{solutions} füllt es}\en{empty box instead of the result; \texttt{solutions} fills it in}}
+\TOline{digits}{2}{\de{Nachkommastellen der Näherung bei Wurzeln}\en{decimal places of the approximation of roots}}}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,1,2), B=(1,4,3), u=(2,1,2), v=(-1,3,1)}
+\cartLength{u}\qquad \cartLength[gap]{v}\qquad \cartLength[layout=result]{v}
+{\hhgymset{solutions}\qquad \cartLength[gap]{v}}
+\end{tkzexample}
+
+\newcommand\cartDocLayout{%
+\TOline{layout}{lines}{\de{\texttt{display}: abgesetzt als \texttt{alignat*}; \texttt{result}: nur das Ergebnis}\en{\texttt{display}: as a displayed \texttt{alignat*}; \texttt{result}: only the result}}
+\cartDocVariables}
+\hhgymMacroSection{cartCombine}
+\begin{NewMacroBox}{cartCombine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Linearkombination}\en{linear combination}}}
+\de{Berechnet eine Linearkombination. Mit einem Namen davor wird das Ergebnis gespeichert.}
+\en{Computes a linear combination. With a name in front the result is stored.}
+\begin{hhgymTable}
+\OptHead
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartCombine{x=2u-3v}\qquad \cartCombine{u+t*v}
+\end{tkzexample}
+
+\hhgymMacroSection{cartConnect}
+\begin{NewMacroBox}{cartConnect}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkt}\en{point},\de{Punkt}\en{point}}}
+\de{Verbindungsvektor zweier Punkte: Ende minus Anfang.}
+\en{Vector connecting two points: end minus start.}
+\begin{hhgymTable}
+\OptHead
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartConnect{A,B}\qquad \cartConnect{B,A}
+\end{tkzexample}
+
+\hhgymMacroSection{cartLength}
+\begin{NewMacroBox}{cartLength}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektor}\en{vector}}}
+\de{Betrag eines Vektors. Mit zwei Punkten, etwa \texttt{AB}, ist das ihr Abstand, und der Verbindungsvektor steht
+davor.}
+\en{Length of a vector. For two points such as \texttt{AB} this is their distance, and the connecting vector comes
+first.}
+\begin{hhgymTable}
+\OptHead
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartLength[digits=3]{AB}\qquad \cartLength{(1,t,2)}
+\end{tkzexample}
+
+\hhgymMacroSection{cartUnit}
+\begin{NewMacroBox}{cartUnit}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektor}\en{vector}}}
+\de{Einheitsvektor in Richtung des Vektors.}
+\en{Unit vector in the direction of the vector.}
+\begin{hhgymTable}
+\OptHead
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartUnit{u}
+\end{tkzexample}
+
+\hhgymMacroSection{cartMidpoint}
+\begin{NewMacroBox}{cartMidpoint}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkt}\en{point},\de{Punkt}\en{point}}}
+\de{Mittelpunkt einer Strecke oder ein anderer Teilpunkt $T$ mit
+$\overrightarrow{AT}=t\cdot\overrightarrow{AB}$. Der Punkt wird unter seinem Namen gespeichert.}
+\en{Midpoint of a segment or another dividing point $T$ with
+$\overrightarrow{AT}=t\cdot\overrightarrow{AB}$. The point is stored under its name.}
+\begin{hhgymTable}
+\OptHead
+\TOline{ratio}{1/2}{\de{der Faktor $t$}\en{the factor $t$}}
+\TOline{name}{M}{\de{Name des Punkts; mit \texttt{ratio} ist \texttt{T} die Vorgabe}\en{name of the point; with \texttt{ratio} the default is \texttt{T}}}
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartMidpoint{A,B}\qquad \cartMidpoint[ratio=1/3]{A,B}\par
+\begin{cartscene}[scale=0.8]
+  \cartAxes[numbers=none]
+  \cartSegment{A,B}
+  \cartPoint{A,B,M,T}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartDecompose}
+\begin{NewMacroBox}{cartDecompose}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektor}\en{vector}}\marg{\de{Vektoren}\en{vectors}}}
+\de{Stellt einen Vektor als Linearkombination anderer Vektoren dar, soweit das möglich ist. Der Weg führt über ein
+Gleichungssystem. Es hat genau eine, keine oder unendlich viele Lösungen, und alle drei Fälle werden beschrieben. Mit dem Nullvektor
+\texttt{(0,0,0)} prüft man so auf lineare Abhängigkeit.}
+\en{Writes a vector as a linear combination of other vectors where possible. The way leads through a system of
+equations. It has exactly one, no or infinitely many solutions, and all three cases are described. With the zero vector
+\texttt{(0,0,0)} this is a test for linear dependence.}
+\begin{hhgymTable}
+\OptHead
+\TOline{names}{\{r,s,t,u\}}{\de{Buchstaben der Koeffizienten}\en{letters of the coefficients}}
+\TOline{store}{---}{\de{Name für die erweiterte Matrix des Gleichungssystems, zum Weiterrechnen mit \textsf{hhgym-cas}}\en{name for the augmented matrix of the system, for further use with \textsf{hhgym-cas}}}
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDecompose[store=S]{(7,-7,1)}{u,v}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDecompose{(1,2,3)}{u,v}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDecompose{(0,0,0)}{u,v,u+v}
+\end{tkzexample}
+\de{Das gespeicherte System \texttt{S} zeigt und löst \textsf{hhgym-cas}:}
+\en{The stored system \texttt{S} is shown and solved by \textsf{hhgym-cas}:}
+\begin{tkzexample}[vbox]
+$\casMatrix{S}$\qquad $\casSystem{S}{r,s}$
+\end{tkzexample}

@@ -16,6 +16,7 @@
 -- Gerechnet wird genau; die kritischen Werte sind Nullstellen von Polynomen im Parameter.
 local F = {}
 local O = require("hhgym-cartesian-calc-objects")
+local H = require("hhgym-cartesian-calc-tools")
 local P = require("hhgym-cartesian-calc-planes")
 local R = require("hhgym-cartesian-calc-positions")
 local E = require("hhgym-cas-expression")
@@ -26,9 +27,7 @@ local St = require("hhgym-cas-steps")
 local S = require("hhgym-cas-text")
 local fail, word, trim = O.fail, St.word, S.trim
 
-local function terms(v) local r = {} for i, x in ipairs(v) do r[i] = E.new(x) end return r end
-local function m(s) return "$" .. s .. "$" end
-local function sub(a, b) return terms(L.sub(a, b)) end
+local terms, m, sub, square = H.terms, H.math, H.sub, H.square
 local function cross(a, b)
   if #a == 2 then return { E.new(a[1]) * b[2] - E.new(a[2]) * b[1] } end
   return terms(L.cross(a, b))
@@ -498,7 +497,6 @@ local function object(n)
   local v = O.vector(n)
   return O.kind(n) == "point" and "point" or n:find("^%(") and "point" or "vector", v
 end
-local function square(v) return P.dot(v, v) end
 local function columns(u, v, o) return O.columntex(u, o) .. "\\cdot " .. O.columntex(v, o) end
 local alias = { lies = "on", contains = "on", touching = "intersecting", equal = "identical" }
 local possible = { on = 1, off = 1, parallel = 1, identical = 1, intersecting = 1, skew = 1, contained = 1, point = 1, line = 1, prism = 1, two = 1 }

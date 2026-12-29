@@ -41,6 +41,7 @@ if os.getenv("SHOW") then for _, x in ipairs { O.length("a-b"), O.unit("a"), O.d
 O.clear("a,b") T.eq(O.kind("a"), nil)
 -- Befehle: Text und Bild in der Ebene
 local C = require("hhgym-cartesian")
+local St2 = require("hhgym-cartesian-steps")
 C.define("A=(3,1), B=(1,4), a=AB")
 T.ok(C.show({ lang = "de", expr = "A" }):find("A(3", 1, true), "show")
 T.eq(C.value("AB", "x2"), "3")
@@ -48,7 +49,7 @@ T.eq(C.value("(3,4)", "length"), "5")
 for _, x in ipairs { { "combine", "2a-A" }, { "connect", "A,B" }, { "length", "AB" }, { "unit", "a" }, { "midpoint", "A,B" }, { "decompose", "(1,1)", "a,A" },
   { "decompose", "(0,0)", "a,2a" }, { "decompose", "(1,1)", "a,2a" } } do
   for _, l in ipairs { "", "gap", "layout=display", "layout=result" } do
-    local s = C.steps { what = x[1], expr = x[2], second = x[3], opts = l, lang = "de" }
+    local s = St2.steps { what = x[1], expr = x[2], second = x[3], opts = l, lang = "de" }
     T.ok(not s:find("??", 1, true) and not s:find("\\ ", 1, true) and select(2, s:gsub("{", "")) == select(2, s:gsub("}", "")), x[1] .. " " .. x[2] .. " " .. l)
   end
 end

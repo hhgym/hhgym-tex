@@ -14,6 +14,7 @@
 -- Alles ist genau; bei Winkeln gilt das fuer Vielfache von 30 und 45 Grad, andere werden auf 12 Stellen gerundet.
 local T = { circles = {} }
 local O = require("hhgym-cartesian-calc-objects")
+local H = require("hhgym-cartesian-calc-tools")
 local P = require("hhgym-cartesian-calc-planes")
 local R = require("hhgym-cartesian-calc-positions")
 local M = require("hhgym-cartesian-calc-metric")
@@ -26,18 +27,8 @@ local fail, trim, dot = O.fail, S.trim, P.dot
 
 local forget = O.forget
 function O.forget(n) forget(n) T.circles[n] = nil end
-local function terms(v) local r = {} for i, x in ipairs(v) do r[i] = E.new(x) end return r end
-local function add(a, b) return terms(L.add(a, b)) end
-local function sub(a, b) return terms(L.sub(a, b)) end
-local function scale(t, v) return terms(L.scale(t, v)) end
-local function along(p, u, t) return add(p, scale(t, u)) end
-local function cross(a, b) return terms(L.cross(a, b)) end
-local function root(x) return E.apply("sqrt", E.new(x)) end
-local function square(v) return dot(v, v) end
-local function num(x) return E.value(E.new(x)) end
-local function sign(x) local v = num(x) return math.abs(v) < 1e-9 and 0 or v > 0 and 1 or -1 end
+local terms, add, sub, scale, along, cross, root, square, num, sign, list = H.terms, H.add, H.sub, H.scale, H.along, H.cross, H.root, H.square, H.num, H.sign, H.list
 local function zero(v) for _, x in ipairs(v) do if sign(x) ~= 0 then return false end end return true end
-local function list(s) local r = {} for _, x in ipairs(S.splittop(s, ",")) do x = trim(x) if x ~= "" then r[#r + 1] = x end end return r end
 T.terms, T.add, T.sub, T.scale, T.along, T.cross, T.root, T.square, T.sign, T.zero, T.list, T.num = terms, add, sub, scale, along, cross, root, square, sign, zero, list, num
 local function solve(A)                    -- eindeutige Loesung eines Systems, sonst nil
   for _, z in ipairs(A) do for i, x in ipairs(z) do x = E.new(x) z[i] = x:rational() or x end end

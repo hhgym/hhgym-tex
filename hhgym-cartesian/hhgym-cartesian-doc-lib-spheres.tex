@@ -1,11 +1,13 @@
 % hhgym-cartesian, Bibliothek / library spheres
 \hhgymLibrarySection{spheres}{\de{Kreise und Kugeln}\en{circles and spheres}}\label{sec:spheres}
-\de{Kreise in der Ebene und Kugeln im Raum lassen sich festlegen, umrechnen und zeichnen. Die Bibliothek untersucht ihre Lage zu
-Punkten, Geraden, Ebenen und anderen Kugeln und bestimmt Tangenten und Tangentialebenen. Sie lädt \texttt{families} mit. Parameter
-brauchen vorher einen Wert.}
-\en{Circles in the plane and spheres in space can be defined, converted and drawn. The library examines their position relative to
-points, lines, planes and other spheres and finds tangents and tangent planes. It also loads \texttt{families}. Parameters need a value
-first.}
+\de{Kreise in der Ebene und Kugeln im Raum legt man wie Geraden und Ebenen unter einem Namen fest und zeichnet sie dann. Dazu kommen
+Tangenten, Tangentialebenen und Berührkegel. Kreise, die im Raum liegen, konstruiert die Bibliothek \texttt{construct}. Rechenwege zu
+Gleichung, Lage und Tangenten stehen in den Abschnitten~\ref{sec:equations} und~\ref{sec:positions}. Parameter brauchen vorher einen
+Wert. Die Bibliothek lädt \texttt{planes} mit.}
+\en{Circles in the plane and spheres in space are defined under a name like lines and planes and can then be drawn, together with
+tangents, tangent planes and tangent cones. Circles that lie in space are constructed by the library \texttt{construct}. Worked
+calculations for equations, positions and tangents are in sections~\ref{sec:equations} and~\ref{sec:positions}. Parameters need a value
+first. The library also loads \texttt{planes}.}
 
 \hhgymMacroSection{cartDefineSphere}
 \begin{NewMacroBox}{cartDefineSphere}{\marg{\de{Name}\en{name}}\marg{\de{Kugel}\en{sphere}}}
@@ -26,9 +28,9 @@ first.}
 \cartDefineSphere{K}{M, r=3}
 \cartDefineSphere{L}{x^2+y^2+z^2-2x+4y=4}
 \cartDefineSphere{Q}{diameter={A,B}}
-$\cartSphereForm{K}$\par\medskip
-$\cartSphereForm{L}$\par\medskip
-$\cartSphereForm{Q}$
+$\cartForm{K}$\par\medskip
+$\cartForm{L}$\par\medskip
+$\cartForm{Q}$
 \end{tkzexample}
 
 \hhgymMacroSection{cartDefineCircle}
@@ -39,147 +41,22 @@ $\cartSphereForm{Q}$
 \begin{tkzexample}[vbox]
 \cartDefineCircle{c}{(1,1), r=5}
 \cartDefineCircle{u}{points={(0,0),(4,0),(0,2)}}
-$\cartSphereForm{c}$\qquad $\cartSphereForm{u}$
+$\cartForm{c}$\qquad $\cartForm{u}$
 \end{tkzexample}
 
-\hhgymMacroSection{cartSphereForm}
-\begin{NewMacroBox}{cartSphereForm}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
-\de{Schreibt die Gleichung eines Kreises oder einer Kugel, im Mathemodus.}
-\en{Writes the equation of a circle or sphere, in math mode.}
-\begin{hhgymTable}
-\OptHead
-\TOline{form}{center}{\de{\texttt{center} (Mittelpunktsform), \texttt{general} (ausmultipliziert) oder \texttt{vector}}\en{\texttt{center} (centre form), \texttt{general} (expanded) or \texttt{vector}}}
-\TOline{name}{true}{\de{Name mit Doppelpunkt davor}\en{name with a colon in front}}
-\TOline{variables}{---}{\de{\texttt{xyz} schreibt $x$, $y$, $z$}\en{\texttt{xyz} writes $x$, $y$, $z$}}
-\end{hhgymTable}
-\end{NewMacroBox}
+\de{Auch \cs{cartForm} aus der Bibliothek \texttt{planes} kennt Kreise und Kugeln:}
+\en{\cs{cartForm} of the library \texttt{planes} also accepts circles and spheres:}
 \begin{tkzexample}[vbox]
-$\cartSphereForm[form=general,variables=xyz]{K}$\par\medskip
-$\cartSphereForm[form=vector,name=false]{K}$
-\end{tkzexample}
-
-\hhgymMacroSection{cartSphereConvert}
-\begin{NewMacroBox}{cartSphereConvert}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
-\de{Bestimmt Mittelpunkt und Radius durch quadratische Ergänzung oder multipliziert die Mittelpunktsform aus.}
-\en{Finds centre and radius by completing the squares, or expands the centre form.}
-\begin{hhgymTable}
-\OptHead
-\TOline{to}{center}{\de{\texttt{center} oder \texttt{general}}\en{\texttt{center} or \texttt{general}}}
-\TOline{gap}{false}{\de{Kästchen statt des Ergebnisses}\en{box instead of the result}}
-\TOline{layout}{lines}{\de{\texttt{display} oder \texttt{result} (nur das Ergebnis)}\en{\texttt{display} or \texttt{result} (only the result)}}
-\TOline{variables}{---}{\de{\texttt{xyz} schreibt $x$, $y$, $z$}\en{\texttt{xyz} writes $x$, $y$, $z$}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\cartSphereConvert{L}
-\end{tkzexample}
-\begin{tkzexample}[vbox]
-\cartSphereConvert[to=general]{K}
-\end{tkzexample}
-
-\subsection{\de{Lage von Kreisen und Kugeln}\en{Position of circles and spheres}}
-\de{\cs{cartPosition} kennt jetzt auch Kreise und Kugeln, zusammen mit einem Punkt, einer Geraden, einer Ebene oder einer zweiten Kugel.
-Schnittpunkte heißen $S_1$ und $S_2$, ein Berührpunkt $T$; \texttt{name} gibt eigene Namen.}
-\en{\cs{cartPosition} now also accepts circles and spheres, together with a point, a line, a plane or a second sphere. Common points are
-called $S_1$ and $S_2$, a point of contact $T$; \texttt{name} gives your own names.}
-\begin{tkzexample}[vbox]
-\cartDefineLine{g}{(1,2,-5)+r*(0,0,1)}
-\cartPosition{K,g}
-\end{tkzexample}
-\begin{tkzexample}[vbox]
-\cartDefinePlane{E}{z=2}
-\cartPosition{K,E}
-\end{tkzexample}
-\de{Zwei Kugeln:}
-\en{Two spheres:}
-\begin{tkzexample}[vbox]
-\cartDefineSphere{L}{(5,2,1), r=3}
-\cartPosition{K,L}
-\end{tkzexample}
-\de{Auch \cs{cartPositionScheme} geht. Ohne Namen heißen die Arten \texttt{point sphere}, \texttt{line sphere}, \texttt{plane sphere},
-\texttt{spheres}, \texttt{point circle}, \texttt{line circle} und \texttt{circles}.}
-\en{\cs{cartPositionScheme} works as well. Without names the kinds are called \texttt{point sphere}, \texttt{line sphere},
-\texttt{plane sphere}, \texttt{spheres}, \texttt{point circle}, \texttt{line circle} and \texttt{circles}.}
-\begin{tkzexample}[vbox]
-\cartPositionScheme{K,E}
-\end{tkzexample}
-\begin{tkzexample}[vbox]
-\cartPositionScheme{K,L}
-\end{tkzexample}
-\de{Diese Schlüssel kommen bei \texttt{texts} dazu:}
-\en{These keys are added to \texttt{texts}:}
-\begin{hhgymTable}
-\OptHead
-\TOline{distance point, distance line}{---}{\de{Fragen nach dem Abstand von Punkt oder Gerade}\en{questions for the distance of the point or line}}
-\TOline{distance plane}{---}{\de{Frage nach dem Abstand der Ebene}\en{question for the distance of the plane}}
-\TOline{sum, difference}{---}{\de{Fragen bei zwei Kugeln: Vergleich mit $r_1+r_2$ und mit $|r_1-r_2|$}\en{questions for two spheres: comparison with $r_1+r_2$ and with $|r_1-r_2|$}}
-\TOline{less, equal, greater}{---}{\de{Antworten $d<r$, $d=r$, $d>r$}\en{answers $d<r$, $d=r$, $d>r$}}
-\TOline{larger, same, smaller, zero}{---}{\de{Antworten bei zwei Kugeln: größer, gleich, kleiner, beide 0}\en{answers for two spheres: greater, equal, smaller, both 0}}
-\TOline{point inside, point on, point outside}{---}{\de{Ergebnisse für einen Punkt}\en{results for a point}}
-\TOline{secant, tangent, passant}{---}{\de{Ergebnisse für eine Gerade}\en{results for a line}}
-\TOline{circle, tangent plane, no point}{---}{\de{Ergebnisse für eine Ebene}\en{results for a plane}}
-\TOline{separate, external, two points}{---}{\de{getrennt, berühren sich außen, zwei Schnittpunkte}\en{separate, touch from outside, two common points}}
-\TOline{internal, within}{---}{\de{berühren sich innen, eine liegt in der anderen}\en{touch from inside, one lies in the other}}
-\end{hhgymTable}
-
-\hhgymMacroSection{cartTangent}
-\begin{NewMacroBox}{cartTangent}{\oarg{\de{Optionen}\en{options}}\marg{K,A}}
-\de{Bestimmt Tangenten an einen Kreis oder Tangentialebenen an eine Kugel und legt sie fest. Steht hinter dem Komma ein Punkt auf der
-Kugel, entsteht die Tangentialebene in diesem Punkt. Bei einem Punkt außerhalb eines Kreises sind es zwei Tangenten, bei einer Kugel
-der Berührkreis. Steht dort eine Gerade oder Ebene, sind die beiden Parallelen gesucht, die berühren.
-Das Bild dazu zeichnet \cs{cartDrawTangent}.}
-\en{Finds tangents to a circle or tangent planes to a sphere and defines them. If a point of the sphere follows the comma, the result is
-the tangent plane at this point. For a point outside a circle there are two tangents, for a sphere the circle of contact. For a line or
-plane the two parallels that touch are found. The pictures for them are drawn by \cs{cartDrawTangent}.}
-\begin{hhgymTable}
-\OptHead
-\TOline{name}{t, E\_T}{\de{Namen; bei zwei Ergebnissen \texttt{t1}, \texttt{t2} oder \texttt{E\_T1}, \texttt{E\_T2}. Beim Berührkreis bekommt die Ebene, in der er liegt, diesen Namen}\en{names; for two results \texttt{t1}, \texttt{t2} or \texttt{E\_T1}, \texttt{E\_T2}. For the circle of contact its plane gets this name}}
-\TOline{gap}{false}{\de{Kästchen statt des Ergebnisses}\en{box instead of the result}}
-\TOline{layout}{lines}{\de{\texttt{display} oder \texttt{result} (nur das Ergebnis)}\en{\texttt{display} or \texttt{result} (only the result)}}
-\TOline{variables}{---}{\de{\texttt{xyz} schreibt $x$, $y$, $z$}\en{\texttt{xyz} writes $x$, $y$, $z$}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[vbox]
-\cartTangent{K,A}\par
-\begin{cartscene}[scale=0.55]
-  \cartSphere{K}\cartDrawTangent[size=2.2,vectors]{K,A}
-\end{cartscene}
-\end{tkzexample}
-\de{Von einem Punkt außerhalb des Kreises:}
-\en{From a point outside the circle:}
-\begin{tkzexample}[vbox]
-\cartDefine{U=(8,2)}
-\cartTangent{c,U}\par
-\begin{cartscene}[dim=2,scale=0.4]
-  \cartAxes[step=2,numbers=none]\cartCircle{c}
-  \cartPoint{U}\cartDrawTangent{c,U}
-\end{cartscene}
-\end{tkzexample}
-\de{Parallel zu einer Ebene:}
-\en{Parallel to a plane:}
-\begin{tkzexample}[vbox]
-\cartDefinePlane{F}{x+2y+2z=8}
-\cartTangent{K,F}\par
-\begin{cartscene}[scale=0.55]
-  \cartSphere{K}\cartDrawTangent[size=2.2]{K,F}
-\end{cartscene}
-\end{tkzexample}
-\de{Von einem Punkt außerhalb der Kugel, mit Berührkreis:}
-\en{From a point outside the sphere, with the circle of contact:}
-\begin{tkzexample}[vbox]
-\cartDefine{V=(1,8,1)}
-\cartTangent{K,V}\par
-\begin{cartscene}[scale=0.55]
-  \cartSphere{K}\cartPoint{V}\cartDrawTangent{K,V}
-\end{cartscene}
+$\cartForm[form=general,variables=xyz]{K}$\par\medskip
+$\cartForm[form=vector,name=false]{K}$
 \end{tkzexample}
 
 \hhgymMacroSection{cartSphere}
 \begin{NewMacroBox}{cartSphere}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
 \de{Zeichnet Kugeln in \texttt{cartscene}, durchscheinend und mit richtiger Verdeckung. Schnittkreise und Schnittpunkte zeichnet
-\cs{cartIntersection}.}
+\cs{cartIntersection} aus der Bibliothek \texttt{construct}.}
 \en{Draws spheres in \texttt{cartscene}, translucent and with correct hidden lines. Circles of intersection and common points are drawn by
-\cs{cartIntersection}.}
+\cs{cartIntersection} of the library \texttt{construct}.}
 \begin{hhgymTable}
 \OptHead
 \TOline{label}{---}{\de{eigene Beschriftung, \texttt{none} lässt sie weg}\en{your own label, \texttt{none} omits it}}
@@ -198,12 +75,11 @@ plane the two parallels that touch are found. The pictures for them are drawn by
 \begin{tkzexample}[vbox]
 \begin{cartscene}[scale=0.6]
   \cartAxes[numbers=none]\cartSphere[radius]{K}
-  \cartPlane{E}\cartIntersection{K,E}
 \end{cartscene}\hfill
 \begin{cartscene}[scale=0.6]
   \cartSphere[center=false]{K}
-  \cartSphere[color=cartarrow,center=false,at=230]{L}
-  \cartIntersection{K,L}
+  \cartDefineSphere{N}{(5,2,1), r=3}
+  \cartSphere[color=cartarrow,center=false,at=230,equator]{N}
 \end{cartscene}
 \end{tkzexample}
 
@@ -218,14 +94,16 @@ plane the two parallels that touch are found. The pictures for them are drawn by
   \cartAxes[step=2]
   \cartCircle[opacity=0.1,radius=value]{c}
   \cartCircle[color=cartarrow,center=false,at=45]{e}
-  \cartIntersection[coordinates]{c,e}
 \end{cartscene}
 \end{tkzexample}
 
 \hhgymMacroSection{cartDrawTangent}
 \begin{NewMacroBox}{cartDrawTangent}{\oarg{\de{Optionen}\en{options}}\marg{K,A}}
-\de{Zeichnet, was \cs{cartTangent} bestimmt: Tangenten, Tangentialebenen oder bei einem Punkt außerhalb der Kugel den Berührkegel.}
-\en{Draws what \cs{cartTangent} finds: tangents, tangent planes or, for a point outside the sphere, the tangent cone.}
+\de{Zeichnet Tangenten an einen Kreis oder Tangentialebenen an eine Kugel und legt sie fest: in einem Punkt der Kugel, von einem Punkt
+außerhalb oder parallel zu einer Geraden oder Ebene. Bei einem Punkt außerhalb der Kugel entsteht der Berührkegel. Den Rechenweg setzt
+\cs{cartTangent}.}
+\en{Draws tangents to a circle or tangent planes to a sphere and defines them: at a point of the sphere, from a point outside or parallel
+to a line or plane. For a point outside a sphere the result is the tangent cone. The calculation is written by \cs{cartTangent}.}
 \begin{hhgymTable}
 \OptHead
 \TOline{name}{t, E\_T}{\de{Namen wie bei \cs{cartTangent}}\en{names as in \cs{cartTangent}}}
@@ -242,66 +120,18 @@ plane the two parallels that touch are found. The pictures for them are drawn by
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[vbox]
+\cartDefine{U=(8,2), V=(1,8,1)}\cartDefinePlane{F}{x+2y+2z=8}
 \begin{cartscene}[scale=0.55]
   \cartSphere{K}\cartDrawTangent[size=2.2,vectors]{K,A}
 \end{cartscene}\qquad
+\begin{cartscene}[scale=0.55]
+  \cartSphere{K}\cartDrawTangent[size=2.2]{K,F}
+\end{cartscene}\par\medskip
 \begin{cartscene}[dim=2,scale=0.4]
   \cartAxes[step=2,numbers=none]\cartCircle{c}
   \cartPoint{U}\cartDrawTangent{c,U}
+\end{cartscene}\qquad
+\begin{cartscene}[scale=0.55]
+  \cartSphere{K}\cartPoint{V}\cartDrawTangent{K,V}
 \end{cartscene}
-\end{tkzexample}
-
-\hhgymMacroSection{cartSpherePicture}
-\begin{NewMacroBox}{cartSpherePicture}{\oarg{\de{Optionen}\en{options}}\marg{\de{Bild}\en{picture}}}
-\de{Zeigt ein Musterbild zur Lage einer Kugel ohne Achsen und Koordinaten. Statt des Namens gehen auch zwei Objekte, dann erscheint das
-passende Bild. Alle Namen stehen in den folgenden Beispielen.}
-\en{Shows a model picture of the position of a sphere without axes and coordinates. Instead of the name two objects are possible, then the
-matching picture appears. All names are in the examples below.}
-\begin{hhgymTable}
-\OptHead
-\TOline{caption}{false}{\de{Beschriftung unter das Bild schreiben}\en{write a caption below the picture}}
-\TOline{vectors}{false}{\de{Vektoren einzeichnen; eine Auswahl geht mit \texttt{vectors=\{position, direction, normal\}}}\en{draw the vectors; a selection with \texttt{vectors=\{position, direction, normal\}}}}
-\TOline{names}{---}{\de{eigene Bezeichnungen, zum Beispiel \texttt{u=\textbackslash vec\{r\}} oder \texttt{K=k}}\en{your own symbols, for example \texttt{u=\textbackslash vec\{r\}} or \texttt{K=k}}}
-\TOline{index}{true}{\de{Name des Objekts als Index am Vektor}\en{name of the object as an index of the vector}}
-\TOline{scale}{0.8}{\de{Größe, mit \texttt{vectors} ist 1 vorgegeben}\en{size, the default is 1 with \texttt{vectors}}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\de{Punkt und Kugel:}
-\en{Point and sphere:}
-\begin{tkzexample}[vbox]
-\cartSpherePicture[caption]{point inside}\qquad
-\cartSpherePicture[caption]{point on}\qquad
-\cartSpherePicture[caption]{point outside}
-\end{tkzexample}
-\de{Gerade und Kugel:}
-\en{Line and sphere:}
-\begin{tkzexample}[vbox]
-\cartSpherePicture[caption]{line secant}\quad
-\cartSpherePicture[caption]{line tangent}\quad
-\cartSpherePicture[caption]{line passant}
-\end{tkzexample}
-\de{Ebene und Kugel:}
-\en{Plane and sphere:}
-\begin{tkzexample}[vbox]
-\cartSpherePicture[caption,scale=0.75]{plane circle}
-\cartSpherePicture[caption,scale=0.75]{plane tangent}
-\cartSpherePicture[caption,scale=0.75]{plane none}
-\end{tkzexample}
-\de{Zwei Kugeln:}
-\en{Two spheres:}
-\begin{tkzexample}[vbox]
-\cartSpherePicture[caption]{spheres outside}\quad
-\cartSpherePicture[caption]{spheres external}\quad
-\cartSpherePicture[caption]{spheres intersecting}\par\medskip
-\cartSpherePicture[caption]{spheres internal}\qquad
-\cartSpherePicture[caption]{spheres within}\qquad
-\cartSpherePicture[caption]{tangent cone}
-\end{tkzexample}
-\de{Mit \texttt{vectors}:}
-\en{With \texttt{vectors}:}
-\begin{tkzexample}[vbox]
-\cartSpherePicture[vectors]{point outside}\qquad
-\cartSpherePicture[vectors]{line secant}\par\medskip
-\cartSpherePicture[vectors]{plane circle}\qquad
-\cartSpherePicture[vectors]{spheres intersecting}
 \end{tkzexample}

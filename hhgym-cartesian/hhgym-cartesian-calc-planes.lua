@@ -20,6 +20,7 @@
 -- o: wie in O, dazu variables = "xyz" fuer x, y, z statt x_1, x_2, x_3
 local P = {}
 local O = require("hhgym-cartesian-calc-objects")
+local H = require("hhgym-cartesian-calc-tools")
 local K = require("hhgym-base")
 local B = require("hhgym-cas-latex")
 local E = require("hhgym-cas-expression")
@@ -30,14 +31,11 @@ local fail, trim, word = O.fail, S.trim, St.word
 P.flats = {}
 function O.forget(n) P.flats[n] = nil end
 
-local function list(s) local r = {} for _, x in ipairs(S.splittop(s, ",")) do x = trim(x) if x ~= "" then r[#r + 1] = x end end return r end
-local function zero(v) for _, x in ipairs(v) do if not E.new(x):iszero() then return false end end return true end
-local function terms(v) local r = {} for i, x in ipairs(v) do r[i] = E.new(x) end return r end
+local list, zero, terms, dot = H.list, H.zero, H.terms, H.dot
 local function values(v) local r = {} for i, x in ipairs(v) do x = E.new(x) r[i] = x:rational() or x end return r end
 local function exact(v) for _, x in ipairs(v) do if not E.new(x):rational() then return false end end return true end
 local function primitive(v) return exact(v) and terms(L.primitive(values(v))) or v end
 local function parallel(u, v) return not L.independent({ values(u), values(v) }) end
-local function dot(a, b) return E.new(L.dot(a, b)) end
 local function unitvector(n, i) local r = {} for j = 1, n do r[j] = E.new(j == i and 1 or 0) end return r end
 local coordinate = { "x", "y", "z" }
 

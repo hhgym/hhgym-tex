@@ -9,6 +9,8 @@ local B = require("hhgym-cartesian-calc-spheres")
 local N = require("hhgym-cas-latex")
 local T = require("hhgym-cartesian-calc-construct")
 local D = require("hhgym-cartesian-calc-bodies")
+local X = require("hhgym-cartesian-gallery")
+local Y = require("hhgym-cartesian-pictures")
 local K = require("hhgym-base")
 local M = {}
 local set, bool, trim, number, list = C.set, K.bool, K.trim, C.number, C.list
@@ -90,21 +92,33 @@ F["varignon"] = { [[\cartDefine{A=(4,0,0),B=(3,5,1),C=(0,4,4),D=(0,0,2)}\cartSeg
 \cartPolygon[color=cartresult]{P,Q,R,S}\cartSegment[dashed]{A,C}\cartSegment[dashed]{B,D}\cartPoint{A,B,C,D}\cartPoint[color=cartresult]{P,Q,R,S}]],
   "Die Seitenmitten eines räumlichen Vierecks bilden ein Parallelogramm", "The midpoints of a skew quadrilateral form a parallelogram" }
 M.figures = F
+for k in pairs(F) do if X.pictures[k] then error("Name doppelt: " .. k) end end
 
-local known = set "caption,scale,vectors,names,scene"
+local known = set "caption,scale,vectors,names,index,scene"
+-- F: Abbildungen aus Konstruktionen; X: Musterbilder zu Lagen, Abstaenden, Winkeln, Produkten, Scharen und Kugeln
 function M.figure(q)
   local s, err = O.guarded(function()
     local m = C.options(q.opts, known, "\\cartFigure")
-    local k = trim(q.expr)
-    local f = F[k] or O.fail("\\cartFigure: die Abbildung '" .. k .. "' gibt es nicht")
-    local names, own = {}, C.texts(q.opts, "names")
-    for n, t in pairs(own) do names[#names + 1] = n .. "={" .. t .. "}" end
-    table.sort(names)
-    local v = m.vectors
-    local t = "\\directlua{hhgymcartfigures.save()}\\begin{cartscene}[scale=" .. ("%g"):format(number(m.scale, 0.8, "scale")) .. ",vectors={" .. (v == true and "true" or v or "false") .. "},names={"
-      .. table.concat(names, ",") .. "}" .. (m.scene and "," .. m.scene or "") .. "]" .. f[1] .. "\\end{cartscene}\\directlua{hhgymcartfigures.restore()}"
-    for n, x in pairs(own) do if n:find("^%u") then t = t:gsub("\\begin{cartscene}", function(z) return ("\\directlua{hhgymcart.shown('%s',[==[\\detokenize{%s}]==])}"):format(n, x) .. z end) end end
-    if bool(m.caption, false) then t = "\\cartcaptioned{" .. t .. "}{" .. f[q.lang == "en" and 3 or 2] .. "}" end
+    local k, own = trim(q.expr), C.texts(q.opts, "names")
+    local t, word, width = nil, nil, "5.2cm"
+    if F[k] then
+      local names, shown = {}, ""
+      for n, x in pairs(own) do
+        names[#names + 1] = n .. "={" .. x .. "}"
+        if n:find("^%u") then shown = shown .. ("\\directlua{hhgymcart.shown('%s',[==[\\detokenize{%s}]==])}"):format(n, x) end
+      end
+      table.sort(names)
+      local v = m.vectors
+      t = shown .. "\\begin{cartscene}[scale=" .. ("%g"):format(number(m.scale, 0.8, "scale")) .. ",vectors={" .. (v == true and "true" or v or "false") .. "},names={"
+        .. table.concat(names, ",") .. "}" .. (m.scene and "," .. m.scene or "") .. "]" .. F[k][1] .. "\\end{cartscene}"
+      word = F[k][q.lang == "en" and 3 or 2]
+    else
+      if not X.pictures[k] then k = X.find(k) or O.fail("\\cartFigure: die Abbildung '" .. k .. "' gibt es nicht") end
+      t, word = Y.build(k, X.pictures[k], X.words[k][q.lang == "en" and 2 or 1], m, own)
+      width = "3.6cm"
+    end
+    t = "\\directlua{hhgymcartfigures.save()}" .. t .. "\\directlua{hhgymcartfigures.restore()}"
+    if bool(m.caption, false) then t = "\\cartcaptioned[" .. width .. "]{" .. t .. "}{" .. word .. "}" end
     return t
   end)
   if not s then C.warn(err) return "\\textbf{??}" end

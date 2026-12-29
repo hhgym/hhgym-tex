@@ -12,7 +12,6 @@ local O = require("hhgym-cartesian-calc-objects")
 local B = require("hhgym-cas-latex")
 local E = require("hhgym-cas-expression")
 local T = require("hhgym-cas-text")
-local St = require("hhgym-cas-steps")
 local Pl = require("hhgym-base-place")
 local trim, strip, splittop, bool = K.trim, K.stripbraces, T.splittop, K.bool
 local warn = K.warner("hhgym-cartesian")
@@ -237,7 +236,7 @@ function C.add(kind, opts, ...)
     local op = options(opts, known[kind], kind)
     if op.solution ~= nil and bool(op.solution, true) and not scene.env.solutions then return true end
     if bool(op["task only"], false) and scene.env.solutions then return true end
-    if op.step then scene.now = number(op.step, 1, "step") scene.count = math.max(scene.count, scene.now)
+    if op.step and kind ~= "axes" and kind ~= "multiples" then scene.now = number(op.step, 1, "step") scene.count = math.max(scene.count, scene.now)
     elseif kind == "axes" then scene.now = 0
     else scene.count = scene.count + 1 scene.now = scene.count end
     C.commands[kind](op, table.unpack(arg))
@@ -779,73 +778,39 @@ function C.value(s, key)
 end
 
 ------------------------------------------------------------------------
--- Rechenwege
+-- Zeichenhilfen: Vektoren aus Zahlen
 ------------------------------------------------------------------------
-local stepknown = {
-  combine = set "layout,gap,digits", connect = set "layout,gap,digits", length = set "layout,gap,digits", unit = set "layout,gap,digits",
-  midpoint = set "layout,gap,digits,name,ratio", decompose = set "layout,gap,digits,names,store",
-}
-local function pair(s)
-  local L = list(s)
-  if #L ~= 2 then O.fail("zwei Punkte erwartet, zum Beispiel {A,B}") end
-  return L[1], L[2]
-end
-C.stepknown = stepknown
-local ways = {
-  combine = function(q, o) return O.combine(q.expr, o) end,
-  connect = function(q, o) local a, b = pair(q.expr) return O.connect(a, b, o) end,
-  length = function(q, o) return O.length(q.expr, o) end,
-  unit = function(q, o) return O.unit(q.expr, o) end,
-  midpoint = function(q, o, m) local a, b = pair(q.expr) return O.divide(a, b, m.ratio, o) end,
-  decompose = function(q, o, m)
-    local r = O.decompose(q.expr, list(q.second), o)
-    if m.store then B.names[trim(m.store)] = r.matrix end
-    return r
-  end,
-}
-C.ways, C.stepnames = ways, {}
-function C.steps(q)
-  local m = options(q.opts, stepknown[q.what],  "\\cart" .. (C.stepnames[q.what] or q.what:gsub("^%l", string.upper)))
-  local o = { lang = q.lang, digits = tonumber(m.digits) or 2, names = m.names, name = m.name }
-  o.variables = m.variables
-  q.expr, q.second = C.clock(q.expr), C.clock(q.second)
-  local r, err = O.guarded(ways[q.what], q, o, m)
-  if not r then warn(err) return bad end
-  local extra = (r.note or r.why) and 1 or 0
-  C.stepcount(#r.rows + extra)
-  if scene then names() end
-  local layout = m.layout or "lines"
-  if not ({ lines = 1, display = 1, result = 1 })[layout] then warn("layout: erwartet wird lines, display oder result") layout = "lines" end
-  local gap = bool(m.gap, false)
-  local function box(s) return gap and "\\cartgap{$" .. s .. "$}" or s end
-  if layout == "result" then
-    if not r.tex then return "\\text{" .. (r.note or r.message or St.word(o, "unendlich viele Lösungen", "infinitely many solutions")) .. "}" end
-    return "\\ensuremath{" .. box(r.tex) .. "}"
+do
+  local add, norm = C.vadd, C.vnorm
+  function C.dot(a, b) local s = 0 for i = 1, #a do s = s + a[i] * b[i] end return s end
+  function C.cross(a, b) return { a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1] } end
+  function C.times(k, v) local r = {} for i, x in ipairs(v) do r[i] = k * x end return r end
+  function C.unit(v)                       -- nil beim Nullvektor
+    local n = norm(v)
+    if n >= 1e-9 then return C.times(1 / n, v) end
   end
-  if gap and r.tex then
-    local e = r.rows[#r.rows]
-    if r.whole then e.s = r.whole .. box(e.s:sub(#r.whole + 1)) goto done end
-    local a, b = St.split(e.s)
-    local rel, rest = b:match("^(\\approx )(.*)$")
-    if not rel then rel, rest = b:sub(1, 1), b:sub(2) end
-    e.s = a .. rel .. box(rest)
-    ::done::
+  function C.basis(n)                      -- zwei Einheitsvektoren quer zu n, der erste waagerecht
+    n = C.unit(n)
+    local u = math.abs(n[3]) > 1 - 1e-9 and { 1, 0, 0 } or C.unit { -n[2], n[1], 0 }
+    return u, C.cross(n, u)
   end
-  local limit = tonumber(m.step)
-  if limit then                              -- Bildfolge: spaetere Zeilen halten nur den Platz frei
-    for i, e in ipairs(r.rows) do
-      if i > limit then e.hidden = true elseif i == limit and bool(m.highlight, false) then e.color = "cartnew" end
+  function C.ring(c, r, n)                 -- Kreis als Streckenzug; n: Normalenvektor im Raum
+    local u, v = { 1, 0 }, { 0, 1 }
+    if #c == 3 then u, v = C.basis(n) end
+    local pts = {}
+    for i = 0, 90 do
+      local w = math.rad(4 * i)
+      pts[i + 1] = add(add(c, u, r * math.cos(w)), v, r * math.sin(w))
     end
-    for _, k in ipairs { "why", "note" } do
-      if r[k] and limit <= #r.rows then r[k] = "\\phantom{" .. r[k] .. "}"
-      elseif r[k] and bool(m.highlight, false) and limit == #r.rows + 1 then r[k] = "\\textcolor{cartnew}{" .. r[k] .. "}" end
-    end
+    return pts, u, v
   end
-  if layout == "display" then return St.tex(r.rows) .. (r.note and "\\noindent " .. (r.why and r.why .. " " or "") .. r.note .. " " or "") end
-  local s = St.tex(r.rows, true)
-  if r.note then s = "\\begin{array}{@{}l@{}}" .. s .. "\\\\\\noalign{\\vskip1ex}" .. (r.why and "\\text{" .. r.why .. "}\\\\" or "") .. "\\text{" .. r.note .. "}\\end{array}" end
-  return "\\ensuremath{" .. s .. "}"
+  -- Zeichen fuer den rechten Winkel bei p zwischen den Richtungen a und b, Seite s
+  function C.corner(p, a, b, s, col)
+    a, b = C.times(s, C.unit(a)), C.times(s, C.unit(b))
+    C.emit { type = "path", pts = { add(p, a), add(add(p, a), b), add(p, b) }, color = col, width = 0.6 }
+  end
 end
+
 C.warn, C.names = warn, names
 function C.query(f, q)                     -- Formel oder ??
   local r, err = O.guarded(f, q)
