@@ -389,6 +389,7 @@ local function settex(set, name, o)
   end
   return out .. (rounded and "\\;" .. say(o, "(gerundet)", "(rounded)") or "")
 end
+U.points, U.between, U.settex, U.truth = splitpoints, between, settex, truth     -- fuer hhgym-cas-absolute
 function U.solutiontex(L, x, o)
   o = o or {}
   local name = E.tex(E.var(x), o)

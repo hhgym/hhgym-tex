@@ -308,6 +308,15 @@ def.Solve = function(a, o)                       -- auch Ungleichungen
     local r = inequality().solutiontex(L, x, p)
     return o.steps and worked(check(solution().inequality(a[1], x, p, L)), r) or r
   end
+  local A = require("hhgym-cas-absolute")
+  if #rels == 1 and A.applies({ a[1] }, { x }, p) and A.hasparameters({ a[1] }, { x }, p) then      -- Betrag und Parameter
+    local M = A.solve({ a[1] }, { x }, p)
+    if M then
+      if method then fail("mit Beträgen gibt es nur den Weg über Fälle: steps statt method") end
+      local r = A.tex(M, { x }, p)
+      return steps and worked(check(A.steps({ a[1] }, { x }, p)), r) or r
+    end
+  end
   local L = check(equation().solve(a[1], x, p))
   local r = equation().solutiontex(L, x, p)
   for _, c in ipairs(L) do
@@ -338,6 +347,12 @@ def.System = function(a, o)
   end
   local T = {}
   for _, e in ipairs(S.splittop(a[1], a[1]:find(";", 1, true) and ";" or ",")) do if trim(e) ~= "" then T[#T + 1] = e end end
+  local A = require("hhgym-cas-absolute")
+  if A.applies(T, V, p) then                    -- Betraege: Fallunterscheidung
+    if o.method then fail("mit Beträgen gibt es nur den Weg über Fälle: steps statt method") end
+    local r = A.tex(check(A.solve(T, V, p)), V, p)
+    return o.steps and worked(check(A.steps(T, V, p)), r) or r
+  end
   local r = equation().systemtex(check(equation().system(T, V, p)), V, p)
   if o.steps or o.method then
     local W, err = solution().system(T, V, p, o.method)
