@@ -104,7 +104,7 @@ function M.figure(q)
     local t = "\\directlua{hhgymcartfigures.save()}\\begin{cartscene}[scale=" .. ("%g"):format(number(m.scale, 0.8, "scale")) .. ",vectors={" .. (v == true and "true" or v or "false") .. "},names={"
       .. table.concat(names, ",") .. "}" .. (m.scene and "," .. m.scene or "") .. "]" .. f[1] .. "\\end{cartscene}\\directlua{hhgymcartfigures.restore()}"
     for n, x in pairs(own) do if n:find("^%u") then t = t:gsub("\\begin{cartscene}", function(z) return ("\\directlua{hhgymcart.shown('%s',[==[\\detokenize{%s}]==])}"):format(n, x) .. z end) end end
-    if bool(m.caption, false) then t = "\\begin{tabular}[b]{@{}c@{}}" .. t .. "\\\\ \\footnotesize " .. f[q.lang == "en" and 3 or 2] .. "\\end{tabular}" end
+    if bool(m.caption, false) then t = "\\cartcaptioned{" .. t .. "}{" .. f[q.lang == "en" and 3 or 2] .. "}" end
     return t
   end)
   if not s then C.warn(err) return "\\textbf{??}" end

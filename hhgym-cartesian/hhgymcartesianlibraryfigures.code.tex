@@ -1,5 +1,12 @@
 % hhgym-cartesian, Bibliothek figures: fertige Abbildungen; laedt projections
 \usetikzcartesianlibrary{projections}\makeatletter
+% Bild mit Unterschrift; lange Unterschriften brechen um, Bilder stehen auf einer Linie
+\newcommand\cartcaptioned[2]{\begingroup
+  \setbox0\hbox{#1}\setbox2\hbox{\footnotesize #2}%
+  \dimen0=\wd0 \ifdim\dimen0<5.2cm \dimen0=5.2cm \fi
+  \begin{tabular}[t]{@{}c@{}}\box0\\
+    \ifdim\wd2>\dimen0 \parbox[t]{\dimen0}{\centering\footnotesize #2\par}\else\box2 \fi
+  \end{tabular}\endgroup}
 \directlua{hhgymcartfigures = require('hhgym-cartesian-figures')}
 \newcommand\cartFigure[2][]{\begingroup\hhgym@setlang
   \hhgym@query{hhgym-cartesian-figures}{figure({lang='\hhgym@lg',opts=[==[\detokenize\expandafter{\cart@picdefaults}\detokenize{#1}]==],expr=[==[\detokenize{#2}]==]})}%
