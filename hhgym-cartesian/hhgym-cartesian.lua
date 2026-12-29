@@ -31,6 +31,16 @@ local function options(s, known, what)
   return m
 end
 C.options = options
+-- Schluessel mit Texten: "a=.., b=.."; mehrere Angaben (Vorgabe und eigene) ergaenzen sich
+function C.texts(opts, key)
+  local r = {}
+  for _, e in ipairs(K.parse(opts or "").order) do
+    if e.k == key and type(e.v) == "string" then
+      for k, v in pairs(K.parse(strip(e.v)).map) do r[trim(k)] = type(v) == "string" and strip(v) or "" end
+    end
+  end
+  return r
+end
 local function set(s) local r = { solution = 1, ["task only"] = 1 } for w in s:gmatch("[^,]+") do r[trim(w)] = 1 end return r end
 C.set = set
 local function number(s, d, what)
@@ -49,7 +59,7 @@ C.number, C.list = number, list
 ------------------------------------------------------------------------
 -- Szene
 ------------------------------------------------------------------------
-local sceneknown = set "dim,scale,oblique,pos,dist,width,vectors"
+local sceneknown = set "dim,scale,oblique,pos,dist,width,vectors,names"
 -- liefert die Optionen fuer solidscene oder nil (Ebene)
 function C.begin(opts, env)
   local m = K.parse(opts or "")
@@ -123,6 +133,15 @@ function C.opened()
   end
 end
 
+-- Bezeichnung eines Vektors (p, u, v, n) am Objekt name: names={u=\vec{r}, u_g=\vec{a}} am Befehl oder an der Szene
+function C.vectorname(op, k, name, tex, index)
+  for _, s in ipairs { op.names or "", scene.o.names or "" } do
+    local N = type(s) == "string" and C.texts("names={" .. s .. "}", "names") or {}
+    if N[k .. "_" .. name] then return "$" .. N[k .. "_" .. name] .. "$" end
+    if N[k] then return "$" .. N[k] .. (index and "_{" .. tex .. "}" or "") .. "$" end
+  end
+  return "$\\vec{" .. k .. "}" .. (index and "_{" .. tex .. "}" or "") .. "$"
+end
 -- Vektoren mitzeichnen: eigene Option vectors, sonst die der Szene; zweites Ergebnis: Schalter der Szene
 function C.wants(op)
   if op.vectors ~= nil then return bool(op.vectors, true), false end

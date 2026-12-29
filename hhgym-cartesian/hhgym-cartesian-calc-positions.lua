@@ -7,10 +7,11 @@
 --     zwei Geraden        identical | parallel | intersecting | skew
 --     Gerade und Ebene    contained | parallel | intersecting
 --     zwei Ebenen         identical | parallel | intersecting
---     drei Ebenen         identical | parallel (keine gemeinsamen Punkte, alle Normalenvektoren Vielfache) | two (genau zwei
---                         Normalenvektoren Vielfache, kein gemeinsamer Punkt) | prism | point | line
+--     drei Ebenen         identical | parallel (keine gemeinsamen Punkte, alle Normalenvektoren paarweise linear abhaengig) | two (genau zwei
+--                         Normalenvektoren linear abhaengig, kein gemeinsamer Punkt) | prism | point | line
 --   R.steps({ "g", "h" }, o)       dasselbe mit Rechenweg; o.name = Name des Schnittgebildes (S oder s, wird festgelegt)
 --                                  .text = Aussage zur Lage
+--   R.schemekeys                   Schluessel der Texte im Entscheidungsbaum; o.texts = { skew = ".." } ersetzt sie
 --   R.scheme(art, o)               Entscheidungsbaum: art = point line | point plane | lines | plane lines | line plane | planes | three planes
 -- o wie in hhgym-cartesian-calc-planes.  Parameter in Geraden und Ebenen gehen nicht: die Lage haengt dann von ihnen ab
 local R = {}
@@ -171,7 +172,7 @@ end
 local function lines(w, r, G, o)
   local g, h = G[1], G[2]
   local a, b = name(g), name(h)
-  w.comment(word(o, "Sind die Richtungsvektoren Vielfache voneinander?", "Are the direction vectors multiples of each other?"))
+  w.comment(word(o, "Sind die Richtungsvektoren linear abhängig?", "Are the direction vectors linearly dependent?"))
   local k = compare(w, g.D[1], h.D[1], nil, nil, o)
   if k then
     w.comment(word(o, "Ja. Liegt der Stützpunkt von $" .. a .. "$ auf $" .. b .. "$?", "Yes. Does the given point of $" .. a .. "$ lie on $" .. b .. "$?"))
@@ -256,10 +257,10 @@ local function planes(w, r, F, o)
   local e, f = F[1], F[2]
   local a, b = name(e), name(f)
   for i, x in ipairs(F) do w.open() w.put(P.head(x) .. P.forms.coordinate(x, o)) end
-  w.comment(word(o, "Sind die Normalenvektoren Vielfache voneinander?", "Are the normal vectors multiples of each other?"))
+  w.comment(word(o, "Sind die Normalenvektoren linear abhängig?", "Are the normal vectors linearly dependent?"))
   local k = compare(w, e.n, f.n, nil, nil, o)
   if k then
-    w.comment(word(o, "Ja. Dasselbe Vielfache auf der rechten Seite?", "Yes. The same multiple on the right-hand side?"))
+    w.comment(word(o, "Ja. Passt derselbe Faktor auch auf der rechten Seite?", "Yes. Does the same factor fit on the right-hand side?"))
     w.open()
     w.put(O.numtex(e.d, o) .. "=" .. O.numtex(k, o) .. "\\cdot " .. O.guard(O.numtex(f.d, o)))
     w.remark(truth(r.kind == "identical", o))
@@ -328,27 +329,41 @@ end
 ------------------------------------------------------------------------
 -- Entscheidungsbaum: { Frage, { Kante, Teilbaum oder Text }, .. }
 ------------------------------------------------------------------------
+local texts = {                            -- Schluessel = { deutsch, englisch }
+  yes = { "ja", "yes" }, no = { "nein", "no" }, one = { "eine", "one" }, infinite = { "unendlich", "infinite" }, none = { "keine", "none" }, all = { "alle", "all" }, pair = { "zwei", "two" },
+  coordinates = { "Erfüllen die Koordinaten die Gleichung?", "Do the coordinates satisfy the equation?" },
+  direction = { "Sind die Richtungs\\-vektoren linear abhängig?", "Are the direction vectors linearly dependent?" },
+  common = { "Liegt ein Punkt der einen auf der anderen?", "Does a point of one lie on the other?" },
+  system = { "Hat das Gleichungs\\-system eine Lösung?", "Does the system have a solution?" },
+  product = { "Gilt $\\vec{u}\\cdot\\vec{n}=0$?", "Is $\\vec{u}\\cdot\\vec{n}=0$?" },
+  inside = { "Liegt ein Punkt der Geraden in der Ebene?", "Does a point of the line lie in the plane?" },
+  normal = { "Sind die Normalen\\-vektoren linear abhängig?", "Are the normal vectors linearly dependent?" },
+  equations = { "Sind auch die Gleichungen Vielfache voneinander?", "Are the equations multiples of each other as well?" },
+  solutions = { "Wie viele Lösungen hat das Gleichungs\\-system?", "How many solutions does the system have?" },
+  pairs = { "Wie viele Normalen\\-vektoren sind paarweise linear abhängig?", "How many normal vectors are pairwise linearly dependent?" },
+  ["on line"] = { "Punkt liegt auf der Geraden", "point lies on the line" }, ["off line"] = { "Punkt liegt nicht auf der Geraden", "point does not lie on the line" },
+  ["on plane"] = { "Punkt liegt in der Ebene", "point lies in the plane" }, ["off plane"] = { "Punkt liegt nicht in der Ebene", "point does not lie in the plane" },
+  identical = { "identisch", "identical" }, parallel = { "echt parallel", "parallel" }, intersecting = { "Schnittpunkt", "one common point" }, skew = { "windschief", "skew" },
+  contained = { "Gerade liegt in der Ebene", "line lies in the plane" }, line = { "Schnittgerade", "line of intersection" },
+  point = { "ein gemeinsamer Punkt", "one common point" }, ["common line"] = { "gemeinsame Gerade oder identisch", "common line or identical" },
+  two = { "zwei parallel, die dritte schneidet beide", "two parallel, the third meets both" }, prism = { "drei parallele Schnitt\\-geraden", "three parallel lines of intersection" },
+}
+R.schemekeys = texts
 function R.scheme(art, o)
-  local function w(de, en) return word(o, de, en) end
-  local yes, no = w("ja", "yes"), w("nein", "no")
-  local T = {}
-  local par = w("Sind die Richtungs\\-vektoren Vielfache?", "Are the direction vectors multiples?")
-  local onq = { w("Liegt ein Punkt der einen auf der anderen?", "Does a point of one lie on the other?"), { yes, w("identisch", "identical") }, { no, w("echt parallel", "parallel") } }
-  local ask = w("Erfüllen die Koordinaten die Gleichung?", "Do the coordinates satisfy the equation?")
-  T["point line"] = { ask, { yes, w("Punkt liegt auf der Geraden", "point lies on the line") }, { no, w("Punkt liegt nicht auf der Geraden", "point does not lie on the line") } }
-  T["point plane"] = { ask, { yes, w("Punkt liegt in der Ebene", "point lies in the plane") }, { no, w("Punkt liegt nicht in der Ebene", "point does not lie in the plane") } }
-  T.lines = { par, { yes, onq }, { no, { w("Hat das Gleichungs\\-system eine Lösung?", "Does the system have a solution?"), { yes, w("Schnittpunkt", "one common point") }, { no, w("windschief", "skew") } } } }
-  T["plane lines"] = { par, { yes, onq }, { no, w("Schnittpunkt", "one common point") } }
-  T["line plane"] = { w("Gilt $\\vec{u}\\cdot\\vec{n}=0$?", "Is $\\vec{u}\\cdot\\vec{n}=0$?"),
-    { yes, { w("Liegt ein Punkt der Geraden in der Ebene?", "Does a point of the line lie in the plane?"), { yes, w("Gerade liegt in der Ebene", "line lies in the plane") }, { no, w("echt parallel", "parallel") } } },
-    { no, w("Schnittpunkt", "one common point") } }
-  T.planes = { w("Sind die Normalen\\-vektoren Vielfache?", "Are the normal vectors multiples?"),
-    { yes, { w("Sind auch die Gleichungen Vielfache?", "Are the equations multiples as well?"), { yes, w("identisch", "identical") }, { no, w("echt parallel", "parallel") } } },
-    { no, w("Schnittgerade", "line of intersection") } }
-  T["three planes"] = { w("Wie viele Lösungen hat das Gleichungs\\-system?", "How many solutions does the system have?"),
-    { w("eine", "one"), w("ein gemeinsamer Punkt", "one common point") }, { w("unendlich", "infinite"), w("gemeinsame Gerade oder identisch", "common line or identical") },
-    { w("keine", "none"), { w("Wie viele Normalen\\-vektoren sind Vielfache?", "How many normal vectors are multiples?"),
-      { w("alle", "all"), w("echt parallel", "parallel") }, { w("zwei", "two"), w("zwei parallel, die dritte schneidet beide", "two parallel, the third meets both") }, { w("keine", "none"), w("drei parallele Schnitt\\-geraden", "three parallel lines of intersection") } } } }
+  for k in pairs(o.texts or {}) do if not texts[k] then fail("texts: den Schlüssel '" .. k .. "' gibt es nicht") end end
+  local function w(k) return o.texts and o.texts[k] or word(o, texts[k][1], texts[k][2]) end
+  local yes, no = w "yes", w "no"
+  local onq = { w "common", { yes, w "identical" }, { no, w "parallel" } }
+  local T = {
+    ["point line"] = { w "coordinates", { yes, w "on line" }, { no, w "off line" } },
+    ["point plane"] = { w "coordinates", { yes, w "on plane" }, { no, w "off plane" } },
+    lines = { w "direction", { yes, onq }, { no, { w "system", { yes, w "intersecting" }, { no, w "skew" } } } },
+    ["plane lines"] = { w "direction", { yes, onq }, { no, w "intersecting" } },
+    ["line plane"] = { w "product", { yes, { w "inside", { yes, w "contained" }, { no, w "parallel" } } }, { no, w "intersecting" } },
+    planes = { w "normal", { yes, { w "equations", { yes, w "identical" }, { no, w "parallel" } } }, { no, w "line" } },
+    ["three planes"] = { w "solutions", { w "one", w "point" }, { w "infinite", w "common line" },
+      { w "none", { w "pairs", { w "all", w "parallel" }, { w "pair", w "two" }, { w "none", w "prism" } } } },
+  }
   return T[art] or fail("erwartet wird point line, point plane, lines, plane lines, line plane, planes, three planes oder eine Liste von Namen")
 end
 return R

@@ -35,8 +35,9 @@ kind("A,B,C", "prism", "drei parallele Schnittgeraden") kind("A,B,D", "line", "g
 kind("E,G,E3", "parallel", "echt parallel") T.ok(kind("E,K,G", "parallel").text:find("identisch", 1, true)) kind("E,K,F", "line") kind("E,K,K", "identical")
 O.define("U=(2,1,1), V=(2,1,0)")
 kind("U,g", "on") kind("V,g", "off") kind("V,A", "off") kind("U,F", "on")
+T.eq(R.scheme("lines", { texts = { skew = "schief" } })[3][2][3][2], "schief") T.ok(R.scheme("lines", {})[1]:find("linear abhängig", 1, true))
 local function bad(f, ...) T.eq((O.guarded(f, ...)), nil) end
-P.define("plane", "Q", "x+a*z=2") bad(R.classify, { "E", "Q" }) bad(R.classify, { "E" }) bad(R.classify, { "g", "a" }) bad(R.classify, { "a", "E" }) bad(R.scheme, "x", {}) bad(R.classify, { "g", "h", "k" })
+P.define("plane", "Q", "x+a*z=2") bad(R.classify, { "E", "Q" }) bad(R.classify, { "E" }) bad(R.classify, { "g", "a" }) bad(R.classify, { "a", "E" }) bad(R.scheme, "x", {}) bad(R.scheme, "lines", { texts = { schief = "x" } }) bad(R.classify, { "g", "h", "k" })
 -- zufaellig: Punkt vorgeben, zwei Geraden dadurch
 math.randomseed(7)
 local function z() return math.random(-4, 4) end

@@ -69,7 +69,19 @@ function X.line(text, p, q, color, more, name)
   return s
 end
 
-local known = set "caption,scale,vectors"
+-- Bezeichnungen ersetzen: names={u=\vec{r}, u_g=\vec{a}, g=k}; index: Name des Objekts am Vektor
+local function rename(s, N, index)
+  local kept = {}
+  local function keep(x) kept[#kept + 1] = x return "\1" .. #kept .. "\2" end
+  s = s:gsub("\\vec{(%a)}_{(%a'?)}", function(k, x)
+    if N[k .. "_" .. x] then return keep(N[k .. "_" .. x]) end
+    return keep((N[k] or "\\vec{" .. k .. "}") .. (index and "_{" .. (N[x] or x) .. "}" or ""))
+  end)
+  s = s:gsub("\\vec{(%a)}", function(k) return keep(N[k] or "\\vec{" .. k .. "}") end)
+  s = s:gsub("label={%$([%a'=]+)%$}", function(x) return "label={$" .. x:gsub("%a'?", function(y) return N[y] and keep(N[y]) end) .. "$}" end)
+  return (s:gsub("\1(%d+)\2", function(i) return kept[tonumber(i)] end))
+end
+local known = set "caption,scale,vectors,names,index"
 local kinds = { position = 1, direction = 1, normal = 1 }
 function X.render(q, command, pictures, words, find)
   local m = C.options(q.opts, known, command)
@@ -92,10 +104,11 @@ function X.render(q, command, pictures, words, find)
       end
     end
     local old = vec
-    local body = pictures[k]()
+    local N, index = C.texts(q.opts, "names"), bool(m.index, true)
+    local body = rename(pictures[k](), N, index)
     vec = nil
     local t = ("\\begin{cartscene}[vectors=false,scale=%g]%s\\end{cartscene}\\cartClear{cartZ}"):format(number(m.scale, old and 1 or 0.8, "scale"), body)
-    if bool(m.caption, false) then t = "\\begin{tabular}[b]{@{}c@{}}" .. t .. "\\\\ \\footnotesize " .. words[k][q.lang == "en" and 2 or 1] .. "\\end{tabular}" end
+    if bool(m.caption, false) then t = "\\begin{tabular}[b]{@{}c@{}}" .. t .. "\\\\ \\footnotesize " .. rename(words[k][q.lang == "en" and 2 or 1], N, index) .. "\\end{tabular}" end
     return t
   end)
   vec = nil

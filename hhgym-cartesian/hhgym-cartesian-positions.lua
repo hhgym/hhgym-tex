@@ -49,7 +49,7 @@ function C.commands.intersection(op, s)
 end
 
 -- Entscheidungsbaum
-local schemeknown = set "highlight,color,scale,width"
+local schemeknown = set "highlight,color,scale,width,texts"
 function M.scheme(q)
   local m = C.options(q.opts, schemeknown, "\\cartPositionScheme")
   local s, err = O.guarded(function()
@@ -60,7 +60,7 @@ function M.scheme(q)
       art, path = r.art, r.path
       if not bool(m.highlight, true) then path = {} end
     end
-    local T = R.scheme(art, { lang = q.lang })
+    local T = R.scheme(art, { lang = q.lang, texts = C.texts(q.opts, "texts") })
     local wide = number(m.width, art == "three planes" and 2.3 or 2.6, "width")
     local col = q.bw and "black" or m.color or "cartresult"
     local out, leaf = {}, 0

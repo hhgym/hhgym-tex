@@ -67,8 +67,8 @@ end)
 -- Zeichnen
 ------------------------------------------------------------------------
 local known = C.known
-known.line = set "from,to,label,color,width,dashed,vectors,pos,dist"
-known.plane = set "shape,from,to,label,color,opacity,border,vectors,normal,pos,dist"
+known.line = set "from,to,label,color,width,dashed,vectors,names,pos,dist"
+known.plane = set "shape,from,to,label,color,opacity,border,vectors,names,normal,pos,dist"
 known.tracepoints = set "label,coordinates,color,dot,pos,dist"
 known.tracelines = set "label,color,width,dashed,pos,dist"
 local function get(kind, s)
@@ -133,13 +133,13 @@ local function hints(f, F)
 end
 local function vectors(op, L, f, F)
   local _, all = C.wants(op)                -- Schalter der Szene: mehrere Objekte, darum mit Index
-  local index = all and "_{" .. P.nametex(f.name) .. "}" or ""
-  local names = { "$\\vec{u}" .. index .. "$", "$\\vec{v}" .. index .. "$" }
+  local function text(k) return C.vectorname(op, k, f.name, P.nametex(f.name), all) end
+  local names = { text "u", text "v" }
   local w = 1
   if norm(F.p) > 1e-9 then
     local col = C.color({}, "cartarrow")
     C.arrow(({ [2] = { 0, 0 }, [3] = { 0, 0, 0 } })[f.dim], F.p, col, w)
-    C.label(L, { F.p, add(F.p, F.p, -1) }, "$\\vec{p}" .. index .. "$", "p", nil, 0.08, col, 0.5)
+    C.label(L, { F.p, add(F.p, F.p, -1) }, text "p", "p", nil, 0.08, col, 0.5)
   end
   for i, u in ipairs(F.D) do
     local col = C.color({}, "cartresult")
@@ -188,7 +188,7 @@ function C.commands.plane(op, s)
         local n = add({ 0, 0, 0 }, F.n, (op.normal == true or not op.normal) and 1 or number(op.normal == "true" and "1" or op.normal, 1, "normal"))
         local nc = C.color({}, "cartresult")
         C.arrow(c, add(c, n), nc, 1)
-        C.label(L, { c, add(c, n) }, "$\\vec{n}" .. (op.normal and "" or "_{" .. P.nametex(f.name) .. "}") .. "$", "n", nil, 0.08, nc, 0.6)
+        C.label(L, { c, add(c, n) }, C.vectorname(op, "n", f.name, P.nametex(f.name), not op.normal), "n", nil, 0.08, nc, 0.6)
       end
     end
     if C.wants(op) then vectors(op, L, f, F) end
