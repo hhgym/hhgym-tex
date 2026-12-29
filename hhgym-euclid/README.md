@@ -23,7 +23,7 @@ Namen, `paper` legt Karo-, Punkt- oder Millimeterpapier unter die Figur, `blanks
 
 ```latex
 \usepackage{hhgym-euclid}
-\usepackage[constructions,loci,trig,surveying,intercept,pythagoras,circles,centers,polygons,classics,space,animation]{hhgym-euclid}   % oder gleich mit Bibliotheken
+\usepackage[constructions,loci,trig,surveying,intercept,pythagoras,circles,centers,polygons,mappings,classics,space,animation]{hhgym-euclid}   % oder gleich mit Bibliotheken
 \usetikzeuclidlibrary{trig}       % oder später in der Präambel
 
 \begin{euclidscene}
@@ -47,6 +47,7 @@ Namen, `paper` legt Karo-, Punkt- oder Millimeterpapier unter die Figur, `blanks
 | `circles` | Satz des Thales mit Beweis und Umkehrung, Umfangs-, Mittelpunkts- und Sehnentangentenwinkel, Fasskreisbogen, Sehnensatz, Sekantensatz, Sekanten-Tangenten-Satz, Sehnenviereck, Satz des Ptolemäus, Tangentenviereck, Tangenten an einen und zwei Kreise, Potenzgerade, Bezeichnungen am Kreis |
 | `centers` | Umkreis, Inkreis, Ankreise, Schwerpunkt und Höhenschnittpunkt mit ihren Linien, Euler-Gerade, Feuerbachkreis mit Berührpunkten, Vergleich von spitz-, recht- und stumpfwinkligem Dreieck, Mitten- und Höhenfußpunktdreieck, Fermat-, Gergonne-, Nagel- und Lemoine-Punkt |
 | `polygons` | Vierecke mit Diagonalen, Winkeln und Symmetrien, Haus der Vierecke, Flächenformeln durch Zerlegen und Ergänzen, Kreisfläche aus Sektoren, zusammengesetzte Flächen mit Umfang und Inhalt, Kreisausschnitt, Kreisabschnitt und Kreisring, π nach Archimedes, regelmäßige Vielecke mit Konstruktion von Quadrat, Fünfeck und Sechseck, Spiegelung, Drehung, Punktspiegelung, Verschiebung, Gleitspiegelung, Scherung und ihre Verkettung |
+| `mappings` | Mehrere Abbildungen nacheinander mit der Abbildung, die herauskommt (Drehung, Verschiebung, Gleitspiegelung, Drehstreckung, ...), auch nur als Text; Fixpunkte und Fixgeraden; Symmetrieachsen und Drehsymmetrie von Vielecken; Kreisornamente |
 | `classics` | Sätze von Ceva, Menelaos, Napoleon, Morley und Varignon, Simson-Gerade, Schmetterlingssatz, Kreis des Apollonios, Dreiteilung des Winkels nach Archimedes, Tangram, Inversion am Kreis, Problem des Apollonios, Satz von Pappos, Heronformel mit Beweisen und Rechenweg, kürzester Weg, Satz von Pick mit Spiegelung |
 | `space` | Körper: Prinzip von Cavalieri, Begründung der Volumenformeln, Kugel, Körpernetze (auch halb aufgeklappt), Stützdreiecke für Diagonalen, Höhen und Neigungswinkel, Eulerscher Polyedersatz, platonische und duale Körper, Guldinsche Regeln, Dandelin-Kugeln, kürzester Weg auf einem Körper |
 | `animation` | fertige Filme (Einheitskreis mit wachsendem Graphen, Thaleskreis, Euler-Gerade, Cavalieri und weitere), eigene Filme und Bildfolgen, alle Schritte nebeneinander oder auf Folien |

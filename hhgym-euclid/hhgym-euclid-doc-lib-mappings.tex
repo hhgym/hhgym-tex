@@ -1,0 +1,230 @@
+% hhgym-euclid, Bibliothek / library mappings
+\hhgymLibrarySection{mappings}{\de{Abbildungen und Symmetrien}\en{Mappings and symmetries}}\label{sec:mappings}
+\de{Eine einzelne Abbildung zeichnet \cs{euclidMapping} aus der Bibliothek \texttt{polygons}. Hier geht es um mehrere
+Abbildungen nacheinander, um Fixpunkte und Fixgeraden und um die Symmetrien einer Figur. Die gemeinsamen Optionen aus
+Abschnitt~\ref{sec:options} gelten auch hier.}
+\en{\cs{euclidMapping} from the library \texttt{polygons} draws a single mapping. This library is about several mappings
+one after another, about fixed points and fixed lines and about the symmetries of a figure. The common options of
+section~\ref{sec:options} apply here, too.}
+\hhgymMacroSection{euclidCompose}
+\begin{NewMacroBox}{euclidCompose}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C,\dots}}
+\de{Führt Abbildungen nacheinander aus und zeigt in Rot die eine Abbildung, die dasselbe leistet. Die Punkte dürfen schon im
+Bild sein. Sonst nimmt der Befehl Beispielpunkte, höchstens vier.}
+\en{Applies mappings one after another and shows in red the single mapping that does the same. The points may already exist in
+the picture. Otherwise the command uses example points, four at most.}
+\begin{hhgymTable}
+\OptHead
+\TOline{maps}{\de{zwei Spiegelungen}\en{two reflections}}{\de{ein bis sechs Abbildungen der Reihe nach, siehe Tabelle unten}\en{one to six mappings in order, see the table below}}
+\TOline{result}{true}{\de{die Abbildung zeigen, die herauskommt}\en{show the resulting mapping}}
+\TOline{intermediate}{true}{\de{die Bilder dazwischen zeigen}\en{show the images in between}}
+\TOline{lines}{true}{\de{Hilfslinien zwischen Punkten und Bildpunkten}\en{auxiliary lines between points and images}}
+\TOline{image}{\de{automatisch}\en{automatic}}{\de{Namen der letzten Bildpunkte, etwa \texttt{\{P,Q,R\}}}\en{names of the last image points, such as \texttt{\{P,Q,R\}}}}
+\TOline{at}{(0,0)}{\de{Ort der Beispielfigur}\en{place of the example figure}}
+\TOline{values}{false}{\de{Drehwinkel des Ergebnisses mit Zahlenwert}\en{angle of the resulting rotation with its value}}
+\TOline{find}{\de{keine}\en{none}}{\de{\texttt{angle}: Fragezeichen, mit \texttt{solutions} der Wert}\en{\texttt{angle}: question mark, with \texttt{solutions} the value}}
+\TOline{statement}{false}{\de{Name des Ergebnisses unter die Figur schreiben}\en{write the name of the result below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{Figur, jede Abbildung einzeln, Ergebnis}\en{figure, each mapping, result}}
+\euclidLabels{A, A', A'', g\_1, Z\_1, v, Z, g\_0, angle, \dots}{\de{, soweit die Figur sie hat}\en{, as far as the figure has them}}
+\euclidAlso{digits, unit, solutions}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lp{0.52\linewidth}@{}}
+\toprule
+\de{Abbildung}\en{Mapping} & \de{Angaben}\en{Data}\\
+\midrule
+\texttt{reflection=\{G,H\}} & \de{Spiegelung an der Geraden durch zwei Punkte}\en{reflection in the line through two points}\\
+\texttt{rotation=\{Z,60\}} & \de{Drehung um einen Punkt, Winkel in Grad, negativ im Uhrzeigersinn}\en{rotation about a point, angle in degrees, negative for clockwise}\\
+\texttt{point reflection=\{Z\}} & \de{Punktspiegelung}\en{point reflection}\\
+\texttt{translation=\{(2,1)\}} & \de{Verschiebung um einen Vektor}\en{translation by a vector}\\
+\texttt{glide=\{G,H,1.5\}} & \de{Gleitspiegelung an $GH$, verschoben um 1{,}5 in Richtung von $G$ nach $H$}\en{glide reflection in $GH$, moved by 1.5 in the direction from $G$ to $H$}\\
+\texttt{dilation=\{Z,2\}} & \de{zentrische Streckung mit einem Faktor}\en{dilation with a factor}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\de{Statt eines Punktnamens gehen überall auch Koordinaten, etwa \texttt{rotation=\{(3,0),60\}}. Zwei Spiegelungen an Geraden, die sich
+schneiden, ergeben eine Drehung um den Schnittpunkt mit dem doppelten Winkel zwischen den Geraden:}
+\en{Coordinates may replace a point name everywhere, as in \texttt{rotation=\{(3,0),60\}}. Two reflections in lines that intersect
+give a rotation about the intersection through twice the angle between the lines:}
+\begin{tkzexample}[vbox]
+\euclidCompose[statement]{A,B,C}
+\end{tkzexample}
+\de{Sind die Achsen parallel, kommt eine Verschiebung um den doppelten Abstand heraus:}
+\en{If the axes are parallel, the result is a translation by twice their distance:}
+\begin{tkzexample}[vbox]
+\euclidCompose[maps={reflection={(2.8,0),(2.8,2)},
+  reflection={(6,0),(6,2)}}, statement]{A,B,C}
+\end{tkzexample}
+\de{Bei zwei Drehungen addieren sich die Winkel. Der Drehpunkt des Ergebnisses heißt hier $Z_0$:}
+\en{The angles of two rotations add up. The centre of the result is called $Z_0$ here:}
+\begin{tkzexample}[vbox]
+\euclidCompose[maps={rotation={(3,0),60}, rotation={(5,2),40}},
+  intermediate=false, lines=false, values]{A,B,C}
+\end{tkzexample}
+\de{Eine Spiegelung und eine Verschiebung ergeben eine Gleitspiegelung, eine Streckung und eine Drehung eine Drehstreckung:}
+\en{A reflection and a translation give a glide reflection, a dilation and a rotation give a spiral similarity:}
+\begin{tkzexample}[vbox]
+\euclidCompose[maps={reflection={(3,0),(3,1)},
+  translation={(1,2)}}, statement]{A,B,C}
+
+\euclidCompose[maps={dilation={(0,0),1.5}, rotation={(3,0),-90}},
+  statement]{A,B,C}
+\end{tkzexample}
+\de{Als Aufgabe: Welche Abbildung führt die graue Figur in die blaue über? Rechts steht die Lösung.}
+\en{As an exercise: which mapping takes the grey figure to the blue one? The solution is on the right.}
+\begin{tkzexample}[vbox]
+\begin{euclidscene}[scale=.8]
+  \euclidCompose[result=false, intermediate=false]{A,B,C}
+\end{euclidscene}\quad
+\begin{euclidscene}[scale=.8]
+  \euclidCompose[intermediate=false, lines=false, values]{A,B,C}
+\end{euclidscene}
+\end{tkzexample}
+\hhgymMacroSection{euclidComposeName}
+\begin{NewMacroBox}{euclidComposeName}{\oarg{\de{Optionen}\en{options}}\marg{\de{Abbildungen}\en{mappings}}}
+\de{Schreibt nur in den Text, welche Abbildung herauskommt, mit Drehpunkt oder Achse. Die Abbildungen stehen wie bei
+\texttt{maps}, aber alle Punkte als Koordinaten.}
+\en{Writes only the resulting mapping into the text, with its centre or axis. The mappings are given as for \texttt{maps},
+but with coordinates for all points.}
+\begin{hhgymTable}
+\OptHead
+\euclidAlso{digits, unit}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidComposeName{reflection={(0,0),(1,1)}, rotation={(0,0),90}}\par
+\euclidComposeName{rotation={(0,0),90}, translation={(2,0)}}
+\end{tkzexample}
+\hhgymMacroSection{euclidFixedElements}
+\begin{NewMacroBox}{euclidFixedElements}{\oarg{\de{Optionen}\en{options}}\marg{\de{Abbildung}\en{mapping}}}
+\de{Fixpunkte (rot) und Fixgeraden (blau) einer Abbildung: \texttt{reflection}, \texttt{point reflection}, \texttt{rotation},
+\texttt{translation}, \texttt{glide} oder \texttt{dilation}. Eine Fixgerade wird auf sich selbst abgebildet, ihre einzelnen Punkte dürfen
+sich dabei bewegen.}
+\en{Fixed points (red) and fixed lines (blue) of a mapping: \texttt{reflection}, \texttt{point reflection}, \texttt{rotation},
+\texttt{translation}, \texttt{glide} or \texttt{dilation}. A fixed line is mapped to itself, its single points may move.}
+\begin{hhgymTable}
+\OptHead
+\TOline{angle}{100}{\de{Drehwinkel bei \texttt{rotation}}\en{angle for \texttt{rotation}}}
+\TOline{factor}{2}{\de{Streckfaktor bei \texttt{dilation}}\en{factor for \texttt{dilation}}}
+\TOline{at}{(0,0)}{\de{Mitte der Figur}\en{centre of the figure}}
+\TOline{statement}{false}{\de{Fixpunkte und Fixgeraden unter der Figur nennen}\en{name the fixed points and fixed lines below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{Fixgeraden, Punkte mit ihren Bildern}\en{fixed lines, points with their images}}
+\euclidLabels{P, P', Z, g}{\de{, soweit die Figur sie hat}\en{, as far as the figure has them}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidFixedElements[statement]{reflection}\quad
+\euclidFixedElements[statement]{rotation}
+
+\euclidFixedElements[statement]{translation}\quad
+\euclidFixedElements[statement]{dilation}
+\end{tkzexample}
+\hhgymMacroSection{euclidSymmetry}
+\begin{NewMacroBox}{euclidSymmetry}{\oarg{\de{Optionen}\en{options}}\marg{A,B,C,\dots}}
+\de{Sucht die Symmetrieachsen eines Vielecks und die kleinste Drehung, die es auf sich selbst abbildet. Die Ecken dürfen schon im
+Bild sein. Sonst zeichnet der Befehl die Figur aus \texttt{figure}. Ohne Punktnamen, also mit \texttt{\{\}}, bleiben die Ecken
+unbeschriftet.}
+\en{Finds the axes of symmetry of a polygon and the smallest rotation that maps it to itself. The vertices may already exist
+in the picture. Otherwise the command draws the figure given by \texttt{figure}. Without point names, that is with \texttt{\{\}}, the
+vertices have no labels.}
+\begin{hhgymTable}
+\OptHead
+\TOline{figure}{regular}{\de{\texttt{regular}, \texttt{star}, \texttt{square}, \texttt{rectangle}, \texttt{rhombus}, \texttt{parallelogram}, \texttt{kite} oder \texttt{trapezoid}}\en{\texttt{regular}, \texttt{star}, \texttt{square}, \texttt{rectangle}, \texttt{rhombus}, \texttt{parallelogram}, \texttt{kite} or \texttt{trapezoid}}}
+\TOline{n}{\de{Anzahl der Punkte}\en{number of points}}{\de{Ecken bei \texttt{regular}, Zacken bei \texttt{star}, 3 bis 12}\en{vertices for \texttt{regular}, points for \texttt{star}, 3 to 12}}
+\TOline{axes}{true}{\de{Symmetrieachsen zeichnen}\en{draw the axes of symmetry}}
+\TOline{center}{\de{automatisch}\en{automatic}}{\de{Drehpunkt mit Drehwinkel; ohne Angabe nur bei drehsymmetrischen Figuren}\en{centre with the angle of rotation; by default only for figures with rotational symmetry}}
+\TOline{find}{\de{keine}\en{none}}{\de{\texttt{angle}: Fragezeichen, mit \texttt{solutions} der Wert}\en{\texttt{angle}: question mark, with \texttt{solutions} the value}}
+\TOline{at}{(0,0)}{\de{Ort der Beispielfigur}\en{place of the example figure}}
+\TOline{statement}{false}{\de{Symmetrien unter der Figur nennen}\en{name the symmetries below the figure}}
+\TOline{step}{\de{alle}\en{all}}{\de{Figur, Achsen, Drehung}\en{figure, axes, rotation}}
+\euclidLabels{A, B, C, \dots, M, angle}{\de{; $M$ steht ab drei Achsen nur mit eigenem Text}\en{; with three or more axes $M$ needs a text of your own}}
+\euclidAlso{digits, solutions}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\euclidSymmetry[figure=square, statement]{A,B,C,D}\quad
+\euclidSymmetry[figure=star, statement]{}
+
+\euclidSymmetry[figure=parallelogram, statement]{A,B,C,D}\quad
+\euclidSymmetry[figure=trapezoid, statement]{}
+\end{tkzexample}
+\de{Eigene Figur und eine Aufgabe zum Drehwinkel:}
+\en{A figure of your own and an exercise about the angle of rotation:}
+\begin{tkzexample}[vbox]
+\begin{euclidscene}
+  \euclidPoints[labels=none]{A=(0,0), B=(3,0), C=(3,1), D=(2,1),
+    E=(2,3), F=(1,3), G=(1,1), H=(0,1)}
+  \euclidSymmetry[labels=none, statement]{A,B,C,D,E,F,G,H}
+\end{euclidscene}\quad
+\euclidSymmetry[n=6, find=angle]{}
+\end{tkzexample}
+\hhgymMacroSection{euclidOrnament}
+\begin{NewMacroBox}{euclidOrnament}{\oarg{\de{Optionen}\en{options}}\marg{M}}
+\de{Ein Kreisornament: Ein Motiv wird mehrmals um $M$ gedreht, mit \texttt{mirror} auch noch gespiegelt.}
+\en{A circular ornament: a motif is rotated about $M$ several times, with \texttt{mirror} it is reflected as well.}
+\begin{hhgymTable}
+\OptHead
+\TOline{order}{6}{\de{Anzahl der Drehungen bis zur vollen Umdrehung, 2 bis 24}\en{number of rotations in a full turn, 2 to 24}}
+\TOline{mirror}{false}{\de{Motiv zusätzlich spiegeln}\en{reflect the motif as well}}
+\TOline{motif}{hook}{\de{\texttt{hook}, \texttt{petal}, \texttt{triangle} oder eigene Punkte wie \texttt{\{(0.5,0),(2,0),(1,1)\}}, von $M$ aus gerechnet}\en{\texttt{hook}, \texttt{petal}, \texttt{triangle} or points of your own such as \texttt{\{(0.5,0),(2,0),(1,1)\}}, measured from $M$}}
+\TOline{size}{1}{\de{Größe des Motivs}\en{size of the motif}}
+\TOline{lines}{false}{\de{Strahlen von $M$ aus, bei \texttt{mirror} sind es die Symmetrieachsen}\en{rays from $M$, with \texttt{mirror} these are the axes of symmetry}}
+\TOline{at}{(0,0)}{\de{Ort von $M$, wenn es den Punkt noch nicht gibt}\en{place of $M$ if the point does not exist yet}}
+\TOline{statement}{false}{\de{Symmetrien unter dem Ornament nennen}\en{name the symmetries below the ornament}}
+\TOline{step}{\de{alle}\en{all}}{\de{Motiv, dann jede Drehung einzeln}\en{motif, then each rotation}}
+\euclidLabels{M}{}
+\euclidAlso{digits}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\begin{euclidscene}[scale=.8]
+  \euclidOrnament[statement]{M}
+\end{euclidscene}\quad
+\begin{euclidscene}[scale=.8]
+  \euclidOrnament[motif=petal, order=8, labels=none]{M}
+\end{euclidscene}
+
+\euclidOrnament[order=5, mirror, lines, statement, labels=none]{M}
+\end{tkzexample}
+\de{Angefangenes Ornament zum Weiterzeichnen:}
+\en{An ornament to be completed:}
+\begin{tkzexample}[vbox]
+\euclidOrnament[motif={(0.5,0),(2,0),(1,1)}, order=4, step=2]{M}
+\end{tkzexample}
+\subsection{\de{Punkte und Stile}\en{Points and styles}}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lp{0.66\linewidth}@{}}
+\toprule
+\de{Punkte}\en{Points} & \de{Bedeutung}\en{Meaning}\\
+\midrule
+\texttt{A', A''} & \de{\cs{euclidCompose}: Bilder bei höchstens zwei Abbildungen, sonst \texttt{A\_1}, \texttt{A\_2}, \dots}\en{\cs{euclidCompose}: images for up to two mappings, otherwise \texttt{A\_1}, \texttt{A\_2}, \dots}\\
+\texttt{G\_1, H\_1, Z\_1} & \de{Achse oder Zentrum der ersten Abbildung, wenn sie als Koordinaten angegeben sind; ein einziges Zentrum heißt \texttt{Z}}\en{axis or centre of the first mapping if given by coordinates; a single centre is called \texttt{Z}}\\
+\texttt{Z} \de{oder}\en{or} \texttt{Z\_0}, \texttt{Q\_0, R\_0} & \de{Zentrum und zwei Punkte der Achse des Ergebnisses}\en{centre and two points on the axis of the result}\\
+\texttt{M} & \de{\cs{euclidSymmetry}: Drehpunkt}\en{\cs{euclidSymmetry}: centre of rotation}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{hhgymStyles}
+\hhgymStyle{area}{euclid compose original}{fill=black!10}{\de{Figur am Anfang}\en{figure at the beginning}}
+\hhgymStyle{area}{euclid compose step}{fill=orange!14}{\de{Bilder dazwischen, Fläche}\en{images in between, area}}
+\hhgymStyle{line}{euclid compose step line}{color=orange!75!black, line width=0.7pt}{\de{Bilder dazwischen, Rand}\en{images in between, outline}}
+\hhgymStyle{area}{euclid compose image}{fill=blue!65!cyan!16}{\de{letztes Bild}\en{last image}}
+\hhgymStyle{line}{euclid compose axis}{color=green!45!black, line width=0.8pt, dash pattern=on 5pt off 1.5pt on 1pt off 1.5pt}{\de{Achsen}\en{axes}}
+\hhgymStyle{fdot}{euclid compose center}{color=red!80!black, fill=red!80!black, minimum size=3.5pt}{\de{Drehpunkte und Zentren}\en{centres}}
+\hhgymStyle{line}{euclid compose arrow}{color=black!60, line width=0.7pt, -{Latex[length=1.8mm]}}{\de{Pfeile zu den Bildpunkten}\en{arrows to the images}}
+\hhgymStyle{line}{euclid compose result}{color=red!80!black, line width=0.8pt}{\de{Ergebnis: Strecken}\en{result: segments}}
+\hhgymStyle{line}{euclid compose result axis}{color=red!80!black, line width=1pt}{\de{Ergebnis: Achse}\en{result: axis}}
+\hhgymStyle{line}{euclid compose result arrow}{color=red!80!black, line width=0.9pt, -{Latex[length=2mm]}}{\de{Ergebnis: Pfeile}\en{result: arrows}}
+\hhgymStyle{line}{euclid fixed axis}{color=red!80!black, line width=1.6pt}{\de{Gerade aus Fixpunkten}\en{line of fixed points}}
+\hhgymStyle{line}{euclid fixed line}{color=blue!65!cyan!85!black, line width=0.8pt}{\de{Fixgeraden}\en{fixed lines}}
+\hhgymStyle{fdot}{euclid fixed point}{color=red!80!black, fill=red!80!black, minimum size=4.5pt}{\de{Fixpunkt}\en{fixed point}}
+\hhgymStyle{area}{euclid symmetric figure}{fill=blue!65!cyan!14}{\de{Vieleck bei \cs{euclidSymmetry}}\en{polygon of \cs{euclidSymmetry}}}
+\hhgymStyle{area}{euclid ornament 1}{fill=blue!65!cyan!35}{\de{Ornament, erste Farbe}\en{ornament, first colour}}
+\hhgymStyle{area}{euclid ornament 2}{fill=orange!50}{\de{Ornament, zweite Farbe}\en{ornament, second colour}}
+\hhgymStyle{line}{euclid ornament line}{color=black, line width=0.6pt, line join=round}{\de{Ornament, Rand}\en{ornament, outline}}
+\end{hhgymStyles}
+\begin{tkzexample}[vbox]
+\tikzset{euclid ornament 1/.style={fill=teal!45},
+  euclid ornament 2/.style={fill=red!35}}
+\euclidOrnament[motif=triangle, order=10]{M}
+\end{tkzexample}
