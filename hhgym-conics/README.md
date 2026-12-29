@@ -57,9 +57,10 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 |---|---|
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
 | [hhgym-cas](../hhgym-cas/) | Rechenmodule der Sammlung, wird selbst geladen |
+| [hhgym-astro](../hhgym-astro/) | für die Bibliotheken `links` und `physics` (Bahnen); muss installiert sein, wird nicht geladen |
 | TikZ | zeichnet alles |
 | animate | nur für Animationen |
-| [hhgym-curves](../hhgym-curves/), [hhgym-sphere](../hhgym-sphere/), [hhgym-astro](../hhgym-astro/) | nur für die Bibliothek `links`, je nach Befehl |
+| [hhgym-curves](../hhgym-curves/), [hhgym-sphere](../hhgym-sphere/) | nur für die Bibliothek `links`, je nach Befehl |
 
 ## Herkunft und Lizenz
 

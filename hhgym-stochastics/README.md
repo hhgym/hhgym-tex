@@ -66,6 +66,18 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | pgfplots | für die Bibliothek `distributions` |
 | animate | für die Bibliothek `animation` |
 
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-stochastics-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-stochastics-calc-bayes.lua` | Vermutungen mit Beobachtungen schrittweise ändern (Satz von Bayes), konjugierte Beta-, Gamma- und Normalverteilung |
+| `hhgym-stochastics-calc-joint.lua` | zwei Zufallsgrößen: gemeinsame Verteilung mit exakten Brüchen, Ränder, bedingte Verteilungen, Kovarianz, Verteilung von Ausdrücken wie X+Y; zweidimensionale Normalverteilung mit Ereignissen, die durch Geraden begrenzt sind |
+| `hhgym-stochastics-calc-probability.lua` | Zufallsexperimente: Wahrscheinlichkeiten aus unvollständigen Angaben, mehrstufige Experimente, Ereignisse wie `r=2` oder `sum>=10`, bedingte Wahrscheinlichkeit, Bäume in beliebiger Reihenfolge |
+| `hhgym-stochastics-calc-simulation.lua` | Zufallsversuche: Ziehen aus beliebigen Verteilungen, Irrfahrt, Buffon, Ziegenproblem, Geburtstage, Sammelbilder, Verteilung einer Summe |
+| `hhgym-stochastics-calc-timeprocess.lua` | Poisson-Prozess, Warteschlangen mit mehreren Schaltern und begrenzten Plätzen, Brownsche Bewegung: Kennzahlen, Wahrscheinlichkeiten, Simulation |
+
 ## Herkunft und Lizenz
 
 Neuentwicklung. Anregungen kamen unter anderem von tkz-bernoulli, mptrees,

@@ -60,10 +60,28 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 |---|---|
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
 | [hhgym-cas](../hhgym-cas/) | Rechenmodule der Sammlung, wird selbst geladen |
+| [hhgym-waves](../hhgym-waves/) | nur für die Bibliothek `waves`; muss installiert sein, wird nicht geladen |
 | TikZ | zeichnet alles |
 | amsmath, graphicx | für einige Bibliotheken |
 | animate | für die Bibliothek `animation` |
 | [hhgym-astro](../hhgym-astro/) | nur für die Bibliothek `astro` |
+
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-lux-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-lux-calc-atmosphere.lua` | atmosphärische Optik: Halos, Mie-Streuung, Himmelslicht |
+| `hhgym-lux-calc-atomic.lua` | Resonanzlinien (λ, f, Γ nach Morton 2003) für 23 Ionen, Optiktiefe aus Säulendichte (Voigt), Äquivalentbreite und Wachstumskurve, Lyman-Kante, diffuse interstellare Bänder, Staubrötung (Cardelli et al. 1989, SMC), mittlere IGM-Absorption |
+| `hhgym-lux-calc-color.lua` | Farben des Lichts: Wellenlänge (kräftig oder nach CIE 1931), Schwarzkörper, Spektrum; Normspektralwerte in 5-nm-Schritten, Farbort, Umrechnung XYZ/sRGB; genutzt von hhgym-lux und hhgym-lux-calc-radiation (hhgym-astro) |
+| `hhgym-lux-calc-colordata.lua` | Tabellen dazu (Tageslicht, Leuchtstofflampen, LED, Zapfen; aus colour-science, BSD-Lizenz) |
+| `hhgym-lux-calc-laser.lua` | Gaußstrahl, Resonator, Lasermoden |
+| `hhgym-lux-calc-lens.lua` | Objektive aus mehreren Linsen: Hauptebenen, Pupillen |
+| `hhgym-lux-calc-optics.lua` | Strahlenoptik: Glaskatalog mit Sellmeier-Formeln, Brechungsgesetz, Fresnel-Formeln, Grenz- und Brewster-Winkel, Prisma, Matrizenoptik dicker Linsen, Abbildungsgleichung, Strahlverfolgung durch Strecken, Kreise und Kegelschnitte, Regenbogenwinkel, gekrümmte Strahlen bei veränderlicher Brechzahl; Beugung an Spalten, Lochblende und Kante im Fern- und Nahfeld, Gitterwinkel, dünne Schichten |
+| `hhgym-lux-calc-polarization.lua` | Polarisation mit Stokes-Vektoren und Müller-Matrizen; doppelbrechende Kristalle |
+| `hhgym-lux-calc-radiation.lua` | Strahlung: Planck (Wellenlänge, Frequenz), Rayleigh-Jeans, Wien, Verschiebungsgesetz, Stefan-Boltzmann, Linienprofile (Gauß, Lorentz, Voigt), Doppler, Lambert-Beer; zusammengesetzte Spektren mit Liniendaten aus pgf-spectra (über kpse); Farben von Wellenlängen und Schwarzkörpern (aus `hhgym-lux-calc-color.lua`); Umrechnung Wellenlänge/Frequenz/Energie/Wellenzahl |
+| `hhgym-lux-calc-spectra.lua` | Lichter und Filter als Spektren: Normlichtarten, Schwarzkörper, LED, Laser, Spektrallampen, Formeln, Messdateien (Detektor, Untergrund, Referenz); Normfarbwerte, sRGB, CIELAB, Farbtemperatur, farbtongleiche Wellenlänge, Bradford-Anpassung |
 
 ## Herkunft und Lizenz
 

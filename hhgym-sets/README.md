@@ -65,6 +65,21 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | [hhgym-logic](../hhgym-logic/) | nur für die Bibliothek `logic` |
 | animate | für die Bibliothek `animation` |
 
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-sets-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-sets-calc-euler.lua` | Flächentreue Euler-Diagramme: Kreise oder Ellipsen zu gegebenen Anzahlen oder nur zur gewünschten Lage, erreichte Flächen und Abweichung |
+| `hhgym-sets-calc-infinite.lua` | Unendliche Mengen: Wege durch das Gitter, n-tes Element und Platz in ℤ, ℕ×ℕ, ℚ oder den Werten eines Terms, Hilberts Hotel, Ziffern für das Diagonalverfahren |
+| `hhgym-sets-calc-numbersets.lua` | Zahlen (auch in LaTeX) den Bereichen ℕ, ℤ, ℚ, ℝ, ℂ, ℍ zuordnen |
+| `hhgym-sets-calc-relations.lua` | Relationen aus Paaren oder Regeln lesen, Eigenschaften, Hüllen, Äquivalenzklassen, Abbildungen (injektiv, surjektiv), Verkettung, Hasse-Diagramm; Intervalle lesen und nach Mengenausdrücken verknüpfen |
+| `hhgym-sets-calc-sets.lua` | Mengen: unvollständige Anzahlen ergänzen und Widersprüche finden, Elemente einsortieren (Ausdrücke aus `hhgym-cas-expr.lua`) |
+| `hhgym-sets-calc-spheres.lua` | Körper aus Kugeln (Schnitt, Vereinigung, Differenz): vorderste Fläche je Sehstrahl, sichtbare Kanten und Umrisse, Schnittebene, Volumen und Schwerpunkte der Teile |
+| `hhgym-sets-calc-upset.lua` | Schnittgrößen vieler Mengen aus Anzahlen, Elementen oder CSV-Umfragen, sortieren und filtern |
+| `hhgym-sets-calc-venn.lua` | Kurven für Venn-Diagramme mit drei bis sieben Mengen (Ellipsen, Venn, Edwards, Dreiecke, Sinuskurven, drehsymmetrisch, Carroll) |
+
 ## Herkunft und Lizenz
 
 Neuentwicklung. Vorbilder sind venndiagram (TikZ) und pst-venn (PSTricks), für

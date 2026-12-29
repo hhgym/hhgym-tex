@@ -63,6 +63,21 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | amsmath | Beschriftungen |
 | animate | für die Bibliothek `animation` |
 
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-waves-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-waves-calc-acoustics.lua` | Schallpegel, Kurven gleicher Lautstärke (ISO 226:2003), Hörschwelle, Frequenzgruppe, WAV-Dateien |
+| `hhgym-waves-calc-basin.lua` | Wellengleichung auf einem Gitter (finite Differenzen): Becken mit Hindernissen, festen und offenen Rändern, ortsabhängiger Tiefe |
+| `hhgym-waves-calc-chaos.lua` | Nichtlineare Schwinger: Duffing, Doppelpendel, Poincaré-Schnitte, Lyapunow-Exponent, Resonanzkurve |
+| `hhgym-waves-calc-modes.lua` | Eigenschwingungen: Biegestab mit freien, eingespannten und gestützten Enden, runde Membran, runde Platte mit drei Randarten, freie Rechteckplatte (Ritz-Verfahren), modifizierte Bessel-Funktion I beliebiger Ordnung |
+| `hhgym-waves-calc-oscillation.lua` | Schwingungen: gedämpfter und angetriebener Federschwinger (geschlossen), trockene Reibung, Fadenpendel mit beliebiger Auslenkung (Runge-Kutta, genaue Periode über K), eigene Bewegungsgleichung, Resonanz und Phasenverzögerung, gekoppelte Schwinger mit Eigenschwingungen |
+| `hhgym-waves-calc-seismic.lua` | Erdbebenwellen: Geschwindigkeiten nach PREM, Strahlen und Laufzeiten von P, S, PcP, ScS, PKP, PKIKP, SKS |
+| `hhgym-waves-calc-signals.lua` | Signale: Fourier-Reihen, Linienspektren, diskrete Fourier-Transformation, Spektren von AM und FM, Hüllkurvendetektor, RC-Tiefpass, Quantisierung, Aliasing, Rekonstruktion |
+| `hhgym-waves-calc-waves.lua` | Wellenkern ohne Farben und Einheiten, für hhgym-waves und hhgym-lux: fortschreitende Wellen, Wellenberge, Wellengruppen, Reflexion, Überlagerung, Einhüllende, Knoten und Bäuche, Übergang zwischen Medien, Eigenfrequenzen, Schwebung, Dispersion; ebene Felder mehrerer Quellen (komplexe Amplitude), Gangunterschiedshyperbeln, Huygens-Konstruktion, Beugungsfeld hinter Öffnungen einer Wand, Brechung und Totalreflexion an einer Grenze, Feld einer bewegten Quelle, Strahlen bei ortsabhängiger Geschwindigkeit, Doppler-Effekt und Machkegel |
+
 ## Herkunft und Lizenz
 
 Neuentwicklung. Verwandte Themen behandeln pst-massspring, pst-chladni,

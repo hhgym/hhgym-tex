@@ -72,6 +72,18 @@ für den Schwarzweißdruck.
 | TikZ | zeichnet alles |
 | amsmath | Formeln |
 
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-arithmetic-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-arithmetic-calc-heron.lua` | Heron-Verfahren für Quadratwurzeln: Näherungen als exakte Brüche, richtige Stellen, Rechtecke zeichnen |
+| `hhgym-arithmetic-calc-numerals.lua` | Zahlen Ziffer für Ziffer: lesen (auch Perioden), runden, verschieben, in LaTeX setzen, Zahlwörter (de, en), römische Zahlen |
+| `hhgym-arithmetic-calc-polynomial.lua` | Terme wie `2x`, `-3y^2`: Klammern ausmultiplizieren, zusammenfassen, in LaTeX setzen |
+| `hhgym-arithmetic-calc-radix.lua` | Zahlensysteme zu beliebiger Basis: lesen, umrechnen (auch Perioden), fortgesetztes Teilen, in LaTeX setzen |
+| `hhgym-arithmetic-calc-written.lua` | schriftliches Rechnen: jede Ziffer mit Ort, Übertrag und Schritt, auch mit Komma, Rest, Periode, eingebautem Fehler und eindeutig lösbaren Klecksen, zu jeder Basis von 2 bis 36 |
+
 ## Herkunft und Lizenz
 
 Neuentwicklung. Fremder Code wurde nicht übernommen.

@@ -62,6 +62,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 |---|---|
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
 | [hhgym-cas](../hhgym-cas/) | Rechenmodule der Sammlung, wird selbst geladen |
+| [hhgym-lux](../hhgym-lux/) | Strahlung und Spektrallinien; muss installiert sein, wird nicht geladen |
 | TikZ | zeichnet alles |
 | pgfplots, siunitx | Diagramme und Zahlen mit Einheiten |
 | [hhgym-sphere](../hhgym-sphere/) | nur für die Bibliothek `sky` |
@@ -70,6 +71,29 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 
 Die Bibliothek `sky` hieß früher tikz-eqhz (Befehle `\eqhz…` heißen jetzt
 `\sky…`), die Bibliothek `solarsystem` früher tikz-solarsystem.
+
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-astro-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-astro-calc-astro.lua` | Astronomiekern: Julianisches Datum, Kalenderdatum, Sternzeit, Schiefe der Ekliptik, Präzession, Bahnelemente (Standish, JPL) und Planetenorte, Kleinkörper (JPL SBDB, eigene Elemente), Sonnenstand, Bildpunkt der Sonne, Koordinatenumrechnung |
+| `hhgym-astro-calc-astrophys.lua` | Astrophysikalische Grundmodelle (Kepler, Kreisbahn- und Fluchtgeschwindigkeit, Gravitation, Strahlungsfluss, Hubble-Lemaître, Potenzgesetz, Gerade) und abgeleitete Größen von Himmelskörpern |
+| `hhgym-astro-calc-calendar.lua` | zwölf Kalender umrechnen, Osterdatum, Feiertage, Kalenderwoche |
+| `hhgym-astro-calc-compact.lua` | Kompakte Objekte: Gravitationslinsen (Einsteinradius, Bilder, Verstärkung, Paczyński), Gravitationswellen-Chirp, TOV-Gleichungen mit stückweisen Polytropen (Read 2009), Weiße Zwerge (Nauenberg), effektives Potential |
+| `hhgym-astro-calc-coordinates.lua` | Sternzeit (mittlere, scheinbare, Umkehrung), Umrechnung zwischen Horizont-, Stundenwinkel-, Äquator-, Ekliptik-, galaktischem und supergalaktischem System mit Präzession, Nutation und Aberration |
+| `hhgym-astro-calc-cosmology.lua` | Kosmologie: E(z), Entfernungen (Hogg 1999), Alter, Rückschauzeit, a(t) mit Rekollaps, Dichteentwicklung, Abbremsparameter, Horizont, Modelluniversen (Planck 2018 u. a.) |
+| `hhgym-astro-calc-ephem.lua` | Mond (Meeus Kap. 47, vollständige Reihen), Sonne (VSOP87), Nutation, ΔT, Mondphasen und ihre Zeiten, Sonnen- und Mondfinsternisse, Konjunktionen, Oppositionen, größte Elongationen und Durchgänge, Galileische Monde (Meeus Kap. 44), Öffnung der Saturnringe, Saturnmonde zum Datum, Finsterniskarten (Erdellipsoid WGS 84) und Umstände am Ort, geozentrische Orte mit Lichtlaufzeit |
+| `hhgym-astro-calc-galaxies.lua` | Galaxien: Dichteprofile und Rotationskurven (NFW, Einasto, Burkert, pseudo-isotherm, SIS, Hernquist, Plummer, Jaffe, Exponentialscheibe nach Freeman), Halos aus M200 und c, Milchstraßenmodell, Sérsic, BPT-Trennlinien, Jeans-Masse, Schechter, Tully-Fisher |
+| `hhgym-astro-calc-lightcurves.lua` | Lichtkurven: Transit mit quadratischer Randverdunkelung (numerisch), Bahn nach Winn (2010), Kontakte, Phasenkurve, Bedeckungsveränderliche, Radialgeschwindigkeit, Pulsationsvorlagen, Masse-Radius von Planeten, schematische Transmissionsspektren |
+| `hhgym-astro-calc-observe.lua` | Beobachtungsplanung: Orte, Ziele (helle Sterne aus dem Yale Bright Star Catalogue, Messierobjekte, Körper des Sonnensystems, STARALT-Listen), Präzession, Höhe und Azimut, Luftmasse, Auf- und Untergänge, Kulmination, Dämmerung, beobachtbare Zeit |
+| `hhgym-astro-calc-orbits.lua` | Kepler-Bahnen (Ellipse, Parabel, Hyperbel), Kepler-Gleichung, Ort und Geschwindigkeit zur Zeit, Bahn aus Ort und Geschwindigkeit, Hohmann-Übergang, Roche-Potential, Lagrange-Punkte, Eggleton-Formel, Höhenlinien (Marching Squares), Bahnintegration im Feld mehrerer Massen |
+| `hhgym-astro-calc-skydata.lua` | Daten der Sternkarte: 1630 Sterne bis 5ᵐ (BSC5), Sternbildlinien, -namen (deutsch, lateinisch, englisch) und Milchstraße aus d3-celestial (BSD-3, © 2015 Olaf Frohn) |
+| `hhgym-astro-calc-solar.lua` | Sonne: Fleckenzyklen (Hathaway, SILSO-Zyklen 1–25), Spörer-Gesetz, synthetisches Schmetterlingsdiagramm, differentielle Rotation, Randverdunkelung, isothermer Parker-Wind (Lambert W), Parker-Spirale |
+| `hhgym-astro-calc-stars.lua` | Sterne: Liste bekannter Sterne und Pulsare, bolometrische Korrektur, Farbindex und Temperatur, Hauptreihe (Masse-Leuchtkraft, Masse-Radius), Lane-Emden, Arnett-Modell, Anfangsmassenfunktion, Cepheiden; Modelle für pgfplots |
+| `hhgym-astro-calc-sundial.lua` | Sonnenuhren: Stundenlinien, Datumslinien und Schattenpunkt auf beliebigen Ebenen, analemmatische Uhr |
+| `hhgym-astro-calc-timezone.lua` | Zeitzonen nach IANA 2026f: Ortszeit, Sommerzeit und ihre Umstellung, Abkürzungen, Wochentag; genutzt von hhgym-geo und hhgym-astro |
 
 ## Herkunft und Lizenz
 

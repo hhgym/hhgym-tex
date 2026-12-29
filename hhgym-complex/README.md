@@ -84,6 +84,19 @@ Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings
 | TikZ | zeichnet alles |
 | amsmath | Formeln |
 
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-complex-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-complex-calc-conformal.lua` | Bilder von Kurven unter Abbildungen der Ebene: verfeinert an Krümmungen, getrennt an Sprüngen, dazu passender Ausschnitt und Ableitung; Umlaufzahl, Nullstellen und Pole mit Ordnung |
+| `hhgym-complex-calc-domaincolor.lua` | Farbbilder komplexer Funktionen (Farbton aus dem Winkel, Helligkeit aus dem Betrag), Farbkreis, Farbkugel, Betragsgebirge und beliebige Flächen als PNG, auch in Grau |
+| `hhgym-complex-calc-iteration.lua` | Iteration in der Zahlenebene: Bahn, Zyklen, Julia- und Mandelbrot-Menge |
+| `hhgym-complex-calc-moebius.lua` | Möbius-Abbildungen mit genauen Zahlen: aus drei Punkten, verketten, umkehren, Typ, Bilder von Kreisen und Geraden |
+| `hhgym-complex-calc-network.lua` | Schaltungen aus R, L und C: Bauteile mit Vorsätzen lesen, Widerstand bei einer Frequenz, technische Schreibweise |
+| `hhgym-complex-calc-stereographic.lua` | Riemannsche Zahlenkugel: Projektion vom Nordpol in beide Richtungen, Verdeckung, Raumkurven in sichtbare und verdeckte Stücke zerlegt |
+
 ## Herkunft und Lizenz
 
 Neuentwicklung. Fremder Code wurde nicht übernommen.

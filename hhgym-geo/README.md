@@ -52,11 +52,12 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 |---|---|
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
 | [hhgym-cas](../hhgym-cas/) | Rechenmodule der Sammlung, wird selbst geladen |
+| [hhgym-astro](../hhgym-astro/) | Sonnenstand und Zeitzonen; muss installiert sein, wird nicht geladen |
 | TikZ | zeichnet alles |
 | amsmath, array | Formeln und Tabellen |
 | graphicx | nur für die Bibliothek `terrain` |
 | animate | nur für Animationen |
-| [hhgym-sphere](../hhgym-sphere/), [hhgym-astro](../hhgym-astro/) | wahlweise |
+| [hhgym-sphere](../hhgym-sphere/) | wahlweise |
 
 ## Daten
 
@@ -78,6 +79,15 @@ Copernicus GLO-90, produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 a
 © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the
 European Union and ESA; all rights reserved. Erdmagnetfeld: World Magnetic Model
 2025 (NOAA und British Geological Survey, gemeinfrei).
+
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-geo-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-geo-calc-dem.lua` | Höhenraster lesen (eigenes Format, SRTM, GeoTIFF, ESRI ASCII), Höhe an einem Punkt, GPX- und CSV-Wege |
+| `hhgym-geo-calc-geodesy.lua` | UTM und Meldegitter (WGS 84), Meridiankonvergenz, Erdmagnetfeld (WMM2025), Horizont |
 
 ## Herkunft und Lizenz
 

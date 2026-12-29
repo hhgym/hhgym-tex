@@ -59,6 +59,15 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | amsmath | Text in Ausdrücken |
 | animate | für die Bibliothek `animation` |
 
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-logic-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-logic-calc-laws.lua` | Aussagen Schritt für Schritt in die disjunktive oder konjunktive Normalform umwandeln, mit Gesetzesnamen auf Deutsch und Englisch |
+| `hhgym-logic-calc-predicates.lua` | Aussagen mit Quantoren lesen, verneinen, auswerten |
+
 ## Herkunft und Lizenz
 
 Neuentwicklung. Anregungen kamen von truthtable (Dominic Flück) und boolalg

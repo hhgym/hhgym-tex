@@ -63,8 +63,19 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 |---|---|
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
 | [hhgym-cas](../hhgym-cas/) | Rechenmodule der Sammlung, wird selbst geladen |
+| [hhgym-lux](../hhgym-lux/) | nur für die Bibliothek `optics` (Farben); muss installiert sein, wird nicht geladen |
+| [hhgym-astro](../hhgym-astro/) | nur für die Bibliothek `optics` (Sterne); muss installiert sein, wird nicht geladen |
 | TikZ | zeichnet alles |
 | animate | nur für die Bibliothek `animation` |
+
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-relativity-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-relativity-calc-relativity.lua` | Spezielle Relativitätstheorie mit c = 1: Lorentzfaktor, Addition von Geschwindigkeiten, Rapidität, Dopplerfaktor, Lorentz-Transformation zwischen beliebig bewegten und verschobenen Systemen, Raumzeitabstand; dieselben Funktionen für die Galilei-Transformation |
+| `hhgym-relativity-calc-schwarzschild.lua` | Schwarzes Loch ohne Drehung in Einheiten des Schwarzschild-Radius: Lichtkegel in drei Koordinaten, freier Fall, Kruskal- und Penrose-Koordinaten, Trichterfläche, Lichtwege, Bahnen, Uhren im Schwerefeld |
 
 ## Herkunft und Lizenz
 

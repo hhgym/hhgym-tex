@@ -15,10 +15,10 @@
 %% neu gerechnet.
 %%
 %% Dazu gemeinsame Einstellungen (\hhgymset: Sprache, Loesungen, Druckstil).
-%% Die Lua-Module (hhgym-base.lua, -png, -astro, -view ..) liegen im selben Ordner,
+%% Die Lua-Module (hhgym-base.lua, -png, -draw, -view ..) liegen im selben Ordner,
 %% die Rechenmodule in hhgym-cas. Die Rechenkerne laden sie mit require.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-base}[2026/12/28 v0.7 Gemeinsame Basis der Sammlung hhgym-tex]
+\ProvidesPackage{hhgym-base}[2026/12/29 v0.8 Gemeinsame Basis der Sammlung hhgym-tex]
 % \hhgym@setversion\lx@version{hhgym-lux}: Versionsnummer aus \ProvidesPackage
 \def\hhgym@setversion#1#2{%
   \edef#1{\expandafter\expandafter\expandafter\hhgym@versionof
@@ -27,6 +27,19 @@
 \RequirePackage{iftex}
 \RequirePackage{pdftexcmds}
 \RequirePackage{pgfkeys}
+
+%--------------------------------------------------------------------------
+% Lua-Module eines anderen Pakets der Sammlung benutzen
+%--------------------------------------------------------------------------
+% \hhgym@needs{<wer>}{<Paket>}: <Paket> muss installiert sein, wird aber nicht geladen.
+% Geprueft wird mit <Paket>-installed.tex; MiKTeX kann daran das Paket nachinstallieren.
+\def\hhgym@needs#1#2{%
+  \@ifundefined{hhgym@has@#2}{%
+    \InputIfFileExists{#2-installed.tex}{}{%
+      \PackageError{hhgym-base}{#1 braucht das Paket #2 (#1 needs the package #2)}{%
+        Bitte #2 installieren. Es wird nicht geladen, #1 rechnet nur mit seinen Lua-Modulen.\MessageBreak
+        Please install #2. It is not loaded, #1 only uses its Lua modules.}}}{}}
+\hhgym@needs{hhgym-base}{hhgym-cas}
 
 %--------------------------------------------------------------------------
 % Gemeinsame Einstellungen aller Pakete: \hhgymset{<Schluessel>}
