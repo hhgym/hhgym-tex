@@ -1,0 +1,343 @@
+% hhgym-cartesian, Bibliothek / library construct
+\hhgymLibrarySection{construct}{\de{Konstruieren und frei zeichnen}\en{constructing and drawing freely}}\label{sec:construct}
+\de{Neue Punkte, Vektoren, Geraden, Ebenen, Kreise und Kugeln entstehen aus schon vorhandenen, so wie es \textsf{tkz-euclide} für die Ebene
+macht: Die Option nennt die Konstruktion, danach kommen der neue Name und die gegebenen Objekte. Gezeichnet wird getrennt davon. Alle
+Koordinaten sind genau, auch mit Wurzeln, und stehen für weitere Konstruktionen und für Rechenwege bereit. Fast alles geht im Raum und in
+der Ebene. Die Bibliothek lädt \texttt{spheres} mit.}
+\en{New points, vectors, lines, planes, circles and spheres are made from existing ones, as \textsf{tkz-euclide} does in the plane: the
+option names the construction, then follow the new name and the given objects. Drawing is separate. All coordinates are exact, also with
+roots, and can be used for further constructions and for worked calculations. Almost everything works in space and in the plane. The
+library also loads \texttt{spheres}.}
+
+\de{Als Objekt geht überall ein Name. Außerdem ohne Festlegung: Punkte wie \texttt{(1,2,3)}, die Achsen \texttt{x1}, \texttt{x2}, \texttt{x3}, die Koordinatenebenen \texttt{x1x2}, \texttt{x2x3}, \texttt{x1x3}, mit \texttt{(A,B)} die Gerade $AB$, mit \texttt{(A,B,C)} die Ebene $ABC$ und eine Ebenengleichung wie \texttt{x+y=4}. Der Name eines Vielecks oder Körpers steht für seine Ecken.}
+\en{An object can always be a name. Without a definition you can also use points such as \texttt{(1,2,3)}, the axes \texttt{x1}, \texttt{x2}, \texttt{x3}, the coordinate planes \texttt{x1x2}, \texttt{x2x3}, \texttt{x1x3}, the line $AB$ as \texttt{(A,B)}, the plane $ABC$ as \texttt{(A,B,C)}, and the equation of a plane such as \texttt{x+y=4}. The name of a polygon or solid stands for its vertices.}
+
+\hhgymMacroSection{cartDefinePoint}
+\begin{NewMacroBox}{cartDefinePoint}{\oarg{\de{Konstruktion}\en{construction}}\marg{\de{Name}\en{name}}\marg{\de{Objekte}\en{objects}}}
+\de{Konstruiert einen Punkt und legt ihn unter dem Namen fest. Abbildungen nehmen mehrere Punkte auf einmal, dann stehen auch mehrere Namen da. Ohne Option wird der Punkt durch Koordinaten festgelegt.}
+\en{Constructs a point and defines it under the name. Mappings take several points at once, with as many names. Without an option the point is given by coordinates.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{midpoint}{A,B}{\de{Mittelpunkt}\en{midpoint}}
+\TAline{ratio=1:2}{A,B}{\de{Teilpunkt der Strecke, auch \texttt{ratio=1/3} oder negativ}\en{point dividing the segment, also \texttt{ratio=1/3} or negative}}
+\TAline{centroid}{A,B,C}{\de{Schwerpunkt von Dreieck, Vieleck, Tetraeder oder konvexem Körper}\en{centroid of a triangle, polygon, tetrahedron or convex solid}}
+\TAline{circumcenter}{A,B,C}{\de{Umkreismittelpunkt, mit vier Punkten Mittelpunkt der Umkugel}\en{circumcentre, with four points the centre of the circumscribed sphere}}
+\TAline{incenter}{A,B,C}{\de{Inkreismittelpunkt, mit vier Punkten Mittelpunkt der Inkugel}\en{incentre, with four points the centre of the inscribed sphere}}
+\TAline{orthocenter}{A,B,C}{\de{Höhenschnittpunkt}\en{orthocentre}}
+\TAline{parallelogram}{A,B,C}{\de{vierte Ecke $D$ des Parallelogramms $ABCD$}\en{fourth vertex $D$ of the parallelogram $ABCD$}}
+\TAline{apex=4}{A,B,C,D}{\de{Spitze in der Höhe 4 über dem Schwerpunkt der Grundfläche}\en{apex at height 4 above the centroid of the base}}
+\TAline{on=2}{g}{\de{Punkt zum Parameterwert, bei Ebenen \texttt{on=\{1,2\}}; auf Kreisen und Kugeln Winkel in Grad}\en{point for the parameter value, for planes \texttt{on=\{1,2\}}; on circles and spheres angles in degrees}}
+\TAline{intersection}{g,E}{\de{Schnittpunkt; zwei Namen, wenn es zwei gibt}\en{point of intersection; two names if there are two}}
+\TAline{nearest}{g,h}{\de{die beiden Punkte mit dem kleinsten Abstand (zwei Namen)}\en{the two points with the smallest distance (two names)}}
+\TAline{foot}{A,E}{\de{Lotfußpunkt von $A$ auf eine Gerade oder Ebene}\en{foot of the perpendicular from $A$ to a line or plane}}
+\TAline{reflection}{A,E}{\de{Spiegelung an Punkt, Gerade oder Ebene}\en{reflection in a point, line or plane}}
+\TAline{rotation=60}{A,g}{\de{Drehung um eine Gerade, in der Ebene um einen Punkt}\en{rotation about a line, in the plane about a point}}
+\TAline{translation}{A,u}{\de{Verschiebung um einen Vektor}\en{translation by a vector}}
+\TAline{scale=2}{A,Z}{\de{zentrische Streckung mit dem Zentrum $Z$}\en{scaling with centre $Z$}}
+\TAline{projection}{A,E}{\de{Projektion, senkrecht oder mit \texttt{direction=u} oder \texttt{center=Z}}\en{projection, orthogonal or with \texttt{direction=u} or \texttt{center=Z}}}
+\midrule
+\OptHead
+\TOline{direction}{---}{\de{nur bei \texttt{projection}: Richtung der Parallelprojektion}\en{only for \texttt{projection}: direction of the parallel projection}}
+\TOline{center}{---}{\de{nur bei \texttt{projection}: Zentrum der Zentralprojektion}\en{only for \texttt{projection}: centre of the central projection}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(6,0,0), B=(0,6,0), C=(0,0,3)}
+\cartDefinePoint[centroid]{S}{A,B,C}
+\cartDefinePoint[midpoint]{M}{B,C}
+\cartDefinePoint[foot]{F}{O,(A,B,C)}
+\begin{cartscene}
+  \cartAxes
+  \cartPolygon[points]{A,B,C}
+  \cartSegment{A,M}
+  \cartSegment[dashed]{O,F}
+  \cartMarkRightAngle{O,F,B}
+  \cartMarkSegments{B,M; M,C}
+  \cartPoint[color=cartresult]{S,M,F}
+\end{cartscene}\par
+\cartShow{S}, \cartShow{F}
+\end{tkzexample}
+
+\de{Drehung, Spiegelung und Streckung mehrerer Punkte:}
+\en{Rotation, reflection and scaling of several points:}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,1,0), B=(3,3,0), C=(3,2,2)}
+\cartDefinePoint[rotation=90]{P,Q,R}{A,B,C,x3}
+\begin{cartscene}[scale=0.8]
+  \cartAxes
+  \cartPolygon[points]{A,B,C}
+  \cartPolygon[points,color=cartresult]{P,Q,R}
+  \cartArc[around=x3,angle=90,arrow,dashed]{C}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartDefineVector}
+\begin{NewMacroBox}{cartDefineVector}{\oarg{\de{Konstruktion}\en{construction}}\marg{\de{Name}\en{name}}\marg{\de{Objekte}\en{objects}}}
+\de{Konstruiert einen Vektor. Ohne Option wird er durch Koordinaten oder als Summe festgelegt.}
+\en{Constructs a vector. Without an option it is given by coordinates or as a sum.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{normal}{E}{\de{Normalenvektor einer Ebene, auch \texttt{A,B,C}}\en{normal vector of a plane, also \texttt{A,B,C}}}
+\TAline{direction}{g}{\de{Richtungsvektor einer Geraden}\en{direction vector of a line}}
+\TAline{cross}{u,v}{\de{Vektorprodukt}\en{cross product}}
+\TAline{unit}{u}{\de{Einheitsvektor}\en{unit vector}}
+\TAline{projection}{u,v}{\de{Projektion von $\vec{u}$ auf $\vec{v}$}\en{projection of $\vec{u}$ onto $\vec{v}$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(4,0,0), B=(0,4,0), C=(0,0,8)}
+\cartDefineVector[normal]{n}{A,B,C}
+\cartDefineVector[unit]{m}{n}
+$\cartShow{n}$,\quad $\cartShow{m}$
+\end{tkzexample}
+
+\subsection{\de{Geraden konstruieren}\en{Constructing lines}}
+\begin{NewMacroBox}{cartDefineLine}{\oarg{\de{Konstruktion}\en{construction}}\marg{\de{Name}\en{name}}\marg{\de{Objekte}\en{objects}}}
+\de{Mit einer Option wird die Gerade konstruiert. Ohne Option gilt die Schreibweise aus Abschnitt~\ref{sec:planes}. Bei \texttt{median}, \texttt{altitude} und \texttt{bisector} geht die Gerade durch den mittleren Punkt, wie in \textsf{tkz-euclide}.}
+\en{With an option the line is constructed. Without an option the notation of section~\ref{sec:planes} applies. For \texttt{median}, \texttt{altitude} and \texttt{bisector} the line passes through the middle point, as in \textsf{tkz-euclide}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{parallel}{A,g}{\de{Parallele zu $g$ durch $A$}\en{parallel to $g$ through $A$}}
+\TAline{perpendicular}{A,E}{\de{Senkrechte durch $A$ zu einer Geraden oder Ebene}\en{perpendicular through $A$ to a line or plane}}
+\TAline{intersection}{E,F}{\de{Schnittgerade zweier Ebenen}\en{line of intersection of two planes}}
+\TAline{common perpendicular}{g,h}{\de{gemeinsames Lot zweier Geraden}\en{common perpendicular of two lines}}
+\TAline{median}{A,B,C}{\de{Seitenhalbierende durch $B$}\en{median through $B$}}
+\TAline{altitude}{A,B,C}{\de{Höhe durch $B$}\en{altitude through $B$}}
+\TAline{bisector}{A,B,C}{\de{Winkelhalbierende bei $B$}\en{angle bisector at $B$}}
+\TAline{mediator}{A,B}{\de{Mittelsenkrechte; im Raum mit der Ebene dahinter: \texttt{A,B,E}}\en{perpendicular bisector; in space followed by the plane: \texttt{A,B,E}}}
+\TAline{euler}{A,B,C}{\de{Eulersche Gerade}\en{Euler line}}
+\TAline{reflection}{g,E}{\de{Abbildungen wie bei Punkten: auch \texttt{rotation}, \texttt{translation}, \texttt{scale}, \texttt{projection}}\en{mappings as for points: also \texttt{rotation}, \texttt{translation}, \texttt{scale}, \texttt{projection}}}
+\midrule
+\OptHead
+\TOline{direction, center}{---}{\de{nur bei \texttt{projection}, wie bei Punkten}\en{only for \texttt{projection}, as for points}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(0,0), B=(6,0), C=(2,4)}
+\cartDefineLine[bisector]{w}{B,A,C}
+\cartDefineLine[altitude]{h}{A,C,B}
+\cartDefineLine[mediator]{m}{A,B}
+\cartDefinePoint[intersection]{P}{w,h}
+\begin{cartscene}[dim=2,scale=0.8]
+  \cartPolygon[points]{A,B,C}
+  \cartLine{w,h,m}
+  \cartPoint[color=cartresult]{P}
+\end{cartscene}
+\end{tkzexample}
+
+\subsection{\de{Ebenen konstruieren}\en{Constructing planes}}
+\begin{NewMacroBox}{cartDefinePlane}{\oarg{\de{Konstruktion}\en{construction}}\marg{\de{Name}\en{name}}\marg{\de{Objekte}\en{objects}}}
+\de{Mit einer Option wird die Ebene konstruiert, sonst gilt Abschnitt~\ref{sec:planes}.}
+\en{With an option the plane is constructed, otherwise section~\ref{sec:planes} applies.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{parallel}{A,E}{\de{Parallele zu $E$ durch $A$}\en{parallel to $E$ through $A$}}
+\TAline{perpendicular}{A,g}{\de{orthogonal zu $g$ durch $A$}\en{orthogonal to $g$ through $A$}}
+\TAline{orthogonal}{g,E}{\de{enthält $g$ und ist orthogonal zu $E$}\en{contains $g$ and is orthogonal to $E$}}
+\TAline{mediator}{A,B}{\de{alle Punkte, die von $A$ und $B$ gleich weit entfernt sind}\en{all points equidistant from $A$ and $B$}}
+\TAline{bisector}{E,F}{\de{winkelhalbierende Ebenen, auf Wunsch beide (zwei Namen)}\en{planes bisecting the angle, both on request (two names)}}
+\TAline{reflection}{E,F}{\de{Abbildungen: auch \texttt{rotation}, \texttt{translation}, \texttt{scale}}\en{mappings: also \texttt{rotation}, \texttt{translation}, \texttt{scale}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,1,0), B=(1,4,3)}
+\cartDefinePlane[mediator]{E}{A,B}
+\cartDefinePoint[midpoint]{M}{A,B}
+\begin{cartscene}[scale=0.8]
+  \cartAxes \cartPlane{E}
+  \cartSegment{A,B} \cartMarkSegments{A,M; M,B}
+  \cartPoint{A,B,M}
+\end{cartscene}\par
+$\cartForm[form=coordinate]{E}$
+\end{tkzexample}
+
+\subsection{\de{Kreise und Kugeln konstruieren}\en{Constructing circles and spheres}}
+\begin{NewMacroBox}{cartDefineSphere}{\oarg{\de{Konstruktion}\en{construction}}\marg{\de{Name}\en{name}}\marg{\de{Objekte}\en{objects}}}
+\de{Kugeln aus Punkten oder Körpern. Für Kreise gibt es dasselbe mit \cs{cartDefineCircle}. Solche Kreise liegen im Raum, wenn die Punkte drei Koordinaten haben, und \cs{cartCircle} zeichnet sie. Ohne Option gilt Abschnitt~\ref{sec:spheres}.}
+\en{Spheres from points or solids. For circles the same exists with \cs{cartDefineCircle}. Such circles lie in space if the points have three coordinates, and \cs{cartCircle} draws them. Without an option section~\ref{sec:spheres} applies.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{circumscribed}{A,B,C,D}{\de{Umkugel; beim Kreis der Umkreis von \texttt{A,B,C}}\en{circumscribed sphere; for a circle the circumcircle of \texttt{A,B,C}}}
+\TAline{inscribed}{A,B,C,D}{\de{Inkugel; beim Kreis der Inkreis}\en{inscribed sphere; for a circle the incircle}}
+\TAline{radius=2}{M,E}{\de{nur Kreis: um $M$, parallel zu $E$ oder orthogonal zu einer Geraden}\en{only circles: around $M$, parallel to $E$ or orthogonal to a line}}
+\TAline{around}{A,g}{\de{nur Kreis: Bahn von $A$ bei der Drehung um $g$}\en{only circles: path of $A$ when rotated about $g$}}
+\TAline{intersection}{K,E}{\de{nur Kreis: Schnittkreis}\en{only circles: circle of intersection}}
+\TAline{reflection}{K,E}{\de{Abbildungen: auch \texttt{rotation}, \texttt{translation}, \texttt{scale}}\en{mappings: also \texttt{rotation}, \texttt{translation}, \texttt{scale}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(4,0,0), B=(0,4,0), C=(0,0,4)}
+\cartDefineCircle[circumscribed]{k}{A,B,C}
+\cartDefineCircle[inscribed]{i}{A,B,C}
+\cartDefineSphere[inscribed]{K}{O,A,B,C}
+\begin{cartscene}[scale=0.8]
+  \cartAxes \cartPolygon[points,opacity=0.15]{A,B,C}
+  \cartCircle[radius,center]{k}
+  \cartCircle[color=cartresult]{i}
+\end{cartscene}\qquad
+\begin{cartscene}[scale=0.8]
+  \cartAxes \cartPolygon[opacity=0.15]{A,B,C}
+  \cartSphere{K}
+\end{cartscene}
+\end{tkzexample}
+
+\subsection{\de{Kreise im Raum zeichnen}\en{Drawing circles in space}}
+\begin{NewMacroBox}{cartCircle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Zeichnet Kreise, auch solche im Raum. In der Ebene gelten alle Optionen aus Abschnitt~\ref{sec:spheres}, im Raum diese:}
+\en{Draws circles, also those in space. In the plane all options of section~\ref{sec:spheres} apply, in space these:}
+\begin{hhgymTable}
+\OptHead
+\TOline{color, width, dashed}{---}{\de{Farbe, Strichstärke in pt, gestrichelt}\en{colour, line width in pt, dashed}}
+\TOline{opacity}{0}{\de{Deckkraft der Füllung}\en{opacity of the fill}}
+\TOline{center}{false}{\de{Mittelpunkt einzeichnen}\en{draw the centre}}
+\TOline{radius}{false}{\de{Radius einzeichnen, mit \texttt{value} den Wert}\en{draw the radius, with \texttt{value} its value}}
+\TOline{label}{---}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\TOline{at}{40}{\de{Stelle des Namens in Grad}\en{position of the name in degrees}}
+\TOline{vectors}{false}{\de{Vektoren einzeichnen, auch als Auswahl aus \texttt{position}, \texttt{direction}, \texttt{normal}}\en{draw the vectors, also a selection of \texttt{position}, \texttt{direction}, \texttt{normal}}}
+\TOline{names}{---}{\de{eigene Bezeichnungen der Vektoren}\en{your own symbols for the vectors}}
+\TOline{equator}{false}{\de{nur bei Kugeln}\en{only for spheres}}
+\hhgymPlace{\de{Name, \texttt{center}, \texttt{radius}}\en{name, \texttt{center}, \texttt{radius}}}{below}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,0,2)}
+\cartDefineCircle[around]{k}{A,x3}
+\begin{cartscene}[scale=0.8]
+  \cartAxes
+  \cartCircle[opacity=0.2,center,vectors=normal]{k}
+  \cartPoint{A}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartDefinePolygon}
+\begin{NewMacroBox}{cartDefinePolygon}{\oarg{\de{Konstruktion}\en{construction}}\marg{\de{Name}\en{name}}\marg{\de{Objekte}\en{objects}}}
+\de{Legt ein ebenes Vieleck fest. Der Name steht danach in allen Konstruktionen für die Ecken.}
+\en{Defines a plane polygon. The name then stands for the vertices in all constructions.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{ohne Option}\en{no option}}{A,B,C,D}{\de{Ecken der Reihe nach}\en{vertices in order}}
+\TAline{regular=6}{M,A,E}{\de{regelmäßiges Vieleck: Mittelpunkt, eine Ecke, im Raum eine parallele Ebene}\en{regular polygon: centre, one vertex, in space a parallel plane}}
+\TAline{section}{P,E}{\de{Schnitt eines Körpers mit einer Ebene (Bibliothek \texttt{bodies})}\en{section of a solid with a plane (library \texttt{bodies})}}
+\TAline{reflection}{p,E}{\de{Abbildungen: auch \texttt{rotation}, \texttt{translation}, \texttt{scale}, \texttt{projection}}\en{mappings: also \texttt{rotation}, \texttt{translation}, \texttt{scale}, \texttt{projection}}}
+\midrule
+\OptHead
+\TOline{names}{---}{\de{Namen für die Ecken: \texttt{names=\{A,B,C\}}}\en{names for the vertices: \texttt{names=\{A,B,C\}}}}
+\TOline{direction, center}{---}{\de{nur bei \texttt{projection}, wie bei Punkten}\en{only for \texttt{projection}, as for points}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{M=(0,0,0), A=(3,0,0)}
+\cartDefinePolygon[regular=6,names={A,B,C,D,E,F}]{p}{M,A,x1x2}
+\cartDefinePoint[apex=4]{S}{p}
+\begin{cartscene}[scale=0.8]
+  \cartPolygon[points]{p}
+  \cartSegment[label=length]{A,S}
+  \cartSegment{B,S} \cartSegment[dashed]{M,S}
+  \cartPoint{S,M}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartPolygon}
+\begin{NewMacroBox}{cartPolygon}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vieleck}\en{polygon}}}
+\de{Zeichnet ein Vieleck: seinen Namen oder die Ecken der Reihe nach.}
+\en{Draws a polygon: its name or the vertices in order.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{---}{\de{Farbe}\en{colour}}
+\TOline{fill}{true}{\de{andere Farbe für die Fläche oder \texttt{false}}\en{another colour for the area or \texttt{false}}}
+\TOline{opacity}{0.35}{\de{Deckkraft der Fläche}\en{opacity of the area}}
+\TOline{border}{true}{\de{andere Farbe für den Rand oder \texttt{false}}\en{another colour for the border or \texttt{false}}}
+\TOline{width}{0.9}{\de{Strichstärke in pt}\en{line width in pt}}
+\TOline{dashed}{false}{\de{gestrichelt}\en{dashed}}
+\TOline{points}{false}{\de{Ecken mit Namen einzeichnen}\en{draw the vertices with their names}}
+\TOline{lengths}{false}{\de{Seitenlängen anschreiben, genau}\en{write the lengths of the sides, exactly}}
+\TOline{label}{---}{\de{Text in der Mitte}\en{text in the middle}}
+\TOline{vectors}{false}{\de{Ortsvektoren der Ecken}\en{position vectors of the vertices}}
+\hhgymPlace{\de{Ecken, \texttt{length1}, \texttt{length2} \dots, \texttt{polygon}}\en{vertices, \texttt{length1}, \texttt{length2} \dots, \texttt{polygon}}}{above}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,0,0), B=(3,4,0), C=(0,4,2), D=(0,0,2)}
+\begin{cartscene}[scale=0.8]
+  \cartAxes
+  \cartPolygon[points,lengths,color=cartplane]{A,B,C,D}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartArc}
+\begin{NewMacroBox}{cartArc}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Zeichnet einen Kreisbogen um $M$ von $A$ in Richtung $B$. Mit \texttt{around} dreht sich ein einzelner Punkt um eine Achse, in der Ebene um einen Punkt.}
+\en{Draws an arc around $M$ from $A$ towards $B$. With \texttt{around} a single point is rotated about an axis, in the plane about a point.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{M,A,B}{\de{Mittelpunkt, Anfangspunkt, Richtung}\en{centre, starting point, direction}}
+\midrule
+\OptHead
+\TOline{around}{---}{\de{Achse oder Drehpunkt}\en{axis or centre of rotation}}
+\TOline{angle}{360}{\de{Drehwinkel in Grad, nur mit \texttt{around}}\en{angle in degrees, only with \texttt{around}}}
+\TOline{long}{false}{\de{der größere der beiden Bögen}\en{the longer of the two arcs}}
+\TOline{fill}{false}{\de{Kreisausschnitt füllen, auch mit einer Farbe}\en{fill the sector, also with a colour}}
+\TOline{opacity}{0.3}{\de{Deckkraft der Füllung}\en{opacity of the fill}}
+\TOline{arrow}{false}{\de{Pfeilspitze am Ende}\en{arrow tip at the end}}
+\TOline{label}{---}{\de{Text am Bogen}\en{text at the arc}}
+\TOline{color}{---}{\de{Farbe}\en{colour}}
+\TOline{width}{0.9}{\de{Strichstärke in pt}\en{line width in pt}}
+\TOline{dashed}{false}{\de{gestrichelt}\en{dashed}}
+\hhgymPlace{\de{\texttt{arc}}\en{\texttt{arc}}}{above}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{M=(0,0,0), A=(3,0,0), B=(0,2,2)}
+\begin{cartscene}[scale=0.8]
+  \cartAxes
+  \cartArc[fill,label={$b$}]{M,A,B}
+  \cartPoint{A,B}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartMarkSegments}
+\begin{NewMacroBox}{cartMarkSegments}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punktpaare}\en{pairs of points}}}
+\de{Markiert gleich lange Strecken. Die Marke steht im Bild immer quer zur Strecke.}
+\en{Marks segments of equal length. In the picture the mark is always across the segment.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punktpaare}\en{pairs of points}}{A,B; C,D}{\de{durch Semikolon getrennt}\en{separated by semicolons}}
+\midrule
+\OptHead
+\TOline{mark}{\textbar}{\de{\texttt{|}, \texttt{||}, \texttt{|||}, \texttt{x} oder \texttt{o}}\en{\texttt{|}, \texttt{||}, \texttt{|||}, \texttt{x} or \texttt{o}}}
+\TOline{size}{0.2}{\de{Größe in cm}\en{size in cm}}
+\TOline{at}{0.5}{\de{Stelle auf der Strecke}\en{position on the segment}}
+\TOline{color}{---}{\de{Farbe}\en{colour}}
+\TOline{width}{0.7}{\de{Strichstärke in pt}\en{line width in pt}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cartMarkRightAngle}
+\begin{NewMacroBox}{cartMarkRightAngle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Zeichnet das Zeichen für den rechten Winkel, der Scheitel steht in der Mitte. Ist der Winkel nicht 90°, erscheint eine Warnung in der Log-Datei. Andere Winkel zeichnet \cs{cartAngleArc} (Abschnitt~\ref{sec:metric}).}
+\en{Draws the sign for a right angle, the vertex is in the middle. If the angle is not 90°, a warning appears in the log file. Other angles are drawn by \cs{cartAngleArc} (section~\ref{sec:metric}).}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkte}\en{points}}{A,B,C; D,E,F}{\de{ein oder mehrere Winkel}\en{one or more angles}}
+\midrule
+\OptHead
+\TOline{size}{0.35}{\de{Größe in Einheiten der Achsen}\en{size in units of the axes}}
+\TOline{fill}{false}{\de{füllen, auch mit einer Farbe}\en{fill, also with a colour}}
+\TOline{opacity}{0.4}{\de{Deckkraft der Füllung}\en{opacity of the fill}}
+\TOline{dot}{false}{\de{Punkt im Winkel}\en{dot inside the angle}}
+\TOline{color}{---}{\de{Farbe}\en{colour}}
+\TOline{width}{0.7}{\de{Strichstärke in pt}\en{line width in pt}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(0,0), B=(4,0), C=(4,4), D=(0,4)}
+\cartDefinePoint[intersection]{M}{(A,C),(B,D)}
+\begin{cartscene}[dim=2,scale=0.8]
+  \cartPolygon[points,opacity=0.1]{A,B,C,D}
+  \cartSegment{A,C} \cartSegment{B,D}
+  \cartMarkSegments[mark=||]{A,B; B,C; C,D; D,A}
+  \cartMarkSegments[mark=x]{A,M; M,B; M,C; M,D}
+  \cartMarkRightAngle[dot]{A,B,C}
+  \cartMarkRightAngle[fill]{A,M,B}
+\end{cartscene}
+\end{tkzexample}
+

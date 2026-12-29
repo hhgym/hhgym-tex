@@ -230,13 +230,14 @@ function P.store(name, f)
   P.flats[name] = f
   return f
 end
-function P.define(kind, name, s, o)
+function P.make(kind, s, o)                -- wie P.define, aber ohne Namen und ohne es zu speichern
   local f = build(kind, s, o)
   f.kind = kind
   finish(f)
   if kind == "plane" and f.dim ~= 3 then fail("eine Ebene braucht drei Koordinaten") end
-  return P.store(trim(name), f)
+  return f
 end
+function P.define(kind, name, s, o) return P.store(trim(name), P.make(kind, s, o)) end
 function P.get(name, kind)
   name = trim(name)
   local f = P.flats[name]

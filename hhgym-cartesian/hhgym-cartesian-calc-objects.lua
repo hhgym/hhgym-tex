@@ -26,6 +26,7 @@ local St = require("hhgym-cas-steps")
 local S = require("hhgym-cas-text")
 local trim = S.trim
 local kinds = {}
+O.kinds = kinds
 O.shown = {}                               -- Formel zu einem Namen, etwa E_m1 -> E_{-1}
 local function fail(s) error({ s }, 0) end
 O.fail = fail

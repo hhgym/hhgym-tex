@@ -1,0 +1,90 @@
+% hhgym-cartesian, Bibliothek / library projections
+\hhgymLibrarySection{projections}{\de{Schatten, Projektionen und Risse}\en{shadows, projections and views}}\label{sec:projections}
+\de{Punkte, Strecken, Geraden, Vielecke, Kreise, Kugeln und Körper werden auf eine oder mehrere Ebenen projiziert: senkrecht, in einer Richtung oder von einem Punkt aus. Für Grund-, Auf- und Seitenriss gibt die Bibliothek dieselben Objekte an \textsf{hhgym-descriptive} weiter. Sie lädt \texttt{bodies} mit.}
+\en{Points, segments, lines, polygons, circles, spheres and solids are projected onto one or more planes: orthogonally, in a direction or from a point. For top, front and side view the library passes the same objects on to \textsf{hhgym-descriptive}. It also loads \texttt{bodies}.}
+
+\hhgymMacroSection{cartShadow}
+\begin{NewMacroBox}{cartShadow}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objekte}\en{objects}}}
+\de{Zeichnet das Bild der Objekte in einer Ebene. Bilder von Punkten heißen $A'$, in der zweiten Ebene $A''$, und sind genau. Die Punkte und Körper selbst zeichnet man wie sonst auch.}
+\en{Draws the image of the objects in a plane. Images of points are called $A'$, in the second plane $A''$, and are exact. The points and solids themselves are drawn as usual.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Objekte}\en{objects}}{A,(A,B),P}{\de{Punkte, Strecken in Klammern, Namen von Geraden, Vielecken, Kreisen, Kugeln und Körpern}\en{points, segments in brackets, names of lines, polygons, circles, spheres and solids}}
+\midrule
+\OptHead
+\TOline{onto}{x1x2}{\de{Bildebenen: \texttt{onto=E} oder \texttt{onto=\{x1x2,x2x3\}}}\en{image planes: \texttt{onto=E} or \texttt{onto=\{x1x2,x2x3\}}}}
+\TOline{direction}{---}{\de{Richtung der Strahlen, sonst senkrecht zur Ebene}\en{direction of the rays, otherwise orthogonal to the plane}}
+\TOline{center}{---}{\de{Punkt, von dem die Strahlen ausgehen}\en{point from which the rays start}}
+\TOline{rays}{---}{\de{Projektionsstrahlen; bei Punkten und Strecken immer, bei Körpern mit \texttt{rays}}\en{projection rays; always for points and segments, for solids with \texttt{rays}}}
+\TOline{ray color}{cartresult}{\de{Farbe der Strahlen}\en{colour of the rays}}
+\TOline{name}{---}{\de{legt die Bildpunkte fest: \texttt{name=\{P,Q\}}}\en{defines the image points: \texttt{name=\{P,Q\}}}}
+\TOline{coordinates}{false}{\de{Koordinaten der Bildpunkte anschreiben}\en{write the coordinates of the image points}}
+\TOline{label}{---}{\de{eigener Text oder \texttt{none}, für Punkte und Geraden}\en{your own text or \texttt{none}, for points and lines}}
+\TOline{labels}{false}{\de{Ecken des Bilds beschriften}\en{name the vertices of the image}}
+\TOline{points}{false}{\de{Ecken des Bilds als Punkte}\en{vertices of the image as dots}}
+\TOline{edges}{false}{\de{Bilder aller Kanten eines Körpers}\en{images of all edges of a solid}}
+\TOline{color}{---}{\de{Farbe}\en{colour}}
+\TOline{opacity}{0.35}{\de{Deckkraft der Fläche}\en{opacity of the area}}
+\TOline{width}{0.8}{\de{Strichstärke in pt}\en{line width in pt}}
+\hhgymPlace{\de{Punkte, Ecken, Geraden}\en{points, vertices, lines}}{below}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,0,0), B=(3,3,0), C=(0,3,0), S=(1.5,1.5,4), l=(-1,3,-4)}
+\cartDefineSolid[pyramid]{P}{O,A,B,C,S}
+\begin{cartscene}[scale=0.8]
+  \cartAxes[numbers=none]
+  \cartShadow[direction=l]{P,S}
+  \cartSolid[opacity=0.6]{P}
+\end{cartscene}\quad
+\begin{cartscene}[scale=0.8]
+  \cartAxes[numbers=none]
+  \cartDefine{T=(2,3,4)}
+  \cartPoint{T}
+  \cartShadow[onto={x1x2,x2x3,x1x3}]{T}
+\end{cartscene}
+\end{tkzexample}
+
+\de{Zentralprojektion eines Dreiecks und einer Kugel:}
+\en{Central projection of a triangle and a sphere:}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,1,2), B=(2,3,3), C=(1,1,3), Z=(2,1.5,6)}
+\cartDefinePolygon{p}{A,B,C}
+\cartDefineSphere{K}{(1,2,2.5), r=1}
+\begin{cartscene}[scale=0.8]
+  \cartAxes[numbers=none]
+  \cartPolygon[points]{p} \cartPoint{Z}
+  \cartShadow[center=Z,rays,labels]{p}
+\end{cartscene}\quad
+\begin{cartscene}[scale=0.8]
+  \cartAxes[numbers=none]
+  \cartSphere[label=none]{K} \cartPoint{Z}
+  \cartShadow[center=Z,rays]{K}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartViews}
+\begin{NewMacroBox}{cartViews}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objekte}\en{objects}}}
+\de{Zeichnet Aufriss, Grundriss und Seitenriss der Objekte mit \textsf{hhgym-descriptive}. Das Paket muss installiert sein, geladen wird es von selbst. Der Blick des Aufrisses geht gegen die $x_1$-Achse: $x_2$ zeigt nach rechts, $x_3$ nach oben.}
+\en{Draws the front, top and side view of the objects with \textsf{hhgym-descriptive}. The package has to be installed, it is loaded automatically. The front view looks against the $x_1$-axis: $x_2$ points to the right, $x_3$ upwards.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Objekte}\en{objects}}{P,s,(A,B)}{\de{Körper, Vielecke, Strecken in Klammern, Punkte}\en{solids, polygons, segments in brackets, points}}
+\midrule
+\OptHead
+\TOline{views}{front,top,left}{\de{Risse, auch \texttt{right} und \texttt{bottom}}\en{views, also \texttt{right} and \texttt{bottom}}}
+\TOline{projectors}{false}{\de{Ordnungslinien, auch nur für einzelne Punkte: \texttt{projectors=\{S\}}}\en{projectors, also only for single points: \texttt{projectors=\{S\}}}}
+\TOline{points}{true}{\de{Ecken mit Namen}\en{vertices with names}}
+\TOline{color}{cartresult}{\de{Farbe von Vielecken und Strecken}\en{colour of polygons and segments}}
+\TOline{projection}{multiview}{\de{andere Projektionen, etwa \texttt{isometric} oder \texttt{cavalier}}\en{other projections, such as \texttt{isometric} or \texttt{cavalier}}}
+\TOline{\de{weitere}\en{others}}{---}{\de{alle Optionen von \texttt{dgscene}, etwa \texttt{scale} und \texttt{gap}}\en{all options of \texttt{dgscene}, such as \texttt{scale} and \texttt{gap}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(4,0,0), B=(4,4,0), C=(0,4,0), D=(0,0,0), S=(2,2,5)}
+\cartDefineSolid[pyramid]{P}{A,B,C,D,S}
+\cartDefinePolygon[section]{s}{P,2z+y=6}
+\cartViews[projectors={S},scale=0.6,gap=0.9]{P,s}\qquad
+\cartViews[projection=isometric,scale=0.6]{P,s}
+\end{tkzexample}
+

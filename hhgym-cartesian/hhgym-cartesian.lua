@@ -434,6 +434,13 @@ function C.commands.multiples(op, s)
   unused(P)
 end
 
+-- Laenge der Strecke zwischen zwei Punkten, genau
+function C.length(a, b)
+  local s = 0
+  local p, q = O.vector(a), O.vector(b)
+  for i = 1, #p do local d = E.new(q[i]) - p[i] s = s + d * d end
+  return "$" .. O.numtex(E.apply("sqrt", E.new(s)), { lang = scene.env.lang }) .. "$"
+end
 function C.commands.segment(op, s)
   local P = placing(op)
   local pts, N = {}, {}
@@ -449,7 +456,12 @@ function C.commands.segment(op, s)
   if bool(op.cycle, false) then pts[#pts + 1] = pts[1] end
   local col = color(op, "black")
   emit { type = "path", pts = pts, color = col, width = number(op.width, 0.8, "width"), dash = bool(op.dashed, false) }
-  if op.label then label(P, { pts[1], pts[2] }, caption(op, "$\\overline{" .. N[1] .. N[2] .. "}$"), nil, nil, 0.08, col, 0.5) end
+  if op.label == "length" or op.label == "value" then   -- jede Strecke mit ihrer Laenge
+    for i = 2, #pts do
+      local a, b = N[i - 1], N[i] or N[1]
+      label(P, { pts[i - 1], pts[i] }, C.length(a, b), a .. b, nil, 0.08, col, 0.5)
+    end
+  elseif op.label then label(P, { pts[1], pts[2] }, caption(op, "$\\overline{" .. N[1] .. N[2] .. "}$"), nil, nil, 0.08, col, 0.5) end
   unused(P)
 end
 
@@ -537,13 +549,45 @@ function C.scenelang() return scene.env.lang end
 function C.scenedim() return scene and scene.dim end
 
 -- Knoten zu einer Beschriftung; pts und Ergebnis in cm auf dem Blatt
+local compass = { [0] = "right", "above right", "above", "above left", "left", "below left", "below", "below right" }
 local function nodeof(it, pts)
   local a = it.a
+  if it.side == "away" then                  -- pts = { Ecke, Mitte }: von der Mitte weg
+    local dx, dy = pts[1][1] - pts[2][1], pts[1][2] - pts[2][2]
+    local k = dx * dx + dy * dy < 1e-6 and 1 or math.floor(math.deg(math.atan(dy, dx)) / 45 + 0.5) % 8
+    return Pl.node(a, pts[1], compass[k], it.gap)
+  end
   if #pts == 1 then
     local q, anchor = Pl.node(a, pts[1], it.side, it.gap)
     return q, anchor
   end
   return Pl.curve(a, pts, it.t or 0.5, it.side, it.gap)
+end
+-- Marke auf der Strecke a b (cm auf dem Blatt): |, ||, |||, x, o; liefert Pfade relativ zur Mitte
+local function markpaths(it, a, b)
+  local dx, dy = b[1] - a[1], b[2] - a[2]
+  local l = math.sqrt(dx * dx + dy * dy)
+  if l < 1e-6 then return {} end
+  dx, dy = dx / l, dy / l
+  local mx, my, h = a[1] + (b[1] - a[1]) * it.t, a[2] + (b[2] - a[2]) * it.t, it.size / 2
+  local r = {}
+  local function seg(x1, y1, x2, y2)       -- laengs, quer
+    r[#r + 1] = { { mx + x1 * dx - y1 * dy, my + x1 * dy + y1 * dx }, { mx + x2 * dx - y2 * dy, my + x2 * dy + y2 * dx } }
+  end
+  if it.mark == "x" then seg(-h * 0.7, -h * 0.7, h * 0.7, h * 0.7) seg(-h * 0.7, h * 0.7, h * 0.7, -h * 0.7)
+  elseif it.mark == "o" then r.circle = { mx, my, h * 0.6 }
+  else
+    local n = #it.mark
+    for i = 1, n do local x = (i - (n + 1) / 2) * 0.07 seg(x - 0.02, -h, x + 0.02, h) end
+  end
+  return r
+end
+local function marktex(it, a, b, at)
+  local r, out = markpaths(it, a, b), {}
+  local st = ("\\draw[draw=%s,line width=%gpt] "):format(it.color, it.width)
+  for _, s in ipairs(r) do out[#out + 1] = st .. at(s[1]) .. "--" .. at(s[2]) .. ";" end
+  if r.circle then out[#out + 1] = st .. at(r.circle) .. (" circle[radius=%.4fcm];"):format(r.circle[3]) end
+  return table.concat(out)
 end
 local function nodetex(it, where, anchor)
   return ("\\node[%s,text=%s,anchor=%s] at %s {%s};"):format(it.tick and "cart number" or "cart label", it.color, anchor, where, it.text)
@@ -555,7 +599,7 @@ end
 function C.install(S)
   S.codefiles[#S.codefiles + 1] = "hhgym-cartesian.lua"
   local point = S.CSG.point
-  local flat = { cartitem = 1, point = 1, path = 1, curve = 1, circle = 1, label = 1, tikz = 1, angle = 1, axes = 1 }
+  local flat = { cartitem = 1, point = 1, path = 1, curve = 1, circle = 1, label = 1, tikz = 1, angle = 1, axes = 1, cartmark = 1 }
   local function P3(p) return point(p[1], p[2], p[3]) end
   local function push(Bx, it, silent)
     if it.ghost then
@@ -574,6 +618,7 @@ function C.install(S)
       local p = P3(it.p)
       Bx.track(p)
       Bx.push { kind = "point", name = "", p = p, op = { ["show label"] = "false", color = it.color } }
+    elseif it.type == "mark" then Bx.push { kind = "cartmark", it = it }
     elseif it.type == "label" then Bx.push { kind = "cartlabel", it = it } end
   end
   S.objects.cartitem = function(sc, obj, _, Bx)
@@ -604,6 +649,13 @@ function C.install(S)
     if q.it.border then
       D.line({ q.pts }, { color = q.it.border, width = 4, close = true, hidden = not q.open, hiddenstyle = D.hidden })
     end
+  end
+  S.emitters.cartmark = function(q, D)
+    local it, pts = q.it, {}
+    for i, p in ipairs(it.pts) do local x, y = D.p2(P3(p)) pts[i] = { x * D.scale, y * D.scale } end
+    D.tikz2d[#D.tikz2d + 1] = marktex(it, pts[1], pts[2], function(w)
+      return D.shifted(P3(it.pts[1]), (w[1] - pts[1][1]) / D.scale, (w[2] - pts[1][2]) / D.scale)
+    end)
   end
   S.emitters.cartlabel = function(q, D)
     local it, pts = q.it, {}
@@ -645,6 +697,10 @@ local function plane()
       out[#out + 1] = ("\\draw[%s,draw=%s,line width=%gpt%s%s] %s;"):format(it.grid and "cart grid" or it.axis and "cart axis" or "cart line",
         it.color, it.width, it.dash and ",dashed" or "", it.arrow and ",cart tip" or "", table.concat(t, "--"))
     elseif it.type == "dot" then late[#late + 1] = ("\\fill[%s] %s circle[radius=1.6pt];"):format(it.color, at(it.p))
+    elseif it.type == "mark" then
+      local pts = {}
+      for i, p in ipairs(it.pts) do pts[i] = { p[1] * s, p[2] * s } end
+      late[#late + 1] = marktex(it, pts[1], pts[2], function(w) return ("(%.4f,%.4f)"):format(w[1], w[2]) end)
     elseif it.type == "label" then
       local pts = {}
       for i, p in ipairs(it.pts) do pts[i] = { p[1] * s, p[2] * s } end

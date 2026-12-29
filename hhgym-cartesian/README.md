@@ -57,6 +57,10 @@ an, wo der Pfeil beginnt.
 | `products` | Skalar-, Vektor- und Spatprodukt, Projektion, Flächeninhalte, Volumen, Hessesche Normalenform, Musterbilder |
 | `families` | Geraden- und Ebenenscharen: Lage mit Fallunterscheidung, Parameter aus Bedingungen, gemeinsame Punkte, Trägergerade und Trägerebene, Musterbilder |
 | `spheres` | Kreise in der Ebene und Kugeln im Raum: Gleichungen, Lage zu Punkt, Gerade, Ebene und Kugel, Schnittkreise, Tangenten, Tangentialebenen, Musterbilder |
+| `construct` | Konstruieren wie in tkz-euclide, im Raum und in der Ebene: Schwerpunkt, Lotfußpunkt, Drehung, Umkugel und mehr, Vielecke, Kreise im Raum, Bögen, Markierungen |
+| `bodies` | Pyramide, Prisma, Quader, Zylinder, Kegel aus eigenen Punkten, Schnitte mit beliebigen Ebenen und den Koordinatenebenen, wahre Gestalt |
+| `projections` | Schatten, Parallel- und Zentralprojektion, Grund-, Auf- und Seitenriss mit hhgym-descriptive |
+| `figures` | 23 fertige Abbildungen zur Raumgeometrie |
 | `animation` | Bild, Rechenweg oder Schema Schritt für Schritt, Bildfolgen, Filme im PDF, Folien, zehn fertige Filme |
 | `positions` | Lagebeziehungen von Punkten, Geraden und Ebenen mit Rechenweg, Musterbilder, Schnittpunkte und Schnittgeraden, Fallunterscheidung als Schema |
 
@@ -69,6 +73,7 @@ an, wo der Pfeil beginnt.
 | [hhgym-solids](../hhgym-solids/) | zeichnet im Raum, wird selbst geladen |
 | TikZ | zeichnet alles |
 | amsmath | setzt die Rechenwege |
+| [hhgym-descriptive](../hhgym-descriptive/) | nur für `\cartViews` (Bibliothek `projections`) |
 | luadraw | ab Version 3.8, für hhgym-solids |
 
 ## Rechenmodule
@@ -83,6 +88,8 @@ Reines Lua, geladen mit `require("hhgym-cartesian-calc-…")`:
 | `hhgym-cartesian-calc-products.lua` | Produkte, Projektion, Flächen, Volumen, Hessesche Normalenform |
 | `hhgym-cartesian-calc-families.lua` | Scharen: kritische Werte, Fallunterscheidung, Parameter aus Bedingungen, gemeinsame Punkte |
 | `hhgym-cartesian-calc-spheres.lua` | Kreise und Kugeln: Gleichung, Lage, Schnittgebilde, Tangenten |
+| `hhgym-cartesian-calc-construct.lua` | Konstruktionen und Abbildungen: Punkte, Vektoren, Geraden, Ebenen, Vielecke, Kreise im Raum, Kugeln |
+| `hhgym-cartesian-calc-bodies.lua` | Körper, konvexe Hülle, Schnitte, Volumen, Schwerpunkt, wahre Gestalt |
 | `hhgym-cartesian-calc-positions.lua` | Lagebeziehungen: Einordnung, Rechenweg, Entscheidungsbaum |
 
 ## Herkunft und Lizenz

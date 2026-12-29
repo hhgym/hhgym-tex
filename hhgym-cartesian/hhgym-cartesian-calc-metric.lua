@@ -82,6 +82,7 @@ local function onto(p, f)                  -- Lotfusspunkt von p auf Gerade oder
   local r = (f.d - dot(f.n, p)) / dot(f.n, f.n)
   return along(p, f.n, r), r
 end
+M.onto = onto
 -- windschief oder sich schneidend: beide Fusspunkte
 local function between(g, h)
   local u, v, w = g.D[1], h.D[1], sub(h.p, g.p)

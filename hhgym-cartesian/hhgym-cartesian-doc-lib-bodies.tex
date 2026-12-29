@@ -1,0 +1,181 @@
+% hhgym-cartesian, Bibliothek / library bodies
+\hhgymLibrarySection{bodies}{\de{Körper und Schnitte}\en{solids and sections}}\label{sec:bodies}
+\de{Körper entstehen aus eigenen Punkten und lassen sich mit beliebigen Ebenen schneiden. Die Ecken der Schnittfigur sind genaue Punkte, bekommen auf Wunsch Namen und lassen sich in wahrer Größe daneben zeichnen. Gezeichnet werden die Körper von \textsf{hhgym-solids}, verdeckte Kanten erscheinen gestrichelt. Zylinder und Kegel sind zum Zeichnen Vielflächner mit 72 Seiten. Die Bibliothek lädt \texttt{construct} mit.}
+\en{Solids are made from your own points and can be cut by any plane. The vertices of the section are exact points, get names on request and can be drawn in true size beside the picture. The solids are drawn by \textsf{hhgym-solids}, hidden edges appear dashed. For drawing, cylinders and cones are polyhedra with 72 sides. The library also loads \texttt{construct}.}
+
+\hhgymMacroSection{cartDefineSolid}
+\begin{NewMacroBox}{cartDefineSolid}{\oarg{\de{Art}\en{kind}}\marg{\de{Name}\en{name}}\marg{\de{Objekte}\en{objects}}}
+\de{Legt einen Körper fest. Ecken, die schon einen Namen haben, behalten ihn.}
+\en{Defines a solid. Vertices that already have a name keep it.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{pyramid}{A,B,C,D,S}{\de{Ecken der Grundfläche, dahinter die Spitze}\en{vertices of the base, then the apex}}
+\TAline{prism=4}{A,B,C}{\de{Prisma über der Grundfläche; statt der Höhe auch ein Vektor: \texttt{prism=u}}\en{prism above the base; a vector instead of the height: \texttt{prism=u}}}
+\TAline{cube=4}{A}{\de{Würfel mit Kanten parallel zu den Achsen}\en{cube with edges parallel to the axes}}
+\TAline{cuboid}{A,G}{\de{Quader aus zwei gegenüberliegenden Ecken}\en{cuboid from two opposite vertices}}
+\TAline{parallelepiped}{A,B,D,E}{\de{Spat aus einer Ecke und ihren drei Nachbarn}\en{parallelepiped from a vertex and its three neighbours}}
+\TAline{tetrahedron}{A,B,C,D}{\de{Tetraeder}\en{tetrahedron}}
+\TAline{hull}{A,B,C,\dots}{\de{konvexe Hülle beliebig vieler Punkte}\en{convex hull of any number of points}}
+\TAline{cylinder=2}{M,N}{\de{Zylinder: Radius, Mittelpunkte der beiden Kreise}\en{cylinder: radius, centres of the two circles}}
+\TAline{cone=2}{M,S}{\de{Kegel: Radius, Mittelpunkt des Grundkreises, Spitze}\en{cone: radius, centre of the base circle, apex}}
+\TAline{above=E}{P}{\de{Teil eines konvexen Körpers oberhalb der Ebene $E$}\en{part of a convex solid above the plane $E$}}
+\TAline{below=E}{P}{\de{Teil unterhalb der Ebene; Gleichungen in Klammern: \texttt{below=\{z=2\}}}\en{part below the plane; equations in braces: \texttt{below=\{z=2\}}}}
+\TAline{reflection}{P,E}{\de{Abbildungen: auch \texttt{rotation}, \texttt{translation}, \texttt{scale}}\en{mappings: also \texttt{rotation}, \texttt{translation}, \texttt{scale}}}
+\midrule
+\OptHead
+\TOline{names}{---}{\de{Namen für die Ecken der Reihe nach, bei Prismen erst unten, dann oben}\en{names for the vertices in order, for prisms first the bottom, then the top}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cartSolid}
+\begin{NewMacroBox}{cartSolid}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}}
+\de{Zeichnet festgelegte Körper.}
+\en{Draws defined solids.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{---}{\de{Farbe}\en{colour}}
+\TOline{opacity}{0.3}{\de{Deckkraft der Flächen}\en{opacity of the faces}}
+\TOline{edges}{true}{\de{Kanten zeichnen}\en{draw the edges}}
+\TOline{width}{0.6}{\de{Strichstärke der Kanten in pt}\en{line width of the edges in pt}}
+\TOline{labels}{true}{\de{Namen der Ecken}\en{names of the vertices}}
+\TOline{points}{false}{\de{Ecken als Punkte}\en{vertices as dots}}
+\TOline{lengths}{false}{\de{Kantenlängen anschreiben, genau}\en{write the lengths of the edges, exactly}}
+\TOline{label}{---}{\de{Text in der Mitte, ohne Wert der Name des Körpers}\en{text in the middle, without a value the name of the solid}}
+\TOline{vectors}{false}{\de{Ortsvektoren der Ecken}\en{position vectors of the vertices}}
+\hhgymPlace{\de{Ecken}\en{vertices}}{left}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(4,0,0), B=(4,4,0), C=(0,4,0), S=(2,2,5)}
+\cartDefineSolid[pyramid]{P}{O,A,B,C,S}
+\cartDefineSolid[cube=3,names={D,E,F,G,H,I,J,K}]{W}{O}
+\begin{cartscene}[scale=0.8]
+  \cartAxes \cartSolid{P}
+\end{cartscene}\qquad
+\begin{cartscene}[scale=0.8]
+  \cartSolid[color=cartplane,points]{W}
+\end{cartscene}
+\end{tkzexample}
+
+\de{Zylinder, Kegelstumpf und ein Würfel, dem eine Ecke fehlt:}
+\en{Cylinder, frustum of a cone and a cube with a missing corner:}
+\begin{tkzexample}[vbox]
+\cartDefineSolid[cylinder=1.5]{Z}{(0,0,0),(0,0,3)}
+\cartDefineSolid[cone=2]{K}{(0,0,0),(0,0,5)}
+\cartDefineSolid[below={z=3}]{T}{K}
+\cartDefineSolid[cube=3]{W}{O}
+\cartDefineSolid[below={x+y+z=7}]{V}{W}
+\begin{cartscene}[scale=0.8]\cartSolid{Z}\end{cartscene}\qquad
+\begin{cartscene}[scale=0.8]\cartSolid{T}\end{cartscene}\qquad
+\begin{cartscene}[scale=0.8]\cartSolid[lengths]{V}\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartSection}
+\begin{NewMacroBox}{cartSection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper, Ebene}\en{solid, plane}}}
+\de{Zeichnet die Schnittfigur eines Körpers mit einer Ebene. Nicht konvexe Körper können mehrere Schnittfiguren haben, dann werden alle gezeichnet.}
+\en{Draws the section of a solid with a plane. Non-convex solids can have several sections, then all of them are drawn.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Körper, Ebene}\en{solid, plane}}{P,E}{\de{auch \texttt{P,x+y=4} oder \texttt{P,(A,B,C)}}\en{also \texttt{P,x+y=4} or \texttt{P,(A,B,C)}}}
+\midrule
+\OptHead
+\TOline{name}{---}{\de{legt die Schnittfigur als Vieleck fest}\en{defines the section as a polygon}}
+\TOline{names}{---}{\de{legt die Ecken als Punkte fest: \texttt{names=\{K,L,M\}}}\en{defines the vertices as points: \texttt{names=\{K,L,M\}}}}
+\TOline{points}{false}{\de{Ecken als Punkte}\en{vertices as dots}}
+\TOline{lengths}{false}{\de{Seitenlängen anschreiben}\en{write the lengths of the sides}}
+\TOline{fill}{true}{\de{andere Farbe für die Fläche oder \texttt{false}}\en{another colour for the area or \texttt{false}}}
+\TOline{opacity}{0.45}{\de{Deckkraft der Fläche}\en{opacity of the area}}
+\TOline{border}{true}{\de{andere Farbe für den Rand oder \texttt{false}}\en{another colour for the border or \texttt{false}}}
+\TOline{color}{---}{\de{Farbe}\en{colour}}
+\TOline{width}{1.1}{\de{Strichstärke in pt}\en{line width in pt}}
+\TOline{dashed}{false}{\de{gestrichelt}\en{dashed}}
+\TOline{label}{---}{\de{Text in der Mitte}\en{text in the middle}}
+\TOline{vectors}{false}{\de{Normalenvektor der Ebene}\en{normal vector of the plane}}
+\hhgymPlace{\de{Ecken, \texttt{length1} \dots, \texttt{section}}\en{vertices, \texttt{length1} \dots, \texttt{section}}}{above}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\hhgymMacroSection{cartTrueShape}
+\begin{NewMacroBox}{cartTrueShape}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vieleck}\en{polygon}}}
+\de{Zeichnet ein Vieleck oder eine Schnittfigur in wahrer Größe und Gestalt als eigenes Bild, außerhalb von \texttt{cartscene}. Seitenlängen und Flächeninhalt sind genau.}
+\en{Draws a polygon or section in its true size and shape as a picture of its own, outside \texttt{cartscene}. The lengths of the sides and the area are exact.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Vieleck}\en{polygon}}{s}{\de{Name, Ecken \texttt{A,B,C} oder Körper und Ebene \texttt{P,E}}\en{name, vertices \texttt{A,B,C} or solid and plane \texttt{P,E}}}
+\midrule
+\OptHead
+\TOline{scale}{1}{\de{Größe}\en{size}}
+\TOline{lengths}{true}{\de{Seitenlängen}\en{lengths of the sides}}
+\TOline{points}{true}{\de{Namen der Ecken}\en{names of the vertices}}
+\TOline{area}{false}{\de{Flächeninhalt in die Mitte schreiben}\en{write the area in the middle}}
+\TOline{right angles}{false}{\de{rechte Winkel kennzeichnen}\en{mark right angles}}
+\TOline{rotate}{0}{\de{Drehung in Grad, sonst liegt die erste Seite waagerecht}\en{rotation in degrees, otherwise the first side is horizontal}}
+\TOline{fill}{true}{\de{andere Farbe für die Fläche oder \texttt{false}}\en{another colour for the area or \texttt{false}}}
+\TOline{opacity}{0.3}{\de{Deckkraft der Fläche}\en{opacity of the area}}
+\TOline{color}{---}{\de{Farbe}\en{colour}}
+\TOline{width}{1.1}{\de{Strichstärke in pt}\en{line width in pt}}
+\hhgymPlace{\de{Ecken, \texttt{length1} \dots, \texttt{area}}\en{vertices, \texttt{length1} \dots, \texttt{area}}}{above}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(4,0,0), B=(4,4,0), C=(0,4,0), S=(2,2,6)}
+\cartDefineSolid[pyramid]{P}{O,A,B,C,S}
+\begin{cartscene}[scale=0.9]
+  \cartAxes \cartSolid{P}
+  \cartSection[name=s,names={K,L,M,N,Q}]{P,x+y+z=6}
+\end{cartscene}\qquad
+\cartTrueShape[area]{s}
+\end{tkzexample}
+
+\de{Schnitte eines Würfels vom Dreieck bis zum Sechseck:}
+\en{Sections of a cube from triangle to hexagon:}
+\begin{tkzexample}[vbox]
+\cartDefineSolid[cube=4]{W}{O}
+\begin{cartscene}[scale=0.6]
+  \cartSolid{W} \cartSection{W,x+y+z=3}
+\end{cartscene}\quad
+\begin{cartscene}[scale=0.6]
+  \cartSolid{W} \cartSection{W,x+3z=6}
+\end{cartscene}\quad
+\begin{cartscene}[scale=0.6]
+  \cartSolid{W} \cartSection{W,x+y+2z=7}
+\end{cartscene}\quad
+\begin{cartscene}[scale=0.6]
+  \cartSolid{W} \cartSection{W,x+y+z=6}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartCoordinateSections}
+\begin{NewMacroBox}{cartCoordinateSections}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objekte}\en{objects}}}
+\de{Zeichnet die Schnitte von Körpern, Kugeln, Geraden oder Ebenen mit den drei Koordinatenebenen oder mit anderen Ebenen.}
+\en{Draws the sections of solids, spheres, lines or planes with the three coordinate planes or with other planes.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Objekte}\en{objects}}{P,K}{\de{Namen, durch Kommas getrennt}\en{names, separated by commas}}
+\midrule
+\OptHead
+\TOline{planes}{x1x2,\dots}{\de{andere Ebenen: \texttt{planes=\{x1x2,z=2\}}}\en{other planes: \texttt{planes=\{x1x2,z=2\}}}}
+\TOline{color}{---}{\de{Farbe}\en{colour}}
+\TOline{opacity}{0.35}{\de{Deckkraft der Schnittflächen}\en{opacity of the sections}}
+\TOline{width}{1.1}{\de{Strichstärke in pt}\en{line width in pt}}
+\TOline{points}{false}{\de{Ecken der Schnittflächen}\en{vertices of the sections}}
+\TOline{lengths}{false}{\de{Seitenlängen}\en{lengths of the sides}}
+\TOline{label}{---}{\de{nur bei Geraden und Ebenen: Text oder \texttt{none}}\en{only for lines and planes: text or \texttt{none}}}
+\TOline{coordinates}{false}{\de{nur bei Geraden: Koordinaten der Spurpunkte}\en{only for lines: coordinates of the trace points}}
+\hhgymPlace{\de{Spurpunkte, Spurgeraden}\en{trace points, trace lines}}{above}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefineSphere{K}{(1,1,1), r=3}
+\cartDefineSolid[cylinder=2]{Z}{(0,0,-1),(0,0,4)}
+\begin{cartscene}[scale=0.7]
+  \cartAxes[numbers=none]
+  \cartSphere[label=none]{K} \cartCoordinateSections{K}
+\end{cartscene}\quad
+\begin{cartscene}[scale=0.7]
+  \cartAxes[numbers=none]
+  \cartSolid{Z} \cartCoordinateSections{Z}
+\end{cartscene}\quad
+\begin{cartscene}[scale=0.7]
+  \cartSolid{Z} \cartCoordinateSections[planes={z=0,z=1,z=2,z=3}]{Z}
+\end{cartscene}
+\end{tkzexample}
+

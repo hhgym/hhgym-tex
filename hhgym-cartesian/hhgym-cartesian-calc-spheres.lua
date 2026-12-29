@@ -153,6 +153,17 @@ function B.define(name, s, dim)
   B.balls[name] = k
   return k
 end
+B.around = around                          -- Kreis oder Kugel durch Punkte (Koordinaten)
+function B.store(name, k)
+  name = trim(name)
+  if not name:find("^%a[%w_]*$") then fail("'" .. name .. "' ist kein Name") end
+  if name == "O" then fail("O ist der Ursprung") end
+  if sign(k.r2) <= 0 then fail("der Radius ist nicht positiv") end
+  k.name, k.dim = name, #k.c
+  O.clear(name)
+  B.balls[name] = k
+  return k
+end
 function B.get(n) n = trim(n) return B.balls[n] or fail("den Kreis oder die Kugel " .. n .. " gibt es nicht") end
 function B.radius(k) return root(k.r2) end
 function B.has(N) for _, n in ipairs(N) do if B.balls[trim(n)] then return true end end return false end
