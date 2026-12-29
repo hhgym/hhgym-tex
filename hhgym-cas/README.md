@@ -1,6 +1,6 @@
 # hhgym-cas – Rechenpaket der Sammlung hhgym-tex
 
-**Genau rechnen in LaTeX: Terme, Gleichungen, lineare Algebra und Analysis.**
+**Genau rechnen in LaTeX: Terme, Gleichungen, lineare Algebra, Analysis, Statistik und Logik.**
 
 hhgym-cas rechnet beim Übersetzen des Dokuments und setzt das Ergebnis als Formel,
 auf Wunsch mit Rechenweg. Es rechnet mit Brüchen, Wurzeln, Parametern und Zahlen
@@ -20,6 +20,9 @@ beliebiger Größe. Muss es runden, zeigt es das an.
 \casDet{1,2;3,k}                          % k-6
 \casIntegral[steps]{x e^x}{x}             % partielle Integration mit Rechenweg
 \casLimSup{(-1)^n(1+1/n)}{n}{inf}         % 1
+\casProb{binomial, n=50, p=0.4}{X>=20}    % 0,5535
+\casStatistic{3,5,2,5}{median}            % 4
+\casLogic{(A and B) or (A and not B)}     % A
 ```
 
 ## Rechnen in Lua
@@ -125,6 +128,7 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-approx.lua` | Taylorreihen, Padé, Tschebyscheff-Entwicklung, CORDIC, π und e, Zufallsgenerator, FFT |
 | `hhgym-cas-fourier.lua` | schnelle Fouriertransformation in einer und zwei Dimensionen, Filtern in der Fourierebene, Ausbreitung von Wellen, Strichgitter |
 | `hhgym-cas-latex.lua` | Brücke zwischen den Befehlen aus `hhgym-cas.sty` und den Modulen |
+| `hhgym-cas-latex-data.lua` | ebenso für Verteilungen, Statistik, Markow-Ketten, Logik und Kettenbrüche |
 | `hhgym-cas-distributions.lua` | Verteilungen (30 Verteilungen von Bernoulli bis Vasicek, auch die nichtzentrale t-Verteilung, eigene Tabellen und Dichten): Wahrscheinlichkeit, beide Ränder, Quantile, Kennzahlen, Ereignisse als Vereinigung von Intervallen |
 | `hhgym-cas-characteristics.lua` | Kenngrößen aller Verteilungen: Momente, Variationskoeffizient, Schiefe, Wölbung, Modus, Entropie, momenterzeugende, wahrscheinlichkeitserzeugende und charakteristische Funktion, dazu die Formeln in LaTeX |
 | `hhgym-cas-statistics.lua` | beschreibende Statistik: Kennzahlen, Quartile, Klassen, Korrelation, Regression |

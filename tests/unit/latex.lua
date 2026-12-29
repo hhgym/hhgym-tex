@@ -24,6 +24,28 @@ run("Diff", "12x^{2}", { order = 2, store = "g" }, "x^4", "x") run("Simplify", "
 run("Limit", "\\text{existiert nicht}", {}, "cos(pi n)", "n", "inf") run("LimSup", "1", {}, "cos(pi n)", "n", "inf") run("LimInf", "-1", {}, "cos(pi n)", "n", "inf") run("Cluster", "\\left\\{-1;\\,1\\right\\}", {}, "cos(pi n)", "n", "inf")
 run("Cluster", "\\left[-1;\\,1\\right]", { sequence = false }, "cos(pi n)", "n", "inf") run("Integral", "\\frac{1}{3}", { from = "0", to = "1" }, "x^2", "x") run("Integral", "ein bestimmtes Integral braucht from und to", { from = "0" }, "x", "x")
 run("Quadrature", "0{,}3438", {}, "x^2", "x", "0", "1", "4") run("Quadrature", "0{,}3333", { rule = "simpson" }, "x^2", "x", "0", "1", "1") run("Quadrature", "0{,}25", { rule = "midpoint" }, "x^2", "x", "0", "1", "1") run("Quadrature", "0{,}3333", { rule = "simpson38" }, "x^2", "x", "0", "1", "2")
+-- Verteilungen und Statistik
+local bin = "binomial, n=50, p=0.4"
+run("Prob", "P\\left(X=2\\right)=\\frac{3}{8}", eq, "binomial, n=3, p=1/2", "X=2") run("Prob", "\\frac{1}{2}", {}, "uniform, 1..6", "X<=2 or X=6") run("Prob", "0{,}9545", {}, "normal, mu=3, sigma=2", "|X-mu|<=2sigma")
+run("Prob", "0{,}4335", { store = "w" }, "poisson, lambda=4", "X \\le 3") run("Value", "0{,}4335", {}, "w") B.let("w", "")
+run("Quantile", "x_{0.975}\\approx 1.96", en, "normal, mu=0, sigma=1", "0.975") run("Characteristic", "\\operatorname{E}(X)=np=20", { steps = true }, bin, "mean") run("Characteristic", "\\frac{10}{9}", {}, "binomial, n=5, p=1/3", "var")
+run("Characteristic", "\\text{existiert nicht}", {}, "cauchy, t=0, s=1", "mean")
+local d = "2,4,4,4,5,5,7,9"
+run("Statistic", "s=2", eq, d, "sd") run("Statistic", "4{,}5714", { sample = true }, d, "var") run("Statistic", "\\bar{x}=\\frac{3\\cdot 1+5\\cdot 2}{8}=1{,}625", { steps = true }, "1:3, 2:5", "mean") run("Statistic", "\\left\\{1;\\,2\\right\\}", {}, "1,1,2,2,3", "mode")
+run("Regression", "y=2x+1", eq, "1,2,3", "3,5,7") run("Regression", "x^{2}", { model = "quadratic", store = "g" }, "0,1,2,3", "0,1,4,9") run("Correlation", "1", { method = "spearman" }, "1,2,3", "1,8,27") run("Fit", "p=0{,}3", {}, "binomial, n=10", "1,2,3,6") B.let("g", "")
+run("Confidence", "p\\in \\left[0{,}2366;\\,0{,}7634\\right]", eq, "n=10, k=5") run("Test", "\\left\\{59;\\,\\dots;\\,100\\right\\}", {}, "n=100, p0=1/2, side=right") run("Test", "\\text{P-Wert}\\approx 0{,}0443,\\;\\text{$H_0$ wird verworfen}", {}, "n=100, p0=1/2, side=right, observed=59")
+run("Test", "\\text{p-value}=0.1,\\;\\text{$H_0$ is not rejected}", { lang = "en" }, "kind=mannwhitney, groups={1,2,3;4,5,6}")
+-- Markow-Ketten
+run("MarkovAfter", "v_{2}=\\left(\\frac{43}{50};\\;\\frac{7}{50}\\right)", eq, "0.9,0.1;0.5,0.5", "1", "2") run("MarkovAfter", "\\left(\\frac{5}{6};\\;\\frac{1}{6}\\right)", {}, "0.9,0.1;0.5,0.5", "0,1", "inf") run("MarkovStationary", "\\left(\\frac{5}{6};\\;\\frac{1}{6}\\right)", {}, "0.9,0.1;0.5,0.5")
+local ruin = "1,0,0,0;1/2,0,1/2,0;0,1/2,0,1/2;0,0,0,1"
+run("MarkovHit", "\\left(0;\\;\\frac{1}{3};\\;\\frac{2}{3};\\;1\\right)", {}, ruin, "4") run("MarkovTime", "\\left(0;\\;2;\\;2;\\;0\\right)", {}, ruin, "1,4") T.ok(not B.run("MarkovStationary", { "1,2;3,4" }))
+-- Logik
+run("Logic", "\\neg A\\lor C", {}, "(A and B) or (A and not B) => C") run("Logic", "(\\neg A\\lor \\neg B)\\land (A\\lor B)", { form = "cnf" }, "A xor B") run("Logic", "A\\cap \\overline{B}", { notation = "sets" }, "A \\setminus B")
+run("Equivalent", "\\text{äquivalent}", {}, "A => B", "not B => not A") run("Equivalent", "\\text{nicht äquivalent}\\;\\left(A=0,\\,B=1\\right)", { steps = true }, "A => B", "B => A")
+run("TruthTable", "\\begin{array}{cc|c}A&B&A\\land B\\\\\\hline 0&0&0\\\\0&1&0\\\\1&0&0\\\\1&1&1\\end{array}", {}, "A and B")
+-- euklidischer Algorithmus, Kettenbrueche, geltende Stellen
+run("Bezout", "2=-9\\cdot 240+47\\cdot 46", {}, "240", "46") T.ok(B.run("Euclid", { "240", "46" }):find("ggT}(240;\\,46)=2", 1, true)) run("ContFrac", "\\left[2;\\,3,\\,1,\\,4\\right]", {}, "43/19") run("ContFrac", "\\left[2;\\,\\overline{1,\\,1,\\,1,\\,4}\\right]", {}, "sqrt(7)")
+run("Convergents", "3,\\;\\frac{22}{7},\\;\\frac{333}{106}", { order = 3 }, "pi") run("Round", "\\pi\\approx 3{,}14", eq, "pi", "3") run("Round", "0{,}100", {}, "0.09996", "3")
 -- jeder Befehl meldet unlesbare Angaben als Text, ohne Lua-Fehler
 for name in pairs(B.commands) do
   local ok, r, err = pcall(B.run, name, { "(x+", "x", "0", "1", "2" }, {})

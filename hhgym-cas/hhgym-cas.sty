@@ -1,4 +1,4 @@
-%% hhgym-cas.sty -- genau rechnen in LaTeX: Terme, Gleichungen, lineare Algebra, Analysis
+%% hhgym-cas.sty -- genau rechnen in LaTeX: Terme, Gleichungen, lineare Algebra, Analysis, Statistik, Logik
 %%
 %% Teil der Sammlung hhgym-tex, https://github.com/hhgym/hhgym-tex
 %% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig (Heinrich-Hertz-Gymnasium Berlin)
@@ -12,7 +12,7 @@
 %%   \cas<Befehl>[<Optionen>]{..}   Ergebnis als Formel, im Text und in Formeln
 %%   \casRawValue{<Term>}           rohe Zahl zum Weiterrechnen (expandierbar)
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-cas}[2026/12/29 v0.2 Genau rechnen: Terme, Gleichungen, lineare Algebra, Analysis]
+\ProvidesPackage{hhgym-cas}[2026/12/29 v0.3 Genau rechnen: Terme, Gleichungen, lineare Algebra, Analysis, Statistik, Logik]
 \RequirePackage{iftex}
 \ifLuaTeX\else
   \PackageError{hhgym-cas}{Dieses Paket braucht LuaLaTeX}{%
@@ -25,8 +25,8 @@
 %--------------------------------------------------------------- Optionen
 % \cas@opt@<name> haelt den Wert, \cas@pack baut daraus Zeilen name=wert
 \ExplSyntaxOn
-\clist_const:Nn \c__hhgymcas_text_clist { digits, positive, store, order, from, to, angle, rule, columns, seed }
-\clist_const:Nn \c__hhgymcas_switch_clist { equation, steps, conditions, complex, reduced, normalize, sequence }
+\clist_const:Nn \c__hhgymcas_text_clist { digits, positive, store, order, from, to, angle, rule, columns, seed, model, method, form, notation }
+\clist_const:Nn \c__hhgymcas_switch_clist { equation, steps, conditions, complex, reduced, normalize, sequence, sample }
 \tl_new:N \l__hhgymcas_language_tl
 \tl_set:Nn \l__hhgymcas_language_tl { auto }
 \clist_map_inline:Nn \c__hhgymcas_text_clist
@@ -107,13 +107,17 @@
   {
     Simplify, Expand, Factor, Value, PrimeFactors, Divisors, Gcd, Lcm,
     Matrix, Det, Trace, Rank, Inverse, Transpose, Kernel, Image, CharPoly, Eigen, Diagonalize, Gauss,
-    Vector, Norm, GramSchmidt
+    Vector, Norm, GramSchmidt,
+    Confidence, Test, MarkovStationary, Logic, TruthTable, ContFrac, Convergents
   }
   { \__hhgymcas_define:nn {#1} { 1 } }
 \clist_map_inline:nn
-  { Apart, Subst, Mod, Binomial, Random, Solve, System, Dot, Cross, Project, Angle, Diff, Gradient, Hessian, Integral }
+  {
+    Apart, Subst, Mod, Binomial, Random, Solve, System, Dot, Cross, Project, Angle, Diff, Gradient, Hessian, Integral,
+    Prob, Quantile, Characteristic, Statistic, Regression, Correlation, Fit, MarkovHit, MarkovTime, Equivalent, Euclid, Bezout, Round
+  }
   { \__hhgymcas_define:nn {#1} { 2 } }
-\clist_map_inline:nn { Limit, LimSup, LimInf, Cluster } { \__hhgymcas_define:nn {#1} { 3 } }
+\clist_map_inline:nn { Limit, LimSup, LimInf, Cluster, MarkovAfter } { \__hhgymcas_define:nn {#1} { 3 } }
 \__hhgymcas_define:nn { Series } { 4 }
 \__hhgymcas_define:nn { Quadrature } { 5 }
 \NewDocumentCommand \casLet { O{} m m }

@@ -7,7 +7,7 @@
 --   B.let("A", "1,2;3,4", o), B.names             gespeicherte Terme (hhgym-cas-expression) und Matrizen, im ganzen Dokument
 --   B.commands[name](Angaben, o)                  je Befehl eine Funktion: Formel oder Liste von Formeln (Rechenweg), Ergebnis
 -- o: lang, digits, complex, positive = {..} wie in den Rechenmodulen, dazu equation, steps, conditions, store, order, from, to,
--- angle, rule, columns, reduced, normalize, sequence, seed, modulus (siehe Dokumentation).
+-- angle, rule, columns, reduced, normalize, sequence, seed, sample, model, method, form, notation (siehe Dokumentation).
 local B = { names = {}, commands = {} }
 local E = require("hhgym-cas-expression")
 local C = require("hhgym-cas-calculus")
@@ -589,6 +589,10 @@ def.Quadrature = function(a, o)
   return equal(int, r, o, "\\approx ")
 end
 
+-- Verteilungen, Statistik, Markow-Ketten, Logik, Kettenbrueche
+require("hhgym-cas-latex-data")(def, { fail = fail, check = check, scope = scope, whole = whole, matrix = matrix, vector = vector,
+  number = number, equal = equal, numeric = numeric, inputtex = function(s, o) return (inputtex(s, scope(o))) end })
+
 ------------------------------------------------------------------------
 -- Aufruf
 ------------------------------------------------------------------------
@@ -630,7 +634,7 @@ end
 ------------------------------------------------------------------------
 -- TeX
 ------------------------------------------------------------------------
-local switches = { equation = true, steps = true, conditions = true, complex = true, reduced = true, normalize = true, sequence = true }
+local switches = { equation = true, steps = true, conditions = true, complex = true, reduced = true, normalize = true, sequence = true, sample = true }
 local counts = { digits = true, order = true, columns = true, seed = true }
 -- Optionen als "name=wert" je Zeile
 function B.options(s)
