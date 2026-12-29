@@ -1,7 +1,7 @@
--- hhgym-base-logic.lua -- Aussagenlogik: Vereinfachen, Normalformen, Syllogismen
+-- hhgym-cas-logic.lua -- Aussagenlogik: Vereinfachen, Normalformen, Syllogismen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local L = require('hhgym-base-logic')       Ausdruecke (ast) und Tabellen t[code] aus hhgym-base-sets
+--   local L = require('hhgym-cas-logic')       Ausdruecke (ast) und Tabellen t[code] aus hhgym-cas-expr (S.codes)
 --   P = L.minimize(t, frei, n)   kuerzeste Oder-Verknuepfung: { {mask=, value=}, .. };
 --                                Bit i-1 von mask: Variable i kommt vor, value: unverneint.
 --                                frei[code] = true: Wert beliebig (don't care);
@@ -17,7 +17,7 @@
 --   ok, gegen = L.follows(aussagen, schluss, namen, nichtleer)
 --                                gegen = Gegenbeispiel {[code] = true, wenn bewohnt}
 local L = {}
-local K = require("hhgym-base")
+local K = require("hhgym-cas-text")
 
 local bits = require("hhgym-cas-real").ones
 function L.covers(p, c) return c & p.mask == p.value end

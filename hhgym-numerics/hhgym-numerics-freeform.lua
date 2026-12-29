@@ -1,12 +1,12 @@
 -- hhgym-numerics-freeform.lua -- Weitere Kurven und Flaechen zum Gestalten
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-freeform.lua. Angaben:
+-- Gerechnet wird in hhgym-cas-freeform.lua. Angaben:
 --   hobby, points={(0,0)(2,1)(3,0)}, closed, tension=1
 --   hermite, points={(0,0)(3,1)}, tangents={(2,3)(1,-2)}
 --   catmull rom, cardinal, kochanek bartels, chaikin, four point (steps=4)
 return function(T)
 local K, D, R, warn = T.K, T.D, T.R, T.warn
-local F = require("hhgym-base-freeform")
+local F = require("hhgym-cas-freeform")
 local I = require("hhgym-cas-interpolation")
 local max, min, abs, floor, sqrt, huge = math.max, math.min, math.abs, math.floor, math.sqrt, math.huge
 local m_, conv, numbers, list = T.math, T.number, T.numbers, T.list

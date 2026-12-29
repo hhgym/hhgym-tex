@@ -12,8 +12,8 @@ local F = require("hhgym-stochastics-inference")
 local K = require("hhgym-base")
 local Q = require("hhgym-cas-rational")
 local P = require("hhgym-base-probability")
-local V = require("hhgym-base-distributions")
-local I = require("hhgym-base-inference")
+local V = require("hhgym-cas-distributions")
+local I = require("hhgym-cas-inference")
 local S = require("hhgym-base-simulation")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
@@ -111,7 +111,7 @@ function compute.frequency(q, m)
     F.keepfraction(r.exact, s)
   else
     local d = variable(q, m)
-    draw = S.sampler(d, rng)
+    draw = V.sampler(d, rng)
     if type(m.event) == "string" then
       local E, err = V.event(strip(m.event), d, d.var_name)
       if not E then error(err, 0) end
@@ -319,7 +319,7 @@ end
 function X.draw_simulate(q, m, o)
   local d = variable(q, m)
   local n = whole(m, "trials", 100, 1, 200000)
-  local draw = S.sampler(d, N.rng(m.seed))
+  local draw = V.sampler(d, N.rng(m.seed))
   local C, Z = {}, {}
   for i = 1, n do local x = draw() Z[i] = x C[x] = (C[x] or 0) + 1 end
   local total = m.show == "absolute"
@@ -387,7 +387,7 @@ function X.draw_centrallimit(q, m, o)
   local show = m.show or "mean"
   if show ~= "mean" and show ~= "sum" and show ~= "standardized" then error("show=" .. show .. " unbekannt (mean, sum, standardized)", 0) end
   local rng = N.rng(m.seed)
-  local draw = S.sampler(d, rng)
+  local draw = V.sampler(d, rng)
   local mu, sd = d.mean, sqrt(d.var)
   local c = whole(m, "columns", min(2, #Ns), 1, 10)
   local w, h = 13.6 / c, 3.7
@@ -729,7 +729,7 @@ function X.sample(q)
     local rng, Y = N.rng(m.seed), {}
     if isvar or m.dist == "" and q.last ~= "model" then
       local d = variable(q, m)
-      local draw = S.sampler(d, rng)
+      local draw = V.sampler(d, rng)
       for i = 1, n do Y[i] = real(draw(), m, d.discrete and 4 or 2) end
     else
       local mo = model(q, m)

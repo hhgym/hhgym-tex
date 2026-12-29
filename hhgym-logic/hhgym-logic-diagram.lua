@@ -4,7 +4,7 @@
 -- Entscheidungsdiagramm: gleiche Teildiagramme nur einmal, ueberfluessige Fragen fallen weg.
 -- Jede Variable hat eine Zeile; eine Kante, die Zeilen ueberspringt, bekommt dort einen Platz.
 local K = require("hhgym-base")
-local S = require("hhgym-base-expr")
+local S = require("hhgym-cas-expr")
 local M = require("hhgym-logic")
 local tree = require("hhgym-logic-tree")
 local max, abs = math.max, math.abs

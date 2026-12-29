@@ -1,7 +1,7 @@
 -- hhgym-stochastics-distributions.lua -- Bibliothek distributions: Zufallsgroessen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung in hhgym-base-distributions.lua. Diagramme werden als pgfplots-Achse ausgegeben,
+-- Rechnung in hhgym-cas-distributions.lua. Diagramme werden als pgfplots-Achse ausgegeben,
 -- Tabellen als TikZ-Raster. q wie in hhgym-stochastics.lua, dazu
 --   vars = { {name=, text=, spec=}, ... }   mit \stochVariable angegebene Zufallsgroessen
 --   current                                 Name der zuletzt angegebenen
@@ -11,8 +11,8 @@ local M = require("hhgym-stochastics")
 local K = require("hhgym-base")
 local Q = require("hhgym-cas-rational")
 local P = require("hhgym-base-probability")
-local V = require("hhgym-base-distributions")
-local C = require("hhgym-base-characteristics")
+local V = require("hhgym-cas-distributions")
+local C = require("hhgym-cas-characteristics")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
 local warn = M.warn

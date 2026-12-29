@@ -3,7 +3,7 @@
 --
 --   local J = require('hhgym-base-joint')
 --   j = J.pairs({ {x, y, p}, .. }, "X", "Y")     Werte und Wahrscheinlichkeiten als hhgym-cas-rational
---   j = J.independent(d1, d2, "X", "Y")          zwei Verteilungen aus hhgym-base-distributions
+--   j = J.independent(d1, d2, "X", "Y")          zwei Verteilungen aus hhgym-cas-distributions
 --   j = J.normal(mu1, mu2, s1, s2, rho, "X", "Y") zweidimensionale Normalverteilung
 --   j.xs, j.ys, j.P[i][k]                        Werte (Brueche) und Tabelle (nur diskret)
 --   j:marginal(1|2), j:func("X+Y")               Verteilung wie aus V.new
@@ -14,7 +14,7 @@
 local J = {}
 local K = require("hhgym-base")
 local Q = require("hhgym-cas-rational")
-local V = require("hhgym-base-distributions")
+local V = require("hhgym-cas-distributions")
 local abs, floor, sqrt, exp, pi, max, min, inf = math.abs, math.floor, math.sqrt, math.exp, math.pi, math.max, math.min, math.huge
 local mt = {}
 mt.__index = mt

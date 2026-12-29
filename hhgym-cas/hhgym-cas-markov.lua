@@ -1,4 +1,4 @@
--- hhgym-base-markov.lua -- Markow-Ketten mit endlich vielen Zustaenden
+-- hhgym-cas-markov.lua -- Markow-Ketten mit endlich vielen Zustaenden
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 --   local C = Markov.new(T)      T[i][j] = P(i -> j), Brueche (hhgym-cas-rational) oder Zahlen;

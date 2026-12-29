@@ -1,7 +1,7 @@
--- hhgym-base-characteristics.lua -- Kenngroessen und erzeugende Funktionen von Zufallsgroessen
+-- hhgym-cas-characteristics.lua -- Kenngroessen und erzeugende Funktionen von Zufallsgroessen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local C = require('hhgym-base-characteristics')      d: Verteilung aus hhgym-base-distributions
+--   local C = require('hhgym-cas-characteristics')      d: Verteilung aus hhgym-cas-distributions
 --   C.mean(d), C.var(d), C.sd(d), C.cv(d), C.skewness(d), C.kurtosis(d), C.excess(d)
 --   C.mode(d)            nil: nicht eindeutig
 --   C.moment(d, k)       E(X^k) fuer k = 1..4
@@ -13,7 +13,7 @@
 --                        entropy, mgf, pgf, cf (soweit es eine geschlossene Formel gibt)
 -- Werte: Zahl, math.huge (unendlich) oder nil (gibt es nicht)
 local C = {}
-local V = require("hhgym-base-distributions")
+local V = require("hhgym-cas-distributions")
 local abs, exp, log, sqrt, pi, inf, floor = math.abs, math.exp, math.log, math.sqrt, math.pi, math.huge, math.floor
 local cos, sin, atan, max, min = math.cos, math.sin, math.atan, math.max, math.min
 local lgamma, quad, zeta = V.lgamma, V.quad, V.zeta

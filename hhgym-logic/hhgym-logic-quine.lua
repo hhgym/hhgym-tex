@@ -2,11 +2,11 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- primes(q): Stufen des Zusammenfassens nebeneinander; cover(q): welcher Primterm
--- erfasst welche Zeile. Beide geben Mathematik ohne $ zurueck. Rechnung: hhgym-base-logic.lua
+-- erfasst welche Zeile. Beide geben Mathematik ohne $ zurueck. Rechnung: hhgym-cas-logic.lua
 local Q = {}
 local K = require("hhgym-base")
-local S = require("hhgym-base-expr")
-local L = require("hhgym-base-logic")
+local S = require("hhgym-cas-expr")
+local L = require("hhgym-cas-logic")
 local M = require("hhgym-logic")
 
 local function read(q)

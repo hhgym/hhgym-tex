@@ -1,12 +1,12 @@
 -- hhgym-stochastics-data.lua -- Bibliothek data: beschreibende Statistik
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Kennzahlen, Klassen und Regression in hhgym-base-statistics.lua, CSV in hhgym-base-plot.lua.
+-- Kennzahlen, Klassen und Regression in hhgym-cas-statistics.lua, CSV in hhgym-base-plot.lua.
 -- q wie in hhgym-stochastics.lua, dazu
 --   datasets = { {name=, text=, file=md5}, ... }   mit \stochData angegebene Datensaetze
 --   dataset                                        Name des zuletzt angegebenen
 -- Datensatz d: d.kind = "numbers" | "text" | "classes" | "pairs"
---   numbers: d.X (Reihenfolge der Eingabe), d.s (hhgym-base-statistics)
+--   numbers: d.X (Reihenfolge der Eingabe), d.s (hhgym-cas-statistics)
 --   text:    d.cats = { {t=, h=}, ... }, d.n       classes: d.classes, d.n
 --   pairs:   d.PX, d.PY, d.labels
 local X = {}
@@ -16,7 +16,7 @@ local F = require("hhgym-stochastics-inference")
 local K = require("hhgym-base")
 local P = require("hhgym-base-probability")
 local Q = require("hhgym-cas-rational")
-local S = require("hhgym-base-statistics")
+local S = require("hhgym-cas-statistics")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
 local U, T = L.tools, F.tools

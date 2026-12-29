@@ -1,7 +1,7 @@
 -- hhgym-logic-karnaugh.lua -- Karnaugh-Tafel (Bibliothek karnaugh)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require("hhgym-base")
-local L = require("hhgym-base-logic")
+local L = require("hhgym-cas-logic")
 local fmt = K.fmt
 
 local gray = { [0] = { 0 }, { 0, 1 }, { 0, 1, 3, 2 } }

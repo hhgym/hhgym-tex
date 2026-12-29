@@ -1,10 +1,10 @@
--- hhgym-base-fit.lua -- Verteilungen an Daten anpassen, Guete der Anpassung
+-- hhgym-cas-fit.lua -- Verteilungen an Daten anpassen, Guete der Anpassung
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local F = require('hhgym-base-fit')
---   r = F.fit(name, s, {method=, fixed=})   s: Datenreihe aus hhgym-base-statistics, ohne Klassen
+--   local F = require('hhgym-cas-fit')
+--   r = F.fit(name, s, {method=, fixed=})   s: Datenreihe aus hhgym-cas-statistics, ohne Klassen
 --     method = "likelihood" (Vorgabe) oder "moments"; fixed: festgehaltene Angaben, z. B. {n=10}
---     r.d       angepasste Verteilung (hhgym-base-distributions)
+--     r.d       angepasste Verteilung (hhgym-cas-distributions)
 --     r.params  { {"mu", 3.2}, {"sigma", 1.1} } geschaetzte Parameter, r.text = "mu=3.2,sigma=1.1"
 --     r.loglik, r.aic, r.bic
 --   F.given(d, s)                           dasselbe fuer eine vorgegebene Verteilung (params leer)
@@ -16,9 +16,9 @@
 --   F.points(s), F.band(i, n, level)        geordnete Werte; Schwankungsbereich des i-ten Anteils
 -- Fehler werden als Text mit error(.., 0) gemeldet.
 local F = {}
-local V = require("hhgym-base-distributions")
+local V = require("hhgym-cas-distributions")
 local N = require("hhgym-cas-num")
-local S = require("hhgym-base-statistics")
+local S = require("hhgym-cas-statistics")
 local floor, ceil, abs, sqrt, log, exp, pi, inf = math.floor, math.ceil, math.abs, math.sqrt, math.log, math.exp, math.pi, math.huge
 local max, min = math.max, math.min
 local function bad(s) error(s, 0) end
@@ -321,7 +321,7 @@ function F.kolmogorov(D, n)
 end
 -- P-Wert mit geschaetzten Parametern: Stichproben aus der angepassten Verteilung neu anpassen
 function F.bootstrap(r, s, trials, rng, o)
-  local draw = require("hhgym-base-simulation").sampler(r.d, rng)
+  local draw = V.sampler(r.d, rng)
   local D, c, t = F.ks(r.d, s), 0, 0
   for _ = 1, trials do
     local X = {}

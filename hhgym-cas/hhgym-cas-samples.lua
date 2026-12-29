@@ -1,19 +1,19 @@
--- hhgym-base-samples.lua -- Stichproben vergleichen: t-, F-, Vorzeichen- und Rangtests, Varianzanalyse
+-- hhgym-cas-samples.lua -- Stichproben vergleichen: t-, F-, Vorzeichen- und Rangtests, Varianzanalyse
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local C = require('hhgym-base-samples')
+--   local C = require('hhgym-cas-samples')
 --   T = C.test(kind, {A, B, ..}, o)      A, B: Listen von Zahlen oder Kennzahlen {n=, mean=, sd=} bzw. {n=, k=}
 --     kind: z (o.sigma = {s1, s2}), t (gleiche Varianzen), welch, paired, variance (F-Test), proportions,
 --           correlation, sign, wilcoxon, mannwhitney, anova, kruskal
 --     o.side = left | right | two (Vorgabe), o.alpha = 0.05, o.delta = Unterschied unter H0
 --     o.method = auto | exact | normal (Rangtests), o.correction (Stetigkeitskorrektur, Vorgabe true)
---   T.null, T.x, T.pvalue, T.lo, T.hi, T.rejected wie in hhgym-base-inference; T.df, T.df2, T.se, T.diff, T.g
+--   T.null, T.x, T.pvalue, T.lo, T.hi, T.rejected wie in hhgym-cas-inference; T.df, T.df2, T.se, T.diff, T.g
 --   paired, sign, wilcoxon: T.D Unterschiede, T.ranks, T.plus, T.minus, T.zeros
 --   mannwhitney, kruskal:   T.ranks[i][j], T.R Rangsummen;  anova: T.ssb, T.ssw, T.sst, T.msb, T.msw
 --   C.ranks(X)                           Raenge mit Mittel bei gleichen Werten, dazu Summe t^3-t
 local C = {}
-local V = require("hhgym-base-distributions")
-local I = require("hhgym-base-inference")
+local V = require("hhgym-cas-distributions")
+local I = require("hhgym-cas-inference")
 local Q = require("hhgym-cas-rational")
 local floor, abs, sqrt, min, max = math.floor, math.abs, math.sqrt, math.min, math.max
 local function bad(s) error(s, 0) end
@@ -144,7 +144,7 @@ function make.correlation(S)
   if #S ~= 2 then bad("correlation braucht zwei Stichproben") end
   local A, B = list(S[1], "correlation"), list(S[2], "correlation")
   if #A ~= #B or #A < 3 then bad("correlation braucht mindestens drei Wertepaare") end
-  local r = require("hhgym-base-statistics").pair(A, B).r or bad("die Korrelation ist nicht bestimmt")
+  local r = require("hhgym-cas-statistics").pair(A, B).r or bad("die Korrelation ist nicht bestimmt")
   if abs(r) >= 1 then bad("bei r=1 oder r=-1 ist der Test nicht moeglich") end
   return { null = dist("student", "df=" .. #A - 2), df = #A - 2, r = r, n = #A, x = r * sqrt((#A - 2) / (1 - r * r)) }
 end

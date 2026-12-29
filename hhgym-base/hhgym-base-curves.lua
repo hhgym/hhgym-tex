@@ -18,6 +18,7 @@
 --   Cu.bezfit, clip_bez              Ausgabe als kubische Bezierkurven
 --   Cu.derived.*                     Evolute, Evolvente, Parallel-, Fusspunktkurve, Kaustik ...
 --   Cu.rolling, line_envelope        Rollkurven beliebiger Kurven, Einhuellende von Geraden
+--   Cu.contours(f, box, nx, ny, levels)  Hoehenlinien von f(x, y) als Polylinien
 --   Cu.implicit, spline              implizite Kurven, Splines durch Punkte
 --   Cu.vertices, inflections, cusps, intersect, area, frenet
 local curves = {}
@@ -631,8 +632,103 @@ function curves.spline(pts, closed)
     return r
   end
 end
+-----------------------------------------------------------------------------
+-- Hoehenlinien (marching squares): f(x,y), box = {x0,x1,y0,y1}, n = Gitter
+-- Rueckgabe: { [level] = { {x1,y1,x2,y2,...}, ... } } (Polylinien)
+-----------------------------------------------------------------------------
+function curves.contours(f, box, nx, ny, levels)
+  local x0, x1, y0, y1 = box[1], box[2], box[3], box[4]
+  local dx, dy = (x1 - x0) / nx, (y1 - y0) / ny
+  local F = {}
+  for i = 0, nx do
+    F[i] = {}
+    for j = 0, ny do F[i][j] = f(x0 + i * dx, y0 + j * dy) end
+  end
+  local out = {}
+  for _, lev in ipairs(levels) do
+    local segs = {}
+    local function ip(xa, ya, fa, xb, yb, fb)
+      local t = (lev - fa) / (fb - fa)
+      return xa + t * (xb - xa), ya + t * (yb - ya)
+    end
+    for i = 0, nx - 1 do
+      for j = 0, ny - 1 do
+        local xa, xb, ya, yb = x0 + i * dx, x0 + (i + 1) * dx, y0 + j * dy, y0 + (j + 1) * dy
+        local f00, f10, f11, f01 = F[i][j], F[i + 1][j], F[i + 1][j + 1], F[i][j + 1]
+        -- Zellen mit undefinierten Werten (nil) auslassen
+        if f00 == nil or f10 == nil or f11 == nil or f01 == nil then goto continue end
+        local pts = {}
+        local function edge(xa_, ya_, fa, xb_, yb_, fb)
+          if xb_ < xa_ or (xb_ == xa_ and yb_ < ya_) then
+            xa_, ya_, fa, xb_, yb_, fb = xb_, yb_, fb, xa_, ya_, fa
+          end
+          if (fa < lev) ~= (fb < lev) then
+            local px, py = ip(xa_, ya_, fa, xb_, yb_, fb)
+            pts[#pts + 1] = { px, py }
+          end
+        end
+        edge(xa, ya, f00, xb, ya, f10)
+        edge(xb, ya, f10, xb, yb, f11)
+        edge(xb, yb, f11, xa, yb, f01)
+        edge(xa, yb, f01, xa, ya, f00)
+        if #pts == 2 then segs[#segs + 1] = { pts[1], pts[2] }
+        elseif #pts == 4 then
+          local c = (f00 + f10 + f11 + f01) / 4
+          if (c < lev) == (f00 < lev) then
+            segs[#segs + 1] = { pts[1], pts[2] }; segs[#segs + 1] = { pts[3], pts[4] }
+          else
+            segs[#segs + 1] = { pts[1], pts[4] }; segs[#segs + 1] = { pts[2], pts[3] }
+          end
+        end
+        ::continue::
+      end
+    end
+    -- Segmente zu Linien verbinden
+    local key = function(p) return string.format("%.9g,%.9g", p[1], p[2]) end
+    local ends = {}
+    for k, s in ipairs(segs) do
+      for e = 1, 2 do
+        local kk = key(s[e])
+        ends[kk] = ends[kk] or {}
+        table.insert(ends[kk], { k, e })
+      end
+    end
+    local used, lines = {}, {}
+    local function nextseg(p, cur)
+      for _, it in ipairs(ends[key(p)] or {}) do
+        if not used[it[1]] and it[1] ~= cur then return it end
+      end
+    end
+    for k, s in ipairs(segs) do
+      if not used[k] then
+        used[k] = true
+        local line = { s[1], s[2] }
+        -- vorwaerts
+        local cur, p = k, s[2]
+        while true do
+          local it = nextseg(p, cur)
+          if not it then break end
+          used[it[1]] = true
+          local q = segs[it[1]][3 - it[2]]
+          line[#line + 1] = q; p = q; cur = it[1]
+        end
+        -- rueckwaerts
+        cur, p = k, s[1]
+        while true do
+          local it = nextseg(p, cur)
+          if not it then break end
+          used[it[1]] = true
+          local q = segs[it[1]][3 - it[2]]
+          table.insert(line, 1, q); p = q; cur = it[1]
+        end
+        lines[#lines + 1] = line
+      end
+    end
+    out[#out + 1] = { level = lev, lines = lines }
+  end
+  return out
+end
 function curves.implicit(F, box, n)
-  local O = require("hhgym-base-orbits")
   n = n or 120
   local w, h = box[3]-box[1], box[4]-box[2]
   local nx = math.max(8, math.ceil(n * w / math.max(w, h)))
@@ -644,7 +740,7 @@ function curves.implicit(F, box, n)
     if type(v) ~= "number" or v ~= v or abs(v) == math.huge then return nil end
     return v
   end
-  local C = O.contours(safe, { box[1]-ox, box[3]+ox, box[2]-oy, box[4]+oy }, nx, ny, { 0 })
+  local C = curves.contours(safe, { box[1]-ox, box[3]+ox, box[2]-oy, box[4]+oy }, nx, ny, { 0 })
   local function newton(p)
     local x, y, e = p[1], p[2], 1e-5*cell
     for _ = 1, 6 do

@@ -1,12 +1,12 @@
 -- hhgym-numerics-pde.lua -- Waermeleitung im Stab, Temperatur auf einer Platte, finite Elemente
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-pde.lua. Angaben:
+-- Gerechnet wird in hhgym-cas-pde.lua. Angaben:
 --   crank nicolson, u=sin(pi*x), length=1, n=10, dt=0.005, steps=40, alpha=1, left=0, right=insulated
 --   left=0, right=0, bottom=0, top=1, width=1, height=1, n=20, fixed={(0.3,0.4,0.7,0.5,1)}
 --   f=1, from=0, to=1, n=4 (oder nodes={0,0.2,1}), left=0, right=0
 return function(T)
 local K, D, R, M, warn = T.K, T.D, T.R, T.M, T.warn
-local W = require("hhgym-base-pde")
+local W = require("hhgym-cas-pde")
 local max, min, abs, floor, sqrt = math.max, math.min, math.abs, math.floor, math.sqrt
 local m_, conv, numbers, eq, list, finite = T.math, T.number, T.numbers, T.eq, T.list, T.finite
 local memo = {}

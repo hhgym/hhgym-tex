@@ -369,7 +369,7 @@ return function(A, H)
     local levels = {}
     for w in tostring(m.levels or "0.2/0.4/0.6/0.8"):gmatch("[^/]+") do levels[#levels + 1] = tonumber(w) end
     if K.bool(m.limit, true) then table.insert(levels, 1, 1e-4) end
-    local lines = OR.contours(f, { -180, 180, -90, 90 }, nl, nb, levels)
+    local lines = require("hhgym-base-curves").contours(f, { -180, 180, -90, 90 }, nl, nb, levels)
     local lm = labelmode(m.labels)
     for k, lev in ipairs(levels) do
       local best

@@ -5,7 +5,7 @@
 --   ast, fehler = Q.parse("\\forall s \\exists k, k \\neq s: H(s,k)")
 --        Quantor: { op = "forall"|"exists"|"unique", v = Name, set = Text|nil, cond = ast|nil, Aussage }
 --        { op = "atom", name =, args = {Name..} }, { op = "cmp", rel = "\\neq", Text, Text };
---        Verknuepfungen wie in hhgym-base-expr. Ohne Doppelpunkt reicht ein Quantor nur bis zur
+--        Verknuepfungen wie in hhgym-cas-expr. Ohne Doppelpunkt reicht ein Quantor nur bis zur
 --        naechsten Verknuepfung, mit Doppelpunkt so weit wie moeglich
 --   Q.tex(ast)                       LaTeX
 --   schritte = Q.negation(ast)       { {ast=, law=}, .. }; law: forall exists demorgan imp iff ..
@@ -23,7 +23,7 @@
 --   domain: Liste von Namen. domain.of[Variable oder Menge] = Liste gibt einer Variablen einen
 --        eigenen Bereich. Indizes zaehlen in U, index = Q.universe(domain): erst domain, dann der Rest
 local Q = {}
-local S = require("hhgym-base-expr")
+local S = require("hhgym-cas-expr")
 local K = require("hhgym-base")
 local trim = K.trim
 

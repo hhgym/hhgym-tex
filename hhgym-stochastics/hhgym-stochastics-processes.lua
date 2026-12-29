@@ -1,10 +1,10 @@
 -- hhgym-stochastics-processes.lua -- Bibliothek processes: Markow-Ketten
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung in hhgym-base-markov.lua. q wie in hhgym-stochastics.lua, dazu
+-- Rechnung in hhgym-cas-markov.lua. q wie in hhgym-stochastics.lua, dazu
 --   chains = { {name=, text=}, ... }   mit \stochChain angegebene Ketten
 --   chain                              Name der zuletzt angegebenen
--- Kette c: c.C (hhgym-base-markov), c.S Namen der Zustaende, c.I Nummern, c.v Startverteilung (oder nil)
+-- Kette c: c.C (hhgym-cas-markov), c.S Namen der Zustaende, c.I Nummern, c.v Startverteilung (oder nil)
 local X = {}
 local M = require("hhgym-stochastics")
 local L = require("hhgym-stochastics-distributions")
@@ -12,7 +12,7 @@ local F = require("hhgym-stochastics-inference")
 local K = require("hhgym-base")
 local P = require("hhgym-base-probability")
 local Q = require("hhgym-cas-rational")
-local Mk = require("hhgym-base-markov")
+local Mk = require("hhgym-cas-markov")
 local D = require("hhgym-base-draw")
 local N = require("hhgym-cas-num")
 local G = require("hhgym-base-plot")

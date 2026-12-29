@@ -439,7 +439,7 @@ return function(A, H)
     local f = function(x, y) return math.max(O.roche(x, y, mu), -6) end
     local rest = tikzrest(Os, known_l)
     if #levels > 0 then
-      local C = O.contours(f, box, ng, math.floor(ng * (box[4] - box[3]) / (box[2] - box[1])), levels)
+      local C = require("hhgym-base-curves").contours(f, box, ng, math.floor(ng * (box[4] - box[3]) / (box[2] - box[1])), levels)
       for k, c in ipairs(C) do
         local st = "astro contour"
         if K.bool(m["roche lobe"], true) and k == 1 and not m.levels then st = "astro roche lobe" end

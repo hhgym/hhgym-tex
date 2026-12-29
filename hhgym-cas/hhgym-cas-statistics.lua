@@ -1,7 +1,7 @@
--- hhgym-base-statistics.lua -- Beschreibende Statistik: Kennzahlen, Klassen, Regression
+-- hhgym-cas-statistics.lua -- Beschreibende Statistik: Kennzahlen, Klassen, Regression
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local S = require('hhgym-base-statistics')
+--   local S = require('hhgym-cas-statistics')
 --   s = S.new{3, 5, 2, 5}                  Datenreihe (Zahlen); S.new(werte, anzahlen) mit Haeufigkeiten
 --     s.n, s.x (geordnete verschiedene Werte), s.h (Anzahlen), s.min, s.max, s.sum, s.mean
 --     s:rank(k)                            k-ter Wert der geordneten Reihe
@@ -19,7 +19,7 @@
 --   S.grouped(classes)                     Kennzahlen aus Klassen: n, mean, variance, quantile
 --   S.regression(X, Y, art)                linear proportional quadratic cubic polyN exponential power
 --                                          logarithmic -> {f=, c={..}, r2=, kind=, sse=}
---   S.pair(X, Y)                           mx my sxx syy sxy (Teiler n), r, spearman
+--   S.pair(X, Y)                           mx my sxx syy sxy (Teiler n), r;  S.spearman(X, Y)
 local S = {}
 local N = require("hhgym-cas-num")
 local floor, ceil, abs, sqrt, log, exp, huge = math.floor, math.ceil, math.abs, math.sqrt, math.log, math.exp, math.huge

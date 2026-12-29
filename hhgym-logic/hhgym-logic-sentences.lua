@@ -9,7 +9,7 @@
 -- nur eine Bedeutung hat.
 local N = {}
 local K = require("hhgym-base")
-local S = require("hhgym-base-expr")
+local S = require("hhgym-cas-expr")
 local M = require("hhgym-logic")
 local warn, trim = M.warn, K.trim
 

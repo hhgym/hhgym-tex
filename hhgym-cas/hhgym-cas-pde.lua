@@ -1,7 +1,7 @@
--- hhgym-base-pde.lua -- Waermeleitung, Laplace-Gleichung und finite Elemente auf Gittern
+-- hhgym-cas-pde.lua -- Waermeleitung, Laplace-Gleichung und finite Elemente auf Gittern
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local W = require('hhgym-base-pde')
+--   local W = require('hhgym-cas-pde')
 --   W.tridiagonal(a, b, c, d)       Loesung x von a[i] x[i-1] + b[i] x[i] + c[i] x[i+1] = d[i]
 --   W.heat(u, r, steps, o)          u: Anfangswerte u[1..n+1]; r = alpha dt / dx^2; o.method explicit, implicit,
 --                                   crank nicolson; o.left, o.right: feste Werte oder "insulated" -> Zeilen U[0..steps]

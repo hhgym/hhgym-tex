@@ -10,7 +10,7 @@
 --     C:params(data)     deren Parameter
 local B = {}
 local Q = require("hhgym-cas-rational")
-local V = require("hhgym-base-distributions")
+local V = require("hhgym-cas-distributions")
 local sqrt = math.sqrt
 
 function B.update(prior, like, data)

@@ -1,7 +1,7 @@
--- hhgym-base-floating.lua -- Rechnerzahlen, Rundungsfehler, Intervalle, duale Zahlen
+-- hhgym-cas-floating.lua -- Rechnerzahlen, Rundungsfehler, Intervalle, duale Zahlen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local F = require('hhgym-base-floating')
+--   local F = require('hhgym-cas-floating')
 --   F.round(x, p)                  auf p geltende Dezimalstellen gerundet (5 wird aufgerundet)
 --   F.formats                      half, single, double: { e = Bits des Exponenten, m = Bits der Mantisse }
 --   F.encode(x, e, m)              { sign, exponent (gespeichert), bits = Mantisse als "0101..", value,

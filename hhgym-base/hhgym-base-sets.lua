@@ -2,12 +2,12 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 --   local S = require('hhgym-base-sets')
---   Ausdruecke: parse, variables, codes, holds, tex aus hhgym-base-expr.lua
+--   Ausdruecke: parse, variables, codes, holds, tex aus hhgym-cas-expr.lua
 --   Anzahlen: Y = S.system(n); Y:add(t, wert, name) -> true | false, Grund
 --             Y:value(t) -> Zahl | nil (unbestimmt); Y:close() nutzt "Summe 0"
 --   Elemente: S.sort({{name=, items={..}}, ..}, n) -> cell[c] = {elemente}
 local S = {}
-for k, v in pairs(require("hhgym-base-expr")) do S[k] = v end
+for k, v in pairs(require("hhgym-cas-expr")) do S[k] = v end
 local abs = math.abs
 
 ------------------------------------------------------------------------

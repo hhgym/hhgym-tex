@@ -6,7 +6,7 @@
 -- (siehe hhgym-base-worksheet.lua). Alle Loesungen rechnet das Paket aus.
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
-local S = require("hhgym-base-expr")
+local S = require("hhgym-cas-expr")
 local W = require("hhgym-base-worksheet")
 local laws = require("hhgym-base-laws").names
 local M = require("hhgym-logic")
@@ -577,7 +577,7 @@ function cmd.match(q, out)
     if kind == "table" then      -- Zeilennummern statt Term
       local names = M.variables({}, E)
       local t, L = codes(e, names) or {}, {}
-      for k = 0, (1 << #names) - 1 do if t[require("hhgym-base-logic").code(k, #names)] then L[#L + 1] = k end end
+      for k = 0, (1 << #names) - 1 do if t[require("hhgym-cas-logic").code(k, #names)] then L[#L + 1] = k end end
       e = "m(" .. table.concat(L, ",") .. ")"
     end
     out:emit("\\begin{tabular}{@{}c@{}}" .. pictures[kind] .. "[" .. opts .. "]{" .. e .. "}\\\\[2pt]" .. string.char(64 + i) .. "\\end{tabular}"

@@ -12,7 +12,7 @@
 --     b.mean(t), b.var(t), b.dist(t) Name und Angaben der Verteilung zur Zeit t
 --     b.path(steps, rng) -> Liste {t, x};  b.hit(a, t) P(a wird bis t erreicht)
 local R = {}
-local V = require("hhgym-base-distributions")
+local V = require("hhgym-cas-distributions")
 local floor, sqrt, exp, log, inf = math.floor, math.sqrt, math.exp, math.log, math.huge
 local min, max = math.min, math.max
 local function bad(s) error(s, 0) end

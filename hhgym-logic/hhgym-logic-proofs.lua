@@ -6,9 +6,9 @@
 -- P.refute(d) -> Klauseln und kuerzeste gefundene Widerlegung (auch fuer hhgym-logic-tree.lua)
 local P = {}
 local K = require("hhgym-base")
-local S = require("hhgym-base-expr")
+local S = require("hhgym-cas-expr")
 local W = require("hhgym-base-laws")
-local L = require("hhgym-base-logic")
+local L = require("hhgym-cas-logic")
 local Q = require("hhgym-base-predicates")
 local M = require("hhgym-logic")
 local warn, trim = M.warn, K.trim

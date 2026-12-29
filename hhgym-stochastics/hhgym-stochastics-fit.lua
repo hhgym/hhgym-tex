@@ -1,7 +1,7 @@
 -- hhgym-stochastics-fit.lua -- Bibliothek fit: Verteilungen an Daten anpassen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Schaetzer und Tests in hhgym-base-fit.lua, Daten wie in hhgym-stochastics-data.lua.
+-- Schaetzer und Tests in hhgym-cas-fit.lua, Daten wie in hhgym-stochastics-data.lua.
 local Y = {}
 local M = require("hhgym-stochastics")
 local L = require("hhgym-stochastics-distributions")
@@ -10,8 +10,8 @@ local X = require("hhgym-stochastics-data")
 local K = require("hhgym-base")
 local P = require("hhgym-base-probability")
 local Q = require("hhgym-cas-rational")
-local V = require("hhgym-base-distributions")
-local A = require("hhgym-base-fit")
+local V = require("hhgym-cas-distributions")
+local A = require("hhgym-cas-fit")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
 local U, T, W = L.tools, F.tools, X.tools

@@ -1,7 +1,7 @@
--- hhgym-base-distributions.lua -- Zufallsgroessen: Verteilungen, Quantile, Kennzahlen, Ereignisse
+-- hhgym-cas-distributions.lua -- Zufallsgroessen: Verteilungen, Quantile, Kennzahlen, Ereignisse
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local V = require('hhgym-base-distributions')
+--   local V = require('hhgym-cas-distributions')
 --   local d = V.new(name, params, warn)   params: Text wie "n=50,p=0.4" oder "1..6"
 --     name: siehe V.names; dazu V.custom (Wertetabelle), V.density (eigene Dichte)
 --   d.discrete, d.lo, d.hi      Art und Traeger (auch +-inf)
@@ -13,16 +13,17 @@
 --   V.event(text, d, "X")       Ereignis: "X<=20", "15<=X<=25", "|X-mu|>=2sigma", and or not
 --   V.prob(d, E)                Wahrscheinlichkeit als hhgym-cas-rational (exakt, wenn moeglich)
 --   d.infinite = {mean=,var=}   Moment ist unendlich (nil und nicht infinite: gibt es nicht)
---   Schiefe, Woelbung, erzeugende und charakteristische Funktion: hhgym-base-characteristics
+--   Schiefe, Woelbung, erzeugende und charakteristische Funktion: hhgym-cas-characteristics
 --   V.quad(f,a,b,c)             Integral, auch bis inf und mit Singularitaeten an den Enden
 --   V.phi(z), V.probit(p), V.zeta(s,a), V.binomial(k,n,p), V.ibeta(x,a,b), V.igamma(a,x)
+--   draw = V.sampler(d, rng)    draw() zieht einen Wert; rng = N.rng(seed) aus hhgym-cas-num
 local V = {}
-local K = require("hhgym-base")
+local K, S = require("hhgym-cas-input"), require("hhgym-cas-text")
 local Q = require("hhgym-cas-rational")
 local N = require("hhgym-cas-num")
 local floor, ceil, abs, exp, log, sqrt, pi, inf = math.floor, math.ceil, math.abs, math.exp, math.log, math.sqrt, math.pi, math.huge
 local max, min = math.max, math.min
-local strip = K.stripbraces
+local strip = S.stripbraces
 
 ------------------------------------------------------------------------
 -- 1. Spezielle Funktionen, genau auf etwa 13 Stellen
@@ -861,7 +862,7 @@ function V.density(f, a, b, warn)
     return s
   end
   local all = integral(f, a, b)
-  if abs(all - 1) > 1e-6 and warn then warn("die Dichte hat das Integral " .. K.fmt(all, 6) .. " statt 1") end
+  if abs(all - 1) > 1e-6 and warn then warn("die Dichte hat das Integral " .. S.fmt(all, 6) .. " statt 1") end
   local mean = integral(function(x) return x * f(x) end, a, b)
   local var = integral(function(x) return (x - mean) ^ 2 * f(x) end, a, b)
   return make { name = "density", lo = a, hi = b, density = f, jumps = { a, b }, area = all,
@@ -900,7 +901,7 @@ function V.number(s, d)
 end
 -- Teil einer Ungleichung: Zahl oder a + b X, auch im Betrag
 local function side(s, X, d)
-  s = K.trim(s)
+  s = S.trim(s)
   local c = V.number(s, d)
   if c then return { c = c } end
   local inner = s:match("^|(.*)|$")
@@ -964,7 +965,7 @@ function V.event(text, d, X)
     end
   end
   function parse(s)
-    s = K.trim(s)
+    s = S.trim(s)
     local i = find(s, "or")
     if i then local a, b = parse(s:sub(1, i - 1)), parse(s:sub(i + 2)) return function(x) return a(x) or b(x) end end
     i = find(s, "and")
@@ -1075,6 +1076,64 @@ function V.trials(p, k, c)
   while not ok(b) do a = b b = b * 2 if b > 1e12 then return nil end end
   while b - a > 1 do local m = (a + b) // 2 if ok(m) then b = m else a = m end end
   return b
+end
+
+-- Umkehrung der Verteilungsfunktion mit Tabelle; in den Raendern genau ueber d:quantile
+function V.sampler(d, rng)
+  local X, F = {}, {}
+  if d.discrete then
+    local a, b
+    if d.points then for i, x in ipairs(d.points) do X[i] = x end
+    else
+      a = d.lo > -inf and d.hi - d.lo <= 5000 and d.lo or d:quantile(1e-9)
+      b = d.hi < inf and d.hi - d.lo <= 5000 and d.hi or d:quantile(1 - 1e-9)
+      if d.hi == inf and b - a > 20000 then b = a + 20000 end      -- lange Auslaeufer: dahinter ueber d:quantile
+      if b - a > 200000 then error("die Verteilung hat zu viele Werte zum Ziehen", 0) end
+      for k = a, b do X[#X + 1] = floor(k) end
+    end
+    for i, x in ipairs(X) do F[i] = d:cdf(x) end
+    local n = #X
+    return function()
+      local u = rng.uniform()
+      if u > F[n] or a and a > d.lo and u <= F[1] then return d:quantile(u) end
+      local lo, hi = 1, n                       -- kleinstes i mit F[i] >= u
+      while lo < hi do
+        local m = (lo + hi) // 2
+        if F[m] >= u then hi = m else lo = m + 1 end
+      end
+      return X[lo]
+    end
+  end
+  local a = d.lo > -inf and d.lo or d:quantile(1e-4)
+  local b = d.hi < inf and d.hi or d:quantile(1 - 1e-4)
+  local ql, qh = d:quantile(1e-4), d:quantile(1 - 1e-4)
+  a, b = max(a, ql), min(b, qh)
+  -- Tabelle so fein, dass die Strecke hoechstens 1e-5 abweicht
+  local function refine(x1, f1, x2, f2, depth)
+    local x = (x1 + x2) / 2
+    local f = d:cdf(x)
+    if depth < 40 and abs(f - (f1 + f2) / 2) > 1e-5 then
+      refine(x1, f1, x, f, depth + 1)
+      refine(x, f, x2, f2, depth + 1)
+    else X[#X + 1], F[#F + 1] = x2, f2 end
+  end
+  X[1], F[1] = a, d:cdf(a)
+  for i = 1, 200 do
+    local x = a + (b - a) * i / 200
+    refine(X[#X], F[#F], x, d:cdf(x), 1)
+  end
+  local n = #X - 1
+  return function()
+    local u = rng.uniform()
+    if u <= F[1] or u >= F[n + 1] then return d:quantile(u) end
+    local lo, hi = 1, n + 1
+    while hi - lo > 1 do
+      local m = (lo + hi) // 2
+      if F[m] >= u then hi = m else lo = m end
+    end
+    local w = F[hi] - F[lo]
+    return X[lo] + (w > 0 and (u - F[lo]) / w or 0.5) * (X[hi] - X[lo])
+  end
 end
 
 return V

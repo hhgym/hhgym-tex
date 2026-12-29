@@ -1,7 +1,7 @@
 -- hhgym-base-laws.lua -- Aussagen Schritt fuer Schritt in eine Normalform umwandeln
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local W = require('hhgym-base-laws')          Ausdruecke (ast) aus hhgym-base-expr
+--   local W = require('hhgym-base-laws')          Ausdruecke (ast) aus hhgym-cas-expr
 --   schritte, fehler = W.normalform(ast, n, cnf, vollstaendig)
 --        { {ast=, law=}, .. }: jeder Schritt ist gleichwertig zu ast (wird geprueft); law:
 --        iff xor imp minus nand nor double demorgan constant complement idempotent
@@ -15,8 +15,8 @@
 --        in value eine verneinte Variable an
 --   W.names.de[law], W.names.en[law]         Name des Gesetzes
 local W = {}
-local S = require("hhgym-base-expr")
-local L = require("hhgym-base-logic")
+local S = require("hhgym-cas-expr")
+local L = require("hhgym-cas-logic")
 
 W.names = {
   de = { iff = "Äquivalenz", xor = "Exklusives Oder", imp = "Implikation", minus = "Differenz", nand = "NAND", nor = "NOR",

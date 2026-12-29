@@ -166,7 +166,7 @@ function U.mask(d, key)
 end
 -- Mengenausdruck; die Namen duerfen beliebige Woerter sein
 function U.expr(d, str)
-  local S = require("hhgym-base-expr")
+  local S = require("hhgym-cas-expr")
   local L, short = {}, {}
   for i, n in ipairs(d.names) do L[i] = n; short[i] = ("Mz%dz"):format(i) end
   table.sort(L, function(a, b) return #a > #b end)

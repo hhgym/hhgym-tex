@@ -22,7 +22,7 @@
 local P = {}
 local K = require("hhgym-base")
 local Q = require("hhgym-cas-rational")
-local S = require("hhgym-base-expr")
+local S = require("hhgym-cas-expr")
 local trim, strip, splittop = K.trim, K.stripbraces, K.splittop
 
 local function list(v)
@@ -498,7 +498,7 @@ local ops = { ["="] = function(a, b) return a == b end, ["<="] = function(a, b) 
   [">="] = function(a, b) return a >= b end, ["<"] = function(a, b) return a < b end,
   [">"] = function(a, b) return a > b end, ["~="] = function(a, b) return a ~= b end }
 
--- Ereignis: Teilaussagen durch Namen ersetzen, den Rest liest hhgym-base-expr
+-- Ereignis: Teilaussagen durch Namen ersetzen, den Rest liest hhgym-cas-expr
 function T:event(str)
   if type(str) == "table" then return str end
   local atoms = {}

@@ -1,13 +1,13 @@
--- hhgym-base-inference.lua -- Beurteilende Statistik: Tests, Prognose- und Konfidenzintervalle
+-- hhgym-cas-inference.lua -- Beurteilende Statistik: Tests, Prognose- und Konfidenzintervalle
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local I = require('hhgym-base-inference')
+--   local I = require('hhgym-cas-inference')
 --   T = I.test{ n=100, p0="0.5", side="right", alpha=0.05, p1="0.6", observed=57 }    Binomialtest
 --       I.test{ n=25, mu0=50, sigma=4, mean=51.2, ... }    Gauss-Test (sigma) oder t-Test (sd), auch mit mu1
 --       I.test{ counts={{..},{..}} }                        Chi-Quadrat-Test (Unabhaengigkeit)
 --       I.test{ counts={..}, probabilities={..} }           Chi-Quadrat-Test (Anpassung)
 --     side: left, right, two; critical: Zahl, {a,b} oder "optimal"; method: exact, normal
---     T.null, T.alt       Verteilungen der Pruefgroesse (hhgym-base-distributions)
+--     T.null, T.alt       Verteilungen der Pruefgroesse (hhgym-cas-distributions)
 --     T.lo, T.hi          verworfen wird bei x <= lo oder x >= hi (nil: Seite leer)
 --     T.alpha, T.beta     tatsaechliche Fehler; T.pvalue, T.x, T.rejected mit Beobachtung
 --     T.power(v)          Wahrscheinlichkeit fuer "verwerfen", wenn v der wahre Wert ist
@@ -18,7 +18,7 @@
 --   I.testsize{ p0=, p1=, alpha=, beta=, side= }            Umfang fuer beide Fehler
 -- Fehler werden als Text mit error(.., 0) gemeldet.
 local I = {}
-local V = require("hhgym-base-distributions")
+local V = require("hhgym-cas-distributions")
 local floor, ceil, abs, sqrt, log, inf = math.floor, math.ceil, math.abs, math.sqrt, math.log, math.huge
 local max, min = math.max, math.min
 local bad = function(s) error(s, 0) end
@@ -183,7 +183,7 @@ function I.test(o)
   end
   bad("ein Test braucht p0, mu0 oder counts")
 end
-I.value = function(s) local Q = require("hhgym-cas-rational") local v = Q.parse(s) return v and Q.value(v) or require("hhgym-base").eval(s) end
+I.value = function(s) local Q = require("hhgym-cas-rational") local v = Q.parse(s) return v and Q.value(v) or require("hhgym-cas-input").eval(s) end
 
 function I.chitest(o)
   local T = { kind = "chi", side = "right", counts = o.counts, expected = {}, parts = {} }

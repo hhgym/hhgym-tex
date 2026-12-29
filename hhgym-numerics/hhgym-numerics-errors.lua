@@ -1,11 +1,11 @@
 -- hhgym-numerics-errors.lua -- numerische Ableitungen und Rundungsfehler
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet wird in hhgym-base-floating.lua. Eine Angabe heisst zum Beispiel "central, f=sin(x),
+-- Gerechnet wird in hhgym-cas-floating.lua. Eine Angabe heisst zum Beispiel "central, f=sin(x),
 -- at=1, h=0.5" (Ableitung), "f=x^2, at=2, error=0.1" (Fehlerfortpflanzung) oder
 -- "f=x^2-x, at=2.13, precision=3" (Rechnen mit gerundeten Zahlen).
 return function(T)
 local K, D, M, B, R, warn = T.K, T.D, T.M, T.B, T.R, T.warn
-local F = require("hhgym-base-floating")
+local F = require("hhgym-cas-floating")
 local max, min, abs, floor, huge = math.max, math.min, math.abs, math.floor, math.huge
 local m_, finite, conv, list, numbers, eq, par, sig = T.math, T.finite, T.number, T.list, T.numbers, T.eq, T.par, T.sig
 local function log10(x) return math.log(x, 10) end

@@ -1,15 +1,15 @@
 -- hhgym-logic.lua -- Rechenkern von hhgym-logic (Aussagenlogik)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Ausdruecke: hhgym-base-expr.lua; Vereinfachen und Normalformen: hhgym-base-logic.lua.
+-- Ausdruecke: hhgym-cas-expr.lua; Vereinfachen und Normalformen: hhgym-cas-logic.lua.
 -- Die Funktionen bekommen eine Tabelle q: opts (Optionen als Text), prefix (Anfang der
 -- Makros und Stile in der Ausgabe, logic oder sets), symbols, notation, setnotation,
 -- implicit, solutions und die Ausdruecke. Sie geben LaTeX-Text zurueck.
 -- M.run zeichnet (Bibliotheken) und schreibt eine Ergebnisdatei.
 local M = {}
 local K = require("hhgym-base")
-local S = require("hhgym-base-expr")
-local L = require("hhgym-base-logic")
+local S = require("hhgym-cas-expr")
+local L = require("hhgym-cas-logic")
 local D = require("hhgym-base-draw")
 local W = require("hhgym-base-laws")
 local warn = K.warner("hhgym-logic")

@@ -12,7 +12,8 @@ local root = arg[0]:match("^(.*)tests[/\\]run%.lua$") or ""
 if root == "" then root = "./" end
 local units = { "real", "integer", "rational", "gaussian", "complex", "divisors", "combinatorics", "term", "laurent", "matrix", "polynomial", "linalg",
   "multipoly", "factor", "reader", "expression", "equation", "modular", "calculus", "cluster", "integral", "latex",
-  "vec", "num", "quadrature", "rootfinding", "interpolation", "ode", "optimize", "orthogonal", "approx", "fourier", "helpers" }
+  "vec", "num", "quadrature", "rootfinding", "interpolation", "ode", "optimize", "orthogonal", "approx", "fourier", "input", "euclidean",
+  "distributions", "statistics", "markov", "logic", "floating", "helpers" }
 package.path = root .. "hhgym-cas/?.lua;" .. root .. "hhgym-base/?.lua;" .. package.path
 local only = #arg > 0 and { table.unpack(arg) } or units
 local passed, failed = 0, 0

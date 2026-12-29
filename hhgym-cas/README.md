@@ -125,6 +125,20 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-approx.lua` | Taylorreihen, Padé, Tschebyscheff-Entwicklung, CORDIC, π und e, Zufallsgenerator, FFT |
 | `hhgym-cas-fourier.lua` | schnelle Fouriertransformation in einer und zwei Dimensionen, Filtern in der Fourierebene, Ausbreitung von Wellen, Strichgitter |
 | `hhgym-cas-latex.lua` | Brücke zwischen den Befehlen aus `hhgym-cas.sty` und den Modulen |
+| `hhgym-cas-distributions.lua` | Verteilungen (30 Verteilungen von Bernoulli bis Vasicek, auch die nichtzentrale t-Verteilung, eigene Tabellen und Dichten): Wahrscheinlichkeit, beide Ränder, Quantile, Kennzahlen, Ereignisse als Vereinigung von Intervallen |
+| `hhgym-cas-characteristics.lua` | Kenngrößen aller Verteilungen: Momente, Variationskoeffizient, Schiefe, Wölbung, Modus, Entropie, momenterzeugende, wahrscheinlichkeitserzeugende und charakteristische Funktion, dazu die Formeln in LaTeX |
+| `hhgym-cas-statistics.lua` | beschreibende Statistik: Kennzahlen, Quartile, Klassen, Korrelation, Regression |
+| `hhgym-cas-markov.lua` | Markow-Ketten mit exakten Brüchen: Potenzen, Klassen, stationäre Verteilung, Grenzverteilung, Trefferwahrscheinlichkeit und mittlere Schrittzahl |
+| `hhgym-cas-pde.lua` | Wärmeleitung, Laplace-Gleichung und finite Elemente auf Gittern |
+| `hhgym-cas-expr.lua` | Ausdrücke für Mengen und Aussagen: in LaTeX, Wörtern oder Zeichen lesen (auch NAND, NOR, XNOR und `AB` für „A und B“), Wahrheitswerte für alle Grundbereiche, mit wählbaren Zeichen setzen |
+| `hhgym-cas-logic.lua` | Aussagenlogik: Terme vereinfachen (Quine-McCluskey, mit beliebigen Werten), Normalformen, Teilausdrücke, Syllogismen prüfen |
+| `hhgym-cas-floating.lua` | Rechnerzahlen (IEEE 754), Runden auf geltende Stellen, Auswerten von Termen mit gerundeten Zahlen, Intervallen und dualen Zahlen, Differenzenquotienten, Kahan-Summe |
+| `hhgym-cas-freeform.lua` | Hermite-, Hobby- und Unterteilungskurven, Ausgleichssplines, Flächen |
+| `hhgym-cas-inference.lua` | Beurteilende Statistik: Binomial-, Gauß-, t- und χ²-Test (Ablehnungsbereich, Fehler, Güte, p-Wert), Prognose- und Konfidenzintervalle (Wilson, Wald, Clopper-Pearson, Mittelwert), Stichprobenumfang |
+| `hhgym-cas-samples.lua` | Stichproben vergleichen: z-, t-, Welch-, F-Test, Anteile, Korrelation, Vorzeichen- und Rangtests (exakt oder genähert), Varianzanalyse, Kruskal-Wallis |
+| `hhgym-cas-fit.lua` | Verteilungen an Daten anpassen (Maximum-Likelihood, Momente), Kolmogorow-Smirnow- und χ²-Anpassungstest, Punkte und Band für Q-Q-Diagramme |
+| `hhgym-cas-euclidean.lua` | euklidischer Algorithmus: Divisionskette, Vielfachsumme, erweiterter Algorithmus, Zahl der Schritte, Quadrate im Rechteck; Kettenbrüche und Näherungsbrüche |
+| `hhgym-cas-input.lua` | Optionen wie `a=1, b={x,y}` lesen, Ausdrücke wie `sqrt(2)/2` zu Zahlen auswerten (Winkel in Grad oder Bogenmaß) |
 
 ## Tests
 

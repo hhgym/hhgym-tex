@@ -1,7 +1,7 @@
 -- hhgym-stochastics-inference.lua -- Bibliothek inference: Tests und Intervalle
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung in hhgym-base-inference.lua. Diagramme werden als pgfplots-Achse ausgegeben.
+-- Rechnung in hhgym-cas-inference.lua. Diagramme werden als pgfplots-Achse ausgegeben.
 -- q wie in hhgym-stochastics.lua, dazu
 --   tests = { {name=, text=}, ... }   mit \stochHypothesis angegebene Tests
 --   testcurrent                       Name des zuletzt angegebenen
@@ -11,8 +11,8 @@ local L = require("hhgym-stochastics-distributions")
 local K = require("hhgym-base")
 local Q = require("hhgym-cas-rational")
 local P = require("hhgym-base-probability")
-local V = require("hhgym-base-distributions")
-local I = require("hhgym-base-inference")
+local V = require("hhgym-cas-distributions")
+local I = require("hhgym-cas-inference")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
 local U = L.tools

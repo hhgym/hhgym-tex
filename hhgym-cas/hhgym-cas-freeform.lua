@@ -1,7 +1,7 @@
--- hhgym-base-freeform.lua -- Kurven und Flaechen zum Gestalten
+-- hhgym-cas-freeform.lua -- Kurven und Flaechen zum Gestalten
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local F = require('hhgym-base-freeform')
+--   local F = require('hhgym-cas-freeform')
 --   Kurven sind Listen von Bezierstuecken { p0, p1, p2, p3 }; Punkte { x, y }
 --   F.hermite(P, A, B)                  Punkte, Tangenten beim Verlassen A[i] und beim Ankommen B[i] (sonst A[i])
 --   F.cardinal(P, closed, t, exponent)  Tangenten der Kardinalsplines, t = Spannung; exponent 0 (gleichmaessig), 0.5, 1

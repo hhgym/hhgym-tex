@@ -8,8 +8,8 @@
 --    Leitung auf der Hoehe, auf der eine andere beginnt, liegt deren Spur weiter links.
 -- y zeigt beim Rechnen nach unten.
 local K = require("hhgym-base")
-local S = require("hhgym-base-expr")
-local L = require("hhgym-base-logic")
+local S = require("hhgym-cas-expr")
+local L = require("hhgym-cas-logic")
 local D = require("hhgym-base-draw")
 local fmt, abs, max, min = K.fmt, math.abs, math.max, math.min
 

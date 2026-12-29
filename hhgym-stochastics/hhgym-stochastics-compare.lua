@@ -1,7 +1,7 @@
 -- hhgym-stochastics-compare.lua -- Bibliothek compare: Stichproben vergleichen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Tests in hhgym-base-samples.lua, Daten wie in hhgym-stochastics-data.lua, Bild ueber F.testplot.
+-- Tests in hhgym-cas-samples.lua, Daten wie in hhgym-stochastics-data.lua, Bild ueber F.testplot.
 local Y = {}
 local M = require("hhgym-stochastics")
 local L = require("hhgym-stochastics-distributions")
@@ -10,7 +10,7 @@ local X = require("hhgym-stochastics-data")
 local K = require("hhgym-base")
 local P = require("hhgym-base-probability")
 local Q = require("hhgym-cas-rational")
-local C = require("hhgym-base-samples")
+local C = require("hhgym-cas-samples")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
 local U, T, W = L.tools, F.tools, X.tools
@@ -50,7 +50,7 @@ local function read(q)
       elseif d.kind == "text" and d.X and #E == 1 then stop("der Vergleich braucht Zahlen")
       else
         local s = W.sample(d, "der Vergleich")
-        if d.X then S[#S + 1] = d.X else S[#S + 1] = require("hhgym-base-fit").points(s) end
+        if d.X then S[#S + 1] = d.X else S[#S + 1] = require("hhgym-cas-fit").points(s) end
         name[#S] = d.name ~= "" and d.name or d.xname
       end
     end
@@ -128,7 +128,7 @@ function Y.draw_test(R, m, o)
 end
 -- Mittelwerte mit Vertrauensbereichen, dazu die einzelnen Werte
 function Y.draw_groups(R, m, o)
-  local V = require("hhgym-base-distributions")
+  local V = require("hhgym-cas-distributions")
   local lv = m.level and plain(m.level) or 0.95
   if lv <= 0 or lv >= 1 then stop("level muss zwischen 0 und 1 liegen") end
   local A, a, b = {}, inf, -inf

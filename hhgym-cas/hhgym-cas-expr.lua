@@ -1,7 +1,7 @@
--- hhgym-base-expr.lua -- Ausdruecke fuer Mengen und Aussagen lesen, auswerten, setzen
+-- hhgym-cas-expr.lua -- Ausdruecke fuer Mengen und Aussagen lesen, auswerten, setzen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
---   local S = require('hhgym-base-expr')
+--   local S = require('hhgym-cas-expr')
 --   ast, fehler, hinweis = S.parse("(A \\cap B) \\setminus C", {"A","B","C"}, implizit)
 --        LaTeX (\cap \cup \setminus \triangle \overline{..} \complement, ^c, '),
 --        Woerter (and or minus xor nand nor xnor not, und oder ohne nicht) oder Zeichen
@@ -215,7 +215,7 @@ for _, s in pairs(symbols) do
   s.xnor = s.xnor or s.iff
 end
 S.symbols = symbols
-S.ops, S.opnames, S.at = ops, opnames, at       -- fuer hhgym-base-predicates
+S.ops, S.opnames, S.at = ops, opnames, at       -- fuer andere Leser
 -- zeichen darf auch eine Tabelle sein: { base = "logic", ["and"] = "\\cdot ", ["not"] = "\\sim " };
 -- tight = true: doppelte Verneinung ohne Klammern
 function S.tex(a, names, notation, zeichen)
