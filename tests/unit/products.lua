@@ -22,7 +22,7 @@ P.define("plane", "E", "2x-y+2z=-6") P.define("line", "g", "3x+4y=10")
 near(E.value(Q.hesse("E").distance), 2) T.ok(Q.hesse("E").tex:find("-2x_{1}+x_{2}-2x_{3}-6", 1, true)) near(E.value(Q.hesse("g").distance), 2)
 local function bad(f, ...) T.eq((O.guarded(f, ...)), nil) end
 P.define("line", "h", "(0,0,0)+r*(1,1,1)")
-bad(Q.dot, { "a" }) bad(Q.dot, { "a", "u" }) bad(Q.cross, { "u", "(1,0)" }) bad(Q.area, { "A", "B" }) bad(Q.area, { "A", "B", "C", "D" }, { figure = "quadrilateral" }) bad(Q.volume, { "a", "b" }) bad(Q.volume, { "a", "b", "c" }, { figure = "x" }) bad(Q.project, { "a", "(0,0,0)" }) bad(Q.hesse, "h") bad(Q.hesse, "X")
+bad(Q.dot, { "a" }) bad(Q.dot, { "a", "u" }) bad(Q.cross, { "u", "(1,0)" }) bad(Q.area, { "A", "B" }) bad(Q.area, { "A", "B", "C", "D" }, { figure = "quadrilateral" }) bad(Q.volume, { "a", "b" }) bad(Q.volume, { "a", "b", "c" }, { figure = "x" }) bad(Q.project, { "a", "(0,0,0)" }) bad(Q.hesse, "h") bad(Q.hesse, "X9")
 -- zufaellig: Volumen = Grundflaeche mal Abstand der Spitze, Vektorprodukt orthogonal
 math.randomseed(3)
 local function z() return math.random(-5, 5) end
