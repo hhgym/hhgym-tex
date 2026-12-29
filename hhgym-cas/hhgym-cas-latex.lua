@@ -20,6 +20,7 @@ local R = require("hhgym-cas-reader")
 local def = B.commands
 local function lazy(name) return function() return require("hhgym-cas-" .. name) end end
 local equation, integral, cluster = lazy("equation"), lazy("integral"), lazy("cluster")
+local inequality, solution = lazy("inequality"), lazy("solution")
 local divisors, modular, combinatorics = lazy("divisors"), lazy("modular"), lazy("combinatorics")
 
 local function fail(s) error({ s }, 0) end
@@ -289,15 +290,34 @@ end
 ------------------------------------------------------------------------
 -- Gleichungen
 ------------------------------------------------------------------------
-def.Solve = function(a, o)
+-- Rechenweg und Ergebnis untereinander; das Ergebnis nicht zweimal
+local function worked(T, r)
+  if T[#T] == r then T[#T] = nil end
+  T[#T + 1] = r
+  return T
+end
+def.Solve = function(a, o)                       -- auch Ungleichungen
   local x = variable(a[2])
   local p = scope(o, { x })
-  local r = equation().solutiontex(check(equation().solve(a[1], x, p)), x, p)
-  if o.steps then
-    local T = check(equation().steps(a[1], x, p))
-    T[#T + 1] = r
-    return T
+  local _, rels = inequality().relations(a[1])
+  local compare = false
+  for _, r in ipairs(rels) do compare = compare or r ~= "==" end
+  local steps, method = o.steps or o.method ~= nil, o.method
+  if compare then
+    local L = check(inequality().solve(a[1], x, p))
+    local r = inequality().solutiontex(L, x, p)
+    return o.steps and worked(check(solution().inequality(a[1], x, p, L)), r) or r
   end
+  local L = check(equation().solve(a[1], x, p))
+  local r = equation().solutiontex(L, x, p)
+  for _, c in ipairs(L) do
+    if c.kind == "open" and #rels == 1 then      -- ganze Bereiche als Loesung: |x| = x
+      local U = inequality().solve(a[1], x, p)
+      if U then r = inequality().solutiontex(U, x, p) end
+      break
+    end
+  end
+  if steps then return worked(check(solution().equation(a[1], x, p, method)), r) end
   return r
 end
 def.System = function(a, o)
@@ -306,12 +326,24 @@ def.System = function(a, o)
   if not a[1]:find("=", 1, true) then           -- erweiterte Matrix
     local A, k = matrix(a[1], p)
     if #A[1] ~= #V + 1 or k and k ~= #V then fail("zu " .. #V .. " Unbekannten gehört eine Matrix mit " .. #V + 1 .. " Spalten") end
-    for i, r in ipairs(A) do for j, v in ipairs(r) do A[i][j] = E.new(v) end end
-    return equation().systemtex(equation().cases(A, #V), V, p)
+    local plain = true
+    for _, r in ipairs(A) do for _, v in ipairs(r) do plain = plain and not (E.is(v) and #E.symbols(v) > 0) end end
+    if o.method and o.method ~= "gauss" then fail("eine Matrix wird mit method=gauss gelöst") end
+    if o.method and not plain then fail("mit Parametern gibt es keinen Rechenweg") end
+    local T = plain and (o.steps or o.method) and L.gausstex(A, setmetatable({ columns = #V, reduced = true }, { __index = p }))
+    local B_ = {}
+    for i, r in ipairs(A) do B_[i] = {} for j, v in ipairs(r) do B_[i][j] = E.new(v) end end
+    local r = equation().systemtex(equation().cases(B_, #V), V, p)
+    return T and worked(T, r) or r
   end
   local T = {}
   for _, e in ipairs(S.splittop(a[1], a[1]:find(";", 1, true) and ";" or ",")) do if trim(e) ~= "" then T[#T + 1] = e end end
-  return equation().systemtex(check(equation().system(T, V, p)), V, p)
+  local r = equation().systemtex(check(equation().system(T, V, p)), V, p)
+  if o.steps or o.method then
+    local W, err = solution().system(T, V, p, o.method)
+    if W then return worked(W, r) elseif o.method then fail(err) end
+  end
+  return r
 end
 
 ------------------------------------------------------------------------
@@ -624,7 +656,7 @@ function B.run(name, a, o)
     if o.store then store(o.store, v) end
     if type(r) == "table" then
       if #r == 1 then return r[1] end
-      for i, s in ipairs(r) do r[i] = "&" .. s end
+      for i, s in ipairs(r) do r[i] = "&" .. s:gsub("^%-", "{-}") end   -- Vorzeichen, kein Rechenzeichen
       r = "\\begin{aligned}" .. table.concat(r, "\\\\") .. "\\end{aligned}"
     end
     return r

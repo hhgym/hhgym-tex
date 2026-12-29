@@ -1196,7 +1196,7 @@ function E.conditiontex(C, o)
     if #V == 1 or c.t and rel == "~=" and c.t.num:total() == 1 then P, n = E.poly(c.t, V[1]) end
     if P and n == 1 and P[1]:rational() then
       left, right = E.var(V[1]), -P[0] / P[1]
-      if Q.cmp(P[1]:rational(), 0) < 0 then rel = ({ [">="] = "<=", [">"] = "<" })[rel] or rel end
+      if Q.cmp(P[1]:rational(), 0) < 0 then rel = ({ [">="] = "<=", [">"] = "<", ["<="] = ">=", ["<"] = ">" })[rel] or rel end
     end
     if c.left then left, right = c.left, c.right end
     L[i] = E.tex(left, o) .. relation[rel] .. E.tex(right, o)

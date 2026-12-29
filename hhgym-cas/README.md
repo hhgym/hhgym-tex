@@ -17,6 +17,8 @@ beliebiger Größe. Muss es runden, zeigt es das an.
 \usepackage{hhgym-cas}      % braucht LuaLaTeX und nur diesen Ordner
 
 \casSolve{k x=2}{x}                       % mit Fallunterscheidung nach k
+\casSolve{x^2-5x+6>0}{x}                  % x<2 oder x>3
+\casSolve[method=square]{x^2+4x=5}{x}     % quadratische Ergänzung mit Rechenweg
 \casDet{1,2;3,k}                          % k-6
 \casIntegral[steps]{x e^x}{x}             % partielle Integration mit Rechenweg
 \casLimSup{(-1)^n(1+1/n)}{n}{inf}         % 1
@@ -109,6 +111,8 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-reader.lua` | gemeinsamer Leser für Terme, Gleichungen und Bedingungen in allen Paketen; übersetzt sie auch in Lua-Funktionen |
 | `hhgym-cas-expression.lua` | mit Termen rechnen: vereinfachen, ausmultiplizieren, kürzen (mit Bedingungen), faktorisieren, Partialbrüche, einsetzen, vergleichen, als Formel setzen; Wurzeln, Beträge, Potenzen, Logarithmen, Winkelfunktionen |
 | `hhgym-cas-equation.lua` | Gleichungen lösen (Polynome, Brüche, Wurzeln, Beträge, Exponential-, Logarithmus- und Winkelfunktionen) und lineare Gleichungssysteme, beides mit Parametern und Fallunterscheidung |
+| `hhgym-cas-inequality.lua` | Ungleichungen und Ketten lösen, Lösungen als Intervalle; mit Parametern bis Grad 2 |
+| `hhgym-cas-solution.lua` | Rechenwege: p-q-Formel, Mitternachtsformel, quadratische Ergänzung, Nullprodukt, Ersetzen; Additions-, Einsetzungs- und Gleichsetzungsverfahren |
 | `hhgym-cas-calculus.lua` | Ableitungen (auch partiell, mit Produkt-, Quotienten- und Kettenregel als Rechenweg), ein- und beidseitige Grenzwerte, Taylor- und Laurentreihen |
 | `hhgym-cas-cluster.lua` | Häufungswerte, Limes superior und Limes inferior von Folgen und Funktionen; auch `(-1)^n`, `sin(n pi/3)`, `n mod 3` |
 | `hhgym-cas-integral.lua` | Stammfunktionen mit Rechenweg (Substitution, partielle Integration, Partialbrüche), bestimmte und uneigentliche Integrale mit Erkennung von Polstellen; Reihenfolge der Verfahren nach [luacas](https://ctan.org/pkg/luacas) von Evan Cochrane und Timothy All (LPPL 1.3c) |

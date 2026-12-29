@@ -52,3 +52,5 @@ for name in pairs(B.commands) do
   T.ok(ok and r == nil and type(err) == "string" and not err:find("attempt") and not err:find("%.lua"), name .. ": " .. tostring(r) .. " " .. tostring(err))
 end
 local o = B.options("digits=3\nequation=true\npositive=a,k\norder=\nlang=de") T.eq(o.digits, 3) T.eq(o.equation, true) T.eq(#o.positive, 2) T.eq(o.order, nil)
+run("Solve", "x<2\\;\\text{oder}\\;x>3", {}, "x^2-5x+6>0", "x") run("Solve", "x\\geq 0", {}, "|x|=x", "x") run("Solve", "\\begin{aligned}&2x=6 &&\\mid {:}\\,2\\\\&x=3\\end{aligned}", { steps = true }, "2x=6", "x")
+run("Solve", "x=3", { steps = true }, "x=3", "x") run("System", "\\begin{cases}x=2,\\; y=\\frac{1}{k} & \\text{für }k\\neq 0\\\\\\text{keine Lösung} & \\text{für }k=0\\end{cases}", { steps = true }, "x=2; k y=1", "x,y")

@@ -267,23 +267,82 @@ $f'(x)=0$: \casSolve{g=0}{x}
 %======================================================================
 \section{\de{Gleichungen}\en{Equations}}\label{sec:equations}
 \hhgymMacroSection{casSolve}
-\begin{NewMacroBox}{casSolve}{\oarg{\de{Optionen}\en{options}}\marg{\de{Gleichung}\en{equation}}\marg{\de{Variable}\en{variable}}}
-\de{Löst Polynom-, Bruch-, Wurzel-, Betrags-, Exponential-, Logarithmus- und Winkelgleichungen. Mit Parametern entsteht eine Fallunterscheidung. Findet der Befehl nicht alle Lösungen, steht es dabei.}
-\en{Solves polynomial, rational, radical, absolute value, exponential, logarithmic and trigonometric equations. With parameters you get a case distinction. If the command does not find all solutions, it says so.}
+\begin{NewMacroBox}{casSolve}{\oarg{\de{Optionen}\en{options}}\marg{\de{Gleichung oder Ungleichung}\en{equation or inequality}}\marg{\de{Variable}\en{variable}}}
+\de{Löst Polynom-, Bruch-, Wurzel-, Betrags-, Exponential-, Logarithmus- und Winkelgleichungen sowie Ungleichungen. Mit Parametern entsteht eine Fallunterscheidung. Findet der Befehl nicht alle Lösungen, steht es dabei.}
+\en{Solves polynomial, rational, radical, absolute value, exponential, logarithmic and trigonometric equations, and inequalities. With parameters you get a case distinction. If the command does not find all solutions, it says so.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{false}{\de{Rechenweg; hinter dem Strich steht, was mit der Zeile geschieht}\en{show the calculation; behind the bar you find what is done to the line}}
+\TOline{method}{\de{automatisch}\en{automatic}}{\de{Lösungsweg einer Gleichung, siehe unten; der Rechenweg erscheint dann auch ohne \texttt{steps}}\en{method for an equation, see below; the calculation is then shown even without \texttt{steps}}}
+\TOline{form}{---}{\de{\texttt{interval}: Lösungen einer Ungleichung als Intervalle}\en{\texttt{interval}: solutions of an inequality as intervals}}
+\TOline{from, to}{---}{\de{nur Lösungen einer Ungleichung in diesem Bereich; bei Winkelfunktionen nötig}\en{only solutions of an inequality in this range; needed for trigonometric functions}}
+\end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[]
-\casSolve[steps]{x^2=5x-6}{x} \qquad \casSolve{k x=2}{x}\par\medskip
+\casSolve[steps]{3(x-2)+4=5x+1}{x} \qquad \casSolve{k x=2}{x}\par\medskip
 \casSolve{sin(x)=1/2}{x}
+\end{tkzexample}
+
+\subsubsection*{\de{Lösungswege}\en{Methods}}
+\begin{hhgymTable}
+\ArgHead
+\TAline{pq}{method=pq}{\de{$p$-$q$-Formel}\en{formula for $x^2+px+q=0$}}
+\TAline{abc}{method=abc}{\de{Mitternachtsformel für $ax^2+bx+c=0$}\en{formula for $ax^2+bx+c=0$}}
+\TAline{square}{method=square}{\de{quadratische Ergänzung}\en{completing the square}}
+\TAline{factor}{method=factor}{\de{Zerlegen in Faktoren, dann Satz vom Nullprodukt}\en{factoring, then the zero product property}}
+\TAline{substitution}{method=substitution}{\de{Ersetzen, zum Beispiel $z=x^2$ oder $z=\mathrm e^x$}\en{substitution, for example $z=x^2$ or $z=\mathrm e^x$}}
+\end{hhgymTable}
+\de{Ohne \texttt{method} wählt das Paket selbst: Faktoren, wenn sie Brüche als Nullstellen haben, sonst die $p$-$q$-Formel. Passt ein Lösungsweg nicht zur Gleichung, erscheint \casError\ und der Grund in der Log-Datei.}
+\en{Without \texttt{method} the package chooses: factors if their zeros are fractions, otherwise the formula for $x^2+px+q=0$. If a method does not fit the equation, \casError\ appears and the reason is written to the log file.}
+\begin{tkzexample}[]
+\casSolve[method=pq]{x^2=5x-6}{x} \qquad
+\casSolve[method=square]{2x^2-8x+6=0}{x}
+\end{tkzexample}
+\begin{tkzexample}[]
+\casSolve[method=abc]{2x^2-5x+1=0}{x} \qquad
+\casSolve[steps]{4^x-5*2^x+4=0}{x}
+\end{tkzexample}
+\de{Bei Wurzel- und Logarithmusgleichungen gehört die Probe zum Rechenweg, bei Bruchgleichungen die Definitionsmenge.}
+\en{For radical and logarithmic equations the calculation includes the check, for rational equations the domain.}
+\begin{tkzexample}[]
+\casSolve[steps]{sqrt(x+3)=x-3}{x}\par\medskip
+\casSolve[steps]{x/(x-2)=2/(x-2)}{x}
+\end{tkzexample}
+
+\subsubsection*{\de{Ungleichungen}\en{Inequalities}}
+\de{Erlaubt sind \texttt{< <= > >=}, \texttt{!=} und Ketten wie \texttt{1<=2x-3<7}, auch \cs{le} und \cs{ge}. Mit Parametern gehen lineare und quadratische Ungleichungen.}
+\en{You can use \texttt{< <= > >=}, \texttt{!=} and chains such as \texttt{1<=2x-3<7}, also \cs{le} and \cs{ge}. With parameters, linear and quadratic inequalities work.}
+\begin{tkzexample}[]
+\casSolve{x^2-5x+6>0}{x} \qquad \casSolve[form=interval]{(x-1)/(x+2)>=0}{x}\par\medskip
+\casSolve{|x-1|+|x+2|<=5}{x} \qquad \casSolve[from=0, to=2pi]{sin(x)>=1/2}{x}\par\medskip
+\casSolve{a x>3}{x} \qquad \casSolve{x^2>a}{x}
+\end{tkzexample}
+\begin{tkzexample}[]
+\casSolve[steps]{3-2x<7}{x}\par\medskip
+\casSolve[steps]{1/(x-1)<2}{x}
 \end{tkzexample}
 
 \hhgymMacroSection{casSystem}
 \begin{NewMacroBox}{casSystem}{\oarg{\de{Optionen}\en{options}}\marg{\de{System}\en{system}}\marg{\de{Variablen}\en{variables}}}
-\de{Löst ein lineares Gleichungssystem. Die Gleichungen trennt ein Semikolon; auch eine erweiterte Matrix geht.}
-\en{Solves a system of linear equations. Equations are separated by semicolons; an augmented matrix works, too.}
+\de{Löst ein lineares Gleichungssystem. Die Gleichungen trennt ein Semikolon; auch eine erweiterte Matrix geht. Einen Rechenweg gibt es für Systeme ohne Parameter.}
+\en{Solves a system of linear equations. Equations are separated by semicolons; an augmented matrix works, too. A calculation is available for systems without parameters.}
+\begin{hhgymTable}
+\OptHead
+\TOline{steps}{false}{\de{Rechenweg: bei zwei Gleichungen mit zwei Unbekannten Additionsverfahren, sonst Gauß-Verfahren}\en{show the calculation: elimination by addition for two equations in two unknowns, otherwise Gaussian elimination}}
+\TOline{method}{\de{automatisch}\en{automatic}}{\de{\texttt{addition}, \texttt{substitution} (Einsetzen), \texttt{equating} (Gleichsetzen) oder \texttt{gauss}; zeigt den Rechenweg}\en{\texttt{addition}, \texttt{substitution}, \texttt{equating} (both equations solved for the same unknown) or \texttt{gauss}; shows the calculation}}
+\end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \casSystem{x+k y=1; k x+y=1}{x,y}\par\medskip
 \casSystem{2,1|5; 1,3|10}{x,y}
+\end{tkzexample}
+\begin{tkzexample}[]
+\casSystem[method=addition]{3x+2y=7; 5x-3y=-1}{x,y} \qquad
+\casSystem[method=substitution]{2x+y=5; x-y=1}{x,y}
+\end{tkzexample}
+\begin{tkzexample}[]
+\casSystem[method=equating]{y=2x+1; y=-x+4}{x,y} \qquad
+\casSystem[method=gauss]{2x+y=5; x-y=1}{x,y}
 \end{tkzexample}
 
 %======================================================================
@@ -864,6 +923,8 @@ $\vec a=\casVector{a}$,\quad \casVector[equation]{a+2b}
 \ArgHead
 \TAline{expression}{hhgym-cas-expression}{\de{Terme: vereinfachen, faktorisieren, einsetzen}\en{expressions: simplifying, factoring, substituting}}
 \TAline{equation}{hhgym-cas-equation}{\de{Gleichungen und Gleichungssysteme mit Parametern}\en{equations and systems with parameters}}
+\TAline{inequality}{hhgym-cas-inequality}{\de{Ungleichungen, Lösungen als Liste von Intervallen}\en{inequalities, solutions as a list of intervals}}
+\TAline{solution}{hhgym-cas-solution}{\de{Rechenwege zu Gleichungen, Ungleichungen und Systemen}\en{calculations for equations, inequalities and systems}}
 \TAline{matrix, linalg}{hhgym-cas-linalg}{\de{Matrizen, Vektoren, Eigenwerte}\en{matrices, vectors, eigenvalues}}
 \TAline{calculus, integral}{hhgym-cas-calculus}{\de{Ableitungen, Grenzwerte, Reihen, Integrale}\en{derivatives, limits, series, integrals}}
 \TAline{cluster}{hhgym-cas-cluster}{\de{Häufungswerte}\en{accumulation values}}

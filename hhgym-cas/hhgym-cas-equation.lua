@@ -309,7 +309,10 @@ function solveterm(t, x, depth, add, open)
         for _, v in ipairs(f.p:vars()) do if v == x then plainx = true elseif contains(v, x) then K[#K + 1] = v end end
         local D = f.p:terms()
         local k = kernel[K[1]]
-        if #K == 1 and not plainx then
+        local function shift()                -- a e^(2x+1) + b = 0: gleich logarithmieren
+          return k.fn == "exp" and #D == 2 and (D[1].e[K[1]] == nil) ~= (D[2].e[K[1]] == nil)
+        end
+        if #K == 1 and not plainx and not shift() then
           local ys = {}
           local bad
           solveterm(term(f.p:subst(K[1], M.var("?y"))), "?y", depth + 1, function(s) ys[#ys + 1] = s end, function() bad = true end)
@@ -453,6 +456,7 @@ local function read(src, o)                -- linke Seite, rechte Seite, Differe
   domain(t.num) domain(t.den)
   return a, c, t, C
 end
+S.read = read                              -- fuer hhgym-cas-inequality und -solution
 function S.solve(src, x, o)
   o = o or {}
   local ok, L = pcall(function()
