@@ -1,0 +1,459 @@
+% hhgym-cartesian: Kern / core
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{anderes geht nicht}\en{no other engine}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{amsmath}{\de{setzt die Rechenwege}\en{typesets the calculations}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{hhgym-cas}{\de{rechnet genau, wird selbst geladen}\en{exact computing, loaded automatically}}
+\hhgymNeed{hhgym-solids}{\de{zeichnet im Raum, wird selbst geladen}\en{draws in space, loaded automatically}}
+\hhgymNeed{luadraw}{\de{ab Version 3.8, für \textsf{hhgym-solids}}\en{version 3.8 or later, for \textsf{hhgym-solids}}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-cartesian}
+\end{tkzltxexample}
+\de{Übersetzt wird mit \textbf{LuaLaTeX}. Räumliche Bilder speichert \textsf{hhgym-solids} zwischen und rechnet sie nur
+neu, wenn sich ihr Inhalt ändert.}
+\en{Compile with \textbf{LuaLaTeX}. Pictures in space are cached by \textsf{hhgym-solids} and only recomputed when
+their content changes.}
+
+%======================================================================
+\section{\de{Punkte und Vektoren}\en{Points and vectors}}\label{sec:objects}
+\hhgymMacroSection{cartDefine}
+\begin{NewMacroBox}{cartDefine}{\marg{\de{Name}\en{name}=\de{Wert}\en{value}, \dots}}
+\de{Legt Punkte und Vektoren fest, mit zwei oder drei Koordinaten. Ein \textbf{großer} Anfangsbuchstabe bedeutet Punkt, ein
+\textbf{kleiner} Vektor. \texttt{O} ist immer der Ursprung, und \texttt{AB} ist der Vektor von $A$ nach $B$.
+Die Namen gelten im ganzen Dokument.}
+\en{Defines points and vectors with two or three coordinates. A \textbf{capital} first letter means a point, a \textbf{small} one a
+vector. \texttt{O} is always the origin, and \texttt{AB} is the vector from $A$ to $B$. The names are valid in
+the whole document.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Koordinaten}\en{coordinates}}{A=(1,2,3)}{\de{auch \texttt{(1;2;3)} oder \texttt{(1|2|3)}; Brüche \texttt{1/2} und Wurzeln \texttt{sqrt(2)} bleiben genau}\en{also \texttt{(1;2;3)} or \texttt{(1|2|3)}; fractions \texttt{1/2} and roots \texttt{sqrt(2)} stay exact}}
+\TAline{\de{zwei Punkte}\en{two points}}{a=AB}{\de{Vektor von $A$ nach $B$}\en{vector from $A$ to $B$}}
+\TAline{\de{Linearkombination}\en{linear combination}}{w=2a-(1,0,1)}{\de{aus Namen, Punktpaaren und Koordinaten}\en{of names, pairs of points and coordinates}}
+\TAline{\de{Zahl}\en{number}}{k=2}{\de{als Faktor oder Koordinate verwendbar}\en{can be used as a factor or coordinate}}
+\TAline{\de{Parameter}\en{parameter}}{c=(1,t,2)}{\de{unbekannte Buchstaben bleiben stehen; zum Zeichnen brauchen sie einen Wert}\en{unknown letters remain; to draw the vector they need a value}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,1,2), B=(1,4,3), u=(2,1,2), v=(-1,3,1), w=2u-v}
+\cartShow{A,B}\qquad \cartShow{AB}\qquad \cartShow{w}
+\end{tkzexample}
+
+\hhgymMacroSection{cartShow}
+\begin{NewMacroBox}{cartShow}{\oarg{\de{Optionen}\en{options}}\marg{\de{Liste}\en{list}}}
+\de{Schreibt Punkte und Vektoren mit ihren Koordinaten in den Text. In der Liste darf auch gerechnet und festgelegt
+werden.}
+\en{Writes points and vectors with their coordinates into the text. The list may contain calculations and
+definitions.}
+\begin{hhgymTable}
+\OptHead
+\TOline{form}{\de{nach der Art}\en{by the kind}}{\de{\texttt{point}: in einer Zeile, \texttt{column}: als Spalte}\en{\texttt{point}: in a line, \texttt{column}: as a column}}
+\TOline{name}{true}{\de{Namen davor schreiben}\en{write the name in front}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartShow{C=(1/2,sqrt(2),t)}\qquad \cartShow[form=column]{A}\qquad
+\cartShow[name=false]{2u-3v}
+\end{tkzexample}
+
+\hhgymMacroSection{cartValue}
+\begin{NewMacroBox}{cartValue}{\oarg{\de{Format}\en{format}}\marg{\de{Vektor}\en{vector}}\marg{\de{Größe}\en{quantity}}}
+\de{Koordinate oder Länge als gerundete Zahl. Das Format sind Optionen von \cs{pgfmathprintnumber}.
+\cs{cartRawValue}\marg{Vektor}\marg{Größe} liefert die Zahl ohne Formatierung, etwa für eigene Rechnungen.}
+\en{Coordinate or length as a rounded number. The format consists of options of \cs{pgfmathprintnumber}.
+\cs{cartRawValue}\marg{vector}\marg{quantity} gives the number without formatting, for example for your own
+calculations.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{x1, x2, x3}{\textbackslash cartValue\{A\}\{x1\}}{\de{Koordinate; auch \texttt{x}, \texttt{y}, \texttt{z}}\en{coordinate; also \texttt{x}, \texttt{y}, \texttt{z}}}
+\TAline{length}{\textbackslash cartValue\{AB\}\{length\}}{\de{Betrag, bei einem Punkt der Abstand vom Ursprung}\en{length, for a point its distance from the origin}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+$\left|\overrightarrow{AB}\right|\approx\cartValue[precision=3]{AB}{length}$,\quad
+$b_2=\cartValue{B}{x2}$,\quad \texttt{\cartRawValue{AB}{length}}
+\end{tkzexample}
+
+\hhgymMacroSection{cartClear}
+\begin{NewMacroBox}{cartClear}{\marg{\de{Namen}\en{names}}}
+\de{Gibt Namen wieder frei, damit sie zum Beispiel als Parameter dienen können.}
+\en{Frees names again, for example to use them as parameters.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Namen}\en{names}}{k,C}{\de{durch Komma getrennt}\en{separated by commas}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{k=3}\cartShow{(1,k,0)}\qquad \cartClear{k}\cartShow{(1,k,0)}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Zeichnen}\en{Drawing}}\label{sec:draw}
+\hhgymEnvSection{cartscene}
+\begin{NewEnvBox}{cartscene}{\oarg{\de{Optionen}\en{options}}}
+\de{Ein Bild mit Koordinatensystem, im Raum oder mit \texttt{dim=2} in der Ebene. Im Raum ist es zugleich eine
+\texttt{solidscene}: Alle ihre Optionen und Befehle, zum Beispiel \cs{solid}, gelten auch hier, und verdeckte
+Linien werden gestrichelt. \cs{cartsceneset}\marg{Optionen} setzt Vorgaben für alle folgenden Bilder.}
+\en{A picture with a coordinate system, in space or, with \texttt{dim=2}, in the plane. In space it is also a
+\texttt{solidscene}: all its options and commands, for example \cs{solid}, work here, too, and hidden lines are
+dashed. \cs{cartsceneset}\marg{options} sets defaults for all following pictures.}
+\begin{hhgymTable}
+\OptHead
+\TOenvline{dim}{3}{\de{\texttt{3}: Raum, \texttt{2}: Ebene}\en{\texttt{3}: space, \texttt{2}: plane}}
+\TOenvline{scale}{1}{\de{Länge einer Einheit in cm}\en{length of one unit in cm}}
+\TOenvline{view}{\{30\}\{20\}}{\de{Raum: Blickrichtung, Azimut und Höhe in Grad}\en{space: viewing direction, azimuth and elevation in degrees}}
+\TOenvline{oblique}{false}{\de{Raum: Schrägbild, die $x_2x_3$-Ebene in wahrer Größe; \texttt{oblique=\{0.7,30\}} ändert Verkürzung und Winkel der $x_1$-Achse}\en{space: oblique view, the $x_2x_3$ plane in true size; \texttt{oblique=\{0.7,30\}} changes the factor and the angle of the $x_1$ axis}}
+\hhgymPlace{\de{Namen der Punkte und Vektoren, Achsen \texttt{x1}, \texttt{x2}, \texttt{x3}}\en{names of the points and vectors, axes \texttt{x1}, \texttt{x2}, \texttt{x3}}}{\{A=left, AB=0.7 below\}}{\{A=2mm\}}
+\end{hhgymTable}
+\end{NewEnvBox}
+\begin{tkzexample}[]
+\begin{cartscene}
+  \cartAxes
+  \cartPoint[lines=path]{A,B}
+  \cartArrow{AB}
+\end{cartscene}\quad
+\begin{cartscene}[oblique, pos={A=left}]
+  \cartAxes
+  \cartPoint[lines=path]{A,B}
+  \cartArrow{AB}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartAxes}
+\begin{NewMacroBox}{cartAxes}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet die Achsen. Ihre Länge richtet sich nach allem, was im Bild vorkommt.}
+\en{Draws the axes. Their length depends on everything that appears in the picture.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{\de{automatisch}\en{automatic}}{\de{Beginn der Achsen: eine Zahl für alle oder \texttt{\{-1,-2,0\}}}\en{start of the axes: one number for all or \texttt{\{-1,-2,0\}}}}
+\TOline{to}{\de{automatisch}\en{automatic}}{\de{Ende der Achsen, ebenso}\en{end of the axes, likewise}}
+\TOline{negative}{\de{nur Ebene}\en{plane only}}{\de{Achsen auch ohne negative Koordinaten über den Ursprung hinaus zeichnen}\en{draw the axes beyond the origin even without negative coordinates}}
+\TOline{step}{1}{\de{Abstand der Striche und Gitterlinien}\en{distance of ticks and grid lines}}
+\TOline{ticks}{true}{\de{Striche an den Achsen}\en{ticks on the axes}}
+\TOline{numbers}{all}{\de{Zahlen an den Strichen: \texttt{all}, \texttt{one} (nur die Eins) oder \texttt{none}}\en{numbers at the ticks: \texttt{all}, \texttt{one} (only the one) or \texttt{none}}}
+\TOline{grid}{none}{\de{Gitter; ohne Wert in der $x_1x_2$-Ebene, sonst eine Liste aus \texttt{x1x2}, \texttt{x2x3}, \texttt{x1x3}}\en{grid; without a value in the $x_1x_2$ plane, otherwise a list of \texttt{x1x2}, \texttt{x2x3}, \texttt{x1x3}}}
+\TOline{labels}{$x_1,x_2,x_3$}{\de{\texttt{xyz}, \texttt{none} oder eine Liste eigener Texte}\en{\texttt{xyz}, \texttt{none} or a list of your own texts}}
+\TOline{color}{black}{\de{Farbe}\en{colour}}
+\TOline{width}{0.5}{\de{Linienbreite in pt}\en{line width in pt}}
+\hhgymPlace{x1, x2, x3}{\{x2=below\}}{\{x3=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{cartscene}
+  \cartAxes[grid={x1x2,x2x3}, numbers=one, to=3]
+\end{cartscene}\quad
+\begin{cartscene}[scale=0.8]
+  \cartAxes[from={-2,-1,-1}, to={3,3,2}, labels=xyz]
+\end{cartscene}\quad
+\begin{cartscene}[dim=2, scale=0.5]
+  \cartAxes[grid, from=-3, to=3, numbers=one]
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartPoint}
+\begin{NewMacroBox}{cartPoint}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Zeichnet Punkte. Mit \texttt{A=(1,2,3)} legt man den Punkt gleich fest.}
+\en{Draws points. \texttt{A=(1,2,3)} defines the point at the same time.}
+\begin{hhgymTable}
+\OptHead
+\TOline{coordinates}{false}{\de{Koordinaten hinter den Namen schreiben}\en{write the coordinates after the name}}
+\TOline{lines}{none}{\de{Hilfslinien: \texttt{path} (Weg entlang der Achsen; in der Ebene Lote auf die Achsen) oder \texttt{box} (Quader)}\en{auxiliary lines: \texttt{path} (way along the axes; in the plane perpendiculars to the axes) or \texttt{box} (cuboid)}}
+\TOline{line color}{black!55}{\de{Farbe der Hilfslinien}\en{colour of the auxiliary lines}}
+\TOline{dot}{true}{\de{Punkt zeichnen, nicht nur Name und Linien}\en{draw the dot, not only name and lines}}
+\TOline{label}{\de{Name}\en{name}}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\TOline{color}{cartpoint}{\de{Farbe}\en{colour}}
+\hhgymPlace[above right]{\de{Name des Punkts}\en{name of the point}}{\{A=left\}}{\{A=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{cartscene}
+  \cartAxes[numbers=one]
+  \cartPoint[lines=box, coordinates, pos=above]{P=(2,3,2)}
+\end{cartscene}\qquad
+\begin{cartscene}[dim=2, scale=0.8]
+  \cartAxes
+  \cartPoint[lines=path, coordinates, color=red!75!black]{P=(3,2)}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartArrow}
+\begin{NewMacroBox}{cartArrow}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektoren}\en{vectors}}}
+\de{Zeichnet Pfeile zu Vektoren. Ohne \texttt{from} beginnt \texttt{AB} im Punkt $A$, alles andere im Ursprung. Zu
+einem Punkt \texttt{A} gehört also sein Ortsvektor $\overrightarrow{OA}$. Mehrere Anfangspunkte zeigen, dass alle
+diese Pfeile denselben Vektor darstellen.}
+\en{Draws arrows for vectors. Without \texttt{from}, \texttt{AB} starts at the point $A$ and everything else at the
+origin. A point \texttt{A} therefore yields its position vector $\overrightarrow{OA}$. Several starting points show
+that all these arrows represent the same vector.}
+\begin{hhgymTable}
+\OptHead
+\TOline{from}{\de{siehe oben}\en{see above}}{\de{Anfangspunkt oder eine Liste davon: \texttt{\{O,A,(1,2,0)\}}}\en{starting point or a list of them: \texttt{\{O,A,(1,2,0)\}}}}
+\TOline{components}{false}{\de{Koordinaten als Weg entlang der Achsen zeigen}\en{show the coordinates as a way along the axes}}
+\TOline{label}{\de{Name}\en{name}}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\TOline{label all}{false}{\de{jeden der Pfeile beschriften, nicht nur den ersten}\en{label each of the arrows, not only the first one}}
+\TOline{color}{cartarrow}{\de{Farbe}\en{colour}}
+\TOline{width}{1}{\de{Linienbreite in pt}\en{line width in pt}}
+\TOline{dashed}{false}{\de{gestrichelt}\en{dashed}}
+\hhgymPlace[0.5]{\de{Name des Vektors; \texttt{x1}, \texttt{x2}, \texttt{x3} für die Koordinaten}\en{name of the vector; \texttt{x1}, \texttt{x2}, \texttt{x3} for the coordinates}}{\{AB=0.7 below\}}{\{AB=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{cartscene}[dim=2, scale=0.7]
+  \cartAxes[grid, numbers=none]
+  \cartArrow[from={(0,0),(1,2),(-3,1)}, components]{a=(3,1)}
+\end{cartscene}\quad
+\begin{cartscene}
+  \cartAxes[numbers=none]
+  \cartArrow[color=black!60, pos={A=0.7 below left, B=below right}]{A,B}
+  \cartArrow[width=1.4]{AB}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartSum}
+\begin{NewMacroBox}{cartSum}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektoren}\en{vectors}}}
+\de{Zeichnet die Addition von zwei oder mehr Vektoren. Für eine Differenz schreibt man \texttt{\{a,-b\}}.}
+\en{Draws the addition of two or more vectors. For a difference write \texttt{\{a,-b\}}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rule}{chain}{\de{\texttt{chain}: Pfeile aneinanderhängen, \texttt{parallelogram}: Parallelogramm aus zwei Vektoren}\en{\texttt{chain}: put the arrows tip to tail, \texttt{parallelogram}: parallelogram of two vectors}}
+\TOline{from}{\de{Ursprung}\en{origin}}{\de{Anfangspunkt}\en{starting point}}
+\TOline{sum label}{\de{Summe}\en{sum}}{\de{Text am Ergebnispfeil oder \texttt{none}}\en{text at the resulting arrow or \texttt{none}}}
+\TOline{sum color}{cartresult}{\de{Farbe des Ergebnispfeils}\en{colour of the resulting arrow}}
+\TOline{label}{\de{Namen}\en{names}}{\de{\texttt{none}: ohne Beschriftungen}\en{\texttt{none}: without labels}}
+\TOline{color}{cartarrow}{\de{Farbe der Summanden}\en{colour of the summands}}
+\TOline{width}{1}{\de{Linienbreite in pt; das Ergebnis ist etwas dicker}\en{line width in pt; the result is slightly thicker}}
+\hhgymPlace[0.5]{\de{Namen der Vektoren, \texttt{sum} für das Ergebnis}\en{names of the vectors, \texttt{sum} for the result}}{\{sum=0.6 below\}}{\{sum=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\cartDefine{a=(3,1), b=(1,2)}
+\begin{cartscene}[dim=2]
+  \cartAxes[grid, numbers=one]
+  \cartSum[pos={sum=above left}]{a,b}
+\end{cartscene}\quad
+\begin{cartscene}[dim=2]
+  \cartAxes[grid, numbers=one]
+  \cartSum[rule=parallelogram]{a,b}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartMultiples}
+\begin{NewMacroBox}{cartMultiples}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektor}\en{vector}}}
+\de{Zeichnet Vielfache eines Vektors nebeneinander.}
+\en{Draws multiples of a vector side by side.}
+\begin{hhgymTable}
+\OptHead
+\TOline{factors}{\{1,2,-1\}}{\de{Liste der Faktoren, auch Brüche}\en{list of the factors, also fractions}}
+\TOline{from}{\de{Ursprung}\en{origin}}{\de{Anfangspunkt des ersten Pfeils}\en{starting point of the first arrow}}
+\TOline{step}{\de{quer zum Vektor}\en{across the vector}}{\de{Verschiebung von Pfeil zu Pfeil}\en{shift from arrow to arrow}}
+\TOline{label}{\de{Vielfaches}\en{multiple}}{\de{\texttt{none}: ohne Beschriftungen}\en{\texttt{none}: without labels}}
+\TOline{color}{cartarrow}{\de{Farbe}\en{colour}}
+\TOline{width}{1}{\de{Linienbreite in pt}\en{line width in pt}}
+\hhgymPlace[0.5]{\de{die Faktoren}\en{the factors}}{\{2=0.8 below\}}{\{2=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{cartscene}[dim=2]
+  \cartAxes[grid, numbers=none]
+  \cartMultiples[factors={1,2,-1,1/2}, from=(0,2), step=(0,-1)]{a}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartSegment}
+\begin{NewMacroBox}{cartSegment}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkte}\en{points}}}
+\de{Strecke zwischen zwei Punkten oder Streckenzug durch mehrere.}
+\en{Segment between two points or a polygonal line through several points.}
+\begin{hhgymTable}
+\OptHead
+\TOline{cycle}{false}{\de{zum Vieleck schließen; auch als letzter Eintrag \texttt{cycle} in der Liste}\en{close to a polygon; also as the last entry \texttt{cycle} of the list}}
+\TOline{dashed}{false}{\de{gestrichelt}\en{dashed}}
+\TOline{label}{none}{\de{Text an der ersten Strecke; ohne Wert ihr Name}\en{text at the first segment; without a value its name}}
+\TOline{color}{black}{\de{Farbe}\en{colour}}
+\TOline{width}{0.8}{\de{Linienbreite in pt}\en{line width in pt}}
+\hhgymPlace[0.5]{\de{der Text}\en{the text}}{0.7 below}{2mm}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\begin{cartscene}
+  \cartAxes[numbers=none, grid]
+  \cartPoint[pos={D=left, E=below}]{D=(3,0,1), E=(1,4,0), F=(0,1,3)}
+  \cartSegment[cycle, color=cartarrow]{D,E,F}
+  \cartSegment[dashed]{O,F}
+\end{cartscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Rechenwege}\en{Worked calculations}}\label{sec:steps}
+\de{Diese Befehle schreiben die ganze Rechnung, untereinander am Gleichheitszeichen ausgerichtet. Das Ergebnis lässt sich
+unter einem Namen weiterverwenden, zum Beispiel in einer Zeichnung. Für alle gelten diese Optionen,
+\cs{cartstepset}\marg{Optionen} setzt sie als Vorgabe:}
+\en{These commands write the whole calculation, aligned at the equals sign. The result can be used again under a
+name, for example in a drawing. These options apply to all of them; \cs{cartstepset}\marg{options} sets them as
+defaults:}
+\newcommand\cartDocSteps{%
+\TOline{layout}{lines}{\de{\texttt{lines}: im Text, \texttt{display}: abgesetzt, \texttt{result}: nur das Ergebnis}\en{\texttt{lines}: in the text, \texttt{display}: displayed, \texttt{result}: only the result}}
+\TOline{gap}{false}{\de{leeres Kästchen statt des Ergebnisses; \texttt{solutions} füllt es}\en{empty box instead of the result; \texttt{solutions} fills it in}}
+\TOline{digits}{2}{\de{Nachkommastellen der Näherung bei Wurzeln}\en{decimal places of the approximation of roots}}}
+\begin{tkzexample}[vbox]
+\cartLength{u}\qquad \cartLength[gap]{v}\qquad \cartLength[layout=result]{v}
+{\hhgymset{solutions}\qquad \cartLength[gap]{v}}
+\end{tkzexample}
+
+\hhgymMacroSection{cartCombine}
+\begin{NewMacroBox}{cartCombine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Linearkombination}\en{linear combination}}}
+\de{Berechnet eine Linearkombination. Mit einem Namen davor wird das Ergebnis gespeichert.}
+\en{Computes a linear combination. With a name in front the result is stored.}
+\begin{hhgymTable}
+\OptHead
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartCombine{x=2u-3v}\qquad \cartCombine{u+t*v}
+\end{tkzexample}
+
+\hhgymMacroSection{cartConnect}
+\begin{NewMacroBox}{cartConnect}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkt}\en{point},\de{Punkt}\en{point}}}
+\de{Verbindungsvektor zweier Punkte: Ende minus Anfang.}
+\en{Vector connecting two points: end minus start.}
+\begin{hhgymTable}
+\OptHead
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartConnect{A,B}\qquad \cartConnect{B,A}
+\end{tkzexample}
+
+\hhgymMacroSection{cartLength}
+\begin{NewMacroBox}{cartLength}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektor}\en{vector}}}
+\de{Betrag eines Vektors. Mit zwei Punkten, etwa \texttt{AB}, ist das ihr Abstand, und der Verbindungsvektor steht
+davor.}
+\en{Length of a vector. For two points such as \texttt{AB} this is their distance, and the connecting vector comes
+first.}
+\begin{hhgymTable}
+\OptHead
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartLength[digits=3]{AB}\qquad \cartLength{(1,t,2)}
+\end{tkzexample}
+
+\hhgymMacroSection{cartUnit}
+\begin{NewMacroBox}{cartUnit}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektor}\en{vector}}}
+\de{Einheitsvektor in Richtung des Vektors.}
+\en{Unit vector in the direction of the vector.}
+\begin{hhgymTable}
+\OptHead
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartUnit{u}
+\end{tkzexample}
+
+\hhgymMacroSection{cartMidpoint}
+\begin{NewMacroBox}{cartMidpoint}{\oarg{\de{Optionen}\en{options}}\marg{\de{Punkt}\en{point},\de{Punkt}\en{point}}}
+\de{Mittelpunkt einer Strecke oder ein anderer Teilpunkt $T$ mit
+$\overrightarrow{AT}=t\cdot\overrightarrow{AB}$. Der Punkt wird unter seinem Namen gespeichert.}
+\en{Midpoint of a segment or another dividing point $T$ with
+$\overrightarrow{AT}=t\cdot\overrightarrow{AB}$. The point is stored under its name.}
+\begin{hhgymTable}
+\OptHead
+\TOline{ratio}{1/2}{\de{der Faktor $t$}\en{the factor $t$}}
+\TOline{name}{M}{\de{Name des Punkts; mit \texttt{ratio} ist \texttt{T} die Vorgabe}\en{name of the point; with \texttt{ratio} the default is \texttt{T}}}
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartMidpoint{A,B}\qquad \cartMidpoint[ratio=1/3]{A,B}\qquad
+\begin{cartscene}[scale=0.8]
+  \cartAxes[numbers=none]
+  \cartSegment{A,B}
+  \cartPoint{A,B,M,T}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartDecompose}
+\begin{NewMacroBox}{cartDecompose}{\oarg{\de{Optionen}\en{options}}\marg{\de{Vektor}\en{vector}}\marg{\de{Vektoren}\en{vectors}}}
+\de{Stellt einen Vektor als Linearkombination anderer Vektoren dar, soweit das möglich ist. Der Weg führt über ein
+Gleichungssystem. Es hat genau eine, keine oder unendlich viele Lösungen, und alle drei Fälle werden beschrieben. Mit dem Nullvektor
+\texttt{(0,0,0)} prüft man so auf lineare Abhängigkeit.}
+\en{Writes a vector as a linear combination of other vectors where possible. The way leads through a system of
+equations. It has exactly one, no or infinitely many solutions, and all three cases are described. With the zero vector
+\texttt{(0,0,0)} this is a test for linear dependence.}
+\begin{hhgymTable}
+\OptHead
+\TOline{names}{\{r,s,t,u\}}{\de{Buchstaben der Koeffizienten}\en{letters of the coefficients}}
+\TOline{store}{---}{\de{Name für die erweiterte Matrix des Gleichungssystems, zum Weiterrechnen mit \textsf{hhgym-cas}}\en{name for the augmented matrix of the system, for further use with \textsf{hhgym-cas}}}
+\cartDocSteps
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDecompose[store=S]{(7,-7,1)}{u,v}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDecompose{(1,2,3)}{u,v}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDecompose{(0,0,0)}{u,v,u+v}
+\end{tkzexample}
+\de{Das gespeicherte System \texttt{S} zeigt und löst \textsf{hhgym-cas}:}
+\en{The stored system \texttt{S} is shown and solved by \textsf{hhgym-cas}:}
+\begin{tkzexample}[vbox]
+$\casMatrix{S}$\qquad $\casSystem{S}{r,s}$
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Einstellungen und Stile}\en{Settings and styles}}\label{sec:common}
+\hhgymCommon{settings}
+\subsection{\de{Vorgaben}\en{Defaults}}
+\begin{NewMacroBox}{cartsceneset}{\marg{\de{Optionen}\en{options}}}
+\de{Vorgaben für alle folgenden Bilder. \cs{cartstepset} macht dasselbe für die Rechenwege. Beide wirken bis zum Ende
+der Gruppe. Breite und Aussehen der Kästchen bei \texttt{gap} ändert man mit der Länge \texttt{\textbackslash cartgapwidth}
+und dem Befehl \texttt{\textbackslash cartgapsolution}.}
+\en{Defaults for all following pictures. \cs{cartstepset} does the same for the calculations. Both work until the end
+of the group. The width and look of the boxes of \texttt{gap} are changed with the length
+\texttt{\textbackslash cartgapwidth} and the command \texttt{\textbackslash cartgapsolution}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Optionen}\en{options}}{scale=0.6}{\de{Optionen der Umgebung \texttt{cartscene}}\en{options of the environment \texttt{cartscene}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+{\cartsceneset{oblique, scale=0.7}\cartstepset{layout=result}
+\begin{cartscene}
+  \cartAxes[numbers=one]\cartArrow{u}
+\end{cartscene}\qquad $\vec u$: \cartLength{u}}
+\end{tkzexample}
+\subsection{\de{Farben und Stile}\en{Colours and styles}}
+\de{Die Farben \texttt{cartpoint}, \texttt{cartarrow}, \texttt{cartresult} und \texttt{cartgrid} lassen sich mit
+\cs{colorlet} umdefinieren, die Stile mit \cs{tikzset}. Die Linienstile wirken nur in der Ebene; im Raum gelten die
+Optionen \texttt{color} und \texttt{width} der Befehle.}
+\en{The colours \texttt{cartpoint}, \texttt{cartarrow}, \texttt{cartresult} and \texttt{cartgrid} can be redefined
+with \cs{colorlet}, the styles with \cs{tikzset}. The line styles only work in the plane; in space the options
+\texttt{color} and \texttt{width} of the commands apply.}
+\begin{hhgymStyles}
+\hhgymStyle{text}{cart label}{font=\textbackslash small, inner sep=1.5pt}{\de{Beschriftungen, Ebene und Raum}\en{labels, plane and space}}
+\hhgymStyle{text}{cart number}{font=\textbackslash scriptsize, inner sep=1pt}{\de{Zahlen an den Achsen, Ebene und Raum}\en{numbers on the axes, plane and space}}
+\hhgymStyle{line}{cart line}{line join=round}{\de{Strecken und Pfeile}\en{segments and arrows}}
+\hhgymStyle{line}{cart tip}{-\{Stealth[length=5pt]\}}{\de{Pfeilspitzen}\en{arrow tips}}
+\hhgymStyle{line}{cart axis}{---}{\de{Achsen, zusätzlich zu den Optionen}\en{axes, in addition to the options}}
+\hhgymStyle{line}{cart grid}{---}{\de{Gitterlinien}\en{grid lines}}
+\hhgymStyle{line}{cart scene}{---}{\de{das ganze Bild}\en{the whole picture}}
+\end{hhgymStyles}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+\tikzset{cart label/.append style={font=\large}, cart grid/.style={densely dotted},
+  cart tip/.style={-{Latex[length=8pt]}}}
+\colorlet{cartarrow}{violet}\colorlet{cartgrid}{black!60}
+\node{\begin{cartscene}[dim=2]
+  \cartAxes[grid, numbers=one]\cartArrow{a,b}
+\end{cartscene}};
+\end{tikzpicture}
+\end{tkzexample}

@@ -26,6 +26,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [hhgym-numerics](hhgym-numerics/) | Numerische Verfahren Schritt für Schritt: im Bild, als Tabelle und als Rechenweg. | [de](hhgym-numerics/hhgym-numerics-doc-de.pdf), [en](hhgym-numerics/hhgym-numerics-doc-en.pdf) |
 | [hhgym-relativity](hhgym-relativity/) | Raumzeitdiagramme der Relativitätstheorie: Einen Vorgang einmal beschreiben und aus jedem Bezugssystem zeichnen. | [de](hhgym-relativity/hhgym-relativity-doc-de.pdf), [en](hhgym-relativity/hhgym-relativity-doc-en.pdf) |
 | [hhgym-sets](hhgym-sets/) | Mengen im Bild: Ein Ausdruck genügt, und der richtige Bereich wird gefüllt. | [de](hhgym-sets/hhgym-sets-doc-de.pdf), [en](hhgym-sets/hhgym-sets-doc-en.pdf) |
+| [hhgym-cartesian](hhgym-cartesian/) | Analytische Geometrie: Punkte und Vektoren im Koordinatensystem, mit Rechenweg. | [de](hhgym-cartesian/hhgym-cartesian-doc-de.pdf), [en](hhgym-cartesian/hhgym-cartesian-doc-en.pdf) |
 | [hhgym-solids](hhgym-solids/) | Körper im Raum: schneiden, aufklappen, durchbohren und ausmessen. | [de](hhgym-solids/hhgym-solids-doc-de.pdf), [en](hhgym-solids/hhgym-solids-doc-en.pdf) |
 | [hhgym-sphere](hhgym-sphere/) | Geometrie auf der Kugel: Großkreise, Dreiecke und Winkel zeichnen und messen. | [de](hhgym-sphere/hhgym-sphere-doc-de.pdf), [en](hhgym-sphere/hhgym-sphere-doc-en.pdf) |
 | [hhgym-spirograph](hhgym-spirograph/) | Das Zeichenspielzeug aus Zahnrad und Stift, mit der Mathematik dahinter. | [de](hhgym-spirograph/hhgym-spirograph-doc-de.pdf), [en](hhgym-spirograph/hhgym-spirograph-doc-en.pdf) |
@@ -83,7 +84,7 @@ TEXINPUTS=/pfad/zu/hhgym-tex//: LUAINPUTS=/pfad/zu/hhgym-tex//: lualatex datei.t
   `\solarValue`, `\spirographValue`, `\flValue`, `\curveValue`, `\waveValue`, `\luxValue`, `\setsValue`, `\logicValue`, `\relValue`, `\euclidValue`, `\arithValue`, jeweils mit `…RawValue`).
 - Rechenausdrücke in Optionen: Winkelfunktionen (`sin`, `cos`, `tan`, `asin`, `atan` …) rechnen in allen
   Paketen in Grad wie TikZ; `rad(x)` und `deg(x)` rechnen um.
-- Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`, `spacecurvescene`, `wavescene`, `luxscene`, `setsscene`, `spacetimescene`, `euclidscene`),
+- Szenen als Umgebung `<name>scene` (z. B. `spherescene`, `mapscene`, `celestialscene`, `spacecurvescene`, `wavescene`, `luxscene`, `setsscene`, `spacetimescene`, `euclidscene`, `cartscene`),
   Voreinstellungen mit `\<paket>set`.
 - `\hhgymset{language=auto|de|en, solutions=true|false, print=color|bw}` gilt für alle Pakete:
   `language=auto` folgt babel, `solutions` schaltet Lösungen (`\hhgymIfSolutions{mit}{ohne}`),
@@ -107,7 +108,7 @@ TEXINPUTS=/pfad/zu/hhgym-tex//: LUAINPUTS=/pfad/zu/hhgym-tex//: lualatex datei.t
 **Wo ein Lua-Modul liegt:** allgemeine Rechnungen in `hhgym-cas`, gemeinsame Werkzeuge ohne Fachwissen in
 `hhgym-base`, alles Fachliche im Ordner des Pakets, zu dem es gehört (`hhgym-<paket>-calc-<modul>.lua`).
 
-- hhgym-solids braucht
+- hhgym-solids und hhgym-cartesian brauchen
   [luadraw](https://github.com/pfradin/luadraw) und LuaLaTeX.
 - hhgym-euclid braucht LuaLaTeX sowie tkz-euclide und tkz-elements ab Version 6.00c
   (Oktober 2026), also ein aktuelles TeX Live.

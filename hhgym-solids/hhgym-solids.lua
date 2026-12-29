@@ -1561,7 +1561,8 @@ local function viewsetup(sc)
       local az, el = View.angles(o.oblique, l[1], l[2])
       l = {az, el}
     end
-    vd = {"xz", l[1], l[2], oblique = true}
+    -- oblique plane=yz: yz-Ebene in wahrer Groesse, x-Achse nach links unten
+    vd = {trim(stripbraces(o["oblique plane"] or "xz")) == "yz" and "yz" or "xz", l[1], l[2], oblique = true}
   end
   return vd, central
 end
@@ -2377,6 +2378,7 @@ function Scene:render(file)
   for _, it in ipairs(items) do
     if it.kind == "solid" and not it.sol.hiddenall then nfac = nfac + #it.sol.P.facets end
   end
+  local arrowcolors = 0
   local method = o.method and trim(o.method) or "auto"
   local exact
   if method == "exact" then exact = true
@@ -2804,6 +2806,12 @@ function Scene:render(file)
       local arrows = 0
       if op.arrow or op["->"] then arrows = 1 end
       if op["<->"] then arrows = 2 end
+      if arrows > 0 and exact and col:find("!", 1, true) then
+        -- luadraw mischt die Farbe der Pfeilspitze selbst und braucht dafuer einen Namen
+        arrowcolors = arrowcolors + 1
+        g:Writeln("\\colorlet{solidarrow" .. arrowcolors .. "}{" .. col .. "}")
+        col = "solidarrow" .. arrowcolors
+      end
       local pts = it.pts
       if it.lift then
         pts = {}

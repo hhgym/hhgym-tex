@@ -1,0 +1,114 @@
+%% hhgym-cartesian.sty -- Analytische Geometrie: Punkte, Vektoren und Rechenwege im Koordinatensystem
+%%
+%% Version und Datum: \ProvidesPackage (unten), einzige Stelle
+%% Teil der Sammlung hhgym-tex: https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig
+%%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
+%% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
+%%
+%% Nur LuaLaTeX.  Genau gerechnet wird mit hhgym-cas (Rechnung:
+%% hhgym-cartesian-calc-objects.lua), im Raum gezeichnet mit hhgym-solids
+%% (Zeichnung: hhgym-cartesian.lua).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-cartesian}[2026/12/29 v0.1 Analytische Geometrie mit TikZ und LuaLaTeX]
+\RequirePackage{hhgym-base}[2026/12/24]
+\ifluatex\else
+  \PackageError{hhgym-cartesian}{hhgym-cartesian needs LuaLaTeX}{Compile with lualatex.}
+  \expandafter\endinput
+\fi
+\RequirePackage{amsmath}
+\RequirePackage{hhgym-cas}[2026/12/29]
+\RequirePackage{hhgym-solids}[2026/12/29]
+\usetikzlibrary{arrows.meta}
+\hhgym@setversion\cart@version{hhgym-cartesian}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{cartarrow}{RGB}{20,95,150}
+\definecolor{cartresult}{RGB}{190,40,35}
+\colorlet{cartpoint}{black}
+\colorlet{cartgrid}{black!18}
+\tikzset{
+  cart scene/.style={},
+  cart label/.style={font=\small, inner sep=1.5pt},
+  cart number/.style={font=\scriptsize, inner sep=1pt},
+  cart line/.style={line join=round},
+  cart axis/.style={},
+  cart grid/.style={},
+  cart tip/.style={-{Stealth[length=5pt]}},
+}
+\directlua{hhgymcart = require('hhgym-cartesian') hhgymcart.install(tsolids)}
+
+%--------------------------------------------------------------------------
+% Szene
+%--------------------------------------------------------------------------
+\def\cart@scenedefaults{}
+\newcommand\cartsceneset[1]{\edef\cart@scenedefaults{\unexpanded\expandafter{\cart@scenedefaults}\unexpanded{#1},}}
+\newif\ifcart@space
+\newenvironment{cartscene}[1][]{%
+  \hhgym@setlang
+  \protected@edef\cart@o{\cart@scenedefaults#1}%
+  \directlua{
+    local r = hhgymcart.begin([==[\unexpanded\expandafter{\cart@o}]==], {bw=\ifhhgym@bw true\else false\fi,
+      solutions=\ifhhgym@solutions true\else false\fi, lang='\hhgym@lg'})
+    token.set_macro(hhgym_cct, 'cart@solidopts', r or '')
+    token.set_macro('cart@dim', r and '3' or '2')}%
+  \ifnum\cart@dim=3 \cart@spacetrue\else\cart@spacefalse\fi
+  \ifcart@space
+    \edef\cart@tmp{\noexpand\solidscene[\unexpanded\expandafter{\cart@solidopts}]}\cart@tmp
+  \fi
+  \directlua{hhgymcart.opened()}%
+  \ignorespaces
+}{%
+  \directlua{hhgymcart.finish()}%
+  \ifcart@space\endsolidscene\fi
+}
+\def\cart@add#1#2#3{%
+  \begingroup
+    \protected@edef\cart@o{#2}\protected@edef\cart@a{#3}%
+    \directlua{hhgymcart.add('#1', [==[\unexpanded\expandafter{\cart@o}]==], [==[\unexpanded\expandafter{\cart@a}]==])}%
+  \endgroup\ignorespaces}
+\newcommand\cartAxes[1][]{\cart@add{axes}{#1}{}}
+\newcommand\cartPoint[2][]{\cart@add{point}{#1}{#2}}
+\newcommand\cartArrow[2][]{\cart@add{arrow}{#1}{#2}}
+\newcommand\cartSum[2][]{\cart@add{sum}{#1}{#2}}
+\newcommand\cartMultiples[2][]{\cart@add{multiples}{#1}{#2}}
+\newcommand\cartSegment[2][]{\cart@add{segment}{#1}{#2}}
+
+%--------------------------------------------------------------------------
+% Festlegen, Anzeigen, Werte
+%--------------------------------------------------------------------------
+\newcommand\cartDefine[1]{\directlua{hhgymcart.define([==[\detokenize{#1}]==])}\ignorespaces}
+\newcommand\cartClear[1]{\directlua{hhgymcart.clear([==[\detokenize{#1}]==])}\ignorespaces}
+\newcommand\cartShow[2][]{\begingroup\hhgym@setlang
+  \hhgym@query{hhgym-cartesian}{show({lang='\hhgym@lg',opts=[==[\detokenize{#1}]==],expr=[==[\detokenize{#2}]==]})}%
+  \hhgym@result\endgroup}
+\newcommand\cartRawValue[2]{\directlua{tex.sprint(hhgymcart.value([==[\detokenize{#1}]==],[==[\detokenize{#2}]==]))}}
+\newcommand\cartValue[3][]{\begingroup
+  \edef\cart@v{\cartRawValue{#2}{#3}}%
+  \pgfkeys{/pgf/number format/.cd,#1}\pgfmathprintnumber{\cart@v}\endgroup}
+
+%--------------------------------------------------------------------------
+% Rechenwege
+%--------------------------------------------------------------------------
+\def\cart@stepdefaults{}
+\newcommand\cartstepset[1]{\edef\cart@stepdefaults{\unexpanded\expandafter{\cart@stepdefaults}\unexpanded{#1},}}
+\def\cart@steps#1#2#3#4{\begingroup
+  \hhgym@setlang
+  \hhgym@query{hhgym-cartesian}{steps({what='#1',lang='\hhgym@lg',
+    opts=[==[\detokenize\expandafter{\cart@stepdefaults}\detokenize{#2}]==],
+    expr=[==[\detokenize{#3}]==],second=[==[\detokenize{#4}]==]})}%
+  \hhgym@result\endgroup}
+\newcommand\cartCombine[2][]{\cart@steps{combine}{#1}{#2}{}}
+\newcommand\cartConnect[2][]{\cart@steps{connect}{#1}{#2}{}}
+\newcommand\cartLength[2][]{\cart@steps{length}{#1}{#2}{}}
+\newcommand\cartUnit[2][]{\cart@steps{unit}{#1}{#2}{}}
+\newcommand\cartMidpoint[2][]{\cart@steps{midpoint}{#1}{#2}{}}
+\newcommand\cartDecompose[3][]{\cart@steps{decompose}{#1}{#2}{#3}}
+% leeres Kaestchen, mit Loesungen der Inhalt
+\newlength\cartgapwidth \setlength\cartgapwidth{4em}
+\newcommand\cartgap[1]{\text{\hhgym@gapbox{\cartgapwidth}{\cartgapsolution}{#1}}}
+\newcommand\cartgapsolution[1]{\textcolor{red!75!black}{#1}}
+\endinput
