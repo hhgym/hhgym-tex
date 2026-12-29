@@ -1,14 +1,14 @@
 -- hhgym-stochastics.lua -- Rechenkern von hhgym-stochastics (Baeume, Tafeln, Einheitsquadrat)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Modelle und Wahrscheinlichkeiten: hhgym-base-probability.lua, Brueche: hhgym-cas-rational.lua.
+-- Modelle und Wahrscheinlichkeiten: hhgym-stochastics-calc-probability.lua, Brueche: hhgym-cas-rational.lua.
 -- Die Funktionen bekommen eine Tabelle q: spec (Modell als Text), opts (Optionen als Text),
 -- language, notation, complement, format, digits, solutions, bei Textbefehlen expr.
 -- M.run zeichnet und schreibt eine Ergebnisdatei, die uebrigen geben LaTeX-Text zurueck.
 local M = {}
 local K = require("hhgym-base")
 local Q = require("hhgym-cas-rational")
-local P = require("hhgym-base-probability")
+local P = require("hhgym-stochastics-calc-probability")
 local S = require("hhgym-cas-expr")
 local D = require("hhgym-base-draw")
 local warn = K.warner("hhgym-stochastics")

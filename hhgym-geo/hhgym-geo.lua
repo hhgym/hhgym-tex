@@ -1394,8 +1394,8 @@ end
 ---------------------------------------------------------------------------
 -- Datum, Sonnenstand
 ---------------------------------------------------------------------------
--- Zeit und Sonnenstand kommen aus dem Astronomiekern hhgym-base-astro
-local Astro = require('hhgym-base-astro')
+-- Zeit und Sonnenstand kommen aus dem Astronomiekern hhgym-astro-calc-astro
+local Astro = require('hhgym-astro-calc-astro')
 local Pl = require('hhgym-base-place')
 local function parsedate(ds, ts) return Astro.parsejd(ds, ts, 12) end
 local subsolar = Astro.subsolar

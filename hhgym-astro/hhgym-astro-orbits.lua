@@ -3,10 +3,10 @@
 --
 -- Erweitert die Tabelle A von hhgym-astro.lua um Zeichenbefehle fuer Bahnen
 -- (Kepler-Bahnen, Flaechensatz, Hohmann-Transfer, Lagrange-Punkte,
--- Roche-Potential, Bahnen im Feld mehrerer Massen). Rechnung in hhgym-base-orbits.
+-- Roche-Potential, Bahnen im Feld mehrerer Massen). Rechnung in hhgym-astro-calc-orbits.
 local K = require('hhgym-base')
 local U = require('hhgym-base-units')
-local O = require('hhgym-base-orbits')
+local O = require('hhgym-astro-calc-orbits')
 
 local sqrt, sin, cos, pi, abs = math.sqrt, math.sin, math.cos, math.pi, math.abs
 local rad, deg = math.rad, math.deg

@@ -1,9 +1,9 @@
 -- hhgym-arithmetic-roots.lua -- Quadratwurzeln mit dem Heron-Verfahren
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Gerechnet und gezeichnet wird in hhgym-base-heron.lua.
+-- Gerechnet und gezeichnet wird in hhgym-arithmetic-calc-heron.lua.
 return function(T)
 local K, N, Q, R, warn = T.K, T.N, T.Q, T.R, T.warn
-local H = require("hhgym-base-heron")
+local H = require("hhgym-arithmetic-calc-heron")
 local max, min, floor = math.max, math.min, math.floor
 local function m(s) return "$" .. s .. "$" end
 

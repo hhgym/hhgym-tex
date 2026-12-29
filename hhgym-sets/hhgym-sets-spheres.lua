@@ -1,14 +1,14 @@
 -- hhgym-sets-spheres.lua -- Bibliothek spheres: Mengen als Kugeln im Raum
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung: hhgym-base-spheres.lua. Die Flaechen werden als PNG-Bild berechnet, alle
+-- Rechnung: hhgym-sets-calc-spheres.lua. Die Flaechen werden als PNG-Bild berechnet, alle
 -- Linien und Texte darueber sind Vektoren.
 local N = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
-local B = require("hhgym-base-spheres")
+local B = require("hhgym-sets-calc-spheres")
 local PNG = require("hhgym-base-png")
-local S = require("hhgym-base-sets")
+local S = require("hhgym-sets-calc-sets")
 local View = require("hhgym-base-view")
 local T = require("hhgym-sets")
 local items, set_names = T.tools.items, T.tools.names

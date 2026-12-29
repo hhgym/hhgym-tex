@@ -1,10 +1,10 @@
 -- hhgym-lux-atmosphere.lua -- Bibliothek atmosphere: Halos, Glorie, Abendrot, Himmelslicht
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Eintraege T.cmd.<name> wie in hhgym-lux.lua, Kennwerte in e.values. Rechnung in hhgym-base-atmosphere.
+-- Eintraege T.cmd.<name> wie in hhgym-lux.lua, Kennwerte in e.values. Rechnung in hhgym-lux-calc-atmosphere.
 return function(T)
 local K, C = T.K, T.C
-local AT = require("hhgym-base-atmosphere")
+local AT = require("hhgym-lux-calc-atmosphere")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local V, U = T.vec, T.out
 local add, sub, unit, dir, len, dot = V.add, V.sub, V.unit, V.dir, V.len, V.dot

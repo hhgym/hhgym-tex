@@ -3,9 +3,9 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Wird von hhgym-geo.lua bei Bedarf geladen: return function(G, I, OPS).
--- Raster lesen: hhgym-base-dem.lua; mitgelieferte Raster: hhgym-geo-dem-<name>.dat.
+-- Raster lesen: hhgym-geo-calc-dem.lua; mitgelieferte Raster: hhgym-geo-dem-<name>.dat.
 return function(G, I, OPS)
-local D = require('hhgym-base-dem')
+local D = require('hhgym-geo-calc-dem')
 local PL = require('hhgym-base-place')
 local floor, ceil, abs, max, min, sin, cos, rad, sqrt = math.floor, math.ceil, math.abs, math.max, math.min, math.sin, math.cos, math.rad, math.sqrt
 local fmt = string.format

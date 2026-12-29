@@ -6,7 +6,7 @@
 -- Die Farbbilder sind PNG-Dateien neben der Ergebnisdatei (\jobname-cplx<n>.png).
 return function(T)
 local K, B, D, R, G, Pl, warn = T.K, T.B, T.D, T.R, T.G, T.Pl, T.warn
-local Cf, Dc, View = require("hhgym-base-conformal"), require("hhgym-base-domaincolor"), require("hhgym-base-view")
+local Cf, Dc, View = require("hhgym-complex-calc-conformal"), require("hhgym-complex-calc-domaincolor"), require("hhgym-base-view")
 local Q = require("hhgym-cas-rational")
 local X, S0 = T.geo, T.maps
 local abs, min, max, cos, sin, rad, deg, floor, ceil, pi = math.abs, math.min, math.max, math.cos, math.sin, math.rad, math.deg, math.floor, math.ceil, math.pi

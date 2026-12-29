@@ -2,7 +2,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter. Rechnung: hhgym-cas-logic.lua, Tafel und Tabelle: hhgym-logic.lua.
 local M = {}
 local K = require("hhgym-base")
-local S = require("hhgym-base-sets")
+local S = require("hhgym-sets-calc-sets")
 local L = require("hhgym-cas-logic")
 local D = require("hhgym-base-draw")
 local warn = K.warner("hhgym-sets")

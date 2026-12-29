@@ -3,9 +3,9 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Wird von hhgym-geo.lua bei Bedarf geladen: return function(G, I, OPS).
--- Rechnung: hhgym-base-geodesy.lua (UTM, MGRS, World Magnetic Model WMM2025).
+-- Rechnung: hhgym-geo-calc-geodesy.lua (UTM, MGRS, World Magnetic Model WMM2025).
 return function(G, I, OPS)
-local GD = require('hhgym-base-geodesy')
+local GD = require('hhgym-geo-calc-geodesy')
 local floor, ceil, abs, max, min, sin, cos, rad, deg, sqrt = math.floor, math.ceil, math.abs, math.max, math.min, math.sin, math.cos, math.rad, math.deg, math.sqrt
 local fmt = string.format
 local num, PT = I.num, I.PT
@@ -148,7 +148,7 @@ end
 -- Erdmagnetfeld: Linien gleicher Missweisung, Inklination oder Staerke
 ---------------------------------------------------------------------------
 OPS.isogonic = function(o)
-  local Dm = require('hhgym-base-dem')
+  local Dm = require('hhgym-geo-calc-dem')
   local yr = year(o)
   local kind = o.kind or 'declination'
   local st = 3

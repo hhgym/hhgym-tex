@@ -8,7 +8,7 @@
 return function(T)
 if not T.tank then require("hhgym-waves-tank")(T) end
 local K, D, W, R = T.K, T.D, T.W, T.R
-local View, E, N = require("hhgym-base-view"), require("hhgym-base-seismic"), require("hhgym-cas-num")
+local View, E, N = require("hhgym-base-view"), require("hhgym-waves-calc-seismic"), require("hhgym-cas-num")
 local warn, num, fmt, quantity, sty, cmd = R.warn, R.num, K.fmt, T.quantity, T.sty, T.cmd
 local pi, sin, cos, sqrt, abs, exp = math.pi, math.sin, math.cos, math.sqrt, math.abs, math.exp
 local max, min, floor, ceil, huge = math.max, math.min, math.floor, math.ceil, math.huge

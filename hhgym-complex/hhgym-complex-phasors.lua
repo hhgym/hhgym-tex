@@ -5,7 +5,7 @@
 -- Texte: cplxImpedanceSteps, cplxACPowerSteps
 return function(T)
 local K, R, G, Pl, warn = T.K, T.R, T.G, T.Pl, T.warn
-local N, Cf = require("hhgym-base-network"), require("hhgym-base-conformal")
+local N, Cf = require("hhgym-complex-calc-network"), require("hhgym-complex-calc-conformal")
 local X, S0 = T.geo, T.maps
 local at = T.parts.at
 local abs, min, max, cos, sin, sqrt, rad, deg, floor, pi, atan, huge = math.abs, math.min, math.max, math.cos, math.sin, math.sqrt, math.rad, math.deg, math.floor, math.pi, math.atan, math.huge

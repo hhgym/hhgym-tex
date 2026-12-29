@@ -17,6 +17,12 @@ if tl then
     return "\n\tnicht in den Paketen: " .. name
   end)
 end
+-- Aeltere Staende haben manche Module noch in hhgym-base
+table.insert(package.searchers, function(name)
+  local m = name:match("^hhgym%-%a+%-calc%-(.+)$") or name:match("^hhgym%-cas%-(.+)$")
+  local p = m and package.searchpath("hhgym-base-" .. m, package.path)
+  if p then return assert(loadfile(p)), p end
+end)
 local function find(name, ...)
   local f = io.open(name) if f then f:close() return name end
   for _, d in ipairs(pkgs) do

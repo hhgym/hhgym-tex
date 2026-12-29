@@ -5,9 +5,9 @@
 -- Text: cplxProjectSteps. Raumpunkte sind Listen {X, Y, Z}; verdeckte Linien kommen vor der Kugelflaeche.
 return function(T)
 local K, R, G, Pl, warn = T.K, T.R, T.G, T.Pl, T.warn
-local St, View, Dc = require("hhgym-base-stereographic"), require("hhgym-base-view"), require("hhgym-base-domaincolor")
+local St, View, Dc = require("hhgym-complex-calc-stereographic"), require("hhgym-base-view"), require("hhgym-complex-calc-domaincolor")
 local X, S0, Co = T.geo, T.maps, T.colors
-local inf = require("hhgym-base-moebius").inf
+local inf = require("hhgym-complex-calc-moebius").inf
 local abs, min, max, cos, sin, tan, rad, deg, floor, ceil, sqrt, pi = math.abs, math.min, math.max, math.cos, math.sin, math.tan, math.rad, math.deg, math.floor, math.ceil, math.sqrt, math.pi
 local function fail(s) error({ s }, 0) end
 

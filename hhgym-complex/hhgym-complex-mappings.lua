@@ -7,7 +7,7 @@
 -- In der Umgebung complexplane wird nur das Bild gezeichnet.
 return function(T)
 local K, B, R, G, Pl, warn = T.K, T.B, T.R, T.G, T.Pl, T.warn
-local Cf, Mb = require("hhgym-base-conformal"), require("hhgym-base-moebius")
+local Cf, Mb = require("hhgym-complex-calc-conformal"), require("hhgym-complex-calc-moebius")
 local E, X = T.parts, T.geo
 local pt, at, hide = E.pt, E.at, E.hide
 local abs, min, max, cos, sin, rad, deg, atan, floor, ceil, sqrt, exp = math.abs, math.min, math.max, math.cos, math.sin, math.rad, math.deg, math.atan, math.floor, math.ceil, math.sqrt, math.exp

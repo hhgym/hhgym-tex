@@ -2,11 +2,11 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Eintraege T.cmd.<name> wie in hhgym-lux.lua, Kennwerte in e.values. Die Formeln
--- stehen in hhgym-base-optics (Beugung, Schichten) und hhgym-base-waves (Wellenfelder, Huygens).
+-- stehen in hhgym-lux-calc-optics (Beugung, Schichten) und hhgym-waves-calc-waves (Wellenfelder, Huygens).
 -- Versuchsgroessen sind Meter (T.length liest Einheiten), gezeichnet wird schematisch.
 return function(T)
 local K, O, C = T.K, T.O, T.C
-local WV, NU = require("hhgym-base-waves"), require("hhgym-cas-num")
+local WV, NU = require("hhgym-waves-calc-waves"), require("hhgym-cas-num")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local V, U = T.vec, T.out
 local add, sub, unit, dir, perp, len = V.add, V.sub, V.unit, V.dir, V.perp, V.len

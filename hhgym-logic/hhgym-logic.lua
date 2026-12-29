@@ -11,7 +11,7 @@ local K = require("hhgym-base")
 local S = require("hhgym-cas-expr")
 local L = require("hhgym-cas-logic")
 local D = require("hhgym-base-draw")
-local W = require("hhgym-base-laws")
+local W = require("hhgym-logic-calc-laws")
 local warn = K.warner("hhgym-logic")
 M.warn = warn
 
@@ -260,7 +260,7 @@ local function build(q, m)
     local C, w = {}, #B.rows[1]
     local from = K.bool(m.index, false) and 2 or 1
     for i = 1, #B.rows do for j = from, w do C[#C + 1] = { i, j } end end
-    local rnd = require("hhgym-base-predicates").random(tonumber(m.seed) or 1)
+    local rnd = require("hhgym-logic-calc-predicates").random(tonumber(m.seed) or 1)
     for i = #C, 2, -1 do local j = rnd(i); C[i], C[j] = C[j], C[i] end
     for i = 1, math.min(#C, tonumber(m.gaps) or #C // 3) do
       local r, j = B.rows[C[i][1]], C[i][2]

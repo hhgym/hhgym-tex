@@ -1,12 +1,12 @@
 -- hhgym-astro-observe.lua -- Bibliothek sky von hhgym-astro: Beobachtungsplanung
 -- nach dem Vorbild von STARALT (Hoehe ueber die Nacht, Bahn am Himmel,
 -- Sichtbarkeit ueber das Jahr, beobachtbare Zeit), Auf- und Untergaenge,
--- Daemmerung. Rechnungen in hhgym-base-observe.
+-- Daemmerung. Rechnungen in hhgym-astro-calc-observe.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
-local AS = require('hhgym-base-astro')
-local E = require('hhgym-base-ephem')
-local O = require('hhgym-base-observe')
+local AS = require('hhgym-astro-calc-astro')
+local E = require('hhgym-astro-calc-ephem')
+local O = require('hhgym-astro-calc-observe')
 local floor, abs = math.floor, math.abs
 local sin, cos, rad = math.sin, math.cos, math.rad
 
@@ -375,7 +375,7 @@ return function(A, H)
     return "astro star M"
   end
   A.skychart = guard(function(reg, date, spec, defsite, lang)
-    SD = SD or require('hhgym-base-skydata')
+    SD = SD or require('hhgym-astro-calc-skydata')
     local m = K.parse(spec).map
     local site = siteof(m, reg, defsite)
     local jd = A.jdof(date) - site.tz / 24

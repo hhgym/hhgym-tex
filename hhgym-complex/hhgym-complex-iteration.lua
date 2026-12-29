@@ -4,7 +4,7 @@
 -- Bilder: cplxIterate (Bahn), cplxParameter (Werte von c). Text: cplxIterateTable
 return function(T)
 local K, B, R, G, Pl, warn = T.K, T.B, T.R, T.G, T.Pl, T.warn
-local It, Dc = require("hhgym-base-iteration"), require("hhgym-base-domaincolor")
+local It, Dc = require("hhgym-complex-calc-iteration"), require("hhgym-complex-calc-domaincolor")
 local X, S0, Co = T.geo, T.maps, T.colors
 local at = T.parts.at
 local abs, min, max, floor, sqrt, deg, atan, pi, cos, sin = math.abs, math.min, math.max, math.floor, math.sqrt, math.deg, math.atan, math.pi, math.cos, math.sin

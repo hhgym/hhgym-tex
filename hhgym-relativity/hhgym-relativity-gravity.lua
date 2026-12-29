@@ -2,13 +2,13 @@
 -- Schwarzen Loch, Kruskal- und Penrose-Diagramm, Trichterflaeche, freier Fall, Lichtwege,
 -- Bahnen, Uhren im Schwerefeld, GPS
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Einheiten: r in Schwarzschild-Radien r_s, Zeiten in r_s/c. Formeln: hhgym-base-schwarzschild
+-- Einheiten: r in Schwarzschild-Radien r_s, Zeiten in r_s/c. Formeln: hhgym-relativity-calc-schwarzschild
 return function(T)
 local K, D = T.K, T.D
 local cmd, str, num, warn, number, join = T.cmd, T.str, T.I.num, T.I.warn, T.number, T.join
 local sqrt, abs, min, max, floor, pi = math.sqrt, math.abs, math.min, math.max, math.floor, math.pi
 local sin, cos, rad, deg = math.sin, math.cos, math.rad, math.deg
-local S = require("hhgym-base-schwarzschild")
+local S = require("hhgym-relativity-calc-schwarzschild")
 local P = T.parts()
 local f, caption, plane, curve, legend, ellipse = P.f, P.caption, P.plane, P.curve, P.legend, P.ellipse
 local C = 299792458                          -- m/s

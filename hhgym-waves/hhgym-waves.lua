@@ -5,12 +5,12 @@
 --   T.run{cmd=, defs={{name, spec}, ...}, opts=, args={...}, versus=, a=, b=, hash=, outfile=}
 --        schreibt eine TeX-Datei mit PGF-Code (gelesen von hhgym-waves.sty)
 --   T.value(defs, name, key)   Wert als Text fuer \waveValue
--- Die Wellenrechnung steht in hhgym-base-waves.lua, Lesen und Ausgabe in hhgym-base-draw.lua.
+-- Die Wellenrechnung steht in hhgym-waves-calc-waves.lua, Lesen und Ausgabe in hhgym-base-draw.lua.
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
 local Pl = require("hhgym-base-place")
-local W = require("hhgym-base-waves")
+local W = require("hhgym-waves-calc-waves")
 local N = require("hhgym-cas-num")
 local R = D.reader("hhgym-waves")
 local warn, num, fmt, trim = R.warn, R.num, K.fmt, K.trim

@@ -1,7 +1,7 @@
 -- hhgym-stochastics-simulation.lua -- Bibliothek simulation: Zufallsversuche am Rechner
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Versuche in hhgym-base-simulation.lua; Diagramme wie in hhgym-stochastics-inference.lua. Jede
+-- Versuche in hhgym-stochastics-calc-simulation.lua; Diagramme wie in hhgym-stochastics-inference.lua. Jede
 -- Simulation steht in compute.<name> und wird von Bild und Text (\stochSimValue) gemeinsam
 -- benutzt: gleiche Optionen und gleicher Startwert liefern gleiche Zahlen.
 -- q wie in hhgym-stochastics-distributions.lua, dazu arg = Pflichtargument.
@@ -11,10 +11,10 @@ local L = require("hhgym-stochastics-distributions")
 local F = require("hhgym-stochastics-inference")
 local K = require("hhgym-base")
 local Q = require("hhgym-cas-rational")
-local P = require("hhgym-base-probability")
+local P = require("hhgym-stochastics-calc-probability")
 local V = require("hhgym-cas-distributions")
 local I = require("hhgym-cas-inference")
-local S = require("hhgym-base-simulation")
+local S = require("hhgym-stochastics-calc-simulation")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
 local N = require("hhgym-cas-num")

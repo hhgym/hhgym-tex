@@ -1,13 +1,13 @@
 -- hhgym-astro-coordinates.lua -- Bibliothek coordinates von hhgym-astro: Sternzeit,
 -- Oerter von Himmelskoerpern, Umrechnung zwischen Koordinatensystemen (Werte, Tabellen,
--- Rechenwege, Himmelskugel, Himmelskarte). Rechnung: hhgym-base-coordinates.
+-- Rechenwege, Himmelskugel, Himmelskarte). Rechnung: hhgym-astro-calc-coordinates.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
-local AS = require('hhgym-base-astro')
-local E = require('hhgym-base-ephem')
-local O = require('hhgym-base-observe')
-local TZ = require('hhgym-base-timezone')
-local C = require('hhgym-base-coordinates')
+local AS = require('hhgym-astro-calc-astro')
+local E = require('hhgym-astro-calc-ephem')
+local O = require('hhgym-astro-calc-observe')
+local TZ = require('hhgym-astro-calc-timezone')
+local C = require('hhgym-astro-calc-coordinates')
 local V = require('hhgym-cas-vec')
 local View = require('hhgym-base-view')
 local Pr = require('hhgym-base-projection')
@@ -696,7 +696,7 @@ return function(A, H)
   ---------------------------------------------------------------------------
   local SD
   A.coordmap = guard(function(reg, date, list, spec, defsite, lang)
-    SD = SD or require('hhgym-base-skydata')
+    SD = SD or require('hhgym-astro-calc-skydata')
     local m = K.parse(spec).map
     local c = context(reg, date, m, defsite)
     local s = C.system(m.system or "equatorial", m.epoch)

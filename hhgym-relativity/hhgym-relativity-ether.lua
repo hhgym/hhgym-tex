@@ -7,7 +7,7 @@ return function(T)
 local K, D = T.K, T.D
 local cmd, str, join, num, warn, number = T.cmd, T.str, T.join, T.I.num, T.I.warn, T.number
 local sqrt, abs, min, max, floor, pi = math.sqrt, math.abs, math.min, math.max, math.floor, math.pi
-local LR = require("hhgym-base-relativity")
+local LR = require("hhgym-relativity-calc-relativity")
 local P = T.parts()
 local f, caption, fringes = P.f, P.caption, P.fringes
 local C = 299792.458                         -- Lichtgeschwindigkeit in km/s

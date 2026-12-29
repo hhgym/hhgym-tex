@@ -10,8 +10,8 @@ local U  = require('hhgym-base-units')
 local N  = require('hhgym-cas-num')
 local P  = require('hhgym-base-plot')
 local Mo = require('hhgym-base-model')
-local AP = require('hhgym-base-astrophys')
-local RA = require('hhgym-base-radiation')
+local AP = require('hhgym-astro-calc-astrophys')
+local RA = require('hhgym-lux-calc-radiation')
 local A = {}
 
 local num = P.num
@@ -952,7 +952,7 @@ end
 -- Beschriftung der Absorptionssysteme eines Spektrums in einem pgfplots-Achsensystem
 -- spec: which=all|ism|intervening|bal|dib, frame=rest, y=0.97, length=0.05,
 --       min sep=4 (nm), levels=3, show z, from=, to=
-local AT = require('hhgym-base-atomic')
+local AT = require('hhgym-lux-calc-atomic')
 function A.abslabels(reg, name, spec)
   local R = registry(reg)
   local s = R.spec[K.trim(name)]

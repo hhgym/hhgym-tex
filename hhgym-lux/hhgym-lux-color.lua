@@ -2,12 +2,12 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Eintraege T.cmd.<name> wie in hhgym-lux.lua. Licht, Filter und Farbwerte rechnet
--- hhgym-base-spectra, die Normspektralwerte stehen in hhgym-base-color. \luxSpectrum,
+-- hhgym-lux-calc-spectra, die Normspektralwerte stehen in hhgym-lux-calc-color. \luxSpectrum,
 -- \luxFilter und \luxColorOf legen nur etwas an (W.spec), gezeichnet wird mit den
 -- uebrigen Befehlen. Eine Angabe wie "S*G1*G2" heisst Licht S hinter den Filtern.
 return function(T)
 local K, C = T.K, T.C
-local SP = require("hhgym-base-spectra")
+local SP = require("hhgym-lux-calc-spectra")
 local Pl = require("hhgym-base-place")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local V, U = T.vec, T.out

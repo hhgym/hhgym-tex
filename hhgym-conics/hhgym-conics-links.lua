@@ -76,17 +76,17 @@ function C.cmds.sphereconic(spec)
 end
 
 -- \planetOrbits[date=, unit=, labels, apsides]{mercury,venus,..}: Keplerellipsen der
--- Planeten in ihren Bahnebenen (Blick von Norden), Elemente aus hhgym-base-astro
+-- Planeten in ihren Bahnebenen (Blick von Norden), Elemente aus hhgym-astro-calc-astro
 local names = { mercury = "Merkur", venus = "Venus", earth = "Erde", mars = "Mars", jupiter = "Jupiter", saturn = "Saturn",
   uranus = "Uranus", neptune = "Neptun", pluto = "Pluto", ceres = "Ceres", vesta = "Vesta", halley = "Halley" }
 function C.cmds.planets(spec)
-  local A = require("hhgym-base-astro")
+  local A = require("hhgym-astro-calc-astro")
   local O = H.parse(spec.opts); local m = O.map
   local u = num(m.unit, 1)
   local jd = A.parsejd(trim(m.date or "2027-01-01"), trim(m.time or "0:00"))
   if type(jd) ~= "number" then H.warn("planetOrbits: Datum nicht lesbar"); return end
   local st = H.passthrough(O, { unit=1, date=1, time=1, labels=1, apsides=1, axis=1, positions=1, radius=1, sectors=1, ["sector days"]=1 })
-  local Or = require("hhgym-base-orbits")
+  local Or = require("hhgym-astro-calc-orbits")
   for _, k in ipairs(H.split_list(spec.args[1])) do
     local ok, el = pcall(A.elements, k, jd)
     if not ok or not el then H.warn("planetOrbits: Koerper '" .. k .. "' unbekannt")

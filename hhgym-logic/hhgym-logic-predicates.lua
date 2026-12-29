@@ -7,8 +7,8 @@
 -- P.describe(f, sprache): Aussehen einer Matrix in Worten; f(rel, n) wertet die Aussage aus
 local P = {}
 local K = require("hhgym-base")
-local Q = require("hhgym-base-predicates")
-local W = require("hhgym-base-laws")
+local Q = require("hhgym-logic-calc-predicates")
+local W = require("hhgym-logic-calc-laws")
 local M = require("hhgym-logic")
 local warn = M.warn
 

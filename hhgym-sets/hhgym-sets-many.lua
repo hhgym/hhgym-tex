@@ -2,11 +2,11 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Szene: layout = ellipses | venn | edwards | triangles | sine | symmetric | carroll | circles,
--- size = halbe Groesse, colored = true|false. Kurven: hhgym-base-venn.lua.
+-- size = halbe Groesse, colored = true|false. Kurven: hhgym-sets-calc-venn.lua.
 local M = {}
 local K = require("hhgym-base")
 local R = require("hhgym-base-regions")
-local V = require("hhgym-base-venn")
+local V = require("hhgym-sets-calc-venn")
 local warn = K.warner("hhgym-sets")
 local min, max, abs, sqrt, huge = math.min, math.max, math.abs, math.sqrt, math.huge
 

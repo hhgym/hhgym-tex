@@ -2,7 +2,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 return function(T)
 local K, D, N, Q, R, warn = T.K, T.D, T.N, T.Q, T.R, T.warn
-local B = require("hhgym-base-radix")
+local B = require("hhgym-arithmetic-calc-radix")
 local max, min, floor, ceil = math.max, math.min, math.floor, math.ceil
 local trim = K.trim
 

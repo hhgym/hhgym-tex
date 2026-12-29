@@ -4,13 +4,13 @@
 -- Aufrufe aus TeX:
 --   T.run{cmd=, opts=, args={..}, lang=, group=, solutions=, hash=, outfile=}   schreibt ein Bild
 --   T.text(cmd, opts, args, lang, group)   Text;  T.raw(term)   rohe Zahl
--- Zahlen liest und schreibt hhgym-base-numerals.lua, Pfade gibt hhgym-base-draw.lua aus.
+-- Zahlen liest und schreibt hhgym-arithmetic-calc-numerals.lua, Pfade gibt hhgym-base-draw.lua aus.
 -- Teile: hhgym-arithmetic-line.lua (Zahlenstrahl), hhgym-arithmetic-places.lua (Stellenwerttafel).
 -- Ein Teil ergaenzt T.cmd.<Befehl>(q, m, C, args) und T.known.<Befehl>.
 local T = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
-local N = require("hhgym-base-numerals")
+local N = require("hhgym-arithmetic-calc-numerals")
 local Q = require("hhgym-cas-rational")
 local R = D.reader("hhgym-arithmetic")
 local warn, trim, fmt, max, min, floor = R.warn, K.trim, K.fmt, math.max, math.min, math.floor

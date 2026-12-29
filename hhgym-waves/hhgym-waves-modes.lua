@@ -9,7 +9,7 @@
 return function(T)
 if not T.tank then require("hhgym-waves-tank")(T) end
 local K, D, W, R, N = T.K, T.D, T.W, T.R, require("hhgym-cas-num")
-local M = require("hhgym-base-modes")
+local M = require("hhgym-waves-calc-modes")
 local X = T.tank
 local warn, num, fmt, quantity = R.warn, R.num, K.fmt, T.quantity
 local pi, sin, cos, sqrt, abs, atan = math.pi, math.sin, math.cos, math.sqrt, math.abs, math.atan

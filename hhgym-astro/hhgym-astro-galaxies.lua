@@ -1,11 +1,11 @@
 -- hhgym-astro-galaxies.lua -- Bibliothek galaxies von hhgym-astro: Rotationskurven
 -- mit Komponenten, Dichteprofile von Halos und Sphaeroiden, Sersic-Profile,
 -- BPT-Diagramme, Jeans-Diagramm, Werte.
--- Rechnungen und Modelle in hhgym-base-galaxies.
+-- Rechnungen und Modelle in hhgym-astro-calc-galaxies.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
 local U = require('hhgym-base-units')
-local G = require('hhgym-base-galaxies')
+local G = require('hhgym-astro-calc-galaxies')
 local log10, log = math.log10, math.log
 
 local Pa = require('hhgym-astro-parts')

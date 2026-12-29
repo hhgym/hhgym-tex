@@ -7,11 +7,11 @@
 --   domains = {N,Z,Q^+,Q,R}, shape = rounded|rectangle|ellipse|circle, zero = false
 --   subsets = {R \setminus Q, C \setminus R=Text}   Teilmengen beschriften
 --   fit = {<Anzahlen>} mit proportional = circles|ellipses oder empty = {<Ausdruecke>}
--- Flaechen: hhgym-base-euler.lua, Zahlen: hhgym-base-numbersets.lua, Bereiche: hhgym-base-regions.lua
+-- Flaechen: hhgym-sets-calc-euler.lua, Zahlen: hhgym-sets-calc-numbersets.lua, Bereiche: hhgym-base-regions.lua
 local X = {}
 local K = require("hhgym-base")
 local R = require("hhgym-base-regions")
-local S = require("hhgym-base-sets")
+local S = require("hhgym-sets-calc-sets")
 local warn = K.warner("hhgym-sets")
 local min, max, abs, sin, cos, pi, huge = math.min, math.max, math.abs, math.sin, math.cos, math.pi, math.huge
 
@@ -127,7 +127,7 @@ local function half(c, s, g, inmost)
 end
 local dkinds = { rounded = true, rectangle = true, ellipse = true, circle = true }
 local function domains(C, m)
-  local Z = require("hhgym-base-numbersets")
+  local Z = require("hhgym-sets-calc-numbersets")
   local D, seen, signed = {}, {}, false
   for _, d in ipairs(items(m.domains)) do
     d = X.plain(d:gsub("[%$ ]", "")):gsub("(%u)([%+%-])$", "%1^%2")
@@ -248,7 +248,7 @@ local function domains(C, m)
 end
 -- Zahlen in den kleinsten passenden Bereich
 function X.numbers(C, L, lists, quiet)
-  local Z = require("hhgym-base-numbersets")
+  local Z = require("hhgym-sets-calc-numbersets")
   for i = 1, #C.level do lists[#lists + 1] = { i = i, items = {} } end
   local base = #lists - #C.level
   lists[#lists + 1] = { i = 0, items = {} }
@@ -437,7 +437,7 @@ end
 function X.fit(scene, system, str)
   local C = scene(str)
   local m, n = C.m, C.n
-  local E = require("hhgym-base-euler")
+  local E = require("hhgym-sets-calc-euler")
   local w = {}
   local form = m.proportional or "circles"
   if form == "true" or form == true then form = "circles" end

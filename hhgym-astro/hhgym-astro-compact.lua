@@ -1,11 +1,11 @@
 -- hhgym-astro-compact.lua -- Bibliothek compact von hhgym-astro: Gravitationslinsen
 -- (Bilder am Himmel, Strahlengang, Mikrolinsen-Lichtkurven), Gravitationswellen,
 -- Masse-Radius-Diagramm Weisser Zwerge und Neutronensterne, effektives Potential.
--- Rechnungen und Modelle in hhgym-base-compact.
+-- Rechnungen und Modelle in hhgym-astro-calc-compact.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
 local U = require('hhgym-base-units')
-local X = require('hhgym-base-compact')
+local X = require('hhgym-astro-calc-compact')
 local sqrt, log10, abs, pi, cos, sin = math.sqrt, math.log10, math.abs, math.pi, math.cos, math.sin
 
 local Pa = require('hhgym-astro-parts')

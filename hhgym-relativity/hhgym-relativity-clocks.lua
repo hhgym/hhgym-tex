@@ -10,7 +10,7 @@ return function(T)
 local K, D, I = T.K, T.D, T.I
 local cmd, str, join, num, warn, number = T.cmd, T.str, T.join, T.I.num, T.I.warn, T.number
 local sqrt, abs, min, max, floor, pi = math.sqrt, math.abs, math.min, math.max, math.floor, math.pi
-local LR = require("hhgym-base-relativity")
+local LR = require("hhgym-relativity-calc-relativity")
 
 local P = T.parts()
 local f, sgn, lerp, caption, velocity = P.f, P.sgn, P.lerp, P.caption, P.velocity

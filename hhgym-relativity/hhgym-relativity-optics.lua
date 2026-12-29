@@ -3,14 +3,14 @@
 -- Raumschiff, Terrell-Drehung, Aussehen schneller Koerper
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 -- Der Dopplereffekt mit den Faellen Ruhe, ohne und mit Zeitdilatation folgt dem Skript
--- "Relativitaetstheorie" von Peter Kreissig. Sterne: hhgym-base-skydata.
+-- "Relativitaetstheorie" von Peter Kreissig. Sterne: hhgym-astro-calc-skydata.
 return function(T)
 local K, D = T.K, T.D
 local cmd, str, join, num, warn, number = T.cmd, T.str, T.join, T.I.num, T.I.warn, T.number
 local sqrt, abs, min, max, floor, pi = math.sqrt, math.abs, math.min, math.max, math.floor, math.pi
 local sin, cos, tan, rad, deg = math.sin, math.cos, math.tan, math.rad, math.deg
-local LR = require("hhgym-base-relativity")
-local Color = require("hhgym-base-color")
+local LR = require("hhgym-relativity-calc-relativity")
+local Color = require("hhgym-lux-calc-color")
 local P = T.parts()
 local f, caption = P.f, P.caption
 
@@ -334,7 +334,7 @@ local function direction(sky, s)
   warn("\\relStarfield: toward=" .. s .. " unbekannt"); return 84, 0
 end
 function cmd.starfield.draw(W, _, m, rest, o)
-  local sky = require("hhgym-base-skydata")
+  local sky = require("hhgym-astro-calc-skydata")
   local v, field, R, lim = speed(m.v, 0.5, true), max(5, min(150, num(m.field, 60))), num(m.size, 3.6), num(m.limit, 5)
   local ra, dec = direction(sky, str(m.toward, "Orion"))
   ra, dec = rad(ra), rad(dec)

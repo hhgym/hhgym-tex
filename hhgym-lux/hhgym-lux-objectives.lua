@@ -2,11 +2,11 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Eintraege T.cmd.<name> wie in hhgym-lux.lua, Kennwerte in e.values. Vorschriften und
--- Strahlen im Raum stehen in hhgym-base-lens. Ein Objektiv besteht aus T.part-Linsen, ist
+-- Strahlen im Raum stehen in hhgym-lux-calc-lens. Ein Objektiv besteht aus T.part-Linsen, ist
 -- also auch fuer \luxRay und \luxBeam da; fuer \luxImage ist es eine dicke Linse.
 return function(T)
 local K, O, C = T.K, T.O, T.C
-local LS = require("hhgym-base-lens")
+local LS = require("hhgym-lux-calc-lens")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local V, U = T.vec, T.out
 local add, sub, dir = V.add, V.sub, V.dir

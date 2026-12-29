@@ -2,10 +2,10 @@
 -- Schattenwerfer, raeumliche Ansicht, Schattenstab, Umrechnung wahre Ortszeit - Zonenzeit
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
-local AS = require('hhgym-base-astro')
-local O = require('hhgym-base-observe')
-local TZ = require('hhgym-base-timezone')
-local SD = require('hhgym-base-sundial')
+local AS = require('hhgym-astro-calc-astro')
+local O = require('hhgym-astro-calc-observe')
+local TZ = require('hhgym-astro-calc-timezone')
+local SD = require('hhgym-astro-calc-sundial')
 local floor, abs, sin, cos, tan, rad, deg, sqrt, max, min = math.floor, math.abs, math.sin, math.cos, math.tan, math.rad, math.deg, math.sqrt, math.max, math.min
 
 local Pa = require('hhgym-astro-parts')

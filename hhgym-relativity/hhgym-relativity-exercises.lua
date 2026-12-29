@@ -6,7 +6,7 @@
 -- (siehe hhgym-base-worksheet.lua).
 return function(T)
 local K, warn = T.K, T.I.warn
-local LR = require("hhgym-base-relativity")
+local LR = require("hhgym-relativity-calc-relativity")
 local WS = require("hhgym-base-worksheet")
 local eq = WS.eq
 local sqrt, floor, abs, max, min = math.sqrt, math.floor, math.abs, math.max, math.min

@@ -7,9 +7,9 @@
 local P = {}
 local K = require("hhgym-base")
 local S = require("hhgym-cas-expr")
-local W = require("hhgym-base-laws")
+local W = require("hhgym-logic-calc-laws")
 local L = require("hhgym-cas-logic")
-local Q = require("hhgym-base-predicates")
+local Q = require("hhgym-logic-calc-predicates")
 local M = require("hhgym-logic")
 local warn, trim = M.warn, K.trim
 

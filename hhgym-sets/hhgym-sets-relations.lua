@@ -2,12 +2,12 @@
 -- Hasse-Diagramme, Potenzmenge, Intervalle (Zeichnen und Texte)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung: hhgym-base-relations.lua
+-- Rechnung: hhgym-sets-calc-relations.lua
 local N = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
-local M = require("hhgym-base-relations")
-local S = require("hhgym-base-sets")
+local M = require("hhgym-sets-calc-relations")
+local S = require("hhgym-sets-calc-sets")
 local T = require("hhgym-sets")
 local items, mathy, filled = T.tools.items, T.tools.mathy, T.tools.filled
 local warn = K.warner("hhgym-sets")

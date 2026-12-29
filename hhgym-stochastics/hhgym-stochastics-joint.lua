@@ -1,7 +1,7 @@
 -- hhgym-stochastics-joint.lua -- Bibliothek joint: zwei Zufallsgroessen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung in hhgym-base-joint.lua. q wie in hhgym-stochastics-distributions.lua, dazu
+-- Rechnung in hhgym-stochastics-calc-joint.lua. q wie in hhgym-stochastics-distributions.lua, dazu
 --   joints = { {name="X,Y", text=, spec=}, .. }, jointcurrent = zuletzt angegebenes Paar
 -- X.derive(map, q, name) liefert die Zufallsgroesse zu function=X+Y, joint={X,Y}, given={Y=1}.
 local X = {}
@@ -10,9 +10,9 @@ local L = require("hhgym-stochastics-distributions")
 local F = require("hhgym-stochastics-inference")
 local K = require("hhgym-base")
 local Q = require("hhgym-cas-rational")
-local P = require("hhgym-base-probability")
+local P = require("hhgym-stochastics-calc-probability")
 local V = require("hhgym-cas-distributions")
-local J = require("hhgym-base-joint")
+local J = require("hhgym-stochastics-calc-joint")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
 local U, T = L.tools, F.tools

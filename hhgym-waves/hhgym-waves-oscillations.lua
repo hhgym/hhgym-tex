@@ -8,7 +8,7 @@
 return function(T)
 if T.kinds.oscillator then return end
 local K, D, W, R = T.K, T.D, T.W, T.R
-local S = require("hhgym-base-oscillation")
+local S = require("hhgym-waves-calc-oscillation")
 local N = require("hhgym-cas-num")
 local warn, num, fmt, quantity, sty = R.warn, R.num, K.fmt, T.quantity, T.sty
 local pi, abs, sqrt, sin, cos = math.pi, math.abs, math.sqrt, math.sin, math.cos

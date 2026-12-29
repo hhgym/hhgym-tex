@@ -7,7 +7,7 @@ return function(T)
 local K, join, number = T.K, T.join, T.number
 local str, num, warn = T.str, T.I.num, T.I.warn
 local abs, min, max, floor, pi, sqrt = math.abs, math.min, math.max, math.floor, math.pi, math.sqrt
-local LR = require("hhgym-base-relativity")
+local LR = require("hhgym-relativity-calc-relativity")
 local P = {}
 
 local function f(x) return K.fmt(x, 5) end

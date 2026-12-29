@@ -2,7 +2,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Beschreibungen (T.kinds): sources, plane, slits/openings, incidence (Brechung), moving,
---   basin (Becken mit Hindernissen und Tiefen, Differenzenverfahren aus hhgym-base-basin.lua).
+--   basin (Becken mit Hindernissen und Tiefen, Differenzenverfahren aus hhgym-waves-calc-basin.lua).
 -- Ein Wellenfeld o hat zusaetzlich zu den Eintraegen einer Welle
 --   o.field(x,y,t)  Auslenkung;  o.U(x,y) -> re, im (ohne Zeitfaktor; nil bei bewegter Quelle)
 --   o.src           Quellen {x, y, A, phi, decay};  o.box  Vorgabe fuer den Ausschnitt
@@ -326,7 +326,7 @@ function T.kinds.basin(m)
   local obs = o.obstacles
   local transient = (m.start or m.pulse) and o.src and true
   if (m.start or m.pulse) and not o.src then warn("Becken: start und pulse brauchen Quellen") end
-  local B = require("hhgym-base-basin")
+  local B = require("hhgym-waves-calc-basin")
   local key = { fmt(o.lam, 9), fmt(o.c, 9), fmt(o.A, 9), fmt(o.phi, 9), tostring(m.obstacles), tostring(m.depth), fmt(loss, 9),
     tostring(transient), tostring(m.pulse), fmt(num(m.points, 12)), table.concat(edges, ","), tostring(plane and plane.dir) }
   for _, v in ipairs(o.box) do key[#key + 1] = fmt(v, 9) end

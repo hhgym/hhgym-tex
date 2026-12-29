@@ -1,16 +1,16 @@
 -- hhgym-stochastics-time.lua -- Bibliothek time: Zufallsprozesse in stetiger Zeit
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung in hhgym-base-timeprocess.lua: Poisson-Prozess, Warteschlange, Brownsche Bewegung.
+-- Rechnung in hhgym-stochastics-calc-timeprocess.lua: Poisson-Prozess, Warteschlange, Brownsche Bewegung.
 local Y = {}
 local M = require("hhgym-stochastics")
 local L = require("hhgym-stochastics-distributions")
 local F = require("hhgym-stochastics-inference")
 local K = require("hhgym-base")
-local P = require("hhgym-base-probability")
+local P = require("hhgym-stochastics-calc-probability")
 local Q = require("hhgym-cas-rational")
 local V = require("hhgym-cas-distributions")
-local R = require("hhgym-base-timeprocess")
+local R = require("hhgym-stochastics-calc-timeprocess")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
 local HN = require("hhgym-cas-num")

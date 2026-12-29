@@ -13,13 +13,13 @@
 --   1. Hilfsfunktionen      2. Szene           3. Ausgabe
 --   4. Bauteile             5. Bildkonstruktion
 --   6. Strahlen, Buendel    7. Werte
--- Die Physik steht in hhgym-base-optics.lua, die Farben in hhgym-base-color.lua.
+-- Die Physik steht in hhgym-lux-calc-optics.lua, die Farben in hhgym-lux-calc-color.lua.
 -- Bibliotheken ergaenzen T.cmd.<name> (Bauteil/Zeichnung) und T.calcs.<name>.
 local T = {}
 local K = require("hhgym-base")
 local Pl = require("hhgym-base-place")
-local O = require("hhgym-base-optics")
-local C = require("hhgym-base-color")
+local O = require("hhgym-lux-calc-optics")
+local C = require("hhgym-lux-calc-color")
 local sqrt, abs, floor, max, min = math.sqrt, math.abs, math.floor, math.max, math.min
 local rad, deg, cos, sin, huge, pi = math.rad, math.deg, math.cos, math.sin, math.huge, math.pi
 local trim = K.trim

@@ -6,7 +6,7 @@
 -- Texte: cplxEulerTable, cplxTaylor, cplxResidues, cplxPathIntegralSteps
 return function(T)
 local K, B, R, G, Pl, warn = T.K, T.B, T.R, T.G, T.Pl, T.warn
-local Cf, Dc, View, Se, I = require("hhgym-base-conformal"), require("hhgym-base-domaincolor"), require("hhgym-base-view"), require("hhgym-cas-laurent"), require("hhgym-cas-quadrature")
+local Cf, Dc, View, Se, I = require("hhgym-complex-calc-conformal"), require("hhgym-complex-calc-domaincolor"), require("hhgym-base-view"), require("hhgym-cas-laurent"), require("hhgym-cas-quadrature")
 local Q = require("hhgym-cas-rational")
 local X, S0, Co = T.geo, T.maps, T.colors
 local abs, min, max, cos, sin, sqrt, rad, deg, floor, ceil, pi, atan, huge = math.abs, math.min, math.max, math.cos, math.sin, math.sqrt, math.rad, math.deg, math.floor, math.ceil, math.pi, math.atan, math.huge

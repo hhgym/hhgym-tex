@@ -1,9 +1,9 @@
 -- hhgym-arithmetic-written.lua -- schriftliche und halbschriftliche Rechenverfahren, Ueberschlag
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
--- Die Ziffern, Uebertraege und Schritte liefert hhgym-base-written.lua.
+-- Die Ziffern, Uebertraege und Schritte liefert hhgym-arithmetic-calc-written.lua.
 return function(T)
 local K, D, N, Q, R, warn = T.K, T.D, T.N, T.Q, T.R, T.warn
-local W = require("hhgym-base-written")
+local W = require("hhgym-arithmetic-calc-written")
 local max, min, floor = math.max, math.min, math.floor
 local trim = K.trim
 
@@ -12,7 +12,7 @@ local function colon(lang) return lang == "de" and "\\mathbin{:}" or "\\div " en
 local function dot(lang) return lang == "de" and "\\cdot " or "\\times " end
 local function sign(op, lang) return op == "*" and dot(lang) or op == ":" and colon(lang) or op end
 local function word(C, de, en) return C.lang == "de" and de or en end
-local radix = require("hhgym-base-radix")
+local radix = require("hhgym-arithmetic-calc-radix")
 local function tex(z, C)
   if C.base then                               -- andere Basis: Index an jeder Zahl
     if type(z) == "string" then z = { int = z } end

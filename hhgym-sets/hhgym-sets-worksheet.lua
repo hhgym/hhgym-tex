@@ -7,9 +7,9 @@
 local T = require("hhgym-sets")
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
-local S = require("hhgym-base-sets")
+local S = require("hhgym-sets-calc-sets")
 local L = require("hhgym-cas-logic")
-local M = require("hhgym-base-relations")
+local M = require("hhgym-sets-calc-relations")
 local W = require("hhgym-base-worksheet")
 local warn = K.warner("hhgym-sets")
 local eq = W.eq
@@ -196,7 +196,7 @@ function tasks.operations(r, en, m, q)
 end
 -- Zahlenbereiche
 function tasks.domains(r, en, m, q)
-  local Z = require("hhgym-base-numbersets")
+  local Z = require("hhgym-sets-calc-numbersets")
   local pool = { { "1", "2", "4", "7", "12", "sqrt(9)", "sqrt(16)", "6/3" }, { "-1", "-3", "-8", "-sqrt(4)" },
     { "1/2", "3/4", "0.7", "5/3", "-2/5", "-1.5" }, { "sqrt(2)", "sqrt(5)", "pi", "-sqrt(3)" }, { "i", "2i", "1+i", "3-2i" } }
   local signed, k = r.case == "signed", r.case == "complex" and 5 or 4
@@ -565,7 +565,7 @@ end
 ------------------------------------------------------------------------
 -- 9. Unendliche Mengen (nur mit type, damit alte Blaetter ihre Aufgaben behalten)
 ------------------------------------------------------------------------
-local I = require("hhgym-base-infinite")
+local I = require("hhgym-sets-calc-infinite")
 function tasks.hotel(r, en, m, q)
   local kind = m.case and tostring(m.case) or r.pick({ "finite", "infinite", "rule" })
   local new, arg, rule, who, f

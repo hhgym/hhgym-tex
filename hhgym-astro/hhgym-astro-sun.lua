@@ -1,10 +1,10 @@
 -- hhgym-astro-sun.lua -- Bibliothek sky von hhgym-astro: Sonnenstandsdiagramm,
 -- Zeitgleichung, Analemma, Tageslaenge, Sonnenzeiten ueber das Jahr.
--- Rechnungen in hhgym-base-observe (Sonne nach VSOP87, Nutation, Aberration).
+-- Rechnungen in hhgym-astro-calc-observe (Sonne nach VSOP87, Nutation, Aberration).
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
-local AS = require('hhgym-base-astro')
-local O = require('hhgym-base-observe')
+local AS = require('hhgym-astro-calc-astro')
+local O = require('hhgym-astro-calc-observe')
 local floor, abs = math.floor, math.abs
 
 return function(A, H)

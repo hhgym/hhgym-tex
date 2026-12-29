@@ -5,7 +5,7 @@
 -- oder mit layout=stack uebereinander), das vierte die Blockzeilen. columns, rows und layers nennen
 -- die Variablen der Achsen und aendern so die Reihenfolge.
 local K = require("hhgym-base")
-local Q = require("hhgym-base-predicates")
+local Q = require("hhgym-logic-calc-predicates")
 local M = require("hhgym-logic")
 local P = require("hhgym-logic-predicates")
 local width = require("hhgym-logic-tree").width

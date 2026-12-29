@@ -2,10 +2,10 @@
 -- Mondkalender, Jahreskreis, Osterdatum, Schaltregeln, Kalender verschiedener Kulturen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
-local AS = require('hhgym-base-astro')
-local E = require('hhgym-base-ephem')
-local TZ = require('hhgym-base-timezone')
-local C = require('hhgym-base-calendar')
+local AS = require('hhgym-astro-calc-astro')
+local E = require('hhgym-astro-calc-ephem')
+local TZ = require('hhgym-astro-calc-timezone')
+local C = require('hhgym-astro-calc-calendar')
 local floor, abs, sin, cos, rad, max, min = math.floor, math.abs, math.sin, math.cos, math.rad, math.max, math.min
 
 local Pa = require('hhgym-astro-parts')

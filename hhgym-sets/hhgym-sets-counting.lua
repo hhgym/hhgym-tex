@@ -79,7 +79,7 @@ local function subsets(N)      -- [k] = Schnitte von k Mengen in lexikographisch
 end
 local function read(q)       -- Mengen aus "A,B,C" oder aus "A=12, B=.., A \cap B=.."
   local N, seen, counts = {}, {}, false
-  local S = require("hhgym-base-sets")
+  local S = require("hhgym-sets-calc-sets")
   for _, it in ipairs(K.parse(q).order) do
     if it.v then counts = true end
     if it.k ~= "all" and it.k ~= "universe" then

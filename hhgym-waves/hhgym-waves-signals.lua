@@ -4,10 +4,10 @@
 -- Beschreibungen: signal = sine|square|triangle|sawtooth|am|fm, fourier = Form oder Signal,
 --   product, rectify, demodulate, lowpass, sample.
 -- Ein Signal ist ein Schwinger (timeonly) mit o.s(t) und, wo bekannt,
---   o.T Periode, o.L() Linienspektrum (siehe hhgym-base-signals.lua), o.env(t), o.rate, o.points.
+--   o.T Periode, o.L() Linienspektrum (siehe hhgym-waves-calc-signals.lua), o.env(t), o.rate, o.points.
 return function(T)
 local K, D, W, R = T.K, T.D, T.W, T.R
-local S = require("hhgym-base-signals")
+local S = require("hhgym-waves-calc-signals")
 local warn, num, fmt, quantity = R.warn, R.num, K.fmt, T.quantity
 local pi, sin, cos, sqrt, abs = math.pi, math.sin, math.cos, math.sqrt, math.abs
 local max, min, floor, ceil, huge = math.max, math.min, math.floor, math.ceil, math.huge

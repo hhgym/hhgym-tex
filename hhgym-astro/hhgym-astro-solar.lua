@@ -1,11 +1,11 @@
 -- hhgym-astro-solar.lua -- Bibliothek solar von hhgym-astro: Fleckenzyklus,
 -- Schmetterlingsdiagramm, differentielle Rotation, Randverdunkelung,
 -- Sonnenwind nach Parker und Parker-Spirale, Werte.
--- Rechnungen und Modelle in hhgym-base-solar.
+-- Rechnungen und Modelle in hhgym-astro-calc-solar.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
 local U = require('hhgym-base-units')
-local S = require('hhgym-base-solar')
+local S = require('hhgym-astro-calc-solar')
 local sqrt, log, log10, abs, pi, cos, sin, exp = math.sqrt, math.log, math.log10, math.abs, math.pi, math.cos,
   math.sin, math.exp
 

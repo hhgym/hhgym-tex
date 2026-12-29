@@ -1,11 +1,11 @@
 -- hhgym-sets.lua -- Rechenkern von hhgym-sets (Mengendiagramme)
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Ausdruecke: hhgym-cas-expr.lua; Anzahlen und Elemente: hhgym-base-sets.lua; Zerlegung der Ebene in
+-- Ausdruecke: hhgym-cas-expr.lua; Anzahlen und Elemente: hhgym-sets-calc-sets.lua; Zerlegung der Ebene in
 -- Bereiche: hhgym-base-regions.lua. Hier: Anordnung der Kreise und Ausgabe.
 local T = {}
 local K = require("hhgym-base")
-local S = require("hhgym-base-sets")
+local S = require("hhgym-sets-calc-sets")
 local R = require("hhgym-base-regions")
 local D = require("hhgym-base-draw")
 local Pl = require("hhgym-base-place")

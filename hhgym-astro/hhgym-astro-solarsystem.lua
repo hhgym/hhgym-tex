@@ -4,11 +4,11 @@
 -- Wird von hhgymastrolibrarysolarsystem.code.tex ueber \hhgym@luacall aufgerufen (LuaLaTeX
 -- direkt, pdfLaTeX ueber texlua mit Cache). Jede Funktion bekommt alle
 -- Angaben als Argumente und liefert eine Zeile Text zurueck.
--- Die Astronomie (Zeit, Bahnelemente, Orte) steckt in hhgym-base-astro.
+-- Die Astronomie (Zeit, Bahnelemente, Orte) steckt in hhgym-astro-calc-astro.
 --
 -- Szene sc = {center='sun', eq=true, az=0, el=90, unit=1, scale='linear', fn='r^0.4'}
 local M = {}
-local A = require("hhgym-base-astro")
+local A = require("hhgym-astro-calc-astro")
 local K = require("hhgym-base")
 local sin, cos, sqrt, abs, floor = math.sin, math.cos, math.sqrt, math.abs, math.floor
 local rad, deg = math.rad, math.deg

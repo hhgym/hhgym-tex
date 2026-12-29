@@ -1,13 +1,13 @@
 -- hhgym-astro-lightcurves.lua -- Bibliothek lightcurves von hhgym-astro:
 -- Transitlichtkurven mit Skizze, Bedeckungsveraenderliche, Radialgeschwindigkeit,
 -- Pulsationsveraenderliche, Masse-Radius-Diagramm, Transmissionsspektren.
--- Rechnungen in hhgym-base-lightcurves.
+-- Rechnungen in hhgym-astro-calc-lightcurves.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
 local U = require('hhgym-base-units')
 local N = require('hhgym-cas-num')
-local LC = require('hhgym-base-lightcurves')
-local RA = require('hhgym-base-radiation')
+local LC = require('hhgym-astro-calc-lightcurves')
+local RA = require('hhgym-lux-calc-radiation')
 local sin, cos, sqrt, pi, abs = math.sin, math.cos, math.sqrt, math.pi, math.abs
 
 local Pa = require('hhgym-astro-parts')
@@ -416,7 +416,7 @@ return function(A, H)
         end
       end
       for ion, X in pairs(atoms) do
-        local Lq = require('hhgym-base-atomic').ions[ion]
+        local Lq = require('hhgym-lux-calc-atomic').ions[ion]
         if Lq and X and X > 0 then
           local l = Lq[1][1] * 1e-4
           if l > l0 and l < l1 then

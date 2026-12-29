@@ -1,11 +1,11 @@
 -- hhgym-astro-stars.lua -- Bibliothek stars von hhgym-astro: Hertzsprung-Russell-
 -- und Farben-Helligkeits-Diagramm, P-Pdot-Diagramm der Pulsare, Werte.
--- Rechnungen und Modelle in hhgym-base-stars.
+-- Rechnungen und Modelle in hhgym-astro-calc-stars.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
 local U = require('hhgym-base-units')
-local S = require('hhgym-base-stars')
-local RA = require('hhgym-base-radiation')
+local S = require('hhgym-astro-calc-stars')
+local RA = require('hhgym-lux-calc-radiation')
 local log10 = math.log10
 
 local Pa = require('hhgym-astro-parts')

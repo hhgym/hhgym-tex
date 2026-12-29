@@ -1,11 +1,11 @@
 -- hhgym-astro-cosmology.lua -- Bibliothek cosmology von hhgym-astro: Skalenfaktor
 -- a(t) fuer Modelluniversen, Entfernungsmasse, Hubble-Diagramm, Dichteentwicklung,
 -- Abbremsparameter, Werte.
--- Rechnungen und Modelle in hhgym-base-cosmology.
+-- Rechnungen und Modelle in hhgym-astro-calc-cosmology.
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 local K = require('hhgym-base')
 local U = require('hhgym-base-units')
-local C = require('hhgym-base-cosmology')
+local C = require('hhgym-astro-calc-cosmology')
 local log10 = math.log10
 
 local Pa = require('hhgym-astro-parts')

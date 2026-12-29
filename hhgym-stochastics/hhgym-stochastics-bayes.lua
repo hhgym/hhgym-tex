@@ -1,7 +1,7 @@
 -- hhgym-stochastics-bayes.lua -- Bibliothek bayes: Vermutungen Schritt fuer Schritt aendern
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung in hhgym-base-bayes.lua. q wie in hhgym-stochastics-distributions.lua, dazu
+-- Rechnung in hhgym-stochastics-calc-bayes.lua. q wie in hhgym-stochastics-distributions.lua, dazu
 --   priors = { {name=, text=}, .. }, priorcurrent = zuletzt angegebene Vermutungen
 local X = {}
 local M = require("hhgym-stochastics")
@@ -9,9 +9,9 @@ local L = require("hhgym-stochastics-distributions")
 local F = require("hhgym-stochastics-inference")
 local K = require("hhgym-base")
 local Q = require("hhgym-cas-rational")
-local P = require("hhgym-base-probability")
+local P = require("hhgym-stochastics-calc-probability")
 local V = require("hhgym-cas-distributions")
-local B = require("hhgym-base-bayes")
+local B = require("hhgym-stochastics-calc-bayes")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
 local U, T = L.tools, F.tools

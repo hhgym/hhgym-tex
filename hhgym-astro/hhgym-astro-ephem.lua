@@ -2,11 +2,11 @@
 -- didaktische Szenen fuer die Bibliothek solarsystem von hhgym-astro
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Erweitert die Tabelle A von hhgym-astro.lua. Rechnung in hhgym-base-ephem und
--- hhgym-base-astro; hier nur Auswahl, Formatierung und TikZ-Code.
+-- Erweitert die Tabelle A von hhgym-astro.lua. Rechnung in hhgym-astro-calc-ephem und
+-- hhgym-astro-calc-astro; hier nur Auswahl, Formatierung und TikZ-Code.
 local K = require('hhgym-base')
-local AS = require('hhgym-base-astro')
-local E = require('hhgym-base-ephem')
+local AS = require('hhgym-astro-calc-astro')
+local E = require('hhgym-astro-calc-ephem')
 local Pl = require('hhgym-base-place')
 
 local sin, cos, sqrt, abs, floor, pi = math.sin, math.cos, math.sqrt, math.abs, math.floor, math.pi
@@ -321,7 +321,7 @@ return function(A, H)
   ---------------------------------------------------------------------------
   -- Finsterniskarten (in mapscene von hhgym-geo)
   ---------------------------------------------------------------------------
-  local OR = require('hhgym-base-orbits')
+  local OR = require('hhgym-astro-calc-orbits')
   local function findeclipse(which, date)
     which = K.trim(which or "")
     if which ~= "solar" and which ~= "lunar" then which = nil end

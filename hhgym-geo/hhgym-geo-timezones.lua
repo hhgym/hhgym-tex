@@ -3,10 +3,10 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Wird von hhgym-geo.lua bei Bedarf geladen: return function(G, I, OPS).
--- Regeln der Zonen: hhgym-base-timezone.lua (IANA 2026f); Zone der Staedte:
+-- Regeln der Zonen: hhgym-astro-calc-timezone.lua (IANA 2026f); Zone der Staedte:
 -- hhgym-geo-data-iana.lua; Flaechen: hhgym-geo-data-timezones.lua.
 return function(G, I, OPS)
-local TZ = require('hhgym-base-timezone')
+local TZ = require('hhgym-astro-calc-timezone')
 local A = I.Astro
 local floor, abs, max, min, sin, cos, rad = math.floor, math.abs, math.max, math.min, math.sin, math.cos, math.rad
 local fmt = string.format

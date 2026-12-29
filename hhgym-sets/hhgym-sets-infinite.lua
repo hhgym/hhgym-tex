@@ -1,11 +1,11 @@
 -- hhgym-sets-infinite.lua -- Bibliothek infinite: Hilberts Hotel, Abzaehlen, Cantor
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung: hhgym-base-infinite.lua
+-- Rechnung: hhgym-sets-calc-infinite.lua
 local X = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
-local I = require("hhgym-base-infinite")
+local I = require("hhgym-sets-calc-infinite")
 local warn = K.warner("hhgym-sets")
 local R = D.reader("hhgym-sets")
 local floor, max, min, huge = math.floor, math.max, math.min, math.huge

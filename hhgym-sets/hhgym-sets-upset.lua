@@ -1,11 +1,11 @@
 -- hhgym-sets-upset.lua -- Bibliothek upset: Schnittgroessen vieler Mengen als Balken
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Rechnung: hhgym-base-upset.lua
+-- Rechnung: hhgym-sets-calc-upset.lua
 local X = {}
 local K = require("hhgym-base")
 local D = require("hhgym-base-draw")
-local U = require("hhgym-base-upset")
+local U = require("hhgym-sets-calc-upset")
 local warn = K.warner("hhgym-sets")
 local R = D.reader("hhgym-sets")
 local floor, max, min = math.floor, math.max, math.min

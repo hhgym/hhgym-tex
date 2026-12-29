@@ -12,7 +12,7 @@ local function circle(style, M, r) H.emit("\\path[" .. style .. "] " .. H.xy(M) 
 -- Zeiten in Umlaufzeiten (Ellipse) seit dem Perihel; bei e >= 1 in Einheiten,
 -- in denen mu = 4 pi^2 (a = 1 gaebe die Umlaufzeit 1)
 function C.cmds.orbit(spec)
-  local Or = require("hhgym-base-orbits")
+  local Or = require("hhgym-astro-calc-orbits")
   local O = H.parse(spec.opts); local m = O.map
   local name = trim(m.name or "orbit")
   local e = num(m.e, 0.5)

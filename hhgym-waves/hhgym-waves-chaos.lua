@@ -10,7 +10,7 @@ if T.oscillators and T.oscillators.duffing then return end
 if not T.oscillators then require("hhgym-waves-oscillations")(T) end
 if T.oscillators.duffing then return end
 local K, D, R = T.K, T.D, T.R
-local C, S = require("hhgym-base-chaos"), require("hhgym-base-oscillation")
+local C, S = require("hhgym-waves-calc-chaos"), require("hhgym-waves-calc-oscillation")
 local warn, num, fmt, quantity, sty = R.warn, R.num, K.fmt, T.quantity, T.sty
 local pi, sin, cos, sqrt, abs = math.pi, math.sin, math.cos, math.sqrt, math.abs
 local max, min, floor, ceil, huge = math.max, math.min, math.floor, math.ceil, math.huge

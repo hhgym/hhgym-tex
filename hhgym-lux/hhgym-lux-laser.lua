@@ -1,11 +1,11 @@
 -- hhgym-lux-laser.lua -- Bibliothek laser: Gaussstrahl, Resonator, Moden
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
--- Eintraege T.cmd.<name> wie in hhgym-lux.lua, Kennwerte in e.values. Formeln in hhgym-base-laser.
+-- Eintraege T.cmd.<name> wie in hhgym-lux.lua, Kennwerte in e.values. Formeln in hhgym-lux-calc-laser.
 -- Laengen mit Einheit (T.length); laengs und quer wird verschieden stark vergroessert.
 return function(T)
 local K, C = T.K, T.C
-local LA = require("hhgym-base-laser")
+local LA = require("hhgym-lux-calc-laser")
 local NU = require("hhgym-cas-num")
 local cmd, set, num, on, list, warn = T.cmd, T.set, T.num, T.on, T.list, T.warn
 local U = T.out
