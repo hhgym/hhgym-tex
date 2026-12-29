@@ -111,6 +111,7 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-reader.lua` | gemeinsamer Leser für Terme, Gleichungen und Bedingungen in allen Paketen; übersetzt sie auch in Lua-Funktionen |
 | `hhgym-cas-expression.lua` | mit Termen rechnen: vereinfachen, ausmultiplizieren, kürzen (mit Bedingungen), faktorisieren, Partialbrüche, einsetzen, vergleichen, als Formel setzen; Wurzeln, Beträge, Potenzen, Logarithmen, Winkelfunktionen |
 | `hhgym-cas-equation.lua` | Gleichungen lösen (Polynome, Brüche, Wurzeln, Beträge, Exponential-, Logarithmus- und Winkelfunktionen) und lineare Gleichungssysteme, beides mit Parametern und Fallunterscheidung |
+| `hhgym-cas-steps.lua` | Rechenwege ausrichten, mit Folgepfeilen, logischem Oder und `\intertext` |
 | `hhgym-cas-absolute.lua` | Gleichungssysteme mit Beträgen durch Fallunterscheidung, auch mit Parametern |
 | `hhgym-cas-inequality.lua` | Ungleichungen und Ketten lösen, Lösungen als Intervalle; mit Parametern bis Grad 2 |
 | `hhgym-cas-solution.lua` | Rechenwege: p-q-Formel, Mitternachtsformel, quadratische Ergänzung, Nullprodukt, Ersetzen; Additions-, Einsetzungs- und Gleichsetzungsverfahren |

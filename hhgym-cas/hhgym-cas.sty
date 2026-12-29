@@ -25,7 +25,7 @@
 %--------------------------------------------------------------- Optionen
 % \cas@opt@<name> haelt den Wert, \cas@pack baut daraus Zeilen name=wert
 \ExplSyntaxOn
-\clist_const:Nn \c__hhgymcas_text_clist { digits, positive, store, order, from, to, angle, rule, columns, seed, model, method, form, notation }
+\clist_const:Nn \c__hhgymcas_text_clist { digits, positive, store, order, from, to, angle, rule, columns, seed, model, method, form, notation, layout }
 \clist_const:Nn \c__hhgymcas_switch_clist { equation, steps, conditions, complex, reduced, normalize, sequence, sample }
 \tl_new:N \l__hhgymcas_language_tl
 \tl_set:Nn \l__hhgymcas_language_tl { auto }
@@ -74,17 +74,50 @@
   {
     \clist_map_function:NN \c__hhgymcas_text_clist \__hhgymcas_line:n
     \clist_map_function:NN \c__hhgymcas_switch_clist \__hhgymcas_line:n
+    inner = \l__hhgymcas_inner_tl \iow_newline:
     lang = \l__hhgymcas_lang_tl
   }
 %--------------------------------------------------------------- Befehle
 \tl_new:N \l__hhgymcas_result_tl                     % setzt hhgym-cas-latex.lua
+\tl_new:N \l__hhgymcas_shape_tl                      % display: Rechenweg als alignat*
+\tl_new:N \l__hhgymcas_inner_tl
+% Rechenwege: im Absatz abgesetzt, in Formeln und Boxen als alignedat; layout=display, inline legt es fest
+\cs_new_protected:Npn \__hhgymcas_layout:
+  {
+    \bool_lazy_any:nTF
+      {
+        { \str_if_eq_p:Vn \l__hhgymcas_layout_tl { inline } }
+        { \mode_if_math_p: }
+        { \bool_lazy_and_p:nn { \mode_if_horizontal_p: } { \mode_if_inner_p: } }
+      }
+      { \tl_set:Nn \l__hhgymcas_inner_tl { true } } { \tl_set:Nn \l__hhgymcas_inner_tl { false } }
+  }
+% ohne Leerzeile, wenn die abgesetzte Formel einen Absatz beginnt
+\cs_new_protected:Npn \__hhgymcas_display:n #1
+  {
+    \mode_if_vertical:T
+      {
+        \dim_compare:nNnT { \tex_prevdepth:D } > { -1000pt } { \skip_vertical:n { -\baselineskip - \parskip } }
+        \noindent
+      }
+    \group_begin:                          % engere Abstaende, auch um \intertext
+    \skip_set:Nn \abovedisplayskip { 0.5 \abovedisplayskip }
+    \skip_set:Nn \belowdisplayskip { 0.5 \belowdisplayskip }
+    #1
+    \group_end:
+    \ignorespaces
+  }
+\cs_generate_variant:Nn \__hhgymcas_display:n { V }
 \cs_new_protected:Npn \__hhgymcas_run:nnn #1#2#3     % Name, Optionen, Lua-Angaben
   {
     \group_begin:
     \keys_set:nn { hhgymcas } {#2}
     \__hhgymcas_lang:
+    \__hhgymcas_layout:
     \lua_now:e { hhgymcas.tex("#1", "\lua_escape:e { \__hhgymcas_options: }" #3) }
-    \exp_args:NNV \group_end: \ensuremath \l__hhgymcas_result_tl
+    \str_if_eq:VnTF \l__hhgymcas_shape_tl { display }
+      { \exp_args:NNV \group_end: \__hhgymcas_display:n \l__hhgymcas_result_tl }
+      { \exp_args:NNV \group_end: \ensuremath \l__hhgymcas_result_tl }
   }
 \cs_new:Npn \__hhgymcas_arg:n #1 { , "\lua_escape:e { \tl_to_str:n {#1} }" }
 \cs_new_protected:Npn \__hhgymcas_define:nn #1#2      % Name, Zahl der Angaben

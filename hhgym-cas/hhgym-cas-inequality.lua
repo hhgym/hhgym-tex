@@ -382,10 +382,10 @@ local function settex(set, name, o)
       elseif s.b then w = name .. (s.cb and "\\leq " or "<") .. pt(s.b)
       elseif #holes == 0 then w = name .. "\\in\\mathbb{R}" end
       if w then table.insert(holes, 1, w) end
-      out[#out + 1] = table.concat(holes, ",\\; ")
+      out[#out + 1] = table.concat(holes, o.logic and "\\;\\land\\;" or ",\\; ")
       i = i + 1
     end
-    out = table.concat(out, "\\;" .. say(o, "oder", "or") .. "\\;")
+    out = table.concat(out, o.logic and "\\;\\lor\\;" or "\\;" .. say(o, "oder", "or") .. "\\;")
   end
   return out .. (rounded and "\\;" .. say(o, "(gerundet)", "(rounded)") or "")
 end

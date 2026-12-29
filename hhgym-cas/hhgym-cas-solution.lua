@@ -2,13 +2,14 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 --   local W = require('hhgym-cas-solution')
---   T = W.equation("x^2-5x+6=0", "x", o, method)      Liste von Formeln ohne das Ergebnis; nil, Fehlertext
+--   T = W.equation("x^2-5x+6=0", "x", o, method)      Zeilen ohne das Ergebnis; nil, Fehlertext
 --       method: nil (passender Weg) | "pq" | "abc" (Mitternachtsformel) | "square" (quadratische Ergaenzung)
 --               | "factor" (Nullprodukt) | "substitution"
 --   T = W.inequality("3-2x<7", "x", o, L)             L = Loesung aus hhgym-cas-inequality
 --   T = W.system({ "2x+y=5", "x-y=1" }, { "x", "y" }, o, method)
 --       method: nil | "addition" | "substitution" (Einsetzen) | "equating" (Gleichsetzen) | "gauss"
--- Eine Umformung steht als zweite Spalte hinter der Zeile, auf die sie angewendet wird: 3x-2=7 && \mid +2 .
+-- Die Zeilen sind Eintraege aus hhgym-cas-steps: St.tex(T) setzt sie als alignat* mit Pfeilen und \intertext.
+-- T.oneway: ein Schritt war nur eine Folgerung (Quadrieren), das Ergebnis steht deshalb erst nach der Probe fest.
 -- Ohne eigenen Weg liefert W.equation die Schritte aus S.steps.
 local W = {}
 local E = require("hhgym-cas-expression")
@@ -34,22 +35,12 @@ end
 ------------------------------------------------------------------------
 -- Zeilen
 ------------------------------------------------------------------------
-local function lines()
-  local L = {}
-  return {
-    L = L,
-    put = function(s, note)                -- gleiche Zeile nicht zweimal
-      if L[#L] and L[#L].s == s then L[#L].note = L[#L].note or note else L[#L + 1] = { s = s, note = note } end
-    end,
-    note = function(n) if L[#L] then L[#L].note = n end end,              -- Umformung
-    remark = function(n) if L[#L] then L[#L].remark = n end end,          -- Bemerkung in Klammern
-    list = function()
-      local T = {}
-      for i, l in ipairs(L) do T[i] = l.s .. (l.remark and "\\quad(" .. l.remark .. ")" or "") .. (l.note and " &&\\mid " .. l.note or "") end
-      return T
-    end,
-  }
-end
+local St = require("hhgym-cas-steps")
+local lines, words = St.lines, St.word
+-- Loesungen im Rechenweg: durch das logische Oder verbunden
+local function either(o) return setmetatable({ logic = true }, { __index = o }) end
+local function solutions(L, x, o) return S.solutiontex(L, x, either(o)) end
+local OR = "\\;\\lor\\;"
 local function sum(s) return s:find("[^{(^]%s*[+-]") ~= nil end
 local function rational(t) local r = t:rational() return r and Q.precise(r) and r or nil end
 local function negative(t) local r = t:rational() if r then return Q.cmp(r, 0) < 0 end return false end
@@ -125,7 +116,10 @@ local function products(w, p, x, o)          -- Produkt = 0, jeder Faktor = 0
   end
   if n < 2 then return false end
   w.put(E.factortex(term(p), o) .. "=0")
-  if #L > 1 then w.put(table.concat(L, "\\;" .. say(o, "oder", "or") .. "\\;")) end
+  if #L > 1 then
+    w.comment(words(o, "Satz vom Nullprodukt:", "Zero product property:"))
+    w.put(table.concat(L, OR))
+  end
   return true
 end
 local function split(p, x)                   -- zerfaellt in Faktoren vom Grad 1 in x?
@@ -153,32 +147,39 @@ function quadratic.normal(w, A, x, o)        -- durch den Leitkoeffizienten teil
   end
   return A[1] / a, A[0] / a
 end
+-- x = first + r oder x = first - r
+local function both(w, x, first, r, o, wrap)
+  local a, b = first .. "+" .. bracket(r, o), first .. "-" .. bracket(r, o)
+  a = a:gsub("^%+", "")
+  local n = E.tex(var(x), o) .. "="
+  w.put(n .. wrap(a) .. OR .. n .. wrap(b))
+end
 function quadratic.pq(w, A, x, o)
   local p, q = quadratic.normal(w, A, x, o)
-  local name, h = E.tex(var(x), o) .. "_{1,2}=", -p / 2
-  w.put("p=" .. E.tex(p, o) .. ",\\; q=" .. E.tex(q, o))
+  local name, h = E.tex(var(x), o) .. "=", -p / 2
+  w.comment(words(o, "$p$-$q$-Formel $", "Quadratic formula $") .. name .. "-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^{2}-q}$" .. words(o, " mit $p=", " with $p=") .. E.tex(p, o) .. "$, $q=" .. E.tex(q, o) .. "$:")
   local first = h:iszero() and "" or E.tex(h, o)
-  w.put(name .. "-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^{2}-q}")
   w.put(name .. first .. "\\pm\\sqrt{" .. (h:iszero() and "" or base(p / 2, o) .. "^{2}") .. signed(-q, o):gsub("^%+", h:iszero() and "" or "+") .. "}")
   local D = h * h - q
+  if D:iszero() then return end
   w.put(name .. first .. "\\pm\\sqrt{" .. E.tex(D, o) .. "}")
   discriminant(w, D, o)
   local r = root(D)
-  if r and not D:iszero() and not sameroot(r, D, o) then w.put(name .. first .. "\\pm " .. bracket(r, o)) end
+  if r and not h:iszero() and rational(r) then both(w, x, first, r, o, function(s) return s end) end
 end
 function quadratic.abc(w, A, x, o)
   local a, b, c = A[2], A[1], A[0]
-  local name = E.tex(var(x), o) .. "_{1,2}="
-  w.put("a=" .. E.tex(a, o) .. ",\\; b=" .. E.tex(b, o) .. ",\\; c=" .. E.tex(c, o))
-  w.put(name .. "\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}")
+  local name = E.tex(var(x), o) .. "="
+  w.comment(words(o, "Mitternachtsformel $", "Quadratic formula $") .. name .. "\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}$" .. words(o, " mit $a=", " with $a=") .. E.tex(a, o) .. "$, $b=" .. E.tex(b, o) .. "$, $c=" .. E.tex(c, o) .. "$:")
   local first = b:iszero() and "" or E.tex(-b, o)
   w.put(name .. "\\frac{" .. first .. "\\pm\\sqrt{" .. base(b, o) .. "^{2}-4\\cdot " .. bracket(a, o) .. "\\cdot " .. bracket(c, o) .. "}}{2\\cdot " .. bracket(a, o) .. "}")
   local D = b * b - 4 * a * c
   local low = E.tex(2 * a, o)
+  if D:iszero() then return end
   w.put(name .. "\\frac{" .. first .. "\\pm\\sqrt{" .. E.tex(D, o) .. "}}{" .. low .. "}")
   discriminant(w, D, o)
   local r = root(D)
-  if r and not D:iszero() and not sameroot(r, D, o) then w.put(name .. "\\frac{" .. first .. "\\pm " .. bracket(r, o) .. "}{" .. low .. "}") end
+  if r and rational(r) then both(w, x, first, r, o, function(s) return "\\frac{" .. s .. "}{" .. low .. "}" end) end
 end
 function quadratic.square(w, A, x, o)
   local p, q = quadratic.normal(w, A, x, o)
@@ -189,7 +190,9 @@ function quadratic.square(w, A, x, o)
   if not h:iszero() then
     local g = negative(h) and -h or h
     w.note("+" .. base(g, o) .. "^{2}")
+    w.comment(words(o, "Quadratische Ergänzung:", "Completing the square:"))
     w.put(E.tex(X ^ 2 + p * X, o) .. "+" .. base(g, o) .. "^{2}=" .. E.tex(-q, o) .. "+" .. E.tex(h * h, o))
+    w.comment(words(o, "Binomische Formel:", "Perfect square:"))
     s = "\\left(" .. s .. "\\right)"
   end
   w.put(s .. "^{2}=" .. E.tex(D, o))
@@ -197,7 +200,8 @@ function quadratic.square(w, A, x, o)
   local r = root(D)
   if not r then return end
   w.note("\\sqrt{\\phantom{x}}")
-  w.put(E.tex(X + h, o) .. "=" .. (D:iszero() and "0" or "\\pm " .. bracket(r, o)), not h:iszero() and signed(-h, o) or nil)
+  local l = E.tex(X + h, o) .. "="
+  w.put(D:iszero() and l .. "0" or l .. E.tex(r, o) .. OR .. l .. E.tex(-r, o), not h:iszero() and signed(-h, o) or nil)
 end
 function quadratic.factor(w, A, x, o)
   local t = A[2] * var(x) ^ 2 + A[1] * var(x) + A[0]
@@ -235,17 +239,9 @@ local function purepower(w, l, r, x, o)
   else w.note(n == 2 and "\\sqrt{\\phantom{x}}" or "\\sqrt[" .. n .. "]{\\phantom{x}}") end
   return true
 end
-local function backwards(w, z, inner, L, x, o)          -- z = Wert fuer jede Loesung
-  for _, c in ipairs(L) do for _, s in ipairs(c.solutions or {}) do
-    if s.t then
-      local back = S.solve(inner - s.t, x, o)
-      w.put(E.tex(inner, o) .. "=" .. E.tex(s.t, o) .. "\\;\\Rightarrow\\; " .. (back and S.solutiontex(back, x, o) or "?"))
-    end
-  end end
-end
 local function substitute(w, p, x, o, inner, A, m)
   local z = letter(term(p), x)
-  w.put(z .. "=" .. E.tex(inner, o))
+  w.comment(words(o, "Substitution $", "Substitution $") .. z .. "=" .. E.tex(inner, o) .. "$:")
   local t = E.new(0)
   for k = 0, m do t = t + A[k] * var(z) ^ k end
   local oz = options(z, o)
@@ -253,8 +249,13 @@ local function substitute(w, p, x, o, inner, A, m)
   polynomial(w, t, z, oz)
   local L = S.solve(t, z, o)
   if not L or L[1].kind == "open" then fail("die Gleichung für " .. z .. " ist nicht genau lösbar") end
-  w.put(S.solutiontex(L, z, oz))
-  backwards(w, z, inner, L, x, o)
+  w.put(solutions(L, z, oz))
+  local back = {}
+  for _, c in ipairs(L) do for _, s in ipairs(c.solutions or {}) do if s.t then back[#back + 1] = E.tex(inner, o) .. "=" .. E.tex(s.t, o) end end end
+  if #back > 0 then
+    w.comment(words(o, "Rücksubstitution:", "Substituting back:"))
+    w.put(table.concat(back, OR))
+  end
 end
 -- t = 0, t Polynom in x; die Zeile t = 0 steht schon da
 function polynomial(w, t, x, o, method)
@@ -290,17 +291,19 @@ end
 -- Gleichungen
 ------------------------------------------------------------------------
 local function check(w, l, r, x, o, candidates)          -- Probe in der Ausgangsgleichung
+  if #candidates > 0 then w.comment(words(o, "Probe:", "Check:")) end
   for _, s in ipairs(candidates) do
     if s.t then
       local env = { [x] = s.t }
       local ok, u = pcall(E.subst, l, env)
       local ok2, v = pcall(E.subst, r, env)
       local real = ok and ok2 and E.value(u) == E.value(u) and E.value(v) == E.value(v)
-      local head = say(o, "Probe ", "check ") .. E.tex(var(x), o) .. "=" .. E.tex(s.t, o) .. "\\colon\\; "
-      if not real then w.put(head .. say(o, "nicht definiert", "undefined"))
+      local head = E.tex(var(x), o) .. "=" .. E.tex(s.t, o) .. "\\colon"
+      if not real then w.put(say(o, "nicht definiert", "undefined"), nil, head)
       else
         local same = u == v or math.abs(E.value(u) - E.value(v)) < 1e-9
-        w.put(head .. E.tex(u, o) .. (same and "=" or "\\neq ") .. E.tex(v, o) .. (same and "" or "\\quad" .. say(o, "Scheinlösung", "extraneous")))
+        w.put(E.tex(u, o) .. (same and "=" or "\\neq ") .. E.tex(v, o), nil, head)
+        if not same then w.remark(say(o, "Scheinlösung", "extraneous")) end
       end
     end
   end
@@ -357,11 +360,13 @@ local function logarithms(w, l, r, x, o, t)
   end
   local value = E.apply("exp", -rest)
   if not E.poly(prod, x) then return false end
+  w.comment(words(o, "Logarithmengesetze:", "Laws of logarithms:"))
+  w.imply()
   w.put("\\ln\\left(" .. E.factortex(prod, o) .. "\\right)=" .. E.tex(-rest, o), "\\mathrm{e}^{\\ldots}")
   if not solveline(w, prod, value, x, o) then return false end
   local L, all = realsolutions(prod - value, x, o)
   if not L then return false end
-  w.put(S.solutiontex(all, x, o))
+  w.put(solutions(all, x, o))
   check(w, l, r, x, o, L)
   return true
 end
@@ -403,20 +408,22 @@ local function isolate(w, l, r, x, o, method)
     if not has(value, x) and negative(value) and m % 2 == 0 then return true end
     w.note("(\\ldots)^{" .. m .. "}")
     if not E.poly(k.a, x) or not E.poly(value, x) then return false end
-    local inner = lines()
-    if not solveline(inner, k.a, value ^ m, x, o) then return false end
-    for _, q in ipairs(inner.L) do w.put(q.s, q.note) end
+    local oneway = m % 2 == 0 and has(value, x)
+    if oneway then w.imply() end           -- Quadrieren ist nur eine Folgerung
+    if not solveline(w, k.a, value ^ m, x, o) then return false end
     local L, all = realsolutions(k.a - value ^ m, x, o)
     if not L then return false end
-    w.put(S.solutiontex(all, x, o))
-    check(w, l, r, x, o, L)
+    if oneway then
+      w.put(solutions(all, x, o))
+      check(w, l, r, x, o, L)
+    end
     return true
   end
   if plain then return false end
   if k.fn == "abs" then
     if negative(value) then return true end
     if value:iszero() then return deeper(k.a, value) end
-    w.put(side(k.a, value, x, o) .. "\\;" .. say(o, "oder", "or") .. "\\;" .. side(k.a, -value, x, o))
+    w.put(side(k.a, value, x, o) .. OR .. side(k.a, -value, x, o))
     return true
   end
   local v = E.value(value)
@@ -460,9 +467,7 @@ local function fractions(w, l, r, x, o, method, Cond)
   local D = {}
   for i, t in ipairs(bad) do D[i] = E.tex(t, o) end
   if #bad > 0 then
-    local first = table.remove(w.L)
-    w.put("D=\\mathbb{R}\\setminus\\left\\{" .. table.concat(D, o.lang == "en" and ",\\," or ";\\,") .. "\\right\\}")
-    w.put(first.s, first.note)
+    w.comment(words(o, "Definitionsmenge $", "Domain $") .. "D=\\mathbb{R}\\setminus\\left\\{" .. table.concat(D, o.lang == "en" and ",\\," or ";\\,") .. "\\right\\}$" .. words(o, "; für $x\\in D$ gilt:", "; for $x\\in D$:"):gsub("x", (E.tex(var(x), o):gsub("%%", "%%%%")), 1))
   end
   local d = l.den * M.divide(r.den, M.gcd(l.den, r.den))
   if d:const() then return false end
@@ -472,7 +477,10 @@ local function fractions(w, l, r, x, o, method, Cond)
   local a, b = l * term(d), r * term(d)
   if not polynomials(w, a, b, x, o, method) then return false end
   local L = realsolutions(a - b, x, o)
-  if L then for _, s in ipairs(L) do if s.t and seen[E.text(s.t)] then w.put((E.tex(s.t, o)) .. "\\notin D") end end end
+  if L then
+    w.put(solutions({ { kind = #L > 0 and "finite" or "none", conditions = {}, solutions = L } }, x, o))
+    for _, s in ipairs(L) do if s.t and seen[E.text(s.t)] then w.comment("$" .. E.tex(s.t, o) .. "\\notin D$") end end
+  end
   return true
 end
 function W.equation(src, x, o, method)
@@ -485,7 +493,7 @@ function W.equation(src, x, o, method)
     local w = lines()
     local sides = inequality().relations(src)
     w.put(C.inputtex(sides[1], o) .. "=" .. C.inputtex(sides[2] or "0", o))
-    if not has(t, x) and not has(term(l.den), x) and not has(term(r.den), x) then return w.list() end
+    if not has(t, x) and not has(term(l.den), x) and not has(term(r.den), x) then return w.rows() end
     if #E.symbols(t) > 1 and not method then
       local _, n = E.poly(t, x)
       if n ~= 1 or not E.poly(l, x) or not E.poly(r, x) then return false end
@@ -495,9 +503,20 @@ function W.equation(src, x, o, method)
     elseif #E.symbols(t) <= 1 and #E.symbols(l) <= 1 and #E.symbols(r) <= 1 and E.poly(term(t.num), x) and E.poly(term(l.num), x) and E.poly(term(r.num), x) then good = fractions(w, l, r, x, o, method, Cond)
     elseif #E.symbols(t) == 1 then good = isolate(w, l, r, x, o, method) end
     if not good then if method then fail("der Lösungsweg " .. method .. " passt nicht zu dieser Gleichung") end return false end
-    return w.list()
+    return w.rows()
   end)
-  if T == false then return S.steps(src, x, o) end
+  if T == false then
+    local L
+    L, err = S.steps(src, x, o)
+    if not L then return nil, err end
+    local _, _, t = S.read(src, o)
+    local w = lines()
+    for i, s in ipairs(L) do
+      if i > 1 and not t.den:const() then w.imply() end
+      w.put(s)
+    end
+    return w.rows()
+  end
   return T, err
 end
 
@@ -519,11 +538,11 @@ function W.inequality(src, x, o, L)
     if #rels == 1 and low and has(V[1] - V[2], x) then
       local A = E.poly(V[1] - V[2], x)
       if #E.symbols(A[1]) == 0 then linear(w, V[1], V[2], x, o, rels[1]) end
-      return w.list()
+      return w.rows()
     end
     if #rels == 2 and low and not has(V[1], x) and not has(V[3], x) and has(V[2], x) then
       local A = E.poly(V[2], x)
-      if #E.symbols(A[1]) > 0 then return w.list() end
+      if #E.symbols(A[1]) > 0 then return w.rows() end
       local function show(t) w.put(E.tex(V[1], o) .. relation[rels[1]] .. E.tex(t, o) .. relation[rels[2]] .. E.tex(V[3], o)) end
       show(V[2])
       if not A[0]:iszero() then
@@ -532,9 +551,9 @@ function W.inequality(src, x, o, L)
         show(V[2])
       end
       if not (A[1] == E.new(1)) then w.note(divide(A[1], o) .. (negative(A[1]) and "\\quad" .. say(o, "(Zeichen drehen sich um)", "(signs are reversed)") or "")) end
-      return w.list()
+      return w.rows()
     end
-    if #rels > 1 then return w.list() end
+    if #rels > 1 then return w.rows() end
     local t = V[1] - V[2]
     local rel = relation[rels[1]]
     if not V[2]:iszero() then
@@ -544,8 +563,8 @@ function W.inequality(src, x, o, L)
     local function count(p) local n = 0 for _, f in ipairs((select(2, F.factor(p)))) do n = n + f.m end return n end
     if count(t.num) > 1 or count(t.den) > 1 then w.put(E.factortex(t, o) .. rel .. "0") end
     local T = L and #L == 1 and L[1].table
-    if T and #T.points > 0 and #T.points <= 6 then w.put(inequality().tabletex(T, x, o)) end
-    return w.list()
+    if T and #T.points > 0 and #T.points <= 6 then w.comment(words(o, "Vorzeichentabelle:", "Sign table:")) w.show(inequality().tabletex(T, x, o)) end
+    return w.rows()
   end)
 end
 
@@ -594,19 +613,18 @@ function W.system(eqs, names, o, method)
       return linalg().gausstex(A, setmetatable({ columns = #names, reduced = true }, { __index = o }))
     end
     local w = lines()
-    local roman = { "\\mathrm{I}", "\\mathrm{II}" }
+    local roman = { "\\mathrm{I}\\colon", "\\mathrm{II}\\colon" }
+    local number = { "\\mathrm{I}", "\\mathrm{II}" }
     local function row(r) return E.tex(r[1] * var(names[1]) + r[2] * var(names[2]), o) .. "=" .. E.tex(r[3], o) end
     for i = 1, 2 do
-      w.put(roman[i] .. "\\colon\\; " .. C.inputtex(inequality().relations(eqs[i])[1], o) .. "=" .. C.inputtex(inequality().relations(eqs[i])[2] or "0", o))
+      w.put(C.inputtex(inequality().relations(eqs[i])[1], o) .. "=" .. C.inputtex(inequality().relations(eqs[i])[2] or "0", o), nil, roman[i])
     end
     local function zero(i, j) return A[i][j]:iszero() end
     local function name(j) return E.tex(var(names[j]), o) end
     -- eine Gleichung nur mit names[j]: k v = d; liefert den Wert, nil ohne eindeutige Loesung
     local function single(l, r, j)
-      local inner = lines()
-      inner.put(side(l, r, names[j], o))
-      linear(inner, l, r, names[j], o)
-      for _, q in ipairs(inner.L) do w.put(q.s, q.note) end
+      w.put(side(l, r, names[j], o))
+      linear(w, l, r, names[j], o)
       local K = E.poly(l - r, names[j])
       if not K[1] or K[1]:iszero() then return nil end
       local v = -K[0] / K[1]
@@ -633,7 +651,8 @@ function W.system(eqs, names, o, method)
       if k:iszero() then text = rest
       elseif j == 1 then text = num(k, true) .. (rest:sub(1, 1) == "-" and rest or "+" .. rest)
       else text = rest .. num(k, false) end
-      w.put(say(o, "in ", "into ") .. roman[i] .. "\\colon\\; " .. text .. "=" .. E.tex(A[i][3], o))
+      w.comment("$" .. name(j) .. "=" .. s .. words(o, "$ in $", "$ into $") .. number[i] .. words(o, "$ einsetzen:", "$:"))
+      w.put(text .. "=" .. E.tex(A[i][3], o), nil, roman[i])
       single(b * var(names[3 - j]) + k * v, A[i][3], 3 - j)
     end
     method = method or "addition"
@@ -643,13 +662,16 @@ function W.system(eqs, names, o, method)
           if not zero(i, j) and zero(i, 3 - j) and not zero(3 - i, 3 - j) then
             local v = single(rowline(i), A[i][3], j)
             insert(v, j, 3 - i)
-            return w.list()
+            return w.rows()
           end
         end
       end
       local inputs = {}
-      for i = 1, 2 do inputs[i] = roman[i] .. "\\colon\\; " .. row(A[i]) end
-      if inputs[1] ~= w.L[1].s or inputs[2] ~= w.L[2].s then w.put(inputs[1]) w.put(inputs[2]) end
+      for i = 1, 2 do inputs[i] = row(A[i]) end
+      if inputs[1] ~= w.L[1].s or inputs[2] ~= w.L[2].s then
+        w.comment(words(o, "Geordnet:", "Rearranged:"))
+        for i = 1, 2 do w.put(inputs[i], nil, roman[i]) end
+      end
       -- die Unbekannte mit dem kleineren Aufwand faellt weg
       local best
       for j = 1, 2 do
@@ -660,23 +682,23 @@ function W.system(eqs, names, o, method)
           if not best or cost < best.cost then best = { j = j, m1 = -q.n, m2 = q.d, cost = cost } end
         end
       end
-      if not best then return w.list() end
+      if not best then return w.rows() end
       local m1, m2 = best.m1, best.m2
       if m1 < 0 and m2 > 0 and m2 == 1 and m1 == -1 then m1, m2 = 1, -1 end      -- I - II
       local function mult(m, r, lead)
         local a = math.abs(m)
         return (m < 0 and "-" or lead and "" or "+") .. (a == 1 and "" or a .. "\\cdot ") .. r
       end
-      local head = m1 > 0 and mult(m1, roman[1], true) .. mult(m2, roman[2]) or mult(m2, roman[2], true) .. mult(m1, roman[1])
+      local head = m1 > 0 and mult(m1, number[1], true) .. mult(m2, number[2]) or mult(m2, number[2], true) .. mult(m1, number[1])
       local N = {}
       for k = 1, 3 do N[k] = A[1][k] * m1 + A[2][k] * m2 end
       local j = 3 - best.j
-      w.put(head .. "\\colon\\; " .. row(N))
-      if N[j]:iszero() then return w.list() end
+      w.put(row(N), nil, head .. "\\colon")
+      if N[j]:iszero() then return w.rows() end
       local v = N[3] / N[j]
       if not (N[j] == E.new(1)) then w.note(divide(N[j], o)) w.put(name(j) .. "=" .. E.tex(v, o)) end
       insert(v, j, zero(1, best.j) and 2 or 1)
-      return w.list()
+      return w.rows()
     end
     -- bequemste Unbekannte zum Aufloesen: Koeffizient 1 oder -1
     local function cost(i, j)
@@ -694,26 +716,36 @@ function W.system(eqs, names, o, method)
       if zero(1, j) or zero(2, j) then fail("beim Gleichsetzen müssen beide Gleichungen dieselbe Unbekannte enthalten") end
       local a, b = express(1, j), express(2, j)
       if not solved(1, j) or not solved(2, j) then
-        w.put(roman[1] .. "\\colon\\; " .. name(j) .. "=" .. E.tex(a, o))
-        w.put(roman[2] .. "\\colon\\; " .. name(j) .. "=" .. E.tex(b, o))
+        w.comment(words(o, "Nach $", "Solved for $") .. name(j) .. words(o, "$ aufgelöst:", "$:"))
+        w.put(name(j) .. "=" .. E.tex(a, o), nil, roman[1])
+        w.put(name(j) .. "=" .. E.tex(b, o), nil, roman[2])
       end
+      w.comment(words(o, "Gleichsetzen:", "Equating:"))
+      w.open()
       w.put(E.tex(a, o) .. "=" .. E.tex(b, o))
-      if a == b or not has(a - b, names[3 - j]) then return w.list() end
+      if a == b or not has(a - b, names[3 - j]) then return w.rows() end
       local v = single(a, b, 3 - j)
+      w.comment("$" .. name(3 - j) .. "=" .. E.tex(v, o) .. words(o, "$ in $", "$ into $") .. number[1] .. words(o, "$ einsetzen:", "$:"))
+      w.open()
       w.put(name(j) .. "=" .. E.tex(E.subst(a, { [names[3 - j]] = v }), o))
-      return w.list()
+      return w.rows()
     end
     local bi, bj
     for i = 1, 2 do for _, j in ipairs { 2, 1 } do if not bi or cost(i, j) < cost(bi, bj) then bi, bj = i, j end end end
-    if zero(bi, bj) then return w.list() end
+    if zero(bi, bj) then return w.rows() end
     local a, k = express(bi, bj), 3 - bi
-    if not solved(bi, bj) then w.put(roman[bi] .. "\\colon\\; " .. name(bj) .. "=" .. E.tex(a, o)) end
-    if not zero(k, bj) then w.put(say(o, "in ", "into ") .. roman[k] .. "\\colon\\; " .. inserted(A[k][bj], E.tex(a, o), A[k][3 - bj], names[3 - bj], A[k][3], o, bj == 1)) end
+    if not solved(bi, bj) then w.comment("$" .. number[bi] .. words(o, "$ nach $", "$ solved for $") .. name(bj) .. words(o, "$ aufgelöst:", "$:")) w.put(name(bj) .. "=" .. E.tex(a, o), nil, roman[bi]) end
+    if not zero(k, bj) then
+      w.comment("$" .. number[bi] .. words(o, "$ in $", "$ into $") .. number[k] .. words(o, "$ einsetzen:", "$:"))
+      w.put(inserted(A[k][bj], E.tex(a, o), A[k][3 - bj], names[3 - bj], A[k][3], o, bj == 1), nil, roman[k])
+    end
     local l = A[k][bj] * a + A[k][3 - bj] * var(names[3 - bj])
-    if not has(l, names[3 - bj]) then w.put(side(l, A[k][3], nil, o)) return w.list() end
+    if not has(l, names[3 - bj]) then w.put(side(l, A[k][3], nil, o)) return w.rows() end
     local v = single(l, A[k][3], 3 - bj)
+    w.comment("$" .. name(3 - bj) .. "=" .. E.tex(v, o) .. words(o, "$ in $", "$ into $") .. number[bi] .. words(o, "$ einsetzen:", "$:"))
+    w.open()
     w.put(name(bj) .. "=" .. E.tex(E.subst(a, { [names[3 - bj]] = v }), o))
-    return w.list()
+    return w.rows()
   end)
 end
 return W

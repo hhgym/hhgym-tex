@@ -12,6 +12,7 @@
 --             kind = "unique" | "infinite" | "none" | "open", x = { Term, .. }, basis = { Vektoren }, free = { Spalten }
 --   S.cases(A, k)                           dasselbe fuer die erweiterte Matrix A mit k Unbekannten
 --   S.steps(s, "x", o)                      Rechenweg als Formeln: Gleichung, = 0, faktorisiert
+--     o.logic: Loesungen durch das logische Oder verbunden, ohne Nummern; bei Systemen x = 1 und y = 2 durch das Und
 --   S.solutiontex(L, "x", o), S.systemtex(L, names, o)            Loesungen als Formel, Faelle in cases
 -- Geloest werden Polynomgleichungen (mit Parametern bis zum Grad 2 je Faktor), Bruchgleichungen sowie Gleichungen mit
 -- Wurzeln, Betraegen, e^x, a^x, Logarithmen und Winkelfunktionen, die sich auf solche zurueckfuehren lassen. Kandidaten
@@ -623,12 +624,12 @@ function S.solutiontex(L, x, o)
       else
         v = "\\approx " .. G.tex(G.new(s.x, s.y or 0), { i = "\\mathrm{i}", digits = o.digits or 4, lang = o.lang })
       end
-      out[i] = name .. (#c.solutions > 1 and "_{" .. i .. "}" or "") .. v
+      out[i] = name .. (#c.solutions > 1 and not o.logic and "_{" .. i .. "}" or "") .. v
       if s.integer then out[i] = out[i] .. "\\;(" .. s.integer .. "\\in\\mathbb{Z})" end
       if s.conditions and #s.conditions > 0 then out[i] = out[i] .. "\\;(" .. E.conditiontex(s.conditions, o) .. ")" end
     end
     if c.kind == "open" then out[#out + 1] = say(o, "nicht vollständig gelöst", "not completely solved") end
-    return table.concat(out, ",\\; ")
+    return table.concat(out, o.logic and "\\;\\lor\\;" or ",\\; ")
   end)
 end
 function S.systemtex(L, names, o)
@@ -647,7 +648,7 @@ function S.systemtex(L, names, o)
       for b, d in ipairs(c.basis) do t = t + d[j] * E.var(letters[b] or "t_" .. b) end
       out[j] = E.tex(E.var(v), o) .. "=" .. E.tex(t, o)
     end
-    return table.concat(out, ",\\; ")
+    return table.concat(out, o.logic and "\\;\\land\\;" or ",\\; ")
   end)
 end
 return S

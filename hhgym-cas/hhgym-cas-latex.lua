@@ -17,6 +17,7 @@ local Q = require("hhgym-cas-rational")
 local G = require("hhgym-cas-gaussian")
 local S = require("hhgym-cas-text")
 local R = require("hhgym-cas-reader")
+local St = require("hhgym-cas-steps")
 local def = B.commands
 local function lazy(name) return function() return require("hhgym-cas-" .. name) end end
 local equation, integral, cluster = lazy("equation"), lazy("integral"), lazy("cluster")
@@ -291,11 +292,9 @@ end
 -- Gleichungen
 ------------------------------------------------------------------------
 -- Rechenweg und Ergebnis untereinander; das Ergebnis nicht zweimal
-local function worked(T, r)
-  if T[#T] == r then T[#T] = nil end
-  T[#T + 1] = r
-  return T
-end
+-- Rechenweg T (Zeilen aus hhgym-cas-steps) und Ergebnis r; done: Text vor dem Ergebnis
+local function worked(T, r, o, done) return { rows = St.finish(T, r, o, done) } end
+local function logic(p) return setmetatable({ logic = true, form = "" }, { __index = p }) end
 def.Solve = function(a, o)                       -- auch Ungleichungen
   local x = variable(a[2])
   local p = scope(o, { x })
@@ -306,7 +305,7 @@ def.Solve = function(a, o)                       -- auch Ungleichungen
   if compare then
     local L = check(inequality().solve(a[1], x, p))
     local r = inequality().solutiontex(L, x, p)
-    return o.steps and worked(check(solution().inequality(a[1], x, p, L)), r) or r
+    return o.steps and worked(check(solution().inequality(a[1], x, p, L)), inequality().solutiontex(L, x, o.form and p or logic(p)), p) or r
   end
   local A = require("hhgym-cas-absolute")
   if #rels == 1 and A.applies({ a[1] }, { x }, p) and A.hasparameters({ a[1] }, { x }, p) then      -- Betrag und Parameter
@@ -314,19 +313,19 @@ def.Solve = function(a, o)                       -- auch Ungleichungen
     if M then
       if method then fail("mit Beträgen gibt es nur den Weg über Fälle: steps statt method") end
       local r = A.tex(M, { x }, p)
-      return steps and worked(check(A.steps({ a[1] }, { x }, p)), r) or r
+      return steps and worked(check(A.steps({ a[1] }, { x }, p)), A.tex(M, { x }, logic(p)), p, St.word(p, "Zusammen:", "Together:")) or r
     end
   end
   local L = check(equation().solve(a[1], x, p))
-  local r = equation().solutiontex(L, x, p)
+  local r = equation().solutiontex(L, x, steps and logic(p) or p)
   for _, c in ipairs(L) do
     if c.kind == "open" and #rels == 1 then      -- ganze Bereiche als Loesung: |x| = x
       local U = inequality().solve(a[1], x, p)
-      if U then r = inequality().solutiontex(U, x, p) end
+      if U then r = inequality().solutiontex(U, x, steps and logic(p) or p) end
       break
     end
   end
-  if steps then return worked(check(solution().equation(a[1], x, p, method)), r) end
+  if steps then return worked(check(solution().equation(a[1], x, p, method)), r, p) end
   return r
 end
 def.System = function(a, o)
@@ -343,7 +342,8 @@ def.System = function(a, o)
     local B_ = {}
     for i, r in ipairs(A) do B_[i] = {} for j, v in ipairs(r) do B_[i][j] = E.new(v) end end
     local r = equation().systemtex(equation().cases(B_, #V), V, p)
-    return T and worked(T, r) or r
+    if T then T[#T + 1] = r return T end
+    return r
   end
   local T = {}
   for _, e in ipairs(S.splittop(a[1], a[1]:find(";", 1, true) and ";" or ",")) do if trim(e) ~= "" then T[#T + 1] = e end end
@@ -351,12 +351,13 @@ def.System = function(a, o)
   if A.applies(T, V, p) then                    -- Betraege: Fallunterscheidung
     if o.method then fail("mit Beträgen gibt es nur den Weg über Fälle: steps statt method") end
     local r = A.tex(check(A.solve(T, V, p)), V, p)
-    return o.steps and worked(check(A.steps(T, V, p)), r) or r
+    return o.steps and worked(check(A.steps(T, V, p)), A.tex(A.solve(T, V, p), V, logic(p)), p, St.word(p, "Zusammen:", "Together:")) or r
   end
   local r = equation().systemtex(check(equation().system(T, V, p)), V, p)
   if o.steps or o.method then
     local W, err = solution().system(T, V, p, o.method)
-    if W then return worked(W, r) elseif o.method then fail(err) end
+    if W and type(W[1]) == "string" then W[#W + 1] = r return W      -- Matrizen
+    elseif W then return worked(W, equation().systemtex(equation().system(T, V, p), V, logic(p)), p, St.word(p, "Lösung des Systems:", "Solution of the system:")) elseif o.method then fail(err) end
   end
   return r
 end
@@ -669,8 +670,16 @@ function B.run(name, a, o)
   return guarded(function()
     local r, v = def[name](a, o)
     if o.store then store(o.store, v) end
-    if type(r) == "table" then
-      if #r == 1 then return r[1] end
+    if type(r) == "table" then             -- zweites Ergebnis true: abgesetzte Formel, gehoert nicht in $..$
+      if not r.rows then
+        if #r == 1 then return r[1] end
+        local c = St.chain(r)                -- Rechnung ohne Umformungen: bleibt im Text
+        if c then return St.tex(c, o.layout ~= "display"), o.layout == "display" end
+      end
+      if r.rows then
+        if #r.rows == 1 then return r.rows[1].s end
+        return St.tex(r.rows, o.inner), not o.inner
+      end
       for i, s in ipairs(r) do r[i] = "&" .. s:gsub("^%-", "{-}") end   -- Vorzeichen, kein Rechenzeichen
       r = "\\begin{aligned}" .. table.concat(r, "\\\\") .. "\\end{aligned}"
     end
@@ -681,7 +690,7 @@ end
 ------------------------------------------------------------------------
 -- TeX
 ------------------------------------------------------------------------
-local switches = { equation = true, steps = true, conditions = true, complex = true, reduced = true, normalize = true, sequence = true, sample = true }
+local switches = { equation = true, steps = true, conditions = true, inner = true, complex = true, reduced = true, normalize = true, sequence = true, sample = true }
 local counts = { digits = true, order = true, columns = true, seed = true }
 -- Optionen als "name=wert" je Zeile
 function B.options(s)
@@ -702,6 +711,7 @@ function B.tex(name, o, ...)
   local s, err = B.run(name, { ... }, B.options(o))
   if not s then warn(name, err) s = "\\casError " end
   token.set_macro("l__hhgymcas_result_tl", (s:gsub("[\r\n]", " ")))
+  token.set_macro("l__hhgymcas_shape_tl", s and err == true and "display" or "inline")
 end
 function B.texlet(name, s, o) local ok, err = B.let(name, s, B.options(o)) if not ok then warn("Let", err) end end
 function B.texraw(s)

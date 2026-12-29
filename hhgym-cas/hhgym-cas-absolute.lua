@@ -22,6 +22,7 @@ local E = require("hhgym-cas-expression")
 local S = require("hhgym-cas-equation")
 local U = require("hhgym-cas-inequality")
 local say = require("hhgym-cas-text").word
+local St = require("hhgym-cas-steps")
 local kernel, has, truth = E.kernel, E.has, U.truth
 local function fail(s) error({ s }, 0) end
 local function protect(f)
@@ -457,7 +458,7 @@ local function vectortex(R, names, free, o)
     for b, d in ipairs(R.basis) do t = t + d[j] * E.var(free[b]) end
     T[j] = E.tex(E.var(v), o) .. "=" .. E.tex(t, o)
   end
-  return table.concat(T, ",\\; ")
+  return table.concat(T, o.logic and "\\;\\land\\;" or ",\\; ")
 end
 local function solutiontex(R, names, free, o)
   if #names == 1 and #R.basis == 1 then    -- eine Unbekannte: gleich als Bereich
@@ -481,10 +482,10 @@ end
 local function listtex(L, names, free, o)
   if #L == 0 then return say(o, "keine Lösung", "no solution") end
   local T = {}
-  for i, R in ipairs(L) do T[i] = solutiontex(R, names, free, o) end
+  for i, R in ipairs(L) do T[i] = solutiontex(R, names, free, o) if o.logic and #L > 1 and #names > 1 then T[i] = "\\left(" .. T[i] .. "\\right)" end end
   local long = #T > 2
   for _, R in ipairs(L) do long = long or #T > 1 and #R.basis > 0 end
-  local word = say(o, "oder", "or")
+  local word = o.logic and "\\lor" or say(o, "oder", "or")
   if long then return "\\begin{array}{@{}l@{}}" .. table.concat(T, "\\;" .. word .. "\\\\") .. "\\end{array}" end
   return table.concat(T, "\\;" .. word .. "\\;")
 end
@@ -508,32 +509,41 @@ function B.tex(L, names, o)
   end
   return "\\left\\{\\begin{array}{@{}l@{\\quad}l@{}}" .. table.concat(T, "\\\\[2pt]") .. "\\end{array}\\right."
 end
-function B.steps(eqs, names, o)
-  o = o or {}
+local function shown(C, o)
+  local T = {}
+  for i, c in ipairs(C) do T[i] = E.conditiontex({ c }, o) end
+  return table.concat(T, "\\;\\land\\;")
+end
+function B.steps(eqs, names, o)            -- Zeilen fuer hhgym-cas-steps, ohne das Ergebnis
+  o = setmetatable({ logic = true }, { __index = o or {} })
   return protect(function()
     local Bs = branches(eqs, names, o)
     local P = parameters(Bs)
-    local T = {}
+    local w = St.lines()
+    local roman = { "I", "II", "III", "IV", "V", "VI" }
+    local function label(i) return #eqs > 1 and "\\mathrm{" .. (roman[i] or i) .. "}\\colon" or nil end
+    local C = require("hhgym-cas-calculus")
+    for i, s in ipairs(eqs) do
+      local sides = U.relations(s)
+      w.put(C.inputtex(sides[1], o) .. "=" .. C.inputtex(sides[2] or "0", o), nil, label(i))
+    end
     for i, b in ipairs(Bs) do
-      T[#T + 1] = say(o, i .. ". Fall: ", "Case " .. i .. ": ") .. E.conditiontex(b.shown, o)
-      local L = {}
+      w.comment(St.word(o, i .. ". Fall: $", "Case " .. i .. ": $") .. shown(b.shown, o) .. "$")
       for j, r in ipairs(b.eqs) do
         local t = E.new(0)
         for m, v in ipairs(names) do t = t + r[m] * E.var(v) end
-        L[j] = E.tex(t, o) .. "=" .. E.tex(-r[#r], o)
+        w.open()
+        w.put(E.tex(t, o) .. "=" .. E.tex(-r[#r], o), nil, label(j))
       end
-      T[#T + 1] = "\\quad " .. table.concat(L, ",\\quad ")
       -- Loesung des Systems ohne die Bedingungen, dann mit ihnen
       if #P == 0 then
         local free = plain({ { eqs = b.eqs, cons = {} } }, #names)
         local good = plain({ b }, #names)
-        local s = listtex(free, names, letters(names, P), o)
-        if #free > 0 and #good == 0 then s = s .. "\\quad(" .. say(o, "passt nicht zum Fall", "does not fit this case") .. ")"
-        elseif #free > 0 then s = listtex(good, names, letters(names, P), o) end
-        T[#T + 1] = "\\quad " .. s
-      else T[#T + 1] = "\\quad " .. B.tex(solve({ b }, names, o, P), names, o) end
+        w.put(listtex(#good > 0 and good or free, names, letters(names, P), o))
+        if #free > 0 and #good == 0 then w.remark(say(o, "passt nicht zum Fall", "does not fit this case")) end
+      else w.put(B.tex(solve({ b }, names, o, P), names, o)) end
     end
-    return T
+    return w.rows()
   end)
 end
 return B
