@@ -46,6 +46,7 @@ Animationen.
 | `shells` | Muscheln und Schneckenhäuser |
 | `ribbons` | Bänder auf Flächen, Doppelhelix |
 | `measure` | Längen, Winkel, Höhen, Diagonalen |
+| `formulas` | Volumen und Oberfläche mit Rechenweg, auch für zusammengesetzte Körper: `\solidVolumeSteps`, `\solidSurfaceSteps` |
 | `worksheet` | Ansichten, Baupläne, Würfelnetz-Rätsel |
 | `animation` | Filmstreifen und Animationen |
 
@@ -56,12 +57,21 @@ Animationen.
 | [hhgym-base](../hhgym-base/) | gemeinsame Basis der Sammlung, wird selbst geladen |
 | [hhgym-cas](../hhgym-cas/) | Rechenmodule der Sammlung, wird selbst geladen |
 | TikZ | zeichnet alles |
+| amsmath | für die Bibliothek `formulas` |
 | luadraw | ab Version 3.8, zeichnet die Körper |
 | animate | für die Bibliothek `animation` |
 
 Fehlt luadraw in der TeX-Verteilung, kopiert man den Inhalt von `files/` aus
 [github.com/pfradin/luadraw](https://github.com/pfradin/luadraw) nach
 `~/texmf/tex/lualatex/luadraw/`.
+
+## Rechenmodule
+
+Reines Lua, geladen mit `require("hhgym-solids-calc-…")`:
+
+| Datei | Inhalt |
+|---|---|
+| `hhgym-solids-calc-formulas.lua` | Volumen und Oberfläche mit Rechenweg, fehlende Maße berechnen |
 
 ## Herkunft und Lizenz
 

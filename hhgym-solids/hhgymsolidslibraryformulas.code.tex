@@ -1,0 +1,22 @@
+%% hhgymsolidslibraryformulas.code.tex -- Bibliothek formulas von hhgym-solids
+%% Volumen und Oberflaeche mit Rechenweg, auch fuer zusammengesetzte Koerper und Bohrungen:
+%%   \solidVolumeSteps[<Optionen>]{cylinder, r=3, h=5 + cone, r=3, h=4}
+%%   \solidSurfaceSteps[<Optionen>]{cuboid, a=4, b=4, c=2 - cylinder, r=1, h=2}
+%%   \solidformulaset{unit=cm}              Vorgaben fuer beide
+%% Rechnung: hhgym-solids-calc-formulas.lua, Satz: hhgym-solids-formulas.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\RequirePackage{amsmath}
+\def\tsolids@formuladefaults{}
+\newcommand\solidformulaset[1]{\edef\tsolids@formuladefaults{\unexpanded\expandafter{\tsolids@formuladefaults}\unexpanded{#1},}}
+\def\tsolids@steps#1#2#3{\begingroup
+  \hhgym@setlang
+  \hhgym@query{hhgym-solids-formulas}{steps({what='#1',lang='\hhgym@lg',
+    opts=[==[\tsolids@formuladefaults\detokenize{#2}]==],expr=[==[\detokenize{#3}]==]})}%
+  \hhgym@result\endgroup}
+\newcommand\solidVolumeSteps[2][]{\tsolids@steps{volume}{#1}{#2}}
+\newcommand\solidSurfaceSteps[2][]{\tsolids@steps{surface}{#1}{#2}}
+% leeres Kaestchen, mit Loesungen der Inhalt
+\newlength\solidgapwidth \setlength\solidgapwidth{4em}
+\newcommand\solidgap[1]{\text{\hhgym@gapbox{\solidgapwidth}{\solidgapsolution}{#1}}}
+\newcommand\solidgapsolution[1]{\textcolor{red!75!black}{#1}}
+\endinput

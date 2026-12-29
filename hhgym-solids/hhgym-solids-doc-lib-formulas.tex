@@ -1,0 +1,99 @@
+% hhgym-solids, Bibliothek / library formulas
+\hhgymLibrarySection{formulas}{\de{Volumen und Oberfläche mit Rechenweg}\en{volume and surface area step by step}}\label{sec:formulas}
+\de{Die Bibliothek schreibt Formel, eingesetzte Zahlen und Ergebnis. Gerechnet wird exakt mit $\pi$ und Wurzeln,
+gerundet erst am Schluss. Zeichnen lässt sich der Körper daneben mit \cs{solid}.}
+\en{The library writes the formula, the numbers and the result. It computes exactly with $\pi$ and roots and
+rounds only at the end. The solid can be drawn next to it with \cs{solid}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{cube}{a=3}{\de{Würfel}\en{cube}}
+\TAline{cuboid}{a=4, b=3, c=5}{\de{Quader}\en{cuboid}}
+\TAline{prism}{n=6, a=2, h=5}{\de{regelmäßiges Prisma, ohne \texttt{n} quadratisch; oder \texttt{G}, \texttt{u}, \texttt{h}}\en{regular prism, square without \texttt{n}; or base \texttt{G}, perimeter \texttt{u} and \texttt{h}}}
+\TAline{pyramid}{n=4, a=6, h=4}{\de{regelmäßige Pyramide; auch mit der Höhe \texttt{k} der Seitenflächen}\en{regular pyramid; also with the height \texttt{k} of the lateral faces}}
+\TAline{pyramid frustum}{a=4, b=2, h=3}{\de{quadratischer Pyramidenstumpf}\en{square pyramid frustum}}
+\TAline{cylinder}{r=3, h=5}{\de{Zylinder; statt \texttt{r} auch der Durchmesser \texttt{d}}\en{cylinder; the diameter \texttt{d} may replace \texttt{r}}}
+\TAline{cone}{r=3, h=4}{\de{Kegel; statt \texttt{h} auch die Mantellinie \texttt{s}}\en{cone; the slant height \texttt{s} may replace \texttt{h}}}
+\TAline{frustum}{R=3, r=1, h=2}{\de{Kegelstumpf}\en{truncated cone}}
+\TAline{sphere, hemisphere}{r=3}{\de{Kugel, Halbkugel}\en{sphere, hemisphere}}
+\TAline{tube}{R=3, r=2, h=5}{\de{Hohlzylinder}\en{hollow cylinder}}
+\TAline{torus}{R=3, r=1}{\de{Torus}\en{torus}}
+\TAline{tetrahedron, octahedron}{a=3}{\de{Tetraeder, Oktaeder}\en{tetrahedron, octahedron}}
+\end{hhgymTable}
+
+\newcommand\solidDocFormulas{%
+\TOline{unit}{none}{\de{Längeneinheit; Flächen und Volumen bekommen den Exponenten}\en{unit of length; areas and volumes get the exponent}}
+\TOline{digits}{2}{\de{Nachkommastellen der Rundung}\en{decimal places of the rounded result}}
+\TOline{letters}{true}{\de{Formel mit Buchstaben zeigen}\en{show the formula in letters}}
+\TOline{layout}{lines}{\de{\texttt{display}: abgesetzt als \texttt{alignat*}; \texttt{result}: nur das Ergebnis}\en{\texttt{display}: as a displayed \texttt{alignat*}; \texttt{result}: only the result}}
+\TOline{gap}{false}{\de{leeres Kästchen statt des Ergebnisses; \texttt{solutions} füllt es}\en{empty box instead of the result; \texttt{solutions} fills it in}}
+\TOline{equation}{false}{\de{mit \texttt{layout=result}: $V=$ oder $O=$ davor}\en{with \texttt{layout=result}: $V=$ or $S=$ in front}}}
+
+\hhgymMacroSection{solidVolumeSteps}
+\begin{NewMacroBox}{solidVolumeSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Volumen mit Rechenweg. Mit \texttt{+} und \texttt{-} zwischen Leerzeichen setzt man Körper zusammen oder
+nimmt sie weg; eine Zahl davor zählt gleiche Körper. Fehlt genau ein Maß und ist \texttt{V} gegeben, wird es
+berechnet.}
+\en{Volume step by step. \texttt{+} and \texttt{-} between spaces join solids or take them away; a number in
+front counts equal solids. If exactly one size is missing and \texttt{V} is given, that size is calculated.}
+\begin{hhgymTable}
+\OptHead
+\solidDocFormulas
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\solidVolumeSteps[unit=cm]{cylinder, r=3, h=5}\qquad
+\solidVolumeSteps{cylinder, r=3, V=100}\qquad
+\solidVolumeSteps[gap]{prism, n=6, a=2, h=5}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\begin{solidscene}[scale=0.6]
+  \solid[r=1.5, h=2.5]{cylinder}
+  \solid[r=1.5, h=2, shift={0,0,2.5}]{cone}
+\end{solidscene}\qquad
+\solidVolumeSteps[unit=m]{cylinder, r=3, h=5 + cone, r=3, h=4}
+\end{tkzexample}
+
+\hhgymMacroSection{solidSurfaceSteps}
+\begin{NewMacroBox}{solidSurfaceSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Körper}\en{solid}}}
+\de{Oberfläche mit Rechenweg; fehlende Maße wie die Mantellinie kommen über den Satz des Pythagoras dazu. Bei
+zusammengesetzten Körpern nennt \texttt{faces} die Flächen, die außen liegen: \texttt{bottom}, \texttt{side},
+\texttt{top}, mit Minus davor werden sie abgezogen. Ein weggenommener Körper gilt als Bohrung: Sein Mantel zählt
+dazu, Grund- und Deckfläche fallen weg. Mit \texttt{O} statt eines Maßes wird dieses berechnet.}
+\en{Surface area step by step; missing sizes such as the slant height are found with the Pythagorean theorem.
+For composite solids \texttt{faces} names the outer faces: \texttt{bottom}, \texttt{side}, \texttt{top}; with a
+minus in front they are subtracted. A solid taken away counts as a hole: its lateral surface is added, its base
+and top are removed. With \texttt{O} given instead of a size, that size is calculated.}
+\begin{hhgymTable}
+\OptHead
+\TOline{faces}{\de{alle}\en{all}}{\de{Angabe beim Körper, etwa}\en{given with the solid, for example} \texttt{faces=\{bottom,side\}}}
+\solidDocFormulas
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\solidSurfaceSteps[unit=cm]{cone, r=3, h=4}\qquad
+\solidSurfaceSteps{cylinder, r=2, O=40pi}\qquad
+\solidSurfaceSteps[layout=result, equation]{sphere, r=1.5}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\solidSurfaceSteps{cylinder, r=3, h=5, faces={bottom,side}
+  + cone, r=3, h=4, faces=side}
+\qquad
+\solidSurfaceSteps{cuboid, a=4, b=4, c=2 - cylinder, r=1, h=2}
+\end{tkzexample}
+
+\hhgymMacroSection{solidformulaset}
+\begin{NewMacroBox}{solidformulaset}{\marg{\de{Optionen}\en{options}}}
+\de{Vorgaben für beide Befehle. Breite und Farbe der Kästchen ändert man mit \texttt{\textbackslash
+solidgapwidth} und \texttt{\textbackslash solidgapsolution}.}
+\en{Defaults for both commands. The width and colour of the boxes are changed with \texttt{\textbackslash
+solidgapwidth} and \texttt{\textbackslash solidgapsolution}.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Optionen}\en{options}}{unit=cm}{\de{Optionen der beiden Befehle}\en{options of the two commands}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+{\solidformulaset{unit=dm, digits=1, letters=false}
+\solidVolumeSteps{sphere, d=2.5}\qquad
+\solidSurfaceSteps{sphere, d=2.5}}
+\end{tkzexample}
