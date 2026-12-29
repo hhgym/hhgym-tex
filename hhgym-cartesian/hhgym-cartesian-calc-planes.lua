@@ -525,7 +525,10 @@ function P.test(point, name, o)
   end
   local rows = w.rows()
   rows.pending = nil
-  return { rows = rows, value = yes, tex = pt .. (yes and "\\in " or "\\notin ") .. nametex(f.name), note = note }
+  local why
+  if f.n and not (f.kind == "line" and given(f) == "parameter") then why = word(o, "Rechts steht $", "The right-hand side is $") .. O.numtex(f.d, o) .. "$."
+  else why = yes and word(o, "Alle Gleichungen passen zusammen.", "All equations agree.") or word(o, "Die Gleichungen widersprechen sich.", "The equations contradict each other.") end
+  return { rows = rows, why = why, value = yes, tex = pt .. (yes and "\\in " or "\\notin ") .. nametex(f.name), note = note }
 end
 
 ------------------------------------------------------------------------

@@ -282,6 +282,7 @@ local function approx(t, o)
   local x = E.value(t)
   if x == x then return comma(S.fmt(x, o.digits or 2), o) end
 end
+O.approximate, O.comma = approx, comma
 -- Zeilen a = b = c; gleiche Formeln nur einmal
 local function chain(left, T)
   local rows, last = {}, nil

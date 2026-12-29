@@ -1,0 +1,227 @@
+% hhgym-cartesian, Bibliothek / library metric
+\hhgymLibrarySection{metric}{\de{Abstände, Winkel, Spiegelungen}\en{distances, angles, reflections}}\label{sec:metric}
+\de{Die Bibliothek bestimmt Lotfußpunkte, Abstände, Winkel und Spiegelbilder mit Rechenweg und zeichnet sie. Abstände laufen
+über den Lotfußpunkt, auf Wunsch über eine Formel. Sie lädt \texttt{positions} selbst.}
+\en{The library finds feet of perpendiculars, distances, angles and mirror images with the calculation, and draws them. Distances use
+the foot of the perpendicular, or a formula on request. It loads \texttt{positions} automatically.}
+
+\hhgymMacroSection{cartDistance}
+\begin{NewMacroBox}{cartDistance}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
+\de{Berechnet den Abstand zweier Objekte. Parallele Objekte führt der Rechenweg auf einen Punkt zurück, bei gemeinsamen Punkten ist der Abstand~0.}
+\en{Computes the distance of two objects. Parallel objects are reduced to a point; with common points the distance is~0.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Punkt}\en{point}}{A,B}{\de{oder \texttt{A,g} und \texttt{A,E}; auch Koordinaten wie \texttt{(1,2,3)}}\en{or \texttt{A,g} and \texttt{A,E}; also coordinates such as \texttt{(1,2,3)}}}
+\TAline{\de{Geraden, Ebenen}\en{lines, planes}}{g,h}{\de{oder \texttt{g,E} und \texttt{E,F}}\en{or \texttt{g,E} and \texttt{E,F}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{foot}{\de{\texttt{foot}: über den Lotfußpunkt; \texttt{formula}: mit Abstandsformel}\en{\texttt{foot}: via the foot of the perpendicular; \texttt{formula}: with a distance formula}}
+\TOline{name}{F, G}{\de{Name des Lotfußpunkts, bei windschiefen Geraden zwei; nur mit \texttt{name} wird er festgelegt}\en{name of the foot, two names for skew lines; it is only defined if \texttt{name} is given}}
+\TOline{gap}{false}{\de{leeres Kästchen für das Ergebnis; \texttt{solutions} füllt es}\en{empty box for the result; \texttt{solutions} fills it in}}
+\TOline{layout}{lines}{\de{\texttt{display}: abgesetzt als \texttt{alignat*}; \texttt{result}: nur das Ergebnis}\en{\texttt{display}: as a displayed \texttt{alignat*}; \texttt{result}: only the result}}
+\TOline{variables}{---}{\de{\texttt{xyz}: Koordinaten $x,y,z$ statt $x_1,x_2,x_3$}\en{\texttt{xyz}: coordinates $x,y,z$ instead of $x_1,x_2,x_3$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{A=(3,4,4), B=(1,2,3)}
+\cartDefinePlane{E}{2x+y+2z=9}
+\cartDistance{A,E}
+\end{tkzexample}
+\de{Dieselbe Aufgabe mit der Formel:}
+\en{The same problem with the formula:}
+\begin{tkzexample}[vbox]
+\cartDistance[method=formula]{A,E}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefineLine{g}{(1,0,1)+r*(1,1,0)}
+\cartDistance{B,g}
+\end{tkzexample}
+\de{Bei windschiefen Geraden sind zwei Fußpunkte gesucht:}
+\en{For skew lines two feet are needed:}
+\begin{tkzexample}[vbox]
+\cartDefineLine{h}{(0,1,3)+s*(1,0,0)}
+\cartDistance{g,h}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{G}{2x+y+2z=0}
+\cartDistance[method=formula, gap]{E,G}\par\bigskip
+\cartDistance[layout=result]{A,B}
+\end{tkzexample}
+
+\hhgymMacroSection{cartFoot}
+\begin{NewMacroBox}{cartFoot}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
+\de{Bestimmt den Lotfußpunkt und legt ihn fest. Bei windschiefen Geraden sind es zwei Punkte.}
+\en{Finds the foot of the perpendicular and defines it. For skew lines there are two points.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{F, G}{\de{Name des Lotfußpunkts; ist er schon an eine Gerade oder Ebene vergeben, nimmt das Paket einen freien}\en{name of the foot; if a line or plane already has it, the package takes a free one}}
+\TOline{gap}{false}{\de{leeres Kästchen für das Ergebnis; \texttt{solutions} füllt es}\en{empty box for the result; \texttt{solutions} fills it in}}
+\TOline{layout}{lines}{\de{\texttt{display}: abgesetzt als \texttt{alignat*}; \texttt{result}: nur das Ergebnis}\en{\texttt{display}: as a displayed \texttt{alignat*}; \texttt{result}: only the result}}
+\TOline{variables}{---}{\de{\texttt{xyz}: Koordinaten $x,y,z$ statt $x_1,x_2,x_3$}\en{\texttt{xyz}: coordinates $x,y,z$ instead of $x_1,x_2,x_3$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartFoot[layout=result]{A,E}\qquad
+\cartFoot[layout=result, name={P,Q}]{g,h}
+\end{tkzexample}
+
+\hhgymMacroSection{cartAngle}
+\begin{NewMacroBox}{cartAngle}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
+\de{Berechnet den Winkel. Zwischen Vektoren liegt er zwischen $0^\circ$ und $180^\circ$, zwischen Geraden und Ebenen höchstens bei $90^\circ$.}
+\en{Computes the angle. Between vectors it lies between $0^\circ$ and $180^\circ$, between lines and planes it is at most $90^\circ$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Vektoren}\en{vectors}}{u,v}{\de{auch \texttt{AB,AC} oder Koordinaten}\en{also \texttt{AB,AC} or coordinates}}
+\TAline{\de{Geraden, Ebenen}\en{lines, planes}}{g,E}{\de{oder \texttt{g,h} und \texttt{E,F}}\en{or \texttt{g,h} and \texttt{E,F}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{\textbackslash alpha}{\de{Formelzeichen des Winkels}\en{symbol of the angle}}
+\TOline{digits}{1}{\de{Nachkommastellen gerundeter Winkel}\en{decimals of rounded angles}}
+\TOline{gap}{false}{\de{leeres Kästchen für das Ergebnis; \texttt{solutions} füllt es}\en{empty box for the result; \texttt{solutions} fills it in}}
+\TOline{layout}{lines}{\de{\texttt{display}: abgesetzt als \texttt{alignat*}; \texttt{result}: nur das Ergebnis}\en{\texttt{display}: as a displayed \texttt{alignat*}; \texttt{result}: only the result}}
+\TOline{variables}{---}{\de{\texttt{xyz}: Koordinaten $x,y,z$ statt $x_1,x_2,x_3$}\en{\texttt{xyz}: coordinates $x,y,z$ instead of $x_1,x_2,x_3$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefine{u=(1,0,1), v=(0,1,1)}
+\cartAngle{u,v}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartAngle{g,E}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{H}{z=1}
+\cartAngle[name=\varphi]{E,H}
+\end{tkzexample}
+
+\hhgymMacroSection{cartReflect}
+\begin{NewMacroBox}{cartReflect}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objekt,Spiegel}\en{object,mirror}}}
+\de{Spiegelt einen Punkt oder eine Gerade an einem Punkt, einer Geraden oder einer Ebene und legt das Bild fest.}
+\en{Reflects a point or a line in a point, a line or a plane and defines the image.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{A1}{\de{Name des Bildes, Vorgabe ist der alte Name mit angehängter 1}\en{name of the image, by default the old name followed by 1}}
+\TOline{foot}{F}{\de{Name des Lotfußpunkts im Rechenweg}\en{name of the foot in the calculation}}
+\TOline{gap}{false}{\de{leeres Kästchen für das Ergebnis; \texttt{solutions} füllt es}\en{empty box for the result; \texttt{solutions} fills it in}}
+\TOline{layout}{lines}{\de{\texttt{display}: abgesetzt als \texttt{alignat*}; \texttt{result}: nur das Ergebnis}\en{\texttt{display}: as a displayed \texttt{alignat*}; \texttt{result}: only the result}}
+\TOline{variables}{---}{\de{\texttt{xyz}: Koordinaten $x,y,z$ statt $x_1,x_2,x_3$}\en{\texttt{xyz}: coordinates $x,y,z$ instead of $x_1,x_2,x_3$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartReflect{A,E}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartReflect{g,B}
+\end{tkzexample}
+
+\hhgymMacroSection{cartPerpendicular}
+\begin{NewMacroBox}{cartPerpendicular}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
+\de{Zeichnet in eine \texttt{cartscene} das Lot, den Fußpunkt und das Zeichen für den rechten Winkel.}
+\en{Draws the perpendicular, its foot and the right-angle mark in a \texttt{cartscene}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{---}{\de{legt den Fußpunkt fest und beschriftet ihn, bei windschiefen Geraden zwei Namen}\en{defines the foot and labels it, two names for skew lines}}
+\TOline{label}{none}{\de{\texttt{value}: Länge; sonst eigener Text}\en{\texttt{value}: the length; otherwise your own text}}
+\TOline{mark}{true}{\de{Zeichen für den rechten Winkel}\en{right-angle mark}}
+\TOline{size}{0.3}{\de{Größe dieses Zeichens in Einheiten der Achsen}\en{size of this mark in units of the axes}}
+\TOline{dot}{true}{\de{Fußpunkt zeichnen}\en{draw the foot}}
+\TOline{coordinates}{false}{\de{Koordinaten an den benannten Fußpunkt schreiben}\en{add the coordinates to the named foot}}
+\TOline{color}{cartresult}{\de{Farbe}\en{colour}}
+\TOline{width}{0.9}{\de{Breite in pt}\en{width in pt}}
+\TOline{dashed}{true}{\de{gestrichelt}\en{dashed}}
+\hhgymPlace{d}{right}{0.14}
+\hhgymPlace{F}{below right}{0.1}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\begin{cartscene}[scale=0.65]
+  \cartAxes[numbers=none, to={5,7,5}]
+  \cartPlane[pos=left]{E}\cartPoint{A}
+  \cartPerpendicular[name=F, label=value]{A,E}
+\end{cartscene}
+\begin{cartscene}
+  \cartAxes[numbers=none]
+  \cartLine{g,h}
+  \cartPerpendicular[label=$d$]{g,h}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartReflection}
+\begin{NewMacroBox}{cartReflection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Objekt,Spiegel}\en{object,mirror}}}
+\de{Zeichnet das Spiegelbild und die Verbindungsstrecke. Mehrere Punkte verbindet man mit einem Pluszeichen: \texttt{A+B+C,g}.}
+\en{Draws the mirror image and the segment to it. Several points are joined by plus signs: \texttt{A+B+C,g}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{A1}{\de{Name des Bildes, bei mehreren Punkten eine Liste}\en{name of the image, a list for several points}}
+\TOline{line}{true}{\de{Verbindungsstrecke zeichnen}\en{draw the segment to the image}}
+\TOline{dashed}{---}{\de{Strecke oder gespiegelte Gerade gestrichelt; bei der Strecke ist \texttt{true} vorgegeben}\en{segment or reflected line dashed; for the segment the default is \texttt{true}}}
+\TOline{dot}{true}{\de{Bildpunkt zeichnen}\en{draw the image point}}
+\TOline{coordinates}{false}{\de{Koordinaten dazuschreiben}\en{add the coordinates}}
+\TOline{color}{cartresult}{\de{Farbe des Bildes}\en{colour of the image}}
+\TOline{width}{1}{\de{Breite einer gespiegelten Geraden in pt}\en{width of a reflected line in pt}}
+\TOline{label}{\de{Name}\en{name}}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\hhgymPlace{A1}{above right}{0.1}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\begin{cartscene}[scale=0.6]
+  \cartAxes[numbers=none, to={5,7,5}]
+  \cartPlane[pos=left]{E}\cartPoint{A}
+  \cartReflection[coordinates, pos=below right]{A,E}
+\end{cartscene}
+\begin{cartscene}[dim=2, scale=0.6]
+  \cartDefine{R=(3,0), S=(6,1), T=(4,3)}
+  \cartDefineLine{a}{y=x}
+  \cartAxes\cartLine{a}
+  \cartSegment{R,S,T,cycle}\cartPoint{R,S,T}
+  \cartReflection{R+S+T,a}
+  \cartSegment[color=cartresult]{R1,S1,T1,cycle}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartAngleArc}
+\begin{NewMacroBox}{cartAngleArc}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
+\de{Zeichnet einen Winkelbogen, bei $90^\circ$ das Zeichen für den rechten Winkel.}
+\en{Draws an arc for an angle, or the right-angle mark at $90^\circ$.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{drei Punkte}\en{three points}}{A,B,C}{\de{Scheitel ist der mittlere Punkt}\en{the vertex is the middle point}}
+\TAline{\de{Vektoren}\en{vectors}}{u,v}{\de{am Ursprung}\en{at the origin}}
+\TAline{\de{Geraden, Ebenen}\en{lines, planes}}{g,E}{\de{am Schnittpunkt; auch \texttt{g,h} und \texttt{E,F}}\en{at the common point; also \texttt{g,h} and \texttt{E,F}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{radius}{1}{\de{Radius in Einheiten der Achsen}\en{radius in units of the axes}}
+\TOline{label}{$\alpha$}{\de{\texttt{value}: Größe des Winkels; \texttt{none} oder eigener Text}\en{\texttt{value}: size of the angle; \texttt{none} or your own text}}
+\TOline{digits}{1}{\de{Nachkommastellen bei \texttt{value}}\en{decimals for \texttt{value}}}
+\TOline{legs}{false}{\de{Schenkel gestrichelt dazuzeichnen}\en{add dashed legs}}
+\TOline{at}{---}{\de{anderer Scheitel, zum Beispiel ein Punkt der Schnittgeraden}\en{another vertex, for example a point on the line of intersection}}
+\TOline{color}{cartresult}{\de{Farbe}\en{colour}}
+\TOline{width}{0.9}{\de{Breite in pt}\en{width in pt}}
+\hhgymPlace{angle}{center}{0}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\begin{cartscene}[scale=0.65]
+  \cartAxes[numbers=none]
+  \cartPlane{E}\cartDefineLine{k}{(2,1,2)+r*(0,1,2)}\cartLine{k}
+  \cartAngleArc[legs, radius=1.5]{k,E}
+\end{cartscene}
+\begin{cartscene}[dim=2, scale=0.6]
+  \cartDefine{R=(0,0), S=(4,1), T=(1,3)}
+  \cartAxes
+  \cartSegment{R,S,T,cycle}
+  \cartAngleArc[label=value]{S,R,T}
+  \cartAngleArc[label=$\beta$]{R,S,T}
+\end{cartscene}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\begin{cartscene}[scale=0.7, view={80}{15}]
+  \cartAxes[numbers=none]
+  \cartPlane{E}\cartPlane[color=cartarrow!60]{H}
+  \cartIntersection{E,H}
+  \cartAngleArc[at={(2,3,1)}, legs, radius=1.5]{E,H}
+\end{cartscene}
+\end{tkzexample}

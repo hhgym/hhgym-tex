@@ -3,6 +3,7 @@
 --
 --   local R = require('hhgym-cartesian-calc-positions')
 --   R.classify({ "g", "h" })       Lage ohne Rechenweg: { kind =, point = | line =, path = Weg im Schema }
+--     Punkt und Gerade    on | off;  Punkt und Ebene ebenso (Punkt als Name oder (1,2,3))
 --     zwei Geraden        identical | parallel | intersecting | skew
 --     Gerade und Ebene    contained | parallel | intersecting
 --     zwei Ebenen         identical | parallel | intersecting
@@ -10,7 +11,7 @@
 --                         Normalenvektoren Vielfache, kein gemeinsamer Punkt) | prism | point | line
 --   R.steps({ "g", "h" }, o)       dasselbe mit Rechenweg; o.name = Name des Schnittgebildes (S oder s, wird festgelegt)
 --                                  .text = Aussage zur Lage
---   R.scheme(art, o)               Entscheidungsbaum: art = lines | plane lines | line plane | planes | three planes
+--   R.scheme(art, o)               Entscheidungsbaum: art = point line | point plane | lines | plane lines | line plane | planes | three planes
 -- o wie in hhgym-cartesian-calc-planes.  Parameter in Geraden und Ebenen gehen nicht: die Lage haengt dann von ihnen ab
 local R = {}
 local O = require("hhgym-cartesian-calc-objects")
@@ -35,13 +36,25 @@ local function checked(f)
   return f
 end
 local function objects(N)
-  local G, F = {}, {}
+  local G, F, A = {}, {}, {}
   for _, n in ipairs(N) do
-    local f = checked(P.get(n))
-    if f.kind == "line" then G[#G + 1] = f else F[#F + 1] = f end
+    if P.flats[n] then
+      local f = checked(P.flats[n])
+      if f.kind == "line" then G[#G + 1] = f else F[#F + 1] = f end
+    else
+      local v = O.vector(n)
+      for _, x in ipairs(v) do if #E.symbols(x) > 0 then fail("die Lage von " .. n .. " hängt vom Parameter " .. E.symbols(x)[1] .. " ab: zuerst einen Wert festlegen") end end
+      A[#A + 1] = { name = n, v = v }
+    end
   end
+  if #A == 1 and #G + #F == 1 then
+    local f = G[1] or F[1]
+    if #A[1].v ~= f.dim then fail("die Objekte haben verschieden viele Koordinaten") end
+    return G[1] and "point line" or "point plane", G, F, A
+  end
+  if #A > 0 then fail("ein Punkt braucht genau eine Gerade oder Ebene dazu") end
   local art = ({ ["2,0"] = "lines", ["1,1"] = "line plane", ["0,2"] = "planes", ["0,3"] = "three planes" })[#G .. "," .. #F]
-  if not art then fail("die Lage gibt es für zwei Geraden, eine Gerade und eine Ebene, zwei oder drei Ebenen") end
+  if not art then fail("die Lage gibt es für einen Punkt und eine Gerade oder Ebene, zwei Geraden, eine Gerade und eine Ebene, zwei oder drei Ebenen") end
   if #G == 2 and G[1].dim ~= G[2].dim or #G == 1 and G[1].dim ~= 3 then fail("die Objekte haben verschieden viele Koordinaten") end
   if art == "lines" and G[1].dim == 2 then art = "plane lines" end
   return art, G, F
@@ -79,9 +92,12 @@ local function letters(g, h)
   return a, b
 end
 function R.classify(N)
-  local art, G, F = objects(N)
+  local art, G, F, A = objects(N)
   local r = { art = art }
-  if art == "lines" or art == "plane lines" then
+  if A then
+    local yes = P.test(A[1].name, (G[1] or F[1]).name).value
+    r.kind, r.path = yes and "on" or "off", { yes and 1 or 2 }
+  elseif art == "lines" or art == "plane lines" then
     local g, h = G[1], G[2]
     if P.parallel(g.D[1], h.D[1]) then
       local yes = online(g.p, h)
@@ -115,7 +131,7 @@ function R.classify(N)
       else r.kind, r.path = "identical", { 2 } end
     else r.kind = n == 3 and "parallel" or n == 1 and "two" or "prism" r.path = { 3, n == 3 and 1 or n == 1 and 2 or 3 } end
   end
-  return r, G, F
+  return r, G, F, A
 end
 
 ------------------------------------------------------------------------
@@ -168,7 +184,7 @@ local function lines(w, r, G, o)
       elseif not (u == E.new(1) and h.p[i]:iszero()) then w.remark(h.letters[1] .. "=" .. O.numtex(x / u, o)) end
     end
     if r.kind == "identical" then return both(a, b, o), word(o, "sind identisch", "are identical"), word(o, "Alle Gleichungen passen zusammen.", "All equations agree.") end
-    return both(a, b, o), word(o, "sind parallel und verschieden", "are parallel and distinct"), word(o, "Die Gleichungen widersprechen sich.", "The equations contradict each other.")
+    return both(a, b, o), word(o, "sind echt parallel", "are parallel and distinct"), word(o, "Die Gleichungen widersprechen sich.", "The equations contradict each other.")
   end
   w.comment(word(o, "Nein. Gleichsetzen:", "No. Equate the two forms:"))
   local x, y = letters(g, h)
@@ -248,7 +264,7 @@ local function planes(w, r, F, o)
     w.put(O.numtex(e.d, o) .. "=" .. O.numtex(k, o) .. "\\cdot " .. O.guard(O.numtex(f.d, o)))
     w.remark(truth(r.kind == "identical", o))
     if r.kind == "identical" then return both(a, b, o), word(o, "sind identisch", "are identical") end
-    return both(a, b, o), word(o, "sind parallel und verschieden", "are parallel and distinct")
+    return both(a, b, o), word(o, "sind echt parallel", "are parallel and distinct")
   end
   w.comment(word(o, "Nein. Die Ebenen schneiden sich, die Gleichungen bilden ein System.", "No. The planes intersect, the equations form a system."))
   general(w, r.line, o)
@@ -272,7 +288,7 @@ local function three(w, r, F, o)
           return all, word(o, "sind parallel, dabei sind " .. N[q[1]] .. " und " .. N[q[2]] .. " identisch", "are parallel, and " .. N[q[1]] .. " and " .. N[q[2]] .. " are identical")
         end
       end
-      return all, word(o, "sind parallel und verschieden", "are parallel and distinct")
+      return all, word(o, "sind echt parallel", "are parallel and distinct")
     end
     if r.kind == "two" then
       for _, q in ipairs { { 1, 2, 3 }, { 1, 3, 2 }, { 2, 3, 1 } } do
@@ -289,7 +305,14 @@ local function three(w, r, F, o)
 end
 function R.steps(N, o)
   o = o or {}
-  local r, G, F = R.classify(N)
+  local r, G, F, A = R.classify(N)
+  if A then
+    local q = P.test(A[1].name, (G[1] or F[1]).name, o)
+    local a = m(O.kind(A[1].name) and O.nametex(A[1].name) or O.pointtex(nil, A[1].v, o))
+    local t = (r.kind == "on" and word(o, "liegt", "lies") or word(o, "liegt nicht", "does not lie")) .. (G[1] and word(o, " auf ", " on ") or word(o, " in ", " in "))
+    local b = m(name(G[1] or F[1]))
+    return { rows = q.rows, kind = r.kind, text = a .. " " .. t .. b .. ".", gap = a .. " \\cartgap{" .. trim(t) .. "} " .. b .. ".", why = q.why }
+  end
   local w = St.lines()
   local who, what, why
   if r.art == "lines" or r.art == "plane lines" then who, what, why = lines(w, r, G, o)
@@ -310,19 +333,22 @@ function R.scheme(art, o)
   local yes, no = w("ja", "yes"), w("nein", "no")
   local T = {}
   local par = w("Sind die Richtungs\\-vektoren Vielfache?", "Are the direction vectors multiples?")
-  local onq = { w("Liegt ein Punkt der einen auf der anderen?", "Does a point of one lie on the other?"), { yes, w("identisch", "identical") }, { no, w("parallel", "parallel") } }
+  local onq = { w("Liegt ein Punkt der einen auf der anderen?", "Does a point of one lie on the other?"), { yes, w("identisch", "identical") }, { no, w("echt parallel", "parallel") } }
+  local ask = w("Erfüllen die Koordinaten die Gleichung?", "Do the coordinates satisfy the equation?")
+  T["point line"] = { ask, { yes, w("Punkt liegt auf der Geraden", "point lies on the line") }, { no, w("Punkt liegt nicht auf der Geraden", "point does not lie on the line") } }
+  T["point plane"] = { ask, { yes, w("Punkt liegt in der Ebene", "point lies in the plane") }, { no, w("Punkt liegt nicht in der Ebene", "point does not lie in the plane") } }
   T.lines = { par, { yes, onq }, { no, { w("Hat das Gleichungs\\-system eine Lösung?", "Does the system have a solution?"), { yes, w("Schnittpunkt", "one common point") }, { no, w("windschief", "skew") } } } }
   T["plane lines"] = { par, { yes, onq }, { no, w("Schnittpunkt", "one common point") } }
   T["line plane"] = { w("Gilt $\\vec{u}\\cdot\\vec{n}=0$?", "Is $\\vec{u}\\cdot\\vec{n}=0$?"),
-    { yes, { w("Liegt ein Punkt der Geraden in der Ebene?", "Does a point of the line lie in the plane?"), { yes, w("Gerade liegt in der Ebene", "line lies in the plane") }, { no, w("parallel", "parallel") } } },
+    { yes, { w("Liegt ein Punkt der Geraden in der Ebene?", "Does a point of the line lie in the plane?"), { yes, w("Gerade liegt in der Ebene", "line lies in the plane") }, { no, w("echt parallel", "parallel") } } },
     { no, w("Schnittpunkt", "one common point") } }
   T.planes = { w("Sind die Normalen\\-vektoren Vielfache?", "Are the normal vectors multiples?"),
-    { yes, { w("Sind auch die Gleichungen Vielfache?", "Are the equations multiples as well?"), { yes, w("identisch", "identical") }, { no, w("parallel", "parallel") } } },
+    { yes, { w("Sind auch die Gleichungen Vielfache?", "Are the equations multiples as well?"), { yes, w("identisch", "identical") }, { no, w("echt parallel", "parallel") } } },
     { no, w("Schnittgerade", "line of intersection") } }
   T["three planes"] = { w("Wie viele Lösungen hat das Gleichungs\\-system?", "How many solutions does the system have?"),
     { w("eine", "one"), w("ein gemeinsamer Punkt", "one common point") }, { w("unendlich", "infinite"), w("gemeinsame Gerade oder identisch", "common line or identical") },
     { w("keine", "none"), { w("Wie viele Normalen\\-vektoren sind Vielfache?", "How many normal vectors are multiples?"),
-      { w("alle", "all"), w("parallel", "parallel") }, { w("zwei", "two"), w("zwei parallel, die dritte schneidet beide", "two parallel, the third meets both") }, { w("keine", "none"), w("drei parallele Schnitt\\-geraden", "three parallel lines of intersection") } } } }
-  return T[art] or fail("erwartet wird lines, plane lines, line plane, planes, three planes oder eine Liste von Namen")
+      { w("alle", "all"), w("echt parallel", "parallel") }, { w("zwei", "two"), w("zwei parallel, die dritte schneidet beide", "two parallel, the third meets both") }, { w("keine", "none"), w("drei parallele Schnitt\\-geraden", "three parallel lines of intersection") } } } }
+  return T[art] or fail("erwartet wird point line, point plane, lines, plane lines, line plane, planes, three planes oder eine Liste von Namen")
 end
 return R

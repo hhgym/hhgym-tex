@@ -53,7 +53,8 @@ an, wo der Pfeil beginnt.
 | Bibliothek | Inhalt |
 |---|---|
 | `planes` | Geraden und Ebenen: Parameter-, Normalen- und Koordinatenform mit Umrechnung, Punktprobe, Spurpunkte, Spurgeraden, Gleichungssysteme und ihre Lösungsmengen |
-| `positions` | Lagebeziehungen von Geraden und Ebenen mit Rechenweg, Schnittpunkte und Schnittgeraden, Fallunterscheidung als Schema |
+| `metric` | Lotfußpunkte, Abstände, Winkel und Spiegelungen mit Rechenweg und Bild |
+| `positions` | Lagebeziehungen von Punkten, Geraden und Ebenen mit Rechenweg, Musterbilder, Schnittpunkte und Schnittgeraden, Fallunterscheidung als Schema |
 
 ## Benötigt
 
@@ -74,6 +75,7 @@ Reines Lua, geladen mit `require("hhgym-cartesian-calc-…")`:
 |---|---|
 | `hhgym-cartesian-calc-objects.lua` | Punkte und Vektoren unter gemeinsamen Namen mit hhgym-cas, Linearkombinationen, Gleichungssysteme, Rechenwege |
 | `hhgym-cartesian-calc-planes.lua` | Geraden und Ebenen, Formen, Umrechnung, Spuren, Gleichungssysteme, Lösungsmenge als Punkt, Gerade oder Ebene |
+| `hhgym-cartesian-calc-metric.lua` | Lotfußpunkte, Abstände, Winkel, Spiegelungen |
 | `hhgym-cartesian-calc-positions.lua` | Lagebeziehungen: Einordnung, Rechenweg, Entscheidungsbaum |
 
 ## Herkunft und Lizenz
