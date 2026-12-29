@@ -320,7 +320,7 @@ function R.scheme(art, o)
     { yes, { w("Sind auch die Gleichungen Vielfache?", "Are the equations multiples as well?"), { yes, w("identisch", "identical") }, { no, w("parallel", "parallel") } } },
     { no, w("Schnittgerade", "line of intersection") } }
   T["three planes"] = { w("Wie viele Lösungen hat das Gleichungs\\-system?", "How many solutions does the system have?"),
-    { w("eine", "one"), w("ein gemeinsamer Punkt", "one common point") }, { w("unendlich viele", "infinitely many"), w("gemeinsame Gerade oder identisch", "common line or identical") },
+    { w("eine", "one"), w("ein gemeinsamer Punkt", "one common point") }, { w("unendlich", "infinite"), w("gemeinsame Gerade oder identisch", "common line or identical") },
     { w("keine", "none"), { w("Wie viele Normalen\\-vektoren sind Vielfache?", "How many normal vectors are multiples?"),
       { w("alle", "all"), w("parallel", "parallel") }, { w("zwei", "two"), w("zwei parallel, die dritte schneidet beide", "two parallel, the third meets both") }, { w("keine", "none"), w("drei parallele Schnitt\\-geraden", "three parallel lines of intersection") } } } }
   return T[art] or fail("erwartet wird lines, plane lines, line plane, planes, three planes oder eine Liste von Namen")

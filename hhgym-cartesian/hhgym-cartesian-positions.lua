@@ -93,7 +93,7 @@ function M.scheme(q)
       return x, id
     end
     walk(T, 0, on0)
-    return ("\\begin{tikzpicture}[cart scheme,x=%scm,y=%scm]"):format(number(m.scale, 1, "scale"), number(m.scale, 1, "scale")) .. table.concat(out) .. "\\end{tikzpicture}"
+    return ("\\begin{tikzpicture}[x=%scm,y=%scm,cart scheme]"):format(number(m.scale, 1, "scale"), number(m.scale, 1, "scale")) .. table.concat(out) .. "\\end{tikzpicture}"
   end)
   if not s then C.warn(err) return "\\textbf{??}" end
   return s
