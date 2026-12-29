@@ -689,9 +689,9 @@ function C.steps(q)
     e.s = a .. rel .. box(rest)
     ::done::
   end
-  if layout == "display" then return St.tex(r.rows) .. (r.note and "\\noindent " .. r.note .. " " or "") end
+  if layout == "display" then return St.tex(r.rows) .. (r.note and "\\noindent " .. (r.why and r.why .. " " or "") .. r.note .. " " or "") end
   local s = St.tex(r.rows, true)
-  if r.note then s = "\\begin{array}{@{}l@{}}" .. s .. "\\\\\\noalign{\\vskip1ex}\\text{" .. r.note .. "}\\end{array}" end
+  if r.note then s = "\\begin{array}{@{}l@{}}" .. s .. "\\\\\\noalign{\\vskip1ex}" .. (r.why and "\\text{" .. r.why .. "}\\\\" or "") .. "\\text{" .. r.note .. "}\\end{array}" end
   return "\\ensuremath{" .. s .. "}"
 end
 C.warn, C.names = warn, names

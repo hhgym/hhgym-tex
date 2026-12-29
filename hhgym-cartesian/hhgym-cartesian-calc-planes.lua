@@ -712,4 +712,6 @@ function P.solution(name, A, o)
   P.store(name, f)
   return { kind = f.kind, tex = head(f) .. forms.parameter(f, o) }
 end
+-- fuer die weiteren Bibliotheken
+P.left, P.sum, P.head, P.forms, P.finish, P.given, P.parallel, P.dot, P.primitive = left, sum, head, forms, finish, given, parallel, dot, primitive
 return P

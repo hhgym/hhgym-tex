@@ -1,0 +1,144 @@
+% hhgym-cartesian, Bibliothek / library positions
+\hhgymLibrarySection{positions}{\de{Lagebeziehungen}\en{relative positions}}\label{sec:positions}
+\de{Wie liegen Geraden und Ebenen zueinander? Die Bibliothek beantwortet die Frage mit vollständigem Rechenweg, zeichnet das
+Schnittgebilde und zeigt die Fallunterscheidung als Schema. Sie lädt \texttt{planes} selbst.}
+\en{How do lines and planes lie relative to each other? The library answers the question with a complete calculation, draws the
+intersection and shows the distinction of cases as a diagram. It loads \texttt{planes} automatically.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{zwei Geraden}\en{two lines}}{g,h}{\de{identisch, parallel, Schnittpunkt oder windschief; auch in der Ebene}\en{identical, parallel, one common point or skew; also in the plane}}
+\TAline{\de{Gerade, Ebene}\en{line, plane}}{g,E}{\de{Gerade liegt in der Ebene, parallel oder Schnittpunkt}\en{line lies in the plane, parallel or one common point}}
+\TAline{\de{zwei Ebenen}\en{two planes}}{E,F}{\de{identisch, parallel oder Schnittgerade}\en{identical, parallel or line of intersection}}
+\TAline{\de{drei Ebenen}\en{three planes}}{E,F,G}{\de{gemeinsamer Punkt, gemeinsame Gerade oder kein gemeinsamer Punkt, mit allen Unterfällen}\en{common point, common line or no common point, with all subcases}}
+\end{hhgymTable}
+\de{Enthält eine Gerade oder Ebene einen Parameter, hängt die Lage von ihm ab. Er braucht dann vorher einen Wert.}
+\en{If a line or plane contains a parameter, the position depends on it. The parameter then needs a value first.}
+
+\hhgymMacroSection{cartPosition}
+\begin{NewMacroBox}{cartPosition}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
+\de{Bestimmt die Lage mit Rechenweg und einem Antwortsatz. Schnittpunkt oder Schnittgerade werden unter ihrem Namen
+festgelegt.}
+\en{Finds the relative position with the calculation and a sentence as the answer. The common point or line is defined under
+its name.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{S, s}{\de{Name des Schnittpunkts oder der Schnittgeraden}\en{name of the common point or line}}
+\TOline{gap}{false}{\de{leeres Kästchen im Antwortsatz; \texttt{solutions} füllt es}\en{empty box in the answer; \texttt{solutions} fills it in}}
+\TOline{layout}{lines}{\de{\texttt{display}: abgesetzt als \texttt{alignat*}; \texttt{result}: nur der Antwortsatz}\en{\texttt{display}: as a displayed \texttt{alignat*}; \texttt{result}: only the answer}}
+\TOline{variables}{---}{\de{\texttt{xyz}: Koordinaten $x,y,z$ statt $x_1,x_2,x_3$}\en{\texttt{xyz}: coordinates $x,y,z$ instead of $x_1,x_2,x_3$}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartDefineLine{g}{(1,0,1)+r*(1,1,0)}
+\cartDefineLine{h}{(0,1,1)+s*(1,0,0)}
+\cartPosition{g,h}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefineLine{k}{(0,1,2)+t*(1,0,1)}
+\cartPosition{g,k}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefineLine{l}{(0,0,3)+t*(-2,-2,0)}
+\cartPosition{g,l}
+\end{tkzexample}
+\de{Eine Gerade und eine Ebene führen auf eine einzige Gleichung für den Parameter:}
+\en{A line and a plane lead to a single equation for the parameter:}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{E}{x+y+2z=6}
+\cartDefinePlane{F}{x-y=1}
+\cartPosition[name=P]{g,E}\par\bigskip
+\cartPosition{g,F}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartPosition{E,F}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{G}{2x+2y+4z=5}
+\cartPosition{E,G}\par\bigskip
+\cartPosition[layout=result, gap]{E,G}
+\end{tkzexample}
+\de{Bei drei Ebenen entscheidet das Gleichungssystem. Hat es keine Lösung, zeigen die Normalenvektoren den Unterfall:}
+\en{For three planes the system of equations decides. If it has no solution, the normal vectors show the subcase:}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{H}{x-y+z=5}
+\cartPosition{E,F,H}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartDefinePlane{A}{y=0}
+\cartDefinePlane{B}{y+z=2}
+\cartDefinePlane{C}{z=0}
+\cartPosition{A,B,C}
+\end{tkzexample}
+
+\hhgymMacroSection{cartIntersection}
+\begin{NewMacroBox}{cartIntersection}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen}\en{names}}}
+\de{Zeichnet Schnittpunkt oder Schnittgerade in eine \texttt{cartscene}. Geraden und Ebenen selbst zeichnet man mit
+\cs{cartLine} und \cs{cartPlane}.}
+\en{Draws the common point or line in a \texttt{cartscene}. The lines and planes themselves are drawn with \cs{cartLine}
+and \cs{cartPlane}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{name}{S, s}{\de{Name des Schnittgebildes; bei \texttt{pairs} drei Namen, sonst \texttt{s1}, \texttt{s2}, \texttt{s3}}\en{name of the intersection; three names with \texttt{pairs}, otherwise \texttt{s1}, \texttt{s2}, \texttt{s3}}}
+\TOline{pairs}{false}{\de{bei drei Ebenen je zwei miteinander schneiden}\en{with three planes intersect them in pairs}}
+\TOline{coordinates}{false}{\de{Koordinaten des Punkts dazuschreiben}\en{add the coordinates of the point}}
+\TOline{dot}{true}{\de{Punkt zeichnen}\en{draw the dot}}
+\TOline{color}{cartresult}{\de{Farbe}\en{colour}}
+\TOline{width}{1}{\de{Breite der Schnittgeraden in pt}\en{width of the line in pt}}
+\TOline{dashed}{false}{\de{Schnittgerade gestrichelt}\en{dashed line}}
+\TOline{label}{\de{Name}\en{name}}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\hhgymPlace{S, s}{---}{0.1}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\begin{cartscene}[scale=0.6]
+  \cartAxes[numbers=none]
+  \cartPlane{E}\cartLine{h}
+  \cartIntersection[pos=below]{h,E}
+\end{cartscene}
+\begin{cartscene}[scale=0.9]
+  \cartAxes[numbers=none, to=3]
+  \cartPlane{A,B,C}
+  \cartIntersection[pairs]{A,B,C}
+\end{cartscene}
+\end{tkzexample}
+
+\hhgymMacroSection{cartPositionScheme}
+\begin{NewMacroBox}{cartPositionScheme}{\oarg{\de{Optionen}\en{options}}\marg{\de{Namen oder Art}\en{names or kind}}}
+\de{Zeichnet die Fallunterscheidung als Schema. Mit Namen ist der Weg hervorgehoben, der zu diesen Geraden und Ebenen
+gehört.}
+\en{Draws the distinction of cases as a diagram. With names the path that belongs to these lines and planes is
+highlighted.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Namen}\en{names}}{g,h}{\de{Schema passend zu den Objekten, mit Weg}\en{the diagram for these objects, with the path}}
+\TAline{\de{Art}\en{kind}}{lines}{\de{oder \texttt{plane lines} (Geraden in der Ebene), \texttt{line plane}, \texttt{planes}, \texttt{three planes}}\en{or \texttt{plane lines} (lines in the plane), \texttt{line plane}, \texttt{planes}, \texttt{three planes}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{highlight}{true}{\de{Weg hervorheben}\en{highlight the path}}
+\TOline{color}{cartresult}{\de{Farbe des Wegs}\en{colour of the path}}
+\TOline{width}{2.6}{\de{Breite der Kästen in cm, bei drei Ebenen 2.3}\en{width of the boxes in cm, 2.3 for three planes}}
+\TOline{scale}{1}{\de{streckt die Abstände}\en{scales the distances}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\cartPositionScheme{g,k}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartPositionScheme{line plane}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\cartPositionScheme{A,B,C}
+\end{tkzexample}
+\begin{hhgymStyles}
+\hhgymStyle{box}{cart question}{\de{runde Ecken}\en{rounded corners}, fill=cartarrow!8}{\de{Fragen im Schema}\en{questions in the diagram}}
+\hhgymStyle{box}{cart result}{font=\textbackslash bfseries, fill=white}{\de{Ergebnisse}\en{results}}
+\hhgymStyle{line}{cart branch}{-\{Stealth[length=5pt]\}}{\de{Pfeile}\en{arrows}}
+\hhgymStyle{text}{cart answer}{fill=white}{\de{Antworten an den Pfeilen}\en{answers on the arrows}}
+\hhgymStyle{line}{cart scheme}{---}{\de{das ganze Schema}\en{the whole diagram}}
+\end{hhgymStyles}
+\begin{tkzexample}[vbox]
+{\tikzset{cart question/.append style={fill=cartplane!30}, cart result/.append style={rounded corners=6pt},
+  cart branch/.append style={thick}, cart answer/.append style={text=cartline}, cart scheme/.style={font=\sffamily}}
+\cartPositionScheme[highlight=false]{E,F}}
+\end{tkzexample}
