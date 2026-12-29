@@ -257,7 +257,7 @@ end
 ------------------------------------------------------------------------
 local function var(i, o) return o and o.variables == "xyz" and coordinate[i] or "x_{" .. i .. "}" end
 P.var = var
-local function nametex(n) return (n:gsub("^(%a)_?(%w+)$", "%1_{%2}")) end
+local function nametex(n) return O.shown[n] or (n:gsub("^(%a)_?(%w+)$", "%1_{%2}")) end
 P.nametex = nametex
 local function head(f) return nametex(f.name) .. "\\colon\\," end
 local function left(n, o)
@@ -716,5 +716,5 @@ function P.solution(name, A, o)
   return { kind = f.kind, tex = head(f) .. forms.parameter(f, o) }
 end
 -- fuer die weiteren Bibliotheken
-P.left, P.sum, P.head, P.forms, P.finish, P.given, P.parallel, P.dot, P.primitive = left, sum, head, forms, finish, given, parallel, dot, primitive
+P.solve, P.zero, P.left, P.sum, P.head, P.forms, P.finish, P.given, P.parallel, P.dot, P.primitive = solve, zero, left, sum, head, forms, finish, given, parallel, dot, primitive
 return P

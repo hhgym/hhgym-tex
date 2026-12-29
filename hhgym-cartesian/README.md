@@ -55,6 +55,7 @@ an, wo der Pfeil beginnt.
 | `planes` | Geraden und Ebenen: Parameter-, Normalen- und Koordinatenform mit Umrechnung, Punktprobe, Spurpunkte, Spurgeraden, Gleichungssysteme und ihre Lösungsmengen |
 | `metric` | Lotfußpunkte, Abstände, Winkel und Spiegelungen mit Rechenweg und Bild, Musterbilder |
 | `products` | Skalar-, Vektor- und Spatprodukt, Projektion, Flächeninhalte, Volumen, Hessesche Normalenform, Musterbilder |
+| `families` | Geraden- und Ebenenscharen: Lage mit Fallunterscheidung, Parameter aus Bedingungen, gemeinsame Punkte, Trägergerade und Trägerebene, Musterbilder |
 | `positions` | Lagebeziehungen von Punkten, Geraden und Ebenen mit Rechenweg, Musterbilder, Schnittpunkte und Schnittgeraden, Fallunterscheidung als Schema |
 
 ## Benötigt
@@ -78,6 +79,7 @@ Reines Lua, geladen mit `require("hhgym-cartesian-calc-…")`:
 | `hhgym-cartesian-calc-planes.lua` | Geraden und Ebenen, Formen, Umrechnung, Spuren, Gleichungssysteme, Lösungsmenge als Punkt, Gerade oder Ebene |
 | `hhgym-cartesian-calc-metric.lua` | Lotfußpunkte, Abstände, Winkel, Spiegelungen |
 | `hhgym-cartesian-calc-products.lua` | Produkte, Projektion, Flächen, Volumen, Hessesche Normalenform |
+| `hhgym-cartesian-calc-families.lua` | Scharen: kritische Werte, Fallunterscheidung, Parameter aus Bedingungen, gemeinsame Punkte |
 | `hhgym-cartesian-calc-positions.lua` | Lagebeziehungen: Einordnung, Rechenweg, Entscheidungsbaum |
 
 ## Herkunft und Lizenz

@@ -26,6 +26,7 @@ local St = require("hhgym-cas-steps")
 local S = require("hhgym-cas-text")
 local trim = S.trim
 local kinds = {}
+O.shown = {}                               -- Formel zu einem Namen, etwa E_m1 -> E_{-1}
 local function fail(s) error({ s }, 0) end
 O.fail = fail
 -- ruft f auf; bei Fehlern nil, Text
@@ -122,6 +123,7 @@ local function object(w)
   end
 end
 function O.nametex(w)
+  if O.shown[w] then return O.shown[w] end
   local _, _, kind, p, q = object(w)
   local function sub(n) return (n:gsub("^(%a)_?(%d+)$", "%1_{%2}"):gsub("_([^{].*)$", "_{%1}")) end
   if p then return "\\overrightarrow{" .. sub(p) .. sub(q) .. "}" end

@@ -24,11 +24,12 @@ local S = require("hhgym-cas-text")
 local fail, word, trim = O.fail, St.word, S.trim
 
 local function terms(v) local r = {} for i, x in ipairs(v) do r[i] = E.new(x) end return r end
-local function checked(f)
+local function checked(f, free)
+  if free then return f end
   local function test(v)
     for _, x in ipairs(v) do
       local y = E.symbols(E.new(x))
-      if #y > 0 then fail("die Lage von " .. f.name .. " hängt vom Parameter " .. y[1] .. " ab: zuerst einen Wert festlegen") end
+      if #y > 0 then fail("die Lage von " .. f.name .. " hängt vom Parameter " .. y[1] .. " ab: zuerst einen Wert festlegen oder die Bibliothek families laden") end
     end
   end
   test(f.p)
@@ -36,15 +37,15 @@ local function checked(f)
   if f.n then test(f.n) test { f.d } end
   return f
 end
-local function objects(N)
+local function objects(N, free)
   local G, F, A = {}, {}, {}
   for _, n in ipairs(N) do
     if P.flats[n] then
-      local f = checked(P.flats[n])
+      local f = checked(P.flats[n], free)
       if f.kind == "line" then G[#G + 1] = f else F[#F + 1] = f end
     else
       local v = O.vector(n)
-      for _, x in ipairs(v) do if #E.symbols(x) > 0 then fail("die Lage von " .. n .. " hängt vom Parameter " .. E.symbols(x)[1] .. " ab: zuerst einen Wert festlegen") end end
+      for _, x in ipairs(free and {} or v) do if #E.symbols(x) > 0 then fail("die Lage von " .. n .. " hängt vom Parameter " .. E.symbols(x)[1] .. " ab: zuerst einen Wert festlegen oder die Bibliothek families laden") end end
       A[#A + 1] = { name = n, v = v }
     end
   end
@@ -92,8 +93,8 @@ local function letters(g, h)
   if a == b then for _, x in ipairs { "s", "t", "r" } do if x ~= a then b = x break end end end
   return a, b
 end
-function R.classify(N)
-  local art, G, F, A = objects(N)
+function R.classify(N, free)               -- free: Parameter erlaubt, dann gilt das Ergebnis im Allgemeinen
+  local art, G, F, A = objects(N, free)
   local r = { art = art }
   if A then
     local yes = P.test(A[1].name, (G[1] or F[1]).name).value
@@ -306,6 +307,7 @@ local function three(w, r, F, o)
 end
 function R.steps(N, o)
   o = o or {}
+  if R.family and R.family.parameter(N) then return R.family.position(N, o) end      -- Bibliothek families
   local r, G, F, A = R.classify(N)
   if A then
     local q = P.test(A[1].name, (G[1] or F[1]).name, o)

@@ -78,7 +78,7 @@ local function rename(s, N, index)
     return keep((N[k] or "\\vec{" .. k .. "}") .. (index and "_{" .. (N[x] or x) .. "}" or ""))
   end)
   s = s:gsub("\\vec{(%a)}", function(k) return keep(N[k] or "\\vec{" .. k .. "}") end)
-  s = s:gsub("label={%$([%a'=]+)%$}", function(x) return "label={$" .. x:gsub("%a'?", function(y) return N[y] and keep(N[y]) end) .. "$}" end)
+  s = s:gsub("label={%$([%a'=_{}%d]+)%$}", function(x) return "label={$" .. x:gsub("%a'?", function(y) return N[y] and keep(N[y]) end) .. "$}" end)
   return (s:gsub("\1(%d+)\2", function(i) return kept[tonumber(i)] end))
 end
 local known = set "caption,scale,vectors,names,index"
