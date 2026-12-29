@@ -10,17 +10,20 @@
 %% hhgym-cartesian-calc-objects.lua), im Raum gezeichnet mit hhgym-solids
 %% (Zeichnung: hhgym-cartesian.lua).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-cartesian}[2026/12/29 v0.1 Analytische Geometrie mit TikZ und LuaLaTeX]
+\ProvidesPackage{hhgym-cartesian}[2026/12/29 v0.2 Analytische Geometrie mit TikZ und LuaLaTeX]
 \RequirePackage{hhgym-base}[2026/12/24]
 \ifluatex\else
   \PackageError{hhgym-cartesian}{hhgym-cartesian needs LuaLaTeX}{Compile with lualatex.}
-  \expandafter\endinput
+  \expandafter
+\endinput
 \fi
 \RequirePackage{amsmath}
 \RequirePackage{hhgym-cas}[2026/12/29]
 \RequirePackage{hhgym-solids}[2026/12/29]
 \usetikzlibrary{arrows.meta}
 \hhgym@setversion\cart@version{hhgym-cartesian}
+\def\cart@liblist{}
+\DeclareOption*{\edef\cart@liblist{\cart@liblist\ifx\cart@liblist\@empty\else,\fi\CurrentOption}}
 \ProcessOptions\relax
 
 %--------------------------------------------------------------------------
@@ -29,6 +32,8 @@
 \definecolor{cartarrow}{RGB}{20,95,150}
 \definecolor{cartresult}{RGB}{190,40,35}
 \colorlet{cartpoint}{black}
+\definecolor{cartplane}{RGB}{225,165,60}
+\definecolor{cartline}{RGB}{30,120,75}
 \colorlet{cartgrid}{black!18}
 \tikzset{
   cart scene/.style={},
@@ -111,4 +116,24 @@
 \newlength\cartgapwidth \setlength\cartgapwidth{4em}
 \newcommand\cartgap[1]{\text{\hhgym@gapbox{\cartgapwidth}{\cartgapsolution}{#1}}}
 \newcommand\cartgapsolution[1]{\textcolor{red!75!black}{#1}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken: \usepackage[planes]{hhgym-cartesian} oder \usetikzcartesianlibrary{planes}; all laedt alle
+%--------------------------------------------------------------------------
+\def\cart@alllibs{planes}
+\def\cart@zap#1\@nil{\zap@space#1 \@empty}
+\newcommand\usetikzcartesianlibrary[1]{%
+  \edef\cart@tmp{#1}\def\cart@tmpb{all}\ifx\cart@tmp\cart@tmpb\let\cart@tmp\cart@alllibs\fi
+  \@for\cart@lib:=\cart@tmp\do{%
+    \edef\cart@lib{\expandafter\cart@zap\cart@lib\@nil}%
+    \ifx\cart@lib\@empty\else
+      \@ifundefined{cart@lib@\cart@lib @loaded}{%
+        \expandafter\gdef\csname cart@lib@\cart@lib @loaded\endcsname{}%
+        \makeatletter\input{hhgymcartesianlibrary\cart@lib.code.tex}\makeatother
+      }{}%
+    \fi}}
+\@onlypreamble\usetikzcartesianlibrary
+\ifx\cart@liblist\@empty\else
+  \expandafter\usetikzcartesianlibrary\expandafter{\cart@liblist}
+\fi
 \endinput

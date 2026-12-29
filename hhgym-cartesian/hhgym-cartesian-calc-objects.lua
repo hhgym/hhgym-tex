@@ -14,6 +14,7 @@
 -- Rechenwege: { rows = Zeilen fuer hhgym-cas-steps, value = Term oder Koordinaten, tex = Ergebnis, approx = Text oder nil }
 --   O.combine(s, o), O.connect("A", "B", o), O.length("a" oder "AB", o), O.unit("a", o)
 --   O.divide("A", "B", t, o)       Punkt A + t AB;  t = nil: Mittelpunkt;  o.name: Name des Punkts
+--   O.linear({ { Faktor, Formel }, .. }, o)    Formel der Summe ohne die Summanden mit Faktor 0
 --   O.decompose(s, { "a", "b" }, o)    v als Linearkombination; .kind = "none" | "unique" | "infinite", .x, .matrix
 -- o: lang, digits (2), names = Buchstaben der Koeffizienten.  Fehler: error({ Text })
 local O = {}
@@ -60,6 +61,8 @@ local function scalars()
   for k, v in pairs(B.names) do if E.is(v) then r[k] = v end end
   return r
 end
+O.scalars = scalars
+O.forget = function() end                  -- Bibliothek planes: Name ist keine Gerade oder Ebene mehr
 local function term(s, o)
   local t, err = E.parse(s, { names = scalars(), lang = o and o.lang })
   if not t then fail(err or "nicht lesbar: " .. s) end
@@ -70,9 +73,10 @@ function O.set(name, v, kind)
   if reserved[name] then fail("der Name " .. name .. " ist vergeben") end
   if name == "O" then fail("O ist der Ursprung") end
   B.names[name], kinds[name] = column(v), kind
+  O.forget(name)
 end
 function O.clear(s)
-  for _, n in ipairs(S.splittop(s, ",")) do n = trim(n) B.names[n], kinds[n] = nil, nil end
+  for _, n in ipairs(S.splittop(s, ",")) do n = trim(n) B.names[n], kinds[n] = nil, nil O.forget(n) end
 end
 
 ------------------------------------------------------------------------
@@ -220,6 +224,7 @@ function O.define(s, o)
         if not t or #E.symbols(t) > 0 then error(v, 0) end
         if reserved[n] or n == "O" then fail("der Name " .. n .. " ist vergeben") end
         B.names[n], kinds[n] = t, nil
+        O.forget(n)
       end
       N[#N + 1] = n
     end
@@ -245,6 +250,7 @@ end
 local function compound(s) return s:gsub("%b{}", ""):gsub("%b()", ""):find(".[+-]") ~= nil end
 local function negative(s) return s:sub(1, 1) == "-" end
 local function guard(s) return (negative(s) or compound(s)) and "\\left(" .. s .. "\\right)" or s end
+O.guard, O.term = guard, term
 -- Summe von Faktor mal Formel
 local function sumtex(P, o)
   local r = ""
@@ -257,6 +263,12 @@ local function sumtex(P, o)
     r = r .. (i == 1 and sign == "+" and "" or sign) .. f .. s
   end
   return r
+end
+-- dasselbe ohne Nullen, "0" wenn nichts uebrig bleibt
+function O.linear(P, o)
+  local r = {}
+  for _, p in ipairs(P) do if not E.new(p[1]):iszero() then r[#r + 1] = { E.new(p[1]), p[2] } end end
+  return #r > 0 and sumtex(r, o) or "0"
 end
 function O.sumtex(T, o)
   local P = {}

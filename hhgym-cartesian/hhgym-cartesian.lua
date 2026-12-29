@@ -4,6 +4,7 @@
 -- Jeder Zeichenbefehl zerfaellt in einfache Teile (item), die beide Ausgaben kennen:
 --   { type = "path",  pts, color, width, dash, arrow }      { type = "dot", p, color }
 --   { type = "label", pts = { p } oder { p, q }, text, side, gap, color, at }    { type = "axes", .. }
+--   { type = "face",  pts, color, opacity, border }  (nur Raum: Vieleck)
 --   { type = "name",  name, p }  (nur Raum: Punkt fuer die Befehle von hhgym-solids)
 local C = {}
 local K = require("hhgym-base")
@@ -138,7 +139,9 @@ end
 local function unused(P) if P then for _, k in ipairs(P:unused()) do warn("pos/dist: keine Beschriftung " .. k) end end end
 local function label(P, pts, text, name, side, gap, col, t)
   if not text or text == "" then return end
-  emit { type = "label", pts = pts, text = text, side = side, gap = gap, color = col, t = t, a = P and P:label(text, name) or nil }
+  local a = P and P:label(text, name) or nil
+  if side == "center" then a, side = a or { center = true }, "above right" end
+  emit { type = "label", pts = pts, text = text, side = side, gap = gap, color = col, t = t, a = a }
 end
 C.placing, C.unused, C.label = placing, unused, label
 -- Text: label=.. wie angegeben, label=none ohne, sonst die Vorgabe
@@ -443,6 +446,28 @@ local function bounds(dim) local lo, hi = {}, {} for i = 1, dim do lo[i], hi[i] 
 local function widen(lo, hi, p) for i = 1, #lo do lo[i], hi[i] = math.min(lo[i], p[i]), math.max(hi[i], p[i]) end end
 local function closed(lo, hi) for i = 1, #lo do if lo[i] == math.huge then lo[i], hi[i] = 0, 0 end end end
 
+-- Bereich aller bisherigen Teile und des Ursprungs, in den Einheiten der Achsen; mit from und to an \cartAxes diese
+function C.extent()
+  local lo, hi = bounds(scene.dim)
+  widen(lo, hi, zero())
+  for _, it in ipairs(scene.items) do
+    if it.type == "path" or it.type == "face" then for _, p in ipairs(it.pts) do widen(lo, hi, p) end
+    elseif it.type == "dot" then widen(lo, hi, it.p) end
+  end
+  for _, p in ipairs(scene.hints or {}) do widen(lo, hi, p) end
+  local a = scene.axes or { from = {}, to = {} }
+  for i = 1, scene.dim do
+    lo[i] = a.from[i] or math.floor(lo[i] + 1e-9)
+    hi[i] = a.to[i] or math.max(math.ceil(hi[i] - 1e-9), 1)
+  end
+  return lo, hi
+end
+-- f(lo, hi) erst ausfuehren, wenn der Bereich feststeht
+function C.hint(p) scene.hints = scene.hints or {} scene.hints[#scene.hints + 1] = p end
+function C.later(f) scene.late = scene.late or {} scene.late[#scene.late + 1] = f end
+function C.scenelang() return scene.env.lang end
+function C.scenedim() return scene and scene.dim end
+
 -- Knoten zu einer Beschriftung; pts und Ergebnis in cm auf dem Blatt
 local function nodeof(it, pts)
   local a = it.a
@@ -471,6 +496,10 @@ function C.install(S)
       for i, p in ipairs(it.pts) do pts[i] = P3(p) if not silent or not it.plain then Bx.track(pts[i]) end end
       Bx.push { kind = "path", pts = pts, op = { color = it.color, width = tostring(it.width), arrow = it.arrow or nil,
         style = it.dash and "dashed" or nil, hidden = (it.plain or Bx.cartopen) and "none" or nil } }
+    elseif it.type == "face" then
+      local pts = {}
+      for i, p in ipairs(it.pts) do pts[i] = P3(p) Bx.track(pts[i]) end
+      Bx.push { kind = "cartface", it = it, pts = pts, open = Bx.cartopen }
     elseif it.type == "dot" then
       local p = P3(it.p)
       Bx.track(p)
@@ -482,6 +511,7 @@ function C.install(S)
     if Bx.cartopen == nil then               -- ohne Koerper und Ebenen ist nichts verdeckt
       Bx.cartopen = true
       for _, q in ipairs(sc.objs) do if not flat[q.kind] then Bx.cartopen = false end end
+      for _, q in ipairs(own.items) do if q.type == "face" and q.opacity > 0.95 then Bx.cartopen = false end end
     end
     local it = own.items[tonumber(obj.args[2])]
     if it.type ~= "axes" then return push(Bx, it) end
@@ -489,11 +519,18 @@ function C.install(S)
     local function grow(p) widen(lo, hi, { p.x, p.y, p.z }) end
     for _, q in ipairs(Bx.items) do
       if q.kind == "solid" and not q.sol.consumed then for _, p in ipairs(q.sol.P.vertices) do grow(p) end
-      elseif q.kind == "path" then for _, p in ipairs(q.pts) do grow(p) end
+      elseif q.kind == "path" or q.kind == "cartface" then for _, p in ipairs(q.pts) do grow(p) end
       elseif q.kind == "point" then grow(q.p) end
     end
     closed(lo, hi)
     for _, x in ipairs((axisparts(it, lo, hi, 3, own.scale, own.env.lang))) do push(Bx, x) end
+  end
+  S.emitters.cartface = function(q, D)
+    local col = S.rgb(q.it.color)
+    D.face(q.pts, { color = col, contrast = 0, twoside = false, opacity = q.it.opacity })
+    if q.it.border then
+      D.line({ q.pts }, { color = q.it.border, width = 4, close = true, hidden = not q.open, hiddenstyle = D.hidden })
+    end
   end
   S.emitters.cartlabel = function(q, D)
     local it, pts = q.it, {}
@@ -542,6 +579,12 @@ end
 function C.finish()
   local s = scene
   if not s then return end
+  local lo, hi
+  if s.late then lo, hi = C.extent() end
+  for _, f in ipairs(s.late or {}) do
+    local ok, err = O.guarded(function() f(lo, hi) return true end)
+    if not ok then warn(err) end
+  end
   if s.dim == 3 then
     if s.axes then emit(s.axes) end
     scene = nil
@@ -608,6 +651,7 @@ local function pair(s)
   if #L ~= 2 then O.fail("zwei Punkte erwartet, zum Beispiel {A,B}") end
   return L[1], L[2]
 end
+C.stepknown = stepknown
 local ways = {
   combine = function(q, o) return O.combine(q.expr, o) end,
   connect = function(q, o) local a, b = pair(q.expr) return O.connect(a, b, o) end,
@@ -620,9 +664,11 @@ local ways = {
     return r
   end,
 }
+C.ways, C.stepnames = ways, {}
 function C.steps(q)
-  local m = options(q.opts, stepknown[q.what], "\\cart" .. q.what:gsub("^%l", string.upper))
+  local m = options(q.opts, stepknown[q.what],  "\\cart" .. (C.stepnames[q.what] or q.what:gsub("^%l", string.upper)))
   local o = { lang = q.lang, digits = tonumber(m.digits) or 2, names = m.names, name = m.name }
+  o.variables = m.variables
   local r, err = O.guarded(ways[q.what], q, o, m)
   if not r then warn(err) return bad end
   if scene then names() end
@@ -631,19 +677,27 @@ function C.steps(q)
   local gap = bool(m.gap, false)
   local function box(s) return gap and "\\cartgap{$" .. s .. "$}" or s end
   if layout == "result" then
-    if not r.tex then return "\\text{" .. (r.note or St.word(o, "unendlich viele Lösungen", "infinitely many solutions")) .. "}" end
+    if not r.tex then return "\\text{" .. (r.note or r.message or St.word(o, "unendlich viele Lösungen", "infinitely many solutions")) .. "}" end
     return "\\ensuremath{" .. box(r.tex) .. "}"
   end
   if gap and r.tex then
     local e = r.rows[#r.rows]
+    if r.whole then e.s = r.whole .. box(e.s:sub(#r.whole + 1)) goto done end
     local a, b = St.split(e.s)
     local rel, rest = b:match("^(\\approx )(.*)$")
     if not rel then rel, rest = b:sub(1, 1), b:sub(2) end
     e.s = a .. rel .. box(rest)
+    ::done::
   end
   if layout == "display" then return St.tex(r.rows) .. (r.note and "\\noindent " .. r.note .. " " or "") end
   local s = St.tex(r.rows, true)
-  if r.note then s = "\\begin{array}{@{}l@{}}" .. s .. "\\\\[1ex]\\text{" .. r.note .. "}\\end{array}" end
+  if r.note then s = "\\begin{array}{@{}l@{}}" .. s .. "\\\\\\noalign{\\vskip1ex}\\text{" .. r.note .. "}\\end{array}" end
   return "\\ensuremath{" .. s .. "}"
+end
+C.warn, C.names = warn, names
+function C.query(f, q)                     -- Formel oder ??
+  local r, err = O.guarded(f, q)
+  if not r then warn(err) return bad end
+  return "\\ensuremath{" .. r .. "}"
 end
 return C

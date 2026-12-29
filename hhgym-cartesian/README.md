@@ -1,6 +1,6 @@
 # hhgym-cartesian
 
-**Analytische Geometrie: Punkte und Vektoren im Koordinatensystem, mit Rechenweg.**
+**Analytische Geometrie: Punkte, Vektoren, Geraden und Ebenen im Koordinatensystem, mit Rechenweg.**
 
 Punkte und Vektoren legt man einmal unter einem Namen fest. Danach stehen sie
 überall bereit: im Koordinatensystem, im Text und in Rechnungen mit
@@ -46,6 +46,14 @@ an, wo der Pfeil beginnt.
 | `\cartCombine`, `\cartConnect`, `\cartLength`, `\cartUnit`, `\cartMidpoint` | Rechenwege |
 | `\cartDecompose` | Vektor als Linearkombination, über ein Gleichungssystem |
 
+## Bibliotheken
+
+`\usepackage[planes]{hhgym-cartesian}` oder `\usetikzcartesianlibrary{planes}`; `all` lädt alle.
+
+| Bibliothek | Inhalt |
+|---|---|
+| `planes` | Geraden und Ebenen: Parameter-, Normalen- und Koordinatenform mit Umrechnung, Punktprobe, Spurpunkte, Spurgeraden, Gleichungssysteme und ihre Lösungsmengen |
+
 ## Benötigt
 
 | Paket | wofür |
@@ -64,6 +72,7 @@ Reines Lua, geladen mit `require("hhgym-cartesian-calc-…")`:
 | Datei | Inhalt |
 |---|---|
 | `hhgym-cartesian-calc-objects.lua` | Punkte und Vektoren unter gemeinsamen Namen mit hhgym-cas, Linearkombinationen, Gleichungssysteme, Rechenwege |
+| `hhgym-cartesian-calc-planes.lua` | Geraden und Ebenen, Formen, Umrechnung, Spuren, Gleichungssysteme, Lösungsmenge als Punkt, Gerade oder Ebene |
 
 ## Herkunft und Lizenz
 
