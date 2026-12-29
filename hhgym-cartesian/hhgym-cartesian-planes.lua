@@ -132,12 +132,14 @@ local function hints(f, F)
   C.hint(F.p)
 end
 local function vectors(op, L, f, F)
-  local names = f.kind == "line" and { "$\\vec{u}$" } or { "$\\vec{u}$", "$\\vec{v}$" }
+  local _, all = C.wants(op)                -- Schalter der Szene: mehrere Objekte, darum mit Index
+  local index = all and "_{" .. P.nametex(f.name) .. "}" or ""
+  local names = { "$\\vec{u}" .. index .. "$", "$\\vec{v}" .. index .. "$" }
   local w = 1
   if norm(F.p) > 1e-9 then
     local col = C.color({}, "cartarrow")
     C.arrow(({ [2] = { 0, 0 }, [3] = { 0, 0, 0 } })[f.dim], F.p, col, w)
-    C.label(L, { F.p, add(F.p, F.p, -1) }, "$\\vec{p}$", "p", nil, 0.08, col, 0.5)
+    C.label(L, { F.p, add(F.p, F.p, -1) }, "$\\vec{p}" .. index .. "$", "p", nil, 0.08, col, 0.5)
   end
   for i, u in ipairs(F.D) do
     local col = C.color({}, "cartresult")
@@ -151,7 +153,7 @@ function C.commands.line(op, s)
     local f, F = get("line", x)
     local col, u = C.color(op, "cartline"), F.D[1]
     local a, b = op.from and number(op.from, nil, "from"), op.to and number(op.to, nil, "to")
-    if bool(op.vectors, false) then vectors(op, L, f, F) end
+    if C.wants(op) then vectors(op, L, f, F) end
     C.hint(F.p) C.hint(add(F.p, u))
     if a then C.hint(add(F.p, u, a)) end
     if b then C.hint(add(F.p, u, b)) end
@@ -181,14 +183,15 @@ function C.commands.plane(op, s)
       local side                             -- etwas neben der Ecke, zur Ecke mit dem groessten x_2 hin
       for _, p in ipairs(pts) do if p ~= best and (not side or p[2] > side[2]) then side = p end end
       C.label(L, { add(add(best, sub(c, best), 0.15), sub(side, best), 0.17) }, C.caption(op, "$" .. P.nametex(f.name) .. "$"), f.name, "center", 0, "black", nil)
-      if op.normal then
-        local n = add({ 0, 0, 0 }, F.n, op.normal == true and 1 or number(op.normal == "true" and "1" or op.normal, 1, "normal"))
+      local on, all = C.wants(op)
+      if op.normal or on and all then
+        local n = add({ 0, 0, 0 }, F.n, (op.normal == true or not op.normal) and 1 or number(op.normal == "true" and "1" or op.normal, 1, "normal"))
         local nc = C.color({}, "cartresult")
         C.arrow(c, add(c, n), nc, 1)
-        C.label(L, { c, add(c, n) }, "$\\vec{n}$", "n", nil, 0.08, nc, 0.6)
+        C.label(L, { c, add(c, n) }, "$\\vec{n}" .. (op.normal and "" or "_{" .. P.nametex(f.name) .. "}") .. "$", "n", nil, 0.08, nc, 0.6)
       end
     end
-    if bool(op.vectors, false) then vectors(op, L, f, F) end
+    if C.wants(op) then vectors(op, L, f, F) end
     local T = P.tracepoints(f)
     if shape == "triangle" and (#T < 3 or f.d:iszero()) then
       C.warn(f.name .. ": ohne drei Spurpunkte gibt es kein Spurdreieck, gezeichnet wird der Ausschnitt")

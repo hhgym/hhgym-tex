@@ -7,7 +7,7 @@
 --   M.foot(N, o)            Lotfusspunkt(e) mit Rechenweg; o.name = "F" oder "F,G" (windschief); legt sie fest
 --   M.distance(N, o)        Abstand; o.method = "foot" (Vorgabe) | "formula"
 --   M.angle(N, o)           Winkel; .value in Grad; Vektoren 0 bis 180, sonst 0 bis 90
---   M.reflect(p, s, o)      Punkt p an Punkt, Gerade oder Ebene s spiegeln; o.name (Vorgabe p1); legt ihn fest
+--   M.reflect(p, s, o)      Punkt, Gerade oder Ebene p an Punkt, Gerade oder Ebene s spiegeln; o.name (Vorgabe p1); legt ihn fest
 -- Rechenwege wie in hhgym-cartesian-calc-objects; Fehler: error({ Text })
 local M = {}
 local O = require("hhgym-cartesian-calc-objects")
@@ -48,6 +48,7 @@ local function object(n, vectors, o)
     local t = #T == 1 and T[1].tex and T[1].f == E.new(1) and T[1].tex or O.columntex(v, o)
     return { kind = "vector", v = v, tex = t, name = n, dim = #v }
   end
+  if O.kind(n) == "vector" then fail(n .. " ist ein Vektor, erwartet wird ein Punkt, eine Gerade oder eine Ebene") end
   return { kind = "point", v = v, tex = O.kind(n) and O.nametex(n) or nil, name = n, dim = #v }
 end
 -- Name, den keine Gerade oder Ebene und keines der Objekte schon hat
@@ -419,7 +420,7 @@ function M.image(p, s)                     -- Bildpunkt und Mitte, ohne Rechenwe
 end
 function M.reflect(p, s, o)
   o = o or {}
-  if P.flats[trim(p)] and P.flats[trim(p)].kind == "line" then return M.reflectline(trim(p), s, o) end
+  if P.flats[trim(p)] then return M.reflectflat(trim(p), s, o) end
   local v, f, a, b, k = M.image(p, s)
   local n = o.name and trim(o.name) or O.kind(trim(p)) and trim(p) .. "1" or "A1"
   if not n:find("^%u[%w_]*$") then fail("name: großer Anfangsbuchstabe erwartet, nicht " .. n) end
@@ -440,29 +441,41 @@ function M.reflect(p, s, o)
   O.set(n, v, "point")
   return { rows = done(w), value = v, tex = O.pointtex(n, v, o) }
 end
--- Gerade: zwei Punkte spiegeln
-function M.reflectline(g, s, o)
+-- Gerade: zwei Punkte spiegeln; Ebene: drei Punkte
+function M.reflectflat(g, s, o)
   local f = P.get(g)
+  local line = f.kind == "line"
   local n = o.name and trim(o.name) or g .. "1"
-  local p, q = f.p, along(f.p, f.D[1], 1)
-  local function image(x)
-    local a = object("(0,0" .. (f.dim == 3 and ",0)" or ")")) a.v = x
-    local b = object(s)
-    if b.dim ~= f.dim then fail("die Objekte haben verschieden viele Koordinaten") end
-    return terms(L.sub(L.scale(2, b.kind == "point" and b.v or (onto(x, b.f))), x))
+  local b = object(s, false, o)
+  closed(f.p, g) for _, u in ipairs(f.D) do closed(u, g) end
+  if b.dim ~= f.dim then fail("die Objekte haben verschieden viele Koordinaten") end
+  local function image(x) return terms(L.sub(L.scale(2, b.kind == "point" and b.v or (onto(x, b.f))), x)) end
+  local function pt(l, x) return "$" .. (O.pointtex(nil, x, o):gsub("^", l, 1)) .. "$" end
+  local X, Y, A, B = { f.p }, {}, {}, {}
+  for i, u in ipairs(f.D) do X[i + 1] = along(f.p, u, 1) end
+  for i, x in ipairs(X) do
+    local l = ({ "P", "Q", "R" })[i]
+    Y[i] = image(x)
+    A[i], B[i] = pt(l, x), pt(l .. "'", Y[i])
   end
-  local p1, q1 = image(p), image(q)
   local w = St.lines()
-  local function pt(l, x) return (O.pointtex(nil, x, o):gsub("^", l, 1)) end
-  local b = object(s)
-  w.comment(word(o, "Zwei Punkte von $", "Two points of $") .. P.nametex(g) .. "$: $" .. pt("P", p) .. "$, $" .. pt("Q", q) .. "$")
-  w.comment(word(o, "Bildpunkte bei Spiegelung an ", "Images under reflection in ") .. m(b.tex or pt("Z", b.v)) .. ": $" .. pt("P'", p1) .. "$, $" .. pt("Q'", q1) .. "$")
-  local h = P.finish { kind = "line", name = n, dim = f.dim, p = p1, D = { sub(q1, p1) }, letters = f.letters }
+  w.comment((line and word(o, "Zwei Punkte von $", "Two points of $") or word(o, "Drei Punkte von $", "Three points of $")) .. P.nametex(g) .. "$: " .. table.concat(A, ", "))
+  w.comment(word(o, "Bildpunkte bei Spiegelung an ", "Images under reflection in ") .. (b.tex and m(b.tex) or pt("Z", b.v)) .. ":")
+  w.comment(table.concat(B, ", "))
+  local D = { sub(Y[2], Y[1]) }
+  if not line then D[2] = sub(Y[3], Y[1]) end
+  local h = P.finish { kind = f.kind, name = n, dim = f.dim, p = Y[1], D = D, letters = f.letters }
   P.store(n, h)
-  w.comment(word(o, "Gerade durch die Bildpunkte:", "Line through the images:"))
+  w.comment(line and word(o, "Gerade durch die Bildpunkte:", "Line through the images:") or word(o, "Ebene durch die Bildpunkte:", "Plane through the images:"))
   w.open()
   local t = P.head(h) .. P.forms.parameter(h, o)
   w.put(t)
+  if not line then
+    t = P.head(h) .. P.forms.coordinate(h, o)
+    w.comment(word(o, "In Koordinatenform:", "In coordinate form:"))
+    w.open()
+    w.put(t)
+  end
   return { rows = done(w), value = h, tex = t, whole = P.head(h) }
 end
 return M

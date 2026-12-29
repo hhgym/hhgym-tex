@@ -49,7 +49,7 @@ C.number, C.list = number, list
 ------------------------------------------------------------------------
 -- Szene
 ------------------------------------------------------------------------
-local sceneknown = set "dim,scale,oblique,pos,dist,width"
+local sceneknown = set "dim,scale,oblique,pos,dist,width,vectors"
 -- liefert die Optionen fuer solidscene oder nil (Ebene)
 function C.begin(opts, env)
   local m = K.parse(opts or "")
@@ -123,6 +123,11 @@ function C.opened()
   end
 end
 
+-- Vektoren mitzeichnen: eigene Option vectors, sonst die der Szene; zweites Ergebnis: Schalter der Szene
+function C.wants(op)
+  if op.vectors ~= nil then return bool(op.vectors, true), false end
+  return bool(scene.o.vectors, false), true
+end
 local function add(p, q, k) local r = {} for i = 1, #p do r[i] = p[i] + (k or 1) * q[i] end return r end
 local function sub(p, q) return add(p, q, -1) end
 local function norm(p) local s = 0 for _, x in ipairs(p) do s = s + x * x end return math.sqrt(s) end
@@ -168,7 +173,7 @@ C.resolve = resolve
 ------------------------------------------------------------------------
 local known = {
   axes = set "from,to,step,labels,numbers,ticks,grid,color,width,pos,dist,negative",
-  point = set "label,coordinates,lines,color,line color,pos,dist,dot",
+  point = set "label,coordinates,lines,color,line color,pos,dist,dot,vectors",
   arrow = set "from,label,color,width,components,pos,dist,dashed,label all",
   sum = set "from,rule,color,sum color,label,sum label,width,pos,dist",
   multiples = set "factors,from,step,label,color,width,pos,dist",
@@ -257,6 +262,10 @@ function C.commands.point(op, s)
         local R = route({ 0, 0, 0 }, p)
         for i = 2, #R do dashed(R[i - 1], R[i], lc) end
       end
+    end
+    if C.wants(op) and norm(p) > 1e-9 then   -- Ortsvektor
+      C.arrow(zero(), p, scene.env.bw and "black" or "cartarrow", 0.8)
+      if O.kind(n) and n:find("^%u") then label(P, { zero(), p }, "$\\vec{" .. n:sub(1, 1):lower() .. "}" .. (#n > 1 and "_{" .. n:sub(2) .. "}" or "") .. "$", n:lower(), nil, 0.08, scene.env.bw and "black" or "cartarrow", 0.5) end
     end
     if bool(op.dot, true) then emit { type = "dot", p = p, color = col } end
     local name = O.kind(n) and O.nametex(n) or nil
@@ -551,6 +560,7 @@ local function plane()
     local lo, hi = bounds(2)
     for _, it in ipairs(items) do
       if it.type == "path" then for _, p in ipairs(it.pts) do widen(lo, hi, p) end
+      elseif it.type == "face" then for _, p in ipairs(it.pts) do widen(lo, hi, p) end
       elseif it.type == "dot" then widen(lo, hi, it.p) end
     end
     closed(lo, hi)
@@ -560,7 +570,11 @@ local function plane()
   end
   local out, late = {}, {}
   for _, it in ipairs(items) do
-    if it.type == "path" then
+    if it.type == "face" then
+      local t = {}
+      for i, p in ipairs(it.pts) do t[i] = at(p) end
+      out[#out + 1] = ("\\path[fill=%s,fill opacity=%g%s] %s--cycle;"):format(it.color, it.opacity, it.border and ",draw=" .. it.border or "", table.concat(t, "--"))
+    elseif it.type == "path" then
       local t = {}
       for i, p in ipairs(it.pts) do t[i] = at(p) end
       out[#out + 1] = ("\\draw[%s,draw=%s,line width=%gpt%s%s] %s;"):format(it.grid and "cart grid" or it.axis and "cart axis" or "cart line",

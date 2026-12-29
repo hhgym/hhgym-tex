@@ -92,15 +92,18 @@ function C.commands.perpendicular(op, s)
   C.unused(L)
 end
 
-C.known.reflection = set "name,color,dashed,line,dot,coordinates,label,pos,dist,width"
+C.known.reflection = set "name,color,dashed,line,dot,coordinates,label,pos,dist,width,vectors,opacity,shape"
 function C.commands.reflection(op, s)
   local N = list(s)
   if #N ~= 2 then O.fail("zwei Objekte erwartet, zum Beispiel A,E") end
   local col = C.color(op, "cartresult")
   local f = flat(N[1])
-  if f and f.kind == "line" then
+  if f then
     local r = M.reflect(N[1], N[2], { name = op.name })
-    return C.commands.line({ color = col, label = op.label, width = op.width, dashed = op.dashed, pos = op.pos, dist = op.dist }, r.value.name)
+    if f.kind == "plane" then
+      return C.commands.plane({ color = op.color or "cartresult!50", label = op.label, opacity = op.opacity, shape = op.shape, vectors = op.vectors, pos = op.pos, dist = op.dist }, r.value.name)
+    end
+    return C.commands.line({ color = col, label = op.label, width = op.width, dashed = op.dashed, vectors = op.vectors, pos = op.pos, dist = op.dist }, r.value.name)
   end
   for i, n in ipairs(S.splittop(S.stripbraces(N[1]), "+")) do     -- A+B+C: mehrere Punkte
     n = trim(n)
@@ -111,7 +114,7 @@ function C.commands.reflection(op, s)
     if bool(op.line, true) then
       C.emit { type = "path", pts = { floats(O.vector(n)), floats(r.value) }, color = "black!55", width = 0.6, dash = bool(op.dashed, true) }
     end
-    C.commands.point({ color = col, coordinates = op.coordinates, dot = op.dot, label = op.label, pos = op.pos, dist = op.dist }, own)
+    C.commands.point({ color = col, coordinates = op.coordinates, dot = op.dot, label = op.label, vectors = op.vectors, pos = op.pos, dist = op.dist }, own)
   end
 end
 
@@ -191,4 +194,44 @@ function C.commands.anglearc(op, s)
   end
   C.unused(L)
 end
+
+------------------------------------------------------------------------
+-- Musterbilder: Abstaende, Winkel, Spiegelungen
+------------------------------------------------------------------------
+local X = require("hhgym-cartesian-pictures")
+local plane, line, dot, level, red = X.plane, X.line, X.dot, X.level, "cartresult"
+local two = X.two
+local function seg(p, q, text, more) return ("\\cartSegment[label={%s},color=cartresult,dashed%s]{%s,%s}"):format(text or "none", more or "", p, q) end
+local function arc(a, b, c, more) return ("\\cartAngleArc[%s]{%s,%s,%s}"):format(more or "radius=0.9", a, b, c) end
+local function mark(a, b, c) return arc(a, b, c, "radius=0.6,label=none") end
+local side = ",pos={0.5 right}"
+local pictures = {
+  ["distance points"] = function() return dot("$A$", "(0,0,0)", "below", "cartpoint") .. dot("$B$", "(0,2.8,1.2)", "above", "cartpoint") .. seg("(0,0,0)", "(0,2.8,1.2)", "$d$", ",pos=above") end,
+  ["distance point line"] = function() return line("$g$", "(0,-0.3,-0.15)", "(0,3,1.5)", nil, ",pos=0.9") .. dot("$A$", "(0,0.7,2.1)", "above", "cartpoint") .. seg("(0,0.7,2.1)", "(0,1.4,0.7)", "$d$", side) .. dot("$F$", "(0,1.4,0.7)", "below") .. mark("(0,0.7,2.1)", "(0,1.4,0.7)", "(0,3,1.5)") end,
+  ["distance point plane"] = function() return level("$E$", 0) .. dot("$A$", "(1.5,1.7,1.7)", "above", "cartpoint") .. seg("(1.5,1.7,1.7)", "(1.5,1.7,0)", "$d$", side) .. dot("$F$", "(1.5,1.7,0)", "below") .. mark("(1.5,1.7,1.7)", "(1.5,1.7,0)", "(1.5,3,0)") end,
+  ["distance lines parallel"] = function() return line("$g$", "(0,0.2,1.4)", "(0,3.2,2.4)", nil, ",pos=0.9") .. line("$h$", "(0,0,0)", "(0,3,1)", "cartarrow", ",pos={0.9 below}") .. seg("(0,1.1,1.7)", "(0,1.5,0.5)", "$d$", side) .. mark("(0,1.1,1.7)", "(0,1.5,0.5)", "(0,3,1)") end,
+  ["distance lines skew"] = function() return plane("none", "(0,0,0)", "(3,0,0)", "(0,3.4,0)", "black!30") .. plane("none", "(0,0,1.5)", "(3,0,0)", "(0,3.4,0)", "black!30")
+    .. line("$g$", "(1.5,0,1.5)", "(1.5,3.4,1.5)", nil, ",pos=0.85") .. line("$h$", "(3,0.8,0)", "(0,2.6,0)", "cartarrow", ",pos={0.8 below}")
+    .. seg("(1.5,1.7,1.5)", "(1.5,1.7,0)", "$d$", side) .. dot("$F$", "(1.5,1.7,1.5)") .. dot("$G$", "(1.5,1.7,0)", "below") end,
+  ["distance line plane"] = function() return level("$E$", 0) .. line("$g$", "(2.4,0.3,1.3)", "(0.8,3.1,1.3)", nil, ",pos=0.85") .. seg("(1.6,1.7,1.3)", "(1.6,1.7,0)", "$d$", side) .. mark("(1.6,1.7,1.3)", "(1.6,1.7,0)", "(1.6,3,0)") end,
+  ["distance planes"] = function() return level("$E$", 1.3) .. level("$F$", 0, two) .. seg("(1.5,1.7,1.3)", "(1.5,1.7,0)", "$d$", side) .. mark("(1.5,1.7,1.3)", "(1.5,1.7,0)", "(1.5,3,0)") end,
+  ["angle vectors"] = function() return X.arrow("$\\vec{a}$", "(0,0,0)", "(0,2.8,0.2)", "cartarrow", ",pos=below") .. X.arrow("$\\vec{b}$", "(0,0,0)", "(0,1.4,1.9)") .. arc("(0,2.8,0.2)", "(0,0,0)", "(0,1.4,1.9)", "radius=1") end,
+  ["angle lines"] = function() return line("$g$", "(0,0,0)", "(0,3,1.6)", nil, ",pos={0.95 above}") .. line("$h$", "(0,0,1.6)", "(0,3,0)", "cartarrow", ",pos={0.95 below}") .. arc("(0,3,1.6)", "(0,1.5,0.8)", "(0,3,0)", "radius=0.8") .. dot("$S$", "(0,1.5,0.8)") end,
+  ["angle line plane"] = function() return level("$E$", 0) .. line("$g$", "(1.5,0.6,-1)", "(1.5,3,1.4)", nil, ",pos=0.95") .. seg("(1.5,1.6,0)", "(1.5,3.2,0)") .. arc("(1.5,3.2,0)", "(1.5,1.6,0)", "(1.5,3,1.4)", "radius=0.9") .. dot("$S$", "(1.5,1.6,0)", "left") end,
+  ["angle planes"] = function() return plane("$E$", "(0,-1.6,0)", "(3,0,0)", "(0,3.2,0)") .. plane("$F$", "(0,-0.8,-1.3)", "(3,0,0)", "(0,1.6,2.6)", two) .. line("$s$", "(0,0,0)", "(3,0,0)", red, ",pos={0.2 below right}") .. arc("(3,1.6,0)", "(3,0,0)", "(3,0.8,1.3)", "radius=0.9") end,
+  ["reflection point point"] = function() return dot("$A$", "(0,0,0)", "above", "cartpoint") .. seg("(0,0,0)", "(0,3,1.2)") .. dot("$Z$", "(0,1.5,0.6)", "above", "cartline") .. dot("$A'$", "(0,3,1.2)") end,
+  ["reflection point line"] = function() return line("$g$", "(0,-0.3,-0.15)", "(0,3,1.5)", nil, ",pos=0.95") .. dot("$A$", "(0,0.9,1.7)", "above", "cartpoint") .. seg("(0,0.9,1.7)", "(0,1.9,-0.3)") .. dot("$F$", "(0,1.4,0.7)", "right", "black") .. dot("$A'$", "(0,1.9,-0.3)", "below") .. mark("(0,0.9,1.7)", "(0,1.4,0.7)", "(0,-0.3,-0.15)") end,
+  ["reflection point plane"] = function() return level("$E$", 0) .. seg("(1.5,1.7,1.4)", "(1.5,1.7,-1.4)") .. dot("$A$", "(1.5,1.7,1.4)", "above", "cartpoint") .. dot("$F$", "(1.5,1.7,0)", "left", "black") .. dot("$A'$", "(1.5,1.7,-1.4)", "below") .. mark("(1.5,1.7,1.4)", "(1.5,1.7,0)", "(1.5,3,0)") end,
+  ["reflection line plane"] = function() return level("$E$", 0) .. line("$g$", "(1.5,1.7,0)", "(1.5,0.4,1.4)", nil, ",pos=0.8", "g") .. line("$g'$", "(1.5,1.7,0)", "(1.5,0.4,-1.4)", red, ",pos={0.8 below}", "g'") .. dot("$S$", "(1.5,1.7,0)", "right", "black") end,
+  ["reflection plane plane"] = function() return plane("$F$", "(0,-1.6,0)", "(3,0,0)", "(0,3.2,0)") .. plane("$E$", "(0,0,0)", "(3,0,0)", "(0,0.8,2)", two) .. plane("none", "(0,0,0)", "(3,0,0)", "(0,0.8,-2)", "cartresult!50", nil, "E'") .. "\\cartPoint[dot=false,label={$E'$},color=black,pos=center]{(2.4,0.62,-1.55)}" end,
+}
+local words = {
+  ["distance points"] = { "Punkt, Punkt", "point, point" }, ["distance point line"] = { "Punkt, Gerade", "point, line" }, ["distance point plane"] = { "Punkt, Ebene", "point, plane" },
+  ["distance lines parallel"] = { "parallele Geraden", "parallel lines" }, ["distance lines skew"] = { "windschiefe Geraden", "skew lines" }, ["distance line plane"] = { "Gerade, Ebene", "line, plane" }, ["distance planes"] = { "Ebene, Ebene", "plane, plane" },
+  ["angle vectors"] = { "Vektoren", "vectors" }, ["angle lines"] = { "Gerade, Gerade", "line, line" }, ["angle line plane"] = { "Gerade, Ebene", "line, plane" }, ["angle planes"] = { "Ebene, Ebene", "plane, plane" },
+  ["reflection point point"] = { "Punkt an Punkt", "point in point" }, ["reflection point line"] = { "Punkt an Gerade", "point in line" }, ["reflection point plane"] = { "Punkt an Ebene", "point in plane" },
+  ["reflection line plane"] = { "Gerade an Ebene", "line in plane" }, ["reflection plane plane"] = { "Ebene an Ebene", "plane in plane" },
+}
+M.pictures = pictures
+function M.picture(q) return X.render(q, "\\cartMetricPicture", pictures, words) end
 return M

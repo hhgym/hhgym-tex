@@ -24,9 +24,11 @@ near(M.angle({ "E", "F" }).value, math.deg(math.acos(2 / 3))) T.eq(M.angle({ "g"
 T.eq(txt(M.reflect("A", "E").value), "-1;2;0") T.eq(txt(O.vector("A1")), "-1;2;0") T.eq(txt(M.reflect("A", "B").value), "-1;0;2")
 T.eq(txt(M.reflect("(-1,2,0)", "E", { name = "A2" }).value), "3;4;4")
 M.reflect("g", "E") T.ok(P.test("(1,0,1)", "g").value) near(M.angle({ "g1", "E" }).value, 45)
+M.reflect("E", "F") near(M.angle({ "E1", "F" }).value, math.deg(math.acos(2 / 3)))
+M.reflect("E1", "F", { name = "E2" }) T.eq(M.distance({ "E", "E2" }).value:iszero(), true) M.reflect("E", "A", { name = "E3" }) near(E.value(M.distance({ "E", "E3" }).value), 6)
 P.define("line", "a", "3x+4y=12") dist("(4,3)", "a", 12 / 5)
 local function bad(f, ...) T.eq((O.guarded(f, ...)), nil) end
-P.define("plane", "Q1", "x+a*z=2") bad(M.distance, { "A", "Q1" }) bad(M.distance, { "A" }) bad(M.distance, { "a", "E" }) bad(M.angle, { "u", "g" }) bad(M.reflect, "E", "A") bad(M.foot, { "g", "E" }) bad(M.distance, { "A", "E" }, { method = "x" }) bad(M.angle, { "u", "(0,0,0)" })
+P.define("plane", "Q1", "x+a*z=2") bad(M.distance, { "A", "Q1" }) bad(M.distance, { "A" }) bad(M.distance, { "a", "E" }) bad(M.angle, { "u", "g" }) bad(M.reflect, "E", "u") bad(M.foot, { "g", "E" }) bad(M.distance, { "A", "E" }, { method = "x" }) bad(M.angle, { "u", "(0,0,0)" })
 -- zufaellig: beide Wege gleich, Spiegeln zweimal ist die Identitaet
 math.randomseed(5)
 local function z() return math.random(-4, 4) end
