@@ -26,11 +26,18 @@
 \begingroup
 \edef\x{\endgroup
   \def\noexpand\stoch@findfile##1\detokenize{file=}##2,##3\noexpand\@nil{\def\noexpand\stoch@tmpa{##2}}%
-  \def\noexpand\stoch@finddata##1{\noexpand\stoch@findfile##1,\detokenize{file=},\noexpand\@nil}}\x
+  \def\noexpand\stoch@finddata##1{\noexpand\stoch@findfile##1,\detokenize{file=},\noexpand\@nil}%
+  \def\noexpand\stoch@findname##1\detokenize{dataset=}##2,##3\noexpand\@nil{\def\noexpand\stoch@tmpa{##2}}%
+  \def\noexpand\stoch@findset##1{\noexpand\stoch@findname##1,\detokenize{dataset=},\noexpand\@nil}}\x
 \def\stoch@hashfile#1{%
   \edef\stoch@tmpa{\expandafter\zap@space\detokenize{#1} \@empty}%
   \expandafter\stoch@finddata\expandafter{\stoch@tmpa}%
-  \ifx\stoch@tmpa\@empty\else\edef\stoch@tmpa{\pdf@filemdfivesum{\stoch@tmpa}}\fi}
+  \ifx\stoch@tmpa\@empty
+    % mitgelieferte Daten: dataset=name liegt in hhgym-astro-data-name.csv
+    \edef\stoch@tmpa{\expandafter\zap@space\detokenize{#1} \@empty}%
+    \expandafter\stoch@findset\expandafter{\stoch@tmpa}%
+    \ifx\stoch@tmpa\@empty\else\edef\stoch@tmpa{\stoch@tmpa:\pdf@filemdfivesum{hhgym-astro-data-\stoch@tmpa.csv}}\fi
+  \else\edef\stoch@tmpa{\pdf@filemdfivesum{\stoch@tmpa}}\fi}
 \def\stoch@datafield#1{{name=[==[#1]==],text=[==[\csname stoch@data@#1\endcsname]==],file='\ifcsname stoch@datamd@#1\endcsname\csname stoch@datamd@#1\endcsname\fi'},}
 \def\stoch@datafields{datasets={\stoch@datas},dataset=[==[\stoch@datacurrent]==],hash='\stoch@tmpa',}
 

@@ -229,7 +229,31 @@ local function dataset(R, name, refs)
   local rows = {}
   local xunit, yunit = O.map["x unit"] or "1", O.map["y unit"] or "1"
   local kind
-  if O.map.file then
+  if O.map.dataset or O.map.file and (O.map.where or O.map.sort or O.map.first or O.map.sample) then
+    kind = "real"                        -- mitgelieferte Daten oder Auswahl aus einer Datei
+    local W = require('hhgym-base-dataset')
+    local ok, e = pcall(function()
+      local T, info
+      if O.map.dataset then
+        local D = require('hhgym-astro-calc-data')
+        T, info = D.open(K.trim(O.map.dataset), O.map.file, R.lang)
+        xunit, yunit = O.map["x unit"] or D.unit(info, O.map.x or "1"), O.map["y unit"] or D.unit(info, O.map.y or "2")
+      else
+        local e
+        T, e = P.readcsv(O.map.file, { sep = O.map.sep, comment = O.map.comment, skip = tonumber(O.map.skip) })
+        if not T then error(e, 0) end
+      end
+      local fx, fy = W.column(T, O.map.x or "1"), W.column(T, O.map.y or "2")
+      local ex, ey = O.map.ex and W.column(T, O.map.ex), O.map.ey and W.column(T, O.map.ey)
+      for _, i in ipairs(W.select(T, O.map)) do
+        local x, y = fx(i), fy(i)
+        local u, v = ex and ex(i), ey and ey(i)
+        u, v = type(u) == "number" and math.abs(u) or 0, type(v) == "number" and math.abs(v) or 0
+        if type(x) == "number" and type(y) == "number" then rows[#rows + 1] = { x, y, u, u, v, v } end
+      end
+    end)
+    if not ok then return nil, tostring(e) end
+  elseif O.map.file then
     kind = "real"
     local T, e = P.readcsv(O.map.file, { sep = O.map.sep, comment = O.map.comment,
       header = O.map.header and K.bool(O.map.header) or nil, decimal = O.map.decimal,
@@ -302,7 +326,7 @@ local function dataset(R, name, refs)
         showerr and s or 0, showerr and s or 0 }
     end
   else
-    return nil, "Datensatz '" .. name .. "': file= oder model= fehlt"
+    return nil, "Datensatz '" .. name .. "': file=, dataset= oder model= fehlt"
   end
   return { rows = rows, xunit = xunit, yunit = yunit, kind = kind, label = O.map.label,
     generic = O.map.model and Mo.get(K.trim(O.map.model)) and Mo.get(K.trim(O.map.model)).generic }
@@ -837,7 +861,43 @@ function A.band(reg, name, spec)
   local O = K.parse(spec)
   local s = R.spec[K.trim(name)]
   local S
-  if s then
+  if R.data[K.trim(name)] then
+    -- gemessenes Spektrum: \astrodata mit Wellenlaenge und Fluss
+    local d, e = dataset(R, K.trim(name), objects(R))
+    if not d then return err(e) end
+    local xu = d.xunit == "1" and "nm" or d.xunit
+    local f, e2 = U.convert(1, xu, "m")
+    if not f then return err(e2) end
+    local z = 1 + (K.eval(O.map.z or "0") or 0)
+    S = { nocont = true, emil = {}, absl = {} }
+    local X, Y = {}, {}
+    table.sort(d.rows, function(p, q) return p[1] < q[1] end)
+    for i, r in ipairs(d.rows) do X[i], Y[i] = r[1] * f / z, math.max(0, r[2]) end
+    if #X < 2 then return err("Datensatz '" .. K.trim(name) .. "': zu wenige Werte") end
+    if O.map.brightness == "continuum" then
+      -- Kontinuum: obere Huelle in einem gleitenden Fenster (Vorgabe 20 nm), danach geglaettet
+      local w = (K.eval(O.map.window or "20") or 20) * 1e-9 / 2
+      local C, lo, hi = {}, 1, 1
+      for i = 1, #X do
+        while X[lo] < X[i] - w do lo = lo + 1 end
+        while hi < #X and X[hi + 1] <= X[i] + w do hi = hi + 1 end
+        local V, step = {}, math.max(1, (hi - lo) // 60)
+        for j = lo, hi, step do V[#V + 1] = Y[j] end
+        table.sort(V)
+        C[i] = V[math.max(1, math.floor(0.9 * #V + 0.5))]
+      end
+      for i = 1, #X do Y[i] = C[i] > 0 and math.min(1, Y[i] / C[i]) or 0 end
+    end
+    S.f = function(l)
+      if l < X[1] or l > X[#X] then return 0 end
+      local u, v = 1, #X
+      while v - u > 1 do local m = (u + v) // 2 if X[m] <= l then u = m else v = m end end
+      return Y[u] + (Y[v] - Y[u]) * (l - X[u]) / (X[v] - X[u])
+    end
+    S.transmission = S.f
+    S.dips = O.map.brightness == "continuum"
+    if S.dips then O.map.brightness = nil end
+  elseif s then
     local e
     S, e = RA.spectrum(s)
     if not S then return err(e) end
@@ -868,6 +928,7 @@ function A.band(reg, name, spec)
         local l = a + (i + j / 6) * (b - a) / n
         local w = mode == "transmission" and S.transmission(l) or S.f(l)
         if v == nil then v = w
+        elseif S.dips then v = math.min(v, w)
         elseif mode == "transmission" then v = math.min(v, w) else v = math.max(v, w) end
       end
     end
@@ -1084,6 +1145,7 @@ require('hhgym-astro-calendar')(A, { err = err, warn = warn, num = num, qty = qt
 require('hhgym-astro-coordinates')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 
 -- pos und dist: Lage der Beschriftungen in allen Bildern. Die Namen sind die Texte
+require('hhgym-astro-studies')(A, { err = err, warn = warn, num = num, qty = qty, registry = registry })
 local Pl = require('hhgym-base-place')
 local log = K.warner("hhgym-astro")
 for _, name in ipairs(K.splittop("orbitdraw,orbitpoint,orbitsectors,orbitarea,hohmann,lagrange,trajectory,jupitermoons,"

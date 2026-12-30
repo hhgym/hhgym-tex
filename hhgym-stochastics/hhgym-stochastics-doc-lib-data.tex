@@ -25,8 +25,11 @@ table can also be used directly in every command.}
 \TOline{pairs}{---}{\de{Wertepaare}\en{pairs of values}, \texttt{\{(1,2),(2,5)\}}}
 \TOline{x, y}{---}{\de{Wertepaare als zwei Listen oder zwei Spalten der Datei}\en{pairs as two lists or two columns of the file}}
 \TOline{file}{---}{\de{CSV-Datei}\en{CSV file}}
-\TOline{column}{1}{\de{Spalte: Name oder Nummer}\en{column: name or number}}
-\TOline{where}{---}{\de{nur Zeilen mit}\en{only rows with}, \texttt{\{Klasse=7a\}}}
+\TOline{dataset}{---}{\de{astronomische Messdaten aus \textsf{hhgym-astro}, z.\,B.}\en{astronomical data from \textsf{hhgym-astro}, e.\,g.} \texttt{stars}}
+\TOline{column}{1}{\de{Spalte: Name, Nummer oder Term}\en{column: name, number or term}, \texttt{log10(Masse)}}
+\TOline{where}{---}{\de{nur Zeilen mit}\en{only rows with}, \texttt{\{Klasse=7a, 150<=Größe<160\}}}
+\TOline{sort, first}{---}{\de{sortieren (fallend mit \texttt{-}), nur die ersten Zeilen}\en{sort (descending with \texttt{-}), only the first rows}}
+\TOline{sample, seed}{---, 1}{\de{Zufallsstichprobe, Startzahl}\en{random sample, seed}}
 \TOline{sep}{auto}{\de{Trennzeichen der Datei}\en{separator of the file}}
 \TOline{header}{auto}{\de{\texttt{false}: Datei ohne Kopfzeile}\en{\texttt{false}: file without a header}}
 \TOline{skip}{0}{\de{Zeilen am Anfang überspringen}\en{skip lines at the beginning}}
@@ -55,6 +58,17 @@ are computed again.}
 \stochData{GM}{file=hhgym-stochastics-doc-class.csv, sep=;,
   x=Größe, y=Masse, pointlabels=Name}
 $\stochDataList[data=Ga]$
+\end{tkzexample}
+
+\de{In \texttt{where} gehen auch \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}, \texttt{!=} und mehrere Werte mit
+\texttt{|}. Ist das Paket \textsf{hhgym-astro} installiert, lädt \texttt{dataset} dessen Messdaten; Namen, Spalten und
+Lizenzen stehen in seiner Dokumentation. Die Achsen werden dann von selbst beschriftet.}
+\en{In \texttt{where}, \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}, \texttt{!=} and several values with \texttt{|}
+are possible too. If the package \textsf{hhgym-astro} is installed, \texttt{dataset} loads its data; names, columns and
+licences are given in its documentation. The axes are then labelled automatically.}
+\begin{tkzexample}[vbox]
+\stochData{Near}{dataset=stars, where={distance<50}, column=color}
+\begin{tikzpicture}\stochHistogram[data=Near]\end{tikzpicture}
 \end{tkzexample}
 
 \begin{NewMacroBox}{stochDataList}{\oarg{\de{Optionen}\en{options}}}
@@ -250,12 +264,29 @@ quantiles, for example \texttt{\{q1,median,0.9\}}. \texttt{show=absolute} shows 
 \TOline{fit}{---}{\texttt{linear}, \texttt{proportional}, \texttt{quadratic}, \texttt{cubic}, \texttt{poly4}, \texttt{exponential}, \texttt{power}, \texttt{logarithmic}; \de{auch mehrere}\en{also several}}
 \TOline{equation}{true}{\de{Gleichung in der Legende}\en{equation in the legend}}
 \TOline{residuals}{false}{\de{Abweichungen; mit \texttt{squares} als Quadrate}\en{deviations; with \texttt{squares} as squares}}
+\TOline{show}{---}{\de{\texttt{residuals}: Residuen statt der Werte}\en{\texttt{residuals}: residuals instead of the values}}
+\TOline{log}{---}{\de{logarithmische Achsen}\en{logarithmic axes}: \texttt{x}, \texttt{y}, \texttt{xy}}
 \TOline{center}{false}{\de{Schwerpunkt}\en{centre} $(\overline{x}\mid\overline{y})$}
 \TOline{labels}{true}{\de{Namen der Punkte}\en{names of the points}}
 \TOline{domain}{auto}{\de{Bereich der $x$-Achse}\en{range of the $x$ axis}, \texttt{\{0..10\}}}
 \hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
 \end{hhgymTable}
 \end{NewMacroBox}
+\de{Logarithmische Achsen: Umlaufzeit und große Halbachse von Exoplaneten bei sonnenähnlichen Sternen, darunter die
+Residuen.}
+\en{Logarithmic axes: orbital period and semi-major axis of exoplanets around Sun-like stars, below the residuals.}
+\begin{tkzexample}[vbox]
+\stochData{Exo}{dataset=exoplanets, x=axis, y=period,
+  where={0.9<=star mass<=1.1}}
+\begin{tikzpicture}
+  \stochScatter[data=Exo, log=xy, fit=power]
+\end{tikzpicture}
+
+\begin{tikzpicture}
+  \stochScatter[data=Exo, log=xy, fit=power, show=residuals]
+\end{tikzpicture}
+\end{tkzexample}
+
 \begin{tkzexample}[]
 \stochScatter[data=GM, fit, center, labels=false]
 \end{tkzexample}

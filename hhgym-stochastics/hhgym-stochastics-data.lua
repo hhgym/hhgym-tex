@@ -19,6 +19,7 @@ local Q = require("hhgym-cas-rational")
 local S = require("hhgym-cas-statistics")
 local D = require("hhgym-base-draw")
 local G = require("hhgym-base-plot")
+local W = require("hhgym-base-dataset")
 local U, T = L.tools, F.tools
 local warn, hue = M.warn, M.hue
 local max, min, abs, floor, ceil, sqrt, inf = math.max, math.min, math.abs, math.floor, math.ceil, math.sqrt, math.huge
@@ -30,23 +31,24 @@ local function stop(s) error(s, 0) end
 ------------------------------------------------------------------------
 -- 1. Datensaetze lesen
 ------------------------------------------------------------------------
-local datakeys = D.set("values;counts;classdata;pairs;x;y;file;column;where;sep;decimal;header;skip;comment;pointlabels")
+local datakeys = D.set("values;counts;classdata;pairs;x;y;file;column;where;sep;decimal;header;skip;comment;pointlabels;dataset;sort;first;sample")
 local known = D.set("data;show;classes;width of classes;start;quartiles;divisor;colors;legend;labels;format;digits;name;names;"
   .. "style;orientation;sums;hide;normal;mark;whiskers;mean;points;five;numbers;fit;residuals;center;equation;"
-  .. "split;unit;sorted;terms;measures;radius;seed;columns;cell width;cell height;head width;gaps;at;range;explode;brackets;domain;order;polygon;box")
+  .. "split;unit;sorted;terms;measures;radius;seed;columns;cell width;cell height;head width;gaps;at;range;explode;brackets;domain;order;polygon;box;log")
 local function plain(s)            -- Zahl oder nil
   s = trim(strip(tostring(s)))
   local v = tonumber(s)
   if v and v == v and abs(v) < inf then return v end
   if s:match("^[%d%.%s%+%-%*/%(%)]+$") and s:find("%d") then v = K.eval(s) if v and v == v and abs(v) < inf then return v end end
 end
-local function csvnumber(v)
-  if type(v) == "number" then return v end
-  if type(v) ~= "string" then return nil end
-  if v:match("^[+-]?%d*,%d+$") then return tonumber((v:gsub(",", "."))) end
-  return tonumber(v)
-end
+local language = "de"                     -- Sprache des laufenden Aufrufs, gesetzt in read
 local function table_of(map)
+  if map.dataset then                    -- mitgelieferte Daten von hhgym-astro
+    local ok, A = pcall(require, "hhgym-astro-calc-data")
+    if not ok then stop("dataset= braucht das Paket hhgym-astro") end
+    local C, info = A.open(trim(strip(map.dataset)), map.file and strip(map.file), language)
+    return C, function(n) return A.label(info, n, language) end
+  end
   local head = map.header
   if head ~= nil then head = bool(head, true) end
   local C, err = G.readcsv(strip(map.file), { sep = map.sep and strip(map.sep), comment = map.comment and strip(map.comment),
@@ -58,12 +60,6 @@ local function table_of(map)
     C.cols[new], C.names[1] = C.cols[first], new
   end
   return C
-end
-local function column(C, name)
-  name = trim(strip(name))
-  local c = C.cols[name] or C.cols[tonumber(name)]
-  if not c then stop("Spalte '" .. name .. "' gibt es nicht (vorhanden: " .. table.concat(C.names, ", ") .. ")") end
-  return c
 end
 local function setvalues(d, V)         -- Liste aus Zahlen oder Texten
   local all = true
@@ -95,32 +91,28 @@ local function parse(name, text)
   local has
   for k, v in pairs(map) do if datakeys[k] and type(v) == "string" then has = true end end
   if not has then map = { values = "{" .. text .. "}" } end
-  if map.file then
-    local C = table_of(map)
-    local keep = {}
-    for i = 1, C.n do keep[i] = true end
-    for _, it in ipairs(K.parse(type(map.where) == "string" and strip(map.where) or "").order) do
-      local c = column(C, it.k)
-      for i = 1, C.n do
-        local want = trim(strip(it.v or ""))
-        if not (tostring(c[i]) == want or csvnumber(c[i]) and csvnumber(c[i]) == plain(want)) then keep[i] = false end
-      end
-    end
-    local function get(c, i) local v = c[i] if v == nil or v == "" or v == "NA" or v == "-" then return nil end return csvnumber(v) or v end
+  if map.file or map.dataset then
+    local C, label = table_of(map)
+    d.labelled = label ~= nil
+    label = label or function(n) return n end
+    local I = W.select(C, map)
     if map.x or map.y then
       if not (map.x and map.y) then stop("x und y gehoeren zusammen") end
-      local a, b, A, B, lab = column(C, map.x), column(C, map.y), {}, {}, map.pointlabels and {}
-      local e = lab and column(C, map.pointlabels)
-      for i = 1, C.n do
-        local u, v = get(a, i), get(b, i)
-        if keep[i] and type(u) == "number" and type(v) == "number" then A[#A + 1], B[#B + 1] = u, v if lab then lab[#A] = tostring(e[i] or "") end end
+      local a, u = W.column(C, map.x)
+      local b, v = W.column(C, map.y)
+      local A, B, lab = {}, {}, map.pointlabels and {}
+      local e = lab and W.column(C, map.pointlabels)
+      for _, i in ipairs(I) do
+        local p, q = a(i), b(i)
+        if type(p) == "number" and type(q) == "number" then A[#A + 1], B[#B + 1] = p, q if lab then lab[#A] = tostring(e(i) or "") end end
       end
-      d.xname, d.yname = trim(strip(map.x)), trim(strip(map.y))
+      d.xname, d.yname = label(u), label(v)
       return setpairs(d, A, B, lab)
     end
-    local c, V = column(C, map.column or "1"), {}
-    for i = 1, C.n do if keep[i] then V[#V + 1] = get(c, i) end end
-    d.xname = trim(strip(map.column or C.names[1]))
+    local c, u = W.column(C, map.column or "1")
+    local V = {}
+    for _, i in ipairs(I) do V[#V + 1] = c(i) end
+    d.xname = label(u)
     return setvalues(d, V)
   elseif map.classdata then
     d.kind, d.classes, d.n = "classes", {}, 0
@@ -183,6 +175,7 @@ local function read(q, extra)            -- extra: weitere Optionen einer andere
   end
   m.rest = table.concat(rest, ",")
   m.de = q.language ~= "en"
+  language = m.de and "de" or "en"
   m.digits = math.tointeger(tonumber(m.digits or q.digits))
   m.auto = not m.format and (q.format or "auto") == "auto"
   m.format = m.format or q.format ~= "auto" and q.format or "decimal"
@@ -685,7 +678,7 @@ function X.draw_histogram(E, m, o)
     opt[#opt + 1] = "xtick={" .. table.concat(x, ",") .. "}, xticklabels={" .. table.concat(t, ",") .. "}"
   else ticks(opt, m, "x", a, b, 10) end
   ticks(opt, m, "y", 0, top * 1.05, 5, percent(m) and show == "relative")
-  opt[#opt + 1] = "xlabel={$x$}, ylabel={$" .. (show == "density" and "h/\\Delta x" or show == "absolute" and "H" or "h") .. "$}"
+  opt[#opt + 1] = "xlabel={" .. (E[1].labelled and outside(E[1].xname) or "$x$") .. "}, ylabel={$" .. (show == "density" and "h/\\Delta x" or show == "absolute" and "H" or "h") .. "$}"
   axis(o, opt, A, m)
 end
 
@@ -865,21 +858,78 @@ local function twin(d, what)
   if d.kind ~= "pairs" then stop(what .. " braucht Wertepaare (x und y oder pairs)") end
   return d
 end
+-- logarithmische Achsen: log=x, log=y oder log=xy
+local function lg(v) return math.log(v, 10) end
+local function logs(m)
+  if not m.log then return false, false end
+  local s = trim(strip(tostring(m.log)))
+  if s ~= "x" and s ~= "y" and s ~= "xy" then stop("log=" .. s .. " unbekannt (x, y, xy)") end
+  return s:find("x") ~= nil, s:find("y") ~= nil
+end
+local function positive(d, lx, ly)
+  local A, B, l = {}, {}, d.labels and {}
+  for i, x in ipairs(d.PX) do
+    if (not lx or x > 0) and (not ly or d.PY[i] > 0) then A[#A + 1], B[#B + 1] = x, d.PY[i] if l then l[#A] = d.labels[i] end end
+  end
+  if #A < #d.PX then warn(fmt(#d.PX - #A, 0) .. " Punkte ohne positive Werte fehlen auf der logarithmischen Achse") end
+  if #A == 0 then stop("keine positiven Werte fuer die logarithmische Achse") end
+  d.PX, d.PY, d.labels, d.n = A, B, l, #A
+end
+local function logticks(opt, key, a, b, m)
+  local rest = K.parse(m.rest).map
+  opt[#opt + 1] = key .. "mode=log"
+  if rest[key .. "tick"] then return end
+  local step = max(1, ceil((b - a) / 7))
+  local X, T = {}, {}
+  local function put(v, t) X[#X + 1], T[#T + 1] = num(v), "{$" .. t .. "$}" end
+  for e = floor(a), ceil(b) do
+    for _, f in ipairs(b - a < 1 and { 1, 2, 3, 5 } or b - a < 2 and { 1, 3 } or { 1 }) do
+      local v = lg(f) + e
+      if v >= a - 1e-9 and v <= b + 1e-9 and e % step == 0 then
+        put(10 ^ v, (e >= -2 and e <= 3) and (decimal(f * 10.0 ^ e, 3, m.de)) or (f == 1 and "" or f .. "\\cdot ") .. "10^{" .. e .. "}")
+      end
+    end
+  end
+  opt[#opt + 1] = key .. "tick={" .. table.concat(X, ",") .. "}, " .. key .. "ticklabels={" .. table.concat(T, ",") .. "}"
+end
+-- Residuen statt der Werte; bei logarithmischer y-Achse Residuen der Zehnerlogarithmen
+local function remainders(E, m, lx, ly)
+  local R = {}
+  local kind = type(m.fit) == "string" and list(m.fit)[1] or lx and ly and "power" or "linear"
+  for k, d in ipairs(E) do
+    twin(d, "\\stochScatter")
+    if lx or ly then positive(d, lx, ly) end
+    local r = S.regression(d.PX, d.PY, kind)
+    local e = { name = d.name, xname = d.xname, labels = d.labels, kind = "pairs", n = d.n, PX = d.PX, PY = {},
+      yname = (m.de and "Residuum" or "residual") .. (ly and " ($\\lg y$)" or "") }
+    for i, x in ipairs(d.PX) do e.PY[i] = ly and lg(d.PY[i]) - lg(r.f(x)) or d.PY[i] - r.f(x) end
+    R[k] = e
+  end
+  return R
+end
 function X.draw_scatter(E, m, o)
   local A, add = plotter(m)
   local x1, x2, y1, y2 = inf, -inf, inf, -inf
+  local lx, ly = logs(m)
+  if m.show == "residuals" then E = remainders(E, m, lx, ly) m.fit, m.residuals = nil, nil ly = false
+  elseif m.show then stop("show=" .. tostring(m.show) .. " unbekannt (residuals)") end
   for _, d in ipairs(E) do
     twin(d, "\\stochScatter")
+    if lx or ly then positive(d, lx, ly) end
     for i, x in ipairs(d.PX) do x1, x2, y1, y2 = min(x1, x), max(x2, x), min(y1, d.PY[i]), max(y2, d.PY[i]) end
   end
+  if lx then x1, x2 = lg(x1), lg(x2) end
+  if ly then y1, y2 = lg(y1), lg(y2) end
   local w, h = x2 > x1 and x2 - x1 or 1, y2 > y1 and y2 - y1 or 1
   x1, x2, y1, y2 = x1 - 0.07 * w, x2 + 0.07 * w, y1 - 0.09 * h, y2 + 0.09 * h
   if E[1].labels and bool(m.labels, true) then x2 = x2 + 0.12 * w end
   local function zero(a, b) if a > 0 and a < 0.25 * (b - a) then return 0 end return a end
-  x1, y1 = zero(x1, x2), zero(y1, y2)
+  if not lx then x1 = zero(x1, x2) end
+  if not ly then y1 = zero(y1, y2) end
   if type(m.domain) == "string" then
     local u, v = strip(m.domain):match("^(.-)%.%.(.-)$")
     x1, x2 = u and plain(u) or stop("domain={a..b}"), plain(v) or stop("domain={a..b}")
+    if lx then x1, x2 = lg(x1), lg(x2) end
   end
   local fits = type(m.fit) == "string" and list(m.fit) or m.fit and { "linear" } or {}
   local n = 0
@@ -890,10 +940,12 @@ function X.draw_scatter(E, m, o)
     for f, k in ipairs(fits) do
       local R = S.regression(d.PX, d.PY, k)
       local Y = {}
-      for j = 0, R.degree == 1 and 1 or 150 do
-        local x = x1 + (x2 - x1) * j / (R.degree == 1 and 1 or 150)
+      local steps = R.degree == 1 and not lx and not ly and 1 or 150
+      for j = 0, steps do
+        local x = x1 + (x2 - x1) * j / steps
+        if lx then x = 10 ^ x end
         local y = R.f(x)
-        if y == y and abs(y) < inf then Y[#Y + 1] = { x, y } end
+        if not (ly and y <= 0) and y == y and abs(y) < inf then Y[#Y + 1] = { x, y } end
       end
       n = n + 1
       local t
@@ -910,7 +962,7 @@ function X.draw_scatter(E, m, o)
       end
       add("stoch curve, " .. color(m, #E + n), "coordinates {" .. U.coords(Y) .. "}", t)
     end
-    add("stoch scatter, " .. cl, "coordinates {" .. U.coords(Z) .. "}", #E > 1 and outside(title(d, m, i)) or nil)
+    add("stoch scatter, " .. (#Z > 300 and "mark size=" .. (#Z > 2000 and "0.4pt, " or "0.7pt, ") or "") .. cl, "coordinates {" .. U.coords(Z) .. "}", #E > 1 and outside(title(d, m, i)) or nil)
     if d.labels and bool(m.labels, true) then for j, e in ipairs(Z) do if d.labels[j] then A[#A + 1] = "\\node[stoch point label] at (axis cs:" .. num(e[1]) .. "," .. num(e[2]) .. ") {" .. outside(d.labels[j]) .. "};" end end end
     if bool(m.center, false) then
       local p = S.pair(d.PX, d.PY)
@@ -919,9 +971,15 @@ function X.draw_scatter(E, m, o)
     end
   end
   local d = E[1]
+  local real = lx and function(v) return 10 ^ v end or function(v) return v end
+  local reay = ly and function(v) return 10 ^ v end or function(v) return v end
+  if m.show == "residuals" then A[#A + 1] = "\\draw[stoch guide] (axis cs:" .. num(real(x1)) .. ",0) -- (axis cs:" .. num(real(x2)) .. ",0);" end
+  local lx1, lx2, ly1, ly2 = x1, x2, y1, y2
+  x1, x2, y1, y2 = real(x1), real(x2), reay(y1), reay(y2)
   local opt = { "stoch axis", "clip mode=global", "xmin=" .. num(x1), "xmax=" .. num(x2), "ymin=" .. num(y1), "ymax=" .. num(y2),
     "legend style={at={(0.5,-0.17)}, anchor=north}" }
-  ticks(opt, m, "x", x1, x2, 7) ticks(opt, m, "y", y1, y2, 6)
+  if lx then logticks(opt, "x", lx1, lx2, m) else ticks(opt, m, "x", x1, x2, 7) end
+  if ly then logticks(opt, "y", ly1, ly2, m) else ticks(opt, m, "y", y1, y2, 6) end
   opt[#opt + 1] = "xlabel={" .. (d.xname and outside(d.xname) or "$x$") .. "}, ylabel={" .. (d.yname and outside(d.yname) or "$y$") .. "}"
   axis(o, opt, A, m)
 end

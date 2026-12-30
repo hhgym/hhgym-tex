@@ -24,6 +24,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-csg.lua` | Boolesche Operationen mit Polyedern (Vereinigung, Durchschnitt, Differenz), Halbraumschnitte mit Schnittfläche, Durchdringungskurven, Zerlegung ebener Vielecke mit Löchern in konvexe Stücke; genutzt von hhgym-solids und hhgym-descriptive |
 | `hhgym-base-units.lua` | Einheiten und Konstanten: Größen wie `1.2 Msun` oder `70 km/(s Mpc)` lesen, Dimensionsprüfung, Umrechnung, siunitx-Einheiten; Naturkonstanten (CODATA 2018, SI 2019) und Nominalwerte für Sonne, Erde, Jupiter (IAU 2015 B3); Referenzobjekte |
 | `hhgym-base-plot.lua` | Ausgabe für pgfplots: Funktionen abtasten (auch logarithmisch, mit Lücken an Polstellen), `\addplot`-Koordinaten, Messpunkte mit Fehlerbalken, CSV lesen und schreiben |
+| `hhgym-base-dataset.lua` | Zeilen einer Tabelle auswählen: Bedingungen, Terme aus Spalten, Sortieren, Zufallsstichprobe; genutzt von hhgym-astro und hhgym-stochastics |
 | `hhgym-base-model.lua` | Modellregister: Modelle mit Parametern, Einheiten, Formel, Art (exakt, Näherung, empirisch, numerisch), Gültigkeitsbereich und Quelle |
 | `hhgym-base-projection.lua` | Netzentwürfe der ganzen Kugel (Hammer, Mollweide, Plattkarte); genutzt von hhgym-geo und hhgym-astro |
 | `hhgym-base-resultlines.lua` | lange Ergebnisse von `\hhgym@luacall` für pdfLaTeX in Zeilen teilen |

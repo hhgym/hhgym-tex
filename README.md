@@ -94,6 +94,13 @@ TEXINPUTS=/pfad/zu/hhgym-tex//: LUAINPUTS=/pfad/zu/hhgym-tex//: lualatex datei.t
 - Verdeckte Linien tragen zusätzlich den gemeinsamen Stil `hhgym hidden` (zunächst leer):
   `\tikzset{hhgym hidden/.style={densely dotted}}` ändert sie in allen Paketen.
 
+## Daten
+
+Die Messdaten `hhgym-astro/hhgym-astro-data-*.csv` stehen unter der Lizenz ihrer Quelle, nicht unter der LPPL.
+`clusters` (Gaia, CC BY-NC 3.0 IGO), `sunspots` und `sunspotsmonthly` (SILSO, CC BY-NC 4.0) dürfen nicht
+kommerziell verwendet werden. Quellen und Links stehen in der Dokumentation von hhgym-astro, Abschnitt „Datenquellen“,
+und am Anfang jeder Datei.
+
 ## Voraussetzungen
 
 - TikZ/pgf.
@@ -103,6 +110,7 @@ TEXINPUTS=/pfad/zu/hhgym-tex//: LUAINPUTS=/pfad/zu/hhgym-tex//: lualatex datei.t
   aber nicht geladen: hhgym-geo braucht hhgym-astro, hhgym-astro braucht hhgym-lux. Nur für einzelne
   Bibliotheken: hhgym-conics (links, physics) braucht hhgym-astro, hhgym-relativity (optics) braucht hhgym-astro
   und hhgym-lux, hhgym-lux (waves) braucht hhgym-waves. Fehlt ein Paket, nennt die Fehlermeldung seinen Namen.
+  `dataset=` in hhgym-stochastics (data) braucht hhgym-astro.
   Alle Abhängigkeiten stehen in der Datei `DEPENDS.txt` jedes Ordners.
 
 **Wo ein Lua-Modul liegt:** allgemeine Rechnungen in `hhgym-cas`, gemeinsame Werkzeuge ohne Fachwissen in

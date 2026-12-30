@@ -17,6 +17,13 @@ und Spektren bis zur Kosmologie. Jede Bibliothek nutzt denselben Rechenkern,
 sodass zum Beispiel die Sonne in der Sternkarte, im Sonnenstandsdiagramm und
 auf der Weltkarte an derselben Stelle steht.
 
+Mit den Bibliotheken `data` und `studies` untersucht man echte Messdaten: Wie
+alt ist ein Sternhaufen, wie heiß ist die Sonne, warum hat der Asteroidengürtel
+Lücken? Diagramm, Rechnung und Deutung lassen sich einstellen und als
+Arbeitsblatt ausgeben. Die Dateien `hhgym-astro-data-*.csv` haben eigene
+Lizenzen; `clusters`, `sunspots` und `sunspotsmonthly` sind nur für nicht
+kommerzielle Zwecke frei.
+
 Gedacht ist das Paket für Arbeitsblätter, Facharbeiten, Skripte und die
 Vorbereitung von Beobachtungsabenden. Alle Diagramme sind gewöhnliche Bilder
 von pgfplots und TikZ und lassen sich mit deren Mitteln ergänzen.
