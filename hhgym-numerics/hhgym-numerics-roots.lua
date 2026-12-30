@@ -175,7 +175,7 @@ T.texts.numSteps = function(a, m, C)
     local cover = at and i > at
     local now = at and i == at and K.bool(m.highlight, false)
     local val = l[4][2]
-    if G[l[4][1]] then val = "\\numgap{$" .. val .. "$}" end
+    if G[l[4][1]] then val = "\\numGap{$" .. val .. "$}" end
     local right = (l[2] and "=" .. l[2] or "") .. l[3] .. val
     local cells = { l[1], "{}" .. right }
     if l[5] then cells[3], cells[4] = "", l[5] end
@@ -266,7 +266,7 @@ T.cmd.numTable = function(_, m, C, a)
   if K.bool(m.statement, gap) then
     o:stage(#rows + 1)
     local s = T.result(P, C, d)
-    if gap then s = s:gsub("%$(.-)(\\approx )(.-)%$$", "$%1%2$\\numgap{$%3$}"):gsub("%$([^$]-=)([^$]-)%$$", "$%1$\\numgap{$%2$}") end
+    if gap then s = s:gsub("%$(.-)(\\approx )(.-)%$$", "$%1%2$\\numGap{$%3$}"):gsub("%$([^$]-=)([^$]-)%$$", "$%1$\\numGap{$%2$}") end
     o:node("num text, anchor=north west", { 0, low - 0.15 }, s)
     o:track(3, low - 0.7)
   end

@@ -103,7 +103,7 @@ function load.families()
   way("parameter", "Parameter", "layout,variables,gap", function(q, o, m)
     local r = F.find(list(q.expr), q.second, o)
     if r.tex and bool(m.gap, false) then
-      r.note = r.note:gsub("%$[^$]*%$.*%.$", function(s) return "\\cartgap{" .. s:sub(1, -2) .. "}." end)
+      r.note = r.note:gsub("%$[^$]*%$.*%.$", function(s) return "\\cartGap{" .. s:sub(1, -2) .. "}." end)
       m.gap = nil
     end
     if m.layout == "result" then r.tex = nil end
@@ -126,7 +126,7 @@ function M.steps(q)
   local layout = m.layout or "lines"
   if not ({ lines = 1, display = 1, result = 1 })[layout] then C.warn("layout: erwartet wird lines, display oder result") layout = "lines" end
   local gap = bool(m.gap, false)
-  local function box(s) return gap and "\\cartgap{$" .. s .. "$}" or s end
+  local function box(s) return gap and "\\cartGap{$" .. s .. "$}" or s end
   if layout == "result" then
     if not r.tex then return "\\text{" .. (r.note or r.message or St.word(o, "unendlich viele Lösungen", "infinitely many solutions")) .. "}" end
     return "\\ensuremath{" .. box(r.tex) .. "}"

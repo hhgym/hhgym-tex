@@ -7,10 +7,10 @@
 %% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
 %%
 %% Gegenstueck zu hhgym-sphere: dieselben \geo...-Befehle, gebunden an die
-%% Umgebung hyperbolicscene. Modelle: Poincare-Kreisscheibe, Beltrami-Klein,
+%% Umgebung hypscene. Modelle: Poincare-Kreisscheibe, Beltrami-Klein,
 %% Poincare-Halbebene, Streifen, Hyperboloid und Halbkugel (raeumlich).
 %%
-%% Bibliotheken: \usetikzhyperboliclibrary{tilings,isometries,compare,scenes,worksheet}
+%% Bibliotheken: \hhgymuselibrary{hyperbolic}{tilings,isometries,compare,scenes,worksheet}
 %% oder \usepackage[tilings,isometries]{hhgym-hyperbolic}
 %%
 %% Die Rechnung erledigt hhgym-hyperbolic.lua:
@@ -18,7 +18,7 @@
 %%   * pdfLaTeX: ueber texlua (braucht -shell-escape) oder aus dem Cache
 %%     \jobname-hyp<n>.tex eines frueheren Laufs.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-hyperbolic}[2026/12/26 v0.4 Hyperbolische Geometrie mit TikZ]
+\ProvidesPackage{hhgym-hyperbolic}[2026/12/30 v0.5 Hyperbolische Geometrie mit TikZ]
 \def\hyp@liblist{}
 \DeclareOption*{\edef\hyp@liblist{\ifx\hyp@liblist\@empty\else\hyp@liblist,\fi\CurrentOption}}
 \ProcessOptions\relax
@@ -133,13 +133,13 @@
         \pgfkeyscurrentname={\unexpanded{#1}},}%
     \fi},
 }
-\newcommand\hyperbolicset[1]{\pgfkeys{/hyp/scene,#1}}
+\newcommand\hypset[1]{\pgfkeys{/hyp/scene,#1}}
 
 %--------------------------------------------------------------------------
 % Befehlsoptionen: bekannte Schluessel -> Lua, Rest -> TikZ-Stil
 %--------------------------------------------------------------------------
-\def\hyp@defon{}% Vorgabe fuer on (\geoDrawOn)
-\def\hyp@solstyle{}% Vorgabe fuer den Stil (\geoSolution)
+\def\hyp@defon{}% Vorgabe fuer on (\hypDrawOn)
+\def\hyp@solstyle{}% Vorgabe fuer den Stil (\hypSolution)
 \def\hyp@o@reset{%
   \let\hyp@o@style\hyp@solstyle\def\hyp@o@skip{}\def\hyp@o@layer{}\def\hyp@o@flags{}\def\hyp@o@fill{}%
   \def\hyp@o@back{}\let\hyp@o@on\hyp@defon\def\hyp@o@radius{}\def\hyp@o@hradius{}%
@@ -214,6 +214,7 @@
   \xdef\hyp@tn{\the\hyp@ntext}%
   \expandafter\gdef\csname hyp@t@\hyp@tn\endcsname{#1}%
   \begingroup
+    \let\hypValue\hyp@placeholder\let\hypRawValue\hyp@placeholder
     \let\geoValue\hyp@placeholder\let\geoRawValue\hyp@placeholder
     \ifpgfpicture\let\hyp@endint\endpgfinterruptpicture\pgfinterruptpicture
     \else\let\hyp@endint\relax\fi
@@ -276,7 +277,7 @@
 \newcommand\hyp@reflect[4]{\hyp@cadd{'reflect',name=\hyp@s{#1},a=\hyp@s{#2},p=\hyp@s{#3},q=\hyp@s{#4}}}
 \newcommand\hyp@pointreflect[3]{\hyp@cadd{'pointreflect',name=\hyp@s{#1},a=\hyp@s{#2},center=\hyp@s{#3}}}
 \newcommand\hyp@translate[5]{\hyp@cadd{'translate',name=\hyp@s{#1},a=\hyp@s{#2},p=\hyp@s{#3},q=\hyp@s{#4},d=\hyp@n{#5}}}
-% wie in hhgym-sphere mit Pol: \geoFoot{F}{A}{Pol}; oder \geoFoot{F}{P}{A}{B}
+% wie in hhgym-sphere mit Pol: \hypFoot{F}{A}{Pol}; oder \hypFoot{F}{P}{A}{B}
 \newcommand\hyp@foot[3]{\@ifnextchar\bgroup{\hyp@foot@{#1}{#2}{#3}}%
   {\hyp@cadd{'foot',name=\hyp@s{#1},a=\hyp@s{#2},pole=\hyp@s{#3}}}}
 \def\hyp@foot@#1#2#3#4{\hyp@cadd{'foot',name=\hyp@s{#1},a=\hyp@s{#2},p=\hyp@s{#3},q=\hyp@s{#4}}}
@@ -288,7 +289,7 @@
 \newcommand\hyp@bisector[4]{\hyp@cadd{'bisector',n1=\hyp@s{#1},n2=\hyp@s{#2},a=\hyp@s{#3},b=\hyp@s{#4}}}
 \newcommand\hyp@anglebisector[5]{\hyp@cadd{'anglebisector',n1=\hyp@s{#1},n2=\hyp@s{#2},%
   a=\hyp@s{#3},b=\hyp@s{#4},c=\hyp@s{#5}}}
-% wie in hhgym-sphere: \geoIntersection{X}{Y}{A}{B}{C}{D}; kurz ohne {Y}
+% wie in hhgym-sphere: \hypIntersection{X}{Y}{A}{B}{C}{D}; kurz ohne {Y}
 \newcommand\hyp@inter[5]{\@ifnextchar\bgroup{\hyp@inter@{#1}{#2}{#3}{#4}{#5}}%
   {\hyp@inter@{#1}{}{#2}{#3}{#4}{#5}}}
 \def\hyp@inter@#1#2#3#4#5#6{\hyp@cadd{'inter',name=\hyp@s{#1},name2=\hyp@s{#2},%
@@ -310,12 +311,12 @@
   \hyp@add{'line',a=\hyp@s{#2},b=\hyp@s{#3},\hyp@f}\hyp@maybelabel{#2}{#3}}
 \newcommand\hyp@polarcircle[2][]{\hyp@opts{#1}\hyp@commonfields{hyp line}%
   \hyp@add{'line',pole=\hyp@s{#2},\hyp@f}}
-% glatte Kurve durch Punkte: \geoCurve[closed,fill=..]{(x,y) (A) ...}
+% glatte Kurve durch Punkte: \hypCurve[closed,fill=..]{(x,y) (A) ...}
 \newcommand\hyp@curve[2][]{\hyp@opts{#1}\hyp@commonfields{hyp line}\hyp@fillfield
   \hyp@add{'curve',pts=\hyp@s{#2}\ifx\hyp@o@model\@empty\else,model='\hyp@o@model'\fi,\hyp@f\hyp@ff}}
-% alles im Code in eine Modellebene zeichnen: \geoDrawOn{klein}{...}
+% alles im Code in eine Modellebene zeichnen: \hypDrawOn{klein}{...}
 \newcommand\hyp@drawon[2]{\begingroup\def\hyp@defon{#1}#2\endgroup}
-% nur in der Loesung: \geoSolution{...}
+% nur in der Loesung: \hypSolution{...}
 \newcommand\hyp@solution[1]{\hhgymIfSolutions{\begingroup\def\hyp@solstyle{hyp solution,}#1\endgroup}{}}
 \newcommand\hyp@segment[3][]{\hyp@opts{#1}\hyp@commonfields{hyp line}%
   \hyp@add{'segment',a=\hyp@s{#2},b=\hyp@s{#3},\hyp@f}\hyp@maybelabel{#2}{#3}}
@@ -470,77 +471,77 @@
   \ifx\hyp@o@model\@empty\else,model='\hyp@o@model'\fi}}
 \newcommand\hyp@tridata[4]{\hyp@cadd{'tridata',name=\hyp@s{#1},a=\hyp@s{#2},b=\hyp@s{#3},c=\hyp@s{#4}}}
 
-% gemeinsam mit hhgym-sphere (gleiche Speicherstellen)
-\providecommand\geoValue[1]{\ifcsname geo@val@#1\endcsname\csname geo@val@#1\endcsname
+\newcommand\hypValue[1]{\ifcsname hyp@val@#1\endcsname\csname hyp@val@#1\endcsname
   \else\textbf{??}\fi}
-\providecommand\geoRawValue[1]{\ifcsname geo@raw@#1\endcsname\csname geo@raw@#1\endcsname
+\newcommand\hypRawValue[1]{\ifcsname hyp@raw@#1\endcsname\csname hyp@raw@#1\endcsname
   \else 0\fi}
 
 %--------------------------------------------------------------------------
-% Befehle in der Szene binden (dieselben Namen wie in hhgym-sphere)
+% Befehle in der Szene binden; \geo... verweist in der Szene auf \hyp...
+% (in sphscene von hhgym-sphere auf \sph...)
 %--------------------------------------------------------------------------
 \def\hyp@bind{%
-  \let\geoPoint\hyp@point
-  \let\geoIdealPoint\hyp@ideal
-  \let\geoCopy\hyp@copy
-  \let\geoMidpoint\hyp@midpoint
-  \let\geoPointOnArc\hyp@onarc
-  \let\geoPointOnSegment\hyp@onarc
-  \let\geoPointAtDistance\hyp@atdist
-  \let\geoDestination\hyp@dest
-  \let\geoRotate\hyp@rotate
-  \let\geoReflect\hyp@reflect
-  \let\geoPointReflect\hyp@pointreflect
-  \let\geoTranslate\hyp@translate
-  \let\geoFoot\hyp@foot
-  \let\geoPole\hyp@pole
-  \let\geoPolarCircle\hyp@polarcircle
-  \let\geoCommonPerpendicular\hyp@commonperp
-  \let\geoCurve\hyp@curve
-  \let\geoDrawOn\hyp@drawon
-  \let\geoSolution\hyp@solution
-  \let\geoEnds\hyp@ends
-  \let\geoPerpendicular\hyp@perp
-  \let\geoBisector\hyp@bisector
-  \let\geoAngleBisector\hyp@anglebisector
-  \let\geoIntersection\hyp@inter
-  \let\geoCircleIntersection\hyp@cinter
-  \let\geoLineCircleIntersection\hyp@lcinter
-  \let\geoCircumcenter\hyp@circumcenter
-  \let\geoIncenter\hyp@incenter
-  \let\geoCentroid\hyp@centroid
-  \let\geoOrthocenter\hyp@orthocenter
-  \let\geoLine\hyp@line
-  \let\geoSegment\hyp@segment
-  \let\geoArc\hyp@segment
-  \let\geoRay\hyp@ray
-  \let\geoCircle\hyp@circle
-  \let\geoCircleThrough\hyp@circlethrough
-  \let\geoCircleArc\hyp@carc
-  \let\geoHorocycle\hyp@horocycle
-  \let\geoHypercycle\hyp@hypercycle
-  \let\geoGrid\hyp@grid
-  \let\geoPolygon\hyp@polygon
-  \let\geoPolyline\hyp@polyline
-  \let\geoTriangle\hyp@triangle
-  \let\geoAngle\hyp@angle
-  \let\geoRightAngle\hyp@rightangle
-  \let\geoDot\hyp@dot
-  \let\geoLabel\hyp@label
-  \let\geoArcLabel\hyp@arclabel
-  \let\geoCoordinate\hyp@coordinate
-  \let\geoTikz\hyp@tikz
-  \let\geoTiling\hyp@tiling
-  \let\geoProjection\hyp@projection
-  \let\geoAxes\hyp@axescmd
-  \let\geoModelPlane\hyp@modelplane
-  \let\geoDistance\hyp@mdist
-  \let\geoMeasureAngle\hyp@angleval
-  \let\geoArea\hyp@area
-  \let\geoCoordinates\hyp@coords
-  \let\geoTriangleData\hyp@tridata
+  \let\hypPoint\hyp@point\let\geoPoint\hyp@point
+  \let\hypIdealPoint\hyp@ideal\let\geoIdealPoint\hyp@ideal
+  \let\hypCopy\hyp@copy\let\geoCopy\hyp@copy
+  \let\hypMidpoint\hyp@midpoint\let\geoMidpoint\hyp@midpoint
+  \let\hypPointOnArc\hyp@onarc\let\geoPointOnArc\hyp@onarc
+  \let\hypPointOnSegment\hyp@onarc\let\geoPointOnSegment\hyp@onarc
+  \let\hypPointAtDistance\hyp@atdist\let\geoPointAtDistance\hyp@atdist
+  \let\hypDestination\hyp@dest\let\geoDestination\hyp@dest
+  \let\hypRotate\hyp@rotate\let\geoRotate\hyp@rotate
+  \let\hypReflect\hyp@reflect\let\geoReflect\hyp@reflect
+  \let\hypPointReflect\hyp@pointreflect\let\geoPointReflect\hyp@pointreflect
+  \let\hypTranslate\hyp@translate\let\geoTranslate\hyp@translate
+  \let\hypFoot\hyp@foot\let\geoFoot\hyp@foot
+  \let\hypPole\hyp@pole\let\geoPole\hyp@pole
+  \let\hypPolarCircle\hyp@polarcircle\let\geoPolarCircle\hyp@polarcircle
+  \let\hypCommonPerpendicular\hyp@commonperp\let\geoCommonPerpendicular\hyp@commonperp
+  \let\hypCurve\hyp@curve\let\geoCurve\hyp@curve
+  \let\hypDrawOn\hyp@drawon\let\geoDrawOn\hyp@drawon
+  \let\hypSolution\hyp@solution\let\geoSolution\hyp@solution
+  \let\hypEnds\hyp@ends\let\geoEnds\hyp@ends
+  \let\hypPerpendicular\hyp@perp\let\geoPerpendicular\hyp@perp
+  \let\hypBisector\hyp@bisector\let\geoBisector\hyp@bisector
+  \let\hypAngleBisector\hyp@anglebisector\let\geoAngleBisector\hyp@anglebisector
+  \let\hypIntersection\hyp@inter\let\geoIntersection\hyp@inter
+  \let\hypCircleIntersection\hyp@cinter\let\geoCircleIntersection\hyp@cinter
+  \let\hypLineCircleIntersection\hyp@lcinter\let\geoLineCircleIntersection\hyp@lcinter
+  \let\hypCircumcenter\hyp@circumcenter\let\geoCircumcenter\hyp@circumcenter
+  \let\hypIncenter\hyp@incenter\let\geoIncenter\hyp@incenter
+  \let\hypCentroid\hyp@centroid\let\geoCentroid\hyp@centroid
+  \let\hypOrthocenter\hyp@orthocenter\let\geoOrthocenter\hyp@orthocenter
+  \let\hypLine\hyp@line\let\geoLine\hyp@line
+  \let\hypSegment\hyp@segment\let\geoSegment\hyp@segment
+  \let\hypArc\hyp@segment\let\geoArc\hyp@segment
+  \let\hypRay\hyp@ray\let\geoRay\hyp@ray
+  \let\hypCircle\hyp@circle\let\geoCircle\hyp@circle
+  \let\hypCircleThrough\hyp@circlethrough\let\geoCircleThrough\hyp@circlethrough
+  \let\hypCircleArc\hyp@carc\let\geoCircleArc\hyp@carc
+  \let\hypHorocycle\hyp@horocycle\let\geoHorocycle\hyp@horocycle
+  \let\hypHypercycle\hyp@hypercycle\let\geoHypercycle\hyp@hypercycle
+  \let\hypGrid\hyp@grid\let\geoGrid\hyp@grid
+  \let\hypPolygon\hyp@polygon\let\geoPolygon\hyp@polygon
+  \let\hypPolyline\hyp@polyline\let\geoPolyline\hyp@polyline
+  \let\hypTriangle\hyp@triangle\let\geoTriangle\hyp@triangle
+  \let\hypAngle\hyp@angle\let\geoAngle\hyp@angle
+  \let\hypRightAngle\hyp@rightangle\let\geoRightAngle\hyp@rightangle
+  \let\hypDot\hyp@dot\let\geoDot\hyp@dot
+  \let\hypLabel\hyp@label\let\geoLabel\hyp@label
+  \let\hypArcLabel\hyp@arclabel\let\geoArcLabel\hyp@arclabel
+  \let\hypCoordinate\hyp@coordinate\let\geoCoordinate\hyp@coordinate
+  \let\hypTikz\hyp@tikz\let\geoTikz\hyp@tikz
+  \let\hypTiling\hyp@tiling\let\geoTiling\hyp@tiling
+  \let\hypProjection\hyp@projection\let\geoProjection\hyp@projection
+  \let\hypAxes\hyp@axescmd\let\geoAxes\hyp@axescmd
+  \let\hypModelPlane\hyp@modelplane\let\geoModelPlane\hyp@modelplane
+  \let\hypDistance\hyp@mdist\let\geoDistance\hyp@mdist
+  \let\hypMeasureAngle\hyp@angleval\let\geoMeasureAngle\hyp@angleval
+  \let\hypArea\hyp@area\let\geoArea\hyp@area
+  \let\hypCoordinates\hyp@coords\let\geoCoordinates\hyp@coords
+  \let\hypTriangleData\hyp@tridata\let\geoTriangleData\hyp@tridata
   \let\geoSolveTriangle\hypSolveTriangle
-  \let\geoset\hyperbolicset
+  \let\geoset\hypset\let\geoValue\hypValue\let\geoRawValue\hypRawValue
   \hyp@bindlibs
 }
 \def\hyp@bindlibs{}
@@ -548,7 +549,7 @@
 %--------------------------------------------------------------------------
 % Umgebung
 %--------------------------------------------------------------------------
-\newenvironment{hyperbolicscene}[1][]{%
+\newenvironment{hypscene}[1][]{%
   \pgfkeys{/hyp/scene,#1}%
   \ifpgfpicture\hyp@ownpicfalse\else\hyp@ownpictrue\tikzpicture\fi
   \gdef\hyp@ops{}%
@@ -696,8 +697,8 @@
 %--------------------------------------------------------------------------
 % Arbeitsblaetter: Messwert mit Loesung, sonst eine Luecke zum Ausfuellen
 %--------------------------------------------------------------------------
-\newcommand\geoBlank[2][1.2cm]{%
-  \hhgymIfSolutions{{\hyp@solcolor\geoValue{#2}}}{\hyp@gap{#1}}}
+\newcommand\hypBlank[2][1.2cm]{%
+  \hhgymIfSolutions{{\hyp@solcolor\hypValue{#2}}}{\hyp@gap{#1}}}
 \def\hyp@solcolor{\color{red!80!black}}
 \def\hyp@gap#1{\ifmmode\mbox{\hyp@gap@{#1}}\else\hyp@gap@{#1}\fi}
 \def\hyp@gap@#1{\leavevmode\hbox to #1{\leaders\hbox to 0.25em{\hss.\hss}\hfil}}
@@ -707,7 +708,7 @@
 %--------------------------------------------------------------------------
 \def\hyp@lualibs{}% Bibliotheken mit eigenem Rechenteil (hhgym-hyperbolic-<name>.lua)
 \def\hyp@uselua#1{\xdef\hyp@lualibs{\hyp@lualibs#1 }}
-\newcommand\usetikzhyperboliclibrary[1]{%
+\newcommand\hhgym@use@hyperbolic[1]{%
   \@for\hyp@lib:=#1\do{%
     \edef\hyp@lib{\expandafter\hyp@trim\hyp@lib\@nil}%
     \ifx\hyp@lib\@empty\else
@@ -718,10 +719,10 @@
         \makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzhyperboliclibrary
+\@onlypreamble\hhgym@use@hyperbolic
 \def\hyp@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\hyp@liblist\@empty\else
-  \expandafter\usetikzhyperboliclibrary\expandafter{\hyp@liblist}
+  \expandafter\hhgym@use@hyperbolic\expandafter{\hyp@liblist}
 \fi
 
 \endinput

@@ -74,7 +74,7 @@ end
 T.known.cplxPhasors = "size;time;time width;periods;turn;project;circle;units;chain;angle;label;significant digits;blank;pos;dist"
 T.cmd.cplxPhasors = function(_, m, C, a)
   guard("cplxPhasors", C, function()
-    if C.q.scene then fail("das Zeigerbild passt nicht in die Umgebung complexplane") end
+    if C.q.scene then fail("das Zeigerbild passt nicht in die Umgebung cplxscene") end
     local place = T.places(m)
     local unit = {}
     for _, s in ipairs(K.splittop(K.stripbraces(m.units or "U=V,I=A"))) do

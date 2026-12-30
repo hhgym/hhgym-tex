@@ -13,10 +13,10 @@
 %% zwischengespeichert und nur bei Aenderungen neu berechnet.
 %%
 %% Bibliotheken: \usepackage[boolean,polyhedra,...]{hhgym-solids} oder
-%% \usetikzsolidslibrary{boolean,polyhedra,surfaces,textures,shells,ribbons,
+%% \hhgymuselibrary{solids}{boolean,polyhedra,surfaces,textures,shells,ribbons,
 %% measure,formulas,worksheet,animation}; all laedt alle.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-solids}[2026/12/29 v0.6 Koerper, Schnitte und Netze mit TikZ und luadraw]
+\ProvidesPackage{hhgym-solids}[2026/12/30 v0.7 Koerper, Schnitte und Netze mit TikZ und luadraw]
 \RequirePackage{hhgym-base}[2026/12/24]
 \ifluatex\else
   \PackageError{hhgym-solids}{hhgym-solids needs LuaLaTeX (luadraw)}{Compile with lualatex.}
@@ -159,7 +159,7 @@
   \hhgym@setlang
   \directlua{tsolids.begin_scene([==[\unexpanded\expandafter{\tsolids@sceneopts}]==],\tsolids@env)}%
   \tsolids@bindings
-  \let\solid\tsolids@solid
+  \let\solidDraw\tsolids@solid
   \let\solidCut\tsolids@cut
   \let\solidPlane\tsolids@plane
   \let\solidPoint\tsolids@point
@@ -197,7 +197,7 @@
 %--------------------------------------------------------------------------
 \def\tsolids@alllibs{boolean,polyhedra,surfaces,textures,shells,ribbons,measure,formulas,worksheet,animation}
 \def\tsolids@zap#1\@nil{\zap@space#1 \@empty}
-\newcommand\usetikzsolidslibrary[1]{%
+\newcommand\hhgym@use@solids[1]{%
   \edef\tsolids@tmp{#1}%
   \def\tsolids@tmpb{all}\ifx\tsolids@tmp\tsolids@tmpb\let\tsolids@tmp\tsolids@alllibs\fi
   \@for\tsolids@lib:=\tsolids@tmp\do{%
@@ -210,9 +210,9 @@
         \makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzsolidslibrary
+\@onlypreamble\hhgym@use@solids
 \ifx\tsolids@liblist\@empty\else
-  \expandafter\usetikzsolidslibrary\expandafter{\tsolids@liblist}
+  \expandafter\hhgym@use@solids\expandafter{\tsolids@liblist}
 \fi
 
 \endinput

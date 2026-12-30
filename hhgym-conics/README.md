@@ -31,7 +31,7 @@ immer zusammen.
 ```latex
 \usepackage{hhgym-conics}
 \usepackage[intersections,projective]{hhgym-conics}   % oder gleich mit Bibliotheken
-\usetikzconicslibrary{links}   % oder später in der Präambel
+\hhgymuselibrary{conics}{links}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

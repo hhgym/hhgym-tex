@@ -23,15 +23,15 @@ Schnittpunkte und Zahlen an.
 ```latex
 \usepackage{hhgym-relativity}
 \usepackage[construction,clocks,scenes,ether,optics,dynamics,gravity,experiments,fields,acceleration,blackholes,cones,worksheet,animation]{hhgym-relativity}   % oder gleich mit Bibliotheken
-\usetikzrelativitylibrary{construction,clocks,scenes,ether,optics,dynamics,gravity,experiments,fields,acceleration,blackholes,cones,worksheet,animation}   % oder später in der Präambel
+\hhgymuselibrary{relativity}{construction,clocks,scenes,ether,optics,dynamics,gravity,experiments,fields,acceleration,blackholes,cones,worksheet,animation}   % oder später in der Präambel
 ```
 
 ```latex
-\begin{spacetimescene}[v=0.6, rest=S, x=-1:4, t=-1:6]
+\begin{relscene}[v=0.6, rest=S, x=-1:4, t=-1:6]
   \relEvent[frame=S']{E1}{(0,1)}   % eine Stunde Bordzeit
   \relSignal{E1}{S}{E2}            % Licht zur Station
   \relSignal{E2}{S'}{E3}           % Antwort zum Raumschiff
-\end{spacetimescene}
+\end{relscene}
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

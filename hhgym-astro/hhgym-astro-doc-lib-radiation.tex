@@ -1,7 +1,7 @@
 % hhgym-astro, Bibliothek / library radiation
 \hhgymLibrarySection{radiation}{\de{Strahlung und Spektren}\en{radiation and spectra}}\label{sec:radiation}
 \de{Die Bibliothek bringt die Strahlungsgesetze als Modelle für
-\cs{addastroplot} mit: Planck-Kurven in Wellenlänge und Frequenz, die
+\cs{astroAddPlot} mit: Planck-Kurven in Wellenlänge und Frequenz, die
 Näherungen von Rayleigh-Jeans und Wien mit Gültigkeitsbereich, das
 Wiensche Verschiebungsgesetz, Stefan-Boltzmann, Linienprofile (Gauß,
 Lorentz, Voigt), Dopplerverschiebung und Lambert-Beer. Dazu kommen
@@ -12,7 +12,7 @@ Frequenz, Energie oder Wellenzahl. Die Liniendaten der Elemente stammen aus
 dem Paket \textsf{pgf-spectra} (Tabellen des NIST und von Reader und
 Corliss); \textsf{hhgym-astro} liest dessen Dateien direkt und lädt das
 Paket mit, sodass auch \cs{pgfspectra} zur Verfügung steht.}
-\en{The library provides the radiation laws as models for \cs{addastroplot}:
+\en{The library provides the radiation laws as models for \cs{astroAddPlot}:
 Planck curves in wavelength and frequency, the Rayleigh-Jeans and Wien
 approximations with their range of validity, Wien's displacement law,
 Stefan-Boltzmann, line profiles (Gaussian, Lorentzian, Voigt), Doppler
@@ -27,7 +27,7 @@ wavenumber. The line data of the elements come from the package
 
 \begin{tkzltxexample}[]
 \usepackage[radiation]{hhgym-astro}
-% \de{oder}\en{or} \usetikzastrolibrary{radiation}
+% \de{oder}\en{or} \hhgymuselibrary{astro}{radiation}
 \end{tkzltxexample}
 
 \subsection{\de{Modelle}\en{Models}}
@@ -60,15 +60,15 @@ und \texttt{lorentz} (Halbwertsbreiten), \texttt{alpha}
 maximum of~1. \texttt{T=Sirius} takes the temperature of an object.}
 
 %----------------------------------------------------------------------
-\subsection{\de{Zusätzliche Schlüssel für \cs{addastroplot}}\en{Additional keys for \cs{addastroplot}}}
-\begin{NewMacroBox}{addastroplot}{\oarg{pgfplots-Optionen}\marg{Modell und Parameter}}
-\de{Mit der Bibliothek kennt \cs{addastroplot} weitere Schlüssel. Sie
+\subsection{\de{Zusätzliche Schlüssel für \cs{astroAddPlot}}\en{Additional keys for \cs{astroAddPlot}}}
+\begin{NewMacroBox}{astroAddPlot}{\oarg{pgfplots-Optionen}\marg{Modell und Parameter}}
+\de{Mit der Bibliothek kennt \cs{astroAddPlot} weitere Schlüssel. Sie
 wirken bei jedem Modell, sind aber vor allem für Spektren gedacht.}
-\en{With the library \cs{addastroplot} knows more keys. They work for every
+\en{With the library \cs{astroAddPlot} knows more keys. They work for every
 model but are meant mainly for spectra.}
 \begin{hhgymTable}
 \OptHead
-\TOline{spectrum}{---}{\de{statt \texttt{model}: Spektrum aus \cs{astrospectrum}}\en{instead of \texttt{model}: spectrum from \cs{astrospectrum}}}
+\TOline{spectrum}{---}{\de{statt \texttt{model}: Spektrum aus \cs{astroSpectrum}}\en{instead of \texttt{model}: spectrum from \cs{astroSpectrum}}}
 \TOline{part}{---}{\de{\texttt{continuum}, \texttt{transmission} oder Nummer einer Komponente}\en{\texttt{continuum}, \texttt{transmission} or number of a component}}
 \TOline{mark max}{---}{\de{Maximum markieren (Punkt auf der Kurve)}\en{mark the maximum (point on the curve)}}
 \TOline{max label}{---}{\de{Wert des Maximums anschreiben, in der angegebenen Einheit (auch \texttt{THz}, \texttt{eV}, \dots)}\en{write the value of the maximum, in the given unit (also \texttt{THz}, \texttt{eV}, \dots)}}
@@ -88,10 +88,11 @@ in the visible range for the Sun:}
 \begin{axis}[astro axis, width=11cm, height=6.5cm, xmin=100, xmax=2500,
     ymin=0, ymax=75, xtick distance=500, xlabel={\astroLabel{planck-lambda}{x}},
     ylabel={\astroLabel[short]{planck-lambda}{y}}, legend pos=north east]
-  \addastroplot[astro curve]{model=planck-lambda, from=100, to=2500,
+  \astroAddPlot[astro curve]{model=planck-lambda, from=100, to=2500,
     xlog=false, vary=T, values={4000 K, 5772 K, 7000 K},
     mark max, max label=nm, max line}
-  \addastroplot[astro curve, draw=none, forget plot]{model=planck-lambda, T=5772 K,
+  \astroAddPlot[astro curve, draw=none,
+    forget plot]{model=planck-lambda, T=5772 K,
     from=300, to=800, xlog=false, visible fill=0.85, legend=false}
 \end{axis}
 \end{tikzpicture}
@@ -111,11 +112,11 @@ bound at short wavelengths (ultraviolet catastrophe).}
     xmin=100, xmax=1e5, ymin=1e-4, ymax=1e3,
     xlabel={\astroLabel{planck-lambda}{x}},
     ylabel={\astroLabel[short]{planck-lambda}{y}}, legend pos=south west]
-  \addastroplot[astro curve]{model=planck-lambda, T=3000 K, from=100,
+  \astroAddPlot[astro curve]{model=planck-lambda, T=3000 K, from=100,
     to=1e5, legend=Planck}
-  \addastroplot[astro curve]{model=rayleigh-jeans-lambda, T=3000 K,
+  \astroAddPlot[astro curve]{model=rayleigh-jeans-lambda, T=3000 K,
     from=100, to=1e5, y max=1e4, legend=Rayleigh-Jeans}
-  \addastroplot[astro curve]{model=wien-lambda, T=3000 K, from=100,
+  \astroAddPlot[astro curve]{model=wien-lambda, T=3000 K, from=100,
     to=1e5, legend=Wien}
 \end{axis}
 \end{tikzpicture}
@@ -140,7 +141,7 @@ spectrum.}
 \begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=0, xmax=1200,
     ymin=0, xlabel={\astroLabel{planck-nu}{x}},
     ylabel={\astroLabel[short]{planck-nu}{y}}]
-  \addastroplot[astro curve]{model=planck-nu, T=5772 K, from=1, to=1200,
+  \astroAddPlot[astro curve]{model=planck-nu, T=5772 K, from=1, to=1200,
     xlog=false, mark max, max label=nm, max line}
 \end{axis}
 \end{tikzpicture}
@@ -175,7 +176,7 @@ second x axis} it gives a second $x$ axis at the top.}
 \begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=200, xmax=2000,
     ymin=0, xtick distance=400, xlabel={\astroLabel{planck-lambda}{x}},
     ylabel={\astroLabel[short]{planck-lambda}{y}}]
-  \addastroplot[astro curve]{model=planck-lambda, T=5772 K, from=200,
+  \astroAddPlot[astro curve]{model=planck-lambda, T=5772 K, from=200,
     to=2000, xlog=false}
 \end{axis}
 \begin{axis}[astro axis, astro second x axis, width=11cm, height=5.5cm,
@@ -226,13 +227,13 @@ und Sirius als Objekte:}
 \en{Wien's displacement law and the Stefan-Boltzmann law, with the Sun and
 Sirius as objects:}
 \begin{tkzexample}[]
-\astroobject{Sirius}{type=star, temperature=9940, radius=1.71}
+\astroDefineObject{Sirius}{type=star, temperature=9940, radius=1.71}
 \begin{tikzpicture}
 \begin{axis}[astro axis, width=6.6cm, height=5.5cm, xmode=log, ymode=log,
     xlabel={\astroLabel[short]{wien-displacement}{x}},
     ylabel={\astroLabel[short]{wien-displacement}{y}}]
-  \addastroplot[astro curve]{model=wien-displacement, from=2000, to=40000}
-  \addastroplot[only marks, mark=*, astro-vermillion]{
+  \astroAddPlot[astro curve]{model=wien-displacement, from=2000, to=40000}
+  \astroAddPlot[only marks, mark=*, astro-vermillion]{
     model=wien-displacement, from=5772, to=9940, samples=1}
 \end{axis}
 \end{tikzpicture}\hspace{4mm}%
@@ -241,7 +242,7 @@ Sirius as objects:}
     xlabel={\astroLabel[short]{luminosity}{x}},
     ylabel={\astroLabel[short]{luminosity}{y}}, legend pos=north west,
     legend style={font=\footnotesize}]
-  \addastroplot[astro curve]{model=luminosity, from=2000, to=40000,
+  \astroAddPlot[astro curve]{model=luminosity, from=2000, to=40000,
     vary=R, values={0.1 Rsun, 1 Rsun, 10 Rsun}}
 \end{axis}
 \end{tikzpicture}
@@ -265,11 +266,11 @@ Lorentzian has the wider wings.}
     xlabel={\astroLabel{gauss-line}{x}}, ylabel={$\phi$},
     legend pos=north east, x tick label style={/pgf/number format/fixed,
     /pgf/number format/precision=1}]
-  \addastroplot[astro curve]{model=gauss-line, from=655.9, to=656.7,
+  \astroAddPlot[astro curve]{model=gauss-line, from=655.9, to=656.7,
     fwhm=0.1 nm, legend=\de{Gauß}\en{Gauss}}
-  \addastroplot[astro curve]{model=lorentz-line, from=655.9, to=656.7,
+  \astroAddPlot[astro curve]{model=lorentz-line, from=655.9, to=656.7,
     fwhm=0.1 nm, legend=Lorentz}
-  \addastroplot[astro curve]{model=voigt-line, from=655.9, to=656.7,
+  \astroAddPlot[astro curve]{model=voigt-line, from=655.9, to=656.7,
     fwhm=0.07 nm, lorentz=0.05 nm, legend=Voigt}
 \end{axis}
 \end{tikzpicture}
@@ -284,9 +285,9 @@ classical formula only holds for $|v_r| \ll c$:}
 \begin{axis}[astro axis, width=6.6cm, height=5.5cm,
     xlabel={$v_r$ in \si{1000 km/s}}, ylabel={\astroLabel[short]{doppler-classical}{y}},
     legend pos=north west, legend style={font=\footnotesize}]
-  \addastroplot[astro curve]{model=doppler-classical, x unit=1000 km/s,
+  \astroAddPlot[astro curve]{model=doppler-classical, x unit=1000 km/s,
     from=-150, to=150, legend=\de{klassisch}\en{classical}}
-  \addastroplot[astro curve]{model=doppler-relativistic, x unit=1000 km/s,
+  \astroAddPlot[astro curve]{model=doppler-relativistic, x unit=1000 km/s,
     from=-150, to=150, legend=\de{relativistisch}\en{relativistic}}
 \end{axis}
 \end{tikzpicture}\hspace{4mm}%
@@ -294,7 +295,7 @@ classical formula only holds for $|v_r| \ll c$:}
 \begin{axis}[astro axis, width=6.6cm, height=5.5cm, ymin=0,
     xlabel={\astroLabel{lambert-beer}{x}}, ylabel={$I/I_0$},
     legend style={font=\footnotesize}]
-  \addastroplot[astro curve]{model=lambert-beer, from=0, to=5,
+  \astroAddPlot[astro curve]{model=lambert-beer, from=0, to=5,
     vary=alpha, values={0.5 1/cm, 1 1/cm, 2 1/cm}}
 \end{axis}
 \end{tikzpicture}
@@ -302,8 +303,8 @@ classical formula only holds for $|v_r| \ll c$:}
 
 %----------------------------------------------------------------------
 \subsection{\de{Zusammengesetzte Spektren}\en{Composite spectra}}
-\hhgymMacroSection{astrospectrum}
-\begin{NewMacroBox}{astrospectrum}{\marg{Name}\marg{Angaben}}
+\hhgymMacroSection{astroSpectrum}
+\begin{NewMacroBox}{astroSpectrum}{\marg{Name}\marg{Angaben}}
 \de{Legt ein Spektrum an: ein Kontinuum (oder mehrere Komponenten) mal den
 Absorptionslinien plus die Emissionslinien. Eine Absorptionslinie der
 relativen Stärke $s$ (stärkste Linie des Elements $=1$) hat im Zentrum die
@@ -311,8 +312,8 @@ Tiefe $\texttt{depth}\cdot s$; die optischen Tiefen benachbarter Linien
 addieren sich. Emissionslinien haben die Höhe $\texttt{strength}\cdot s$
 relativ zum Kontinuum, ohne Kontinuum relativ zu~1. Das ist ein
 Darstellungsmodell für den Unterricht, keine Strahlungstransportrechnung.
-Gezeichnet wird mit \cs{addastroplot}\{\texttt{spectrum=}\meta{Name}\}, als
-Farbband mit \cs{astrospectrumband}.}
+Gezeichnet wird mit \cs{astroAddPlot}\{\texttt{spectrum=}\meta{Name}\}, als
+Farbband mit \cs{astroSpectrumBand}.}
 \en{Defines a spectrum: a continuum (or several components) times the
 absorption lines plus the emission lines. An absorption line of relative
 strength $s$ (strongest line of the element $=1$) has the central depth
@@ -320,8 +321,8 @@ $\texttt{depth}\cdot s$; the optical depths of neighbouring lines add up.
 Emission lines have the height $\texttt{strength}\cdot s$ relative to the
 continuum, without a continuum relative to~1. This is a display model for
 teaching, not a radiative transfer calculation. It is drawn with
-\cs{addastroplot}\{\texttt{spectrum=}\meta{name}\}, as a colour band with
-\cs{astrospectrumband}.}
+\cs{astroAddPlot}\{\texttt{spectrum=}\meta{name}\}, as a colour band with
+\cs{astroSpectrumBand}.}
 \begin{hhgymTable}
 \OptHead
 \TOline{continuum}{planck}{\de{\texttt{planck}, \texttt{flat}, \texttt{power-law} (mit \texttt{k}, \texttt{lambda0}) oder \texttt{none}}\en{\texttt{planck}, \texttt{flat}, \texttt{power-law} (with \texttt{k}, \texttt{lambda0}) or \texttt{none}}}
@@ -350,17 +351,17 @@ und darunter derselbe Stern mit $z = 0{,}01$:}
 \en{Sun-like spectrum with hydrogen, sodium and calcium lines, and below it
 the same star at $z = 0.01$:}
 \begin{tkzexample}[]
-\astrospectrum{sun}{T=5772 K, absorption={H, Na, Ca}, Imin=0.15,
+\astroSpectrum{sun}{T=5772 K, absorption={H, Na, Ca}, Imin=0.15,
   width=0.5 nm}
-\astrospectrum{sunz}{T=5772 K, absorption={H, Na, Ca}, Imin=0.15,
+\astroSpectrum{sunz}{T=5772 K, absorption={H, Na, Ca}, Imin=0.15,
   width=0.5 nm, z=0.01}
 \begin{tikzpicture}
 \begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=380, xmax=700,
     ymin=0, xlabel={\astroLabel{planck-lambda}{x}},
     ylabel={\astroLabel[short]{planck-lambda}{y}}, legend pos=south east]
-  \addastroplot[astro curve]{spectrum=sun, from=380, to=700,
+  \astroAddPlot[astro curve]{spectrum=sun, from=380, to=700,
     samples=2000, legend=$z = 0$}
-  \addastroplot[astro curve]{spectrum=sunz, from=380, to=700,
+  \astroAddPlot[astro curve]{spectrum=sunz, from=380, to=700,
     samples=2000, legend=\de{$z = 0{,}01$}\en{$z = 0.01$}}
 \end{axis}
 \end{tikzpicture}
@@ -373,15 +374,15 @@ Komponenten zeichnet man mit \texttt{part=1}, \texttt{part=2}. Ohne
 drawn with \texttt{part=1}, \texttt{part=2}. Without \texttt{legend} the
 total curve is called “total”.}
 \begin{tkzexample}[]
-\astrospectrum{sed}{components={{T=5000 K, label=\de{Stern}\en{star}},
+\astroSpectrum{sed}{components={{T=5000 K, label=\de{Stern}\en{star}},
   {T=60 K, scale=3e5, label=\de{Staub}\en{dust}}}}
 \begin{tikzpicture}
 \begin{axis}[astro axis, width=11cm, height=6cm, xmode=log, ymode=log,
     ymin=1e-5, ymax=50, xlabel={\astroLabel{planck-lambda}{x}},
     ylabel={\astroLabel[short]{planck-lambda}{y}}]
-  \addastroplot[astro curve, very thick]{spectrum=sed, from=100, to=1e6}
-  \addastroplot[astro curve]{spectrum=sed, part=1, from=100, to=1e6}
-  \addastroplot[astro curve]{spectrum=sed, part=2, from=100, to=1e6,
+  \astroAddPlot[astro curve, very thick]{spectrum=sed, from=100, to=1e6}
+  \astroAddPlot[astro curve]{spectrum=sed, part=1, from=100, to=1e6}
+  \astroAddPlot[astro curve]{spectrum=sed, part=2, from=100, to=1e6,
     mark max, max label=um}
 \end{axis}
 \end{tikzpicture}
@@ -427,7 +428,7 @@ contains only neutral and singly ionised atoms (about
 as C\,\textsc{iv} (about \SI{3.5}{nm} to \SI{12}{\micro m}); forbidden lines
 are missing in both. This is why the template has its own line list.}
 
-\begin{NewMacroBox}{astrospectrum}{\marg{Name}\marg{template=quasar, \dots}}
+\begin{NewMacroBox}{astroSpectrum}{\marg{Name}\marg{template=quasar, \dots}}
 \de{Zusätzliche Schlüssel der Quasar-Vorlage. Zahlen sind direkt
 anzugeben; Makros werden in den Angaben nicht expandiert.}
 \en{Additional keys of the quasar template. Give numbers directly; macros
@@ -448,15 +449,15 @@ are not expanded in the specification.}
 \end{NewMacroBox}
 
 \de{Für die Darstellung gibt es außerdem \texttt{frame=rest} bei
-\cs{addastroplot} (Kurve über der Ruhewellenlänge), \texttt{z=} bei
-\cs{addastrodata} (Messdaten ins Ruhesystem umrechnen),
-\texttt{spectrum=} bei \cs{astrodata} (synthetische Messwerte aus einem
+\cs{astroAddPlot} (Kurve über der Ruhewellenlänge), \texttt{z=} bei
+\cs{astroAddData} (Messdaten ins Ruhesystem umrechnen),
+\texttt{spectrum=} bei \cs{astroDefineData} (synthetische Messwerte aus einem
 Spektrum) und den pgfplots-Schlüssel \texttt{astro rest
 ticks=}\marg{z}\marg{Ruhewellenlängen} für eine zweite Achse im
 Ruhesystem.}
-\en{For display there are also \texttt{frame=rest} for \cs{addastroplot}
-(curve over the rest wavelength), \texttt{z=} for \cs{addastrodata} (convert
-measured data into the rest frame), \texttt{spectrum=} for \cs{astrodata}
+\en{For display there are also \texttt{frame=rest} for \cs{astroAddPlot}
+(curve over the rest wavelength), \texttt{z=} for \cs{astroAddData} (convert
+measured data into the rest frame), \texttt{spectrum=} for \cs{astroDefineData}
 (synthetic measurements from a spectrum) and the pgfplots key \texttt{astro
 rest ticks=}\marg{z}\marg{rest wavelengths} for a second axis in the rest
 frame.}
@@ -467,15 +468,15 @@ Spektrografen:}
 \en{A quasar at $z = 2.5$ with Lyman-$\alpha$ forest, the rest-frame axis on
 top and noisy synthetic measurements as from a spectrograph behind it:}
 \begin{tkzexample}[]
-\astrospectrum{qso}{template=quasar, z=2.5, forest, seed=4}
-\astrodata{qsodata}{spectrum=qso, from=330 nm, to=920 nm, n=500,
+\astroSpectrum{qso}{template=quasar, z=2.5, forest, seed=4}
+\astroDefineData{qsodata}{spectrum=qso, from=330 nm, to=920 nm, n=500,
   noise=0.08, seed=5, errors=false}
 \begin{tikzpicture}
 \begin{axis}[astro axis, width=12cm, height=6cm, xmin=300, xmax=920,
     ymin=0, xlabel={\de{beobachtete Wellenlänge}\en{observed wavelength}
     $\lambda$ in \si{nm}}, ylabel={$f_\lambda$ (\de{relativ}\en{relative})}]
-  \addastrodata[sharp plot, mark=none, gray, thin]{qsodata}{legend=false}
-  \addastroplot[astro curve]{spectrum=qso, from=300, to=920,
+  \astroAddData[sharp plot, mark=none, gray, thin]{qsodata}{legend=false}
+  \astroAddPlot[astro curve]{spectrum=qso, from=300, to=920,
     samples=3000, legend=false}
 \end{axis}
 \begin{axis}[astro axis, astro second x axis, width=12cm, height=6cm,
@@ -490,21 +491,21 @@ Linien; ein naher Quasar bei $z = 0{,}2$ zum Vergleich:}
 \en{The same spectrum in the rest frame and as a colour band with labelled
 lines; a nearby quasar at $z = 0.2$ for comparison:}
 \begin{tkzexample}[]
-\astrospectrum{qsonear}{template=quasar, z=0.2}
+\astroSpectrum{qsonear}{template=quasar, z=0.2}
 \begin{tikzpicture}
 \begin{axis}[astro axis, width=12cm, height=5.5cm, xmin=80, xmax=700,
     ymode=log, ymin=0.05, ymax=20,
     xlabel={\de{Ruhewellenlänge}\en{rest wavelength}
     $\lambda_0$ in \si{nm}}, ylabel={$f_\lambda$}, legend pos=north east]
-  \addastroplot[astro curve]{spectrum=qso, frame=rest, from=80, to=262,
+  \astroAddPlot[astro curve]{spectrum=qso, frame=rest, from=80, to=262,
     samples=2500, legend=\de{$z = 2{,}5$}\en{$z = 2.5$}}
-  \addastroplot[astro curve]{spectrum=qsonear, frame=rest, from=80,
+  \astroAddPlot[astro curve]{spectrum=qsonear, frame=rest, from=80,
     to=700, samples=2500, legend=\de{$z = 0{,}2$}\en{$z = 0.2$}}
 \end{axis}
 \end{tikzpicture}
 
 \vspace{5mm}
-\astrospectrumband[width=12cm]{qso}{from=300 nm, to=920 nm, mark lines,
+\astroSpectrumBand[width=12cm]{qso}{from=300 nm, to=920 nm, mark lines,
   brightness=intensity, gamma=0.6}
 \end{tkzexample}
 
@@ -519,11 +520,11 @@ CSV file (columns wavelength in Å and flux in
 \SI{1e-17}{erg.s^{-1}.cm^{-2}.\angstrom^{-1}}). It is read and converted to
 the rest frame like this:}
 \begin{tkzltxexample}[]
-\astrodata{sdss}{file=spec-1234-56789-0123.csv, x=Wavelength, y=Flux,
+\astroDefineData{sdss}{file=spec-1234-56789-0123.csv, x=Wavelength, y=Flux,
   x unit=AA, y unit=1e-17 erg/(s cm^2 AA)}
 \begin{tikzpicture}
 \begin{axis}[astro axis, xlabel={$\lambda_0$ in \si{\angstrom}}]
-  \addastrodata[sharp plot, mark=none, thin]{sdss}{z=2.31, legend=false}
+  \astroAddData[sharp plot, mark=none, thin]{sdss}{z=2.31, legend=false}
 \end{axis}
 \end{tikzpicture}
 \end{tkzltxexample}
@@ -531,7 +532,7 @@ the rest frame like this:}
 %----------------------------------------------------------------------
 \subsection{\de{Absorptionssysteme}\en{Absorption systems}}\label{sec:absorbers}
 \de{Zwischen einer Lichtquelle und uns liegt Gas, das bei seinen
-Resonanzlinien absorbiert. \cs{astrospectrum} kennt drei Arten davon:
+Resonanzlinien absorbiert. \cs{astroSpectrum} kennt drei Arten davon:
 \emph{interstellares} Gas der Milchstraße (bei $z = 0$, also ohne
 Rotverschiebung, auch vor jedem Sternspektrum), \emph{intergalaktisches} Gas
 (Lyman-$\alpha$- und Lyman-$\beta$-Wald, mittlere Absorption bis zum
@@ -557,7 +558,7 @@ der stärksten Resonanzlinien mit (Vakuumwellenlänge, $f$, $\Gamma$, gerundet
 nach Morton 2003, ApJS 149, 205). Für ein Ion, das dort fehlt, gibt man
 \texttt{lambda}, \texttt{f} und \texttt{gamma} selbst an.}
 \en{Between a light source and us lies gas that absorbs at its resonance
-lines. \cs{astrospectrum} knows three kinds: \emph{interstellar} gas of the
+lines. \cs{astroSpectrum} knows three kinds: \emph{interstellar} gas of the
 Milky Way (at $z = 0$, i.\,e.\ not redshifted, also in front of any stellar
 spectrum), \emph{intergalactic} gas (Lyman-$\alpha$ and Lyman-$\beta$ forest,
 mean absorption up to the Gunn--Peterson trough) and \emph{intervening}
@@ -582,7 +583,7 @@ wavelength, $f$, $\Gamma$, rounded from Morton 2003, ApJS 149, 205). For an
 ion that is missing there, give \texttt{lambda}, \texttt{f} and
 \texttt{gamma} yourself.}
 
-\begin{NewMacroBox}{astrospectrum}{\marg{Name}\marg{absorbers=\{\dots\}, interstellar, \dots}}
+\begin{NewMacroBox}{astroSpectrum}{\marg{Name}\marg{absorbers=\{\dots\}, interstellar, \dots}}
 \de{Schlüssel für Absorption. Jeder Eintrag in \texttt{absorbers} steht in
 eigenen Klammern.}
 \en{Keys for absorption. Every entry of \texttt{absorbers} is in its own
@@ -624,7 +625,7 @@ A quasar at $z = 2.5$ with a DLA at $z = 2.2$, a C\,\textsc{iv}/Si\,\textsc{iv}
 system at $z = 2.3$, a galaxy with Mg\,\textsc{ii} and Fe\,\textsc{ii} at
 $z = 1.21$ and interstellar gas of the Milky Way:}
 \begin{tkzexample}[]
-\astrospectrum{qsoabs}{template=quasar, z=2.5, forest, seed=4,
+\astroSpectrum{qsoabs}{template=quasar, z=2.5, forest, seed=4,
   absorbers={{ion=H I, logN=20.6, b=30 km/s, z=2.2},
     {columns={C IV=14.5, Si IV=13.9}, b=30 km/s, z=2.3},
     {columns={Mg II=14, Fe II=13.8}, b=25 km/s, z=1.21}},
@@ -634,7 +635,7 @@ $z = 1.21$ and interstellar gas of the Milky Way:}
     ymin=0, ymax=8, xlabel={\de{beobachtete Wellenlänge}\en{observed
     wavelength} $\lambda$ in \si{nm}},
     ylabel={$f_\lambda$ (\de{relativ}\en{relative})}]
-  \addastroplot[astro curve]{spectrum=qsoabs, from=330, to=800,
+  \astroAddPlot[astro curve]{spectrum=qsoabs, from=330, to=800,
     samples=5000, legend=false}
   \astroAbsorberLabels[which=intervening, show z, y=0.93,
     min sep=90]{qsoabs}
@@ -675,25 +676,25 @@ großem $N$ sind beide schwarz und werden nur noch breiter.}
 twice as deep as the red one (ratio of the $f$ values), for large $N$ both
 are black and only grow wider.}
 \begin{tkzexample}[]
-\astrospectrum{mg12}{continuum=flat,
+\astroSpectrum{mg12}{continuum=flat,
   absorbers={{ion=Mg II, logN=12, b=15 km/s, z=0}}}
-\astrospectrum{mg13}{continuum=flat,
+\astroSpectrum{mg13}{continuum=flat,
   absorbers={{ion=Mg II, logN=13, b=15 km/s, z=0}}}
-\astrospectrum{mg14}{continuum=flat,
+\astroSpectrum{mg14}{continuum=flat,
   absorbers={{ion=Mg II, logN=14, b=15 km/s, z=0}}}
-\astrospectrum{mg15}{continuum=flat,
+\astroSpectrum{mg15}{continuum=flat,
   absorbers={{ion=Mg II, logN=15, b=15 km/s, z=0}}}
 \begin{tikzpicture}
 \begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=279.4, xmax=280.6,
     ymin=0, ymax=1.4, xlabel={$\lambda$ in \si{nm}}, ylabel={$I/I_0$},
     legend pos=north west, legend columns=4]
-  \addastroplot[astro curve]{spectrum=mg12, from=279.4, to=280.6,
+  \astroAddPlot[astro curve]{spectrum=mg12, from=279.4, to=280.6,
     samples=800, legend=$\log N = 12$}
-  \addastroplot[astro curve]{spectrum=mg13, from=279.4, to=280.6,
+  \astroAddPlot[astro curve]{spectrum=mg13, from=279.4, to=280.6,
     samples=800, legend=$13$}
-  \addastroplot[astro curve]{spectrum=mg14, from=279.4, to=280.6,
+  \astroAddPlot[astro curve]{spectrum=mg14, from=279.4, to=280.6,
     samples=800, legend=$14$}
-  \addastroplot[astro curve]{spectrum=mg15, from=279.4, to=280.6,
+  \astroAddPlot[astro curve]{spectrum=mg15, from=279.4, to=280.6,
     samples=800, legend=$15$}
 \end{axis}
 \end{tikzpicture}
@@ -704,18 +705,18 @@ die Dämpfungsflügel die Form.}
 \en{Damped Ly$\alpha$ lines: from $N \approx \SI{e19}{cm^{-2}}$ the damping
 wings determine the shape.}
 \begin{tkzexample}[]
-\astrospectrum{dla18}{continuum=flat, absorbers={{logN=18, b=20 km/s, z=0}}}
-\astrospectrum{dla20}{continuum=flat, absorbers={{logN=20, b=20 km/s, z=0}}}
-\astrospectrum{dla21}{continuum=flat, absorbers={{logN=21, b=20 km/s, z=0}}}
+\astroSpectrum{dla18}{continuum=flat, absorbers={{logN=18, b=20 km/s, z=0}}}
+\astroSpectrum{dla20}{continuum=flat, absorbers={{logN=20, b=20 km/s, z=0}}}
+\astroSpectrum{dla21}{continuum=flat, absorbers={{logN=21, b=20 km/s, z=0}}}
 \begin{tikzpicture}
 \begin{axis}[astro axis, width=11cm, height=5cm, xmin=118, xmax=125,
     ymin=0, ymax=1.4, xlabel={$\lambda$ in \si{nm}}, ylabel={$I/I_0$},
     legend pos=north west, legend columns=3]
-  \addastroplot[astro curve]{spectrum=dla18, from=118, to=125, samples=700,
+  \astroAddPlot[astro curve]{spectrum=dla18, from=118, to=125, samples=700,
     legend=$10^{18}$}
-  \addastroplot[astro curve]{spectrum=dla20, from=118, to=125, samples=700,
+  \astroAddPlot[astro curve]{spectrum=dla20, from=118, to=125, samples=700,
     legend=$10^{20}$}
-  \addastroplot[astro curve]{spectrum=dla21, from=118, to=125, samples=700,
+  \astroAddPlot[astro curve]{spectrum=dla21, from=118, to=125, samples=700,
     legend=$10^{21}$~\si{cm^{-2}}}
 \end{axis}
 \end{tikzpicture}
@@ -736,9 +737,9 @@ $N = \SI{e14}{cm^{-2}}$ and $b = \SI{30}{km/s}$ is
 \begin{axis}[astro axis, width=10cm, height=6.5cm, xmode=log, ymode=log,
     xlabel={\astroLabel{curve-of-growth}{x}},
     ylabel={\astroLabel{curve-of-growth}{y}}, legend pos=north west]
-  \addastroplot[astro curve]{model=curve-of-growth, from=1e11, to=1e22,
+  \astroAddPlot[astro curve]{model=curve-of-growth, from=1e11, to=1e22,
     xlog, samples=90, b=10 km/s, legend=$b = \SI{10}{km/s}$}
-  \addastroplot[astro curve]{model=curve-of-growth, from=1e11, to=1e22,
+  \astroAddPlot[astro curve]{model=curve-of-growth, from=1e11, to=1e22,
     xlog, samples=90, b=40 km/s, legend=$b = \SI{40}{km/s}$}
   \node[font=\small, rotate=38] at (axis cs:3e12,0.03) {linear};
   \node[font=\small] at (axis cs:3e16,0.6) {\de{gesättigt}\en{saturated}};
@@ -757,20 +758,20 @@ $z = 6.3$ swallows almost all light bluewards of Ly$\alpha$ (Gunn--Peterson
 trough). Below it a BAL quasar with broad, blueshifted troughs and dust in
 the host:}
 \begin{tkzexample}[]
-\astrospectrum{qso63}{template=quasar, z=6.3, igm=mean, forest, seed=2,
+\astroSpectrum{qso63}{template=quasar, z=6.3, igm=mean, forest, seed=2,
   forest density=3}
-\astrospectrum{bal}{template=quasar, z=2.0,
+\astroSpectrum{bal}{template=quasar, z=2.0,
   bal={v min=4000 km/s, v max=16000 km/s, depth=0.85}, host ebv=0.05}
 \begin{tikzpicture}
 \begin{axis}[astro axis, width=12cm, height=4.5cm, xmin=700, xmax=1100,
     ymin=0, xlabel={$\lambda$ in \si{nm}}, ylabel={$f_\lambda$}]
-  \addastroplot[astro curve]{spectrum=qso63, from=700, to=1100,
+  \astroAddPlot[astro curve]{spectrum=qso63, from=700, to=1100,
     samples=3000, legend=false}
 \end{axis}
 \begin{axis}[astro axis, yshift=-5.5cm, width=12cm, height=4.5cm,
     xmin=330, xmax=650,
     ymin=0, xlabel={$\lambda$ in \si{nm}}, ylabel={$f_\lambda$}]
-  \addastroplot[astro curve]{spectrum=bal, from=330, to=650,
+  \astroAddPlot[astro curve]{spectrum=bal, from=330, to=650,
     samples=2000, legend=false}
   \astroAbsorberLabels[which=bal, y=0.9]{bal}
 \end{axis}
@@ -784,17 +785,17 @@ Die Linien bleiben fest stehen, wenn sich der Stern bewegt.}
 grow with $E(B-V)$, and the dust reddens the whole spectrum. The lines stay
 fixed when the star moves.}
 \begin{tkzexample}[]
-\astrospectrum{star0}{T=15000 K, absorption={He}, Imin=0.3, width=0.4 nm}
-\astrospectrum{star1}{T=15000 K, absorption={He}, Imin=0.3, width=0.4 nm,
+\astroSpectrum{star0}{T=15000 K, absorption={He}, Imin=0.3, width=0.4 nm}
+\astroSpectrum{star1}{T=15000 K, absorption={He}, Imin=0.3, width=0.4 nm,
   v=60 km/s, interstellar=standard, ebv=0.5}
 \begin{tikzpicture}
 \begin{axis}[astro axis, width=12cm, height=5cm, xmin=560, xmax=680,
     ymin=0, xlabel={$\lambda$ in \si{nm}},
     ylabel={\astroLabel[short]{planck-lambda}{y}}, legend columns=2,
     legend style={at={(0.5,1.03)}, anchor=south}]
-  \addastroplot[astro curve]{spectrum=star0, from=560, to=680,
+  \astroAddPlot[astro curve]{spectrum=star0, from=560, to=680,
     samples=2500, legend=$E(B-V)=0$}
-  \addastroplot[astro curve]{spectrum=star1, from=560, to=680,
+  \astroAddPlot[astro curve]{spectrum=star1, from=560, to=680,
     samples=2500, legend=\de{$E(B-V)=0{,}5$ und $v=\SI{60}{km/s}$}\en{$E(B-V)=0.5$ and $v=\SI{60}{km/s}$}}
   \astroAbsorberLabels[which=ism, y=0.45, min sep=12]{star1}
 \end{axis}
@@ -834,21 +835,21 @@ Ni\,\textsc{ii} and Zn\,\textsc{ii}.}
 
 %----------------------------------------------------------------------
 \subsection{\de{Farbbänder}\en{Colour bands}}
-\hhgymMacroSection{astrospectrumband}
-\begin{NewMacroBox}{astrospectrumband}{\oarg{Ti\emph{k}Z-Optionen}\marg{Spektrum \de{oder}\en{or} Element}\marg{Optionen}}
-\de{Zeichnet ein Spektrum als Farbband. Statt eines mit \cs{astrospectrum}
+\hhgymMacroSection{astroSpectrumBand}
+\begin{NewMacroBox}{astroSpectrumBand}{\oarg{Ti\emph{k}Z-Optionen}\marg{Spektrum \de{oder}\en{or} Element}\marg{Optionen}}
+\de{Zeichnet ein Spektrum als Farbband. Statt eines mit \cs{astroSpectrum}
 angelegten Namens geht auch ein Element; dann entsteht ein
 Emissionsspektrum (oder mit \texttt{absorption} ein Absorptionsspektrum),
-und die Optionen von \cs{astrospectrum} gelten. Schmale Linien werden
+und die Optionen von \cs{astroSpectrum} gelten. Schmale Linien werden
 zusätzlich als Striche gezeichnet, damit sie nicht zwischen den
-Farbstreifen verschwinden. Auch ein mit \cs{astrodata} geladenes, gemessenes
+Farbstreifen verschwinden. Auch ein mit \cs{astroDefineData} geladenes, gemessenes
 Spektrum ist möglich (Beispiel in Abschnitt~\ref{sec:data}).}
 \en{Draws a spectrum as a colour band. Instead of a name defined with
-\cs{astrospectrum} an element can be given; this yields an emission
+\cs{astroSpectrum} an element can be given; this yields an emission
 spectrum (or with \texttt{absorption} an absorption spectrum), and the
-options of \cs{astrospectrum} apply. Narrow lines are drawn as strokes as
+options of \cs{astroSpectrum} apply. Narrow lines are drawn as strokes as
 well so that they do not vanish between the colour stripes. A measured
-spectrum loaded by \cs{astrodata} is possible as well (example in
+spectrum loaded by \cs{astroDefineData} is possible as well (example in
 section~\ref{sec:data}).}
 \begin{hhgymTable}
 \OptHead
@@ -867,13 +868,13 @@ section~\ref{sec:data}).}
 
 \begin{tkzexample}[]
 \begin{tabular}{@{}rl@{}}
-\de{Sonne}\en{Sun} & \astrospectrumband[width=9cm]{sun}{
+\de{Sonne}\en{Sun} & \astroSpectrumBand[width=9cm]{sun}{
                          ticks={400,500,600,700}}\\[4.5mm]
-$z=0{,}01$ & \astrospectrumband[width=9cm]{sunz}{}\\[1mm]
-H  & \astrospectrumband[width=9cm, height=0.5cm]{H}{mark lines}\\[2mm]
-He & \astrospectrumband[width=9cm, height=0.5cm]{He}{}\\[1mm]
-Ne & \astrospectrumband[width=9cm, height=0.5cm]{Ne}{Imin=0.1}\\[1mm]
-Na & \astrospectrumband[width=9cm, height=0.5cm]{Na}{absorption, Imin=0.05}
+$z=0{,}01$ & \astroSpectrumBand[width=9cm]{sunz}{}\\[1mm]
+H  & \astroSpectrumBand[width=9cm, height=0.5cm]{H}{mark lines}\\[2mm]
+He & \astroSpectrumBand[width=9cm, height=0.5cm]{He}{}\\[1mm]
+Ne & \astroSpectrumBand[width=9cm, height=0.5cm]{Ne}{Imin=0.1}\\[1mm]
+Na & \astroSpectrumBand[width=9cm, height=0.5cm]{Na}{absorption, Imin=0.05}
 \end{tabular}
 \end{tkzexample}
 
@@ -890,7 +891,7 @@ strength}, which can be redefined. \cs{astroLineCount} gives the number.}
 \begin{hhgymTable}
 \OptHead
 \TOline{from, to}{380 nm, 750 nm}{\de{Bereich}\en{range}}
-\TOline{Imin, charge, data}{0, 0, NIST}{\de{wie bei \cs{astrospectrum}}\en{as for \cs{astrospectrum}}}
+\TOline{Imin, charge, data}{0, 0, NIST}{\de{wie bei \cs{astroSpectrum}}\en{as for \cs{astroSpectrum}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzltxexample}[]
@@ -981,7 +982,7 @@ $\lambda_\mathrm{max} = b/T = \astroPeak{model=planck-lambda, T=9940 K}{x}$
 \begin{axis}[astro axis, width=11cm, height=5.5cm, xmin=0, xmax=1200,
     ymin=0, xlabel={\astroLabel{planck-nu}{x}},
     ylabel={\astroLabel[short]{planck-nu}{y}}]
-  \addastroplot[astro curve]{model=planck-nu, T=5772 K, from=1, to=1200,
+  \astroAddPlot[astro curve]{model=planck-nu, T=5772 K, from=1, to=1200,
     xlog=false, mark max, max label=nm, max line}
 \end{axis}
 \end{tikzpicture}}

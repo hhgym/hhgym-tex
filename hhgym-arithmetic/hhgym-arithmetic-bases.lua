@@ -34,7 +34,7 @@ local function bmath(x, m, C, index)
   end
   return B.tex(x, { lang = C.lang, group = groupsize(m, x.b), index = index })
 end
-local function gapped(s, hide) return hide and "\\arithgap{$" .. s .. "$}" or "$" .. s .. "$" end
+local function gapped(s, hide) return hide and "\\arithGap{$" .. s .. "$}" or "$" .. s .. "$" end
 
 ------------------------------------------------------------------------
 -- Text
@@ -76,7 +76,7 @@ T.texts.arithBaseExpanded = function(a, m, F, lang)
   if x.neg then s = "-(" .. s .. ")" end
   if K.bool(m.value, true) then
     local v = "$" .. N.tex(z, F) .. "$"
-    s = s .. "=" .. (K.bool(m.gap, false) and "\\arithgap{" .. v .. "}" or N.tex(z, F))
+    s = s .. "=" .. (K.bool(m.gap, false) and "\\arithGap{" .. v .. "}" or N.tex(z, F))
     m.gap = nil
   end
   return T.result(m, "\\ensuremath{" .. s .. "}", bmath(x, m, C, true))

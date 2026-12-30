@@ -225,7 +225,7 @@ T.texts.numBanach = function(a, m, C)
   local out = {}
   for i, l in ipairs(L) do
     local v = l[3][2]
-    if G[l[3][1]] then v = "\\numgap{$" .. v .. "$}" end
+    if G[l[3][1]] then v = "\\numGap{$" .. v .. "$}" end
     local u, w = l[1], "{}" .. l[2] .. v .. l[4]
     local pre = at and i > at and "\\phantom{" or at == i and K.bool(m.highlight, false) and "\\numCurrent{"
     if pre then u, w = pre .. u .. "}", pre .. w .. "}" end
@@ -540,7 +540,7 @@ T.texts.numSystemSteps = function(a, m, C)
   local G = T.gapset(m, 2 * (#X - 1))
   local at = m.step and T.int(m.step, 1, 0, 99)
   T.count = #X - 1
-  local function gap(i, s) return G[i] and "\\numgap{$" .. s .. "$}" or s end
+  local function gap(i, s) return G[i] and "\\numGap{$" .. s .. "$}" or s end
   for i = 1, #X - 1 do
     local e, z = X[i], X[i + 1]
     local s1, x1 = pair(e.x, e.y, d, C)

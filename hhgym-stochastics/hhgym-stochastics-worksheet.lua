@@ -788,7 +788,7 @@ for name, f in pairs(tasks) do
   end
 end
 local B = W.new{ special = special, stem = "stoch", package = "hhgym-stochastics", tasks = tasks, warn = warn,
-  color = "stochsolutioncolor", blank = "\\stochTextGap", separator = "; \\enspace ", before = "\\smallskip", style = "\\raggedright\\lineskiplimit2pt\\lineskip4pt " }
+  color = "stochsolutioncolor", blank = "\\stochGap", separator = "; \\enspace ", before = "\\smallskip", style = "\\raggedright\\lineskiplimit2pt\\lineskip4pt " }
 X.tasks, X.make = tasks, B.make
 
 ------------------------------------------------------------------------
@@ -911,7 +911,7 @@ function cmd.match(q, out)
   end
   out:emit("\\par}\\smallskip{\\raggedright\\noindent")
   for i = 1, n do
-    out:emit("\\mbox{(" .. i .. ") " .. T[i][2] .. ": \\stochTextGap[1.2em]{" .. where[i] .. "}}" .. (i < n and "\\qquad\\allowbreak" or "\\par}"))
+    out:emit("\\mbox{(" .. i .. ") " .. T[i][2] .. ": \\stochGap[1.2em]{" .. where[i] .. "}}" .. (i < n and "\\qquad\\allowbreak" or "\\par}"))
   end
 end
 

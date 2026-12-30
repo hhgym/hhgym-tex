@@ -62,26 +62,26 @@
     quantity='\fl@quantity',colormap='\fl@cmap',cut=\fl@cut,cutpos=\fl@cutpos,
     gridlines=\fl@bstr{pgrid},showlabel=\fl@bstr{valuelabel}}%
   \endgroup\ignorespaces}
-\fl@libcmd\hertzmagnetic\fl@hertzmag
-\fl@libcmd\hertzmap\fl@hertzmap
-\fl@libcmd\hertzzones\fl@hertzzones
-\fl@libcmd\radiationpattern\fl@pattern
+\fl@libcmd\fieldHertzMagnetic\fl@hertzmag
+\fl@libcmd\fieldHertzMap\fl@hertzmap
+\fl@libcmd\fieldHertzZones\fl@hertzzones
+\fl@libcmd\fieldRadiationPattern\fl@pattern
 % Bildfolge ueber eine Periode (Filmstreifen oder mode=animate)
 \pgfkeys{/fieldlines/series/.is family,/fieldlines/series/.cd,
   scene/.store in=\fl@sescene, dipole/.store in=\fl@sedipole, extra/.store in=\fl@seextra,
   frames/.code={\pgfmathtruncatemacro\fl@seframes{#1}},
   .unknown/.code={\edef\fl@tmp{\noexpand\fl@addseries{\pgfkeyscurrentname}}\fl@tmp{#1}}}
 \def\fl@addseries#1#2{\edef\fl@seopts{\unexpanded\expandafter{\fl@seopts},#1={\unexpanded{#2}}}}
-\newcommand\hertzseries[1][]{\begingroup
+\newcommand\fieldHertzSeries[1][]{\begingroup
   \def\fl@sescene{xrange=-3:3,yrange=-3:3,scale=0.5}\def\fl@sedipole{}\def\fl@seextra{}%
   \def\fl@seframes{8}\def\fl@seopts{mode=filmstrip}%
   \pgfqkeys{/fieldlines/series}{#1}%
-  \edef\fl@tmp{\noexpand\fieldanimation[from=0,to=360,cyclic,frames=\fl@seframes,
+  \edef\fl@tmp{\noexpand\fieldAnimate[from=0,to=360,cyclic,frames=\fl@seframes,
     label={\noexpand\fl@periodlabel{####1}},\unexpanded\expandafter{\fl@seopts}]}%
   \fl@tmp{\fl@sephase}{%
     \edef\fl@tmp{\noexpand\begin{fieldscene}[\unexpanded\expandafter{\fl@sescene}]%
-      \noexpand\fieldlinesset{phase=\fl@sephase}%
-      \noexpand\hertzdipole[\unexpanded\expandafter{\fl@sedipole}](0,0)%
+      \noexpand\fieldset{phase=\fl@sephase}%
+      \noexpand\fieldHertzDipole[\unexpanded\expandafter{\fl@sedipole}](0,0)%
       \unexpanded\expandafter{\fl@seextra}}\fl@tmp
     \end{fieldscene}}%
   \endgroup}

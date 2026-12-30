@@ -30,7 +30,7 @@ liegt.
 ```latex
 \usepackage{hhgym-fieldlines}
 \usepackage[matter,flow]{hhgym-fieldlines}   % oder gleich mit Bibliotheken
-\usetikzfieldlineslibrary{worksheet}   % oder später in der Präambel
+\hhgymuselibrary{fieldlines}{worksheet}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

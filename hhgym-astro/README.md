@@ -38,7 +38,7 @@ von pgfplots und TikZ und lassen sich mit deren Mitteln ergänzen.
 ```latex
 \usepackage{hhgym-astro}
 \usepackage[sky,radiation]{hhgym-astro}   % oder gleich mit Bibliotheken
-\usetikzastrolibrary{solar}   % oder später in der Präambel
+\hhgymuselibrary{astro}{solar}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
@@ -74,10 +74,10 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 | pgfplots, siunitx | Diagramme und Zahlen mit Einheiten |
 | [hhgym-sphere](../hhgym-sphere/) | nur für die Bibliothek `sky` |
 | pgf-spectra | nur für die Bibliothek `radiation` |
-| [hhgym-geo](../hhgym-geo/) | nur für Finsterniskarten |
+| [hhgym-map](../hhgym-map/) | nur für Finsterniskarten |
 
 Die Bibliothek `sky` hieß früher tikz-eqhz (Befehle `\eqhz…` heißen jetzt
-`\sky…`), die Bibliothek `solarsystem` früher tikz-solarsystem.
+`\astro…`), die Bibliothek `solarsystem` früher tikz-solarsystem.
 
 ## Rechenmodule
 
@@ -100,7 +100,7 @@ Reines Lua, geladen mit `require("hhgym-astro-calc-…")`:
 | `hhgym-astro-calc-solar.lua` | Sonne: Fleckenzyklen (Hathaway, SILSO-Zyklen 1–25), Spörer-Gesetz, synthetisches Schmetterlingsdiagramm, differentielle Rotation, Randverdunkelung, isothermer Parker-Wind (Lambert W), Parker-Spirale |
 | `hhgym-astro-calc-stars.lua` | Sterne: Liste bekannter Sterne und Pulsare, bolometrische Korrektur, Farbindex und Temperatur, Hauptreihe (Masse-Leuchtkraft, Masse-Radius), Lane-Emden, Arnett-Modell, Anfangsmassenfunktion, Cepheiden; Modelle für pgfplots |
 | `hhgym-astro-calc-sundial.lua` | Sonnenuhren: Stundenlinien, Datumslinien und Schattenpunkt auf beliebigen Ebenen, analemmatische Uhr |
-| `hhgym-astro-calc-timezone.lua` | Zeitzonen nach IANA 2026f: Ortszeit, Sommerzeit und ihre Umstellung, Abkürzungen, Wochentag; genutzt von hhgym-geo und hhgym-astro |
+| `hhgym-astro-calc-timezone.lua` | Zeitzonen nach IANA 2026f: Ortszeit, Sommerzeit und ihre Umstellung, Abkürzungen, Wochentag; genutzt von hhgym-map und hhgym-astro |
 
 ## Herkunft und Lizenz
 

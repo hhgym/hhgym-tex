@@ -32,7 +32,7 @@ function tasks.read(r, en)
   local ph = r.pick({ 0, 90, 180, -90 })
   return en and ("The snapshot shows a wave travelling at " .. Q(c, "m/s") .. " (lengths in metres). Read off the wavelength and the amplitude. Compute the frequency and the period.")
       or ("Das Momentbild zeigt eine Welle, die sich mit " .. Q(c, "m/s") .. " ausbreitet (Längen in Metern). Lies Wellenlänge und Amplitude ab. Berechne Frequenz und Periodendauer."),
-    ("\\begin{wavescene}[length=8, height=1.8, grid, x ticks=1, y ticks=0.5]\\drawwave{wavelength=%s, amplitude=%s, phase=%s}\\end{wavescene}")
+    ("\\begin{wavescene}[length=8, height=1.8, grid, x ticks=1, y ticks=0.5]\\waveDraw{wavelength=%s, amplitude=%s, phase=%s}\\end{wavescene}")
       :format(fmt(lam), fmt(A), fmt(ph)),
     { eq("\\lambda", U(lam, "m")), eq("A", U(A, "m")), eq("f=c/\\lambda", U(c / lam, "Hz")),
       eq("T=1/f", U(lam / c, "s")) }
@@ -53,7 +53,7 @@ function tasks.superposition(r, en)
   local s1 = ("wavelength=%s, amplitude=%s"):format(fmt(a), fmt(A))
   local s2 = ("wavelength=%s, amplitude=%s, phase=%s"):format(fmt(b), fmt(B), fmt(ph))
   return en and "Draw the superposition of the two waves." or "Zeichne die Überlagerung der beiden Wellen ein.",
-    ("\\begin{wavescene}[length=8, height=2.2, grid, x ticks=0.5, y ticks=0.5, tick labels=false]\\drawwave[wave component 1]{%s}\\drawwave[wave component 2]{%s}\\drawwave[solution, wavesolutioncolor]{sum={{%s},{%s}}}\\end{wavescene}")
+    ("\\begin{wavescene}[length=8, height=2.2, grid, x ticks=0.5, y ticks=0.5, tick labels=false]\\waveDraw[wave component 1]{%s}\\waveDraw[wave component 2]{%s}\\waveDraw[solution, wavesolutioncolor]{sum={{%s},{%s}}}\\end{wavescene}")
       :format(s1, s2, s1, s2), {}
 end
 -- stehende Welle auf einem Seil
@@ -61,7 +61,7 @@ function tasks.standing(r, en)
   local n, L, f = r.int(2, 5), r.pick({ 0.6, 0.9, 1.2, 1.5, 2, 2.4 }), r.int(10, 60, 5)
   return en and ("A string of length " .. Q(L, "m") .. " is fixed at both ends and vibrates at " .. Q(f, "Hz") .. " as shown. Mark the nodes. Find the wavelength, the wave speed and the frequency of the fundamental.")
       or ("Ein Seil der Länge " .. Q(L, "m") .. " ist an beiden Enden eingespannt und schwingt mit " .. Q(f, "Hz") .. " wie im Bild. Markiere die Knoten. Bestimme Wellenlänge, Ausbreitungsgeschwindigkeit und die Frequenz der Grundschwingung."),
-    ("\\begin{wavescene}[length=8, axes=none]\\wavedef{wvS}{standing={wavelength=%s, amplitude=0.4}, at=8}\\waveEnvelope[solid, wave line]{wvS}\\waveNodes[solution]{wvS}\\waveEnd[side=left]{0}\\waveEnd{8}\\end{wavescene}")
+    ("\\begin{wavescene}[length=8, axes=none]\\waveDefine{wvS}{standing={wavelength=%s, amplitude=0.4}, at=8}\\waveEnvelope[solid, wave line]{wvS}\\waveNodes[solution]{wvS}\\waveEnd[side=left]{0}\\waveEnd{8}\\end{wavescene}")
       :format(fmt(16 / n, 8)),
     { eq("\\lambda=2L/" .. n, U(2 * L / n, "m")), eq("c=\\lambda f", U(2 * L / n * f, "m/s")), eq("f_1=f/" .. n, U(f / n, "Hz")) }
 end
@@ -225,7 +225,7 @@ function T.cmd.match(q)
   local where = {}
   for i = 1, n do
     where[P[i]] = string.char(64 + i)
-    out:emit("\\begin{tabular}{@{}c@{}}\\begin{wavescene}[" .. scene .. "]\\drawwave[" .. rest .. "]{" ..
+    out:emit("\\begin{tabular}{@{}c@{}}\\begin{wavescene}[" .. scene .. "]\\waveDraw[" .. rest .. "]{" ..
       K.stripbraces(K.trim(S[P[i]])) .. "}\\end{wavescene}\\\\" .. string.char(64 + i) .. "\\end{tabular}" ..
       (i % per == 0 and "\\par\\medskip" or "\\quad"))
   end

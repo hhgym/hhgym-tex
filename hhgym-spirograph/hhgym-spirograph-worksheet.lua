@@ -10,7 +10,7 @@ return function(H)
     en = { ring = "ring teeth", wheel = "wheel teeth", gcd = "gcd", turns = "turns",
       lobes = "lobes", spins = "spins", hole = "hole", gcdfn = "gcd" } }
   local function T(k) return (TEXT[H.lang] or TEXT.en)[k] end
-  local function sol(s) return "\\spirosolution{" .. s .. "}" end
+  local function sol(s) return "\\spiroSolution{" .. s .. "}" end
   -- Zaehnezahlen des Spielzeugs
   local RINGS = { 96, 105, 144, 150 }
   local WHEELS = { 24, 30, 32, 36, 40, 42, 45, 48, 50, 52, 56, 60, 63, 64, 72, 75, 80, 84 }

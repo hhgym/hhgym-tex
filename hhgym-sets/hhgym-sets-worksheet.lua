@@ -709,7 +709,7 @@ function tasks.upset(r, en, m, q)
 end
 
 local B = W.new{ stem = "sets", package = "hhgym-sets", tasks = tasks, warn = warn, special = D.set("hotel;enumerate;diagonal;upset"), keys = "expr",
-  color = "setssolutioncolor", blank = "\\setsgap", separator = ";\\enspace " }
+  color = "setssolutioncolor", blank = "\\setsGap", separator = ";\\enspace " }
 X.tasks, X.make = tasks, B.make
 
 ------------------------------------------------------------------------
@@ -742,7 +742,7 @@ function cmd.match(q, out)
   end
   out:emit("\\par}\\noindent")
   for i = 1, n do
-    out:emit("\\mbox{(" .. i .. ") $" .. tex(N, E[i], q) .. "$: \\setsgap[1.2em]{" .. where[i] .. "}}" .. (i < n and "\\qquad " or "\\par"))
+    out:emit("\\mbox{(" .. i .. ") $" .. tex(N, E[i], q) .. "$: \\setsGap[1.2em]{" .. where[i] .. "}}" .. (i < n and "\\qquad " or "\\par"))
   end
 end
 

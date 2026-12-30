@@ -136,7 +136,7 @@ return function(T)
   function T.cmd.drawlinkage(q)
     local C = T.get(q)
     if not C then return end
-    if not C.solve then T.warn("\\drawlinkage braucht eine Kurve der Art linkage") return end
+    if not C.solve then T.warn("\\curveLinkage braucht eine Kurve der Art linkage") return end
     local m, rest = T.split_opts(q.opts, T.set("branch;labels;name;solution;ground"))
     local base = C.map or function(p) return p end
     for i, w in ipairs(T.places(C, q.args[2])) do

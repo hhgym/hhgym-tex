@@ -10,7 +10,7 @@
 \hhgymNeed{pgfplots, siunitx}{\de{Diagramme und Zahlen mit Einheiten}\en{diagrams and numbers with units}}
 \hhgymNeed{hhgym-sphere}{\de{nur für die Bibliothek \texttt{sky}}\en{only for the library \texttt{sky}}}
 \hhgymNeed{pgf-spectra}{\de{nur für die Bibliothek \texttt{radiation}}\en{only for the library \texttt{radiation}}}
-\hhgymNeed{hhgym-geo}{\de{nur für Finsterniskarten}\en{only for eclipse maps}}
+\hhgymNeed{hhgym-map}{\de{nur für Finsterniskarten}\en{only for eclipse maps}}
 \end{hhgymNeeds}
 \hhgymCommon{install}
 \subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
@@ -191,8 +191,8 @@ Name & & \de{Bedeutung}\en{meaning} & \de{Wert}\en{value} & \de{Quelle}\en{sourc
 
 %----------------------------------------------------------------------
 \subsection{\de{Himmelskörper}\en{Celestial bodies}}
-\hhgymMacroSection{astroobject}
-\begin{NewMacroBox}{astroobject}{\marg{Name}\marg{Eigenschaften}}
+\hhgymMacroSection{astroDefineObject}
+\begin{NewMacroBox}{astroDefineObject}{\marg{Name}\marg{Eigenschaften}}
 \de{Legt ein Objekt an, das alle späteren Befehle kennen (auch als Wert eines
 Modellparameters, z.\,B. \texttt{M=Sirius}). Fertig vorhanden sind
 \texttt{Sun}, \texttt{Earth}, \texttt{Moon}, \texttt{Jupiter} (auch
@@ -241,7 +241,7 @@ the name.}
 \end{NewMacroBox}
 
 \begin{tkzltxexample}[]
-\astroobject{Sirius}{type=star, mass=2.06, radius=1.71, temperature=9940}
+\astroDefineObject{Sirius}{type=star, mass=2.06, radius=1.71, temperature=9940}
 \de{Sirius A: $L = \astroObjectValue{Sirius}{luminosity}
   = \astroObjectValue[unit=W]{Sirius}{luminosity}$,
   $g = \astroObjectValue{Sirius}{gravity}$.
@@ -253,7 +253,7 @@ the name.}
   Earth: $\bar\rho = \astroObjectValue[unit=g/cm^3]{Earth}{density}$,
   $v_\mathrm{esc} = \astroObjectValue{Earth}{escape velocity}$.}
 \end{tkzltxexample}
-\astroobject{Sirius}{type=star, mass=2.06, radius=1.71, temperature=9940}
+\astroDefineObject{Sirius}{type=star, mass=2.06, radius=1.71, temperature=9940}
 \de{Sirius A: $L = \astroObjectValue{Sirius}{luminosity}
   = \astroObjectValue[unit=W]{Sirius}{luminosity}$,
   $g = \astroObjectValue{Sirius}{gravity}$.
@@ -284,8 +284,8 @@ distinguishable for colour-blind readers and changes the dash pattern at the
 same time, so that the curves are distinguishable in black and white too
 (\cs{hhgymset}\{\texttt{print=bw}\}).}
 
-\hhgymMacroSection{addastroplot}
-\begin{NewMacroBox}{addastroplot}{\oarg{pgfplots-Optionen}\marg{Modell und Parameter}}
+\hhgymMacroSection{astroAddPlot}
+\begin{NewMacroBox}{astroAddPlot}{\oarg{pgfplots-Optionen}\marg{Modell und Parameter}}
 \de{Zeichnet eine Modellkurve (oder eine Schar) als \cs{addplot+}. Die
 Kurve wird in Lua mit $\ge 200$ Punkten abgetastet, an Knicken verfeinert und
 an Polstellen und nicht definierten Stellen unterbrochen; Werte werden nie
@@ -328,7 +328,7 @@ substitutes.}
     xlabel={\astroLabel{kepler-period}{x}},
     ylabel={\astroLabel{kepler-period}{y}},
     legend pos=north west]
-  \addastroplot[astro curve]{model=kepler-period, from=0.1, to=40,
+  \astroAddPlot[astro curve]{model=kepler-period, from=0.1, to=40,
     vary=M, values={0.5 Msun, 1 Msun, 2 Msun}}
 \end{axis}
 \end{tikzpicture}
@@ -346,7 +346,7 @@ log contains a warning.}
     xlabel={\astroLabel{hubble-law}{x}},
     ylabel={\astroLabel[short, unit=1000 km/s]{hubble-law}{y}},
     legend pos=north west]
-  \addastroplot[astro curve]{model=hubble-law, from=0, to=1000,
+  \astroAddPlot[astro curve]{model=hubble-law, from=0, to=1000,
     y unit=1000 km/s, vary=H0, values={67 km/(s Mpc), 73 km/(s Mpc)}}
 \end{axis}
 \end{tikzpicture}
@@ -397,8 +397,8 @@ units on the numbers of the axes or of the data set.}
 
 %----------------------------------------------------------------------
 \subsection{\de{Messdaten}\en{Measured data}}
-\hhgymMacroSection{astrodata}\label{sec:astrodata}
-\begin{NewMacroBox}{astrodata}{\marg{Name}\marg{Angaben}}
+\hhgymMacroSection{astroDefineData}\label{sec:astrodata}
+\begin{NewMacroBox}{astroDefineData}{\marg{Name}\marg{Angaben}}
 \de{Legt einen Datensatz an: aus einer Datei (\texttt{file}) oder
 synthetisch aus einem Modell (\texttt{model}, Abschnitt~\ref{sec:synth}).
 Dateien sind Tabellen mit Komma, Semikolon, Tabulator oder Leerzeichen als
@@ -427,8 +427,8 @@ selected by their header name or number.}
 \end{hhgymTable}
 \end{NewMacroBox}
 
-\hhgymMacroSection{addastrodata}
-\begin{NewMacroBox}{addastrodata}{\oarg{pgfplots-Optionen}\marg{Name}\marg{Optionen}}
+\hhgymMacroSection{astroAddData}
+\begin{NewMacroBox}{astroAddData}{\oarg{pgfplots-Optionen}\marg{Name}\marg{Optionen}}
 \de{Zeichnet einen Datensatz als Messpunkte mit Fehlerbalken (falls
 vorhanden), umgerechnet in die Einheiten der Achsen.}
 \en{Draws a data set as points with error bars (if present), converted to
@@ -446,7 +446,7 @@ und Umlaufzeit (Jahre) der acht Planeten:}
 \en{The file \texttt{hhgym-astro-planets.csv} contains semi-major axis (au)
 and orbital period (years) of the eight planets:}
 \begin{tkzltxexample}[]
-\astrodata{planets}{file=hhgym-astro-planets.csv, x=a, y=T,
+\astroDefineData{planets}{file=hhgym-astro-planets.csv, x=a, y=T,
   x unit=au, y unit=yr, label=\de{Planeten}\en{planets}}
 \end{tkzltxexample}
 \begin{tkzexample}[]
@@ -455,23 +455,23 @@ and orbital period (years) of the eight planets:}
     xlabel={\astroLabel[short, unit=km]{kepler-period}{x}},
     ylabel={\astroLabel[short, unit=d]{kepler-period}{y}},
     legend pos=north west]
-  \addastroplot[astro curve]{model=kepler-period, from=0.3, to=40,
+  \astroAddPlot[astro curve]{model=kepler-period, from=0.3, to=40,
     x unit=km, y unit=d, from=3e7 km, to=6e9 km, legend=true}
-  \addastrodata{planets}{x unit=km, y unit=d}
+  \astroAddData{planets}{x unit=km, y unit=d}
 \end{axis}
 \end{tikzpicture}
 \end{tkzexample}
 
 %----------------------------------------------------------------------
 \subsection{\de{Synthetische Messwerte}\en{Synthetic data}}\label{sec:synth}
-\de{Für Arbeitsblätter und Regressionsaufgaben erzeugt \cs{astrodata} mit
+\de{Für Arbeitsblätter und Regressionsaufgaben erzeugt \cs{astroDefineData} mit
 \texttt{model=\dots} künstliche Messwerte: Modellwerte an gleichmäßig
 verteilten Stellen plus normalverteiltes Rauschen. Der Zufallsgenerator ist
 in Lua selbst geschrieben; derselbe \texttt{seed} gibt deshalb in jeder
 TeX-Version dieselben Werte. Synthetische Daten tragen in der Legende immer
 den Zusatz „synthetische Daten“, damit sie nicht für echte
 Beobachtungen gehalten werden.}
-\en{For worksheets and regression exercises \cs{astrodata} with
+\en{For worksheets and regression exercises \cs{astroDefineData} with
 \texttt{model=\dots} creates artificial data: model values at evenly spaced
 points plus normally distributed noise. The random generator is written in
 Lua itself, so the same \texttt{seed} gives the same values in every TeX
@@ -479,7 +479,7 @@ version. Synthetic data always carry the note “synthetic data” in the
 legend, so that they are not mistaken for real observations.}
 \begin{hhgymTable}
 \OptHead
-\TOline{model, \meta{Parameter}}{---}{\de{Modell und Parameter wie bei \cs{addastroplot}}\en{model and parameters as for \cs{addastroplot}}}
+\TOline{model, \meta{Parameter}}{---}{\de{Modell und Parameter wie bei \cs{astroAddPlot}}\en{model and parameters as for \cs{astroAddPlot}}}
 \TOline{from, to, n}{1, 10, 10}{\de{Bereich und Anzahl der Punkte}\en{range and number of points}}
 \TOline{xlog}{false}{\de{Punkte logarithmisch verteilen}\en{distribute points logarithmically}}
 \TOline{noise}{5\textbackslash\%}{\de{Streuung: \texttt{3\textbackslash\%} relativ, \texttt{500 km/s} absolut, Zahl absolut in \texttt{y unit}}\en{scatter: \texttt{3\textbackslash\%} relative, \texttt{500 km/s} absolute, number absolute in \texttt{y unit}}}
@@ -492,8 +492,8 @@ legend, so that they are not mistaken for real observations.}
 
 %----------------------------------------------------------------------
 \subsection{\de{Anpassung an Messwerte}\en{Fitting}}
-\hhgymMacroSection{astrofit}
-\begin{NewMacroBox}{astrofit}{\marg{Name}\marg{Angaben}}
+\hhgymMacroSection{astroFit}
+\begin{NewMacroBox}{astroFit}{\marg{Name}\marg{Angaben}}
 \de{Passt freie Parameter eines Modells nach der Methode der kleinsten
 Quadrate an einen Datensatz an (Levenberg-Marquardt). Haben die Daten
 Unsicherheiten in $y$, wird gewichtet ($\chi^2$); sonst werden die
@@ -532,8 +532,8 @@ $(x\pm\Delta x)$, \cs{astroFitRawValue} returns the number.}
 \end{hhgymTable}
 \end{NewMacroBox}
 
-\hhgymMacroSection{addastroresiduals}
-\begin{NewMacroBox}{addastroresiduals}{\oarg{pgfplots-Optionen}\marg{Anpassung}\marg{Optionen}}
+\hhgymMacroSection{astroAddResiduals}
+\begin{NewMacroBox}{astroAddResiduals}{\oarg{pgfplots-Optionen}\marg{Anpassung}\marg{Optionen}}
 \de{Zeichnet die Residuen (Messwert minus angepasstes Modell) in den
 Einheiten des Datensatzes, z.\,B. in einem zweiten Diagramm darunter.}
 \en{Draws the residuals (measured value minus fitted model) in the units of
@@ -543,21 +543,21 @@ the data set, e.\,g. in a second diagram below.}
 \de{Beispiel: ein synthetisches Hubble-Diagramm mit Anpassung von $H_0$.}
 \en{Example: a synthetic Hubble diagram with a fit of $H_0$.}
 \begin{tkzexample}[]
-\astrodata{hub}{model=hubble-law, H0=72 km/(s Mpc), from=15 Mpc,
+\astroDefineData{hub}{model=hubble-law, H0=72 km/(s Mpc), from=15 Mpc,
   to=400 Mpc, n=14, noise=1500 km/s, seed=3}
-\astrofit{hubfit}{data=hub, model=hubble-law}
+\astroFit{hubfit}{data=hub, model=hubble-law}
 \begin{tikzpicture}
 \begin{axis}[astro axis, width=9cm, height=5.5cm, name=main,
     xticklabels={}, xmin=0, xmax=420,
     ylabel={\astroLabel[short]{hubble-law}{y}}, legend pos=north west]
-  \addastrodata{hub}{}
-  \addastroplot[astro curve]{fit=hubfit, from=0, to=420}
+  \astroAddData{hub}{}
+  \astroAddPlot[astro curve]{fit=hubfit, from=0, to=420}
 \end{axis}
 \begin{axis}[astro axis, width=9cm, height=3.2cm, xmin=0, xmax=420,
     at={(main.south west)}, anchor=north west, yshift=-2pt,
     xlabel={\astroLabel[short]{hubble-law}{x}}, ylabel={$\Delta v$}, ytick={-3000,0,3000}]
   \addplot[gray, forget plot] coordinates {(0,0) (420,0)};
-  \addastroresiduals{hubfit}{}
+  \astroAddResiduals{hubfit}{}
 \end{axis}
 \end{tikzpicture}
 \end{tkzexample}
@@ -576,7 +576,7 @@ aus den Planetendaten bestimmen; die Lösung erscheint nur mit
 planetary data; the solution only appears with
 \cs{hhgymset}\{\texttt{solutions}\}.}
 \begin{tkzexample}[]
-\astrofit{kep}{data=planets, model=power-law, free={A,k}}
+\astroFit{kep}{data=planets, model=power-law, free={A,k}}
 \hhgymset{solutions}
 \de{Ansatz $T = A\,a^k$:
   \hhgymIfSolutions{$k = \astroFitResult{kep}{k}$,
@@ -586,22 +586,22 @@ planetary data; the solution only appears with
   $A = \astroFitResult{kep}{A}$}{$k = \dots$}}
 \end{tkzexample}
 
-\hhgymMacroSection{astroexport}
-\begin{NewMacroBox}{astroexport}{\marg{Datei}\marg{Modell und Parameter}}
+\hhgymMacroSection{astroExport}
+\begin{NewMacroBox}{astroExport}{\marg{Datei}\marg{Modell und Parameter}}
 \de{Schreibt Kurvenpunkte als CSV-Datei (Kopfzeile mit Formelzeichen und
 Einheiten), etwa für eine Wertetabelle oder eine Tabellenkalkulation.
-Schlüssel wie bei \cs{addastroplot} (ohne Scharen).}
+Schlüssel wie bei \cs{astroAddPlot} (ohne Scharen).}
 \en{Writes curve points to a CSV file (header with symbols and units), e.\,g.
-for a table of values or a spreadsheet. Keys as for \cs{addastroplot}
+for a table of values or a spreadsheet. Keys as for \cs{astroAddPlot}
 (without families).}
 \end{NewMacroBox}
 
 \begin{tkzltxexample}[]
-\astroexport{hhgym-astro-kepler.csv}{model=kepler-period, M=1 Msun,
+\astroExport{hhgym-astro-kepler.csv}{model=kepler-period, M=1 Msun,
   from=0.5 au, to=5 au, samples=4, x unit=au, y unit=d}
 \VerbatimInput{hhgym-astro-kepler.csv}
 \end{tkzltxexample}
-\astroexport{hhgym-astro-kepler.csv}{model=kepler-period, M=1 Msun,
+\astroExport{hhgym-astro-kepler.csv}{model=kepler-period, M=1 Msun,
   from=0.5 au, to=5 au, samples=4, x unit=au, y unit=d}
 \VerbatimInput[fontsize=\small]{hhgym-astro-kepler.csv}
 
@@ -632,7 +632,7 @@ dash marks styles that draw nothing on their own.}
 \begin{axis}[astro axis, width=9cm, height=5cm, xmode=log, ymode=log,
     xlabel={\astroLabel{kepler-period}{x}},
     ylabel={\astroLabel{kepler-period}{y}}]
-  \addastroplot[astro curve]{model=kepler-period, from=0.3, to=40, xlog}
+  \astroAddPlot[astro curve]{model=kepler-period, from=0.3, to=40, xlog}
 \end{axis}
 \end{tikzpicture}}
 \end{tkzexample}

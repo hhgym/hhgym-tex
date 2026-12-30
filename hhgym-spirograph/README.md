@@ -29,7 +29,7 @@ Lösungen.
 ```latex
 \usepackage{hhgym-spirograph}
 \usepackage[shapes,nested]{hhgym-spirograph}   % oder gleich mit Bibliotheken
-\usetikzspirographlibrary{worksheet}   % oder später in der Präambel
+\hhgymuselibrary{spirograph}{worksheet}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

@@ -75,7 +75,7 @@ T.cmd.arithAbacus = function(_, mm, C, a)
         bead(on and (k - 0.5) * w or free + (k - 0.5) * w, y, 0.9 * w, h, on, blank)
       end
       if digits then
-        if gap then o:node("arith abacus digit, anchor=west", { W + 0.3, y }, "\\arithgap{" .. m(d) .. "}") else o:node("arith abacus digit, anchor=west", { W + 0.3, y }, m(d)) end
+        if gap then o:node("arith abacus digit, anchor=west", { W + 0.3, y }, "\\arithGap{" .. m(d) .. "}") else o:node("arith abacus digit, anchor=west", { W + 0.3, y }, m(d)) end
         o:track(W + (gap and 1.4 or 0.7), y)
       end
     end
@@ -108,7 +108,7 @@ T.cmd.arithAbacus = function(_, mm, C, a)
     end
     if digits then
       local p = { x, bottom - 0.3 }
-      if gap then o:node("arith abacus digit", p, "\\arithgap{" .. m(d) .. "}") else o:node("arith abacus digit", p, m(d)) end
+      if gap then o:node("arith abacus digit", p, "\\arithGap{" .. m(d) .. "}") else o:node("arith abacus digit", p, m(d)) end
       o:track(x, bottom - 0.55)
     end
   end
@@ -479,7 +479,7 @@ T.cmd.arithSlideRule = function(_, mm, C, a)
   local function mark(px, py, v, up, hide)             -- Marke auf einer Skala, Zahl ausserhalb
     circle(o, "arith slide mark" .. (hide and ", arith slide mark result" or ""), px, py, 0.06)
     local yy = up and ymax + 0.12 or ymin - 0.12
-    o:node("arith slide reading" .. (hide and ", arith slide result" or "") .. ", anchor=" .. (up and "south" or "north"), { px, yy }, hide and gap and "\\arithgap{" .. m(v) .. "}" or m(v))
+    o:node("arith slide reading" .. (hide and ", arith slide result" or "") .. ", anchor=" .. (up and "south" or "north"), { px, yy }, hide and gap and "\\arithGap{" .. m(v) .. "}" or m(v))
     o:track(px, yy + (up and 0.45 or -0.45))
   end
   local function dig(v) return tex((mantissa(v))) end
@@ -688,7 +688,7 @@ T.texts.arithEgyptianFraction = function(a, mm, F, lang)
   local S = {}
   for i, u in ipairs(L) do S[i] = f(u) end
   local s = table.concat(S, "+") .. (L.open and "+\\dots" or "")
-  if K.bool(mm.gap, false) then s = "\\arithgap{" .. m(s) .. "}" end
+  if K.bool(mm.gap, false) then s = "\\arithGap{" .. m(s) .. "}" end
   if mm.layout == "lines" and #lines > 1 then
     lines[#lines + 1] = f(q) .. "&=" .. s
     return "\\ensuremath{\\begin{aligned}[t]" .. table.concat(lines, "\\\\") .. "\\end{aligned}}"

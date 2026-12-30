@@ -403,7 +403,7 @@ function cmd.setup.build(W, m, args)
       local o = T.split(str, set("class,length,height,label"))
       local known = { source = 1, sink = 1, mirror = 1, through = 1, splitter = 1, cube = 1 }
       local c = trim(tostring(o.class or "through"))
-      if not known[c] then warn("\\luxNewDevice: class=" .. c .. " unbekannt"); c = "through" end
+      if not known[c] then warn("\\luxDefineDevice: class=" .. c .. " unbekannt"); c = "through" end
       custom[what] = { class = c, L = num(o.length, 1), H = num(o.height, 0.8), label = text(o.label), macro = what }
     elseif kind == "device" then
       local o, rest = T.split(str, devopts)

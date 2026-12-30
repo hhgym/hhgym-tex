@@ -247,7 +247,7 @@ end
 function T.gapset(m, n) return B.gapset(m, n, R.num(m.seed, 1), warn) end
 function T.gapper(m, n)                    -- function(i, s): Teil i der Rechnung, als Luecke oder nicht
   local G = T.gapset(m, n)
-  return function(i, s) return G[i] and "\\numgap{$" .. s .. "$}" or s end
+  return function(i, s) return G[i] and "\\numGap{$" .. s .. "$}" or s end
 end
 -- Angaben spec und dazu die Aenderungen aus with; read(spec, what) liest eine Angabe
 function T.several(read, m, spec, what)
@@ -278,7 +278,7 @@ function T.lines(m, L, count)
     local s = ""
     for j = 2, #l do
       local t = l[j]
-      s = s .. (type(t) == "table" and (G[t[1]] and "\\numgap{$" .. t[2] .. "$}" or t[2]) or t)
+      s = s .. (type(t) == "table" and (G[t[1]] and "\\numGap{$" .. t[2] .. "$}" or t[2]) or t)
     end
     local u, w = l[1], "{}" .. s
     local pre = at and i > at and "\\phantom{" or at == i and K.bool(m.highlight, false) and "\\numCurrent{"

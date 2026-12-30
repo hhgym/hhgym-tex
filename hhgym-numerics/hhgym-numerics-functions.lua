@@ -133,12 +133,12 @@ T.texts.numTaylorSteps = function(a, m, C)
     local dash = k == 0 and "" or k <= 3 and ("'"):rep(k) or "^{(" .. k .. ")}"
     local tex = k <= 4 and M.tex(t, { lang = C.lang }) or nil
     if tex and (#tex > 60 or tex:find("\\frac{[^+%-]*\\frac")) then tex = nil end
-    L[#L + 1] = { "f" .. dash .. "(x)", tex and "=" .. tex .. ",\\quad f" .. dash .. "(" .. at .. ")" .. eq(e) .. (G[k + 1] and "\\numgap{$" .. s .. "$}" or s) or nil }
-    if not tex then L[#L] = { "f" .. dash .. "(" .. at .. ")", eq(e) .. (G[k + 1] and "\\numgap{$" .. s .. "$}" or s) } end
+    L[#L + 1] = { "f" .. dash .. "(x)", tex and "=" .. tex .. ",\\quad f" .. dash .. "(" .. at .. ")" .. eq(e) .. (G[k + 1] and "\\numGap{$" .. s .. "$}" or s) or nil }
+    if not tex then L[#L] = { "f" .. dash .. "(" .. at .. ")", eq(e) .. (G[k + 1] and "\\numGap{$" .. s .. "$}" or s) } end
     if k < 4 then t = M.diff(t) end
   end
   local s, e = polytex(P.c, P.q, C, d, base(P, C), P.n)
-  L[#L + 1] = { "T_{" .. P.n .. "}(x)", eq(e) .. (G[P.n + 2] and "\\numgap{$" .. s .. "$}" or s) }
+  L[#L + 1] = { "T_{" .. P.n .. "}(x)", eq(e) .. (G[P.n + 2] and "\\numGap{$" .. s .. "$}" or s) }
   if m.bound then                                            -- Restglied nach Lagrange an der Stelle x
     local x = conv(m.bound, P.a + 1)
     local top, n = 0, P.n + 1
@@ -159,7 +159,7 @@ T.texts.numPade = function(a, m, C)
   local s, e = polytex(u, qs(u), C, d, x, P.num)
   local t, z = polytex(v, qs(v), C, d, x, P.den)
   local r = "\\frac{" .. s .. "}{" .. t .. "}"
-  return T.stacked(m, { { "f(x)", "\\approx R_{" .. P.num .. "," .. P.den .. "}(x)" .. eq(e and z) .. (G[1] and "\\numgap{$\\displaystyle " .. r .. "$}" or "\\displaystyle" .. r) } })
+  return T.stacked(m, { { "f(x)", "\\approx R_{" .. P.num .. "," .. P.den .. "}(x)" .. eq(e and z) .. (G[1] and "\\numGap{$\\displaystyle " .. r .. "$}" or "\\displaystyle" .. r) } })
 end
 -- Verfahren aus "taylor,chebyshev,pade" zu einer Angabe
 local function rivals(P, s, C, what)

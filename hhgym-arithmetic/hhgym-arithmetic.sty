@@ -23,7 +23,7 @@
 %% Die Rechnung erledigen hhgym-arithmetic.lua und hhgym-arithmetic-calc-numerals.lua
 %% (Cache \jobname-arith<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-arithmetic}[2026/12/29 v0.14 Arithmetik im Bild]
+\ProvidesPackage{hhgym-arithmetic}[2026/12/30 v0.15 Arithmetik im Bild]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/26]
@@ -170,10 +170,10 @@
 \def\arithZ{\pgfpathclose}
 \def\arithPath#1#2{\path[#1]\pgfextra{#2};}
 
-% \arithgap{<Inhalt>}: leeres Kaestchen, mit Loesungen der Inhalt in derselben Groesse
-\newlength\arithgapwidth \setlength\arithgapwidth{1.8em}
-\newcommand\arithgap[1]{\hhgym@gapbox{\arithgapwidth}{\arithsolution}{#1}}
-\newcommand\arithsolution[1]{\tikz[baseline=(arith@s.base)]\node[rectangle, draw=none, fill=none, minimum size=0pt, inner sep=0pt, outer sep=0pt, arith solution] (arith@s) {#1};}
+% \arithGap{<Inhalt>}: leeres Kaestchen, mit Loesungen der Inhalt in derselben Groesse
+\newlength\arithGapWidth \setlength\arithGapWidth{1.8em}
+\newcommand\arithGap[1]{\hhgym@gapbox{\arithGapWidth}{\arithSolution}{#1}}
+\newcommand\arithSolution[1]{\tikz[baseline=(arith@s.base)]\node[rectangle, draw=none, fill=none, minimum size=0pt, inner sep=0pt, outer sep=0pt, arith solution] (arith@s) {#1};}
 
 %--------------------------------------------------------------------------
 % Bilder
@@ -210,7 +210,7 @@
 %--------------------------------------------------------------------------
 % Bibliotheken
 %--------------------------------------------------------------------------
-\newcommand\usetikzarithmeticlibrary[1]{%
+\newcommand\hhgym@use@arithmetic[1]{%
   \edef\arith@tmp{#1}%
   \@for\arith@lib:=\arith@tmp\do{%
     \edef\arith@lib{\expandafter\arith@trim\arith@lib\@nil}%
@@ -224,10 +224,10 @@
         }{\PackageError{hhgym-arithmetic}{Bibliothek '\arith@lib' gibt es nicht}{}}%
       }{}%
     \fi}}
-\@onlypreamble\usetikzarithmeticlibrary
+\@onlypreamble\hhgym@use@arithmetic
 \def\arith@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\arith@liblist\@empty\else
-  \expandafter\usetikzarithmeticlibrary\expandafter{\arith@liblist}
+  \expandafter\hhgym@use@arithmetic\expandafter{\arith@liblist}
 \fi
 
 \endinput

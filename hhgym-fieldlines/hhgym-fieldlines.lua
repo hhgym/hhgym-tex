@@ -979,7 +979,7 @@ function Out:len(r)
 end
 
 -- pos und dist: o.src ist die Quelle oder Darstellung, die gerade zeichnet
-local macros = { ["\\flVelocityLabel"] = "v", ["\\flForceLabel"] = "F", ["\\flCurrentLabel"] = "I", ["\\flResistorLabel"] = "R",
+local macros = { ["\\fieldVelocityLabel"] = "v", ["\\fieldForceLabel"] = "F", ["\\fieldCurrentLabel"] = "I", ["\\fieldResistorLabel"] = "R",
   ["\\flunknown"] = "?" }
 local function warn(s) K.warner("hhgym-fieldlines")(s) end
 function Out:places()
@@ -1333,12 +1333,12 @@ local function build(P)
       error("hhgym-fieldlines: Koerper (Dielektrikum, Eisenkern, Leiter beliebiger Form) brauchen geometry=planar")
     end
     if #conductors > 0 then
-      error("hhgym-fieldlines: \\groundplane laesst sich nicht mit Koerpern kombinieren; einen breiten Leiter \\conductor nehmen")
+      error("hhgym-fieldlines: \\fieldGroundPlane laesst sich nicht mit Koerpern kombinieren; einen breiten Leiter \\fieldConductor nehmen")
     end
   end
   if P.dim == 3 then
     for _, e in ipairs(real) do
-      if e.kind == "region" then error("hhgym-fieldlines: \\fieldregion gibt es nur in 2D") end
+      if e.kind == "region" then error("hhgym-fieldlines: \\fieldRegion gibt es nur in 2D") end
     end
   end
   -- 2D-Pruefungen
@@ -2465,7 +2465,7 @@ end
 
 -- Karoraster
 function H.taskgrid(o, C, P, R)
-  if P.dim ~= 2 then error("hhgym-fieldlines: \\taskgrid gibt es nur in 2D") end
+  if P.dim ~= 2 then error("hhgym-fieldlines: \\fieldTaskGrid gibt es nur in 2D") end
   if not o then return end
   local b, g = P.box, R.grid
   if g <= 0 then return end
@@ -2559,7 +2559,7 @@ end
 
 -- Farbbild des Potentials (2D)
 function H.map(o, C, P, R)
-  if P.dim ~= 2 then error("hhgym-fieldlines: \\potentialmap gibt es nur in 2D") end
+  if P.dim ~= 2 then error("hhgym-fieldlines: \\fieldPotentialMap gibt es nur in 2D") end
   local quantity = R.quantity or "potential"
   local f = fieldof(C, R)
   if quantity == "potential" and (f == "B" or f == "W") then quantity = "magnitude" end
@@ -2644,7 +2644,7 @@ end
 
 -- Potentialgebirge / Potentialtrichter (3D)
 function H.surface(o, C, P, R)
-  if P.dim ~= 3 then error("hhgym-fieldlines: \\potentialsurface gibt es nur in 3D") end
+  if P.dim ~= 3 then error("hhgym-fieldlines: \\fieldPotentialSurface gibt es nur in 3D") end
   local lift = C.lift
   local b = P.box
   local n = max(4, floor((R.samples or 40) + 0.5))
@@ -2793,7 +2793,7 @@ function H.probe(o, C, P, R)
   if P.dim == 2 then fz = 0 end
   local fl = sqrt(fx * fx + fy * fy + fz * fz)
   if o and R.name and R.name ~= "" then
-    -- Werte fuer \flValue/\flRawValue (global, nach der Szene abrufbar)
+    -- Werte fuer \fieldValue/\fieldRawValue (global, nach der Szene abrufbar)
     local hasV = (f == "E" or f == "G" or f == "T")
     X.export(o, R.name, { abs = fl, x = fx, y = fy, z = fz, angle = atan2(fy, fx) * 180 / pi,
       potential = hasV and C.V[f](x, y, z) or nil })
@@ -2812,7 +2812,7 @@ function H.probe(o, C, P, R)
       local an = floor(atan2(Y1 - Y0, X1 - X0) * 180 / pi + 180.5) % 360
       local val = numtex(fl, R.digits or 2, R.comma ~= false)
       o:add(d + 3e-5, "\\flnode{fl probe label,anchor=" .. an .. "}{" .. o:coord(qx, qy, qz) ..
-        "}{\\flProbeFormat{" .. val .. "}{" .. f .. "}}")
+        "}{\\fieldProbeFormat{" .. val .. "}{" .. f .. "}}")
     end
   end
   return fl
@@ -3273,7 +3273,7 @@ local function setup_lift(C, P)
   end
 end
 
--- Werte fuer \\flValue/\\flRawValue (global, nach der Szene abrufbar)
+-- Werte fuer \\fieldValue/\\fieldRawValue (global, nach der Szene abrufbar)
 local function export(o, name, vals)
   for q, v in pairs(vals) do
     if type(v) == "number" and abs(v) < 1e-12 then v = 0 end

@@ -30,7 +30,7 @@ Zufallswerten und Animationen.
 ```latex
 \usepackage{hhgym-stochastics}
 \usepackage[distributions,inference]{hhgym-stochastics}   % oder gleich mit Bibliotheken
-\usetikzstochasticslibrary{animation}   % oder später in der Präambel
+\hhgymuselibrary{stochastics}{animation}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

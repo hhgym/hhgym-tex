@@ -167,7 +167,7 @@ function M.bodyspec(name, spec)
   return name .. "|" .. (require("hhgym-astro").bodyspec(spec))
 end
 
--- Zahlenwerte fuer \solarValue
+-- Zahlenwerte fuer \astroPlanetValue
 function M.value(key, q, jd, eq)
   jd = tonumber(jd)
   local v

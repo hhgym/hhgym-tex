@@ -30,7 +30,7 @@ Animationen.
 ```latex
 \usepackage{hhgym-solids}
 \usepackage[boolean,polyhedra]{hhgym-solids}   % oder gleich mit Bibliotheken
-\usetikzsolidslibrary{animation}   % oder später in der Präambel
+\hhgymuselibrary{solids}{animation}   % oder später in der Präambel
 ```
 
 Übersetzen: nur `lualatex`.

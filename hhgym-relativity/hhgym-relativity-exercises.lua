@@ -30,7 +30,7 @@ local function diagram(v, L, axes)
   for i, e in ipairs(L) do
     x0, x1, t1 = min(x0, floor(e[2]) - 1), max(x1, e[2] + 1), max(t1, e[3] + 1)
     b[i] = "\\relEvent{" .. e[1] .. "}{(" .. K.fmt(e[2], 6) .. "," .. K.fmt(e[3], 6) .. ")}\\relReadoff[solution, frame=S']{" .. e[1] .. "}" end
-  return ("\\begin{spacetimescene}[v=%s, x=%s:%s, t=-1:%s, grid, unit=%s%s]%s\\end{spacetimescene}"):format(
+  return ("\\begin{relscene}[v=%s, x=%s:%s, t=-1:%s, grid, unit=%s%s]%s\\end{relscene}"):format(
     K.fmt(v), K.fmt(x0), K.fmt(x1), K.fmt(t1), K.fmt(min(0.9, 7 / (x1 - x0)), 4), axes and ", solution axes=S'" or "", table.concat(b))
 end
 

@@ -808,7 +808,7 @@ Mo.register{
   formula = "I = I_0\\,e^{-\\alpha d} = I_0\\,e^{-\\tau}", ref = "Bouguer (1729), Lambert (1760), Beer (1852)",
 }
 
--- Modell aus einem zusammengesetzten Spektrum (fuer \addastroplot{spectrum=...})
+-- Modell aus einem zusammengesetzten Spektrum (fuer \astroAddPlot{spectrum=...})
 -- part: nil (gesamt), 'continuum', 'transmission' oder Nummer einer Komponente
 function R.model(S, name, part, frame)
   local f = S.f

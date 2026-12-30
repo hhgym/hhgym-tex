@@ -95,7 +95,7 @@ local function ticks(C, A, tick, sub, label, show, gaps)
     local gap = G and G[i]
     for _, z in ipairs(GL or {}) do if Q.cmp(z.q, l.q) == 0 then gap = true; z.used = true end end
     local t = T.math(l.t)
-    o:node("arith tick label, anchor=north", { l.x, y - 0.2 }, gap and "\\arithgap{" .. t .. "}" or t)
+    o:node("arith tick label, anchor=north", { l.x, y - 0.2 }, gap and "\\arithGap{" .. t .. "}" or t)
   end
   for _, z in ipairs(GL or {}) do if not z.used then warn("gaps: bei " .. N.raw(z) .. " steht keine beschriftete Zahl") end end
   low = y - (tall and 0.85 or gaps and 0.68 or 0.6)
@@ -322,7 +322,7 @@ T.cmd.arithNumberLine = function(q, m, C)
       arc(C, "arith jump" .. (j.z.neg and ", arith jump back" or ""), j.x1, j.x2, 0.05, h)
       if m["jump labels"] ~= "none" and m["jump labels"] ~= "false" then
         local t = T.math((j.z.neg and "" or "+") .. N.tex(j.z, { lang = C.lang, group = C.fmt.group, reduce = false }))
-        o:node("arith jump label, anchor=south", { (j.x1 + j.x2) / 2, 0.05 + h }, gap and gap[n] and "\\arithgap{" .. t .. "}" or t)
+        o:node("arith jump label, anchor=south", { (j.x1 + j.x2) / 2, 0.05 + h }, gap and gap[n] and "\\arithGap{" .. t .. "}" or t)
         o:track((j.x1 + j.x2) / 2, h + 0.5)
       end
       top = max(top, h + 0.5)
@@ -384,7 +384,7 @@ T.cmd.arithNumberLine = function(q, m, C)
       if not p.solution then
         n = n + 1
         local v = N.tex(p.z, { lang = C.lang, group = C.fmt.group, reduce = false, format = type(m.format) == "string" and m.format or nil })
-        local s = (p.name and T.nametext(p.name) or n .. ".") .. (p.name and "${}={}$" or " ") .. "\\arithgap{$" .. v .. "$}"
+        local s = (p.name and T.nametext(p.name) or n .. ".") .. (p.name and "${}={}$" or " ") .. "\\arithGap{$" .. v .. "$}"
         local w = 1.1 + max(0.7, T.width(v) * 1.5)
         if x > 0 and x + w > width + 0.5 then x, y = 0, y - 0.75 end
         o:node("arith answer", { x, y }, s)
@@ -444,7 +444,7 @@ T.cmd.arithRoundingLine = function(q, m, C, a)
     local v = T.math(N.tex(r, C.fmt))
     local same = Q.cmp(r.q, z.q) == 0 and z.rep == ""
     o:node("arith statement, anchor=north", { width / 2, low - 0.1 },
-      T.math(t .. (same and "=" or "\\approx") .. "{}") .. (blank and "\\arithgap{" .. v .. "}" or v))
+      T.math(t .. (same and "=" or "\\approx") .. "{}") .. (blank and "\\arithGap{" .. v .. "}" or v))
     o:track(width / 2, low - 0.65)
   end
   o:coordinate(C.name .. "-number", { x, 0 })

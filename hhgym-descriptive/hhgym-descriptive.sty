@@ -15,10 +15,10 @@
 %% hhgym-descriptive.lua: LuaLaTeX direkt, pdfLaTeX ueber texlua
 %% (-shell-escape) oder aus dem Zwischenspeicher.  Ist hhgym-solids geladen,
 %% stehen (mit LuaLaTeX) alle seine Koerper zur Verfuegung.
-%% Bibliotheken: \usetikzdescriptivelibrary{cut,monge,dimension,perspective,
+%% Bibliotheken: \hhgymuselibrary{descriptive}{cut,monge,dimension,perspective,
 %%   terrain,worksheet} oder als Paketoptionen.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-descriptive}[2026/12/26 v0.4 Darstellende Geometrie mit TikZ]
+\ProvidesPackage{hhgym-descriptive}[2026/12/30 v0.5 Darstellende Geometrie mit TikZ]
 \RequirePackage{hhgym-base}[2026/12/24]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
@@ -284,7 +284,7 @@
 %--------------------------------------------------------------------------
 % Bildfolgen: Animation (Paket animate) oder Filmstreifen zum Drucken
 %--------------------------------------------------------------------------
-% \dgAnimation[from=,to=,frames=,fps=,mode=animate|filmstrip,...]{\t}{<Bild>}
+% \dgAnimate[from=,to=,frames=,fps=,mode=animate|filmstrip,...]{\t}{<Bild>}
 \newif\iftdg@anstrip
 \newif\iftdg@ancyclic
 \pgfkeys{/hhgym-descriptive/animation/.is family,/hhgym-descriptive/animation/.cd,
@@ -297,7 +297,7 @@
   cyclic/.is if=tdg@ancyclic, cyclic/.default=true,
   from=0,to=360,frames=12,fps=8,options={controls,loop},
   columns=4,sep=1em,label={},mode=animate,cyclic=false}
-\newcommand\dgAnimation[3][]{\begingroup
+\newcommand\dgAnimate[3][]{\begingroup
   \pgfqkeys{/hhgym-descriptive/animation}{#1}%
   \pgfmathtruncatemacro\tdg@ann{\tdg@anframes}%
   % cyclic: letztes Bild = erstes Bild weglassen (volle Umdrehung)
@@ -307,7 +307,7 @@
   \iftdg@anstrip
     \par\noindent\tdg@anstripgo{#2}{#3}\par
   \else
-    \@ifundefined{animateinline}{\PackageError{hhgym-descriptive}{\string\dgAnimation\space
+    \@ifundefined{animateinline}{\PackageError{hhgym-descriptive}{\string\dgAnimate\space
       braucht \string\usepackage{animate}}{Oder mode=filmstrip benutzen.}}{}%
     \edef\tdg@tmp{\noexpand\begin{animateinline}[\unexpanded\expandafter{\tdg@anoptions}]{\tdg@anfps}}%
     \tdg@tmp
@@ -336,7 +336,7 @@
 %--------------------------------------------------------------------------
 % Bibliotheken
 %--------------------------------------------------------------------------
-\newcommand\usetikzdescriptivelibrary[1]{%
+\newcommand\hhgym@use@descriptive[1]{%
   \@for\tdg@lib:=#1\do{%
     \edef\tdg@lib{\expandafter\tdg@trim\tdg@lib\@nil}%
     \ifx\tdg@lib\@empty\else
@@ -347,10 +347,10 @@
         \makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzdescriptivelibrary
+\@onlypreamble\hhgym@use@descriptive
 \def\tdg@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\tdg@liblist\@empty\else
-  \AtEndOfPackage{\expandafter\usetikzdescriptivelibrary\expandafter{\tdg@liblist}}
+  \AtEndOfPackage{\expandafter\hhgym@use@descriptive\expandafter{\tdg@liblist}}
 \fi
 
 \endinput

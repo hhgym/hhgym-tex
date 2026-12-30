@@ -7,18 +7,18 @@
 %% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
 %%
 %% Befehle des Kerns:
-%%   \spirograph[<Optionen>]            Zahnkranz + Zahnrad + Kurve
-%%   \trochoid[<Optionen>]{R}{r}{d}     reine Mathematik (Radien statt Zaehne)
-%%   \spirogear[<Optionen>]             ein einzelnes Zahnrad / ein Zahnkranz
-%%   \spirographset{<Optionen>}         Voreinstellungen
-%%   \spirographValue[<Zahlformat>]{<Name>}, \spirographRawValue{<Name>}
+%%   \spiroDraw[<Optionen>]            Zahnkranz + Zahnrad + Kurve
+%%   \spiroTrochoid[<Optionen>]{R}{r}{d}     reine Mathematik (Radien statt Zaehne)
+%%   \spiroGear[<Optionen>]             ein einzelnes Zahnrad / ein Zahnkranz
+%%   \spiroset{<Optionen>}         Voreinstellungen
+%%   \spiroValue[<Zahlformat>]{<Name>}, \spiroRawValue{<Name>}
 %%                                      Kennzahlen der letzten Kurve
-%% Bibliotheken: \usetikzspirographlibrary{shapes,nested,rubberband,harmonograph,
+%% Bibliotheken: \hhgymuselibrary{spirograph}{shapes,nested,rubberband,harmonograph,
 %% sphere,animation,worksheet} oder als Paketoptionen.
 %% Gerechnet wird in hhgym-spirograph.lua, ein Aufruf je Bild, Cache
 %% \jobname-sp<n>.tex (siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-spirograph}[2026/12/24 v0.3 Spirograph-Kurven mit TikZ]
+\ProvidesPackage{hhgym-spirograph}[2026/12/30 v0.4 Spirograph-Kurven mit TikZ]
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}[2026/12/24]
 \hhgym@setversion\spiro@version{hhgym-spirograph}
@@ -113,7 +113,7 @@
 % Formen gibt es erst mit der Bibliothek shapes
 \def\spiro@needshapes#1{%
   \pgfkeys{/spirograph/#1/.code={\PackageError{hhgym-spirograph}{%
-    '#1' braucht die Bibliothek shapes}{\string\usetikzspirographlibrary{shapes}}}}}
+    '#1' braucht die Bibliothek shapes}{\string\hhgymuselibrary{spirograph}{shapes}}}}}
 \spiro@needshapes{ring shape}
 \spiro@needshapes{wheel shape}
 \spiro@needshapes{shape}
@@ -135,7 +135,7 @@
 \spiro@style{circles}{circles}{draw=black!45, dashed, line width=0.4pt}
 \spiro@style{gear}{gear}{draw=black!60, fill=orange!25, line width=0.4pt, even odd rule}
 
-\newcommand\spirographset[1]{%
+\newcommand\spiroset[1]{%
   \pgfqkeys{/spirograph}{#1}%
   \let\spiro@extra\@empty}
 
@@ -198,11 +198,11 @@
 %--------------------------------------------------------------------------
 % Befehle
 %--------------------------------------------------------------------------
-\newcommand\spirograph[1][]{\spiro@run{spirograph}{#1}{}}
-\newcommand\trochoid[4][]{\spiro@run{trochoid}{#1}{\spiro@arg{#2}\spiro@arg{#3}\spiro@arg{#4}}}
-\newcommand\spirogear[1][]{\spiro@run{gear}{#1}{}}
-\newcommand\spirographRawValue[1]{\csname spiro@v@#1\endcsname}
-\newcommand\spirographValue[2][]{%
+\newcommand\spiroDraw[1][]{\spiro@run{spirograph}{#1}{}}
+\newcommand\spiroTrochoid[4][]{\spiro@run{trochoid}{#1}{\spiro@arg{#2}\spiro@arg{#3}\spiro@arg{#4}}}
+\newcommand\spiroGear[1][]{\spiro@run{gear}{#1}{}}
+\newcommand\spiroRawValue[1]{\csname spiro@v@#1\endcsname}
+\newcommand\spiroValue[2][]{%
   \begingroup
     \pgfkeys{/pgf/number format/.cd, #1}%
     \edef\spiro@tmp{\csname spiro@v@#2\endcsname}%
@@ -212,7 +212,7 @@
 %--------------------------------------------------------------------------
 % Bibliotheken
 %--------------------------------------------------------------------------
-\newcommand\usetikzspirographlibrary[1]{%
+\newcommand\hhgym@use@spirograph[1]{%
   \edef\spiro@tmp{#1}%
   \@for\spiro@lib:=\spiro@tmp\do{%
     \edef\spiro@lib{\expandafter\spiro@trim\spiro@lib\@nil}%
@@ -224,10 +224,10 @@
         \makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzspirographlibrary
+\@onlypreamble\hhgym@use@spirograph
 \def\spiro@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\spiro@liblist\@empty\else
-  \expandafter\usetikzspirographlibrary\expandafter{\spiro@liblist}
+  \expandafter\hhgym@use@spirograph\expandafter{\spiro@liblist}
 \fi
 
 \endinput

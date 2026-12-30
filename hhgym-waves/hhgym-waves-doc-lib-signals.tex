@@ -2,12 +2,12 @@
 \hhgymLibrarySection{signals}{\de{Signale}\en{signals}}\label{sec:signals}
 \de{Die Bibliothek behandelt Größen, die nur von der Zeit abhängen: periodische
 Signale und ihre Fourier-Reihe, Modulation und Demodulation, Abtastung und das
-Oszilloskop. Signale werden mit \cs{wavedef} beschrieben und mit \cs{drawwave}
+Oszilloskop. Signale werden mit \cs{waveDefine} beschrieben und mit \cs{waveDraw}
 gezeichnet; auch \cs{wavePhasor}, \cs{waveMeasure} und die Summe \texttt{sum}
 arbeiten damit.}
 \en{The library treats quantities that only depend on time: periodic signals and
 their Fourier series, modulation and demodulation, sampling and the oscilloscope.
-Signals are described with \cs{wavedef} and drawn with \cs{drawwave};
+Signals are described with \cs{waveDefine} and drawn with \cs{waveDraw};
 \cs{wavePhasor}, \cs{waveMeasure} and the sum \texttt{sum} work with them, too.}
 
 \subsection{\de{Signale beschreiben}\en{Describing signals}}
@@ -46,10 +46,10 @@ reconstruct & \de{Verlauf zwischen den Werten: \texttt{hold} (Treppe, Vorgabe), 
 \en{A Fourier series with its components, and as a chain of phasors
 (\texttt{circles} in \cs{wavePhasor} draws a circle for each phasor):}
 \begin{tkzexample}[]
-\wavedef{F}{fourier=square, terms=4}
+\waveDefine{F}{fourier=square, terms=4}
 \begin{wavescene}[axes=time, length=2, x=3cm]
-  \drawwave[gray]{signal=square}
-  \drawwave[members]{F}
+  \waveDraw[gray]{signal=square}
+  \waveDraw[members]{F}
 \end{wavescene}\quad
 \begin{tikzpicture}
   \wavePhasor[time=0.1, circles]{F}
@@ -62,23 +62,23 @@ however, remains about 9\,\% of the height of the jump (Gibbs phenomenon):}
 \begin{tkzexample}[]
 \foreach \n in {2, 5, 25} {%
   \begin{wavescene}[axes=time, length=2, x=1.75cm]
-    \drawwave[gray]{signal=sawtooth}
-    \drawwave{fourier=sawtooth, terms=\n}
+    \waveDraw[gray]{signal=sawtooth}
+    \waveDraw{fourier=sawtooth, terms=\n}
   \end{wavescene} }
 \end{tkzexample}
 \de{Amplituden- und Frequenzmodulation mit derselben Botschaft:}
 \en{Amplitude and frequency modulation with the same message:}
 \begin{tkzexample}[]
-\wavedef{B}{signal=sine}
+\waveDefine{B}{signal=sine}
 \begin{tabular}{@{}c@{}}
   \begin{wavescene}[axes=time, length=2, x=5cm, height=1.6]
-    \drawwave[orange]{B}
+    \waveDraw[orange]{B}
   \end{wavescene}\\
   \begin{wavescene}[axes=time, length=2, x=5cm, height=1.6]
-    \drawwave[envelope]{signal=am, carrier=12, message=B, depth=0.5}
+    \waveDraw[envelope]{signal=am, carrier=12, message=B, depth=0.5}
   \end{wavescene}\\
   \begin{wavescene}[axes=time, length=2, x=5cm, height=1.6]
-    \drawwave{signal=fm, carrier=12, message=B, deviation=7}
+    \waveDraw{signal=fm, carrier=12, message=B, deviation=7}
   \end{wavescene}
 \end{tabular}
 \end{tkzexample}
@@ -87,21 +87,21 @@ kommt er bei fallender Einhüllender nicht nach (rechts):}
 \en{The envelope detector follows the envelope. If the time constant is too large,
 it cannot follow a falling envelope (right):}
 \begin{tkzexample}[]
-\wavedef{A}{signal=am, carrier=15, depth=0.6}
+\waveDefine{A}{signal=am, carrier=15, depth=0.6}
 \foreach \T in {0.1, 0.8} {%
   \begin{wavescene}[axes=time, length=2, x=2.8cm, height=1.8]
-    \drawwave[gray, thin]{A}
-    \drawwave[red]{demodulate=A, time constant=\T}
+    \waveDraw[gray, thin]{A}
+    \waveDraw[red]{demodulate=A, time constant=\T}
   \end{wavescene} }
 \end{tkzexample}
 \de{Gleichrichtung und Glättung mit einem Tiefpass:}
 \en{Rectification and smoothing with a low-pass filter:}
 \begin{tkzexample}[]
-\wavedef{G}{rectify={signal=sine}}
+\waveDefine{G}{rectify={signal=sine}}
 \begin{wavescene}[axes=time, length=3, x=2.8cm]
-  \drawwave[gray, dashed]{signal=sine}
-  \drawwave{G}
-  \drawwave[red]{lowpass=G, time constant=0.3}
+  \waveDraw[gray, dashed]{signal=sine}
+  \waveDraw{G}
+  \waveDraw[red]{lowpass=G, time constant=0.3}
 \end{wavescene}
 \end{tkzexample}
 
@@ -166,11 +166,11 @@ yields many:}
 \de{Abtastung mit drei Bit und das Treppensignal des Wandlers:}
 \en{Sampling with three bits and the staircase signal of the converter:}
 \begin{tkzexample}[]
-\wavedef{S}{signal=sine, frequency=0.5, amplitude=2}
-\wavedef{D}{sample=S, rate=8, bits=3}
+\waveDefine{S}{signal=sine, frequency=0.5, amplitude=2}
+\waveDefine{D}{sample=S, rate=8, bits=3}
 \begin{wavescene}[axes=time, length=2, x=6cm, height=2.4]
-  \drawwave[gray]{S}
-  \drawwave{D}
+  \waveDraw[gray]{S}
+  \waveDraw{D}
   \waveSamples[levels, codes]{D}
 \end{wavescene}
 \end{tkzexample}
@@ -179,11 +179,11 @@ eine langsamere Schwingung vor (Aliasing):}
 \en{If the sampling rate is less than twice the signal frequency, the samples feign a
 slower oscillation (aliasing):}
 \begin{tkzexample}[]
-\wavedef{S}{signal=sine, frequency=9}
-\wavedef{D}{sample=S, rate=10, reconstruct=sinc}
+\waveDefine{S}{signal=sine, frequency=9}
+\waveDefine{D}{sample=S, rate=10, reconstruct=sinc}
 \begin{wavescene}[axes=time, length=2, x=6cm]
-  \drawwave[gray, thin]{S}
-  \drawwave[red]{D}
+  \waveDraw[gray, thin]{S}
+  \waveDraw[red]{D}
   \waveSamples[stems=false]{D}
 \end{wavescene}
 \end{tkzexample}
@@ -215,8 +215,8 @@ $x=0$) and oscillators are allowed, too.}
 \de{Zwei Kanäle mit Zeit- und Spannungscursor:}
 \en{Two channels with time and voltage cursors:}
 \begin{tkzexample}[]
-\wavedef{X}{signal=sine, frequency=1 kHz, amplitude=2 V}
-\wavedef{Y}{signal=square, frequency=2 kHz, amplitude=0.5 V}
+\waveDefine{X}{signal=sine, frequency=1 kHz, amplitude=2 V}
+\waveDefine{Y}{signal=square, frequency=2 kHz, amplitude=0.5 V}
 \begin{tikzpicture}
   \waveScope[time/div=0.2 ms, volts/div={1 V, 0.5 V},
       position={1.2,-2.8}, readout,
@@ -244,7 +244,7 @@ das Modulationstrapez, aus dem sich der Modulationsgrad ablesen lässt:}
 With the message horizontal and the modulated signal vertical, the modulation
 trapezoid appears, from which the modulation depth can be read:}
 \begin{tkzexample}[]
-\wavedef{B}{signal=sine}
+\waveDefine{B}{signal=sine}
 \begin{tikzpicture}
   \waveScope[xy, division=0.55, volts/div=0.33]
     {{signal=sine, frequency=2}, {signal=sine, frequency=3, phase=90}}
@@ -273,13 +273,13 @@ levels, step, bit rate & \de{Zahl und Höhe der Stufen, Bitrate}\en{number and h
 \end{tabular}
 \end{center}
 \begin{tkzltxexample}[]
-\wavedef{U}{signal=sine, frequency=50 Hz, amplitude=325 V}
+\waveDefine{U}{signal=sine, frequency=50 Hz, amplitude=325 V}
 $U_\mathrm{eff}=\waveValue{U}{rms}\,\mathrm{V}$,
 $f'=\waveValue{sample={signal=sine, frequency=9}, rate=10}
   {alias frequency}$
 \end{tkzltxexample}
 \begin{center}
-\wavedef{U}{signal=sine, frequency=50 Hz, amplitude=325 V}
+\waveDefine{U}{signal=sine, frequency=50 Hz, amplitude=325 V}
 $U_\mathrm{eff}=\waveValue{U}{rms}\,\mathrm{V}$,\quad
 $f'=\waveValue{sample={signal=sine, frequency=9}, rate=10}{alias frequency}$
 \end{center}
@@ -327,11 +327,11 @@ of the channels are \texttt{wavescope1} to \texttt{wavescope4}.}
 {\tikzset{wave level line/.append style={draw=red, very thick},
   wave sample code/.append style={text=blue, font=\bfseries},
   wave sample/.append style={fill=orange}}
-\wavedef{S}{signal=sine, frequency=0.5, amplitude=2}
-\wavedef{D}{sample=S, rate=8, bits=3}
+\waveDefine{S}{signal=sine, frequency=0.5, amplitude=2}
+\waveDefine{D}{sample=S, rate=8, bits=3}
 \begin{wavescene}[axes=time, length=2, x=6cm, height=2.4]
-  \drawwave[gray]{S}
-  \drawwave{D}
+  \waveDraw[gray]{S}
+  \waveDraw{D}
   \waveSamples[levels, codes]{D}
 \end{wavescene}}
 \end{tkzexample}

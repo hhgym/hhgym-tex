@@ -26,7 +26,7 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-plot.lua` | Ausgabe für pgfplots: Funktionen abtasten (auch logarithmisch, mit Lücken an Polstellen), `\addplot`-Koordinaten, Messpunkte mit Fehlerbalken, CSV lesen und schreiben |
 | `hhgym-base-dataset.lua` | Zeilen einer Tabelle auswählen: Bedingungen, Terme aus Spalten, Sortieren, Zufallsstichprobe; genutzt von hhgym-astro und hhgym-stochastics |
 | `hhgym-base-model.lua` | Modellregister: Modelle mit Parametern, Einheiten, Formel, Art (exakt, Näherung, empirisch, numerisch), Gültigkeitsbereich und Quelle |
-| `hhgym-base-projection.lua` | Netzentwürfe der ganzen Kugel (Hammer, Mollweide, Plattkarte); genutzt von hhgym-geo und hhgym-astro |
+| `hhgym-base-projection.lua` | Netzentwürfe der ganzen Kugel (Hammer, Mollweide, Plattkarte); genutzt von hhgym-map und hhgym-astro |
 | `hhgym-base-resultlines.lua` | lange Ergebnisse von `\hhgym@luacall` für pdfLaTeX in Zeilen teilen |
 | `hhgym-base-regions.lua` | Bereiche zwischen geschlossenen Kurven (Ellipsen, Vielecke, abgerundete Rechtecke, glatte Kurven, Bézierpfade): Zerlegung in Bögen, Rand beliebiger Verknüpfungen ohne Clipping, Flächeninhalt, zusammenhängende Stücke, freieste Stelle für Beschriftungen, Verteilung mehrerer Punkte; Kurven aus mehreren Zügen und mit Selbstschnitten; genutzt von hhgym-sets |
 | `hhgym-base-inequalities.lua` | Punktmengen der Ebene aus Gleichungen und Ungleichungen: lesen, in Flächen, Bögen und Ecken zerlegen, entscheiden, welche Ränder und Ecken dazugehören; genutzt von hhgym-sets |
@@ -58,7 +58,7 @@ Ausdrücke für `hhgym-cas-expr.lua` unverändert übergeben: `\hhgym@query{hhgy
 wie `\hhgym@luacall`; `\hhgym@freeze` schützt die Rechenzeichen in einer eigenen Gruppe.
 
 Benutzt ein Paket Lua-Module eines anderen Pakets, prüft es zuerst, ob dieses installiert ist:
-`\hhgym@needs{hhgym-geo}{hhgym-astro}` liest `hhgym-astro-installed.tex` und meldet sonst einen Fehler.
+`\hhgym@needs{hhgym-map}{hhgym-astro}` liest `hhgym-astro-installed.tex` und meldet sonst einen Fehler.
 
 Einzelne Lua-Rechnung mit Ergebnis als Text (z. B. für die Bibliothek solarsystem von hhgym-astro):
 

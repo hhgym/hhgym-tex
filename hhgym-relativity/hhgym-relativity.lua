@@ -875,7 +875,7 @@ function T.run(q)
     end)
     Labels.arrange(o, before)
   end
-  if c.scene then                            -- Zahl der Schritte fuer \relSteps und \relSlides
+  if c.scene then                            -- Zahl der Schritte fuer \relStages und \relSlides
     local n = c.ownstep and (o.total or 1) or o:reveal(I.num(m.step), "rel covered", str(W.m.axes) ~= "none")
     q.tail = "\\rlSteps{" .. n .. "}%\n" end
   for _, k in ipairs(own and own:unused() or {}) do

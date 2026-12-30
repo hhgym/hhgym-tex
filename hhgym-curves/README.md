@@ -29,7 +29,7 @@ Rollkurven, Gelenkgetriebe, Bézierkurven und Raumkurven.
 ```latex
 \usepackage{hhgym-curves}
 \usepackage[roulettes,linkages]{hhgym-curves}   % oder gleich mit Bibliotheken
-\usetikzcurveslibrary{space}   % oder später in der Präambel
+\hhgymuselibrary{curves}{space}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

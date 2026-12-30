@@ -29,7 +29,7 @@ Unterricht und Arbeitsblätter.
 ```latex
 \usepackage{hhgym-hyperbolic}
 \usepackage[tilings,isometries]{hhgym-hyperbolic}   % oder gleich mit Bibliotheken
-\usetikzhyperboliclibrary{worksheet}   % oder später in der Präambel
+\hhgymuselibrary{hyperbolic}{worksheet}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
@@ -57,7 +57,7 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 
 ## Herkunft und Lizenz
 
-Die Idee der Parkettierungen `\geoTiling` stammt aus pst-hypertiling. Alles
+Die Idee der Parkettierungen `\hypTiling` stammt aus pst-hypertiling. Alles
 andere ist eine Neuentwicklung; PSTricks-Code wurde nicht verwendet.
 
 Idee und Entwicklung: Marcel Pietschmann und Peter Kreißig,

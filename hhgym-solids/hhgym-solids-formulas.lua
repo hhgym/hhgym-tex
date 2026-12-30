@@ -20,7 +20,7 @@ function M.steps(q)
   if not C then warn(err) return "\\textbf{??}" end
   if C.touching then warn("Oberflaeche zusammengesetzter Koerper: mit faces={..} angeben, welche Flaechen aussen liegen") end
   local gap = K.bool(m.gap, false)
-  local function box(s) return gap and "\\solidgap{$" .. s .. "$}" or s end
+  local function box(s) return gap and "\\solidGap{$" .. s .. "$}" or s end
   if layout == "result" then
     local s = box(C.approx and C.exact .. "\\approx " .. C.approx .. C.unit or C.exact .. C.unit)
     return "\\ensuremath{" .. (K.bool(m.equation, false) and C.name .. "=" or "") .. s .. "}"

@@ -29,7 +29,7 @@ wiederfindet.
 ```latex
 \usepackage{hhgym-logic}
 \usepackage[karnaugh,gates]{hhgym-logic}   % oder gleich mit Bibliotheken
-\usetikzlogiclibrary{animation}   % oder später in der Präambel
+\hhgymuselibrary{logic}{animation}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

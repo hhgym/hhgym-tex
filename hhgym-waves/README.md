@@ -30,7 +30,7 @@ Schwesterpaket hhgym-lux.
 ```latex
 \usepackage{hhgym-waves}
 \usepackage[oscillations,tank]{hhgym-waves}   % oder gleich mit Bibliotheken
-\usetikzwaveslibrary{animation}   % oder später in der Präambel
+\hhgymuselibrary{waves}{animation}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

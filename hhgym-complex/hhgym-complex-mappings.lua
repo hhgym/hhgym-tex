@@ -4,7 +4,7 @@
 -- Bilder in zwei Ebenen: cplxMap (Gitter), cplxMapFigure (Figuren, Kurven), cplxConformal (Winkeltreue),
 --   cplxMoebius (dazu method=flow: Kreise durch die Fixpunkte in einer Ebene), cplxJoukowski (Profil)
 -- Texte: cplxMapTable (Wertetabelle), cplxDerivative (Ableitung, Drehstreckung), cplxMoebiusSteps
--- In der Umgebung complexplane wird nur das Bild gezeichnet.
+-- In der Umgebung cplxscene wird nur das Bild gezeichnet.
 return function(T)
 local K, B, R, G, Pl, warn = T.K, T.B, T.R, T.G, T.Pl, T.warn
 local Cf, Mb = require("hhgym-complex-calc-conformal"), require("hhgym-complex-calc-moebius")
@@ -297,7 +297,7 @@ local function scene(cmd, C, m, d)
   local V = variable(m)
   if C.q.scene then
     T.plane(C, {}, nil)
-    for k in pairs(ownkeys) do if m[k] and k ~= "grid" and k ~= "grid step" and k ~= "angles" then warn("Option " .. k .. " gehoert zur Umgebung complexplane und wirkt hier nicht") end end
+    for k in pairs(ownkeys) do if m[k] and k ~= "grid" and k ~= "grid step" and k ~= "angles" then warn("Option " .. k .. " gehoert zur Umgebung cplxscene und wirkt hier nicht") end end
     d.right { C = C, m = m, place = m.placing, u = C.V.u }
     hide({ C = C, m = m }, 1)
     return
@@ -620,7 +620,7 @@ T.texts.cplxMapTable = function(a, m, C)
     local s, ok = ztex(w, C.st)
     if not ok then s = "\\approx " .. s end
     top = top .. "&\\displaystyle " .. ztex(z, C.st)
-    low = low .. "&" .. (S[i] and "\\cplxgap{$\\displaystyle " .. s .. "$}" or "\\displaystyle " .. s)
+    low = low .. "&" .. (S[i] and "\\cplxGap{$\\displaystyle " .. s .. "$}" or "\\displaystyle " .. s)
   end
   return "\\ensuremath{\\renewcommand\\arraystretch{1.6}\\begin{array}{c|*{" .. #L .. "}{c}}" .. top .. "\\\\\\hline " .. low .. "\\end{array}}"
 end

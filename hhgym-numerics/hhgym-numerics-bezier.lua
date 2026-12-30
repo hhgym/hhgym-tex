@@ -162,7 +162,7 @@ return function(T)
   function T.cmd.bezierconstruction(q)
     local C = need(q)
     if not C then return end
-    if C.knots or C.weights then T.warn("\\bezierConstruction: nur fuer (nicht rationale) Bezierkurven") return end
+    if C.knots or C.weights then T.warn("\\numBezierConstruction: nur fuer (nicht rationale) Bezierkurven") return end
     local m, rest = T.split_opts(q.opts, T.set("polygon;labels;hull;name;levels;solution"))
     if K.bool(m.polygon, true) then polygon(C, m, "") end
     for _, w in ipairs(T.places(C, q.args[2])) do
@@ -231,7 +231,7 @@ return function(T)
     local m, rest = T.split_opts(q.opts, T.set("parameter;polygon;solution"))
     local p = map(C, C.control)
     local n = #p - 1
-    if n > 12 then T.warn("\\bezierInterpolant: hoechstens 13 Punkte") return end
+    if n > 12 then T.warn("\\numBezierInterpolant: hoechstens 13 Punkte") return end
     local t = { 0 }
     for i = 1, n do t[i+1] = t[i] + (m.parameter == "chordal" and Cu.dist(p[i], p[i+1]) or 1) end
     if m.parameter and m.parameter ~= "chordal" and m.parameter ~= "uniform" then T.warn("parameter: kennt uniform und chordal") end
@@ -252,7 +252,7 @@ return function(T)
       local b = {}
       for i = 1, n + 1 do b[i] = p[i][k] end
       local x = X.solve(A, b)
-      if not x then T.warn("\\bezierInterpolant: zwei gleiche Punkte hintereinander, parameter=uniform verwenden") return end
+      if not x then T.warn("\\numBezierInterpolant: zwei gleiche Punkte hintereinander, parameter=uniform verwenden") return end
       for i = 1, n + 1 do r[i][k] = x[i] end
     end
     T.path(T.sty("bezier interpolant", rest), Cu.bezfit(Cu.piece(function(u)
@@ -276,7 +276,7 @@ return function(T)
       end
     else
       local C = need(q)
-      if not C or not C.knots then T.warn("\\bezierBasis braucht einen Grad oder eine bspline-Kurve") return end
+      if not C or not C.knots then T.warn("\\numBezierBasis braucht einen Grad oder eine bspline-Kurve") return end
       U, a, b = C.knots, C.range[1], C.range[2]
       for i = 1, #U - C.degree - 1 do fs[i] = function(t) return basis(U, i, C.degree, t, b) end end
     end

@@ -196,7 +196,7 @@ return function(A, H)
     end
     return table.concat(out, "\n")
   end
-  -- \astromoon[opts]{date}: Datum oder leer mit elongation= / phase=
+  -- \astroMoon[opts]{date}: Datum oder leer mit elongation= / phase=
   A.moondraw = guard(function(date, spec, lang)
     local Os = K.parse(spec)
     local m = Os.map
@@ -319,7 +319,7 @@ return function(A, H)
   end)
 
   ---------------------------------------------------------------------------
-  -- Finsterniskarten (in mapscene von hhgym-geo)
+  -- Finsterniskarten (in mapscene von hhgym-map)
   ---------------------------------------------------------------------------
   local OR = require('hhgym-astro-calc-orbits')
   local function findeclipse(which, date)

@@ -253,11 +253,11 @@ local function chain(L, o)
     for i = 2, #S do for _ in S[i]:gmatch("\1") do c = c + 1 end end
     local G, i = T.pickgaps(o.gaps, o.seed, c) or {}, 0
     for k = 2, #S do
-      S[k] = S[k]:gsub("\1(.-)\2", function(x) i = i + 1 return G[i] and "\\text{\\arithgap{$" .. x .. "$}}" or x end)
+      S[k] = S[k]:gsub("\1(.-)\2", function(x) i = i + 1 return G[i] and "\\text{\\arithGap{$" .. x .. "$}}" or x end)
     end
   end
   for k = 1, #S do S[k] = S[k]:gsub("[\1\2]", "") end
-  if o.gap and not o.gaps and #S > 1 then S[#S] = "\\text{\\arithgap{$" .. S[#S] .. "$}}" end
+  if o.gap and not o.gaps and #S > 1 then S[#S] = "\\text{\\arithGap{$" .. S[#S] .. "$}}" end
   return S, n, d
 end
 F.parse, F.chain = parse, chain
@@ -348,7 +348,7 @@ local function addsub(C, mm, a, minus)
   end
   local value = minus and A - B or A + B
   local vt = m(F.tex(value, l))
-  if hide then vt = "\\arithgap{" .. vt .. "}" end
+  if hide then vt = "\\arithGap{" .. vt .. "}" end
   -- mehrere Ganze mit fill(i) ueber alle Teile
   local function many(q, d, n, x, y, fill)
     local w, h = F.size(q, d)
@@ -457,7 +457,7 @@ local function area(C, mm, f, g, L, word, opts, vt)
   o:node("arith fraction note, anchor=south", { U * w + 0.2 + tw / 2, -h / 2 + 0.05 }, word[1])
   figure(x, f.d, true)
   o:stage(3)
-  under(C, x + U * w / 2, -V * h, hide and "\\arithgap{" .. m(vt) .. "}" or m(vt), 0.8)
+  under(C, x + U * w / 2, -V * h, hide and "\\arithGap{" .. m(vt) .. "}" or m(vt), 0.8)
   statement(C, mm, L, (x + U * w) / 2, -V * h - 1, hide, opts)
 end
 local function toomany(cmd, f, g)

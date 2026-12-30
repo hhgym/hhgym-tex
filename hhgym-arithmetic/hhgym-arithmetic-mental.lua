@@ -208,7 +208,7 @@ T.texts.arithTermCalculate = function(a, mm, F)
     e = reduceonce(e)
     if e.op and K.bool(mm.steps, true) then L[#L + 1] = show(e, F, mark, true) end
   end
-  if #L > 1 or L[1] ~= final then L[#L + 1] = K.bool(mm.gap, false) and "\\text{\\arithgap{" .. m(final) .. "}}" or final end
+  if #L > 1 or L[1] ~= final then L[#L + 1] = K.bool(mm.gap, false) and "\\text{\\arithGap{" .. m(final) .. "}}" or final end
   if mm.layout == "lines" then
     local t = { "&" .. (L[1]:gsub("^%-", "{-}")) }
     for i = 2, #L do t[i] = "={}&" .. L[i]:gsub("^%-", "{-}") end

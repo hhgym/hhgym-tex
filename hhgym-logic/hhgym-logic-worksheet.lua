@@ -520,7 +520,7 @@ function tasks.culprit(r, en, m, q)
 end
 
 local B = W.new{ stem = "logic", package = "hhgym-logic", tasks = tasks, warn = warn, keys = "expr;sentences",
-  color = "logicsolutioncolor", blank = "\\logicgap", separator = ";\\enspace " }
+  color = "logicsolutioncolor", blank = "\\logicGap", separator = ";\\enspace " }
 X.tasks, X.make = tasks, B.make
 
 ------------------------------------------------------------------------
@@ -586,7 +586,7 @@ function cmd.match(q, out)
   out:emit("\\par}\\noindent")
   for i = 1, n do
     local s = kind == "matrix" and P.formula(ask(q, { expr = E[i] })) or tex(q, E[i])
-    out:emit("\\mbox{(" .. i .. ") $" .. s .. "$: \\logicgap[1.2em]{" .. where[i] .. "}}" .. (i < n and "\\qquad " or "\\par"))
+    out:emit("\\mbox{(" .. i .. ") $" .. s .. "$: \\logicGap[1.2em]{" .. where[i] .. "}}" .. (i < n and "\\qquad " or "\\par"))
   end
 end
 

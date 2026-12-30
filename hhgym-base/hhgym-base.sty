@@ -18,7 +18,7 @@
 %% Die Lua-Module (hhgym-base.lua, -png, -draw, -view ..) liegen im selben Ordner,
 %% die Rechenmodule in hhgym-cas. Die Rechenkerne laden sie mit require.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-base}[2026/12/30 v0.9 Gemeinsame Basis der Sammlung hhgym-tex]
+\ProvidesPackage{hhgym-base}[2026/12/30 v0.10 Gemeinsame Basis der Sammlung hhgym-tex]
 % \hhgym@setversion\lx@version{hhgym-lux}: Versionsnummer aus \ProvidesPackage
 \def\hhgym@setversion#1#2{%
   \edef#1{\expandafter\expandafter\expandafter\hhgym@versionof
@@ -40,6 +40,18 @@
         Bitte #2 installieren. Es wird nicht geladen, #1 rechnet nur mit seinen Lua-Modulen.\MessageBreak
         Please install #2. It is not loaded, #1 only uses its Lua modules.}}}{}}
 \hhgym@needs{hhgym-base}{hhgym-cas}
+
+%--------------------------------------------------------------------------
+% Bibliotheken aller Pakete laden: \hhgymuselibrary{<Paket>}{<Liste>}
+%--------------------------------------------------------------------------
+% <Paket> ohne hhgym-, z. B. \hhgymuselibrary{cartesian}{planes,spheres}.
+% Jedes Paket mit Bibliotheken definiert dafuer \hhgym@use@<Paket>{<Liste>}.
+\newcommand\hhgymuselibrary[2]{%
+  \@ifundefined{hhgym@use@#1}{%
+    \PackageError{hhgym-base}{No libraries known for the package hhgym-#1}{%
+      Load it first with \string\usepackage{hhgym-#1}, or check the name.}}{%
+    \csname hhgym@use@#1\endcsname{#2}}}
+\@onlypreamble\hhgymuselibrary
 
 %--------------------------------------------------------------------------
 % Gemeinsame Einstellungen aller Pakete: \hhgymset{<Schluessel>}

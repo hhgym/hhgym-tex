@@ -93,7 +93,7 @@ T.cmd.arithPeriodCircle = function(_, mm, C, a)
     local s = N.tex(N.fromq(Q.new(p, q)), { lang = C.lang, group = "none", format = "decimal" })
     local l = p .. colon(C.lang) .. q .. "="
     local low = o.bb[2] - 0.2
-    o:node("arith cycle text, anchor=north west", { -r0, low }, m(l .. "{}") .. ((blank or gap) and "\\arithgap{" .. m(s) .. "}" or m(s)))
+    o:node("arith cycle text, anchor=north west", { -r0, low }, m(l .. "{}") .. ((blank or gap) and "\\arithGap{" .. m(s) .. "}" or m(s)))
     o:track(T.width(l .. s) - r0 + 0.4, low - 0.5)
   end
 end
@@ -142,7 +142,7 @@ T.texts.arithPeriodFraction = function(a, mm, F, lang)
   local g = Q.gcd(n, d)
   local r1, r2 = "\\frac{" .. t(n) .. "}{" .. t(d) .. "}", d == g and t(n // g) or "\\frac{" .. t(n // g) .. "}{" .. t(d // g) .. "}"
   local gap = K.bool(mm.gap, false)
-  local function e(v) return gap and "\\arithgap{" .. m(v) .. "}" or v end
+  local function e(v) return gap and "\\arithGap{" .. m(v) .. "}" or v end
   if d > 1 or #L > 1 then put(x, g > 1 and K.bool(mm.reduce, true) and r1 .. "=" .. e(r2) or e(r1)) end
   if mm.layout == "result" then return "\\ensuremath{" .. L[1][2] .. "=" .. e(r2) .. "}" end
   local s1 = {}

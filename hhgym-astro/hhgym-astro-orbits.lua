@@ -37,7 +37,7 @@ return function(A, H)
   ---------------------------------------------------------------------------
   local function getorbit(R, name)
     local s = R.orbit[K.trim(name)]
-    if not s then error("Bahn '" .. name .. "' unbekannt (\\astroorbitdef)", 0) end
+    if not s then error("Bahn '" .. name .. "' unbekannt (\\astroDefineOrbit)", 0) end
     local Om = K.parse(s)
     local m = Om.map
     local mass = q(m.mass or "1 Msun", "Msun")
@@ -84,7 +84,7 @@ return function(A, H)
   end
 
   ---------------------------------------------------------------------------
-  -- \astroorbit
+  -- \astroOrbit
   ---------------------------------------------------------------------------
   local known_orbit = { unit = 1, ["length unit"] = 1, samples = 1, focus = 1, center = 1,
     ["second focus"] = 1, axes = 1, apsides = 1, ["semi axes"] = 1, name = 1, ["nu max"] = 1,
@@ -183,7 +183,7 @@ return function(A, H)
   end)
 
   ---------------------------------------------------------------------------
-  -- \astroorbitpoint
+  -- \astroOrbitPoint
   ---------------------------------------------------------------------------
   local known_point = { unit = 1, ["length unit"] = 1, t = 1, phase = 1, nu = 1, M = 1, E = 1,
     name = 1, radius = 1, velocity = 1, ["velocity scale"] = 1, label = 1,
@@ -226,7 +226,7 @@ return function(A, H)
   end)
 
   ---------------------------------------------------------------------------
-  -- Flaechensatz: \astroorbitsectors (gleiche Zeiten) und \astroorbitarea
+  -- Flaechensatz: \astroOrbitSectors (gleiche Zeiten) und \astroOrbitArea
   ---------------------------------------------------------------------------
   local function sector(o, s, nu1, nu2, n)
     local pts = { "(0,0)" }

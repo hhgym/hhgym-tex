@@ -1,12 +1,12 @@
 % hhgym-waves, Bibliothek / library oscillations
 \hhgymLibrarySection{oscillations}{\de{Schwingungen}\en{oscillations}}\label{sec:oscillations}
-\de{Die Bibliothek beschreibt Schwinger mit \cs{wavedef} wie Wellen, nur mit dem
+\de{Die Bibliothek beschreibt Schwinger mit \cs{waveDefine} wie Wellen, nur mit dem
 Schlüssel \texttt{oscillator}. Alle Befehle des Kerns funktionieren weiter:
-\cs{drawwave} zeichnet das Zeitdiagramm, \cs{wavePoint}, \cs{waveMeasure} und
+\cs{waveDraw} zeichnet das Zeitdiagramm, \cs{wavePoint}, \cs{waveMeasure} und
 \cs{waveValue} arbeiten ebenso. Die Zeit beginnt bei 0; \texttt{0.25T} meint die
 Periode der tatsächlichen Bewegung.}
-\en{The library describes oscillators with \cs{wavedef} like waves, only with the
-key \texttt{oscillator}. All commands of the core still work: \cs{drawwave}
+\en{The library describes oscillators with \cs{waveDefine} like waves, only with the
+key \texttt{oscillator}. All commands of the core still work: \cs{waveDraw}
 draws the time diagram, and \cs{wavePoint}, \cs{waveMeasure} and \cs{waveValue}
 work as before. Time starts at 0; \texttt{0.25T} refers to the period of the
 actual motion.}
@@ -31,10 +31,10 @@ acceleration & \de{Term in \texttt{x}, \texttt{v}, \texttt{t} (\texttt{custom})}
 \end{tabular}
 \end{center}
 \begin{tkzexample}[]
-\wavedef{F}{oscillator=spring, mass=0.5 kg, stiffness=20 N/m,
+\waveDefine{F}{oscillator=spring, mass=0.5 kg, stiffness=20 N/m,
   amplitude=1, damping=0.4}
 \begin{wavescene}[axes=time, length=5, x=1.8cm, x label={$t$ in s}]
-  \drawwave[envelope]{F}
+  \waveDraw[envelope]{F}
   \waveOscillator[center={(-0.9,0)}, time=0.12, project, rest]{F}
   \wavePoint{F}{0.12}
   \node[above] at (3.2,1) {$T=\waveValue{F}{period}$ s,
@@ -48,21 +48,21 @@ amplitude:}
 \begin{tkzexample}[]
 \begin{wavescene}[axes=time, length=5, height=1.3]
   \foreach \D/\c in {0.15/wavecolor, 1/orange, 2.5/violet}
-    {\drawwave[\c]{oscillator=spring, period=2, damping ratio=\D}}
+    {\waveDraw[\c]{oscillator=spring, period=2, damping ratio=\D}}
 \end{wavescene}
 \begin{wavescene}[axes=time, length=6, height=1.3]
-  \drawwave[envelope]{oscillator=spring, period=1, friction=0.06}
+  \waveDraw[envelope]{oscillator=spring, period=1, friction=0.06}
 \end{wavescene}
 \end{tkzexample}
 \de{Bei großer Auslenkung schwingt das Fadenpendel langsamer:}
 \en{With a large amplitude the string pendulum swings more slowly:}
 \begin{tkzexample}[]
-\wavedef{K}{oscillator=pendulum, length=1 m, angle=10}
-\wavedef{G}{oscillator=pendulum, length=1 m, angle=150}
+\waveDefine{K}{oscillator=pendulum, length=1 m, angle=10}
+\waveDefine{G}{oscillator=pendulum, length=1 m, angle=150}
 \begin{wavescene}[axes=time, length=6, x=1.6cm, y=0.01cm, height=170,
     y ticks=90, y label=$\varphi$, x label={$t$ in s}]
-  \drawwave[orange]{K}
-  \drawwave{G}
+  \waveDraw[orange]{K}
+  \waveDraw{G}
   \node[right] at (0.6,215)
     {$T(10^\circ)=\waveValue{K}{period}$ s,\quad
      $T(150^\circ)=\waveValue{G}{period}$ s};
@@ -76,7 +76,7 @@ $\ddot x=a(x,\dot x,t)$, here the Van der Pol oscillator. \texttt{step} is the
 step size (default 0.01).}
 \begin{tkzexample}[]
 \begin{wavescene}[axes=time, length=24, x=0.45cm, height=2.4, x ticks=4]
-  \drawwave{oscillator=custom, acceleration={2*(1-x^2)*v-x},
+  \waveDraw{oscillator=custom, acceleration={2*(1-x^2)*v-x},
     amplitude=0.1}
 \end{wavescene}
 \end{tkzexample}
@@ -110,12 +110,12 @@ time diagram. The coordinate \texttt{mass} is the place of the body.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \wavedef{F}{oscillator=spring, period=1, amplitude=0.8}
+  \waveDefine{F}{oscillator=spring, period=1, amplitude=0.8}
   \waveOscillator[times=0:1T:0.125T, trace, size=0.45, length=1.6]{F}
 \end{tikzpicture}
 \end{tkzexample}
 \begin{tkzexample}[]
-\wavedef{P}{oscillator=pendulum, length=1 m, angle=50}
+\waveDefine{P}{oscillator=pendulum, length=1 m, angle=50}
 \begin{tikzpicture}
   \waveOscillator[angle, forces, path]{P}
   \waveOscillator[center={(6.5,0)}, times=0:0.5T:0.0625T,
@@ -124,7 +124,7 @@ time diagram. The coordinate \texttt{mass} is the place of the body.}
 \end{tkzexample}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \wavedef{F}{oscillator=spring, period=1}
+  \waveDefine{F}{oscillator=spring, period=1}
   \waveOscillator[orientation=right, floor, forces, displacement,
     label=$m$]{F}
 \end{tikzpicture}
@@ -136,10 +136,10 @@ Schwinger schaukelt sich auf, bis sich Antrieb und Dämpfung ausgleichen:}
 \en{With \texttt{drive} the point of suspension moves with this amplitude. The
 oscillation builds up until driving and damping balance:}
 \begin{tkzexample}[]
-\wavedef{E}{oscillator=spring, frequency=1, amplitude=0, drive=0.2,
+\waveDefine{E}{oscillator=spring, frequency=1, amplitude=0, drive=0.2,
   drive frequency=1, damping ratio=0.1}
 \begin{wavescene}[axes=time, length=9]
-  \drawwave{E}
+  \waveDraw{E}
   \waveOscillator[center={(-1,0)}, time=3.2]{E}
   \node[above] at (4.5,1.1) {$A=\waveValue{E}{steady amplitude}$,
     $\varphi=\waveValue{E}{phase lag}^\circ$};
@@ -197,7 +197,7 @@ vertically the velocity divided by $\omega_0$. Both axes thus have the same unit
 \end{hhgymTable}
 \end{NewMacroBox}
 \begin{tkzexample}[]
-\wavedef{P}{oscillator=pendulum, angle=30}
+\waveDefine{P}{oscillator=pendulum, angle=30}
 \begin{wavescene}[axes=plane, domain=-180:180, height=165,
     x=0.021cm, y=0.018cm, x ticks=90, y ticks=60,
     x label=$\varphi$, y label=$\dot\varphi/\omega_0$]
@@ -261,10 +261,10 @@ Die Energie wandert zwischen beiden Pendeln:}
 \en{\texttt{member=K, number=2} denotes the second oscillator of \texttt{K}. The
 energy moves between the two pendulums:}
 \begin{tkzexample}[]
-\wavedef{K}{oscillator=coupled, period=1, coupling=0.1}
+\waveDefine{K}{oscillator=coupled, period=1, coupling=0.1}
 \begin{wavescene}[axes=time, length=11, x=0.8cm, height=1.2]
-  \drawwave[envelope]{member=K, number=1}
-  \drawwave[envelope, orange, shift=-2.6]{member=K, number=2}
+  \waveDraw[envelope]{member=K, number=1}
+  \waveDraw[envelope, orange, shift=-2.6]{member=K, number=2}
   \waveOscillator[center={(-3.6,0.8)}, labels, rest]{K}
   \node[right] at (0,1.5)
     {$T_\mathrm{S}=\waveValue{K}{beat period}$};
@@ -277,7 +277,7 @@ displacements:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \foreach \n in {1,2,3} {%
-    \wavedef{K}{oscillator=coupled, layout=springs, count=3,
+    \waveDefine{K}{oscillator=coupled, layout=springs, count=3,
       frequency=1, mode=\n, amplitude=0.5}
     \waveOscillator[center={(0,-1.2*\n)}, displacement]{K}
     \node[right] at (8,-1.2*\n)
@@ -321,7 +321,7 @@ displacements:}
 \end{tabular}
 \end{center}
 \begin{tkzexample}[]
-\wavedef{P}{oscillator=pendulum, length=1 m, mass=0.2 kg, angle=90}
+\waveDefine{P}{oscillator=pendulum, length=1 m, mass=0.2 kg, angle=90}
 \begin{tabular}{ll}
   $T_0$ & \waveValue{P}{natural period} s\\
   $T$ & \waveValue{P}{period} s\\
@@ -357,7 +357,7 @@ displacements:}
 {\tikzset{wave support/.append style={fill=orange!50},
   wave support line/.append style={draw=red, very thick}}
 \begin{tikzpicture}
-  \wavedef{F}{oscillator=spring, period=1}
+  \waveDefine{F}{oscillator=spring, period=1}
   \waveOscillator[orientation=right, floor, forces, displacement,
     label=$m$]{F}
 \end{tikzpicture}}

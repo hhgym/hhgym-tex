@@ -264,9 +264,9 @@ T.cmd.arithFraction = function(_, mm, C, a)
     end
     if s.kind == "set" and s.count > f.d then
       local r = s.count // f.d * f.n
-      t = t .. (C.lang == "de" and "\\text{ von }" or "\\text{ of }") .. s.count .. "=" .. (K.bool(mm.gap, false) and "\\text{\\arithgap{" .. m(r) .. "}}" or r)
+      t = t .. (C.lang == "de" and "\\text{ von }" or "\\text{ of }") .. s.count .. "=" .. (K.bool(mm.gap, false) and "\\text{\\arithGap{" .. m(r) .. "}}" or r)
       under(C, w / 2, -h, m(t), 2.4)
-    else under(C, w / 2, -h, K.bool(mm.gap, false) and "\\arithgap{" .. m(t) .. "}" or m(t), 1) end
+    else under(C, w / 2, -h, K.bool(mm.gap, false) and "\\arithGap{" .. m(t) .. "}" or m(t), 1) end
   end
 end
 
@@ -339,7 +339,7 @@ T.cmd.arithFractionCompare = function(_, mm, C, a)
   local blank = K.bool(mm.blank, false)
   local function style(k) return paint(C, blank, k == 1 and "arith fraction part" or "arith fraction part 2") end
   local gap = K.bool(mm.gap, false)
-  local rel = gap and "\\mathrel{\\text{\\arithgap{$" .. sign .. "$}}}" or sign
+  local rel = gap and "\\mathrel{\\text{\\arithGap{$" .. sign .. "$}}}" or sign
   local t1, t2 = F.tex(f.n, f.d, f.kind == "mixed"), F.tex(g.n, g.d, g.kind == "mixed")
   local bottom, mid
   o:stage(1)
@@ -429,7 +429,7 @@ local function change(C, mm, f, k, extend)
   end
   local w2, h2 = F.wholes(C, second, { n = n, d = d }, x, y, st2)
   local r = F.tex(t2[1], t2[2])
-  local rr = blank and "\\arithgap{" .. m(r) .. "}" or m(r)
+  local rr = blank and "\\arithGap{" .. m(r) .. "}" or m(r)
   if labels then
     if bar then o:node("arith fraction text, anchor=west", { x + w2 + 0.15, y - h2 / 2 }, rr) o:track(x + w2 + 0.8, y - h2 - 0.15)
     else under(C, x + w2 / 2, y - h2, rr, 1) end
@@ -438,7 +438,7 @@ local function change(C, mm, f, k, extend)
     o:stage(3)
     local op = extend and "\\cdot " or C.lang == "de" and "\\mathbin{:}" or "\\div "
     local e = "\\dfrac{" .. t1[1] .. op .. k .. "}{" .. t1[2] .. op .. k .. "}"
-    under(C, (x + w2) / 2, y - max(h1, h2) - (labels and not bar and 1 or 0), m(F.tex(t1[1], t1[2]) .. "={}") .. (blank and "\\arithgap{" .. m(e) .. "}" or m(e)) .. m("{}={}") .. rr, 3)
+    under(C, (x + w2) / 2, y - max(h1, h2) - (labels and not bar and 1 or 0), m(F.tex(t1[1], t1[2]) .. "={}") .. (blank and "\\arithGap{" .. m(e) .. "}" or m(e)) .. m("{}={}") .. rr, 3)
   end
 end
 local extopts = "shape;size;height;start;labels;blank;statement"
@@ -526,7 +526,7 @@ T.cmd.arithHundredField = function(_, mm, C, a)
     for _, k in ipairs { "hundredths", "decimal", "percent" } do if t[k] then L[#L + 1] = t[k] end end
     local g = K.bool(mm.gap, false)
     local u = {}
-    for i, x in ipairs(L) do u[i] = g and "\\text{\\arithgap{" .. m(x) .. "}}" or x end
+    for i, x in ipairs(L) do u[i] = g and "\\text{\\arithGap{" .. m(x) .. "}}" or x end
     under(C, (count * (S + 0.3) - 0.3) / 2, -S, m(table.concat(u, "=")), g and 4 or 2.8)
   end
 end

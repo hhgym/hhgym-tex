@@ -548,7 +548,7 @@ return function(A, H)
     local sys = systems(m.systems, m, "horizontal; equatorial date")
     local main = m.coords and C.system(m.coords, m.epoch) or sys[1]
     local up = m.up and C.system(m.up, m.epoch) or sys[1]
-    -- Blickrichtung beim Horizont immer von Sueden ueber Osten, wie in celestialscene
+    -- Blickrichtung beim Horizont immer von Sueden ueber Osten, wie in astrocelestialscene
     local cu = {}
     for k, v in pairs(c) do cu[k] = v end
     cu.south = true

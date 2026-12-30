@@ -27,7 +27,7 @@
 %% Die Rechnung erledigen hhgym-numerics*.lua, hhgym-cas-term.lua und
 %% die in den Teilen genannten Module aus hhgym-base (Cache \jobname-num<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-numerics}[2026/12/26 v0.14 Numerische Verfahren Schritt fuer Schritt]
+\ProvidesPackage{hhgym-numerics}[2026/12/30 v0.15 Numerische Verfahren Schritt fuer Schritt]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/25]
@@ -195,10 +195,10 @@
 \def\numPath#1#2{\path[#1]\pgfextra{#2};}
 
 
-% \numgap{<Inhalt>}: leeres Kaestchen, mit Loesungen der Inhalt in derselben Groesse
-\newlength\numgapwidth \setlength\numgapwidth{1.8em}
-\newcommand\numgap[1]{\hhgym@gapbox{\numgapwidth}{\numsolution}{#1}}
-\newcommand\numsolution[1]{\tikz[baseline=(num@s.base)]\node[rectangle, draw=none, fill=none, minimum size=0pt, inner sep=0pt, outer sep=0pt, num solution] (num@s) {#1};}
+% \numGap{<Inhalt>}: leeres Kaestchen, mit Loesungen der Inhalt in derselben Groesse
+\newlength\numGapWidth \setlength\numGapWidth{1.8em}
+\newcommand\numGap[1]{\hhgym@gapbox{\numGapWidth}{\numSolution}{#1}}
+\newcommand\numSolution[1]{\tikz[baseline=(num@s.base)]\node[rectangle, draw=none, fill=none, minimum size=0pt, inner sep=0pt, outer sep=0pt, num solution] (num@s) {#1};}
 \newlength\numlineskip \setlength\numlineskip{4pt}   % Zeilenabstand im Rechenweg
 
 %--------------------------------------------------------------------------
@@ -274,7 +274,7 @@
 %--------------------------------------------------------------------------
 % Bibliotheken
 %--------------------------------------------------------------------------
-\newcommand\usetikznumericslibrary[1]{%
+\newcommand\hhgym@use@numerics[1]{%
   \edef\num@tmp{#1}%
   \@for\num@lib:=\num@tmp\do{%
     \edef\num@lib{\expandafter\num@trim\num@lib\@nil}%
@@ -288,10 +288,10 @@
         }{\PackageError{hhgym-numerics}{Bibliothek '\num@lib' gibt es nicht}{}}%
       }{}%
     \fi}}
-\@onlypreamble\usetikznumericslibrary
+\@onlypreamble\hhgym@use@numerics
 \def\num@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\num@liblist\@empty\else
-  \expandafter\usetikznumericslibrary\expandafter{\num@liblist}
+  \expandafter\hhgym@use@numerics\expandafter{\num@liblist}
 \fi
 
 \endinput

@@ -83,7 +83,7 @@ T.cmd.arithHeron = function(_, mm, C, a)
     local e = L[n].m
     local same = Q.exact(e) and Q.cmp(e * e, z.q) == 0
     local s = m(show(e, false))
-    if gap or blank then s = "\\arithgap{" .. s .. "}" end
+    if gap or blank then s = "\\arithGap{" .. s .. "}" end
     o:node("arith heron text, anchor=north west", { 0, -n * h - 0.15 }, m("\\sqrt{" .. A .. "}" .. (same and "=" or "\\approx ") .. "{}") .. s)
     o:track(3, -n * h - 0.75)
   end
@@ -102,7 +102,7 @@ T.cmd.arithHeronSquares = function(_, mm, C, a)
   local unit = R.num(mm.width, 8) / sum
   local right, low = H.drawsquares(o, L, { style = "arith heron", unit = unit, gap = R.num(mm.distance, 0.5), labels = K.bool(mm.labels, true),
     width = function(s) return T.width(s) end,
-    label = function(q, k) return blank and k > 1 and "\\arithgap{" .. m(show(q)) .. "}" or m(show(q)) end })
+    label = function(q, k) return blank and k > 1 and "\\arithGap{" .. m(show(q)) .. "}" or m(show(q)) end })
   if K.bool(mm.statement, false) then
     o:stage(n + 1)
     local A = N.tex(z, { lang = C.lang, group = C.fmt.group })

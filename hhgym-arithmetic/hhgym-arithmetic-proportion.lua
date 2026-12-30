@@ -360,7 +360,7 @@ T.texts.arithPercentCalculate = function(a, mm, F, lang)
   local steps, gap = K.bool(mm.steps, true), K.bool(mm.gap, false)
   local fr = lines and "\\dfrac" or "\\frac"
   local function P(x) local t, r = S.q(x, 9) return t .. "\\,\\%", r end
-  local function box(t) return gap and "\\text{\\arithgap{$" .. t .. "$}}" or t end
+  local function box(t) return gap and "\\text{\\arithGap{$" .. t .. "$}}" or t end
   local G = V.G and S.z(V.G, 1) or nil
   local W = V.W and S.z(V.W, 1) or nil
   local p0 = V.p and S.z(N.fromq(V.p.q), 9)

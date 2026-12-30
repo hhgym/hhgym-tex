@@ -7,8 +7,8 @@ Gleichung wie das elektrische Feld. Beide Felder sind eigene Felder der Szene
 electric field. Both are separate fields of the scene (\texttt{field=flow},
 \texttt{field=heat}).}
 
-\hhgymMacroSection{uniformflow}
-\begin{NewMacroBox}{uniformflow}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldUniformFlow}
+\begin{NewMacroBox}{fieldUniformFlow}{\oarg{\de{Optionen}\en{options}}}
 \de{Eine Parallelströmung.}\en{A parallel flow.}
 \begin{hhgymTable}
 \OptHead
@@ -18,8 +18,8 @@ electric field. Both are separate fields of the scene (\texttt{field=flow},
 \end{hhgymTable}
 \end{NewMacroBox}
 
-\hhgymMacroSection{obstacle}
-\begin{NewMacroBox}{obstacle}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldObstacle}
+\begin{NewMacroBox}{fieldObstacle}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Ein undurchlässiger Körper, der umströmt wird. Mit einer Zirkulation entsteht ein
 Auftrieb (Magnus-Effekt); \texttt{kutta} wählt sie an einem Tragflügel so, dass die
 Strömung an der Hinterkante glatt abfließt. Benannte Körper liefern die Werte
@@ -42,31 +42,31 @@ smoothly. Named bodies provide the values \texttt{circulation} and \texttt{lift}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
-  \uniformflow[lines=16]
-  \obstacle(0,0)
-  \streamlines
+  \fieldUniformFlow[lines=16]
+  \fieldObstacle(0,0)
+  \fieldStreamlines
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
-  \uniformflow[lines=16]
-  \obstacle[circulation=-7](0,0)
-  \streamlines
+  \fieldUniformFlow[lines=16]
+  \fieldObstacle[circulation=-7](0,0)
+  \fieldStreamlines
 \end{fieldscene}
 \end{tkzexample}
 \begin{tkzexample}[]
 \begin{tikzpicture}
 \begin{fieldscene}[xrange=-2.5:4, yrange=-2:2, scale=0.9]
-  \uniformflow[lines=18]
-  \obstacle[shape=airfoil, naca=2412, width=3, angle=-8, kutta,
+  \fieldUniformFlow[lines=18]
+  \fieldObstacle[shape=airfoil, naca=2412, width=3, angle=-8, kutta,
     name=F](0,0)
-  \pressuremap \streamlines
+  \fieldPressureMap \fieldStreamlines
 \end{fieldscene}
 \node[right] at (3.8,0)
-  {$F_A/\ell = \flValue[precision=2]{F}{lift}$};
+  {$F_A/\ell = \fieldValue[precision=2]{F}{lift}$};
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{flowsource}
-\begin{NewMacroBox}{flowsource}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\hhgymMacroSection{fieldFlowSource}
+\begin{NewMacroBox}{fieldFlowSource}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
 \de{Eine Quelle ($q>0$) oder Senke ($q<0$) der Strömung mit $v=q/(2\pi r)$.}
 \en{A source ($q>0$) or sink ($q<0$) of the flow with $v=q/(2\pi r)$.}
 \begin{hhgymTable}
@@ -79,8 +79,8 @@ smoothly. Named bodies provide the values \texttt{circulation} and \texttt{lift}
 \end{hhgymTable}
 \end{NewMacroBox}
 
-\hhgymMacroSection{vortex}
-\begin{NewMacroBox}{vortex}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\hhgymMacroSection{fieldVortex}
+\begin{NewMacroBox}{fieldVortex}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
 \de{Ein Potentialwirbel mit $v=\Gamma/(2\pi r)$.}
 \en{A potential vortex with $v=\Gamma/(2\pi r)$.}
 \begin{hhgymTable}
@@ -95,64 +95,64 @@ smoothly. Named bodies provide the values \texttt{circulation} and \texttt{lift}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \flowsource[q=2](-2,0) \flowsource[q=-2](2,0)
-  \streamlines
+  \fieldFlowSource[q=2](-2,0) \fieldFlowSource[q=-2](2,0)
+  \fieldStreamlines
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \vortex[circulation=3](-1.2,0) \vortex[circulation=-3](1.2,0)
-  \streamlines
+  \fieldVortex[circulation=3](-1.2,0) \fieldVortex[circulation=-3](1.2,0)
+  \fieldStreamlines
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{streamlines}
-\begin{NewMacroBox}{streamlines}{\oarg{\de{Optionen}\en{options}}}
-\de{Zeichnet Stromlinien; kurz für \cs{fieldlines}\texttt{[field=flow]} mit dem Stil
+\hhgymMacroSection{fieldStreamlines}
+\begin{NewMacroBox}{fieldStreamlines}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet Stromlinien; kurz für \cs{fieldLines}\texttt{[field=flow]} mit dem Stil
 \texttt{fl streamline}.}
-\en{Draws streamlines; short for \cs{fieldlines}\texttt{[field=flow]} with the style
+\en{Draws streamlines; short for \cs{fieldLines}\texttt{[field=flow]} with the style
 \texttt{fl streamline}.}
 \begin{hhgymTable}
 \OptHead
-\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldlines}}\en{all options of \cs{fieldlines}}}
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldLines}}\en{all options of \cs{fieldLines}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
-\hhgymMacroSection{speedmap}
-\begin{NewMacroBox}{speedmap}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldSpeedMap}
+\begin{NewMacroBox}{fieldSpeedMap}{\oarg{\de{Optionen}\en{options}}}
 \de{Färbt die Ebene nach dem Betrag der Geschwindigkeit.}
 \en{Colours the plane by the magnitude of the velocity.}
 \begin{hhgymTable}
 \OptHead
-\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{potentialmap}}\en{all options of \cs{potentialmap}}}
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldPotentialMap}}\en{all options of \cs{fieldPotentialMap}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
-\hhgymMacroSection{pressuremap}
-\begin{NewMacroBox}{pressuremap}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldPressureMap}
+\begin{NewMacroBox}{fieldPressureMap}{\oarg{\de{Optionen}\en{options}}}
 \de{Färbt die Ebene nach dem Druck, der nach Bernoulli dort klein ist, wo die
 Strömung schnell ist.}
 \en{Colours the plane by the pressure, which according to Bernoulli is low where the
 flow is fast.}
 \begin{hhgymTable}
 \OptHead
-\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{potentialmap}}\en{all options of \cs{potentialmap}}}
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldPotentialMap}}\en{all options of \cs{fieldPotentialMap}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
-  \uniformflow[lines=14]
-  \obstacle[shape=ellipse, width=1, height=2.4](0,0)
-  \speedmap \streamlines[black]
+  \fieldUniformFlow[lines=14]
+  \fieldObstacle[shape=ellipse, width=1, height=2.4](0,0)
+  \fieldSpeedMap \fieldStreamlines[black]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.6]
-  \uniformflow[lines=14]
-  \obstacle[shape=ellipse, width=1, height=2.4](0,0)
-  \pressuremap \streamlines[black]
+  \fieldUniformFlow[lines=14]
+  \fieldObstacle[shape=ellipse, width=1, height=2.4](0,0)
+  \fieldPressureMap \fieldStreamlines[black]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{heatbody}
-\begin{NewMacroBox}{heatbody}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldHeatBody}
+\begin{NewMacroBox}{fieldHeatBody}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Ein Körper mit fester, überall gleicher Temperatur (Heizkörper, Kühlblock).}
 \en{A body with a fixed, uniform temperature (radiator, cooling block).}
 \begin{hhgymTable}
@@ -166,8 +166,8 @@ flow is fast.}
 \end{hhgymTable}
 \end{NewMacroBox}
 
-\hhgymMacroSection{insulator}
-\begin{NewMacroBox}{insulator}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldInsulator}
+\begin{NewMacroBox}{fieldInsulator}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Ein Körper, der keine Wärme leitet.}
 \en{A body that does not conduct heat.}
 \begin{hhgymTable}
@@ -182,16 +182,16 @@ flow is fast.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.8]
-  \heatbody[temperature=80, shape=rectangle, width=0.4,
+  \fieldHeatBody[temperature=80, shape=rectangle, width=0.4,
     height=4](-3,0)
-  \heatbody[temperature=20](2.5,0)
-  \insulator[shape=rectangle, width=0.3, height=2](0,-0.6)
-  \temperaturemap \isotherms \heatlines[lines=16]
+  \fieldHeatBody[temperature=20](2.5,0)
+  \fieldInsulator[shape=rectangle, width=0.3, height=2](0,-0.6)
+  \fieldTemperatureMap \fieldIsotherms \fieldHeatLines[lines=16]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{heatconductor}
-\begin{NewMacroBox}{heatconductor}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldHeatConductor}
+\begin{NewMacroBox}{fieldHeatConductor}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Ein Körper, der Wärme besser oder schlechter leitet als seine Umgebung.}
 \en{A body that conducts heat better or worse than its surroundings.}
 \begin{hhgymTable}
@@ -207,15 +207,15 @@ flow is fast.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.8]
-  \heatbody[temperature=80, radius=0.7](-3,0)
-  \heatbody[temperature=20, radius=0.7](3,0)
-  \heatconductor[conductivity=100, shape=rectangle, width=3](0,0)
-  \temperaturemap \isotherms \heatlines[lines=16]
+  \fieldHeatBody[temperature=80, radius=0.7](-3,0)
+  \fieldHeatBody[temperature=20, radius=0.7](3,0)
+  \fieldHeatConductor[conductivity=100, shape=rectangle, width=3](0,0)
+  \fieldTemperatureMap \fieldIsotherms \fieldHeatLines[lines=16]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{heatsource}
-\begin{NewMacroBox}{heatsource}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\hhgymMacroSection{fieldHeatSource}
+\begin{NewMacroBox}{fieldHeatSource}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
 \de{Eine punktförmige Wärmequelle, mit negativer Leistung eine Wärmesenke.}
 \en{A point-like heat source; with negative power a heat sink.}
 \begin{hhgymTable}
@@ -228,11 +228,11 @@ flow is fast.}
 \end{hhgymTable}
 \end{NewMacroBox}
 
-\hhgymMacroSection{heatsheet}
-\begin{NewMacroBox}{heatsheet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
-\de{Eine Platte mit wärmeisoliertem Rand; das Gegenstück zu \cs{conductingsheet}.}
+\hhgymMacroSection{fieldHeatSheet}
+\begin{NewMacroBox}{fieldHeatSheet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\de{Eine Platte mit wärmeisoliertem Rand; das Gegenstück zu \cs{fieldConductingSheet}.}
 \en{A plate with a thermally insulated edge; the counterpart of
-\cs{conductingsheet}.}
+\cs{fieldConductingSheet}.}
 \begin{hhgymTable}
 \ArgHead
 \TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
@@ -246,55 +246,55 @@ flow is fast.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.7]
-  \heatsource[power=2](-1.2,0) \heatsource[power=-2](1.2,0)
-  \isotherms \heatlines
+  \fieldHeatSource[power=2](-1.2,0) \fieldHeatSource[power=-2](1.2,0)
+  \fieldIsotherms \fieldHeatLines
 \end{fieldscene}
 \begin{fieldscene}[xrange=-3.3:3.3, yrange=-1.8:1.8, scale=0.8]
-  \heatsheet(0,0)
-  \heatbody[temperature=100, radius=0.25](-2,-0.8)
-  \heatbody[temperature=0, radius=0.25](2,0.8)
-  \isotherms \heatlines[lines=14]
+  \fieldHeatSheet(0,0)
+  \fieldHeatBody[temperature=100, radius=0.25](-2,-0.8)
+  \fieldHeatBody[temperature=0, radius=0.25](2,0.8)
+  \fieldIsotherms \fieldHeatLines[lines=14]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{heatlines}
-\begin{NewMacroBox}{heatlines}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldHeatLines}
+\begin{NewMacroBox}{fieldHeatLines}{\oarg{\de{Optionen}\en{options}}}
 \de{Zeichnet die Linien des Wärmestroms (Stil \texttt{fl heat line}).}
 \en{Draws the lines of the heat flux (style \texttt{fl heat line}).}
 \begin{hhgymTable}
 \OptHead
-\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldlines}}\en{all options of \cs{fieldlines}}}
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldLines}}\en{all options of \cs{fieldLines}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
-\hhgymMacroSection{isotherms}
-\begin{NewMacroBox}{isotherms}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldIsotherms}
+\begin{NewMacroBox}{fieldIsotherms}{\oarg{\de{Optionen}\en{options}}}
 \de{Zeichnet Linien gleicher Temperatur (Stil \texttt{fl isotherm}).}
 \en{Draws lines of equal temperature (style \texttt{fl isotherm}).}
 \begin{hhgymTable}
 \OptHead
-\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{equipotentials}}\en{all options of \cs{equipotentials}}}
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldEquipotentials}}\en{all options of \cs{fieldEquipotentials}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
-\hhgymMacroSection{temperaturemap}
-\begin{NewMacroBox}{temperaturemap}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldTemperatureMap}
+\begin{NewMacroBox}{fieldTemperatureMap}{\oarg{\de{Optionen}\en{options}}}
 \de{Färbt die Ebene nach der Temperatur.}
 \en{Colours the plane by temperature.}
 \begin{hhgymTable}
 \OptHead
-\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{potentialmap}}\en{all options of \cs{potentialmap}}}
+\TOline{\meta{\de{Option}\en{option}}}{}{\de{alle Optionen von \cs{fieldPotentialMap}}\en{all options of \cs{fieldPotentialMap}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.8]
-  \heatbody[temperature=60, shape=box, width=5, height=3.4,
+  \fieldHeatBody[temperature=60, shape=box, width=5, height=3.4,
     wall=0.3](0,0)
-  \heatbody[temperature=10, radius=0.5](0.8,0.3)
-  \temperaturemap[colormap=viridis]
-  \isotherms[values={20,30,40,50}, white]
-  \heatlines[lines=12, black]
+  \fieldHeatBody[temperature=10, radius=0.5](0.8,0.3)
+  \fieldTemperatureMap[colormap=viridis]
+  \fieldIsotherms[values={20,30,40,50}, white]
+  \fieldHeatLines[lines=12, black]
 \end{fieldscene}
 \end{tkzexample}
 
@@ -320,9 +320,9 @@ flow is fast.}
 {\tikzset{fl isotherm/.append style={draw=red, very thick},
   fl heat conductor/.append style={fill=orange!50}}
 \begin{fieldscene}[xrange=-4:4, yrange=-2.5:2.5, scale=0.8]
-  \heatbody[temperature=80, radius=0.7](-3,0)
-  \heatbody[temperature=20, radius=0.7](3,0)
-  \heatconductor[conductivity=100, shape=rectangle, width=3](0,0)
-  \temperaturemap \isotherms \heatlines[lines=16]
+  \fieldHeatBody[temperature=80, radius=0.7](-3,0)
+  \fieldHeatBody[temperature=20, radius=0.7](3,0)
+  \fieldHeatConductor[conductivity=100, shape=rectangle, width=3](0,0)
+  \fieldTemperatureMap \fieldIsotherms \fieldHeatLines[lines=16]
 \end{fieldscene}}
 \end{tkzexample}

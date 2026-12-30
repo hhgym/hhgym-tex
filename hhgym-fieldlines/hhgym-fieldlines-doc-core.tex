@@ -43,20 +43,20 @@ for \textsf{luadraw} (section~\ref{sec:luadraw}).}
 \section{\de{Grundlagen}\en{Basics}}
 \subsection{\de{Grundprinzip}\en{Basic principle}}
 \de{Eine Zeichnung ist eine Umgebung \texttt{fieldscene}. Darin stehen die
-\emph{Quellen} (\cs{charge}, \cs{coil} \dots) und die gewünschten
-\emph{Darstellungen} (\cs{fieldlines}, \cs{equipotentials} \dots). Am Ende der
+\emph{Quellen} (\cs{fieldCharge}, \cs{fieldCoil} \dots) und die gewünschten
+\emph{Darstellungen} (\cs{fieldLines}, \cs{fieldEquipotentials} \dots). Am Ende der
 Umgebung rechnet Lua die ganze Szene auf einmal.}
 \en{A drawing is a \texttt{fieldscene} environment. It contains the
-\emph{sources} (\cs{charge}, \cs{coil} \dots) and the desired
-\emph{representations} (\cs{fieldlines}, \cs{equipotentials} \dots). At the
+\emph{sources} (\cs{fieldCharge}, \cs{fieldCoil} \dots) and the desired
+\emph{representations} (\cs{fieldLines}, \cs{fieldEquipotentials} \dots). At the
 end of the environment Lua computes the whole scene at once.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.8]
-  \charge(-1.5,0)
-  \charge[q=-1](1.5,0)
-  \fieldlines[red]
-  \equipotentials[blue, dashed]
+  \fieldCharge(-1.5,0)
+  \fieldCharge[q=-1](1.5,0)
+  \fieldLines[red]
+  \fieldEquipotentials[blue, dashed]
 \end{fieldscene}
 \end{tkzexample}
 
@@ -137,16 +137,16 @@ and sorted by depth together with the sources.}
 \begin{tkzexample}[]
 \begin{fieldscene}[3d, view={25}{20}, axes, scale=0.7,
     xrange=-3:3, yrange=-3:3, zrange=-3:3]
-  \charge(0,-1.4,0)
-  \charge[q=-1](0,1.4,0)
-  \equipotentials[blue!50, plane=xy]
-  \fieldlines[lines=14, red!70!black]
+  \fieldCharge(0,-1.4,0)
+  \fieldCharge[q=-1](0,1.4,0)
+  \fieldEquipotentials[blue!50, plane=xy]
+  \fieldLines[lines=14, red!70!black]
 \end{fieldscene}
 \hspace{1cm}
 \begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.7,
     clip=false, sources=false, rotate=30]
-  \charge(0,-1.4) \charge[q=-1](0,1.4)
-  \fieldlines[lines=14, red!70!black]
+  \fieldCharge(0,-1.4) \fieldCharge[q=-1](0,1.4)
+  \fieldLines[lines=14, red!70!black]
   \draw[gray] (-3,-3) rectangle (3,3);
 \end{fieldscene}
 \end{tkzexample}
@@ -161,16 +161,16 @@ the scene exactly:}
 \tdplotsetmaincoords{65}{115}
 \begin{tikzpicture}[scale=0.8]
 \begin{fieldscene}[3d, xrange=-3:3, yrange=-3:3, zrange=-3:3]
-  \coil[axis={0,0,1}, radius=1, length=2, turns=5](0,0,0)
-  \fieldlines[lines=12]
+  \fieldCoil[axis={0,0,1}, radius=1, length=2, turns=5](0,0,0)
+  \fieldLines[lines=12]
 \end{fieldscene}
 \draw[tdplot_main_coords, ->, thick]
   (0,0,-3)--(0,0,3.3) node[above]{$z$};
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{fieldlinesset}
-\begin{NewMacroBox}{fieldlinesset}{\marg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldset}
+\begin{NewMacroBox}{fieldset}{\marg{\de{Optionen}\en{options}}}
 \de{Setzt Voreinstellungen für alle folgenden Szenen, Quellen und Darstellungen
 (lokal zur Gruppe). Es gelten alle Optionen dieser Dokumentation.}
 \en{Sets defaults for all following scenes, sources and representations
@@ -183,14 +183,14 @@ the scene exactly:}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \fieldlinesset{xrange=-2.5:2.5, yrange=-2:2, scale=0.6,
+  \fieldset{xrange=-2.5:2.5, yrange=-2:2, scale=0.6,
     lines=10, arrows={0.25,0.75}}
   \begin{fieldscene}
-    \charge(-1,0) \charge(1,0)
+    \fieldCharge(-1,0) \fieldCharge(1,0)
   \end{fieldscene}
   \begin{scope}[xshift=3.6cm]
     \begin{fieldscene}
-      \charge(-1,0) \charge[q=-2](1,0)
+      \fieldCharge(-1,0) \fieldCharge[q=-2](1,0)
     \end{fieldscene}
   \end{scope}
 \end{tikzpicture}
@@ -198,8 +198,8 @@ the scene exactly:}
 
 %======================================================================
 \section{\de{Punktquellen, Spulen und Leiter}\en{Point sources, coils and wires}}
-\hhgymMacroSection{charge}
-\begin{NewMacroBox}{charge}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
+\hhgymMacroSection{fieldCharge}
+\begin{NewMacroBox}{fieldCharge}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
 \de{Eine Punktladung, gezeichnet als Kugel mit Vorzeichen. Feldlinien beginnen
 an positiven Ladungen und enden an negativen. Mit \texttt{hollow} ist die Ladung
 eine leitende Hohlkugel: Außen wirkt sie wie eine Punktladung, innen ist sie
@@ -226,11 +226,11 @@ unterschiedlicher Größe. Die Zahl der Linien ist proportional zur Ladung.}
 different size. The number of lines is proportional to the charge.}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.75]
-  \charge[q=2, label=$Q$](-1.8,-0.8)
-  \charge[q=-1](1.8,-0.8)
-  \charge[q=-1, ball color=orange](0,1.6)
-  \equipotentials[gray!70]
-  \fieldlines[red!70!black]
+  \fieldCharge[q=2, label=$Q$](-1.8,-0.8)
+  \fieldCharge[q=-1](1.8,-0.8)
+  \fieldCharge[q=-1, ball color=orange](0,1.6)
+  \fieldEquipotentials[gray!70]
+  \fieldLines[red!70!black]
 \end{fieldscene}
 \end{tkzexample}
 
@@ -241,20 +241,20 @@ different size. The number of lines is proportional to the charge.}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
   \foreach \x in {-2.5,-2.25,...,2.5}{
-    \charge[q=0.3, radius=0.08](\x,0.8)
-    \charge[q=-0.3, radius=0.08](\x,-0.8)}
-  \fieldlines[lines=5, proportional=false, no arrows,
+    \fieldCharge[q=0.3, radius=0.08](\x,0.8)
+    \fieldCharge[q=-0.3, radius=0.08](\x,-0.8)}
+  \fieldLines[lines=5, proportional=false, no arrows,
     blue!60!black]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
-  \charge[q=2, radius=1.2, hollow, ball color=red!20](0,0)
-  \equipotentials[gray]
-  \fieldlines[lines=6]
+  \fieldCharge[q=2, radius=1.2, hollow, ball color=red!20](0,0)
+  \fieldEquipotentials[gray]
+  \fieldLines[lines=6]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{mass}
-\begin{NewMacroBox}{mass}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
+\hhgymMacroSection{fieldMass}
+\begin{NewMacroBox}{fieldMass}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
 \de{Eine Masse als homogene Kugel: Außen wirkt sie wie eine Punktmasse, innen
 wächst die Feldstärke linear, das Potential bleibt endlich. Alle Feldlinien
 enden in den Massen (Gravitation zieht nur an).}
@@ -280,23 +280,23 @@ masses with vector arrows. At the point where the attractions cancel, field
 lines meet.}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \mass[m=8.1, radius=0.5, ball color=blue!60](-1.5,0)
-  \mass[m=0.1, radius=0.14, ball color=gray!40](2.5,0)
-  \equipotentials[values={-0.5,-0.75,-1,-1.5,
+  \fieldMass[m=8.1, radius=0.5, ball color=blue!60](-1.5,0)
+  \fieldMass[m=0.1, radius=0.14, ball color=gray!40](2.5,0)
+  \fieldEquipotentials[values={-0.5,-0.75,-1,-1.5,
     -2,-2.5,-3,-4,-6,-8,-12}, green!50!black]
-  \fieldlines[lines=2, arrows={0.6}]
+  \fieldLines[lines=2, arrows={0.6}]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \mass[m=2](-1.5,-0.5)
-  \mass(1.5,-0.8)
-  \mass[m=1.5, label=$M$](0.5,1.6)
-  \fieldvectors[orange!80!black, grid=0.45]
-  \equipotentials[gray]
+  \fieldMass[m=2](-1.5,-0.5)
+  \fieldMass(1.5,-0.8)
+  \fieldMass[m=1.5, label=$M$](0.5,1.6)
+  \fieldVectors[orange!80!black, grid=0.45]
+  \fieldEquipotentials[gray]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{coil}
-\begin{NewMacroBox}{coil}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
+\hhgymMacroSection{fieldCoil}
+\begin{NewMacroBox}{fieldCoil}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
 \de{Eine Zylinderspule. Die Koordinate ist der Mittelpunkt, die Achse zeigt in
 Richtung des Nordpols (Rechte-Hand-Regel für $I>0$). In 2D muss die Achse in
 der Zeichenebene liegen; die Spule erscheint dann im Schnitt: Die Drähte sind
@@ -324,18 +324,18 @@ plane; the coil then appears in section: the wires are circles with a dot
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \coil[angle=90, turns=8, length=3, radius=1, outline](0,0)
-  \fieldlines[lines=10]
+  \fieldCoil[angle=90, turns=8, length=3, radius=1, outline](0,0)
+  \fieldLines[lines=10]
 \end{fieldscene}
 \begin{fieldscene}[3d, view={25}{20}, scale=0.6,
     xrange=-3:3, yrange=-3:3, zrange=-3:3]
-  \coil[axis={0,0,1}, turns=4, length=1.5](0,0,0)
-  \fieldlines[lines=10]
+  \fieldCoil[axis={0,0,1}, turns=4, length=1.5](0,0,0)
+  \fieldLines[lines=10]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{currentloop}
-\begin{NewMacroBox}{currentloop}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
+\hhgymMacroSection{fieldCurrentLoop}
+\begin{NewMacroBox}{fieldCurrentLoop}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
 \de{Eine einzelne kreisförmige Windung (Ringstrom). Ihr Feld wird exakt mit
 den vollständigen elliptischen Integralen berechnet.}
 \en{A single circular turn (current loop). Its field is computed exactly with
@@ -345,7 +345,7 @@ the complete elliptic integrals.}
 \TAline{x,y[,z]}{(0,0)}{\de{Mittelpunkt}\en{centre}}
 \midrule
 \OptHead
-\TOline{angle, axis}{0, \{1,0,0\}}{\de{Richtung der Achse wie bei \cs{coil}}\en{direction of the axis as for \cs{coil}}}
+\TOline{angle, axis}{0, \{1,0,0\}}{\de{Richtung der Achse wie bei \cs{fieldCoil}}\en{direction of the axis as for \cs{fieldCoil}}}
 \TOline{radius}{1}{\de{Radius}\en{radius}}
 \TOline{I}{1}{\de{Strom}\en{current}}
 \TOline{wire radius}{0.08}{\de{Radius der Drahtquerschnitte in 2D}\en{radius of the wire cross-sections in 2D}}
@@ -353,26 +353,26 @@ the complete elliptic integrals.}
 \end{NewMacroBox}
 
 \de{Zwei Ringströme im Abstand des Radius ergeben das Helmholtz-Spulenpaar
-(fertig als \cs{helmholtz}); bei Gegenstrom heben sich die Felder in der Mitte
+(fertig als \cs{fieldHelmholtz}); bei Gegenstrom heben sich die Felder in der Mitte
 auf.}
 \en{Two current loops at a distance equal to their radius form a Helmholtz
-pair (ready-made as \cs{helmholtz}); with opposite currents the fields cancel
+pair (ready-made as \cs{fieldHelmholtz}); with opposite currents the fields cancel
 in the middle.}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \currentloop[radius=1.4](-0.7,0)
-  \currentloop[radius=1.4](0.7,0)
-  \fieldlines[lines=9, arrows={0.25}]
+  \fieldCurrentLoop[radius=1.4](-0.7,0)
+  \fieldCurrentLoop[radius=1.4](0.7,0)
+  \fieldLines[lines=9, arrows={0.25}]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \currentloop[radius=1.4](-0.7,0)
-  \currentloop[radius=1.4, I=-1](0.7,0)
-  \fieldlines[lines=9, arrows={0.25}]
+  \fieldCurrentLoop[radius=1.4](-0.7,0)
+  \fieldCurrentLoop[radius=1.4, I=-1](0.7,0)
+  \fieldLines[lines=9, arrows={0.25}]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{magnet}
-\begin{NewMacroBox}{magnet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
+\hhgymMacroSection{fieldMagnet}
+\begin{NewMacroBox}{fieldMagnet}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y[,z]}\texttt{)}}
 \de{Ein Stabmagnet, modelliert als dicht gewickelte Spule mit 12~Windungen. Die
 Achse zeigt vom Süd- zum Nordpol.}
 \en{A bar magnet, modelled as a densely wound coil with 12 turns. The axis
@@ -382,7 +382,7 @@ points from the south to the north pole.}
 \TAline{x,y[,z]}{(0,0)}{\de{Mittelpunkt}\en{centre}}
 \midrule
 \OptHead
-\TOline{angle, axis}{0, \{1,0,0\}}{\de{Richtung der Achse wie bei \cs{coil}}\en{direction of the axis as for \cs{coil}}}
+\TOline{angle, axis}{0, \{1,0,0\}}{\de{Richtung der Achse wie bei \cs{fieldCoil}}\en{direction of the axis as for \cs{fieldCoil}}}
 \TOline{length}{2}{\de{Länge}\en{length}}
 \TOline{width}{0.6}{\de{Dicke}\en{thickness}}
 \TOline{strength}{1}{\de{Stärke (wie der Strom einer Spule mit 12 Windungen); negativ tauscht die Pole}\en{strength (like the current of a coil with 12 turns); negative swaps the poles}}
@@ -397,20 +397,20 @@ Raum mit beliebiger Achse.}
 in space with an arbitrary axis.}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \magnet(-1.6,0)
-  \magnet(1.6,0)
-  \magnet[angle=60, length=1.4, strength=0.7](0,-2)
-  \fieldlines[lines=8]
+  \fieldMagnet(-1.6,0)
+  \fieldMagnet(1.6,0)
+  \fieldMagnet[angle=60, length=1.4, strength=0.7](0,-2)
+  \fieldLines[lines=8]
 \end{fieldscene}
 \begin{fieldscene}[3d, view={35}{20}, scale=0.6,
     xrange=-3:3, yrange=-3:3, zrange=-3:3]
-  \magnet[axis={1,1,0.5}, length=2, width=0.7](0,-0.5,0)
-  \fieldlines[lines=10, blue!60!black]
+  \fieldMagnet[axis={1,1,0.5}, length=2, width=0.7](0,-0.5,0)
+  \fieldLines[lines=10, blue!60!black]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{wire}
-\begin{NewMacroBox}{wire}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y}\texttt{)}
+\hhgymMacroSection{fieldWire}
+\begin{NewMacroBox}{fieldWire}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{x,y}\texttt{)}
   \de{oder}\en{or} \oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P1}\texttt{)(}\meta{P2}\texttt{)}}
 \de{Ein gerader Leiter. Mit einem Punkt ist er unendlich lang und parallel zur
 $z$-Achse; $I>0$ fließt in Richtung $+z$ (in 2D aus der Zeichenebene heraus).
@@ -436,13 +436,13 @@ Stromstück im Raum:}
 to it a piece of wire in space:}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \wire(-2,0) \wire[I=-2](0,0) \wire(2,0)
-  \fieldlines[lines=6, spacing=0.3]
+  \fieldWire(-2,0) \fieldWire[I=-2](0,0) \fieldWire(2,0)
+  \fieldLines[lines=6, spacing=0.3]
 \end{fieldscene}
 \begin{fieldscene}[3d, view={30}{15}, scale=0.6,
     xrange=-3:3, yrange=-3:3, zrange=-3:3]
-  \wire[I=3](0,0,-2)(0,0,2)
-  \fieldlines[lines=8, spacing=0.6, orange!70!black]
+  \fieldWire[I=3](0,0,-2)(0,0,2)
+  \fieldLines[lines=8, spacing=0.6, orange!70!black]
 \end{fieldscene}
 \end{tkzexample}
 
@@ -455,8 +455,8 @@ elliptische Integral~$K$ berechnet.}
 of many parallel line charges; the field of a ring is computed with the
 elliptic integral~$K$.}
 
-\hhgymMacroSection{rod}
-\begin{NewMacroBox}{rod}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{A}\texttt{)(}\meta{B}\texttt{)}
+\hhgymMacroSection{fieldRod}
+\begin{NewMacroBox}{fieldRod}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{A}\texttt{)(}\meta{B}\texttt{)}
   \de{oder}\en{or} \oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
 \de{Ein geladener Stab. Mit zwei Endpunkten ist er endlich lang (in 2D muss er
 in der Ebene liegen). Mit einem Punkt ist er in 2D unendlich lang und steht
@@ -477,26 +477,26 @@ perpendicular to the drawing plane.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \rod[q=2](-2,-0.5)(2,-0.5)
-  \charge[q=-1](0,1.8)
-  \equipotentials[gray]
-  \fieldlines[lines=6]
+  \fieldRod[q=2](-2,-0.5)(2,-0.5)
+  \fieldCharge[q=-1](0,1.8)
+  \fieldEquipotentials[gray]
+  \fieldLines[lines=6]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \rod[q=1](-1.5,0)
-  \rod[q=-1](1.5,0)
-  \equipotentials[gray]
-  \fieldlines[lines=10]
+  \fieldRod[q=1](-1.5,0)
+  \fieldRod[q=-1](1.5,0)
+  \fieldEquipotentials[gray]
+  \fieldLines[lines=10]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{plate}
-\begin{NewMacroBox}{plate}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldPlate}
+\begin{NewMacroBox}{fieldPlate}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Eine gleichmäßig geladene rechteckige Platte mit Mittelpunkt \meta{M}.
 Zwei Platten mit entgegengesetzter Ladung ergeben einen Kondensator (fertig als
-\cs{capacitor}).}
+\cs{fieldCapacitor}).}
 \en{A uniformly charged rectangular plate with centre \meta{M}. Two plates
-with opposite charge make a capacitor (ready-made as \cs{capacitor}).}
+with opposite charge make a capacitor (ready-made as \cs{fieldCapacitor}).}
 \begin{hhgymTable}
 \ArgHead
 \TAline{M}{(0,0)}{\de{Mittelpunkt}\en{centre}}
@@ -516,19 +516,19 @@ Seiten:}
 sides:}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \plate[q=3, width=3](0,0)
-  \charge[q=-1](2.5,2)
-  \fieldlines[lines=4]
+  \fieldPlate[q=3, width=3](0,0)
+  \fieldCharge[q=-1](2.5,2)
+  \fieldLines[lines=4]
 \end{fieldscene}
 \begin{fieldscene}[3d, view={30}{20}, scale=0.6,
     xrange=-3:3, yrange=-3:3, zrange=-3:3]
-  \plate[q=4, width=2.5, axis={0,0,1}](0,0,0)
-  \fieldlines[lines=4, red!70!black]
+  \fieldPlate[q=4, width=2.5, axis={0,0,1}](0,0,0)
+  \fieldLines[lines=4, red!70!black]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{ringcharge}
-\begin{NewMacroBox}{ringcharge}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldRingCharge}
+\begin{NewMacroBox}{fieldRingCharge}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Ein gleichmäßig geladener Ring mit Mittelpunkt \meta{M}. In 2D erscheint er
 im Schnitt als zwei Ladungen.}
 \en{A uniformly charged ring with centre \meta{M}. In 2D it appears in section
@@ -546,19 +546,19 @@ as two charges.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \ringcharge[q=2, radius=1.5](0,0)
-  \equipotentials[blue!50]
-  \fieldlines[lines=6]
+  \fieldRingCharge[q=2, radius=1.5](0,0)
+  \fieldEquipotentials[blue!50]
+  \fieldLines[lines=6]
 \end{fieldscene}
 \begin{fieldscene}[3d, view={30}{25}, scale=0.6,
     xrange=-3:3, yrange=-3:3, zrange=-3:3]
-  \ringcharge[q=2, radius=1.5, axis={0,0,1}](0,0,0)
-  \fieldlines[lines=6]
+  \fieldRingCharge[q=2, radius=1.5, axis={0,0,1}](0,0,0)
+  \fieldLines[lines=6]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{uniformfield}
-\begin{NewMacroBox}{uniformfield}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldUniform}
+\begin{NewMacroBox}{fieldUniform}{\oarg{\de{Optionen}\en{options}}}
 \de{Legt ein homogenes Feld über die ganze Szene; es überlagert sich mit den
 Feldern der übrigen Quellen. Ein Magnetfeld senkrecht zur Zeichenebene erscheint
 in 2D als Punkte bzw.\ Kreuze.}
@@ -576,15 +576,15 @@ appears in 2D as dots or crosses.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.6]
-  \uniformfield[E={1,0.3}, lines=8]
+  \fieldUniform[E={1,0.3}, lines=8]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.6]
-  \uniformfield[B={0,0,-1}, grid=0.5]
+  \fieldUniform[B={0,0,-1}, grid=0.5]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.6]
-  \uniformfield[E={1,0}]
-  \charge(0,0)
-  \fieldlines[lines=10]
+  \fieldUniform[E={1,0}]
+  \fieldCharge(0,0)
+  \fieldLines[lines=10]
 \end{fieldscene}
 \end{tkzexample}
 
@@ -606,8 +606,8 @@ each other (series of image charges); spheres must not touch. Next to spheres,
 extended sources are approximated by point charges. Conductors of other shapes are
 provided by the library \texttt{matter} (section~\ref{sec:matter}).}
 
-\hhgymMacroSection{groundplane}
-\begin{NewMacroBox}{groundplane}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\hhgymMacroSection{fieldGroundPlane}
+\begin{NewMacroBox}{fieldGroundPlane}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
 \de{Eine geerdete leitende Ebene durch den Punkt \meta{P}. Die Normale zeigt zur
 Seite mit den Ladungen; die andere Seite bleibt feldfrei.}
 \en{A grounded conducting plane through the point \meta{P}. The normal points
@@ -625,19 +625,19 @@ to the side with the charges; the other side stays field-free.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-1:4, scale=0.6]
-  \charge(0,1.8)
-  \groundplane(0,0)
-  \fieldlines[lines=14]
+  \fieldCharge(0,1.8)
+  \fieldGroundPlane(0,0)
+  \fieldLines[lines=14]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-1:4, yrange=-2.5:2.5, scale=0.6]
-  \charge(1.5,0.8) \charge[q=-1](2.5,-1)
-  \groundplane[angle=0, induced=false](0,0)
-  \fieldlines[lines=10]
+  \fieldCharge(1.5,0.8) \fieldCharge[q=-1](2.5,-1)
+  \fieldGroundPlane[angle=0, induced=false](0,0)
+  \fieldLines[lines=10]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{conductingsphere}
-\begin{NewMacroBox}{conductingsphere}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldConductingSphere}
+\begin{NewMacroBox}{fieldConductingSphere}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Eine leitende Kugel, geerdet, isoliert und ungeladen oder isoliert mit einer
 Gesamtladung.}
 \en{A conducting sphere, grounded, isolated and uncharged, or isolated with a
@@ -660,15 +660,15 @@ total charge.}
 \en{An uncharged sphere in a uniform field and next to a point charge:}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \uniformfield[E={1,0}, lines=14]
-  \conductingsphere[radius=1.1, neutral](0,0)
-  \equipotentials[gray]
-  \fieldlines
+  \fieldUniform[E={1,0}, lines=14]
+  \fieldConductingSphere[radius=1.1, neutral](0,0)
+  \fieldEquipotentials[gray]
+  \fieldLines
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \charge(-2.6,0)
-  \conductingsphere[radius=1, neutral](1,0)
-  \fieldlines[lines=14]
+  \fieldCharge(-2.6,0)
+  \fieldConductingSphere[radius=1, neutral](1,0)
+  \fieldLines[lines=14]
 \end{fieldscene}
 \end{tkzexample}
 
@@ -678,22 +678,22 @@ und eine Ladung in der Ecke zweier Ebenen:}
 and a charge in the corner of two planes:}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-2.5:3, scale=0.6]
-  \charge(0,1.5)
-  \conductingsphere(-2,0) \conductingsphere[neutral, radius=0.7](2,0)
-  \groundplane(0,-2)
-  \equipotentials[gray] \fieldlines[lines=20]
+  \fieldCharge(0,1.5)
+  \fieldConductingSphere(-2,0) \fieldConductingSphere[neutral, radius=0.7](2,0)
+  \fieldGroundPlane(0,-2)
+  \fieldEquipotentials[gray] \fieldLines[lines=20]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-0.6:4.5, yrange=-0.6:4.5, scale=0.6]
-  \charge(1.5,1)
-  \groundplane(0,0) \groundplane[angle=0](0,0)
-  \equipotentials[gray] \fieldlines[lines=16]
+  \fieldCharge(1.5,1)
+  \fieldGroundPlane(0,0) \fieldGroundPlane[angle=0](0,0)
+  \fieldEquipotentials[gray] \fieldLines[lines=16]
 \end{fieldscene}
 \end{tkzexample}
 
 %======================================================================
 \section{\de{Darstellungen}\en{Representations}}
-\hhgymMacroSection{fieldlines}
-\begin{NewMacroBox}{fieldlines}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldLines}
+\begin{NewMacroBox}{fieldLines}{\oarg{\de{Optionen}\en{options}}}
 \de{Zeichnet Feldlinien. Bei Ladungen beginnen die Linien an den positiven
 Ladungen; an den negativen kommen nur noch Linien hinzu, die nicht schon von
 einer positiven stammen. So gibt die Liniendichte das Feld richtig wieder. Bei
@@ -716,7 +716,7 @@ all lines end in the masses.}
 \TOline{max length}{auto}{\de{größte Länge einer Linie (Vorgabe 4-fache Bildgröße)}\en{largest length of a line (default 4 times the picture size)}}
 \TOline{max steps}{6000}{\de{größte Zahl von Schritten}\en{largest number of steps}}
 \TOline{field}{auto}{\de{\texttt{electric}, \texttt{magnetic}, \texttt{gravity}}\en{\texttt{electric}, \texttt{magnetic}, \texttt{gravity}}}
-\TOline{on surface}{false}{\de{3D: Linien auf die Fläche von \cs{potentialsurface} legen}\en{3D: put the lines on the surface of \cs{potentialsurface}}}
+\TOline{on surface}{false}{\de{3D: Linien auf die Fläche von \cs{fieldPotentialSurface} legen}\en{3D: put the lines on the surface of \cs{fieldPotentialSurface}}}
 \TOline{\meta{\de{TikZ-Option}\en{TikZ option}}}{}{\de{Stil der Linien (z.\,B. \texttt{red}, \texttt{thick})}\en{style of the lines (e.\,g.\ \texttt{red}, \texttt{thick})}}
 \end{hhgymTable}
 \end{NewMacroBox}
@@ -727,19 +727,19 @@ gedrehten Startpunkten, rechts eigene Startpunkte bei einer Spule:}
 (\texttt{proportional=false}); right: own start points for a coil:}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
-  \charge[q=3](-1,0) \charge[q=-1](1.2,0)
-  \fieldlines[lines=8, proportional=false, start angle=22.5,
+  \fieldCharge[q=3](-1,0) \fieldCharge[q=-1](1.2,0)
+  \fieldLines[lines=8, proportional=false, start angle=22.5,
     arrows={0.2,0.8}, thick]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
-  \coil[angle=90, length=2, turns=6](0,0)
-  \fieldlines[start points={(0,0) (0.4,0) (0.75,0) (1.2,0) (1.8,0)},
+  \fieldCoil[angle=90, length=2, turns=6](0,0)
+  \fieldLines[start points={(0,0) (0.4,0) (0.75,0) (1.2,0) (1.8,0)},
     blue!70!black]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{equipotentials}
-\begin{NewMacroBox}{equipotentials}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldEquipotentials}
+\begin{NewMacroBox}{fieldEquipotentials}{\oarg{\de{Optionen}\en{options}}}
 \de{Zeichnet Äquipotentiallinien (nur elektrische Felder und Gravitation). In 3D
 liegen sie in einer Koordinatenebene.}
 \en{Draws equipotential lines (electric fields and gravity only). In 3D they
@@ -752,26 +752,26 @@ lie in a coordinate plane.}
 \TOline{resolution}{auto}{\de{Gitterweite (Vorgabe 0{,}8\,\% der Bildgröße)}\en{grid width (default 0.8\,\% of the picture size)}}
 \TOline{plane}{xy}{\de{3D: Ebene der Linien (\texttt{xy}, \texttt{xz}, \texttt{yz})}\en{3D: plane of the lines (\texttt{xy}, \texttt{xz}, \texttt{yz})}}
 \TOline{at}{0}{\de{3D: Lage der Ebene (z.\,B. $z$-Wert bei \texttt{plane=xy})}\en{3D: position of the plane (e.\,g.\ $z$ value for \texttt{plane=xy})}}
-\TOline{field, on surface}{auto, false}{\de{wie bei \cs{fieldlines}}\en{as for \cs{fieldlines}}}
+\TOline{field, on surface}{auto, false}{\de{wie bei \cs{fieldLines}}\en{as for \cs{fieldLines}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
-  \charge[q=2](-1,0) \charge[q=-1](1,0)
-  \equipotentials[values={-1,-0.5,0,0.5,1,2,4}, thick, violet]
+  \fieldCharge[q=2](-1,0) \fieldCharge[q=-1](1,0)
+  \fieldEquipotentials[values={-1,-0.5,0,0.5,1,2,4}, thick, violet]
 \end{fieldscene}
 \begin{fieldscene}[3d, view={20}{15}, scale=0.6,
     xrange=-3:3, yrange=-3:3, zrange=-2.5:2.5]
-  \mass[m=3, radius=0.35](-1,0,0)
-  \mass[radius=0.22](1.8,0,0)
-  \equipotentials[plane=xz, gray]
-  \fieldlines[lines=6, brown!70!black]
+  \fieldMass[m=3, radius=0.35](-1,0,0)
+  \fieldMass[radius=0.22](1.8,0,0)
+  \fieldEquipotentials[plane=xz, gray]
+  \fieldLines[lines=6, brown!70!black]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{fieldvectors}
-\begin{NewMacroBox}{fieldvectors}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldVectors}
+\begin{NewMacroBox}{fieldVectors}{\oarg{\de{Optionen}\en{options}}}
 \de{Zeichnet Vektorpfeile auf einem Gitter.}
 \en{Draws vector arrows on a grid.}
 \begin{hhgymTable}
@@ -781,7 +781,7 @@ lie in a coordinate plane.}
 \TOline{scaling}{log}{\de{\texttt{log}: Länge wächst logarithmisch mit der Feldstärke, \texttt{linear}: proportional, \texttt{none}: alle gleich lang}\en{\texttt{log}: length grows logarithmically with the field strength, \texttt{linear}: proportionally, \texttt{none}: all of the same length}}
 \TOline{min distance}{auto}{\de{Mindestabstand zu den Quellen}\en{minimum distance to the sources}}
 \TOline{plane, at}{xy, 0}{\de{3D: Ebene der Pfeile}\en{3D: plane of the arrows}}
-\TOline{field}{auto}{\de{wie bei \cs{fieldlines}}\en{as for \cs{fieldlines}}}
+\TOline{field}{auto}{\de{wie bei \cs{fieldLines}}\en{as for \cs{fieldLines}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
@@ -791,14 +791,14 @@ Leiters mit gleich langen Pfeilen:}
 a wire with arrows of equal length:}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
-  \charge(-1,-1) \charge(1,1)
-  \charge[q=-1](-1,1) \charge[q=-1](1,-1)
-  \fieldvectors[gray, grid=0.4]
-  \fieldlines[lines=10, arrows={0.3}]
+  \fieldCharge(-1,-1) \fieldCharge(1,1)
+  \fieldCharge[q=-1](-1,1) \fieldCharge[q=-1](1,-1)
+  \fieldVectors[gray, grid=0.4]
+  \fieldLines[lines=10, arrows={0.3}]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-3:3, yrange=-3:3, scale=0.6]
-  \wire(0,0)
-  \fieldvectors[scaling=none, grid=0.6, blue]
+  \fieldWire(0,0)
+  \fieldVectors[scaling=none, grid=0.6, blue]
 \end{fieldscene}
 \end{tkzexample}
 
@@ -814,8 +814,8 @@ they need not be closed; they then end after one turn. With \texttt{geometry=pla
 
 %======================================================================
 \section{\de{Teilchenbahnen}\en{Particle trajectories}}
-\hhgymMacroSection{trajectory}
-\begin{NewMacroBox}{trajectory}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{\de{Start}\en{start}}\texttt{)}}
+\hhgymMacroSection{fieldTrajectory}
+\begin{NewMacroBox}{fieldTrajectory}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{\de{Start}\en{start}}\texttt{)}}
 \de{Verfolgt ein Teilchen der Ladung $q$ und Masse $m$ mit der Bewegungsgleichung
 $m\,\ddot{\vec r}=q\,(\vec E+\dot{\vec r}\times\vec B)+m\,\vec g$
 (Runge-Kutta 4.~Ordnung). Die Bahn endet nach der Zeit \texttt{time}, am Rand
@@ -848,16 +848,16 @@ on circles. In crossed fields only the particle with $v=E/B$ flies straight
 on.}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \uniformfield[B={0,0,1}, grid=0.6]
-  \trajectory[q=-1, v={2,0}, mark start](0,-2)
-  \trajectory[q=-1, v={1,0}, blue](0,-2)
+  \fieldUniform[B={0,0,1}, grid=0.6]
+  \fieldTrajectory[q=-1, v={2,0}, mark start](0,-2)
+  \fieldTrajectory[q=-1, v={1,0}, blue](0,-2)
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-2:2, scale=0.6]
-  \uniformfield[E={0,1}, lines=0]
-  \uniformfield[B={0,0,1}, grid=0.5]
-  \trajectory[v={1,0}](-4,0)
-  \trajectory[v={1.5,0}, red](-4,0)
-  \trajectory[v={0.6,0}, blue](-4,0)
+  \fieldUniform[E={0,1}, lines=0]
+  \fieldUniform[B={0,0,1}, grid=0.5]
+  \fieldTrajectory[v={1,0}](-4,0)
+  \fieldTrajectory[v={1.5,0}, red](-4,0)
+  \fieldTrajectory[v={0.6,0}, blue](-4,0)
 \end{fieldscene}
 \end{tkzexample}
 
@@ -865,16 +865,16 @@ on.}
 \en{Deflection in a capacitor (cathode ray tube) and satellite orbits:}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-2:2, scale=0.6]
-  \capacitor[q=6, width=3, gap=1.5](0,0)
-  \fieldlines[lines=2, gray, no arrows]
-  \trajectory[q=-1, v={3,0}](-4,0.2)
-  \trajectory[q=-1, v={4,0}, blue](-4,0.2)
+  \fieldCapacitor[q=6, width=3, gap=1.5](0,0)
+  \fieldLines[lines=2, gray, no arrows]
+  \fieldTrajectory[q=-1, v={3,0}](-4,0.2)
+  \fieldTrajectory[q=-1, v={4,0}, blue](-4,0.2)
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \mass[m=3, radius=0.35](0,0)
-  \trajectory[q=0, v={0,1}, time=40](3,0)
-  \trajectory[q=0, v={0,1.2}, time=40, red](2,0)
-  \trajectory[q=0, v={0,0.6}, time=40, blue](2.5,0)
+  \fieldMass[m=3, radius=0.35](0,0)
+  \fieldTrajectory[q=0, v={0,1}, time=40](3,0)
+  \fieldTrajectory[q=0, v={0,1.2}, time=40, red](2,0)
+  \fieldTrajectory[q=0, v={0,0.6}, time=40, blue](2.5,0)
 \end{fieldscene}
 \end{tkzexample}
 
@@ -883,15 +883,15 @@ on.}
 \begin{tkzexample}[]
 \begin{fieldscene}[3d, view={30}{15}, axes, scale=0.6,
     xrange=-2:2, yrange=-2:2, zrange=-2:3]
-  \uniformfield[B={0,0,2}, lines=0]
-  \trajectory[q=1, v={1.5,0,0.25}, time=16, mark start, red](0,0,-1.5)
+  \fieldUniform[B={0,0,2}, lines=0]
+  \fieldTrajectory[q=1, v={1.5,0,0.25}, time=16, mark start, red](0,0,-1.5)
 \end{fieldscene}
 \end{tkzexample}
 
 %======================================================================
 \section{\de{Potential als Farbbild und Gebirge}\en{Potential as colour map and landscape}}
-\hhgymMacroSection{potentialmap}
-\begin{NewMacroBox}{potentialmap}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldPotentialMap}
+\begin{NewMacroBox}{fieldPotentialMap}{\oarg{\de{Optionen}\en{options}}}
 \de{Unterlegt eine 2D-Szene mit dem Potential als Farbbild (eine PNG-Datei neben
 den Cache-Dateien).}
 \en{Underlays a 2D scene with the potential as a colour map (a PNG file next
@@ -909,20 +909,20 @@ to the cache files).}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \charge(-1.5,0) \charge[q=-1](1.5,0)
-  \potentialmap
-  \equipotentials[black!40]
-  \fieldlines[lines=6, no arrows]
+  \fieldCharge(-1.5,0) \fieldCharge[q=-1](1.5,0)
+  \fieldPotentialMap
+  \fieldEquipotentials[black!40]
+  \fieldLines[lines=6, no arrows]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \mass[m=2](-1.5,0.5) \mass(1.5,-0.5)
-  \potentialmap[colormap=hot, gamma=0.4]
-  \fieldlines[lines=4, white]
+  \fieldMass[m=2](-1.5,0.5) \fieldMass(1.5,-0.5)
+  \fieldPotentialMap[colormap=hot, gamma=0.4]
+  \fieldLines[lines=4, white]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{potentialsurface}
-\begin{NewMacroBox}{potentialsurface}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fieldPotentialSurface}
+\begin{NewMacroBox}{fieldPotentialSurface}{\oarg{\de{Optionen}\en{options}}}
 \de{Zeichnet in einer 3D-Szene das Potential der Quellen in der Ebene $z=0$ als
 Fläche $z=s\cdot V(x,y)$: Bei Massen entsteht der Potentialtrichter, bei
 Ladungen ein Gebirge mit Tälern. Die Höhe wird auf \texttt{zrange} (oder
@@ -946,36 +946,36 @@ equipotentials and sources lie on the surface.}
 \begin{tkzexample}[]
 \begin{fieldscene}[3d, view={-55}{35}, scale=0.5,
     xrange=-4:4, yrange=-4:4, zrange=-3:0.2]
-  \mass[m=2](-1.4,0) \mass(1.8,0.6)
-  \potentialsurface[samples=40]
-  \equipotentials[on surface, black]
+  \fieldMass[m=2](-1.4,0) \fieldMass(1.8,0.6)
+  \fieldPotentialSurface[samples=40]
+  \fieldEquipotentials[on surface, black]
 \end{fieldscene}
 \begin{fieldscene}[3d, view={-50}{30}, scale=0.55,
     xrange=-3:3, yrange=-3:3, zrange=-2:2]
-  \charge(-1.2,0) \charge[q=-1](1.2,0)
-  \potentialsurface[colormap=bwr, height scale=0.8]
-  \fieldlines[on surface, lines=8, no arrows]
+  \fieldCharge(-1.2,0) \fieldCharge[q=-1](1.2,0)
+  \fieldPotentialSurface[colormap=bwr, height scale=0.8]
+  \fieldLines[on surface, lines=8, no arrows]
 \end{fieldscene}
 \end{tkzexample}
 
-\de{Statt des Potentials zeigt \cs{potentialmap} mit \texttt{quantity=magnitude} auch
+\de{Statt des Potentials zeigt \cs{fieldPotentialMap} mit \texttt{quantity=magnitude} auch
 den Betrag des Feldes, etwa die Flussdichte einer Spule (mit \texttt{pressure} den
 Druck einer Strömung):}
-\en{Instead of the potential, \cs{potentialmap} with \texttt{quantity=magnitude} shows
+\en{Instead of the potential, \cs{fieldPotentialMap} with \texttt{quantity=magnitude} shows
 the magnitude of the field, e.\,g.\ the flux density of a coil (with \texttt{pressure}
 the pressure of a flow):}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \coil[length=2.4, turns=8](0,0)
-  \potentialmap[quantity=magnitude, colormap=viridis]
-  \fieldlines[lines=8, white]
+  \fieldCoil[length=2.4, turns=8](0,0)
+  \fieldPotentialMap[quantity=magnitude, colormap=viridis]
+  \fieldLines[lines=8, white]
 \end{fieldscene}
 \end{tkzexample}
 
 %======================================================================
 \section{\de{Hertzscher Dipol und elektromagnetische Welle}\en{Hertzian dipole and electromagnetic wave}}
-\hhgymMacroSection{hertzdipole}
-\begin{NewMacroBox}{hertzdipole}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldHertzDipole}
+\begin{NewMacroBox}{fieldHertzDipole}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Momentaufnahme der elektrischen Feldlinien eines schwingenden Dipols. Im
 Nahfeld ergibt das die Linien des statischen Dipols, außen die abgelösten
 Wirbel (Abschnitt~\ref{sec:math}).}
@@ -999,15 +999,15 @@ vortices (section~\ref{sec:math}).}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-5:5, yrange=-4:4, scale=0.45]
-  \hertzdipole[wavelength=4, phase=40](0,0)
+  \fieldHertzDipole[wavelength=4, phase=40](0,0)
 \end{fieldscene}
 \begin{fieldscene}[xrange=-5:5, yrange=-4:4, scale=0.45]
-  \hertzdipole[wavelength=3, phase=130, angle=0, blue!70!black](0,0)
+  \fieldHertzDipole[wavelength=3, phase=130, angle=0, blue!70!black](0,0)
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{emwave}
-\begin{NewMacroBox}{emwave}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{\de{Start}\en{start}}\texttt{)}}
+\hhgymMacroSection{fieldEMWave}
+\begin{NewMacroBox}{fieldEMWave}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{\de{Start}\en{start}}\texttt{)}}
 \de{Eine ebene elektromagnetische Welle mit $\vec E$ (rot) und $\vec B$ (blau). In
 2D wird nur $\vec E$ gezeichnet.}
 \en{A plane electromagnetic wave with $\vec E$ (red) and $\vec B$ (blue). In
@@ -1031,18 +1031,18 @@ vortices (section~\ref{sec:math}).}
 \begin{tkzexample}[]
 \begin{fieldscene}[3d, view={30}{20}, scale=0.6,
     xrange=-1:7, yrange=-2:2, zrange=-2:2]
-  \emwave[length=6, wavelength=3](0,0,0)
+  \fieldEMWave[length=6, wavelength=3](0,0,0)
 \end{fieldscene}
 \begin{fieldscene}[xrange=-0.5:6.5, yrange=-1.5:1.5, scale=0.6]
-  \emwave[length=6, wavelength=2, polarization={0,1,0},
+  \fieldEMWave[length=6, wavelength=2, polarization={0,1,0},
     vectors per wavelength=12, phase=90](0,0)
 \end{fieldscene}
 \end{tkzexample}
 
 %======================================================================
 \section{\de{Fertige Anordnungen}\en{Ready-made set-ups}}
-\hhgymMacroSection{capacitor}
-\begin{NewMacroBox}{capacitor}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldCapacitor}
+\begin{NewMacroBox}{fieldCapacitor}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Ein Plattenkondensator aus zwei Platten mit $+q$ oben und $-q$ unten (bei
 \texttt{angle=0}).}
 \en{A parallel-plate capacitor of two plates with $+q$ on top and $-q$ below
@@ -1056,24 +1056,24 @@ vortices (section~\ref{sec:math}).}
 \TOline{width}{4}{\de{Breite der Platten}\en{width of the plates}}
 \TOline{gap}{1.6}{\de{Plattenabstand}\en{distance of the plates}}
 \TOline{angle}{0}{\de{Drehung}\en{rotation}}
-\TOline{depth, thickness}{width, 0.1}{\de{wie bei \cs{plate}}\en{as for \cs{plate}}}
+\TOline{depth, thickness}{width, 0.1}{\de{wie bei \cs{fieldPlate}}\en{as for \cs{fieldPlate}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \capacitor[q=4, width=4, gap=2](0,0)
-  \equipotentials[gray]
-  \fieldlines[lines=3]
+  \fieldCapacitor[q=4, width=4, gap=2](0,0)
+  \fieldEquipotentials[gray]
+  \fieldLines[lines=3]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \capacitor[q=4, width=3, gap=1.2, angle=-30](0,0)
-  \fieldlines[lines=3, red!70!black]
+  \fieldCapacitor[q=4, width=3, gap=1.2, angle=-30](0,0)
+  \fieldLines[lines=3, red!70!black]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{helmholtz}
-\begin{NewMacroBox}{helmholtz}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldHelmholtz}
+\begin{NewMacroBox}{fieldHelmholtz}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Zwei Ringströme im Abstand ihres Radius (Helmholtz-Spulenpaar); innen ist das
 Feld nahezu homogen.}
 \en{Two current loops at a distance equal to their radius (Helmholtz pair);
@@ -1092,17 +1092,17 @@ inside, the field is nearly uniform.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \helmholtz[radius=2](0,0)
-  \fieldlines[lines=8]
+  \fieldHelmholtz[radius=2](0,0)
+  \fieldLines[lines=8]
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \helmholtz[radius=2, anti](0,0)
-  \fieldlines[lines=8]
+  \fieldHelmholtz[radius=2, anti](0,0)
+  \fieldLines[lines=8]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{earthmoon}
-\begin{NewMacroBox}{earthmoon}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{\de{Erde}\en{Earth}}\texttt{)}}
+\hhgymMacroSection{fieldEarthMoon}
+\begin{NewMacroBox}{fieldEarthMoon}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{\de{Erde}\en{Earth}}\texttt{)}}
 \de{Erde und Mond mit dem Massenverhältnis $81:1$ (Stile \texttt{fl earth},
 \texttt{fl moon}).}
 \en{Earth and Moon with the mass ratio $81:1$ (styles \texttt{fl earth},
@@ -1119,14 +1119,14 @@ inside, the field is nearly uniform.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:5, yrange=-3:3, scale=0.6]
-  \earthmoon[distance=6](-2.5,0)
-  \potentialmap[colormap=viridis]
-  \fieldlines[lines=2, white]
+  \fieldEarthMoon[distance=6](-2.5,0)
+  \fieldPotentialMap[colormap=viridis]
+  \fieldLines[lines=2, white]
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{currentbalance}
-\begin{NewMacroBox}{currentbalance}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldCurrentBalance}
+\begin{NewMacroBox}{fieldCurrentBalance}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Stromwaage: ein Leiter im homogenen Magnetfeld mit dem Kraftpfeil
 $\vec F=I\,\vec\ell\times\vec B$. Eine reine Ti\emph{k}Z-Zeichnung, auch außerhalb
 von \texttt{fieldscene}.}
@@ -1150,15 +1150,15 @@ $\vec F=I\,\vec\ell\times\vec B$. A pure Ti\emph{k}Z drawing, also outside
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \currentbalance[I=1, B=1, length=3, height=2](0,0)
-  \currentbalance[I=-1, B=1, length=3, height=2, force scale=0.3](5,0)
+  \fieldCurrentBalance[I=1, B=1, length=3, height=2](0,0)
+  \fieldCurrentBalance[I=-1, B=1, length=3, height=2, force scale=0.3](5,0)
 \end{tikzpicture}
 \end{tkzexample}
 
 %======================================================================
 \section{\de{Feldstärke und Werte}\en{Field strength and values}}
-\hhgymMacroSection{fieldstrength}
-\begin{NewMacroBox}{fieldstrength}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\hhgymMacroSection{fieldStrength}
+\begin{NewMacroBox}{fieldStrength}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
 \de{Zeichnet den Feldvektor am Punkt \meta{P} mit seinem Betrag als Beschriftung.}
 \en{Draws the field vector at the point \meta{P} with its magnitude as a
 label.}
@@ -1167,34 +1167,34 @@ label.}
 \TAline{P}{(0,1)}{\de{Punkt}\en{point}}
 \midrule
 \OptHead
-\TOline{field}{auto}{\de{wie bei \cs{fieldlines}}\en{as for \cs{fieldlines}}}
+\TOline{field}{auto}{\de{wie bei \cs{fieldLines}}\en{as for \cs{fieldLines}}}
 \TOline{vector scale}{1}{\de{Länge je Feldeinheit}\en{length per unit of field}}
 \TOline{length}{---}{\de{feste Länge}\en{fixed length}}
 \TOline{digits}{2}{\de{Nachkommastellen der Beschriftung}\en{decimal places of the label}}
 \TOline{comma}{true}{\de{Dezimalkomma}\en{decimal comma}}
 \TOline{value label}{true}{\de{Betrag anschreiben}\en{print the magnitude}}
-\TOline{name}{}{\de{Name für \cs{flValue}}\en{name for \cs{flValue}}}
+\TOline{name}{}{\de{Name für \cs{fieldValue}}\en{name for \cs{fieldValue}}}
 \hhgymPlace{\de{Zahlenwert}\en{value}}{below left}{2mm}
 \end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \helmholtz[radius=2](0,0)
-  \fieldlines[lines=8]
-  \fieldstrength[vector scale=0.6](0,0)
-  \fieldstrength[vector scale=0.6, comma=false, digits=3](0,2)
+  \fieldHelmholtz[radius=2](0,0)
+  \fieldLines[lines=8]
+  \fieldStrength[vector scale=0.6](0,0)
+  \fieldStrength[vector scale=0.6, comma=false, digits=3](0,2)
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{flValue}
-\begin{NewMacroBox}{flValue}{\oarg{\de{Format}\en{format}}\marg{\de{Name}\en{name}}\marg{\de{Größe}\en{quantity}}}
-\de{Gibt nach der Szene einen Wert der Sonde \cs{fieldstrength}\texttt{[name=\meta{Name}]}
-mit \cs{pgfmathprintnumber} aus. \cs{flRawValue}\marg{Name}\marg{Größe} gibt die
+\hhgymMacroSection{fieldValue}
+\begin{NewMacroBox}{fieldValue}{\oarg{\de{Format}\en{format}}\marg{\de{Name}\en{name}}\marg{\de{Größe}\en{quantity}}}
+\de{Gibt nach der Szene einen Wert der Sonde \cs{fieldStrength}\texttt{[name=\meta{Name}]}
+mit \cs{pgfmathprintnumber} aus. \cs{fieldRawValue}\marg{Name}\marg{Größe} gibt die
 rohe Zahl aus (etwa zum Weiterrechnen).}
 \en{After the scene, prints a value of the probe
-\cs{fieldstrength}\texttt{[name=\meta{name}]} with \cs{pgfmathprintnumber}.
-\cs{flRawValue}\marg{name}\marg{quantity} gives the raw number (e.\,g.\ for
+\cs{fieldStrength}\texttt{[name=\meta{name}]} with \cs{pgfmathprintnumber}.
+\cs{fieldRawValue}\marg{name}\marg{quantity} gives the raw number (e.\,g.\ for
 further computations).}
 \begin{hhgymTable}
 \ArgHead
@@ -1214,25 +1214,25 @@ further computations).}
 \begin{tkzexample}[]
 \begin{tikzpicture}
 \begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.75]
-  \charge(-1,0)
-  \charge[q=-1](1,0)
-  \fieldlines[lines=10]
-  \fieldstrength[name=P, vector scale=1.5, value label=false](0,1)
+  \fieldCharge(-1,0)
+  \fieldCharge[q=-1](1,0)
+  \fieldLines[lines=10]
+  \fieldStrength[name=P, vector scale=1.5, value label=false](0,1)
 \end{fieldscene}
 \node[right, align=left] at (2.6,0)
-  {$|\vec E| = \flValue[precision=3]{P}{abs}$\\
-   $E_x = \flValue[precision=3]{P}{x}$\\
-   $E_y = \flValue[precision=3]{P}{y}$\\
-   $\alpha = \flValue[precision=1]{P}{angle}^\circ$\\
-   \de{roh}\en{raw}: \flRawValue{P}{abs}};
+  {$|\vec E| = \fieldValue[precision=3]{P}{abs}$\\
+   $E_x = \fieldValue[precision=3]{P}{x}$\\
+   $E_y = \fieldValue[precision=3]{P}{y}$\\
+   $\alpha = \fieldValue[precision=1]{P}{angle}^\circ$\\
+   \de{roh}\en{raw}: \fieldRawValue{P}{abs}};
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{flProbeFormat}
-\begin{NewMacroBox}{flProbeFormat}{\marg{\de{Zahl}\en{number}}\marg{E|B|G}}
-\de{Setzt die Beschriftung von \cs{fieldstrength}. Vorgabe ist \texttt{\$\#1\$}; das
+\hhgymMacroSection{fieldProbeFormat}
+\begin{NewMacroBox}{fieldProbeFormat}{\marg{\de{Zahl}\en{number}}\marg{E|B|G}}
+\de{Setzt die Beschriftung von \cs{fieldStrength}. Vorgabe ist \texttt{\$\#1\$}; das
 zweite Argument nennt das Feld. Mit \cs{renewcommand} lässt sie sich ändern.}
-\en{Typesets the label of \cs{fieldstrength}. The default is \texttt{\$\#1\$}; the
+\en{Typesets the label of \cs{fieldStrength}. The default is \texttt{\$\#1\$}; the
 second argument names the field. It can be changed with \cs{renewcommand}.}
 \begin{hhgymTable}
 \ArgHead
@@ -1242,19 +1242,19 @@ second argument names the field. It can be changed with \cs{renewcommand}.}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
-\renewcommand\flProbeFormat[2]{$|\vec #2|=#1$}
+\renewcommand\fieldProbeFormat[2]{$|\vec #2|=#1$}
 \begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.75]
-  \charge(-1,0) \charge[q=-1](1,0)
-  \fieldlines[lines=10, gray]
-  \fieldstrength[vector scale=1.5](0,1)
-  \fieldstrength[vector scale=1.5](-1.8,-1)
+  \fieldCharge(-1,0) \fieldCharge[q=-1](1,0)
+  \fieldLines[lines=10, gray]
+  \fieldStrength[vector scale=1.5](0,1)
+  \fieldStrength[vector scale=1.5](-1.8,-1)
 \end{fieldscene}
 \end{tkzexample}
 
 %======================================================================
 \section{\de{Animationen}\en{Animations}}
-\hhgymMacroSection{fieldanimation}
-\begin{NewMacroBox}{fieldanimation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Bild}\en{picture}}}
+\hhgymMacroSection{fieldAnimate}
+\begin{NewMacroBox}{fieldAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\de{Makro}\en{macro}}\marg{\de{Bild}\en{picture}}}
 \de{Wiederholt ein Bild und lässt dabei eine Größe laufen, die unter dem Namen
 \meta{Makro} benutzt wird. Es entsteht eine Animation (Paket \textsf{animate} laden;
 sie läuft im Adobe Reader und anderen Programmen mit JavaScript) oder für den Druck
@@ -1281,37 +1281,37 @@ computed once and stored in the cache.}
 \end{NewMacroBox}
 
 \begin{tkzltxexample}[]
-\fieldanimation[from=0.4, to=6.4, frames=16]{\T}{%
+\fieldAnimate[from=0.4, to=6.4, frames=16]{\T}{%
   \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-    \uniformfield[B={0,0,1}, grid=0.6]
-    \trajectory[q=-1, v={2,0}, time=\T, particle](0,-2)
+    \fieldUniform[B={0,0,1}, grid=0.6]
+    \fieldTrajectory[q=-1, v={2,0}, time=\T, particle](0,-2)
   \end{fieldscene}}
 \end{tkzltxexample}
 \begin{center}
-\fieldanimation[from=0.4, to=6.4, frames=16]{\T}{%
+\fieldAnimate[from=0.4, to=6.4, frames=16]{\T}{%
   \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-    \uniformfield[B={0,0,1}, grid=0.6]
-    \trajectory[q=-1, v={2,0}, time=\T, particle](0,-2)
+    \fieldUniform[B={0,0,1}, grid=0.6]
+    \fieldTrajectory[q=-1, v={2,0}, time=\T, particle](0,-2)
   \end{fieldscene}}
 \end{center}
 \begin{tkzltxexample}[]
-\fieldanimation[mode=filmstrip, from=-1.5, to=1.5, frames=4,
+\fieldAnimate[mode=filmstrip, from=-1.5, to=1.5, frames=4,
     label={$q=\pgfmathprintnumber[fixed]{#1}$}]{\x}{%
   \begin{fieldscene}[xrange=-2.4:2.4, yrange=-2:2, scale=0.65]
-    \charge(-1.2,0) \charge[q=\x](1.2,0)
-    \fieldlines[lines=10]
+    \fieldCharge(-1.2,0) \fieldCharge[q=\x](1.2,0)
+    \fieldLines[lines=10]
   \end{fieldscene}}
 \end{tkzltxexample}
 \begin{center}
-\fieldanimation[mode=filmstrip, from=-1.5, to=1.5, frames=4,
+\fieldAnimate[mode=filmstrip, from=-1.5, to=1.5, frames=4,
     label={$q=\pgfmathprintnumber[fixed]{#1}$}]{\x}{%
   \begin{fieldscene}[xrange=-2.4:2.4, yrange=-2:2, scale=0.65]
-    \charge(-1.2,0) \charge[q=\x](1.2,0)
-    \fieldlines[lines=10]
+    \fieldCharge(-1.2,0) \fieldCharge[q=\x](1.2,0)
+    \fieldLines[lines=10]
   \end{fieldscene}}
 \end{center}
 
-% Kapitel der Dokumentation zu geometry=planar, \fieldregion, \fieldanimation
+% Kapitel der Dokumentation zu geometry=planar, \fieldRegion, \fieldAnimate
 % und den Bibliotheken matter, flow, induction, hertz, worksheet
 % (wird von hhgym-fieldlines-doc-body.tex eingelesen).
 
@@ -1339,17 +1339,17 @@ this computation on by themselves.}
 \en{Two magnets, left as a spatial section, right planar:}
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-5:5, yrange=-3:3, scale=0.6]
-  \magnet(-1.6,1) \magnet[angle=90](1.6,0)
-  \fieldlines
+  \fieldMagnet(-1.6,1) \fieldMagnet[angle=90](1.6,0)
+  \fieldLines
 \end{fieldscene}
 \begin{fieldscene}[xrange=-5:5, yrange=-3:3, scale=0.6, geometry=planar]
-  \magnet(-1.6,1) \magnet[angle=90](1.6,0)
-  \fieldlines
+  \fieldMagnet(-1.6,1) \fieldMagnet[angle=90](1.6,0)
+  \fieldLines
 \end{fieldscene}
 \end{tkzexample}
 
-\hhgymMacroSection{fieldregion}
-\begin{NewMacroBox}{fieldregion}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{A}\texttt{)(}\meta{B}\texttt{)}}
+\hhgymMacroSection{fieldRegion}
+\begin{NewMacroBox}{fieldRegion}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{A}\texttt{)(}\meta{B}\texttt{)}}
 \de{Ein homogenes Feld, das nur im Rechteck mit den Ecken \meta{A} und \meta{B}
 besteht (nur 2D). Es wirkt auf Teilchenbahnen und Leiterschleifen.}
 \en{A uniform field that exists only in the rectangle with the corners \meta{A}
@@ -1369,13 +1369,13 @@ and \meta{B} (2D only). It acts on particle trajectories and conductor loops.}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \fieldregion[B=-1](-2,-2)(2,2)
-  \trajectory[v={2,0}](-4,0)
-  \trajectory[v={3.5,0}, blue](-4,0)
+  \fieldRegion[B=-1](-2,-2)(2,2)
+  \fieldTrajectory[v={2,0}](-4,0)
+  \fieldTrajectory[v={3.5,0}, blue](-4,0)
 \end{fieldscene}
 \begin{fieldscene}[xrange=-4:4, yrange=-3:3, scale=0.6]
-  \fieldregion[E={0,-1}](-2,-2)(1,2)
-  \trajectory[q=-1, v={2,0}](-4,-0.5)
+  \fieldRegion[E={0,-1}](-2,-2)(1,2)
+  \fieldTrajectory[q=-1, v={2,0}](-4,-0.5)
 \end{fieldscene}
 \end{tkzexample}
 
@@ -1567,12 +1567,12 @@ compiled with LuaLaTeX.)}}
 \item \de{Äquipotentialflächen in 3D werden als Linien in einer Ebene gezeigt.}
   \en{Equipotential surfaces in 3D are shown as lines in a plane.}
 \item \de{Körper beliebiger Form (\texttt{matter}, \texttt{flow}) gibt es nur im ebenen
-  Problem; \cs{groundplane} lässt sich mit ihnen nicht kombinieren (stattdessen einen
-  breiten \cs{conductor} nehmen). Alle Körper einer Szene haben zusammen höchstens 900
+  Problem; \cs{fieldGroundPlane} lässt sich mit ihnen nicht kombinieren (stattdessen einen
+  breiten \cs{fieldConductor} nehmen). Alle Körper einer Szene haben zusammen höchstens 900
   Randelemente.}
   \en{Bodies of arbitrary shape (\texttt{matter}, \texttt{flow}) exist only in the
-  planar problem; \cs{groundplane} cannot be combined with them (use a wide
-  \cs{conductor} instead). All bodies of a scene together have at most 900 boundary
+  planar problem; \cs{fieldGroundPlane} cannot be combined with them (use a wide
+  \cs{fieldConductor} instead). All bodies of a scene together have at most 900 boundary
   elements.}
 \item \de{Ferromagnete sind linear, ohne Sättigung und Hysterese; Ströme und Magnete
   dürfen nicht im Innern eines magnetisierbaren Körpers liegen.}
@@ -1683,8 +1683,8 @@ dash marks styles that draw nothing on their own.}
     fl field line/.append style={line width=0.8pt},
     fl arrow/.append style={red}}
   \begin{fieldscene}[xrange=-3:3, yrange=-2:2, scale=0.7]
-    \charge(-1.2,0) \charge[q=-1](1.2,0)
-    \fieldlines[lines=10]
+    \fieldCharge(-1.2,0) \fieldCharge[q=-1](1.2,0)
+    \fieldLines[lines=10]
   \end{fieldscene}
 \end{tikzpicture}
 \end{tkzexample}

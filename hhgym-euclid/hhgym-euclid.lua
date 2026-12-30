@@ -568,7 +568,7 @@ function E.run(q)
   end
   scene.tex[#scene.tex + 1] = here
   tex.sprint("\\gdef\\euclidStepCount{" .. f.steps .. "}")
-  E.maxstep = max(E.maxstep or 1, f.steps)       -- fuer \euclidSteps
+  E.maxstep = max(E.maxstep or 1, f.steps)       -- fuer \euclidStages
   for _, l in ipairs(f.lines) do
     if not q.upto or l[1] <= q.upto then
       scene.tex[#scene.tex + 1] = l[2]

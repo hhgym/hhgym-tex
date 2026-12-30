@@ -513,7 +513,7 @@ function B.position(N, o)
     end
   end
   local T, why = F.closed(w)
-  return { rows = T, why = why, kind = r.kind, points = r.points, circle = r.circle, text = who .. " " .. what .. ".", gap = who .. " \\cartgap{" .. what .. "}." }
+  return { rows = T, why = why, kind = r.kind, points = r.points, circle = r.circle, text = who .. " " .. what .. ".", gap = who .. " \\cartGap{" .. what .. "}." }
 end
 
 ------------------------------------------------------------------------

@@ -6,13 +6,13 @@
 %%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
 %% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
 %%
-%% Kern: Wellen entlang einer Linie. \wavedef benennt eine Welle (sinusfoermig,
+%% Kern: Wellen entlang einer Linie. \waveDefine benennt eine Welle (sinusfoermig,
 %% Rechteck, Wellenberg, Wellengruppe, Reflexion, Ueberlagerung), kurze Befehle
 %% zeichnen Momentbild, Zeitdiagramm, Einhuellende, Knoten, Teilchen, Zeiger.
 %% Die Rechnung erledigen hhgym-waves.lua und hhgym-waves-calc-waves.lua
 %% (Cache \jobname-wv<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-waves}[2026/12/26 v0.9 Schwingungen und Wellen mit TikZ]
+\ProvidesPackage{hhgym-waves}[2026/12/30 v0.10 Schwingungen und Wellen mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,patterns}
 \RequirePackage{hhgym-base}[2026/12/24]
@@ -91,13 +91,13 @@
 }
 
 %--------------------------------------------------------------------------
-% Wellen benennen: \wavedef{<Name>}{<Beschreibung>} (bis zum Ende der Gruppe)
+% Wellen benennen: \waveDefine{<Name>}{<Beschreibung>} (bis zum Ende der Gruppe)
 %--------------------------------------------------------------------------
 \def\wv@defs{}
-\newcommand\wavedef[2]{%
+\newcommand\waveDefine[2]{%
   \begingroup
-    \protected@edef\wv@tmp{{[==[#1]==],[==[\ifcsname wv@opt@wavedef\endcsname
-      \csname wv@opt@wavedef\endcsname,\fi#2]==]},}%
+    \protected@edef\wv@tmp{{[==[#1]==],[==[\ifcsname wv@opt@waveDefine\endcsname
+      \csname wv@opt@waveDefine\endcsname,\fi#2]==]},}%
     \edef\wv@tmp{\endgroup\def\noexpand\wv@defs{\unexpanded\expandafter{\wv@defs}%
       \unexpanded\expandafter{\wv@tmp}}}%
   \wv@tmp}
@@ -205,7 +205,7 @@
   \or
     \expandafter\newcommand\csname#1\endcsname[3][]{\wv@do{#2}{#1}{##1}{\wv@arg{##2}\wv@arg{##3}}}%
   \fi}
-\wv@new{drawwave}{draw}{1}
+\wv@new{waveDraw}{draw}{1}
 \wv@new{waveEnvelope}{envelope}{1}
 \wv@new{waveNodes}{nodes}{1}
 \wv@new{wavePoint}{point}{2}
@@ -243,7 +243,7 @@
 %--------------------------------------------------------------------------
 % Bibliotheken
 %--------------------------------------------------------------------------
-\newcommand\usetikzwaveslibrary[1]{%
+\newcommand\hhgym@use@waves[1]{%
   \edef\wv@tmp{#1}%
   \@for\wv@lib:=\wv@tmp\do{%
     \edef\wv@lib{\expandafter\wv@trim\wv@lib\@nil}%
@@ -255,10 +255,10 @@
         \makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzwaveslibrary
+\@onlypreamble\hhgym@use@waves
 \def\wv@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\wv@liblist\@empty\else
-  \expandafter\usetikzwaveslibrary\expandafter{\wv@liblist}
+  \expandafter\hhgym@use@waves\expandafter{\wv@liblist}
 \fi
 
 \endinput

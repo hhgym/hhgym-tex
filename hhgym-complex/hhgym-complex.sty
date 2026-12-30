@@ -6,7 +6,7 @@
 %%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
 %% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
 %%
-%% Kern: Gausssche Zahlenebene (Umgebung complexplane), Punkte und Zeiger,
+%% Kern: Gausssche Zahlenebene (Umgebung cplxscene), Punkte und Zeiger,
 %% Umrechnung zwischen kartesischer Form, Polarform und Exponentialform,
 %% einzelne Werte. Bibliotheken: operations (Rechenarten),
 %% roots (Potenzen, Wurzeln, Gleichungen), geometry (Ortsmengen, Abbildungen),
@@ -20,7 +20,7 @@
 %% Die Rechnung erledigen hhgym-complex*.lua und hhgym-cas-gaussian.lua
 %% (Cache \jobname-cplx<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-complex}[2026/12/27 v0.11 Komplexe Zahlen im Bild und als Rechenweg]
+\ProvidesPackage{hhgym-complex}[2026/12/30 v0.12 Komplexe Zahlen im Bild und als Rechenweg]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/25]
@@ -119,7 +119,7 @@
 % Zeichnen: \cplx@draw{<Befehl ohne \>}{<Optionen>}{<Argumente>}
 %--------------------------------------------------------------------------
 \def\cplx@arg#1{[==[#1]==],}
-\let\cplx@plane\@empty                  % Ausschnitt der Umgebung complexplane
+\let\cplx@plane\@empty                  % Ausschnitt der Umgebung cplxscene
 \def\cplx@draw#1#2#3{%
   \begingroup
     \hhgym@setlang
@@ -162,14 +162,14 @@
 \def\cplxZ{\pgfpathclose}
 \def\cplxPath#1#2{\path[#1]\pgfextra{#2};}
 
-% Umgebung complexplane: eigenes Bild oder, in einer tikzpicture, ein Bereich darin
+% Umgebung cplxscene: eigenes Bild oder, in einer tikzpicture, ein Bereich darin
 \newif\ifcplx@own
-\newenvironment{complexplane}[1][]{%
+\newenvironment{cplxscene}[1][]{%
   \ifpgfpicture\cplx@ownfalse\begin{scope}\else
     \cplx@owntrue\begin{tikzpicture}[baseline=(current bounding box.center)]\fi
   \let\cplx@plane\@empty
   \gdef\cplx@newplane{-4,4,-4,4,0.75}\gdef\cplx@newkeys{x=0.75cm,y=0.75cm}%
-  \cplx@draw{complexplane}{#1}{}%
+  \cplx@draw{cplxscene}{#1}{}%
   \let\cplx@plane\cplx@newplane
   \expandafter\tikzset\expandafter{\cplx@newkeys}%
   \ignorespaces
@@ -180,9 +180,9 @@
 %--------------------------------------------------------------------------
 % Luecken: leeres Kaestchen, mit Loesungen der Inhalt in derselben Groesse
 %--------------------------------------------------------------------------
-\newlength\cplxgapwidth \setlength\cplxgapwidth{1.8em}
-\newcommand\cplxgap[1]{\hhgym@gapbox{\cplxgapwidth}{\cplxsolution}{#1}}
-\newcommand\cplxsolution[1]{\tikz[baseline=(cplx@s.base)]\node[rectangle, draw=none, fill=none, minimum size=0pt, inner sep=0pt, outer sep=0pt, cplx solution] (cplx@s) {#1};}
+\newlength\cplxGapWidth \setlength\cplxGapWidth{1.8em}
+\newcommand\cplxGap[1]{\hhgym@gapbox{\cplxGapWidth}{\cplxSolution}{#1}}
+\newcommand\cplxSolution[1]{\tikz[baseline=(cplx@s.base)]\node[rectangle, draw=none, fill=none, minimum size=0pt, inner sep=0pt, outer sep=0pt, cplx solution] (cplx@s) {#1};}
 \newlength\cplxlineskip \setlength\cplxlineskip{4pt}   % Zeilenabstand im Rechenweg
 
 %--------------------------------------------------------------------------
@@ -205,7 +205,7 @@
 %--------------------------------------------------------------------------
 % Bibliotheken
 %--------------------------------------------------------------------------
-\newcommand\usetikzcomplexlibrary[1]{%
+\newcommand\hhgym@use@complex[1]{%
   \edef\cplx@tmp{#1}%
   \@for\cplx@lib:=\cplx@tmp\do{%
     \edef\cplx@lib{\expandafter\cplx@trim\cplx@lib\@nil}%
@@ -219,10 +219,10 @@
         }{\PackageError{hhgym-complex}{Bibliothek '\cplx@lib' gibt es nicht}{}}%
       }{}%
     \fi}}
-\@onlypreamble\usetikzcomplexlibrary
+\@onlypreamble\hhgym@use@complex
 \def\cplx@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\cplx@liblist\@empty\else
-  \expandafter\usetikzcomplexlibrary\expandafter{\cplx@liblist}
+  \expandafter\hhgym@use@complex\expandafter{\cplx@liblist}
 \fi
 
 \endinput

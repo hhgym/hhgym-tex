@@ -191,7 +191,7 @@ function SP.light(m)
     local f0 = f
     s.f = function(l) return max(0, f0(l)) end
     s.a, s.b = a, b
-  elseif m.astro then                               -- Beschreibung wie in hhgym-astro (\astrospectrum)
+  elseif m.astro then                               -- Beschreibung wie in hhgym-astro (\astroSpectrum)
     local spec = m["astro spec"] or m.astro
     local q, err
     if spec:find("=") then q, err = require("hhgym-lux-calc-radiation").spectrum(spec)

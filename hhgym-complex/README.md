@@ -36,10 +36,10 @@ Mit `animation` werden aus den Schritten Filme und Folien.
 ```latex
 \usepackage{hhgym-complex}
 
-\begin{complexplane}[domain=-1:5, range=-1:5, grid=polar]
+\begin{cplxscene}[domain=-1:5, range=-1:5, grid=polar]
   \cplxNumber{z}{3+4i}
   \cplxPointer[components, modulus, angle]{z}
-\end{complexplane}
+\end{cplxscene}
 
 \cplxForms{3+4i}
 ```
@@ -50,16 +50,16 @@ Mit `animation` werden aus den Schritten Filme und Folien.
 
 | Befehl | Inhalt |
 |---|---|
-| `complexplane` | Umgebung: Gaußsche Zahlenebene mit kartesischem oder polarem Gitter |
+| `cplxscene` | Umgebung: Gaußsche Zahlenebene mit kartesischem oder polarem Gitter |
 | `\cplxNumber` | eine Zahl speichern |
 | `\cplxPoint`, `\cplxPointer` | Punkte und Zeiger mit Real- und Imaginärteil, Betrag und Winkel |
 | `\cplxForms` | Umrechnung zwischen den Formen als Rechenweg |
 | `\cplxValue`, `\cplxRawValue`, `\cplxStore` | einzelne Werte |
-| `\cplxgap`, `\cplxsolution`, `\cplxset`, `\cplxi` | Lücken, Lösungen, Voreinstellungen, imaginäre Einheit |
+| `\cplxGap`, `\cplxSolution`, `\cplxset`, `\cplxi` | Lücken, Lösungen, Voreinstellungen, imaginäre Einheit |
 
 ## Bibliotheken
 
-Geladen mit `\usetikzcomplexlibrary{operations,roots,geometry,euclidean,mappings,coloring,sphere,analysis,phasors,iteration,animation}` oder als Paketoption.
+Geladen mit `\hhgymuselibrary{complex}{operations,roots,geometry,euclidean,mappings,coloring,sphere,analysis,phasors,iteration,animation}` oder als Paketoption.
 
 | Bibliothek | Befehle | Inhalt |
 |---|---|---|

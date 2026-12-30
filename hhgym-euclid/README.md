@@ -24,7 +24,7 @@ Namen, `paper` legt Karo-, Punkt- oder Millimeterpapier unter die Figur, `blanks
 ```latex
 \usepackage{hhgym-euclid}
 \usepackage[constructions,loci,trig,surveying,intercept,pythagoras,circles,centers,polygons,mappings,classics,space,animation]{hhgym-euclid}   % oder gleich mit Bibliotheken
-\usetikzeuclidlibrary{trig}       % oder später in der Präambel
+\hhgymuselibrary{euclid}{trig}       % oder später in der Präambel
 
 \begin{euclidscene}
   \euclidTriangle[a=3, b=4, c=5, values]{A,B,C}

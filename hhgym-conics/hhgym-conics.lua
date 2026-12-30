@@ -10,13 +10,13 @@
 --      Kruemmung, Evolute, Abschneiden).  Bewusst unabhaengig gehalten, damit
 --      ein spaeteres Paket hhgym-curves sie uebernehmen kann.
 --   3. conic: ebene Kegelschnitte (Normalform <-> allgemeine Gleichung)
---   4. 2D-Befehle \conic und \dandelinsection
+--   4. 2D-Befehle \conicDraw und \conicDandelinSection
 --   5. 3D-Szene: Quadriken, Ebenen, Schnitte, Kurven, Punkte, Dandelin
 --   6. Bibliotheken: hhgym-conics-<bib>.lua liefern function(C, H); H (C.h)
 --      sind die Hilfsfunktionen des Kerns.  Sie tragen 2D-Befehle in C.cmds
 --      und Szenenobjekte als Scene:obj_<art> ein.
 --
--- Benannte Kegelschnitte: \conic[name=K,...] und die Bibliotheken melden mit
+-- Benannte Kegelschnitte: \conicDraw[name=K,...] und die Bibliotheken melden mit
 -- \cq@reg ihre Gleichung an TeX; spaetere Befehle derselben Gruppe bekommen sie
 -- als spec.defs zurueck und duerfen sie mit ihrem Namen benutzen.
 
@@ -360,7 +360,7 @@ local function getconic(s)
     if c then return entry(c), m.name end
     warn("Kegelschnitt " .. s .. ": " .. tostring(why)); return nil
   end
-  warn("Kegelschnitt '" .. s .. "' unbekannt (\\conic[name=...] in derselben Gruppe?)")
+  warn("Kegelschnitt '" .. s .. "' unbekannt (\\conicDraw[name=...] in derselben Gruppe?)")
   return nil
 end
 local function register(name, Q, tr, br)          -- Q: Matrix oder Kegelschnitt

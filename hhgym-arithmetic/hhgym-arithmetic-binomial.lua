@@ -59,7 +59,7 @@ local function statement(C, x, y, left, L, opt)
       if sign ~= "" then
         o:emit(("\\node[arith statement, anchor=base west, inner sep=1pt, name=%ss%d] at (%s%d.base east) {$%s$};"):format(id, i, id, prev, sign))
       end
-      local text = opt.gap and "\\arithgap{" .. m(s) .. "}" or m(s)
+      local text = opt.gap and "\\arithGap{" .. m(s) .. "}" or m(s)
       o:emit(("\\node[arith term, %s, anchor=base west, name=%s%d] at (%s.base east) {%s};"):format(opt.style and opt.style(i, t) or part(i), id, i,
         sign ~= "" and id .. "s" .. i or id .. "0", text))
       w = w + T.width(s) * (opt.gap and 1.5 or 1) + 0.55
@@ -225,7 +225,7 @@ T.cmd.arithAreaModel = function(q, mm, C, a)
       local sa, sb = P.expand({ A })[1], P.expand({ B })[1]
       statement(C, 0, y[#y] - 0.55, P.tex(sa, C.tex) .. "\\cdot " .. P.tex(sb, C.tex), L, { gap = blank })
       local s = P.tex(P.mul(sa, sb), C.tex)
-      o:node("arith statement, anchor=base west", { 0, y[#y] - 1.15 }, m("\\phantom{" .. P.tex(sa, C.tex) .. "\\cdot " .. P.tex(sb, C.tex) .. "}={}") .. (blank and "\\arithgap{" .. m(s) .. "}" or m(s)))
+      o:node("arith statement, anchor=base west", { 0, y[#y] - 1.15 }, m("\\phantom{" .. P.tex(sa, C.tex) .. "\\cdot " .. P.tex(sb, C.tex) .. "}={}") .. (blank and "\\arithGap{" .. m(s) .. "}" or m(s)))
       o:track(0, y[#y] - 1.35)
     else statement(C, 0, y[#y] - 0.55, f, E, { gap = blank }) end
   end
@@ -304,7 +304,7 @@ T.cmd.arithBinomialFormula = function(q, mm, C, a)
       if sign then o:node("arith operator", { x + 0.28, -A / 2 }, m(sign)) x = x + 0.56 end
       o:rect("arith ghost", x, -A, x + A, 0)
       draw(x)
-      if labels then o:node("arith dimension label, anchor=north" .. (blank and "" or ""), { x + A / 2, -A - 0.08 }, blank and "\\arithgap{" .. m(text) .. "}" or m(text)) end
+      if labels then o:node("arith dimension label, anchor=north" .. (blank and "" or ""), { x + A / 2, -A - 0.08 }, blank and "\\arithGap{" .. m(text) .. "}" or m(text)) end
       o:track(x + A, -A - 0.6)
       x = x + A
     end
@@ -349,7 +349,7 @@ T.cmd.arithBinomialFormula = function(q, mm, C, a)
     o:stage(3)
     local y = only == "result" and -d - 0.55 or -A - 1.1
     local r = "(" .. ss .. ")(" .. sd .. ")"
-    o:node("arith statement, anchor=base west", { 0, y }, m(P.tex(a2, C.tex) .. "-" .. P.tex(b2, C.tex) .. "={}") .. (blank and "\\arithgap{" .. m(r) .. "}" or m(r)))
+    o:node("arith statement, anchor=base west", { 0, y }, m(P.tex(a2, C.tex) .. "-" .. P.tex(b2, C.tex) .. "={}") .. (blank and "\\arithGap{" .. m(r) .. "}" or m(r)))
     o:track(0, y - 0.25)
   end
 end
@@ -645,7 +645,7 @@ T.cmd.arithPascal = function(q, mm, C, a)
       local hide = (blank and j > 0 and j < i) or S[i * (i + 1) // 2 + j + 1]
       if hide and not C.sol then return "\\arithemptybox" end
       local s = m(N.tex(N.parse(tostring(v)), C.fmt))
-      return hide and "\\arithsolution{" .. s .. "}" or s
+      return hide and "\\arithSolution{" .. s .. "}" or s
     end,
     power = function(i) return N.tex(N.parse(tostring(C0.power(2, i))), C.fmt) end,
     color = function(r) return cols[(r - 1) % 8 + 1] end, rowtext = text, stages = true })
@@ -687,10 +687,10 @@ T.cmd.arithPascalPyramid = function(q, mm, C, a)
         c = c + 1
         local hide = (blank and v ~= "1") or S[c]
         local num = m(N.tex(N.parse(v), C.fmt))
-        if hide then num = C.sol and "\\arithsolution{" .. num .. "}" or "\\arithemptybox" end
+        if hide then num = C.sol and "\\arithSolution{" .. num .. "}" or "\\arithemptybox" end
         local p = { xm + (j - i / 2) * dx, y0 - i * dy }
         local s = num
-        if show == "terms" then t.c = t.c * math.tointeger(tonumber(v)) s = m(P.tex(t, C.tex)) if hide then s = C.sol and "\\arithsolution{" .. s .. "}" or "\\arithemptybox" end end
+        if show == "terms" then t.c = t.c * math.tointeger(tonumber(v)) s = m(P.tex(t, C.tex)) if hide then s = C.sol and "\\arithSolution{" .. s .. "}" or "\\arithemptybox" end end
         o:node("arith pascal, name=" .. C.name .. "-" .. n .. "-" .. i .. "-" .. j, p, s)
         if show == "both" then o:node("arith pyramid term, anchor=north", { p[1], p[2] - 0.2 }, m(st)) end
       end

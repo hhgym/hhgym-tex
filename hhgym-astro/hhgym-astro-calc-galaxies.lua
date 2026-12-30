@@ -322,7 +322,7 @@ function G.schechter_M(Mag, phistar, Mstar, alpha)
 end
 
 -----------------------------------------------------------------------------
--- Modelle fuer \addastroplot
+-- Modelle fuer \astroAddPlot
 -----------------------------------------------------------------------------
 local function vmodel(name, kind, de, en, params, mk, formula, ref)
   Mo.register{

@@ -55,10 +55,10 @@ automatically (\texttt{engine=auto}) if \texttt{pdflatex} runs without
 \texttt{-shell-escape} and there is no cache; \texttt{engine=tex} forces it,
 \texttt{engine=lua} switches it off. No auxiliary files are written in this mode.
 Available are}
-\cs{cantorset}, \cs{sierpinskitriangle}, \cs{sierpinskicarpet}, \cs{kochcurve},
-\cs{kochsnowflake}, \cs{lsystem} \de{(ohne Zufallsregeln und Blätter)}\en{(without
-random rules and leaves)}, \cs{hilbertcurve}, \cs{peanocurve}, \cs{moorecurve},
-\cs{pythagorastree} \de{und}\en{and} \cs{fractaltree}.
+\cs{fractalCantorSet}, \cs{fractalSierpinskiTriangle}, \cs{fractalSierpinskiCarpet}, \cs{fractalKochCurve},
+\cs{fractalKochSnowflake}, \cs{fractalLSystem} \de{(ohne Zufallsregeln und Blätter)}\en{(without
+random rules and leaves)}, \cs{fractalHilbertCurve}, \cs{fractalPeanoCurve}, \cs{fractalMooreCurve},
+\cs{fractalPythagorasTree} \de{und}\en{and} \cs{fractalTree}.
 \de{Die Figuren sind dieselben, bis auf Rundung; bis zu einigen tausend
 Strecken ist das schnell genug.}
 \en{The figures are the same up to rounding; up to a few thousand segments this is
@@ -66,10 +66,10 @@ fast enough.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \fractalset{engine=tex}
-  \kochsnowflake[depth=3, radius=1.4, fill=fractalcolor!20]
-  \lsystem[preset=dragon, depth=9, palette=sunset](2,-1.4)(5,1.4)
-  \pythagorastree[depth=6, palette=forest, shift={(7,-1.3)}](0,0)(0.6,0)
-  \hilbertcurve[depth=4](9.4,-1.4)(12.2,1.4)
+  \fractalKochSnowflake[depth=3, radius=1.4, fill=fractalcolor!20]
+  \fractalLSystem[preset=dragon, depth=9, palette=sunset](2,-1.4)(5,1.4)
+  \fractalPythagorasTree[depth=6, palette=forest, shift={(7,-1.3)}](0,0)(0.6,0)
+  \fractalHilbertCurve[depth=4](9.4,-1.4)(12.2,1.4)
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -110,10 +110,10 @@ sensible defaults are used. The options fall into three groups:}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \kochsnowflake
-  \kochsnowflake[depth=2, radius=1, rotate=30, xshift=4.6cm,
+  \fractalKochSnowflake
+  \fractalKochSnowflake[depth=2, radius=1, rotate=30, xshift=4.6cm,
     fill=fractalcolor!20, line width=1pt]
-  \kochsnowflake[depth=3, colors={red}, anti, fill=orange!30,
+  \fractalKochSnowflake[depth=3, colors={red}, anti, fill=orange!30,
     xshift=8.4cm, scale=0.8]
 \end{tikzpicture}
 \end{tkzexample}
@@ -138,7 +138,8 @@ selects a ready-made list:}
                              sunset,autumn,viridis,magma,twilight,copper,
                              print} {
     \node[left, font=\ttfamily\small] at (0,-\i) {\p};
-    \sierpinskicarpet[depth=1, mask=111111111111111111111111111111111111,
+    \fractalSierpinskiCarpet[depth=1,
+      mask=111111111111111111111111111111111111,
       leaves, palette=\p](0.3,-\i-0.35)(12,-\i+0.35)
   }
 \end{tikzpicture}
@@ -158,8 +159,8 @@ Menge selbst.}
 of the points outside the set, \texttt{inside color} the colour of the set
 itself.}
 
-\hhgymMacroSection{definefractalpalette}
-\begin{NewMacroBox}{definefractalpalette}{\marg{\de{Name}\en{name}}\marg{\de{Farben}\en{colours}}}
+\hhgymMacroSection{fractalDefinePalette}
+\begin{NewMacroBox}{fractalDefinePalette}{\marg{\de{Name}\en{name}}\marg{\de{Farben}\en{colours}}}
 \de{Legt eine eigene Palette an. Vor jeder Farbe darf ihre Stelle zwischen 0 und 1
 stehen (\texttt{0.2:blue}, mit führender Ziffer); fehlende Stellen werden
 gleichmäßig verteilt. Dieselbe Schreibweise gilt für \texttt{colors}.}
@@ -175,11 +176,11 @@ evenly. The same notation works for \texttt{colors}.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \definefractalpalette{lava}{black,0.15:red!70!black,0.35:orange,white}
+  \fractalDefinePalette{lava}{black,0.15:red!70!black,0.35:orange,white}
   \fractalset{palette=lava, normalize, pixels=250, iterations=40}
-  \mandelbrot
-  \mandelbrot[reverse palette, xshift=3.6cm]
-  \mandelbrot[gamma=2.5, xshift=7.2cm]
+  \fractalMandelbrot
+  \fractalMandelbrot[reverse palette, xshift=3.6cm]
+  \fractalMandelbrot[gamma=2.5, xshift=7.2cm]
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -187,10 +188,10 @@ evenly. The same notation works for \texttt{colors}.}
 \begin{NewMacroBox}{fractalset}{\marg{\de{Optionen}\en{options}}}
 \de{Setzt Voreinstellungen für alle folgenden Befehle (lokal zur Gruppe).
 Zusätzlich gibt es für jeden Befehl einen Stil \texttt{/fractal/every
-\meta{Befehlsname}}, z.\,B. \texttt{every mandelbrot}.}
+\meta{Befehlsname}}, z.\,B. \texttt{every fractalMandelbrot}.}
 \en{Sets defaults for all following commands (local to the group).
 In addition, every command has a style \texttt{/fractal/every
-\meta{command name}}, e.\,g. \texttt{every mandelbrot}.}
+\meta{command name}}, e.\,g. \texttt{every fractalMandelbrot}.}
 \begin{hhgymTable}
 \ArgHead
 \TAline{\de{Optionen}\en{options}}{palette=fire}{\de{beliebige Optionen der Befehle}\en{any options of the commands}}
@@ -204,10 +205,10 @@ In addition, every command has a style \texttt{/fractal/every
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \fractalset{depth=3, colors={orange,red!70!black}}
-  \sierpinskitriangle(0,0)(3,0)(1.5,2.6)
-  \kochcurve(3.5,0)(7,0)
-  \pgfkeys{/fractal/every sierpinskicarpet/.style={mask=101010101}}
-  \sierpinskicarpet(7.5,0)(10,2.5)
+  \fractalSierpinskiTriangle(0,0)(3,0)(1.5,2.6)
+  \fractalKochCurve(3.5,0)(7,0)
+  \pgfkeys{/fractal/every fractalSierpinskiCarpet/.style={mask=101010101}}
+  \fractalSierpinskiCarpet(7.5,0)(10,2.5)
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -235,7 +236,7 @@ Strecken einer Koch-Schneeflocke.}
 segments of a Koch snowflake.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \kochsnowflake[depth=4, radius=1.3, fill=fractalcolor!15]
+  \fractalKochSnowflake[depth=4, radius=1.3, fill=fractalcolor!15]
   \node[right, align=left] at (1.8,0)
     {$D=\fractalValue[precision=4]{dimension}$\\
      $U=\fractalValue[precision=2]{length}$\\
@@ -256,8 +257,8 @@ exceeds the escape radius or the maximum number of steps is reached. The result
 is a PNG image placed exactly into the given rectangle of the complex plane. The
 axes are true coordinates: you can draw on top.}
 
-\hhgymMacroSection{mandelbrot}
-\begin{NewMacroBox}{mandelbrot}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\hhgymMacroSection{fractalMandelbrot}
+\begin{NewMacroBox}{fractalMandelbrot}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
 \de{Mandelbrot-Menge $\{c\in\mathbb C: z_{n+1}=z_n^2+c,\ z_0=0 \text{ bleibt beschränkt}\}$
 im Rechteck mit den Ecken $(x_1,y_1)$ und $(x_2,y_2)$.}
 \en{Mandelbrot set $\{c\in\mathbb C: z_{n+1}=z_n^2+c,\ z_0=0 \text{ stays bounded}\}$
@@ -293,7 +294,7 @@ in the rectangle with corners $(x_1,y_1)$ and $(x_2,y_2)$.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}[scale=1.7]
-  \mandelbrot[pixels=500, iterations=200]
+  \fractalMandelbrot[pixels=500, iterations=200]
   \draw[white, ->] (-2.3,0) -- (0.9,0) node[below left] {Re};
   \draw[white, ->] (0,-1.35) -- (0,1.4) node[below left] {Im};
   \draw[orange, thick] (-0.8,0.05) rectangle (-0.7,0.15);
@@ -304,9 +305,10 @@ in the rectangle with corners $(x_1,y_1)$ and $(x_2,y_2)$.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \mandelbrot[pixels=350, iterations=400, palette=fire, cycle=40, at={0,0},
+  \fractalMandelbrot[pixels=350, iterations=400, palette=fire, cycle=40,
+    at={0,0},
     width=6](-0.7473,0.1)(-0.7393,0.106)
-  \mandelbrot[pixels=350, iterations=500, palette=ice, coloring=bands,
+  \fractalMandelbrot[pixels=350, iterations=500, palette=ice, coloring=bands,
     cycle=24, inside color=hhgymblau!30!black, at={6.4,0}, width=6]
     (-0.74453,0.12172)(-0.74413,0.12202)
 \end{tikzpicture}
@@ -322,7 +324,7 @@ With \texttt{power} you get the multibrot sets $z^d+c$:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \foreach \d [count=\i] in {3,4,5,2.5} {
-    \mandelbrot[power=\d, pixels=200, palette=ocean, xshift=3.1*\i cm,
+    \fractalMandelbrot[power=\d, pixels=200, palette=ocean, xshift=3.1*\i cm,
       scale=1.05](-1.4,-1.4)(1.4,1.4)
     \node[below] at (3.1*\i,-1.5) {$d=\d$};
   }
@@ -351,52 +353,52 @@ colours by the sign of $\mathrm{Im}\,z_n$.}
       distance/{palette=ocean, thickness=12},
       stripes/{palette=copper, iterations=200},
       trap/{palette=twilight}} {
-    \edef\x{\noexpand\mandelbrot[coloring=\s, \o, pixels=260,
+    \edef\x{\noexpand\fractalMandelbrot[coloring=\s, \o, pixels=260,
       at={3.3*\i,0}, width=3.1]}\x
     \node[below] at (3.3*\i+1.55,0) {\s};
   }
   \foreach \s [count=\i from 0] in {outline,solid,zebra} {
-    \mandelbrot[print style=\s, pixels=400, antialias=2, iterations=200,
+    \fractalMandelbrot[print style=\s, pixels=400, antialias=2, iterations=200,
       at={3.3*\i,-3.5}, width=3.1]
     \node[below] at (3.3*\i+1.55,-3.5) {\s};
   }
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{juliaset}
-\begin{NewMacroBox}{juliaset}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\hhgymMacroSection{fractalJuliaSet}
+\begin{NewMacroBox}{fractalJuliaSet}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
 \de{Gefüllte Julia-Menge $\{z_0: z_{n+1}=z_n^2+c \text{ bleibt beschränkt}\}$ zu
-einem festen $c$. Alle Optionen von \cs{mandelbrot} gelten auch hier.}
+einem festen $c$. Alle Optionen von \cs{fractalMandelbrot} gelten auch hier.}
 \en{Filled Julia set $\{z_0: z_{n+1}=z_n^2+c \text{ stays bounded}\}$ for a fixed $c$.
-All options of \cs{mandelbrot} apply here as well.}
+All options of \cs{fractalMandelbrot} apply here as well.}
 \begin{hhgymTable}
 \ArgHead
 \TAline{(x$_1$,y$_1$)(x$_2$,y$_2$)}{(-1.6,-1)(1.6,1)}{\de{Ausschnitt}\en{section}}
 \midrule
 \OptHead
 \TOline{c}{\{-0.8,0.156\}}{\de{Parameter $c$ als \texttt{\{Re,Im\}}}\en{parameter $c$ as \texttt{\{Re,Im\}}}}
-\TOline{\de{weitere}\en{others}}{}{\de{wie \cs{mandelbrot}}\en{as for \cs{mandelbrot}}}
+\TOline{\de{weitere}\en{others}}{}{\de{wie \cs{fractalMandelbrot}}\en{as for \cs{fractalMandelbrot}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \juliaset[pixels=420, palette=fire, iterations=200, scale=1.4]
-  \juliaset[c={-0.12,0.74}, pixels=250, palette=ocean, xshift=3.9cm,
+  \fractalJuliaSet[pixels=420, palette=fire, iterations=200, scale=1.4]
+  \fractalJuliaSet[c={-0.12,0.74}, pixels=250, palette=ocean, xshift=3.9cm,
     scale=0.95](-1.5,-1.3)(1.5,1.3)
-  \juliaset[c={0.285,0.01}, pixels=250, palette=sunset, xshift=6.95cm,
+  \fractalJuliaSet[c={0.285,0.01}, pixels=250, palette=sunset, xshift=6.95cm,
     scale=0.95](-1.5,-1.3)(1.5,1.3)
-  \juliaset[c={-0.75,0}, power=3, pixels=250, palette=ice, xshift=10cm,
+  \fractalJuliaSet[c={-0.75,0}, power=3, pixels=250, palette=ice, xshift=10cm,
     scale=0.95, inside color=hhgymblau!40!black](-1.5,-1.3)(1.5,1.3)
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{escapefractal}
-\begin{NewMacroBox}{escapefractal}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
-\de{Allgemeiner Befehl für Fluchtzeit-Fraktale; \cs{mandelbrot} und
-\cs{juliaset} sind Sonderfälle. Alle Optionen von \cs{mandelbrot} gelten.}
-\en{General command for escape-time fractals; \cs{mandelbrot} and \cs{juliaset}
-are special cases. All options of \cs{mandelbrot} apply.}
+\hhgymMacroSection{fractalEscape}
+\begin{NewMacroBox}{fractalEscape}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\de{Allgemeiner Befehl für Fluchtzeit-Fraktale; \cs{fractalMandelbrot} und
+\cs{fractalJuliaSet} sind Sonderfälle. Alle Optionen von \cs{fractalMandelbrot} gelten.}
+\en{General command for escape-time fractals; \cs{fractalMandelbrot} and \cs{fractalJuliaSet}
+are special cases. All options of \cs{fractalMandelbrot} apply.}
 \begin{hhgymTable}
 \OptHead
 \TOline{type}{power}{\de{\texttt{power} ($z^d+c$), \texttt{burning ship}
@@ -434,23 +436,23 @@ are special cases. All options of \cs{mandelbrot} apply.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \escapefractal[type=burning ship, pixels=300, palette=fire, scale=1.2]
+  \fractalEscape[type=burning ship, pixels=300, palette=fire, scale=1.2]
     (-2.2,-1.8)(1.4,1)
-  \escapefractal[type=tricorn, pixels=250, palette=ocean, xshift=5.1cm,
+  \fractalEscape[type=tricorn, pixels=250, palette=ocean, xshift=5.1cm,
     scale=1.2](-2,-1.7)(1.4,1.7)
-  \escapefractal[type=newton, power=3, pixels=250, xshift=9.4cm, scale=1.1,
+  \fractalEscape[type=newton, power=3, pixels=250, xshift=9.4cm, scale=1.1,
     colors={hhgymblau,orange,red!70!black}](-1.5,-1.5)(1.5,1.5)
 \end{tikzpicture}
 \end{tkzexample}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \escapefractal[type=formula, formula={z^3-z+c}, iterations=60, pixels=200,
+  \fractalEscape[type=formula, formula={z^3-z+c}, iterations=60, pixels=200,
     palette=sunset, scale=1.2](-1.6,-1.4)(1.6,1.4)
-  \escapefractal[type=formula, formula={exp(z)+c}, julia, c={-0.65,0},
+  \fractalEscape[type=formula, formula={exp(z)+c}, julia, c={-0.65,0},
     iterations=40, bailout=50, pixels=200, palette=ice, xshift=4.4cm,
     scale=1.2](-1.6,-1.4)(1.6,1.4)
-  \escapefractal[type=newton, power=5, pixels=200, palette=rainbow, shade=0.4,
+  \fractalEscape[type=newton, power=5, pixels=200, palette=rainbow, shade=0.4,
     xshift=8.8cm, scale=1.2](-1.6,-1.4)(1.6,1.4)
 \end{tikzpicture}
 \end{tkzexample}
@@ -461,20 +463,20 @@ are special cases. All options of \cs{mandelbrot} apply.}
 \begin{tikzpicture}[font=\small\ttfamily]
   \foreach \t/\c [count=\i from 0] in {celtic/{-0.6,0.5},buffalo/{-0.9,0.4},
       phoenix/{0.5667,0},lambda/{0.9,0.6},mcmullen/{-0.01,0}} {
-    \escapefractal[type=\t, pixels=180, palette=viridis, at={2.6*\i,0},
+    \fractalEscape[type=\t, pixels=180, palette=viridis, at={2.6*\i,0},
       width=2.4, height=2.2]
-    \edef\x{\noexpand\escapefractal[type=\t, julia, c={\c}, pixels=180,
+    \edef\x{\noexpand\fractalEscape[type=\t, julia, c={\c}, pixels=180,
       palette=copper, at={2.6*\i,-2.4}, width=2.4, height=2.2]}\x
     \node[below] at (2.6*\i+1.2,-2.4) {\t};
   }
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{burningship}
-\begin{NewMacroBox}{burningship}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
-\de{Burning Ship, Kurzform von \cs{escapefractal}\texttt{[type=burning ship]}. Mit
+\hhgymMacroSection{fractalBurningShip}
+\begin{NewMacroBox}{fractalBurningShip}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\de{Burning Ship, Kurzform von \cs{fractalEscape}\texttt{[type=burning ship]}. Mit
 \texttt{flip y} steht das Schiff aufrecht (die Achse Im zeigt dann nach unten).}
-\en{Burning ship, short for \cs{escapefractal}\texttt{[type=burning ship]}. With
+\en{Burning ship, short for \cs{fractalEscape}\texttt{[type=burning ship]}. With
 \texttt{flip y} the ship stands upright (the Im axis then points downwards).}
 \begin{hhgymTable}
 \ArgHead
@@ -482,20 +484,20 @@ are special cases. All options of \cs{mandelbrot} apply.}
 \midrule
 \OptHead
 \TOline{flip y}{false}{\de{Bild spiegeln}\en{mirror the image}}
-\TOline{\de{weitere}\en{others}}{}{\de{wie \cs{mandelbrot}}\en{as for \cs{mandelbrot}}}
+\TOline{\de{weitere}\en{others}}{}{\de{wie \cs{fractalMandelbrot}}\en{as for \cs{fractalMandelbrot}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \burningship[flip y, palette=fire, pixels=350, at={0,0}, width=5]
-  \burningship[flip y, palette=fire, pixels=350, antialias=2, normalize,
+  \fractalBurningShip[flip y, palette=fire, pixels=350, at={0,0}, width=5]
+  \fractalBurningShip[flip y, palette=fire, pixels=350, antialias=2, normalize,
     iterations=200, at={5.6,0}, width=6](-1.8,-0.09)(-1.69,0.01)
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{buddhabrot}
-\begin{NewMacroBox}{buddhabrot}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\hhgymMacroSection{fractalBuddhabrot}
+\begin{NewMacroBox}{fractalBuddhabrot}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
 \de{Dichte aller Bahnen, die ins Unendliche laufen: Für zufällige $c$ außerhalb
 der Mandelbrot-Menge wird gezählt, welche Bildpunkte die Bahn trifft.}
 \en{Density of all orbits that run to infinity: for random $c$ outside the Mandelbrot
@@ -515,13 +517,13 @@ set the pixels hit by the orbit are counted.}
 \begin{tkzexample}[]
 \begin{tikzpicture}[scale=1.8]
   \fractalset{points=1000000, pixels=220}
-  \buddhabrot[gamma=0.8]
-  \buddhabrot[iterations={1000,100,20}, gamma=0.8, xshift=3.3cm]
+  \fractalBuddhabrot[gamma=0.8]
+  \fractalBuddhabrot[iterations={1000,100,20}, gamma=0.8, xshift=3.3cm]
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{fractalorbit}
-\begin{NewMacroBox}{fractalorbit}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
+\hhgymMacroSection{fractalOrbit}
+\begin{NewMacroBox}{fractalOrbit}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
 \de{Zeichnet die Bahn $z_0, z_1, z_2,\dots$ der Iteration $z\mapsto z^d+c$
 als Streckenzug mit Punkten. Startwert ist $z_0=x+iy$; mit
 \texttt{mandelbrot} ist $c=x+iy$ und $z_0=0$.}
@@ -550,11 +552,11 @@ have $c=x+iy$ and $z_0=0$.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}[scale=2]
-  \mandelbrot[pixels=400, palette=ice, inside color=hhgymblau!25]
+  \fractalMandelbrot[pixels=400, palette=ice, inside color=hhgymblau!25]
     (-2.1,-1.2)(0.7,1.2)
-  \fractalorbit[mandelbrot, steps=30, colors={red}](-0.12,0.74)
-  \fractalorbit[mandelbrot, steps=8, colors={orange}](0.3,0.5)
-  \fractalorbit[mandelbrot, steps=60, colors={violet}, dot size=1.5pt]
+  \fractalOrbit[mandelbrot, steps=30, colors={red}](-0.12,0.74)
+  \fractalOrbit[mandelbrot, steps=8, colors={orange}](0.3,0.5)
+  \fractalOrbit[mandelbrot, steps=60, colors={violet}, dot size=1.5pt]
     (0.27,0.52)
   \node[right, font=\small] at (0.7,1)
     {$|z_{60}|\approx\fractalValue[fixed, precision=3]{abs}$};
@@ -563,8 +565,8 @@ have $c=x+iy$ and $z_0=0$.}
 
 %======================================================================
 \section{\de{Dynamische Systeme}\en{Dynamical systems}}
-\hhgymMacroSection{bifurcationdiagram}
-\begin{NewMacroBox}{bifurcationdiagram}{\oarg{\de{Optionen}\en{options}}\parg{r$_1$,x$_1$}\parg{r$_2$,x$_2$}}
+\hhgymMacroSection{fractalBifurcation}
+\begin{NewMacroBox}{fractalBifurcation}{\oarg{\de{Optionen}\en{options}}\parg{r$_1$,x$_1$}\parg{r$_2$,x$_2$}}
 \de{Feigenbaum-Diagramm: für jeden Parameter $r$ wird $x_{n+1}=f(x_n,r)$
 (Vorgabe: logistische Abbildung $rx(1-x)$) zunächst \texttt{transient}-mal
 iteriert, danach werden \texttt{iterations} Werte eingetragen. Das Ergebnis
@@ -595,7 +597,7 @@ the opacity.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}[x=9cm, y=4.5cm]
-  \bifurcationdiagram[pixels=700,
+  \fractalBifurcation[pixels=700,
     colors={hhgymblau!60!black,hhgymblau,red!70!black}]
   \draw[->] (2.8,0) -- (4.05,0) node[below] {$r$};
   \draw[->] (2.8,0) -- (2.8,1.05) node[left] {$x$};
@@ -607,15 +609,15 @@ the opacity.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \bifurcationdiagram[at={0,0}, width=8, height=4, pixels=640, transient=600,
+  \fractalBifurcation[at={0,0}, width=8, height=4, pixels=640, transient=600,
     iterations=600, colors={violet,hhgymblau}](3.82,0.4)(3.87,1)
-  \bifurcationdiagram[function={r*sin(180*x)}, pixels=400, x=10cm, y=4cm,
+  \fractalBifurcation[function={r*sin(180*x)}, pixels=400, x=10cm, y=4cm,
     xshift=2.5cm, colors={orange!80!black}](0.6,0)(1,1)
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{lyapunovfractal}
-\begin{NewMacroBox}{lyapunovfractal}{\oarg{\de{Optionen}\en{options}}\parg{a$_1$,b$_1$}\parg{a$_2$,b$_2$}}
+\hhgymMacroSection{fractalLyapunov}
+\begin{NewMacroBox}{fractalLyapunov}{\oarg{\de{Optionen}\en{options}}\parg{a$_1$,b$_1$}\parg{a$_2$,b$_2$}}
 \de{Lyapunov-Fraktal: In der logistischen Abbildung wechselt $r$ nach einer festen
 Folge zwischen den Werten $a$ (waagrecht) und $b$ (senkrecht). Farbig sind die
 stabilen Bereiche (Exponent $\lambda<0$), \texttt{inside color} zeigt Chaos.}
@@ -640,14 +642,14 @@ stabilen Bereiche (Exponent $\lambda<0$), \texttt{inside color} zeigt Chaos.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \lyapunovfractal[at={0,0}, width=5, antialias=2]
-  \lyapunovfractal[sequence=BBBBBBAAAAAA, at={5.6,0}, width=6.5, height=5,
+  \fractalLyapunov[at={0,0}, width=5, antialias=2]
+  \fractalLyapunov[sequence=BBBBBBAAAAAA, at={5.6,0}, width=6.5, height=5,
     pixels=400](2.5,3.4)(3.4,4)
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{cobwebdiagram}
-\begin{NewMacroBox}{cobwebdiagram}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
+\hhgymMacroSection{fractalCobweb}
+\begin{NewMacroBox}{fractalCobweb}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
 \de{Spinnwebdiagramm (Treppendiagramm) zur Iteration $x_{n+1}=f(x_n)$:
 Graph von $f$, Winkelhalbierende $y=x$ und der Weg
 $(x_0,0)\to(x_0,x_1)\to(x_1,x_1)\to(x_1,x_2)\to\dots$
@@ -671,19 +673,19 @@ The point \parg{x,y} shifts the diagram.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}[scale=4]
-  \cobwebdiagram[r=2.8, steps=25, colors={hhgymblau}]
+  \fractalCobweb[r=2.8, steps=25, colors={hhgymblau}]
   \node[below] at (0.5,0)
     {$r=\pgfmathprintnumber{2.8}$: $x_n\to\fractalValue[precision=4]{x}$};
-  \cobwebdiagram[r=3.3, steps=40, colors={orange}, xshift=1.25cm]
+  \fractalCobweb[r=3.3, steps=40, colors={orange}, xshift=1.25cm]
   \node[below] at (1.75,0) {$r=\pgfmathprintnumber{3.3}$};
-  \cobwebdiagram[r=3.9, steps=60, colors={red!80!black,violet},
+  \fractalCobweb[r=3.9, steps=60, colors={red!80!black,violet},
     xshift=2.45cm, line width=0.3pt]
   \node[below] at (3,0) {$r=\pgfmathprintnumber{3.9}$};
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{henonmap}
-\begin{NewMacroBox}{henonmap}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
+\hhgymMacroSection{fractalHenonMap}
+\begin{NewMacroBox}{fractalHenonMap}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
 \de{Hénon-Abbildungen als Punktwolke, verschoben um \parg{x,y}.
 \texttt{type=attractor}: seltsamer Attraktor $x'=1-ax^2+y$, $y'=bx$.
 \texttt{type=conservative}: flächentreue quadratische Abbildung (Drehung um
@@ -708,15 +710,15 @@ after the shear $(x,y)\mapsto(x,y-x^2)$) with several orbits.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \henonmap[x=2.2cm, y=9cm, dot size=0.4pt, points=15000]
-  \henonmap[type=conservative, xshift=7cm, scale=1.8, dot size=0.35pt]
+  \fractalHenonMap[x=2.2cm, y=9cm, dot size=0.4pt, points=15000]
+  \fractalHenonMap[type=conservative, xshift=7cm, scale=1.8, dot size=0.35pt]
 \end{tikzpicture}
 \end{tkzexample}
 
 %======================================================================
 \section{\de{Iterierte Funktionensysteme}\en{Iterated function systems}}
-\hhgymMacroSection{ifsfractal}
-\begin{NewMacroBox}{ifsfractal}{\oarg{\de{Optionen}\en{options}}\parg{x,y}\quad\de{oder}\en{or}\quad\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\hhgymMacroSection{fractalIFS}
+\begin{NewMacroBox}{fractalIFS}{\oarg{\de{Optionen}\en{options}}\parg{x,y}\quad\de{oder}\en{or}\quad\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
 \de{Attraktor eines iterierten Funktionensystems aus affinen Abbildungen
 $\binom{x}{y}\mapsto\begin{pmatrix}a&b\\c&d\end{pmatrix}\binom{x}{y}+\binom{e}{f}$,
 verschoben um \parg{x,y} oder (bei zwei Punkten) in das Rechteck eingepasst.
@@ -754,11 +756,11 @@ a start figure is mapped \texttt{depth} times with all maps.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \ifsfractal[colors={green!45!black}](0,0)(3,4.5)
-  \ifsfractal[palette=autumn](3.3,0)(6.3,4.5)
-  \ifsfractal[mode=image, points=300000, pixels=400, colors={hhgymblau}]
+  \fractalIFS[colors={green!45!black}](0,0)(3,4.5)
+  \fractalIFS[palette=autumn](3.3,0)(6.3,4.5)
+  \fractalIFS[mode=image, points=300000, pixels=400, colors={hhgymblau}]
     (6.6,0)(9.6,4.5)
-  \ifsfractal[preset=fern 2, colors={green!50!black}, points=15000]
+  \fractalIFS[preset=fern 2, colors={green!50!black}, points=15000]
     (9.9,0)(12.9,4.5)
 \end{tikzpicture}
 \end{tkzexample}
@@ -776,7 +778,7 @@ points; in parentheses the dimension (only an approximation for \texttt{fern},
       crystal} {
     \pgfmathsetmacro\x{mod(\i,5)*2.7}
     \pgfmathsetmacro\y{-int(\i/5)*3.3}
-    \ifsfractal[preset=\p, points=8000, palette=ocean, dot size=0.4pt]
+    \fractalIFS[preset=\p, points=8000, palette=ocean, dot size=0.4pt]
       (\x,\y)(\x+2.4,\y+2.4)
     \node[below, align=center, font=\scriptsize\ttfamily] at (\x+1.2,\y)
       {\p\\(\fractalValue[precision=3]{dimension})};
@@ -788,21 +790,21 @@ points; in parentheses the dimension (only an approximation for \texttt{fern},
 \en{Own maps, the copy machine and the dimension:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \ifsfractal[maps={0.5 0 0 0.5 0 0; 0.5 0 0 0.5 0.5 0; 0.5 0 0 0.5 0 0.5},
+  \fractalIFS[maps={0.5 0 0 0.5 0 0; 0.5 0 0 0.5 0.5 0; 0.5 0 0 0.5 0 0.5},
     colors={red,green!60!black,blue}, scale=3, points=10000]
   \node[below] at (1.5,0) {$D=\fractalValue[precision=3]{dimension}$};
-  \foreach \d in {0,1,2,3} \ifsfractal[preset=sierpinski, mode=copies,
+  \foreach \d in {0,1,2,3} \fractalIFS[preset=sierpinski, mode=copies,
     shape=triangle, depth=\d, colors={hhgymblau,orange,red!70!black},
     xshift=(3.4+2.1*\d)*1cm, scale=1.8];
-  \ifsfractal[preset=fern, mode=copies, depth=5, palette=rainbow]
+  \fractalIFS[preset=fern, mode=copies, depth=5, palette=rainbow]
     (12,0)(13.8,3)
 \end{tikzpicture}
 \end{tkzexample}
 
 %======================================================================
 \section{\de{Klassische selbstähnliche Mengen}\en{Classical self-similar sets}}
-\hhgymMacroSection{cantorset}
-\begin{NewMacroBox}{cantorset}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\hhgymMacroSection{fractalCantorSet}
+\begin{NewMacroBox}{fractalCantorSet}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
 \de{Cantor-Menge: von der Strecke wird immer das mittlere Stück entfernt.
 Die Stufen $0,\dots,n$ stehen als Balken untereinander im Rechteck von
 $(x_1,y_1)$ (oben links) bis $(x_2,y_2)$ (unten rechts).}
@@ -827,15 +829,15 @@ $(x_1,y_1)$ (top left) to $(x_2,y_2)$ (bottom right).}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \cantorset[depth=6, palette=ocean](0,0)(9,-2.4)
-  \cantorset[depth=4, gap=0.6, bar=0.8, colors={orange,red!70!black}]
+  \fractalCantorSet[depth=6, palette=ocean](0,0)(9,-2.4)
+  \fractalCantorSet[depth=4, gap=0.6, bar=0.8, colors={orange,red!70!black}]
     (0,-2.8)(9,-4.3)
   \node[right] at (9.2,-3.5) {$D=\fractalValue[precision=3]{dimension}$};
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{sierpinskitriangle}
-\begin{NewMacroBox}{sierpinskitriangle}{\oarg{\de{Optionen}\en{options}}\parg{A}\parg{B}\parg{C}}
+\hhgymMacroSection{fractalSierpinskiTriangle}
+\begin{NewMacroBox}{fractalSierpinskiTriangle}{\oarg{\de{Optionen}\en{options}}\parg{A}\parg{B}\parg{C}}
 \de{Sierpinski-Dreieck im Dreieck $ABC$ (beliebige Form) durch wiederholtes
 Halbieren der Seiten. Mit genau drei Farben werden die Ecken $A$, $B$, $C$
 gefärbt und dazwischen gemischt, mit anderen Farblisten verläuft die Farbe
@@ -860,16 +862,17 @@ bottom to top.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \sierpinskitriangle(0,0)(4,0)(2,3.464)
-  \sierpinskitriangle[depth=6, colors={red,green!70!black,blue}]
+  \fractalSierpinskiTriangle(0,0)(4,0)(2,3.464)
+  \fractalSierpinskiTriangle[depth=6, colors={red,green!70!black,blue}]
     (4.5,0)(9,0)(5.5,3.5)
-  \sierpinskitriangle[depth=3, palette=sunset, draw=white, line width=0.3pt]
+  \fractalSierpinskiTriangle[depth=3, palette=sunset, draw=white,
+    line width=0.3pt]
     (9.5,0)(13.5,0)(11.5,3.464)
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{sierpinskicarpet}
-\begin{NewMacroBox}{sierpinskicarpet}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\hhgymMacroSection{fractalSierpinskiCarpet}
+\begin{NewMacroBox}{fractalSierpinskiCarpet}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
 \de{Sierpinski-Teppich und Verwandte im Rechteck: jedes Feld wird in
 $n\times n$ Teile zerlegt, von denen die mit \texttt{1} in der Maske bleiben.
 Die Löcher sind echt durchsichtig (Füllregel \texttt{even odd}).}
@@ -895,17 +898,17 @@ truly transparent (fill rule \texttt{even odd}).}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \fill[orange!20] (-0.2,-0.2) rectangle (3.2,3.2);
-  \sierpinskicarpet
-  \sierpinskicarpet[mask=010111010, palette=ocean, xshift=3.6cm]
-  \sierpinskicarpet[mask=101010101, depth=5, colors={red!70!black},
+  \fractalSierpinskiCarpet
+  \fractalSierpinskiCarpet[mask=010111010, palette=ocean, xshift=3.6cm]
+  \fractalSierpinskiCarpet[mask=101010101, depth=5, colors={red!70!black},
     xshift=7.2cm]
-  \sierpinskicarpet[mask=1111100110011111, depth=3, palette=sunset,
+  \fractalSierpinskiCarpet[mask=1111100110011111, depth=3, palette=sunset,
     xshift=10.6cm]
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{kochcurve}
-\begin{NewMacroBox}{kochcurve}{\oarg{\de{Optionen}\en{options}}\parg{A}\parg{B}}
+\hhgymMacroSection{fractalKochCurve}
+\begin{NewMacroBox}{fractalKochCurve}{\oarg{\de{Optionen}\en{options}}\parg{A}\parg{B}}
 \de{Koch-Kurve von $A$ nach $B$. Mit \texttt{angle} entsteht die
 Cesàro-Variante: die Seiten der Zacke sind um $\alpha$ gegen die Strecke geneigt.}
 \en{Koch curve from $A$ to $B$. With \texttt{angle} you get the Cesàro variant:
@@ -929,22 +932,23 @@ the sides of the spike are inclined by $\alpha$ against the segment.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \kochcurve[levels, palette=rainbow](0,0)(6,0)
-  \kochcurve[depth=5, angle=80, colors={hhgymblau}](7,0)(13,0)
-  \kochcurve[depth=4, angle=30, flip, colors={red!70!black}](7,-0.3)(13,-0.3)
+  \fractalKochCurve[levels, palette=rainbow](0,0)(6,0)
+  \fractalKochCurve[depth=5, angle=80, colors={hhgymblau}](7,0)(13,0)
+  \fractalKochCurve[depth=4, angle=30, flip,
+    colors={red!70!black}](7,-0.3)(13,-0.3)
   \node[below] at (3,-0.1)
     {$\alpha=30^\circ$: $D=\fractalValue[precision=3]{dimension}$};
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{kochsnowflake}
-\begin{NewMacroBox}{kochsnowflake}{\oarg{\de{Optionen}\en{options}}\parg{M}}
+\hhgymMacroSection{fractalKochSnowflake}
+\begin{NewMacroBox}{fractalKochSnowflake}{\oarg{\de{Optionen}\en{options}}\parg{M}}
 \de{Kochsche Schneeflocke: Koch-Kurven auf den Seiten eines gleichseitigen
 Dreiecks mit Mittelpunkt $M$. Der Pfad ist geschlossen und lässt sich füllen.
-Optionen wie \cs{kochcurve}, dazu:}
+Optionen wie \cs{fractalKochCurve}, dazu:}
 \en{Koch snowflake: Koch curves on the sides of an equilateral triangle with
 centre $M$. The path is closed and can be filled. Options as for
-\cs{kochcurve}, plus:}
+\cs{fractalKochCurve}, plus:}
 \begin{hhgymTable}
 \ArgHead
 \TAline{(M)}{(0,0)}{\de{Mittelpunkt}\en{centre}}
@@ -960,17 +964,17 @@ centre $M$. The path is closed and can be filled. Options as for
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \kochsnowflake[levels, depth=4, colors={hhgymblau!30,hhgymblau},
+  \fractalKochSnowflake[levels, depth=4, colors={hhgymblau!30,hhgymblau},
     line width=0.6pt, radius=1.8]
-  \kochsnowflake[depth=5, anti, fill=orange!40, colors={red!70!black},
+  \fractalKochSnowflake[depth=5, anti, fill=orange!40, colors={red!70!black},
     radius=1.8, xshift=4.4cm]
-  \kochsnowflake[depth=4, angle=75, fill=hhgymblau!15, radius=1.1,
+  \fractalKochSnowflake[depth=4, angle=75, fill=hhgymblau!15, radius=1.1,
     xshift=8.6cm]
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{apolloniangasket}
-\begin{NewMacroBox}{apolloniangasket}{\oarg{\de{Optionen}\en{options}}\parg{M}}
+\hhgymMacroSection{fractalApollonianGasket}
+\begin{NewMacroBox}{fractalApollonianGasket}{\oarg{\de{Optionen}\en{options}}\parg{M}}
 \de{Apollonisches Kreisnetz im Kreis um $M$: in jede Lücke zwischen drei
 sich berührenden Kreisen wird der Kreis gesetzt, der alle drei berührt
 (Satz von Descartes). Die Startkreise werden durch ihre Krümmungen
@@ -999,10 +1003,10 @@ to the outer circle of radius~1, so $k\ge1$); the others follow.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}[scale=0.75]
-  \apolloniangasket
-  \apolloniangasket[curvatures={2,2}, depth=7, palette=ice,
+  \fractalApollonianGasket
+  \fractalApollonianGasket[curvatures={2,2}, depth=7, palette=ice,
     fill=fractalcolor!30, xshift=4.5cm]
-  \apolloniangasket[curvatures={2,3}, depth=6, palette=sunset,
+  \fractalApollonianGasket[curvatures={2,3}, depth=6, palette=sunset,
     fill=fractalcolor, draw=white, line width=0.2pt, xshift=9cm]
   \node[below] at (9,-2) {$n=\fractalRawValue{circles}$};
 \end{tikzpicture}
@@ -1010,8 +1014,8 @@ to the outer circle of radius~1, so $k\ge1$); the others follow.}
 
 %======================================================================
 \section{\de{Lindenmayer-Systeme und Fibonacci-Wörter}\en{Lindenmayer systems and Fibonacci words}}
-\hhgymMacroSection{lsystem}
-\begin{NewMacroBox}{lsystem}{\oarg{\de{Optionen}\en{options}}\parg{x,y}\quad\de{oder}\en{or}\quad\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\hhgymMacroSection{fractalLSystem}
+\begin{NewMacroBox}{fractalLSystem}{\oarg{\de{Optionen}\en{options}}\parg{x,y}\quad\de{oder}\en{or}\quad\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
 \de{Lindenmayer-System: aus dem Axiom entsteht durch \texttt{depth}-faches
 Ersetzen nach den Regeln ein Wort, das eine Schildkröte abfährt:
 \texttt{F}, \texttt{G}, \texttt{A}, \texttt{B} gehen einen Schritt mit Strich,
@@ -1055,10 +1059,12 @@ are only replaced. With one point the curve starts there with step length
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \lsystem[axiom=F, rules={F=F+F-F-F+F}, depth=4, palette=ocean](0,0)(4,4)
-  \lsystem[preset=hilbert, depth=3, show points, colors={hhgymblau}]
+  \fractalLSystem[axiom=F, rules={F=F+F-F-F+F}, depth=4,
+    palette=ocean](0,0)(4,4)
+  \fractalLSystem[preset=hilbert, depth=3, show points, colors={hhgymblau}]
     (4.5,0)(8.5,4)
-  \lsystem[preset=hilbert, depth=5, first=700, palette=rainbow](9,0)(13,4)
+  \fractalLSystem[preset=hilbert, depth=5, first=700,
+    palette=rainbow](9,0)(13,4)
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -1073,7 +1079,7 @@ are only replaced. With one point the curve starts there with step length
       anklets,penrose,stem,grass,random bush,twig} {
     \pgfmathsetmacro\x{mod(\i,5)*2.7}
     \pgfmathsetmacro\y{-int(\i/5)*3}
-    \lsystem[preset=\p, palette=ocean, line width=0.3pt]
+    \fractalLSystem[preset=\p, palette=ocean, line width=0.3pt]
       (\x,\y)(\x+2.4,\y+2.4)
     \node[below, font=\scriptsize\ttfamily] at (\x+1.2,\y) {\p};
   }
@@ -1089,24 +1095,26 @@ different.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \foreach \s in {1,2,3}
-    \lsystem[axiom=F, angle=25, start=90, depth=5, seed=\s, line width=0.3pt,
+    \fractalLSystem[axiom=F, angle=25, start=90, depth=5, seed=\s,
+      line width=0.3pt,
       rules={F(0.4)=F[+F]F[-F]F, F(0.3)=F[+F]F, F(0.3)=F[-F]F},
       colors={green!40!black}](1.9*\s-1.9,0)(1.9*\s-0.2,4);
-  \lsystem[preset=random tree, seed=3, colors={brown!60!black}](6,0)(9,4)
-  \lsystem[preset=random tree, seed=8, leaf color=orange,
+  \fractalLSystem[preset=random tree, seed=3,
+    colors={brown!60!black}](6,0)(9,4)
+  \fractalLSystem[preset=random tree, seed=8, leaf color=orange,
     colors={brown!60!black}](9.6,0)(12.6,4)
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{hilbertcurve}
-\begin{NewMacroBox}{hilbertcurve}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
+\hhgymMacroSection{fractalHilbertCurve}
+\begin{NewMacroBox}{fractalHilbertCurve}{\oarg{\de{Optionen}\en{options}}\parg{x$_1$,y$_1$}\parg{x$_2$,y$_2$}}
 \de{Raumfüllende Kurve durch die Mitten der Kästchen eines Quadratgitters. Genauso
-arbeiten \cs{peanocurve} ($3^n\times3^n$), \cs{moorecurve} (geschlossen) und
-\cs{zordercurve} (Morton-Ordnung). Anders als bei \cs{lsystem} liegt das Gitter
+arbeiten \cs{fractalPeanoCurve} ($3^n\times3^n$), \cs{fractalMooreCurve} (geschlossen) und
+\cs{fractalZOrderCurve} (Morton-Ordnung). Anders als bei \cs{fractalLSystem} liegt das Gitter
 fest, Stufen lassen sich also übereinander zeichnen.}
 \en{Space-filling curve through the centres of the boxes of a square grid.
-\cs{peanocurve} ($3^n\times3^n$), \cs{moorecurve} (closed) and \cs{zordercurve}
-(Morton order) work alike. Unlike with \cs{lsystem} the grid is fixed, so levels can
+\cs{fractalPeanoCurve} ($3^n\times3^n$), \cs{fractalMooreCurve} (closed) and \cs{fractalZOrderCurve}
+(Morton order) work alike. Unlike with \cs{fractalLSystem} the grid is fixed, so levels can
 be drawn on top of each other.}
 \begin{hhgymTable}
 \ArgHead
@@ -1128,15 +1136,16 @@ be drawn on top of each other.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \hilbertcurve[depth=2, grid, previous, line width=1pt](0,0)(3,3)
-  \hilbertcurve[depth=3, grid, numbers](3.4,0)(6.4,3)
-  \peanocurve[grid, palette=rainbow, line width=1pt](6.8,0)(9.8,3)
-  \moorecurve[depth=4, cells, palette=sunset, line color=white](10.2,0)(13.2,3)
+  \fractalHilbertCurve[depth=2, grid, previous, line width=1pt](0,0)(3,3)
+  \fractalHilbertCurve[depth=3, grid, numbers](3.4,0)(6.4,3)
+  \fractalPeanoCurve[grid, palette=rainbow, line width=1pt](6.8,0)(9.8,3)
+  \fractalMooreCurve[depth=4, cells, palette=sunset,
+    line color=white](10.2,0)(13.2,3)
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{fibonacciword}
-\begin{NewMacroBox}{fibonacciword}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
+\hhgymMacroSection{fractalFibonacciWord}
+\begin{NewMacroBox}{fractalFibonacciWord}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
 \de{Fibonacci-Wort-Fraktal. Das Fibonacci-Wort $F_n=F_{n-1}F_{n-2}$
 ($F_1=1$, $F_2=0$) wird Zeichen für Zeichen abgefahren: ein Schritt vorwärts,
 und bei einer \texttt{0} an gerader Stelle eine Linksdrehung, an ungerader
@@ -1166,24 +1175,27 @@ use generalised words.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \fibonacciword[n=20, step=0.022, start=0, palette=ocean]
-  \fibonacciword[variant=dense, n=18, step=0.08, start=0, palette=sunset,
+  \fractalFibonacciWord[n=20, step=0.022, start=0, palette=ocean]
+  \fractalFibonacciWord[variant=dense, n=18, step=0.08, start=0,
+    palette=sunset,
     xshift=7.5cm]
 \end{tikzpicture}
 \end{tkzexample}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \fibonacciword[variant=i, i=3, n=14, step=0.05, start=0, colors={hhgymblau}]
-  \fibonacciword[variant=k, k=2, n=8, step=0.06, start=0, palette=autumn,
+  \fractalFibonacciWord[variant=i, i=3, n=14, step=0.05, start=0,
+    colors={hhgymblau}]
+  \fractalFibonacciWord[variant=k, k=2, n=8, step=0.06, start=0,
+    palette=autumn,
     xshift=4.6cm]
-  \fibonacciword[variant=biperiodic, a=1, b=2, n=17, step=0.05, start=0,
+  \fractalFibonacciWord[variant=biperiodic, a=1, b=2, n=17, step=0.05, start=0,
     colors={violet}, xshift=9.2cm]
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{fibonaccisnowflake}
-\begin{NewMacroBox}{fibonaccisnowflake}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
+\hhgymMacroSection{fractalFibonacciSnowflake}
+\begin{NewMacroBox}{fractalFibonacciSnowflake}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
 \de{Fibonacci-Schneeflocke: das Polyomino, dessen Rand aus vier Kopien eines
 Fibonacci-Randworts aus Links- und Rechtsdrehungen besteht. Es pflastert die
 Ebene. Der Pfad ist geschlossen und lässt sich füllen.}
@@ -1204,31 +1216,32 @@ path is closed and can be filled.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \foreach \n/\s/\x in {0/0.7/0, 1/0.35/2, 2/0.15/5, 3/0.06/8.8}
-    \fibonaccisnowflake[n=\n, step=\s, fill=fractalcolor!20, xshift=\x cm];
+    \fractalFibonacciSnowflake[n=\n, step=\s, fill=fractalcolor!20,
+      xshift=\x cm];
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{fibonacciwordtext}
-\begin{NewMacroBox}{fibonacciwordtext}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{fractalFibonacciWordText}
+\begin{NewMacroBox}{fractalFibonacciWordText}{\oarg{\de{Optionen}\en{options}}}
 \de{Setzt das Fibonacci-Wort als Text (außerhalb einer \texttt{tikzpicture},
-mit Trennstellen nach jedem Zeichen). Optionen wie \cs{fibonacciword}.}
+mit Trennstellen nach jedem Zeichen). Optionen wie \cs{fractalFibonacciWord}.}
 \en{Typesets the Fibonacci word as text (outside a \texttt{tikzpicture}, with
-break points after every symbol). Options as for \cs{fibonacciword}.}
+break points after every symbol). Options as for \cs{fractalFibonacciWord}.}
 \end{NewMacroBox}
 
 \begin{tkzltxexample}[]
-\fibonacciwordtext[n=12]\par
-\fibonacciwordtext[variant=k, k=3, n=4]
+\fractalFibonacciWordText[n=12]\par
+\fractalFibonacciWordText[variant=k, k=3, n=4]
 \end{tkzltxexample}
 \begin{minipage}{\linewidth}\ttfamily\small
-\fibonacciwordtext[n=12]\par
-\fibonacciwordtext[variant=k, k=3, n=4]
+\fractalFibonacciWordText[n=12]\par
+\fractalFibonacciWordText[variant=k, k=3, n=4]
 \end{minipage}
 
 %======================================================================
 \section{\de{Bäume und Pflanzen}\en{Trees and plants}}
-\hhgymMacroSection{pythagorastree}
-\begin{NewMacroBox}{pythagorastree}{\oarg{\de{Optionen}\en{options}}\parg{A}\parg{B}}
+\hhgymMacroSection{fractalPythagorasTree}
+\begin{NewMacroBox}{fractalPythagorasTree}{\oarg{\de{Optionen}\en{options}}\parg{A}\parg{B}}
 \de{Pythagoras-Baum über der Grundseite $AB$: auf jedes Quadrat wird ein
 rechtwinkliges Dreieck mit dem Winkel $\alpha$ gesetzt, auf dessen Katheten
 wieder Quadrate stehen. Das Quadrat liegt links von $\overrightarrow{AB}$.}
@@ -1252,16 +1265,17 @@ of $\overrightarrow{AB}$.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \pythagorastree[colors={brown!70!black,green!60!black}](0,0)(0.9,0)
-  \pythagorastree[depth=10, angle=30, palette=rainbow, xshift=5.6cm]
+  \fractalPythagorasTree[colors={brown!70!black,green!60!black}](0,0)(0.9,0)
+  \fractalPythagorasTree[depth=10, angle=30, palette=rainbow, xshift=5.6cm]
     (0,0)(0.7,0)
-  \pythagorastree[depth=4, angle=60, triangles, draw=black, line width=0.3pt,
+  \fractalPythagorasTree[depth=4, angle=60, triangles, draw=black,
+    line width=0.3pt,
     fill=fractalcolor!30, colors={hhgymblau}, xshift=9.6cm](0,0)(0.9,0)
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{fractaltree}
-\begin{NewMacroBox}{fractaltree}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
+\hhgymMacroSection{fractalTree}
+\begin{NewMacroBox}{fractalTree}{\oarg{\de{Optionen}\en{options}}\parg{x,y}}
 \de{Fraktalbaum mit Stamm bei \parg{x,y}: jeder Ast trägt Äste mit den
 Winkeln \texttt{angles} (relativ zu seiner Richtung) und den
 Längenverhältnissen \texttt{ratios}. Strichstärke und Farbe ändern sich
@@ -1292,19 +1306,19 @@ angles \texttt{angles} (relative to its direction) and the length ratios
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \fractaltree[depth=10, colors={brown!70!black,green!60!black}, length=1.4]
-  \fractaltree[preset=ternary, depth=7, random=0.35, seed=4, leaves,
+  \fractalTree[depth=10, colors={brown!70!black,green!60!black}, length=1.4]
+  \fractalTree[preset=ternary, depth=7, random=0.35, seed=4, leaves,
     colors={brown!60!black,orange!80!black,red!70!black}, length=1.3,
     xshift=4.6cm]
-  \fractaltree[preset=htree, depth=8, trunk width=1.5, width ratio=0.85,
+  \fractalTree[preset=htree, depth=8, trunk width=1.5, width ratio=0.85,
     colors={hhgymblau}, length=1, xshift=8.4cm, yshift=0.6cm]
-  \fractaltree[preset=arrow, depth=9, trunk width=3, palette=rainbow,
+  \fractalTree[preset=arrow, depth=9, trunk width=3, palette=rainbow,
     length=1.2, direction=-90, xshift=11.6cm, yshift=3.8cm]
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{phyllotaxis}
-\begin{NewMacroBox}{phyllotaxis}{\oarg{\de{Optionen}\en{options}}\parg{M}}
+\hhgymMacroSection{fractalPhyllotaxis}
+\begin{NewMacroBox}{fractalPhyllotaxis}{\oarg{\de{Optionen}\en{options}}\parg{M}}
 \de{Phyllotaxis (Sonnenblumenmuster) nach Vogel: der $n$-te Punkt liegt
 beim Winkel $n\cdot\varphi$ und im Abstand $c\sqrt n$ von $M$. Beim goldenen
 Winkel $\varphi\approx137{,}5^\circ$ entstehen die bekannten
@@ -1328,18 +1342,18 @@ $\varphi\approx137.5^\circ$ produces the well-known Fibonacci spirals.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \phyllotaxis[points=600, spacing=0.075, grow, palette=sunset]
-  \phyllotaxis[points=300, spacing=0.1, angle=137.3, colors={hhgymblau},
+  \fractalPhyllotaxis[points=600, spacing=0.075, grow, palette=sunset]
+  \fractalPhyllotaxis[points=300, spacing=0.1, angle=137.3, colors={hhgymblau},
     xshift=4.4cm]
-  \phyllotaxis[points=300, spacing=0.1, angle=360/7, colors={orange},
+  \fractalPhyllotaxis[points=300, spacing=0.1, angle=360/7, colors={orange},
     xshift=8.8cm]
 \end{tikzpicture}
 \end{tkzexample}
 
 %======================================================================
 \section{\de{Zufallsfraktale}\en{Random fractals}}
-\hhgymMacroSection{fractalprofile}
-\begin{NewMacroBox}{fractalprofile}{\oarg{\de{Optionen}\en{options}}\parg{A}\parg{B}}
+\hhgymMacroSection{fractalProfile}
+\begin{NewMacroBox}{fractalProfile}{\oarg{\de{Optionen}\en{options}}\parg{A}\parg{B}}
 \de{Zufälliges Gebirgsprofil (Küstenlinie) von $A$ nach $B$ durch
 Mittelpunktverschiebung: jede Strecke wird halbiert und ihr Mittelpunkt
 zufällig senkrecht verschoben, mit einer Streuung, die in jeder Stufe um
@@ -1364,19 +1378,19 @@ with a spread that shrinks by the factor $2^{-H}$ in every level.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \fill[hhgymblau!10] (0,0) rectangle (13,3.6);
-  \fractalprofile[seed=5, roughness=0.8, base=0, amplitude=0.06,
+  \fractalProfile[seed=5, roughness=0.8, base=0, amplitude=0.06,
     colors={hhgymblau!45}](0,2.4)(13,2.4)
-  \fractalprofile[seed=2, roughness=0.6, base=0, amplitude=0.05,
+  \fractalProfile[seed=2, roughness=0.6, base=0, amplitude=0.05,
     colors={hhgymblau!70!black}](0,1.5)(13,1.5)
-  \fractalprofile[seed=9, roughness=0.4, base=0, amplitude=0.03,
+  \fractalProfile[seed=9, roughness=0.4, base=0, amplitude=0.03,
     colors={hhgymblau!30!black}](0,0.7)(13,0.7)
-  \fractalprofile[depth=10, roughness=0.3, amplitude=0.04,
+  \fractalProfile[depth=10, roughness=0.3, amplitude=0.04,
     colors={red!70!black}](0,-1)(13,-1)
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{fractallandscape}
-\begin{NewMacroBox}{fractallandscape}{\oarg{\de{Optionen}\en{options}}\parg{M}}
+\hhgymMacroSection{fractalLandscape}
+\begin{NewMacroBox}{fractalLandscape}{\oarg{\de{Optionen}\en{options}}\parg{M}}
 \de{Zufällige Landschaft nach dem Diamond-Square-Verfahren auf einem
 $(2^n+1)\times(2^n+1)$-Gitter, in Parallelprojektion von schräg oben
 gezeichnet (Maleralgorithmus), nach Höhe gefärbt und schattiert.}
@@ -1399,10 +1413,10 @@ height and shaded.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \fractallandscape[size=4, seed=3, sea level=0.1]
-  \fractallandscape[depth=4, size=3.2, seed=3, mesh, height=0.6,
+  \fractalLandscape[size=4, seed=3, sea level=0.1]
+  \fractalLandscape[depth=4, size=3.2, seed=3, mesh, height=0.6,
     colors={white}, xshift=4.8cm]
-  \fractallandscape[depth=6, size=3, roughness=0.5, seed=11, height=0.6,
+  \fractalLandscape[depth=6, size=3, roughness=0.5, seed=11, height=0.6,
     view={60}{25}, palette=sunset, sea level=-1, xshift=9.4cm]
 \end{tikzpicture}
 \end{tkzexample}
@@ -1449,7 +1463,7 @@ dash marks styles that draw nothing on their own.}
 \begin{tkzexample}[]
 {\tikzset{fractal dot/.append style={fill=orange}}
 \begin{tikzpicture}
-  \henonmap[x=2.2cm, y=9cm, dot size=0.4pt, points=15000]
-  \henonmap[type=conservative, xshift=7cm, scale=1.8, dot size=0.35pt]
+  \fractalHenonMap[x=2.2cm, y=9cm, dot size=0.4pt, points=15000]
+  \fractalHenonMap[type=conservative, xshift=7cm, scale=1.8, dot size=0.35pt]
 \end{tikzpicture}}
 \end{tkzexample}

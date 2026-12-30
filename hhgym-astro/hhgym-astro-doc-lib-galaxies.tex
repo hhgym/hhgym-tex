@@ -5,7 +5,7 @@
 und Halo aus Dunkler Materie, vergleicht Dichteprofile von Halos und
 Sphäroiden, zeigt Sérsic-Profile der Flächenhelligkeit, BPT-Diagramme zur
 Einordnung von Emissionslinien-Galaxien und das Jeans-Diagramm für die
-Sternentstehung. Modelle für \cs{addastroplot}: Rotationskurven einzelner
+Sternentstehung. Modelle für \cs{astroAddPlot}: Rotationskurven einzelner
 Komponenten, Sérsic-Profil, Schechter-Funktion, baryonische
 Tully-Fisher- und Faber-Jackson-Beziehung, Jeans-Masse. Gerechnet wird in
 \texttt{hhgym-astro-calc-galaxies.lua} in kpc, Sonnenmassen und km/s.}
@@ -13,14 +13,14 @@ Tully-Fisher- und Faber-Jackson-Beziehung, Jeans-Masse. Gerechnet wird in
 dark-matter halo, compares density profiles of haloes and spheroids, shows
 Sérsic surface-brightness profiles, BPT diagrams for classifying
 emission-line galaxies and the Jeans diagram for star formation. Models for
-\cs{addastroplot}: rotation curves of single components, Sérsic profile,
+\cs{astroAddPlot}: rotation curves of single components, Sérsic profile,
 Schechter function, baryonic Tully-Fisher and Faber-Jackson relation, Jeans
 mass. The computations are in \texttt{hhgym-astro-calc-galaxies.lua}, in kpc, solar
 masses and km/s.}
 
 \begin{tkzltxexample}[]
 \usepackage[galaxies]{hhgym-astro}
-% \de{oder}\en{or} \usetikzastrolibrary{galaxies}
+% \de{oder}\en{or} \hhgymuselibrary{astro}{galaxies}
 \end{tkzltxexample}
 
 \subsection{\de{Komponenten}\en{Components}}
@@ -66,7 +66,7 @@ $c = r_{200}/r_s$ festgelegt. Vorgabe ist ein Modell der Milchstraße
 Bulge \texttt{\{hernquist, M=1e10, a=0.6\}}, Scheibe \texttt{\{disk,
 M=5e10, Rd=2.6\}}, Gas \texttt{\{disk, M=1e10, Rd=5\}}, Halo
 \texttt{\{nfw, M200=1e12, c=12\}}; am Ort der Sonne ergibt das
-\astroGalaxy{r=8.2}.}
+\astroGalaxyValue{r=8.2}.}
 \en{With \texttt{M200} and \texttt{c} the halo is fixed by the mass inside
 $r_{200}$ (mean density 200 times the critical density at
 $H_0 = 70\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$) and the concentration
@@ -74,20 +74,20 @@ $c = r_{200}/r_s$. The default is a model of the Milky Way (guide values
 after Bland-Hawthorn \& Gerhard 2016 and McMillan 2017): bulge
 \texttt{\{hernquist, M=1e10, a=0.6\}}, disk \texttt{\{disk, M=5e10,
 Rd=2.6\}}, gas \texttt{\{disk, M=1e10, Rd=5\}}, halo \texttt{\{nfw,
-M200=1e12, c=12\}}; at the Sun's position this gives \astroGalaxy{r=8.2}.}
+M200=1e12, c=12\}}; at the Sun's position this gives \astroGalaxyValue{r=8.2}.}
 
-\hhgymMacroSection[subsection]{astrorotationcurve}
-\begin{NewMacroBox}{astrorotationcurve}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection[subsection]{astroRotationCurve}
+\begin{NewMacroBox}{astroRotationCurve}{\oarg{\de{Optionen}\en{options}}}
 \de{Rotationskurve als pgfplots-Achse in einer \texttt{tikzpicture}: die
 Komponenten, die Summe der sichtbaren Materie und die Gesamtkurve
 $v = \sqrt{\sum v_i^2}$. Messpunkte (etwa aus SPARC,
-Abschnitt~\ref{sec:sources}) liest man mit \cs{astrodata} ein und gibt
+Abschnitt~\ref{sec:sources}) liest man mit \cs{astroDefineData} ein und gibt
 ihre Namen unter \texttt{data} an; sie werden in kpc und km/s
 umgerechnet.}
 \en{Rotation curve as a pgfplots axis inside a \texttt{tikzpicture}: the
 components, the sum of visible matter and the total curve
 $v = \sqrt{\sum v_i^2}$. Read measured points (e.\,g. from SPARC,
-section~\ref{sec:sources}) with \cs{astrodata} and give their names under
+section~\ref{sec:sources}) with \cs{astroDefineData} and give their names under
 \texttt{data}; they are converted to kpc and km/s.}
 \begin{hhgymTable}
 \OptHead
@@ -111,7 +111,7 @@ would expect without dark matter:}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \astrorotationcurve[sun, kepler]
+  \astroRotationCurve[sun, kepler]
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -123,18 +123,18 @@ Halo-Modell erzeugt):}
 halo model):}
 
 \begin{tkzexample}[]
-\astrodata{dwarf}{model=burkert-velocity, rho0=3e7 Msun/kpc^3,
+\astroDefineData{dwarf}{model=burkert-velocity, rho0=3e7 Msun/kpc^3,
   rs=3 kpc, from=0.5 kpc, to=12 kpc, n=14, relative noise=0.04, seed=3,
   label=\de{Messung}\en{measured}}
 \begin{tikzpicture}
-  \astrorotationcurve[galaxy=none, disk={M=1e8, Rd=1.2},
+  \astroRotationCurve[galaxy=none, disk={M=1e8, Rd=1.2},
     gas={M=3e8, Rd=2.5}, halo={burkert, rho0=3e7, rs=3},
     rmax=12, data=dwarf, height=6cm]
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection[subsection]{astrodensityprofiles}
-\begin{NewMacroBox}{astrodensityprofiles}{\oarg{\de{Optionen}\en{options}}\marg{\de{Typen}\en{types}}}
+\hhgymMacroSection[subsection]{astroDensityProfiles}
+\begin{NewMacroBox}{astroDensityProfiles}{\oarg{\de{Optionen}\en{options}}\marg{\de{Typen}\en{types}}}
 \de{Vergleicht Profile dimensionslos über $r/r_s$ (für \texttt{hernquist},
 \texttt{plummer}, \texttt{jaffe} über $r/a$), jeweils normiert auf den
 Wert bei $r_s$. Typen durch Komma getrennt; leer: NFW, Einasto, Burkert,
@@ -162,9 +162,9 @@ logarithmic slope.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \astrodensityprofiles[width=7cm, height=6cm]{}
+  \astroDensityProfiles[width=7cm, height=6cm]{}
   \begin{scope}[xshift=7.8cm]
-  \astrodensityprofiles[quantity=slope, width=7cm, height=6cm]
+  \astroDensityProfiles[quantity=slope, width=7cm, height=6cm]
     {nfw, einasto, burkert, hernquist}
   \end{scope}
 \end{tikzpicture}
@@ -177,13 +177,13 @@ halo, which gives a flat curve:}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \astrodensityprofiles[quantity=velocity, height=6cm]
+  \astroDensityProfiles[quantity=velocity, height=6cm]
     {nfw, burkert, isothermal, sis, plummer}
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection[subsection]{astrosersic}
-\begin{NewMacroBox}{astrosersic}{\oarg{\de{Optionen}\en{options}}\marg{\de{Indizes $n$}\en{indices $n$}}}
+\hhgymMacroSection[subsection]{astroSersic}
+\begin{NewMacroBox}{astroSersic}{\oarg{\de{Optionen}\en{options}}\marg{\de{Indizes $n$}\en{indices $n$}}}
 \de{Sérsic-Profile $I(R) = I_e\exp\{-b_n[(R/R_e)^{1/n} - 1]\}$ für die
 angegebenen Indizes; $R_e$ umschließt die Hälfte des Lichts, $b_n$ nach
 Ciotti \& Bertin (1999). $n = 1$ ist die Exponentialscheibe, $n = 4$ das
@@ -207,15 +207,15 @@ $(R/R_e)^{1/4}$ with \texttt{scale=quarter}.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \astrosersic[width=7cm, height=6cm]{0.5, 1, 2, 4, 8}
+  \astroSersic[width=7cm, height=6cm]{0.5, 1, 2, 4, 8}
   \begin{scope}[xshift=7.8cm]
-  \astrosersic[scale=quarter, width=7cm, height=6cm]{1, 4}
+  \astroSersic[scale=quarter, width=7cm, height=6cm]{1, 4}
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection[subsection]{astrobpt}
-\begin{NewMacroBox}{astrobpt}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection[subsection]{astroBPT}
+\begin{NewMacroBox}{astroBPT}{\oarg{\de{Optionen}\en{options}}}
 \de{BPT-Diagramm (Baldwin, Phillips \& Terlevich 1981): Verhältnis
 $[\mathrm{O\,III}]/\mathrm{H}\beta$ über $[\mathrm{N\,II}]/\mathrm{H}\alpha$,
 $[\mathrm{S\,II}]/\mathrm{H}\alpha$ oder $[\mathrm{O\,I}]/\mathrm{H}\alpha$.
@@ -245,22 +245,22 @@ Points under \texttt{points} are coloured by their position.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \astrobpt[points={(-0.8,0.4) (-0.6,-0.2) (-0.3,0.1) (-0.1,-0.3)
+  \astroBPT[points={(-0.8,0.4) (-0.6,-0.2) (-0.3,0.1) (-0.1,-0.3)
     (0.0,-0.4) (0.1,0.1) (0.2,0.9) (0.3,0.0)}]
 \end{tikzpicture}
 \end{tkzexample}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \astrobpt[diagram=sii, width=7cm, height=6cm]
+  \astroBPT[diagram=sii, width=7cm, height=6cm]
   \begin{scope}[xshift=7.8cm]
-  \astrobpt[diagram=oi, width=7cm, height=6cm]
+  \astroBPT[diagram=oi, width=7cm, height=6cm]
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection[subsection]{astrojeans}
-\begin{NewMacroBox}{astrojeans}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection[subsection]{astroJeans}
+\begin{NewMacroBox}{astroJeans}{\oarg{\de{Optionen}\en{options}}}
 \de{Teilchendichte $n$ gegen Temperatur $T$ mit Linien gleicher
 Jeans-Masse $M_J = \bigl(\frac{5kT}{G\mu m_H}\bigr)^{3/2}
 \bigl(\frac{3}{4\pi\rho}\bigr)^{1/2}$, $\rho = \mu m_H n$, und den Phasen
@@ -285,14 +285,14 @@ for that mass, below it they collapse.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \astrojeans[height=8cm]
+  \astroJeans[height=8cm]
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection[subsection]{astroGalaxy}
-\begin{NewMacroBox}{astroGalaxy}{\oarg{\de{Feld}\en{field}}\marg{\de{Optionen}\en{options}}}
+\hhgymMacroSection[subsection]{astroGalaxyValue}
+\begin{NewMacroBox}{astroGalaxyValue}{\oarg{\de{Feld}\en{field}}\marg{\de{Optionen}\en{options}}}
 \de{Werte zu Galaxien. Die Optionen sind dieselben wie bei
-\cs{astrorotationcurve} (Komponenten) und zusätzlich \texttt{r} (Radius,
+\cs{astroRotationCurve} (Komponenten) und zusätzlich \texttt{r} (Radius,
 Vorgabe 8,2\,kpc), \texttt{n}, \texttt{T}, \texttt{mu}, \texttt{x},
 \texttt{y}, \texttt{diagram}. Felder: \texttt{v} (Vorgabe), \texttt{v
 bulge}, \texttt{v disk}, \texttt{v gas}, \texttt{v halo}, \texttt{mass}
@@ -301,7 +301,7 @@ Dunklen Materie an $v^2$), \texttt{rs}, \texttt{r200}, \texttt{rho0} (des
 Halos), \texttt{jeans mass}, \texttt{jeans length}, \texttt{bn}
 (Sérsic), \texttt{bpt} (Klasse eines Punktes).}
 \en{Values for galaxies. The options are the same as for
-\cs{astrorotationcurve} (components) plus \texttt{r} (radius, default
+\cs{astroRotationCurve} (components) plus \texttt{r} (radius, default
 8.2\,kpc), \texttt{n}, \texttt{T}, \texttt{mu}, \texttt{x}, \texttt{y},
 \texttt{diagram}. Fields: \texttt{v} (default), \texttt{v bulge},
 \texttt{v disk}, \texttt{v gas}, \texttt{v halo}, \texttt{mass} (mass
@@ -312,20 +312,20 @@ $v^2$), \texttt{rs}, \texttt{r200}, \texttt{rho0} (of the halo),
 \end{NewMacroBox}
 
 \begin{tkzltxexample}[]
-\astroGalaxy{r=8.2}, \astroGalaxy[v halo]{r=8.2},
-\astroGalaxy[mass]{r=50}, \astroGalaxy[dark fraction]{r=30};
-Halo: \astroGalaxy[rs]{}, \astroGalaxy[r200]{};
-\astroGalaxy[jeans mass]{n=100, T=10},
-\astroGalaxy[jeans length]{n=100, T=10};
-\astroGalaxy[bn]{n=4}; \astroGalaxy[bpt]{x=0.2, y=0.9}.
+\astroGalaxyValue{r=8.2}, \astroGalaxyValue[v halo]{r=8.2},
+\astroGalaxyValue[mass]{r=50}, \astroGalaxyValue[dark fraction]{r=30};
+Halo: \astroGalaxyValue[rs]{}, \astroGalaxyValue[r200]{};
+\astroGalaxyValue[jeans mass]{n=100, T=10},
+\astroGalaxyValue[jeans length]{n=100, T=10};
+\astroGalaxyValue[bn]{n=4}; \astroGalaxyValue[bpt]{x=0.2, y=0.9}.
 \end{tkzltxexample}
 \begin{center}
-\astroGalaxy{r=8.2}, \astroGalaxy[v halo]{r=8.2},
-\astroGalaxy[mass]{r=50}, \astroGalaxy[dark fraction]{r=30};
-Halo: \astroGalaxy[rs]{}, \astroGalaxy[r200]{};
-\astroGalaxy[jeans mass]{n=100, T=10},
-\astroGalaxy[jeans length]{n=100, T=10};
-\astroGalaxy[bn]{n=4}; \astroGalaxy[bpt]{x=0.2, y=0.9}.
+\astroGalaxyValue{r=8.2}, \astroGalaxyValue[v halo]{r=8.2},
+\astroGalaxyValue[mass]{r=50}, \astroGalaxyValue[dark fraction]{r=30};
+Halo: \astroGalaxyValue[rs]{}, \astroGalaxyValue[r200]{};
+\astroGalaxyValue[jeans mass]{n=100, T=10},
+\astroGalaxyValue[jeans length]{n=100, T=10};
+\astroGalaxyValue[bn]{n=4}; \astroGalaxyValue[bpt]{x=0.2, y=0.9}.
 \end{center}
 
 \subsection{\de{Modelle}\en{Models}}
@@ -349,21 +349,21 @@ Halo: \astroGalaxy[rs]{}, \astroGalaxy[r200]{};
 \end{center}
 
 \de{Die Halo-Modelle lassen sich an Messdaten anpassen
-(\cs{astrofit}); hier die baryonische Tully-Fisher-Beziehung und die
+(\cs{astroFit}); hier die baryonische Tully-Fisher-Beziehung und die
 Schechter-Funktion:}
-\en{The halo models can be fitted to measurements (\cs{astrofit}); here
+\en{The halo models can be fitted to measurements (\cs{astroFit}); here
 the baryonic Tully-Fisher relation and the Schechter function:}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
 \begin{axis}[astro axis, xmode=log, ymode=log, width=6.5cm,
     xlabel={$v_f$ (km/s)}, ylabel={$M_b/M_\odot$}]
-  \addastroplot[astro curve]{model=baryonic-tully-fisher, from=20 km/s,
+  \astroAddPlot[astro curve]{model=baryonic-tully-fisher, from=20 km/s,
     to=350 km/s, x unit=km/s, y unit=Msun}
 \end{axis}
 \begin{axis}[astro axis, ymode=log, width=6.5cm, xshift=7.5cm,
     x dir=reverse, xlabel={$M_r$}, ylabel={$\Phi$ (mag$^{-1}$\,Mpc$^{-3}$)}]
-  \addastroplot[astro curve]{model=schechter, from=-24, to=-16}
+  \astroAddPlot[astro curve]{model=schechter, from=-24, to=-16}
 \end{axis}
 \end{tikzpicture}
 \end{tkzexample}
@@ -406,6 +406,6 @@ the baryonic Tully-Fisher relation and the Schechter function:}
   astro jeans line/.append style={draw=red, very thick},
   astro jeans phase/.append style={fill=orange!50}}
 \begin{tikzpicture}
-  \astrojeans[height=8cm]
+  \astroJeans[height=8cm]
 \end{tikzpicture}}
 \end{tkzexample}

@@ -29,7 +29,7 @@ hhgym-waves.
 ```latex
 \usepackage{hhgym-lux}
 \usepackage[instruments,objectives]{hhgym-lux}   % oder gleich mit Bibliotheken
-\usetikzluxlibrary{animation}   % oder später in der Präambel
+\hhgymuselibrary{lux}{animation}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

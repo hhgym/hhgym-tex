@@ -162,7 +162,7 @@ local function graph_points(list, scale)
 end
 
 function H.induction(o, C, P, R)
-  if #C.by.B == 0 then error("hhgym-fieldlines: \\inductionloop braucht ein Magnetfeld in der Szene") end
+  if #C.by.B == 0 then error("hhgym-fieldlines: \\fieldInductionLoop braucht ein Magnetfeld in der Szene") end
   local dim, t = P.dim, R.time or 0
   local range = R.graph
   local h = 1e-4 * (range and abs(range[2] - range[1]) / 4 or 1)
@@ -236,16 +236,16 @@ function H.induction(o, C, P, R)
     end
   end
   local len = R.len or 1
-  if R.showv then vector(o, "fl velocity", c, { pt3(R.v) }, len, "\\flVelocityLabel") end
+  if R.showv then vector(o, "fl velocity", c, { pt3(R.v) }, len, "\\fieldVelocityLabel") end
   if R.showf and V3.norm(F) > 0 and not R.hide then
-    vector(o, "fl force", c, F, len, "\\flForceLabel")
+    vector(o, "fl force", c, F, len, "\\fieldForceLabel")
   end
   return { flux = phi, voltage = U, current = I, force = F }
 end
 
 -- Stab auf zwei Schienen im homogenen Feld B senkrecht zur Ebene
 function H.slidingrod(o, C, P, R)
-  if P.dim ~= 2 then error("hhgym-fieldlines: \\slidingrod gibt es nur in 2D") end
+  if P.dim ~= 2 then error("hhgym-fieldlines: \\fieldSlidingRod gibt es nur in 2D") end
   local x, y = pt3(R.p)
   local l, w, s = R.h, R.w, R.x
   -- Normale +z, Umlauf gegen den Uhrzeigersinn; Phi = B l s, U = -B l v
@@ -261,19 +261,19 @@ function H.slidingrod(o, C, P, R)
   o:add(0, "\\flpath{fl rail}{" .. c(w, -l / 2) .. "--" .. c(0, -l / 2) .. "--" .. c(0, -0.3 * l) .. "}")
   o:add(0, "\\flpath{fl rail}{" .. c(w, l / 2) .. "--" .. c(0, l / 2) .. "--" .. c(0, 0.3 * l) .. "}")
   o:add(0, "\\flpath{fl resistor}{" .. c(-0.09 * l, -0.3 * l) .. " rectangle " .. c(0.09 * l, 0.3 * l) .. "}")
-  o:add(0, "\\flnode{fl vector label,anchor=east}{" .. c(-0.1 * l, 0) .. "}{\\flResistorLabel}")
+  o:add(0, "\\flnode{fl vector label,anchor=east}{" .. c(-0.1 * l, 0) .. "}{\\fieldResistorLabel}")
   o:add(0.2, "\\flpath{" .. R.styleid .. "}{" .. c(s, -0.56 * l) .. "--" .. c(s, 0.56 * l) .. "}")
   if I ~= 0 and not R.hide then
     local d = (I > 0) and 1 or -1
     o:arrow("fl rail,fl current,fl induced current", x + s / 2, y - l / 2, 0, d, 0, 0, 0.02 * C.size)
     o:arrow("fl rail,fl current,fl induced current", x + s / 2, y + l / 2, 0, -d, 0, 0, 0.02 * C.size)
-    o:add(0.3, "\\flnode{fl vector label,anchor=north}{" .. c(s / 2, -l / 2 - 0.02 * C.size) .. "}{\\flCurrentLabel}")
+    o:add(0.3, "\\flnode{fl vector label,anchor=north}{" .. c(s / 2, -l / 2 - 0.02 * C.size) .. "}{\\fieldCurrentLabel}")
   end
   if R.showv and R.speed ~= 0 then
-    vector(o, "fl velocity", { x + s, y + 0.15 * l, 0 }, { R.speed, 0, 0 }, R.len, "\\flVelocityLabel")
+    vector(o, "fl velocity", { x + s, y + 0.15 * l, 0 }, { R.speed, 0, 0 }, R.len, "\\fieldVelocityLabel")
   end
   if R.showf and F ~= 0 and not R.hide then
-    vector(o, "fl force", { x + s, y - 0.15 * l, 0 }, { F, 0, 0 }, R.len, "\\flForceLabel")
+    vector(o, "fl force", { x + s, y - 0.15 * l, 0 }, { F, 0, 0 }, R.len, "\\fieldForceLabel")
   end
 end
 

@@ -862,7 +862,7 @@ function A.band(reg, name, spec)
   local s = R.spec[K.trim(name)]
   local S
   if R.data[K.trim(name)] then
-    -- gemessenes Spektrum: \astrodata mit Wellenlaenge und Fluss
+    -- gemessenes Spektrum: \astroDefineData mit Wellenlaenge und Fluss
     local d, e = dataset(R, K.trim(name), objects(R))
     if not d then return err(e) end
     local xu = d.xunit == "1" and "nm" or d.xunit
@@ -902,7 +902,7 @@ function A.band(reg, name, spec)
     S, e = RA.spectrum(s)
     if not S then return err(e) end
   else
-    -- Element direkt: \astrospectrumband{H}{emission}
+    -- Element direkt: \astroSpectrumBand{H}{emission}
     local mode = O.map.absorption and "absorption" or "emission"
     local rest = {}
     for _, it in ipairs(O.order) do

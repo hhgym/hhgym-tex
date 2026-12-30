@@ -46,7 +46,7 @@ return function(T)
     local C = T.get(q)
     if not C then return end
     local R = C.roll
-    if not R then T.warn("\\drawroulette braucht eine Kurve der Art roulette") return end
+    if not R then T.warn("\\curveRoulette braucht eine Kurve der Art roulette") return end
     local m, rest = T.split_opts(q.opts, T.set("fixed;arm;contact;roller;solution;label;name"))
     if K.bool(m.fixed, true) then
       for _, P in ipairs(R.fixed.pieces) do

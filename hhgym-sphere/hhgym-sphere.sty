@@ -12,7 +12,7 @@
 %%     \jobname-geo<n>.tex eines frueheren Laufs
 %% (Bruecke und Cache: hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-sphere}[2026/12/26 v0.3 Sphaerische Geometrie mit TikZ]
+\ProvidesPackage{hhgym-sphere}[2026/12/30 v0.4 Sphaerische Geometrie mit TikZ]
 \RequirePackage{tikz}
 \RequirePackage{hhgym-base}[2026/12/24]
 
@@ -85,7 +85,7 @@
         \pgfkeyscurrentname={\unexpanded{#1}},}%
     \fi},
 }
-\newcommand\geoset[1]{\pgfkeys{/geo/scene,#1}}
+\newcommand\sphset[1]{\pgfkeys{/geo/scene,#1}}
 
 %--------------------------------------------------------------------------
 % Befehlsoptionen: bekannte Schluessel -> Lua, Rest -> TikZ-Stil
@@ -149,6 +149,7 @@
   \xdef\geo@tn{\the\geo@ntext}%
   \expandafter\gdef\csname geo@t@\geo@tn\endcsname{#1}%
   \begingroup
+    \let\sphValue\geo@placeholder\let\sphRawValue\geo@placeholder
     \let\geoValue\geo@placeholder\let\geoRawValue\geo@placeholder
     \ifpgfpicture\let\geo@endint\endpgfinterruptpicture\pgfinterruptpicture
     \else\let\geo@endint\relax\fi
@@ -285,7 +286,7 @@
 \newcommand\geo@arclabel[4][]{\geo@opts{#1}\geo@regtext{#4}\geo@regstyle{}\geo@o@style
   \geo@add{'label',a=\geo@s{#2},b=\geo@s{#3},key=\geo@q{#4},text='\geo@tn',w='\geo@tw',h='\geo@th',
     style=\geo@sn\geo@labelfields}}
-% label=... bei \geoArc
+% label=... bei \sphArc
 \def\geo@maybelabel#1#2{%
   \ifx\geo@o@label\@empty\else
     \expandafter\geo@regtext\expandafter{\geo@o@label}%
@@ -309,59 +310,61 @@
   \ifx\geo@o@frame\@empty\else,frame='\geo@o@frame'\fi}}
 \newcommand\geo@tridata[4]{\geo@add{'tridata',name=\geo@s{#1},a=\geo@s{#2},b=\geo@s{#3},c=\geo@s{#4}}}
 
-\newcommand\geoValue[1]{\ifcsname geo@val@#1\endcsname\csname geo@val@#1\endcsname
+\newcommand\sphValue[1]{\ifcsname geo@val@#1\endcsname\csname geo@val@#1\endcsname
   \else\textbf{??}\fi}
-\newcommand\geoRawValue[1]{\ifcsname geo@raw@#1\endcsname\csname geo@raw@#1\endcsname
+\newcommand\sphRawValue[1]{\ifcsname geo@raw@#1\endcsname\csname geo@raw@#1\endcsname
   \else 0\fi}
 
 %--------------------------------------------------------------------------
-% Befehle in der Szene binden (eine spaetere Szene fuer die hyperbolische
-% Geometrie bindet dieselben Namen an eigene Implementierungen)
+% Befehle in der Szene binden; \geo... verweist in der Szene auf \sph...
+% (in hypscene von hhgym-hyperbolic auf \hyp...)
 %--------------------------------------------------------------------------
 \def\geo@bind{%
-  \let\geoFrame\geo@frame
-  \let\geoPoint\geo@point
-  \let\geoAntipode\geo@antipode
-  \let\geoMidpoint\geo@midpoint
-  \let\geoPole\geo@pole
-  \let\geoIntersection\geo@inter
-  \let\geoCircleIntersection\geo@cinter
-  \let\geoPointOnArc\geo@onarc
-  \let\geoDestination\geo@dest
-  \let\geoRotate\geo@rotate
-  \let\geoFoot\geo@foot
-  \let\geoPolarTriangle\geo@polar
-  \let\geoLine\geo@great
-  \let\geoGreatCircle\geo@great
-  \let\geoPolarCircle\geo@polarcircle
-  \let\geoArc\geo@arc
-  \let\geoSegment\geo@arc
-  \let\geoCircle\geo@circle
-  \let\geoCircleArc\geo@carc
-  \let\geoDisc\geo@disc
-  \let\geoMeridian\geo@meridian
-  \let\geoParallel\geo@parallel
-  \let\geoGrid\geo@grid
-  \let\geoPolygon\geo@polygon
-  \let\geoPolyline\geo@polyline
-  \let\geoTriangle\geo@triangle
-  \let\geoAngle\geo@angle
-  \let\geoDot\geo@dot
-  \let\geoLabel\geo@label
-  \let\geoArcLabel\geo@arclabel
-  \let\geoCoordinate\geo@coordinate
-  \let\geoTikz\geo@tikz
-  \let\geoDistance\geo@mdist
-  \let\geoMeasureAngle\geo@angleval
-  \let\geoArea\geo@area
-  \let\geoCoordinates\geo@coords
-  \let\geoTriangleData\geo@tridata
+  \let\sphFrame\geo@frame\let\geoFrame\geo@frame
+  \let\sphPoint\geo@point\let\geoPoint\geo@point
+  \let\sphAntipode\geo@antipode\let\geoAntipode\geo@antipode
+  \let\sphMidpoint\geo@midpoint\let\geoMidpoint\geo@midpoint
+  \let\sphPole\geo@pole\let\geoPole\geo@pole
+  \let\sphIntersection\geo@inter\let\geoIntersection\geo@inter
+  \let\sphCircleIntersection\geo@cinter\let\geoCircleIntersection\geo@cinter
+  \let\sphPointOnArc\geo@onarc\let\geoPointOnArc\geo@onarc
+  \let\sphDestination\geo@dest\let\geoDestination\geo@dest
+  \let\sphRotate\geo@rotate\let\geoRotate\geo@rotate
+  \let\sphFoot\geo@foot\let\geoFoot\geo@foot
+  \let\sphPolarTriangle\geo@polar\let\geoPolarTriangle\geo@polar
+  \let\sphLine\geo@great\let\geoLine\geo@great
+  \let\sphGreatCircle\geo@great\let\geoGreatCircle\geo@great
+  \let\sphPolarCircle\geo@polarcircle\let\geoPolarCircle\geo@polarcircle
+  \let\sphArc\geo@arc\let\geoArc\geo@arc
+  \let\sphSegment\geo@arc\let\geoSegment\geo@arc
+  \let\sphCircle\geo@circle\let\geoCircle\geo@circle
+  \let\sphCircleArc\geo@carc\let\geoCircleArc\geo@carc
+  \let\sphDisc\geo@disc\let\geoDisc\geo@disc
+  \let\sphMeridian\geo@meridian\let\geoMeridian\geo@meridian
+  \let\sphParallel\geo@parallel\let\geoParallel\geo@parallel
+  \let\sphGrid\geo@grid\let\geoGrid\geo@grid
+  \let\sphPolygon\geo@polygon\let\geoPolygon\geo@polygon
+  \let\sphPolyline\geo@polyline\let\geoPolyline\geo@polyline
+  \let\sphTriangle\geo@triangle\let\geoTriangle\geo@triangle
+  \let\sphAngle\geo@angle\let\geoAngle\geo@angle
+  \let\sphDot\geo@dot\let\geoDot\geo@dot
+  \let\sphLabel\geo@label\let\geoLabel\geo@label
+  \let\sphArcLabel\geo@arclabel\let\geoArcLabel\geo@arclabel
+  \let\sphCoordinate\geo@coordinate\let\geoCoordinate\geo@coordinate
+  \let\sphTikz\geo@tikz\let\geoTikz\geo@tikz
+  \let\sphDistance\geo@mdist\let\geoDistance\geo@mdist
+  \let\sphMeasureAngle\geo@angleval\let\geoMeasureAngle\geo@angleval
+  \let\sphArea\geo@area\let\geoArea\geo@area
+  \let\sphCoordinates\geo@coords\let\geoCoordinates\geo@coords
+  \let\sphTriangleData\geo@tridata\let\geoTriangleData\geo@tridata
+  \let\geoValue\sphValue\let\geoRawValue\sphRawValue
+  \let\geoSolveTriangle\sphSolveTriangle\let\geoset\sphset
 }
 
 %--------------------------------------------------------------------------
 % Umgebung
 %--------------------------------------------------------------------------
-\newenvironment{spherescene}[1][]{%
+\newenvironment{sphscene}[1][]{%
   \pgfkeys{/geo/scene,#1}%
   \ifpgfpicture\geo@ownpicfalse\else\geo@ownpictrue\tikzpicture\fi
   \gdef\geo@ops{}%
@@ -416,7 +419,7 @@
 %--------------------------------------------------------------------------
 % Dreiecksaufloesung (Sinus-/Kosinussatz), unabhaengig von einer Szene
 %--------------------------------------------------------------------------
-\newcommand\geoSolveTriangle[3][]{%
+\newcommand\sphSolveTriangle[3][]{%
   \begingroup
     \pgfkeys{/geo/scene,#1}%
     \def\geo@sv{}%

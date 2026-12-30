@@ -61,7 +61,7 @@ local function unittex(mm) return mm.unit == "none" and "" or "\\,\\text{" .. (t
 local function calculation(L, mm, G)
   local layout = mm.layout or "lines"
   if not ({ lines = 1, line = 1, result = 1, display = 1 })[layout] then warn("layout: erwartet wird lines, line, result oder display") layout = "lines" end
-  local res = K.bool(mm.gap, false) and "\\text{\\arithgap{$" .. L.result .. "$}}" or L.result
+  local res = K.bool(mm.gap, false) and "\\text{\\arithGap{$" .. L.result .. "$}}" or L.result
   local eq = L.rounded and "\\approx " or "="
   if layout == "result" then return "\\ensuremath{" .. (K.bool(mm.equation, false) and L.name .. eq or "") .. res .. "}" end
   local letters = K.bool(mm.letters, true)

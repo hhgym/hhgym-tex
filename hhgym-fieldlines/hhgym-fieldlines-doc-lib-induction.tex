@@ -1,7 +1,7 @@
 % hhgym-fieldlines, Bibliothek / library induction
 \hhgymLibrarySection{induction}{\de{Induktion}\en{induction}}\label{sec:induction}
-\hhgymMacroSection{inductionloop}
-\begin{NewMacroBox}{inductionloop}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
+\hhgymMacroSection{fieldInductionLoop}
+\begin{NewMacroBox}{fieldInductionLoop}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{M}\texttt{)}}
 \de{Eine Leiterschleife im Magnetfeld der Szene, die verschoben (\texttt{v}) oder
 gedreht (\texttt{omega}) wird. Berechnet werden Fluss, Induktionsspannung, Strom und
 Kraft; der Pfeil des Induktionsstroms folgt der Lenzschen Regel. Liegt die Achse in
@@ -28,8 +28,8 @@ in the drawing plane, the loop appears as a section with two wire cross-sections
 \TOline{show v, show force}{false}{\de{Pfeile für Geschwindigkeit und Kraft}\en{arrows for velocity and force}}
 \TOline{vector length}{1}{\de{Länge dieser Pfeile}\en{length of these arrows}}
 \TOline{unknown}{false}{\de{Stromrichtung und Kraft verbergen (Arbeitsblatt)}\en{hide current direction and force (worksheet)}}
-\TOline{graph}{}{\de{Zeitbereich \texttt{a:b} für \cs{inductiongraph}}\en{time range \texttt{a:b} for \cs{inductiongraph}}}
-\TOline{name}{}{\de{Name für \cs{flValue} und \cs{inductiongraph}}\en{name for \cs{flValue} and \cs{inductiongraph}}}
+\TOline{graph}{}{\de{Zeitbereich \texttt{a:b} für \cs{fieldInductionGraph}}\en{time range \texttt{a:b} for \cs{fieldInductionGraph}}}
+\TOline{name}{}{\de{Name für \cs{fieldValue} und \cs{fieldInductionGraph}}\en{name for \cs{fieldValue} and \cs{fieldInductionGraph}}}
 \hhgymPlace{\texttt{v}, \texttt{F}, \texttt{I}, \texttt{R}}{\{v=below\}}{\{v=2mm\}}
 \end{hhgymTable}
 \end{NewMacroBox}
@@ -43,19 +43,19 @@ sind \texttt{flux} (mit der Windungszahl multipliziert), \texttt{voltage}, \text
 \begin{tkzexample}[]
 \begin{tikzpicture}
 \begin{fieldscene}[xrange=-4:4, yrange=-2.2:2.2, scale=0.8]
-  \magnet[length=1.6](-1,0)
-  \inductionloop[axis={1,0,0}, radius=0.8, v={-1,0}, name=M,
+  \fieldMagnet[length=1.6](-1,0)
+  \fieldInductionLoop[axis={1,0,0}, radius=0.8, v={-1,0}, name=M,
     show v, show force](1.2,0)
-  \fieldlines[gray]
+  \fieldLines[gray]
 \end{fieldscene}
 \node[right, align=left] at (3.5,0)
-  {$\Phi=\flValue[precision=2]{M}{flux}$\\
-   $U=\flValue[precision=2]{M}{voltage}$};
+  {$\Phi=\fieldValue[precision=2]{M}{flux}$\\
+   $U=\fieldValue[precision=2]{M}{voltage}$};
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{inductiongraph}
-\begin{NewMacroBox}{inductiongraph}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\texttt{(}\meta{P}\texttt{)}}
+\hhgymMacroSection{fieldInductionGraph}
+\begin{NewMacroBox}{fieldInductionGraph}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\texttt{(}\meta{P}\texttt{)}}
 \de{Zeichnet nach der Szene den zeitlichen Verlauf der Größen einer Schleife, die mit
 \texttt{name} und \texttt{graph} angelegt wurde. Jede Kurve ist auf ihren größten Wert
 normiert (\texttt{max flux}, \texttt{max voltage}, \texttt{max current}).}
@@ -82,34 +82,34 @@ generator:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
 \begin{fieldscene}[xrange=-4.5:4.5, yrange=-2:2, scale=0.7]
-  \fieldregion[B=-1](-1.5,-1.5)(1.5,1.5)
-  \inductionloop[shape=rectangle, width=1.6, height=1.2, v={1,0},
+  \fieldRegion[B=-1](-1.5,-1.5)(1.5,1.5)
+  \fieldInductionLoop[shape=rectangle, width=1.6, height=1.2, v={1,0},
     time=2, graph=0:8, name=L, show v, show force](-4,0)
 \end{fieldscene}
-\inductiongraph{L}(4,0)
+\fieldInductionGraph{L}(4,0)
 \end{tikzpicture}
 \end{tkzexample}
 \begin{tkzexample}[]
 \begin{tikzpicture}
 \begin{fieldscene}[3d, xrange=-2:2, yrange=-2:2, zrange=-2:2, scale=0.8]
-  \uniformfield[B={0,1,0}]
-  \inductionloop[shape=rectangle, axis={0,1,0}, width=2, height=2.4,
+  \fieldUniform[B={0,1,0}]
+  \fieldInductionLoop[shape=rectangle, axis={0,1,0}, width=2, height=2.4,
     omega=60, time=0.7, rotation axis={0,0,1}, graph=0:6,
     name=G](0,0,0)
-  \fieldlines[lines=9, gray]
+  \fieldLines[lines=9, gray]
 \end{fieldscene}
-\inductiongraph[width=5]{G}(3,0)
+\fieldInductionGraph[width=5]{G}(3,0)
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{slidingrod}
-\begin{NewMacroBox}{slidingrod}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
+\hhgymMacroSection{fieldSlidingRod}
+\begin{NewMacroBox}{fieldSlidingRod}{\oarg{\de{Optionen}\en{options}}\texttt{(}\meta{P}\texttt{)}}
 \de{Ein Stab gleitet auf zwei Schienen durch ein homogenes Magnetfeld senkrecht zur
 Ebene. Es gilt $|U|=B\ell v$; die Kraft bremst den Stab. Benannt liefert er dieselben
-Werte wie \cs{inductionloop}.}
+Werte wie \cs{fieldInductionLoop}.}
 \en{A rod slides on two rails through a uniform magnetic field perpendicular to the
 plane. Then $|U|=B\ell v$; the force slows the rod down. With a name it provides the
-same values as \cs{inductionloop}.}
+same values as \cs{fieldInductionLoop}.}
 \begin{hhgymTable}
 \ArgHead
 \TAline{P}{(0,0)}{\de{Mitte des linken Endes (Widerstand)}\en{middle of the left end (resistor)}}
@@ -121,31 +121,31 @@ same values as \cs{inductionloop}.}
 \TOline{width, height}{4, 2}{\de{Länge und Abstand der Schienen}\en{length and distance of the rails}}
 \TOline{resistance}{1}{\de{Widerstand}\en{resistance}}
 \TOline{show v, show force}{true}{\de{Pfeile für Geschwindigkeit und Kraft}\en{arrows for velocity and force}}
-\TOline{unknown, name}{false}{\de{wie bei \cs{inductionloop}}\en{as for \cs{inductionloop}}}
+\TOline{unknown, name}{false}{\de{wie bei \cs{fieldInductionLoop}}\en{as for \cs{fieldInductionLoop}}}
 \hhgymPlace{\texttt{v}, \texttt{F}, \texttt{I}, \texttt{R}}{\{v=below\}}{\{v=2mm\}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{fieldscene}[xrange=-1:4.5, yrange=-1.6:1.6]
-  \slidingrod(0,0)
+  \fieldSlidingRod(0,0)
 \end{fieldscene}
 \begin{fieldscene}[xrange=-1:4.5, yrange=-1.6:1.6]
-  \slidingrod[B=-1, speed=-1, position=3](0,0)
+  \fieldSlidingRod[B=-1, speed=-1, position=3](0,0)
 \end{fieldscene}
 \end{tkzexample}
 
 \de{Die Beschriftungen sind Makros und lassen sich mit \cs{renewcommand} ändern:
-\cs{flVelocityLabel}, \cs{flForceLabel}, \cs{flCurrentLabel}, \cs{flFluxLabel},
-\cs{flResistorLabel}, \cs{flVoltageLabel} und \cs{flTimeLabel}.}
+\cs{fieldVelocityLabel}, \cs{fieldForceLabel}, \cs{fieldCurrentLabel}, \cs{fieldFluxLabel},
+\cs{fieldResistorLabel}, \cs{fieldVoltageLabel} und \cs{fieldTimeLabel}.}
 \en{The labels are macros and can be changed with \cs{renewcommand}:
-\cs{flVelocityLabel}, \cs{flForceLabel}, \cs{flCurrentLabel}, \cs{flFluxLabel},
-\cs{flResistorLabel}, \cs{flVoltageLabel} and \cs{flTimeLabel}.}
+\cs{fieldVelocityLabel}, \cs{fieldForceLabel}, \cs{fieldCurrentLabel}, \cs{fieldFluxLabel},
+\cs{fieldResistorLabel}, \cs{fieldVoltageLabel} and \cs{fieldTimeLabel}.}
 \begin{tkzexample}[]
-\renewcommand\flVelocityLabel{$\vec v_0$}
-\renewcommand\flResistorLabel{$2\,\Omega$}
+\renewcommand\fieldVelocityLabel{$\vec v_0$}
+\renewcommand\fieldResistorLabel{$2\,\Omega$}
 \begin{fieldscene}[xrange=-1.2:4.5, yrange=-1.6:1.6]
-  \slidingrod(0,0)
+  \fieldSlidingRod(0,0)
 \end{fieldscene}
 \end{tkzexample}
 
@@ -174,9 +174,9 @@ same values as \cs{inductionloop}.}
 {\tikzset{fl rail/.append style={draw=red, very thick},
   fl resistor/.append style={fill=orange!50},
   fl vector label/.append style={text=blue, font=\bfseries}}
-\renewcommand\flVelocityLabel{$\vec v_0$}
-\renewcommand\flResistorLabel{$2\,\Omega$}
+\renewcommand\fieldVelocityLabel{$\vec v_0$}
+\renewcommand\fieldResistorLabel{$2\,\Omega$}
 \begin{fieldscene}[xrange=-1.2:4.5, yrange=-1.6:1.6]
-  \slidingrod(0,0)
+  \fieldSlidingRod(0,0)
 \end{fieldscene}}
 \end{tkzexample}

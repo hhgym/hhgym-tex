@@ -42,17 +42,17 @@ only recomputed when its options change. With the cache present,
 %======================================================================
 \section{\de{Grundlagen}\en{Basics}}
 \subsection{\de{Zwei Arten von Befehlen}\en{Two kinds of commands}}
-\de{\textbf{Ebene Figuren} (\cs{conic}, \cs{dandelinsection}) stehen direkt in
+\de{\textbf{Ebene Figuren} (\cs{conicDraw}, \cs{conicDandelinSection}) stehen direkt in
 einer \texttt{tikzpicture} und benutzen deren Koordinaten; Verschiebungen,
 Drehungen und Skalierungen eines umgebenden \texttt{scope} wirken wie gewohnt.
-\textbf{Räumliche Figuren} (\cs{quadric}, \cs{dandelin} usw.) werden in einer
+\textbf{Räumliche Figuren} (\cs{quadricDraw}, \cs{conicDandelin} usw.) werden in einer
 Umgebung \texttt{quadricscene} gesammelt. Am Ende der Umgebung rechnet Lua
 die ganze Szene auf einmal: Flächen werden nach der Tiefe sortiert,
 Linien und Punkte auf Verdeckung geprüft.}
-\en{\textbf{Plane figures} (\cs{conic}, \cs{dandelinsection}) are used directly
+\en{\textbf{Plane figures} (\cs{conicDraw}, \cs{conicDandelinSection}) are used directly
 inside a \texttt{tikzpicture} and use its coordinates; shifts, rotations and
 scalings of a surrounding \texttt{scope} work as usual. \textbf{Spatial
-figures} (\cs{quadric}, \cs{dandelin} etc.) are collected in a
+figures} (\cs{quadricDraw}, \cs{conicDandelin} etc.) are collected in a
 \texttt{quadricscene} environment. At the end of the environment Lua computes
 the whole scene at once: surfaces are sorted by depth, lines and points are
 tested for visibility.}
@@ -72,12 +72,12 @@ as Ti\emph{k}Z options to the main line of the figure.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[type=ellipse, a=2, b=1.2, fill=coniccolor!10]
+  \conicDraw[type=ellipse, a=2, b=1.2, fill=coniccolor!10]
   \begin{scope}[xshift=5cm, rotate=30]
-    \conic[type=hyperbola, a=1, b=0.8, red!70!black, line width=1.2pt]
+    \conicDraw[type=hyperbola, a=1, b=0.8, red!70!black, line width=1.2pt]
   \end{scope}
   \foreach \p in {0.25,0.5,1,2}
-    {\conic[type=parabola, p=\p, rotate=90, vertex=(9.5,-1.3),
+    {\conicDraw[type=parabola, p=\p, rotate=90, vertex=(9.5,-1.3),
       clip={(7.5,-1.3)(11.5,2.5)}]}
 \end{tikzpicture}
 \end{tkzexample}
@@ -91,30 +91,32 @@ because it does not end with a semicolon.}
 \en{\texttt{pos} and \texttt{dist} move labels to another place:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[type=ellipse, a=2, b=1.2, foci, show center, labels, point at={50}]
-  \conic[type=ellipse, a=2, b=1.2, foci, show center, labels, point at={50},
+  \conicDraw[type=ellipse, a=2, b=1.2, foci, show center, labels,
+    point at={50}]
+  \conicDraw[type=ellipse, a=2, b=1.2, foci, show center, labels,
+    point at={50},
     center=(5.5,0), pos={F1=above, M=below left, P=90}, dist={P=3mm}]
 \end{tikzpicture}
 \end{tkzexample}
 
 \hhgymMacroSection{conicset}
 \begin{NewMacroBox}{conicset}{\marg{\de{Optionen}\en{options}}}
-\de{Setzt Voreinstellungen für alle folgenden \cs{conic} (lokal zur Gruppe).
+\de{Setzt Voreinstellungen für alle folgenden \cs{conicDraw} (lokal zur Gruppe).
 Für Szenen gibt es entsprechend \cs{quadricsceneset}, siehe
 Abschnitt~\ref{sec:scene}.}
-\en{Sets defaults for all following \cs{conic} commands (local to the group).
+\en{Sets defaults for all following \cs{conicDraw} commands (local to the group).
 For scenes there is \cs{quadricsceneset}, see section~\ref{sec:scene}.}
 \begin{hhgymTable}
 \ArgHead
-\TAline{\de{Optionen}\en{options}}{foci, labels}{\de{beliebige Optionen von \cs{conic}}\en{any options of \cs{conic}}}
+\TAline{\de{Optionen}\en{options}}{foci, labels}{\de{beliebige Optionen von \cs{conicDraw}}\en{any options of \cs{conicDraw}}}
 \end{hhgymTable}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \conicset{foci, labels, vertices, axes}
-  \conic[type=ellipse, a=1.8, b=1]
-  \conic[type=hyperbola, a=1, b=0.6, center=(5.5,0), t range={-60,60}]
+  \conicDraw[type=ellipse, a=1.8, b=1]
+  \conicDraw[type=hyperbola, a=1, b=0.6, center=(5.5,0), t range={-60,60}]
 \end{tikzpicture}
 \end{tkzexample}
 
@@ -149,7 +151,7 @@ prints numbers with \cs{pgfmathprintnumber}.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[through={(0,0)(1,2)(3,2.5)(4,1)(2,-0.5)}, name=K,
+  \conicDraw[through={(0,0)(1,2)(3,2.5)(4,1)(2,-0.5)}, name=K,
     show foci, show center]
   \foreach \p in {(0,0),(1,2),(3,2.5),(4,1),(2,-0.5)}
     \fill[red] \p circle (2pt);
@@ -165,8 +167,8 @@ prints numbers with \cs{pgfmathprintnumber}.}
 
 %======================================================================
 \section{\de{Kegelschnitte in der Ebene}\en{Conic sections in the plane}}
-\hhgymMacroSection{conic}
-\begin{NewMacroBox}{conic}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{conicDraw}
+\begin{NewMacroBox}{conicDraw}{\oarg{\de{Optionen}\en{options}}}
 \de{Zeichnet einen Kegelschnitt mit allem Zubehör. Er kann auf fünf Arten
 gegeben werden (Tabelle). Zur Parametrisierung siehe
 Abschnitt~\ref{sec:math}: Bei Ellipse und Hyperbel ist der Parameter $t$ ein
@@ -229,12 +231,12 @@ always work.}
 \TOline{tangents from}{(4,3)}{\de{beide Tangenten von einem Punkt $Q$, Berührpunkte \meta{name}-T1, -T2}\en{both tangents from a point $Q$, points of contact \meta{name}-T1, -T2}}
 \TOline{polar of}{(4,3)}{\de{Polare eines Punktes}\en{polar of a point}}
 \end{hhgymTable}
-\de{\textbf{Koordinaten.} Nach \cs{conic} gibt es die Ti\emph{k}Z-Koordinaten
+\de{\textbf{Koordinaten.} Nach \cs{conicDraw} gibt es die Ti\emph{k}Z-Koordinaten
 \meta{name}\texttt{-M} (Mittelpunkt bzw. Scheitel), \texttt{-F1}, \texttt{-F2}
 (Brennpunkte), \texttt{-S1}, \texttt{-S2} (Scheitel), \texttt{-B1}, \texttt{-B2}
 (Nebenscheitel), \texttt{-P1} … (Punkte), \texttt{-T1}, \texttt{-T2}
 (Berührpunkte), \texttt{-d1}, \texttt{-d2} (Fußpunkte der Leitlinien).}
-\en{\textbf{Coordinates.} After \cs{conic} the Ti\emph{k}Z coordinates
+\en{\textbf{Coordinates.} After \cs{conicDraw} the Ti\emph{k}Z coordinates
 \meta{name}\texttt{-M} (centre or vertex), \texttt{-F1}, \texttt{-F2} (foci),
 \texttt{-S1}, \texttt{-S2} (vertices), \texttt{-B1}, \texttt{-B2} (minor
 vertices), \texttt{-P1} … (points), \texttt{-T1}, \texttt{-T2} (points of
@@ -248,11 +250,11 @@ contact), \texttt{-d1}, \texttt{-d2} (feet of the directrices) exist.}
 and \texttt{rotate}:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[type=ellipse, a=2, b=1.2, show foci, show center]
-  \conic[type=ellipse, a=2, e=0.9, center=(4.6,0), rotate=60,
+  \conicDraw[type=ellipse, a=2, b=1.2, show foci, show center]
+  \conicDraw[type=ellipse, a=2, e=0.9, center=(4.6,0), rotate=60,
     show foci, show center]
-  \conic[type=circle, radius=1, center=(8,0), show center]
-  \conic[type=hyperbola, a=0.8, c=1.2, center=(11,0), rotate=90,
+  \conicDraw[type=circle, radius=1, center=(8,0), show center]
+  \conicDraw[type=hyperbola, a=0.8, c=1.2, center=(11,0), rotate=90,
     t range={-55,55},
     show foci]
 \end{tikzpicture}
@@ -265,8 +267,8 @@ Exzentrizität:}
 $a<c$); with \texttt{e} instead of \texttt{a} the eccentricity decides:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[foci={(0,0)(3,1)}, a=2, show foci, labels]
-  \conic[foci={(6,0)(9,1)}, a=1, type=hyperbola, show foci, labels,
+  \conicDraw[foci={(0,0)(3,1)}, a=2, show foci, labels]
+  \conicDraw[foci={(6,0)(9,1)}, a=1, type=hyperbola, show foci, labels,
     t range={-60,60}]
 \end{tikzpicture}
 \end{tkzexample}
@@ -283,7 +285,7 @@ directrix:}
   \fill[red!70!black] (0,0) circle (2pt) node[below right] {$F$};
   \foreach \e/\c in {0.4/blue, 0.6/cyan!70!black, 0.8/green!50!black,
     1/black, 1.25/orange, 2/red}
-    {\conic[focus=(0,0), directrix={(-1,0)(-1,1)}, e=\e, \c, branches=right,
+    {\conicDraw[focus=(0,0), directrix={(-1,0)(-1,1)}, e=\e, \c, branches=right,
       clip={(-1,-2.5)(7,2.5)}]}
 \end{tikzpicture}
 \end{tkzexample}
@@ -296,11 +298,11 @@ $x^2-4xy+y^2+2x-6=0$) or by five points. The package determines kind,
 position and semi-axes:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[equation={5,6,5,0,0,-8}, axes, foci, center, name=A]
+  \conicDraw[equation={5,6,5,0,0,-8}, axes, foci, center, name=A]
   \node[font=\small] at (0,-2.2)
     {\conicRawValue{A}{typ}: $\conicRawValue{A}{normalform}$};
   \begin{scope}[xshift=7cm]
-    \conic[equation={1,-4,1,2,0,-6}, asymptotes, foci, center, name=B,
+    \conicDraw[equation={1,-4,1,2,0,-6}, asymptotes, foci, center, name=B,
       clip={(-3.2,-2.4)(3.2,2.4)}]
     \node[font=\small] at (0,-2.8)
       {\conicRawValue{B}{typ}: $\conicRawValue{B}{normalform}$};
@@ -308,9 +310,9 @@ position and semi-axes:}
 \end{tikzpicture}
 \end{tkzexample}
 \de{(Verschoben wird die ganze Figur mit einem \texttt{scope}; eine Option
-\texttt{xshift} direkt bei \cs{conic} würde nur die Kurve verschieben.)}
+\texttt{xshift} direkt bei \cs{conicDraw} würde nur die Kurve verschieben.)}
 \en{(The whole figure is shifted with a \texttt{scope}; an option
-\texttt{xshift} directly at \cs{conic} would shift only the curve.)}
+\texttt{xshift} directly at \cs{conicDraw} would shift only the curve.)}
 
 \de{Dual dazu bestimmen fünf Tangenten einen Kegelschnitt:}
 \en{Dually, five tangents determine a conic:}
@@ -318,7 +320,7 @@ position and semi-axes:}
 \begin{tikzpicture}
   \draw[black!60] (-2,-1)--(2.4,-1) (2,-1.4)--(1.6,1.8) (2.3,0.9)--(-1,2)
     (0.2,1.9)--(-2.2,0.6) (-2,1.1)--(-1.4,-1.4);
-  \conic[tangent to={(-2,-1)(2.4,-1) (2,-1.4)(1.6,1.8) (2.3,0.9)(-1,2)
+  \conicDraw[tangent to={(-2,-1)(2.4,-1) (2,-1.4)(1.6,1.8) (2.3,0.9)(-1,2)
     (0.2,1.9)(-2.2,0.6) (-2,1.1)(-1.4,-1.4)}, thick, foci]
 \end{tikzpicture}
 \end{tkzexample}
@@ -326,17 +328,20 @@ position and semi-axes:}
 \subsection{\de{Bestimmungsstücke}\en{Elements of a conic}}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[type=ellipse, a=2.4, b=1.5, foci, center, vertices, co-vertices, axes,
+  \conicDraw[type=ellipse, a=2.4, b=1.5, foci, center, vertices,
+    co-vertices, axes,
     directrices, circles, rectangle, latus rectum, labels]
 \end{tikzpicture}
 \end{tkzexample}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[type=hyperbola, a=1.2, b=0.9, foci, center, vertices, axes, asymptotes,
+  \conicDraw[type=hyperbola, a=1.2, b=0.9, foci, center, vertices, axes,
+    asymptotes,
     rectangle, directrices, latus rectum, labels, t range={-62,62}]
   \begin{scope}[xshift=7.5cm]
-    \conic[type=parabola, p=1, foci, vertices, axes, directrices, latus rectum,
+    \conicDraw[type=parabola, p=1, foci, vertices, axes, directrices,
+      latus rectum,
       labels, rotate=90]
   \end{scope}
 \end{tikzpicture}
@@ -349,11 +354,11 @@ die Winkel zwischen den Brennstrahlen (Reflexionseigenschaft):}
 angles between the focal radii (reflection property):}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[type=ellipse, a=2.5, b=1.5, foci, labels, string at={120},
+  \conicDraw[type=ellipse, a=2.5, b=1.5, foci, labels, string at={120},
     point at={50}, focal radii at={50}, tangent at={50}, normal at={50},
     tangent length=3.5]
   \begin{scope}[xshift=7cm]
-    \conic[type=hyperbola, a=1, b=0.8, foci, labels, point at={35},
+    \conicDraw[type=hyperbola, a=1, b=0.8, foci, labels, point at={35},
       focal radii at={35}, tangent at={35}, t range={-60,60}, tangent length=3]
   \end{scope}
 \end{tikzpicture}
@@ -363,10 +368,10 @@ angles between the focal radii (reflection property):}
 \en{Directrix property $|PF|=e\cdot|Pd|$ and osculating circles at a main and a minor vertex (radii $b^2/a$ and $a^2/b$):}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[type=ellipse, a=2.2, b=1.3, foci, directrices, labels,
+  \conicDraw[type=ellipse, a=2.2, b=1.3, foci, directrices, labels,
     point at={60}, directrix distance at={60}]
   \begin{scope}[xshift=7.2cm]
-    \conic[type=ellipse, a=2, b=1.5, osculating circle at={0,90}, vertices]
+    \conicDraw[type=ellipse, a=2, b=1.5, osculating circle at={0,90}, vertices]
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
@@ -379,11 +384,12 @@ a stretched astroid, for the parabola a semicubical parabola. (This
 computation is written generally for parametric curves.)}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[type=ellipse, a=2.4, b=1.4, evolute,
+  \conicDraw[type=ellipse, a=2.4, b=1.4, evolute,
     normal at={10,30,50,70,110,130,150,170,190,210,230,250,290,310,330,350},
     tangent length=2.6, conic normal/.style={draw=black!25}]
   \begin{scope}[xshift=7cm, yshift=-1.4cm]
-    \conic[type=parabola, p=0.8, rotate=90, evolute, evolute range={-1.6,1.6},
+    \conicDraw[type=parabola, p=0.8, rotate=90, evolute,
+      evolute range={-1.6,1.6},
       clip={(-3,-0.2)(3,3.3)}, osculating circle at={0}]
   \end{scope}
 \end{tikzpicture}
@@ -395,11 +401,11 @@ geht durch die Berührpunkte seiner Tangenten.}
 through the points of contact of its tangents.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[type=ellipse, a=2, b=1.2, tangents from=(3,2), labels, name=E]
-  \conic[type=ellipse, a=2, b=1.2, polar of=(3,2), curve=false, draw=none]
+  \conicDraw[type=ellipse, a=2, b=1.2, tangents from=(3,2), labels, name=E]
+  \conicDraw[type=ellipse, a=2, b=1.2, polar of=(3,2), curve=false, draw=none]
   \draw[dashed] (E-T1) -- (E-T2);
   \begin{scope}[xshift=7cm]
-    \conic[type=parabola, p=0.8, rotate=90, tangents from=(1,-1.2),
+    \conicDraw[type=parabola, p=0.8, rotate=90, tangents from=(1,-1.2),
       labels, name=P,
       t range={-2.4,2.4}]
     \draw[conic polar] ($(P-T1)!-0.3!(P-T2)$) -- ($(P-T1)!1.3!(P-T2)$);
@@ -411,7 +417,7 @@ through the points of contact of its tangents.}
 \en{Named coordinates connect the figure to your own Ti\emph{k}Z code:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \conic[type=ellipse, a=2.5, b=1.5, point at={40,140,250}, name=K]
+  \conicDraw[type=ellipse, a=2.5, b=1.5, point at={40,140,250}, name=K]
   \draw[thick, fill=orange!20, fill opacity=0.6]
     (K-P1) -- (K-P2) -- (K-P3) -- cycle;
   \draw[<->, red] (K-F1) -- node[below] {$2c$} (K-F2);
@@ -421,18 +427,18 @@ through the points of contact of its tangents.}
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{dandelinsection}
-\begin{NewMacroBox}{dandelinsection}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{conicDandelinSection}
+\begin{NewMacroBox}{conicDandelinSection}{\oarg{\de{Optionen}\en{options}}}
 \de{Ebenes Schnittbild der Dandelin-Figur: Kegel und Ebene in der Ebene durch
 die Kegelachse senkrecht zur Schnittebene. Die Kegelspitze liegt im
 Ursprung, die Achse ist die $y$-Achse des Bildes. Die Schnittebene erscheint
 als Gerade, die Kugeln als Kreise, die Berührkreise als Strecken. Gleiche
-Schlüssel wie \cs{dandelin} (Abschnitt~\ref{sec:dandelin}).}
+Schlüssel wie \cs{conicDandelin} (Abschnitt~\ref{sec:dandelin}).}
 \en{Plane cross-section of the Dandelin figure: cone and plane in the plane
 through the cone axis perpendicular to the cutting plane. The apex lies at the
 origin, the axis is the $y$-axis of the picture. The cutting plane appears as a
 line, the spheres as circles, the contact circles as segments. Same keys as
-\cs{dandelin} (section~\ref{sec:dandelin}).}
+\cs{conicDandelin} (section~\ref{sec:dandelin}).}
 \begin{hhgymTable}
 \OptHead
 \TOline{angle}{30}{\de{halber Öffnungswinkel $\alpha$ des Kegels}\en{half opening angle $\alpha$ of the cone}}
@@ -449,9 +455,9 @@ line, the spheres as circles, the contact circles as segments. Same keys as
 
 \begin{tkzexample}[]
 \begin{tikzpicture}[scale=0.8]
-  \dandelinsection[angle=30, tilt=25, height=3]
+  \conicDandelinSection[angle=30, tilt=25, height=3]
   \begin{scope}[xshift=7.5cm]
-    \dandelinsection[angle=30, tilt=70, height=1.5, cone height=4.2,
+    \conicDandelinSection[angle=30, tilt=70, height=1.5, cone height=4.2,
       directrices]
   \end{scope}
 \end{tikzpicture}
@@ -488,13 +494,13 @@ environment (and in \cs{quadricTikz}) the spatial coordinates
 \TOenvline{ambient}{0.42}{\de{Grundhelligkeit der Schattierung}\en{ambient part of the shading}}
 \TOenvline{hidden}{dashed}{\de{verdeckte Linien: \texttt{dashed} (Stil \texttt{quadric hidden}), \texttt{none} (weglassen), \texttt{show} (nicht prüfen)}\en{hidden lines: \texttt{dashed} (style \texttt{quadric hidden}), \texttt{none} (omit), \texttt{show} (no test)}}
 \end{hhgymTable}
-\de{In der Umgebung gibt es \cs{quadric}, \cs{quadricPlane},
+\de{In der Umgebung gibt es \cs{quadricDraw}, \cs{quadricPlane},
 \cs{quadricSection}, \cs{quadricPoint}, \cs{quadricLine}, \cs{quadricCircle},
-\cs{quadricCurve}, \cs{quadricAxes}, \cs{quadricTikz} und \cs{dandelin}.
+\cs{quadricCurve}, \cs{quadricAxes}, \cs{quadricTikz} und \cs{conicDandelin}.
 \cs{quadricsceneset}\marg{Optionen} setzt Voreinstellungen für alle Szenen.}
-\en{Inside the environment there are \cs{quadric}, \cs{quadricPlane},
+\en{Inside the environment there are \cs{quadricDraw}, \cs{quadricPlane},
 \cs{quadricSection}, \cs{quadricPoint}, \cs{quadricLine}, \cs{quadricCircle},
-\cs{quadricCurve}, \cs{quadricAxes}, \cs{quadricTikz} and \cs{dandelin}.
+\cs{quadricCurve}, \cs{quadricAxes}, \cs{quadricTikz} and \cs{conicDandelin}.
 \cs{quadricsceneset}\marg{options} sets defaults for all scenes.}
 \end{NewEnvBox}
 
@@ -504,15 +510,15 @@ environment (and in \cs{quadricTikz}) the spatial coordinates
     \begin{scope}[xshift=\x cm]
       \begin{quadricscene}[view={\az}{25}, scale=0.8]
         \quadricAxes[length=2.2]
-        \quadric[type=ellipsoid, a=2, b=1.2, c=0.8, opacity=0.8]
+        \quadricDraw[type=ellipsoid, a=2, b=1.2, c=0.8, opacity=0.8]
       \end{quadricscene}
       \node at (0,-2.2) {view=\{\az\}\{25\}};
     \end{scope}}
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{quadric}
-\begin{NewMacroBox}{quadric}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{quadricDraw}
+\begin{NewMacroBox}{quadricDraw}{\oarg{\de{Optionen}\en{options}}}
 \de{Eine Quadrik in Normalform, wahlweise verschoben (\texttt{center}) und
 gedreht (\texttt{rotate}). Die Typen und ihre Gleichungen (lokal):}
 \en{A quadric in normal form, optionally shifted (\texttt{center}) and
@@ -588,7 +594,7 @@ rotated (\texttt{rotate}). The types and their (local) equations:}
     \pgfmathsetmacro\x{3.4*mod(\i-1,4)}\pgfmathsetmacro\y{-4*int((\i-1)/4)}
     \begin{scope}[shift={(\x,\y)}]
       \begin{quadricscene}[view={30}{20}, scale=0.62]
-        \quadric[type=\t, a=1.5, b=1, c=1, radius=1.3, height=2, name=Q]
+        \quadricDraw[type=\t, a=1.5, b=1, c=1, radius=1.3, height=2, name=Q]
         \quadricSection{Q}{0,1,1,0.5}
       \end{quadricscene}
       \node[font=\small\ttfamily] at (0,-2.1) {\t};
@@ -601,11 +607,12 @@ rotated (\texttt{rotate}). The types and their (local) equations:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={30}{20}, scale=0.8]
-    \quadric[type=ellipsoid, a=2, b=1.3, c=1, fill=yellow!70, checker=red!70,
+    \quadricDraw[type=ellipsoid, a=2, b=1.3, c=1, fill=yellow!70,
+      checker=red!70,
       mesh={36,18}]
-    \quadric[type=paraboloid, a=1, c=1, height=2.5, center=(0,5,-1),
+    \quadricDraw[type=paraboloid, a=1, c=1, height=2.5, center=(0,5,-1),
       fill=green!50!black, opacity=0.6, mesh lines=black!50]
-    \quadric[type=cylinder, a=0.8, height=1.5, center=(0,9.5,0),
+    \quadricDraw[type=cylinder, a=0.8, height=1.5, center=(0,9.5,0),
       rotate={60,0,0},
       fill=orange, inner color=orange!30, u range={0,270}, outline]
   \end{quadricscene}
@@ -627,18 +634,18 @@ to the point of the upper circle turned on by \texttt{twist} degrees.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={25}{15}, scale=0.5]
-    \quadric[type=hyperboloid, twist=150, radius=3, height=8, rulings=36,
+    \quadricDraw[type=hyperboloid, twist=150, radius=3, height=8, rulings=36,
       ruling families=1, fill=red!60, opacity=0.35, mesh={48,8}, outline]
   \end{quadricscene}
   \begin{scope}[xshift=4.2cm]
     \begin{quadricscene}[view={25}{15}, scale=0.5]
-      \quadric[type=hyperboloid, twist=120, radius=3, height=8, rulings=24,
+      \quadricDraw[type=hyperboloid, twist=120, radius=3, height=8, rulings=24,
         surface=false, outline, ruling style={draw=coniccolor, thick}]
     \end{quadricscene}
   \end{scope}
   \begin{scope}[xshift=9.2cm]
     \begin{quadricscene}[view={35}{30}, scale=1.1]
-      \quadric[type=saddle, a=1.5, b=1.5, c=1, size=1, rulings=10,
+      \quadricDraw[type=saddle, a=1.5, b=1.5, c=1, size=1, rulings=10,
         fill=cyan!50!blue, mesh={30,30}]
     \end{quadricscene}
   \end{scope}
@@ -655,19 +662,19 @@ has the colour \texttt{inner color}.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={40}{20}, scale=0.62]
-    \quadric[type=ellipsoid, a=3.5, b=2, c=1.5, u range={90,270},
+    \quadricDraw[type=ellipsoid, a=3.5, b=2, c=1.5, u range={90,270},
       fill=yellow!60,
       checker=hhgymblau!50, inner color=orange!60, mesh={36,18}]
   \end{quadricscene}
   \begin{scope}[xshift=5cm]
     \begin{quadricscene}[view={40}{20}, scale=0.62]
-      \quadric[type=ellipsoid, a=3.5, b=2, c=1.5, cut={0,0,1,0.6},
+      \quadricDraw[type=ellipsoid, a=3.5, b=2, c=1.5, cut={0,0,1,0.6},
         fill=yellow!60, inner color=cyan!60]
     \end{quadricscene}
   \end{scope}
   \begin{scope}[xshift=10cm]
     \begin{quadricscene}[view={40}{20}, scale=0.62]
-      \quadric[type=ellipsoid, a=3.5, b=2, c=1.5,
+      \quadricDraw[type=ellipsoid, a=3.5, b=2, c=1.5,
         remove between={1,0,0,-0.8,0.8},
         fill=yellow!60, inner color=red!50]
     \end{quadricscene}
@@ -688,7 +695,7 @@ cut it in circles, and four umbilics where these circles shrink to points
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={25}{15}, scale=0.75]
-    \quadric[type=ellipsoid, a=3, b=2, c=1.2, umbilics, fill=yellow!50,
+    \quadricDraw[type=ellipsoid, a=3, b=2, c=1.2, umbilics, fill=yellow!50,
       circular sections={-0.8,-0.6,-0.4,-0.2,0,0.2,0.4,0.6,0.8}, name=E]
     \quadricAxes[length={4,3,2}]
   \end{quadricscene}
@@ -700,7 +707,8 @@ cut it in circles, and four umbilics where these circles shrink to points
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={25}{15}, scale=0.75]
-    \quadric[type=ellipsoid, a=3, b=2, c=1.2, umbilics, labels=false, name=E,
+    \quadricDraw[type=ellipsoid, a=3, b=2, c=1.2, umbilics, labels=false,
+      name=E,
       keep between={0.2134,0,0.5531,-0.35,0.35}, fill=yellow!60,
       inner color=orange!60]
   \end{quadricscene}
@@ -737,7 +745,7 @@ plane closest to the origin (or to \texttt{at}).}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={35}{20}, scale=0.8]
-    \quadric[type=sphere, radius=1.5, fill=orange!70, name=K]
+    \quadricDraw[type=sphere, radius=1.5, fill=orange!70, name=K]
     \quadricPlane[size={5,4}, fill=hhgymblau!40, name=E]{0.3,0.2,1,0.6}
     \quadricSection[name=k]{K}{E}
     \quadricPlane[through={(0,0,-1.5)(2,0,-1.5)(0,2,-1.5)}, size={5,4},
@@ -780,7 +788,7 @@ depending on the inclination, through the apex a pair of lines:}
       {1,0,0,0.5}/d, {1,0,0,0}/e}{
     \begin{scope}[xshift=2.8*\i cm]
       \begin{quadricscene}[view={20}{18}, scale=0.55]
-        \quadric[type=cone, angle=45, height=2, opacity=0.5, name=K]
+        \quadricDraw[type=cone, angle=45, height=2, opacity=0.5, name=K]
         \quadricSection[name=\n]{K}{\pl}
       \end{quadricscene}
       \node[font=\small] at (0,-1.9) {\conicRawValue{\n}{typ}};
@@ -802,7 +810,8 @@ intersecting lines (tangent plane $x=1$):}
       {1,0,1,0}/d, {1,0,0,1}/f}{
     \begin{scope}[xshift=2.75*\i cm]
       \begin{quadricscene}[view={30}{18}, scale=0.42]
-        \quadric[type=hyperboloid, a=1, c=1, height=3, opacity=0.75, name=H,
+        \quadricDraw[type=hyperboloid, a=1, c=1, height=3, opacity=0.75,
+          name=H,
           fill=yellow!70!orange]
         \quadricSection[name=\n]{H}{\pl}
       \end{quadricscene}
@@ -843,7 +852,7 @@ and in \cs{quadricTikz}). Hidden points get the style
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={30}{20}]
-    \quadric[type=sphere, radius=1.2, fill=hhgymblau!60]
+    \quadricDraw[type=sphere, radius=1.2, fill=hhgymblau!60]
     \quadricPoint[label=$A$]{A}{(2,-1.5,0)}
     \quadricPoint[label=$B$, fill=red]{B}{(-2,2,0.6)}
     \quadricLine[red, thick]{(2,-1.5,0)(-2,2,0.6)}
@@ -886,7 +895,7 @@ Trigonometric functions work in degrees.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={30}{20}, scale=0.9]
-    \quadric[type=cylinder, a=1, height=1.6, fill=yellow!60, opacity=0.8]
+    \quadricDraw[type=cylinder, a=1, height=1.6, fill=yellow!60, opacity=0.8]
     \quadricCurve[domain={-720,720}, samples=400, red, thick]
       {cos(t)}{sin(t)}{t/450}
     \quadricCircle[blue, thick]{(0,0,0)}{(0,0,1)}{1}
@@ -914,7 +923,8 @@ Trigonometric functions work in degrees.}
   \begin{quadricscene}[view={40}{25}, scale=0.8]
     \quadricAxes[length={3,3,2.5}, full, labels={$x_1$,$x_2$,$x_3$},
       style={thick}]
-    \quadric[type=paraboloid, a=1, c=1, height=2, fill=green!40, opacity=0.85]
+    \quadricDraw[type=paraboloid, a=1, c=1, height=2, fill=green!40,
+      opacity=0.85]
   \end{quadricscene}
 \end{tikzpicture}
 \end{tkzexample}
@@ -923,19 +933,19 @@ Trigonometric functions work in degrees.}
 \begin{NewMacroBox}{quadricTikz}{\marg{\de{Ti\emph{k}Z-Code}\en{Ti\emph{k}Z code}}}
 \de{Ti\emph{k}Z-Code, der nach der Szene gezeichnet wird. Darin gelten
 räumliche Koordinaten \texttt{(x,y,z)} und alle Namen der Szene
-(Punkte von \cs{quadricPoint}, \cs{dandelin}, Nabelpunkte).
+(Punkte von \cs{quadricPoint}, \cs{conicDandelin}, Nabelpunkte).
 Gewöhnlicher Ti\emph{k}Z-Code direkt in der Umgebung würde unter
 der Szene liegen.}
 \en{Ti\emph{k}Z code drawn after the scene. It can use spatial coordinates
 \texttt{(x,y,z)} and all names of the scene (points of \cs{quadricPoint},
-\cs{dandelin}, umbilics). Ordinary Ti\emph{k}Z code directly inside the
+\cs{conicDandelin}, umbilics). Ordinary Ti\emph{k}Z code directly inside the
 environment would lie below the scene.}
 \end{NewMacroBox}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={30}{20}]
-    \quadric[type=ellipsoid, a=2, b=1.2, c=1, opacity=0.7]
+    \quadricDraw[type=ellipsoid, a=2, b=1.2, c=1, opacity=0.7]
     \quadricPoint{P}{(2,0,0)}
     \quadricTikz{
       \draw[->, red, thick] (0,0,0) -- node[above] {$a$} (P);
@@ -949,8 +959,8 @@ environment would lie below the scene.}
 
 %======================================================================
 \section{\de{Dandelin-Kugeln}\en{Dandelin spheres}}\label{sec:dandelin}
-\hhgymMacroSection{dandelin}
-\begin{NewMacroBox}{dandelin}{\oarg{\de{Optionen}\en{options}}}
+\hhgymMacroSection{conicDandelin}
+\begin{NewMacroBox}{conicDandelin}{\oarg{\de{Optionen}\en{options}}}
 \de{Die ganze Dandelin-Figur in einer \texttt{quadricscene}: Kreiskegel
 (Spitze im Ursprung, Achse $z$), Schnittebene $z=h+x\tan\beta$, die
 Kugeln, die Kegel und Ebene zugleich berühren, ihre Berührkreise, die
@@ -995,7 +1005,7 @@ in each nappe).}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={205}{16}, scale=0.95]
-    \dandelin[angle=24, tilt=27, height=2.6, point=235]
+    \conicDandelin[angle=24, tilt=27, height=2.6, point=235]
   \end{quadricscene}
   \node[right, align=left, font=\small] at (3.5,1)
     {\conicRawValue{D}{typ}, $e=\conicValue[precision=3]{D}{e}$\\[2pt]
@@ -1013,7 +1023,7 @@ line where the plane meets the plane of the contact circle.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={200}{18}, scale=0.8]
-    \dandelin[angle=30, tilt=60, height=1.6, point=1.5, directrices,
+    \conicDandelin[angle=30, tilt=60, height=1.6, point=1.5, directrices,
       cone height=4.5,
       sphere color=green!60!yellow]
   \end{quadricscene}
@@ -1025,7 +1035,7 @@ line where the plane meets the plane of the contact circle.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={200}{12}, scale=0.62]
-    \dandelin[angle=30, tilt=75, height=1.2, point=25, cone height=4.4,
+    \conicDandelin[angle=30, tilt=75, height=1.2, point=25, cone height=4.4,
       plane opacity=0.3]
   \end{quadricscene}
   \node[right, font=\small] at (3,0)
@@ -1042,32 +1052,32 @@ line where the plane meets the plane of the contact circle.}
 als Argument \marg{K} einen solchen Namen oder unmittelbar eine Beschreibung wie
 \texttt{\{type=ellipse,a=2,b=1\}}. Auch Ergebnisse werden benannt: ebene Schnitte
 von Quadriken (\cs{quadricSection}), Bilder, Mitglieder eines Büschels, Bahnen.
-\cs{conic}\texttt{[of=K]} zeichnet einen benannten Kegelschnitt noch einmal, mit
+\cs{conicDraw}\texttt{[of=K]} zeichnet einen benannten Kegelschnitt noch einmal, mit
 \texttt{centered} im Ursprung und mit waagerechter Hauptachse. So erhält man die
 wahre Gestalt eines Schnitts:}
 \en{A conic with \texttt{name=K} is known by that name up to the end of the group
 (picture or \texttt{scope}). All library commands accept as argument \marg{K} such a
 name or directly a description like \texttt{\{type=ellipse,a=2,b=1\}}. Results are
 named too: plane sections of quadrics (\cs{quadricSection}), images, members of a
-pencil, orbits. \cs{conic}\texttt{[of=K]} draws a named conic again, with
+pencil, orbits. \cs{conicDraw}\texttt{[of=K]} draws a named conic again, with
 \texttt{centered} at the origin and with horizontal main axis. This gives the true
 shape of a section:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \begin{quadricscene}[view={-125}{18}]
-    \quadric[type=cylinder, a=1, b=1, height=1.6, name=Z, opacity=0.6]
+    \quadricDraw[type=cylinder, a=1, b=1, height=1.6, name=Z, opacity=0.6]
     \quadricPlane[size={3,4}, fill=orange!50]{-1,0,1,0}
     \quadricSection[name=s]{Z}{-1,0,1,0}
   \end{quadricscene}
   \begin{scope}[xshift=5cm]
-    \conic[of=s, centered, foci, axes, labels]
+    \conicDraw[of=s, centered, foci, axes, labels]
     \node[font=\small] at (0,-1.7) {$\conicRawValue{s}{normalform}$};
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{conicanimation}
-\begin{NewMacroBox}{conicanimation}{\oarg{\de{Optionen}\en{options}}\marg{\cs{x}}\marg{\de{Bild}\en{picture}}}
+\hhgymMacroSection{conicAnimate}
+\begin{NewMacroBox}{conicAnimate}{\oarg{\de{Optionen}\en{options}}\marg{\cs{x}}\marg{\de{Bild}\en{picture}}}
 \de{Bildfolge: Das Bild wird mit wachsendem \cs{x} mehrfach gesetzt, als
 Animation im PDF (Paket \textsf{animate}, das Dokument lädt es) oder als
 Filmstreifen zum Drucken. (Gehört zum Kern, keine Bibliothek nötig.)}
@@ -1089,13 +1099,13 @@ Animation:}
 \en{The gardener's construction step by step (with \cs{conicString} from the library
 \texttt{constructions}); without \texttt{mode=filmstrip} it runs as an animation:}
 \begin{tkzltxexample}[]
-\conicanimation[from=40, to=360, frames=6, columns=3, mode=filmstrip]{\t}{%
+\conicAnimate[from=40, to=360, frames=6, columns=3, mode=filmstrip]{\t}{%
   \begin{tikzpicture}[scale=0.85]
     \path (-2.2,-1.5) rectangle (2.4,2);
     \conicString[at=\t]{type=ellipse, a=2, b=1.3}
   \end{tikzpicture}}
 \end{tkzltxexample}
-\conicanimation[from=40, to=360, frames=6, columns=3, mode=filmstrip]{\t}{%
+\conicAnimate[from=40, to=360, frames=6, columns=3, mode=filmstrip]{\t}{%
   \begin{tikzpicture}[scale=0.85]
     \path (-2.2,-1.5) rectangle (2.4,2);
     \conicString[at=\t]{type=ellipse, a=2, b=1.3}
@@ -1168,7 +1178,7 @@ dash marks styles that draw nothing on their own.}
   \tikzset{conic focus/.style={fill=orange},
     conic dot/.append style={minimum size=5pt},
     conic directrix/.style={draw=black, dotted, thick}}
-  \conic[type=parabola, p=1.2, rotate=90, foci, directrices, labels,
+  \conicDraw[type=parabola, p=1.2, rotate=90, foci, directrices, labels,
     directrix distance at={-2,1.5}]
 \end{tikzpicture}
 \end{tkzexample}

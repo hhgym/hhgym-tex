@@ -31,7 +31,7 @@ Verfügung.
 ```latex
 \usepackage{hhgym-descriptive}
 \usepackage[cut,monge]{hhgym-descriptive}   % oder gleich mit Bibliotheken
-\usetikzdescriptivelibrary{worksheet}   % oder später in der Präambel
+\hhgymuselibrary{descriptive}{worksheet}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

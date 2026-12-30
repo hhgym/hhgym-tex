@@ -17,11 +17,11 @@
 %% Unter LuaLaTeX kann der Rechenkern ausserdem direkt aus Lua heraus
 %% (z. B. in einer luadraw-Umgebung) benutzt werden.
 %%
-%% Bibliotheken: \usetikzfieldlineslibrary{matter,flow,induction,hertz,worksheet}
+%% Bibliotheken: \hhgymuselibrary{fieldlines}{matter,flow,induction,hertz,worksheet}
 %% oder \usepackage[matter,flow]{hhgym-fieldlines}
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-fieldlines}[2026/12/26 v0.5 Feldlinien mit TikZ]
+\ProvidesPackage{hhgym-fieldlines}[2026/12/30 v0.6 Feldlinien mit TikZ]
 \def\fl@liblist{}
 \DeclareOption*{\edef\fl@liblist{\ifx\fl@liblist\@empty\else\fl@liblist,\fi\CurrentOption}}
 \ProcessOptions\relax
@@ -255,9 +255,9 @@
   \else\expandafter\def\expandafter\fl@style\expandafter{\fl@style,#1}\fi}
 
 \def\fl@auto{auto}
-\newcommand\fieldlinesset[1]{\pgfqkeys{/fieldlines}{#1}}
+\newcommand\fieldset[1]{\pgfqkeys{/fieldlines}{#1}}
 
-\fieldlinesset{
+\fieldset{
   3d=false, clip, sources, axes=false, cache, proportional,
   xrange=-5:5, yrange=-4:4, zrange=-4:4,
   cache prefix=\jobname-fl, margin=auto, geometry=spatial, tolerance=0.0005,
@@ -313,21 +313,21 @@
   \def\fl@ax{1}\def\fl@ay{0}\def\fl@az{0}\fl@outlinefalse\fl@polelabelstrue
   \fl@showtrue\fl@unknownfalse\let\fl@name\@empty}
 
-% \charge[Optionen](x,y[,z])
+% \fieldCharge[Optionen](x,y[,z])
 \newcommand\fl@charge[1][]{\fl@charge@i{#1}}
 \def\fl@charge@i#1(#2){\begingroup
   \fl@sourcereset\pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
   \fl@addsource{{kind='charge',q=\fl@q,p={\fl@px,\fl@py,\fl@pz}\fl@rpart
     \fl@labelpart,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
-% \mass[Optionen](x,y[,z])
+% \fieldMass[Optionen](x,y[,z])
 \newcommand\fl@mass[1][]{\fl@mass@i{#1}}
 \def\fl@mass@i#1(#2){\begingroup
   \fl@sourcereset\pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
   \fl@addsource{{kind='mass',m=\fl@m,p={\fl@px,\fl@py,\fl@pz}\fl@rpart
     \fl@labelpart,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
-% \coil[Optionen](x,y[,z])
+% \fieldCoil[Optionen](x,y[,z])
 \newcommand\fl@coil[1][]{\fl@coil@i{#1}}
 \def\fl@coil@i#1(#2){\begingroup
   \fl@sourcereset\def\fl@r{1}\def\fl@len{2}\def\fl@turns{6}\def\fl@wr{0.08}%
@@ -336,7 +336,7 @@
     R=\fl@r,L=\fl@len,N=\fl@turns,I=\fl@I,wr=\fl@wr,
     outline=\iffl@outline true\else false\fi,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
-% \currentloop[Optionen](x,y[,z])
+% \fieldCurrentLoop[Optionen](x,y[,z])
 \newcommand\fl@loop[1][]{\fl@loop@i{#1}}
 \def\fl@loop@i#1(#2){\begingroup
   \fl@sourcereset\def\fl@r{1}\def\fl@wr{0.08}%
@@ -344,7 +344,7 @@
   \fl@addsource{{kind='coil',p={\fl@px,\fl@py,\fl@pz},axis={\fl@ax,\fl@ay,\fl@az},
     R=\fl@r,L=0,N=1,I=\fl@I,wr=\fl@wr,outline=false,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
-% \magnet[Optionen](x,y[,z])
+% \fieldMagnet[Optionen](x,y[,z])
 \newcommand\fl@magnet[1][]{\fl@magnet@i{#1}}
 \def\fl@magnet@i#1(#2){\begingroup
   \fl@sourcereset\def\fl@len{2}\def\fl@width{0.6}%
@@ -353,7 +353,7 @@
     L=\fl@len,w=\fl@width,strength=\fl@strength,
     labels=\iffl@polelabels true\else false\fi,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
-% \wire[Optionen](x,y)  bzw. in 3D  \wire[Optionen](P1)(P2)
+% \fieldWire[Optionen](x,y)  bzw. in 3D  \fieldWire[Optionen](P1)(P2)
 \newcommand\fl@wire[1][]{\fl@wire@i{#1}}
 \def\fl@wire@i#1(#2){\begingroup
   \fl@sourcereset\pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
@@ -464,13 +464,13 @@
 \newif\iffl@valuelabel \newif\iffl@comma \newif\iffl@induced \newif\iffl@marks
 \newif\iffl@showB \newif\iffl@anti
 \def\fl@name{}
-\fieldlinesset{field=auto, quantity=potential, colormap=auto, gamma=0.6, samples=40, height scale=1,
+\fieldset{field=auto, quantity=potential, colormap=auto, gamma=0.6, samples=40, height scale=1,
   on surface=false, comma, value label, digits=2, vector scale=1, count=12,
   mark start=false, particle=false, time=10, time step=0, particle radius=0.1,
   show B, wavelength=2, amplitude=1, phase=0, vectors per wavelength=8}
 \def\fl@bstr#1{\csname iffl@#1\endcsname true\else false\fi}
 
-% Stabladung: \rod[q=..](A)(B), in 2D auch \rod[q=..](P) (senkrecht zur Ebene)
+% Stabladung: \fieldRod[q=..](A)(B), in 2D auch \fieldRod[q=..](P) (senkrecht zur Ebene)
 \newcommand\fl@rod[1][]{\fl@rod@i{#1}}
 \def\fl@rod@i#1(#2){\begingroup
   \fl@sourcereset\pgfqkeys{/fieldlines}{#1}\fl@coordto{#2}\fl@px\fl@py\fl@pz
@@ -483,7 +483,7 @@
   \fl@addsource{{kind='rod',q=\fl@q,p={\fl@px,\fl@py,\fl@pz}\fl@second\fl@rpart,
     style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
-% Platte: \plate[q,width,depth,thickness,angle|axis](Mitte); angle/axis = Normale
+% Platte: \fieldPlate[q,width,depth,thickness,angle|axis](Mitte); angle/axis = Normale
 \newcommand\fl@plate[1][]{\fl@plate@i{#1}}
 \def\fl@plate@i#1(#2){\begingroup
   \fl@sourcereset\def\fl@ax{0}\def\fl@ay{1}\def\fl@width{4}\def\fl@depth{nil}%
@@ -500,7 +500,7 @@
   \fl@addsource{{kind='ring',q=\fl@q,p={\fl@px,\fl@py,\fl@pz},axis={\fl@ax,\fl@ay,\fl@az},
     R=\fl@r,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
-% homogenes Feld: \uniformfield[E={1,0}] bzw. B=.. oder g=..
+% homogenes Feld: \fieldUniform[E={1,0}] bzw. B=.. oder g=..
 \newcommand\fl@uniform[1][]{\begingroup
   \fl@sourcereset\def\fl@ufield{E}\def\fl@ux{1}\def\fl@uy{0}\def\fl@uz{0}%
   \def\fl@lines{-1}\def\fl@grid{0.8}\fl@markstrue
@@ -508,7 +508,7 @@
   \fl@addsource{{kind='uniform',field='\fl@ufield',vec={\fl@ux,\fl@uy,\fl@uz},
     lines=\fl@lines,marks=\fl@bstr{marks},grid=\fl@grid,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
-% begrenzter Feldbereich: \fieldregion[B=..|E={..}|g={..}](Ecke)(Ecke);
+% begrenzter Feldbereich: \fieldRegion[B=..|E={..}|g={..}](Ecke)(Ecke);
 % B mit einer Zahl ist die Komponente senkrecht zur Zeichenebene
 \newcommand\fl@region[1][]{\fl@region@i{#1}}
 \def\fl@region@i#1(#2)(#3){\begingroup
@@ -639,7 +639,7 @@
   \endgroup\ignorespaces}
 
 % Stromwaage (reine TikZ-Zeichnung, auch ausserhalb von fieldscene)
-\newcommand\currentbalance[1][]{\fl@cb@i{#1}}
+\newcommand\fieldCurrentBalance[1][]{\fl@cb@i{#1}}
 \def\fl@cb@i#1(#2){\begingroup
   \def\fl@I{1}\def\fl@Bz{1}\def\fl@len{3}\def\fl@cbh{2}\def\fl@cbs{0.5}\def\fl@grid{0.5}%
   \pgfqkeys{/fieldlines}{B/.code={\pgfmathsetmacro\fl@Bz{##1}},
@@ -692,12 +692,12 @@
     \pgftext[left,bottom]{\includegraphics[interpolate=true,width=\fl@iw pt,height=\fl@ih pt]{#1}}%
   \end{pgfscope}
   \end{scope}}
-% Beschriftung der Feldstaerke-Sonden: \flProbeFormat{Zahl}{E|B|G}
-\newcommand\flProbeFormat[2]{$#1$}
-% Werte benannter Sonden (\fieldstrength[name=P](..)): Groesse abs, x, y, z, angle
-\newcommand\flRawValue[2]{\ifcsname fl@val@#1@#2\endcsname
+% Beschriftung der Feldstaerke-Sonden: \fieldProbeFormat{Zahl}{E|B|G}
+\newcommand\fieldProbeFormat[2]{$#1$}
+% Werte benannter Sonden (\fieldStrength[name=P](..)): Groesse abs, x, y, z, angle
+\newcommand\fieldRawValue[2]{\ifcsname fl@val@#1@#2\endcsname
   \csname fl@val@#1@#2\endcsname\else\textbf{??}\fi}
-\newcommand\flValue[3][]{\ifcsname fl@val@#2@#3\endcsname
+\newcommand\fieldValue[3][]{\ifcsname fl@val@#2@#3\endcsname
   \begingroup\pgfkeys{/pgf/number format/.cd,#1}%
   \pgfmathprintnumber{\csname fl@val@#2@#3\endcsname}\endgroup
   \else\textbf{??}\fi}
@@ -714,31 +714,31 @@
   \let\fl@scenepos\fl@lpos\let\fl@scenedist\fl@ldist\def\fl@lpos{}\def\fl@ldist{}%
   \gdef\fl@sources{}\gdef\fl@requests{}\global\fl@reqcount=0
   \global\fl@suppressedfalse\fl@showtrue\global\fl@needplanarfalse
-  \let\charge\fl@charge
-  \let\mass\fl@mass
-  \let\coil\fl@coil
-  \let\currentloop\fl@loop
-  \let\magnet\fl@magnet
-  \let\wire\fl@wire
-  \let\fieldlines\fl@fieldlines
-  \let\equipotentials\fl@equipotentials
-  \let\fieldvectors\fl@fieldvectors
-  \let\rod\fl@rod
-  \let\plate\fl@plate
-  \let\ringcharge\fl@ring
-  \let\uniformfield\fl@uniform
-  \let\groundplane\fl@gplane
-  \let\conductingsphere\fl@csphere
-  \let\capacitor\fl@capacitor
-  \let\helmholtz\fl@helmholtz
-  \let\earthmoon\fl@earthmoon
-  \let\trajectory\fl@trajectory
-  \let\potentialmap\fl@potentialmap
-  \let\potentialsurface\fl@potentialsurface
-  \let\hertzdipole\fl@hertz
-  \let\emwave\fl@emwave
-  \let\fieldstrength\fl@fieldstrength
-  \let\fieldregion\fl@region
+  \let\fieldCharge\fl@charge
+  \let\fieldMass\fl@mass
+  \let\fieldCoil\fl@coil
+  \let\fieldCurrentLoop\fl@loop
+  \let\fieldMagnet\fl@magnet
+  \let\fieldWire\fl@wire
+  \let\fieldLines\fl@fieldlines
+  \let\fieldEquipotentials\fl@equipotentials
+  \let\fieldVectors\fl@fieldvectors
+  \let\fieldRod\fl@rod
+  \let\fieldPlate\fl@plate
+  \let\fieldRingCharge\fl@ring
+  \let\fieldUniform\fl@uniform
+  \let\fieldGroundPlane\fl@gplane
+  \let\fieldConductingSphere\fl@csphere
+  \let\fieldCapacitor\fl@capacitor
+  \let\fieldHelmholtz\fl@helmholtz
+  \let\fieldEarthMoon\fl@earthmoon
+  \let\fieldTrajectory\fl@trajectory
+  \let\fieldPotentialMap\fl@potentialmap
+  \let\fieldPotentialSurface\fl@potentialsurface
+  \let\fieldHertzDipole\fl@hertz
+  \let\fieldEMWave\fl@emwave
+  \let\fieldStrength\fl@fieldstrength
+  \let\fieldRegion\fl@region
   \fl@libcommands
   \ignorespaces
 }{%
@@ -850,7 +850,7 @@
 %--------------------------------------------------------------------------
 % Bildfolgen: Animation (Paket animate) oder Filmstreifen zum Drucken
 %--------------------------------------------------------------------------
-% \fieldanimation[from=,to=,frames=,fps=,mode=,columns=,...]{\t}{<Bild>}
+% \fieldAnimate[from=,to=,frames=,fps=,mode=,columns=,...]{\t}{<Bild>}
 \pgfkeys{/fieldlines/animation/.is family,/fieldlines/animation/.cd,
   from/.store in=\fl@anfrom, to/.store in=\fl@anto,
   frames/.store in=\fl@anframes, fps/.store in=\fl@anfps,
@@ -863,7 +863,7 @@
 \newif\iffl@ancyclic
 \pgfqkeys{/fieldlines/animation}{from=0,to=1,frames=12,fps=8,options={controls,loop},
   columns=4,sep=1em,label={},mode=animate,cyclic=false}
-\newcommand\fieldanimation[3][]{\begingroup
+\newcommand\fieldAnimate[3][]{\begingroup
   \pgfqkeys{/fieldlines/animation}{#1}%
   \pgfmathtruncatemacro\fl@ann{\fl@anframes}%
   % cyclic: letztes Bild = erstes Bild weglassen (Umlauf, Schwingung)
@@ -874,7 +874,7 @@
     \par\noindent
     \fl@anstripgo{#2}{#3}\par
   \else
-    \@ifundefined{animateinline}{\PackageError{hhgym-fieldlines}{\string\fieldanimation\space
+    \@ifundefined{animateinline}{\PackageError{hhgym-fieldlines}{\string\fieldAnimate\space
       braucht \string\usepackage{animate}}{Oder mode=filmstrip benutzen.}}{}%
     \edef\fl@tmp{\noexpand\begin{animateinline}[\unexpanded\expandafter{\fl@anoptions}]{\fl@anfps}}%
     \fl@tmp
@@ -934,7 +934,7 @@
     \fl@bextra\fl@labelpart,style=\fl@luastr\fl@style}}%
   \endgroup\ignorespaces}
 \newif\iffl@needplanar
-\newcommand\usetikzfieldlineslibrary[1]{%
+\newcommand\hhgym@use@fieldlines[1]{%
   \@for\fl@lib:=#1\do{%
     \edef\fl@lib{\expandafter\fl@trim\fl@lib\@nil}%
     \ifx\fl@lib\@empty\else
@@ -945,10 +945,10 @@
         \makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzfieldlineslibrary
+\@onlypreamble\hhgym@use@fieldlines
 \def\fl@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\fl@liblist\@empty\else
-  \expandafter\usetikzfieldlineslibrary\expandafter{\fl@liblist}
+  \expandafter\hhgym@use@fieldlines\expandafter{\fl@liblist}
 \fi
 
 \endinput

@@ -249,7 +249,7 @@ T.texts.cplxZeros = function(a, m, C)
     if #L == 0 then out = "\\ensuremath{\\text{" .. T.say(C, "keine Nullstellen und Pole", "no zeros and poles") .. "}}" return true end
     if #L > 16 then warn("\\cplxZeros: " .. #L .. " Stellen gefunden, die Tabelle zeigt 16; domain und range verkleinern") end
     local S = T.gapset(m, 3 * min(#L, 16))
-    local function gap(i, s) return S[i] and "\\cplxgap{$" .. s .. "$}" or s end
+    local function gap(i, s) return S[i] and "\\cplxGap{$" .. s .. "$}" or s end
     local rows = {}
     for i = 1, min(#L, 16) do
       local s, good = label(L[i], C.st)
@@ -381,7 +381,7 @@ end
 T.known.cplxLandscape = "domain;range;height;width;ratio;view;coloring;resolution;samples;axes;axis names;ticks;zeros;label;variable;pos;dist"
 T.cmd.cplxLandscape = function(q, m, C, a)
   X.guarded("cplxLandscape", function()
-    if q.scene then fail("das Betragsgebirge ist raeumlich und passt nicht in die Umgebung complexplane") end
+    if q.scene then fail("das Betragsgebirge ist raeumlich und passt nicht in die Umgebung cplxscene") end
     local t = S0.read(a[1], C, S0.variable(m))
     local F = X.compile(t)
     local place = T.places(m)

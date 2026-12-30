@@ -230,7 +230,7 @@ function M:atcurve(amin, amaxplot, n, relative)
 end
 
 -----------------------------------------------------------------------------
--- Modelle fuer \addastroplot (x = Rotverschiebung z)
+-- Modelle fuer \astroAddPlot (x = Rotverschiebung z)
 -----------------------------------------------------------------------------
 local cpar = {
   { "H0", "67.4 km/(s Mpc)", sym = "H_0", unit = "km/(s Mpc)", de = "Hubble-Konstante", en = "Hubble constant" },

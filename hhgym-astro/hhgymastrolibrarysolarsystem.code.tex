@@ -2,7 +2,7 @@
 %% (frueher das Paket tikz-solarsystem): Planetenbahnen und Planetenorte fuer ein
 %% beliebiges Datum, Wege, Flaechensatz, Sichtlinien, Ekliptikkarte, Werte und
 %% Tabellen. Laden: \usepackage[solarsystem]{hhgym-astro} oder
-%% \usetikzastrolibrary{solarsystem}
+%% \hhgymuselibrary{astro}{solarsystem}
 %% Copyright (C) 2026. LPPL 1.3c oder spaeter.
 %%
 %% Bahnelemente: E. M. Standish, "Keplerian Elements for Approximate
@@ -160,9 +160,9 @@
   { Unbekannter~Himmelskoerper~'#1'.~Erlaubt:~Sonne,~Merkur,~Venus,~Erde,~
     Mars,~Jupiter,~Saturn,~Uranus,~Neptun,~Pluto~(auch~englisch),~Ceres,~
     Pallas,~Vesta,~Eros,~Eris,~Haumea,~Makemake,~Halley,~Encke,~67P,~
-    Hale-Bopp~oder~ein~mit~\token_to_str:N \solarbody\ festgelegter~Koerper. }
+    Hale-Bopp~oder~ein~mit~\token_to_str:N \astroBody\ festgelegter~Koerper. }
 \msg_new:nnn { hhgym-astro/solarsystem } { unknown-quantity }
-  { Unbekannte~Groesse~'#1'~in~\token_to_str:N \solarValue. }
+  { Unbekannte~Groesse~'#1'~in~\token_to_str:N \astroPlanetValue. }
 
 %--------------------------------------------------------------------------
 % Variablen
@@ -258,7 +258,7 @@
     east~left/.default = true,
     .unknown/.code = { \__solar_collect:Nnn \l__solar_scenestyle_tl { \pgfkeyscurrentname } {#1} },
   }
-\NewDocumentCommand \solarsystemset { m }
+\NewDocumentCommand \astrosolarset { m }
   { \tl_clear:N \l__solar_scenestyle_tl \pgfkeys { /solar/scene, #1 } }
 
 %--------------------------------------------------------------------------
@@ -880,15 +880,15 @@
 \bool_new:N \l__solar_ownpic_bool
 \cs_new_protected:Npn \__solar_bind:
   {
-    \cs_set_eq:NN \sun \solarSun
-    \cs_set_eq:NN \orbit \solarOrbit
-    \cs_set_eq:NN \planet \solarPlanet
-    \cs_set_eq:NN \planets \solarPlanets
-    \cs_set_eq:NN \planetpath \solarPath
-    \cs_set_eq:NN \keplerarea \solarKeplerArea
-    \cs_set_eq:NN \sightline \solarSightline
-    \cs_set_eq:NN \eclipticgrid \solarEclipticGrid
-    \cs_set_eq:NN \solardate \solarDate
+    \cs_set_eq:NN \astroSun \solarSun
+    \cs_set_eq:NN \astroPlanetOrbit \solarOrbit
+    \cs_set_eq:NN \astroPlanet \solarPlanet
+    \cs_set_eq:NN \astroPlanets \solarPlanets
+    \cs_set_eq:NN \astroPlanetPath \solarPath
+    \cs_set_eq:NN \astroKeplerArea \solarKeplerArea
+    \cs_set_eq:NN \astroSightline \solarSightline
+    \cs_set_eq:NN \astroEclipticGrid \solarEclipticGrid
+    \cs_set_eq:NN \astroChartDate \solarDate
   }
 \NewDocumentCommand \solarSun { O{} } { \group_begin: \__solar_sun:n {#1} \group_end: }
 \NewDocumentCommand \solarOrbit { O{} m } { \group_begin: \__solar_orbit:nn {#1} {#2} \group_end: }
@@ -913,7 +913,7 @@
   }
 \cs_new_protected:Npn \__solar_end:
   { \bool_if:NTF \l__solar_ownpic_bool { \end{tikzpicture} } { \end{scope} } }
-\NewDocumentEnvironment { solarsystem } { O{} }
+\NewDocumentEnvironment { astrosolarscene } { O{} }
   { \__solar_begin:n {#1} \__solar_bind: }
   { \__solar_end: }
 
@@ -1090,14 +1090,14 @@
 \NewDocumentCommand \solarChartZodiac { O{} } { \group_begin: \__solar_zodiac:n {#1} \group_end: }
 \NewDocumentCommand \solarChartPath { O{} m m m } { \group_begin: \__solar_skypath:nnnn {#1} {#2} {#3} {#4} \group_end: }
 \NewDocumentCommand \solarChartPlanet { O{} m } { \group_begin: \__solar_skyplanet:nn {#1} {#2} \group_end: }
-\NewDocumentEnvironment { eclipticchart } { O{} }
+\NewDocumentEnvironment { astroeclipticscene } { O{} }
   {
     \__solar_begin:n {#1}
-    \cs_set_eq:NN \chartgrid \solarChartGrid
-    \cs_set_eq:NN \zodiac \solarChartZodiac
-    \cs_set_eq:NN \chartpath \solarChartPath
-    \cs_set_eq:NN \chartplanet \solarChartPlanet
-    \cs_set_eq:NN \solardate \solarDate
+    \cs_set_eq:NN \astroChartGrid \solarChartGrid
+    \cs_set_eq:NN \astroZodiac \solarChartZodiac
+    \cs_set_eq:NN \astroChartPath \solarChartPath
+    \cs_set_eq:NN \astroChartPlanet \solarChartPlanet
+    \cs_set_eq:NN \astroChartDate \solarDate
   }
   { \__solar_end: }
 
@@ -1147,9 +1147,9 @@
 \tl_new:N \g__solar_result_tl
 \tl_new:N \g__solar_store_tl
 \bool_new:N \l__solar_raw_bool
-\NewDocumentCommand \solarValue { O{} m m }
+\NewDocumentCommand \astroPlanetValue { O{} m m }
   { \bool_set_false:N \l__solar_raw_bool \__solar_valuecmd:nnn {#1} {#2} {#3} }
-\NewDocumentCommand \solarRawValue { O{} m m }
+\NewDocumentCommand \astroPlanetRawValue { O{} m m }
   { \bool_set_true:N \l__solar_raw_bool \__solar_valuecmd:nnn {#1} {#2} {#3} }
 \cs_new_protected:Npn \__solar_valuecmd:nnn #1#2#3
   {
@@ -1199,7 +1199,7 @@
             { x } { $x$~(AE) } { y } { $y$~(AE) } { z } { $z$~(AE) } } }
   }
 \tl_new:N \l__solar_table_tl
-\NewDocumentCommand \planettable { O{} m }
+\NewDocumentCommand \astroPlanetTable { O{} m }
   {
     \group_begin:
       \__solar_opts:n {#1}
@@ -1232,7 +1232,7 @@
 %--------------------------------------------------------------------------
 % Gesamtbild wie in pst-solarsystem, aber mit eigenen Namen
 %--------------------------------------------------------------------------
-\NewDocumentCommand \solarSystem { O{} }
+\NewDocumentCommand \astroSolarSystem { O{} }
   {
     \group_begin:
       \tl_set:Nn \l__solar_ss_planets_tl { Merkur, Venus, Erde, Mars, Jupiter, Saturn }
@@ -1241,17 +1241,17 @@
       \begin{tabular}{c}
         \use:x
           {
-            \exp_not:N \begin{solarsystem} [ scale = sqrt , unit = 2 , \exp_not:V \l__solar_ss_style_tl ]
-              \exp_not:N \eclipticgrid [ radius = \l__solar_ss_radius_tl ]
-              \exp_not:N \node [ font = \exp_not:N \bfseries ] at ( 0 , \fp_eval:n { \l__solar_ss_radius_tl + 0.8 } ) { \exp_not:N \solardate } ;
-              \exp_not:N \sun
-              \exp_not:N \planets { \exp_not:V \l__solar_ss_planets_tl }
-            \exp_not:N \end{solarsystem}
+            \exp_not:N \begin{astrosolarscene} [ scale = sqrt , unit = 2 , \exp_not:V \l__solar_ss_style_tl ]
+              \exp_not:N \astroEclipticGrid [ radius = \l__solar_ss_radius_tl ]
+              \exp_not:N \node [ font = \exp_not:N \bfseries ] at ( 0 , \fp_eval:n { \l__solar_ss_radius_tl + 0.8 } ) { \exp_not:N \astroChartDate } ;
+              \exp_not:N \astroSun
+              \exp_not:N \astroPlanets { \exp_not:V \l__solar_ss_planets_tl }
+            \exp_not:N \end{astrosolarscene}
           }
         \bool_if:NT \l__solar_ss_table_bool
           {
             \\[2ex]
-            \use:x { \exp_not:N \planettable [ \exp_not:V \l__solar_ss_tableopts_tl ] { \exp_not:V \l__solar_ss_planets_tl } }
+            \use:x { \exp_not:N \astroPlanetTable [ \exp_not:V \l__solar_ss_tableopts_tl ] { \exp_not:V \l__solar_ss_planets_tl } }
           }
       \end{tabular}
     \group_end:
@@ -1284,8 +1284,8 @@
 %--------------------------------------------------------------------------
 % Piktogramm in jeder tikzpicture
 %--------------------------------------------------------------------------
-% eigener Kleinkoerper: \solarbody[Farbe]{Name}{q=..,e=..,i=..,node=..,peri=..,tp=JJJJ-MM-TT}
-\NewDocumentCommand \solarbody { O{gray} m m }
+% eigener Kleinkoerper: \astroBody[Farbe]{Name}{q=..,e=..,i=..,node=..,peri=..,tp=JJJJ-MM-TT}
+\NewDocumentCommand \astroBody { O{gray} m m }
   {
     \hhgym@luacall { hhgym-astro-solarsystem } { bodyspec('\tl_to_str:n {#2}', [==[\tl_to_str:n {#3}]==]) }
     \tl_set:Nx \l__solar_tmp_tl { \str_lowercase:f { \tl_to_str:n {#2} } }
@@ -1300,7 +1300,7 @@
     moon = moon, mond = moon, io = io, europa = europa, ganymede = ganymede,
     ganymed = ganymede, callisto = callisto, kallisto = callisto, titan = titan,
   }
-\NewDocumentCommand \planetimage { O{} m D(){0,0} }
+\NewDocumentCommand \astroPlanetImage { O{} m D(){0,0} }
   {
     \group_begin:
       \__solar_opts:n {#1}
@@ -1439,16 +1439,16 @@
 \newcommand\astroNextEvent[4][date]{\astro@call{nextevent(\astro@str{#2},\astro@str{#3},\astro@str{#4},\astro@str{#1},'\hhgym@lg')}}
 \newcommand\astroSaturnRingValue[1]{\astro@call{saturnvalue(\astro@str{#1})}}
 % Zeichenbefehle (in einer tikzpicture)
-\newcommand\astromoon[2][]{\astro@call{moondraw(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
-\newcommand\astromoonorbit[1][]{\astro@call{moonorbit(\astro@str{#1},'\hhgym@lg')}}
-\newcommand\astroeclipse[1][]{\astro@call{eclipsescene(\astro@str{#1},'\hhgym@lg')}}
-\newcommand\astroseasons[1][]{\astro@call{seasons(\astro@str{#1},'\hhgym@lg')}}
-\newcommand\astrojupitermoons[2][]{\astro@call{jupitermoons(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
-\newcommand\astrojupiterchart[2][]{\astro@call{jupiterchart(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
-\newcommand\astrosaturn[2][]{\astro@call{saturnview(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
-\newcommand\astrosaturnmoons[1][]{\astro@call{saturnmoons(\astro@str{#1},'\hhgym@lg')}}
-\newcommand\astrosaturnchart[2][]{\astro@call{saturnchart(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
-% Finsterniskarten (in einer mapscene von hhgym-geo) und Umstaende am Ort
-\newcommand\astroeclipsemap[2][]{\astro@call{eclipsemap(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroMoon[2][]{\astro@call{moondraw(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroMoonOrbit[1][]{\astro@call{moonorbit(\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroEclipse[1][]{\astro@call{eclipsescene(\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroSeasons[1][]{\astro@call{seasons(\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroJupiterMoons[2][]{\astro@call{jupitermoons(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroJupiterChart[2][]{\astro@call{jupiterchart(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroSaturn[2][]{\astro@call{saturnview(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroSaturnMoons[1][]{\astro@call{saturnmoons(\astro@str{#1},'\hhgym@lg')}}
+\newcommand\astroSaturnChart[2][]{\astro@call{saturnchart(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
+% Finsterniskarten (in einer mapscene von hhgym-map) und Umstaende am Ort
+\newcommand\astroEclipseMap[2][]{\astro@call{eclipsemap(\astro@str{#2},\astro@str{#1},'\hhgym@lg')}}
 \newcommand\astroEclipseAt[3][magnitude]{\astro@call{eclipseat('solar',\astro@str{#2},\astro@str{#3},\astro@str{#1},'\hhgym@lg')}}
 \endinput

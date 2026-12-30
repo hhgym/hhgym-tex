@@ -247,7 +247,7 @@ local keys = { name=1, ["type"]=1, pitch=1, turns=1, radius=1, twists=1, ["heigh
   top=1, corners=1, curve=1, apex=1, direction=1, directrix=1, ["second directrix"]=1, ["u range"]=1, ["v range"]=1,
   scale=1, center=1, cut=1, ["cut above"]=1, mesh=1, rulings=1, ["ruling style"]=1 }
 
--- \ruledSurface[..]
+-- \quadricRuled[..]
 function Scene:obj_ruled(m, args, O)
   local name = trim(m.name or "R")
   local q = make(m)
@@ -327,7 +327,7 @@ function R:section(S, m, args, O)
   S:drawlevel(self, function(p) return dot(pl.n, p) - pl.d end, function(p) return self:passcuts(p) end, m,
     sty("quadric section", H.passthrough(O, { name=1, samples=1, mesh=1, label=1 })), trim(m.name or "s"))
 end
--- \ruledPoint[..]{Flaeche}{u,v}: Punkt mit Tangentialebene und Normale
+-- \quadricRuledPoint[..]{Flaeche}{u,v}: Punkt mit Tangentialebene und Normale
 function Scene:obj_ruledpoint(m, args, O)
   local q = self.named[trim(args[1])]
   if not q or not q.c then H.warn("Regelflaeche '" .. tostring(args[1]) .. "' unbekannt"); return end
@@ -351,7 +351,7 @@ function Scene:obj_ruledpoint(m, args, O)
   H.setvalue(name, "K", fmt(q:gauss(u, v)))
 end
 
--- \ruledUnroll[..]: Abwicklung einer Torse in die Ebene
+-- \quadricRuledUnroll[..]: Abwicklung einer Torse in die Ebene
 function C.cmds.unroll(spec)
   local O = H.parse(spec.opts); local m = O.map
   local name = trim(m.name or "U")

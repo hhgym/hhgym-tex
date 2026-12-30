@@ -34,25 +34,25 @@
 \def\hyp@d@pic{\ifpgfpicture\hyp@d@ownfalse\else\hyp@d@owntrue\tikzpicture\fi}
 \def\hyp@d@endpic{\ifhyp@d@own\endtikzpicture\fi}
 \def\hyp@d@lang#1#2{\def\hyp@tmp{de}\ifx\hhgym@lg\hyp@tmp#1\else#2\fi}
-\def\hyp@d@scene{\edef\hyp@tmp{\noexpand\begin{hyperbolicscene}[radius=2.4,local bounding box=hyp-scene,
+\def\hyp@d@scene{\edef\hyp@tmp{\noexpand\begin{hypscene}[radius=2.4,local bounding box=hyp-scene,
   \unexpanded\expandafter{\hyp@d@rest}]}\hyp@tmp}
 % Messwert, in Aufgaben als Luecke
-\def\hyp@d@val#1{\ifhyp@d@task\geoBlank{#1}\else\geoValue{#1}\fi}
+\def\hyp@d@val#1{\ifhyp@d@task\hypBlank{#1}\else\hypValue{#1}\fi}
 \def\hyp@d@put#1{\ifhyp@d@text\node[hyp scene text] at (hyp-scene.south) {#1};\fi}
 
 % Winkelsumme und Defekt: gleichseitiges Dreieck, Ecken im Abstand size
 \newcommand\hypAngleSum[1][]{\begingroup\hyp@d@start{#1}\hyp@d@pic
   \hyp@d@scene
-    \geoPoint[polar]{A}{\hyp@d@size,\hyp@d@turn+120}\geoPoint[polar]{B}{\hyp@d@size,\hyp@d@turn+240}%
-    \geoPoint[polar]{C}{\hyp@d@size,\hyp@d@turn}%
-    \geoTriangle[hyp scene figure,fill=\hypscenefill]{A}{B}{C}%
-    \geoAngle[label=$\alpha$,hyp scene accent,fill=red!20]{B}{A}{C}%
-    \geoAngle[label=$\beta$,hyp scene accent,fill=red!20]{C}{B}{A}%
-    \geoAngle[label=$\gamma$,hyp scene accent,fill=red!20]{A}{C}{B}%
-    \geoDot{A,B,C}\geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}%
-    \geoTriangleData{hypas}{A}{B}{C}%
-  \end{hyperbolicscene}
-  \hyp@d@setval{hypas-sum}{180-(\geoRawValue{hypas-defect})}%
+    \hypPoint[polar]{A}{\hyp@d@size,\hyp@d@turn+120}\hypPoint[polar]{B}{\hyp@d@size,\hyp@d@turn+240}%
+    \hypPoint[polar]{C}{\hyp@d@size,\hyp@d@turn}%
+    \hypTriangle[hyp scene figure,fill=\hypscenefill]{A}{B}{C}%
+    \hypAngle[label=$\alpha$,hyp scene accent,fill=red!20]{B}{A}{C}%
+    \hypAngle[label=$\beta$,hyp scene accent,fill=red!20]{C}{B}{A}%
+    \hypAngle[label=$\gamma$,hyp scene accent,fill=red!20]{A}{C}{B}%
+    \hypDot{A,B,C}\hypLabel{A}{$A$}\hypLabel{B}{$B$}\hypLabel{C}{$C$}%
+    \hypTriangleData{hypas}{A}{B}{C}%
+  \end{hypscene}
+  \hyp@d@setval{hypas-sum}{180-(\hypRawValue{hypas-defect})}%
   \hyp@d@put{$\alpha+\beta+\gamma=\hyp@d@val{hypas-sum}^\circ$\\
     \hyp@d@lang{Defekt}{defect} $\hyp@d@val{hypas-defect}^\circ$,
     \hyp@d@lang{Fläche}{area} $\hyp@d@val{hypas-area}$}%
@@ -64,32 +64,32 @@
 \def\hyp@d@setval#1#2{\pgfmathsetmacro\hyp@d@e{#2}%
   \pgfmathprintnumberto[fixed,fixed zerofill,precision=\hyp@digits,assume math mode=true,
     1000 sep={},dec sep={.}]{\hyp@d@e}\hyp@d@r
-  \expandafter\xdef\csname geo@raw@#1\endcsname{\hyp@d@e}%
-  \expandafter\xdef\csname geo@val@#1\endcsname{\hyp@d@r}}
+  \expandafter\xdef\csname hyp@raw@#1\endcsname{\hyp@d@e}%
+  \expandafter\xdef\csname hyp@val@#1\endcsname{\hyp@d@r}}
 
 % Parallelenaxiom: Lot, Grenzparallelen, weitere nicht schneidende Geraden
 \newcommand\hypParallels[1][]{\begingroup\hyp@d@start{#1}\hyp@d@pic
   \hyp@d@scene
     % in der Halbebene liegt P senkrecht ueber F, wenn beide auf der reellen Achse der Scheibe liegen
     \def\hyp@d@r{90}\def\hyp@tmp{halfplane}\ifx\hyp@model\hyp@tmp\def\hyp@d@r{0}\fi
-    \geoPoint[polar]{F}{\hyp@d@dist/2,\hyp@d@r-180}\geoPoint[polar]{P}{\hyp@d@dist/2,\hyp@d@r}%
-    \geoPerpendicular{U}{V}{F}{P}{F}%
-    \geoLine[hyp scene figure,label=$g$]{U}{V}%
+    \hypPoint[polar]{F}{\hyp@d@dist/2,\hyp@d@r-180}\hypPoint[polar]{P}{\hyp@d@dist/2,\hyp@d@r}%
+    \hypPerpendicular{U}{V}{F}{P}{F}%
+    \hypLine[hyp scene figure,label=$g$]{U}{V}%
     % Winkel zwischen Grenzparallele und Senkrechter zum Lot gleichmaessig teilen
     \pgfmathsetmacro\hyp@d@w{90-2*atan(exp(-(\hyp@d@dist)))}%
     \pgfmathtruncatemacro\hyp@d@n{\hyp@d@others}%
     \ifnum\hyp@d@n>0
       \foreach\hyp@d@k in {1,...,\hyp@d@n}{%
         \pgfmathsetmacro\hyp@d@x{90-\hyp@d@w+\hyp@d@k*2*\hyp@d@w/(\hyp@d@n+1)}%
-        \geoDestination[from=F]{hypQ}{P}{\hyp@d@x}{1}\geoLine[hyp scene aux]{P}{hypQ}}%
+        \hypDestination[from=F]{hypQ}{P}{\hyp@d@x}{1}\hypLine[hyp scene aux]{P}{hypQ}}%
     \fi
-    \geoLine[hyp scene accent]{P}{U}\geoLine[hyp scene accent]{P}{V}%
-    \geoSegment[dashed]{P}{F}\geoRightAngle{V}{F}{P}%
-    \geoAngle[label=$\Pi$,radius=0.55]{F}{P}{V}%
-    \geoDot{P,F}\geoLabel{P}{$P$}\geoLabel{F}{$F$}\geoLabel{U}{$U$}\geoLabel{V}{$V$}%
-    \geoDistance{hyppa-d}{P}{F}\geoMeasureAngle{hyppa-angle}{F}{P}{V}%
-  \end{hyperbolicscene}
-  \hyp@d@put{$d=\geoValue{hyppa-d}$,\quad $\Pi(d)=2\arctan e^{-d}=\hyp@d@val{hyppa-angle}^\circ$}%
+    \hypLine[hyp scene accent]{P}{U}\hypLine[hyp scene accent]{P}{V}%
+    \hypSegment[dashed]{P}{F}\hypRightAngle{V}{F}{P}%
+    \hypAngle[label=$\Pi$,radius=0.55]{F}{P}{V}%
+    \hypDot{P,F}\hypLabel{P}{$P$}\hypLabel{F}{$F$}\hypLabel{U}{$U$}\hypLabel{V}{$V$}%
+    \hypDistance{hyppa-d}{P}{F}\hypMeasureAngle{hyppa-angle}{F}{P}{V}%
+  \end{hypscene}
+  \hyp@d@put{$d=\hypValue{hyppa-d}$,\quad $\Pi(d)=2\arctan e^{-d}=\hyp@d@val{hyppa-angle}^\circ$}%
   \hyp@d@endpic\endgroup}
 
 % Saccheri- und Lambert-Viereck
@@ -99,45 +99,45 @@
   \ifx\hyp@d@height\@empty\ifnum\hyp@d@type=0 \def\hyp@d@height{0.9}\else\def\hyp@d@height{0.7}\fi\fi
   \hyp@d@pic
   \hyp@d@scene
-    \geoPoint[polar]{hypO}{0,0}%
+    \hypPoint[polar]{hypO}{0,0}%
     \ifnum\hyp@d@type=0
-      \geoPoint[polar]{M}{(\hyp@d@height)/2,-90}\geoDestination[from=hypO]{A}{M}{90}{(\hyp@d@base)/2}%
-      \geoDestination[from=hypO]{B}{M}{-90}{(\hyp@d@base)/2}%
-      \geoDestination[from=M]{D}{A}{90}{\hyp@d@height}\geoDestination[from=M]{C}{B}{-90}{\hyp@d@height}%
+      \hypPoint[polar]{M}{(\hyp@d@height)/2,-90}\hypDestination[from=hypO]{A}{M}{90}{(\hyp@d@base)/2}%
+      \hypDestination[from=hypO]{B}{M}{-90}{(\hyp@d@base)/2}%
+      \hypDestination[from=M]{D}{A}{90}{\hyp@d@height}\hypDestination[from=M]{C}{B}{-90}{\hyp@d@height}%
     \else
-      \geoPoint[polar]{A}{(\hyp@d@base)/2,200}\geoDestination[from=hypO]{B}{A}{0}{\hyp@d@base}%
-      \geoDestination[from=B]{hypE}{A}{90}{\hyp@d@height}%
-      \geoPerpendicular{hypU}{hypV}{hypE}{A}{hypE}\geoPerpendicular{hypS}{hypT}{B}{A}{B}%
-      \geoCopy{D}{hypE}\geoIntersection{C}{hypU}{hypV}{hypS}{hypT}%
+      \hypPoint[polar]{A}{(\hyp@d@base)/2,200}\hypDestination[from=hypO]{B}{A}{0}{\hyp@d@base}%
+      \hypDestination[from=B]{hypE}{A}{90}{\hyp@d@height}%
+      \hypPerpendicular{hypU}{hypV}{hypE}{A}{hypE}\hypPerpendicular{hypS}{hypT}{B}{A}{B}%
+      \hypCopy{D}{hypE}\hypIntersection{C}{hypU}{hypV}{hypS}{hypT}%
     \fi
-    \geoPolygon[hyp scene figure,fill=\hypscenefill]{A,B,C,D}%
-    \geoRightAngle{B}{A}{D}\geoRightAngle{C}{B}{A}%
+    \hypPolygon[hyp scene figure,fill=\hypscenefill]{A,B,C,D}%
+    \hypRightAngle{B}{A}{D}\hypRightAngle{C}{B}{A}%
     \ifnum\hyp@d@type=0
-      \geoAngle[label=$\delta$,hyp scene accent,fill=red!20]{A}{D}{C}%
-    \else\geoRightAngle{C}{D}{A}\fi
-    \geoAngle[label=$\gamma$,hyp scene accent,fill=red!20]{D}{C}{B}%
-    \geoDot{A,B,C,D}\geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}\geoLabel{D}{$D$}%
-    \geoDistance{hypqu-ab}{A}{B}\geoDistance{hypqu-cd}{C}{D}\geoDistance{hypqu-bc}{B}{C}%
-    \geoDistance{hypqu-ad}{A}{D}%
-    \geoMeasureAngle{hypqu-gamma}{D}{C}{B}\geoArea{hypqu-area}{A,B,C,D}%
-  \end{hyperbolicscene}
-  \hyp@d@put{$AB=\geoValue{hypqu-ab}$, $AD=\geoValue{hypqu-ad}$\\
+      \hypAngle[label=$\delta$,hyp scene accent,fill=red!20]{A}{D}{C}%
+    \else\hypRightAngle{C}{D}{A}\fi
+    \hypAngle[label=$\gamma$,hyp scene accent,fill=red!20]{D}{C}{B}%
+    \hypDot{A,B,C,D}\hypLabel{A}{$A$}\hypLabel{B}{$B$}\hypLabel{C}{$C$}\hypLabel{D}{$D$}%
+    \hypDistance{hypqu-ab}{A}{B}\hypDistance{hypqu-cd}{C}{D}\hypDistance{hypqu-bc}{B}{C}%
+    \hypDistance{hypqu-ad}{A}{D}%
+    \hypMeasureAngle{hypqu-gamma}{D}{C}{B}\hypArea{hypqu-area}{A,B,C,D}%
+  \end{hypscene}
+  \hyp@d@put{$AB=\hypValue{hypqu-ab}$, $AD=\hypValue{hypqu-ad}$\\
     $CD=\hyp@d@val{hypqu-cd}$, $BC=\hyp@d@val{hypqu-bc}$, $\gamma=\hyp@d@val{hypqu-gamma}^\circ$}%
   \hyp@d@endpic\endgroup}
 
 % Satz des Pythagoras: cosh c = cosh a cosh b
 \newcommand\hypPythagoras[1][]{\begingroup\hyp@d@start{#1}\hyp@d@pic
   \hyp@d@scene
-    \geoPoint[polar]{C}{0.55*(\hyp@d@a+\hyp@d@b)/2,225}%
-    \geoDestination{B}{C}{0}{\hyp@d@a}\geoDestination{A}{C}{90}{\hyp@d@b}%
-    \geoTriangle[hyp scene figure,fill=\hypscenefill]{A}{B}{C}\geoRightAngle{B}{C}{A}%
-    \geoSegment[hyp scene accent]{A}{B}%
-    \geoArcLabel{B}{C}{$a$}\geoArcLabel{C}{A}{$b$}\geoArcLabel[red!80!black]{A}{B}{$c$}%
-    \geoDot{A,B,C}\geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}%
-    \geoTriangleData{hyppy}{A}{B}{C}%
-  \end{hyperbolicscene}
+    \hypPoint[polar]{C}{0.55*(\hyp@d@a+\hyp@d@b)/2,225}%
+    \hypDestination{B}{C}{0}{\hyp@d@a}\hypDestination{A}{C}{90}{\hyp@d@b}%
+    \hypTriangle[hyp scene figure,fill=\hypscenefill]{A}{B}{C}\hypRightAngle{B}{C}{A}%
+    \hypSegment[hyp scene accent]{A}{B}%
+    \hypArcLabel{B}{C}{$a$}\hypArcLabel{C}{A}{$b$}\hypArcLabel[red!80!black]{A}{B}{$c$}%
+    \hypDot{A,B,C}\hypLabel{A}{$A$}\hypLabel{B}{$B$}\hypLabel{C}{$C$}%
+    \hypTriangleData{hyppy}{A}{B}{C}%
+  \end{hypscene}
   \hyp@d@setval{hyppy-euclid}{sqrt((\hyp@d@a)^2+(\hyp@d@b)^2)}%
-  \hyp@d@put{$a=\geoValue{hyppy-a}$, $b=\geoValue{hyppy-b}$\\
+  \hyp@d@put{$a=\hypValue{hyppy-a}$, $b=\hypValue{hyppy-b}$\\
     $\cosh c=\cosh a\cdot\cosh b$: $c=\hyp@d@val{hyppy-c}$\\
     \hyp@d@lang{euklidisch}{Euclidean} $\sqrt{a^2+b^2}=\hyp@d@val{hyppy-euclid}$}%
   \hyp@d@endpic\endgroup}
@@ -145,11 +145,11 @@
 % Umfang und Flaeche von Kreisen gegen die euklidischen Werte
 \newcommand\hypCircles[1][]{\begingroup\hyp@d@start{#1}\hyp@d@pic
   \hyp@d@scene
-    \geoPoint[polar]{O}{0,0}
+    \hypPoint[polar]{O}{0,0}
     \edef\hyp@tmp{\noexpand\foreach\noexpand\hyp@d@k in {\hyp@d@radii}}%
-    \hyp@tmp{\geoCircle[hyp scene accent]{O}{\hyp@d@k}}%
-    \geoDot{O}\geoLabel[prefer=270]{O}{$M$}%
-  \end{hyperbolicscene}
+    \hyp@tmp{\hypCircle[hyp scene accent]{O}{\hyp@d@k}}%
+    \hypDot{O}\hypLabel[prefer=270]{O}{$M$}%
+  \end{hypscene}
   \ifhyp@d@text
     \def\hyp@d@rows{}%
     \edef\hyp@tmp{\noexpand\foreach\noexpand\hyp@d@k in {\hyp@d@radii}}%

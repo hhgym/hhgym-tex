@@ -10,7 +10,7 @@
 %% hhgym-cartesian-calc-objects.lua), im Raum gezeichnet mit hhgym-solids
 %% (Zeichnung: hhgym-cartesian.lua).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-cartesian}[2026/12/29 v0.12 Analytische Geometrie mit TikZ und LuaLaTeX]
+\ProvidesPackage{hhgym-cartesian}[2026/12/30 v0.13 Analytische Geometrie mit TikZ und LuaLaTeX]
 \RequirePackage{hhgym-base}[2026/12/24]
 \ifluatex\else
   \PackageError{hhgym-cartesian}{hhgym-cartesian needs LuaLaTeX}{Compile with lualatex.}
@@ -98,13 +98,13 @@
   \pgfkeys{/pgf/number format/.cd,#1}\pgfmathprintnumber{\cart@v}\endgroup}
 
 %--------------------------------------------------------------------------
-% Bibliotheken: \usepackage[planes]{hhgym-cartesian} oder \usetikzcartesianlibrary{planes}; all laedt alle
+% Bibliotheken: \usepackage[planes]{hhgym-cartesian} oder \hhgymuselibrary{cartesian}{planes}; all laedt alle
 %--------------------------------------------------------------------------
 % Zeichnen: construct, planes, spheres, relations, bodies, projections, figures (jede laedt die davor)
 % Rechnen:  vectors, products, equations, positions, metric, families (jede laedt vectors und spheres)
 \def\cart@alllibs{construct,planes,spheres,relations,bodies,projections,figures,vectors,products,equations,positions,metric,families,animation}
 \def\cart@zap#1\@nil{\zap@space#1 \@empty}
-\newcommand\usetikzcartesianlibrary[1]{%
+\newcommand\hhgym@use@cartesian[1]{%
   \edef\cart@tmp{#1}\def\cart@tmpb{all}\ifx\cart@tmp\cart@tmpb\let\cart@tmp\cart@alllibs\fi
   \@for\cart@lib:=\cart@tmp\do{%
     \edef\cart@lib{\expandafter\cart@zap\cart@lib\@nil}%
@@ -114,34 +114,28 @@
         \makeatletter\input{hhgymcartesianlibrary\cart@lib.code.tex}\makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzcartesianlibrary
-% Befehle, deren Bibliothek nicht geladen ist oder die jetzt anders heissen, nennen in der Fehlermeldung den Ausweg
+\@onlypreamble\hhgym@use@cartesian
+% Befehle, deren Bibliothek nicht geladen ist, nennen sie in der Fehlermeldung
 \def\cart@missing#1#2{\@for\cart@cmd:=#2\do{\expandafter\cart@missingone\expandafter{\cart@cmd}{#1}}}
 \def\cart@missingone#1#2{\@ifundefined{cart#1}{%
   \expandafter\gdef\csname cart#1\endcsname{\PackageError{hhgym-cartesian}{\@backslashchar cart#1 needs the library #2}%
-    {Load it in the preamble: \string\usetikzcartesianlibrary{#2}}}}{}}
-\def\cart@renamed#1#2{\@ifundefined{cart#1}{%
-  \expandafter\gdef\csname cart#1\endcsname{\PackageError{hhgym-cartesian}{\@backslashchar cart#1 is now \@backslashchar cart#2}%
-    {Replace the name; options and arguments stay the same.}}}{}}
+    {Load it in the preamble: \string\hhgymuselibrary{cartesian}{#2}}}}{}}
 \AtBeginDocument{%
   \cart@missing{planes}{DefineLine,DefinePlane,Line,Plane,TracePoints,TraceLines,Form,Member,Family}%
-  \cart@missing{spheres}{DefineSphere,DefineCircle,Sphere,Circle,DrawTangent}%
+  \cart@missing{spheres}{DefineSphere,DefineCircle,Sphere,Circle,Tangent}%
   \cart@missing{construct}{DefinePoint,DefineVector,DefinePolygon,Polygon,Arc,MarkSegments,MarkRightAngle}%
   \cart@missing{relations}{Intersection,Perpendicular,Reflection,AngleArc,Span,Projection}%
   \cart@missing{bodies}{DefineSolid,Solid,Section,CoordinateSections,TrueShape}%
   \cart@missing{projections}{Shadow,Views}%
   \cart@missing{figures}{Figure,pictureset}%
-  \cart@missing{vectors}{Combine,Connect,Length,Unit,Midpoint,Decompose,stepset,gap}%
-  \cart@missing{equations}{Convert,Test,TracePointSteps,TraceLineSteps,System,Solution}%
-  \cart@missing{positions}{Position,PositionScheme,Tangent,schemeset}%
-  \cart@missing{metric}{Distance,Foot,Angle,Reflect}%
-  \cart@missing{products}{Dot,Project,Cross,Triple,Area,Volume,Hesse}%
+  \cart@missing{vectors}{Combine,Connect,Length,Unit,Midpoint,Decompose,stepset,Gap}%
+  \cart@missing{equations}{Convert,Test,TracePointsSteps,TraceLinesSteps,System,Solution}%
+  \cart@missing{positions}{Position,PositionScheme,TangentSteps,schemeset}%
+  \cart@missing{metric}{Distance,Foot,Angle,ReflectionSteps}%
+  \cart@missing{products}{Dot,ProjectionSteps,Cross,Triple,Area,Volume,Hesse}%
   \cart@missing{families}{Parameter,Common,Carrier}%
-  \cart@missing{animation}{Stages,Play,Slides,Film,Animate,Frames}%
-  \cart@renamed{SphereForm}{Form}\cart@renamed{SphereConvert}{Convert}%
-  \cart@renamed{PositionPicture}{Figure}\cart@renamed{MetricPicture}{Figure}\cart@renamed{ProductPicture}{Figure}%
-  \cart@renamed{FamilyPicture}{Figure}\cart@renamed{SpherePicture}{Figure}}
+  \cart@missing{animation}{Stages,Play,Slides,Film,Animate,Frames}}
 \ifx\cart@liblist\@empty\else
-  \expandafter\usetikzcartesianlibrary\expandafter{\cart@liblist}
+  \expandafter\hhgym@use@cartesian\expandafter{\cart@liblist}
 \fi
 \endinput

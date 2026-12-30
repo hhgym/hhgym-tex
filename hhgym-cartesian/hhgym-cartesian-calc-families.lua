@@ -265,7 +265,7 @@ local function indexed(n, i) return n .. (i and "_{" .. i .. "}" or "") end
 -- Satz zur Lage r; i = Index am Schnittgebilde
 local function sentence(r, N, o, i, gap)
   local w = word(o, table.unpack(phrases[r.kind]))
-  local function box(s) return gap and "\\cartgap{" .. s .. "}" or s end
+  local function box(s) return gap and "\\cartGap{" .. s .. "}" or s end
   if r.art == "point line" or r.art == "point plane" then
     return names({ N[1] }, o) .. " " .. box(w) .. (r.art == "point line" and word(o, " auf ", " on ") or word(o, " in ", " in ")) .. names({ N[2] }, o)
   end

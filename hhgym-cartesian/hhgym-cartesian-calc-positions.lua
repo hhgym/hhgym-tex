@@ -316,7 +316,7 @@ function R.steps(N, o)
     local a = m(O.kind(A[1].name) and O.nametex(A[1].name) or O.pointtex(nil, A[1].v, o))
     local t = (r.kind == "on" and word(o, "liegt", "lies") or word(o, "liegt nicht", "does not lie")) .. (G[1] and word(o, " auf ", " on ") or word(o, " in ", " in "))
     local b = m(name(G[1] or F[1]))
-    return { rows = q.rows, kind = r.kind, text = a .. " " .. t .. b .. ".", gap = a .. " \\cartgap{" .. trim(t) .. "} " .. b .. ".", why = q.why }
+    return { rows = q.rows, kind = r.kind, text = a .. " " .. t .. b .. ".", gap = a .. " \\cartGap{" .. trim(t) .. "} " .. b .. ".", why = q.why }
   end
   local w = St.lines()
   local who, what, why
@@ -327,7 +327,7 @@ function R.steps(N, o)
   local z = w.rows()
   z.pending = nil
   local function text(s) return who .. " " .. s .. "." end
-  return { rows = z, kind = r.kind, point = r.point, line = r.line, text = text(what), gap = text("\\cartgap{" .. what .. "}"), why = why }
+  return { rows = z, kind = r.kind, point = r.point, line = r.line, text = text(what), gap = text("\\cartGap{" .. what .. "}"), why = why }
 end
 
 ------------------------------------------------------------------------

@@ -174,7 +174,7 @@ end
 local known = "model;view;width;grid;plane;axes;ticks;extent;north;label;form;blank;pos;dist"
 local function guard(cmd, m, C, f)
   X.guarded(cmd, function()
-    if C.q.scene then fail("die Kugel ist raeumlich und passt nicht in die Umgebung complexplane") end
+    if C.q.scene then fail("die Kugel ist raeumlich und passt nicht in die Umgebung cplxscene") end
     m.placing = T.places(m)
     return f() or true
   end)

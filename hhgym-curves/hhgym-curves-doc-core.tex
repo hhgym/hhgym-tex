@@ -36,8 +36,8 @@ Ti\emph{k}Z options.}
 
 %======================================================================
 \section{\de{Grundlagen}\en{Basics}}
-\hhgymMacroSection{curvedef}
-\begin{NewMacroBox}{curvedef}{\marg{\de{Name}\en{name}}\marg{\de{Beschreibung}\en{description}}}
+\hhgymMacroSection{curveDefine}
+\begin{NewMacroBox}{curveDefine}{\marg{\de{Name}\en{name}}\marg{\de{Beschreibung}\en{description}}}
 \de{Gibt einer Kurve einen Namen. Er gilt bis zum Ende der Gruppe, in der
 Präambel also für das ganze Dokument. Spätere Beschreibungen dürfen den Namen
 benutzen, zum Beispiel \texttt{evolute=E}.}
@@ -60,19 +60,19 @@ use the name, for example \texttt{evolute=E}.}
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{S}{x={a*cos(t)}, y={b*sin(2*t)}, a=2.5, b=1.2}
-  \curvedef{T}{curve=S, rotate=90, scale=0.6, shift=(6,0)}
-  \drawcurve{S}
-  \drawcurve[orange, very thick]{T}
+  \curveDefine{S}{x={a*cos(t)}, y={b*sin(2*t)}, a=2.5, b=1.2}
+  \curveDefine{T}{curve=S, rotate=90, scale=0.6, shift=(6,0)}
+  \curveDraw{S}
+  \curveDraw[orange, very thick]{T}
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{drawcurve}
-\begin{NewMacroBox}{drawcurve}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
-\de{Zeichnet eine Kurve. \meta{Kurve} ist ein Name aus \cs{curvedef}, ein
+\hhgymMacroSection{curveDraw}
+\begin{NewMacroBox}{curveDraw}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\de{Zeichnet eine Kurve. \meta{Kurve} ist ein Name aus \cs{curveDefine}, ein
 Katalogname oder direkt eine Beschreibung. Das Paket gibt glatte
 Bézierkurven aus (Abweichung unter 0,002 Einheiten), keine Streckenzüge.}
-\en{Draws a curve. \meta{curve} is a name from \cs{curvedef}, a catalogue name
+\en{Draws a curve. \meta{curve} is a name from \cs{curveDefine}, a catalogue name
 or a description. The package writes smooth Bézier curves (deviation below
 0.002 units), not polylines.}
 \begin{hhgymTable}
@@ -94,9 +94,9 @@ or a description. The package writes smooth Bézier curves (deviation below
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \drawcurve[color by=curvature, ultra thick]{lissajous}
+  \curveDraw[color by=curvature, ultra thick]{lissajous}
   \begin{scope}[xshift=6cm]
-    \drawcurve[arrow at={40,160,280}, label=$C$, label at=60]{limacon}
+    \curveDraw[arrow at={40,160,280}, label=$C$, label at=60]{limacon}
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
@@ -121,11 +121,11 @@ cusps & \de{alle Spitzen}\en{all cusps}\\
 
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \drawcurve{cochleoid, domain=-360:360}
+  \curveDraw{cochleoid, domain=-360:360}
   \curvePoint[labels={A,B,C}, pos=left]{cochleoid, domain=-360:360}
     {90, s=1, u=0.5}
   \begin{scope}[xshift=7.5cm]
-    \drawcurve{ellipse, a=1.8, b=1.2}
+    \curveDraw{ellipse, a=1.8, b=1.2}
     \curveOsculating[center]{ellipse, a=1.8, b=1.2}{vertices}
   \end{scope}
 \end{tikzpicture}
@@ -149,7 +149,7 @@ backslash, used as a key, sets its default options.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \curveset{color=violet!80!black, curveTangent={length=1.6, side=forward, ->}}
-  \drawcurve{cardioid}
+  \curveDraw{cardioid}
   \curveTangent{cardioid}{20:340:40}
 \end{tikzpicture}
 \end{tkzexample}
@@ -184,21 +184,22 @@ curve=\meta{Name} & \de{Kopie, meist mit \texttt{rotate}, \texttt{shift}, \textt
 
 \begin{tkzexample}[]
 \begin{tikzpicture}[every node/.style={font=\footnotesize}]
-  \drawcurve{x={2*sin(t)}, y={sin(3*t)*cos(t)}}   \node at (0,-1.7) {x, y};
+  \curveDraw{x={2*sin(t)}, y={sin(3*t)*cos(t)}}   \node at (0,-1.7) {x, y};
   \begin{scope}[xshift=5cm]
-    \drawcurve{polar={1+0.4*cos(7*t)}}             \node at (0,-1.7) {polar};
+    \curveDraw{polar={1+0.4*cos(7*t)}}             \node at (0,-1.7) {polar};
   \end{scope}
   \begin{scope}[xshift=9.5cm]
-    \drawcurve{graph={sin(180*x)/x}, domain=-2:2, scale=0.5} \node at (0,-1.7) {graph};
+    \curveDraw{graph={sin(180*x)/x}, domain=-2:2, scale=0.5}
+    \node at (0,-1.7) {graph};
   \end{scope}
   \begin{scope}[yshift=-4cm]
-    \drawcurve{implicit={x^4+y^4=x^2-y^2+1}}       \node at (0,-1.7) {implicit};
+    \curveDraw{implicit={x^4+y^4=x^2-y^2+1}}       \node at (0,-1.7) {implicit};
   \end{scope}
   \begin{scope}[xshift=5cm, yshift=-4cm]
-    \drawcurve{complex={cis(t)+0.5*cis(-5*t)}}     \node at (0,-1.7) {complex};
+    \curveDraw{complex={cis(t)+0.5*cis(-5*t)}}     \node at (0,-1.7) {complex};
   \end{scope}
   \begin{scope}[xshift=9.5cm, yshift=-4cm]
-    \drawcurve{through={(-1.4,-1)(0,1.2)(1.4,-0.4)(0.4,-1.2)}, closed}
+    \curveDraw{through={(-1.4,-1)(0,1.2)(1.4,-0.4)(0.4,-1.2)}, closed}
     \node at (0,-1.7) {through};
   \end{scope}
 \end{tikzpicture}
@@ -233,7 +234,7 @@ every curve, \cs{curveValue} yields name, formula and equation, and
   \path[use as bounding box] (-3,-2.2) rectangle (3,2.2);
   \clip (-3,-2.4) rectangle (3,2.4);
   \draw[black!35, thin] (-3,0) -- (3,0) (0,-2.4) -- (0,2.4);
-  \drawcurve{#1}\end{tikzpicture}}
+  \curveDraw{#1}\end{tikzpicture}}
 \begingroup\hhgymset{language=\de{de}\en{en}}%
 \makeatletter\@for\n:=\allnames\do{\expandafter\docCurve\expandafter{\n}}\makeatother
 \endgroup
@@ -259,7 +260,7 @@ is how the catalogue above is made.}
   \foreach \n [count=\i] in \all {
     \ifnum\i>9 \ifnum\i<14
       \begin{scope}[shift={(\i*8,0)}]
-        \drawcurve{\n}
+        \curveDraw{\n}
         \node[font=\footnotesize, align=center] at (0,-3.6)
           {\curveValue{\n}{name}\\\curveParameters{\n}};
       \end{scope}
@@ -283,7 +284,7 @@ is how the catalogue above is made.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \drawcurve{folium}
+  \curveDraw{folium}
   \curvePoint[name=P, labels={$P_1$,$P_2$,$P_3$},
     pos={P1=right, P3=left}, dist={P2=2mm}]{folium}{20,45,70}
   \draw[dashed] (P-1) -- (P-2) -- (P-3) -- cycle;
@@ -304,10 +305,10 @@ is how the catalogue above is made.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \drawcurve{ellipse, a=2.5, b=0.8}
+  \curveDraw{ellipse, a=2.5, b=0.8}
   \curveDots[n=16]{ellipse, a=2.5, b=0.8}
   \begin{scope}[xshift=6.5cm]
-    \drawcurve{ellipse, a=2.5, b=0.8}
+    \curveDraw{ellipse, a=2.5, b=0.8}
     \curveDots[n=16, by=param, orange]{ellipse, a=2.5, b=0.8}
   \end{scope}
 \end{tikzpicture}
@@ -340,14 +341,14 @@ is how the catalogue above is made.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{G}{graph={0.25*x^3-x}, domain=-2.6:2.6}
-  \drawcurve{G}
+  \curveDefine{G}{graph={0.25*x^3-x}, domain=-2.6:2.6}
+  \curveDraw{G}
   \curveTangent[length=2.4]{G}{-2,0,1}
   \curveNormal[mark, length=1, side=right]{G}{-2,1}
   \curvePoint{G}{-2,0,1}
   \begin{scope}[xshift=7.5cm]
-    \curvedef{E}{ellipse, a=2.4, b=1.5}
-    \drawcurve{E}
+    \curveDefine{E}{ellipse, a=2.4, b=1.5}
+    \curveDraw{E}
     \curveNormal[to center, thin]{E}{0:355:5}
   \end{scope}
 \end{tikzpicture}
@@ -368,14 +369,14 @@ is how the catalogue above is made.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{P}{parabola, p=1, domain=-2.2:2.2}
-  \drawcurve{P}
+  \curveDefine{P}{parabola, p=1, domain=-2.2:2.2}
+  \curveDraw{P}
   \curveOsculating[center, radius, name=M, label=$M$]{P}{0.7}
   \curvePoint[label=$P$, pos=below right]{P}{0.7}
   \begin{scope}[xshift=7cm]
-    \curvedef{L}{logarithmic, k=0.18, domain=0:1000}
+    \curveDefine{L}{logarithmic, k=0.18, domain=0:1000}
     \curveOsculating[thin]{L}{0:1000:20}
-    \drawcurve[very thick]{L}
+    \curveDraw[very thick]{L}
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
@@ -402,10 +403,10 @@ is.}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \curveComb{ellipse}
-  \drawcurve[very thick]{ellipse}
+  \curveDraw[very thick]{ellipse}
   \begin{scope}[xshift=7cm]
     \curveComb[scale=0.3]{superellipse, n=4}
-    \drawcurve[very thick]{superellipse, n=4}
+    \curveDraw[very thick]{superellipse, n=4}
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
@@ -426,19 +427,19 @@ is.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{L}{limacon, a=1.6, b=1}
-  \drawcurve{L}
+  \curveDefine{L}{limacon, a=1.6, b=1}
+  \curveDraw{L}
   \curveSpecial[vertices, nodes, extrema]{L}
   \begin{scope}[xshift=5.5cm]
-    \drawcurve{lissajous}
+    \curveDraw{lissajous}
     \curveSpecial[nodes]{lissajous}
   \end{scope}
   \begin{scope}[xshift=10.5cm]
-    \drawcurve{hypotrochoid}
+    \curveDraw{hypotrochoid}
     \curveSpecial[cusps]{hypotrochoid}
   \end{scope}
   \begin{scope}[xshift=5.5cm, yshift=-3cm]
-    \drawcurve{cassini, a=1.5, b=1.6}
+    \curveDraw{cassini, a=1.5, b=1.6}
     \curveSpecial[vertices, inflections]{cassini, a=1.5, b=1.6}
   \end{scope}
 \end{tikzpicture}
@@ -460,8 +461,8 @@ to right.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \drawcurve{rose, k=2}
-  \drawcurve[black]{line={(-2.2,0.3)(2.2,1.2)}}
+  \curveDraw{rose, k=2}
+  \curveDraw[black]{line={(-2.2,0.3)(2.2,1.2)}}
   \curveIntersections[name=S, labels={1,2,3,4,5,6}]
     {rose, k=2}{line={(-2.2,0.3)(2.2,1.2)}}
 \end{tikzpicture}
@@ -494,8 +495,8 @@ a macro, for example for use in coordinates.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{K}{cardioid, a=1.2}
-  \drawcurve[fill=curvecolor!10]{K}
+  \curveDefine{K}{cardioid, a=1.2}
+  \curveDraw[fill=curvecolor!10]{K}
   \curveStore\mx{K}{centroid x}
   \fill (\mx,0) circle (1.5pt) node[below] {$S$};
   \curveOsculating[radius]{K}{60}
@@ -539,9 +540,9 @@ morph=\{E\}\{F\}, weight=0.5 & \de{Zwischenkurve von $E$ (0) und $F$ (1)}\en{cur
 \subsection{\de{Evolute und Evolvente}\en{Evolute and involute}}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{Z}{cycloid, r=0.7, domain=0:720}
-  \drawcurve{Z}
-  \drawcurve[red!75!black]{evolute=Z}
+  \curveDefine{Z}{cycloid, r=0.7, domain=0:720}
+  \curveDraw{Z}
+  \curveDraw[red!75!black]{evolute=Z}
   \curveNormal[to center]{Z}{100,220}
 \end{tikzpicture}
 \end{tkzexample}
@@ -567,14 +568,14 @@ läuft auf \texttt{involute=}\meta{Kurve}.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{K}{circle, r=0.8}
-  \drawcurve[thin, black]{K}
-  \drawcurve{involute=K, domain=0:300}
+  \curveDefine{K}{circle, r=0.8}
+  \curveDraw[thin, black]{K}
+  \curveDraw{involute=K, domain=0:300}
   \curveUnwind[until=360]{K}{210}
   \begin{scope}[xshift=6.5cm]
-    \curvedef{C}{catenary, domain=0:1.8}
-    \drawcurve[black]{catenary, domain=-1.8:1.8}
-    \drawcurve{involute=C}
+    \curveDefine{C}{catenary, domain=0:1.8}
+    \curveDraw[black]{catenary, domain=-1.8:1.8}
+    \curveDraw{involute=C}
     \curveUnwind[label=$Q$, pos=below]{C}{1.3}
   \end{scope}
 \end{tikzpicture}
@@ -585,11 +586,11 @@ läuft auf \texttt{involute=}\meta{Kurve}.}
 \subsection{\de{Parallelkurven}\en{Parallel curves}}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{E}{ellipse, a=2.2, b=1.3}
+  \curveDefine{E}{ellipse, a=2.2, b=1.3}
   \foreach \d in {-0.9,-0.6,-0.3,0.3,0.6,...,1.8}
-    {\drawcurve[thin]{parallel=E, distance=\d}}
-  \drawcurve[red!75!black]{evolute=E}
-  \drawcurve[very thick]{E}
+    {\curveDraw[thin]{parallel=E, distance=\d}}
+  \curveDraw[red!75!black]{evolute=E}
+  \curveDraw[very thick]{E}
 \end{tikzpicture}
 \end{tkzexample}
 \de{Sobald der Abstand den kleinsten Krümmungsradius übersteigt, bekommen die
@@ -613,14 +614,14 @@ pole and its foot.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{K}{circle, r=1.2}
-  \drawcurve[black]{K}
-  \drawcurve{pedal=K, point=(-1.2,0)}
+  \curveDefine{K}{circle, r=1.2}
+  \curveDraw[black]{K}
+  \curveDraw{pedal=K, point=(-1.2,0)}
   \curvePedal[point=(-1.2,0), label=$F$]{K}{50}
   \begin{scope}[xshift=6cm]
-    \curvedef{H}{hyperbola, a=1, b=1}
-    \drawcurve[black]{H}
-    \drawcurve{pedal=H, samples=200}
+    \curveDefine{H}{hyperbola, a=1, b=1}
+    \curveDraw[black]{H}
+    \curveDraw{pedal=H, samples=200}
     \curvePedal{H}{0.6}
   \end{scope}
 \end{tikzpicture}
@@ -635,20 +636,20 @@ reach the double point).}
 \subsection{\de{Inversion, Radialkurve, Konchoide, Zwischenkurven}\en{Inversion, radial curve, conchoid, morphing}}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{H}{hyperbola, a=1, b=1}
+  \curveDefine{H}{hyperbola, a=1, b=1}
   \draw[dashed] (0,0) circle (1);
-  \drawcurve[black]{H}
-  \drawcurve{inverse=H, radius=1}
+  \curveDraw[black]{H}
+  \curveDraw{inverse=H, radius=1}
   \begin{scope}[xshift=6cm]
-    \curvedef{K}{circle, r=0.8, shift=(0.8,0)}
-    \drawcurve[black]{K}
-    \drawcurve{conchoid of=K, distance=0.6, domain=0:360}
+    \curveDefine{K}{circle, r=0.8, shift=(0.8,0)}
+    \curveDraw[black]{K}
+    \curveDraw{conchoid of=K, distance=0.6, domain=0:360}
   \end{scope}
   \begin{scope}[xshift=10.5cm]
-    \curvedef{A}{astroid, a=1.6}
-    \curvedef{B}{circle, r=1.6}
+    \curveDefine{A}{astroid, a=1.6}
+    \curveDefine{B}{circle, r=1.6}
     \foreach \w in {0,0.2,...,1}
-      {\drawcurve[curvecolor!\fpeval{100-80*\w}!orange]
+      {\curveDraw[curvecolor!\fpeval{100-80*\w}!orange]
         {morph={A}{B}, weight=\w}}
   \end{scope}
 \end{tikzpicture}
@@ -674,15 +675,15 @@ of the outgoing rays is the curve \texttt{caustic=}\meta{curve}.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{K}{circle, r=1.8}
-  \drawcurve[black]{K}
+  \curveDefine{K}{circle, r=1.8}
+  \curveDraw[black]{K}
   \curveRays[light=(-1.8,0), n=48, length=1.6]{K}
-  \drawcurve[very thick]{caustic=K, light=(-1.8,0), domain=-178:178}
+  \curveDraw[very thick]{caustic=K, light=(-1.8,0), domain=-178:178}
   \begin{scope}[xshift=7cm]
-    \curvedef{G}{circle, r=1.8}
-    \drawcurve[black, fill=cyan!8]{G}
+    \curveDefine{G}{circle, r=1.8}
+    \curveDraw[black, fill=cyan!8]{G}
     \curveRays[light angle=0, index=1.5, at={105:255:6}, length=5]{G}
-    \drawcurve[very thick]{caustic=G, light angle=0, index=1.5, domain=105:255}
+    \curveDraw[very thick]{caustic=G, light angle=0, index=1.5, domain=105:255}
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
@@ -697,8 +698,8 @@ ball (refraction on leaving the ball is not considered).}
 
 %======================================================================
 \section{\de{Scharen und Einhüllende}\en{Families and envelopes}}
-\hhgymMacroSection{drawfamily}
-\begin{NewMacroBox}{drawfamily}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schar}\en{family}}\marg{\de{Werte}\en{values}}}
+\hhgymMacroSection{curveFamily}
+\begin{NewMacroBox}{curveFamily}{\oarg{\de{Optionen}\en{options}}\marg{\de{Schar}\en{family}}\marg{\de{Werte}\en{values}}}
 \de{Zeichnet eine Kurvenschar für die Scharparameter $t$ aus \meta{Werte}
 (Liste oder \texttt{von:bis:schritt}).}
 \en{Draws a family of curves for the parameters $t$ in \meta{values} (list or
@@ -719,16 +720,16 @@ ball (refraction on leaving the ball is not considered).}
 \en{The curve \texttt{envelope} with the same specification is the envelope:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \drawfamily{segment={(2*cos(t),0)}{(0,2*sin(t))}}{0:90:6}
-  \drawcurve[red, very thick]
+  \curveFamily{segment={(2*cos(t),0)}{(0,2*sin(t))}}{0:90:6}
+  \curveDraw[red, very thick]
     {envelope, segment={(2*cos(t),0)}{(0,2*sin(t))}, domain=0:90}
   \begin{scope}[xshift=6cm, yshift=1cm]
-    \drawfamily{circle={(1.2*cos(t),1.2*sin(t))}{abs(1.2*cos(t))}}{0:355:8}
-    \drawcurve[red, very thick]{envelope,
+    \curveFamily{circle={(1.2*cos(t),1.2*sin(t))}{abs(1.2*cos(t))}}{0:355:8}
+    \curveDraw[red, very thick]{envelope,
       circle={(1.2*cos(t),1.2*sin(t))}{abs(1.2*cos(t))}, domain=0.5:89.5}
-    \drawcurve[red, very thick]{envelope,
+    \curveDraw[red, very thick]{envelope,
       circle={(1.2*cos(t),1.2*sin(t))}{abs(1.2*cos(t))}, domain=90.5:269.5}
-    \drawcurve[red, very thick]{envelope,
+    \curveDraw[red, very thick]{envelope,
       circle={(1.2*cos(t),1.2*sin(t))}{abs(1.2*cos(t))}, domain=270.5:359.5}
   \end{scope}
 \end{tikzpicture}
@@ -749,9 +750,9 @@ speed and the parabola of safety:}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \clip (-4.4,-0.1) rectangle (4.4,2.3);
-  \drawfamily[colormap={curvecolor,orange}]
+  \curveFamily[colormap={curvecolor,orange}]
     {x={4*s*cos(t)}, y={4*s*sin(t)-2*s^2}, s domain=0:2}{10:170:10}
-  \drawcurve[red, very thick]{envelope,
+  \curveDraw[red, very thick]{envelope,
     x={4*s*cos(t)}, y={4*s*sin(t)-2*s^2}, s domain=0.01:2, domain=10:170}
   \draw (-4.4,0) -- (4.4,0);
 \end{tikzpicture}
@@ -775,8 +776,8 @@ second.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{A}{line={(0,3)(0,0)}}
-  \curvedef{B}{line={(0,0)(3,0)}}
+  \curveDefine{A}{line={(0,3)(0,0)}}
+  \curveDefine{B}{line={(0,0)(3,0)}}
   \curveStrings[n=18]{A}{B}
   \begin{scope}[xshift=5.8cm, yshift=1.5cm]
     \curveStrings[n=120, factor=2]{circle, r=1.7}{circle, r=1.7}
@@ -792,8 +793,8 @@ second.}
 \en{In a circle, \texttt{factor=2} yields a cardioid and \texttt{factor=3} a
 nephroid.}
 
-\subsection{\cs{drawlevels}, \cs{drawtrajectories}}
-\begin{NewMacroBox}{drawlevels}{\oarg{\de{Optionen}\en{options}}\marg{F(x,y)}\marg{\de{Werte}\en{values}}}
+\subsection{\cs{curveLevels}, \cs{curveTrajectories}}
+\begin{NewMacroBox}{curveLevels}{\oarg{\de{Optionen}\en{options}}\marg{F(x,y)}\marg{\de{Werte}\en{values}}}
 \de{Zeichnet die Niveaulinien $F(x,y)=c$.}\en{Draws the level curves $F(x,y)=c$.}
 \begin{hhgymTable}
 \OptHead
@@ -802,7 +803,7 @@ nephroid.}
 \TOline{colormap}{---}{\de{Farben nach $c$}\en{colours by $c$}}
 \end{hhgymTable}
 \end{NewMacroBox}
-\begin{NewMacroBox}{drawtrajectories}{\oarg{\de{Optionen}\en{options}}\marg{F(x,y)}\marg{\de{Startpunkte}\en{starting points}}}
+\begin{NewMacroBox}{curveTrajectories}{\oarg{\de{Optionen}\en{options}}\marg{F(x,y)}\marg{\de{Startpunkte}\en{starting points}}}
 \de{Zeichnet Kurven, die alle Niveaulinien von $F$ unter demselben Winkel
 schneiden; ohne Angabe rechtwinklig (orthogonale Trajektorien).}
 \en{Draws curves that cross all level curves of $F$ at the same angle; at right
@@ -817,13 +818,13 @@ angles by default (orthogonal trajectories).}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \drawlevels[box={(-2.5,-2.5)(2.5,2.5)}]{x^2+2*y^2}{0.3,1,2,3.5,5.5,8}
-  \drawtrajectories[box={(-2.5,-2.5)(2.5,2.5)}]{x^2+2*y^2}
+  \curveLevels[box={(-2.5,-2.5)(2.5,2.5)}]{x^2+2*y^2}{0.3,1,2,3.5,5.5,8}
+  \curveTrajectories[box={(-2.5,-2.5)(2.5,2.5)}]{x^2+2*y^2}
     {(1,0.2)(1,0.7)(0.4,1)(-1,0.2)(-1,0.7)(-0.4,1)
      (1,-0.2)(1,-0.7)(0.4,-1)(-1,-0.2)(-1,-0.7)(-0.4,-1)}
   \begin{scope}[xshift=6.5cm]
-    \drawlevels[box={(-2.5,-2.5)(2.5,2.5)}]{sqrt(x^2+y^2)}{0.5:3:0.5}
-    \drawtrajectories[angle=60, dot, box={(-2.5,-2.5)(2.5,2.5)}]
+    \curveLevels[box={(-2.5,-2.5)(2.5,2.5)}]{sqrt(x^2+y^2)}{0.5:3:0.5}
+    \curveTrajectories[angle=60, dot, box={(-2.5,-2.5)(2.5,2.5)}]
       {sqrt(x^2+y^2)}{(1,0)(0,1)(-1,0)(0,-1)}
   \end{scope}
 \end{tikzpicture}
@@ -848,9 +849,9 @@ Text is switched by \cs{hhgymIfSolutions}\marg{with}\marg{without}.}
 \begin{tkzexample}[]
 \newcommand\aufgabe{%
   \begin{tikzpicture}
-    \curvedef{P}{graph={0.5*x^2}, domain=-2.2:2.2}
+    \curveDefine{P}{graph={0.5*x^2}, domain=-2.2:2.2}
     \draw[black!25] (-2.5,-0.5) grid[step=0.5] (2.5,3);
-    \drawcurve{P}
+    \curveDraw{P}
     \curvePoint[label=$P$, pos=below right]{P}{0.5}
     \curveTangent[solution]{P}{0.5}
     \curveOsculating[solution, center]{P}{0.5}
@@ -872,9 +873,9 @@ for a sequence of pictures:}
 \foreach \t in {60,130,200,300} {%
   \begin{tikzpicture}[scale=0.62]
     \path[use as bounding box] (-2.4,-2.6) rectangle (2.6,2.6);
-    \curvedef{E}{ellipse, a=2, b=1.3}
-    \drawcurve[black!40]{E}
-    \drawcurve[red!75!black, domain=0:\t]{evolute=E}
+    \curveDefine{E}{ellipse, a=2, b=1.3}
+    \curveDraw[black!40]{E}
+    \curveDraw[red!75!black, domain=0:\t]{evolute=E}
     \curveOsculating[radius, center]{E}{\t}
   \end{tikzpicture}}
 \end{tkzexample}
@@ -887,8 +888,8 @@ is shown here):}
   \multiframe{60}{rT=0+6}{%
     \begin{tikzpicture}
       \path[use as bounding box] (-3,-3) rectangle (3,3);
-      \curvedef{K}{circle, r=0.8}
-      \drawcurve[black]{K}
+      \curveDefine{K}{circle, r=0.8}
+      \curveDraw[black]{K}
       \curveUnwind[until=360]{K}{\rT}
     \end{tikzpicture}}
 \end{animateinline}
@@ -948,7 +949,7 @@ dash marks styles that draw nothing on their own.}
   curve dot/.append style={fill=orange},
   curve point/.append style={fill=orange}}
 \begin{tikzpicture}
-  \drawcurve{folium}
+  \curveDraw{folium}
   \curvePoint[name=P, labels={$P_1$,$P_2$,$P_3$},
     pos={P1=right, P3=left}, dist={P2=2mm}]{folium}{20,45,70}
   \draw[dashed] (P-1) -- (P-2) -- (P-3) -- cycle;

@@ -12,10 +12,10 @@
 %%   * LuaLaTeX: direkt ueber \directlua,
 %%   * pdfLaTeX: ueber texlua (braucht -shell-escape) oder aus dem Cache
 %%     \jobname-cn<n>.tex eines frueheren Laufs.
-%% Bibliotheken: \usetikzconicslibrary{intersections,projective,constructions,
+%% Bibliotheken: \hhgymuselibrary{conics}{intersections,projective,constructions,
 %% physics,quadrics,ruled,worksheet,links} oder als Paketoptionen.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-conics}[2026/12/26 v0.4 Kegelschnitte und Quadriken mit TikZ]
+\ProvidesPackage{hhgym-conics}[2026/12/30 v0.5 Kegelschnitte und Quadriken mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/29]
@@ -137,8 +137,8 @@
   \or
     \expandafter\newcommand\csname#1\endcsname[3][]{\cq@do{#3}{#2}{##1}{\cq@arg{##2}\cq@arg{##3}}}%
   \fi}
-\newcommand\conic[1][]{\cq@do{conic}{}{\cq@conicdefaults#1}{}}
-\cq@new{dandelinsection}{}{dandelinsection}{0}
+\newcommand\conicDraw[1][]{\cq@do{conic}{}{\cq@conicdefaults#1}{}}
+\cq@new{conicDandelinSection}{}{dandelinsection}{0}
 \def\cq@runandread{%
   \cq@compute
   \ifcq@valid
@@ -190,7 +190,7 @@
   \begingroup
   \protected@edef\cq@sceneopts{\cq@scenedefaults#1}%
   \gdef\cq@objs{}\gdef\cq@deferred{}%
-  \let\quadric\cq@quadric
+  \let\quadricDraw\cq@quadric
   \let\quadricPlane\cq@plane
   \let\quadricSection\cq@section
   \let\quadricPoint\cq@point
@@ -198,7 +198,7 @@
   \let\quadricCircle\cq@circle
   \let\quadricCurve\cq@curve
   \let\quadricAxes\cq@axes
-  \let\dandelin\cq@dandelin
+  \let\conicDandelin\cq@dandelin
   \let\quadricTikz\cq@tikz
   \cq@libcommands
   \ignorespaces
@@ -284,7 +284,7 @@
 %--------------------------------------------------------------------------
 % Bildfolgen: Animation (Paket animate) oder Filmstreifen zum Drucken
 %--------------------------------------------------------------------------
-% \conicanimation[from=,to=,frames=,fps=,mode=animate|filmstrip,...]{\t}{<Bild>}
+% \conicAnimate[from=,to=,frames=,fps=,mode=animate|filmstrip,...]{\t}{<Bild>}
 \newif\ifcq@anstrip
 \newif\ifcq@ancyclic
 \pgfqkeys{/conics/animation}{
@@ -299,7 +299,7 @@
   label={}, mode=animate}
 \newcount\cq@ancount
 \newsavebox\cq@anbox
-\newcommand\conicanimation[3][]{\begingroup
+\newcommand\conicAnimate[3][]{\begingroup
   \pgfqkeys{/conics/animation}{#1}%
   \pgfmathtruncatemacro\cq@ann{\cq@anframes}%
   \pgfmathsetmacro\cq@anstep{\ifnum\cq@ann>1
@@ -308,7 +308,7 @@
   \ifcq@anstrip
     \par\noindent\cq@anstripgo{#2}{#3}\par
   \else
-    \@ifundefined{animateinline}{\PackageError{hhgym-conics}{\string\conicanimation\space
+    \@ifundefined{animateinline}{\PackageError{hhgym-conics}{\string\conicAnimate\space
       braucht \string\usepackage{animate}}{Oder mode=filmstrip benutzen.}}{}%
     \edef\cq@tmp{\noexpand\begin{animateinline}[\unexpanded\expandafter{\cq@anoptions}]{\cq@anfps}}%
     \cq@tmp
@@ -335,7 +335,7 @@
 %--------------------------------------------------------------------------
 % Bibliotheken
 %--------------------------------------------------------------------------
-\newcommand\usetikzconicslibrary[1]{%
+\newcommand\hhgym@use@conics[1]{%
   \edef\cq@tmp{#1}%
   \@for\cq@lib:=\cq@tmp\do{%
     \edef\cq@lib{\expandafter\cq@trim\cq@lib\@nil}%
@@ -347,10 +347,10 @@
         \makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzconicslibrary
+\@onlypreamble\hhgym@use@conics
 \def\cq@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\cq@liblist\@empty\else
-  \expandafter\usetikzconicslibrary\expandafter{\cq@liblist}
+  \expandafter\hhgym@use@conics\expandafter{\cq@liblist}
 \fi
 
 \endinput

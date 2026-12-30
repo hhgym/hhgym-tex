@@ -7,7 +7,7 @@ local E, Q = require("hhgym-base-euclidean"), require("hhgym-cas-rational")
 local max, min, abs, floor = math.max, math.min, math.abs, math.floor
 local m_ = T.math
 local function tex(n) return tostring(n) end
-local function box(s) return "\\numgap{" .. s .. "}" end
+local function box(s) return "\\numGap{" .. s .. "}" end
 
 -- "48;18", "48,18" oder "48/18" -> zwei natuerliche Zahlen
 local function pair(s, what)
@@ -194,7 +194,7 @@ T.texts.numContinuedFraction = function(a, m, C)
   end
   local f = m.format or "both"
   local s = f == "nested" and nested() or f == "list" and list() or nested() .. "=" .. list()
-  if K.bool(m.gap, false) then s = "\\numgap{$" .. s .. "$}" end
+  if K.bool(m.gap, false) then s = "\\numGap{$" .. s .. "$}" end
   return "\\ensuremath{" .. (K.bool(m.equation, true) and name .. "=" or "") .. s .. "}"
 end
 T.known.numConvergents = "terms;digits;error;blank;gaps;seed;statement;row height"

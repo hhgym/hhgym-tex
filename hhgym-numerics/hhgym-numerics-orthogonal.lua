@@ -41,7 +41,7 @@ T.texts.numGramSchmidt = function(a, m, C)
   local d, dec = T.int(m.digits, 4, 0, 10), K.bool(m.decimals, false)
   local L, Z, at = O.gramschmidt(V), {}, 0
   local G = T.gapset(m, #V * (K.bool(m.normalize, false) and 2 or 1))
-  local function gap(s) at = at + 1 return G[at] and "\\numgap{$" .. s .. "$}" or s end
+  local function gap(s) at = at + 1 return G[at] and "\\numGap{$" .. s .. "$}" or s end
   for k, l in ipairs(L) do
     local u = "\\vec u_{" .. k .. "}"
     local s, t = "\\vec v_{" .. k .. "}", column(l.v, C, d, dec)
@@ -308,7 +308,7 @@ T.texts.numGramSchmidtFunctions = function(a, m, C)
     if c then local r = {} for i, z in ipairs(c) do r[i] = Q.lift(z) end c = polytex(r, C, d, dec) end
     local shown = p
     if k > 1 and K.bool(m.formula, true) then Z[#Z + 1] = { shown, "=" .. s } shown = "" end
-    local function g(x) return G[k] and "\\numgap{$" .. x .. "$}" or x end
+    local function g(x) return G[k] and "\\numGap{$" .. x .. "$}" or x end
     if c and t ~= F[k].tex then Z[#Z + 1] = { shown, (rounded and "\\approx " or "=") .. t .. (rounded and "\\approx " or "=") .. g(c) } else Z[#Z + 1] = { shown, (rounded and "\\approx " or "=") .. g(c or t) } end
   end
   return T.stacked(m, Z, "4pt")

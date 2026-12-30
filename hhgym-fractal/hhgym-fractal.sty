@@ -14,10 +14,10 @@
 %%   * einfache Fraktale notfalls ganz in TeX (hhgym-fractal-tex.tex), also
 %%     auch mit pdfLaTeX ohne -shell-escape.
 %%
-%% Bibliotheken: \usetikzfractallibrary{zoom,3d,kleinian,dimension,worksheet}
+%% Bibliotheken: \hhgymuselibrary{fractal}{zoom,3d,kleinian,dimension,worksheet}
 %% oder als Paketoption \usepackage[zoom,3d]{hhgym-fractal}.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-fractal}[2026/12/26 v0.4 Fraktale mit TikZ]
+\ProvidesPackage{hhgym-fractal}[2026/12/30 v0.5 Fraktale mit TikZ]
 \def\tf@liblist{}
 \DeclareOption*{\edef\tf@liblist{\ifx\tf@liblist\@empty\else\tf@liblist,\fi\CurrentOption}}
 \ProcessOptions\relax
@@ -191,14 +191,14 @@
     \fi},
 }
 \def\tf@engine{0}
-% \definefractalpalette{<Name>}{<Farbe>,<Stelle>:<Farbe>,...}
-\newcommand\definefractalpalette[2]{\pgfkeys{/fractal/palette/#1/.style={colors={#2}}}}
+% \fractalDefinePalette{<Name>}{<Farbe>,<Stelle>:<Farbe>,...}
+\newcommand\fractalDefinePalette[2]{\pgfkeys{/fractal/palette/#1/.style={colors={#2}}}}
 \def\tf@defpal#1#2{% Farben als RGB-Hexadezimalzahlen
   \def\tf@tmpb{}\count@=\z@
   \@for\tf@tmp:=#2\do{\advance\count@\@ne
     \definecolor{fractal-#1-\the\count@}{HTML}{\tf@tmp}%
     \edef\tf@tmpb{\ifx\tf@tmpb\@empty\else\tf@tmpb,\fi fractal-#1-\the\count@}}%
-  \edef\tf@tmpb{\noexpand\definefractalpalette{#1}{\tf@tmpb}}\tf@tmpb}
+  \edef\tf@tmpb{\noexpand\fractalDefinePalette{#1}{\tf@tmpb}}\tf@tmpb}
 \tf@defpal{viridis}{440154,414487,2A788E,22A884,7AD151,FDE725}
 \tf@defpal{magma}{000004,3B0F70,8C2981,DE4968,FE9F6D,FCFDBF}
 \tf@defpal{twilight}{E2D9E2,6276BA,2F1436,B25652}
@@ -296,35 +296,35 @@
 \def\tf@applyuser@#1{\pgfqkeys{/fractal}{#1}}
 \def\tf@setuser#1{\tikzset{tf@user/.style={#1}}}
 
-\tf@define{mandelbrot}{escape}{julia=false}
-\tf@define{juliaset}{escape}{julia=true}
-\tf@define{escapefractal}{escape}{}
-\tf@define{burningship}{escape}{type=burning ship}
-\tf@define{lyapunovfractal}{lyapunov}{}
-\tf@define{buddhabrot}{buddhabrot}{}
-\tf@define{fractalorbit}{orbit}{}
-\tf@define{bifurcationdiagram}{bifurcation}{}
-\tf@define{cobwebdiagram}{cobweb}{}
-\tf@define{ifsfractal}{ifs}{}
-\tf@define{henonmap}{henon}{}
-\tf@define{cantorset}{cantor}{}
-\tf@define{sierpinskitriangle}{sierpinski}{}
-\tf@define{sierpinskicarpet}{carpet}{}
-\tf@define{kochcurve}{koch}{}
-\tf@define{kochsnowflake}{snowflake}{}
-\tf@define{lsystem}{lsystem}{}
-\tf@define{hilbertcurve}{spacefilling}{type=hilbert}
-\tf@define{peanocurve}{spacefilling}{type=peano, depth=2}
-\tf@define{moorecurve}{spacefilling}{type=moore}
-\tf@define{zordercurve}{spacefilling}{type=zorder}
-\tf@define{pythagorastree}{pythagoras}{}
-\tf@define{fractaltree}{tree}{}
-\tf@define{apolloniangasket}{apollonius}{}
-\tf@define{phyllotaxis}{phyllotaxis}{}
-\tf@define{fractalprofile}{profile}{}
-\tf@define{fractallandscape}{landscape}{}
-\tf@define{fibonacciword}{fibword}{}
-\tf@define{fibonaccisnowflake}{fibsnowflake}{}
+\tf@define{fractalMandelbrot}{escape}{julia=false}
+\tf@define{fractalJuliaSet}{escape}{julia=true}
+\tf@define{fractalEscape}{escape}{}
+\tf@define{fractalBurningShip}{escape}{type=burning ship}
+\tf@define{fractalLyapunov}{lyapunov}{}
+\tf@define{fractalBuddhabrot}{buddhabrot}{}
+\tf@define{fractalOrbit}{orbit}{}
+\tf@define{fractalBifurcation}{bifurcation}{}
+\tf@define{fractalCobweb}{cobweb}{}
+\tf@define{fractalIFS}{ifs}{}
+\tf@define{fractalHenonMap}{henon}{}
+\tf@define{fractalCantorSet}{cantor}{}
+\tf@define{fractalSierpinskiTriangle}{sierpinski}{}
+\tf@define{fractalSierpinskiCarpet}{carpet}{}
+\tf@define{fractalKochCurve}{koch}{}
+\tf@define{fractalKochSnowflake}{snowflake}{}
+\tf@define{fractalLSystem}{lsystem}{}
+\tf@define{fractalHilbertCurve}{spacefilling}{type=hilbert}
+\tf@define{fractalPeanoCurve}{spacefilling}{type=peano, depth=2}
+\tf@define{fractalMooreCurve}{spacefilling}{type=moore}
+\tf@define{fractalZOrderCurve}{spacefilling}{type=zorder}
+\tf@define{fractalPythagorasTree}{pythagoras}{}
+\tf@define{fractalTree}{tree}{}
+\tf@define{fractalApollonianGasket}{apollonius}{}
+\tf@define{fractalPhyllotaxis}{phyllotaxis}{}
+\tf@define{fractalProfile}{profile}{}
+\tf@define{fractalLandscape}{landscape}{}
+\tf@define{fractalFibonacciWord}{fibword}{}
+\tf@define{fractalFibonacciSnowflake}{fibsnowflake}{}
 
 % Befehle, die Text liefern (ausserhalb von tikzpicture): Der Lua-Befehl legt
 % den Text im Wert 'text' ab. \tf@definetext{<Name>}{<Lua-Befehl>}{<Parameter>}
@@ -348,7 +348,7 @@
   \fractalRawValue{text}}
 
 % Fibonacci-Wort als Text (ausserhalb von tikzpicture)
-\newcommand\fibonacciwordtext[1][]{%
+\newcommand\fractalFibonacciWordText[1][]{%
   \begingroup
     \def\tf@params{}\def\tf@scope{}\def\tf@user{}%
     \edef\tf@tmp{\noexpand\pgfqkeys{/fractal}{\unexpanded\expandafter{\tf@defaults}}}\tf@tmp
@@ -432,7 +432,7 @@
 %--------------------------------------------------------------------------
 % Bibliotheken
 %--------------------------------------------------------------------------
-\newcommand\usetikzfractallibrary[1]{%
+\newcommand\hhgym@use@fractal[1]{%
   \@for\tf@lib:=#1\do{%
     \edef\tf@lib{\expandafter\tf@zap\expandafter{\tf@lib}}%
     \ifx\tf@lib\@empty\else
@@ -443,9 +443,9 @@
         \makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzfractallibrary
+\@onlypreamble\hhgym@use@fractal
 \ifx\tf@liblist\@empty\else
-  \expandafter\usetikzfractallibrary\expandafter{\tf@liblist}
+  \expandafter\hhgym@use@fractal\expandafter{\tf@liblist}
 \fi
 
 \endinput

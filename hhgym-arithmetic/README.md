@@ -60,7 +60,7 @@ für den Schwarzweißdruck.
 | `equations` | lineare Gleichungen: `\arithSolve`, `\arithEquationScale`, `\arithEquationBar`, `\arithOperatorChain` |
 | `roots` | Quadratwurzeln mit dem Heron-Verfahren: `\arithHeron`, `\arithHeronSquares` |
 | `historic` | Rechnen früher und anderswo: `\arithAbacus`, `\arithCountingBoard`, `\arithNapier`, `\arithLattice`, `\arithDoubling`, `\arithSlideRule`, `\arithNumeral` (ägyptische, babylonische, Maya-Ziffern), `\arithEgyptianFraction` |
-| `animation` | Schritte nebeneinander, als Film im PDF oder auf Folien, fertige Filme: `\arithSteps`, `\arithPlay`, `\arithSlides`, `\arithFilm`, `\arithFrames`, `\arithAnimate` |
+| `animation` | Schritte nebeneinander, als Film im PDF oder auf Folien, fertige Filme: `\arithStages`, `\arithPlay`, `\arithSlides`, `\arithFilm`, `\arithFrames`, `\arithAnimate` |
 | `bases` | Zahlensysteme zu beliebiger Basis: `\arithBase`, `\arithBaseExpanded`, `\arithBaseDivision`, `\arithBasePlaces`, `\arithBaseGroups`, `\arithBaseTable`, `\arithBaseOperations` |
 | `binomial` | binomische Formeln, höhere Potenzen, mehrere Summanden, Pascalsches Dreieck: `\arithExpand`, `\arithAreaModel`, `\arithBinomialFormula`, `\arithCube`, `\arithPowerArea`, `\arithPascal`, `\arithPascalPyramid` |
 

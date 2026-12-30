@@ -79,7 +79,7 @@ end
 T.known.cplxIterate = T.planekeys .. ";steps;background;construction;resolution;iterations;label;labels;variable;blank;pos;dist"
 T.cmd.cplxIterate = function(q, m, C, a)
   local ok = X.guarded("cplxIterate", function()
-    if q.scene then fail("dieses Bild geht nicht in der Umgebung complexplane") end
+    if q.scene then fail("dieses Bild geht nicht in der Umgebung cplxscene") end
     local V = S0.variable(m)
     local t = S0.read(a[1], C, V)
     local z = start(a[2], C)
@@ -164,7 +164,7 @@ T.texts.cplxIterateTable = function(a, m, C)
     local verdict = K.bool(m.verdict, true)
     local cols = mod and 2 or 1
     local S = T.gapset(m, cols * n + (verdict and 1 or 0))
-    local function gap(i, s) return S[i] and "\\cplxgap{$" .. s .. "$}" or s end
+    local function gap(i, s) return S[i] and "\\cplxGap{$" .. s .. "$}" or s end
     local x, y = G.xy(z)
     local exact = new(z.re, z.im)
     local rows = {}
@@ -208,7 +208,7 @@ end
 T.known.cplxParameter = T.planekeys .. ";periods;resolution;iterations;label;pos;dist"
 T.cmd.cplxParameter = function(q, m, C, a)
   local ok = X.guarded("cplxParameter", function()
-    if q.scene then fail("dieses Bild geht nicht in der Umgebung complexplane") end
+    if q.scene then fail("dieses Bild geht nicht in der Umgebung cplxscene") end
     local L, n = {}, 0
     for _, s in ipairs(K.splittop(K.stripbraces(a[1] or ""))) do
       s = K.trim(s)

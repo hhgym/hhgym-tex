@@ -10,12 +10,12 @@
 %% Darstellung oder aus dem Katalog; abgeleitete Kurven (Evolute, Evolvente,
 %% Parallel-, Fusspunktkurve, Inversion, Kaustik, Einhuellende); Tangenten,
 %% Kruemmungskreise, besondere Punkte, Werte.
-%% Bibliotheken: \usetikzcurveslibrary{roulettes,linkages,bezier,space}
+%% Bibliotheken: \hhgymuselibrary{curves}{roulettes,linkages,bezier,space}
 %% (oder \usepackage[roulettes,...]{hhgym-curves}); bezier liegt in hhgym-numerics.
 %% Die Rechnung erledigt hhgym-curves.lua (Cache \jobname-cv<n>.tex,
 %% siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-curves}[2026/12/26 v0.4 Ebene und raeumliche Kurven mit TikZ]
+\ProvidesPackage{hhgym-curves}[2026/12/30 v0.5 Ebene und raeumliche Kurven mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/24]
@@ -71,9 +71,9 @@
 %--------------------------------------------------------------------------
 % Kurven benennen
 %--------------------------------------------------------------------------
-% \curvedef{<Name>}{<Beschreibung>}: gilt bis zum Ende der Gruppe
+% \curveDefine{<Name>}{<Beschreibung>}: gilt bis zum Ende der Gruppe
 \def\cv@defs{}
-\newcommand\curvedef[2]{%
+\newcommand\curveDefine[2]{%
   \begingroup
     \protected@edef\cv@tmp{{[==[#1]==],[==[#2]==]},}%
     \edef\cv@tmp{\endgroup\def\noexpand\cv@defs{\unexpanded\expandafter{\cv@defs}%
@@ -139,7 +139,7 @@
   \or
     \expandafter\newcommand\csname#1\endcsname[3][]{\cv@do{#2}{#1}{##1}{\cv@arg{##2}\cv@arg{##3}}}%
   \fi}
-\cv@new{drawcurve}{draw}{1}
+\cv@new{curveDraw}{draw}{1}
 \cv@new{curvePoint}{point}{2}
 \cv@new{curveDots}{dots}{1}
 \cv@new{curveTangent}{tangent}{2}
@@ -152,9 +152,9 @@
 \cv@new{curveRays}{rays}{1}
 \cv@new{curvePedal}{pedal}{2}
 \cv@new{curveUnwind}{unwind}{2}
-\cv@new{drawfamily}{family}{2}
-\cv@new{drawlevels}{levels}{2}
-\cv@new{drawtrajectories}{trajectories}{2}
+\cv@new{curveFamily}{family}{2}
+\cv@new{curveLevels}{levels}{2}
+\cv@new{curveTrajectories}{trajectories}{2}
 
 %--------------------------------------------------------------------------
 % Werte
@@ -190,7 +190,7 @@
 %--------------------------------------------------------------------------
 % Bibliotheken
 %--------------------------------------------------------------------------
-\newcommand\usetikzcurveslibrary[1]{%
+\newcommand\hhgym@use@curves[1]{%
   \edef\cv@tmp{#1}%
   \@for\cv@lib:=\cv@tmp\do{%
     \edef\cv@lib{\expandafter\cv@trim\cv@lib\@nil}%
@@ -202,10 +202,10 @@
         \makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzcurveslibrary
+\@onlypreamble\hhgym@use@curves
 \def\cv@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\cv@liblist\@empty\else
-  \expandafter\usetikzcurveslibrary\expandafter{\cv@liblist}
+  \expandafter\hhgym@use@curves\expandafter{\cv@liblist}
 \fi
 
 \endinput

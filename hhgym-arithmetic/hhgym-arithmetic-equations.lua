@@ -178,7 +178,7 @@ T.texts.arithSolve = function(a, mm, F, lang)
   local last = L[#L].e
   if type(x) ~= "string" and Q.iszero(last[1]) then rows[#rows + 1] = { e.var, tex(x, F) } end
   local blank, gap = K.bool(mm.blank, false), K.bool(mm.gap, false)
-  local function hide(s) return "\\text{\\arithgap{" .. m(s) .. "}}" end
+  local function hide(s) return "\\text{\\arithGap{" .. m(s) .. "}}" end
   local result
   if type(x) == "string" then
     result = x == "none" and (de and "keine Lösung" or "no solution") or (de and "jede Zahl ist Lösung" or "every number is a solution")

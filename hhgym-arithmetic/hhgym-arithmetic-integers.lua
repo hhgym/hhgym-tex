@@ -374,7 +374,7 @@ T.texts.arithSignCalculate = function(a, mm, F)
     e = change and r or T.term.once(e)
     if e.op and K.bool(mm.steps, true) then L[#L + 1] = T.term.show(e, F, false, true) end
   end
-  if #L > 1 or L[1] ~= final then L[#L + 1] = K.bool(mm.gap, false) and "\\text{\\arithgap{" .. m(final) .. "}}" or final end
+  if #L > 1 or L[1] ~= final then L[#L + 1] = K.bool(mm.gap, false) and "\\text{\\arithGap{" .. m(final) .. "}}" or final end
   if mm.layout == "lines" then
     for i = 1, #L do L[i] = (i == 1 and "&" or "={}&") .. L[i]:gsub("^%-", "{-}") end
     return "\\ensuremath{\\begin{aligned}[t]" .. table.concat(L, "\\\\") .. "\\end{aligned}}"

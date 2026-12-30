@@ -166,7 +166,7 @@ T.texts.numFitSteps = function(a, m, C)
   for i = 1, g + 1 do
     local t, e = T.short(P.p[i], d, C.lang)
     if not dec then t, e = T.entry(P.c[i], d, C.lang), Q.exact(P.c[i]) end
-    s[i] = nm(i) .. eq(e) .. (G[i] and "\\numgap{$" .. t .. "$}" or t)
+    s[i] = nm(i) .. eq(e) .. (G[i] and "\\numGap{$" .. t .. "$}" or t)
   end
   L[#L + 1] = { "", table.concat(s, ",\\quad ") }
   L[#L + 1] = { "", P.tex(C, d) }
@@ -583,7 +583,7 @@ T.texts.numSimplex = function(a, m, C)
       for j = 1, w do
         count = count + 1
         local s = T.entry(e.M[i][j], d, C.lang, dec)
-        if G[count] and k > 1 then s = "\\numgap{$" .. s .. "$}" end
+        if G[count] and k > 1 then s = "\\numGap{$" .. s .. "$}" end
         if i == e.row and j == e.col and K.bool(m.mark, true) then s = "\\numMarked{num pivot}{" .. s .. "}" end
         r[#r + 1] = s
       end

@@ -125,7 +125,7 @@ end
 
 -- Magnetfeld als Punkte und Kreuze; Groesse nach r B
 function H.hertzmagnetic(o, C, P, R)
-  if P.dim ~= 2 then error("hhgym-fieldlines: \\hertzmagnetic gibt es nur in 2D") end
+  if P.dim ~= 2 then error("hhgym-fieldlines: \\fieldHertzMagnetic gibt es nur in 2D") end
   local S, b, g = setup(P, R), P.box, R.grid
   local nx, ny = floor((b[2] - b[1]) / g + 1e-6), floor((b[4] - b[3]) / g + 1e-6)
   local ox, oy = b[1] + ((b[2] - b[1]) - nx * g) / 2, b[3] + ((b[4] - b[3]) - ny * g) / 2
@@ -143,7 +143,7 @@ end
 
 -- Farbbild: magnetic (mit Vorzeichen), electric (Betrag), energy (r^2 S, Mittel)
 function H.hertzmap(o, C, P, R)
-  if P.dim ~= 2 then error("hhgym-fieldlines: \\hertzmap gibt es nur in 2D") end
+  if P.dim ~= 2 then error("hhgym-fieldlines: \\fieldHertzMap gibt es nur in 2D") end
   local S = setup(P, R)
   local func, key
   local q = R.quantity

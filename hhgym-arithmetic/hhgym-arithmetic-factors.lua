@@ -377,7 +377,7 @@ T.cmd.arithEuclid = function(_, mm, C, a)
   local G = mm.gaps and T.gapset(mm.gaps, mm.seed, 2 * #L) or {}
   local h = R.num(mm["row height"], 0.7)
   local opt = { style = "arith euclid", tex = tex, width = T.width, sol = C.sol, arrows = K.bool(mm.arrows, false), height = h, blank = blank,
-    box = function(s) return "\\arithgap{" .. s .. "}" end,
+    box = function(s) return "\\arithGap{" .. s .. "}" end,
     hide = function(i, k) return blank or G[2 * i - 1] and k == "q" or G[2 * i] and k == "r" end }
   local right, low = E.draw(o, L, opt)
   if K.bool(mm.extended, false) then E.drawback(o, L, g, right + 1.2, 0, opt) low = min(low, -(max(1, #L - 1) - 1) * h) end
@@ -436,7 +436,7 @@ T.texts.arithContinued = function(a, mm, F)
   local form = mm.form or "both"
   if form ~= "both" and form ~= "nested" and form ~= "list" then warn("arithContinued: form ist both, nested oder list") form = "both" end
   local s = form == "nested" and nested(#c) or form == "list" and short(c) or nested(#c) .. "=" .. short(c)
-  if gap then s = "\\arithgap{" .. m(s) .. "}" end
+  if gap then s = "\\arithGap{" .. m(s) .. "}" end
   if mm.layout == "lines" then
     local R0 = {}
     for k = 1, #c - 1 do R0[k] = (k == 1 and f(x, y) or "") .. "&=" .. nested(k) end
@@ -460,7 +460,7 @@ T.cmd.arithContinuedSquares = function(_, mm, C, a)
     o:stage(n + 1)
     local t = "\\frac{" .. tex(x) .. "}{" .. tex(y) .. "}={}"
     local r = short(c)
-    o:node("arith factor text, anchor=north", { W / 2, -0.15 }, m(t) .. ((gap or blank) and "\\arithgap{" .. m(r) .. "}" or m(r)))
+    o:node("arith factor text, anchor=north", { W / 2, -0.15 }, m(t) .. ((gap or blank) and "\\arithGap{" .. m(r) .. "}" or m(r)))
     o:track(W / 2 - 1.6, -0.95) o:track(W / 2 + 1.6, -0.95)
   end
 end

@@ -3,7 +3,7 @@
 --
 -- Fester Kreis um den Nordpol mit Winkelradius A, rollender Kreis mit
 -- Winkelradius B, sin A / sin B = q (Verhaeltnis der Kreisradien).  Gezeichnet
--- wird mit den Befehlen von hhgym-sphere in der Umgebung spherescene.
+-- wird mit den Befehlen von hhgym-sphere in der Umgebung sphscene.
 local cos, sin, pi, abs, max, ceil, floor = math.cos, math.sin, math.pi, math.abs, math.max, math.ceil, math.floor
 local rad = pi / 180
 
@@ -47,19 +47,19 @@ return function(H)
     local id = "sp" .. (args[2] or count) .. "-"
     local function f6(x) return require("hhgym-base").fmt(x, 6) end
     local function point(name, x, y, z)
-      out:raw("\\geoPoint[xyz]{" .. id .. name .. "}{" .. f6(x) .. "," .. f6(y) .. "," .. f6(z) .. "}%")
+      out:raw("\\sphPoint[xyz]{" .. id .. name .. "}{" .. f6(x) .. "," .. f6(y) .. "," .. f6(z) .. "}%")
     end
     point("P", 0, 0, 1)
     point("C", at(b, 0))
     if O.bool("show circles") or O.bool("show ring") then
-      out:raw("\\geoCircle[style={/spirograph/every base circle,/spirograph/base circle}]{" .. id .. "P}{" .. f6(A / rad) .. "}%")
+      out:raw("\\sphCircle[style={/spirograph/every base circle,/spirograph/base circle}]{" .. id .. "P}{" .. f6(A / rad) .. "}%")
     end
     if O.bool("show circles") then
-      out:raw("\\geoCircle[style={/spirograph/every circles,/spirograph/circles}]{" .. id .. "P}{" .. f6(abs(pol) / rad) .. "}%")
+      out:raw("\\sphCircle[style={/spirograph/every circles,/spirograph/circles}]{" .. id .. "P}{" .. f6(abs(pol) / rad) .. "}%")
     end
     if O.bool("show wheel") then
-      out:raw("\\geoDisc[style={/spirograph/every wheel,/spirograph/wheel,draw=none}]{" .. id .. "C}{" .. f6(B / rad) .. "}%")
-      out:raw("\\geoCircle[style={/spirograph/every rolling circle,/spirograph/rolling circle}]{" .. id .. "C}{" .. f6(B / rad) .. "}%")
+      out:raw("\\sphDisc[style={/spirograph/every wheel,/spirograph/wheel,draw=none}]{" .. id .. "C}{" .. f6(B / rad) .. "}%")
+      out:raw("\\sphCircle[style={/spirograph/every rolling circle,/spirograph/rolling circle}]{" .. id .. "C}{" .. f6(B / rad) .. "}%")
     end
     if O.bool("show curve") and b ~= 0 then
       local N = ceil(abs(b) / (2 * pi) * (1 + q) * O.num("samples", 24) * 1.5)
@@ -83,8 +83,8 @@ return function(H)
     end
     if O.bool("show pen") then
       point("S", at(b, pen))
-      out:raw("\\geoArc[style={/spirograph/every pen arm,/spirograph/pen arm}]{" .. id .. "C}{" .. id .. "S}%")
-      out:raw("\\geoDot[style={/spirograph/every pen hole,/spirograph/pen hole}]{" .. id .. "S}%")
+      out:raw("\\sphArc[style={/spirograph/every pen arm,/spirograph/pen arm}]{" .. id .. "C}{" .. id .. "S}%")
+      out:raw("\\sphDot[style={/spirograph/every pen hole,/spirograph/pen hole}]{" .. id .. "S}%")
     end
   end
 end

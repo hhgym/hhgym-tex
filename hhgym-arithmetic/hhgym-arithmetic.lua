@@ -48,7 +48,7 @@ function T.place(s, default)
 end
 function T.math(s) return "$" .. s .. "$" end
 -- Rechnung s im Mathesatz, bei on als Luecke
-function T.box(s, on) return on and "\\arithgap{" .. T.math(s) .. "}" or T.math(s) end
+function T.box(s, on) return on and "\\arithGap{" .. T.math(s) .. "}" or T.math(s) end
 -- Bruch q (hhgym-cas-rational) bzw. Zahl n in der Schreibweise F = {lang=, group=}
 function T.qtex(q, F) return N.tex(N.fromq(q), { lang = F.lang, group = F.group }) end
 function T.ntex(n, F) return N.tex(N.parse(tostring(n)), { lang = F.lang, group = F.group }) end
@@ -151,7 +151,7 @@ local function places(lang, k) return T.placeshort(lang, k) end
 
 -- Ergebnis setzen, auf Wunsch als Luecke; lhs = linke Seite bei equation
 local function result(m, s, lhs, rel)
-  if K.bool(m.gap, false) then s = "\\arithgap{" .. s .. "}" end
+  if K.bool(m.gap, false) then s = "\\arithGap{" .. s .. "}" end
   if lhs and K.bool(m.equation, false) then s = "\\ensuremath{" .. lhs .. (rel or "=") .. "{}}" .. s end
   return s
 end
@@ -224,7 +224,7 @@ function X.arithCompare(a, m, F)
   local x, y = T.number(a[1]), T.number(a[2])
   local c = Q.cmp(x.q, y.q)
   local sign = c < 0 and "<" or c > 0 and ">" or "="
-  sign = K.bool(m.gap, false) and "\\mathrel{\\arithgap{$" .. sign .. "$}}" or sign
+  sign = K.bool(m.gap, false) and "\\mathrel{\\arithGap{$" .. sign .. "$}}" or sign
   F.reduce = false
   return mathy(N.tex(x, F) .. sign .. N.tex(y, F))
 end
@@ -240,7 +240,7 @@ function X.arithOrder(a, m, F)
   local s = {}
   for i, z in ipairs(L) do
     if i > 1 then s[#s + 1] = Q.cmp(L[i - 1].q, z.q) == 0 and "=" or down and ">" or "<" end
-    s[#s + 1] = K.bool(m.gap, false) and "\\arithgap{$" .. N.tex(z, F) .. "$}" or N.tex(z, F)
+    s[#s + 1] = K.bool(m.gap, false) and "\\arithGap{$" .. N.tex(z, F) .. "$}" or N.tex(z, F)
   end
   return mathy(table.concat(s))
 end

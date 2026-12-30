@@ -2,9 +2,9 @@
 %%   \relFrames[<Optionen>]{<Inhalt>}    Bilder nebeneinander (auch zum Drucken)
 %%   \relAnimate[<Optionen>]{<Inhalt>}   Animation im PDF (Paket animate)
 %%   \relNow[<Optionen>]{<Zeit>}         Linie der Gleichzeitigkeit mit Punkten
-%%   \relSteps[<Optionen>]{<Inhalt>}     Schritte einer Abbildung oder Szene (\relNext) nebeneinander
+%%   \relStages[<Optionen>]{<Inhalt>}     Schritte einer Abbildung oder Szene (\relNext) nebeneinander
 %%   \relSlides[start=1]{<Inhalt>}       ein Schritt je Folie (Klasse beamer)
-%% <Inhalt> steht in einer Umgebung spacetimescene (options=...); fertige Abbildungen
+%% <Inhalt> steht in einer Umgebung relscene (options=...); fertige Abbildungen
 %% brauchen environment=tikzpicture. Darin laeuft \relTime von from bis to, \relFrame ist
 %% die Nummer des Bildes. Der gemeinsame Teil steht in hhgym-base/hhgym-base-film.code.tex.
 %% Copyright (C) 2026. LPPL 1.3c oder spaeter.
@@ -16,10 +16,10 @@
   rel light dot/.style={relred},
   rel cover/.style={fill=white, fill opacity=0.88},
 }
-\hhgym@newfilm{rel}{hhgym-relativity}{spacetimescene}%
+\hhgym@newfilm{rel}{hhgym-relativity}{relscene}%
   {$t=\pgfmathprintnumber[fixed, precision=2]{\relTime}$}{clip=false}{}
 \rl@new{relNow}{now}{1}
-% Schritte: \relSteps zeigt alle nebeneinander, \relSlides je Folie einen (Klasse beamer)
+% Schritte: \relStages zeigt alle nebeneinander, \relSlides je Folie einen (Klasse beamer)
 \def\rl@shot#1{\edef\rl@step{\relFrame}#1}
 \def\rl@countsteps#1{% -> \rl@steps
   \begingroup
@@ -27,7 +27,7 @@
     \let\rl@step\@empty
     \setbox\z@\hbox{#1}%
     \edef\rl@tmp{\endgroup\def\noexpand\rl@steps{\the\rl@total}}\rl@tmp}
-\newcommand\relSteps[2][]{%
+\newcommand\relStages[2][]{%
   \begingroup
     \rl@countsteps{#2}%
     \edef\rl@tmp{\noexpand\relFrames[environment=none, frames=\rl@steps, from=1, to=\rl@steps, columns=3,

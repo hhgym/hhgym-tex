@@ -47,7 +47,7 @@ local Scene = {}
 Scene.__index = Scene
 function Scene:add(s) self.lines[#self.lines + 1] = { self.step, s } end
 function Scene:next() self.step = self.step + 1 end
-function Scene:solid(kind, ...) self:add("\\solid" .. opts(...) .. "{" .. kind .. "}") end
+function Scene:solid(kind, ...) self:add("\\solidDraw" .. opts(...) .. "{" .. kind .. "}") end
 function Scene:cut(name, z, ...) self:add("\\solidCut" .. opts(...) .. "{" .. name .. "}{(0,0," .. n4(z) .. "),(0,0,1)}") end
 function Scene:path(list, ...)
   local t = {}
@@ -993,10 +993,10 @@ command("dandelin", "angle;tilt;height;point;cone height;section;directrices", f
   local scale = num(O.scale, 1) * 0.95
   local s = c.raw("\\begin{tikzpicture}[" .. BASE .. "]", "\\end{tikzpicture}")
   s:add("\\begin{quadricscene}[view=" .. (O.view and tostring(O.view) or k[6]) .. ", scale=" .. n4(scale) .. "]")
-  s:add("  \\dandelin[" .. base .. ", point=" .. n4(num(O.point, k[4])) .. "]") s:add("\\end{quadricscene}")
+  s:add("  \\conicDandelin[" .. base .. ", point=" .. n4(num(O.point, k[4])) .. "]") s:add("\\end{quadricscene}")
   if K.bool(O.section, false) then
     s = c.raw("\\begin{tikzpicture}[" .. BASE .. ", scale=" .. n4(0.8 * num(O.scale, 1)) .. "]", "\\end{tikzpicture}")
-    s:add("\\dandelinsection[" .. base .. ", name=E]")
+    s:add("\\conicDandelinSection[" .. base .. ", name=E]")
   end
   local function v(x) return c.values and "\\approx\\conicValue[precision=" .. floor(q.digits) .. (q.lang == "de" and ", use comma" or "") .. "]{D}{" .. x .. "}" or "" end
   if kind == "ellipse" then

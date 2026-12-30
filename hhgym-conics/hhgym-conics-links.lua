@@ -7,7 +7,7 @@ C.loadlib("algebra")
 local fmt, trim, bool, sty, num = H.fmt, H.trim, H.bool, H.sty, H.num
 local function g(x) return string.format("(%.10g)", x) end
 
--- \conicToCurve[branch=, t range=]{Kurvenname}{K}: \curvedef von hhgym-curves
+-- \conicToCurve[branch=, t range=]{Kurvenname}{K}: \curveDefine von hhgym-curves
 function C.cmds.tocurve(spec)
   local m = H.parse(spec.opts).map
   local E = H.getconic(spec.args[2]); if not E then return end
@@ -22,12 +22,12 @@ function C.cmds.tocurve(spec)
     X, Y, t1, t2 = (left and "-" or "") .. g(K.a) .. "/cos(t)", (left and "-" or "") .. g(K.b) .. "*tan(t)", -65, 65
   else X, Y, t1, t2 = "t*t/" .. g(2*K.p), "t", -2.5*K.p, 2.5*K.p end
   t1, t2 = r[1] or t1, r[2] or t2
-  H.emit("\\cq@later{\\curvedef{" .. trim(spec.args[1]) .. "}{x={" .. g(K.cx) .. "+" .. g(K.ca) .. "*(" .. X .. ")-" .. g(K.sa) .. "*(" .. Y .. ")}, y={"
+  H.emit("\\cq@later{\\curveDefine{" .. trim(spec.args[1]) .. "}{x={" .. g(K.cx) .. "+" .. g(K.ca) .. "*(" .. X .. ")-" .. g(K.sa) .. "*(" .. Y .. ")}, y={"
     .. g(K.cy) .. "+" .. g(K.sa) .. "*(" .. X .. ")+" .. g(K.ca) .. "*(" .. Y .. ")}, domain=" .. string.format("%.8g:%.8g", t1, t2) .. "}}")
 end
 
--- \sphericalConic[a=, b=, center={lon,lat}, rotate=, foci, name=]: sphaerische Ellipse
--- mit den Halbachsen a, b (Grad) in einer spherescene von hhgym-sphere
+-- \conicSpherical[a=, b=, center={lon,lat}, rotate=, foci, name=]: sphaerische Ellipse
+-- mit den Halbachsen a, b (Grad) in einer sphscene von hhgym-sphere
 function C.cmds.sphereconic(spec)
   local O = H.parse(spec.opts); local m = O.map
   local name = trim(m.name or "kegel")
@@ -53,29 +53,29 @@ function C.cmds.sphereconic(spec)
     local list = {}
     for i = 1, n do
       list[i] = pre .. i
-      H.emit("\\geoPoint{" .. pre .. i .. "}{" .. ll(P(2*pi*i/n, s)) .. "}")
+      H.emit("\\sphPoint{" .. pre .. i .. "}{" .. ll(P(2*pi*i/n, s)) .. "}")
     end
     list[n+1] = pre .. 1
-    H.emit("\\geoPolyline[" .. sty("conic curve", st) .. "]{" .. table.concat(list, ",") .. "}")
+    H.emit("\\sphPolyline[" .. sty("conic curve", st) .. "]{" .. table.concat(list, ",") .. "}")
   end
   curve(1, name .. "-k")
   if m.antipodal and bool(m.antipodal, true) then curve(-1, name .. "-g") end
   -- Brennpunkte: cos a = cos b cos c
   local c = math.acos(math.min(1, cos(rad(a))/cos(rad(b))))
   for i, s in ipairs({ -1, 1 }) do
-    H.emit("\\geoPoint{" .. name .. "-F" .. i .. "}{" .. ll(H.add(H.mul(M, cos(c)), H.mul(U, s*sin(c)))) .. "}") end
-  H.emit("\\geoPoint{" .. name .. "-M}{" .. ll(M) .. "}")
-  if m.foci and bool(m.foci, true) then H.emit("\\geoDot[" .. sty("conic focus", H.showopt(m.foci)) .. "]{" .. name .. "-F1," .. name .. "-F2}") end
+    H.emit("\\sphPoint{" .. name .. "-F" .. i .. "}{" .. ll(H.add(H.mul(M, cos(c)), H.mul(U, s*sin(c)))) .. "}") end
+  H.emit("\\sphPoint{" .. name .. "-M}{" .. ll(M) .. "}")
+  if m.foci and bool(m.foci, true) then H.emit("\\sphDot[" .. sty("conic focus", H.showopt(m.foci)) .. "]{" .. name .. "-F1," .. name .. "-F2}") end
   if m["string at"] then
     local p = P(rad(num(m["string at"], 60)))
-    H.emit("\\geoPoint{" .. name .. "-P}{" .. ll(p) .. "}")
-    for i = 1, 2 do H.emit("\\geoArc[conic string]{" .. name .. "-F" .. i .. "}{" .. name .. "-P}") end
-    H.emit("\\geoDot[conic point]{" .. name .. "-P}")
+    H.emit("\\sphPoint{" .. name .. "-P}{" .. ll(p) .. "}")
+    for i = 1, 2 do H.emit("\\sphArc[conic string]{" .. name .. "-F" .. i .. "}{" .. name .. "-P}") end
+    H.emit("\\sphDot[conic point]{" .. name .. "-P}")
   end
   H.setvalue(name, "c", fmt(deg(c))); H.setvalue(name, "sum", fmt(2*a))
 end
 
--- \planetOrbits[date=, unit=, labels, apsides]{mercury,venus,..}: Keplerellipsen der
+-- \conicPlanetOrbits[date=, unit=, labels, apsides]{mercury,venus,..}: Keplerellipsen der
 -- Planeten in ihren Bahnebenen (Blick von Norden), Elemente aus hhgym-astro-calc-astro
 local names = { mercury = "Merkur", venus = "Venus", earth = "Erde", mars = "Mars", jupiter = "Jupiter", saturn = "Saturn",
   uranus = "Uranus", neptune = "Neptun", pluto = "Pluto", ceres = "Ceres", vesta = "Vesta", halley = "Halley" }
@@ -84,12 +84,12 @@ function C.cmds.planets(spec)
   local O = H.parse(spec.opts); local m = O.map
   local u = num(m.unit, 1)
   local jd = A.parsejd(trim(m.date or "2027-01-01"), trim(m.time or "0:00"))
-  if type(jd) ~= "number" then H.warn("planetOrbits: Datum nicht lesbar"); return end
+  if type(jd) ~= "number" then H.warn("\\conicPlanetOrbits: Datum nicht lesbar"); return end
   local st = H.passthrough(O, { unit=1, date=1, time=1, labels=1, apsides=1, axis=1, positions=1, radius=1, sectors=1, ["sector days"]=1 })
   local Or = require("hhgym-astro-calc-orbits")
   for _, k in ipairs(H.split_list(spec.args[1])) do
     local ok, el = pcall(A.elements, k, jd)
-    if not ok or not el then H.warn("planetOrbits: Koerper '" .. k .. "' unbekannt")
+    if not ok or not el then H.warn("\\conicPlanetOrbits: Koerper '" .. k .. "' unbekannt")
     else
       local e, a, w = el.e, u*el.a, rad(el.w or (el.om + el.O))
       if e < 1 then

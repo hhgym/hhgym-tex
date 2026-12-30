@@ -111,7 +111,7 @@ function T.lines(m, L, count, S)
     local s = ""
     for j = 2, #l do
       local t = l[j]
-      s = s .. (type(t) == "table" and (S[t[1]] and "\\cplxgap{$" .. t[2] .. "$}" or t[2]) or t)
+      s = s .. (type(t) == "table" and (S[t[1]] and "\\cplxGap{$" .. t[2] .. "$}" or t[2]) or t)
     end
     local u, w = l[1], "{}" .. s
     local pre = at and i > at and "\\phantom{" or at == i and K.bool(m.highlight, false) and "\\cplxCurrent{"
@@ -167,7 +167,7 @@ function T.run(q)
     table.insert(o.L, 1, "\\begin{scope}[" .. rest .. "]")
     o:emit("\\end{scope}")
   end
-  if q.cmd == "complexplane" then
+  if q.cmd == "cplxscene" then
     o:emit("\\gdef\\cplx@newplane{" .. C.V.code .. "}%")
     o:emit("\\gdef\\cplx@newkeys{" .. rest .. "," .. C.V.vectors .. "}%")
   end

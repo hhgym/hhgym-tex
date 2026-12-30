@@ -1,6 +1,6 @@
 %% hhgymhyperboliclibraryworksheet.code.tex -- Bibliothek worksheet von hhgym-hyperbolic
 %% Leere Modelle zum Zeichnen und Rechenaufgaben zum Dreieck. Im Kern dazu:
-%% Option solution, \geoSolution, \geoBlank (sichtbar mit \hhgymset{solutions}).
+%% Option solution, \hypSolution, \hypBlank (sichtbar mit \hhgymset{solutions}).
 %% Copyright (C) 2026. LPPL 1.3c oder spaeter.
 \tikzset{hyp worksheet grid/.style={gray!45, line width=0.25pt}}
 % \hypBlankModels[<Szenenoptionen>]{<Anzahl>}: leere Modelle mit Netz
@@ -10,11 +10,11 @@
   \def\hyp@w@grid{}\count@=0
   \loop\ifnum\count@<#2\relax
     \advance\count@\@ne
-    \begingroup\begin{hyperbolicscene}[radius=2.2,#1]%
+    \begingroup\begin{hypscene}[radius=2.2,#1]%
       \expandafter\hyp@w@drawgrid\expandafter{\hyp@w@grid}%
-    \end{hyperbolicscene}\endgroup\ \hfil
+    \end{hypscene}\endgroup\ \hfil
   \repeat\endgroup}
-\def\hyp@w@drawgrid#1{\geoGrid[hyp worksheet grid,step=0.5,angle step=30,#1]}
+\def\hyp@w@drawgrid#1{\hypGrid[hyp worksheet grid,step=0.5,angle step=30,#1]}
 
 % \hypTriangleTask[given=SAS,seed=1,...]{<Name>}: Dreieck mit zufaelligen Angaben
 \newif\ifhyp@w@pic
@@ -52,26 +52,26 @@
   \begin{tabular}{@{}c@{\qquad}l@{}}
   \ifhyp@w@pic
     \begin{tabular}{@{}c@{}}%
-    \edef\hyp@tmp{\noexpand\begin{hyperbolicscene}[radius=2,\unexpanded\expandafter{\hyp@w@rest}]}\hyp@tmp
+    \edef\hyp@tmp{\noexpand\begin{hypscene}[radius=2,\unexpanded\expandafter{\hyp@w@rest}]}\hyp@tmp
       % Dreieck um den Mittelpunkt: C so verschieben, dass der Schwerpunkt in der Mitte liegt
-      \geoPoint[polar]{hypC}{0,0}\geoPoint[polar]{hypB}{\geoRawValue{#2-a},0}%
-      \geoPoint[polar]{hypA}{\geoRawValue{#2-b},\geoRawValue{#2-gamma}}%
-      \geoCentroid{hypS}{hypA}{hypB}{hypC}\geoPoint[polar]{hypO}{0,0}%
-      \geoMidpoint{hypM}{hypS}{hypO}%
-      \geoPointReflect{A}{hypA}{hypM}\geoPointReflect{B}{hypB}{hypM}\geoPointReflect{C}{hypC}{hypM}%
-      \geoTriangle[line width=0.9pt]{A}{B}{C}\geoDot{A,B,C}%
-      \geoLabel{A}{$A$}\geoLabel{B}{$B$}\geoLabel{C}{$C$}%
-      \geoArcLabel{B}{C}{$a$}\geoArcLabel{C}{A}{$b$}\geoArcLabel{A}{B}{$c$}%
-      \geoAngle[label=$\alpha$]{B}{A}{C}\geoAngle[label=$\beta$]{C}{B}{A}\geoAngle[label=$\gamma$]{A}{C}{B}%
-    \end{hyperbolicscene}\end{tabular}&\fi
+      \hypPoint[polar]{hypC}{0,0}\hypPoint[polar]{hypB}{\hypRawValue{#2-a},0}%
+      \hypPoint[polar]{hypA}{\hypRawValue{#2-b},\hypRawValue{#2-gamma}}%
+      \hypCentroid{hypS}{hypA}{hypB}{hypC}\hypPoint[polar]{hypO}{0,0}%
+      \hypMidpoint{hypM}{hypS}{hypO}%
+      \hypPointReflect{A}{hypA}{hypM}\hypPointReflect{B}{hypB}{hypM}\hypPointReflect{C}{hypC}{hypM}%
+      \hypTriangle[line width=0.9pt]{A}{B}{C}\hypDot{A,B,C}%
+      \hypLabel{A}{$A$}\hypLabel{B}{$B$}\hypLabel{C}{$C$}%
+      \hypArcLabel{B}{C}{$a$}\hypArcLabel{C}{A}{$b$}\hypArcLabel{A}{B}{$c$}%
+      \hypAngle[label=$\alpha$]{B}{A}{C}\hypAngle[label=$\beta$]{C}{B}{A}\hypAngle[label=$\gamma$]{A}{C}{B}%
+    \end{hypscene}\end{tabular}&\fi
   \begin{tabular}{@{}l@{ }l@{\qquad}l@{ }l@{}}
     \hyp@w@item{#2}{a}{a}{}&\hyp@w@item{#2}{alpha}{\alpha}{^\circ}\\[4pt]
     \hyp@w@item{#2}{b}{b}{}&\hyp@w@item{#2}{beta}{\beta}{^\circ}\\[4pt]
     \hyp@w@item{#2}{c}{c}{}&\hyp@w@item{#2}{gamma}{\gamma}{^\circ}\\[4pt]
-    \multicolumn{4}{@{}l@{}}{\hyp@tmpde{Fläche}{area} $F=\geoBlank{#2-area}$}
+    \multicolumn{4}{@{}l@{}}{\hyp@tmpde{Fläche}{area} $F=\hypBlank{#2-area}$}
   \end{tabular}\end{tabular}\endgroup}
 \def\hyp@tmpde#1#2{\def\hyp@tmp{de}\ifx\hhgym@lg\hyp@tmp#1\else#2\fi}
 % gegeben: Zahl; gesucht: Luecke bzw. Loesung
 \def\hyp@w@item#1#2#3#4{$#3$&$=\edef\hyp@tmp{\noexpand\in@{,#2,}{,\hyp@w@g,}}\hyp@tmp
-  \ifin@\geoValue{#1-#2}\else\geoBlank{#1-#2}\fi#4$}
+  \ifin@\hypValue{#1-#2}\else\hypBlank{#1-#2}\fi#4$}
 \endinput

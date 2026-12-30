@@ -96,7 +96,7 @@ T.texts.arithEstimate = function(a, mm, F, lang)
   local op, L = task(a[1], nil, "arithEstimate")
   local s, r = estimatetex(op, L, C, mm.place and T.place(mm.place))
   local gap = K.bool(mm.gap, false)
-  if gap then s, r = "\\arithgap{$" .. s .. "$}", "\\arithgap{$" .. r .. "$}" end
+  if gap then s, r = "\\arithGap{$" .. s .. "$}", "\\arithGap{$" .. r .. "$}" end
   return "\\ensuremath{" .. (K.bool(mm.equation, false) and lhs(op, L, C) .. "\\approx " or "") .. s .. "=" .. r .. "}"
 end
 
@@ -268,7 +268,7 @@ local function written(want, cmd, options)
       n = n + 1
       o:stage(n)
       yb = yb - hb
-      local s1 = (label and label .. "\\enspace " or "") .. "$" .. l .. (rel or "=") .. "{}$" .. (hide and "\\arithgap{" .. m(r) .. "}" or m(r))
+      local s1 = (label and label .. "\\enspace " or "") .. "$" .. l .. (rel or "=") .. "{}$" .. (hide and "\\arithGap{" .. m(r) .. "}" or m(r))
       o:node("arith written note, anchor=base west", { X(lo) - s / 2, yb + hb / 2 - 0.115 }, s1)
       o:track(X(lo) - s / 2 + T.width((label or "") .. l .. r) * 1.05 + 0.9, yb)
     end
@@ -276,11 +276,11 @@ local function written(want, cmd, options)
     elseif mm.estimate and mm.estimate ~= "false" then
       local l, r = estimatetex(op, L, C, mm.estimate ~= true and mm.estimate ~= "true" and T.place(mm.estimate) or nil)
       if blank then l, r = l, r end
-      below(word(C, "Überschlag:", "Estimate:"), blank and "\\arithgap{" .. m(l) .. "}" or l, r, "=", blank)
+      below(word(C, "Überschlag:", "Estimate:"), blank and "\\arithGap{" .. m(l) .. "}" or l, r, "=", blank)
     end
     if K.bool(mm.check, false) then
       local l, r = check(op, L, right, C)
-      if l then below(word(C, "Probe:", "Check:"), blank and "\\arithgap{" .. m(l) .. "}" or l, r, "=", blank)
+      if l then below(word(C, "Probe:", "Check:"), blank and "\\arithGap{" .. m(l) .. "}" or l, r, "=", blank)
       else warn("check: zu einem gerundeten oder periodischen Ergebnis gibt es keine Probe") end
     end
     local function full(Z)
@@ -436,9 +436,9 @@ T.cmd.arithPartial = function(_, mm, C, a)
   end
   local function row(i, l, r, hl, hr, style)
     local y = -i * h
-    if hl then l = "\\arithgap{" .. m(l) .. "}" else l = m(l) end
+    if hl then l = "\\arithGap{" .. m(l) .. "}" else l = m(l) end
     o:node("arith written note, inner xsep=0pt, anchor=base east", { wl, y }, l)
-    o:node("arith written note, inner xsep=0pt, anchor=base west", { wl, y }, "${}={}$" .. (hr and "\\arithgap{" .. m(r) .. "}" or m(r)))
+    o:node("arith written note, inner xsep=0pt, anchor=base west", { wl, y }, "${}={}$" .. (hr and "\\arithGap{" .. m(r) .. "}" or m(r)))
     o:track(0, y + 0.35) o:track(wl + 0.6 + wr * ((blank or next(G)) and 1.5 or 1), y - 0.15)
   end
   o:stage(1)
@@ -455,7 +455,7 @@ T.cmd.arithPartial = function(_, mm, C, a)
     if l.find then
       local y = -i * h
       local d = qtex(l.r, C)
-      o:node("arith written note, inner xsep=0pt, anchor=base east", { wl, y }, "$" .. qtex(l.l, C) .. "+{}$" .. (hide and "\\arithgap{" .. m(d) .. "}" or m("\\mathbf{" .. d .. "}")))
+      o:node("arith written note, inner xsep=0pt, anchor=base east", { wl, y }, "$" .. qtex(l.l, C) .. "+{}$" .. (hide and "\\arithGap{" .. m(d) .. "}" or m("\\mathbf{" .. d .. "}")))
       o:node("arith written note, inner xsep=0pt, anchor=base west", { wl, y }, "${}=" .. qtex(l.res, C) .. "$")
       o:track(0, y - 0.15)
     else row(i, qtex(l.l, C) .. sign(l.op, C.lang) .. qtex(l.r, C), qtex(l.res, C), false, hide) end
@@ -467,7 +467,7 @@ T.cmd.arithPartial = function(_, mm, C, a)
     row(n, sum, qtex(res, C), blank, blank)
   end
   o:stage(n + 2)
-  o:node("arith written note, inner xsep=0pt, anchor=base west", { wl, 0 }, "${}\\phantom{{}={}}$" .. (blank and "\\arithgap{" .. m(total) .. "}" or m(total)))
+  o:node("arith written note, inner xsep=0pt, anchor=base west", { wl, 0 }, "${}\\phantom{{}={}}$" .. (blank and "\\arithGap{" .. m(total) .. "}" or m(total)))
 end
 
 ------------------------------------------------------------------------
@@ -531,7 +531,7 @@ T.cmd.arithCross = function(_, mm, C, a)
   if K.bool(mm.statement, false) then
     o:stage(z + 2)
     local y = yb - (both and h or 0) - 0.5
-    o:node("arith written note, inner xsep=0pt, anchor=base west", { 0, y }, m(lhs("*", L, C) .. "={}") .. (blank and "\\arithgap{" .. m(qtex(total, C)) .. "}" or m(qtex(total, C))))
+    o:node("arith written note, inner xsep=0pt, anchor=base west", { 0, y }, m(lhs("*", L, C) .. "={}") .. (blank and "\\arithGap{" .. m(qtex(total, C)) .. "}" or m(qtex(total, C))))
     o:track(0, y - 0.15)
   end
 end

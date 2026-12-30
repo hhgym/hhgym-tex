@@ -259,7 +259,7 @@ T.texts.cplxEulerTable = function(a, m, C)
     local function row(l, q, gap)
       local s, good = tex(q, C.st)
       s = (good and "" or "\\approx ") .. s
-      rows[#rows + 1] = l .. "&" .. (gap and "\\cplxgap{$" .. s .. "$}" or s)
+      rows[#rows + 1] = l .. "&" .. (gap and "\\cplxGap{$" .. s .. "$}" or s)
     end
     for i, n in ipairs(N) do
       local q
@@ -435,7 +435,7 @@ end
 T.known.cplxConvergence = T.planekeys .. ";center;terms;show;coloring;resolution;label;variable;pos;dist"
 T.cmd.cplxConvergence = function(q, m, C, a)
   local ok = X.guarded("cplxConvergence", function()
-    if q.scene then fail("dieses Bild geht nicht in der Umgebung complexplane") end
+    if q.scene then fail("dieses Bild geht nicht in der Umgebung cplxscene") end
     local V = S0.variable(m)
     local t = S0.read(a[1], C, V)
     local F = X.compile(t)
@@ -508,7 +508,7 @@ T.texts.cplxResidues = function(a, m, C)
     if #L == 0 then out = "\\ensuremath{\\text{" .. T.say(C, "keine Singularitäten", "no singularities") .. "}}" return true end
     if #L > 16 then warn("\\cplxResidues: " .. #L .. " Stellen gefunden, die Tabelle zeigt 16; domain und range verkleinern") end
     local S = T.gapset(m, 3 * min(#L, 16))
-    local function gap(i, s) return S[i] and "\\cplxgap{$" .. s .. "$}" or s end
+    local function gap(i, s) return S[i] and "\\cplxGap{$" .. s .. "$}" or s end
     local rows = {}
     for i = 1, min(#L, 16) do
       local q = L[i]
@@ -939,7 +939,7 @@ local tints = { { 0.36, 0.62, 0.78 }, { 0.93, 0.62, 0.42 }, { 0.55, 0.75, 0.48 }
 T.known.cplxRiemannSurface = "part;sheets;radius;height;ratio;view;width;coloring;resolution;samples;grid;loop;axes;axis names;variable;pos;dist"
 T.cmd.cplxRiemannSurface = function(q, m, C, a)
   X.guarded("cplxRiemannSurface", function()
-    if q.scene then fail("die Flaeche ist raeumlich und passt nicht in die Umgebung complexplane") end
+    if q.scene then fail("die Flaeche ist raeumlich und passt nicht in die Umgebung cplxscene") end
     local V = S0.variable(m)
     local t = S0.read(a[1], C, V)
     local f = t.op == "fun" and t[1]

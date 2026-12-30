@@ -1,14 +1,14 @@
 % hhgym-numerics, Bibliothek / library bezier
 \hhgymLibrarySection{bezier}{\de{Bézier- und B-Spline-Kurven}\en{Bézier and B-spline curves}}\label{sec:bezier}
 \de{Eine Bézierkurve geht nur durch ihren ersten und letzten Punkt. Die übrigen Kontrollpunkte ziehen sie an sich heran, ohne auf ihr zu liegen. Die Bibliothek
-lädt \textsf{hhgym-curves}: Dort geben \cs{curvedef} einer Kurve einen Namen und \cs{drawcurve} zeichnet sie. Die Befehle stehen in einer
-\texttt{tikzpicture}-Umgebung. Dieselbe Bibliothek lädt auch \cs{usetikzcurveslibrary}\texttt{\{bezier\}}.}
+lädt \textsf{hhgym-curves}: Dort geben \cs{curveDefine} einer Kurve einen Namen und \cs{curveDraw} zeichnet sie. Die Befehle stehen in einer
+\texttt{tikzpicture}-Umgebung. Dieselbe Bibliothek lädt auch \cs{hhgymuselibrary}\texttt{\{curves\}}\texttt{\{bezier\}}.}
 \en{A Bézier curve only passes through its first and last point. The other control points pull it towards themselves without lying on it. The library
-loads \textsf{hhgym-curves}: there \cs{curvedef} gives a curve a name and \cs{drawcurve} draws it. The commands are used inside a \texttt{tikzpicture}
-environment. \cs{usetikzcurveslibrary}\texttt{\{bezier\}} loads the same library.}
+loads \textsf{hhgym-curves}: there \cs{curveDefine} gives a curve a name and \cs{curveDraw} draws it. The commands are used inside a \texttt{tikzpicture}
+environment. \cs{hhgymuselibrary}\texttt{\{curves\}}\texttt{\{bezier\}} loads the same library.}
 
-\de{Braucht man \textsf{hhgym-curves} mit eigenen Paketoptionen, lädt man es vor \textsf{hhgym-numerics} oder nimmt \cs{usetikzcurveslibrary}.}
-\en{If you need \textsf{hhgym-curves} with package options of its own, load it before \textsf{hhgym-numerics} or use \cs{usetikzcurveslibrary}.}
+\de{Braucht man \textsf{hhgym-curves} mit eigenen Paketoptionen, lädt man es vor \textsf{hhgym-numerics} oder nimmt \cs{hhgymuselibrary}\texttt{\{curves\}}.}
+\en{If you need \textsf{hhgym-curves} with package options of its own, load it before \textsf{hhgym-numerics} or use \cs{hhgymuselibrary}\texttt{\{curves\}}.}
 
 \de{Diese Arten von Kurven kommen hinzu:}
 \en{These kinds of curves are added:}
@@ -25,8 +25,8 @@ closed & \de{geschlossene B-Spline-Kurve}\en{closed B-spline curve}\\
 \end{tabular}
 \end{center}
 
-\subsection{\cs{bezierPolygon}, \cs{bezierConstruction}}
-\begin{NewMacroBox}{bezierPolygon}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\subsection{\cs{numBezierPolygon}, \cs{numBezierConstruction}}
+\begin{NewMacroBox}{numBezierPolygon}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
 \de{Zeichnet das Kontrollpolygon.}\en{Draws the control polygon.}
 \begin{hhgymTable}
 \OptHead
@@ -36,7 +36,7 @@ closed & \de{geschlossene B-Spline-Kurve}\en{closed B-spline curve}\\
 \TOline{knots}{---}{\de{Knoten auf der B-Spline-Kurve markieren}\en{mark the knots on the B-spline curve}}
 \end{hhgymTable}
 \end{NewMacroBox}
-\begin{NewMacroBox}{bezierConstruction}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{t}}
+\begin{NewMacroBox}{numBezierConstruction}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{t}}
 \de{Zeichnet das Verfahren von de Casteljau: Jede Strecke wird im Verhältnis
 $t:(1-t)$ geteilt, bis ein Punkt übrig bleibt.}
 \en{Draws de Casteljau's algorithm: every segment is divided in the ratio
@@ -51,13 +51,13 @@ $t:(1-t)$ until one point remains.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{B}{bezier={(0,0)(0.6,2.6)(3.6,3)(4.6,0.4)}}
-  \drawcurve[very thick]{B}
-  \bezierConstruction[labels]{B}{0.45}
+  \curveDefine{B}{bezier={(0,0)(0.6,2.6)(3.6,3)(4.6,0.4)}}
+  \curveDraw[very thick]{B}
+  \numBezierConstruction[labels]{B}{0.45}
   \begin{scope}[xshift=6.8cm]
-    \curvedef{S}{bspline={(0,0)(0.5,2.4)(2,2.8)(2.6,0.4)(4.4,0.2)(4.8,2.4)}}
-    \bezierPolygon[hull, knots]{S}
-    \drawcurve[very thick]{S}
+    \curveDefine{S}{bspline={(0,0)(0.5,2.4)(2,2.8)(2.6,0.4)(4.4,0.2)(4.8,2.4)}}
+    \numBezierPolygon[hull, knots]{S}
+    \curveDraw[very thick]{S}
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
@@ -68,20 +68,20 @@ exact quarter circle (red):}
 \begin{tkzexample}[]
 \begin{tikzpicture}
   \foreach \w in {0,0.3,1.5,4}
-    {\drawcurve[thin]{bezier={(2.6,0)(2.6,2.6)(0,2.6)}, weights={1,\w,1}}}
-  \drawcurve[red, very thick]
+    {\curveDraw[thin]{bezier={(2.6,0)(2.6,2.6)(0,2.6)}, weights={1,\w,1}}}
+  \curveDraw[red, very thick]
     {bezier={(2.6,0)(2.6,2.6)(0,2.6)}, weights={1,cos(45),1}}
-  \bezierPolygon{bezier={(2.6,0)(2.6,2.6)(0,2.6)}}
+  \numBezierPolygon{bezier={(2.6,0)(2.6,2.6)(0,2.6)}}
   \begin{scope}[xshift=6cm, yshift=0.2cm]
-    \curvedef{G}{bspline={(0,0)(1,2.6)(3,1)(4.6,2.4)(4,-0.2)}, closed}
-    \bezierPolygon[knots]{G}
-    \drawcurve[very thick]{G}
+    \curveDefine{G}{bspline={(0,0)(1,2.6)(3,1)(4.6,2.4)(4,-0.2)}, closed}
+    \numBezierPolygon[knots]{G}
+    \curveDraw[very thick]{G}
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{bezierInterpolant}
-\begin{NewMacroBox}{bezierInterpolant}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\hhgymMacroSection{numBezierInterpolant}
+\begin{NewMacroBox}{numBezierInterpolant}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
 \de{Zeichnet zum Vergleich die Kurve desselben Grades, die durch alle Kontrollpunkte geht. Auch sie ist eine Bézierkurve, nur mit anderen Kontrollpunkten.
 Höchstens 13 Punkte sind möglich.}
 \en{For comparison, draws the curve of the same degree that passes through all control points. It is a Bézier curve as well, only with other control
@@ -95,25 +95,25 @@ points. At most 13 points are possible.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \curvedef{B}{bezier={(0,0)(0.6,2)(3.6,2.4)(4.6,0.4)}}
-  \drawcurve[very thick]{B}
-  \bezierPolygon[labels]{B}
-  \bezierInterpolant{B}
+  \curveDefine{B}{bezier={(0,0)(0.6,2)(3.6,2.4)(4.6,0.4)}}
+  \curveDraw[very thick]{B}
+  \numBezierPolygon[labels]{B}
+  \numBezierInterpolant{B}
   \begin{scope}[xshift=6.6cm]
-    \drawcurve[very thick]{B}
-    \bezierPolygon{B}
-    \bezierInterpolant[parameter=chordal, polygon]{B}
+    \curveDraw[very thick]{B}
+    \numBezierPolygon{B}
+    \numBezierInterpolant[parameter=chordal, polygon]{B}
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
 
-\subsection{\cs{bezierSplit}, \cs{bezierElevate}, \cs{bezierHodograph}}
-\begin{NewMacroBox}{bezierSplit}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{t}}
+\subsection{\cs{numBezierSplit}, \cs{numBezierElevate}, \cs{numBezierHodograph}}
+\begin{NewMacroBox}{numBezierSplit}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}\marg{t}}
 \de{Teilt die Bézierkurve bei $t$ und zeichnet beide Teile mit ihren
-Kontrollpolygonen. \cs{bezierElevate}\marg{Kurve}\marg{n} erhöht den Grad um
+Kontrollpolygonen. \cs{numBezierElevate}\marg{Kurve}\marg{n} erhöht den Grad um
 $n$ Stufen, ohne die Kurve zu ändern, und zeichnet die neuen Polygone.}
 \en{Splits the Bézier curve at $t$ and draws both parts with their control
-polygons. \cs{bezierElevate}\marg{curve}\marg{n} raises the degree by $n$ steps
+polygons. \cs{numBezierElevate}\marg{curve}\marg{n} raises the degree by $n$ steps
 without changing the curve and draws the new polygons.}
 \begin{hhgymTable}
 \ArgHead
@@ -121,7 +121,7 @@ without changing the curve and draws the new polygons.}
 \TAline{n}{3}{\de{Zahl der Stufen}\en{number of steps}}
 \end{hhgymTable}
 \end{NewMacroBox}
-\begin{NewMacroBox}{bezierHodograph}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
+\begin{NewMacroBox}{numBezierHodograph}{\oarg{\de{Optionen}\en{options}}\marg{\de{Kurve}\en{curve}}}
 \de{Zeichnet die Ableitung der Bézierkurve, vom Ursprung aus abgetragen.}
 \en{Draws the derivative of the Bézier curve, starting at the origin.}
 \begin{hhgymTable}
@@ -133,21 +133,21 @@ without changing the curve and draws the new polygons.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}[scale=0.8]
-  \curvedef{B}{bezier={(0,0)(0.6,2.6)(3.6,3)(4.6,0.4)}}
-  \bezierSplit{B}{0.4}
+  \curveDefine{B}{bezier={(0,0)(0.6,2.6)(3.6,3)(4.6,0.4)}}
+  \numBezierSplit{B}{0.4}
   \begin{scope}[xshift=5.6cm]
-    \drawcurve[very thick]{B}
-    \bezierPolygon{B}
-    \bezierElevate{B}{3}
+    \curveDraw[very thick]{B}
+    \numBezierPolygon{B}
+    \numBezierElevate{B}{3}
   \end{scope}
   \begin{scope}[xshift=11.2cm, yshift=1.4cm]
-    \bezierHodograph[scale=0.35, vectors, at=0.45]{B}
+    \numBezierHodograph[scale=0.35, vectors, at=0.45]{B}
   \end{scope}
 \end{tikzpicture}
 \end{tkzexample}
 
-\hhgymMacroSection{bezierBasis}
-\begin{NewMacroBox}{bezierBasis}{\oarg{\de{Optionen}\en{options}}\marg{\de{Grad oder Kurve}\en{degree or curve}}}
+\hhgymMacroSection{numBezierBasis}
+\begin{NewMacroBox}{numBezierBasis}{\oarg{\de{Optionen}\en{options}}\marg{\de{Grad oder Kurve}\en{degree or curve}}}
 \de{Zeichnet die Bernsteinpolynome dieses Grades oder die Basisfunktionen einer
 B-Spline-Kurve.}
 \en{Draws the Bernstein polynomials of this degree or the basis functions of a
@@ -163,9 +163,9 @@ B-spline curve.}
 \end{NewMacroBox}
 \begin{tkzexample}[]
 \begin{tikzpicture}
-  \bezierBasis[labels, at=0.45]{3}
+  \numBezierBasis[labels, at=0.45]{3}
   \begin{scope}[xshift=6.8cm]
-    \bezierBasis[labels]
+    \numBezierBasis[labels]
       {bspline={(0,0)(0,0)(0,0)(0,0)(0,0)(0,0)(0,0)}, degree=2}
   \end{scope}
 \end{tikzpicture}
@@ -193,13 +193,13 @@ B-spline curve.}
   bezier polygon/.append style={draw=red, very thick},
   bezier control/.append style={fill=orange}}
 \begin{tikzpicture}
-  \curvedef{B}{bezier={(0,0)(0.6,2.6)(3.6,3)(4.6,0.4)}}
-  \drawcurve[very thick]{B}
-  \bezierConstruction[labels]{B}{0.45}
+  \curveDefine{B}{bezier={(0,0)(0.6,2.6)(3.6,3)(4.6,0.4)}}
+  \curveDraw[very thick]{B}
+  \numBezierConstruction[labels]{B}{0.45}
   \begin{scope}[xshift=6.8cm]
-    \curvedef{S}{bspline={(0,0)(0.5,2.4)(2,2.8)(2.6,0.4)(4.4,0.2)(4.8,2.4)}}
-    \bezierPolygon[hull, knots]{S}
-    \drawcurve[very thick]{S}
+    \curveDefine{S}{bspline={(0,0)(0.5,2.4)(2,2.8)(2.6,0.4)(4.4,0.2)(4.8,2.4)}}
+    \numBezierPolygon[hull, knots]{S}
+    \curveDraw[very thick]{S}
   \end{scope}
 \end{tikzpicture}}
 \end{tkzexample}

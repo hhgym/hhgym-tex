@@ -1024,7 +1024,7 @@ function cmd.family(q)
   end
   local m, rest = split_opts(q.opts, set("box;colormap;solution"))
   local kind, F, G = family(O.map, env)
-  if not kind then warn("\\drawfamily braucht line, segment, circle oder x und y") return end
+  if not kind then warn("\\curveFamily braucht line, segment, circle oder x und y") return end
   local box = box_of(m.box or O.map.box, env)
   local ts = numlist(q.args[2], env)
   local cm, L

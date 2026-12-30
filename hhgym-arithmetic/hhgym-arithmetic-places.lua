@@ -445,7 +445,7 @@ T.cmd.arithRegroup = function(q, m, C, a)
     end
     if K.bool(m.notes, true) then
       local text = T.math(("%d\\,\\text{%s}=%d\\,\\text{%s}"):format(v.take, T.placeshort(C.lang, v.from), v.give, T.placeshort(C.lang, v.to)))
-      if K.bool(m.blank, false) then text = "\\arithgap{" .. text .. "}" end
+      if K.bool(m.blank, false) then text = "\\arithGap{" .. text .. "}" end
       o:node("arith note", { B.x2 + 0.15, rows[i].y2 - apart / 2 }, text)
       o:track(B.x2 + (K.bool(m.blank, false) and 2.9 or 1.8), rows[i].y2 - apart / 2)
     end

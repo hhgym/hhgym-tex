@@ -29,7 +29,7 @@ Animationen.
 ```latex
 \usepackage{hhgym-sets}
 \usepackage[euler,many]{hhgym-sets}   % oder gleich mit Bibliotheken
-\usetikzsetslibrary{venndiagram}   % oder später in der Präambel
+\hhgymuselibrary{sets}{venndiagram}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse

@@ -357,7 +357,7 @@ return function(A, H)
     local r = {}
     local function row(k, f, t)
       local v = tostring(s[k])
-      if blank then v = "\\astrocalendarblank{" .. v .. "}" end
+      if blank then v = "\\astroCalendarBlank{" .. v .. "}" end
       r[#r + 1] = "$" .. k .. "$&$" .. f .. "$&" .. v .. "&" .. t
     end
     row("a", y .. " \\bmod 19", L(lang, "Stellung im Mondzirkel", "place in the lunar cycle"))
@@ -374,7 +374,7 @@ return function(A, H)
     row("m", "\\lfloor (a+11h+22l)/451\\rfloor", L(lang, "Ausnahmen", "exceptions"))
     local _, mo, d = G.from(C.easter(y))
     local v = datetext(y, mo, d, lang)
-    r[#r + 1] = "\\hline\\multicolumn{2}{@{}l}{" .. L(lang, "Ostersonntag: 22.\\,März$\\;+\\;h+l-7m$", "Easter Sunday: March 22$\\;+\\;h+l-7m$") .. "}&\\multicolumn{2}{l@{}}{" .. (blank and "\\astrocalendarblank{" .. v .. "}" or "\\textbf{" .. v .. "}") .. "}"
+    r[#r + 1] = "\\hline\\multicolumn{2}{@{}l}{" .. L(lang, "Ostersonntag: 22.\\,März$\\;+\\;h+l-7m$", "Easter Sunday: March 22$\\;+\\;h+l-7m$") .. "}&\\multicolumn{2}{l@{}}{" .. (blank and "\\astroCalendarBlank{" .. v .. "}" or "\\textbf{" .. v .. "}") .. "}"
     return "\\begin{tabular}{@{}lllp{5.4cm}@{}}\\hline " .. table.concat(r, "\\\\ ") .. "\\\\\\hline\\end{tabular}"
   end)
 
@@ -501,7 +501,7 @@ return function(A, H)
     local t = floor(2.6 * mm - 0.2 + 1e-9)
     local s = d + t + j + floor(j / 4) + floor(c / 4) - 2 * c
     local w = s % 7
-    local function v(x) return bl and "\\astrocalendarblank{" .. x .. "}" or tostring(x) end
+    local function v(x) return bl and "\\astroCalendarBlank{" .. x .. "}" or tostring(x) end
     local r = {
       L(lang, "Tag", "day") .. "&$d=" .. d .. "$&" .. v(d),
       L(lang, "Monat ab März gezählt", "month counted from March") .. "&$\\lfloor 2{" .. (lang == "de" and "," or ".") .. "}6\\cdot " .. mm .. "-0{" .. (lang == "de" and "," or ".") .. "}2\\rfloor$&" .. v(t),

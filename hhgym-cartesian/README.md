@@ -46,7 +46,7 @@ an, wo der Pfeil beginnt.
 
 ## Bibliotheken
 
-`\usepackage[relations]{hhgym-cartesian}` oder `\usetikzcartesianlibrary{relations}`; `all` lädt alle.
+`\usepackage[relations]{hhgym-cartesian}` oder `\hhgymuselibrary{cartesian}{relations}`; `all` lädt alle.
 
 **Zeichnen** (jede Bibliothek lädt die vorigen mit)
 

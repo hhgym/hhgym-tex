@@ -14,7 +14,7 @@
 %% Die Rechnung erledigt hhgym-relativity.lua (Cache \jobname-rl<n>.tex, siehe
 %% hhgym-base) mit hhgym-relativity-calc-relativity.lua.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-relativity}[2026/12/26 v0.17 Spezielle Relativitaetstheorie mit TikZ]
+\ProvidesPackage{hhgym-relativity}[2026/12/30 v0.18 Spezielle Relativitaetstheorie mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/29]
@@ -161,7 +161,7 @@
   \ifx\rl@step\@empty\else\ifnum\rl@next<\rl@step\else\ifrl@iscovered\else
     \begin{scope}[rel covered]\rl@iscoveredtrue
   \fi\fi\fi\ignorespaces}
-\newenvironment{spacetimescene}[1][]{%
+\newenvironment{relscene}[1][]{%
   \pgfqkeys{/rel}{#1}%
   \edef\rl@tmp{[x=\rl@unit cm,y=\rl@unit cm,\unexpanded\expandafter{\rl@tikz}]}%
   \ifpgfpicture\rl@ownpicfalse\expandafter\scope\rl@tmp
@@ -232,7 +232,7 @@
 
 % \rl@newfigure{<TeX-Name>}{<Lua-Befehl>}: fertige Abbildung. In einer Szene
 % zeichnet sie nur ihren Inhalt, sonst legt sie die passende Szene selbst an;
-% Optionen, die der Befehl nicht kennt, gehen dann an spacetimescene.
+% Optionen, die der Befehl nicht kennt, gehen dann an relscene.
 \def\rl@newfigure#1#2{%
   \expandafter\newcommand\csname#1\endcsname[1][]{%
     \ifrl@inscene \rl@do{#2}{#1}{##1}{}%
@@ -241,8 +241,8 @@
         \protected@edef\rl@tmp{\ifcsname rl@opt@#1\endcsname\csname rl@opt@#1\endcsname,\fi##1}%
         \edef\rl@tmp{figure([==[#2]==],[==[\detokenize\expandafter{\rl@tmp}]==],'\rl@libs')}%
         \hhgym@luacall{hhgym-relativity}{\rl@tmp}%
-        \edef\rl@tmp{\noexpand\begin{spacetimescene}[\unexpanded\expandafter{\hhgym@result}]}%
-        \rl@tmp \let\rl@figstep\rl@step \rl@do{#2}{#1}{##1}{}\end{spacetimescene}%
+        \edef\rl@tmp{\noexpand\begin{relscene}[\unexpanded\expandafter{\hhgym@result}]}%
+        \rl@tmp \let\rl@figstep\rl@step \rl@do{#2}{#1}{##1}{}\end{relscene}%
       \endgroup
     \fi}}
 
@@ -292,8 +292,8 @@
   \ifrl@firstview\else\rl@viewsep\fi \rl@firstviewfalse
   \begingroup
   \edef\rl@tmp{\endgroup
-    \noexpand\begin{spacetimescene}[\unexpanded\expandafter{\rl@viewopts},rest={\rl@view},\unexpanded\expandafter{\rl@tmp}]}%
-  \rl@tmp \rl@viewbody \end{spacetimescene}}}
+    \noexpand\begin{relscene}[\unexpanded\expandafter{\rl@viewopts},rest={\rl@view},\unexpanded\expandafter{\rl@tmp}]}%
+  \rl@tmp \rl@viewbody \end{relscene}}}
 \newif\ifrl@firstview
 \newcommand\relViews[3][]{%
   \begingroup
@@ -333,7 +333,7 @@
     \else
       \let\rl@pa\rl@tmpd \edef\rl@pb{below \rl@tmpa}\let\rl@pc\rl@tmpd
     \fi
-    \edef\rl@tmp{\noexpand\begin{spacetimescene}[\rl@tmpc,
+    \edef\rl@tmp{\noexpand\begin{relscene}[\rl@tmpc,
       frames={S={title={\unexpanded\expandafter{\rl@estation}}},
         S'={v=\rl@ev,title={\unexpanded\expandafter{\rl@eship}}}},
       rest=\rl@erest\unexpanded\expandafter{\rl@eopts}]}%
@@ -347,13 +347,13 @@
         \ifx\rl@erest\rl@tmpb \relReadoff[frame=S', to=t, arc, \rl@tmpa]{E2}%
         \else \relReadoff[frame=S, to=t, arc, \rl@tmpa]{E3}\fi
       \fi
-    \end{spacetimescene}%
+    \end{relscene}%
   \endgroup}
 
 %--------------------------------------------------------------------------
 % Bibliotheken
 %--------------------------------------------------------------------------
-\newcommand\usetikzrelativitylibrary[1]{%
+\newcommand\hhgym@use@relativity[1]{%
   \edef\rl@tmp{#1}%
   \@for\rl@lib:=\rl@tmp\do{%
     \edef\rl@lib{\expandafter\rl@trim\rl@lib\@nil}%
@@ -365,10 +365,10 @@
         \makeatother
       }{}%
     \fi}}
-\@onlypreamble\usetikzrelativitylibrary
+\@onlypreamble\hhgym@use@relativity
 \def\rl@trim#1\@nil{\zap@space#1 \@empty}
 \ifx\rl@liblist\@empty\else
-  \expandafter\usetikzrelativitylibrary\expandafter{\rl@liblist}
+  \expandafter\hhgym@use@relativity\expandafter{\rl@liblist}
 \fi
 
 \endinput

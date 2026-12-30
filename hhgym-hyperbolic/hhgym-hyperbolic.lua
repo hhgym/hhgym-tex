@@ -1064,7 +1064,7 @@ function H.run(P)
   end
   local function getpole(name)
     local p = pts[name]
-    if not (p and p.pole) then warn("'" .. tostring(name) .. "' ist kein Pol (geoPole)"); return nil end
+    if not (p and p.pole) then warn("'" .. tostring(name) .. "' ist kein Pol (\\hypPole)"); return nil end
     if S.g then return apply(S.g, p.u), apply(S.g, p.v) end
     return p.u, p.v
   end
@@ -1074,8 +1074,8 @@ function H.run(P)
     return p
   end
   local function setraw(name, s, raw)
-    out.defs[#out.defs + 1] = "\\expandafter\\gdef\\csname geo@val@" .. name .. "\\endcsname{" .. s .. "}%"
-    out.defs[#out.defs + 1] = "\\expandafter\\gdef\\csname geo@raw@" .. name .. "\\endcsname{" .. (raw or s) .. "}%"
+    out.defs[#out.defs + 1] = "\\expandafter\\gdef\\csname hyp@val@" .. name .. "\\endcsname{" .. s .. "}%"
+    out.defs[#out.defs + 1] = "\\expandafter\\gdef\\csname hyp@raw@" .. name .. "\\endcsname{" .. (raw or s) .. "}%"
   end
   local function setval(name, v)
     setraw(name, v == INF and "\\infty" or string.format("%." .. digits .. "f", v),
@@ -2183,9 +2183,9 @@ function H.runsolve(G)
   f:write("\\hhgymcachedhash{" .. G.hash .. "}%\n")
   local digits = num(G.digits) or 2
   local function def(n, v, int)
-    f:write("\\expandafter\\gdef\\csname geo@val@" .. n .. "\\endcsname{" ..
+    f:write("\\expandafter\\gdef\\csname hyp@val@" .. n .. "\\endcsname{" ..
       (int and tostring(v) or string.format("%." .. digits .. "f", v)) .. "}%\n")
-    f:write("\\expandafter\\gdef\\csname geo@raw@" .. n .. "\\endcsname{" ..
+    f:write("\\expandafter\\gdef\\csname hyp@raw@" .. n .. "\\endcsname{" ..
       string.format("%.10g", v) .. "}%\n")
   end
   if not ok then

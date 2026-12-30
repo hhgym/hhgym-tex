@@ -1,12 +1,12 @@
 %% hhgymspirographlibraryanimation.code.tex -- Bildfolgen und Animationen
-%%   \spirographframes[<Optionen>]{<Bild>}    Bilder nebeneinander
-%%   \spirographanimate[<Optionen>]{<Bild>}   Animation (Paket animate)
+%%   \spiroFrames[<Optionen>]{<Bild>}    Bilder nebeneinander
+%%   \spiroAnimate[<Optionen>]{<Bild>}   Animation (Paket animate)
 %% <Bild> ist der Inhalt einer tikzpicture; progress und fixed box setzt die
-%% Bibliothek, \spiroprogress ist der Fortschritt 0..1, \spiroframe die Nummer.
+%% Bibliothek, \spiroProgress ist der Fortschritt 0..1, \spiroFrame die Nummer.
 %% Copyright (C) 2026. LPPL 1.3c oder spaeter.
 \RequirePackage{animate}
-\def\spiroprogress{1}
-\def\spiroframe{0}
+\def\spiroProgress{1}
+\def\spiroFrame{0}
 \pgfkeys{/spirograph/film/.is family, /spirograph/film/.cd,
   frames/.code={\def\spiro@fframes{#1}},
   columns/.store in=\spiro@fcolumns,
@@ -25,15 +25,15 @@
 % Bild Nummer #1 (0 bis frames-1) des Inhalts #2
 \def\spiro@film#1#2{%
   \begingroup
-    \edef\spiroframe{#1}%
+    \edef\spiroFrame{#1}%
     \pgfmathparse{(\spiro@ffrom)+((\spiro@fto)-(\spiro@ffrom))*(#1)/max(1,\spiro@fframes-1)}%
-    \let\spiroprogress\pgfmathresult
-    \spirographset{fixed box, progress=\spiroprogress}%
-    \expandafter\spirographset\expandafter{\spiro@foptions}%
+    \let\spiroProgress\pgfmathresult
+    \spiroset{fixed box, progress=\spiroProgress}%
+    \expandafter\spiroset\expandafter{\spiro@foptions}%
     \expandafter\tikzpicture\expandafter[\spiro@fpicture]#2\endtikzpicture
   \endgroup}
 \newcount\spiro@fn
-\newcommand\spirographframes[2][]{%
+\newcommand\spiroFrames[2][]{%
   \begingroup
     \spiro@fdefaults{4}{0.1}\pgfqkeys{/spirograph/film}{#1}%
     \spiro@fn\z@
@@ -45,7 +45,7 @@
       \ifnum\spiro@tmp=\z@\par\medskip\noindent\else\spiro@fsep\fi
     \repeat
   \endgroup}
-\newcommand\spirographanimate[2][]{%
+\newcommand\spiroAnimate[2][]{%
   \begingroup
     \spiro@fdefaults{40}{0}\pgfqkeys{/spirograph/film}{#1}%
     \edef\spiro@tmp{\noexpand\begin{animateinline}%

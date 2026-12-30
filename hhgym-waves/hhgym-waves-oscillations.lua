@@ -2,7 +2,7 @@
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Schwinger sind Objekte wie die Wellen des Kerns: f(x,t) haengt nur von t ab
--- (timeonly), damit zeichnen auch \drawwave, \wavePoint, \waveMeasure usw. sie.
+-- (timeonly), damit zeichnen auch \waveDraw, \wavePoint, \waveMeasure usw. sie.
 -- o.osc enthaelt die Mechanik: x(t), v(t) im Bogenmass bzw. in Laengeneinheiten,
 -- sc Faktor zur Ausgabe (Pendel: Grad), w0, d, energy(x,v) -> kin, pot, remake(x0,v0)
 return function(T)

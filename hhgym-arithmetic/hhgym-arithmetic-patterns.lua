@@ -153,7 +153,7 @@ T.cmd.arithSequence = function(_, mm, C, a)
   if K.bool(mm.term, false) and t then
     o:stage(more + 2)
     local hide = blank or K.bool(mm.gap, false)
-    o:node("arith sequence text, anchor=north west", { 0, low - 0.15 }, m(name .. "_n={}") .. (hide and "\\arithgap{" .. m(t.tex) .. "}" or m(t.tex)))
+    o:node("arith sequence text, anchor=north west", { 0, low - 0.15 }, m(name .. "_n={}") .. (hide and "\\arithGap{" .. m(t.tex) .. "}" or m(t.tex)))
     o:track(0.6 + T.width(t.tex), low - 0.8)
   end
 end
@@ -193,7 +193,7 @@ local function figures(C, mm, L, build, name)
     if labels then
       y = -0.4
       local s = qtex(Q.new(b.count), F)
-      o:node("arith pattern label", { x + w / 2, y }, boxed and "\\arithgap{" .. m(s) .. "}" or m(s))
+      o:node("arith pattern label", { x + w / 2, y }, boxed and "\\arithGap{" .. m(s) .. "}" or m(s))
       o:track(x + w / 2, y - 0.25)
     end
     if index then o:node("arith pattern index", { x + w / 2, y - 0.5 }, m("n=" .. L[i])) o:track(x + w / 2, y - 0.7) end
@@ -205,7 +205,7 @@ local function figures(C, mm, L, build, name)
     local A = {}
     for n = 1, 5 do A[n] = Q.new(build(n).count) end
     local t = find(A, 1, F)
-    o:node("arith pattern text, anchor=north west", { 0, low - 0.1 }, m(name .. "_n={}") .. ((empty > 0 or K.bool(mm.gap, false)) and "\\arithgap{" .. m(t.tex) .. "}" or m(t.tex)))
+    o:node("arith pattern text, anchor=north west", { 0, low - 0.1 }, m(name .. "_n={}") .. ((empty > 0 or K.bool(mm.gap, false)) and "\\arithGap{" .. m(t.tex) .. "}" or m(t.tex)))
     o:track(2, low - 0.8)
     low = low - 0.75
   end
@@ -290,7 +290,7 @@ T.cmd.arithFigurate = function(_, mm, C, a)
     for k = 1, n do t[k] = tostring(S[k]) sum = sum + S[k] end
     if n > 8 then t = { t[1], t[2], t[3], "\\dots", t[n] } end
     local l = table.concat(t, "+")
-    o:node("arith pattern text, anchor=north west", { 0, low - 0.1 }, m(l .. "={}") .. (hidden and "\\arithgap{" .. m(sum) .. "}" or m(sum)))
+    o:node("arith pattern text, anchor=north west", { 0, low - 0.1 }, m(l .. "={}") .. (hidden and "\\arithGap{" .. m(sum) .. "}" or m(sum)))
     o:track(T.width(l) + 0.8, low - 0.7)
   end
 end
@@ -389,7 +389,7 @@ T.cmd.arithGaussSum = function(_, mm, C, a)
   local blank, gap = K.bool(mm.blank, false), K.bool(mm.gap, false)
   local function t(v) return qtex(Q.new(v), F) end
   local function show(style, p, s, hide)
-    o:node(style, p, hide and "\\arithgap{" .. m(s) .. "}" or m(s))
+    o:node(style, p, hide and "\\arithGap{" .. m(s) .. "}" or m(s))
   end
   local low, last, right = 0, 1, 4
   if method == "stairs" then
@@ -446,7 +446,7 @@ T.cmd.arithGaussSum = function(_, mm, C, a)
     local l = n <= 6 and (function() local L = {} for i = 1, n do L[i] = t(i) end return table.concat(L, "+") end)() or "1+2+3+\\dots+" .. t(n)
     local r = "\\frac{" .. t(n) .. "\\cdot " .. t(n + 1) .. "}{2}={}"
     local v = t(n % 2 == 0 and n // 2 * (n + 1) or (n + 1) // 2 * n)
-    o:node("arith pattern text, anchor=north west", { 0, low - 0.1 }, m(l .. "=" .. r) .. ((blank or gap) and "\\arithgap{" .. m(v) .. "}" or m(v)))
+    o:node("arith pattern text, anchor=north west", { 0, low - 0.1 }, m(l .. "=" .. r) .. ((blank or gap) and "\\arithGap{" .. m(v) .. "}" or m(v)))
     o:track(T.width(l) + T.width(t(n) .. t(n + 1)) + T.width(v) + 1.5, low - 0.95)
   end
 end

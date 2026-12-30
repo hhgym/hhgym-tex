@@ -407,7 +407,7 @@ T.texts.numFemSystem = function(a, m, C)
   for i = 1, n do
     u[i], b[i] = { "u_{" .. i .. "}" }, { P.b[i] }
     local t, e = T.short(P.u[i + 1], d, C.lang)
-    s[i] = "u_{" .. i .. "}" .. eq(e) .. (G[i] and "\\numgap{$" .. t .. "$}" or t)
+    s[i] = "u_{" .. i .. "}" .. eq(e) .. (G[i] and "\\numGap{$" .. t .. "$}" or t)
   end
   return T.stacked(m, { { "", T.matrix(P.A, C, d) .. T.matrix(u, C, d) .. "=" .. T.matrix(b, C, d) }, { "", table.concat(s, ",\\quad ") } }, "4pt")
 end

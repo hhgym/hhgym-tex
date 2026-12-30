@@ -184,7 +184,7 @@ function T.plane(C, m, pts)
     C.V = view(w[1], w[2], w[3], w[4], w[5])
     scaled(C.o, C.V.u)
     for k in planekeys:gmatch("[^;]+") do
-      if m[k] then warn("Option " .. k .. " gehoert zur Umgebung complexplane und wirkt hier nicht") end
+      if m[k] then warn("Option " .. k .. " gehoert zur Umgebung cplxscene und wirkt hier nicht") end
     end
     return
   end
@@ -326,8 +326,8 @@ local function draw(pointer)
     for i, z in ipairs(L) do T.item(C, m, z, i, pointer, place, #L == 1, from) end
   end
 end
-T.known.complexplane = planekeys
-T.cmd.complexplane = function(_, m, C) T.plane(C, m) end
+T.known.cplxscene = planekeys
+T.cmd.cplxscene = function(_, m, C) T.plane(C, m) end
 T.known.cplxPoint = planekeys .. ";" .. itemkeys:gsub("from;", "")
 T.known.cplxPointer = planekeys .. ";" .. itemkeys
 T.cmd.cplxPoint, T.cmd.cplxPointer = draw(false), draw(true)

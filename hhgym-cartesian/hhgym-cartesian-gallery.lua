@@ -249,7 +249,7 @@ do
     ["spheres internal"] = function() return pair("0.7", "0.7") .. seg("(0,0,0)", "(0,1.4,0)") .. dot("$T$", "(0,1.4,0)", "right") end,
     ["spheres within"] = function() return pair("0.5", "0.6") .. seg("(0,0,0)", "(0,0.5,0)") end,
     ["tangent cone"] = function()
-      return K1() .. "\\cartDrawTangent[vectors=false]{cartBK,(0,3.2,0)}" .. dot("$A$", "(0,3.2,0)", "right", "cartpoint") .. seg("(0,0,0)", "(0,3.2,0)")
+      return K1() .. "\\cartTangent[vectors=false]{cartBK,(0,3.2,0)}" .. dot("$A$", "(0,3.2,0)", "right", "cartpoint") .. seg("(0,0,0)", "(0,3.2,0)")
     end,
   }
   words {

@@ -28,7 +28,7 @@ Kreisspiegelungen, Box-Counting und Arbeitsblätter.
 ```latex
 \usepackage{hhgym-fractal}
 \usepackage[zoom,3d]{hhgym-fractal}   % oder gleich mit Bibliotheken
-\usetikzfractallibrary{worksheet}   % oder später in der Präambel
+\hhgymuselibrary{fractal}{worksheet}   % oder später in der Präambel
 ```
 
 Übersetzen: `lualatex` (empfohlen) oder `pdflatex -shell-escape`. Ergebnisse
