@@ -1,0 +1,38 @@
+%% hhgymatomlibraryanimation.code.tex -- Bibliothek animation von hhgym-atom
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \atomStages[<Optionen>]{<Inhalt>}      alle Schritte nebeneinander (zum Drucken)
+%% \atomPlay[<Optionen>]{<Inhalt>}        Film: ein Schritt (step) je Bild, Neues hervorgehoben
+%% \atomSlides[start=1]{<Inhalt>}         ein Schritt je Folie (Klasse beamer)
+%% \atomFilm[<Optionen>]{<Name>}          fertiger Film; mit Stern als Bildfolge
+%% \atomAnimate[<Optionen>]{<Inhalt>}     Film, in dem \atomTime von from bis to laeuft
+%% \atomFrames[<Optionen>]{<Inhalt>}      dasselbe als Bildfolge
+%% \atomTime, \atomFrame                  laufender Wert, Nummer des Bildes
+%% Der gemeinsame Teil steht in hhgym-base: hhgym-base-film.code.tex und hhgym-base-steps.code.tex.
+\input{hhgym-base-film.code.tex}
+\hhgym@newfilm{atom}{}{none}{\hhgym@sclock{atom}$\pgfmathprintnumber[assume math mode]{\atomTime}$}{same size}{}
+\input{hhgym-base-steps.code.tex}
+\hhgym@newsteps{atom}{hhgym-atom}{atomStages}{\hhgymuselibrary{atom}}
+
+%--------------------------------------------------------------------------
+% Fertige Filme
+%--------------------------------------------------------------------------
+\hhgym@deffilm{atom}{orbit}{atomDraw}{}{4}{columns=4, frames=18, from=90, to=450, cyclic, fps=8}%
+  {\atomDraw[start=\atomTime, \hhgym@ffigure]{C}}
+\hhgym@deffilm{atom}{jump}{atomDraw}{}{5}{columns=3, frames=5, fps=1}%
+  {\atomDraw[shells=4, step=\atomFrame, transitions={1>4>3>2>1}, \hhgym@ffigure]{H}}
+\hhgym@deffilm{atom}{cascade}{atomLevels}{}{5}{columns=3, frames=5, fps=1}%
+  {\atomLevels[nmax=5, scale=stretched, height=5, step=\atomFrame, transitions={1>4>3>2>1}, \hhgym@ffigure]{H}}
+\hhgym@deffilm{atom}{scattering}{atom@lib@history@loaded}{history}{4}{columns=2, frames=16, from=70, to=2, fps=4}%
+  {\atomScattering[impact=\atomTime, asymptotes, labels=angle, width=7, height=5, range=150, \hhgym@ffigure]{Au}}
+\hhgym@deffilm{atom}{filling}{atom@lib@configuration@loaded}{configuration}{4}{columns=2, frames=7, fps=1}%
+  {\atomBoxes[arrangement=energy, step=\atomFrame, \hhgym@ffigure]{Fe}}
+\hhgym@deffilm{atom}{wave}{atom@lib@quantum@loaded}{quantum}{4}{columns=4, frames=16, from=0, to=360, cyclic, fps=8}%
+  {\atomStandingWave[phase=\atomTime, envelope=false, \hhgym@ffigure]{4}}
+\hhgym@deffilm{atom}{voltage}{atom@lib@spectra@loaded}{spectra}{4}{columns=2, frames=9, from=10, to=50, fps=2}%
+  {\atomXraySpectrum[voltage=\atomTime, to=130, width=6, height=4, \hhgym@ffigure]{Mo}}
+\hhgym@deffilm{atom}{orbital}{atom@lib@orbitals@loaded}{orbitals}{4}{columns=4, frames=18, from=0, to=360, cyclic, fps=6}%
+  {\atomOrbital[view={\atomTime}{20}, resolution=140, \hhgym@ffigure]{3dz2}}
+\hhgym@deffilm{atom}{dielectronic}{atom@lib@reactions@loaded}{reactions}{3}{columns=3, frames=3, fps=0.7}%
+  {\atomReaction[only=\atomFrame, \hhgym@ffigure]{dielectronic recombination}}
+\endinput

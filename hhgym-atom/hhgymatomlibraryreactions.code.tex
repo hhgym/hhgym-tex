@@ -1,0 +1,23 @@
+%% hhgymatomlibraryreactions.code.tex -- Bibliothek reactions von hhgym-atom
+%% Stoss- und Strahlungsprozesse der Atomhuelle Schritt fuer Schritt.
+%% Rechnung: hhgym-atom-reactions.lua
+%% Laden: \usepackage[reactions]{hhgym-atom} oder \hhgymuselibrary{atom}{reactions}
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\atom@addpart{reactions}
+\tikzset{
+  atom moving electron/.style={fill=atomcurrent},
+  atom reaction electron/.style={draw=atomelectron, line width=0.8pt, -{Stealth[length=4.5pt]}},
+  atom reaction arrow/.style={draw=black!60, line width=1.4pt, -{Stealth[length=6pt]}},
+  atom reaction title/.style={inner sep=1pt, font=\footnotesize, align=center},
+  atom reaction heading/.style={inner sep=1pt, font=\small\bfseries},
+}
+% \atomDefineReaction{Name}{occupation={2,1}, shells=3, steps={{in>3,1>2},{2>1,photon out}}, titles={..}, title=..}
+\newcommand\atomDefineReaction[2]{%
+  \begingroup\hhgym@freeze\protected@edef\atom@tmp{#2}%
+  \expandafter\endgroup\expandafter\def\csname atom@r@\detokenize{#1}\expandafter\endcsname\expandafter{\atom@tmp}}
+\newcommand\atomReaction[2][]{%
+  \begingroup\hhgym@freeze
+    \edef\atom@def{\ifcsname atom@r@\detokenize{#2}\endcsname\unexpanded\expandafter\expandafter\expandafter{\csname atom@r@\detokenize{#2}\endcsname}\fi}%
+    \edef\atom@tmp{\endgroup\noexpand\atom@draw{atomReaction}{\unexpanded{#1}}{[==[\unexpanded{#2}]==],[==[\unexpanded\expandafter{\atom@def}]==],}}%
+  \atom@tmp}
+\endinput

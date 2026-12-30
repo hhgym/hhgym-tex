@@ -1,0 +1,44 @@
+%% hhgymatomlibraryterms.code.tex -- Bibliothek terms von hhgym-atom
+%% Termschemata von Atomen mit mehreren Elektronen, beruehmte Uebergaenge, Hyperfeinstruktur.
+%% Rechnung: hhgym-atom-terms.lua, hhgym-atom-calc-levels.lua
+%% Laden: \usepackage[terms]{hhgym-atom} oder \hhgymuselibrary{atom}{terms}
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\atom@addpart{terms}
+\tikzset{
+  atom term label/.style={inner sep=1pt, font=\scriptsize},
+  atom term heading/.style={inner sep=2pt, font=\small},
+  atom heading line/.style={draw=black!60, line width=0.4pt},
+  atom term arrow/.style={-{Stealth[length=3pt 2,width=2.4pt 1.4]}},
+  atom pale line/.style={draw=black!22, line width=0.4pt},
+  atom strong line/.style={line width=1.6pt},
+  atom laser line/.style={line width=1.8pt},
+  atom forbidden line/.style={densely dashed},
+  atom intercombination line/.style={dash pattern=on 5pt off 1.5pt},
+  atom collision line/.style={line width=0.8pt},
+  atom transfer line/.style={line width=1pt, dash dot},
+  atom wall line/.style={line width=0.7pt, densely dotted},
+  atom nonradiative line/.style={line width=0.8pt, densely dotted},
+  atom band/.style={draw=none, fill=black!18},
+  atom measure/.style={draw=black, line width=0.4pt, {Stealth[length=3pt]}-{Stealth[length=3pt]}},
+  atom spin particle/.style={circle, inner sep=0pt, minimum size=9pt, draw=none},
+  atom spin electron/.style={minimum size=5.5pt},
+  atom spin/.style={line width=1.3pt, -{Stealth[length=6pt]}},
+}
+\newcommand\atomSwatch[1]{\tikz[baseline=0pt]\fill[fill=#1](0,0)rectangle(1.1em,1.4ex);}
+% \atomDefineTerms{X}{unit=eV, limit=10.4, levels={6s 1S0: 0, 6p 3P1: 4.89}}
+\newcommand\atomDefineTerms[2]{%
+  \begingroup\hhgym@freeze\protected@edef\atom@tmp{#2}%
+  \expandafter\endgroup\expandafter\def\csname atom@t@\detokenize{#1}\expandafter\endcsname\expandafter{\atom@tmp}}
+\newcommand\atomTerms[2][]{%
+  \begingroup\hhgym@freeze\protected@edef\atom@o{#1}\protected@edef\atom@spec{#2}%
+    \edef\atom@key{\detokenize\expandafter{\atom@spec}}%
+    \edef\atom@def{\ifcsname atom@t@\atom@key\endcsname\unexpanded\expandafter\expandafter\expandafter{\csname atom@t@\atom@key\endcsname}\fi}%
+    \xdef\atom@current{\noexpand\atom@arg{atomTerms}\noexpand\atom@arg{\atom@default{atomTerms}\unexpanded\expandafter{\atom@o}}%
+      \noexpand\atom@arg{\unexpanded\expandafter{\atom@spec}}}%
+    \gdef\atom@prior{}%
+    \edef\atom@tmp{\endgroup\noexpand\atom@draw{atomTerms}{\unexpanded\expandafter{\atom@o}}%
+      {[==[\unexpanded\expandafter{\atom@spec}]==],[==[\unexpanded\expandafter{\atom@def}]==],}}%
+  \atom@tmp}
+\newcommand\atomHyperfine[2][]{\atom@draw{atomHyperfine}{#1}{\atom@arg{#2}}}
+\newcommand\atomLines[2][]{\atom@text{atomLines}{#1}{#2}{}}
+\endinput

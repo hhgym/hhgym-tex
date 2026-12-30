@@ -1,0 +1,24 @@
+%% hhgymatomlibraryworksheet.code.tex -- Bibliothek worksheet von hhgym-atom
+%% Aufgaben mit umschaltbarer Loesung (\hhgymset{solutions=true}):
+%%   \atomTask[<Optionen>]{<Name>}          Zufallsaufgabe mit Text und Bild
+%%   \atomSolution[always]  {<Name>}        Loesungsweg dazu
+%%   \atomSheet[<Optionen>]{<Name>}         mehrere Aufgaben <Name>-1, <Name>-2, ...
+%%   \atomBlank[<Optionen>]{<Atom>}{<Groesse>}  Luecke mit Wert
+%% Rechnung: hhgym-atom-worksheet.lua, hhgym-base-worksheet.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\hhgym@use@atom{terms,spectra,history,configuration,quantum}\makeatletter
+\atom@addpart{worksheet}
+\colorlet{atomsolutioncolor}{red!75!black}
+\newcommand\atomsheetsep{\par\medskip}
+\newcommand\atomTaskHead[1]{\textbf{#1.}\enspace}
+% Die Optionen einer Aufgabe bleiben fuer die Loesung gespeichert
+\newcommand\atomTask[2][]{%
+  \protected@edef\atom@tmp{\atom@default{atomTask}\unexpanded{#1}}%
+  \global\expandafter\let\csname atom@task@#2\endcsname\atom@tmp
+  \atom@text{atomTask}{#1}{#2}{}}
+\newcommand\atomSolution[2][]{%
+  \@ifundefined{atom@task@#2}{\PackageError{hhgym-atom}{Aufgabe '#2' unbekannt}{}}{%
+    \edef\atom@tmp{\noexpand\atom@text{atomSolution}{\unexpanded\expandafter\expandafter\expandafter{\csname atom@task@#2\endcsname},\unexpanded{#1}}{#2}{}}\atom@tmp}}
+\newcommand\atomSheet[2][]{\atom@text{atomSheet}{#1}{#2}{}}
+\newcommand\atomBlank[3][]{\atomGap{\atomValue[#1]{#2}{#3}}}
+\endinput

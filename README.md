@@ -12,6 +12,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 |---|---|---|
 | [hhgym-arithmetic](hhgym-arithmetic/) | Das Paket für die Arithmetik: Zahlen und Rechnen im Bild. | [de](hhgym-arithmetic/hhgym-arithmetic-doc-de.pdf), [en](hhgym-arithmetic/hhgym-arithmetic-doc-en.pdf) |
 | [hhgym-astro](hhgym-astro/) | Himmel, Sterne und Strahlung in Diagrammen, die aus physikalischen Größen und echten Daten gerechnet werden. | [de](hhgym-astro/hhgym-astro-doc-de.pdf), [en](hhgym-astro/hhgym-astro-doc-en.pdf) |
+| [hhgym-atom](hhgym-atom/) | Atommodelle von Demokrit bis zum Orbital, mit Übergängen, Termschemata und Spektren. | [de](hhgym-atom/hhgym-atom-doc-de.pdf), [en](hhgym-atom/hhgym-atom-doc-en.pdf) |
 | [hhgym-base](hhgym-base/) | Gemeinsame Basis: Brücke zwischen TeX und Lua mit Zwischenspeicher, gemeinsame Einstellungen, Module zum Zeichnen, Beschriften und für Tabellen | [README](hhgym-base/README.md) |
 | [hhgym-cartesian](hhgym-cartesian/) | Analytische Geometrie mit Rechenweg, dazu freie Konstruktionen, Körper, Schnitte und Projektionen im Raum. | [de](hhgym-cartesian/hhgym-cartesian-doc-de.pdf), [en](hhgym-cartesian/hhgym-cartesian-doc-en.pdf) |
 | [hhgym-cas](hhgym-cas/) | Genau rechnen: Terme, Gleichungen, lineare Algebra, Analysis, Statistik; auch ohne die anderen Pakete nutzbar | [de](hhgym-cas/hhgym-cas-doc-de.pdf), [en](hhgym-cas/hhgym-cas-doc-en.pdf) |

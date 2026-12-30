@@ -1,0 +1,404 @@
+% hhgym-atom: Kern / core
+\pgfkeys{/tkzexample/wide/.style={vbox, pre={\setlength\parskip{8pt}}}}
+\newcommand\atomDocAuto{\de{automatisch}\en{automatic}}
+\newcommand\atomDocOptions{\oarg{\de{Optionen}\en{options}}}
+\newcommand\atomDocAtom{\marg{\de{Atom}\en{atom}}}
+\newcommand\atomDocCaption{\TOline{caption}{---}{\de{Beschriftung unter dem Bild; ohne Wert das Symbol}\en{text below the picture; without a value the symbol}}}
+\newcommand\atomDocSize[2]{%
+\TOline{width}{#1}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{#2}{\de{Höhe in cm}\en{height in cm}}}
+\newcommand\atomDocGrid{\TOline{grid}{false}{\de{Gitterlinien}\en{grid lines}}}
+\newcommand\atomDocLight{%
+\TOline{digits}{4}{\de{Zahl der geltenden Ziffern}\en{number of significant digits}}
+\TOline{unit}{\atomDocAuto}{\de{Einheit der Wellenlänge: \texttt{nm} oder \texttt{angstrom}}\en{unit of the wavelength: \texttt{nm} or \texttt{angstrom}}}
+\TOline{medium}{air}{\de{Wellenlänge in Luft oder mit \texttt{vacuum} im Vakuum; unter 200\,nm immer Vakuum}\en{wavelength in air or, with \texttt{vacuum}, in vacuum; below 200\,nm always vacuum}}}
+\newcommand\atomDocEnergyUnit{\TOline{energy unit}{eV}{\de{Einheit der Energie: \texttt{eV}, \texttt{aJ}, \texttt{zJ}, \texttt{J} oder \texttt{cm-1}}\en{unit of the energy: \texttt{eV}, \texttt{aJ}, \texttt{zJ}, \texttt{J} or \texttt{cm-1}}}}
+%======================================================================
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-base}{\de{gemeinsame Basis der Sammlung, wird selbst geladen}\en{common basis of the collection, loaded automatically}}
+\hhgymNeed{hhgym-cas, hhgym-lux}{\de{Rechenmodule der Sammlung, werden selbst geladen}\en{computing modules of the collection, loaded automatically}}
+\hhgymNeed{pgf-spectra}{\de{gemessene Spektrallinien für die Bibliothek \texttt{spectra}}\en{measured spectral lines for the library \texttt{spectra}}}
+\hhgymNeed{amsmath, amssymb, graphicx}{\de{Formeln und Bilder der Orbitale}\en{formulas and pictures of orbitals}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-atom}        % Kern / core
+\usepackage[all]{hhgym-atom}   % mit allen Bibliotheken / with all libraries
+\end{tkzltxexample}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit \textbf{pdfLaTeX} über \texttt{texlua}, wozu
+\texttt{pdflatex -shell-escape} nötig ist. Jedes Bild wird in \texttt{\textbackslash jobname-atom<n>.tex} gespeichert und nur neu berechnet, wenn sich
+seine Eingaben ändern. Zu Orbitalen gehört dazu eine PNG-Datei. Hinweise stehen in der Log-Datei nach \texttt{hhgym-atom Warnung}.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX} (recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
+\texttt{pdflatex -shell-escape}. Every picture is stored in \texttt{\textbackslash jobname-atom<n>.tex} and only recomputed when its input changes.
+Orbitals also have a PNG file. Messages are written (in German) to the log file after \texttt{hhgym-atom Warnung}.}
+
+%======================================================================
+\section{\de{Grundlagen}\en{Basics}}
+\subsection{\de{Ein Atom angeben}\en{Stating an atom}}\label{sec:atom}
+\de{Ein Atom nennt man mit seinem Symbol, dem Namen auf Deutsch oder Englisch oder der Ordnungszahl. Dahinter dürfen Massenzahl und Ladung stehen. Ohne
+Massenzahl gilt das häufigste oder langlebigste Isotop.}
+\en{An atom is given by its symbol, its name in English or German, or its atomic number. Mass number and charge may follow. Without a
+mass number the most abundant or longest-lived isotope is used.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Na}{\de{Symbol}\en{symbol}}{\de{neutrales Atom}\en{neutral atom}}
+\TAline{C-14}{\de{Massenzahl}\en{mass number}}{\de{ein bestimmtes Isotop}\en{a particular isotope}}
+\TAline{Na+, Cl-}{\de{Ladung}\en{charge}}{\de{einfach geladenes Ion}\en{singly charged ion}}
+\TAline{Fe3+, Ca-40 2+}{\de{Ladung mit Zahl}\en{charge with number}}{\de{mehrfach geladenes Ion; nach einer Massenzahl mit Leerzeichen}\en{multiply charged ion; after a mass number with a space}}
+\TAline{26}{\de{Ordnungszahl}\en{atomic number}}{\de{hier Eisen}\en{here iron}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\atomSymbol{Na}\quad \atomSymbol{C-14}\quad \atomSymbol{Fe3+}\quad
+\atomSymbol{Ca-40 2+}\quad \atomSymbol{26}
+\end{tkzexample}
+
+\subsection{\de{Übergänge angeben}\en{Stating transitions}}\label{sec:transitions}
+\de{Ein Übergang ist ein Weg zwischen Schalen: \texttt{3>2} führt von $n=3$ nach $n=2$. Ein Weg darf mehrere Stationen haben, etwa
+\texttt{1>4>2>1}. Das Wort \texttt{inf} steht für das freie Elektron: \texttt{2>inf} ionisiert, \texttt{inf>2} fängt ein. Mehrere Wege trennt ein Komma. Ein
+Weg mit eigenen Optionen steht in geschweiften Klammern: \texttt{\{3>2, \{1>3, by=collision\}\}}. In Termschemata stehen statt der Zahlen die Namen der
+Niveaus (Abschnitt~\ref{sec:terms}).}
+\en{A transition is a path between shells: \texttt{3>2} leads from $n=3$ to $n=2$. A path may have several stations, such as
+\texttt{1>4>2>1}. The word \texttt{inf} stands for the free electron: \texttt{2>inf} ionises, \texttt{inf>2} captures. Several paths are separated by
+commas. A path with its own options is put in braces: \texttt{\{3>2, \{1>3, by=collision\}\}}. In term schemes the names of the levels replace the
+numbers (section~\ref{sec:terms}).}
+
+\de{Diese Optionen gelten in jedem Bild mit Übergängen:}\en{These options apply in every picture with transitions:}
+\begin{hhgymTable}
+\OptHead
+\TOline{by}{photon}{\de{\texttt{collision}: ein Elektron stößt an, statt dass ein Photon absorbiert wird}\en{\texttt{collision}: an electron collides instead of a photon being absorbed}}
+\TOline{label}{wavelength}{\de{Beschriftung: \texttt{wavelength}, \texttt{energy}, \texttt{frequency}, \texttt{wavenumber}, \texttt{both} (Wellenlänge und Energie), \texttt{none} oder eigener Text}\en{label: \texttt{wavelength}, \texttt{energy}, \texttt{frequency}, \texttt{wavenumber}, \texttt{both} (wavelength and energy), \texttt{none} or your own text}}
+\atomDocLight
+\TOline{photon}{true}{\de{das Photon als Welle zeichnen}\en{draw the photon as a wave}}
+\TOline{color}{\atomDocAuto}{\de{Farbe; ohne Angabe die wahre Farbe des Lichts, Ultraviolett violett, Infrarot dunkelrot}\en{colour; without it the true colour of the light, ultraviolet violet, infrared dark red}}
+\TOline{length}{\de{etwa 1}\en{about 1}}{\de{Länge des Photons in cm}\en{length of the photon in cm}}
+\TOline{side}{right}{\de{Seite des Photons, \texttt{left} oder \texttt{right}}\en{side of the photon, \texttt{left} or \texttt{right}}}
+\TOline{angle}{\atomDocAuto}{\de{im Atombild: Richtung des Sprungs in Grad}\en{in the picture of the atom: direction of the jump in degrees}}
+\TOline{x}{\atomDocAuto}{\de{im Niveauschema: Stelle des Pfeils in cm}\en{in the level scheme: place of the arrow in cm}}
+\TOline{style}{---}{\de{Ti\emph{k}Z-Optionen für den Pfeil}\en{Ti\emph{k}Z options for the arrow}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\atomDraw[shells=4, transitions={{4>2, label=energy}, {1>3, by=collision}}]{H}
+\end{tkzexample}
+
+\subsection{\de{Gemeinsame Optionen der Bilder}\en{Common options of the pictures}}\label{sec:common-options}
+\de{Alle Befehle, die ein Bild zeichnen, kennen die folgenden Optionen. Steht der Befehl in einer \texttt{tikzpicture}, zeichnet er dort hinein, sonst öffnet er
+selbst eine. Die Spalte \emph{Vorgabe} nennt den Wert, der ohne Angabe gilt. \emph{automatisch} heißt, dass das Paket ihn passend wählt; ein Strich, dass die
+Option ohne Angabe nicht wirkt.}
+\en{All commands that draw a picture know the following options. Inside a \texttt{tikzpicture} the command draws there, otherwise it opens one by
+itself. The column \emph{Default} gives the value used when the option is left out. \emph{automatic} means that the package chooses a suitable value; a dash means
+that the option has no effect unless it is given.}
+\begin{hhgymTable}
+\OptHead
+\TOline{step}{---}{\de{nur die ersten Schritte zeigen; das Bild bleibt gleich groß}\en{show only the first steps; the picture keeps its size}}
+\TOline{stages}{true}{\de{\texttt{false}: das Bild nicht in Schritte zerlegen}\en{\texttt{false}: do not divide the picture into steps}}
+\TOline{name}{atom}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\TOline{\de{andere}\en{others}}{}{\de{Ti\emph{k}Z-Optionen, zum Beispiel \texttt{scale=0.8}}\en{Ti\emph{k}Z options, e.\,g. \texttt{scale=0.8}}}
+\end{hhgymTable}
+
+\hhgymMacroSection{atomset}
+\begin{NewMacroBox}{atomset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen bis zum Ende der Gruppe, in der Präambel für das ganze Dokument.}
+\en{Sets defaults until the end of the group, or for the whole document when used in the preamble.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{atomblue}{\de{Grundfarbe von Schalen, Kurven und Lupen}\en{main colour of shells, curves and magnifiers}}
+\TOline{cache}{true}{\de{Bilder nur bei Änderungen neu berechnen}\en{recompute pictures only after changes}}
+\TOline{\de{Befehlsname}\en{command name}}{---}{\de{Optionen, die bei jedem Aufruf dieses Befehls gelten; der Name steht ohne \texttt{\textbackslash}}\en{options for every use of this command; the name is written without \texttt{\textbackslash}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\atomset{color=teal, atomDraw={model=shell, labels, caption}}
+\atomDraw{Li}\quad\atomDraw{Na}\quad\atomDraw{K}
+\end{tkzexample}
+
+\hhgymMacroSection{atomDefine}
+\begin{NewMacroBox}{atomDefine}{\marg{\de{Name}\en{name}}\marg{\de{Atom, Optionen}\en{atom, options}}}
+\de{Gibt einem Atom mit Optionen einen Namen. Er gilt überall dort, wo ein Atom stehen kann.}
+\en{Gives a name to an atom with options. It can be used wherever an atom is expected.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Name}\en{name}}{A}{\de{beliebiger Name}\en{any name}}
+\TAline{\de{Atom, Optionen}\en{atom, options}}{C-14, nucleus=particles}{\de{das Atom, danach Optionen von \cs{atomDraw}}\en{the atom, followed by options of \cs{atomDraw}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\atomDefine{A}{C-14, nucleus=particles}
+\atomDraw{A}\quad\atomDraw[caption]{A}\quad \atomSymbol{A}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Bohrsches Atommodell und Schalenmodell}\en{Bohr model and shell model}}
+\hhgymMacroSection{atomDraw}
+\begin{NewMacroBox}{atomDraw}{\atomDocOptions\atomDocAtom}
+\de{Zeichnet ein Atom. Die Bibliotheken \texttt{history}, \texttt{quantum} und \texttt{orbitals} fügen weitere Modelle hinzu. Koordinaten:
+\texttt{\meta{name}-nucleus} und \texttt{\meta{name}-2-3} für das dritte Elektron der zweiten Schale.}
+\en{Draws an atom. The libraries \texttt{history}, \texttt{quantum} and \texttt{orbitals} add further models. Coordinates:
+\texttt{\meta{name}-nucleus} and \texttt{\meta{name}-2-3} for the third electron of the second shell.}
+\begin{hhgymTable}
+\OptHead
+\TOline{model}{bohr}{\de{\texttt{bohr}: Bahnen; \texttt{shell}: gefüllte Schalen}\en{\texttt{bohr}: orbits; \texttt{shell}: filled shells}}
+\TOline{nucleus}{charge}{\de{Kern: \texttt{charge}, \texttt{symbol}, \texttt{particles}, \texttt{point} oder \texttt{none}}\en{nucleus: \texttt{charge}, \texttt{symbol}, \texttt{particles}, \texttt{point} or \texttt{none}}}
+\TOline{nucleus radius}{0.36}{\de{Radius des Kerns in cm}\en{radius of the nucleus in cm}}
+\TOline{nucleus signs}{true}{\de{Pluszeichen in den Protonen, wenn sie groß genug sind}\en{plus signs in the protons if they are big enough}}
+\TOline{electrons}{\atomDocAuto}{\de{\texttt{all}, \texttt{valence} oder \texttt{none}; bei Wasserstoff mit Übergängen nur das springende}\en{\texttt{all}, \texttt{valence} or \texttt{none}; for hydrogen with transitions only the jumping one}}
+\TOline{arrange}{even}{\de{Elektronen gleichmäßig, mit \texttt{pairs} als Paare, mit \texttt{aligned} alle bei \texttt{start} beginnend}\en{electrons evenly spaced, with \texttt{pairs} in pairs, with \texttt{aligned} all beginning at \texttt{start}}}
+\TOline{start}{90}{\de{Winkel des ersten Elektrons in Grad}\en{angle of the first electron in degrees}}
+\TOline{signs}{false}{\de{Minuszeichen in den Elektronen}\en{minus signs in the electrons}}
+\TOline{valence}{false}{\de{Außenelektronen hervorheben}\en{highlight the outer electrons}}
+\TOline{occupation}{\atomDocAuto}{\de{eigene Besetzung, etwa \texttt{\{2,7,2\}}}\en{your own occupation, such as \texttt{\{2,7,2\}}}}
+\TOline{holes}{---}{\de{Schalen, in denen ein Elektron fehlt, etwa \texttt{\{1\}}}\en{shells in which an electron is missing, such as \texttt{\{1\}}}}
+\TOline{shells}{\atomDocAuto}{\de{Zahl der gezeichneten Schalen, auch leere}\en{number of shells drawn, including empty ones}}
+\TOline{radii}{equal}{\de{Abstände gleich, mit \texttt{square} wie $n^2$, oder eigene Radien \texttt{\{0.6,1,1.8\}}}\en{equal distances, with \texttt{square} as $n^2$, or your own radii \texttt{\{0.6,1,1.8\}}}}
+\TOline{first}{\atomDocAuto}{\de{Radius der ersten Schale in cm}\en{radius of the first shell in cm}}
+\TOline{spacing}{0.45}{\de{Abstand der Schalen in cm}\en{distance of the shells in cm}}
+\TOline{size}{\atomDocAuto}{\de{Radius der äußersten Schale in cm, statt \texttt{spacing}}\en{radius of the outermost shell in cm, instead of \texttt{spacing}}}
+\TOline{labels}{none}{\de{Schalen beschriften: \texttt{letters}, \texttt{n}, \texttt{occupation}, \texttt{count}, \texttt{radius} oder eigene Texte}\en{label the shells: \texttt{letters}, \texttt{n}, \texttt{occupation}, \texttt{count}, \texttt{radius} or your own texts}}
+\TOline{label angle}{-45}{\de{Richtung dieser Beschriftung in Grad}\en{direction of these labels in degrees}}
+\TOline{caption}{---}{\de{Text darunter: \texttt{symbol}, \texttt{name}, \texttt{both} oder eigener Text}\en{text below: \texttt{symbol}, \texttt{name}, \texttt{both} or your own text}}
+\TOline{transitions}{---}{\de{Übergänge, siehe Abschnitt~\ref{sec:transitions}}\en{transitions, see section~\ref{sec:transitions}}}
+\TOline{blank}{false}{\de{Elektronen weglassen; \texttt{solutions} zeigt sie}\en{omit the electrons; \texttt{solutions} shows them}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\atomDraw{Na}\quad
+\atomDraw[nucleus=particles, arrange=pairs, labels, caption=both]{O-16}\quad
+\atomDraw[model=shell, valence, labels=n]{Cl-}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\atomDraw[radii=square, nucleus=point, transitions={3>2,4>2,1>4}]{H}\quad
+\atomDraw[holes={1}, transitions={2>1}]{Cu}
+\end{tkzexample}
+\de{Bei einem Elektron folgen die Energien aus dem Bohrschen Modell. Bei schweren Atomen benutzt das Paket für die inneren Schalen gemessene Röntgenenergien.}
+\en{With one electron the energies follow from the Bohr model. For heavy atoms the package uses measured X-ray energies for the inner shells.}
+\begin{tkzexample}[wide]
+\atomDraw[blank, labels, shells=3]{Mg}\quad
+{\hhgymset{solutions}\atomDraw[blank, labels, shells=3]{Mg}}\quad
+\atomDraw[signs, nucleus=symbol,
+  atom electron/.append style={minimum size=7pt}]{Be}
+\end{tkzexample}
+
+\hhgymMacroSection{atomTransition}
+\begin{NewMacroBox}{atomTransition}{\atomDocOptions\marg{\de{Übergang}\en{transition}}}
+\de{Fügt dem letzten Atombild, Niveauschema oder Termschema einen Übergang hinzu. Beide Befehle stehen in derselben Umgebung \texttt{atomscene} oder
+\texttt{tikzpicture}. Es gelten die Optionen aus Abschnitt~\ref{sec:transitions}. Koordinate im Atombild: \texttt{\meta{name}-t1} am Ende des ersten Sprungs.}
+\en{Adds a transition to the last picture of an atom, level scheme or term scheme. Both commands are in the same environment \texttt{atomscene} or
+\texttt{tikzpicture}. The options of section~\ref{sec:transitions} apply. Coordinate in the picture of an atom: \texttt{\meta{name}-t1} at the end of the first
+jump.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\begin{atomscene}
+  \atomDraw[shells=3, electrons=none]{H}
+  \atomTransition[by=collision]{1>3}
+  \atomTransition{inf>2}
+  \atomTransition[label=both]{2>1}
+\end{atomscene}
+\end{tkzexample}
+
+\hhgymMacroSection{atomscene}
+\begin{NewEnvBox}{atomscene}{\oarg{\de{Ti\emph{k}Z-Optionen}\en{Ti\emph{k}Z options}}}
+\de{Fasst mehrere Bilder und Übergänge zusammen. Die Umgebung ist eine \texttt{tikzpicture}, deren Mitte auf der Zeile liegt.}
+\en{Combines several pictures and transitions. The environment is a \texttt{tikzpicture} whose centre lies on the line.}
+\end{NewEnvBox}
+\begin{tkzexample}[wide]
+\begin{atomscene}[scale=0.9]
+  \atomDraw[name=A]{Na}
+  \begin{scope}[xshift=4.5cm]\atomDraw[name=B]{Cl}\end{scope}
+  \draw[->, thick, red] (A-3-1) to[bend left] (B-3-1);
+\end{atomscene}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Niveauschema}\en{Level scheme}}
+\hhgymMacroSection{atomLevels}
+\begin{NewMacroBox}{atomLevels}{\atomDocOptions\atomDocAtom}
+\de{Zeichnet die Energieniveaus eines Atoms mit einem Elektron, also H, He$^+$, Li$^{2+}$ und so weiter. Mit \texttt{energies} entsteht ein Schema aus eigenen
+Zahlen; das Atom bleibt dann leer. Atome mit mehreren Elektronen zeigt \cs{atomTerms}. Koordinaten: \texttt{\meta{name}-2} und \texttt{\meta{name}-2-left} an den
+Enden des zweiten Niveaus.}
+\en{Draws the energy levels of an atom with one electron, that is H, He$^+$, Li$^{2+}$ and so on. With \texttt{energies} you get a scheme from your own numbers; the
+atom is then left empty. Atoms with several electrons are shown by \cs{atomTerms}. Coordinates: \texttt{\meta{name}-2} and \texttt{\meta{name}-2-left} at the ends of
+the second level.}
+\begin{hhgymTable}
+\OptHead
+\TOline{transitions}{---}{\de{Übergänge, siehe Abschnitt~\ref{sec:transitions}}\en{transitions, see section~\ref{sec:transitions}}}
+\TOline{series}{---}{\de{Serien nebeneinander, etwa \texttt{\{1,...,5\}}: die Zahlen sind die unteren Niveaus}\en{series side by side, such as \texttt{\{1,...,5\}}: the numbers are the lower levels}}
+\TOline{lines}{4}{\de{Zahl der Linien je Serie}\en{number of lines per series}}
+\TOline{series names}{\atomDocAuto}{\de{eigene Namen der Serien oder \texttt{none}}\en{your own names of the series or \texttt{none}}}
+\TOline{label}{\atomDocAuto}{\de{Beschriftung der Linien; bei Serien auch \texttt{greek}}\en{label of the lines; for series also \texttt{greek}}}
+\TOline{energies}{---}{\de{eigene Niveaus, etwa \texttt{\{0,4.9,6.7\}}}\en{your own levels, such as \texttt{\{0,4.9,6.7\}}}}
+\TOline{names}{\atomDocAuto}{\de{Namen eigener Niveaus als Formeln}\en{names of your own levels as formulas}}
+\TOline{limit}{---}{\de{Ionisierungsgrenze eigener Niveaus}\en{ionisation limit of your own levels}}
+\TOline{nmax}{7}{\de{Zahl der beschrifteten Niveaus}\en{number of labelled levels}}
+\TOline{scale}{energy}{\de{Höhe nach der Energie, mit \texttt{stretched} oben auseinandergezogen, mit \texttt{even} gleiche Abstände}\en{height by energy, with \texttt{stretched} spread out at the top, with \texttt{even} equal distances}}
+\TOline{labels}{both}{\de{an den Niveaus: \texttt{n}, \texttt{energy}, \texttt{both} oder \texttt{none}}\en{at the levels: \texttt{n}, \texttt{energy}, \texttt{both} or \texttt{none}}}
+\TOline{axis}{none}{\de{Achse: \texttt{energy}, \texttt{wavenumber} oder \texttt{both}}\en{axis: \texttt{energy}, \texttt{wavenumber} or \texttt{both}}}
+\TOline{zero}{ionisation}{\de{Nullpunkt der Energie; \texttt{ground}: im Grundzustand}\en{zero of the energy; \texttt{ground}: at the ground state}}
+\atomDocEnergyUnit
+\atomDocSize{\atomDocAuto}{7}
+\TOline{slots}{\atomDocAuto}{\de{Platz für so viele Übergänge lassen}\en{leave room for this many transitions}}
+\TOline{continuum}{true}{\de{graue Fläche über der Ionisierungsgrenze}\en{grey area above the ionisation limit}}
+\TOline{dense}{true}{\de{dichte Niveaus unter der Grenze ohne Namen andeuten}\en{hint at the dense levels below the limit without names}}
+\atomDocGrid
+\atomDocCaption
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\atomLevels[height=6, transitions={3>2,1>4,1>inf}]{H}
+\end{tkzexample}
+\de{Mit \texttt{series} entsteht das bekannte Schema mit den Serien nach Lyman, Balmer, Paschen, Brackett und Pfund. Gestrichelt ist die Seriengrenze.}
+\en{\texttt{series} gives the well-known scheme with the series after Lyman, Balmer, Paschen, Brackett and Pfund. The limit of each series is dashed.}
+\begin{tkzexample}[wide]
+\atomLevels[series={1,...,5}, axis=both]{H}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\atomLevels[energies={0,4.9,6.7,8.8}, limit=10.4, height=5,
+  transitions={{1>3>2>1, by=collision}}]{}
+\end{tkzexample}
+
+%======================================================================
+\section{\de{Werte und Rechenwege}\en{Values and calculations}}
+\hhgymMacroSection{atomSymbol}
+\begin{NewMacroBox}{atomSymbol}{\atomDocOptions\atomDocAtom}
+\de{Schreibt das Symbol mit Massenzahl, Ordnungszahl und Ladung.}\en{Prints the symbol with mass number, atomic number and charge.}
+\begin{hhgymTable}
+\OptHead
+\TOline{mass}{true}{\de{Massenzahl schreiben}\en{print the mass number}}
+\TOline{number}{true}{\de{Ordnungszahl schreiben}\en{print the atomic number}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\atomSymbol{U-235}\quad \atomSymbol[number=false]{U-235}\quad
+\atomSymbol[mass=false, number=false]{Al3+}
+\end{tkzexample}
+
+\hhgymMacroSection{atomConfiguration}
+\begin{NewMacroBox}{atomConfiguration}{\atomDocOptions\atomDocAtom}
+\de{Schreibt die Elektronenkonfiguration. Ausnahmen wie Chrom und Kupfer sind berücksichtigt.}\en{Prints the electron configuration. Exceptions such as chromium and copper are taken into account.}
+\begin{hhgymTable}
+\OptHead
+\TOline{form}{full}{\de{\texttt{full}: alle Unterschalen; \texttt{noble}: mit Edelgasrumpf; \texttt{shells}: K, L, M; \texttt{numbers}: nur Zahlen je Schale}\en{\texttt{full}: all subshells; \texttt{noble}: with noble gas core; \texttt{shells}: K, L, M; \texttt{numbers}: only numbers per shell}}
+\TOline{order}{shell}{\de{nach Schalen geordnet, mit \texttt{energy} in der Reihenfolge der Besetzung}\en{ordered by shells, with \texttt{energy} in the order of filling}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\atomConfiguration{Fe}\par
+\atomConfiguration[form=noble, order=energy]{Fe}\qquad
+\atomConfiguration[form=shells]{Na+}\qquad \atomConfiguration[form=numbers]{Cl}
+\end{tkzexample}
+
+\hhgymMacroSection{atomValue}
+\begin{NewMacroBox}{atomValue}{\atomDocOptions\atomDocAtom\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt einen Wert mit Einheit. Statt eines Atoms darf auch der Name einer berühmten Linie stehen (Abschnitt~\ref{sec:lines}).}
+\en{Prints a value with its unit. Instead of an atom, the name of a famous line may be given (section~\ref{sec:lines}).}
+\begin{hhgymTable}
+\OptHead
+\atomDocLight
+\end{hhgymTable}
+\begin{hhgymTable}
+\ArgHead
+\TAline{Z, N, A}{N}{\de{Protonen-, Neutronen- und Massenzahl}\en{number of protons, neutrons and nucleons}}
+\TAline{electrons, charge}{electrons}{\de{Zahl der Elektronen, Ladung}\en{number of electrons, charge}}
+\TAline{mass}{mass}{\de{Atommasse in u}\en{atomic mass in u}}
+\TAline{name, symbol}{name}{\de{Name in der Sprache des Dokuments, Symbol}\en{name in the language of the document, symbol}}
+\TAline{period, group, valence}{group}{\de{Periode, Gruppe von 1 bis 18, Zahl der Außenelektronen}\en{period, group from 1 to 18, number of outer electrons}}
+\TAline{shells, shell}{shell 2}{\de{Zahl der Schalen, Besetzung einer Schale}\en{number of shells, occupation of a shell}}
+\TAline{subshell}{subshell 3d}{\de{Besetzung einer Unterschale}\en{occupation of a subshell}}
+\TAline{slater}{slater 3p}{\de{effektive Kernladung nach Slater}\en{effective nuclear charge after Slater}}
+\TAline{electronegativity}{electronegativity}{\de{Elektronegativität nach Pauling}\en{electronegativity after Pauling}}
+\TAline{ionisation}{ionisation 2}{\de{Ionisierungsenergie, hier die zweite}\en{ionisation energy, here the second one}}
+\TAline{edge}{edge K}{\de{Bindungsenergie einer inneren Schale (Röntgenkante)}\en{binding energy of an inner shell (X-ray edge)}}
+\TAline{energy}{energy 3>2}{\de{Energie eines Übergangs oder mit \texttt{energy 2} eines Niveaus}\en{energy of a transition or, with \texttt{energy 2}, of a level}}
+\TAline{wavelength, frequency, wavenumber}{wavelength 3>2}{\de{Wellenlänge, Frequenz, Wellenzahl eines Übergangs}\en{wavelength, frequency, wave number of a transition}}
+\TAline{series, region}{series 3>2}{\de{Name der Serie, Bereich des Spektrums}\en{name of the series, region of the spectrum}}
+\TAline{radius, velocity}{radius 2}{\de{Bahnradius und Geschwindigkeit nach Bohr}\en{orbital radius and velocity after Bohr}}
+\TAline{configuration}{configuration}{\de{Elektronenkonfiguration}\en{electron configuration}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\atomValue{Na}{name}: \atomValue{Na}{N}, \atomValue{Na}{mass},
+\atomValue{Na}{ionisation}\par
+\atomValue{H}{series 3>2}: \atomValue{H}{wavelength 3>2},
+\atomValue[medium=vacuum, digits=6]{H}{wavelength 3>2},
+\atomValue{H}{energy 3>2}\par
+\atomValue{sodium D}{wavelength 1}, \atomValue{sodium D}{wavelength 2}
+\end{tkzexample}
+
+\hhgymMacroSection{atomRawValue}
+\begin{NewMacroBox}{atomRawValue}{\atomDocAtom\marg{\de{Größe}\en{quantity}}}
+\de{Gibt denselben Wert als bloße Zahl mit Dezimalpunkt: Energien in eV, Wellenlängen im Vakuum in nm, Radien in pm.}
+\en{Gives the same value as a plain number with a decimal point: energies in eV, wavelengths in vacuum in nm, radii in pm.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\atomRawValue{Na}{mass}\qquad\atomRawValue{H}{wavelength 3>2}
+\end{tkzexample}
+
+\hhgymMacroSection{atomStore}
+\begin{NewMacroBox}{atomStore}{\marg{\de{Makro}\en{macro}}\atomDocAtom\marg{\de{Größe}\en{quantity}}}
+\de{Speichert die bloße Zahl in einem Makro, etwa für Rechnungen mit \cs{pgfmathparse}.}\en{Stores the plain number in a macro, for example for calculations with \cs{pgfmathparse}.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\atomStore{\E}{H}{energy 2>1}
+\pgfmathparse{\E/4}$\pgfmathresult\,\mathrm{eV}$
+\end{tkzexample}
+
+\hhgymMacroSection{atomSteps}
+\begin{NewMacroBox}{atomSteps}{\atomDocOptions\atomDocAtom\marg{\de{Angabe}\en{specification}}}
+\de{Schreibt einen Rechenweg. Was gerechnet wird, bestimmt \texttt{quantity}. Ohne diese Option rechnet der Befehl bei einem Übergang Energie, Frequenz und
+Wellenlänge des Photons aus.}
+\en{Prints a calculation. What is calculated is decided by \texttt{quantity}. Without this option, the command finds energy, frequency and wavelength of the photon if a
+transition is given.}
+\begin{hhgymTable}
+\OptHead
+\TOline{quantity}{\atomDocAuto}{\de{Rechnung aus der folgenden Tabelle}\en{calculation from the following table}}
+\TOline{digits}{4}{\de{Zahl der geltenden Ziffern}\en{number of significant digits}}
+\TOline{blank}{false}{\de{Ergebnisse weglassen; \texttt{solutions} zeigt sie}\en{omit the results; \texttt{solutions} shows them}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\ArgHead
+\TAline{transition}{\{H\}\{3>2\}}{\de{Energie, Frequenz und Wellenlänge des Photons}\en{energy, frequency and wavelength of the photon}}
+\TAline{rydberg}{\{H\}\{3>2\}}{\de{Wellenlänge mit der Rydberg-Formel}\en{wavelength with the Rydberg formula}}
+\TAline{energy}{\{H\}\{2\}}{\de{Energie eines Niveaus}\en{energy of a level}}
+\TAline{radius, velocity}{\{H\}\{2\}}{\de{Bahnradius, Geschwindigkeit des Elektrons}\en{orbital radius, velocity of the electron}}
+\TAline{ionisation}{\{H\}\{1\}}{\de{Ionisierungsenergie}\en{ionisation energy}}
+\TAline{particles}{\{C-14\}\{\}}{\de{Zahl der Teilchen}\en{number of particles}}
+\TAline{moseley}{\{Cu\}\{\}}{\de{K$_\alpha$-Linie nach Moseley (\texttt{spectra})}\en{K$_\alpha$ line after Moseley (\texttt{spectra})}}
+\TAline{shortest wavelength}{\{\}\{35\}}{\de{Grenzwellenlänge bei 35\,kV (\texttt{spectra})}\en{shortest wavelength at 35\,kV (\texttt{spectra})}}
+\TAline{scattering}{\{Au\}\{5.5, 30\}}{\de{Rutherford-Streuung: Energie in MeV und Stoßparameter in fm (\texttt{history})}\en{Rutherford scattering: energy in MeV and impact parameter in fm (\texttt{history})}}
+\TAline{well}{\{0.5\}\{3\}}{\de{Potentialtopf: Breite in nm und Quantenzahl (\texttt{quantum})}\en{potential well: width in nm and quantum number (\texttt{quantum})}}
+\TAline{de broglie}{\{H\}\{3\}}{\de{De-Broglie-Wellenlänge auf der Bahn (\texttt{quantum})}\en{de Broglie wavelength on the orbit (\texttt{quantum})}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\atomSteps{H}{3>2}\par
+\atomSteps[quantity=radius]{He+}{2}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\atomSteps[blank]{C-14}{}\par
+\atomSteps[quantity=rydberg]{H}{2>1}
+\end{tkzexample}
+
+\hhgymMacroSection{atomGap}
+\begin{NewMacroBox}{atomGap}{\marg{\de{Inhalt}\en{content}}}
+\de{Leeres Kästchen für eigene Lücken. Mit \cs{hhgymset}\{\texttt{solutions}\} steht der Inhalt darin. Die kleinste Breite ist \cs{atomGapWidth}.}
+\en{Empty box for gaps of your own. With \cs{hhgymset}\{\texttt{solutions}\} the content is shown. The smallest width is \cs{atomGapWidth}.}
+\end{NewMacroBox}
+\ifhhgymen
+\begin{tkzexample}[wide]
+Sodium has \atomGap{11} protons.\par
+\hhgymset{solutions}Sodium has \atomGap{11} protons.
+\end{tkzexample}
+\else
+\begin{tkzexample}[wide]
+Natrium hat \atomGap{11} Protonen.\par
+\hhgymset{solutions}Natrium hat \atomGap{11} Protonen.
+\end{tkzexample}
+\fi
+
+%======================================================================
+\hhgymCommon{settings}
+
+%======================================================================
+\input{hhgym-atom-doc-styles}
