@@ -65,7 +65,7 @@ return function(T)
   T.known.atomOrbital = { known }
   T.known.atomHybrid = { known .. ";only" }
   local function setup(C, m)
-    local v = m.view and T.R.list(m.view:gsub("[{}]+", ","):gsub("^,", "")) or {}
+    local v = m.view and T.R.list((m.view:gsub("[{},]+", ","):gsub("^,", ""):gsub(",$", ""))) or {}
     C.nfile = 0
     return G.view(v[1] or 35, v[2] or 22), { rgb(m.plus, { 0.86, 0.22, 0.16 }), rgb(m.minus, { 0.12, 0.42, 0.78 }) }
   end
