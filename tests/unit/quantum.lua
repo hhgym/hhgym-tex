@@ -11,6 +11,7 @@ T.near(v("well, width=1", "energy 1"), 0.376030, 1e-5) T.near(v("well", "energy 
 T.near(v("harmonic, quantum=0.5", "energy 2"), 1.25, 1e-6)
 T.near(v("term, potential=20*x^2, range=-1.5:1.5", "energy 2>1"), 1.74583, 1e-4, "Parabel numerisch")
 T.eq(v("dye, chain=5", "electrons"), 8)
+for _, p in ipairs { 1, 5, 9, 21 } do T.ok(v("dye, chain=" .. p, "absorption") > 100, "Farbstoff " .. p) end
 Q.load("photons,interferometer,qubits,entanglement,precision,statistics,bands")
 T.near(Q.dirac(2, 3) - Q.dirac(2, 1), 10943, 2e-3, "Feinstruktur 2p, Dirac")
 T.near(Q.comptonlength, 2.42631, 1e-5)

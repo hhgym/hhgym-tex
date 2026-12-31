@@ -23,7 +23,8 @@ return function(T)
     key = key or K.trim(what)
     if T.potentialkinds[name] then
       local n = tonumber((arg or ""):match("^%d+$"))
-      m.levels = m.levels or tostring(max(n or 0, tonumber((arg or ""):match(">%s*(%d+)")) or 0, tonumber((arg or ""):match("^%d+")) or 0) + 2)
+      if key == "absorption" then m.levels = nil                       -- alle besetzten Zustaende und den naechsten
+      else m.levels = m.levels or tostring(max(n or 0, tonumber((arg or ""):match(">%s*(%d+)")) or 0, tonumber((arg or ""):match("^%d+")) or 0) + 2) end
       if key == "states" and m.depth then m.levels = "40" end
       local R = T.problem(name, m)
       if key == "states" then return #R.S, "" end
