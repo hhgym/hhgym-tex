@@ -29,6 +29,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 | [hhgym-lux](hhgym-lux/) | Strahlen- und Wellenoptik, bei der jeder Strahl wirklich gebrochen wird. | [de](hhgym-lux/hhgym-lux-doc-de.pdf), [en](hhgym-lux/hhgym-lux-doc-en.pdf) |
 | [hhgym-map](hhgym-map/) | Landkarten und Globen in über dreißig Entwürfen, gezeichnet aus freien Kartendaten. | [de](hhgym-map/hhgym-map-doc-de.pdf), [en](hhgym-map/hhgym-map-doc-en.pdf) |
 | [hhgym-numerics](hhgym-numerics/) | Numerische Verfahren Schritt für Schritt: im Bild, als Tabelle und als Rechenweg. | [de](hhgym-numerics/hhgym-numerics-doc-de.pdf), [en](hhgym-numerics/hhgym-numerics-doc-en.pdf) |
+| [hhgym-quantum](hhgym-quantum/) | Quantenphysik vom Photoeffekt bis zur Verschränkung, mit Potentialen, Versuchen und Rechenwegen. | [de](hhgym-quantum/hhgym-quantum-doc-de.pdf), [en](hhgym-quantum/hhgym-quantum-doc-en.pdf) |
 | [hhgym-relativity](hhgym-relativity/) | Raumzeitdiagramme der Relativitätstheorie: Einen Vorgang einmal beschreiben und aus jedem Bezugssystem zeichnen. | [de](hhgym-relativity/hhgym-relativity-doc-de.pdf), [en](hhgym-relativity/hhgym-relativity-doc-en.pdf) |
 | [hhgym-sets](hhgym-sets/) | Mengen im Bild: Ein Ausdruck genügt, und der richtige Bereich wird gefüllt. | [de](hhgym-sets/hhgym-sets-doc-de.pdf), [en](hhgym-sets/hhgym-sets-doc-en.pdf) |
 | [hhgym-solids](hhgym-solids/) | Körper im Raum: schneiden, aufklappen, durchbohren und ausmessen. | [de](hhgym-solids/hhgym-solids-doc-de.pdf), [en](hhgym-solids/hhgym-solids-doc-en.pdf) |
@@ -120,7 +121,7 @@ und am Anfang jeder Datei.
   aber nicht geladen: hhgym-map braucht hhgym-astro, hhgym-astro braucht hhgym-lux. Nur für einzelne
   Bibliotheken: hhgym-conics (links, physics) braucht hhgym-astro, hhgym-relativity (optics) braucht hhgym-astro
   und hhgym-lux, hhgym-lux (waves) braucht hhgym-waves. Fehlt ein Paket, nennt die Fehlermeldung seinen Namen.
-  `dataset=` in hhgym-stochastics (data) braucht hhgym-astro.
+  `dataset=` in hhgym-stochastics (data) braucht hhgym-astro. hhgym-quantum lädt hhgym-atom mit.
   Alle Abhängigkeiten stehen in der Datei `DEPENDS.txt` jedes Ordners.
 
 **Wo ein Lua-Modul liegt:** allgemeine Rechnungen in `hhgym-cas`, gemeinsame Werkzeuge ohne Fachwissen in

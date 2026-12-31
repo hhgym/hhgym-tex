@@ -1,0 +1,158 @@
+%% hhgym-base-figure.code.tex -- gemeinsamer Rahmen fuer Pakete, deren Befehle einzelne Bilder und Texte liefern
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \hhgym@newfigures{<stamm>}{<paket>}{<bibliotheken>}   nach \usepackage{hhgym-base}; Beispiel stamm=atom. Legt an:
+%%   \atomset, \atomGap, \atomGapWidth, \atomlineskip, \atomDefine, \atomRawValue, \atomStore, Umgebung atomscene
+%%   \atom@draw{<Befehl ohne \>}{<Optionen>}{<Argumente \atom@arg{..}>}     Bild ueber <paket>.lua, T.run
+%%   \atom@drawsubject{<Befehl>}{<Optionen>}{<Gegenstand>}                  ebenso, der Gegenstand darf ein Name aus \atomDefine sein
+%%   \atom@text{<Befehl>}{<Optionen>}{<Gegenstand>}{<Argumente>}            Text ueber T.text
+%%   \atom@default{<Befehl>}   Voreinstellungen; \atom@resolve{<Angabe>} -> \atom@spec; \atom@addpart{<Lua-Teil>}
+%%   \hhgym@use@atom{<Liste>} laedt <paket ohne Bindestriche>library<x>.code.tex, all alle <bibliotheken>
+%%   \atom@missing{<Bibliothek>}{<Befehle ohne Stamm>}   Fehlermeldung, wenn die Bibliothek fehlt
+%% Das Paket stellt die Farbe <stamm>color, <stamm>current, die Stile und \<stamm>@bwstyles bereit.
+%% Die Lua-Seite steht in hhgym-base-figure.lua.
+\ifdefined\hhgym@newfigures\expandafter\endinput\fi
+\def\hhgym@fig#1#2{\csname#1@#2\endcsname}
+\def\hhgym@newfigures#1#2#3{%
+  \@namedef{#1@pkg}{#2}\@namedef{#1@alllibs}{#3}%
+  \expandafter\edef\csname#1@libstem\endcsname{\expandafter\hhgym@figstem#2\@nil}%
+  \expandafter\hhgym@setversion\csname#1@version\endcsname{#2}%
+  \hhgym@useluacall
+  \expandafter\newif\csname if#1@cache\endcsname\csname#1@cachetrue\endcsname
+  % Voreinstellungen: \atomset{<Befehl ohne \>={<Optionen>}, color=...}
+  \pgfqkeys{/#1}{
+    color/.code={\colorlet{#1color}{##1}},
+    cache/.is if=#1@cache,
+    .unknown/.code={%
+      \begingroup\hhgym@freeze\protected@edef\hhgym@tmp{##1}%
+      \edef\hhgym@tmp{\endgroup\def\noexpand\hhgym@tmp{\unexpanded\expandafter{\hhgym@tmp}}}\hhgym@tmp
+      \expandafter\let\csname#1@opt@\pgfkeyscurrentname\endcsname\hhgym@tmp},
+  }%
+  \expandafter\newcommand\csname#1set\endcsname[1]{\pgfqkeys{/#1}{##1}}%
+  \@namedef{#1@default}##1{\ifcsname#1@opt@##1\endcsname\csname#1@opt@##1\endcsname,\fi}%
+  % mehrere Bilder in einem tikzpicture
+  \newenvironment{#1scene}[1][]{\begin{tikzpicture}[baseline=(current bounding box.center),##1]}{\end{tikzpicture}}%
+  \@namedef{#1@luaparts}{}%
+  \@namedef{#1@addpart}##1{\expandafter\xdef\csname#1@luaparts\endcsname{\csname#1@luaparts\endcsname##1,}}%
+  \@namedef{#1@arg}##1{[==[##1]==],}%
+  \@namedef{#1@draw}{\hhgym@figdraw{#1}}%
+  \@namedef{#1@drawsubject}{\hhgym@figsubject{#1}}%
+  \@namedef{#1@text}{\hhgym@figtext{#1}}%
+  \@namedef{#1@textstep}{}\@namedef{#1@stepopts}{}\@namedef{#1@steps}{1}%
+  \@namedef{#1StepCount}##1{\ifnum##1>\csname#1@steps\endcsname\relax\expandafter\gdef\csname#1@steps\endcsname{##1}\fi}%
+  % Bausteine der Ergebnisdateien
+  \@namedef{#1M}##1##2{\pgfpathmoveto{\pgfpointxy{##1}{##2}}}%
+  \@namedef{#1L}##1##2{\pgfpathlineto{\pgfpointxy{##1}{##2}}}%
+  \@namedef{#1C}##1##2##3##4##5##6{\pgfpathcurveto{\pgfpointxy{##1}{##2}}{\pgfpointxy{##3}{##4}}{\pgfpointxy{##5}{##6}}}%
+  \@namedef{#1Z}{\pgfpathclose}%
+  \@namedef{#1Path}##1##2{\path[##1]\pgfextra{##2};}%
+  \expandafter\let\csname#1Image\endcsname\hhgym@image
+  % Luecke: leeres Kaestchen, mit Loesungen der Inhalt in derselben Groesse
+  \expandafter\newlength\csname#1GapWidth\endcsname\setlength{\csname#1GapWidth\endcsname}{1.8em}%
+  \@namedef{#1@solved}##1{{\color{red!80!black}##1}}%
+  \expandafter\newcommand\csname#1Gap\endcsname[1]{\hhgym@gapbox{\csname#1GapWidth\endcsname}{\csname#1@solved\endcsname}{##1}}%
+  \expandafter\newlength\csname#1lineskip\endcsname\setlength{\csname#1lineskip\endcsname}{4pt}%  Zeilenabstand im Rechenweg
+  % eigene Namen, Zahlen
+  \@namedef{#1@resolve}{\hhgym@figresolve{#1}}%
+  \expandafter\newcommand\csname#1Define\endcsname[2]{%
+    \begingroup\hhgym@freeze\hhgym@figresolve{#1}{##2}%
+    \expandafter\let\expandafter\hhgym@tmp\csname#1@spec\endcsname
+    \edef\hhgym@tmp{\endgroup\def\expandafter\noexpand\csname#1@m@\detokenize{##1}\endcsname{\unexpanded\expandafter{\hhgym@tmp}}}\hhgym@tmp}%
+  \expandafter\newcommand\csname#1RawValue\endcsname[2]{\hhgym@figraw{#1}{##1}{##2}\hhgym@result}%
+  \expandafter\newcommand\csname#1Store\endcsname[3]{\hhgym@figraw{#1}{##2}{##3}\edef##1{\hhgym@result}}%
+  % Bibliotheken
+  \expandafter\newcommand\csname hhgym@use@#1\endcsname[1]{\hhgym@figuse{#1}{##1}}%
+  \expandafter\@onlypreamble\csname hhgym@use@#1\endcsname
+  \@namedef{#1@missing}{\hhgym@figmissing{#1}}}
+\def\hhgym@figstem#1-#2\@nil{#1#2}
+
+%--------------------------------------------------------------------------
+% Zeichnen
+%--------------------------------------------------------------------------
+\def\hhgym@figdraw#1#2#3#4{%
+  \begingroup
+    \hhgym@setlang
+    \ifhhgym@bw\hhgym@fig{#1}{bwstyles}\fi
+    \begingroup
+    \hhgym@freeze
+    \protected@edef\hhgym@tmp{cmd='#2', version='\hhgym@fig{#1}{version}', libs='\hhgym@fig{#1}{luaparts}', lang='\hhgym@lg',
+      opts=[==[\hhgym@fig{#1}{default}{#2}\hhgym@fig{#1}{stepopts}#3]==], args={#4}\ifhhgym@solutions, solutions=true\fi\ifhhgym@bw, bw=true\fi}%
+    \edef\hhgym@tmp{\endgroup\noexpand\hhgym@figpicture{#1}{\unexpanded\expandafter{\hhgym@tmp}}}\hhgym@tmp
+  \endgroup}
+\def\hhgym@figpicture#1#2{%
+  \ifx\tikz@inside@picture\@undefined
+    \begin{tikzpicture}[baseline=(current bounding box.center)]\hhgym@figcompute{#1}{#2}\end{tikzpicture}%
+  \else\hhgym@figcompute{#1}{#2}\fi}
+\def\hhgym@figcompute#1#2{%
+  \begingroup
+    \def\hhgym@figall{#2}%
+    \edef\hhgym@fighash{\hhgym@mdfive\hhgym@figall}%
+    \edef\hhgym@tmp{\noexpand\hhgym@luacompute{\hhgym@fig{#1}{pkg}}{run}{\unexpanded{\unexpanded{#2},}}%
+      {\hhgym@fighash}{\noexpand\jobname-#1}}%
+    \expandafter\hhgym@tmp\expandafter{\csname if#1@cache\endcsname}%
+    \ifhhgym@valid
+      \hhgym@inputhere{\hhgym@texfile}%
+    \else
+      \node[red, align=center, font=\small] at (0,0)
+        {\hhgym@fig{#1}{pkg}: lualatex oder\\ pdflatex -shell-escape};
+    \fi
+  \endgroup}
+\AddToHook{env/tikzpicture/begin}{\def\tikz@inside@picture{}}
+% Beginnt die Angabe mit einem gespeicherten Namen, wird er ersetzt: -> \<stamm>@spec
+\def\hhgym@figresolve#1#2{%
+  \protected@edef\hhgym@figspec{#2}%
+  \expandafter\hhgym@figfirst\hhgym@figspec,\hhgym@stop{#1}%
+  \expandafter\let\csname#1@spec\endcsname\hhgym@figspec}
+\def\hhgym@figfirst#1,#2\hhgym@stop#3{%
+  \edef\hhgym@figkey{\expandafter\hhgym@figstrip\detokenize{#1} \hhgym@stop}%
+  \ifcsname#3@m@\hhgym@figkey\endcsname
+    \edef\hhgym@figspec{\unexpanded\expandafter\expandafter\expandafter{\csname#3@m@\hhgym@figkey\endcsname},\unexpanded{#2}}%
+  \fi}
+\def\hhgym@figstrip#1 \hhgym@stop{#1}
+\def\hhgym@figsubject#1#2#3#4{%
+  \begingroup\hhgym@freeze\hhgym@figresolve{#1}{#4}%
+    \edef\hhgym@tmp{\endgroup\noexpand\hhgym@figdraw{#1}{#2}{\unexpanded{#3}}{[==[\unexpanded\expandafter{\hhgym@figspec}]==],}}%
+  \hhgym@tmp}
+
+%--------------------------------------------------------------------------
+% Texte und Zahlen
+%--------------------------------------------------------------------------
+\def\hhgym@figtext#1#2#3#4#5{%
+  \begingroup
+    \hhgym@setlang
+    \begingroup\hhgym@freeze\hhgym@figresolve{#1}{#4}%
+    \edef\hhgym@tmp{\endgroup\def\noexpand\hhgym@figspec{\unexpanded\expandafter{\hhgym@figspec}}}\hhgym@tmp
+    \expandafter\let\expandafter\hhgym@figstep\csname#1@textstep\endcsname
+    \edef\hhgym@tmp{\noexpand\hhgym@query{\hhgym@fig{#1}{pkg}}}%
+    \hhgym@tmp{text('#2',[==[\hhgym@fig{#1}{default}{#2}#3]==],{[==[\hhgym@figspec]==],#5},'\hhgym@lg',\ifhhgym@solutions true\else false\fi\ifx\hhgym@figstep\@empty,nil,nil\else\hhgym@figstep\fi,'\hhgym@fig{#1}{luaparts}')}%
+    \hhgym@result
+  \endgroup}
+\def\hhgym@figraw#1#2#3{%
+  \hhgym@figresolve{#1}{#2}%
+  \edef\hhgym@tmpb{\noexpand\hhgym@query{\hhgym@fig{#1}{pkg}}}%
+  \hhgym@tmpb{raw([==[\hhgym@figspec]==],[==[#3]==])}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken
+%--------------------------------------------------------------------------
+\def\hhgym@figuse#1#2{%
+  \edef\hhgym@tmp{#2}\def\hhgym@tmpb{all}%
+  \ifx\hhgym@tmp\hhgym@tmpb\expandafter\let\expandafter\hhgym@tmp\csname#1@alllibs\endcsname\fi
+  \@for\hhgym@figlib:=\hhgym@tmp\do{%
+    \edef\hhgym@figlib{\expandafter\hhgym@figzap\hhgym@figlib\@nil}%
+    \ifx\hhgym@figlib\@empty\else
+      \@ifundefined{#1@lib@\hhgym@figlib @loaded}{%
+        \edef\hhgym@figfile{\hhgym@fig{#1}{libstem}library\hhgym@figlib.code.tex}%
+        \IfFileExists{\hhgym@figfile}{%
+          \expandafter\gdef\csname#1@lib@\hhgym@figlib @loaded\endcsname{}%
+          \makeatletter\input{\hhgym@figfile}\makeatother
+        }{\PackageError{\hhgym@fig{#1}{pkg}}{Bibliothek '\hhgym@figlib' gibt es nicht}{Es gibt \hhgym@fig{#1}{alllibs}.}}%
+      }{}%
+    \fi}}
+\def\hhgym@figzap#1\@nil{\zap@space#1 \@empty}
+% Befehle, deren Bibliothek nicht geladen ist, nennen sie in der Fehlermeldung
+\def\hhgym@figmissing#1#2#3{\@for\hhgym@figcmd:=#3\do{\expandafter\hhgym@figmissingone\expandafter{\hhgym@figcmd}{#1}{#2}}}
+\def\hhgym@figmissingone#1#2#3{\@ifundefined{#2#1}{%
+  \expandafter\gdef\csname#2#1\endcsname{\PackageError{\hhgym@fig{#2}{pkg}}{\@backslashchar#2#1 needs the library #3}%
+    {Load it in the preamble: \string\hhgymuselibrary{#2}{#3}}}}{}}
+\endinput

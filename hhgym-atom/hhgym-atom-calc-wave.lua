@@ -1,4 +1,4 @@
--- hhgym-atom-calc-wave.lua -- Wellenfunktionen des Wasserstoffatoms und des Potentialtopfs
+-- hhgym-atom-calc-wave.lua -- Wellenfunktionen des Wasserstoffatoms
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 --   local W = require('hhgym-atom-calc-wave')
@@ -10,8 +10,6 @@
 --   W.hybrid(kind, Z)         Liste der Hybridorbitale sp, sp2, sp3 aus 2s und 2p
 --   W.level(orbs, p)          Dichte, deren Flaeche den Anteil p der Wahrscheinlichkeit umschliesst
 --   W.zeros(f, a, b, n)       Nullstellen einer Funktion
---   W.well(n, L, x)           Potentialtopf mit unendlich hohen Waenden
---   W.finite(U0, L, m)        endlicher Topf: { {E=, k=, q=, even=, A=}, .. }; E und U0 in eV, L in nm
 local W = {}
 local sqrt, exp, pi, max, min, abs, floor, cos, sin = math.sqrt, math.exp, math.pi, math.max, math.min, math.abs, math.floor, math.cos, math.sin
 
@@ -136,34 +134,5 @@ function W.level(orb, p)
     if s >= p * total then return exp(b / 40) end
   end
   return exp(keys[#keys] / 40)
-end
-
-function W.well(n, L, x) return (x < 0 or x > L) and 0 or sqrt(2 / L) * sin(n * pi * x / L) end
-local HB = 0.0380998212                                    -- hbar^2 / (2 m_e) in eV nm^2
-W.hbar2m = HB
-function W.box(n, L, m) return HB / (m or 1) * (n * pi / L) ^ 2 end
-function W.finite(U0, L, m)
-  m = m or 1
-  local r = {}
-  local z0 = sqrt(U0 * m / HB) * L / 2
-  for i = 0, floor(z0 / (pi / 2)) do
-    local even = i % 2 == 0
-    local a, b = i * pi / 2 + 1e-12, min((i + 1) * pi / 2, z0) - 1e-12
-    local function g(z) local w = sqrt(max(0, z0 * z0 - z * z)) return even and z * sin(z) - w * cos(z) or z * cos(z) + w * sin(z) end
-    local ga = g(a)
-    if ga * g(b) <= 0 then
-      for _ = 1, 80 do local c = (a + b) / 2 if g(c) * ga > 0 then a = c else b = c end end
-      local z = (a + b) / 2
-      local k, w = 2 * z / L, sqrt(max(0, z0 * z0 - z * z)) * 2 / L
-      local edge = even and cos(z) or sin(z)
-      local A = 1 / sqrt(L / 2 * (1 + (even and 1 or -1) * sin(2 * z) / (2 * z)) + edge * edge / max(w, 1e-9))
-      r[#r + 1] = { E = HB / m * k * k, k = k, q = w, even = even, psi = function(x)
-        x = x - L / 2
-        if abs(x) <= L / 2 then return A * (even and cos(k * x) or sin(k * x)) end
-        return A * edge * exp(-w * (abs(x) - L / 2)) * ((even or x > 0) and 1 or -1)
-      end }
-    end
-  end
-  return r
 end
 return W

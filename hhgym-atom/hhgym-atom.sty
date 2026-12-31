@@ -11,21 +11,22 @@
 %% Serien des Wasserstoffs; Werte, Elektronenkonfigurationen, Rechenwege.
 %% Bibliotheken: terms (Termschemata mit beruehmten Uebergaengen), spectra
 %% (Spektren, Franck-Hertz-Versuch, Roentgenspektrum), history (historische
-%% Modelle), reactions (Stossprozesse und Folgeprozesse), configuration
-%% (Kaestchenschema, Periodensystem), quantum (stehende Wellen, Potentialtopf,
-%% Radialfunktionen), orbitals (Orbitale), worksheet (Arbeitsblaetter),
-%% animation (Schritte und Filme).
+%% Modelle, stehende Wellen), reactions (Stossprozesse und Folgeprozesse),
+%% configuration (Kaestchenschema, Periodensystem), orbitals (Orbitale,
+%% Radialfunktionen), molecules (Bindung, Molekuele), worksheet
+%% (Arbeitsblaetter), animation (Schritte und Filme).
+%% Den Potentialtopf zeichnet hhgym-quantum.
 %% Die Rechnung erledigen hhgym-atom*.lua (Cache \jobname-atom<n>.tex, siehe hhgym-base).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{hhgym-atom}[2026/12/31 v0.10 Atommodelle, Uebergaenge, Spektren und Orbitale mit TikZ]
+\ProvidesPackage{hhgym-atom}[2026/12/31 v0.11 Atommodelle, Uebergaenge, Spektren und Orbitale mit TikZ]
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta}
 \RequirePackage{hhgym-base}[2026/12/31]
 \RequirePackage{amsmath,amssymb,graphicx}
 \hhgym@needs{hhgym-atom}{hhgym-cas}
 \hhgym@needs{hhgym-atom}{hhgym-lux}
-\hhgym@useluacall
-\hhgym@setversion\atom@version{hhgym-atom}
+\input{hhgym-base-figure.code.tex}
+\hhgym@newfigures{atom}{hhgym-atom}{terms,spectra,history,reactions,configuration,orbitals,molecules,worksheet,animation}
 \def\atom@liblist{}
 \DeclareOption*{\edef\atom@liblist{\atom@liblist\ifx\atom@liblist\@empty\else,\fi\CurrentOption}}
 \ProcessOptions\relax
@@ -116,94 +117,8 @@
 \newcommand\atomPlus[1]{{\fontsize{#1}{#1}\selectfont$+$}}
 
 %--------------------------------------------------------------------------
-% Voreinstellungen: \atomset{<Befehl ohne \>={<Optionen>}, color=...}
-%--------------------------------------------------------------------------
-\newif\ifatom@cache \atom@cachetrue
-\pgfqkeys{/atom}{
-  color/.code={\colorlet{atomcolor}{#1}},
-  cache/.is if=atom@cache,
-  .unknown/.code={%
-    \begingroup\hhgym@freeze\protected@edef\atom@tmp{#1}%
-    \edef\atom@tmp{\endgroup\def\noexpand\atom@tmp{\unexpanded\expandafter{\atom@tmp}}}\atom@tmp
-    \expandafter\let\csname atom@opt@\pgfkeyscurrentname\endcsname\atom@tmp},
-}
-\newcommand\atomset[1]{\pgfqkeys{/atom}{#1}}
-\def\atom@default#1{\ifcsname atom@opt@#1\endcsname\csname atom@opt@#1\endcsname,\fi}
-
-%--------------------------------------------------------------------------
-% Szene: \begin{atomscene}[<TikZ-Optionen>] fasst mehrere Bilder und Uebergaenge zusammen
-%--------------------------------------------------------------------------
-\newenvironment{atomscene}[1][]{\begin{tikzpicture}[baseline=(current bounding box.center),#1]}{\end{tikzpicture}}
-
-%--------------------------------------------------------------------------
-% Zeichnen: \atom@draw{<Befehl ohne \>}{<Optionen>}{<Argumente>}
-%--------------------------------------------------------------------------
-\def\atom@luaparts{}% Lua-Teile der geladenen Bibliotheken
-\def\atom@addpart#1{\xdef\atom@luaparts{\atom@luaparts#1,}}
-\def\atom@arg#1{[==[#1]==],}
-\def\atom@draw#1#2#3{%
-  \begingroup
-    \hhgym@setlang
-    \ifhhgym@bw\atom@bwstyles\fi
-    \begingroup
-    \hhgym@freeze
-    \protected@edef\atom@all{cmd='#1', version='\atom@version', libs='\atom@luaparts', lang='\hhgym@lg',
-      opts=[==[\atom@default{#1}\atom@stepopts#2]==], args={#3}\ifhhgym@solutions, solutions=true\fi\ifhhgym@bw, bw=true\fi}%
-    \expandafter\endgroup\expandafter\atom@picture\expandafter{\atom@all}%
-  \endgroup}
-\def\atom@picture#1{%
-  \ifx\tikz@inside@picture\@undefined
-    \begin{tikzpicture}[baseline=(current bounding box.center)]\atom@compute{#1}\end{tikzpicture}%
-  \else\atom@compute{#1}\fi}
-\def\atom@compute#1{%
-  \begingroup
-    \def\atom@all{#1}%
-    \edef\atom@hash{\hhgym@mdfive\atom@all}%
-    \hhgym@luacompute{hhgym-atom}{run}{\unexpanded{#1},}%
-      {\atom@hash}{\jobname-atom}{\ifatom@cache}%
-    \ifhhgym@valid
-      \hhgym@inputhere{\hhgym@texfile}%
-    \else
-      \node[red, align=center, font=\small] at (0,0)
-        {hhgym-atom: lualatex oder\\ pdflatex -shell-escape};
-    \fi
-  \endgroup}
-\AddToHook{env/tikzpicture/begin}{\def\tikz@inside@picture{}}
-% Zahl der Schritte eines Bildes, fuer Bildfolgen
-\def\atom@steps{1}
-\def\atomStepCount#1{\ifnum#1>\atom@steps\relax\gdef\atom@steps{#1}\fi}
-\def\atom@stepopts{}
-% Bausteine der Ergebnisdateien
-\def\atomM#1#2{\pgfpathmoveto{\pgfpointxy{#1}{#2}}}
-\def\atomL#1#2{\pgfpathlineto{\pgfpointxy{#1}{#2}}}
-\def\atomC#1#2#3#4#5#6{\pgfpathcurveto{\pgfpointxy{#1}{#2}}{\pgfpointxy{#3}{#4}}{\pgfpointxy{#5}{#6}}}
-\def\atomZ{\pgfpathclose}
-\def\atomPath#1#2{\path[#1]\pgfextra{#2};}
-\let\atomImage\hhgym@image
-
-% \atomGap{<Inhalt>}: leeres Kaestchen, mit Loesungen der Inhalt in derselben Groesse
-\newlength\atomGapWidth \setlength\atomGapWidth{1.8em}
-\newcommand\atomGap[1]{\hhgym@gapbox{\atomGapWidth}{\atom@solved}{#1}}
-\def\atom@solved#1{{\color{red!80!black}#1}}
-\newlength\atomlineskip \setlength\atomlineskip{4pt}   % Zeilenabstand im Rechenweg
-
-%--------------------------------------------------------------------------
-% Eigene Atome: \atomDefine{A}{Na-24, nucleus=particles}
-%--------------------------------------------------------------------------
-\newcommand\atomDefine[2]{%
-  \begingroup\hhgym@freeze\atom@resolve{#2}%
-  \expandafter\endgroup\expandafter\def\csname atom@m@\detokenize{#1}\expandafter\endcsname\expandafter{\atom@spec}}
-% \atom@resolve{<Angabe>} -> \atom@spec; beginnt die Angabe mit einem gespeicherten Namen, wird er ersetzt
-\def\atom@resolve#1{%
-  \protected@edef\atom@spec{#1}%
-  \expandafter\atom@first\atom@spec,\atom@stop}
-\def\atom@first#1,#2\atom@stop{%
-  \edef\atom@key{\expandafter\atom@strip\detokenize{#1} \atom@stop}%
-  \ifcsname atom@m@\atom@key\endcsname
-    \edef\atom@spec{\unexpanded\expandafter\expandafter\expandafter{\csname atom@m@\atom@key\endcsname},\unexpanded{#2}}%
-  \fi}
-\def\atom@strip#1 \atom@stop{#1}
 % Bilder eines Atoms: das letzte Bild ist der Traeger fuer \atomTransition
+%--------------------------------------------------------------------------
 \def\atom@prior{}
 \def\atom@drawatom#1#2#3{%
   \begingroup\hhgym@freeze\atom@resolve{#3}\protected@edef\atom@o{#2}%
@@ -223,55 +138,22 @@
 %--------------------------------------------------------------------------
 % Texte
 %--------------------------------------------------------------------------
-\def\atom@text#1#2#3#4{%
-  \begingroup
-    \hhgym@setlang
-    \begingroup\hhgym@freeze\atom@resolve{#3}%
-    \edef\atom@tmp{\endgroup\def\noexpand\atom@spec{\unexpanded\expandafter{\atom@spec}}}\atom@tmp
-    \hhgym@query{hhgym-atom}{text('#1',[==[\atom@default{#1}#2]==],{[==[\atom@spec]==],#4},'\hhgym@lg',\ifhhgym@solutions true\else false\fi\ifx\atom@textstep\@empty,nil,nil\else\atom@textstep\fi,'\atom@luaparts')}%
-    \hhgym@result
-  \endgroup}
-\def\atom@textstep{}
 \newcommand\atomValue[3][]{\atom@text{atomValue}{#1}{#2}{\atom@arg{#3}}}
 \newcommand\atomSymbol[2][]{\atom@text{atomSymbol}{#1}{#2}{}}
 \newcommand\atomConfiguration[2][]{\atom@text{atomConfiguration}{#1}{#2}{}}
 \newcommand\atomSteps[3][]{\atom@text{atomSteps}{#1}{#2}{\atom@arg{#3}}}
-% rohe Zahl; \atomStore{\makro}{<Atom>}{<Groesse>} legt sie in einem Makro ab
-\def\atom@raw#1#2{\atom@resolve{#1}\hhgym@query{hhgym-atom}{raw([==[\atom@spec]==],[==[#2]==])}}
-\newcommand\atomRawValue[2]{\atom@raw{#1}{#2}\hhgym@result}
-\newcommand\atomStore[3]{\atom@raw{#2}{#3}\edef#1{\hhgym@result}}
 
 %--------------------------------------------------------------------------
 % Bibliotheken: \usepackage[terms]{hhgym-atom} oder \hhgymuselibrary{atom}{terms}; all laedt alle
 %--------------------------------------------------------------------------
-\def\atom@alllibs{terms,spectra,history,reactions,configuration,quantum,orbitals,worksheet,animation}
-\def\atom@zap#1\@nil{\zap@space#1 \@empty}
-\newcommand\hhgym@use@atom[1]{%
-  \edef\atom@tmp{#1}\def\atom@tmpb{all}\ifx\atom@tmp\atom@tmpb\let\atom@tmp\atom@alllibs\fi
-  \@for\atom@lib:=\atom@tmp\do{%
-    \edef\atom@lib{\expandafter\atom@zap\atom@lib\@nil}%
-    \ifx\atom@lib\@empty\else
-      \@ifundefined{atom@lib@\atom@lib @loaded}{%
-        \IfFileExists{hhgymatomlibrary\atom@lib.code.tex}{%
-          \expandafter\gdef\csname atom@lib@\atom@lib @loaded\endcsname{}%
-          \makeatletter\input{hhgymatomlibrary\atom@lib.code.tex}\makeatother
-        }{\PackageError{hhgym-atom}{Bibliothek '\atom@lib' gibt es nicht}{Es gibt \atom@alllibs.}}%
-      }{}%
-    \fi}}
-\@onlypreamble\hhgym@use@atom
-% Befehle, deren Bibliothek nicht geladen ist, nennen sie in der Fehlermeldung
-\def\atom@missing#1#2{\@for\atom@cmd:=#2\do{\expandafter\atom@missingone\expandafter{\atom@cmd}{#1}}}
-\def\atom@missingone#1#2{\@ifundefined{atom#1}{%
-  \expandafter\gdef\csname atom#1\endcsname{\PackageError{hhgym-atom}{\@backslashchar atom#1 needs the library #2}%
-    {Load it in the preamble: \string\hhgymuselibrary{atom}{#2}}}}{}}
 \AtBeginDocument{%
   \atom@missing{terms}{Terms,Lines,Hyperfine,DefineTerms}%
   \atom@missing{spectra}{Spectrum,FranckHertz,XraySpectrum,Moseley}%
-  \atom@missing{history}{Scattering,Compare,Timeline}%
+  \atom@missing{history}{Scattering,Compare,Timeline,StandingWave}%
   \atom@missing{reactions}{Reaction,DefineReaction}%
   \atom@missing{configuration}{Boxes,FillingOrder,PeriodicTable,Ionisation}%
-  \atom@missing{quantum}{StandingWave,Well,Radial}%
-  \atom@missing{orbitals}{Orbital,Hybrid}%
+  \atom@missing{orbitals}{Orbital,Hybrid,Radial}%
+  \atom@missing{molecules}{Bond,MolecularLevels,MoleculeCurve,Molecule}%
   \atom@missing{worksheet}{Sheet,Task,Solution,Blank}%
   \atom@missing{animation}{Stages,Play,Slides,Film,Animate,Frames}}
 \ifx\atom@liblist\@empty\else

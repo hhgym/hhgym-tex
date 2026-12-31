@@ -140,6 +140,7 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-statistics.lua` | beschreibende Statistik: Kennzahlen, Quartile, Klassen, Korrelation, Regression |
 | `hhgym-cas-markov.lua` | Markow-Ketten mit exakten Brüchen: Potenzen, Klassen, stationäre Verteilung, Grenzverteilung, Trefferwahrscheinlichkeit und mittlere Schrittzahl |
 | `hhgym-cas-pde.lua` | Wärmeleitung, Laplace-Gleichung und finite Elemente auf Gittern |
+| `hhgym-cas-schroedinger.lua` | Schrödingergleichung in einer Dimension: Zustände in beliebigen Potentialen, Durchgang durch Barrieren (Transfermatrizen), zeitliche Entwicklung (Crank-Nicolson) |
 | `hhgym-cas-expr.lua` | Ausdrücke für Mengen und Aussagen: in LaTeX, Wörtern oder Zeichen lesen (auch NAND, NOR, XNOR und `AB` für „A und B“), Wahrheitswerte für alle Grundbereiche, mit wählbaren Zeichen setzen |
 | `hhgym-cas-logic.lua` | Aussagenlogik: Terme vereinfachen (Quine-McCluskey, mit beliebigen Werten), Normalformen, Teilausdrücke, Syllogismen prüfen |
 | `hhgym-cas-floating.lua` | Rechnerzahlen (IEEE 754), Runden auf geltende Stellen, Auswerten von Termen mit gerundeten Zahlen, Intervallen und dualen Zahlen, Differenzenquotienten, Kahan-Summe |

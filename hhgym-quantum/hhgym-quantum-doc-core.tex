@@ -1,0 +1,274 @@
+% hhgym-quantum: Kern / core
+\pgfkeys{/tkzexample/wide/.style={vbox, pre={\setlength\parskip{8pt}}}}
+\newcommand\quantDocAuto{\de{automatisch}\en{automatic}}
+\newcommand\quantDocOptions{\oarg{\de{Optionen}\en{options}}}
+\newcommand\quantDocObject{\marg{\de{Objekt}\en{object}}}
+\newcommand\quantDocSize[2]{%
+\TOline{width}{#1}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{#2}{\de{Höhe in cm}\en{height in cm}}}
+\newcommand\quantDocGrid{\TOline{grid}{false}{\de{Gitterlinien}\en{grid lines}}}
+\newcommand\quantDocLabels{\TOline{labels}{true}{\de{\texttt{none}: ohne Beschriftung}\en{\texttt{none}: without labels}}}
+\newcommand\quantDocSeed{\TOline{seed}{1}{\de{Startzahl für den Zufall; dieselbe Zahl ergibt dasselbe Bild}\en{seed for the random numbers; the same number gives the same picture}}}
+
+\section{\de{Installation und Laden}\en{Installation and loading}}\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{Ti\emph{k}Z}{\de{zeichnet alles}\en{does all the drawing}}
+\hhgymNeed{hhgym-atom}{\de{Atome, Elemente, Energieniveaus und Photonen, wird selbst geladen}\en{atoms, elements, energy levels and photons, loaded automatically}}
+\hhgymNeed{hhgym-base, hhgym-cas, hhgym-lux}{\de{Basis und Rechenmodule der Sammlung, werden selbst geladen}\en{basis and computing modules of the collection, loaded automatically}}
+\hhgymNeed{amsmath, amssymb}{\de{Formeln}\en{formulas}}
+\hhgymNeed{animate}{\de{nur für Filme}\en{only for films}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-quantum}        % Kern / core
+\usepackage[all]{hhgym-quantum}   % mit allen Bibliotheken / with all libraries
+\end{tkzltxexample}
+\de{Gerechnet wird in Lua: mit \textbf{LuaLaTeX} direkt (empfohlen), mit \textbf{pdfLaTeX} über \texttt{texlua}, wozu
+\texttt{pdflatex -shell-escape} nötig ist. Jedes Bild wird in \texttt{\textbackslash jobname-quant<n>.tex} gespeichert und nur neu berechnet, wenn sich
+seine Eingaben ändern. Hinweise stehen in der Log-Datei nach \texttt{hhgym-quantum Warnung}.}
+\en{All computations are done in Lua: directly with \textbf{LuaLaTeX} (recommended), or with \textbf{pdfLaTeX} via \texttt{texlua}, which needs
+\texttt{pdflatex -shell-escape}. Every picture is stored in \texttt{\textbackslash jobname-quant<n>.tex} and only recomputed when its input changes.
+Messages are written (in German) to the log file after \texttt{hhgym-quantum Warnung}.}
+\de{Das Paket lädt \textsf{hhgym-atom} mit. Dessen Befehle, etwa \cs{atomLevels}, stehen deshalb auch zur Verfügung.}
+\en{The package also loads \textsf{hhgym-atom}. So its commands, such as \cs{atomLevels}, are available, too.}
+
+\section{\de{Grundlagen}\en{Basics}}
+
+\subsection{\de{Ein Quantenobjekt angeben}\en{Stating a quantum object}}\label{sec:object}
+\de{Ein Quantenobjekt nennt man mit seinem Namen und genau einer Angabe zu seiner Bewegung: \texttt{electron, voltage=54 V}. Alles Weitere rechnet das Paket aus, immer relativistisch.}\en{A quantum object is given by its name and exactly one statement about its motion: \texttt{electron, voltage=54 V}. The package calculates everything else, always relativistically.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{photon, electron}{\de{Name}\en{name}}{\de{ebenso \texttt{positron}, \texttt{proton}, \texttt{neutron}, \texttt{alpha} und \texttt{C60}}\en{likewise \texttt{positron}, \texttt{proton}, \texttt{neutron}, \texttt{alpha} and \texttt{C60}}}
+\TAline{He, Na+, U-238}{\de{Atom}\en{atom}}{\de{Element, Ion oder Isotop wie bei \textsf{hhgym-atom}}\en{element, ion or isotope as in \textsf{hhgym-atom}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{wavelength}{---}{\de{Wellenlänge, etwa \texttt{500 nm} oder \texttt{167 pm}}\en{wavelength, such as \texttt{500 nm} or \texttt{167 pm}}}
+\TOline{energy}{---}{\de{Bewegungsenergie, beim Photon seine Energie, etwa \texttt{2.5 eV}}\en{kinetic energy, for a photon its energy, such as \texttt{2.5 eV}}}
+\TOline{voltage}{---}{\de{Beschleunigungsspannung eines geladenen Teilchens, etwa \texttt{4 kV}}\en{accelerating voltage of a charged particle, such as \texttt{4 kV}}}
+\TOline{speed}{---}{\de{Geschwindigkeit, etwa \texttt{2000 m/s} oder \texttt{0.6c}}\en{speed, such as \texttt{2000 m/s} or \texttt{0.6c}}}
+\TOline{momentum}{---}{\de{Impuls in kg\,m/s}\en{momentum in kg\,m/s}}
+\TOline{frequency}{---}{\de{Frequenz eines Photons, etwa \texttt{600 THz}}\en{frequency of a photon, such as \texttt{600 THz}}}
+\TOline{temperature}{---}{\de{Teilchen mit der mittleren thermischen Energie, etwa \texttt{300 K}}\en{particle with the mean thermal energy, such as \texttt{300 K}}}
+\TOline{mass}{\quantDocAuto}{\de{andere Masse in u}\en{another mass in u}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\quantValue{electron, voltage=54 V}{wavelength}\qquad
+\quantValue{neutron, temperature=300 K}{wavelength}\qquad
+\quantValue{C60, speed=200 m/s}{wavelength}\qquad
+\quantValue{photon, wavelength=500 nm}{energy}
+\end{tkzexample}
+
+\subsection{\de{Ein Potential angeben}\en{Stating a potential}}\label{sec:potential}
+\de{Statt eines Objekts darf ein Potential stehen. Das Paket sucht dann die Zustände, die das Elektron darin haben kann.}\en{Instead of an object a potential can be given. The package then finds the states that the electron can have in it.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{well}{width=1}{\de{Potentialtopf der Breite \texttt{width} (Vorgabe 1\,nm), unendlich tief oder mit \texttt{depth} in eV}\en{potential well of width \texttt{width} (default 1\,nm), infinitely deep or with \texttt{depth} in eV}}
+\TAline{dye}{chain=5}{\de{Farbstoffmolekül mit so vielen C-Atomen in der Kette: Topf mit passender Breite und den $\pi$-Elektronen}\en{dye molecule with this many C atoms in the chain: well of suitable width with the $\pi$ electrons}}
+\TAline{step well}{step height=1}{\de{Topf mit einer Stufe in der Mitte}\en{well with a step in the middle}}
+\TAline{double well}{gap=0.1}{\de{zwei Töpfe mit einer Wand der Dicke \texttt{gap} dazwischen}\en{two wells with a wall of thickness \texttt{gap} between them}}
+\TAline{wells}{count=4}{\de{mehrere Töpfe nebeneinander}\en{several wells side by side}}
+\TAline{harmonic}{quantum=0.5}{\de{harmonischer Oszillator, \texttt{quantum} ist $\hbar\omega$ in eV}\en{harmonic oscillator, \texttt{quantum} is $\hbar\omega$ in eV}}
+\TAline{triangle}{field=2}{\de{Wand links und konstante Kraft; \texttt{field} in V/nm}\en{wall on the left and a constant force; \texttt{field} in V/nm}}
+\TAline{morse}{depth=4, a=20}{\de{Morse-Potential, Näherung für ein Molekül; \texttt{a} in 1/nm}\en{Morse potential, an approximation for a molecule; \texttt{a} in 1/nm}}
+\TAline{term}{\de{\texttt{potential} und \texttt{range}}\en{\texttt{potential} and \texttt{range}}}{\de{eigene Formel in $x$ (nm), Ergebnis in eV, etwa \texttt{potential=20*x\textasciicircum2, range=-1:1}}\en{your own formula in $x$ (nm), result in eV, such as \texttt{potential=20*x\textasciicircum2, range=-1:1}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{mass}{1}{\de{Masse in Elektronenmassen, für Elektronen in Halbleitern}\en{mass in electron masses, for electrons in semiconductors}}
+\TOline{particle}{electron}{\de{anderes Teilchen, etwa \texttt{proton}}\en{another particle, such as \texttt{proton}}}
+\TOline{levels}{4}{\de{höchste Zahl der Zustände}\en{highest number of states}}
+\TOline{electrons}{0}{\de{so viele Elektronen auf die Zustände verteilen, je zwei pro Zustand}\en{put this many electrons into the states, two per state}}
+\end{hhgymTable}
+
+\subsection{\de{Gemeinsame Optionen der Bilder}\en{Common options of the pictures}}\label{sec:common-options}
+\de{Alle Befehle, die ein Bild zeichnen, kennen die folgenden Optionen. Steht der Befehl in einer \texttt{tikzpicture}, zeichnet er dort hinein, sonst öffnet er selbst eine. In der Spalte \emph{Vorgabe} heißt \emph{automatisch}, dass das Paket den Wert passend wählt; ein Strich heißt, dass die Option ohne Angabe nicht wirkt.}\en{All commands that draw a picture know the following options. Inside a \texttt{tikzpicture} the command draws there, otherwise it opens one by itself. In the column \emph{Default}, \emph{automatic} means that the package chooses a suitable value; a dash means that the option has no effect unless it is given.}
+\begin{hhgymTable}
+\OptHead
+\quantDocLabels
+\TOline{step}{---}{\de{nur die ersten Schritte zeigen; das Bild bleibt gleich groß}\en{show only the first steps; the picture keeps its size}}
+\TOline{name}{quant}{\de{Vorsilbe der Koordinaten}\en{prefix of the coordinates}}
+\TOline{\de{andere}\en{others}}{---}{\de{Ti\emph{k}Z-Optionen, zum Beispiel \texttt{scale=0.8}}\en{Ti\emph{k}Z options, e.\,g. \texttt{scale=0.8}}}
+\end{hhgymTable}
+
+\hhgymMacroSection{quantset}
+\begin{NewMacroBox}{quantset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen bis zum Ende der Gruppe, in der Präambel für das ganze Dokument.}\en{Sets defaults until the end of the group, or for the whole document when used in the preamble.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{quantviolet}{\de{Grundfarbe von Wellen und Kurven}\en{main colour of waves and curves}}
+\TOline{cache}{true}{\de{Bilder nur bei Änderungen neu berechnen}\en{recompute pictures only after changes}}
+\TOline{\de{Befehlsname}\en{command name}}{---}{\de{Optionen, die bei jedem Aufruf dieses Befehls gelten; der Name steht ohne \texttt{\textbackslash}}\en{options for every use of this command; the name is written without \texttt{\textbackslash}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantset{color=teal, quantDraw={height=3.5, size=2.4}}
+\quantDraw{well}\quad\quantDraw{harmonic}
+\end{tkzexample}
+
+\hhgymMacroSection{quantDefine}
+\begin{NewMacroBox}{quantDefine}{\marg{\de{Name}\en{name}}\marg{\de{Objekt, Angaben}\en{object, statements}}}
+\de{Gibt einem Quantenobjekt oder einem Potential mit Angaben einen Namen. Er gilt überall dort, wo ein Objekt stehen kann.}\en{Gives a name to a quantum object or a potential with its statements. It can be used wherever an object is expected.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Name}\en{name}}{E}{\de{beliebiger Name}\en{any name}}
+\TAline{\de{Objekt, Angaben}\en{object, statements}}{electron, voltage=54 V}{\de{das Objekt, danach die Angaben}\en{the object, followed by the statements}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantDefine{E}{electron, voltage=54 V}
+$\lambda=$ \quantValue{E}{wavelength}, $p=$ \quantValue{E}{momentum}
+\end{tkzexample}
+
+\section{\de{Potentiale und Zustände}\en{Potentials and states}}
+
+\hhgymMacroSection{quantDraw}
+\begin{NewMacroBox}{quantDraw}{\quantDocOptions\marg{\de{Potential}\en{potential}}}
+\de{Zeichnet ein Potential mit seinen Energien und Wellenfunktionen. Zu \texttt{well}, \texttt{harmonic} und \texttt{morse} gibt es Formeln, sonst löst das Paket die Schrödingergleichung numerisch. Die Angaben zum Potential aus Abschnitt~\ref{sec:potential} dürfen auch hier stehen.}\en{Draws a potential with its energies and wave functions. For \texttt{well}, \texttt{harmonic} and \texttt{morse} there are formulas, otherwise the package solves the Schr\"odinger equation numerically. The statements about the potential from section~\ref{sec:potential} can also be used here.}
+\begin{hhgymTable}
+\OptHead
+\TOline{show}{wave}{\de{\texttt{wave}: Wellenfunktion $\psi$; \texttt{density}: $|\psi|^2$; \texttt{both}; \texttt{none}}\en{\texttt{wave}: wave function $\psi$; \texttt{density}: $|\psi|^2$; \texttt{both}; \texttt{none}}}
+\TOline{size}{3.6}{\de{Breite des Potentials in cm}\en{width of the potential in cm}}
+\TOline{height}{6}{\de{Höhe in cm}\en{height in cm}}
+\TOline{labels}{all}{\de{nur \texttt{n}, nur \texttt{energy} oder \texttt{none}}\en{only \texttt{n}, only \texttt{energy} or \texttt{none}}}
+\TOline{scale}{true}{\de{mit \texttt{even} stehen die Niveaus in gleichen Abständen}\en{with \texttt{even} the levels are evenly spaced}}
+\TOline{axis}{true}{\de{mit \texttt{none} ohne Maß oder Achse}\en{with \texttt{none} without measure or axis}}
+\TOline{fill}{true}{\de{mit \texttt{none} bleiben die Wände weiß}\en{with \texttt{none} the walls stay white}}
+\TOline{amplitude}{\quantDocAuto}{\de{Höhe der Wellen in cm}\en{height of the waves in cm}}
+\TOline{energy unit}{eV}{\de{Einheit der Energie wie in \textsf{hhgym-atom}, etwa \texttt{aJ}}\en{unit of the energy as in \textsf{hhgym-atom}, such as \texttt{aJ}}}
+\TOline{digits}{3}{\de{Zahl der geltenden Ziffern}\en{number of significant digits}}
+\TOline{transitions}{---}{\de{Übergänge wie \texttt{\{1>2, 3>1\}} mit den Optionen von \textsf{hhgym-atom}}\en{transitions such as \texttt{\{1>2, 3>1\}} with the options of \textsf{hhgym-atom}}}
+\TOline{stages}{true}{\de{mit \texttt{false} gehört alles zu einem Schritt}\en{with \texttt{false} everything belongs to one step}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantDraw[height=5]{well}\quad
+\quantDraw[height=5, show=density]{well, depth=3}\quad
+\quantDraw[height=5]{harmonic, quantum=0.5}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\quantDraw[height=4.5, levels=4]{double well}\quad
+\quantDraw[height=4.5, step height=1]{step well}\quad
+\quantDraw[height=4.5]{triangle}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\quantDraw[height=4.5]{morse}\quad
+\quantDraw[height=4.5, show=both, levels=3]{term, potential=60*(x^2-0.09)^2*10, range=-0.7:0.7}
+\end{tkzexample}
+\de{Das Farbstoffmolekül zeigt seine Elektronen und den Übergang vom höchsten besetzten zum niedrigsten freien Zustand.}
+\en{The dye molecule shows its electrons and the transition from the highest occupied to the lowest free state.}
+\begin{tkzexample}[wide]
+\quantDraw[height=5.5]{dye, chain=5}\par
+\quantSteps{dye, chain=5}{}
+\end{tkzexample}
+
+\section{\de{Werte und Rechenwege}\en{Values and calculations}}
+
+\hhgymMacroSection{quantValue}
+\begin{NewMacroBox}{quantValue}{\quantDocOptions\marg{\de{Objekt}\en{object}}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt einen Wert mit Einheit.}\en{Prints a value with its unit.}
+\begin{hhgymTable}
+\OptHead
+\TOline{digits}{4}{\de{Zahl der geltenden Ziffern}\en{number of significant digits}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\ArgHead
+\TAline{wavelength}{\quantValue{electron, voltage=54 V}{wavelength}}{\de{Wellenlänge}\en{wavelength}}
+\TAline{energy}{\quantValue{electron, speed=0.6c}{energy}}{\de{Bewegungsenergie; ebenso \texttt{total energy} und \texttt{rest energy}}\en{kinetic energy; likewise \texttt{total energy} and \texttt{rest energy}}}
+\TAline{momentum}{\quantValue{electron, voltage=54 V}{momentum}}{\de{Impuls}\en{momentum}}
+\TAline{speed}{\quantValue{electron, voltage=54 V}{speed}}{\de{Geschwindigkeit; \texttt{beta} ist $v/c$, \texttt{gamma} der Lorentzfaktor}\en{speed; \texttt{beta} is $v/c$, \texttt{gamma} the Lorentz factor}}
+\TAline{wavenumber}{\quantValue{electron, voltage=54 V}{wavenumber}}{\de{Wellenzahl $k$}\en{wavenumber $k$}}
+\TAline{frequency}{\quantValue{photon, wavelength=500 nm}{frequency}}{\de{Frequenz eines Photons}\en{frequency of a photon}}
+\TAline{mass}{\quantValue{neutron}{mass}}{\de{Masse}\en{mass}}
+\TAline{name}{\quantValue{neutron}{name}}{\de{Name; \texttt{plural} ist die Mehrzahl, \texttt{symbol} das Zeichen}\en{name; \texttt{plural} and \texttt{symbol} work, too}}
+\end{hhgymTable}
+\de{Bei einem Potential gibt es diese Größen:}\en{For a potential there are these quantities:}
+\begin{hhgymTable}
+\ArgHead
+\TAline{energy 2}{\quantValue{well}{energy 2}}{\de{Energie des Zustands 2}\en{energy of state 2}}
+\TAline{energy 3>1}{\quantValue{well}{energy 3>1}}{\de{Differenz zweier Energien}\en{difference of two energies}}
+\TAline{wavelength 3>1}{\quantValue{well}{wavelength 3>1}}{\de{Wellenlänge des Photons; \texttt{frequency 3>1} die Frequenz}\en{wavelength of the photon; \texttt{frequency 3>1} is the frequency}}
+\TAline{states}{\quantValue{well, depth=5}{states}}{\de{Zahl der gebundenen Zustände, hier bei \texttt{depth=5}}\en{number of bound states, here for \texttt{depth=5}}}
+\TAline{length}{\quantValue{dye}{length}}{\de{Breite des Topfes, hier bei \texttt{dye}}\en{width of the well, here for \texttt{dye}}}
+\TAline{electrons}{\quantValue{dye}{electrons}}{\de{Zahl der Elektronen bei \texttt{dye}}\en{number of electrons for \texttt{dye}}}
+\TAline{absorption}{\quantValue{dye}{absorption}}{\de{größte absorbierte Wellenlänge bei \texttt{dye}}\en{longest absorbed wavelength for \texttt{dye}}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantValue[digits=3]{alpha, energy=5.5 MeV}{speed}\quad
+\quantValue{well, width=0.5}{energy 1}\quad
+\quantValue{dye, chain=7}{absorption}
+\end{tkzexample}
+
+\hhgymMacroSection{quantRawValue}
+\begin{NewMacroBox}{quantRawValue}{\marg{\de{Objekt}\en{object}}\marg{\de{Größe}\en{quantity}}}
+\de{Schreibt nur die Zahl, mit Dezimalpunkt. Wellenlängen stehen in nm, Energien in eV, alles andere in SI-Einheiten.}\en{Prints only the number, with a decimal point. Wavelengths are in nm, energies in eV, everything else in SI units.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantRawValue{well}{energy 2}\qquad
+\quantRawValue{electron, voltage=100 V}{wavelength}
+\end{tkzexample}
+
+\hhgymMacroSection{quantStore}
+\begin{NewMacroBox}{quantStore}{\marg{\de{Befehl}\en{command}}\marg{\de{Objekt}\en{object}}\marg{\de{Größe}\en{quantity}}}
+\de{Speichert die Zahl von \cs{quantRawValue} in einem Befehl, etwa für Rechnungen mit \cs{pgfmathparse}.}
+\en{Stores the number of \cs{quantRawValue} in a command, for example for calculations with \cs{pgfmathparse}.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantStore\Ea{well}{energy 1}
+\quantStore\Eb{well}{energy 2}
+$E_2:E_1=\pgfmathparse{\Eb/\Ea}\pgfmathprintnumber{\pgfmathresult}$
+\end{tkzexample}
+
+\hhgymMacroSection{quantSteps}
+\begin{NewMacroBox}{quantSteps}{\quantDocOptions\marg{\de{Objekt}\en{object}}\marg{\de{Vorgabe}\en{given}}}
+\de{Schreibt einen Rechenweg. Das zweite Argument nennt, was die Rechnung noch braucht, sonst bleibt es leer.}\en{Prints a calculation. The second argument states what else the calculation needs, otherwise it stays empty.}
+\begin{hhgymTable}
+\OptHead
+\TOline{quantity}{\quantDocAuto}{\de{was gerechnet wird, siehe Tabelle}\en{what is calculated, see the table}}
+\TOline{digits}{4}{\de{Zahl der geltenden Ziffern}\en{number of significant digits}}
+\TOline{blank}{false}{\de{Lücken statt der Ergebnisse; mit \texttt{solutions} gefüllt}\en{gaps instead of the results; filled with \texttt{solutions}}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\ArgHead
+\TAline{wavelength}{electron, voltage=54 V}{\de{Impuls und Wellenlänge eines Teilchens}\en{momentum and wavelength of a particle}}
+\TAline{photon}{photon, wavelength=500 nm}{\de{Frequenz, Energie und Impuls eines Photons}\en{frequency, energy and momentum of a photon}}
+\TAline{energy}{well, \de{dazu}\en{given} 2}{\de{Energie eines Zustands, auch für \texttt{harmonic}}\en{energy of a state, also for \texttt{harmonic}}}
+\TAline{transition}{well, \de{dazu}\en{given} 3>1}{\de{Energie und Wellenlänge eines Übergangs}\en{energy and wavelength of a transition}}
+\TAline{dye}{dye, chain=5}{\de{größte Wellenlänge eines Farbstoffs}\en{longest wavelength of a dye}}
+\end{hhgymTable}
+\de{Weitere Rechnungen bringen die Bibliotheken mit: \texttt{photoeffect} und \texttt{compton} (\texttt{photons}), \texttt{fringes} und \texttt{rings} (\texttt{matter}), \texttt{uncertainty} (\texttt{packets}), \texttt{tunnelling} (\texttt{tunnelling}), \texttt{zeeman} und \texttt{resonance} (\texttt{spin}), \texttt{condensation} (\texttt{statistics}).}\en{The libraries bring further calculations: \texttt{photoeffect} and \texttt{compton} (\texttt{photons}), \texttt{fringes} and \texttt{rings} (\texttt{matter}), \texttt{uncertainty} (\texttt{packets}), \texttt{tunnelling} (\texttt{tunnelling}), \texttt{zeeman} and \texttt{resonance} (\texttt{spin}), \texttt{condensation} (\texttt{statistics}).}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantSteps{electron, voltage=54 V}{}\par
+\quantSteps{well, width=0.5}{2}\par
+\quantSteps[blank]{well, width=0.5}{3>1}
+\end{tkzexample}
+
+\section{\de{Eigene Bilder}\en{Pictures of your own}}
+
+\subsection{\de{Umgebung \texttt{quantscene}}\en{Environment \texttt{quantscene}}}
+\de{In dieser Umgebung stehen mehrere Befehle des Pakets zusammen mit eigenem Ti\emph{k}Z-Code in einem Bild. Ihre Optionen sind die von \texttt{tikzpicture}.}\en{In this environment several commands of the package and your own Ti\emph{k}Z code share one picture. Its options are those of \texttt{tikzpicture}.}
+\begin{tkzexample}[wide]
+\begin{quantscene}
+  \quantDraw[height=3.5, size=2.4, labels=n]{well, width=1}
+  \begin{scope}[xshift=5cm]
+    \quantDraw[height=3.5, size=1.2, levels=2, labels=n]{well, width=0.5}
+  \end{scope}
+  \draw[-Stealth, thick] (3.1,1.8) -- (4.1,1.8);
+\end{quantscene}
+\end{tkzexample}
+
+\hhgymMacroSection{quantGap}
+\begin{NewMacroBox}{quantGap}{\marg{\de{Inhalt}\en{content}}}
+\de{Leeres Kästchen für eigene Lücken. Mit \cs{hhgymset}\{\texttt{solutions}\} steht der Inhalt darin. Die kleinste Breite ist \cs{quantGapWidth}.}\en{Empty box for gaps of your own. With \cs{hhgymset}\{\texttt{solutions}\} the content is shown. The smallest width is \cs{quantGapWidth}.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+$E=h\cdot$ \quantGap{$f$}\quad
+{\hhgymset{solutions}$E=h\cdot$ \quantGap{$f$}}
+\end{tkzexample}
+\hhgymCommon{settings}
+\input{hhgym-quantum-doc-styles}

@@ -1,0 +1,24 @@
+%% hhgymquantumlibraryworksheet.code.tex -- Bibliothek worksheet von hhgym-quantum
+%% Aufgaben mit umschaltbarer Loesung (\hhgymset{solutions=true}):
+%%   \quantTask[<Optionen>]{<Name>}          Zufallsaufgabe mit Text und Bild
+%%   \quantSolution[always]  {<Name>}        Loesungsweg dazu
+%%   \quantSheet[<Optionen>]{<Name>}         mehrere Aufgaben <Name>-1, <Name>-2, ...
+%%   \quantBlank[<Optionen>]{<Gegenstand>}{<Groesse>}  Luecke mit Wert
+%% Rechnung: hhgym-quantum-worksheet.lua, hhgym-base-worksheet.lua
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+\hhgym@use@quant{photons,matter,interferometer,packets,tunnelling,spin,qubits,statistics}\makeatletter
+\quant@addpart{worksheet}
+\colorlet{quantsolutioncolor}{red!75!black}
+\newcommand\quantsheetsep{\par\medskip}
+\newcommand\quantTaskHead[1]{\textbf{#1.}\enspace}
+% Die Optionen einer Aufgabe bleiben fuer die Loesung gespeichert
+\newcommand\quantTask[2][]{%
+  \protected@edef\quant@tmp{\quant@default{quantTask}\unexpanded{#1}}%
+  \global\expandafter\let\csname quant@task@#2\endcsname\quant@tmp
+  \quant@text{quantTask}{#1}{#2}{}}
+\newcommand\quantSolution[2][]{%
+  \@ifundefined{quant@task@#2}{\PackageError{hhgym-quantum}{Aufgabe '#2' unbekannt}{}}{%
+    \edef\quant@tmp{\noexpand\quant@text{quantSolution}{\unexpanded\expandafter\expandafter\expandafter{\csname quant@task@#2\endcsname},\unexpanded{#1}}{#2}{}}\quant@tmp}}
+\newcommand\quantSheet[2][]{\quant@text{quantSheet}{#1}{#2}{}}
+\newcommand\quantBlank[3][]{\quantGap{\quantValue[#1]{#2}{#3}}}
+\endinput

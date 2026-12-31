@@ -10,7 +10,8 @@ des Wasserstoffs. Dazu schreibt er Werte und Rechenwege.
 
 Bibliotheken ergänzen Termschemata mit berühmten Linien, Spektren, historische
 Modelle, Prozesse in der Atomhülle, Kästchenschema und Periodensystem,
-Elektronenwellen, Orbitale, Arbeitsblätter und Filme.
+Elektronenwellen, Orbitale, Moleküle, Arbeitsblätter und Filme. Potentialtöpfe,
+Photoeffekt und Spin zeichnet [hhgym-quantum](../hhgym-quantum/).
 
 ## Dokumentation
 
@@ -49,11 +50,11 @@ Laden mit `\usepackage[terms,spectra]{hhgym-atom}` oder `\hhgymuselibrary{atom}{
 |---|---|---|
 | `terms` | `\atomTerms`, `\atomDefineTerms`, `\atomLines`, `\atomHyperfine` | Termschemata, berühmte Linien, Laser, Hyperfeinstruktur |
 | `spectra` | `\atomSpectrum`, `\atomFranckHertz`, `\atomXraySpectrum`, `\atomMoseley` | Spektren, Franck-Hertz-Versuch, Röntgenstrahlung |
-| `history` | `\atomTimeline`, `\atomCompare`, `\atomScattering` | historische Modelle, Rutherfordscher Streuversuch |
+| `history` | `\atomTimeline`, `\atomCompare`, `\atomScattering`, `\atomStandingWave` | historische Modelle, Rutherfordscher Streuversuch, stehende Elektronenwellen |
 | `reactions` | `\atomReaction`, `\atomDefineReaction` | Ionisation, Anregung, Rekombination, Auger-Effekt |
 | `configuration` | `\atomBoxes`, `\atomFillingOrder`, `\atomPeriodicTable`, `\atomIonisation` | Kästchenschema, Periodensystem, Ionisierungsenergien |
-| `quantum` | `\atomStandingWave`, `\atomWell`, `\atomRadial` | stehende Wellen, Potentialtopf, Radialfunktionen |
-| `orbitals` | `\atomOrbital`, `\atomHybrid` | Orbitale als Fläche, Punktwolke, Dichte, Höhenlinien |
+| `orbitals` | `\atomOrbital`, `\atomHybrid`, `\atomRadial` | Orbitale als Fläche, Punktwolke, Dichte, Höhenlinien, Radialfunktionen |
+| `molecules` | `\atomBond`, `\atomMolecularLevels`, `\atomMoleculeCurve`, `\atomMolecule` | Bindungen, Molekülorbital-Schema, Schwingung und Rotation, räumlicher Bau |
 | `worksheet` | `\atomTask`, `\atomSolution`, `\atomSheet`, `\atomBlank` | Aufgaben mit Zufallszahlen und Lösungen |
 | `animation` | `\atomStages`, `\atomPlay`, `\atomSlides`, `\atomFilm`, `\atomFrames`, `\atomAnimate` | Schritte, Folien und Filme |
 

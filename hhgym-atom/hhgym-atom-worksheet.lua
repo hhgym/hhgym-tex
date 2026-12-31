@@ -130,19 +130,26 @@ return function(T)
         "An $\\alpha$ particle of $" .. T.fixed(C, En, 1) .. "\\,\\mathrm{MeV}$ heads straight for a nucleus of " .. e.en:lower() .. " ($Z=" .. e.z .. "$). How close does it get?"), nil,
       { eq("d=\\dfrac{2Ze^2}{4\\pi\\varepsilon_0E}", T.sig(C, d, 3) .. "\\,\\mathrm{fm}") }
   end
-  function tasks.well(r, en)
+  tasks["bond order"] = function(r, en)
+    local s = r.pick { "H2", "He2+", "N2", "O2", "O2-", "F2", "B2", "C2", "N2+", "CO", "NO" }
+    local z, single = T.bondorder(s)
     local C = ctx(en)
-    local L, n = r.int(6, 15) / 10, r.int(2, 5)
-    local dE = T.W.box(n + 1, L) - T.W.box(n, L)
-    return say(en, "Ein Farbstoffmolekül wird als Potentialtopf der Länge $" .. T.fixed(C, L, 1) .. "\\,\\mathrm{nm}$ mit $" .. 2 * n .. "$ Elektronen beschrieben. Welche Wellenlänge nimmt es beim Übergang vom höchsten besetzten in das nächste Niveau auf?",
-        "A dye molecule is described as a potential well of length $" .. T.fixed(C, L, 1) .. "\\,\\mathrm{nm}$ with $" .. 2 * n .. "$ electrons. Which wavelength does it absorb in the transition from the highest occupied level to the next?"),
-      "\\atomWell[electrons=" .. 2 * n .. ", levels=" .. n + 1 .. ", show=none, height=4, width=3, labels=none]{" .. L .. "}",
-      { eq("\\Delta E=\\dfrac{h^2}{8mL^2}\\cdot(" .. n + 1 .. "^2-" .. n .. "^2)", T.electronvolt(C, dE, 3)), eq("\\lambda=hc/\\Delta E", T.length(C, V.wavelength(dE), 3)) }
+    return say(en, "Fülle das Molekülorbital-Schema von " .. T.math(T.chem(s)) .. " aus. Bestimme die Bindungsordnung und gib an, ob das Teilchen paramagnetisch ist.",
+        "Fill in the molecular orbital diagram of " .. T.math(T.chem(s)) .. ". Find the bond order and state whether the particle is paramagnetic."),
+      "\\atomMolecularLevels[blank, height=" .. (s:find("H") and 3 or 5) .. "]{" .. s .. "}",
+      { { label = say(en, "Bindungsordnung", "bond order"), text = T.math(T.dec(C, ("%g"):format(z))) }, { label = say(en, "paramagnetisch", "paramagnetic"), text = single > 0 and say(en, "ja", "yes") or say(en, "nein", "no") }, picture = true }
+  end
+  tasks["force constant"] = function(r, en)
+    local C = ctx(en)
+    local M = T.diatomic(r.pick { "HCl", "HF", "CO", "NO" })
+    return say(en, "Die Schwingung des Moleküls " .. T.math(T.chem(M.name)) .. " gehört zur Wellenzahl $" .. ("%d"):format(floor(M.we + 0.5)) .. "\\,\\mathrm{cm^{-1}}$, seine reduzierte Masse ist $" .. T.sig(C, M.mu, 4) .. "\\,\\mathrm{kg}$. Berechne die Frequenz und die Federkonstante der Bindung.",
+        "The vibration of the molecule " .. T.math(T.chem(M.name)) .. " belongs to the wavenumber $" .. ("%d"):format(floor(M.we + 0.5)) .. "\\,\\mathrm{cm^{-1}}$, its reduced mass is $" .. T.sig(C, M.mu, 4) .. "\\,\\mathrm{kg}$. Find the frequency and the spring constant of the bond."), nil,
+      { eq("f=c\\,\\tilde\\nu", T.hertz(C, 299792458 * M.we * 100, 3)), eq("k=\\mu(2\\pi f)^2", T.sig(C, M.k, 3) .. "\\,\\mathrm{N/m}") }
   end
   for k, f in pairs(tasks) do                              -- Dezimalkomma in den Formeln nur im Deutschen
     tasks[k] = function(r, en, m, q)
       local a, b, s = f(r, en, m, q)
-      if en then for _, e in ipairs(s) do if e.formula then e.formula = e.formula:gsub("(%d){,}(%d)", "%1.%2") end end end
+      if en then for _, e in ipairs(s) do if e.formula then e.formula = e.formula:gsub("(%d){,}(%d)", "%1.%2") end if type(e.text) == "string" then e.text = e.text:gsub("(%d){,}(%d)", "%1.%2") end end end
       return a, b, s
     end
   end

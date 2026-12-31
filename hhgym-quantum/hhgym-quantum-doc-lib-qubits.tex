@@ -1,0 +1,79 @@
+% hhgym-quantum, Bibliothek / library qubits
+\hhgymLibrarySection{qubits}{\de{Qubits und Schaltungen}\en{qubits and circuits}}\label{sec:qubits}
+
+\subsection{\de{Zustände angeben}\en{Stating states}}\label{sec:qubit}
+\de{Einen Zustand nennt man mit \texttt{0}, \texttt{1}, \texttt{+}, \texttt{-}, \texttt{i}, \texttt{-i} oder mit den Winkeln $\vartheta/\varphi$ auf der Bloch-Kugel, etwa \texttt{60/40}.}\en{A state is given by \texttt{0}, \texttt{1}, \texttt{+}, \texttt{-}, \texttt{i}, \texttt{-i} or by the angles $\vartheta/\varphi$ on the Bloch sphere, such as \texttt{60/40}.}
+
+\hhgymMacroSection{quantBloch}
+\begin{NewMacroBox}{quantBloch}{\quantDocOptions\marg{\de{Zustand}\en{state}}}
+\de{Zeichnet den Zustand auf der Bloch-Kugel und, wenn man will, seinen Weg bei Gattern.}\en{Draws the state on the Bloch sphere and, if wanted, its path under gates.}
+\begin{hhgymTable}
+\OptHead
+\TOline{gates}{---}{\de{Gatter nacheinander: \texttt{H}, \texttt{X}, \texttt{Y}, \texttt{Z}, \texttt{S}, \texttt{T}}\en{gates one after the other: \texttt{H}, \texttt{X}, \texttt{Y}, \texttt{Z}, \texttt{S}, \texttt{T}}}
+\TOline{step angle}{180}{\de{das letzte Gatter nur bis zu diesem Winkel, für Filme}\en{the last gate only up to this angle, for films}}
+\TOline{view}{\{25\}\{18\}}{\de{Blickrichtung: Azimut und Höhe in Grad}\en{direction of view: azimuth and elevation in degrees}}
+\TOline{size}{2}{\de{Radius in cm}\en{radius in cm}}
+\TOline{angles}{\quantDocAuto}{\de{die Winkel $\vartheta$ und $\varphi$ einzeichnen}\en{draw the angles $\vartheta$ and $\varphi$}}
+\TOline{axes}{true}{\de{mit \texttt{false} ohne Achsen}\en{with \texttt{false} without axes}}
+\TOline{equator}{true}{\de{mit \texttt{false} ohne Äquator}\en{with \texttt{false} without the equator}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantBloch{60/40}\quad\quantBloch[gates={H,S}]{0}
+\end{tkzexample}
+
+\hhgymMacroSection{quantMeasure}
+\begin{NewMacroBox}{quantMeasure}{\quantDocOptions\marg{\de{Zustand}\en{state}}}
+\de{Misst einen Zustand oft hintereinander und vergleicht die Häufigkeiten mit den Wahrscheinlichkeiten. Bei \texttt{view=polariser} ist das Argument die Polarisation des Photons in Grad, gemessen von der Senkrechten.}\en{Measures a state many times and compares the frequencies with the probabilities. With \texttt{view=polariser} the argument is the polarisation of the photon in degrees, measured from the vertical.}
+\begin{hhgymTable}
+\OptHead
+\TOline{view}{histogram}{\de{\texttt{histogram}: Häufigkeiten; \texttt{polariser}: Photon am Polarisationsfilter}\en{\texttt{histogram}: frequencies; \texttt{polariser}: photon at a polarising filter}}
+\TOline{basis}{z}{\de{Basis der Messung: \texttt{z}, \texttt{x} oder \texttt{y}}\en{basis of the measurement: \texttt{z}, \texttt{x} or \texttt{y}}}
+\TOline{shots}{100}{\de{Zahl der Messungen}\en{number of measurements}}
+\TOline{analyser}{45}{\de{Winkel des Filters in Grad}\en{angle of the filter in degrees}}
+\quantDocSeed
+\quantDocSize{3.4}{3}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantMeasure[shots=20]{60/0}\quad\quantMeasure[shots=2000]{60/0}\par
+\quantMeasure[view=polariser, analyser=30]{0}
+\end{tkzexample}
+
+\hhgymMacroSection{quantKey}
+\begin{NewMacroBox}{quantKey}{\quantDocOptions\marg{\de{Zahl}\en{number}}}
+\de{Tabelle zum Schlüsselaustausch BB84 mit so vielen Photonen: Bits und Basen von Alice, Basen und Ergebnisse von Bob, gemeinsamer Schlüssel.}\en{Table for the key exchange BB84 with this many photons: bits and bases of Alice, bases and results of Bob, common key.}
+\begin{hhgymTable}
+\OptHead
+\TOline{eavesdropper}{false}{\de{Eve hört mit; falsche Bits sind markiert}\en{Eve listens; wrong bits are marked}}
+\TOline{blank}{false}{\de{Ergebnisse leer lassen; mit \texttt{solutions} gefüllt}\en{leave the results empty; filled with \texttt{solutions}}}
+\TOline{cell}{0.62}{\de{Breite einer Zelle in cm}\en{width of a cell in cm}}
+\quantDocSeed
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantKey{12}\par
+\quantKey[eavesdropper, seed=4]{12}
+\end{tkzexample}
+
+\hhgymMacroSection{quantCircuit}
+\begin{NewMacroBox}{quantCircuit}{\quantDocOptions\marg{\de{Gatter}\en{gates}}}
+\de{Zeichnet eine Schaltung und rechnet ihr Ergebnis aus. Die Qubits sind von oben nach unten nummeriert.}\en{Draws a circuit and calculates its result. The qubits are numbered from top to bottom.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{H 1}{H, X, Y, Z, S, T}{\de{Gatter auf ein Qubit}\en{gate on one qubit}}
+\TAline{CNOT 1 2}{CNOT, CZ}{\de{gesteuertes Gatter: erst das steuernde, dann das gesteuerte Qubit}\en{controlled gate: first the control, then the target qubit}}
+\TAline{M 1}{M}{\de{Messung}\en{measurement}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{input}{0\dots0}{\de{Eingangszustand, etwa \texttt{01}}\en{input state, such as \texttt{01}}}
+\TOline{qubits}{\quantDocAuto}{\de{Zahl der Qubits, höchstens 6}\en{number of qubits, at most 6}}
+\TOline{result}{true}{\de{mit \texttt{false} ohne Ergebnis}\en{with \texttt{false} without the result}}
+\TOline{spacing}{0.95}{\de{Abstand der Leitungen in cm}\en{distance of the wires in cm}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\quantCircuit{H 1, CNOT 1 2}\par
+\quantCircuit{H 1, CNOT 1 2, CNOT 2 3, M 1, M 2, M 3}
+\end{tkzexample}

@@ -1,0 +1,44 @@
+%% hhgymquantumlibraryanimation.code.tex -- Bibliothek animation von hhgym-quantum
+%% Copyright (C) 2026. LPPL 1.3c oder spaeter.
+%%
+%% \quantStages[<Optionen>]{<Inhalt>}      alle Schritte nebeneinander (zum Drucken)
+%% \quantPlay[<Optionen>]{<Inhalt>}        Film: ein Schritt (step) je Bild, Neues hervorgehoben
+%% \quantSlides[start=1]{<Inhalt>}         ein Schritt je Folie (Klasse beamer)
+%% \quantFilm[<Optionen>]{<Name>}          fertiger Film; mit Stern als Bildfolge
+%% \quantAnimate[<Optionen>]{<Inhalt>}     Film, in dem \quantTime von from bis to laeuft
+%% \quantFrames[<Optionen>]{<Inhalt>}      dasselbe als Bildfolge
+%% \quantTime, \quantFrame                 laufender Wert, Nummer des Bildes
+%% Der gemeinsame Teil steht in hhgym-base: hhgym-base-film.code.tex und hhgym-base-steps.code.tex.
+\input{hhgym-base-film.code.tex}
+\hhgym@newfilm{quant}{}{none}{\hhgym@sclock{quant}$\pgfmathprintnumber[assume math mode]{\quantTime}$}{same size}{}
+\input{hhgym-base-steps.code.tex}
+\hhgym@newsteps{quant}{hhgym-quantum}{quantStages}{\hhgymuselibrary{quantum}}
+
+%--------------------------------------------------------------------------
+% Fertige Filme
+%--------------------------------------------------------------------------
+\hhgym@deffilm{quant}{levels}{quantDraw}{}{4}{columns=4, frames=4, fps=1}%
+  {\quantDraw[step=\quantFrame, height=4, width=1, \hhgym@ffigure]{well}}
+\hhgym@deffilm{quant}{doublewell}{quantDraw}{}{4}{columns=2, frames=15, from=0.4, to=0.05, fps=5}%
+  {\quantDraw[gap=\quantTime, levels=4, height=4, \hhgym@ffigure]{double well}}
+\hhgym@deffilm{quant}{hits}{quant@lib@matter@loaded}{matter}{4}{columns=2, frames=20, from=10, to=1500, fps=4}%
+  {\quantDoubleSlit[hits=\quantTime, \hhgym@ffigure]{electron}}
+\hhgym@deffilm{quant}{phase}{quant@lib@interferometer@loaded}{interferometer}{4}{columns=2, frames=18, from=0, to=360, cyclic, fps=4}%
+  {\quantInterferometer[phasors, \hhgym@ffigure]{\quantTime}}
+\hhgym@deffilm{quant}{tunnel}{quant@lib@packets@loaded}{packets}{4}{columns=2, frames=25, from=0, to=4, fps=8}%
+  {\quantEvolution[time=\quantTime, height=2.4, \hhgym@ffigure]{barrier}}
+\hhgym@deffilm{quant}{oscillator}{quant@lib@packets@loaded}{packets}{4}{columns=2, frames=24, from=0, to=12.566, cyclic, fps=8}%
+  {\quantEvolution[time=\quantTime, height=2.4, show=both, \hhgym@ffigure]{harmonic}}
+\hhgym@deffilm{quant}{precession}{quant@lib@spin@loaded}{spin}{4}{columns=4, frames=16, from=0, to=360, cyclic, fps=8}%
+  {\quantSpin[view=precession, angle=\quantTime, \hhgym@ffigure]{1/2}}
+\hhgym@deffilm{quant}{gate}{quant@lib@qubits@loaded}{qubits}{4}{columns=4, frames=13, from=0, to=180, fps=6}%
+  {\quantBloch[gates=H, step angle=\quantTime, \hhgym@ffigure]{0}}
+\hhgym@deffilm{quant}{key}{quant@lib@qubits@loaded}{qubits}{3}{columns=2, frames=7, fps=1}%
+  {\quantKey[step=\quantFrame, \hhgym@ffigure]{8}}
+\hhgym@deffilm{quant}{teleport}{quant@lib@entanglement@loaded}{entanglement}{5}{columns=3, frames=5, fps=1}%
+  {\quantTeleport[step=\quantFrame, \hhgym@ffigure]{}}
+\hhgym@deffilm{quant}{cooling}{quant@lib@statistics@loaded}{statistics}{4}{columns=4, frames=16, from=1.4, to=0.1, fps=5}%
+  {\quantCondensate[\hhgym@ffigure]{\quantTime}}
+\hhgym@deffilm{quant}{bands}{quant@lib@bands@loaded}{bands}{4}{columns=2, frames=6, fps=1}%
+  {\quantBands[step=\quantFrame, \hhgym@ffigure]{1,2,3,4,8}}
+\endinput

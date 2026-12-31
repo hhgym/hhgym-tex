@@ -10,7 +10,7 @@ return function(T)
   local max, min, floor, abs, cos, sin, rad, sqrt, pi = math.max, math.min, math.floor, math.abs, math.cos, math.sin, math.rad, math.sqrt, math.pi
   T.models = {}
   T.modellibs = { democritus = "history", dalton = "history", thomson = "history", rutherford = "history", sommerfeld = "history",
-    nagaoka = "history", cloud = "history", orbital = "orbitals", wave = "quantum" }
+    nagaoka = "history", cloud = "history", orbital = "orbitals", wave = "history" }
   local function pol(r, w) return { r * cos(rad(w)), r * sin(rad(w)) } end
   T.pol = pol
 

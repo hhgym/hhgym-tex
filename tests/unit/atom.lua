@@ -18,3 +18,7 @@ for _, l in ipairs { { "sodium D", 1, 589.59 }, { "sodium D", 2, 589.00 }, { "He
   T.near(V.air(V.wavelength(V.resolve(V.scheme(F.scheme), F.parts)[l[2]].dE)), l[3], 3e-5, l[1])
 end
 for _, n in ipairs(V.lines) do local F = V.line(n) T.ok(#V.resolve(V.scheme(F.scheme), F.parts) > 0, "Linie " .. n) end
+local A = T.load("hhgym-atom")
+A.load("molecules")
+for s, z in pairs { H2 = 1, ["He2+"] = 0.5, N2 = 3, O2 = 2, ["O2+"] = 2.5, F2 = 1, NO = 2.5, CO = 3, HF = 1 } do T.near((A.bondorder(s)), z, 1e-9, "Bindungsordnung " .. s) end
+T.near(A.diatomic("HCl").re, 127.46, 1e-3) T.near(A.diatomic("HCl").k, 516, 3e-3)

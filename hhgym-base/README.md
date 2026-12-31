@@ -32,7 +32,8 @@ wirken bis zum Ende der Gruppe):
 | `hhgym-base-inequalities.lua` | Punktmengen der Ebene aus Gleichungen und Ungleichungen: lesen, in Flächen, Bögen und Ecken zerlegen, entscheiden, welche Ränder und Ecken dazugehören; genutzt von hhgym-sets |
 | `hhgym-base-euclidean.lua` | euklidischen Algorithmus zeichnen: Divisionskette, Rückwärtseinsetzen, Rechteck mit Quadraten; gerechnet wird mit `hhgym-cas-euclidean.lua`; genutzt von hhgym-arithmetic und hhgym-numerics |
 | `hhgym-base-steps.code.tex` | Schritte einer Figur nebeneinander, als Film und auf Folien, fertige Filme (`\hhgym@newsteps`, `\hhgym@deffilm`); genutzt von hhgym-arithmetic und hhgym-numerics |
-| `hhgym-base-levels.lua` | Energieniveaus für alle Pakete: Beschriftungen ohne Überlappung, Achsen, Photon als Welle, Lupe; genutzt von hhgym-atom |
+| `hhgym-base-levels.lua` | Energieniveaus für alle Pakete: Beschriftungen ohne Überlappung, Achsen, Photon als Welle, Lupe; genutzt von hhgym-atom und hhgym-quantum |
+| `hhgym-base-figure.lua`, `hhgym-base-figure.code.tex` | Rahmen für Pakete, deren Befehle einzelne Bilder, Werte und Rechenwege liefern: Aufruf, Cache, Zahlen, Achsen, Rechenwege, Bibliotheken (`\hhgym@newfigures`); genutzt von hhgym-atom und hhgym-quantum |
 | `hhgym-base-place.lua` | Lage der Beschriftungen für alle Pakete: `pos` und `dist` lesen (`0.3 below`, `0.3 from B`, `x=2.5`, Winkel, Längen), Lage an Punkt und Kurve; für TikZ-Knoten mit `Pl.tikz`; genutzt von allen Paketen, die beschriften |
 | `hhgym-base-table.lua` | Tabellen zeichnen, Textbreiten schätzen, Lücken auswählen (`gapset`), runde Achsenteilung (`nice`); genutzt von hhgym-arithmetic, -numerics, -complex, -lux und -relativity |
 | `hhgym-base-pascal.lua` | zeichnet das Pascalsche Dreieck; genutzt von hhgym-arithmetic und hhgym-stochastics |

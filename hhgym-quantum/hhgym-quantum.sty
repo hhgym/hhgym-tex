@@ -1,0 +1,130 @@
+%% hhgym-quantum.sty -- Quantenphysik: Potentiale und Zustaende, Photonen, Materiewellen, Spin, Qubits, Verschraenkung
+%%
+%% Version und Datum: \ProvidesPackage (unten), einzige Stelle
+%% Teil der Sammlung hhgym-tex: https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig
+%%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
+%% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
+%%
+%% Kern: Quantenobjekte (Photon, Elektron, Neutron, Atome, C60) mit Wellenlaenge, Impuls
+%% und Energie; Potentiale mit ihren Zustaenden; Werte und Rechenwege.
+%% Bibliotheken: photons (Photoeffekt, LEDs, Compton-Effekt), matter (Elektronenbeugung,
+%% Doppelspalt), interferometer (einzelne Photonen am Strahlteiler), packets (Wellenpakete,
+%% Unbestimmtheit), tunnelling (Tunneleffekt), spin (Stern-Gerlach, Zeeman, Rabi), qubits
+%% (Bloch-Kugel, Messung, BB84), entanglement (Bell, CHSH, Teleportation), precision
+%% (Feinstruktur, Lamb-Verschiebung), statistics (Fermi- und Bose-Verteilung), bands
+%% (Energiebaender), worksheet (Arbeitsblaetter), animation (Schritte und Filme).
+%% Atome, Spektren und den Franck-Hertz-Versuch zeichnet hhgym-atom, das mitgeladen wird.
+%% Die Rechnung erledigen hhgym-quantum*.lua (Cache \jobname-quant<n>.tex, siehe hhgym-base).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-quantum}[2026/12/31 v0.1 Quantenphysik mit TikZ]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+\RequirePackage{hhgym-atom}[2026/12/31]
+\hhgym@needs{hhgym-quantum}{hhgym-cas}
+\hhgym@needs{hhgym-quantum}{hhgym-lux}
+\hhgym@needs{hhgym-quantum}{hhgym-atom}
+\input{hhgym-base-figure.code.tex}
+\hhgym@newfigures{quant}{hhgym-quantum}{photons,matter,interferometer,packets,tunnelling,spin,qubits,entanglement,precision,statistics,bands,worksheet,animation}
+\let\hhgym@use@quantum\hhgym@use@quant
+\@onlypreamble\hhgym@use@quantum
+\def\quant@liblist{}
+\DeclareOption*{\edef\quant@liblist{\quant@liblist\ifx\quant@liblist\@empty\else,\fi\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{quantviolet}{RGB}{98,60,160}
+\colorlet{quantcolor}{quantviolet}
+\colorlet{quantparticle}{blue!65!cyan!85!black}
+\colorlet{quantcurrent}{orange!85!black}      % Neues bei highlight
+\colorlet{quantbeam}{red!80!black}
+\tikzset{
+  % Potentiale und Zustaende
+  quant wall/.style={draw=none, fill=black!12},
+  quant potential/.style={draw=black, line width=1.1pt},
+  quant level/.style={draw=black!70, line width=0.6pt},
+  quant wave/.style={draw=quantcolor, line width=1pt},
+  quant density/.style={draw=red!70!black, fill=red!70!black, fill opacity=0.18, line width=0.6pt},
+  quant level label/.style={inner sep=1pt, font=\footnotesize},
+  quant label line/.style={draw=black!50, line width=0.3pt},
+  quant spin arrow/.style={draw=quantparticle, line width=0.9pt, -{Stealth[length=4.5pt]}},
+  quant measure/.style={draw=black, line width=0.4pt, {Stealth[length=3pt]}-{Stealth[length=3pt]}},
+  % Achsen und Kurven
+  quant axis/.style={draw=black, line width=0.6pt},
+  quant axis arrow/.style={-{Stealth[length=5pt]}},
+  quant axis label/.style={inner sep=2pt, font=\footnotesize},
+  quant tick/.style={draw=black, line width=0.5pt},
+  quant tick label/.style={inner sep=1pt, font=\scriptsize},
+  quant grid/.style={draw=black!15, line width=0.3pt},
+  quant curve/.style={draw=quantcolor, line width=1pt, line join=round},
+  quant second curve/.style={draw=black!55, line width=0.8pt, densely dashed},
+  quant area/.style={draw=none, fill=quantcolor!22},
+  quant guide/.style={draw=black!50, line width=0.4pt, densely dashed},
+  quant series 1/.style={draw=quantcolor}, quant series 2/.style={draw=red!75!black}, quant series 3/.style={draw=teal!80!black},
+  quant series 4/.style={draw=orange!90!black}, quant series 5/.style={draw=black!65},
+  quant bar/.style={draw=quantcolor!80!black, fill=quantcolor!30, line width=0.4pt},
+  quant point/.style={circle, inner sep=0pt, minimum size=4pt, fill=quantcolor, draw=none},
+  % Versuchsaufbau
+  quant label/.style={inner sep=1.5pt, font=\footnotesize, align=center},
+  quant block/.style={draw=black, fill=black!6, line width=0.6pt, rounded corners=1pt},
+  quant source/.style={draw=black, fill=black!15, line width=0.6pt},
+  quant detector/.style={draw=black, fill=white, line width=0.7pt},
+  quant detector on/.style={fill=yellow!70!orange},
+  quant splitter/.style={draw=cyan!60!black, line width=1.6pt},
+  quant mirror/.style={draw=black!75, line width=2.2pt},
+  quant removed/.style={densely dotted, line width=0.7pt},
+  quant glass/.style={draw=cyan!60!black, fill=cyan!15, line width=0.5pt},
+  quant beam/.style={draw=quantbeam, line width=0.8pt},
+  quant beam arrow/.style={-{Stealth[length=5pt]}},
+  quant screen/.style={draw=black, fill=black!8, line width=0.6pt},
+  quant arrow/.style={draw=black, line width=0.8pt, -{Stealth[length=5pt]}},
+  quant wire/.style={draw=black, line width=0.6pt},
+  quant particle/.style={circle, inner sep=0pt, minimum size=4.6pt, fill=quantparticle, draw=none},
+  quant hit/.style={draw=quantcolor!85!black, line width=1.3pt, line cap=round},
+  % gemeinsam
+  quant text/.style={inner sep=1pt, font=\small},
+  quant solution/.style={text=red!80!black},
+  quant covered/.style={transparency group, opacity=0},
+  quant current/.style={text=quantcurrent, draw=quantcurrent},
+}
+% Schwarzweissdruck: was nur an der Farbe zu erkennen ist, bekommt eine andere Form
+\def\quant@bwstyles{\atom@bwstyles\tikzset{
+  quant wave/.append style={draw=black}, quant curve/.append style={draw=black}, quant density/.append style={draw=black, fill=black},
+  quant series 1/.append style={draw=black}, quant series 2/.append style={draw=black, densely dashed},
+  quant series 3/.append style={draw=black, densely dotted}, quant series 4/.append style={draw=black, dash dot}, quant series 5/.append style={draw=black!50},
+  quant area/.append style={fill=black!15}, quant bar/.append style={draw=black, fill=black!20},
+  quant beam/.append style={draw=black}, quant hit/.append style={draw=black}, quant spin arrow/.append style={draw=black},
+  quant splitter/.append style={draw=black!50}, quant glass/.append style={draw=black, fill=black!8},
+  quant detector on/.append style={fill=black!35}, quant particle/.append style={fill=black}, quant point/.append style={fill=black},
+  quant current/.append style={text=black, draw=black, line width=1.6pt, font=\bfseries\boldmath}}}
+
+%--------------------------------------------------------------------------
+% Kern
+%--------------------------------------------------------------------------
+\newcommand\quantDraw[2][]{\quant@drawsubject{quantDraw}{#1}{#2}}
+\newcommand\quantValue[3][]{\quant@text{quantValue}{#1}{#2}{\quant@arg{#3}}}
+\newcommand\quantSteps[3][]{\quant@text{quantSteps}{#1}{#2}{\quant@arg{#3}}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken: \usepackage[photons]{hhgym-quantum} oder \hhgymuselibrary{quantum}{photons}; all laedt alle
+%--------------------------------------------------------------------------
+\AtBeginDocument{%
+  \quant@missing{photons}{Photoeffect,Photocell,LED,Compton}%
+  \quant@missing{matter}{DiffractionTube,Bragg,DavissonGermer,DoubleSlit}%
+  \quant@missing{interferometer}{BeamSplitter,Interferometer}%
+  \quant@missing{packets}{Packet,Uncertainty,Evolution}%
+  \quant@missing{tunnelling}{Barrier,Transmission,STM,AlphaDecay}%
+  \quant@missing{spin}{SternGerlach,Spin,Zeeman,Rabi}%
+  \quant@missing{qubits}{Bloch,Measure,Key,Circuit}%
+  \quant@missing{entanglement}{Bell,Correlation,Teleport}%
+  \quant@missing{precision}{FineStructure,LambShift,TwoPhoton}%
+  \quant@missing{statistics}{Occupation,Distribution,Condensate,HongOuMandel}%
+  \quant@missing{bands}{Bands}%
+  \quant@missing{worksheet}{Sheet,Task,Solution,Blank}%
+  \quant@missing{animation}{Stages,Play,Slides,Film,Animate,Frames}}
+\ifx\quant@liblist\@empty\else
+  \expandafter\hhgym@use@quant\expandafter{\quant@liblist}
+\fi
+\endinput
