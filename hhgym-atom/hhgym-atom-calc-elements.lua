@@ -166,6 +166,11 @@ function E.get(s)
   return index[s] or index[s:lower()]
 end
 
+-- Massen anderer Isotope in u (AME2020, gerundet); sonst Schaetzung: 1 u je Neutron neben dem Hauptisotop
+local isotopes = { ["H-2"] = 2.014102, ["H-3"] = 3.016049, ["He-3"] = 3.016029, ["Li-6"] = 6.015123, ["B-10"] = 10.012937, ["C-13"] = 13.003355, ["C-14"] = 14.003242,
+  ["N-15"] = 15.000109, ["O-17"] = 16.999132, ["O-18"] = 17.999160, ["Cl-37"] = 36.965903, ["K-40"] = 39.963998, ["Rb-87"] = 86.909181, ["U-235"] = 235.043930 }
+function E.isotopemass(e, a) return a == e.a and e.mass or isotopes[e.sym .. "-" .. a] or e.mass + a - e.a end
+
 local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 function E.species(s)
   local t = trim(tostring(s)):gsub("[{}$^]", "")
@@ -186,7 +191,7 @@ function E.species(s)
   a = a or e.a
   if a < e.z then return nil, "Massenzahl " .. a .. " ist kleiner als die Ordnungszahl von " .. e.sym end
   if charge > e.z then return nil, e.sym .. " hat nur " .. e.z .. " Elektronen" end
-  return { e = e, z = e.z, a = a, n = a - e.z, charge = charge, electrons = e.z - charge }
+  return { e = e, z = e.z, a = a, mass = E.isotopemass(e, a), n = a - e.z, charge = charge, electrons = e.z - charge }
 end
 
 function E.noble(z)

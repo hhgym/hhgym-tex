@@ -29,7 +29,7 @@ function O.find(name)
   local s = E.species(name)
   if not s then return nil end
   local sym = "\\mathrm{" .. s.e.sym .. "}" .. (s.charge == 0 and "" or "^{" .. (math.abs(s.charge) > 1 and math.abs(s.charge) or "") .. (s.charge > 0 and "+" or "-") .. "}")
-  return { m = s.e.mass * u, q = s.charge, sym = sym, de = s.e.de, en = s.e.en:lower(), pde = s.e.de .. "-Atome", pen = s.e.en:lower() .. " atoms", element = s }
+  return { m = s.mass * u, q = s.charge, sym = sym, de = s.e.de, en = s.e.en:lower(), pde = s.e.de .. "-Atome", pen = s.e.en:lower() .. " atoms", element = s }
 end
 
 local function finish(ob, p)

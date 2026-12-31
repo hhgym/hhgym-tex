@@ -22,3 +22,4 @@ local A = T.load("hhgym-atom")
 A.load("molecules")
 for s, z in pairs { H2 = 1, ["He2+"] = 0.5, N2 = 3, O2 = 2, ["O2+"] = 2.5, F2 = 1, NO = 2.5, CO = 3, HF = 1 } do T.near((A.bondorder(s)), z, 1e-9, "Bindungsordnung " .. s) end
 T.near(A.diatomic("HCl").re, 127.46, 1e-3) T.near(A.diatomic("HCl").k, 516, 3e-3)
+T.near(E.species("H-2").mass, 2.014102, 1e-6) T.near(E.species("C-14").mass, 14.003242, 1e-7) T.near(E.species("C").mass, 12, 1e-9)

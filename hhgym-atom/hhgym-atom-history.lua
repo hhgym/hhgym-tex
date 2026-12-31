@@ -31,7 +31,7 @@ return function(T)
   end
   function M.dalton(q, m, C, args)
     local s, R = setup(q, m, C, args)
-    if not m.size then R = 0.55 + 0.16 * s.e.mass ^ (1 / 3) end
+    if not m.size then R = 0.55 + 0.16 * s.mass ^ (1 / 3) end
     ball(C.o, "atom solid ball, atom dalton ball", { 0, 0 }, R)
     if m.labels ~= "none" then C.o:node("atom dalton label", { 0, 0 }, T.math("\\mathrm{" .. s.e.sym .. "}")) end
     finish(C, m, s, R)

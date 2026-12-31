@@ -46,7 +46,7 @@ return function(T)
 
   local simple = {
     Z = function(s) return s.z end, A = function(s) return s.a end, N = function(s) return s.n end, charge = function(s) return s.charge end,
-    electrons = function(s) return s.electrons end, mass = function(s) return s.e.mass end, period = function(s) return s.e.period end,
+    electrons = function(s) return s.electrons end, mass = function(s) return s.mass end, period = function(s) return s.e.period end,
     group = function(s) return s.e.group end, electronegativity = function(s) return s.e.en_pauling end, valence = function(s) return E.valence(s.z) end,
     shells = function(s) return #E.shells(E.configuration(s.z, s.electrons)) end,
   }
