@@ -113,6 +113,11 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-equation.lua` | Gleichungen lösen (Polynome, Brüche, Wurzeln, Beträge, Exponential-, Logarithmus- und Winkelfunktionen) und lineare Gleichungssysteme, beides mit Parametern und Fallunterscheidung |
 | `hhgym-cas-steps.lua` | Rechenwege ausrichten, mit Folgepfeilen, logischem Oder und `\intertext` |
 | `hhgym-cas-absolute.lua` | Gleichungssysteme mit Beträgen durch Fallunterscheidung, auch mit Parametern |
+| `hhgym-cas-rewrite.lua` | Terme ausmultiplizieren, zerlegen und einsetzen, ein benanntes Gesetz je Zeile |
+| `hhgym-cas-fractions.lua` | Bruchterme, Definitionsmenge, Hauptnenner |
+| `hhgym-cas-powers.lua` | Rechenwege zu Potenzen, Wurzeln, Logarithmen, Zehnerpotenzen |
+| `hhgym-cas-nonlinear.lua` | nichtlineare Systeme mit zwei Unbekannten, lineare mit einem Parameter |
+| `hhgym-cas-rearrange.lua` | Formeln umstellen |
 | `hhgym-cas-inequality.lua` | Ungleichungen und Ketten lösen, Lösungen als Intervalle; mit Parametern bis Grad 2 |
 | `hhgym-cas-solution.lua` | Rechenwege: p-q-Formel, Mitternachtsformel, quadratische Ergänzung, Nullprodukt, Ersetzen; Additions-, Einsetzungs- und Gleichsetzungsverfahren |
 | `hhgym-cas-calculus.lua` | Ableitungen (auch partiell, mit Produkt-, Quotienten- und Kettenregel als Rechenweg), ein- und beidseitige Grenzwerte, Taylor- und Laurentreihen |

@@ -261,6 +261,58 @@ local function inverse(k, y, x, depth, add, open)          -- Baustein k = y
   elseif fn == "asin" or fn == "acos" or fn == "atan" then on(E.apply(fn:sub(2), y))
   else open() end
 end
+local islog = { ln = true, lg = true, lb = true, log = true }
+local function sameline(b, v) local k = kernel[v] return k.fn == b.fn and (b.fn ~= "log" or k.a == b.a and not E.has(b.a, "x")) end
+-- p = 0 mit sin u und cos u: cos^2 u = 1 - sin^2 u (oder umgekehrt), a sin u + b cos u + c = 0, sin 2x = 2 sin x cos x
+local function trigonometric(p, K, plainx, x, depth, add, open)
+  if plainx or #K < 2 then return false end
+  local same = true
+  for _, v in ipairs(K) do
+    local k = kernel[v]
+    if k.fn ~= "sin" and k.fn ~= "cos" then return false end
+    same = same and k.a == kernel[K[1]].a
+  end
+  if not same then                         -- verschiedene Winkel: Additionssaetze
+    local t = E.spread(term(p))
+    if E.text(t) == E.text(term(p)) then return false end
+    for _, v in ipairs(t.num:vars()) do if kernel[v] and has(E.var(v), x) and kernel[v].fn ~= "sin" and kernel[v].fn ~= "cos" then return false end end
+    solveterm(t, x, depth + 1, add, open)
+    return true
+  end
+  if #K ~= 2 then return false end
+  local c, s = K[1], K[2]
+  if kernel[c].fn ~= "cos" then c, s = s, c end
+  if kernel[c].fn ~= "cos" or kernel[s].fn ~= "sin" then return false end
+  for _, pair in ipairs { { c, s }, { s, c } } do
+    local B, n = p:coeffs(pair[1])
+    local even = n > 0
+    for k = 1, n, 2 do even = even and (not B[k] or B[k]:iszero()) end
+    if even then
+      local y, q = M.var("?y"), M.new(0)
+      for k = 0, n, 2 do if B[k] then q = q + B[k]:subst(pair[2], y) * (1 - y * y) ^ (k // 2) end end
+      local bad, ys = false, {}
+      solveterm(term(q), "?y", depth + 1, function(z) ys[#ys + 1] = z end, function() bad = true end)
+      if bad then open() end
+      for _, z in ipairs(ys) do
+        if z.complex then elseif z.t then inverse(kernel[pair[2]], z.t, x, depth, function(w) w.m = (w.m or 1) * z.m add(w) end, open) else open() end
+      end
+      return true
+    end
+  end
+  local B, n = p:coeffs(c)
+  if n ~= 1 or p:degree(s) ~= 1 then return false end
+  local b, A, m = term(B[1]), B[0]:coeffs(s)
+  if m ~= 1 or has(b, x) or E.has(b, x) then return false end
+  for _, v in ipairs(B[1]:vars()) do if v == s then return false end end
+  local a, d = term(A[1]), term(A[0] or M.new(0))
+  if d:iszero() or #E.symbols(a) + #E.symbols(b) + #E.symbols(d) > 0 then return false end
+  -- a sin u + b cos u = R sin(u + w)
+  local R_ = E.apply("sqrt", a * a + b * b)
+  local w = E.apply("atan", b / a)
+  if E.value(a) < 0 then R_ = -R_ end
+  inverse({ fn = "sin", a = kernel[s].a + w }, -d / R_, x, depth, add, open)
+  return true
+end
 function solveterm(t, x, depth, add, open)
   if depth > 6 then return open() end
   if t:iszero() then return end
@@ -339,6 +391,7 @@ function solveterm(t, x, depth, add, open)
             elseif s.t then inverse(k, s.t, x, depth, function(z) z.m = (z.m or 1) * s.m z.conditions = z.conditions or s.conditions found(z) end, open)
             else open() end
           end
+        elseif trigonometric(f.p, K, plainx, x, depth, found, open) then      -- erledigt
         elseif #K == 2 and not plainx and kernel[K[1]].a == kernel[K[2]].a and kernel[K[1]].fn == "cos" and kernel[K[2]].fn == "sin"
           and #D == 2 and f.p:degree(K[1]) == 1 and f.p:degree(K[2]) == 1 and not D[1].e[K[1]] ~= not D[2].e[K[1]] then
           -- a sin u + b cos u = 0
@@ -362,7 +415,7 @@ function solveterm(t, x, depth, add, open)
           for _, s in ipairs(D) do for v in pairs(s.e) do
             local b = kernel[v]
             if contains(v, x) and not (b and (b.fn == "exp" or b.fn == "pow" and not has(b.a, x))) then powers = false end
-            if contains(v, x) and not (b and b.fn == "ln" and s.e[v] == 1 and next(s.e, next(s.e)) == nil) then logs = false end
+            if contains(v, x) and not (b and islog[b.fn] and sameline(b, K[1]) and s.e[v] == 1 and next(s.e, next(s.e)) == nil) then logs = false end
           end end
           if powers then                   -- a 2^x = b 3^x: logarithmieren
             local sum, c = E.new(0), {}
@@ -383,10 +436,11 @@ function solveterm(t, x, depth, add, open)
               local v = next(s.e)
               if v and contains(v, x) then
                 if s.c.d ~= 1 or math.abs(s.c.n) > 20 then return open() end
-                prod = prod * kernel[v].a ^ s.c.n
+                prod = prod * (kernel[v].fn == "log" and kernel[v].b or kernel[v].a) ^ s.c.n
               else local m = E.new(s.c) for w, e in pairs(s.e) do m = m * E.var(w) ^ e end rest = rest + m end
             end
-            solveterm(prod - E.apply("exp", -rest), x, depth + 1, function(s) s.check = true found(s) end, open)
+            local b = kernel[K[1]]
+            solveterm(prod - (b.fn == "ln" and E.apply("exp", -rest) or (b.fn == "lg" and E.new(10) or b.fn == "lb" and E.new(2) or b.a) ^ -rest), x, depth + 1, function(s) s.check = true found(s) end, open)
           else open() end
         end
       end

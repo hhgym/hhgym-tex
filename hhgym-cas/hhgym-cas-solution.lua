@@ -290,7 +290,9 @@ end
 ------------------------------------------------------------------------
 -- Gleichungen
 ------------------------------------------------------------------------
+local origin                                 -- Ausgangsgleichung, wenn mehrmals quadriert wird
 local function check(w, l, r, x, o, candidates)          -- Probe in der Ausgangsgleichung
+  if origin then l, r = origin[1], origin[2] end
   if #candidates > 0 then w.comment(words(o, "Probe:", "Check:")) end
   for _, s in ipairs(candidates) do
     if s.t then
@@ -347,36 +349,198 @@ local function polynomials(w, l, r, x, o, method)
   end
   return polynomial(w, t, x, o, method)
 end
--- ln u + ln v = c
+-- ln u + ln v = c, ebenso lg, lb und log zu einer festen Basis
 local function logarithms(w, l, r, x, o, t)
   if #E.symbols(t) > 1 then return false end
-  local prod, rest = E.new(1), t
+  local prod, rest, first = E.new(1), t, nil
   for _, s in ipairs(t.num:terms()) do
     local v = next(s.e)
     if v and has(var(v), x) then
-      if next(s.e, v) or s.e[v] > 1 or kernel[v].fn ~= "ln" or s.c.d ~= 1 or math.abs(s.c.n) > 5 then return false end
-      prod, rest = prod * kernel[v].a ^ s.c.n, rest - var(v) * E.new(s.c)
+      if next(s.e, v) or s.e[v] > 1 or not ({ ln = 1, lg = 1, lb = 1, log = 1 })[kernel[v].fn] or kernel[v].fn == "log" and has(kernel[v].a, x) or s.c.d ~= 1 or math.abs(s.c.n) > 5 then return false end
+      first = first or kernel[v]
+      if first.fn ~= kernel[v].fn or first.fn == "log" and not (first.a == kernel[v].a) then return false end
+      prod, rest = prod * (first.fn == "log" and kernel[v].b or kernel[v].a) ^ s.c.n, rest - var(v) * E.new(s.c)
     end
   end
-  local value = E.apply("exp", -rest)
-  if not E.poly(prod, x) then return false end
+  local b = first.fn == "lg" and E.new(10) or first.fn == "lb" and E.new(2) or first.a
+  local value = first.fn == "ln" and E.apply("exp", -rest) or b ^ -rest
+  if not E.poly(prod, x) and not E.poly(term(prod.num), x) then return false end
   w.comment(words(o, "Logarithmengesetze:", "Laws of logarithms:"))
   w.imply()
-  w.put("\\ln\\left(" .. E.factortex(prod, o) .. "\\right)=" .. E.tex(-rest, o), "\\mathrm{e}^{\\ldots}")
-  if not solveline(w, prod, value, x, o) then return false end
+  local sign = ({ ln = "\\ln", lg = "\\lg", lb = "\\operatorname{lb}" })[first.fn] or "\\log_{" .. E.tex(b, o) .. "}"
+  w.put(sign .. "\\left(" .. E.factortex(prod, o) .. "\\right)=" .. E.tex(-rest, o), (first.fn == "ln" and "\\mathrm{e}" or E.tex(b, o)) .. "^{\\ldots}")
+  if prod.den:const() then if not solveline(w, prod, value, x, o) then return false end
+  else
+    w.put(E.tex(prod, o) .. "=" .. E.tex(value, o), "\\cdot " .. bracket(term(prod.den), o))
+    if not solveline(w, term(prod.num), value * term(prod.den), x, o) then return false end
+  end
   local L, all = realsolutions(prod - value, x, o)
   if not L then return false end
   w.put(solutions(all, x, o))
   check(w, l, r, x, o, L)
   return true
 end
+-- zwei Wurzeln: eine allein auf eine Seite, zweimal quadrieren
+local function tworoots(w, l, r, x, o, t, K)
+  if #K ~= 2 or kernel[K[1]].fn ~= "sqrt" or kernel[K[2]].fn ~= "sqrt" or #E.symbols(t) > 1 then return false end
+  local u = K[1]
+  local A, n = t.num:coeffs(u)
+  if n ~= 1 or t.num:degree(K[2]) ~= 1 or not A[1]:const() then return false end
+  if E.value(term(A[1])) < 0 then u = K[2] A, n = t.num:coeffs(u) if not A[1]:const() then return false end end
+  local v = -term(A[0] or M.new(0)) / term(A[1])
+  w.put(side(var(u), v, x, o), "(\\ldots)^{2}")
+  w.imply()
+  w.put(side(kernel[u].a, v ^ 2, x, o))
+  origin = { l, r }
+  local done = solveline(w, kernel[u].a, v ^ 2, x, o)
+  origin = nil
+  return done
+end
+-- a b^(..) = c d^(..): beide Seiten logarithmieren
+local function powers(w, l, r, x, o, t)
+  local D = t.num:terms()
+  if #D ~= 2 or not t.den:const() or has(term(t.den), x) then return false end
+  local S_ = {}
+  for i, s in ipairs(D) do
+    local lin, c = E.new(0), E.new(s.c)
+    for v, m in pairs(s.e) do
+      local k = kernel[v]
+      if k and k.fn == "exp" then lin = lin + k.a * m
+      elseif k and k.fn == "pow" and not has(k.a, x) then lin = lin + k.b * m * E.apply("ln", k.a)
+      elseif has(var(v), x) then return false
+      else c = c * var(v) ^ m end
+    end
+    if not has(lin, x) or not E.poly(lin, x) then return false end
+    S_[i] = { lin = lin, c = c }
+  end
+  local a, b = S_[1], S_[2]
+  if #E.symbols(a.c) + #E.symbols(b.c) > 0 then return false end
+  if E.value(a.c) * E.value(b.c) > 0 then return true end
+  if E.value(a.c) < 0 then a, b = b, a end
+  local lt, rt = E.new(0), E.new(0)
+  for i, s in ipairs(D) do local y = term(M.new(s.c)) for v, m in pairs(s.e) do y = y * var(v) ^ m end if Q.cmp(s.c, 0) > 0 then lt = y else rt = -y end end
+  w.put(side(lt, rt, x, o), "\\ln")
+  local function log(s, c) local v = E.apply("ln", c) return v + s.lin end
+  local L, R_ = log(a, a.c), log(b, -b.c)
+  w.put(side(L, R_, x, o))
+  local A, B = E.poly(L, x), E.poly(R_, x)
+  if #A > 1 or #B > 1 then return false end
+  local k = (A[1] or E.new(0)) - (B[1] or E.new(0))
+  local c = (B[0] or E.new(0)) - (A[0] or E.new(0))
+  w.put(E.tex(var(x), o) .. "\\cdot \\left(" .. E.tex(k, o) .. "\\right)=" .. E.tex(c, o), "{:}\\,\\left(" .. E.tex(k, o) .. "\\right)")
+  return true
+end
+-- Winkelfunktionen: alles durch eine ausdruecken, a sin u + b cos u als eine Sinusfunktion, Zerlegen nach dem Additionssatz
+local function trigonometric(w, l, r, x, o, t, K)
+  if not t.den:const() or #E.symbols(t) > 1 then return false end
+  local same = true
+  for _, v in ipairs(K) do
+    if kernel[v].fn ~= "sin" and kernel[v].fn ~= "cos" then return false end
+    same = same and kernel[v].a == kernel[K[1]].a
+  end
+  local function factored(t)
+    w.put(E.tex(t, o) .. "=0")
+    return products(w, t.num, x, o)
+  end
+  if not same then
+    local u = E.spread(t)
+    if E.text(u) == E.text(t) then return false end
+    w.comment(words(o, "Additionssätze:", "Addition formulas:"))
+    return factored(u)
+  end
+  if #K ~= 2 then return false end
+  local c, s = K[1], K[2]
+  if kernel[c].fn ~= "cos" then c, s = s, c end
+  local p, arg = t.num, E.tex(kernel[c].a, o)
+  local wrap = #arg > 3 and "\\left(" .. arg .. "\\right)" or "(" .. arg .. ")"
+  for _, q in ipairs { { c, s, "\\cos^{2}", "\\sin^{2}" }, { s, c, "\\sin^{2}", "\\cos^{2}" } } do
+    local B, n = p:coeffs(q[1])
+    local even = n > 0
+    for k = 1, n, 2 do even = even and (not B[k] or B[k]:iszero()) end
+    if even then
+      local z = letter(t, x)
+      local f = M.new(0)
+      for k = 0, n, 2 do if B[k] then f = f + B[k]:subst(q[2], M.var(z)) * (1 - M.var(z, 2)) ^ (k // 2) end end
+      local u = term(f)
+      local A, d = E.poly(u, z)
+      if negative(A[d]) then u = -u end
+      if E.tex(l, o):find(q[3], 1, true) or E.tex(r, o):find(q[3], 1, true) then w.comment("$" .. q[3] .. wrap .. "=1-" .. q[4] .. wrap .. "$:") end
+      w.comment(words(o, "Substitution $", "Substitution $") .. z .. "=" .. E.tex(var(q[2]), o) .. "$:")
+      local oz = options(z, o)
+      w.put(E.tex(u, oz) .. "=0")
+      if d == 1 then return false end
+      polynomial(w, u, z, oz)
+      local L = S.solve(u, z, o)
+      if not L or L[1].kind == "open" then return false end
+      w.put(solutions(L, z, oz))
+      local back = {}
+      for _, y in ipairs(L[1].solutions or {}) do
+        if not y.t then return false end
+        back[#back + 1] = { s = E.tex(var(q[2]), o) .. "=" .. E.tex(y.t, o), none = math.abs(E.value(y.t)) > 1 + 1e-12 }
+      end
+      if #back > 0 then
+        w.comment(words(o, "Rücksubstitution:", "Substituting back:"))
+        local T, no = {}, {}
+        for i, y in ipairs(back) do T[i] = y.s if y.none then no[#no + 1] = "$" .. y.s .. "$" end end
+        w.put(table.concat(T, OR))
+        if #no > 0 then w.comment(table.concat(no, ", ") .. words(o, " hat keine Lösung.", " has no solution.")) end
+      end
+      return true
+    end
+  end
+  local B, n = p:coeffs(c)
+  if n ~= 1 or p:degree(s) ~= 1 or not B[1]:const() then return products(w, p, x, o) end
+  local A = B[0]:coeffs(s)
+  local a, b, d = term(A[1]), term(B[1]), term(A[0] or M.new(0))
+  if #E.symbols(a) > 0 then return false end
+  if d:iszero() then
+    w.comment(words(o, "Wo $\\cos", "Where $\\cos") .. wrap .. words(o, "=0$ ist, gilt die Gleichung nicht. Division durch $\\cos", "=0$ the equation does not hold. Division by $\\cos") .. wrap .. "$:")
+    w.put("\\tan" .. wrap .. "=" .. E.tex(-b / a, o))
+    return true
+  end
+  local R_ = E.apply("sqrt", a * a + b * b)
+  if E.value(a) < 0 then R_ = -R_ end
+  local f = E.apply("atan", b / a)
+  local inner = "\\sin\\left(" .. E.tex(kernel[s].a + f, o) .. "\\right)"
+  w.comment("$a\\sin u+b\\cos u=\\sqrt{a^{2}+b^{2}}\\,\\sin(u+\\varphi)$" .. words(o, " mit ", " with ") .. "$\\tan\\varphi=\\frac{b}{a}$:")
+  w.put((R_ == E.new(1) and "" or E.tex(R_, o) .. "\\,") .. inner .. "=" .. E.tex(-d, o), not (R_ == E.new(1)) and divide(R_, o) or nil)
+  w.put(inner .. "=" .. E.tex(-d / R_, o))
+  return true
+end
 -- ein Baustein mit x, vorn Grad 1: a K + b = 0
-local function isolate(w, l, r, x, o, method)
+local isolate
+function isolate(w, l, r, x, o, method)
   local t = l - r
-  if not t.den:const() then return false end
+  if not t.den:const() then
+    local d = term(t.den)
+    -- tan u = c
+    for _, v in ipairs(t.den:vars()) do
+      local k = kernel[v]
+      if k and k.fn == "cos" and d == var(v) and t.num:degree(v) <= 1 and not method then
+        local si = "sin" .. v:sub(4)
+        local A, n = t.num:coeffs(si)
+        if kernel[si] and n == 1 and A[1]:const() then
+          local c = term(A[0] or M.new(0)) / var(v)
+          if not has(c, x) then local arg = E.tex(k.a, o) w.put("\\tan" .. (#arg > 3 and "\\left(" .. arg .. "\\right)" or "(" .. arg .. ")") .. "=" .. E.tex(-c / term(A[1]), o)) return true end
+        end
+      end
+    end
+    if E.above(d, o) and not method then         -- der Nenner ist immer positiv
+      w.note("\\cdot " .. bracket(d, o))
+      w.put(side(l * d, r * d, x, o))
+      return isolate(w, l * d, r * d, x, o)
+    end
+    return false
+  end
   local K, plain = {}, false
   for _, v in ipairs(t.num:vars()) do if v == x then plain = true elseif has(var(v), x) then K[#K + 1] = v end end
-  if #K > 1 and not plain and not method then return logarithms(w, l, r, x, o, t) end
+  if #K > 1 and not method and not plain then
+    if powers(w, l, r, x, o, t) then return true end
+    if kernel[K[1]].fn == "sqrt" then return tworoots(w, l, r, x, o, t, K) end
+    if kernel[K[1]].fn == "sin" or kernel[K[1]].fn == "cos" then return trigonometric(w, l, r, x, o, t, K) end
+    return logarithms(w, l, r, x, o, t)
+  end
+  if #K == 2 and not method and kernel[K[1]].fn == "sqrt" then return tworoots(w, l, r, x, o, t, K) end
   if #K ~= 1 then return false end
   local name, k = K[1], kernel[K[1]]
   if k.fn == "exp" and not method and l.den:const() and #l.num:terms() == 1 and not has(r, x) and #E.symbols(t) == 1 and E.poly(k.a, x) then

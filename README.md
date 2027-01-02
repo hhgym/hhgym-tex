@@ -10,6 +10,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 
 | Paket | Kurzbeschreibung | Doku |
 |---|---|---|
+| [hhgym-algebra](hhgym-algebra/) | Terme, Gleichungen und Ungleichungen Schritt für Schritt, mit Bild und Namen der Gesetze. | [de](hhgym-algebra/hhgym-algebra-doc-de.pdf), [en](hhgym-algebra/hhgym-algebra-doc-en.pdf) |
 | [hhgym-analysis](hhgym-analysis/) | Graphen, Ableitungen, Integrale und Grenzwerte mit Bild und Rechenweg. | [de](hhgym-analysis/hhgym-analysis-doc-de.pdf), [en](hhgym-analysis/hhgym-analysis-doc-en.pdf) |
 | [hhgym-arithmetic](hhgym-arithmetic/) | Das Paket für die Arithmetik: Zahlen und Rechnen im Bild. | [de](hhgym-arithmetic/hhgym-arithmetic-doc-de.pdf), [en](hhgym-arithmetic/hhgym-arithmetic-doc-en.pdf) |
 | [hhgym-astro](hhgym-astro/) | Himmel, Sterne und Strahlung in Diagrammen, die aus physikalischen Größen und echten Daten gerechnet werden. | [de](hhgym-astro/hhgym-astro-doc-de.pdf), [en](hhgym-astro/hhgym-astro-doc-en.pdf) |
@@ -93,11 +94,11 @@ TEXINPUTS=/pfad/zu/hhgym-tex//: LUAINPUTS=/pfad/zu/hhgym-tex//: lualatex datei.t
   `\geo…` auf den passenden der beiden, damit man dieselbe Figur in beiden Geometrien zeichnen kann.
 - Werte: `\<präfix>Value{…}` gibt formatiert aus (meist mit optionalem Zahlformat), `\<präfix>RawValue{…}` die rohe Zahl
   (`\sphValue`, `\hypValue`, `\conicValue`, `\dgValue`, `\solidValue`, `\mapValue`, `\fractalValue`,
-  `\astroPlanetValue`, `\spiroValue`, `\fieldValue`, `\curveValue`, `\waveValue`, `\luxValue`, `\setsValue`, `\logicValue`, `\relValue`, `\euclidValue`, `\arithValue`, `\anaValue`, jeweils mit `…RawValue`).
+  `\astroPlanetValue`, `\spiroValue`, `\fieldValue`, `\curveValue`, `\waveValue`, `\luxValue`, `\setsValue`, `\logicValue`, `\relValue`, `\euclidValue`, `\arithValue`, `\anaValue`, `\algValue`, jeweils mit `…RawValue`).
 - Rechenausdrücke in Optionen: Winkelfunktionen (`sin`, `cos`, `tan`, `asin`, `atan` …) rechnen in allen
   Paketen in Grad wie TikZ; `rad(x)` und `deg(x)` rechnen um.
-  Ausnahme: Funktionen in hhgym-analysis und hhgym-cas rechnen wie in der Analysis üblich im Bogenmaß.
-- Szenen als Umgebung `<name>scene` (z. B. `sphscene`, `mapscene`, `astrocelestialscene`, `curvescene`, `wavescene`, `luxscene`, `setsscene`, `relscene`, `euclidscene`, `cartscene`, `anascene`),
+  Ausnahme: Funktionen in hhgym-analysis, hhgym-algebra und hhgym-cas rechnen wie in der Analysis üblich im Bogenmaß.
+- Szenen als Umgebung `<name>scene` (z. B. `sphscene`, `mapscene`, `astrocelestialscene`, `curvescene`, `wavescene`, `luxscene`, `setsscene`, `relscene`, `euclidscene`, `cartscene`, `anascene`, `algscene`),
   Voreinstellungen mit `\<paket>set`.
 - `\hhgymset{language=auto|de|en, solutions=true|false, print=color|bw}` gilt für alle Pakete:
   `language=auto` folgt babel, `solutions` schaltet Lösungen (`\hhgymIfSolutions{mit}{ohne}`),

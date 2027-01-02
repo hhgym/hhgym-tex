@@ -1,0 +1,128 @@
+%% hhgym-algebra.sty -- Algebra der Schule: Terme, Gleichungen, Ungleichungen und Gleichungssysteme mit Rechenweg
+%%
+%% Version und Datum: \ProvidesPackage (unten), einzige Stelle
+%% Teil der Sammlung hhgym-tex: https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig
+%%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
+%% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
+%%
+%% Kern: Terme schrittweise umformen, jeder Schritt mit dem Namen des Gesetzes; einsetzen, Termbaum, Wertetabelle.
+%% Bibliotheken: equations (Gleichungen, Ungleichungen, Formeln, Zahlengerade), fractions (Bruchterme, Definitionsmenge,
+%% Fallunterscheidung), systems (Gleichungssysteme), quadratic (quadratische Gleichungen), polynomials (Polynomdivision,
+%% Nullstellen, binomischer Lehrsatz), powers (Potenzen, Wurzeln, Logarithmen), transcendental (Scheinloesungen, Loesungen
+%% im Bild), words (Terme und Worte, Textaufgaben ansetzen), tiles (Algebraplaettchen), classics (Mittelwerte,
+%% al-Chwarizmi, Cardano), animation (Schritte, Folien, Filme).
+%% Die Rechnung erledigen hhgym-cas-rewrite, -fractions, -powers, -rearrange, -nonlinear, -solution und hhgym-algebra*.lua.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-algebra}[2027/01/02 v0.1 Algebra mit Rechenweg und Bild]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+\RequirePackage{amsmath,amssymb,array,varwidth}
+\RequirePackage{hhgym-base}
+\hhgym@needs{hhgym-algebra}{hhgym-cas}
+\input{hhgym-base-figure.code.tex}
+\hhgym@newfigures{alg}{hhgym-algebra}{equations,fractions,systems,quadratic,polynomials,powers,transcendental,words,tiles,classics,animation}
+\let\hhgym@use@algebra\hhgym@use@alg
+\@onlypreamble\hhgym@use@algebra
+\def\alg@liblist{}
+\DeclareOption*{\edef\alg@liblist{\alg@liblist\ifx\alg@liblist\@empty\else,\fi\CurrentOption}}
+\ProcessOptions\relax
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\definecolor{alggreen}{RGB}{0,110,90}
+\colorlet{algcolor}{alggreen}
+\colorlet{algsecond}{orange!85!black}
+\colorlet{algcurrent}{orange!85!black}       % Neues bei highlight
+\colorlet{algnegative}{red!75!black}
+\colorlet{alglaw}{black!65}
+\tikzset{
+  % Achsen und Kurven
+  alg axis/.style={draw=black, line width=0.6pt},
+  alg axis arrow/.style={-{Stealth[length=5pt]}},
+  alg axis label/.style={inner sep=2pt, font=\footnotesize},
+  alg tick/.style={draw=black, line width=0.5pt},
+  alg tick label/.style={inner sep=1pt, font=\scriptsize},
+  alg grid/.style={draw=black!15, line width=0.3pt},
+  alg curve/.style={draw=algcolor, line width=1pt, line join=round},
+  alg second curve/.style={draw=algsecond, line width=1pt, line join=round},
+  alg point/.style={circle, inner sep=0pt, minimum size=4.4pt, fill=black, draw=black, line width=0.5pt},
+  alg open point/.style={circle, inner sep=0pt, minimum size=4.4pt, fill=white, draw=black, line width=0.7pt},
+  alg false point/.style={circle, inner sep=0pt, minimum size=5.5pt, fill=white, draw=algnegative, line width=0.9pt},
+  alg guide/.style={draw=black!50, line width=0.4pt, densely dashed},
+  alg area/.style={draw=none, fill=algcolor!18},
+  % Zahlengerade
+  alg solution line/.style={draw=algcolor, line width=2.2pt, line cap=butt},
+  alg solution arrow/.style={-{Stealth[length=7pt]}},
+  % Termbaum und Faelle
+  alg node/.style={draw=algcolor, fill=algcolor!8, line width=0.5pt, rounded corners=2pt, inner sep=3pt, font=\small, align=center},
+  alg leaf/.style={draw=black!50, fill=white, line width=0.5pt, rounded corners=2pt, inner sep=3pt, font=\small, align=center},
+  alg edge/.style={draw=black!60, line width=0.6pt},
+  alg label/.style={inner sep=1.5pt, font=\footnotesize, align=center},
+  alg text/.style={inner sep=1pt, font=\small},
+  % Flaechen: Algebraplaettchen, quadratische Ergaenzung
+  alg tile/.style={draw=black, line width=0.5pt},
+  alg square tile/.style={fill=algcolor!45},
+  alg strip tile/.style={fill=algcolor!20},
+  alg unit tile/.style={fill=algsecond!35},
+  alg negative tile/.style={fill=algnegative!30},
+  alg missing tile/.style={fill=white, draw=algsecond, densely dashed, line width=0.9pt},
+  % gemeinsam
+  alg solution/.style={text=red!80!black},
+  alg covered/.style={transparency group, opacity=0},
+  alg current/.style={text=algcurrent, draw=algcurrent},
+}
+% Schwarzweissdruck: was nur an der Farbe zu erkennen ist, bekommt eine andere Form
+\def\alg@bwstyles{\tikzset{
+  alg curve/.append style={draw=black}, alg second curve/.append style={draw=black, densely dashed},
+  alg solution line/.append style={draw=black}, alg area/.append style={fill=black!15},
+  alg false point/.append style={draw=black, densely dotted},
+  alg node/.append style={draw=black, fill=black!8},
+  alg current/.append style={text=black, draw=black, line width=1.6pt, font=\bfseries\boldmath}}}
+
+%--------------------------------------------------------------------------
+% Rechenwege
+%--------------------------------------------------------------------------
+\newcommand\alglawfont{\small\color{alglaw}}                     % Namen der Gesetze
+\def\alglawtext#1{\text{\alglawfont#1}}
+\def\algnewpart#1{\textcolor{algcurrent}{#1}}                     % Neues bei highlight
+% #1 als eigene Zeile, #2 in einem Kasten (Bildfolgen, Folien, tabular)
+\def\algdisplay#1#2{\ifhmode\ifinner$\displaystyle#2$\else#1\fi\else#1\fi}
+
+% Rechenwege mit Text: in Kaesten so breit wie ihr Inhalt
+\long\def\algwrap#1{\ifhmode\ifinner
+    \begin{varwidth}{\linewidth}\def\algdisplay##1##2{\par\noindent$\displaystyle##2$\par}#1\end{varwidth}%
+  \else#1\fi\else#1\fi}
+
+%--------------------------------------------------------------------------
+% Kern
+%--------------------------------------------------------------------------
+\alg@addpart{terms}
+\newcommand\algSimplifySteps[2][]{\alg@text{algSimplifySteps}{#1}{#2}{}}
+\newcommand\algExpandSteps[2][]{\alg@text{algExpandSteps}{#1}{#2}{}}
+\newcommand\algFactorSteps[2][]{\alg@text{algFactorSteps}{#1}{#2}{}}
+\newcommand\algSubstituteSteps[3][]{\alg@text{algSubstituteSteps}{#1}{#2}{\alg@arg{#3}}}
+\newcommand\algValueTable[3][]{\alg@text{algValueTable}{#1}{#2}{\alg@arg{#3}}}
+\newcommand\algValue[3][]{\alg@text{algValue}{#1}{#2}{\alg@arg{#3}}}
+\newcommand\algStructure[2][]{\alg@drawsubject{algStructure}{#1}{#2}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken: \usepackage[equations]{hhgym-algebra} oder \hhgymuselibrary{algebra}{equations}; all laedt alle
+%--------------------------------------------------------------------------
+\AtBeginDocument{%
+  \alg@missing{equations}{EquationSteps,InequalitySteps,FormulaSteps,CheckSteps,NumberLine,EquationPlot}%
+  \alg@missing{fractions}{DomainSteps,FractionSteps,DenominatorTable,CaseTree}%
+  \alg@missing{systems}{SystemSteps,SystemPlot,SystemCases}%
+  \alg@missing{quadratic}{QuadraticSteps,SquareSteps,CompleteSquare,DiscriminantSteps,Vieta,SignTable}%
+  \alg@missing{polynomials}{Division,RootCandidates,RootsSteps,BinomialSteps}%
+  \alg@missing{powers}{PowerSteps,RootSteps,LogSteps,LawTable,Permanence,ScientificSteps}%
+  \alg@missing{transcendental}{FalseSolution}%
+  \alg@missing{words}{Words,FromWords,Setup}%
+  \alg@missing{tiles}{Tiles,TilesProduct,TilesEquation}%
+  \alg@missing{classics}{Means,Khwarizmi,CardanoSteps}%
+  \alg@missing{animation}{Stages,Play,Slides,Film,Animate,Frames}}
+\ifx\alg@liblist\@empty\else
+  \expandafter\hhgym@use@alg\expandafter{\alg@liblist}
+\fi
+\endinput

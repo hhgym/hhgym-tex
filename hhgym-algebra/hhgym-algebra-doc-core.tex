@@ -1,0 +1,273 @@
+% hhgym-algebra: Kern / core
+\pgfkeys{/tkzexample/wide/.style={vbox, pre={\setlength\parskip{8pt}}}}
+\newcommand\algDocAuto{\de{automatisch}\en{automatic}}
+
+\section{\de{Installation und Laden}\en{Installation and loading}}
+\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{empfohlen; \texttt{pdflatex -shell-escape} geht auch}\en{recommended; \texttt{pdflatex -shell-escape} works, too}}
+\hhgymNeed{hhgym-base, hhgym-cas}{\de{Basis und Rechenmodule der Sammlung, werden selbst geladen}\en{basis and computing modules of the collection, loaded automatically}}
+\hhgymNeed{TikZ}{\de{zeichnet die Bilder}\en{draws the pictures}}
+\hhgymNeed{amsmath, amssymb, array, varwidth}{\de{Formeln, Tabellen und Kästen}\en{formulas, tables and boxes}}
+\hhgymNeed{animate}{\de{nur für Filme}\en{only for films}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-algebra}        % Kern / core
+\usepackage[all]{hhgym-algebra}   % mit allen Bibliotheken / with all libraries
+\end{tkzltxexample}
+\de{Übersetzt wird mit \texttt{lualatex}. Jedes Bild wird in \texttt{\textbackslash jobname-alg<n>.tex} gespeichert und nur neu berechnet, wenn sich die Angaben ändern. Hinweise stehen in der Log-Datei nach \texttt{hhgym-algebra Warnung}.}
+\en{Compile with \texttt{lualatex}. Every picture is stored in \texttt{\textbackslash jobname-alg<n>.tex} and only recomputed when its input changes. Messages are written (in German) to the log file after \texttt{hhgym-algebra Warnung}.}
+
+\section{\de{Grundlagen}\en{Basics}}
+
+\subsection{\de{Terme und Gleichungen eingeben}\en{Entering terms and equations}}
+\label{sec:input}
+\de{Terme schreibt man wie in einem Rechner. Das Malzeichen darf fehlen, wo es eindeutig ist.}
+\en{Terms are written as on a calculator. The multiplication sign may be omitted where the meaning is clear.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Produkt}\en{product}}{3(x+2), 2a b}{\de{ein Leerzeichen trennt zwei Variablen}\en{a space separates two variables}}
+\TAline{\de{Bruch}\en{fraction}}{(x+1)/(x-2)}{\de{Zähler und Nenner in Klammern, wenn sie Summen sind}\en{numerator and denominator in brackets if they are sums}}
+\TAline{\de{Potenz}\en{power}}{x\textasciicircum{}2, a\textasciicircum{}(m+1)}{\de{Exponenten mit mehreren Zeichen in Klammern; \texttt{a\textasciicircum{}-2} geht ohne}\en{exponents with several characters in brackets; \texttt{a\textasciicircum{}-2} works without}}
+\TAline{\de{Wurzel}\en{root}}{sqrt(x), root(x,3)}{\de{Quadratwurzel und dritte Wurzel}\en{square root and cube root}}
+\TAline{\de{Betrag}\en{absolute value}}{|x-1|, abs(x-1)}{\de{beides bedeutet dasselbe}\en{both mean the same}}
+\TAline{\de{Logarithmus}\en{logarithm}}{lg(x), ln(x), log(2,x)}{\de{Basis 10, Basis $\mathrm e$, Basis 2}\en{base 10, base $\mathrm e$, base 2}}
+\TAline{\de{Winkelfunktion}\en{trigonometric}}{sin(x), cos(x), tan(x)}{\de{Winkel im Bogenmaß, \texttt{pi} ist $\pi$}\en{angles in radians, \texttt{pi} is $\pi$}}
+\TAline{\de{Vergleich}\en{relation}}{=, <, >, <=, >=, \textasciitilde=}{\de{auch als Kette: \texttt{-2<=x<3}}\en{also as a chain: \texttt{-2<=x<3}}}
+\TAline{\de{mehrere}\en{several}}{2x+y=5; x-y=1}{\de{Semikolon zwischen Gleichungen oder Termen}\en{semicolon between equations or terms}}
+\end{hhgymTable}
+\de{Es gilt $\sqrt{x^2}=|x|$.}
+\en{The package uses $\sqrt{x^2}=|x|$.}
+
+\subsection{\de{Gemeinsame Optionen der Rechenwege}\en{Common options of the calculations}}
+\label{sec:steps-options}
+\de{Befehle, deren Name auf \texttt{Steps} endet, setzen einen Rechenweg. Sie kennen alle die folgenden Optionen. In der Spalte \emph{Vorgabe} heißt \emph{automatisch}, dass das Paket den Wert selbst bestimmt; ein Strich heißt, dass die Option ohne Angabe nicht wirkt.}
+\en{Commands whose name ends in \texttt{Steps} typeset a calculation. All of them know the following options. In the column \emph{Default}, \emph{automatic} means that the package finds the value by itself; a dash means that the option has no effect unless it is given.}
+\begin{hhgymTable}
+\OptHead
+\TOline{blank}{false}{\de{Lücken zum Ausfüllen: alle Zeilen; \texttt{last} nur das Ergebnis, \texttt{steps} nur die Zwischenzeilen, \texttt{laws} nur die Namen der Gesetze und die Umformungen, \texttt{\{2,4\}} die Zeilen 2 und 4}\en{gaps to fill in: all lines; \texttt{last} only the result, \texttt{steps} only the lines in between, \texttt{laws} only the names of the laws and the operations, \texttt{\{2,4\}} lines 2 and 4}}
+\TOline{laws}{true}{\de{Namen der Gesetze und Umformungen am Rand}\en{names of the laws and operations at the side}}
+\TOline{detail}{normal}{\de{\texttt{more}: kleinere Schritte; \texttt{less}: weniger Zeilen}\en{\texttt{more}: smaller steps; \texttt{less}: fewer lines}}
+\TOline{inline}{false}{\de{Umformungen eines Terms in einer Zeile im Text}\en{transformations of a term in one line of text}}
+\TOline{positive}{---}{\de{Variablen, die positiv sind: \texttt{positive=\{a\}}}\en{variables that are positive: \texttt{positive=\{a\}}}}
+\TOline{digits}{4}{\de{geltende Ziffern gerundeter Zahlen}\en{significant digits of rounded numbers}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\algExpandSteps{3(x+2)-(x-1)^2}
+\algExpandSteps[blank=steps, laws=false]{3(x+2)-(x-1)^2}
+Inline: \algExpandSteps[inline]{(2a+b)(2a-b)}
+\end{tkzexample}
+
+\subsection{\de{Lücken und Lösungen}\en{Gaps and solutions}}
+\de{Die Lücken sind so groß wie ihr Inhalt. Nach \texttt{\textbackslash hhgymset\{solutions\}} steht er rot darin; die Zeilen verschieben sich dabei nicht.}
+\en{The gaps are as large as their content. After \texttt{\textbackslash hhgymset\{solutions\}} it is printed in them in red; the lines do not move.}
+\begin{tkzexample}[wide]
+\algFactorSteps[blank]{2x^2-8}
+\hhgymset{solutions}
+\algFactorSteps[blank]{2x^2-8}
+\end{tkzexample}
+
+\hhgymMacroSection{algset}
+\begin{NewMacroBox}{algset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen bis zum Ende der Gruppe, in der Präambel für das ganze Dokument.}
+\en{Sets defaults until the end of the group, or for the whole document when used in the preamble.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{alggreen}{\de{Grundfarbe der Bilder}\en{main colour of the pictures}}
+\TOline{cache}{true}{\de{berechnete Bilder wiederverwenden}\en{reuse computed pictures}}
+\TOline{\de{Befehlsname}\en{command name}}{---}{\de{Optionen, die bei jedem Aufruf dieses Befehls gelten; der Name steht ohne \texttt{\textbackslash }}\en{options for every use of this command; the name is written without the backslash}}
+\end{hhgymTable}
+\de{Den Abstand der Zeilen bestimmt die Länge \cs{alglineskip}, die kleinste Breite einer Lücke die Länge \cs{algGapWidth}, die Schrift der Gesetze der Befehl \cs{alglawfont}.}
+\en{The length \cs{alglineskip} sets the space between the lines, the length \cs{algGapWidth} the smallest width of a gap, the command \cs{alglawfont} the font of the laws.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algset{algExpandSteps={laws=false}}
+\renewcommand\alglawfont{\itshape\color{blue}}
+\algExpandSteps{2(x+3)}
+\algFactorSteps{2x+6}
+\end{tkzexample}
+
+\hhgymMacroSection{algDefine}
+\begin{NewMacroBox}{algDefine}{\marg{\de{Name}\en{name}}\marg{\de{Term}\en{term}}}
+\de{Gibt einem Term oder einer Gleichung einen Namen. Danach steht der Name für die Angabe.}
+\en{Gives a name to a term or an equation. After that, the name stands for the input.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algDefine{T}{x^2-5x+6}
+\algFactorSteps{T}
+\algSubstituteSteps{T}{x=4}
+\end{tkzexample}
+
+\section{\de{Terme umformen}\en{Transforming terms}}
+
+\hhgymMacroSection{algSimplifySteps}
+\begin{NewMacroBox}{algSimplifySteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{term}}}
+\de{Vereinfacht einen Term und wählt das Verfahren nach seiner Gestalt. Die Verfahren für Potenzen, Wurzeln und Logarithmen setzen positive Variablen voraus.}
+\en{Simplifies a term and chooses the method according to its form. The methods for powers, roots and logarithms assume positive variables.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{\algDocAuto}{\de{\texttt{expand}, \texttt{fraction}, \texttt{powers}, \texttt{roots} oder \texttt{logarithms}}\en{\texttt{expand}, \texttt{fraction}, \texttt{powers}, \texttt{roots} or \texttt{logarithms}}}
+\TOline{condition}{true}{\de{Bedingungen für die Nenner darunter schreiben}\en{write the conditions for the denominators below}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algSimplifySteps{5a-2(a-3b)+b}
+\algSimplifySteps{1/(x-1)+2/(x+1)}
+\end{tkzexample}
+
+\hhgymMacroSection{algExpandSteps}
+\begin{NewMacroBox}{algExpandSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{term}}}
+\de{Löst Klammern auf und fasst zusammen. Binomische Formeln werden erkannt.}
+\en{Removes brackets and combines like terms. Binomial formulas are recognised.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algExpandSteps{(x+2)(x-5)}
+\algExpandSteps{(2a-3b)^2}
+\end{tkzexample}
+
+\hhgymMacroSection{algFactorSteps}
+\begin{NewMacroBox}{algFactorSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{term}}}
+\de{Zerlegt einen Term in Faktoren: ausklammern, binomische Formeln, Satz von Vieta, paarweise ausklammern, Nullstellen abspalten. Gesucht werden Faktoren mit Brüchen als Koeffizienten.}
+\en{Factorises a term: common factor, binomial formulas, Vieta's formulas, factoring in pairs, splitting off zeros. Factors with rational coefficients are searched for.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algFactorSteps{3x^3-12x}
+\algFactorSteps{x^2-5x+6}
+\algFactorSteps{a x+a y+b x+b y}
+\end{tkzexample}
+
+\hhgymMacroSection{algSubstituteSteps}
+\begin{NewMacroBox}{algSubstituteSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{term}}\marg{\de{Werte}\en{values}}}
+\de{Setzt Werte ein und rechnet in der richtigen Reihenfolge: Klammern, Potenzen, Punkt, Strich. Auch Terme lassen sich einsetzen.}
+\en{Substitutes values and computes in the right order: brackets, powers, multiplication and division, addition and subtraction. Terms can be substituted, too.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algSubstituteSteps{3x^2-2x+1}{x=-2}
+\algSubstituteSteps{x^2-y}{x=a+1, y=2a}
+\end{tkzexample}
+
+\section{\de{Aufbau und Werte}\en{Structure and values}}
+
+\hhgymMacroSection{algStructure}
+\begin{NewMacroBox}{algStructure}{\oarg{\de{Optionen}\en{options}}\marg{\de{Term}\en{term}}}
+\de{Zeichnet den Aufbau eines Terms als Baum. Oben steht die Rechenart, die zuletzt ausgeführt wird; nach ihr heißt der Term.}
+\en{Draws the structure of a term as a tree. At the top is the operation carried out last; it gives the term its name.}
+\begin{hhgymTable}
+\OptHead
+\TOline{names}{true}{\de{Namen der Rechenarten}\en{names of the operations}}
+\TOline{terms}{true}{\de{Teilterme in den Knoten}\en{subterms in the nodes}}
+\TOline{blank}{false}{\de{Lücken statt der Namen}\en{gaps instead of the names}}
+\TOline{depth}{\algDocAuto}{\de{nur so viele Ebenen zerlegen}\en{split up only this many levels}}
+\TOline{distance}{1.5}{\de{Abstand der Ebenen in cm}\en{distance of the levels in cm}}
+\TOline{sep}{0.35}{\de{Abstand benachbarter Knoten in cm}\en{space between neighbouring nodes in cm}}
+\TOline{step}{---}{\de{nur die ersten Ebenen zeigen; das Bild bleibt gleich groß}\en{show only the first levels; the picture keeps its size}}
+\TOline{highlight}{false}{\de{hervorheben, was im letzten Schritt neu ist}\en{highlight what is new in the last step}}
+\end{hhgymTable}
+\de{\texttt{step} und \texttt{highlight} kennen alle Bilder des Pakets. Andere Ti\emph{k}Z-Optionen wie \texttt{scale=0.8} gelten für das ganze Bild.}
+\en{All pictures of the package know \texttt{step} and \texttt{highlight}. Other Ti\emph{k}Z options such as \texttt{scale=0.8} apply to the whole picture.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algStructure{3(x+2)-x^2/4}\quad
+\algStructure[blank, depth=1]{(a+b)^2}
+\end{tkzexample}
+
+\hhgymMacroSection{algValueTable}
+\begin{NewMacroBox}{algValueTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Terme}\en{terms}}\marg{\de{Werte}\en{values}}}
+\de{Wertetabelle für einen oder mehrere Terme. Die Werte stehen als Bereich \texttt{x=-2:2} oder als Liste \texttt{x=\{0,1/2,3\}}. Wo ein Term nicht definiert ist, steht ein Strich.}
+\en{Table of values for one or more terms. The values are given as a range \texttt{x=-2:2} or as a list \texttt{x=\{0,1/2,3\}}. A dash marks places where a term is not defined.}
+\begin{hhgymTable}
+\OptHead
+\TOline{compare}{false}{\de{bei zwei Termen: sagen, ob sie äquivalent sind}\en{with two terms: say whether they are equivalent}}
+\TOline{vertical}{false}{\de{Werte untereinander}\en{values below each other}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algValueTable[compare]{x^2-1; (x-1)(x+1)}{x=-2:2}
+
+\algValueTable[vertical, blank]{2x-1; 1/x}{x={-1,0,1/2}}
+\end{tkzexample}
+
+\hhgymMacroSection{algValue}
+\begin{NewMacroBox}{algValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Angabe}\en{input}}\marg{\de{Größe}\en{quantity}}}
+\de{Setzt ein einzelnes Ergebnis als Formel.}
+\en{Typesets a single result as a formula.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{expanded}{}{\de{ausmultiplizierter Term}\en{expanded term}}
+\TAline{factored}{}{\de{zerlegter Term}\en{factorised term}}
+\TAline{simplified}{}{\de{vereinfachter Term}\en{simplified term}}
+\TAline{degree}{}{\de{Grad eines Polynoms}\en{degree of a polynomial}}
+\TAline{domain}{}{\de{Definitionsmenge}\en{domain}}
+\TAline{lcd}{}{\de{Hauptnenner der Brüche \texttt{1/x; 1/(x+1)}}\en{common denominator of the fractions \texttt{1/x; 1/(x+1)}}}
+\TAline{solutions}{}{\de{alle Lösungen einer Gleichung oder Ungleichung}\en{all solutions of an equation or inequality}}
+\TAline{solution 1}{}{\de{die erste Lösung, der Größe nach}\en{the first solution in increasing order}}
+\TAline{count}{}{\de{Zahl der Lösungen}\en{number of solutions}}
+\TAline{x=3}{}{\de{Wert des Terms für $x=3$}\en{value of the term for $x=3$}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\OptHead
+\TOline{decimal}{---}{\de{auf so viele Nachkommastellen gerundet}\en{rounded to this many decimal places}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algValue{x^2-4}{factored},\quad \algValue{x^2=2}{solutions},\quad \algValue[decimal=3]{x^2=2}{solution 2}
+\end{tkzexample}
+
+\hhgymMacroSection{algRawValue}
+\begin{NewMacroBox}{algRawValue}{\marg{\de{Angabe}\en{input}}\marg{\de{Größe}\en{quantity}}}
+\de{Dasselbe als einfacher Text, Zahlen mit Dezimalpunkt.}
+\en{The same as plain text, numbers with a decimal point.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algRawValue{x^2+1}{x=3},\quad \algRawValue{x^2=2}{solution 2}
+\end{tkzexample}
+
+\hhgymMacroSection{algStore}
+\begin{NewMacroBox}{algStore}{\marg{\de{Befehl}\en{command}}\marg{\de{Angabe}\en{input}}\marg{\de{Größe}\en{quantity}}}
+\de{Speichert diesen Text in einem Befehl, um damit weiterzurechnen.}
+\en{Stores this text in a command for further computation.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\algStore\wert{x^2=2}{solution 2}
+\tikz\draw (0,0) -- node[above]{\wert\,cm} (\wert,0);
+\end{tkzexample}
+
+\hhgymMacroSection{algGap}
+\begin{NewMacroBox}{algGap}{\marg{\de{Inhalt}\en{content}}}
+\de{Eine Lücke mit eigenem Inhalt, für selbst geschriebene Rechnungen.}
+\en{A gap with content of your own, for calculations you write yourself.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+$3\cdot(x+2)=3x+{}$\algGap{$6$}
+\end{tkzexample}
+
+\subsection{\de{Umgebung \texttt{algscene}}\en{Environment \texttt{algscene}}}
+\de{Setzt mehrere Bilder in ein gemeinsames \texttt{tikzpicture}, auch zusammen mit eigenen Ti\emph{k}Z-Befehlen. Ihre Optionen gehen an \texttt{tikzpicture}; die Einheit ist cm.}
+\en{Puts several pictures into one common \texttt{tikzpicture}, also together with Ti\emph{k}Z commands of your own. Its options are passed to \texttt{tikzpicture}; the unit is cm.}
+\begin{tkzexample}[wide]
+\begin{algscene}
+  \algStructure{2(x+1)}
+  \algStructure[xshift=4cm]{2x+2}
+  \node at (2.9,0) {$=$};
+\end{algscene}
+\end{tkzexample}
+
+\section{\de{Stile}\en{Styles}}\label{sec:styles}
+\de{Das Aussehen steuern Ti\emph{k}Z-Stile. Mit \cs{tikzset} ändert man sie für das ganze Dokument oder bis zum Ende der Gruppe: \texttt{.style} ersetzt einen Stil, \texttt{.append style} ergänzt ihn. Die Farben heißen \texttt{algcolor}, \texttt{algsecond}, \texttt{algnegative}, \texttt{alglaw} (Gesetze) und \texttt{algcurrent} (Neues bei \texttt{highlight}).}
+\en{The look is controlled by Ti\emph{k}Z styles. Change them with \cs{tikzset} for the whole document or until the end of the group: \texttt{.style} replaces a style, \texttt{.append style} adds to it. The colours are called \texttt{algcolor}, \texttt{algsecond}, \texttt{algnegative}, \texttt{alglaw} (laws) and \texttt{algcurrent} (what is new with \texttt{highlight}).}
+\begin{hhgymStyles}
+\hhgymStyle{text}{alg node}{draw=algcolor, fill=algcolor!8, rounded corners=2pt, inner sep=3pt}{\de{Knoten mit einer Rechenart oder einem Fall}\en{node with an operation or a case}}
+\hhgymStyle{text}{alg leaf}{draw=black!50, fill=white, rounded corners=2pt, inner sep=3pt}{\de{Knoten mit einer Zahl, Variablen oder Lösung}\en{node with a number, variable or solution}}
+\hhgymStyle{line}{alg edge}{draw=black!60, line width=0.6pt}{\de{Verbindung im Baum}\en{connection in the tree}}
+\hhgymStyle{text}{alg label}{inner sep=1.5pt, font=\textbackslash footnotesize}{\de{kleine Beschriftung}\en{small label}}
+\hhgymStyle{text}{alg text}{inner sep=1pt, font=\textbackslash small}{\de{Formel oder Text im Bild}\en{formula or text in the picture}}
+\hhgymStyle{text}{alg current}{text=algcurrent, draw=algcurrent}{\de{Neues im letzten Schritt}\en{what is new in the last step}}
+\hhgymStyle{none}{alg covered}{transparency group, opacity=0}{\de{was erst in einem späteren Schritt erscheint}\en{what appears only in a later step}}
+\end{hhgymStyles}
+\begin{tkzexample}[wide]
+\tikzset{alg node/.append style={fill=orange!15, draw=orange}, alg edge/.append style={dashed}}
+\algStructure{x^2+2x}
+\end{tkzexample}
