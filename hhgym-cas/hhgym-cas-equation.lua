@@ -274,13 +274,29 @@ function solveterm(t, x, depth, add, open)
         local plain = true
         for k = 0, n do plain = plain and #E.symbols(C[k]) == 0 end
         local A = plain and numbers(C, n)
-        if A then
+        -- a x^n + c = 0: die n-te Wurzel genau
+        local root
+        if plain and n >= 3 then
+          local pure = not C[0]:iszero()
+          for k = 1, n - 1 do pure = pure and C[k]:iszero() end
+          local q = pure and -C[0] / C[n]
+          local v = q and E.value(q)
+          if v and v == v and (v > 0 or n % 2 == 1) then
+            local ok, r = pcall(E.parse, "(" .. E.text(v > 0 and q or -q) .. ")^(1/" .. n .. ")")
+            if ok and E.is(r) then root = v > 0 and r or -r end
+          end
+        end
+        if not A and root then
+          found { t = root }
+          if n % 2 == 0 then found { t = -root } end
+        elseif A then
           for _, q in ipairs(P.solve(P.clean(A), {})) do
             local u = lift(q.z)
             if u then found { t = u, m = q.m, complex = not G.riszero(q.z.im) }
             else
               local a, b = G.xy(q.z)
-              found { x = a, y = b ~= 0 and b or nil, m = q.m, complex = b ~= 0 }
+              if root and b == 0 then found { t = a * E.value(root) > 0 and root or -root, m = q.m } else
+              found { x = a, y = b ~= 0 and b or nil, m = q.m, complex = b ~= 0 } end
             end
           end
         elseif n == 2 then
@@ -537,7 +553,20 @@ function S.solve(src, x, o)
       done(open and "open" or #keep > 0 and "finite" or "none", keep, ctx)
     end
     run(t, C, { ne = {}, eq = {} })
-    return out
+    if not o.positive or #o.positive == 0 then return out end
+    local L = {}                            -- Faelle und Bedingungen weglassen, die fuer positive Parameter entschieden sind
+    for _, c in ipairs(out) do
+      local D, possible = {}, true
+      for _, q in ipairs(c.conditions) do
+        local d = q.t or q.left - q.right
+        local up, down, rel = E.above(d, o), E.above(-d, o), q.rel
+        if rel == "==" then possible = possible and not up and not down D[#D + 1] = q
+        elseif rel == "~=" and (up or down) or (rel == ">" or rel == ">=") and up then
+        else possible = possible and not ((rel == ">" or rel == ">=") and down) D[#D + 1] = q end
+      end
+      if possible then c.conditions = D L[#L + 1] = c end
+    end
+    return L
   end)
   if ok then return L end
   if type(L) ~= "table" then error(L, 0) end

@@ -512,7 +512,7 @@ function W.equation(src, x, o, method)
     local _, _, t = S.read(src, o)
     local w = lines()
     for i, s in ipairs(L) do
-      if i > 1 and not t.den:const() then w.imply() end
+      if i > 1 and not E.above(term(t.den), o) then w.imply() end
       w.put(s)
     end
     return w.rows()

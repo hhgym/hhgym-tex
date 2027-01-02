@@ -1,0 +1,261 @@
+%% hhgym-analysis.sty -- Analysis: Funktionen, Ableitung, Integral, Grenzwerte mit Bild und Rechenweg
+%%
+%% Version und Datum: \ProvidesPackage (unten), einzige Stelle
+%% Teil der Sammlung hhgym-tex: https://github.com/hhgym/hhgym-tex
+%% Idee und Entwicklung: Marcel Pietschmann, Peter Kreissig
+%%   (Heinrich-Hertz-Gymnasium Berlin), mit Hilfe von Claude (Anthropic)
+%% Lizenz: LaTeX Project Public License 1.3c oder spaeter (LPPL)
+%%
+%% Kern: Umgebung anascene; \anaset \anaDefine \anaDraw \anaPoint \anaLine \anaTable \anaFormula
+%% \anaSteps \anaValue \anaRawValue \anaStore \anaGap
+%% Bibliotheken (Paketoption oder \hhgymuselibrary{analysis}): functions, derivative, discussion, integral,
+%% limits, theorems, families, solids, applications, series, multivariable, animation
+%%
+%% tkz-fn zeichnet, tkz-tab setzt Vorzeichen- und Variationstabellen, hhgym-cas rechnet; den Code fuer
+%% tkz-fn schreibt hhgym-analysis.lua. Nur LuaLaTeX.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hhgym-analysis}[2027/01/02 v0.1 Analysis mit tkz-fn, Bild und Rechenweg]
+\RequirePackage{iftex}
+\ifluatex\else
+  \PackageError{hhgym-analysis}{Dieses Paket braucht LuaLaTeX (this package needs LuaLaTeX)}%
+    {Bitte mit lualatex uebersetzen; tkz-fn rechnet in Lua.}%
+  \expandafter\endinput
+\fi
+\RequirePackage{tkz-fn}
+\@ifpackagelater{tkz-fn}{2026/11/26}{}{%
+  \PackageError{hhgym-analysis}{tkz-fn ist zu alt, noetig ist 1.02c (2026/11/26) oder neuer}%
+    {Bitte TeX Live aktualisieren: tlmgr update tkz-fn}}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{hhgym-base}[2026/12/31]
+\hhgym@needs{hhgym-analysis}{hhgym-cas}
+\input{hhgym-base-listing.code.tex}
+\usetikzlibrary{arrows.meta,patterns.meta}
+\hhgym@setversion\ana@version{hhgym-analysis}
+\def\ana@alllibs{functions,derivative,discussion,integral,limits,theorems,families,solids,applications,series,multivariable,animation}
+\def\ana@liblist{}
+\DeclareOption*{\edef\ana@liblist{\ana@liblist\ifx\ana@liblist\@empty\else,\fi\CurrentOption}}
+\ProcessOptions\relax
+\directlua{require("hhgym-analysis")}
+
+%--------------------------------------------------------------------------
+% Farben und Stile
+%--------------------------------------------------------------------------
+\colorlet{anacolor}{blue!65!cyan!85!black}
+\colorlet{anasecond}{red!75!black}
+\colorlet{anathird}{teal!80!black}
+\colorlet{anacurrent}{orange!85!black}        % Neues bei highlight
+\tikzset{
+  tkzfn tick label/.style={font=\footnotesize, inner sep=1.5pt},
+  tkzfn grid/.style={draw=black!18, line width=0.3pt},
+  tkzfn axis/.style={-{Stealth[length=5pt]}, line width=0.5pt},
+  % Graphen
+  ana curve/.style={draw=anacolor, line width=1pt, line join=round},
+  ana series 1/.style={draw=anacolor}, ana series 2/.style={draw=anasecond}, ana series 3/.style={draw=anathird},
+  ana series 4/.style={draw=orange!90!black}, ana series 5/.style={draw=violet!80!black}, ana series 6/.style={draw=black!65},
+  ana series label 1/.style={text=anacolor}, ana series label 2/.style={text=anasecond}, ana series label 3/.style={text=anathird},
+  ana series label 4/.style={text=orange!80!black}, ana series label 5/.style={text=violet!80!black}, ana series label 6/.style={text=black!65},
+  ana pale curve/.style={ana curve, draw=anacolor!40, line width=0.7pt},
+  ana line/.style={draw=black!75, line width=0.7pt},
+  ana asymptote/.style={draw=black!60, line width=0.6pt, dashed},
+  ana guide/.style={draw=black!55, line width=0.4pt, densely dashed},
+  % Punkte
+  ana point/.style={circle, inner sep=0pt, minimum size=3.6pt, draw=black, fill=black, line width=0.5pt},
+  ana open point/.style={ana point, fill=white},
+  % Flaechen
+  ana area/.style={draw=none, fill=anacolor!35, fill opacity=0.6},
+  ana negative area/.style={ana area, fill=anasecond!35},
+  % Texte
+  ana label/.style={inner sep=1pt, font=\small},
+  ana point label/.style={inner sep=1pt, font=\footnotesize},
+  ana tick label/.style={inner sep=1pt, font=\footnotesize},
+  % gemeinsam
+  ana covered/.style={transparency group, opacity=0},
+}
+% Schwarzweissdruck: was nur an der Farbe zu erkennen ist, bekommt eine andere Strichart
+\def\ana@bwstyles{\tikzset{
+  ana curve/.append style={draw=black}, ana pale curve/.append style={draw=black!45},
+  ana series 1/.append style={draw=black}, ana series 2/.append style={draw=black, dashed},
+  ana series 3/.append style={draw=black, dash dot}, ana series 4/.append style={draw=black, densely dotted},
+  ana series 5/.append style={draw=black!50}, ana series 6/.append style={draw=black!50, dashed},
+  ana area/.append style={fill=black!25}, ana negative area/.append style={fill=none, fill opacity=1, pattern={Lines[angle=45, distance=3pt]}}}%
+  \ana@bwmore}
+\def\ana@bwmore{}
+\def\ana@addbw#1{\edef\ana@bwmore{\unexpanded\expandafter{\ana@bwmore}\noexpand\tikzset{\unexpanded{#1}}}}
+
+%--------------------------------------------------------------------------
+% Voreinstellungen: \anaset{width=8, anaDraw={label=equation}, ...}
+%--------------------------------------------------------------------------
+% Was unter einem Befehlsnamen steht, gilt nur fuer diesen Befehl, der Rest fuer alle Szenen.
+\def\ana@defaults{}
+\pgfqkeys{/ana}{
+  color/.code={\colorlet{anacolor}{#1}},
+  .unknown/.code={%
+    \edef\ana@tmp{\pgfkeyscurrentname}%
+    \expandafter\ana@ifcommand\ana@tmp\relax\relax\relax\relax\@nil
+      {\ifcsname ana@opt@\ana@tmp\endcsname\else\@namedef{ana@opt@\ana@tmp}{}\fi
+       \expandafter\edef\csname ana@opt@\ana@tmp\endcsname{%
+         \unexpanded\expandafter\expandafter\expandafter{\csname ana@opt@\ana@tmp\endcsname}\unexpanded{#1},}}%
+      {\def\ana@tmpa{#1}\def\ana@tmpb{\pgfkeysnovalue}%
+       \edef\ana@defaults{\unexpanded\expandafter{\ana@defaults}%
+         \ifx\ana@tmpa\ana@tmpb\ana@tmp\else\ana@tmp={\unexpanded{#1}}\fi,}}},
+}
+\def\ana@ifcommand#1#2#3#4#5\@nil{%
+  \def\ana@tmpa{#1#2#3}\def\ana@tmpb{ana}%
+  \ifx\ana@tmpa\ana@tmpb
+    \ifx\relax#4\expandafter\expandafter\expandafter\@secondoftwo\else\expandafter\expandafter\expandafter\@firstoftwo\fi
+  \else\expandafter\@secondoftwo\fi}
+\newcommand\anaset[1]{\pgfqkeys{/ana}{#1}}
+
+%--------------------------------------------------------------------------
+% Lua-Aufrufe
+%--------------------------------------------------------------------------
+\def\ana@stepopts{}\def\ana@steps{1}
+\def\anaStepCount#1{\ifnum#1>\ana@steps\relax\gdef\ana@steps{#1}\fi}
+\def\ana@str#1{"\luaescapestring{\detokenize\expandafter{#1}}"}
+\def\ana@arg#1{\noexpand\ana@lit{#1}}
+\def\ana@lit#1{"\luaescapestring{\detokenize{#1}}",}
+% #1 Lua-Funktion, #2 Befehl, #3 Optionen, #4 Argumente \ana@arg{..}
+\def\ana@lua#1#2#3#4{%
+  \begingroup
+    \hhgym@setlang
+    \ifcsname ana@opt@ana#2\endcsname
+      \edef\ana@d{\unexpanded\expandafter{\ana@defaults}\unexpanded\expandafter\expandafter\expandafter{\csname ana@opt@ana#2\endcsname}}%
+    \else\let\ana@d\ana@defaults\fi
+    \hhgym@freeze
+    \protected@edef\ana@d{\ana@d}\protected@edef\ana@o{#3}\protected@edef\ana@a{#4}%
+    \edef\ana@tmp{\endgroup\noexpand\directlua{#1{cmd="#2", lang="\hhgym@lg", solutions=\ifhhgym@solutions true\else false\fi,
+      alone=\ifana@alone true\else false\fi, defaults=\ana@str\ana@d, opts=\ana@str\ana@o, args={\ana@a}}}}%
+  \ana@tmp}
+
+%--------------------------------------------------------------------------
+% Szene
+%--------------------------------------------------------------------------
+% Der Inhalt wird zweimal gelesen: Zuerst rechnen die Befehle und melden ihren Ausschnitt, dann zeichnen sie.
+\newif\ifana@inscene \newif\ifana@alone
+\newbox\ana@box
+\newcount\ana@files
+\NewDocumentEnvironment{anascene}{O{}+b}{\ana@alonefalse\ana@scene{}{#1}{#2}}{}
+\def\ana@scene#1#2#3{%
+  \begingroup
+  \ifana@inscene\PackageError{hhgym-analysis}{anascene darf nicht in anascene stehen}{}\fi
+  \ifhhgym@bw\ana@bwstyles\fi
+  \protected@edef\ana@sceneopts{\ana@stepopts}%
+  \expandafter\ana@openscene\expandafter{\ana@sceneopts}{#1}{#2}%
+  \ana@inscenetrue\def\ana@stepopts{}%
+  \ifana@alone #3\else
+    \setbox\ana@box\hbox{%
+      \ifx\tikz@inpicture\@undefined\else\fi
+      \begin{tikzpicture}\tkzFnInit #3\end{tikzpicture}}%
+  \fi
+  \directlua{ana.layout()}%
+  \ifpgfpicture
+    \edef\ana@tmp{\noexpand\begin{scope}[\unexpanded\expandafter{\ana@tikz}]}\ana@tmp
+    \directlua{ana.start()}#3\directlua{ana.finish()}\end{scope}\directlua{ana.close()}%
+  \else
+    \edef\ana@tmp{\noexpand\begin{tikzpicture}[baseline=(current bounding box.center), \unexpanded\expandafter{\ana@tikz}]}%
+    \setbox\ana@box\hbox{\ana@tmp\directlua{ana.start()}#3\directlua{ana.finish()}\end{tikzpicture}}%
+    \directlua{ana.close()}%
+    \ifnum\ana@code=2 \else\leavevmode\box\ana@box\fi
+    \ifnum\ana@code>0 \ana@listing\fi
+  \fi
+  \endgroup}
+\def\ana@openscene#1#2#3{\ana@lua{ana.open}{#2}{#1#3}{}}
+% Zeichenbefehl: \ana@fig{<Name>}{<Optionen>}{<Argumente \ana@arg{..}>}
+\def\ana@fig#1#2#3{%
+  \ifana@inscene\ana@lua{ana.run}{#1}{#2}{#3}%
+  \else\begingroup\ana@alonetrue\ana@scene{#1}{#2}{\ana@lua{ana.run}{#1}{#2}{#3}}\endgroup\fi}
+% Text: \ana@text{<Name>}{<Optionen>}{<Argumente>}
+\def\ana@text#1#2#3{\begingroup\edef\ana@tmpa{\unexpanded\expandafter{\ana@stepopts}}%
+  \expandafter\ana@text@\expandafter{\ana@tmpa}{#1}{#2}{#3}\endgroup}
+\def\ana@text@#1#2#3#4{\ana@lua{ana.text}{#2}{#1#3}{#4}}
+\def\ana@addpart#1{\directlua{ana.load("#1")}}
+% Absatz und Ueberschrift in Rechenwegen
+\newcommand\anapar{\par\noindent\ignorespaces}
+% In einer Kiste (Schritte nebeneinander, Film) kommt der Rechenweg in eine Minipage der Breite \anaStepWidth
+\newlength\anaStepWidth\setlength\anaStepWidth{7cm}
+\newcommand\anaStepBody[1]{\ifhmode\ifinner\begin{minipage}[t]{\anaStepWidth}#1\end{minipage}\else#1\fi\else#1\fi}
+\newcommand\anahead[1]{\par\medskip\noindent\textbf{#1}\par\nopagebreak}
+
+%--------------------------------------------------------------------------
+% Erzeugten Code zeigen
+%--------------------------------------------------------------------------
+\lstdefinestyle{ana code}{style=hhgym tkz,
+  moretexcs=[2]{tkzFnInit,tkzFnGrid,tkzFnAxes,tkzFnDef,tkzFnDraw,tkzFnText,tkzFnTangent,tkzFnArea,tkzFnRiemann,tkzFnMarkPoints,tkzFnImplicit,tkzFnParam,tkzFnVLines,tkzFnHLines}}
+\newcommand\analistingskip{\par\smallskip}
+\def\ana@listing{%
+  \global\advance\ana@files1\relax
+  \edef\ana@file{\jobname-ana\the\ana@files.tex}%
+  \directlua{ana.save("\ana@file", \ana@str\ana@tikz)}%
+  \analistingskip\begingroup\lstset{aboveskip=0pt, belowskip=0pt}%
+  \lstinputlisting[style=ana code]{\ana@file}\endgroup\analistingskip}
+
+\newcommand\anaCodeFile[1]{\analistingskip\begingroup\lstset{aboveskip=0pt, belowskip=0pt}\lstinputlisting[style=ana code]{#1}\endgroup\analistingskip}
+
+%--------------------------------------------------------------------------
+% Luecke, Namen, Werte
+%--------------------------------------------------------------------------
+\newlength\anaGapWidth\setlength\anaGapWidth{1.8em}
+\def\ana@solved#1{{\color{red!80!black}#1}}
+\newcommand\anaGap[1]{\hhgym@gapbox{\anaGapWidth}{\ana@solved}{#1}}
+\newcommand\anaDefine[3][]{\begingroup\hhgym@freeze
+  \protected@edef\ana@o{#1}\protected@edef\ana@a{#2}\protected@edef\ana@d{#3}%
+  \edef\ana@tmp{\endgroup\noexpand\directlua{ana.define(\ana@str\ana@a, \ana@str\ana@d, \ana@str\ana@o)}}\ana@tmp}
+\def\ana@raw#1#2#3{\directlua{tex.sprint(ana.raw{lang="en",
+  opts="\luaescapestring{\detokenize{#1}}", args={"\luaescapestring{\detokenize{#2}}","\luaescapestring{\detokenize{#3}}"}})}}
+\newcommand\anaRawValue[3][]{\ana@raw{#1}{#2}{#3}}
+\newcommand\anaStore[4][]{\edef#2{\ana@raw{#1}{#3}{#4}}}
+
+%--------------------------------------------------------------------------
+% Kern
+%--------------------------------------------------------------------------
+\newcommand\anaDraw[2][]{\ana@fig{Draw}{#1}{\ana@arg{#2}}}
+\newcommand\anaPoint[3][]{\ana@fig{Point}{#1}{\ana@arg{#2}\ana@arg{#3}}}
+\newcommand\anaLine[2][]{\ana@fig{Line}{#1}{\ana@arg{#2}}}
+\newcommand\anaVerticals[2][]{\ana@fig{Verticals}{#1}{\ana@arg{#2}}}
+\newcommand\anaTable[3][]{\ana@text{Table}{#1}{\ana@arg{#2}\ana@arg{#3}}}
+\newcommand\anaFormula[2][]{\ana@text{Formula}{#1}{\ana@arg{#2}}}
+\newcommand\anaValue[3][]{\ana@text{Value}{#1}{\ana@arg{#2}\ana@arg{#3}}}
+\newcommand\anaSteps[3][]{\ana@text{Steps}{#1}{\ana@arg{#2}\ana@arg{#3}}}
+
+%--------------------------------------------------------------------------
+% Bibliotheken: \usepackage[derivative]{hhgym-analysis} oder \hhgymuselibrary{analysis}{derivative}; all laedt alle
+%--------------------------------------------------------------------------
+\newcommand\hhgym@use@analysis[1]{%
+  \edef\ana@tmp{#1}\def\ana@tmpb{all}\ifx\ana@tmp\ana@tmpb\let\ana@tmp\ana@alllibs\fi
+  \@for\ana@lib:=\ana@tmp\do{%
+    \edef\ana@lib{\expandafter\ana@trim\ana@lib\@nil}%
+    \ifx\ana@lib\@empty\else
+      \@ifundefined{ana@lib@\ana@lib @loaded}{%
+        \IfFileExists{hhgymanalysislibrary\ana@lib.code.tex}{%
+          \expandafter\gdef\csname ana@lib@\ana@lib @loaded\endcsname{}%
+          \makeatletter\input{hhgymanalysislibrary\ana@lib.code.tex}\makeatother
+        }{\PackageError{hhgym-analysis}{Bibliothek '\ana@lib' gibt es nicht}{Es gibt \ana@alllibs.}}%
+      }{}%
+    \fi}}
+\@onlypreamble\hhgym@use@analysis
+% in einer Bibliothek: eine andere mitladen
+\def\ana@also#1{\@ifundefined{ana@lib@#1@loaded}{\expandafter\gdef\csname ana@lib@#1@loaded\endcsname{}\input{hhgymanalysislibrary#1.code.tex}}{}}
+\def\ana@trim#1\@nil{\zap@space#1 \@empty}
+% Befehle, deren Bibliothek nicht geladen ist, nennen sie in der Fehlermeldung
+\def\ana@missing#1#2{\@for\ana@cmd:=#2\do{\expandafter\ana@missingone\expandafter{\ana@cmd}{#1}}}
+\def\ana@missingone#1#2{\@ifundefined{ana#1}{%
+  \expandafter\gdef\csname ana#1\endcsname{\PackageError{hhgym-analysis}{\@backslashchar ana#1 needs the library #2}%
+    {Load it in the preamble: \string\hhgymuselibrary{analysis}{#2}}}}{}}
+\AtBeginDocument{%
+  \ana@missing{functions}{SlopeTriangle,Intersection,Catalogue,Transform,Sine,Inverse,Composition,LineTest,Through,Properties,GrowthTable}%
+  \ana@missing{derivative}{Secant,Tangent,Normal,OneSided,Linearize,SlopeMarks,Compare,SlopeCurve,QuotientTable}%
+  \ana@missing{integral}{Area,AreaBetween,Sums,SumTable,IntegralFunction,Antiderivatives,MeanValue,LogArea,Dirichlet}%
+  \ana@missing{limits}{Sequence,SequenceLine,Limit,LimitTable,Squeeze,NestedIntervals}%
+  \ana@missing{theorems}{Theorem,Statement,Proof}%
+  \ana@missing{applications}{Optimize,Inscribed,OpenBox,Growth,Motion,Work,Solutions}%
+  \ana@missing{series}{Series,SeriesTable,Geometric,IntegralTest,Convergence,Remainder}%
+  \ana@missing{multivariable}{Surface,TangentPlane,Contours,GradientField}%
+  \ana@missing{animation}{Stages,Play,Slides,Frames,Animate,Film}%
+  \ana@missing{solids}{Revolution,CrossSections,ArcLength}%
+  \ana@missing{families}{Family,Locus,Determine}%
+  \ana@missing{discussion}{VariationTable,SignTable,Discussion}%
+}
+\ifx\ana@liblist\@empty\else
+  \expandafter\hhgym@use@analysis\expandafter{\ana@liblist}
+\fi
+\endinput

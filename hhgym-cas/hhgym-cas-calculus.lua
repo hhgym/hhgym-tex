@@ -124,7 +124,10 @@ local function treetex(n, val, o)
       return a .. (k == "add" and (b:sub(1, 1) == "-" and "" or "+") or "-") .. b, 1
     elseif k == "neg" then return "-" .. wrap(n.a, 1.5), 1
     elseif k == "mul" then
-      local a, b = wrap(n.a, 1.5), wrap(n.b, 1.5)
+      local a, ra = go(n.a)                      -- ein Minus ganz vorn braucht keine Klammer: -2x
+      if ra < 1.5 and not (n.a.op == "neg" and (n.a.a.op == "num" or n.a.a.op == "name")) then a, ra = "\\left(" .. a .. "\\right)", 2 end
+      local b = wrap(n.b, 1.5)
+      if ra < 1.5 then return a .. (b:find("^[%d-]") and "\\cdot " or "") .. b, 1 end
       return a .. (b:find("^[%d-]") and "\\cdot " or "") .. b, 2
     elseif k == "div" then return "\\frac{" .. go(n.a) .. "}{" .. go(n.b) .. "}", 2.5
     elseif k == "mod" then return wrap(n.a, 2) .. "\\bmod " .. (n.b.op == "num" and n.b.s or wrap(n.b, 2.5)), 2

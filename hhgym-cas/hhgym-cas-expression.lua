@@ -265,6 +265,15 @@ local function nonnegative(p)
   end
   return strict and 1 or 0
 end
+-- Ist t sicher positiv? Parameter aus o.positive gelten als positiv
+function E.above(t, o)
+  local old = state.positive
+  state.positive = setmetatable({}, { __index = old })
+  for _, v in ipairs(o and o.positive or {}) do state.positive[v] = true end
+  local a, b = nonnegative(t.num), nonnegative(t.den)
+  state.positive = old
+  return a == 1 and b == 1
+end
 -- ganze Zahl > 0 als { [Primzahl] = Hochzahl }; ein grosser Rest bleibt am Stueck
 local function primes(n)
   local L, k = {}, n:small()
@@ -1108,8 +1117,29 @@ local function fraction(n, d, o)
   return sg .. "\\frac{" .. texpoly(p * Q.new(a, 1), o) .. "}{" .. texpoly(d * Q.new(b, 1), o) .. "}", sg == "" and 2.5 or 1
 end
 -- zweites Ergebnis: Rang 1 Summe oder negativ, 2 Produkt, 2.5 Bruch
+-- mehrere Wurzeln gleichen Grades in einer Zahl: 5*root(4,3)*root(pi^2,3)/pi wird zu root(500/pi,3)
+local function oneroot(t, o)
+  if #t.num:terms() ~= 1 or #t.den:terms() ~= 1 or hassymbols(t) then return nil end
+  local n, count
+  for _, v in ipairs((t.num * t.den):vars()) do
+    local b = kernel[v]
+    if b then
+      local m = b.fn == "root" and b.n
+      if not m or n and m ~= n then return nil end
+      n, count = m, (count or 0) + 1 + (t.den:degree(v) > 0 and 1 or 0)
+    end
+  end
+  if not n or count < 2 then return nil end
+  local u = t ^ n
+  for _, v in ipairs((u.num * u.den):vars()) do if kernel[v] then return nil end end
+  local x = E.value(u)
+  if not x or x <= 0 then return nil end
+  return "\\sqrt[" .. ("%d"):format(n) .. "]{" .. E.tex(u, o) .. "}"
+end
 function E.tex(t, o)
   t, o = new(t), o or {}
+  local r = oneroot(t, o)
+  if r then return r, 2 end
   local best, rank = fraction(t.num, t.den, o)
   local n, d = t.num, t.den
   for _, v in ipairs((n + d * M.var("?")):vars()) do

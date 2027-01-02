@@ -10,6 +10,7 @@ Paketen in Lua (LuaLaTeX empfohlen, pdfLaTeX mit `-shell-escape`).
 
 | Paket | Kurzbeschreibung | Doku |
 |---|---|---|
+| [hhgym-analysis](hhgym-analysis/) | Graphen, Ableitungen, Integrale und Grenzwerte mit Bild und Rechenweg. | [de](hhgym-analysis/hhgym-analysis-doc-de.pdf), [en](hhgym-analysis/hhgym-analysis-doc-en.pdf) |
 | [hhgym-arithmetic](hhgym-arithmetic/) | Das Paket für die Arithmetik: Zahlen und Rechnen im Bild. | [de](hhgym-arithmetic/hhgym-arithmetic-doc-de.pdf), [en](hhgym-arithmetic/hhgym-arithmetic-doc-en.pdf) |
 | [hhgym-astro](hhgym-astro/) | Himmel, Sterne und Strahlung in Diagrammen, die aus physikalischen Größen und echten Daten gerechnet werden. | [de](hhgym-astro/hhgym-astro-doc-de.pdf), [en](hhgym-astro/hhgym-astro-doc-en.pdf) |
 | [hhgym-atom](hhgym-atom/) | Atommodelle von Demokrit bis zum Orbital, mit Übergängen, Termschemata und Spektren. | [de](hhgym-atom/hhgym-atom-doc-de.pdf), [en](hhgym-atom/hhgym-atom-doc-en.pdf) |
@@ -92,10 +93,11 @@ TEXINPUTS=/pfad/zu/hhgym-tex//: LUAINPUTS=/pfad/zu/hhgym-tex//: lualatex datei.t
   `\geo…` auf den passenden der beiden, damit man dieselbe Figur in beiden Geometrien zeichnen kann.
 - Werte: `\<präfix>Value{…}` gibt formatiert aus (meist mit optionalem Zahlformat), `\<präfix>RawValue{…}` die rohe Zahl
   (`\sphValue`, `\hypValue`, `\conicValue`, `\dgValue`, `\solidValue`, `\mapValue`, `\fractalValue`,
-  `\astroPlanetValue`, `\spiroValue`, `\fieldValue`, `\curveValue`, `\waveValue`, `\luxValue`, `\setsValue`, `\logicValue`, `\relValue`, `\euclidValue`, `\arithValue`, jeweils mit `…RawValue`).
+  `\astroPlanetValue`, `\spiroValue`, `\fieldValue`, `\curveValue`, `\waveValue`, `\luxValue`, `\setsValue`, `\logicValue`, `\relValue`, `\euclidValue`, `\arithValue`, `\anaValue`, jeweils mit `…RawValue`).
 - Rechenausdrücke in Optionen: Winkelfunktionen (`sin`, `cos`, `tan`, `asin`, `atan` …) rechnen in allen
   Paketen in Grad wie TikZ; `rad(x)` und `deg(x)` rechnen um.
-- Szenen als Umgebung `<name>scene` (z. B. `sphscene`, `mapscene`, `astrocelestialscene`, `curvescene`, `wavescene`, `luxscene`, `setsscene`, `relscene`, `euclidscene`, `cartscene`),
+  Ausnahme: Funktionen in hhgym-analysis und hhgym-cas rechnen wie in der Analysis üblich im Bogenmaß.
+- Szenen als Umgebung `<name>scene` (z. B. `sphscene`, `mapscene`, `astrocelestialscene`, `curvescene`, `wavescene`, `luxscene`, `setsscene`, `relscene`, `euclidscene`, `cartscene`, `anascene`),
   Voreinstellungen mit `\<paket>set`.
 - `\hhgymset{language=auto|de|en, solutions=true|false, print=color|bw}` gilt für alle Pakete:
   `language=auto` folgt babel, `solutions` schaltet Lösungen (`\hhgymIfSolutions{mit}{ohne}`),
@@ -121,7 +123,8 @@ und am Anfang jeder Datei.
   aber nicht geladen: hhgym-map braucht hhgym-astro, hhgym-astro braucht hhgym-lux. Nur für einzelne
   Bibliotheken: hhgym-conics (links, physics) braucht hhgym-astro, hhgym-relativity (optics) braucht hhgym-astro
   und hhgym-lux, hhgym-lux (waves) braucht hhgym-waves. Fehlt ein Paket, nennt die Fehlermeldung seinen Namen.
-  `dataset=` in hhgym-stochastics (data) braucht hhgym-astro. hhgym-quantum lädt hhgym-atom mit.
+  `dataset=` in hhgym-stochastics (data) braucht hhgym-astro. hhgym-quantum lädt hhgym-atom mit,
+  hhgym-analysis (solids, multivariable) lädt hhgym-solids mit.
   Alle Abhängigkeiten stehen in der Datei `DEPENDS.txt` jedes Ordners.
 
 **Wo ein Lua-Modul liegt:** allgemeine Rechnungen in `hhgym-cas`, gemeinsame Werkzeuge ohne Fachwissen in
@@ -131,6 +134,7 @@ und am Anfang jeder Datei.
   [luadraw](https://github.com/pfradin/luadraw) und LuaLaTeX.
 - hhgym-euclid braucht LuaLaTeX sowie tkz-euclide und tkz-elements ab Version 6.00c
   (Oktober 2026), also ein aktuelles TeX Live.
+- hhgym-analysis braucht LuaLaTeX, tkz-tab und tkz-fn ab Version 1.02c (November 2026).
 - Dokumentationen: Klasse `tkz-doc` und `hhgym-doc` (in diesem Repository).
 
 ## Lizenz

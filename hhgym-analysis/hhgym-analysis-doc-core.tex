@@ -1,0 +1,365 @@
+% hhgym-analysis: Kern / core
+\pgfkeys{/tkzexample/wide/.style={vbox, pre={\setlength\parskip{8pt}}}}
+\newcommand\anaDocAuto{\de{automatisch}\en{automatic}}
+
+\section{\de{Installation und Laden}\en{Installation and loading}}
+\label{sec:install}
+\begin{hhgymNeeds}
+\hhgymNeed{LuaLaTeX}{\de{rechnet und zeichnet; mit pdfLaTeX läuft das Paket nicht}\en{computes and draws; the package does not run with pdfLaTeX}}
+\hhgymNeed{tkz-fn}{\de{zeichnet Graphen, Achsen und Flächen, ab Version 1.02c, wird selbst geladen}\en{draws graphs, axes and areas, version 1.02c or later, loaded automatically}}
+\hhgymNeed{tkz-tab}{\de{setzt Vorzeichen- und Variationstabellen, für die Bibliothek \texttt{discussion}}\en{typesets sign and variation tables, for the library \texttt{discussion}}}
+\hhgymNeed{hhgym-solids}{\de{zeichnet Körper und Flächen im Raum, für \texttt{solids} und \texttt{multivariable}}\en{draws solids and surfaces in space, for \texttt{solids} and \texttt{multivariable}}}
+\hhgymNeed{hhgym-base, hhgym-cas}{\de{Basis und Rechenmodule der Sammlung, werden selbst geladen}\en{basis and computing modules of the collection, loaded automatically}}
+\hhgymNeed{amsmath, amssymb, listings}{\de{Formeln und gezeigter Code}\en{formulas and displayed code}}
+\hhgymNeed{animate}{\de{nur für Filme}\en{only for films}}
+\end{hhgymNeeds}
+\hhgymCommon{install}
+
+\subsection{\de{Laden und Übersetzen}\en{Loading and compiling}}
+\begin{tkzltxexample}[]
+\usepackage{hhgym-analysis}        % Kern / core
+\usepackage[all]{hhgym-analysis}   % mit allen Bibliotheken / with all libraries
+\end{tkzltxexample}
+\de{Übersetzt wird mit \texttt{lualatex}. Hinweise stehen in der Log-Datei nach \texttt{hhgym-analysis Warnung}.}
+\en{Compile with \texttt{lualatex}. Messages are written (in German) to the log file after \texttt{hhgym-analysis Warnung}.}
+
+\section{\de{Grundlagen}\en{Basics}}
+
+\subsection{\de{Eine Funktion angeben}\en{Stating a function}}
+\label{sec:function}
+\de{Eine Funktion schreibt man wie im Heft: \texttt{f(x)=x\textasciicircum{}3-3x}. Der Name darf fehlen, und das Malzeichen darf fehlen, wo es eindeutig ist.}
+\en{A function is written as in an exercise book: \texttt{f(x)=x\textasciicircum{}3-3x}. The name may be omitted, and so may the multiplication sign where the meaning is clear.}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Term}\en{term}}{f(x)=x e\textasciicircum{}(-x)}{\de{Name und Term; ohne Namen nur der Term}\en{name and term; without a name only the term}}
+\TAline{\de{Ableitung}\en{derivative}}{f'}{\de{Ableitung einer mit \cs{anaDefine} benannten Funktion, auch \texttt{f''}}\en{derivative of a function named with \cs{anaDefine}, also \texttt{f''}}}
+\TAline{\de{Abschnitte}\en{pieces}}{x\textasciicircum{}2 if x<1; 3-x if x>=1}{\de{abschnittsweise definierte Funktion, für den Rest auch \texttt{else}}\en{piecewise function, for the rest also \texttt{else}}}
+\TAline{\de{Parameter}\en{parameter}}{f\_a(x)=x\textasciicircum{}3-a x}{\de{Funktionenschar; Rechenwege rechnen allgemein, Bilder brauchen \texttt{values}}\en{family of functions; calculations stay general, pictures need \texttt{values}}}
+\TAline{\de{Betrag}\en{absolute value}}{abs(x-1)}{\de{ebenso \texttt{sqrt}, \texttt{root(x,3)}, \texttt{ln}, \texttt{lg}, \texttt{log(2,x)}, \texttt{sin}, \texttt{cos}, \texttt{tan}, \texttt{arcsin}, \texttt{sinh}}\en{likewise \texttt{sqrt}, \texttt{root(x,3)}, \texttt{ln}, \texttt{lg}, \texttt{log(2,x)}, \texttt{sin}, \texttt{cos}, \texttt{tan}, \texttt{arcsin}, \texttt{sinh}}}
+\TAline{\de{Zahlen}\en{numbers}}{pi/2, e, inf}{\de{genaue Werte bleiben genau; \texttt{inf} steht für unendlich}\en{exact values stay exact; \texttt{inf} means infinity}}
+\end{hhgymTable}
+\de{Winkel stehen im Bogenmaß. Es gilt $\sqrt{x^2}=|x|$.}
+\en{Angles are in radians. The package uses $\sqrt{x^2}=|x|$.}
+
+\subsection{\de{Gemeinsame Optionen der Bilder}\en{Common options of the pictures}}
+\label{sec:common-options}
+\de{Jeder Befehl, der ein Koordinatensystem zeichnet, kennt die folgenden Optionen. Außerhalb einer Szene öffnet er selbst ein Bild, in der Umgebung \texttt{anascene} zeichnet er in das gemeinsame. Den Ausschnitt wählt das Paket so, dass Nullstellen, Extrempunkte und Polstellen zu sehen sind. In der Spalte \emph{Vorgabe} heißt \emph{automatisch}, dass das Paket den Wert selbst bestimmt; ein Strich heißt, dass die Option ohne Angabe nicht wirkt.}
+\en{Every command that draws a coordinate system knows the following options. Outside a scene it opens a picture by itself, inside the environment \texttt{anascene} it draws into the common one. The package chooses the window so that zeros, extreme points and poles can be seen. In the column \emph{Default}, \emph{automatic} means that the package finds the value by itself; a dash means that the option has no effect unless it is given.}
+\begin{hhgymTable}
+\OptHead
+\TOline{x}{\anaDocAuto}{\de{Bereich der $x$-Achse, etwa \texttt{x=-3:4}}\en{range of the $x$ axis, such as \texttt{x=-3:4}}}
+\TOline{y}{\anaDocAuto}{\de{Bereich der $y$-Achse}\en{range of the $y$ axis}}
+\TOline{width}{7}{\de{Breite in cm}\en{width in cm}}
+\TOline{height}{5}{\de{Höhe in cm}\en{height in cm}}
+\TOline{equal}{false}{\de{gleiche Einheiten auf beiden Achsen}\en{equal units on both axes}}
+\TOline{grid}{false}{\de{Gitterlinien}\en{grid lines}}
+\TOline{axes}{true}{\de{\texttt{none}: ohne Achsen; \texttt{box}: Achsen am Rand}\en{\texttt{none}: no axes; \texttt{box}: axes at the border}}
+\TOline{xlabel}{$x$}{\de{Name der $x$-Achse, auch \texttt{none}; sonst der Name der Variablen}\en{name of the $x$ axis, also \texttt{none}; otherwise the name of the variable}}
+\TOline{ylabel}{$y$}{\de{Name der $y$-Achse, auch \texttt{none}}\en{name of the $y$ axis, also \texttt{none}}}
+\TOline{xstep}{\anaDocAuto}{\de{Abstand der Teilstriche auf der $x$-Achse}\en{distance of the ticks on the $x$ axis}}
+\TOline{ystep}{\anaDocAuto}{\de{Abstand der Teilstriche auf der $y$-Achse}\en{distance of the ticks on the $y$ axis}}
+\TOline{trig}{\anaDocAuto}{\de{Teilung der $x$-Achse in Vielfachen von $\pi$: \texttt{trig=2} heißt $\frac\pi2$}\en{divisions of the $x$ axis in multiples of $\pi$: \texttt{trig=2} means $\frac\pi2$}}
+\TOline{ticks}{true}{\de{\texttt{plain}: Teilstriche ohne Zahlen; \texttt{none}: keine Teilstriche}\en{\texttt{plain}: ticks without numbers; \texttt{none}: no ticks}}
+\TOline{origin}{0}{\de{Beschriftung des Ursprungs oder \texttt{none}}\en{label of the origin or \texttt{none}}}
+\TOline{labels}{true}{\de{\texttt{none}: keine Beschriftung im Bild}\en{\texttt{none}: no labels in the picture}}
+\TOline{values}{---}{\de{Werte für Parameter: \texttt{values=\{a=2\}}}\en{values for parameters: \texttt{values=\{a=2\}}}}
+\TOline{positive}{---}{\de{Parameter, die positiv sind: \texttt{positive=\{a\}}}\en{parameters that are positive: \texttt{positive=\{a\}}}}
+\TOline{var}{\anaDocAuto}{\de{Name der Variablen, wenn er nicht eindeutig ist}\en{name of the variable if it is not clear}}
+\TOline{digits}{\anaDocAuto}{\de{Nachkommastellen gerundeter Zahlen}\en{decimal places of rounded numbers}}
+\TOline{numbers}{\anaDocAuto}{\de{\texttt{exact}: genaue Werte; \texttt{decimal}: Dezimalzahlen}\en{\texttt{exact}: exact values; \texttt{decimal}: decimal numbers}}
+\TOline{gap dots}{true}{\de{ausgefüllte und leere Punkte an Lücken und Sprüngen}\en{filled and open dots at gaps and jumps}}
+\TOline{graph}{true}{\de{mit \texttt{false} fehlt der Graph, nur der Rest wird gezeichnet}\en{with \texttt{false} the graph is left out and only the rest is drawn}}
+\TOline{trim}{false}{\de{linker und rechter Überstand der Zahlen zählt nicht zur Breite, damit Bilder untereinander fluchten}\en{numbers sticking out left and right do not count for the width, so that pictures below each other are aligned}}
+\TOline{step}{---}{\de{nur die ersten Schritte zeigen; das Bild bleibt gleich groß}\en{show only the first steps; the picture keeps its size}}
+\TOline{highlight}{false}{\de{hervorheben, was im letzten Schritt neu ist}\en{highlight what is new in the last step}}
+\TOline{show code}{false}{\de{den Code für \textsf{tkz-fn} unter das Bild setzen, mit \texttt{only} nur den Code}\en{print the code for \textsf{tkz-fn} below the picture, with \texttt{only} just the code}}
+\TOline{pos}{\anaDocAuto}{\de{Lage einer Beschriftung, siehe Abschnitt~\ref{sec:pos}. Die Namen stehen beim Befehl}\en{position of a label, see section~\ref{sec:pos}. The names are listed with the command}}
+\TOline{dist}{\anaDocAuto}{\de{Abstand einer Beschriftung}\en{distance of a label}}
+\TOline{\de{andere}\en{others}}{---}{\de{Ti\emph{k}Z-Optionen für die Hauptlinie, zum Beispiel \texttt{red} oder \texttt{dashed}}\en{Ti\emph{k}Z options for the main line, such as \texttt{red} or \texttt{dashed}}}
+\end{hhgymTable}
+\begin{tkzexample}[wide]
+\anaDraw[width=6, height=4, grid]{f(x)=x^3-3x}\quad
+\anaDraw[width=6, height=4, axes=box, teal]{f(x)=x^3-3x}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\anaDraw[width=5, height=3.5, show code]{f(x)=x^2/2-1}
+\end{tkzexample}
+
+\hhgymMacroSection{anaset}
+\begin{NewMacroBox}{anaset}{\marg{\de{Optionen}\en{options}}}
+\de{Setzt Voreinstellungen bis zum Ende der Gruppe, in der Präambel für das ganze Dokument.}
+\en{Sets defaults until the end of the group, or for the whole document when used in the preamble.}
+\begin{hhgymTable}
+\OptHead
+\TOline{color}{---}{\de{Grundfarbe der Graphen}\en{main colour of the graphs}}
+\TOline{\de{Optionen}\en{options}}{---}{\de{alle Optionen aus Abschnitt~\ref{sec:common-options}}\en{all options of section~\ref{sec:common-options}}}
+\TOline{\de{Befehlsname}\en{command name}}{---}{\de{Optionen, die bei jedem Aufruf dieses Befehls gelten; der Name steht ohne \texttt{\textbackslash }}\en{options for every use of this command; the name is written without the backslash}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaset{width=5, height=3, color=teal, anaPoint={guides}}
+\anaDraw{sqrt(x)}\quad
+\begin{anascene}\anaDraw{f(x)=x^2/2}\anaPoint{f}{2}\end{anascene}
+\end{tkzexample}
+\de{In den folgenden Beispielen gilt \texttt{\textbackslash anaset\{width=6, height=4\}}.}
+\en{The following examples use \texttt{\textbackslash anaset\{width=6, height=4\}}.}
+\anaset{width=6, height=4}
+
+\hhgymMacroSection{anaDefine}
+\begin{NewMacroBox}{anaDefine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Name}\en{name}}\marg{\de{Term}\en{term}}}
+\de{Gibt einer Funktion einen Namen. Danach gelten auch \texttt{f'} und \texttt{f''}.}
+\en{Gives a name to a function. Then \texttt{f'} and \texttt{f''} can be used, too.}
+\begin{hhgymTable}
+\OptHead
+\TOline{values}{---}{\de{Werte für Parameter}\en{values for parameters}}
+\TOline{positive}{---}{\de{Parameter, die positiv sind}\en{parameters that are positive}}
+\TOline{var}{\anaDocAuto}{\de{Name der Variablen}\en{name of the variable}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaDefine{f}{x^2-2x-1}
+\anaFormula{f'}\qquad \anaValue{f}{f(3)}
+\end{tkzexample}
+
+\section{\de{Bilder}\en{Pictures}}
+
+\hhgymMacroSection{anaDraw}
+\begin{NewMacroBox}{anaDraw}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktionen}\en{functions}}}
+\de{Zeichnet den Graphen einer Funktion oder mehrerer, durch Kommas getrennt. An Polstellen und Sprüngen wird nicht verbunden.}
+\en{Draws the graph of a function or of several, separated by commas. Poles and jumps are not connected.}
+\begin{hhgymTable}
+\OptHead
+\TOline{domain}{\anaDocAuto}{\de{Bereich, in dem gezeichnet wird, etwa \texttt{0:3}}\en{range in which the graph is drawn, such as \texttt{0:3}}}
+\TOline{label}{name}{\de{\texttt{equation}: Gleichung; \texttt{none}; oder eigener Text}\en{\texttt{equation}: equation; \texttt{none}; or your own text}}
+\TOline{points}{---}{\de{besondere Punkte: \texttt{zeros}, \texttt{extrema}, \texttt{maxima}, \texttt{minima}, \texttt{saddles}, \texttt{inflections}, \texttt{intercept}}\en{special points: \texttt{zeros}, \texttt{extrema}, \texttt{maxima}, \texttt{minima}, \texttt{saddles}, \texttt{inflections}, \texttt{intercept}}}
+\TOline{names}{true}{\de{Namen dieser Punkte}\en{names of these points}}
+\TOline{coordinates}{false}{\de{Koordinaten dieser Punkte}\en{coordinates of these points}}
+\TOline{asymptotes}{false}{\de{Asymptoten zeichnen}\en{draw the asymptotes}}
+\TOline{samples}{\anaDocAuto}{\de{Zahl der Stützstellen}\en{number of sample points}}
+\TOline{style}{---}{\de{Ti\emph{k}Z-Optionen für den Graphen}\en{Ti\emph{k}Z options for the graph}}
+\hhgymPlace{\de{Name der Funktion und der Punkte, in denen die Ziffer ohne Strich steht: \texttt{H1}}\en{name of the function and of the points, with the digit without underscore: \texttt{H1}}}{\{f=right\}}{\{f=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaDraw{f(x)=x^3-3x}\quad
+\anaDraw[points={zeros,extrema}, coordinates]{f(x)=x^4-2x^2}\par
+\anaDraw[asymptotes]{(x^2-1)/(x-2)}\quad
+\anaDraw{f(x)=x e^(-x), g(x)=sin(x)}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\anaDraw[label=equation]{sin(2x)+1}\quad
+\anaDraw{h(x)=x^2 if x<1; 3-x if x>=1}
+\end{tkzexample}
+
+\hhgymMacroSection{anaPoint}
+\begin{NewMacroBox}{anaPoint}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}\marg{\de{Stellen}\en{places}}}
+\de{Punkte auf dem Graphen. Statt der Funktion darf ein Name stehen, dann folgen Koordinaten: \texttt{\{P\}\{(1,2)\}}.}
+\en{Points on the graph. Instead of the function a name can be given, followed by coordinates: \texttt{\{P\}\{(1,2)\}}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{label}{\anaDocAuto}{\de{eigener Text oder \texttt{none}}\en{your own text or \texttt{none}}}
+\TOline{coordinates}{false}{\de{Koordinaten dazuschreiben}\en{add the coordinates}}
+\TOline{guides}{false}{\de{gestrichelte Linien zu den Achsen mit Werten; \texttt{lines}: ohne Werte}\en{dashed lines to the axes with values; \texttt{lines}: without values}}
+\TOline{open}{false}{\de{leerer Punkt}\en{open dot}}
+\TOline{side}{\anaDocAuto}{\de{Seite der Beschriftung, etwa \texttt{left}}\en{side of the label, such as \texttt{left}}}
+\hhgymPlace{\de{Name des Punkts, \texttt{x} und \texttt{y} für die Werte an den Achsen}\en{name of the point, \texttt{x} and \texttt{y} for the values at the axes}}{\{P=left\}}{\{P=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\begin{anascene}
+  \anaDraw{f(x)=x^2/2-1}
+  \anaPoint[guides]{f}{2}
+  \anaPoint[coordinates]{P,Q}{(-2,2)(1,3)}
+\end{anascene}
+\end{tkzexample}
+
+\hhgymMacroSection{anaLine}
+\begin{NewMacroBox}{anaLine}{\oarg{\de{Optionen}\en{options}}\marg{\de{Gerade}\en{line}}}
+\de{Eine Gerade durch das ganze Bild, als Gleichung \texttt{x=2}, \texttt{y=2x+1} oder durch zwei Punkte \texttt{(0,1)(2,3)}.}
+\en{A line across the whole picture, as an equation \texttt{x=2}, \texttt{y=2x+1} or through two points \texttt{(0,1)(2,3)}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{label}{---}{\de{Gleichung oder eigener Text}\en{equation or your own text}}
+\TOline{segment}{false}{\de{nur die Strecke, bei mehr als zwei Punkten der Streckenzug}\en{only the segment, for more than two points the polyline}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\begin{anascene}
+  \anaDraw{f(x)=x^2/2}
+  \anaLine[label, dashed]{x=1}\anaLine[label, red]{y=x+1}
+  \anaLine[segment, teal]{(-2,2)(0,3)(2,2)}
+\end{anascene}
+\end{tkzexample}
+
+\hhgymMacroSection{anaVerticals}
+\begin{NewMacroBox}{anaVerticals}{\oarg{\de{Optionen}\en{options}}\marg{\de{Stellen}\en{places}}}
+\de{Senkrechte Hilfslinien über die ganze Höhe.}
+\en{Vertical guide lines across the whole height.}
+\begin{hhgymTable}
+\OptHead
+\TOline{label}{false}{\de{Stelle unten dazuschreiben}\en{write the place at the bottom}}
+\hhgymPlace{\de{Stelle als Zahl}\en{place as a number}}{\{1=left\}}{\{1=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\begin{anascene}
+  \anaDraw{f(x)=x^3-3x}\anaVerticals[label]{-1,1}
+\end{anascene}
+\end{tkzexample}
+
+\subsection{\de{Umgebung \texttt{anascene}}\en{Environment \texttt{anascene}}}
+\de{Alle Befehle mit Koordinatensystem passen zusammen in eine Szene, auch eigener Ti\emph{k}Z-Code. Ihre Optionen sind die aus Abschnitt~\ref{sec:common-options}; was das Paket nicht kennt, geht an \texttt{tikzpicture}. Den Ausschnitt bestimmen alle Befehle gemeinsam. Eine Einheit von Ti\emph{k}Z ist eine Einheit der Achsen, der Ursprung ist der Schnittpunkt der Achsen.}
+\en{All commands with a coordinate system fit together into one scene, as well as your own Ti\emph{k}Z code. Its options are those of section~\ref{sec:common-options}; what the package does not know is passed to \texttt{tikzpicture}. All commands together determine the window. One unit of Ti\emph{k}Z is one unit of the axes, the origin is where the axes meet.}
+\begin{tkzexample}[wide]
+\begin{anascene}[x=-3:3, y=-3:4, grid]
+  \anaDraw{f(x)=x^2-2}
+  \anaDraw[red]{g(x)=x}
+  \draw[-Stealth, thick] (-2,3.5) -- (1.9,2.1);
+  \node[left] at (-2,3.5) {\small $S$};
+\end{anascene}
+\end{tkzexample}
+
+\section{\de{Werte und Tabellen}\en{Values and tables}}
+
+\hhgymMacroSection{anaTable}
+\begin{NewMacroBox}{anaTable}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktionen}\en{functions}}\marg{\de{Stellen}\en{places}}}
+\de{Wertetabelle einer Funktion oder mehrerer. Die Stellen stehen einzeln oder als \texttt{-2,...,3}.}
+\en{Table of values of one or several functions. The places are given one by one or as \texttt{-2,...,3}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{direction}{right}{\de{\texttt{down}: Tabelle von oben nach unten}\en{\texttt{down}: table from top to bottom}}
+\TOline{gaps}{---}{\de{so viele Lücken; mit \texttt{solutions} gefüllt}\en{this many gaps; filled with \texttt{solutions}}}
+\TOline{seed}{1}{\de{andere Zahl, andere Lücken}\en{another number, other gaps}}
+\TOline{blank}{false}{\de{alle Funktionswerte als Lücke}\en{all values of the function as gaps}}
+\TOline{numbers}{\anaDocAuto}{\de{\texttt{exact}: genaue Werte}\en{\texttt{exact}: exact values}}
+\TOline{digits}{2}{\de{Nachkommastellen}\en{decimal places}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaDefine{f}{x^2-2x-1}
+\anaTable{f,f'}{-2,...,3}\qquad
+\anaTable[gaps=3]{f}{-1,...,2}\qquad
+\anaTable[direction=down, numbers=exact]{sqrt(x)}{1,2,4}
+\end{tkzexample}
+
+\hhgymMacroSection{anaFormula}
+\begin{NewMacroBox}{anaFormula}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}}
+\de{Setzt die Funktionsgleichung, auch die einer Ableitung.}
+\en{Typesets the equation of a function, also of a derivative.}
+\begin{hhgymTable}
+\OptHead
+\TOline{expanded}{false}{\de{vereinfacht schreiben}\en{write in simplified form}}
+\TOline{blank}{false}{\de{Term als Lücke}\en{term as a gap}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaFormula{f(x)=x^2 if x<1; 3-x else}\qquad
+\anaDefine{f}{(x-1)*(x+2)}
+\anaFormula{f}\qquad \anaFormula[expanded]{f}\qquad \anaFormula{f''}
+\end{tkzexample}
+
+\hhgymMacroSection{anaValue}
+\begin{NewMacroBox}{anaValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}\marg{\de{Wert}\en{value}}}
+\de{Setzt einen Wert, möglichst genau.}
+\en{Typesets a value, exactly if possible.}
+\begin{hhgymTable}
+\OptHead
+\TOline{numbers}{\anaDocAuto}{\de{\texttt{decimal}: gerundete Dezimalzahl}\en{\texttt{decimal}: rounded decimal number}}
+\TOline{digits}{2}{\de{Nachkommastellen}\en{decimal places}}
+\TOline{blank}{false}{\de{Wert als Lücke}\en{value as a gap}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\ArgHead
+\TAline{\de{Funktionswert}\en{value of the function}}{f(2)}{\de{ebenso \texttt{f'(2)} und \texttt{f''(2)}}\en{likewise \texttt{f'(2)} and \texttt{f''(2)}}}
+\TAline{slope}{slope 1}{\de{Steigung an einer Stelle}\en{slope at a place}}
+\TAline{zeros}{zeros 2}{\de{Nullstellen; mit Zahl nur die zweite}\en{zeros; with a number only the second}}
+\TAline{extrema}{extrema}{\de{Extremstellen}\en{extreme places}}
+\TAline{inflections}{inflections}{\de{Wendestellen}\en{places of inflection}}
+\end{hhgymTable}
+\de{Die Bibliotheken ergänzen \texttt{integral}, \texttt{mean} und \texttt{area} (\texttt{integral}), \texttt{limit} (\texttt{limits}), \texttt{volume}, \texttt{surface} und \texttt{arc length} (\texttt{solids}).}
+\en{The libraries add \texttt{integral}, \texttt{mean} and \texttt{area} (\texttt{integral}), \texttt{limit} (\texttt{limits}), \texttt{volume}, \texttt{surface} and \texttt{arc length} (\texttt{solids}).}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaDefine{f}{x^2-2x-1}
+\anaValue{f}{zeros}\qquad \anaValue{f}{f'(3)}\qquad
+\anaValue[numbers=decimal]{f}{zeros 2}
+\end{tkzexample}
+
+\hhgymMacroSection{anaRawValue}
+\begin{NewMacroBox}{anaRawValue}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}\marg{\de{Wert}\en{value}}}
+\de{Schreibt nur die Zahl, mit Dezimalpunkt, zum Weiterrechnen.}
+\en{Prints only the number, with a decimal point, for further computation.}
+\begin{hhgymTable}
+\OptHead
+\TOline{values}{---}{\de{Werte für Parameter}\en{values for parameters}}
+\TOline{positive}{---}{\de{Parameter, die positiv sind}\en{parameters that are positive}}
+\TOline{var}{\anaDocAuto}{\de{Name der Variablen}\en{name of the variable}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaRawValue{f(x)=x^2-2}{zeros 2}
+\end{tkzexample}
+
+\hhgymMacroSection{anaStore}
+\begin{NewMacroBox}{anaStore}{\oarg{\de{Optionen}\en{options}}\marg{\de{Befehl}\en{command}}\marg{\de{Funktion}\en{function}}\marg{\de{Wert}\en{value}}}
+\de{Speichert die Zahl von \cs{anaRawValue} in einem Befehl. Die Optionen sind dieselben.}
+\en{Stores the number of \cs{anaRawValue} in a command. The options are the same.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaStore\xn{f(x)=x^2-2}{zeros 2}
+$x^3\approx\pgfmathparse{\xn^3}\pgfmathprintnumber{\pgfmathresult}$
+\end{tkzexample}
+
+\section{\de{Rechenwege}\en{Calculations}}
+
+\hhgymMacroSection{anaSteps}
+\begin{NewMacroBox}{anaSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}\marg{\de{Rechenweg}\en{calculation}}}
+\de{Schreibt einen Rechenweg auf. Äquivalente Umformungen verbindet $\Leftrightarrow$, eine bloße Folgerung $\Rightarrow$, mehrere Lösungen $\lor$.}
+\en{Writes down a calculation. Equivalent steps are connected by $\Leftrightarrow$, a mere consequence by $\Rightarrow$, several solutions by $\lor$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{method}{\anaDocAuto}{\de{Lösungsverfahren für quadratische Gleichungen: \texttt{pq}, \texttt{abc}, \texttt{square} (quadratische Ergänzung), \texttt{factor} oder \texttt{substitution}; bei einigen Rechenwegen andere Werte, die dort stehen}\en{method for quadratic equations: \texttt{pq}, \texttt{abc}, \texttt{square} (completing the square), \texttt{factor} or \texttt{substitution}; for some calculations other values, which are listed there}}
+\TOline{x}{\anaDocAuto}{\de{Bereich, in dem gesucht wird, etwa \texttt{0:inf}}\en{range in which solutions are searched, such as \texttt{0:inf}}}
+\TOline{blank}{false}{\de{Lücken statt der Ergebnisse; mit \texttt{solutions} gefüllt}\en{gaps instead of the results; filled with \texttt{solutions}}}
+\TOline{values}{---}{\de{Werte für Parameter}\en{values for parameters}}
+\TOline{positive}{---}{\de{Parameter, die positiv sind}\en{parameters that are positive}}
+\TOline{var}{\anaDocAuto}{\de{Name der Variablen}\en{name of the variable}}
+\TOline{numbers}{\anaDocAuto}{\de{\texttt{exact} oder \texttt{decimal}}\en{\texttt{exact} or \texttt{decimal}}}
+\TOline{digits}{\anaDocAuto}{\de{Nachkommastellen}\en{decimal places}}
+\TOline{step}{---}{\de{nur die ersten Schritte}\en{only the first steps}}
+\TOline{highlight}{false}{\de{hervorheben, was neu ist}\en{highlight what is new}}
+\end{hhgymTable}
+\begin{hhgymTable}
+\ArgHead
+\TAline{zeros}{zeros}{\de{Nullstellen}\en{zeros}}
+\TAline{intercepts}{intercepts}{\de{Schnittpunkte mit beiden Achsen}\en{intercepts with both axes}}
+\TAline{value}{value 2, -1, 1/2}{\de{Werte einsetzen}\en{insert values}}
+\TAline{equation}{equation 5}{\de{$f(x)=5$, auch mit einem Term: \texttt{equation x+2}}\en{$f(x)=5$, also with a term: \texttt{equation x+2}}}
+\end{hhgymTable}
+\de{Alle weiteren Rechenwege gehören zu den Bibliotheken und stehen dort.}
+\en{All other calculations belong to the libraries and are described there.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaSteps{f(x)=x^3-3x}{zeros}
+\anaSteps[method=pq]{f(x)=2x^2-8x+6}{zeros}
+\anaSteps{f(x)=x e^(-x)}{zeros}
+\end{tkzexample}
+\begin{tkzexample}[wide]
+\anaSteps[blank]{f(x)=x^2-5x+6}{intercepts}
+\anaSteps{f(x)=x^3-2x^2+1/x}{value 2, 1/2}
+\anaSteps{f(x)=x^2}{equation x+2}
+\end{tkzexample}
+\de{In einem Kasten, etwa neben einem Bild, ist ein Rechenweg so breit wie die Länge \cs{anaStepWidth} (7\,cm).}
+\en{In a box, for example beside a picture, a calculation is as wide as the length \cs{anaStepWidth} (7\,cm).}
+
+\hhgymMacroSection{anaGap}
+\begin{NewMacroBox}{anaGap}{\marg{\de{Inhalt}\en{content}}}
+\de{Leeres Kästchen für eigene Lücken. Mit \texttt{\textbackslash hhgymset\{solutions\}} steht der Inhalt darin. Die kleinste Breite ist die Länge \cs{anaGapWidth}.}
+\en{Empty box for gaps of your own. With \texttt{\textbackslash hhgymset\{solutions\}} the content is shown. The smallest width is the length \cs{anaGapWidth}.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+$f'(x)=$ \anaGap{$2x$}\quad
+{\hhgymset{solutions}$f'(x)=$ \anaGap{$2x$}}
+\end{tkzexample}
+\hhgymCommon{settings}
+\input{hhgym-analysis-doc-styles}
