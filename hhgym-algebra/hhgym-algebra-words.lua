@@ -165,7 +165,11 @@ return function(T)
     local i = 1
     local function fail(s) error({ s }, 0) end
     local function peek(k) return toks[i + (k or 0)] end
-    local function skipping() while peek() and skip[peek()] do i = i + 1 end end
+    local function article()                                  -- "a" vor einem Hauptwort ist der Artikel, sonst die Variable a
+      local w = peek(1)
+      return peek() == "a" and w and (w == "number" or ops[w] or unary[w] or part[w] or ordinal[w])
+    end
+    local function skipping() while peek() and (skip[peek()] or article()) do i = i + 1 end end
     local function accept(...) for _, w in ipairs { ... } do if peek() == w then i = i + 1 return true end end return false end
     local expr, primary
     local function par(s) return s:find("^[%w%.]+$") and s or "(" .. s .. ")" end

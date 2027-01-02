@@ -38,7 +38,7 @@ T.eq(#A.cases(C, "a x=3", "x"), 2) T.eq(#A.cases(C, "|x|+|x-2|=4", "x"), 3)
 for _, s in ipairs { "3(x+2)", "x^2-5", "(a+b)^2", "x/2-1", "1/(x+1)", "sqrt(x+y)", "2(x-3)^2", "a+b-c", "-(x+1)", "a b c", "(x+1)/(x-1)" } do
   for _, l in ipairs { "de", "en" } do local w = A.words(s, l) local r, err = A.fromwords(w) T.ok(r and E.equal(E.parse(r), E.parse(s)), s .. ": " .. w .. " -> " .. tostring(r or err)) end
 end
-T.eq(A.fromwords("das Doppelte einer Zahl vermindert um 5 ergibt 7"), "2*x-5=7") T.fails(function() return A.fromwords("Blumen und x") end)
+T.eq(A.fromwords("das Doppelte einer Zahl vermindert um 5 ergibt 7"), "2*x-5=7") T.eq(A.fromwords("half of a number decreased by 5 equals 7"), "x/2-5=7") T.eq(A.fromwords("the sum of a and b"), "a+b") T.eq(A.fromwords("a plus 3"), "a+3") T.fails(function() return A.fromwords("Blumen und x") end)
 T.eq(A.raw("x^2=9", "count"), "2") T.eq(A.raw("x^2+1", "x=3"), "10") T.eq(A.raw("x^2=9", "solution 2"), "3") T.eq(A.raw("x^2-4,", "degree"), "2")
 -- englisch, Schritte
 
