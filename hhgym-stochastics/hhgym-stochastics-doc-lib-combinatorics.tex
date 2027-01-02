@@ -1,0 +1,732 @@
+% hhgym-stochastics, Bibliothek / library combinatorics
+\hhgymLibrarySection{combinatorics}{\de{Kombinatorik}\en{combinatorics}}\label{sec:combinatorics}
+\begin{tkzltxexample}[]
+\usepackage[combinatorics]{hhgym-stochastics}
+\end{tkzltxexample}
+\de{Die Bibliothek \texttt{combinatorics} zeigt, warum die Abzählformeln stimmen: am Urnenmodell, an Zählbäumen, am
+Pascalschen Dreieck, an Wegen im Gitter und an Kugeln in Fächern. Dazu kommen ausgeschriebene Rechenwege und
+besondere Zahlen wie die Catalan-Zahlen. Gerechnet wird mit beliebig großen ganzen Zahlen. \texttt{experiments} wird
+mitgeladen. Alle Bilder funktionieren im Text und in einer \texttt{tikzpicture}-Umgebung.}
+\en{The library \texttt{combinatorics} shows why the counting formulas hold: with the urn model, counting trees,
+Pascal's triangle, paths in a grid and balls in bins. It adds written calculations and special numbers such as the
+Catalan numbers. All integers may be arbitrarily large. It also loads \texttt{experiments}. All pictures work in the
+text and in a \texttt{tikzpicture} environment.}
+
+\de{Diese Optionen kennt jedes Bild der Bibliothek. Unbekannte Optionen gehen als Ti\emph{k}Z-Optionen an das Bild.}
+\en{Every picture of the library knows these options. Unknown options are passed to the picture as Ti\emph{k}Z options.}
+\begin{center}\small
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{9.2cm}@{}}\toprule
+\de{Option}\en{option} & \de{Vorgabe}\en{default} & \de{Bedeutung}\en{meaning}\\\midrule
+\texttt{size} & 1 & \de{Vergrößerung samt Schrift}\en{magnification including the text}\\
+\texttt{colors} & --- & \de{Farben der Elemente: Liste oder \texttt{\{A=pink,B=teal\}}}\en{colours of the elements: list or \texttt{\{A=pink,B=teal\}}}\\
+\texttt{gaps} & --- & \de{Zahlen durch Lücken ersetzen: \texttt{true} (ein Drittel), Anzahl oder \texttt{all}; mit \texttt{solutions=true} gefüllt}\en{replace numbers by blanks: \texttt{true} (one third), number or \texttt{all}; filled in with \texttt{solutions=true}}\\
+\texttt{seed} & 1 & \de{andere Zahl, andere Lücken}\en{other number, other blanks}\\
+\texttt{reveal} & all & \de{nur die ersten Schritte zeigen; \texttt{beamer} legt jeden Schritt auf eine Folie, \texttt{beamer+2} beginnt zwei Folien später}\en{show only the first steps; \texttt{beamer} puts every step on a slide of its own, \texttt{beamer+2} begins two slides later}\\
+\texttt{name} & stoch & \de{Anfang der Knotennamen}\en{beginning of the node names}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\hhgymTopic{\de{Urnenmodell und Auswahlen}\en{Urn model and selections}}
+
+\hhgymMacroSection[subsubsection]{stochUrnModel}
+\begin{NewMacroBox}{stochUrnModel}{\oarg{\de{Optionen}\en{options}}}
+\de{Stellt die vier Abzählverfahren nebeneinander: Urne, alle Ergebnisse, Formel. Bei zwei Zügen bilden die Ergebnisse ein Quadrat; graue Felder zählen nicht mit.}
+\en{Shows the four counting methods side by side: urn, all outcomes, formula. For two draws the outcomes form a square; grey cells are not counted.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{4}{\de{Zahl der Elemente}\en{number of elements}}
+\TOline{k}{2}{\de{Zahl der ausgewählten Elemente}\en{number of chosen elements}}
+\TOline{order}{---}{\de{\texttt{true} oder \texttt{false}: nur diese Fälle zeigen}\en{\texttt{true} or \texttt{false}: show only these cases}}
+\TOline{repetition}{---}{\de{ebenso für die Wiederholung}\en{the same for the repetition}}
+\TOline{items}{A,B,\dots}{\de{Namen der Elemente}\en{names of the elements}}
+\TOline{parts}{\{urn,results,formula\}}{\de{Teile, die gezeigt werden}\en{parts that are shown}}
+\TOline{columns}{2}{\de{Kästen nebeneinander}\en{panels side by side}}
+\TOline{terms}{24}{\de{höchstens so viele zeichnen, danach Punkte; die Rechnung bleibt vollständig}\en{draw at most this many, then dots; the calculation stays complete}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochUrnModel[n=4, k=2]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochUrnModel[n=5, k=3, order=false]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochSelections}
+\begin{NewMacroBox}{stochSelections}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet alle Auswahlen. \texttt{groups} fasst die Anordnungen zusammen, die sich nur in der Reihenfolge unterscheiden: So wird aus der geordneten die ungeordnete Auswahl, und man teilt durch $k!$.}
+\en{Draws all selections. \texttt{groups} puts those arrangements together that differ only in their order: this turns ordered into unordered selections, and one divides by $k!$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{4}{\de{Zahl der Elemente}\en{number of elements}}
+\TOline{k}{2}{\de{Zahl der ausgewählten Elemente}\en{number of chosen elements}}
+\TOline{order}{false}{\de{Reihenfolge beachten}\en{the order matters}}
+\TOline{repetition}{false}{\de{Wiederholung erlaubt}\en{repetition allowed}}
+\TOline{groups}{false}{\de{nach gleicher Auswahl gruppieren}\en{group by equal selection}}
+\TOline{word}{---}{\de{stattdessen die Anordnungen der Buchstaben eines Wortes}\en{the arrangements of the letters of a word instead}}
+\TOline{items}{A,B,\dots}{\de{Namen der Elemente}\en{names of the elements}}
+\TOline{show}{balls}{\de{\texttt{balls} (Kugeln), \texttt{letters} (Buchstaben) oder \texttt{persons} (Personen)}\en{\texttt{balls}, \texttt{letters} or \texttt{persons}}}
+\TOline{labels}{true}{\de{Namen in die Kugeln oder Personen schreiben}\en{write names into the balls or persons}}
+\TOline{columns}{\de{automatisch}\en{automatic}}{\de{Spalten}\en{columns}}
+\TOline{terms}{60}{\de{höchstens so viele zeichnen, danach Punkte; die Rechnung bleibt vollständig}\en{draw at most this many, then dots; the calculation stays complete}}
+\TOline{result}{true}{\de{die Rechnung unter das Bild schreiben}\en{write the calculation below the picture}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochSelections[n=4, k=2, order] \qquad
+\stochSelections[n=5, k=3, show=letters]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochSelections[n=4, k=3, groups, show=persons]
+\end{tkzexample}
+\de{Gleiche Buchstaben eines Wortes werden mit Nummern unterschieden. Jede Gruppe ist ein Wort:}
+\en{Equal letters of a word are distinguished by numbers. Every group is one word:}
+\begin{tkzexample}[]
+\stochSelections[word=OTTO, groups, show=letters]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochCountingTable}
+\begin{NewMacroBox}{stochCountingTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Übersicht über die vier Abzählverfahren für \texttt{n} und \texttt{k}.}
+\en{Overview of the four counting methods for \texttt{n} and \texttt{k}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{---}{\de{Zahl der Elemente}\en{number of elements}}
+\TOline{k}{n}{\de{Zahl der ausgewählten Elemente}\en{number of chosen elements}}
+\TOline{order}{---}{\de{passende Zeile hervorheben}\en{highlight the fitting row}}
+\TOline{repetition}{---}{\de{passende Spalte hervorheben}\en{highlight the fitting column}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochCountingTable[n=6, k=3, order=false, repetition=false]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochCountingChoice}
+\begin{NewMacroBox}{stochCountingChoice}{\oarg{\de{Optionen}\en{options}}}
+\de{Entscheidungshilfe mit zwei Fragen. Mit \texttt{n} und \texttt{k} stehen die Zahlen dabei, sonst die allgemeinen Formeln.}
+\en{Decision aid with two questions. With \texttt{n} and \texttt{k} the numbers are shown, otherwise the general formulas.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{---}{\de{Zahl der Elemente}\en{number of elements}}
+\TOline{k}{n}{\de{Zahl der ausgewählten Elemente}\en{number of chosen elements}}
+\TOline{order}{---}{\de{Antwort auf die erste Frage hervorheben}\en{highlight the answer to the first question}}
+\TOline{repetition}{---}{\de{Antwort auf die zweite Frage hervorheben}\en{highlight the answer to the second question}}
+\TOline{examples}{true}{\de{ein typisches Beispiel je Fall}\en{a typical example for every case}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochCountingChoice[n=9, k=5, order=false, repetition=false]
+\end{tkzexample}
+
+\hhgymTopic{\de{Zählen im Text und Rechenwege}\en{Counting in the text and calculations}}
+
+\hhgymMacroSection[subsubsection]{stochCounting}
+\begin{NewMacroBox}{stochCounting}{\oarg{\de{Optionen}\en{options}}\marg{\de{Ausgabe}\en{output}}}
+\de{Zählt Auswahlen, Anordnungen, Sitzordnungen und Wege. Die Ausgabe ist \texttt{number} (Zahl) oder \texttt{formula} (Formel mit Rechnung), bei Auswahlen auch \texttt{name} (Bezeichnung) oder \texttt{list} (alle Auswahlen). Ab 41 Stellen erscheint die Zehnerpotenz.}
+\en{Counts selections, arrangements, seating orders and paths. The output is \texttt{number} or \texttt{formula} (formula with calculation), for selections also \texttt{name} or \texttt{list} (all selections). From 41 digits on, a power of ten is shown.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{---}{\de{Zahl der Elemente}\en{number of elements}}
+\TOline{k}{n}{\de{Zahl der Auswahlen; ohne \texttt{k} alle Anordnungen}\en{number of selections; without \texttt{k} all arrangements}}
+\TOline{order}{false}{\de{Reihenfolge beachten}\en{the order matters}}
+\TOline{repetition}{false}{\de{Wiederholung erlaubt}\en{repetition allowed}}
+\TOline{word}{---}{\de{Anordnungen der Buchstaben eines Wortes}\en{arrangements of the letters of a word}}
+\TOline{sets}{---}{\de{Mengen für die einzelnen Stellen wie bei \cs{stochBoxCases}}\en{sets for the single positions as in \cs{stochBoxCases}}}
+\TOline{first}{\de{automatisch}\en{automatic}}{\de{bei \texttt{sets}: diese Stelle zuerst besetzen}\en{with \texttt{sets}: fill this position first}}
+\TOline{seats}{---}{\de{Sitzordnungen, dazu die Optionen von \cs{stochSeating}}\en{seating orders, with the options of \cs{stochSeating}}}
+\TOline{to}{---}{\de{Wege im Gitter, dazu \texttt{blocked} und \texttt{through} wie bei \cs{stochGridPaths}}\en{paths in a grid, with \texttt{blocked} and \texttt{through} as in \cs{stochGridPaths}}}
+\TOline{items}{A,B,\dots}{\de{Elemente für \texttt{list}}\en{elements for \texttt{list}}}
+\TOline{terms}{60}{\de{Länge der Liste}\en{length of the list}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochCounting[n=49, k=6]{formula}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCounting[n=10, k=3, order]{formula}$ \quad
+(\stochCounting[n=10, k=3, order]{name})
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCounting[n=52]{formula}$ \quad
+$\stochCounting[word=MISSISSIPPI]{formula}$
+\end{tkzexample}
+\begin{tkzexample}[]
+$\stochCounting[items={1,2,3}, k=2, repetition]{list}$
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochCountingSteps}
+\begin{NewMacroBox}{stochCountingSteps}{\oarg{\de{Optionen}\en{options}}}
+\de{Der Rechenweg mit Begründungen, als abgesetzte Formeln.}
+\en{The calculation with reasons, as displayed formulas.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n, k, \dots}{---}{\de{dieselben Angaben wie bei \cs{stochCounting}}\en{the same data as in \cs{stochCounting}}}
+\TOline{reasons}{true}{\de{Begründungen schreiben}\en{write reasons}}
+\TOline{inline}{false}{\de{als eine Formel für den Text}\en{as one formula for the text}}
+\TOline{gaps}{---}{\de{Ergebnisse als Lücken}\en{results as blanks}}
+\TOline{reveal}{all}{\de{nur die ersten Zeilen zeigen, die übrigen behalten ihren Platz}\en{show only the first lines, the others keep their space}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\stochCountingSteps[n=10, k=3]
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\stochCountingSteps[sets={{1,...,9},{0,...,9},{0,2,4,6,8}}]
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\stochCountingSteps[word=ANANAS]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochCountingFormula}
+\begin{NewMacroBox}{stochCountingFormula}{\marg{\de{Ausdruck}\en{expression}}}
+\de{Setzt und berechnet einen Ausdruck mit \texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, \texttt{\textasciicircum}, \texttt{!} und den
+Funktionen \texttt{binom(n,k)}, \texttt{multiset(n,k)}, \texttt{falling(n,k)}, \texttt{stirling(n,k)}, \texttt{cycles(n,k)}, \texttt{bell(n)},
+\texttt{catalan(n)}, \texttt{derangements(n)}, \texttt{partitions(n,k)} oder \texttt{partitions(n)} und \texttt{fibonacci(n)}. Divisionen
+müssen aufgehen. Auch die Namen der Pokerblätter aus \cs{stochLaplaceSteps} sind erlaubt.}
+\en{Typesets and evaluates an expression with \texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, \texttt{\textasciicircum}, \texttt{!} and the
+functions \texttt{binom(n,k)}, \texttt{multiset(n,k)}, \texttt{falling(n,k)}, \texttt{stirling(n,k)}, \texttt{cycles(n,k)}, \texttt{bell(n)},
+\texttt{catalan(n)}, \texttt{derangements(n)}, \texttt{partitions(n,k)} or \texttt{partitions(n)}, and \texttt{fibonacci(n)}. Divisions must
+not leave a remainder. The names of the poker hands from \cs{stochLaplaceSteps} are allowed as well.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\stochCountingFormula{4*binom(13,5)-40}$ \qquad $\stochCountingFormula{bell(25)}$
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochCountingValue}
+\begin{NewMacroBox}{stochCountingValue}{\marg{\de{Ausdruck}\en{expression}}}
+\de{Nur die Zahl zu einem solchen Ausdruck.}
+\en{Only the number for such an expression.}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+$\binom{20}{10}=\stochCountingValue{binom(20,10)}$
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochLaplaceSteps}
+\begin{NewMacroBox}{stochLaplaceSteps}{\oarg{\de{Optionen}\en{options}}\marg{\de{günstig}\en{favourable}}\marg{\de{möglich}\en{possible}}}
+\de{Wahrscheinlichkeit als Anzahl der günstigen durch Anzahl der möglichen Ergebnisse. Die Anzahlen sind Ausdrücke wie bei \cs{stochCountingFormula}. Für Poker gibt es fertige Namen mit Begründung: \texttt{royalflush}, \texttt{straightflush}, \texttt{fourofakind}, \texttt{fullhouse}, \texttt{flush}, \texttt{straight}, \texttt{threeofakind}, \texttt{twopair}, \texttt{pair} und \texttt{hands} für alle Blätter.}
+\en{Probability as the number of favourable divided by the number of possible outcomes. The numbers are expressions as in \cs{stochCountingFormula}. For poker there are names with reasons: \texttt{royalflush}, \texttt{straightflush}, \texttt{fourofakind}, \texttt{fullhouse}, \texttt{flush}, \texttt{straight}, \texttt{threeofakind}, \texttt{twopair}, \texttt{pair}, and \texttt{hands} for all hands.}
+\begin{hhgymTable}
+\OptHead
+\TOline{event}{E}{\de{Name des Ereignisses}\en{name of the event}}
+\TOline{reasons}{---}{\de{eigene Begründungen \texttt{\{möglich,günstig\}}, \texttt{false} für keine}\en{own reasons \texttt{\{possible,favourable\}}, \texttt{false} for none}}
+\TOline{digits}{4}{\de{Nachkommastellen}\en{decimal places}}
+\TOline{inline}{false}{\de{als eine Formel für den Text}\en{as one formula for the text}}
+\TOline{gaps}{---}{\de{Ergebnisse als Lücken}\en{results as blanks}}
+\TOline{reveal}{all}{\de{nur die ersten Zeilen zeigen}\en{show only the first lines}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[vbox]
+\stochLaplaceSteps{fullhouse}{hands}
+\end{tkzexample}
+\begin{tkzexample}[vbox]
+\stochLaplaceSteps[event=A]{6*5*4}{6^3}
+\end{tkzexample}
+
+\hhgymTopic{\de{Zählprinzipien}\en{Counting principles}}
+
+\hhgymMacroSection[subsubsection]{stochBoxes}
+\begin{NewMacroBox}{stochBoxes}{\oarg{\de{Optionen}\en{options}}\marg{\de{Anzahlen}\en{numbers}}}
+\de{Kästchenmodell der Produktregel: je Stelle ein Kästchen mit der Zahl der Möglichkeiten.}
+\en{Box model of the product rule: one box per position with the number of possibilities.}
+\begin{hhgymTable}
+\OptHead
+\TOline{names}{---}{\de{Namen über den Kästchen}\en{names above the boxes}}
+\TOline{contents}{---}{\de{eine Auswahl im Kästchen, die Anzahl darunter}\en{a choice in the box, the number below it}}
+\TOline{result}{\de{automatisch}\en{automatic}}{\de{das Produkt dahinter}\en{the product at the end}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochBoxes{5,4,3} \quad
+\stochBoxes[names={1,2,3}, contents={7,A,x}]{10,26,26}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochBoxCases}
+\begin{NewMacroBox}{stochBoxCases}{\oarg{\de{Optionen}\en{options}}\marg{\de{Mengen}\en{sets}}}
+\de{Zählt mit Bedingungen: Jede Stelle hat ihre eigene Menge. Hängt die Zahl der Möglichkeiten von der Wahl ab, unterscheidet der Befehl Fälle und addiert sie (Summenregel). Die Nummern in Klammern geben an, in welcher Reihenfolge die Stellen besetzt werden.}
+\en{Counts with conditions: every position has a set of its own. If the number of possibilities depends on the choice, the command distinguishes cases and adds them (sum rule). The numbers in parentheses tell in which order the positions are filled.}
+\begin{hhgymTable}
+\OptHead
+\TOline{names}{---}{\de{Namen der Stellen}\en{names of the positions}}
+\TOline{repetition}{false}{\de{Wiederholung erlaubt}\en{repetition allowed}}
+\TOline{first}{\de{automatisch}\en{automatic}}{\de{Stelle, die zuerst besetzt wird; sonst die mit den wenigsten Fällen}\en{position that is filled first; otherwise the one with the fewest cases}}
+\TOline{numbers}{true}{\de{Reihenfolge angeben}\en{show the order}}
+\TOline{result}{true}{\de{Summe unter den Fällen}\en{sum below the cases}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\de{Gerade dreistellige Zahlen mit lauter verschiedenen Ziffern:}
+\en{Even three-digit numbers with different digits:}
+\begin{tkzexample}[]
+\stochBoxCases[names={a,b,c}]{{1,...,9},{0,...,9},{0,2,4,6,8}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochCountingTree}
+\begin{NewMacroBox}{stochCountingTree}{\oarg{\de{Optionen}\en{options}}\marg{\de{Stufen}\en{stages}}}
+\de{Zählbaum ohne Wahrscheinlichkeiten. Die Stufen sind Mengen \texttt{\{\{A,B\},\{1,2,3\}\}} oder Anzahlen \texttt{\{2,3\}}. Mit \texttt{Name=\{..\}} haben die Äste verschiedene Fortsetzungen; dann wird addiert. Ohne Stufen werden \texttt{k} aus \texttt{n} Elementen gezogen.}
+\en{Counting tree without probabilities. The stages are sets \texttt{\{\{A,B\},\{1,2,3\}\}} or numbers \texttt{\{2,3\}}. With \texttt{name=\{..\}} the branches continue differently; then the numbers are added. Without stages, \texttt{k} of \texttt{n} elements are drawn.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{---}{\de{Zahl der Elemente}\en{number of elements}}
+\TOline{k}{n}{\de{Zahl der ausgewählten Elemente}\en{number of chosen elements}}
+\TOline{order}{true}{\de{beim Ziehen die Reihenfolge beachten}\en{the order matters for the draws}}
+\TOline{repetition}{false}{\de{Wiederholung erlaubt}\en{repetition allowed}}
+\TOline{items}{A,B,\dots}{\de{Namen der Elemente}\en{names of the elements}}
+\TOline{grow}{right}{\de{\texttt{down}: nach unten}\en{\texttt{down}: downwards}}
+\TOline{highlight}{---}{\de{Weg hervorheben, \texttt{\{B,2\}}; mehrere in Klammern}\en{highlight a path, \texttt{\{B,2\}}; several ones in braces}}
+\TOline{counts}{true}{\de{Produkt oder Summe anschreiben}\en{write the product or the sum}}
+\TOline{leaves}{false}{\de{Ergebnisse an die Enden schreiben}\en{write the outcomes at the ends}}
+\TOline{level distance}{\de{automatisch}\en{automatic}}{\de{Abstand der Stufen in cm}\en{distance of the stages in cm}}
+\TOline{sibling distance}{\de{automatisch}\en{automatic}}{\de{Abstand der Enden in cm}\en{distance of the ends in cm}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochCountingTree[highlight={B,2}]{{A,B},{1,2,3}} \quad
+\stochCountingTree[n=3, k=2, leaves]{} \quad
+\stochCountingTree[grow=down]{2,3,2}
+\end{tkzexample}
+\ifhhgymen
+\begin{tkzexample}[]
+\stochCountingTree{ice={nut,cherry,mango},cake={apple,cheese}}
+\end{tkzexample}
+\else
+\begin{tkzexample}[]
+\stochCountingTree{Eis={Nuss,Kirsch,Mango},Kuchen={Apfel,Käse}}
+\end{tkzexample}
+\fi
+
+\hhgymMacroSection[subsubsection]{stochComplement}
+\begin{NewMacroBox}{stochComplement}{\oarg{\de{Optionen}\en{options}}\marg{\de{alle}\en{all}}\marg{\de{keine}\en{none}}}
+\de{Zählen über das Gegenteil: \glqq mindestens eine\grqq{} ist alles ohne \glqq keine\grqq. Die Anzahlen sind Ausdrücke.}
+\en{Counting by the complement: ``at least one'' is everything without ``none''. The numbers are expressions.}
+\begin{hhgymTable}
+\OptHead
+\TOline{names}{\de{automatisch}\en{automatic}}{\de{drei Beschriftungen: alle, keine, mindestens eine}\en{three labels: all, none, at least one}}
+\TOline{width}{9}{\de{Breite in cm}\en{width in cm}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochComplement{6^3}{5^3}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochSeating}
+\begin{NewMacroBox}{stochSeating}{\oarg{\de{Optionen}\en{options}}}
+\de{Sitzordnungen in einer Reihe oder am runden Tisch, wo nur zählt, wer neben wem sitzt.}
+\en{Seating orders in a row or at a round table, where only the neighbours matter.}
+\begin{hhgymTable}
+\OptHead
+\TOline{seats}{5}{\de{Zahl der Personen}\en{number of persons}}
+\TOline{names}{A,B,\dots}{\de{ihre Namen}\en{their names}}
+\TOline{shape}{round}{\de{\texttt{row}: in einer Reihe}\en{\texttt{row}: in a row}}
+\TOline{together}{---}{\de{diese Personen sitzen nebeneinander, \texttt{\{A,B\}}}\en{these persons sit next to each other, \texttt{\{A,B\}}}}
+\TOline{apart}{---}{\de{keine zwei dieser Personen sitzen nebeneinander}\en{no two of these persons sit next to each other}}
+\TOline{mirror}{false}{\de{Spiegelbilder am runden Tisch zählen als gleich}\en{mirror images at the round table count as equal}}
+\TOline{rotations}{false}{\de{die gedrehten Sitzordnungen daneben zeichnen}\en{draw the rotated orders side by side}}
+\TOline{terms}{6}{\de{höchstens so viele bei \texttt{rotations}}\en{at most this many for \texttt{rotations}}}
+\TOline{show}{persons}{\de{oder \texttt{balls}, \texttt{letters}}\en{or \texttt{balls}, \texttt{letters}}}
+\TOline{labels}{true}{\de{Namen in die Kugeln oder Personen schreiben}\en{write names into the balls or persons}}
+\TOline{result}{true}{\de{die Rechnung unter das Bild schreiben}\en{write the calculation below the picture}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochSeating \quad \stochSeating[seats=6, together={A,B}] \quad
+\stochSeating[seats=6, apart={A,B}, show=balls]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochSeating[seats=4, rotations]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochSeating[seats=6, shape=row, together={A,B,C}]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochPigeonhole}
+\begin{NewMacroBox}{stochPigeonhole}{\oarg{\de{Optionen}\en{options}}\marg{\de{Gegenstände}\en{objects}}\marg{\de{Fächer}\en{boxes}}}
+\de{Schubfachprinzip: So gleichmäßig man auch verteilt, ein Fach enthält mindestens $\lceil a/b\rceil$ Gegenstände.}
+\en{Pigeonhole principle: however evenly the objects are distributed, one box contains at least $\lceil a/b\rceil$ of them.}
+\begin{hhgymTable}
+\OptHead
+\TOline{contents}{\de{automatisch}\en{automatic}}{\de{eigene Verteilung}\en{own distribution}}
+\TOline{names}{---}{\de{Namen der Fächer}\en{names of the boxes}}
+\TOline{show}{balls}{\de{\texttt{balls} (Kugeln), \texttt{letters} (Buchstaben) oder \texttt{persons} (Personen)}\en{\texttt{balls}, \texttt{letters} or \texttt{persons}}}
+\TOline{result}{true}{\de{die Rechnung unter das Bild schreiben}\en{write the calculation below the picture}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochPigeonhole{7}{3} \quad \stochPigeonhole[contents={1,5,1}]{7}{3}
+\end{tkzexample}
+
+\hhgymTopic{\de{Pascalsches Dreieck und Wege}\en{Pascal's triangle and paths}}
+
+\hhgymMacroSection[subsubsection]{stochPascal}
+\begin{NewMacroBox}{stochPascal}{\oarg{\de{Optionen}\en{options}}}
+\de{Zeichnet das Pascalsche Dreieck. Einträge werden als \texttt{Zeile:Stelle} angegeben, beide ab 0.}
+\en{Draws Pascal's triangle. Entries are given as \texttt{row:position}, both counted from 0.}
+\begin{hhgymTable}
+\OptHead
+\TOline{rows}{5}{\de{Nummer der letzten Zeile}\en{number of the last row}}
+\TOline{show}{numbers}{\de{\texttt{binomials} oder \texttt{none} für kleine Kacheln}\en{\texttt{binomials} or \texttt{none} for small tiles}}
+\TOline{mark}{---}{\de{Einträge oder ganze Zeilen färben, \texttt{\{5:2,3\}}}\en{colour entries or whole rows, \texttt{\{5:2,3\}}}}
+\TOline{add}{---}{\de{Additionsregel zeigen, \texttt{\{5:2\}}}\en{show the addition rule, \texttt{\{5:2\}}}}
+\TOline{sums}{false}{\de{Zeilensummen}\en{sums of the rows}}
+\TOline{modulo}{---}{\de{nach dem Rest färben, \texttt{2} für das Sierpinski-Muster}\en{colour by the remainder, \texttt{2} for the Sierpinski pattern}}
+\TOline{frame}{false}{\de{Kreise um die Zahlen}\en{circles around the numbers}}
+\TOline{pattern}{---}{\de{ein Muster zeigen: \texttt{symmetry}, \texttt{diagonals}, \texttt{hockey} (Summe längs einer Diagonalen), \texttt{fibonacci}, \texttt{star} (Produkte der Nachbarn)}\en{show a pattern: \texttt{symmetry}, \texttt{diagonals}, \texttt{hockey} (sum along a diagonal), \texttt{fibonacci}, \texttt{star} (products of the neighbours)}}
+\TOline{at}{\de{automatisch}\en{automatic}}{\de{Ort des Musters, \texttt{5:3}; bei \texttt{symmetry} eine Zeile, bei \texttt{diagonals} die letzte Diagonale}\en{place of the pattern, \texttt{5:3}; a row for \texttt{symmetry}, the last diagonal for \texttt{diagonals}}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochPascal[mark={5:2}, add={5:2}, sums] \quad
+\stochPascal[rows=4, show=binomials]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochPascal[rows=31, show=none, modulo=2, size=0.6] \quad
+\stochPascal[rows=6, frame, modulo=3]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochPascal[pattern=symmetry] \quad \stochPascal[pattern=diagonals]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochPascal[pattern=hockey, at=5:3, size=0.9] \quad
+\stochPascal[pattern=fibonacci, size=0.9] \quad
+\stochPascal[pattern=star, at=4:2, size=0.9]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochPascalReason}
+\begin{NewMacroBox}{stochPascalReason}{\oarg{\de{Optionen}\en{options}}}
+\de{Begründet die Additionsregel: Ein Element wird festgehalten, und die Auswahlen werden danach sortiert, ob sie es enthalten.}
+\en{Explains the addition rule: one element is fixed, and the selections are sorted by whether they contain it.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{5}{\de{Zahl der Elemente}\en{number of elements}}
+\TOline{k}{3}{\de{Zahl der ausgewählten Elemente}\en{number of chosen elements}}
+\TOline{items}{A,B,\dots}{\de{Namen der Elemente}\en{names of the elements}}
+\TOline{element}{\de{das letzte}\en{the last one}}{\de{das festgehaltene Element}\en{the fixed element}}
+\TOline{show}{balls}{\de{\texttt{balls} (Kugeln), \texttt{letters} (Buchstaben) oder \texttt{persons} (Personen)}\en{\texttt{balls}, \texttt{letters} or \texttt{persons}}}
+\TOline{labels}{true}{\de{Namen in die Kugeln oder Personen schreiben}\en{write names into the balls or persons}}
+\TOline{terms}{40}{\de{höchstens so viele zeichnen, danach Punkte; die Rechnung bleibt vollständig}\en{draw at most this many, then dots; the calculation stays complete}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochPascalReason[n=5, k=3]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochSubsets}
+\begin{NewMacroBox}{stochSubsets}{\oarg{\de{Optionen}\en{options}}}
+\de{Alle Teilmengen nach ihrer Größe geordnet. Die Zeilensumme im Pascalschen Dreieck ist die Zahl aller Teilmengen, $2^n$.}
+\en{All subsets sorted by their size. The row sum in Pascal's triangle is the number of all subsets, $2^n$.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{4}{\de{Zahl der Elemente}\en{number of elements}}
+\TOline{items}{A,B,\dots}{\de{Namen der Elemente}\en{names of the elements}}
+\TOline{result}{true}{\de{die Rechnung unter das Bild schreiben}\en{write the calculation below the picture}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochSubsets[n=4]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochGridPaths}
+\begin{NewMacroBox}{stochGridPaths}{\oarg{\de{Optionen}\en{options}}}
+\de{Wege im Gitter, die nur nach rechts und oben führen. An jeder Ecke steht, wie viele Wege dorthin führen.}
+\en{Paths in a grid that lead only to the right and up. The number at every corner tells how many paths lead there.}
+\begin{hhgymTable}
+\OptHead
+\TOline{to}{\{4,3\}}{\de{Ziel: Schritte nach rechts und nach oben}\en{finish: steps to the right and up}}
+\TOline{path}{---}{\de{Wege aus \texttt{R} und \texttt{U} (auch \texttt{O}): \texttt{RRURUUR} oder eine Liste}\en{paths of \texttt{R} and \texttt{U}: \texttt{RRURUUR} or a list}}
+\TOline{blocked}{---}{\de{gesperrte Ecken, \texttt{\{2,1\}} oder \texttt{\{2:1,3:2\}}}\en{blocked corners, \texttt{\{2,1\}} or \texttt{\{2:1,3:2\}}}}
+\TOline{through}{---}{\de{Ecken, durch die jeder Weg gehen muss}\en{corners that every path must pass}}
+\TOline{show}{counts}{\de{\texttt{binomials} oder \texttt{none}}\en{\texttt{binomials} or \texttt{none}}}
+\TOline{cell}{\de{automatisch}\en{automatic}}{\de{Abstand der Ecken in cm}\en{distance of the corners in cm}}
+\TOline{names}{\de{automatisch}\en{automatic}}{\de{Beschriftung von Start und Ziel}\en{labels of start and finish}}
+\TOline{result}{\de{automatisch}\en{automatic}}{\de{die Rechnung darunter}\en{the calculation below}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochGridPaths[to={4,3}, path=RRURUUR] \quad
+\stochGridPaths[to={4,3}, blocked={2,1}]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochGridPaths[to={3,3}, show=binomials] \quad
+\stochGridPaths[to={4,3}, through={2,1}, show=none,
+  path={RRURUUR,RURRRUU}]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochVandermonde}
+\begin{NewMacroBox}{stochVandermonde}{\oarg{\de{Optionen}\en{options}}}
+\de{Auswahl aus zwei Gruppen, sortiert nach der Zahl der Personen aus der ersten Gruppe (Vandermondesche Identität).}
+\en{Selection from two groups, sorted by the number of persons from the first group (Vandermonde's identity).}
+\begin{hhgymTable}
+\OptHead
+\TOline{m}{3}{\de{Größe der ersten Gruppe}\en{size of the first group}}
+\TOline{n}{4}{\de{Größe der zweiten Gruppe}\en{size of the second group}}
+\TOline{k}{3}{\de{Zahl der ausgewählten Personen}\en{number of chosen persons}}
+\TOline{names}{\de{automatisch}\en{automatic}}{\de{Köpfe der ersten beiden Spalten}\en{heads of the first two columns}}
+\TOline{show}{persons}{\de{oder \texttt{balls}}\en{or \texttt{balls}}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochVandermonde[m=3, n=4, k=3]
+\end{tkzexample}
+
+\hhgymTopic{\de{Verteilen auf Fächer}\en{Balls into bins}}
+
+\hhgymMacroSection[subsubsection]{stochBins}
+\begin{NewMacroBox}{stochBins}{\oarg{\de{Optionen}\en{options}}\marg{\de{Inhalt}\en{contents}}}
+\de{Fächer mit Kugeln. Der Inhalt ist eine Liste von Anzahlen \texttt{\{3,0,2\}} oder von Mengen \texttt{\{\{A,B\},\{C\},\{\}\}}.}
+\en{Bins with balls. The contents are a list of numbers \texttt{\{3,0,2\}} or of sets \texttt{\{\{A,B\},\{C\},\{\}\}}.}
+\begin{hhgymTable}
+\OptHead
+\TOline{names}{---}{\de{Namen der Fächer}\en{names of the bins}}
+\TOline{show}{balls}{\de{\texttt{balls} (Kugeln), \texttt{letters} (Buchstaben) oder \texttt{persons} (Personen)}\en{\texttt{balls}, \texttt{letters} or \texttt{persons}}}
+\TOline{labels}{true}{\de{Namen in die Kugeln oder Personen schreiben}\en{write names into the balls or persons}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochBins{3,0,2} \qquad \stochBins[names={1,2,3}]{{A,B},{C},{}}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochStarsBars}
+\begin{NewMacroBox}{stochStarsBars}{\oarg{\de{Optionen}\en{options}}\marg{\de{Anzahlen}\en{numbers}}}
+\de{Sterne und Striche: Gleiche Kugeln in Fächern entsprechen einer Folge aus Sternen mit Strichen als Grenzen. Ohne Anzahlen werden alle Verteilungen von \texttt{k} Kugeln auf \texttt{n} Fächer gezeigt.}
+\en{Stars and bars: equal balls in bins correspond to a sequence of stars with bars as borders. Without numbers, all distributions of \texttt{k} balls to \texttt{n} bins are shown.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{---}{\de{Zahl der Fächer}\en{number of bins}}
+\TOline{k}{---}{\de{Zahl der Kugeln}\en{number of balls}}
+\TOline{names}{---}{\de{Namen der Fächer}\en{names of the bins}}
+\TOline{bins}{true}{\de{die Fächer zeichnen}\en{draw the bins}}
+\TOline{show}{balls}{\de{\texttt{balls} (Kugeln), \texttt{letters} (Buchstaben) oder \texttt{persons} (Personen)}\en{\texttt{balls}, \texttt{letters} or \texttt{persons}}}
+\TOline{terms}{12}{\de{höchstens so viele zeichnen, danach Punkte; die Rechnung bleibt vollständig}\en{draw at most this many, then dots; the calculation stays complete}}
+\TOline{result}{true}{\de{die Rechnung unter das Bild schreiben}\en{write the calculation below the picture}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochStarsBars{2,0,3,1} \qquad \stochStarsBars[n=3, k=2]{}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochBinsTable}
+\begin{NewMacroBox}{stochBinsTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Die zwölf Arten, Kugeln auf Fächer zu verteilen: Kugeln und Fächer sind verschieden oder gleich, und je Fach gilt keine Bedingung, höchstens eine oder mindestens eine Kugel. $\genfrac\{\}{0pt}{}{k}{i}$ sind Stirling-Zahlen zweiter Art, $p_{k,i}$ zählt die Partitionen von $k$ in $i$ Summanden.}
+\en{The twelve ways to distribute balls to bins: balls and bins are different or equal, and every bin contains any number, at most one or at least one ball. $\genfrac\{\}{0pt}{}{k}{i}$ are Stirling numbers of the second kind, $p_{k,i}$ counts the partitions of $k$ into $i$ parts.}
+\begin{hhgymTable}
+\OptHead
+\TOline{balls}{4}{\de{Zahl der Kugeln}\en{number of balls}}
+\TOline{bins}{3}{\de{Zahl der Fächer}\en{number of bins}}
+\TOline{highlight}{---}{\de{Felder \texttt{Zeile:Spalte} färben}\en{colour cells \texttt{row:column}}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochBinsTable[balls=4, bins=3, highlight={1:3}, size=0.95]
+\end{tkzexample}
+
+\hhgymTopic{\de{Besondere Zahlen}\en{Special numbers}}
+
+\hhgymMacroSection[subsubsection]{stochDerangements}
+\begin{NewMacroBox}{stochDerangements}{\oarg{\de{Optionen}\en{options}}}
+\de{Alle Anordnungen von $n$ Elementen. Gefärbt sind die Elemente an ihrem eigenen Platz, umrahmt die Anordnungen ohne solche Elemente (Wichteln).}
+\en{All arrangements of $n$ elements. Elements in their own place are coloured, arrangements without such elements are framed (secret Santa).}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{4}{\de{Zahl der Elemente, höchstens 5}\en{number of elements, at most 5}}
+\TOline{items}{A,B,\dots}{\de{Namen der Elemente}\en{names of the elements}}
+\TOline{show}{letters}{\de{oder \texttt{balls}, \texttt{persons}}\en{or \texttt{balls}, \texttt{persons}}}
+\TOline{columns}{\de{automatisch}\en{automatic}}{\de{Spalten}\en{columns}}
+\TOline{result}{true}{\de{die Rechnung unter das Bild schreiben}\en{write the calculation below the picture}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochDerangements[n=4]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochSetPartitions}
+\begin{NewMacroBox}{stochSetPartitions}{\oarg{\de{Optionen}\en{options}}}
+\de{Zerlegungen einer Menge in Blöcke. Ihre Anzahlen sind die Stirling-Zahlen zweiter Art, die Summe ist die Bell-Zahl.}
+\en{Partitions of a set into blocks. They are counted by the Stirling numbers of the second kind, their sum is the Bell number.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{4}{\de{Zahl der Elemente, höchstens 8}\en{number of elements, at most 8}}
+\TOline{k}{---}{\de{nur Zerlegungen in so viele Blöcke}\en{only partitions into this many blocks}}
+\TOline{items}{A,B,\dots}{\de{Namen der Elemente}\en{names of the elements}}
+\TOline{labels}{\de{automatisch}\en{automatic}}{\de{Elemente beschriften}\en{label the elements}}
+\TOline{columns}{\de{automatisch}\en{automatic}}{\de{Spalten}\en{columns}}
+\TOline{terms}{52}{\de{höchstens so viele zeichnen, danach Punkte; die Rechnung bleibt vollständig}\en{draw at most this many, then dots; the calculation stays complete}}
+\TOline{result}{true}{\de{die Rechnung unter das Bild schreiben}\en{write the calculation below the picture}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochSetPartitions[n=4]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochPartitions}
+\begin{NewMacroBox}{stochPartitions}{\oarg{\de{Optionen}\en{options}}}
+\de{Zerlegungen einer Zahl in Summanden als Punktbilder. \texttt{conjugate} vertauscht Zeilen und Spalten.}
+\en{Partitions of a number as dot pictures. \texttt{conjugate} interchanges rows and columns.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{5}{\de{die Zahl}\en{the number}}
+\TOline{k}{---}{\de{nur Zerlegungen in so viele Summanden}\en{only partitions into this many parts}}
+\TOline{parts}{---}{\de{nur diese eine Zerlegung, \texttt{\{4,2,1\}}}\en{only this partition, \texttt{\{4,2,1\}}}}
+\TOline{conjugate}{false}{\de{die gespiegelte Zerlegung daneben}\en{the reflected partition beside it}}
+\TOline{sums}{true}{\de{Summen anschreiben}\en{write the sums}}
+\TOline{columns}{\de{automatisch}\en{automatic}}{\de{Spalten}\en{columns}}
+\TOline{terms}{30}{\de{höchstens so viele zeichnen, danach Punkte; die Rechnung bleibt vollständig}\en{draw at most this many, then dots; the calculation stays complete}}
+\TOline{result}{true}{\de{die Rechnung unter das Bild schreiben}\en{write the calculation below the picture}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochPartitions[n=5] \qquad \stochPartitions[parts={4,2,1}, conjugate]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochCatalan}
+\begin{NewMacroBox}{stochCatalan}{\oarg{\de{Optionen}\en{options}}}
+\de{Dinge, die von den Catalan-Zahlen gezählt werden. Untereinander stehen Bilder, die einander entsprechen: Klammern, Gebirge, Wege unter der Diagonalen, Zerlegungen eines Vielecks in Dreiecke und binäre Bäume.}
+\en{Things that are counted by the Catalan numbers. Pictures that correspond to each other are in the same column: brackets, mountains, paths below the diagonal, triangulations of a polygon and binary trees.}
+\begin{hhgymTable}
+\OptHead
+\TOline{n}{3}{\de{Zahl der Klammerpaare}\en{number of pairs of brackets}}
+\TOline{show}{\{brackets, mountains, polygons\}}{\de{Zeilen, auch \texttt{paths} und \texttt{trees}}\en{rows, also \texttt{paths} and \texttt{trees}}}
+\TOline{terms}{14}{\de{höchstens so viele zeichnen, danach Punkte; die Rechnung bleibt vollständig}\en{draw at most this many, then dots; the calculation stays complete}}
+\TOline{result}{true}{\de{die Rechnung unter das Bild schreiben}\en{write the calculation below the picture}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochCatalan[n=3]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochCatalan[n=3, show={paths,trees}]
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{stochRecursionTable}
+\begin{NewMacroBox}{stochRecursionTable}{\oarg{\de{Optionen}\en{options}}}
+\de{Tabellen von Zahlen, die sich aus kleineren ergeben. \texttt{add} zeigt die Regel an einer Stelle.}
+\en{Tables of numbers that result from smaller ones. \texttt{add} shows the rule at one place.}
+\begin{hhgymTable}
+\OptHead
+\TOline{numbers}{stirling}{\de{Dreieckstabellen \texttt{binomial}, \texttt{stirling}, \texttt{cycles}, \texttt{partitions}; Folgen \texttt{derangements}, \texttt{catalan}, \texttt{bell}, \texttt{fibonacci}}\en{triangular tables \texttt{binomial}, \texttt{stirling}, \texttt{cycles}, \texttt{partitions}; sequences \texttt{derangements}, \texttt{catalan}, \texttt{bell}, \texttt{fibonacci}}}
+\TOline{rows}{6}{\de{größtes $n$}\en{largest $n$}}
+\TOline{add}{---}{\de{Regel zeigen, \texttt{5:3}, bei Folgen \texttt{5}}\en{show the rule, \texttt{5:3}, for sequences \texttt{5}}}
+\TOline{sums}{true}{\de{Spalte mit den Zeilensummen}\en{column with the sums of the rows}}
+\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[]
+\stochRecursionTable[numbers=stirling, add=5:3]
+\end{tkzexample}
+\begin{tkzexample}[]
+\stochRecursionTable[numbers=derangements, rows=7, add=5]
+\end{tkzexample}
+
+\hhgymTopic{\de{Schritte, Lücken und Weiterzeichnen}\en{Steps, blanks and further drawing}}
+\de{Jedes Bild entsteht in Schritten. Mit \texttt{reveal} sieht man die ersten davon; zusammen mit der Bibliothek
+\texttt{animation} wird daraus eine Bildfolge oder ein Film (Abschnitt~\ref{sec:animation}).}
+\en{Every picture is built in steps. \texttt{reveal} shows the first ones; together with the library \texttt{animation} this
+becomes a film strip or a film (section~\ref{sec:animation}).}
+\begin{tkzexample}[]
+\stochGridPaths[to={2,2}, reveal=2] \quad \stochGridPaths[to={2,2}, reveal=4] \quad
+\stochGridPaths[to={2,2}, reveal=6]
+\end{tkzexample}
+\de{Lücken, ohne und mit Lösungen:}
+\en{Blanks, without and with solutions:}
+\begin{tkzexample}[]
+\stochGridPaths[to={2,2}, gaps=4] \quad
+{\hhgymset{solutions=true}\stochGridPaths[to={2,2}, gaps=4]} \quad
+\stochPascal[gaps=all, rows=4]
+\end{tkzexample}
+\de{Die Knoten heißen \texttt{<name>-<i>} oder \texttt{<name>-<i>-<j>}: beim Pascalschen Dreieck Zeile und Stelle, im Gitter die
+Koordinaten der Ecke, im Zählbaum Stufe und Nummer, in den Tabellen Zeile und Spalte.}
+\en{The nodes are called \texttt{<name>-<i>} or \texttt{<name>-<i>-<j>}: row and position in Pascal's triangle, the coordinates of
+the corner in the grid, stage and number in the counting tree, row and column in the tables.}
+\begin{tkzexample}[]
+\begin{tikzpicture}
+  \stochGridPaths[name=g, to={3,2}]
+  \draw[stoch recursion arrow] (g-1-2) to[bend left=35] (g-2-2);
+  \draw[stoch recursion arrow] (g-2-1) to[bend right=35] (g-2-2);
+\end{tikzpicture}
+\end{tkzexample}
+
+\subsection{\de{Stile der Bibliothek}\en{Styles of the library}}
+\begin{hhgymStyles}
+\hhgymStyle{text}{stoch pascal}{inner sep=1.5pt, minimum size=0.52cm, font=\textbackslash small}{\de{Zahlen im Pascalschen Dreieck}\en{numbers of Pascal's triangle}}
+\hhgymStyle{dot}{stoch pascal frame}{circle, draw=black!55, line width=0.4pt}{\de{Rahmen der Zahlen}\en{frame of the numbers}}
+\hhgymStyle{dot}{stoch pascal mark}{circle}{\de{hervorgehobene Zahlen}\en{highlighted numbers}}
+\hhgymStyle{dark}{stoch pascal tile}{draw=white, line width=0.2pt}{\de{gefärbte Felder nach Teilbarkeit}\en{tiles coloured by divisibility}}
+\hhgymStyle{text}{stoch pascal sum}{inner sep=0pt, font=\textbackslash small, text=black!65}{\de{Zeilensummen}\en{row sums}}
+\hhgymStyle{line}{stoch pascal arrow}{draw=stochred, line width=0.6pt, -\{Stealth[length=3.5pt]\}}{\de{Pfeile der Addition}\en{arrows of the addition}}
+\hhgymStyle{text}{stoch pascal plus}{inner sep=0pt, font=\textbackslash scriptsize, text=stochred}{\de{Pluszeichen}\en{plus signs}}
+\hhgymStyle{area}{stoch box}{draw=black!80, fill=white, line width=0.7pt}{\de{Fächer beim Zählen}\en{boxes for counting}}
+\hhgymStyle{text}{stoch box label}{inner sep=1pt}{\de{Inhalt der Fächer}\en{content of the boxes}}
+\hhgymStyle{text}{stoch box count}{inner sep=1pt}{\de{Zahl der Möglichkeiten}\en{number of choices}}
+\hhgymStyle{none}{stoch covered}{transparency group, opacity=0}{\de{Teile nach dem letzten Schritt}\en{parts after the last step}}
+\hhgymStyle{line}{stoch pascal axis}{draw=black!60, line width=0.6pt, dashed}{\de{Symmetrieachse}\en{axis of symmetry}}
+\hhgymStyle{line}{stoch pascal diagonal}{draw=black!35, line width=0.5pt}{\de{schräge Linien der Fibonacci-Zahlen}\en{slanted lines of the Fibonacci numbers}}
+\hhgymStyle{ball}{stoch token}{draw=black!70, line width=0.4pt, line join=round}{\de{Kugeln und Personen}\en{balls and persons}}
+\hhgymStyle{text}{stoch token label}{inner sep=0pt, font=\textbackslash scriptsize}{\de{ihre Namen}\en{their names}}
+\hhgymStyle{text}{stoch result}{inner sep=2pt, font=\textbackslash small}{\de{Rechnungen und Ergebnisse}\en{calculations and results}}
+\hhgymStyle{line}{stoch group}{draw=black!45, line width=0.5pt, rounded corners=3pt}{\de{Rahmen einer Gruppe}\en{frame of a group}}
+\hhgymStyle{text}{stoch group label}{inner sep=1.5pt, font=\textbackslash small}{\de{Name einer Gruppe}\en{name of a group}}
+\hhgymStyle{text}{stoch off}{text=black!30}{\de{nebensächliche Angaben}\en{minor details}}
+\hhgymStyle{line}{stoch panel}{draw=black!45, line width=0.5pt, rounded corners=4pt}{\de{Kasten des Urnenmodells}\en{panel of the urn model}}
+\hhgymStyle{text}{stoch panel head}{inner sep=1pt, font=\textbackslash small\textbackslash bfseries}{\de{seine Überschrift}\en{its heading}}
+\hhgymStyle{line}{stoch counted}{draw=black!50, line width=0.4pt, fill opacity=0.25, draw opacity=1}{\de{Ergebnisse, die zählen}\en{outcomes that count}}
+\hhgymStyle{area}{stoch uncounted}{draw=black!30, line width=0.4pt, fill=black!7}{\de{Ergebnisse, die nicht zählen}\en{outcomes that do not count}}
+\hhgymStyle{none}{stoch question}{draw=black!70, fill=stoch1!12, line width=0.6pt, rounded corners=3pt, align=center, inner sep=4pt, font=\textbackslash small}{\de{Frage der Entscheidungshilfe}\en{question of the decision aid}}
+\hhgymStyle{none}{stoch answer}{draw=black!70, fill=white, line width=0.6pt, align=center, inner sep=4pt, font=\textbackslash small}{\de{Antwort der Entscheidungshilfe}\en{answer of the decision aid}}
+\hhgymStyle{line}{stoch choice edge}{draw=black!75, line width=0.7pt, -\{Stealth[length=4.5pt]\}}{\de{Pfeile dazwischen}\en{arrows between them}}
+\hhgymStyle{text}{stoch choice label}{fill=white, inner sep=1.5pt, font=\textbackslash footnotesize}{\de{ja, nein}\en{yes, no}}
+\hhgymStyle{line}{stoch chosen}{draw=stochred, line width=1.2pt}{\de{der gewählte Weg, Anordnungen ohne Fixpunkt}\en{the chosen way, derangements}}
+\hhgymStyle{line}{stoch counting edge}{draw=black!70, line width=0.5pt, line cap=round}{\de{Äste des Zählbaums}\en{branches of the counting tree}}
+\hhgymStyle{text}{stoch counting node}{fill=white, inner sep=1.5pt, font=\textbackslash small}{\de{Knoten des Zählbaums}\en{nodes of the counting tree}}
+\hhgymStyle{fdot}{stoch counting dot}{fill=black!75}{\de{Knoten ohne Namen}\en{nodes without a name}}
+\hhgymStyle{line}{stoch counting path}{draw=stochred, line width=1.3pt, line cap=round}{\de{hervorgehobener Weg}\en{highlighted path}}
+\hhgymStyle{line}{stoch part}{draw=black!80, line width=0.6pt}{\de{Balken beim Gegenteil}\en{bar of the complement}}
+\hhgymStyle{line}{stoch brace}{draw=black!70, line width=0.5pt}{\de{Klammer darüber}\en{brace above it}}
+\hhgymStyle{area}{stoch table top}{draw=black!70, fill=black!8, line width=0.7pt}{\de{Tischplatte}\en{table top}}
+\hhgymStyle{line}{stoch seat link}{line width=5pt, line cap=round, opacity=0.35}{\de{Verbindung zwischen Nachbarn}\en{link between neighbours}}
+\hhgymStyle{line}{stoch bin}{draw=black!80, line width=0.9pt, line cap=round, line join=round}{\de{Fächer}\en{bins}}
+\hhgymStyle{line}{stoch bin marked}{draw=stochred, line width=1.3pt}{\de{Fach mit den meisten Kugeln}\en{bin with the most balls}}
+\hhgymStyle{text}{stoch star}{inner sep=0pt, font=\textbackslash large, text=stoch2}{\de{Sterne}\en{stars}}
+\hhgymStyle{line}{stoch separator}{draw=black!85, line width=1.1pt}{\de{Striche}\en{bars}}
+\hhgymStyle{line}{stoch grid}{draw=black!35, line width=0.5pt}{\de{Gitterlinien}\en{grid lines}}
+\hhgymStyle{line}{stoch grid path}{line width=2.2pt, line cap=round, line join=round, opacity=0.6}{\de{Weg im Gitter}\en{path in the grid}}
+\hhgymStyle{text}{stoch grid corner}{circle, fill=white, inner sep=1pt, font=\textbackslash small}{\de{Anzahl an einer Ecke}\en{number at a corner}}
+\hhgymStyle{text}{stoch grid zero}{text=black!35}{\de{Ecken ohne Weg}\en{corners without a path}}
+\hhgymStyle{line}{stoch grid blocked}{draw=stochred, line width=1.4pt, line cap=round}{\de{gesperrte Ecke}\en{blocked corner}}
+\hhgymStyle{line}{stoch grid through}{draw=stochgreen, line width=1.3pt}{\de{vorgeschriebene Ecke}\en{required corner}}
+\hhgymStyle{text}{stoch grid label}{inner sep=3pt, font=\textbackslash small}{\de{Start und Ziel}\en{start and finish}}
+\hhgymStyle{area}{stoch fixed}{fill=stochred, fill opacity=0.25, text opacity=1}{\de{Element an seinem Platz}\en{element in its own place}}
+\hhgymStyle{line}{stoch subset}{line width=0.6pt, fill opacity=0.3, line join=round}{\de{Block einer Zerlegung}\en{block of a partition}}
+\hhgymStyle{fdot}{stoch subset point}{fill=black!85}{\de{Elemente der Menge}\en{elements of the set}}
+\hhgymStyle{line}{stoch subset circle}{draw=black!25, line width=0.4pt}{\de{Kreis darum}\en{circle around them}}
+\hhgymStyle{line}{stoch partition dot}{draw=black!60, line width=0.3pt}{\de{Punkte einer Partition}\en{dots of a partition}}
+\hhgymStyle{line}{stoch triangulation}{draw=black!80, line width=0.7pt, line join=round}{\de{Vieleck}\en{polygon}}
+\hhgymStyle{line}{stoch triangulation diagonal}{draw=stoch1, line width=0.7pt}{\de{seine Diagonalen}\en{its diagonals}}
+\hhgymStyle{line}{stoch mountain}{draw=stoch1, line width=1pt, line join=round, line cap=round}{\de{Gebirge und Wege}\en{mountains and paths}}
+\hhgymStyle{line}{stoch recursion arrow}{draw=stochred, line width=0.7pt, -\{Stealth[length=4pt]\}}{\de{Pfeile der Rekursion}\en{arrows of the recursion}}
+\hhgymStyle{area}{stoch recursion mark}{fill=stochred, fill opacity=0.2}{\de{benutzte Zahlen}\en{numbers used}}
+\end{hhgymStyles}
+\de{Einige Stile geändert:}\en{Some styles changed:}
+\begin{tkzexample}[]
+{\tikzset{stoch grid path/.append style={dashed, opacity=1},
+  stoch grid corner/.append style={fill=yellow!30, draw=black!40},
+  stoch grid label/.append style={font=\small\bfseries}}
+\stochGridPaths[to={4,2}, path=RURRUR, colors={teal}]}
+\end{tkzexample}

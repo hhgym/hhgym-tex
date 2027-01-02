@@ -777,6 +777,180 @@ function special.exam(r, en, m, q)
   local text, pic, sol = exams[case](r, en, q)
   return (text:gsub(" \\mbox{(%a%))}", "\\par\\noindent\\mbox{%1}")), pic, sol
 end
+-- Abzaehlen (Bibliothek combinatorics)
+-- Zahl und Rechnung aus \stochCounting (Angaben) oder \stochCountingValue (Ausdruck)
+local function number(en, o, part, expr)
+  local c = expr and { "\\stochCountingValue{" .. expr .. "}", "\\stochCountingFormula{" .. expr .. "}" } or { "\\stochCounting[" .. o .. "]{number}", "\\stochCounting[" .. o .. "]{formula}" }
+  return { part = part, text = "$" .. c[1] .. "$", label = en and "Number" or "Anzahl", width = "5em", full = "$\\displaystyle " .. c[2] .. "$" }
+end
+local function word(en, label, text, width) return { label = label, text = text, width = width or "10em", full = text } end
+-- Situationen zum Erkennen des Zaehlverfahrens: deutsch, englisch, Reihenfolge, Wiederholung, n, k
+local situations = {
+  { "Ein Zahlenschloss hat %2$d Ringe mit je %1$d Ziffern.", "A combination lock has %2$d rings with %1$d digits each.", true, true, { 6, 8, 10 }, { 3, 4, 5 } },
+  { "Ein Test hat %2$d Fragen mit je %1$d Antworten, zu jeder Frage wird eine Antwort angekreuzt.", "A test has %2$d questions with %1$d answers each, one answer is ticked for every question.", true, true, { 3, 4, 5 }, { 5, 6, 8 } },
+  { "Bei einem Wettlauf mit %1$d Kindern werden die ersten %2$d Plätze vergeben.", "In a race with %1$d children the first %2$d places are awarded.", true, false, { 8, 9, 10, 12 }, { 3, 4 } },
+  { "Ein Verein mit %1$d Mitgliedern wählt für %2$d verschiedene Ämter je eine Person.", "A club with %1$d members elects one person for each of %2$d different offices.", true, false, { 12, 15, 20 }, { 2, 3 } },
+  { "Aus %1$d Büchern werden %2$d für die Ferien eingepackt.", "%2$d of %1$d books are packed for the holidays.", false, false, { 8, 10, 12 }, { 3, 4, 5 } },
+  { "Aus einer Gruppe von %1$d Personen werden %2$d für ein Team ausgelost.", "%2$d of %1$d people are drawn for a team.", false, false, { 12, 15, 20, 24 }, { 4, 5, 6 } },
+  { "Ein Becher enthält %2$d Kugeln Eis aus %1$d Sorten, auch mehrere von einer Sorte.", "A cup contains %2$d scoops of ice cream out of %1$d flavours, also several of one flavour.", false, true, { 5, 6, 8 }, { 3, 4 } },
+  { "In einer Bäckerei mit %1$d Sorten Brötchen wird eine Tüte mit %2$d Brötchen gefüllt.", "A bakery offers %1$d kinds of rolls, a bag is filled with %2$d rolls.", false, true, { 4, 5, 6 }, { 6, 8, 10 } },
+}
+local function situation(s, r, en)
+  local n, k = r.pick(s[5]), r.pick(s[6])
+  return ((en and s[2] or s[1]):gsub("%%1%$d", n):gsub("%%2%$d", k)), "n=" .. n .. ",k=" .. k .. ",order=" .. tostring(s[3]) .. ",repetition=" .. tostring(s[4])
+end
+-- Zaehlverfahren erkennen
+function special.recognise(r, en)
+  local t, o = situation(r.pick(situations), r, en)
+  return t .. (en and " Does the order matter, and may an element occur several times? Calculate the number of possibilities."
+      or " Kommt es auf die Reihenfolge an, und darf sich etwas wiederholen? Berechne die Anzahl der Möglichkeiten."), nil, {
+    { label = en and "Case" or "Fall", text = "$\\stochCounting[" .. o .. "]{name}$", width = "13em", full = "$\\stochCounting[" .. o .. "]{name}$" }, number(en, o) }
+end
+-- Zahlen mit Bedingungen; case = even, odd, five oder big
+function special.digits(r, en)
+  local case = r.case or r.pick{ "even", "odd", "five", "big" }
+  local C = { even = { "gerade", "even", "{0,2,4,6,8}" }, odd = { "ungerade", "odd", "{1,3,5,7,9}" }, five = { "durch 5 teilbare", "divisible by 5", "{0,5}" }, big = {} }
+  if not C[case] then warn("digits: case = even, odd, five oder big") case = "even" end
+  local k, rep = r.int(3, 4), r.pick{ true, false, false }
+  local first, S, text = "{1,...,9}", {}, nil
+  local lim = r.int(4, 7)
+  if case == "big" then first = "{" .. lim .. ",...,9}" end
+  S[1] = first
+  for i = 2, k do S[i] = "{0,...,9}" end
+  if case ~= "big" then S[k] = C[case][3] end
+  local digits = en and ({ "three", "four" })[k - 2] or ({ "drei", "vier" })[k - 2]
+  if case == "big" then
+    text = en and ("How many " .. digits .. "-digit numbers are not less than " .. lim .. ("0"):rep(k - 1)) or ("Wie viele " .. digits .. "stellige Zahlen sind mindestens " .. lim .. ("0"):rep(k - 1) .. " groß")
+  else text = en and ("How many " .. digits .. "-digit numbers are " .. C[case][2]) or ("Wie viele " .. C[case][1] .. " " .. digits .. "stellige Zahlen gibt es") end
+  text = text .. (rep and (en and ", if digits may occur several times?" or ", wenn Ziffern mehrfach vorkommen dürfen?") or (en and " and have only different digits?" or ", deren Ziffern alle verschieden sind?"))
+  local o = "repetition=" .. tostring(rep)
+  local sets = join(S)
+  local L = { number(en, "sets={" .. sets .. "}," .. o) }
+  L.picture = true
+  return text, "\\hhgymIfSolutions{\\stochBoxCases[" .. o .. ",numbers=false]{" .. sets .. "}}{}", L
+end
+-- Wege im Gitter; case = plain, through oder blocked
+function special.paths(r, en)
+  local case = r.case or r.pick{ "plain", "through", "blocked" }
+  if case ~= "plain" and case ~= "through" and case ~= "blocked" then warn("paths: case = plain, through oder blocked") case = "plain" end
+  local a, b = r.int(3, 5), r.int(3, 4)
+  local o, p = "to={" .. a .. "," .. b .. "}", nil
+  if case ~= "plain" then p = { r.int(1, a - 1), r.int(1, b - 1) } o = o .. "," .. case .. "={" .. p[1] .. ":" .. p[2] .. "}" end
+  local text = en and "In this street grid you may only walk to the right and up." or "In diesem Straßennetz darf man nur nach rechts und nach oben gehen."
+  if case == "plain" then text = text .. (en and " How many paths lead from the start to the finish?" or " Wie viele Wege führen vom Start zum Ziel?")
+  elseif case == "through" then text = text .. (en and " How many paths from the start to the finish pass the marked point?" or " Wie viele Wege vom Start zum Ziel gehen durch den markierten Punkt?")
+  else text = text .. (en and " The crossed point is blocked. How many paths lead from the start to the finish?" or " Der durchgestrichene Punkt ist gesperrt. Wie viele Wege führen vom Start zum Ziel?") end
+  local L = { number(en, o) }
+  L.picture = true
+  return text, "\\hhgymIfSolutions{\\stochGridPaths[" .. o .. ",cell=0.8,result=false]}{\\stochGridPaths[" .. o .. ",cell=0.8,show=none]}", L
+end
+-- mindestens eine: Gegenereignis
+function special.atleast(r, en)
+  local c = r.pick{ { 6, { 2, 3, 4 }, "Ein Würfel wird %d-mal geworfen. Bei wie vielen der möglichen Ergebnisse kommt mindestens eine Sechs vor?", "A die is thrown %d times. How many of the possible outcomes contain at least one six?" },
+    { 10, { 3, 4, 5 }, "Eine Geheimzahl hat %d Ziffern. Wie viele Geheimzahlen enthalten mindestens eine Null?", "A PIN has %d digits. How many PINs contain at least one zero?" },
+    { 2, { 5, 6, 8 }, "Eine Münze wird %d-mal geworfen. Bei wie vielen der möglichen Ergebnisse fällt mindestens einmal Kopf?", "A coin is thrown %d times. How many of the possible outcomes contain heads at least once?" } }
+  local n, k = c[1], r.pick(c[2])
+  local L = { number(en, nil, nil, n .. "^" .. k .. "-" .. n - 1 .. "^" .. k) }
+  L.picture = true
+  return (en and c[4] or c[3]):format(k), "\\hhgymIfSolutions{\\stochComplement{" .. n .. "^" .. k .. "}{" .. n - 1 .. "^" .. k .. "}}{}", L
+end
+-- Ausschuss aus zwei Gruppen
+function special.committee(r, en)
+  local a, b = r.int(4, 7), r.int(4, 7)
+  local k = r.int(3, 4)
+  local j = r.int(1, k - 1)
+  local text = en and ("A committee of " .. k .. " people is chosen from " .. a .. " teachers and " .. b .. " parents. In how many ways can this be done, if the committee")
+    or ("Aus " .. a .. " Lehrkräften und " .. b .. " Eltern wird ein Ausschuss mit " .. k .. " Personen gewählt. Wie viele Möglichkeiten gibt es, wenn der Ausschuss")
+  return text .. parts(en and { "may be composed in any way,", "contains exactly " .. j .. (j == 1 and " teacher," or " teachers,"), "contains at least one teacher?" }
+    or { "beliebig zusammengesetzt sein darf,", "genau " .. j .. (j == 1 and " Lehrkraft" or " Lehrkräfte") .. " enthält,", "mindestens eine Lehrkraft enthält?" }), nil, {
+    number(en, nil, "a)", "binom(" .. a + b .. "," .. k .. ")"), number(en, nil, "b)", "binom(" .. a .. "," .. j .. ")*binom(" .. b .. "," .. k - j .. ")"),
+    number(en, nil, "c)", "binom(" .. a + b .. "," .. k .. ")-binom(" .. b .. "," .. k .. ")") }
+end
+-- Sitzordnungen; case = row, round, together oder apart
+function special.seating(r, en)
+  local case = r.case or r.pick{ "row", "round", "together", "apart" }
+  local n = r.int(5, 8)
+  local round = case == "round" or case ~= "row" and r.pick{ true, false }
+  local o = "seats=" .. n .. ",shape=" .. (round and "round" or "row") .. ((case == "together" or case == "apart") and "," .. case .. "={A,B}" or "")
+  local text = round and (en and n .. " people sit down at a round table. Only the neighbours matter, not the place in the room." or n .. " Personen setzen sich an einen runden Tisch. Es zählt nur, wer neben wem sitzt, nicht der Platz im Raum.")
+    or (en and n .. " people sit down in a row of " .. n .. " chairs." or n .. " Personen setzen sich in eine Reihe mit " .. n .. " Stühlen.")
+  if case == "together" then text = text .. (en and " A and B want to sit next to each other." or " A und B wollen nebeneinander sitzen.")
+  elseif case == "apart" then text = text .. (en and " A and B do not want to sit next to each other." or " A und B wollen nicht nebeneinander sitzen.")
+  elseif case ~= "row" and case ~= "round" then warn("seating: case = row, round, together oder apart") end
+  local L = { number(en, o) }
+  L.picture = true
+  return text .. (en and " How many seating orders are there?" or " Wie viele Sitzordnungen gibt es?"), "\\hhgymIfSolutions{\\stochSeating[" .. o .. ",result=false]}{}", L
+end
+-- Poker: Anzahl und Wahrscheinlichkeit
+function special.poker(r, en)
+  local c = r.pick{ { "fourofakind", "einen Vierling (vier Karten mit gleichem Wert)", "four of a kind (four cards of the same rank)" },
+    { "fullhouse", "ein Full House (ein Drilling und ein Paar)", "a full house (three of a kind and a pair)" }, { "pair", "genau ein Paar (und sonst nichts)", "exactly one pair (and nothing else)" },
+    { "threeofakind", "genau einen Drilling (und kein Paar)", "exactly three of a kind (and no pair)" }, { "twopair", "genau zwei verschiedene Paare", "exactly two different pairs" } }
+  local x = "\\stochLaplaceSteps[inline,reasons=false]{" .. c[1] .. "}{hands}"
+  return en and ("A poker hand consists of 5 of 52 cards (13 ranks in 4 suits). Calculate the number of hands with " .. c[3] .. " and the probability of such a hand.")
+      or ("Ein Pokerblatt besteht aus 5 von 52 Karten (13 Werte in 4 Farben). Berechne die Anzahl der Blätter, die " .. c[2] .. " enthalten, und die Wahrscheinlichkeit dafür."), nil, {
+    { text = "$\\stochCountingValue{" .. c[1] .. "}$", label = en and "Number" or "Anzahl", width = "5em", full = x } }
+end
+-- falsche Rechnung berichtigen; case = order, zero, round oder letters
+function special.mistake(r, en)
+  local case = r.case or r.pick{ "order", "zero", "round", "letters" }
+  local text, wrong, why, sol
+  if case == "zero" then
+    text = en and "How many three-digit numbers have only different digits?" or "Wie viele dreistellige Zahlen haben lauter verschiedene Ziffern?"
+    wrong, sol = "10*9*8", number(en, "sets={{1,...,9},{0,...,9},{0,...,9}},first=1")
+    why = en and "The first digit must not be 0" or "Die erste Ziffer darf keine 0 sein"
+  elseif case == "round" then
+    local n = r.int(5, 8)
+    text = en and n .. " people sit down at a round table. How many seating orders are there, if only the neighbours matter?" or n .. " Personen setzen sich an einen runden Tisch. Wie viele Sitzordnungen gibt es, wenn nur zählt, wer neben wem sitzt?"
+    wrong, sol = n .. "!", number(en, "seats=" .. n)
+    why = en and "Orders that differ by a rotation are the same" or "Gedrehte Sitzordnungen sind gleich"
+  elseif case == "letters" then
+    local w = r.pick(en and { "LETTER", "COFFEE", "BALLOON" } or { "KAFFEE", "TENNIS", "ANANAS" })
+    text = en and "How many arrangements do the letters of the word " .. w .. " have?" or "Wie viele Anordnungen haben die Buchstaben des Wortes " .. w .. "?"
+    wrong, sol = #w .. "!", number(en, "word=" .. w)
+    why = en and "Swapping equal letters gives no new word" or "Vertauschte gleiche Buchstaben ergeben kein neues Wort"
+  else
+    if case ~= "order" then warn("mistake: case = order, zero, round oder letters") end
+    local n = r.int(8, 15)
+    text = en and "3 of " .. n .. " people are chosen for a team. How many teams are there?" or "Aus " .. n .. " Personen werden 3 für ein Team gewählt. Wie viele Teams gibt es?"
+    wrong, sol = n .. "*" .. n - 1 .. "*" .. n - 2, number(en, "n=" .. n .. ",k=3")
+    why = en and "The order of the chosen people does not matter" or "Die Reihenfolge der gewählten Personen ist gleichgültig"
+  end
+  text = text .. (en and " Someone calculates: " or " Jemand rechnet: ") .. "$\\stochCountingFormula{" .. wrong .. "}$. " .. (en and "Find the mistake and correct it." or "Finde den Fehler und berichtige ihn.")
+  return text, nil, { word(en, en and "Mistake" or "Fehler", why, "14em"), sol }
+end
+-- Verteilen auf Faecher; case = any oder least
+function special.bins(r, en)
+  local n, k = r.int(3, 4), r.int(6, 9)
+  local case = r.case or r.pick{ "any", "least" }
+  if case ~= "any" and case ~= "least" then warn("bins: case = any oder least") case = "any" end
+  local text = en and (k .. " equal sweets are distributed to " .. n .. " children") or (k .. " gleiche Bonbons werden auf " .. n .. " Kinder verteilt")
+  text = text .. (case == "least" and (en and ", every child gets at least one." or ", jedes Kind bekommt mindestens eines.") or (en and ", a child may also get nothing." or ", ein Kind darf auch leer ausgehen.")) .. (en and " How many distributions are there?" or " Wie viele Verteilungen gibt es?")
+  local e = case == "least" and "binom(" .. k - 1 .. "," .. n - 1 .. ")" or "binom(" .. n + k - 1 .. "," .. k .. ")"
+  local L, left = {}, k
+  for i = 1, n - 1 do L[i] = r.int(1, math.max(1, left // 2)) left = left - L[i] end
+  L[n] = left
+  local S = { number(en, nil, nil, e) }
+  S.picture = true
+  return text, "\\hhgymIfSolutions{\\stochStarsBars[result=false]{" .. join(L) .. "}}{}", S
+end
+-- Wichteln: niemand zieht den eigenen Namen
+function special.derangements(r, en)
+  local n = r.int(4, 7)
+  local text = en and (n .. " friends draw lots with their names to give each other presents. In how many ways can the lots be drawn such that nobody gets the own name? How likely is this?")
+    or (n .. " Freunde ziehen Lose mit ihren Namen, um sich zu beschenken. Auf wie viele Arten können die Lose so gezogen werden, dass niemand den eigenen Namen erhält? Wie wahrscheinlich ist das?")
+  return text, nil, { { text = "$\\stochCountingValue{derangements(" .. n .. ")}$", label = en and "Number" or "Anzahl", width = "4em",
+      full = "$D_{" .. n .. "}=\\stochCountingValue{derangements(" .. n .. ")}$ " .. (en and "by" or "mit") .. " $D_n=(n-1)(D_{n-1}+D_{n-2})$; \\enspace \\stochLaplaceSteps[inline,reasons=false]{derangements(" .. n .. ")}{" .. n .. "!}" } }
+end
+-- Schubfachprinzip
+function special.pigeonhole(r, en)
+  local m = r.int(2, 4)
+  local k = 12 * (m - 1) + 1
+  local text = en and ("How many people must be in a room at least, so that in any case " .. m .. " of them have their birthday in the same month?")
+    or ("Wie viele Personen müssen mindestens in einem Raum sein, damit in jedem Fall " .. m .. " von ihnen im selben Monat Geburtstag haben?")
+  return text, nil, { { text = "$" .. k .. "$", label = en and "Number" or "Anzahl", width = "4em", full = (en and "With $12\\cdot " .. m - 1 .. "=" .. 12 * (m - 1) .. "$ people every month can occur exactly $" .. m - 1 .. "$ times. One more person is needed: $" .. k .. "$."
+    or "Mit $12\\cdot " .. m - 1 .. "=" .. 12 * (m - 1) .. "$ Personen kann jeder Monat genau $" .. m - 1 .. "$-mal vorkommen. Eine Person mehr genügt: $" .. k .. "$.") } }
+end
 for k, f in pairs(special) do tasks[k] = f end
 
 -- eine Rechnung moeglichst nicht umbrechen
@@ -878,6 +1052,16 @@ function kinds.chain(r, en, n)
   return T
 end
 
+function kinds.counting(r, en, n)
+  local T, seen = {}, {}
+  for _ = 1, 60 do
+    if #T >= n then break end
+    local t, o = situation(r.pick(situations), r, en)
+    if not seen[o] then seen[o] = true T[#T + 1] = { "$\\displaystyle\\stochCounting[" .. o .. "]{formula}$", (t:gsub("%.$", "")) } end
+  end
+  return T
+end
+
 local cmd = { task = B.task, solution = B.solution, sheet = B.sheet }
 local K_match = D.set("type;n;seed;columns;items")
 function cmd.match(q, out)
@@ -885,12 +1069,12 @@ function cmd.match(q, out)
   if rest ~= "" then warn("stochMatch: unbekannte Option " .. rest) end
   local en = q.lang == "en"
   local kind = m.type and m.type ~= true and K.trim(m.type) or "binomial"
-  if not kinds[kind] then warn("stochMatch: type=" .. kind .. " unbekannt (binomial, normal, boxplot, tree, chain)") return end
+  if not kinds[kind] then warn("stochMatch: type=" .. kind .. " unbekannt (binomial, normal, boxplot, tree, chain, counting)") return end
   local items
   if type(m.items) == "string" then
     items = {}
     for _, s in ipairs(K.splittop(K.stripbraces(m.items))) do items[#items + 1] = K.stripbraces(K.trim(s)) end
-    if kind == "tree" or kind == "chain" then warn("stochMatch: items gibt es nur mit binomial, normal und boxplot") items = nil end
+    if kind == "tree" or kind == "chain" or kind == "counting" then warn("stochMatch: items gibt es nur mit binomial, normal und boxplot") items = nil end
   end
   local n = math.max(2, math.min(26, math.floor(K.eval(m.n or "4") or 4)))
   local r = W.dice(math.floor(K.eval(m.seed or "1") or 1), "match" .. kind)

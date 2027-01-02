@@ -1,4 +1,4 @@
--- hhgym-stochastics-experiments.lua -- Bibliothek experiments: Zufallsgeraete und Zaehlen
+-- hhgym-stochastics-experiments.lua -- Bibliothek experiments: Zufallsgeraete und Ergebnismengen
 -- Copyright (C) 2026. LPPL 1.3c oder spaeter.
 --
 -- Alle Geraete zeichnen um eigene Koordinaten in cm; size= vergroessert samt Schrift.
@@ -30,11 +30,7 @@ keys("cards", "arrangement;deck;back;fourcolor;overlap;angle;gap;columns")
 keys("minicard", "fourcolor")
 keys("lotto", "n;k;columns;drawn;matches")
 keys("galton", "rows;p;path;show;fill;balls")
-keys("pascal", "rows;show;mark;add;sums;modulo;frame")
 keys("outcomes", "show;heads;highlight;cell;axis labels")
-keys("boxes", "names;result;contents")
-keys("countingtable", "n;k;order;repetition")
-keys("counting", "n;k;order;repetition;word;items;terms")
 keys("space", "terms")
 local function num(m, k, default)
   if m[k] == nil or m[k] == true then return default end
@@ -662,20 +658,6 @@ function X.draw_galton(q, m, o)
   end
 end
 
-function X.draw_pascal(q, m, o)          -- gezeichnet von hhgym-base-pascal
-  local P = require("hhgym-base-pascal")
-  local n = whole(m, "rows", 5, 0, 60)
-  local show = m.show or "numbers"
-  if show ~= "numbers" and show ~= "binomials" and show ~= "none" then error("show=" .. show .. " unbekannt (numbers, binomials, none)", 0) end
-  local marks = {}
-  for _, e in ipairs(P.pairs(m.mark, warn)) do marks[e[1] .. ":" .. e[2]] = m.map[1] and strip(m.map[1]) or "stoch2" end
-  P.draw(o, { rows = n, show = show, modulo = m.modulo and whole(m, "modulo", 2, 2, 100), mark = marks, add = P.pairs(m.add, warn),
-    sums = bool(m.sums, false), frame = bool(m.frame, false), style = "stoch pascal", name = o.name, warn = warn,
-    number = function(v) return "$" .. (decimal(v:number(), 0, m.de)) .. "$" end,
-    power = function(i) return (decimal(2 ^ i, 0, m.de)) end,
-    color = function(r) return m.map[r] and strip(m.map[r]) or hue(r) end })
-end
-
 ------------------------------------------------------------------------
 -- 6. Ergebnismengen
 ------------------------------------------------------------------------
@@ -781,92 +763,8 @@ function X.draw_outcomes(q, m, o)
 end
 
 ------------------------------------------------------------------------
--- 7. Zaehlen
+-- 7. Ergebnismenge als Text
 ------------------------------------------------------------------------
-local function bignum(x, lim)          -- grosse Zahl mit Zwischenraeumen
-  local s = tostring(x)
-  if #s <= 4 then return s end
-  if #s > (lim or 40) then
-    local d = s:sub(1, 5)
-    local v = tonumber(d) / 1e4
-    return "\\approx", (decimal(v, 3, X.de)) .. "\\cdot 10^{" .. #s - 1 .. "}"
-  end
-  return (s:reverse():gsub("(%d%d%d)", "%1,\\"):reverse():gsub("^\\,", ""))
-end
-local function equals(x, lim) local a, b = bignum(x, lim) if b then return a .. " " .. b end return "=" .. a end
-local function formula(n, k, order, rep)
-  if order and rep then return "n^k", n .. "^{" .. k .. "}" end
-  if order then
-    if n == k then return "n!", n .. "!" end
-    if k > n then return "0", "0" end
-    return "\\frac{n!}{(n-k)!}", "\\frac{" .. n .. "!}{" .. n - k .. "!}"
-  end
-  if rep then return "\\binom{n+k-1}{k}", "\\binom{" .. n + k - 1 .. "}{" .. k .. "}" end
-  return "\\binom{n}{k}", "\\binom{" .. n .. "}{" .. k .. "}"
-end
-local function names(order, rep, de)
-  if de then return order and "mit Reihenfolge" or "ohne Reihenfolge", rep and "mit Wiederholung" or "ohne Wiederholung" end
-  return order and "ordered" or "unordered", rep and "with repetition" or "without repetition"
-end
-local function need(m)
-  local n, k = whole(m, "n", nil, 0, 100000), whole(m, "k", nil, 0, 100000)
-  if not n then error("n fehlt", 0) end
-  return n, k or n
-end
-function X.counting(q)
-  q.cmd = "counting"
-  local ok, s = pcall(function()
-    local m = read(q)
-    X.de = m.de
-    if m.rest ~= "" then warn("unbekannte Option: " .. m.rest) end
-    local w = trim(strip(q.expr))
-    if type(m.word) == "string" then
-      -- Anordnungen der Buchstaben eines Wortes
-      local I, L = {}, {}
-      for c in strip(m.word):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-        if c ~= " " then if not I[c] then L[#L + 1] = 0 I[c] = #L end L[I[c]] = L[I[c]] + 1 end
-      end
-      local n, d = 0, {}
-      for _, k in ipairs(L) do n = n + k if k > 1 then d[#d + 1] = k .. "!" end end
-      if n == 0 then error("word ist leer", 0) end
-      local v = C.arrangements(L)
-      if w == "number" then return q.raw and tostring(v) or (function(a, b) return b or a end)(bignum(v)) end
-      if w == "formula" then return (#d > 0 and "\\frac{" .. n .. "!}{" .. table.concat(d, "\\cdot ") .. "}" or n .. "!") .. equals(v) end
-      error("\\stochCounting mit word: number oder formula", 0)
-    end
-    local order, rep = bool(m.order, m.k == nil), bool(m.repetition, false)
-    local I = type(m.items) == "string" and items(m.items)
-    if I and not m.n then m.n = tostring(#I) end
-    local n, k = need(m)
-    if w == "name" then local a, b = names(order, rep, m.de) return "\\text{" .. a .. ", " .. b .. "}" end
-    if w == "list" then
-      if not I then I = {} for i = 1, min(n, 26) do I[i] = string.char(64 + i) end end
-      local lim = whole(m, "terms", 60, 1, 5000)
-      local L, cut = C.list(I, k, order, rep, lim)
-      for i, l in ipairs(L) do
-        local s = outcome(l, m)
-        if not order and #l > 0 then s = rep and s or s:match("^%a+$") and s or "\\{" .. table.concat(l, m.de and ";" or ",") .. "\\}" end
-        L[i] = s
-      end
-      return table.concat(L, ",\\allowbreak\\ ") .. (cut and ",\\ \\dots" or "")
-    end
-    local v = C.count(n, k, order, rep)
-    if w == "number" then return q.raw and tostring(v) or (function(a, b) return b or a end)(bignum(v)) end
-    if w == "formula" then
-      local g, f = formula(n, k, order, rep)
-      local mid = ""
-      if order and not rep and k >= 2 and k <= 6 and k <= n then
-        local T = {}
-        for i = 0, k - 1 do T[#T + 1] = n - i end
-        mid = "=" .. table.concat(T, "\\cdot ")
-      end
-      return g == "0" and "0" or g .. "=" .. f .. mid .. equals(v)
-    end
-    error("\\stochCounting: '" .. w .. "' unbekannt (number, formula, name, list)", 0)
-  end)
-  if not ok then warn(tostring(s)) return q.raw and "0" or "\\text{??}" end
-  return s
-end
 function X.space(q)
   q.cmd = "space"
   local ok, s = pcall(function()
@@ -891,59 +789,6 @@ function X.space(q)
   if not ok then warn(tostring(s)) return q.count and "0" or "\\text{??}" end
   return s
 end
-function X.draw_countingtable(q, m, o)
-  X.de = m.de
-  local n, k = need(m)
-  local W, H, w0, h0 = 4.7, 1.35, 3, 0.75
-  local digits = 0
-  for _, a in ipairs { true, false } do for _, b in ipairs { true, false } do digits = max(digits, #tostring(C.count(n, k, a, b))) end end
-  W = max(W, 3.1 + 0.2 * #tostring(n) + 0.1 * #tostring(k) + 0.225 * min(digits, 12))
-  local de = m.de
-  local order, rep = m.order ~= nil and bool(m.order, true), m.repetition ~= nil and bool(m.repetition, true)
-  for i, a in ipairs { true, false } do
-    local y = -h0 - (i - 0.5) * H
-    o:node("stoch head", { w0 / 2, y }, (names(a, true, de)))
-    for j, b in ipairs { true, false } do
-      local x = w0 + (j - 0.5) * W
-      if i == 1 then o:node("stoch head", { x, -h0 / 2 }, (select(2, names(true, b, de)))) end
-      if (m.order ~= nil or m.repetition ~= nil) and (m.order == nil or order == a) and (m.repetition == nil or rep == b) then
-        o:emit("\\path[stoch highlight cell, fill=" .. (m.map[1] and strip(m.map[1]) or hue(2)) .. "] " .. o:co { x - W / 2 + 0.05, y + H / 2 - 0.05 } .. " rectangle " .. o:co { x + W / 2 - 0.05, y - H / 2 + 0.05 } .. ";")
-      end
-      local g, f = formula(n, k, a, b)
-      o:node("stoch cell, name=" .. o.name .. "-" .. i .. "-" .. j, { x, y }, "$\\displaystyle " .. (g == "0" and "0" or g .. "=" .. f .. equals(C.count(n, k, a, b), 12)) .. "$")
-    end
-  end
-  o:line("stoch table line", { w0 + W, 0 }, { w0 + W, -h0 - 2 * H })
-  o:line("stoch table line", { 0, -h0 - H }, { w0 + 2 * W, -h0 - H })
-  o:line("stoch table rule", { w0, 0 }, { w0, -h0 - 2 * H })
-  o:line("stoch table rule", { 0, -h0 }, { w0 + 2 * W, -h0 })
-  o:rect("stoch table frame", 0, 0, w0 + 2 * W, -h0 - 2 * H)
-end
--- Kaestchenmodell: ein Kasten je Stelle mit der Zahl der Moeglichkeiten
-function X.draw_boxes(q, m, o)
-  X.de = m.de
-  local L = items(q.arg)
-  if #L == 0 then error("\\stochBoxes{5,4,3} braucht Zahlen", 0) end
-  local cap = m.names and list(m.names) or {}
-  local con = m.contents and list(m.contents) or {}
-  local w = 0.8
-  for i, s in ipairs(L) do w = max(w, M.width(s) + 0.4, M.width(cap[i] or "") * 0.85 + 0.05, M.width(con[i] or "") + 0.4) end
-  local gap, all = 0.45, true
-  for i, s in ipairs(L) do
-    local x = (i - 1) * (w + gap)
-    o:emit("\\path[stoch box] " .. o:co { x - w / 2, -0.4 } .. " rectangle " .. o:co { x + w / 2, 0.4 } .. ";")
-    o:node("stoch box label, name=" .. o.name .. "-" .. i, { x, 0 }, text(strip(con[i] or s)))
-    if con[i] then o:node("stoch box count, below", { x, -0.45 }, text(s)) end
-    if cap[i] then o:node("stoch caption, above", { x, 0.42 }, strip(cap[i])) end
-    if i > 1 then o:node("stoch box label", { x - (w + gap) / 2, con[i] and -0.67 or 0 }, "$\\cdot$") end
-    if not s:match("^%d+$") then all = false end
-  end
-  if bool(m.result, all) then
-    if not all then error("result braucht natuerliche Zahlen", 0) end
-    o:node("stoch box label, anchor=west", { (#L - 1) * (w + gap) + w / 2 + 0.05, con[1] and -0.67 or 0 }, "$" .. equals(C.product((function() local T = {} for i, s in ipairs(L) do T[i] = tonumber(s) end return T end)())) .. "$")
-  end
-end
-
 function X.run(q)
   D.movable(q, warn)
   local o = D.output("stoch")
@@ -971,4 +816,6 @@ function X.run(q)
   end
   o:write(q)
 end
+-- fuer die Bibliothek combinatorics
+X.tools = { keys = keys, read = read, num = num, whole = whole, items = items, text = text, scope = scope, outcome = outcome, colors = colors, dark = dark }
 return X

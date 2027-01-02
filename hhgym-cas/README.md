@@ -104,7 +104,7 @@ ihrer Datei. Dort stehen auch alle Funktionen mit ihren Argumenten.
 | `hhgym-cas-gaussian.lua` | genaue komplexe Zahlen mit Brüchen und Quadratwurzeln: Terme wie `3+4i`, `5 cis 30`, `2e^(i*pi/3)` lesen, rechnen, in allen drei Formen setzen |
 | `hhgym-cas-complex.lua` | komplexe Zahlen (Funktionen und Zahlen mit Rechenzeichen für Formeln) |
 | `hhgym-cas-divisors.lua` | Primfaktoren, Teiler, ggT und kgV, Faktoren auf Venn-Bereiche verteilen |
-| `hhgym-cas-combinatorics.lua` | Abzählen mit beliebig großen Zahlen: Fakultät, Binomialkoeffizient, Auswahlen mit und ohne Reihenfolge und Wiederholung, Anordnungen, Aufzählen aller Auswahlen |
+| `hhgym-cas-combinatorics.lua` | Abzählen mit beliebig großen Zahlen: Fakultät, Binomialkoeffizient, Auswahlen mit und ohne Reihenfolge und Wiederholung, Anordnungen, Aufzählen aller Auswahlen; Stellen mit Bedingungen, Wege im Gitter, Sitzordnungen, Verteilen auf Fächer, Stirling-, Bell- und Catalan-Zahlen, Partitionen, fixpunktfreie Anordnungen, Zählausdrücke wie `4*binom(13,5)` |
 | `hhgym-cas-term.lua` | Funktionsterme mit einer oder zwei Variablen: lesen (auch `2x`, `sin(x)`, `e^x`), auswerten, ableiten, als Formel setzen, Koeffizienten von Polynomen |
 | `hhgym-cas-laurent.lua` | Potenz- und Laurentreihen von Termen mit genauen komplexen Zahlen |
 | `hhgym-cas-polynomial.lua` | Polynome mit genauen komplexen Koeffizienten: rechnen, Division mit Rest, ggT, alle Nullstellen mit Vielfachheit (genau, soweit es mit Quadratwurzeln geht) |

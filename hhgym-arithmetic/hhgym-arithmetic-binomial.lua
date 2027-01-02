@@ -617,7 +617,7 @@ end
 ------------------------------------------------------------------------
 -- Pascalsches Dreieck und Pascalsche Pyramide
 ------------------------------------------------------------------------
-T.known.arithPascal = "rows;show;mark;add;sums;modulo;frame;expansion;names;blank;gaps;seed"
+T.known.arithPascal = "rows;show;mark;add;sums;modulo;frame;expansion;names;blank;gaps;seed;pattern;at"
 T.cmd.arithPascal = function(q, mm, C, a)
   local G = require("hhgym-base-pascal")
   setup(C)
@@ -641,8 +641,9 @@ T.cmd.arithPascal = function(q, mm, C, a)
   local cols = { "arithpart1", "arithpart2", "arithpart3", "arithpart4", "arithpart5", "arithpart6", "arithpart7", "arithpart8" }
   G.draw(C.o, { rows = n, show = show, mark = marks, add = G.pairs(mm.add, warn), sums = K.bool(mm.sums, false),
     modulo = mm.modulo and max(2, floor(R.num(mm.modulo, 2))), frame = K.bool(mm.frame, false), style = "arith pascal", name = C.name, warn = warn,
+    pattern = G.pattern(mm, warn, q.lang ~= "en"),
     number = function(v, i, j)
-      local hide = (blank and j > 0 and j < i) or S[i * (i + 1) // 2 + j + 1]
+      local hide = i and ((blank and j > 0 and j < i) or S[i * (i + 1) // 2 + j + 1])
       if hide and not C.sol then return "\\arithemptybox" end
       local s = m(N.tex(N.parse(tostring(v)), C.fmt))
       return hide and "\\arithSolution{" .. s .. "}" or s

@@ -43,7 +43,8 @@ werden zwischengespeichert; danach reicht auch `pdflatex` ohne
 |---|---|
 | `distributions` | 30 Verteilungen, Kenngrößen, Normalnäherung, Tabellen |
 | `inference` | Hypothesentests, Prognose- und Konfidenzintervalle |
-| `experiments` | Münzen, Würfel, Urnen, Karten, Galtonbrett, Abzählverfahren |
+| `experiments` | Münzen, Würfel, Urnen, Karten, Galtonbrett, Ergebnismengen |
+| `combinatorics` | Abzählen im Bild: Urnenmodell, Zählprinzipien, Pascalsches Dreieck, Wege, Fächer, besondere Zahlen |
 | `simulation` | Gesetz der großen Zahlen, Monte-Carlo, Ziegenproblem |
 | `data` | Kennzahlen, Diagramme, Regression, CSV-Dateien |
 | `processes` | Übergangsgraph, Matrix, Grenzverteilung |
@@ -73,6 +74,7 @@ Reines Lua, geladen mit `require("hhgym-stochastics-calc-…")`:
 | Datei | Inhalt |
 |---|---|
 | `hhgym-stochastics-calc-bayes.lua` | Vermutungen mit Beobachtungen schrittweise ändern (Satz von Bayes), konjugierte Beta-, Gamma- und Normalverteilung |
+| `hhgym-stochastics-calc-counting.lua` | Abzählen als Text: Formeln, Zahlen und Rechenwege für Auswahlen, Wörter, Stellen mit Bedingungen, Sitzordnungen, Wege und Pokerblätter |
 | `hhgym-stochastics-calc-joint.lua` | zwei Zufallsgrößen: gemeinsame Verteilung mit exakten Brüchen, Ränder, bedingte Verteilungen, Kovarianz, Verteilung von Ausdrücken wie X+Y; zweidimensionale Normalverteilung mit Ereignissen, die durch Geraden begrenzt sind |
 | `hhgym-stochastics-calc-probability.lua` | Zufallsexperimente: Wahrscheinlichkeiten aus unvollständigen Angaben, mehrstufige Experimente, Ereignisse wie `r=2` oder `sum>=10`, bedingte Wahrscheinlichkeit, Bäume in beliebiger Reihenfolge |
 | `hhgym-stochastics-calc-simulation.lua` | Zufallsversuche: Ziehen aus beliebigen Verteilungen, Irrfahrt, Buffon, Ziegenproblem, Geburtstage, Sammelbilder, Verteilung einer Summe |

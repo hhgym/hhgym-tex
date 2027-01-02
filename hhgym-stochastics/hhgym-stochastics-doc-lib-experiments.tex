@@ -1,14 +1,15 @@
 % hhgym-stochastics, Bibliothek / library experiments
 % Bibliothek experiments
-\hhgymLibrarySection{experiments}{\de{Zufallsgeräte und Zählen}\en{random devices and counting}}\label{sec:experiments}
+\hhgymLibrarySection{experiments}{\de{Zufallsgeräte und Ergebnismengen}\en{random devices and sample spaces}}\label{sec:experiments}
 \begin{tkzltxexample}[]
 \usepackage[experiments]{hhgym-stochastics}
 \end{tkzltxexample}
 \de{Die Bibliothek \texttt{experiments} zeichnet Münzen, Würfel, Urnen, Glücksräder, Spielkarten,
-Lottoscheine und das Galtonbrett. Dazu kommen Ergebnismengen, das Pascalsche Dreieck und
-Abzählverfahren. Alle Befehle funktionieren im Text und innerhalb einer \texttt{tikzpicture}-Umgebung.}
+Lottoscheine und das Galtonbrett. Dazu kommen Ergebnismengen. Das Abzählen und das Pascalsche Dreieck
+stehen in der Bibliothek \texttt{combinatorics} (Abschnitt~\ref{sec:combinatorics}). Alle Befehle funktionieren im Text und innerhalb einer \texttt{tikzpicture}-Umgebung.}
 \en{The library \texttt{experiments} draws coins, dice, urns, wheels of fortune, playing cards, lottery
-tickets and the Galton board. It adds sample spaces, Pascal's triangle and counting methods. All commands
+tickets and the Galton board. It adds sample spaces. Counting and Pascal's triangle belong to the library
+\texttt{combinatorics} (section~\ref{sec:combinatorics}). All commands
 work in the text and inside a \texttt{tikzpicture} environment.}
 
 \de{Diese Optionen gelten für alle Bilder des Abschnitts. Unbekannte Optionen gehen als Ti\emph{k}Z-Optionen
@@ -208,7 +209,7 @@ and the matches are counted.}
 \stochLotto[n=20, k=3, random, drawn=random, seed=2]{}
 \end{tkzexample}
 
-\subsection{\de{Galtonbrett und Pascalsches Dreieck}\en{Galton board and Pascal's triangle}}
+\subsection{\de{Galtonbrett}\en{Galton board}}
 \begin{NewMacroBox}{stochGalton}{\oarg{\de{Optionen}\en{options}}}
 \de{Zeichnet ein Galtonbrett. Die Füllung der Fächer zeigt die erwartete Verteilung.}
 \en{Draws a Galton board. The filling of the bins shows the expected distribution.}
@@ -226,30 +227,6 @@ and the matches are counted.}
 \begin{tkzexample}[]
 \stochGalton[path=LRRLRR, show={numbers,paths}] \quad
 \stochGalton[rows=5, p=1/3, show={numbers,probabilities}]
-\end{tkzexample}
-
-\begin{NewMacroBox}{stochPascal}{\oarg{\de{Optionen}\en{options}}}
-\de{Zeichnet das Pascalsche Dreieck. Einträge werden als \texttt{Zeile:Stelle} angegeben, beide ab 0.}
-\en{Draws Pascal's triangle. Entries are given as \texttt{row:position}, both counted from 0.}
-\begin{hhgymTable}
-\OptHead
-\TOline{rows}{5}{\de{Nummer der letzten Zeile}\en{number of the last row}}
-\TOline{show}{numbers}{\texttt{binomials}, \de{\texttt{none} für kleine Kacheln}\en{\texttt{none} for small tiles}}
-\TOline{mark}{---}{\de{Einträge oder ganze Zeilen färben}\en{colour entries or whole rows}, \texttt{\{5:2,3\}}}
-\TOline{add}{---}{\de{Additionsregel zeigen}\en{show the addition rule}, \texttt{\{5:2\}}}
-\TOline{sums}{false}{\de{Zeilensummen}\en{sums of the rows}}
-\TOline{modulo}{---}{\de{nach dem Rest färben, \texttt{2} für das Sierpinski-Muster}\en{colour by the remainder, \texttt{2} for the Sierpinski pattern}}
-\TOline{frame}{false}{\de{Kreise um die Zahlen}\en{circles around the numbers}}
-\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[]
-\stochPascal[mark={5:2}, add={5:2}, sums] \quad
-\stochPascal[rows=4, show=binomials]
-\end{tkzexample}
-\begin{tkzexample}[]
-\stochPascal[rows=31, show=none, modulo=2, size=0.6] \quad
-\stochPascal[rows=6, frame, modulo=3]
 \end{tkzexample}
 
 \subsection{\de{Ergebnismengen}\en{Sample spaces}}
@@ -301,84 +278,18 @@ $|E|=\stochOutcomeCount{sum=7}$, \quad $|\Omega|=\stochOutcomeCount{}$
 \stochOutcomes[outcomes={1,...,4}, draws=2, replace=false]
 \end{tkzexample}
 
-\subsection{\de{Abzählverfahren}\en{Counting methods}}\label{sec:counting}
-\begin{NewMacroBox}{stochCounting}{\oarg{\de{Angaben}\en{data}}\marg{\de{Ausgabe}\en{output}}}
-\de{Zählt Auswahlen von \texttt{k} aus \texttt{n} Elementen. Die Ausgabe ist \texttt{number} (Zahl),
-\texttt{formula} (Formel mit Rechnung), \texttt{name} (Bezeichnung) oder \texttt{list} (alle Auswahlen).
-Gerechnet wird mit beliebig großen Zahlen; ab 41 Stellen erscheint die Zehnerpotenz.}
-\en{Counts selections of \texttt{k} out of \texttt{n} elements. The output is \texttt{number},
-\texttt{formula} (formula with calculation), \texttt{name} or \texttt{list} (all selections). The integers
-may be arbitrarily large; from 41 digits on, a power of ten is shown.}
-\begin{hhgymTable}
-\OptHead
-\TOline{n}{---}{\de{Zahl der Elemente}\en{number of elements}}
-\TOline{k}{n}{\de{Zahl der Auswahlen; ohne \texttt{k} alle Anordnungen}\en{number of selections; without \texttt{k} all arrangements}}
-\TOline{order}{false}{\de{Reihenfolge beachten}\en{the order matters}}
-\TOline{repetition}{false}{\de{Wiederholung erlaubt}\en{repetition allowed}}
-\TOline{items}{A,B,\dots}{\de{Elemente für \texttt{list}}\en{elements for \texttt{list}}}
-\TOline{word}{---}{\de{Anordnungen der Buchstaben eines Wortes}\en{arrangements of the letters of a word}}
-\TOline{terms}{60}{\de{Länge der Liste}\en{length of the list}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[]
-$\stochCounting[n=49, k=6]{formula}$
-\end{tkzexample}
-\begin{tkzexample}[]
-$\stochCounting[n=10, k=3, order]{formula}$ \quad
-(\stochCounting[n=10, k=3, order]{name})
-\end{tkzexample}
-\begin{tkzexample}[]
-$\stochCounting[n=52]{formula}$ \quad
-$\stochCounting[word=MISSISSIPPI]{formula}$
-\end{tkzexample}
-\begin{tkzexample}[]
-$\stochCounting[n=4, k=2]{list}$ \quad
-$\stochCounting[items={1,2,3}, k=2, repetition]{list}$
-\end{tkzexample}
-
-\begin{NewMacroBox}{stochCountingTable}{\oarg{\de{Angaben}\en{data}}}
-\de{Übersicht über die vier Abzählverfahren für \texttt{n} und \texttt{k}. Mit \texttt{order} und
-\texttt{repetition} wird das passende Verfahren hervorgehoben.}
-\en{Overview of the four counting methods for \texttt{n} and \texttt{k}. With \texttt{order} and
-\texttt{repetition}, the fitting method is highlighted.}
-\begin{hhgymTable}
-\OptHead
-\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[]
-\stochCountingTable[n=6, k=3, order=false, repetition=false]
-\end{tkzexample}
-
-\begin{NewMacroBox}{stochBoxes}{\oarg{\de{Optionen}\en{options}}\marg{\de{Anzahlen}\en{numbers}}}
-\de{Kästchenmodell der Produktregel: je Stelle ein Kästchen mit der Zahl der Möglichkeiten. Mit
-\texttt{names} stehen Namen über den Kästchen. Mit \texttt{contents} steht eine Auswahl im Kästchen und die
-Anzahl darunter. \texttt{result=false} lässt das Produkt weg.}
-\en{Box model of the product rule: one box per position with the number of possibilities. With
-\texttt{names}, names are written above the boxes. With \texttt{contents}, a choice is written into the box
-and the number below it. \texttt{result=false} omits the product.}
-\begin{hhgymTable}
-\OptHead
-\hhgymPlace{\de{jeder Text im Bild ist ein Name}\en{every text in the picture is a name}}{\{Text=above\}}{\{Text=2mm\}}
-\end{hhgymTable}
-\end{NewMacroBox}
-\begin{tkzexample}[]
-\stochBoxes{5,4,3} \quad
-\stochBoxes[names={1,2,3}, contents={7,A,x}]{10,26,26}
-\end{tkzexample}
-
 \subsection{\de{Aussehen und Weiterzeichnen}\en{Look and further drawing}}
 \de{Jedes Teil hat einen Ti\emph{k}Z-Stil, zum Beispiel \texttt{stoch heads}, \texttt{stoch tails},
 \texttt{stoch die}, \texttt{stoch pip}, \texttt{stoch urn}, \texttt{stoch urn ball}, \texttt{stoch sector},
 \texttt{stoch wheel pointer}, \texttt{stoch card}, \texttt{stoch card back}, \texttt{stoch lotto cross},
-\texttt{stoch peg}, \texttt{stoch galton fill}, \texttt{stoch pascal} und \texttt{stoch box}. Über die
-Knotennamen lässt sich weiterzeichnen. Beim Galtonbrett und beim Pascalschen Dreieck heißen sie
+\texttt{stoch peg} und \texttt{stoch galton fill}. Über die
+Knotennamen lässt sich weiterzeichnen. Beim Galtonbrett heißen sie
 \texttt{<name>-<Zeile>-<Stelle>}.}
 \en{Every part has a Ti\emph{k}Z style, for example \texttt{stoch heads}, \texttt{stoch tails},
 \texttt{stoch die}, \texttt{stoch pip}, \texttt{stoch urn}, \texttt{stoch urn ball}, \texttt{stoch sector},
 \texttt{stoch wheel pointer}, \texttt{stoch card}, \texttt{stoch card back}, \texttt{stoch lotto cross},
-\texttt{stoch peg}, \texttt{stoch galton fill}, \texttt{stoch pascal} and \texttt{stoch box}. The node names
-allow further drawing. For the Galton board and Pascal's triangle they are
+\texttt{stoch peg} and \texttt{stoch galton fill}. The node names
+allow further drawing. For the Galton board they are
 \texttt{<name>-<row>-<position>}.}
 \begin{tkzexample}[]
 \begin{tikzpicture}[stoch die/.append style={fill=teal!20}]
@@ -435,17 +346,7 @@ allow further drawing. For the Galton board and Pascal's triangle they are
 \hhgymStyle{area}{stoch galton bar}{fill=stochred, draw=black!70, line width=0.3pt}{\de{Balken der Fächer}\en{bars of the bins}}
 \hhgymStyle{line}{stoch galton expected}{draw=black, line width=0.9pt}{\de{erwartete Anzahlen}\en{expected numbers}}
 \hhgymStyle{text}{stoch galton label}{anchor=north, inner sep=0pt, font=\textbackslash footnotesize}{\de{Nummern der Fächer}\en{numbers of the bins}}
-\hhgymStyle{text}{stoch pascal}{inner sep=1.5pt, minimum size=0.52cm, font=\textbackslash small}{\de{Zahlen im Pascalschen Dreieck}\en{numbers of Pascal's triangle}}
-\hhgymStyle{dot}{stoch pascal frame}{circle, draw=black!55, line width=0.4pt}{\de{Rahmen der Zahlen}\en{frame of the numbers}}
-\hhgymStyle{dot}{stoch pascal mark}{circle}{\de{hervorgehobene Zahlen}\en{highlighted numbers}}
-\hhgymStyle{dark}{stoch pascal tile}{draw=white, line width=0.2pt}{\de{gefärbte Felder nach Teilbarkeit}\en{tiles coloured by divisibility}}
-\hhgymStyle{text}{stoch pascal sum}{inner sep=0pt, font=\textbackslash small, text=black!65}{\de{Zeilensummen}\en{row sums}}
-\hhgymStyle{line}{stoch pascal arrow}{draw=stochred, line width=0.6pt, -\{Stealth[length=3.5pt]\}}{\de{Pfeile der Addition}\en{arrows of the addition}}
-\hhgymStyle{text}{stoch pascal plus}{inner sep=0pt, font=\textbackslash scriptsize, text=stochred}{\de{Pluszeichen}\en{plus signs}}
 \hhgymStyle{area}{stoch impossible}{fill=black!12}{\de{unmögliche Ergebnisse}\en{impossible outcomes}}
-\hhgymStyle{area}{stoch box}{draw=black!80, fill=white, line width=0.7pt}{\de{Fächer beim Zählen}\en{boxes for counting}}
-\hhgymStyle{text}{stoch box label}{inner sep=1pt}{\de{Inhalt der Fächer}\en{content of the boxes}}
-\hhgymStyle{text}{stoch box count}{inner sep=1pt}{\de{Zahl der Möglichkeiten}\en{number of choices}}
 \hhgymStyle{line}{stoch suit heart}{stochred}{\de{Farbe Herz}\en{suit hearts}}
 \hhgymStyle{line}{stoch suit diamond}{stochred}{\de{Farbe Karo}\en{suit diamonds}}
 \hhgymStyle{line}{stoch suit spade}{black}{\de{Farbe Pik}\en{suit spades}}

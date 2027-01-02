@@ -1,0 +1,142 @@
+%% hhgymstochasticslibrarycombinatorics.code.tex -- Bibliothek combinatorics von hhgym-stochastics
+%% Abzaehlen im Bild: Urnenmodell, Zaehlprinzipien, Pascalsches Dreieck und Wege im Gitter, Verteilen auf
+%% Faecher, besondere Zahlen; dazu Rechenwege. Ausgabe in hhgym-stochastics-combinatorics.lua, Zaehlen und
+%% Listen in hhgym-cas-combinatorics.lua, Texte und Formeln in hhgym-stochastics-calc-counting.lua.
+%% Copyright (C) 2026, 2027. LPPL 1.3c oder spaeter.
+\hhgymuselibrary{stochastics}{experiments}
+\makeatletter
+\usetikzlibrary{arrows.meta}
+
+%--------------------------------------------------------------------------
+% Stile
+%--------------------------------------------------------------------------
+\tikzset{
+  stoch covered/.style={transparency group, opacity=0},
+  % Pascalsches Dreieck
+  stoch pascal/.style={inner sep=1.5pt, minimum size=0.52cm, font=\small},
+  stoch pascal frame/.style={circle, draw=black!55, line width=0.4pt},
+  stoch pascal mark/.style={circle},
+  stoch pascal tile/.style={draw=white, line width=0.2pt},
+  stoch pascal sum/.style={inner sep=0pt, font=\small, text=black!65},
+  stoch pascal arrow/.style={draw=stochred, line width=0.6pt, -{Stealth[length=3.5pt]}},
+  stoch pascal plus/.style={inner sep=0pt, font=\scriptsize, text=stochred},
+  stoch pascal axis/.style={draw=black!60, line width=0.6pt, dashed},
+  stoch pascal diagonal/.style={draw=black!35, line width=0.5pt},
+  % Kaestchenmodell
+  stoch box/.style={draw=black!80, fill=white, line width=0.7pt},
+  stoch box label/.style={inner sep=1pt}, stoch box count/.style={inner sep=1pt},
+  % gemeinsame Teile
+  stoch token/.style={draw=black!70, line width=0.4pt, line join=round},
+  stoch token label/.style={inner sep=0pt, font=\scriptsize},
+  stoch result/.style={inner sep=2pt, font=\small},
+  stoch group/.style={draw=black!45, line width=0.5pt, rounded corners=3pt},
+  stoch group label/.style={inner sep=1.5pt, font=\small},
+  stoch off/.style={text=black!30},
+  % Urnenmodell
+  stoch panel/.style={draw=black!45, line width=0.5pt, rounded corners=4pt},
+  stoch panel head/.style={inner sep=1pt, font=\small\bfseries},
+  stoch counted/.style={draw=black!50, line width=0.4pt, fill opacity=0.25, draw opacity=1},
+  stoch uncounted/.style={draw=black!30, line width=0.4pt, fill=black!7},
+  % Entscheidungshilfe
+  stoch question/.style={draw=black!70, fill=stoch1!12, line width=0.6pt, rounded corners=3pt, align=center, inner sep=4pt, font=\small},
+  stoch answer/.style={draw=black!70, fill=white, line width=0.6pt, align=center, inner sep=4pt, font=\small},
+  stoch choice edge/.style={draw=black!75, line width=0.7pt, -{Stealth[length=4.5pt]}},
+  stoch choice label/.style={fill=white, inner sep=1.5pt, font=\footnotesize},
+  stoch chosen/.style={draw=stochred, line width=1.2pt},
+  % Zaehlbaum
+  stoch counting edge/.style={draw=black!70, line width=0.5pt, line cap=round},
+  stoch counting node/.style={fill=white, inner sep=1.5pt, font=\small},
+  stoch counting dot/.style={fill=black!75},
+  stoch counting path/.style={draw=stochred, line width=1.3pt, line cap=round},
+  % Gegenereignis
+  stoch part/.style={draw=black!80, line width=0.6pt},
+  stoch brace/.style={draw=black!70, line width=0.5pt},
+  % Sitzordnung, Faecher
+  stoch table top/.style={draw=black!70, fill=black!8, line width=0.7pt},
+  stoch seat link/.style={line width=5pt, line cap=round, opacity=0.35},
+  stoch bin/.style={draw=black!80, line width=0.9pt, line cap=round, line join=round},
+  stoch bin marked/.style={draw=stochred, line width=1.3pt},
+  stoch star/.style={inner sep=0pt, font=\large, text=stoch2},
+  stoch separator/.style={draw=black!85, line width=1.1pt},
+  % Wege im Gitter
+  stoch grid/.style={draw=black!35, line width=0.5pt},
+  stoch grid path/.style={line width=2.2pt, line cap=round, line join=round, opacity=0.6},
+  stoch grid corner/.style={circle, fill=white, inner sep=1pt, font=\small},
+  stoch grid zero/.style={text=black!35},
+  stoch grid blocked/.style={draw=stochred, line width=1.4pt, line cap=round},
+  stoch grid through/.style={draw=stochgreen, line width=1.3pt},
+  stoch grid label/.style={inner sep=3pt, font=\small},
+  % besondere Zahlen
+  stoch fixed/.style={fill=stochred, fill opacity=0.25, text opacity=1},
+  stoch subset/.style={line width=0.6pt, fill opacity=0.3, line join=round},
+  stoch subset point/.style={fill=black!85},
+  stoch subset circle/.style={draw=black!25, line width=0.4pt},
+  stoch partition dot/.style={draw=black!60, line width=0.3pt},
+  stoch triangulation/.style={draw=black!80, line width=0.7pt, line join=round},
+  stoch triangulation diagonal/.style={draw=stoch1, line width=0.7pt},
+  stoch mountain/.style={draw=stoch1, line width=1pt, line join=round, line cap=round},
+  stoch recursion arrow/.style={draw=stochred, line width=0.7pt, -{Stealth[length=4pt]}},
+  stoch recursion mark/.style={fill=stochred, fill opacity=0.2},
+}
+
+%--------------------------------------------------------------------------
+% Bilder
+%--------------------------------------------------------------------------
+\def\stoch@combdraw#1#2#3#4{%
+  \stoch@device{%
+  \begingroup
+    \stoch@prepare{#2}{#3}%
+    \protected@edef\stoch@all{cmd='#1',version='\stoch@version',\stoch@fields arg=[==[#4]==],}%
+  \expandafter\endgroup\expandafter\stoch@combcompute\expandafter{\stoch@all}}}
+\def\stoch@combcompute#1{%
+  \begingroup
+    \def\stoch@module{hhgym-stochastics-combinatorics}\def\stoch@prefix{\jobname-stochcomb}%
+    \stoch@compute{#1}\endgroup}
+% Urnenmodell
+\newcommand\stochUrnModel[1][]{\stoch@combdraw{urnmodel}{UrnModel}{#1}{}}
+\newcommand\stochSelections[1][]{\stoch@combdraw{selections}{Selections}{#1}{}}
+\newcommand\stochCountingTable[1][]{\stoch@combdraw{countingtable}{CountingTable}{#1}{}}
+\newcommand\stochCountingChoice[1][]{\stoch@combdraw{choice}{CountingChoice}{#1}{}}
+% Zaehlprinzipien
+\newcommand\stochBoxes[2][]{\stoch@combdraw{boxes}{Boxes}{#1}{#2}}
+\newcommand\stochBoxCases[2][]{\stoch@combdraw{boxcases}{BoxCases}{#1}{#2}}
+\newcommand\stochCountingTree[2][]{\stoch@combdraw{countingtree}{CountingTree}{#1}{#2}}
+\newcommand\stochComplement[3][]{\stoch@combdraw{complement}{Complement}{#1}{{#2},{#3}}}
+\newcommand\stochSeating[1][]{\stoch@combdraw{seating}{Seating}{#1}{}}
+\newcommand\stochPigeonhole[3][]{\stoch@combdraw{pigeonhole}{Pigeonhole}{#1}{{#2},{#3}}}
+% Pascalsches Dreieck und Wege
+\newcommand\stochPascal[1][]{\stoch@combdraw{pascal}{Pascal}{#1}{}}
+\newcommand\stochPascalReason[1][]{\stoch@combdraw{pascalreason}{PascalReason}{#1}{}}
+\newcommand\stochSubsets[1][]{\stoch@combdraw{subsets}{Subsets}{#1}{}}
+\newcommand\stochGridPaths[1][]{\stoch@combdraw{gridpaths}{GridPaths}{#1}{}}
+\newcommand\stochVandermonde[1][]{\stoch@combdraw{vandermonde}{Vandermonde}{#1}{}}
+% Verteilen
+\newcommand\stochBins[2][]{\stoch@combdraw{bins}{Bins}{#1}{#2}}
+\newcommand\stochStarsBars[2][]{\stoch@combdraw{starsbars}{StarsBars}{#1}{#2}}
+\newcommand\stochBinsTable[1][]{\stoch@combdraw{binstable}{BinsTable}{#1}{}}
+% besondere Zahlen
+\newcommand\stochDerangements[1][]{\stoch@combdraw{derangements}{Derangements}{#1}{}}
+\newcommand\stochSetPartitions[1][]{\stoch@combdraw{setpartitions}{SetPartitions}{#1}{}}
+\newcommand\stochPartitions[1][]{\stoch@combdraw{partitions}{Partitions}{#1}{}}
+\newcommand\stochCatalan[1][]{\stoch@combdraw{catalan}{Catalan}{#1}{}}
+\newcommand\stochRecursionTable[1][]{\stoch@combdraw{recursiontable}{RecursionTable}{#1}{}}
+
+%--------------------------------------------------------------------------
+% Text und Rechenwege
+%--------------------------------------------------------------------------
+\def\stoch@combask#1#2#3#4{%
+  \begingroup\def\stoch@textmodule{hhgym-stochastics-calc-counting}\let\stoch@morefields\@empty
+  \stoch@ask{#1}{#2}{#3}{#4}\endgroup}
+\newcommand\stochCounting[2][]{\begingroup
+  \stoch@combask{counting}{Counting}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochCountingValue[2][]{\begingroup
+  \stoch@combask{value}{CountingValue}{#1}{expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+\newcommand\stochCountingFormula[2][]{\begingroup
+  \stoch@combask{value}{CountingFormula}{#1}{formula=true,expr=[==[#2]==]}\ensuremath{\hhgym@result}\endgroup}
+% Rechenwege: abgesetzt, mit der Option inline eine Formel fuer den Text
+\newcommand\stochCountingSteps[1][]{\begingroup
+  \stoch@combask{steps}{CountingSteps}{#1}{}\hhgym@result\endgroup}
+\newcommand\stochLaplaceSteps[3][]{\begingroup
+  \stoch@combask{laplace}{LaplaceSteps}{#1}{expr=[==[#2]==],total=[==[#3]==]}\hhgym@result\endgroup}
+\makeatother
+\endinput
