@@ -62,7 +62,7 @@ return function(T)
   ----------------------------------------------------------------------
   -- Flaeche im Raum
   ----------------------------------------------------------------------
-  T.textknown.Surface = "x;y;z;zscale;view;scale;size;opacity;color;scene;show code;axes;samples;palette;edges;traces;contours;point;plane;label"
+  T.textknown.Surface = "x;y;z;zscale;view;scale;size;opacity;color;scene;show code;axes;samples;palette;edges;traces;contours;sections;tangents;cuts;point;plane;label"
   function T.texts.Surface(C, m, args)
     local f = T.read2(C, args[1])
     local a, b, c, d = box(C, m)
@@ -86,21 +86,45 @@ return function(T)
     axes()
     local clamp = solidexpr(zz)
     if z1 or z2 then clamp = "min(max(" .. clamp .. "," .. T.tidy(lo * k) .. ")," .. T.tidy(hi * k) .. ")" end
-    local op = T.num(C, m.opacity, (m.plane or m.traces or m.point) and 0.75 or 1)
+    local op = T.num(C, m.opacity, C.extra and 0.55 or (m.plane or m.traces or m.point or m.sections) and 0.75 or 1)
     L[#L + 1] = "\\solidDraw[f={" .. clamp .. "}, x range={" .. T.tidy(a) .. "," .. T.tidy(b) .. "}, y range={" .. T.tidy(c) .. "," .. T.tidy(d) .. "}, grid={" .. n .. "," .. n .. "}, "
       .. (m.color == nil and "color by=z, palette={" .. K.stripbraces(m.palette or "anacolor!80!black,anacolor!40,anasecond!25,anasecond!70") .. "}, " or "fill=" .. K.stripbraces(m.color) .. ", ")
       .. (T.flag(m.edges, false) and "grid lines, crease=0, " or "edges=false, ") .. (op < 1 and "opacity=" .. T.tidy(op) .. ", " or "") .. "hidden edges=none]{surface}"
     L[#L] = L[#L]:gsub("grid lines, ", "")
     local lift = 0.004 * span
     local function path(P, o) local q = {} for i, p in ipairs(P) do q[i] = p3(p[1], p[2], p[3]) end return "\\solidPath[" .. o .. "]{" .. table.concat(q, ",") .. "}" end
+    local function trace(v, x0, color)
+      local P = {}
+      for i = 0, 40 do local x, y if v == "x" then x, y = x0, c + (d - c) * i / 40 else x, y = a + (b - a) * i / 40, x0 end local z = f(x, y) if z == z and z >= lo - 1e-9 and z <= hi + 1e-9 then P[#P + 1] = { x, y, z * k + lift } end end
+      if #P > 1 then L[#L + 1] = path(P, "color=" .. color .. ", width=1.2, hidden=false") end
+    end
     for _, t in ipairs(T.list(m.traces)) do      -- Schnittkurven x=1, y=0
       local v, x0 = t:match("^%s*([xy])%s*=%s*(.+)$")
       if not v then T.fail("traces={x=1,y=0}") end
-      x0 = T.num(C, x0)
-      local P = {}
-      for i = 0, 40 do local x, y if v == "x" then x, y = x0, c + (d - c) * i / 40 else x, y = a + (b - a) * i / 40, x0 end local z = f(x, y) if z == z and z >= lo - 1e-9 and z <= hi + 1e-9 then P[#P + 1] = { x, y, z * k + lift } end end
-      if #P > 1 then L[#L + 1] = path(P, "color=anasecond, width=1.2, hidden=false") end
+      trace(v, T.num(C, x0), "anasecond")
     end
+    if m.sections then                           -- Schnittkurven durch einen Punkt: y=b (x-Richtung) und x=a (y-Richtung)
+      local q = T.list(m.sections)
+      local x0, y0 = T.num(C, q[1]), T.num(C, q[2])
+      if not x0 or not y0 then T.fail("sections={1,2}") end
+      local z0 = f(x0, y0)
+      if z0 ~= z0 or abs(z0) == huge then T.fail("f ist an dieser Stelle nicht definiert") end
+      if T.flag(m.cuts) then
+        local u, v = min(lo, 0) * k, hi * k
+        L[#L + 1] = path({ { a, y0, u }, { b, y0, u }, { b, y0, v }, { a, y0, v } }, "cycle, color=anasecond!60, width=0.4, fill=anasecond, fill opacity=0.13, hidden=false")
+        L[#L + 1] = path({ { x0, c, u }, { x0, d, u }, { x0, d, v }, { x0, c, v } }, "cycle, color=anathird!60, width=0.4, fill=anathird, fill opacity=0.13, hidden=false")
+      end
+      trace("y", y0, "anasecond") trace("x", x0, "anathird")
+      if T.flag(m.tangents) then
+        for _, e in ipairs { { 1, 0, f:d("x")(x0, y0) }, { 0, 1, f:d("y")(x0, y0) } } do
+          local h = e[3] * k
+          local r = 0.3 * span / math.sqrt(1 + h * h)
+          if h == h then L[#L + 1] = path({ { x0 - r * e[1], y0 - r * e[2], z0 * k - r * h + 2 * lift }, { x0 + r * e[1], y0 + r * e[2], z0 * k + r * h + 2 * lift } }, "color=black, width=1, hidden=false") end
+        end
+      end
+      if not m.point and not m.plane then m.point = m.sections end
+    end
+    if C.extra then C.extra { L = L, f = f, k = k, lo = lo, hi = hi, span = span, lift = lift, path = path, p3 = p3, box = { a, b, c, d } } end
     if m.contours then                           -- Hoehenlinien auf der Flaeche
       local G = require("hhgym-base-curves")
       local V = m.contours ~= true and T.numbers(C, m.contours) or nil
@@ -122,7 +146,7 @@ return function(T)
         local v = {} for i, p in ipairs(P) do v[i] = p3(p[1], p[2], p[3]) end
         L[#L + 1] = "\\solidDraw[vertices={" .. table.concat(v, ",") .. "}, faces={{1,2,3,4},{4,3,2,1}}, orient=false, fill=anathird!40, opacity=0.7]{custom}"
       end
-      if not off(m.label) then L[#L + 1] = "\\solidPoint[label=$P$, pos=above]{P}{" .. p3(x0, y0, z0 * k + lift) .. "}" end
+      if not off(m.label) then L[#L + 1] = "\\solidPoint[label=$P$, pos=" .. (C.pointpos or "above") .. "]{P}{" .. p3(x0, y0, z0 * k + lift) .. "}" end
     end
     return T.space(C, m, L, max(span * 1.25, (hi - lo) * k), "{-60}{28}")
   end
@@ -130,6 +154,183 @@ return function(T)
   function T.texts.TangentPlane(C, m, args)
     m.plane = "{" .. args[2] .. "," .. args[3] .. "}"
     return T.texts.Surface(C, m, { args[1] })
+  end
+  T.textknown.Sections = T.textknown.Surface
+  function T.texts.Sections(C, m, args)
+    m.sections = "{" .. args[2] .. "," .. args[3] .. "}"
+    if m.tangents == nil then m.tangents = "true" end
+    return T.texts.Surface(C, m, { args[1] })
+  end
+  -- alle drei Bilder: Flaeche, Schnitt in x-Richtung, Schnitt in y-Richtung
+  T.textknown.Partial = T.textknown.Surface .. ";width;height;triangle"
+  function T.texts.Partial(C, m, args)
+    local f = T.read2(C, args[1])
+    local a, b, c, d = box(C, m)
+    local x0, y0 = T.num(C, args[2]), T.num(C, args[3])
+    local z1, z2 = T.range(C, m.z)
+    local lo, hi = T.num(C, z1), T.num(C, z2)
+    if not lo or not hi then                     -- beide Graphen mit derselben Hoehe
+      local u, v = huge, -huge
+      for i = 0, 60 do for _, z in ipairs { f(a + (b - a) * i / 60, y0), f(x0, c + (d - c) * i / 60) } do if z == z and abs(z) < 1e6 then u, v = min(u, z), max(v, z) end end end
+      local h = max(v - u, 1e-3) * 0.08
+      lo, hi = lo or min(0, u - h), hi or max(0, v + h)
+    end
+    local function graph(dir, p, q)
+      local o = { "direction=" .. dir, "x=" .. T.tidy(p) .. ":" .. T.tidy(q), "y=" .. T.tidy(lo) .. ":" .. T.tidy(hi), "width=" .. (m.width or "4"), "height=" .. (m.height or "3.5") }
+      for _, n in ipairs { "values", "digits", "numbers", "triangle", "tangents", "labels" } do if m[n] ~= nil then o[#o + 1] = n .. "={" .. tostring(m[n]) .. "}" end end
+      return "\\anaSectionGraph[" .. table.concat(o, ",") .. "]{" .. args[1] .. "}{" .. args[2] .. "}{" .. args[3] .. "}"
+    end
+    local function mid(t) return "$\\vcenter{\\hbox{" .. t .. "}}$" end
+    return mid(T.texts.Sections(C, m, args)) .. "\\quad " .. mid(graph("x", a, b)) .. "\\quad " .. mid(graph("y", c, d))
+  end
+  -- Totales Differential: Zuwachs auf der Tangentialebene, aus den Anteilen in x- und y-Richtung
+  T.textknown.Differential = T.textknown.Surface .. ";dx;dy;names;actual"
+  function T.texts.Differential(C, m, args)
+    local x0, y0 = T.num(C, args[2]), T.num(C, args[3])
+    local dx, dy = T.num(C, m.dx, 1), T.num(C, m.dy, 1)
+    C.pointpos = dy and dy < 0 and "above" or "left"
+    function C.extra(q)
+      local f, k, L = q.f, q.k, q.L
+      local z0, fx, fy = f(x0, y0), f:d("x")(x0, y0), f:d("y")(x0, y0)
+      if z0 ~= z0 or fx ~= fx or fy ~= fy then T.fail("f ist an dieser Stelle nicht differenzierbar") end
+      local function P(u, v, z) return { x0 + u * dx, y0 + v * dy, z * k } end
+      local zx, zy, zt = z0 + fx * dx, z0 + fy * dy, z0 + fx * dx + fy * dy
+      local function add(pts, o) L[#L + 1] = q.path(pts, o .. ", hidden=solid") end
+      add({ P(0, 0, z0), P(1, 0, z0), P(1, 1, z0), P(0, 1, z0) }, "cycle, color=black!60, width=0.5, style=densely dashed, fill=black, fill opacity=0.07")
+      add({ P(0, 0, z0), P(1, 0, zx), P(1, 1, zt), P(0, 1, zy) }, "cycle, color=anathird, width=0.8, fill=anathird, fill opacity=0.3")
+      add({ P(1, 0, z0), P(1, 0, zx) }, "color=anasecond, width=1.3")
+      add({ P(0, 1, z0), P(0, 1, zy) }, "color=anathird, width=1.3")
+      add({ P(1, 1, z0), P(1, 1, zt) }, "color=black, width=1.5")
+      local z1 = f(x0 + dx, y0 + dy)
+      if T.flag(m.actual, true) and z1 == z1 and abs(z1) < 1e6 then
+        add({ P(1, 1, zt), P(1, 1, z1) }, "color=anacurrent, width=1.5")
+        L[#L + 1] = "\\solidPoint[label=$Q$, color=anacurrent, pos=" .. (z1 < zt and "left" or "above") .. "]{Q}{" .. q.p3(x0 + dx, y0 + dy, z1 * k) .. "}"
+      end
+      if T.flag(m.names, true) then
+        local n = A.nametex(f.name)
+        local function name(u, v, z, t, pos, color) local p = P(u, v, z) L[#L + 1] = "\\solidLabel[pos=" .. pos .. ", color=" .. color .. "]{" .. q.p3(p[1], p[2], p[3]) .. "}{$" .. t .. "$}" end
+        name(0.5, dy < 0 and 1 or 0, z0, "\\mathrm{d}x", "below", "black") name(dx < 0 and 1 or 0, 0.5, z0, "\\mathrm{d}y", "left", "black")
+        if abs(zx - z0) > 1e-9 then name(1, 0, (z0 + zx) / 2, n .. "_x\\,\\mathrm{d}x", "right", "anasecond") end
+        if abs(zy - z0) > 1e-9 then name(0, 1, (z0 + zy) / 2, n .. "_y\\,\\mathrm{d}y", "left", "anathird") end
+        if abs(zt - z0) > 1e-9 then name(1, 1, (z0 + zt) / 2, "\\mathrm{d}" .. n, "right", "black") end
+      end
+    end
+    local function around(x, h) local p, q = x - 0.5 * h, x + 1.6 * h return T.tidy(min(p, q)) .. ":" .. T.tidy(max(p, q)) end
+    if x0 and y0 and not m.x and not m.y then    -- nur die Umgebung zeigen, ohne Achsen
+      m.x, m.y = around(x0, dx), around(y0, dy)
+      m.axes = m.axes or "none"
+      m.samples = m.samples or "12"
+    end
+    m.point = "{" .. args[2] .. "," .. args[3] .. "}"
+    return T.texts.Surface(C, m, { args[1] })
+  end
+  -- Weg x(t), y(t) auf der Flaeche
+  local function along(C, a, b)
+    local function one(u) return term(C, (K.trim(K.stripbraces(u)):gsub("^%a%(%a%)%s*=%s*", ""))) end
+    return one(a), one(b)
+  end
+  T.textknown.SurfacePath = T.textknown.Surface .. ";t;at;shadow"
+  function T.texts.SurfacePath(C, m, args)
+    local xt, yt = along(C, args[2], args[3])
+    local t1, t2 = T.range(C, m.t)
+    t1, t2 = T.num(C, t1, 0), T.num(C, t2, 2 * math.pi)
+    function C.extra(q)
+      local f, k, L = q.f, q.k, q.L
+      local function pos(t) local x, y = E.value(xt, { t = t }), E.value(yt, { t = t }) return x, y, f(x, y) end
+      local P, G = {}, {}
+      local z0 = min(q.lo, 0) * k
+      for i = 0, 120 do local x, y, z = pos(t1 + (t2 - t1) * i / 120) if z == z and abs(z) < 1e6 then P[#P + 1] = { x, y, z * k + q.lift } G[#G + 1] = { x, y, z0 } end end
+      if #P < 2 then T.fail("der Weg liegt nicht im Definitionsbereich") end
+      if T.flag(m.shadow, true) then L[#L + 1] = q.path(G, "color=black!60, width=0.7, style=densely dashed, hidden=false") end
+      L[#L + 1] = q.path(P, "color=anasecond, width=1.3, hidden=dashed")
+      if m.at then
+        local t0 = T.num(C, m.at)
+        local x, y, z = pos(t0)
+        local u, v = E.value(Cal.diff(xt, "t", 1), { t = t0 }), E.value(Cal.diff(yt, "t", 1), { t = t0 })
+        local w = (f:d("x")(x, y) * u + f:d("y")(x, y) * v) * k
+        local l = math.sqrt(u * u + v * v + w * w)
+        if T.flag(m.shadow, true) then L[#L + 1] = q.path({ { x, y, z0 }, { x, y, z * k } }, "color=black!60, width=0.5, style=densely dashed, hidden=false") end
+        if l == l and l > 1e-9 then local r = 0.35 * q.span / l L[#L + 1] = q.path({ { x, y, z * k + q.lift }, { x + r * u, y + r * v, z * k + r * w + q.lift } }, "color=black, width=1, arrow, hidden=dashed") end
+        L[#L + 1] = "\\solidPoint[label=" .. (off(m.label) and "" or "$P$") .. ", pos=above]{P}{" .. q.p3(x, y, z * k + q.lift) .. "}"
+      end
+    end
+    return T.texts.Surface(C, m, { args[1] })
+  end
+
+  ----------------------------------------------------------------------
+  -- Schnittkurven als Graphen in der Ebene
+  ----------------------------------------------------------------------
+  local function axisname(F, n) local sm = F:scene().m if sm.ylabel == nil then sm.ylabel = "{$" .. n .. "$}" end end
+  -- g = Funktion einer Variablen, a = Stelle; slope = Formel der Steigung
+  local function touched(F, m, g, a, style, slope)
+    local C = F.C
+    local x0 = E.value(a, {})
+    local z0, kv = g(x0), g:diff()(x0)
+    if z0 ~= z0 or abs(z0) == huge then T.fail("f ist an dieser Stelle nicht definiert") end
+    local z1 = T.flag(m.triangle) and kv == kv and z0 + kv or z0
+    F:see(x0 - 1, x0 + 1, min(z0, z1), max(z0, z1))
+    return function()
+      if kv == kv and T.flag(m.tangents, true) then
+        F:next()
+        if T.flag(m.triangle) and abs(kv) > 1e-9 then
+          F:line("ana section triangle", { x0, z0 }, { x0 + 1, z0 }, { x0 + 1, z0 + kv })
+          F:label { text = "$1$", name = "run", x = x0 + 0.5, y = z0, side = kv > 0 and "below" or "above", gap = 0.08, style = "ana point label" }
+          F:label { text = T.math((T.brief(C, g:diff():at(a) or kv))), name = "rise", x = x0 + 1, y = z0 + kv / 2, side = "right", gap = 0.08, style = "ana point label" }
+        end
+        local p, q = F:extend({ x0, z0 }, { x0 + 1, z0 + kv })
+        if p then
+          F:line("ana section tangent", p, q)
+          local v = g:diff():at(a)
+          local s1, rel = T.brief(C, v or kv)
+          if slope and not off(m.slope) then
+            local u, w = F:cm(p[1], p[2]), F:cm(q[1], q[2])
+            local pts = {}
+            for i = 0, 20 do pts[i + 1] = { u[1] + (w[1] - u[1]) * i / 20, u[2] + (w[2] - u[2]) * i / 20 } end
+            F:label { text = T.math(slope .. (rel == "=" and "=" or "\\approx ") .. s1), name = "slope", pts = pts, style = "ana section label" }
+          end
+        end
+      end
+      F:point(x0, z0, style)
+      F:label { text = "$P$", name = "P", x = x0, y = z0, style = "ana point label" }
+    end
+  end
+  T.known.SectionGraph = "direction;tangents;triangle;slope;label"
+  function T.cmd.SectionGraph(F, m, args)
+    local C = F.C
+    local f = T.read2(C, args[1])
+    local a, b = term(C, args[2]), term(C, args[3])
+    local y = m.direction == "y"
+    local v = y and "y" or "x"
+    local g = A.fromterm(E.subst(f.t, y and { x = a } or { y = b }), nil, v, C.o)
+    F:scene().var = F:scene().var or v
+    axisname(F, "z")
+    F:fit(g)
+    local pa, pb = s(C, a), s(C, b)
+    local rest = touched(F, m, g, y and b or a, y and "ana section point y" or "ana section point x", A.nametex(f.name .. (f.name:find("_") and v or "_" .. v)) .. "(" .. T.small(pa) .. "," .. T.small(pb) .. ")")
+    return function()
+      F:curve(g, { style = F:opt(y and "ana section y" or "ana section x", F.rest), label = not off(m.label) and (type(m.label) == "string" and m.label ~= "true" and K.stripbraces(m.label) or T.math(y and f:label(pa, "y") or f:label("x", pb))), name = "f" })
+      rest()
+    end
+  end
+  T.known.PathGraph = "t;at;tangents;triangle;slope;label"
+  function T.cmd.PathGraph(F, m, args)
+    local C = F.C
+    local f = T.read2(C, args[1])
+    local xt, yt = along(C, args[2], args[3])
+    local g = A.fromterm(f:at(xt, yt), nil, "t", C.o)
+    F:scene().var = F:scene().var or "t"
+    axisname(F, "z")
+    local t1, t2 = T.range(C, m.t)
+    t1, t2 = T.num(C, t1, 0), T.num(C, t2, 2 * math.pi)
+    local lo, hi = huge, -huge
+    for i = 0, 100 do local z = g(t1 + (t2 - t1) * i / 100) if z == z and abs(z) < 1e6 then lo, hi = min(lo, z), max(hi, z) end end
+    if lo == huge then T.fail("der Weg liegt nicht im Definitionsbereich") end
+    F:see(t1, t2, min(lo, 0), max(hi, lo + 0.5))
+    local rest = m.at and touched(F, m, g, term(C, m.at), "ana section point x", "\\dot z(" .. s(C, term(C, m.at)) .. ")")
+    return function()
+      F:curve(g, { from = t1, to = t2, style = F:opt("ana section x", F.rest), label = not off(m.label) and T.math("z(t)"), name = "z" })
+      if rest then rest() end
+    end
   end
 
   ----------------------------------------------------------------------
@@ -354,6 +555,117 @@ return function(T)
     w.text("Tangentialebene:", "Tangent plane:")
     w.chain("z", { "=" .. f:label("x_0", "y_0") .. "+" .. f:d("x"):label("x_0", "y_0") .. "\\,(x-x_0)+" .. f:d("y"):label("x_0", "y_0") .. "\\,(y-y_0)", "=" .. s(C, z + u * (E.var("x") - a) + v * (E.var("y") - b)) })
   end)
+  local function br(t) return T.issum(t) and "\\left(" .. t .. "\\right)" or t:match("^%-") and "\\left(" .. t .. "\\right)" or t end
+  -- Summe aus zwei Produkten a*b + c*d, so wie eingesetzt
+  local function twice(C, a, b, c, d) return br(s(C, a)) .. "\\cdot " .. br(s(C, b)) .. "+" .. br(s(C, c)) .. "\\cdot " .. br(s(C, d)) end
+  local function times(t, v) return (t == "1" and "" or t == "-1" and "-" or br(t) .. "\\,") .. "\\mathrm{d}" .. v end
+  local function differ(a, b)                    -- a dx + b dy ohne 1 und 0, mit richtigem Vorzeichen
+    if a == "0" and b == "0" then return "0" end
+    local function one(t, v) if t:match("^%-") and not T.issum(t) then return "-" .. times(t:sub(2), v) end return times(t, v) end
+    if b == "0" then return one(a, "x") elseif a == "0" then return one(b, "y") end
+    local r = one(b, "y")
+    return one(a, "x") .. (r:match("^%-") and "" or "+") .. r
+  end
+  local function closed(C, r, d) local u = s(C, r) return "=" .. u .. (u:match("^%-?%d+$") and "" or T.near(C, E.value(r, {}), d or C.digits or 3)) end
+  -- Schnittfunktion bilden, ableiten, einsetzen
+  kind("sections", { "section curves" }, function(C, w, f, rest)
+    local a, b = point(C, rest)
+    for i, e in ipairs { { "x", "y", a, b }, { "y", "x", b, a } } do
+      local v, o, x0, c = e[1], e[2], e[3], e[4]
+      if i > 1 then w.next() end
+      local g = E.subst(f.t, { [o] = c })
+      local lab = i == 1 and f:label("x", s(C, c)) or f:label(s(C, c), "y")
+      w.text("Schnitt in $" .. v .. "$-Richtung, $" .. o .. "=" .. s(C, c) .. "$ bleibt fest:", "Section in the $" .. v .. "$ direction, $" .. o .. "=" .. s(C, c) .. "$ is fixed:")
+      local d = Cal.diff(g, v, 1)
+      local fv = f:d(v)
+      w.math("\\begin{aligned}" .. lab .. "&=" .. s(C, g) .. "\\\\\\frac{\\mathrm{d}}{\\mathrm{d}" .. v .. "}\\," .. lab .. "&=" .. s(C, d) .. "\\\\" .. fv:label(s(C, a), s(C, b)) .. "&=" .. T.gap(C, s(C, E.subst(d, { [v] = x0 }))) .. "\\end{aligned}")
+    end
+  end)
+  -- total differential | total differential 1 2 | total differential 1 2 by 0.1 0.2
+  kind("totaldifferential", { "total differential" }, function(C, w, f, rest)
+    local n = A.nametex(f.name)
+    partials(C, w, f)
+    w.next()
+    local fx, fy = f:d("x"), f:d("y")
+    w.text("Totales Differential:", "Total differential:")
+    w.chain("\\mathrm{d}" .. n, { "=\\frac{\\partial " .. n .. "}{\\partial x}\\,\\mathrm{d}x+\\frac{\\partial " .. n .. "}{\\partial y}\\,\\mathrm{d}y", "=" .. differ(s(C, fx.t), s(C, fy.t)) })
+    if rest == "" then return end
+    local p, d = rest:match("^(.-)%s+by%s+(.+)$")
+    local a, b = point(C, p or rest)
+    local u, v = fx:at(a, b), fy:at(a, b)
+    local pa, pb = s(C, a), s(C, b)
+    w.next()
+    w.text("An der Stelle $" .. T.pair(C, pa, pb) .. "$:", "At the point $" .. T.pair(C, pa, pb) .. "$:")
+    w.math("\\mathrm{d}" .. n .. "=" .. differ(s(C, u), s(C, v)))
+    if not d then return end
+    local dx, dy = point(C, d)
+    w.next()
+    w.text("Mit $\\mathrm{d}x=" .. s(C, dx) .. "$ und $\\mathrm{d}y=" .. s(C, dy) .. "$:", "With $\\mathrm{d}x=" .. s(C, dx) .. "$ and $\\mathrm{d}y=" .. s(C, dy) .. "$:")
+    w.chain("\\mathrm{d}" .. n, { "=" .. twice(C, u, dx, v, dy), closed(C, u * dx + v * dy, 4) })
+    w.next()
+    w.text("Zum Vergleich die wirkliche Änderung:", "For comparison the actual change:")
+    w.chain("\\Delta " .. n, { "=" .. f:label(T.small(s(C, a + dx)), T.small(s(C, b + dy))) .. "-" .. f:label(pa, pb), closed(C, f:at(a + dx, b + dy) - f:at(a, b), 4) })
+  end)
+  -- total derivative along cos(t), sin(t) [at pi/4] | total derivative with y=x^2 [at 1]
+  local function total(C, f, rest)
+    local body, at = rest:match("^(.-)%s+at%s+(.+)$")
+    body = body or rest
+    local w, l = body:match("^(%a+)%s+(.+)$")
+    local v, xt, yt
+    if w == "along" then
+      local q = T.list(l)
+      if #q ~= 2 then T.fail("total derivative along cos(t), sin(t)") end
+      v = "t" xt, yt = along(C, q[1], q[2])
+    elseif w == "with" then
+      local y = l:match("^y%s*%(?x?%)?%s*=%s*(.+)$") or T.fail("total derivative with y=x^2")
+      v = "x" xt, yt = E.var("x"), term(C, y)
+    else T.fail("total derivative along cos(t), sin(t) oder total derivative with y=x^2") end
+    local r = { v = v, x = xt, y = yt, dx = Cal.diff(xt, v, 1), dy = Cal.diff(yt, v, 1) }
+    r.fx, r.fy = f:d("x"):at(xt, yt), f:d("y"):at(xt, yt)
+    r.d = r.fx * r.dx + r.fy * r.dy
+    r.z = f:at(xt, yt)
+    r.at = at and term(C, at)
+    return r
+  end
+  kind("totalderivative", { "total derivative" }, function(C, w, f, rest)
+    local r = total(C, f, rest)
+    local n, v = A.nametex(f.name), r.v
+    partials(C, w, f)
+    w.next()
+    if v == "t" then
+      w.math("\\begin{aligned}x(t)&=" .. s(C, r.x) .. ",&\\dot x(t)&=" .. s(C, r.dx) .. "\\\\y(t)&=" .. s(C, r.y) .. ",&\\dot y(t)&=" .. s(C, r.dy) .. "\\end{aligned}")
+    else w.math("y(x)=" .. s(C, r.y) .. ",\\quad y'(x)=" .. s(C, r.dy)) end
+    w.next()
+    w.text("Totale Ableitung nach der Kettenregel:", "Total derivative by the chain rule:")
+    local function q(u) return "\\frac{\\mathrm{d}" .. u .. "}{\\mathrm{d}" .. v .. "}" end
+    local function pd(u) return "\\frac{\\partial " .. n .. "}{\\partial " .. u .. "}" end
+    local L = { "=" .. pd("x") .. (v == "t" and "\\cdot" .. q("x") or "") .. "+" .. pd("y") .. "\\cdot" .. q("y"),
+      "=" .. (v == "t" and twice(C, r.fx, r.dx, r.fy, r.dy) or s(C, r.fx) .. "+" .. br(s(C, r.fy)) .. "\\cdot " .. br(s(C, r.dy))), "=" .. s(C, r.d) }
+    if v ~= "t" and s(C, r.fy):match("^%-") == nil and L[2] == L[3] then L[3] = nil end
+    w.chain(q(n), L)
+    if r.at then
+      w.next()
+      w.chain(q(n) .. "\\bigg|_{" .. v .. "=" .. s(C, r.at) .. "}", { closed(C, E.subst(r.d, { [v] = r.at })) })
+    end
+    w.next()
+    w.text("Probe, erst einsetzen und dann ableiten:", "Check, first substitute and then differentiate:")
+    local z = n .. (v == "t" and "\\bigl(x(t),y(t)\\bigr)" or "\\bigl(x,y(x)\\bigr)")
+    w.math(z .. "=" .. s(C, r.z) .. "\\quad\\Rightarrow\\quad " .. q(n) .. "=" .. s(C, Cal.diff(r.z, v, 1)))
+  end)
+  -- Werte fuer \anaValue und \anaRawValue: f(1,2), partial x 1 2, differential 1 2 by 0.1 0.2, total derivative ..
+  function T.value2(C, text, what)
+    local f = T.read2(C, text)
+    what = K.trim(what)
+    local q = what:match("^%a[%w_]*%((.*)%)$")
+    if q then local a, b = point(C, q) return f:at(a, b) end
+    local v, r = what:match("^partial%s+([xy]+)%s+(.+)$")
+    if v then local a, b = point(C, r) local g = f for c in v:gmatch(".") do g = g:d(c) end return g:at(a, b) end
+    local p, d = what:match("^total differential%s+(.-)%s+by%s+(.+)$")
+    if p then local a, b = point(C, p) local u, w = point(C, d) return f:d("x"):at(a, b) * u + f:d("y"):at(a, b) * w end
+    r = what:match("^total derivative%s+(.+)$")
+    if r then local t = total(C, f, r) if not t.at then T.fail("total derivative .. at <Stelle>") end return E.subst(t.d, { [t.v] = t.at }) end
+    T.fail("Wert '" .. what .. "' unbekannt; bei zwei Variablen gibt es f(1,2), partial x 1 2, total differential 1 2 by 0.1 0.2, total derivative along cos(t), sin(t) at 1")
+  end
   local function hessian(C, a, b, c) return "\\begin{pmatrix}" .. s(C, a) .. "&" .. s(C, b) .. "\\\\" .. s(C, b) .. "&" .. s(C, c) .. "\\end{pmatrix}" end
   kind("hessian", { "hesse", "hessian matrix" }, function(C, w, f, rest)
     local fx, fy = f:d("x"), f:d("y")

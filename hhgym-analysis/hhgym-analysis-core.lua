@@ -288,10 +288,14 @@ return function(T)
   function T.values.extrema(C, f, rest) return pick(S.extrema(f), rest) end
   function T.values.inflections(C, f, rest) return pick(S.inflections(f), rest) end
   function T.values.slope(C, f, rest) return T.value(C, f, "f'(" .. rest .. ")") end
+  local function of(C, text, what)               -- Funktion von einer oder zwei Variablen
+    if T.value2 and text:match("^%s*%a[%w_]*%(%s*x%s*,%s*y%s*%)%s*=") then return T.value2(C, text, what) end
+    local f = T.read(C, text)
+    return T.value(C, f, what), f
+  end
   T.textknown.Value = ""
   function T.texts.Value(C, m, args)
-    local f = T.read(C, args[1])
-    local v = T.value(C, f, args[2])
+    local v, f = of(C, args[1], args[2])
     if type(v) == "table" and not E.is(v) then
       if v.tex then return T.gap(C, T.math(v.tex)) end
       return T.math(T.gap(C, T.solutions(C, v, T.var(f))))
@@ -303,7 +307,7 @@ return function(T)
   function T.raw(q)
     local m = T.D.split(q.opts or "", T.D.set("values;positive;var"))
     local C = T.context(q, m)
-    local ok, v = pcall(function() return T.value(C, T.read(C, q.args[1]), q.args[2]) end)
+    local ok, v = pcall(function() return (of(C, q.args[1], q.args[2])) end)
     if not ok then if type(v) ~= "table" then error(v, 0) end T.warn("\\anaRawValue: " .. v[1]) v = 0 end
     if type(v) == "table" and not E.is(v) then v = v[1] and (v[1].t or v[1].x) or #v end
     if E.is(v) then v = E.value(v, {}) end
