@@ -54,7 +54,7 @@ Laden mit `\usepackage[derivative,integral]{hhgym-analysis}` oder `\hhgymuselibr
 | `solids` | `\anaRevolution`, `\anaCrossSections`, `\anaArcLength` | Rotationskörper, Querschnitte, Bogenlänge |
 | `applications` | `\anaOptimize`, `\anaInscribed`, `\anaOpenBox`, `\anaGrowth`, `\anaMotion`, `\anaWork`, `\anaSolutions` | Extremwertprobleme, Wachstum, Bewegung, Differentialgleichungen |
 | `series` | `\anaSeries`, `\anaSeriesTable`, `\anaGeometric`, `\anaIntegralTest`, `\anaConvergence`, `\anaRemainder` | Reihen, Konvergenz, Taylorpolynom |
-| `multivariable` | `\anaSurface`, `\anaTangentPlane`, `\anaPartial`, `\anaSections`, `\anaSectionGraph`, `\anaDifferential`, `\anaSurfacePath`, `\anaPathGraph`, `\anaContours`, `\anaGradientField` | Funktionen mit zwei Variablen |
+| `multivariable` | `\anaSurface`, `\anaTangentPlane`, `\anaPartial`, `\anaSections`, `\anaSectionGraph`, `\anaDifferential`, `\anaSurfacePath`, `\anaPathGraph`, `\anaDirectional`, `\anaGradient`, `\anaDirectionGraph`, `\anaAscent`, `\anaSurfaceMap`, `\anaApproximation`, `\anaLagrange`, `\anaContours`, `\anaGradientField` | Funktionen mit zwei Variablen |
 | `animation` | `\anaStages`, `\anaPlay`, `\anaSlides`, `\anaFilm`, `\anaFrames`, `\anaAnimate` | Schritte, Folien und Filme |
 
 Jede Bibliothek ergänzt außerdem Rechenwege für `\anaSteps`.

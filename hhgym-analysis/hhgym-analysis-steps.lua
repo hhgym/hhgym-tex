@@ -166,6 +166,7 @@ return function(T)
   -- \anaSteps{f}{was}
   ----------------------------------------------------------------------
   T.stepnames = {}
+  T.stepkinds2 = {}                            -- dieselben Namen fuer f(x,y)
   T.textknown.Steps = "method;x"
   function T.texts.Steps(C, m, args)
     local what, rest = K.trim(args[2]), ""
@@ -180,11 +181,13 @@ return function(T)
       table.sort(L)
       T.fail("Rechenweg '" .. what .. "' unbekannt (oder seine Bibliothek fehlt); es gibt " .. table.concat(L, ", "))
     end
-    local f = T.stepkinds[kind .. "!"] and K.trim(args[1]) or T.read(C, args[1])
+    local two = T.stepkinds2[kind] and args[1]:match("^%s*%a[%w_]*%(%s*x%s*,%s*y%s*%)%s*=")
+    if not two and not T.stepkinds[kind] then T.fail("Rechenweg '" .. what .. "' gibt es hier nur für f(x,y) (oder eine Bibliothek fehlt)") end
+    local f = (two or T.stepkinds[kind .. "!"]) and K.trim(args[1]) or T.read(C, args[1])
     local w = T.doc(C)
     local a, b = T.range(C, m.x)
-    C.range = { from = a, to = b }
-    T.stepkinds[kind](C, w, f, rest, m)
+    C.range = { from = a, to = b };
+    (two and T.stepkinds2 or T.stepkinds)[kind](C, w, f, rest, m)
     return w.tex()
   end
   -- Argument fuer f(..): hohe Brueche bekommen grosse Klammern

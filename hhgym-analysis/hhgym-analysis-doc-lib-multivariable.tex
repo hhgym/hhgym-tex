@@ -22,8 +22,14 @@
 \TOline{color}{---}{\de{eine Farbe statt des Verlaufs}\en{one colour instead of the gradient}}
 \TOline{opacity}{\anaDocAuto}{\de{Deckkraft}\en{opacity}}
 \TOline{traces}{---}{\de{Schnittkurven mit Ebenen: \texttt{\{x=1, y=0\}}}\en{curves of intersection with planes: \texttt{\{x=1, y=0\}}}}
+\TOline{map}{false}{\de{Karte der Höhenlinien unter der Fläche, siehe \cs{anaSurfaceMap}}\en{map of contour lines below the surface, see \cs{anaSurfaceMap}}}
+\TOline{critical}{false}{\de{Hoch-, Tief- und Sattelpunkte einzeichnen}\en{draw maxima, minima and saddle points}}
+\TOline{constraint}{---}{\de{Kurve über einer Nebenbedingung mit den Kandidaten für Extremwerte: \texttt{\{x\textasciicircum{}2+y\textasciicircum{}2=2\}}}\en{curve above a constraint with the candidates for extreme values: \texttt{\{x\textasciicircum{}2+y\textasciicircum{}2=2\}}}}
+\TOline{ascent}{---}{\de{Weg des steilsten Anstiegs ab dem Punkt über \texttt{\{1,0.5\}}}\en{path of steepest ascent from the point above \texttt{\{1,0.5\}}}}
+\TOline{descent}{---}{\de{Weg des steilsten Abstiegs ab dem Punkt über \texttt{\{1,0.5\}}}\en{path of steepest descent from the point above \texttt{\{1,0.5\}}}}
 \TOline{contours}{false}{\de{Höhenlinien auf der Fläche, auch mit Höhen: \texttt{\{1,2,4\}}}\en{contour lines on the surface, also with heights: \texttt{\{1,2,4\}}}}
 \TOline{sections}{---}{\de{Schnittkurven in beide Richtungen durch den Punkt über \texttt{\{1,0.5\}}, mit \texttt{tangents} und \texttt{cuts} wie bei \cs{anaSections}}\en{curves in both directions through the point above \texttt{\{1,0.5\}}, with \texttt{tangents} and \texttt{cuts} as for \cs{anaSections}}}
+\TOline{direction}{---}{\de{Schnittkurve durch \texttt{point} in dieser Richtung: \texttt{\{3,4\}}}\en{curve through \texttt{point} in this direction: \texttt{\{3,4\}}}}
 \TOline{point}{---}{\de{Punkt über \texttt{\{1,0.5\}}}\en{point above \texttt{\{1,0.5\}}}}
 \TOline{plane}{---}{\de{Tangentialebene über \texttt{\{1,0.5\}}}\en{tangent plane above \texttt{\{1,0.5\}}}}
 \TOline{label}{true}{\de{\texttt{none}: ohne Namen des Punkts}\en{\texttt{none}: without the name of the point}}
@@ -36,7 +42,20 @@
 \anaSurface{f(x,y)=x^2-y^2}\quad
 \anaSurface[traces={x=1, y=0}]{f(x,y)=sin(x)*cos(y)}\par
 \anaSurface[contours]{f(x,y)=x^2+y^2}\quad
-\anaSurface[edges, samples=12, view={-40}{30}]{f(x,y)=e^(-x^2-y^2)}
+\anaSurface[edges, samples=12, view={-40}{30}]{f(x,y)=e^(-x^2-y^2)}\par
+\anaSurface[critical]{f(x,y)=x^3/3-x+y^2/2}\quad
+\anaSurface[constraint={x^2+y^2=2}]{f(x,y)=x*y}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{anaSurfaceMap}
+\begin{NewMacroBox}{anaSurfaceMap}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}}
+\de{Fläche und darunter die Karte ihrer Höhenlinien. Punkte, Wege, Richtungen und Nebenbedingungen stehen in beiden. Die Optionen sind die von \cs{anaSurface}; mit \texttt{contours=\{1,2,3\}} wählt man die Höhen.}
+\en{Surface and below it the map of its contour lines. Points, paths, directions and constraints appear in both. The options are those of \cs{anaSurface}; \texttt{contours=\{1,2,3\}} chooses the heights.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaSurfaceMap[point={1,0.5}]{f(x,y)=4-x^2-y^2/2}\quad
+\anaSurfaceMap[descent={1.8,1.5}]{f(x,y)=x^2+2y^2}\par
+\anaSurfaceMap[critical]{f(x,y)=x^3/3-x+y^2/2}
 \end{tkzexample}
 
 \hhgymMacroSection[subsubsection]{anaTangentPlane}
@@ -47,6 +66,23 @@
 \begin{tkzexample}[wide]
 \anaTangentPlane{f(x,y)=4-x^2-y^2}{1}{0.5}
 \anaSteps{f(x,y)=4-x^2-y^2}{tangent plane 1 1}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{anaApproximation}
+\begin{NewMacroBox}{anaApproximation}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}\marg{a}\marg{b}}
+\de{Näherung in der Umgebung des Punktes über $(a;b)$: die Schmiegfläche 2. Ordnung oder die Tangentialebene. Es gelten die Optionen von \cs{anaSurface}, dazu:}
+\en{Approximation near the point above $(a,b)$: the osculating surface of order 2 or the tangent plane. The options of \cs{anaSurface} apply, and also:}
+\begin{hhgymTable}
+\OptHead
+\TOline{order}{2}{\de{\texttt{1}: Tangentialebene, \texttt{2}: Taylor-Polynom 2. Grades}\en{\texttt{1}: tangent plane, \texttt{2}: Taylor polynomial of degree 2}}
+\TOline{radius}{\anaDocAuto}{\de{halbe Seitenlänge des gezeichneten Stücks}\en{half the side length of the piece that is drawn}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaApproximation[order=1]{f(x,y)=cos(x)*cos(y)}{0.5}{0.5}\quad
+\anaApproximation{f(x,y)=cos(x)*cos(y)}{0.5}{0.5}
+\anaSteps{f(x,y)=x^2*y+y^2}{linear approximation 1 2 for 1.1 1.9}
+\anaSteps{f(x,y)=x^2*y+y^2}{taylor 2 at 1 2 for 1.1 1.9}
 \end{tkzexample}
 
 \hhgymTopic{\de{Partielle Ableitungen}\en{Partial derivatives}}
@@ -89,7 +125,7 @@
 \en{One of the curves as a graph in the plane. Here \texttt{x} and \texttt{y} are the window of the picture.}
 \begin{hhgymTable}
 \OptHead
-\TOline{direction}{x}{\de{\texttt{x}: Graph von $f(x,b)$, \texttt{y}: Graph von $f(a,y)$}\en{\texttt{x}: graph of $f(x,b)$, \texttt{y}: graph of $f(a,y)$}}
+\TOline{direction}{x}{\de{\texttt{x}: Graph von $f(x,b)$, \texttt{y}: Graph von $f(a,y)$, \texttt{\{3,4\}}: Schnitt in dieser Richtung, $s$ ist die Entfernung von $P$}\en{\texttt{x}: graph of $f(x,b)$, \texttt{y}: graph of $f(a,y)$, \texttt{\{3,4\}}: section in this direction, $s$ is the distance from $P$}}
 \TOline{tangents}{true}{\de{Tangente im Punkt}\en{tangent at the point}}
 \TOline{triangle}{false}{\de{Steigungsdreieck}\en{slope triangle}}
 \TOline{slope}{true}{\de{\texttt{none}: ohne den Wert der Steigung}\en{\texttt{none}: without the value of the slope}}
@@ -101,6 +137,76 @@
 \anaSectionGraph[triangle]{f(x,y)=x^2*y+y^2}{1}{0.5}\quad
 \anaSectionGraph[direction=y, triangle]{f(x,y)=x^2*y+y^2}{1}{0.5}
 \anaSteps{f(x,y)=x^2*y+y^2}{section curves 1 0.5}
+\end{tkzexample}
+
+\hhgymTopic{\de{Richtungsableitung und Gradient}\en{Directional derivative and gradient}}
+\de{Schneidet man die Fläche in einer beliebigen Richtung $\vec e$ mit $|\vec e|=1$, ist die Steigung der Schnittkurve die Richtungsableitung $\nabla f\cdot\vec e$. Die partiellen Ableitungen sind die Sonderfälle in $x$- und $y$-Richtung. Am größten ist die Steigung in Richtung des Gradienten, senkrecht zur Höhenlinie ist sie $|\nabla f|$, längs der Höhenlinie $0$.}
+\en{If the surface is cut in any direction $\vec e$ with $|\vec e|=1$, the slope of the curve is the directional derivative $\nabla f\cdot\vec e$. The partial derivatives are the special cases in the $x$ and $y$ direction. The slope is greatest in the direction of the gradient, perpendicular to the contour line, where it is $|\nabla f|$; along the contour line it is $0$.}
+
+\hhgymMacroSection[subsubsection]{anaDirectional}
+\begin{NewMacroBox}{anaDirectional}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}\marg{a}\marg{b}\marg{u,v}}
+\de{Alles nebeneinander: die Fläche mit der Schnittkurve durch den Punkt über $(a;b)$ in Richtung $(u;v)$, ihr Graph mit Tangente und die Höhenlinienkarte mit Gradient und Richtung. Die Länge von $(u;v)$ spielt keine Rolle. Es gelten die Optionen von \cs{anaPartial}.}
+\en{Everything side by side: the surface with the curve through the point above $(a,b)$ in the direction $(u,v)$, its graph with the tangent, and the map of contour lines with gradient and direction. The length of $(u,v)$ does not matter. The options of \cs{anaPartial} apply.}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaDirectional[cuts]{f(x,y)=4-x^2-y^2/2}{1}{0.5}{1,2}
+\anaSteps{f(x,y)=4-x^2-y^2/2}{directional derivative 1 0.5 direction 1 2}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{anaGradient}
+\begin{NewMacroBox}{anaGradient}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}\marg{a}\marg{b}}
+\de{Gradient in einem Punkt, mit der Höhenlinie durch diesen Punkt.}
+\en{Gradient at a point, with the contour line through this point.}
+\begin{hhgymTable}
+\OptHead
+\TOline{direction}{---}{\de{Richtung $\vec e$ dazu zeichnen: \texttt{\{1,2\}}}\en{also draw the direction $\vec e$: \texttt{\{1,2\}}}}
+\TOline{projection}{true}{\de{Projektion des Gradienten auf $\vec e$, ihre Länge ist der Betrag der Richtungsableitung}\en{projection of the gradient on $\vec e$, its length is the absolute value of the directional derivative}}
+\TOline{tangent}{false}{\de{Tangente an die Höhenlinie}\en{tangent to the contour line}}
+\TOline{contour}{true}{\de{Höhenlinie durch den Punkt}\en{contour line through the point}}
+\TOline{scale}{\anaDocAuto}{\de{Faktor für die Länge des Gradienten}\en{factor for the length of the gradient}}
+\hhgymPlace{\de{\texttt{gradient}, \texttt{e}, Punkt \texttt{P}}\en{\texttt{gradient}, \texttt{e}, point \texttt{P}}}{\{P=below\}}{\{P=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaGradient[tangent, x=-2:3, y=-2:3]{f(x,y)=x^2+2y^2}{1}{0.5}\quad
+\anaGradient[direction={1,2}, x=-2:3, y=-2:3]{f(x,y)=x^2+2y^2}{1}{0.5}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{anaDirectionGraph}
+\begin{NewMacroBox}{anaDirectionGraph}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}\marg{a}\marg{b}}
+\de{Die Richtungsableitung in einem Punkt als Funktion des Winkels $\varphi$ gegen die $x$-Achse.}
+\en{The directional derivative at a point as a function of the angle $\varphi$ with the $x$ axis.}
+\begin{hhgymTable}
+\OptHead
+\TOline{direction}{---}{\de{eine Richtung markieren: \texttt{\{1,2\}}}\en{mark a direction: \texttt{\{1,2\}}}}
+\TOline{maximum}{true}{\de{das Maximum $|\nabla f|$ markieren}\en{mark the maximum $|\nabla f|$}}
+\hhgymPlace{\de{\texttt{max}, \texttt{e}}\en{\texttt{max}, \texttt{e}}}{\{max=right\}}{\{max=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaDirectionGraph[direction={1,2}]{f(x,y)=4-x^2-y^2/2}{1}{0.5}
+\end{tkzexample}
+
+\hhgymMacroSection[subsubsection]{anaAscent}
+\begin{NewMacroBox}{anaAscent}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}\marg{a}\marg{b}}
+\de{Weg des steilsten Anstiegs ab $(a;b)$. Er schneidet jede Höhenlinie senkrecht.}
+\en{Path of steepest ascent from $(a,b)$. It crosses every contour line at a right angle.}
+\begin{hhgymTable}
+\OptHead
+\TOline{descent}{false}{\de{Abstieg statt Anstieg}\en{descent instead of ascent}}
+\TOline{label}{\anaDocAuto}{\de{Name des Startpunkts oder \texttt{none}}\en{name of the starting point or \texttt{none}}}
+\hhgymPlace{\de{Punkt \texttt{P}}\en{point \texttt{P}}}{\{P=right\}}{\{P=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\begin{anascene}[x=-2:2, y=-2:2, width=5, equal]
+  \anaContours[label=none]{f(x,y)=x^2+3y^2}
+  \anaAscent[descent]{f(x,y)=x^2+3y^2}{1.8}{1.5}
+\end{anascene}\quad
+\begin{anascene}[x=-2:2, y=-2:2, width=5, equal]
+  \anaGradientField{f(x,y)=x*y}
+  \anaAscent{f(x,y)=x*y}{-0.6}{1}
+\end{anascene}
 \end{tkzexample}
 
 \hhgymTopic{\de{Totale Ableitung}\en{Total derivative}}
@@ -195,6 +301,25 @@
 \end{anascene}
 \end{tkzexample}
 
+\hhgymMacroSection[subsubsection]{anaLagrange}
+\begin{NewMacroBox}{anaLagrange}{\oarg{\de{Optionen}\en{options}}\marg{\de{Funktion}\en{function}}\marg{\de{Nebenbedingung}\en{constraint}}}
+\de{Extremwerte mit Nebenbedingung: In den Lösungen berührt eine Höhenlinie die Kurve der Nebenbedingung, und die Gradienten $\nabla f$ und $\nabla g$ sind parallel. Die Pfeile zeigen nur die Richtung, nicht die Länge.}
+\en{Extreme values with a constraint: in the solutions a contour line touches the curve of the constraint, and the gradients $\nabla f$ and $\nabla g$ are parallel. The arrows show only the direction, not the length.}
+\begin{hhgymTable}
+\OptHead
+\TOline{levels}{\anaDocAuto}{\de{weitere Höhenlinien wie bei \cs{anaContours} oder \texttt{none}}\en{further contour lines as for \cs{anaContours}, or \texttt{none}}}
+\TOline{gradients}{true}{\de{beide Gradienten zeichnen}\en{draw both gradients}}
+\TOline{scale}{1}{\de{Faktor für die Länge der Pfeile}\en{factor for the length of the arrows}}
+\TOline{label}{true}{\de{\texttt{none}: ohne Namen der Punkte}\en{\texttt{none}: without the names of the points}}
+\hhgymPlace{\de{Punkte \texttt{P1}, \texttt{P2}, Gradienten \texttt{f}, \texttt{g}}\en{points \texttt{P1}, \texttt{P2}, gradients \texttt{f}, \texttt{g}}}{\{P1=left\}}{\{P1=2mm\}}
+\end{hhgymTable}
+\end{NewMacroBox}
+\begin{tkzexample}[wide]
+\anaLagrange{f(x,y)=x*y}{x^2+y^2=2}\quad
+\anaLagrange{f(x,y)=x^2+2y^2}{x+y=3}
+\anaSteps{f(x,y)=x^2+2y^2}{lagrange x+y=3}
+\end{tkzexample}
+
 \subsection{\de{Rechenwege}\en{Calculations}}
 \de{Für \cs{anaSteps} kommen hinzu:}
 \en{Additions for \cs{anaSteps}:}
@@ -208,7 +333,9 @@
 \TAline{gradient}{gradient 1 2}{\de{Gradient, ohne Punkt allgemein}\en{gradient, in general without a point}}
 \TAline{directional derivative}{directional derivative 1 2 direction 3 4}{\de{Ableitung in eine Richtung}\en{derivative in a direction}}
 \TAline{tangent plane}{tangent plane 1 1}{\de{Gleichung der Tangentialebene}\en{equation of the tangent plane}}
-\TAline{hessian}{hessian 1 1}{\de{Hesse-Matrix}\en{Hessian matrix}}
+\TAline{linear approximation}{linear approximation 1 2 for 1.1 1.9}{\de{Näherung durch die Tangentialebene, auf Wunsch mit Fehler}\en{approximation by the tangent plane, on request with the error}}
+\TAline{taylor}{taylor 2 at 1 2 for 1.1 1.9}{\de{Taylor-Polynom 1. oder 2. Grades}\en{Taylor polynomial of degree 1 or 2}}
+\TAline{hessian}{hessian 1 1}{\de{Hesse-Matrix, an einer Stelle mit Einteilung}\en{Hessian matrix, at a point with classification}}
 \TAline{critical points}{critical points}{\de{Extrem- und Sattelpunkte}\en{extreme points and saddle points}}
 \TAline{lagrange}{lagrange x+y=10}{\de{Extremwerte mit Nebenbedingung}\en{extreme values with a constraint}}
 \TAline{double integral}{double integral 0 1, 0 2}{\de{Integral über ein Rechteck}\en{integral over a rectangle}}
@@ -225,6 +352,9 @@
 \TAline{f(a,b)}{f(1,2)}{\de{Funktionswert}\en{value of the function}}
 \TAline{partial}{partial xy 1 2}{\de{partielle Ableitung nach \texttt{x}, \texttt{y}, \texttt{xx}, \texttt{xy} oder \texttt{yy}}\en{partial derivative with respect to \texttt{x}, \texttt{y}, \texttt{xx}, \texttt{xy} or \texttt{yy}}}
 \TAline{total differential}{total differential 1 2 by 0.1 0.2}{\de{Wert von $\mathrm{d}f$}\en{value of $\mathrm{d}f$}}
+\TAline{directional derivative}{directional derivative 1 2 direction 3 4}{\de{Richtungsableitung}\en{directional derivative}}
+\TAline{gradient length}{gradient length 1 2}{\de{Betrag des Gradienten}\en{absolute value of the gradient}}
+\TAline{taylor}{taylor 2 at 1 2 for 1.1 1.9}{\de{Wert des Taylor-Polynoms}\en{value of the Taylor polynomial}}
 \TAline{total derivative}{total derivative along cos(t), sin(t) at 1}{\de{totale Ableitung an einer Stelle}\en{total derivative at a point}}
 \end{hhgymTable}
 \begin{tkzexample}[wide]
