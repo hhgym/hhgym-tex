@@ -314,6 +314,17 @@ return function(T)
         w.math(result(p))
       end
     end
+    if #f.params == 1 and not C.quiet and #X > 0 then  -- haengt die Art vom Vorzeichen des Parameters ab?
+      local a, pos = f.params[1], false
+      for _, n in ipairs(C.o.positive or {}) do pos = pos or n == a end
+      local g = not pos and A.read(f:label():gsub("_{(%w+)}", "_%1") .. "=" .. f.pieces[1].src, setmetatable({ sample = { [a] = -f.sample[a] } }, { __index = C.o }))
+      if g then
+        local Y = S.extrema(g, {})
+        local same = #Y == #X
+        for _, p in ipairs(X) do local hit for _, q in ipairs(Y) do if p.t and q.t and E.equal(p.t, q.t) and p.kind == q.kind then hit = true end end same = same and hit end
+        if not same then w.text("Das gilt für $" .. A.nametex(a) .. ">0$; für $" .. A.nametex(a) .. "\\leq 0$ ist neu zu prüfen.", "This holds for $" .. A.nametex(a) .. ">0$; for $" .. A.nametex(a) .. "\\leq 0$ it has to be checked again.") end
+      end
+    end
     if #X == 0 then w.text("Es gibt keine lokalen Extremstellen.", "There are no local extrema.") end
     return X
   end

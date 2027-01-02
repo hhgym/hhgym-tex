@@ -153,7 +153,7 @@ T.context = context
 -- Szene
 ------------------------------------------------------------------------
 local scene
-local scenekeys = D.set("x;y;width;height;equal;grid;axes;xlabel;ylabel;xstep;ystep;trig;ticks;origin;step;highlight;show code;save code;pos;dist;labels;values;positive;var;digits;numbers;gap dots;graph;trim")
+local scenekeys = D.set("x;y;width;height;equal;grid;axes;xlabel;ylabel;xstep;ystep;trig;ticks;origin;step;highlight;show code;save code;pos;dist;labels;values;positive;var;digits;numbers;gap dots;graph;trim;view;size;scene")
 local function merge(...)
   local L = {}
   for i = 1, select("#", ...) do local s = select(i, ...) if s and trim(s) ~= "" then L[#L + 1] = s end end
@@ -550,7 +550,7 @@ local function setlabels()
         end
         list, anchor = {}, "center"
       end
-      if not l.fixed then for _, s in ipairs(sides) do list[#list + 1] = s end end
+      if l.p and not l.fixed then for _, s in ipairs(sides) do list[#list + 1] = s end end
       for i, s in ipairs(list) do
         local d = dirs[s]
         local g = (d[1] ~= 0 and d[2] ~= 0) and gap * 0.7 or gap
@@ -618,11 +618,13 @@ function T.load(list)
   end
 end
 -- Rechenwege einer anderen Bibliothek mitbenutzen (nur Lua)
+function T.nice(span, n) return B.nice(span, n) end
 function T.need(list) T.load(list) end
 function T.text(q)
   local known = T.textknown[q.cmd]
   if type(known) ~= "table" then known = D.set((known or "") .. ";values;positive;var;digits;numbers;blank;blanks;step;highlight;labels") T.textknown[q.cmd] = known end
   local m, rest = D.split(merge(q.defaults, q.opts), known)
+  rest = select(2, D.split(q.opts or "", known))
   if trim(rest) ~= "" and trim(select(2, D.split(rest, scenekeys))) ~= "" then warn("\\ana" .. q.cmd .. ": Option unbekannt: " .. rest) end
   local C = context(q, m)
   C.blank, C.step, C.highlight = T.flag(m.blank) or T.flag(m.blanks), tonumber(m.step), T.flag(m.highlight)

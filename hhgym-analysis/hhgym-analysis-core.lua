@@ -205,7 +205,8 @@ return function(T)
         local P = {}
         for p in s:gmatch("%b()") do local q = K.splittop(p:sub(2, -2)) P[#P + 1] = { F:num(q[1], 0), F:num(q[2], 0) } end
         L[#L + 1] = { p = P[1], q = P[2], points = P }
-        F:see(min(P[1][1], P[2][1]) - 1, max(P[1][1], P[2][1]) + 1, min(P[1][2], P[2][2]) - 1, max(P[1][2], P[2][2]) + 1)
+        if T.flag(m.segment) then for _, q in ipairs(P) do F:see(q[1], q[1], q[2], q[2]) end else
+        F:see(min(P[1][1], P[2][1]) - 1, max(P[1][1], P[2][1]) + 1, min(P[1][2], P[2][2]) - 1, max(P[1][2], P[2][2]) + 1) end
       else
         local f = F:read(s)
         L[#L + 1] = { p = { 0, f(0) }, q = { 1, f(1) }, text = f.name and f:symbol() or "y=" .. f:tex(C.o) }
@@ -219,7 +220,7 @@ return function(T)
         local p, q
         if l.x then p, q = { l.x, y1 }, { l.x, y2 } elseif T.flag(m.segment) and l.points then p, q = l.p, l.q else p, q = F:extend(l.p, l.q) end
         if p then
-          F:line(F:opt("ana line", F.rest), p, q)
+          F:line(F:opt("ana line", F.rest), table.unpack(l.points and #l.points > 2 and T.flag(m.segment) and l.points or { p, q }))
           local text = m.label and m.label ~= true and K.stripbraces(m.label) or m.label and l.text and T.math(l.x and "x=" .. (T.brief(C, l.x)) or l.text)
           if text and text ~= "none" and text ~= "false" then
             local A0, B0 = F:cm(p[1], p[2]), F:cm(q[1], q[2])

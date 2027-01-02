@@ -59,7 +59,7 @@ return function(T)
           L[#L + 1] = C.highlight and p[1] == C.step and "{\\color{anacurrent}" .. p[2] .. "}" or p[2]
         end
       end
-      return "\\anaStepCount{" .. (P[#P] and P[#P][1] or 1) .. "}" .. table.concat(L)
+      return "\\anaStepCount{" .. (P[#P] and P[#P][1] or 1) .. "}\\anaStepBody{" .. table.concat(L) .. "}"
     end
     return w
   end
@@ -153,7 +153,9 @@ return function(T)
         if v then
           local inside
           for _, p in ipairs(L) do inside = inside or math.abs(p.x - v) < 1e-9 * math.max(1, math.abs(v)) end
-          if not inside then w.text("$" .. x .. "=" .. (T.exact(C, s)) .. "$ gehört nicht zum Definitionsbereich.", "$" .. x .. "=" .. (T.exact(C, s)) .. "$ does not belong to the domain.") end
+          if v ~= v and g.params and #g.params > 0 then  -- der Parameter laesst diese Loesung nicht zu
+            if not L.told then L.told = true w.text("Für diese Werte des Parameters gibt es keine reelle Lösung.", "For these values of the parameter there is no real solution.") end
+          elseif not inside then w.text("$" .. x .. "=" .. (T.exact(C, s)) .. "$ gehört nicht zum Definitionsbereich.", "$" .. x .. "=" .. (T.exact(C, s)) .. "$ does not belong to the domain.") end
         end
       end
     end

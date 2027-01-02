@@ -10,7 +10,7 @@ return function(T)
   -- "a=2, b=-1" -> { a = Term, .. }
   function T.keys(C, s)
     local r = {}
-    for _, e in ipairs(K.parse(s).order) do if e.v then r[e.k] = term(C, e.v) end end
+    for _, e in ipairs(K.parse(s).order) do if e.v then r[e.k] = term(C, e.v) else T.fail("'" .. tostring(e.raw or e.k) .. "': Angaben der Form a=2 erwartet") end end
     return r
   end
   local function signed(s) return s:sub(1, 1) == "-" and s or "+" .. s end

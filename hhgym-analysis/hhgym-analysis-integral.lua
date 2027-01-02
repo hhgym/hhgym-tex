@@ -199,7 +199,7 @@ return function(T)
     local C = F.C
     local f = F:read(args[1])
     local a, b = val(term(C, args[2])), val(term(C, args[3]))
-    local n = tonumber(m.n) or 4
+    local n = math.floor((tonumber(m.n) or 4) + 0.5)
     local y1, y2 = 0, 0
     local L, lower, upper = strips(f, a, b, n)
     for _, s in ipairs(L) do y1, y2 = min(y1, s.lo), max(y2, s.hi) end
